@@ -1,0 +1,33 @@
+/- Reading edition
+Re-exports the model relation, swap, counting and sign normalization results and combines
+toolkit facts about concentration, q-expansions and complement bases to prove existence of
+modular coordinate frames.
+-/
+
+import Mathlib
+import P.AdditionalResults.M.ModularChartFrameConstruction
+import P.AdditionalResults.R.RationalLinearAlgebraAndGridBounds
+import P.AdditionalResults.Q.QExpansionModelledFunctions
+import P.AdditionalResults.R.RepresentableFunctionClosureProperties
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+namespace ModularFiniteness.PointCountReduction.ModularFrameAssembly
+
+theorem model_relations_linear_holds : ModularFiniteness.PointCountReduction.modelRelationsLinear := ModularFiniteness.PointCountReduction.ModularChartConstruction.model_relations_linear_holds
+
+theorem model_relations_vanish_holds : ModularFiniteness.PointCountReduction.modelRelationsVanish := ModularFiniteness.PointCountReduction.ModularChartConstruction.model_relations_vanish_holds
+
+theorem model_swap_property_holds : ModularFiniteness.PointCountReduction.modelSwapProperty := ModularFiniteness.PointCountReduction.ModularChartConstruction.model_swap_property_holds
+
+theorem no_sequence_implies_count_holds : ModularFiniteness.PointCountReduction.noSequenceImpliesCount := ModularFiniteness.PointCountReduction.ModularChartConstruction.no_sequence_implies_count_holds
+
+theorem sign_normalization_holds : ModularFiniteness.PointCountReduction.signNormalization := ModularFiniteness.PointCountReduction.ModularChartConstruction.sign_normalization_holds
+
+theorem modular_frame_existence_holds : ModularFiniteness.PointCountReduction.modularFrameExistence :=
+  ModularFiniteness.PointCountReduction.ModularChartConstruction.frame_from_toolkit_holds ModularFiniteness.GL.LinearAlgebraToolkit.concentrateNearBasePoint_holds ModularFiniteness.GL.qExpansionModelled_holds
+    ModularFiniteness.GL.LinearAlgebraToolkit.complementBasisDecomposition_holds ModularFiniteness.F.RepresentableClosure.closedUnderAdd_holds ModularFiniteness.F.RepresentableClosure.closedUnderMul_holds
+    ModularFiniteness.F.RepresentableClosure.representable_smul_seq ModularFiniteness.F.RepresentableClosure.representable_const_and_coords ModularFiniteness.F.subfamily_closed
+
+end ModularFiniteness.PointCountReduction.ModularFrameAssembly

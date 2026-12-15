@@ -48,16 +48,16 @@ theorem up {Γ : EncodedContext} {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a
 theorem exists_computable_uniform_bound (L : DefinabilityLogic) (K : GaloisBasis) (hUniformBound23 : UniformComputableBound) (Q : (ℕ → ℕ) → (ℕ → ℂ) → ℕ → ℕ → Prop)
     (hPrimrecClosed : ∀ (Γ : EncodedContext) (v : Γ.α → ℕ → ℕ) k E, (∀ i, bigN Γ (v · i)) → bigN Γ k → bigN Γ E → IsFormula Γ fun a => Q (v a) (Γ.arr a) (k a) (E a)) (co : ∀ v t, ∃ k, ∀ E, Q v t k E)
     {E : ℕ → ℕ → ℕ} (hE : Computable₂ E) (n : ℕ) : ∃ G, Computable G ∧ ∀ (σ : ℕ) (v : ℕ → ℕ), (∀ i, v i ≤ σ) → ∃ v' : ℕ → ℕ, (∀ i < n, v' i = v i) ∧ ∀ t, ∃ k ≤ G σ, Q v' t k (E (v' 0) k) := by
-  obtain ⟨R, hRBound7, hR⟩ := exists_primrec_step_evaluator hE
+  obtain ⟨R, hRPos, hR⟩ := exists_primrec_step_evaluator hE
   obtain ⟨B, pB, hB⟩ := exists_primrec_tuple_code_bound n
-  have hFirstBound4 := fun u v a b => (K.num.1 (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) u v a b).1
+  have hNum := fun u v a b => (K.num.1 (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) u v a b).1
   have c : bigN (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) fun w => w.1.1.1 := up (up (K.num.2.2.2.1 (top L)))
   have m : bigN (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) fun w => w.2 := (K.mor ((top L).finiteIndex fun _ => ℕ) fun _ => ℕ).2.2.2.1
-  have p : Primrec₂ fun c m : ℕ => R m.unpair.1 ((unpairNth 0 c).pair m.unpair.2) := hRBound7.comp (primrec_unpair_fst3.comp .snd) (Primrec₂.natPair.comp ((primrec_unpairNth 0).comp .fst) (primrec_unpair_snd3.comp .snd))
-  have r := hFirstBound4 _ _ c m _ p
-  have f := hPrimrecClosed (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) (fun w i => unpairNth i w.1.1.1) _ _ (fun i => hFirstBound4 _ _ c c (fun x _ => unpairNth i x) ((primrec_unpairNth i).comp .fst)) (hFirstBound4 _ _ m m (fun x _ => x.unpair.2) (primrec_unpair_snd3.comp .fst))
-    (hFirstBound4 _ _ r r (fun x _ => x - 1) (Primrec.nat_sub.comp .fst (.const 1)))
-  have z := (K.formula_closure_rules.1 _ _ (fun _ => True) (K.formula_closure_rules.2.1 _ _ ((K.num.1 _ _ _ r (hFirstBound4 _ _ r r (fun _ _ => 0) (.const 0))).2.2.2 _ Primrec.eq))).1
+  have p : Primrec₂ fun c m : ℕ => R m.unpair.1 ((unpairNth 0 c).pair m.unpair.2) := hRPos.comp (primrec_unpair_fst3.comp .snd) (Primrec₂.natPair.comp ((primrec_unpairNth 0).comp .fst) (primrec_unpair_snd3.comp .snd))
+  have r := hNum _ _ c m _ p
+  have f := hPrimrecClosed (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) (fun w i => unpairNth i w.1.1.1) _ _ (fun i => hNum _ _ c c (fun x _ => unpairNth i x) ((primrec_unpairNth i).comp .fst)) (hNum _ _ m m (fun x _ => x.unpair.2) (primrec_unpair_snd3.comp .fst))
+    (hNum _ _ r r (fun x _ => x - 1) (Primrec.nat_sub.comp .fst (.const 1)))
+  have z := (K.formula_closure_rules.1 _ _ (fun _ => True) (K.formula_closure_rules.2.1 _ _ ((K.num.1 _ _ _ r (hNum _ _ r r (fun _ _ => 0) (.const 0))).2.2.2 _ Primrec.eq))).1
   have g := (K.bdd ((top L).finiteIndex fun _ => ℕ) (fun _ => Unit) (K.sort_closure_properties _ (fun _ => Unit) (fun _ => Unit) 0).1 (fun z => z.2) (K.mor (top L) fun _ => ℕ).2.2.2.1).1
     (fun z m => R m.unpair.1 ((unpairNth 0 z.1.1).pair m.unpair.2) ≠ 0 ∧ Q (unpairNth · z.1.1) z.1.2 m.unpair.2 (R m.unpair.1 ((unpairNth 0 z.1.1).pair m.unpair.2) - 1)) ((K.formula_closure_rules.1 _ _ _ z).2 f)
   obtain ⟨G, cG, h⟩ := hUniformBound23 L (fun a M => ∃ m ≤ M, R m.unpair.1 ((unpairNth 0 a.1).pair m.unpair.2) ≠ 0 ∧ Q (unpairNth · a.1) a.2 m.unpair.2 (R m.unpair.1 ((unpairNth 0 a.1).pair m.unpair.2) - 1)) B pB g

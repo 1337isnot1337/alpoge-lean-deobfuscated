@@ -56,7 +56,7 @@ theorem exists_power_series_lift_of_simple_root {n : ℕ} (p : MvPolynomial ℕ 
     rwa [map_sub, MvPowerSeries.constantCoeff_C, sub_eq_zero] at this
 
 theorem _root_.ArithmeticCore.SearchHeights2.power_series_hensel_lift_spec : RealizationExistenceStep := by
-  intro hC N T Q x hT hTAux hR
+  intro hC N T Q x hT hTNodup hR
   classical
   have : IsDomain (MvPowerSeries (Fin T.length) ℂ) := NoZeroDivisors.to_isDomain _
   let t : Fin T.length → MvPowerSeries (Fin T.length) ℂ :=
@@ -75,34 +75,34 @@ theorem _root_.ArithmeticCore.SearchHeights2.power_series_hensel_lift_spec : Rea
     by_cases h : l < T.length
     · simp [u, h, t, selectCoordinates]
     · simp [u, h, selectCoordinates]
-  have hRoot5 : ∀ i, i < N → i ∉ T → ∃ b : MvPowerSeries (Fin T.length) ℂ,
+  have hPowerSeriesExists : ∀ i, i < N → i ∉ T → ∃ b : MvPowerSeries (Fin T.length) ℂ,
       aeval (prepend b u) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (Q.getD i [])) = 0 ∧ MvPowerSeries.constantCoeff b = x i := by
-    intro i hi hiAux2
-    obtain ⟨h₀, h₁⟩ := (hR i hi).resolve_left hiAux2
+    intro i hi hiNotT
+    obtain ⟨h₀, h₁⟩ := (hR i hi).resolve_left hiNotT
     rw [val_eq_aeval_val_x hC] at h₀
     rw [val_eq_aeval_val_x hC, derivative_val_x_eq_pderiv hC] at h₁
     exact exists_power_series_lift_of_simple_root _ _ _ u hu h₀ h₁
-  choose! φ hφ hφ' using hRoot5
+  choose! φ hφ hφ' using hPowerSeriesExists
   let Φ : ℕ → MvPowerSeries (Fin T.length) ℂ := fun i =>
     if h : i ∈ T then t ⟨T.idxOf i, List.idxOf_lt_length_iff.2 h⟩ else φ i
-  have hPhiSpec19 : ∀ l : Fin T.length, Φ (T.get l) = t l := by
+  have hPhiT : ∀ l : Fin T.length, Φ (T.get l) = t l := by
     intro l
     simp only [Φ, List.get_mem, ↓reduceDIte]
     exact congrArg t (Fin.ext (List.get_idxOf hT l))
-  have hPick : selectCoordinates T Φ = u := by
+  have hRepPhi : selectCoordinates T Φ = u := by
     funext l
     by_cases h : l < T.length
-    · rw [show u l = t ⟨l, h⟩ by simp [u, h], ← hPhiSpec19]
+    · rw [show u l = t ⟨l, h⟩ by simp [u, h], ← hPhiT]
       simp [selectCoordinates, h]
     · simp [selectCoordinates, u, h]
   have hconst : ∀ i < N, MvPowerSeries.constantCoeff (Φ i) = x i := by
     intro i hi
-    by_cases hiAux2 : i ∈ T
-    · simp only [Φ, hiAux2, ↓reduceDIte, t, map_add, MvPowerSeries.constantCoeff_C,
+    by_cases hiNotT : i ∈ T
+    · simp only [Φ, hiNotT, ↓reduceDIte, t, map_add, MvPowerSeries.constantCoeff_C,
         MvPowerSeries.constantCoeff_X, add_zero]
       exact congrArg x (List.idxOf_get _)
-    · simp only [Φ, hiAux2, ↓reduceDIte]
-      exact hφ' i hi hiAux2
+    · simp only [Φ, hiNotT, ↓reduceDIte]
+      exact hφ' i hi hiNotT
   have := RingHom.ker_isPrime
     (aeval Φ : MvPolynomial ℕ ℚ →ₐ[ℚ] MvPowerSeries (Fin T.length) ℂ).toRingHom
   obtain ⟨z, hz⟩ := exists_complex_point_ker_eq_prime (RingHom.ker
@@ -119,22 +119,22 @@ theorem _root_.ArithmeticCore.SearchHeights2.power_series_hensel_lift_spec : Rea
       have := (hz (rename T.get g)).1 (by rw [aeval_rename]; exact hg)
       simpa using this
     rw [aeval_rename] at h
-    have hΦ : Φ ∘ T.get = t := funext hPhiSpec19
+    have hΦ : Φ ∘ T.get = t := funext hPhiT
     rw [hΦ] at h
     exact (algebraicIndependent_iff.1 (algIndep_shifted_mvPowerSeries_X fun l => x (T.get l))) g h
   ·
     intro i hi
-    by_cases hiAux2 : i ∈ T
-    · exact Or.inl hiAux2
-    have hFactorEval : Φ i = φ i := by simp [Φ, hiAux2]
+    by_cases hiNotT : i ∈ T
+    · exact Or.inl hiNotT
+    have hPhiEq : Φ i = φ i := by simp [Φ, hiNotT]
     refine Or.inr ⟨?_, ?_⟩
-    · rw [val_eq_aeval_val_x hC, aeval_prepend_select_eq_bind, hz', ← aeval_prepend_select_eq_bind, hPick, hFactorEval]
-      exact hφ i hi hiAux2
-    · rw [val_eq_aeval_val_x hC, aeval_prepend_select_eq_bind, Ne, hz', ← aeval_prepend_select_eq_bind, hPick, derivative_val_x_eq_pderiv hC]
+    · rw [val_eq_aeval_val_x hC, aeval_prepend_select_eq_bind, hz', ← aeval_prepend_select_eq_bind, hRepPhi, hPhiEq]
+      exact hφ i hi hiNotT
+    · rw [val_eq_aeval_val_x hC, aeval_prepend_select_eq_bind, Ne, hz', ← aeval_prepend_select_eq_bind, hRepPhi, derivative_val_x_eq_pderiv hC]
       intro h0
       have := congrArg MvPowerSeries.constantCoeff h0
       rw [ringHom_comp_aeval, map_zero, comp_prepend, hconst i hi, hcu] at this
-      have h₂ := ((hR i hi).resolve_left hiAux2).2
+      have h₂ := ((hR i hi).resolve_left hiNotT).2
       rw [val_eq_aeval_val_x hC, derivative_val_x_eq_pderiv hC] at h₂
       exact h₂ this
   ·
@@ -144,8 +144,8 @@ theorem _root_.ArithmeticCore.SearchHeights2.power_series_hensel_lift_spec : Rea
       exact hf
     have := congrArg MvPowerSeries.constantCoeff h
     rw [ringHom_comp_aeval, map_zero, aeval_rename] at this
-    have hFun : ((⇑MvPowerSeries.constantCoeff ∘ Φ) ∘ Fin.val) = fun i : Fin N => x i :=
+    have hConstCoeff : ((⇑MvPowerSeries.constantCoeff ∘ Φ) ∘ Fin.val) = fun i : Fin N => x i :=
       funext fun i => hconst i i.2
-    rwa [hFun] at this
+    rwa [hConstCoeff] at this
 
 end ArithmeticCore.SearchHeights2.RealizationExistenceStep

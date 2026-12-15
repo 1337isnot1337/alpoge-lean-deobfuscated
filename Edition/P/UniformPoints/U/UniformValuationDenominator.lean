@@ -17,11 +17,11 @@ theorem den {k K σ : Type} [Field k] [Field K] [Algebra k K] (y : σ → K) (f 
   · exact ⟨1, one_ne_zero, fun h => absurd h tb⟩
   obtain ⟨c, c0, hc⟩ := (tb.isAlgebraic.isAlgebraic f).exists_integral_multiple
   obtain ⟨p, hp⟩ : ∃ p : MvPolynomial σ k, aeval y p = (c : K) := (Algebra.adjoin_range_eq_range_aeval k y).le c.2
-  refine ⟨p, fun z => c0 (Subtype.ext ?_), fun _ O valuation_condition_algebraic_iff hy => ?_⟩
+  refine ⟨p, fun z => c0 (Subtype.ext ?_), fun _ O hyMem hy => ?_⟩
   · rw [← hp, z, map_zero]
     rfl
   have le : ∀ a : Algebra.adjoin k (Set.range y), (Algebra.adjoin k (Set.range y)).val.toRingHom a ∈ O.toSubring := fun a =>
-    Algebra.adjoin_le (S := { O.toSubring.toSubsemiring with algebraMap_mem' := valuation_condition_algebraic_iff }) (by
+    Algebra.adjoin_le (S := { O.toSubring.toSubsemiring with algebraMap_mem' := hyMem }) (by
       rintro _ ⟨i, rfl⟩
       exact hy i) a.2
   have h1 : IsIntegral O ((RingHom.id K) (c • f)) :=

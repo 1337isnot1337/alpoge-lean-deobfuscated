@@ -182,12 +182,12 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.exists_adjoint_endomorphism (r : 
     ∃ w, IsLatticeEndomorphism W w ∧ (∀ a c, symplecticPairing3 (w a) c = symplecticPairing3 a (N (Q c))) ∧
       ∃ m : ℕ, m ≠ 0 ∧ ∀ a, N (Q (w (N a))) = m • N a := by
   have hWComp : IsLatticeEndomorphism W (N ∘ₗ Q) := by
-    obtain ⟨M, hM⟩ := r.independence.1.1
-    obtain ⟨M', hM'⟩ := r.independence.2.2.1
+    obtain ⟨M, hM⟩ := r.hRationalMaps.1.1
+    obtain ⟨M', hM'⟩ := r.hRationalMaps.2.2.1
     refine ⟨⟨M * M', fun a => by rw [LinearMap.comp_apply, hM, hM', mulVec_mulVec]⟩, fun l => ?_⟩
     obtain ⟨m, hm, e⟩ := r.hSurj28 l
     rw [LinearMap.comp_apply, e]
-    exact r.polysMappingInto m hm
+    exact r.hLatticeImage m hm
   obtain ⟨w, hw, adj⟩ := hWComp.exists_adjoint_endomorphism r.isPeriodMatrix
   have e : ∀ a, w (N a) = Q' a := fun a => eq_of_sym_eq_forall fun c => by
     rw [adj, LinearMap.comp_apply, r.pullback, r.adjoint]
@@ -196,7 +196,7 @@ theorem GaloisThetaSystem.PolarizedIsogenyData.exists_adjoint_endomorphism (r : 
   · obtain ⟨J, hIndexJ, -⟩ := exists_compatible_complex_structure X.isPeriodMatrix
     obtain ⟨J', hJ', -, pos⟩ := exists_compatible_complex_structure r.isPeriodMatrix
     have zero : ∀ a, Q' a = 0 := fun a => pos _ (by
-      rw [← map_intertwines_complex_structures r.isPeriodMatrix hIndexJ hJ' r.independence.2.1.1, r.adjoint, r.square]
+      rw [← map_intertwines_complex_structures r.isPeriodMatrix hIndexJ hJ' r.hRationalMaps.2.1.1, r.adjoint, r.square]
       simp [symplecticPairing3])
     refine ⟨1, one_ne_zero, fun a => ?_⟩
     obtain rfl : a = 0 := eq_of_sym_eq_forall fun c => by

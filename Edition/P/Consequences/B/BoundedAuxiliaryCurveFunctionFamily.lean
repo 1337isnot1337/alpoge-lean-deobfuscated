@@ -22,7 +22,7 @@ variable {F : Type} [Field F] [NumberField F]
 private theorem height_bound_le_shifted_pow_mul {g : ℕ} (hg : 1 ≤ g) {H : ℝ} (hH : 0 ≤ H) :
     evaluationConstantHeightBound g H ≤ ((g : ℝ) + 2) ^ (g + 2) * (1 + H) := by
   unfold evaluationConstantHeightBound
-  have hLogTwo3 := log_two_le_decimal_bound
+  have hLogTwoLe14 := log_two_le_decimal_bound
   rcases Nat.lt_or_ge g 3 with h | h
   · interval_cases g
     · have h4 : Real.log (2 * ((1 : ℕ) : ℝ) + 2) = 2 * Real.log 2 := by
@@ -30,17 +30,17 @@ private theorem height_bound_le_shifted_pow_mul {g : ℕ} (hg : 1 ≤ g) {H : �
       rw [h4]
       norm_num
       nlinarith
-    · have h6 : Real.log (2 * ((2 : ℕ) : ℝ) + 2) ≤ 3 * Real.log 2 := by
+    · have hLogLe : Real.log (2 * ((2 : ℕ) : ℝ) + 2) ≤ 3 * Real.log 2 := by
         rw [← Real.log_rpow (by norm_num)]
         exact Real.log_le_log (by norm_num) (by norm_num)
-      norm_num at h6 ⊢
+      norm_num at hLogLe ⊢
       nlinarith
   · have hg3 : (3 : ℝ) ≤ g := by exact_mod_cast h
     have hL : Real.log (2 * (g : ℝ) + 2) ≤ 2 * g + 1 := by
       have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 * g + 2 by linarith)
       linarith
-    have hLBound : 0 ≤ Real.log (2 * (g : ℝ) + 2) := Real.log_nonneg (by linarith)
-    have hPowBound8 : ((g : ℝ) + 2) ^ 5 ≤ ((g : ℝ) + 2) ^ (g + 2) :=
+    have hLogNonneg74 : 0 ≤ Real.log (2 * (g : ℝ) + 2) := Real.log_nonneg (by linarith)
+    have hPowFiveLe : ((g : ℝ) + 2) ^ 5 ≤ ((g : ℝ) + 2) ^ (g + 2) :=
       pow_le_pow_right₀ (by linarith) (by omega)
     have hA : (2 * (g : ℝ) ^ 3 + 2 * g ^ 2 + 2 * g + 1) ≤ ((g : ℝ) + 2) ^ 5 := by
       nlinarith [pow_pos (show (0 : ℝ) < g by linarith) 5, pow_pos (show (0 : ℝ) < g by linarith) 4,
@@ -93,23 +93,22 @@ section Cases
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 
 private theorem degreeCompatible_sum_div_linear {G : ℕ → ℕ} (hG : ArithmeticCore.V.Vojta.Good G) {ι : Type} [Fintype ι]
-    {t y : K} (hStepError : Transcendental F t) {g : ℕ} (hg2 : 2 ≤ g) (hc : Fintype.card ι ≤ g)
-    {H Hc : ℝ} (hH : 0 ≤ H) (hHeightNonneg16 : 0 ≤ Hc)
+    {t y : K} (hTrans16 : Transcendental F t) {g : ℕ} (hg2 : 2 ≤ g) (hc : Fintype.card ι ≤ g)
+    {H Hc : ℝ} (hH : 0 ≤ H) (hHcNonneg2 : 0 ≤ Hc)
     (hHcBound2 : Hc ≤ 2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * Real.log (g + 1))
     (f : ι → K) (hf : ∀ l, DegreeCompatible F t y g H (f l)) (P : ι → F[X]) (hP : ∀ l, (P l).natDegree ≤ g)
-    (hPSpec : ∀ l j, ht ((P l).coeff j) ≤ Hc) (E : F[X]) (hENonneg : E ≠ 0) (hE : E.natDegree ≤ 1)
-    (hApprox3 : ∀ j, ht (E.coeff j) ≤ Hc) :
+    (hPCoeffHt : ∀ l j, ht ((P l).coeff j) ≤ Hc) (E : F[X]) (hLinNe2 : E ≠ 0) (hE : E.natDegree ≤ 1)
+    (hECoeffHt : ∀ j, ht (E.coeff j) ≤ Hc) :
     DegreeCompatible F t y (G g) (G g * (1 + H)) ((∑ l, aeval t (P l) * f l) / aeval t E) := by
   classical
-  have hgGrowth : (g + 2) ^ (g + 2) ≤ G g := hG.2 g
-  have hGrowthReal : ((g : ℝ) + 2) ^ (g + 2) ≤ G g := by exact_mod_cast hgGrowth
-  refine degree_compatible_mono (degree_compatible_poly_sum_div_linear hStepError (by omega) hH hHeightNonneg16
-      f hf P hP hPSpec E hENonneg hE hApprox3) ?_ ?_
+  have hGrowthNat : (g + 2) ^ (g + 2) ≤ G g := hG.2 g
+  have hGrowthReal : ((g : ℝ) + 2) ^ (g + 2) ≤ G g := by exact_mod_cast hGrowthNat
+  refine degree_compatible_mono (degree_compatible_poly_sum_div_linear hTrans16 (by omega) hH hHcNonneg2 f hf P hP hPCoeffHt E hLinNe2 hE hECoeffHt) ?_ ?_
   · calc (Fintype.card ι + 2) * g + 1 ≤ (g + 2) * g + 1 := by gcongr
       _ ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ G g := hgGrowth
-  · calc _ ≤ ((g : ℝ) + 2) ^ (g + 2) * (1 + H) := height_constant_le_pow hg2 hc hH hHeightNonneg16 hHcBound2
+      _ ≤ G g := hGrowthNat
+  · calc _ ≤ ((g : ℝ) + 2) ^ (g + 2) * (1 + H) := height_constant_le_pow hg2 hc hH hHcNonneg2 hHcBound2
       _ ≤ G g * (1 + H) := by gcongr
 
 variable {G : ℕ → ℕ} {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {y : K} {g : ℕ} {H : ℝ}
@@ -118,11 +117,10 @@ variable {G : ℕ → ℕ} {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {y : 
 private theorem height_le_coefficient_bound (hg : 1 ≤ g) (hH : 0 ≤ H) :
     H ≤ 2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * Real.log (g + 1) := by
   have : (1 : ℝ) ≤ g := by exact_mod_cast hg
-  have hLBound : 0 ≤ Real.log ((g : ℝ) + 1) := Real.log_nonneg (by linarith)
+  have hLogNonneg74 : 0 ≤ Real.log ((g : ℝ) + 1) := Real.log_nonneg (by linarith)
   nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) this 3]
 
-private theorem degreeCompatible_differential_coeff (hG : ArithmeticCore.V.Vojta.Good G) (hS :
-    BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g)
+private theorem degreeCompatible_differential_coeff (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g)
     (a : 𝓑.Index2) :
     DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (𝓑.s a) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
@@ -143,16 +141,16 @@ private theorem degreeCompatible_kernel_entry_one (hG : ArithmeticCore.V.Vojta.G
     DegreeCompatible F 𝓑.t y (G 1) (G 1 * (1 + H)) (residueKernelEntry 𝓑 e a b) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
   have hm0 : 𝓑.m = 0 := by have := basis_rank_le_of_sized hS; omega
-  have hnNonneg : Fintype.card 𝓑.Index2 = 0 := index_card_zero_of_sized_one hS
+  have hCardZero : Fintype.card 𝓑.Index2 = 0 := index_card_zero_of_sized_one hS
   have he0 : e = 0 := by omega
   subst he0
-  have hENonneg : (C ((0 : ℕ) : F) - X : F[X]) ≠ 0 := by
+  have hLinNe2 : (C ((0 : ℕ) : F) - X : F[X]) ≠ 0 := by
     rw [Nat.cast_zero, map_zero, zero_sub, neg_ne_zero]
     exact X_ne_zero
-  have hEBound : (C ((0 : ℕ) : F) - X : F[X]).natDegree ≤ 1 := by
+  have hLinDeg : (C ((0 : ℕ) : F) - X : F[X]).natDegree ≤ 1 := by
     rw [Nat.cast_zero, map_zero, zero_sub, natDegree_neg, natDegree_X]
   have key := degree_compatible_const_mul_div_linear 𝓑.transcendental hH le_rfl (hS.basis 0).2
-    ((𝓑.table 0 b a).eval ((0 : ℕ) : F)) (C ((0 : ℕ) : F) - X) hENonneg hEBound
+    ((𝓑.table 0 b a).eval ((0 : ℕ) : F)) (C ((0 : ℕ) : F) - X) hLinNe2 hLinDeg
     (fun j => (height_coeff_C_sub_X_le _ j).trans (by simp))
   have hsum : (∑ l, 𝓑.dual l * algebraMap F K ((𝓑.table l b a).eval ((0 : ℕ) : F))) =
       𝓑.dual 0 * algebraMap F K ((𝓑.table 0 b a).eval ((0 : ℕ) : F)) :=
@@ -166,48 +164,47 @@ private theorem degreeCompatible_kernel_entry_one (hG : ArithmeticCore.V.Vojta.G
     rw [hsum, mul_comm]
     simp
   rw [heq]
-  have hGOne : (1 + 2) ^ (1 + 2) ≤ G 1 := hG.2 1
+  have hGOneBound : (1 + 2) ^ (1 + 2) ≤ G 1 := hG.2 1
   refine degree_compatible_mono key (by omega) ?_
   have hLogThreeLeTwo : Real.log 3 ≤ 2 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num)
     linarith
-  have hEvalEq4 : ht ((𝓑.table 0 b a).eval ((0 : ℕ) : F)) ≤ 3 * H + 2 := by
+  have hTableHeight : ht ((𝓑.table 0 b a).eval ((0 : ℕ) : F)) ≤ 3 * H + 2 := by
     have := ht_table_eval_natCast_le hS 0 b a 0
     simp only [Nat.cast_zero, Real.log_zero, mul_zero, add_zero, Nat.cast_one] at this ⊢
     norm_num at this
     linarith
-  have hLogTwo3 := log_two_le_decimal_bound
-  have hGPowerBound : (27 : ℝ) ≤ G 1 := by exact_mod_cast hGOne
+  have hLogTwoLe14 := log_two_le_decimal_bound
+  have hGOneGe : (27 : ℝ) ≤ G 1 := by exact_mod_cast hGOneBound
   nlinarith
 
-private theorem degreeCompatible_kernel_entry (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H)
-    (hg2 : 2 ≤ g) {e : ℕ}
+private theorem degreeCompatible_kernel_entry (hG : ArithmeticCore.V.Vojta.Good G) (hS : BoundedSmoothModel 𝓑 P₀ y g H) (hg2 : 2 ≤ g) {e : ℕ}
     (he : e ≤ Fintype.card 𝓑.Index2) (a b : Fin (𝓑.m + 1)) :
     DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (residueKernelEntry 𝓑 e a b) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
   have hm : 𝓑.m + 1 ≤ g := basis_rank_le_of_sized hS
   have hn : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
   set L := Real.log ((g : ℝ) + 1) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
+  have hLogNonneg74 : 0 ≤ L := Real.log_nonneg (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
   have hLogELe : Real.log e ≤ L := by
     rcases Nat.eq_zero_or_pos e with he0 | he0
     · rw [he0, Nat.cast_zero, Real.log_zero]
-      exact hLBound
+      exact hLogNonneg74
     · exact Real.log_le_log (by exact_mod_cast he0)
         (by have : (e : ℝ) ≤ g := by exact_mod_cast he.trans hn
             linarith)
-  have hLogTwo : Real.log (2 * g + 1) ≤ 2 * L := by
+  have hLogUpper : Real.log (2 * g + 1) ≤ 2 * L := by
     have hp : Real.log (((g : ℝ) + 1) ^ 2) = 2 * Real.log ((g : ℝ) + 1) := by
       rw [Real.log_pow]; norm_num
     rw [hL, ← hp]
     exact Real.log_le_log (by positivity) (by nlinarith)
-  have hLogBound36 : L ≤ Real.log (2 * g + 1) :=
+  have hLLeLog : L ≤ Real.log (2 * g + 1) :=
     Real.log_le_log (by positivity) (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
-  have hLogNonnegE : 0 ≤ Real.log e := Real.log_natCast_nonneg e
-  set Hc : ℝ := (2 * g + 1) * H + g * (2 * g + 1) * Real.log e + Real.log (2 * g + 1) with hHEstimate
+  have hLogENonneg : 0 ≤ Real.log e := Real.log_natCast_nonneg e
+  set Hc : ℝ := (2 * g + 1) * H + g * (2 * g + 1) * Real.log e + Real.log (2 * g + 1) with hHcNonneg
   have t1 : 0 ≤ (2 * (g : ℝ) + 1) * H := mul_nonneg (by positivity) hH
-  have t2 : 0 ≤ (g : ℝ) * (2 * g + 1) * Real.log e := mul_nonneg (by positivity) hLogNonnegE
-  have hHeightNonneg16 : 0 ≤ Hc := by rw [hHEstimate]; linarith
+  have t2 : 0 ≤ (g : ℝ) * (2 * g + 1) * Real.log e := mul_nonneg (by positivity) hLogENonneg
+  have hHcNonneg2 : 0 ≤ Hc := by rw [hHcNonneg]; linarith
   have hHcBound2 : Hc ≤ 2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * L := by
     have hgTwoReal : (2 : ℝ) ≤ g := by exact_mod_cast hg2
     have h1 : (2 * (g : ℝ) + 1) * H ≤ 2 * g ^ 3 * H := by
@@ -217,18 +214,18 @@ private theorem degreeCompatible_kernel_entry (hG : ArithmeticCore.V.Vojta.Good 
     have h2 : (g : ℝ) * (2 * g + 1) * Real.log e ≤ g * (2 * g + 1) * L := by
       gcongr
     nlinarith
-  have hApprox3 : ∀ j, ht ((C (e : F) - X : F[X]).coeff j) ≤ Hc := fun j =>
-    (height_coeff_C_sub_X_le _ j).trans ((ht_natCast_le_log_succ (he.trans hn)).trans (by rw [hHEstimate]; linarith))
-  have hENonneg : (C (e : F) - X : F[X]) ≠ 0 := by
+  have hECoeffHt : ∀ j, ht ((C (e : F) - X : F[X]).coeff j) ≤ Hc := fun j =>
+    (height_coeff_C_sub_X_le _ j).trans ((ht_natCast_le_log_succ (he.trans hn)).trans (by rw [hHcNonneg]; linarith))
+  have hLinNe2 : (C (e : F) - X : F[X]) ≠ 0 := by
     intro h
     have := congrArg (fun p : F[X] => p.coeff 1) h
     simp at this
-  have hEBound : (C (e : F) - X : F[X]).natDegree ≤ 1 :=
+  have hLinDeg : (C (e : F) - X : F[X]).natDegree ≤ 1 :=
     (natDegree_sub_le _ _).trans (max_le (by simp) natDegree_X_le)
   have key := degreeCompatible_sum_div_linear hG (ι := Fin (𝓑.m + 1)) 𝓑.transcendental hg2 (by simp; omega)
-    hH hHeightNonneg16 hHcBound2 (fun l => 𝓑.dual l) (fun l => (hS.basis l).2)
+    hH hHcNonneg2 hHcBound2 (fun l => 𝓑.dual l) (fun l => (hS.basis l).2)
     (fun l => C ((𝓑.table l b a).eval (e : F))) (fun l => (natDegree_C _).le.trans (by omega))
-    (fun l j => (ht_coeff_C_le _ j).trans (ht_table_eval_natCast_le hS l b a e)) (C (e : F) - X) hENonneg hEBound hApprox3
+    (fun l j => (ht_coeff_C_le _ j).trans (ht_table_eval_natCast_le hS l b a e)) (C (e : F) - X) hLinNe2 hLinDeg hECoeffHt
   have heq : residueKernelEntry 𝓑 e a b =
       (∑ l, aeval 𝓑.t (C ((𝓑.table l b a).eval (e : F))) * 𝓑.dual l) /
         aeval 𝓑.t (C (e : F) - X) := by
@@ -241,17 +238,17 @@ private theorem degreeCompatible_first_point_function (hG : ArithmeticCore.V.Voj
     (hg2 : 2 ≤ g) (j : 𝓑.Index2) : DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (dualEvaluationElement 𝓑 q j) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
   have hn : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
-  have hLBound : 0 ≤ Real.log ((g : ℝ) + 1) :=
+  have hLogNonneg74 : 0 ≤ Real.log ((g : ℝ) + 1) :=
     Real.log_nonneg (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hHeightNonneg16 : 0 ≤ 2 * ((g : ℝ) ^ 3 * H + g * Real.log (g + 1)) := by positivity
+  have hHcNonneg2 : 0 ≤ 2 * ((g : ℝ) ^ 3 * H + g * Real.log (g + 1)) := by positivity
   have hX : 2 * ((g : ℝ) ^ 3 * H + g * Real.log (g + 1)) ≤
       2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * Real.log (g + 1) := by
     have : (2 * (g : ℝ)) * Real.log (g + 1) ≤ (2 * g ^ 2 + g + 2) * Real.log (g + 1) := by
-      apply mul_le_mul_of_nonneg_right _ hLBound
+      apply mul_le_mul_of_nonneg_right _ hLogNonneg74
       nlinarith
     nlinarith
-  have key := degreeCompatible_sum_div_linear hG (ι := 𝓑.Index2) 𝓑.transcendental hg2 hn hH hHeightNonneg16 hX
+  have key := degreeCompatible_sum_div_linear hG (ι := 𝓑.Index2) 𝓑.transcendental hg2 hn hH hHcNonneg2 hX
     (fun a => 𝓑.dual a.1) (fun a => (hS.basis a.1).2)
     (fun a => C (inverseEvaluationMatrix 𝓑 q a j) * X ^ (a.2 : ℕ))
     (fun a => (natDegree_C_mul_X_pow_le _ _).trans (by
@@ -260,7 +257,7 @@ private theorem degreeCompatible_first_point_function (hG : ArithmeticCore.V.Voj
       omega))
     (fun a i => (height_coeff_C_mul_X_pow_le _ _ _).trans (ht_evaluation_entry_le hS hq a j))
     1 one_ne_zero (by simp)
-    (fun i => by rw [coeff_one]; split_ifs <;> simpa using hHeightNonneg16)
+    (fun i => by rw [coeff_one]; split_ifs <;> simpa using hHcNonneg2)
   have heq : dualEvaluationElement 𝓑 q j = (∑ a, aeval 𝓑.t (C (inverseEvaluationMatrix 𝓑 q a j) *
       X ^ (a.2 : ℕ)) * 𝓑.dual a.1) / aeval 𝓑.t (1 : F[X]) := by
     simp [dualEvaluationElement, IntegralBasisData.s, aeval_C, mul_assoc]
@@ -272,14 +269,14 @@ private theorem degreeCompatible_second_point_function (hG : ArithmeticCore.V.Vo
     (hg2 : 2 ≤ g) (j : 𝓑.Index2) : DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (polarBasisElement 𝓑 q j) := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
   have hm : 𝓑.m + 1 ≤ g := basis_rank_le_of_sized hS
-  have hWitness : ∀ f, (f = 𝓑.t ∨ f = y ∨ f ∈ Set.range 𝓑.ω ∨ f ∈ Set.range 𝓑.dual) →
+  have hGenBound : ∀ f, (f = 𝓑.t ∨ f = y ∨ f ∈ Set.range 𝓑.ω ∨ f ∈ Set.range 𝓑.dual) →
       ht (residueValue (q j) f) ≤ H := fun f hf => ((hq j).2.2 f hf).2
   have key := degreeCompatible_sum_div_linear hG (ι := Fin (𝓑.m + 1)) 𝓑.transcendental hg2 (by simp; omega) hH
     hH (height_le_coefficient_bound (by omega) hH) (fun l => 𝓑.ω l) (fun l => (hS.basis l).1)
     (fun l => C (residueValue (q j) (𝓑.dual l))) (fun l => (natDegree_C _).le.trans (by omega))
-    (fun l i => (ht_coeff_C_le _ i).trans (hWitness _ (Or.inr (Or.inr (Or.inr ⟨l, rfl⟩)))))
+    (fun l i => (ht_coeff_C_le _ i).trans (hGenBound _ (Or.inr (Or.inr (Or.inr ⟨l, rfl⟩)))))
     (X - C (residueValue (q j) 𝓑.t)) (X_sub_C_ne_zero _) (natDegree_X_sub_C _).le
-    (fun i => (height_coeff_X_sub_C_le _ i).trans (hWitness _ (Or.inl rfl)))
+    (fun i => (height_coeff_X_sub_C_le _ i).trans (hGenBound _ (Or.inl rfl)))
   have heq : polarBasisElement 𝓑 q j = (∑ l, aeval 𝓑.t (C (residueValue (q j) (𝓑.dual l))) * 𝓑.ω l) /
       aeval 𝓑.t (X - C (residueValue (q j) 𝓑.t)) := by
     simp [polarBasisElement, aeval_C]
@@ -303,16 +300,16 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   have hH : 0 ≤ H := height_bound_nonneg_of_sized hS
   have hg1 : 1 ≤ g := by omega
   have hn : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
-  have hgGrowth : (g + 2) ^ (g + 2) ≤ G g := hG.2 g
-  have hGrowthReal : ((g : ℝ) + 2) ^ (g + 2) ≤ G g := by exact_mod_cast hgGrowth
-  have hgLe : g + 1 ≤ G g := by
+  have hGrowthNat : (g + 2) ^ (g + 2) ≤ G g := hG.2 g
+  have hGrowthReal : ((g : ℝ) + 2) ^ (g + 2) ≤ G g := by exact_mod_cast hGrowthNat
+  have hGBound : g + 1 ≤ G g := by
     calc g + 1 ≤ (g + 2) ^ 1 := by rw [pow_one]; omega
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ G g := hgGrowth
-  have hOneH : (0 : ℝ) ≤ 1 + H := by linarith
-  set n := Fintype.card 𝓑.Index2 with hnDef
+      _ ≤ G g := hGrowthNat
+  have hOneAddH : (0 : ℝ) ≤ 1 + H := by linarith
+  set n := Fintype.card 𝓑.Index2 with hIndexDef2
   set L := Real.log ((g : ℝ) + 1) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
+  have hLogNonneg74 : 0 ≤ L := Real.log_nonneg (by linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
   let tSet : Finset K := {𝓑.t}
   let omegaSet : Finset K := univ.image 𝓑.ω
   let dualSet : Finset K := univ.image 𝓑.dual
@@ -320,7 +317,7 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   let matrixValues : Finset K := ((range (n + 1)) ×ˢ (univ : Finset (Fin (𝓑.m + 1) × Fin (𝓑.m + 1)))).image
       (fun p => residueKernelEntry 𝓑 p.1 p.2.1 p.2.2)
   let fs : Finset K := tSet ∪ omegaSet ∪ dualSet ∪ sSet ∪ matrixValues
-  let extensionCandidates : Finset F := ((univ : Finset 𝓑.Index2) ×ˢ fs).image (fun p => residueValue (q p.1) p.2)
+  let dualEvals : Finset F := ((univ : Finset 𝓑.Index2) ×ˢ fs).image (fun p => residueValue (q p.1) p.2)
   let conj_near_involution : Finset F :=
     (univ : Finset (𝓑.Index2 × 𝓑.Index2)).image (fun p => inverseEvaluationMatrix 𝓑 q p.1 p.2)
   let diffs : Finset F := (range (n + 1) ×ˢ (univ : Finset 𝓑.Index2)).image
@@ -328,7 +325,7 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   let prods : Finset F := (range (n + 1)).image (fun e : ℕ => ∏ j, ((e : F) - residueValue (q j) 𝓑.t))
   let inverseProducts : Finset F :=
     (range (n + 1)).image (fun e : ℕ => (∏ j, ((e : F) - residueValue (q j) 𝓑.t))⁻¹)
-  let cs : Finset F := extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods ∪ inverseProducts
+  let cs : Finset F := dualEvals ∪ conj_near_involution ∪ diffs ∪ prods ∪ inverseProducts
   let dualEvaluations : Finset K := univ.image (dualEvaluationElement 𝓑 q)
   let polarBasisElements : Finset K := univ.image (polarBasisElement 𝓑 q)
   let Γ : Finset K := fs ∪ dualEvaluations ∪ polarBasisElements ∪ cs.image (algebraMap F K)
@@ -377,7 +374,7 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   have hbasis : ∀ f, DegreeCompatible F 𝓑.t y g H f → DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) f := by
     intro f hf
     refine degree_compatible_mono hf (by omega) ?_
-    have : (g : ℝ) + 1 ≤ G g := by exact_mod_cast hgLe
+    have : (g : ℝ) + 1 ≤ G g := by exact_mod_cast hGBound
     nlinarith
   have hempty : g = 1 → IsEmpty 𝓑.Index2 := by
     intro h1
@@ -408,49 +405,44 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
   refine ⟨Γ, ?_, ?_, ?_, by omega⟩
   ·
     have c1 : Γ.card ≤ (fs ∪ dualEvaluations ∪ polarBasisElements).card + (cs.image (algebraMap F K)).card := card_union_le _ _
-    have c2 : (fs ∪ dualEvaluations ∪ polarBasisElements).card ≤ (fs ∪ dualEvaluations).card + polarBasisElements.card :=
-        card_union_le _ _
-    have finiteness_branch_of_auxiliary_results : (fs ∪ dualEvaluations).card ≤ fs.card + dualEvaluations.card := card_union_le _ _
-    have slotLabels : fs.card ≤ (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card + matrixValues.card := card_union_le _ _
-    have widthFactor : (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card ≤ (tSet ∪ omegaSet ∪ dualSet).card + sSet.card := card_union_le _ _
-    have hPowerLower2 : (tSet ∪ omegaSet ∪ dualSet).card ≤ (tSet ∪ omegaSet).card + dualSet.card := card_union_le _ _
-    have hLowerBound6 : (tSet ∪ omegaSet).card ≤ tSet.card + omegaSet.card := card_union_le _ _
-    have hC8Le : tSet.card = 1 := card_singleton _
-    have inertia_of_inputs : omegaSet.card ≤ 𝓑.m + 1 := card_image_le.trans (by simp)
-    have hQPowBound2 : dualSet.card ≤ 𝓑.m + 1 := card_image_le.trans (by simp)
-    have constant_statement_holds : sSet.card ≤ n := card_image_le.trans (by simp [hnDef])
-    have hWeightLe4 : matrixValues.card ≤ (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1)) :=
+    have c2 : (fs ∪ dualEvaluations ∪ polarBasisElements).card ≤ (fs ∪ dualEvaluations).card + polarBasisElements.card := card_union_le _ _
+    have hUnionCard : (fs ∪ dualEvaluations).card ≤ fs.card + dualEvaluations.card := card_union_le _ _
+    have hFsCard : fs.card ≤ (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card + matrixValues.card := card_union_le _ _
+    have hCardSplitS : (tSet ∪ omegaSet ∪ dualSet ∪ sSet).card ≤ (tSet ∪ omegaSet ∪ dualSet).card + sSet.card := card_union_le _ _
+    have hCardSplitDual : (tSet ∪ omegaSet ∪ dualSet).card ≤ (tSet ∪ omegaSet).card + dualSet.card := card_union_le _ _
+    have hCardSplitOmega : (tSet ∪ omegaSet).card ≤ tSet.card + omegaSet.card := card_union_le _ _
+    have hTCard : tSet.card = 1 := card_singleton _
+    have hOmegaCard : omegaSet.card ≤ 𝓑.m + 1 := card_image_le.trans (by simp)
+    have hDualCard : dualSet.card ≤ 𝓑.m + 1 := card_image_le.trans (by simp)
+    have hSCard : sSet.card ≤ n := card_image_le.trans (by simp [hIndexDef2])
+    have hMatrixCard : matrixValues.card ≤ (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1)) :=
       card_image_le.trans (by simp [card_product])
-    have hDiffOneThreeBound : dualEvaluations.card ≤ n := card_image_le.trans (by simp [hnDef])
-    have hFourteen : polarBasisElements.card ≤ n := card_image_le.trans (by simp [hnDef])
-    have hImageBound8 : (cs.image (algebraMap F K)).card ≤ cs.card := card_image_le
-    have hSmallConst : cs.card ≤ (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card +
-        inverseProducts.card := card_union_le _ _
-    have hProdUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs ∪ prods).card ≤ (extensionCandidates ∪
-        conj_near_involution ∪ diffs).card + prods.card :=
+    have hDualEvalCard : dualEvaluations.card ≤ n := card_image_le.trans (by simp [hIndexDef2])
+    have hAuxCard : polarBasisElements.card ≤ n := card_image_le.trans (by simp [hIndexDef2])
+    have hImageCard : (cs.image (algebraMap F K)).card ≤ cs.card := card_image_le
+    have hCsCard : cs.card ≤ (dualEvals ∪ conj_near_involution ∪ diffs ∪ prods).card + inverseProducts.card := card_union_le _ _
+    have hCardSplitProds : (dualEvals ∪ conj_near_involution ∪ diffs ∪ prods).card ≤ (dualEvals ∪ conj_near_involution ∪ diffs).card + prods.card :=
       card_union_le _ _
-    have hDiffUnionBound : (extensionCandidates ∪ conj_near_involution ∪ diffs).card ≤ (extensionCandidates ∪
-        conj_near_involution).card + diffs.card := card_union_le _ _
-    have hPairUnionBound : (extensionCandidates ∪ conj_near_involution).card ≤ extensionCandidates.card +
-        conj_near_involution.card := card_union_le _ _
-    have hBlockZeroEstimate : extensionCandidates.card ≤ n * fs.card := card_image_le.trans (by simp [card_product, hnDef])
-    have hBlockOneEstimate : conj_near_involution.card ≤ n * n := card_image_le.trans (by simp [hnDef])
-    have hDiffsCard : diffs.card ≤ (n + 1) * n := card_image_le.trans (by simp [card_product, hnDef])
-    have hDiffThree : prods.card ≤ n + 1 := card_image_le.trans (by simp)
-    have hNatBound3 : inverseProducts.card ≤ n + 1 := card_image_le.trans (by simp)
-    have hTwentyLeC : extensionCandidates.card ≤ n * (1 + 2 * (𝓑.m + 1) + n + (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1))) :=
-      hBlockZeroEstimate.trans (Nat.mul_le_mul_left _ (by omega))
+    have hCardSplitDiffs : (dualEvals ∪ conj_near_involution ∪ diffs).card ≤ (dualEvals ∪ conj_near_involution).card + diffs.card := card_union_le _ _
+    have hCardSplitConj : (dualEvals ∪ conj_near_involution).card ≤ dualEvals.card + conj_near_involution.card := card_union_le _ _
+    have hExtCard : dualEvals.card ≤ n * fs.card := card_image_le.trans (by simp [card_product, hIndexDef2])
+    have hConjCard : conj_near_involution.card ≤ n * n := card_image_le.trans (by simp [hIndexDef2])
+    have hDiffsCard : diffs.card ≤ (n + 1) * n := card_image_le.trans (by simp [card_product, hIndexDef2])
+    have hProdsCard : prods.card ≤ n + 1 := card_image_le.trans (by simp)
+    have hInvCard : inverseProducts.card ≤ n + 1 := card_image_le.trans (by simp)
+    have hExtCardBound : dualEvals.card ≤ n * (1 + 2 * (𝓑.m + 1) + n + (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1))) :=
+      hExtCard.trans (Nat.mul_le_mul_left _ (by omega))
     calc Γ.card ≤ (1 + 2 * (𝓑.m + 1) + n + (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1))) +
           n * (1 + 2 * (𝓑.m + 1) + n + (n + 1) * ((𝓑.m + 1) * (𝓑.m + 1))) + 2 * n + n * n +
           (n + 1) * n + 2 * (n + 1) := by omega
       _ ≤ (g + 2) ^ (g + 2) := family_card_bound_le_shifted_pow hn hm hg1
-      _ ≤ G g := hgGrowth
+      _ ≤ G g := hGrowthNat
   ·
     intro f hf
-    have hGGLe : G g ≤ G (G g) := hG.1 (by omega)
+    have hGMono : G g ≤ G (G g) := hG.1 (by omega)
     suffices h : DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) f from
-      degree_compatible_mono h hGGLe (by gcongr)
-    have hGH : (0 : ℝ) ≤ G g * (1 + H) := mul_nonneg (Nat.cast_nonneg _) hOneH
+      degree_compatible_mono h hGMono (by gcongr)
+    have hGH : (0 : ℝ) ≤ G g * (1 + H) := mul_nonneg (Nat.cast_nonneg _) hOneAddH
     rcases mem_union.1 hf with hf | hc
     · rcases mem_union.1 hf with hf | hk
       · rcases mem_union.1 hf with hf | hp
@@ -471,8 +463,8 @@ theorem exists_bounded_auxiliary_family : AdmissibleSetExistence := by
           · obtain ⟨⟨e, a, b⟩, hp, rfl⟩ := mem_image.1 hF
             have he : e ≤ n := Nat.lt_succ_iff.1 (mem_range.1 (mem_product.1 hp).1)
             rcases Nat.lt_or_ge g 2 with hg2 | hg2
-            · have hgAux16 : g = 1 := by omega
-              subst hgAux16
+            · have hGOne2 : g = 1 := by omega
+              subst hGOne2
               exact degreeCompatible_kernel_entry_one hG hS         he a b
             · exact degreeCompatible_kernel_entry hG hS hg2 he a b
         · obtain ⟨j, -, rfl⟩ := mem_image.1 hp

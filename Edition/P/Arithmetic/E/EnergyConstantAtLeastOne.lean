@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereExponentialSumMoments
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.LevelBounds
-open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace EnergyConstantAtLeastOne
 

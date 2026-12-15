@@ -63,12 +63,12 @@ theorem logForms_homogeneous_and_spanning : LogFormsHomogeneousAndSpanning := by
     exact hz (funext h)
   set A : Matrix (Fin (n + 1)) (Fin (n + 1)) K :=
     Matrix.of fun a b => (Fin.cons z y : Fin (n + 1) → Fin (r + 1) → K) a (I b)
-  have hDetAux4 : A.det ≠ 0 := hI
+  have hDetNeZero : A.det ≠ 0 := hI
   obtain ⟨i, hi⟩ : ∃ i, z i ≠ 0 := by
     by_contra h
     push Not at h
-    exact hDetAux4 (Matrix.det_eq_zero_of_row_eq_zero 0 fun b => by simp [A, h])
-  rw [variable_eq_sum_logForms z y I A⁻¹ (Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hDetAux4)) hi j]
+    exact hDetNeZero (Matrix.det_eq_zero_of_row_eq_zero 0 fun b => by simp [A, h])
+  rw [variable_eq_sum_logForms z y I A⁻¹ (Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hDetNeZero)) hi j]
   exact Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
 
 end ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound

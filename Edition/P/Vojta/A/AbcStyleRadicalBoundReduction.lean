@@ -30,7 +30,7 @@ private theorem finite_setOf_bounded_fin (m b : ℕ) :
     fun H f => H.coeff (Finsupp.equivFunOnFinite.symm fun i => (f i : ℕ))
   refine Set.Finite.of_finite_image (f := φ) ((Set.Finite.pi
     (t := fun _ : Fin m → Fin (b + 1) => Set.Icc (-(2 ^ b : ℤ)) (2 ^ b))
-    fun _ => Set.finite_Icc _ _).subset ?_) fun H hH H' hHReal h => ?_
+    fun _ => Set.finite_Icc _ _).subset ?_) fun H hH H' hHMemPrime h => ?_
   · rintro _ ⟨H, hH, rfl⟩
     exact Set.mem_univ_pi.2 fun f => abs_le.1 (abs_coeff_le_two_pow hH _)
   · ext d
@@ -39,7 +39,7 @@ private theorem finite_setOf_bounded_fin (m b : ℕ) :
       simpa [φ] using this
     · obtain ⟨i, hi⟩ := not_forall.1 hb
       rw [notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hH hd i),
-        notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hHReal hd i)]
+        notMem_support_iff.1 fun hd => hi (exponent_le_of_mem_support3 hHMemPrime hd i)]
 
 private theorem not_sum_X_dvd_rename {m : ℕ} {G : MvPolynomial (Fin m) ℤ} (hG : G ≠ 0) :
     ¬ (∑ i, X i : MvPolynomial (Fin (m + 1)) ℤ) ∣ rename Fin.castSucc G := by
@@ -64,12 +64,12 @@ theorem abc_radical_bound_implies : GeneralizedAbcOfEffectiveBound := by
     Finset.prod_ne_zero_iff.2 fun H hH => ((hS.mem_toFinset).1 hH).1
   refine ⟨rename Fin.castSucc (∏ H ∈ hS.toFinset, H), ∑ H ∈ hS.toFinset, H.totalDegree, K g,
     (IsHomogeneous.prod _ _ _ fun H hH => ?_).rename_isHomogeneous, not_sum_X_dvd_rename hG, ?_⟩
-  · obtain ⟨hNonzero, ⟨k, hk⟩, -⟩ := (hS.mem_toFinset).1 hH
-    rwa [hk.totalDegree hNonzero]
+  · obtain ⟨hHMem, ⟨k, hk⟩, -⟩ := (hS.mem_toFinset).1 hH
+    rwa [hk.totalDegree hHMem]
   intro a hsum hgcd _ ha i
-  rcases hK g m (by omega) a hsum hgcd with ⟨H, k, hNonzero, hk, hb, hH⟩ | h
+  rcases hK g m (by omega) a hsum hgcd with ⟨H, k, hHMem, hk, hb, hH⟩ | h
   · obtain ⟨Q, hQ⟩ :=
-      Finset.dvd_prod_of_mem (fun H => H) ((hS.mem_toFinset).2 ⟨hNonzero, ⟨k, hk⟩, hb⟩)
+      Finset.dvd_prod_of_mem (fun H => H) ((hS.mem_toFinset).2 ⟨hHMem, ⟨k, hk⟩, hb⟩)
     refine absurd ?_ ha
     rw [eval_rename, hQ, map_mul]
     exact mul_eq_zero_of_left hH _

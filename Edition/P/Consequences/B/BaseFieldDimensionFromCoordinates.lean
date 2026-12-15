@@ -22,7 +22,7 @@ theorem finrank_span_of_base_field_coords {E L V α : Type} [Field E] [Field L] 
   let ι : (Fin d → E) →ₗ[E] Fin d → L :=
     LinearMap.pi fun j => (Algebra.linearMap E L).comp (LinearMap.proj j)
   have hIotaCoeff : ∀ x j, ι x j = algebraMap E L (x j) := fun x j => rfl
-  have hIotaInjective : Function.Injective ι := fun x y hxy =>
+  have hIotaInj : Function.Injective ι := fun x y hxy =>
     funext fun j => (algebraMap E L).injective (congrFun hxy j)
   set W := Submodule.span E (Set.range v)
   have hle : W.map πE ≤ LinearMap.range ι := by
@@ -51,7 +51,7 @@ theorem finrank_span_of_base_field_coords {E L V α : Type} [Field E] [Field L] 
     have hli : LinearIndependent E u := by
       apply LinearIndependent.of_comp (πE.comp W.subtype)
       rw [hcomp]
-      exact (Pi.basisFun E (Fin d)).linearIndependent.map' ι (LinearMap.ker_eq_bot.mpr hIotaInjective)
+      exact (Pi.basisFun E (Fin d)).linearIndependent.map' ι (LinearMap.ker_eq_bot.mpr hIotaInj)
     simpa using hli.fintype_card_le_finrank
 
 end ArithmeticResults.GeneratedCotangent2

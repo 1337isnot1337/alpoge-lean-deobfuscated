@@ -159,7 +159,7 @@ private theorem IsSiegelReduced3.moment_ratio_approx (h : IsSiegelReduced3 Ω) (
     {c : ℂ} (k : ∀ b : BoundedCoordinatePair (Fin g) M, twistedThetaValue Ω (boundedToRealPair b) p = c * twistedThetaValue Ω
       (boundedToRealPair b) fun _ => 1) {m : Fin g → ℤ}
     (hm : ∀ i, |m i| ≤ 2) : ‖p (fun i => m i / M) - c‖ ≤ Real.exp (-((g + 2) * M)) * (1 + ‖c‖) := by
-  have hStep := five_le_of_reductionConstant_le hM
+  have hMData := five_le_of_reductionConstant_le hM
   have m0 : (0 : ℝ) < M := by positivity [show 0 < M by omega]
   obtain ⟨u, -, hu⟩ := exists_coeffs_extract_theta_subseries (N := M) (by omega) (0 : RealCoordinatePair (Fin g)) m
   have one : IsExpBounded2 fun _ : Fin g → ℝ => 1 := exp_bound_option_coord none
@@ -176,11 +176,11 @@ private theorem IsSiegelReduced3.moment_ratio_approx (h : IsSiegelReduced3 Ω) (
     1 := by
     rw [← e₁, ← e₂, Finset.mul_sum]
     exact Finset.sum_congr rfl fun b _ => by rw [k, mul_left_comm]
-  have hG7 : 0 < ‖quadraticPhase Ω 0 fun i => m i / M‖ := norm_pos_iff.2 (exp_pi_i_ne_zero _)
+  have hNormPos : 0 < ‖quadraticPhase Ω 0 fun i => m i / M‖ := norm_pos_iff.2 (exp_pi_i_ne_zero _)
   rw [e] at b₁
   generalize latticeThetaSum M Ω 0 (fun i => m i / M) (fun _ => 1) = S at b₁ b₂
-  generalize (quadraticPhase Ω 0 fun i => m i / M) = G at b₁ b₂ hG7
-  refine le_of_mul_le_mul_right ?_ hG7
+  generalize (quadraticPhase Ω 0 fun i => m i / M) = G at b₁ b₂ hNormPos
+  refine le_of_mul_le_mul_right ?_ hNormPos
   calc _ = ‖c * (S - 1 * G) - (c * S - p (fun i => m i / M) * G)‖ := by
         rw [← norm_mul]
         congr 1
@@ -246,7 +246,7 @@ private theorem IsSiegelReduced3.norm_entry_lt_one (h : IsSiegelReduced3 Ω) (hM
 theorem IsSiegelReduced3.exists_theta_norm_ge_half (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M) :
     ∃ b : BoundedCoordinatePair (Fin g) M, 1 / 2 ≤ ‖theta7 Ω (boundedToRealPair b)‖ := by
   by_contra! n
-  have hStep := five_le_of_reductionConstant_le hM
+  have hMData := five_le_of_reductionConstant_le hM
   obtain ⟨u, u1, hu⟩ := exists_coeffs_extract_theta_subseries (N := M) (by omega) (0 : RealCoordinatePair (Fin g)) 0
   have one : IsExpBounded2 fun _ : Fin g → ℝ => 1 := exp_bound_option_coord none
   have e := hu Ω _ _ h.four_point_height_bound one
@@ -279,14 +279,14 @@ theorem IsSiegelReduced3.eq_zero_of_quadratic_moment_proportional (h : IsSiegelR
     exact n (Matrix.ext z)
   have : Nonempty (Fin g × Fin g) := ⟨(i₀, j₀)⟩
   obtain ⟨⟨i, j⟩, hMax⟩ := Finite.exists_max fun p : Fin g × Fin g => ‖D p.1 p.2‖
-  have hNormPos : 0 < ‖D i j‖ := (norm_pos_iff.2 n).trans_le (hMax (i₀, j₀))
+  have hNormPos2 : 0 < ‖D i j‖ := (norm_pos_iff.2 n).trans_le (hMax (i₀, j₀))
   have nm (s t) : ‖((D i j)⁻¹ • D) s t‖ = ‖D i j‖⁻¹ * ‖D s t‖ := by simp
   have := h.norm_entry_lt_one hM (hD.smul (D i j)⁻¹) (c := (D i j)⁻¹ * c)
-    (fun s t => by rw [nm, inv_mul_le_one₀ hNormPos]; exact hMax (s, t)) (fun b => by
+    (fun s t => by rw [nm, inv_mul_le_one₀ hNormPos2]; exact hMax (s, t)) (fun b => by
       rw [mul_assoc, ← k]
       simp only [weighted_theta_eq_tsum, smul_mulVec, dotProduct_smul, smul_eq_mul, mul_assoc,
         tsum_mul_left]) i j
-  rw [nm, inv_mul_cancel₀ hNormPos.ne'] at this
+  rw [nm, inv_mul_cancel₀ hNormPos2.ne'] at this
   exact this.false
 
 theorem IsSiegelReduced3.eq_zero_of_hasDerivAt_eq_smul (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M)

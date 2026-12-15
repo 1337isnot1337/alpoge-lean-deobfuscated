@@ -19,22 +19,22 @@ private theorem exists_wedge_increasing_nullity (alt : Eᵀ = -E) (h0 : E ≠ 0)
     by_contra! h
     exact h0 (Matrix.ext h)
   have al : ∀ u v, E v u = -E u v := fun u v => congrFun₂ alt u v
-  have hGram : E x x = 0 := by linarith [al x x]
+  have hDiagZero : E x x = 0 := by linarith [al x x]
   obtain ⟨y, hy⟩ := Finset.gcd_eq_sum_mul Finset.univ (E x)
   choose a ha using fun v => Finset.gcd_dvd (f := E x) (Finset.mem_univ v)
   generalize Finset.univ.gcd (E x) = d at hy ha
   have d0 : d ≠ 0 := fun h => hz (by rw [ha, h, zero_mul])
-  have horizontalPoints : a x = 0 := (mul_eq_zero.1 ((ha x).symm.trans hGram)).resolve_left d0
+  have haZero : a x = 0 := (mul_eq_zero.1 ((ha x).symm.trans hDiagZero)).resolve_left d0
   have ay : a ⬝ᵥ y = 1 := mul_left_cancel₀ d0 (by
     rw [mul_one, dotProduct, Finset.mul_sum]
     exact (hy.trans (Finset.sum_congr rfl fun v _ => by rw [ha, mul_assoc])).symm)
   let b : κ → ℤ := y ᵥ* E
   have hb : E *ᵥ y = -b := by rw [← neg_neg E, ← alt, neg_mulVec, mulVec_transpose]
-  have hArithmetic2 : b ⬝ᵥ y = 0 := by
+  have hDotZero : b ⬝ᵥ y = 0 := by
     have : b ⬝ᵥ y = y ⬝ᵥ E *ᵥ y := (dotProduct_mulVec _ _ _).symm
     rw [hb, dotProduct_neg, dotProduct_comm y] at this
     linarith
-  have boxFinset : b x = -d := by
+  have hbNeg : b x = -d := by
     have := congrFun hb x
     rw [Pi.neg_apply, mulVec, dotProduct, ← hy] at this
     linarith
@@ -58,18 +58,18 @@ private theorem exists_wedge_increasing_nullity (alt : Eᵀ = -E) (h0 : E ≠ 0)
           ext v; simp [b, vecMul, dotProduct]
         rw [this, ← dotProduct_mulVec, hw, dotProduct_zero]
       exact ⟨by simp [act, hw, h1, h2], h1⟩
-    · have : Pi.single x 1 ∈ W := ⟨funext fun u => by simp [act, horizontalPoints, boxFinset, al x u, ha], by simp [horizontalPoints]⟩
+    · have : Pi.single x 1 ∈ W := ⟨funext fun u => by simp [act, haZero, hbNeg, al x u, ha], by simp [haZero]⟩
       have := congrFun (LinearMap.mem_ker.1 (e ▸ this)) z
       simp [al x z, hz] at this
-  have routing_lower_bound : W < LinearMap.ker (E'.map ((↑) : ℤ → ℝ)).mulVecLin := by
+  have hKerLt : W < LinearMap.ker (E'.map ((↑) : ℤ → ℝ)).mulVecLin := by
     have c1 : (((↑) : ℤ → ℝ) ∘ a) ⬝ᵥ (↑) ∘ y = 1 := by simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) ay
-    have c2 : (((↑) : ℤ → ℝ) ∘ b) ⬝ᵥ (↑) ∘ y = 0 := by simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) hArithmetic2
-    have finiteness_branch_of_auxiliary_results : E.map ((↑) : ℤ → ℝ) *ᵥ (↑) ∘ y = -(↑) ∘ b := funext fun u => by
+    have c2 : (((↑) : ℤ → ℝ) ∘ b) ⬝ᵥ (↑) ∘ y = 0 := by simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) hDotZero
+    have hMulVec : E.map ((↑) : ℤ → ℝ) *ᵥ (↑) ∘ y = -(↑) ∘ b := funext fun u => by
       simpa [mulVec, dotProduct] using congrArg ((↑) : ℤ → ℝ) (congrFun hb u)
     refine lt_of_le_of_ne inf_le_left fun e => ?_
-    have : (↑) ∘ y ∈ W := e ▸ LinearMap.mem_ker.2 (by simp [act, c1, c2, finiteness_branch_of_auxiliary_results])
+    have : (↑) ∘ y ∈ W := e ▸ LinearMap.mem_ker.2 (by simp [act, c1, c2, hMulVec])
     exact one_ne_zero (c1.symm.trans this.2)
-  exact (Nat.succ_le_succ (Submodule.finrank_lt_finrank_of_lt l1)).trans (Submodule.finrank_lt_finrank_of_lt routing_lower_bound)
+  exact (Nat.succ_le_succ (Submodule.finrank_lt_finrank_of_lt l1)).trans (Submodule.finrank_lt_finrank_of_lt hKerLt)
 
 private theorem exists_sum_of_integral_wedges (alt : Eᵀ = -E)
     (h : Fintype.card κ ≤ Module.finrank ℝ (LinearMap.ker (E.map ((↑) : ℤ → ℝ)).mulVecLin) + 2 * g) :
@@ -181,7 +181,7 @@ theorem exists_polarized_complex_structure {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
   have hX : Xᵀ = X := by
     ext a b
     simpa using congrArg Complex.re (congrFun₂ h.1 a b)
-  have hYAux6 : Yᵀ = Y := hY.1
+  have hYSymm : Yᵀ = Y := hY.1
   have u : IsUnit Y.det := (isUnit_iff_isUnit_det _).1 hY.isUnit
   have one : (1 : Matrix (Fin g) (Fin g) ℝ).map ((↑) : ℝ → ℂ) = 1 :=
     Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one
@@ -208,7 +208,7 @@ theorem exists_polarized_complex_structure {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
     rw [Matrix.map_neg _ Int.cast_neg, show (J (Fin g) ℤ).map ((↑) : ℤ → ℝ) = J (Fin g) ℝ from
       map_J _ (Int.castRingHom ℝ), J, fromBlocks_neg, fromBlocks_transpose, conjTranspose_eq_transpose_of_trivial,
       fromBlocks_transpose]
-    simp [fromBlocks_multiply, transpose_nonsing_inv, hX, hYAux6, Matrix.mul_assoc]
+    simp [fromBlocks_multiply, transpose_nonsing_inv, hX, hYSymm, Matrix.mul_assoc]
   · rw [det_neg]
     exact (isUnit_one.neg.pow _).mul (isUnit_det_J _ _)
 
@@ -232,7 +232,7 @@ theorem exists_polarized_period_normal_form {P : Matrix (Fin g) κ ℂ} (h : IsC
       rw [Matrix.mul_assoc, hC', nonsing_inv_mul _ u]⟩
   have r : C.map ((↑) : ℤ → ℝ) * C' = 1 := (mul_eq_one_comm_of_card_eq _ _ _ (by simp [card, two_mul])).1 l
   have one : (1 : Matrix κ κ ℝ).map ((↑) : ℝ → ℂ) = 1 := Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one
-  obtain ⟨Ω, N, hOmegaPos, hN⟩ := exists_siegel_normalization (P := P * C'.map Complex.ofReal) (j := C.map ((↑) : ℤ → ℝ) * j * C')
+  obtain ⟨Ω, N, hOmega, hN⟩ := exists_siegel_normalization (P := P * C'.map Complex.ofReal) (j := C.map ((↑) : ℤ → ℝ) * j * C')
     (by rw [Matrix.mul_assoc, ← ofReal_map_matrix_mul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, l, Matrix.one_mul,
       ofReal_map_matrix_mul, ← Matrix.mul_assoc, h.1, Matrix.smul_mul])
     (by rw [Matrix.mul_assoc _ C', ← Matrix.mul_assoc C', ← Matrix.mul_assoc C', l, Matrix.one_mul, Matrix.mul_assoc,
@@ -245,7 +245,7 @@ theorem exists_polarized_period_normal_form {P : Matrix (Fin g) κ ℂ} (h : IsC
   have e : N * (periodMatrix Ω * C.map ((↑) : ℤ → ℂ)) = P := by
     rw [← Matrix.mul_assoc, hN, show C.map ((↑) : ℤ → ℂ) = (C.map ((↑) : ℤ → ℝ)).map Complex.ofReal by ext; simp,
       Matrix.mul_assoc, ← ofReal_map_matrix_mul, l, one, Matrix.mul_one]
-  refine ⟨Ω, N, C, hOmegaPos, ((isUnit_iff_isUnit_det _).1 (mulVec_surjective_iff_isUnit.1 fun w => ?_)).ne_zero, e, hC⟩
+  refine ⟨Ω, N, C, hOmega, ((isUnit_iff_isUnit_det _).1 (mulVec_surjective_iff_isUnit.1 fun w => ?_)).ne_zero, e, hC⟩
   obtain ⟨x, hx⟩ := h.2.2 w
   exact ⟨(periodMatrix Ω * C.map ((↑) : ℤ → ℂ)) *ᵥ fun i => (x i : ℂ), by rw [mulVec_mulVec, e]; exact hx⟩
 

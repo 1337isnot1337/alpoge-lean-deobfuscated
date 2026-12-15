@@ -91,12 +91,12 @@ private lemma one_le_period_weight_mul_bound {n : ℕ} (a : ℕ) (Z : PeriodRepr
   rw [← mul_pow]
   apply one_le_pow₀
   have hδ : 0 < ‖MvPolynomial.eval y Z.additional_joint_input_proof‖ := norm_pos_iff.2 hy
-  have hDXi : 0 < 2 + normSq2 ξ := by linarith [sq_norm_nonneg4 ξ]
-  have hD2 : 0 < 2 + normSq2 y := by linarith [sq_norm_nonneg4 y]
-  rw [div_mul_div_comm, le_div_iff₀ (mul_pos (pow_pos hDXi a) hδ), one_mul]
+  have hXiPos : 0 < 2 + normSq2 ξ := by linarith [sq_norm_nonneg4 ξ]
+  have hYPos : 0 < 2 + normSq2 y := by linarith [sq_norm_nonneg4 y]
+  rw [div_mul_div_comm, le_div_iff₀ (mul_pos (pow_pos hXiPos a) hδ), one_mul]
   calc (2 + normSq2 ξ) ^ a * ‖MvPolynomial.eval y Z.additional_joint_input_proof‖
       ≤ (c * (2 + normSq2 y)) ^ a * (2 * ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖) :=
-        mul_le_mul (pow_le_pow_left₀ hDXi.le hn a) hd hδ.le (pow_nonneg (by positivity) a)
+        mul_le_mul (pow_le_pow_left₀ hXiPos.le hn a) hd hδ.le (pow_nonneg (by positivity) a)
     _ = ‖MvPolynomial.eval ξ Z.additional_joint_input_proof‖ * (2 * c ^ a * (2 + normSq2 y) ^ a) := by rw [mul_pow]; ring
 
 private lemma exp_le_of_log_power_bound {w A x y : ℝ} {i j : ℕ} (hx : 0 < x) (hy : 0 < y)
@@ -111,7 +111,7 @@ private lemma pointwise_le_of_weighted_integral (hMeanValue2 : holomorphicMeanVa
     {g w : ComplexVec n → ℝ} {B : NNReal} (hB : mass2 (ball y r) (fun ξ => g ξ * ‖f ξ‖ ^ 2) w ≤ B)
     (hSubmean : ∀ ξ ∈ ball y r, ‖f ξ‖ ^ 2 ≤ K * (g ξ * ‖f ξ‖ ^ 2 * Real.exp (-w ξ))) :
     ‖f y‖ ^ 2 * (r ^ 2 * Real.pi) ^ n ≤ K * B := by
-  have hMapEq := ((hMeanValue2 n (ball y r) isOpen_ball).1 f hf).2 y r hr subset_rfl
+  have hMeanValue := ((hMeanValue2 n (ball y r) isOpen_ball).1 f hf).2 y r hr subset_rfl
   have hvol : volume (ball y r) = ENNReal.ofReal ((r ^ 2 * Real.pi) ^ n) := by
     rw [volume_pi_ball y hr]
     simp only [Complex.volume_ball, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
@@ -127,7 +127,7 @@ private lemma pointwise_le_of_weighted_integral (hMeanValue2 : holomorphicMeanVa
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
           rfl
       _ ≤ ENNReal.ofReal K * B := by gcongr
-  have h1 := hMapEq.trans hint
+  have h1 := hMeanValue.trans hint
   rw [hvol, ← ENNReal.ofReal_mul (sq_nonneg _), ← ENNReal.ofReal_coe_nnreal,
     ← ENNReal.ofReal_mul hK, ENNReal.ofReal_le_ofReal_iff (mul_nonneg hK B.coe_nonneg)] at h1
   exact h1
@@ -143,13 +143,13 @@ private lemma clear_radius_and_weight_factors {n a b i j : ℕ} {δ D S ρ c C r
   have hS : 0 < S := by linarith
   have hQ : 0 < (r ^ 2 * Real.pi) ^ n := by
     rw [hr]; exact pow_pos (mul_pos (pow_pos (pow_pos (div_pos hδ (pow_pos hD b)) b) 2) Real.pi_pos) n
-  have hSumBound3 : H ≤ K * B / (r ^ 2 * Real.pi) ^ n := (le_div_iff₀ hQ).2 hVolBound3
-  have auxiliaryBlockCompatibility : (δ ^ (n * b + a)) ^ 2 * (K * B / (r ^ 2 * Real.pi) ^ n) * ρ ^ i =
+  have hHLe : H ≤ K * B / (r ^ 2 * Real.pi) ^ n := (le_div_iff₀ hQ).2 hVolBound3
+  have hRewrite : (δ ^ (n * b + a)) ^ 2 * (K * B / (r ^ 2 * Real.pi) ^ n) * ρ ^ i =
       B * eA * c ^ j * C ^ i * (2 * c ^ a) ^ a / Real.pi ^ n * S ^ j *
         (δ ^ a * D ^ (a ^ 2 + 2 * n * b ^ 2)) := by
-    have hRhoIntegrable : ρ ^ i ≠ 0 := pow_ne_zero _ hρ.ne'
-    have hDeltaA : δ ^ a ≠ 0 := pow_ne_zero _ hδ.ne'
-    have hDBound6 : D ^ (b * b * 2 * n) ≠ 0 := pow_ne_zero _ hD.ne'
+    have hRhoPowNe : ρ ^ i ≠ 0 := pow_ne_zero _ hρ.ne'
+    have hDeltaPowNe : δ ^ a ≠ 0 := pow_ne_zero _ hδ.ne'
+    have hDPowNe : D ^ (b * b * 2 * n) ≠ 0 := pow_ne_zero _ hD.ne'
     have hπ : Real.pi ^ n ≠ 0 := pow_ne_zero _ Real.pi_pos.ne'
     rw [hK, hr]
     simp only [div_pow, ← pow_mul, mul_pow]
@@ -173,50 +173,50 @@ private lemma clear_radius_and_weight_factors {n a b i j : ℕ} {δ D S ρ c C r
       _ ≤ (2 * S) ^ (a ^ 2 + 2 * n * b ^ 2 + a * b) := pow_le_pow_left₀ hD.le hDLe2 _
   calc (δ ^ (n * b + a)) ^ 2 * H * ρ ^ i
       ≤ (δ ^ (n * b + a)) ^ 2 * (K * B / (r ^ 2 * Real.pi) ^ n) * ρ ^ i :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hSumBound3 (sq_nonneg _)) (pow_nonneg hρ.le i)
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hHLe (sq_nonneg _)) (pow_nonneg hρ.le i)
     _ = B * eA * c ^ j * C ^ i * (2 * c ^ a) ^ a / Real.pi ^ n * S ^ j *
-        (δ ^ a * D ^ (a ^ 2 + 2 * n * b ^ 2)) := auxiliaryBlockCompatibility
+        (δ ^ a * D ^ (a ^ 2 + 2 * n * b ^ 2)) := hRewrite
     _ ≤ B * eA * c ^ j * C ^ i * (2 * c ^ a) ^ a / Real.pi ^ n * S ^ j *
         (2 * S) ^ (a ^ 2 + 2 * n * b ^ 2 + a * b) := mul_le_mul_of_nonneg_left hbound hT
     _ = _ := by ring
 
 theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
-  intro hMeanValue2 hSSpec n N e a Z X hX
-  obtain ⟨b, hb, hb1⟩ := ((hSSpec n (N + 1) e Z X).2.2.and (eventually_ge_atTop 1)).exists
+  intro hMeanValue2 hEventual n N e a Z X hX
+  obtain ⟨b, hb, hb1⟩ := ((hEventual n (N + 1) e Z X).2.2.and (eventually_ge_atTop 1)).exists
   refine ⟨n * b + a, a ^ 2 + 2 * n * b ^ 2 + a * b, fun h w i j A hh ⟨B, hB⟩ hw => ?_⟩
   have hc0 : (0 : ℝ) < 2 * n + 2 := by positivity
-  have hCNonneg : (0 : ℝ) ≤ 9 / 4 * (N + 1) := by positivity
+  have hNineNonneg : (0 : ℝ) ≤ 9 / 4 * (N + 1) := by positivity
   refine ⟨B * Real.exp A * (2 * n + 2) ^ j * (9 / 4 * (N + 1)) ^ i * (2 * (2 * n + 2) ^ a) ^ a *
     2 ^ (a ^ 2 + 2 * n * b ^ 2 + a * b) / Real.pi ^ n, fun p hp => ?_⟩
-  obtain ⟨hParam7, -, t, hU, htp, hball⟩ := hb p hp
+  obtain ⟨hPSpec, -, t, hU, htp, hball⟩ := hb p hp
   have hδ : 0 < ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ := norm_pos_iff.2 hp.2
   have hnp := sq_norm_nonneg4 p.1
   have hD : (0 : ℝ) < 2 + normSq2 p.1 := by linarith
-  obtain ⟨hRhoBound3, hρ⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hp
-  have hrPos : 0 < Z.importedHeightGapProof b p.1 := by unfold PeriodRepresentation.importedHeightGapProof; exact pow_pos (div_pos hδ (pow_pos hD b)) b
+  obtain ⟨hNormBound, hρ⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hp
+  have hHeightPos : 0 < Z.importedHeightGapProof b p.1 := by unfold PeriodRepresentation.importedHeightGapProof; exact pow_pos (div_pos hδ (pow_pos hD b)) b
   set K := Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j * (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i *
     (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a / ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a with hK
   have hKNonneg3 : 0 ≤ K := by
     refine mul_nonneg (mul_nonneg (mul_nonneg (Real.exp_pos A).le
-      (pow_nonneg (mul_nonneg hc0.le (by linarith)) j)) (pow_nonneg (div_nonneg hCNonneg (by linarith)) i))
+      (pow_nonneg (mul_nonneg hc0.le (by linarith)) j)) (pow_nonneg (div_nonneg hNineNonneg (by linarith)) i))
       (pow_nonneg (div_nonneg (mul_nonneg (by positivity) (pow_nonneg hD.le a)) hδ.le) a)
   have hSubmean : ∀ ξ ∈ ball p.1 (Z.importedHeightGapProof b p.1), ‖h (ξ, t ξ)‖ ^ 2 ≤
       K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) := by
     intro ξ hξ
-    obtain ⟨hbSize, hwAux7⟩ := hball ξ hξ
+    obtain ⟨hXiMem, hXiSpec⟩ := hball ξ hξ
     have hq : (ξ, t ξ) ∈ Z.periodPoints2 := hU.2.2 ξ hξ
-    have hSize4 := sq_norm_le_of_dist_lt_one (lt_of_lt_of_le (mem_ball.1 hξ) hParam7)
+    have hLt := sq_norm_le_of_dist_lt_one (lt_of_lt_of_le (mem_ball.1 hξ) hPSpec)
     have hXiEst := sq_norm_nonneg4 ξ
     have hnn : (0 : ℝ) ≤ n * normSq2 p.1 := mul_nonneg (Nat.cast_nonneg n) hnp
-    obtain ⟨hRatioA, hXiRoot⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hq
+    obtain ⟨hRatioA, hQBound⟩ := one_le_norm_and_norm_sq_of_first_coord Z X hX hq
     have hcmp : normSq2 (Z.ratio_const_of_sq_eq X e p) ≤ 9 / 4 * (N + 1) * normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) := by
-      have := sq_norm_le_of_half_close (Z.ratio_const_of_sq_eq X e p) (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) hRatioA hwAux7
+      have := sq_norm_le_of_half_close (Z.ratio_const_of_sq_eq X e p) (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) hRatioA hXiSpec
       rwa [Fintype.card_fin, Nat.cast_add, Nat.cast_one] at this
     have hinv : (normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)))⁻¹ ≤ 9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p) := by
       rw [inv_eq_one_div, div_le_div_iff₀ (by linarith) (by linarith)]
       linarith
     have hx : 1 + normSq2 ξ ≤ (2 * n + 2) * (1 + normSq2 p.1) := by nlinarith
-    have hExp : Real.exp (w (ξ, t ξ)) ≤ Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
+    have hExpLe : Real.exp (w (ξ, t ξ)) ≤ Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
         (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i :=
       calc Real.exp (w (ξ, t ξ)) ≤ Real.exp A * (1 + normSq2 ξ) ^ j / normSq2 (Z.ratio_const_of_sq_eq X e (ξ, t ξ)) ^ i :=
             exp_le_of_log_power_bound (by linarith) (by linarith) (hw _ hq)
@@ -226,29 +226,29 @@ theorem pointwise_bound_of_period_estimates : PointwiseEstimateStep2 := by
               (Real.exp_pos A).le) (pow_le_pow_left₀ (inv_nonneg.2 (by linarith)) hinv i)
               (pow_nonneg (inv_nonneg.2 (by linarith)) i)
               (mul_nonneg (Real.exp_pos A).le (pow_nonneg (mul_nonneg hc0.le (by linarith)) j))
-    have hEst2 := one_le_period_weight_mul_bound a Z hc0 hp.2 hbSize (by nlinarith)
+    have hEst2 := one_le_period_weight_mul_bound a Z hc0 hp.2 hXiMem (by nlinarith)
     have h1 : 1 ≤ (Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
         (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i) * Real.exp (-w (ξ, t ξ)) :=
       calc (1 : ℝ) = Real.exp (w (ξ, t ξ)) * Real.exp (-w (ξ, t ξ)) := by
             rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-        _ ≤ _ := mul_le_mul_of_nonneg_right hExp (Real.exp_pos _).le
-    have hTailBound : K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
+        _ ≤ _ := mul_le_mul_of_nonneg_right hExpLe (Real.exp_pos _).le
+    have hRewrite2 : K * (Z.importedHeightGapProof a ξ * ‖h (ξ, t ξ)‖ ^ 2 * Real.exp (-w (ξ, t ξ))) =
         ‖h (ξ, t ξ)‖ ^ 2 * (((Real.exp A * ((2 * n + 2) * (1 + normSq2 p.1)) ^ j *
           (9 / 4 * (N + 1) / normSq2 (Z.ratio_const_of_sq_eq X e p)) ^ i) * Real.exp (-w (ξ, t ξ))) *
           (Z.importedHeightGapProof a ξ * (2 * (2 * n + 2) ^ a * (2 + normSq2 p.1) ^ a /
             ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖) ^ a)) := by
       rw [hK]; ring
-    rw [hTailBound]
+    rw [hRewrite2]
     exact le_mul_of_one_le_right (sq_nonneg _) (one_le_mul_of_one_le_of_one_le h1 hEst2)
-  have key := pointwise_le_of_weighted_integral hMeanValue2 hrPos hKNonneg3 (hh _ _ hU) (hB _ _ hU) hSubmean
-  have hpEq3 : (p.1, t p.1) = p := by rw [htp]
-  rw [hpEq3] at key
+  have key := pointwise_le_of_weighted_integral hMeanValue2 hHeightPos hKNonneg3 (hh _ _ hU) (hB _ _ hU) hSubmean
+  have hPairEq : (p.1, t p.1) = p := by rw [htp]
+  rw [hPairEq] at key
   have hNormLe45 : ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ ≤ (2 + normSq2 p.1) ^ b := by
-    have h' : (‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ / (2 + normSq2 p.1) ^ b) ^ b ≤ 1 := hParam7
+    have h' : (‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ / (2 + normSq2 p.1) ^ b) ^ b ≤ 1 := hPSpec
     rwa [pow_le_one_iff_of_nonneg (div_nonneg hδ.le (pow_nonneg hD.le b)) (by omega),
       div_le_one (pow_pos hD b)] at h'
   rw [norm_mul, norm_pow, mul_pow]
   exact clear_radius_and_weight_factors hδ hD (by linarith) (by linarith) B.coe_nonneg rfl hNormLe45 hK
-    hc0.le hCNonneg (Real.exp_pos A).le key
+    hc0.le hNineNonneg (Real.exp_pos A).le key
 
 end ArithmeticCore.Hyperbolic2

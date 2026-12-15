@@ -74,9 +74,9 @@ theorem finite_place_excess_bound_holds : FinitePlaceExcessBound := by
   have hle := Nat.le_of_dvd hpos hdvd
   have hA := Nat.pos_of_dvd_of_pos ((dvd_mul_right _ _).trans hdvd) hpos
   have hI := Nat.pos_of_dvd_of_pos ((dvd_mul_left _ _).trans hdvd) hpos
-  have hLogHeight2 : ArithmeticCore.integerLogHeight (Algebra.norm ℤ u) = Real.log ((Algebra.norm ℤ u).natAbs : ℝ) := by
+  have hLogNorm : ArithmeticCore.integerLogHeight (Algebra.norm ℤ u) = Real.log ((Algebra.norm ℤ u).natAbs : ℝ) := by
     rw [ArithmeticCore.integerLogHeight, max_eq_right (by exact_mod_cast Int.one_le_abs hN), Nat.cast_natAbs, Int.cast_abs]
-  rw [hsum, ← Finset.sum_neg_distrib, Finset.sum_congr rfl fun w _ => neg_log_place_eq_log_norm_primaryPart hu0 w, hLogHeight2,
+  rw [hsum, ← Finset.sum_neg_distrib, Finset.sum_congr rfl fun w _ => neg_log_place_eq_log_norm_primaryPart hu0 w, hLogNorm,
     ← Real.log_prod fun w hw => ?_, ← Real.log_div (by positivity) (by positivity)]
   · refine Real.log_le_log (by exact_mod_cast hA) ?_
     rw [le_div_iff₀ (by exact_mod_cast hI)]

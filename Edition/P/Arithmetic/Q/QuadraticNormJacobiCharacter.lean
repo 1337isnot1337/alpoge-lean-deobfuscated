@@ -100,39 +100,39 @@ theorem jacobi_character_nat_cast (Δ : ℤ) (hΔ : Δ ≠ 0) (n : ℕ) :
 theorem exists_jacobi_neg_one_in_progression {p r : ℕ} (hp : p.Prime) (hr : 0 < r) (hpr : ¬p ∣ r) :
     ∃ b : ℕ, b % (4 * r) = 1 ∧ J(p | b) = -1 := by
   rcases hp.eq_two_or_odd with rfl | hpo
-  · have hTwoPos : Nat.Coprime 2 r := Nat.prime_two.coprime_iff_not_dvd.mpr hpr
-    obtain ⟨b, hbEightVal, hSumBound⟩ := Nat.chineseRemainder (hTwoPos.pow_left 3) 5 1
-    have hAuxBound : b % 8 = 5 := hbEightVal
+  · have hCoprime : Nat.Coprime 2 r := Nat.prime_two.coprime_iff_not_dvd.mpr hpr
+    obtain ⟨b, hbMod, hbModSecond⟩ := Nat.chineseRemainder (hCoprime.pow_left 3) 5 1
+    have hbMod8 : b % 8 = 5 := hbMod
     have h4 : b ≡ 1 [MOD 2 ^ 2] := by
       change b % 4 = 1 % 4
       omega
-    have hb := (Nat.modEq_and_modEq_iff_modEq_mul (hTwoPos.pow_left 2)).mp ⟨h4, hSumBound⟩
+    have hb := (Nat.modEq_and_modEq_iff_modEq_mul (hCoprime.pow_left 2)).mp ⟨h4, hbModSecond⟩
     refine ⟨b, ?_, ?_⟩
     · change b % (2 ^ 2 * r) = 1 % (2 ^ 2 * r) at hb
       rw [show 4 * r = 2 ^ 2 * r by norm_num, hb]
       exact Nat.mod_eq_of_lt (by omega)
     · rw [Nat.cast_ofNat, jacobiSym.at_two (Nat.odd_iff.mpr (by omega)),
         ZMod.χ₈_nat_eq_if_mod_eight]
-      simp [hAuxBound, show b % 2 = 1 by omega]
+      simp [hbMod8, show b % 2 = 1 by omega]
   · have := Fact.mk hp
     obtain ⟨a, ha⟩ := FiniteField.exists_nonsquare (F := ZMod p)
       (by rw [ZMod.ringChar_zmod_n]; omega)
     have hp2 : p.Coprime 2 := (Nat.coprime_primes hp Nat.prime_two).mpr (by omega)
     have hc : p.Coprime (4 * r) :=
       Nat.Coprime.mul_right (hp2.pow_right 2) (hp.coprime_iff_not_dvd.mpr hpr)
-    obtain ⟨b, hDistSwap, hSumBound⟩ := Nat.chineseRemainder hc a.val 1
+    obtain ⟨b, hbModC, hbModSecond⟩ := Nat.chineseRemainder hc a.val 1
     have hb1 : b % (4 * r) = 1 := by
-      have h : b % (4 * r) = 1 % (4 * r) := hSumBound
+      have h : b % (4 * r) = 1 % (4 * r) := hbModSecond
       rw [h]
       exact Nat.mod_eq_of_lt (by omega)
     refine ⟨b, hb1, ?_⟩
-    have hProductEstimate : b % 4 = 1 := by
+    have hbMod4 : b % 4 = 1 := by
       have := Nat.mod_mod_of_dvd b (dvd_mul_right 4 r)
       omega
-    rw [← jacobiSym.quadratic_reciprocity_one_mod_four hProductEstimate (Nat.odd_iff.mpr hpo),
+    rw [← jacobiSym.quadratic_reciprocity_one_mod_four hbMod4 (Nat.odd_iff.mpr hpo),
       ZMod.nonsquare_iff_jacobiSym_eq_neg_one]
     have hba : ((b : ℤ) : ZMod p) = a := by
-      rw [Int.cast_natCast, ← ZMod.natCast_mod, show b % p = a.val % p from hDistSwap, ZMod.natCast_mod,
+      rw [Int.cast_natCast, ← ZMod.natCast_mod, show b % p = a.val % p from hbModC, ZMod.natCast_mod,
         ZMod.natCast_zmod_val]
     rw [hba]
     exact ha
@@ -142,7 +142,7 @@ theorem exists_odd_jacobi_neg_one {Δ : ℤ} (hΔ : ¬IsSquare Δ) :
   have h0 : Δ ≠ 0 := by
     rintro rfl
     exact hΔ ⟨0, by simp⟩
-  have hnNonneg : Δ.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr h0
+  have hDeltaAbsNeZero : Δ.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr h0
   by_cases hsq : ∀ p : ℕ, p.Prime → Even (Δ.natAbs.factorization p)
   · obtain ⟨s, hs⟩ := Nat.isSquare_iff_even_factorization.mpr hsq
     have hneg : Δ < 0 := by
@@ -151,7 +151,7 @@ theorem exists_odd_jacobi_neg_one {Δ : ℤ} (hΔ : ¬IsSquare Δ) :
       rw [hs] at h'
       push_cast at h'
       exact hΔ ⟨s, h'.symm⟩
-    have hDeg2_2 : Δ = -1 * (s : ℤ) ^ 2 := by
+    have hDeltaNegSq : Δ = -1 * (s : ℤ) ^ 2 := by
       have h' := Int.ofNat_natAbs_of_nonpos hneg.le
       rw [hs] at h'
       push_cast at h'
@@ -160,7 +160,7 @@ theorem exists_odd_jacobi_neg_one {Δ : ℤ} (hΔ : ¬IsSquare Δ) :
       apply Nat.one_le_pow
       rcases Nat.eq_zero_or_pos s with h | h
       · rw [h, mul_zero] at hs
-        exact absurd hs hnNonneg
+        exact absurd hs hDeltaAbsNeZero
       · exact h
     have hodd : Odd (4 * s ^ 2 - 1) := by
       rw [Nat.odd_iff]
@@ -171,7 +171,7 @@ theorem exists_odd_jacobi_neg_one {Δ : ℤ} (hΔ : ¬IsSquare Δ) :
     have hcop : Int.gcd (s : ℤ) ((4 * s ^ 2 - 1 : ℕ) : ℤ) = 1 :=
       Int.isCoprime_iff_gcd_eq_one.mp ⟨4 * s, -1, by rw [hcast]; ring⟩
     refine ⟨4 * s ^ 2 - 1, hodd, ?_⟩
-    rw [hDeg2_2, jacobiSym.mul_left, jacobiSym.at_neg_one hodd,
+    rw [hDeltaNegSq, jacobiSym.mul_left, jacobiSym.at_neg_one hodd,
         jacobiSym.pow_left, jacobiSym.sq_one hcop,
       ZMod.χ₄_nat_three_mod_four (by omega)]
     norm_num
@@ -182,8 +182,8 @@ theorem exists_odd_jacobi_neg_one {Δ : ℤ} (hΔ : ¬IsSquare Δ) :
       calc Δ = Δ.sign * ((ordProj[p] Δ.natAbs * ordCompl[p] Δ.natAbs : ℕ) : ℤ) := by
             rw [Nat.ordProj_mul_ordCompl_eq_self, Int.sign_mul_natAbs]
         _ = _ := by push_cast; ring
-    have hr0 := Nat.ordCompl_pos p hnNonneg
-    have hpr := Nat.not_dvd_ordCompl hp hnNonneg
+    have hr0 := Nat.ordCompl_pos p hDeltaAbsNeZero
+    have hpr := Nat.not_dvd_ordCompl hp hDeltaAbsNeZero
     generalize ordCompl[p] Δ.natAbs = r at hDeltaFactor hr0 hpr
     generalize Δ.natAbs.factorization p = e at hDeltaFactor hFactorOdd
     obtain ⟨b, hb, hIndexJ⟩ := exists_jacobi_neg_one_in_progression hp hr0 hpr

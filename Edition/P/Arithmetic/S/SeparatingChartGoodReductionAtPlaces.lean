@@ -30,7 +30,7 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
       IsSeparatingPlaneChart A ![s₀, evalLinearForm e la₁, evalLinearForm e la₂] G ∧
         ∀ P ∈ T, IsRegularChartAt (evalLinearForm e la₁ / s₀) (evalLinearForm e la₂ / s₀) G P := by
   classical
-  have hAg : 2 * (genus2 k L : ℤ) + 1 ≤ A.degree := by rw [hA]; exact_mod_cast hg
+  have hDegGe : 2 * (genus2 k L : ℤ) + 1 ≤ A.degree := by rw [hA]; exact_mod_cast hg
   obtain ⟨P₀, hP₀⟩ := hT
   have hs0 : s₀ ≠ 0 := (hex P₀ hP₀).ne_zero_of_ne_zero
   have hmem : ∀ la : io → Fin (c + 1), evalLinearForm e la ∈ combinedStageValue A := fun la => he ▸ evalLinearForm_mem_span e la
@@ -47,18 +47,18 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
       f ∈ combinedStageValue (D - point2 P) := fun hf h => by
     by_contra h'
     exact h.ne ((nonvanishing_iff_not_mem_sub_point hf).2 h')
-  have hDivEq2 : ∀ (t : L) (b : k), t - b • s₀ = (t / s₀ - algebraMap k L b) * s₀ := fun t b => by
+  have hSubFactor : ∀ (t : L) (b : k), t - b • s₀ = (t / s₀ - algebraMap k L b) * s₀ := fun t b => by
     rw [Algebra.smul_def, sub_mul, div_mul_cancel₀ t hs0]
-  have hSmulCompat : ∀ b : k, b • s₀ ∈ (k ∙ s₀) := fun b =>
+  have hSmulMem : ∀ b : k, b • s₀ ∈ (k ∙ s₀) := fun b =>
     Submodule.smul_mem _ b (Submodule.mem_span_singleton_self s₀)
   have hsup : ∀ P Q : Place2 k L, ¬combinedStageValue A ≤ (k ∙ s₀) ⊔ combinedStageValue (A - point2 P - point2 Q) := fun P Q h => by
     have h1 := Submodule.finrank_mono h
     have h2 := Submodule.finrank_add_le_finrank_add_finrank (k ∙ s₀) (combinedStageValue (A - point2 P - point2 Q))
-    have h3 := dimension_sub_two_points hAg P Q
+    have h3 := dimension_sub_two_points hDegGe P Q
     rw [finrank_span_singleton hs0] at h2
     unfold divisorSpaceDimension at h3
     omega
-  have hPoint4 : ∀ Q : Place2 k L, ¬combinedStageValue A ≤ combinedStageValue (A - point2 Q) := fun Q h => by
+  have hNotLe : ∀ Q : Place2 k L, ¬combinedStageValue A ≤ combinedStageValue (A - point2 Q) := fun Q h => by
     have h1 := Submodule.finrank_mono h
     have hQ : (point2 Q : Divisor3 k L).degree = 1 := Finsupp.degree_single Q 1
     have h2 := riemann_roch_eq_of_degree_ge (D := A) (by omega)
@@ -66,45 +66,45 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
     rw [map_sub] at h3
     unfold divisorSpaceDimension at h2 h3
     omega
-  obtain ⟨Z₀, hZeroSet3, hCoeffZero⟩ := exists_zero_set_card_le_degree hs₀ hs0
+  obtain ⟨Z₀, hZeroSet3, hZCard⟩ := exists_zero_set_card_le_degree hs₀ hs0
   have hn₀ : n₀ ≤ n₀ * n := Nat.le_mul_of_pos_right n₀ (by omega)
-  obtain ⟨la₁, hSectionBound⟩ := exists_evalLinearForm_avoiding hc e (Z₀.disjSum T)
+  obtain ⟨la₁, hLa⟩ := exists_evalLinearForm_avoiding hc e (Z₀.disjSum T)
     (by rw [Finset.card_disjSum]; omega)
     (Sum.elim (fun Q => combinedStageValue (A - point2 Q)) fun P => (k ∙ s₀) ⊔ combinedStageValue (A - point2 P - point2 P))
-    (by rintro (Q | P) - <;> rw [he]; exacts [hPoint4 Q, hsup P P])
+    (by rintro (Q | P) - <;> rw [he]; exacts [hNotLe Q, hsup P P])
   set s₁ := evalLinearForm e la₁
-  have hOneLeTPow : ∀ P ∈ T, s₁ ∉ (k ∙ s₀) ⊔ combinedStageValue (A - point2 P - point2 P) := fun P hP =>
-    hSectionBound (.inr P) (Finset.inr_mem_disjSum.2 hP)
-  have hVanish : ∀ P, AttainsDivisorBound A s₀ P ∨ AttainsDivisorBound A s₁ P := fun P => by
+  have hNotMemSup : ∀ P ∈ T, s₁ ∉ (k ∙ s₀) ⊔ combinedStageValue (A - point2 P - point2 P) := fun P hP =>
+    hLa (.inr P) (Finset.inr_mem_disjSum.2 hP)
+  have hAttains : ∀ P, AttainsDivisorBound A s₀ P ∨ AttainsDivisorBound A s₁ P := fun P => by
     by_cases h : AttainsDivisorBound A s₀ P
     · exact .inl h
     · exact .inr ((nonvanishing_iff_not_mem_sub_point (hmem la₁)).2
-        (hSectionBound (.inl P) (Finset.inl_mem_disjSum.2 ((hCoeffZero P).2 h))))
+        (hLa (.inl P) (Finset.inl_mem_disjSum.2 ((hZCard P).2 h))))
   set a : Place2 k L → k := fun P => P.ev (s₁ / s₀)
   have hd : ∀ P, s₁ - a P • s₀ ∈ combinedStageValue A := fun P => sub_mem (hmem la₁) (Submodule.smul_mem _ _ hs₀)
-  have hdNonneg : ∀ P ∈ T, s₁ - a P • s₀ ≠ 0 := fun P hP h => hOneLeTPow P hP <| by
+  have hSubNe : ∀ P ∈ T, s₁ - a P • s₀ ≠ 0 := fun P hP h => hNotMemSup P hP <| by
     rw [sub_eq_zero.1 h]
-    exact Submodule.mem_sup_left (hSmulCompat _)
+    exact Submodule.mem_sup_left (hSmulMem _)
   have hx1 : ∀ P ∈ T, P.ord2 (s₁ / s₀ - algebraMap k L (a P)) = 1 := fun P hP => by
-    have hValBound6 : P.1 (s₁ - a P • s₀) < WithZero.exp (A P) := by
-      rw [hDivEq2]
+    have hValLt : P.1 (s₁ - a P • s₀) < WithZero.exp (A P) := by
+      rw [hSubFactor]
       exact hlt (hex P hP) (P.valuation_sub_ev_lt_one (hle (hex P hP) (hmem la₁)))
-    have hnot : s₁ - a P • s₀ ∉ combinedStageValue (A - point2 P - point2 P) := fun h => hOneLeTPow P hP <|
-      Submodule.mem_sup.2 ⟨_, hSmulCompat (a P), _, h, add_sub_cancel _ _⟩
-    have h := (nonvanishing_iff_order_eq (hdNonneg P hP)).1 (valuation_eq_of_mem_not_mem_sub_point (hsub (hd P) hValBound6) hnot)
-    have hNonzero : s₁ / s₀ - algebraMap k L (a P) ≠ 0 := fun h' => hdNonneg P hP (by rw [hDivEq2, h', zero_mul])
-    rw [hDivEq2, P.order_mul3 hNonzero hs0, (nonvanishing_iff_order_eq hs0).1 (hex P hP)] at h
+    have hnot : s₁ - a P • s₀ ∉ combinedStageValue (A - point2 P - point2 P) := fun h => hNotMemSup P hP <|
+      Submodule.mem_sup.2 ⟨_, hSmulMem (a P), _, h, add_sub_cancel _ _⟩
+    have h := (nonvanishing_iff_order_eq (hSubNe P hP)).1 (valuation_eq_of_mem_not_mem_sub_point (hsub (hd P) hValLt) hnot)
+    have hDivSubNe : s₁ / s₀ - algebraMap k L (a P) ≠ 0 := fun h' => hSubNe P hP (by rw [hSubFactor, h', zero_mul])
+    rw [hSubFactor, P.order_mul3 hDivSubNe hs0, (nonvanishing_iff_order_eq hs0).1 (hex P hP)] at h
     simp at h
     omega
   have : ∀ P, ∃ Z : Finset (Place2 k L), P ∈ T →
       (Z.card : ℤ) ≤ A.degree ∧ ∀ Q, Q ∈ Z ↔ ¬AttainsDivisorBound A (s₁ - a P • s₀) Q := fun P =>
-    if hP : P ∈ T then (exists_zero_set_card_le_degree (hd P) (hdNonneg P hP)).imp fun _ hDataZ _ => hDataZ
+    if hP : P ∈ T then (exists_zero_set_card_le_degree (hd P) (hSubNe P hP)).imp fun _ hZ _ => hZ
     else ⟨∅, fun h => (hP h).elim⟩
-  choose Z hDataZ using this
+  choose Z hZ using this
   obtain ⟨la₂, hLambdaSpec4⟩ := exists_evalLinearForm_avoiding hc e (T.sigma Z)
     (by
       have h := Finset.sum_le_card_nsmul T (fun P => (Z P).card) n fun P hP => by
-        have := (hDataZ P hP).1; omega
+        have := (hZ P hP).1; omega
       rw [Finset.card_sigma]
       have := Nat.mul_le_mul_right n hcard
       rw [smul_eq_mul] at h
@@ -118,8 +118,8 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
       Q.1 (s₂ / s₀ - algebraMap k L (b P)) < 1 → Q = P := by
     intro P hP Q hx hy
     by_contra hQP
-    have hQNonneg : AttainsDivisorBound A s₀ Q := by
-      rcases hVanish Q with h | h
+    have hAttainsQ : AttainsDivisorBound A s₀ Q := by
+      rcases hAttains Q with h | h
       · exact h
       have hle₁ : Q.1 (s₁ / s₀) ≤ 1 := by
         rw [← sub_add_cancel (s₁ / s₀) (algebraMap k L (a P))]
@@ -128,24 +128,24 @@ theorem exists_separating_chart_good_at_places {io : Type} [Fintype io] {A : Div
         rw [← div_mul_cancel₀ s₁ hs0, map_mul]
         exact mul_le_of_le_one_left' hle₁
       exact le_antisymm (mem_riemann_roch_iff_valuation_le.1 hs₀ Q) (h.symm.trans_le this)
-    have hQMem2 : Q ∈ Z P := ((hDataZ P hP).2 Q).2 fun h => (hlt hQNonneg hx).ne (by rw [← hDivEq2]; exact h)
-    refine hLambdaSpec4 ⟨P, Q⟩ (Finset.mem_sigma.2 ⟨hP, hQMem2⟩) <|
-      Submodule.mem_sup.2 ⟨_, hSmulCompat (b P), _, ?_, add_sub_cancel _ _⟩
+    have hQMem : Q ∈ Z P := ((hZ P hP).2 Q).2 fun h => (hlt hAttainsQ hx).ne (by rw [← hSubFactor]; exact h)
+    refine hLambdaSpec4 ⟨P, Q⟩ (Finset.mem_sigma.2 ⟨hP, hQMem⟩) <|
+      Submodule.mem_sup.2 ⟨_, hSmulMem (b P), _, ?_, add_sub_cancel _ _⟩
     have hP' := hsub (sub_mem (hmem la₂) (Submodule.smul_mem _ (b P) hs₀))
-      (by rw [hDivEq2]; exact hlt (hex P hP) (hy1 P hP))
+      (by rw [hSubFactor]; exact hlt (hex P hP) (hy1 P hP))
     refine hsub hP' ?_
-    rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hQP, sub_zero, hDivEq2]
-    exact hlt hQNonneg hy
+    rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hQP, sub_zero, hSubFactor]
+    exact hlt hAttainsQ hy
   have hX : chartX ![s₀, s₁, s₂] = s₁ / s₀ := rfl
-  have hRecover : BasePointFreeGeneratingTriple A ![s₀, s₁, s₂] :=
+  have hThree : BasePointFreeGeneratingTriple A ![s₀, s₁, s₂] :=
     { mem := fun i => by fin_cases i <;> simp [hs₀] <;> exact hmem _
-      free := hVanish
+      free := hAttains
       transcendental := transcendental_iff_not_constant.2 fun ⟨c', hc'⟩ => by
         have h := hx1 P₀ hP₀
         rw [← hX, ← hc', ← map_sub, Place2.order_algebraMap] at h
         exact zero_ne_one h
       heightBound22 := adjoin_pair_eq_top_of_simple_fiber  P₀ (hx1 P₀ hP₀) (hy1 P₀ hP₀) (hsep P₀ hP₀) }
-  obtain ⟨G, hG⟩ := hRecover.exists_chart_model (by
+  obtain ⟨G, hG⟩ := hThree.exists_chart_model (by
     rw [hA, Int.cast_natCast]
     exact hc n (by omega) (by omega))
   exact ⟨la₁, la₂, G, hG, fun P hP =>

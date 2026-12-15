@@ -149,7 +149,7 @@ private lemma exists_bounded_value_of_shifted_generators {r r' : ℕ} (s : Fin r
     simp only [Fintype.card_fin] at this
     exact_mod_cast this
   have hr' : (r' : ℝ) ≤ ℓ * r' := le_mul_of_one_le_left (Nat.cast_nonneg _) hℓ
-  have hRLe9 : ℓ * r ≤ ℓ * r' := mul_le_mul_of_nonneg_left hRLe (by linarith)
+  have hScaleLe34 : ℓ * r ≤ ℓ * r' := mul_le_mul_of_nonneg_left hRLe (by linarith)
   have hx : 0 ≤ 1 + house (x : F) := by linarith [house_nonneg (x : F)]
   refine (abs_shiftedCoeffs_le e v c ℓ _ (by linarith) hWitness hc L).trans ?_
   have h2 := two_pow_le_exp r
@@ -260,13 +260,13 @@ private lemma abs_trace_le_degree_mul_house2 (β : F) :
 
 private lemma eq_sum_trace_dual_mul_basis {ι : Type} [Fintype ι] [DecidableEq ι] (b b' : ι → F)
     (hcard : Fintype.card ι = finrank ℚ F)
-    (hDual : ∀ i j, Algebra.trace ℚ F (b' i * b j) = if i = j then 1 else 0) (x : F) :
+    (hLatticeNe : ∀ i j, Algebra.trace ℚ F (b' i * b j) = if i = j then 1 else 0) (x : F) :
     x = ∑ i, (Algebra.trace ℚ F (b' i * x) : F) * b i := by
   have hli : LinearIndependent ℚ b := by
     rw [Fintype.linearIndependent_iff]
     intro g hg i
     have h := congrArg (fun y ↦ Algebra.trace ℚ F (b' i * y)) hg
-    simp only [Finset.mul_sum, map_sum, mul_zero, map_zero, mul_smul_comm, map_smul, hDual,
+    simp only [Finset.mul_sum, map_sum, mul_zero, map_zero, mul_smul_comm, map_smul, hLatticeNe,
       smul_eq_mul, mul_ite, mul_one, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h
     exact h
   have : Nonempty ι := Fintype.card_pos_iff.mp (hcard ▸ Module.finrank_pos)
@@ -276,7 +276,7 @@ private lemma eq_sum_trace_dual_mul_basis {ι : Type} [Fintype ι] [DecidableEq 
   have hTraceEqRepr : ∀ k, Algebra.trace ℚ F (b' k * x) = B.repr x k := by
     intro k
     conv_lhs => rw [← B.sum_repr x]
-    simp only [hB, Finset.mul_sum, map_sum, mul_smul_comm, map_smul, hDual, smul_eq_mul,
+    simp only [hB, Finset.mul_sum, map_sum, mul_smul_comm, map_smul, hLatticeNe, smul_eq_mul,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   conv_lhs => rw [← B.sum_repr x]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -293,12 +293,12 @@ private lemma map_value_eq_sum {r : ℕ} (φ : F →+* ℂ) (s : Fin r → 𝓞 
 
 theorem bounded_value_lift_of_presentation : weightedValueLiftStatement := by
   intro F _ _ r s ℓ Λ hP x
-  obtain ⟨c, G, hG, ⟨hb, b', hDual, hb'⟩, hw⟩ := hP.frame
-  obtain ⟨hℓ, hRLe9, -⟩ := hP.size
+  obtain ⟨c, G, hG, ⟨hb, b', hLatticeNe, hb'⟩, hw⟩ := hP.frame
+  obtain ⟨hℓ, hScaleLe34, -⟩ := hP.size
   let q : Fin (finrank ℚ F) → ℚ := fun i ↦ Algebra.trace ℚ F (b' i * (x : F))
   let X : Finset (Fin r) → ℝ := fun J ↦ ∑ i, (q i : ℝ) * (c i J : ℝ)
   have hx : (x : F) = ∑ i, (q i : F) * ((value2 s (c i) : 𝓞 F) : F) :=
-    eq_sum_trace_dual_mul_basis (fun i ↦ ((value2 s (c i) : 𝓞 F) : F)) b' (Fintype.card_fin _) hDual x
+    eq_sum_trace_dual_mul_basis (fun i ↦ ((value2 s (c i) : 𝓞 F) : F)) b' (Fintype.card_fin _) hLatticeNe x
   obtain ⟨c0, hc0, -⟩ := hP.jacobianMatrix.lift x
   have hrel : ∀ φ : F →+* ℂ, ∑ J, (((X J - c0 J : ℝ)) : ℂ) * squarefreeMonomialDerivative (fun i ↦ φ (s i : F)) ∅ J
       = 0 := by

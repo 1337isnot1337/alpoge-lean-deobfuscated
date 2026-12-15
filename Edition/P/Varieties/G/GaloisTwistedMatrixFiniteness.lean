@@ -51,13 +51,13 @@ theorem fin {ι : Type} (S : Set ι) (g : ι → GL (Fin n) Ω) (c : ∀ F ∈ S
   have k : ∀ σ : Ω ≃ₐ[K] Ω, ∃ ζ : Ω, x.val.map σ = ζ • x.val := fun σ => by
     obtain ⟨φ, q⟩ := hr σ
     have t : galoisActionGL (r φ) (g F₀) * (g F₀)⁻¹ = galoisActionGL (r φ) (g F) * (g F)⁻¹ := congrFun e φ
-    obtain ⟨a, hFactorEq2⟩ := sc σ _ q F m
+    obtain ⟨a, ha⟩ := sc σ _ q F m
     obtain ⟨a', ea'⟩ := sc _ σ (fun y m => (q y m).symm) F₀ (l m₀)
-    rw [← eq_mul_inv_iff_mul_eq.1 t, ex, map_mul, mul_assoc, inv_mul_cancel_left, Units.val_mul, Units.val_mul, ea', smul_mul_assoc, smul_smul, ← mul_smul_comm] at hFactorEq2
-    exact ⟨a * a', (galoisActionGL σ (g F₀)).isUnit.mul_left_cancel hFactorEq2⟩
-  obtain ⟨μ, hNeZero66, hSumEq11⟩ := norm2 x
+    rw [← eq_mul_inv_iff_mul_eq.1 t, ex, map_mul, mul_assoc, inv_mul_cancel_left, Units.val_mul, Units.val_mul, ea', smul_mul_assoc, smul_smul, ← mul_smul_comm] at ha
+    exact ⟨a * a', (galoisActionGL σ (g F₀)).isUnit.mul_left_cancel ha⟩
+  obtain ⟨μ, hNeZero66, hMuSpec⟩ := norm2 x
   choose γ hγ using fun i j => (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := K) (x.val i j / μ)).2 fun σ => by
-    obtain ⟨i', j', rfl⟩ := hSumEq11 i
+    obtain ⟨i', j', rfl⟩ := hMuSpec i
     exact (k σ).elim fun ζ q => embed2 q i j i' j'
   have y : μ • (algebraMap K Ω).mapMatrix (of γ) = x.val := Matrix.ext fun i j => (congrArg (μ * ·) (hγ i j)).trans (mul_div_cancel₀ _ hNeZero66)
   refine ⟨F₀, m₀, .mkOfDetNeZero (of γ) fun z => GeneralLinearGroup.det_ne_zero x (by rw [← y, det_smul, ← RingHom.map_det, z, map_zero, mul_zero]), μ, ?_⟩

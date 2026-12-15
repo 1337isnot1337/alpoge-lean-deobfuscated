@@ -14,10 +14,10 @@ namespace ArithmeticResults
 open WeierstrassCurve
 
 theorem coordinate_addition_of_wp_formulas : AdditionFormulasToCoordinateAddition := by
-  intro hP hD W L z w hz hw hNonzero
-  have hx : uniformizationX W L z ≠ uniformizationX W L w := by simpa [uniformizationX] using hNonzero
-  have hsub : L.weierstrassP z - L.weierstrassP w ≠ 0 := sub_ne_zero.2 hNonzero
-  have hFactor : W.toAffine.slope (uniformizationX W L z) (uniformizationX W L w) (uniformizationY W L z)
+  intro hP hD W L z w hz hw hXNe
+  have hx : uniformizationX W L z ≠ uniformizationX W L w := by simpa [uniformizationX] using hXNe
+  have hsub : L.weierstrassP z - L.weierstrassP w ≠ 0 := sub_ne_zero.2 hXNe
+  have hSlope : W.toAffine.slope (uniformizationX W L z) (uniformizationX W L w) (uniformizationY W L z)
       (uniformizationY W L w) = (weierstrassSecantSlope L z w - W.a₁) / 2 := by
     have hdx : uniformizationX W L z - uniformizationX W L w = L.weierstrassP z - L.weierstrassP w := by
       simp only [uniformizationX]
@@ -28,12 +28,12 @@ theorem coordinate_addition_of_wp_formulas : AdditionFormulasToCoordinateAdditio
       ring
     rw [Affine.slope_of_X_ne hx, weierstrassSecantSlope, hdx, hdy]
     field_simp
-  rw [hFactor]
+  rw [hSlope]
   constructor
-  · simp only [uniformizationX, Affine.addX, hP L z w hz hw hNonzero, b₂]
+  · simp only [uniformizationX, Affine.addX, hP L z w hz hw hXNe, b₂]
     ring
   · simp only [uniformizationX, uniformizationY, Affine.addY, Affine.negY, Affine.negAddY, Affine.addX,
-      hD L z w hz hw hNonzero, hP L z w hz hw hNonzero, b₂]
+      hD L z w hz hw hXNe, hP L z w hz hw hXNe, b₂]
     ring
 
 end ArithmeticResults

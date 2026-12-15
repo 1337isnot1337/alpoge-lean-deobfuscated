@@ -31,7 +31,7 @@ theorem exists_uniform_coefficient_bound {k : Type} [Field k] [NumberField k] (s
   choose y hy hint using fun c : k => exists_nonzero_int_mul_integral c
   set D : ℕ := (∏ c ∈ s, y c).natAbs
   have hD : 0 < D := Int.natAbs_pos.mpr (Finset.prod_ne_zero_iff.mpr fun c _ => hy c)
-  have hDIntegral : ∀ c ∈ s, IsIntegral ℤ ((D : k) * c) := by
+  have hIntegral : ∀ c ∈ s, IsIntegral ℤ ((D : k) * c) := by
     intro c hc
     obtain ⟨m, hm⟩ : y c ∣ (D : ℤ) := Int.dvd_natAbs.mpr (Finset.dvd_prod_of_mem y hc)
     have : (D : k) * c = (m : k) * ((y c : k) * c) := by
@@ -43,13 +43,13 @@ theorem exists_uniform_coefficient_bound {k : Type} [Field k] [NumberField k] (s
   set B : ℝ := ∑ σ : k →+* ℂ, ∑ c ∈ s, ‖σ c‖
   set N : ℕ := ⌈B⌉₊ + 1
   refine ⟨D * N, Nat.mul_pos hD (Nat.succ_pos _), fun F _ _ τ c hc => ⟨fun w => ?_, fun v => ?_⟩⟩
-  · have hMapEq12 : IsIntegral ℤ ((D : F) * τ c) := by
-      simpa using (hDIntegral c hc).map τ.toIntAlgHom
+  · have hIntegralF : IsIntegral ℤ ((D : F) * τ c) := by
+      simpa using (hIntegral c hc).map τ.toIntAlgHom
     have hN : w (N : F) ≤ 1 := by simpa using finite_place_integer_le_one4 w (N : 𝓞 F)
-    have hDAux2 : w ((D : F) * τ c) ≤ 1 := finite_place_integer_le_one4 w ⟨_, hMapEq12⟩
+    have hNormLe : w ((D : F) * τ c) ≤ 1 := finite_place_integer_le_one4 w ⟨_, hIntegralF⟩
     have : ((D * N : ℕ) : F) * τ c = (N : F) * ((D : F) * τ c) := by push_cast; ring
     rw [this, map_mul]
-    exact mul_le_one₀ hN (apply_nonneg w _) hDAux2
+    exact mul_le_one₀ hN (apply_nonneg w _) hNormLe
   · have h1 : v (τ c) = ‖(v.embedding.comp τ) c‖ := (InfinitePlace.norm_embedding_eq v (τ c)).symm
     have h2 : ‖(v.embedding.comp τ) c‖ ≤ ∑ c ∈ s, ‖(v.embedding.comp τ) c‖ :=
       Finset.single_le_sum (f := fun c => ‖(v.embedding.comp τ) c‖) (fun _ _ => norm_nonneg _) hc

@@ -103,29 +103,29 @@ theorem exists_universal_exponential (σ : F →+* ℂ) : ∃ u : (Fin n → ℂ
       (L : E →L[ℂ] Fin n → ℂ), IsHolomorphicAtIdentity w → HasFDerivAt (fun z l => ev (w z).exists_morphism_of_point_map C.U (C.s l)) L 0 →
       ∀ v, w v = u (L v) := by
   let _ := σ.toAlgebra
-  obtain ⟨o, hPt⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
-  have ho : 1 = translateWitt o ≫ C.θ := hPt ▸ C.one_eq_translate_comp
+  obtain ⟨o, hoEq⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
+  have ho : 1 = translateWitt o ≫ C.θ := hoEq ▸ C.one_eq_translate_comp
   obtain ⟨e₀, a1, a2, a3⟩ := exists_analytic_etale_chart (n := n) o
-  have prodB : e₀ o = 0 := funext fun l => (a2 o l).trans (sub_self _)
-  have b1 : e₀.symm 0 = o := by rw [← prodB, e₀.left_inv a1]
-  obtain ⟨e, e1, e2, e3⟩ : ∃ e : OpenPartialHomeomorph (affineSpecOver F ℂ ⟶ A.X) (Fin n → ℂ), 1 ∈ e.source ∧
+  have hE0Zero : e₀ o = 0 := funext fun l => (a2 o l).trans (sub_self _)
+  have hSymmZero : e₀.symm 0 = o := by rw [← hE0Zero, e₀.left_inv a1]
+  obtain ⟨e, e1, e2, hChart⟩ : ∃ e : OpenPartialHomeomorph (affineSpecOver F ℂ ⟶ A.X) (Fin n → ℂ), 1 ∈ e.source ∧
       (∀ w, e (translateWitt w ≫ C.θ) = e₀ w) ∧ ∀ x, e.symm x = translateWitt (e₀.symm x) ≫ C.θ :=
     ⟨e₀.lift_openEmbedding (openEmbedding_affine_chart C.θ), ⟨o, a1, ho.symm⟩,
       fun _ => e₀.lift_openEmbedding_apply (openEmbedding_affine_chart C.θ), fun _ => rfl⟩
-  have hAnalytic2 : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
+  have hGeneral : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
       (h : affineSpecOver F T ⟶ A.X) (Z : V → T →ₐ[F] ℂ), (∀ s, AnalyticAt ℂ (fun x => Z x s) 0) →
       translateWitt (Z 0) ≫ h = 1 → AnalyticAt ℂ (fun x => e (translateWitt (Z x) ≫ h)) 0 := by
-    intro V T _ _ _ _ h Z hDataZ h1
+    intro V T _ _ _ _ h Z hZ h1
     obtain ⟨f, g, k, h0, -, h2⟩ := exists_local_chart_transition C.θ h (congrArg hasCompatibleGaloisLift (h1.trans ho))
-    refine analyticAt_pi_iff.2 fun l => ((((hDataZ (g (C.t l))).div ((hDataZ f).pow (k (C.t l)))
+    refine analyticAt_pi_iff.2 fun l => ((((hZ (g (C.t l))).div ((hZ f).pow (k (C.t l)))
       (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (C.t l)))).congr ?_
-    filter_upwards [(hDataZ f).continuousAt.eventually_ne h0] with x hx
+    filter_upwards [(hZ f).continuousAt.eventually_ne h0] with x hx
     obtain ⟨w, h3, h4⟩ := h2 _ hx
     rw [h3, e2, a2, h4]; rfl
-  have hc : IsChart2 e := ⟨e1, by rw [ho, e2, prodB], by
-    simp only [e3, mul_affine_points]
-    refine hAnalytic2 _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
-      (fun s => ?_) (by rw [← mul_affine_points, Prod.fst_zero, Prod.snd_zero, b1, ← ho, _root_.mul_one])
+  have hc : IsChart2 e := ⟨e1, by rw [ho, e2, hE0Zero], by
+    simp only [hChart, mul_affine_points]
+    refine hGeneral _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
+      (fun s => ?_) (by rw [← mul_affine_points, Prod.fst_zero, Prod.snd_zero, hSymmZero, ← ho, _root_.mul_one])
     induction s using TensorProduct.induction_on with
     | zero => simpa using analyticAt_const
     | tmul a b =>
@@ -133,59 +133,59 @@ theorem exists_universal_exponential (σ : F →+* ℂ) : ∃ u : (Fin n → ℂ
     | add a b h k => exact (h.add k).congr (.of_forall fun x => (map_add _ _ _).symm)⟩
   have := compact_space_of_proper (X := A.X)
   obtain ⟨-, -, -, hd, -⟩ := ComplexPoints.reduction_main A
-  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, k1_2, hRemaining2, hControl12⟩, u4⟩ := exists_exponential_of_compact_group hc hd
-  have chainDim : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
+  obtain ⟨u, u1, hLeMul, hMonodromy, ⟨k, hAdjoint, hRemaining2, hControl12⟩, u4⟩ := exists_exponential_of_compact_group hc hd
+  have hDiffAt : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
     DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [hRemaining2]; exact (a3 a).differentiableAt)
       hControl12.differentiableAt
   have key : ∀ (z : Fin n → ℂ) (W : A.X.left.Opens) (s : Γ(A.X.left, W)),
       ⊤ ≤ hasCompatibleGaloisLift (u z).toMul ⁻¹ᵁ W → (∀ᶠ x in 𝓝 z, ⊤ ≤ hasCompatibleGaloisLift (u x).toMul ⁻¹ᵁ W) ∧
         DifferentiableAt ℂ (fun x => ev (hasCompatibleGaloisLift (u x).toMul) W s) z := fun z W s hz => by
     obtain ⟨R, _, _, κ, _, w, hw⟩ := exists_affine_chart_at_point (u z).toMul
-    have ev_one_of_mem_open : ∀ᶠ x in 𝓝 0, hasCompatibleGaloisLift (u (z + x)).toMul = specMapOfRingHom (productMap w (e₀.symm (k x))).toRingHom ≫
-        hasCompatibleGaloisLift ((translateWitt includeLeft ≫ κ) * (translateWitt includeRight ≫ C.θ)) := k1_2.mono fun x hx => by
-      rw [map_add, toMul_add, hx, hw, e3, mul_affine_points]; rfl
-    obtain ⟨hFirstProduct, hSecondProduct⟩ := eventually_mem_and_eval_diff_at_zero (V := W) (Z := fun x => (productMap w (e₀.symm (k x))).toRingHom) _
+    have hEventuallyEq : ∀ᶠ x in 𝓝 0, hasCompatibleGaloisLift (u (z + x)).toMul = specMapOfRingHom (productMap w (e₀.symm (k x))).toRingHom ≫
+        hasCompatibleGaloisLift ((translateWitt includeLeft ≫ κ) * (translateWitt includeRight ≫ C.θ)) := hAdjoint.mono fun x hx => by
+      rw [map_add, toMul_add, hx, hw, hChart, mul_affine_points]; rfl
+    obtain ⟨hEventMem, hEvalDiff⟩ := eventually_mem_and_eval_diff_at_zero (V := W) (Z := fun x => (productMap w (e₀.symm (k x))).toRingHom) _
       (fun a => by
         induction a using TensorProduct.induction_on with
         | zero => simp
-        | tmul a b => exact (chainDim b).const_mul _
+        | tmul a b => exact (hDiffAt b).const_mul _
         | add a b h k => simpa only [map_add] using h.fun_add k)
-      (by rw [← ev_one_of_mem_open.self_of_nhds, add_zero]; exact hz) s
-    have tendsto_complex_line_zero : Tendsto (fun x => x - z) (𝓝 z) (𝓝 0) :=
+      (by rw [← hEventuallyEq.self_of_nhds, add_zero]; exact hz) s
+    have hTendsto : Tendsto (fun x => x - z) (𝓝 z) (𝓝 0) :=
       (continuous_sub_right z).tendsto' z 0 (sub_self z)
-    refine ⟨(tendsto_complex_line_zero.eventually (ev_one_of_mem_open.and hFirstProduct)).mono fun x hx => by
+    refine ⟨(hTendsto.eventually (hEventuallyEq.and hEventMem)).mono fun x hx => by
       have := hx.1 ▸ hx.2
       rwa [add_sub_cancel] at this, ?_⟩
-    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hSecondProduct)
+    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hEvalDiff)
       (differentiableAt_id.sub_const z)).congr_of_eventuallyEq
-      ((tendsto_complex_line_zero.eventually ev_one_of_mem_open).mono fun x hx => ?_)
+      ((hTendsto.eventually hEventuallyEq).mono fun x hx => ?_)
     rw [add_sub_cancel] at hx
     exact congrArg (ev · W s) hx
   refine ⟨u, ⟨u1, fun W s => ⟨isOpen_iff_mem_nhds.2 fun z hz => (key z W s hz).1,
-    fun z hz => (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, hLeMul3, hLeU,
+    fun z hz => (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, hLeMul, hMonodromy,
     fun E _ _ w L hw hL => ?_⟩
   · exact (congrArg (fun P : CoordinateFamily A σ => ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ C.U) u.map_zero).mpr
       (C.zero_point_eq_chart_origin σ ▸ (top_le_preimage_and_ev_spec_map C.le _).1)
   · refine (hControl12.add_const fun l => o (C.t l)).congr_of_eventuallyEq ?_
-    filter_upwards [k1_2, (hRemaining2 ▸ hControl12.continuousAt.tendsto :).eventually
-      (prodB ▸ e₀.eventually_right_inverse' a1)] with x h1 h2
+    filter_upwards [hAdjoint, (hRemaining2 ▸ hControl12.continuousAt.tendsto :).eventually
+      (hE0Zero ▸ e₀.eventually_right_inverse' a1)] with x h1 h2
     funext l
-    rw [e3] at h1
+    rw [hChart] at h1
     refine (congrArg (fun P => ev (hasCompatibleGaloisLift P) C.U (C.s l)) h1).trans ((C.eval_coordinate_section _ l).trans ?_)
     rw [Pi.add_apply, ← congrFun h2 l, a2]
     exact (sub_add_cancel _ _).symm
   · obtain ⟨Z, z0, hzMem14, hMulVec8, hLiftEq28⟩ := C.exists_differentiable_chart_lift hw
     let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hzMem14 x⟩
-    have derivativeFourthPowerValue : ∀ᶠ x in 𝓝 0, (w x).hom = translateWitt (Z' x) ≫ C.θ :=
+    have hHomEq : ∀ᶠ x in 𝓝 0, (w x).hom = translateWitt (Z' x) ≫ C.θ :=
       hLiftEq28.mono fun x hx => Over.OverMorphism.ext hx
-    have hZAux3 : Z' 0 = o := hPt ▸ AlgHom.coe_ringHom_injective z0
+    have hZ0Eq : Z' 0 = o := hoEq ▸ AlgHom.coe_ringHom_injective z0
     let _ := NormedSpace.complexToReal (E := E)
     refine u4 E w (L.restrictScalars ℝ) ?_ ?_
-    · refine Tendsto.congr' (derivativeFourthPowerValue.mono fun x hx => hx.symm) ?_
-      rw [ho, ← hZAux3]
+    · refine Tendsto.congr' (hHomEq.mono fun x hx => hx.symm) ?_
+      rw [ho, ← hZ0Eq]
       exact ((continuous_affine_point_map C.θ).tendsto _).comp (tendsto_iff_forall_eval.2 fun a => (hMulVec8 a).continuousAt)
     · refine ((hL.sub_const fun l => o (C.t l)).restrictScalars ℝ).congr_of_eventuallyEq ?_
-      filter_upwards [hLiftEq28, derivativeFourthPowerValue] with x h1 h2
+      filter_upwards [hLiftEq28, hHomEq] with x h1 h2
       funext l
       refine (congrFun ((congrArg e h2).trans (e2 _)) l).trans ((a2 _ l).trans ?_)
       rw [Pi.sub_apply, h1, eval_coordinate_section]
@@ -214,24 +214,24 @@ theorem reduction_main {t : Fin (dim A) → Γ(A.X.left, V)} {u : (Fin (dim A) �
   obtain ⟨C⟩ := nonempty_etale_chart_of_dim A
   have h0 := C.zero_mem_iff_chart_origin_mem.1 (u.map_zero ▸ h.mem)
   obtain ⟨c, hc⟩ := C.exists_matrix_derivative_relation h0 t
-  obtain ⟨L, M, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := hc σ _ u (holomorphic_at_identity_of_exp h)
-  obtain rfl := h.deriv.unique routing_lower_bound
-  obtain ⟨c1, c2⟩ := det_unit_and_eq_inv_mul_vec routing_index_count_le_two_pow_T
-  obtain ⟨u₀, -, hRemaining2, hControl12, hFirstTerm⟩ := C.exists_universal_exponential σ
-  have e := hFirstTerm _ u L (holomorphic_at_identity_of_exp h) l1
+  obtain ⟨L, M, l1, hLBound, hMSpec⟩ := hc σ _ u (holomorphic_at_identity_of_exp h)
+  obtain rfl := h.deriv.unique hLBound
+  obtain ⟨c1, c2⟩ := det_unit_and_eq_inv_mul_vec hMSpec
+  obtain ⟨u₀, -, hRemaining2, hControl12, hu0Spec⟩ := C.exists_universal_exponential σ
+  have e := hu0Spec _ u L (holomorphic_at_identity_of_exp h) l1
   have inv : ∀ (τ : F →+* ℂ) v, c⁻¹.map τ *ᵥ c.map τ *ᵥ v = v ∧ c.map τ *ᵥ c⁻¹.map τ *ᵥ v = v :=
     fun τ v => by
       simp [mulVec_mulVec, ← Matrix.map_mul, nonsing_inv_mul _ c1, mul_nonsing_inv _ c1]
   refine ⟨⟨?_, ?_⟩, fun τ => ?_, fun E _ _ w M hw hM z => ?_⟩
   · exact DiscreteTopology.of_continuous_injective (β := u₀.ker)
       (f := fun x => ⟨L x.1, (e x.1).symm.trans x.2⟩) (by fun_prop)
-      fun x y h => Subtype.ext ((routing_index_count_le_two_pow_T _).trans ((congrArg (c.map σ *ᵥ ·)
-        (congrArg Subtype.val h)).trans (routing_index_count_le_two_pow_T _).symm))
+      fun x y h => Subtype.ext ((hMSpec _).trans ((congrArg (c.map σ *ᵥ ·)
+        (congrArg Subtype.val h)).trans (hMSpec _).symm))
   · refine eq_top_iff.2 fun v _ => ?_
     have := Submodule.mem_map_of_mem (f := ((c.map σ).mulVecLin).restrictScalars ℝ)
       (hControl12.ge (Submodule.mem_top (x := L v)))
     rw [Submodule.map_span] at this
-    refine Submodule.span_mono ?_ ((congrArg (· ∈ _) (routing_index_count_le_two_pow_T v)).mpr this)
+    refine Submodule.span_mono ?_ ((congrArg (· ∈ _) (hMSpec v)).mpr this)
     rintro _ ⟨x, hx, rfl⟩
     exact (e _).trans ((congrArg u₀ ((c2 _).trans (inv σ x).1)).trans hx)
   · obtain ⟨v, v1, -⟩ := C.exists_universal_exponential τ
@@ -246,6 +246,6 @@ theorem reduction_main {t : Fin (dim A) → Γ(A.X.left, V)} {u : (Fin (dim A) �
     rw [hComp31, this]
     exact (inv τ x).2
   · obtain ⟨L', M', m1, hMem116, hComp31⟩ := hc σ _ w hw
-    rw [hFirstTerm E w L' hw m1, e, hM.unique hMem116, c2, hComp31, (inv σ _).1]
+    rw [hu0Spec E w L' hw m1, e, hM.unique hMem116, c2, hComp31, (inv σ _).1]
 
 end Hypotheses.ComplexUniformization

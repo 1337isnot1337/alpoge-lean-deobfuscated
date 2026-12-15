@@ -39,21 +39,21 @@ private theorem normalized_triple_props {u v : ℤ} (hu : u ≠ 0) (hWitness : 0
 theorem abc_triple_of_curve : NormalizedAbcPairIdentities := by
   intro A B hA hB hD
   have h4 : (4 * A ^ 3).natAbs = 4 * A.natAbs ^ 3 := by simp [Int.natAbs_mul, Int.natAbs_pow]
-  have hPow27 : (27 * B ^ 2).natAbs = 27 * B.natAbs ^ 2 := by simp [Int.natAbs_mul, Int.natAbs_pow]
+  have hNatAbsEq : (27 * B ^ 2).natAbs = 27 * B.natAbs ^ 2 := by simp [Int.natAbs_mul, Int.natAbs_pow]
   have hg : 0 < discriminantTermGcd A B := Nat.gcd_pos_of_pos_left _ (by positivity)
-  have hzSpec3 : (0 : ℤ) < discriminantTermGcd A B := by exact_mod_cast hg
-  have hdBound : (discriminantTermGcd A B : ℤ) ∣ 4 * A ^ 3 := Int.natCast_dvd.mpr (h4 ▸ Nat.gcd_dvd_left _ _)
-  have hBBound2 : (discriminantTermGcd A B : ℤ) ∣ 27 * B ^ 2 := Int.natCast_dvd.mpr (hPow27 ▸ Nat.gcd_dvd_right _ _)
-  have hu : reducedCubicTerm A B * discriminantTermGcd A B = 4 * A ^ 3 := Int.ediv_mul_cancel hdBound
-  have hWitness : reducedSquareTerm A B * discriminantTermGcd A B = 27 * B ^ 2 := Int.ediv_mul_cancel hBBound2
+  have hGcdPos : (0 : ℤ) < discriminantTermGcd A B := by exact_mod_cast hg
+  have hGcdDvdA : (discriminantTermGcd A B : ℤ) ∣ 4 * A ^ 3 := Int.natCast_dvd.mpr (h4 ▸ Nat.gcd_dvd_left _ _)
+  have hGcdDvdB : (discriminantTermGcd A B : ℤ) ∣ 27 * B ^ 2 := Int.natCast_dvd.mpr (hNatAbsEq ▸ Nat.gcd_dvd_right _ _)
+  have hu : reducedCubicTerm A B * discriminantTermGcd A B = 4 * A ^ 3 := Int.ediv_mul_cancel hGcdDvdA
+  have hWitness : reducedSquareTerm A B * discriminantTermGcd A B = 27 * B ^ 2 := Int.ediv_mul_cancel hGcdDvdB
   have hw : (reducedCubicTerm A B + reducedSquareTerm A B) * discriminantTermGcd A B = discriminantForm A B := by
     rw [add_mul, hu, hWitness, discriminantForm]
   have hcop : IsCoprime (reducedCubicTerm A B) (reducedSquareTerm A B) := by
-    rw [Int.isCoprime_iff_gcd_eq_one, reducedCubicTerm, reducedSquareTerm, Int.gcd_div hdBound hBBound2, Int.gcd, h4, hPow27,
+    rw [Int.isCoprime_iff_gcd_eq_one, reducedCubicTerm, reducedSquareTerm, Int.gcd_div hGcdDvdA hGcdDvdB, Int.gcd, h4, hNatAbsEq,
       Int.natAbs_natCast]
     exact Nat.div_self hg
-  have hTwoLe : 0 < B ^ 2 := lt_of_le_of_ne (sq_nonneg B) (pow_ne_zero 2 hB).symm
-  have hvPos : 0 < reducedSquareTerm A B := by nlinarith
+  have hBSqPos : 0 < B ^ 2 := lt_of_le_of_ne (sq_nonneg B) (pow_ne_zero 2 hB).symm
+  have hSquarePos : 0 < reducedSquareTerm A B := by nlinarith
   have hu0 : reducedCubicTerm A B ≠ 0 := by
     rintro h
     rw [h, zero_mul] at hu
@@ -62,17 +62,17 @@ theorem abc_triple_of_curve : NormalizedAbcPairIdentities := by
     rintro h
     rw [h, zero_mul] at hw
     exact hD hw.symm
-  obtain ⟨ha, hb, hab, hsum, hProdBound⟩ := normalized_triple_props (p := normalizedAbcPair A B) hu0 hvPos hw0 hcop rfl
-  have hDecomp7 : |reducedCubicTerm A B| * discriminantTermGcd A B = 4 * |A| ^ 3 := by
-    rw [← abs_of_pos hzSpec3, ← abs_mul, hu, abs_mul, abs_pow]
+  obtain ⟨ha, hb, hab, hsum, hCoprime⟩ := normalized_triple_props (p := normalizedAbcPair A B) hu0 hSquarePos hw0 hcop rfl
+  have hCubicMul : |reducedCubicTerm A B| * discriminantTermGcd A B = 4 * |A| ^ 3 := by
+    rw [← abs_of_pos hGcdPos, ← abs_mul, hu, abs_mul, abs_pow]
     norm_num
   have ev : reducedSquareTerm A B * discriminantTermGcd A B = 27 * |B| ^ 2 := by rw [hWitness, sq_abs]
-  have hEvalSingle : |reducedCubicTerm A B + reducedSquareTerm A B| * discriminantTermGcd A B = |discriminantForm A B| := by
-    rw [← abs_of_pos hzSpec3, ← abs_mul, hw]
+  have hDiscMul : |reducedCubicTerm A B + reducedSquareTerm A B| * discriminantTermGcd A B = |discriminantForm A B| := by
+    rw [← abs_of_pos hGcdPos, ← abs_mul, hw]
   refine ⟨ha, hb, hab, ?_, ?_⟩ <;> rw [← Nat.cast_inj (R := ℤ)] <;> push_cast
-  · rw [hsum, max_mul_of_nonneg _ _ hzSpec3.le, max_mul_of_nonneg _ _ hzSpec3.le, hDecomp7, ev, hEvalSingle]
+  · rw [hsum, max_mul_of_nonneg _ _ hGcdPos.le, max_mul_of_nonneg _ _ hGcdPos.le, hCubicMul, ev, hDiscMul]
   · calc _ = (|reducedCubicTerm A B| * discriminantTermGcd A B) * (reducedSquareTerm A B * discriminantTermGcd A B) *
-          (|reducedCubicTerm A B + reducedSquareTerm A B| * discriminantTermGcd A B) := by rw [hProdBound]; ring
-      _ = _ := by rw [hDecomp7, ev, hEvalSingle]
+          (|reducedCubicTerm A B + reducedSquareTerm A B| * discriminantTermGcd A B) := by rw [hCoprime]; ring
+      _ = _ := by rw [hCubicMul, ev, hDiscMul]
 
 end ArithmeticResults.DiscriminantCounting

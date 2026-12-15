@@ -18,12 +18,12 @@ theorem algebraicIndependent_shifted_vars {T F : Type} [Field F] [CharZero F] (c
       (algebraMap F (MvPowerSeries T F) (c t) + MvPowerSeries.X t)) := by
   set σ : MvPolynomial T F →ₐ[F] MvPolynomial T F := aeval fun t => C (c t) + X t with hAeval3
   set τ : MvPolynomial T F →ₐ[F] MvPolynomial T F := aeval fun t => X t - C (c t)
-  have hTauComp : τ.comp σ = AlgHom.id F _ := by
+  have hCompId : τ.comp σ = AlgHom.id F _ := by
     ext t
     simp [σ, τ]
   have hσ : Function.Injective σ :=
-    Function.LeftInverse.injective (g := τ) fun p => by simpa using DFunLike.congr_fun hTauComp p
-  have hPolyBound4 : AlgebraicIndependent ℚ (fun t => (C (c t) + X t : MvPolynomial T F)) := by
+    Function.LeftInverse.injective (g := τ) fun p => by simpa using DFunLike.congr_fun hCompId p
+  have hAlgIndep : AlgebraicIndependent ℚ (fun t => (C (c t) + X t : MvPolynomial T F)) := by
     rw [algebraicIndependent_iff_injective_aeval]
     intro p q h
     refine MvPolynomial.map_injective _ (algebraMap ℚ F).injective (hσ ?_)
@@ -34,7 +34,7 @@ theorem algebraicIndependent_shifted_vars {T F : Type} [Field F] [CharZero F] (c
   have hψ : Function.Injective ψ :=
     (IsFractionRing.injective (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))).comp
       (MvPolynomial.coe_injective T F)
-  convert hPolyBound4.map' hψ using 1
+  convert hAlgIndep.map' hψ using 1
   funext t
   simp [ψ]
   rfl

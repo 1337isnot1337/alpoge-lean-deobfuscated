@@ -17,10 +17,10 @@ variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Fie
   {z : Z → F}
 
 omit [NumberField F] in
-private theorem nondegenerate_erase_update [DecidableEq Z] {A : Finset Z} {G : Z → MvPolynomial Z ℤ}
-    (hz : HasFiniteDegreeSteps (Subtype.val : A → Z) G z) {G' : MvPolynomial A ℤ} (h0 : aeval (z ∘ Subtype.val) G' = 0) {s : A}
+private theorem regular_system_erase_of_pderiv_ne_zero2 [DecidableEq Z] {A : Finset Z} {G : Z → MvPolynomial Z ℤ}
+    (hz : IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z) {G' : MvPolynomial A ℤ} (h0 : aeval (z ∘ Subtype.val) G' = 0) {s : A}
     (hs : aeval (z ∘ Subtype.val) (pderiv s G') ≠ 0) :
-    HasFiniteDegreeSteps (Subtype.val : A.erase s → Z) (update G s (rename Subtype.val G')) z where
+    IsRegularCoordinateSystem2 (Subtype.val : A.erase s → Z) (update G s (rename Subtype.val G')) z where
   zero l hl := by
     by_cases hls : l = s
     · rw [hls, update_self, aeval_rename, h0]
@@ -30,7 +30,7 @@ private theorem nondegenerate_erase_update [DecidableEq Z] {A : Finset Z} {G : Z
     have h1 : ∀ t : A, t ≠ s → w t = 0 := fun t ht =>
       hw0 ⟨t, Finset.mem_erase.2 ⟨fun h => ht (Subtype.ext h), t.2⟩⟩
     have h2 := hw s (by simp)
-    rw [update_self, derivAlong_rename, residueRatio, Finset.sum_eq_single s (fun t _ ht => by simp [h1 t ht]) (by simp)] at h2
+    rw [update_self, derivAlong_rename, directionalDeriv6, Finset.sum_eq_single s (fun t _ ht => by simp [h1 t ht]) (by simp)] at h2
     refine hz.unique w (fun t => ?_) fun l hl => ?_
     · by_cases ht : t = s
       · exact ht ▸ (mul_eq_zero.1 h2).resolve_right hs
@@ -40,11 +40,11 @@ private theorem nondegenerate_erase_update [DecidableEq Z] {A : Finset Z} {G : Z
       exact hw l (by simp [hlNotMem])
 
 private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : Injective f) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
-    (hP : ∀ x ∈ P, HasFiniteDegreeSteps f (fun b => stableLead z (R b)) x ∧ logHeight x ≤ μ ∧
-      ∀ v, IsPolyBasis f (fun b => stableLead z (R b)) x v → η ≤ logHeight (restrictedTuple v)) {T : ℕ} (hd : HasDenseRange r T f P) (t : ℕ) :
+    (hP : ∀ x ∈ P, IsRegularCoordinateSystem2 f (fun b => specialize8 z (R b)) x ∧ logHeight x ≤ μ ∧
+      ∀ v, IsDualTangentFamily f (fun b => specialize8 z (R b)) x v → η ≤ logHeight (coordinateMinor v)) {T : ℕ} (hd : AvoidsBoundedBlockHomogeneousZeros r T f P) (t : ℕ) :
     ∀ (n : ℕ) (A : Finset Z) (G : Z → MvPolynomial Z ℤ), A.card < t → Fintype.card Z + r * Fintype.card ι ≤ n →
       r ≤ n → (∀ b ∉ range f, Small2 Sum.isLeft n (R b)) → (∀ i ∉ A, Small2 (fun _ => ()) n (G i)) →
-      HasFiniteDegreeSteps (Subtype.val : A → Z) G z → (exists_power_series_correction e)^[t] n ≤ T →
+      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (exists_power_series_correction e)^[t] n ≤ T →
       r * η ≤ (Fintype.card Z + 1) * logHeight z + (r * Fintype.card σ + 1) * μ +
         (∑ m ∈ Finset.range T, C m (finrank ℚ F) : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
@@ -54,24 +54,24 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
   intro n A G hA hn hr hR hG hz hT
   have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e t _).trans hT
   have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
-  by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ stableLead (z ∘ Subtype.val) H = 0
+  by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ specialize8 (z ∘ Subtype.val) H = 0
   · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
       (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
-      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update hz h5 h6) hT
+      (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (regular_system_erase_of_pderiv_ne_zero2 hz h5 h6) hT
     by_cases his : i = s
     · rw [his, update_self]
       exact small_rename_of_injective (fun _ => ()) (fun _ => rfl) Subtype.val_injective
-        (structure_constant_bound_mono h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
+        (small_mono34 h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
     · rw [update_of_ne his]
-      exact structure_constant_bound_mono (hG i (by simpa [his] using hi)) hs
+      exact small_mono34 (hG i (by simpa [his] using hi)) hs
   have hCardLe : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
   obtain ⟨S, hS, hmem⟩ := exists_finset_small_polys (ι := A ⊕ Fin r × σ) (n := n) (by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     exact (add_le_add hCardLe (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn) (e n)
-  obtain ⟨x, hx, hxSpec⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
+  obtain ⟨x, hx, hxSpec⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (specialize8 (z ∘ Subtype.val)))
     (by
       refine (Finset.sum_le_card_nsmul _ _ (e n) (Finset.forall_mem_image.2 fun H hH =>
         (totalDegree_specialize_le2 _ H).trans (Finset.mem_filter.1 hH).2.2.2.1)).trans (le_trans ?_ hT')
@@ -79,11 +79,11 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
       rw [mul_comm]
       exact Nat.le_add_left _ _)
     (Finset.forall_mem_image.2 fun H hH => have := (Finset.mem_filter.1 hH).2
-      ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.stableLead _ this.2.1⟩)
+      ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.specialize8 _ this.2.1⟩)
   obtain ⟨H, h0, hH, hSum21⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
     (fun i hi => hG i (by simpa using hi)) hR hz fun j => (hP _ (hx j)).1
   · exact absurd hSum21 (hxSpec _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2, h0, hH⟩)))
-  have h1 : r * η ≤ ∑ j, logHeight (restrictedTuple (v j)) := by
+  have h1 : r * η ≤ ∑ j, logHeight (coordinateMinor (v j)) := by
     simpa using Finset.card_nsmul_le_sum Finset.univ _ η fun j _ => (hP _ (hx j)).2.2 _ (hWitness j)
   have h2 : ∑ j, logHeight (x j) ≤ r * μ := by
     simpa using Finset.sum_le_card_nsmul Finset.univ _ μ fun j _ => (hP _ (hx j)).2.1
@@ -100,10 +100,10 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
     mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3,
     mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) (Fintype.card σ))]
 
-theorem height_bound_of_dense_specialization (h : EliminationBound e C) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
+theorem tangent_height_bound_of_iterated_degree (h : EliminationBound e C) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
     (hR : ∀ b ∉ range f, Small2 Sum.isLeft n (R b)) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
-    (hP : ∀ x ∈ P, HasFiniteDegreeSteps f (fun b => stableLead z (R b)) x ∧ logHeight x ≤ μ ∧
-      ∀ v, IsPolyBasis f (fun b => stableLead z (R b)) x v → η ≤ logHeight (restrictedTuple v)) (hd : HasDenseRange r (bound e n) f P) :
+    (hP : ∀ x ∈ P, IsRegularCoordinateSystem2 f (fun b => specialize8 z (R b)) x ∧ logHeight x ≤ μ ∧
+      ∀ v, IsDualTangentFamily f (fun b => specialize8 z (R b)) x v → η ≤ logHeight (coordinateMinor v)) (hd : AvoidsBoundedBlockHomogeneousZeros r (bound e n) f P) :
     r * η ≤ (Fintype.card Z + 1) * logHeight z + (r * Fintype.card σ + 1) * μ +
       (∑ m ∈ Finset.range (bound e n), C m (finrank ℚ F) : ℕ) * (1 + Real.log |(discr F : ℝ)|) :=
   height_bound_induction_uniform h hf hμ hP hd (n + 1) n Finset.univ 0 (Nat.lt_succ_of_le (le_self_add.trans hn)) hn hr hR

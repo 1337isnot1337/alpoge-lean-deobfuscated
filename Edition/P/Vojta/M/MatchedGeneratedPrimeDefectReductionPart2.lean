@@ -1,0 +1,23 @@
+/- Reading edition
+Combines results on matched generated prime defects to transfer a bound across a forward
+growth step under three additional hypotheses.
+-/
+
+module
+public import P.Arithmetic.D.DerivationRelationAssemblyPart2
+public import P.Arithmetic.I.ImplicitDifferentiationAtSimpleRootsPart2
+public import P.Arithmetic.G.GenericRootVanishingSpecializationPart2
+public import P.Arithmetic.S.SpanningDirectionsFromDualDerivationsPart2
+public import P.Arithmetic.D.DerivationTangencyUnderSpecializationPart2
+public import P.Arithmetic.I.IntegralityOverFinitelyGeneratedFieldsPart2
+
+@[expose] public section
+
+namespace ArithmeticCore.V.FourPointHypotheses
+
+theorem matched_generated_forward_reduction : genericGeneratorsFromIntegralEquation :=
+  ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.derivation_relations_of_components ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.derivation_eval_eq_residue_ratio
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.generic_root_vanishing_transfer ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.spanning_of_dual_derivations
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.derivation_tangency_of_components ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.integrality_over_finitely_generated
+
+end ArithmeticCore.V.FourPointHypotheses

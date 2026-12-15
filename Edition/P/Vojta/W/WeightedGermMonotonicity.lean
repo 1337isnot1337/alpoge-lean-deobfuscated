@@ -12,7 +12,7 @@ public import P.Vojta.E.EndpointWeightAndGermBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 
-theorem weighted_monotonicity : WeightedMonotonicity := fun _ _ 𝒢 _ _ _ _ _ hX hSqLe hL h =>
-  𝒢.weightedSimplex_mono2 hX hSqLe hL h
+theorem weighted_monotonicity : WeightedMonotonicity := fun _ _ 𝒢 _ _ _ _ _ hX hYSpec hL h =>
+  𝒢.weightedSimplex_mono2 hX hYSpec hL h
 
 end ArithmeticCore.V.AtlasAssembly

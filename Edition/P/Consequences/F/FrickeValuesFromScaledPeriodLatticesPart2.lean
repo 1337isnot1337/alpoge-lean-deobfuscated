@@ -65,9 +65,7 @@ noncomputable def algebraicFrickeValue {K L : Type} [Field K] [Field L] [Algebra
   | 2 => algebraMap K L W.c₆ * x ^ 3 / algebraMap K L W.Δ
 
 open Classical in
-theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
-    (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve K) (e : (Fin 2 →
-    ZMod p) →+ (W.baseChange L).toAffine.Point)
+theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve K) (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
     (he : Function.Injective e ∧ ∀ T, p • T = 0 → T ∈ e.range) (τ : ℍ)
     (hτ : ∃ Λ : PeriodPair, IsCompatiblePeriodPair (W.map (ι.comp (algebraMap K L))) Λ ∧
       (τ : ℂ) = Λ.ω₁ / Λ.ω₂ ∧ ∀ v : Fin 2 → ZMod p, v ≠ 0 →
@@ -79,25 +77,25 @@ theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L
   have hω : Λ.ω₂ ≠ 0 := by simpa using Λ.indep.ne_zero 1
   have h := mem_normalized_lattice_iff Λ τ hτ' hω
   have h4 := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 4
-  have h6 := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 6
-  have hcFour : ι (algebraMap K L W.c₄) = (Λ.ω₂ ^ 4)⁻¹ * latticeC4 τ := by
+  have hScaled := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 6
+  have hc4Eq : ι (algebraMap K L W.c₄) = (Λ.ω₂ ^ 4)⁻¹ * latticeC4 τ := by
     have e : ι (algebraMap K L W.c₄) = 12 * Λ.g₂ := by
       rw [h2, WeierstrassCurve.map_c₄, RingHom.comp_apply]
       ring
     rw [e, PeriodPair.g₂, h4, latticeC4, PeriodPair.g₂]
     ring
-  have hSixAux : ι (algebraMap K L W.c₆) = (Λ.ω₂ ^ 6)⁻¹ * latticeC6 τ := by
+  have hc6Eq : ι (algebraMap K L W.c₆) = (Λ.ω₂ ^ 6)⁻¹ * latticeC6 τ := by
     have e : ι (algebraMap K L W.c₆) = 216 * Λ.g₃ := by
       rw [h3, WeierstrassCurve.map_c₆, RingHom.comp_apply]
       ring
-    rw [e, PeriodPair.g₃, h6, latticeC6, PeriodPair.g₃]
+    rw [e, PeriodPair.g₃, hScaled, latticeC6, PeriodPair.g₃]
     ring
   have hD : ι (algebraMap K L W.Δ) = ((Λ.ω₂ ^ 4)⁻¹) ^ 3 * latticeDiscriminant τ := by
     have e : ι (algebraMap K L W.Δ) = (W.map (ι.comp (algebraMap K L))).Δ := by
       rw [WeierstrassCurve.map_Δ, RingHom.comp_apply]
     refine mul_left_cancel₀ (by norm_num : (1728 : ℂ) ≠ 0) ?_
     rw [e, WeierstrassCurve.c_relation, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₆,
-      RingHom.comp_apply, RingHom.comp_apply, hcFour, hSixAux, latticeDiscriminant]
+      RingHom.comp_apply, RingHom.comp_apply, hc4Eq, hc6Eq, latticeDiscriminant]
     field_simp
   have hX : ι ((e v).xRep 0) + ι (algebraMap K L W.b₂) / 12 = (Λ.ω₂ ^ 2)⁻¹ * torsionWeierstrassP p v τ := by
     rw [hx v hWitness, sub_add_cancel, torsionWeierstrassP, ← weierstrassP_scale2 Λ (periodPairOf τ) Λ.ω₂ hω h]
@@ -109,7 +107,7 @@ theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L
   fin_cases k
   all_goals
     simp only [algebraicFrickeValue, frickeFunction, map_mul, map_div₀, map_pow, map_natCast, map_add, map_ofNat,
-      hcFour, hSixAux, hD, hX]
+      hc4Eq, hc6Eq, hD, hX]
     congr 1
   · rw [← mul_div_mul_left (latticeC4 τ * latticeC6 τ * torsionWeierstrassP p v τ) (latticeDiscriminant τ) hk]
     congr 1

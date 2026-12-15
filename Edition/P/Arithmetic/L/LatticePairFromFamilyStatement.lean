@@ -46,28 +46,28 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
       X.IsChartPairCover e la la' E₀ E₁ ∧
       ∀ P : Place2 X.closure2 X.L, P.ord2 (algebraMap X.K X.L (evalLinearTriple e la 0)) + X.fourCanonicalDivisor P ≤ 1 :=
     Datum3.exists_covering_chart_pair hg le_rfl he.span_eq
-  obtain ⟨la, la', E₀, E₁, hEZero, hWithin, hC, hS⟩ := hcov
+  obtain ⟨la, la', E₀, E₁, hELeft, hERight, hC, hS⟩ := hcov
   let γ : Fin 2 ⊕ ExtendedGridPoint g d → ExtendedGridPoint g d := Sum.elim ![la, la']
     fun ga => if ∃ E, X.IsFourCanonicalChart e ga E then ga else la
   have hγ : ∀ c, ∃ E, X.IsFourCanonicalChart e (γ c) E := by
     intro c
     rcases c with k | ga
     · fin_cases k
-      · exact ⟨_, hEZero⟩
-      · exact ⟨_, hWithin⟩
+      · exact ⟨_, hELeft⟩
+      · exact ⟨_, hERight⟩
     · by_cases hga : ∃ E, X.IsFourCanonicalChart e ga E
       · simp [γ, hga]
-      · simpa [γ, hga] using (⟨_, hEZero⟩ : ∃ E, X.IsFourCanonicalChart e la E)
+      · simpa [γ, hga] using (⟨_, hELeft⟩ : ∃ E, X.IsFourCanonicalChart e la E)
   let extensionCandidates : Fin (2 * (8 * g - 8) ^ 2 + 2) → X.F :=
     Fin.append (iteratedCriticalValues (2 * (8 * g - 8) ^ 2)
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) E₀))) ![0, 1]
-  obtain ⟨r, first, hAbsBound⟩ := exists_equality_pattern_representatives fun i j => extensionCandidates i = extensionCandidates j
-  obtain ⟨hinj, imported_bound_spec⟩ := hAbsBound X.F extensionCandidates fun _ _ => Iff.rfl
-  have hR5 : 2 ≤ r := by
-    obtain ⟨k₀, hk₀⟩ := imported_bound_spec (Fin.natAdd _ 0)
-    obtain ⟨k₁, hk₁⟩ := imported_bound_spec (Fin.natAdd _ 1)
-    have hk : k₀ ≠ k₁ := fun hKLe => by
-      rw [hKLe, hk₁] at hk₀
+  obtain ⟨r, first, hFirstSpec⟩ := exists_equality_pattern_representatives fun i j => extensionCandidates i = extensionCandidates j
+  obtain ⟨hinj, hCandSpec⟩ := hFirstSpec X.F extensionCandidates fun _ _ => Iff.rfl
+  have hTwoLeR : 2 ≤ r := by
+    obtain ⟨k₀, hk₀⟩ := hCandSpec (Fin.natAdd _ 0)
+    obtain ⟨k₁, hk₁⟩ := hCandSpec (Fin.natAdd _ 1)
+    have hk : k₀ ≠ k₁ := fun hkEq => by
+      rw [hkEq, hk₁] at hk₀
       simp [extensionCandidates] at hk₀
     by_contra hlt
     exact hk (Fin.ext (by have := k₀.2; have := k₁.2; omega))
@@ -82,7 +82,7 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
   have hN : 2 * (8 * g - 8) ^ 2 + 2 ≤ G^[6] b := hG.val_add_le hsq (hG.le_iterate_add_two_of_le_thousand2 (x := 2) (i := 3) (by norm_num))
   have hΓ : Nat.card (Fin 2 ⊕ ExtendedGridPoint g d) ≤ G^[9] b :=
     hG.natCard_sum_le_iterate (hG.natCard_fin_le_iterate (hG.le_iterate_add_two_of_le_thousand2 (x := 2) (i := 6) (by norm_num))) (card_extended_grid_point_le_iterate hG hg₀ hd₀)
-  obtain ⟨coefficientSpace, _, wt, weight_pos3, sec, sectionWeight, inf, infWeight, β, basis, basisWeight, hComparison35, hBeta2, hVanish, hsize⟩ :=
+  obtain ⟨coefficientSpace, _, wt, weight_pos3, sec, sectionWeight, inf, infWeight, β, basis, basisWeight, hBasisSpan, hBasisLin, hBasisDual, hsize⟩ :=
     exists_bounded_weighted_basis_setup hG (i := 9) hg (Fin 2 ⊕ ExtendedGridPoint g d) Sum.inl r (2 * (8 * g - 8) ^ 2).factorial
       (Nat.factorial_pos _) (hG.up hg₀ (by omega)) hΓ (hG.up (hrN.trans hN) (by omega))
       (hG.up (hG.factorial_le_growth hsq) (by omega))
@@ -90,24 +90,24 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
     basisWeight⟩
   have hsize' : s.PolynomialSizeBound (jump2^[6] G b) :=
     hsize.mono (hG.le_jump_iterate_of_le_count (k := 1) (hG.le_jump_of_billion_iterates (n := 39) (by norm_num) le_rfl) (by norm_num))
-  obtain ⟨C, hCompatA, hCSpec⟩ : ∃ C : ChartFrameData (s := s) γ X e,
+  obtain ⟨C, hCSpec2, hCBound⟩ : ∃ C : ChartFrameData (s := s) γ X e,
       C.π = iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) E₀)) ∧
-        C.a = fun k => extensionCandidates (first (Fin.cast hComparison35 k)) := by
-    refine Datum3.exists_chart_frame_of_critical_values (s := s) γ hγ hEZero hWithin hC hS hBeta2 (hComparison35 ▸ hR5)
-      (hinj.comp (Fin.cast_injective hComparison35)) (fun i => ?_) (fun l hl => ?_)
-    · obtain ⟨k, hk⟩ := imported_bound_spec (Fin.castAdd 2 i)
-      refine ⟨Fin.cast hComparison35.symm k, ?_⟩
+        C.a = fun k => extensionCandidates (first (Fin.cast hBasisSpan k)) := by
+    refine Datum3.exists_chart_frame_of_critical_values (s := s) γ hγ hELeft hERight hC hS hBasisLin (hBasisSpan ▸ hTwoLeR)
+      (hinj.comp (Fin.cast_injective hBasisSpan)) (fun i => ?_) (fun l hl => ?_)
+    · obtain ⟨k, hk⟩ := hCandSpec (Fin.castAdd 2 i)
+      refine ⟨Fin.cast hBasisSpan.symm k, ?_⟩
       simp only [Fin.cast_cast, Fin.cast_eq_self]
       rw [hk]
       exact Fin.append_left _ _ i
     · obtain ⟨l₁, l₂, hfp, h₁, h₂⟩ := Datum3.exists_reduced_four_canonical_pair hg hX he hl
       refine ⟨Sum.inr l₁, Sum.inr l₂, ?_⟩
       simpa [γ, h₁, h₂] using hfp
-  have hSizeBound29 : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E₀ ≤ G^[5 + 30] b :=
+  have hSizeLe : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E₀ ≤ G^[5 + 30] b :=
     Datum3.IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg (hG.up hg₀ (by omega)) (hG.up hd₀ (by omega)) (eight_mul_degree_fourth_le_iterate hG hg₀)
-      he.toIsHeightBoundedBasis hEZero
-  obtain ⟨hπ, hVal2⟩ := iterated_critical_resultant_size_le (F := X.F) (J := J) hG (hG.up hn (by omega))
-    (hG.up hsq (by omega)) hSizeBound29
+      he.toIsHeightBoundedBasis hELeft
+  obtain ⟨hπ, hUpSpec⟩ := iterated_critical_resultant_size_le (F := X.F) (J := J) hG (hG.up hn (by omega))
+    (hG.up hsq (by omega)) hSizeLe
   let V : BoundedDatumFamily s d Unit :=
     { exists_bounded_coeffs_det_ne_zero := γ
       X := fun _ => X
@@ -121,20 +121,20 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
   have hV : V.PolynomialSizeBound (jump2^[6] G b) := by
     refine ⟨fun _ => ?_, fun _ k => ?_⟩
     · show (scaledHeightSize X.F J).doubleCoverPoly.size C.π ≤ _
-      rw [hCompatA]
+      rw [hCSpec2]
       exact le_jump_six_of_le_jump_two hG hπ
     · show (scaledHeightSize X.F J).size (C.a k) ≤ _
-      rw [hCSpec]
-      show (scaledHeightSize X.F J).size (extensionCandidates (first (Fin.cast hComparison35 k))) ≤ _
-      generalize first (Fin.cast hComparison35 k) = j
+      rw [hCBound]
+      show (scaledHeightSize X.F J).size (extensionCandidates (first (Fin.cast hBasisSpan k))) ≤ _
+      generalize first (Fin.cast hBasisSpan k) = j
       refine Fin.addCases (fun i => ?_) (fun i => ?_) j
       · simp only [extensionCandidates, Fin.append_left]
-        exact le_jump_six_of_le_jump_two hG (hVal2 i)
+        exact le_jump_six_of_le_jump_two hG (hUpSpec i)
       · have h0 : (scaledHeightSize X.F J).size (extensionCandidates (Fin.natAdd _ i)) ≤ G^[0] b := by
           fin_cases i
           · simp [extensionCandidates]
           · simp [extensionCandidates]
         exact hG.le_iterated_jump_of_le 6 h0
-  exact h s hVanish hsize' V hV rfl rfl
+  exact h s hBasisDual hsize' V hV rfl rfl
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -32,7 +32,7 @@ theorem cont_diff_sum_norm_sq5 : ContDiff ℝ ∞ (normSq2 : ComplexVec n → �
 theorem levi_form_add6 {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {f g : E → ℝ} {y : E}
     (hf : ContDiffAt ℝ 2 f y) (hg : ContDiffAt ℝ 2 g y) (v : E) :
     leviForm2 (fun z => f z + g z) y v = leviForm2 f y v + leviForm2 g y v := by
-  have hRealization : fderiv ℝ (fun z => f z + g z) =ᶠ[𝓝 y] fun z => fderiv ℝ f z + fderiv ℝ g z := by
+  have hFderivAdd : fderiv ℝ (fun z => f z + g z) =ᶠ[𝓝 y] fun z => fderiv ℝ f z + fderiv ℝ g z := by
     filter_upwards [hf.eventually (by simp), hg.eventually (by simp)] with z hfz hzSpec3
     exact fderiv_add (hfz.differentiableAt (by norm_num)) (hzSpec3.differentiableAt (by norm_num))
   have hf1 : DifferentiableAt ℝ (fderiv ℝ f) y :=
@@ -42,7 +42,7 @@ theorem levi_form_add6 {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {f 
   unfold leviForm2
   have hs : fderiv ℝ (fun z => fderiv ℝ f z + fderiv ℝ g z) y = fderiv ℝ (fderiv ℝ f) y + fderiv ℝ (fderiv ℝ g) y :=
     (hf1.hasFDerivAt.add hg1.hasFDerivAt).fderiv
-  rw [hRealization.fderiv_eq, hs]
+  rw [hFderivAdd.fderiv_eq, hs]
   simp only [add_apply]
   ring
 
@@ -64,13 +64,13 @@ theorem continuousOn_wirtinger_sq_norms {Ω : Set (ComplexVec n)} (hOpen27 : IsO
     ContinuousOn (fun y => normSq2 fun j => exists_conjugating f y (restrictToVar j)) Ω ∧
       ContinuousOn (fun y => normSq2 fun j => wirtingerDbar f y (restrictToVar j)) Ω := by
   have hd : ContinuousOn (fderiv ℝ f) Ω := hf.continuousOn_fderiv_of_isOpen hOpen27 (by simp)
-  have hWitness : ∀ w : ComplexVec n, ContinuousOn (fun y => fderiv ℝ f y w) Ω := fun w =>
+  have hFderivCont : ∀ w : ComplexVec n, ContinuousOn (fun y => fderiv ℝ f y w) Ω := fun w =>
     hd.clm_apply continuousOn_const
   unfold normSq2 exists_conjugating wirtingerDbar
   constructor
   · exact continuousOn_finsetSum _ fun j _ =>
-      ((((hWitness _).sub (continuousOn_const.mul (hWitness _))).div_const 2).norm).pow 2
+      ((((hFderivCont _).sub (continuousOn_const.mul (hFderivCont _))).div_const 2).norm).pow 2
   · exact continuousOn_finsetSum _ fun j _ =>
-      ((((hWitness _).add (continuousOn_const.mul (hWitness _))).div_const 2).norm).pow 2
+      ((((hFderivCont _).add (continuousOn_const.mul (hFderivCont _))).div_const 2).norm).pow 2
 
 end ArithmeticCore.Hyperbolic2.ComplexBranchEstimates.AuxiliaryConsequenceStep.WirtingerDerivativeNormContinuity

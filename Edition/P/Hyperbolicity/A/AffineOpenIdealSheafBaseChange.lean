@@ -19,15 +19,15 @@ theorem comap_ideal_top_of_affine2 {A B : Scheme.{0}} [IsAffine A] [IsAffine B]
   apply le_antisymm
   · set J : A.IdealSheafData :=
       ofIdealTop ((K.ideal ⟨⊤, isAffineOpen_top B⟩).map g.appTop.hom) with hJDef2
-    have hIdealTop3 : J.ideal ⟨⊤, isAffineOpen_top A⟩ =
+    have hIdealEq : J.ideal ⟨⊤, isAffineOpen_top A⟩ =
         (K.ideal ⟨⊤, isAffineOpen_top B⟩).map g.appTop.hom :=
       equivOfIsAffine.apply_symm_apply _
-    have hIndexJ : K.comap g ≤ J := by
+    have hComapLe : K.comap g ≤ J := by
       rw [← le_map_iff_comap_le]
       apply le_of_isAffine
       rw [ideal_map_of_isAffineHom, ← Ideal.map_le_iff_le_comap]
-      exact le_of_eq hIdealTop3.symm
-    exact (hIndexJ ⟨⊤, isAffineOpen_top A⟩).trans hIdealTop3.le
+      exact le_of_eq hIdealEq.symm
+    exact (hComapLe ⟨⊤, isAffineOpen_top A⟩).trans hIdealEq.le
   · rw [Ideal.map_le_iff_le_comap]
     have h := le_map_comap K g ⟨⊤, isAffineOpen_top B⟩
     rwa [ideal_map_of_isAffineHom] at h

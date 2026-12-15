@@ -63,21 +63,21 @@ theorem exists_max_coord_jacobian_bound (hG : Good G) (auxPolyBound : HeightTran
     obtain ⟨I, hI⟩ := exists_jacobian_ne_zero hF
     exact ⟨⟨I, hI⟩⟩
   obtain ⟨⟨I, hI0⟩, hI⟩ := Finite.exists_max (fun I' : S => w (z.val (P.logJacobian2 (u ∘ I'.1))))
-  have hIndexJ := val_inv_of_bounded z hG hz (hSystem10.jac I I).1 (hSystem10.jac I I).2.1 hI0
-  have hJPos : 0 < w (z.val (P.logJacobian2 (u ∘ I))) := w.pos hIndexJ.2
+  have hJacProp := val_inv_of_bounded z hG hz (hSystem10.jac I I).1 (hSystem10.jac I I).2.1 hI0
+  have hValPos : 0 < w (z.val (P.logJacobian2 (u ∘ I))) := w.pos hJacProp.2
   refine ⟨b, I, hI0, hb, fun i => ?_⟩
   by_cases hfi : f i = 0
   · refine ⟨1, one_pos, le_trans (Nat.one_le_pow _ _ (by omega)) (hG.2 g₁), ?_⟩
     rw [hfi, val_zero3, map_zero, mul_zero]
     exact mul_nonneg (component_entropy_nonneg w _) (by positivity)
   have hf := val_inv_of_bounded z hG hz (hSystem10.sec i).1 (hSystem10.sec i).2 hfi
-  have hStrictPos2 : 0 < w (z.val (f i)) := w.pos hf.2
+  have hfValPos : 0 < w (z.val (f i)) := w.pos hf.2
   let E : IndependentParameterField := coordinateParameterField P T hind
   let a : Fin (P.M + 1) ⊕ S → E.K :=
     Sum.elim (fun i' => P.x i' / P.x b) (fun I' => P.logJacobian2 (u ∘ I'.1) / P.logJacobian2 (u ∘ I))
   let c : Unit → E.K := fun _ => P.x b ^ k * P.logJacobian2 (u ∘ I) ^ m / f i
   let : Fintype S := Fintype.ofFinite S
-  have hCardEq : Fintype.card S ≤ t ^ P.n := by
+  have hCardLe : Fintype.card S ≤ t ^ P.n := by
     refine (Fintype.card_le_of_injective (Subtype.val : S → (Fin P.n → Fin t))
       Subtype.val_injective).trans ?_
     rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
@@ -86,7 +86,7 @@ theorem exists_max_coord_jacobian_bound (hG : Good G) (auxPolyBound : HeightTran
     change Fintype.card (Fin P.n) ≤ g₁
     rw [Fintype.card_fin]
     omega
-  have hfa2 : E.StructuralData g₁ a := by
+  have hGood : E.StructuralData g₁ a := by
     refine ⟨hτ, ?_, ?_⟩
     · rw [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -96,18 +96,18 @@ theorem exists_max_coord_jacobian_bound (hG : Good G) (auxPolyBound : HeightTran
     refine ⟨hτ, ?_, fun _ => hSystem10.quot I b i⟩
     rw [Fintype.card_unit]
     omega
-  have hVal2 : ∀ O : ValuationSubring (AlgebraicClosure E.K),
+  have hValSub : ∀ O : ValuationSubring (AlgebraicClosure E.K),
       (∀ q : ℚ, (q : AlgebraicClosure E.K) ∈ O) → (∀ l, algebraMap E.K _ (a l) ∈ O) →
       ∃ l, 1 ≤ O.valuation (algebraMap E.K _ (c l)) := by
     intro O hQ ha
-    let valSub : ValuationSubring P.K := O.comap (algebraMap P.K (AlgebraicClosure P.K))
-    have hQ3 : ∀ q : ℚ, (q : P.K) ∈ valSub := fun q =>
+    let subringK : ValuationSubring P.K := O.comap (algebraMap P.K (AlgebraicClosure P.K))
+    have hRatMem : ∀ q : ℚ, (q : P.K) ∈ subringK := fun q =>
       ValuationSubring.mem_comap.2 (by convert hQ q using 1; exact map_ratCast _ q)
-    have hb₀ : ∀ i', P.x i' / P.x b ∈ valSub := fun i' => ValuationSubring.mem_comap.2 (ha (Sum.inl i'))
+    have hb₀ : ∀ i', P.x i' / P.x b ∈ subringK := fun i' => ValuationSubring.mem_comap.2 (ha (Sum.inl i'))
     have hI₀ : ∀ I' : Fin P.n → Fin t, P.logJacobian2 (u ∘ I') ≠ 0 →
-        P.logJacobian2 (u ∘ I') / P.logJacobian2 (u ∘ I) ∈ valSub := fun I' h =>
+        P.logJacobian2 (u ∘ I') / P.logJacobian2 (u ∘ I) ∈ subringK := fun I' h =>
       ValuationSubring.mem_comap.2 (ha (Sum.inr ⟨I', h⟩))
-    have hmem := ValuationSubring.mem_comap.1 (normalized_form_mem_of_max_jacobian hF valSub hQ3 b hb₀ I hI0 hI₀ i)
+    have hmem := ValuationSubring.mem_comap.1 (normalized_form_mem_of_max_jacobian hF subringK hRatMem b hb₀ I hI0 hI₀ i)
     refine ⟨(), one_le_valuation_of_inv_mem2 O ?_ ?_⟩
     · refine (map_ne_zero_iff _ (algebraMap P.K (AlgebraicClosure P.K)).injective).2 ?_
       exact div_ne_zero (mul_ne_zero (pow_ne_zero _ (P.x_ne b)) (pow_ne_zero _ hI0)) hfi
@@ -115,31 +115,31 @@ theorem exists_max_coord_jacobian_bound (hG : Good G) (auxPolyBound : HeightTran
         (P.x b ^ k * P.logJacobian2 (u ∘ I) ^ m / f i))⁻¹ ∈ O
       rw [← map_inv₀, inv_div]
       exact hmem
-  have hKey2 : ∀ l, w (z.val (a l)) ≤ 1 := by
+  have hAllLeOne : ∀ l, w (z.val (a l)) ≤ 1 := by
     rintro (i' | ⟨I', hI'⟩)
     · change w (z.val (P.x i' / P.x b)) ≤ 1
       rw [div_eq_mul_inv, val_mul_of_mem3 z (hgen (hSystem10.coord i').1) (hgen (hSystem10.coord b).2), hxb.1,
         map_mul, map_inv₀, ← div_eq_mul_inv]
       exact (div_le_one hValPos3).2 (hb i')
     · change w (z.val (P.logJacobian2 (u ∘ I') / P.logJacobian2 (u ∘ I))) ≤ 1
-      rw [div_eq_mul_inv, val_mul_of_mem3 z (hgen (hSystem10.jac I' I').1) (hgen (hSystem10.jac I I).2.1), hIndexJ.1,
+      rw [div_eq_mul_inv, val_mul_of_mem3 z (hgen (hSystem10.jac I' I').1) (hgen (hSystem10.jac I I).2.1), hJacProp.1,
         map_mul, map_inv₀, ← div_eq_mul_inv]
-      exact (div_le_one hJPos).2 (hI ⟨I', hI'⟩)
-  obtain ⟨N', hN'le, hNPrimeCardPos, l, hN'⟩ := auxPolyBound E g₁ _ Unit a c hfa2 hfc hVal2 F z w hz hKey2
-  refine ⟨N', hNPrimeCardPos, hN'le, ?_⟩
+      exact (div_le_one hValPos).2 (hI ⟨I', hI'⟩)
+  obtain ⟨N', hN'le, hNBound, l, hN'⟩ := auxPolyBound E g₁ _ Unit a c hGood hfc hValSub F z w hz hAllLeOne
+  refine ⟨N', hNBound, hN'le, ?_⟩
   have hxA := hgen (hSystem10.coord b).1
-  have hExists5 := hgen (hSystem10.jac I I).1
+  have hGen := hgen (hSystem10.jac I I).1
   have hN2 :
       w (N' : F) ≤ archimedeanFactor2 w (G g₁) * w (z.val (P.x b ^ k * P.logJacobian2 (u ∘ I) ^ m / f i)) := hN'
   have hc : z.val (P.x b ^ k * P.logJacobian2 (u ∘ I) ^ m / f i) =
       z.val (P.x b) ^ k * z.val (P.logJacobian2 (u ∘ I)) ^ m * (z.val (f i))⁻¹ := by
-    rw [div_eq_mul_inv, val_mul_of_mem3 z (z.A.mul_mem (z.A.pow_mem hxA k) (z.A.pow_mem hExists5 m))
-      (hgen (hSystem10.sec i).2), val_mul_of_mem3 z (z.A.pow_mem hxA k) (z.A.pow_mem hExists5 m),
-      val_pow_of_mem2 z hxA, val_pow_of_mem2 z hExists5, hf.1]
+    rw [div_eq_mul_inv, val_mul_of_mem3 z (z.A.mul_mem (z.A.pow_mem hxA k) (z.A.pow_mem hGen m))
+      (hgen (hSystem10.sec i).2), val_mul_of_mem3 z (z.A.pow_mem hxA k) (z.A.pow_mem hGen m),
+      val_pow_of_mem2 z hxA, val_pow_of_mem2 z hGen, hf.1]
   rw [hc, map_mul, map_mul, map_pow, map_pow, map_inv₀] at hN2
   calc w (N' : F) * w (z.val (f i))
       ≤ archimedeanFactor2 w (G g₁) * (w (z.val (P.x b)) ^ k * w (z.val (P.logJacobian2 (u ∘ I))) ^ m *
-          (w (z.val (f i)))⁻¹) * w (z.val (f i)) := mul_le_mul_of_nonneg_right hN2 hStrictPos2.le
+          (w (z.val (f i)))⁻¹) * w (z.val (f i)) := mul_le_mul_of_nonneg_right hN2 hfValPos.le
     _ = archimedeanFactor2 w (G g₁) * (w (z.val (P.x b)) ^ k * w (z.val (P.logJacobian2 (u ∘ I))) ^ m) := by
       field_simp
 

@@ -65,16 +65,15 @@ theorem log_scaled_size_le_power {a k s d n : ℕ} (hk : 1 ≤ k) (hs : s ≤ a)
 theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k E : ℕ}
     (hι : Fintype.card ι ≤ a) (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (hnNonneg : 0 < n) (hn : n ≤ a) (hs : s ≤ a)
     (hak : a ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E) (hE : 20 * (a + 1) ^ 4 ≤ E)
-    (hValid2 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n
-        (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
+    (hBound149 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
   have ha : 1 ≤ a := le_trans hnNonneg hn
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_two_mul_add_two_pow_four k
   have hX := geometric_factor_le_pow hk hs
-  have hg := hValid2.trans (grid_bound_le_power hk hs hι hn hak)
+  have hg := hBound149.trans (grid_bound_le_power hk hs hι hn hak)
   have hw := (scale_exponent_le_twenty_mul_fourth_pow a).trans hE
   have he := (dimension_exponent_lt_three_pow a).trans_le hE
-  clear hE hValid2
+  clear hE hBound149
   generalize a + (4 * a + 15) * a = G at hg hw
   have hLeMul : G + 1 ≤ (G + 1) * a := Nat.le_mul_of_pos_right _ ha
   have up : ∀ {e : ℕ}, e ≤ E → (2 * k + 2) ^ e ≤ Size2.sz k := fun h =>
@@ -89,7 +88,7 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
     omega
   have hConstPos : (0 : ℝ) < ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) :=
     Nat.cast_pos.2 (lt_of_lt_of_le two_pos (two_le_thetaDenom k s hk))
-  have hXFourth := (Nat.mul_le_mul_left 4 hX).trans (four _)
+  have hFour := (Nat.mul_le_mul_left 4 hX).trans (four _)
   refine ⟨hs.trans hak, theta_pos2 k s hk, ?_, ?_, ?_, ?_, ?_⟩
   · have hB : (1 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := by exact_mod_cast (show 1 < 2 * k + 2 by omega)
     have hB0 : (0 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := one_pos.trans hB
@@ -97,7 +96,7 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
       rw [theta_eq_inv_nat k s hk, div_div]
       refine one_div_le_one_div_of_le (mul_pos hConstPos two_pos) ?_
       have h4 : (4 : ℝ) * ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) ≤
-          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * a + 11 + 1) := by exact_mod_cast hXFourth
+          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * a + 11 + 1) := by exact_mod_cast hFour
       linarith
     have hc := Nat.mul_le_mul_left (4 * a + 11 + 1) (ConstantTuple2.card_coordIndex_le hι hκ hφ hn hs)
     refine lt_of_lt_of_le ?_ (pow_le_pow_left₀ (by positivity) hθ _)
@@ -107,11 +106,11 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
     exact pow_lt_pow_right₀ hB (by omega)
   · rw [theta_eq_inv_nat k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hConstPos]
     have h3 : 3 * (960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1)) ≤ Size2.sz k :=
-      (Nat.mul_le_mul_right _ (by norm_num)).trans (hXFourth.trans (up (by omega)))
+      (Nat.mul_le_mul_right _ (by norm_num)).trans (hFour.trans (up (by omega)))
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg1.trans (up (by omega)))
-  · have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have hlog := log_scaled_size_le_power hk hs     hι hn hak
+  · have hKOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hAux := log_scaled_size_le_power hk hs     hι hn hak
     have heq : hEvalAux7 k / k * (Size2.sz k : ℝ) = (Size2.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by unfold hEvalAux7; field_simp
     have h₁ : (k + 1) * (2 * k + 2)   ^ (a * a + 4) ≤ (2 * k + 2) ^ (a * a + 4 + 1) := by
       rw [pow_succ' _ (a * a + 4)]
@@ -142,7 +141,6 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
 theorem amplification_scale_bounds : AmplifiedScaleBounds := fun ι _ _ _ _ _ n s a k hι hκ hφ hnNonneg hn hs hak =>
   letI := amplifiedSize3 a
   scale_bounds_of_size_pow_and_grid_bound hι hκ hφ hnNonneg hn hs hak (E := 20 * (a + 1) ^ 4) rfl le_rfl
-    (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s))
-        (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
+    (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
 
 end ArithmeticCore.ConstantTuple2.CoordinateVanishing

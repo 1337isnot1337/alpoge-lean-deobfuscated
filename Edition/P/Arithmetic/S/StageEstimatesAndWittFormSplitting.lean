@@ -10,7 +10,7 @@ section
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open Finset
 
 private theorem weighted_geometric_sum_le (d : ℝ) (hd : 1 ≤ d) (n : ℕ) :
@@ -85,13 +85,13 @@ theorem positive_stage_weight_bound : PositiveStageWeightBound := by
   have hκ : (0 : ℝ) ≤ κ := Nat.cast_nonneg _
   set G := (8 * (d : ℝ)) ^ (i + 1) * (K + κ + 1)
   have hC := weighted_geometric_sum_le2 d K κ hd' hK hκ i
-  have hCNonneg : 0 ≤ d * (K + κ) + (d - 1) * ∑ x ∈ range (i + 1),
+  have hNonnegCombination : 0 ≤ d * (K + κ) + (d - 1) * ∑ x ∈ range (i + 1),
       (8 * (d : ℝ)) ^ (x + 1) * (K + κ + 1) := by
     have : 0 ≤ ∑ x ∈ range (i + 1), (8 * (d : ℝ)) ^ (x + 1) * (K + κ + 1) :=
       sum_nonneg fun x _ => by positivity
     have : (0 : ℝ) ≤ d - 1 := by linarith
     positivity
-  refine ⟨mul_nonneg hCNonneg auxVal, ?_⟩
+  refine ⟨mul_nonneg hNonnegCombination auxVal, ?_⟩
   have hG : 8 ≤ G := by
     have hEightDLePow : 8 * (d : ℝ) ≤ (8 * d) ^ (i + 1) := le_self_pow₀ (by linarith) (by omega)
     have : 1 ≤ K + κ + 1 := by linarith
@@ -120,7 +120,7 @@ theorem positive_stage_weight_bound : PositiveStageWeightBound := by
     _ ≤ G * (d * (h - o)) / J := div_le_div_of_nonneg_right key hIndexJ.le
     _ = G * (d * (h - o) / J) := by ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
@@ -130,11 +130,11 @@ section
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open AuxiliaryTheory MvPolynomial
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-namespace DependenceBound
+namespace ExponentSum
 
 variable {R : Type} [CommRing R]
 
@@ -155,9 +155,9 @@ theorem sum_log_groups_mul_ex_le {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r 
   have h2 : 2 * r ≤ r ^ 2 := by nlinarith
   nlinarith
 
-end DependenceBound
+end ExponentSum
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
@@ -167,10 +167,10 @@ section
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField ArithmeticCore.HeightElimination
 
-namespace RelationCoeffLogHouseBound
+namespace Heights11
 variable {F : Type} [Field F] [NumberField F]
 
 theorem log_house_mul_le9 (x y : 𝓞 F) : logHouse (x * y) ≤ logHouse x + logHouse y := by
@@ -214,9 +214,9 @@ theorem log_house_pow_le7 (x : 𝓞 F) (n : ℕ) : logHouse (x ^ n) ≤ n * logH
     push_cast
     linarith [log_house_mul_le9 (x ^ n) x]
 
-end RelationCoeffLogHouseBound
+end Heights11
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
@@ -225,7 +225,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 
 open AuxiliaryTheory Polynomial
 
@@ -444,7 +444,7 @@ theorem witt_form_splitting : WittFormSplitting := by
   rw [dehomogenize_linear_factor_prod, ← hF4]
   exact hfac
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 

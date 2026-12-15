@@ -32,11 +32,11 @@ private theorem prod_smul_order_prime_eq {G M : Type} [AddCommGroup G] [CommMono
 
 theorem torsion_product_bounds_combined : TorsionProductBoundsCombined := by
   classical
-  rintro ⟨C, hC⟩ hTorsion2
+  rintro ⟨C, hC⟩ hRest
   refine ⟨C, fun W p hΔ hp hp3 => ⟨fun T hT => hC W p T hΔ hp hp3 hT, ?_⟩⟩
-  obtain ⟨s, hs, hcard, hProdBound⟩ := hTorsion2 W p hΔ hp hp3
+  obtain ⟨s, hs, hcard, hsSpec⟩ := hRest W p hΔ hp hp3
   refine ⟨s, hs, hcard, ?_⟩
-  rw [Finset.prod_pow] at hProdBound
+  rw [Finset.prod_pow] at hsSpec
   set P := ∏ T ∈ s, importedTwoCubic W (T.xRep 0)
   have hmul : ∏ T ∈ s, ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • T).xRep 0) = P ^ (p - 1) := by
     rw [Finset.prod_comm, Finset.prod_congr rfl fun k hk => prod_smul_order_prime_eq
@@ -45,7 +45,7 @@ theorem torsion_product_bounds_combined : TorsionProductBoundsCombined := by
   simp only [normalizedTorsionProduct]
   rw [Finset.prod_div_distrib, Finset.prod_pow, hmul, Finset.prod_const, hcard, ← mul_div_assoc,
     div_eq_one_iff_eq (pow_ne_zero _ (pow_ne_zero _ hΔ)), ← pow_mul W.Δ,
-    mul_comm (p - 1), pow_mul W.Δ, ← hProdBound]
+    mul_comm (p - 1), pow_mul W.Δ, ← hsSpec]
   ring
 
 end ArithmeticResults

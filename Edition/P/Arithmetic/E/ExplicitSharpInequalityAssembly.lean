@@ -43,8 +43,8 @@ def orbitQuotientSize : ℕ → ℕ := orbitQuotientBound DerivationBounds.combi
 def relationOrModelInputSize (field exchange coords : ℕ → ℕ) (b : ℕ) : ℕ :=
   field b + exchange b + presentationBound coords b + orbitQuotientSize b + SlotSmallness.slotSizeBound DerivationBounds.combinedDerivationBound orbitQuotientSize b
 
-def cumulativeBound3 (construction height data extra : ℕ → ℕ) (b : ℕ) : ℕ :=
-  ∑ i ∈ Finset.range (b + 1), (construction i + heightExponent i + height i + data i + extra i + 100 * (i + 1) ^ 5)
+def cumulativeBound3 (sizeFn3 height data extra : ℕ → ℕ) (b : ℕ) : ℕ :=
+  ∑ i ∈ Finset.range (b + 1), (sizeFn3 i + heightExponent i + height i + data i + extra i + 100 * (i + 1) ^ 5)
 
 theorem small_poly_of_size : PolynomialBoundsOfComplexGrowth := polynomial_bounds_of_complex_specialization specialization_exists
 
@@ -97,19 +97,19 @@ theorem zero_coordinate_height_bound_above : RationalPairAbove heightExponent He
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (show 1 ≤ X by omega))
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hG b) hLogXNonneg
 
-theorem sharp_inequality_of_uniform_bounds {ackermannBound2 construction height data : ℕ → ℕ} {dyadicThreshold : ℕ → ℕ → ℕ} (hV : uniformModelTranslationBound ackermannBound2 dyadicThreshold)
-    (hD : RationalPairAbove construction BoundedRelationDescent) (hH : RationalPairAbove height RestrictedCoordinateHeightBound) (hA : RationalPairAbove data SmallRelationOrModel) (hP : GlobalOrbitDeterminantBound)
+theorem sharp_inequality_of_uniform_bounds {ackermannBound2 sizeFn3 height data : ℕ → ℕ} {dyadicThreshold : ℕ → ℕ → ℕ} (hV : uniformModelTranslationBound ackermannBound2 dyadicThreshold)
+    (hD : RationalPairAbove sizeFn3 BoundedRelationDescent) (hH : RationalPairAbove height RestrictedCoordinateHeightBound) (hA : RationalPairAbove data SmallRelationOrModel) (hP : GlobalOrbitDeterminantBound)
     (d n : ℕ) :
-    StatementData.SharpInequalityAt2 d (1 / (n + 1)) (heightThreshold5 (cumulativeBound3 construction height data fun b => ackermannBound2 (modelTranslationInputSize b))
+    StatementData.SharpInequalityAt2 d (1 / (n + 1)) (heightThreshold5 (cumulativeBound3 sizeFn3 height data fun b => ackermannBound2 (modelTranslationInputSize b))
       (fun b m => 2 * rescaledThreshold modelTranslationInputSize dyadicThreshold b m) d n) := by
-  have hle : ∀ b, construction b + heightExponent b + height b + data b + ackermannBound2 (modelTranslationInputSize b) + 100 * (b + 1) ^ 5 ≤
-      cumulativeBound3 construction height data (fun b => ackermannBound2 (modelTranslationInputSize b)) b := fun b =>
-    Finset.single_le_sum (f := fun i => construction i + heightExponent i + height i + data i + ackermannBound2 (modelTranslationInputSize i) +
+  have hle : ∀ b, sizeFn3 b + heightExponent b + height b + data b + ackermannBound2 (modelTranslationInputSize b) + 100 * (b + 1) ^ 5 ≤
+      cumulativeBound3 sizeFn3 height data (fun b => ackermannBound2 (modelTranslationInputSize b)) b := fun b =>
+    Finset.single_le_sum (f := fun i => sizeFn3 i + heightExponent i + height i + data i + ackermannBound2 (modelTranslationInputSize i) +
       100 * (i + 1) ^ 5) (fun _ _ => Nat.zero_le _) (Finset.self_mem_range_succ b)
-  have hmono : Monotone (cumulativeBound3 construction height data fun b => ackermannBound2 (modelTranslationInputSize b)) := fun _ _ h =>
+  have hmono : Monotone (cumulativeBound3 sizeFn3 height data fun b => ackermannBound2 (modelTranslationInputSize b)) := fun _ _ h =>
     Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ h))
-  have hsum : ∀ b, construction b + heightExponent b + height b + data b + ackermannBound2 (modelTranslationInputSize b) ≤
-      cumulativeBound3 construction height data (fun b => ackermannBound2 (modelTranslationInputSize b)) b := fun b => (Nat.le_add_right _ _).trans (hle b)
+  have hsum : ∀ b, sizeFn3 b + heightExponent b + height b + data b + ackermannBound2 (modelTranslationInputSize b) ≤
+      cumulativeBound3 sizeFn3 height data (fun b => ackermannBound2 (modelTranslationInputSize b)) b := fun b => (Nat.le_add_right _ _).trans (hle b)
   exact sharp_inequality_of_uniform_model hV tangent_minor_bound_of_size sharp_inequality_of_descent_bounds hmono (fun b => (Nat.le_add_left _ _).trans (hle b))
     (fun b => (Nat.le_add_left _ _).trans (hsum b)) (hD _ fun b => le_trans (by omega) (hsum b))
     (zero_coordinate_height_bound_above _ fun b => le_trans (by omega) (hsum b)) (hH _ fun b => le_trans (by omega) (hsum b))

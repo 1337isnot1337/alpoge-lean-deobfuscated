@@ -58,7 +58,7 @@ private theorem exists_dual_derivations_of_regular [Fintype ι] [DecidableEq ι]
     intro h0
     obtain ⟨w, hw0, hw⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
     apply hw0
-    have hWitness := hx.2 (fun l => if hl : l ∈ T then 0 else w ⟨l, hl⟩) (fun l hl => by simp [hl])
+    have hxApp := hx.2 (fun l => if hl : l ∈ T then 0 else w ⟨l, hl⟩) (fun l hl => by simp [hl])
       fun i hi => by
         have h₁ : ∀ l : {l // l ∈ T}, (if hl : (l : ι) ∈ T then 0 else w ⟨l, hl⟩) = 0 :=
           fun l => by simp [l.2]
@@ -70,7 +70,7 @@ private theorem exists_dual_derivations_of_regular [Fintype ι] [DecidableEq ι]
         simp only [h₁, h₂, zero_mul, Finset.sum_const_zero, zero_add]
         simpa [mul_comm] using this
     funext l
-    simpa [l.2] using congr_fun hWitness l.1
+    simpa [l.2] using congr_fun hxApp l.1
   refine ⟨fun j => if hj : j ∈ T then 0 else ∑ l : {i // i ∉ T}, M⁻¹ l ⟨j, hj⟩ • pderiv (l : ι),
     fun i hi j hj => ?_⟩
   have := congr_fun (congr_fun (Matrix.mul_nonsing_inv M hM) ⟨i, hi⟩) ⟨j, hj⟩
@@ -90,13 +90,13 @@ private theorem coeff_kill_compl_eq_coeff_map_domain {σ τ R : Type*} [CommSemi
         coeff_monomial]
       conv_rhs => rw [← s.mapDomain_comapDomain f hf hs]
       simp only [(Finsupp.mapDomain_injective hf).eq_iff]
-    · have hNonzero : s ≠ r.mapDomain f := by
+    · have hsNe : s ≠ r.mapDomain f := by
         rintro rfl
         refine hs fun a ha => ?_
         obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support ha)
         exact ⟨b, rfl⟩
       rw [killCompl_monomial_eq_zero_of_not_subset hf c hs, coeff_monomial]
-      simp [hNonzero]
+      simp [hsNe]
   | add p q hp hq => simp [hp, hq]
 
 private theorem kill_compl_pderiv_div_monomial {σ τ : Type*} {f : σ → τ}
@@ -117,9 +117,9 @@ private theorem kill_compl_iterated_pderiv {σ τ : Type*} [DecidableEq τ] {f :
   induction l generalizing P with
   | nil => exact ⟨1, one_ne_zero, by simp [divMonomial_zero]⟩
   | cons o l ih =>
-    obtain ⟨c, hc, hGenCond⟩ := ih (fun o' ho' => hl o' (List.mem_cons_of_mem _ ho')) (pderiv o P)
+    obtain ⟨c, hc, hcEq⟩ := ih (fun o' ho' => hl o' (List.mem_cons_of_mem _ ho')) (pderiv o P)
     refine ⟨c * (Multiset.toFinsupp (l : Multiset τ) o + 1), by positivity, ?_⟩
-    rw [List.foldl_cons, hGenCond, kill_compl_pderiv_div_monomial hf _ _ (hl o List.mem_cons_self),
+    rw [List.foldl_cons, hcEq, kill_compl_pderiv_div_monomial hf _ _ (hl o List.mem_cons_self),
       ← Multiset.cons_coe, ← Multiset.singleton_add, Multiset.toFinsupp_add,
       Multiset.toFinsupp_singleton, add_comm (Finsupp.single o 1), ← mul_assoc, ← C_mul]
     push_cast
@@ -274,13 +274,13 @@ private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {
     · simpa using derivation_ideal_pow_succ_mem (pderiv (some j)) (K := ⊤)
         (fun _ _ => Submodule.mem_top) _ _ hQ
     set Φ := liftSubstitutionHom F T ρ h
-    have hDAux7 := derivation_ideal_pow_succ_mem (D j) (K := ⊤) (fun _ _ => Submodule.mem_top) _ _ hQx
-    rw [Ideal.mul_top, derivation_int_polynomial_chain_rule] at hDAux7
+    have hApp := derivation_ideal_pow_succ_mem (D j) (K := ⊤) (fun _ _ => Submodule.mem_top) _ _ hQx
+    rw [Ideal.mul_top, derivation_int_polynomial_chain_rule] at hApp
     have key : Φ (pderiv (some j) Q) = ∑ o', Φ (pderiv o' Q) * D j (Φ (X o')) -
         ∑ o', Φ (pderiv o' Q) * (D j (Φ (X o')) - if o' = some j then 1 else 0) := by
       simp [mul_sub, Finset.sum_sub_distrib]
     rw [key]
-    refine sub_mem hDAux7 (Ideal.sum_mem _ fun o' _ => ?_)
+    refine sub_mem hApp (Ideal.sum_mem _ fun o' _ => ?_)
     by_cases ho' : o' ∈ Set.range (Option.map (Subtype.val : T → ι))
     · refine Ideal.mul_mem_right _ _ (substitution_mem_eval_ker_pow hρ h ?_)
       rw [pow_succ]
@@ -295,36 +295,36 @@ private theorem iterated_pderiv_vanishes_at_point [Finite ι] [DecidableEq ι] {
 
 theorem base_homogeneous_lift_extraction : AlgebraicSizeOfRegularRelation := by
   intro ι F _ _ _ _ T ρ x h g hx hW
-  obtain ⟨W, hWNeZero, hFrame, hWx⟩ := hW
+  obtain ⟨W, hWSpec, hFrame, hWx⟩ := hW
   obtain ⟨D, hD⟩ := exists_dual_derivations_of_regular T ρ x hx
   have hf : Function.Injective (Option.map (Subtype.val : T → ι)) :=
     Option.map_injective Subtype.val_injective
-  obtain ⟨s₀, hs₀, hMin2⟩ := W.support.exists_min_image
+  obtain ⟨s₀, hs₀, hs0Min⟩ := W.support.exists_min_image
     (fun s => Multiset.card (Finsupp.toMultiset (complementExponents T s)))
-    (Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hWNeZero))
+    (Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hWSpec))
   set l := (Finsupp.toMultiset (complementExponents T s₀)).toList
   have hl : ∀ o ∈ l, o ∉ Set.range (Option.map (Subtype.val : T → ι)) :=
     fun o ho => not_mem_range_of_mem_complement (Multiset.mem_toList.mp ho)
-  have hWMem2 : W ∈ complementVariableIdeal T ^ l.length := by
+  have hWPow : W ∈ complementVariableIdeal T ^ l.length := by
     rw [Multiset.length_toList, W.as_sum]
     refine Ideal.sum_mem _ fun s hs => ?_
     rw [← retained_add_complement_exponents T s, ← mul_one (W.coeff _), ← monomial_mul_monomial]
-    refine Ideal.mul_mem_left _ _ (Ideal.pow_le_pow_right (hMin2 s hs) ?_)
+    refine Ideal.mul_mem_left _ _ (Ideal.pow_le_pow_right (hs0Min s hs) ?_)
     have := monomial_mem_variable_ideal_pow (S := (Set.range (Option.map (Subtype.val : T → ι)))ᶜ)
       (Finsupp.toMultiset (complementExponents T s)) fun _ => not_mem_range_of_mem_complement
     rwa [Finsupp.toMultiset_toFinsupp] at this
-  have hPhiAux11 : liftSubstitutionHom F T ρ h W = 0 := by
+  have hEvalZero2 : liftSubstitutionHom F T ρ h W = 0 := by
     have : (aeval fun o : Option ι => o.elim h fun i => if i ∈ T then X i else ρ i) W = 0 := by
       convert hWx using 3 <;>
         exact Algebra.algebra_ext _ _ fun r => by rw [eq_intCast, eq_intCast]
     simp only [liftSubstitutionHom, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, this,
       map_zero]
-  have hEvalZero := iterated_pderiv_vanishes_at_point hx.1 h hD l hl W hWMem2
-    (by rw [hPhiAux11]; exact zero_mem _)
-  obtain ⟨c, hc, hCoeff4⟩ := kill_compl_iterated_pderiv hf l hl W
-  rw [hCoeff4, map_mul, aeval_C, Multiset.coe_toList, Finsupp.toMultiset_toFinsupp] at hEvalZero
+  have hDeriv := iterated_pderiv_vanishes_at_point hx.1 h hD l hl W hWPow
+    (by rw [hEvalZero2]; exact zero_mem _)
+  obtain ⟨c, hc, hEq⟩ := kill_compl_iterated_pderiv hf l hl W
+  rw [hEq, map_mul, aeval_C, Multiset.coe_toList, Finsupp.toMultiset_toFinsupp] at hDeriv
   unfold AlgOfSize2 Exceptional2
-  refine ⟨killCompl hf (W.divMonomial (complementExponents T s₀)), fun h0 => ?_, ?_, by simpa [hc] using hEvalZero⟩
+  refine ⟨killCompl hf (W.divMonomial (complementExponents T s₀)), fun h0 => ?_, ?_, by simpa [hc] using hDeriv⟩
   · have := congr_arg (fun P : MvPolynomial (Option T) ℤ =>
       P.coeff ((retainedExponents T s₀).comapDomain _ hf.injOn)) h0
     simp only [coeff_kill_compl_eq_coeff_map_domain, coeff_divMonomial,

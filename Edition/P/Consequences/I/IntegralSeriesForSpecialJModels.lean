@@ -45,14 +45,14 @@ private lemma inv_mem_range_of_isUnit {g : (w.valuation K).integer⟦X⟧} (hg :
   apply inv_eq_of_mul_eq_one_right
   rw [← map_mul, Units.mul_inv, map_one]
 
-private lemma isUnit_1259712_of_six_unit (h6 : w.valuation K (6 : K) = 1) :
+private lemma isUnit_1259712_of_six_unit (hValSixOne : w.valuation K (6 : K) = 1) :
     IsUnit (1259712 : (w.valuation K).integer) := by
   have h : IsUnit (6 : (w.valuation K).integer) := by
     by_contra hn
     have e : ((6 : (w.valuation K).integer) : K) = 6 :=
       map_ofNat (w.valuation K).integer.subtype 6
     have := Valuation.Integer.not_isUnit_iff_valuation_lt_one.1 hn
-    rw [e, h6] at this
+    rw [e, hValSixOne] at this
     exact lt_irrefl _ this
   have h23 : (6 : (w.valuation K).integer) = 2 * 3 := by norm_num
   rw [h23, IsUnit.mul_iff] at h
@@ -60,11 +60,11 @@ private lemma isUnit_1259712_of_six_unit (h6 : w.valuation K (6 : K) = 1) :
   rw [this]
   exact (h.1.pow 6).mul (h.2.pow 9)
 
-private lemma special_model_inv_discr_mem_range (j₀ : ℤ) (h6 : w.valuation K (6 : K) = 1) :
+private lemma special_model_inv_discr_mem_range (j₀ : ℤ) (hValSixOne : w.valuation K (6 : K) = 1) :
     (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)).Δ⁻¹ ∈ (integralSeriesToLaurent w).range := by
   have ht : (HahnSeries.single 1 1 : LaurentSeries K) = integralSeriesToLaurent w X := by
     simp [integralSeriesToLaurent, HahnSeries.ofPowerSeries_X]
-  have hc := isUnit_1259712_of_six_unit w h6
+  have hc := isUnit_1259712_of_six_unit w hValSixOne
   by_cases hj : j₀ = 1728
   · have hΔ : (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)).Δ =
         integralSeriesToLaurent w (1259712 * (1 - X ^ 2)) := by
@@ -111,25 +111,25 @@ private lemma special_model_invariants_mem_range (j₀ : ℤ) :
   have hb₂ :
       (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)).b₂ ∈ (integralSeriesToLaurent w).range := by
     rw [WeierstrassCurve.b₂, h₁, h₂]; simp
-  have hB4 :
+  have hBFourMemRange :
       (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)).b₄ ∈ (integralSeriesToLaurent w).range := by
     rw [WeierstrassCurve.b₄, h₁, h₃]
     exact add_mem (mul_mem (ofNat_mem _ _) h₄) (by simp)
-  have hB6_2 :
+  have hBSixMemRange :
       (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)).b₆ ∈ (integralSeriesToLaurent w).range := by
     rw [WeierstrassCurve.b₆, h₃]
     exact add_mem (by simp) (mul_mem (ofNat_mem _ _) h₆)
-  refine ⟨?_, hb₂, hB4, hB6_2⟩
+  refine ⟨?_, hb₂, hBFourMemRange, hBSixMemRange⟩
   rw [WeierstrassCurve.c₄]
-  exact sub_mem (pow_mem hb₂ 2) (mul_mem (ofNat_mem _ _) hB4)
+  exact sub_mem (pow_mem hb₂ 2) (mul_mem (ofNat_mem _ _) hBFourMemRange)
 
 end Integral
 
 theorem special_j_series_integrality : SpecialJTorsionInvariantIntegrality := by
   classical
-  intro K _ _ w j₀ p T _ _ h6 hx
-  have hInvDisc := special_model_inv_discr_mem_range w j₀ h6
-  obtain ⟨hc₄, hb₂, hB4, hB6_2⟩ := special_model_invariants_mem_range w j₀
+  intro K _ _ w j₀ p T _ _ hValSixOne hx
+  have hJBounds := special_model_inv_discr_mem_range w j₀ hValSixOne
+  obtain ⟨hc₄, hb₂, hBFourMemRange, hBSixMemRange⟩ := special_model_invariants_mem_range w j₀
   generalize specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K) = W at *
   have hk : ∀ k ∈ Finset.Ico 1 p, (k • T).xRep 0 ∈ (integralSeriesToLaurent w).range := by
     intro k hk
@@ -142,14 +142,14 @@ theorem special_j_series_integrality : SpecialJTorsionInvariantIntegrality := by
       (6 * (k • T).xRep 0 ^ 2 + W.b₂ * (k • T).xRep 0 + W.b₄) ∈ (integralSeriesToLaurent w).range := by
     refine add_mem hc₄ (mul_mem (ofNat_mem _ _) (sum_mem fun k hk' => ?_))
     have := hk k hk'
-    exact add_mem (add_mem (mul_mem (ofNat_mem _ _) (pow_mem this 2)) (mul_mem hb₂ this)) hB4
+    exact add_mem (add_mem (mul_mem (ofNat_mem _ _) (pow_mem this 2)) (mul_mem hb₂ this)) hBFourMemRange
   have hP : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • T).xRep 0) ∈ (integralSeriesToLaurent w).range := by
     refine prod_mem fun k hk' => ?_
     have := hk k hk'
     unfold importedTwoCubic
     exact add_mem (add_mem (add_mem (mul_mem (ofNat_mem _ _) (pow_mem this 3))
-      (mul_mem hb₂ (pow_mem this 2))) (mul_mem (mul_mem (ofNat_mem _ _) hB4) this)) hB6_2
+      (mul_mem hb₂ (pow_mem this 2))) (mul_mem (mul_mem (ofNat_mem _ _) hBFourMemRange) this)) hBSixMemRange
   rw [torsionInvariant, normalizedTorsionProduct, div_eq_mul_inv, div_eq_mul_inv, ← inv_pow]
-  exact mul_mem (mul_mem (pow_mem hN 3) (mul_mem (pow_mem hP 2) (pow_mem hInvDisc _))) hInvDisc
+  exact mul_mem (mul_mem (pow_mem hN 3) (mul_mem (pow_mem hP 2) (pow_mem hJBounds _))) hJBounds
 
 end ArithmeticResults

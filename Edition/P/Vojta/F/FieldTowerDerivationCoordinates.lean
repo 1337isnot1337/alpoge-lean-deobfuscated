@@ -17,21 +17,21 @@ theorem exists_derivation_on_transcendence_basis2 {K : Type} [Field K] [CharZero
     {ι : Type} {x : ι → K} (hx : IsTranscendenceBasis κ x) (v : ι → K) :
     ∃ D : Derivation ℚ K K, (∀ c ∈ κ, D c = 0) ∧ ∀ i, D (x i) = v i := by
   classical
-  let hSigmaNonneg : MvPolynomial ι κ →ₐ[κ] TrivSqZeroExt K K := MvPolynomial.aeval fun i => inl (x i) + inr (v i)
-  have h0 : (fstHom κ K K).comp hSigmaNonneg = MvPolynomial.aeval x :=
+  let evalJet : MvPolynomial ι κ →ₐ[κ] TrivSqZeroExt K K := MvPolynomial.aeval fun i => inl (x i) + inr (v i)
+  have h0 : (fstHom κ K K).comp evalJet = MvPolynomial.aeval x :=
     MvPolynomial.algHom_ext fun i => by
-      show (hSigmaNonneg (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)
-      simp only [hSigmaNonneg, MvPolynomial.aeval_X, fst_add, fst_inl, fst_inr, add_zero]
-  have hFstEval : ∀ p, (hSigmaNonneg p).fst = MvPolynomial.aeval x p := fun p => by
+      show (evalJet (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)
+      simp only [evalJet, MvPolynomial.aeval_X, fst_add, fst_inl, fst_inr, add_zero]
+  have hFstEval : ∀ p, (evalJet p).fst = MvPolynomial.aeval x p := fun p => by
     rw [← h0]; rfl
-  have hunit : ∀ y : nonZeroDivisors (MvPolynomial ι κ), IsUnit (hSigmaNonneg y) := by
+  have hunit : ∀ y : nonZeroDivisors (MvPolynomial ι κ), IsUnit (evalJet y) := by
     intro y
     rw [isUnit_iff_isUnit_fst, hFstEval, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hx.1 (by rw [h, map_zero]))
   let σ1 : FractionRing (MvPolynomial ι κ) →+* TrivSqZeroExt K K :=
-    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial ι κ)) (g := hSigmaNonneg.toRingHom) hunit
-  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) p) = hSigmaNonneg p :=
+    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial ι κ)) (g := evalJet.toRingHom) hunit
+  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) p) = evalJet p :=
     fun p => IsLocalization.lift_eq _ _
   let : Algebra κ (FractionRing (MvPolynomial ι κ)) := OreLocalization.instAlgebra
   let e : FractionRing (MvPolynomial ι κ) ≃+* IntermediateField.adjoin κ (Set.range x) :=
@@ -51,7 +51,7 @@ theorem exists_derivation_on_transcendence_basis2 {K : Type} [Field K] [CharZero
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
   have hValEq14 : ∀ (p : MvPolynomial ι κ) (y : K) (hy : y ∈ L), MvPolynomial.aeval x p = y →
-      sigmaDual ⟨y, hy⟩ = hSigmaNonneg p := by
+      sigmaDual ⟨y, hy⟩ = evalJet p := by
     intro p y hy hpy
     have : e.symm ⟨y, hy⟩ = algebraMap (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) p := by
       rw [RingEquiv.symm_apply_eq]
@@ -76,7 +76,7 @@ theorem exists_derivation_on_transcendence_basis2 {K : Type} [Field K] [CharZero
     ext <;> simp [ha, hb]
   let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
   have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
-  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
+  have hSigmaOnL : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
   let f : K →+ K :=
     { toFun := fun y => (σ y).snd
       map_zero' := by simp
@@ -84,19 +84,19 @@ theorem exists_derivation_on_transcendence_basis2 {K : Type} [Field K] [CharZero
   refine ⟨Derivation.mk' f.toRatLinearMap fun a b => ?_, fun c hc => ?_, fun i => ?_⟩
   · simp [f, snd_mul, hσ, smul_eq_mul]
     ring
-  · have hcLarge : c ∈ L := L.algebraMap_mem ⟨c, hc⟩
+  · have hcMemL : c ∈ L := L.algebraMap_mem ⟨c, hc⟩
     show (σ c).snd = 0
-    rw [hLAux5 c hcLarge, hValEq14 (MvPolynomial.C ⟨c, hc⟩) c hcLarge (MvPolynomial.aeval_C _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_C]
+    rw [hSigmaOnL c hcMemL, hValEq14 (MvPolynomial.C ⟨c, hc⟩) c hcMemL (MvPolynomial.aeval_C _ _)]
+    simp only [evalJet, MvPolynomial.aeval_C]
     rfl
   · have hxL : x i ∈ L := IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
     show (σ (x i)).snd = v i
-    rw [hLAux5 (x i) hxL, hValEq14 (MvPolynomial.X i) (x i) hxL (MvPolynomial.aeval_X _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_X, snd_add, snd_inl, snd_inr, zero_add]
+    rw [hSigmaOnL (x i) hxL, hValEq14 (MvPolynomial.X i) (x i) hxL (MvPolynomial.aeval_X _ _)]
+    simp only [evalJet, MvPolynomial.aeval_X, snd_add, snd_inl, snd_inr, zero_add]
 
 theorem algebraic_independent_comp_of_maps_onto2 {M L ι : Type} [Field M] [Field L] [CharZero M] [CharZero L] (g : M →+* L)
     (κ' : IntermediateField ℚ M) (κ : IntermediateField ℚ L) (hMapEq12 : ∀ c ∈ κ', g c ∈ κ)
-    (hSmallDist : ∀ c ∈ κ, ∃ c' ∈ κ', g c' = c) {T : ι → M} (hT : AlgebraicIndependent κ' T) :
+    (hSurj30 : ∀ c ∈ κ, ∃ c' ∈ κ', g c' = c) {T : ι → M} (hT : AlgebraicIndependent κ' T) :
     AlgebraicIndependent κ (g ∘ T) := by
   let r : κ' →+* κ :=
     { toFun := fun c => ⟨g (c : M), hMapEq12 (c : M) c.2⟩
@@ -106,7 +106,7 @@ theorem algebraic_independent_comp_of_maps_onto2 {M L ι : Type} [Field M] [Fiel
       map_add' := fun a b => Subtype.ext (map_add g (a : M) (b : M)) }
   have hr : Function.Bijective r :=
     ⟨fun a b h => Subtype.ext (g.injective (congrArg Subtype.val h)), fun c =>
-      let ⟨c', hc', h⟩ := hSmallDist c c.2
+      let ⟨c', hc', h⟩ := hSurj30 c c.2
       ⟨⟨c', hc'⟩, Subtype.ext h⟩⟩
   let f : κ →+* κ' := (RingEquiv.ofBijective r hr).symm.toRingHom
   have hf : ∀ c, g (f c : M) = (c : L) := fun c =>
@@ -161,7 +161,7 @@ theorem val_ne_zero_of_mem_of_inv_mem2 {K F : Type} [Field K] [Field F] (z : Rat
   rw [h, zero_mul] at h1
   exact zero_ne_one h1
 
-section DerivationExtension2
+section FieldExtension4
 variable {K₀ K₁ : Type} [Field K₀] [CharZero K₀] [Field K₁] [CharZero K₁] [Algebra K₀ K₁]
 
 def restrictDerivation (D : Derivation ℚ K₁ K₁) : Derivation ℚ K₀ K₁ where
@@ -201,7 +201,7 @@ def derivationSubLinearCombination2 {ι : Type} [Fintype ι] (E : Derivation ℚ
     simp only [Derivation.leibniz, mul_add, Finset.sum_add_distrib, smul_sub, Finset.smul_sum, mul_smul_comm]
     abel
 
-end DerivationExtension2
+end FieldExtension4
 
 theorem derivation_map_eq_dual_sum (ext : LogJacobianBounds.DerivationBasisExtensionality) {K₀ K₁ : Type} [Field K₀] [CharZero K₀] [Field K₁] [CharZero K₁]
     (J : K₀ →+* K₁) (integerShift : IntermediateField ℚ K₀) {s : ℕ} (T₀ : Fin s → K₀) (hT : IsTranscendenceBasis integerShift T₀)
@@ -275,19 +275,19 @@ theorem linear_independent_deriv_vectors2 (ext : LogJacobianBounds.DerivationBas
     (R := 𝒯.κ.map (algebraMap K K₁).toRatAlgHom) (s := Set.range t) ht.to_subtype_range
   rw [Fintype.linearIndependent_iff]
   intro g hg m
-  obtain ⟨E, hENonneg, hEAux⟩ := exists_derivation_on_transcendence_basis2 _ hbasis
+  obtain ⟨E, hEFirst, hESecond⟩ := exists_derivation_on_transcendence_basis2 _ hbasis
     fun u => if (u : K₁) = t m then 1 else 0
-  have hLimit : ∀ k, E (t k) = if k = m then 1 else 0 := by
+  have hEOnT : ∀ k, E (t k) = if k = m then 1 else 0 := by
     intro k
-    rw [hEAux ⟨t k, hU ⟨k, rfl⟩⟩]
+    rw [hESecond ⟨t k, hU ⟨k, rfl⟩⟩]
     simp [ht.injective.eq_iff]
   have hcol : ∀ a, ∑ k, g k * 𝒯.D a (t k) = 0 := fun a => by
     simpa [Finset.sum_apply] using congrFun hg a
-  have hEVanish : ∀ c ∈ 𝒯.κ, E (algebraMap K K₁ c) = 0 := fun c hc =>
-    hENonneg _ ⟨c, hc, rfl⟩
-  calc g m = ∑ k, g k * E (t k) := by simp [hLimit]
+  have hEVanishKappa : ∀ c ∈ 𝒯.κ, E (algebraMap K K₁ c) = 0 := fun c hc =>
+    hEFirst _ ⟨c, hc, rfl⟩
+  calc g m = ∑ k, g k * E (t k) := by simp [hEOnT]
     _ = ∑ k, g k * ∑ a, E (algebraMap K K₁ (𝒯.T a)) * 𝒯.D a (t k) :=
-      Finset.sum_congr rfl fun k _ => by rw [tower_derivation_expansion ext 𝒯 E hEVanish (t k)]
+      Finset.sum_congr rfl fun k _ => by rw [tower_derivation_expansion ext 𝒯 E hEVanishKappa (t k)]
     _ = ∑ a, E (algebraMap K K₁ (𝒯.T a)) * ∑ k, g k * 𝒯.D a (t k) := by
       simp only [Finset.mul_sum]
       rw [Finset.sum_comm]
@@ -306,9 +306,9 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
   let M : Subfield K₁ := Subfield.closure ((κ₁ : Set K₁) ∪ Set.range (ι ∘ P.x))
   haveI : CharZero M := M.subtype.charZero
   let κ' : IntermediateField ℚ M := κ₁.comap M.subtype.toRatAlgHom
-  have hMemM2 : ∀ i, ι (P.x i) ∈ M := fun i => Subfield.subset_closure (Or.inr ⟨i, rfl⟩)
-  let chainModule : Fin (P.M + 1) → M := fun i => ⟨ι (P.x i), hMemM2 i⟩
-  let y' : Finset M := Finset.univ.image chainModule
+  have hPxMemM : ∀ i, ι (P.x i) ∈ M := fun i => Subfield.subset_closure (Or.inr ⟨i, rfl⟩)
+  let xInM : Fin (P.M + 1) → M := fun i => ⟨ι (P.x i), hPxMemM i⟩
+  let y' : Finset M := Finset.univ.image xInM
   have hs : IntermediateField.adjoin κ' (y' : Set M) = ⊤ := by
     rw [eq_top_iff]
     intro k _
@@ -320,74 +320,74 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
       · exact Subfield.mem_map.mpr ⟨⟨a, Subfield.subset_closure (Or.inl ha)⟩,
           (IntermediateField.adjoin κ' (y' : Set M)).algebraMap_mem
             (⟨⟨a, Subfield.subset_closure (Or.inl ha)⟩, ha⟩ : κ'), rfl⟩
-      · exact Subfield.mem_map.mpr ⟨chainModule i, IntermediateField.subset_adjoin κ' _ (by simp [y']), rfl⟩
-    obtain ⟨b, hb, hbAux3⟩ := Subfield.mem_map.mp (hle k.2)
-    exact (Subtype.ext hbAux3 : b = k) ▸ hb
+      · exact Subfield.mem_map.mpr ⟨xInM i, IntermediateField.subset_adjoin κ' _ (by simp [y']), rfl⟩
+    obtain ⟨b, hb, hbEq⟩ := Subfield.mem_map.mp (hle k.2)
+    exact (Subtype.ext hbEq : b = k) ▸ hb
   haveI : Algebra.IsAlgebraic (Algebra.adjoin κ' (y' : Set M)) M := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hs, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨powActRingHom, htS, hTransBasis4⟩ := exists_isTranscendenceBasis_subset (R := κ') (y' : Set M)
-  haveI : Finite powActRingHom := ((y'.finite_toSet).subset htS).to_subtype
-  let s' := Nat.card powActRingHom
-  let T : Fin s' → M := Subtype.val ∘ (Finite.equivFin powActRingHom).symm
-  have hT : IsTranscendenceBasis κ' T := hTransBasis4.comp_equiv (Finite.equivFin powActRingHom).symm
-  have hySpec3 : ∀ k, ∃ i, chainModule i = T k := fun k => by
-    have := htS ((Finite.equivFin powActRingHom).symm k).2
+  obtain ⟨transBasis, htS, hIsTransBasis⟩ := exists_isTranscendenceBasis_subset (R := κ') (y' : Set M)
+  haveI : Finite transBasis := ((y'.finite_toSet).subset htS).to_subtype
+  let s' := Nat.card transBasis
+  let T : Fin s' → M := Subtype.val ∘ (Finite.equivFin transBasis).symm
+  have hT : IsTranscendenceBasis κ' T := hIsTransBasis.comp_equiv (Finite.equivFin transBasis).symm
+  have hTInRange : ∀ k, ∃ i, xInM i = T k := fun k => by
+    have := htS ((Finite.equivFin transBasis).symm k).2
     simp only [y', Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range] at this
     exact this
-  choose hCard7 hCLogT using hySpec3
-  obtain ⟨K₀, _, _, j, integerShift, T₀, y₀, hKappa3, hfg, hTransBasis6, hjT, hyAux5, hImageMem21⟩ :=
-    constants M κ' s' T (Fin (P.M + 1)) chainModule hT
-  obtain ⟨D₀, hv₀, hd₀⟩ := dual K₀ integerShift s' T₀ hTransBasis6
+  choose indexMap16 hCLogT using hTInRange
+  obtain ⟨K₀, _, _, j, integerShift, T₀, y₀, hKappa, hfg, hTransBasis, hjT, hyZeroEq, hImageMem⟩ :=
+    constants M κ' s' T (Fin (P.M + 1)) xInM hT
+  obtain ⟨D₀, hv₀, hd₀⟩ := dual K₀ integerShift s' T₀ hTransBasis
   let X : DerivationFrame :=
-    { K := K₀, κ := integerShift, finiteSet := hKappa3, fg := hfg, s := s', T := T₀, basis := hTransBasis6, D := D₀,
+    { K := K₀, κ := integerShift, finiteSet := hKappa, fg := hfg, s := s', T := T₀, basis := hTransBasis, D := D₀,
       vertical := hv₀, dual := hd₀ }
   let J : K₀ →+* K₁ := M.subtype.comp j
-  have hKappaLift : ∀ c ∈ integerShift, ∃ c₀ ∈ 𝒯.κ, algebraMap K K₁ c₀ = J c := fun c hc => by
-    obtain ⟨c₀, hc₀, h⟩ := (hImageMem21 c hc : J c ∈ κ₁)
+  have hKappaPreimage : ∀ c ∈ integerShift, ∃ c₀ ∈ 𝒯.κ, algebraMap K K₁ c₀ = J c := fun c hc => by
+    obtain ⟨c₀, hc₀, h⟩ := (hImageMem c hc : J c ∈ κ₁)
     exact ⟨c₀, hc₀, h⟩
-  have hDBaseZero : ∀ a, ∀ c ∈ integerShift, 𝒯.D a (J c) = 0 := fun a c hc => by
-    obtain ⟨c₀, hc₀, h⟩ := hKappaLift c hc
+  have hDVanishKappa : ∀ a, ∀ c ∈ integerShift, 𝒯.D a (J c) = 0 := fun a c hc => by
+    obtain ⟨c₀, hc₀, h⟩ := hKappaPreimage c hc
     rw [← h]
     exact 𝒯.vertical a c₀ hc₀
-  have hJac2 : ∀ i, J (y₀ i) = ι (P.x i) := fun i => congrArg M.subtype (congrFun hyAux5 i)
+  have hJyZeroEq : ∀ i, J (y₀ i) = ι (P.x i) := fun i => congrArg M.subtype (congrFun hyZeroEq i)
   have hrange : ∀ p : P.K, ∃ q, J q = ι p := by
     have hle : IntermediateField.adjoin ℚ (Set.range P.x) ≤
         J.toRatAlgHom.fieldRange.comap ι.toRatAlgHom := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨i, rfl⟩
       show ∃ q, J q = ι (P.x i)
-      exact ⟨y₀ i, hJac2 i⟩
+      exact ⟨y₀ i, hJyZeroEq i⟩
     intro p
     have hp : p ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
       rw [P.auxProof]
       exact IntermediateField.mem_top
     exact hle hp
   obtain ⟨ι', hι'⟩ := nonempty_lift_int J ι hrange
-  have hFG9 : (⊤ : IntermediateField ℚ P.K).FG :=
+  have hTopFg : (⊤ : IntermediateField ℚ P.K).FG :=
     ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
-  have hTLe2 : X.T = ι' ∘ (P.x ∘ hCard7) := funext fun k => J.injective (by
-    show M.subtype (j (T₀ k)) = J (ι' (P.x (hCard7 k)))
+  have hXTEq : X.T = ι' ∘ (P.x ∘ indexMap16) := funext fun k => J.injective (by
+    show M.subtype (j (T₀ k)) = J (ι' (P.x (indexMap16 k)))
     rw [hι']
     exact congrArg M.subtype ((congrFun hjT k).trans (hCLogT k).symm))
-  have hlog : ∀ u : Fin P.n → P.K, logJacobianDet P.shiftDerivation u = P.logJacobian2 u := fun u => by
+  have hLogJacEq : ∀ u : Fin P.n → P.K, logJacobianDet P.shiftDerivation u = P.logJacobian2 u := fun u => by
     unfold logJacobianDet Pair.logJacobian2
     rw [← Matrix.det_transpose]
     rfl
-  obtain ⟨ψ, S, G, N, hSSub2, -, -, hC⟩ := contraction X P.K hFG9 ι' P.n P.shiftDerivation (P.x ∘ hCard7) hTLe2 𝒰.B 𝒰.u
-    𝒰.ne_zero fun a => by rw [hlog]; exact 𝒰.jacobian_det_ne_zero2 a
+  obtain ⟨ψ, S, G, N, hContrFirst, -, -, hC⟩ := contraction X P.K hTopFg ι' P.n P.shiftDerivation (P.x ∘ indexMap16) hXTEq 𝒰.B 𝒰.u
+    𝒰.ne_zero fun a => by rw [hLogJacEq]; exact 𝒰.jacobian_det_ne_zero2 a
   let t : Fin s' → K₁ := fun k => J (T₀ k)
   let B' := {p : 𝒰.B × (Fin s' → Fin P.n) // logJacobianDet X.D (ι' ∘ 𝒰.u p.1 ∘ p.2) ≠ 0}
   let v : B' → Fin s' → K₀ := fun p k => ι' (𝒰.u p.1.1 (p.1.2 k))
-  let transformedGenericFamily : B' → Fin s' → K₁ := fun p k => ι (𝒰.u p.1.1 (p.1.2 k))
+  let uImage : B' → Fin s' → K₁ := fun p k => ι (𝒰.u p.1.1 (p.1.2 k))
   let A : B' → Matrix (Fin s') (Fin s') K₁ := fun p => J.mapMatrix (Matrix.of fun l k => D₀ l (v p k) / v p k)
   let pre : K₀ → K := fun c => if h : ∃ c₀ ∈ 𝒯.κ, algebraMap K K₁ c₀ = J c then h.choose else 0
-  let adjoinT : Finset K := S.image pre
-  let baseForm : Finset K₁ := G.image J ∪ (Finset.univ.image fun β => ι (P.logJacobian2 (𝒰.u β))) ∪
+  let sPreimage : Finset K := S.image pre
+  let unionFinset : Finset K₁ := G.image J ∪ (Finset.univ.image fun β => ι (P.logJacobian2 (𝒰.u β))) ∪
     (Finset.univ.image fun β => (ι (P.logJacobian2 (𝒰.u β)))⁻¹) ∪
     (Finset.univ.image fun q : 𝒰.B × Fin P.n => ι (𝒰.u q.1 q.2)) ∪
     (Finset.univ.image fun q : 𝒰.B × Fin P.n => (ι (𝒰.u q.1 q.2))⁻¹)
-  refine ⟨s', B', inferInstance, t, transformedGenericFamily, A, adjoinT, baseForm, N, ?_, ?_, ?_, ?_⟩
+  refine ⟨s', B', inferInstance, t, uImage, A, sPreimage, unionFinset, N, ?_, ?_, ?_, ?_⟩
   ·
     apply linear_independent_deriv_vectors2 ext 𝒯 t
     have h := algebraic_independent_comp_of_maps_onto2 M.subtype κ' κ₁ (fun c hc => hc)
@@ -401,8 +401,8 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
     · show (J.mapMatrix _).det ≠ 0
       rw [← RingHom.map_det]
       exact (map_ne_zero J).mpr β.2
-    · have hu : transformedGenericFamily β k = J (v β k) := (hι' _).symm
-      rw [hu, derivation_map_eq_dual_sum ext J integerShift T₀ hTransBasis6 D₀ hv₀ hd₀ (𝒯.D a) (hDBaseZero a) (v β k), Finset.sum_div]
+    · have hu : uImage β k = J (v β k) := (hι' _).symm
+      rw [hu, derivation_map_eq_dual_sum ext J integerShift T₀ hTransBasis D₀ hv₀ hd₀ (𝒯.D a) (hDVanishKappa a) (v β k), Finset.sum_div]
       refine Finset.sum_congr rfl fun l _ => ?_
       show _ = 𝒯.D a (J (T₀ l)) * J (D₀ l (v β k) / v β k)
       rw [map_div₀, mul_div_assoc]
@@ -415,9 +415,9 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
     · exact 𝒯.κ.zero_mem
   ·
     intro F _ _ z hz a b
-    have hAnalyticAux : ∀ g ∈ G, g ∈ (restrictPoint J z).A := fun g hg => hz _ (Finset.mem_union_left _
+    have hGSubsetA : ∀ g ∈ G, g ∈ (restrictPoint J z).A := fun g hg => hz _ (Finset.mem_union_left _
       (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image_of_mem J hg)))))
-    obtain ⟨hψ, hMainBound⟩ := hC F (restrictPoint J z) hAnalyticAux
+    obtain ⟨hψ, hCSpec⟩ := hC F (restrictPoint J z) hGSubsetA
     have hValEq14 : ∀ y, (restrictPoint J z).val y = z.val (J y) := restrict_point_val J z
     have hj : ∀ β, z.val (ι (P.logJacobian2 (𝒰.u β))) ≠ 0 := fun β =>
       val_ne_zero_of_mem_of_inv_mem2 z (hz _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
@@ -431,32 +431,32 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
         (hz _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ (β, i)))))
         ((map_ne_zero ι).mpr (𝒰.ne_zero β i))
     have hpre : ∀ c ∈ S, algebraMap K K₁ (pre c) = J c := fun c hc => by
-      have h : ∃ c₀ ∈ 𝒯.κ, algebraMap K K₁ c₀ = J c := hKappaLift c (hSSub2 c hc)
+      have h : ∃ c₀ ∈ 𝒯.κ, algebraMap K K₁ c₀ = J c := hKappaPreimage c (hContrFirst c hc)
       simp only [pre, dif_pos h]
       exact h.choose_spec.2
-    obtain ⟨a', b', hab⟩ := compare F 𝒰.B B' (Fin P.n) (Fin s') adjoinT
+    obtain ⟨a', b', hab⟩ := compare F 𝒰.B B' (Fin P.n) (Fin s') sPreimage
       (fun β => z.val (ι (P.logJacobian2 (𝒰.u β)))) (fun β i => z.val (ι (𝒰.u β i)))
-      (fun β => z.val (A β).det) (fun β k => z.val (transformedGenericFamily β k)) (fun c : adjoinT => z.val (algebraMap K K₁ (c : K)))
+      (fun β => z.val (A β).det) (fun β k => z.val (uImage β k)) (fun c : sPreimage => z.val (algebraMap K K₁ (c : K)))
       ((restrictPoint J z).val ψ) N hψ hj hu (by
         intro w μ hμ hy β
         have hS : ∀ c ∈ S, w ((restrictPoint J z).val c) ≤ μ := fun c hc => by
           rw [hValEq14, ← hpre c hc]
           exact hy ⟨pre c, Finset.mem_image_of_mem pre hc⟩
-        obtain ⟨e, he0, he1, hESq⟩ := hMainBound w μ hμ hS β
-        have hNonzero : logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e) ≠ 0 := fun h0 => he0 (by rw [h0, val_zero2])
-        have hJac : (restrictPoint J z).val (ι' (logJacobianDet P.shiftDerivation (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
-          rw [hValEq14, hι', hlog]
-        have hDetAux4 : (restrictPoint J z).val (logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e)) = z.val (A ⟨(β, e), hNonzero⟩).det := by
+        obtain ⟨e, he0, he1, heSpec⟩ := hCSpec w μ hμ hS β
+        have hLogJacNeZero : logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e) ≠ 0 := fun h0 => he0 (by rw [h0, val_zero2])
+        have hValLogJacEq : (restrictPoint J z).val (ι' (logJacobianDet P.shiftDerivation (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
+          rw [hValEq14, hι', hLogJacEq]
+        have hValDetEq : (restrictPoint J z).val (logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e)) = z.val (A ⟨(β, e), hLogJacNeZero⟩).det := by
           rw [hValEq14]
           exact congrArg z.val (RingHom.map_det J _)
-        refine ⟨⟨(β, e), hNonzero⟩, fun i' => ⟨e i', rfl⟩, ?_, fun hw => ?_⟩
+        refine ⟨⟨(β, e), hLogJacNeZero⟩, fun i' => ⟨e i', rfl⟩, ?_, fun hw => ?_⟩
         · have h1 := he1
-          rw [hJac, hDetAux4] at h1
+          rw [hValLogJacEq, hValDetEq] at h1
           exact h1
-        · have h2 := hESq hw
-          rw [hJac, hDetAux4] at h2
+        · have h2 := heSpec hw
+          rw [hValLogJacEq, hValDetEq] at h2
           exact h2) a b
     refine ⟨a', b', hab.trans_eq ?_⟩
-    rw [Finset.sum_coe_sort adjoinT fun c => ht (z.val (algebraMap K K₁ c))]
+    rw [Finset.sum_coe_sort sPreimage fun c => ht (z.val (algebraMap K K₁ c))]
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

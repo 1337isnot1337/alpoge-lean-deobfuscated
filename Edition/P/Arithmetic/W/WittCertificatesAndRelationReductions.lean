@@ -46,8 +46,8 @@ structure GaussianRayAgreement (E F : Type) [Field E] [Field F] [Algebra E F] (d
   g : Fin d → E
   a : φ × Option ζ → Fin d → E
   root : θ ^ d + ∑ j, g j • θ ^ (j : ℕ) = 0
-  isUnit_ratio : IntermediateField.adjoin E {θ} = ⊤
-  includePointVariables : ∀ f o, o.elim 1 (z f) * ε f = ∑ j, a (f, o) j • θ ^ (j : ℕ)
+  hPrimitive11 : IntermediateField.adjoin E {θ} = ⊤
+  hDecomp57 : ∀ f o, o.elim 1 (z f) * ε f = ∑ j, a (f, o) j • θ ^ (j : ℕ)
 
 namespace GaussianRayAgreement
 variable {E F : Type} [Field E] [Field F] [Algebra E F] {d : ℕ} {φ ζ : Type} [Fintype φ] {z : φ → ζ → F}

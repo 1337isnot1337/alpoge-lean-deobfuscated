@@ -53,21 +53,21 @@ theorem jFunction_eq_jInvariant_of_ratio (hIndexJ : latticeJEqJ) (W : Weierstras
   have hω : Λ.ω₂ ≠ 0 := by simpa using Λ.indep.ne_zero 1
   have h := mem_normalized_lattice_iff Λ τ hτ hω
   have h4 := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 4
-  have h6 := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 6
+  have hScaleSix := lattice_G_scale Λ (periodPairOf τ) Λ.ω₂ hω h 6
   obtain ⟨h2, h3⟩ := hΛ
-  have hcFour : W.c₄ = (Λ.ω₂ ^ 4)⁻¹ * latticeC4 τ := by
+  have hC4Scale : W.c₄ = (Λ.ω₂ ^ 4)⁻¹ * latticeC4 τ := by
     have e : W.c₄ = 12 * Λ.g₂ := by rw [h2]; ring
     rw [e, PeriodPair.g₂, h4, latticeC4, PeriodPair.g₂]
     ring
-  have hSixAux : W.c₆ = (Λ.ω₂ ^ 6)⁻¹ * latticeC6 τ := by
+  have hC6Scale : W.c₆ = (Λ.ω₂ ^ 6)⁻¹ * latticeC6 τ := by
     have e : W.c₆ = 216 * Λ.g₃ := by rw [h3]; ring
-    rw [e, PeriodPair.g₃, h6, latticeC6, PeriodPair.g₃]
+    rw [e, PeriodPair.g₃, hScaleSix, latticeC6, PeriodPair.g₃]
     ring
   have hD : W.Δ = ((Λ.ω₂ ^ 4)⁻¹) ^ 3 * latticeDiscriminant τ := by
     refine mul_left_cancel₀ (by norm_num : (1728 : ℂ) ≠ 0) ?_
-    rw [W.c_relation, hcFour, hSixAux, latticeDiscriminant]
+    rw [W.c_relation, hC4Scale, hC6Scale, latticeDiscriminant]
     field_simp
   have hk : ((Λ.ω₂ ^ 4)⁻¹) ^ 3 ≠ 0 := by simp [hω]
-  rw [← hIndexJ τ, latticeJ, jInv2, hD, hcFour, mul_pow, mul_div_mul_left _ _ hk]
+  rw [← hIndexJ τ, latticeJ, jInv2, hD, hC4Scale, mul_pow, mul_div_mul_left _ _ hk]
 
 end ArithmeticResults

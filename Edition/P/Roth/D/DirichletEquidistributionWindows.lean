@@ -63,17 +63,17 @@ theorem exists_index_frac_in_interval {ξ : ℝ} {p : ℤ} {q : ℕ} (hq : 0 < q
   set w : ℤ := i * Int.gcdA p q with hw
   have hqz : (0 : ℤ) < q := by exact_mod_cast hq
   have hj0 : 0 ≤ w % q := Int.emod_nonneg _ hqz.ne'
-  have hjValLeOne : w % q < q := Int.emod_lt_of_pos _ hqz
+  have hModLt : w % q < q := Int.emod_lt_of_pos _ hqz
   set j : ℕ := (w % q).toNat with hj
-  have hzAux3 : (j : ℤ) = w % q := Int.toNat_of_nonneg hj0
+  have hjCast : (j : ℤ) = w % q := Int.toNat_of_nonneg hj0
   have hjLt : j < q := by omega
   set t : ℤ := -(i * Int.gcdB p q + (w / q) * p) with ht
-  have hJLe6 : (j : ℤ) * p = i + q * t := by
-    rw [hzAux3, Int.emod_def, ht, hw]
+  have hjMul : (j : ℤ) * p = i + q * t := by
+    rw [hjCast, Int.emod_def, ht, hw]
     have := congrArg (fun y => i * y) hBezout
     simp only [mul_one] at this
     linear_combination -this
-  have hjpReal : (j : ℝ) * p = i + q * t := by exact_mod_cast hJLe6
+  have hjpReal : (j : ℝ) * p = i + q * t := by exact_mod_cast hjMul
   refine ⟨n + j, by omega, by omega, t, ?_⟩
   have hs : (j : ℝ) / q * |δ| < 1 / q := by
     rw [div_mul_eq_mul_div, div_lt_div_iff_of_pos_right hq']

@@ -52,31 +52,31 @@ private theorem weighted_radical_1728_le (x : ℤ) : weightedRadical x 1728 ≤ 
   split_ifs <;> norm_num
 
 public theorem invariant_power_of_radical_power : RadicalPowerImpliesInvariantPower := by
-  intro ε K hε hEpsSmall hK hScale9 hHeight8 W hΔ hMin2
+  intro ε K hε hEpsSmall hK hScale hHeight W hΔ hMin
   classical
   let P : ℕ → Prop := fun u => 0 < u ∧ (u : ℤ) ^ 4 ∣ W.c₄ ∧ (u : ℤ) ^ 6 ∣ W.c₆
   have hP1 : P 1 := ⟨one_pos, by simp, by simp⟩
-  have hPEq2 : P (Nat.findGreatest P 6) := Nat.findGreatest_spec (by norm_num) hP1
-  have hmax : ∀ v, P v → v ≤ Nat.findGreatest P 6 := fun v hWitness =>
-    Nat.le_findGreatest (hScale9 W hΔ hMin2 v hWitness.1 hWitness.2.1 hWitness.2.2) hWitness
-  have hU9 : Nat.findGreatest P 6 ≤ 6 := Nat.findGreatest_le 6
-  generalize Nat.findGreatest P 6 = u at hPEq2 hmax hU9
-  obtain ⟨hu0, ⟨x, hx⟩, ⟨y, hy⟩⟩ := hPEq2
+  have hSpec : P (Nat.findGreatest P 6) := Nat.findGreatest_spec (by norm_num) hP1
+  have hmax : ∀ v, P v → v ≤ Nat.findGreatest P 6 := fun v hPv =>
+    Nat.le_findGreatest (hScale W hΔ hMin v hPv.1 hPv.2.1 hPv.2.2) hPv
+  have hLeSix : Nat.findGreatest P 6 ≤ 6 := Nat.findGreatest_le 6
+  generalize Nat.findGreatest P 6 = u at hSpec hmax hLeSix
+  obtain ⟨hu0, ⟨x, hx⟩, ⟨y, hy⟩⟩ := hSpec
   have hk : 1728 * W.Δ = (u : ℤ) ^ 12 * (x ^ 3 - y ^ 2) := by
     rw [W.c_relation, hx, hy]; ring
-  have hkReal : x ^ 3 - y ^ 2 ≠ 0 := by
+  have hDiscNe : x ^ 3 - y ^ 2 ≠ 0 := by
     intro h
     rw [h, mul_zero] at hk
     exact hΔ (by omega)
-  have hxy : x ^ 3 ≠ y ^ 2 := fun h => hkReal (by rw [h, sub_self])
-  have hReductionBound : IsFourthSixthPrimitive x y := by
+  have hxy : x ^ 3 ≠ y ^ 2 := fun h => hDiscNe (by rw [h, sub_self])
+  have hCoprime : IsFourthSixthPrimitive x y := by
     rintro p hp ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
     have hle := hmax (p * u) ⟨Nat.mul_pos hp.pos hu0,
       ⟨a, by rw [hx, ha]; push_cast; ring⟩, ⟨b, by rw [hy, hb]; push_cast; ring⟩⟩
     have := hp.two_le
     nlinarith
   have h1728 : (1728 : ℤ) ≠ 0 := by norm_num
-  have hCompare : weightedRadical x (x ^ 3 - y ^ 2) ≤ 36 * curveWeightedRadical W :=
+  have hRadLe : weightedRadical x (x ^ 3 - y ^ 2) ≤ 36 * curveWeightedRadical W :=
     calc weightedRadical x (x ^ 3 - y ^ 2) ≤ weightedRadical W.c₄ (1728 * W.Δ) :=
           weighted_radical_mono_of_dvd ⟨(u : ℤ) ^ 4, by rw [hx]; ring⟩ ⟨(u : ℤ) ^ 12, by rw [hk]; ring⟩
             (mul_ne_zero h1728 hΔ)
@@ -87,29 +87,29 @@ public theorem invariant_power_of_radical_power : RadicalPowerImpliesInvariantPo
     have e1 : |W.c₄| ^ 3 = (u : ℤ) ^ 12 * |x| ^ 3 := by
       rw [hx, abs_mul, abs_pow, Nat.abs_cast]; ring
     have e2 : W.c₆ ^ 2 = (u : ℤ) ^ 12 * y ^ 2 := by rw [hy]; ring
-    have e3 : 1728 * |W.Δ| = (u : ℤ) ^ 12 * |x ^ 3 - y ^ 2| := by
+    have hDiscEq : 1728 * |W.Δ| = (u : ℤ) ^ 12 * |x ^ 3 - y ^ 2| := by
       rw [show (1728 : ℤ) * |W.Δ| = |1728 * W.Δ| by rw [abs_mul]; norm_num, hk, abs_mul,
         abs_pow, Nat.abs_cast]
-    rw [e1, e2, e3, ← mul_max_of_nonneg _ _ (by positivity),
+    rw [e1, e2, hDiscEq, ← mul_max_of_nonneg _ _ (by positivity),
       ← mul_max_of_nonneg _ _ (by positivity)]
-  have hH := hHeight8 x y hxy hReductionBound
+  have hH := hHeight x y hxy hCoprime
   rw [hL, Int.cast_mul, Int.cast_pow, Int.cast_natCast]
   set M : ℤ := max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2|
-  have hMBound : (0 : ℝ) ≤ (M : ℝ) := by
+  have hMNonneg : (0 : ℝ) ≤ (M : ℝ) := by
     exact_mod_cast (le_max_of_le_right (abs_nonneg _) : (0 : ℤ) ≤ M)
   have ha : 0 < (1 - 5 * ε) / 6 := by linarith
-  have hRadicalBound : K * (weightedRadical x (x ^ 3 - y ^ 2) : ℝ) ^ (1 + ε) ≤
+  have hMainIneq : K * (weightedRadical x (x ^ 3 - y ^ 2) : ℝ) ^ (1 + ε) ≤
       K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε) :=
-    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast hCompare)
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast hRadLe)
       (by linarith)) (by linarith)
   have hMb : (M : ℝ) ≤ (K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε)) ^ (6 / (1 - 5 * ε)) :=
     calc (M : ℝ) = ((M : ℝ) ^ ((1 - 5 * ε) / 6)) ^ ((1 - 5 * ε) / 6)⁻¹ :=
-          (Real.rpow_rpow_inv hMBound ha.ne').symm
+          (Real.rpow_rpow_inv hMNonneg ha.ne').symm
       _ ≤ (K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε)) ^ ((1 - 5 * ε) / 6)⁻¹ :=
-          Real.rpow_le_rpow (Real.rpow_nonneg hMBound _) (hH.trans hRadicalBound) (inv_nonneg.mpr ha.le)
+          Real.rpow_le_rpow (Real.rpow_nonneg hMNonneg _) (hH.trans hMainIneq) (inv_nonneg.mpr ha.le)
       _ = (K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε)) ^ (6 / (1 - 5 * ε)) := by rw [inv_div]
-  have hPowTwelve : (u : ℝ) ^ 12 ≤ 6 ^ 12 :=
-    pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hU9) 12
-  exact mul_le_mul hPowTwelve hMb hMBound (by positivity)
+  have hUPowLe : (u : ℝ) ^ 12 ≤ 6 ^ 12 :=
+    pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hLeSix) 12
+  exact mul_le_mul hUPowLe hMb hMNonneg (by positivity)
 
 end ArithmeticResults

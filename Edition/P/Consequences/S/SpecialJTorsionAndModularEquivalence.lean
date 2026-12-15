@@ -24,7 +24,7 @@ private lemma exists_sl2_of_norm_congruences (p : ℕ) (hp : p.Prime) (e : ℤ) 
   obtain ⟨d', hd⟩ := h₁
   obtain ⟨q, hq⟩ := h₂
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hpNe4 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hWitness : v ≠ 0 := by
     rintro rfl
     have hu : u ^ 2 = (p : ℤ) := by linear_combination hN
@@ -32,7 +32,7 @@ private lemma exists_sl2_of_norm_congruences (p : ℕ) (hp : p.Prime) (e : ℤ) 
       have := congrArg Int.natAbs hu
       simpa [Int.natAbs_pow] using this
     have hdvd : u.natAbs ∣ p := ⟨u.natAbs, by rw [← h2]; ring⟩
-    have hTwoLe2 := hp.two_le
+    have hpTwoLe := hp.two_le
     rcases hp.eq_one_or_self_of_dvd _ hdvd with h | h
     · rw [h] at h2
       omega
@@ -46,8 +46,8 @@ private lemma exists_sl2_of_norm_congruences (p : ℕ) (hp : p.Prime) (e : ℤ) 
     have hτ' : (p : ℂ) * τ' = τ₀ + β := by
       rw [← hTauDef]
       field_simp
-    have hNeZero2 : (u : ℂ) - β * v = p * d' := by exact_mod_cast hd
-    have hqCoeff : (v : ℂ) + (u - e * v) * β = p * q := by exact_mod_cast hq
+    have hdCast : (u : ℂ) - β * v = p * d' := by exact_mod_cast hd
+    have hqCast : (v : ℂ) + (u - e * v) * β = p * q := by exact_mod_cast hq
     have hden : (v : ℂ) * τ' + d' ≠ 0 := by
       intro h0
       have h1 : (v : ℂ) * (τ₀ + β) + p * d' = 0 := by
@@ -61,21 +61,21 @@ private lemma exists_sl2_of_norm_congruences (p : ℕ) (hp : p.Prime) (e : ℤ) 
       · exact hTauIm h
     push_cast
     rw [div_eq_iff hden]
-    apply mul_left_cancel₀ hCp
-    linear_combination (u - e * v - τ₀ * v) * hτ' + hqCoeff + τ₀ * hNeZero2 - v * hτ
+    apply mul_left_cancel₀ hpNe4
+    linear_combination (u - e * v - τ₀ * v) * hτ' + hqCast + τ₀ * hdCast - v * hτ
 
 private lemma coords_zero_mod_of_div_mem_lattice (L : PeriodPair) {p : ℕ} (hp : p ≠ 0) (P Q : ℤ)
     (h : ((P : ℂ) * L.ω₁ + Q * L.ω₂) / p ∈ L.lattice) :
     (P : ZMod p) = 0 ∧ (Q : ZMod p) = 0 := by
   obtain ⟨m, n, hmn⟩ := mem_lattice.mp h
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp
-  rw [eq_div_iff hCp] at hmn
+  have hpNe4 : (p : ℂ) ≠ 0 := by exact_mod_cast hp
+  rw [eq_div_iff hpNe4] at hmn
   obtain ⟨h1, h2⟩ := LinearIndependent.pair_iff.mp L.indep ((p * m - P : ℤ) : ℝ)
     ((p * n - Q : ℤ) : ℝ) (by
       simp only [Complex.real_smul]
       push_cast
       linear_combination hmn)
-  have hFirst : (p : ℤ) * m - P = 0 := by exact_mod_cast h1
+  have hPmCast : (p : ℤ) * m - P = 0 := by exact_mod_cast h1
   have h2' : (p : ℤ) * n - Q = 0 := by exact_mod_cast h2
   exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr ⟨m, by linarith⟩,
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr ⟨n, by linarith⟩⟩
@@ -111,22 +111,22 @@ private lemma mul_mem_lattice_of_cm (L : PeriodPair) (e : ℤ) {τ₀ ζ : ℂ} 
   · rw [conjugate_tau_mul_period_coords e hω hτ]
     exact mem_lattice.mpr ⟨_, _, rfl⟩
 
-private lemma conjugate_mem_root_pair {e : ℤ} {τ₀ θ : ℂ} (hContAux : θ = τ₀ ∨ θ = -e - τ₀) :
+private lemma conjugate_mem_root_pair {e : ℤ} {τ₀ θ : ℂ} (hRootCases2 : θ = τ₀ ∨ θ = -e - τ₀) :
     -e - θ = τ₀ ∨ -e - θ = -e - τ₀ := by
-  rcases hContAux with rfl | rfl
+  rcases hRootCases2 with rfl | rfl
   · exact Or.inr rfl
   · exact Or.inl (by ring)
 
 private lemma lattice_mem_iff_root_mul (L : PeriodPair) (e : ℤ) {τ₀ θ : ℂ} (hω : L.ω₁ = τ₀ * L.ω₂)
     (hτ : τ₀ ^ 2 + e * τ₀ + 1 = 0) (hθ : θ ^ 2 + e * θ + 1 = 0) (w : ℂ) :
     w ∈ L.lattice ↔ ∃ v ∈ L.lattice, w = θ * v := by
-  have hContAux := quadratic_root_eq_or_conjugate hτ hθ
+  have hRootCases2 := quadratic_root_eq_or_conjugate hτ hθ
   constructor
   · intro hw
-    refine ⟨(-e - θ) * w, mul_mem_lattice_of_cm L e hω hτ (conjugate_mem_root_pair hContAux) hw, ?_⟩
+    refine ⟨(-e - θ) * w, mul_mem_lattice_of_cm L e hω hτ (conjugate_mem_root_pair hRootCases2) hw, ?_⟩
     linear_combination w * hθ
   · rintro ⟨v, hWitness, rfl⟩
-    exact mul_mem_lattice_of_cm L e hω hτ hContAux hWitness
+    exact mul_mem_lattice_of_cm L e hω hτ hRootCases2 hWitness
 
 private lemma signed_coords_of_lattice_congruence (L : PeriodPair) {p : ℕ} (hp : p ≠ 0) (θ : ℂ) (A B A' B' X Y : ℤ)
     (hX : θ * (A * L.ω₁ + B * L.ω₂) = X * L.ω₁ + Y * L.ω₂)
@@ -153,23 +153,23 @@ private lemma signed_coords_of_lattice_congruence (L : PeriodPair) {p : ℕ} (hp
 private lemma torsion_slope_quadratic_of_wp_eq (L : PeriodPair) (p : ℕ) [Fact p.Prime] (e : ℤ) (τ₀ θ : ℂ)
     (hω : L.ω₁ = τ₀ * L.ω₂) (hτ : τ₀ ^ 2 + e * τ₀ + 1 = 0) (hθ : θ ^ 2 + e * θ + 1 = 0)
     (l : ℕ) (hl : (l : ZMod p) ≠ 0) {a₀ : Fin 2 → ZMod p} (ha₀ : a₀ ≠ 0)
-    (hEigen5 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
+    (hPEq21 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
       L.weierstrassP (θ * torsionPeriodRepresentative L p a₀)) :
     a₀ 0 ≠ 0 ∧ (a₀ 1 / a₀ 0) ^ 2 - e * (a₀ 1 / a₀ 0) + 1 = 0 := by
   have hp0 : p ≠ 0 := (Fact.out : p.Prime).ne_zero
-  have hDivEq2 : ∀ c : Fin 2 → ZMod p, torsionPeriodRepresentative L p c =
+  have hRepFormula : ∀ c : Fin 2 → ZMod p, torsionPeriodRepresentative L p c =
       ((((c 0).val : ℤ) : ℂ) * L.ω₁ + (((c 1).val : ℤ) : ℂ) * L.ω₂) / p := by
     intro c
     simp [torsionPeriodRepresentative]
   have hcast : ∀ u : ZMod p, (((u.val : ℤ)) : ZMod p) = u := by
     intro u
     simp only [Int.cast_natCast, ZMod.natCast_zmod_val]
-  have hOff2 : ∀ i, (l • a₀) i = (l : ZMod p) * a₀ i := by
+  have hSmulApply : ∀ i, (l • a₀) i = (l : ZMod p) * a₀ i := by
     intro i
     simp [nsmul_eq_mul]
   have hnot : ∀ c : Fin 2 → ZMod p, c ≠ 0 → torsionPeriodRepresentative L p c ∉ L.lattice := by
     intro c hc hmem
-    rw [hDivEq2] at hmem
+    rw [hRepFormula] at hmem
     obtain ⟨h1, h2⟩ := coords_zero_mod_of_div_mem_lattice L hp0 _ _ hmem
     rw [hcast] at h1 h2
     exact hc (funext fun i ↦ by fin_cases i <;> simp [h1, h2])
@@ -178,28 +178,27 @@ private lemma torsion_slope_quadratic_of_wp_eq (L : PeriodPair) (p : ℕ) [Fact 
     apply ha₀
     funext i
     have := congrFun h i
-    rw [hOff2] at this
+    rw [hSmulApply] at this
     simpa [hl] using this
-  have hContAux := quadratic_root_eq_or_conjugate hτ hθ
-  have hThetaAux22 : θ * torsionPeriodRepresentative L p a₀ ∉ L.lattice := by
+  have hRootCases2 := quadratic_root_eq_or_conjugate hτ hθ
+  have hThetaNotMem : θ * torsionPeriodRepresentative L p a₀ ∉ L.lattice := by
     intro hmem
     apply hnot a₀ ha₀
-    have := mul_mem_lattice_of_cm L e hω hτ (conjugate_mem_root_pair hContAux) hmem
+    have := mul_mem_lattice_of_cm L e hω hτ (conjugate_mem_root_pair hRootCases2) hmem
     have hinv : (-(e : ℂ) - θ) * θ = 1 := by linear_combination -hθ
     rwa [← mul_assoc, hinv, one_mul] at this
-  have hFiberSum := (weierstrassP_surjective_and_fibers L).2 _ (hnot _ hla) _ hThetaAux22 hEigen5
-  rw [hDivEq2, hDivEq2] at hFiberSum
+  have hLatticeMem := (weierstrassP_surjective_and_fibers L).2 _ (hnot _ hla) _ hThetaNotMem hPEq21
+  rw [hRepFormula, hRepFormula] at hLatticeMem
   have hQ : a₀ 0 ^ 2 - (e : ZMod p) * a₀ 0 * a₀ 1 + a₀ 1 ^ 2 = 0 := by
-    rcases hContAux with rfl | rfl
-    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _ (tau_mul_period_coords e hω hτ _ _) hFiberSum
+    rcases hRootCases2 with rfl | rfl
+    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _ (tau_mul_period_coords e hω hτ _ _) hLatticeMem
       simp only [Int.cast_natCast, ZMod.natCast_zmod_val, Int.cast_sub, Int.cast_mul,
-        Int.cast_neg, hOff2] at h1 h2
+        Int.cast_neg, hSmulApply] at h1 h2
       linear_combination (-s * a₀ 1) * h1 + (s * a₀ 0) * h2 -
         (a₀ 0 ^ 2 - (e : ZMod p) * a₀ 0 * a₀ 1 + a₀ 1 ^ 2) * hs
-    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _
-        (conjugate_tau_mul_period_coords e hω hτ _ _) hFiberSum
+    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _ (conjugate_tau_mul_period_coords e hω hτ _ _) hLatticeMem
       simp only [Int.cast_natCast, ZMod.natCast_zmod_val, Int.cast_sub, Int.cast_mul,
-        Int.cast_neg, hOff2] at h1 h2
+        Int.cast_neg, hSmulApply] at h1 h2
       linear_combination (s * a₀ 1) * h1 - (s * a₀ 0) * h2 -
         (a₀ 0 ^ 2 - (e : ZMod p) * a₀ 0 * a₀ 1 + a₀ 1 ^ 2) * hs
   have hx : a₀ 0 ≠ 0 := by
@@ -221,55 +220,55 @@ private lemma exists_sl2_of_torsion_wp_eq (p : ℕ) [hp : Fact p.Prime] (e : ℤ
     (l : ℕ) (hN : a ^ 2 - e * a * b + b ^ 2 = p) (hl : (p : ℤ) ∣ (l : ℤ) ^ 2 + e * l + 1)
     (hab : (p : ℤ) ∣ a + b * l) (L : PeriodPair) (hω : L.ω₁ = τ₀ * L.ω₂)
     {a₀ : Fin 2 → ZMod p} (ha₀ : a₀ ≠ 0)
-    (hEigen5 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
+    (hPEq21 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
       L.weierstrassP (θ * torsionPeriodRepresentative L p a₀)) :
     ∃ a' b' c' d' : ℤ, a' * d' - b' * c' = 1 ∧
       integerMobiusTransform a' b' c' d' (integerMobiusTransform (isogenyTopLeft p (slopeIndex a₀))
         (isogenyTopRight p (slopeIndex a₀)) 0 (isogenyBottomRight p (slopeIndex a₀)) τ₀) = τ₀ := by
-  have hLogNonneg2 : (l : ZMod p) ^ 2 + e * l + 1 = 0 := by
+  have hlQuadratic : (l : ZMod p) ^ 2 + e * l + 1 = 0 := by
     have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hl
     push_cast at this
     exact this
-  have habCast : (a : ZMod p) + b * l = 0 := by
+  have habLinear : (a : ZMod p) + b * l = 0 := by
     have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hab
     push_cast at this
     exact this
-  have hLowerBound : (l : ZMod p) ≠ 0 := by
+  have hlNeZero : (l : ZMod p) ≠ 0 := by
     intro h
-    rw [h] at hLogNonneg2
-    simp at hLogNonneg2
-  obtain ⟨hx, hβ⟩ := torsion_slope_quadratic_of_wp_eq L p e τ₀ θ hω hτ hθ l hLowerBound ha₀ hEigen5
+    rw [h] at hlQuadratic
+    simp at hlQuadratic
+  obtain ⟨hx, hβ⟩ := torsion_slope_quadratic_of_wp_eq L p e τ₀ θ hω hτ hθ l hlNeZero ha₀ hPEq21
   have hidx : slopeIndex a₀ = (a₀ 1 / a₀ 0).val := by simp [slopeIndex, hx]
   have hlt : slopeIndex a₀ < p := hidx ▸ ZMod.val_lt _
-  have hDeriv15 : integerMobiusTransform (isogenyTopLeft p (slopeIndex a₀)) (isogenyTopRight p (slopeIndex a₀)) 0
+  have hSlopeAux : integerMobiusTransform (isogenyTopLeft p (slopeIndex a₀)) (isogenyTopRight p (slopeIndex a₀)) 0
       (isogenyBottomRight p (slopeIndex a₀)) τ₀ = (τ₀ + ((slopeIndex a₀ : ℤ) : ℂ)) / (p : ℂ) := by
     simp [integerMobiusTransform, isogenyTopLeft, isogenyTopRight, isogenyBottomRight, hlt]
-  rw [hDeriv15]
+  rw [hSlopeAux]
   have hSlopeCast : ((slopeIndex a₀ : ℕ) : ZMod p) = a₀ 1 / a₀ 0 := by
     rw [hidx]
     exact ZMod.natCast_zmod_val _
   generalize a₀ 1 / a₀ 0 = β at hβ hSlopeCast
-  have hfac : (β + l) * (β - e - l) = 0 := by linear_combination hβ - hLogNonneg2
+  have hfac : (β + l) * (β - e - l) = 0 := by linear_combination hβ - hlQuadratic
   rcases mul_eq_zero.mp hfac with hc | hc
   · refine exists_sl2_of_norm_congruences p hp.out e τ₀ hτ hTauIm _ a b hN ?_ ?_
     · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
       push_cast
       rw [hSlopeCast]
-      linear_combination habCast - b * hc
+      linear_combination habLinear - b * hc
     · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
       push_cast
       rw [hSlopeCast]
-      linear_combination b * hβ + β * (habCast - b * hc)
+      linear_combination b * hβ + β * (habLinear - b * hc)
   · refine exists_sl2_of_norm_congruences p hp.out e τ₀ hτ hTauIm _ (a - e * b) (-b)
       (by linear_combination hN) ?_ ?_
     · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
       push_cast
       rw [hSlopeCast]
-      linear_combination habCast + b * hc
+      linear_combination habLinear + b * hc
     · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
       push_cast
       rw [hSlopeCast]
-      linear_combination β * habCast - b * hLogNonneg2 - b * l * hc
+      linear_combination β * habLinear - b * hlQuadratic - b * l * hc
 
 private lemma cubic_root_exp_quadratic (ρ : ℂ) (hρ : ρ = Complex.exp (2 * Real.pi * Complex.I / 3)) :
     ρ ^ 2 + (1 : ℤ) * ρ + 1 = 0 := by
@@ -281,20 +280,20 @@ private lemma cubic_root_exp_quadratic (ρ : ℂ) (hρ : ρ = Complex.exp (2 * R
 
 private lemma quadratic_root_im_ne_zero {e : ℤ} (he : e = 0 ∨ e = 1) {τ₀ : ℂ}
     (hτ : τ₀ ^ 2 + e * τ₀ + 1 = 0) : τ₀.im ≠ 0 := by
-  intro hMapAux4
-  have hTailBound := congrArg Complex.re hτ
-  simp [pow_two, hMapAux4] at hTailBound
+  intro hContra
+  have hRe := congrArg Complex.re hτ
+  simp [pow_two, hContra] at hRe
   rcases he with rfl | rfl
-  · simp at hTailBound
+  · simp at hRe
     nlinarith [sq_nonneg τ₀.re]
-  · simp at hTailBound
+  · simp at hRe
     nlinarith [sq_nonneg (τ₀.re + 1 / 2)]
 
 theorem special_j_torsion_modular_equivalence (j₀ : ℤ) (hj : j₀ = 0 ∨ j₀ = 1728) (p : ℕ) [Fact p.Prime]
     (a b : ℤ) (l : ℕ) (θ : ℂ) (hab : SpecialJPrimeNormData p j₀ a b l θ) {μ₀ : ℂ}
     (L : PeriodPair) (hL₁ : L.ω₁ = 2 * Real.pi / μ₀ * specialJBasePoint j₀)
     (hL₂ : L.ω₂ = 2 * Real.pi / μ₀) {a₀ : Fin 2 → ZMod p} (ha₀ : a₀ ≠ 0)
-    (hEigen5 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
+    (hPEq21 : L.weierstrassP (torsionPeriodRepresentative L p (l • a₀)) =
       specialJAutomorphismX j₀ θ (L.weierstrassP (torsionPeriodRepresentative L p a₀))) :
     ∃ a' b' c' d' : ℤ, a' * d' - b' * c' = 1 ∧
       integerMobiusTransform a' b' c' d' (integerMobiusTransform (isogenyTopLeft p (slopeIndex a₀))
@@ -303,36 +302,36 @@ theorem special_j_torsion_modular_equivalence (j₀ : ℤ) (hj : j₀ = 0 ∨ j�
   have hω : L.ω₁ = specialJBasePoint j₀ * L.ω₂ := by
     rw [hL₁, hL₂]
     ring
-  obtain ⟨hCases, hAbsBounds2⟩ := hab
+  obtain ⟨ha2, hb2⟩ := hab
   rcases hj with rfl | rfl
-  · rcases hCases with ⟨h, -⟩ | ⟨-, hθ, hN, hl⟩
+  · rcases ha2 with ⟨h, -⟩ | ⟨-, hθ, hN, hl⟩
     · norm_num at h
     have hτ : specialJBasePoint 0 ^ 2 + (1 : ℤ) * specialJBasePoint 0 + 1 = 0 :=
       cubic_root_exp_quadratic _ (by simp [specialJBasePoint])
-    have hInt2 : θ ^ 2 + ((1 : ℤ) : ℂ) * θ + 1 = 0 := by
+    have hQuadratic4 : θ ^ 2 + ((1 : ℤ) : ℂ) * θ + 1 = 0 := by
       push_cast
       linear_combination hθ
-    have hThetaPow3 : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
-    have hMeasure := weierstrassP_mul_cube_root_one L θ hThetaPow3
-      (lattice_mem_iff_root_mul L 1 hω hτ hInt2) (torsionPeriodRepresentative L p a₀)
-    refine exists_sl2_of_torsion_wp_eq p 1 _ θ hτ (quadratic_root_im_ne_zero (Or.inr rfl) hτ) hInt2 a b l
-      (by linear_combination hN) (by simpa using hl) hAbsBounds2 L hω ha₀ ?_
-    rw [hEigen5, hMeasure]
+    have hThetaCube : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
+    have hLatticeMul2 := weierstrassP_mul_cube_root_one L θ hThetaCube
+      (lattice_mem_iff_root_mul L 1 hω hτ hQuadratic4) (torsionPeriodRepresentative L p a₀)
+    refine exists_sl2_of_torsion_wp_eq p 1 _ θ hτ (quadratic_root_im_ne_zero (Or.inr rfl) hτ) hQuadratic4 a b l
+      (by linear_combination hN) (by simpa using hl) hb2 L hω ha₀ ?_
+    rw [hPEq21, hLatticeMul2]
     simp [specialJAutomorphismX]
-  · rcases hCases with ⟨-, hθ, hN, hl⟩ | ⟨h, -⟩
+  · rcases ha2 with ⟨-, hθ, hN, hl⟩ | ⟨h, -⟩
     swap
     · norm_num at h
     have hτ : specialJBasePoint 1728 ^ 2 + (0 : ℤ) * specialJBasePoint 1728 + 1 = 0 := by
       simp [specialJBasePoint]
-    have hInt2 : θ ^ 2 + ((0 : ℤ) : ℂ) * θ + 1 = 0 := by
+    have hQuadratic4 : θ ^ 2 + ((0 : ℤ) : ℂ) * θ + 1 = 0 := by
       push_cast
       linear_combination hθ
-    have hGAux6 : θ ^ 2 = -1 := by linear_combination hθ
-    have hMeasure := weierstrassP_mul_sq_eq_neg_one L θ hGAux6
-      (lattice_mem_iff_root_mul L 0 hω hτ hInt2) (torsionPeriodRepresentative L p a₀)
-    refine exists_sl2_of_torsion_wp_eq p 0 _ θ hτ (quadratic_root_im_ne_zero (Or.inl rfl) hτ) hInt2 a b l
-      (by linear_combination hN) (by simpa using hl) hAbsBounds2 L hω ha₀ ?_
-    rw [hEigen5, hMeasure]
+    have hThetaSq : θ ^ 2 = -1 := by linear_combination hθ
+    have hLatticeMul2 := weierstrassP_mul_sq_eq_neg_one L θ hThetaSq
+      (lattice_mem_iff_root_mul L 0 hω hτ hQuadratic4) (torsionPeriodRepresentative L p a₀)
+    refine exists_sl2_of_torsion_wp_eq p 0 _ θ hτ (quadratic_root_im_ne_zero (Or.inl rfl) hτ) hQuadratic4 a b l
+      (by linear_combination hN) (by simpa using hl) hb2 L hω ha₀ ?_
+    rw [hPEq21, hLatticeMul2]
     simp [specialJAutomorphismX]
 
 end ArithmeticResults

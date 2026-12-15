@@ -11,7 +11,7 @@ public import Mathlib
 noncomputable section
 namespace ZeroEstimates.Field.Quantitative2.HeightBudget
 
-theorem frame_log_error_le_lift {d c S z Q : ℝ} (hdNonneg : 0 ≤ d) (hd : d ≤ c) (hc : 100 ≤ c) (hCPowTenLeS2 : c ^ 10 ≤ S)
+theorem mul_log_le_half {d c S z Q : ℝ} (hdNonneg : 0 ≤ d) (hd : d ≤ c) (hc : 100 ≤ c) (hCPowTenLeS2 : c ^ 10 ≤ S)
     (hQPos9 : 0 ≤ Real.log Q) (hQ : Real.log Q ≤ 7 * z) (hZLeSqrt : z ≤ Real.sqrt S) :
     d * Real.log Q ≤ S / 2 := by
   have hc0 : 0 ≤ c := by linarith
@@ -36,8 +36,7 @@ theorem frame_log_error_le_lift {d c S z Q : ℝ} (hdNonneg : 0 ≤ d) (hd : d �
     _ = S / 2 := by rw [hsq]
 
 theorem height_bound_or_degenerate {S G logBound3 z lam Y Q N d c : ℝ} (hN : 1 ≤ N) (hS : 100 ≤ S) (hG : 1 ≤ G) (hL2 : 2 ≤ logBound3)
-    (hLogSLe3 : Real.log S ≤ logBound3) (hLogGLe2 : Real.log G ≤ logBound3) (hLogYLe2 : Real.log Y ≤ logBound3)
-        (hY : 1 ≤ Y) (hOneLeZ4 : 1 ≤ z)
+    (hLogSLe3 : Real.log S ≤ logBound3) (hLogGLe2 : Real.log G ≤ logBound3) (hLogYLe2 : Real.log Y ≤ logBound3) (hY : 1 ≤ Y) (hOneLeZ4 : 1 ≤ z)
     (hZLeSqrt : z ≤ Real.sqrt S) (hQ : 1 ≤ Q) (hQz : Real.log Q ≤ 7 * z) (hSPowFortyLeLam : S ^ 40 ≤ lam) (hdNonneg : 0 ≤ d)
     (hd : d ≤ c) (hc1 : 1 ≤ c) (hExpNonneg3 : c ≤ logBound3) :
     N * ((S ^ 30 + 4 * c * lam * (40 * Real.sqrt (2 * d * Real.log Q + 2) *

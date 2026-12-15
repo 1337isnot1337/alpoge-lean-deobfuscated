@@ -17,18 +17,18 @@ open Module Submodule
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem rank_quot_add {N M P : Submodule k K} (hNM : N ≤ M) (hAux8 : M ≤ P) :
+theorem rank_quot_add {N M P : Submodule k K} (hNM : N ≤ M) (hMP : M ≤ P) :
     Module.rank k (Quot P N) = Module.rank k (Quot P M) + Module.rank k (Quot M N) := by
   have hS : N.submoduleOf P ≤ M.submoduleOf P := fun x hx => hNM hx
   let g : Quot P N →ₗ[k] Quot P M := Submodule.factor hS
-  let f : M →ₗ[k] Quot P N := (N.submoduleOf P).mkQ ∘ₗ Submodule.inclusion hAux8
+  let f : M →ₗ[k] Quot P N := (N.submoduleOf P).mkQ ∘ₗ Submodule.inclusion hMP
   have hg : Function.Surjective g := by
     intro q
     obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ q
     exact ⟨Submodule.Quotient.mk p, rfl⟩
-  have hKer : LinearMap.ker f = N.submoduleOf M := by
+  have hKerEq : LinearMap.ker f = N.submoduleOf M := by
     ext x
-    show (N.submoduleOf P).mkQ (Submodule.inclusion hAux8 x) = 0 ↔ x ∈ N.submoduleOf M
+    show (N.submoduleOf P).mkQ (Submodule.inclusion hMP x) = 0 ↔ x ∈ N.submoduleOf M
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact Iff.rfl
   have hrange : LinearMap.range f = LinearMap.ker g := by
@@ -40,7 +40,7 @@ theorem rank_quot_add {N M P : Submodule k K} (hNM : N ≤ M) (hAux8 : M ≤ P) 
       simp only [LinearMap.mem_ker, g]
       rw [← Submodule.mkQ_apply, Submodule.factor_mk, Submodule.mkQ_apply,
         Submodule.Quotient.mk_eq_zero]
-      have h2 : ((p : K)) = (x : K) - ((Submodule.inclusion hAux8 x - p : P) : K) := by
+      have h2 : ((p : K)) = (x : K) - ((Submodule.inclusion hMP x - p : P) : K) := by
         simp
       show (p : K) ∈ M
       rw [h2]
@@ -51,7 +51,7 @@ theorem rank_quot_add {N M P : Submodule k K} (hNM : N ≤ M) (hAux8 : M ≤ P) 
         Submodule.Quotient.mk_eq_zero] at hp
       exact ⟨⟨p, hp⟩, rfl⟩
   have e1 : Quot M N ≃ₗ[k] LinearMap.range f :=
-    (Submodule.quotEquivOfEq _ _ hKer.symm).trans f.quotKerEquivRange
+    (Submodule.quotEquivOfEq _ _ hKerEq.symm).trans f.quotKerEquivRange
   have h3 := LinearMap.rank_range_add_rank_ker g
   rw [LinearMap.range_eq_top.mpr hg, rank_top, ← hrange, ← e1.rank_eq] at h3
   exact h3.symm
@@ -92,8 +92,8 @@ theorem rank_quot_inf_eq_sup (p p' : Submodule k K) :
   ext x
   simp [Submodule.submoduleOf]
 
-theorem rank_eq_quot_add {hNonneg2 L : Submodule k K} (h : hNonneg2 ≤ L) :
-    Module.rank k L = Module.rank k (Quot L hNonneg2) + Module.rank k hNonneg2 := by
+theorem rank_eq_quot_add {sub9 L : Submodule k K} (h : sub9 ≤ L) :
+    Module.rank k L = Module.rank k (Quot L sub9) + Module.rank k sub9 := by
   rw [← (Submodule.submoduleOfEquivOfLe h).rank_eq]
   exact (Submodule.rank_quotient_add_rank _).symm
 
@@ -121,28 +121,28 @@ theorem self_mem_closure4 (t : K) : t ∈ integralClosureAdjoin k t :=
   mem_closure_iff_is_integral2.mpr (isIntegral_algebraMap (R := Algebra.adjoin k {t}) (A := K)
     (x := ⟨t, Algebra.subset_adjoin (Set.mem_singleton t)⟩))
 
-theorem pole_eq_red {t : K} (hPos12 : t ≠ 0) (m : ℕ) : polePowerSpace k t m =
+theorem pole_eq_red {t : K} (htNe7 : t ≠ 0) (m : ℕ) : polePowerSpace k t m =
     (integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) := by
   apply le_antisymm
   · rw [polePowerSpace, Submodule.span_le]
     rintro f ⟨h1, h2⟩
-    refine ⟨mem_closure_iff_is_integral2.mpr h1, (mem_map_mulLeft_iff (pow_ne_zero _ hPos12)).mpr ?_⟩
+    refine ⟨mem_closure_iff_is_integral2.mpr h1, (mem_map_mulLeft_iff (pow_ne_zero _ htNe7)).mpr ?_⟩
     rw [← div_eq_inv_mul]
     exact mem_closure_iff_is_integral2.mpr h2
   · rintro f ⟨h1, h2⟩
     apply Submodule.subset_span
     refine ⟨mem_closure_iff_is_integral2.mp h1, ?_⟩
     rw [div_eq_inv_mul]
-    exact mem_closure_iff_is_integral2.mp ((mem_map_mulLeft_iff (pow_ne_zero _ hPos12)).mp h2)
+    exact mem_closure_iff_is_integral2.mp ((mem_map_mulLeft_iff (pow_ne_zero _ htNe7)).mp h2)
 
 section
-variable {t : K} (hPos12 : t ≠ 0)
-include hPos12
+variable {t : K} (htNe7 : t ≠ 0)
+include htNe7
 
 theorem mul_mem_map_mulLeft {m : ℕ} {b x : K} (hb : b ∈ integralClosureAdjoin k t⁻¹)
     (hx : x ∈ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m))) :
     b * x ∈ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) := by
-  rw [mem_map_mulLeft_iff (pow_ne_zero _ hPos12)] at hx ⊢
+  rw [mem_map_mulLeft_iff (pow_ne_zero _ htNe7)] at hx ⊢
   rw [mul_left_comm]
   exact (Subalgebra.mem_toSubmodule _).mpr (mul_mem hb hx)
 
@@ -152,7 +152,7 @@ theorem map_mulLeft_pow_mono {m m' : ℕ} (h : m ≤ m') :
   have hs : ∀ j : ℕ, (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ j)) ≤
       (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ (j + 1))) := by
     intro j x hx
-    rw [mem_map_mulLeft_iff (pow_ne_zero _ hPos12)] at hx ⊢
+    rw [mem_map_mulLeft_iff (pow_ne_zero _ htNe7)] at hx ⊢
     have : (t ^ (j + 1))⁻¹ * x = t⁻¹ * ((t ^ j)⁻¹ * x) := by
       rw [pow_succ, mul_inv, mul_comm (t ^ j)⁻¹, mul_assoc]
     rw [this]
@@ -162,10 +162,10 @@ theorem map_mulLeft_pow_mono {m m' : ℕ} (h : m ≤ m') :
 theorem le_map_mulLeft_pow (m : ℕ) : (integralClosureAdjoin k t⁻¹).toSubmodule ≤
     (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) := by
   intro x hx
-  rw [mem_map_mulLeft_iff (pow_ne_zero _ hPos12), ← inv_pow]
+  rw [mem_map_mulLeft_iff (pow_ne_zero _ htNe7), ← inv_pow]
   exact (Subalgebra.mem_toSubmodule _).mpr (mul_mem (pow_mem (self_mem_closure4 _) _) hx)
 
-omit hPos12 in
+omit htNe7 in
 theorem scale_lower_bound (m : ℕ) : (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) ≤
     (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule := by
   rintro x ⟨b, hb, rfl⟩
@@ -181,26 +181,26 @@ theorem rank_quot_map_pow (n : ℕ) (hn : Module.rank k (Quot (integralClosureAd
     rw [rank_quot_eq_zero_of_le]
     · simp
     · intro x hx
-      rw [mem_map_mulLeft_iff (pow_ne_zero _ hPos12)] at hx
+      rw [mem_map_mulLeft_iff (pow_ne_zero _ htNe7)] at hx
       simpa using hx
   | succ m ih =>
-    rw [rank_quot_add (le_map_mulLeft_pow hPos12 m) (map_mulLeft_pow_mono hPos12 (Nat.le_succ m)), ih]
-    have hMapEq12 : Module.rank k (Quot ((integralClosureAdjoin k t⁻¹).toSubmodule.map
+    rw [rank_quot_add (le_map_mulLeft_pow htNe7 m) (map_mulLeft_pow_mono htNe7 (Nat.le_succ m)), ih]
+    have hQuotRank : Module.rank k (Quot ((integralClosureAdjoin k t⁻¹).toSubmodule.map
         (LinearMap.mulLeft k (t ^ (m + 1)))) ((integralClosureAdjoin k t⁻¹).toSubmodule.map
         (LinearMap.mulLeft k (t ^ m)))) = n := by
       rw [← hn]
       symm
       refine rank_quot_eq_of_injective_map (LinearMap.mulLeft k (t ^ (m + 1))) ?_ rfl ?_
       · intro a b hab
-        exact mul_left_cancel₀ (pow_ne_zero _ hPos12) hab
+        exact mul_left_cancel₀ (pow_ne_zero _ htNe7) hab
       · ext x
-        rw [mem_map_mulLeft_iff (pow_ne_zero _ hPos12), mem_map_mulLeft_iff (inv_ne_zero hPos12),
-          mem_map_mulLeft_iff (pow_ne_zero _ hPos12)]
+        rw [mem_map_mulLeft_iff (pow_ne_zero _ htNe7), mem_map_mulLeft_iff (inv_ne_zero htNe7),
+          mem_map_mulLeft_iff (pow_ne_zero _ htNe7)]
         have : t⁻¹⁻¹ * ((t ^ (m + 1))⁻¹ * x) = (t ^ m)⁻¹ * x := by
           rw [inv_inv, ← mul_assoc, pow_succ, mul_inv, mul_comm (t ^ m)⁻¹, ← mul_assoc,
-            mul_inv_cancel₀ hPos12, one_mul]
+            mul_inv_cancel₀ htNe7, one_mul]
         rw [this]
-    rw [hMapEq12]
+    rw [hQuotRank]
     push_cast
     ring
 
@@ -222,21 +222,21 @@ theorem inf_closures_eq_constants {t : K}
     (integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule = k ∙ (1 : K) := by
   apply le_antisymm
   · rintro f ⟨h0, h1⟩
-    have imported_bound_spec : ∀ W : ValuationSubring K, Over k W → f ∈ W := by
+    have hMemAllValRings : ∀ W : ValuationSubring K, Over k W → f ∈ W := by
       intro W hW
       rcases W.mem_or_inv_mem t with h | h
       · exact (h2 W hW).mpr h h0
       · exact (h2' W hW).mpr h h1
-    obtain ⟨c, hc'⟩ := hc f ((hPl f).mp imported_bound_spec)
+    obtain ⟨c, hc'⟩ := hc f ((hPl f).mp hMemAllValRings)
     exact Submodule.mem_span_singleton.mpr ⟨c, by rw [Algebra.smul_def, mul_one, hc']⟩
   · rw [Submodule.span_le, Set.singleton_subset_iff]
     exact ⟨one_mem (integralClosureAdjoin k t), one_mem (integralClosureAdjoin k t⁻¹)⟩
 
-theorem eventually_overlap_le_sup_map_pow {t : K} (hPos12 : t ≠ 0)
+theorem eventually_overlap_le_sup_map_pow {t : K} (htNe7 : t ≠ 0)
     [Module.Finite k (Quot (integralClosureAdjoin k t).toSubmodule
       ((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t)))]
     (h3 : ∀ f, f ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ ↔ ∃ n : ℕ, t ^ n * f ∈ integralClosureAdjoin k t)
-    (hTLe : ∀ f, f ∈ integralClosureAdjoin k t⁻¹ ⊔ integralClosureAdjoin k t⁻¹⁻¹ ↔ ∃ n : ℕ, t⁻¹ ^ n * f ∈ integralClosureAdjoin k t⁻¹) :
+    (hMemSupIff : ∀ f, f ∈ integralClosureAdjoin k t⁻¹ ⊔ integralClosureAdjoin k t⁻¹⁻¹ ↔ ∃ n : ℕ, t⁻¹ ^ n * f ∈ integralClosureAdjoin k t⁻¹) :
     ∃ m0 : ℕ, ∀ m, m0 ≤ m → (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule ≤
       (integralClosureAdjoin k t).toSubmodule ⊔
         (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) := by
@@ -246,14 +246,14 @@ theorem eventually_overlap_le_sup_map_pow {t : K} (hPos12 : t ≠ 0)
   have hM : ∀ i, ∃ n : ℕ,
       (y i : K) ∈ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ n)) := by
     intro i
-    obtain ⟨n, hn⟩ := (hTLe (y i)).mp (by rw [inv_inv]; exact Algebra.mem_sup_right (y i).2)
-    refine ⟨n, (mem_map_mulLeft_iff (pow_ne_zero _ hPos12)).mpr ?_⟩
+    obtain ⟨n, hn⟩ := (hMemSupIff (y i)).mp (by rw [inv_inv]; exact Algebra.mem_sup_right (y i).2)
+    refine ⟨n, (mem_map_mulLeft_iff (pow_ne_zero _ htNe7)).mpr ?_⟩
     rw [← inv_pow]
     exact hn
   choose M hM using hM
   refine ⟨Finset.univ.sup M, fun m hm => ?_⟩
   have hy' : ∀ i, (y i : K) ∈ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) :=
-    fun i => map_mulLeft_pow_mono hPos12 ((Finset.le_sup (Finset.mem_univ i)).trans hm) (hM i)
+    fun i => map_mulLeft_pow_mono htNe7 ((Finset.le_sup (Finset.mem_univ i)).trans hm) (hM i)
   have key : ∀ j : ℕ, ∀ x ∈ integralClosureAdjoin k t, t⁻¹ ^ j * x ∈ (integralClosureAdjoin k t).toSubmodule ⊔
       (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m)) := by
     intro j
@@ -283,15 +283,15 @@ theorem eventually_overlap_le_sup_map_pow {t : K} (hPos12 : t ≠ 0)
       rw [hxe, mul_add, Finset.mul_sum]
       refine add_mem (Submodule.mem_sup_right (Submodule.sum_mem _ fun i _ => ?_)) ?_
       · rw [mul_smul_comm]
-        exact Submodule.smul_mem _ _ (mul_mem_map_mulLeft hPos12 (pow_mem (self_mem_closure4 _) _) (hy' i))
+        exact Submodule.smul_mem _ _ (mul_mem_map_mulLeft htNe7 (pow_mem (self_mem_closure4 _) _) (hy' i))
       · have : t⁻¹ ^ (j + 1) * (t * x1) = t⁻¹ ^ j * x1 := by
-          rw [pow_succ, mul_assoc, ← mul_assoc t⁻¹ t x1, inv_mul_cancel₀ hPos12, one_mul]
+          rw [pow_succ, mul_assoc, ← mul_assoc t⁻¹ t x1, inv_mul_cancel₀ htNe7, one_mul]
         rw [this]
         exact ih x1 hx1
   intro f hf
   obtain ⟨n, hn⟩ := (h3 f).mp hf
   have : f = t⁻¹ ^ n * (t ^ n * f) := by
-    rw [← mul_assoc, inv_pow, inv_mul_cancel₀ (pow_ne_zero _ hPos12), one_mul]
+    rw [← mul_assoc, inv_pow, inv_mul_cancel₀ (pow_ne_zero _ htNe7), one_mul]
   rw [this]
   exact key n _ hn
 
@@ -303,53 +303,50 @@ open Module Submodule
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem finite_dimensional_and_riemann_roch_formula {t : K} (hPos12 : t ≠ 0) (n : ℕ)
+theorem finite_dimensional_and_riemann_roch_formula {t : K} (htNe7 : t ≠ 0) (n : ℕ)
     (hn : Module.rank k (Quot (integralClosureAdjoin k t⁻¹).toSubmodule
       ((integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k t⁻¹))) = n)
-    (hLBound : Module.rank k ↥((integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule) = 1)
+    (hRankOne2 : Module.rank k ↥((integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule) = 1)
     (m : ℕ) (hm : (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule ≤
       (integralClosureAdjoin k t).toSubmodule ⊔ (integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k (t ^ m))) :
     FiniteDimensional k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) ∧
       finrank k (polePowerSpace k t m) + finrank k (H (integralClosureAdjoin k t) (integralClosureAdjoin k t⁻¹)) = m * n + 1 := by
-  have h5 := rank_quot_map_pow hPos12 n hn m
-  have hLogHeight4 := le_map_mulLeft_pow hPos12 (k := k) m
-  have hPBound3 := scale_lower_bound (k := k) (t := t) m
-  rw [pole_eq_red hPos12 m]
+  have h5 := rank_quot_map_pow htNe7 n hn m
+  have hLogHeight4 := le_map_mulLeft_pow htNe7 (k := k) m
+  have hClosureM := scale_lower_bound (k := k) (t := t) m
+  rw [pole_eq_red htNe7 m]
   unfold H
-  set importedConstantZero := (integralClosureAdjoin k t).toSubmodule with hB0
-  set hBOne := (integralClosureAdjoin k t⁻¹).toSubmodule with hB1
-  set P := hBOne.map (LinearMap.mulLeft k (t ^ m)) with hP
-  have hFactor9 : importedConstantZero ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
-      fun x hx => Algebra.mem_sup_left hx
-  have hEvalEq2 : hBOne ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
+  set closureT := (integralClosureAdjoin k t).toSubmodule with hB0
+  set closureInvT := (integralClosureAdjoin k t⁻¹).toSubmodule with hB1
+  set P := closureInvT.map (LinearMap.mulLeft k (t ^ m)) with hP
+  have hClosureTLeSup : closureT ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule := fun x hx => Algebra.mem_sup_left hx
+  have hClosureInvTLeSup : closureInvT ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
     fun x hx => Algebra.mem_sup_right hx
-  have hsup : P ⊔ (importedConstantZero ⊔ hBOne) = (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
-    le_antisymm (sup_le hPBound3 (sup_le hFactor9 hEvalEq2))
+  have hsup : P ⊔ (closureT ⊔ closureInvT) = (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
+    le_antisymm (sup_le hClosureM (sup_le hClosureTLeSup hClosureInvTLeSup))
       (hm.trans (sup_le (le_sup_left.trans le_sup_right) le_sup_left))
-  have hCongr3 : P ⊓ importedConstantZero ⊔ hBOne = P ⊓ (importedConstantZero ⊔ hBOne) :=
-      inf_sup_assoc_of_le importedConstantZero hLogHeight4
-  have h1 := rank_quot_add (le_sup_right : hBOne ≤ P ⊓ importedConstantZero ⊔ hBOne) (sup_le inf_le_left hLogHeight4)
-  have h2 := rank_quot_inf_eq_sup P (importedConstantZero ⊔ hBOne)
+  have hInfSupAssoc : P ⊓ closureT ⊔ closureInvT = P ⊓ (closureT ⊔ closureInvT) := inf_sup_assoc_of_le closureT hLogHeight4
+  have h1 := rank_quot_add (le_sup_right : closureInvT ≤ P ⊓ closureT ⊔ closureInvT) (sup_le inf_le_left hLogHeight4)
+  have h2 := rank_quot_inf_eq_sup P (closureT ⊔ closureInvT)
   rw [hsup] at h2
-  have h3 := (rank_quot_inf_eq_sup (P ⊓ importedConstantZero) hBOne).symm
-  have hinf : P ⊓ importedConstantZero ⊓ hBOne = importedConstantZero ⊓ hBOne := by
+  have h3 := (rank_quot_inf_eq_sup (P ⊓ closureT) closureInvT).symm
+  have hinf : P ⊓ closureT ⊓ closureInvT = closureT ⊓ closureInvT := by
     rw [inf_assoc]
     exact inf_eq_right.mpr (inf_le_right.trans hLogHeight4)
   rw [hinf] at h3
-  have h4 := rank_eq_quot_add (le_inf (inf_le_right.trans hLogHeight4) inf_le_left : importedConstantZero ⊓
-      hBOne ≤ P ⊓ importedConstantZero)
-  rw [hCongr3] at h1
-  rw [hCongr3] at h3
+  have h4 := rank_eq_quot_add (le_inf (inf_le_right.trans hLogHeight4) inf_le_left : closureT ⊓ closureInvT ≤ P ⊓ closureT)
+  rw [hInfSupAssoc] at h1
+  rw [hInfSupAssoc] at h3
   rw [h5, h2, h3] at h1
-  rw [hLBound] at h4
+  rw [hRankOne2] at h4
   have hlt := Cardinal.add_lt_aleph0_iff.mp (by rw [← h1]; exact Cardinal.natCast_lt_aleph0)
-  have hHeightAux17 := Module.rank_lt_aleph0_iff.mp hlt.1
+  have hFinDimLeft := Module.rank_lt_aleph0_iff.mp hlt.1
   have hQf := Module.rank_lt_aleph0_iff.mp hlt.2
-  have hLAux4 : FiniteDimensional k ↥(P ⊓ importedConstantZero) := by
+  have hFinDimInf : FiniteDimensional k ↥(P ⊓ closureT) := by
     apply Module.rank_lt_aleph0_iff.mp
     rw [h4]
     exact Cardinal.add_lt_aleph0 hlt.2 Cardinal.one_lt_aleph0
-  refine ⟨hHeightAux17, ?_⟩
+  refine ⟨hFinDimLeft, ?_⟩
   rw [inf_comm]
   rw [← Module.finrank_eq_rank, ← Module.finrank_eq_rank] at h1
   rw [← Module.finrank_eq_rank, ← Module.finrank_eq_rank] at h4
@@ -359,35 +356,35 @@ theorem finite_dimensional_and_riemann_roch_formula {t : K} (hPos12 : t ≠ 0) (
 end riemann_roch_dimension_proof
 
 theorem riemann_roch_dimension_proof : RiemannRochGenusFromInputs := by
-  intro _ hPairs hReductionInput4 hPl k K _ _ _ _ hExt2 hF3 t ht
-  have hPos12 : t ≠ 0 := by
+  intro _ hBaseHyp hReduction hPl k K _ _ _ _ hExt hExtCond t ht
+  have htNe7 : t ≠ 0 := by
     rintro rfl
     exact ht isAlgebraic_zero
   have hti : Transcendental k t⁻¹ := fun h => ht (IsAlgebraic.inv_iff.mp h)
-  obtain ⟨hfd, -, -⟩ := hPairs k K hExt2
+  obtain ⟨hfd, -, -⟩ := hBaseHyp k K hExt
   have := hfd t ht
-  obtain ⟨-, h2, h3, -, h5⟩ := hReductionInput4 k K hExt2 t ht
-  obtain ⟨-, h2', hTLe, -, hFiveBound⟩ := hReductionInput4 k K hExt2 t⁻¹ hti
-  obtain ⟨-, hP2, -, -⟩ := hPl k K hExt2
+  obtain ⟨-, h2, h3, -, h5⟩ := hReduction k K hExt t ht
+  obtain ⟨-, h2', hMemSupIff, -, hInvSpec⟩ := hReduction k K hExt t⁻¹ hti
+  obtain ⟨-, hP2, -, -⟩ := hPl k K hExt
   have hadj : IntermediateField.adjoin k {t⁻¹} = IntermediateField.adjoin k {t} := le_antisymm
     (IntermediateField.adjoin_simple_le_iff.mpr
       (IntermediateField.inv_mem _ (IntermediateField.mem_adjoin_simple_self k t)))
     (IntermediateField.adjoin_simple_le_iff.mpr (by
       simpa using IntermediateField.inv_mem _ (IntermediateField.mem_adjoin_simple_self k t⁻¹)))
-  rw [hadj] at hFiveBound
+  rw [hadj] at hInvSpec
   have hnpos : 0 < Module.finrank (IntermediateField.adjoin k {t}) K := Module.finrank_pos
   have := Module.finite_of_finrank_pos (h5 ▸ hnpos)
-  have := Module.finite_of_finrank_pos (hFiveBound ▸ hnpos)
+  have := Module.finite_of_finrank_pos (hInvSpec ▸ hnpos)
   have hn : Module.rank k (Quot (integralClosureAdjoin k t⁻¹).toSubmodule
       ((integralClosureAdjoin k t⁻¹).toSubmodule.map (LinearMap.mulLeft k t⁻¹))) =
       Module.finrank (IntermediateField.adjoin k {t}) K := by
-    rw [← Module.finrank_eq_rank, hFiveBound]
-  have hLBound : Module.rank k ↥((integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule) = 1 := by
-    rw [riemann_roch_dimension_proof.inf_closures_eq_constants h2 h2' hP2 hF3.2, ← Module.finrank_eq_rank,
+    rw [← Module.finrank_eq_rank, hInvSpec]
+  have hRankOne2 : Module.rank k ↥((integralClosureAdjoin k t).toSubmodule ⊓ (integralClosureAdjoin k t⁻¹).toSubmodule) = 1 := by
+    rw [riemann_roch_dimension_proof.inf_closures_eq_constants h2 h2' hP2 hExtCond.2, ← Module.finrank_eq_rank,
       finrank_span_singleton one_ne_zero, Nat.cast_one]
-  obtain ⟨m0, hm0⟩ := riemann_roch_dimension_proof.eventually_overlap_le_sup_map_pow hPos12 h3 hTLe
-  refine ⟨(riemann_roch_dimension_proof.finite_dimensional_and_riemann_roch_formula hPos12 _ hn hLBound m0 (hm0 m0 le_rfl)).1, ?_⟩
+  obtain ⟨m0, hm0⟩ := riemann_roch_dimension_proof.eventually_overlap_le_sup_map_pow htNe7 h3 hMemSupIff
+  refine ⟨(riemann_roch_dimension_proof.finite_dimensional_and_riemann_roch_formula htNe7 _ hn hRankOne2 m0 (hm0 m0 le_rfl)).1, ?_⟩
   rw [Filter.eventually_atTop]
-  exact ⟨m0, fun m hm => (riemann_roch_dimension_proof.finite_dimensional_and_riemann_roch_formula hPos12 _ hn hLBound m (hm0 m hm)).2⟩
+  exact ⟨m0, fun m hm => (riemann_roch_dimension_proof.finite_dimensional_and_riemann_roch_formula htNe7 _ hn hRankOne2 m (hm0 m hm)).2⟩
 
 end ArithmeticCore.SmoothCurveData

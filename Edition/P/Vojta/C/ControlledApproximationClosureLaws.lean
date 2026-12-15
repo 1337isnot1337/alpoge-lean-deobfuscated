@@ -70,8 +70,8 @@ private theorem controlled_approx_inv (𝒲 : ValuationCharData O n) (D : Deriva
   rw [mul_inv_cancel₀ (ne_zero_of_mem_H 𝒲 hRootMem11), Derivation.map_one_eq_zero, zero_div,
     zero_sub] at h1
   have hn := (Valuation.map_neg O.valuation _).trans_lt h1
-  have hBase4 : O.valuation (𝒲.ch 1) < 1 := (𝒲.unit 1 (map_one _)).2
-  convert valuation_sub_lt_one3 (valuation_sub_lt_one3 hn hy) hBase4 using 2
+  have hValChOneLt : O.valuation (𝒲.ch 1) < 1 := (𝒲.unit 1 (map_one _)).2
+  convert valuation_sub_lt_one3 (valuation_sub_lt_one3 hn hy) hValChOneLt using 2
   ring
 
 omit [CharZero Ω] in
@@ -84,8 +84,8 @@ private theorem scaled_character_difference_lt_one (𝒲 : ValuationCharData O n
       (𝒲.integral z hz)) ((O.valuation_le_one_iff _).2 (𝒲.integral s hs)))
   · obtain ⟨hq, hch⟩ := 𝒲.unit (z / s) h
     have hm := (𝒲.mul s hs (z / s) hq).2
-    have hAtomCount2 : s * (z / s) = z := by field_simp [ne_zero_of_mem_H 𝒲 hs]
-    rw [hAtomCount2] at hm
+    have hMulDiv : s * (z / s) = z := by field_simp [ne_zero_of_mem_H 𝒲 hs]
+    rw [hMulDiv] at hm
     refine valuation_mul_lt_one_of_le_one h.le ?_
     convert valuation_add_lt_one2 hm hch using 2
     ring
@@ -118,8 +118,8 @@ private theorem controlledApprox_add (𝒲 : ValuationCharData O n) (D : Derivat
     exact (Valuation.map_sub _ _ _).trans (max_le (map_one _).le ht)
   have e1 := valuation_mul_lt_one_of_le_one ht hy
   have e2 := valuation_mul_lt_one_of_le_one ht' hy'
-  have hFirstProduct := scaled_character_difference_lt_one 𝒲 hRootMem11 hs ht
-  have hSecondProduct := scaled_character_difference_lt_one 𝒲 hDerivMem13 hs ht'
+  have hDiffLt := scaled_character_difference_lt_one 𝒲 hRootMem11 hs ht
+  have hDiffLtSum := scaled_character_difference_lt_one 𝒲 hDerivMem13 hs ht'
   have key : D (y + y') / (y + y') - 𝒲.ch (y + y') =
       y / (y + y') * (D y / y - 𝒲.ch y) + y' / (y + y') * (D y' / y' - 𝒲.ch y') +
       (y / (y + y') * (𝒲.ch y - 𝒲.ch (y + y')) +
@@ -128,7 +128,7 @@ private theorem controlledApprox_add (𝒲 : ValuationCharData O n) (D : Derivat
     field_simp
     ring
   rw [key]
-  exact valuation_add_lt_one2 (valuation_add_lt_one2 e1 e2) (valuation_add_lt_one2 hFirstProduct hSecondProduct)
+  exact valuation_add_lt_one2 (valuation_add_lt_one2 e1 e2) (valuation_add_lt_one2 hDiffLt hDiffLtSum)
 
 private theorem log_deriv_error_pow_congruence (𝒲 : ValuationCharData O n) (D : Derivation ℚ Ω Ω) {y : Ω} (hy : y ∈ 𝒲.H)
     (k : ℕ) : y ^ (k + 1) ∈ 𝒲.H ∧ O.valuation ((D (y ^ (k + 1)) / y ^ (k + 1) -
@@ -155,10 +155,10 @@ private theorem controlledApprox_of_pow (𝒲 : ValuationCharData O n) (D : Deri
   refine Or.inr ⟨hRootMem11, ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
   have hp := (log_deriv_error_pow_congruence 𝒲 D hRootMem11 k).2
-  have hWitness : O.valuation (((k + 1 : ℕ) : Ω) * (D y / y - 𝒲.ch y)) < 1 := by
+  have hScaledValLt : O.valuation (((k + 1 : ℕ) : Ω) * (D y / y - 𝒲.ch y)) < 1 := by
     convert valuation_sub_lt_one3 he hp using 2
     ring
-  rwa [map_mul, 𝒲.nat (k + 1) hj hjn, one_mul] at hWitness
+  rwa [map_mul, 𝒲.nat (k + 1) hj hjn, one_mul] at hScaledValLt
 
 private theorem deriv_sub_scaled_error_lt_one (𝒲 : ValuationCharData O n) (D : Derivation ℚ Ω Ω) (y : Ω)
     (hy : y ∈ 𝒲.H) (hMem127 : y ∈ O) : O.valuation (D y - y * (D y / y - 𝒲.ch y)) < 1 := by
@@ -195,21 +195,21 @@ private theorem exists_equal_term_valuations_at_root {g : Polynomial Ω} {y : Ω
   have hsum : g.coeff k₀ * y ^ k₀ + ∑ k ∈ g.support.erase k₀, g.coeff k * y ^ k = 0 := by
     rw [Finset.add_sum_erase _ (fun k => g.coeff k * y ^ k) hk₀, ← hEvalZero63,
       Polynomial.eval_eq_sum, Polynomial.sum_def]
-  have hRest := Valuation.map_sum_lt _ hpos hlt
+  have hSumLt := Valuation.map_sum_lt _ hpos hlt
   rw [eq_neg_of_add_eq_zero_left hsum, Valuation.map_neg] at hpos
-  rw [eq_neg_of_add_eq_zero_left hsum, Valuation.map_neg] at hRest
-  exact lt_irrefl _ hRest
+  rw [eq_neg_of_add_eq_zero_left hsum, Valuation.map_neg] at hSumLt
+  exact lt_irrefl _ hSumLt
 
 omit [CharZero Ω] in
 private theorem mem_H_of_equal_term_valuations (𝒲 : ValuationCharData O n) {y ci coeffJ : Ω} {i j : ℕ} (hy : y ≠ 0)
     (hi : ci ∈ 𝒲.H) (hj : coeffJ ∈ 𝒲.H) (hji : j < i) (hLeN2 : i ≤ n)
     (heq : O.valuation (ci * y ^ i) = O.valuation (coeffJ * y ^ j)) : y ∈ 𝒲.H := by
-  have hcNonzeroAux := ne_zero_of_mem_H 𝒲 hj
-  have hCoeffNeZero2 := ne_zero_of_mem_H 𝒲 hi
+  have hYjNe := ne_zero_of_mem_H 𝒲 hj
+  have hYiNe := ne_zero_of_mem_H 𝒲 hi
   have hsplit : y ^ i = y ^ (i - j) * y ^ j := by rw [← pow_add, Nat.sub_add_cancel hji.le]
   have hu : O.valuation (y ^ (i - j) * ci / coeffJ) = 1 := by
     have hNonzero : O.valuation (coeffJ * y ^ j) ≠ 0 :=
-      (Valuation.ne_zero_iff _).2 (mul_ne_zero hcNonzeroAux (pow_ne_zero _ hy))
+      (Valuation.ne_zero_iff _).2 (mul_ne_zero hYjNe (pow_ne_zero _ hy))
     have h1 : y ^ (i - j) * ci / coeffJ * (coeffJ * y ^ j) = ci * y ^ i := by
       rw [hsplit]
       field_simp
@@ -217,11 +217,11 @@ private theorem mem_H_of_equal_term_valuations (𝒲 : ValuationCharData O n) {y
     rw [map_mul, heq] at h2
     exact mul_right_cancel₀ hNonzero (h2.trans (one_mul _).symm)
   obtain ⟨huH, -⟩ := 𝒲.unit _ hu
-  have hPowBound8 : y ^ (i - j) ∈ 𝒲.H := by
+  have hPowMem : y ^ (i - j) ∈ 𝒲.H := by
     have h5 : y ^ (i - j) = y ^ (i - j) * ci / coeffJ * (coeffJ * ci⁻¹) := by field_simp
     rw [h5]
     exact (𝒲.mul _ huH _ (𝒲.mul _ hj _ (𝒲.inv _ hi)).1).1
-  exact 𝒲.root y (i - j) (Nat.sub_pos_of_lt hji) ((Nat.sub_le _ _).trans hLeN2) hPowBound8
+  exact 𝒲.root y (i - j) (Nat.sub_pos_of_lt hji) ((Nat.sub_le _ _).trans hLeN2) hPowMem
 
 omit [CharZero Ω] in
 private theorem eq_zero_or_mem_of_root (𝒲 : ValuationCharData O n) (g : Polynomial Ω) (y : Ω) (hg : g ≠ 0)

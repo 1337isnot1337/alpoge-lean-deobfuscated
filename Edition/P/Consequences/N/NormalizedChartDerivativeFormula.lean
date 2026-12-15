@@ -21,7 +21,7 @@ theorem weighted_forms_normalized_chart_eq {k : Type} [Field k] {r : ℕ} {ι : 
       ∀ (D : Derivation E C C) i, ∑ a, lam i a • ω.value2 a (o j) (fun l => y (j, l)) D = n j • w D i)
     (K₀ : IntermediateField ℚ C) (hE : ∀ e : E, IsAlgebraic ℚ (algebraMap E C e))
     (h : Fin p → Derivation ℚ K₀ K₀ → K₀)
-    (hHtBound : ∀ (Δ : Derivation E C C) (D : Derivation ℚ K₀ K₀), (∀ t : K₀, Δ (t : C) = (D t : C)) →
+    (hDerivAgree : ∀ (Δ : Derivation E C C) (D : Derivation ℚ K₀ K₀), (∀ t : K₀, Δ (t : C) = (D t : C)) →
       ∀ i, w Δ i = (h i D : C))
     (j : Fin N) (b : Fin (r + 1)) (hb : y (j, b) ≠ 0) (hx : ∀ l, y (j, l) / y (j, b) ∈ K₀)
     (D : Derivation ℚ K₀ K₀) (i : Fin p) :
@@ -37,7 +37,7 @@ theorem weighted_forms_normalized_chart_eq {k : Type} [Field k] {r : ℕ} {ι : 
     intro a
     simpa [Derivation.coe_restrictScalars] using
       importedLogForms.value_eq_sum_chart_derivatives hρ (hy j).2.1 hb a (Δ.restrictScalars k)
-  rw [eq_inv_mul_iff_mul_eq₀ hn, ← hHtBound Δ D hΔ i, ← h1]
+  rw [eq_inv_mul_iff_mul_eq₀ hn, ← hDerivAgree Δ D hΔ i, ← h1]
   simp only [← hΔ, Algebra.smul_def, h2, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun a _ => by ring

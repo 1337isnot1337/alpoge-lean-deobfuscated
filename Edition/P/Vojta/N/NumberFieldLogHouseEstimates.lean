@@ -20,8 +20,7 @@ open NumberField Module
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 theorem exists_integral_generator_data : ExistsIntegralGenerator :=
-  primitive_element_data_of_auxiliary exists_generator_of_finrank_eq exists_bounded_monic_model bounded_denominator
-      power_basis_coordinate_height_bound
+  primitive_element_data_of_auxiliary exists_generator_of_finrank_eq exists_bounded_monic_model bounded_denominator power_basis_coordinate_height_bound
 
 theorem integerLogHeight_nonneg (n : ℤ) : 0 ≤ integerLogHeight n := Real.log_nonneg (le_max_left _ _)
 
@@ -126,7 +125,7 @@ theorem smallResidueRep_of_houseBounds (additionLawsExistIff : HouseBoundsStatem
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 additionLawsExistIff
   have hK : logHouse θ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.hθ
   have hΔ : integerLogHeight Δ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.discHeight3
-  have hmAux4 : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
+  have hDeltaMNe : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
   set q : Fin d → ℤ := fun a => co x a / (Δ * m) with hq
   set y : 𝓞 F := x - (m : 𝓞 F) * ∑ a : Fin d, q a • θ ^ (a : ℕ) with hy
   refine ⟨y, ⟨∑ a : Fin d, q a • θ ^ (a : ℕ), by rw [hy]; ring⟩, ?_⟩
@@ -145,34 +144,34 @@ theorem smallResidueRep_of_houseBounds (additionLawsExistIff : HouseBoundsStatem
       ring
     rw [e1, ← hT.coord x, e2, hy]
     ring
-  have hDiscNeZero : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
-  have h1 := logHouse_le_mul_add_of_ne_zero additionLawsExistIff y hDiscNeZero
+  have hDeltaNe : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
+  have h1 := logHouse_le_mul_add_of_ne_zero additionLawsExistIff y hDeltaNe
   rw [hd, logHouse_intCast additionLawsExistIff] at h1
-  have hPointwise : ∀ a ∈ (Finset.univ : Finset (Fin d)),
+  have hTermBound : ∀ a ∈ (Finset.univ : Finset (Fin d)),
       logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     intro a _
     have r1 := log_house_zsmul_le additionLawsExistIff (co x a % (Δ * m)) (θ ^ (a : ℕ))
     have r2 : integerLogHeight (co x a % (Δ * m)) ≤ integerLogHeight (Δ * m) := by
       apply integer_log_height_mono
-      have hn := Int.emod_nonneg (co x a) hmAux4
-      have hl := Int.emod_lt (co x a) hmAux4
+      have hn := Int.emod_nonneg (co x a) hDeltaMNe
+      have hl := Int.emod_lt (co x a) hDeltaMNe
       have : |co x a % (Δ * m)| ≤ |Δ * m| := by rw [abs_of_nonneg hn, ← Int.natCast_natAbs]; exact hl.le
       exact_mod_cast this
-    have hImageEq2 := logHeight_mul_le2 Δ m
-    have evalFour := log_house_pow_le5 additionLawsExistIff θ a
-    have hRAux2 : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
+    have hLogHeight := logHeight_mul_le2 Δ m
+    have hLogHouse := log_house_pow_le5 additionLawsExistIff θ a
+    have hMulLe : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (logHouse_nonneg2 additionLawsExistIff θ)
     linarith
   have hB : 0 ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     have := integerLogHeight_nonneg Δ; have := integerLogHeight_nonneg m
     have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (logHouse_nonneg2 additionLawsExistIff θ)
     linarith
-  have h2 := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hB hPointwise
+  have h2 := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hB hTermBound
   rw [← key, Finset.card_univ, Fintype.card_fin] at h2
-  have hBasicBound : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
-  have hdAux2 : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hDLe : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
+  have hDeltaBound : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hΔ (Nat.cast_nonneg d)
-  have hFinrank3 : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
   have hdLe : (d : ℝ) ≤ d * onePlusLogAbsDiscriminant F := le_mul_of_one_le_right (Nat.cast_nonneg d) hD
   nlinarith

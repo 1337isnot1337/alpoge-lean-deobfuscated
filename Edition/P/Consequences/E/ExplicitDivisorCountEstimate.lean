@@ -28,9 +28,9 @@ private lemma succ_le_mul_prime_pow_rpow {δ : ℝ} (hδ : 0 < δ) {p : ℕ} (hp
     (e + 1 : ℝ) ≤ (if p < ⌈(2 : ℝ) ^ (1 / δ)⌉₊ then max 1 (1 / ((2 : ℝ) ^ δ - 1)) else 1) *
       ((p : ℝ) ^ e) ^ δ := by
   have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p
-  have hPowBound8 : ((p : ℝ) ^ e) ^ δ = ((p : ℝ) ^ δ) ^ e := by
+  have hPowComm : ((p : ℝ) ^ e) ^ δ = ((p : ℝ) ^ δ) ^ e := by
     rw [← Real.rpow_natCast_mul hp0, ← Real.rpow_mul_natCast hp0, mul_comm]
-  rw [hPowBound8]
+  rw [hPowComm]
   split_ifs with h
   · calc (e + 1 : ℝ) ≤ max 1 (1 / ((2 : ℝ) ^ δ - 1)) * ((2 : ℝ) ^ δ) ^ e :=
           nat_add_one_le_const_mul_pow (Real.one_lt_rpow (by norm_num) hδ) e
@@ -94,10 +94,10 @@ private lemma divisor_factor_const_le_twice_succ (n : ℕ) :
   have hpos : 0 < (2 : ℝ) ^ δ - 1 := by linarith
   refine max_le (by linarith) ?_
   rw [div_le_iff₀ hpos]
-  have hProdBound : 2 * ((n : ℝ) + 1) * (δ / 2) = 1 := by
+  have hDeltaEq : 2 * ((n : ℝ) + 1) * (δ / 2) = 1 := by
     rw [hDeltaDef]
     field_simp
-  calc (1 : ℝ) = 2 * ((n : ℝ) + 1) * (δ / 2) := hProdBound.symm
+  calc (1 : ℝ) = 2 * ((n : ℝ) + 1) * (δ / 2) := hDeltaEq.symm
     _ ≤ 2 * ((n : ℝ) + 1) * ((2 : ℝ) ^ δ - 1) :=
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 

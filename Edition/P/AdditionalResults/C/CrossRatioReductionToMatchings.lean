@@ -35,9 +35,9 @@ theorem exists_polynomial_clearing_denominators (H : MvPolynomial (Fin m) ℤ) :
   induction H using MvPolynomial.induction_on with
   | C a => exact ⟨C a, 0, fun K _ y _ => by simp⟩
   | add p q hp hq =>
-    obtain ⟨Idx2, N₁, h₁⟩ := hp
-    obtain ⟨xSecond, N₂, h₂⟩ := hq
-    refine ⟨Idx2 * den m ^ N₂ + xSecond * den m ^ N₁, N₁ + N₂, fun K _ y hy => ?_⟩
+    obtain ⟨numP, N₁, h₁⟩ := hp
+    obtain ⟨numQ, N₂, h₂⟩ := hq
+    refine ⟨numP * den m ^ N₂ + numQ * den m ^ N₁, N₁ + N₂, fun K _ y hy => ?_⟩
     simp only [map_add, map_mul, map_pow, h₁ K y hy, h₂ K y hy]
     ring
   | mul_X p k hp =>
@@ -61,7 +61,7 @@ theorem exists_nonzero_polynomial_preserving_ne_zero {H : MvPolynomial (Fin m) �
   · obtain ⟨K, _, ι, hinj⟩ : ∃ (K : Type) (_ : Field K) (ι : MvPolynomial (Fin m) ℤ →+* K), Function.Injective ι :=
       ⟨FractionRing (MvPolynomial (Fin m) ℤ), inferInstance, algebraMap _ _, IsFractionRing.injective _ _⟩
     have hι : ∀ p, p ≠ 0 → ι p ≠ 0 := fun p hp h => hp (hinj (h.trans (map_zero _).symm))
-    have hRealization : ∀ p, aeval (fun k => ι (X k)) p = ι p := fun p => by
+    have hAevalEq : ∀ p, aeval (fun k => ι (X k)) p = ι p := fun p => by
       induction p using MvPolynomial.induction_on with
       | C a => simp
       | add p q hp hq => simp [hp, hq]
@@ -73,23 +73,23 @@ theorem exists_nonzero_polynomial_preserving_ne_zero {H : MvPolynomial (Fin m) �
       rw [← map_ofNat ι 2]
       exact hι _ two_ne_zero
     let y : Fin (m + 3) → K := Fin.cons 0 (Fin.cons 2 (Fin.cons 1 fun k => 2 / (ι (X k) + 1)))
-    have hyPos : y 0 = 0 := rfl
-    have one_le_y : y 1 = 2 := rfl
+    have hy0 : y 0 = 0 := rfl
+    have hy1 : y 1 = 2 := rfl
     have y2 : y 2 = 1 := rfl
-    have hCubeAux : ∀ k, y (linear_combination_not_torsion k) = 2 / (ι (X k) + 1) := fun k => rfl
+    have hyFormula : ∀ k, y (linear_combination_not_torsion k) = 2 / (ι (X k) + 1) := fun k => rfl
     have h12 : (1 : K) - 2 = -1 := by ring
     have hden : aeval y (den m) ≠ 0 := by
       rw [aeval_den]
       refine prod_ne_zero_iff.2 fun k _ => ?_
-      rw [hyPos, one_le_y, y2, hCubeAux, sub_zero, h12]
+      rw [hy0, hy1, y2, hyFormula, sub_zero, h12]
       exact mul_ne_zero (div_ne_zero h2 (h1 k)) (neg_ne_zero.2 one_ne_zero)
     have hc : (fun k => cross_ratio y (linear_combination_not_torsion k)) = fun k => ι (X k) := funext fun k => by
       have := h1 k
-      rw [cross_ratio, hyPos, one_le_y, y2, hCubeAux, sub_zero, sub_zero, h12]
+      rw [cross_ratio, hy0, hy1, y2, hyFormula, sub_zero, sub_zero, h12]
       field_simp
       ring
     have := h K y hden
-    rw [h0, map_zero, hc, hRealization] at this
+    rw [h0, map_zero, hc, hAevalEq] at this
     exact mul_ne_zero (pow_ne_zero _ hden) (hι H hH) this.symm
   · rw [h K y] at hΘ
     · exact right_ne_zero_of_mul hΘ
@@ -118,21 +118,21 @@ theorem matching_bound_of_distance_bound (hT : ∀ m, CrossRatioDistanceBound m)
   obtain ⟨m, hm⟩ : ∃ m, r + r = m + 3 := ⟨r + r - 3, by omega⟩
   let τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3) := finSumFinEquiv.trans (finCongr hm)
   obtain ⟨H, B, hH, hT⟩ := hT m
-  obtain ⟨Θ, hThetaPos, hΘ⟩ := exists_nonzero_polynomial_preserving_ne_zero hH
+  obtain ⟨Θ, hThetaNe, hΘ⟩ := exists_nonzero_polynomial_preserving_ne_zero hH
   refine ⟨rename τ₁.symm Θ, 2 * ((B + 32 * r ^ 4) * 2 ^ B), B,
-    fun h => hThetaPos (rename_injective _ τ₁.symm.injective (h.trans (map_zero _).symm)), fun K _ _ y hy hyBound3 => ?_⟩
-  rw [aeval_rename] at hyBound3
+    fun h => hThetaNe (rename_injective _ τ₁.symm.injective (h.trans (map_zero _).symm)), fun K _ _ y hy hEvalZero => ?_⟩
+  rw [aeval_rename] at hEvalZero
   have hy' := hy.comp τ₁.symm.injective
   let e : Equiv.Perm (Fin r ⊕ Fin r) ≃ (Fin r ⊕ Fin r ≃ Fin (m + 3)) := Equiv.equivCongr (Equiv.refl _) τ₁
   have hM : pairedDifferenceProduct y = matchingProduct (y ∘ τ₁.symm) ∘ e := funext fun σ => by simp [pairedDifferenceProduct, matchingProduct, e]
-  have hHReal : blockVandermondeProduct y = halfVandermondeProduct (y ∘ τ₁.symm) ∘ e := funext fun σ => by simp [blockVandermondeProduct, halfVandermondeProduct, e]
-  rw [hM, hHReal, logHeight_comp_equiv, logHeight_comp_equiv]
+  have hBlockEq : blockVandermondeProduct y = halfVandermondeProduct (y ∘ τ₁.symm) ∘ e := funext fun σ => by simp [blockVandermondeProduct, halfVandermondeProduct, e]
+  rw [hM, hBlockEq, logHeight_comp_equiv, logHeight_comp_equiv]
   obtain ⟨a, b, ha, hb, h1⟩ := exists_place_choices hy' (by omega) τ₁
-  have h2 := hT K _ crossRatio_zero crossRatio_one (crossRatio_two hy') (hΘ K _ hy' hyBound3) a b ha hb
+  have h2 := hT K _ crossRatio_zero crossRatio_one (crossRatio_two hy') (hΘ K _ hy' hEvalZero) a b ha hb
   have h3 := sum_le_card_nsmul univ _ _ fun k _ => crossRatio_height_le hy' (by omega) τ₁ k
   rw [card_univ, Fintype.card_fin, nsmul_eq_mul] at h3
-  have hMBound := logHeight_nonneg (matchingProduct (r := r) (y ∘ τ₁.symm))
-  have hHNonneg := logHeight_nonneg (halfVandermondeProduct (r := r) (y ∘ τ₁.symm))
+  have hLogHeightNonneg := logHeight_nonneg (matchingProduct (r := r) (y ∘ τ₁.symm))
+  have hHalfLogNonneg := logHeight_nonneg (halfVandermondeProduct (r := r) (y ∘ τ₁.symm))
   have hℓ : 0 ≤ log |(discr K : ℝ)| / finrank ℚ K :=
     div_nonneg (log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero K))) (Nat.cast_nonneg _)
   have h4 := log_error_bound (B := B) (C := 32 * r ^ 4) (Module.finrank_pos (R := ℚ) (M := K)) (by positivity) hℓ
@@ -145,22 +145,22 @@ theorem matching_bound_of_distance_bound (hT : ∀ m, CrossRatioDistanceBound m)
   rw [mul_assoc 2, mul_assoc 2]
   generalize ((B : ℝ) + 32 * r ^ 4) * 2 ^ B * log (2 * finrank ℚ K) ^ B * (1 + log |(discr K : ℝ)| / finrank ℚ K) = E at h4 ⊢
   generalize (B : ℝ) * ((1 + log (finrank ℚ K)) ^ B + log |(discr K : ℝ)| / finrank ℚ K) = E₀ at h2 h4
-  generalize logHeight (matchingProduct (r := r) (y ∘ τ₁.symm)) = M at h1 h5 hMBound ⊢
-  generalize logHeight (halfVandermondeProduct (r := r) (y ∘ τ₁.symm)) = Y at h1 hHNonneg ⊢
+  generalize logHeight (matchingProduct (r := r) (y ∘ τ₁.symm)) = M at h1 h5 hLogHeightNonneg ⊢
+  generalize logHeight (halfVandermondeProduct (r := r) (y ∘ τ₁.symm)) = Y at h1 hHalfLogNonneg ⊢
   generalize (finrank ℚ K : ℝ) = d at h1 h2 hd ⊢
   have hC : (0 : ℝ) ≤ d * (32 * r ^ 4) := by positivity
   have hMulLe67 : truncatedDistanceSum (cross_ratio (y ∘ τ₁.symm)) a b ≤ M / 2 + d * E₀ := by linarith
   have h7 := mul_le_mul_of_nonneg_left hMulLe67 (show (0 : ℝ) ≤ r - 1 by linarith)
-  have hAuxBound := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 hd.le) (show (0 : ℝ) ≤ r - 1 by linarith)
-  have hGrowth : 6 * Y ≤ (r - 1) * (13 / (2 * r) * Y) := by
+  have hMulLe := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 hd.le) (show (0 : ℝ) ≤ r - 1 by linarith)
+  have hSixY : 6 * Y ≤ (r - 1) * (13 / (2 * r) * Y) := by
     rw [← mul_assoc]
-    refine mul_le_mul_of_nonneg_right ?_ hHNonneg
+    refine mul_le_mul_of_nonneg_right ?_ hHalfLogNonneg
     rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
     linarith
-  have hAux2 := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ r - 1 by linarith) hC
-  have hEleven : M ≤ 13 / (2 * r) * Y + 2 * E * d :=
+  have hMulC := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ r - 1 by linarith) hC
+  have hMBound2 : M ≤ 13 / (2 * r) * Y + 2 * E * d :=
     le_of_mul_le_mul_left (a := (r : ℝ) - 1) (by linarith) (by linarith)
   rw [div_le_iff₀ hd, add_mul, mul_assoc, div_mul_cancel₀ _ hd.ne']
-  exact hEleven
+  exact hMBound2
 
 end TwoEmbeddingInterpolation.SchemeSetting2

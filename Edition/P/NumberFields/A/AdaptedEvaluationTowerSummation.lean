@@ -102,7 +102,7 @@ theorem tower_error_le (R : ℕ) : (2 * R : ℕ) * (5 * sizeLogCost (4 * R + 1))
 end AdaptedEvalTowerInequality
 
 open AdaptedEvalTowerInequality in
-theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality) (hVolumeUpper : EvalVolumeUpperBound) (hSumAux : DegreeIndexWeightSum) :
+theorem tower_bound_of_step_volume_and_sum (hBase90 : AdaptedEvalStepInequality) (hVolumeUpper : EvalVolumeUpperBound) (hZeroDefect : DegreeIndexWeightSum) :
     AdaptedEvalTowerInequality := by
   intro A k E p 𝔓 hc hp hd
   have int := supportFiltration_eval_boundedBy E hp
@@ -120,7 +120,7 @@ theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality)
           (b j + A.indexWeight (y.step ((E.degree2 : ℝ) - j))) :=
     Finset.sum_le_sum fun j hj => by
       have hj := Finset.mem_range.1 hj
-      linarith [hEnergy A E p 𝔓 j hc hp hd, hVolumeUpper A E p j hc hp hj,
+      linarith [hBase90 A E p 𝔓 j hc hp hd, hVolumeUpper A E p j hc hp hj,
         sizeLogCost_mono (show 2 * j + 1 ≤ 4 * E.degree2 + 1 by omega)]
   have hSumEqLogSum : ∑ j ∈ Finset.range (2 * E.degree2), b j = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y
       ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) := by
@@ -130,7 +130,7 @@ theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality)
     rw [local_b_eq_sum_height ℓ int ((A.bracket2 ℓ).center_properties _ 0).2.1, ← Finset.mul_sum,
       sum_Ioc_eq_sum_range_reverse _ fun a => A.B.localHeight ℓ (y.step a) _]
   have height : ∑ j ∈ Finset.range (2 * E.degree2), A.indexWeight (y.step ((E.degree2 : ℝ) - j)) = -A.D y := by
-    rw [hSumAux A y E.degree2 fin int, neg_neg, sum_Ioc_eq_sum_range_reverse _ fun a => A.indexWeight (y.step a)]
+    rw [hZeroDefect A y E.degree2 fin int, neg_neg, sum_Ioc_eq_sum_range_reverse _ fun a => A.indexWeight (y.step a)]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib _ fun _ => 5 * sizeLogCost _, ← Finset.mul_sum,
     ← Finset.sum_mul] at steps
   rw [Finset.sum_range_sub fun j => A.dg.deg (E.product_le_sections j), hBasic, sum_rank_steps_eq int, hSumEqLogSum, height,

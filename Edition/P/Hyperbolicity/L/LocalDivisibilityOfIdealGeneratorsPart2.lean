@@ -36,7 +36,7 @@ theorem regular_dividing_generator_basicOpen {π : X' ⟶ X} {J : X.IdealSheafDa
     rw [hres]
     rfl
   have hu : IsUnit (res.hom v) := X'.toRingedSpace.isUnit_res_basicOpen v
-  have hResult3 : res.hom f ∈ nonZeroDivisors Γ(X', X'.basicOpen v) := by
+  have hNonZeroDiv : res.hom f ∈ nonZeroDivisors Γ(X', X'.basicOpen v) := by
     have := W₀.2.isLocalization_basicOpen v
     exact IsLocalization.nonZeroDivisors_le_comap (Submonoid.powers v) Γ(X', X'.basicOpen v) hf
   have hDivisibleByF : ∀ m, ∃ s : Γ(X', W₀), chartHom2.hom (am m) = s * f := by
@@ -52,7 +52,7 @@ theorem regular_dividing_generator_basicOpen {π : X' ⟶ X} {J : X.IdealSheafDa
     rw [hθ, hWitness, map_mul]
   refine ⟨?_, fun m => ?_⟩
   · rw [hl]
-    exact mul_mem hu.mem_nonZeroDivisors hResult3
+    exact mul_mem hu.mem_nonZeroDivisors hNonZeroDiv
   · rw [hl, hu.mul_left_dvd]
     obtain ⟨s, hs⟩ := hDivisibleByF m
     rw [hθ, hs, map_mul]
@@ -64,15 +64,15 @@ theorem exists_regular_dividing_generator {π : X' ⟶ X} {J : X.IdealSheafData}
     (hx : x' ∈ π ⁻¹ᵁ (ι ''ᵁ ⊤)) :
     ∃ (l : Fin n) (W : X'.Opens) (_ : IsAffineOpen W) (hW : W ≤ π ⁻¹ᵁ (ι ''ᵁ ⊤)),
       x' ∈ W ∧ IsRegularDividingGenerator π ι am l W hW ∧ am l ≠ 0 := by
-  obtain ⟨W₀, f, hW0Affine, hWLe16, hf, hIdealSpan3⟩ := exists_principal_affine_inside hπ.1 hx
+  obtain ⟨W₀, f, hW0Le, hWLe16, hf, hIdealSpan3⟩ := exists_principal_affine_inside hπ.1 hx
   set chartHom2 := chartPullbackToSections π ι W₀.1 hWLe16 with hθ₀
-  have hMemIdeal : ∀ m, chartHom2.hom (am m) ∈ (J.comap π).ideal W₀ := by
+  have hImageMem : ∀ m, chartHom2.hom (am m) ∈ (J.comap π).ideal W₀ := by
     intro m
     rw [comap_ideal_eq_map_chart_hom J π ι W₀ hWLe16, hIndexJ]
     exact Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨m, rfl⟩)
   have hDivisibleByF : ∀ m, ∃ s : Γ(X', W₀), chartHom2.hom (am m) = s * f := by
     intro m
-    have hmem := hMemIdeal m
+    have hmem := hImageMem m
     rw [hIdealSpan3, Ideal.mem_span_singleton'] at hmem
     obtain ⟨s, hs⟩ := hmem
     exact ⟨s, hs.symm⟩
@@ -89,26 +89,26 @@ theorem exists_regular_dividing_generator {π : X' ⟶ X} {J : X.IdealSheafData}
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [Function.comp_apply, mul_assoc]
     exact congrArg (r m * ·) (hs m).symm
-  have hBase4 : ∑ m, r m * s m = 1 :=
+  have hSumOne : ∑ m, r m * s m = 1 :=
     (mem_nonZeroDivisors_iff_right.mp hf) _ (by rw [sub_mul, hsum, sub_self]) |> sub_eq_zero.mp
-  have hSpan : Ideal.span (Set.range s) = ⊤ := by
-    rw [Ideal.eq_top_iff_one, ← hBase4]
+  have hSpanTop : Ideal.span (Set.range s) = ⊤ := by
+    rw [Ideal.eq_top_iff_one, ← hSumOne]
     exact Ideal.sum_mem _ fun m _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨m, rfl⟩)
-  have hcov := iSup_basicOpen_of_span_eq_top W₀.1 (Set.range s) hSpan
-  rw [← hcov] at hW0Affine
-  simp only [TopologicalSpace.Opens.mem_iSup, Set.mem_range] at hW0Affine
-  obtain ⟨_, ⟨l, rfl⟩, hxl⟩ := hW0Affine
+  have hcov := iSup_basicOpen_of_span_eq_top W₀.1 (Set.range s) hSpanTop
+  rw [← hcov] at hW0Le
+  simp only [TopologicalSpace.Opens.mem_iSup, Set.mem_range] at hW0Le
+  obtain ⟨_, ⟨l, rfl⟩, hxl⟩ := hW0Le
   have hN := regular_dividing_generator_basicOpen hIndexJ W₀ hWLe16 f hf hIdealSpan3 l (s l) (hs l)
   refine ⟨l, X'.basicOpen (s l), W₀.2.basicOpen (s l), _, hxl, hN, fun h0 => ?_⟩
-  have hAtZero := hN.1
-  rw [h0, map_zero] at hAtZero
+  have hNFirst := hN.1
+  rw [h0, map_zero] at hNFirst
   have hsub : Subsingleton Γ(X', X'.basicOpen (s l)) := by
     refine ⟨fun a b => ?_⟩
-    have ha := (mem_nonZeroDivisors_iff_right.mp hAtZero) a (mul_zero a)
-    have hb := (mem_nonZeroDivisors_iff_right.mp hAtZero) b (mul_zero b)
+    have ha := (mem_nonZeroDivisors_iff_right.mp hNFirst) a (mul_zero a)
+    have hb := (mem_nonZeroDivisors_iff_right.mp hNFirst) b (mul_zero b)
     rw [ha, hb]
-  have hAux2 : (1 : Γ(X', X'.basicOpen (s l))) = 0 := Subsingleton.elim _ _
-  have := congrArg (X'.presheaf.germ (X'.basicOpen (s l)) x' hxl).hom hAux2
+  have hOneZero : (1 : Γ(X', X'.basicOpen (s l))) = 0 := Subsingleton.elim _ _
+  have := congrArg (X'.presheaf.germ (X'.basicOpen (s l)) x' hxl).hom hOneZero
   rw [map_one, map_zero] at this
   exact one_ne_zero this
 

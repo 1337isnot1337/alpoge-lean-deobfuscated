@@ -8,7 +8,7 @@ public import P.Arithmetic.W.WeightedModularAlgebraGaloisCriteria
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 namespace CosetProductInvariance
 
@@ -42,7 +42,7 @@ theorem coset_product_invariance : CosetProductInvariance := by
   classical
   have := Fintype.ofFinite (G ⧸ H)
   let I : G ⧸ H → Ideal B := fun q => RingHom.ker ((φ : B →+* ℂ).comp (MulSemiringAction.toRingHom G B q.out))
-  have hMemIdeal : ∀ q b, b ∈ I q ↔ φ (q.out • b) = 0 := fun q b => by
+  have hMemI : ∀ q b, b ∈ I q ↔ φ (q.out • b) = 0 := fun q b => by
     simp [I, RingHom.mem_ker]
   have hcover : (RingHom.ker (ψ : B →+* ℂ) : Set B) ⊆
       ⋃ q ∈ ((Finset.univ : Finset (G ⧸ H)) : Set (G ⧸ H)), (I q : Set B) := by
@@ -55,14 +55,14 @@ theorem coset_product_invariance : CosetProductInvariance := by
       rw [← map_prod, hinv _ (fun g => smul_prod_coset_reps hH g b), hψ]
     obtain ⟨q, -, hq⟩ := Finset.prod_eq_zero_iff.mp hφ
     simp only [Finset.coe_univ, Set.mem_univ, Set.iUnion_true, Set.mem_iUnion, SetLike.mem_coe]
-    exact ⟨q, (hMemIdeal q b).mpr hq⟩
+    exact ⟨q, (hMemI q b).mpr hq⟩
   obtain ⟨q, -, hle⟩ := (Ideal.subset_union_prime (QuotientGroup.mk 1) (QuotientGroup.mk 1)
     (fun q _ _ _ => RingHom.ker_isPrime _)).mp hcover
   refine ⟨q.out, fun b => ?_⟩
   have hk : b - algebraMap ℂ B (ψ b) ∈ RingHom.ker (ψ : B →+* ℂ) := by
     simp [RingHom.mem_ker]
-  have h0 := (hMemIdeal q _).mp (hle hk)
+  have h0 := (hMemI q _).mp (hle hk)
   rwa [smul_sub, _root_.smul_algebraMap, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
     sub_eq_zero] at h0
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

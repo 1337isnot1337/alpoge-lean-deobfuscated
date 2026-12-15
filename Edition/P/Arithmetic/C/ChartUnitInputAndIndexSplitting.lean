@@ -21,8 +21,8 @@ theorem IntegerPolynomial.sum_Ico_neg_eq_range_add {k : Type} [Field k] (N : ℕ
       (fun l hl => ⟨l.toNat, ?_, ?_⟩) fun _ _ => rfl).symm <;> simp at hl ⊢ <;> omega
 
 theorem chart_unit_input : ChartUnitInput := by
-  intro fl mem_roots_map_of_eval_eq_zero shiftedVertexProduct k A B _ _ _ Y s T T' D N hs hT hT'
-  obtain ⟨low, add, weightedSupport⟩ := shiftedVertexProduct k A B Y
+  intro fl hFiniteData hBlockLaws k A B _ _ _ Y s T T' D N hs hT hT'
+  obtain ⟨low, add, hBlockAux⟩ := hBlockLaws k A B Y
   have out : ∀ {U}, Y.HasBoundedShift U D N → ∀ y ∉ D ×ˢ Finset.range N, ∀ f, Y.G y.1 0 f → Y.c y.1 (negativeSucc y.2) (U f) = 0 :=
     fun hU y hy f hf => by
       by_cases c : y.1 ∈ D
@@ -33,9 +33,9 @@ theorem chart_unit_input : ChartUnitInput := by
       .equiv (Finsupp.supportedEquivFinsupp _).symm
     Submodule.finiteDimensional_of_le (S₂ := Finsupp.supported k k ↑(D ×ˢ Finset.range N)) (by
       rintro _ ⟨f, rfl⟩
-      exact (Finsupp.mem_supported' _ _).2 fun y hy => sub_eq_zero.2 ((weightedSupport U D N hU).2.2.2 f _ _ (out hU y hy)))
-  obtain ⟨r1, r2, hImageEq2, -⟩ := mem_roots_map_of_eval_eq_zero k A _ Y.coordinateForm s T T' _ _ hs (fin hT) (fin hT')
-  refine ⟨by rw [Scheme2.localContribution2, add, hImageEq2]; rfl, ?_⟩
+      exact (Finsupp.mem_supported' _ _).2 fun y hy => sub_eq_zero.2 ((hBlockAux U D N hU).2.2.2 f _ _ (out hU y hy)))
+  obtain ⟨r1, r2, hRadiusData, -⟩ := hFiniteData k A _ Y.coordinateForm s T T' _ _ hs (fin hT) (fin hT')
+  refine ⟨by rw [Scheme2.localContribution2, add, hRadiusData]; rfl, ?_⟩
   have one : ∀ (U : End k A) x y,
       Y.blockDiagonalEndomorphism U (.single x 1) y = if y.1 = x.1 then Y.m U x.1 (negativeSucc y.2) (negativeSucc x.2) else 0 := fun U x y => by
     rw [Scheme2.blockDiagonalEndomorphism, Finsupp.linearCombination_single, one_smul, Finsupp.filter_apply]
@@ -65,7 +65,7 @@ theorem chart_unit_input : ChartUnitInput := by
     · simp
   have sub : Y.blockDiagonalEndomorphism (T * T' - T' * T) = Y.blockDiagonalEndomorphism (T * T') - Y.blockDiagonalEndomorphism (T' * T) := by
     rw [eq_sub_iff_add_eq, ← add, sub_add_cancel]
-  have partitionEntropy : ∀ x y, (Y.blockDiagonalEndomorphism T * Y.blockDiagonalEndomorphism T' - Y.blockDiagonalEndomorphism T' * Y.blockDiagonalEndomorphism T - Y.blockDiagonalEndomorphism (T * T' - T' * T)) (.single x 1) y =
+  have hCommutatorEntry : ∀ x y, (Y.blockDiagonalEndomorphism T * Y.blockDiagonalEndomorphism T' - Y.blockDiagonalEndomorphism T' * Y.blockDiagonalEndomorphism T - Y.blockDiagonalEndomorphism (T * T' - T' * T)) (.single x 1) y =
       if y.1 = x.1 then ∑ l ∈ Finset.range N, (Y.m T' x.1 (negativeSucc y.2) l * Y.m T x.1 l (negativeSucc x.2) -
         Y.m T x.1 (negativeSucc y.2) l * Y.m T' x.1 l (negativeSucc x.2)) else 0 := fun x y => by
     simp only [sub, LinearMap.sub_apply, End.mul_apply, Finsupp.sub_apply, two hT, two hT', Finset.sum_sub_distrib]
@@ -79,12 +79,12 @@ theorem chart_unit_input : ChartUnitInput := by
       | zero => simp
       | add v w h h' => rw [map_add, Finsupp.add_apply, h, h', add_zero]
       | single x a =>
-        rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, partitionEntropy]
+        rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, hCommutatorEntry]
         split_ifs with h
         · have g : ∀ l : ℕ, Y.G y.1 0 (Y.t y.1 l) := fun l j hj => by rw [Y.dual, if_neg (by omega)]
           simp [← h, Scheme2.m, out hT y c _ (g _), out hT' y c _ (g _)]
         · simp
-  rw [Scheme2.localContribution2, (mem_roots_map_of_eval_eq_zero k A _ Y.coordinateForm s _ _ _ _ hs r2 r2).2.2.2 _ f1, r1, zero_add, f2, Finset.sum_product]
-  simp only [partitionEntropy, if_true]
+  rw [Scheme2.localContribution2, (hFiniteData k A _ Y.coordinateForm s _ _ _ _ hs r2 r2).2.2.2 _ f1, r1, zero_add, f2, Finset.sum_product]
+  simp only [hCommutatorEntry, if_true]
 
 end ArithmeticCore.ValuedFunctionFields.Conjugation

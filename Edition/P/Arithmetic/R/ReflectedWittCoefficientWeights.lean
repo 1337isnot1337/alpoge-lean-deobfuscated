@@ -170,7 +170,7 @@ private theorem reflected_monomial_weight_bound (τ : ι → ℝ) (t₀ γ : ℝ
   swap
   · simp
   subst hjProp
-  have hJLe6 : (j : ℝ) < p := Nat.cast_lt.2 hj
+  have hJLtP : (j : ℝ) < p := Nat.cast_lt.2 hj
   have hWeightShift3 := index_weight_linear_combination (p := p) (ω := Sum.elim τ fun e => e.elim 0 fun _ => c * t₀)
     (ω₁ := Sum.elim τ fun e => e.elim 0 fun _ => -(2 * 0 + c * t₀)) (ω₂ := relationWeight (κ := κ))
     1 (2 * c * t₀) (by rintro (l | _ | b) <;> simp [relationWeight]; ring) m
@@ -200,11 +200,11 @@ end PolynomialShiftData
 open PolynomialShiftData
 
 theorem reflection_weight_of_shift : ReflectionWeightFromShift := by
-  intro hcf hSwap ι κ _ _ c p _ S K _ _ τ t₀ γ ht₀ hτ A hA
+  intro hcf hcfAux ι κ _ _ c p _ S K _ _ τ t₀ γ ht₀ hτ A hA
   have hΔ := ((hcf p K ι S.Δ).1 c τ t₀ S.hDeltaDegree2 ht₀ fun l => (hτ l).2).1
   have hρ := fun b => ((hcf p K ι (S.ρ b)).1 c τ t₀ (S.hRhoDegree2 b) ht₀ fun l => (hτ l).2).1
-  have h₁ := hSwap ι κ c p S K τ t₀ 0 γ ht₀ le_rfl hτ A hA
-  have h₂ := hSwap ι κ c p S K 0 0 1 0 le_rfl zero_le_one (fun _ => ⟨le_rfl, le_rfl⟩) A
+  have h₁ := hcfAux ι κ c p S K τ t₀ 0 γ ht₀ le_rfl hτ A hA
+  have h₂ := hcfAux ι κ c p S K 0 0 1 0 le_rfl zero_le_one (fun _ => ⟨le_rfl, le_rfl⟩) A
     (mem_weightAtMost_iff.2 fun a _ => (index_weight_zero3 a).le)
   rw [clearedShiftSum, ← support_sum_monomial_coeff (S.shift K A), map_sum]
   refine Submodule.sum_mem _ fun j hj => Finset.sum_induction _
@@ -215,9 +215,9 @@ theorem reflection_weight_of_shift : ReflectionWeightFromShift := by
       rw [Polynomial.coeff_add, Polynomial.reflect_add, Polynomial.eval_add]
       exact add_mem hF hF')
     (by simp) fun m hm => ?_
-  have hMon : monomial m ((S.shift K A).coeff m) = (S.shift K A).coeff m • monomial m 1 := by
+  have hMonomialSmul : monomial m ((S.shift K A).coeff m) = (S.shift K A).coeff m • monomial m 1 := by
     rw [smul_monomial, smul_eq_mul, mul_one]
-  rw [hMon, map_smul, Polynomial.coeff_smul, Algebra.smul_def, Polynomial.algebraMap_apply,
+  rw [hMonomialSmul, map_smul, Polynomial.coeff_smul, Algebra.smul_def, Polynomial.algebraMap_apply,
     Polynomial.reflect_C_mul, Polynomial.eval_mul, Polynomial.eval_C, ← Algebra.smul_def]
   exact Submodule.smul_mem _ _ (reflected_monomial_weight_bound S K τ t₀ γ ht₀ hΔ hρ m
     (mem_weightAtMost_iff.1 h₁ m hm) (mem_weightAtMost_iff.1 h₂ m hm) (Finset.mem_range.1 hj))

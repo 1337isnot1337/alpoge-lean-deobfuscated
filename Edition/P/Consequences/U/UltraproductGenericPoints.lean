@@ -21,10 +21,10 @@ private theorem aeval_smul_of_isHomogeneous {R T σ : Type} [CommSemiring R] [Co
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 theorem aeval_rep_eq_zero_iff_of_isHomogeneous {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] {P : S.G.RationalPoint2 L} {x}
@@ -43,9 +43,9 @@ theorem exists_ultrafilter_of_dominated {K : Type} [Field K] [Algebra S.k K] [Al
       univ_sets := ⟨1, 0, isHomogeneous_one _ _, by simp, Set.subset_univ _⟩
       sets_of_superset := fun ⟨q, e, hq, hP, hB⟩ hBC => ⟨q, e, hq, hP, hB.trans hBC⟩
       inter_sets := fun ⟨q, e, hq, hP, hB⟩ ⟨q', e', hq', hP', hB'⟩ =>
-        ⟨q * q', e + e', hq.mul hq', by rw [map_mul]; exact mul_ne_zero hP hP', fun p ⟨hpAux2, hp⟩ => by
+        ⟨q * q', e + e', hq.mul hq', by rw [map_mul]; exact mul_ne_zero hP hP', fun p ⟨hpLeft, hp⟩ => by
           simp only [Set.mem_setOf_eq, map_mul, ne_eq, mul_eq_zero, not_or] at hp
-          exact ⟨hB ⟨hpAux2, hp.1⟩, hB' ⟨hpAux2, hp.2⟩⟩⟩ }
+          exact ⟨hB ⟨hpLeft, hp.1⟩, hB' ⟨hpLeft, hp.2⟩⟩⟩ }
   have hF : F.NeBot := by
     refine ⟨fun hbot => ?_⟩
     obtain ⟨q, e, hq, hP, hB⟩ : (∅ : Set (S.G.RationalPoint2 S.E)) ∈ F := hbot ▸ Filter.mem_bot
@@ -65,11 +65,11 @@ theorem aeval_ultraproduct_eq_zero_iff {I : Type} (𝒰 : Ultrafilter I) {L : Ty
   let X : Fin (S.r + 1) → I → S.E := fun l i => (t i).1.rep l
   have hX : (γ t).Has2 fun l => g (X l) :=
     hγ t (fun i => (t i).1.rep) (Filter.Eventually.of_forall fun i => importedLogForms.RationalPoint2.has_rep _)
-  have hRealization : ∀ i, aeval X q i = aeval (t i).1.rep q := fun i => by
+  have hAevalEq : ∀ i, aeval X q i = aeval (t i).1.rep q := fun i => by
     rw [show aeval X q i = Pi.evalAlgHom S.E (fun _ : I => S.E) i (aeval X q) from rfl, ← AlgHom.comp_apply,
       comp_aeval]
     rfl
   rw [aeval_rep_eq_zero_iff_of_isHomogeneous S hX hq, ← comp_aeval, AlgHom.comp_apply, hg]
-  simp only [hRealization]
+  simp only [hAevalEq]
 
 end ArithmeticResults.LogCotangent2.ArithmeticPeriodReduction

@@ -66,16 +66,16 @@ private theorem exists_quadratic_of_line_or_circle {Γ : Set (EuclideanSpace ℝ
       simp [this]
 
 theorem derive_vanishing_poly_of_count : PlaneCardinalityBoundReduction := by
-  intro G G' hG hCount g S p hp
-  rcases hCount g S p hp with ⟨Γ, hΓ, hoff⟩ | hS
-  · obtain ⟨Q, hQ, hDegBound2, hQVanish⟩ := exists_quadratic_of_line_or_circle hΓ
-    obtain ⟨P, hP, hPdeg, hPolySpec5⟩ := exists_vanishing_poly_of_encard_le (n := 4) hoff
+  intro G G' hG hDichotomy g S p hp
+  rcases hDichotomy g S p hp with ⟨Γ, hΓ, hoff⟩ | hS
+  · obtain ⟨Q, hQ, hQDeg, hQVanish⟩ := exists_quadratic_of_line_or_circle hΓ
+    obtain ⟨P, hP, hPdeg, hPVanish⟩ := exists_vanishing_poly_of_encard_le (n := 4) hoff
     have h₆ : 6 ≤ G' g := hG.le ((hG.1.thousand_le_iterate g).trans' (by norm_num)) (by norm_num)
     refine ⟨Q * P, mul_ne_zero hQ hP, (totalDegree_mul _ _).trans (by omega), fun z hz => ?_⟩
-    by_cases hZSpec13 : z ∈ Γ
-    · simp [hQVanish z hZSpec13]
-    · simp [hPolySpec5 z ⟨hz, hZSpec13⟩]
-  · obtain ⟨P, hP, hPdeg, hPIn⟩ := exists_vanishing_poly_of_encard_le hS
-    exact ⟨P, hP, hPdeg.trans (hG.le (i := 1) le_rfl (by norm_num)), hPIn⟩
+    by_cases hzMem45 : z ∈ Γ
+    · simp [hQVanish z hzMem45]
+    · simp [hPVanish z ⟨hz, hzMem45⟩]
+  · obtain ⟨P, hP, hPdeg, hPVanish2⟩ := exists_vanishing_poly_of_encard_le hS
+    exact ⟨P, hP, hPdeg.trans (hG.le (i := 1) le_rfl (by norm_num)), hPVanish2⟩
 
 end ArithmeticResults.HomogeneousMap

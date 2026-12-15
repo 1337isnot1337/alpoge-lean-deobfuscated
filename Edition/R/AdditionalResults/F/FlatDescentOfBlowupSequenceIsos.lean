@@ -28,7 +28,7 @@ private theorem flat_of_isPullback {X₁ X₂ X₃ X₄ : Scheme.{u}} {p : X₁ 
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (P := @AlgebraicGeometry.Flat) sq.flip hh
 
-private theorem surjective_of_pullback {X₁ X₂ X₃ X₄ : Scheme.{u}} {p : X₁ ⟶ X₂} {q : X₁ ⟶ X₃}
+private theorem surjective_fst_of_is_pullback2 {X₁ X₂ X₃ X₄ : Scheme.{u}} {p : X₁ ⟶ X₂} {q : X₁ ⟶ X₃}
     {f : X₂ ⟶ X₄} {h : X₃ ⟶ X₄} (sq : IsPullback p q f h)
     (hh : AlgebraicGeometry.Surjective h) : AlgebraicGeometry.Surjective p :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -36,7 +36,7 @@ private theorem surjective_of_pullback {X₁ X₂ X₃ X₄ : Scheme.{u}} {p : X
 
 theorem flat_surjective_of_sequencePullback (g : W ⟶ Y) [AlgebraicGeometry.Flat g]
     [AlgebraicGeometry.Surjective g] (t : BlowupSequence2 W) (s : BlowupSequence2 Y) (L : ℕ)
-    (γ : ∀ i : ℕ, i ≤ L → (t.modelOver i ⟶ s.modelOver i))
+    (γ : ∀ i : ℕ, i ≤ L → (t.obj2 i ⟶ s.obj2 i))
     (hResidualZero : γ 0 (Nat.zero_le _) ≫ s.isoZero.hom = t.isoZero.hom ≫ g)
     (hsq : ∀ i : ℕ, ∀ hi : i < L,
       IsPullback (γ (i + 1) hi) (t.stepMap2 i) (s.stepMap2 i) (γ i hi.le)) :
@@ -46,26 +46,26 @@ theorem flat_surjective_of_sequencePullback (g : W ⟶ Y) [AlgebraicGeometry.Fla
   induction i with
   | zero =>
     intro hi
-    have subspaceSystem : IsPullback (γ 0 hi) t.isoZero.hom s.isoZero.hom g :=
+    have hPbZero : IsPullback (γ 0 hi) t.isoZero.hom s.isoZero.hom g :=
       (IsPullback.of_horiz_isIso (CommSq.mk hResidualZero.symm)).flip
-    exact ⟨flat_of_isPullback subspaceSystem inferInstance, surjective_of_pullback subspaceSystem inferInstance⟩
+    exact ⟨flat_of_isPullback hPbZero inferInstance, surjective_fst_of_is_pullback2 hPbZero inferInstance⟩
   | succ n ih =>
     intro hi
     have hn : n < L := hi
     obtain ⟨hf, hs⟩ := ih hn.le
-    exact ⟨flat_of_isPullback (hsq n hn) hf, surjective_of_pullback (hsq n hn) hs⟩
+    exact ⟨flat_of_isPullback (hsq n hn) hf, surjective_fst_of_is_pullback2 (hsq n hn) hs⟩
 
 structure DescentStage (t₁ t₂ : BlowupSequence2 W) (s₁ s₂ : BlowupSequence2 Y) (L : ℕ)
-    (γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i))
-    (γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i))
-    (φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)) (i : ℕ) where
-  iso : s₁.modelOver i ≅ s₂.modelOver i
+    (γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i))
+    (γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i))
+    (φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)) (i : ℕ) where
+  iso : s₁.obj2 i ≅ s₂.obj2 i
   compat : ∀ hi : i ≤ L, γ₁ i hi ≫ iso.hom = (φ i hi).hom ≫ γ₂ i hi
 
 structure DescentData2 (g : W ⟶ Y) (t₁ t₂ : BlowupSequence2 W) (s₁ s₂ : BlowupSequence2 Y) (L : ℕ)
-    (γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i))
-    (γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i))
-    (φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)) : Prop where
+    (γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i))
+    (γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i))
+    (φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)) : Prop where
   hCenter1 : ∀ i : ℕ, i < L → isBlowup (s₁.stepMap2 i) (s₁.center i)
   hCenter2_2 : ∀ i : ℕ, i < L → isBlowup (s₂.stepMap2 i) (s₂.center i)
   hPull1 : ∀ i : ℕ, ∀ hi : i < L, t₁.center i = (s₁.center i).comap (γ₁ i hi.le)
@@ -85,9 +85,9 @@ structure DescentData2 (g : W ⟶ Y) (t₁ t₂ : BlowupSequence2 W) (s₁ s₂ 
     (φ (i + 1) hi).hom ≫ t₂.stepMap2 i = t₁.stepMap2 i ≫ (φ i hi.le).hom
 
 theorem descentData_compat_zero {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y} {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     (hd : DescentData2 g t₁ t₂ s₁ s₂ L γ₁ γ₂ φ) :
     ∀ hi : (0 : ℕ) ≤ L,
       γ₁ 0 hi ≫ (s₁.isoZero ≪≫ s₂.isoZero.symm).hom = (φ 0 hi).hom ≫ γ₂ 0 hi := by
@@ -102,19 +102,19 @@ theorem descentData_compat_zero {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s
   exact (cancel_mono s₂.isoZero.hom).mp key
 
 def descentStageZero {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y} {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     (hd : DescentData2 g t₁ t₂ s₁ s₂ L γ₁ γ₂ φ) :
     DescentStage t₁ t₂ s₁ s₂ L γ₁ γ₂ φ 0 where
   iso := s₁.isoZero ≪≫ s₂.isoZero.symm
   compat := descentData_compat_zero hd
 
-theorem DescentStage.center_comap_iso_hom {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
+theorem DescentStage.comap_center_eq {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
     {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     (hd : DescentData2 g t₁ t₂ s₁ s₂ L γ₁ γ₂ φ) {i : ℕ} (hi : i < L)
     (st : DescentStage t₁ t₂ s₁ s₂ L γ₁ γ₂ φ i) :
     (s₂.center i).comap st.iso.hom = s₁.center i := by
@@ -125,27 +125,27 @@ theorem DescentStage.center_comap_iso_hom {g : W ⟶ Y} {t₁ t₂ : BlowupSeque
     ← hd.hPull2 i hi, hd.hCenterComap i hi]
   exact hd.hPull1 i hi
 
-theorem DescentStage.exists_successor_iso {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
+theorem DescentStage.exists_succ_iso_compatible {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
     {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     (hd : DescentData2 g t₁ t₂ s₁ s₂ L γ₁ γ₂ φ) {i : ℕ} (hi : i < L)
     (st : DescentStage t₁ t₂ s₁ s₂ L γ₁ γ₂ φ i) :
-    ∃ e : s₁.modelOver (i + 1) ≅ s₂.modelOver (i + 1),
+    ∃ e : s₁.obj2 (i + 1) ≅ s₂.obj2 (i + 1),
       e.hom ≫ s₂.stepMap2 i ≫ st.iso.inv = s₁.stepMap2 i := by
   have h2 := (hd.hCenter2_2 i hi).comp_iso2 st.iso.symm
   simp only [Iso.symm_hom, Iso.symm_inv] at h2
-  rw [DescentStage.center_comap_iso_hom hd hi st] at h2
-  exact (hd.hCenter1 i hi).exists_bijective_of_openImmersion h2
+  rw [DescentStage.comap_center_eq hd hi st] at h2
+  exact (hd.hCenter1 i hi).exists_iso_over_base h2
 
-theorem DescentStage.successor_iso_commutes {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
+theorem DescentStage.hom_step_map_eq_step_map_hom {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
     {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     {i : ℕ} (st : DescentStage t₁ t₂ s₁ s₂ L γ₁ γ₂ φ i)
-    (e : s₁.modelOver (i + 1) ≅ s₂.modelOver (i + 1))
+    (e : s₁.obj2 (i + 1) ≅ s₂.obj2 (i + 1))
     (he : e.hom ≫ s₂.stepMap2 i ≫ st.iso.inv = s₁.stepMap2 i) :
     e.hom ≫ s₂.stepMap2 i = s₁.stepMap2 i ≫ st.iso.hom := by
   rw [← he]
@@ -172,11 +172,11 @@ private theorem extendIsoFamily_last {A B : ℕ → Scheme.{u}} (N : ℕ)
     extendIsoFamily N e x (N + 1) hi = x := dif_neg (Nat.not_succ_le_self N)
 
 private theorem exists_compatible_isos {g : W ⟶ Y} {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y} {L : ℕ}
-    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ⟶ s₁.modelOver i)}
-    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.modelOver i ⟶ s₂.modelOver i)}
-    {φ : ∀ i : ℕ, i ≤ L → (t₁.modelOver i ≅ t₂.modelOver i)}
+    {γ₁ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ⟶ s₁.obj2 i)}
+    {γ₂ : ∀ i : ℕ, i ≤ L → (t₂.obj2 i ⟶ s₂.obj2 i)}
+    {φ : ∀ i : ℕ, i ≤ L → (t₁.obj2 i ≅ t₂.obj2 i)}
     (hd : DescentData2 g t₁ t₂ s₁ s₂ L γ₁ γ₂ φ) (N : ℕ) :
-    ∀ hN : N ≤ L, ∃ e : ∀ i : ℕ, i ≤ N → (s₁.modelOver i ≅ s₂.modelOver i),
+    ∀ hN : N ≤ L, ∃ e : ∀ i : ℕ, i ≤ N → (s₁.obj2 i ≅ s₂.obj2 i),
       ((e 0 (Nat.zero_le _)).hom ≫ s₂.isoZero.hom = s₁.isoZero.hom) ∧
       (∀ i : ℕ, ∀ hi : i < N,
         (e (i + 1) hi).hom ≫ s₂.stepMap2 i = s₁.stepMap2 i ≫ (e i hi.le).hom) ∧
@@ -186,7 +186,7 @@ private theorem exists_compatible_isos {g : W ⟶ Y} {t₁ t₂ : BlowupSequence
   induction N with
   | zero =>
     intro hN
-    refine ⟨isoAtZeroCast (A := fun i : ℕ => s₁.modelOver i) (B := fun i : ℕ => s₂.modelOver i)
+    refine ⟨isoAtZeroCast (A := fun i : ℕ => s₁.obj2 i) (B := fun i : ℕ => s₂.obj2 i)
       (s₁.isoZero ≪≫ s₂.isoZero.symm), ?_, ?_, ?_⟩
     · rw [isoAtZeroCast_eq]
       simp
@@ -198,17 +198,17 @@ private theorem exists_compatible_isos {g : W ⟶ Y} {t₁ t₂ : BlowupSequence
       exact descentData_compat_zero hd (hi.trans hN)
   | succ N ih =>
     intro hN
-    have hNLe : N < L := hN
-    obtain ⟨e, h0, hSucc3, hc⟩ := ih hNLe.le
-    have hLast3 : γ₁ N hNLe.le ≫ (e N (Nat.le_refl N)).hom
-        = (φ N hNLe.le).hom ≫ γ₂ N hNLe.le := hc N (Nat.le_refl N)
+    have hNLtL : N < L := hN
+    obtain ⟨e, h0, hSucc3, hc⟩ := ih hNLtL.le
+    have hLast3 : γ₁ N hNLtL.le ≫ (e N (Nat.le_refl N)).hom
+        = (φ N hNLtL.le).hom ≫ γ₂ N hNLtL.le := hc N (Nat.le_refl N)
     let st : DescentStage t₁ t₂ s₁ s₂ L γ₁ γ₂ φ N :=
       { iso := e N (Nat.le_refl N)
         compat := fun _ => hLast3 }
-    obtain ⟨x, hx⟩ := DescentStage.exists_successor_iso hd hNLe st
-    have hCommSq : x.hom ≫ s₂.stepMap2 N = s₁.stepMap2 N ≫ (e N (Nat.le_refl N)).hom :=
-      DescentStage.successor_iso_commutes st x hx
-    refine ⟨extendIsoFamily (A := fun i : ℕ => s₁.modelOver i) (B := fun i : ℕ => s₂.modelOver i) N e x,
+    obtain ⟨x, hx⟩ := DescentStage.exists_succ_iso_compatible hd hNLtL st
+    have hStepComm2 : x.hom ≫ s₂.stepMap2 N = s₁.stepMap2 N ≫ (e N (Nat.le_refl N)).hom :=
+      DescentStage.hom_step_map_eq_step_map_hom st x hx
+    refine ⟨extendIsoFamily (A := fun i : ℕ => s₁.obj2 i) (B := fun i : ℕ => s₂.obj2 i) N e x,
       ?_, ?_, ?_⟩
     · rw [extendIsoFamily_of_le N e x (Nat.zero_le N)]
       exact h0
@@ -218,57 +218,57 @@ private theorem exists_compatible_isos {g : W ⟶ Y} {t₁ t₂ : BlowupSequence
         exact hSucc3 i h
       · obtain rfl : i = N := Nat.le_antisymm (Nat.lt_succ_iff.mp hi) h
         rw [extendIsoFamily_last, extendIsoFamily_of_le _ _ _ (Nat.le_refl _)]
-        exact hCommSq
+        exact hStepComm2
     · intro i hi
       rcases Nat.lt_or_ge i (N + 1) with h | h
-      · have upperScaleNN : i ≤ N := Nat.lt_succ_iff.mp h
-        rw [extendIsoFamily_of_le N e x upperScaleNN]
-        exact hc i upperScaleNN
+      · have hiLeN : i ≤ N := Nat.lt_succ_iff.mp h
+        rw [extendIsoFamily_of_le N e x hiLeN]
+        exact hc i hiLeN
       · obtain rfl : i = N + 1 := Nat.le_antisymm hi h
         rw [extendIsoFamily_last]
-        have ha : (γ₁ (N + 1) hNLe ≫ x.hom) ≫ s₂.stepMap2 N
-            = t₁.stepMap2 N ≫ (φ N hNLe.le).hom ≫ γ₂ N hNLe.le := by
-          rw [Category.assoc, hCommSq, ← Category.assoc, (hd.hPb1 N hNLe).w,
+        have ha : (γ₁ (N + 1) hNLtL ≫ x.hom) ≫ s₂.stepMap2 N
+            = t₁.stepMap2 N ≫ (φ N hNLtL.le).hom ≫ γ₂ N hNLtL.le := by
+          rw [Category.assoc, hStepComm2, ← Category.assoc, (hd.hPb1 N hNLtL).w,
             Category.assoc, hLast3]
-        have hb : ((φ (N + 1) hNLe).hom ≫ γ₂ (N + 1) hNLe) ≫ s₂.stepMap2 N
-            = t₁.stepMap2 N ≫ (φ N hNLe.le).hom ≫ γ₂ N hNLe.le := by
-          rw [Category.assoc, (hd.hPb2 N hNLe).w, ← Category.assoc,
-            hd.hStepComm N hNLe, Category.assoc]
-        have sum_vertex_variables : (s₂.center N).comap
-            (t₁.stepMap2 N ≫ (φ N hNLe.le).hom ≫ γ₂ N hNLe.le)
+        have hb : ((φ (N + 1) hNLtL).hom ≫ γ₂ (N + 1) hNLtL) ≫ s₂.stepMap2 N
+            = t₁.stepMap2 N ≫ (φ N hNLtL.le).hom ≫ γ₂ N hNLtL.le := by
+          rw [Category.assoc, (hd.hPb2 N hNLtL).w, ← Category.assoc,
+            hd.hStepComm N hNLtL, Category.assoc]
+        have hCenterComap2 : (s₂.center N).comap
+            (t₁.stepMap2 N ≫ (φ N hNLtL.le).hom ≫ γ₂ N hNLtL.le)
             = (t₁.center N).comap (t₁.stepMap2 N) := by
           rw [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_comp,
-            ← hd.hPull2 N hNLe, hd.hCenterComap N hNLe]
-        have hCenterAux : isEffectiveCartierIdeal ((s₂.center N).comap
-            (t₁.stepMap2 N ≫ (φ N hNLe.le).hom ≫ γ₂ N hNLe.le)) := by
-          rw [sum_vertex_variables]
-          exact (hd.hCenterT1 N hNLe).1
-        exact (hd.hCenter2_2 N hNLe).generic_point_ext hCenterAux ha hb
+            ← hd.hPull2 N hNLtL, hd.hCenterComap N hNLtL]
+        have hCenterEff : isEffectiveCartierIdeal ((s₂.center N).comap
+            (t₁.stepMap2 N ≫ (φ N hNLtL.le).hom ≫ γ₂ N hNLtL.le)) := by
+          rw [hCenterComap2]
+          exact (hd.hCenterT1 N hNLtL).1
+        exact (hd.hCenter2_2 N hNLtL).lift_unique3 hCenterEff ha hb
 
-theorem IsSequencePullback.exists_factor_of_surjective {g : W ⟶ Y} [AlgebraicGeometry.Flat g]
+theorem IsSequencePullback.descend5 {g : W ⟶ Y} [AlgebraicGeometry.Flat g]
     [AlgebraicGeometry.Surjective g] {t₁ t₂ : BlowupSequence2 W} {s₁ s₂ : BlowupSequence2 Y}
     (h₁ : IsSequencePullback g t₁ s₁) (h₂ : IsSequencePullback g t₂ s₂)
     (he : t₁.IsSequenceIso t₂) : s₁.IsSequenceIso s₂ := by
-  obtain ⟨hLeftLength, σ₁, hSigmaOne, hSpec1, hComm1⟩ := h₁
-  obtain ⟨hRightLength, σ₂, hSigmaTwo, hSpec2_3, hComm2_2⟩ := h₂
-  obtain ⟨hLenEq2, φ, hPhiNonneg, hPhiSpec9, hφc⟩ := he
-  have hFrameEstimate := flat_surjective_of_sequencePullback g t₁ s₁ t₁.length σ₁ hSigmaOne hSpec1
+  obtain ⟨seqOne, σ₁, hSigmaOne, hSpec1, hComm1⟩ := h₁
+  obtain ⟨seqTwo, σ₂, hSigmaTwo, hSpec2_3, hComm2_2⟩ := h₂
+  obtain ⟨hLenEq2, φ, hPhiSpec, hPhiSpec9, hφc⟩ := he
+  have hAux := flat_surjective_of_sequencePullback g t₁ s₁ t₁.length σ₁ hSigmaOne hSpec1
   have hd : DescentData2 g t₁ t₂ s₁ s₂ t₁.length σ₁
       (fun i hi => σ₂ i (le_of_le_of_eq hi hLenEq2)) φ := by
     refine ⟨fun i hi => s₁.step_center_spec i (by omega),
       fun i hi => s₂.step_center_spec i (by omega),
       hComm1, fun i hi => hComm2_2 i (by omega),
-      fun i hi => (hFrameEstimate i hi).1, hSpec1, fun i hi => hSpec2_3 i (by omega),
-      hSigmaOne, hSigmaTwo, fun i hi => (hFrameEstimate i hi).2,
-      fun i hi => t₁.step_center_spec i hi, hφc, hPhiNonneg, hPhiSpec9⟩
+      fun i hi => (hAux i hi).1, hSpec1, fun i hi => hSpec2_3 i (by omega),
+      hSigmaOne, hSigmaTwo, fun i hi => (hAux i hi).2,
+      fun i hi => t₁.step_center_spec i hi, hφc, hPhiSpec, hPhiSpec9⟩
   obtain ⟨e, h0, hSucc3, hc⟩ := exists_compatible_isos hd t₁.length (Nat.le_refl _)
   refine ⟨by omega, fun i hi => e i (by omega), h0, ?_, ?_⟩
   · intro i hi
     exact hSucc3 i (by omega)
   · intro i hi
-    have hiAux2 : i < t₁.length := by omega
-    exact DescentStage.center_comap_iso_hom hd hiAux2
-      { iso := e i hiAux2.le, compat := fun _ => hc i hiAux2.le }
+    have hiLt : i < t₁.length := by omega
+    exact DescentStage.comap_center_eq hd hiLt
+      { iso := e i hiLt.le, compat := fun _ => hc i hiLt.le }
 
 end SchemeGeometry
 

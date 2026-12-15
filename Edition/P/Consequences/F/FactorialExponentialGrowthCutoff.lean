@@ -11,9 +11,9 @@ namespace ArithmeticResults.EffectiveArithmeticCorollaries
 
 theorem factorial_growth_bound : FactorialGrowthBound := by
   intro n B T hT h
-  have hT0 : (0 : ℝ) < T := by exact_mod_cast hT
+  have hTPos : (0 : ℝ) < T := by exact_mod_cast hT
   have hfac : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
-  have hExp : Real.exp (2 * T) ≤ 8 ^ T := by
+  have hExpLe8Pow : Real.exp (2 * T) ≤ 8 ^ T := by
     rw [mul_comm, Real.exp_nat_mul]
     refine pow_le_pow_left₀ (Real.exp_pos _).le ?_ T
     have h1 := Real.exp_one_lt_d9
@@ -23,7 +23,7 @@ theorem factorial_growth_bound : FactorialGrowthBound := by
     have h2 := Real.pow_div_factorial_le_exp (2 * T : ℝ) (by positivity) n
     rw [div_le_iff₀ hfac] at h2
     have h3 : (n.factorial : ℝ) ≤ B * T ^ n := by exact_mod_cast h
-    exact h2.trans (mul_le_mul hExp h3 hfac.le (by positivity))
+    exact h2.trans (mul_le_mul hExpLe8Pow h3 hfac.le (by positivity))
   have h2 : (2 : ℝ) ^ n ≤ 8 ^ T * B := by
     rw [mul_pow, ← mul_assoc] at h1
     exact le_of_mul_le_mul_right h1 (by positivity)

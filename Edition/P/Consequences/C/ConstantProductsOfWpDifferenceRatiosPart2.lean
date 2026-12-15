@@ -116,14 +116,14 @@ private lemma orbit_product_constant_of_polynomial {ι : Type} [Fintype ι] (A :
     · ext q <;> simp
     · ext i
       simp
-  have hPNonzero : ∀ z, P.eval z ≠ 0 := by
+  have hEvalNe : ∀ z, P.eval z ≠ 0 := by
     intro z
     obtain ⟨τ, rfl⟩ := hIndexJ z
     rw [← hP τ, Finset.prod_neg]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num))
       (Finset.prod_ne_zero_iff.2 fun e _ => hNonzero (e y) τ)
   refine ⟨(-1) ^ E.card * P.coeff 0, fun τ => ?_⟩
-  rw [← eval_eq_coeff_zero_of_no_roots P hPNonzero (modularJ τ), ← hP τ, Finset.prod_neg, ← mul_assoc, ← mul_pow]
+  rw [← eval_eq_coeff_zero_of_no_roots P hEvalNe (modularJ τ), ← hP τ, Finset.prod_neg, ← mul_assoc, ← mul_pow]
   simp
 
 private lemma prod_pow_card_eq_prod_constants {ι : Type} [Fintype ι] (f : ι → ℍ → ℂ) (E : Finset (Equiv.Perm ι))
@@ -147,17 +147,17 @@ theorem exists_wp_ratio_prod_pow_constant (hS : orbitPolynomialIntegral) (hIndex
       ∀ τ, (∏ x ∈ s, (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) ^ k = c := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   let f : AdmissibleVectorPair p → ℍ → ℂ := fun x τ => (p : ℂ) ^ 24 * wpDifferenceRatio p x.1.1 x.1.2 τ
-  have hExp : ∀ x : AdmissibleVectorPair p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
+  have hExistsBeta : ∀ x : AdmissibleVectorPair p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
       HasShiftedQExpansion p (2 * p) (f x) β := by
     intro x
     obtain ⟨h₁, h₂, h₃, h₄⟩ := x.2
-    obtain ⟨β, -, -, -, hβ, hSeriesSpec, -⟩ := exists_cyclotomic_q_expansion_wp_ratio p x.1.1 x.1.2 h₁ h₂ h₃ h₄
-    exact ⟨fun n => PowerSeries.coeff n β, hβ, hSeriesSpec.mdifferentiable2 hp, hSeriesSpec⟩
-  have hDistEq : ∀ (g : SL(2, ℤ)) x τ, f (g • x) (g • τ) = f x τ := fun g x τ => by
+    obtain ⟨β, -, -, -, hβ, hBeta, -⟩ := exists_cyclotomic_q_expansion_wp_ratio p x.1.1 x.1.2 h₁ h₂ h₃ h₄
+    exact ⟨fun n => PowerSeries.coeff n β, hβ, hBeta.mdifferentiable2 hp, hBeta⟩
+  have hInvariant : ∀ (g : SL(2, ℤ)) x τ, f (g • x) (g • τ) = f x τ := fun g x τ => by
     simp only [f, smul_admissible_vector_pair_val, wp_difference_ratio_smul]
-  obtain ⟨H, hH⟩ := hS (cyclotomicIntegers p) (AdmissibleVectorPair p) p (2 * p) f hp hExp hDistEq
+  obtain ⟨H, hH⟩ := hS (cyclotomicIntegers p) (AdmissibleVectorPair p) p (2 * p) f hp hExistsBeta hInvariant
   choose c hc using orbit_product_constant_of_polynomial _ f _ H hH hIndexJ.1 (fun y τ => scaled_wp_difference_ratio_ne_zero p y τ)
-  obtain ⟨k, hFactorBound, hk⟩ : ∃ k, (∀ τ, (∏ y, f y τ) ^ k = ∏ y, c y) ∧ 0 < k :=
+  obtain ⟨k, hPowProd, hk⟩ : ∃ k, (∀ τ, (∏ y, f y τ) ^ k = ∏ y, c y) ∧ 0 < k :=
     ⟨_, prod_pow_card_eq_prod_constants f _ c hc, Finset.card_pos.2 ⟨1, one_mem_action_permutations (ι := AdmissibleVectorPair p)⟩⟩
   refine ⟨(Finset.univ : Finset (AdmissibleVectorPair p)).map (Function.Embedding.subtype _), k, ∏ y, c y,
     Finset.mem_map.2 ⟨⟨(a, b), ha, hb, hab, hab'⟩, Finset.mem_univ _, rfl⟩, hk, ?_, fun τ => ?_⟩
@@ -165,6 +165,6 @@ theorem exists_wp_ratio_prod_pow_constant (hS : orbitPolynomialIntegral) (hIndex
     obtain ⟨y, -, rfl⟩ := Finset.mem_map.1 hx
     exact y.2
   · rw [Finset.prod_map]
-    exact hFactorBound τ
+    exact hPowProd τ
 
 end ArithmeticResults

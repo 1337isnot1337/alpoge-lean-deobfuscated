@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace algebraic_closure_transfer
 
@@ -27,39 +26,39 @@ theorem curvePointMap_map_eq {R S : Type} [CommRing R] [CommRing S] (f : R →+*
 end algebraic_closure_transfer
 
 theorem algebraic_closure_transfer : FiniteExceptionsOfRightInverseBirational := by
-  intro hRightInvertible hEquivCriterion F _ _
-  obtain ⟨d, hdNonneg, hd⟩ := hEquivCriterion
+  intro fieldValue hEquiv F _ _
+  obtain ⟨d, hDNe, hd⟩ := hEquiv
   let f : F →+* AlgebraicClosure F := algebraMap F (AlgebraicClosure F)
   set R : Set (AlgebraicClosure F) := {x | (d.map (algebraMap ℚ (AlgebraicClosure F))).IsRoot x}
     with hR
-  have hTenBound : R.Finite := Polynomial.finite_setOfPred_isRoot (Polynomial.map_ne_zero hdNonneg)
+  have hRFinite : R.Finite := Polynomial.finite_setOfPred_isRoot (Polynomial.map_ne_zero hDNe)
   set T : Set (AlgebraicClosure F) :=
     ⋃ x ∈ R, {y | (Polynomial.X ^ 2 - Polynomial.C (x ^ 3 + x + 2)).IsRoot y} with hT
-  have hAuxEstimate5 : T.Finite := hTenBound.biUnion fun x _ =>
+  have hTFinite : T.Finite := hRFinite.biUnion fun x _ =>
     Polynomial.finite_setOfPred_isRoot (Polynomial.X_pow_sub_C_ne_zero two_pos _)
   apply Set.Finite.of_finite_image (f := fun u : Fin 4 → F => fun i => f (u i))
-  · apply ((hTenBound.prod hAuxEstimate5).image ellipticToOctic).subset
-    rintro _ ⟨u, ⟨h3, hsum, hPEq11, hnot⟩, rfl⟩
+  · apply ((hRFinite.prod hTFinite).image ellipticToOctic).subset
+    rintro _ ⟨u, ⟨h3, hsum, hNe, hnot⟩, rfl⟩
     have hs : ∑ i, f (u i) = 0 := by rw [← map_sum, hsum, map_zero]
     have ho : planeOcticForm (fun i => f (u i)) = 0 := by
-      rw [algebraic_closure_transfer.plane_octic_form_map, hPEq11, map_zero]
-    obtain ⟨c, hc | ⟨P, hP, hGenCond⟩⟩ := (hRightInvertible (AlgebraicClosure F) _).1 ⟨hs, ho⟩
+      rw [algebraic_closure_transfer.plane_octic_form_map, hNe, map_zero]
+    obtain ⟨c, hc | ⟨P, hP, hPEq22⟩⟩ := (fieldValue (AlgebraicClosure F) _).1 ⟨hs, ho⟩
     · exfalso
       have h := congrFun hc 3
       simp [h3] at h
     · have hc1 : c = 1 := by
-        have h := congrFun hGenCond 3
+        have h := congrFun hPEq22 3
         simp [h3, ellipticToOctic, map_ofNat] at h
         exact h
       subst hc1
-      rw [one_smul] at hGenCond
+      rw [one_smul] at hPEq22
       have hPc : P.2 ^ 2 = P.1 ^ 3 + P.1 + 2 := hP
-      have hRoot5 : P.1 ∈ R := by
+      have hMemR : P.1 ∈ R := by
         by_contra hnr
-        have hNonzero : Polynomial.aeval P.1 d ≠ 0 := by
+        have hEvalNe : Polynomial.aeval P.1 d ≠ 0 := by
           rwa [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
-        obtain ⟨hx, hy⟩ := hd (AlgebraicClosure F) f.fieldRange P hP hNonzero
-          (fun i => by rw [← congrFun hGenCond i]; exact RingHom.mem_fieldRange_self f (u i))
+        obtain ⟨hx, hy⟩ := hd (AlgebraicClosure F) f.fieldRange P hP hEvalNe
+          (fun i => by rw [← congrFun hPEq22 i]; exact RingHom.mem_fieldRange_self f (u i))
         obtain ⟨x, hx⟩ := RingHom.mem_fieldRange.1 hx
         obtain ⟨y, hy⟩ := RingHom.mem_fieldRange.1 hy
         apply hnot
@@ -73,10 +72,10 @@ theorem algebraic_closure_transfer : FiniteExceptionsOfRightInverseBirational :=
           have h := congrFun (algebraic_closure_transfer.curvePointMap_map_eq f (x, y)) i
           simp only at h
           rw [← h, hx, hy]
-          exact (congrFun hGenCond i).symm
-      refine ⟨P, ⟨hRoot5, ?_⟩, hGenCond.symm⟩
+          exact (congrFun hPEq22 i).symm
+      refine ⟨P, ⟨hMemR, ?_⟩, hPEq22.symm⟩
       rw [hT, Set.mem_iUnion₂]
-      exact ⟨P.1, hRoot5, by simp [Polynomial.IsRoot, hPc]⟩
+      exact ⟨P.1, hMemR, by simp [Polynomial.IsRoot, hPc]⟩
   · intro u _ v _ h
     funext i
     exact f.injective (congrFun h i)

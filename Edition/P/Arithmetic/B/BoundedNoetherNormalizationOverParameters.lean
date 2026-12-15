@@ -136,14 +136,14 @@ private theorem is_integral_of_affine_line_root {F K ι : Type*} [Field F] [Fiel
   refine ⟨Polynomial.C (algebraMap F A u⁻¹) * R,
     Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one ?_, ?_⟩
   · rw [Polynomial.leadingCoeff, hR, hcoeff, ← map_mul, inv_mul_cancel₀ ha, map_one]
-  · have hRealization : Polynomial.aeval t R = aeval (fun i => (w i : K) + algebraMap F K (a i) * t) Q := by
+  · have hAevalR : Polynomial.aeval t R = aeval (fun i => (w i : K) + algebraMap F K (a i) * t) Q := by
       rw [hRDef, ← AlgHom.restrictScalars_apply F, ← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f : ι → K => aeval f Q) (funext fun i => ?_)
       simp only [AlgHom.restrictScalars_apply, map_add, map_mul, Polynomial.aeval_C,
         Polynomial.aeval_X, ← IsScalarTower.algebraMap_apply]
       rw [add_comm]
       rfl
-    rw [← Polynomial.aeval_def, map_mul, hRealization, ht, mul_zero]
+    rw [← Polynomial.aeval_def, map_mul, hAevalR, ht, mul_zero]
 
 private theorem is_integral_of_adjoin_integral2 {F K : Type*} [Field F] [Field K] [Algebra F K]
     (B : Subalgebra F K) {s : Set K} (hs : ∀ y ∈ s, IsIntegral B y) {x : K}
@@ -152,8 +152,8 @@ private theorem is_integral_of_adjoin_integral2 {F K : Type*} [Field F] [Field K
   have hle : Algebra.adjoin F s ≤ C.restrictScalars F := Algebra.adjoin_le fun y hy => hs y hy
   obtain ⟨p, hp, hpx⟩ := hx
   let ψ : Algebra.adjoin F s →+* C := (Subalgebra.inclusion hle).toRingHom
-  have hCx : IsIntegral C x := ⟨p.map ψ, hp.map ψ, by rw [Polynomial.eval₂_map]; exact hpx⟩
-  exact isIntegral_trans (R := B) (A := C) x hCx
+  have hIntegral : IsIntegral C x := ⟨p.map ψ, hp.map ψ, by rw [Polynomial.eval₂_map]; exact hpx⟩
+  exact isIntegral_trans (R := B) (A := C) x hIntegral
 
 
 private theorem aeval_aeval_sum_elim3 {R K γ ι : Type*} [CommRing R] [CommRing K] [Algebra R K]
@@ -177,10 +177,10 @@ private theorem alg_of_size_nat_mul_sub_nat_mul {G : ℕ → ℕ} (hG : Good G) 
   have hv1 := alg_of_size_mono2 (hG.lowerTail h).le hWitness
   have hint : ∀ k : ℕ, k ≤ 2 ^ G h → AlgOfSize2 (G (G h)) E.y (k : E.K) := fun k hk => by
     simpa using (hSizeBounds4 E (G h) u u hu1 hu1).2.2.2.2.2 k (by simpa using hk)
-  have hmAux := (hSizeBounds4 E _ _ _ (hint m hm) (alg_of_size_mono2 (hG.lowerTail _).le hu1)).2.1
-  have hNormV := (hSizeBounds4 E _ _ _ (hint n hn) (alg_of_size_mono2 (hG.lowerTail _).le hv1)).2.1
+  have hMAuxM := (hSizeBounds4 E _ _ _ (hint m hm) (alg_of_size_mono2 (hG.lowerTail _).le hu1)).2.1
+  have hMAuxN := (hSizeBounds4 E _ _ _ (hint n hn) (alg_of_size_mono2 (hG.lowerTail _).le hv1)).2.1
   rw [sub_eq_add_neg]
-  exact (hSizeBounds4 E _ _ _ (alg_of_size_mono2 (hG.lowerTail _).le hmAux) (hSizeBounds4 E _ _ _ hNormV hNormV).2.2.1).1
+  exact (hSizeBounds4 E _ _ _ (alg_of_size_mono2 (hG.lowerTail _).le hMAuxM) (hSizeBounds4 E _ _ _ hMAuxN hMAuxN).2.2.1).1
 
 
 
@@ -225,20 +225,20 @@ private theorem noether_frame_of_card_le {G : ℕ → ℕ} (hG : Good G) (hSizeB
     · exact noether_frame_of_independent E c z (hG.le_growth_iterate _ h)
         (fun _ => le_trans (by omega) (hG.add_le_iterate _ h)) hz.2.2 hind
     classical
-    obtain ⟨P, hPb, hP0, i0, hNatDegEq⟩ := hPolyExists3 E h γ ι c z hc hz hind
+    obtain ⟨P, hPb, hP0, i0, hPCoeff⟩ := hPolyExists3 E h γ ι c z hc hz hind
     let cc : γ → gen c := fun j => ⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
     let Q : MvPolynomial ι (gen c) := aeval (Sum.elim (fun j => C (cc j)) X) P
     have hQz : ∀ R : MvPolynomial (γ ⊕ ι) ℤ,
         aeval z (aeval (Sum.elim (fun j => C (cc j)) X) R : MvPolynomial ι (gen c)) =
           aeval (Sum.elim c z) R := fun R => aeval_aeval_sum_elim3 cc z R
-    have hQ : Q ≠ 0 := fun h0 => hNatDegEq (by
+    have hQ : Q ≠ 0 := fun h0 => hPCoeff (by
       rw [← hQz, aeval_pderiv_inr3]
       simp [Q, h0])
-    obtain ⟨a, hDep2, ha⟩ := exists_bounded_nat_top_component_ne_zero hQ
+    obtain ⟨a, hAMem, ha⟩ := exists_bounded_nat_top_component_ne_zero hQ
     have hDegree27 : Q.totalDegree ≤ G h := (total_degree_aeval_sum_elim_le cc P).trans hPb.1
     have hb : ∀ i, a i + 1 ≤ 2 ^ G h := fun i =>
-      (Nat.succ_le_succ ((hDep2 i).trans hDegree27)).trans Nat.lt_two_pow_self
-    have hNonneg6 : ((a i0 + 1 : ℕ) : E.K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
+      (Nat.succ_le_succ ((hAMem i).trans hDegree27)).trans Nat.lt_two_pow_self
+    have hCastNe : ((a i0 + 1 : ℕ) : E.K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
     let z' : {i // i ≠ i0} → E.K := fun i =>
       ((a i0 + 1 : ℕ) : E.K) * z i - ((a i + 1 : ℕ) : E.K) * z i0
     let A := Algebra.adjoin (gen c) (Set.range z')
@@ -259,23 +259,23 @@ private theorem noether_frame_of_card_le {G : ℕ → ℕ} (hG : Good G) (hSizeB
     have ht : IsIntegral A t :=
       is_integral_of_affine_line_root A Q w (fun i => ((a i + 1 : ℕ) : gen c)) t
         (by simpa using ha) (by simp_rw [hw]; rw [hQz]; exact hP0)
-    have hAnalyticAux : ∀ i, IsIntegral A (z i) := fun i => by
+    have hZIntegral : ∀ i, IsIntegral A (z i) := fun i => by
       rw [← hw i]
       exact (is_integral_of_mem_subalgebra5 (w i).2).add ((is_integral_of_mem_subalgebra5 (A.algebraMap_mem _)).mul ht)
     have hcard : Fintype.card {i // i ≠ i0} ≤ n :=
       Nat.lt_succ_iff.mp
         ((Fintype.card_subtype_lt (p := fun i => i ≠ i0) (x := i0) (by simp)).trans_le hn)
     have hmono := hG.le_growth_iterate 5 h
-    obtain ⟨r, scaledForm, hr, hEllSpec, hsize, hFormBound4, hint⟩ := ih _ z' (G^[5] h) hcard
+    obtain ⟨r, scaledForm, hr, hLinComb, hsize, hRSpec, hint⟩ := ih _ z' (G^[5] h) hcard
       ⟨hc.1.trans hmono, hc.2.1.trans hmono, fun l => alg_of_size_mono2 hmono (hc.2.2 l)⟩
       ⟨hz.1.trans hmono, (Fintype.card_subtype_le _).trans (hz.2.1.trans hmono),
         fun i => alg_of_size_nat_mul_sub_nat_mul hG hSizeBounds4 E (hz.2.2 i) (hz.2.2 i0) (hb i0) (hb i)⟩
-    have heBound2 : G^[7 * n] (G^[5] h) = G^[7 * n + 5] h :=
+    have hIterAdd : G^[7 * n] (G^[5] h) = G^[7 * n + 5] h :=
       (Function.iterate_add_apply G (7 * n) 5 h).symm
-    have hPowBound8 : 2 ^ G h ≤ G^[7 * n + 5] h :=
+    have hTwoPowLe : 2 ^ G h ≤ G^[7 * n + 5] h :=
       hG.up (hG.two_pow_le_growth (i := 1) (b := h) le_rfl) (by omega)
     have hmul : ∀ x : ℕ, x ≤ G^[7 * n] (G^[5] h) → x * 2 ^ G h ≤ G^[7 * n + 5 + 1] h :=
-      fun x hx => hG.val_prod_le_add (hx.trans heBound2.le) hPowBound8
+      fun x hx => hG.val_prod_le_add (hx.trans hIterAdd.le) hTwoPowLe
     have hCardOther : Fintype.card {i // i ≠ i0} ≤ G^[7 * n + 5 + 1] h :=
       ((Fintype.card_subtype_le _).trans hz.2.1).trans (hG.le_growth_iterate _ h)
     let ℓ : Fin r → ι → ℤ := fun k i => if hi : i = i0 then
@@ -294,7 +294,7 @@ private theorem noether_frame_of_card_le {G : ℕ → ℕ} (hG : Good G) (hSizeB
       simp only [z']
       push_cast
       ring
-    have hFrameCond : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ j, (scaledForm k j : E.K) * z' j :=
+    have hCombEq : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ j, (scaledForm k j : E.K) * z' j :=
       funext hf
     have hℓ : ∀ k i, (ℓ k i).natAbs ≤ G^[7 * n + 5 + 1 + 1] h := by
       intro k i
@@ -306,25 +306,25 @@ private theorem noether_frame_of_card_le {G : ℕ → ℕ} (hG : Good G) (hSizeB
             ≤ ∑ _j : {j // j ≠ i}, G^[7 * n] (G^[5] h) * 2 ^ G h :=
               Finset.sum_le_sum fun j _ => by
                 rw [Int.natAbs_mul, Int.natAbs_natCast]
-                exact Nat.mul_le_mul (hEllSpec k j) (hb j)
+                exact Nat.mul_le_mul (hLinComb k j) (hb j)
           _ = Fintype.card {j // j ≠ i} * (G^[7 * n] (G^[5] h) * 2 ^ G h) := by simp
           _ ≤ G^[7 * n + 5 + 1 + 1] h := hG.val_prod_le_add hCardOther (hmul _ le_rfl)
       · rw [show ℓ k i = scaledForm k ⟨i, hiEq4⟩ * ((a i0 + 1 : ℕ) : ℤ) by simp [ℓ, hiEq4],
           Int.natAbs_mul, Int.natAbs_natCast]
-        exact hG.up ((Nat.mul_le_mul_left _ (hb i0)).trans (hmul _ (hEllSpec k _))) (by omega)
+        exact hG.up ((Nat.mul_le_mul_left _ (hb i0)).trans (hmul _ (hLinComb k _))) (by omega)
     have hle : G^[7 * n] (G^[5] h) ≤ G^[7 * n + 5 + 1 + 1] h :=
-      heBound2.le.trans (hG.iterate_growth_le_tower (by omega) le_rfl)
+      hIterAdd.le.trans (hG.iterate_growth_le_tower (by omega) le_rfl)
     refine ⟨r, ℓ, hr.trans (Fintype.card_subtype_le _), hℓ, fun k => ?_, ?_, fun i => ?_⟩
     · rw [hf k]
       exact alg_of_size_mono2 hle (hsize k)
-    · rw [hFrameCond]
-      exact hFormBound4
-    · rw [hFrameCond]
-      exact is_integral_of_adjoin_integral2 _ (by rintro _ ⟨j, rfl⟩; exact hint j) (hAnalyticAux i)
+    · rw [hCombEq]
+      exact hRSpec
+    · rw [hCombEq]
+      exact is_integral_of_adjoin_integral2 _ (by rintro _ ⟨j, rfl⟩; exact hint j) (hZIntegral i)
 
 theorem relative_normalization_of_size_estimates : RelativeNormalizationOfSizeEstimates := by
-  intro G G' hIndexJ hSizeBounds4 hPolyExists3 E g γ ι _ _ c z hc hz
-  have hG := hIndexJ.1
+  intro G G' hGSpec hSizeBounds4 hPolyExists3 E g γ ι _ _ c z hc hz
+  have hG := hGSpec.1
   obtain ⟨r, ℓ, hr, hℓ, hsize, hind, hint⟩ :=
     noether_frame_of_card_le hG hSizeBounds4 hPolyExists3 E c (Fintype.card ι) ι z g le_rfl hc hz
   have h7 : 7 * Fintype.card ι ≤ G^[99] g :=
@@ -337,7 +337,7 @@ theorem relative_normalization_of_size_estimates : RelativeNormalizationOfSizeEs
       _ ≤ G g := hG.2 g
       _ ≤ G^[99] g := hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
   have hbound : G^[7 * Fintype.card ι] g ≤ G' g :=
-    (hG.iterate_growth_le_tower h7 le_rfl).trans (by simpa [jump2] using hIndexJ.2 g)
+    (hG.iterate_growth_le_tower h7 le_rfl).trans (by simpa [jump2] using hGSpec.2 g)
   have hg : g ≤ G' g := (hG.le_growth_iterate _ g).trans hbound
   refine ⟨r, ℓ, fun k i => (hℓ k i).trans hbound,
     ⟨hc.1.trans hg, ?_, fun k => alg_of_size_mono2 hbound (hsize k)⟩, hind, hint⟩

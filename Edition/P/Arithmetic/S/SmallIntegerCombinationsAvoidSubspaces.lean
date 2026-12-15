@@ -23,9 +23,9 @@ theorem NonzeroNatCastsThrough.mono {R : Type} [CommRing R] {c c' : ℕ} (h : No
 theorem NonzeroNatCastsThrough.nat_cast_injective_on_fin {R : Type} [CommRing R] {c : ℕ} (h : NonzeroNatCastsThrough R c) :
     Function.Injective fun i : Fin (c + 1) => ((i : ℕ) : R) := by
   have key : ∀ i j : Fin (c + 1), (i : ℕ) < j → ((i : ℕ) : R) ≠ ((j : ℕ) : R) := by
-    intro i j hij hExpandEq
+    intro i j hij hEq
     refine h (j - i) (by omega) (by omega) ?_
-    rw [Nat.cast_sub hij.le, hExpandEq, sub_self]
+    rw [Nat.cast_sub hij.le, hEq, sub_self]
   intro i j hij
   rcases lt_trichotomy (i : ℕ) j with hlt | heq | hgt
   · exact absurd hij (key i j hlt)
@@ -46,8 +46,8 @@ theorem exists_small_comb_avoiding {k V io ι : Type} [Field k] [AddCommGroup V]
     · obtain ⟨a, ha⟩ : ∃ a, e a ∉ U j := by
         by_contra! H
         exact hU j hj (Submodule.span_le.mpr (Set.range_subset_iff.mpr H))
-      obtain ⟨φ, hφa, hPhiMap5⟩ := Submodule.exists_dual_map_eq_bot_of_notMem ha inferInstance
-      exact ⟨φ, fun _ => ⟨hPhiMap5, a, hφa⟩⟩
+      obtain ⟨φ, hφa, hPhiMapBot⟩ := Submodule.exists_dual_map_eq_bot_of_notMem ha inferInstance
+      exact ⟨φ, fun _ => ⟨hPhiMapBot, a, hφa⟩⟩
     · exact ⟨0, fun h => absurd h hj⟩
   choose φ hφ using hφ
   let lin : ι → MvPolynomial io k := fun j => ∑ a, MvPolynomial.C (φ j (e a)) * MvPolynomial.X a
@@ -63,7 +63,7 @@ theorem exists_small_comb_avoiding {k V io ι : Type} [Field k] [AddCommGroup V]
   let P := ∏ j ∈ T, lin j
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.mpr linear_form_ne_zero
   let S : io → Finset k := fun _ => Finset.univ.image fun i : Fin (c + 1) => ((i : ℕ) : k)
-  have hdeg : ∀ a, P.degreeOf a < (S a).card := by
+  have hDegreeLt : ∀ a, P.degreeOf a < (S a).card := by
     intro a
     rw [Finset.card_image_of_injective _ hc.nat_cast_injective_on_fin, Finset.card_univ, Fintype.card_fin]
     refine Nat.lt_succ_of_le ((MvPolynomial.degreeOf_le_totalDegree _ _).trans
@@ -74,7 +74,7 @@ theorem exists_small_comb_avoiding {k V io ι : Type} [Field k] [AddCommGroup V]
     simp [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]
   obtain ⟨x, hxS, hx⟩ : ∃ x : io → k, (∀ a, x a ∈ S a) ∧ MvPolynomial.eval x P ≠ 0 := by
     by_contra! H
-    exact hP (MvPolynomial.eq_zero_of_eval_zero_at_prod_finset P S hdeg H)
+    exact hP (MvPolynomial.eq_zero_of_eval_zero_at_prod_finset P S hDegreeLt H)
   have hla : ∀ a, ∃ i : Fin (c + 1), ((i : ℕ) : k) = x a := by
     intro a
     simpa [S] using hxS a

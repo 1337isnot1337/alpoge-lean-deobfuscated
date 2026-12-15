@@ -110,10 +110,10 @@ private lemma summable_norm_of_shifted_q_expansion {A : ℕ} {f : ℍ → ℂ} {
   have hq' : ‖q'‖ < 1 := Function.Periodic.norm_qParam_lt_one (by norm_num) τ'.im_pos
   have hlim : Filter.Tendsto (fun n => ‖β n * q' ^ n‖) Filter.atTop (nhds 0) := by
     simpa only [norm_zero] using ((h.2 τ').summable.tendsto_atTop_zero).norm
-  have hRealization := hlim.eventually (Iio_mem_nhds zero_lt_one)
+  have hEventuallyLtOne := hlim.eventually (Iio_mem_nhds zero_lt_one)
   refine Summable.of_norm_bounded_eventually_nat (g := fun n => ‖q'‖ ^ n)
     (summable_geometric_of_lt_one (norm_nonneg _) hq') ?_
-  filter_upwards [hRealization] with n hn
+  filter_upwards [hEventuallyLtOne] with n hn
   have e1 : β n * (q' ^ 2) ^ n = (β n * q' ^ n) * q' ^ n := by ring
   rw [norm_norm, hq, e1, norm_mul, norm_pow]
   exact mul_le_of_le_one_left (by positivity) (le_of_lt hn)
@@ -136,13 +136,13 @@ private lemma coeff_mul_shifted_convolution {a : ℕ → ℤ} {A E : ℕ}
     {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hc : ∀ s X, s < -(A : ℤ) → c s X = 0)
     (hc' : ∀ s X, s < -((A + p : ℕ) : ℤ) → (∑ k ∈ Finset.range ((s + A + p).toNat + 1),
       (a k : ℂ) * c (s + p - p * (k : ℤ)) X) = 0)
-    (g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) (hAE : A < (E + 1) * p) {S : PowerSeries ℂ}
+    (g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) (hShiftLtBound : A < (E + 1) * p) {S : PowerSeries ℂ}
     (hS : ∀ n : ℕ, PowerSeries.coeff n S = matrixPairingCoefficient A c g ((n : ℤ) - E)) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.mk (fun k => (a k : ℂ)) * S) =
       matrixPairingCoefficient (A + p) (fun m X => ∑ k ∈ Finset.range ((m + A + p).toNat + 1),
         (a k : ℂ) * c (m + p - p * (k : ℤ)) X) g ((n : ℤ) - (E + 1)) := by
   have hp : (1 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
-  have hA9 : (A : ℤ) < (E + 1) * p := by exact_mod_cast hAE
+  have hALt : (A : ℤ) < (E + 1) * p := by exact_mod_cast hShiftLtBound
   set N : ℕ := n * p + A + n + 1 with hN
   have hN' : (N : ℤ) = n * p + A + n + 1 := by simp [hN]
   set R : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℕ → ℂ :=
@@ -166,7 +166,7 @@ private lemma coeff_mul_shifted_convolution {a : ℕ → ℤ} {A E : ℕ}
     rw [convolution_eq_sum_of_large_cutoff hc g _ (N := N) (by rw [hN']; nlinarith), Finset.mul_sum]
     refine Finset.sum_congr rfl fun X _ => ?_
     rw [Finset.mul_sum]
-  have hGSq2 : matrixPairingCoefficient (A + p) (fun m X => ∑ k ∈ Finset.range ((m + A + p).toNat + 1),
+  have hPairingCoeff : matrixPairingCoefficient (A + p) (fun m X => ∑ k ∈ Finset.range ((m + A + p).toNat + 1),
         (a k : ℂ) * c (m + p - p * (k : ℤ)) X) g ((n : ℤ) - (E + 1)) =
       ∑ i ∈ Finset.range N, ∑ X, ∑ m ∈ Finset.range N, R i X m := by
     have h2 : ((n : ℤ) - (E + 1)) * p + p ≤ n * p := by nlinarith
@@ -186,16 +186,16 @@ private lemma coeff_mul_shifted_convolution {a : ℕ → ℤ} {A E : ℕ}
       _ = ∑ X, ∑ i ∈ Finset.range N, ∑ m ∈ Finset.range N, R i X m :=
           Finset.sum_congr rfl fun X _ => Finset.sum_comm
       _ = _ := Finset.sum_comm
-  rw [hL, hGSq2]
+  rw [hL, hPairingCoeff]
 
 private lemma convolution_constant_term_zero (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ)
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
+    (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
     {G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} (hG : IsBoundedDenominatorMatrixForm G) {A : ℕ}
     {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hc : HasMatrixLaurentExpansion G A c) :
     matrixPairingCoefficient A c (functionalBasisCoefficient lam) 0 = 0 := by
   classical
-  obtain ⟨hW, A', d, c'', hd, hcAux2, hz⟩ := hG
-  have hcc := hc.coeffs_unique hcAux2
+  obtain ⟨hW, A', d, c'', hd, hcSpec2, hz⟩ := hG
+  have hcc := hc.coeffs_unique hcSpec2
   choose z hz using hz
   set r : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℚ := fun s X => (z s X : ℚ) / d with hrDef
   have hr : ∀ s X, c s X = (r s X : ℂ) := by
@@ -217,7 +217,7 @@ private lemma convolution_constant_term_zero (lam : (ℕ × Matrix (Fin 2) (Fin 
     · rw [Rat.cast_zero]
       exact (hc X).2.1 _ (by omega)
   have hmem : P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p :=
-    Submodule.mem_sup_left (Submodule.subset_span ⟨G, ⟨hW, A', d, c'', hd, hcAux2, fun s X => ⟨z s X, hz s X⟩⟩, hP⟩)
+    Submodule.mem_sup_left (Submodule.subset_span ⟨G, ⟨hW, A', d, c'', hd, hcSpec2, fun s X => ⟨z s X, hz s X⟩⟩, hP⟩)
   have hs : ∀ x (q : ℚ), lam (Finsupp.single x q) = q * lam (Finsupp.single x 1) := fun x q => by
     rw [← smul_eq_mul, ← map_smul, Finsupp.smul_single_one]
   have hl : ((lam P : ℚ) : ℂ) = matrixPairingCoefficient A c (functionalBasisCoefficient lam) 0 := by
@@ -228,27 +228,24 @@ private lemma convolution_constant_term_zero (lam : (ℕ × Matrix (Fin 2) (Fin 
     rw [map_sum, Rat.cast_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [hs, Rat.cast_mul, ← hr, functionalBasisCoefficient]
-  rw [← hl, hLamBound P hmem, Rat.cast_zero]
+  rw [← hl, hVanishOnSpan P hmem, Rat.cast_zero]
 
-theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ →
-    ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2)
-    (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
-    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) →
-        ℂ} (hF : IsBoundedDenominatorMatrixForm F)
+theorem exists_polynomial_j_deriv_coeffs (hSurjective6 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hVanishOnSpan : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
+    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hF : IsBoundedDenominatorMatrixForm F)
     (hc : HasMatrixLaurentExpansion F A c) :
     ∃ (P : Polynomial ℂ) (b : ℕ → ℂ), HasShiftedQExpansion2 1 P.natDegree (fun τ => P.eval (modularJ τ)) b ∧
       ∀ n : ℤ, matrixPairingCoefficient A c (functionalBasisCoefficient lam) n =
         if 0 ≤ n + P.natDegree then n * b (n + P.natDegree).toNat else 0 := by
   classical
   have hp : (1 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
-  have hcSpec : ∀ s X, s < -(A : ℤ) → c s X = 0 := fun s X hs => (hc X).2.1 s hs
-  set coeffSeries : PowerSeries ℂ := PowerSeries.mk fun k => (a k : ℂ) with hCoeffSeriesDef
+  have hcVanish : ∀ s X, s < -(A : ℤ) → c s X = 0 := fun s X hs => (hc X).2.1 s hs
+  set aSeries : PowerSeries ℂ := PowerSeries.mk fun k => (a k : ℂ) with hCoeffSeriesDef
   set H : PowerSeries ℂ := PowerSeries.mk fun i => matrixPairingCoefficient A c (functionalBasisCoefficient lam) ((i : ℤ) - A)
     with hH
   have hind : ∀ k : ℕ, ∃ (A' : ℕ) (c' : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ),
       IsBoundedDenominatorMatrixForm (fun X τ => modularJ τ ^ k * F X τ) ∧
       HasMatrixLaurentExpansion (fun X τ => modularJ τ ^ k * F X τ) A' c' ∧ A' < (k + A + 1) * p ∧
-      ∀ n : ℕ, PowerSeries.coeff n (coeffSeries ^ k * H) =
+      ∀ n : ℕ, PowerSeries.coeff n (aSeries ^ k * H) =
         matrixPairingCoefficient A' c' (functionalBasisCoefficient lam) ((n : ℤ) - ((k + A : ℕ) : ℤ)) := by
     intro k
     induction k with
@@ -257,34 +254,34 @@ theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ �
       have h1 : A < (A + 1) * p := by nlinarith [(Fact.out : p.Prime).one_lt]
       simpa using h1
     | succ k ih =>
-      obtain ⟨A', c', hr, he, hlt, hSelection⟩ := ih
+      obtain ⟨A', c', hr, he, hlt, hInductive2⟩ := ih
       have hmul : (fun X τ => modularJ τ ^ (k + 1) * F X τ) =
           fun X τ => modularJ τ * (modularJ τ ^ k * F X τ) := by
         funext X τ
         ring
-      have heBound2 := he.j_mul ha
-      rw [← hmul] at heBound2
-      have hr' := hr.j_mul hGen4 ha
+      have hMulEq := he.j_mul ha
+      rw [← hmul] at hMulEq
+      have hr' := hr.j_mul hSurjective6 ha
       rw [← hmul] at hr'
-      refine ⟨A' + p, _, hr', heBound2, by nlinarith, fun n => ?_⟩
+      refine ⟨A' + p, _, hr', hMulEq, by nlinarith, fun n => ?_⟩
       rw [pow_succ', mul_assoc]
       refine (coeff_mul_shifted_convolution (fun s X hs => (he X).2.1 s hs)
-        (fun s X hs => (heBound2 X).2.1 s hs) _ (E := k + A) hlt hSelection n).trans ?_
+        (fun s X hs => (hMulEq X).2.1 s hs) _ (E := k + A) hlt hInductive2 n).trans ?_
       congr 1
       push_cast
       ring
-  obtain ⟨J, hIndexJ⟩ : ∃ J : LaurentSeries ℂ,
-      J = HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ 1 * HahnSeries.ofPowerSeries ℤ ℂ coeffSeries := ⟨_, rfl⟩
+  obtain ⟨J, hJDef⟩ : ∃ J : LaurentSeries ℂ,
+      J = HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ 1 * HahnSeries.ofPowerSeries ℤ ℂ aSeries := ⟨_, rfl⟩
   obtain ⟨h, hh⟩ : ∃ h : LaurentSeries ℂ,
       h = HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ A * HahnSeries.ofPowerSeries ℤ ℂ H := ⟨_, rfl⟩
   have hJ1 : J.coeff (-1) = 1 := by
-    rw [hIndexJ, coeff_laurent_shift_power_series]
+    rw [hJDef, coeff_laurent_shift_power_series]
     simp [hCoeffSeriesDef, ha0]
   have hJ2 : ∀ n < -1, J.coeff n = 0 := by
     intro n hn
-    rw [hIndexJ, coeff_laurent_shift_power_series]
+    rw [hJDef, coeff_laurent_shift_power_series]
     simp only [show ¬ (0 ≤ n + ((1 : ℕ) : ℤ)) by omega, ↓reduceIte]
-  have hFunAux : ∀ n : ℤ, h.coeff n = matrixPairingCoefficient A c (functionalBasisCoefficient lam) n := by
+  have hCoeffEq : ∀ n : ℤ, h.coeff n = matrixPairingCoefficient A c (functionalBasisCoefficient lam) n := by
     intro n
     rw [hh, coeff_laurent_shift_power_series]
     by_cases hn : 0 ≤ n + A
@@ -293,26 +290,26 @@ theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ �
       omega
     · simp only [hn, ↓reduceIte]
       have h1 : n * p ≤ n * 1 := mul_le_mul_of_nonpos_left hp (by omega)
-      exact (convolution_zero_below_bound hcSpec _ (by omega)).symm
+      exact (convolution_zero_below_bound hcVanish _ (by omega)).symm
   have hk : ∀ k : ℕ, (J ^ k * h).coeff 0 = 0 := by
     intro k
     have e : J ^ k * h = HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ (k + A) *
-        HahnSeries.ofPowerSeries ℤ ℂ (coeffSeries ^ k * H) := by
-      rw [hIndexJ, hh, map_mul, map_pow, pow_one, pow_add]
+        HahnSeries.ofPowerSeries ℤ ℂ (aSeries ^ k * H) := by
+      rw [hJDef, hh, map_mul, map_pow, pow_one, pow_add]
       ring
-    obtain ⟨A', c', hr, he, -, hSelection⟩ := hind k
+    obtain ⟨A', c', hr, he, -, hInductive2⟩ := hind k
     rw [e, coeff_laurent_shift_power_series, zero_add, Int.toNat_natCast]
     simp only [Nat.cast_nonneg, ↓reduceIte]
-    rw [hSelection, sub_self]
-    exact convolution_constant_term_zero lam hLamBound hr he
+    rw [hInductive2, sub_self]
+    exact convolution_constant_term_zero lam hVanishOnSpan hr he
   obtain ⟨P, hP⟩ := exists_poly_coeff_eq_mul_coeff hJ1 hJ2 hk
   obtain ⟨B, hB⟩ : ∃ B : PowerSeries ℂ, B = ∑ i ∈ Finset.range (P.natDegree + 1),
-      PowerSeries.C (P.coeff i) * PowerSeries.X ^ (P.natDegree - i) * coeffSeries ^ i := ⟨_, rfl⟩
+      PowerSeries.C (P.coeff i) * PowerSeries.X ^ (P.natDegree - i) * aSeries ^ i := ⟨_, rfl⟩
   have hPJ : Polynomial.aeval J P =
       HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ P.natDegree * HahnSeries.ofPowerSeries ℤ ℂ B := by
     rw [Polynomial.aeval_eq_sum_range, hB, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have auxiliaryBlockCompatibility : i ≤ P.natDegree := by simp only [Finset.mem_range] at hi; omega
+    have hDegLe108 : i ≤ P.natDegree := by simp only [Finset.mem_range] at hi; omega
     have huw : HahnSeries.single (-1 : ℤ) (1 : ℂ) *
         HahnSeries.ofPowerSeries ℤ ℂ PowerSeries.X = 1 := by
       rw [HahnSeries.ofPowerSeries_X, HahnSeries.single_mul_single]
@@ -324,17 +321,17 @@ theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ �
       by
       simp [HahnSeries.algebraMap_apply', HahnSeries.ofPowerSeries_C]
     rw [map_mul, map_mul, map_pow, map_pow, HahnSeries.ofPowerSeries_C,
-      Algebra.smul_def, hC, hIndexJ, show HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ P.natDegree =
+      Algebra.smul_def, hC, hJDef, show HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ P.natDegree =
         HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ i * HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ (P.natDegree - i)
-        by rw [← pow_add, Nat.add_sub_cancel' auxiliaryBlockCompatibility]]
+        by rw [← pow_add, Nat.add_sub_cancel' hDegLe108]]
     linear_combination (-(HahnSeries.C (P.coeff i) * HahnSeries.single (-1 : ℤ) (1 : ℂ) ^ i *
-      HahnSeries.ofPowerSeries ℤ ℂ coeffSeries ^ i)) * key
+      HahnSeries.ofPowerSeries ℤ ℂ aSeries ^ i)) * key
   have hPc : ∀ n : ℤ, (Polynomial.aeval J P).coeff n = if 0 ≤ n + P.natDegree then
       PowerSeries.coeff (n + P.natDegree).toNat B else 0 := fun n => by
     rw [hPJ, coeff_laurent_shift_power_series]
   refine ⟨P, fun k => PowerSeries.coeff k B,
     ⟨P.differentiable.comp_mdifferentiable ha.1, fun τ => ?_⟩, fun n => ?_⟩
-  · have hA : HasAbsolutePowerSeriesSum (Function.Periodic.qParam ((1 : ℕ) : ℝ) τ) coeffSeries
+  · have hA : HasAbsolutePowerSeriesSum (Function.Periodic.qParam ((1 : ℕ) : ℝ) τ) aSeries
         (Function.Periodic.qParam ((1 : ℕ) : ℝ) τ ^ 1 * modularJ τ) := by
       refine ⟨?_, ?_⟩
       · simp only [hCoeffSeriesDef, PowerSeries.coeff_mk]
@@ -349,12 +346,12 @@ theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ �
     beta_reduce
     rw [Polynomial.eval_eq_sum_range, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have auxiliaryBlockCompatibility : i ≤ P.natDegree := by simp only [Finset.mem_range] at hi; omega
+    have hDegLe108 : i ≤ P.natDegree := by simp only [Finset.mem_range] at hi; omega
     rw [show Function.Periodic.qParam ((1 : ℕ) : ℝ) τ ^ P.natDegree =
       Function.Periodic.qParam ((1 : ℕ) : ℝ) τ ^ (P.natDegree - i) *
-        Function.Periodic.qParam ((1 : ℕ) : ℝ) τ ^ i by rw [← pow_add, Nat.sub_add_cancel auxiliaryBlockCompatibility]]
+        Function.Periodic.qParam ((1 : ℕ) : ℝ) τ ^ i by rw [← pow_add, Nat.sub_add_cancel hDegLe108]]
     ring
-  · rw [← hFunAux, hP n, hPc]
+  · rw [← hCoeffEq, hP n, hPc]
     split_ifs <;> simp
 
 end ArithmeticResults

@@ -58,7 +58,7 @@ private lemma isInertial_of_mem_inertia {σ : L ≃ₐ[F] L} (hσ : σ ∈ w.asI
     rw [hS4, HeightOneSpectrum.valuation_of_algebraMap]
     exact (w.intValuation_eq_one_iff_mem_primeCompl s).mpr s.prop
   have hSigmaSub3 : w.valuation L (σ S - S) < 1 := key s
-  have hLeS : w.valuation L (σ S) = 1 := by
+  have hValSigmaS : w.valuation L (σ S) = 1 := by
     have e : σ S = S + (σ S - S) := by ring
     rw [e, Valuation.map_add_eq_of_lt_left _ (by rw [hS]; exact hSigmaSub3), hS]
   have hN : w.valuation L N ≤ 1 := w.valuation_le_one n
@@ -73,7 +73,7 @@ private lemma isInertial_of_mem_inertia {σ : L ≃ₐ[F] L} (hσ : σ ∈ w.asI
       calc w.valuation L N * w.valuation L (σ S - S) ≤ 1 * w.valuation L (σ S - S) :=
             by gcongr
         _ < 1 := by rw [one_mul]; exact hSigmaSub3
-  rw [← e2, map_mul, map_mul, hS, hLeS, mul_one, mul_one] at h3
+  rw [← e2, map_mul, map_mul, hS, hValSigmaS, mul_one, mul_one] at h3
   exact h3
 
 private lemma inertial_preserves_valuation_le_one2 {σ : L ≃ₐ[F] L} (hσ : IsInertiaAt3 w σ) {x : L}
@@ -101,7 +101,7 @@ private lemma inertia_preserves_uniformizer_value {σ : L ≃ₐ[F] L}
   have h1 : w.valuation L (σ ϖ) ≤ exp (-1) :=
     valuation_le_exp_neg_one_of_lt_one2 (inertial_preserves_valuation_lt_one hI (by rw [hϖ]; exact hq.2))
   refine le_antisymm h1 (not_lt.mp fun h2 => ?_)
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hUniformizerNeZero : ϖ ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hϖ
     exact exp_ne_zero hϖ.symm
@@ -112,17 +112,17 @@ private lemma inertia_preserves_uniformizer_value {σ : L ≃ₐ[F] L}
   rw [map_div₀, AlgEquiv.symm_apply_apply, map_div₀] at h4
   have h5 : σ.symm ϖ ≠ 0 := by
     intro h0
-    exact hVarpiPos (by simpa using congrArg σ h0)
+    exact hUniformizerNeZero (by simpa using congrArg σ h0)
   rw [div_lt_one₀ (zero_lt_iff.mpr ((w.valuation L).ne_zero_iff.mpr h5)), hϖ] at h4
-  have h6 : w.valuation L (σ.symm ϖ) ≤ exp (-1) :=
+  have hValInvUnif : w.valuation L (σ.symm ϖ) ≤ exp (-1) :=
     valuation_le_exp_neg_one_of_lt_one2 (inertial_preserves_valuation_lt_one hI' (by rw [hϖ]; exact hq.2))
-  exact absurd (h4.trans_le h6) (lt_irrefl _)
+  exact absurd (h4.trans_le hValInvUnif) (lt_irrefl _)
 
 private lemma inertia_preserves_power_bound {σ : L ≃ₐ[F] L}
     (hσ : σ ∈ w.asIdeal.inertia Gal(L/F)) {ϖ : L} (hϖ : w.valuation L ϖ = exp (-1)) (k : ℕ)
     {x : L} (hx : w.valuation L x ≤ exp (-1) ^ k) : w.valuation L (σ x) ≤ exp (-1) ^ k := by
   have hq := exp_neg_one_pos_and_lt_one
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hUniformizerNeZero : ϖ ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hϖ
     exact exp_ne_zero hϖ.symm
@@ -142,7 +142,7 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
     (hm1 : w.valuation L (m : L) = 1) : σ = 1 := by
   have hq := exp_neg_one_pos_and_lt_one
   have hI := isInertial_of_mem_inertia hσ
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hUniformizerNeZero : ϖ ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hϖ
     exact exp_ne_zero hϖ.symm
@@ -154,7 +154,7 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
     have e : σ ϖ / ϖ = 1 + (σ ϖ / ϖ - 1) := by ring
     rw [e]
     exact (Valuation.map_add _ _ _).trans (max_le (by simp) hc1.le)
-  have hPowEstimate2 : ∀ k : ℕ, w.valuation L ((σ ϖ / ϖ) ^ k - 1) < 1 := by
+  have hRatioPowLt : ∀ k : ℕ, w.valuation L ((σ ϖ / ϖ) ^ k - 1) < 1 := by
     intro k
     induction k with
     | zero => simp
@@ -166,13 +166,13 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
       calc w.valuation L (σ ϖ / ϖ) * w.valuation L ((σ ϖ / ϖ) ^ k - 1)
           ≤ 1 * w.valuation L ((σ ϖ / ϖ) ^ k - 1) := by gcongr
         _ < 1 := by rw [one_mul]; exact ih
-  have pathRayCut : ∀ (n : ℕ) (z : L), w.valuation L z ≤ exp (-1) ^ n →
+  have hScaledApprox : ∀ (n : ℕ) (z : L), w.valuation L z ≤ exp (-1) ^ n →
       w.valuation L (σ z - z) ≤ exp (-1) ^ (n + 1) := by
     intro n z hz
     have hu : w.valuation L (z / ϖ ^ n) ≤ 1 := by
       rw [map_div₀, map_pow, hϖ, div_le_one₀ (pow_pos hq.1 n)]
       exact hz
-    have hSigmaBound : w.valuation L (σ (z / ϖ ^ n) - z / ϖ ^ n) ≤ exp (-1) :=
+    have hValDiffLe : w.valuation L (σ (z / ϖ ^ n) - z / ϖ ^ n) ≤ exp (-1) :=
       valuation_le_exp_neg_one_of_lt_one2 (hI _ hu)
     have e : σ z - z = ϖ ^ n * ((σ ϖ / ϖ) ^ n * (σ (z / ϖ ^ n) - z / ϖ ^ n) +
         ((σ ϖ / ϖ) ^ n - 1) * (z / ϖ ^ n)) := by
@@ -196,9 +196,9 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
     · rw [map_mul]
       calc w.valuation L ((σ ϖ / ϖ) ^ n - 1) * w.valuation L (z / ϖ ^ n) ≤ exp (-1) * 1 := by
             gcongr
-            exact valuation_le_exp_neg_one_of_lt_one2 (hPowEstimate2 n)
+            exact valuation_le_exp_neg_one_of_lt_one2 (hRatioPowLt n)
         _ = exp (-1) := mul_one _
-  have hEstimate21 : ∀ (n : ℕ) (z : L), w.valuation L z ≤ exp (-1) ^ n →
+  have hScaledApprox2 : ∀ (n : ℕ) (z : L), w.valuation L z ≤ exp (-1) ^ n →
       ∀ j : ℕ, w.valuation L ((σ ^ j) z - z) ≤ exp (-1) ^ (n + 1) := by
     intro n z hz j
     induction j with
@@ -209,7 +209,7 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
         ring
       rw [e]
       exact (Valuation.map_add _ _ _).trans
-        (max_le (inertia_preserves_power_bound hσ hϖ _ ih) (pathRayCut n z hz))
+        (max_le (inertia_preserves_power_bound hσ hϖ _ ih) (hScaledApprox n z hz))
   have step3 : ∀ n : ℕ, (∀ y : L, w.valuation L y ≤ 1 →
       w.valuation L (σ y - y) ≤ exp (-1) ^ n) →
       ∀ y : L, w.valuation L y ≤ 1 → w.valuation L (σ y - y) ≤ exp (-1) ^ (n + 1) := by
@@ -226,12 +226,12 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
           push_cast
           ring
         rw [e]
-        exact (Valuation.map_add _ _ _).trans (max_le (hEstimate21 n _ hD j) ih)
+        exact (Valuation.map_add _ _ _).trans (max_le (hScaledApprox2 n _ hD j) ih)
     have h := hj m
     rw [hm, AlgEquiv.one_apply, sub_self, zero_sub, Valuation.map_neg, map_mul, hm1,
       one_mul] at h
     exact h
-  have imported_bound_spec : ∀ n : ℕ, ∀ y : L, w.valuation L y ≤ 1 →
+  have hIntegralStep : ∀ n : ℕ, ∀ y : L, w.valuation L y ≤ 1 →
       w.valuation L (σ y - y) ≤ exp (-1) ^ (n + 1) := by
     intro n
     induction n with
@@ -246,7 +246,7 @@ private lemma tame_inertia_eq_one_of_close_action {σ : L ≃ₐ[F] L}
     have h0 : w.valuation L (σ y - y) ≠ 0 :=
       (w.valuation L).ne_zero_iff.mpr (sub_ne_zero.mpr hNonzero)
     set k := log (w.valuation L (σ y - y))
-    have h1 := imported_bound_spec k.natAbs y hy
+    have h1 := hIntegralStep k.natAbs y hy
     rw [← exp_log h0, ← exp_nsmul, exp_le_exp] at h1
     simp only [smul_neg, nsmul_eq_mul, mul_one] at h1
     omega
@@ -279,7 +279,7 @@ private noncomputable def inertiaResidueCharacter {ϖ : L} (hϖ : w.valuation L 
     rw [ne_eq, IsLocalRing.residue_eq_zero_iff, Valuation.mem_maximalIdeal_iff]
     exact (valuation_inertia_ratio_eq_one σ.2 hϖ).not_lt)
   map_one' := by
-    have hVarpiPos : ϖ ≠ 0 := by
+    have hUniformizerNeZero : ϖ ≠ 0 := by
       intro h0
       rw [h0, map_zero] at hϖ
       exact exp_ne_zero hϖ.symm
@@ -287,18 +287,18 @@ private noncomputable def inertiaResidueCharacter {ϖ : L} (hϖ : w.valuation L 
     rw [Units.val_mk0, Units.val_one, ← map_one (IsLocalRing.residue _)]
     congr 1
     ext
-    simp [inertiaUniformizerRatio, div_self hVarpiPos]
+    simp [inertiaUniformizerRatio, div_self hUniformizerNeZero]
   map_mul' σ τ := by
-    have hVarpiPos : ϖ ≠ 0 := by
+    have hUniformizerNeZero : ϖ ≠ 0 := by
       intro h0
       rw [h0, map_zero] at hϖ
       exact exp_ne_zero hϖ.symm
     ext
     rw [Units.val_mk0, Units.val_mul, Units.val_mk0, Units.val_mk0, ← map_mul, ← sub_eq_zero,
       ← map_sub, IsLocalRing.residue_eq_zero_iff, Valuation.mem_maximalIdeal_iff]
-    have hSigmaUniformizer : (σ : L ≃ₐ[F] L) ϖ ≠ 0 := by
+    have hSigmaUnifNeZero : (σ : L ≃ₐ[F] L) ϖ ≠ 0 := by
       intro h0
-      exact hVarpiPos ((σ : L ≃ₐ[F] L).injective (by rw [h0, map_zero]))
+      exact hUniformizerNeZero ((σ : L ≃ₐ[F] L).injective (by rw [h0, map_zero]))
     have e : ((inertiaUniformizerRatio hϖ (σ * τ) - inertiaUniformizerRatio hϖ σ * inertiaUniformizerRatio hϖ τ :
         (w.valuation L).valuationSubring) : L) =
         (σ : L ≃ₐ[F] L) ϖ / ϖ * ((σ : L ≃ₐ[F] L) ((τ : L ≃ₐ[F] L) ϖ / ϖ) -
@@ -319,79 +319,79 @@ private lemma coe_inertia_residue_character {ϖ : L} (hϖ : w.valuation L ϖ = e
 end Inertia2
 
 theorem exists_tame_inertia_uniformizer_action : InertiaUniformizerPrimitiveAction := by
-  intro F L _ _ _ _ _ _ v w d t ϖ hLiesOver6 hdNonneg hdAux ht hdt hcop hϖ
-  have hUniformizer2 := valuation_exp_neg_one_of_order_one hϖ
-  have hVarpiPos : ϖ ≠ 0 := by
+  intro F L _ _ _ _ _ _ v w d t ϖ hLiesOver hThetaDeriv hdAux ht hdt hcop hϖ
+  have hUnifVal := valuation_exp_neg_one_of_order_one hϖ
+  have hUniformizerNeZero : ϖ ≠ 0 := by
     intro h0
-    rw [h0, map_zero] at hUniformizer2
-    exact exp_ne_zero hUniformizer2.symm
-  have hValEq : projectiveVanishingOrder w (algebraMap F L t) =
+    rw [h0, map_zero] at hUnifVal
+    exact exp_ne_zero hUnifVal.symm
+  have hRamifiedOrder : projectiveVanishingOrder w (algebraMap F L t) =
       (v.asIdeal.ramificationIdx' w.asIdeal : ℤ) * projectiveVanishingOrder v t := by
     unfold projectiveVanishingOrder
     rw [← HeightOneSpectrum.valuation_liesOver L v w t, WithZero.log_pow]
     simp
   have hde : d ∣ v.asIdeal.ramificationIdx' w.asIdeal := by
-    have h1 : (d : ℤ) ∣ (v.asIdeal.ramificationIdx' w.asIdeal : ℤ) * projectiveVanishingOrder v t := hValEq ▸ hdt
+    have h1 : (d : ℤ) ∣ (v.asIdeal.ramificationIdx' w.asIdeal : ℤ) * projectiveVanishingOrder v t := hRamifiedOrder ▸ hdt
     exact Int.natCast_dvd_natCast.mp (hcop.dvd_of_dvd_mul_right h1)
   have hcard : Nat.card (w.asIdeal.inertia Gal(L/F)) = v.asIdeal.ramificationIdx' w.asIdeal := by
     rw [Ideal.card_inertia_eq_ramificationIdxIn v.asIdeal w.asIdeal,
       Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal w.asIdeal Gal(L/F),
       Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal w.asIdeal v.ne_bot]
-  have hKer : Nat.Coprime (Nat.card (inertiaResidueCharacter (F := F) hUniformizer2).ker) d := by
+  have hCoprimeKer : Nat.Coprime (Nat.card (inertiaResidueCharacter (F := F) hUnifVal).ker) d := by
     apply Nat.coprime_of_dvd
-    intro ℓ hℓ hPowNe3 hLinear9
+    intro ℓ hℓ hEllPrime hEllDvd
     have : Fact ℓ.Prime := ⟨hℓ⟩
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' ℓ hPowNe3
-    have hxSpec9 : inertiaResidueCharacter hUniformizer2 x.1 = 1 := x.2
+    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' ℓ hEllPrime
+    have hCharTrivial : inertiaResidueCharacter hUnifVal x.1 = 1 := x.2
     have hσ : ((x.1 : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L) ∈ w.asIdeal.inertia Gal(L/F) :=
       x.1.2
     have hc : w.valuation L (((x.1 : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L) ϖ - ϖ) <
         exp (-1) := by
       have h := congrArg (fun u : (IsLocalRing.ResidueField
-        (w.valuation L).valuationSubring)ˣ => Units.val u) hxSpec9
+        (w.valuation L).valuationSubring)ˣ => Units.val u) hCharTrivial
       simp only [coe_inertia_residue_character, Units.val_one] at h
       rw [← map_one (IsLocalRing.residue _), ← sub_eq_zero, ← map_sub,
         IsLocalRing.residue_eq_zero_iff, Valuation.mem_maximalIdeal_iff] at h
-      have e : ((inertiaUniformizerRatio hUniformizer2 x.1 - 1 : (w.valuation L).valuationSubring) : L) =
+      have e : ((inertiaUniformizerRatio hUnifVal x.1 - 1 : (w.valuation L).valuationSubring) : L) =
           (((x.1 : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L) ϖ - ϖ) / ϖ := by
         simp only [inertiaUniformizerRatio]
         push_cast
         field_simp
-      rw [e, map_div₀, hUniformizer2, div_lt_one₀ exp_neg_one_pos_and_lt_one.1] at h
+      rw [e, map_div₀, hUnifVal, div_lt_one₀ exp_neg_one_pos_and_lt_one.1] at h
       exact h
     have hm : ((x.1 : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L) ^ ℓ = 1 := by
       have h := pow_orderOf_eq_one x
       rw [hx] at h
-      have h' := congrArg (fun y : (inertiaResidueCharacter (F := F) hUniformizer2).ker =>
+      have h' := congrArg (fun y : (inertiaResidueCharacter (F := F) hUnifVal).ker =>
         ((y.1 : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L)) h
       simpa using h'
     have hm1 : w.valuation L (ℓ : L) = 1 := by
-      obtain ⟨r, hr⟩ := hLinear9
+      obtain ⟨r, hr⟩ := hEllDvd
       have h := hdAux
       rw [hr, Nat.cast_mul, map_mul] at h
       refine le_antisymm (valuation_natCast_le_one2 ℓ) ?_
       calc (1 : ℤᵐ⁰) = w.valuation L (ℓ : L) * w.valuation L (r : L) := h.symm
         _ ≤ w.valuation L (ℓ : L) * 1 := by gcongr; exact valuation_natCast_le_one2 r
         _ = w.valuation L (ℓ : L) := mul_one _
-    have h1 := tame_inertia_eq_one_of_close_action hσ hUniformizer2 hc hm hm1
+    have h1 := tame_inertia_eq_one_of_close_action hσ hUnifVal hc hm hm1
     have hx1 : x = 1 := Subtype.ext (Subtype.ext h1)
     rw [hx1, orderOf_one] at hx
     exact hℓ.one_lt.ne hx
-  have hdr : d ∣ Nat.card (inertiaResidueCharacter (F := F) hUniformizer2).range := by
-    have h1 := Subgroup.card_mul_index (inertiaResidueCharacter (F := F) hUniformizer2).ker
+  have hdr : d ∣ Nat.card (inertiaResidueCharacter (F := F) hUnifVal).range := by
+    have h1 := Subgroup.card_mul_index (inertiaResidueCharacter (F := F) hUnifVal).ker
     rw [Subgroup.index_ker, hcard] at h1
-    exact hKer.symm.dvd_of_dvd_mul_left (h1 ▸ hde)
+    exact hCoprimeKer.symm.dvd_of_dvd_mul_left (h1 ▸ hde)
   obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp
-    (inferInstance : IsCyclic (inertiaResidueCharacter (F := F) hUniformizer2).range)
+    (inferInstance : IsCyclic (inertiaResidueCharacter (F := F) hUnifVal).range)
   have hg0 : orderOf g ≠ 0 := by
     rw [hg]
     exact Nat.card_pos.ne'
   have hgd : orderOf (g ^ (orderOf g / d)) = d := orderOf_pow_orderOf_div hg0 (hg ▸ hdr)
   obtain ⟨τ, hτ⟩ := (g ^ (orderOf g / d)).2
-  have hθ : orderOf (inertiaResidueCharacter (F := F) hUniformizer2 τ) = d := by
+  have hθ : orderOf (inertiaResidueCharacter (F := F) hUnifVal τ) = d := by
     rw [hτ, Subgroup.orderOf_coe]
     exact hgd
-  have hres : ∀ i : ℕ, (inertiaResidueCharacter (F := F) hUniformizer2 τ) ^ i = 1 ↔
+  have hres : ∀ i : ℕ, (inertiaResidueCharacter (F := F) hUnifVal τ) ^ i = 1 ↔
       w.valuation L ((((τ : w.asIdeal.inertia Gal(L/F)) : L ≃ₐ[F] L) ϖ / ϖ) ^ i - 1) < 1 := by
     intro i
     rw [Units.ext_iff, Units.val_pow_eq_pow_val, Units.val_one, coe_inertia_residue_character, ← map_pow,
@@ -400,17 +400,17 @@ theorem exists_tame_inertia_uniformizer_action : InertiaUniformizerPrimitiveActi
     simp [inertiaUniformizerRatio]
   refine ⟨(τ : L ≃ₐ[F] L), (τ : L ≃ₐ[F] L) ϖ / ϖ, isInertial_of_mem_inertia τ.2,
     (hres d).mp (hθ ▸ pow_orderOf_eq_one _), ?_, ?_⟩
-  · intro i hiBound3 auxiliaryBlockCompatibility
-    have hNonzero : (inertiaResidueCharacter (F := F) hUniformizer2 τ) ^ i ≠ 1 :=
-      pow_ne_one_of_lt_orderOf hiBound3.ne' (hθ ▸ auxiliaryBlockCompatibility)
+  · intro i hPowIndex hPowNeOne
+    have hNonzero : (inertiaResidueCharacter (F := F) hUnifVal τ) ^ i ≠ 1 :=
+      pow_ne_one_of_lt_orderOf hPowIndex.ne' (hθ ▸ hPowNeOne)
     rw [Ne, hres] at hNonzero
     refine le_antisymm ?_ (not_lt.mp hNonzero)
     refine (Valuation.map_sub _ _ _).trans (max_le ?_ (by simp))
-    rw [map_pow, valuation_inertia_ratio_eq_one τ.2 hUniformizer2, one_pow]
+    rw [map_pow, valuation_inertia_ratio_eq_one τ.2 hUnifVal, one_pow]
   · have e : (τ : L ≃ₐ[F] L) ϖ - (τ : L ≃ₐ[F] L) ϖ / ϖ * ϖ = 0 := by
-      rw [div_mul_cancel₀ _ hVarpiPos, sub_self]
+      rw [div_mul_cancel₀ _ hUniformizerNeZero, sub_self]
     rw [e, map_zero]
-    exact zero_lt_iff.mpr ((w.valuation L).ne_zero_iff.mpr hVarpiPos)
+    exact zero_lt_iff.mpr ((w.valuation L).ne_zero_iff.mpr hUniformizerNeZero)
 
 
 end ArithmeticResults

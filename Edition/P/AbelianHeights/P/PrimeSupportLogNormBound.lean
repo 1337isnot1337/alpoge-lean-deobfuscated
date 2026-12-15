@@ -31,8 +31,8 @@ private lemma sum_log_abs_norm_le_log_abs_norm_span {y : 𝓞 K} (hy : y ≠ 0) 
     (hT : ∀ w ∈ T, y ∈ w.asIdeal) :
     ∑ w ∈ T, Real.log (Ideal.absNorm w.asIdeal) ≤
       Real.log (Ideal.absNorm (Ideal.span {y}) : ℝ) := by
-  have h0 : ∀ {J : Ideal (𝓞 K)}, J ≠ ⊥ → Ideal.absNorm J ≠ 0 := fun hIndexJ =>
-    mt Ideal.absNorm_eq_zero_iff.1 hIndexJ
+  have h0 : ∀ {J : Ideal (𝓞 K)}, J ≠ ⊥ → Ideal.absNorm J ≠ 0 := fun hJne =>
+    mt Ideal.absNorm_eq_zero_iff.1 hJne
   have hI : (Ideal.span {y} : Ideal (𝓞 K)) ≠ ⊥ := mt Ideal.span_singleton_eq_bot.1 hy
   have h1 : ∏ w ∈ T, w.asIdeal ∣ Ideal.span {y} :=
     Finset.prod_dvd_of_coprime (fun v _ w _ ne => v.isCoprime_of_ne w ne)

@@ -95,7 +95,7 @@ theorem valuation_dominated_linear_combination (d : Derivation O B B) (b : B) :
 
 end Extend
 
-section FieldEmbeddings
+section DerivationMk
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
 def derivationOfAddLeibniz (E : K → K) (hAdd2 : ∀ x y, E (x + y) = E x + E y)
@@ -110,7 +110,7 @@ theorem derivation_eq_mul_of_differential_eq (t : K) (d : Derivation F K K) (hd 
   rw [← δ.liftKaehlerDifferential_comp_D x, hd x, LinearMap.map_smul,
     δ.liftKaehlerDifferential_comp_D, smul_eq_mul]
 
-end FieldEmbeddings
+end DerivationMk
 
 section SaturatedFiltration
 variable {F : Type} [Field F] [NumberField F] (C : SmoothCurveData F)
@@ -301,19 +301,19 @@ end exists_local_differential_generators2
 theorem exists_local_differential_generators2 : CanonicalChartStep := by
   intro hG hS _ F _ _ C
   obtain ⟨t, d, hStepError, hdt, hd, hinj⟩ := exists_local_differential_generators2.exists_transcendental_diff_basis C hG
-  choose U e hyU hStep38 he hEvalEq6 using exists_local_differential_generators2.chart2 C hG hS t d hd hinj
-  refine ⟨t, e, ⟨hStepError, fun y => ⟨he y, fun s => hEvalEq6 y y (hyU y) s⟩⟩, ?_,
-    fun y => ⟨U y, e y, hyU y, hStep38 y, fun z hz => ?_⟩⟩
+  choose U e hyU hOpen51 he hDiff31 using exists_local_differential_generators2.chart2 C hG hS t d hd hinj
+  refine ⟨t, e, ⟨hStepError, fun y => ⟨he y, fun s => hDiff31 y y (hyU y) s⟩⟩, ?_,
+    fun y => ⟨U y, e y, hyU y, hOpen51 y, fun z hz => ?_⟩⟩
   · intro h0
     have h := (exists_local_differential_generators2.derivationOverBase2 d).liftKaehlerDifferential_comp_D t
     rw [h0, map_zero] at h
     exact zero_ne_one (h.trans hdt)
   · have hy : e y • KaehlerDifferential.D F C.field t ∈ formsOn2 F (localRing2 z : Set C.field) :=
-      (hEvalEq6 y z hz (e y)).2 (by rw [div_self (he y)]; exact one_mem _)
+      (hDiff31 y z hz (e y)).2 (by rw [div_self (he y)]; exact one_mem _)
     have hz' : e z • KaehlerDifferential.D F C.field t ∈ formsOn2 F (localRing2 z : Set C.field) :=
-      (hEvalEq6 z z (hyU z) (e z)).2 (by rw [div_self (he z)]; exact one_mem _)
-    refine ⟨div_ne_zero (he y) (he z), (hEvalEq6 z z (hyU z) (e y)).1 hy, ?_⟩
+      (hDiff31 z z (hyU z) (e z)).2 (by rw [div_self (he z)]; exact one_mem _)
+    refine ⟨div_ne_zero (he y) (he z), (hDiff31 z z (hyU z) (e y)).1 hy, ?_⟩
     rw [inv_div]
-    exact (hEvalEq6 y z hz (e z)).1 hz'
+    exact (hDiff31 y z hz (e z)).1 hz'
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

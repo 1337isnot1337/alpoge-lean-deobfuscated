@@ -148,16 +148,16 @@ private theorem iterate_derivative_specialize_to_univariate (y : τ → K) (P : 
 end Root
 
 private theorem self_add_square_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : g + g * g ≤ G' g := by
-  obtain ⟨⟨-, hG⟩, CanMatch⟩ := hL
-  have hStep17 : ∀ b, b ≤ G b := fun b =>
+  obtain ⟨⟨-, hG⟩, hLRest⟩ := hL
+  have hSelfLe : ∀ b, b ≤ G b := fun b =>
     (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) (b + 2)).trans (hG b))
   have hLeIterate : ∀ n b, b ≤ G^[n] b := by
     intro n
     induction n with
     | zero => exact fun b => le_rfl
-    | succ n ih => exact fun b => (ih b).trans (by rw [Function.iterate_succ_apply']; exact hStep17 _)
+    | succ n ih => exact fun b => (ih b).trans (by rw [Function.iterate_succ_apply']; exact hSelfLe _)
   have h1 : G g ≤ G' g := by
-    refine le_trans ?_ (CanMatch g)
+    refine le_trans ?_ (hLRest g)
     rw [Function.iterate_succ_apply]
     exact hLeIterate 98 (G g)
   have h2 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -167,14 +167,14 @@ theorem finite_degree_steps_holds : SimpleRelationOfLift := by
   intro G G' hL E g x ⟨H, hHNonneg, hErrorBound, hHx⟩
   set q := specializeToUnivariate5 E.y H
   have hq : q ≠ 0 := fun h => hHNonneg (specialize_to_univariate_injective E.indep (h.trans (map_zero _).symm))
-  have hIterate : ∀ j, (Polynomial.derivative^[j] q).eval x =
+  have hDerivEval : ∀ j, (Polynomial.derivative^[j] q).eval x =
       aeval (fun o : Option E.τ => o.elim x E.y) ((pderiv none)^[j] H) := fun j => by
     rw [iterate_derivative_specialize_to_univariate, eval_specialize_eq_aeval]
   set m := q.rootMultiplicity x
   have hm : 0 < m := (Polynomial.rootMultiplicity_pos hq).mpr (by
     rw [Polynomial.IsRoot, eval_specialize_eq_aeval]; exact hHx)
-  have hSimple : aeval (fun o : Option E.τ => o.elim x E.y) ((pderiv none)^[m] H) ≠ 0 := by
-    rw [← hIterate, Polynomial.eval_iterate_derivative_rootMultiplicity]
+  have hDerivNeZero : aeval (fun o : Option E.τ => o.elim x E.y) ((pderiv none)^[m] H) ≠ 0 := by
+    rw [← hDerivEval, Polynomial.eval_iterate_derivative_rootMultiplicity]
     exact smul_ne_zero (Nat.factorial_ne_zero _)
       (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero x hq)
   have hsucc : (pderiv none)^[m] H = pderiv none ((pderiv none)^[m - 1] H) := by
@@ -185,8 +185,8 @@ theorem finite_degree_steps_holds : SimpleRelationOfLift := by
     by_contra hlt
     have h0 : ((pderiv none)^[m - 1] H).totalDegree = 0 := by have := hErrorBound.1; omega
     rw [totalDegree_eq_zero_iff_eq_C] at h0
-    rw [hsucc, h0, pderiv_C, map_zero] at hSimple
-    exact hSimple rfl
+    rw [hsucc, h0, pderiv_C, map_zero] at hDerivNeZero
+    exact hDerivNeZero rfl
   have hsize := self_add_square_le_lift hL g
   refine ⟨(pderiv none)^[m - 1] H, ⟨by have := hErrorBound.1; omega, ?_⟩, ?_, by rwa [← hsucc]⟩
   · change coeffL1Norm5 _ ≤ _
@@ -197,7 +197,7 @@ theorem finite_degree_steps_holds : SimpleRelationOfLift := by
           Nat.mul_le_mul_left _ (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _)
       _ = 2 ^ (g + g * g) := by rw [← pow_mul, ← pow_add]
       _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by omega) hsize
-  · rw [← hIterate]
+  · rw [← hDerivEval]
     exact Polynomial.isRoot_iterate_derivative_of_lt_rootMultiplicity (by omega)
 
 end ArithmeticCore.V.Vojta.Size2

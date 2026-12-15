@@ -26,28 +26,28 @@ theorem derivation_mem_span_chart_fields : DerivationSpanInChart := by
     change E (𝒟.red (v * w)) = 𝒟.red v * E (𝒟.red w) + 𝒟.red w * E (𝒟.red v)
     rw [map_mul, E.leibniz, smul_eq_mul, smul_eq_mul]
   let l : Fin g → K := fun a => D.liftKaehlerDifferential (𝒟.coframe a)
-  have hReductionBound : ∀ v, E (𝒟.red v) = ∑ a, l a * 𝒟.red (𝒟.baseDeriv a v) := fun v => by
+  have hERed : ∀ v, E (𝒟.red v) = ∑ a, l a * 𝒟.red (𝒟.baseDeriv a v) := fun v => by
     have := congrArg D.liftKaehlerDifferential (𝒟.expand v)
     rw [D.liftKaehlerDifferential_comp_D, map_sum] at this
     refine this.trans (Finset.sum_congr rfl fun a _ => ?_)
     rw [map_smul, mul_comm]
     rfl
-  have hSpan : E = ∑ a, l a • 𝒟.field a := by
+  have hESum : E = ∑ a, l a • 𝒟.field a := by
     refine Derivation.ext_of_adjoin_eq_top _ 𝒟.adjoinEqTop ?_
     rintro _ ⟨v, rfl⟩
-    rw [hReductionBound, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
+    rw [hERed, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
     simp [𝒟.field_red]
   refine ⟨l, fun a => ?_, fun z => ?_⟩
-  · obtain ⟨m, u, v, huv, hDual⟩ := 𝒟.dual c a
+  · obtain ⟨m, u, v, huv, hUVSpec⟩ := 𝒟.dual c a
     have : l a = ∑ i, 𝒟.red (u i) * E (𝒟.red (v i)) := by
-      simp_rw [hReductionBound, Finset.mul_sum]
+      simp_rw [hERed, Finset.mul_sum]
       rw [Finset.sum_comm]
-      simp_rw [mul_left_comm (𝒟.red _), ← Finset.mul_sum, ← map_mul, ← map_sum, hDual]
+      simp_rw [mul_left_comm (𝒟.red _), ← Finset.mul_sum, ← map_mul, ← map_sum, hUVSpec]
       simp
     rw [this]
     exact Subalgebra.sum_mem _ fun i _ => mul_mem (𝒟.good_of_mem c _ (huv i).1)
       (hE _ (𝒟.good_of_mem c _ (huv i).2))
-  · rw [hSpan, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
+  · rw [hESum, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
     simp
 
 end ArithmeticCore.AbelianHeights2.SlotRelation

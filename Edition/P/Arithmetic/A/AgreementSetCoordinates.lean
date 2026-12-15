@@ -56,26 +56,26 @@ theorem integralLattice_subset_span : intermediateFieldSpan N e ⊆ Submodule.sp
   rintro _ ⟨g, -, rfl⟩
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-theorem map_mem_span_comp2 (hSlotAdd : SemilinearGraphData N σ j ν ν' e) {v : V} (hWitness : v ∈ Submodule.span Ω (Set.range e)) :
+theorem map_mem_span_comp2 (hShiftInv6 : SemilinearGraphData N σ j ν ν' e) {v : V} (hWitness : v ∈ Submodule.span Ω (Set.range e)) :
     j v ∈ Submodule.span Ω (Set.range (j ∘ e)) := by
   obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp hWitness
   rw [map_sum]
   refine Submodule.sum_mem _ fun i _ => ?_
-  rw [hSlotAdd.hFixed66]
+  rw [hShiftInv6.hFixed66]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-theorem agreementSet_subset_both (hSlotAdd : SemilinearGraphData N σ j ν ν' e) (b : NormalizedPlace L t) :
+theorem agreementSet_subset_both (hShiftInv6 : SemilinearGraphData N σ j ν ν' e) (b : NormalizedPlace L t) :
     graphBallUnion N σ j ν ν' e b ⊆ both Ω j e := by
   intro p hp
   rcases mem_agreementSet_iff.mp hp with ⟨h1, h2, -, -⟩ | ⟨h1, h2, -⟩
   · have hWitness := integralLattice_subset_span h1
-    exact Submodule.mem_prod.mpr ⟨hWitness, h2 ▸ map_mem_span_comp2 hSlotAdd hWitness⟩
+    exact Submodule.mem_prod.mpr ⟨hWitness, h2 ▸ map_mem_span_comp2 hShiftInv6 hWitness⟩
   · exact Submodule.mem_prod.mpr ⟨h1, h2⟩
 
 theorem pair_norm_props_of_bases {b : NormalizedPlace L t} {f : Fin r → V} {f' : Fin r → V'} {w : Ω}
-    (hFrameEstimate : Submodule.span Ω (Set.range f) = Submodule.span Ω (Set.range e))
+    (hOrthSpan : Submodule.span Ω (Set.range f) = Submodule.span Ω (Set.range e))
     (hAlgBound : Submodule.span Ω (Set.range f') = Submodule.span Ω (Set.range (j ∘ e)))
-    (hExp : ((b.1 w : ℝ≥0) : ℝ) = Real.exp (-symmetricScale N σ b)) (hlg : size2 (b.1 w) = symmetricScale N σ b)
+    (hWeightExp : ((b.1 w : ℝ≥0) : ℝ) = Real.exp (-symmetricScale N σ b)) (hlg : size2 (b.1 w) = symmetricScale N σ b)
     (key : Submodule.span Ω (graphBallUnion N σ j ν ν' e b) =
         (Submodule.span Ω (Set.range f)).prod (Submodule.span Ω (Set.range f')) ∧
       HasOrthogonalBasis b.1 (spanGauge b.1 (graphBallUnion N σ j ν ν' e b))
@@ -89,16 +89,16 @@ theorem pair_norm_props_of_bases {b : NormalizedPlace L t} {f : Fin r → V} {f'
       drop (fun p : V × V' => ν b p.1 ⊔ ν' b p.2) (pairTensorNorm N σ j ν ν' e b) (both Ω j e) = r * symmetricScale N σ b ∧
       ∀ p ∈ both Ω j e, ν b p.1 ⊔ ν' b p.2 ≤ pairTensorNorm N σ j ν ν' e b p ∧
         Real.exp (-symmetricScale N σ b) * pairTensorNorm N σ j ν ν' e b p ≤ (ν b p.1 ⊔ ν' b p.2 : ℝ≥0) := by
-  have hBoth3 : both Ω j e = (Submodule.span Ω (Set.range f)).prod (Submodule.span Ω (Set.range f')) := by
-    rw [hFrameEstimate, hAlgBound]
+  have hBothEq : both Ω j e = (Submodule.span Ω (Set.range f)).prod (Submodule.span Ω (Set.range f')) := by
+    rw [hOrthSpan, hAlgBound]
     rfl
-  obtain ⟨k1_2, k2, hLower8, hFirstTerm⟩ := key
-  rw [hBoth3]
+  obtain ⟨hAdjointPairs, hkAddTwo, hProjAnnihil, hWeightedMulLe⟩ := key
+  rw [hBothEq]
   unfold pairTensorNorm
-  refine ⟨k1_2, k2, ?_, fun p hp => ⟨(hFirstTerm p hp).1, ?_⟩⟩
+  refine ⟨hAdjointPairs, hkAddTwo, ?_, fun p hp => ⟨(hWeightedMulLe p hp).1, ?_⟩⟩
   · rw [← hlg]
-    exact hLower8
-  · rw [← hExp]
-    exact_mod_cast (hFirstTerm p hp).2
+    exact hProjAnnihil
+  · rw [← hWeightExp]
+    exact_mod_cast (hWeightedMulLe p hp).2
 
 end ArithmeticCore.ValuedFunctionFields.Pair.PairNormConstruction

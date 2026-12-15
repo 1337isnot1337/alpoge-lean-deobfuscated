@@ -38,9 +38,9 @@ theorem PoleOrderLe3.sum2 {α : Type} (s : Finset α) (f : α → A⸨X⸩) (h :
 theorem PoleOrderLe3.mul (hx : PoleOrderLe3 p x) (hy : PoleOrderLe3 q y) : PoleOrderLe3 (p + q) (x * y) := by
   intro n hn
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun ij hij => ?_
+  refine Finset.sum_eq_zero fun idxPair hij => ?_
   rw [Finset.mem_antidiagonal] at hij
-  by_cases h : ij.1 < -(p : ℤ)
+  by_cases h : idxPair.1 < -(p : ℤ)
   · rw [hx _ h, zero_mul]
   · rw [hy _ (by push_cast at hn; omega), mul_zero]
 
@@ -55,18 +55,18 @@ theorem poleOrderLe_of_monic_mul [Nontrivial A] {m : ℕ} {E : A⸨X⸩} (hE : I
   intro n hn
   by_contra hNonzero
   have hy0 : y ≠ 0 := fun h0 => hNonzero (by rw [h0, HahnSeries.coeff_zero])
-  have hENonneg : E ≠ 0 := fun h0 => by
+  have hENe : E ≠ 0 := fun h0 => by
     have := hE.1
     rw [h0, HahnSeries.coeff_zero] at this
     exact zero_ne_one this
-  have hAddOrder3 : E.order = -(m : ℤ) := by
+  have hEOrder : E.order = -(m : ℤ) := by
     refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero (by rw [hE.1]; exact one_ne_zero)) ?_
     by_contra hlt
-    exact (HahnSeries.coeff_order_eq_zero.not.mpr hENonneg) (hE.2 _ (lt_of_not_ge hlt))
-  have hlead : E.leadingCoeff = 1 := by rw [HahnSeries.leadingCoeff_eq, hAddOrder3, hE.1]
-  have hOrderAux4 : y.order ≤ n := HahnSeries.order_le_of_coeff_ne_zero hNonzero
+    exact (HahnSeries.coeff_order_eq_zero.not.mpr hENe) (hE.2 _ (lt_of_not_ge hlt))
+  have hlead : E.leadingCoeff = 1 := by rw [HahnSeries.leadingCoeff_eq, hEOrder, hE.1]
+  have hyOrder : y.order ≤ n := HahnSeries.order_le_of_coeff_ne_zero hNonzero
   have key := HahnSeries.coeff_mul_order_add_order E y
-  rw [hlead, one_mul, h _ (by rw [hAddOrder3]; push_cast; omega)] at key
+  rw [hlead, one_mul, h _ (by rw [hEOrder]; push_cast; omega)] at key
   exact HahnSeries.leadingCoeff_ne_zero.mpr hy0 key.symm
 
 end MinpolyCoeffs
@@ -109,19 +109,19 @@ theorem exists_div_rem_poleOrderLe (hC : C.IsStandard) {m : ℕ} {E : A⸨X⸩} 
     by_cases hle : p + 1 ≤ m + 2 * g
     · exact ⟨0, C.ring.zero_mem, by rw [mul_zero, sub_zero]; exact hp.mono hle⟩
     set j := p + 1 - m
-    have hEMatrix : IsMonicPole (p + 1) (E * C.f j) := by
+    have hEMonicPole : IsMonicPole (p + 1) (E * C.f j) := by
       have := StandardFiltrationRing.is_monic_pole_mul5 hm (StandardFiltrationRing.is_monic_pole_f_of_two_mul_genus_le2 hC (j := j) (by omega))
       rwa [show m + j = p + 1 by omega] at this
     set c := h.coeff (-((p + 1 : ℕ) : ℤ))
     have hmem : h - c • (E * C.f j) ∈ C.ring :=
       C.ring.sub_mem hh (smul_mem_laurent_subalgebra C.ring c (C.ring.mul_mem hE (Algebra.subset_adjoin ⟨j, rfl⟩)))
-    have hUpperEstimate : PoleOrderLe3 p (h - c • (E * C.f j)) := by
+    have hRemainder : PoleOrderLe3 p (h - c • (E * C.f j)) := by
       intro n hn
       rw [HahnSeries.coeff_sub, HahnSeries.coeff_smul, smul_eq_mul]
       rcases lt_or_eq_of_le (show n ≤ -((p + 1 : ℕ) : ℤ) by push_cast; omega) with hlt | heq
-      · rw [hp n hlt, hEMatrix.2 n hlt, mul_zero, sub_zero]
-      · rw [heq, hEMatrix.1, mul_one, sub_self]
-    obtain ⟨q, hq, hq'⟩ := ih hmem hUpperEstimate
+      · rw [hp n hlt, hEMonicPole.2 n hlt, mul_zero, sub_zero]
+      · rw [heq, hEMonicPole.1, mul_one, sub_self]
+    obtain ⟨q, hq, hq'⟩ := ih hmem hRemainder
     refine ⟨q + c • C.f j, C.ring.add_mem hq (smul_mem_laurent_subalgebra C.ring c (Algebra.subset_adjoin ⟨j, rfl⟩)), ?_⟩
     have : h - E * (q + c • C.f j) = h - c • (E * C.f j) - E * q := by
       rw [smul_eq_algebraMap_mul, smul_eq_algebraMap_mul]; ring
@@ -146,11 +146,11 @@ theorem span_eq_top_iff_exists_det_ne_zero {K J σ : Type} [Field K] [Fintype J]
       rw [← Module.finrank_fintype_fun_eq_card K, Module.finrank_eq_card_basis b]
     let eqv := Fintype.equivOfCardEq hcard
     refine ⟨a ∘ eqv, ?_⟩
-    have hLinIndep : LinearIndependent K (Matrix.of fun i j => v ((a ∘ eqv) j) i).col := by
+    have hColIndep : LinearIndependent K (Matrix.of fun i j => v ((a ∘ eqv) j) i).col := by
       have : (Matrix.of fun i j => v ((a ∘ eqv) j) i).col = (v ∘ a) ∘ eqv := by
         funext j i; simp [Matrix.col_apply]
       rw [this]; exact hli.comp eqv eqv.injective
-    exact ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_cols_iff_isUnit.mp hLinIndep)).ne_zero
+    exact ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_cols_iff_isUnit.mp hColIndep)).ne_zero
   · rintro ⟨e, he⟩
     have hli : LinearIndependent K (v ∘ e) := by
       have h := Matrix.linearIndependent_cols_iff_isUnit.mpr
@@ -195,11 +195,11 @@ theorem span_restrictCoords_iff_ideal_eq_top {K : Type} [Field K] {g : ℕ} {C :
   set PrimeFieldClosure := m + 2 * g with hKBound5
   set shiftedDeg := d + PrimeFieldClosure with hThree
   set P := m + shiftedDeg with hP
-  have hfMem4 : ∀ j, C.f j ∈ C.ring := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
+  have hFMem : ∀ j, C.f j ∈ C.ring := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
   have hProductMemRing : ∀ s, productFamily D C.f l₀ shiftedDeg PrimeFieldClosure s ∈ C.ring := by
     rintro (j | ⟨l, k⟩)
-    · exact C.ring.mul_mem (hD l₀) (hfMem4 _)
-    · exact C.ring.mul_mem (hD l) (hfMem4 _)
+    · exact C.ring.mul_mem (hD l₀) (hFMem _)
+    · exact C.ring.mul_mem (hD l) (hFMem _)
   have hProductBound21 : ∀ s, PoleOrderLe3 P (productFamily D C.f l₀ shiftedDeg PrimeFieldClosure s) := by
     rintro (j | ⟨l, k⟩)
     · refine ((show PoleOrderLe3 m (D l₀) from hm.2).mul (basis_poleOrderLe hC j)).mono ?_
@@ -231,20 +231,20 @@ theorem span_restrictCoords_iff_ideal_eq_top {K : Type} [Field K] {g : ℕ} {C :
         rw [HahnSeries.coeff_sub, HahnSeries.coeff_sum]
         simp only [HahnSeries.coeff_smul, smul_eq_mul]
         rw [this, sub_self]
-    have hBase4 : (1 : C.ring) = ∑ s, algebraMap K C.ring (a s) * ⟨_, hProductMemRing s⟩ := by
+    have hOneSum : (1 : C.ring) = ∑ s, algebraMap K C.ring (a s) * ⟨_, hProductMemRing s⟩ := by
       apply Subtype.ext
       rw [Subalgebra.coe_one, AddSubmonoidClass.coe_finsetSum]
       refine (sub_eq_zero.mp hy0).trans (Finset.sum_congr rfl fun s _ => ?_)
       rw [Subalgebra.coe_mul, Subalgebra.coe_algebraMap, smul_eq_algebraMap_mul]
-    rw [Ideal.eq_top_iff_one, hBase4]
+    rw [Ideal.eq_top_iff_one, hOneSum]
     refine Ideal.sum_mem _ fun s _ => Ideal.mul_mem_left _ _ ?_
     rcases s with j | ⟨l, k⟩
     · have : (⟨productFamily D C.f l₀ shiftedDeg PrimeFieldClosure (Sum.inl j), hProductMemRing _⟩ : C.ring) =
-          ⟨D l₀, hD l₀⟩ * ⟨C.f j, hfMem4 j⟩ := Subtype.ext rfl
+          ⟨D l₀, hD l₀⟩ * ⟨C.f j, hFMem j⟩ := Subtype.ext rfl
       rw [this]
       exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨l₀, rfl⟩)
     · have : (⟨productFamily D C.f l₀ shiftedDeg PrimeFieldClosure (Sum.inr (l, k)), hProductMemRing _⟩ : C.ring) =
-          ⟨D l, hD l⟩ * ⟨C.f k, hfMem4 k⟩ := Subtype.ext rfl
+          ⟨D l, hD l⟩ * ⟨C.f k, hFMem k⟩ := Subtype.ext rfl
       rw [this]
       exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨l, rfl⟩)
   · intro htop
@@ -260,10 +260,10 @@ theorem span_restrictCoords_iff_ideal_eq_top {K : Type} [Field K] {g : ℕ} {C :
         exact this.symm
       choose q hq hqp using fun l => exists_div_rem_poleOrderLe hC (hD l₀) hm (c l).2
       set Q := ∑ l, q l * D l with hQDef
-      have hRewrite5 : x = D l₀ * Q + ∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l := by
+      have hxDecomp : x = D l₀ * Q + ∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l := by
         rw [hc', hQDef, Finset.mul_sum, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun l _ => by ring
-      have hMemR2 : ∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l ∈
+      have hSumMem : ∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l ∈
           Submodule.span K (Set.range (productFamily D C.f l₀ shiftedDeg PrimeFieldClosure)) := by
         refine Submodule.sum_mem _ fun l _ => ?_
         have hr := eq_sum_basis_of_poleOrderLe hC (C.ring.sub_mem (c l).2 (C.ring.mul_mem (hD l₀) (hq l))) (hqp l)
@@ -277,16 +277,16 @@ theorem span_restrictCoords_iff_ideal_eq_top {K : Type} [Field K] {g : ℕ} {C :
         exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
       have hLinearSumBound : PoleOrderLe3 (d + PrimeFieldClosure) (∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l) :=
         PoleOrderLe3.sum2 _ _ fun l _ => ((hqp l).mul (hd l)).mono (by omega)
-      have hMemQ : Q ∈ C.ring := C.ring.sum_mem fun l _ => C.ring.mul_mem (hq l) (hD l)
+      have hQMem : Q ∈ C.ring := C.ring.sum_mem fun l _ => C.ring.mul_mem (hq l) (hD l)
       have hQBound22 : PoleOrderLe3 shiftedDeg Q := by
         refine poleOrderLe_of_monic_mul hm ?_
         have : D l₀ * Q = x - ∑ l, ((c l : K⸨X⸩) - D l₀ * q l) * D l := by
-          rw [hRewrite5]; ring
+          rw [hxDecomp]; ring
         rw [this]
         exact hxp.sub2 (hLinearSumBound.mono (by omega))
-      rw [hRewrite5]
-      refine Submodule.add_mem _ ?_ hMemR2
-      rw [eq_sum_basis_of_poleOrderLe hC hMemQ hQBound22, Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
+      rw [hxDecomp]
+      refine Submodule.add_mem _ ?_ hSumMem
+      rw [eq_sum_basis_of_poleOrderLe hC hQMem hQBound22, Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
       refine Submodule.sum_mem _ fun j _ => ?_
       have : D l₀ * (Q.coeff (-((j : ℕ) : ℤ)) • C.f j) =
           Q.coeff (-((j : ℕ) : ℤ)) • productFamily D C.f l₀ shiftedDeg PrimeFieldClosure (Sum.inl j) := by
@@ -297,15 +297,15 @@ theorem span_restrictCoords_iff_ideal_eq_top {K : Type} [Field K] {g : ℕ} {C :
     rw [eq_top_iff, ← (Pi.basisFun K _).span_eq, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     have hfi := Submodule.apply_mem_span_image_of_mem_span (restrictCoordsLinearMap K C.order_nonpos_and_gap_encard_eq P)
-      (hSpan (C.f i) (hfMem4 _) ((basis_poleOrderLe hC i).mono (max_le (by have := i.1.2; omega) (by omega))))
+      (hSpan (C.f i) (hFMem _) ((basis_poleOrderLe hC i).mono (max_le (by have := i.1.2; omega) (by omega))))
     rw [← Set.range_comp] at hfi
-    have hSelection : restrictCoordsLinearMap K C.order_nonpos_and_gap_encard_eq P (C.f i) = Pi.basisFun K _ i := by
+    have hBasisEq : restrictCoordsLinearMap K C.order_nonpos_and_gap_encard_eq P (C.f i) = Pi.basisFun K _ i := by
       funext i'
       simp only [Pi.basisFun_apply, restrictCoordsLinearMap, LinearMap.coe_mk, AddHom.coe_mk, nonGapCoeffs]
       rw [StandardFiltrationRing.basis_coeff_neg_nongap hC i'.2, Pi.single_apply]
       congr 1
       exact propext ⟨fun h => Subtype.ext (Fin.ext h), fun h => by rw [h]⟩
-    rw [← hSelection]
+    rw [← hBasisEq]
     exact hfi
 
 theorem exists_unit_ideal_witnesses {R : Type} [CommRing R] {g : ℕ} {C : SaturatedFiltration R g} (hC : C.IsStandard) {ι : Type}
@@ -325,9 +325,9 @@ theorem exists_unit_ideal_witnesses {R : Type} [CommRing R] {g : ℕ} {C : Satur
       Matrix {i : Fin (P + 1) // (i : ℕ) ∉ C.order_nonpos_and_gap_encard_eq} {i : Fin (P + 1) // (i : ℕ) ∉ C.order_nonpos_and_gap_encard_eq} R :=
     fun e => Matrix.of fun i j => nonGapCoeffs C.order_nonpos_and_gap_encard_eq P (productFamily D C.f l₀ shiftedDeg PrimeFieldClosure (e j)) i
   refine ⟨Fintype.card _, fun k => (M ((Fintype.equivFin _).symm k)).det, fun L _ ρ => ?_⟩
-  have hLogQLe : IsMonicPole m ((D l₀).map ρ) :=
+  have hMapPole : IsMonicPole m ((D l₀).map ρ) :=
     ⟨by rw [HahnSeries.map_coeff, hm.1, map_one], fun n hn => by rw [HahnSeries.map_coeff, hm.2 n hn, map_zero]⟩
-  rw [← span_restrictCoords_iff_ideal_eq_top (BaseChange.isStandard_map2 ρ hC) (fun l => (D l).map ρ) _ l₀ hLogQLe
+  rw [← span_restrictCoords_iff_ideal_eq_top (BaseChange.isStandard_map2 ρ hC) (fun l => (D l).map ρ) _ l₀ hMapPole
     (fun l => (hd l).map ρ)]
   change (∃ k, _) ↔ Submodule.span L (Set.range fun s => nonGapCoeffs C.order_nonpos_and_gap_encard_eq P
     (productFamily (fun l => (D l).map ρ) (fun j => (C.f j).map ρ) l₀ shiftedDeg PrimeFieldClosure s)) = ⊤

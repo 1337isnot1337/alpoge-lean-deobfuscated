@@ -15,7 +15,7 @@ private theorem rpow_pow_four {y : ℝ} (hy : 0 ≤ y) (e : ℝ) : (y ^ e) ^ 4 =
 
 theorem three_halves_gap_of_exp_bound {K : ℝ} (hK : 0 < K)
     (hM : RationalPowerIntegerGapAt (1 / 4) K) {k : ℕ} (hk : 1 ≤ k)
-    (hkBound2 : K ^ 4 * 12 ^ 5 < (1024 / 729) ^ k) (q : ℤ) :
+    (hIneq8 : K ^ 4 * 12 ^ 5 < (1024 / 729) ^ k) (q : ℤ) :
     ((3 : ℝ) / 4) ^ k < |((3 : ℝ) / 2) ^ k - q| := by
   refine lt_of_not_ge fun hle => ?_
   have h := hM 3 2 k q le_rfl (by norm_num) (by norm_num) hk
@@ -28,14 +28,14 @@ theorem three_halves_gap_of_exp_bound {K : ℝ} (hK : 0 < K)
     show (4 : ℝ) * (1 + 1 / 4) = (5 : ℕ) by norm_num, Real.rpow_neg (by norm_num)] at h4
   simp only [Real.rpow_natCast] at h4
   rw [div_le_iff₀ (by positivity), inv_le_iff_one_le_mul₀ (by positivity)] at h4
-  have auxiliaryBlockCompatibility : ((1024 : ℝ) / 729) ^ k * (((3 : ℝ) / 4) ^ k) ^ 5 * 3 ^ k = 1 := by
+  have hPowIdentity : ((1024 : ℝ) / 729) ^ k * (((3 : ℝ) / 4) ^ k) ^ 5 * 3 ^ k = 1 := by
     rw [← pow_mul, mul_comm k 5, pow_mul, ← mul_pow, ← mul_pow]; norm_num
-  refine hkBound2.not_ge ?_
+  refine hIneq8.not_ge ?_
   calc ((1024 : ℝ) / 729) ^ k = (1024 / 729) ^ k * 1 := (mul_one _).symm
     _ ≤ (1024 / 729) ^ k * (((3 / 4) ^ k) ^ 5 * (K ^ 4 * (2 * 3 * 2) ^ 5) * 3 ^ k) :=
       mul_le_mul_of_nonneg_left h4 (by positivity)
     _ = K ^ 4 * 12 ^ 5 * ((1024 / 729) ^ k * ((3 / 4) ^ k) ^ 5 * 3 ^ k) := by ring
-    _ = K ^ 4 * 12 ^ 5 := by rw [auxiliaryBlockCompatibility, mul_one]
+    _ = K ^ 4 * 12 ^ 5 := by rw [hPowIdentity, mul_one]
 
 theorem three_halves_gap_of_rational_power_gap : ThreeHalvesGapOfRationalPowerGap := by
   rintro ⟨K, hK, hM⟩

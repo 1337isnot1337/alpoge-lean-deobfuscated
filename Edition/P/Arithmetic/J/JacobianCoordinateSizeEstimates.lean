@@ -60,13 +60,13 @@ theorem alg_of_size_mul_inv_coord_prod_pow (hG : Good G) (additionLawsExistIff :
   classical
   set E := coordinateSizeData P T hP.2.1
   let d : Option (Fin P.n × Fin e) → P.K := fun o => o.elim a fun p => (P.x (T p.1))⁻¹
-  have hDetAux4 : (Matrix.diagonal d).det = a * (∏ c, (P.x (T c))⁻¹) ^ e := by
+  have hDetEq : (Matrix.diagonal d).det = a * (∏ c, (P.x (T c))⁻¹) ^ e := by
     rw [Matrix.det_diagonal, Fintype.prod_option, Fintype.prod_prod_type, ← Finset.prod_pow]
     simp [d]
   have hg₁ : g ≤ G g := (hG.lowerTail g).le
   have ha₁ : AlgOfSize2 (G g) E.y a := EffectiveDerivationBounds.HasBoundedGaussianWitness.alg_of_size_mono2 ha hg₁
   have ha₂ : AlgOfSize2 (G (G g)) E.y a := EffectiveDerivationBounds.HasBoundedGaussianWitness.alg_of_size_mono2 ha₁ (hG.lowerTail _).le
-  have hZeroTerm : AlgOfSize2 (G (G g)) E.y 0 := by
+  have hIterTwo : AlgOfSize2 (G (G g)) E.y 0 := by
     simpa using (additionLawsExistIff.1 E (G g) a a ha₁ ha₁).2.2.2.2.2 0 (by simp)
   have hentry : ∀ i j, AlgOfSize2 (G (G g)) E.y (Matrix.diagonal d i j) := by
     intro i j
@@ -76,14 +76,14 @@ theorem alg_of_size_mul_inv_coord_prod_pow (hG : Good G) (additionLawsExistIff :
     · rcases i with _ | p
       · exact ha₂
       · exact (alg_of_size_coord_and_inv additionLawsExistIff hP p.1).2
-    · exact hZeroTerm
+    · exact hIterTwo
   have hcard : Fintype.card (Option (Fin P.n × Fin e)) ≤ G (G g) := by
     have hn := (pairBounded_n_le_and_M_lt hP).1
     simp only [Fintype.card_option, Fintype.card_prod, Fintype.card_fin]
     have h₁ : P.n * e + 1 ≤ (g + 2) ^ 2 := by nlinarith
     have h₂ : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     exact h₁.trans (h₂.trans ((hG.2 g).trans (hG.lowerTail _).le))
-  rw [← hDetAux4]
+  rw [← hDetEq]
   exact (additionLawsExistIff.2.1 E (G (G g)) _).2 (Matrix.diagonal d) hcard hentry
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness

@@ -101,9 +101,9 @@ private theorem picard_lipschitz_bound (F : Fin R → Fin N → MvPolynomial (Fi
     (hL _ (mem_closedBall_zero_iff.2 ((norm_eval_le_norm x t).trans hx))
       _ (mem_closedBall_zero_iff.2 ((norm_eval_le_norm x' t).trans hx'))) l).trans ?_
   have : ‖(fun m => x m t : ComplexVec N) - fun m => x' m t‖ ≤ ‖x - x'‖ := by
-    have hPoint4 : ((fun m => x m t : ComplexVec N) - fun m => x' m t) = fun m => (x - x') m t := by
+    have hDiffEq : ((fun m => x m t : ComplexVec N) - fun m => x' m t) = fun m => (x - x') m t := by
       funext m; simp
-    rw [hPoint4]; exact norm_eval_le_norm (x - x') t
+    rw [hDiffEq]; exact norm_eval_le_norm (x - x') t
   exact mul_le_mul_of_nonneg_left this (by positivity)
 
 theorem exists_unique_fixed_point (F : Fin R → Fin N → MvPolynomial (Fin N) ℂ) (T : ℝ) (hT : 0 < T) :
@@ -116,7 +116,7 @@ theorem exists_unique_fixed_point (F : Fin R → Fin N → MvPolynomial (Fin N) 
   set ρ : ℝ := 1 / (2 * (R * (M + L) + 1)) with hρ
   have hD : 0 < R * (M + L) + 1 := by positivity
   have hRhoPos : 0 < ρ := by positivity
-  have hUpper : ∀ c : ComplexVec R, ‖c‖ < ρ → R * ‖c‖ * M ≤ 1 / 2 ∧ R * ‖c‖ * L ≤ 1 / 2 := by
+  have hSmallBound : ∀ c : ComplexVec R, ‖c‖ < ρ → R * ‖c‖ * M ≤ 1 / 2 ∧ R * ‖c‖ * L ≤ 1 / 2 := by
     intro c hc
     have hc' : (R * (M + L) + 1) * ‖c‖ ≤ 1 / 2 := by
       have := mul_le_mul_of_nonneg_left hc.le hD.le
@@ -131,7 +131,7 @@ theorem exists_unique_fixed_point (F : Fin R → Fin N → MvPolynomial (Fin N) 
       picardOperator F p x = x ∧ ‖x‖ ≤ T + 1 := by
     rintro ⟨y, c⟩
     by_cases hp : ‖y‖ < T ∧ ‖c‖ < ρ
-    · obtain ⟨hM', hL'⟩ := hUpper c hp.2
+    · obtain ⟨hM', hL'⟩ := hSmallBound c hp.2
       set s : Set (Fin N → C(Icc (0 : ℝ) 1, ℂ)) := closedBall 0 (T + 1)
       have hmaps : MapsTo (picardOperator F (y, c)) s s := fun x hx => by
         rw [mem_closedBall_zero_iff] at hx ⊢
@@ -151,17 +151,17 @@ theorem exists_unique_fixed_point (F : Fin R → Fin N → MvPolynomial (Fin N) 
     · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hp⟩
   choose X hX using key
   refine ⟨ρ, hRhoPos, X, fun y c hy hc => ?_⟩
-  obtain ⟨hfix, hBAux2⟩ := hX (y, c) hy hc
-  obtain ⟨hM', hL'⟩ := hUpper c hc
+  obtain ⟨hfix, hContract⟩ := hX (y, c) hy hc
+  obtain ⟨hM', hL'⟩ := hSmallBound c hc
   have hlip : ∀ a b : Fin N → C(Icc (0 : ℝ) 1, ℂ), ‖a‖ ≤ T + 1 → ‖b‖ ≤ T + 1 →
       ‖picardOperator F (y, c) a - picardOperator F (y, c) b‖ ≤ 1 / 2 * ‖a - b‖ := fun a b ha hb =>
     (picard_lipschitz_bound F (T + 1) L hLNonneg29 (fun z hz z' hz' i l => (hML z hz z' hz' i l).2) y c a b ha hb).trans
       (mul_le_mul_of_nonneg_right hL' (norm_nonneg _))
-  refine ⟨hfix, ?_, fun x hx hDepends => ?_, ?_⟩
+  refine ⟨hfix, ?_, fun x hx hxProp => ?_, ?_⟩
   · rw [← hfix]
-    linarith [norm_picard_le F (T + 1) M (fun z hz i l => (hML z hz z hz i l).1) hMNonneg30 y c (X (y, c)) hBAux2]
-  · have h := hlip x (X (y, c)) hx hBAux2
-    rw [hDepends, hfix] at h
+    linarith [norm_picard_le F (T + 1) M (fun z hz i l => (hML z hz z hz i l).1) hMNonneg30 y c (X (y, c)) hContract]
+  · have h := hlip x (X (y, c)) hx hContract
+    rw [hxProp, hfix] at h
     have : ‖x - X (y, c)‖ = 0 := by linarith [norm_nonneg (x - X (y, c))]
     exact sub_eq_zero.1 (norm_eq_zero.1 this)
   · refine LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_

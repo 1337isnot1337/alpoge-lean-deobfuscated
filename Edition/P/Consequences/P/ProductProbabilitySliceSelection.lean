@@ -25,8 +25,7 @@ theorem prod_prob_eq_sum_second_slices (μ₁ : FiniteDistribution Ω₁) (μ₂
   refine sum_congr rfl fun ω₁ _ => ?_
   split_ifs <;> ring
 
-theorem exists_second_slice_prob_ge (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ :
-    μ₂.IsProbability) (E : Ω₁ × Ω₂ → Prop) {κ : ℝ}
+theorem exists_second_slice_prob_ge (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ : μ₂.IsProbability) (E : Ω₁ × Ω₂ → Prop) {κ : ℝ}
     (h : κ ≤ (μ₁.abelianProd μ₂).hProb2 E) : ∃ ω₂ ∈ μ₂.supp, κ ≤ μ₁.hProb2 fun ω₁ => E (ω₁, ω₂) := by
   by_contra hNonzero
   push Not at hNonzero
@@ -40,10 +39,10 @@ theorem exists_second_slice_prob_ge (μ₁ : FiniteDistribution Ω₁) (μ₂ : 
         exact sum_congr rfl fun _ _ => by ring
       rw [this, h₂.2]
       linarith
-  have hZeroTerm := (sum_eq_zero_iff_of_nonpos fun ω₂ hω₂ =>
+  have hSumZero := (sum_eq_zero_iff_of_nonpos fun ω₂ hω₂ =>
     mul_nonpos_of_nonneg_of_nonpos (h₂.1 ω₂) (by linarith [hNonzero ω₂ hω₂])).1 hsum
   have hw : ∀ ω₂ ∈ μ₂.supp, μ₂.w ω₂ = 0 := fun ω₂ hω₂ => by
-    rcases mul_eq_zero.1 (hZeroTerm ω₂ hω₂) with h0 | h0
+    rcases mul_eq_zero.1 (hSumZero ω₂ hω₂) with h0 | h0
     · exact h0
     · linarith [hNonzero ω₂ hω₂]
   have := h₂.2

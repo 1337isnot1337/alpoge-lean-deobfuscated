@@ -37,7 +37,7 @@ private theorem rpow_sum_ge_five_le_twelve (S : Finset ℕ) :
   calc ∑ p ∈ S with 5 ≤ p, (p : ℝ) ^ (-(13 : ℝ) / 12)
       ≤ ∑ p ∈ Ico 2 (S.sup id + 2), (p : ℝ) ^ (-(13 : ℝ) / 12) := by
         refine sum_le_sum_of_subset_of_nonneg (fun p hp => ?_) fun _ _ _ => by positivity
-        obtain ⟨hpS, hFifth⟩ := mem_filter.1 hp
+        obtain ⟨hpS, hpProp⟩ := mem_filter.1 hp
         have hle : p ≤ S.sup id := le_sup (f := id) hpS
         rw [mem_Ico]
         omega
@@ -66,7 +66,7 @@ private theorem weighted_abs_coefficient_factorization (hmul : SieveCoefficientM
   Nat.multiplicative_factorization _ (fun _ _ h => weighted_abs_coefficient_mul hmul hf h)
     (weighted_abs_coefficient_one hmul hf) hn
 
-private theorem weighted_prime_power_sum_le_exp (hModelBound : LargePrimeEulerFactorBounds) (hSmallPrimes : SmallPrimeEulerFactorBounds)
+private theorem weighted_prime_power_sum_le_exp (hFactorialAux4 : LargePrimeEulerFactorBounds) (hSmallPrimes : SmallPrimeEulerFactorBounds)
     (f : ℕ → ℤ → ℤ → ℕ) {p : ℕ} (hp : p.Prime) (E : ℕ) :
     ∑ e ∈ range E, weightedAbsCoefficient f (p ^ e) ≤
       (if p = 2 then 2 ^ 17 else 1) * (if p = 3 then 3 ^ 17 else 1) *
@@ -80,19 +80,19 @@ private theorem weighted_prime_power_sum_le_exp (hModelBound : LargePrimeEulerFa
     by_contra h
     interval_cases p <;> first | omega | norm_num at hp
   simp only [h2, h3, h5, ite_false, ite_true, one_mul]
-  refine ((hModelBound f p hp h5).2 E).trans ?_
+  refine ((hFactorialAux4 f p hp h5).2 E).trans ?_
   linarith [Real.add_one_le_exp (20 * (p : ℝ) ^ (-(13 : ℝ) / 12))]
 
 theorem weighted_sum_from_local_bounds : WeightedSumFromLocalBounds := by
-  intro hmul hDivEq2 hModelBound hSmallPrimes f hf N
+  intro hmul hAux hFactorialAux4 hSmallPrimes f hf N
   have hN : N ! ≠ 0 := Nat.factorial_ne_zero N
   have hsub : Icc 1 N ⊆ (N !).divisors := fun n hn => by
     obtain ⟨h1, h2⟩ := mem_Icc.1 hn
     exact Nat.mem_divisors.2 ⟨Nat.dvd_factorial h1 h2, hN⟩
-  have hExp : Real.exp 240 ≤ 3 ^ 240 := by
+  have hExpLe : Real.exp 240 ≤ 3 ^ 240 := by
     rw [show (240 : ℝ) = (240 : ℕ) * 1 by norm_num, Real.exp_nat_mul]
     exact pow_le_pow_left₀ (Real.exp_pos 1).le (Real.exp_one_lt_d9.le.trans (by norm_num)) 240
-  have hTwoFactor : ∏ p ∈ (N !).primeFactors, (if p = 2 then (2 : ℝ) ^ 17 else 1) ≤ 2 ^ 17 := by
+  have hProdBound : ∏ p ∈ (N !).primeFactors, (if p = 2 then (2 : ℝ) ^ 17 else 1) ≤ 2 ^ 17 := by
     rw [prod_ite_eq']
     split_ifs <;> norm_num
   have hThreeFactor : ∏ p ∈ (N !).primeFactors, (if p = 3 then (3 : ℝ) ^ 17 else 1) ≤ 3 ^ 17 := by
@@ -105,14 +105,14 @@ theorem weighted_sum_from_local_bounds : WeightedSumFromLocalBounds := by
         sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
     _ = ∏ p ∈ (N !).primeFactors,
           ∑ e ∈ range ((N !).factorization p + 1), weightedAbsCoefficient f (p ^ e) := by
-        rw [← hDivEq2 ℝ (fun p e => weightedAbsCoefficient f (p ^ e))
+        rw [← hAux ℝ (fun p e => weightedAbsCoefficient f (p ^ e))
           (fun _ => by simpa using weighted_abs_coefficient_one hmul hf) _ hN]
         exact sum_congr rfl fun n hn =>
           weighted_abs_coefficient_factorization hmul hf (Nat.pos_of_mem_divisors hn).ne'
     _ ≤ ∏ p ∈ (N !).primeFactors, ((if p = 2 then 2 ^ 17 else 1) * (if p = 3 then 3 ^ 17 else 1) *
           Real.exp (20 * if 5 ≤ p then (p : ℝ) ^ (-(13 : ℝ) / 12) else 0)) :=
         prod_le_prod₀ (fun _ _ => sum_nonneg fun _ _ => by unfold weightedAbsCoefficient; positivity)
-          fun _ hp => weighted_prime_power_sum_le_exp hModelBound hSmallPrimes f (Nat.prime_of_mem_primeFactors hp) _
+          fun _ hp => weighted_prime_power_sum_le_exp hFactorialAux4 hSmallPrimes f (Nat.prime_of_mem_primeFactors hp) _
     _ = (∏ p ∈ (N !).primeFactors, (if p = 2 then (2 : ℝ) ^ 17 else 1)) *
           (∏ p ∈ (N !).primeFactors, (if p = 3 then (3 : ℝ) ^ 17 else 1)) *
           Real.exp (20 * ∑ p ∈ (N !).primeFactors,

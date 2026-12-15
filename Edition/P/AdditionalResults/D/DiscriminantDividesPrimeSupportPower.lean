@@ -12,7 +12,7 @@ public import Mathlib
 
 noncomputable section
 
-namespace DedekindLocal.LocalPowers.DiscriminantDividesPower
+namespace DedekindLocal.SemiconjugacySystem.DiscriminantDividesPower
 
 open NumberField Module
 
@@ -246,9 +246,9 @@ theorem differentIdeal_dvd_span_pow_finrank (K : Type*) [Field K] [NumberField K
   rw [Ideal.span_singleton_dvd_span_singleton_iff_dvd]
   exact pow_dvd_pow_of_dvd (Nat.cast_dvd_cast (log_house_one_div_le p hp hpd)) _
 
-end DedekindLocal.LocalPowers.DiscriminantDividesPower
+end DedekindLocal.SemiconjugacySystem.DiscriminantDividesPower
 
-namespace DedekindLocal.LocalPowers
+namespace DedekindLocal.SemiconjugacySystem
 
 open NumberField Module
 
@@ -262,4 +262,4 @@ theorem discr_dvd_pow : DiscriminantDividesPower := by
   rw [hnorm] at h
   exact Int.natAbs_dvd_natAbs.1 h
 
-end DedekindLocal.LocalPowers
+end DedekindLocal.SemiconjugacySystem

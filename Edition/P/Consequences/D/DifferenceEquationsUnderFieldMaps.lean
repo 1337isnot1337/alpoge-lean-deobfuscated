@@ -22,10 +22,10 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_substitution_zero_of_sub_on (G : ω.importedGroupLaw) {σ : ι' → MvPolynomial (Fin (r + 1)) k}

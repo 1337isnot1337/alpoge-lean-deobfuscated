@@ -74,34 +74,34 @@ private lemma exists_local_analytic_cone_inverse (hC : ConeGeometry3) (C : Cone 
   obtain ⟨μ, -, h, hh, hμ⟩ := C.smooth y hy.1 hy.2
   let f : ComplexVec N × (Fin (n + 1) → ComplexVec N) → (Fin C.codim → ℂ) × ComplexVec (n + 1) × (Fin (n + 1) → ComplexVec N) :=
     fun x => (fun a => MvPolynomial.eval x.1 (C.eqn (μ a)), fun a => x.2 a ⬝ᵥ x.1, x.2)
-  let paired_vector_comp_left := ContinuousLinearMap.fst ℂ (ComplexVec N) (Fin (n + 1) → ComplexVec N)
-  let paired_vector_comp_right := ContinuousLinearMap.snd ℂ (ComplexVec N) (Fin (n + 1) → ComplexVec N)
-  let projective_chart_result_of_embedding : Fin (n + 1) → Fin N → (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] ℂ :=
-    fun a i => (ContinuousLinearMap.proj i).comp ((ContinuousLinearMap.proj a).comp paired_vector_comp_right)
-  let pt : Fin N → (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] ℂ := fun i => (ContinuousLinearMap.proj i).comp paired_vector_comp_left
-  have hfa2 : ∀ x, AnalyticAt ℂ f x := by
+  let fstMap := ContinuousLinearMap.fst ℂ (ComplexVec N) (Fin (n + 1) → ComplexVec N)
+  let sndMap := ContinuousLinearMap.snd ℂ (ComplexVec N) (Fin (n + 1) → ComplexVec N)
+  let coordProj : Fin (n + 1) → Fin N → (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] ℂ :=
+    fun a i => (ContinuousLinearMap.proj i).comp ((ContinuousLinearMap.proj a).comp sndMap)
+  let pt : Fin N → (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] ℂ := fun i => (ContinuousLinearMap.proj i).comp fstMap
+  have hAnalytic : ∀ x, AnalyticAt ℂ f x := by
     intro x
     refine AnalyticAt.prod ?_ (AnalyticAt.prod ?_ analyticAt_snd)
     · exact analyticAt_pi_iff.2 fun a => (analytic_at_polynomial_eval _ _).comp analyticAt_fst
     · refine analyticAt_pi_iff.2 fun a => ?_
-      have : (fun x : ComplexVec N × (Fin (n + 1) → ComplexVec N) => x.2 a ⬝ᵥ x.1) = ∑ i, fun x => projective_chart_result_of_embedding a i x * pt i x := by
-        ext x; simp [dotProduct, projective_chart_result_of_embedding, pt, paired_vector_comp_left, paired_vector_comp_right]
+      have : (fun x : ComplexVec N × (Fin (n + 1) → ComplexVec N) => x.2 a ⬝ᵥ x.1) = ∑ i, fun x => coordProj a i x * pt i x := by
+        ext x; simp [dotProduct, coordProj, pt, fstMap, sndMap]
       rw [this]
-      exact Finset.analyticAt_sum _ fun i _ => ((projective_chart_result_of_embedding a i).analyticAt x).mul ((pt i).analyticAt x)
-  let linearForms : Fin C.codim → ComplexVec N →L[ℂ] ℂ :=
+      exact Finset.analyticAt_sum _ fun i _ => ((coordProj a i).analyticAt x).mul ((pt i).analyticAt x)
+  let derivForms : Fin C.codim → ComplexVec N →L[ℂ] ℂ :=
     fun a => ∑ i, MvPolynomial.eval y (MvPolynomial.pderiv i (C.eqn (μ a))) • ContinuousLinearMap.proj i
   let D : (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] (Fin C.codim → ℂ) × ComplexVec (n + 1) × (Fin (n + 1) → ComplexVec N) :=
-    (ContinuousLinearMap.pi fun a => (linearForms a).comp paired_vector_comp_left).prod
-      ((ContinuousLinearMap.pi fun a => ∑ i, (L a i • pt i + y i • projective_chart_result_of_embedding a i)).prod paired_vector_comp_right)
+    (ContinuousLinearMap.pi fun a => (derivForms a).comp fstMap).prod
+      ((ContinuousLinearMap.pi fun a => ∑ i, (L a i • pt i + y i • coordProj a i)).prod sndMap)
   have hD : HasFDerivAt f D (y, L) := by
-    refine HasFDerivAt.prodMk ?_ (HasFDerivAt.prodMk ?_ paired_vector_comp_right.hasFDerivAt)
+    refine HasFDerivAt.prodMk ?_ (HasFDerivAt.prodMk ?_ sndMap.hasFDerivAt)
     · exact hasFDerivAt_pi.2 fun a => (hasFDerivAt_mvPolynomial_eval2 _ _).comp (y, L) hasFDerivAt_fst
     · refine hasFDerivAt_pi.2 fun a => ?_
-      have : (fun x : ComplexVec N × (Fin (n + 1) → ComplexVec N) => x.2 a ⬝ᵥ x.1) = fun x => ∑ i, projective_chart_result_of_embedding a i x * pt i x := by
-        ext x; simp [dotProduct, projective_chart_result_of_embedding, pt, paired_vector_comp_left, paired_vector_comp_right]
+      have : (fun x : ComplexVec N × (Fin (n + 1) → ComplexVec N) => x.2 a ⬝ᵥ x.1) = fun x => ∑ i, coordProj a i x * pt i x := by
+        ext x; simp [dotProduct, coordProj, pt, fstMap, sndMap]
       rw [this]
-      exact HasFDerivAt.fun_sum fun i _ => ((projective_chart_result_of_embedding a i).hasFDerivAt.mul (pt i).hasFDerivAt).congr_fderiv (by
-        ext u <;> simp [projective_chart_result_of_embedding, pt, paired_vector_comp_left, paired_vector_comp_right, add_comm])
+      exact HasFDerivAt.fun_sum fun i _ => ((coordProj a i).hasFDerivAt.mul (pt i).hasFDerivAt).congr_fderiv (by
+        ext u <;> simp [coordProj, pt, fstMap, sndMap, add_comm])
   have hinj : Function.Injective D := by
     intro u v huv
     have h0 : D (u - v) = 0 := by rw [map_sub, huv, sub_self]
@@ -109,13 +109,13 @@ private lemma exists_local_analytic_cone_inverse (hC : ConeGeometry3) (C : Cone 
     have h2 : ∀ a, L a ⬝ᵥ (u - v).1 = 0 := by
       intro a
       have := congrFun (congrArg (fun z => z.2.1) h0) a
-      simpa [D, projective_chart_result_of_embedding, pt, paired_vector_comp_left, paired_vector_comp_right, h3, dotProduct] using this
+      simpa [D, coordProj, pt, fstMap, sndMap, h3, dotProduct] using this
     have h1 : ∀ a, evalGradient (C.eqn (μ a)) y ⬝ᵥ (u - v).1 = 0 := by
       intro a
       have := congrFun (congrArg (fun z => z.1) h0) a
-      simpa [D, linearForms, paired_vector_comp_left, evalGradient, dotProduct] using this
-    have hSpan := ((hC N n C).2.2 y hy).2.2.1 B ⟨hy, hBt, hBi⟩ _ (tangent_of_selected_jacobian_kernel C hy hh hμ h1)
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hSpan
+      simpa [D, derivForms, fstMap, evalGradient, dotProduct] using this
+    have hSpec := ((hC N n C).2.2 y hy).2.2.1 B ⟨hy, hBt, hBi⟩ _ (tangent_of_selected_jacobian_kernel C hy hh hμ h1)
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hSpec
     have hc0 : ∀ a, c a = 0 := by
       intro a
       have := h2 a
@@ -132,18 +132,18 @@ private lemma exists_local_analytic_cone_inverse (hC : ConeGeometry3) (C : Cone 
   let e := (LinearMap.linearEquivOfInjective (D : _ →ₗ[ℂ] _) hinj hdim).toContinuousLinearEquiv
   have he : (e : (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] _) = D := ContinuousLinearMap.ext fun x => rfl
   have hstrict : HasStrictFDerivAt f (e : (ComplexVec N × (Fin (n + 1) → ComplexVec N)) →L[ℂ] _) (y, L) := by
-    rw [he, ← hD.fderiv]; exact (hfa2 _).hasStrictFDerivAt
-  let hRNonneg3 := hstrict.toOpenPartialHomeomorph f
+    rw [he, ← hD.fderiv]; exact (hAnalytic _).hasStrictFDerivAt
+  let localHomeo := hstrict.toOpenPartialHomeomorph f
   let O : Set (ComplexVec N × (Fin (n + 1) → ComplexVec N)) := {x | x.1 ≠ 0 ∧ MvPolynomial.eval x.1 h ≠ 0 ∧
     fderiv ℂ f x ∈ range ((↑) : ((ComplexVec N × (Fin (n + 1) → ComplexVec N)) ≃L[ℂ]
       ((Fin C.codim → ℂ) × ComplexVec (n + 1) × (Fin (n + 1) → ComplexVec N))) → _ →L[ℂ] _)}
   have hfd : Continuous (fderiv ℂ f) := by
-    have hf' : AnalyticOnNhd ℂ f univ := fun x _ => hfa2 x
+    have hf' : AnalyticOnNhd ℂ f univ := fun x _ => hAnalytic x
     exact continuous_iff_continuousAt.2 fun x => ((hf'.fderiv_of_isOpen isOpen_univ) x (mem_univ x)).continuousAt
   have hO : IsOpen O := (isOpen_ne_fun continuous_fst continuous_const).inter
     ((isOpen_ne_fun (Continuous.comp (MvPolynomial.continuous_eval (p := h)) continuous_fst) continuous_const).inter
       (ContinuousLinearEquiv.isOpen.preimage hfd))
-  let R := hRNonneg3.restrOpen O hO
+  let R := localHomeo.restrOpen O hO
   have hR : ∀ x, R x = f x := fun x => rfl
   have hfy : f (y, L) = (0, (fun a => L a ⬝ᵥ y), L) := by
     simp only [f, Prod.mk.injEq, and_true, and_true]
@@ -155,22 +155,22 @@ private lemma exists_local_analytic_cone_inverse (hC : ConeGeometry3) (C : Cone 
     R.open_target.preimage (continuous_const.prodMk continuous_id), ?_, ?_, ?_⟩
   · show (0, ((fun a => L a ⬝ᵥ y), L)) ∈ R.target
     rw [← hfy, ← hR]; exact R.map_source hsrc
-  · intro p q L' hp hq hpS hq2 hpq
+  · intro p q L' hp hq hpS hqS hpq
     have hf2 : R (p, L') = R (q, L') := by
       rw [hR, hR]
       simp only [f, Prod.mk.injEq, and_true]
       exact ⟨funext fun a => (hp.2 (μ a)).trans (hq.2 (μ a)).symm, funext hpq⟩
-    exact congrArg Prod.fst (R.injOn hpS hq2 hf2)
+    exact congrArg Prod.fst (R.injOn hpS hqS hf2)
   · intro w hw
     have hz : R.symm (0, w) ∈ R.source := R.map_target hw
     have hfz : f (R.symm (0, w)) = (0, w) := R.right_inv hw
     rw [OpenPartialHomeomorph.restrOpen_source] at hz
-    obtain ⟨-, hLt, hz2, i, hi⟩ := hz
+    obtain ⟨-, hz1, hz2, i, hi⟩ := hz
     have hz3 : (R.symm (0, w)).2 = w.2 := congrArg (fun u => u.2.2) hfz
-    refine ⟨?_, mem_cone_of_selected_eqns_zero C hμ hLt hz2 fun a => congrFun (congrArg (fun u => u.1) hfz) a, ?_, ?_⟩
+    refine ⟨?_, mem_cone_of_selected_eqns_zero C hμ hz1 hz2 fun a => congrFun (congrArg (fun u => u.1) hfz) a, ?_, ?_⟩
     · have h1 : AnalyticAt ℂ (fun w : ComplexVec (n + 1) × (Fin (n + 1) → ComplexVec N) => ((0 : Fin C.codim → ℂ), w)) w :=
         analyticAt_const.prod analyticAt_id
-      have h2 : AnalyticAt ℂ R.symm (0, w) := R.analyticAt_symm hw (hfa2 _) hi.symm
+      have h2 : AnalyticAt ℂ R.symm (0, w) := R.analyticAt_symm hw (hAnalytic _) hi.symm
       exact analyticAt_fst.comp (h2.comp h1)
     · have : ((R.symm (0, w)).1, w.2) = R.symm (0, w) := Prod.ext rfl hz3.symm
       rw [this]; exact R.map_target hw
@@ -239,22 +239,22 @@ theorem uniform_analytic_cone_charts : UniformConeChartStep := by
     rintro ⟨y, L⟩ ⟨B, hB, -, -, -, -, hL⟩
     exact exists_local_analytic_cone_inverse hC C hB hL
   choose! S W g hSo hMemS9 hOpenW hCenterMem3 hSumNondeg hW using hloc
-  have hKSub2 : ∀ k ∈ K, k.1 ∈ C.periodPoints2 := fun k ⟨B, hB, _⟩ => hB.1
+  have hKMem : ∀ k ∈ K, k.1 ∈ C.periodPoints2 := fun k ⟨B, hB, _⟩ => hB.1
   obtain ⟨μ, hμ, hμK⟩ := lebesgue_number_lemma_of_metric hK (c := fun k : K => S k) (fun k => hSo k k.2)
     (fun k hk => mem_iUnion.2 ⟨⟨k, hk⟩, hMemS9 k hk⟩)
   have uniq : ∀ k ∈ K, ∀ p q L', p ∈ C.periodPoints2 → q ∈ C.periodPoints2 → dist p k.1 < μ → dist q k.1 < μ → dist L' k.2 < μ →
       (∀ a, L' a ⬝ᵥ p = L' a ⬝ᵥ q) → p = q := by
-    intro k hk p q L' hp hq hpk hFilter hLProdLower hpq
+    intro k hk p q L' hp hq hpk hqk hLk hpq
     obtain ⟨i, hi⟩ := hμK k hk
-    exact hSumNondeg i i.2 p q L' hp hq (hi (by rw [mem_ball, Prod.dist_eq]; exact max_lt hpk hLProdLower))
-      (hi (by rw [mem_ball, Prod.dist_eq]; exact max_lt hFilter hLProdLower)) hpq
-  let Good : ComplexVec N × (Fin (n + 1) → ComplexVec N) × ComplexVec (n + 1) → ComplexVec N → Prop := fun q p =>
+    exact hSumNondeg i i.2 p q L' hp hq (hi (by rw [mem_ball, Prod.dist_eq]; exact max_lt hpk hLk))
+      (hi (by rw [mem_ball, Prod.dist_eq]; exact max_lt hqk hLk)) hpq
+  let solRel : ComplexVec N × (Fin (n + 1) → ComplexVec N) × ComplexVec (n + 1) → ComplexVec N → Prop := fun q p =>
     p ∈ C.periodPoints2 ∧ dist p q.1 < μ / 2 ∧ ∀ a, q.2.1 a ⬝ᵥ (p - q.1) = q.2.2 a
   let E : ComplexVec N × (Fin (n + 1) → ComplexVec N) × ComplexVec (n + 1) → ComplexVec N := fun q =>
-    if h : ∃ p, Good q p then h.choose else q.1
-  have hE : ∀ q, (∃ p, Good q p) → Good q (E q) := fun q h => by
+    if h : ∃ p, solRel q p then h.choose else q.1
+  have hE : ∀ q, (∃ p, solRel q p) → solRel q (E q) := fun q h => by
     simp only [E, h, ↓reduceDIte]; exact h.choose_spec
-  have hChoice : ∀ q p, Good q p → (∀ p', Good q p' → p' = p) → E q = p := fun q p hp hu => hu _ (hE q ⟨p, hp⟩)
+  have hEUnique : ∀ q p, solRel q p → (∀ p', solRel q p' → p' = p) → E q = p := fun q p hp hu => hu _ (hE q ⟨p, hp⟩)
   let τ : ComplexVec N × (Fin (n + 1) → ComplexVec N) × ComplexVec (n + 1) → ComplexVec (n + 1) × (Fin (n + 1) → ComplexVec N) :=
     fun q => (fun a => q.2.1 a ⬝ᵥ q.1 + q.2.2 a, q.2.1)
   have hτ : ∀ q, AnalyticAt ℂ τ q := by
@@ -273,52 +273,52 @@ theorem uniform_analytic_cone_charts : UniformConeChartStep := by
     intro a
     simp only [dotProduct]
     exact (Finset.analyticAt_fun_sum _ fun i _ => (h1 a i).fun_mul (h0 i)).fun_add (h2 a)
-  have hRecover2 : ∀ k ∈ K, g k ((fun a => k.2 a ⬝ᵥ k.1), k.2) = k.1 := by
+  have hgFix : ∀ k ∈ K, g k ((fun a => k.2 a ⬝ᵥ k.1), k.2) = k.1 := by
     intro k hk
     obtain ⟨-, h2, h3, h4⟩ := hW k hk _ (hCenterMem3 k hk)
-    exact hSumNondeg k hk _ _ _ h2 (hKSub2 k hk) h3 (hMemS9 k hk) h4
+    exact hSumNondeg k hk _ _ _ h2 (hKMem k hk) h3 (hMemS9 k hk) h4
   let U : ComplexVec N × (Fin (n + 1) → ComplexVec N) → Set (ComplexVec N × (Fin (n + 1) → ComplexVec N) × ComplexVec (n + 1)) := fun k =>
     {q | dist q.1 k.1 < μ / 4} ∩ {q | dist q.2.1 k.2 < μ} ∩ τ ⁻¹' (W k ∩ g k ⁻¹' ball k.1 (μ / 4))
   have hUo : ∀ k ∈ K, IsOpen (U k) := by
     intro k hk
     refine ((isOpen_lt (by fun_prop) continuous_const).inter (isOpen_lt (by fun_prop) continuous_const)).inter ?_
-    have hSign5 : ContinuousOn (g k) (W k) := fun w hw => (hW k hk w hw).1.continuousAt.continuousWithinAt
-    exact (hSign5.isOpen_inter_preimage (hOpenW k hk) isOpen_ball).preimage
+    have hgCont : ContinuousOn (g k) (W k) := fun w hw => (hW k hk w hw).1.continuousAt.continuousWithinAt
+    exact (hgCont.isOpen_inter_preimage (hOpenW k hk) isOpen_ball).preimage
       (continuous_iff_continuousAt.2 fun q => (hτ q).continuousAt)
-  have hKSpec3 : ∀ k ∈ K, ∀ q ∈ U k, Good q (g k (τ q)) ∧ E q = g k (τ q) := by
+  have hLocal : ∀ k ∈ K, ∀ q ∈ U k, solRel q (g k (τ q)) ∧ E q = g k (τ q) := by
     intro k hk q hq
-    obtain ⟨⟨hqLower, hTwoLe7⟩, hqW, hqAux14⟩ := hq
+    obtain ⟨⟨hqLower, hqUpper⟩, hqW, hqAux⟩ := hq
     change dist q.1 k.1 < μ / 4 at hqLower
-    change dist q.2.1 k.2 < μ at hTwoLe7
-    rw [mem_preimage, mem_ball] at hqAux14
-    obtain ⟨-, hp, -, hpEq3⟩ := hW k hk _ hqW
-    have hDotEq2 : ∀ a, q.2.1 a ⬝ᵥ g k (τ q) = q.2.1 a ⬝ᵥ q.1 + q.2.2 a := hpEq3
-    have key : ∀ p', Good q p' → ∀ a, q.2.1 a ⬝ᵥ p' = q.2.1 a ⬝ᵥ q.1 + q.2.2 a := by
+    change dist q.2.1 k.2 < μ at hqUpper
+    rw [mem_preimage, mem_ball] at hqAux
+    obtain ⟨-, hp, -, hDot⟩ := hW k hk _ hqW
+    have hDotEq : ∀ a, q.2.1 a ⬝ᵥ g k (τ q) = q.2.1 a ⬝ᵥ q.1 + q.2.2 a := hDot
+    have key : ∀ p', solRel q p' → ∀ a, q.2.1 a ⬝ᵥ p' = q.2.1 a ⬝ᵥ q.1 + q.2.2 a := by
       intro p' hp' a
       have := hp'.2.2 a
       rw [dotProduct_sub] at this
       rw [← this]; ring
-    have hIsGrowth : Good q (g k (τ q)) := ⟨hp, by linarith [dist_triangle (g k (τ q)) k.1 q.1, dist_comm q.1 k.1],
-      fun a => by rw [dotProduct_sub, hDotEq2 a]; ring⟩
-    refine ⟨hIsGrowth, hChoice q _ hIsGrowth fun p' hp' => uniq k hk p' _ q.2.1 hp'.1 hp ?_ ?_ hTwoLe7 fun a => by
-      rw [key p' hp' a, hDotEq2 a]⟩
+    have hIsGrowth : solRel q (g k (τ q)) := ⟨hp, by linarith [dist_triangle (g k (τ q)) k.1 q.1, dist_comm q.1 k.1],
+      fun a => by rw [dotProduct_sub, hDotEq a]; ring⟩
+    refine ⟨hIsGrowth, hEUnique q _ hIsGrowth fun p' hp' => uniq k hk p' _ q.2.1 hp'.1 hp ?_ ?_ hqUpper fun a => by
+      rw [key p' hp' a, hDotEq a]⟩
     · linarith [dist_triangle p' q.1 k.1, hp'.2.1]
     · linarith
   have hK0 : IsCompact ((fun k : ComplexVec N × (Fin (n + 1) → ComplexVec N) => (k.1, k.2, (0 : ComplexVec (n + 1)))) '' K) :=
     hK.image (by fun_prop)
-  obtain ⟨ε, hε, hEpsSmall4⟩ := lebesgue_number_lemma_of_metric hK0 (c := fun k : K => U k) (fun k => hUo k k.2) (by
+  obtain ⟨ε, hε, hLebesgue⟩ := lebesgue_number_lemma_of_metric hK0 (c := fun k : K => U k) (fun k => hUo k k.2) (by
     rintro _ ⟨k, hk, rfl⟩
     refine mem_iUnion.2 ⟨⟨k, hk⟩, ?_⟩
-    have hkStep : τ (k.1, k.2, 0) = ((fun a => k.2 a ⬝ᵥ k.1), k.2) := by simp [τ]
-    refine ⟨⟨by simp; positivity, by simp; positivity⟩, ?_, ?_⟩ <;> simp only [mem_preimage, hkStep]
+    have hTauZero : τ (k.1, k.2, 0) = ((fun a => k.2 a ⬝ᵥ k.1), k.2) := by simp [τ]
+    refine ⟨⟨by simp; positivity, by simp; positivity⟩, ?_, ?_⟩ <;> simp only [mem_preimage, hTauZero]
     · exact hCenterMem3 k hk
-    · rw [hRecover2 k hk]; exact mem_ball_self (by positivity))
+    · rw [hgFix k hk]; exact mem_ball_self (by positivity))
   refine ⟨ε / 2, by positivity, E, ?_⟩
-  intro y B L hB hyT hySpec3 hMulT hRpowLe hL
-  have hk : (y, L) ∈ K := ⟨B, hB, hyT, hySpec3, hMulT, hRpowLe, hL⟩
-  refine ⟨?_, fun v hWitness => ?_⟩
-  · have hIsGrowth : Good (y, L, 0) y := ⟨hB.1, by simp; positivity, fun a => by simp⟩
-    refine hChoice _ y hIsGrowth fun p' hp' => uniq (y, L) hk p' y L hp'.1 hB.1 ?_ (by simp; positivity)
+  intro y B L hB hyT hySpec hMulT hRpowLe hL
+  have hk : (y, L) ∈ K := ⟨B, hB, hyT, hySpec, hMulT, hRpowLe, hL⟩
+  refine ⟨?_, fun v hv => ?_⟩
+  · have hIsGrowth : solRel (y, L, 0) y := ⟨hB.1, by simp; positivity, fun a => by simp⟩
+    refine hEUnique _ y hIsGrowth fun p' hp' => uniq (y, L) hk p' y L hp'.1 hB.1 ?_ (by simp; positivity)
       (by simp; positivity) fun a => ?_
     · have := hp'.2.1
       simp only at this ⊢
@@ -326,17 +326,17 @@ theorem uniform_analytic_cone_charts : UniformConeChartStep := by
     · have := hp'.2.2 a
       rw [dotProduct_sub] at this
       simpa [sub_eq_zero] using this
-  · obtain ⟨i, hi⟩ := hEpsSmall4 (y, L, 0) ⟨(y, L), hk, rfl⟩
+  · obtain ⟨i, hi⟩ := hLebesgue (y, L, 0) ⟨(y, L), hk, rfl⟩
     have hsub : ball (y, L, v) (ε / 2) ⊆ U i := fun q hq => hi (by
       rw [mem_ball] at hq ⊢
       have : dist (y, L, v) (y, L, (0 : ComplexVec (n + 1))) ≤ ε / 2 := by
-        simpa [Prod.dist_eq] using hWitness
+        simpa [Prod.dist_eq] using hv
       linarith [dist_triangle q (y, L, v) (y, L, 0)])
     have hxU := hsub (mem_ball_self (by positivity))
-    obtain ⟨hIsGrowth, hExistsE⟩ := hKSpec3 i i.2 _ hxU
+    obtain ⟨hIsGrowth, hUnique⟩ := hLocal i i.2 _ hxU
     have heq : (fun q => g i (τ q)) =ᶠ[𝓝 (y, L, v)] E :=
-      eventually_of_mem (ball_mem_nhds _ (by positivity)) fun q hq => (hKSpec3 i i.2 q (hsub hq)).2.symm
-    rw [hExistsE]
+      eventually_of_mem (ball_mem_nhds _ (by positivity)) fun q hq => (hLocal i i.2 q (hsub hq)).2.symm
+    rw [hUnique]
     exact ⟨((hW i i.2 _ hxU.2.1).1.comp (hτ _)).congr heq, hIsGrowth.1, hIsGrowth.2.2⟩
 
 end ArithmeticCore.Hyperbolic2

@@ -218,14 +218,14 @@ end EncodingReductionAssembly
 
 open EncodingReductionAssembly in
 theorem column_exchange_model_construction_reduction : EncodingReductionAssembly := by
-  intro hC hMem2 hSB hL4 hStep12 hGEstimate3 hB hF a G G' hEnergy hM F _ _ σ γ' _ _ _ s r r' δ g D W l' 𝓛 c₀ ε c' x
+  intro hC hMembership hSB hLength hStepwise hGEstimate hB hF a G G' hEnergy hM F _ _ σ γ' _ _ _ s r r' δ g D W l' 𝓛 c₀ ε c' x
       V A ν Λ h0 hsr hr'
-    hl' hD hW hsize hγ' hc' hIndexWeightEq hApprox hN hν
+    hl' hD hW hsize hγ' hc' hIndexWeightEq hHeight35 hN hν
   classical
   have hσ : card σ = s := by simpa using (Fintype.card_congr ε).symm
   have hs : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
   obtain ⟨hb1, hb2, hBBound, hProductEstimate, hMulLe2, hLeMul⟩ :=
-      hGEstimate3 a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
+      hGEstimate a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
   set g₀ := masterBound a g
   obtain ⟨hg₀, hG1, hG2⟩ := baseGrowth_forwardStep_bounds hF hEnergy hLeMul
   have hΛ : 0 ≤ Λ := by
@@ -251,7 +251,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     obtain ⟨y, y', h⟩ := hN.2.1 w
     exact ⟨y, y', funext h⟩
   obtain ⟨hFiniteSupport, hNonzero2, hSpec⟩ :=
-    hMem2 hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hApprox (by omega) hν
+    hMembership hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hHeight35 (by omega) hν
   set P := chartExpressionValues 𝓛 c₀ ε W D l' x V A ν span
   let fintypeP : Fintype P := hFiniteSupport.fintype
   have hCardLe : card P ≤ agreementSizeBound (card σ + r) 𝓛.s W := by
@@ -269,15 +269,15 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
   have hNumEvalNeZero : ∀ f : P, evalParamsVars (Sum.elim c₀ c') x (num f) ≠ 0 := fun f => by
     rw [← hnd f]
     exact mul_ne_zero (hDenAux f) f.2.1
-  have hComposite := hC σ γ' r g 𝓛 c' x V A hsize hApprox
-  have hAux8 := hM g₀ 𝓛.s F (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim c₀ c')
+  have hCurveEstimate := hC σ γ' r g 𝓛 c' x V A hsize hHeight35
+  have hMatrixEstimate := hM g₀ 𝓛.s F (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim c₀ c')
       (𝓛.e.trans Function.Embedding.inl)
     (combinedRelations 𝓛 γ') num den x h0 (by simp only [Fintype.card_sum, Fintype.card_fin]; omega)
     (by have := hsize.1; simp only [Fintype.card_sum]; omega)
-        (fun i => bounded_mono138 (hComposite.1 i) (by omega))
-    hComposite.2 hApprox.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNumEvalNeZero f,
+        (fun i => bounded_mono138 (hCurveEstimate.1 i) (by omega))
+    hCurveEstimate.2 hHeight35.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNumEvalNeZero f,
         hDenAux f⟩)
-  rcases hAux8 with hrel | ⟨hAux9, Φ, embedUnit, hPhiSupp, 𝓜, kernelIdeal, hCommutes, ϑ, v, co, sym, hCoordIdentities, hSelect, hWittWeight2, hRouting3, hSumBound26, imported_bound_spec⟩
+  rcases hMatrixEstimate with hrel | ⟨rank11, Φ, hPhiSpec32, hInj46, 𝓜, kernelIdeal, coords15, ϑ, v, co, sym, hCoordIdentities, hMono37, hWittWeight2, hRouting3, hSumBound26, imported_bound_spec⟩
   · left
     refine hasSmallAuxPolynomial_mono6 hrel hG1 ?_
     rw [hsum]
@@ -293,7 +293,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     apply mul_left_cancel₀ (hDenAux f)
     rw [mul_comm, h, hnd f]
   let z := normalizedColumnExchange2 ε x V A ν
-  have hx : ∀ l, z.x l ≠ 0 := hApprox.ne_zero
+  have hx : ∀ l, z.x l ≠ 0 := hHeight35.ne_zero
   let lookupSymbol : F → Option Φ := fun y => if h : y ∈ P then some (sym ⟨y, h⟩) else none
   have hDecodeBoxCoord : ∀ k, (lookupSymbol (boxCoord z k)).elim 0 v = boxCoord z k := by
     intro k
@@ -308,7 +308,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
         ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.BoundedWithUnitMinors z W}.Finite :=
-    (hL4 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
+    (hLength σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.BoundedWithUnitMinors z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
   have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 / (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
@@ -334,7 +334,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
   have hSymbolSpec : CoordinateNamingData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
     { size := hsize
       degree := hIndexWeightEq
-      point := hApprox
+      point := hHeight35
       normal := hN.1
       names := hDecodedName
       named := by
@@ -346,9 +346,9 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
           exact ⟨.inr _, rfl⟩
         · rw [show lookupSymbol (boxCoord z k) = none from dite_eq_right h] at hk'
           cases hk'
-      jacobian := ⟨.inr ⟨_, hApprox.hRoots, Or.inr (Or.inl rfl)⟩, hWitness _⟩
-      etale := ⟨.inr ⟨_, det_ite_ne_zero_of_regular c₀ 𝓛.e 𝓛.R _ hApprox.etale, Or.inr (Or.inr (Or.inl rfl))⟩, hWitness _⟩
-      span := ⟨.inr ⟨_, det_normalizedColumns_ne_zero ε x hApprox.ne_zero V A ν span hSpan,
+      jacobian := ⟨.inr ⟨_, hHeight35.hJacobianNe2, Or.inr (Or.inl rfl)⟩, hWitness _⟩
+      etale := ⟨.inr ⟨_, det_ite_ne_zero_of_regular c₀ 𝓛.e 𝓛.R _ hHeight35.etale, Or.inr (Or.inr (Or.inl rfl))⟩, hWitness _⟩
+      span := ⟨.inr ⟨_, det_normalizedColumns_ne_zero ε x hHeight35.ne_zero V A ν span hSpan,
         Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩, hWitness _⟩
       chartCondition := fun κ => κ.2.1
       chartValuesRepresented := fun κ => ⟨⟨.inr ⟨_, hmem κ.1 κ.2 _ κ.2.2.1.ne_zero (Or.inl rfl)⟩, hWitness _⟩,
@@ -377,14 +377,14 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
             change (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.int_matrix_ext_of_mod_mul_vec z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (intMatrixExt_denom_ne_zero κ.1 z hx κ.2 i) }
-  refine ⟨hAux9, Φ, ψ, embedUnit, hPhiSupp, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, hCommutes ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 hSelect hG1,
+  refine ⟨rank11, Φ, ψ, hPhiSpec32, hInj46, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, coords15 ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 hMono37 hG1,
       ?_, hKernelVanishes,
     ?_, ?_, hWittWeight2, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
   ·
     refine ⟨?_, fun κ j => ⟨?_, fun i μ hμ => ?_⟩⟩
     · have hψ : card ψ ≤ agreementCountBound (card σ + r) 𝓛.s W := by
         rw [Fintype.card_eq_nat_card, Nat.card_coe_set_eq]
-        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hL4 σ s 𝓛.s r W).1).trans (hL4 σ s 𝓛.s r W).2
+        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hLength σ s 𝓛.s r W).1).trans (hLength σ s 𝓛.s r W).2
       have hE := card_adaptedRescalingIndex_le2 (σ := σ) (r := r) (r' := r') (by omega)
       simp only [Fintype.card_prod, Fintype.card_bool]
       linarith only [hψ, hE, hProductEstimate, hg₀]
@@ -408,9 +408,9 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     have hbound : 2 * (transferPolynomialSizeBound (card σ + r) g W D l' + 1) *
         (card P * certificateHeightBound (card σ + r) g W D l' + 1) ≤ g₀ :=
       le_trans (by gcongr) hBBound
-    exact hStep12 σ γ' hAux9 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜
-        (differenceChartEquations kernelIdeal) c' hCommutes x V A ν
-      v num den co sym hSelect.1 hRouting3 hSymbolSpec (fun f =>
+    exact hStepwise σ γ' rank11 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜
+        (differenceChartEquations kernelIdeal) c' coords15 x V A ν
+      v num den co sym hMono37.1 hRouting3 hSymbolSpec (fun f =>
           ⟨hnum f, hden f, hDenAux f, by rw [hWitness]; exact hnd f⟩)
       S c'' T Θ v' hOmegaMem hPoint (fun i => congrFun hT i) hq'
           (fun h hh h0 => hBound h (bounded_mono138 hh hbound) h0)

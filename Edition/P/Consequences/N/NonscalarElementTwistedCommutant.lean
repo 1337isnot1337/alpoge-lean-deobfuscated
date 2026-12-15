@@ -35,11 +35,11 @@ theorem exists_traceless_twisted_commutant (hD : MatrixSubgroupTrichotomy) (hp :
       J ≠ 0 ∧ J.trace = 0 ∧ H ≤ G ∧ H.relIndex G ≤ 60 ∧
       ∀ g ∈ H, ∃ c : ZMod p, ((g * r₀ * g⁻¹ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) * J =
         c • (J * ((g * r₀ * g⁻¹ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p))) by
-    obtain ⟨J, H, hJNonneg, hJt, hHG, hIntegralInv2, hDist8⟩ := key
-    obtain ⟨a, ha, hDetAux4⟩ := exists_shift_det_ne_zero (by omega) J hJt
-    exact ⟨a, J, H, hJNonneg, hJt, ha, hDetAux4, hHG, hIntegralInv2, hDist8⟩
-  rcases hD p G with hSL | ⟨-, hInvariant3⟩ | ⟨ψ, hPsiNonneg, hAlgebraMapEq, hψ⟩
-  · exact absurd hSL hG
+    obtain ⟨J, H, hJNonneg, hJt, hHG, hIntegralInv, hHomogMem⟩ := key
+    obtain ⟨a, ha, hDetLe⟩ := exists_shift_det_ne_zero (by omega) J hJt
+    exact ⟨a, J, H, hJNonneg, hJt, ha, hDetLe, hHG, hIntegralInv, hHomogMem⟩
+  rcases hD p G with hCaseOne | ⟨-, hRight21⟩ | ⟨ψ, hPsiMem23, hPsiRange, hψ⟩
+  · exact absurd hCaseOne hG
   · set R : Matrix (Fin 2) (Fin 2) (ZMod p) := (r₀ : Matrix (Fin 2) (Fin 2) (ZMod p)) with hR
     refine ⟨R - (R.trace / 2) • 1, Subgroup.center _ ⊓ G, ?_, ?_, inf_le_right, ?_, ?_⟩
     · intro h
@@ -54,7 +54,7 @@ theorem exists_traceless_twisted_commutant (hD : MatrixSubgroupTrichotomy) (hp :
       refine ⟨1, ?_⟩
       rw [hc, one_smul, ← hR, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
         Matrix.mul_one, Matrix.one_mul]
-  · refine ⟨ψ, G, hPsiNonneg, hAlgebraMapEq, le_rfl, by rw [Subgroup.relIndex_self]; norm_num, ?_⟩
+  · refine ⟨ψ, G, hPsiMem23, hPsiRange, le_rfl, by rw [Subgroup.relIndex_self]; norm_num, ?_⟩
     intro g hg
     exact hψ _ (G.mul_mem (G.mul_mem hg hr₀) (G.inv_mem hg))
 

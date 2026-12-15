@@ -26,7 +26,7 @@ theorem aeval_integer_to_binary_polynomial {A : Type} [CommRing A] [Algebra ℚ 
   fin_cases i <;> simp
 
 theorem regular_forms_from_bombieri_lang : RegularFormsFromBombieriLang := by
-  intro G hB2 K _ _ P s m φ hK hind hreg
+  intro G hGProp K _ _ P s m φ hK hind hreg
   classical
   set a : Fin 4 → K := ![1, P.x, P.y, s] with ha
   have h0 : a 0 = 1 := rfl
@@ -41,48 +41,48 @@ theorem regular_forms_from_bombieri_lang : RegularFormsFromBombieriLang := by
   have het : ∀ l, e (t l) = ![P.x, P.y] l := fun l => by
     fin_cases l
     exacts [he (some 1), he (some 2)]
-  have hTB := plane_coords_transcendence_basis P
+  have hPointSpec := plane_coords_transcendence_basis P
   have htop : IntermediateField.adjoin ℚ (Set.range fun o => e (w o)) = ⊤ := by
     rw [eq_top_iff, ← hK, IntermediateField.adjoin_le_iff]
     rintro _ (rfl | rfl | rfl) <;> apply IntermediateField.subset_adjoin
     exacts [⟨some 1, he _⟩, ⟨some 2, he _⟩, ⟨some 3, he _⟩]
-  have hFun : (fun l => e (t l)) = ![P.x, P.y] := funext het
+  have hCoordEq : (fun l => e (t l)) = ![P.x, P.y] := funext het
   have hq := fun i => eventually_quot_of_size_of_map_adjoin e w htop (e.symm (φ i))
-  have hr := fun o => eventually_alg_of_size_of_map_alg e t (w o) (by rw [hFun]; exact hTB.isAlgebraic.isAlgebraic _)
-  obtain ⟨g, hMemSpan, hgr, hgq⟩ :=
+  have hr := fun o => eventually_alg_of_size_of_map_alg e t (w o) (by rw [hCoordEq]; exact hPointSpec.isAlgebraic.isAlgebraic _)
+  obtain ⟨g, hGLarge, hgr, hgq⟩ :=
     ((eventually_ge_atTop (V.M + m)).and ((eventually_all.2 hr).and (eventually_all.2 hq))).exists
   have hS := finite_bounded_mv_polynomials (Fin 2) (G g)
-  let diagonalEqualizer : Finset (MvPolynomial (Fin 2) ℤ) := hS.toFinset.filter (· ≠ 0)
-  have hDataZ := P.independent.restrictScalars (algebraMap ℤ ℚ).injective_int
-  refine ⟨∏ H ∈ diagonalEqualizer, integerToBinaryPolynomial H, fun h => ?_, fun F _ _ => ?_⟩
+  let nonzeroPolys : Finset (MvPolynomial (Fin 2) ℤ) := hS.toFinset.filter (· ≠ 0)
+  have hIndepInt := P.independent.restrictScalars (algebraMap ℤ ℚ).injective_int
+  refine ⟨∏ H ∈ nonzeroPolys, integerToBinaryPolynomial H, fun h => ?_, fun F _ _ => ?_⟩
   · have := congrArg (Polynomial.aevalAeval P.x P.y) h
     rw [map_zero, map_prod] at this
     obtain ⟨H, hH, hz⟩ := Finset.prod_eq_zero_iff.1 this
     rw [aeval_integer_to_binary_polynomial] at hz
-    exact (Finset.mem_filter.1 hH).2 (hDataZ.eq_zero_of_aeval_eq_zero H hz)
+    exact (Finset.mem_filter.1 hH).2 (hIndepInt.eq_zero_of_aeval_eq_zero H hz)
   have hθ : IntermediateField.adjoin ℚ {(1 : ℚ)} = ⊤ := eq_top_iff.2 fun q _ => by
     simpa using IntermediateField.algebraMap_mem (IntermediateField.adjoin ℚ {(1 : ℚ)}) q
   set H₀ : ℝ := G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) * finrank ℚ F
   have hfin := Northcott.finite_le (h := (logHeight₁ : F → ℝ)) H₀
   refine (Set.Finite.pi (t := fun _ : Fin 3 => {z : F | logHeight₁ z ≤ H₀}) fun _ => hfin).subset ?_
-  rintro p ⟨hpAux3, hSeriesAux⟩
+  rintro p ⟨hPMem, hPBound⟩
   rw [Set.mem_univ_pi]
   intro j
   let x : Fin (V.M + 1) → F := Fin.cons 1 p
-  have hPoint4 : V.IsPoint2 x := by
+  have hXProperty : V.IsPoint2 x := by
     refine ⟨fun h => one_ne_zero (congrFun h 0), fun R hR => ?_⟩
     have hR' : aeval ![P.x, P.y, s] (aeval (Fin.cons 1 X : Fin 4 → MvPolynomial (Fin 3) ℚ) R) = 0 :=
       (aeval_dehomogenize_first ![P.x, P.y, s] R).trans (aeval_eq_zero_of_cone_subst_eq_zero a R hR)
-    exact (aeval_dehomogenize_first p R).symm.trans (hpAux3 _ hR')
-  rcases hB2 g ℚ 1 V 0 hb 2 m T (fun i => e.symm (φ i)) hθ hMemSpan
-      (algebraic_independent_of_equiv_comp e (by rw [← hFun] at hTB; exact hTB.1)) hgr hgq
-      (big_divisorial_of_regular_forms P e t het m φ hind hreg) F x hPoint4 one_ne_zero with ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ | hineq
+    exact (aeval_dehomogenize_first p R).symm.trans (hPMem _ hR')
+  rcases hGProp g ℚ 1 V 0 hb 2 m T (fun i => e.symm (φ i)) hθ hGLarge
+      (algebraic_independent_of_equiv_comp e (by rw [← hCoordEq] at hPointSpec; exact hPointSpec.1)) hgr hgq
+      (big_divisorial_of_regular_forms P e t het m φ hind hreg) F x hXProperty one_ne_zero with ⟨H, hFilter7, hMem217, hEq113⟩ | hineq
   · exfalso
     have hxy : (fun l => x (T l) / x 0) = ![p 0, p 1] := funext fun l => by fin_cases l <;> exact div_one _
-    rw [hxy] at hEstimate11
-    rw [map_prod] at hSeriesAux
-    have hmem : H ∈ diagonalEqualizer := Finset.mem_filter.2 ⟨hS.mem_toFinset.2 hErrorBound, hHNonneg⟩
-    exact Finset.prod_ne_zero_iff.1 hSeriesAux H hmem (by rw [aeval_integer_to_binary_polynomial]; exact hEstimate11)
+    rw [hxy] at hEq113
+    rw [map_prod] at hPBound
+    have hmem : H ∈ nonzeroPolys := Finset.mem_filter.2 ⟨hS.mem_toFinset.2 hMem217, hFilter7⟩
+    exact Finset.prod_ne_zero_iff.1 hPBound H hmem (by rw [aeval_integer_to_binary_polynomial]; exact hEq113)
   · have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     rw [div_le_iff₀ hd] at hineq
     exact (ArithmeticCore.V.Northcott3.logHeight_coord_le_cons_one       p j).trans hineq

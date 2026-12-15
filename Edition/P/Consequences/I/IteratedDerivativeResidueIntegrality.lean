@@ -38,8 +38,7 @@ private lemma mem_integralPolySubring_iff {p : F[X]} : p ∈ integralPolySubring
   rw [integralPolySubring, mem_map_range, Subring.range_subtype]
   rfl
 
-private lemma derivative_mem_integralPolySubring {p : F[X]} (hp : p ∈ integralPolySubring w hw) : derivative p ∈
-    integralPolySubring w hw := by
+private lemma derivative_mem_integralPolySubring {p : F[X]} (hp : p ∈ integralPolySubring w hw) : derivative p ∈ integralPolySubring w hw := by
   rw [mem_integralPolySubring_iff] at *
   intro n
   rw [coeff_derivative]
@@ -82,8 +81,8 @@ private lemma dual_deriv_poly_mem_integralPoly (hT : ∀ l l' a, T l l' a ∈ in
     (hm : w ((m + 1 : F))⁻¹ ≤ 1) (l : Fin (m + 1)) (k : ℕ) (a : Fin (m + 1)) :
     dualDerivPolyCoeff m T l k a ∈ integralPolySubring w hw := by
   have hC := constant_mem_of_le_one w hw hm
-  obtain ⟨hDetAux4, hadj⟩ := det_and_adjugate_mem_integralPoly w hw (traceTableMatrix m T) fun i j => hT i j 0
-  have hDual : ∀ l a, dualBasisPolyMatrix m T l a ∈ integralPolySubring w hw := fun l a => by
+  obtain ⟨witness, hadj⟩ := det_and_adjugate_mem_integralPoly w hw (traceTableMatrix m T) fun i j => hT i j 0
+  have hDualMem4 : ∀ l a, dualBasisPolyMatrix m T l a ∈ integralPolySubring w hw := fun l a => by
     simp only [dualBasisPolyMatrix, Matrix.transpose_apply, Matrix.smul_apply, smul_eq_mul]
     exact (integralPolySubring w hw).mul_mem hC (hadj _ _)
   have hderiv : ∀ l a, basisDerivPolyMatrix m T l a ∈ integralPolySubring w hw := fun l a => by
@@ -92,13 +91,13 @@ private lemma dual_deriv_poly_mem_integralPoly (hT : ∀ l l' a, T l l' a ∈ in
       (Subring.sum_mem _ fun b _ => Subring.sum_mem _ fun c _ =>
         (integralPolySubring w hw).mul_mem (derivative_mem_integralPolySubring w hw (hT _ _ _)) (hT _ _ _)) (hadj _ _))
   induction k generalizing a with
-  | zero => exact hDual l a
+  | zero => exact hDualMem4 l a
   | succ k ih =>
     simp only [dualDerivPolyCoeff]
     refine (integralPolySubring w hw).add_mem ((integralPolySubring w hw).sub_mem
-      ((integralPolySubring w hw).mul_mem (derivative_mem_integralPolySubring w hw (ih a)) hDetAux4)
+      ((integralPolySubring w hw).mul_mem (derivative_mem_integralPolySubring w hw (ih a)) witness)
       ((integralPolySubring w hw).mul_mem ((integralPolySubring w hw).mul_mem (natCast_mem (integralPolySubring w hw) _) (ih a))
-        (derivative_mem_integralPolySubring w hw hDetAux4)))
+        (derivative_mem_integralPolySubring w hw witness)))
       (Subring.sum_mem _ fun b _ => (integralPolySubring w hw).mul_mem (ih b) (hderiv b a))
 
 end Ring
@@ -157,12 +156,12 @@ private lemma AllDerivsIntegral.mul (hV : PlaceResidueProperties) (hw : IsNonarc
   intro n
   induction n generalizing f g with
   | zero =>
-    have hfNeZero2 : f ∈ O.1 ∧ w (residueValue O f) ≤ 1 := hf 0
+    have hfMem : f ∈ O.1 ∧ w (residueValue O f) ≤ 1 := hf 0
     have hg0 : g ∈ O.1 ∧ w (residueValue O g) ≤ 1 := hg 0
-    refine ⟨mul_mem hfNeZero2.1 hg0.1, ?_⟩
+    refine ⟨mul_mem hfMem.1 hg0.1, ?_⟩
     change w (residueValue O (f * g)) ≤ 1
-    rw [(value_add_mul_algebra_map hV O).2.1 _ hfNeZero2.1 _ hg0.1, map_mul]
-    nlinarith [hfNeZero2.2, hg0.2, w.nonneg (residueValue O f), w.nonneg (residueValue O g)]
+    rw [(value_add_mul_algebra_map hV O).2.1 _ hfMem.1 _ hg0.1, map_mul]
+    nlinarith [hfMem.2, hg0.2, w.nonneg (residueValue O f), w.nonneg (residueValue O g)]
   | succ n ih =>
     rw [Function.iterate_succ_apply, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     have h1 := ih hf hg.deriv3
@@ -188,7 +187,7 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 private theorem aeval_mem_and_value_eq_eval2 (hV : PlaceResidueProperties) (O : points2 F K) {t : K} (ht : t ∈ O.1) (p : F[X]) :
     aeval t p ∈ O.1 ∧ residueValue O (aeval t p) = p.eval (residueValue O t) := by
   obtain ⟨hAddRelation, hmul, hc⟩ := value_add_mul_algebra_map hV O
-  have hPowBound8 : ∀ n : ℕ, t ^ n ∈ O.1 ∧ residueValue O (t ^ n) = residueValue O t ^ n := by
+  have hPow14 : ∀ n : ℕ, t ^ n ∈ O.1 ∧ residueValue O (t ^ n) = residueValue O t ^ n := by
     intro n
     induction n with
     | zero => exact ⟨by rw [pow_zero]; exact O.1.one_mem, by simpa using hc 1⟩
@@ -202,7 +201,7 @@ private theorem aeval_mem_and_value_eq_eval2 (hV : PlaceResidueProperties) (O : 
   | monomial n a =>
     have ha : algebraMap F K a ∈ O.1 := O.2.1 a
     rw [aeval_monomial, eval_monomial]
-    exact ⟨mul_mem ha (hPowBound8 n).1, by rw [hmul _ ha _ (hPowBound8 n).1, hc, (hPowBound8 n).2]⟩
+    exact ⟨mul_mem ha (hPow14 n).1, by rw [hmul _ ha _ (hPow14 n).1, hc, (hPow14 n).2]⟩
 
 private theorem sum_mem_and_value_sum2 (hV : PlaceResidueProperties) (O : points2 F K) {ι : Type} (s : Finset ι) (f : ι → K)
     (hf : ∀ i, f i ∈ O.1) :
@@ -217,29 +216,29 @@ private theorem sum_mem_and_value_sum2 (hV : PlaceResidueProperties) (O : points
 
 private theorem value_iterate_derivation_dual (hV : PlaceResidueProperties) (𝓑 : IntegralBasisData F K) (O : points2 F K)
     (hD : ∀ f ∈ O.1, 𝓑.D f ∈ O.1) (ht : 𝓑.t ∈ O.1) (hω : ∀ a, 𝓑.ω a ∈ O.1)
-    (hDual : ∀ a, 𝓑.dual a ∈ O.1)
+    (hDualMem4 : ∀ a, 𝓑.dual a ∈ O.1)
     (hΔ : (traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t) ≠ 0) (l : Fin (𝓑.m + 1)) (k : ℕ) :
     residueValue O (𝓑.D^[k] (𝓑.dual l)) =
       (∑ a, (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a).eval (residueValue O 𝓑.t) * residueValue O (𝓑.ω a)) /
         (traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t) ^ (k + 1) := by
   obtain ⟨-, hmul, -⟩ := value_add_mul_algebra_map hV O
-  have hIterate : ∀ j, 𝓑.D^[j] (𝓑.dual l) ∈ O.1 := by
+  have hDualIterMem : ∀ j, 𝓑.D^[j] (𝓑.dual l) ∈ O.1 := by
     intro j
     induction j with
-    | zero => exact hDual l
+    | zero => exact hDualMem4 l
     | succ j ih => rw [Function.iterate_succ_apply']; exact hD _ ih
-  have hDeltaLtP : ∀ n : ℕ, aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) ^ n ∈ O.1 ∧
+  have hPowMem : ∀ n : ℕ, aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) ^ n ∈ O.1 ∧
       residueValue O (aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) ^ n) =
         (traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t) ^ n := by
     intro n
     rw [← map_pow]
     obtain ⟨h1, h2⟩ := aeval_mem_and_value_eq_eval2 hV O ht (traceTableDet 𝓑.m 𝓑.table ^ n)
     exact ⟨h1, by rw [h2, eval_pow]⟩
-  have hPointwise : ∀ a, aeval 𝓑.t (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a) * 𝓑.ω a ∈ O.1 := fun a =>
+  have hCoeffMulMem : ∀ a, aeval 𝓑.t (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a) * 𝓑.ω a ∈ O.1 := fun a =>
     mul_mem (aeval_mem_and_value_eq_eval2 hV O ht _).1 (hω a)
   have h := congrArg (residueValue O) (traceTableDet_pow_mul_iter_deriv_dual 𝓑 l k)
-  rw [hmul _ (hDeltaLtP (k + 1)).1 _ (hIterate k), (hDeltaLtP (k + 1)).2,
-    (sum_mem_and_value_sum2 hV O Finset.univ _ hPointwise).2] at h
+  rw [hmul _ (hPowMem (k + 1)).1 _ (hDualIterMem k), (hPowMem (k + 1)).2,
+    (sum_mem_and_value_sum2 hV O Finset.univ _ hCoeffMulMem).2] at h
   rw [eq_div_iff (pow_ne_zero _ hΔ), mul_comm, h]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [hmul _ (aeval_mem_and_value_eq_eval2 hV O ht _).1 _ (hω a), (aeval_mem_and_value_eq_eval2 hV O ht _).2]
@@ -247,37 +246,37 @@ private theorem value_iterate_derivation_dual (hV : PlaceResidueProperties) (�
 theorem iter_deriv_basis_mem_and_abs_le_one (hV : PlaceResidueProperties) (𝓑 : IntegralBasisData F K) (y : K) (H : ℝ) (O : points2 F K)
     (hP : IsGoodPoint 𝓑 y H O) (w : AbsoluteValue F ℝ) (hw : IsNonarchimedean w)
     (hT : ∀ l l' a j, w ((𝓑.table l l' a).coeff j) ≤ 1) (hm : w ((𝓑.m + 1 : F))⁻¹ ≤ 1)
-    (hSlotAdd : w (residueValue O 𝓑.t) ≤ 1) (hOmegaWeightLeOne : ∀ a, w (residueValue O (𝓑.ω a)) ≤ 1)
+    (htLeOne : w (residueValue O 𝓑.t) ≤ 1) (hOmegaWeightLeOne : ∀ a, w (residueValue O (𝓑.ω a)) ≤ 1)
     (hDeltaBound21 : w ((traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t))⁻¹ ≤ 1) (b : 𝓑.Index2) (n : ℕ) :
     𝓑.D^[n] (𝓑.s b) ∈ O.1 ∧ w (residueValue O (𝓑.D^[n] (𝓑.s b))) ≤ 1 := by
-  obtain ⟨hStandard, hdisc, hcAux3⟩ := hP
-  have htMemO : 𝓑.t ∈ O.1 := (hcAux3 𝓑.t (Or.inl rfl)).1
-  have hω : ∀ a, 𝓑.ω a ∈ O.1 := fun a => (hcAux3 (𝓑.ω a) (Or.inr (Or.inr (Or.inl ⟨a, rfl⟩)))).1
-  have hDual : ∀ a, 𝓑.dual a ∈ O.1 := fun a =>
-    (hcAux3 (𝓑.dual a) (Or.inr (Or.inr (Or.inr ⟨a, rfl⟩)))).1
+  obtain ⟨hMonic, hdisc, hCoeffMem⟩ := hP
+  have htMemO : 𝓑.t ∈ O.1 := (hCoeffMem 𝓑.t (Or.inl rfl)).1
+  have hω : ∀ a, 𝓑.ω a ∈ O.1 := fun a => (hCoeffMem (𝓑.ω a) (Or.inr (Or.inr (Or.inl ⟨a, rfl⟩)))).1
+  have hDualMem4 : ∀ a, 𝓑.dual a ∈ O.1 := fun a =>
+    (hCoeffMem (𝓑.dual a) (Or.inr (Or.inr (Or.inr ⟨a, rfl⟩)))).1
   have hΔ : (traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t) ≠ 0 := hdisc
-  have hPolyBound4 : ∀ l k a, dualDerivPolyCoeff 𝓑.m 𝓑.table l k a ∈ integralPolySubring w hw := fun l k a =>
+  have hCoeffInRing : ∀ l k a, dualDerivPolyCoeff 𝓑.m 𝓑.table l k a ∈ integralPolySubring w hw := fun l k a =>
     dual_deriv_poly_mem_integralPoly w hw 𝓑.m 𝓑.table (fun l l' a => (mem_integralPolySubring_iff w hw).2 (hT l l' a)) hm l k a
   have hDualProp : ∀ l, AllDerivsIntegral w 𝓑 O (𝓑.dual l) := by
     intro l k
     have hk : 𝓑.D^[k] (𝓑.dual l) ∈ O.1 := by
       induction k with
-      | zero => exact hDual l
-      | succ j ih => rw [Function.iterate_succ_apply']; exact hStandard _ ih
+      | zero => exact hDualMem4 l
+      | succ j ih => rw [Function.iterate_succ_apply']; exact hMonic _ ih
     refine ⟨hk, ?_⟩
-    rw [value_iterate_derivation_dual hV 𝓑 O hStandard htMemO hω hDual hΔ l k, div_eq_mul_inv, map_mul, ← inv_pow,
+    rw [value_iterate_derivation_dual hV 𝓑 O hMonic htMemO hω hDualMem4 hΔ l k, div_eq_mul_inv, map_mul, ← inv_pow,
       map_pow]
     have hnum : w (∑ a, (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a).eval (residueValue O 𝓑.t) *
         residueValue O (𝓑.ω a)) ≤ 1 :=
-      (unitBallSubring4 w hw).sum_mem fun a _ => (unitBallSubring4 w hw).mul_mem (eval_le_one_of_mem w hw (hPolyBound4 l k a) hSlotAdd)
+      (unitBallSubring4 w hw).sum_mem fun a _ => (unitBallSubring4 w hw).mul_mem (eval_le_one_of_mem w hw (hCoeffInRing l k a) htLeOne)
         (hOmegaWeightLeOne a)
-    have hPowBound8 : w ((traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t))⁻¹ ^ (k + 1) ≤ 1 :=
+    have hPow14 : w ((traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t))⁻¹ ^ (k + 1) ≤ 1 :=
       pow_le_one₀ (w.nonneg _) hDeltaBound21
     have h0 := pow_nonneg (w.nonneg ((traceTableDet 𝓑.m 𝓑.table).eval (residueValue O 𝓑.t))⁻¹) (k + 1)
     nlinarith [w.nonneg (∑ a, (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a).eval (residueValue O 𝓑.t) *
         residueValue O (𝓑.ω a))]
   have hTProp3 : AllDerivsIntegral w 𝓑 O 𝓑.t := by
-    refine AllDerivsIntegral.of_deriv htMemO hSlotAdd ?_
+    refine AllDerivsIntegral.of_deriv htMemO htLeOne ?_
     rw [𝓑.hTrans4, ← (algebraMap F K).map_one]
     exact AllDerivsIntegral.const hV (by simp)
   exact ((hTProp3.pow hV hw _).mul hV hw (hDualProp b.1)) n

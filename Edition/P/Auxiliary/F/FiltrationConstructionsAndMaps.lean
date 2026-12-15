@@ -119,7 +119,7 @@ theorem step_const (c a : ℝ) : (const c : Filtration2 L).step a = if a ≤ c t
 theorem step_indicator (S : L) (a : ℝ) :
     (indicator2 S).step a = if a ≤ 0 then ⊤ else if a ≤ 1 then S else ⊥ := rfl
 @[simp] theorem step_translate (x : Filtration2 L) (c a : ℝ) : (x.translate2 c).step a = x.step (a - c) := rfl
-theorem step_scale (t : ℝ≥0) (x : Filtration2 L) (a : ℝ) :
+theorem transformed_filtration_eq (t : ℝ≥0) (x : Filtration2 L) (a : ℝ) :
     (scale_transfer_props t x).step a = if t = 0 then (const 0 : Filtration2 L).step a else x.step (a / t) := rfl
 theorem step_scale_of_ne_zero {t : ℝ≥0} (ht : t ≠ 0) (x : Filtration2 L) (a : ℝ) :
     (scale_transfer_props t x).step a = x.step (a / t) :=
@@ -179,7 +179,7 @@ theorem map_indicator (S : L) : map2 f hWitness ht (indicator2 S) = indicator2 (
   ext; simp [step_indicator, apply_ite f, ht, map_bot_eq_bot_of_val_eq hWitness]
 theorem map_scale (t : ℝ≥0) (x : Filtration2 L) :
     map2 f hWitness ht (scale_transfer_props t x) = scale_transfer_props t (map2 f hWitness ht x) := by
-  ext; simp [step_scale, step_const, apply_ite f, ht, map_bot_eq_bot_of_val_eq hWitness]
+  ext; simp [transformed_filtration_eq, step_const, apply_ite f, ht, map_bot_eq_bot_of_val_eq hWitness]
 theorem map_truncate (A : ℝ≥0) (x : Filtration2 L) :
     map2 f hWitness ht (truncate2 A x) = truncate2 A (map2 f hWitness ht x) := by
   ext; simp [step_truncate, apply_ite f, ht, map_bot_eq_bot_of_val_eq hWitness]

@@ -46,7 +46,7 @@ theorem jacobian_criterion_of_derivation : SmoothnessCriterionStep := by
     exact hb (derivation_aeval_mem_ideal P.val δ p h q)
   let P' : Algebra.PreSubmersivePresentation A B (Fin (n + 1)) (Fin n) :=
     { P with map := j.succAbove, map_inj := Fin.succAbove_right_injective }
-  have hJac : δ (P.val j) = (-1) ^ (j : ℕ) * P'.jacobian := by
+  have hDeltaEq : δ (P.val j) = (-1) ^ (j : ℕ) * P'.jacobian := by
     have h1 := hP (MvPolynomial.X j)
     rw [aeval_X] at h1
     rw [h1, jacobian_derivation_X, map_mul, P'.jacobian_eq_jacobiMatrix_det,
@@ -67,7 +67,7 @@ theorem jacobian_criterion_of_derivation : SmoothnessCriterionStep := by
         rw [Algebra.PreSubmersivePresentation.comp_jacobian_eq_jacobian_smul_jacobian,
           Algebra.smul_def, Algebra.PreSubmersivePresentation.localizationAway_jacobian]
         refine IsUnit.mul ?_ hu
-        rw [(congr_arg (algebraMap B (Localization.Away r)) hJac).trans (map_mul _ _ _)] at hu
+        rw [(congr_arg (algebraMap B (Localization.Away r)) hDeltaEq).trans (map_mul _ _ _)] at hu
         exact isUnit_of_mul_isUnit_right hu }
   exact S.isStandardSmoothOfRelativeDimension (by simp [Algebra.Presentation.dimension]; omega)
 

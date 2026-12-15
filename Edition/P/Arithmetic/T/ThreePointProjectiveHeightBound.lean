@@ -25,12 +25,12 @@ theorem exists_three_point_section_multiplier (S : ImportedHeightTransferSite 1)
   have hD : S.D o (S.x 1) = 1 := by simpa [hT] using S.dual o o
   have x₀ : S.x 1 ≠ 0 := fun h => by simp [h] at hD
   have x₁ : S.x 1 - 1 ≠ 0 := fun h => by simp [sub_eq_zero.1 h] at hD
-  have volume3 : ∀ a, S.determinantValue (fun _ => a) = S.D o a / a := fun a => Matrix.det_eq_elem_of_subsingleton _ o
+  have hConstEval : ∀ a, S.determinantValue (fun _ => a) = S.D o a / a := fun a => Matrix.det_eq_elem_of_subsingleton _ o
   have v₀ : S.determinantValue (fun _ => 1 - (S.x 1)⁻¹) = (S.x 1 * (S.x 1 - 1))⁻¹ := by
-    simp only [volume3, map_sub, Derivation.map_one_eq_zero, Derivation.leibniz_inv, hD, smul_eq_mul]
+    simp only [hConstEval, map_sub, Derivation.map_one_eq_zero, Derivation.leibniz_inv, hD, smul_eq_mul]
     field_simp
     ring
-  have v₁ : S.determinantValue (fun _ => S.x 1 - 1) = (S.x 1 - 1)⁻¹ := by simp [volume3, hD]
+  have v₁ : S.determinantValue (fun _ => S.x 1 - 1) = (S.x 1 - 1)⁻¹ := by simp [hConstEval, hD]
   refine ⟨(S.x 1 * (S.x 1 - 1))⁻¹, inv_ne_zero (mul_ne_zero x₀ x₁), fun i O b _ hb hx => ?_⟩
   have units : (∃ j, O.valuation (aeval (fun i => S.x i / S.x b) (threePointDivisorPolynomial j)) = 1) →
       O.valuation (S.x 1) = 1 ∧ O.valuation (S.x 1 - 1) = 1 := by
@@ -54,17 +54,14 @@ theorem exists_three_point_section_multiplier (S : ImportedHeightTransferSite 1)
     simp only [v₁, aeval_X, Fin.mk_one]
     field_simp
 
-theorem log_height_le_count_add_discr_of_global {G : ℕ → ℕ} (h : GlobalHeightInequality G) {g : ℕ} (hg :
-    4 ≤ g) (F : Type) [Field F] [NumberField F] (a : F)
+theorem log_height_le_count_add_discr_of_global {G : ℕ → ℕ} (h : GlobalHeightInequality G) {g : ℕ} (hg : 4 ≤ g) (F : Type) [Field F] [NumberField F] (a : F)
     (h₀ : a ≠ 0) (h₁ : a ≠ 1) : logHeight ![1, a] ≤ count2 threePointDivisorPolynomial (fun _ => 3) ![1, a] + Real.log |(discr F : ℝ)| +
       1 / (g + 1) * logHeight ![1, a] + G (g + finrank ℚ F) := by
   have hom : ∀ i, (X i : MvPolynomial (Fin 2) ℤ).IsHomogeneous 1 := isHomogeneous_X _
   simpa using h g 1 1 2 threePointDivisorPolynomial (fun _ => 3) X 1 0
     ⟨hg, fun _ => ⟨((hom 0).mul (hom 1)).mul ((hom 1).add (hom 0).neg), bounded_mono141 hg (bounded_mul36
-      (bounded_mul36 (bounded_variable2 0) (bounded_variable2 1)) ((polynomial_bound_properties2 _ Unit 1 1 _
-          _).2.2.2.2.2.1 (bounded_variable2 1)
-        ((polynomial_bound_properties2 _ Unit 1 1 _ 0).2.2.2.2.1 (bounded_variable2 0))))⟩, fun i =>
-            bounded_mono141 (by omega) (bounded_variable2 i)⟩
+      (bounded_mul36 (bounded_variable2 0) (bounded_variable2 1)) ((polynomial_bound_properties2 _ Unit 1 1 _ _).2.2.2.2.2.1 (bounded_variable2 1)
+        ((polynomial_bound_properties2 _ Unit 1 1 _ 0).2.2.2.2.1 (bounded_variable2 0))))⟩, fun i => bounded_mono141 (by omega) (bounded_variable2 i)⟩
     zero_le_one le_rfl F ![1, a] rfl ⟨0, by simpa [threePointDivisorPolynomial, h₀, ← sub_eq_add_neg, sub_eq_zero] using h₁⟩
     fun S pos _ _ => (exists_three_point_section_multiplier S pos).elim fun q hq =>
       ⟨1, 1, 0, q, one_pos, by omega, by simp, by simp, hq⟩

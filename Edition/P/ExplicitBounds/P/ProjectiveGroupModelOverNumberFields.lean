@@ -92,11 +92,11 @@ theorem hasMultihomogeneousLaws.descend4 (k : AlgebraicIntermediateField) {x : �
     refine ⟨(d.prod fun j n => c j ^ n)⁻¹ * ((s q).1 u * v), funext fun i => ?_⟩
     have e2 := eval₂_comp_left ((s q).1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) (RingHom.id RationalAlgebraicClosure)
       (fun t => x b t.1 t.2) (p i)
-    have e3 := eval2_smul_multihomogeneous ((s q).1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) (p1 i) hc
+    have hImage := eval2_smul_multihomogeneous ((s q).1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) (p1 i) hc
     rw [congrFun hu i, RingHom.comp_id, Pi.smul_apply, smul_eq_mul, map_mul] at e2
     rw [Pi.smul_apply, smul_eq_mul, mul_assoc,
       eq_inv_mul_iff_mul_eq₀ (multidegree_prod_ne_zero d c0), mul_assoc]
-    exact (e2.trans e3).symm.trans (congrArg _ (congrFun hWitness i))
+    exact (e2.trans hImage).symm.trans (congrArg _ (congrFun hWitness i))
   refine ⟨fun i => mapSupportedCoeffs _ (p i), d, fun i => weighted_homogeneous_map_coeffs2 _ (p1 i),
     fun e => ht ((key t a₀ i).symm.trans (congrFun e i)), fun a => ?_⟩
   choose c hc using fun q => law q a
@@ -230,7 +230,7 @@ private theorem isDomain_baseChange_galois_cone_ring (h : GaloisProjectiveImage 
       obtain ⟨f, rfl⟩ := a
       obtain ⟨g, rfl⟩ := b
       exact ⟨f + g, map_add _ _ _⟩
-  have hEstimate13 : ∀ a (c : RationalAlgebraicClosure) f, τ f = 0 → eval (ε.toRingHom ∘ (c • x a)) f = 0 :=
+  have hVanish : ∀ a (c : RationalAlgebraicClosure) f, τ f = 0 → eval (ε.toRingHom ∘ (c • x a)) f = 0 :=
     fun a c f hf => by
     let ψ : A →+* L := π.toRingHom.liftOfSurjective hπ ⟨(ε.comp (aeval (c • x a))).toRingHom,
       fun p hp => (congrArg ε (mem_galoisConeIdeal_iff.1 ((z p).1 hp) a c)).trans (map_zero _)⟩
@@ -243,7 +243,7 @@ private theorem isDomain_baseChange_galois_cone_ring (h : GaloisProjectiveImage 
       (fun l => ?_) fun i => ?_) f
     · simp [Φ, τ]
     · simp [Φ, τ, hψ]
-  have zilber_pink_of_orthogonal_to_both : ∀ {f T}, f ∈ Ideal.span (map ε.toRingHom '' T) →
+  have hSpanMap : ∀ {f T}, f ∈ Ideal.span (map ε.toRingHom '' T) →
       (∀ q ∈ T, ∀ a (c : RationalAlgebraicClosure), eval (c • x a) q = 0) → τ f = 0 := fun hf hT =>
     (Ideal.span_le (I := RingHom.ker τ)).2 (by
       rintro _ ⟨q, hq, rfl⟩
@@ -251,17 +251,17 @@ private theorem isDomain_baseChange_galois_cone_ring (h : GaloisProjectiveImage 
         (t1 p).trans (by
         rw [(z p).2 hp, tmul_zero])) (hT q hq)) hf
   have : Nontrivial (L ⊗[k] A) := ⟨1, 0, fun e =>
-    h.nonempty.elim fun a => by simpa using hEstimate13 a 1 1 ((map_one τ).trans e)⟩
+    h.nonempty.elim fun a => by simpa using hVanish a 1 1 ((map_one τ).trans e)⟩
   have : NoZeroDivisors (L ⊗[k] A) := ⟨fun {z w} e => by
     obtain ⟨f, rfl⟩ := t2 z
     obtain ⟨g, rfl⟩ := t2 w
     obtain ⟨T, a1, a2⟩ := exists_algebraic_vanishing_generators ε.toRingHom f
-    obtain ⟨T', b1, b2⟩ := exists_algebraic_vanishing_generators ε.toRingHom g
-    refine or_iff_not_imp_left.2 fun c => zilber_pink_of_orthogonal_to_both b1 fun q' hq' => by_contra fun c' =>
-      c (zilber_pink_of_orthogonal_to_both a1 fun q hq => (h.exists_torsion_mul_eval_ne_zero q q' fun a c => ?_).resolve_right c')
-    have := hEstimate13 a c _ ((map_mul τ f g).trans e)
+    obtain ⟨T', hTOrth, hTVanish⟩ := exists_algebraic_vanishing_generators ε.toRingHom g
+    refine or_iff_not_imp_left.2 fun c => hSpanMap hTOrth fun q' hq' => by_contra fun c' =>
+      c (hSpanMap a1 fun q hq => (h.prime4 q q' fun a c => ?_).resolve_right c')
+    have := hVanish a c _ ((map_mul τ f g).trans e)
     rw [map_mul, mul_eq_zero] at this ⊢
-    exact this.imp (a2 _ · q hq) (b2 _ · q' hq')⟩
+    exact this.imp (a2 _ · q hq) (hTVanish _ · q' hq')⟩
   exact NoZeroDivisors.to_isDomain _
 
 end
@@ -295,7 +295,7 @@ theorem GaloisProjectiveImage.exists_proper_geometric_model {k : AlgebraicInterm
     exact IsIntegral.of_isIso (H.flip.isoPullback ≪≫ pullbackSpecIso k L _).inv
   have un : ∀ y : ι → RationalAlgebraicClosure, y ≠ 0 → ∃ j, IsUnit (y j) := fun y hy =>
     (Function.ne_iff.1 hy).imp fun _ => Ne.isUnit
-  have periodPoints2 : ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R), (∃ j, IsUnit (y j)) →
+  have hUnitCase : ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R), (∃ j, IsUnit (y j)) →
       ((∃ P : specOver3 e ⟶ projOver2 _, (projCoordinateCover g hπ).HasProjectiveCoords P.left y) ↔
         ∀ (p : MvPolynomial ι k) d,
         p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k RationalAlgebraicClosure) (x a) p = 0) → eval₂ e y p = 0) :=
@@ -304,25 +304,25 @@ theorem GaloisProjectiveImage.exists_proper_geometric_model {k : AlgebraicInterm
       ((z p).trans (mem_galoisConeIdeal_iff.trans ⟨fun H a => by simpa using H a 1, fun H a c => by
         rw [eval2_smul_of_is_homogeneous hp, H, mul_zero]⟩)))
   choose P hP using fun a =>
-    (periodPoints2 _ (algebraMap k RationalAlgebraicClosure) (x a) (un _ (h.ne a))).2 fun _ _ _ H => H a
+    (hUnitCase _ (algebraMap k RationalAlgebraicClosure) (x a) (un _ (h.ne a))).2 fun _ _ _ H => H a
   have bij : Function.Bijective P := ⟨fun a b e => by
     obtain ⟨u, hu⟩ := (ProjectiveCoordinateCover.HasProjectiveCoords.coordinates_iff_unit_smul _ (hP b)).1 (e ▸ hP a)
     exact h.inj a b u hu, fun Q => by
     obtain ⟨y, hy⟩ := (projCoordinateCover g hπ).exists_projective_coords_of_local_ring Q.left
-    have one_le_y : ∃ j, IsUnit (y j) := hy.imp fun _ H => H.2.1
-    have hyPos : y ≠ 0 := fun e => one_le_y.elim fun j H => H.ne_zero (congrFun e j)
+    have hExistsUnit : ∃ j, IsUnit (y j) := hy.imp fun _ H => H.2.1
+    have hyNeZero : y ≠ 0 := fun e => hExistsUnit.elim fun j H => H.ne_zero (congrFun e j)
     obtain ⟨a, c, rfl⟩ :=
-      h.closed y hyPos fun f hf => map_eq_zero_of_cone_vanishing h (eval y) (fun p hp => by
+      h.closed y hyNeZero fun f hf => map_eq_zero_of_cone_vanishing h (eval y) (fun p hp => by
       rw [MvPolynomial.eval_map, ← sum_homogeneousComponent p, eval₂_sum]
-      exact Finset.sum_eq_zero fun n _ => (exists_proj_point_iff_kernel_vanishes g hπ hk _ one_le_y).1 ⟨Q, hy⟩ _ n
+      exact Finset.sum_eq_zero fun n _ => (exists_proj_point_iff_kernel_vanishes g hπ hk _ hExistsUnit).1 ⟨Q, hy⟩ _ n
         (homogeneousComponent_isHomogeneous n p) (hk p n ((z p).2 hp))) hf
     exact ⟨a, ProjectiveCoordinateCover.HasProjectiveCoords.ext _ ((ProjectiveCoordinateCover.HasProjectiveCoords.coordinates_iff_unit_smul _ (hP a)).2
-      ⟨Units.mk0 c (left_ne_zero_of_smul hyPos), rfl⟩) hy⟩⟩
+      ⟨Units.mk0 c (left_ne_zero_of_smul hyNeZero), rfl⟩) hy⟩⟩
   obtain ⟨a⟩ := h.nonempty
   obtain ⟨j, hj⟩ := un _ (h.ne a)
   refine ⟨_, proper_proj_of_surjective g hπ,
     geometrically_integral_proj _ (variable_image_mem_degree_one g j) fun e => hj.ne_zero ?_,
-    projCoordinateCover g hπ, (Equiv.ofBijective P bij).symm, fun Q => ?_, periodPoints2⟩
+    projCoordinateCover g hπ, (Equiv.ofBijective P bij).symm, fun Q => ?_, hUnitCase⟩
   · simpa using mem_galoisConeIdeal_iff.1 ((z _).1 e) a 1
   · obtain ⟨a, rfl⟩ := bij.2 Q
     rw [Equiv.ofBijective_symm_apply_apply]
@@ -345,14 +345,14 @@ variable {k : AlgebraicIntermediateField} {G ι : Type} [AddCommGroup G] {x : G 
 include h₁
 
 theorem exists_rational_point_over_zero (h0 : x 0 ≠ 0)
-    (scaleChain : ∀ g : absoluteFixingGroup k, ∃ u : RationalAlgebraicClosure, u ≠ 0 ∧ (fun i => g.1 (x 0 i)) = u • x 0) :
+    (hGaloisScalar : ∀ g : absoluteFixingGroup k, ∃ u : RationalAlgebraicClosure, u ≠ 0 ∧ (fun i => g.1 (x 0 i)) = u • x 0) :
     ∃ z : 𝟙_ (Over (Spec (.of k))) ⟶ X, θ (toUnit _ ≫ z) = 0 := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 h0
   have m : ∀ i, x 0 i / x 0 j ∈ k := fun i => by
     have := isGalois_rational_algebraic_closure ℚ
     rw [← InfiniteGalois.fixedField_fixingSubgroup k, IntermediateField.mem_fixedField_iff]
     intro γ hγ
-    obtain ⟨u, u0, hu⟩ := scaleChain ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩
+    obtain ⟨u, u0, hu⟩ := hGaloisScalar ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩
     rw [map_div₀]
     exact (congrArg₂ (· / ·) (congrFun hu i) (congrFun hu j)).trans (mul_div_mul_left _ _ u0)
   have a := h₁ (θ.symm 0)
@@ -386,34 +386,34 @@ theorem GaloisProjectiveImage.exists_abelianVariety {k : AlgebraicIntermediateFi
     θ P = a := fun P a ha => by
     obtain ⟨u, hu⟩ := ha.coordinates_iff_unit_smul.1 (h₁ P)
     exact h.inj _ _ u hu
-  have scaleChain : ∀ (g : absoluteFixingGroup k) a, ∃ u : RationalAlgebraicClosure, u ≠ 0 ∧
+  have hGaloisScalar : ∀ (g : absoluteFixingGroup k) a, ∃ u : RationalAlgebraicClosure, u ≠ 0 ∧
     (fun i => g.1 (x a i)) = u • x (g • a) :=
     fun g a => (h.smul g a).imp fun u hu => ⟨fun z => h.ne a (funext fun i => by
       simpa [z] using congrFun hu i), hu⟩
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   obtain ⟨_, _⟩ := integral_finite_type_tensor X X
   obtain ⟨_, _⟩ := integral_finite_type_tensor (X ⊗ X) X
-  have combinedGeneratorSystem : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
+  have hFiniteType : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
       meetsEveryLocallyClosed ((·.left) '' (Set.univ : Set (specOver3 (algebraMap k RationalAlgebraicClosure) ⟶ T))) :=
         fun T _ => by
     rw [Set.image_univ]
     exact geometric_points_meet_locally_closed _ T
-  have hJoint5 := law.descend4 k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
+  have hAction := law.descend4 k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
     fin_cases j
-    · simpa using scaleChain g (g⁻¹ • a.1)
-    · simpa using scaleChain g (g⁻¹ • a.2), by
+    · simpa using hGaloisScalar g (g⁻¹ • a.1)
+    · simpa using hGaloisScalar g (g⁻¹ • a.2), by
     simpa [← smul_sub] using h.smul g (g⁻¹ • (a.1 - a.2))⟩
-  obtain ⟨s, hs⟩ := exists_morphism_of_local_coordinates c (combinedGeneratorSystem (X ⊗ X))
+  obtain ⟨s, hs⟩ := exists_morphism_of_local_coordinates c (hFiniteType (X ⊗ X))
     (fun P => θ.symm (θ (P.1 ≫ fst X X) - θ (P.1 ≫ snd X X))) fun P =>
-      (exists_local_subtraction_sections2 h₁ ![fst X X, snd X X] hJoint5 P.1).imp fun _ a => a.imp fun _ b =>
+      (exists_local_subtraction_sections2 h₁ ![fst X X, snd X X] hAction P.1).imp fun _ a => a.imp fun _ b =>
         ⟨b.1, fun Q => b.2 Q.1⟩
-  obtain ⟨z, hz⟩ := exists_rational_point_over_zero h₁ (h.ne 0) fun g => by simpa using scaleChain g 0
+  obtain ⟨z, hz⟩ := exists_rational_point_over_zero h₁ (h.ne 0) fun g => by simpa using hGaloisScalar g 0
   obtain ⟨grp, hg⟩ := exists_group_object_of_subtraction2 θ s z (fun P Q => by
       rw [hs ⟨lift P Q, trivial⟩, Equiv.apply_symm_apply, lift_fst, lift_snd]) hz
-    (fun f g e => over_hom_ext_of_points (combinedGeneratorSystem X) fun P _ => e P) fun f g e =>
-      over_hom_ext_of_points (combinedGeneratorSystem _) fun P _ => e P
+    (fun f g e => over_hom_ext_of_points (hFiniteType X) fun P _ => e P) fun f g e =>
+      over_hom_ext_of_points (hFiniteType _) fun P _ => e P
   refine ⟨⟨X, grp, inferInstance, inferInstance⟩, c, ⟨θ, hg⟩, fun g P => key _ _ ?_, h₁, h₂⟩
-  obtain ⟨u, u0, hu⟩ := scaleChain g (θ P)
+  obtain ⟨u, u0, hu⟩ := hGaloisScalar g (θ P)
   refine ((h₁ P).map c (g.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure)).coordinates_iff_unit_smul.2 ⟨(Units.mk0 u u0)⁻¹, ?_⟩
   exact (eq_inv_smul_iff.2 hu.symm)
 

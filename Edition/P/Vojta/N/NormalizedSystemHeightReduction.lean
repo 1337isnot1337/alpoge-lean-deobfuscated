@@ -65,7 +65,7 @@ private theorem bounded_of_small {ι B : Type} [Fintype ι] [DecidableEq B] {β 
     (hg : (n + 1) ^ (n + 1) ≤ 2 ^ g) : Bounded2 g P := by
   classical
   refine ⟨hP.2.1.trans hng, ?_⟩
-  have hdeg : ∀ a ∈ P.support, ∀ i, a i ≤ n := fun a ha i =>
+  have hSupportLe : ∀ a ∈ P.support, ∀ i, a i ≤ n := fun a ha i =>
     ((Finsupp.le_degree i a).trans (le_totalDegree ha)).trans hP.2.1
   have hcard : P.support.card ≤ (n + 1) ^ n := by
     calc P.support.card ≤ (Finset.univ : Finset (ι → Fin (n + 1))).card := by
@@ -73,7 +73,7 @@ private theorem bounded_of_small {ι B : Type} [Fintype ι] [DecidableEq B] {β 
             (fun _ _ => Finset.mem_univ _) fun a ha b hb hab => Finsupp.ext fun i => ?_
           have h := congrArg Fin.val (congr_fun hab i)
           simp only at h
-          rwa [min_eq_left (hdeg a ha i), min_eq_left (hdeg b hb i)] at h
+          rwa [min_eq_left (hSupportLe a ha i), min_eq_left (hSupportLe b hb i)] at h
       _ = (n + 1) ^ card ι := by simp
       _ ≤ (n + 1) ^ n := Nat.pow_le_pow_right (Nat.succ_pos n) hι
   calc ∑ a ∈ P.support, (P.coeff a).natAbs ≤ ∑ _a ∈ P.support, n :=
@@ -124,14 +124,14 @@ private theorem growth_mul_add_growth_le_lift {G G' : ℕ → ℕ} (hL : Lift G 
   have h3 : d ≤ G (n + d) := by nlinarith [add_two_sq_mul_succ_le_growth hG (n + d)]
   have h4 := add_two_sq_mul_succ_le_growth hG (G (n + d))
   have h5 : G (G n + d) ≤ G (G (G (n + d))) := hG.1 (by nlinarith)
-  have h6 : G (G (n + d)) ≤ G (G (G (n + d))) := hG.1 (by nlinarith)
+  have hGGLe : G (G (n + d)) ≤ G (G (G (n + d))) := hG.1 (by nlinarith)
   have h7 := add_two_sq_mul_succ_le_growth hG (G (G (G (n + d))))
-  have hAuxBound : G k * d ≤ G (n + d) * G (n + d) := Nat.mul_le_mul h1 h3
-  have hGrowth : G^[4] (n + d) ≤ G^[99] (n + d) :=
+  have hMulLe : G k * d ≤ G (n + d) * G (n + d) := Nat.mul_le_mul h1 h3
+  have hIterLe : G^[4] (n + d) ≤ G^[99] (n + d) :=
     hG.1.monotone_iterate_of_le_map (by nlinarith [add_two_sq_mul_succ_le_growth hG (n + d)]) (by norm_num)
   calc G k * d + G (G n + d) ≤ G (G (G (G (n + d)))) := by nlinarith
     _ = G^[4] (n + d) := rfl
-    _ ≤ G' (n + d) := hGrowth.trans (hL.2 _)
+    _ ≤ G' (n + d) := hIterLe.trans (hL.2 _)
 
 private theorem triple_apply_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (n : ℕ) : G (G (G n)) ≤ G' n :=
   (hL.1.1.monotone_iterate_of_le_map (by nlinarith [add_two_sq_mul_succ_le_growth hL.1 n])
@@ -292,14 +292,14 @@ private theorem den_mul_shifted_ratio_derivative {σ ι V F : Type} [Fintype V] 
     ring
 
 theorem system_height_bound_of_frame_bounds : SystemHeightOfFrameBounds := by
-  intro euler G G' hL quot slot_optional_label_card_le of_le_const_level S lead n hl hn hUpper F _ _ x v hyp hN
+  intro euler G G' hL quot hSlotCard hConstLevel S lead n hl hn hUpper F _ _ x v hyp hN
   classical
   have hG := hL.1
   have hc := add_two_sq_mul_succ_le_growth hG n
   set e := boundaryLeadEquiv S lead with he
   have hng : n ≤ G n := by nlinarith
   have hg2 : 2 ≤ G n := by nlinarith
-  have hPowBound8 : (n + 1) ^ (n + 1) ≤ 2 ^ G n :=
+  have hPowLe : (n + 1) ^ (n + 1) ≤ 2 ^ G n :=
     calc (n + 1) ^ (n + 1) ≤ (n + 2) ^ (n + 2) :=
           (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
       _ ≤ G n := hG.2 n
@@ -311,7 +311,7 @@ theorem system_height_bound_of_frame_bounds : SystemHeightOfFrameBounds := by
   have hρ : ∀ i, Bounded2 (G n) (normalizedRelations S lead i) := by
     rintro (s | i)
     · exact bounded_X_sub_one (by omega) _
-    · exact bounded_rename_equiv e (bounded_of_small (hUpper i) hn hng hPowBound8)
+    · exact bounded_rename_equiv e (bounded_of_small (hUpper i) hn hng hPowLe)
   rcases quot (G n) (S.GridBoundary lead) (LeadIndex2 S lead ⊕ S.ν) ((S.σ ⊕ S.ν) × (S.σ ⊕ S.ν) × Fin 3)
     (normalizedRelations S lead) (shiftedRatioNum e x) (shiftedRatioDen e x) hcard hρ (bounded_shifted_ratio_num_den hg2 e x) F
     (x ∘ e.symm) (fun s => v s.1 ∘ e.symm) (shiftedRatio2 x) (shiftedRatioDerivative2 x fun s => v s.1)
@@ -327,31 +327,31 @@ theorem system_height_bound_of_frame_bounds : SystemHeightOfFrameBounds := by
       rw [Fintype.card_sum] at h1
       nlinarith [add_two_sq_mul_succ_le_growth hG (G n)]
     have hle := triple_apply_le_lift hL n
-    obtain ⟨H, hH, hHs, hHx⟩ := of_le_const_level S lead (G (G n)) hl hσ F x hN hex
-    exact ⟨H, hH, ⟨hHs.1, hHs.2.1.trans hle, fun α => (hHs.2.2 α).trans hle⟩, hHx⟩
+    obtain ⟨H, hH, hHs, hHBound⟩ := hConstLevel S lead (G (G n)) hl hσ F x hN hex
+    exact ⟨H, hH, ⟨hHs.1, hHs.2.1.trans hle, fun α => (hHs.2.2 α).trans hle⟩, hHBound⟩
   · right
-    obtain ⟨a, b, ha, hb, hLabelBound⟩ := slot_optional_label_card_le S lead hl F x v hyp hN
+    obtain ⟨a, b, ha, hb, hPairBound⟩ := hSlotCard S lead hl F x v hyp hN
     let idx : S.Frame → S.GridBoundary lead → (S.σ ⊕ S.ν) × (S.σ ⊕ S.ν) × Fin 3 :=
       fun k t => (k.2.1 t, k.1 (S.β (.inl t.1)), k.2.2 t)
-    have hFrameEstimate : placeLogSum (S.frameLogJacobian lead x v) (S.frameRatio2 lead x) a b ≤
+    have hHeightLe : placeLogSum (S.frameLogJacobian lead x v) (S.frameRatio2 lead x) a b ≤
         (1 / (G n + 1) : ℝ) * ∑ l, logHeight₁ ((x ∘ e.symm) l) +
           G (G n + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) :=
       hfr (fun w => idx (a w)) (fun w => idx (b w)) ha hb
-    have hBase4 : ∀ l, x l ≠ 0 → ∃ l', S.β l' = S.β l ∧ x l' = 1 := by
+    have hNormalize : ∀ l, x l ≠ 0 → ∃ l', S.β l' = S.β l ∧ x l' = 1 := by
       intro l hxl
       by_cases hs : ∃ s, S.β (.inl s) = S.β l
       · obtain ⟨s, hs⟩ := hs
         exact ⟨.inl (lead (S.β (.inl s))), (hl s).trans hs, hN.2 s⟩
       · simp only [not_exists] at hs
         exact absurd (euler S F x v hyp l hs) hxl
-    have hT0 : 0 ≤ ∑ b, blockLogHeight S.β x b :=
+    have hSumNonneg : 0 ≤ ∑ b, blockLogHeight S.β x b :=
       Finset.sum_nonneg fun b _ => logHeight_nonneg _
     have hsum : ∑ l, logHeight₁ ((x ∘ e.symm) l) ≤
         card (S.σ ⊕ S.ν) * ∑ b, blockLogHeight S.β x b := by
       calc ∑ l, logHeight₁ ((x ∘ e.symm) l) = ∑ l, logHeight₁ (x l) :=
             Equiv.sum_comp e.symm fun l => logHeight₁ (x l)
         _ ≤ ∑ _l : S.σ ⊕ S.ν, ∑ b, blockLogHeight S.β x b :=
-            Finset.sum_le_sum fun l _ => logHeight_le_sum_blockLogHeight S.β x hBase4 l
+            Finset.sum_le_sum fun l _ => logHeight_le_sum_blockLogHeight S.β x hNormalize l
         _ = card (S.σ ⊕ S.ν) * ∑ b, blockLogHeight S.β x b := by
             rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hε : (1 / (G n + 1) : ℝ) * ∑ l, logHeight₁ ((x ∘ e.symm) l) ≤
@@ -363,10 +363,10 @@ theorem system_height_bound_of_frame_bounds : SystemHeightOfFrameBounds := by
             mul_le_mul_of_nonneg_left hsum (by positivity)
         _ = card (S.σ ⊕ S.ν) / (G n + 1) * ∑ b, blockLogHeight S.β x b := by ring
         _ ≤ 1 / (n + 1) * ∑ b, blockLogHeight S.β x b := by
-            refine mul_le_mul_of_nonneg_right ?_ hT0
+            refine mul_le_mul_of_nonneg_right ?_ hSumNonneg
             rw [div_le_div_iff₀ (by positivity) (by positivity)]
             linarith
-    have hLBound : 0 ≤ Real.log |(discr F : ℝ)| :=
+    have hLogDiscrNonneg : 0 ≤ Real.log |(discr F : ℝ)| :=
       Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero (K := F)))
     have hC : ((G (card (S.σ ⊕ S.ν)) * finrank ℚ F + G (G n + finrank ℚ F) : ℕ) : ℝ) ≤
         G' (n + finrank ℚ F) := by

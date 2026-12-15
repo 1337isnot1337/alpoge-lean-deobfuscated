@@ -13,7 +13,7 @@ private lemma nat_abs_sum_lt_of_prime_scaling {A B A' B' : ℤ} {p : ℕ} (hp : 
     A'.natAbs + B'.natAbs < A.natAbs + B.natAbs := by
   have h2 := hp.two_le
   have h4 : 2 ≤ p ^ 4 := le_trans h2 (Nat.le_self_pow (by norm_num) p)
-  have h6 : 2 ≤ p ^ 6 := le_trans h2 (Nat.le_self_pow (by norm_num) p)
+  have hTwoLePow : 2 ≤ p ^ 6 := le_trans h2 (Nat.le_self_pow (by norm_num) p)
   have eA : A.natAbs = p ^ 4 * A'.natAbs := by
     rw [hA, Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
   have eB : B.natAbs = p ^ 6 * B'.natAbs := by
@@ -27,7 +27,7 @@ private lemma nat_abs_sum_lt_of_prime_scaling {A B A' B' : ℤ} {p : ℕ} (hp : 
       have := Int.natAbs_pos.2 this
       omega
   have ha := Nat.mul_le_mul_right A'.natAbs h4
-  have hb := Nat.mul_le_mul_right B'.natAbs h6
+  have hb := Nat.mul_le_mul_right B'.natAbs hTwoLePow
   rw [eA, eB]
   linarith
 
@@ -37,11 +37,11 @@ private lemma exists_primitive_pair_by_descent (n : ℕ) : ∀ A B : ℤ,
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro A B hn h0
-  by_cases hReductionBound : IsFourthSixthPrimitive A B
-  · exact ⟨A, B, 1, one_ne_zero, hReductionBound, by ring, by ring⟩
-  · unfold IsFourthSixthPrimitive at hReductionBound
-    push Not at hReductionBound
-    obtain ⟨p, hp, ⟨A₁, hA₁⟩, ⟨B₁, hB₁⟩⟩ := hReductionBound
+  by_cases hPrimitive12 : IsFourthSixthPrimitive A B
+  · exact ⟨A, B, 1, one_ne_zero, hPrimitive12, by ring, by ring⟩
+  · unfold IsFourthSixthPrimitive at hPrimitive12
+    push Not at hPrimitive12
+    obtain ⟨p, hp, ⟨A₁, hA₁⟩, ⟨B₁, hB₁⟩⟩ := hPrimitive12
     have h1 : A₁ ≠ 0 ∨ B₁ ≠ 0 := by
       rcases h0 with h | h
       · exact Or.inl (by rintro rfl; exact h (by rw [hA₁, mul_zero]))

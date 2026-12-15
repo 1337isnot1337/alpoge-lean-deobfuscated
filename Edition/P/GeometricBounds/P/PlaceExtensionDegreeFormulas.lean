@@ -33,7 +33,7 @@ private lemma sum_mult_over_fiber (v : InfinitePlace F) (s : Finset (InfinitePla
     ∑ w ∈ s, (w.mult : ℝ) = finrank F E * v.mult := by
   classical
   have h := InfinitePlace.sum_inertiaDeg_eq_finrank F E v
-  have hLevelSet : ∀ s : Finset (InfinitePlace E), (∀ w, w ∈ s ↔ w.LiesOver v) →
+  have hSumOver : ∀ s : Finset (InfinitePlace E), (∀ w, w ∈ s ↔ w.LiesOver v) →
       ∑ w ∈ s, v.inertiaDeg w = finrank F E := by
     intro s hs
     rw [← h]
@@ -41,15 +41,15 @@ private lemma sum_mult_over_fiber (v : InfinitePlace F) (s : Finset (InfinitePla
     ext w
     rw [Set.mem_toFinset, hs]
     rfl
-  have hs' := hLevelSet s (fun w => by rw [hs, liesOver_iff_comap_eq])
-  have hMult : ∀ w ∈ s, (w.mult : ℝ) = v.mult * v.inertiaDeg w := by
+  have hs' := hSumOver s (fun w => by rw [hs, liesOver_iff_comap_eq])
+  have hMultEq : ∀ w ∈ s, (w.mult : ℝ) = v.mult * v.inertiaDeg w := by
     intro w hw
     have hw' : w.comap (algebraMap F E) = v := (hs w).1 hw
     have : w.LiesOver v := (liesOver_iff_comap_eq w v).2 hw'
     rw [InfinitePlace.inertiaDeg_eq_finrank v w, ← InfinitePlace.mult_mul_finrank v w]
     push_cast
     ring
-  rw [Finset.sum_congr rfl hMult, ← Finset.mul_sum, ← Nat.cast_sum, hs']
+  rw [Finset.sum_congr rfl hMultEq, ← Finset.mul_sum, ← Nat.cast_sum, hs']
   ring
 
 private lemma sum_infinite_places_comap (a : InfinitePlace F → ℝ) :

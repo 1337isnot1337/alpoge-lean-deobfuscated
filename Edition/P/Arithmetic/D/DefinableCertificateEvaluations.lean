@@ -18,58 +18,58 @@ theorem primrec_cert_dim : Primrec fun a : CertificateData => a.1.1 := Primrec.f
 
 theorem primrec_cert_indices : Primrec fun a : CertificateData => a.1.2 := Primrec.snd.comp Primrec.fst
 
-theorem definable_cert_select_coords (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => selectCoordinates p.1.1.2 x p.2 :=
-  interp_representativeOrZero hTLeL primrec_cert_indices
+theorem definable_cert_select_coords (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => selectCoordinates p.1.1.2 x p.2 :=
+  interp_representativeOrZero hDefClosure primrec_cert_indices
 
-theorem definable_cert_head_val (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (a : CertificateData) x => a.2.1.val (selectCoordinates a.1.2 x) :=
-  hTLeL.val (Primrec.fst.comp Primrec.snd).to_comp (definable_cert_select_coords hTLeL)
+theorem definable_cert_head_val (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (a : CertificateData) x => a.2.1.val (selectCoordinates a.1.2 x) :=
+  hDefClosure.val (Primrec.fst.comp Primrec.snd).to_comp (definable_cert_select_coords hDefClosure)
 
-theorem definable_cert_coord (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => p.1.2.coord2 p.1.1.1 p.1.1.2 x p.2 := by
+theorem definable_cert_coord (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => p.1.2.coord2 p.1.1.1 p.1.1.2 x p.2 := by
   have h1 : HasDefinableGraph fun (p : CertificateData × ℕ) (x : ℕ → ℂ) => 1 / p.1.2.1.val (selectCoordinates p.1.1.2 x) :=
-    interp_congr (hTLeL.div (hTLeL.int (Computable.const 1)) (definable_fun_comp_primrec hTLeL (definable_cert_head_val hTLeL) Primrec.fst)) fun _ _ => by simp
+    interp_congr (hDefClosure.div (hDefClosure.int (Computable.const 1)) (definable_fun_comp_primrec hDefClosure (definable_cert_head_val hDefClosure) Primrec.fst)) fun _ _ => by simp
   have h2 : HasDefinableGraph fun (p : (CertificateData × ℕ) × ℕ) x => selectCoordinates (List.range p.1.1.1.1) x p.2 :=
-    interp_representativeOrZero hTLeL (Primrec.list_range.comp (primrec_cert_dim.comp Primrec.fst))
+    interp_representativeOrZero hDefClosure (Primrec.list_range.comp (primrec_cert_dim.comp Primrec.fst))
   have hc : Primrec fun p : CertificateData × ℕ => p.1.2.2.1.getD p.2 [] :=
     (Primrec.list_getD []).comp (Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))) Primrec.snd
-  exact interp_congr (hTLeL.val hc.to_comp (hTLeL.cons h1 h2)) fun _ _ => rfl
+  exact interp_congr (hDefClosure.val hc.to_comp (hDefClosure.cons h1 h2)) fun _ _ => rfl
 
-theorem definable_cert_ratio (cl : PolyFamilyClosure) (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ × ℕ) x => p.1.2.implicitDerivCoeff p.1.1.1 p.1.1.2 x p.2.1 p.2.2 := by
-  have hWitness : HasDefinableGraph fun (q : (CertificateData × ℕ × ℕ) × ℕ) x =>
+theorem definable_cert_ratio (cl : PolyFamilyClosure) (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ × ℕ) x => p.1.2.implicitDerivCoeff p.1.1.1 p.1.1.2 x p.2.1 p.2.2 := by
+  have hInterpTree : HasDefinableGraph fun (q : (CertificateData × ℕ × ℕ) × ℕ) x =>
       prepend (q.1.1.2.coord2 q.1.1.1.1 q.1.1.1.2 x q.1.2.2) (fun i => selectCoordinates q.1.1.1.2 x i) q.2 :=
-    hTLeL.cons (definable_fun_comp_primrec hTLeL (definable_cert_coord hTLeL) (Primrec.fst.pair (Primrec.snd.comp Primrec.snd)))
-      (definable_fun_comp_primrec hTLeL (definable_cert_select_coords hTLeL) ((Primrec.fst.comp Primrec.fst).pair Primrec.snd))
+    hDefClosure.cons (definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) (Primrec.fst.pair (Primrec.snd.comp Primrec.snd)))
+      (definable_fun_comp_primrec hDefClosure (definable_cert_select_coords hDefClosure) ((Primrec.fst.comp Primrec.fst).pair Primrec.snd))
   have he : Primrec fun p : CertificateData × ℕ × ℕ => p.1.2.2.2.1.getD p.2.2 [] :=
     (Primrec.list_getD []).comp
       (Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))))
       (Primrec.snd.comp Primrec.snd)
   have d1 := cl.deriv.comp (Primrec.succ.comp (Primrec.fst.comp Primrec.snd)).to_comp he.to_comp
   have d0 := cl.deriv.comp (Computable.const 0) he.to_comp
-  exact interp_congr (hTLeL.sub (hTLeL.int (Computable.const 0)) (hTLeL.div (hTLeL.val d1 hWitness) (hTLeL.val d0 hWitness)))
+  exact interp_congr (hDefClosure.sub (hDefClosure.int (Computable.const 0)) (hDefClosure.div (hDefClosure.val d1 hInterpTree) (hDefClosure.val d0 hInterpTree)))
     fun _ _ => by rw [Int.cast_zero]; rfl
 
-theorem definable_cert_triple_form (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => p.1.2.tripleForm p.1.1.1 p.1.1.2 x p.2 := by
+theorem definable_cert_triple_form (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ) x => p.1.2.tripleForm p.1.1.1 p.1.1.2 x p.2 := by
   have hj : HasDefinableGraph fun (q : (CertificateData × ℕ) × ℕ) x => q.1.1.2.coord2 q.1.1.1.1 q.1.1.1.2 x q.2 :=
-    definable_fun_comp_primrec hTLeL (definable_cert_coord hTLeL) ((Primrec.fst.comp Primrec.fst).pair Primrec.snd)
+    definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) ((Primrec.fst.comp Primrec.fst).pair Primrec.snd)
   have hf : Primrec fun p : CertificateData × ℕ => p.1.2.2.2.2.2.1.getD p.2 ([], []) :=
     (Primrec.list_getD ([], [])).comp
       (Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp
         (Primrec.snd.comp Primrec.fst))))))
       Primrec.snd
-  exact interp_congr (hTLeL.div (hTLeL.val (Primrec.fst.comp hf).to_comp hj) (hTLeL.val (Primrec.snd.comp hf).to_comp hj))
+  exact interp_congr (hDefClosure.div (hDefClosure.val (Primrec.fst.comp hf).to_comp hj) (hDefClosure.val (Primrec.snd.comp hf).to_comp hj))
     fun _ _ => rfl
 
-theorem definable_cert_list_eval (cl : PolyFamilyClosure) (hTLeL : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ × List ℕ) x => p.1.2.columnMinor p.1.1.1 p.1.1.2 x p.2.1 p.2.2 := by
+theorem definable_cert_list_eval (cl : PolyFamilyClosure) (hDefClosure : DefinableFunctionClosure) : HasDefinableGraph fun (p : CertificateData × ℕ × List ℕ) x => p.1.2.columnMinor p.1.1.1 p.1.1.2 x p.2.1 p.2.2 := by
   have hI : Primrec fun e : (CertificateData × ℕ × List ℕ) × ℕ × ℕ => e.1.2.2.getD e.2.1 0 :=
     (Primrec.list_getD 0).comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) (Primrec.fst.comp Primrec.snd)
   have ha : Primrec fun e : (CertificateData × ℕ × List ℕ) × ℕ × ℕ => e.1.1 := Primrec.fst.comp Primrec.fst
   have hb : Primrec fun e : (CertificateData × ℕ × List ℕ) × ℕ × ℕ => e.1.2.1 :=
     Primrec.fst.comp (Primrec.snd.comp Primrec.fst)
   have hl : Primrec fun e : (CertificateData × ℕ × List ℕ) × ℕ × ℕ => e.2.2 := Primrec.snd.comp Primrec.snd
-  have hIdeal := definable_fun_comp_primrec hTLeL (definable_cert_ratio cl hTLeL) (ha.pair (hl.pair hI))
-  have hBEstimate2 := definable_fun_comp_primrec hTLeL (definable_cert_ratio cl hTLeL) (ha.pair (hl.pair hb))
-  have cI2 := definable_fun_comp_primrec hTLeL (definable_cert_coord hTLeL) (ha.pair hI)
-  have modelInst := definable_fun_comp_primrec hTLeL (definable_cert_coord hTLeL) (ha.pair hb)
-  have hEntryBound := hTLeL.div (hTLeL.sub (hTLeL.mul hIdeal modelInst) (hTLeL.mul cI2 hBEstimate2)) (hTLeL.pow modelInst (Computable.const 2))
-  exact interp_congr (hTLeL.det (Primrec.list_length.comp (primrec_cert_indices.comp Primrec.fst)).to_comp hEntryBound) fun _ _ => rfl
+  have hRatioDefI := definable_fun_comp_primrec hDefClosure (definable_cert_ratio cl hDefClosure) (ha.pair (hl.pair hI))
+  have hRatioDefB := definable_fun_comp_primrec hDefClosure (definable_cert_ratio cl hDefClosure) (ha.pair (hl.pair hb))
+  have hCoordDefI := definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) (ha.pair hI)
+  have hCoordDefB := definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) (ha.pair hb)
+  have hQuotComputable := hDefClosure.div (hDefClosure.sub (hDefClosure.mul hRatioDefI hCoordDefB) (hDefClosure.mul hCoordDefI hRatioDefB)) (hDefClosure.pow hCoordDefB (Computable.const 2))
+  exact interp_congr (hDefClosure.det (Primrec.list_length.comp (primrec_cert_indices.comp Primrec.fst)).to_comp hQuotComputable) fun _ _ => rfl
 
 end ArithmeticCore.SearchHeights2.CertificateDefinabilityStep

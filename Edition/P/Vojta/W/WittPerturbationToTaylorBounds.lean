@@ -28,17 +28,17 @@ end derivativeCoordStabilityStep
 
 open FiltrationLiftExists Final3 in
 theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
-  intro clear G G' hGG' wittGeomLift γ Φ B _ _ _ s 𝓜 I g fiberSumTensor hcomp hBounded3 n t hn
-  obtain ⟨N, hNLe3, hN⟩ := wittGeomLift γ Φ B s 𝓜 I g fiberSumTensor hcomp hBounded3
-  refine ⟨n * N * t, hGG'.le (derivativeCoordStabilityStep.triple_mul_le_iterate_three hGG'.1 hNLe3) (by norm_num),
-    fun p _ c hc κ l E k Q R hR hF J hIndexJ => ?_⟩
+  intro clear G G' hGG' linearPerturbation γ Φ B _ _ _ s 𝓜 I g fiberSumTensor hcomp hBounded n t hn
+  obtain ⟨N, hNSpec, hN⟩ := linearPerturbation γ Φ B s 𝓜 I g fiberSumTensor hcomp hBounded
+  refine ⟨n * N * t, hGG'.le (derivativeCoordStabilityStep.triple_mul_le_iterate_three hGG'.1 hNSpec) (by norm_num),
+    fun p _ c hc κ l E k Q R hR hF J hJSpec => ?_⟩
   obtain ⟨ρ, hρ, hRhoResult⟩ := hN p (PrimeCoordinates.PrimeFieldClosure p) n (t + 1) c hn hc
   have hG := auxiliaryTowerEval_mem_filtration 𝓜 (κ := κ) hn (N : ℝ) ρ (fun f j hj J => (hρ f j hj).2 J) l E k R hR
   have hH : ∀ a, ((auxiliaryTowerEval p 𝓜 κ n l E ρ R).coeff J).coeff a ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((N * t : ℕ) : ℝ) ∧
       ((k : ℤ) * (p : ℤ) ^ (n - 1) < pPowerWeight p a → ((auxiliaryTowerEval p 𝓜 κ n l E ρ R).coeff J).coeff a = 0) :=
     fun a => ⟨mem_weightAtMost_iff.2 fun b hb => ((mem_weightAtMost_iff.1 (hG J a).1) b hb).trans (by
       push_cast
-      exact mul_le_mul_of_nonneg_left hIndexJ (Nat.cast_nonneg N)), (hG J a).2⟩
+      exact mul_le_mul_of_nonneg_left hJSpec (Nat.cast_nonneg N)), (hG J a).2⟩
   obtain ⟨R', hRingCondition, hRingResult⟩ := exists_tower_clearing (𝓜 := 𝓜) (κ := κ) clear hn (N * t) k _ hH
   refine ⟨R', by rwa [← Nat.mul_assoc] at hRingCondition, ?_⟩
   intro S _ _ T Θ v u c' h1 h2 h3
@@ -127,7 +127,7 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
   have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
       aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2)
         ((auxiliaryTowerEval p 𝓜 κ n l E ρ R).coeff J) := by
-    have := coeff_eq_of_quotient_eq hQuotientEval hIndexJ
+    have := coeff_eq_of_quotient_eq hQuotientEval hJSpec
     rw [hCoeffEval, coeff_C_mul, coeff_map] at this
     exact this
   have hh := (fiberSumTensor (WittVector p S) c' T Θ v (vanishesOnIdeal_map2 _ hc) h1 h2 h3).2.1 κ.top

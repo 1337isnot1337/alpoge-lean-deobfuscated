@@ -12,11 +12,10 @@ public import P.Consequences.E.EllipticHeightAndTorsionReductions
 namespace ArithmeticResults
 
 def ExtendLargeCurveBoundFromConvergence : Prop :=
-  CanonicalHeightConvergence → CanonicalNaiveHeightComparison → CanonicalHeightZeroIffTorsion →
-      LargeCurveCanonicalHeightBound → CanonicalHeightLowerBound2
+  CanonicalHeightConvergence → CanonicalNaiveHeightComparison → CanonicalHeightZeroIffTorsion → LargeCurveCanonicalHeightBound → CanonicalHeightLowerBound2
 
 theorem extend_large_curve_bound_of_convergence (hL : CanonicalHeightConvergence) (h : ExtendLargeCurveBoundFromConvergence) :
     ExtendLargeCurveHeightBound :=
-  fun hC hDataZ hPrimeBound8 ↦ h hL hC hDataZ hPrimeBound8
+  fun hC hDataZ hCond28 ↦ h hL hC hDataZ hCond28
 
 end ArithmeticResults

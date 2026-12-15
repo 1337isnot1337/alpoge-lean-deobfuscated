@@ -91,14 +91,14 @@ theorem pair_weight_functional_one (τ₀ τ : Fin r ⊕ Fin r ≃ Fin (m + 3)) 
 theorem pair_weight_functional_le_four_mul_sq (hr : 1 ≤ r) (τ₀ τ : Fin r ⊕ Fin r ≃ Fin (m + 3)) (p : Fin (m + 2) → Fin (m + 3))
     (hi lo : Fin (m + 3) × Fin (m + 3)) (E : Fin (m + 3) → Fin (m + 3) → ℝ) (h0 : ∀ i j, 0 ≤ E i j)
     (h1 : ∀ i j, E i j ≤ 1) : pairWeightFunctional τ₀ τ p hi lo E ≤ 4 * r ^ 2 := by
-  have hAction4 : withinBlockWeight τ₀ E ≤ withinBlockWeight τ₀ fun _ _ => 1 :=
+  have hRowSumLe : withinBlockWeight τ₀ E ≤ withinBlockWeight τ₀ fun _ _ => 1 :=
     add_le_add (sum_le_sum fun _ _ => sum_le_sum fun _ _ => h1 _ _) (sum_le_sum fun _ _ => sum_le_sum fun _ _ => h1 _ _)
   have hcol : 0 ≤ matchingWeight τ E := sum_nonneg fun _ _ => h0 _ _
-  have hSuccSum : 0 ≤ ∑ k, E k.succ (p k) := sum_nonneg fun _ _ => h0 _ _
+  have hSumNonneg : 0 ≤ ∑ k, E k.succ (p k) := sum_nonneg fun _ _ => h0 _ _
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have := mul_le_mul_of_nonneg_left (show -1 ≤ matchingWeight τ E + ∑ k, E k.succ (p k) + E 1 0 + E hi.1 hi.2 - E lo.1 lo.2 by
     linarith [h0 1 0, h0 hi.1 hi.2, h1 lo.1 lo.2]) (sub_nonneg.2 hr')
-  rw [congruence_row_sum_one] at hAction4
+  rw [congruence_row_sum_one] at hRowSumLe
   rw [pair_weight_functional_apply]
   nlinarith
 
@@ -124,13 +124,13 @@ theorem three_mul_pair_count_le {a b : ℕ} (hr : 5 ≤ r) (hab : a ≤ b + 1) (
       · nlinarith [key (4 * b - r - 2) (by linarith)]
   · push_cast at hM hT ⊢
     have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
-    have haAux6 : (a : ℝ) + 1 ≤ r := by exact_mod_cast (show a + 1 ≤ r by omega)
+    have hARLe : (a : ℝ) + 1 ≤ r := by exact_mod_cast (show a + 1 ≤ r by omega)
     rcases hP with hP | hP
     · by_cases hc : 2 * (a : ℝ) + 1 ≤ r
       · nlinarith [key (2 * a) (by linarith)]
       · nlinarith [key (4 * a + 1 - r) (by linarith)]
-    · have hA7 : (1 : ℝ) ≤ a := by exact_mod_cast (show 1 ≤ a by omega)
-      have haLower2 : (a : ℝ) + 2 ≤ r := by exact_mod_cast (show a + 2 ≤ r by omega)
+    · have hOneLeA : (1 : ℝ) ≤ a := by exact_mod_cast (show 1 ≤ a by omega)
+      have hATwoLe : (a : ℝ) + 2 ≤ r := by exact_mod_cast (show a + 2 ≤ r by omega)
       by_cases hc : 2 * (a : ℝ) + 1     ≤ r
       · nlinarith [key (2 * a - 1) (by  linarith)]
       · nlinarith [key (4 * a - r) (by  linarith)]
@@ -204,29 +204,29 @@ theorem triple_form_indicator_nonpos (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r 
     by_cases hl : lo.1 ∈ S ∧ lo.2 ∈ S
     · by_cases hh : hi.1 ∈ S ∧ hi.2 ∈ S
       · left; simp [hχ, hl.1, hl.2, hh.1, hh.2]
-      · have hZeroMem : 0 ∉ S := fun h => hlo ((inf h _ hl.1).trans (inf h _ hl.2).symm)
+      · have hZeroNotMem : 0 ∉ S := fun h => hlo ((inf h _ hl.1).trans (inf h _ hl.2).symm)
         have h2 : 1 < S.card := one_lt_card.2 ⟨_, hl.1, _, hl.2, hlo⟩
-        obtain ⟨i, hiBound3, hiS⟩ : ∃ i, i ≠ 0 ∧ i ∉ S := by
+        obtain ⟨i, hINe, hiS⟩ : ∃ i, i ≠ 0 ∧ i ∉ S := by
           rcases not_and_or.1 hh with h | h
           exacts [⟨_, hhi.1, h⟩, ⟨_, hhi.2, h⟩]
         have := hcompl {i, 0} fun j hj => by
           rcases mem_insert.1 hj with rfl | hj
           · exact hiS
           · rwa [mem_singleton.1 hj]
-        rw [card_pair hiBound3] at this
+        rw [card_pair hINe] at this
         right; omega
     · left
       have : χ lo.1 * χ lo.2 = 0 := by
         rcases not_and_or.1 hl with h | h <;> simp [hχ, h]
       linarith [mul_nonneg (h0 hi.1) (h0 hi.2)]
-  have hUniform2 := three_mul_pair_count_le hr hab hba (by omega) (sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)) (hs ▸ hM) hSumNonneg35 (hs ▸ hT)
+  have hMain := three_mul_pair_count_le hr hab hba (by omega) (sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)) (hs ▸ hM) hSumNonneg35 (hs ▸ hT)
     (by nlinarith [mul_nonneg (h0 hi.1) (h0 hi.2), h0 lo.1, h1 lo.1, h0 lo.2, h1 lo.2]) hP
   have hl := sum_pairs_idempotent (fun k => χ (τ₀ (.inl k))) fun _ => hsq _
   have hr' := sum_pairs_idempotent (fun k => χ (τ₀ (.inr k))) fun _ => hsq _
   rw [ha] at hl
   rw [hb] at hr'
   have h5 : (5 : ℝ) ≤ r := by exact_mod_cast hr
-  have hAux2 := mul_nonneg (show (0 : ℝ) ≤ r - 1 by linarith) (mul_nonneg (h0 1) (h0 0))
+  have hProdNonneg := mul_nonneg (show (0 : ℝ) ≤ r - 1 by linarith) (mul_nonneg (h0 1) (h0 0))
   change 3 * (∑ i, ∑ j ∈ Ioi i, χ (τ₀ (.inl j)) * χ (τ₀ (.inl i)) + ∑ i, ∑ j ∈ Ioi i, χ (τ₀ (.inr j)) * χ (τ₀ (.inr i))) -
     (r - 1) * (∑ k, χ (τ (.inl k)) * χ (τ (.inr k)) + ∑ k : Fin (m + 2), χ k.succ * χ (p k) + χ 1 * χ 0 +
       χ hi.1 * χ hi.2 - χ lo.1 * χ lo.2) ≤ 0

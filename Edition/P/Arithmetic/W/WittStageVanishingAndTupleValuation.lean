@@ -40,7 +40,7 @@ theorem stage_points_agree_on_earlier_set [Fintype ι] [Fintype κ] (z : ι → 
   intro l hl
   have key : inputTupleValue (s := s) (k := k) n z ρ pl (.inr (.inl i)) l =
       inputTupleValue (s := s) (k := k) n z ρ pl (.inr (.inl j)) l := by
-    rcases l with m | c | idx5 | ⟨j', m⟩ | w
+    rcases l with m | c | coord13 | ⟨j', m⟩ | w
     · rfl
     · rfl
     · rfl
@@ -56,16 +56,16 @@ end VanishingFromStageBounds
 
 open VanishingFromStageBounds in
 theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
-  intro h1 hOneAux3 hloc h2 hGrowth hAux2 ι κ _ _ n s k hι hκ hnNonneg hnk hLocalBound p _ z ρ pl g τ γ x N dp dq hρ
+  intro h1 hOneAux hloc h2 hGrowth hAux ι κ _ _ n s k hι hκ hTwistedEnergyNonneg hnk hSigma21 p _ z ρ pl g τ γ x N dp dq hρ
       hp hN hNCubeLe
-    hDeg5 hGapLe hRuleCount hMemAll F hF
+    hDeg5 hGapLe hRuleCount hData36 F hF
   by_contra hNonzero
   obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_stage_eval_ne_zero_of_mem_null p _ τ γ _ z s F hF hNonzero
   have hs : 0 < s := by omega
   have hk : 1 ≤ k := by omega
-  have hsk := hLocalBound.le
-  have hθ := hLocalBound.pos
-  have hCount := hLocalBound.count
+  have hsk := hSigma21.le
+  have hθ := hSigma21.pos
+  have hCount := hSigma21.count
   have hSizeAux := tailThreshold_zero_lt_one k s hk hsk
   have hSizeLower : (4 * k ^ 2 + 2 * k + 1) * k ≤ Size2.sz k := by
     have := Size2.hundred_le_lam k
@@ -75,7 +75,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
   let L : Fin s := ⟨s - 1, by omega⟩
   have hiLeL : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
   set yVal := vertexWittFamily (s := s) (k := k) n z ρ pl with hyv
-  have hGrowthApp := hGrowth ι κ n s k hι hκ hnNonneg hnk hLocalBound p z ρ pl g τ γ x N hMemAll (fun c => (hρ c).1) hp hN hNCubeLe
+  have hGrowthApp := hGrowth ι κ n s k hι hκ hTwistedEnergyNonneg hnk hSigma21 p z ρ pl g τ γ x N hData36 (fun c => (hρ c).1) hp hN hNCubeLe
     i' (fun _ => G) (fun _ => hG)
   have homogeneousEvaluation : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s) (yVal (.inr (.inl L)))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) ≠ 0 := by
@@ -83,7 +83,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
     simp only [hyv, eval_copyIndex_at_stage z ρ pl L G]
     rw [Finset.prod_const]
     exact pow_ne_zero _ hGSpec
-  have hE := hOneAux3 p (coordinateDepth ι κ Unit n s) N yVal (.inr (.inl L)) (errorThreshold2 k s) (LeadIndex κ n x i')
+  have hE := hOneAux p (coordinateDepth ι κ Unit n s) N yVal (.inr (.inl L)) (errorThreshold2 k s) (LeadIndex κ n x i')
     (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) homogeneousEvaluation hθ
     (fun R hR => hGrowthApp R
       (mem_indicator_and_unit_weight_of_below p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (error_threshold_le_stage_error hθ _) hR).1
@@ -92,9 +92,9 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
       LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stageSet_last_eq_univ hs]
   rw [hL] at hE
-  have hAuxApp := hAux2 h1 hloc h2 ι κ n s k hι hκ hnNonneg hnk hLocalBound p z ρ pl x N dp dq hρ hp hN hNCubeLe
+  have hAuxApp := hAux h1 hloc h2 ι κ n s k hι hκ hTwistedEnergyNonneg hnk hSigma21 p z ρ pl x N dp dq hρ hp hN hNCubeLe
     hDeg5 hGapLe hRuleCount i'
-  have hUpper4 : expressionSubspace p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n i') ≤
+  have hIndexBound : expressionSubspace p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n i') ≤
       expressionSubspace p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n L) := by
     have hsub : stageSlots2 (ι := ι) (φ := Unit) κ i' ⊆ stageSlots2 (ι := ι) (φ := Unit) κ L := by
       rw [show stageSlots2 (ι := ι) (φ := Unit) κ L = Finset.univ from stageSet_last_eq_univ hs]; exact
@@ -104,8 +104,8 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
       (fun l hl j _ => by rw [hyv, stage_points_agree_on_earlier_set z ρ pl i' L hiLeL l hl]) hsub
     exact Submodule.comap_mono hc
   have hMonotone := h1 p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n L) (stageConstraint κ n i') (LeadIndex κ n x i')
-  have hAppliedBound := hMonotone.2.2.2.2.1 hUpper4
-  have hTriangle := hMonotone.2.2.2.2.2.1
+  have hAppliedBound := hMonotone.2.2.2.2.1 hIndexBound
+  have hComponent := hMonotone.2.2.2.2.2.1
   have hcard := card_coordIndex_le (ι := ι) (κ := κ) (φ := Unit) hι hκ
       (by simp only [Fintype.card_unit]; omega) hnk hsk
   have hb : (Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) : ℝ) ≤ N :=
@@ -133,7 +133,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.ConstantTuple2.CoordinateVanishing.Over
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PrimeSelectionBound
-  HeightEstimates4 HeightElimination
+  Comparison8 HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 variable [Size2]
 
@@ -169,9 +169,9 @@ end NumberFieldTupleValuation
 
 open NumberFieldTupleValuation in
 theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
-  intro hStep F _ _ ι κ _ _ n s k c1 c2 hFinite slotLabels hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hyEq hρ hRepCondition hA
+  intro hStep F _ _ ι κ _ _ n s k c1 c2 hFinite slotLabels hSigma21 Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hyEq hρ hRepCondition hA
   have hk : 1 ≤ k := by omega
-  obtain ⟨lowerConstant, upperConstant, hConstantSpec, hL⟩ := size_and_grid_log_bounds2 hLocalBound hk
+  obtain ⟨lowerConstant, upperConstant, hConstantSpec, hL⟩ := size_and_grid_log_bounds2 hSigma21 hk
   have hSizePos : (0:ℝ) < Size2.sz k := by linarith
   have hJ' : ((Q:ℝ) + 1) * (Size2.sz k : ℝ) ≤ J := by exact_mod_cast hIndexJ
   have hQNonneg : (0:ℝ) ≤ Q := Nat.cast_nonneg Q
@@ -181,7 +181,7 @@ theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
   have he1 : 1 / (Size2.sz k : ℝ) ≤ hEvalAux7 k / k := by
     have : 1 / (Size2.sz k : ℝ) ≤ 2 / (Size2.sz k : ℝ) := by gcongr; norm_num
     linarith
-  have hCastSize : ((Q:ℝ) + 1) * (Size2.sz k : ℝ) ≤ (((Q + 1) * Size2.sz k : ℕ) : ℝ) := by
+  have hSizeCastLe : ((Q:ℝ) + 1) * (Size2.sz k : ℝ) ≤ (((Q + 1) * Size2.sz k : ℕ) : ℝ) := by
     push_cast; exact le_rfl
   have hQQ' : (Q:ℝ) ≤ (((Q + 1) * Size2.sz k : ℕ) : ℝ) := by nlinarith
   have hMulSizePos : 0 < (Q + 1) * Size2.sz k :=
@@ -203,7 +203,7 @@ theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hLogHouseLe : ∀ l, (Q:ℝ) * (logHouse (y l) - e l * Real.log q) ≤ J := fun l =>
     mul_le_of_left_le_of_nonneg_bound hQNonneg hQQ' hJNonneg (hyEq l).2
-  have hZero : ∀ l : AuxiliaryBounds ι κ Unit s, ((0:ℕ):ℝ) * Real.log q ≤
+  have hZeroLogLe : ∀ l : AuxiliaryBounds ι κ Unit s, ((0:ℕ):ℝ) * Real.log q ≤
       ((baseWeight3 (κ := κ) x l : ℝ) - 1 / (Size2.sz k : ℝ)) * J :=
     fun l => by rw [Nat.cast_zero, zero_mul]; exact mul_nonneg (by linarith [htT l]) hJNonneg
   have hs0 : ∀ a : 𝓞 F, (Q:ℝ) * logHouse a ≤ J → (Q:ℝ) * (logHouse a - ((0:ℕ):ℝ) * Real.log q) ≤ J :=
@@ -224,13 +224,13 @@ theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
       (Q : ℝ) * (logHouse (integralInputTuple (s := s) (k := k) n y ρ pl v l) -
         ((inputDenominatorExp (κ := κ) (s := s) (k := k) n e pl v l : ℕ) : ℝ) * Real.log q) ≤ J
     rcases v with _ | i | ⟨i, gp⟩ <;> rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | _
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨le_sub_inv_mul_of_gap hJNonneg (hyEq m).1 (hA2 m).1 he1, hLogHouseLe m⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨le_sub_inv_mul_of_eq_one2 NNReal.coe_one hJNonneg (hExpLogLe j) lowerConstant, hLogHouseLe (pl j)⟩
     · by_cases hji : j ≤ i
       · have hWitness : integralInputTuple (s := s) (k := k) n y ρ pl (.inr (.inl i))
@@ -246,23 +246,23 @@ theorem number_field_tuple_valuation : NumberFieldTupleValuation := by
         have homogeneousEvaluation : inputDenominatorExp (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i))
             (.inr (.inr (.inr (.inl (j, m))))) =
             0 := ite_eq_right hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
-    · exact ⟨hZero _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep F ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c)
+        rw [hWitness, homogeneousEvaluation]; exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
+    · exact ⟨hZeroLogLe _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep F ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c)
           (fun m => (gp m : ℕ)) c1
-        hMulSizePos (hgp gp) (hρ c)) hCastSize lowerConstant hL hConstantSpec hJ')⟩
-    · exact ⟨hZero _, hs0 _ (hLogHouseNat _ (hgp gp _))⟩
+        hMulSizePos (hgp gp) (hρ c)) hSizeCastLe lowerConstant hL hConstantSpec hJ')⟩
+    · exact ⟨hZeroLogLe _, hs0 _ (hLogHouseNat _ (hgp gp _))⟩
     · by_cases hji : j ≤ i
       · have hWitness : integralInputTuple (s := s) (k := k) n y ρ pl (.inr (.inr (i, gp)))
             (.inr (.inr (.inr (.inl (j, m))))) =
             ((gp m : ℕ) : 𝓞 F) := ite_eq_left hji
-        rw [hWitness]; exact ⟨hZero _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
+        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
       · have hWitness : integralInputTuple (s := s) (k := k) n y ρ pl (.inr (.inr (i, gp)))
             (.inr (.inr (.inr (.inl (j, m))))) =
             0 := ite_eq_right hji
-        rw [hWitness]; exact ⟨hZero _, hs0 _ hLogHouseZero⟩
-    · exact ⟨hZero _, hs0 _ hLogHouseZero⟩
+        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
+    · exact ⟨hZeroLogLe _, hs0 _ hLogHouseZero⟩
   · intro v hWitness
     rcases v with _ | i | ⟨i, gp⟩
     · funext l; rfl

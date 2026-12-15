@@ -8,7 +8,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -22,4 +22,4 @@ theorem tensorAction_mul : TensorActionMultiplicative := by
   refine Finset.sum_congr rfl fun z _ => Finset.sum_congr rfl fun y _ => ?_
   ring
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

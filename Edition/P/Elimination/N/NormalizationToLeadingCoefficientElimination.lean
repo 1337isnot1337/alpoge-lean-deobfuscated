@@ -285,7 +285,7 @@ private theorem normalized_pow_le_ideal_filtration (hg : 0 < g) (hWeightedDegree
       ⨆ j ≤ s, Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))) ^ j)
     (I : Ideal (MvPolynomial φ (Polynomial (MvPolynomial φ L))))
     (hI0 : C Polynomial.X * liftShearCoeffs shear3 f₀ ∈ I)
-    (hIndicator : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs shear3 (h v) ∈ I) :
+    (hGenMem16 : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs shear3 (h v) ∈ I) :
     Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))) ^ (s + 1) ≤
       ((I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan shear3 U)
           ((s + 1) * g - 1)).restrictScalars L).comap
@@ -306,7 +306,7 @@ private theorem normalized_pow_le_ideal_filtration (hg : 0 < g) (hWeightedDegree
       rw [show X v ^ a v + MvPolynomial.map Polynomial.C (shear3 (X v) ^ a v - X v ^ a v) +
           C Polynomial.X * liftShearCoeffs shear3 (h v) = (X v ^ a v + C Polynomial.X * liftShearCoeffs shear3 (h v)) +
           MvPolynomial.map Polynomial.C (shear3 (X v) ^ a v - X v ^ a v) by ring]
-      exact Submodule.add_mem_sup (hIndicator v)
+      exact Submodule.add_mem_sup (hGenMem16 v)
         (map_C_mem_weighted_filtration _ _ _ (shear_power_error_weight_bound shear3 w g a hg hWeightedDegree hlead v))
   refine hs.trans (sup_le ?_ (iSup₂_le fun j hj => ?_))
   · rw [Submodule.mul_le]
@@ -342,7 +342,7 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hWeightedDegree : ∀ v, 
       ⨆ j ≤ s, Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))) ^ j)
     (I : Ideal (MvPolynomial φ (Polynomial (MvPolynomial φ L))))
     (hI0 : C Polynomial.X * liftShearCoeffs shear3 f₀ ∈ I)
-    (hIndicator : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs shear3 (h v) ∈ I) :
+    (hGenMem16 : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs shear3 (h v) ∈ I) :
     (Submodule.span (MvPolynomial φ L) (Set.range fun v =>
         (X v ^ a v : MvPolynomial φ (Polynomial (MvPolynomial φ L)))) ⊔ parameterShearSpan shear3 U) ^ (s + 1) ≤
       I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan shear3 U)
@@ -351,7 +351,7 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hWeightedDegree : ∀ v, 
       Submodule.span _
     ((Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L)))).map
         (extendShearToParameter shear3).toLinearMap : Set _)
-  have hMemT : ∀ y ∈ Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))),
+  have hOnSpan : ∀ y ∈ Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))),
       extendShearToParameter shear3 y ∈ T :=
     fun y hy => Submodule.subset_span (Submodule.mem_map_of_mem hy)
   have hTPowLeFiltration : ∀ n, T ^ n ≤ weightedFiltration w g (parameterShearSpan shear3 U) (n * g) := by
@@ -361,7 +361,7 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hWeightedDegree : ∀ v, 
     rw [← Submodule.map_pow, Submodule.span_le]
     rintro _ ⟨y, hy, rfl⟩
     exact normalization_pow_le_comap shear3 w g a hWeightedDegree hlead n hy
-  have hT1 : Submodule.span (MvPolynomial φ L) (Set.range fun v =>
+  have hSpanRange : Submodule.span (MvPolynomial φ L) (Set.range fun v =>
       (X v ^ a v : MvPolynomial φ (Polynomial (MvPolynomial φ L)))) ⊔ parameterShearSpan shear3 U ≤
       T ⊔ weightedFiltration w g (parameterShearSpan shear3 U) (g - 1) := by
     refine sup_le (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
@@ -372,7 +372,7 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hWeightedDegree : ∀ v, 
         rw [extend_shear_C_X_pow]; ring
       simp only [SetLike.mem_coe]
       rw [hY]
-      exact Submodule.sub_mem_sup (hMemT _ (Submodule.subset_span (Submodule.mem_sup_left
+      exact Submodule.sub_mem_sup (hOnSpan _ (Submodule.subset_span (Submodule.mem_sup_left
         (Submodule.subset_span ⟨v, rfl⟩))))
         (map_C_mem_weighted_filtration _ _ _ (shear_power_error_weight_bound shear3 w g a hg hWeightedDegree hlead v))
     · rintro _ ⟨q, hq, rfl⟩
@@ -380,18 +380,18 @@ private theorem shear_span_pow_reduction (hg : 0 < g) (hWeightedDegree : ∀ v, 
       have e : parameterShearLinearMap (K := K) shear3 q = extendShearToParameter shear3 (Polynomial.monomial 1 q) := by
         rw [extend_shear_monomial_one]; rfl
       rw [e]
-      exact hMemT _ (Submodule.subset_span (Submodule.mem_sup_right (Submodule.mem_map_of_mem hq)))
-  have hTCube : T ^ (s + 1) ≤ I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan shear3 U)
+      exact hOnSpan _ (Submodule.subset_span (Submodule.mem_sup_right (Submodule.mem_map_of_mem hq)))
+  have hPowLeSup : T ^ (s + 1) ≤ I.restrictScalars (MvPolynomial φ L) ⊔ weightedFiltration w g (parameterShearSpan shear3 U)
       ((s + 1) * g - 1) := by
     refine (Submodule.span_pow _ _).le.trans
         ((Submodule.span_mono (Submodule.pow_subset_pow _)).trans ?_)
     rw [← Submodule.map_pow, Submodule.span_le]
     rintro _ ⟨y, hy, rfl⟩
-    exact normalized_pow_le_ideal_filtration shear3 w g a hg hWeightedDegree hlead f₀ h s hs I hI0 hIndicator hy
-  calc _ ≤ (T ⊔ weightedFiltration w g (parameterShearSpan shear3 U) (g - 1)) ^ (s + 1) := pow_le_pow_left' hT1 _
+    exact normalized_pow_le_ideal_filtration shear3 w g a hg hWeightedDegree hlead f₀ h s hs I hI0 hGenMem16 hy
+  calc _ ≤ (T ⊔ weightedFiltration w g (parameterShearSpan shear3 U) (g - 1)) ^ (s + 1) := pow_le_pow_left' hSpanRange _
     _ ≤ T ^ (s + 1) ⊔ weightedFiltration w g (parameterShearSpan shear3 U) ((s + 1) * g - 1) :=
       sup_lower_filtration_pow_le T _ g hg (weighted_filtration_mul_le _ _ _) (weighted_filtration_mono _ _ _) hTPowLeFiltration s
-    _ ≤ _ := sup_le hTCube le_sup_right
+    _ ≤ _ := sup_le hPowLeSup le_sup_right
 
 end Power
 
@@ -438,7 +438,7 @@ theorem constructLeadingCoefficientRelation : NormalizationToElimination := by
       (localizeNestedCoefficients f '' G) := by
     rw [← hlift]
     exact Ideal.subset_span ⟨_, Set.mem_insert _ _, rfl⟩
-  have hIndicator : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs (localizedSubstitution f τ) (h₁ v) ∈ Ideal.span
+  have hGenMem16 : ∀ v, X v ^ a v + C Polynomial.X * liftShearCoeffs (localizedSubstitution f τ) (h₁ v) ∈ Ideal.span
       (localizeNestedCoefficients f '' G) := by
     intro v
     rw [← hHE v, ← hlift]
@@ -449,7 +449,7 @@ theorem constructLeadingCoefficientRelation : NormalizationToElimination := by
     exact Ideal.subset_span ⟨_, Set.mem_insert_of_mem _ ⟨v, rfl⟩, rfl⟩
   obtain ⟨p, hp, hpI⟩ := exists_monic_of_filtration_reduction (w ∘ f) g _ a s _ hg hRefinement.box
     (parameter_shear_span_fg (localizedSubstitution f τ) (hRefinement.fg.map _))
-    (shear_span_pow_reduction (localizedSubstitution f τ) (w ∘ f) g a hg hRefinement.box hlead _ h₁ s hs _ hI0 hIndicator)
+    (shear_span_pow_reduction (localizedSubstitution f τ) (w ∘ f) g a hg hRefinement.box hlead _ h₁ s hs _ hI0 hGenMem16)
     (parameter_mem_filtration_of_span_top (localizedSubstitution f τ) (w ∘ f) g hMappedSpan)
   obtain ⟨M, hMProp, hMs, hMI⟩ := descend_monic_ideal_relation f G p hp hpI
   exact ⟨f₀, hf₀, h, M, hh, hMProp, hMs, hMI⟩

@@ -26,30 +26,30 @@ theorem exists_normalized_polynomial_family {ι : Type} (s : Finset ι) (q : ι 
     ∃ c : K, c ≠ 0 ∧ ∃ p : ι → W[X], (∀ i ∈ s, (p i).map W.subtype = C c⁻¹ * q i) ∧
       ∃ i ∈ s, ∃ n, (p i).coeff n = 1 := by
   classical
-  obtain ⟨i0, hiBound3, hqPos2⟩ := h
-  obtain ⟨n0, hnNonneg⟩ : ∃ n, (q i0).coeff n ≠ 0 := by
-    by_contra! H; exact hqPos2 (Polynomial.ext fun n => by simp [H n])
+  obtain ⟨i0, hIndexMem, hQNeZero⟩ := h
+  obtain ⟨n0, hCoeffNeZero⟩ : ∃ n, (q i0).coeff n ≠ 0 := by
+    by_contra! H; exact hQNeZero (Polynomial.ext fun n => by simp [H n])
   let T := s ×ˢ (s.biUnion fun i => (q i).support)
   have hT : (i0, n0) ∈ T :=
-    Finset.mem_product.2 ⟨hiBound3, Finset.mem_biUnion.2 ⟨i0, hiBound3, mem_support_iff.2 hnNonneg⟩⟩
-  obtain ⟨⟨one_le_I_two, n1⟩, h1, hmax⟩ := T.exists_max_image (fun a => W.valuation ((q a.1).coeff a.2)) ⟨_, hT⟩
-  have hb : ∀ i ∈ s, ∀ n, W.valuation ((q i).coeff n) ≤ W.valuation ((q one_le_I_two).coeff n1) := by
+    Finset.mem_product.2 ⟨hIndexMem, Finset.mem_biUnion.2 ⟨i0, hIndexMem, mem_support_iff.2 hCoeffNeZero⟩⟩
+  obtain ⟨⟨maxIndex, n1⟩, h1, hmax⟩ := T.exists_max_image (fun a => W.valuation ((q a.1).coeff a.2)) ⟨_, hT⟩
+  have hb : ∀ i ∈ s, ∀ n, W.valuation ((q i).coeff n) ≤ W.valuation ((q maxIndex).coeff n1) := by
     intro i hi n
     by_cases hn : (q i).coeff n = 0
     · rw [hn, map_zero]; exact zero_le
     · exact hmax (i, n) (Finset.mem_product.2 ⟨hi, Finset.mem_biUnion.2 ⟨i, hi, mem_support_iff.2 hn⟩⟩)
-  have c0 : (q one_le_I_two).coeff n1 ≠ 0 := fun e =>
-    hnNonneg ((Valuation.zero_iff _).1 (le_antisymm ((hmax _ hT).trans (by rw [e, map_zero])) zero_le))
-  have v0 : W.valuation ((q one_le_I_two).coeff n1) ≠ 0 := (Valuation.ne_zero_iff _).2 c0
-  have hl : ∀ i ∈ s, C ((q one_le_I_two).coeff n1)⁻¹ * q i ∈ lifts W.subtype := fun i hi =>
-    (lifts_iff_coeff_lifts _).2 fun n => ⟨⟨((q one_le_I_two).coeff n1)⁻¹ * (q i).coeff n, (W.valuation_le_one_iff _).1 (by
+  have c0 : (q maxIndex).coeff n1 ≠ 0 := fun e =>
+    hCoeffNeZero ((Valuation.zero_iff _).1 (le_antisymm ((hmax _ hT).trans (by rw [e, map_zero])) zero_le))
+  have v0 : W.valuation ((q maxIndex).coeff n1) ≠ 0 := (Valuation.ne_zero_iff _).2 c0
+  have hl : ∀ i ∈ s, C ((q maxIndex).coeff n1)⁻¹ * q i ∈ lifts W.subtype := fun i hi =>
+    (lifts_iff_coeff_lifts _).2 fun n => ⟨⟨((q maxIndex).coeff n1)⁻¹ * (q i).coeff n, (W.valuation_le_one_iff _).1 (by
       rw [map_mul, map_inv₀, inv_mul_le_iff₀ (zero_lt_iff.2 v0), mul_one]; exact hb i hi n)⟩,
       by rw [coeff_C_mul]; rfl⟩
-  refine ⟨(q one_le_I_two).coeff n1, c0, fun i => if hi : i ∈ s then ((mem_lifts _).1 (hl i hi)).choose else 0,
-    fun i hi => ?_, one_le_I_two, (Finset.mem_product.1 h1).1, n1, ?_⟩
+  refine ⟨(q maxIndex).coeff n1, c0, fun i => if hi : i ∈ s then ((mem_lifts _).1 (hl i hi)).choose else 0,
+    fun i hi => ?_, maxIndex, (Finset.mem_product.1 h1).1, n1, ?_⟩
   · simp only [dif_pos hi]; exact ((mem_lifts _).1 (hl i hi)).choose_spec
   · have hi1 := (Finset.mem_product.1 h1).1
-    have := congrArg (fun r => r.coeff n1) ((mem_lifts _).1 (hl one_le_I_two hi1)).choose_spec
+    have := congrArg (fun r => r.coeff n1) ((mem_lifts _).1 (hl maxIndex hi1)).choose_spec
     simp only [coeff_map, coeff_C_mul] at this
     simp only [dif_pos hi1]
     exact Subtype.ext (this.trans (inv_mul_cancel₀ c0))
@@ -86,10 +86,10 @@ theorem label_symmetry_iff_transcendental_residue [IsAlgClosed (ResidueField W)]
     refine ⟨hxV, fun a => ?_⟩
     by_cases ha : a ∈ W
     · lift a to W using ha
-      have hNonzero : V.reduce2 (x - algebraMap K L a) ≠ 0 := by
+      have hSubValNeZero : V.reduce2 (x - algebraMap K L a) ≠ 0 := by
         rw [V.reduce_sub5 hxV ((V.above a).2 a.2), V.reduce_algebraMap3, sub_ne_zero]
         exact fun e => h (e ▸ isAlgebraic_algebraMap _)
-      exact (V.reduce_ne_zero_iff.1 hNonzero).ge
+      exact (V.reduce_ne_zero_iff.1 hSubValNeZero).ge
     · have hWitness : 1 < V.V.valuation (algebraMap K L a) := by
         rw [← not_le, V.V.valuation_le_one_iff]; exact fun c => ha ((V.above a).1 c)
       have hxv : V.V.valuation x ≤ 1 := (V.V.valuation_le_one_iff _).2 hxV

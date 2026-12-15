@@ -21,24 +21,24 @@ theorem exists_bounded_denominator_translate (additionLawsExistIff : heightScale
     1 ≤ J ∧ 1 ≤ ρ * J ∧ logHouse (evalParamsVars c (z ∘ Sum.inl) den) ≤ G g * ((g + 1) * J) ∧
       ∃ a : 𝓞 F, logHouse a ≤ J + 2 ∧ J ≤ logNorm2 (1 + a * evalParamsVars c (z ∘ Sum.inl) den) ∧
         logHouse (1 + a * evalParamsVars c (z ∘ Sum.inl) den) ≤ (G g * (g + 1) + 4) * J := by
-  obtain ⟨hfE, hSL⟩ := additionLawsExistIff F
+  obtain ⟨hfE, hfBound⟩ := additionLawsExistIff F
   have hl := ArithmeticCore.V.QuotientAndDeterminantSizeBounds.period_height_bounds F
-  have hOneLeCost : 1 ≤ fieldConstant2 F := hfE ▸ (hSL 1).1
-  have hFBound4 : fieldConstant2 F ≤ ρ * J := by rw [← hfE]; exact ((hSL 1).2.2 B hB).trans hP.transferCost
-  have hJNonneg : 0 < J := pos_of_mul_pos_right (by linarith) hRhoPos.le
-  have hRhoJLe2 : ρ * J ≤ J / 2 := by nlinarith
+  have hConstGeOne : 1 ≤ fieldConstant2 F := hfE ▸ (hfBound 1).1
+  have hConstLe : fieldConstant2 F ≤ ρ * J := by rw [← hfE]; exact ((hfBound 1).2.2 B hB).trans hP.transferCost
+  have hJPos : 0 < J := pos_of_mul_pos_right (by linarith) hRhoPos.le
+  have hRhoJLe : ρ * J ≤ J / 2 := by nlinarith
   have hOneLeRhoJ : 1 ≤ ρ * J := by linarith
   have hJ1 : 1 ≤ J := by linarith
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hLeAux4 : J ≤ (g + 1) * J := by nlinarith
-  have hgStep : (g : ℝ) * J ≤ (g + 1) * J := by nlinarith
-  have hDBound2 : logHouse (evalParamsVars c (z ∘ Sum.inl) den) ≤ G g * ((g + 1) * J) :=
-    ((bound γ α den g hden).2 F c ((g + 1) * J) (hJ1.trans hLeAux4)
+  have hJLe : J ≤ (g + 1) * J := by nlinarith
+  have hGJLe : (g : ℝ) * J ≤ (g + 1) * J := by nlinarith
+  have hHeightLe : logHouse (evalParamsVars c (z ∘ Sum.inl) den) ≤ G g * ((g + 1) * J) :=
+    ((bound γ α den g hden).2 F c ((g + 1) * J) (hJ1.trans hJLe)
       (fun j => (hP.small j).trans (by linarith))).2 (z ∘ Sum.inl) fun l =>
         ((hP.size (.inl l)).1.trans
-          (mul_le_mul_of_nonneg_right (hP.size (.inl l)).2 hJNonneg.le)).trans hgStep
-  refine ⟨hJ1, hOneLeRhoJ, hDBound2, ?_⟩
-  obtain ⟨a, ha, hU⟩ := cancel F (evalParamsVars c (z ∘ Sum.inl) den) (J + 1) hP.hDenNeZero2 (by linarith)
+          (mul_le_mul_of_nonneg_right (hP.size (.inl l)).2 hJPos.le)).trans hGJLe
+  refine ⟨hJ1, hOneLeRhoJ, hHeightLe, ?_⟩
+  obtain ⟨a, ha, hU⟩ := cancel F (evalParamsVars c (z ∘ Sum.inl) den) (J + 1) hP.denNe (by linarith)
   refine ⟨a, by linarith, by linarith, ?_⟩
   have h1 := (hl.2 1 (a * evalParamsVars c (z ∘ Sum.inl) den)).2.1
   rw [ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates.LogHouseEstimates.logHouse_one2 ArithmeticCore.V.QuotientAndDeterminantSizeBounds.period_height_bounds,

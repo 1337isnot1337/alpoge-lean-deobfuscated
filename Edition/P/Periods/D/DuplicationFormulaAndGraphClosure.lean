@@ -261,7 +261,7 @@ theorem GaloisThetaCover.IsCompatibleMap.exists_packed_graph_closure {U W : Real
   obtain ⟨T', linear'⟩ := h.linear
   have two : (2 : ℝ) ^ j ≠ 0 := by positivity
   let r : ℝ := ((2 : ℝ) ^ j)⁻¹
-  have weight_sum2 (a b) :
+  have hPairSmul (a b) :
     symplecticPairing3 (r • U a) (r • U b) + symplecticPairing3 (r • W a)
     (r • W b) = symplecticPairing3 a b := by
     simp only [symplectic_smul_left, symplectic_smul_right, ← mul_add, form, r]
@@ -287,14 +287,14 @@ theorem GaloisThetaCover.IsCompatibleMap.exists_packed_graph_closure {U W : Real
           hPeriod12.theta_is_theta_form.twisted_translate hPeriod12 _⟩) ![r • U, r • W] ![r • T', r • T]
         (Fin.forall_fin_two.2 ⟨fun a => by simp [period_map_smul, linear', smul_mulVec],
           fun a => by simp [period_map_smul, linear, smul_mulVec]⟩)
-        fun a b => by simpa using weight_sum2 a b
+        fun a b => by simpa using hPairSmul a b
       simpa using hTranslate6
     · funext x
       obtain ⟨l', e⟩ := integral l hl
       have p := congrFun ((Y'.isCover.isTheta i).2 _ (h.kernel l hl)) (r • U x)
       have p' := congrFun (torsionTheta_sixteen_periodic hPeriod12 β l') (r • W x)
       rw [← p, ← p', twisted_translate, CoordinateBoundParameters.twisted_translate.eq_1 1 (16 • U l),
-        CoordinateBoundParameters.twisted_translate.eq_1 1 (16 • integerToRealPair l'), ← weight_sum2, map_add, map_add,
+        CoordinateBoundParameters.twisted_translate.eq_1 1 (16 • integerToRealPair l'), ← hPairSmul, map_add, map_add,
         smul_add, smul_add, map_nsmul, map_nsmul,
         scale, scale, e, Complex.ofReal_add, mul_add, exp_pi_i_add]
       ring

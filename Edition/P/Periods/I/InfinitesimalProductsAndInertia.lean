@@ -43,11 +43,11 @@ theorem HasChartCoordinates.congr (h : HasChartCoordinates C P u) (e : P = Q) : 
 
 theorem HasChartCoordinates.lift {ψ : R →+* T} {e : ψ.comp a = b} {w : C.R →+* T} (h : HasChartCoordinates C
     (specOverMap3 ψ e ≫ P) w)
-    (exists_real_period_pair : Function.Surjective ψ) (nil : ∀ x, ψ x = 0 → x * x = 0) : ∃ u, HasChartCoordinates C P u :=
+    (hSurj35 : Function.Surjective ψ) (nil : ∀ x, ψ x = 0 → x * x = 0) : ∃ u, HasChartCoordinates C P u :=
   Affine.factor_through_affine_open C.ι _ (by
     rintro _ ⟨p, rfl⟩
     obtain ⟨q, rfl⟩ : p ∈ Set.range (PrimeSpectrum.comap ψ) := by
-      rw [range_comap_of_surjective _ _ exists_real_period_pair]
+      rw [range_comap_of_surjective _ _ hSurj35]
       exact fun x hx => (p.2.mem_or_mem (nil x hx ▸ zero_mem _)).elim id id
     exact ⟨Affine.specMap5 w q, (congrArg (fun f => f q) h.symm :)⟩)
 
@@ -106,7 +106,7 @@ theorem HasChartCoordinates.mul {J : Ideal R} (hIndexJ : ∀ x ∈ J, ∀ y ∈ 
     (hu : HasChartCoordinates C P u) (hWitness : HasChartCoordinates C Q v) (hu' : ∀ x, u x - o x ∈ J) (hv' : ∀ x,
       v x - o x ∈ J) :
     ∃ w, HasChartCoordinates C (P * Q) w ∧ ∀ x, w x = u x - o x + v x := by
-  obtain ⟨S, _, π₀, π₁, π₂, σ, U, V, k, exists_real_period_pair, nil, hσ, u₀, u₁, secondVolume, v₀, v₁, v₂⟩ := exists_square_zero_triple_lifts hIndexJ
+  obtain ⟨S, _, π₀, π₁, π₂, σ, U, V, k, hSurj35, nil, hσ, u₀, u₁, hUTwo, v₀, v₁, v₂⟩ := exists_square_zero_triple_lifts hIndexJ
     (hu.comp_algebra_map.trans ho.comp_algebra_map.symm)
       (hWitness.comp_algebra_map.trans ho.comp_algebra_map.symm) hu' hv'
   obtain ⟨P', hP⟩ := exists_point_of_compatible_coords (u := U) rfl
@@ -118,12 +118,12 @@ theorem HasChartCoordinates.mul {J : Ideal R} (hIndexJ : ∀ x ∈ J, ∀ y ∈ 
     exact ⟨hu.comp_algebra_map, by rw [comp_mul, (hP.map ψ _).eq hu, (hQ.map ψ _).eq hWitness]⟩
   obtain ⟨s₀, e₀⟩ := e π₀ hu ho u₀ v₀
   obtain ⟨s₁, e₁⟩ := e π₁ ho ho u₁ v₁
-  obtain ⟨s₂, e₂⟩ := e π₂ ho hWitness secondVolume v₂
-  simp only [RingHom.ext_iff, RingHom.comp_apply] at u₀ u₁ secondVolume v₀ v₁ v₂
+  obtain ⟨s₂, e₂⟩ := e π₂ ho hWitness hUTwo v₂
+  simp only [RingHom.ext_iff, RingHom.comp_apply] at u₀ u₁ hUTwo v₀ v₁ v₂
   obtain ⟨s₃, e₃⟩ := e σ hu hWitness (RingHom.ext fun x => by simp [*]) (RingHom.ext fun x => by simp [*])
   rw [_root_.mul_one] at e₀ e₁
   rw [_root_.one_mul] at e₂
-  obtain ⟨W, hW⟩ := (ho.congr e₁.symm).lift exists_real_period_pair nil
+  obtain ⟨W, hW⟩ := (ho.congr e₁.symm).lift hSurj35 nil
   refine ⟨_, (hW.map _ s₃).congr e₃, fun x => ?_⟩
   rw [hu.unique2 ((hW.map _ s₀).congr e₀), ho.unique2 ((hW.map _ s₁).congr e₁),
     hWitness.unique2 ((hW.map _ s₂).congr e₂)]
@@ -276,8 +276,8 @@ theorem good_reduction_of_proper_model : InertiaFixesTorsionOfGoodReduction := b
     ((g.1 : AlgebraicClosureRat →+* AlgebraicClosureRat).comp (padicValuationSubring2 E.e).subtype).codRestrict _ fun z => by
     simpa using add_mem (mem_padicValuationSubring_iff2.2 (hg z z.2).le) z.2
   have hρ : ρ.comp a = a := RingHom.ext fun z => Subtype.ext (g.2 _ z.1.2)
-  obtain ⟨j, ⟨inj, exists_real_period_pair⟩, nat⟩ := exists_reduction_bijection_equivariant φ (a := a) rfl
-  obtain ⟨x, hx⟩ := exists_real_period_pair P.toOverHom
+  obtain ⟨j, ⟨inj, hSurj35⟩, nat⟩ := exists_reduction_bijection_equivariant φ (a := a) rfl
+  obtain ⟨x, hx⟩ := hSurj35 P.toOverHom
   have e : j (specOverMap3 ρ hρ ≫ x / x) = (g • P - P).toOverHom := by
     rw [map_div, nat ρ g.1 hρ (fixing_aut_comp_algebra_map g) rfl, hx]
     rfl

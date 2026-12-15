@@ -68,7 +68,7 @@ def LaurentFrameAuxiliaryBound : Prop := ∀ (γ Φ η ψ ζ : Type) [Fintype γ
   ∀ (F : Type) [Field F] [NumberField F] (J : ℝ) (c : γ → F) (t : Fin s → F) (ϑ : F)
     (v : Φ → F) (u : η → Fˣ) (f₀ : InfinitePlace F → ψ) (f₁ : FinitePlace F → ψ),
     (Q + 2) ^ G g * logDegreeDiscScale (G g) F ≤ J → (∀ j, (Q + 2) ^ G g * ht (c j) ≤ J) → VanishesOnIdeal I c →
-    WittConstruction.IsPoint2 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →
+    Lifts3.IsPoint2 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →
     (∀ (w : InfinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₀ w) i) ≤ 1) →
     (∀ (w : FinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₁ w) i) ≤ 1) →
     finrank ℚ F * J ≤ g * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
@@ -88,26 +88,26 @@ def DegreeOnePeriodReduction : Prop := heightScaleProperties → IntegralScaling
   PeriodTransferBound a G' (· = 1)
 def PeriodDegreeReduction : Prop := heightScaleProperties → ExplicitInequalities2.PeriodTransferOfLevelDownwardClosure → ∀ a G G', ForwardStep a G G' → Vojta.TransferCertificate.RootDerivativePowerSumBound G →
   Vojta.TransferCertificate.LevelDownwardClosureBound G → LevelDescentBound a G → PeriodTransferBound a G (· = 1) → PeriodTransferBound a G' fun _ => True
-def LaurentFrameAuxiliaryReduction : Prop := heightScaleProperties → AuxiliaryTower.selectedPlaceHeightBound → ∀ a G G', ForwardStep a G G' → SectionExpansionBound a G →
+def LaurentFrameAuxiliaryReduction : Prop := heightScaleProperties → Finite2.selectedPlaceHeightBound → ∀ a G G', ForwardStep a G G' → SectionExpansionBound a G →
   MonomialChartPeriodRepresentation G → (PeriodTransferBound a G fun _ => True) → LaurentFrameAuxiliaryBound a G'
 
 structure LaurentFrameAuxiliaryInputs : Prop where
-  prime_selection_bound_holds : explicitToPrimeSelectionBound
+  hAuxTower : explicitToPrimeSelectionBound
   field : PolynomialGrowthBound
   wide : UniformAuxiliaryVanishingReduction
   slope_one_ingredients : WeightedHomogeneousRelationReduction
-  decomposition2 : DenominatorProductBound
-  independence : DegreeOnePeriodReduction
+  hChainStep2 : DenominatorProductBound
+  hHeightOne3 : DegreeOnePeriodReduction
   cover : PeriodDegreeReduction
   formula : LaurentFrameAuxiliaryReduction
 
 variable {a} in
-theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs) (prime_selection_bound_holds : explicitPrimeSelectionBound) (transferCost : heightScaleProperties) (cancel : largeNormTranslate)
-    (denominator : IntegralScalingEstimates) (lifts : ExplicitInequalities2.PeriodTransferOfLevelDownwardClosure) (sizes : AuxiliaryTower.selectedPlaceHeightBound) (additionLawsExistIff : GrowthIterationProperties)
+theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs) (hAuxTower : explicitPrimeSelectionBound) (transferCost : heightScaleProperties) (cancel : largeNormTranslate)
+    (denominator : IntegralScalingEstimates) (lifts : ExplicitInequalities2.PeriodTransferOfLevelDownwardClosure) (sizes : Finite2.selectedPlaceHeightBound) (additionLawsExistIff : GrowthIterationProperties)
     (card_weightLevel_sqrt_growth : IteratedBaseGrowthAddBound) (height : holdsAfterForwardStep QuotientHeightBound) (specializationHeight : holdsAfterForwardStep Vojta.TransferCertificate.SpecializationDegreeAndLogHouseBounds)
     (wittMembership : holdsAfterForwardStep Vojta.TransferCertificate.WeightedCopyAuxiliarySubspaceBound) (jacobianMatrix : holdsAfterForwardStep Vojta.TransferCertificate.LinearPeriodPolynomialEncodingBound) (input : holdsAfterForwardStep LinearPeriodQuotientReduction)
     (weights : holdsAfterForwardStep Vojta.TransferCertificate.RootDerivativePowerSumBound) (base : holdsAfterForwardStep Vojta.TransferCertificate.LevelDownwardClosureBound) (cover : holdsAfterForwardStep MonomialChartPeriodRepresentation)
-    (three_step_transfer : LevelDescentBound a (importedProjectiveLevelBound a 5)) (family : SectionExpansionBound a (importedProjectiveLevelBound a 6)) :
+    (hLevelBound18 : LevelDescentBound a (importedProjectiveLevelBound a 5)) (family : SectionExpansionBound a (importedProjectiveLevelBound a 6)) :
     HoldsAbove (importedProjectiveLevelBound a 7) (LaurentFrameAuxiliaryBound a) := by
   have up : ∀ i, ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a (i + 1)) := fun _ => forward_step_projective_level_of_lt additionLawsExistIff (Nat.lt_succ_self _)
   have leaf : ∀ {P}, holdsAfterForwardStep P → ∀ j, P (importedProjectiveLevelBound a (j + 1)) := fun h j => h a _ _ (forward_step_projective_level_of_lt additionLawsExistIff j.succ_pos)
@@ -115,10 +115,10 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     have := card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have st := s.slope_one_ingredients transferCost cancel a _ _ (up 2) hLevelAddBound
-    (s.wide transferCost a _ _ (up 1) (leaf (s.prime_selection_bound_holds prime_selection_bound_holds) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf specializationHeight 1)
-  have hDenomProp := s.independence transferCost denominator a _ _ (up 4) (s.decomposition2 transferCost a _ _ (up 3) (leaf wittMembership 2) (leaf specializationHeight 2) st)
+    (s.wide transferCost a _ _ (up 1) (leaf (s.hAuxTower hAuxTower) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf specializationHeight 1)
+  have hDenomProp := s.hHeightOne3 transferCost denominator a _ _ (up 4) (s.hChainStep2 transferCost a _ _ (up 3) (leaf wittMembership 2) (leaf specializationHeight 2) st)
     (leaf s.field.2.2 3) (leaf jacobianMatrix 3) (leaf input 3) (leaf specializationHeight 3) (leaf height 3)
   exact fun _ h => s.formula transferCost sizes a _ _ (step_eq_top_of_le_neg additionLawsExistIff h) family (leaf cover 5)
-    (s.cover transferCost lifts a _ _ (up 5) (leaf weights 4) (leaf base 4) three_step_transfer hDenomProp)
+    (s.cover transferCost lifts a _ _ (up 5) (leaf weights 4) (leaf base 4) hLevelBound18 hDenomProp)
 
 end ArithmeticCore.UniformExplicitBoundsForm

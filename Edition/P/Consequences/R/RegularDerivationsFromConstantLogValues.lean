@@ -61,8 +61,8 @@ end GenericFrameReduction
 
 open GenericFrameReduction in
 theorem regularity_of_determined_frame : GenericFrameReduction := by
-  intro hDetermined2 k _ _ r ι ρ hρ ω G hS hC K _ _ o ξ hg hΛ D hD b l
-  obtain ⟨Φ⟩ := hDetermined2 k r ι ρ hρ ω G hS hC K o ξ hg
+  intro hStep k _ _ r ι ρ hρ ω G hS hC K _ _ o ξ hg hΛ D hD b l
+  obtain ⟨Φ⟩ := hStep k r ι ρ hρ ω G hS hC K o ξ hg
   obtain ⟨a, ha⟩ := exists_coeffs_derivation_eq_sum_of_mem_range Φ D hD
   rw [ha]
   refine Subalgebra.sum_mem _ fun j _ => ?_

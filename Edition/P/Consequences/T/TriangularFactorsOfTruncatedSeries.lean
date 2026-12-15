@@ -38,14 +38,14 @@ private theorem admissible_triangular_coeff_bound (H : IsAdmissibleData t N₀ m
     {b : ZMod p} (h : IsSmallModularWitness ψ !![(a : ℤ), (b.val : ℤ); 0, (d : ℤ)]) :
     a ∈ Finset.Icc 1 m₀ ∧ d ∈ Finset.Icc 1 m₀ ∧ ¬(a = d ∧ p ∣ a ∧ b = 0) ∧
       N₀ / 50000 ≤ (24 * triangularCoeff c ψ a b d).toNat := by
-  obtain ⟨-, hm₀, imported_bound_spec⟩ := H
-  obtain ⟨-, -, -, -, -, -, hw, -⟩ := imported_bound_spec ψ hψ
-  obtain ⟨hNonzero, hDetAux4, hCases⟩ := h
-  rw [map_upper_triangular_lift] at hNonzero hCases
-  rw [Matrix.det_fin_two_of] at hDetAux4 hCases
-  simp only [mul_zero, sub_zero] at hDetAux4 hCases
+  obtain ⟨-, hm₀, hPsiData⟩ := H
+  obtain ⟨-, -, -, -, -, -, hw, -⟩ := hPsiData ψ hψ
+  obtain ⟨hPairingNeZero, hDet, hCases⟩ := h
+  rw [map_upper_triangular_lift] at hPairingNeZero hCases
+  rw [Matrix.det_fin_two_of] at hDet hCases
+  simp only [mul_zero, sub_zero] at hDet hCases
   have hpos : 0 < p := (Fact.out : p.Prime).pos
-  have hdet' : 0 < a * d := by exact_mod_cast hDetAux4
+  have hdet' : 0 < a * d := by exact_mod_cast hDet
   have ha : 1 ≤ a := Nat.pos_of_ne_zero (by rintro rfl; simp at hdet')
   have hd : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; simp at hdet')
   have hsq : (a * d) ^ 2 ≤ p ^ 3 := by
@@ -63,23 +63,23 @@ private theorem admissible_triangular_coeff_bound (H : IsAdmissibleData t N₀ m
   refine ⟨Finset.mem_Icc.2 ⟨ha, (Nat.le_mul_of_pos_right a hd).trans hm⟩,
     Finset.mem_Icc.2 ⟨hd, (Nat.le_mul_of_pos_left d ha).trans hm⟩, ?_, ?_⟩
   · rintro ⟨rfl, hpa, rfl⟩
-    apply hNonzero
+    apply hPairingNeZero
     have h0 : (a : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff a p).2 hpa
     ext i j; fin_cases i <;> fin_cases j <;> simp [upperTriangular, h0]
-  have hDet14 : ((a * d : ℕ) : ZMod p) = (upperTriangular (a : ℤ) b (d : ℤ)).det := by
+  have hCastMulEqDet : ((a * d : ℕ) : ZMod p) = (upperTriangular (a : ℤ) b (d : ℤ)).det := by
     simp [upperTriangular, Matrix.det_fin_two_of]
-  have hw' := (hw (a * d) (upperTriangular (a : ℤ) b (d : ℤ)) hdet' hm hDet14).1
+  have hw' := (hw (a * d) (upperTriangular (a : ℤ) b (d : ℤ)) hdet' hm hCastMulEqDet).1
   have hp : (0 : ℝ) < p := by exact_mod_cast hpos
-  have homogeneous_eq_span_variable_pow : 0 < √(p : ℝ) := Real.sqrt_pos.2 hp
+  have hSqrtPPos : 0 < √(p : ℝ) := Real.sqrt_pos.2 hp
   have hm0 : (0 : ℝ) ≤ ((a * d : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hLow4 : Real.exp (-(2 * π)) ≤ periodExponentialWeights ψ (upperTriangular (a : ℤ) b (d : ℤ)) (a * d) := by
+  have hExpLower : Real.exp (-(2 * π)) ≤ periodExponentialWeights ψ (upperTriangular (a : ℤ) b (d : ℤ)) (a * d) := by
     simp only [periodExponentialWeights]
-    rcases hCases with ⟨hStepError, h⟩ | ⟨hk, h⟩
+    rcases hCases with ⟨hKCondition, h⟩ | ⟨hk, h⟩
     · have hmp : ((a * d : ℕ) : ℝ) ^ 2 ≤ p := by exact_mod_cast h
       have hms : ((a * d : ℕ) : ℝ) ≤ √p := (Real.le_sqrt hm0 hp.le).2 hmp
       have hx : -(2 * π) ≤ -2 * π * ((a * d : ℕ) : ℝ) / √p := by
-        rw [le_div_iff₀ homogeneous_eq_span_variable_pow]; nlinarith [Real.pi_pos]
-      simp only [show traceAdjugatePairing (upperTriangular (a : ℤ) b (d : ℤ)) ψ = 0 from hStepError, ↓reduceIte]
+        rw [le_div_iff₀ hSqrtPPos]; nlinarith [Real.pi_pos]
+      simp only [show traceAdjugatePairing (upperTriangular (a : ℤ) b (d : ℤ)) ψ = 0 from hKCondition, ↓reduceIte]
       have h2 : (0 : ℝ) ≤ (if ∃ k : ZMod p, upperTriangular (a : ℤ) b (d : ℤ) = k • ψ then
           Real.exp (-2 * π * ((a * d : ℕ) : ℝ) / (p * √p)) else 0) := by
         split_ifs <;> positivity
@@ -87,10 +87,10 @@ private theorem admissible_triangular_coeff_bound (H : IsAdmissibleData t N₀ m
     · have hmp : ((a * d : ℕ) : ℝ) ^ 2 ≤ (p : ℝ) ^ 3 := by exact_mod_cast h
       have hq : (p * √(p : ℝ)) ^ 2 = (p : ℝ) ^ 3 := by
         rw [mul_pow, Real.sq_sqrt hp.le]; ring
-      have hqPos2 : 0 < (p : ℝ) * √p := mul_pos hp homogeneous_eq_span_variable_pow
+      have hPMulSqrtPos : 0 < (p : ℝ) * √p := mul_pos hp hSqrtPPos
       have hms : ((a * d : ℕ) : ℝ) ≤ p * √p := by nlinarith
       have hx : -(2 * π) ≤ -2 * π * ((a * d : ℕ) : ℝ) / (p * √p) := by
-        rw [le_div_iff₀ hqPos2]; nlinarith [Real.pi_pos]
+        rw [le_div_iff₀ hPMulSqrtPos]; nlinarith [Real.pi_pos]
       simp only [hk, ↓reduceIte]
       have h2 : (0 : ℝ) ≤ (if traceAdjugatePairing (upperTriangular (a : ℤ) b (d : ℤ)) ψ = 0 then
           Real.exp (-2 * π * ((a * d : ℕ) : ℝ) / √p) else 0) := by
@@ -102,13 +102,13 @@ private theorem admissible_triangular_coeff_bound (H : IsAdmissibleData t N₀ m
   have hL : triangularCoeff c ψ a b d = c ψ (-((a * d : ℕ) : ℤ)) (upperTriangular (a : ℤ) b (d : ℤ)) := by
     simp [triangularCoeff]
   have hN : (0 : ℝ) ≤ N₀ := Nat.cast_nonneg _
-  have h1 := mul_le_mul_of_nonneg_left hLow4 hN
+  have h1 := mul_le_mul_of_nonneg_left hExpLower hN
   have h2 := mul_le_mul_of_nonneg_left he hN
   have key : ((N₀ / 50000 : ℕ) : ℝ) ≤ ((24 * triangularCoeff c ψ a b d : ℤ) : ℝ) := by
     calc ((N₀ / 50000 : ℕ) : ℝ) ≤ (N₀ : ℝ) / 50000 := Nat.cast_div_le
       _ ≤ ((24 * triangularCoeff c ψ a b d : ℤ) : ℝ) := by
         rw [hL]; push_cast at hw' ⊢; linarith
-  have hKey7 : ((N₀ / 50000 : ℕ) : ℤ) ≤ 24 * triangularCoeff c ψ a b d := by
+  have hN0Le : ((N₀ / 50000 : ℕ) : ℤ) ≤ 24 * triangularCoeff c ψ a b d := by
     rw [← Int.cast_natCast] at key
     exact Int.cast_le.mp key
   omega
@@ -133,9 +133,9 @@ theorem IsAdmissibleData.truncated_series_factorization (H : IsAdmissibleData t 
     rw [hT]
     refine (Finset.prod_dvd_prod_of_dvd _ _ fun z hz => ?_).trans
       (Finset.prod_dvd_prod_of_subset _ _ _ fun z hz => ?_)
-    · obtain ⟨-, -, hnd, hExp⟩ := admissible_triangular_coeff_bound H hψ (hs z hz)
+    · obtain ⟨-, -, hnd, hZCondition⟩ := admissible_triangular_coeff_bound H hψ (hs z hz)
       simp only [g, hnd, ↓reduceIte]
-      exact pow_dvd_pow _ hExp
+      exact pow_dvd_pow _ hZCondition
     · obtain ⟨ha, hd, -, -⟩ := admissible_triangular_coeff_bound H hψ (hs z hz)
       exact Finset.mem_product.2 ⟨ha, Finset.mem_product.2 ⟨Finset.mem_univ _, hd⟩⟩
   obtain ⟨G, hG⟩ := hdvd

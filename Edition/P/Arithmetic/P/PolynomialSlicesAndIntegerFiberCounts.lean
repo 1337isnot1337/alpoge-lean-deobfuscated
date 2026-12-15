@@ -66,20 +66,20 @@ theorem card_le_of_no_close_triple (U : Finset ℤ) (M W : ℝ) (hW : 0 < W) (hM
     (U.card : ℝ) ≤ 2 * (M / W + 1) := by
   classical
   set q : ℤ → ℤ := fun u => ⌊(u : ℝ) / W⌋ with hq
-  have hApprox2 : ∀ x y : ℤ, q x = q y → |(x : ℝ) - y| < W := by
+  have hClose : ∀ x y : ℤ, q x = q y → |(x : ℝ) - y| < W := by
     intro x y h
     have := Int.abs_sub_lt_one_of_floor_eq_floor h
     rw [← sub_div, abs_div, abs_of_pos hW, div_lt_one hW] at this
     exact this
-  have hFiberSum : ∀ b ∈ U.image q, (U.filter (fun a => q a = b)).card ≤ 2 := by
+  have hFiberTwo : ∀ b ∈ U.image q, (U.filter (fun a => q a = b)).card ≤ 2 := by
     intro b _
     by_contra hc
     rw [not_le] at hc
     obtain ⟨x, hx, y, hy, z, hz, hxy, hxz, hyz⟩ := Finset.two_lt_card.1 hc
     simp only [Finset.mem_filter] at hx hy hz
-    exact h3 x hx.1 y hy.1 z hz.1 hxy hxz hyz (hApprox2 x y (hx.2.trans hy.2.symm))
-      (hApprox2 x z (hx.2.trans hz.2.symm)) (hApprox2 y z (hy.2.trans hz.2.symm))
-  have h1 := Finset.card_le_mul_card_image U 2 hFiberSum
+    exact h3 x hx.1 y hy.1 z hz.1 hxy hxz hyz (hClose x y (hx.2.trans hy.2.symm))
+      (hClose x z (hx.2.trans hz.2.symm)) (hClose y z (hy.2.trans hz.2.symm))
+  have h1 := Finset.card_le_mul_card_image U 2 hFiberTwo
   have hsub : U.image q ⊆ Finset.Icc 0 ⌊M / W⌋ := by
     intro b hb
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hb

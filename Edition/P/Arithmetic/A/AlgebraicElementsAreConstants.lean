@@ -31,8 +31,8 @@ theorem exists_poly_relation_nonzero_constant {x y : K} (hfin : FiniteDimensiona
   obtain ⟨q, hpq, hdvd⟩ :=
     exists_eq_pow_rootMultiplicity_mul_and_not_dvd (R := Algebra.adjoin k {x}) p hp0 0
   simp only [map_zero, sub_zero] at hpq hdvd
-  have hqPos2 : q.coeff 0 ≠ 0 := fun h => hdvd (X_dvd_iff.mpr h)
-  have hEvalY : aeval y q = 0 := by
+  have hCoeffZeroNe : q.coeff 0 ≠ 0 := fun h => hdvd (X_dvd_iff.mpr h)
+  have hAevalQZero : aeval y q = 0 := by
     rw [hpq, map_mul, map_pow, aeval_X] at hpy
     exact (mul_eq_zero.mp hpy).resolve_left (pow_ne_zero _ hy)
   have hlift : ∀ i, ∃ c : k[X], aeval x c = (q.coeff i : K) := by
@@ -45,12 +45,12 @@ theorem exists_poly_relation_nonzero_constant {x y : K} (hfin : FiniteDimensiona
   choose c hc using hlift
   refine ⟨q.natDegree + 1, c, Nat.succ_pos _, ?_, ?_⟩
   · intro h
-    apply hqPos2
+    apply hCoeffZeroNe
     apply Subtype.ext
     rw [← hc, h, map_zero]
     rfl
-  · rw [aeval_eq_sum_range] at hEvalY
-    rw [← hEvalY]
+  · rw [aeval_eq_sum_range] at hAevalQZero
+    rw [← hAevalQZero]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [hc]
     rfl

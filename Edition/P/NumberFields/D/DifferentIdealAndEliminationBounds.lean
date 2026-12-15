@@ -78,7 +78,7 @@ private theorem exists_bounded_different_element : ∃ δ : 𝓞 F, δ ∈ diffe
     have := Int.one_le_abs (discr_ne_zero F)
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast this
     linarith
-  have hNonzero : ((differentIdeal ℤ (𝓞 F) : Ideal (𝓞 F)) :
+  have hDifferentIdeal : ((differentIdeal ℤ (𝓞 F) : Ideal (𝓞 F)) :
       FractionalIdeal (nonZeroDivisors (𝓞 F)) F) ≠ 0 :=
     FractionalIdeal.coeIdeal_ne_zero.2 differentIdeal_ne_bot
   have hnorm : ((FractionalIdeal.absNorm
@@ -91,7 +91,7 @@ private theorem exists_bounded_different_element : ∃ δ : 𝓞 F, δ ∈ diffe
     unfold logRootDiscriminant
     rw [mul_div_cancel₀ _ hd.ne', Real.exp_log hD]
     exact le_of_eq (by simp [Nat.cast_natAbs])
-  obtain ⟨u, hu, hUnitBound⟩ := small_ideal_element_of_approximation F _ (fun _ => Real.exp (logRootDiscriminant F)) hNonzero
+  obtain ⟨u, hu, hUnitBound⟩ := small_ideal_element_of_approximation F _ (fun _ => Real.exp (logRootDiscriminant F)) hDifferentIdeal
     (fun _ => Real.exp_pos _) hnorm
   obtain ⟨δ, hδ, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   have hμ := two_le_ideal_approximation_constant F
@@ -245,7 +245,7 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
     calc D * bTotal ≤ Real.exp Λ * (B * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ)) :=
           mul_le_mul hD hBSumEq hTotalNonneg (Real.exp_pos _).le
       _ = B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ) := by rw [← hExpMulEq]; ring
-  have hUpperBound : N * (Real.exp r * ((D * bTotal + Real.exp (2 * Λ)) *
+  have hTermBound27 : N * (Real.exp r * ((D * bTotal + Real.exp (2 * Λ)) *
       (Real.exp (a * (40 * Λ)) * Real.exp (4 * r * a ^ 2)))) ≤
           B * Real.exp ((6 * a ^ 2 + 56 * a + 5) * Λ) := by
     have hle : N * (Real.exp r * ((D * bTotal + Real.exp (2 * Λ)) *
@@ -265,7 +265,7 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
         simp only [← Real.exp_add]; ring_nf
       rw [this]; ring
     exact hle.trans heq.le
-  have hsum := two _ _ _ hTermBound13 hUpperBound
+  have hsum := two _ _ _ hTermBound13 hTermBound27
   refine hsum.trans ?_
   rw [mul_comm]
   refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hB0
@@ -290,9 +290,9 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
       _ ≤ Real.exp Λ := Real.exp_le_exp.2 (by linarith [one_le_log_approximation_scale F])
   obtain ⟨δ, hMem, hEvalNe, hDeltaHeight, hDetInv⟩ := exists_bounded_different_element F
   have hHouseLe : house (δ : F) ≤ Real.exp Λ := hDeltaHeight.trans (Real.exp_le_exp.2 hScaleLe)
-  choose isChartPlace hChartLift2 hDegBound28 using hD F r s ℓ Λ δ hP hMem hHouseLe
+  choose liftPoly18 hChartLift2 hDegBound28 using hD F r s ℓ Λ δ hP hMem hHouseLe
   have hsurj : Function.Surjective (value2 s) := fun x => (hP.jacobianMatrix.lift x).imp fun c hc => hc.1
-  have hmem := hPow F r a s δ hEvalNe hsurj (fun i => ⟨isChartPlace i, hChartLift2 i⟩) P hPSpec
+  have hmem := hPow F r a s δ hEvalNe hsurj (fun i => ⟨liftPoly18 i, hChartLift2 i⟩) P hPSpec
   obtain ⟨κ, hSpan, hKappaSpec⟩ := hK F r s ℓ Λ hP
   have hEvalZero : ∀ j, aeval s (κ j) = 0 := fun j => by
     have h : κ j ∈ evaluationIdeal s := hSpan ▸ Ideal.subset_span ⟨j, rfl⟩
@@ -301,7 +301,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
   obtain ⟨q, hq⟩ := subst_taylor_ideal_pow_congr_sum s κ hEvalZero a P hmem
   have hDeltaPowNe : δ ^ a ≠ 0 := pow_ne_zero _ hEvalNe
   choose c hc using fun f => principal_ideal_approximation F (q f) (δ ^ a) hDeltaPowNe
-  obtain ⟨xr, hxr⟩ : ∃ xr : (Fin a → Fin (4 ^ r)) → 𝓞 F, ∀ f, xr f = q f - c f * δ ^ a :=
+  obtain ⟨remainder, hxr⟩ : ∃ remainder : (Fin a → Fin (4 ^ r)) → 𝓞 F, ∀ f, remainder f = q f - c f * δ ^ a :=
       ⟨_, fun _ => rfl⟩
   have hConstLe : idealApproximationConstant F ≤ Real.exp Λ := by
     refine le_trans ?_ (Real.exp_le_exp.2 hScaleLe)
@@ -309,7 +309,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     rw [Real.exp_add, Real.exp_log (by linarith [two_le_ideal_approximation_constant F])]
     have := Real.one_le_exp (fieldConstant_nonneg4 F)
     nlinarith [two_le_ideal_approximation_constant F]
-  have hRemHouse : ∀ f, house ((xr f : 𝓞 F) : F) ≤ Real.exp ((a + 1) * Λ) := by
+  have hRemHouse : ∀ f, house ((remainder f : 𝓞 F) : F) ≤ Real.exp ((a + 1) * Λ) := by
     intro f
     have hDeltaPowHouse : house (((δ ^ a : 𝓞 F)) : F) ≤ Real.exp (a * Λ) := by
       push_cast
@@ -332,35 +332,35 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     simp only [pow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
         mul_one] at h
     rwa [subst_taylor_hom_prod]
-  obtain ⟨baseMap, hEtaNonneg⟩ : ∃ η : MvPolynomial (Fin r) (𝓞 F), η = ∑ f,
+  obtain ⟨etaPoly, hEtaEq⟩ : ∃ η : MvPolynomial (Fin r) (𝓞 F), η = ∑ f,
       C (c f) * taylorExpansion s (∏ k, κ (f k)) :=
     ⟨_, rfl⟩
-  have hEtaOrder : congrBelowDegree a baseMap 0 := by
+  have hEtaOrder : congrBelowDegree a etaPoly 0 := by
     have h := congrBelowDegree.sum2 Finset.univ (fun f _ => congrBelowDegree.const_mul3 (c f) (hProdOrder f))
-    simpa [← hEtaNonneg] using h
+    simpa [← hEtaEq] using h
   have hsplit : (∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k))) =
-      ∑ f, C (xr f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * baseMap := by
-    rw [hEtaNonneg, Finset.mul_sum, ← Finset.sum_add_distrib]
+      ∑ f, C (remainder f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * etaPoly := by
+    rw [hEtaEq, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun f _ => ?_
     rw [hxr f]
     simp only [map_sub, map_mul]
     ring
   have hPOrder : congrBelowDegree (a + 1) (taylorExpansion s P)
-      (∑ f, C (xr f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * baseMap) :=
+      (∑ f, C (remainder f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * etaPoly) :=
     hsplit ▸ hq
   have hhom := congr_homogeneous_part_of_vanishing hEtaOrder
-  have hGenOrder : ∀ i, congrBelowDegree 1 (taylorExpansion s (isChartPlace i)) 0 := fun i => by
+  have hGenOrder : ∀ i, congrBelowDegree 1 (taylorExpansion s (liftPoly18 i)) 0 := fun i => by
     refine congrBelowDegree.trans' (congrBelowDegree.mono (hChartLift2 i) (by norm_num)) ?_
     intro μ hμ
     have : μ = 0 := by rwa [Nat.lt_one_iff, Finsupp.degree_eq_zero_iff] at hμ
     subst this
     simp [coeff_C_mul, coeff_X]
   have hPi : ∀ μ ∈ Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a,
-      congrBelowDegree (a + 1) (taylorExpansion s (∏ i, isChartPlace i ^ μ i)) (C (δ ^ a) * monomial μ 1) ∧
-      congrBelowDegree a (taylorExpansion s (∏ i, isChartPlace i ^ μ i)) 0 := by
+      congrBelowDegree (a + 1) (taylorExpansion s (∏ i, liftPoly18 i ^ μ i)) (C (δ ^ a) * monomial μ 1) ∧
+      congrBelowDegree a (taylorExpansion s (∏ i, liftPoly18 i ^ μ i)) 0 := by
     intro μ hμ
     rw [Finset.mem_finsuppAntidiag] at hμ
-    have h := congrBelowDegree.prod_pow2 Finset.univ (α := fun i => taylorExpansion s (isChartPlace i)) (β := fun i => C δ * X i)
+    have h := congrBelowDegree.prod_pow2 Finset.univ (α := fun i => taylorExpansion s (liftPoly18 i)) (β := fun i => C δ * X i)
       (fun i => μ i) (fun i _ => hChartLift2 i) (fun i _ => hGenOrder i)
     simp only [hμ.1] at h
     have e2 : (∏ i, (C δ * X i : MvPolynomial (Fin r) (𝓞 F)) ^ μ i) = C (δ ^ a) * monomial μ 1 := by
@@ -379,38 +379,38 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     obtain ⟨hxSpec, hcx, hw⟩ := hV F r s ℓ Λ hP x
     obtain ⟨Q, hQ, hQs⟩ := (hN F r 1 1 1 s ℓ _ 0 hs).2.2 hxSpec hw
     exact ⟨Q, hQ, hQs.trans hcx⟩
-  choose GoodParams hLiftBound11 hTaylorF using fun f => hlift (xr f)
-  choose Le hMain3 hTaylorMu using fun μ : Fin r →₀ ℕ => hlift (baseMap.coeff μ)
-  have hMulMem8 : ∀ (k k' : ℕ) (P P' : MvPolynomial (Fin r) ℤ) (B B' : ℝ), hasWeightedPolynomialBound ℓ k P B →
+  choose lift27 hLiftBound11 hTaylorF using fun f => hlift (remainder f)
+  choose Le hLeSpec hTaylorMu using fun μ : Fin r →₀ ℕ => hlift (etaPoly.coeff μ)
+  have hPolyBoundStep : ∀ (k k' : ℕ) (P P' : MvPolynomial (Fin r) ℤ) (B B' : ℝ), hasWeightedPolynomialBound ℓ k P B →
       hasWeightedPolynomialBound ℓ k' P' B' →
       hasWeightedPolynomialBound ℓ (k + k') (P * P') (Real.exp (k * r) * (B * B')) :=
     fun k k' P P' B B' => (hN F r k k' 0 s ℓ B B' hs).2.1 P P'
   have hProdBound : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (a * 2) (∏ k, κ (f k))
       (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)) := fun f => by
-    have h := hasWeightedPolynomialBound.prod_pow2 hMulMem8 Finset.univ (fun k => κ (f k)) (fun _ => 1) (k := 2)
+    have h := hasWeightedPolynomialBound.prod_pow2 hPolyBoundStep Finset.univ (fun k => κ (f k)) (fun _ => 1) (k := 2)
       (Real.exp_pos _).le (fun k _ => hKappaSpec (f k))
     simp only [pow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
         mul_one] at h
     convert h using 2
-  refine ⟨∑ f, GoodParams f * ∏ k, κ (f k) +
-    ∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, Le μ * ∏ i, isChartPlace i ^ μ i, ?_, ?_⟩
-  · have h1 : congrBelowDegree (a + 1) (taylorExpansion s (∑ f, GoodParams f * ∏ k, κ (f k)))
-        (∑ f, C (xr f) * taylorExpansion s (∏ k, κ (f k))) := by
+  refine ⟨∑ f, lift27 f * ∏ k, κ (f k) +
+    ∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, Le μ * ∏ i, liftPoly18 i ^ μ i, ?_, ?_⟩
+  · have h1 : congrBelowDegree (a + 1) (taylorExpansion s (∑ f, lift27 f * ∏ k, κ (f k)))
+        (∑ f, C (remainder f) * taylorExpansion s (∏ k, κ (f k))) := by
       rw [subst_taylor_sum]
       refine congrBelowDegree.sum2 _ fun f _ => ?_
       rw [subst_taylor_hom_mul]
-      have h := congrBelowDegree.mul (m := 0) (k := a) (α := taylorExpansion s (GoodParams f)) (β := C (xr f))
-        (by simpa [hTaylorF f] using subst_taylor_congr_constant s (GoodParams f))
+      have h := congrBelowDegree.mul (m := 0) (k := a) (α := taylorExpansion s (lift27 f)) (β := C (remainder f))
+        (by simpa [hTaylorF f] using subst_taylor_congr_constant s (lift27 f))
             (fun μ hμ => absurd hμ (Nat.not_lt_zero _))
         (fun _ _ => rfl) (hProdOrder f)
       rwa [zero_add] at h
     have h2 : congrBelowDegree (a + 1) (taylorExpansion s (∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, Le μ * ∏ i,
-        isChartPlace i ^ μ i))
-        (C (δ ^ a) * ∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, monomial μ (baseMap.coeff μ)) := by
+        liftPoly18 i ^ μ i))
+        (C (δ ^ a) * ∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, monomial μ (etaPoly.coeff μ)) := by
       rw [subst_taylor_sum, Finset.mul_sum]
       refine congrBelowDegree.sum2 _ fun μ hμ => ?_
       rw [subst_taylor_hom_mul]
-      have h := congrBelowDegree.mul (m := 0) (k := a) (α := taylorExpansion s (Le μ)) (β := C (baseMap.coeff μ))
+      have h := congrBelowDegree.mul (m := 0) (k := a) (α := taylorExpansion s (Le μ)) (β := C (etaPoly.coeff μ))
         (by simpa [hTaylorMu μ] using subst_taylor_congr_constant s (Le μ))
             (fun μ hμ => absurd hμ (Nat.not_lt_zero _))
         (hPi μ hμ).1 (hPi μ hμ).2
@@ -421,35 +421,35 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     have h4 := congrBelowDegree.add h1 (congrBelowDegree.trans' h2 h3)
     rw [← subst_taylor_hom_add] at h4
     exact congrBelowDegree.trans' h4 (congrBelowDegree.symm' hPOrder)
-  · have hTermBound13 : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (4 * a + 1) (GoodParams f * ∏ k, κ (f k))
+  · have hTermBound13 : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (4 * a + 1) (lift27 f * ∏ k, κ (f k))
         (Real.exp r * ((8 * (finrank ℚ F : ℝ) ^ 2 * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ)) *
           (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := fun f => by
-      have h := hMulMem8 1 (a * 2) _ _ _ _ (hLiftBound11 f) (hProdBound f)
+      have h := hPolyBoundStep 1 (a * 2) _ _ _ _ (hLiftBound11 f) (hProdBound f)
       refine hasWeightedPolynomialBound.mono h (by omega) ?_
       rw [Nat.cast_one, one_mul]
       gcongr
       exact hRemHouse f
     have hS1 := hasWeightedPolynomialBound.sum2 Finset.univ (fun f _ => hTermBound13 f)
     have hCoeffBound : ∀ μ ∈ Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a,
-        house ((baseMap.coeff μ : 𝓞 F) : F) ≤ B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
+        house ((etaPoly.coeff μ : 𝓞 F) : F) ≤ B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
           (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := by
       intro μ hμ
       have hDegree2 : μ.degree = a := by
         rw [Finset.mem_finsuppAntidiag] at hμ; rw [Finsupp.degree_eq_sum]; exact hμ.1
       have hc := hPOrder μ (by omega)
       have hc' : (taylorExpansion s P).coeff μ =
-          ∑ f, xr f * (taylorExpansion s (∏ k, κ (f k))).coeff μ + δ ^ a * baseMap.coeff μ := by
+          ∑ f, remainder f * (taylorExpansion s (∏ k, κ (f k))).coeff μ + δ ^ a * etaPoly.coeff μ := by
         rw [hc, show ∀ p q : MvPolynomial (Fin r) (𝓞 F), (p + q).coeff μ =
             p.coeff μ + q.coeff μ from
           fun p q => by simp, coeff_sum, coeff_C_mul]
         simp only [coeff_C_mul]
       have hDeltaNe : (δ : F) ≠ 0 := by exact_mod_cast hEvalNe
-      have he : ((baseMap.coeff μ : 𝓞 F) : F) = ((δ : F)⁻¹) ^ a *
-          (((taylorExpansion s P).coeff μ : F) + (-1 : ℤ) * ∑ f, ((xr f : 𝓞 F) : F) *
+      have he : ((etaPoly.coeff μ : 𝓞 F) : F) = ((δ : F)⁻¹) ^ a *
+          (((taylorExpansion s P).coeff μ : F) + (-1 : ℤ) * ∑ f, ((remainder f : 𝓞 F) : F) *
             (((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F) : F)) := by
         have hinv : (δ : F) ^ a * ((δ : F)⁻¹) ^ a = 1 := by
           rw [← mul_pow, mul_inv_cancel₀ hDeltaNe, one_pow]
-        rw [hc']; push_cast; linear_combination (-((baseMap.coeff μ : 𝓞 F) : F)) * hinv
+        rw [hc']; push_cast; linear_combination (-((etaPoly.coeff μ : 𝓞 F) : F)) * hinv
       have hA : house (((taylorExpansion s P).coeff μ : 𝓞 F) : F) ≤ B := by
         have h := hle μ (by omega)
         refine le_trans ?_ h
@@ -462,7 +462,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
         push_cast at h
         refine le_trans ?_ h
         exact le_mul_of_one_le_right (house_nonneg _) (Real.one_le_exp (by positivity))
-      have hS : house (∑ f, ((xr f : 𝓞 F) : F) *
+      have hS : house (∑ f, ((remainder f : 𝓞 F) : F) *
           (((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F) : F)) ≤
           (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
             (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := by
@@ -476,11 +476,11 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
         rw [← pow_mul]
       rw [he]
       calc house (((δ : F)⁻¹) ^ a * (((taylorExpansion s P).coeff μ : F) + (-1 : ℤ) * ∑ f,
-            ((xr f : 𝓞 F) : F) *
+            ((remainder f : 𝓞 F) : F) *
             (((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F) : F)))
           ≤ house ((δ : F)⁻¹) ^ a * (house (((taylorExpansion s P).coeff μ : 𝓞 F) : F) + house
               (((-1 : ℤ) : F)) *
-            house (∑ f, ((xr f : 𝓞 F) : F) *
+            house (∑ f, ((remainder f : 𝓞 F) : F) *
                 (((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F) : F))) := by
             refine (house_mul_le _ _).trans ?_
             rw [← house_pow]
@@ -494,22 +494,22 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
             exact mul_le_mul (pow_le_pow_left₀ (house_nonneg _) hDetInv a) (by linarith [hA, hS])
               (add_nonneg (house_nonneg _) (house_nonneg _)) (by positivity)
         _ = _ := by ring
-    have hUpperBound : ∀ μ ∈ Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a,
-        hasWeightedPolynomialBound ℓ (4 * a + 1) (Le μ * ∏ i, isChartPlace i ^ μ i)
+    have hTermBound27 : ∀ μ ∈ Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a,
+        hasWeightedPolynomialBound ℓ (4 * a + 1) (Le μ * ∏ i, liftPoly18 i ^ μ i)
         (Real.exp r * ((8 * (finrank ℚ F : ℝ) ^ 2 *
             (B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
           (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2))))) +
           Real.exp (2 * Λ)) * (Real.exp (40 * Λ) ^ a * Real.exp (4 * r * a ^ 2)))) := fun μ hμ => by
       have hsum : ∑ i, μ i = a := (Finset.mem_finsuppAntidiag.1 hμ).1
-      have hSumBound := hasWeightedPolynomialBound.prod_pow2 hMulMem8 Finset.univ isChartPlace (fun i => μ i) (k := 4) (Real.exp_pos _).le
+      have hSumBound := hasWeightedPolynomialBound.prod_pow2 hPolyBoundStep Finset.univ liftPoly18 (fun i => μ i) (k := 4) (Real.exp_pos _).le
         (fun i _ => hDegBound28 i)
       simp only [hsum, Nat.cast_ofNat] at hSumBound
-      have h := hMulMem8 1 (a * 4) _ _ _ _ (hMain3 μ) hSumBound
+      have h := hPolyBoundStep 1 (a * 4) _ _ _ _ (hLeSpec μ) hSumBound
       refine hasWeightedPolynomialBound.mono h (by omega) ?_
       rw [Nat.cast_one, one_mul]
       gcongr
       exact hCoeffBound μ hμ
-    have hAddBound := hasWeightedPolynomialBound.add hS1 (hasWeightedPolynomialBound.sum2 _ hUpperBound)
+    have hAddBound := hasWeightedPolynomialBound.add hS1 (hasWeightedPolynomialBound.sum2 _ hTermBound27)
     refine hasWeightedPolynomialBound.mono hAddBound le_rfl ?_
     rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
         Fintype.card_fin,

@@ -31,7 +31,7 @@ theorem PrincipalPartExtensionData.exists_extension_mod_supported_error {π : ι
     · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 c
       exact ⟨_, g.pole x hx j, fun x' hx' h => by rw [g.inj hx hx' h]⟩
     · exact (g.all β j).imp fun f hf => ⟨hf, fun x hx h => absurd (h ▸ Finset.mem_image_of_mem π hx) c⟩
-  choose ε hAvgFirst epsSmall using this
+  choose ε hEpsPos6 hStage15 using this
   have sec : ∀ v : B × ℕ →₀ k, ∃ f, ∀ y : B × ℕ, Y.coordinateForm f y = if y.2 = 0 then 0 else v y := fun v => by
     induction v using Finsupp.induction_linear with
     | zero => exact ⟨0, by simp⟩
@@ -42,7 +42,7 @@ theorem PrincipalPartExtensionData.exists_extension_mod_supported_error {π : ι
     | single x a =>
       obtain ⟨β, _ | j⟩ := x
       · exact ⟨0, fun y => by by_cases c : y.2 = 0 <;> simp [c, Prod.ext_iff]⟩
-      · exact ⟨a • ε β j, fun y => by by_cases c : y.2 = 0 <;> simp [hAvgFirst, c, Finsupp.single_apply, Prod.ext_iff]⟩
+      · exact ⟨a • ε β j, fun y => by by_cases c : y.2 = 0 <;> simp [hEpsPos6, c, Finsupp.single_apply, Prod.ext_iff]⟩
   have : ∀ β, ∃ f, Y.coordinateForm f - Finsupp.single (β, 0) 1 ∈
       Finsupp.supported k k (↑(D.image π ×ˢ {0}) : Set (B × ℕ)) := fun β => by
     obtain ⟨f, hf⟩ := g.approx (Finsupp.single (β, 0) 1)
@@ -52,18 +52,18 @@ theorem PrincipalPartExtensionData.exists_extension_mod_supported_error {π : ι
     · simp [hf', c, hf y fun h => hy (Finset.mem_coe.2 (Finset.mem_product.2 ⟨h, by simp [c]⟩))]
     · simp [hf', c, Prod.ext_iff]
   choose η hη using this
-  refine ⟨fun y => y.2.casesOn (η y.1) (ε y.1), hAvgFirst, fun x hx j => epsSmall _ j x hx rfl, ?_⟩
+  refine ⟨fun y => y.2.casesOn (η y.1) (ε y.1), hEpsPos6, fun x hx j => hStage15 _ j x hx rfl, ?_⟩
   rintro ⟨β, _ | j⟩
-  exacts [hη β, by simp [hAvgFirst]]
+  exacts [hη β, by simp [hEpsPos6]]
 
-theorem exists_section_of_trace (fl : FiniteRankTraceAxioms) (shiftedVertexProduct : LaurentCoordinateAxioms) {π : ι → B} {D : Finset ι} {e : ι → ℕ → A} {q : Fin r → A}
+theorem exists_section_of_trace (fl : FiniteRankTraceAxioms) (hLaurentCoord : LaurentCoordinateAxioms) {π : ι → B} {D : Finset ι} {e : ι → ℕ → A} {q : Fin r → A}
     (g : PrincipalPartExtensionData Y π D e q) {T : End k A} {α : B → ℤ → k} {N : ℕ} {τ : k} (h : Y.LocalCompatibility 1 T α)
     (hα : ∀ β i, i < (if β ∈ D.image π then 1 - (N : ℤ) else 0) → α β i = 0)
     (hτ : IsTraceDecomposition (fun x i => Y.c (π x) i) T 1 (fun x => α (π x) 1) D N e q τ) : ∃ s, IsAlmostInverse Y.coordinateForm s ∧ Y.localContribution2 s T = τ := by
-  obtain ⟨ε, hAvgFirst, epsSmall, hEpsAux5⟩ := g.exists_extension_mod_supported_error
+  obtain ⟨ε, hEpsPos6, hStage15, hgSpec⟩ := g.exists_extension_mod_supported_error
   obtain ⟨D', N', hb⟩ := h.hExistsBound6
   obtain ⟨m, hm, rfl⟩ := hτ
-  obtain ⟨low, -, hExistsBound6⟩ := shiftedVertexProduct k A B Y
+  obtain ⟨low, -, hExistsBound6⟩ := hLaurentCoord k A B Y
   have res : ∀ β f, Y.coordinateForm (T f) (β, 0) = 0 := fun β f => by
     obtain ⟨i, hi⟩ := low β f
     rw [Scheme2.polarPart_apply, hb.coeff_apply_eq_sum_ico hi (lt_add_one _)]
@@ -82,19 +82,19 @@ theorem exists_section_of_trace (fl : FiniteRankTraceAxioms) (shiftedVertexProdu
       omega
     · omega
   let s : (B × ℕ →₀ k) →ₗ[k] A := Finsupp.linearCombination k ε
-  have hOrderAux : ∀ (W : Submodule k (B × ℕ →₀ k)) v, (∀ y ∈ v.support, Y.coordinateForm (ε y) - Finsupp.single y 1 ∈ W) →
-      Y.coordinateForm (s v) - v ∈ W := fun W v hWitness => by
+  have hSpanMem : ∀ (W : Submodule k (B × ℕ →₀ k)) v, (∀ y ∈ v.support, Y.coordinateForm (ε y) - Finsupp.single y 1 ∈ W) →
+      Y.coordinateForm (s v) - v ∈ W := fun W v hSupMem => by
     rw [show Y.coordinateForm (s v) - v = (Y.coordinateForm ∘ₗ s - .id : End k _) (v.sum Finsupp.single) by simp, map_finsuppSum]
     refine W.sum_mem fun y hy => ?_
     simp only []
     rw [← Finsupp.smul_single_one, map_smul]
-    exact W.smul_mem _ (by simpa [s] using hWitness y hy)
+    exact W.smul_mem _ (by simpa [s] using hSupMem y hy)
   have fU : Module.Finite k (Finsupp.supported k k (↑(D.image π ×ˢ {0}) : Set (B × ℕ))) :=
     .equiv (Finsupp.supportedEquivFinsupp _).symm
   have p1 : IsFiniteRank2 (.id - Y.coordinateForm ∘ₗ s) := Submodule.finiteDimensional_of_le
     (S₂ := Finsupp.supported k k (↑(D.image π ×ˢ {0}) : Set (B × ℕ))) (by
     rintro _ ⟨v, rfl⟩
-    simpa using neg_mem (hOrderAux _ v fun y _ => hEpsAux5 y))
+    simpa using neg_mem (hSpanMem _ v fun y _ => hgSpec y))
   have p2 : IsFiniteRank2 (.id - s ∘ₗ Y.coordinateForm) := by
     refine Module.Finite.iff_fg.2 (Submodule.fg_of_fg_map_of_fg_inf_ker Y.coordinateForm ?_ ?_)
     · rw [← LinearMap.range_comp, show Y.coordinateForm ∘ₗ (.id - s ∘ₗ Y.coordinateForm) = (.id - Y.coordinateForm ∘ₗ s) ∘ₗ Y.coordinateForm by ext; simp]
@@ -102,15 +102,15 @@ theorem exists_section_of_trace (fl : FiniteRankTraceAxioms) (shiftedVertexProdu
     · have := Module.Finite.span_of_finite k (Set.finite_range q)
       exact Module.Finite.iff_fg.1 (Submodule.finiteDimensional_of_le fun f hf => g.low f hf.2)
   have e1 := ((fl k A A).2.2.2.2.1 r q m ((.id - s ∘ₗ Y.coordinateForm) ∘ₗ T) g.free (fun f => g.low _ (by
-    have := hOrderAux ⊥ (Y.coordinateForm (T f)) fun y hy => by
+    have := hSpanMem ⊥ (Y.coordinateForm (T f)) fun y hy => by
       rcases y with ⟨β, _ | j⟩
-      exacts [absurd (res β f) (Finsupp.mem_support_iff.1 hy), by simp [hAvgFirst]]
+      exacts [absurd (res β f) (Finsupp.mem_support_iff.1 hy), by simp [hEpsPos6]]
     simpa using neg_mem this)) fun i => by
       have a1 : ∀ x ∈ D, ∀ j, Y.c (π x) (negativeSucc j) (T (q i)) • e x j = s (Y.coordinateForm (Y.c (π x) (negativeSucc j) (T (q i)) • e x j)) ∧
           ∀ β, Y.coordinateForm (Y.c (π x) (negativeSucc j) (T (q i)) • e x j) (β, 0) = 0 := fun x hx j => by
         rcases j with _ | j
         · simp [show Y.c _ (negativeSucc 0) _ = 0 from res (π x) (q i)]
-        · simp [g.pole x hx, s, epsSmall x hx]
+        · simp [g.pole x hx, s, hStage15 x hx]
       have a2 : Y.coordinateForm (∑ j, m i j • q j) = 0 := Finsupp.ext fun y => by
         rcases y with ⟨β, _ | j⟩
         · have := res β (q i)
@@ -133,18 +133,18 @@ theorem exists_section_of_trace (fl : FiniteRankTraceAxioms) (shiftedVertexProdu
       rw [Finsupp.supported_eq_span_single, Submodule.span_le]
       rintro _ ⟨x, hx, rfl⟩
       exact Finsupp.notMem_support_iff.1 fun h => c.2 (Finset.mem_biUnion.2 ⟨x, hx, h⟩)
-    simpa [out y c.1] using this (hOrderAux _ v fun y _ => hEpsAux5 y)).2
+    simpa [out y c.1] using this (hSpanMem _ v fun y _ => hgSpec y)).2
   have one : ∀ y, Y.blockDiagonalEndomorphism T (.single y 1) y = α y.1 1 * ((negativeSucc y.2 + 1 : ℤ) : k) := fun y => by
     rw [Scheme2.blockDiagonalEndomorphism, Finsupp.linearCombination_single, one_smul, Finsupp.filter_apply, if_pos rfl]
     simpa [Scheme2.m, Scheme2.polarPart_apply] using h.entry y.1 (negativeSucc y.2) (negativeSucc y.2)
   refine ⟨s, ⟨p2, p1⟩, ?_⟩
   rw [Scheme2.localContribution2, tateTrace, e1, e2, ← Finset.sum_subset Finset.subset_union_left fun y _ hy => by
     rcases y with ⟨β, _ | j⟩
-    exacts [by simp [res, one, negativeSucc], by simp [s, out _ hy, hAvgFirst]], Finset.sum_product, Finset.sum_image g.inj]
+    exacts [by simp [res, one, negativeSucc], by simp [s, out _ hy, hEpsPos6]], Finset.sum_product, Finset.sum_image g.inj]
   refine congrArg _ (Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun j _ => ?_)
   rcases j with _ | j
   · simp [res, one, show Y.c _ (negativeSucc 0) _ = 0 from res (π x) (e x 0)]
-  · simp [s, one, epsSmall x hx, Scheme2.polarPart_apply]
+  · simp [s, one, hStage15 x hx, Scheme2.polarPart_apply]
 
 theorem twelve_trace_eq_splice_sum (fl : FiniteRankTraceAxioms) (hb : LaurentCoordinateAxioms) (hc : ChartFormsDifferByUnit) (hw : TauCommutatorFormula) {π : ι → B} {D : Finset ι}
     {e : ι → ℕ → A} {q : Fin r → A} (g : PrincipalPartExtensionData Y π D e q) {T T₀ T₁ T₂ : End k A} {α α₀ α₁ α₂ : B → ℤ → k} {N : ℕ}
@@ -164,10 +164,10 @@ theorem twelve_trace_eq_splice_sum (fl : FiniteRankTraceAxioms) (hb : LaurentCoo
   have e2 := (hc k A B Y s _ _ _ _ hs (((hb k A B Y).2.2 _ _ _ (up b₀ (fun x hx => by simp [hx]) (by omega))).2.1 _
     (up b₂ (fun x hx => by simp [hx]) (by omega)))
     (((hb k A B Y).2.2 _ _ _ c).2.1 _ (up b₁ (fun x hx => by simp [hx]) (by omega)))).1
-  have e3 := hw k A B Y s 1 _ _ _ _ hs h₀ h₂
-  have hEstimate12 := hw k A B Y s 1 _ _ _ _ hs h h₁
+  have hW0 := hw k A B Y s 1 _ _ _ _ hs h₀ h₂
+  have hW1 := hw k A B Y s 1 _ _ _ _ hs h h₁
   rw [← hT, e1] at e2
-  rw [show mumfordCoeff 1 = 1 from rfl, Int.cast_one] at e3 hEstimate12
-  linear_combination 6 * e2 + e3 + hEstimate12
+  rw [show mumfordCoeff 1 = 1 from rfl, Int.cast_one] at hW0 hW1
+  linear_combination 6 * e2 + hW0 + hW1
 
 end ArithmeticCore.ValuedFunctionFields.Assembly6

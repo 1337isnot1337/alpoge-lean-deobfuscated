@@ -350,10 +350,10 @@ open ArithmeticCore.NumberFields
 
 theorem two_coordinate_compat_of_estimates (importedIteratedJumpAckermannBound : IntegralRowLevelCompatibility) (levels : CrossLevelGradingReduction)
     (comm : CrossLevelOppositeCompatibility)
-    (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) (preliminary_hypotheses : StandardPairCompatibilityReduction)
+    (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) (hStandardInput : StandardPairCompatibilityReduction)
     (standard : TwoCoordinateRowReduction)
     (move : ColumnTorusRenaming) (coordinate_filtration_renaming : CoordinateFiltrationRenaming) : TwoCoordinateLevelCompatibility :=
-  fun lim => standard (preliminary_hypotheses lim importedIteratedJumpAckermannBound (levels move coordinate_filtration_renaming) (cross_level_torus_approx_of_bounds comm eval_pairing_cancels agreeOn))
+  fun lim => standard (hStandardInput lim importedIteratedJumpAckermannBound (levels move coordinate_filtration_renaming) (cross_level_torus_approx_of_bounds comm eval_pairing_cancels agreeOn))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 

@@ -68,16 +68,16 @@ def EffectivePolynomialZeroCounts : Prop :=
 
 open scoped Classical in
 def EffectiveFiberSieveBound : Prop :=
-  ∀ (n : ℕ) (R : MvPolynomial (Fin n) ℤ) (G : MvPolynomial (Fin (n + 1)) ℤ) (E HasTranslationFactorizations e : ℕ),
-    R ≠ 0 → DegreeHeightBound E HasTranslationFactorizations R → G.totalDegree ≤ e → ∀ a z : ℕ, 1 ≤ z → ∀ X : ℝ,
-      (fiberSieveThreshold n E HasTranslationFactorizations a z : ℝ) ≤ X → ∀ lo hi : Fin (n + 1) → ℤ,
+  ∀ (n : ℕ) (R : MvPolynomial (Fin n) ℤ) (G : MvPolynomial (Fin (n + 1)) ℤ) (E baseConst11 e : ℕ),
+    R ≠ 0 → DegreeHeightBound E baseConst11 R → G.totalDegree ≤ e → ∀ a z : ℕ, 1 ≤ z → ∀ X : ℝ,
+      (fiberSieveThreshold n E baseConst11 a z : ℝ) ≤ X → ∀ lo hi : Fin (n + 1) → ℤ,
         IsAdmissibleBox2 X (1 / ((a : ℝ) + 1)) lo hi →
           (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧
               (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) R ∧
               (∃ j, ¬ (p : ℤ) ∣
                 MvPolynomial.eval (Fin.tail x) ((MvPolynomial.finSuccEquiv ℤ n G).coeff j)) ∧
               (p : ℤ) ∣ MvPolynomial.eval x G} : ℝ) ≤
-            fiberSieveConstant n E HasTranslationFactorizations e a / z * #(Icc lo hi)
+            fiberSieveConstant n E baseConst11 e a / z * #(Icc lo hi)
 
 def FiberSieveFromZeroCounts : Prop := EffectivePolynomialZeroCounts → EffectiveFiberSieveBound
 

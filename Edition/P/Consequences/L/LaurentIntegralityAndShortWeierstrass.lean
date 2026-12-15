@@ -137,10 +137,10 @@ lemma IsPowerSeriesConst.orderAtLeast_zero2 {a : LaurentSeries K} {c : K} (h : I
 
 lemma isPowerSeriesConst_of_orderAtLeast_zero {a : LaurentSeries K} (h : OrderAtLeast2 0 a) :
     IsPowerSeriesConst a (a.coeff 0) := by
-  have hWitness : Valued.v a ≤ WithZero.exp (-(0 : ℤ)) :=
+  have hValLe : Valued.v a ≤ WithZero.exp (-(0 : ℤ)) :=
     (LaurentSeries.valuation_le_iff_coeff_lt_eq_zero K).2 fun n hn => h.coeff_eq_zero_of_lt hn
-  rw [neg_zero, WithZero.exp_zero] at hWitness
-  obtain ⟨F, hF⟩ := (LaurentSeries.val_le_one_iff_eq_coe K a).1 hWitness
+  rw [neg_zero, WithZero.exp_zero] at hValLe
+  obtain ⟨F, hF⟩ := (LaurentSeries.val_le_one_iff_eq_coe K a).1 hValLe
   refine ⟨F, hF, ?_⟩
   rw [← hF, PowerSeries.coeff_coe]
   simp
@@ -163,22 +163,22 @@ lemma IsPowerSeriesConst.orderAtLeast_one {a : LaurentSeries K} (h : IsPowerSeri
   · exact h.coeff
 
 lemma not_integral_sq_quot_sub {n d s : LaurentSeries K} {c e : K}
-    (unmatchedRankBits : IsPowerSeriesConst n c) (hc : c ≠ 0) (gatherAt : IsPowerSeriesConst d 0) (hd : d ≠ 0)
-    (project2 : IsPowerSeriesConst s e) : ¬ OrderAtLeast2 0 ((n / d) ^ 2 - s) := by
+    (hnConst : IsPowerSeriesConst n c) (hc : c ≠ 0) (hdConst : IsPowerSeriesConst d 0) (hd : d ≠ 0)
+    (hsConst : IsPowerSeriesConst s e) : ¬ OrderAtLeast2 0 ((n / d) ^ 2 - s) := by
   obtain ⟨o, ho⟩ := exists_orderTop_eq hd
-  have hoLeOne : 1 ≤ o := by
-    have := gatherAt.orderAtLeast_one
+  have hOneLe : 1 ≤ o := by
+    have := hdConst.orderAtLeast_one
     unfold OrderAtLeast2 at this
     rw [ho] at this
     exact_mod_cast this
   have hn : n.orderTop = ((0 : ℤ) : WithTop ℤ) :=
-    orderTop_eq_of_orderAtLeast unmatchedRankBits.orderAtLeast_zero2 (by rw [unmatchedRankBits.coeff]; exact hc)
+    orderTop_eq_of_orderAtLeast hnConst.orderAtLeast_zero2 (by rw [hnConst.coeff]; exact hc)
   have hq : ((n / d) ^ 2).orderTop = ((-(2 * o) : ℤ) : WithTop ℤ) := by
     rw [sq, div_eq_mul_inv, HahnSeries.orderTop_mul, HahnSeries.orderTop_mul, hn,
       orderTop_inv ho, ← WithTop.coe_add, ← WithTop.coe_add, WithTop.coe_inj]
     ring
   have hcoeff : ((n / d) ^ 2 - s).coeff (-(2 * o)) ≠ 0 := by
-    rw [HahnSeries.coeff_sub, project2.orderAtLeast_zero2.coeff_eq_zero_of_lt (by omega), sub_zero]
+    rw [HahnSeries.coeff_sub, hsConst.orderAtLeast_zero2.coeff_eq_zero_of_lt (by omega), sub_zero]
     exact HahnSeries.coeff_orderTop_ne hq
   exact not_orderAtLeast_of_coeff_ne_zero hcoeff (by omega)
 

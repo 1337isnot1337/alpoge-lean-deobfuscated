@@ -112,11 +112,11 @@ theorem log_deriv_map_eq_sum_basis (i : K₀ →ₐ[S.E] K₂) {n : ℕ} {t : Fi
     S.logDerivative D (S.G.map S.homogeneous (i.restrictScalars S.k) P) a =
       ∑ m, D (i (t m)) * i (S.logDerivative (v m) P a) := by
   obtain ⟨o, x, ho, hx⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous P
-  have hSup2 : S.ω.InChart2 o fun l => (i.restrictScalars S.k) (x l) :=
+  have hRestrict : S.ω.InChart2 o fun l => (i.restrictScalars S.k) (x l) :=
     ⟨ho.1, show i (x o) = 1 by rw [ho.2.1, map_one], fun j => by
       rw [SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4, ho.2.2 j, map_zero]⟩
   simp only [ProductCompatibility.logDerivative]
-  rw [S.G.sum_term_eq_triple_form S.homogeneous a _ (S.G.map_has_coords S.homogeneous _ hx) hSup2]
+  rw [S.G.sum_term_eq_triple_form S.homogeneous a _ (S.G.map_has_coords S.homogeneous _ hx) hRestrict]
   have hv' : ∀ m, S.G.tripleForm S.homogeneous a ((v m).restrictScalars S.k) P =
       S.ω.value2 a o x ((v m).restrictScalars S.k) := fun m => S.G.sum_term_eq_triple_form S.homogeneous a _ hx ho
   simp only [hv', importedLogForms.value2, Derivation.restrictScalars_apply, SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4,
@@ -151,30 +151,30 @@ theorem dual_eq_zero_of_support (Y : S.G.RationalPoint2 K) (hYLe3 : S.UsesStepsO
   obtain ⟨o, ζ, ho, hζ, htop⟩ := hDataZ
   obtain ⟨n, t, ht⟩ := FieldDerivations.exists_finite_transcendence_basis (E := S.E) (C := K₀) (K := K₀) htop
   obtain ⟨bv, hbv⟩ := FieldDerivations.exists_dual_derivation_basis2 (E := S.E) (C := K₀) (K := K₀) ht
-  obtain ⟨one_le_mul_N, p, e, lam, -, hNe, hLamBound⟩ := S.exists_derivation_value_basis Y
+  obtain ⟨hFirstProp, p, e, lam, -, hNe, hLamSpec⟩ := S.exists_derivation_value_basis Y
   have he : ∀ j, ∃ D' : Derivation S.E K K, S.logDerivative D' Y = fun a => algebraMap S.E K (e j a) :=
     fun j => (hNe (e j)).2 (Submodule.subset_span ⟨j, rfl⟩)
-  have hLamAux4 : ∀ k (w : Fin S.ω.g → S.E),
+  have hLamSum : ∀ k (w : Fin S.ω.g → S.E),
       (∃ D' : Derivation S.E K K, S.logDerivative D' Y = fun a => algebraMap S.E K (w a)) → ∑ a, lam k a * w a = 0 := by
     intro k w hw
-    have h1 := (hLamBound S.E w).2 (by simpa using (hNe w).1 hw) k
+    have h1 := (hLamSpec S.E w).2 (by simpa using (hNe w).1 hw) k
     simpa [smul_eq_mul] using h1
-  have hY' : ∀ alpha2 : Fin S.ω.g → S.E, (∀ w : Fin S.ω.g → S.E,
-      (∃ D' : Derivation S.E K K, S.logDerivative D' Y = fun a => algebraMap S.E K (w a)) → ∑ a, alpha2 a * w a = 0) →
-      ∑ a, alpha2 a • S.logDerivative D (S.G.map S.homogeneous (i'.restrictScalars S.k) Y) a = 0 := by
-    intro alpha2 hLamEq
+  have hY' : ∀ coeffs28 : Fin S.ω.g → S.E, (∀ w : Fin S.ω.g → S.E,
+      (∃ D' : Derivation S.E K K, S.logDerivative D' Y = fun a => algebraMap S.E K (w a)) → ∑ a, coeffs28 a * w a = 0) →
+      ∑ a, coeffs28 a • S.logDerivative D (S.G.map S.homogeneous (i'.restrictScalars S.k) Y) a = 0 := by
+    intro coeffs28 hDerivZero18
     have hmem := (S.derivation_values_span_iff i' (fun _ : Unit => Y)
       (fun _ => S.logDerivative D (S.G.map S.homogeneous (i'.restrictScalars S.k) Y))).1 ⟨D, fun _ => rfl⟩
-    have hMem7 := Submodule.mem_map_of_mem
+    have hProjMem := Submodule.mem_map_of_mem
       (f := LinearMap.proj (R := K₂) (φ := fun _ : Unit => Fin S.ω.g → K₂) ()) hmem
-    rw [Submodule.map_span, ← Set.range_comp] at hMem7
-    refine annihilates_span_of_annihilates alpha2 _ (fun D' => ?_) hMem7
+    rw [Submodule.map_span, ← Set.range_comp] at hProjMem
+    refine annihilates_span_of_annihilates coeffs28 _ (fun D' => ?_) hProjMem
     simp only [Function.comp_apply, LinearMap.proj_apply]
-    rw [show ∑ a, alpha2 a • i' (S.logDerivative D' Y a) = i' (∑ a, alpha2 a • S.logDerivative D' Y a) by
-      simp [map_sum, map_smul], hYLe3 alpha2 hLamEq D', map_zero]
+    rw [show ∑ a, coeffs28 a • i' (S.logDerivative D' Y a) = i' (∑ a, coeffs28 a • S.logDerivative D' Y a) by
+      simp [map_sum, map_smul], hYLe3 coeffs28 hDerivZero18 D', map_zero]
   have hZ' : ∀ k, ∑ a, lam k a • S.logDerivative D (S.G.map S.homogeneous (i.restrictScalars S.k) Z) a = 0 :=
-    fun k => by rw [hD]; exact hY' (lam k) (hLamAux4 k)
-  have hLogDerivativeEq : ∀ (β : Fin n → K₀) a, S.logDerivative (∑ m, β m • bv m) Z a = ∑ m, β m * S.logDerivative (bv m) Z a := by
+    fun k => by rw [hD]; exact hY' (lam k) (hLamSum k)
+  have hLinear : ∀ (β : Fin n → K₀) a, S.logDerivative (∑ m, β m • bv m) Z a = ∑ m, β m * S.logDerivative (bv m) Z a := by
     intro β a
     simp only [ProductCompatibility.logDerivative]
     rw [S.G.sum_term_eq_triple_form S.homogeneous a _ hζ ho]
@@ -185,24 +185,24 @@ theorem dual_eq_zero_of_support (Y : S.G.RationalPoint2 K) (hYLe3 : S.UsesStepsO
     refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
     ring
   set A : Fin p → Fin n → K₀ := fun k m => ∑ a, lam k a • S.logDerivative (bv m) Z a
-  have hAction4 : ∀ β : Fin n → K₀, (∀ k, ∑ m, β m * A k m = 0) → ∑ m, β m * bv m c = 0 := by
+  have hKernel : ∀ β : Fin n → K₀, (∀ k, ∑ m, β m * A k m = 0) → ∑ m, β m * bv m c = 0 := by
     intro β hβ
-    have hMapEq : UsesStepsAt S Y (∑ m, β m • bv m) Z := by
-      intro alpha2 hLamEq
-      have homogeneous_eq_span_variable_pow : S.logDerivative (∑ m, β m • bv m) Z ∈
+    have hProp : UsesStepsAt S Y (∑ m, β m • bv m) Z := by
+      intro coeffs28 hDerivZero18
+      have hSpanMem : S.logDerivative (∑ m, β m • bv m) Z ∈
           Submodule.span K₀ (Set.range fun j a => algebraMap S.E K₀ (e j a)) := by
-        refine (hLamBound K₀ _).1 fun k => ?_
+        refine (hLamSpec K₀ _).1 fun k => ?_
         rw [← hβ k]
-        simp only [hLogDerivativeEq, A, Finset.smul_sum, Finset.mul_sum]
+        simp only [hLinear, A, Finset.smul_sum, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun a _ => ?_
         rw [mul_smul_comm]
-      refine annihilates_span_of_annihilates alpha2 _ (fun j => ?_) homogeneous_eq_span_variable_pow
-      rw [show ∑ a, alpha2 a • algebraMap S.E K₀ (e j a) = algebraMap S.E K₀ (∑ a, alpha2 a * e j a) by
-        simp [map_sum, Algebra.smul_def], hLamEq (e j) (he j), map_zero]
-    have h1 := hc _ hMapEq
+      refine annihilates_span_of_annihilates coeffs28 _ (fun j => ?_) hSpanMem
+      rw [show ∑ a, coeffs28 a • algebraMap S.E K₀ (e j a) = algebraMap S.E K₀ (∑ a, coeffs28 a * e j a) by
+        simp [map_sum, Algebra.smul_def], hDerivZero18 (e j) (he j), map_zero]
+    have h1 := hc _ hProp
     rwa [sum_smul_derivation_apply] at h1
-  obtain ⟨ℓ, hℓ⟩ := exists_row_combination_of_annihilator A (fun m => bv m c) hAction4
+  obtain ⟨ℓ, hℓ⟩ := exists_row_combination_of_annihilator A (fun m => bv m c) hKernel
   have hk : ∀ k, ∑ m, D (i (t m)) * i (A k m) = 0 := by
     intro k
     rw [← hZ' k]
@@ -227,9 +227,9 @@ variable (S : ProductCompatibility) {K K₀ : Type} [Field K] [Algebra S.k K] [A
   [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀]
 
 theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S.Generates2 Y) (hYLe3 : S.UsesStepsOf Y Y) (S₀ : AddSubgroup (S.G.RationalPoint2 S.E))
-    (hYSpec18 : S.specialisations Y = S₀) (hSZero : isDivisibleSubgroup S₀) (Z : S.G.RationalPoint2 K₀) (hDataZ : S.Generates2 Z)
+    (hSubgroupEq : S.specialisations Y = S₀) (hDivisible11 : isDivisibleSubgroup S₀) (Z : S.G.RationalPoint2 K₀) (hDataZ : S.Generates2 Z)
     (hSubStab : S₀ ≤ S.specialisationStabilizer Z) (Ψ : S.G.RationalPoint2 K₀) {b : Fin (S.r + 1)} {y : Fin (S.r + 1) → K₀} (hy : Ψ.Has2 y)
-    (hb : y b = 1) (hDivisor : ∀ D : Derivation S.E K₀ K₀, UsesStepsAt S Y D Z → ∀ l, D (y l) = 0)
+    (hb : y b = 1) (hDerivVanish3 : ∀ D : Derivation S.E K₀ K₀, UsesStepsAt S Y D Z → ∀ l, D (y l) = 0)
     {s : S.G.RationalPoint2 S.E} (hs : s ∈ S₀) (f : K₀ ≃ₐ[S.E] K₀)
     (hf : S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) Z = Z + S.const K₀ s) :
     S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) Ψ = Ψ := by
@@ -237,10 +237,10 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
   have hsY : ∀ s' ∈ S₀, s' ∈ S.specialisationStabilizer Y := fun s' hs' => by
     rw [S.mem_stabilizer_iff2]
     intro p hp
-    rw [hYSpec18] at hp ⊢
+    rw [hSubgroupEq] at hp ⊢
     exact S₀.add_mem hp hs'
-  obtain ⟨stabilizerAction, hImage4⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hDataZ
-  obtain ⟨actionOnY, hMapEqSum⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hY
+  obtain ⟨stabilizerAction, hFixed⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hDataZ
+  obtain ⟨actionOnY, hYSpec⟩ := ProductCompatibility.Generates2.exists_stabilizer_galois_action S hY
   obtain ⟨K₂, _, _, _, _, i, i', hσ⟩ := TranslationInvariance.exists_common_field_extending_auts S.k S.E K₀ K
   set W := S.G.map S.homogeneous (i.restrictScalars S.k) Z - S.G.map S.homogeneous (i'.restrictScalars S.k) Y
     with hW
@@ -248,24 +248,24 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
   set F := IntermediateField.adjoin S.E (Set.range w)
   haveI : CharZero K₂ := charZero_of_injective_algebraMap (algebraMap S.E K₂).injective
   haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap S.E F).injective
-  have hSigmaAux5 : ∀ s' (hs' : s' ∈ S₀), ∃ σ : K₂ →ₐ[S.E] K₂,
+  have hAutExists : ∀ s' (hs' : s' ∈ S₀), ∃ σ : K₂ →ₐ[S.E] K₂,
       (∀ x, σ (i x) = i (stabilizerAction (.ofAdd ⟨s', hSubStab hs'⟩) x)) ∧ ∀ a ∈ F, σ a = a := by
     intro s' hs'
     obtain ⟨σ, hσi, hSigmaAction6⟩ := hσ (stabilizerAction (.ofAdd ⟨s', hSubStab hs'⟩)) (actionOnY (.ofAdd ⟨s', hsY s' hs'⟩))
     refine ⟨σ, hσi, ?_⟩
-    have hWStable : S.G.map S.homogeneous (σ.restrictScalars S.k) W = W := by
+    have hMapEq2 : S.G.map S.homogeneous (σ.restrictScalars S.k) W = W := by
       have e1 : (σ.restrictScalars S.k).comp (i.restrictScalars S.k) = (i.restrictScalars S.k).comp
           (((stabilizerAction (.ofAdd ⟨s', hSubStab hs'⟩) : K₀ ≃ₐ[S.E] K₀) : K₀ →ₐ[S.E] K₀).restrictScalars S.k) :=
         AlgHom.ext hσi
       have e2 : (σ.restrictScalars S.k).comp (i'.restrictScalars S.k) = (i'.restrictScalars S.k).comp
           (((actionOnY (.ofAdd ⟨s', hsY s' hs'⟩) : K ≃ₐ[S.E] K) : K →ₐ[S.E] K).restrictScalars S.k) :=
         AlgHom.ext hSigmaAction6
-      rw [hW, map_sub, S.G.map_map2, S.G.map_map2, e1, e2, ← S.G.map_map2, ← S.G.map_map2, hImage4, hMapEqSum, map_add, map_add,
+      rw [hW, map_sub, S.G.map_map2, S.G.map_map2, e1, e2, ← S.G.map_map2, ← S.G.map_map2, hFixed, hYSpec, map_add, map_add,
         TranslationInvariance.map_const_of_alg_hom, TranslationInvariance.map_const_of_alg_hom]
       abel
     have hfix : ∀ l, σ (w l) = w l := by
       have h1 := S.G.map_has_coords S.homogeneous (σ.restrictScalars S.k) hw
-      rw [hWStable] at h1
+      rw [hMapEq2] at h1
       obtain ⟨u, -, he⟩ := hw.exists_finite_approx_smul h1
       have hu : u = 1 := by
         have := congrFun he o'
@@ -283,8 +283,8 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
     rw [map_div₀, h₁, h₂]
   have hderiv : ∀ l, ∀ D : Derivation S.E K₂ K₂, (∀ a ∈ F, D a = 0) → D (i (y l)) = 0 := by
     intro l D hDF
-    refine TranslationInvariance.dual_eq_zero_of_support S Y hYLe3 Z hDataZ (fun D' hD' => hDivisor D' hD' l) i i' D ?_
-    have hWNeZero : S.logDerivative D W = 0 := by
+    refine TranslationInvariance.dual_eq_zero_of_support S Y hYLe3 Z hDataZ (fun D' hD' => hDerivVanish3 D' hD' l) i i' D ?_
+    have hDerivZero : S.logDerivative D W = 0 := by
       funext a
       simp only [ProductCompatibility.logDerivative, Pi.zero_apply]
       rw [S.G.sum_term_eq_triple_form S.homogeneous a _ hw hwo]
@@ -294,10 +294,10 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
     have hWY : W + S.G.map S.homogeneous (i'.restrictScalars S.k) Y = S.G.map S.homogeneous (i.restrictScalars S.k) Z :=
       by rw [hW]; exact sub_add_cancel _ _
     have h1 := log_derivative_add S D W (S.G.map S.homogeneous (i'.restrictScalars S.k) Y)
-    rwa [hWY, hWNeZero, zero_add] at h1
-  have hFixY4 : ∀ l s' (hs' : s' ∈ S₀), stabilizerAction (.ofAdd ⟨s', hSubStab hs'⟩) (y l) = y l := by
+    rwa [hWY, hDerivZero, zero_add] at h1
+  have hFixY : ∀ l s' (hs' : s' ∈ S₀), stabilizerAction (.ofAdd ⟨s', hSubStab hs'⟩) (y l) = y l := by
     intro l
-    obtain ⟨μ, hμ, hyBound5⟩ : IsAlgebraic F (i (y l)) :=
+    obtain ⟨μ, hμ, hRoot⟩ : IsAlgebraic F (i (y l)) :=
       FieldDerivations.isAlgebraic_of_derivations_zero (E := F) (K := K₂) fun D =>
         hderiv l (D.restrictScalars S.E) fun a ha => D.map_algebraMap ⟨a, ha⟩
     let τ' : Multiplicative S₀ →* (K₀ ≃ₐ[S.E] K₀) :=
@@ -310,20 +310,20 @@ theorem fixed_of_translation_and_annihilation (Y : S.G.RationalPoint2 K) (hY : S
     have hfin : (Set.range fun b : Multiplicative S₀ => τ' b • y l).Finite := by
       refine (hroots.preimage i.injective.injOn).subset ?_
       rintro _ ⟨b, rfl⟩
-      obtain ⟨σ, hσi, hSigmaF⟩ := hSigmaAux5 _ (Multiplicative.toAdd b).2
+      obtain ⟨σ, hσi, hSigmaSpec⟩ := hAutExists _ (Multiplicative.toAdd b).2
       show Polynomial.aeval (i (τ' b • y l)) μ = 0
       have hb : τ' b • y l = stabilizerAction (.ofAdd ⟨_, hSubStab (Multiplicative.toAdd b).2⟩) (y l) := rfl
-      let sigmaAlg2 : K₂ →ₐ[F] K₂ := { σ.toRingHom with commutes' := fun a => hSigmaF a a.2 }
-      have hInvol4 : σ (i (y l)) = sigmaAlg2 (i (y l)) := rfl
-      rw [hb, ← hσi, hInvol4, Polynomial.aeval_algHom_apply, hyBound5, map_zero]
+      let sigmaAlg : K₂ →ₐ[F] K₂ := { σ.toRingHom with commutes' := fun a => hSigmaSpec a a.2 }
+      have hSigmaApply : σ (i (y l)) = sigmaAlg (i (y l)) := rfl
+      rw [hb, ← hσi, hSigmaApply, Polynomial.aeval_algHom_apply, hRoot, map_zero]
     intro s' hs'
-    exact isDivisibleSubgroup.fixed_of_finite_orbit hSZero τ' hfin (.ofAdd ⟨s', hs'⟩)
+    exact isDivisibleSubgroup.fixed_of_finite_orbit hDivisible11 τ' hfin (.ofAdd ⟨s', hs'⟩)
   have hfτ : (f : K₀ →ₐ[S.E] K₀) = (stabilizerAction (.ofAdd ⟨s, hSubStab hs⟩) : K₀ →ₐ[S.E] K₀) :=
-    ProductCompatibility.SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S hDataZ (by rw [hf, hImage4])
+    ProductCompatibility.SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S hDataZ (by rw [hf, hFixed])
   have hfy : (fun l => ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) (y l)) = y := by
     funext l
     rw [AlgHom.restrictScalars_apply, hfτ]
-    exact hFixY4 l s hs
+    exact hFixY l s hs
   have h1 := S.G.map_has_coords S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) hy
   rw [hfy] at h1
   exact importedLogForms.RationalPoint2.Has2.ext h1 hy

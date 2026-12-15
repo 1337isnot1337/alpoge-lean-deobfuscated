@@ -62,23 +62,23 @@ theorem exists_bezout_constant_polynomial {G H : ℚ[X][X]} (hG : Irreducible G)
       hGH ((hprim.dvd_iff_fraction_map_dvd_fraction_map (FractionRing ℚ[X])).2 h)
     obtain ⟨u, v, huv⟩ := hirr.coprime_iff_not_dvd.2 hnd
     obtain ⟨b₁, hb₁, hu⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) u
-    obtain ⟨b₂, hb₂, hWitness⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) v
+    obtain ⟨b₂, hb₂, hIntNorm⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℚ[X]) v
     refine ⟨Polynomial.C b₂ * IsLocalization.integerNormalization (nonZeroDivisors ℚ[X]) u,
       Polynomial.C b₁ * IsLocalization.integerNormalization (nonZeroDivisors ℚ[X]) v, b₁ * b₂,
       mul_ne_zero (nonZeroDivisors.ne_zero hb₁) (nonZeroDivisors.ne_zero hb₂), ?_⟩
     apply Polynomial.map_injective (algebraMap ℚ[X] (FractionRing ℚ[X]))
       (IsFractionRing.injective _ _)
-    rw [Algebra.smul_def, Polynomial.algebraMap_apply] at hu hWitness
-    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hu, hWitness, map_mul]
+    rw [Algebra.smul_def, Polynomial.algebraMap_apply] at hu hIntNorm
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hu, hIntNorm, map_mul]
     linear_combination (Polynomial.C (algebraMap ℚ[X] (FractionRing ℚ[X]) b₁) *
       Polynomial.C (algebraMap ℚ[X] (FractionRing ℚ[X]) b₂)) * huv
 
 theorem exists_bezout_first_variable {G H : BinaryPolynomial2} (hG : Irreducible G) (hGH : ¬ G ∣ H) :
     ∃ (a b : BinaryPolynomial2) (r : ℚ[X]), r ≠ 0 ∧ a * G + b * H = Polynomial.aeval (X 0 : BinaryPolynomial2) r := by
   have hG' : Irreducible (iteratedPolynomialEquiv G) := hG.map iteratedPolynomialEquiv
-  have hGHAux : ¬ iteratedPolynomialEquiv G ∣ iteratedPolynomialEquiv H := fun h => hGH (by
+  have hNotDvdIter : ¬ iteratedPolynomialEquiv G ∣ iteratedPolynomialEquiv H := fun h => hGH (by
     simpa using map_dvd iteratedPolynomialEquiv.symm h)
-  obtain ⟨a, b, d, hd, h⟩ := exists_bezout_constant_polynomial hG' hGHAux
+  obtain ⟨a, b, d, hd, h⟩ := exists_bezout_constant_polynomial hG' hNotDvdIter
   refine ⟨iteratedPolynomialEquiv.symm a, iteratedPolynomialEquiv.symm b, d, hd, ?_⟩
   have h2 := congrArg iteratedPolynomialEquiv.symm h
   rw [map_add, map_mul, map_mul, AlgEquiv.symm_apply_apply, AlgEquiv.symm_apply_apply] at h2
@@ -120,26 +120,26 @@ theorem dvd_of_common_parametrization {G U : BinaryPolynomial2} {p q : ℚ[X]} (
   have hq : q.natDegree = 0 := by simpa using key hr₁ ⟨a₁, b₁, h₁⟩
   omega
 
-theorem finite_common_integer_zeros {G B : BinaryPolynomial2} (hG : Irreducible G) (hGEstimate3 : ¬ G ∣ B) :
+theorem finite_common_integer_zeros {G B : BinaryPolynomial2} (hG : Irreducible G) (hNotDvd33 : ¬ G ∣ B) :
     {z : ℤ × ℤ | val G z = 0 ∧ val B z = 0}.Finite := by
-  have hRoot5 : ∀ {a b : BinaryPolynomial2} {r : ℚ[X]} {i : Fin 2}, a * G + b * B = Polynomial.aeval (X i) r →
+  have hAevalX : ∀ {a b : BinaryPolynomial2} {r : ℚ[X]} {i : Fin 2}, a * G + b * B = Polynomial.aeval (X i) r →
       ∀ z : ℤ × ℤ, val G z = 0 → val B z = 0 → r.eval (![(z.1 : ℚ), (z.2 : ℚ)] i) = 0 := by
-    intro a b r i h z hGZero2 hBAux5
+    intro a b r i h z hGZero2 hBZero6
     have h2 := congrArg (aeval ![(z.1 : ℚ), (z.2 : ℚ)]) h
-    have hGSq : aeval ![(z.1 : ℚ), (z.2 : ℚ)] G = 0 := hGZero2
-    have hTwoLe : aeval ![(z.1 : ℚ), (z.2 : ℚ)] B = 0 := hBAux5
+    have hGEval : aeval ![(z.1 : ℚ), (z.2 : ℚ)] G = 0 := hGZero2
+    have hBEval : aeval ![(z.1 : ℚ), (z.2 : ℚ)] B = 0 := hBZero6
     rw [map_add, map_mul, map_mul, ← Polynomial.aeval_algHom_apply, aeval_X,
-      hGSq, hTwoLe, mul_zero, mul_zero, add_zero] at h2
+      hGEval, hBEval, mul_zero, mul_zero, add_zero] at h2
     rw [← Polynomial.coe_aeval_eq_eval]
     exact h2.symm
-  obtain ⟨a₀, b₀, r₀, hr₀, h₀⟩ := exists_bezout_first_variable hG hGEstimate3
-  obtain ⟨a₁, b₁, r₁, hr₁, h₁⟩ := exists_bezout_second_variable hG hGEstimate3
+  obtain ⟨a₀, b₀, r₀, hr₀, h₀⟩ := exists_bezout_first_variable hG hNotDvd33
+  obtain ⟨a₁, b₁, r₁, hr₁, h₁⟩ := exists_bezout_second_variable hG hNotDvd33
   refine (((Polynomial.finite_setOfPred_isRoot hr₀).preimage
     (Int.cast_injective (α := ℚ)).injOn).prod
     ((Polynomial.finite_setOfPred_isRoot hr₁).preimage
       (Int.cast_injective (α := ℚ)).injOn)).subset ?_
-  rintro z ⟨hGZero2, hBAux5⟩
-  exact ⟨by simpa using hRoot5 h₀ z hGZero2 hBAux5, by simpa using hRoot5 h₁ z hGZero2 hBAux5⟩
+  rintro z ⟨hGZero2, hBZero6⟩
+  exact ⟨by simpa using hAevalX h₀ z hGZero2 hBZero6, by simpa using hAevalX h₁ z hGZero2 hBZero6⟩
 
 end RationalCurveParam.PolynomialParametrization2
 

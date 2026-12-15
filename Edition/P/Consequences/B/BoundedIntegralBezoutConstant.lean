@@ -17,15 +17,15 @@ open Polynomial
 
 def bezoutConstantBound (e H : ℕ) : ℕ := (2 * e).factorial * (H + 1) ^ (2 * e + 1)
 
-private lemma abs_resultant_le_factorial_mul_pow {A B : ℤ[X]} {H : ℕ} (m n : ℕ) (hLogNonneg3 : ∀ i, |A.coeff i| ≤ (H : ℤ))
-    (hBAux8 : ∀ i, |B.coeff i| ≤ (H : ℤ)) :
+private lemma abs_resultant_le_factorial_mul_pow {A B : ℤ[X]} {H : ℕ} (m n : ℕ) (hACoeff2 : ∀ i, |A.coeff i| ≤ (H : ℤ))
+    (hBCoeff : ∀ i, |B.coeff i| ≤ (H : ℤ)) :
     |A.resultant B m n| ≤ (((m + n).factorial * H ^ (m + n) : ℕ) : ℤ) := by
   have h := Matrix.det_le (A := A.sylvester B m n) (abv := AbsoluteValue.abs) (x := (H : ℤ)) ?_
   · simpa [resultant, Fintype.card_fin, nsmul_eq_mul] using h
   · intro i j
     refine Fin.addCases (fun j₁ => ?_) (fun j₁ => ?_) j <;>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.addCases_right,
-        AbsoluteValue.abs_apply] <;> split_ifs <;> simp [hLogNonneg3, hBAux8]
+        AbsoluteValue.abs_apply] <;> split_ifs <;> simp [hACoeff2, hBCoeff]
 
 private lemma factorial_mul_pow_le_bezoutBound {m n e H : ℕ} (hm : m ≤ e) (hn : n ≤ e) :
     (m + n).factorial * H ^ (m + n) ≤ bezoutConstantBound e H := by
@@ -41,12 +41,12 @@ private lemma height_le_bezoutBound (e H : ℕ) : H ≤ bezoutConstantBound e H 
 
 theorem exists_bounded_integer_bezout {A B : ℤ[X]}
     (hcop : IsCoprime (A.map (Int.castRingHom ℚ)) (B.map (Int.castRingHom ℚ))) {e H : ℕ} (hA : A.natDegree ≤ e)
-    (hB : B.natDegree ≤ e) (hLogNonneg3 : ∀ i, |A.coeff i| ≤ (H : ℤ)) (hBAux8 : ∀ i, |B.coeff i| ≤ (H : ℤ)) :
+    (hB : B.natDegree ≤ e) (hACoeff2 : ∀ i, |A.coeff i| ≤ (H : ℤ)) (hBCoeff : ∀ i, |B.coeff i| ≤ (H : ℤ)) :
     ∃ (U V : ℤ[X]) (R : ℤ), R ≠ 0 ∧ |R| ≤ (bezoutConstantBound e H : ℤ) ∧ U * A + V * B = Polynomial.C R := by
   have hH : (H : ℤ) ≤ (bezoutConstantBound e H : ℤ) := by exact_mod_cast height_le_bezoutBound e H
-  by_cases hdeg : A.natDegree = 0 ∧ B.natDegree = 0
-  · obtain ⟨hNonneg, hB0⟩ := hdeg
-    have eA := eq_C_of_natDegree_eq_zero hNonneg
+  by_cases hBothConst : A.natDegree = 0 ∧ B.natDegree = 0
+  · obtain ⟨hADeg, hB0⟩ := hBothConst
+    have eA := eq_C_of_natDegree_eq_zero hADeg
     have eB := eq_C_of_natDegree_eq_zero hB0
     by_cases ha : A.coeff 0 = 0
     · have hb : B.coeff 0 ≠ 0 := by
@@ -54,8 +54,8 @@ theorem exists_bounded_integer_bezout {A B : ℤ[X]}
         rw [eA, eB, ha, hb] at hcop
         rw [map_C, map_zero, C_0, isCoprime_zero_left] at hcop
         exact not_isUnit_zero hcop
-      exact ⟨0, 1, B.coeff 0, hb, (hBAux8 0).trans hH, by rw [zero_mul, one_mul, zero_add]; exact eB⟩
-    · exact ⟨1, 0, A.coeff 0, ha, (hLogNonneg3 0).trans hH, by rw [one_mul, zero_mul, add_zero]; exact eA⟩
+      exact ⟨0, 1, B.coeff 0, hb, (hBCoeff 0).trans hH, by rw [zero_mul, one_mul, zero_add]; exact eB⟩
+    · exact ⟨1, 0, A.coeff 0, ha, (hACoeff2 0).trans hH, by rw [one_mul, zero_mul, add_zero]; exact eA⟩
   · obtain ⟨p, q, -, -, hpq⟩ := exists_mul_add_mul_eq_C_resultant A B le_rfl le_rfl (by tauto)
     refine ⟨p, q, A.resultant B, ?_, ?_, by rw [← hpq]; ring⟩
     · intro h0
@@ -64,6 +64,6 @@ theorem exists_bounded_integer_bezout {A B : ℤ[X]}
       rw [natDegree_map_eq_of_injective hinj, natDegree_map_eq_of_injective hinj, resultant_map_map, h0,
         map_zero] at this
       exact this rfl
-    · exact (abs_resultant_le_factorial_mul_pow _ _ hLogNonneg3 hBAux8).trans (by exact_mod_cast factorial_mul_pow_le_bezoutBound hA hB)
+    · exact (abs_resultant_le_factorial_mul_pow _ _ hACoeff2 hBCoeff).trans (by exact_mod_cast factorial_mul_pow_le_bezoutBound hA hB)
 
 end ArithmeticResults

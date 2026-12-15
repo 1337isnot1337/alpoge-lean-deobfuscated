@@ -9,7 +9,7 @@ public import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 
@@ -21,11 +21,11 @@ private lemma posLog_inv_place_eq (v : HeightOneSpectrum (𝓞 F)) (x : F) :
   rcases eq_or_ne x 0 with rfl | hx
   · simp [projectiveVanishingOrder]
   have h0 : v.valuation F x ≠ 0 := by simpa using hx
-  have hVal2 : v.valuation F x⁻¹ = WithZero.exp (projectiveVanishingOrder v x) := by
+  have hValInv : v.valuation F x⁻¹ = WithZero.exp (projectiveVanishingOrder v x) := by
     rw [map_inv₀, projectiveVanishingOrder, WithZero.exp_neg, WithZero.exp_log h0]
   have hN : (0 : ℝ) < log (Ideal.absNorm v.asIdeal) :=
     log_pos (by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v)
-  rw [FinitePlace.equivHeightOneSpectrum_symm_apply, FinitePlace.norm_embedding', hVal2,
+  rw [FinitePlace.equivHeightOneSpectrum_symm_apply, FinitePlace.norm_embedding', hValInv,
     WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
   change posLog (((Ideal.absNorm v.asIdeal : NNReal) ^ projectiveVanishingOrder v x : NNReal) : ℝ) = _
   rw [NNReal.coe_zpow, NNReal.coe_natCast]
@@ -47,7 +47,7 @@ private lemma height_sub_1728_le2 (x : F) : ht (x - 1728) ≤ ht x + log 3456 :=
     have h := ht_intCast2 (F := F) 1728
     norm_num at h
     exact h
-  have hConst3456 : log (3456 : ℝ) = log 1728 + log 2 := by
+  have hLog3456 : log (3456 : ℝ) = log 1728 + log 2 := by
     rw [← log_mul (by norm_num) (by norm_num)]
     norm_num
   have h := ht_sub_le x 1728
@@ -67,11 +67,11 @@ private lemma support_norm_sum_le_log (m : ℕ) (hm : 1 ≤ m) :
     (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : v.valuation F (m : F) ≠ 1),
       log (Ideal.absNorm v.asIdeal)) / finrank ℚ F ≤ log m := by
   have hm0 : (m : F) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  have hHeight : ht (m : F) = log m := by
+  have hHtCast : ht (m : F) = log m := by
     have h := ht_intCast2 (F := F) (m : ℤ)
     push_cast at h
     rwa [abs_of_nonneg (Nat.cast_nonneg _), max_eq_left (by exact_mod_cast hm)] at h
-  refine le_trans ?_ ((pole_sum_le_height (m : F)).trans hHeight.le)
+  refine le_trans ?_ ((pole_sum_le_height (m : F)).trans hHtCast.le)
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   have hout (v : HeightOneSpectrum (𝓞 F)) (hWitness : v ∉ valuationSupport (m : F)) :
       v.valuation F (m : F) = 1 := by
@@ -101,4 +101,4 @@ private lemma support_norm_sum_le_log (m : ℕ) (hm : 1 ≤ m) :
 theorem height_place_estimates : ElementaryHeightAndPrimeBounds :=
   fun _ _ _ x m hm ↦ ⟨pole_sum_le_height x, height_sub_1728_le2 x, support_norm_sum_le_log m hm⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

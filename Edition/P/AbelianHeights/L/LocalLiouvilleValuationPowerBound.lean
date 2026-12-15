@@ -15,33 +15,33 @@ namespace ArithmeticCore.AbelianHeights2.Neron2.SmoothFrameFromGaussValuation
 open Module
 
 public theorem towerBound5 : BoundedValuationPowerDescent := by
-  intro F E K _ _ _ _ f O δ hfin hdeg y hy
+  intro F E K _ _ _ _ f O δ hfin hValO y hy
   classical
-  have hOneLe : ¬ LinearIndependent F (fun i : Fin (δ + 1) => y ^ (i : ℕ)) := fun h => by
+  have hNotLinIndep : ¬ LinearIndependent F (fun i : Fin (δ + 1) => y ^ (i : ℕ)) := fun h => by
     have := h.fintype_card_le_finrank
     simp only [Fintype.card_fin] at this
     omega
-  rw [Fintype.not_linearIndependent_iff] at hOneLe
-  obtain ⟨c, hc, i0, hiBound3⟩ := hOneLe
+  rw [Fintype.not_linearIndependent_iff] at hNotLinIndep
+  obtain ⟨c, hc, i0, hCNe⟩ := hNotLinIndep
   set a : Fin (δ + 1) → K := fun i => f (algebraMap F E (c i)) * f y ^ (i : ℕ) with ha
   have hsum : ∑ i, a i = 0 := by
     have := congrArg f hc
     simp only [map_sum, map_zero, Algebra.smul_def, map_mul, map_pow] at this
     exact this
   have hy0 : O.valuation (f y) ≠ 0 := (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero f).2 hy)
-  have hVal2 : ∀ i, O.valuation (a i) = O.valuation (f (algebraMap F E (c i))) * O.valuation (f y) ^ (i : ℕ) :=
+  have hValA : ∀ i, O.valuation (a i) = O.valuation (f (algebraMap F E (c i))) * O.valuation (f y) ^ (i : ℕ) :=
     fun i => by rw [ha, map_mul, map_pow]
   have key : ∀ p q : Fin (δ + 1), (p : ℕ) < q → O.valuation (a p) = O.valuation (a q) →
       O.valuation (a q) ≠ 0 → ∃ k : ℕ, 0 < k ∧ k ≤ δ ∧ ∃ c : F, c ≠ 0 ∧
         O.valuation (f y) ^ k = O.valuation (f (algebraMap F E c)) := by
-    intro p q hpq hWitness hqPos2
-    have hcAux : c q ≠ 0 := fun h => hqPos2 (by rw [hVal2, h]; simp)
-    have hcp : c p ≠ 0 := fun h => hqPos2 (by rw [← hWitness, hVal2, h]; simp)
-    have hcProp : O.valuation (f (algebraMap F E (c q))) ≠ 0 :=
-      (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero f).2 ((_root_.map_ne_zero _).2 hcAux))
-    refine ⟨q - p, by omega, by have := q.2; omega, c p / c q, div_ne_zero hcp hcAux, ?_⟩
-    rw [hVal2, hVal2] at hWitness
-    rw [map_div₀, map_div₀, map_div₀, eq_div_iff hcProp]
+    intro p q hpq hWitness hCoeffNe
+    have hCqNe : c q ≠ 0 := fun h => hCoeffNe (by rw [hValA, h]; simp)
+    have hcp : c p ≠ 0 := fun h => hCoeffNe (by rw [← hWitness, hValA, h]; simp)
+    have hValNe : O.valuation (f (algebraMap F E (c q))) ≠ 0 :=
+      (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero f).2 ((_root_.map_ne_zero _).2 hCqNe))
+    refine ⟨q - p, by omega, by have := q.2; omega, c p / c q, div_ne_zero hcp hCqNe, ?_⟩
+    rw [hValA, hValA] at hWitness
+    rw [map_div₀, map_div₀, map_div₀, eq_div_iff hValNe]
     apply mul_right_cancel₀ (pow_ne_zero (p : ℕ) hy0)
     rw [hWitness, mul_comm (O.valuation (f y) ^ (q - p : ℕ)), mul_assoc, ← pow_add, Nat.sub_add_cancel hpq.le]
   obtain ⟨j, -, hj⟩ := Finset.exists_max_image Finset.univ (fun i => O.valuation (a i))
@@ -49,8 +49,8 @@ public theorem towerBound5 : BoundedValuationPowerDescent := by
   have hj0 : O.valuation (a j) ≠ 0 := by
     have h1 := hj i0 (Finset.mem_univ _)
     have h2 : O.valuation (a i0) ≠ 0 := by
-      rw [hVal2]
-      exact mul_ne_zero ((Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero f).2 ((_root_.map_ne_zero _).2 hiBound3)))
+      rw [hValA]
+      exact mul_ne_zero ((Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero f).2 ((_root_.map_ne_zero _).2 hCNe)))
         (pow_ne_zero _ hy0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 h2) h1)
   have hex : ∃ i, i ≠ j ∧ O.valuation (a i) = O.valuation (a j) := by

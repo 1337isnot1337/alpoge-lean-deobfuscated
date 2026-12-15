@@ -53,13 +53,13 @@ theorem hom (P : CoordinateFamily k 2) {L : Type} [Field L] (i : k →+* L) (z :
   exact ⟨φ, fun a => (congrArg φ (aeval_C P.y a).symm).trans ((g (C a)).trans (aeval_C _ a)),
     fun j => (congrArg φ (aeval_X P.y j).symm).trans ((g (X j)).trans (aeval_X _ j))⟩
 
-theorem not_constant_of_negative_order (P : CoordinateFamily k 2) (c : P.Φ) (x : Fin 3 → k) : P.y ≠ fun j => c * algebraMap k P.Φ (x j) := fun e => by
+theorem not_defined_over_base (P : CoordinateFamily k 2) (c : P.Φ) (x : Fin 3 → k) : P.y ≠ fun j => c * algebraMap k P.Φ (x j) := fun e => by
   obtain ⟨i, hi⟩ := P.exists_transcendental_coord
   refine transcendental_iff_ne_algebra_map.1 hi (x i / x P.b) ?_
   rw [map_div₀, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left ((congrFun e P.b).symm.trans P.one)]
   exact congrFun e i
 
-theorem over_of_const_coords_infinite_image (f : E291425.HomogeneousSelfMap k 2) {P' P : CoordinateFamily k 2} (h : P'.H ∣ f.pull P.H) : Nonempty (Over f P' P) := by
+theorem nonempty_over_of_dvd_pull (f : E291425.HomogeneousSelfMap k 2) {P' P : CoordinateFamily k 2} (h : P'.H ∣ f.pull P.H) : Nonempty (Over f P' P) := by
   obtain ⟨φ, a, b⟩ := hom P (algebraMap k P'.Φ) (f.map_mem2 P'.y) ((f.aeval_pull _ _).symm.trans
     ((P'.homogeneous_aeval_eq_zero_iff (f.pull_is_homogeneous P.curveEq_isForm.2)).2 h)) fun c x e => by
       have n := f.eval_ne_zero P'.coords_ne_zero2
@@ -106,7 +106,7 @@ theorem exists_root_of_pow_eq {Ω : Type} [Field Ω] [Algebra k Ω] [IsAlgClosed
         Polynomial.eval_pow, Polynomial.eval_X, ← aeval_smul_of_is_homogeneous hQ, smul_add, smul_inv_smul₀ h, add_comm]))
   simpa [h1, d0] using (hq 0).symm
 
-theorem of_subring_hom {Q : ArithmeticCompatibleForms k 2} (hQ : CoordDual Q) (hp : Prime Q) : ∃ P : CoordinateFamily k 2, Associated P.H Q := by
+theorem exists_associated_of_prime {Q : ArithmeticCompatibleForms k 2} (hQ : CoordDual Q) (hp : Prime Q) : ∃ P : CoordinateFamily k 2, Associated P.H Q := by
   obtain ⟨Ω, _, _, _, T, hT, hTSpec⟩ := hundred_le_lam k
   obtain ⟨a, ha⟩ : ∃ a : Fin 3 → k, eval a (Q * X 0) ≠ 0 := by_contra fun n =>
     mul_ne_zero hQ.1 (X_ne_zero 0) (MvPolynomial.funext fun a => (not_not.1 (not_exists.1 n a)).trans (map_zero _).symm)
@@ -158,7 +158,7 @@ theorem transfer_coefficient_sum_vanishing (n : ℕ) (S : Finset (IndexSet k P.�
   rw [Finset.sum_comm] at h4
   simpa only [IndexSet.VanishesToOrder, map_sum, map_smul, ← Finset.sum_smul, h5, zero_smul, Finset.sum_const_zero, sub_zero] using h4
 
-theorem exists_prime_valuation_of_not_integral {O w : IndexSet k P.Φ} (hw : w ≠ O) : ∃ x, InitialLabel O x ∧ -(((2 * P.e + 3) * P.e : ℕ) : ℤ) ≤ O.ord2 x := by
+theorem exists_prime_valuation_of_not_integral {O w : IndexSet k P.Φ} (hw : w ≠ O) : ∃ x, MinimalPoleFunction O x ∧ -(((2 * P.e + 3) * P.e : ℕ) : ℤ) ≤ O.ord2 x := by
   classical
   have e0 := P.degree_pos4
   obtain ⟨N, hN⟩ : ∃ N, N + 1 = P.e * (P.e + 3) := ⟨_, Nat.succ_pred_eq_of_pos (by positivity)⟩
@@ -186,7 +186,7 @@ theorem exists_prime_valuation_of_not_integral {O w : IndexSet k P.Φ} (hw : w �
     rw [IndexSet.vanishes_iff_zero_or_le_order hScaledNOneLe, v.ordGe_iff_le_ord hANOneLe] at h
     rw [v.order_div2 hANOneLe a2, hμ]
     linarith
-  have h4 : weightedSimplex O (aeval P.y B / aeval P.y A) := fun v hWitness => (le_base_of_le_direction v le_rfl).2 (by
+  have h4 : weightedSimplex O (aeval P.y B / aeval P.y A) := fun v hWitness => (dominatesIterates_iff_le_of_nonpos v le_rfl).2 (by
     by_cases e : v ∈ T
     · have := h3 v _ (hFirstIndexCard v e)
       omega
@@ -237,7 +237,7 @@ theorem finite_places_over_point (x : Fin 3 → k) : {v : IndexSet k P.Φ | v.or
   rcases eq_or_ne x 0 with rfl | h0
   · exact Set.finite_empty.subset fun _ h => h.1 rfl
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h0
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 (not_constant_of_negative_order P (P.y i) fun j => x j / x i)
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 (not_defined_over_base P (P.y i) fun j => x j / x i)
   have hA : (X j - C (x j / x i) * X i : ArithmeticCompatibleForms k 2).IsHomogeneous 1 :=
     (isHomogeneous_X k j).sub (isHomogeneous_C_mul_X _ i)
   refine (finite_vanishing_places (y := P.y) hA (by simpa [sub_eq_zero, mul_comm] using hj)).subset fun v h => (h.vanishes_iff_zero_or_le_order hA).2 ?_

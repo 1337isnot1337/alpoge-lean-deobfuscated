@@ -24,8 +24,8 @@ private lemma exceptional_mono {σ F : Type} [CommRing F] {e e' : ℕ} {t : σ �
 
 private lemma quot_of_size_mono {τ K : Type} [CommRing K] {g g' : ℕ} {w : τ → K} {x : K} (h : g ≤ g')
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, he⟩ := hx
-  exact ⟨a, b, bounded_mono154 h ha, bounded_mono154 h hb, hNonzero, he⟩
+  obtain ⟨a, b, ha, hb, hRel, he⟩ := hx
+  exact ⟨a, b, bounded_mono154 h ha, bounded_mono154 h hb, hRel, he⟩
 
 private lemma form_family_bounded_mono {g g' : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} {m k N : ℕ}
     {f : Fin N → P.K} (h : g ≤ g') (hf : FormsBounded2 g P T m k f) : FormsBounded2 g' P T m k f := by
@@ -52,44 +52,44 @@ private lemma trunc_count_eq_zero_of_exists_eq_one {P : Pair} (hP : ∃ j, P.g j
     [NumberField F]
     (y : Fin (P.M + 1) → F) : P.truncCount2 y = 0 := by
   obtain ⟨j, hj⟩ := hP
-  have hdeg : P.deg j = 0 := by
+  have hDegZero : P.deg j = 0 := by
     have h1 := P.homogeneous j
     rw [hj] at h1
     exact h1.inj_right (isHomogeneous_one _ _) one_ne_zero
   unfold Pair.truncCount2
   refine div_eq_zero_iff.2 (Or.inl (finsum_eq_zero_of_forall_eq_zero fun v => ?_))
   have : IsEmpty (∀ j, ∃ b, v.valuation F (aeval y (P.g j)) < v.valuation F (y b) ^ P.deg j) := by
-    refine ⟨fun hWitness => ?_⟩
-    obtain ⟨b, hb⟩ := hWitness j
-    rw [hj, hdeg] at hb
+    refine ⟨fun hAll => ?_⟩
+    obtain ⟨b, hb⟩ := hAll j
+    rw [hj, hDegZero] at hb
     simp at hb
   exact finsum_of_isEmpty _
 
 theorem bombieri_lang_of_lang_vojta : LangVojtaToBombieriLang := by
-  intro hreg G G' hGG' hL g P T m f hPartitionAux hR hind F _ _ y hy
-  obtain ⟨⟨hmono, hPowBound8⟩, CanMatch⟩ := hGG'
-  have hAtomCount2 : ∀ b, b + 2 * (b + 1) ^ 2 ≤ G b := fun b => (add_twice_succ_sq_le_self_pow b).trans (hPowBound8 b)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => le_trans (Nat.le_add_right _ _) (hAtomCount2 b)
-  have hGLePow : ∀ b, G (G b) ≤ G' b := fun b =>
-    le_trans (Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (show 2 ≤ 99 by norm_num) b) (CanMatch b)
-  have hM : P.M ≤ g := le_trans (Nat.le_add_right _ _) hPartitionAux.1.1
+  intro hreg G G' hGG' hL g P T m f hfSpec hR hind F _ _ y hy
+  obtain ⟨⟨hmono, hHeightPow⟩, hCanMatch⟩ := hGG'
+  have hLogHeightLe : ∀ b, b + 2 * (b + 1) ^ 2 ≤ G b := fun b => (add_twice_succ_sq_le_self_pow b).trans (hHeightPow b)
+  have hIdLe : id ≤ G := fun b => le_trans (Nat.le_add_right _ _) (hLogHeightLe b)
+  have hGGLe : ∀ b, G (G b) ≤ G' b := fun b =>
+    le_trans (Function.monotone_iterate_of_id_le hIdLe (show 2 ≤ 99 by norm_num) b) (hCanMatch b)
+  have hM : P.M ≤ g := le_trans (Nat.le_add_right _ _) hfSpec.1.1
   have hg' : ∀ d, g + 2 * (P.M + 1) ^ 2 + d ≤ G (g + d) := fun d => by
     have : (P.M + 1) ^ 2 ≤ (g + d + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    have := hAtomCount2 (g + d)
+    have := hLogHeightLe (g + d)
     omega
-  have hFApplied := is_gaussian_rank_mono (show 2 * (P.M + 1) ^ 2 ≤ g + 2 * (P.M + 1) ^ 2 by omega)
+  have hBoundM := is_gaussian_rank_mono (show 2 * (P.M + 1) ^ 2 ≤ g + 2 * (P.M + 1) ^ 2 by omega)
     (hreg P m 0 _ f hR)
-  have hPartitionStep := form_family_bounded_mono (show g ≤ g + 2 * (P.M + 1) ^ 2 by omega) hPartitionAux
-  rcases hL _ P T m f hPartitionStep hFApplied hind F y hy with hE | hH
-  · exact Or.inl (exceptional_mono (le_trans (hmono (by simpa using hg' 0)) (hGLePow g)) hE)
+  have hBoundG := form_family_bounded_mono (show g ≤ g + 2 * (P.M + 1) ^ 2 by omega) hfSpec
+  rcases hL _ P T m f hBoundG hBoundM hind F y hy with hE | hH
+  · exact Or.inl (exceptional_mono (le_trans (hmono (by simpa using hg' 0)) (hGGLe g)) hE)
   · right
     beta_reduce at hH ⊢
     rw [trunc_count_eq_zero_of_exists_eq_one hR.1] at hH
     rw [trunc_count_eq_zero_of_exists_eq_one hR.1]
-    have hLBound : 0 ≤ Real.log |(discr F : ℝ)| :=
+    have hLogDiscNonneg : 0 ≤ Real.log |(discr F : ℝ)| :=
       Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
     have hc : (G (g + 2 * (P.M + 1) ^ 2 + finrank ℚ F) : ℝ) ≤ G' (g + finrank ℚ F) := by
-      exact_mod_cast (hmono (hg' _)).trans (hGLePow _)
+      exact_mod_cast (hmono (hg' _)).trans (hGGLe _)
     simp only [Nat.cast_zero, mul_zero, zero_add] at hH ⊢
     exact hH.trans (mul_le_mul_of_nonneg_right hc (by linarith))
 

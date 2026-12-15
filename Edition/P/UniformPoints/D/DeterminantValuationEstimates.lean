@@ -26,23 +26,23 @@ theorem scaled_det_valuation_le (M : Matrix σ σ K) (h u : σ → K) (i : σ) (
 
 variable {O} {g P J w β : K} {m N : ℕ} {t : O.ValueGroup}
 
-theorem coordWeight {a b : K} (prodB : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
-  rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 prodB)]
+theorem coordWeight {a b : K} (hbNeZero14 : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
+  rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 hbNeZero14)]
 
-theorem scaled_power_mem_of_valuation_le_pow (hJ8 : J ≠ 0) (hBetaPos : β ≠ 0) (h : O.valuation g ≤ 1 * O.valuation (J * w) ^ m) (h' : O.valuation (P * w) ≤ t) (h'' : t ^ N ≤ O.valuation β) :
+theorem scaled_power_mem_of_valuation_le_pow (hJNeZero8 : J ≠ 0) (hBetaNeZero3 : β ≠ 0) (h : O.valuation g ≤ 1 * O.valuation (J * w) ^ m) (h' : O.valuation (P * w) ≤ t) (h'' : t ^ N ≤ O.valuation β) :
     (g * (P / J) ^ m) ^ N / β ^ m ∈ O := by
-  rw [coordWeight (pow_ne_zero _ hBetaPos), map_pow, map_pow]
+  rw [coordWeight (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow]
   refine (pow_le_pow_left₀ zero_le (b := t ^ m) ?_ N).trans (pow_right_comm t m N ▸ pow_le_pow_left₀ zero_le h'' m)
   rw [map_mul, map_pow]
   refine (mul_le_mul_left h _).trans ?_
   rw [one_mul, ← mul_pow, ← map_mul, show J * w * (P / J) = P * w by field_simp]
   exact pow_le_pow_left₀ zero_le h' m
 
-theorem valuation_le_pow_of_scaled_power_mem (hJ8 : J ≠ 0) (P0 : P ≠ 0) (hBetaPos : β ≠ 0) (hPos13 : N ≠ 0) (h : (g * (P / J) ^ m) ^ N / β ^ m ∈ O) (h' : O.valuation β ≤ t ^ N)
+theorem valuation_le_pow_of_scaled_power_mem (hJNeZero8 : J ≠ 0) (P0 : P ≠ 0) (hBetaNeZero3 : β ≠ 0) (hNNeZero9 : N ≠ 0) (h : (g * (P / J) ^ m) ^ N / β ^ m ∈ O) (h' : O.valuation β ≤ t ^ N)
     (h'' : O.valuation J * t ≤ O.valuation (w * P)) : O.valuation g ≤ 1 * O.valuation w ^ m := by
-  rw [coordWeight (pow_ne_zero _ hBetaPos), map_pow, map_pow] at h
-  have a := (pow_le_pow_iff_left₀ zero_le zero_le hPos13).1 (h.trans ((pow_le_pow_left₀ zero_le h' m).trans_eq (pow_right_comm t N m)))
-  rw [show g = g * (P / J) ^ m * (J / P) ^ m by rw [mul_assoc, ← mul_pow, div_mul_div_cancel₀ hJ8, div_self P0, one_pow, mul_one], map_mul, map_pow, one_mul]
+  rw [coordWeight (pow_ne_zero _ hBetaNeZero3), map_pow, map_pow] at h
+  have a := (pow_le_pow_iff_left₀ zero_le zero_le hNNeZero9).1 (h.trans ((pow_le_pow_left₀ zero_le h' m).trans_eq (pow_right_comm t N m)))
+  rw [show g = g * (P / J) ^ m * (J / P) ^ m by rw [mul_assoc, ← mul_pow, div_mul_div_cancel₀ hJNeZero8, div_self P0, one_pow, mul_one], map_mul, map_pow, one_mul]
   refine (mul_le_mul_left a _).trans ?_
   rw [← mul_pow]
   refine pow_le_pow_left₀ zero_le ?_ m
@@ -50,14 +50,14 @@ theorem valuation_le_pow_of_scaled_power_mem (hJ8 : J ≠ 0) (P0 : P ≠ 0) (hBe
 
 theorem degree_bound_ne_zero_of_relation_at_one {k : Type} [Field k] [Algebra k K] {s : ℕ} (h : ¬ AlgebraicIndependent k ![(1 : K)] → ∃ A ≠ (0 : MvPolynomial (Fin 1) k), A.totalDegree ≤ s ∧
     MvPolynomial.aeval ![(1 : K)] A = 0) : s ≠ 0 := fun z => by
-  obtain ⟨A, hEstimate14, d, e⟩ := h fun a => algebraicIndependent_iff_transcendental.1 a isAlgebraic_one
-  rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 (d.trans_eq z))] at hEstimate14 e
+  obtain ⟨A, hA, d, e⟩ := h fun a => algebraicIndependent_iff_transcendental.1 a isAlgebraic_one
+  rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 (d.trans_eq z))] at hA e
   rw [MvPolynomial.aeval_C, map_eq_zero] at e
-  exact hEstimate14 (by rw [e, map_zero])
+  exact hA (by rw [e, map_zero])
 
 open MvPolynomial in
 theorem update_transcendence_coordinate {k : Type} [Field k] [Algebra k K] (o : ∀ c, algebraMap k K c ∈ O) {u : σ → K} {i : σ} (b : IsTranscendenceBasis k u) (hu : ∀ j, u j ∈ O)
-    (h : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval u P) = 1) (hBetaPos : β ≠ 0) (l : O.valuation β < 1) : IsTranscendenceBasis k (Function.update u i β) ∧
+    (h : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval u P) = 1) (hBetaNeZero3 : β ≠ 0) (l : O.valuation β < 1) : IsTranscendenceBasis k (Function.update u i β) ∧
       O.valuation (Function.update u i β i) < 1 ∧ ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update u i β) P) = 1 := by
   have h' : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update u i β) P) = 1 := fun P P0 n => by
     rw [← h P P0 n]
@@ -65,7 +65,7 @@ theorem update_transcendence_coordinate {k : Type} [Field k] [Algebra k K] (o : 
   refine ⟨AlgebraicIndependent.isTranscendenceBasis_of_lift_trdeg_le_of_finite (algebraicIndependent_iff.2 fun P z => by_contra fun P0 => ?_) b.lift_cardinalMk_eq_trdeg.ge,
     by rwa [Function.update_self], h'⟩
   obtain ⟨r, Q, n, rfl⟩ := WfDvdMonoid.max_power_factor' (x := X i) P0 fun a => by simpa using a.map (eval 0)
-  rw [map_mul, map_pow, aeval_X, Function.update_self, mul_eq_zero, or_iff_right (pow_ne_zero _ hBetaPos), ← divMonomial_add_modMonomial_single Q i, map_add, map_mul, aeval_X,
+  rw [map_mul, map_pow, aeval_X, Function.update_self, mul_eq_zero, or_iff_right (pow_ne_zero _ hBetaNeZero3), ← divMonomial_add_modMonomial_single Q i, map_add, map_mul, aeval_X,
     Function.update_self, add_eq_zero_iff_neg_eq] at z
   have a := h' _ (mt X_dvd_iff_modMonomial_eq_zero.2 n) fun m => by
     obtain ⟨d, a, c⟩ := (mem_vars i).1 m

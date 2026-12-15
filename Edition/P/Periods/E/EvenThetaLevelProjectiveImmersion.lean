@@ -18,7 +18,7 @@ private theorem mem_period_lattice_iff_shift {z : Fin g → ℂ} : z ∈ periodL
       remaining_condition Ω (localShiftPoint (v ∘ Sum.inl, v ∘ Sum.inr)) := fun v => by
     funext i
     simp [remaining_condition, localShiftPoint, hcLe2, mulVec, dotProduct, one_apply]
-  exact ⟨fun ⟨v, hWitness⟩ => ⟨_, (e v).symm.trans hWitness⟩, fun ⟨l, hl⟩ => ⟨Sum.elim l.1 l.2, (e _).trans hl⟩⟩
+  exact ⟨fun ⟨v, hv⟩ => ⟨_, (e v).symm.trans hv⟩, fun ⟨l, hl⟩ => ⟨Sum.elim l.1 l.2, (e _).trans hl⟩⟩
 
 private theorem differentiable_theta_level (h : CellAssignment Ω) (N : ℕ) : Differentiable ℂ (thetaLevel N Ω) :=
   differentiableOn_univ.1 (analyticOnNhd_thetaLevel (E := Fin g → ℂ) isOpen_univ (Ω := fun _ => Ω) (z := fun z => z)

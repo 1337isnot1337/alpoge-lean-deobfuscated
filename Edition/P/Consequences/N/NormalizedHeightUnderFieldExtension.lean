@@ -75,27 +75,27 @@ private lemma mul_height_algebra_map_eq_pow {F E : Type*} [Field F] [NumberField
   obtain ⟨⟨b, hb⟩, hbx⟩ :=
     IsLocalization.exist_integer_multiples (nonZeroDivisors (𝓞 F)) Finset.univ x
   choose y hy using fun i ↦ hbx i (Finset.mem_univ i)
-  have hNonneg6 : (b : F) ≠ 0 :=
+  have hbNe : (b : F) ≠ 0 :=
     RingOfIntegers.coe_ne_zero_iff.mpr (nonZeroDivisors.ne_zero hb)
-  have hScaleEq18 : (b : F) • x = fun i ↦ (y i : F) := funext fun i ↦ by
+  have hSmulEq : (b : F) • x = fun i ↦ (y i : F) := funext fun i ↦ by
     rw [Pi.smul_apply, RingOfIntegers.coe_eq_algebraMap (y i), hy i]
     rfl
-  have hMul3 : algebraMap F E b ≠ 0 := by simpa using hNonneg6
+  have hbMapNe : algebraMap F E b ≠ 0 := by simpa using hbNe
   have hE : algebraMap F E (b : F) • (algebraMap F E ∘ x) =
       fun i ↦ ((algebraMap (𝓞 F) (𝓞 E) (y i) : 𝓞 E) : E) := funext fun i ↦ by
-    have := congr_fun hScaleEq18 i
+    have := congr_fun hSmulEq i
     simp only [Pi.smul_apply, smul_eq_mul, Function.comp_apply] at this ⊢
     rw [← map_mul, this]
     rfl
-  rw [← mulHeight_smul_eq_mulHeight _ hMul3, ← mulHeight_smul_eq_mulHeight x hNonneg6, hE, hScaleEq18]
+  rw [← mulHeight_smul_eq_mulHeight _ hbMapNe, ← mulHeight_smul_eq_mulHeight x hbNe, hE, hSmulEq]
   have hy0 : y ≠ 0 := by
     rintro rfl
     apply hx
     funext i
-    have := congr_fun hScaleEq18 i
+    have := congr_fun hSmulEq i
     simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, map_zero] at this
-    exact (mul_eq_zero.mp this).resolve_left hNonneg6
-  have hZero : (fun i ↦ algebraMap (𝓞 F) (𝓞 E) (y i)) ≠ 0 := by
+    exact (mul_eq_zero.mp this).resolve_left hbNe
+  have hyNeZero : (fun i ↦ algebraMap (𝓞 F) (𝓞 E) (y i)) ≠ 0 := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hy0
     refine Function.ne_iff.mpr ⟨i, ?_⟩
     simpa using hi
@@ -104,7 +104,7 @@ private lemma mul_height_algebra_map_eq_pow {F E : Type*} [Field F] [NumberField
     rw [IsFractionRing.finrank_eq (𝓞 F) F (𝓞 E) E, ← Ideal.absNorm_algebraMap, Ideal.map_span,
       ← Set.range_comp]
     rfl
-  rw [mul_height_eq_infinite_prod_div_ideal_norm hy0, mul_height_eq_infinite_prod_div_ideal_norm hZero, div_pow, hI, Nat.cast_pow,
+  rw [mul_height_eq_infinite_prod_div_ideal_norm hy0, mul_height_eq_infinite_prod_div_ideal_norm hyNeZero, div_pow, hI, Nat.cast_pow,
     ← prod_comap_infinite_places_eq_pow (fun v : InfinitePlace F ↦ ⨆ i, v (y i : F))]
   rfl
 

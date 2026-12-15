@@ -97,7 +97,7 @@ theorem det_ne_zero_of_linear_independent_rows {M : Matrix (Fin n) (Fin n) K} (h
     M.det ≠ 0 :=
   ((Matrix.isUnit_iff_isUnit_det M).mp (Matrix.linearIndependent_rows_iff_isUnit.mp h)).ne_zero
 
-theorem weighted_archimedean_sup_lower_bound (hDAux6 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
+theorem weighted_archimedean_sup_lower_bound (hDetBound9 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
     (hL : IntegralEntryBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
     (finiteIndex3 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (archIndex w i))
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
@@ -157,7 +157,7 @@ theorem weighted_archimedean_sup_lower_bound (hDAux6 : DeterminantMinProductBoun
     split_ifs
     · exact le_max_right _ _
     · exact le_max_left _ _
-  have hD := hDAux6 K w.1 n (M.updateCol j (M *ᵥ z)) (fun _ => 1) (fun _ => C) quarterMin 1 zero_le_one
+  have hD := hDetBound9 K w.1 n (M.updateCol j (M *ᵥ z)) (fun _ => 1) (fun _ => C) quarterMin 1 zero_le_one
     (fun _ => zero_le_one) (fun _ => le_trans (hQuarterNonneg j) (hQuarterLe j)) hQuarterNonneg (fun r c => by
       rw [one_mul, one_mul, min_eq_right (hQuarterLe c), updateCol_apply]
       simp only [quarterMin]

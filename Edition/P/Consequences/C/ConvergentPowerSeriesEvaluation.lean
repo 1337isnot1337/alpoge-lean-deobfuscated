@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open UpperHalfPlane Matrix Real PowerSeries Function.Periodic Filter Topology
 
-section ModularForms2
+section Basics6
 
 theorem coeff_mul_mul_pow_eq_sum_range (f g : PowerSeries ℂ) (z : ℂ) (n : ℕ) :
     coeff n (f * g) * z ^ n =
@@ -131,8 +131,8 @@ theorem inv_abs_convergent_near_zero {u : PowerSeries ℂ} {z₀ : ℂ} (hz₀ :
   have hK : 0 < K := inv_pos.mpr (norm_pos_iff.mpr hu0)
   set L := 2 * K * (C + 1) with hLDef
   set t := 2 * K * C + 2 with htDef2
-  have htLower : 1 < t := by nlinarith [mul_nonneg hK.le hC]
-  have htReal : 1 ≤ t * R := by nlinarith
+  have hOneLtT : 1 < t := by nlinarith [mul_nonneg hK.le hC]
+  have hOneLeTR : 1 ≤ t * R := by nlinarith
   have hWitness : ∀ n, ‖coeff n u⁻¹‖ ≤ L * (t * R) ^ n := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -145,7 +145,7 @@ theorem inv_abs_convergent_near_zero {u : PowerSeries ℂ} {z₀ : ℂ} (hz₀ :
       rw [← hmul]
       field_simp
       ring
-    have hPointwise : ∀ k ∈ Finset.range n, ‖coeff (k + 1) u * coeff (n - (k + 1)) u⁻¹‖ ≤
+    have hTermBound : ∀ k ∈ Finset.range n, ‖coeff (k + 1) u * coeff (n - (k + 1)) u⁻¹‖ ≤
         C * L * R ^ n * t ^ (n - 1 - k) := by
       intro k hk
       have hk' := Finset.mem_range.mp hk
@@ -157,28 +157,28 @@ theorem inv_abs_convergent_near_zero {u : PowerSeries ℂ} {z₀ : ℂ} (hz₀ :
             rw [show n - (k + 1) = n - 1 - k by omega, mul_pow]; ring
         _ = C * L * R ^ n * t ^ (n - 1 - k) := by
             rw [← pow_add, show k + 1 + (n - 1 - k) = n by omega]
-    have hGeom : ∑ k ∈ Finset.range n, t ^ (n - 1 - k) ≤ t ^ n / (t - 1) := by
+    have hGeomSum : ∑ k ∈ Finset.range n, t ^ (n - 1 - k) ≤ t ^ n / (t - 1) := by
       rw [Finset.sum_range_reflect (fun j => t ^ j) n, le_div_iff₀ (by linarith), geom_sum_mul]
       linarith
-    have hBase4 : ‖coeff n (1 : PowerSeries ℂ)‖ ≤ 1 := by
+    have hCoeffOne : ‖coeff n (1 : PowerSeries ℂ)‖ ≤ 1 := by
       rw [coeff_one]; split_ifs <;> simp
     have hsum : ‖∑ k ∈ Finset.range n, coeff (k + 1) u * coeff (n - (k + 1)) u⁻¹‖ ≤
         C * L * R ^ n * (t ^ n / (t - 1)) := by
-      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hPointwise).trans ?_)
+      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hTermBound).trans ?_)
       rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left hGeom (by positivity)
+      exact mul_le_mul_of_nonneg_left hGeomSum (by positivity)
     rw [hrec, norm_mul, norm_inv, ← hKDef]
     have hKC : K * C / (t - 1) ≤ 1 / 2 := by
       rw [div_le_iff₀ (by linarith)]; nlinarith [mul_nonneg hK.le hC]
     calc K * ‖coeff n (1 : PowerSeries ℂ) - ∑ k ∈ Finset.range n, coeff (k + 1) u * coeff (n - (k + 1)) u⁻¹‖
         ≤ K * (1 + C * L * R ^ n * (t ^ n / (t - 1))) :=
-          mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add hBase4 hsum)) hK.le
+          mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add hCoeffOne hsum)) hK.le
       _ = K + (K * C / (t - 1)) * (L * (t * R) ^ n) := by rw [mul_pow]; field_simp
       _ ≤ L / 2 * (t * R) ^ n + 1 / 2 * (L * (t * R) ^ n) := by
           gcongr
           · calc K ≤ L / 2 := by rw [hLDef]; nlinarith [mul_nonneg hK.le hC]
               _ = L / 2 * 1 := (mul_one _).symm
-              _ ≤ L / 2 * (t * R) ^ n := by gcongr; exact one_le_pow₀ htReal
+              _ ≤ L / 2 * (t * R) ^ n := by gcongr; exact one_le_pow₀ hOneLeTR
       _ = L * (t * R) ^ n := by ring
   refine ⟨1 / (2 * (t * R)), by positivity, fun z hz => ?_⟩
   have hz' : t * R * ‖z‖ ≤ 1 / 2 := by
@@ -190,7 +190,7 @@ theorem inv_abs_convergent_near_zero {u : PowerSeries ℂ} {z₀ : ℂ} (hz₀ :
     _ = L * (t * R * ‖z‖) ^ n := by rw [mul_pow (t * R)]; ring
     _ ≤ L * (1 / 2) ^ n := by gcongr
 
-end ModularForms2
+end Basics6
 
 
 section Matrix
@@ -209,30 +209,30 @@ theorem sum_mk_mul_mk_of_convolution {a : ι → ℕ → ℂ} {g : ℕ → ι �
   simp only [coeff_mk]
   exact Finset.sum_congr rfl fun m _ => mul_comm _ _
 
-theorem eval_det_and_adjugate_mulVec {z : ℂ} {Mf : Matrix ι ι (PowerSeries ℂ)} {fullLiftSum : ι → PowerSeries ℂ}
-    (hM : ∀ i k, Mf i k ∈ absConvergentSeries z) (hV : ∀ i, fullLiftSum i ∈ absConvergentSeries z)
+theorem eval_det_and_adjugate_mulVec {z : ℂ} {Mf : Matrix ι ι (PowerSeries ℂ)} {rhsVec2 : ι → PowerSeries ℂ}
+    (hM : ∀ i k, Mf i k ∈ absConvergentSeries z) (hV : ∀ i, rhsVec2 i ∈ absConvergentSeries z)
     {A : Matrix ι ι ℂ} {v : ι → ℂ} (hA : ∀ i k, evalAbsConvergent z ⟨_, hM i k⟩ = A i k)
     (hWitness : ∀ i, evalAbsConvergent z ⟨_, hV i⟩ = v i) :
-    ∃ (hd : Mf.det ∈ absConvergentSeries z) (hh : ∀ k, (Mf.adjugate *ᵥ fullLiftSum) k ∈ absConvergentSeries z),
+    ∃ (hd : Mf.det ∈ absConvergentSeries z) (hh : ∀ k, (Mf.adjugate *ᵥ rhsVec2) k ∈ absConvergentSeries z),
       evalAbsConvergent z ⟨_, hd⟩ = A.det ∧ ∀ k, evalAbsConvergent z ⟨_, hh k⟩ = (A.adjugate *ᵥ v) k := by
-  let HasBoundedModelData : Matrix ι ι (absConvergentSeries z) := Matrix.of fun i k => ⟨Mf i k, hM i k⟩
-  let combinedValue : ι → absConvergentSeries z := fun i => ⟨fullLiftSum i, hV i⟩
-  have e1 : (absConvergentSeries z).subtype.mapMatrix HasBoundedModelData = Mf := by ext; rfl
-  have e2 : (evalAbsConvergent z).mapMatrix HasBoundedModelData = A := by ext i k; exact hA i k
-  have e3 : (evalAbsConvergent z) ∘ combinedValue = v := funext hWitness
-  have hd : Mf.det = (HasBoundedModelData.det : PowerSeries ℂ) := by
+  let absMatrix : Matrix ι ι (absConvergentSeries z) := Matrix.of fun i k => ⟨Mf i k, hM i k⟩
+  let absVector : ι → absConvergentSeries z := fun i => ⟨rhsVec2 i, hV i⟩
+  have e1 : (absConvergentSeries z).subtype.mapMatrix absMatrix = Mf := by ext; rfl
+  have e2 : (evalAbsConvergent z).mapMatrix absMatrix = A := by ext i k; exact hA i k
+  have hEvalComp : (evalAbsConvergent z) ∘ absVector = v := funext hWitness
+  have hd : Mf.det = (absMatrix.det : PowerSeries ℂ) := by
     rw [← e1, ← RingHom.map_det]; rfl
-  have hh : ∀ k, (Mf.adjugate *ᵥ fullLiftSum) k = ((HasBoundedModelData.adjugate *ᵥ combinedValue) k : PowerSeries ℂ) := by
+  have hh : ∀ k, (Mf.adjugate *ᵥ rhsVec2) k = ((absMatrix.adjugate *ᵥ absVector) k : PowerSeries ℂ) := by
     intro k
     rw [← e1, ← RingHom.map_adjugate]
-    exact (RingHom.map_mulVec (absConvergentSeries z).subtype HasBoundedModelData.adjugate combinedValue k).symm
-  have hd' : Mf.det ∈ absConvergentSeries z := by rw [hd]; exact HasBoundedModelData.det.2
-  have hh' : ∀ k, (Mf.adjugate *ᵥ fullLiftSum) k ∈ absConvergentSeries z := fun k => by
-    rw [hh k]; exact ((HasBoundedModelData.adjugate *ᵥ combinedValue) k).2
+    exact (RingHom.map_mulVec (absConvergentSeries z).subtype absMatrix.adjugate absVector k).symm
+  have hd' : Mf.det ∈ absConvergentSeries z := by rw [hd]; exact absMatrix.det.2
+  have hh' : ∀ k, (Mf.adjugate *ᵥ rhsVec2) k ∈ absConvergentSeries z := fun k => by
+    rw [hh k]; exact ((absMatrix.adjugate *ᵥ absVector) k).2
   refine ⟨hd', hh', ?_, fun k => ?_⟩
-  · rw [show (⟨_, hd'⟩ : absConvergentSeries z) = HasBoundedModelData.det from Subtype.ext hd, RingHom.map_det, e2]
-  · rw [show (⟨_, hh' k⟩ : absConvergentSeries z) = (HasBoundedModelData.adjugate *ᵥ combinedValue) k from Subtype.ext (hh k),
-      RingHom.map_mulVec, ← RingHom.mapMatrix_apply, RingHom.map_adjugate, e2, e3]
+  · rw [show (⟨_, hd'⟩ : absConvergentSeries z) = absMatrix.det from Subtype.ext hd, RingHom.map_det, e2]
+  · rw [show (⟨_, hh' k⟩ : absConvergentSeries z) = (absMatrix.adjugate *ᵥ absVector) k from Subtype.ext (hh k),
+      RingHom.map_mulVec, ← RingHom.mapMatrix_apply, RingHom.map_adjugate, e2, hEvalComp]
 
 theorem inv_smul_mulVec_smul {A : Matrix ι ι ℂ} {c : ℂ} (hc : c ≠ 0) (v : ι → ℂ) :
     (c • A)⁻¹ *ᵥ (c • v) = A⁻¹ *ᵥ v := by
@@ -280,16 +280,16 @@ theorem adjugate_mulVec_eq_det_mul_of_conv
     (hg : ∀ i n, ∑ k, ∑ m ∈ Finset.range (n + 1), μ i k (n - m) * g m k = ν i n) (k : ι) :
     ((Matrix.of fun i k => mk (μ i k)).adjugate *ᵥ fun i => mk (ν i)) k =
       (Matrix.of fun i k => mk (μ i k)).det * mk fun m => g m k := by
-  have hEvalEq6 : (Matrix.of fun i k => mk (μ i k)) *ᵥ (fun k => mk fun m => g m k) = fun i => mk (ν i) :=
+  have hMulVec : (Matrix.of fun i k => mk (μ i k)) *ᵥ (fun k => mk fun m => g m k) = fun i => mk (ν i) :=
     funext fun i => sum_mk_mul_mk_of_convolution (hg i)
-  rw [← hEvalEq6, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [← hMulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec]
   rfl
 
 theorem eventually_hasSum_inv_mulVec (hN : 0 < N)
     (hM : ∀ i k (τ : ℍ), HasSum (fun n => μ i k n * qParam N τ ^ n) (qParam N τ ^ E * M i k τ))
     (hV : ∀ i (τ : ℍ), HasSum (fun n => ν i n * qParam N τ ^ n) (qParam N τ ^ E * V i τ))
     (hg : ∀ i n, ∑ k, ∑ m ∈ Finset.range (n + 1), μ i k (n - m) * g m k = ν i n)
-    {τ₀ : ℍ} (hTauHalf : (Matrix.of fun i k => M i k τ₀).det ≠ 0) :
+    {τ₀ : ℍ} (hDetNe73 : (Matrix.of fun i k => M i k τ₀).det ≠ 0) :
     ∃ y₀ : ℝ, ∀ τ : ℍ, y₀ < τ.im → (Matrix.of fun i k => M i k τ).det ≠ 0 ∧
       ∀ k, HasSum (fun m => g m k * qParam N τ ^ m)
         (((Matrix.of fun i k => M i k τ)⁻¹ *ᵥ fun i => V i τ) k) := by
@@ -297,11 +297,11 @@ theorem eventually_hasSum_inv_mulVec (hN : 0 < N)
   set d := Mf.det with hdDef2
   have hDNeZero : d ≠ 0 := by
     intro h0
-    obtain ⟨hd, -, hWeightEq, -⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ₀
+    obtain ⟨hd, -, hDetEq34, -⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ₀
     have : evalAbsConvergent _ (⟨d, hd⟩ : absConvergentSeries (qParam N τ₀)) = 0 := by
       rw [show (⟨d, hd⟩ : absConvergentSeries (qParam N τ₀)) = 0 from Subtype.ext h0, map_zero]
-    rw [hWeightEq, det_smul] at this
-    exact mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ (qParam_ne_zero _))) hTauHalf this
+    rw [hDetEq34, det_smul] at this
+    exact mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ (qParam_ne_zero _))) hDetNe73 this
   set u := d.divXPowOrder with huEq
   set k₀ := d.order.toNat
   have hdu : X ^ k₀ * u = d := X_pow_order_mul_divXPowOrder
@@ -312,15 +312,15 @@ theorem eventually_hasSum_inv_mulVec (hN : 0 < N)
   obtain ⟨δ, hδ, hinv⟩ := inv_abs_convergent_near_zero (qParam_ne_zero _) (hu τ₀) hu0
   refine ⟨-(N / (2 * π)) * Real.log δ, fun τ hτ => ?_⟩
   set z := qParam N τ with hz
-  have hZLtDelta : ‖z‖ < δ := by
+  have hzLtDelta : ‖z‖ < δ := by
     have h := (norm_qParam_lt_iff (by exact_mod_cast hN : (0 : ℝ) < N) _ (τ : ℂ)).mpr hτ
     rwa [show -2 * π * (-(N / (2 * π)) * Real.log δ) / N = Real.log δ by
       field_simp, Real.exp_log hδ] at h
-  have hZero : z ≠ 0 := qParam_ne_zero _
-  obtain ⟨hd, hh, hWeightEq, hScaleEq10⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ
-  have hui := hinv z hZLtDelta
+  have hzNe25 : z ≠ 0 := qParam_ne_zero _
+  obtain ⟨hd, hh, hDetEq34, hMulVec10⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ
+  have hui := hinv z hzLtDelta
   have hh' : ∀ k, u * mk (fun m => g m k) ∈ absConvergentSeries z := fun k =>
-    mem_of_X_pow_mul_mem hZero k₀ (by
+    mem_of_X_pow_mul_mem hzNe25 k₀ (by
       rw [← mul_assoc, hdu, ← adjugate_mulVec_eq_det_mul_of_conv hg]; exact hh k)
   have hgm : ∀ k, mk (fun m => g m k) ∈ absConvergentSeries z := fun k => by
     rw [show mk (fun m => g m k) = u⁻¹ * (u * mk fun m => g m k) by
@@ -330,26 +330,26 @@ theorem eventually_hasSum_inv_mulVec (hN : 0 < N)
     rw [← map_mul, ← map_one (evalAbsConvergent z)]
     congr 1
     exact Subtype.ext (PowerSeries.mul_inv_cancel u hu0)
-  have hValD : evalAbsConvergent z ⟨d, hd⟩ = z ^ k₀ * evalAbsConvergent z ⟨u, hu τ⟩ := by
+  have hEvalFactor : evalAbsConvergent z ⟨d, hd⟩ = z ^ k₀ * evalAbsConvergent z ⟨u, hu τ⟩ := by
     rw [← evalAbsConvergent_X_pow_mul k₀ ⟨u, hu τ⟩ (hdu ▸ hd)]
     congr 1
     exact Subtype.ext hdu.symm
-  have hDetNe5 : evalAbsConvergent z ⟨d, hd⟩ ≠ 0 := by
-    rw [hValD]
-    exact mul_ne_zero (pow_ne_zero _ hZero) (left_ne_zero_of_mul_eq_one huv)
+  have hEvalNe : evalAbsConvergent z ⟨d, hd⟩ ≠ 0 := by
+    rw [hEvalFactor]
+    exact mul_ne_zero (pow_ne_zero _ hzNe25) (left_ne_zero_of_mul_eq_one huv)
   set A := z ^ E • Matrix.of fun i k => M i k τ with hA
-  have hDetNeZero3 : A.det ≠ 0 := hWeightEq ▸ hDetNe5
-  refine ⟨fun h => hDetNeZero3 (by rw [hA, det_smul, h, mul_zero]), fun k => ?_⟩
+  have hDetNe66 : A.det ≠ 0 := hDetEq34 ▸ hEvalNe
+  refine ⟨fun h => hDetNe66 (by rw [hA, det_smul, h, mul_zero]), fun k => ?_⟩
   have hgk := hasSum_evalAbsConvergent (⟨_, hgm k⟩ : absConvergentSeries z)
   simp only [coeff_mk] at hgk
   convert hgk using 1
-  have hProdBound : evalAbsConvergent z ⟨_, hh k⟩ = evalAbsConvergent z ⟨d, hd⟩ * evalAbsConvergent z ⟨_, hgm k⟩ := by
+  have hEvalMul : evalAbsConvergent z ⟨_, hh k⟩ = evalAbsConvergent z ⟨d, hd⟩ * evalAbsConvergent z ⟨_, hgm k⟩ := by
     rw [← map_mul]
     congr 1
     exact Subtype.ext (adjugate_mulVec_eq_det_mul_of_conv hg k)
-  rw [hScaleEq10, hWeightEq] at hProdBound
-  rw [← inv_smul_mulVec_smul (pow_ne_zero E hZero), ← hA, Matrix.inv_def, Ring.inverse_eq_inv',
-    Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, hProdBound, ← mul_assoc, inv_mul_cancel₀ hDetNeZero3,
+  rw [hMulVec10, hDetEq34] at hEvalMul
+  rw [← inv_smul_mulVec_smul (pow_ne_zero E hzNe25), ← hA, Matrix.inv_def, Ring.inverse_eq_inv',
+    Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, hEvalMul, ← mul_assoc, inv_mul_cancel₀ hDetNe66,
     one_mul]
 
 theorem dot_inv_mulVec_eq_of_convolution (hN : 0 < N)
@@ -363,36 +363,36 @@ theorem dot_inv_mulVec_eq_of_convolution (hN : 0 < N)
     {τ : ℍ} (hτ : (Matrix.of fun i k => M i k τ).det ≠ 0) :
     ∑ k, f k τ * ((Matrix.of fun i k => M i k τ)⁻¹ *ᵥ fun i => V i τ) k = Ψ τ := by
   set z := qParam N τ with hz
-  have hZero : z ≠ 0 := qParam_ne_zero _
-  obtain ⟨hd, hh, hWeightEq, hScaleEq10⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ
-  have hAdjugateSum : ∑ k, mk (φ k) * (((Matrix.of fun i k => mk (μ i k)).adjugate *ᵥ
+  have hzNe25 : z ≠ 0 := qParam_ne_zero _
+  obtain ⟨hd, hh, hDetEq34, hMulVec10⟩ := eval_qSeries_det_and_adjugate_mulVec hN hM hV τ
+  have hAdjSum : ∑ k, mk (φ k) * (((Matrix.of fun i k => mk (μ i k)).adjugate *ᵥ
       fun i => mk (ν i)) k) = (Matrix.of fun i k => mk (μ i k)).det * mk ψ :=
     calc _ = ∑ k, (Matrix.of fun i k => mk (μ i k)).det * (mk (φ k) * mk fun m => g m k) :=
           Finset.sum_congr rfl fun k _ => by rw [adjugate_mulVec_eq_det_mul_of_conv hg k]; ring
       _ = _ := by rw [← Finset.mul_sum, sum_mk_mul_mk_of_convolution hfg]
   let fs : ι → absConvergentSeries z := fun k => ⟨_, (eval_mk_of_shifted_qSeries hN (hf k) τ).1⟩
-  let psiAux : absConvergentSeries z := ⟨_, (eval_mk_of_shifted_qSeries hN hΨ τ).1⟩
-  have hsum : (∑ k, fs k * ⟨_, hh k⟩ : absConvergentSeries z) = ⟨_, hd⟩ * psiAux := Subtype.ext (by
+  let auxSeries : absConvergentSeries z := ⟨_, (eval_mk_of_shifted_qSeries hN hΨ τ).1⟩
+  have hsum : (∑ k, fs k * ⟨_, hh k⟩ : absConvergentSeries z) = ⟨_, hd⟩ * auxSeries := Subtype.ext (by
     rw [AddSubmonoidClass.coe_finsetSum, Subring.coe_mul]
-    exact hAdjugateSum)
+    exact hAdjSum)
   have h1 : ∑ k, evalAbsConvergent z (fs k) * evalAbsConvergent z ⟨_, hh k⟩ =
-      evalAbsConvergent z ⟨_, hd⟩ * evalAbsConvergent z psiAux := by
+      evalAbsConvergent z ⟨_, hd⟩ * evalAbsConvergent z auxSeries := by
     rw [← map_mul, ← hsum, map_sum]
     exact Finset.sum_congr rfl fun k _ => (map_mul _ _ _).symm
   set A := z ^ E • Matrix.of fun i k => M i k τ with hA
   set x := (Matrix.of fun i k => M i k τ)⁻¹ *ᵥ fun i => V i τ with hx
-  have hDetNeZero3 : A.det ≠ 0 := by
-    rw [hA, det_smul]; exact mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hZero)) hτ
+  have hDetNe66 : A.det ≠ 0 := by
+    rw [hA, det_smul]; exact mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hzNe25)) hτ
   have hadj : A.adjugate *ᵥ (z ^ E • fun i => V i τ) = A.det • x := by
-    rw [hx, ← inv_smul_mulVec_smul (pow_ne_zero E hZero), ← hA, Matrix.inv_def, Ring.inverse_eq_inv',
-      Matrix.smul_mulVec, smul_smul, mul_inv_cancel₀ hDetNeZero3, one_smul]
+    rw [hx, ← inv_smul_mulVec_smul (pow_ne_zero E hzNe25), ← hA, Matrix.inv_def, Ring.inverse_eq_inv',
+      Matrix.smul_mulVec, smul_smul, mul_inv_cancel₀ hDetNe66, one_smul]
   have h2 : ∑ k, z ^ E' * f k τ * (A.det * x k) = A.det * (z ^ E' * Ψ τ) := by
     have e : ∀ k, z ^ E' * f k τ * (A.det * x k) =
         evalAbsConvergent z (fs k) * evalAbsConvergent z ⟨_, hh k⟩ := fun k => by
-      rw [hScaleEq10 k, hadj, Pi.smul_apply, smul_eq_mul]
+      rw [hMulVec10 k, hadj, Pi.smul_apply, smul_eq_mul]
       exact congrArg (· * _) (eval_mk_of_shifted_qSeries hN (hf k) τ).2.symm
-    rw [Finset.sum_congr rfl fun k _ => e k, h1, hWeightEq, (eval_mk_of_shifted_qSeries hN hΨ τ).2]
-  have hc : A.det * z ^ E' ≠ 0 := mul_ne_zero hDetNeZero3 (pow_ne_zero _ hZero)
+    rw [Finset.sum_congr rfl fun k _ => e k, h1, hDetEq34, (eval_mk_of_shifted_qSeries hN hΨ τ).2]
+  have hc : A.det * z ^ E' ≠ 0 := mul_ne_zero hDetNe66 (pow_ne_zero _ hzNe25)
   refine mul_left_cancel₀ hc ?_
   calc A.det * z ^ E' * ∑ k, f k τ * x k = ∑ k, z ^ E' * f k τ * (A.det * x k) := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
@@ -413,37 +413,37 @@ theorem mdiff_normalized_j_poly_deriv (hP : MDiff fun τ : ℍ => P.eval (modula
   simp only [Function.comp_apply, normalizedJPolynomialDerivative, ofComplex_apply_of_im_pos hz]
   rfl
 
-theorem normalized_j_poly_deriv_S (hGen4 : jSurjectiveOrbits) (hP : MDiff fun τ : ℍ => P.eval (modularJ τ)) (τ : ℍ) :
+theorem normalized_j_poly_deriv_S (hSurjective6 : jSurjectiveOrbits) (hP : MDiff fun τ : ℍ => P.eval (modularJ τ)) (τ : ℍ) :
     normalizedJPolynomialDerivative P (ModularGroup.S • τ) = (τ : ℂ) ^ 2 * normalizedJPolynomialDerivative P τ := by
   set f : ℂ → ℂ := fun z => P.eval (modularJ (ofComplex z)) with hf
   have hS : ∀ σ : ℍ, ((ModularGroup.S • σ : ℍ) : ℂ) = (-(σ : ℂ))⁻¹ := fun σ => by
     rw [modular_S_smul]
-  have hRealization : f =ᶠ[𝓝 (τ : ℂ)] fun z => f (-z)⁻¹ := by
+  have hDenomEq5 : f =ᶠ[𝓝 (τ : ℂ)] fun z => f (-z)⁻¹ := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
     have := hS ⟨z, hz⟩
     simp only [hf, ← show _ = (-z)⁻¹ from this, ofComplex_apply, ofComplex_apply_of_im_pos hz]
-    rw [(hGen4.2 _ _).2 ⟨ModularGroup.S, rfl⟩]
+    rw [(hSurjective6.2 _ _).2 ⟨ModularGroup.S, rfl⟩]
   have h1 : HasDerivAt f (deriv f (-(τ : ℂ))⁻¹) (-(τ : ℂ))⁻¹ := by
     rw [← hS]
     exact (UpperHalfPlane.mdifferentiableAt_iff.mp (hP _)).hasDerivAt
   have h2 := h1.comp (τ : ℂ) ((hasDerivAt_neg (τ : ℂ)).inv (neg_ne_zero.mpr τ.ne_zero))
-  have h3 : deriv f τ = _ := hRealization.deriv_eq.trans h2.deriv
+  have h3 : deriv f τ = _ := hDenomEq5.deriv_eq.trans h2.deriv
   simp only [normalizedJPolynomialDerivative, hS]
   rw [← hf, h3]
   field_simp [τ.ne_zero]
 
-theorem normalized_j_poly_deriv_T (hGen4 : jSurjectiveOrbits) (τ : ℍ) :
+theorem normalized_j_poly_deriv_T (hSurjective6 : jSurjectiveOrbits) (τ : ℍ) :
     normalizedJPolynomialDerivative P (ModularGroup.T • τ) = normalizedJPolynomialDerivative P τ := by
   set f : ℂ → ℂ := fun z => P.eval (modularJ (ofComplex z)) with hf
   have hT : ∀ σ : ℍ, ((ModularGroup.T • σ : ℍ) : ℂ) = σ + 1 := fun σ => by
     rw [modular_T_smul, coe_vadd, add_comm, Complex.ofReal_one]
-  have hRealization : f =ᶠ[𝓝 (τ : ℂ)] fun z => f (z + 1) := by
+  have hDenomEq5 : f =ᶠ[𝓝 (τ : ℂ)] fun z => f (z + 1) := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
     have := hT ⟨z, hz⟩
     simp only [hf, ← show _ = z + 1 from this, ofComplex_apply, ofComplex_apply_of_im_pos hz]
-    rw [(hGen4.2 _ _).2 ⟨ModularGroup.T, rfl⟩]
+    rw [(hSurjective6.2 _ _).2 ⟨ModularGroup.T, rfl⟩]
   simp only [normalizedJPolynomialDerivative, hT]
-  rw [← hf, hRealization.deriv_eq, deriv_comp_add_const]
+  rw [← hf, hDenomEq5.deriv_eq, deriv_comp_add_const]
 
 theorem has_sum_j_polynomial_q_deriv {d : ℕ} {b : ℕ → ℂ}
     (hb : HasShiftedQExpansion 1 d (fun τ => P.eval (modularJ τ)) b) (τ : ℍ) :
@@ -473,12 +473,12 @@ theorem has_sum_j_polynomial_q_deriv {d : ℕ} {b : ℕ → ℂ}
       gcongr _ * Real.exp ?_ ^ k
       simp only [Nat.cast_one, div_one]
       nlinarith [Real.pi_pos]) hτ
-  have hRealization : (fun w => ∑' k, b k * qParam (1 : ℕ) w ^ k) =ᶠ[𝓝 (τ : ℂ)]
+  have hDenomEq5 : (fun w => ∑' k, b k * qParam (1 : ℕ) w ^ k) =ᶠ[𝓝 (τ : ℂ)]
       fun w => qParam (1 : ℕ) w ^ d * f w := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
     simpa only [hf, ofComplex_apply_of_im_pos hz] using (hb.2 ⟨z, hz⟩).tsum_eq
   have h2 : HasDerivAt f (deriv f τ) τ := (UpperHalfPlane.mdifferentiableAt_iff.mp (hb.1 τ)).hasDerivAt
-  rw [hRealization.deriv_eq, ((hq d τ).fun_mul h2).deriv] at h1
+  rw [hDenomEq5.deriv_eq, ((hq d τ).fun_mul h2).deriv] at h1
   simp only [((hq _ (τ : ℂ)).const_mul _).deriv] at h1
   have hπ : (2 * π * Complex.I : ℂ) ≠ 0 := Complex.two_pi_I_ne_zero
   convert (h1.mul_left (2 * π * Complex.I)⁻¹).sub ((hb.2 τ).mul_left (d : ℂ)) using 1

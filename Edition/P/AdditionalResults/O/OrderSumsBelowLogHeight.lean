@@ -49,12 +49,12 @@ private lemma sum_posLog_le_finsum_places {x : F} (hx : x ≠ 0) (s : Finset (He
 
 theorem sum_pole_orders_le_logHeight {x : F} (hx : x ≠ 0) (s : Finset (HeightOneSpectrum (𝓞 F))) :
     ∑ v ∈ s, ((max (-projectiveVanishingOrder v x) 0 : ℤ) : ℝ) * log (Ideal.absNorm v.asIdeal) ≤ logHeight₁ x := by
-  have hPointwise : ∀ v ∈ s, ((max (-projectiveVanishingOrder v x) 0 : ℤ) : ℝ) * log (Ideal.absNorm v.asIdeal) =
+  have hWeightedOrderEq : ∀ v ∈ s, ((max (-projectiveVanishingOrder v x) 0 : ℤ) : ℝ) * log (Ideal.absNorm v.asIdeal) =
       log⁺ (FinitePlace.mk v x) := by
     intro v _
     rw [finitePlace_eq_absNorm_zpow v hx, max_mul_log_eq_posLog_zpow]
     exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
-  rw [Finset.sum_congr rfl hPointwise, NumberField.logHeight₁_eq]
+  rw [Finset.sum_congr rfl hWeightedOrderEq, NumberField.logHeight₁_eq]
   refine (sum_posLog_le_finsum_places hx s).trans (le_add_of_nonneg_left ?_)
   exact Finset.sum_nonneg fun w _ ↦ mul_nonneg (Nat.cast_nonneg _) posLog_nonneg
 

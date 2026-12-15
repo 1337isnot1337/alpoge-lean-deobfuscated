@@ -38,13 +38,13 @@ private theorem exists_fg_basis_of_fieldRange {L K : Type} [Field L] [CharZero L
       · exact (IntermediateField.adjoin κ' (y' : Set K)).algebraMap_mem (⟨b, (hκ' b).mpr ha⟩ : κ')
       · exact IntermediateField.subset_adjoin κ' (y' : Set K) (by simpa [y'] using ha)
     have hk : ι k ∈ Subfield.closure ((κ : Set L) ∪ y) := hr ▸ ι.mem_fieldRange_self k
-    obtain ⟨b, hb, hbAux3⟩ := Subfield.mem_map.mp (hle hk)
-    exact hinj hbAux3 ▸ hb
+    obtain ⟨b, hb, hEq⟩ := Subfield.mem_map.mp (hle hk)
+    exact hinj hEq ▸ hb
   have halg : Algebra.IsAlgebraic (Algebra.adjoin κ' (y' : Set K)) K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hs, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨t, htSpec, hbasis⟩ := exists_isTranscendenceBasis_subset (R := κ') (y' : Set K)
-  haveI : Finite t := ((y'.finite_toSet).subset htSpec).to_subtype
+  obtain ⟨t, htSubset, hbasis⟩ := exists_isTranscendenceBasis_subset (R := κ') (y' : Set K)
+  haveI : Finite t := ((y'.finite_toSet).subset htSubset).to_subtype
   refine ⟨κ', Nat.card t, Subtype.val ∘ (Finite.equivFin t).symm, hκ', ⟨y', hs⟩, ?_⟩
   exact hbasis.comp_equiv (Finite.equivFin t).symm
 

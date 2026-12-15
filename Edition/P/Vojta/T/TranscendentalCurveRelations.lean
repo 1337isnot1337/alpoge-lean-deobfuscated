@@ -53,7 +53,7 @@ theorem dvd_of_aeval_eq_zero_of_transcendental_snd {K : Type} [Field K] [Algebra
     have h := (algebraicIndependent_unique_type_iff (ι := Fin 1) (x := fun _ : Fin 1 => b)).2 hb
     exact algebraicIndependent_iff_injective_aeval.1 h
   have hg : Irreducible (e G) := (MulEquiv.irreducible_iff e.toMulEquiv).2 hG
-  have hdeg : (e G).natDegree ≠ 0 := by
+  have hDegNeZero : (e G).natDegree ≠ 0 := by
     intro hd
     rw [Polynomial.eq_C_of_natDegree_eq_zero hd] at hg
     have h1 : ψ ((e G).coeff 0) = 0 := by
@@ -62,12 +62,12 @@ theorem dvd_of_aeval_eq_zero_of_transcendental_snd {K : Type} [Field K] [Algebra
     have h2 : (e G).coeff 0 = 0 := hψ (by rw [h1, map_zero])
     rw [h2, map_zero] at hg
     exact not_irreducible_zero hg
-  have hprim : (e G).IsPrimitive := hg.isPrimitive hdeg
-  let Frame2 := FractionRing R
-  have hirr : Irreducible ((e G).map (algebraMap R Frame2)) :=
-    (hprim.irreducible_iff_irreducible_map_fraction_map (K := Frame2)).1 hg
+  have hprim : (e G).IsPrimitive := hg.isPrimitive hDegNeZero
+  let fracField := FractionRing R
+  have hirr : Irreducible ((e G).map (algebraMap R fracField)) :=
+    (hprim.irreducible_iff_irreducible_map_fraction_map (K := fracField)).1 hg
   by_contra hn
-  have hn' : ¬(e G).map (algebraMap R Frame2) ∣ (e H).map (algebraMap R Frame2) := by
+  have hn' : ¬(e G).map (algebraMap R fracField) ∣ (e H).map (algebraMap R fracField) := by
     intro hd
     have h3 : e G ∣ e H := hprim.dvd_of_fraction_map_dvd_fraction_map hd
     apply hn
@@ -75,20 +75,20 @@ theorem dvd_of_aeval_eq_zero_of_transcendental_snd {K : Type} [Field K] [Algebra
     simpa using h4
   obtain ⟨s, t, hst⟩ := (hirr.coprime_iff_not_dvd).2 hn'
   obtain ⟨bs, hbs, hs⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) s
-  obtain ⟨tagInput, hbt, ht⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) t
+  obtain ⟨denomT, hbt, ht⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) t
   set s' := IsLocalization.integerNormalization (nonZeroDivisors R) s
   set t' := IsLocalization.integerNormalization (nonZeroDivisors R) t
-  have key : Polynomial.C tagInput * s' * e G + Polynomial.C bs * t' * e H = Polynomial.C (bs * tagInput) := by
-    apply Polynomial.map_injective (algebraMap R Frame2) (IsFractionRing.injective R Frame2)
+  have key : Polynomial.C denomT * s' * e G + Polynomial.C bs * t' * e H = Polynomial.C (bs * denomT) := by
+    apply Polynomial.map_injective (algebraMap R fracField) (IsFractionRing.injective R fracField)
     simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hs, ht,
       Algebra.smul_def, Polynomial.algebraMap_apply, map_mul]
-    linear_combination (Polynomial.C (algebraMap R Frame2 bs) * Polynomial.C (algebraMap R Frame2 tagInput)) * hst
+    linear_combination (Polynomial.C (algebraMap R fracField bs) * Polynomial.C (algebraMap R fracField denomT)) * hst
   have ev := congrArg (Polynomial.eval₂ ψ a) key
-  have hGNonneg : (e G).eval₂ ψ a = 0 := by rw [← aeval_pair_eq_eval_fin_succ_equiv2]; exact h0
-  have hHNonneg : (e H).eval₂ ψ a = 0 := by rw [← aeval_pair_eq_eval_fin_succ_equiv2]; exact hH
-  simp only [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C, hGNonneg, hHNonneg, mul_zero,
+  have hEvalGZero : (e G).eval₂ ψ a = 0 := by rw [← aeval_pair_eq_eval_fin_succ_equiv2]; exact h0
+  have hEvalHZero : (e H).eval₂ ψ a = 0 := by rw [← aeval_pair_eq_eval_fin_succ_equiv2]; exact hH
+  simp only [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C, hEvalGZero, hEvalHZero, mul_zero,
     add_zero] at ev
-  have hNonzero : bs * tagInput ≠ 0 := mul_ne_zero (nonZeroDivisors.ne_zero hbs) (nonZeroDivisors.ne_zero hbt)
-  exact hNonzero (hψ (by rw [← ev, map_zero]))
+  have hDenomProdNe : bs * denomT ≠ 0 := mul_ne_zero (nonZeroDivisors.ne_zero hbs) (nonZeroDivisors.ne_zero hbt)
+  exact hDenomProdNe (hψ (by rw [← ev, map_zero]))
 
 end ArithmeticCore.Vojta.PlaneCurve

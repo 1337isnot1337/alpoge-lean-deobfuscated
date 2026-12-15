@@ -74,7 +74,7 @@ theorem exists_finsupp_scaled_representation {N : FiniteIntermediateField L t} {
     (h0 : AlmostEverywhereOnPlaces fun b => φ b = 0) :
     ∃ Φ : Place5 L N.1 →₀ ℝ, ∀ b, φ b = Φ (π b) * b.positiveOrderInf N := by
   classical
-  obtain ⟨hsurj, hAgreement, -⟩ := hπ
+  obtain ⟨hsurj, hInj41, -⟩ := hπ
   have hσ : ∀ P, π (Function.surjInv hsurj P) = P := Function.surjInv_eq hsurj
   obtain ⟨s, hs⟩ := hfin _ h0
   let f : Place5 L N.1 → ℝ := fun P =>
@@ -84,9 +84,9 @@ theorem exists_finsupp_scaled_representation {N : FiniteIntermediateField L t} {
     rcases hs (Function.surjInv hsurj P) with h | ⟨b', hb', hS⟩
     · exact (Function.mem_support.mp hP (by simp [f, h])).elim
     · rw [Finset.mem_coe, Finset.mem_image]
-      exact ⟨b', hb', ((hσ P).symm.trans ((hAgreement _ _).mpr hS)).symm⟩
+      exact ⟨b', hb', ((hσ P).symm.trans ((hInj41 _ _).mpr hS)).symm⟩
   refine ⟨Finsupp.ofSupportFinite f hf, fun b => ?_⟩
-  have hS : NormalizedPlace.MutuallyComparable N (Function.surjInv hsurj (π b)) b := (hAgreement _ _).mp (hσ _)
+  have hS : NormalizedPlace.MutuallyComparable N (Function.surjInv hsurj (π b)) b := (hInj41 _ _).mp (hσ _)
   rw [Finsupp.ofSupportFinite_coe]
   simp only [f]
   rw [hN _ _ hS, scaleParameter_eq_of_comparable3 hS, div_mul_cancel₀ _ (hpos b).ne']
@@ -94,41 +94,41 @@ theorem exists_finsupp_scaled_representation {N : FiniteIntermediateField L t} {
 end GaloisTransport
 
 theorem galois_transport_invariance : GaloisInvarianceStep := by
-  intro _ _ hR hU hDistBound9 _ truncatedSupportFiber _ hSumAux L Ω _ _ _ t hb γ φ ψ hφ hψ
+  intro _ _ hR hU hRing _ hCover _ hSumAux L Ω _ _ _ t hb γ φ ψ hφ hψ
   classical
   obtain ⟨⟨N, hN⟩, h0⟩ := hφ
   obtain ⟨-, π, hπ⟩ := hR L Ω t hb N
   obtain ⟨-, π', hπ'⟩ := hR L Ω t hb (GaloisTransport.transportLevel γ N)
-  obtain ⟨Φ, hΦ⟩ := GaloisTransport.exists_finsupp_scaled_representation hπ (fun b => (hU L Ω t hb N b).1) (truncatedSupportFiber L Ω t hb N) hN h0
+  obtain ⟨Φ, hΦ⟩ := GaloisTransport.exists_finsupp_scaled_representation hπ (fun b => (hU L Ω t hb N b).1) (hCover L Ω t hb N) hN h0
   have hsurj := hπ.1
-  have hAgreement := hπ.2.1
-  have hInvSmul : ∀ b : NormalizedPlace L t, ∃ c : NormalizedPlace L t, c.IsPullbackBy γ b := by
+  have hInj41 := hπ.2.1
+  have hExistsRel : ∀ b : NormalizedPlace L t, ∃ c : NormalizedPlace L t, c.IsPullbackBy γ b := by
     intro b
-    obtain ⟨c, hc⟩ := hDistBound9 L Ω t hb γ.symm b
+    obtain ⟨c, hc⟩ := hRing L Ω t hb γ.symm b
     exact ⟨c, fun a => by rw [hc (γ a), AlgEquiv.symm_apply_apply]⟩
-  choose back hbAux3 using hInvSmul
+  choose back hSurj34 using hExistsRel
   let τ : Place5 L N.1 → Place5 L (GaloisTransport.transportLevel γ N).1 := fun P =>
     π' (back (Function.surjInv hsurj P))
   have hτ : ∀ c b, c.IsPullbackBy γ b → π' c = τ (π b) := by
     intro c b hc
     apply (hπ'.2.1 _ _).mpr
-    rw [GaloisTransport.comparable_transport_iff hc (hbAux3 _)]
-    exact (hAgreement _ _).mp (Function.surjInv_eq hsurj _).symm
+    rw [GaloisTransport.comparable_transport_iff hc (hSurj34 _)]
+    exact (hInj41 _ _).mp (Function.surjInv_eq hsurj _).symm
   have hτi : Function.Injective τ := by
     intro P Q h
-    have h' := (GaloisTransport.comparable_transport_iff (N := N) (hbAux3 _) (hbAux3 _)).mp ((hπ'.2.1 _ _).mp h)
+    have h' := (GaloisTransport.comparable_transport_iff (N := N) (hSurj34 _) (hSurj34 _)).mp ((hπ'.2.1 _ _).mp h)
     calc P = π (Function.surjInv hsurj P) := (Function.surjInv_eq hsurj P).symm
-      _ = π (Function.surjInv hsurj Q) := (hAgreement _ _).mpr h'
+      _ = π (Function.surjInv hsurj Q) := (hInj41 _ _).mpr h'
       _ = Q := Function.surjInv_eq hsurj Q
   have hPsiEq8 : ψ = fun c => (Φ.mapDomain τ) (π' c) * c.positiveOrderInf (GaloisTransport.transportLevel γ N) := by
     funext c
-    obtain ⟨b, hc⟩ := hDistBound9 L Ω t hb γ c
+    obtain ⟨b, hc⟩ := hRing L Ω t hb γ c
     rw [hψ c b hc, hΦ b, hτ c b hc, Finsupp.mapDomain_apply_of_injective hτi, GaloisTransport.scaleParameter_transport hc]
   have hPhiEq12 : φ = fun b => Φ (π b) * b.positiveOrderInf N := funext hΦ
   obtain ⟨hs1, hm1⟩ := hSumAux L Ω t hb _ π' hπ' (Φ.mapDomain τ)
-  obtain ⟨-, hHalfBound⟩ := hSumAux L Ω t hb N π hπ Φ
+  obtain ⟨-, hPiSpec⟩ := hSumAux L Ω t hb N π hπ Φ
   refine ⟨by rw [hPsiEq8]; exact hs1, ?_⟩
-  rw [hPsiEq8, hm1, hPhiEq12, hHalfBound, GaloisTransport.finrank_transportLevel,
+  rw [hPsiEq8, hm1, hPhiEq12, hPiSpec, GaloisTransport.finrank_transportLevel,
     Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
 
 end ArithmeticCore.ValuedFunctionFields

@@ -10,7 +10,7 @@ public import P.Consequences.A.ArchimedeanAbsoluteValueHeight
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open Polynomial StatementData IntermediateField Module Real
 
@@ -35,8 +35,8 @@ private lemma natDenominator_ne_zero_and_log_le {z : ℂ} (hz : IsAlgebraic ℚ 
   have hdvd : Algebra.natDenominator z ∣ Algebra.natDenominator x := by
     rw [Algebra.natDenominator_dvd_iff]
     simpa [x] using (Algebra.isIntegral_natDenominator_smul x).algebraMap (B := ℂ)
-  have hZero := Nat.pos_of_ne_zero (ne_zero_of_dvd_ne_zero hx hdvd)
-  refine ⟨hZero.ne', ?_⟩
+  have hxPos := Nat.pos_of_ne_zero (ne_zero_of_dvd_ne_zero hx hdvd)
+  refine ⟨hxPos.ne', ?_⟩
   simp only [algebraicComplexHeight, hz, ↓reduceDIte]
   rw [← adjoin.finrank hz.isIntegral, ht,
     mul_div_cancel₀ _ (by exact_mod_cast finrank_pos.ne'), Height.logHeight₁_eq_log_mulHeight₁]
@@ -50,16 +50,16 @@ private lemma leadingCoeff_dvd_denominator_pow {g : ℤ[X]} (hg : g.IsPrimitive)
     g.leadingCoeff ∣ (b : ℤ) ^ g.natDegree := by
   set a := g.leadingCoeff
   have ha : (a : ℂ) ≠ 0 := by exact_mod_cast leadingCoeff_ne_zero.mpr hg0
-  have hMapEq12 : (g.scaleRoots (b : ℤ)).map (Int.castRingHom ℂ) =
+  have hScaleMap : (g.scaleRoots (b : ℤ)).map (Int.castRingHom ℂ) =
       (g.map (Int.castRingHom ℂ)).scaleRoots (b : ℂ) := by
     simpa using map_scaleRoots g (b : ℤ) (Int.castRingHom ℂ) (by simpa using hg0)
   set m : ℂ[X] := C (a : ℂ)⁻¹ * (g.scaleRoots (b : ℤ)).map (Int.castRingHom ℂ)
   have hm : m.Monic := by
-    rw [Monic, leadingCoeff_mul, leadingCoeff_C, hMapEq12, leadingCoeff_scaleRoots,
+    rw [Monic, leadingCoeff_mul, leadingCoeff_C, hScaleMap, leadingCoeff_scaleRoots,
       leadingCoeff_map_of_injective (RingHom.injective_int _)]
     exact inv_mul_cancel₀ ha
   have hroots : m.roots = (g.map (Int.castRingHom ℂ)).roots.map ((b : ℂ) * ·) := by
-    rw [roots_C_mul _ (inv_ne_zero ha), hMapEq12,
+    rw [roots_C_mul _ (inv_ne_zero ha), hScaleMap,
       roots_scaleRoots _ (isUnit_iff_ne_zero.mpr (by exact_mod_cast hb))]
   have hlift : m ∈ lifts (algebraMap (integralClosure ℤ ℂ) ℂ) :=
     (IsAlgClosed.splits m).mem_lift_of_roots_mem_range hm _ fun w hw => by
@@ -69,9 +69,9 @@ private lemma leadingCoeff_dvd_denominator_pow {g : ℤ[X]} (hg : g.IsPrimitive)
   have hcoeff (k : ℕ) : a ∣ g.coeff k * (b : ℤ) ^ g.natDegree := by
     obtain ⟨y, hy⟩ := (lifts_iff_coeff_lifts _).mp hlift k
     have hq : IsIntegral ℤ ((g.coeff k * (b : ℤ) ^ (g.natDegree - k) : ℤ) / a : ℚ) := by
-      have hAuxBound6 : IsIntegral ℤ (m.coeff k) := hy ▸ y.2
+      have hCoeffInt : IsIntegral ℤ (m.coeff k) := hy ▸ y.2
       rw [← isIntegral_algebraMap_iff (B := ℂ)]
-      convert hAuxBound6 using 1
+      convert hCoeffInt using 1
       simp [m, coeff_C_mul, coeff_scaleRoots, div_eq_inv_mul]
     obtain ⟨q, hq⟩ := IsIntegrallyClosed.isIntegral_iff.mp hq
     have ha' : (a : ℚ) ≠ 0 := by exact_mod_cast leadingCoeff_ne_zero.mpr hg0
@@ -135,4 +135,4 @@ theorem log_mahler_le_root_height_bound : LogMahlerRootHeightBound := by
           posLog_norm_le_degree_mul_height (halg z hz)
     _ = ((g.natDegree : ℝ) + 1) * (P.roots.map H).sum := by ring
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

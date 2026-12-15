@@ -163,7 +163,7 @@ theorem hermite_bound_succ_step (ih : ∀ (Y : Matrix (Fin g) (Fin g) ℝ), Y.Is
   have k := k y
   have cs := dot_sq_le_of_abs_le_half ht y
   have hDotNonneg : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun _ _ => mul_self_nonneg _
-  have hStepAux5 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
+  have hgNonneg4 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have C1 : (1 : ℝ) ≤ (g + 1) ^ g := one_le_pow₀ (by linarith)
   have hPowLe : ((g : ℝ) + 1) ^ g ≤ (g + 2) ^ g := pow_le_pow_left₀ (by linarith) (by linarith) g
   generalize quadForm (schurComplement2 Y) (intMatrixToReal W *ᵥ y) = q at k ⊢
@@ -341,15 +341,15 @@ theorem eventually_pow_mul_norm_le_of_bound (h : AnalyticAt ℂ q a) (n : ∃ᶠ
   obtain ⟨δ, δ₀, e⟩ := (isCompact_sphere (0 : ℂ) ρ).exists_forall_le'
     (g.continuousOn.norm.mono (sphere_subset_closedBall.trans sub)) fun s o => norm_pos_iff.2
       (c s (sphere_subset_ball ρ₁.1 o) (ne_of_mem_sphere o ρ₀.ne'))
-  have height_bound_of_offdiag : Continuous fun t : E × ℂ => t.1 + t.2 • d := by fun_prop
+  have hContAffine : Continuous fun t : E × ℂ => t.1 + t.2 • d := by fun_prop
   have v₁ := (isCompact_closedBall (0 : ℂ) ρ).eventually_forall_of_forall_eventually (x₀ := a)
     (P := fun w s => w + s • d ∈ ball a r) fun s o =>
-      height_bound_of_offdiag.continuousAt.eventually_mem (isOpen_ball.mem_nhds (m s (by simpa using sub o)))
+      hContAffine.continuousAt.eventually_mem (isOpen_ball.mem_nhds (m s (by simpa using sub o)))
   have v₂ := (isCompact_sphere (0 : ℂ) ρ).eventually_forall_of_forall_eventually (x₀ := a)
     (P := fun w s => δ / 2 < ‖q (w + s • d)‖) fun s o =>
       continuousAt_const.eventually_lt (ContinuousAt.comp (f := fun t : E × ℂ => t.1 + t.2 • d)
         (b _ (m s (by simpa using sub (sphere_subset_closedBall o)))).1.continuousAt
-          height_bound_of_offdiag.continuousAt).norm ((half_lt_self δ₀).trans_le (e s o))
+          hContAffine.continuousAt).norm ((half_lt_self δ₀).trans_le (e s o))
   refine ⟨δ / 2, half_pos δ₀, ?_⟩
   filter_upwards [v₁, v₂] with w w₁ w₂ G D β hG hb
   have p := pow_pos (half_pos δ₀) D
@@ -379,7 +379,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensiona
 theorem periodic_vanishing_of_high_order {A : Finset E} {r : E → ℝ} {q : E → E →
     ℂ} {T : Set E} (hDivNe : ∀ a, 0 < r a)
     (hAnalytic2 : ∀ a, ∀ w ∈ closedBall a (3 * r a), AnalyticAt ℂ (q a) w ∧ ∃ᶠ z in 𝓝 w, q a z ≠ 0)
-    (cast_val_of_dvd : ∀ z, ∃ l ∈ T, ∃ a ∈ A, z + l ∈ ball a (r a)) :
+    (hCover64 : ∀ z, ∃ l ∈ T, ∃ a ∈ A, z + l ∈ ball a (r a)) :
     ∃ L : ℕ, ∀ (D : ℕ) (H : E → ℂ) (G : E → E → ℂ), (∀ l ∈ T, ∀ w, H (w + l) = H w) →
       (∀ a, ∀ w ∈ closedBall a (3 * r a), AnalyticAt ℂ (G a) w ∧
         (q a w ≠ 0 → G a w = q a w ^ D * H w)) →
@@ -395,7 +395,7 @@ theorem periodic_vanishing_of_high_order {A : Finset E} {r : E → ℝ} {q : E �
         AnalyticAt ℂ (G a) w ∧ (q a w ≠ 0 → G a w = q a w ^ D * H w)) →
       (∀ b ∈ A, ∀ w ∈ closedBall b (r b), ‖G b w‖ ≤ m) → δ ^ D * ‖G a w‖ ≤ m := fun a _ => by
     refine (isCompact_closedBall a _).eventually_forall_of_forall_eventually fun w hw => ?_
-    obtain ⟨l, t, b, m, o⟩ := cast_val_of_dvd w
+    obtain ⟨l, t, b, m, o⟩ := hCover64 w
     obtain ⟨a₁, a₂⟩ := hAnalytic2 a w (ball_subset_closedBall (s₂ a hw))
     obtain ⟨b₁, b₂⟩ := hAnalytic2 b _ (s₁ b (ball_subset_closedBall o))
     have hAddAnalytic : AnalyticAt ℂ (· + l) w := analyticAt_id.add analyticAt_const
@@ -438,7 +438,7 @@ theorem periodic_vanishing_of_high_order {A : Finset E} {r : E → ℝ} {q : E �
     have := (o a ha).comp_tendsto (k := fun w => w - a) (l' := 𝓝 a)
       (tendsto_sub_nhds_zero_iff.2 tendsto_id)
     simpa [Function.comp_def] using this
-  have hStepAux5 : G a a = 0 := by
+  have hgNonneg4 : G a a = 0 := by
     obtain ⟨C, hC⟩ := H'.bound
     simpa using hC.self_of_nhds
   have S := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (f := G a) (R₁ := 2 * r a)
@@ -446,10 +446,10 @@ theorem periodic_vanishing_of_high_order {A : Finset E} {r : E → ℝ} {q : E �
     (fun w hw => (g a w (ball_subset_closedBall (s₂ a (ball_subset_closedBall
       hw)))).1.differentiableAt.differentiableWithinAt)
     (fun w hw => by
-      rw [hStepAux5, mem_closedBall_zero_iff, le_div_iff₀' (by positivity), pow_mul]
+      rw [hgNonneg4, mem_closedBall_zero_iff, le_div_iff₀' (by positivity), pow_mul]
       exact hL a ha w (ball_subset_closedBall hw) (by positivity) D H G _ p g hNormLeMax)
     (by
-      simp only [hStepAux5, sub_zero]
+      simp only [hgNonneg4, sub_zero]
       exact H'.trans_isLittleO ((isLittleO_pow_pow (L * D).lt_succ_self).comp_tendsto
         (tendsto_norm_sub_self a)))
     (closedBall_subset_ball (by linarith [hDivNe a]) (z₁ a))
@@ -457,7 +457,7 @@ theorem periodic_vanishing_of_high_order {A : Finset E} {r : E → ℝ} {q : E �
     rw [div_le_iff₀ (by linarith [hDivNe a])]
     linarith [mem_closedBall.1 (z₁ a)]
   have := hDivNe a
-  rw [hStepAux5, dist_zero_right] at S
+  rw [hgNonneg4, dist_zero_right] at S
   replace S := S.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) d _)
     (by positivity))
   rw [pow_succ, ← mul_assoc, div_mul_cancel₀ _ (by positivity)] at S
@@ -479,9 +479,9 @@ theorem exists_polynomial_relation_of_periodic {κ : Type} [Fintype κ] (c : Mod
   replace hDivNe (a) : 0 < r a := by linarith [hDivNe a]
   obtain ⟨A, -, hA⟩ :=
     k.elim_nhds_subcover (fun a => ball a (r a)) fun a _ => ball_mem_nhds a (hDivNe a)
-  have cast_val_of_dvd (z) : ∃ l ∈ {l | ∀ w, F (w + l) = F w}, ∃ a ∈ A, z + l ∈ ball a (r a) :=
+  have hCover64 (z) : ∃ l ∈ {l | ∀ w, F (w + l) = F w}, ∃ a ∈ A, z + l ∈ ball a (r a) :=
     (p z).imp fun l t => ⟨t.2, by simpa using hA t.1⟩
-  obtain ⟨L, H⟩ := periodic_vanishing_of_high_order hDivNe (fun a w m => (hr a m).1) cast_val_of_dvd
+  obtain ⟨L, H⟩ := periodic_vanishing_of_high_order hDivNe (fun a w m => (hr a m).1) hCover64
   obtain ⟨d, hd⟩ : ∃ d, Fintype.card κ = d := ⟨_, rfl⟩
   obtain ⟨n, hn⟩ : ∃ n, A.card * (L * d + 1) ^ Module.finrank ℂ E = n := ⟨_, rfl⟩
   let g : E → (κ → Fin (n + 1)) → E → ℂ := fun a β z => ∏ j, q a z ^ (n - β j) * s a z j ^ (β j).1
@@ -526,7 +526,7 @@ theorem exists_polynomial_relation_of_periodic {κ : Type} [Fintype κ] (c : Mod
       analyticAt_const.mul (ga a β w m), v a w m⟩) fun a m => hD a y fun α =>
         (Finset.sum_congr rfl fun β _ => mul_comm _ _).trans
           (congrFun (LinearMap.mem_ker.1 y₁) (⟨a, m⟩, α))
-  obtain ⟨l, t, a, m, o⟩ := cast_val_of_dvd z
+  obtain ⟨l, t, a, m, o⟩ := hCover64 z
   have hBallSubset : ball a (r a) ⊆ closedBall a (3 * r a) :=
     ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith [hDivNe a]))
   have f := (hr a (hBallSubset o)).1.2.and_eventually (isOpen_ball.mem_nhds o)

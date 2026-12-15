@@ -63,13 +63,13 @@ theorem quadForm_inv_mulVec_eq {k : ℕ} {H : Matrix (Fin k) (Fin k) ℂ} (hH : 
 theorem norm_star_dot_sq_le_form_mul_inv_form {k : ℕ} {H : Matrix (Fin k) (Fin k) ℂ} (hH : H.PosDef) (l V : ComplexVec k) :
     ‖star l ⬝ᵥ V‖ ^ 2 ≤ realQuadraticForm H V * realQuadraticForm H⁻¹ l := by
   have hu : IsUnit H.det := (Matrix.isUnit_iff_isUnit_det H).mp hH.isUnit
-  have hIntegralInv2 : H⁻¹.IsHermitian := hH.isHermitian.inv
+  have hInvHerm : H⁻¹.IsHermitian := hH.isHermitian.inv
   set μ := H⁻¹ *ᵥ l
   have h1 : star μ ⬝ᵥ H *ᵥ V = star l ⬝ᵥ V := by
-    rw [star_mulVec, hIntegralInv2.eq, ← dotProduct_mulVec, mulVec_mulVec, nonsing_inv_mul H hu, one_mulVec]
+    rw [star_mulVec, hInvHerm.eq, ← dotProduct_mulVec, mulVec_mulVec, nonsing_inv_mul H hu, one_mulVec]
   have h2 : realQuadraticForm H μ = realQuadraticForm H⁻¹ l := by
     have : H *ᵥ μ = l := by rw [mulVec_mulVec, mul_nonsing_inv H hu, one_mulVec]
-    unfold realQuadraticForm; rw [this, star_mulVec, hIntegralInv2.eq, ← dotProduct_mulVec]
+    unfold realQuadraticForm; rw [this, star_mulVec, hInvHerm.eq, ← dotProduct_mulVec]
   have cs := hH.star_dotProduct_mulVec_mul_le μ V
   rw [h1, star_dot_mulVec_eq_quadForm hH.isHermitian, star_dot_mulVec_eq_quadForm hH.isHermitian, h2, Complex.star_def,
     Complex.conj_mul'] at cs

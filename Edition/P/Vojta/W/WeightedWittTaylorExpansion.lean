@@ -11,8 +11,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
-open ArithmeticCore.V.WittConstruction.TaylorQuotient ArithmeticCore.V.WittConstruction.WeightBounds2
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Lifts3
+open ArithmeticCore.V.Lifts3.TaylorQuotient ArithmeticCore.V.Lifts3.WeightBounds2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
@@ -531,13 +531,13 @@ theorem operators_from_witt_perturbations : WittProductDerivativeStep := by
         IsWittPoint 𝓜 p c ((fun i => truncMap p S s n t (T i)) + truncWittFamily p S s n t) thetaBase2 v' ∧
         ∀ g, WittCoeffAgreement2 n (v' g) (truncMap p S s n t (v g) *
           taylorFamily ρ (fun g => truncMap p S s n t (v g)) (truncWittFamily p S s n t) g) := by
-    intro S _ _ T Θ v hPoint4
+    intro S _ _ T Θ v hLocalFactor2
     have hc' : ∀ g, truncMap p S s n t (WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) =
         WittVector.map (algebraMap (PrimeFieldClosure p) (TruncQuotient p S s n t)) (c g) := fun g => by
       ext j
       simp only [truncMap, WittVector.map_coeff]
       exact (IsScalarTower.algebraMap_apply (PrimeFieldClosure p) S (TruncQuotient p S s n t) _).symm
-    have hResult := isPoint_map 𝓜 (truncMap p S s n t) hPoint4
+    have hResult := isPoint_map 𝓜 (truncMap p S s n t) hLocalFactor2
     simp only [hc'] at hResult
     have hHighWeight : ∀ J' : WittMultiIndex fun _ : Fin s => n, ((t + 1 : ℕ) : ℝ) ≤ indexWeight p 1 J' →
         ev (PrimeFieldClosure p) _ (truncWittFamily p S s n t) (monomial J' 1) = 0 := fun J' hJ' => by
@@ -565,17 +565,17 @@ theorem operators_from_witt_perturbations : WittProductDerivativeStep := by
         exact mul_le_mul_of_nonneg_left hIndexJ (Nat.cast_nonneg N)), (hY J a).2⟩
     obtain ⟨R', hRPrimeMem, hRPrimeProp⟩ := exists_cleared_extended_eval clear hn 𝒞 𝓜.inv f (N * t) k _ hH
     refine ⟨R', by rwa [← Nat.mul_assoc] at hRPrimeMem, ?_⟩
-    intro S _ _ T Θ v u hPoint4
-    obtain ⟨thetaBase2, v', hvSpec6, hv'⟩ := hWittFamilySpec S T Θ v hPoint4
-    have hEvalEq6 := hRProp (TruncQuotient p S s n t) _ thetaBase2 v'
+    intro S _ _ T Θ v u hLocalFactor2
+    obtain ⟨thetaBase2, v', hvSpec6, hv'⟩ := hWittFamilySpec S T Θ v hLocalFactor2
+    have hUnitsMapAux := hRProp (TruncQuotient p S s n t) _ thetaBase2 v'
       (fun j => Units.map (truncMap p S s n t :
           WittVector p S →* WittVector p (TruncQuotient p S s n t)) (u j)) hvSpec6
     rw [ev_eq_trunc_eval_of_taylor v hv', ev_homogeneous_perturbation hn 𝒞 𝓜.inv b E v u hv' f R, trunc_eval_eq_quotient_mk_map,
-      trunc_eval_eq_quotient_mk_map, ← quotient_mk_C, ← map_mul] at hEvalEq6
-    have hcoeff := coeff_eq_of_quotient_eq hEvalEq6 hIndexJ
+      trunc_eval_eq_quotient_mk_map, ← quotient_mk_C, ← map_mul] at hUnitsMapAux
+    have hcoeff := coeff_eq_of_quotient_eq hUnitsMapAux hIndexJ
     rw [coeff_map, coeff_C_mul, coeff_map, RingHom.coe_coe, RingHom.coe_coe,
         eval_diagonal_eq_ev] at hcoeff
-    have hh := (fiberSumTensor (WittVector p S) _ T Θ v (vanishesOnIdeal_map2 _ hc) hPoint4.1 hPoint4.2.1 hPoint4.2.2).2.1 f.2
+    have hh := (fiberSumTensor (WittVector p S) _ T Θ v (vanishesOnIdeal_map2 _ hc) hLocalFactor2.1 hLocalFactor2.2.1 hLocalFactor2.2.2).2.1 f.2
     have hinv : (v f.2).coeff 0 * (v (𝓜.inv f.2)).coeff 0 = 1 := by
       rw [← WittVector.mul_coeff_zero, hh, WittVector.one_coeff_zero]
     have hCoeffPow : (v f.2 ^ (n * N * t)).coeff 0 = (v f.2).coeff 0 ^ (n * N * t) := by
@@ -589,8 +589,8 @@ theorem operators_from_witt_perturbations : WittProductDerivativeStep := by
     linear_combination (-((𝒞.frameScale b E v u f).coeff 0 ^ p ^ (n - 1) *
       evalWittTower n v (𝒞.normalizedFrameCoords 𝓜.inv v u f)
           ((homogeneousPerturbation p s n 𝒞 𝓜.inv b E ρ f R).coeff J))) * hab
-  · intro hUniversal3 P P' heightBoundProd S _ _ T Θ v hPoint4
-    obtain ⟨thetaBase2, v', hvSpec6, hv'⟩ := hWittFamilySpec S T Θ v hPoint4
+  · intro hUniversal3 P P' heightBoundProd S _ _ T Θ v hLocalFactor2
+    obtain ⟨thetaBase2, v', hvSpec6, hv'⟩ := hWittFamilySpec S T Θ v hLocalFactor2
     have h := heightBoundProd _ _ thetaBase2 v' hvSpec6
     rw [ev_eq_trunc_eval_of_taylor v hv', ev_eq_trunc_eval_of_taylor v hv', ← map_mul, ev_add_trunc_witt_family, trunc_eval_eq_quotient_mk_map] at h
     have hcoeff := coeff_eq_of_quotient_eq h hIndexJ

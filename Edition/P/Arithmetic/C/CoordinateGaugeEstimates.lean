@@ -110,35 +110,35 @@ theorem val_le_exp_scale (hM : MeanValueAxioms L t) (b : NormalizedPlace L t) {d
     exact (Real.exp_pos _).le
   obtain ⟨-, -, hn⟩ := hM.exists_local_uniformizer_pow_factorization N b
   obtain ⟨n, hn⟩ := hn d hd
-  have hbLower : (0 : ℝ) < b.1 d :=
+  have hbPos : (0 : ℝ) < b.1 d :=
     NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr h0))
   have hlt : (b.1 d : ℝ) < 1 := by exact_mod_cast h1
   have hlg : 0 < size2 (b.1 d) := by
     unfold size2
-    have := Real.log_neg hbLower hlt
+    have := Real.log_neg hbPos hlt
     linarith
   have hpos := (hM.exists_local_uniformizer_pow_factorization N b).1
   rw [hn] at hlg
-  have hnNonneg : (0 : ℝ) < n := by
+  have hnPos : (0 : ℝ) < n := by
     by_contra hc
     have := not_lt.mp hc
     nlinarith
   have hn1 : (1 : ℝ) ≤ n := by
-    have : 0 < n := Int.cast_pos.mp hnNonneg
+    have : 0 < n := Int.cast_pos.mp hnPos
     exact_mod_cast this
-  have hControl4 : b.positiveOrderInf N ≤ size2 (b.1 d) := by
+  have hLevelLe : b.positiveOrderInf N ≤ size2 (b.1 d) := by
     rw [hn]
     nlinarith
-  unfold size2 at hControl4
-  calc (b.1 d : ℝ) = Real.exp (Real.log (b.1 d)) := (Real.exp_log hbLower).symm
+  unfold size2 at hLevelLe
+  calc (b.1 d : ℝ) = Real.exp (Real.log (b.1 d)) := (Real.exp_log hbPos).symm
     _ ≤ Real.exp (-b.positiveOrderInf N) := Real.exp_le_exp.mpr (by linarith)
 
 theorem sub_conj_le_exp_scale (hM : MeanValueAxioms L t) (b : NormalizedPlace L t) (hcol : ∀ c ∈ N.1, b.1 (σ c) = b.1 c) {g : Ω}
     (hg : g ∈ N.1) (h1 : b.1 g ≤ 1) : (b.1 (g - σ g) : ℝ) ≤ Real.exp (-b.positiveOrderInf N) := by
   obtain ⟨c, hc⟩ := hM.residue b g h1
   have hd : g - algebraMap L Ω c ∈ N.1 := N.1.sub_mem hg (algebra_map_mem_intermediate_field N c)
-  have hs2 : σ (g - algebraMap L Ω c) = σ g - algebraMap L Ω c := by rw [map_sub, galois_fixes_algebraMap]
-  have he : g - σ g = (g - algebraMap L Ω c) - σ (g - algebraMap L Ω c) := by rw [hs2]; ring
+  have hSigmaSub : σ (g - algebraMap L Ω c) = σ g - algebraMap L Ω c := by rw [map_sub, galois_fixes_algebraMap]
+  have he : g - σ g = (g - algebraMap L Ω c) - σ (g - algebraMap L Ω c) := by rw [hSigmaSub]; ring
   have h3 := val_le_exp_scale hM b hd hc
   have h2 : (b.1 (σ (g - algebraMap L Ω c)) : ℝ) ≤ Real.exp (-b.positiveOrderInf N) := by rw [hcol _ hd]; exact h3
   rw [he]
@@ -165,7 +165,7 @@ theorem coord_diff_le_twistRadius (hM : MeanValueAxioms L t) (hT : SemilinearGra
     (b : NormalizedPlace L t) (p : V × V') (hp : p ∈ graphBallUnion N σ j ν ν' e b) (i : Fin r) :
     b.1 ((C p.1 - C' p.2) i) ≤ twistRadius N σ b := by
   rw [← NNReal.coe_le_coe, coe_twistRadius]
-  rcases hp with ⟨⟨g, hgEq2, hg⟩, h2, h3, h4⟩ | ⟨h1, h2, h3⟩
+  rcases hp with ⟨⟨g, hgMem, hg⟩, h2, h3, h4⟩ | ⟨h1, h2, h3⟩
   · have hp2 : p.2 = ∑ l, σ (g l) • j (e l) := by
       rw [h2, hg, map_sum]
       exact Finset.sum_congr rfl fun l _ => hT.hFixed66 _ _
@@ -174,7 +174,7 @@ theorem coord_diff_le_twistRadius (hM : MeanValueAxioms L t) (hT : SemilinearGra
     rw [hp2, hg, hC, hC' (fun l => σ (g l)), Pi.sub_apply]
     unfold symmetricScale
     split_ifs with hcol
-    · exact sub_conj_le_exp_scale hM b hcol (hgEq2 i) hb1
+    · exact sub_conj_le_exp_scale hM b hcol (hgMem i) hb1
     · rw [neg_zero, Real.exp_zero]
       have := Valuation.map_sub b.1 (g i) (σ (g i))
       exact_mod_cast this.trans (max_le hb1 hb2)

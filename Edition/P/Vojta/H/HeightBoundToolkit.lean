@@ -40,7 +40,7 @@ theorem iterate_bound_combine (hG : Good G) {x y i j m b : ℕ} (hx : x ≤ G^[i
 
 end Bounds
 
-section TranscendenceBasisAlgSize
+section IndexedFamilies2
 variable {ι : Type}
 
 theorem sum_nat_abs_coeff_add_le7 (P Q : MvPolynomial ι ℤ) :
@@ -133,7 +133,7 @@ theorem aeval_root_poly (c : γ → F) (t : ι → F) (ϑ : F) {g : ℕ}
   rw [map_mul, map_pow, aeval_rename_some, aeval_X]
   rfl
 
-end TranscendenceBasisAlgSize
+end IndexedFamilies2
 section LocalModels3
 variable {ι : Type}
 
@@ -154,7 +154,7 @@ end LocalModels3
 
 theorem bounds_of_quotient {G : ℕ → ℕ} (quot : QuotientHeightBound G) {γ ι F : Type} [Fintype γ]
     [Fintype ι] [Field F] [NumberField F] {g : ℕ} {J : ℝ} (hIndexJ : 1 ≤ J) {D : MvPolynomial (γ ⊕ ι) ℤ}
-    {q : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hKey : Bounded2 g D) (hq : UnivariateCoefficientBound g q)
+    {q : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hBounded34 : Bounded2 g D) (hq : UnivariateCoefficientBound g q)
     {c : γ → F} {t : ι → F} {ϑ : F} (hc : ∀ j, ht (c j) ≤ g * J) (ht' : ∀ l, ht (t l) ≤ g * J)
     (hTheta13 : ht ϑ ≤ g * J) (hD : evaluationHom2 c t D ≠ 0) :
     ht (evalCoeffPoly c t ϑ q / evaluationHom2 c t D) ≤
@@ -162,7 +162,7 @@ theorem bounds_of_quotient {G : ℕ → ℕ} (quot : QuotientHeightBound G) {γ 
   have hx : QuotOfSize2 (2 * g) (fun o : Option (γ ⊕ ι) => o.elim ϑ (Sum.elim c t))
       (evalCoeffPoly c t ϑ q / evaluationHom2 c t D) := by
     refine ⟨rootEvalPoly g q, rename some D, coeffBound_of_univariate hq,
-      bounded_mono (by omega) (totalDegree_le_of_bounded hKey), ?_, ?_⟩
+      bounded_mono (by omega) (totalDegree_le_of_bounded hBounded34), ?_, ?_⟩
     · rwa [aeval_rename_some]
     · rw [aeval_rename_some, aeval_root_poly c t ϑ hq.1, mul_div_cancel₀ _ hD]
   have hsum : ∑ o : Option (γ ⊕ ι), ht (o.elim ϑ (Sum.elim c t)) ≤

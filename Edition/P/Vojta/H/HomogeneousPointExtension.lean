@@ -22,9 +22,9 @@ def homogenizeAt4 (p : MvPolynomial σ R) : MvPolynomial σ R :=
 theorem is_homogeneous_homogenize (p : MvPolynomial σ R) :
     (homogenizeAt4 i p).IsHomogeneous p.totalDegree := by
   refine IsHomogeneous.sum _ _ _ fun e he => ?_
-  have heBound2 : e ≤ p.totalDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp he)
+  have heLeDeg : e ≤ p.totalDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp he)
   have h := (isHomogeneous_X_pow i (p.totalDegree - e)).mul (homogeneousComponent_isHomogeneous e p)
-  rwa [Nat.sub_add_cancel heBound2] at h
+  rwa [Nat.sub_add_cancel heLeDeg] at h
 
 theorem aeval_homogenize_of_eq_one2 {S : Type*} [CommRing S] [Algebra R S] (p : MvPolynomial σ R) (y : σ → S)
     (hy : y i = 1) : aeval y (homogenizeAt4 i p) = aeval y p := by
@@ -140,7 +140,7 @@ theorem extension_of_homogeneous_points : ExtensionOfHomogeneousPoints := by
   intro P A hx hA
   obtain ⟨t, rfl⟩ := hA
   choose p' q' hq' hpq' using exists_coordinate_fraction P
-  have hEvalQ2 : aeval P.x (∏ a ∈ t, q' a) ≠ 0 := by
+  have hProdEvalNe : aeval P.x (∏ a ∈ t, q' a) ≠ 0 := by
     rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun a _ => hq' a
   have hle : Algebra.adjoin ℚ (t : Set P.K) ≤ powerDenominatorAlgebra P (∏ a ∈ t, q' a) := by
@@ -156,14 +156,14 @@ theorem extension_of_homogeneous_points : ExtensionOfHomogeneousPoints := by
     rw [aeval_homogenize_of_eq_one2 0 Q z hz, ← aeval_map_algebraMap ℚ, hQ, map_mul, aeval_C, map_natCast]
   refine ⟨Q.totalDegree, homogenizeAt4 0 Q, is_homogeneous_homogenize 0 Q, ?_, ?_⟩
   · rw [hG P.x P.x_zero]
-    exact mul_ne_zero (Nat.cast_ne_zero.mpr hN.ne') hEvalQ2
-  · intro F _ _ y hy0 hy hyEq3
-    have hEvalY : aeval y (∏ a ∈ t, q' a) ≠ 0 := by
-      rw [hG y hy0] at hyEq3
-      exact right_ne_zero_of_mul hyEq3
-    refine ⟨(fractionEvalHom P _ y hy0 hy hEvalY).toRatAlgHom.comp (Subalgebra.inclusion hle), fun b => ?_⟩
+    exact mul_ne_zero (Nat.cast_ne_zero.mpr hN.ne') hProdEvalNe
+  · intro F _ _ y hy0 hy hEvalNe
+    have hProdEvalYNe : aeval y (∏ a ∈ t, q' a) ≠ 0 := by
+      rw [hG y hy0] at hEvalNe
+      exact right_ne_zero_of_mul hEvalNe
+    refine ⟨(fractionEvalHom P _ y hy0 hy hProdEvalYNe).toRatAlgHom.comp (Subalgebra.inclusion hle), fun b => ?_⟩
     show fractionValue P _ y (Subalgebra.inclusion hle ⟨P.x b, hx b⟩) = y b
-    rw [fractionValue_eq_of_repr P _ y hy0 hy hEvalY _ (n := 0) (p := X b) (by simp)]
+    rw [fractionValue_eq_of_repr P _ y hy0 hy hProdEvalYNe _ (n := 0) (p := X b) (by simp)]
     simp
 
 end ArithmeticCore.V.importedCharts

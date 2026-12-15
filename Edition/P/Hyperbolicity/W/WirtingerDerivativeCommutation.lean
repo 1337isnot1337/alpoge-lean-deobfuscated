@@ -79,13 +79,13 @@ theorem wirtingerDbar_twisted_dz_eq {P B : ComplexVec n → ℂ} (hP : ContDiff 
     (y u v : ComplexVec n) :
     wirtingerDbar (fun z => exists_conjugating B z u - exists_conjugating P z u * B z) y v =
       exists_conjugating (fun z => wirtingerDbar B z v) y u - exists_conjugating P y u * wirtingerDbar B y v - wirtingerDbar (fun z => exists_conjugating P z u) y v * B y := by
-  have hBAux3 := differentiable_wirtingerDz hB u y
-  have hPEq2 := differentiable_wirtingerDz hP u y
-  have hBAux := (hB.differentiable (by simp)) y
+  have hWirtB := differentiable_wirtingerDz hB u y
+  have hWirtP := differentiable_wirtingerDz hP u y
+  have hDiffB := (hB.differentiable (by simp)) y
   rw [← dbar_del_comm hB]
   unfold wirtingerDbar
   have h : HasFDerivAt (fun z => exists_conjugating B z u - exists_conjugating P z u * B z) _ y :=
-    hBAux3.hasFDerivAt.sub (hPEq2.hasFDerivAt.mul hBAux.hasFDerivAt)
+    hWirtB.hasFDerivAt.sub (hWirtP.hasFDerivAt.mul hDiffB.hasFDerivAt)
   rw [h.fderiv]
   simp
   ring

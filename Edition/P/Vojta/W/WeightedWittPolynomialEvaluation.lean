@@ -29,22 +29,22 @@ private theorem expanded_cube_le_growth {G : ℕ → ℕ} (hG : Good G) {b : ℕ
 private theorem relationDegree_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') {N M n k c₂ c₄ : ℕ}
     (h₂ : c₂ ≤ G (N + 2 + n)) (h₄ : c₄ ≤ G (1 + (1 + M * c₂ + M * (N + 2)) + n)) :
     c₄ * k + 1 + (N + 2 + 1) * (c₄ * k + 1) ≤ G' (N + M + n + k) := by
-  obtain ⟨hGrowth9, hlift⟩ := hG
+  obtain ⟨hGMono, hlift⟩ := hG
   set b := N + M + n + k with hb
-  have hb₂ := add_two_le_apply6 hGrowth9 b
-  have hA := add_two_le_apply6 hGrowth9 (G b)
-  have hc₂ : c₂ ≤ G (G b) := h₂.trans (hGrowth9.1 (by omega))
-  have hIterLin : 1 + (1 + M * c₂ + M * (N + 2)) + n ≤ G (G (G b)) := by
+  have hb₂ := add_two_le_apply6 hGMono b
+  have hA := add_two_le_apply6 hGMono (G b)
+  have hc₂ : c₂ ≤ G (G b) := h₂.trans (hGMono.1 (by omega))
+  have hSumLe : 1 + (1 + M * c₂ + M * (N + 2)) + n ≤ G (G (G b)) := by
     have hM : M ≤ G (G b) := by omega
     have hN : N + 2 ≤ G (G b) := by omega
     calc 1 + (1 + M * c₂ + M * (N + 2)) + n
         ≤ 1 + (1 + G (G b) * G (G b) + G (G b) * G (G b)) + G (G b) := by
           gcongr; omega
-      _ ≤ G (G (G b)) := by nlinarith [expanded_cube_le_growth hGrowth9 (show 1 ≤ G (G b) by omega)]
-  have hB := add_two_le_apply6 hGrowth9 (G (G b))
-  have hC := add_two_le_apply6 hGrowth9 (G (G (G b)))
-  have hc₄ : c₄ ≤ G (G (G (G b))) := h₄.trans (hGrowth9.1 hIterLin)
-  have auxiliaryBlockCompatibility : id ≤ G := fun x => (Nat.le_add_right x 2).trans (add_two_le_apply6 hGrowth9 x)
+      _ ≤ G (G (G b)) := by nlinarith [expanded_cube_le_growth hGMono (show 1 ≤ G (G b) by omega)]
+  have hB := add_two_le_apply6 hGMono (G (G b))
+  have hC := add_two_le_apply6 hGMono (G (G (G b)))
+  have hc₄ : c₄ ≤ G (G (G (G b))) := h₄.trans (hGMono.1 hSumLe)
+  have hIdLe : id ≤ G := fun x => (Nat.le_add_right x 2).trans (add_two_le_apply6 hGMono x)
   have hk : k ≤ G (G (G (G b))) := by omega
   have hN : N + 2 + 1 ≤ G (G (G (G b))) := by omega
   calc c₄ * k + 1 + (N + 2 + 1) * (c₄ * k + 1) = (N + 2 + 1) * (c₄ * k + 1) + (c₄ * k + 1) := by
@@ -52,9 +52,9 @@ private theorem relationDegree_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') {N 
     _ ≤ G (G (G (G b))) * (G (G (G (G b))) * G (G (G (G b))) + 1) +
         (G (G (G (G b))) * G (G (G (G b))) + 1) := by gcongr
     _ ≤ G (G (G (G (G b)))) := by
-        nlinarith [expanded_cube_le_growth hGrowth9 (show 1 ≤ G (G (G (G b))) by omega)]
+        nlinarith [expanded_cube_le_growth hGMono (show 1 ≤ G (G (G (G b))) by omega)]
     _ = G^[5] b := rfl
-    _ ≤ G^[94] (G^[5] b) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 94 _
+    _ ≤ G^[94] (G^[5] b) := Function.id_le_iterate_of_id_le hIdLe 94 _
     _ = G^[99] b := (Function.iterate_add_apply G 94 5 b).symm
     _ ≤ G' b := hlift b
 
@@ -275,11 +275,11 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     have h := weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_mul hL (hWittLemma3 F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
     rw [hΛ] at h
     exact weightedSpanBound_mono2 hL h (by omega)
-  set scaledDerivative := ((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e) *
+  set derivEval := ((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e) *
     WittVector.teichmuller p u₀ with hIndicator
-  have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) scaledDerivative :=
+  have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) derivEval :=
     weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hWittLemma3 F₂ hTeich hDiag) hTeichUSpan) (by omega)
-  have hI0 : scaledDerivative.coeff 0 = fun i => (e i)⁻¹ := by
+  have hI0 : derivEval.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hCoeffD, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
@@ -303,7 +303,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     · rw [map_mul]; exact weightedSpanBound_mono2 hL (weightedSpanBound_mul hL hTeich hTeichUSpan) (by norm_num)
   set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j
     with hZAux4
-  have hZPos : ∀ w, (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * scaledDerivative ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 :=
+  have hCoeffZero : ∀ w, (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * derivEval ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 :=
     fun w => by
       funext i
       rw [coeff_zero_sum_diagonal_mul_pow, hI0]
@@ -319,12 +319,12 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
         (weightedSpanBound_mul hL (hDiag _) (weightedSpanBound_pow hL hF2Bound (M - j)))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.sub_le _ _)) _))
     have hΨ : WittWeightBound p K n F₂ (1 + M * (N + 2) : ℕ)
-        (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * scaledDerivative ^ (j : ℕ)) :=
+        (∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * derivEval ^ (j : ℕ)) :=
       weightedSpanBound_sum2 hL _ _ fun j _ => weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hDiag _) (weightedSpanBound_pow hL hI j))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 j.2)) _)
     refine hc₄ p K _ _ F₂
       (C (epsWitt ^ M) * X + C (-(∑ j : Fin (M + 1), diagonalWittMap (x (a w j)) * epsWitt ^ (M - j))))
-      (zWitt w) ((scaledDerivative ^ M).coeff 0) natDegree_linear_le ?_ ?_ ?_ ?_ ?_
+      (zWitt w) ((derivEval ^ M).coeff 0) natDegree_linear_le ?_ ?_ ?_ ?_ ?_
     · intro m
       rw [coeff_add, coeff_C_mul_X, coeff_C]
       refine weightedSpanBound_add2 hL ?_ ?_
@@ -343,7 +343,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
       rw [coeff_zero_pow7, coeff_zero_pow7, hI0, hε0, ← mul_pow]
       have h1 : (fun i => (e i)⁻¹) * e = 1 := funext fun i => inv_mul_cancel₀ (he0 i)
       rw [h1, one_pow]
-    · rw [← hZPos w]
+    · rw [← hCoeffZero w]
       exact weightedSpanBound_mono2 hL (weightedSpanBound_teichmuller_coeff_zero hΨ)
         (Nat.add_le_add_right (Nat.le_add_right 1 _) _)
     · exact weightedSpanBound_mono2 hL (weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_pow hL hI M)) (Nat.le_add_left _ _)

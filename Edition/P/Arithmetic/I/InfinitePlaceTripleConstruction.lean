@@ -90,7 +90,7 @@ private theorem exists_multiple_in_place_intervals (hB : fractionalIdealPlaceBou
       abs_pos.2 (by exact_mod_cast Algebra.norm_ne_zero_iff.mpr hc)
     rw [Ideal.absNorm_span_singleton, Nat.cast_natAbs, Int.cast_abs,
       ← ArithmeticCore.NumberFields.CoordDual.Data2.LogNormProperties.log_abs_norm_eq_degree_mul_log_norm c hc, Real.exp_log hpos]
-  have hProdBound : ((Ideal.absNorm (Ideal.span {c}) : ℕ) : ℝ) ≤ ∏ w, N w ^ w.mult := by
+  have hNormLe : ((Ideal.absNorm (Ideal.span {c}) : ℕ) : ℝ) ≤ ∏ w, N w ^ w.mult := by
     have h1 : ∏ w, N w ^ w.mult = Real.exp (∑ w, (w.mult : ℝ) * Real.log (N w)) := by
       rw [Real.exp_sum]; refine Finset.prod_congr rfl fun w _ => ?_
       rw [Real.exp_nat_mul, Real.exp_log (hN w)]
@@ -101,14 +101,14 @@ private theorem exists_multiple_in_place_intervals (hB : fractionalIdealPlaceBou
     exact Real.exp_le_exp.2 (by linarith)
   obtain ⟨u, hu, hw⟩ := hB F ((Ideal.span {c} : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) N
     (FractionalIdeal.coeIdeal_ne_zero.2 hI) hN
-    (by rw [FractionalIdeal.coeIdeal_absNorm, Rat.cast_natCast]; exact hProdBound)
+    (by rw [FractionalIdeal.coeIdeal_absNorm, Rat.cast_natCast]; exact hNormLe)
   obtain ⟨y, hy, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   have hb : ∀ v : InfinitePlace F, T v / 3 ≤ v (y : F) ∧ v (y : F) ≤ T v := by
     intro v
-    have hWitness := hw v
+    have hwV := hw v
     have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hConstDef7]; field_simp
     have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hConstDef7]; field_simp
-    exact ⟨e1 ▸ hWitness.1, e2 ▸ hWitness.2⟩
+    exact ⟨e1 ▸ hwV.1, e2 ▸ hwV.2⟩
   refine ⟨y, Ideal.mem_span_singleton.1 hy, ?_, hb⟩
   rintro rfl
   have v0 := (hb (Classical.arbitrary (InfinitePlace F))).1
@@ -127,90 +127,90 @@ end InfinitePlaceTripleExistence
 open InfinitePlaceTripleExistence in
 theorem infinite_place_triple_reduction : InfinitePlaceTripleReduction := by
   intro hB F _ _ x Δ θ a b r j hr hθ hb
-  obtain ⟨⟨-, hLowerBound⟩, ⟨-, -, hΔ, hDelta13⟩, ⟨-, hll⟩, -⟩ := hb
-  have hl : joinedRays j a b ≠ 0 := hLowerBound j
+  obtain ⟨⟨-, hBound⟩, ⟨-, -, hΔ, hDelta13⟩, ⟨-, hll⟩, -⟩ := hb
+  have hl : joinedRays j a b ≠ 0 := hBound j
   have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hμ : 2 ≤ idealApproximationConstant F := (ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).2.1
-  have hLogNonneg29 : 0 ≤ Real.log (3 * idealApproximationConstant F) := Real.log_nonneg (by linarith)
-  have hLogHouseNonneg : 0 ≤ logHouse Δ := Real.log_nonneg (le_max_left _ _)
-  have hTheta : 0 ≤ θ := by linarith
+  have hLogNonneg : 0 ≤ Real.log (3 * idealApproximationConstant F) := Real.log_nonneg (by linarith)
+  have hLogDeltaNonneg : 0 ≤ logHouse Δ := Real.log_nonneg (le_max_left _ _)
+  have hThetaNonneg : 0 ≤ θ := by linarith
   have hL : ∀ v : InfinitePlace F, Real.log (v ((joinedRays j a b : 𝓞 F) : F)) ≤ θ := fun v =>
     (Real.log_le_iff_le_exp (infinite_place_pos_of_ne_zero2 hl v)).2 (place_le_exp_of_log_house_le (hll j) v)
-  have hListSum := sum_mult_mul_log_infinite_place_nonneg hl
+  have hl2 := sum_mult_mul_log_infinite_place_nonneg hl
   have hSumMult5 : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hDeltaAux5 := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Δ Δ hΔ hΔ
-  have hLogBound9 : Real.log 3 ≤ 4 / 3 := log_three_le_four_thirds
+  have hLogNorm := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Δ Δ hΔ hΔ
+  have hLogThreeLe : Real.log 3 ≤ 4 / 3 := log_three_le_four_thirds
   have hLogThreeNonneg : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
   set s : InfinitePlace F → ℝ := fun v => (((r : ℝ) - 1) * θ + Real.log (v ((joinedRays j a b : 𝓞 F) : F))) / r
     with hs
   have hrs : ∀ v : InfinitePlace F, (r : ℝ) * s v = ((r : ℝ) - 1) * θ + Real.log (v ((joinedRays j a b : 𝓞 F) : F)) := fun v => by
     simp only [hs]; field_simp
-  have hsTheta : ∀ v : InfinitePlace F, s v ≤ θ := fun v => by
+  have hSLeTheta : ∀ v : InfinitePlace F, s v ≤ θ := fun v => by
     have := hrs v; have := hL v; nlinarith
-  obtain ⟨Y, hDeltaDvdY, hYNonneg, hTotalBound⟩ := exists_multiple_in_place_intervals hB hΔ (fun v => Real.exp (s v)) (fun v => Real.exp_pos _) (by
+  obtain ⟨Y, hYMem, hYNeZero, hYBound⟩ := exists_multiple_in_place_intervals hB hΔ (fun v => Real.exp (s v)) (fun v => Real.exp_pos _) (by
     simp only [Real.log_exp]
     have e : ∀ v : InfinitePlace F, (v.mult : ℝ) * s v =
         ((v.mult : ℝ) * (((r : ℝ) - 1) * θ) + (v.mult : ℝ) * Real.log (v ((joinedRays j a b : 𝓞 F) : F))) / r :=
       fun v => by simp only [hs]; ring
     rw [Finset.sum_congr rfl fun v _ => e v, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.sum_mul, hSumMult5,
       le_div_iff₀ (by linarith)]
-    have hX : Real.log (3 * idealApproximationConstant F) + logNorm2 Δ ≤ θ / 32 := by linarith [hDeltaAux5.2.1]
+    have hX : Real.log (3 * idealApproximationConstant F) + logNorm2 Δ ≤ θ / 32 := by linarith [hLogNorm.2.1]
     have h1 : (Real.log (3 * idealApproximationConstant F) + logNorm2 Δ) * r ≤ ((r : ℝ) - 1) * θ := by
       nlinarith [mul_nonneg (sub_nonneg.2 hX) (by linarith : (0 : ℝ) ≤ r),
-        mul_nonneg hTheta (by linarith : (0 : ℝ) ≤ 31 * r / 32 - 1)]
+        mul_nonneg hThetaNonneg (by linarith : (0 : ℝ) ≤ 31 * r / 32 - 1)]
     nlinarith [mul_le_mul_of_nonneg_left h1 hd.le])
-  have hLogBounds : ∀ v : InfinitePlace F, s v - Real.log 3 ≤ Real.log (v (Y : F)) ∧ Real.log (v (Y : F)) ≤ s v :=
-    fun v => log_bounds_of_exp_third_bounds (infinite_place_pos_of_ne_zero2 hYNonneg v) (hTotalBound v)
-  have hHouseLe4 : logHouse Y ≤ θ := log_house_le_of_log_places_le2 hYNonneg hTheta fun v => (hLogBounds v).2.trans (hsTheta v)
-  have hc0 : Δ * Y ^ r ≠ 0 := mul_ne_zero hΔ (pow_ne_zero _ hYNonneg)
-  have hNY := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Δ (Y ^ r) hΔ (pow_ne_zero _ hYNonneg)
-  have hNGrowthBound := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Y Y hYNonneg hYNonneg
-  obtain ⟨n, hComparison5, hnNonneg, hnb⟩ := exists_multiple_in_place_intervals hB hc0
+  have hLogY : ∀ v : InfinitePlace F, s v - Real.log 3 ≤ Real.log (v (Y : F)) ∧ Real.log (v (Y : F)) ≤ s v :=
+    fun v => log_bounds_of_exp_third_bounds (infinite_place_pos_of_ne_zero2 hYNeZero v) (hYBound v)
+  have hHouseLe4 : logHouse Y ≤ θ := log_house_le_of_log_places_le2 hYNeZero hThetaNonneg fun v => (hLogY v).2.trans (hSLeTheta v)
+  have hc0 : Δ * Y ^ r ≠ 0 := mul_ne_zero hΔ (pow_ne_zero _ hYNeZero)
+  have hLogNormPow := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Δ (Y ^ r) hΔ (pow_ne_zero _ hYNeZero)
+  have hLogNormY := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Y Y hYNeZero hYNeZero
+  obtain ⟨n, hNMem, hNNeZero, hnb⟩ := exists_multiple_in_place_intervals hB hc0
     (fun _ => Real.exp (((r : ℝ) + 1) * θ - r * Real.log 3)) (fun _ => Real.exp_pos _) (by
       simp only [Real.log_exp, ← Finset.sum_mul, hSumMult5]
-      rw [hNY.2.2.1, hNGrowthBound.2.2.2.1 r]
+      rw [hLogNormPow.2.2.1, hLogNormY.2.2.2.1 r]
       have h2 : (r : ℝ) * Real.log 3 ≤ r * 2 :=
         mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-      have h3 : (r : ℝ) * logNorm2 Y ≤ r * θ := mul_le_mul_of_nonneg_left (hNGrowthBound.2.1.trans hHouseLe4) (by linarith)
-      have hBounds2 : Real.log (3 * idealApproximationConstant F) + (logNorm2 Δ + r * logNorm2 Y) ≤
-          ((r : ℝ) + 1) * θ - r * Real.log 3 := by linarith [hDeltaAux5.2.1]
-      exact mul_le_mul_of_nonneg_left hBounds2 hd.le)
-  have hnLog : ∀ v : InfinitePlace F, ((r : ℝ) + 1) * θ - r * Real.log 3 - Real.log 3 ≤ Real.log (v (n : F)) ∧
+      have h3 : (r : ℝ) * logNorm2 Y ≤ r * θ := mul_le_mul_of_nonneg_left (hLogNormY.2.1.trans hHouseLe4) (by linarith)
+      have hSumLe : Real.log (3 * idealApproximationConstant F) + (logNorm2 Δ + r * logNorm2 Y) ≤
+          ((r : ℝ) + 1) * θ - r * Real.log 3 := by linarith [hLogNorm.2.1]
+      exact mul_le_mul_of_nonneg_left hSumLe hd.le)
+  have hLogN : ∀ v : InfinitePlace F, ((r : ℝ) + 1) * θ - r * Real.log 3 - Real.log 3 ≤ Real.log (v (n : F)) ∧
       Real.log (v (n : F)) ≤ ((r : ℝ) + 1) * θ - r * Real.log 3 :=
-    fun v => log_bounds_of_exp_third_bounds (infinite_place_pos_of_ne_zero2 hnNonneg v) (hnb v)
-  obtain ⟨ε, rfl⟩ := hComparison5
-  have hε0 : ε ≠ 0 := right_ne_zero_of_mul hnNonneg
+    fun v => log_bounds_of_exp_third_bounds (infinite_place_pos_of_ne_zero2 hNNeZero v) (hnb v)
+  obtain ⟨ε, rfl⟩ := hNMem
+  have hε0 : ε ≠ 0 := right_ne_zero_of_mul hNNeZero
   set E : 𝓞 F := Δ * ε * joinedRays j a b with hE
-  have hENonneg : E ≠ 0 := mul_ne_zero (mul_ne_zero hΔ hε0) hl
+  have hENeZero : E ≠ 0 := mul_ne_zero (mul_ne_zero hΔ hε0) hl
   have hrel : Δ * Y ^ r * ε * joinedRays j a b = Y ^ r * E := by rw [hE]; ring
-  have hLogE : ∀ v : InfinitePlace F, Real.log (v (E : F)) ≤ 2 * θ := by
+  have hLogELe : ∀ v : InfinitePlace F, Real.log (v (E : F)) ≤ 2 * θ := by
     intro v
     have h := congrArg (fun z : 𝓞 F => Real.log (v (z : F))) hrel
-    rw [log_place_mul v hnNonneg hl, log_place_mul v (pow_ne_zero _ hYNonneg) hENonneg, log_place_pow] at h
-    have h4 := mul_le_mul_of_nonneg_left (hLogBounds v).1 (by linarith : (0 : ℝ) ≤ r)
+    rw [log_place_mul v hNNeZero hl, log_place_mul v (pow_ne_zero _ hYNeZero) hENeZero, log_place_pow] at h
+    have h4 := mul_le_mul_of_nonneg_left (hLogY v).1 (by linarith : (0 : ℝ) ≤ r)
     have := hrs v
-    have := (hnLog v).2
+    have := (hLogN v).2
     linarith
   have hw : RelationIndex3.lossWeight ((j, none) : RelationIndex3 r) = ![1, 2, r + 1] := rfl
   have he : RelationIndex3.e ((j, none) : RelationIndex3 r) = r := rfl
   refine ⟨![Y, E, Δ * Y ^ r * ε], ⟨fun i => ?_, ?_⟩, fun v => ⟨?_, ?_⟩⟩
   · rw [hw]
     fin_cases i
-    · exact ⟨hYNonneg, hDeltaDvdY, by simpa using hHouseLe4⟩
-    · exact ⟨hENonneg, (show Δ ∣ E from ⟨ε * joinedRays j a b, by rw [hE]; ring⟩), by simpa using log_house_le_of_log_places_le2 hENonneg (by linarith) hLogE⟩
-    · refine ⟨hnNonneg, (show Δ ∣ Δ * Y ^ r * ε from ⟨Y ^ r * ε, by ring⟩), ?_⟩
-      have := log_house_le_of_log_places_le2 hnNonneg (by nlinarith : 0 ≤ ((r : ℝ) + 1) * θ) fun v =>
-        (hnLog v).2.trans (by nlinarith)
+    · exact ⟨hYNeZero, hYMem, by simpa using hHouseLe4⟩
+    · exact ⟨hENeZero, (show Δ ∣ E from ⟨ε * joinedRays j a b, by rw [hE]; ring⟩), by simpa using log_house_le_of_log_places_le2 hENeZero (by linarith) hLogELe⟩
+    · refine ⟨hNNeZero, (show Δ ∣ Δ * Y ^ r * ε from ⟨Y ^ r * ε, by ring⟩), ?_⟩
+      have := log_house_le_of_log_places_le2 hNNeZero (by nlinarith : 0 ≤ ((r : ℝ) + 1) * θ) fun v =>
+        (hLogN v).2.trans (by nlinarith)
       simpa using this
   · show Δ * Y ^ r * ε * joinedRays j a b = Y ^ (RelationIndex3.e ((j, none) : RelationIndex3 r)) * E
     rw [he, hrel]
   · show (r : ℝ) * Real.log (v (Y : F)) ≤ _
-    have := mul_le_mul_of_nonneg_left (hLogBounds v).2 (by linarith : (0 : ℝ) ≤ r)
+    have := mul_le_mul_of_nonneg_left (hLogY v).2 (by linarith : (0 : ℝ) ≤ r)
     linarith [hrs v]
   · show _ ≤ Real.log (v ((Δ * Y ^ r * ε : 𝓞 F) : F))
-    have := (hnLog v).1
-    nlinarith [mul_le_mul_of_nonneg_left hLogBound9 (by linarith : (0 : ℝ) ≤ r + 1)]
+    have := (hLogN v).1
+    nlinarith [mul_le_mul_of_nonneg_left hLogThreeLe (by linarith : (0 : ℝ) ≤ r + 1)]
 
 end ArithmeticCore.Flat.One

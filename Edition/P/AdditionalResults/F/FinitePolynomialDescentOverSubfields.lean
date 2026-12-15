@@ -47,13 +47,13 @@ theorem exists_finite_descent_polynomials {σ : Type} (k : ComplexSubfield) (f :
   · rw [Finset.forall_mem_image]
     refine linearIndepOn_finset_iff.1 (FixedPoints.linearIndependent_smul_of_linearIndependent
       (absoluteGaloisGroup k) AlgNumbers h3) (fun a => eval x (F a)) (funext fun g => ?_)
-    have h6 := congrArg g.1 (hx g⁻¹)
-    rw [h5, map_zero, map_sum, map_sum] at h6
+    have hApplied := congrArg g.1 (hx g⁻¹)
+    rw [h5, map_zero, map_sum, map_sum] at hApplied
     rw [Finset.sum_apply]
-    refine (Finset.sum_congr rfl fun a _ => ?_).trans h6
+    refine (Finset.sum_congr rfl fun a _ => ?_).trans hApplied
     have h7 : ∀ d, g.1 (c d a) = c d a := fun d => (c d a).2 g
-    have hAuxBound : ∀ y, g.1 (g⁻¹.1 y) = y := fun y => g.1.apply_symm_apply y
-    simp only [F, map_mul, eval_C, map_sum, eval_monomial, Finsupp.prod, map_prod, map_pow, h7, hAuxBound]
+    have hApplySymm : ∀ y, g.1 (g⁻¹.1 y) = y := fun y => g.1.apply_symm_apply y
+    simp only [F, map_mul, eval_C, map_sum, eval_monomial, Finsupp.prod, map_prod, map_pow, h7, hApplySymm]
     exact mul_comm _ _
 
 end Transcendence.K

@@ -8,7 +8,7 @@ import P.Vojta.K.KernelRelationsAndPrimeLifting
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+namespace ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.HeightBounds3
 
 namespace PrimePointSpecialization
@@ -194,4 +194,4 @@ theorem prime_point_specialization : PrimePointSpecialization := by
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
     exact div_mem (hmem a) (hmem b)
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+end ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting

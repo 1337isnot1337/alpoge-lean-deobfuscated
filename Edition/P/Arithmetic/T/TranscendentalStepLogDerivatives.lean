@@ -68,8 +68,8 @@ private theorem alg_of_size_aeval_of_bounded6 (y : σ → K) {g : ℕ} {p : MvPo
 
 private theorem alg_of_size_of_quot_of_size2 {w : σ → K} {g : ℕ} {x : K} (hx : QuotOfSize2 g w x) :
     AlgOfSize2 (g + 2) w x := by
-  obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := hx
-  refine ⟨X none * rename some b - rename some a, fun h0 => hNonneg6 ?_, ?_, ?_⟩
+  obtain ⟨a, b, ha, hb, hNe, hab⟩ := hx
+  refine ⟨X none * rename some b - rename some a, fun h0 => hNe ?_, ?_, ?_⟩
   · have e := congrArg (aeval fun o : Option σ => o.elim (x + 1) w) h0
     rw [map_sub, map_mul, aeval_X, aeval_rename, aeval_rename, map_zero] at e
     change (x + 1) * aeval w b - aeval w a = 0 at e
@@ -146,17 +146,17 @@ end Deriv
 
 theorem transcendental_step_extension2 : EffectiveTranscendence.TranscendentalStepExtension := by
   classical
-  intro alg_of_size_finite_card_le2 a G G' hStep17 M γ ι _ _ _ _ O g c ξ R hc hR
-  obtain ⟨hT, hG⟩ := hStep17
-  have hIntegrable : ∀ i ≤ 99, G^[i] g ≤ G' g := fun i hi => (hT.iterate_mono_in_count hi le_rfl).trans (hG g)
-  have hg1 : g + 1 ≤ G' g := (hT.add_le_iterate 1 g).trans (hIntegrable 1 (by omega))
-  have hg2 : g + 2 ≤ G' g := (hT.add_le_iterate 2 g).trans (hIntegrable 2 (by omega))
+  intro hAlgFinite a G G' hGrowth M γ ι _ _ _ _ O g c ξ R hc hR
+  obtain ⟨hT, hG⟩ := hGrowth
+  have hIterLe : ∀ i ≤ 99, G^[i] g ≤ G' g := fun i hi => (hT.iterate_mono_in_count hi le_rfl).trans (hG g)
+  have hg1 : g + 1 ≤ G' g := (hT.add_le_iterate 1 g).trans (hIterLe 1 (by omega))
+  have hg2 : g + 2 ≤ G' g := (hT.add_le_iterate 2 g).trans (hIterLe 2 (by omega))
   have hg3 : G (G (g + 1)) ≤ G' g :=
-    (hT.growth_le_step (hT.growth_le_step (hT.add_le_iterate 1 g))).trans (hIntegrable 3 (by omega))
+    (hT.growth_le_step (hT.growth_le_step (hT.add_le_iterate 1 g))).trans (hIterLe 3 (by omega))
   set τ := c none
   set y : γ → M := c ∘ some
   have hy : AlgebraicIndependent ℚ y := hc.comp some (Option.some_injective γ)
-  have hNonzero : ∀ {k : ℕ} {b : M}, AlgOfSize2 k y b → τ - b ≠ 0 := by
+  have hSubNeZero : ∀ {k : ℕ} {b : M}, AlgOfSize2 k y b → τ - b ≠ 0 := by
     intro k b hb h
     obtain ⟨H, hHNonneg, -, hErrorBound⟩ := hb
     have e : (fun o : Option γ => o.elim b y) = c := by
@@ -167,108 +167,108 @@ theorem transcendental_step_extension2 : EffectiveTranscendence.TranscendentalSt
     rw [e] at hErrorBound
     exact aeval_ne_zero_of_algebraic_independent4 hc hHNonneg hErrorBound
   set B : Set M := {b | AlgOfSize2 (g + 1) y b}
-  have hFinite6 : B.Finite := (alg_of_size_finite_card_le2 M γ (g + 1) y hy).1
-  have hZeroCase4 : (0 : M) ∈ B :=
+  have hFinite : B.Finite := (hAlgFinite M γ (g + 1) y hy).1
+  have hZeroMem : (0 : M) ∈ B :=
     ⟨X none, X_ne_zero _, bounded_mono2 (by omega) (bounded_X none), by simp⟩
-  obtain ⟨α, hAlphaAux4, hAlphaMin⟩ := Set.exists_min_image B (fun b => O.valuation (τ - b)) hFinite6 ⟨0, hZeroCase4⟩
-  have hα0 : τ - α ≠ 0 := hNonzero hAlphaAux4
-  have huMem2 : ∀ b ∈ B, (τ - α) / (τ - b) ∈ O := fun b hb => by
+  obtain ⟨α, hAlphaMem, hAlphaMin⟩ := Set.exists_min_image B (fun b => O.valuation (τ - b)) hFinite ⟨0, hZeroMem⟩
+  have hα0 : τ - α ≠ 0 := hSubNeZero hAlphaMem
+  have hQuotMem : ∀ b ∈ B, (τ - α) / (τ - b) ∈ O := fun b hb => by
     rw [← O.valuation_le_one_iff, map_div₀]
     exact div_le_one_of_le₀ (hAlphaMin b hb) zero_le'
   have hsub : ∀ b ∈ B, AlgOfSize2 (G' g) y (α - b) := by
     intro b hb
     have am := hT.independence3 ⟨M, γ, y, hy⟩
-    have hα' : AlgOfSize2 (G (g + 1)) y α := alg_of_size_mono3 (by have := hT.val_add_le (g + 1); omega) hAlphaAux4
+    have hα' : AlgOfSize2 (G (g + 1)) y α := alg_of_size_mono3 (by have := hT.val_add_le (g + 1); omega) hAlphaMem
     have hnb : AlgOfSize2 (G (g + 1)) y (-b) := (am (g + 1) b b hb hb).2.2.1
     rw [sub_eq_add_neg]
     exact alg_of_size_mono3 hg3 (am (G (g + 1)) α (-b) hα' hnb).1
   set Q : Set M := {s | QuotOfSize2 g c s ∧ s ∈ O}
-  have hZeroFinite : Q.Finite :=
-    (alg_of_size_finite_card_le2 M (Option γ) (g + 2) c hc).1.subset fun s hs => alg_of_size_of_quot_of_size2 hs.1
+  have hQFinite : Q.Finite :=
+    (hAlgFinite M (Option γ) (g + 2) c hc).1.subset fun s hs => alg_of_size_of_quot_of_size2 hs.1
   set T : Set M := (fun b => (τ - α) / (τ - b)) '' B ∪ Q
-  have hTfin : T.Finite := (hFinite6.image _).union hZeroFinite
-  have hTMem9 : ∀ s ∈ T, s ∈ O := by
+  have hTfin : T.Finite := (hFinite.image _).union hQFinite
+  have hTInO : ∀ s ∈ T, s ∈ O := by
     rintro s (⟨b, hb, rfl⟩ | hs)
-    · exact huMem2 b hb
+    · exact hQuotMem b hb
     · exact hs.2
-  obtain ⟨hRData, hIndepAux, -, hConstBound3⟩ := hR
+  obtain ⟨hRData, hIndepAux, -, hConstBound⟩ := hR
   set R' : Subalgebra ℚ M := R ⊔ Algebra.adjoin ℚ T
   have hle : R ≤ R' := le_sup_left
   have hTR : ∀ s ∈ T, s ∈ R' := fun s hs => (le_sup_right : Algebra.adjoin ℚ T ≤ R') (Algebra.subset_adjoin hs)
-  refine ⟨α, R', alg_of_size_mono3 hg1 hAlphaAux4, hRData.sup (by simpa using Subalgebra.fg_adjoin_finset (R := ℚ) hTfin.toFinset),
-    ?_, fun s hs hsMem => hTR s (Or.inr ⟨hs, hsMem⟩), fun D hD => ?_⟩
+  refine ⟨α, R', alg_of_size_mono3 hg1 hAlphaMem, hRData.sup (by simpa using Subalgebra.fg_adjoin_finset (R := ℚ) hTfin.toFinset),
+    ?_, fun s hs hsT => hTR s (Or.inr ⟨hs, hsT⟩), fun D hD => ?_⟩
   · let A : Subalgebra ℚ M := { O.toSubring with algebraMap_mem' := fun q => hIndepAux _ (R.algebraMap_mem q) }
-    have hRA : R' ≤ A := sup_le (fun r hr => hIndepAux r hr) (Algebra.adjoin_le hTMem9)
+    have hRA : R' ≤ A := sup_le (fun r hr => hIndepAux r hr) (Algebra.adjoin_le hTInO)
     exact fun r hr => hRA hr
   obtain ⟨q, hq⟩ := hD none
   simp only [Option.elim] at hq
-  obtain ⟨hIntegralR, hRLogDivVarpiBound⟩ := hConstBound3 D fun j => hD (some j)
-  have hIntegral8 : ∀ r : ℚ, IsIntegral R' (r : M) := fun r =>
+  obtain ⟨hDBound, hDIntegral⟩ := hConstBound D fun j => hD (some j)
+  have hRatIntegral : ∀ r : ℚ, IsIntegral R' (r : M) := fun r =>
     is_integral_of_mem_subalgebra10 (R := R') (x := (r : M)) (by rw [← eq_ratCast (algebraMap ℚ M) r]; exact R'.algebraMap_mem r)
-  have hlog : ∀ b ∈ B, IsIntegral R' (D (τ - b) / (τ - b)) := by
+  have hLogDerivInt : ∀ b ∈ B, IsIntegral R' (D (τ - b) / (τ - b)) := by
     intro b hb
-    rw [log_deriv_shifted_ratio D hq (hNonzero hb)]
+    rw [log_deriv_shifted_ratio D hq (hSubNeZero hb)]
     have hu := is_integral_of_mem_subalgebra10 (hTR _ (Or.inl ⟨b, hb, rfl⟩))
-    exact ((hIntegral8 q).mul hu).add
-      ((is_integral_of_subalgebra_le hle (hRLogDivVarpiBound _ (hsub b hb))).mul (isIntegral_one.sub hu))
-  have hEst : ∀ b ∈ B, IsIntegral R' (D ((τ - α) / (τ - b))) := by
+    exact ((hRatIntegral q).mul hu).add
+      ((is_integral_of_subalgebra_le hle (hDIntegral _ (hsub b hb))).mul (isIntegral_one.sub hu))
+  have hDerivQuotInt : ∀ b ∈ B, IsIntegral R' (D ((τ - α) / (τ - b))) := by
     intro b hb
-    rw [deriv_div_eq_mul_log_deriv_sub D (hNonzero hb), hq, Rat.smul_def, mul_div_cancel_right₀ _ hα0]
-    exact (is_integral_of_mem_subalgebra10 (hTR _ (Or.inl ⟨b, hb, rfl⟩))).mul ((hIntegral8 q).sub (hlog b hb))
-  have hPolyBound4 : ∀ p : MvPolynomial (Option γ) ℤ, Bounded2 g p → aeval c p ≠ 0 →
+    rw [deriv_div_eq_mul_log_deriv_sub D (hSubNeZero hb), hq, Rat.smul_def, mul_div_cancel_right₀ _ hα0]
+    exact (is_integral_of_mem_subalgebra10 (hTR _ (Or.inl ⟨b, hb, rfl⟩))).mul ((hRatIntegral q).sub (hLogDerivInt b hb))
+  have hPolyEval : ∀ p : MvPolynomial (Option γ) ℤ, Bounded2 g p → aeval c p ≠ 0 →
       IsIntegral R' (D (aeval c p) / aeval c p) := by
     intro p hp hp0
     set P : Polynomial M := (optionEquivLeft ℤ γ p).map (aeval y).toRingHom with hP
-    have hRealization : aeval c p = P.eval τ := aeval_eq_eval_option_equiv_left2 c p
-    have hP0 : P ≠ 0 := fun h => hp0 (by rw [hRealization, h, Polynomial.eval_zero])
-    have hRoot5 : ∀ β ∈ P.roots, β ∈ B := fun β hβ =>
+    have hEvalEq : aeval c p = P.eval τ := aeval_eq_eval_option_equiv_left2 c p
+    have hP0 : P ≠ 0 := fun h => hp0 (by rw [hEvalEq, h, Polynomial.eval_zero])
+    have hRootsMem : ∀ β ∈ P.roots, β ∈ B := fun β hβ =>
       alg_of_size_mono3 (Nat.le_succ g) ⟨p, fun h => hp0 (by rw [h, map_zero]), hp, by
         rw [aeval_eq_eval_option_equiv_left2]; exact (Polynomial.mem_roots hP0).1 hβ⟩
     have hfac : aeval c p = P.leadingCoeff * (P.roots.map fun β => τ - β).prod := by
-      rw [hRealization]
+      rw [hEvalEq]
       conv_lhs => rw [← Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C
         (IsAlgClosed.card_roots_eq_natDegree (p := P))]
       simp [Polynomial.eval_multiset_prod, Multiset.map_map, Function.comp_def]
-    have hCoeffNeZero : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP0
+    have hLeadNe : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP0
     have hlead : AlgOfSize2 (G' g) y P.leadingCoeff := by
       have e : P.leadingCoeff = aeval y ((optionEquivLeft ℤ γ p).coeff P.natDegree) := by
         rw [Polynomial.leadingCoeff, hP, Polynomial.coeff_map]
         rfl
       rw [e]
       exact alg_of_size_mono3 hg2 (alg_of_size_aeval_of_bounded6 y ((univariate_coefficient_bound_option_equiv hp).2 _))
-    obtain ⟨hProd3, hProdBound⟩ := log_deriv_multiset_prod2 D (P.roots.map fun β => τ - β) (by
+    obtain ⟨hLogDeriv, hProdIntegral⟩ := log_deriv_multiset_prod2 D (P.roots.map fun β => τ - β) (by
       intro x hx
       obtain ⟨β, hβ, rfl⟩ := Multiset.mem_map.1 hx
-      exact hNonzero (hRoot5 β hβ))
-    rw [hfac, log_deriv_mul D hCoeffNeZero hProd3, hProdBound, Multiset.map_map]
-    refine (is_integral_of_subalgebra_le hle (hRLogDivVarpiBound _ hlead)).add
+      exact hSubNeZero (hRootsMem β hβ))
+    rw [hfac, log_deriv_mul D hLeadNe hLogDeriv, hProdIntegral, Multiset.map_map]
+    refine (is_integral_of_subalgebra_le hle (hDIntegral _ hlead)).add
       (Multiset.sum_induction _ _ (fun _ _ => IsIntegral.add) isIntegral_zero ?_)
     intro x hx
     obtain ⟨β, hβ, rfl⟩ := Multiset.mem_map.1 hx
-    exact hlog β (hRoot5 β hβ)
+    exact hLogDerivInt β (hRootsMem β hβ)
   have hquot : ∀ s, QuotOfSize2 g c s → IsIntegral R' (D s / s) := by
-    rintro s ⟨p, p', hp, hp', hpPrimeNeZero, hs⟩
+    rintro s ⟨p, p', hp, hp', hpp, hs⟩
     by_cases hs0 : s = 0
     · rw [hs0, div_zero]
       exact isIntegral_zero
-    have hp0 : aeval c p ≠ 0 := by rw [← hs]; exact mul_ne_zero hpPrimeNeZero hs0
+    have hp0 : aeval c p ≠ 0 := by rw [← hs]; exact mul_ne_zero hpp hs0
     have e : s = aeval c p / aeval c p' := by rw [← hs]; field_simp
-    rw [e, log_deriv_div D hp0 hpPrimeNeZero]
-    exact (hPolyBound4 p hp hp0).sub (hPolyBound4 p' hp' hpPrimeNeZero)
+    rw [e, log_deriv_div D hp0 hpp]
+    exact (hPolyEval p hp hp0).sub (hPolyEval p' hp' hpp)
   refine ⟨fun r hr => ?_, fun s hs => hquot s hs⟩
   have hr' : r ∈ Algebra.adjoin ℚ ((R : Set M) ∪ T) := by
     rwa [Algebra.adjoin_union, Algebra.adjoin_eq]
   refine (integral_and_deriv_of_mem_adjoin R' D _ ?_ r hr').2
   rintro s (hs | hs)
-  · exact ⟨is_integral_of_mem_subalgebra10 (hle hs), is_integral_of_subalgebra_le hle (hIntegralR s hs)⟩
+  · exact ⟨is_integral_of_mem_subalgebra10 (hle hs), is_integral_of_subalgebra_le hle (hDBound s hs)⟩
   refine ⟨is_integral_of_mem_subalgebra10 (hTR s hs), ?_⟩
-  rcases hs with ⟨b, hb, rfl⟩ | ⟨hsq, hsMem⟩
-  · exact hEst b hb
+  rcases hs with ⟨b, hb, rfl⟩ | ⟨hsq, hsT⟩
+  · exact hDerivQuotInt b hb
   · by_cases hs0 : s = 0
     · rw [hs0, map_zero]
       exact isIntegral_zero
     have e : D s = s * (D s / s) := by field_simp
     rw [e]
-    exact (is_integral_of_mem_subalgebra10 (hTR s (Or.inr ⟨hsq, hsMem⟩))).mul (hquot s hsq)
+    exact (is_integral_of_mem_subalgebra10 (hTR s (Or.inr ⟨hsq, hsT⟩))).mul (hquot s hsq)
 
 end ArithmeticCore.EffectiveTranscendence

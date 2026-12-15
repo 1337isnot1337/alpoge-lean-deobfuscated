@@ -66,7 +66,7 @@ theorem chainIndex_ne_inr_true2 (β β' : SignedDigitExpansion dep) : ∀ i, cha
   | _ + 1 => by simp [chainIndex]
 
 theorem budget_chainIndex (β : SignedDigitExpansion dep) : ∀ i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) =
-    K.zInW + i * K.L
+    K.offset26 + i * K.L
   | 0, _ => by simp [chainIndex, budget]
   | i + 1, hi => by
     rw [chainIndex_succ_of_le β (Nat.le_of_succ_le_succ hi)]
@@ -99,7 +99,7 @@ theorem scaled_coord_weight_eq_prefix_weight {o : ℕ} (ho : o < n) (i : ℕ) : 
 
 theorem interlacing_scaled_coord_weight_succ (hS : RectangleRepresentation K dep τ) (β : SignedDigitExpansion dep) (i : ℕ) :
     InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i) := by
-  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.depBounds2 (G.SignedDigitExpansion.slot β)).2
+  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.dep_bounds2 (G.SignedDigitExpansion.slot β)).2
   rw [scaled_coord_weight_eq_prefix_weight ho, scaled_coord_weight_eq_prefix_weight ho]
   exact staircase_succ_dominated _ i
 
@@ -217,14 +217,14 @@ theorem mul_three_pow_le_pow_of_le (hN : K.Admissible6) {c : ℕ} (hc : c ≤ 2 
     _ = (K.Q : ℝ) ^ 28 := by ring
 
 theorem of_admissible (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) : LayeredChainIndexLaws K dep τ where
-  mem_ker_of_span _ := tagged_rows_bounds (hS.tau _)
-  chainIndex_injective_on_le _ _ _ _ hi hi' h := chainIndex_inj_of_le hi hi' h
+  tagBounds _ := tagged_rows_bounds (hS.tau _)
+  chainIndex_inj _ _ _ _ hi hi' h := chainIndex_inj_of_le hi hi' h
   hChainNeInr β β' i := chainIndex_ne_inr_true2 β β' i
   hChainSucc x := chainIndex_succ_of_le x.1 (Nat.le_of_lt_succ x.2.2)
-  budgetChainIndex β i hi := budget_chainIndex β i hi
-  actionChainIndex β i j hi := action_chainIndex hS.tau β i j hi
+  hLevelStep3 β i hi := budget_chainIndex β i hi
+  chainWeight_eq_scaled β i j hi := action_chainIndex hS.tau β i j hi
   hTauSlot β j := prodA_base_proof hS.tau β j
-  compat7 β i := interlacing_scaled_coord_weight_succ hS β i
+  scaledWeight_interlacing β i := interlacing_scaled_coord_weight_succ hS β i
   kind := ⟨fun _ i => by cases i <;> rfl, fun
     | (β, false) => by
       change IndexIntegrality.int (chainIndex K dep β (scaledCeiling K τ (G.SignedDigitExpansion.slot β))) = false
@@ -243,23 +243,23 @@ theorem of_admissible (hN : K.Admissible6) (hS : RectangleRepresentation K dep �
     have hRatioNonneg : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg hN.j_pos.le (hN.prime_pow_real_pos 12).le
     have hxr : 0 ≤ 2 * K.x * K.r := mul_nonneg (mul_nonneg zero_le_two hN.xs2.2.2.2.2.2)
         (Nat.cast_nonneg _)
-    have hW : K.hXAux ≤ K.zInW := by linarith [hzs.1, hzs.2.2.2.1]
+    have hW : K.hXAux ≤ K.offset26 := by linarith [hzs.1, hzs.2.2.2.1]
     match x with
     | .inl y =>
       have hy : (y.2 : ℕ) + 1 ≤ K.Q ^ 13 + 1 := Nat.succ_le_of_lt y.2.2
       refine ⟨⟨_, hy, rfl⟩, ?_⟩
-      show K.hXAux ≤ K.zInW + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
+      show K.hXAux ≤ K.offset26 + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
       have : 0 ≤ (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L := mul_nonneg (Nat.cast_nonneg _) hN.L_pos.le
       linarith
     | .inr (_, false) =>
-      exact ⟨⟨0, Nat.zero_le _, (by simp : K.zInW = K.zInW + (0 : ℕ) * K.L)⟩, hW⟩
+      exact ⟨⟨0, Nat.zero_le _, (by simp : K.offset26 = K.offset26 + (0 : ℕ) * K.L)⟩, hW⟩
     | .inr (_, true) => exact ⟨rfl, le_refl _⟩
   sum := by
-    obtain ⟨hI, hY, hWeightBound⟩ := index_card_bounds_of_rectangle hN hS
+    obtain ⟨hI, hY, hCardLe77⟩ := index_card_bounds_of_rectangle hN hS
     refine ⟨?_, ?_, fun ω => ?_⟩
     · exact (sum_prod_le_card_mul_of_sum_le2 _ _ (sum_active_layer_weight_le hN)).trans (mul_three_pow_le_pow_of_le hN hY)
     · exact (sum_prod_le_card_mul_of_sum_le2 _ _ (sum_action_le hN)).trans (mul_three_pow_le_pow_of_le hN hI)
-    · exact (sum_prod_le_card_mul_of_sum_le2 _ _ (sum_exception_rate_le hN hS.tau ω)).trans (mul_three_pow_le_pow_of_le hN hWeightBound)
+    · exact (sum_prod_le_card_mul_of_sum_le2 _ _ (sum_exception_rate_le hN hS.tau ω)).trans (mul_three_pow_le_pow_of_le hN hCardLe77)
 
 end LayeredChainIndexLaws
 
@@ -382,12 +382,12 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
   have hInit := hInitialInput K dep τ hN hS
   have hR : RepresentationLaws K a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := hFirstConsequence K hN a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
   have hw : ∀ P, IsFrameAtPrime P (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := ((hStageInput K).1 (IsPlaneNorm dep)).frame
-  have hWeightBound : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := hInit.card.2.2
+  have hCardLe77 : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := hInit.card.2.2
   have hCardSignedLe : Fintype.card (SignedDigitExpansion dep) ≤ K.Q ^ 15 := by
-    have h := hWeightBound
+    have h := hCardLe77
     rw [Fintype.card_prod, Fintype.card_bool] at h
     omega
-  set N : ℕ := K.Q ^ 20 with hNSpec
+  set N : ℕ := K.Q ^ 20 with hNEq8
   have hN1 : 1 ≤ N := hN.one_le_Q_pow 20
   have hNPos : (0 : ℝ) < N := by exact_mod_cast hN1
   have hNAddTwoLe : N + 2 ≤ K.Q ^ 21 := by
@@ -421,7 +421,7 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
       (V.rep 0 t fun β => ⟨by simp, ht β⟩).2.1
     have hSmul := hR.smul _ _ _ _ _ N hxt
     have hScaled : K.S.StructuralData a.F ((10 : ℕ) * K.π) :=
-      ((hStageReduction K hN).2 a.F a.finiteBlockFiltration a.hCoordFamily hWeightBound).1 (fun α => (a.size α).2) 10 (by norm_num)
+      ((hStageReduction K hN).2 a.F a.finiteBlockFiltration a.hCoordFamily hCardLe77).1 (fun α => (a.size α).2) 10 (by norm_num)
     have hd := (hSecondConsequence K hN a.F _ _ _ _ _ _ _ _ _ _ _ hScaled hSmul hy (by norm_num) (by norm_num)
       (by rw [Finset.card_univ]; nlinarith)).1
     have hdist := (abs_sub_le_iff.1 hd).1
@@ -434,7 +434,7 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
         pow_le_one₀ (Finset.sum_nonneg fun j _ => abs_nonneg _)
         (sum_abs_scaled_weight_sub_floor_le_one N t α)) ?_
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-      exact_mod_cast hWeightBound
+      exact_mod_cast hCardLe77
     set u := K.invLogPow 10 with hu
     have hu1 : 1 ≤ u := hN.one_le_invLogPow (by norm_num)
     have hLamEq : K.lam = (K.Q : ℝ) ^ 10 * u := by
@@ -463,7 +463,7 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
         linarith
       exact (le_abs_self _).trans ((sq_le_sq.1 hsq).trans_eq (abs_of_nonneg hM))
     have hNMulInv : (N : ℝ) * K.invLogPow 60 = K.invLogPow 40 := by
-      rw [hNSpec, Nat.cast_pow]
+      rw [hNEq8, Nat.cast_pow]
       exact hN.Q_pow_mul_invLogPow (a := 20) rfl
     have hQPowMul : (K.Q : ℝ) ^ 15 * K.invLogPow 40 = K.invLogPow 25 := hN.Q_pow_mul_invLogPow (a := 15) rfl
     have hCardReal : (Fintype.card (SignedDigitExpansion dep) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hCardSignedLe
@@ -496,7 +496,7 @@ theorem rectangle_threshold_reduction : RectangleThresholdReduction := by
     have hx0 : V.x 0 t = (N : ℝ≥0)⁻¹ • ((N : ℝ≥0) • V.x 0 t) := by
       rw [smul_smul, inv_mul_cancel₀ (Nat.cast_ne_zero.2 (by omega) : (N : ℝ≥0) ≠ 0), one_smul]
     rw [hx0, MetricCone.dist_smul_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ hNPos]
-    have hNEq : (N : ℝ) = (K.Q : ℝ) ^ 20 := by rw [hNSpec, Nat.cast_pow]
+    have hNEq : (N : ℝ) = (K.Q : ℝ) ^ 20 := by rw [hNEq8, Nat.cast_pow]
     rw [hNEq]
     exact hDistLe
   ·

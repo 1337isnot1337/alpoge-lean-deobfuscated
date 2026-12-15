@@ -1,0 +1,27 @@
+/- Reading edition
+Combines the character construction and coordinate lifting results to establish Witt
+duality lifting for every prime and finite family of depths.
+-/
+
+import P.NumberFields.W.WittBranchSelectorEvaluationPart2
+import P.NumberFields.I.IntegerWittCharacterSpecializationPart2
+import P.NumberFields.W.WittCharacterProductConstantTermPart2
+import P.NumberFields.W.WittCharacterGeneratorEvaluationPart2
+import P.NumberFields.T.TruncatedWittOperatorApproximationPart2
+import P.NumberFields.W.WittCharacterConstructionFromEstimatesPart4
+import P.NumberFields.W.WittRepresentationFactorizationPart2
+import P.NumberFields.W.WittCharacterCoordinateFiltrationPart2
+import P.NumberFields.W.WittCharacterShiftedProductPart2
+import P.NumberFields.W.WittTailPolynomialEvaluationPart2
+import P.NumberFields.W.WittRefactorizationErrorBoundPart2
+import P.NumberFields.A.ApproximateWittCharacterLiftPart2
+import P.NumberFields.W.WittDualityFromCharactersAndLiftsPart4
+
+namespace ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality
+open ArithmeticCore.NumberFields
+
+theorem witt_duality_lifting : wittDualityLiftingStatement :=
+  witt_duality_of_character_and_lift (character_data_of_approximations (approximation_of_truncated_operators (character_generator_evaluation branch_selector_evaluation)) integer_character_specialization constant_coeff_character_product)
+    (approximate_character_lift (witt_representation_factorization branch_selector_evaluation) character_factor_filtration_bound witt_character_shifted_product (tail_polynomial_evaluation branch_selector_evaluation) (witt_character_reduction branch_selector_evaluation))
+
+end ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality

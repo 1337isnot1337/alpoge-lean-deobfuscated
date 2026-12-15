@@ -23,11 +23,11 @@ theorem range_pow_mem_nhds_one {G : Type} [CommGroup G] [TopologicalSpace G] [Is
   have l1 := (HasFDerivAt.comp (f := fun x => (x, 0)) (0 : Fin g → ℂ) h1.hasFDerivAt
     (hasFDerivAt_prodMk_left 0 0)).unique
     ((hasFDerivAt_id 0).congr_of_eventuallyEq (e1.mono fun x hx => by simpa [s0] using hx))
-  have routing_lower_bound := (h1.hasFDerivAt.comp (0 : Fin g → ℂ) (hasFDerivAt_prodMk_right 0 0)).unique
+  have hDerivUnique := (h1.hasFDerivAt.comp (0 : Fin g → ℂ) (hasFDerivAt_prodMk_right 0 0)).unique
     ((hasFDerivAt_id 0).congr_of_eventuallyEq (e1.mono fun x hx => by simpa [s0] using hx))
-  have routing_index_count_le_two_pow_T : ∀ a b, L (a, b) = a + b := fun a b => by
+  have hLSum : ∀ a b, L (a, b) = a + b := fun a b => by
     rw [show (a, b) = (a, 0) + (0, b) by simp, map_add]
-    exact congrArg₂ (· + ·) (DFunLike.congr_fun l1 a) (DFunLike.congr_fun routing_lower_bound b)
+    exact congrArg₂ (· + ·) (DFunLike.congr_fun l1 a) (DFunLike.congr_fun hDerivUnique b)
   have h2 : ∀ n : ℕ, HasStrictFDerivAt (fun x => e (e.symm x ^ n))
       ((n : ℂ) • ContinuousLinearMap.id ℂ (Fin g → ℂ)) 0 := fun n => by
     induction n with
@@ -42,7 +42,7 @@ theorem range_pow_mem_nhds_one {G : Type} [CommGroup G] [TopologicalSpace G] [Is
         (ih.prodMk (hasStrictFDerivAt_id 0))).congr_of_eventuallyEq
         ((e2 n).mono fun x hx => by simp only [hx, id, pow_succ])).congr_fderiv ?_
       ext1 a
-      simp [routing_index_count_le_two_pow_T, add_smul]
+      simp [hLSum, add_smul]
   have h4 := (h2 N).map_nhds_eq_of_surj (LinearMap.range_eq_top.2 fun a =>
     ⟨(N : ℂ)⁻¹ • a, by simp [smul_smul, hN]⟩)
   simp only [s0, one_pow] at h4

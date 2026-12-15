@@ -84,12 +84,12 @@ theorem sameCycle_swap_mul_of_distinct_cycles {τ : Perm V} {x y : V} (h : ¬Sam
       · intro hx; exact h (hx ▸ sameCycle_iterate τ y (k + 1)).symm
       · intro hy
         exact not_isPeriodicPt_of_pos_of_lt_minimalPeriod (Nat.succ_ne_zero k) hk hy
-  have productConfig : (swap x y * τ)^[p] y = x := by
+  have hIterEq : (swap x y * τ)^[p] y = x := by
     obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
     have hy : τ^[q + 1] y = y := hq ▸ iterate_minimalPeriod
     rw [hq, Function.iterate_succ_apply', key q (by omega), Perm.mul_apply, ← Function.iterate_succ_apply' τ,
       Nat.succ_eq_add_one, hy, swap_apply_right]
-  exact (productConfig ▸ sameCycle_iterate _ y p).symm
+  exact (hIterEq ▸ sameCycle_iterate _ y p).symm
 
 theorem sameCycle_of_merge_cycles {τ : Perm V} {x y : V} (h : ¬SameCycle τ x y) {u w : V} (huw : SameCycle τ u w) :
     SameCycle (swap x y * τ) u w := by
@@ -111,19 +111,19 @@ theorem not_sameCycle_swap_mul_of_sameCycle {τ : Perm V} {x y : V} (hxy : x ≠
   intro hs
   have := sameCycle_induction (σ := swap x (τ^[m] x) * τ) (R := fun u w => (∃ k < m, τ^[k] x = u) → ∃ k < m, τ^[k] x = w)
     (fun _ h => h) (fun _ _ _ h1 h2 hu => h2 (h1 hu)) (fun u => ?_) hs ⟨0, by omega, rfl⟩
-  · obtain ⟨k, hk, hkm2⟩ := this
-    exact absurd (inj (by simp; omega) (by simp; omega) hkm2) (by omega)
+  · obtain ⟨k, hk, hIterCollide⟩ := this
+    exact absurd (inj (by simp; omega) (by simp; omega) hIterCollide) (by omega)
   · rintro ⟨k, hk, rfl⟩
     rw [Perm.mul_apply, ← Function.iterate_succ_apply' τ, Nat.succ_eq_add_one]
-    by_cases hkm2 : k + 1 = m
-    · exact ⟨0, by omega, by rw [hkm2, swap_apply_right]; rfl⟩
+    by_cases hIterCollide : k + 1 = m
+    · exact ⟨0, by omega, by rw [hIterCollide, swap_apply_right]; rfl⟩
     · refine ⟨k + 1, by omega, (swap_apply_of_ne_of_ne ?_ ?_).symm⟩
       · intro e
         have := inj (show k + 1 ∈ Set.Iio (minimalPeriod τ x) by simp; omega)
           (show 0 ∈ Set.Iio (minimalPeriod τ x) by simp; omega) (by simpa using e)
         omega
       · intro e
-        exact hkm2 (inj (by simp; omega) (by simp; omega) e)
+        exact hIterCollide (inj (by simp; omega) (by simp; omega) e)
 
 theorem cycleCount_swap_mul_add_one {τ : Perm V} {x y : V} (h : ¬SameCycle τ x y) :
     cycleCount (swap x y * τ) + 1 = cycleCount τ := by
@@ -190,7 +190,7 @@ theorem sum_eq_mul_cycleCount (τ : Perm V) (f : V → ℤ) (c : ℤ)
   have hq : ∀ q : Quotient (SameCycle.setoid τ),
       ∑ v ∈ Finset.univ.filter (fun v => (⟦v⟧ : Quotient (SameCycle.setoid τ)) = q), f v = c := by
     intro q
-    have hLevelSet : Finset.univ.filter (fun v => (⟦v⟧ : Quotient (SameCycle.setoid τ)) = q) =
+    have hFilterEq : Finset.univ.filter (fun v => (⟦v⟧ : Quotient (SameCycle.setoid τ)) = q) =
         (Finset.range (minimalPeriod τ q.out)).image (τ^[·] q.out) := by
       ext v
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Finset.mem_range]
@@ -198,7 +198,7 @@ theorem sum_eq_mul_cycleCount (τ : Perm V) (f : V → ℤ) (c : ℤ)
       conv_lhs => rw [← Quotient.out_eq q]
       rw [Quotient.eq]
       exact ⟨fun hWitness => hWitness.symm, fun hWitness => hWitness.symm⟩
-    rw [hLevelSet, Finset.sum_image fun a ha b hb e => iterate_injOn_Iio_minimalPeriod (by simpa using ha)
+    rw [hFilterEq, Finset.sum_image fun a ha b hb e => iterate_injOn_Iio_minimalPeriod (by simpa using ha)
       (by simpa using hb) e]
     exact h _
   simp [hq, mul_comm]

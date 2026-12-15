@@ -124,24 +124,24 @@ theorem syzygy_bound_of_diagonal (baseInput13 : BoundedFirstVariableDivision) {�
   have hcard : card (T × Fin (g ^ 2 + g ^ 2)) + card (ι × Fin (g ^ 2)) ≤ 10 * (g + 1) ^ 3 := by
     simp only [Fintype.card_prod, Fintype.card_coe, Fintype.card_fin]
     exact step_degree_arith_le ((Finset.card_le_univ T).trans hι) hι
-  have hSolution := hβ (10 * (g + 1) ^ 3) k (T × Fin (g ^ 2 + g ^ 2)) (ι × Fin (g ^ 2))
+  have hBetaApp := hβ (10 * (g + 1) ^ 3) k (T × Fin (g ^ 2 + g ^ 2)) (ι × Fin (g ^ 2))
     (coeffMatrix8 (g ^ 2) (g ^ 2) ((a * A).map (finSuccEquiv k n))) hcard
     (fun p q => (coeff_matrix_total_degree_le hc p q).trans (by omega))
   constructor
   · intro x hx
     have hcx : (a * A) *ᵥ x = 0 := by rw [← Matrix.mulVec_mulVec, hx, Matrix.mulVec_zero]
-    obtain ⟨y, hy, hYBound13, hSpan⟩ := exists_reduced_solution_mod_bounded_kernel baseInput13 hΔ hdiag hTotalDeg hc x 0 (fun i => by simp) hcx
+    obtain ⟨y, hy, hYBound13, hyBound⟩ := exists_reduced_solution_mod_bounded_kernel baseInput13 hΔ hdiag hTotalDeg hc x 0 (fun i => by simp) hcx
     have hy0 : coeffMatrix8 (g ^ 2) (g ^ 2) ((a * A).map (finSuccEquiv k n)) *ᵥ
         truncatedCoeffs (g ^ 2) (fun i => finSuccEquiv k n (y i)) = 0 := by
       rw [coeff_matrix_mulVec_coeff_vector hc hYBound13, hy]
       funext p
       simp [truncatedCoeffs]
-    have hmem := hSolution.1 _ hy0
+    have hmem := hBetaApp.1 _ hy0
     have hsub : {v | (a * A) *ᵥ v = 0 ∧ ∀ i, (v i).totalDegree ≤ g ^ 2} ⊆
         {v | A *ᵥ v = 0 ∧ ∀ i, (v i).totalDegree ≤ β (10 * (g + 1) ^ 3) + 10 * (g + 1) ^ 3} :=
-      fun v hWitness => ⟨hKerImp v hWitness.1, fun i => (hWitness.2 i).trans (by omega)⟩
+      fun v hvMem => ⟨hKerImp v hvMem.1, fun i => (hvMem.2 i).trans (by omega)⟩
     rw [← sub_add_cancel x y]
-    refine add_mem (Submodule.span_mono hsub hSpan) ?_
+    refine add_mem (Submodule.span_mono hsub hyBound) ?_
     rw [← lift_level_coefficient_vector hYBound13]
     generalize truncatedCoeffs (g ^ 2) (fun i => finSuccEquiv k n (y i)) = w at hmem ⊢
     induction hmem using Submodule.span_induction with
@@ -159,39 +159,39 @@ theorem syzygy_bound_of_diagonal (baseInput13 : BoundedFirstVariableDivision) {�
       have := ha i m
       have := hxe m
       omega
-    have hUnitRelation : ∀ i : T, ∃ q r, (a *ᵥ (A *ᵥ x)) i = Δ * q + r ∧
+    have hDivMod : ∀ i : T, ∃ q r, (a *ᵥ (A *ᵥ x)) i = Δ * q + r ∧
         q.totalDegree ≤ ((a *ᵥ (A *ᵥ x)) i).totalDegree ∧ r.totalDegree ≤ ((a *ᵥ (A *ᵥ x)) i).totalDegree ∧
         (r = 0 ∨ r.degreeOf 0 < Δ.totalDegree) := fun i => baseInput13 k n Δ _ hΔ
-    choose q r hqr hq hr hr0 using hUnitRelation
+    choose q r hqr hq hr hr0 using hDivMod
     set Q : ι → MvPolynomial (Fin (n + 1)) k := fun j => if h : j ∈ T then q ⟨j, h⟩ else 0 with hQ
-    have hLe : (a * A) *ᵥ Q = fun i => Δ * q i := by
+    have hMulQ : (a * A) *ᵥ Q = fun i => Δ * q i := by
       funext i
       rw [mulVec_apply_of_diagonal_block hdiag,
         Finset.sum_eq_zero fun j hj => by simp [hQ, (Finset.mem_filter.mp hj).2], add_zero]
       simp [hQ]
     have hcx : (a * A) *ᵥ x = a *ᵥ (A *ᵥ x) := (Matrix.mulVec_mulVec x a A).symm
-    have hScaledIntegral2 : (a * A) *ᵥ (x - Q) = r := by
-      rw [Matrix.mulVec_sub, hcx, hLe]
+    have hMulRem : (a * A) *ᵥ (x - Q) = r := by
+      rw [Matrix.mulVec_sub, hcx, hMulQ]
       funext i
       simp only [Pi.sub_apply]
       rw [hqr i]
       ring
     obtain ⟨y, hy, hYBound13, -⟩ := exists_reduced_solution_mod_bounded_kernel baseInput13 hΔ hdiag hTotalDeg hc (x - Q) r
-      (fun i => degree_finSuccEquiv_lt (hr0 i)) hScaledIntegral2
+      (fun i => degree_finSuccEquiv_lt (hr0 i)) hMulRem
     have hrhs : ∀ p, ((coeffMatrix8 (g ^ 2) (g ^ 2) ((a * A).map (finSuccEquiv k n)) *ᵥ
         truncatedCoeffs (g ^ 2) (fun i => finSuccEquiv k n (y i))) p).totalDegree ≤ e + g ^ 2 := by
       intro p
       rw [coeff_matrix_mulVec_coeff_vector hc hYBound13, hy]
       simp only [truncatedCoeffs]
       exact (totalDegree_finSuccEquiv_coeff_le _ _).trans ((hr p.1).trans (hab p.1))
-    obtain ⟨z, hz, hDegAux2⟩ := hSolution.2 _ (e + g ^ 2) hrhs
-    have hcLarge : (a * A) *ᵥ ofFirstVariableCoeffVector (g ^ 2) z = r := by
+    obtain ⟨z, hz, hzBound⟩ := hBetaApp.2 _ (e + g ^ 2) hrhs
+    have hMulZ : (a * A) *ᵥ ofFirstVariableCoeffVector (g ^ 2) z = r := by
       rw [mulVec_lift_level hc, hz, coeff_matrix_mulVec_coeff_vector hc hYBound13, hy]
       refine lift_level_coefficient_vector fun i => (degree_finSuccEquiv_lt (hr0 i)).trans_le ?_
       exact_mod_cast hTotalDeg.trans (Nat.le_add_right _ _)
     refine ⟨Q + ofFirstVariableCoeffVector (g ^ 2) z, ?_, fun i => ?_⟩
     · have h0 : (a * A) *ᵥ (Q + ofFirstVariableCoeffVector (g ^ 2) z - x) = 0 := by
-        rw [Matrix.mulVec_sub, Matrix.mulVec_add, hcLarge, hLe, hcx]
+        rw [Matrix.mulVec_sub, Matrix.mulVec_add, hMulZ, hMulQ, hcx]
         funext i
         simp only [Pi.sub_apply, Pi.add_apply, Pi.zero_apply]
         rw [hqr i]
@@ -204,6 +204,6 @@ theorem syzygy_bound_of_diagonal (baseInput13 : BoundedFirstVariableDivision) {�
         split_ifs with h
         · exact (hq _).trans ((hab _).trans (by omega))
         · simp
-      · exact (lift_level_total_degree_le hDegAux2 i).trans (by omega)
+      · exact (lift_level_total_degree_le hzBound i).trans (by omega)
 
 end ArithmeticCore.Specialization12

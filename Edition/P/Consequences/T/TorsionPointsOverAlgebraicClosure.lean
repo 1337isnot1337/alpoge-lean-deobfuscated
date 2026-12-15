@@ -41,7 +41,7 @@ private lemma mem_range_of_isAlgebraic {F : Type} [Field F] [Algebra F ℂ]
   exact ⟨a, ha⟩
 
 theorem torsion_points_from_closure : StableSetImpliesTorsionDescent := by
-  intro hStable5 F _ _ ι W n hfin T hT
+  intro hMain F _ _ ι W n hfin T hT
   let P := {T : (W.baseChange ℂ).toAffine.Point | n • T = 0}
   have hS : (⋃ T ∈ P, pointCoordSet T).Finite :=
     hfin.biUnion fun T _ => pointCoordSet_finite T
@@ -55,7 +55,7 @@ theorem torsion_points_from_closure : StableSetImpliesTorsionDescent := by
       exact (congrArg _ hT).trans (map_zero _)
     · rw [pointCoordSet_map]
       exact Set.mem_image_of_mem f hz
-  have halg := hStable5 F ℂ (⋃ T ∈ P, pointCoordSet T) hS hstab
+  have halg := hMain F ℂ (⋃ T ∈ P, pointCoordSet T) hS hstab
   have hmem {z : ℂ} (hz : z ∈ pointCoordSet T) : z ∈ ι.range :=
     mem_range_of_isAlgebraic ι <| halg z <| Set.mem_biUnion hT hz
   cases T with

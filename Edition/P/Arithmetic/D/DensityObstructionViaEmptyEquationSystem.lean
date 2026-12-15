@@ -151,25 +151,25 @@ namespace ArithmeticCore.ImportedLogarithmicSpecialAck
 
 open EmptySystemReduction in
 theorem density_obstruction_of_non_density : NonDensityToObstructionStep := by
-  intro exists_fiber_section k _ _ V F _ _ _ hDense2 hspec
-  apply hDense2
+  intro exists_fiber_section k _ _ V F _ _ _ hSection hspec
+  apply hSection
   obtain ⟨p, m, τ, f, hp, hind, hreg⟩ := hspec
   obtain ⟨Y, ι, hx, hι, hsurj⟩ := exists_model_of_nonzero_coords V
   have hc : V.coord2 (ι 0) ≠ 0 := (coord_eq_zero_iff V _).not.2 (hι 0)
-  have hFiberSum : (emptyEquationSystem Y).HasIndependentRegularPowers m τ f :=
+  have hSystem : (emptyEquationSystem Y).HasIndependentRegularPowers m τ f :=
     ⟨hp, hind, fun i O hO => regular_empty_system_of_regular_on Y O (hreg i O hO)⟩
-  obtain ⟨G, g, hG, hGAtX, hyEq3⟩ := exists_fiber_section k V.functionField2 Y (emptyEquationSystem Y) p m τ f hFiberSum F ∅
+  obtain ⟨G, g, hG, hgSpec, hgBound⟩ := exists_fiber_section k V.functionField2 Y (emptyEquationSystem Y) p m τ f hSystem F ∅
   refine ⟨rename ι G, g, hG.rename_isHomogeneous,
-    fun hmem => hGAtX ((aeval_model_eq_zero_iff_rename_mem V Y ι hx hc hG).2 hmem), fun y hy => ?_⟩
-  have hPoint4 : IsPointOf2 Y (y ∘ ι) := by
-    refine ⟨fun h0 => ?_, fun H e hH hHx => ?_⟩
+    fun hmem => hgSpec ((aeval_model_eq_zero_iff_rename_mem V Y ι hx hc hG).2 hmem), fun y hy => ?_⟩
+  have hNondeg : IsPointOf2 Y (y ∘ ι) := by
+    refine ⟨fun h0 => ?_, fun H e hH heBound => ?_⟩
     · obtain ⟨i, hi⟩ := Function.ne_iff.1 hy.1
       have hXNotMem2 : X i ∉ V.ideal := fun hXNotMem2 => hi (by simpa using hy.2 _ hXNotMem2)
       obtain ⟨j, rfl⟩ := hsurj i hXNotMem2
       exact hi (congrFun h0 j)
     · rw [← aeval_rename]
-      exact hy.2 _ ((aeval_model_eq_zero_iff_rename_mem V Y ι hx hc hH).1 hHx)
-  have h := hyEq3 (y ∘ ι) hPoint4 fun w ⟨j, _⟩ => j.elim0
+      exact hy.2 _ ((aeval_model_eq_zero_iff_rename_mem V Y ι hx hc hH).1 heBound)
+  have h := hgBound (y ∘ ι) hNondeg fun w ⟨j, _⟩ => j.elim0
   rwa [← aeval_rename] at h
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck

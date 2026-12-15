@@ -67,7 +67,7 @@ theorem log_prime_class_product (Ps : Finset Nat.Primes) (cls : Nat.Primes → �
 theorem log_prime_class_product_le {v : ℤ} (hWitness : v ≠ 0) (cls : Nat.Primes → φ) {multiplier4 : Nat.Primes → ℕ}
     (hk : ∀ q : Nat.Primes, ((q : ℕ) : ℤ) ∣ v → multiplier4 q ≤ 2 * padicValInt q v) (f : φ) :
     Real.log (primeClassProduct (intPrimeDivisors v) cls multiplier4 f) ≤ 2 * integerLogHeight v := by
-  have hlog : ∀ q : Nat.Primes, 0 ≤ Real.log (q : ℕ) := fun q =>
+  have hLogPrimeNonneg : ∀ q : Nat.Primes, 0 ≤ Real.log (q : ℕ) := fun q =>
     Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
   rw [log_prime_class_product, ← sum_padic_val_mul_log_eq_height hWitness, Finset.mul_sum]
   calc ∑ q ∈ (intPrimeDivisors v).filter (fun q => cls q = f), (multiplier4 q : ℝ) * Real.log (q : ℕ)
@@ -77,10 +77,10 @@ theorem log_prime_class_product_le {v : ℤ} (hWitness : v ≠ 0) (cls : Nat.Pri
         have h := hk q ((mem_int_prime_divisors_iff hWitness q).1 (Finset.mem_filter.1 hq).1)
         have h' : (multiplier4 q : ℝ) ≤ 2 * padicValInt q v := by exact_mod_cast h
         rw [← mul_assoc]
-        exact mul_le_mul_of_nonneg_right h' (hlog q)
+        exact mul_le_mul_of_nonneg_right h' (hLogPrimeNonneg q)
     _ ≤ ∑ q ∈ intPrimeDivisors v, 2 * ((padicValInt q v : ℝ) * Real.log (q : ℕ)) :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun q _ _ =>
-          mul_nonneg zero_le_two (mul_nonneg (Nat.cast_nonneg _) (hlog q))
+          mul_nonneg zero_le_two (mul_nonneg (Nat.cast_nonneg _) (hLogPrimeNonneg q))
 
 theorem padic_val_prime_class_product (Ps : Finset Nat.Primes) (cls : Nat.Primes → φ)
     (multiplier4 : Nat.Primes → ℕ) {q : Nat.Primes} (hq : q ∈ Ps) :
@@ -89,8 +89,8 @@ theorem padic_val_prime_class_product (Ps : Finset Nat.Primes) (cls : Nat.Primes
     Nat.factorization_prod fun q' _ => (pow_pos q'.2.pos (multiplier4 q')).ne', Finsupp.finsetSum_apply,
     Finset.sum_eq_single q]
   · simp [Nat.factorization_pow, q.2.factorization]
-  · intro q' _ hNonzero
-    have h : (q' : ℕ) ≠ q := fun h => hNonzero (Subtype.ext h)
+  · intro q' _ hPrimesNe
+    have h : (q' : ℕ) ≠ q := fun h => hPrimesNe (Subtype.ext h)
     simp [Nat.factorization_pow, q'.2.factorization, h]
   · exact fun h => (h (Finset.mem_filter.2 ⟨hq, rfl⟩)).elim
 

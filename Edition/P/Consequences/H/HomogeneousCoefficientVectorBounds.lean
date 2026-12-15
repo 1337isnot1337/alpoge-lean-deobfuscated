@@ -180,35 +180,35 @@ theorem exists_relations_with_coeff_height_bound {μ : MvPolynomial Unit ℤ} (h
     ⟨f.codRestrict K.toSubalgebra (fun a => AlgHom.fieldRange_le_normalClosure f ⟨a, rfl⟩), fun a => rfl⟩
   let v : (F' →ₐ[F] K) × ι' × Fin n → DegreeExponent r d → K :=
     fun a e => (translatePoly (σ a.2.1) (law a.2.2) fun l => a.1 (y l)).coeff e.toFinsupp3
-  have hWitness : ∀ (τ : F' →ₐ[F] K) i j e,
+  have hCoeffEq : ∀ (τ : F' →ₐ[F] K) i j e,
       v (τ, i, j) e = τ ((translatePoly (σ i) (law j) y).coeff e.toFinsupp3) := by
     intro τ i j e
     have := congrArg (fun q => q.coeff e.toFinsupp3) (map_translatePoly (τ.restrictScalars k) (σ i) (law j) y)
     rw [coeff_map] at this
     exact this.symm
-  have hStable5 : ∀ (s : K ≃ₐ[F] K) a, ∃ a', ∀ e, s (v a e) = v a' e := by
+  have hGaloisStable : ∀ (s : K ≃ₐ[F] K) a, ∃ a', ∀ e, s (v a e) = v a' e := by
     rintro s ⟨τ, i, j⟩
     refine ⟨((s : K →ₐ[F] K).comp τ, i, j), fun e => ?_⟩
-    rw [hWitness, hWitness]
+    rw [hCoeffEq, hCoeffEq]
     rfl
   set H' : ℝ := (g ^ 2 + g) * logHeight y + (g ^ 2 + g) * (g + 1) * finrank ℚ F' with hOneLeH3
   have hD' : (0 : ℝ) < finrank F F' := by exact_mod_cast Module.finrank_pos
-  have hDAux4 : (0 : ℝ) < finrank F K := by exact_mod_cast Module.finrank_pos
+  have hRankPos : (0 : ℝ) < finrank F K := by exact_mod_cast Module.finrank_pos
   have hh : ∀ a, logHeight (v a) ≤ finrank F K * H' / finrank F F' := by
     rintro ⟨τ, i, j⟩
-    have hAction4 := logHeight_translatePoly_coeff_le hμ hBounded32 hθ (hσ i) (hLawBounded j) y b hb
+    have hBound := logHeight_translatePoly_coeff_le hμ hBounded32 hθ (hσ i) (hLawBounded j) y b hb
       (fun e : DegreeExponent r d => e.toFinsupp3)
     have heq := log_height_embedding_mul_finrank τ
       (fun e : DegreeExponent r d => (translatePoly (σ i) (law j) y).coeff e.toFinsupp3)
-    have hFun : v (τ, i, j) = fun e => τ ((translatePoly (σ i) (law j) y).coeff e.toFinsupp3) := funext (hWitness τ i j)
-    rw [hFun, le_div_iff₀ hD', heq]
-    exact mul_le_mul_of_nonneg_left hAction4 (Nat.cast_nonneg _)
-  obtain ⟨s, w, hs, hSpan, hw⟩ := exists_rational_basis_bounded_height (F := F) (L := K) v hStable5 _ hh
+    have hVEq : v (τ, i, j) = fun e => τ ((translatePoly (σ i) (law j) y).coeff e.toFinsupp3) := funext (hCoeffEq τ i j)
+    rw [hVEq, le_div_iff₀ hD', heq]
+    exact mul_le_mul_of_nonneg_left hBound (Nat.cast_nonneg _)
+  obtain ⟨s, w, hs, hWMem, hw⟩ := exists_rational_basis_bounded_height (F := F) (L := K) v hGaloisStable _ hh
   refine ⟨s, w, hs, fun x => ?_, fun i e => ?_⟩
   · let φ : (DegreeExponent r d → K) →ₗ[K] E := (aeval x).toLinearMap.comp (homogeneousOfCoeffsLinear K r d)
     have hφ : ∀ u, φ u = aeval x (homogeneousOfCoeffs u) := fun u => by
       simp [φ, homogeneous_of_coeffs_linear_apply]
-    have hVal2 : ∀ (τ : F' →ₐ[F] K) i j, φ (v (τ, i, j)) =
+    have hPhiEq : ∀ (τ : F' →ₐ[F] K) i j, φ (v (τ, i, j)) =
         aeval x (homogeneousComponent d (translatePoly (σ i) (law j) fun l => algebraMap K E (τ (y l)))) := by
       intro τ i j
       have hm := map_translatePoly (IsScalarTower.toAlgHom k K E) (σ i) (law j) (fun l => τ (y l))
@@ -219,25 +219,25 @@ theorem exists_relations_with_coeff_height_bound {μ : MvPolynomial Unit ℤ} (h
       rw [hφ, aeval_homogeneous_of_coeffs]
       simp only [← IsScalarTower.algebraMap_apply]
     simp_rw [← hleft]
-    rw [vanish_iff_of_span_eq φ hSpan]
+    rw [vanish_iff_of_span_eq φ hWMem]
     constructor
     · intro h f i j
-      obtain ⟨τ, hRegular20⟩ := hτ f
+      obtain ⟨τ, hTau⟩ := hτ f
       have := h (τ, i, j)
-      rw [hVal2] at this
-      simpa only [hRegular20] using this
+      rw [hPhiEq] at this
+      simpa only [hTau] using this
     · rintro h ⟨τ, i, j⟩
-      rw [hVal2]
+      rw [hPhiEq]
       exact h ((IsScalarTower.toAlgHom F K E).comp τ) i j
-  · have hQSpec5 : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by
+  · have hRankMul : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by
       exact_mod_cast (Module.finrank_mul_finrank ℚ F K).symm
     have hFinrankTower3 : (finrank ℚ F' : ℝ) = finrank ℚ F * finrank F F' := by
       exact_mod_cast (Module.finrank_mul_finrank ℚ F F').symm
     have e1 : (s : ℝ) * (finrank F K * H' / finrank F F') + (s : ℝ) ^ 2 * finrank ℚ K =
         finrank F K * (s * ((g ^ 2 + g) * logHeight y / finrank F F' + (g ^ 2 + g) * (g + 1) * finrank ℚ F) +
           s ^ 2 * finrank ℚ F) := by
-      rw [hQSpec5, hOneLeH3, hFinrankTower3]
+      rw [hRankMul, hOneLeH3, hFinrankTower3]
       field_simp
-    exact le_of_mul_le_mul_left ((hw i e).trans_eq e1) hDAux4
+    exact le_of_mul_le_mul_left ((hw i e).trans_eq e1) hRankPos
 
 end ArithmeticResults.LogCotangent2.CoefficientHeightReduction

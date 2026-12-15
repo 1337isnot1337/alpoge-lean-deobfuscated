@@ -21,11 +21,11 @@ theorem gl2_prime_field_subgroup_trichotomy (p : ℕ) [Fact p.Prime] (G : Subgro
     ∃ ψ : Matrix (Fin 2) (Fin 2) (ZMod p), ψ ≠ 0 ∧ ψ.trace = 0 ∧
       ∀ g ∈ G, ∃ c : ZMod p, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * ψ = c • (ψ * g) := by
   by_cases hp : p ∣ Nat.card G
-  · rcases invariant_line_or_contains_SL2 G hp with hWitness | hSL
-    · exact Or.inr (Or.inr (exists_traceless_twisted_commuting_of_eigenvector hWitness))
+  · rcases invariant_line_or_contains_SL2 G hp with hCase | hSL
+    · exact Or.inr (Or.inr (exists_traceless_twisted_commuting_of_eigenvector hCase))
     · exact Or.inl hSL
-  · rcases coprime_gl2_subgroup_cartan_or_exceptional p G hp with ⟨J, hIndexJ, hDetAux4, hcomm⟩ | ⟨hidx, -⟩
-    · refine Or.inr (Or.inr ⟨J, fun h => hDetAux4 (by simp [h]), hIndexJ, fun g hg => ?_⟩)
+  · rcases coprime_gl2_subgroup_cartan_or_exceptional p G hp with ⟨J, hTorusMulJ, hDetLe, hcomm⟩ | ⟨hidx, -⟩
+    · refine Or.inr (Or.inr ⟨J, fun h => hDetLe (by simp [h]), hTorusMulJ, fun g hg => ?_⟩)
       rcases hcomm g hg with h | h
       · exact ⟨1, by rw [one_smul]; exact h⟩
       · exact ⟨-1, by rw [neg_one_smul]; exact h⟩

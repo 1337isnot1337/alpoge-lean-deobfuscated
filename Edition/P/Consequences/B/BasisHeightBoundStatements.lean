@@ -11,8 +11,7 @@ public import P.Consequences.L.LocalAuxiliaryFunctionBoundStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 def TraceDerivationUniqueness : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
   (v : Fin (𝓑.m + 1) → K),
@@ -53,10 +52,10 @@ def DerivativeExpansionReduction : Prop := TraceDerivationUniqueness → DetAdju
 def DualExpansionReduction : Prop := DualBasisAdjugateFormula → DetAdjugateHeightBound → DualExpansionBound
 
 def InvertedParameterBasis : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K),
-  ∃ (baseData17 : IntegralBasisData k K) (e : Fin (baseData17.m + 1) ≃ Fin (𝓑.m + 1)), baseData17.t = 𝓑.t⁻¹ ∧
-    (∀ l, baseData17.ω l = 𝓑.ω (e l) / 𝓑.t ^ 𝓑.d (e l)) ∧ (∀ l, baseData17.d l = 𝓑.d (e l)) ∧
-    (∀ f, baseData17.D f = -(𝓑.t ^ 2 * 𝓑.D f)) ∧ (∀ l, baseData17.dual l = 𝓑.t ^ 𝓑.d (e l) * 𝓑.dual (e l)) ∧
-    ∀ l l' a j, ∃ j', (baseData17.table l l' a).coeff j = (𝓑.table (e l) (e l') (e a)).coeff j'
+  ∃ (invBasis : IntegralBasisData k K) (e : Fin (invBasis.m + 1) ≃ Fin (𝓑.m + 1)), invBasis.t = 𝓑.t⁻¹ ∧
+    (∀ l, invBasis.ω l = 𝓑.ω (e l) / 𝓑.t ^ 𝓑.d (e l)) ∧ (∀ l, invBasis.d l = 𝓑.d (e l)) ∧
+    (∀ f, invBasis.D f = -(𝓑.t ^ 2 * 𝓑.D f)) ∧ (∀ l, invBasis.dual l = 𝓑.t ^ 𝓑.d (e l) * 𝓑.dual (e l)) ∧
+    ∀ l l' a j, ∃ j', (invBasis.table l l' a).coeff j = (𝓑.table (e l) (e l') (e a)).coeff j'
 
 def BasisPropertiesAssembly : Prop := TraceDerivationUniqueness → DualBasisAdjugateFormula → DetAdjugateHeightBound →
   ProductHeightBound → DerivativeExpansionReduction → DualExpansionReduction → InvertedParameterBasis → DenominatorBoundsFromGrowth

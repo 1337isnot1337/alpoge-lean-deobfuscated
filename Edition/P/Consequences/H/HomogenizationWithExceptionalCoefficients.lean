@@ -21,8 +21,8 @@ private theorem growth_lower_bounds {G : ℕ → ℕ} (hG : Good G) (M : ℕ) :
   have h2 : (M + 2) ^ 2 ≤ (M + 2) ^ (M + 2) := Nat.pow_le_pow_right (by omega) (by omega)
   have h3 : (M + 1) ^ (M + 1) ≤ (M + 2) ^ (M + 2) :=
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hGSq := hG.2 M
-  refine ⟨?_, ?_, h3.trans hGSq⟩ <;> nlinarith
+  have hGrowthAux := hG.2 M
+  refine ⟨?_, ?_, h3.trans hGrowthAux⟩ <;> nlinarith
 
 private theorem alg_of_size_empty_of_exceptional2 {E : Type} [CommRing E] {M : ℕ} {w : E}
     (h : Exceptional2 M fun _ : Unit => w) : AlgOfSize2 M (fun i : Empty => i.elim) w := by
@@ -54,9 +54,9 @@ private theorem isHomogeneous_homogenizeAt {A : Type} [CommRing A] {r : ℕ} (o 
     (homogenizeAt3 o N q).IsHomogeneous N := by
   apply IsHomogeneous.sum
   intro j hj
-  have hJMem : j ≤ N := le_trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hN
+  have hjN : j ≤ N := le_trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hN
   have := ((isHomogeneous_X A o).pow (N - j)).mul (homogeneousComponent_isHomogeneous j q)
-  rwa [one_mul, Nat.sub_add_cancel hJMem] at this
+  rwa [one_mul, Nat.sub_add_cancel hjN] at this
 
 private theorem aeval_map_homogenize_of_coord_one {A E R : Type} [CommRing A] [CommRing E] [CommRing R]
     [Algebra E R] {r : ℕ} (φ : A →+* E) (o : Fin (r + 1)) (N : ℕ) (q : MvPolynomial (Fin (r + 1)) A)
@@ -125,32 +125,32 @@ theorem exists_homogeneous_exceptional_forms {G : ℕ → ℕ} (hG : Good G) (hT
         aeval x (f l) = algebraMap E R (aeval W denomPoly4)⁻¹ *
           aeval (Sum.elim x fun i => algebraMap E R (W i)) (U l) := by
   classical
-  obtain ⟨hMLe7, hMOrder, hExpBound20⟩ := growth_lower_bounds hG M
-  have hGThirteenBound : G M ≤ G^[3] M := (growth_closure_properties_hold G hG).2.2.2.1 1 3 M M (by norm_num) le_rfl
-  have hDegBound2 : ∀ l, (sumAlgEquiv ℤ (Fin (r + 1)) P (U l)).totalDegree ≤ M := fun l =>
+  obtain ⟨hMGrowth, hMOrder, hGThirteenBound2⟩ := growth_lower_bounds hG M
+  have hTotalDegLe : G M ≤ G^[3] M := (growth_closure_properties_hold G hG).2.2.2.1 1 3 M M (by norm_num) le_rfl
+  have hCoeffEq : ∀ l, (sumAlgEquiv ℤ (Fin (r + 1)) P (U l)).totalDegree ≤ M := fun l =>
     totalDegree_sumAlgEquiv_le (hU l)
   obtain ⟨f, hfd⟩ : ∃ f : Fin (r + 1) → MvPolynomial (Fin (r + 1)) E, ∀ l, f l = C (aeval W denomPoly4)⁻¹ *
       map (aeval (R := ℤ) W : MvPolynomial P ℤ →+* E)
         (homogenizeAt3 o M (sumAlgEquiv ℤ (Fin (r + 1)) P (U l))) :=
     ⟨_, fun _ => rfl⟩
   have hf : ∀ l, (f l).IsHomogeneous M := fun l => by
-    rw [hfd]; exact ((isHomogeneous_homogenizeAt o (hDegBound2 l)).map _).C_mul _
+    rw [hfd]; exact ((isHomogeneous_homogenizeAt o (hCoeffEq l)).map _).C_mul _
   have hcoeff : ∀ l α, Exceptional2 (G^[3] M) fun _ : Unit => (f l).coeff α := by
     intro l α
     have hb : Bounded2 (G M) ((homogenizeAt3 o M (sumAlgEquiv ℤ (Fin (r + 1)) P (U l))).coeff α) :=
       (bounded_coeff_homogenize o M
         (fun β => Size2.SpanBounds.bounded_coeff_sum_alg_equiv6 (hU l) β) α).mono
-        (by have := hDegBound2 l; omega)
-    have hWitness : (f l).coeff α =
+        (by have := hCoeffEq l; omega)
+    have hPowBound : (f l).coeff α =
         aeval W ((homogenizeAt3 o M (sumAlgEquiv ℤ (Fin (r + 1)) P (U l))).coeff α) /
           aeval W denomPoly4 := by
       rw [hfd, coeff_C_mul, coeff_map, inv_mul_eq_div]
       rfl
-    rw [hWitness]
-    exact exceptional_quotient_of_bounded_eval hG hT W (fun i => (hW i).mono hMLe7) hb (hDenom13.mono hMLe7) hμ
+    rw [hPowBound]
+    exact exceptional_quotient_of_bounded_eval hG hT W (fun i => (hW i).mono hMGrowth) hb (hDenom13.mono hMGrowth) hμ
   refine ⟨M, f, insert 0 (Finset.univ.biUnion fun l => (f l).support.image fun α => (f l).coeff α),
     ⟨?_, ?_⟩, ?_, hf, ?_⟩
-  · have hPowBound8 : (r + 1) * (M + 1) ^ (r + 1) + 1 ≤ (M + 1) ^ (M + 1) := by
+  · have hSingleNeZero : (r + 1) * (M + 1) ^ (r + 1) + 1 ≤ (M + 1) ^ (M + 1) := by
       have h1 : 1 ≤ (M + 1) ^ M := Nat.one_le_pow _ _ (Nat.succ_pos M)
       have h2 : (M + 1) ^ (r + 1) ≤ (M + 1) ^ M := Nat.pow_le_pow_right (Nat.succ_pos M) hr
       calc (r + 1) * (M + 1) ^ (r + 1) + 1 ≤ M * (M + 1) ^ M + (M + 1) ^ M :=
@@ -163,11 +163,11 @@ theorem exists_homogeneous_exceptional_forms {G : ℕ → ℕ} (hG : Good G) (hT
       _ ≤ (∑ _l : Fin (r + 1), (M + 1) ^ (r + 1)) + 1 := by
           gcongr with l; exact Finset.card_image_le.trans (card_support_le_of_isHomogeneous (hf l))
       _ = (r + 1) * (M + 1) ^ (r + 1) + 1 := by simp
-      _ ≤ G^[3] M := hPowBound8.trans (hExpBound20.trans hGThirteenBound)
+      _ ≤ G^[3] M := hSingleNeZero.trans (hGThirteenBound2.trans hTotalDegLe)
   · intro t ht
     rcases Finset.mem_insert.mp ht with rfl | ht
     · have h1 : 1 ≤ G^[3] M :=
-        (Nat.lt_of_le_of_lt (Nat.zero_le M) ((growth_closure_properties_hold G hG).1 M)).trans_le hGThirteenBound
+        (Nat.lt_of_le_of_lt (Nat.zero_le M) ((growth_closure_properties_hold G hG).1 M)).trans_le hTotalDegLe
       exact ⟨X (), X_ne_zero (), (bounded_X ()).mono h1, by simp⟩
     · obtain ⟨l, -, hl⟩ := Finset.mem_biUnion.mp ht
       obtain ⟨α, -, rfl⟩ := Finset.mem_image.mp hl

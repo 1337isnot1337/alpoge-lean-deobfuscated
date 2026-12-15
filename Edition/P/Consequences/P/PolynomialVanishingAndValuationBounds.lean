@@ -66,70 +66,70 @@ theorem valuation_bound_of_series_vanishing : LocalEvaluationOfFormalVanishing :
   set v := w.valuation L
   set O := v.integer
   set t := x - j₀
-  have htMemO : t ∈ O := le_of_lt hx
-  let hOAux3 : O := ⟨t, htMemO⟩
+  have htMem : t ∈ O := le_of_lt hx
+  let tInO : O := ⟨t, htMem⟩
   let phiO : O⟦X⟧ := PowerSeries.mk fun n => ⟨PowerSeries.coeff n φ, hφ n⟩
   have hPhiOMap : PowerSeries.map O.subtype phiO = φ := by
     ext n
     simp [phiO]
   set P := PowerSeries.trunc M phiO with hP
-  have hPAux : (PowerSeries.trunc M φ).eval t = O.subtype (P.eval hOAux3) := by
+  have hTruncEval : (PowerSeries.trunc M φ).eval t = O.subtype (P.eval tInO) := by
     rw [← hPhiOMap, PowerSeries.trunc_map, Polynomial.eval_map, ← hP]
-    exact Polynomial.eval₂_at_apply O.subtype hOAux3
+    exact Polynomial.eval₂_at_apply O.subtype tInO
   obtain ⟨c, hc1, hc⟩ : ∃ c : L, v c ≤ 1 ∧ y - j₀ - (PowerSeries.trunc M φ).eval t = t ^ M * c := by
-    by_cases hPos12 : t ^ M = 0
+    by_cases hPowZero3 : t ^ M = 0
     · have h0 := hy M
-      rw [← map_pow, hPos12, map_zero, le_zero_iff, _root_.map_eq_zero] at h0
+      rw [← map_pow, hPowZero3, map_zero, le_zero_iff, _root_.map_eq_zero] at h0
       exact ⟨0, by simp, by simp [h0]⟩
     · refine ⟨(y - j₀ - (PowerSeries.trunc M φ).eval t) / t ^ M, ?_, by field_simp⟩
       have hpos : 0 < v t ^ M := by
         rw [← map_pow]
-        exact (Valuation.pos_iff v).mpr hPos12
+        exact (Valuation.pos_iff v).mpr hPowZero3
       rw [map_div₀, map_pow, div_le_one₀ hpos]
       exact hy M
-  let hRangeAux2 : O := ⟨c, hc1⟩
-  let hRankMem : O := (j₀ : O)
-  let xInO : O := hRankMem + hOAux3
-  let isType_option : O := hRankMem + P.eval hOAux3 + hOAux3 ^ M * hRangeAux2
-  have hXIntegral : (xInO : L) = x := by simp [xInO, hRankMem, hOAux3, t]
-  have hY5 : (isType_option : L) = y := by
-    have e1 : (isType_option : L) = (j₀ : L) + O.subtype (P.eval hOAux3) + t ^ M * c := by
-      simp [isType_option, hRankMem, hRangeAux2, hOAux3]
-    rw [e1, ← hPAux]
+  let cInO : O := ⟨c, hc1⟩
+  let j0InO : O := (j₀ : O)
+  let xInO : O := j0InO + tInO
+  let yInO : O := j0InO + P.eval tInO + tInO ^ M * cInO
+  have hxCoe : (xInO : L) = x := by simp [xInO, j0InO, tInO, t]
+  have hyCoe : (yInO : L) = y := by
+    have e1 : (yInO : L) = (j₀ : L) + O.subtype (P.eval tInO) + t ^ M * c := by
+      simp [yInO, j0InO, cInO, tInO]
+    rw [e1, ← hTruncEval]
     linear_combination -hc
-  have hVal2 : MvPolynomial.aeval ![x, y] F = O.subtype (MvPolynomial.aeval ![xInO, isType_option] F) := by
+  have hAevalEq : MvPolynomial.aeval ![x, y] F = O.subtype (MvPolynomial.aeval ![xInO, yInO] F) := by
     rw [map_aeval_eq_aeval_comp]
     congr 1
     ext i
     fin_cases i
-    · simp [hXIntegral]
-    · simp [hY5]
-  set I : Ideal O := Ideal.span {hOAux3 ^ M}
-  have h1 : MvPolynomial.aeval ![xInO, isType_option] F - MvPolynomial.aeval ![xInO, hRankMem + P.eval hOAux3] F ∈ I := by
+    · simp [hxCoe]
+    · simp [hyCoe]
+  set I : Ideal O := Ideal.span {tInO ^ M}
+  have h1 : MvPolynomial.aeval ![xInO, yInO] F - MvPolynomial.aeval ![xInO, j0InO + P.eval tInO] F ∈ I := by
     apply aeval_sub_aeval_mem
     intro i
     fin_cases i
     · change xInO - xInO ∈ I
       rw [sub_self]
       exact I.zero_mem
-    · change isType_option - (hRankMem + P.eval hOAux3) ∈ I
+    · change yInO - (j0InO + P.eval tInO) ∈ I
       rw [add_sub_cancel_left]
       exact Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)
-  have h2 : MvPolynomial.aeval ![xInO, hRankMem + P.eval hOAux3] F ∈ I := by
-    let g : Fin 2 → Polynomial O := ![Polynomial.C hRankMem + Polynomial.X, Polynomial.C hRankMem + P]
-    let pairSeries : Fin 2 → O⟦X⟧ := ![PowerSeries.C hRankMem + PowerSeries.X, PowerSeries.C hRankMem + phiO]
+  have h2 : MvPolynomial.aeval ![xInO, j0InO + P.eval tInO] F ∈ I := by
+    let g : Fin 2 → Polynomial O := ![Polynomial.C j0InO + Polynomial.X, Polynomial.C j0InO + P]
+    let pairSeries : Fin 2 → O⟦X⟧ := ![PowerSeries.C j0InO + PowerSeries.X, PowerSeries.C j0InO + phiO]
     have hG : (PowerSeries.X : O⟦X⟧) ^ M ∣ MvPolynomial.aeval pairSeries F := by
       apply pow_X_dvd_of_map_subtype
-      have hMapEq12 : (PowerSeries.map O.subtype) ∘ pairSeries =
+      have hMapComp : (PowerSeries.map O.subtype) ∘ pairSeries =
           ![PowerSeries.C (j₀ : L) + PowerSeries.X, PowerSeries.C (j₀ : L) + φ] := by
         ext i : 1
         fin_cases i
-        · simp [pairSeries, hRankMem]
-        · simp [pairSeries, hRankMem, hPhiOMap]
-      rw [map_aeval_eq_aeval_comp (PowerSeries.map O.subtype), hMapEq12]
+        · simp [pairSeries, j0InO]
+        · simp [pairSeries, j0InO, hPhiOMap]
+      rw [map_aeval_eq_aeval_comp (PowerSeries.map O.subtype), hMapComp]
       convert hdvd using 3 <;>
       exact Algebra.algebra_ext _ _ fun r => (eq_intCast _ r).trans (eq_intCast _ r).symm
-    have hCompAux3 : (PowerSeries.X : O⟦X⟧) ^ M ∣ (P : O⟦X⟧) - phiO := by
+    have hXPowDvd : (PowerSeries.X : O⟦X⟧) ^ M ∣ (P : O⟦X⟧) - phiO := by
       rw [PowerSeries.X_pow_dvd_iff]
       intro m hm
       rw [map_sub, PowerSeries.coeff_coe_trunc_of_lt hm, sub_self]
@@ -139,7 +139,7 @@ theorem valuation_bound_of_series_vanishing : LocalEvaluationOfFormalVanishing :
         rw [Ideal.mem_span_singleton]
         fin_cases i
         · simp [g, pairSeries]
-        · simpa [g, pairSeries] using hCompAux3) F
+        · simpa [g, pairSeries] using hXPowDvd) F
     rw [← map_aeval_eq_aeval_comp, Ideal.mem_span_singleton] at hsub
     have hR : (PowerSeries.X : O⟦X⟧) ^ M ∣ ((MvPolynomial.aeval g F : Polynomial O) : O⟦X⟧) := by
       have := dvd_add hsub hG
@@ -149,20 +149,20 @@ theorem valuation_bound_of_series_vanishing : LocalEvaluationOfFormalVanishing :
       intro d hd
       rw [PowerSeries.X_pow_dvd_iff] at hR
       simpa [Polynomial.coeff_coe] using hR d hd
-    have hRealization : Polynomial.eval hOAux3 (MvPolynomial.aeval g F) =
-        MvPolynomial.aeval ![xInO, hRankMem + P.eval hOAux3] F := by
-      rw [← Polynomial.coe_evalRingHom, map_aeval_eq_aeval_comp (Polynomial.evalRingHom hOAux3)]
+    have hEvalAeval : Polynomial.eval tInO (MvPolynomial.aeval g F) =
+        MvPolynomial.aeval ![xInO, j0InO + P.eval tInO] F := by
+      rw [← Polynomial.coe_evalRingHom, map_aeval_eq_aeval_comp (Polynomial.evalRingHom tInO)]
       congr 1
       ext i : 1
       fin_cases i
       · simp [g, xInO, add_comm]
       · simp [g]
-    rw [← hRealization, hR', Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
+    rw [← hEvalAeval, hR', Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span (Set.mem_singleton _))
-  have h3 : MvPolynomial.aeval ![xInO, isType_option] F ∈ I := by
+  have h3 : MvPolynomial.aeval ![xInO, yInO] F ∈ I := by
     simpa using I.add_mem h1 h2
   obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp h3
-  rw [hVal2, ← hd, map_mul, map_mul, map_pow, map_pow]
+  rw [hAevalEq, ← hd, map_mul, map_mul, map_pow, map_pow]
   exact mul_le_of_le_one_left' (show v (d : L) ≤ 1 from d.2)
 
 end ArithmeticResults

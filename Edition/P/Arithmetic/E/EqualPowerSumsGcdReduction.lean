@@ -24,20 +24,20 @@ theorem equal_power_sums_gcd_reduction_proof : EqualPowerSumsGcdReduction := by
   have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (Nat.gcd_pos_of_pos_left _ ha)
   have hga : g ∣ a := (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_left _ _)
   have hgb : g ∣ b := (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _)
-  have hGcdDvd : g ∣ a' := (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_left _ _)
-  have hgbAux : g ∣ b' := (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_right _ _)
-  have hFactorEq2 : a = g * (a / g) := (Nat.mul_div_cancel' hga).symm
-  have hIdentity5 : b = g * (b / g) := (Nat.mul_div_cancel' hgb).symm
-  have ea' : a' = g * (a' / g) := (Nat.mul_div_cancel' hGcdDvd).symm
-  have eb' : b' = g * (b' / g) := (Nat.mul_div_cancel' hgbAux).symm
-  refine ⟨g, a / g, b / g, a' / g, b' / g, hg, hFactorEq2, hIdentity5, ea', eb', ?_, ?_⟩
-  · intro d hdBound hBBound2 hdA hdB
+  have hgDvdA : g ∣ a' := (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_left _ _)
+  have hgDvdB : g ∣ b' := (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_right _ _)
+  have haEq : a = g * (a / g) := (Nat.mul_div_cancel' hga).symm
+  have hbEq : b = g * (b / g) := (Nat.mul_div_cancel' hgb).symm
+  have ea' : a' = g * (a' / g) := (Nat.mul_div_cancel' hgDvdA).symm
+  have eb' : b' = g * (b' / g) := (Nat.mul_div_cancel' hgDvdB).symm
+  refine ⟨g, a / g, b / g, a' / g, b' / g, hg, haEq, hbEq, ea', eb', ?_, ?_⟩
+  · intro d hdA2 hdAp hdBp hdB
     apply eq_one_of_mul_dvd_self hg
     rw [hgDef]
-    exact Nat.dvd_gcd (Nat.dvd_gcd (mul_dvd_of_dvd_cofactor hFactorEq2 hdBound) (mul_dvd_of_dvd_cofactor hIdentity5 hBBound2))
-      (Nat.dvd_gcd (mul_dvd_of_dvd_cofactor ea' hdA) (mul_dvd_of_dvd_cofactor eb' hdB))
+    exact Nat.dvd_gcd (Nat.dvd_gcd (mul_dvd_of_dvd_cofactor haEq hdA2) (mul_dvd_of_dvd_cofactor hbEq hdAp))
+      (Nat.dvd_gcd (mul_dvd_of_dvd_cofactor ea' hdBp) (mul_dvd_of_dvd_cofactor eb' hdB))
   · apply Nat.eq_of_mul_eq_mul_left (pow_pos hg N)
-    rw [mul_add, mul_add, ← mul_pow, ← mul_pow, ← mul_pow, ← mul_pow, ← hFactorEq2, ← hIdentity5, ← ea', ← eb']
+    rw [mul_add, mul_add, ← mul_pow, ← mul_pow, ← mul_pow, ← mul_pow, ← haEq, ← hbEq, ← ea', ← eb']
     exact h
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

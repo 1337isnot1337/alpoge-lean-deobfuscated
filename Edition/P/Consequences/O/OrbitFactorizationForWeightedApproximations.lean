@@ -19,12 +19,12 @@ open scoped MatrixGroups NNReal
 
 private lemma std_add_char_one_primitive2 (p : ℕ) [Fact p.Prime] :
     IsPrimitiveRoot (ZMod.stdAddChar (1 : ZMod p) : ℂ) p := by
-  have hPowBound8 : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hCharPow : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   refine IsPrimitiveRoot.iff_def _ _ |>.2 ⟨?_, fun l hl => ?_⟩
-  · rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one]
-  · rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
+  · rw [hCharPow, ZMod.natCast_self, AddChar.map_zero_eq_one]
+  · rw [hCharPow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
     exact (ZMod.natCast_eq_zero_iff l p).1 (ZMod.injective_stdAddChar hl)
 
 private lemma exists_cyclotomic_embedding_into {p : ℕ} [Fact p.Prime] (K : Subfield ℂ)
@@ -92,7 +92,7 @@ theorem exists_weighted_approx_orbit_poly {p : ℕ} [Fact p.Prime] {t : ZMod p} 
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   have : NeZero (p : ℚ) := ⟨Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero⟩
   have : IsCyclotomicExtension {p} ℚ (CyclotomicField p ℚ) := CyclotomicField.isCyclotomicExtension p ℚ
-  obtain ⟨d, F, P, hIntegral46, hPEval3, ⟨i₀, hi₀⟩, hFg⟩ :=
+  obtain ⟨d, F, P, hPSpec, hFProp, ⟨i₀, hi₀⟩, hFg⟩ :=
     exists_translate_family_over_j exists_bivariate_polynomial_in_j
       (IsCyclotomicExtension.zeta_spec p ℚ (CyclotomicField p ℚ)) hR ψ hψ K hK v' hl₁ hl₂ he₁ he₂
   have hc₁ : Continuous T₁ := by
@@ -109,45 +109,45 @@ theorem exists_weighted_approx_orbit_poly {p : ℕ} [Fact p.Prime] {t : ZMod p} 
     obtain ⟨C, r₀, hr₀, hC⟩ :=
       norm_translate_product_le_pow hR ψ hψ s hs hc₁ hc₂ hv₁ hv₂ g h
     exact ⟨C, r₀, hr₀, fun z₁ z₂ ε hε h₁ h₂ => (hgh z₁ z₂).symm ▸ hC z₁ z₂ ε hε h₁ h₂⟩
-  choose squareSite degreeBound3 hrf hCf using hmem
-  have hNonzero : (Finset.univ : Finset (Fin d)).Nonempty := ⟨i₀, Finset.mem_univ _⟩
-  set r₁ := Finset.univ.inf' hNonzero degreeBound3 with hr₁
-  have hrOne2 : 0 < r₁ := (Finset.lt_inf'_iff hNonzero).2 fun i _ => hrf i
-  set fiberTranslationCentralizer := ∑ i, |squareSite i| with hCBound2
-  have hFLe : ∀ i (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
-      ‖F i z₁ z₂‖ ≤ fiberTranslationCentralizer * ε ^ μ := by
+  choose radiusOf2 radiusBound5 hrf hCf using hmem
+  have hUnivNonempty : (Finset.univ : Finset (Fin d)).Nonempty := ⟨i₀, Finset.mem_univ _⟩
+  set r₁ := Finset.univ.inf' hUnivNonempty radiusBound5 with hr₁
+  have hrOnePos : 0 < r₁ := (Finset.lt_inf'_iff hUnivNonempty).2 fun i _ => hrf i
+  set coeffAbsSum := ∑ i, |radiusOf2 i| with hCBound2
+  have hLocalBound : ∀ i (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
+      ‖F i z₁ z₂‖ ≤ coeffAbsSum * ε ^ μ := by
     intro i z₁ z₂ ε hε h₁ h₂
     have hε0 : 0 ≤ ε := dist_nonneg.trans h₁
     refine (hCf i z₁ z₂ ε (hε.trans_le (Finset.inf'_le _ (Finset.mem_univ i))) h₁ h₂).trans ?_
     refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hε0 _)
     exact (le_abs_self _).trans
-      (Finset.single_le_sum (f := fun i => |squareSite i|) (fun i _ => abs_nonneg _) (Finset.mem_univ i))
+      (Finset.single_le_sum (f := fun i => |radiusOf2 i|) (fun i _ => abs_nonneg _) (Finset.mem_univ i))
   set E : ℕ → ℍ → ℍ → ℂ := fun k z₁ z₂ => (Finset.univ.val.map fun i => F i z₁ z₂).esymm k with hE
-  have hELe : ∀ k (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
-      ‖E k z₁ z₂‖ ≤ ((Finset.univ : Finset (Fin d)).powersetCard k).card * fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+  have hLocalBoundK : ∀ k (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
+      ‖E k z₁ z₂‖ ≤ ((Finset.univ : Finset (Fin d)).powersetCard k).card * coeffAbsSum ^ k * ε ^ (k * μ) := by
     intro k z₁ z₂ ε hε h₁ h₂
     simp only [hE]
     rw [Finset.esymm_map_val]
     refine (norm_sum_le _ _).trans ?_
-    have hPointwise : ∀ u ∈ (Finset.univ : Finset (Fin d)).powersetCard k,
-        ‖∏ i ∈ u, F i z₁ z₂‖ ≤ fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+    have hSubsetBound : ∀ u ∈ (Finset.univ : Finset (Fin d)).powersetCard k,
+        ‖∏ i ∈ u, F i z₁ z₂‖ ≤ coeffAbsSum ^ k * ε ^ (k * μ) := by
       intro u hu
       rw [Finset.mem_powersetCard] at hu
       rw [norm_prod]
-      calc ∏ i ∈ u, ‖F i z₁ z₂‖ ≤ ∏ _i ∈ u, fiberTranslationCentralizer * ε ^ μ :=
-            Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hFLe i z₁ z₂ ε hε h₁ h₂
-        _ = fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+      calc ∏ i ∈ u, ‖F i z₁ z₂‖ ≤ ∏ _i ∈ u, coeffAbsSum * ε ^ μ :=
+            Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hLocalBound i z₁ z₂ ε hε h₁ h₂
+        _ = coeffAbsSum ^ k * ε ^ (k * μ) := by
           rw [Finset.prod_const, hu.2, mul_pow, ← pow_mul, mul_comm μ k]
-    refine (Finset.sum_le_sum hPointwise).trans ?_
+    refine (Finset.sum_le_sum hSubsetBound).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
   set c : Fin d → MvPolynomial (Fin 2) K :=
     fun i => MvPolynomial.C ((-1) ^ (d - (i : ℕ))) * P (d - (i : ℕ)) with hc
   set Q : Polynomial (MvPolynomial (Fin 2) K) :=
     Polynomial.X ^ d + ∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ) with hQ
-  have hdeg : (∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
+  have hDegLt : (∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
     Polynomial.degree_sum_fin_lt c
-  have hQ2 : Q.Monic := Polynomial.monic_X_pow_add hdeg
-  have hQAux : Q.natDegree = d := by
+  have hQMonic : Q.Monic := Polynomial.monic_X_pow_add hDegLt
+  have hQNatDeg : Q.natDegree = d := by
     rw [hQ, Polynomial.natDegree_add_eq_left_of_degree_lt (by rwa [Polynomial.degree_X_pow]),
       Polynomial.natDegree_X_pow]
   have hcoeff : ∀ k, Q.coeff k = if k = d then 1 else if hk : k < d then c ⟨k, hk⟩ else 0 := by
@@ -162,13 +162,13 @@ theorem exists_weighted_approx_orbit_poly {p : ℕ} [Fact p.Prime] {t : ZMod p} 
         dite_eq_right hk, add_zero]
   have hv1 : ∀ k : ℕ, v' ((-1 : K) ^ k) = 1 := fun k => by
     rw [map_pow, Valuation.map_neg, map_one, one_pow]
-  have hCoeffFormula3 : ∀ (k : ℕ) (hk : k < d) (z₁ z₂ : ℍ),
+  have hEvalCoeff : ∀ (k : ℕ) (hk : k < d) (z₁ z₂ : ℍ),
       MvPolynomial.eval ![modularJ z₁, modularJ z₂] (MvPolynomial.map K.subtype (c ⟨k, hk⟩)) =
         (-1) ^ (d - k) * E (d - k) z₁ z₂ := by
     intro k hk z₁ z₂
-    simp only [hc, hE, map_mul, MvPolynomial.map_C, MvPolynomial.eval_C, ← hPEval3]
+    simp only [hc, hE, map_mul, MvPolynomial.map_C, MvPolynomial.eval_C, ← hFProp]
     simp
-  have hProdBound : ∀ z₁ z₂ : ℍ, Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
+  have hQMapEval : ∀ z₁ z₂ : ℍ, Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
       (MvPolynomial.map K.subtype)) = ∏ k, (Polynomial.X - Polynomial.C (F k z₁ z₂)) := by
     intro z₁ z₂
     set S : Multiset ℂ := Finset.univ.val.map fun i => F i z₁ z₂ with hS
@@ -180,27 +180,27 @@ theorem exists_weighted_approx_orbit_poly {p : ℕ} [Fact p.Prime] {t : ZMod p} 
     by_cases hk : k ≤ d
     · rw [Multiset.prod_X_sub_C_coeff S (hCardS ▸ hk), hCardS]
       rcases hk.lt_or_eq with hk | rfl
-      · rw [ite_eq_right hk.ne, dite_eq_left hk, RingHom.comp_apply, hCoeffFormula3]
+      · rw [ite_eq_right hk.ne, dite_eq_left hk, RingHom.comp_apply, hEvalCoeff]
       · simp [Multiset.esymm, Multiset.powersetCard_zero_left]
     · rw [ite_eq_right (by omega), dite_eq_right (by omega), map_zero,
         Polynomial.coeff_eq_zero_of_natDegree_lt]
       rw [Polynomial.natDegree_multiset_prod_X_sub_C_eq_card, hCardS]
       omega
-  refine ⟨Q, Fin d, inferInstance, F, hQ2, fun i e => ?_, fun i => ?_, hProdBound, ⟨i₀, hi₀⟩, hFg⟩
+  refine ⟨Q, Fin d, inferInstance, F, hQMonic, fun i e => ?_, fun i => ?_, hQMapEval, ⟨i₀, hi₀⟩, hFg⟩
   · rw [hcoeff]
     split_ifs with h1 h2
     · rw [MvPolynomial.coeff_one]
       split_ifs <;> simp
     · rw [hc, MvPolynomial.coeff_C_mul, map_mul, hv1, one_mul]
-      exact hIntegral46 _ e
+      exact hPSpec _ e
     · simp
-  · rw [hQAux]
+  · rw [hQNatDeg]
     by_cases hi : i < d
-    · refine ⟨((Finset.univ : Finset (Fin d)).powersetCard (d - i)).card * fiberTranslationCentralizer ^ (d - i), r₁, hrOne2,
+    · refine ⟨((Finset.univ : Finset (Fin d)).powersetCard (d - i)).card * coeffAbsSum ^ (d - i), r₁, hrOnePos,
         fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
-      rw [hcoeff, ite_eq_right hi.ne, dite_eq_left hi, hCoeffFormula3, norm_mul, norm_pow, norm_neg, norm_one,
+      rw [hcoeff, ite_eq_right hi.ne, dite_eq_left hi, hEvalCoeff, norm_mul, norm_pow, norm_neg, norm_one,
         one_pow, one_mul]
-      exact hELe _ z₁ z₂ ε hε h₁ h₂
+      exact hLocalBoundK _ z₁ z₂ ε hε h₁ h₂
     · refine ⟨1, 1, one_pos, fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
       rw [Nat.sub_eq_zero_of_le (not_lt.1 hi), zero_mul, pow_zero, hcoeff]
       split_ifs <;> simp

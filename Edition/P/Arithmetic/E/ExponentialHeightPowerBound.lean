@@ -22,7 +22,7 @@ theorem one_add_log_le_three_mul_log {H : ℝ} (hH : 2 ≤ H) : 1 + log H ≤ 3 
 theorem mul_one_add_log_le_mul_log {q A n : ℕ} {H : ℝ} (hH : 2 ≤ H) :
     ((q : ℝ) - 1 - 1 / ((n : ℝ) + 1)) * A * (1 + log H) ≤ ((3 * q * A : ℕ) : ℝ) * log H := by
   have hL := one_add_log_le_three_mul_log hH
-  have hlog : 0 ≤ log H := Real.log_nonneg (by linarith)
+  have hLogNonneg : 0 ≤ log H := Real.log_nonneg (by linarith)
   have hpos : 0 ≤ 1 + log H := by linarith
   have hinv : 0 ≤ 1 / ((n : ℝ) + 1) := by positivity
   have hA : (0 : ℝ) ≤ A := Nat.cast_nonneg A
@@ -38,9 +38,9 @@ end ExponentialHeightPowerBound
 open ExponentialHeightPowerBound in
 theorem exp_height_le_height_pow : ExponentialHeightPowerBound := by
   intro q H A n hH
-  have hHReal : (2 : ℝ) ≤ H := by exact_mod_cast hH
-  have hPositive : (0 : ℝ) < H := by linarith
-  rw [← Real.rpow_natCast, Real.rpow_def_of_pos hPositive, mul_comm (log (H : ℝ))]
-  exact Real.exp_le_exp.mpr (mul_one_add_log_le_mul_log hHReal)
+  have hTwoLeH : (2 : ℝ) ≤ H := by exact_mod_cast hH
+  have hHPos : (0 : ℝ) < H := by linarith
+  rw [← Real.rpow_natCast, Real.rpow_def_of_pos hHPos, mul_comm (log (H : ℝ))]
+  exact Real.exp_le_exp.mpr (mul_one_add_log_le_mul_log hTwoLeH)
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

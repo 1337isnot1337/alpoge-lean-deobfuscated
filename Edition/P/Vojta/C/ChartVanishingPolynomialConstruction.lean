@@ -10,7 +10,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.HeightEstimates2
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.Eval2
 open Fintype (card)
 
 section Degrees

@@ -48,20 +48,20 @@ private lemma add_growth_mul_log_two_le_lift {G G' : ℕ → ℕ} (h : Lift G G'
     calc 2 * b ≤ (b + 2) ^ 2 := by nlinarith
       _ ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       _ ≤ G b := h.1.2 b
-  have auxiliaryBlockCompatibility : id ≤ G := fun b ↦ (Nat.le_mul_of_pos_left b two_pos).trans (hG b)
-  have hEstimate20 : g + G g ≤ G' g := by
-    calc g + G g ≤ 2 * G g := by have : g ≤ G g := auxiliaryBlockCompatibility g; omega
+  have hIdLeG : id ≤ G := fun b ↦ (Nat.le_mul_of_pos_left b two_pos).trans (hG b)
+  have hSumLeG : g + G g ≤ G' g := by
+    calc g + G g ≤ 2 * G g := by have : g ≤ G g := hIdLeG g; omega
       _ ≤ G^[2] g := hG (G g)
-      _ ≤ G^[97] (G^[2] g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 _
+      _ ≤ G^[97] (G^[2] g) := Function.id_le_iterate_of_id_le hIdLeG 97 _
       _ = G^[99] g := (Function.iterate_add_apply G 97 2 g).symm
       _ ≤ G' g := h.2 g
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (zero_lt_two' ℝ)]
   have : (G g : ℝ) * Real.log 2 ≤ G g := mul_le_of_le_one_right (Nat.cast_nonneg _) hLogTwoLeOne
-  exact_mod_cast (add_le_add_right this _).trans (by exact_mod_cast hEstimate20)
+  exact_mod_cast (add_le_add_right this _).trans (by exact_mod_cast hSumLeG)
 
 theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations := by
-  intro G G' hG hZeroTerm g m ι κ _ _ f hcard hf hRoot5 F _ _ x
-  obtain ⟨M, R, a, hR, -, ha⟩ := hZeroTerm g m ι κ f hcard hf hRoot5
+  intro G G' hG hGG g m ι κ _ _ f hcard hf hfCond F _ _ x
+  obtain ⟨M, R, a, hR, -, ha⟩ := hGG g m ι κ f hcard hf hfCond
   rcases eq_or_ne x 0 with rfl | hx
   · rw [logHeight_zero, mul_zero]
     positivity

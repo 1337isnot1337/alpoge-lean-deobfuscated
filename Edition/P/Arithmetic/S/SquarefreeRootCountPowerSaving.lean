@@ -10,16 +10,15 @@ public import P.Arithmetic.P.PowerFreeSieveEstimateDefinitions
 
 namespace ArithmeticCore.PolynomialValues2.ExplicitInequalities2
 
-theorem root_count_le_of_prime_factor_bound (hR : SquarefreeModulusRootCountBound) (hO : OmegaPowerBound) :
-    RootCountHundredthPowerBound := by
-  intro f H k hsep hdeg hH hk d hd
-  have hBasicBound : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd.ne_zero
+theorem root_count_le_of_prime_factor_bound (hR : SquarefreeModulusRootCountBound) (hO : OmegaPowerBound) : RootCountHundredthPowerBound := by
+  intro f H k hsep hFProp hH hk d hd
+  have hOneLeD : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd.ne_zero
   have hρ : (rootCountMod2 f (d ^ k) : ℝ) ≤
       (rootCountFactor f.natDegree H k : ℝ) * (f.natDegree : ℝ) ^ d.primeFactors.card := by
-    exact_mod_cast hR f H k hsep hdeg hH hk d hd
+    exact_mod_cast hR f H k hsep hFProp hH hk d hd
   have hω : (f.natDegree : ℝ) ^ d.primeFactors.card ≤
       (iteratedPowerBound f.natDegree 100 : ℝ) * (d : ℝ) ^ (1 / (100 : ℝ)) := by
-    have h := hO f.natDegree 100 d (by norm_num) hBasicBound
+    have h := hO f.natDegree 100 d (by norm_num) hOneLeD
     simpa only [Nat.cast_ofNat] using h
   calc (rootCountMod2 f (d ^ k) : ℝ)
       ≤ (rootCountFactor f.natDegree H k : ℝ) * (f.natDegree : ℝ) ^ d.primeFactors.card := hρ

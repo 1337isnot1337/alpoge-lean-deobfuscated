@@ -41,10 +41,10 @@ theorem IsLocallyBoundedLift.regular_of_coord_difference_bound (hφ : M.IsLocall
   have h1 := hφ b hb a
   have hr : P.1 (M.red (E a * Ring.inverse (E b))) ≤ 1 := by
     rw [map_mul, M.red_ring_inverse, map_mul, map_inv₀]
-    have hNonneg6 : P.1 (M.red (E b)) ≠ 0 := (Valuation.ne_zero_iff _).2 hb.1
+    have hRedNeZero : P.1 (M.red (E b)) ≠ 0 := (Valuation.ne_zero_iff _).2 hb.1
     calc P.1 (M.red (E a)) * (P.1 (M.red (E b)))⁻¹ ≤ P.1 (M.red (E b)) * (P.1 (M.red (E b)))⁻¹ :=
           mul_le_mul_left (hb.2 a) _
-      _ = 1 := mul_inv_cancel₀ hNonneg6
+      _ = 1 := mul_inv_cancel₀ hRedNeZero
   have hD := valuation_deriv_le_of_integral hx P hr
   have hsub := M.second_coord_sub_eq_coord_factor hd φ ψ (E a * Ring.inverse (E b))
   rw [sub_eq_iff_eq_add'] at hsub
@@ -57,12 +57,12 @@ theorem IsLocallyBoundedLift.regular_of_coord_difference_bound (hφ : M.IsLocall
 
 theorem IsLocallyBoundedLift.scheme_sub_le_sum_pair (hc : M.HasLocalDifferentialWitness E P) (hφ : M.IsLocallyBoundedLift E P φ) (hψ : M.IsLocallyBoundedLift E P ψ) :
     P.1 (ψ.secondCoordinate M.coord - φ.secondCoordinate M.coord) ≤ WithZero.exp (-(p * differentialDivisor k M.base_proof P)) := by
-  obtain ⟨z, hz, hzDist⟩ := hc
+  obtain ⟨z, hz, hzEq6⟩ := hc
   have hd := derivative_self hx
   have h1 := ((mem_regularSubalgebra_iff2.1 hz) φ hφ).2
   have h2 := ((mem_regularSubalgebra_iff2.1 hz) ψ hψ).2
   have hle : P.1 (ψ.secondCoordinate z - φ.secondCoordinate z) ≤ 1 := Valuation.map_sub_le _ h2 h1
-  rw [M.second_coord_sub_eq_coord_factor hd φ ψ z, map_mul, map_pow, hzDist, ← WithZero.exp_nsmul, nsmul_eq_mul] at hle
+  rw [M.second_coord_sub_eq_coord_factor hd φ ψ z, map_mul, map_pow, hzEq6, ← WithZero.exp_nsmul, nsmul_eq_mul] at hle
   exact (le_exp_neg_mul_of_exp_mul_le hle).trans_eq (mul_one _)
 
 theorem IsLocallyBoundedLift.regular_of_vanishing_and_bound (hφ : M.IsLocallyBoundedLift E P φ) {u : A} (hu : derivativeWrt k M.base_proof (M.red u) ≠ 0)
@@ -90,15 +90,15 @@ theorem IsLocallyBoundedLift.regular_of_vanishing_on_witness (hφ : M.IsLocallyB
 theorem IsLocallyBoundedLift.valuation_differential_expression_le (hc : M.HasLocalDifferentialWitness E P) (hφ : M.IsLocallyBoundedLift E P φ) :
     P.1 (M.base_proof ^ (p - 1) + derivativeWrt k M.base_proof (φ.secondCoordinate M.coord)) ≤
       WithZero.exp ((1 - (p : ℤ)) * differentialDivisor k M.base_proof P) := by
-  obtain ⟨z, hz, hzDist⟩ := hc
+  obtain ⟨z, hz, hzEq6⟩ := hc
   have hd := derivative_self hx
-  obtain ⟨hZero, hLt⟩ := (mem_regularSubalgebra_iff2.1 hz) φ hφ
+  obtain ⟨hRedZero, hDiffBound⟩ := (mem_regularSubalgebra_iff2.1 hz) φ hφ
   have hle : P.1 (M.red z ^ (p - 1) * derivativeWrt k M.base_proof (M.red z) + derivativeWrt k M.base_proof (φ.secondCoordinate z)) ≤
       WithZero.exp (differentialDivisor k M.base_proof P) := by
-    refine Valuation.map_add_le _ ?_ (valuation_deriv_le_of_integral hx P hLt)
-    rw [map_mul, map_pow, hzDist]
-    exact mul_le_of_le_one_left' (pow_le_one' hZero _)
-  rw [M.red_pow_mul_d_add_d_lift _ hd φ z, map_mul, map_pow, hzDist, ← WithZero.exp_nsmul, nsmul_eq_mul] at hle
+    refine Valuation.map_add_le _ ?_ (valuation_deriv_le_of_integral hx P hDiffBound)
+    rw [map_mul, map_pow, hzEq6]
+    exact mul_le_of_le_one_left' (pow_le_one' hRedZero _)
+  rw [M.red_pow_mul_d_add_d_lift _ hd φ z, map_mul, map_pow, hzEq6, ← WithZero.exp_nsmul, nsmul_eq_mul] at hle
   refine (le_exp_neg_mul_of_exp_mul_le hle).trans_eq ?_
   rw [← WithZero.exp_add]
   congr 1

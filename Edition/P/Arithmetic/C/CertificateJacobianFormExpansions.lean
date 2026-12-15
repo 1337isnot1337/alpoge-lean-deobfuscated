@@ -88,7 +88,7 @@ theorem columnMinor_eq_det_derivation_ratio (hL : SignedPolynomialCorrectness) {
   unfold Certificate.columnMinor
   congr 1
   ext a l
-  have hNonneg6 : c.coord2 N T η b ≠ 0 := (hWitness.2.2.2.1 b hb).1
+  have hCoordNeZero : c.coord2 N T η b ≠ 0 := (hWitness.2.2.2.1 b hb).1
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Derivation.leibniz_div, smul_eq_mul,
     map_mul, map_sub, map_pow, map_inv₀, embedding_field_coord, embedding_deriv_field_coord hWitness hT δ hδ hL]
   field_simp
@@ -105,13 +105,13 @@ theorem field_form_chart_expansion (hL : SignedPolynomialCorrectness) {i : ℕ} 
   simp only at h7
   have hNonzero : ((((c.2.2.2.2.2.2.getD i []).getD b (0, [])).1 : ℕ) : ℂ) + 1 ≠ 0 := Nat.cast_add_one_ne_zero _
   have hf := (eq_inv_mul_iff_mul_eq₀ hNonzero).2 h7
-  have hDivEq2 : coordFieldSubtype c N T η ∘ (fun j => coordElem c N T η j / coordElem c N T η b) =
+  have hRatioMap : coordFieldSubtype c N T η ∘ (fun j => coordElem c N T η j / coordElem c N T η b) =
       fun j => c.coord2 N T η j / c.coord2 N T η b := by
     funext j
     simp [map_div₀]
   rw [embedding_field_form_value, hf, map_sum, list_map_sum_eq_fin_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [range_map_prod_eq_fin_prod, map_mul, map_mul, map_inv₀, map_add, map_natCast, map_one, map_prod, ringHom_map_val, hDivEq2]
+  rw [range_map_prod_eq_fin_prod, map_mul, map_mul, map_inv₀, map_add, map_natCast, map_one, map_prod, ringHom_map_val, hRatioMap]
   simp only [columnMinor_eq_det_derivation_ratio hWitness hT δ hδ hL hb, mul_assoc]
 
 include hWitness hT in
@@ -133,7 +133,7 @@ theorem algebraic_independent_form_ratios (hL : SignedPolynomialCorrectness) (hg
     have ha : coordFieldSubtype c N T η (etaElem hWitness hT l) = selectCoordinates T η l := by
       rw [representativeOrZero_of_lt_length _ _ l.2]
       rfl
-    have hVal2 : ∀ p : SearchProcedure2, coordFieldSubtype c N T η (p.val (prepend (etaElem hWitness hT l) y)) = p.val (prepend (selectCoordinates T η l)
+    have hValMap : ∀ p : SearchProcedure2, coordFieldSubtype c N T η (p.val (prepend (etaElem hWitness hT l) y)) = p.val (prepend (selectCoordinates T η l)
         (selectCoordinates (List.range T.length) fun i => c.tripleForm N T η (i + 1) / c.tripleForm N T η 0)) := by
       intro p
       rw [ringHom_map_val, comp_prepend, hy, ha]
@@ -142,10 +142,10 @@ theorem algebraic_independent_form_ratios (hL : SignedPolynomialCorrectness) (hg
       split_ifs with h
       · exact Algebra.subset_adjoin ⟨⟨i, h⟩, rfl⟩
       · exact zero_mem _
-    · exact coordFieldSubtype_injective c N T η ((hVal2 _).trans (hs0.trans (map_zero _).symm))
+    · exact coordFieldSubtype_injective c N T η ((hValMap _).trans (hs0.trans (map_zero _).symm))
     · intro h
       apply hs1
-      rw [← hVal2, h, map_zero]
+      rw [← hValMap, h, map_zero]
   have halg : Algebra.IsAlgebraic S (coordField c N T η) :=
     ⟨fun x => (hb.isAlgebraic.isAlgebraic x).adjoin_of_forall_isAlgebraic fun z hz => by
       obtain ⟨l, rfl⟩ := hz.1

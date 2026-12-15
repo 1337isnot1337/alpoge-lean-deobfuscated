@@ -19,9 +19,9 @@ private theorem eq_sum_smul_of_proportional {K W : Type*} [Field K] [AddCommGrou
   simp_rw [hw, smul_smul, ← Finset.sum_smul, hsum, one_smul]
 
 theorem regular_form_chart_expansion : regularForm_of_wedgesUnit := by
-  intro hUnitAux3 g
-  obtain ⟨M₀, hM5, h⟩ := hUnitAux3 g
-  refine ⟨M₀, hM5, fun M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm b => ?_⟩
+  intro hExistsBound g
+  obtain ⟨M₀, hMZeroProp, h⟩ := hExistsBound g
+  refine ⟨M₀, hMZeroProp, fun M hM hdvd τ hτ L _ _ i y hy F _ _ ρ hρ m hm b => ?_⟩
   obtain ⟨n, a, J, I, hk, hsum⟩ := h M hM hdvd τ hτ L i y hy F ρ hρ m hm b
   exact ⟨n, a, I, fun k => (hk k).1,
     eq_sum_smul_of_proportional a J _ _ (fun k => (hk k).2.2) hsum⟩

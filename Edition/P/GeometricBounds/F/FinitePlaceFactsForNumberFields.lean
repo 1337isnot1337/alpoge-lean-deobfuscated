@@ -33,8 +33,8 @@ lemma collisionPlaces_finite {F : Type} [Field F] [NumberField F] (d : ℕ) (y :
     refine Set.finite_iUnion fun p => ?_
     by_cases hp : p.1 = p.2
     · simp [hp]
-    · have hNonzero : y p.1 - y p.2 ≠ 0 := sub_ne_zero.mpr (hy.ne hp)
-      have h := FinitePlace.hasFiniteMulSupport (K := F) hNonzero
+    · have hySubNeZero : y p.1 - y p.2 ≠ 0 := sub_ne_zero.mpr (hy.ne hp)
+      have h := FinitePlace.hasFiniteMulSupport (K := F) hySubNeZero
       exact Set.Finite.subset h fun w hw => hw.2
   refine hfin.subset fun w hw => ?_
   obtain ⟨i, j, a, b, hij, hlt⟩ := hw
@@ -87,14 +87,14 @@ lemma placesOver_finite {F L : Type} [Field F] [NumberField F] [Field L] [Number
     Set.mem_biUnion hw ⟨w, rfl, h⟩
   refine Set.Finite.subset (hS.biUnion fun w _ => ?_) hsub
   obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot w.maximalIdeal.ne_bot
-  have hxZeroEq : algebraMap F L (algebraMap (𝓞 F) F x) ≠ 0 := by
+  have hMapNeZero : algebraMap F L (algebraMap (𝓞 F) F x) ≠ 0 := by
     rw [ne_eq, map_eq_zero_iff _ (algebraMap F L).injective,
       map_eq_zero_iff _ (IsFractionRing.injective (𝓞 F) F)]
     exact hx0
   have hw : w (algebraMap (𝓞 F) F x) < 1 := by
     rw [← FinitePlace.norm_embedding_eq]
     exact (FinitePlace.norm_lt_one_iff_mem (R := 𝓞 F) (K := F) (v := w.maximalIdeal) x).mpr hx
-  have h := FinitePlace.hasFiniteMulSupport (K := L) hxZeroEq
+  have h := FinitePlace.hasFiniteMulSupport (K := L) hMapNeZero
   refine Set.Finite.subset h fun v hWitness => ?_
   exact fun h1 => hw.ne ((place_over_le_one_iff w v hWitness _).2.mp h1)
 

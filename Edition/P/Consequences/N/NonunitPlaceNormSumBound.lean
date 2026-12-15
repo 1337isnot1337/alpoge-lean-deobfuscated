@@ -63,8 +63,8 @@ theorem finite_nonunit_places_and_norm_bound {F : Type} [Field F] [NumberField F
           exact hw (if_neg h)
         · dsimp only
           split_ifs with h
-          · obtain ⟨j₀, hjZero⟩ := h
-            exact (log_norm_le_pos_logs_of_nonunit w (hx j₀) hjZero).trans
+          · obtain ⟨j₀, hj0Prop⟩ := h
+            exact (log_norm_le_pos_logs_of_nonunit w (hx j₀) hj0Prop).trans
               (Finset.single_le_sum (fun j _ => hg₀ j w) (Finset.mem_univ j₀))
           · exact Finset.sum_nonneg fun j _ => hg₀ j w
     _ = ∑ j, ∑ᶠ w : FinitePlace F, g j w := (sum_finsum_comm _ g fun j _ => hg j).symm

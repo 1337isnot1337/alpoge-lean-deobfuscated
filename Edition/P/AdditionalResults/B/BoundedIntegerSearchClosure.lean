@@ -29,18 +29,18 @@ theorem bounded_quantifier_closure : Complexes.FirstOrder3.BoundedSearchClosure 
   obtain ⟨b, m, hb, hm, H⟩ := T
   obtain ⟨g, hg, e⟩ := hN
   have u1 : ∀ x y : ℕ, (x.pair y).unpair.1 = x := fun x y => congrArg Prod.fst (Nat.unpair_pair x y)
-  have hLeMul3 : ∀ x y : ℕ, (x.pair y).unpair.2 = y := fun x y => congrArg Prod.snd (Nat.unpair_pair x y)
+  have hUnpairSnd : ∀ x y : ℕ, (x.pair y).unpair.2 = y := fun x y => congrArg Prod.snd (Nat.unpair_pair x y)
   have hUnpair : ∀ x y z : ℕ, x = ((x.pair y).pair z).unpair.1.unpair.1 := fun x y z => by rw [u1, u1]
-  have hC12 : ∀ x y z : ℕ, y = ((x.pair y).pair z).unpair.1.unpair.2 := fun x y z => by rw [u1, hLeMul3]
+  have hC12 : ∀ x y z : ℕ, y = ((x.pair y).pair z).unpair.1.unpair.2 := fun x y z => by rw [u1, hUnpairSnd]
   have T' : IsPrimrecBoundedIndex (Γ.finiteIndex fun _ => ℕ) fun z => ι z.1 := ⟨fun k => b k.unpair.1, fun k => m k.unpair.1, hb.comp primrec_unpair_fst, hm.comp (primrec_unpair_fst.comp Primrec.fst) Primrec.snd, fun z => by
     have := H z.1
     rw [← u1 (Γ.enc z.1) z.2] at this
     exact this⟩
   have n1 : Datum2 ((Γ.finiteIndex fun _ => ℕ).finiteIndex fun z => ι z.1) fun w => hDist7 w.1.2 w.2 := ⟨_, primrec_encode_getD2 (primrec_unpair_snd.comp primrec_unpair_fst) primrec_unpair_snd, fun w =>
-    congrArg₂ (fun x y => Encodable.encode ((Denumerable.ofNat (List ℤ) x).getD y 0)) (hC12 _ _ _) (hLeMul3 _ _).symm⟩
-  have hFirstBound4 : bigN ((Γ.finiteIndex fun _ => ℕ).finiteIndex fun z => ι z.1) fun w => N w.1.1 := ⟨_, hg.comp (primrec_unpair_fst.comp primrec_unpair_fst), fun w => (e _).trans (congrArg g (hUnpair _ _ _))⟩
-  have sampleDegrees := primrecPred_of_rel (isPrimrecNat_natAbs n1) hFirstBound4 (· ≤ ·) Primrec.nat_le
-  obtain ⟨q, hq, s⟩ := primrec_predicate_forall_index T' (fun z i => (hDist7 z.2 i).natAbs ≤ N z.1) sampleDegrees
+    congrArg₂ (fun x y => Encodable.encode ((Denumerable.ofNat (List ℤ) x).getD y 0)) (hC12 _ _ _) (hUnpairSnd _ _).symm⟩
+  have hPrimrecComp : bigN ((Γ.finiteIndex fun _ => ℕ).finiteIndex fun z => ι z.1) fun w => N w.1.1 := ⟨_, hg.comp (primrec_unpair_fst.comp primrec_unpair_fst), fun w => (e _).trans (congrArg g (hUnpair _ _ _))⟩
+  have hPrimrecLe := primrecPred_of_rel (isPrimrecNat_natAbs n1) hPrimrecComp (· ≤ ·) Primrec.nat_le
+  obtain ⟨q, hq, s⟩ := primrec_predicate_forall_index T' (fun z i => (hDist7 z.2 i).natAbs ≤ N z.1) hPrimrecLe
   refine isFormula_congr3 (is_formula_exists_le (N := fun a => NumericalLemmas.top (2 * g (Γ.enc a) + 1) (b (Γ.enc a))) ⟨_, primrec_top.comp (primrec_odd hg) hb, fun _ => rfl⟩
     (fun a A => (∀ i : ι a, (hDist7 A i).natAbs ≤ N a) ∧ P a (hDist7 A)) (isFormula_and3 ⟨_, Γ.L.nat q hq, s⟩ h)) fun a => ⟨fun ⟨c, l, p⟩ => ?_, fun ⟨A, _, p⟩ => ⟨_, p⟩⟩
   have d : hDist7 (Encodable.encode ((List.range (b (Γ.enc a))).map (Function.extend cd c 0))) = c := funext fun i => by

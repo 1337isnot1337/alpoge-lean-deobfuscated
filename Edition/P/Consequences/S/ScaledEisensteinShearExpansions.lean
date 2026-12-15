@@ -158,19 +158,19 @@ private lemma shear_modEq_iff_zmod_eq {N h i : ℕ} (hN : 0 < N) {c d e t : ℤ}
 private lemma isPmOneMod_shear_iff (N h i : ℕ) (hN : 2 < N) (c d : ℤ) :
     IsPmOneMod (N * h) (c - (N * i : ℕ) * d) ↔
       IsPmOneMod N c ∧ ((i * d : ℤ) : ZMod h) = shearResidue N h c := by
-  have hNBound : (N : ℤ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  have hNNe : (N : ℤ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
   unfold IsPmOneMod shearResidue
   by_cases h1 : c ≡ 1 [ZMOD N]
   · obtain ⟨t, ht⟩ := Int.ModEq.dvd h1.symm
     have hm : ¬ c ≡ -1 [ZMOD N] := fun h2 ↦ not_one_and_neg_one_mod hN h1 h2
-    rw [ite_eq_left_of_eq_true _ _ (eq_true h1), ht, Int.mul_ediv_cancel_left _ hNBound,
+    rw [ite_eq_left_of_eq_true _ _ (eq_true h1), ht, Int.mul_ediv_cancel_left _ hNNe,
       ← shear_modEq_iff_zmod_eq (by omega) ht]
     exact ⟨fun H ↦ ⟨Or.inl h1, H.resolve_right fun H' ↦ hm (modEq_of_shear_modEq H')⟩,
       fun H ↦ Or.inl H.2⟩
   · by_cases h2 : c ≡ -1 [ZMOD N]
     · obtain ⟨t, ht⟩ := Int.ModEq.dvd h2.symm
       have ht' : c + 1 = N * t := by rw [← ht]; ring
-      rw [ite_eq_right_of_eq_false _ _ (eq_false h1), ht', Int.mul_ediv_cancel_left _ hNBound,
+      rw [ite_eq_right_of_eq_false _ _ (eq_false h1), ht', Int.mul_ediv_cancel_left _ hNNe,
         ← shear_modEq_iff_zmod_eq (by omega) ht]
       exact ⟨fun H ↦ ⟨Or.inr h2, H.resolve_left fun H' ↦ h1 (modEq_of_shear_modEq H')⟩,
         fun H ↦ Or.inr H.2⟩
@@ -192,14 +192,14 @@ private lemma residue_class_lipschitz_sum (h : ℕ) [NeZero h] (D : ZMod h) (c :
       ((h : ℂ) ^ 4)⁻¹ * ((2 * π) ^ 4 / 6) * ∑' m : ℕ+, (m : ℂ) ^ 3 *
         (ZMod.stdAddChar D ^ (m : ℕ) * Function.Periodic.qParam h τ ^ ((c : ℕ) * m)) := by
   have hh : (h : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne h)
-  have hhCastNe : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne h)
+  have hHNe : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne h)
   set z : ℍ := ⟨(((c : ℕ) : ℂ) * τ + (D.val : ℂ)) / h, by
     have : 0 < ((c : ℕ) : ℝ) * τ.im / h :=
       div_pos (mul_pos (by exact_mod_cast c.pos) τ.im_pos) (by positivity)
     simp only [Complex.div_natCast_im, Complex.add_im, Complex.mul_im, Complex.natCast_re,
       Complex.natCast_im, zero_mul, add_zero, UpperHalfPlane.coe_im]
     exact this⟩ with hz
-  have hInput5 : (z : ℂ) = (((c : ℕ) : ℂ) * τ + (D.val : ℂ)) / h := rfl
+  have hZEq : (z : ℂ) = (((c : ℕ) : ℂ) * τ + (D.val : ℂ)) / h := rfl
   have hinj : Function.Injective fun j : ℤ ↦ (D.val : ℤ) + h * j := by
     intro a b hab
     simpa [NeZero.ne h] using hab
@@ -207,23 +207,23 @@ private lemma residue_class_lipschitz_sum (h : ℕ) [NeZero h] (D : ZMod h) (c :
       if (d : ZMod h) = D then 1 / (((c : ℕ) : ℂ) * τ + d) ^ 4 else 0) ⊆
       Set.range fun j : ℤ ↦ (D.val : ℤ) + h * j := by
     intro d hd
-    by_cases hDLeMul : (d : ZMod h) = D
-    · have : ((d : ℤ) : ZMod h) = ((D.val : ℤ) : ZMod h) := by simpa using hDLeMul
+    by_cases hdEq4 : (d : ZMod h) = D
+    · have : ((d : ℤ) : ZMod h) = ((D.val : ℤ) : ZMod h) := by simpa using hdEq4
       obtain ⟨j, hj⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp this.symm
       exact ⟨j, by linarith⟩
-    · simp [hDLeMul] at hd
+    · simp [hdEq4] at hd
   rw [← hinj.tsum_eq hsupp]
-  have hPointwise : ∀ j : ℤ, (if (((D.val : ℤ) + h * j : ℤ) : ZMod h) = D then
+  have hIte : ∀ j : ℤ, (if (((D.val : ℤ) + h * j : ℤ) : ZMod h) = D then
       1 / (((c : ℕ) : ℂ) * τ + (((D.val : ℤ) + h * j : ℤ) : ℂ)) ^ 4 else 0) =
       ((h : ℂ) ^ 4)⁻¹ * (1 / ((z : ℂ) + j) ^ (3 + 1)) := by
     intro j
     rw [ite_eq_left_of_eq_true _ _ (eq_true (by simp))]
-    rw [hInput5]
+    rw [hZEq]
     push_cast
     field_simp
     rw [add_assoc]
-  simp_rw [hPointwise]
-  rw [tsum_mul_left, EisensteinSeries.qExpansion_identity_pnat (k := 3) (by norm_num) z, hInput5]
+  simp_rw [hIte]
+  rw [tsum_mul_left, EisensteinSeries.qExpansion_identity_pnat (k := 3) (by norm_num) z, hZEq]
   simp_rw [cexp_shift_eq_char_mul_qParam, mul_pow, ← pow_mul]
   rw [show (3 + 1 : ℕ) = 4 from rfl, Complex.I_pow_four]
   norm_num [Nat.factorial]
@@ -355,8 +355,8 @@ private lemma hasSum_twisted_eq_eisenstein_shear (N h i : ℕ) [NeZero h] (hN : 
 
 theorem scaled_eisenstein_shear_expansions : ScaledEisensteinShearExpansions := by
   refine ⟨eisensteinScale, by simp [eisensteinScale, Real.pi_ne_zero], ?_⟩
-  intro M h _ hhAux3 hN
-  have hM : M / h * h = M := Nat.div_mul_cancel hhAux3
+  intro M h _ hDvd hN
+  have hM : M / h * h = M := Nat.div_mul_cancel hDvd
   have hM2 : 2 < M := lt_of_lt_of_le hN (Nat.div_le_self M h)
   refine ⟨fun n ↦ ∑ x ∈ n.divisorsAntidiagonal,
     if IsPmOneMod M x.1 then (x.2 : ℤ) ^ 3 else 0,

@@ -30,24 +30,24 @@ private lemma volume_sq_lt (v : ℝ) : volume {b : ℝ | b ^ 2 < v} = ENNReal.of
 
 private lemma volume_sq_mem_Ioc (u c : ℝ) (hc : 0 ≤ c) :
     volume {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = ENNReal.ofReal (2 * (√(u + c) - √u)) := by
-  have hLevelSet : {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = {b | b ^ 2 ≤ u + c} \ {b | b ^ 2 ≤ u} := by
+  have hSetDiff : {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = {b | b ^ 2 ≤ u + c} \ {b | b ^ 2 ≤ u} := by
     ext b
     exact ⟨fun ⟨h₁, h₂⟩ => ⟨h₂, not_le.mpr h₁⟩, fun ⟨h₁, h₂⟩ => ⟨lt_of_not_ge h₂, h₁⟩⟩
   have hsub : {b : ℝ | b ^ 2 ≤ u} ⊆ {b | b ^ 2 ≤ u + c} := fun b (hb : b ^ 2 ≤ u) =>
     show b ^ 2 ≤ u + c by linarith
-  rw [hLevelSet, measure_sdiff hsub
+  rw [hSetDiff, measure_sdiff hsub
     (measurableSet_le (by fun_prop) measurable_const).nullMeasurableSet
     (by rw [volume_sq_le]; exact ENNReal.ofReal_ne_top), volume_sq_le, volume_sq_le, mul_sub,
     ENNReal.ofReal_sub _ (by positivity)]
 
 private lemma volume_sq_mem_Ico (u c : ℝ) (hc : 0 ≤ c) :
     volume {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = ENNReal.ofReal (2 * (√(u + c) - √u)) := by
-  have hLevelSet : {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = {b | b ^ 2 < u + c} \ {b | b ^ 2 < u} := by
+  have hSetDiff : {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = {b | b ^ 2 < u + c} \ {b | b ^ 2 < u} := by
     ext b
     exact ⟨fun ⟨h₁, h₂⟩ => ⟨h₂, not_lt.mpr h₁⟩, fun ⟨h₁, h₂⟩ => ⟨le_of_not_gt h₂, h₁⟩⟩
   have hsub : {b : ℝ | b ^ 2 < u} ⊆ {b | b ^ 2 < u + c} := fun b (hb : b ^ 2 < u) =>
     show b ^ 2 < u + c by linarith
-  rw [hLevelSet, measure_sdiff hsub
+  rw [hSetDiff, measure_sdiff hsub
     (measurableSet_lt (by fun_prop) measurable_const).nullMeasurableSet
     (by rw [volume_sq_lt]; exact ENNReal.ofReal_ne_top), volume_sq_lt, volume_sq_lt, mul_sub,
     ENNReal.ofReal_sub _ (by positivity)]
@@ -212,22 +212,22 @@ private lemma sum_integral_error_unimodal {f : ℝ → ℝ} {m c : ℝ} (hf : Co
 
 private lemma truncated_volume_eq_slice_integral {σ : ℤ} {X Z : ℝ} (hDataZ : 0 ≤ Z) {f : ℝ → ℝ}
     (hf : Continuous f) (h0 : ∀ a, 0 ≤ f a)
-    (hSection : ∀ a, volume {b : ℝ | (a, b) ∈ signedDiscriminantRegion σ X} = ENNReal.ofReal (f a)) :
+    (hFiberVolume : ∀ a, volume {b : ℝ | (a, b) ∈ signedDiscriminantRegion σ X} = ENNReal.ofReal (f a)) :
     (volume (truncatedDiscriminantRegion σ X Z)).toReal = ∫ a in -Z ^ ((1 : ℝ) / 3)..Z ^ ((1 : ℝ) / 3), f a := by
   set W := Z ^ ((1 : ℝ) / 3) with hW
-  have hWNeZero : 0 ≤ W := Real.rpow_nonneg hDataZ _
-  have hCompAux2 : W ^ 3 = Z := by rw [hW, ← Real.rpow_natCast, ← Real.rpow_mul hDataZ]; norm_num
+  have hWNonneg : 0 ≤ W := Real.rpow_nonneg hDataZ _
+  have hWCube : W ^ 3 = Z := by rw [hW, ← Real.rpow_natCast, ← Real.rpow_mul hDataZ]; norm_num
   have hmem : ∀ a : ℝ, |a| ^ 3 ≤ Z ↔ a ∈ Icc (-W) W := fun a => by
-    rw [← hCompAux2, pow_le_pow_iff_left₀ (abs_nonneg a) hWNeZero (by norm_num), mem_Icc, abs_le]
+    rw [← hWCube, pow_le_pow_iff_left₀ (abs_nonneg a) hWNonneg (by norm_num), mem_Icc, abs_le]
   have hmeas : MeasurableSet (truncatedDiscriminantRegion σ X Z) := by
     have h₁ : Measurable fun p : ℝ × ℝ => (σ : ℝ) * (4 * p.1 ^ 3 + 27 * p.2 ^ 2) := by fun_prop
     have h₂ : Measurable fun p : ℝ × ℝ => |p.1| ^ 3 := by fun_prop
     exact ((measurableSet_lt measurable_const h₁).inter
       (measurableSet_le h₁ measurable_const)).inter (measurableSet_le h₂ measurable_const)
-  have hPoint4 : ∀ a, volume (Prod.mk a ⁻¹' truncatedDiscriminantRegion σ X Z) =
+  have hSliceVol : ∀ a, volume (Prod.mk a ⁻¹' truncatedDiscriminantRegion σ X Z) =
       (Icc (-W) W).indicator (fun a => ENNReal.ofReal (f a)) a := fun a => by
     by_cases ha : |a| ^ 3 ≤ Z
-    · rw [indicator_of_mem ((hmem a).mp ha), ← hSection]
+    · rw [indicator_of_mem ((hmem a).mp ha), ← hFiberVolume]
       congr 1
       ext b
       simp [truncatedDiscriminantRegion, ha]
@@ -236,7 +236,7 @@ private lemma truncated_volume_eq_slice_integral {σ : ℤ} {X Z : ℝ} (hDataZ 
         ext b
         simp [truncatedDiscriminantRegion, ha]
       rw [this, measure_empty]
-  rw [Measure.volume_eq_prod, Measure.prod_apply hmeas, lintegral_congr hPoint4,
+  rw [Measure.volume_eq_prod, Measure.prod_apply hmeas, lintegral_congr hSliceVol,
     lintegral_indicator measurableSet_Icc, ← ofReal_integral_eq_lintegral_ofReal
     hf.integrableOn_Icc (ae_of_all _ h0), ENNReal.toReal_ofReal
     (setIntegral_nonneg measurableSet_Icc fun a _ => h0 a),
@@ -244,37 +244,37 @@ private lemma truncated_volume_eq_slice_integral {σ : ℤ} {X Z : ℝ} (hDataZ 
 
 theorem slice_sum_volume_error_le : SliceSumVolumeBound := by
   intro σ hσ X Z hX hDataZ
-  obtain ⟨s, hs, hSection⟩ := exists_shift_slice_volume hσ (by linarith : (0 : ℝ) ≤ X)
+  obtain ⟨s, hs, hFiberVolume⟩ := exists_shift_slice_volume hσ (by linarith : (0 : ℝ) ≤ X)
   obtain ⟨c, hmono, hanti⟩ := exists_peak_of_cubic_slice_width (by linarith : (0 : ℝ) ≤ X) hs
   set f : ℝ → ℝ := fun a => sliceWidth X ((s - 4 * a ^ 3) / 27) with hfDef
   have hf : Continuous f := (continuous_slice_length X).comp (by fun_prop)
   have h0 : ∀ a, 0 ≤ f a := fun a => slice_width_nonneg (by linarith) _
   have hm : ∀ a, f a ≤ 2 * √(X / 27) := fun a => slice_width_le_two_mul_sqrt (by linarith) _
-  have hAction4 : ∀ a, verticalSliceLength σ X a = f a := fun a => by
-    rw [verticalSliceLength, hSection, ENNReal.toReal_ofReal (h0 a)]
-  rw [truncated_volume_eq_slice_integral (by linarith) hf h0 hSection]
-  simp_rw [hAction4]
+  have hSliceLen : ∀ a, verticalSliceLength σ X a = f a := fun a => by
+    rw [verticalSliceLength, hFiberVolume, ENNReal.toReal_ofReal (h0 a)]
+  rw [truncated_volume_eq_slice_integral (by linarith) hf h0 hFiberVolume]
+  simp_rw [hSliceLen]
   set W := Z ^ ((1 : ℝ) / 3) with hW
   set N := ⌊W⌋₊ with hN
   rw [sum_int_icc_eq_shifted_range f N]
-  have hSubschemeNoetherian : (N : ℝ) ≤ W := Nat.floor_le (by positivity)
-  have hWBound2 : W < N + 1 := Nat.lt_floor_add_one W
+  have hNLe : (N : ℝ) ≤ W := Nat.floor_le (by positivity)
+  have hWLt : W < N + 1 := Nat.lt_floor_add_one W
   have hsplit : ((∫ a in -W..(-N : ℝ), f a) + ∫ a in (-N : ℝ)..(-N : ℝ) + ((2 * N : ℕ) : ℝ), f a) +
       ∫ a in (-N : ℝ) + ((2 * N : ℕ) : ℝ)..W, f a = ∫ a in -W..W, f a := by
     rw [intervalIntegral.integral_add_adjacent_intervals (hf.intervalIntegrable _ _)
       (hf.intervalIntegrable _ _), intervalIntegral.integral_add_adjacent_intervals
       (hf.intervalIntegrable _ _) (hf.intervalIntegrable _ _)]
   have hmid := sum_integral_error_unimodal hf h0 hm hmono hanti (-N) (2 * N)
-  have hLift3 : ∀ p q : ℝ, |q - p| ≤ 1 → |∫ a in p..q, f a| ≤ 2 * √(X / 27) := fun p q hpq => by
+  have hIntBound : ∀ p q : ℝ, |q - p| ≤ 1 → |∫ a in p..q, f a| ≤ 2 * √(X / 27) := fun p q hpq => by
     rw [← Real.norm_eq_abs]
     refine (intervalIntegral.norm_integral_le_of_norm_le_const (f := f) (C := 2 * √(X / 27))
       fun x _ => ?_).trans ?_
     · rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact hm x
     · exact mul_le_of_le_one_right (by positivity) hpq
-  have hL := hLift3 (-W) (-N) (by rw [abs_le]; constructor <;> linarith)
-  have hR := hLift3 ((-N : ℝ) + ((2 * N : ℕ) : ℝ)) W
+  have hL := hIntBound (-W) (-N) (by rw [abs_le]; constructor <;> linarith)
+  have hR := hIntBound ((-N : ℝ) + ((2 * N : ℕ) : ℝ)) W
     (by push_cast; rw [abs_le]; constructor <;> linarith)
-  have hRoot5 : 10 * √(X / 27) ≤ 4 * X ^ ((1 : ℝ) / 2) := by
+  have hConstLe : 10 * √(X / 27) ≤ 4 * X ^ ((1 : ℝ) / 2) := by
     rw [← Real.sqrt_eq_rpow]
     nlinarith [Real.sq_sqrt (show 0 ≤ X / 27 by linarith), Real.sq_sqrt (show 0 ≤ X by linarith),
       Real.sqrt_nonneg (X / 27), Real.sqrt_nonneg X]

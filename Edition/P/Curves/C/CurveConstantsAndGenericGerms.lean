@@ -57,21 +57,21 @@ theorem curve_local_facts_of_germ_properties : PointEvaluationStep := by
     ((hU C.X).2.2 ⊤ trivial
       (C.hom.appTop ((AlgebraicGeometry.Scheme.ΓSpecIso (.of F)).inv a)) z trivial).1
   refine ⟨generic_point_comp_curve_hom C, hc, fun x f a => ?_⟩
-  obtain ⟨φ, hφ, hKer4⟩ := (hV C.X F x.1).1
+  obtain ⟨φ, hφ, hPhiSpec⟩ := (hV C.X F x.1).1
   have hca : φ ⟨_, hc a (pointImage x.1)⟩ = a := by
     obtain ⟨_, e⟩ := (hφ _ a).1 (constant_has_value_at_point C x a)
     exact e
-  have hEvalZero : ∀ g, VanishesAt2 x.centre2 g ↔ ∃ h : g ∈ localRing2 (pointImage x.1), φ ⟨g, h⟩ = 0 := by
+  have hMemIff : ∀ g, VanishesAt2 x.centre2 g ↔ ∃ h : g ∈ localRing2 (pointImage x.1), φ ⟨g, h⟩ = 0 := by
     intro g
     constructor
     · rintro ⟨b, hb, rfl⟩
       have hg : algebraMap _ C.field b ∈ localRing2 (pointImage x.1) := ⟨b, rfl⟩
-      refine ⟨hg, not_not.1 fun hNonzero => ?_⟩
-      exact ((hU C.X).1 _ |>.2.2 _ hg).1 ((hKer4 ⟨_, hg⟩).1 hNonzero) ⟨b, hb, rfl⟩
+      refine ⟨hg, not_not.1 fun hNotMem => ?_⟩
+      exact ((hU C.X).1 _ |>.2.2 _ hg).1 ((hPhiSpec ⟨_, hg⟩).1 hNotMem) ⟨b, hb, rfl⟩
     · rintro ⟨hg, e⟩
       by_contra hn
-      exact ((hKer4 ⟨g, hg⟩).2 (((hU C.X).1 g).2.2 _ hg |>.2 hn)) e
-  rw [hφ, hEvalZero]
+      exact ((hPhiSpec ⟨g, hg⟩).2 (((hU C.X).1 g).2.2 _ hg |>.2 hn)) e
+  rw [hφ, hMemIff]
   constructor
   · rintro ⟨h, e⟩
     refine ⟨sub_mem h (hc a _), ?_⟩

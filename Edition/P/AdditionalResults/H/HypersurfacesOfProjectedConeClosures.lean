@@ -18,16 +18,16 @@ private theorem exists_homogeneous_equation_for_projection {κ τ : Type} [Finty
       ∀ z, eval z G = 0 ↔ ∃ q ∈ closure T, z = fun o => o.elim (l q) (w q) := by
   let Ψ : (κ → ℂ) →ₗ[ℂ] (Option τ → ℂ) := LinearMap.pi fun o => o.elim l fun t => LinearMap.proj t ∘ₗ w
   have hΨ (q) : Ψ q = fun o => o.elim (l q) (w q) := funext fun o => by cases o <;> rfl
-  have hPsi6 : Continuous Ψ := Ψ.continuous_of_finiteDimensional
-  obtain ⟨G, hG, hG7, zero⟩ := homogeneous_relation_of_monic_on_cone (T := Ψ '' T)
+  have hPsiCont : Continuous Ψ := Ψ.continuous_of_finiteDimensional
+  obtain ⟨G, hG, hGSpec, zero⟩ := homogeneous_relation_of_monic_on_cone (T := Ψ '' T)
     (by rintro _ ⟨p, hp, rfl⟩ c hc; exact ⟨_, cone p hp c hc, map_smul _ _ _⟩) LinearMap.id mon le_rfl
     (by rintro _ ⟨p, hp, rfl⟩; exact hQ p hp)
-  refine ⟨G, hG, hG7, fun z => ⟨fun hz => ?_, ?_⟩⟩
-  · have hz' := mem_closure_of_full_generic_fibres hG hG7 zero D_one_pos (fun x hx => (all x hx).imp fun s hs => ⟨hs.1, fun v hWitness => by
+  refine ⟨G, hG, hGSpec, fun z => ⟨fun hz => ?_, ?_⟩⟩
+  · have hz' := mem_closure_of_full_generic_fibres hG hGSpec zero D_one_pos (fun x hx => (all x hx).imp fun s hs => ⟨hs.1, fun v hWitness => by
       obtain ⟨p, hp, rfl, rfl⟩ := hs.2 v hWitness
       exact ⟨p, hp, hΨ p⟩⟩) hz
     have cp : IsCompact (Ψ '' (closure T ∩ Metric.closedBall 0 (|C| * (‖z‖ + 1)))) :=
-      ((isCompact_closedBall _ _).inter_left isClosed_closure).image hPsi6
+      ((isCompact_closedBall _ _).inter_left isClosed_closure).image hPsiCont
     obtain ⟨q, ⟨hq, -⟩, e⟩ := cp.isClosed.closure_subset_iff.2 (by
       rintro _ ⟨hb, p, hp, rfl⟩
       refine ⟨p, ⟨subset_closure hp, mem_closedBall_zero_iff.2 ((prop p hp).trans (mul_le_mul (le_abs_self C)
@@ -37,7 +37,7 @@ private theorem exists_homogeneous_equation_for_projection {κ τ : Type} [Finty
     exact ⟨q, hq, e.symm.trans (hΨ q)⟩
   · rintro ⟨q, hq, rfl⟩
     rw [← hΨ]
-    exact (isClosed_eq ((MvPolynomial.continuous_eval G).comp hPsi6) continuous_const).closure_subset_iff.2
+    exact (isClosed_eq ((MvPolynomial.continuous_eval G).comp hPsiCont) continuous_const).closure_subset_iff.2
       (fun p hp => zero _ ⟨p, hp, rfl⟩) hq
 
 theorem exists_projection_with_hypersurfaces {κ τ γ E : Type} [Fintype κ] [Fintype τ] [Fintype γ] [Nonempty γ] [NormedAddCommGroup E]
@@ -56,23 +56,23 @@ theorem exists_projection_with_hypersurfaces {κ τ γ E : Type} [Fintype κ] [F
   let A (l : (κ → ℂ) →ₗ[ℂ] ℂ) : (κ → ℂ) →L[ℂ] (Option κ → ℂ) :=
     LinearMap.toContinuousLinearMap (LinearMap.pi fun o => o.elim l LinearMap.proj)
   have hA (l) (p : κ → ℂ) : A l p ∘ some = p := rfl
-  have exists_unit_coeff (l) : ∀ p ∈ A l '' T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
+  have hAnalyticParam (l) : ∀ p ∈ A l '' T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
       (∀ᶠ x in 𝓝 e, φ x ∈ A l '' T) ∧ ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0 := by
     rintro _ ⟨p, hp, rfl⟩
     obtain ⟨φ, e, hChartAnalytic, rfl, mem, hThetaTangentZero⟩ := chart2 p hp
     refine ⟨A l ∘ φ, e, ((A l).analyticAt _).comp hChartAnalytic, rfl, mem.mono fun x hx => ⟨_, hx, rfl⟩, fun v hWitness => hThetaTangentZero v ?_⟩
     rwa [((A l).hasFDerivAt.comp e hChartAnalytic.differentiableAt.hasFDerivAt).fderiv] at hWitness
-  have depPrime (l) (L : (Option κ → ℂ) →ₗ[ℂ] (Option τ → ℂ)) : ∃ P : MvPolynomial (Option τ) ℂ, P ≠ 0 ∧
+  have hExistsPoly (l) (L : (Option κ → ℂ) →ₗ[ℂ] (Option τ → ℂ)) : ∃ P : MvPolynomial (Option τ) ℂ, P ≠ 0 ∧
       P.IsHomogeneous r ∧ ∀ p ∈ A l '' T, eval (L p) P = 0 := by
     obtain ⟨P, h₁, h₂, h₃⟩ := dep (L ∘ₗ (A l).toLinearMap)
     exact ⟨P, h₁, h₂, by rintro _ ⟨p, hp, rfl⟩; exact h₃ p hp⟩
   obtain ⟨w, C, prop, free⟩ := exists_norm_controlling_free_projection hτ
-    (Set.Nonempty.image _ ((hχ (Classical.arbitrary γ)).imp fun _ h => h.1)) (exists_unit_coeff 0) (depPrime 0)
+    (Set.Nonempty.image _ ((hχ (Classical.arbitrary γ)).imp fun _ h => h.1)) (hAnalyticParam 0) (hExistsPoly 0)
   replace prop : ∀ p ∈ T, ‖p‖ ≤ C * ‖w p‖ := fun p hp => prop _ ⟨p, hp, rfl⟩
   refine ⟨w, fun l => ?_⟩
   have emb : IsClosedEmbedding (A l) := LinearMap.isClosedEmbedding_of_injective
     (f := (A l).toLinearMap) (LinearMap.ker_eq_bot.2 fun p q h => (hA l p).symm.trans (congrArg (· ∘ some) h))
-  obtain ⟨Q, D, mon, deg, D_one_pos, hQ, all⟩ := exists_monic_with_full_generic_fibres hτ (exists_unit_coeff l) (o := fun c => some (χ c))
+  obtain ⟨Q, D, mon, deg, D_one_pos, hQ, all⟩ := exists_monic_with_full_generic_fibres hτ (hAnalyticParam l) (o := fun c => some (χ c))
     (C := ‖LinearMap.toContinuousLinearMap l‖) (C' := C) (u := w)
     (fun c => (hχ c).elim fun p h => ⟨_, ⟨p, h.1, rfl⟩, h.2⟩)
     (fun p hp h => by
@@ -95,7 +95,7 @@ theorem exists_projection_with_hypersurfaces {κ τ γ E : Type} [Fintype κ] [F
       refine identity _ p hp ?_ q hq
       simp only [e]
       exact ((A l).continuous.continuousWithinAt.tendsto_nhdsWithin (Set.mapsTo_image _ _)).eventually h)
-    (depPrime l) (by rintro _ ⟨p, hp, rfl⟩; exact prop p hp)
+    (hExistsPoly l) (by rintro _ ⟨p, hp, rfl⟩; exact prop p hp)
     fun q h => free q (by rintro _ ⟨p, hp, rfl⟩; exact h (A l p) ⟨p, hp, rfl⟩)
   obtain ⟨G, hG⟩ := exists_homogeneous_equation_for_projection cone (l := l) prop mon D_one_pos (fun p hp => hQ (A l p) ⟨p, hp, rfl⟩) fun x hx =>
     (all x hx).imp fun s hs => ⟨hs.1, fun v hWitness => by

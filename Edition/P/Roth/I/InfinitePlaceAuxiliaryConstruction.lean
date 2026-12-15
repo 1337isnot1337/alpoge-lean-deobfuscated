@@ -268,13 +268,13 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   have fN : (N : ℝ) ≤ (N : ℝ) ^ 2 := by nlinarith
   have hNSqLeDNSq : (N : ℝ) ^ 2 ≤ d * (N : ℝ) ^ 2 := le_mul_of_one_le_left (sq_nonneg _) hdR
   have hN2 : (N : ℝ) ≤ 2 * d * N ^ 2 := by linarith
-  have hdNSqNonneg : 0 ≤ (d : ℝ) * N ^ 2 := by positivity
-  have hNLe6 : (N : ℝ) * (l + s) ≤ 2 * d * N ^ 2 * (l + s) := mul_le_mul_of_nonneg_right hN2 (by linarith)
+  have hDNSqNonneg : 0 ≤ (d : ℝ) * N ^ 2 := by positivity
+  have hNMulLe : (N : ℝ) * (l + s) ≤ 2 * d * N ^ 2 * (l + s) := mul_le_mul_of_nonneg_right hN2 (by linarith)
   have hlNLe : l * N ≤ l * (2 * d * N ^ 2) := mul_le_mul_of_nonneg_left hN2 hlNonneg
   have hFourDNSqLe : 4 * ((d : ℝ) * N ^ 2) ≤ (d : ℝ) * N ^ 2 * s := by
-    have := mul_le_mul_of_nonneg_left hFourLeS hdNSqNonneg
+    have := mul_le_mul_of_nonneg_left hFourLeS hDNSqNonneg
     linarith
-  have hDNSqLNonneg : 0 ≤ (d : ℝ) * N ^ 2 * l := mul_nonneg hdNSqNonneg hlNonneg
+  have hDNSqLNonneg : 0 ≤ (d : ℝ) * N ^ 2 * l := mul_nonneg hDNSqNonneg hlNonneg
   have hdNLeDNSq : (d : ℝ) * N ≤ d * N ^ 2 := mul_le_mul_of_nonneg_left fN (by linarith)
   have hNSNonneg : 0 ≤ (N : ℝ) * s := mul_nonneg hNPos.le (by linarith)
   have hA1 : 1 ≤ A := by rw [hAEq]; linarith
@@ -321,7 +321,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   obtain ⟨ε, hEpsDef⟩ : ∃ ε : Fin d → 𝓞 F, ε = fun ρ => if ρ ∈ Set.range num then epsilonChoice ρ else 0 :=
     ⟨_, rfl⟩
   have hEpsZeroOfNotMem : ∀ ρ, ρ ∉ Set.range num → ε ρ = 0 := fun ρ h => by rw [hEpsDef]; simp only [if_neg h]
-  have hLeOne : ∀ v : InfinitePlace F, |v (ε (num v) : F) - Real.exp (2 * A * J)| ≤ Real.exp (discriminantHeightBound F d) := fun v => by
+  have hEpsApprox : ∀ v : InfinitePlace F, |v (ε (num v) : F) - Real.exp (2 * A * J)| ≤ Real.exp (discriminantHeightBound F d) := fun v => by
     have h := hExistsEps (num v) v
     rw [if_pos rfl] at h
     rw [hEpsDef]
@@ -338,11 +338,11 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
       exact (Real.exp_pos _).le
   have hDiscLogLeTwoAJ : discriminantHeightBound F d + Real.log d + 2 ≤ 2 * A * J := by linarith
   have hEpsDiagLe : ∀ v : InfinitePlace F, v (ε (num v) : F) ≤ Real.exp (2 * A * J + 1) := fun v => by
-    have h := (abs_sub_le_iff.mp (hLeOne v)).1
+    have h := (abs_sub_le_iff.mp (hEpsApprox v)).1
     exact (by linarith : v (ε (num v) : F) ≤ Real.exp (2 * A * J) + Real.exp (discriminantHeightBound F d)).trans
       (exp_add_exp_le_exp_add_one2 (by linarith))
   have hExpLeEpsDiag : ∀ v : InfinitePlace F, Real.exp (2 * A * J - 1) ≤ v (ε (num v) : F) := fun v => by
-    have h := (abs_sub_le_iff.mp (hLeOne v)).2
+    have h := (abs_sub_le_iff.mp (hEpsApprox v)).2
     exact (exp_sub_one_le_exp_sub_exp (b := discriminantHeightBound F d) (by linarith)).trans (by linarith)
   have hEpsLe : ∀ ρ (v : InfinitePlace F), v (ε ρ : F) ≤ Real.exp (2 * A * J + 1) := fun ρ v => by
     by_cases h : num v = ρ
@@ -352,18 +352,18 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
     have h := (abs_sub_le_iff.mp (hθ v)).1
     exact (by linarith : v (θ : F) ≤ Real.exp ((A - localWeightAllowance q t (c v)) * J) + Real.exp (discriminantHeightBound F d)).trans
       (exp_add_exp_le_exp_add_one2 (by linarith [hJLeASubMulJ v]))
-  have hThetaLower2 : ∀ v : InfinitePlace F, Real.exp ((A - localWeightAllowance q t (c v)) * J - 1) ≤ v (θ : F) := fun v => by
+  have hThetaLower : ∀ v : InfinitePlace F, Real.exp ((A - localWeightAllowance q t (c v)) * J - 1) ≤ v (θ : F) := fun v => by
     have h := (abs_sub_le_iff.mp (hθ v)).2
     exact (exp_sub_one_le_exp_sub_exp (b := discriminantHeightBound F d) (by linarith [hJLeASubMulJ v])).trans (by linarith)
   have hBEntryLe : ∀ (v : InfinitePlace F) f i j, v (B f i j : F) ≤ matrixFamilyHouse B :=
     fun v f i j => (infinitePlace_le_house _ v).trans (house_entry_le_matrix_family_house B f i j)
-  have hAction4 : ∀ f i b, ((∑ k, B f i k * y b k : 𝓞 F) : F) = blockMatrixRow B f i (fun j => ((y b j : 𝓞 F) : F)) := by
+  have hSumCast : ∀ f i b, ((∑ k, B f i k * y b k : 𝓞 F) : F) = blockMatrixRow B f i (fun j => ((y b j : 𝓞 F) : F)) := by
     intro f i b
     simp only [blockMatrixRow, RingOfIntegers.coe_eq_algebraMap, map_sum, map_mul]
   have hyv : ∀ (v : InfinitePlace F) b j, v (y b j : F) ≤ Real.exp (J + Y) := fun v b j => by
     have h := infinite_place_coord_le_of_mul_vec_le_exp hd v (B (fI v)) (hB (fI v)) hOneLeH (fun v' => hBEntryLe v' (fI v)) (y b)
       (R := J) (fun i => by
-        rw [hAction4]
+        rw [hSumCast]
         have := mul_le_mul_of_nonneg_right (hc1 v i) hJNonneg
         exact (hL v i b).trans (Real.exp_le_exp.mpr (by linarith))) j
     rw [← hPDef2] at h
@@ -376,9 +376,9 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Real.exp_add (2 * A * J + 1),
           Real.exp_log (by linarith)]
         ring
-  have hSumLower2 : ∀ v : InfinitePlace F, Real.exp (2 * A * J - 2) ≤ v ((∑ ρ, ε ρ : 𝓞 F) : F) := fun v => by
+  have hSumLower : ∀ v : InfinitePlace F, Real.exp (2 * A * J - 2) ≤ v ((∑ ρ, ε ρ : 𝓞 F) : F) := fun v => by
     rw [coe_sum_ring_of_integers, ← Finset.add_sum_erase _ _ (Finset.mem_univ (num v))]
-    have hRest : v (∑ ρ ∈ Finset.univ.erase (num v), (ε ρ : F)) ≤ Real.exp (discriminantHeightBound F d + Real.log d) := by
+    have hRestBound : v (∑ ρ ∈ Finset.univ.erase (num v), (ε ρ : F)) ≤ Real.exp (discriminantHeightBound F d + Real.log d) := by
       calc v (∑ ρ ∈ Finset.univ.erase (num v), (ε ρ : F))
           ≤ ∑ ρ ∈ Finset.univ.erase (num v), v (ε ρ : F) := v.1.sum_le _ _
         _ ≤ ∑ placeIndex ∈ Finset.univ.erase (num v), Real.exp (discriminantHeightBound F d) :=
@@ -398,10 +398,10 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
 
   have hProdPlaceEq : ∀ v : InfinitePlace F, v (((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ : 𝓞 F) : F) =
       v ((∑ ρ, ε ρ : 𝓞 F) : F) ^ approxDenominator N q d t * v (θ : F) := fun v => infinite_place_coe_pow_mul v _ _ _
-  have hPos11 : ∀ v : InfinitePlace F, 0 < v (((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ : 𝓞 F) : F) := fun v => by
+  have hProdPos : ∀ v : InfinitePlace F, 0 < v (((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ : 𝓞 F) : F) := fun v => by
     rw [hProdPlaceEq]
-    exact mul_pos (pow_pos ((Real.exp_pos _).trans_le (hSumLower2 v)) _)
-      ((Real.exp_pos _).trans_le (hThetaLower2 v))
+    exact mul_pos (pow_pos ((Real.exp_pos _).trans_le (hSumLower v)) _)
+      ((Real.exp_pos _).trans_le (hThetaLower v))
   refine ⟨num, ε, θ, ⟨num.injective, hEpsZeroOfNotMem, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   ·
     intro b i
@@ -417,7 +417,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   ·
     intro w i b
     refine log_house_le_of_forall_infinite_place_le_exp (mul_nonneg (by linarith [hTwoLeTwoAAdd w i]) hJNonneg) fun v => ?_
-    rw [infinite_place_coe_mul, hAction4]
+    rw [infinite_place_coe_mul, hSumCast]
     by_cases hWitness : v = w
     · subst hWitness
       calc v (ε (num v) : F) * v (blockMatrixRow B (fI v) i fun j => ((y b j : 𝓞 F) : F))
@@ -467,7 +467,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   ·
     intro h0
     obtain ⟨v⟩ := (inferInstance : Nonempty (InfinitePlace F))
-    have hpos := hPos11 v
+    have hpos := hProdPos v
     rw [h0] at hpos
     simp at hpos
 
@@ -477,13 +477,13 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
       rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int, Rat.cast_abs, Rat.cast_intCast]
     have hLogProdLower : ∀ v : InfinitePlace F, (2 * A * J - 2) * e + ((A - localWeightAllowance q t (c v)) * J - 1) ≤
         Real.log (v (((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ : 𝓞 F) : F)) := fun v => by
-      have hs0 := (Real.exp_pos _).trans_le (hSumLower2 v)
-      have hThetaPos := (Real.exp_pos _).trans_le (hThetaLower2 v)
+      have hs0 := (Real.exp_pos _).trans_le (hSumLower v)
+      have hThetaPos := (Real.exp_pos _).trans_le (hThetaLower v)
       rw [hProdPlaceEq, Real.log_mul (pow_pos hs0 _).ne' hThetaPos.ne', Real.log_pow, ← he]
       have h1 : 2 * A * J - 2 ≤ Real.log (v ((∑ ρ, ε ρ : 𝓞 F) : F)) :=
-        (Real.le_log_iff_exp_le hs0).mpr (hSumLower2 v)
+        (Real.le_log_iff_exp_le hs0).mpr (hSumLower v)
       have h2 : (A - localWeightAllowance q t (c v)) * J - 1 ≤ Real.log (v (θ : F)) :=
-        (Real.le_log_iff_exp_le hThetaPos).mpr (hThetaLower2 v)
+        (Real.le_log_iff_exp_le hThetaPos).mpr (hThetaLower v)
       have h3 := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ e)
       linarith
     have hSumMultEqD : (∑ v : InfinitePlace F, (v.mult : ℝ)) = d := by
@@ -500,7 +500,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
       have := mul_le_mul_of_nonneg_left hZ2 (by linarith : (0 : ℝ) ≤ 2 * e)
       linarith
     have hdTwoEAddOneLe : (d : ℝ) * (2 * e + 1) ≤ d * J := mul_le_mul_of_nonneg_left hTwoEAddOneLeJ (by linarith)
-    rw [hnorm, Real.log_prod (fun v _ => (pow_pos (hPos11 v) _).ne')]
+    rw [hnorm, Real.log_prod (fun v _ => (pow_pos (hProdPos v) _).ne')]
     simp only [Real.log_pow]
     calc _ ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * ((2 * A * J - 2) * e + ((A - localWeightAllowance q t (c v)) * J - 1)) := by
           rw [hsplit, hSumMultEqD]; linarith

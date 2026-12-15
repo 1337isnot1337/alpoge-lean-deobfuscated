@@ -22,9 +22,9 @@ private theorem algOfSize_mono41 {τ K : Type} [CommRing K] {y : τ → K} {x : 
 private theorem algOfSize_var2 {τ K : Type} [CommRing K] (y : τ → K) (i : τ) {g : ℕ} (hg : 1 ≤ g) :
     AlgOfSize2 g y (y i) := by
   classical
-  have hNonzero : (MvPolynomial.X none - MvPolynomial.X (some i) : MvPolynomial (Option τ) ℤ) ≠ 0 :=
+  have hDiffNe : (MvPolynomial.X none - MvPolynomial.X (some i) : MvPolynomial (Option τ) ℤ) ≠ 0 :=
     sub_ne_zero.mpr fun h => Option.some_ne_none i (MvPolynomial.X_injective h).symm
-  have hdeg : (MvPolynomial.X none - MvPolynomial.X (some i) : MvPolynomial (Option τ) ℤ).totalDegree ≤ g :=
+  have hDiffDeg : (MvPolynomial.X none - MvPolynomial.X (some i) : MvPolynomial (Option τ) ℤ).totalDegree ≤ g :=
     (MvPolynomial.totalDegree_sub _ _).trans (by
       rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_X, max_self]
       exact hg)
@@ -41,18 +41,18 @@ private theorem algOfSize_var2 {τ K : Type} [CommRing K] (y : τ → K) (i : τ
           Finset.sum_le_sum fun a _ => hcoeff a
       _ ≤ 2 ^ 1 := by rw [Finset.sum_const, smul_eq_mul, mul_one]; exact hcard
       _ ≤ 2 ^ g := Nat.pow_le_pow_right two_pos hg
-  have hRealization : MvPolynomial.aeval (fun o : Option τ => o.elim (y i) y)
+  have hAevalEq : MvPolynomial.aeval (fun o : Option τ => o.elim (y i) y)
       (MvPolynomial.X none - MvPolynomial.X (some i) : MvPolynomial (Option τ) ℤ) = 0 := by
     rw [map_sub, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
     exact sub_self _
   unfold AlgOfSize2 Exceptional2 Bounded2
-  exact ⟨_, hNonzero, ⟨hdeg, hsum⟩, hRealization⟩
+  exact ⟨_, hDiffNe, ⟨hDiffDeg, hsum⟩, hAevalEq⟩
 
 private theorem integralModel_mono {E : IndependentParameterField} {O : ValuationSubring E.K} {L L' : Set E.K} {g g' : ℕ} {ι : Type}
     {ξ : ι → E.K} {R : Subalgebra ℚ E.K} (h : IntegralDerivationModel E O L g ξ R) (hL : L' ⊆ L) (hg : g' ≤ g) :
     IntegralDerivationModel E O L' g' ξ R :=
-  ⟨h.1, h.2.1, fun s hs hAtomCount2 hO => h.2.2.1 s (hL hs) (algOfSize_mono41 hAtomCount2 hg) hO, fun D hD =>
-    ⟨(h.2.2.2 D hD).1, fun s hs hAtomCount2 => (h.2.2.2 D hD).2 s (hL hs) (algOfSize_mono41 hAtomCount2 hg)⟩⟩
+  ⟨h.1, h.2.1, fun s hs hBound119 hO => h.2.2.1 s (hL hs) (algOfSize_mono41 hBound119 hg) hO, fun D hD =>
+    ⟨(h.2.2.2 D hD).1, fun s hs hBound119 => (h.2.2.2 D hD).2 s (hL hs) (algOfSize_mono41 hBound119 hg)⟩⟩
 
 private theorem integralModel_bot {E : IndependentParameterField} {O : ValuationSubring E.K} (hq : ∀ q : ℚ, (q : E.K) ∈ O) {L : Set E.K}
     (hL : L ⊆ (⊥ : Subalgebra ℚ E.K)) (g : ℕ) {ι : Type} (ξ : ι → E.K) : IntegralDerivationModel E O L g ξ ⊥ := by
@@ -100,12 +100,12 @@ private theorem two_mul_le_apply2 {G : ℕ → ℕ} (h : Good G) (b : ℕ) : 2 *
     _ ≤ G b := h.2 b
 
 theorem transcendence_basis_model_exists : BasisModelConstruction := by
-  intro G G' hIndexJ _ hA hS E _ O g hq hy hcard
+  intro G G' hGG _ hA hS E _ O g hq hy hcard
   classical
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card E.τ = n := ⟨_, rfl⟩
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => (by omega : b ≤ 2 * b).trans (two_mul_le_apply2 hIndexJ.1 b)
-  have hmono : Monotone fun m => G^[m] g := fun _ _ h => Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility h g
-  have hControl4 : ∀ m, g ≤ G^[m] g := fun m => Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility m g
+  have hIdLe : id ≤ G := fun b => (by omega : b ≤ 2 * b).trans (two_mul_le_apply2 hGG.1 b)
+  have hmono : Monotone fun m => G^[m] g := fun _ _ h => Function.monotone_iterate_of_id_le hIdLe h g
+  have hIterGe : ∀ m, g ≤ G^[m] g := fun m => Function.id_le_iterate_of_id_le hIdLe m g
   have hP : ∀ s : Finset E.τ, ∃ (ι : Type) (_ : Finite ι) (ξ : ι → E.K) (R : Subalgebra ℚ E.K),
       AlgebraicIndependent ℚ ξ ∧ (∀ j, IsAlgebraic (Algebra.adjoin ℚ (E.y '' s)) (ξ j)) ∧
       (∀ i ∈ s, IsAlgebraic (Algebra.adjoin ℚ (Set.range ξ)) (E.y i)) ∧
@@ -115,19 +115,19 @@ theorem transcendence_basis_model_exists : BasisModelConstruction := by
     induction s using Finset.induction_on with
     | empty =>
       obtain ⟨R, hR⟩ := hA E O (G^[2 * n] g) (Fin 0) (Fin 0) Fin.elim0 Fin.elim0 ⊥ hq
-        ⟨hcard.trans (hControl4 _), by simp, fun l => l.elim0⟩ (integralModel_bot hq (gen_fin_zero_le_bot _) _ _)
+        ⟨hcard.trans (hIterGe _), by simp, fun l => l.elim0⟩ (integralModel_bot hq (gen_fin_zero_le_bot _) _ _)
       rw [algebraic_gen_eq_adjoin_range _ (E.y '' ((∅ : Finset E.τ) : Set E.τ)) (by simp)] at hR
       refine ⟨Fin 0, inferInstance, Fin.elim0, R, algebraicIndependent_empty_type, fun j => j.elim0,
         by simp, fun j => j.elim0, ?_⟩
       rw [Finset.card_empty, Nat.sub_zero]
       exact hR
     | insert a s ha ih =>
-      obtain ⟨ι, _, ξ, R, hind, hξ, hyEq5, hAtomCount2, hR⟩ := ih
+      obtain ⟨ι, _, ξ, R, hind, hξ, hyEq5, hBound119, hR⟩ := ih
       have hcs : (insert a s).card = s.card + 1 := Finset.card_insert_of_notMem ha
       have hle : (insert a s).card ≤ n := hn ▸ Finset.card_le_univ _
       obtain ⟨k, hk⟩ : ∃ k, n - (insert a s).card = k := ⟨_, rfl⟩
       have hk' : n - s.card = k + 1 := by omega
-      have hUpper13 : k + 1 ≤ n := by omega
+      have hkLt : k + 1 ≤ n := by omega
       have hg1 : 1 ≤ g := by omega
       rw [hk'] at hR
       have e2 : G^[2 * (k + 1)] g = G (G^[2 * k + 1] g) := by
@@ -141,7 +141,7 @@ theorem transcendence_basis_model_exists : BasisModelConstruction := by
         ext x
         simp [c, Option.exists]
         exact or_congr_left eq_comm
-      have hFrameCond : ∀ m, g ≤ m → E.StructuralData m c := by
+      have hAbove : ∀ m, g ≤ m → E.StructuralData m c := by
         intro m hm
         refine ⟨hcard.trans hm, ?_, fun l => ?_⟩
         · simp only [Fintype.card_option, Fintype.card_coe]
@@ -149,18 +149,18 @@ theorem transcendence_basis_model_exists : BasisModelConstruction := by
         · cases l with
           | none => exact algOfSize_var2 E.y a (hg1.trans hm)
           | some i => exact algOfSize_var2 E.y i (hg1.trans hm)
-      have hPowAux4 : Transcendental (Algebra.adjoin ℚ (E.y '' (s : Set E.τ))) (E.y a) :=
+      have hTrans : Transcendental (Algebra.adjoin ℚ (E.y '' (s : Set E.τ))) (E.y a) :=
         E.indep.transcendental_adjoin (by simpa using ha)
-      have hStepError : Transcendental (gen (c ∘ some)) (c none) := by
+      have hTransGen : Transcendental (gen (c ∘ some)) (c none) := by
         have : Transcendental (Algebra.adjoin ℚ (Set.range (c ∘ some))) (c none) := by
           rw [hrs]
-          exact hPowAux4
+          exact hTrans
         exact IntermediateField.transcendental_adjoin_iff.mpr this
       have hR1 : IntegralDerivationModel E O {x | IsAlgebraic (gen (c ∘ some)) x} (G (G^[2 * k + 1] g)) ξ R := by
         rw [algebraic_gen_eq_adjoin_range _ _ hrs, ← e2]
         exact hR
-      obtain ⟨α, R', hα, hAlgAlpha, hR'⟩ := hS E O (G^[2 * k + 1] g) s ι c ξ R hq (hFrameCond _ (hControl4 _)) hStepError hR1
-      obtain ⟨R'', hR''⟩ := hA E O (G^[2 * k] g) (Option s) (Option ι) c _ R' hq (hFrameCond _ (hControl4 _))
+      obtain ⟨α, R', hα, hAlgAlpha, hR'⟩ := hS E O (G^[2 * k + 1] g) s ι c ξ R hq (hAbove _ (hIterGe _)) hTransGen hR1
+      obtain ⟨R'', hR''⟩ := hA E O (G^[2 * k] g) (Option s) (Option ι) c _ R' hq (hAbove _ (hIterGe _))
         (by rw [← e1]; exact hR')
       have hα' : IsAlgebraic (Algebra.adjoin ℚ (E.y '' (s : Set E.τ))) α := by
         rw [← hrs]
@@ -171,13 +171,13 @@ theorem transcendence_basis_model_exists : BasisModelConstruction := by
       have hsub : E.y '' (s : Set E.τ) ⊆ E.y '' ((insert a s : Finset E.τ) : Set E.τ) :=
         Set.image_mono (Finset.coe_subset.mpr (Finset.subset_insert a s))
       have hya : E.y a ∈ E.y '' ((insert a s : Finset E.τ) : Set E.τ) := ⟨a, by simp, rfl⟩
-      have hAdd2 : ∀ T : Set E.K, E.y a - α ∈ T → α ∈ T → E.y a ∈ Algebra.adjoin ℚ T := fun T h1 h2 => by
+      have hAdjoinMem : ∀ T : Set E.K, E.y a - α ∈ T → α ∈ T → E.y a ∈ Algebra.adjoin ℚ T := fun T h1 h2 => by
         simpa using add_mem (Algebra.subset_adjoin h1) (Algebra.subset_adjoin h2)
       refine ⟨Option ι, inferInstance, fun o => o.elim (E.y a - α) ξ, R'', ?_, ?_, ?_, ?_, ?_⟩
-      · refine AlgebraicIndependent.option_iff.mpr ⟨hind, fun halg => hPowAux4 ?_⟩
+      · refine AlgebraicIndependent.option_iff.mpr ⟨hind, fun halg => hTrans ?_⟩
         have h1 : IsAlgebraic (Algebra.adjoin ℚ (E.y '' (s : Set E.τ))) (E.y a - α) :=
           isAlgebraic_trans_adjoin (by rintro _ ⟨j, rfl⟩; exact hξ j) halg
-        refine isAlgebraic_trans_adjoin (S := {E.y a - α, α}) ?_ (isAlgebraic_of_mem_adjoin (hAdd2 _ (by simp) (by simp)))
+        refine isAlgebraic_trans_adjoin (S := {E.y a - α, α}) ?_ (isAlgebraic_of_mem_adjoin (hAdjoinMem _ (by simp) (by simp)))
         rintro x (rfl | rfl)
         · exact h1
         · exact hα'
@@ -197,27 +197,27 @@ theorem transcendence_basis_model_exists : BasisModelConstruction := by
         intro i hi
         rcases Finset.mem_insert.mp hi with h | hi
         · rw [h]
-          refine isAlgebraic_trans_adjoin (S := {E.y a - α, α}) ?_ (isAlgebraic_of_mem_adjoin (hAdd2 _ (by simp) (by simp)))
+          refine isAlgebraic_trans_adjoin (S := {E.y a - α, α}) ?_ (isAlgebraic_of_mem_adjoin (hAdjoinMem _ (by simp) (by simp)))
           rintro x (rfl | rfl)
           · exact isAlgebraic_of_mem_adjoin (Algebra.subset_adjoin ⟨none, rfl⟩)
           · exact hAlgRange
         · exact hs' i hi
       · rintro (_ | j)
         · exact algOfSize_mono41 hAlgSub (hmono (by omega))
-        · exact hAtomCount2 j
+        · exact hBound119 j
       · rw [hk, ← algebraic_gen_eq_adjoin_range c _ hrc]
         exact hR''
-  obtain ⟨ι, hι, ξ, R, hind, -, hyEq5, hAtomCount2, hR⟩ := hP Finset.univ
+  obtain ⟨ι, hι, ξ, R, hind, -, hyEq5, hBound119, hR⟩ := hP Finset.univ
   have hbound : G^[2 * n] g ≤ G' g := by
-    have hj := hIndexJ.2 g
+    have hj := hGG.2 g
     rw [Function.iterate_one] at hj
     refine (hmono ?_).trans hj
-    calc 2 * n ≤ G g := (by omega : 2 * n ≤ 2 * g).trans (two_mul_le_apply2 hIndexJ.1 g)
+    calc 2 * n ≤ G g := (by omega : 2 * n ≤ 2 * g).trans (two_mul_le_apply2 hGG.1 g)
       _ = G^[1] g := rfl
       _ ≤ G^[99] g := hmono (by norm_num)
-  have hZeroTerm : n - (Finset.univ : Finset E.τ).card = 0 := by simp [Finset.card_univ, hn]
-  rw [hZeroTerm, mul_zero, Function.iterate_zero, id] at hR
-  refine ⟨ι, hι, ξ, R, ?_, fun j => algOfSize_mono41 (hAtomCount2 j) hbound, integralModel_mono hR (fun x _ => ?_) le_rfl⟩
+  have hCardZero : n - (Finset.univ : Finset E.τ).card = 0 := by simp [Finset.card_univ, hn]
+  rw [hCardZero, mul_zero, Function.iterate_zero, id] at hR
+  refine ⟨ι, hι, ξ, R, ?_, fun j => algOfSize_mono41 (hBound119 j) hbound, integralModel_mono hR (fun x _ => ?_) le_rfl⟩
   · refine isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic.mpr ⟨hind, ⟨fun x => ?_⟩⟩
     refine isAlgebraic_trans_adjoin (S := Set.range E.y) ?_ (hy.isAlgebraic.isAlgebraic x)
     rintro _ ⟨i, rfl⟩

@@ -80,41 +80,41 @@ theorem exists_approx_mem_cover (hf : Transcendental K f) (E : Submodule K L) [F
     ∃ u ∈ E, ∀ V ∈ residualTranscendenceLocus W f, b - u ∈ V.V := by
   by_cases hb : b ∈ E
   · exact ⟨b, hb, fun V _ => by simp⟩
-  obtain ⟨l, relativeMass, hl⟩ := E.exists_dual_map_eq_bot_of_notMem hb inferInstance
+  obtain ⟨l, hLSpec, hl⟩ := E.exists_dual_map_eq_bot_of_notMem hb inferInstance
   have hl : ∀ u ∈ E, l u = 0 := fun u hu => hl.le ⟨u, hu, rfl⟩
   obtain ⟨e, -, sp, ind, he⟩ := h.lattice K L W hW f hf (E ⊔ K ∙ b) inferInstance
-  have hMeetEq := fun i => (he (e i)).1 ⟨Pi.single i 1, fun j => by
+  have hBasisMem := fun i => (he (e i)).1 ⟨Pi.single i 1, fun j => by
     rw [Pi.single_apply]; split_ifs; exacts [one_mem _, zero_mem _], by simp [Pi.single_apply]⟩
   have : ∃ j, l (e j) ≠ 0 := by
     by_contra! z
     have : Submodule.span K (Set.range e) ≤ LinearMap.ker l := Submodule.span_le.2 (by rintro _ ⟨j, rfl⟩; exact z j)
-    exact relativeMass (this (sp.ge (Submodule.mem_sup_right (Submodule.mem_span_singleton_self b))))
+    exact hLSpec (this (sp.ge (Submodule.mem_sup_right (Submodule.mem_span_singleton_self b))))
   obtain ⟨j, hj⟩ := this
   obtain ⟨i, -, top⟩ := Finset.univ.exists_max_image (fun i => W.valuation (l (e i))) ⟨j, Finset.mem_univ j⟩
   have i0 : W.valuation (l (e i)) ≠ 0 := fun z => hj (by simpa [z] using top j (Finset.mem_univ j))
-  obtain ⟨u, hu, _, hc, eq⟩ := Submodule.mem_sup.1 (hMeetEq i).1
+  obtain ⟨u, hu, _, hc, eq⟩ := Submodule.mem_sup.1 (hBasisMem i).1
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hc
   have c0 : c ≠ 0 := fun z => i0 (by simp [← eq, z, hl u hu])
   have m : -(c⁻¹ • u) ∈ E := E.neg_mem (E.smul_mem _ hu)
   have eq' : c • (b - -(c⁻¹ • u)) = e i := by rw [← eq, sub_neg_eq_add, smul_add, smul_inv_smul₀ c0, add_comm]
   rcases lt_or_ge (W.valuation c) 1 with lt | ge
-  · obtain ⟨u', hu', r⟩ := H c _ m lt (eq' ▸ (hMeetEq i).2)
+  · obtain ⟨u', hu', r⟩ := H c _ m lt (eq' ▸ (hBasisMem i).2)
     rw [eq'] at r
-    obtain ⟨a, ha, hFactorEq2⟩ := (he (e i - u')).2 ⟨sub_mem (hMeetEq i).1 (Submodule.mem_sup_left hu'),
-      fun V hSetCond => sub_mem ((hMeetEq i).2 V hSetCond) (r V hSetCond).1⟩
+    obtain ⟨a, ha, hAEq⟩ := (he (e i - u')).2 ⟨sub_mem (hBasisMem i).1 (Submodule.mem_sup_left hu'),
+      fun V hVMem10 => sub_mem ((hBasisMem i).2 V hVMem10) (r V hVMem10).1⟩
     have z := Fintype.linearIndependent_iff.1 ind (fun j => residue W ⟨a j, ha j⟩) (funext fun V => by
-      have := residue_sum_smul V.1 Finset.univ (fun j => ⟨a j, ha j⟩) fun j => (hMeetEq j).2 _ V.2
-      rw [← hFactorEq2, V.1.reduce_sub5 ((hMeetEq i).2 _ V.2) (r _ V.2).1, (r _ V.2).2, sub_self] at this
+      have := residue_sum_smul V.1 Finset.univ (fun j => ⟨a j, ha j⟩) fun j => (hBasisMem j).2 _ V.2
+      rw [← hAEq, V.1.reduce_sub5 ((hBasisMem i).2 _ V.2) (r _ V.2).1, (r _ V.2).2, sub_self] at this
       simpa using this.symm)
-    have := congrArg l hFactorEq2
+    have := congrArg l hAEq
     rw [map_sub, hl u' hu', sub_zero, map_sum] at this
     refine absurd (congrArg W.valuation this) (ne_of_gt (W.valuation.map_sum_lt i0 fun j _ => ?_))
     have lt := (W.valuation_lt_one_iff _).1 ((residue_eq_zero_iff _).1 (z j))
     rw [map_smul, smul_eq_mul, map_mul]
     exact (mul_le_mul' le_rfl (top j (Finset.mem_univ j))).trans_lt (mul_lt_of_lt_one_left (zero_lt_iff.2 i0) lt)
-  · refine ⟨_, m, fun V hSetCond => ?_⟩
+  · refine ⟨_, m, fun V hVMem10 => ?_⟩
     rw [(eq_inv_smul_iff₀ c0).2 eq', Algebra.smul_def]
-    refine mul_mem ((V.above _).2 ((W.valuation_le_one_iff _).1 ?_)) ((hMeetEq i).2 V hSetCond)
+    refine mul_mem ((V.above _).2 ((W.valuation_le_one_iff _).1 ?_)) ((hBasisMem i).2 V hVMem10)
     rw [map_inv₀]; exact inv_le_one_of_one_le₀ ge
 
 theorem compatible_of_pole_twist {c c' : Preliminaries5 W f} (ht : ∀ O, c'.t O = c.t O * if f ∈ O then 1 else f)
@@ -152,26 +152,26 @@ theorem degree3 (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLo
   omega
 
 theorem exists_power_series_correction (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) {x : L}
-    (hx : x ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) (hMax2 : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
+    (hx : x ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) (hInCover : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
     ∃ b ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, b ∈ V.V := by
   have hfNeZero3 : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
-  obtain ⟨sec, ⟨p, pt, hSizeBound17, pE⟩, add⟩ := h.sections K L W hW f ν.tr
+  obtain ⟨sec, ⟨p, pt, hpProp2, pE⟩, add⟩ := h.sections K L W hW f ν.tr
   obtain ⟨c', ht, hD, hE⟩ := add c p 1
-  simp only [one_smul, zpow_one, pt, hSizeBound17] at ht hD hE
+  simp only [one_smul, zpow_one, pt, hpProp2] at ht hD hE
   obtain ⟨b, hb, ha⟩ := split h.hCombination4 hfNeZero3 (degree3 h hW ν c hc) hx
   have m₁ : ∀ u ∈ combinedStageValue c.D, b - u ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu =>
     sub_mem hb (divisor_space_mono (le_add_of_nonneg_right (negPart_nonneg _)) hu)
   have m₂ : ∀ u ∈ combinedStageValue c.D, x - f * (b - u) ∈ combinedStageValue (c.D + (principalDivisorOfFunction K f)⁻) := fun u hu => by
     convert add_mem ha (mul_mem_combinedStageValue hu (mem_riemannRoch_negPart hfNeZero3)) using 1; ring
   obtain ⟨u, hu, r⟩ := exists_approx_mem_cover h hW ν.tr (combinedStageValue c.D) b fun l u hu lt r => by
-    have zero_add_shift_eq_mixed_add_zero : ∀ V : ResidualTranscendentalValuation L W, algebraMap K L l ∈ V.V := fun V => (V.above l).2 ((W.valuation_le_one_iff _).1 lt.le)
-    refine h.lift K L W hW f m Q ν c ∅ (by simp) (by simp) (fun V hSetCond _ => hc V hSetCond) _
-      (compatible_of_pole_twist h hW ht (fun V hSetCond => pE V hSetCond ▸ hE V) (fun V hSetCond => ?_)
+    have hLMem : ∀ V : ResidualTranscendentalValuation L W, algebraMap K L l ∈ V.V := fun V => (V.above l).2 ((W.valuation_le_one_iff _).1 lt.le)
+    refine h.lift K L W hW f m Q ν c ∅ (by simp) (by simp) (fun V hVMem10 _ => hc V hVMem10) _
+      (compatible_of_pole_twist h hW ht (fun V hVMem10 => pE V hVMem10 ▸ hE V) (fun V hVMem10 => ?_)
         ((sec c').2 _ (hD ▸ Submodule.smul_mem _ l (m₁ u hu)) r).2
-        ((sec c').2 (f * l • (b - u) - algebraMap K L l * x) ?_ fun V hSetCond =>
-          sub_mem (mul_mem hSetCond.1 (r V hSetCond)) (mul_mem (zero_add_shift_eq_mixed_add_zero V) (hMax2 V hSetCond))).2)
-    · rw [V.reduce_sub5 (mul_mem hSetCond.1 (r V hSetCond)) (mul_mem (zero_add_shift_eq_mixed_add_zero V) (hMax2 V hSetCond)), V.residue_mul2 hSetCond.1 (r V hSetCond),
-        V.residue_mul2 (zero_add_shift_eq_mixed_add_zero V) (hMax2 V hSetCond), V.reduce_algebraMap3 ⟨l, (V.above l).1 (zero_add_shift_eq_mixed_add_zero V)⟩,
+        ((sec c').2 (f * l • (b - u) - algebraMap K L l * x) ?_ fun V hVMem10 =>
+          sub_mem (mul_mem hVMem10.1 (r V hVMem10)) (mul_mem (hLMem V) (hInCover V hVMem10))).2)
+    · rw [V.reduce_sub5 (mul_mem hVMem10.1 (r V hVMem10)) (mul_mem (hLMem V) (hInCover V hVMem10)), V.residue_mul2 hVMem10.1 (r V hVMem10),
+        V.residue_mul2 (hLMem V) (hInCover V hVMem10), V.reduce_algebraMap3 ⟨l, (V.above l).1 (hLMem V)⟩,
         (residue_eq_zero_iff _).2 ((W.valuation_lt_one_iff _).2 lt), map_zero, zero_mul, sub_zero]
     · rw [hD]
       convert Submodule.smul_mem _ (-l) (m₂ u hu) using 1
@@ -185,24 +185,24 @@ theorem generation_of_integral_splitting (h : HypSupportPoint) : IntegralClosure
   intro K L _ _ _ _ _ _ W hW f m Q ν hd x hx
   have hfNeZero3 : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
   obtain ⟨-, -, -, top, cl, -⟩ := h.closure K L W hW f ν.tr
-  obtain ⟨hx', hMax2⟩ := (cl x).1 hx
+  obtain ⟨hx', hInCover⟩ := (cl x).1 hx
   obtain ⟨n, hn⟩ := bound hfNeZero3 ((top x).1 hx')
   have pos : 0 ≤ (principalDivisorOfFunction K f)⁻ := negPart_nonneg _
   replace hn : x ∈ combinedStageValue ((n + 2) • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (nsmul_le_nsmul_left pos (by omega)) hn
   clear hx hx'
-  obtain ⟨-, ⟨p, -, hSizeBound17, pE⟩, add⟩ := h.sections K L W hW f ν.tr
+  obtain ⟨-, ⟨p, -, hpProp2, pE⟩, add⟩ := h.sections K L W hW f ν.tr
   induction n generalizing x with
-  | zero => exact mem_gen_of_mem ⟨hn, hMax2⟩
+  | zero => exact mem_gen_of_mem ⟨hn, hInCover⟩
   | succ n ih =>
     obtain ⟨c, -, hD, hE⟩ := add p p n
-    have e : c.D + (principalDivisorOfFunction K f)⁻ = (n + 2) • (principalDivisorOfFunction K f)⁻ := by rw [hD, hSizeBound17, natCast_zsmul, add_smul, two_smul]; abel
-    obtain ⟨b, hb, ha, hMeasB⟩ := exists_power_series_correction h hW ν c (fun V hSetCond => by
-      rw [hE, pE V hSetCond, map_add]
-      exact le_add_of_le_of_nonneg (hd V hSetCond) (DivisorTheory.degree_nonneg2 (smul_nonneg (by simp) (negPart_nonneg _))))
-      (by rw [e, ← succ_nsmul]; exact hn) hMax2
+    have e : c.D + (principalDivisorOfFunction K f)⁻ = (n + 2) • (principalDivisorOfFunction K f)⁻ := by rw [hD, hpProp2, natCast_zsmul, add_smul, two_smul]; abel
+    obtain ⟨b, hb, ha, hBSpec⟩ := exists_power_series_correction h hW ν c (fun V hVMem10 => by
+      rw [hE, pE V hVMem10, map_add]
+      exact le_add_of_le_of_nonneg (hd V hVMem10) (DivisorTheory.degree_nonneg2 (smul_nonneg (by simp) (negPart_nonneg _))))
+      (by rw [e, ← succ_nsmul]; exact hn) hInCover
     rw [e] at ha hb
-    have nf : f ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (by rw [two_smul]; exact le_add_of_nonneg_right pos) (mem_riemannRoch_negPart hfNeZero3)
-    simpa using add_mem (ih (fun V hSetCond => sub_mem (hMax2 V hSetCond) (mul_mem hSetCond.1 (hMeasB V hSetCond))) ha)
-      (mul_mem (mem_gen_of_mem (x := f) (by exact ⟨nf, fun V hSetCond => hSetCond.1⟩)) (ih hMeasB hb))
+    have hFMem : f ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) := divisor_space_mono (by rw [two_smul]; exact le_add_of_nonneg_right pos) (mem_riemannRoch_negPart hfNeZero3)
+    simpa using add_mem (ih (fun V hVMem10 => sub_mem (hInCover V hVMem10) (mul_mem hVMem10.1 (hBSpec V hVMem10))) ha)
+      (mul_mem (mem_gen_of_mem (x := f) (by exact ⟨hFMem, fun V hVMem10 => hVMem10.1⟩)) (ih hBSpec hb))
 
 end ArithmeticCore.Pipeline

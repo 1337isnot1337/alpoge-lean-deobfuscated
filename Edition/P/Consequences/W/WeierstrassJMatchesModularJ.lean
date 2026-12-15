@@ -28,13 +28,13 @@ theorem j_invariant_eq_of_lattice_eq_scaled {W : WeierstrassCurve ℂ} {L : Peri
     have := h₂.symm.trans (hg₂.trans (scaled_lattice_g2_eq_eisenstein τ μ hμ))
     field_simp at this ⊢
     linear_combination this
-  have hC6 : W.c₆ = (2 * (Real.pi : ℂ)) ^ 6 * ModularForm.E₆ τ / μ ^ 6 := by
+  have hC6Eq : W.c₆ = (2 * (Real.pi : ℂ)) ^ 6 * ModularForm.E₆ τ / μ ^ 6 := by
     have := h₃.symm.trans (hg₃.trans (scaled_lattice_g3_eq_eisenstein τ μ hμ))
     field_simp at this ⊢
     linear_combination this
   have hΔ : W.Δ = (2 * (Real.pi : ℂ)) ^ 12 * ModularForm.discriminant τ / μ ^ 12 := by
     apply mul_left_cancel₀ (by norm_num : (1728 : ℂ) ≠ 0)
-    rw [W.c_relation, hc₄, hC6, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
+    rw [W.c_relation, hc₄, hC6Eq, ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
     field_simp
   rw [modularJ, hc₄, hΔ]
   field_simp

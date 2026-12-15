@@ -31,14 +31,14 @@ theorem isValuativelyBounded_pow_mul (hC : ValuativeCenterExists) {ι : Type} (U
     rw [div_pow, mul_assoc, mul_div_cancel₀ _ (pow_ne_zero m (A.eqn_ne_zero x))]
   rw [heq] at hreg
   have h1 : O.valuation (f * a i ^ m) ≤ 1 := (O.valuation_le_one_iff _).2 (hx _ hreg)
-  have hInvAux5 : O.valuation (a i)⁻¹ ≤ B := hb (Sum.inl i)
+  have hAInvVal : O.valuation (a i)⁻¹ ≤ B := hb (Sum.inl i)
   have hy : O.valuation y ≤ B := hb (Sum.inr ())
   have hfB : O.valuation f ≤ B ^ m := by
     have hf' : f = f * a i ^ m * ((a i)⁻¹) ^ m := by
       rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hai, one_pow, mul_one]
     rw [hf', map_mul, map_pow]
     calc O.valuation (f * a i ^ m) * O.valuation (a i)⁻¹ ^ m ≤ 1 * B ^ m :=
-          mul_le_mul' h1 (pow_le_pow_left₀ zero_le hInvAux5 m)
+          mul_le_mul' h1 (pow_le_pow_left₀ zero_le hAInvVal m)
       _ = B ^ m := one_mul _
   rw [map_mul, map_pow, two_mul, pow_add]
   exact mul_le_mul' ((pow_le_pow_left₀ zero_le hy j).trans (pow_le_pow_right₀ hB hj)) hfB

@@ -39,7 +39,7 @@ theorem valuation_eval_lt_one_of_coeff_lt_one {P : L[X]} {θ : L} (hP : ∀ k, v
   exact lt_of_le_of_lt (mul_le_of_le_one_right' (pow_le_one' hθ i)) (hP i)
 
 theorem exists_coeff_unit_displacement {ι : Type} (s : Finset ι) (y : ι → L) (θ : L) (γ : L ≃ₐ[ℚ] L)
-    (hy : ∀ i, v (y i) ≤ 1) (hGammaY : ∀ i, v (γ (y i)) ≤ 1) (hθ : v θ ≤ 1) (hZeroTerm : ∃ i ∈ s, y i = θ)
+    (hy : ∀ i, v (y i) ≤ 1) (hGammaLe19 : ∀ i, v (γ (y i)) ≤ 1) (hθ : v θ ≤ 1) (hRoot44 : ∃ i ∈ s, y i = θ)
     (hunit : ∀ i ∈ s, v (γ (y i) - θ) = 1) :
     ∃ k, v (γ ((∏ i ∈ s, (X - C (y i))).coeff k) - (∏ i ∈ s, (X - C (y i))).coeff k) = 1 := by
   by_contra hNonzero
@@ -49,11 +49,11 @@ theorem exists_coeff_unit_displacement {ι : Type} (s : Finset ι) (y : ι → L
     rw [Polynomial.coeff_sub, ← map_coeff_prod_X_sub_C]
     refine lt_of_le_of_ne ((v.map_sub _ _).trans (max_le ?_ ?_)) (hNonzero k)
     · rw [map_coeff_prod_X_sub_C]
-      exact valuation_coeff_prod_X_sub_C_le_one v s _ hGammaY k
+      exact valuation_coeff_prod_X_sub_C_le_one v s _ hGammaLe19 k
     · exact valuation_coeff_prod_X_sub_C_le_one v s y hy k
   have h1 := valuation_eval_lt_one_of_coeff_lt_one v hlt hθ
   have h2 : v ((∏ i ∈ s, (X - C (γ (y i))) - ∏ i ∈ s, (X - C (y i))).eval θ) = 1 := by
-    obtain ⟨i₀, hi₀, hy₀⟩ := hZeroTerm
+    obtain ⟨i₀, hi₀, hy₀⟩ := hRoot44
     have hz : ∏ i ∈ s, (X - C (y i)).eval θ = 0 := Finset.prod_eq_zero hi₀ (by simp [hy₀])
     rw [Polynomial.eval_sub, Polynomial.eval_prod, Polynomial.eval_prod, hz, sub_zero, map_prod]
     refine Finset.prod_eq_one fun i hi => ?_
@@ -65,14 +65,13 @@ theorem exists_coeff_unit_displacement {ι : Type} (s : Finset ι) (y : ι → L
 end ArithmeticCore.UniformSelection.Loc
 
 open Polynomial ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.unit_difference_moves_coefficient :
-    ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient := by
+theorem ArithmeticCore.UniformSelection.Loc.unit_difference_moves_coefficient : ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient := by
   unfold ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient
-  intro L _ _ w S H θ hApproxOf hint hDist8 γ hγ
+  intro L _ _ w S H θ hTheta hint hCond γ hγ
   refine exists_coeff_unit_displacement (w.valuation L) _ (fun h : H => (h : L ≃ₐ[ℚ] L) θ) θ γ
     (fun h => hint h) (fun h => ?_) ?_ ?_ (fun h _ => ?_)
   · simpa [AlgEquiv.mul_apply] using hint (γ * h)
   · simpa using hint 1
   · exact ⟨1, by simp, by simp⟩
-  · have hS : γ * (h : L ≃ₐ[ℚ] L) ∉ S := fun hm => hγ ((Subgroup.mul_mem_cancel_right H h.2).1 (hApproxOf hm))
-    simpa [AlgEquiv.mul_apply] using hDist8 _ hS
+  · have hS : γ * (h : L ≃ₐ[ℚ] L) ∉ S := fun hm => hγ ((Subgroup.mul_mem_cancel_right H h.2).1 (hTheta hm))
+    simpa [AlgEquiv.mul_apply] using hCond _ hS

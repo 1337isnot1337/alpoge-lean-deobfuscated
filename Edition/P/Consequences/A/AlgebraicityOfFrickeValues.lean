@@ -21,12 +21,12 @@ private theorem sl_map_zmod_mul_vec_ne_zero {p : ℕ} (g : SL(2, ℤ)) {v : Fin 
     (g.1.map ((↑) : ℤ → ZMod p)).mulVec v ≠ 0 := by
   intro h
   apply hWitness
-  have hDetAux4 : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
+  have hDetModP : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
     have := (Int.castRingHom (ZMod p)).map_det g.1
     rw [g.2, map_one] at this
     exact this.symm
   calc v = ((g.1.map ((↑) : ℤ → ZMod p)).adjugate * g.1.map ((↑) : ℤ → ZMod p)).mulVec v := by
-        rw [Matrix.adjugate_mul, hDetAux4, one_smul, Matrix.one_mulVec]
+        rw [Matrix.adjugate_mul, hDetModP, one_smul, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero]
 
 private noncomputable instance NonzeroModVector.instMulActionSL (p : ℕ) :
@@ -76,21 +76,21 @@ theorem fricke_isAlgebraic (k : Fin 3) (v : Fin 2 → ZMod p) {τ : ℍ}
   · rw [hWitness, fricke_function_zero_vector]
     exact isAlgebraic_zero
   let f : NonzeroModVector p → ℍ → ℂ := fun w σ => (frickeScale k p : ℂ) * frickeFunction k p w.1 σ
-  have hExp : ∀ w : NonzeroModVector p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
+  have hExistsCyclotomicCoeffs : ∀ w : NonzeroModVector p, ∃ β : ℕ → ℂ, (∀ n, β n ∈ cyclotomicIntegers p) ∧
       HasShiftedQExpansion2 p p (f w) β := fun w => modular_polynomial_facts.2.2.1 k p w.1 w.2
   have hinv : ∀ (g : SL(2, ℤ)) w σ, f (g • w) (g • σ) = f w σ := by
     intro g w σ
     change (frickeScale k p : ℂ) *
       frickeFunction k p ((g.1.map ((↑) : ℤ → ZMod p)).mulVec w.1) (g • σ) = _
     rw [modular_polynomial_facts.2.1 k p g w.1 σ]
-  obtain ⟨P, hPm, hPc, hPe⟩ := modular_value_root_of_monic_over_field modular_function_polynomial_in_j f p hExp hinv
+  obtain ⟨P, hP2, hPc, hPe⟩ := modular_value_root_of_monic_over_field modular_function_polynomial_in_j f p hExistsCyclotomicCoeffs hinv
     (algebraicClosure ℚ ℂ).toSubfield (fun x hx => cyclotomic_mem_algebraicClosure hx) τ
     (mem_algebraicClosure_iff.2 h) ⟨v, hWitness⟩
   have hm : (frickeScale k p : ℂ) * frickeFunction k p v τ ∈ algebraicClosure ℚ ℂ :=
-    mem_algebraicClosure_iff.2 (isAlgebraic_of_monic_algebraic_coeffs hPm hPc hPe)
-  have hNonzero : (frickeScale k p : ℂ) ≠ 0 := by
+    mem_algebraicClosure_iff.2 (isAlgebraic_of_monic_algebraic_coeffs hP2 hPc hPe)
+  have hCastNeZero : (frickeScale k p : ℂ) ≠ 0 := by
     simp [frickeScale, (Fact.out : p.Prime).ne_zero]
-  rw [← inv_mul_cancel_left₀ hNonzero (frickeFunction k p v τ)]
+  rw [← inv_mul_cancel_left₀ hCastNeZero (frickeFunction k p v τ)]
   exact mem_algebraicClosure_iff.1 (mul_mem (inv_mem (natCast_mem _ _)) hm)
 
 end ArithmeticResults.DegreeTheory

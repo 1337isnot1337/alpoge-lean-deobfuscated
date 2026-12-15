@@ -23,38 +23,38 @@ theorem exists_integral_standard_filtration (cells : CellDecomposition) {F : Typ
     {A : Subalgebra F F⸨X⸩} (hA : IsPointedCurve2 g A) {w : FinitePlace F} {ι : A →ₐ[F] F⸨X⸩} {μ : F}
     {O : Subring F} {B : Subalgebra O A} (hB : IsSmoothIntegralModel g w.1 ι μ B) :
     ∃ E : SaturatedFiltration F g, E.IsStandard ∧ E.ring = ι.range ∧ ∀ l n, w ((E.f l).coeff n) ≤ 1 := by
-  obtain ⟨-, hValEq, hData3⟩ := hA
-  obtain ⟨⟨hμ, orderSpec, hMon⟩, hO, hB, hSpan, -⟩ := hB
-  have polynomial_action := cells.polynomial_action
-  have hValSubring : O = ((NumberField.FinitePlace.maximalIdeal w).valuation F).integer := by
+  obtain ⟨-, hA1, hA2⟩ := hA
+  obtain ⟨⟨hμ, hOrder, hMon⟩, hO, hB, hSpan, -⟩ := hB
+  have order_zero_constant_coeff := cells.order_zero_constant_coeff
+  have hOEq : O = ((NumberField.FinitePlace.maximalIdeal w).valuation F).integer := by
     ext a
     exact (hO a).trans (finite_place_le_one_iff_valuation_le_one3 w a)
-  have : IsDiscreteValuationRing O := hValSubring ▸ inferInstance
-  have : IsFractionRing O F := hValSubring ▸ inferInstance
+  have : IsDiscreteValuationRing O := hOEq ▸ inferInstance
+  have : IsFractionRing O F := hOEq ▸ inferInstance
   have hOrderNonpos : ∀ f ∈ ι.range, f.order ≤ 0 := by
     intro f hf
     obtain ⟨a, rfl⟩ := (AlgHom.mem_range ι).1 hf
-    rw [(orderSpec a).1]
-    exact hValEq a.1 a.2
+    rw [(hOrder a).1]
+    exact hA1 a.1 a.2
   have hGapCard : {k : ℕ | ∀ f ∈ ι.range, f.order ≠ -k}.encard = g := by
-    rw [← hData3]
+    rw [← hA2]
     congr 1
     ext k
     simp only [Set.mem_ofPred_eq]
     constructor
     · intro h f hf
       have := h (ι ⟨f, hf⟩) (AlgHom.mem_range_self _ _)
-      rwa [(orderSpec _).1] at this
+      rwa [(hOrder _).1] at this
     · intro h f hf
       obtain ⟨a, rfl⟩ := (AlgHom.mem_range ι).1 hf
-      rw [(orderSpec a).1]
+      rw [(hOrder a).1]
       exact h a.1 a.2
-  obtain ⟨C', hMoveAux, -, hCellRange⟩ := (polynomial_action.hMinimalVectors F g ι.range).1 hOrderNonpos hGapCard
+  obtain ⟨C', hMove, -, hRange⟩ := (order_zero_constant_coeff.hMinimalVectors F g ι.range).1 hOrderNonpos hGapCard
   have hm1 : ∀ x y : ℝ, x ≤ 1 → 0 ≤ y → y ≤ 1 → x * y ≤ 1 := fun x y hx hy0 hy => by nlinarith
-  have hIotaSmul : ∀ (c : F) (y : A), ι (c • y) = c • ι y := fun c y => by
+  have hSmul : ∀ (c : F) (y : A), ι (c • y) = c • ι y := fun c y => by
     rw [Algebra.smul_def, map_mul, AlgHom.commutes, smul_eq_algebraMap_mul]
-  have hCoeffLe6 : ∀ (x : A) (n : ℤ), x ∈ B → w ((ι x).coeff n) ≤ 1 := fun x n hx => (hB x).1 hx n
-  have hMapAux14 : ∀ j ∈ Set.Icc (2 * g) (4 * g), ∃ y ∈ C'.ring, IsMonicPole j y ∧
+  have hCoeffLe : ∀ (x : A) (n : ℤ), x ∈ B → w ((ι x).coeff n) ≤ 1 := fun x n hx => (hB x).1 hx n
+  have hExistsY : ∀ j ∈ Set.Icc (2 * g) (4 * g), ∃ y ∈ C'.ring, IsMonicPole j y ∧
       SupportedIn (algebraMap O F).range y := by
     intro j hj
     obtain ⟨f, hf, hfo, hfl, hfw⟩ := hMon j hj
@@ -67,14 +67,14 @@ theorem exists_integral_standard_filtration (cells : CellDecomposition) {F : Typ
       | zero => exact Subalgebra.zero_mem _
       | add y z _ _ hy hz => exact Subalgebra.add_mem _ hy hz
       | smul c y _ hy => exact smul_mem_laurent_subalgebra _ c hy
-    refine ⟨f, hCellRange ▸ hfR, ⟨?_, fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (hfo ▸ hn)⟩,
+    refine ⟨f, hRange ▸ hfR, ⟨?_, fun n hn => HahnSeries.coeff_eq_zero_of_lt_order (hfo ▸ hn)⟩,
       fun n => ⟨⟨f.coeff n, (hO _).2 (hfw n)⟩, rfl⟩⟩
     rw [← hfo, ← HahnSeries.leadingCoeff_eq, hfl]
   have hint : ∀ x : A, ∃ a : F, a ≠ 0 ∧ w a ≤ 1 ∧ ∀ n, w ((a • ι x).coeff n) ≤ 1 := by
     intro x
     have hx : x ∈ Submodule.span F (B : Set A) := hSpan ▸ Submodule.mem_top
     induction hx using Submodule.span_induction with
-    | mem y hy => exact ⟨1, one_ne_zero, by simp, fun n => by simpa using hCoeffLe6 y n hy⟩
+    | mem y hy => exact ⟨1, one_ne_zero, by simp, fun n => by simpa using hCoeffLe y n hy⟩
     | zero => exact ⟨1, one_ne_zero, by simp, fun n => by simp⟩
     | add y z _ _ hy hz =>
       obtain ⟨a, ha0, hValLe25, ha⟩ := hy
@@ -94,7 +94,7 @@ theorem exists_integral_standard_filtration (cells : CellDecomposition) {F : Typ
       by_cases hc : w c ≤ 1
       · refine ⟨a, ha0, hValLe25, fun n => ?_⟩
         have he : (a • ι (c • y)).coeff n = c * (a • ι y).coeff n := by
-          simp only [hIotaSmul, HahnSeries.coeff_smul, smul_eq_mul]
+          simp only [hSmul, HahnSeries.coeff_smul, smul_eq_mul]
           ring
         rw [he, map_mul]
         exact hm1 _ _ hc (by positivity) (ha n)
@@ -105,20 +105,20 @@ theorem exists_integral_standard_filtration (cells : CellDecomposition) {F : Typ
         · rw [map_mul, map_inv₀]
           exact hm1 _ _ hValLe25 (by positivity) (inv_le_one_of_one_le₀ (le_of_not_ge hc))
         · have he : ((a * c⁻¹) • ι (c • y)).coeff n = (a • ι y).coeff n := by
-            simp only [hIotaSmul, HahnSeries.coeff_smul, smul_eq_mul]
+            simp only [hSmul, HahnSeries.coeff_smul, smul_eq_mul]
             field_simp
           rw [he]
           exact ha n
-  have hScale9 : ∀ h < 2 * g, ∃ a ≠ (0 : F),
+  have hScale : ∀ h < 2 * g, ∃ a ≠ (0 : F),
       SupportedIn (algebraMap O F).range (a • C'.f h) := by
     intro h _
-    have hmem : C'.f h ∈ ι.range := hCellRange ▸ Algebra.subset_adjoin ⟨h, rfl⟩
+    have hmem : C'.f h ∈ ι.range := hRange ▸ Algebra.subset_adjoin ⟨h, rfl⟩
     obtain ⟨x, hx⟩ := (AlgHom.mem_range ι).1 hmem
     obtain ⟨a, ha0, -, ha⟩ := hint x
     exact ⟨a, ha0, fun n => ⟨⟨_, (hO _).2 (hx ▸ ha n)⟩, rfl⟩⟩
-  obtain ⟨D, hDSpec, hDAux8, -⟩ := cells.model O F g C' hg hMoveAux hMapAux14 hScale9
-  have hReduceSpec := (polynomial_action.hReduce O g D hDSpec).2.2.2.2.2.1 F (algebraMap O F)
-  refine ⟨D.map (algebraMap O F), hReduceSpec.1, hDAux8.trans hCellRange, fun l n => ?_⟩
+  obtain ⟨D, hDSpec, hDBound, -⟩ := cells.model O F g C' hg hMove hExistsY hScale
+  have hReduceO := (order_zero_constant_coeff.hReduce O g D hDSpec).2.2.2.2.2.1 F (algebraMap O F)
+  refine ⟨D.map (algebraMap O F), hReduceO.1, hDBound.trans hRange, fun l n => ?_⟩
   change w (((D.f l).map (algebraMap O F)).coeff n) ≤ 1
   rw [HahnSeries.map_coeff]
   exact (hO _).1 ((D.f l).coeff n).2

@@ -21,33 +21,28 @@ theorem shift_injective3 (r : K) : Function.Injective (shift r) := fun _ _ h => 
 
 theorem natDegree_shift (r : K) (p : K[X]) : (shift r p).natDegree = p.natDegree := natDegree_taylor p r
 
-theorem coeffDeriv_map_shift (r : K) (G : K[X][X]) : ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r)) =
-    (ArithmeticCore.D.coeffwiseDerivative2 G).map (shift r) := by
+theorem coeffDeriv_map_shift (r : K) (G : K[X][X]) : ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r)) = (ArithmeticCore.D.coeffwiseDerivative2 G).map (shift r) := by
   ext1 i
-  rw [ArithmeticCore.D.coeff_inner_derivative, coeff_map, coeff_map, ArithmeticCore.D.coeff_inner_derivative,
-      shift_apply, shift_apply, taylor_apply, taylor_apply,
+  rw [ArithmeticCore.D.coeff_inner_derivative, coeff_map, coeff_map, ArithmeticCore.D.coeff_inner_derivative, shift_apply, shift_apply, taylor_apply, taylor_apply,
     derivative_comp]
   simp
 
-theorem data_map_shift {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) (r : K) :
-    MonicRelationDegreeConditions a N l (G.map (shift r)) := by
+theorem data_map_shift {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) (r : K) : MonicRelationDegreeConditions a N l (G.map (shift r)) := by
   have hinj := shift_injective3 r
-  have hMon := hD.shape.monic
+  have hMonic104 := hD.shape.monic
   have e1 : norm2 (G.map (shift r)) (derivative (G.map (shift r))) = shift r (norm2 G (derivative G)) := by
     rw [derivative_map]
-    exact (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMon _).symm
-  have e2 : norm2 (G.map (shift r)) ((l : K[X][X]) * derivative (G.map (shift r)) - ArithmeticCore.D.coeffwiseDerivative2
-      (G.map (shift r))) =
+    exact (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMonic104 _).symm
+  have e2 : norm2 (G.map (shift r)) ((l : K[X][X]) * derivative (G.map (shift r)) - ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r))) =
       shift r (norm2 G ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G)) := by
-    have e := (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMon ((l : K[X][X]) * derivative G -
-        ArithmeticCore.D.coeffwiseDerivative2 G)).symm
+    have e := (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMonic104 ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G)).symm
     rw [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_natCast, ← derivative_map, ← coeffDeriv_map_shift] at e
     exact e
-  have hInvSmul : ∀ x : K[X], (taylorEquiv r).symm (shift r x) = x := fun x => (taylorEquiv r).symm_apply_apply x
-  have hNatDegreeEq3 : ∀ h : K[X], ((taylorEquiv r).symm h).natDegree = h.natDegree := fun h => by
+  have hShiftInv : ∀ x : K[X], (taylorEquiv r).symm (shift r x) = x := fun x => (taylorEquiv r).symm_apply_apply x
+  have hDegTaylor : ∀ h : K[X], ((taylorEquiv r).symm h).natDegree = h.natDegree := fun h => by
     rw [taylorEquiv_symm]
     exact natDegree_taylor h (-r)
-  refine ⟨hD.a1, hD.N2, ⟨hMon.map _, ?_, fun i => ?_⟩, ?_, fun h h1 h2 => ?_⟩
+  refine ⟨hD.a1, hD.N2, ⟨hMonic104.map _, ?_, fun i => ?_⟩, ?_, fun h h1 h2 => ?_⟩
   · rw [natDegree_map_eq_of_injective hinj, hD.shape.deg]
   · rw [coeff_map, natDegree_shift]
     exact hD.shape.wt i
@@ -55,11 +50,11 @@ theorem data_map_shift {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeCond
     exact fun h0 => hD.ne (hinj (h0.trans (map_zero _).symm))
   · rw [e1] at h1 ⊢
     rw [e2] at h2
-    have k1_2 := map_dvd (taylorEquiv r).symm h1
-    have k2 := map_dvd (taylorEquiv r).symm h2
-    rw [hInvSmul] at k1_2 k2
-    have := hD.R _ k1_2 k2
-    rw [hNatDegreeEq3] at this
+    have hDvdOne := map_dvd (taylorEquiv r).symm h1
+    have hDvdTwo := map_dvd (taylorEquiv r).symm h2
+    rw [hShiftInv] at hDvdOne hDvdTwo
+    have := hD.R _ hDvdOne hDvdTwo
+    rw [hDegTaylor] at this
     rw [natDegree_shift]
     exact this
 
@@ -147,15 +142,13 @@ theorem irreducible_scaleRoots [IsDomain R] {G : R[X]} (hG : Irreducible G) {k :
 
 end InfiniteDepthScaling
 
-section ScaleParameters
+section NumberFieldSection4
 variable {K : Type} [Field K]
 
 theorem coeffDeriv_scaleRoots_comp {G : K[X][X]} {N : ℕ} (hG : G.natDegree = N) (c : K) :
-    (ArithmeticCore.D.coeffwiseDerivative2 (G.scaleRoots (C c))).comp (C (C c) * X) =
-        C (C c ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G := by
+    (ArithmeticCore.D.coeffwiseDerivative2 (G.scaleRoots (C c))).comp (C (C c) * X) = C (C c ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G := by
   ext1 n
-  rw [comp_C_mul_X_coeff, ArithmeticCore.D.coeff_inner_derivative, coeff_scaleRoots, coeff_C_mul,
-      ArithmeticCore.D.coeff_inner_derivative, hG]
+  rw [comp_C_mul_X_coeff, ArithmeticCore.D.coeff_inner_derivative, coeff_scaleRoots, coeff_C_mul, ArithmeticCore.D.coeff_inner_derivative, hG]
   by_cases hn : n ≤ N
   · simp only [← C_pow, derivative_mul, derivative_C, mul_zero, add_zero]
     rw [mul_assoc, ← C_mul, ← pow_add, Nat.sub_add_cancel hn]
@@ -165,40 +158,38 @@ theorem coeffDeriv_scaleRoots_comp {G : K[X][X]} {N : ℕ} (hG : G.natDegree = N
 
 theorem data_scaleRoots {a N l c : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) (hc : (c : K) ≠ 0) :
     MonicRelationDegreeConditions a N (c * l) (G.scaleRoots (C (c : K))) := by
-  have hMon := hD.shape.monic
-  have hdeg := hD.shape.deg
+  have hMonic104 := hD.shape.monic
+  have hDeg := hD.shape.deg
   have hN : 1 ≤ N := by have := hD.N2; omega
   have hk : IsUnit (C (c : K)) := Polynomial.isUnit_C.2 (Ne.isUnit hc)
   set G' := G.scaleRoots (C (c : K)) with hG'
   have e1 : norm2 G' (derivative G') =
       Algebra.norm K[X] (AdjoinRoot.of G (C (c : K) ^ (N - 1))) * norm2 G (derivative G) := by
     show Algebra.norm K[X] _ = _
-    rw [norm_mk_scaleRoots G _ hk, derivative_scaleRoots_comp hdeg, norm_mk_C_mul]
+    rw [norm_mk_scaleRoots G _ hk, derivative_scaleRoots_comp hDeg, norm_mk_C_mul]
     rfl
-  have hCastMul : ((c * l : ℕ) : K[X][X]) = C (C (c : K)) * (l : K[X][X]) := by
+  have hCastEq : ((c * l : ℕ) : K[X][X]) = C (C (c : K)) * (l : K[X][X]) := by
     rw [Nat.cast_mul]
     simp
   have e2 : norm2 G' (((c * l : ℕ) : K[X][X]) * derivative G' - ArithmeticCore.D.coeffwiseDerivative2 G') =
-      Algebra.norm K[X] (AdjoinRoot.of G (C (c : K) ^ N)) * norm2 G ((l : K[X][X]) * derivative G -
-          ArithmeticCore.D.coeffwiseDerivative2 G) := by
+      Algebra.norm K[X] (AdjoinRoot.of G (C (c : K) ^ N)) * norm2 G ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
     show Algebra.norm K[X] _ = _
-    rw [norm_mk_scaleRoots G _ hk, sub_comp, mul_comp, derivative_scaleRoots_comp hdeg, coeffDeriv_scaleRoots_comp hdeg,
-      hCastMul]
+    rw [norm_mk_scaleRoots G _ hk, sub_comp, mul_comp, derivative_scaleRoots_comp hDeg, coeffDeriv_scaleRoots_comp hDeg,
+      hCastEq]
     have hp : C (C (c : K) ^ N) = C (C (c : K)) * C (C (c : K) ^ (N - 1)) := by
       rw [← C_mul, ← pow_succ', Nat.sub_add_cancel hN]
-    have hPolyBound4 : (C (C (c : K)) * (l : K[X][X])).comp (C (C (c : K)) * X) * (C (C (c : K) ^ (N - 1)) * derivative G) -
-        C (C (c : K) ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G = C (C (c : K) ^ N) * ((l : K[X][X]) *
-            derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
+    have hCompEq : (C (C (c : K)) * (l : K[X][X])).comp (C (C (c : K)) * X) * (C (C (c : K) ^ (N - 1)) * derivative G) -
+        C (C (c : K) ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G = C (C (c : K) ^ N) * ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
       rw [mul_comp, C_comp, natCast_comp, hp]
       ring
-    rw [hPolyBound4, norm_mk_C_mul]
+    rw [hCompEq, norm_mk_C_mul]
     rfl
   have hu1 := isUnit_norm_of_unit G (hk.pow (N - 1))
   have hu2 := isUnit_norm_of_unit G (hk.pow N)
-  have hUnitAux8 : ∀ {v : K[X]} (x : K[X]), IsUnit v → (v * x).natDegree = x.natDegree := fun x hWitness => by
-    obtain ⟨e, he, rfl⟩ := Polynomial.isUnit_iff.1 hWitness
+  have hUnitDeg : ∀ {v : K[X]} (x : K[X]), IsUnit v → (v * x).natDegree = x.natDegree := fun x hv => by
+    obtain ⟨e, he, rfl⟩ := Polynomial.isUnit_iff.1 hv
     exact natDegree_C_mul he.ne_zero
-  refine ⟨hD.a1, hD.N2, ⟨(monic_scaleRoots_iff _).2 hMon, by rw [natDegree_scaleRoots, hdeg], fun i => ?_⟩,
+  refine ⟨hD.a1, hD.N2, ⟨(monic_scaleRoots_iff _).2 hMonic104, by rw [natDegree_scaleRoots, hDeg], fun i => ?_⟩,
     ?_, fun h h1 h2 => ?_⟩
   · rw [coeff_scaleRoots, ← C_pow]
     exact (natDegree_mul_C_le _ _).trans (hD.shape.wt i)
@@ -206,10 +197,10 @@ theorem data_scaleRoots {a N l c : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeC
     exact mul_ne_zero hu1.ne_zero hD.ne
   · rw [e1] at h1 ⊢
     rw [e2] at h2
-    rw [hUnitAux8 _ hu1]
+    rw [hUnitDeg _ hu1]
     exact hD.R h (hu1.dvd_mul_left.1 h1) (hu2.dvd_mul_left.1 h2)
 
-end ScaleParameters
+end NumberFieldSection4
 
 section TranscendenceBasisAlgSize
 
@@ -231,7 +222,7 @@ theorem house_coeff_taylor_neg_nat_le {F : Type} [Field F] [NumberField F] {g : 
   have hj : house (-(j : F)) = j := by
     rw [show -(j : F) = ((-(j : ℤ) : ℤ) : F) by push_cast; ring, house_intCast]
     simp
-  have hjSuccLe : (0 : ℝ) ≤ j := Nat.cast_nonneg _
+  have hjNonneg : (0 : ℝ) ≤ j := Nat.cast_nonneg _
   calc ∑ m ∈ Finset.range (n + 1), house ((hasseDeriv k g).coeff m * (-(j : F)) ^ m)
       ≤ ∑ _m ∈ Finset.range (n + 1), (2 * ((j : ℝ) + 1)) ^ n * B := Finset.sum_le_sum fun m hm => ?_
     _ = (n + 1) * ((2 * (j + 1)) ^ n * B) := by
@@ -240,11 +231,11 @@ theorem house_coeff_taylor_neg_nat_le {F : Type} [Field F] [NumberField F] {g : 
         ring
   rw [Finset.mem_range] at hm
   rw [hasseDeriv_coeff]
-  by_cases hAuxBound6 : m + k ≤ n
+  by_cases hRange39 : m + k ≤ n
   · have h1 : (((m + k).choose k : ℕ) : ℝ) ≤ 2 ^ n := by
-      exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hAuxBound6)
+      exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) hRange39)
     have h2 : (j : ℝ) ^ m ≤ ((j : ℝ) + 1) ^ n :=
-      (pow_le_pow_left₀ hjSuccLe (by linarith) m).trans (pow_le_pow_right₀ (by linarith) (by omega))
+      (pow_le_pow_left₀ hjNonneg (by linarith) m).trans (pow_le_pow_right₀ (by linarith) (by omega))
     calc house (((m + k).choose k : F) * g.coeff (m + k) * (-(j : F)) ^ m)
         ≤ house (((m + k).choose k : F) * g.coeff (m + k)) * house ((-(j : F)) ^ m) := house_mul_le _ _
       _ ≤ (((m + k).choose k : ℕ) : ℝ) * house (g.coeff (m + k)) * (j : ℝ) ^ m := by

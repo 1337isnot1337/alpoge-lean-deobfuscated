@@ -77,7 +77,7 @@ private theorem pderiv_rename_eq_zero_of_not_mem_range5 {σ ι : Type} (f : σ �
 private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] {τ : Type} [Fintype τ] {g : ℕ} (y : τ → K)
     (R : Fin (g + 1) → MvPolynomial (Option τ) ℤ) (Q : Polynomial K) (x : K) (pt : AugmentedVariables τ g → K)
     (hpy : ∀ t, pt (Sum.inl t) = y t) (hpq : ∀ k, pt (Sum.inr (Sum.inl k)) = Q.coeff k)
-    (hpx : pt (Sum.inr (Sum.inr ())) = x) (hQAux : Q.natDegree < g + 1) (hQ : Q.eval x = 0)
+    (hpx : pt (Sum.inr (Sum.inr ())) = x) (hDegLt17 : Q.natDegree < g + 1) (hQ : Q.eval x = 0)
     (hQ' : (Polynomial.derivative Q).eval x ≠ 0)
     (hSizePos2 : ∀ k : Fin (g + 1), aeval (fun o : Option τ => o.elim (Q.coeff k) y) (R k) = 0)
     (hR1 : ∀ k : Fin (g + 1), aeval (fun o : Option τ => o.elim (Q.coeff k) y) (pderiv none (R k)) ≠ 0) :
@@ -89,15 +89,15 @@ private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] 
     cases a <;> cases b <;> simp_all [embedOptionVariable]
   have hsum : aeval pt (∑ k : Fin (g + 1), X (Sum.inr (Sum.inl k)) * X (Sum.inr (Sum.inr ())) ^ (k : ℕ) :
       MvPolynomial (AugmentedVariables τ g) ℤ) = Q.eval x := by
-    rw [Polynomial.eval_eq_sum_range' hQAux, ← Fin.sum_univ_eq_sum_range]
+    rw [Polynomial.eval_eq_sum_range' hDegLt17, ← Fin.sum_univ_eq_sum_range]
     simp [hpq, hpx]
-  have hDerivative : aeval pt (pderiv (Sum.inr (Sum.inr ())) (∑ k : Fin (g + 1), X (Sum.inr (Sum.inl k)) *
+  have hDerivEval : aeval pt (pderiv (Sum.inr (Sum.inr ())) (∑ k : Fin (g + 1), X (Sum.inr (Sum.inl k)) *
       X (Sum.inr (Sum.inr ())) ^ (k : ℕ) : MvPolynomial (AugmentedVariables τ g) ℤ)) = (Polynomial.derivative Q).eval x := by
-    rw [Polynomial.derivative_eval, Polynomial.sum_over_range' _ (by simp) _ hQAux, ← Fin.sum_univ_eq_sum_range]
+    rw [Polynomial.derivative_eval, Polynomial.sum_over_range' _ (by simp) _ hDegLt17, ← Fin.sum_univ_eq_sum_range]
     simp [Derivation.leibniz, Derivation.leibniz_pow, hpq, hpx]
     refine Finset.sum_congr rfl fun k _ => ?_
     ring
-  refine ⟨fun i hi => ?_, fun v hWitness hd => ?_⟩
+  refine ⟨fun i hi => ?_, fun v hvMem hd => ?_⟩
   · rcases i with t | k | u
     · exact absurd (by simp) hi
     · simp only [equations, Sum.elim_inr, Sum.elim_inl, aeval_rename, hcomp]
@@ -105,7 +105,7 @@ private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] 
     · simp only [equations, Sum.elim_inr]
       rw [hsum]
       exact hQ
-  · have hT : ∀ t, v (Sum.inl t) = 0 := fun t => hWitness _ (by simp)
+  · have hT : ∀ t, v (Sum.inl t) = 0 := fun t => hvMem _ (by simp)
     have hc : ∀ k, v (Sum.inr (Sum.inl k)) = 0 := by
       intro k
       have h := hd (Sum.inr (Sum.inl k)) (by simp)
@@ -127,7 +127,7 @@ private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] 
       have h := hd (Sum.inr (Sum.inr ())) (by simp)
       rw [Finset.sum_eq_single (Sum.inr (Sum.inr ()))] at h
       · simp only [equations, Sum.elim_inr] at h
-        rw [hDerivative] at h
+        rw [hDerivEval] at h
         exact (mul_eq_zero.1 h).resolve_right hQ'
       · intro l _ hl
         rcases l with t | k | u
@@ -165,39 +165,39 @@ private theorem algOfSize_comp_inl {K τ β : Type} [CommRing K] [Fintype τ] {a
 theorem heightTransfer_holds : HeightTransferFromBoxEstimates := by
   intro G G' hL hS E g P x hτ hP hd hc hx
   classical
-  obtain ⟨hA, -, -, -, -, -, hMono4, -, -, hLimit, -, -⟩ := hS
+  obtain ⟨hA, -, -, -, -, -, hSPart, -, -, hSAux, -, -⟩ := hS
   have hG : Good G := hL.1
   obtain ⟨n, hQ, hQ'⟩ := exists_iterated_derivative_simple_root hP hx
-  have hQAux : (Polynomial.derivative^[n] P).natDegree < g + 1 := by
+  have hDegLt17 : (Polynomial.derivative^[n] P).natDegree < g + 1 := by
     have := Polynomial.natDegree_iterate_derivative P n
     omega
   have hq := alg_size_iterated_derivative_coeff hG hA E hd hc n
-  generalize Polynomial.derivative^[n] P = Q at hQ hQ' hQAux hq
-  choose R hRb hSizePos2 hR1 using fun k : Fin (g + 1) => hMono4 E _ _ (hq k)
+  generalize Polynomial.derivative^[n] P = Q at hQ hQ' hDegLt17 hq
+  choose R hRb hSizePos2 hR1 using fun k : Fin (g + 1) => hSPart E _ _ (hq k)
   have h4 : ∀ b, G (G^[3] b) = G^[4] b := fun b => (Function.iterate_succ_apply' G 3 b).symm
   have hcard : card (AugmentedVariables E.τ g) ≤ G^[4] g := by
     have h1 : g + 1 ≤ G^[1] g := hG.add_le_iterate 1 g
     have h2 := hG.up (hG.val_add_le h1 h1) (show 2 ≤ 4 by norm_num)
     simp only [AugmentedVariables, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
     omega
-  have hBounded3 : ∀ i ∉ (Finset.univ.map Function.Embedding.inl : Finset (AugmentedVariables E.τ g)),
+  have hOutsideZero : ∀ i ∉ (Finset.univ.map Function.Embedding.inl : Finset (AugmentedVariables E.τ g)),
       Bounded2 (G^[4] g) (equations g R i) := by
     intro i hi
     rcases i with t | k | u
     · exact absurd (by simp) hi
     · exact PolynomialBoundProperties.bounded_rename25 (PolynomialBoundProperties.polynomial_bound_mono (h4 g).le (hRb k)) _
-    · have hPointwise : ∀ k ∈ (Finset.univ : Finset (Fin (g + 1))), Bounded2 (g + 1)
+    · have hCoeffBounded : ∀ k ∈ (Finset.univ : Finset (Fin (g + 1))), Bounded2 (g + 1)
           (X (Sum.inr (Sum.inl k)) * X (Sum.inr (Sum.inr ())) ^ (k : ℕ) : MvPolynomial (AugmentedVariables E.τ g) ℤ) :=
         fun k _ => PolynomialBoundProperties.polynomial_bound_mono (by have := k.2; omega)
           (PolynomialBoundProperties.bounded_mul44 (PolynomialBoundProperties.bounded_X _) (PolynomialBoundProperties.bounded_pow (PolynomialBoundProperties.bounded_X _) k))
-      have hs := PolynomialBoundProperties.bounded_sum14 _ _ hPointwise
+      have hs := PolynomialBoundProperties.bounded_sum14 _ _ hCoeffBounded
       rw [Finset.card_univ, Fintype.card_fin] at hs
       refine PolynomialBoundProperties.polynomial_bound_mono ?_ hs
       have h1 : g + 1 ≤ G^[1] g := hG.add_le_iterate 1 g
       exact hG.up (hG.val_add_le h1 h1) (show 2 ≤ 4 by norm_num)
-  have hE := hLimit (G^[4] g) (AugmentedVariables E.τ g) E.K (Finset.univ.map Function.Embedding.inl) (equations g R)
-    (Sum.elim E.y (Sum.elim (fun k : Fin (g + 1) => Q.coeff k) fun _ => x)) hcard hBounded3
-    (regular_system_of_simple_root E.y R Q x _ (fun _ => rfl) (fun _ => rfl) rfl hQAux hQ hQ' hSizePos2 hR1) (Sum.inr (Sum.inr ()))
+  have hE := hSAux (G^[4] g) (AugmentedVariables E.τ g) E.K (Finset.univ.map Function.Embedding.inl) (equations g R)
+    (Sum.elim E.y (Sum.elim (fun k : Fin (g + 1) => Q.coeff k) fun _ => x)) hcard hOutsideZero
+    (regular_system_of_simple_root E.y R Q x _ (fun _ => rfl) (fun _ => rfl) rfl hDegLt17 hQ hQ' hSizePos2 hR1) (Sum.inr (Sum.inr ()))
   have hy := algOfSize_comp_inl _ x hE
   refine algOfSize_mono12 ?_ hy
   exact hL.le (Function.iterate_succ_apply' G 4 g).ge (by norm_num)

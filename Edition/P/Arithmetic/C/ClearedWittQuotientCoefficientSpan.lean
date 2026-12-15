@@ -140,21 +140,21 @@ private theorem teichmuller_coeff_zero_weightedSpanBound (l : η) (hn : 0 < n) :
 end Span
 
 theorem cleared_witt_quotient_coeff_bound : ClearedWittQuotientCoeffBound := by
-  intro p _ m σ K S η _ _ _ _ w o o' a hWitness hab j hj
+  intro p _ m σ K S η _ _ _ _ w o o' a haSpec hab j hj
   have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
-  obtain ⟨-, -, -, hgen, -, hAdd2, hmul, -⟩ := PeriodRepresentation.weighted_span_laws p K (m + 1) η S w
-  have hu : ((w o).coeff 0)⁻¹ * (w o).coeff 0 = 1 := inv_mul_cancel₀ hWitness
+  obtain ⟨-, -, -, hgen, -, hPeriodSpec, hmul, -⟩ := PeriodRepresentation.weighted_span_laws p K (m + 1) η S w
+  have hu : ((w o).coeff 0)⁻¹ * (w o).coeff 0 = 1 := inv_mul_cancel₀ haSpec
   set v0 := (w o).coeff 0 with hNz2
   set t := WittVector.teichmuller p (v0 ^ σ) with ht
   set τ := WittVector.teichmuller p (v0⁻¹ ^ σ) with hτ
-  have htAux5 : τ * t = 1 := by rw [ht, hτ, ← map_mul, ← mul_pow, hu, one_pow, map_one]
+  have hTauMul : τ * t = 1 := by rw [ht, hτ, ← map_mul, ← mul_pow, hu, one_pow, map_one]
   set D := t - w o ^ σ with hD
   have hD0 : D.coeff 0 = 0 := by
     rw [hD, ← WittVector.constantCoeff_apply, map_sub, map_pow, WittVector.constantCoeff_apply,
       WittVector.constantCoeff_apply, ht, WittVector.teichmuller_coeff_zero, sub_self]
   have hrec : a = τ * w o' + a * (τ * D) := by
     have h1 : a * t = w o' + a * D := by rw [← hab, hD]; ring_nf
-    calc a = a * (τ * t) := by rw [htAux5, mul_one]
+    calc a = a * (τ * t) := by rw [hTauMul, mul_one]
       _ = τ * (a * t) := by ring_nf
       _ = τ * w o' + a * (τ * D) := by rw [h1]; ring_nf
   have hsum : ∀ r, a = ∑ k ∈ Finset.range r, τ ^ (k + 1) * w o' * D ^ k + a * (τ * D) ^ r := by
@@ -167,42 +167,42 @@ theorem cleared_witt_quotient_coeff_bound : ClearedWittQuotientCoeffBound := by
         _ = ∑ k ∈ Finset.range r, τ ^ (k + 1) * w o' * D ^ k +
             (τ * w o' + a * (τ * D)) * (τ * D) ^ r := by rw [← hrec]
         _ = _ := by ring_nf
-  have hPointwise : ∀ k ∈ Finset.range (j + 1),
+  have hTermEq : ∀ k ∈ Finset.range (j + 1),
       t ^ (j + 1) * (τ ^ (k + 1) * w o' * D ^ k) = t ^ (j - k) * w o' * D ^ k := by
     intro k hk
     have hk' : j + 1 = (j - k) + (k + 1) := by have := Finset.mem_range.1 hk; omega
     rw [hk', pow_add]
     calc t ^ (j - k) * t ^ (k + 1) * (τ ^ (k + 1) * w o' * D ^ k)
         = t ^ (j - k) * (τ * t) ^ (k + 1) * w o' * D ^ k := by ring_nf
-      _ = _ := by rw [htAux5, one_pow, mul_one]
+      _ = _ := by rw [hTauMul, one_pow, mul_one]
   have hsplit : t ^ (j + 1) * a = ∑ k ∈ Finset.range (j + 1), t ^ (j - k) * w o' * D ^ k +
       t ^ (j + 1) * a * τ ^ (j + 1) * D ^ (j + 1) := by
     conv_lhs => rw [hsum (j + 1)]
-    rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl hPointwise]
+    rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl hTermEq]
     ring_nf
   have hlhs : (t ^ (j + 1) * a).coeff j = v0 ^ (σ * (j + 1) * p ^ j) * a.coeff j := by
     rw [ht, ← map_pow, coeff_teichmuller_mul, ← pow_mul, ← pow_mul, mul_assoc]
   obtain ⟨z, hz⟩ := exists_verschiebung_of_coeff_zero_pow D hD0 (j + 1) (t ^ (j + 1) * a * τ ^ (j + 1))
-  have hLow4 : ∀ i ≤ j, (t ^ (j + 1) * a * τ ^ (j + 1) * D ^ (j + 1)).coeff i = 0 := by
+  have hCoeffZero : ∀ i ≤ j, (t ^ (j + 1) * a * τ ^ (j + 1) * D ^ (j + 1)).coeff i = 0 := by
     intro i hi
     rw [hz]
     exact WittVector.iterate_verschiebung_coeff_eq_zero _ (by omega)
-  rw [← hlhs, hsplit, coeff_add_of_low_coeffs_zero _ _ _ hLow4]
+  rw [← hlhs, hsplit, coeff_add_of_low_coeffs_zero _ _ _ hCoeffZero]
   have hn : 0 < m + 1 := Nat.succ_pos m
-  have hMem : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o) := by simpa using hgen o
-  have hUniform : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o') := by simpa using hgen o'
+  have hwInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o) := by simpa using hgen o
+  have hwPrimeInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o') := by simpa using hgen o'
   have htS : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) t := by
     rw [ht, map_pow]
     exact weightedSpanBound_pow2 w (teichmuller_coeff_zero_weightedSpanBound w o hn) σ
-  have hDLe2 : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) D := by
-    have h2 := weightedSpanBound_pow2 w hMem σ
+  have hDInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) D := by
+    have h2 := weightedSpanBound_pow2 w hwInterp σ
     rw [hD, sub_eq_add_neg]
-    exact (hAdd2 _ _ _ htS (hAdd2 _ _ _ h2 h2).2).1
+    exact (hPeriodSpec _ _ _ htS (hPeriodSpec _ _ _ h2 h2).2).1
   have hS : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 + σ * j : ℕ) : ℝ)
       (∑ k ∈ Finset.range (j + 1), t ^ (j - k) * w o' * D ^ k) := by
     refine Finset.sum_induction _ (fun y => PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 + σ * j : ℕ) : ℝ) y)
-      (fun y z hy hz => (hAdd2 _ _ _ hy hz).1) (weightedSpanBound_zero2 w _) fun k hk => ?_
-    have h := hmul _ _ _ _ (hmul _ _ _ _ (weightedSpanBound_pow2 w htS (j - k)) hUniform) (weightedSpanBound_pow2 w hDLe2 k)
+      (fun y z hy hz => (hPeriodSpec _ _ _ hy hz).1) (weightedSpanBound_zero2 w _) fun k hk => ?_
+    have h := hmul _ _ _ _ (hmul _ _ _ _ (weightedSpanBound_pow2 w htS (j - k)) hwPrimeInterp) (weightedSpanBound_pow2 w hDInterp k)
     have hk' : k ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
     have e : (j - k) * (σ * 1) + 1 + k * (σ * 1) = 1 + σ * j := by
       rw [mul_one, add_comm _ 1, add_assoc, ← add_mul, Nat.sub_add_cancel hk', mul_comm]

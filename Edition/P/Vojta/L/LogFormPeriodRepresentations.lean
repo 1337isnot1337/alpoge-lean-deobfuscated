@@ -126,54 +126,54 @@ theorem nonempty_local_of_prime {m k N : ℕ} {f : Fin N → P.K} (hf : ∀ i, P
   have hS : chartEval2 P b (p none) = (E : P.K) * s₀ := hp none
   have hpz : ∀ z, chartEval2 P b (p (some z)) = (E : P.K) * (s₀ * y z) := fun z => hp (some z)
   let e := Fintype.equivFin ι
-  let squareSite : Fin N → ℕ → MvPolynomial (Fin (P.M + 1)) ℤ := fun i a =>
+  let polyFamily : Fin N → ℕ → MvPolynomial (Fin (P.M + 1)) ℤ := fun i a =>
     if h : a < Fintype.card ι then p (some (Sum.inl (i, e.symm ⟨a, h⟩))) else 0
-  let upperUnit : ι → Fin m → Fin P.n → P.K := fun x => u x.1 x.2
+  let coordFamily : ι → Fin m → Fin P.n → P.K := fun x => u x.1 x.2
   let IsUniformizer2 : ℕ → Fin m → Fin P.n → P.K := fun a =>
-    if h : a < Fintype.card ι then upperUnit (e.symm ⟨a, h⟩) else fun _ _ => 1
-  refine ⟨⟨_, chart_eval_mem_chart P b (p none)⟩, ?_, p none, rfl, Fintype.card ι, squareSite, IsUniformizer2, ?_, ?_⟩
+    if h : a < Fintype.card ι then coordFamily (e.symm ⟨a, h⟩) else fun _ _ => 1
+  refine ⟨⟨_, chart_eval_mem_chart P b (p none)⟩, ?_, p none, rfl, Fintype.card ι, polyFamily, IsUniformizer2, ?_, ?_⟩
   · intro hmem
     have heq' : (⟨_, chart_eval_mem_chart P b (p none)⟩ : P.chart2 b) = (E : P.chart2 b) * s₀ :=
       Subtype.ext (by show chartEval2 P b (p none) = _; rw [hS]; norm_cast)
     rw [heq'] at hmem
     rcases q.isPrime.mem_or_mem hmem with h | h
-    · have hENondeg : IsUnit (E : P.chart2 b) := by
+    · have hEUnit : IsUnit (E : P.chart2 b) := by
         have h0 : IsUnit (E : ℚ) := (Nat.cast_ne_zero.2 hE.ne').isUnit
         simpa using h0.map (algebraMap ℚ (P.chart2 b))
-      exact q.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h hENondeg)
+      exact q.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h hEUnit)
     · exact hs₀ h
   · intro T' hT' i
-    have hZeroTerm : ∀ a, Fintype.card ι ≤ a → chartEval2 P b (squareSite i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l) = 0 := by
+    have hProdZero : ∀ a, Fintype.card ι ≤ a → chartEval2 P b (polyFamily i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l) = 0 := by
       intro a ha
-      simp [squareSite, not_lt.2 ha, chartEval2]
-    rw [sum_fin_eq_of_zero_tail hT' (fun a => chartEval2 P b (squareSite i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l)) hZeroTerm]
+      simp [polyFamily, not_lt.2 ha, chartEval2]
+    rw [sum_fin_eq_of_zero_tail hT' (fun a => chartEval2 P b (polyFamily i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l)) hProdZero]
     calc chartEval2 P b (p none) * (f i / P.x b ^ k)
         = (E : P.K) * s₀ * ∑ a, c i a * ∏ l, P.logJacobian2 (u i a l) := by rw [hS, ← heq i]
       _ = ∑ x : ι, (E : P.K) * s₀ * ((if x.1 = i then c x.1 x.2 else 0) * ∏ l, P.logJacobian2 (u x.1 x.2 l)) := by
           rw [← Finset.mul_sum, Fintype.sum_sigma, Fintype.sum_eq_single i (fun i' hi' => by simp [hi'])]
           simp
-      _ = ∑ a : Fin (Fintype.card ι), chartEval2 P b (squareSite i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l) := by
+      _ = ∑ a : Fin (Fintype.card ι), chartEval2 P b (polyFamily i a) * ∏ l, P.logJacobian2 (IsUniformizer2 a l) := by
           refine Fintype.sum_equiv e _ _ fun x => ?_
           have hlt : ((e x : Fin (Fintype.card ι)) : ℕ) < Fintype.card ι := (e x).2
           have hx : e.symm ⟨(e x : ℕ), hlt⟩ = x := by simp
-          have hC : squareSite i (e x) = p (some (Sum.inl (i, x))) := by simp only [squareSite, dif_pos hlt, hx]
-          have hU : IsUniformizer2 (e x) = upperUnit x := by simp only [IsUniformizer2, dif_pos hlt, hx]
+          have hC : polyFamily i (e x) = p (some (Sum.inl (i, x))) := by simp only [polyFamily, dif_pos hlt, hx]
+          have hU : IsUniformizer2 (e x) = coordFamily x := by simp only [IsUniformizer2, dif_pos hlt, hx]
           beta_reduce
           rw [hC, hU, hpz]
-          simp only [y, upperUnit, Sum.elim_inl]
+          simp only [y, coordFamily, Sum.elim_inl]
           ring
   · intro a l i'
     by_cases h : a < Fintype.card ι
-    · have hU : IsUniformizer2 a = upperUnit (e.symm ⟨a, h⟩) := by simp only [IsUniformizer2, dif_pos h]
+    · have hU : IsUniformizer2 a = coordFamily (e.symm ⟨a, h⟩) := by simp only [IsUniformizer2, dif_pos h]
       rw [hU]
       refine ⟨hNonzero _ _ l i', fun j => ⟨n (e.symm ⟨a,    h⟩).1 (e.symm ⟨a, h⟩).2 l i' j,
         p (some (Sum.inr (Sum.inl (e.symm ⟨a, h⟩,          l, i', j)))),
         p (some (Sum.inr (Sum.inr (e.symm ⟨a, h⟩,          l, i', j)))), ?_, ?_⟩⟩
       · rw [hpz, chart_eval_mul2, chart_eval_pow2, hS]
-        simp only [y, upperUnit, Sum.elim_inr, Sum.elim_inl]
+        simp only [y, coordFamily, Sum.elim_inr, Sum.elim_inl]
         ring
       · rw [hpz, chart_eval_mul2, chart_eval_pow2, hS]
-        simp only [y, upperUnit, Sum.elim_inr]
+        simp only [y, coordFamily, Sum.elim_inr]
         ring
     · have hU : IsUniformizer2 a = fun _ _ => 1 := by simp only [IsUniformizer2, dif_neg h]
       rw [hU]
@@ -187,7 +187,7 @@ theorem exists_period_representation : LogFormChartCover := by
   classical
   intro P m k N f hf
   choose s hs S hS T C U hExp hunit using fun b q => nonempty_local_of_prime P hf b q
-  have hBase4 : ∀ b, ∃ c : PrimeSpectrum (P.chart2 b) →₀ P.chart2 b, (c.sum fun q a => a • s b q) = 1 := by
+  have hPartition : ∀ b, ∃ c : PrimeSpectrum (P.chart2 b) →₀ P.chart2 b, (c.sum fun q a => a • s b q) = 1 := by
     intro b
     have htop : Ideal.span (Set.range (s b)) = ⊤ := by
       by_contra hNonzero
@@ -195,7 +195,7 @@ theorem exists_period_representation : LogFormChartCover := by
       exact hs b ⟨M', hM.isPrime⟩ (hle (Ideal.subset_span (Set.mem_range_self _)))
     have h1 : (1 : P.chart2 b) ∈ Ideal.span (Set.range (s b)) := htop ▸ Submodule.mem_top
     exact Finsupp.mem_span_range_iff_exists_finsupp.1 h1
-  choose c hc using hBase4
+  choose c hc using hPartition
   let ι := Σ b, (c b).support
   obtain ⟨E, hE, R, hR⟩ := exists_common_chart_denominator P (fun x : ι => x.1)
     (fun x => (c x.1 x.2 : P.K)) (fun x => (c x.1 x.2).2)
@@ -223,8 +223,8 @@ theorem exists_period_representation : LogFormChartCover := by
     calc ∑ q : (c b).support, chartEval2 P b (R ⟨b, q⟩ * S b q)
         = ∑ q : (c b).support, (E : P.K) * ((c b q : P.K) * s b q) := by
           refine Finset.sum_congr rfl fun q _ => ?_
-          have hMapEvalEq : chartEval2 P b (R ⟨b, q⟩) = E * (c b q : P.K) := hR ⟨b, q⟩
-          rw [chart_eval_mul2, hMapEvalEq, hS]
+          have hREq : chartEval2 P b (R ⟨b, q⟩) = E * (c b q : P.K) := hR ⟨b, q⟩
+          rw [chart_eval_mul2, hREq, hS]
           ring
       _ = E := by
           rw [← Finset.mul_sum, Finset.sum_coe_sort (c b).support (fun q => (c b q : P.K) * s b q), h1, mul_one]

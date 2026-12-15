@@ -130,9 +130,9 @@ private theorem polynomial_eval_height_le_bound {n e : ℕ} (α : Fin n → K) (
   unfold polynomialEvalHeightBound
   linarith
 
-private theorem affine_height_lower_bound {c1_2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound c1_2) {n : ℕ} (hn : 2 ≤ n)
+private theorem affine_height_lower_bound {discBound2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound2) {n : ℕ} (hn : 2 ≤ n)
     {α : Fin n → K} (hα : hasNondegenerateBases α) :
-    1 ≤ (c1_2 (Module.finrank ℚ K) : ℝ) * absoluteLogProjectiveHeight α := by
+    1 ≤ (discBound2 (Module.finrank ℚ K) : ℝ) * absoluteLogProjectiveHeight α := by
   have hNonzero : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp
   have h1 := hL K _ rfl (α ⟨0, by omega⟩ / α ⟨1, by omega⟩) (div_ne_zero (hα.1 _) (hα.1 _))
     (hα.2 _ _ hNonzero)
@@ -141,8 +141,7 @@ private theorem affine_height_lower_bound {c1_2 : ℕ → ℕ} (hL : NonTorsionH
 
 private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K) (P : Fin n → Polynomial K)
     (hP : ∀ i, (P i).natDegree ≤ e) (hα0 : α ≠ 0) (k m : ℕ) (ι : Fin m → Fin n) :
-    absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m *
-        polynomialEvalHeightBound e α P k := by
+    absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m * polynomialEvalHeightBound e α P k := by
   have hD : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hy : selectedExponentialTerms α P ι k = (fun l => (P (ι l)).eval (k : K)) * (α ∘ ι) ^ k := by
     funext l
@@ -173,7 +172,7 @@ private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K)
           Finset.sum_le_sum fun l _ => h3 l
       _ = m * ((Module.finrank ℚ K : ℝ) * polynomialEvalHeightBound e α P k) := by simp
   have h5 := affine_height_le_log_height_div_degree (selectedExponentialTerms α P ι k)
-  have h6 : logHeight (selectedExponentialTerms α P ι k) / (Module.finrank ℚ K : ℝ) ≤
+  have hFinprodBound : logHeight (selectedExponentialTerms α P ι k) / (Module.finrank ℚ K : ℝ) ≤
       k * (logHeight α / (Module.finrank ℚ K : ℝ)) + m * polynomialEvalHeightBound e α P k := by
     rw [div_le_iff₀ hD]
     have e1 : ((k : ℝ) * (logHeight α / (Module.finrank ℚ K : ℝ)) + m * polynomialEvalHeightBound e α P k) *
@@ -186,12 +185,11 @@ private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K)
   rw [affine_height_eq_log_height_div_finrank hα0]
   linarith
 
-private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound c1_2) {n e : ℕ} {α : Fin n → K}
+private theorem exponent_le_selected_terms_height {discBound2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound2) {n e : ℕ} {α : Fin n → K}
     {P : Fin n → Polynomial K} (hα : hasNondegenerateBases α) (hP : ∀ i, (P i).natDegree ≤ e)
     {k m : ℕ} {ι : Fin m → Fin n} (hι : Function.Injective ι)
     (hz : ∀ l, (P (ι l)).eval (k : K) ≠ 0) (hm : 2 ≤ m) :
-    (k : ℝ) ≤ c1_2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) +
-        2 * polynomialEvalHeightBound e α P k) := by
+    (k : ℝ) ≤ discBound2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
   have hH := scalar_height_and_support_bounds K
   obtain ⟨l₀, l₁, hl⟩ : ∃ l₀ l₁ : Fin m, l₀ ≠ l₁ := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
   have hNonzero : ι l₀ ≠ ι l₁ := fun h => hl (hι h)
@@ -200,7 +198,7 @@ private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : Non
   have hz₀ := hz l₀
   have hz₁ := hz l₁
   have hγ := hL K _ rfl (α (ι l₀) / α (ι l₁)) (div_ne_zero ha₀ ha₁) (hα.2 _ _ hNonzero)
-  have hPowBound8 : formHeight2 ![(α (ι l₀) / α (ι l₁)) ^ k] = k * formHeight2 ![α (ι l₀) / α (ι l₁)] := by
+  have hHeightPow : formHeight2 ![(α (ι l₀) / α (ι l₁)) ^ k] = k * formHeight2 ![α (ι l₀) / α (ι l₁)] := by
     rw [singleton_form_height_eq_log_height, singleton_form_height_eq_log_height, logHeight₁_pow, mul_div_assoc]
   have hy₁ : selectedExponentialTerms α P ι k l₁ ≠ 0 := mul_ne_zero hz₁ (pow_ne_zero _ ha₁)
   have heq : (α (ι l₀) / α (ι l₁)) ^ k = (selectedExponentialTerms α P ι k l₀ / selectedExponentialTerms α P ι k l₁) *
@@ -208,28 +206,28 @@ private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : Non
     simp only [selectedExponentialTerms]
     rw [div_pow]
     field_simp
-  have hDivEq2 : formHeight2 ![(P (ι l₁)).eval (k : K) / (P (ι l₀)).eval (k : K)] ≤
+  have hHeightEvalLe : formHeight2 ![(P (ι l₁)).eval (k : K) / (P (ι l₀)).eval (k : K)] ≤
       formHeight2 ![(P (ι l₁)).eval (k : K)] + formHeight2 ![(P (ι l₀)).eval (k : K)] := by
     have hinv : formHeight2 ![((P (ι l₀)).eval (k : K))⁻¹] = formHeight2 ![(P (ι l₀)).eval (k : K)] := by
       rw [singleton_form_height_eq_log_height, singleton_form_height_eq_log_height, logHeight₁_inv]
     rw [div_eq_mul_inv, ← hinv]
     exact hH.1 _ _
-  have hAux : (k : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)] ≤
+  have hKHeightLe : (k : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)] ≤
       absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k := by
-    rw [← hPowBound8, heq]
+    rw [← hHeightPow, heq]
     have h1 := hH.1 (selectedExponentialTerms α P ι k l₀ / selectedExponentialTerms α P ι k l₁)
       ((P (ι l₁)).eval (k : K) / (P (ι l₀)).eval (k : K))
     have h2 := hH.2.2.2.1 m (selectedExponentialTerms α P ι k) l₀ l₁ hy₁
     have h3 := polynomial_eval_height_le_bound α P hP k (ι l₀)
     have h4 := polynomial_eval_height_le_bound α P hP k (ι l₁)
     linarith
-  have hc : (0 : ℝ) ≤ c1_2 (Module.finrank ℚ K) := Nat.cast_nonneg _
+  have hc : (0 : ℝ) ≤ discBound2 (Module.finrank ℚ K) := Nat.cast_nonneg _
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   calc (k : ℝ) = k * 1 := (mul_one _).symm
-    _ ≤ k * ((c1_2 (Module.finrank ℚ K) : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)]) :=
+    _ ≤ k * ((discBound2 (Module.finrank ℚ K) : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)]) :=
         mul_le_mul_of_nonneg_left hγ hk
-    _ = (c1_2 (Module.finrank ℚ K) : ℝ) * (k * formHeight2 ![α (ι l₀) / α (ι l₁)]) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hAux hc
+    _ = (discBound2 (Module.finrank ℚ K) : ℝ) * (k * formHeight2 ![α (ι l₀) / α (ι l₁)]) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hKHeightLe hc
 
 private theorem exists_bounded_exceptional_places {n e : ℕ} (α : Fin n → K) (P : Fin n → Polynomial K)
     (hα : ∀ i, α i ≠ 0) (hP : ∀ i, (P i).natDegree ≤ e) {k m : ℕ} (ι : Fin m → Fin n)
@@ -258,19 +256,19 @@ private theorem exists_bounded_exceptional_places {n e : ℕ} (α : Fin n → K)
     by_contra hcon
     push_neg at hcon
     have h1 : ∀ l, v (selectedExponentialTerms α P ι k l) = 1 := fun l => by
-      have hLeftConstraint2 := hcon (Sum.inl l)
-      have hz4 := hcon (Sum.inr l)
-      simp only [g, Sum.elim_inl, Sum.elim_inr] at hLeftConstraint2 hz4
-      simp only [selectedExponentialTerms, map_mul, map_pow, hLeftConstraint2, hz4, one_pow, mul_one]
+      have hConInl := hcon (Sum.inl l)
+      have hConInr := hcon (Sum.inr l)
+      simp only [g, Sum.elim_inl, Sum.elim_inr] at hConInl hConInr
+      simp only [selectedExponentialTerms, map_mul, map_pow, hConInl, hConInr, one_pow, mul_one]
     exact hll (by rw [h1 l, h1 l'])
   · let f : Fin m ⊕ Fin m → FinitePlace K → ℝ := fun q v =>
       if v (g q) ≠ 1 then Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0
-    have hLBound : ∀ v : FinitePlace K, 0 ≤ Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
+    have hLogNormNonneg : ∀ v : FinitePlace K, 0 ≤ Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
       fun v => Real.log_natCast_nonneg _
-    have hfNeZero2 : ∀ q v, 0 ≤ f q v := fun q v => by
+    have hfNonneg : ∀ q v, 0 ≤ f q v := fun q v => by
       by_cases h : v (g q) ≠ 1
       · simp only [f, if_pos h]
-        exact hLBound v
+        exact hLogNormNonneg v
       · simp only [f, if_neg h]
         exact le_rfl
     have hsupp : ∀ q, Function.support (f q) ⊆ (hfin.toFinset : Set (FinitePlace K)) :=
@@ -290,23 +288,23 @@ private theorem exists_bounded_exceptional_places {n e : ℕ} (α : Fin n → K)
         rcases q with l | l
         · exact (form_height_single_le K n α (ι l)).trans (form_height_le_eval_bound α P k)
         · exact polynomial_eval_height_le_bound α P hP k (ι l)
-      have h6 : ∑ᶠ v, f q v ≤ 2 * formHeight2 ![g q] * (Module.finrank ℚ K : ℝ) := h5
+      have hFinprodBound : ∑ᶠ v, f q v ≤ 2 * formHeight2 ![g q] * (Module.finrank ℚ K : ℝ) := h5
       nlinarith
-    have hLogTLe : Real.log (placesNormProduct hfin.toFinset) =
+    have hLogProd : Real.log (placesNormProduct hfin.toFinset) =
         ∑ v ∈ hfin.toFinset, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
       unfold placesNormProduct
       rw [Real.log_prod]
       intro v _
       exact Nat.cast_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr v.maximalIdeal.ne_bot)
-    rw [hLogTLe]
+    rw [hLogProd]
     calc ∑ v ∈ hfin.toFinset, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
         ≤ ∑ v ∈ hfin.toFinset, ∑ q, f q v := Finset.sum_le_sum fun v hWitness => by
           rw [Set.Finite.mem_toFinset] at hWitness
-          obtain ⟨q, hqLower⟩ := hWitness
+          obtain ⟨q, hqEq⟩ := hWitness
           calc Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) = f q v := by
-                simp only [f, if_pos hqLower]
+                simp only [f, if_pos hqEq]
             _ ≤ ∑ q', f q' v :=
-                Finset.single_le_sum (f := fun q' => f q' v) (fun q' _ => hfNeZero2 q' v) (Finset.mem_univ q)
+                Finset.single_le_sum (f := fun q' => f q' v) (fun q' _ => hfNonneg q' v) (Finset.mem_univ q)
       _ = ∑ q, ∑ v ∈ hfin.toFinset, f q v := Finset.sum_comm
       _ = ∑ q, ∑ᶠ v, f q v :=
           Finset.sum_congr rfl fun q _ => (finsum_eq_sum_of_support_subset (f q) (hsupp q)).symm
@@ -349,13 +347,13 @@ private theorem finite_place_lower_bound (v : FinitePlace K) {a : K} (ha : a ≠
   have h2 : Real.log (v a⁻¹) ≤ Real.posLog (v a⁻¹) := by
     rw [Real.posLog_apply]
     exact le_max_right _ _
-  have hlog : -((Module.finrank ℚ K : ℝ) * formHeight2 ![a]) ≤ Real.log (v a) := by linarith
+  have hLogLower : -((Module.finrank ℚ K : ℝ) * formHeight2 ![a]) ≤ Real.log (v a) := by linarith
   calc Real.exp (-((Module.finrank ℚ K : ℝ) * formHeight2 ![a])) ≤ Real.exp (Real.log (v a)) :=
-        Real.exp_le_exp.mpr hlog
+        Real.exp_le_exp.mpr hLogLower
     _ = v a := Real.exp_log hva
 
 theorem exponential_term_height_estimates : selectedTermHeightBounds := by
-  intro c1_2 hL K _ _ n e d hd hn α P hα hP k m ι hι hz
+  intro discBound2 hL K _ _ n e d hd hn α P hα hP k m ι hι hz
   subst hd
   have hD : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hα0 : α ≠ 0 := fun h => hα.1 ⟨0, by omega⟩ (by rw [h]; rfl)

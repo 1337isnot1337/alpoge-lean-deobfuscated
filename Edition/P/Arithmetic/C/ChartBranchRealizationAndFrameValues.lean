@@ -87,10 +87,10 @@ theorem basisValue_numerator_identity (c : s.σ.Γ) (i : WeightedBasisIndex s.σ
     aevalAeval (b.chartX2 C c) (b.chartY2 C c) (b.chartNumerator c (s.basis i)) * derivativeWrt k C.ξ (b.chartX2 C c) ^ i.1.1 =
       b.basisValue C i *
         aevalAeval (b.chartX2 C c) (b.chartY2 C c) (derivative (b.equation2 c)) ^ (i.1.1 * s.σ.chartDegree2) := by
-  have hWitness := C.realizes_atlas_of_plane_model.value c (s.basis i)
-  rw [s.basisWeight i] at hWitness
+  have hBasisValue := C.realizes_atlas_of_plane_model.value c (s.basis i)
+  rw [s.basisWeight i] at hBasisValue
   have h0 := b.chart_derivative_ne_zero C c
-  simp only [basisValue, hWitness, RectangleRepresentation.chartSectionEval, normalizedEval]
+  simp only [basisValue, hBasisValue, RectangleRepresentation.chartSectionEval, normalizedEval]
   field_simp
 
 theorem extendedFrameValues_inr_true (sc : ExtendedBasisIndex s.σ.g → k) (η : s.LineIndex) :

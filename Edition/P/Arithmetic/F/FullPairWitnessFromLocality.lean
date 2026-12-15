@@ -36,16 +36,16 @@ theorem full_pair_witness_of_locality (h : HypLocality) : ReductionLocusConnecte
   choose P Q e using this
   refine sub.antisymm (Set.sdiff_eq_empty.1 (by_contra fun ne => ?_))
   obtain ⟨x, x0, hx⟩ := Place3.exists_function_poles_only_at (Q V₁) (fin.toFinset.image Q)
-  obtain ⟨a, a0, ⟨V, hSetCond, ev⟩, ha⟩ := exists_normalizing_constant_on_finite_set fin (Set.nonempty_iff_ne_empty.2 ne) x0 fun V => (hV V).2.1 _
+  obtain ⟨a, a0, ⟨V, hVSpec, ev⟩, ha⟩ := exists_normalizing_constant_on_finite_set fin (Set.nonempty_iff_ne_empty.2 ne) x0 fun V => (hV V).2.1 _
   obtain ⟨_, -⟩ := hV V
   have val : ∀ R : Place2 K L, R.1 (x / algebraMap K L a) = R.1 x := fun R => by rw [map_div₀, R.2.2 a a0, div_one]
   have off : ∀ p R, compare_of_coordinate_dependence W f (compositeValuationSubring W R) = GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f → R ≠ Q V₁ := fun p R c d =>
-    hSetCond.2 (cl ⟨V₁, P V₁⟩ ⟨V, p⟩ h₁ hSetCond.1 ((e V₁).symm.trans (d ▸ c)))
+    hVSpec.2 (cl ⟨V₁, P V₁⟩ ⟨V, p⟩ h₁ hVSpec.1 ((e V₁).symm.trans (d ▸ c)))
   have reg : ∀ p, x / algebraMap K L a ∈ GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f := fun p =>
     h.locality K L W hW f hf _ (hb ⟨V, p⟩).1 ((hb ⟨V, p⟩).2 f).1 _
-      (fun b m c => ha _ ⟨m, fun s => hSetCond.2 (cl b ⟨V, p⟩ s hSetCond.1 c)⟩) fun R c => val R ▸ (hx R (off p R c)).1
+      (fun b m c => ha _ ⟨m, fun s => hVSpec.2 (cl b ⟨V, p⟩ s hVSpec.1 c)⟩) fun R c => val R ▸ (hx R (off p R c)).1
   have z : (Q V).1 (x / algebraMap K L a) < 1 := val _ ▸ (hx _ (off _ _ (e V))).2
-    (Finset.mem_image_of_mem _ (fin.mem_toFinset.2 hSetCond))
+    (Finset.mem_image_of_mem _ (fin.mem_toFinset.2 hVSpec))
   have l := (((local_ring_eq_iff_dominates (hQ (Q V)).1 (hb ⟨V, P V⟩).1).1 (e V)) _ ((e V).ge (reg _))).2
     (((hQ (Q V)).2 _).2.2.2 ⟨z.le, by rw [((Q V).ev_eq_zero_iff_lt_one z.le).2 z, map_zero]; exact zero_lt_one⟩)
   obtain ⟨p, hp⟩ := exists_mem_ne_zero_order (transcendental_of_val_ne_one (P V) (V.reduce_ne_zero_iff.2 (by

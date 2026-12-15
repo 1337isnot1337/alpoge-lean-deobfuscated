@@ -23,15 +23,15 @@ theorem exists_place_family_coefficients (fd : frameDifferentialAxiomsHold) (rep
     (hg : ∀ π x, genus2 ℂ (C π x).K ≤ g π) :
     ∀ π x a, ∃ y, prob Γ C W (fun π => rationalTestDegree (g π) (n π)) π x a y := by
   intro π x a
-  have : ∀ w, ∃ hy3 : Bool × ℕ × ℕ → ℂ, ∀ Q : Place5 ℂ (C π x).K,
-      Q.OrderAtLeast3 1 ((C π x).rationalEval (rationalTestDegree (g π) (n π)) hy3) ↔ Q = ULift.down a w := by
+  have : ∀ w, ∃ coeffFun3 : Bool × ℕ × ℕ → ℂ, ∀ Q : Place5 ℂ (C π x).K,
+      Q.OrderAtLeast3 1 ((C π x).rationalEval (rationalTestDegree (g π) (n π)) coeffFun3) ↔ Q = ULift.down a w := by
     intro w
     obtain ⟨f, hfd, hf⟩ := (fd ℂ (C π x).K).single (ULift.down a w)
-    obtain ⟨hy3, rfl⟩ := (rep (C π x) (n π) (hn π x)).2 f (rationalTestDegree (g π) (n π))
+    obtain ⟨coeffFun3, rfl⟩ := (rep (C π x) (n π) (hn π x)).2 f (rationalTestDegree (g π) (n π))
       (Nat.add_le_add_right (hfd.trans (Nat.add_le_add_right (hg π x) 1)) _)
-    exact ⟨hy3, hf⟩
-  choose hy3 hyw using this
-  exact ⟨fun p => hy3 p.1 p.2, hyw⟩
+    exact ⟨coeffFun3, hf⟩
+  choose coeffFun3 hyw using this
+  exact ⟨fun p => coeffFun3 p.1 p.2, hyw⟩
 
 abbrev placeFamilyExtension (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ)
     (h : ∀ π x a, ∃ y, prob Γ C W D π x a y) : GaussianRayAgreement :=
@@ -57,7 +57,7 @@ abbrev hRhoPositive (Γ : GaussianRayAgreement) (W : Γ.P → Type) : Hom ((hG7 
   (Hom.adjoinProj _ _).trans ((Hom.adjoinProj _ _).trans ((Hom.natProj _).trans (Hom.sigmaProj Γ W)))
 
 theorem definable_extended_place_family (dl : DefinableLogic) (complexDefinable : DefinableComplexFunctions) (rel : CommonZeroAndDerivativeCriterion) (kl : DefinableFieldArithmetic) {Γ : GaussianRayAgreement}
-    {C : ∀ π, Γ.X π → PlaneCurveField} {W : Γ.P → Type} {D : Γ.P → ℕ} (hc : UniformlyFilteredDefinable Γ C) (initialExponent : ShiftChainCondition D)
+    {C : ∀ π, Γ.X π → PlaneCurveField} {W : Γ.P → Type} {D : Γ.P → ℕ} (hc : UniformlyFilteredDefinable Γ C) (hShiftChain8 : ShiftChainCondition D)
     (h : ∀ π x a, ∃ y, prob Γ C W D π x a y) :
     uniformlyDefinablePlaces (placeFamilyExtension Γ C W D h) ((Hom.extProj Γ _ _ _ h).pullback5 C) W fun π x => ULift.down x.2 := by
   have E := dl.forallFiber (Γ := hG7 Γ W)
@@ -68,7 +68,7 @@ theorem definable_extended_place_family (dl : DefinableLogic) (complexDefinable 
       ((C p.1.1 x.1).rationalEval p.2 x.2)) ?_ ?_
   · exact UniformlyDefinable.pull E (reorderPlaceExtension Γ C W D h)
   · have hc0 := hc.pull (hRhoPositive Γ W)
-    have hu := kl.el hc0 (initialExponent.comp (hRhoPositive Γ W).components2)
+    have hu := kl.el hc0 (hShiftChain8.comp (hRhoPositive Γ W).components2)
       (definableFamily_reindex (V := fun _ => Bool × ℕ × ℕ) (dl.var (liftedPlaceCoefficientIndex Γ W)) fun p m => (p.1.2, m))
     have hWitness := kl.el (D := fun p : (Σ π, W π) × ℕ => p.2) hc0 (ShiftChainCondition.snd ShiftChainCondition.id')
       ((dl.var (Γ := (Γ.parameterExtension W).withNat) fun _ => Bool × ℕ × ℕ).pull (Hom.adjoinProj (hG7 Γ W) (liftedPlaceCoefficientIndex Γ W)))

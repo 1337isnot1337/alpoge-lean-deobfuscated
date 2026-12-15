@@ -178,12 +178,12 @@ variable {σ ν : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq 
 private theorem tangent_map {K L : Type} [Field K] [Field L] (f : K →+* L)
     {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → K} {v : σ → σ ⊕ ν → K} (h : IsTangentData ρ x v) :
     IsTangentData ρ (f ∘ x) fun s l => f (v s l) := by
-  obtain ⟨h0, hDetAux4, hDual, hsum⟩ := h
+  obtain ⟨h0, hOne, hAdd, hsum⟩ := h
   refine ⟨fun i => by rw [← ringHom_aeval, h0, map_zero], ?_, fun s t => ?_, fun s i => ?_⟩
   · rw [det_aeval_jacobian_eq, ← ringHom_aeval, ← det_aeval_jacobian_eq]
-    exact (map_ne_zero f).2 hDetAux4
+    exact (map_ne_zero f).2 hOne
   · beta_reduce
-    rw [hDual]
+    rw [hAdd]
     split_ifs <;> simp
   · simp_rw [← ringHom_aeval, ← map_mul, ← map_sum, hsum, map_zero]
 
@@ -212,7 +212,7 @@ private theorem tangent_of_place_val (z : RationalPoint2 K F) {ρ : ν → MvPol
 
 private theorem val_tangentMinor (z : RationalPoint2 K F) {ι : Type} {x' : ι → K} {v' : σ → ι → K} {x : ι → F}
     {v : σ → ι → F} (hx : ∀ l, x' l ∈ z.A) (hinv : ∀ l, (x' l)⁻¹ ∈ z.A) (hWitness : ∀ s l, v' s l ∈ z.A)
-    (hxv : ∀ l, z.val (x' l) = x l) (hVEq : ∀ s l, z.val (v' s l) = v s l) (I : σ → ι) :
+    (hxv : ∀ l, z.val (x' l) = x l) (hvEval : ∀ s l, z.val (v' s l) = v s l) (I : σ → ι) :
     z.val (tangentLogMinor x' v' I) = tangentLogMinor x v I := by
   have hM : ∀ s t, (Matrix.of fun s t => v' s (I t) / x' (I t)) s t ∈ z.A := fun s t => by
     simp only [Matrix.of_apply, div_eq_mul_inv]
@@ -221,31 +221,31 @@ private theorem val_tangentMinor (z : RationalPoint2 K F) {ι : Type} {x' : ι �
   congr 1
   ext s t
   simp only [Matrix.map_apply, Matrix.of_apply, div_eq_mul_inv]
-  rw [val_mul25 z (hWitness _ _) (hinv _), val_inv14 z (hx _) (hinv _), hxv, hVEq]
+  rw [val_mul25 z (hWitness _ _) (hinv _), val_inv14 z (hx _) (hinv _), hxv, hvEval]
 
 end Tangent
 
 theorem place_specialization_step : FieldReductionOfFrameEstimates := by
-  intro basis G G' hL additionLawsExistIff quot fib point small g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v
+  intro basis G G' hL hSizeLaws quot fib point small g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v
     c hWitness hat hNoPair hdisc hc
   classical
   have hG := hL.1
-  obtain ⟨arithmetic, independence, dependent, -, -, -, -, -, norm, -⟩ := additionLawsExistIff
-  obtain ⟨X, c', x', T, hT, hAtomCount2, hspec, hZeroTerm⟩ := fib g σ ν F ρ S x v c hcard hρ hS hWitness hat
-  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hAtomCount2.indep }
+  obtain ⟨hSizeOps, hSizeAux, dependent, -, -, -, -, -, norm, -⟩ := hSizeLaws
+  obtain ⟨X, c', x', T, hT, hFibreData, hspec, hEquations⟩ := fib g σ ν F ρ S x v c hcard hρ hS hWitness hat
+  let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hFibreData.indep }
   have hσ : card σ ≤ g := by
     have := Fintype.card_sum (α := σ) (β := ν)
     omega
-  have hxSize : ∀ l, AlgOfSize2 (G g) E.y (x' l) := hAtomCount2.size.2.1
-  have hCardCast := hAtomCount2.card_le
-  have hgLe : g ≤ G g := self_le_apply2 hG g
+  have hCoordSize : ∀ l, AlgOfSize2 (G g) E.y (x' l) := hFibreData.size.2.1
+  have hFibreCardLe := hFibreData.card_le
+  have hgLeG : g ≤ G g := self_le_apply2 hG g
   by_cases hind : AlgebraicIndependent ℚ (x' ∘ .inl)
   swap
   · left
-    obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ :=
-      dependent E (G g) σ (x' ∘ .inl) ⟨by simp only [E]; omega, by omega, fun s => hxSize _⟩ hind
-    exact ⟨H, hHNonneg, bounded_mono63 (iterate_le_lift hL (k := 2) (by norm_num) g) hErrorBound,
-      specialises_comp hspec (Sum.inr ∘ Sum.inl) H hEstimate11⟩
+    obtain ⟨H, hHNe7, hHDegree2, hHSpec19⟩ :=
+      dependent E (G g) σ (x' ∘ .inl) ⟨by simp only [E]; omega, by omega, fun s => hCoordSize _⟩ hind
+    exact ⟨H, hHNe7, bounded_mono63 (iterate_le_lift hL (k := 2) (by norm_num) g) hHDegree2,
+      specialises_comp hspec (Sum.inr ∘ Sum.inl) H hHSpec19⟩
   let K₀ := gen x'
   let x'' : σ ⊕ ν → K₀ := fun l => ⟨x' l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
   let ι : K₀ →+* X.K := algebraMap K₀ X.K
@@ -260,29 +260,29 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
     refine hsx _ ?_
     have := congrArg ι h0
     rwa [ringHom_aeval, map_zero] at this
-  obtain ⟨shiftDerivation, htan⟩ := basis σ ν K₀ ρ x'' htop
-    (fun i => ι.injective (by rw [ringHom_aeval, map_zero]; exact hZeroTerm i)) hJacobianNe
+  obtain ⟨derivations, htan⟩ := basis σ ν K₀ ρ x'' htop
+    (fun i => ι.injective (by rw [ringHom_aeval, map_zero]; exact hEquations i)) hJacobianNe
     (AlgebraicIndependent.of_comp K₀.val hind)
-  have hIotaX2 : ι ∘ x'' = x' := funext fun l => rfl
-  let v' : σ → σ ⊕ ν → X.K := fun s l => ι (shiftDerivation s (x'' l))
-  have hTangent3 : IsTangentData ρ x' v' := hIotaX2 ▸ tangent_map ι htan
-  obtain ⟨-, hvAux, hjValLeOne⟩ := quot g σ ν X.K ρ x' v' hcard hρ hTangent3
+  have hMapCoords : ι ∘ x'' = x' := funext fun l => rfl
+  let v' : σ → σ ⊕ ν → X.K := fun s l => ι (derivations s (x'' l))
+  have hTangent : IsTangentData ρ x' v' := hMapCoords ▸ tangent_map ι htan
+  obtain ⟨-, hQuotient, hQuotientBound⟩ := quot g σ ν X.K ρ x' v' hcard hρ hTangent
   have hVAlgSize : ∀ s l, AlgOfSize2 (G (G g)) E.y (v' s l) :=
-    fun s l => (independence E (G g) (σ ⊕ ν)).1 x' _ hxSize (hvAux s l)
+    fun s l => (hSizeAux E (G g) (σ ⊕ ν)).1 x' _ hCoordSize (hQuotient s l)
   have hMinorAlgSize : ∀ I, AlgOfSize2 (G (G g)) E.y (tangentLogMinor x' v' I) :=
-    fun I => (independence E (G g) (σ ⊕ ν)).1 x' _ hxSize (hjValLeOne I)
-  have hInvAlgSize : ∀ l, AlgOfSize2 (G (G g)) E.y (x' l)⁻¹ :=
-    fun l => (arithmetic E (G g) _ _ (hxSize l) (hxSize l)).2.2.2.1
+    fun I => (hSizeAux E (G g) (σ ⊕ ν)).1 x' _ hCoordSize (hQuotientBound I)
+  have hInvSize : ∀ l, AlgOfSize2 (G (G g)) E.y (x' l)⁻¹ :=
+    fun l => (hSizeOps E (G g) _ _ (hCoordSize l) (hCoordSize l)).2.2.2.1
   let B := {I : σ → σ ⊕ ν // tangentLogMinor x' v' I ≠ 0}
   let e := Fintype.equivFin σ
-  let integral_of_inputs := shiftDerivation.reindex e
+  let reindexedDerivations := derivations.reindex e
   let u : B → Fin (card σ) → K₀ := fun β i => x'' (β.1 (e.symm i))
-  have hJac : ∀ β : B, ι (logJacobianDet integral_of_inputs (u β)) = tangentLogMinor x' v' β.1 := by
+  have hMapMinor : ∀ β : B, ι (logJacobianDet reindexedDerivations (u β)) = tangentLogMinor x' v' β.1 := by
     intro β
     rw [logJacobianDet, tangentLogMinor, RingHom.map_det, ← Matrix.det_submatrix_equiv_self e.symm]
     congr 1
     ext a i
-    simp [integral_of_inputs, u, v', x'', ι, Basis.reindex_apply, map_div₀]
+    simp [reindexedDerivations, u, v', x'', ι, Basis.reindex_apply, map_div₀]
   have hB : card σ + card B ≤ G (G g) := by
     have h1 : card B ≤ card (σ ⊕ ν) ^ card σ :=
       (Fintype.card_subtype_le _).trans Fintype.card_fun.le
@@ -292,109 +292,109 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
   have hFG : (⊤ : IntermediateField ℚ K₀).FG := by
     rw [← htop]
     exact IntermediateField.fg_adjoin_of_finite (Set.finite_range _)
-  obtain ⟨𝒢, h𝒢, hUpper⟩ := small (G (G g)) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) E.y c' x'
-    (boundedFieldSetup_mono (self_le_apply2 hG _) hAtomCount2) K₀ hFG ι (card σ) integral_of_inputs (fun i => x'' (.inl (T i)))
+  obtain ⟨𝒢, h𝒢, hSmallFamily⟩ := small (G (G g)) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) E.y c' x'
+    (boundedFieldSetup_mono (self_le_apply2 hG _) hFibreData) K₀ hFG ι (card σ) reindexedDerivations (fun i => x'' (.inl (T i)))
     (funext hT) B u hB
-    (fun a i => algOfSize_mono19 (self_le_apply2 hG _) (hxSize _))
-    fun a => ⟨fun h0 => a.2 (by rw [← hJac, h0, map_zero]), by rw [hJac]; exact hMinorAlgSize _⟩
+    (fun a i => algOfSize_mono19 (self_le_apply2 hG _) (hCoordSize _))
+    fun a => ⟨fun h0 => a.2 (by rw [← hMapMinor, h0, map_zero]), by rw [hMapMinor]; exact hMinorAlgSize _⟩
   let 𝒢' : Finset X.K := 𝒢 ∪ Finset.univ.image (fun p : σ × (σ ⊕ ν) => v' p.1 p.2) ∪
     Finset.univ.image fun l => (x' l)⁻¹
   have h1 : G g ≤ G (G g) := self_le_apply2 hG _
   have h2 : G (G g) ≤ G (G (G g)) := self_le_apply2 hG _
   have h3 : G (G (G g)) ≤ G (G (G (G g))) := self_le_apply2 hG _
-  have hFew : IsAdmissible8 (G (G (G (G g)))) E.y 𝒢' := by
+  have hFamilySize : IsAdmissible8 (G (G (G (G g)))) E.y 𝒢' := by
     refine ⟨?_, fun f hf => ?_⟩
-    · have k1_2 := Finset.card_union_le (𝒢 ∪ Finset.univ.image fun p : σ × (σ ⊕ ν) => v' p.1 p.2)
+    · have hCardUnion2 := Finset.card_union_le (𝒢 ∪ Finset.univ.image fun p : σ × (σ ⊕ ν) => v' p.1 p.2)
         (Finset.univ.image fun l => (x' l)⁻¹)
-      have k2 := Finset.card_union_le 𝒢 (Finset.univ.image fun p : σ × (σ ⊕ ν) => v' p.1 p.2)
-      have hLower8 := Finset.card_image_le (s := (Finset.univ : Finset (σ × (σ ⊕ ν))))
+      have hCardUnionLe := Finset.card_union_le 𝒢 (Finset.univ.image fun p : σ × (σ ⊕ ν) => v' p.1 p.2)
+      have hSumBound41 := Finset.card_image_le (s := (Finset.univ : Finset (σ × (σ ⊕ ν))))
         (f := fun p => v' p.1 p.2)
-      have hFirstTerm := Finset.card_image_le (s := (Finset.univ : Finset (σ ⊕ ν))) (f := fun l => (x' l)⁻¹)
-      simp only [Finset.card_univ, Fintype.card_prod] at hLower8 hFirstTerm
-      have hMulLe18 := Nat.mul_le_mul hσ hcard
-      have hLeMulL := sq_add_le_growth hG g
-      have hMulLe19 : 𝒢'.card ≤ G (G (G g)) + G (G (G g)) := by linarith [h𝒢.1]
-      exact hMulLe19.trans (add_le_apply hG le_rfl le_rfl)
+      have hCardImage2 := Finset.card_image_le (s := (Finset.univ : Finset (σ ⊕ ν))) (f := fun l => (x' l)⁻¹)
+      simp only [Finset.card_univ, Fintype.card_prod] at hSumBound41 hCardImage2
+      have hCardProductLe := Nat.mul_le_mul hσ hcard
+      have hGrowthBound := sq_add_le_growth hG g
+      have hFamilyCardLe : 𝒢'.card ≤ G (G (G g)) + G (G (G g)) := by linarith [h𝒢.1]
+      exact hFamilyCardLe.trans (add_le_apply hG le_rfl le_rfl)
     · simp only [𝒢', Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hf
       rcases hf with (hf | ⟨p, rfl⟩) | ⟨l, rfl⟩
       · exact algOfSize_mono19 h3 (h𝒢.2 f hf)
       · exact algOfSize_mono19 (h2.trans h3) (hVAlgSize _ _)
-      · exact algOfSize_mono19 (h2.trans h3) (hInvAlgSize _)
-  have hFrameCond : E.StructuralData (G (G (G (G g)))) (Sum.elim c' x') := by
-    refine ⟨by simp only [E]; omega, by simp only [Fintype.card_sum] at hCardCast ⊢; omega, ?_⟩
+      · exact algOfSize_mono19 (h2.trans h3) (hInvSize _)
+  have hCombinedSize : E.StructuralData (G (G (G (G g)))) (Sum.elim c' x') := by
+    refine ⟨by simp only [E]; omega, by simp only [Fintype.card_sum] at hFibreCardLe ⊢; omega, ?_⟩
     rintro (j | l)
-    · exact algOfSize_mono19 (h1.trans (h2.trans h3)) (hAtomCount2.size.1 j)
-    · exact algOfSize_mono19 (h1.trans (h2.trans h3)) (hxSize l)
-  obtain ⟨h, hBoundAux5, hhNonneg2, hPoint4⟩ := point E _ (S.γ ⊕ (σ ⊕ ν)) (Sum.elim c' x') 𝒢' hFrameCond hAtomCount2.top hFew
+    · exact algOfSize_mono19 (h1.trans (h2.trans h3)) (hFibreData.size.1 j)
+    · exact algOfSize_mono19 (h1.trans (h2.trans h3)) (hCoordSize l)
+  obtain ⟨h, hPointData, hPointBound, hSpecialization⟩ := point E _ (S.γ ⊕ (σ ⊕ ν)) (Sum.elim c' x') 𝒢' hCombinedSize hFibreData.top hFamilySize
   by_cases hh : aeval (Sum.elim c x) h = 0
   ·
     right; left
-    let AdmissibleSubspaceSequence : S.U ⊕ S.T → S.γ ⊕ (σ ⊕ ν) := Sum.elim (fun j => .inl j.1) fun i => .inr (.inl i.1)
-    have hTm : Sum.elim c' x' ∘ AdmissibleSubspaceSequence = E.y := by
+    let indexMap : S.U ⊕ S.T → S.γ ⊕ (σ ⊕ ν) := Sum.elim (fun j => .inl j.1) fun i => .inr (.inl i.1)
+    have hTm : Sum.elim c' x' ∘ indexMap = E.y := by
       funext j
       rcases j with j | j <;> rfl
     have hw : ∀ l, AlgOfSize2 (G (G (G (G (G g))))) E.y (Sum.elim c' x' l) := by
       have h4 := self_le_apply2 hG (G (G (G (G g))))
       rintro (j | l)
-      · exact algOfSize_mono19 (h1.trans (h2.trans (h3.trans h4))) (hAtomCount2.size.1 j)
-      · exact algOfSize_mono19 (h1.trans (h2.trans (h3.trans h4))) (hxSize l)
-    obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := norm E _ _ (Sum.elim c' x') AdmissibleSubspaceSequence h hTm hw hBoundAux5 hhNonneg2
-    refine ⟨H, hHNonneg, bounded_mono63 (iterate_le_lift hL (k := 6) (by norm_num) g) hErrorBound, ?_⟩
-    have hVanish : Sum.elim c x ∘ AdmissibleSubspaceSequence = S.linear_combination_not_torsion c (x ∘ .inl) := by
+      · exact algOfSize_mono19 (h1.trans (h2.trans (h3.trans h4))) (hFibreData.size.1 j)
+      · exact algOfSize_mono19 (h1.trans (h2.trans (h3.trans h4))) (hCoordSize l)
+    obtain ⟨H, hHNe7, hHDegree2, hH⟩ := norm E _ _ (Sum.elim c' x') indexMap h hTm hw hPointData hPointBound
+    refine ⟨H, hHNe7, bounded_mono63 (iterate_le_lift hL (k := 6) (by norm_num) g) hHDegree2, ?_⟩
+    have hIndexMapEq : Sum.elim c x ∘ indexMap = S.linear_combination_not_torsion c (x ∘ .inl) := by
       funext j
       rcases j with j | j <;> rfl
-    rw [← hVanish]
+    rw [← hIndexMapEq]
     exact hH F (Sum.elim c x) hspec hh
-  obtain ⟨z, hGeneratorsMem2, hzw⟩ := hPoint4 F (Sum.elim c x) hspec hh
+  obtain ⟨z, hFamilyMem, hzw⟩ := hSpecialization F (Sum.elim c x) hspec hh
   have hxA : ∀ l, x' l ∈ z.A := fun l => (hzw (.inr l)).1
   have hxv : ∀ l, z.val (x' l) = x l := fun l => (hzw (.inr l)).2
-  have hcSpec : ∀ j, z.val (c' j) = c j := fun j => (hzw (.inl j)).2
-  have hvAux7 : ∀ s l, v' s l ∈ z.A := fun s l => hGeneratorsMem2 _ (Finset.mem_union_left _
+  have hValCoeffs : ∀ j, z.val (c' j) = c j := fun j => (hzw (.inl j)).2
+  have hTangentMem : ∀ s l, v' s l ∈ z.A := fun s l => hFamilyMem _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ (s, l)))))
-  have hInvMem18 : ∀ l, (x' l)⁻¹ ∈ z.A :=
-    fun l => hGeneratorsMem2 _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ l)))
-  have hVEq : ∀ s l, z.val (v' s l) = v s l := fun s l => congrFun (congrFun
-    ((quot g σ ν F ρ x v hcard hρ hWitness).1 _ (tangent_of_place_val z hxA hvAux7 hxv hTangent3 hWitness)) s) l
-  have hjNe : ∀ I, z.val (tangentLogMinor x' v' I) = tangentLogMinor x v I :=
-    val_tangentMinor z hxA hInvMem18 hvAux7 hxv hVEq
+  have hInvMem : ∀ l, (x' l)⁻¹ ∈ z.A :=
+    fun l => hFamilyMem _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ l)))
+  have hvEval : ∀ s l, z.val (v' s l) = v s l := fun s l => congrFun (congrFun
+    ((quot g σ ν F ρ x v hcard hρ hWitness).1 _ (tangent_of_place_val z hxA hTangentMem hxv hTangent hWitness)) s) l
+  have hValMinor : ∀ I, z.val (tangentLogMinor x' v' I) = tangentLogMinor x v I :=
+    val_tangentMinor z hxA hInvMem hTangentMem hxv hvEval
   obtain ⟨a, b, ha, hb, hlt⟩ := hNoPair
-  have hPreserved2 : ∀ I, tangentLogMinor x v I ≠ 0 → tangentLogMinor x' v' I ≠ 0 :=
-    fun I hI h0 => hI (by rw [← hjNe, h0, val_zero2])
-  let a' : InfinitePlace F → B := fun w => ⟨a w, hPreserved2 _ (ha w)⟩
-  let b' : FinitePlace F → B := fun w => ⟨b w, hPreserved2 _ (hb w)⟩
+  have hLiftMinorNeZero : ∀ I, tangentLogMinor x v I ≠ 0 → tangentLogMinor x' v' I ≠ 0 :=
+    fun I hI h0 => hI (by rw [← hValMinor, h0, val_zero2])
+  let a' : InfinitePlace F → B := fun w => ⟨a w, hLiftMinorNeZero _ (ha w)⟩
+  let b' : FinitePlace F → B := fun w => ⟨b w, hLiftMinorNeZero _ (hb w)⟩
   have hframe :
-      placeLogSum (fun β => z.val (ι (logJacobianDet integral_of_inputs (u β)))) (fun β i => z.val (ι (u β i))) a' b' =
+      placeLogSum (fun β => z.val (ι (logJacobianDet reindexedDerivations (u β)))) (fun β i => z.val (ι (u β i))) a' b' =
       placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a b := by
-    have k1_2 : ∀ β : B, z.val (ι (logJacobianDet integral_of_inputs (u β))) = tangentLogMinor x v β.1 :=
-      fun β => by rw [hJac, hjNe]
-    have k2 : ∀ (β : B) (w : FinitePlace F),
+    have hCardUnion2 : ∀ β : B, z.val (ι (logJacobianDet reindexedDerivations (u β))) = tangentLogMinor x v β.1 :=
+      fun β => by rw [hMapMinor, hValMinor]
+    have hCardUnionLe : ∀ (β : B) (w : FinitePlace F),
         (∃ i, w (z.val (ι (u β i))) ≠ 1) ↔ ∃ s, w (x (β.1 s)) ≠ 1 := fun β w => by
       change (∃ i, w (z.val (x' (β.1 (e.symm i)))) ≠ 1) ↔ _
       simp only [hxv]
       exact ⟨fun ⟨i, hi⟩ => ⟨_, hi⟩, fun ⟨s, hs⟩ => ⟨e s, by simpa using hs⟩⟩
-    simp only [placeLogSum, k1_2, a', b']
+    simp only [placeLogSum, hCardUnion2, a', b']
     refine congrArg (fun t => _ + t) (finsum_congr fun w => ?_)
     by_cases hw : ∃ s, w (x (b w s)) ≠ 1
-    · rw [ite_eq_left ((k2 (b' w) w).2 hw), ite_eq_left hw]
-    · rw [ite_eq_right (mt (k2 (b' w) w).1 hw), ite_eq_right hw]
+    · rw [ite_eq_left ((hCardUnionLe (b' w) w).2 hw), ite_eq_left hw]
+    · rw [ite_eq_right (mt (hCardUnionLe (b' w) w).1 hw), ite_eq_right hw]
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
-  have hDisjoint : (finrank ℚ F : ℝ) * ∑ l, ht (x l) = ∑ l, logHeight₁ (x l) := by
+  have hHeightSumEq : (finrank ℚ F : ℝ) * ∑ l, ht (x l) = ∑ l, logHeight₁ (x l) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun l _ => by rw [ht]; field_simp
   have hxJ : ∀ l, ht (x l) ≤ ∑ l, ht (x l) :=
     fun l => Finset.single_le_sum (fun l _ => ht_nonneg (x l)) (Finset.mem_univ l)
-  generalize ∑ l, ht (x l) = J at hdisc hc hDisjoint hxJ ⊢
+  generalize ∑ l, ht (x l) = J at hdisc hc hHeightSumEq hxJ ⊢
   have hfr : (finrank ℚ F : ℝ) * J ≤ ((G (G g) : ℕ) + 1 : ℝ) *
-      placeLogSum (fun β => z.val (ι (logJacobianDet integral_of_inputs (u β)))) (fun β i => z.val (ι (u β i))) a' b' := by
-    rw [hframe, hDisjoint]
-    have k1_2 : (0 : ℝ) ≤ ∑ l, logHeight₁ (x l) := Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _
-    have k2 : (g : ℝ) + 1 ≤ (G (G g) : ℕ) + 1 := by
-      exact_mod_cast Nat.add_le_add_right (hgLe.trans h1) 1
-    have hLower8 : ∑ l, logHeight₁ (x l) <
+      placeLogSum (fun β => z.val (ι (logJacobianDet reindexedDerivations (u β)))) (fun β i => z.val (ι (u β i))) a' b' := by
+    rw [hframe, hHeightSumEq]
+    have hCardUnion2 : (0 : ℝ) ≤ ∑ l, logHeight₁ (x l) := Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _
+    have hCardUnionLe : (g : ℝ) + 1 ≤ (G (G g) : ℕ) + 1 := by
+      exact_mod_cast Nat.add_le_add_right (hgLeG.trans h1) 1
+    have hSumBound41 : ∑ l, logHeight₁ (x l) <
         ((g : ℝ) + 1) * placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a b := by
       rw [one_div, inv_mul_lt_iff₀ (by positivity)] at hlt
       exact hlt
-    have hFirstTerm : 0 ≤ placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a b := by
+    have hCardImage2 : 0 ≤ placeLogSum (tangentLogMinor x v) (fun I s => x (I s)) a b := by
       by_contra hneg
       push Not at hneg
       nlinarith
@@ -403,29 +403,29 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
     by_contra hneg
     push Not at hneg
     nlinarith [(Nat.cast_nonneg g' : (0 : ℝ) ≤ g')]
-  have hgGrowth : G (G (G g) + g') ≤ G' g' := by
-    have k1_2 : G (G g) ≤ G (G g') := iterate_le_iterate_of_le13 hG (i := 2) le_rfl (by omega)
-    have k2 : g' ≤ G (G g') := iterate_le_iterate_of_le13 hG (i := 0) (j := 2) (by norm_num) le_rfl
-    exact (hG.1 (add_le_apply hG k1_2 k2)).trans (iterate_le_lift hL (k := 4) (by norm_num) g')
-  have hGLe3 : (G (G (G g) + g') : ℝ) ≤ G' g' := by exact_mod_cast hgGrowth
-  obtain ⟨H, hHNonneg, hHDegree, hHEstimate, hEstimate11⟩ := hUpper F (G (G g) + g') r (by omega)
+  have hGrowthLe : G (G (G g) + g') ≤ G' g' := by
+    have hCardUnion2 : G (G g) ≤ G (G g') := iterate_le_iterate_of_le13 hG (i := 2) le_rfl (by omega)
+    have hCardUnionLe : g' ≤ G (G g') := iterate_le_iterate_of_le13 hG (i := 0) (j := 2) (by norm_num) le_rfl
+    exact (hG.1 (add_le_apply hG hCardUnion2 hCardUnionLe)).trans (iterate_le_lift hL (k := 4) (by norm_num) g')
+  have hGrowthCastLe : (G (G (G g) + g') : ℝ) ≤ G' g' := by exact_mod_cast hGrowthLe
+  obtain ⟨H, hHNe7, hHData, hHBound, hHSpec19⟩ := hSmallFamily F (G (G g) + g') r (by omega)
     (by push_cast; nlinarith [(Nat.cast_nonneg (G (G g)) : (0 : ℝ) ≤ _)]) z J
-    (fun f hf => hGeneratorsMem2 f (Finset.mem_union_left _ (Finset.mem_union_left _ hf)))
-    ((mul_le_mul_of_nonneg_right hGLe3 (one_add_log_discr_pos F).le).trans hdisc)
-    (fun j => by rw [hcSpec]; exact (mul_le_mul_of_nonneg_right hGLe3 (ht_nonneg _)).trans (hc j))
+    (fun f hf => hFamilyMem f (Finset.mem_union_left _ (Finset.mem_union_left _ hf)))
+    ((mul_le_mul_of_nonneg_right hGrowthCastLe (one_add_log_discr_pos F).le).trans hdisc)
+    (fun j => by rw [hValCoeffs]; exact (mul_le_mul_of_nonneg_right hGrowthCastLe (ht_nonneg _)).trans (hc j))
     (fun l => by rw [hxv]; exact hxJ l)
     a' b' hfr
   right; right
-  refine ⟨rename T H, fun h0 => hHNonneg (rename_injective _ T.injective (by rw [h0, map_zero])),
+  refine ⟨rename T H, fun h0 => hHNe7 (rename_injective _ T.injective (by rw [h0, map_zero])),
     (totalDegree_rename_le T H).trans
-      (hHDegree.trans (iterate_le_lift hL (k := 3) (by norm_num) g)),
+      (hHData.trans (iterate_le_lift hL (k := 3) (by norm_num) g)),
     fun α => ?_, ?_⟩
   · obtain ⟨β, rfl⟩ : ∃ β, Finsupp.mapDomain T β = α := ⟨Finsupp.mapDomain T.symm α, by
       rw [← Finsupp.mapDomain_comp, T.self_comp_symm, Finsupp.mapDomain_id]⟩
     rw [coeff_rename_mapDomain T T.injective]
-    exact hHEstimate β
+    exact hHBound β
   · rw [eval_rename]
-    convert hEstimate11 using 3
+    convert hHSpec19 using 3
     funext i
     simp [hT, hxv]
 

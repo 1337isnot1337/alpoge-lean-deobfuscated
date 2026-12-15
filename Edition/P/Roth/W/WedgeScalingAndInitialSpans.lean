@@ -129,30 +129,30 @@ theorem isRigid_transformedFamily {R : ℕ} (L : Fin R → Fin n → K) {x : Fin
     rw [h0, finrank_top, Module.finrank_fin_fun] at hfr
     omega
 
-theorem sum_log_le_of_gap_bound {n hK6 : ℕ} (lam : Fin n → ℝ) (hLogHeight2 : ∀ j, 0 < lam j)
-    (hlm : Monotone lam) (hOneLeK2 : 1 ≤ hK6) (hKLeN : hK6 ≤ n) (hLogKNonneg2 : ∀ h : hK6 - 1 < n, lam ⟨hK6 - 1, h⟩ ≤ 1)
+theorem sum_log_le_of_gap_bound {n cutoff2 : ℕ} (lam : Fin n → ℝ) (hLamPos18 : ∀ j, 0 < lam j)
+    (hlm : Monotone lam) (hOneLeM14 : 1 ≤ cutoff2) (hMLeN2 : cutoff2 ≤ n) (hLastLe2 : ∀ h : cutoff2 - 1 < n, lam ⟨cutoff2 - 1, h⟩ ≤ 1)
     {q : ℝ} (hqNonneg : 0 ≤ q)
-    (hE : ∀ k (hk : k < n), hK6 ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
+    (hE : ∀ k (hk : k < n), cutoff2 ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
     ∑ j : Fin n, Real.log (lam j) ≤ q * ((n : ℝ) * ((n : ℝ) - 1) / 2) := by
   have hLogLamLe : ∀ j (hj : j < n), Real.log (lam ⟨j, hj⟩) ≤ (j : ℝ) * q := by
     intro j
     induction j with
     | zero =>
       intro hj
-      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLogKNonneg2 (by omega))
-      simpa using Real.log_nonpos (hLogHeight2 _).le h1
+      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLastLe2 (by omega))
+      simpa using Real.log_nonpos (hLamPos18 _).le h1
     | succ j ih =>
       intro hj
-      by_cases hjk : j + 1 < hK6
+      by_cases hjk : j + 1 < cutoff2
       · have h1 : lam ⟨j + 1, hj⟩ ≤ 1 :=
-          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLogKNonneg2 (by omega))
-        have h2 := Real.log_nonpos (hLogHeight2 _).le h1
+          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLastLe2 (by omega))
+        have h2 := Real.log_nonpos (hLamPos18 _).le h1
         have h3 : 0 ≤ ((j + 1 : ℕ) : ℝ) * q := mul_nonneg (Nat.cast_nonneg _) hqNonneg
         linarith
       · push_neg at hjk
         have h1 := hE (j + 1) hj hjk
         have h2 := ih (by omega)
-        rw [Real.log_div (hLogHeight2 _).ne' (hLogHeight2 _).ne'] at h1
+        rw [Real.log_div (hLamPos18 _).ne' (hLamPos18 _).ne'] at h1
         have e : lam ⟨j + 1 - 1, by omega⟩ = lam ⟨j, by omega⟩ := rfl
         rw [e] at h1
         push_cast

@@ -76,7 +76,7 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
   intro F _ _
   set d := finrank ℚ F with hdDef
   have hd : 0 < d := Module.finrank_pos
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
   let ψ : 𝓞 F →+ euclidean.mixedSpace F :=
       (weightedMixedEmbedding F 1).comp (algebraMap (𝓞 F) F).toAddMonoidHom
   have hOneLeNormPsi : ∀ a : 𝓞 F, a ≠ 0 → 1 ≤ ‖ψ a‖ := fun a ha =>
@@ -96,9 +96,9 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
   have hWitness : LinearIndependent ℝ (ψ ∘ v) :=
     weightedMixedEmbedding_independent F 1 (fun _ => one_ne_zero) _
         (hMapVEqBasis ▸ ((integralBasis F).reindex e).linearIndependent)
-  obtain ⟨b, hb, hSpan, hBasisSpan⟩ := exists_projection_reduced_basis _ d (ψ ∘ v) hWitness
+  obtain ⟨b, hb, hSpanEq59, hBasisSpan⟩ := exists_projection_reduced_basis _ d (ψ ∘ v) hWitness
   have hrange : Submodule.span ℤ (Set.range b) ≤ LinearMap.range ψ.toIntLinearMap := by
-    rw [hSpan, Submodule.span_le]
+    rw [hSpanEq59, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨v i, rfl⟩
   have hGramSchmidtUpper : ∀ k, ‖gramSchmidt ℝ b k‖ ≤ d * Real.exp (logRootDiscriminant F) := by
@@ -108,7 +108,7 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
       rw [Submodule.span_le]
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_one_iff (𝓞 F)⁰).1 hx
-      rw [hSpan]
+      rw [hSpanEq59]
       change ψ a ∈ _
       rw [← v.sum_repr a, map_sum]
       exact Submodule.sum_mem _ fun i _ => by
@@ -122,13 +122,13 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
     rw [Real.rpow_def_of_pos (by positivity), Real.log_div one_ne_zero hD.ne', Real.log_one,
         zero_sub,
       neg_mul, ← div_eq_mul_inv, ← logRootDiscriminant] at h
-    have hs : 1 ≤ √(finrank ℚ F : ℝ) := Real.one_le_sqrt.2 hBasicBound
+    have hs : 1 ≤ √(finrank ℚ F : ℝ) := Real.one_le_sqrt.2 hOneLeD
     have he := Real.exp_pos (-logRootDiscriminant F)
     calc (1 : ℝ) = Real.exp (logRootDiscriminant F) * Real.exp (-logRootDiscriminant F) := by
           rw [← Real.exp_add]; simp
       _ ≤ Real.exp (logRootDiscriminant F) * ‖y‖ := by gcongr; nlinarith
   have hΛ : 1 ≤ Real.exp (Real.log d * (1 + Real.log d / 2)) :=
-    Real.one_le_exp (mul_nonneg (Real.log_nonneg hBasicBound) (by linarith [Real.log_nonneg hBasicBound]))
+    Real.one_le_exp (mul_nonneg (Real.log_nonneg hOneLeD) (by linarith [Real.log_nonneg hOneLeD]))
   have hGramSchmidtLower : ∀ k, 1 / Real.exp (Real.log d * (1 + Real.log d / 2)) ≤ ‖gramSchmidt ℝ b k‖ := by
     intro k
     have h0 := gramSchmidt_def'' ℝ b ⟨0, hd⟩
@@ -146,7 +146,7 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
     rw [div_le_iff₀ (by positivity)]
     linarith [mul_comm (‖gramSchmidt ℝ b k‖) (Real.exp (Real.log d * (1 + Real.log d / 2)))]
   obtain ⟨U, hU, hUBound, hUSpec⟩ := exists_bounded_unitriangular_basis b (by positivity) hGramSchmidtUpper hGramSchmidtLower
-  obtain ⟨ω, hω⟩ := exists_basis_lower_unitriangular ψ hinj v b hb hSpan U hU
+  obtain ⟨ω, hω⟩ := exists_basis_lower_unitriangular ψ hinj v b hb hSpanEq59 U hU
   have hS := degree_factor_le_exp_log_sq d hd
   have hK : (0 : ℝ) ≤ (d : ℝ) ^ Nat.clog 2 d := by positivity
   refine ⟨ω, fun j => ?_, fun a i => ?_⟩
@@ -284,11 +284,11 @@ theorem lattice_approx_of_dual_bound {d : ℕ} (b : Fin d → E) (hb : LinearInd
   obtain ⟨b', hb', hSub, hProp⟩ := exists_projection_reduced_basis E d b hb
   have hSpan2 : span ℝ (Set.range b') = span ℝ (Set.range b) := by
     rw [← Submodule.span_span_of_tower ℤ ℝ (Set.range b'), hSub, Submodule.span_span_of_tower]
-  have hRhoBound2 : ∀ y ∈ span ℝ (Set.range b'), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b')) y → 1 ≤
+  have hSpanNonzeroLower : ∀ y ∈ span ℝ (Set.range b'), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b')) y → 1 ≤
       ρ * ‖y‖ := by
     rw [hSpan2, hSub]
     exact hρ
-  have hgs := gram_schmidt_le_of_dual_minimum E d b' ρ hb' hProp hRhoBound2
+  have hgs := gram_schmidt_le_of_dual_minimum E d b' ρ hb' hProp hSpanNonzeroLower
   obtain ⟨u, hu, hxu⟩ := gramSchmidt_lattice_approximation E d b' hb' x (by rw [hSpan2]; exact hx)
   refine ⟨u, by rw [← hSub]; exact hu, ?_⟩
   have hc : 0 ≤ (d : ℝ) * ρ := by
@@ -370,12 +370,12 @@ private theorem unit_ideal_weighted_approximation (I : (FractionalIdeal (𝓞 F)
   have hl := Real.exp_pos l
   have hli : LinearIndependent ℝ b :=
     weightedMixedEmbedding_independent F N (fun w ↦ (hN w).ne') _ (indexedIdealBasis I).linearIndependent
-  have hSpan : span ℤ (Set.range b) =
+  have hSpanEq59 : span ℤ (Set.range b) =
       (span ℤ (Set.range (indexedIdealBasis I))).map (weightedMixedEmbedding F N).toIntLinearMap := by
     rw [← span_image, ← Set.range_comp]; rfl
   have hsub : weightedMixedEmbedding F N '' (I : Set F) ⊆ span ℤ (Set.range b) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [hSpan]
+    rw [hSpanEq59]
     refine mem_map_of_mem ?_
     rw [indexedIdealBasis, Basis.range_reindex]
     exact (mem_span_basisOfFractionalIdeal F).mpr hu
@@ -401,7 +401,7 @@ private theorem unit_ideal_weighted_approximation (I : (FractionalIdeal (𝓞 F)
     rw [hli.span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, euclidean.finrank])]
     exact mem_top
   obtain ⟨v, hWitness, hxv⟩ := lattice_approx_of_dual_bound _ hli ρ hρ _ hx
-  rw [hSpan] at hWitness
+  rw [hSpanEq59] at hWitness
   obtain ⟨z, hz, rfl⟩ := hWitness
   rw [indexedIdealBasis, Basis.range_reindex] at hz
   refine ⟨z, (mem_span_basisOfFractionalIdeal F).mp hz, fun w ↦ ?_⟩

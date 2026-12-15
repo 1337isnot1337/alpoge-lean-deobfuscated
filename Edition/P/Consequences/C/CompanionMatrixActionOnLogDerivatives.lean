@@ -12,8 +12,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.FramePeriodReduction
 open MvPolynomial ArithmeticPeriodReduction
 
-theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁]
-    [Algebra S.k Ω₁] [Algebra S.E Ω₁]
+theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁]
     [IsScalarTower S.k S.E Ω₁] {p : ℕ} (lam : Fin p → Fin S.ω.g → S.E) (Φ : Polynomial ℤ) (hn : 1 ≤ Φ.natDegree)
     (CoordinateFamily : Fin (Φ.natDegree + 1) → S.G.RationalPoint2 Ω₁) (s : Ω₁ ≃ₐ[S.k] Ω₁) (τ : S.E ≃+* S.E)
     (hs : ∀ a, s (algebraMap S.E Ω₁ a) = algebraMap S.E Ω₁ (τ a)) (hτ : ∀ b a, τ (lam b a) = lam b a)
@@ -35,7 +34,7 @@ theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁
         funext ib
         simp only [logDerivative_smul_derivation, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, RingHom.id_apply]
         exact Finset.sum_congr rfl fun a _ => by rw [Algebra.smul_def, Algebra.smul_def]; ring }
-  have hSmulComm2 : ∀ b a (x : Ω₁), s (lam b a • x) = lam b a • s x := by
+  have hSmulComm : ∀ b a (x : Ω₁), s (lam b a • x) = lam b a • s x := by
     intro b a x
     rw [Algebra.smul_def, map_mul, hs, hτ, ← Algebra.smul_def]
   have hvs : ∀ D (i : Fin Φ.natDegree) a, s (S.logDerivative D (CoordinateFamily i.castSucc) a) =
@@ -47,12 +46,12 @@ theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁
       rintro rfl
       simp at hn
     exact_mod_cast Polynomial.leadingCoeff_ne_zero.2 this
-  have hStep17 : ∀ D, (fun ib => s (W D ib)) =
+  have hConjEq : ∀ D, (fun ib => s (W D ib)) =
       ((companionBlockMatrix Φ p).map (algebraMap ℚ Ω₁)).mulVec (W (conj S s.toRingEquiv τ hs D)) := by
     intro D
     funext ib
     rw [companionMatrix_mulVec_apply]
-    simp only [W, LinearMap.coe_mk, AddHom.coe_mk, map_sum, hSmulComm2, hvs]
+    simp only [W, LinearMap.coe_mk, AddHom.coe_mk, map_sum, hSmulComm, hvs]
     split_ifs with h
     · have e : ib.1.succ = (⟨(ib.1 : ℕ) + 1, h⟩ : Fin Φ.natDegree).castSucc := Fin.ext (by simp)
       rw [e]
@@ -63,10 +62,10 @@ theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁
       simp only [Fin.val_castSucc, Fin.val_last, Polynomial.coeff_natDegree] at hr
       rw [e, eq_div_iff hlead]
       linear_combination hr
-  intro v hWitness
-  change v ∈ Submodule.span Ω₁ (Set.range W) at hWitness
-  rw [← LinearMap.coe_range, Submodule.span_eq] at hWitness
-  obtain ⟨D, rfl⟩ := hWitness
-  exact ⟨W (conj S s.toRingEquiv τ hs D), Submodule.subset_span ⟨conj S s.toRingEquiv τ hs D, rfl⟩, hStep17 D⟩
+  intro v hvSpan
+  change v ∈ Submodule.span Ω₁ (Set.range W) at hvSpan
+  rw [← LinearMap.coe_range, Submodule.span_eq] at hvSpan
+  obtain ⟨D, rfl⟩ := hvSpan
+  exact ⟨W (conj S s.toRingEquiv τ hs D), Submodule.subset_span ⟨conj S s.toRingEquiv τ hs D, rfl⟩, hConjEq D⟩
 
 end ArithmeticResults.LogCotangent2.FramePeriodReduction

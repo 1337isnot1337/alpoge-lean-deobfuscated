@@ -1,0 +1,51 @@
+/- Reading edition
+Assembles the complete bundle of valuation estimates from four background hypotheses by
+feeding all the individually proven implication steps into the encoding lemma.
+-/
+
+import P.SurfaceInequalities.V.ValuationBoxEncoding
+import P.SurfaceInequalities.N.NonarchAbsValueToValuation
+import P.SurfaceInequalities.G.GaussNormFromValuation
+import P.SurfaceInequalities.G.GaussValuationExtension
+import P.SurfaceInequalities.T.TraceValuationProof
+import P.SurfaceInequalities.N.NewtonIdentityLift
+import P.SurfaceInequalities.F.FactorialUnitValuation
+import P.SurfaceInequalities.T.TracePolynomialDegree
+import P.SurfaceInequalities.P.PlaceResidueUniqueness
+import P.SurfaceInequalities.T.TraceEvalSumProof
+import P.SurfaceInequalities.P.PowerTraceDegreeBound
+import P.SurfaceInequalities.R.ResidueSumProof
+import P.SurfaceInequalities.W.WeightedRootTrace
+import P.SurfaceInequalities.D.DerivationResidues
+import P.SurfaceInequalities.T.TracePairingResidues
+import P.SurfaceInequalities.P.PrimeSelectionTransfer
+import P.SurfaceInequalities.U.UpperGaussBoundProof
+import P.SurfaceInequalities.L.LowerGaussBoundProof
+import P.SurfaceInequalities.T.TaylorDeterminantBounds
+import P.SurfaceInequalities.L.LocalIntegralityFromNorm
+import P.SurfaceInequalities.C.CriticalPointNearRoot
+import P.SurfaceInequalities.B.BaseLocusDerivationStep
+import P.SurfaceInequalities.A.AlgebraicDerivationBound
+import P.SurfaceInequalities.D.DerivativeValuationBound
+import P.SurfaceInequalities.P.PartialFractionSumBound
+import P.SurfaceInequalities.L.LinearFactorConeMetric
+import P.SurfaceInequalities.U.UltrametricPredecessorTree
+import P.SurfaceInequalities.C.ClusterSumSmallness
+import P.SurfaceInequalities.P.PairingEdgeProof
+import P.SurfaceInequalities.G.GenericRadiusSelection
+import P.SurfaceInequalities.D.DeterminantSupremumFormula
+import P.SurfaceInequalities.D.DeterminantValuationBounds
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.Val
+
+open ValuedFunctionFields
+
+theorem additionLawsExistIff : FunctionFieldInputs → DerivationLiftProperty → GluingAndGenusBound.AlgebraicValuationExtension → GluingAndGenusBound.FrameDifferentOrder → BoxEstimates :=
+  box_estimates_of_inputs abs_value_to_valuation_proof gauss_norm_properties_proof gauss_extension_proof2 trace_valuation_proof first_order_lift_holds factorial_unit_lift_holds
+    trace_polynomial_proof valuation_power_relation_holds trace_eval_sum_proof power_trace_degree_proof residue_sum_proof trace_polynomial_identities_reduction
+    derivation_residue_holds trace_pairing_proof norm_homogeneity_reduction upper_gauss_bound_proof lower_gauss_bound_proof taylor_valuation_bound_holds
+    local_integrality_proof critical_point_proof bound_of_product_linear_factors algebraic_derivation_proof integral_scaling_gradient_holds partial_fraction_bound_proof
+    linear_factor_bound_holds predecessor_tree_exists residue_sum_small_holds pairing_edge_proof radius_perturbation_assembly determinant_sup_proof
+    determinant_level_proof
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.Val

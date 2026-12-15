@@ -9,7 +9,7 @@ noncomputable section
 
 open scoped LaurentSeries
 
-namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.BasisReduction.scaledRootExpansionStatement
+namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.BasisReduction.ScaledBasis
 open HahnSeries (single)
 
 variable {R : Type} [CommRing R] {g : ℕ}
@@ -33,7 +33,7 @@ theorem finsum_smul_mem_span (a : ℕ → R) (f : ℕ → R⸨X⸩) :
     exact Submodule.zero_mem _
 
 theorem is_monic_pole_mul2 {a b : ℕ} {x y : R⸨X⸩} (hx : IsMonicPole a x) (hy : IsMonicPole b y) : IsMonicPole (a + b) (x * y) := by
-  have hPointwise : ∀ i k : ℤ, i + k ≤ -((a + b : ℕ) : ℤ) → (i, k) ≠ (-(a : ℤ), -(b : ℤ)) → x.coeff i * y.coeff k = 0 := by
+  have hCoeffZero47 : ∀ i k : ℤ, i + k ≤ -((a + b : ℕ) : ℤ) → (i, k) ≠ (-(a : ℤ), -(b : ℤ)) → x.coeff i * y.coeff k = 0 := by
     intro i k hik hNonzero
     by_cases hi : i < -(a : ℤ)
     · rw [hx.2 i hi, zero_mul]
@@ -45,19 +45,19 @@ theorem is_monic_pole_mul2 {a b : ℕ} {x y : R⸨X⸩} (hx : IsMonicPole a x) (
     · rw [hx.1, hy.1, one_mul]
     · rintro ⟨i, k⟩ hik hNonzero
       rw [Finset.mem_antidiagonal] at hik
-      exact hPointwise i k hik.2.2.le hNonzero
+      exact hCoeffZero47 i k hik.2.2.le hNonzero
     · intro hnot
-      by_cases hAux2 : (1 : R) = 0
-      · rw [hx.1, hy.1, hAux2, mul_zero]
+      by_cases hOneZero : (1 : R) = 0
+      · rw [hx.1, hy.1, hOneZero, mul_zero]
       · refine absurd ?_ hnot
         rw [Finset.mem_antidiagonal]
         refine ⟨?_, ?_, by push_cast; ring⟩
-        · rw [HahnSeries.mem_support, hx.1]; exact hAux2
-        · rw [HahnSeries.mem_support, hy.1]; exact hAux2
+        · rw [HahnSeries.mem_support, hx.1]; exact hOneZero
+        · rw [HahnSeries.mem_support, hy.1]; exact hOneZero
   · rw [HahnSeries.coeff_mul]
     refine Finset.sum_eq_zero fun p hp => ?_
     rw [Finset.mem_antidiagonal] at hp
-    exact hPointwise p.1 p.2 (hp.2.2 ▸ hn.le) fun h => by
+    exact hCoeffZero47 p.1 p.2 (hp.2.2 ▸ hn.le) fun h => by
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
       have := hp.2.2
       push_cast at this hn
@@ -111,18 +111,18 @@ theorem eq_finsum_coeff_smul_of_mem_span (hC : C.IsStandard) {y : R⸨X⸩} (hy 
     simp only [HahnSeries.coeff_smul, smul_eq_mul]
     rw [Finset.sum_eq_single l]
     · rw [hC.coeffSingle l hl l hl]; simp
-    · intro i _ hIL
+    · intro i _ hIdxMem
       by_cases hi : i ∈ C.order_nonpos_and_gap_encard_eq
       · rw [hC.zero i hi, HahnSeries.coeff_zero, mul_zero]
-      · rw [hC.coeffSingle i hi l hl]; simp [Ne.symm hIL]
+      · rw [hC.coeffSingle i hi l hl]; simp [Ne.symm hIdxMem]
     · intro hl'
       rw [Finsupp.notMem_support_iff.1 hl', zero_mul]
-  have hPointwise : ∀ l : ℕ, (c.sum fun i a => a • C.f i).coeff (-(l : ℤ)) • C.f l = c l • C.f l := by
+  have hCoeffZero47 : ∀ l : ℕ, (c.sum fun i a => a • C.f i).coeff (-(l : ℤ)) • C.f l = c l • C.f l := by
     intro l
     by_cases hl : l ∈ C.order_nonpos_and_gap_encard_eq
     · rw [hC.zero l hl, smul_zero, smul_zero]
     · rw [hcoeff l hl]
-  simp_rw [hPointwise]
+  simp_rw [hCoeffZero47]
   rw [finsum_eq_sum_of_support_subset _ (s := c.support)]
   · rfl
   · intro l hl
@@ -154,9 +154,9 @@ theorem standard_eq_of_gaps_and_ring_eq (hC : C.IsStandard) {C' : SaturatedFiltr
       rw [(mem_ring_iff_eq_finsum_coeff_smul C hC _).1 hm,       finsum_eq_single _ l]
       · rw [hC'.coeffSingle l hl' l hl'];  simp
       · intro m hm'
-        by_cases hProductBound3 : m ∈ C.order_nonpos_and_gap_encard_eq
-        · rw [hC.zero m hProductBound3, smul_zero]
-        · rw [hC'.coeffSingle l hl' m (by  rw [hg]; exact hProductBound3)]; simp [hm']
+        by_cases hmMem6 : m ∈ C.order_nonpos_and_gap_encard_eq
+        · rw [hC.zero m hmMem6, smul_zero]
+        · rw [hC'.coeffSingle l hl' m (by  rw [hg]; exact hmMem6)]; simp [hm']
   cases C
   cases C'
   simp only [SaturatedFiltration.mk.injEq] at hg hf ⊢
@@ -171,24 +171,24 @@ theorem ring_eq_adjoin_generators_le (hC : C.IsStandard) : C.ring = Algebra.adjo
   · exact Algebra.subset_adjoin ⟨j, hj, rfl⟩
   rw [not_le] at hj
   set p := C.f (2 * g + 1) * C.f (j - (2 * g + 1)) with hp
-  have hMon : IsMonicPole j p := by
+  have hjp : IsMonicPole j p := by
     have := is_monic_pole_mul2 (is_monic_pole_f_of_two_mul_genus_le C hC (le_of_lt (Nat.lt_succ_self (2 * g))))
       (is_monic_pole_f_of_two_mul_genus_le C hC (j := j - (2 * g + 1)) (by omega))
     rwa [show 2 * g + 1 + (j - (2 * g + 1)) = j by omega] at this
-  have hpAux2 : p ∈ Algebra.adjoin R (C.f '' Set.Iic (4 * g + 1)) :=
+  have hpAdjoin : p ∈ Algebra.adjoin R (C.f '' Set.Iic (4 * g + 1)) :=
     Subalgebra.mul_mem _ (ih _ (by omega)) (ih _ (by omega))
   have hpRing : p ∈ C.ring := Subalgebra.mul_mem _ (Algebra.subset_adjoin ⟨_, rfl⟩) (Algebra.subset_adjoin ⟨_, rfl⟩)
-  have hExp := (mem_ring_iff_eq_finsum_coeff_smul C hC p).1 hpRing
-  rw [finsum_eq_sum_of_support_subset _ (s := Finset.range (j + 1)), Finset.sum_range_succ, hMon.1, one_smul]
-    at hExp
+  have hpRepr := (mem_ring_iff_eq_finsum_coeff_smul C hC p).1 hpRing
+  rw [finsum_eq_sum_of_support_subset _ (s := Finset.range (j + 1)), Finset.sum_range_succ, hjp.1, one_smul]
+    at hpRepr
   · have : C.f j = p - ∑ l ∈ Finset.range j, p.coeff (-(l : ℤ)) • C.f l := by
-      nth_rw 1 [hExp]; ring
+      nth_rw 1 [hpRepr]; ring
     rw [this]
-    refine Subalgebra.sub_mem _ hpAux2 (Subalgebra.sum_mem _ fun l hl => smul_mem_laurent_subalgebra _ _ (ih l ?_))
+    refine Subalgebra.sub_mem _ hpAdjoin (Subalgebra.sum_mem _ fun l hl => smul_mem_laurent_subalgebra _ _ (ih l ?_))
     exact Finset.mem_range.1 hl
   · intro l hl
     rw [Finset.mem_coe, Finset.mem_range]
     by_contra h
-    exact hl (by dsimp only; rw [hMon.2 _ (by omega), zero_smul])
+    exact hl (by dsimp only; rw [hjp.2 _ (by omega), zero_smul])
 
-end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.BasisReduction.scaledRootExpansionStatement
+end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.BasisReduction.ScaledBasis

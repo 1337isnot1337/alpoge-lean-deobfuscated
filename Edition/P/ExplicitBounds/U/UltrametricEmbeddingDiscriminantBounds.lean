@@ -266,10 +266,10 @@ theorem one_le_pow_mul_norm_discr {R : ℝ} (hR : 1 ≤ R)
   have h5 : ‖A.det‖ * ‖A⁻¹.det‖ = 1 := by
     rw [← norm_mul, ← Matrix.det_mul, h2, Matrix.det_one, norm_one]
   rw [hd, ← pow_mul] at h4
-  have h6 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
+  have hNeZero82 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
     rw [← h5, mul_comm]; gcongr
   rw [h1, norm_pow, mul_comm 2, pow_mul, ← mul_pow, pow_two (finrank ℚ K)]
-  exact one_le_pow₀ h6
+  exact one_le_pow₀ hNeZero82
 
 theorem norm_sub_le_of_integers_bound {ι τ : K →+* PadicAlgCl p} {δ : ℝ} (h1 : δ < 1)
     (h : ∀ x : 𝓞 K, ‖ι x - τ x‖ ≤ δ) {z : K} (hz : ‖ι z‖ ≤ 1) : ‖ι z - τ z‖ ≤ δ := by
@@ -362,20 +362,20 @@ theorem exists_separating_integer_galois [IsGalois ℚ K] (ι τ : K →+* Padic
       Finset.card_range, ← Finset.sum_sub_distrib]
     exact norm_sum_le_of_le2 _ h0 fun i _ => h3 i
   have hn : 0 < ‖((m * p : ℕ) : PadicAlgCl p)‖ := norm_pos_iff.2 (Nat.cast_ne_zero.2 hmp)
-  have h6 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
+  have hNeZero82 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
     rw [map_div₀, norm_div, map_natCast, div_le_one hn, map_sub, map_mul, map_natCast]
     refine h5.trans (h1.le.trans ?_)
     rw [← one_div, div_le_iff₀ (by positivity)]
     exact one_le_norm_natCast_mul hmp
-  have h7 := h2 _ h6
-  have hAuxBound : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
+  have h7 := h2 _ hNeZero82
+  have hDiffEq : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
     have : (m : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hm0
     have : (p : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
     simp only [map_div₀, map_sub, map_mul, map_natCast, Nat.cast_mul]
     rw [sub_eq_zero.1 h4]
     field_simp
     ring
-  rw [hAuxBound, norm_neg, norm_mul, norm_prime_eq_inv3]
+  rw [hDiffEq, norm_neg, norm_mul, norm_prime_eq_inv3]
   gcongr
 
 end ArithBounds.Embedding6.torsionInput
@@ -435,13 +435,13 @@ theorem prime_pow_discr_le_bound {k : Type} [Field k] [NumberField k] {n p : ℕ
     rw [hc, Int.cast_mul, norm_mul, norm_natAbs]
     exact mul_le_of_le_one_right (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one _ _)
   have h5 := norm_natCast_mul_ordProj_eq_one (p := p) (Int.natAbs_ne_zero.2 (discr_ne_zero k))
-  have h6 : ((p ^ (discr k).natAbs.factorization p : ℕ) : ℝ) ≤
+  have hNeZero82 : ((p ^ (discr k).natAbs.factorization p : ℕ) : ℝ) ≤
       ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) := by
     calc _ ≤ ((finrank ℚ L * p : ℕ) : ℝ) ^ (2 * finrank ℚ L ^ 2) *
           ‖((discr k).natAbs : PadicAlgCl p)‖ * (p ^ (discr k).natAbs.factorization p : ℕ) :=
           le_mul_of_one_le_left (by positivity) (h3.trans (by gcongr))
       _ = _ := by rw [mul_assoc, h5, mul_one]
-  refine (Nat.cast_le (α := ℝ)).1 (h6.trans ?_)
+  refine (Nat.cast_le (α := ℝ)).1 (hNeZero82.trans ?_)
   norm_cast
   refine (Nat.pow_le_pow_left (Nat.mul_le_mul h1 hpn) _).trans
     (Nat.pow_le_pow_right (by positivity) (by gcongr))

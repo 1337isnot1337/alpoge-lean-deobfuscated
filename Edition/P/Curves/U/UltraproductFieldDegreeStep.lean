@@ -26,12 +26,12 @@ theorem adjoin_eq_top_of_generators {F L : Type} [Field F] [Field L] [Algebra F 
 end UltraproductFieldDegree
 
 theorem ultraproduct_field_degree_step : UltraproductFieldDegreeStep := by
-  intro _ hScoreBound hResult2 hHeightEstimates 𝒰 E L _ _ _ K Ω _ _ _ _ e ℓ he hℓ hcomm x n r b hk hb f hf
+  intro _ hScoreBound hResult hExtendedBounds 𝒰 E L _ _ _ K Ω _ _ _ _ e ℓ he hℓ hcomm x n r b hk hb f hf
   obtain ⟨M', hM', hadj⟩ := hScoreBound 𝒰 E L K Ω e ℓ he hℓ hcomm
     (fun k => IntermediateField.adjoin (E k) {x k}) n r b
     fun k => ⟨(hk k).2.1, (hk k).2.2.1, UltraproductFieldDegree.adjoin_eq_top_of_generators _ _ (hk k).2.2.2⟩
-  have hR := hResult2 𝒰 E L K Ω e ℓ he hℓ hcomm x fun k => (hk k).1
-  refine hHeightEstimates K Ω (IntermediateField.adjoin K {ℓ x}) M' r (fun i => ℓ (b i)) ?_ ?_ hb hadj f hf
+  have hR := hResult 𝒰 E L K Ω e ℓ he hℓ hcomm x fun k => (hk k).1
+  refine hExtendedBounds K Ω (IntermediateField.adjoin K {ℓ x}) M' r (fun i => ℓ (b i)) ?_ ?_ hb hadj f hf
   · rw [IntermediateField.adjoin_simple_le_iff]
     exact (hM' _).2 ⟨x, rfl, fun k => IntermediateField.mem_adjoin_simple_self _ _⟩
   · intro g hg halg

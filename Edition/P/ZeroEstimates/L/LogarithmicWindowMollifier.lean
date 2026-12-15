@@ -12,7 +12,7 @@ public import Mathlib
 noncomputable section
 namespace ZeroEstimates
 
-structure isRadialMollifier (η : ℝ) (e : ℝ → ℝ) : Prop where
+structure IsLocalizedCutoff (η : ℝ) (e : ℝ → ℝ) : Prop where
   supp : ∀ x, e x ≠ 0 → x ∈ Set.Ioo (1 - η / 4) (1 + η / 2)
   nonneg : ∀ x, 0 ≤ e x
   leHalf : ∀ x, e x ≤ 1 / 2

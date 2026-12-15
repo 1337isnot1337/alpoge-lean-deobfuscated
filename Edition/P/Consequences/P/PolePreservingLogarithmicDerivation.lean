@@ -82,8 +82,8 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
     rintro rfl
     rw [map_zero] at hπ
     exact WithZero.exp_ne_zero hπ.symm
-  have hValPiLe : v π ≤ 1 := by rw [hπ]; exact WithZero.exp_le_one_iff.mpr (by norm_num)
-  have hValLtOne11 : v π < 1 := by rw [hπ, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
+  have hPiLeOne : v π ≤ 1 := by rw [hπ]; exact WithZero.exp_le_one_iff.mpr (by norm_num)
+  have hPiLtOne : v π < 1 := by rw [hπ, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
   obtain ⟨y, hy⟩ : ∃ y, D y ≠ 0 := by
     by_contra h
     push_neg at h
@@ -100,12 +100,12 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
       · rw [Derivation.leibniz_inv, smul_eq_mul]
         simp [hy0, hy]
   have hc0 : v c ≠ 0 := (map_ne_zero v).mpr hc
-  obtain ⟨J, ⟨x₀, hx₀, hWitness31, hJ₀⟩, hIndexJ⟩ := Int.exists_greatest_of_bdd
+  obtain ⟨J, ⟨x₀, hx₀, hxProp2, hJ₀⟩, hBound⟩ := Int.exists_greatest_of_bdd
     (P := fun n => ∃ x, v x ≤ 1 ∧ D x ≠ 0 ∧ WithZero.log (v (D x)) = n)
     ⟨-WithZero.log (v c), by
-      rintro _ ⟨x, hx, hCoeff2, rfl⟩
+      rintro _ ⟨x, hx, hxProp, rfl⟩
       have h := hScaledBound16 x hx
-      rw [map_mul, ← WithZero.exp_log hc0, ← WithZero.exp_log ((map_ne_zero v).mpr hCoeff2), ← WithZero.exp_add,
+      rw [map_mul, ← WithZero.exp_log hc0, ← WithZero.exp_log ((map_ne_zero v).mpr hxProp), ← WithZero.exp_add,
         WithZero.exp_le_one_iff] at h
       omega⟩
     ⟨_, x₁, hx₁, hDNonzero, rfl⟩
@@ -117,71 +117,71 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
   have hP1 : ∀ x, v x ≤ 1 → v (pa x) ≤ 1 := by
     intro x hx
     rw [hpa, map_mul]
-    by_cases hCoeff2 : D x = 0
-    · rw [hCoeff2, map_zero, mul_zero]
+    by_cases hxProp : D x = 0
+    · rw [hxProp, map_zero, mul_zero]
       exact zero_le'
-    rw [hValPow3, ← WithZero.exp_log ((map_ne_zero v).mpr hCoeff2), ← WithZero.exp_add, WithZero.exp_le_one_iff]
-    have := hIndexJ _ ⟨x, hx, hCoeff2, rfl⟩
+    rw [hValPow3, ← WithZero.exp_log ((map_ne_zero v).mpr hxProp), ← WithZero.exp_add, WithZero.exp_le_one_iff]
+    have := hBound _ ⟨x, hx, hxProp, rfl⟩
     omega
   have hP2 : v (pa x₀) = 1 := by
-    rw [hpa, map_mul, hValPow3, ← WithZero.exp_log ((map_ne_zero v).mpr hWitness31), ← WithZero.exp_add, hJ₀]
+    rw [hpa, map_mul, hValPow3, ← WithZero.exp_log ((map_ne_zero v).mpr hxProp2), ← WithZero.exp_add, hJ₀]
     simp
   have hex : ∃ d, ∃ f : Polynomial E, f ≠ 0 ∧ f.natDegree = d ∧ v (Polynomial.aeval x₀ f) < 1 := by
     obtain ⟨f, hf, hfv⟩ := hres x₀ hx₀
     exact ⟨_, f, hf, rfl, hfv⟩
-  obtain ⟨f, hfNeZero2, hfd, hfv⟩ := Nat.find_spec hex
-  have hMin2 : ∀ g : Polynomial E, g ≠ 0 → g.natDegree < f.natDegree → 1 ≤ v (Polynomial.aeval x₀ g) := by
+  obtain ⟨f, hfSpec, hfd, hfv⟩ := Nat.find_spec hex
+  have hMin : ∀ g : Polynomial E, g ≠ 0 → g.natDegree < f.natDegree → 1 ≤ v (Polynomial.aeval x₀ g) := by
     intro g hg hlt
     rw [hfd] at hlt
     by_contra h
     exact Nat.find_min hex hlt ⟨g, hg, rfl, not_le.mp h⟩
-  have hdeg : f.natDegree ≠ 0 := by
+  have hfDegNe : f.natDegree ≠ 0 := by
     intro h
-    rw [Polynomial.eq_C_of_natDegree_eq_zero h] at hfv hfNeZero2
-    rw [Polynomial.aeval_C, valuation_base_eq_one v hE (fun h' => hfNeZero2 (by simp [h']))] at hfv
+    rw [Polynomial.eq_C_of_natDegree_eq_zero h] at hfv hfSpec
+    rw [Polynomial.aeval_C, valuation_base_eq_one v hE (fun h' => hfSpec (by simp [h']))] at hfv
     exact lt_irrefl _ hfv
-  have hf' : Polynomial.derivative f ≠ 0 := fun h => hdeg (Polynomial.natDegree_eq_zero_of_derivative_eq_zero h)
-  have hValMul3 : v (Polynomial.aeval x₀ (Polynomial.derivative f)) = 1 :=
-    le_antisymm (valuation_aeval_le_one2 v hE hx₀ _) (hMin2 _ hf' (Polynomial.natDegree_derivative_lt hdeg))
+  have hf' : Polynomial.derivative f ≠ 0 := fun h => hfDegNe (Polynomial.natDegree_eq_zero_of_derivative_eq_zero h)
+  have hDerivVal : v (Polynomial.aeval x₀ (Polynomial.derivative f)) = 1 :=
+    le_antisymm (valuation_aeval_le_one2 v hE hx₀ _) (hMin _ hf' (Polynomial.natDegree_derivative_lt hfDegNe))
   set z := Polynomial.aeval x₀ f / π with hzDef2
   have hz : Polynomial.aeval x₀ f = π * z := by rw [hzDef2, mul_div_cancel₀ _ hPiNeZero]
-  have hValNe : v z ≤ 1 := by
+  have hzLeOne : v z ≤ 1 := by
     rw [hzDef2, map_div₀, hπ, div_le_one₀ WithZero.exp_pos]
     exact le_exp_neg_one_of_lt_one3 hfv
   have hValOne9 : v (pa (π * z)) = 1 := by
-    rw [← hz, Derivation.map_aeval, smul_eq_mul, map_mul, hValMul3, hP2, mul_one]
-  have hUpper : v (π * pa z) < 1 := by
+    rw [← hz, Derivation.map_aeval, smul_eq_mul, map_mul, hDerivVal, hP2, mul_one]
+  have hPiPaLt : v (π * pa z) < 1 := by
     rw [map_mul]
-    exact lt_of_le_of_lt (mul_le_of_le_one_right' (hP1 z hValNe)) hValLtOne11
-  have hPowLe : v (z * pa π) = 1 := by
+    exact lt_of_le_of_lt (mul_le_of_le_one_right' (hP1 z hzLeOne)) hPiLtOne
+  have hzPaPi : v (z * pa π) = 1 := by
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at hValOne9
     by_contra hNonzero
     have hlt : v (z * pa π) < 1 :=
-      lt_of_le_of_ne (by rw [map_mul]; exact mul_le_one' hValNe (hP1 π hValPiLe)) hNonzero
-    have := (v.map_add _ _).trans_lt (max_lt hUpper hlt)
+      lt_of_le_of_ne (by rw [map_mul]; exact mul_le_one' hzLeOne (hP1 π hPiLeOne)) hNonzero
+    have := (v.map_add _ _).trans_lt (max_lt hPiPaLt hlt)
     rw [hValOne9] at this
     exact lt_irrefl _ this
   have hValPiOne : v (pa π) = 1 := by
-    rw [map_mul] at hPowLe
-    exact right_eq_one_of_mul_eq_one_of_le_one hValNe (hP1 π hValPiLe) hPowLe
+    rw [map_mul] at hzPaPi
+    exact right_eq_one_of_mul_eq_one_of_le_one hzLeOne (hP1 π hPiLeOne) hzPaPi
   set δ : Derivation E K K := π • pa with hDelta2
   have hδ : ∀ x, δ x = π * pa x := fun x => rfl
-  have hQLower : ∀ x, v x ≤ 1 → v (δ x) ≤ WithZero.exp (-1 : ℤ) := by
+  have hDeltaContract : ∀ x, v x ≤ 1 → v (δ x) ≤ WithZero.exp (-1 : ℤ) := by
     intro x hx
     rw [hδ, map_mul, hπ]
     exact mul_le_of_le_one_right' (hP1 x hx)
-  have hOneLeExp : WithZero.exp (-1 : ℤ) ≤ 1 := WithZero.exp_le_one_iff.mpr (by norm_num)
+  have hExpLeOne : WithZero.exp (-1 : ℤ) ≤ 1 := WithZero.exp_le_one_iff.mpr (by norm_num)
   have hExpLt2 : WithZero.exp (-1 : ℤ) < 1 := by rw [← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
-  have hLPull : v (δ π / π) = 1 := by
+  have hDeltaPiVal : v (δ π / π) = 1 := by
     rw [hδ, mul_div_cancel_left₀ _ hPiNeZero, hValPiOne]
   have hValPowN : ∀ n : ℕ, v (π ^ n) = WithZero.exp (-(n : ℤ)) := by
     intro n
     rw [map_pow, hπ, ← WithZero.exp_nsmul]
     simp
-  have hEstimate20 : ∀ n : ℕ, v (n : K) ≤ 1 := fun n => by
+  have hNatLeOne : ∀ n : ℕ, v (n : K) ≤ 1 := fun n => by
     rw [← map_natCast (algebraMap E K)]
     exact hE _
-  refine ⟨δ, fun x hx => (hQLower x hx).trans hOneLeExp, fun x hx hx0 => ?_, fun s hs => ?_⟩
+  refine ⟨δ, fun x hx => (hDeltaContract x hx).trans hExpLeOne, fun x hx hx0 => ?_, fun s hs => ?_⟩
   · obtain ⟨n, hn⟩ := exists_exp_neg_nat_of_le_one ((map_ne_zero v).mpr hx0) hx
     set w := x / π ^ n with hwDef5
     have hw0 : w ≠ 0 := div_ne_zero hx0 (pow_ne_zero _ hPiNeZero)
@@ -190,11 +190,11 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
     have hxw : x = π ^ n * w := by rw [hwDef5, mul_div_cancel₀ _ (pow_ne_zero _ hPiNeZero)]
     rw [hxw, log_derivative_mul δ (pow_ne_zero _ hPiNeZero) hw0, log_deriv_pow δ hPiNeZero]
     refine (v.map_add _ _).trans (max_le ?_ ?_)
-    · rw [map_mul, hLPull, mul_one]
-      exact hEstimate20 n
+    · rw [map_mul, hDeltaPiVal, mul_one]
+      exact hNatLeOne n
     · rw [map_div₀, hwv, div_one]
-      exact (hQLower w (le_of_eq hwv)).trans hOneLeExp
-  · obtain ⟨n, hnNonneg, hn⟩ := exists_exp_pos_nat_of_one_lt hs
+      exact (hDeltaContract w (le_of_eq hwv)).trans hExpLeOne
+  · obtain ⟨n, hnSpec, hn⟩ := exists_exp_pos_nat_of_one_lt hs
     have hs0 : s ≠ 0 := (map_ne_zero v).mp (lt_trans zero_lt_one hs).ne'
     set w := s * π ^ n with hwDef5
     have hw0 : w ≠ 0 := mul_ne_zero hs0 (pow_ne_zero _ hPiNeZero)
@@ -204,16 +204,16 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
     have hL : δ s / s = δ w / w - n * (δ π / π) := by
       rw [hwDef5, log_derivative_mul δ hs0 (pow_ne_zero _ hPiNeZero), log_deriv_pow δ hPiNeZero]
       ring
-    have hNormV : v ((n : K) * (δ π / π)) = 1 := by
-      rw [map_mul, hLPull, mul_one, ← map_natCast (algebraMap E K)]
-      exact valuation_base_eq_one v hE (Nat.cast_ne_zero.mpr hnNonneg.ne')
-    have hValuation2 : v (δ w / w) < 1 := by
+    have hNatMulVal : v ((n : K) * (δ π / π)) = 1 := by
+      rw [map_mul, hDeltaPiVal, mul_one, ← map_natCast (algebraMap E K)]
+      exact valuation_base_eq_one v hE (Nat.cast_ne_zero.mpr hnSpec.ne')
+    have hDeltaWLt : v (δ w / w) < 1 := by
       rw [map_div₀, hwv, div_one]
-      exact lt_of_le_of_lt (hQLower w (le_of_eq hwv)) hExpLt2
-    have hLAux2 : v (δ s / s) = 1 := by
-      rw [hL, Valuation.map_sub_eq_of_lt_right _ (hNormV ▸ hValuation2), hNormV]
+      exact lt_of_le_of_lt (hDeltaContract w (le_of_eq hwv)) hExpLt2
+    have hDeltaSVal : v (δ s / s) = 1 := by
+      rw [hL, Valuation.map_sub_eq_of_lt_right _ (hNatMulVal ▸ hDeltaWLt), hNatMulVal]
     have : δ s = δ s / s * s := by rw [div_mul_cancel₀ _ hs0]
-    rw [this, map_mul, hLAux2, one_mul]
+    rw [this, map_mul, hDeltaSVal, one_mul]
     exact hs
 
 end ArithmeticResults.LogCotangent2.ExactFormCombinationVanishes

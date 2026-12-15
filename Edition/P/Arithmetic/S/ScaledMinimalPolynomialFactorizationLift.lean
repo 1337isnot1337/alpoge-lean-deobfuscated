@@ -26,9 +26,9 @@ theorem exists_field_adjoin_root_finrank_le (A : IntermediateField F K) [FiniteD
     (p : K[X]) (hp : p.Monic) (hcoeff : ∀ k, p.coeff k ∈ A) (hx : p.eval x = 0) :
     ∃ B : IntermediateField F K, A ≤ B ∧ x ∈ B ∧ FiniteDimensional F B ∧
       Module.finrank F B ≤ Module.finrank F A * p.natDegree := by
-  obtain ⟨p', hMapEq12, hIndexWeightEq, hMon⟩ := lifts_and_natDegree_eq_and_monic
+  obtain ⟨p', hMapEq12, hIndexWeightEq, hMonic99⟩ := lifts_and_natDegree_eq_and_monic
     ((lifts_iff_coeff_lifts (f := algebraMap A K) p).2 fun k => ⟨⟨p.coeff k, hcoeff k⟩, rfl⟩) hp
-  have hint : IsIntegral A x := ⟨p', hMon, by rw [← eval_map, hMapEq12, hx]⟩
+  have hint : IsIntegral A x := ⟨p', hMonic99, by rw [← eval_map, hMapEq12, hx]⟩
   let E : IntermediateField A K := A⟮x⟯
   have hle : A ≤ E.restrictScalars F := fun a ha => E.algebraMap_mem ⟨a, ha⟩
   have hE : extendScalars hle = E := IntermediateField.ext fun _ => Iff.rfl
@@ -36,7 +36,7 @@ theorem exists_field_adjoin_root_finrank_le (A : IntermediateField F K) [FiniteD
   rw [relfinrank_eq_finrank_of_le hle, hE, adjoin.finrank hint] at h1
   have h2 : (minpoly A x).natDegree ≤ p.natDegree := by
     rw [← hIndexWeightEq]
-    exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero A x hMon.ne_zero
+    exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero A x hMonic99.ne_zero
       (by rw [aeval_def, ← eval_map, hMapEq12, hx]))
   have hpos : 0 < Module.finrank F (E.restrictScalars F) := by
     rw [← h1]
@@ -57,11 +57,11 @@ theorem exists_field_adjoin_roots_finrank_le_pow (n : ℕ) :
     intro A _ x p _ _ _ _
     exact ⟨A, le_rfl, fun k => k.elim0, inferInstance, by rw [pow_zero, mul_one]⟩
   | succ m ih =>
-    intro A _ x p hMon hcoeff hRoot5 hIndexWeightEq
-    obtain ⟨B₁, hCoeffBound30, hx₁, hFinSupp, hExtension18⟩ :=
-      exists_field_adjoin_root_finrank_le A (x 0) (p 0) (hMon 0) (hcoeff 0) (hRoot5 0)
+    intro A _ x p hMonic99 hcoeff hpMonic hIndexWeightEq
+    obtain ⟨B₁, hCoeffBound30, hx₁, hGen28, hExtension18⟩ :=
+      exists_field_adjoin_root_finrank_le A (x 0) (p 0) (hMonic99 0) (hcoeff 0) (hpMonic 0)
     obtain ⟨B, hBasis11, hx, hfin, hrank⟩ := ih B₁ (fun k => x k.succ) (fun k => p k.succ)
-      (fun k => hMon _) (fun k j => hCoeffBound30 (hcoeff _ j)) (fun k => hRoot5 _) fun k => hIndexWeightEq _
+      (fun k => hMonic99 _) (fun k j => hCoeffBound30 (hcoeff _ j)) (fun k => hpMonic _) fun k => hIndexWeightEq _
     refine ⟨B, hCoeffBound30.trans hBasis11, Fin.cases (hBasis11 hx₁) hx, hfin, hrank.trans ?_⟩
     calc Module.finrank F B₁ * n ^ m ≤ Module.finrank F A * n * n ^ m :=
           Nat.mul_le_mul_right _ (hExtension18.trans (Nat.mul_le_mul_left _ (hIndexWeightEq 0)))
@@ -184,7 +184,7 @@ theorem matrix_mul_one_cast_entry {R ι κ : Type} [CommRing R] [Fintype ι] [Fi
   rw [h']
   split_ifs <;> simp
 
-section ReductionCompatible
+section ScaledRoots
 
 variable {H b s r d : ℕ} {a : Fin d → ℚ}
 
@@ -261,15 +261,15 @@ theorem scaled_poly_map_eq_scaleRoots (S : SumProductState H b s r a) (w : Fin r
     push_cast
     ring
   · rw [dif_neg hk]
-    by_cases projHeight_factorial : k = d
-    · have h1 : p.coeff k = 1 := by rw [projHeight_factorial, ← hpd]; exact hp.coeff_natDegree
-      rw [ite_cond_eq_true _ _ (eq_true projHeight_factorial), h1, projHeight_factorial, Nat.sub_self]
+    by_cases hkEq8 : k = d
+    · have h1 : p.coeff k = 1 := by rw [hkEq8, ← hpd]; exact hp.coeff_natDegree
+      rw [ite_cond_eq_true _ _ (eq_true hkEq8), h1, hkEq8, Nat.sub_self]
       simp
-    · rw [ite_cond_eq_false _ _ (eq_false projHeight_factorial), map_zero,
+    · rw [ite_cond_eq_false _ _ (eq_false hkEq8), map_zero,
         coeff_eq_zero_of_natDegree_lt (by omega : p.natDegree < k)]
       simp
 
-end ReductionCompatible
+end ScaledRoots
 
 theorem pow_le_rootDegreeBound (b : ℕ) : b ^ (3 * b) ≤ rootDegreeBound b := by
   unfold rootDegreeBound
@@ -280,38 +280,38 @@ theorem quadratic_le_rootDegreeBound (b : ℕ) : b * b + (4 * b + 1) + 1 ≤ roo
   nlinarith [Nat.zero_le (b ^ (3 * b))]
 
 theorem exists_poly_coord_of_roots {H b s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState H b s r a)
-    (w : Fin r → IntegralFunctionRing s) (y : Fin d → IntegralFunctionRing s) (hEvalY : scaledMonicPoly2 S w = ∏ i, (X - C (y i))) (j : Fin s) :
+    (w : Fin r → IntegralFunctionRing s) (y : Fin d → IntegralFunctionRing s) (hSplits4 : scaledMonicPoly2 S w = ∏ i, (X - C (y i))) (j : Fin s) :
     ∃ P : MvPolynomial (Fin d) ℤ, MvPolynomial.aeval (fun i => (y i : FunctionFieldAlgebraicClosure s) / S.scale) P =
       ((integralClosureInclusion (MvPolynomial.X j) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) := by
   classical
   have hinj : Function.Injective (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s)) := by
     rw [IsScalarTower.algebraMap_eq (IntegerPolynomialRing s) (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)]
     exact (algebraMap (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)).injective.comp (IsFractionRing.injective _ _)
-  have hFourK : (S.scale : FunctionFieldAlgebraicClosure s) ≠ 0 := by
+  have hScaleNe : (S.scale : FunctionFieldAlgebraicClosure s) ≠ 0 := by
     rw [← map_intCast (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s))]
     exact (map_ne_zero_iff _ hinj).2 (Int.cast_ne_zero.2 S.leadingBound.1)
-  have hqBound := (monic_poly_monic_and_natDegree (scaledPolyCoeff S w)).2
+  have hNatDeg14 := (monic_poly_monic_and_natDegree (scaledPolyCoeff S w)).2
   set xs : Fin d → FunctionFieldAlgebraicClosure s := fun i => (y i : FunctionFieldAlgebraicClosure s) / S.scale with hxs
-  have hProdBound : ∏ i, (X - C (xs i)) =
+  have hProdEq : ∏ i, (X - C (xs i)) =
       ((scaledMonicPoly2 S w).map (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s))).scaleRoots (S.scale : FunctionFieldAlgebraicClosure s)⁻¹ := by
-    rw [hEvalY, Polynomial.map_prod]
+    rw [hSplits4, Polynomial.map_prod]
     simp only [Polynomial.map_sub, map_X, map_C]
     rw [scaleRoots_prod_X_sub_C]
     simp only [hxs, div_eq_mul_inv]
     rfl
   have hnd : ((scaledMonicPoly2 S w).map (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s))).natDegree = d := by
     rw [natDegree_map_eq_of_injective (f := algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s)) Subtype.val_injective]
-    exact hqBound
+    exact hNatDeg14
   have hcoeff : ∀ l : Fin d, (∏ i, (X - C (xs i))).coeff l =
       algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s) (recoveredCoeff S w l) / S.scale := by
     intro l
-    rw [hProdBound, coeff_scaleRoots, hnd, coeff_map, scaledMonicPoly2, coeff_monic_polynomial_of_coeffs, dif_pos l.2,
+    rw [hProdEq, coeff_scaleRoots, hnd, coeff_map, scaledMonicPoly2, coeff_monic_polynomial_of_coeffs, dif_pos l.2,
       scaledPolyCoeff, map_mul, map_intCast, show d - (l : ℕ) = d - 1 - l + 1 by omega]
     push_cast
     rw [inv_pow, pow_succ]
-    have hm : (S.scale : FunctionFieldAlgebraicClosure s) ^ (d - 1 - (l : ℕ)) ≠ 0 := pow_ne_zero _ hFourK
+    have hm : (S.scale : FunctionFieldAlgebraicClosure s) ^ (d - 1 - (l : ℕ)) ≠ 0 := pow_ne_zero _ hScaleNe
     field_simp
-  have hCoeffEq34 : ∀ l : Fin d, (∏ i, (X - C (xs i))).coeff l =
+  have hCoeffEq : ∀ l : Fin d, (∏ i, (X - C (xs i))).coeff l =
       (-1) ^ (d - l) * MvPolynomial.aeval xs (MvPolynomial.esymm (Fin d) ℤ (d - l)) := by
     intro l
     have h1 : ∏ i, (X - C (xs i)) = ((Finset.univ.val.map xs).map fun t => X - C t).prod := by
@@ -328,7 +328,7 @@ theorem exists_poly_coord_of_roots {H b s r d : ℕ} {a : Fin d → ℚ} (S : Su
       = ∑ l, (S.left (.inl j) l : FunctionFieldAlgebraicClosure s) *
           (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s) (recoveredCoeff S w l) / S.scale) := by
         refine Finset.sum_congr rfl fun l _ => ?_
-        rw [map_mul, MvPolynomial.aeval_C, map_mul, map_pow, map_neg, map_one, ← hCoeffEq34, hcoeff,
+        rw [map_mul, MvPolynomial.aeval_C, map_mul, map_pow, map_neg, map_one, ← hCoeffEq, hcoeff,
           eq_intCast]
     _ = algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s) (∑ l, (S.left (.inl j) l : IntegralFunctionRing s) * recoveredCoeff S w l) /
           S.scale := by
@@ -340,16 +340,16 @@ theorem exists_poly_coord_of_roots {H b s r d : ℕ} {a : Fin d → ℚ} (S : Su
         field_simp
         rfl
 
-theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux : ComplexSpecializationExists) (hH : ComplexGrowthBoundProperties)
+theorem factorization_statement_of_bounds (charpolyInput : EmbeddingHeightEstimate) (existsChar : ComplexSpecializationExists) (hH : ComplexGrowthBoundProperties)
     (hR : MonicRootGrowthBound) (hRs : MonicFactorizationLifting) {G₁ : ℕ → ℕ}
-    (hDetermined2 : ∀ G, Monotone G → (∀ b, G₁ b ≤ G b) → BoundedPrimitiveElement G) {G : ℕ → ℕ}
+    (transferMono2 : ∀ G, Monotone G → (∀ b, G₁ b ≤ G b) → BoundedPrimitiveElement G) {G : ℕ → ℕ}
     (hG : ∀ b, liftedSizeBound G₁ b ≤ G b) : IntegralTupleConstruction G := by
-  intro N b s r d F _ _ x₀ S σ hd hsr hdNonneg hN hdb
+  intro N b s r d F _ _ x₀ S σ hd hsr hNPos hN hdb
   classical
-  have hBAux2 : 1 ≤ N ^ b := Nat.one_le_pow _ _ (by omega)
-  have hb : 1 ≤ b := hdNonneg.trans_le hdb
+  have hPowGe : 1 ≤ N ^ b := Nat.one_le_pow _ _ (by omega)
+  have hb : 1 ≤ b := hNPos.trans_le hdb
   have hbG : rootDegreeBound b ≤ G b := (Nat.le_add_left _ _).trans (hG b)
-  obtain ⟨χ, hχ⟩ := hPAux s fun j => ((S.leftCoordinateMap j : ℚ) : ℂ)
+  obtain ⟨χ, hχ⟩ := existsChar s fun j => ((S.leftCoordinateMap j : ℚ) : ℂ)
   have hChi10 : χ.comp integralClosureInclusion = (algebraMap ℚ ℂ).comp
       (MvPolynomial.aeval fun j => ∑ l, (S.left (.inl j) l : ℚ) * lmulCharpolyCoeffs d x₀ l).toRingHom := by
     refine MvPolynomial.ringHom_ext (fun n => ?_) (fun j => ?_)
@@ -367,15 +367,15 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
     hR N b s _ (w i) hN ((S.entries2 i).1.map _)
       (fun k => by rw [coeff_map]; exact (hH s N b b 0 0 hN).2.2.2.2.1 _ ((S.entries2 i).2.1.2 k))
       (hIntegral52 i)
-  obtain ⟨hqm, hqBound⟩ : (scaledMonicPoly2 S w).Monic ∧ (scaledMonicPoly2 S w).natDegree = d :=
+  obtain ⟨hqm, hNatDeg14⟩ : (scaledMonicPoly2 S w).Monic ∧ (scaledMonicPoly2 S w).natDegree = d :=
     monic_poly_monic_and_natDegree (scaledPolyCoeff S w)
   have hMapEq12 : (scaledMonicPoly2 S w).map χ = ∏ i, (X - C ((S.scale : ℂ) * σ i x₀)) := by
     rw [scaled_poly_map_eq_scaleRoots S w χ hχ hCharpolyMonic2 _ (LinearMap.charpoly_monic _)
-      (by rw [LinearMap.charpoly_natDegree, hd]) (fun l => rfl), hCP F σ x₀ hd,
+      (by rw [LinearMap.charpoly_natDegree, hd]) (fun l => rfl), charpolyInput F σ x₀ hd,
       scaleRoots_prod_X_sub_C]
     exact Finset.prod_congr rfl fun i _ => by rw [mul_comm]
-  obtain ⟨y, hEvalY, hChart2⟩ := hRs s d (scaledMonicPoly2 S w) χ (fun i => S.scale * σ i x₀) hqm hMapEq12
-  have hGH2 : ∀ o, HasComplexGrowthBound N (b + 1) (coordinateVector w o) := by
+  obtain ⟨y, hSplits4, hyEq⟩ := hRs s d (scaledMonicPoly2 S w) χ (fun i => S.scale * σ i x₀) hqm hMapEq12
+  have hwSize : ∀ o, HasComplexGrowthBound N (b + 1) (coordinateVector w o) := by
     rintro (j | i)
     · exact integral_size_mono hH hN (integral_size_coord_var hH hN j) (by omega)
     · exact hwH i
@@ -385,51 +385,51 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
     refine Nat.mul_le_mul ?_ (S.inv.2.2.2 l o)
     rcases o with j | i
     · simpa [scaleWeights] using S.leadingBound.2
-    · simpa [scaleWeights] using hBAux2
-  have hcHAux : ∀ l, HasComplexGrowthBound N (3 * b + 1 + d) (recoveredCoeff S w l) := by
+    · simpa [scaleWeights] using hPowGe
+  have hLeftSize : ∀ l, HasComplexGrowthBound N (3 * b + 1 + d) (recoveredCoeff S w l) := by
     intro l
     have h := integral_size_finset_sum hH hN Finset.univ
       (fun o => ((scaleWeights S o * S.right l o : ℤ) : IntegralFunctionRing s) * coordinateVector w o) (a := 2 * b + (b + 1))
-      fun o _ => integral_size_mul hH hN (integral_size_int_cast2 hH hN (hwt o l)) (hGH2 o)
+      fun o _ => integral_size_mul hH hN (integral_size_int_cast2 hH hN (hwt o l)) (hwSize o)
     rw [Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, hsr] at h
     exact integral_size_mono hH hN h (by omega)
-  have hCoeffAbs : ∀ l, HasComplexGrowthBound N (b * b + (4 * b + 1)) (scaledPolyCoeff S w l) := by
+  have hRightSize : ∀ l, HasComplexGrowthBound N (b * b + (4 * b + 1)) (scaledPolyCoeff S w l) := by
     intro l
-    refine integral_size_mul hH hN (integral_size_int_cast2 hH hN ?_) (integral_size_mono hH hN (hcHAux l) (by omega))
+    refine integral_size_mul hH hN (integral_size_int_cast2 hH hN ?_) (integral_size_mono hH hN (hLeftSize l) (by omega))
     rw [Int.natAbs_pow]
     calc S.scale.natAbs ^ (d - 1 - (l : ℕ)) ≤ (N ^ b) ^ (d - 1 - (l : ℕ)) :=
           Nat.pow_le_pow_left S.leadingBound.2 _
-      _ ≤ (N ^ b) ^ b := Nat.pow_le_pow_right hBAux2 (by omega)
+      _ ≤ (N ^ b) ^ b := Nat.pow_le_pow_right hPowGe (by omega)
       _ = N ^ (b * b) := by rw [← pow_mul]
   have hCoeffSize : ∀ k, HasComplexGrowthBound N (b * b + (4 * b + 1)) ((scaledMonicPoly2 S w).coeff k) := by
     intro k
     rw [scaledMonicPoly2, coeff_monic_polynomial_of_coeffs]
     split_ifs
-    · exact hCoeffAbs _
+    · exact hRightSize _
     · simpa using integral_size_int_cast2 hH hN (s := s) (a := b * b + (4 * b + 1)) (n := 1)
         (by simpa using Nat.one_le_pow _ _ (by omega))
     · simpa using integral_size_int_cast2 hH hN (s := s) (a := b * b + (4 * b + 1)) (n := 0) (by simp)
-  have hyHeight : ∀ i, HasComplexGrowthBound N (b * b + (4 * b + 1) + 1) (y i) := fun i =>
-    hR N _ s _ (y i) hN hqm hCoeffSize (by rw [hEvalY]; exact prod_X_sub_C_isRoot y i)
-  have hnNonneg : d.factorial ≠ 0 := Nat.factorial_ne_zero d
-  obtain ⟨ζ, hZetaRoot, hZetaEq3⟩ := polynomial_root_lifting s (X ^ d.factorial - C 1 : Polynomial (IntegralFunctionRing s)) χ
-    (Complex.exp (2 * Real.pi * Complex.I / d.factorial)) (monic_X_pow_sub_C 1 hnNonneg) (by
+  have hySize : ∀ i, HasComplexGrowthBound N (b * b + (4 * b + 1) + 1) (y i) := fun i =>
+    hR N _ s _ (y i) hN hqm hCoeffSize (by rw [hSplits4]; exact prod_X_sub_C_isRoot y i)
+  have hFactNe : d.factorial ≠ 0 := Nat.factorial_ne_zero d
+  obtain ⟨ζ, hZetaRoot, hZetaEq⟩ := polynomial_root_lifting s (X ^ d.factorial - C 1 : Polynomial (IntegralFunctionRing s)) χ
+    (Complex.exp (2 * Real.pi * Complex.I / d.factorial)) (monic_X_pow_sub_C 1 hFactNe) (by
       rw [IsRoot, Polynomial.map_sub, Polynomial.map_pow, map_X, map_C, map_one, eval_sub, eval_pow,
-        eval_X, eval_C, (Complex.isPrimitiveRoot_exp _ hnNonneg).pow_eq_one, sub_self])
+        eval_X, eval_C, (Complex.isPrimitiveRoot_exp _ hFactNe).pow_eq_one, sub_self])
   have hZetaPow : ζ ^ d.factorial = 1 := by
     have h := hZetaRoot
     rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C] at h
     exact sub_eq_zero.1 h
-  have hPair2 : ∀ n : ℤ, n.natAbs ≤ 1 → HasComplexGrowthBound N 0 (n : IntegralFunctionRing s) := fun n hn =>
+  have hIntSize : ∀ n : ℤ, n.natAbs ≤ 1 → HasComplexGrowthBound N 0 (n : IntegralFunctionRing s) := fun n hn =>
     integral_size_int_cast2 hH hN (by simpa using hn)
-  have hZetaProperty : HasComplexGrowthBound N 1 ζ := hR N 0 s _ ζ hN (monic_X_pow_sub_C 1 hnNonneg) (fun k => by
+  have hZetaSize : HasComplexGrowthBound N 1 ζ := hR N 0 s _ ζ hN (monic_X_pow_sub_C 1 hFactNe) (fun k => by
       rw [coeff_sub, coeff_X_pow, coeff_C]
       split_ifs
       all_goals first
-        | simpa using hPair2 0 (by simp)
-        | simpa using hPair2 1 (by simp)
-        | simpa using hPair2 (-1) (by simp)) hZetaRoot
-  obtain ⟨A₁, -, hAdjoin6, hFinSupp, hExtension18⟩ := exists_field_adjoin_roots_finrank_le_pow b r
+        | simpa using hIntSize 0 (by simp)
+        | simpa using hIntSize 1 (by simp)
+        | simpa using hIntSize (-1) (by simp)) hZetaRoot
+  obtain ⟨A₁, -, hAdjoin6, hGen28, hExtension18⟩ := exists_field_adjoin_roots_finrank_le_pow b r
     (⊥ : IntermediateField (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)) (fun i => (w i : FunctionFieldAlgebraicClosure s))
     (fun i => (S.eqn i).map (algebraMap (IntegerPolynomialRing s) (FunctionFieldAlgebraicClosure s))) (fun i => (S.entries2 i).1.map _)
     (fun i k => by
@@ -439,9 +439,9 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
       rw [IsScalarTower.algebraMap_eq (IntegerPolynomialRing s) (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s), ← Polynomial.map_map]
       exact map_eval_coe_of_isRoot (hIntegral52 i))
     (fun i => natDegree_map_le.trans (S.entries2 i).2.1.1)
-  haveI := hFinSupp
-  obtain ⟨A₂, hAdm12, hRootMem6, hFinite9, hFiniteAux5⟩ := exists_field_adjoin_root_finrank_le A₁ (ζ : FunctionFieldAlgebraicClosure s)
-    (X ^ d.factorial - C 1) (monic_X_pow_sub_C 1 hnNonneg)
+  haveI := hGen28
+  obtain ⟨A₂, hFinrank, hRootMem6, hDegLe, hFiniteAux5⟩ := exists_field_adjoin_root_finrank_le A₁ (ζ : FunctionFieldAlgebraicClosure s)
+    (X ^ d.factorial - C 1) (monic_X_pow_sub_C 1 hFactNe)
     (fun k => by
       rw [coeff_sub, coeff_X_pow, coeff_C]
       exact A₁.sub_mem (by split_ifs <;> simp) (by split_ifs <;> simp))
@@ -449,7 +449,7 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
       have h := congrArg Subtype.val hZetaPow
       push_cast at h
       rw [eval_sub, eval_pow, eval_X, eval_C, h, sub_self])
-  haveI := hFinite9
+  haveI := hDegLe
   have hT : ∀ P : IntegerPolynomialRing s, ((integralClosureInclusion P : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) =
       algebraMap (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s) (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) P) := fun P =>
     (IsScalarTower.algebraMap_apply (IntegerPolynomialRing s) (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s) P).symm.trans
@@ -459,7 +459,7 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
     · show ((integralClosureInclusion (MvPolynomial.X j) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ A₂
       rw [hT]
       exact A₂.algebraMap_mem _
-    · exact hAdm12 (hAdjoin6 i)
+    · exact hFinrank (hAdjoin6 i)
   have hMapCoeffMem : ∀ k, ((scaledMonicPoly2 S w).map (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s))).coeff k ∈ A₂ := by
     intro k
     rw [coeff_map, scaledMonicPoly2, coeff_monic_polynomial_of_coeffs]
@@ -472,12 +472,12 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
       exact A₂.one_mem
     · rw [map_zero]
       exact A₂.zero_mem
-  obtain ⟨A₃, hLevelBound11, hSubalg, hClosure20, hResidue9⟩ := exists_field_adjoin_roots_finrank_le_pow d d A₂
+  obtain ⟨A₃, hA3Finrank, hSubalg, hClosure20, hResidue9⟩ := exists_field_adjoin_roots_finrank_le_pow d d A₂
     (fun i => (y i : FunctionFieldAlgebraicClosure s)) (fun _ => (scaledMonicPoly2 S w).map (algebraMap (IntegralFunctionRing s) (FunctionFieldAlgebraicClosure s)))
     (fun _ => hqm.map _) (fun _ => hMapCoeffMem)
-    (fun i => map_eval_coe_of_isRoot (by rw [hEvalY]; exact prod_X_sub_C_isRoot y i))
-    (fun _ => natDegree_map_le.trans hqBound.le)
-  have hIneq : Module.finrank (RationalFunctionField4 s) A₃ ≤ b ^ (3 * b) := by
+    (fun i => map_eval_coe_of_isRoot (by rw [hSplits4]; exact prod_X_sub_C_isRoot y i))
+    (fun _ => natDegree_map_le.trans hNatDeg14.le)
+  have hRankLe : Module.finrank (RationalFunctionField4 s) A₃ ≤ b ^ (3 * b) := by
     rw [IntermediateField.finrank_bot, one_mul] at hExtension18
     rw [natDegree_X_pow_sub_C] at hFiniteAux5
     calc Module.finrank (RationalFunctionField4 s) A₃ ≤ b ^ r * d.factorial * d ^ d :=
@@ -492,35 +492,35 @@ theorem factorization_statement_of_bounds (hCP : EmbeddingHeightEstimate) (hPAux
   have hGMem11 : ∀ k, (g k : FunctionFieldAlgebraicClosure s) ∈ A₃ := by
     intro k
     refine Fin.cases ?_ (fun i => ?_) k
-    · exact hLevelBound11 hRootMem6
+    · exact hA3Finrank hRootMem6
     · exact hSubalg i
   have hadj : Module.finrank (RationalFunctionField4 s) (adjoin (RationalFunctionField4 s) (Set.range fun k => (g k : FunctionFieldAlgebraicClosure s))) ≤
       rootDegreeBound b := by
     haveI := hClosure20
     refine (IntermediateField.finrank_le_of_le_right (adjoin_le_iff.2 ?_)).trans
-      (hIneq.trans (pow_le_rootDegreeBound b))
+      (hRankLe.trans (pow_le_rootDegreeBound b))
     rintro _ ⟨k, rfl⟩
     exact hGMem11 k
   have hGSize3 : ∀ k, HasComplexGrowthBound N (rootDegreeBound b) (g k) := by
     intro k
     refine Fin.cases ?_ (fun i => ?_) k
-    · exact integral_size_mono hH hN hZetaProperty (by have := quadratic_le_rootDegreeBound b; omega)
-    · exact integral_size_mono hH hN (hyHeight i) (quadratic_le_rootDegreeBound b)
-  obtain ⟨Θ, hThetaSpec13, hThetaSize2, hThetaEval2⟩ := hDetermined2 (partialSum2 G₁) (cumulativeSum_monotone G₁)
+    · exact integral_size_mono hH hN hZetaSize (by have := quadratic_le_rootDegreeBound b; omega)
+    · exact integral_size_mono hH hN (hySize i) (quadratic_le_rootDegreeBound b)
+  obtain ⟨Θ, hThetaSpec13, hThetaDet, hThetaAux⟩ := transferMono2 (partialSum2 G₁) (cumulativeSum_monotone G₁)
     (le_partial_sum G₁) N (rootDegreeBound b) s (d + 1) g hN
     (by have := quadratic_le_rootDegreeBound b; nlinarith) hGSize3 hadj
   refine ⟨{ Θ := Θ
-            hΘ := ⟨integral_size_mono hH hN hThetaSpec13 ((Nat.le_add_right _ _).trans (hG b)), hThetaSize2.trans hbG⟩
+            hΘ := ⟨integral_size_mono hH hN hThetaSpec13 ((Nat.le_add_right _ _).trans (hG b)), hThetaDet.trans hbG⟩
             χ := χ
             hχ := hχ
             g₀ := S.scale
             hg := ⟨S.leadingBound.1, S.leadingBound.2.trans (Nat.pow_le_pow_right (by omega)
               ((by have := quadratic_le_rootDegreeBound b; nlinarith : b ≤ rootDegreeBound b).trans hbG))⟩
             y := y
-            hy := fun i => ⟨hThetaEval2 i.succ, integral_size_mono hH hN (hyHeight i) ((quadratic_le_rootDegreeBound b).trans hbG),
-              hChart2 i⟩
+            hy := fun i => ⟨hThetaAux i.succ, integral_size_mono hH hN (hySize i) ((quadratic_le_rootDegreeBound b).trans hbG),
+              hyEq i⟩
             ζ := ζ
-            hζ := ⟨hThetaEval2 0, hZetaPow, by rw [hZetaEq3]; exact Complex.isPrimitiveRoot_exp _ hnNonneg⟩
-            coords := exists_poly_coord_of_roots S w y hEvalY }⟩
+            hζ := ⟨hThetaAux 0, hZetaPow, by rw [hZetaEq]; exact Complex.isPrimitiveRoot_exp _ hFactNe⟩
+            coords := exists_poly_coord_of_roots S w y hSplits4 }⟩
 
 end ArithmeticCore.UniformSelection.PolyNorms.FactorizationLift

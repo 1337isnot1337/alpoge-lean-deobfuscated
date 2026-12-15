@@ -37,16 +37,16 @@ private theorem polynomial_radical_monic {K : Type*} [Field K] [DecidableEq K] (
   exact monic_normalize (ne_zero_of_mem_normalizedFactors hp)
 
 theorem exists_monic_divisor_discr_ne_zero : ExistsSquarefreeMonicPart := by
-  intro f hf hdeg
+  intro f hf hfProp
   have hφ : Function.Injective (algebraMap ℤ ℚ) := Int.cast_injective
   set G := radical (f.map (algebraMap ℤ ℚ))
   have hG : G.Monic := polynomial_radical_monic _
-  obtain ⟨g, hgLe⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd ℚ hf (radical_dvd_self (a := _))
-  rw [hG.leadingCoeff, C_1, mul_one] at hgLe
-  change _ = G at hgLe
-  have hg : g.Monic := monic_of_injective hφ (hgLe ▸ hG)
+  obtain ⟨g, hgEq⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd ℚ hf (radical_dvd_self (a := _))
+  rw [hG.leadingCoeff, C_1, mul_one] at hgEq
+  change _ = G at hgEq
+  have hg : g.Monic := monic_of_injective hφ (hgEq ▸ hG)
   have hF0 : f.map (algebraMap ℤ ℚ) ≠ 0 := (hf.map _).ne_zero
-  have hDegreeEq : 0 < G.natDegree := by
+  have hGDegPos : 0 < G.natDegree := by
     refine Nat.pos_of_ne_zero fun h ↦ ?_
     obtain h0 | hu := radical_eq_one_iff.mp (eq_one_of_monic_natDegree_zero hG h)
     · exact hF0 h0
@@ -56,14 +56,14 @@ theorem exists_monic_divisor_discr_ne_zero : ExistsSquarefreeMonicPart := by
   have hres : resultant G (derivative G) G.natDegree (G.natDegree - 1) ≠ 0 := by
     have hsep : G.Separable := PerfectField.separable_iff_squarefree.mpr squarefree_radical
     simpa [natDegree_derivative] using resultant_ne_zero G (derivative G) hsep
-  have hDegEq5 : g.natDegree = G.natDegree := by rw [← hgLe, natDegree_map_eq_of_injective hφ]
-  refine ⟨g, hg, hDegEq5 ▸ hDegreeEq, fun h0 ↦ hres ?_, ?_, ?_⟩
-  · have key := resultant_deriv (f := g) (natDegree_pos_iff_degree_pos.mp (hDegEq5 ▸ hDegreeEq))
+  have hDegEq5 : g.natDegree = G.natDegree := by rw [← hgEq, natDegree_map_eq_of_injective hφ]
+  refine ⟨g, hg, hDegEq5 ▸ hGDegPos, fun h0 ↦ hres ?_, ?_, ?_⟩
+  · have key := resultant_deriv (f := g) (natDegree_pos_iff_degree_pos.mp (hDegEq5 ▸ hGDegPos))
     rw [h0, mul_zero] at key
-    rw [← hDegEq5, ← hgLe, derivative_map, resultant_map_map, key, map_zero]
-  · exact (map_dvd_map _ hφ hg).mp (hgLe ▸ radical_dvd_self)
+    rw [← hDegEq5, ← hgEq, derivative_map, resultant_map_map, key, map_zero]
+  · exact (map_dvd_map _ hφ hg).mp (hgEq ▸ radical_dvd_self)
   · refine (map_dvd_map _ hφ hf).mp ?_
-    rw [Polynomial.map_pow, hgLe, ← natDegree_map_eq_of_injective hφ f]
+    rw [Polynomial.map_pow, hgEq, ← natDegree_map_eq_of_injective hφ f]
     exact dvd_radical_pow_natDegree hF0
 
 end ArithmeticResults

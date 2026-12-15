@@ -42,9 +42,9 @@ lemma card_le_of_fixed_gcd (K : ℕ → ℕ) (hK : primitiveTernaryCountBound K)
     (hS : ∀ y ∈ S, (∀ i, 3 * |y i| ≤ a) ∧ ternaryCubicForm a (y 0) (y 1) (y 2) = m ∧ gcdWithCoordinates a y = g) :
     (S.card : ℝ) ≤ K n * (a : ℝ) ^ (1 / (n + 1) : ℝ) := by
   have hg0 : 0 < g := Nat.pos_of_dvd_of_pos hg ha
-  have hzSpec3 : (g : ℤ) ≠ 0 := by exact_mod_cast hg0.ne'
+  have hgNe : (g : ℤ) ≠ 0 := by exact_mod_cast hg0.ne'
   set s := a / g with hs
-  have has_transfer : (a : ℤ) = g * s := by rw [hs]; exact_mod_cast (Nat.mul_div_cancel' hg).symm
+  have haFactor : (a : ℤ) = g * s := by rw [hs]; exact_mod_cast (Nat.mul_div_cancel' hg).symm
   have hs1 : 1 ≤ s := Nat.div_pos (Nat.le_of_dvd ha hg) hg0
   have hinj : Set.InjOn (fun y : Fin 3 → ℤ => fun i => y i / g) S := by
     intro y hy y' hy' h
@@ -61,24 +61,24 @@ lemma card_le_of_fixed_gcd (K : ℕ → ℕ) (hK : primitiveTernaryCountBound K)
   have key := hK n s hs1 (m / (g : ℤ) ^ 3) (S.image fun y i => y i / g) (by
     intro z hz
     obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hz
-    obtain ⟨hProduct3, hm, hc⟩ := hS y hy
+    obtain ⟨hyMem, hm, hc⟩ := hS y hy
     have hd := (gcd_factor_dvd_all a y).2
     rw [hc] at hd
     have hy' : ∀ i, y i = g * (y i / g) := fun i => (Int.mul_ediv_cancel' (hd i)).symm
     refine ⟨fun i => ?_, ?_, ?_⟩
-    · have h1 := hProduct3 i
-      rw [hy' i, has_transfer, abs_mul, abs_of_pos (by exact_mod_cast hg0 : (0 : ℤ) < g)] at h1
+    · have h1 := hyMem i
+      rw [hy' i, haFactor, abs_mul, abs_of_pos (by exact_mod_cast hg0 : (0 : ℤ) < g)] at h1
       have : (g : ℤ) * (3 * |y i / g|) ≤ g * s := by linarith
       exact le_of_mul_le_mul_left this (by exact_mod_cast hg0)
-    · rw [← hm, has_transfer, hy' 0, hy' 1, hy' 2, cubic_form_scale_mul, Int.mul_ediv_cancel_left _ (pow_ne_zero 3 hzSpec3)]
+    · rw [← hm, haFactor, hy' 0, hy' 1, hy' 2, cubic_form_scale_mul, Int.mul_ediv_cancel_left _ (pow_ne_zero 3 hgNe)]
     · intro p hp ⟨hps, hpy⟩
       have hmul : (g : ℤ) * p ∣ (gcdWithCoordinates a y : ℤ) := by
         refine dvd_gcd_factor_of_dvd ?_ fun i => ?_
-        · rw [has_transfer]; exact mul_dvd_mul_left _ hps
+        · rw [haFactor]; exact mul_dvd_mul_left _ hps
         · rw [hy' i]; exact mul_dvd_mul_left _ (hpy i)
       rw [hc] at hmul
       have h1 : (g : ℤ) * p ∣ g * 1 := by simpa using hmul
-      have h2 : (p : ℤ) ∣ 1 := (mul_dvd_mul_iff_left hzSpec3).mp h1
+      have h2 : (p : ℤ) ∣ 1 := (mul_dvd_mul_iff_left hgNe).mp h1
       have : p ∣ 1 := by exact_mod_cast h2
       exact hp.one_lt.ne' (Nat.dvd_one.mp this))
   rw [Finset.card_image_of_injOn hinj] at key
@@ -132,38 +132,36 @@ lemma rpow_le_eight_mul_rpow (a N : ℕ) (n : ℕ) (haN : a ≤ 8 * N) :
 end SumCubeFiberBound
 
 open SumCubeFiberBound in
-theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.DivisorCountBound2) (hC :
-    FourVariableCubeIdentityAndBounds) :
+theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.DivisorCountBound2) (hC : FourVariableCubeIdentityAndBounds) :
     SumCubeFiberBound := by
   intro K hK n N hN a b T hT
   have hrhs : (0 : ℝ) ≤ ((8 * divisorBoundConstant n * K (2 * n + 1) : ℕ) : ℝ) * (N : ℝ) ^ (1 / (n + 1) : ℝ) := by
     positivity
   rcases T.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
   · simpa using hrhs
-  have hIcc : ∀ x ∈ T, ∀ i, x i ∈ Finset.Icc (N : ℤ) (2 * N) := fun x hx i =>
+  have hRange : ∀ x ∈ T, ∀ i, x i ∈ Finset.Icc (N : ℤ) (2 * N) := fun x hx i =>
     Finset.mem_Icc.mpr ((hT x hx).1 i)
   have hN1 : (1 : ℤ) ≤ N := by exact_mod_cast hN
   have ha4 : 4 * (N : ℤ) ≤ a ∧ a ≤ 8 * N := by
     obtain ⟨hb₀, hs₀, -⟩ := hT x₀ hx₀
     rw [← hs₀]
     simp only [Fin.sum_univ_four]
-    obtain ⟨relativeMass, u0⟩ := hb₀ 0
+    obtain ⟨hLowerZero, u0⟩ := hb₀ 0
     obtain ⟨l1, u1⟩ := hb₀ 1
-    obtain ⟨routing_lower_bound, hLeMul3⟩ := hb₀ 2
-    obtain ⟨routing_index_count_le_two_pow_T, hLeU⟩ := hb₀ 3
+    obtain ⟨hLowerTwo, hUpperTwo⟩ := hb₀ 2
+    obtain ⟨hLowerThree, hUpperThree⟩ := hb₀ 3
     constructor <;> linarith
   lift a to ℕ using (by linarith)
-  have hA7 : 1 ≤ a := by
+  have hOneLeA : 1 ≤ a := by
     have : (1 : ℤ) ≤ a := by linarith
     exact_mod_cast this
   have haN : a ≤ 8 * N := by exact_mod_cast ha4.2
   have hS : ∀ y ∈ T.image pairSumDifferences, (∀ i, 3 * |y i| ≤ (a : ℤ)) ∧
-      ternaryCubicForm a (y 0) (y 1) (y 2) = ternaryCubicForm a (pairSumDifferences x₀ 0) (pairSumDifferences x₀ 1)
-          (pairSumDifferences x₀ 2) := by
+      ternaryCubicForm a (y 0) (y 1) (y 2) = ternaryCubicForm a (pairSumDifferences x₀ 0) (pairSumDifferences x₀ 1) (pairSumDifferences x₀ 2) := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-    obtain ⟨h0, h1, h2, h3⟩ := hC N x (hIcc x hx)
-    obtain ⟨-, -, -, hXZeroBound⟩ := hC N x₀ (hIcc x₀ hx₀)
+    obtain ⟨h0, h1, h2, h3⟩ := hC N x (hRange x hx)
+    obtain ⟨-, -, -, hXZeroBound⟩ := hC N x₀ (hRange x₀ hx₀)
     simp only [(hT x hx).2.1, (hT x hx).2.2] at h0 h1 h2 h3
     simp only [(hT x₀ hx₀).2.1, (hT x₀ hx₀).2.2] at hXZeroBound
     refine ⟨fun i => ?_, ?_⟩
@@ -177,12 +175,12 @@ theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.D
           Matrix.head_cons, Matrix.tail_cons]
         linear_combination h3 - hXZeroBound
       exact mul_left_cancel₀ three_ne_zero e
-  have hcard := card_le_divisors_mul_bound K hK (2 * n + 1) a hA7 _ (T.image pairSumDifferences) hS
+  have hcard := card_le_divisors_mul_bound K hK (2 * n + 1) a hOneLeA _ (T.image pairSumDifferences) hS
   rw [Finset.card_image_of_injOn (restrict_coords_injOn_of_sum_eq a T fun x hx => (hT x hx).2.1)] at hcard
   have he : (1 / (((2 * n + 1 : ℕ) : ℝ) + 1) : ℝ) = 1 / (2 * n + 2) := by push_cast; ring
   rw [he] at hcard
-  have haPos : (0 : ℝ) < a := Nat.cast_pos.mpr hA7
-  have hPowBound8 : (a : ℝ) ^ (1 / (2 * n + 2) : ℝ) * (a : ℝ) ^ (1 / (2 * n + 2) : ℝ) =
+  have haPos : (0 : ℝ) < a := Nat.cast_pos.mpr hOneLeA
+  have hRootSq : (a : ℝ) ^ (1 / (2 * n + 2) : ℝ) * (a : ℝ) ^ (1 / (2 * n + 2) : ℝ) =
       (a : ℝ) ^ (1 / (n + 1) : ℝ) := by
     rw [← Real.rpow_add haPos]
     congr 1
@@ -190,8 +188,8 @@ theorem sum_cube_fiber_bound_holds (hD : ArithmeticCore.IntegralPointCounting2.D
     ring
   calc (T.card : ℝ) ≤ a.divisors.card * (K (2 * n + 1) * (a : ℝ) ^ (1 / (2 * n + 2) : ℝ)) := hcard
     _ ≤ (divisorBoundConstant n * (a : ℝ) ^ (1 / (2 * n + 2) : ℝ)) * (K (2 * n + 1) * (a : ℝ) ^ (1 / (2 * n + 2) : ℝ)) :=
-        mul_le_mul_of_nonneg_right (hD n a hA7) (by positivity)
-    _ = divisorBoundConstant n * K (2 * n + 1) * (a : ℝ) ^ (1 / (n + 1) : ℝ) := by rw [← hPowBound8]; ring
+        mul_le_mul_of_nonneg_right (hD n a hOneLeA) (by positivity)
+    _ = divisorBoundConstant n * K (2 * n + 1) * (a : ℝ) ^ (1 / (n + 1) : ℝ) := by rw [← hRootSq]; ring
     _ ≤ divisorBoundConstant n * K (2 * n + 1) * (8 * (N : ℝ) ^ (1 / (n + 1) : ℝ)) :=
         mul_le_mul_of_nonneg_left (rpow_le_eight_mul_rpow a N n haN) (by positivity)
     _ = ((8 * divisorBoundConstant n * K (2 * n + 1) : ℕ) : ℝ) * (N : ℝ) ^ (1 / (n + 1) : ℝ) := by push_cast; ring

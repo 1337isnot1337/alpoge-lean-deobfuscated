@@ -41,14 +41,14 @@ theorem exists_aeval_fraction_of_mem_adjoin4 (x : ℕ → ℂ) (z : ℂ) (hz : z
   obtain ⟨r, s, rfl⟩ := (IntermediateField.mem_adjoin_range_iff ℚ x z).mp hz
   by_cases hs : aeval x s = 0
   · exact ⟨0, 1, by simp, by simp [hs]⟩
-  obtain ⟨n, hn, R, inverseStageScale⟩ := exists_nat_mul_aeval_eq_int_aeval2 r
-  obtain ⟨m, hm, S, hEqS⟩ := exists_nat_mul_aeval_eq_int_aeval2 s
+  obtain ⟨n, hn, R, hRMatrix⟩ := exists_nat_mul_aeval_eq_int_aeval2 r
+  obtain ⟨m, hm, S, hSMatrix⟩ := exists_nat_mul_aeval_eq_int_aeval2 s
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hm' : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm
   refine ⟨(m : MvPolynomial ℕ ℤ) * R, (n : MvPolynomial ℕ ℤ) * S, ?_, ?_⟩
-  · simp only [map_mul, map_natCast, ← hEqS]
+  · simp only [map_mul, map_natCast, ← hSMatrix]
     exact mul_ne_zero hn' (mul_ne_zero hm' hs)
-  · simp only [map_mul, map_natCast, ← inverseStageScale, ← hEqS]
+  · simp only [map_mul, map_natCast, ← hRMatrix, ← hSMatrix]
     field_simp
 
 theorem common_denominator_adjoin (x : ℕ → ℂ) (l : List ℂ) (hl : ∀ z ∈ l, z ∈ IntermediateField.adjoin ℚ (Set.range x)) :
@@ -92,14 +92,14 @@ theorem isAlgebraic_iff_exists_code (hc : SignedPolynomialCorrectness) (x : ℕ 
       rw [e1, e0, ← hP k, Algebra.smul_def, IntermediateField.algebraMap_apply]
       ring
     obtain ⟨r, hr, -⟩ := (hc [] []).2.2.2.2.2.2 G
-    have hVal2 : ∀ v : ℕ → ℂ, r.val v = aeval v G := fun v => by rw [val_eq_aeval3, hr]
-    refine ⟨r, by rw [hVal2, hG, hgt, mul_zero], ?_⟩
-    by_contra imported_bound_spec
-    simp only [not_exists, not_not] at imported_bound_spec
+    have hREval : ∀ v : ℕ → ℂ, r.val v = aeval v G := fun v => by rw [val_eq_aeval3, hr]
+    refine ⟨r, by rw [hREval, hG, hgt, mul_zero], ?_⟩
+    by_contra hNoWitness2
+    simp only [not_exists, not_not] at hNoWitness2
     apply hg
     have h0 : g.map (algebraMap (IntermediateField.adjoin ℚ (Set.range x)) ℂ) = 0 := Polynomial.funext fun s => by
-      have h1 := imported_bound_spec s
-      rw [hVal2, hG] at h1
+      have h1 := hNoWitness2 s
+      rw [hREval, hG] at h1
       rw [Polynomial.eval_map, ← Polynomial.aeval_def, Polynomial.eval_zero]
       exact (mul_eq_zero.mp h1).resolve_left hD
     exact Polynomial.map_injective _ (algebraMap _ ℂ).injective (by rw [h0, Polynomial.map_zero])

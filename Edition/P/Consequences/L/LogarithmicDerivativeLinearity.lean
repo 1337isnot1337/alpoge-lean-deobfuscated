@@ -91,24 +91,22 @@ theorem transcendence_of_logDeriv_holds : InvariantDifferentialDecomposition := 
   classical
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
-  obtain ⟨Y, hYBound, hYAux⟩ := InvariantDifferentialDecomposition.exists_invariant_differential_decomp
-      (InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam)
-    (InvariantDifferentialDecomposition.combinedLogDeriv_bracket S n p η lam)
-        (InvariantDifferentialDecomposition.derivation_eq_zero_of_combination S n p η lam)
+  obtain ⟨Y, hYSpec, hYBound2⟩ := InvariantDifferentialDecomposition.exists_invariant_differential_decomp (InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam)
+    (InvariantDifferentialDecomposition.combinedLogDeriv_bracket S n p η lam) (InvariantDifferentialDecomposition.derivation_eq_zero_of_combination S n p η lam)
   have hT : ∀ D i, InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam D i = w D (finProdFinEquiv.symm i) := fun _ _ => rfl
-  refine ⟨Y, fun s hs => hYBound s fun D => ?_, fun μ hμ => ?_⟩
+  refine ⟨Y, fun s hs => hYSpec s fun D => ?_, fun μ hμ => ?_⟩
   · obtain ⟨D', hD'⟩ := hs D
     exact ⟨D', funext fun i => by rw [hT, hT]; exact congrFun hD' _⟩
-  · obtain ⟨N, t, y, halg, hrep⟩ := hYAux (fun i => μ (finProdFinEquiv.symm i)) fun v' ⟨D, hD⟩ => by
-      have hWitness : w D = fun termIndex => algebraMap S.E L (v' (finProdFinEquiv termIndex)) := funext fun termIndex => by
-        have := congrFun hD (finProdFinEquiv termIndex)
+  · obtain ⟨N, t, y, halg, hrep⟩ := hYBound2 (fun i => μ (finProdFinEquiv.symm i)) fun v' ⟨D, hD⟩ => by
+      have hWEq : w D = fun pairIdx6 => algebraMap S.E L (v' (finProdFinEquiv pairIdx6)) := funext fun pairIdx6 => by
+        have := congrFun hD (finProdFinEquiv pairIdx6)
         rw [hT, Equiv.symm_apply_apply] at this
         exact this
-      have h := hμ _ ⟨D, hWitness⟩
+      have h := hμ _ ⟨D, hWEq⟩
       rw [← h]
       exact Fintype.sum_equiv finProdFinEquiv.symm _ _ fun i => by simp only [Equiv.apply_symm_apply]
     refine ⟨N, t, y, halg, fun D => ?_⟩
     rw [← hrep D]
-    exact Fintype.sum_equiv finProdFinEquiv _ _ fun termIndex => by simp only [hT, Equiv.symm_apply_apply]
+    exact Fintype.sum_equiv finProdFinEquiv _ _ fun pairIdx6 => by simp only [hT, Equiv.symm_apply_apply]
 
 end ArithmeticResults.LogCotangent2

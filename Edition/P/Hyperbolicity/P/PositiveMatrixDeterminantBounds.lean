@@ -41,10 +41,10 @@ private lemma minor_sum_mul_adjoint_eq_gram_det {N n : ℕ} (hG : GramExistenceA
     have hsub : (A * Aᴴ).submatrix α α = A.submatrix α id * (A.submatrix α id)ᴴ := by
       ext i j
       simp [Matrix.mul_apply]
-    have hMin2 : columnMinor (fun a l => A l a) α = (A.submatrix α id).det := by
+    have hDetEq : columnMinor (fun a l => A l a) α = (A.submatrix α id).det := by
       rw [columnMinor, ← det_transpose]
       rfl
-    rw [hsub, det_mul, det_conjTranspose, hMin2, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [hsub, det_mul, det_conjTranspose, hDetEq, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
     norm_cast
   unfold principalMinorSum
   simp_rw [h2]
@@ -71,7 +71,7 @@ theorem minor_sum_congruence_eq_det_mul_gram {N n : ℕ} (hG : GramExistenceAndD
 private lemma det_root_le_trace_div {n : ℕ} {Z : Matrix (Fin n) (Fin n) ℂ} (hDataZ : Z.PosSemidef) (hn : 0 < n) :
     Z.det.re ^ (1 / n : ℝ) ≤ Z.trace.re / n := by
   classical
-  have hRealization := hDataZ.eigenvalues_nonneg
+  have hEigNonneg := hDataZ.eigenvalues_nonneg
   have hDetEq17 : Z.det.re = ∏ i, hDataZ.1.eigenvalues i := by
     rw [hDataZ.1.det_eq_prod_eigenvalues]
     norm_cast
@@ -80,8 +80,8 @@ private lemma det_root_le_trace_div {n : ℕ} {Z : Matrix (Fin n) (Fin n) ℂ} (
     norm_cast
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
   have hAmGm := Real.geom_mean_le_arith_mean_weighted Finset.univ (fun _ => (1 / n : ℝ)) hDataZ.1.eigenvalues
-    (fun _ _ => by positivity) (by simp; field_simp) (fun i _ => hRealization i)
-  rw [Real.finsetProd_rpow _ _ (fun i _ => hRealization i)] at hAmGm
+    (fun _ _ => by positivity) (by simp; field_simp) (fun i _ => hEigNonneg i)
+  rw [Real.finsetProd_rpow _ _ (fun i _ => hEigNonneg i)] at hAmGm
   rw [hDetEq17, hTraceEq13, Finset.sum_div]
   refine hAmGm.trans (le_of_eq ?_)
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -92,7 +92,7 @@ private lemma exists_congruence_eq_one_of_posDef {n : ℕ} {Y : Matrix (Fin n) (
   classical
   have hspec := hY.1.spectral_theorem
   rw [Unitary.conjStarAlgAut_apply] at hspec
-  obtain ⟨U, μ, hUNondegenerate, hμ, hY'⟩ : ∃ (U : Matrix (Fin n) (Fin n) ℂ) (μ : Fin n → ℝ), star U * U = 1 ∧
+  obtain ⟨U, μ, hUnitary, hμ, hY'⟩ : ∃ (U : Matrix (Fin n) (Fin n) ℂ) (μ : Fin n → ℝ), star U * U = 1 ∧
       (∀ k, 0 < μ k) ∧ Y = U * diagonal (fun k => (μ k : ℂ)) * star U :=
     ⟨_, _, Unitary.coe_star_mul_self _, hY.eigenvalues_pos, hspec⟩
   subst hY'
@@ -103,7 +103,7 @@ private lemma exists_congruence_eq_one_of_posDef {n : ℕ} {Y : Matrix (Fin n) (
       diagonal (star fun k => (((Real.sqrt (μ k))⁻¹ : ℝ) : ℂ)) * (star U * U) *
       diagonal (fun k => (μ k : ℂ)) * (star U * U) * diagonal (fun k => (((Real.sqrt (μ k))⁻¹ : ℝ) : ℂ)) := by
     simp only [Matrix.mul_assoc]
-  rw [this, hUNondegenerate, Matrix.mul_one, Matrix.mul_one, diagonal_mul_diagonal, diagonal_mul_diagonal, ← diagonal_one]
+  rw [this, hUnitary, Matrix.mul_one, Matrix.mul_one, diagonal_mul_diagonal, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext k
   have hpos := hμ k
@@ -120,13 +120,13 @@ theorem det_convex_combination_gt {n : ℕ} {ι : Type} (t : Finset ι) (w : ι 
     (hw : ∀ i ∈ t, 0 ≤ w i) (hw1 : ∑ i ∈ t, w i = 1) (hX : ∀ i ∈ t, (X i).PosSemidef) {a : ℝ} (ha : 0 < a)
     (hDetGt : ∀ i ∈ t, a < (X i).det.re) : a < (∑ i ∈ t, w i • X i).det.re := by
   classical
-  obtain ⟨j, hjAux, hj⟩ : ∃ j ∈ t, 0 < w j := by
+  obtain ⟨j, hjMem, hj⟩ : ∃ j ∈ t, 0 < w j := by
     by_contra h
     push Not at h
     have : ∑ i ∈ t, w i ≤ 0 := Finset.sum_nonpos h
     linarith
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := hDetGt j hjAux
+  · have := hDetGt j hjMem
     simpa [Matrix.det_isEmpty] using this
   have hpd : ∀ i ∈ t, (X i).PosDef := by
     intro i hi
@@ -134,59 +134,59 @@ theorem det_convex_combination_gt {n : ℕ} {ι : Type} (t : Finset ι) (w : ι 
     intro k
     have hDetEq17 := hDetGt i hi
     rw [(hX i hi).1.det_eq_prod_eigenvalues] at hDetEq17
-    have hProdBound : ∏ l, (hX i hi).1.eigenvalues l ≠ 0 := by
+    have hProdNe : ∏ l, (hX i hi).1.eigenvalues l ≠ 0 := by
       have h2 : a < ∏ l, (hX i hi).1.eigenvalues l := by
         convert hDetEq17 using 1
         norm_cast
       exact (ha.trans h2).ne'
     exact lt_of_le_of_ne ((hX i hi).eigenvalues_nonneg k)
-      (Ne.symm (Finset.prod_ne_zero_iff.mp hProdBound k (Finset.mem_univ _)))
+      (Ne.symm (Finset.prod_ne_zero_iff.mp hProdNe k (Finset.mem_univ _)))
   set Y := ∑ i ∈ t, w i • X i with hYDef
   have hY : Y.PosDef := by
-    have : Y = w j • X j + ∑ i ∈ t.erase j, w i • X i := (Finset.add_sum_erase t _ hjAux).symm
+    have : Y = w j • X j + ∑ i ∈ t.erase j, w i • X i := (Finset.add_sum_erase t _ hjMem).symm
     rw [this]
-    exact (PosDef.smul (hpd j hjAux) hj).add_posSemidef
+    exact (PosDef.smul (hpd j hjMem) hj).add_posSemidef
       (posSemidef_sum _ fun i hi => (hX i (Finset.mem_of_mem_erase hi)).smul (hw i (Finset.mem_of_mem_erase hi)))
   obtain ⟨F, hF⟩ := exists_congruence_eq_one_of_posDef hY
   set g : ℝ := Complex.normSq F.det with hg
-  have hDetLe2 : ∀ M : Matrix (Fin n) (Fin n) ℂ, (Fᴴ * M * F).det.re = g * M.det.re := by
+  have hDetCongr : ∀ M : Matrix (Fin n) (Fin n) ℂ, (Fᴴ * M * F).det.re = g * M.det.re := by
     intro M
     have h : (starRingEnd ℂ) F.det * M.det * F.det = (g : ℂ) * M.det := by
       rw [hg, Complex.normSq_eq_conj_mul_self]
       ring
     rw [det_mul, det_mul, det_conjTranspose, Complex.star_def, h, Complex.re_ofReal_mul]
-  have hYBound4 : g * Y.det.re = 1 := by
-    rw [← hDetLe2 Y, hF, det_one, Complex.one_re]
+  have hGDet : g * Y.det.re = 1 := by
+    rw [← hDetCongr Y, hF, det_one, Complex.one_re]
   have hg0 : 0 < g := by
     rcases (Complex.normSq_nonneg F.det).lt_or_eq with h | h
     · exact h
     · have h0 : g = 0 := h.symm
-      rw [h0, zero_mul] at hYBound4
-      exact absurd hYBound4 zero_ne_one
+      rw [h0, zero_mul] at hGDet
+      exact absurd hGDet zero_ne_one
   have hDataZ : ∀ i ∈ t, (Fᴴ * X i * F).PosSemidef := fun i hi => (hX i hi).conjTranspose_mul_mul_same F
-  have hSumDegree2 : ∑ i ∈ t, w i • (Fᴴ * X i * F) = 1 := by
+  have hSumOne : ∑ i ∈ t, w i • (Fᴴ * X i * F) = 1 := by
     rw [← hF, hYDef, Matrix.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Matrix.mul_smul, Matrix.smul_mul]
   have hTraceEq13 : ∑ i ∈ t, w i * (Fᴴ * X i * F).trace.re = n := by
-    have := congrArg (fun M : Matrix (Fin n) (Fin n) ℂ => M.trace.re) hSumDegree2
+    have := congrArg (fun M : Matrix (Fin n) (Fin n) ℂ => M.trace.re) hSumOne
     simp only [trace_sum, trace_smul, Complex.re_sum, trace_one, Fintype.card_fin] at this
     rw [Complex.natCast_re] at this
     rw [← this]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
-  have hAux : (g * a) ^ (1 / n : ℝ) < 1 := by
+  have hRootLt : (g * a) ^ (1 / n : ℝ) < 1 := by
     calc (g * a) ^ (1 / n : ℝ) = ∑ i ∈ t, w i * (g * a) ^ (1 / n : ℝ) := by
           rw [← Finset.sum_mul, hw1, one_mul]
       _ < ∑ i ∈ t, w i * (Fᴴ * X i * F).det.re ^ (1 / n : ℝ) := by
-          refine Finset.sum_lt_sum (fun i hi => ?_) ⟨j, hjAux, ?_⟩
+          refine Finset.sum_lt_sum (fun i hi => ?_) ⟨j, hjMem, ?_⟩
           · refine mul_le_mul_of_nonneg_left ?_ (hw i hi)
-            rw [hDetLe2]
+            rw [hDetCongr]
             exact Real.rpow_le_rpow (by positivity) (by nlinarith [hDetGt i hi]) (by positivity)
           · refine mul_lt_mul_of_pos_left ?_ hj
-            rw [hDetLe2]
-            exact Real.rpow_lt_rpow (by positivity) (by nlinarith [hDetGt j hjAux]) (by positivity)
+            rw [hDetCongr]
+            exact Real.rpow_lt_rpow (by positivity) (by nlinarith [hDetGt j hjMem]) (by positivity)
       _ ≤ ∑ i ∈ t, w i * ((Fᴴ * X i * F).trace.re / n) :=
           Finset.sum_le_sum fun i hi =>
             mul_le_mul_of_nonneg_left (det_root_le_trace_div (hDataZ i hi) hn) (hw i hi)
@@ -198,7 +198,7 @@ theorem det_convex_combination_gt {n : ℕ} {ι : Type} (t : Finset ι) (w : ι 
     push Not at h
     have := Real.one_le_rpow h (by positivity : (0 : ℝ) ≤ 1 / n)
     linarith
-  have : g * a < g * Y.det.re := by rw [hYBound4]; exact hga
+  have : g * a < g * Y.det.re := by rw [hGDet]; exact hga
   exact lt_of_mul_lt_mul_left this hg0.le
 
 end ArithmeticCore.Hyperbolic2.ComplexBranchEstimates.CertificateOfIdempotenceAndForms.PositiveMatrixDeterminantBounds

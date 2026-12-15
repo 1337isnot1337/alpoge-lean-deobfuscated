@@ -38,7 +38,7 @@ private theorem invariant_size_le_of_power_bound {ε K : ℝ} (hG : ExplicitInva
 private theorem twelfth_root_power_bound_eq {ε X : ℝ} (hε' : ε < 1 / 5) (hX : 0 ≤ X) :
     ((6 : ℝ) ^ 12 * X ^ (6 / (1 - 5 * ε))) ^ (1 / 12 : ℝ) =
       6 * X ^ (1 / (2 * (1 - 5 * ε))) := by
-  have hNonzero : (1 - 5 * ε) ≠ 0 := by linarith
+  have hExpNe : (1 - 5 * ε) ≠ 0 := by linarith
   rw [mul_rpow (by positivity) (rpow_nonneg hX _), ← rpow_mul hX, ← rpow_natCast,
     ← rpow_mul (by norm_num : (0 : ℝ) ≤ 6)]
   congr 1
@@ -48,8 +48,8 @@ private theorem twelfth_root_power_bound_eq {ε X : ℝ} (hε' : ε < 1 / 5) (hX
     ring
 
 theorem abc_to_invariant_bound : AbcToInvariantBound := by
-  intro ε K hε hε' hK hEstimate20 W hΔ hIntegralMin
-  have hS := invariant_size_le_of_power_bound (invariant_power_bound_of_natural_inequality hε hε' hK hEstimate20) W hΔ hIntegralMin
+  intro ε K hε hε' hK hParams W hΔ hIntegralMin
+  have hS := invariant_size_le_of_power_bound (invariant_power_bound_of_natural_inequality hε hε' hK hParams) W hΔ hIntegralMin
   have hX : 0 ≤ K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε) :=
     mul_nonneg (by linarith) (rpow_nonneg (by positivity) _)
   have hS0 : 0 ≤ invariantSize (W.map (Int.castRingHom ℂ)) := by

@@ -108,20 +108,20 @@ theorem small_prime_det_assembly : SmallPrimeDetAssembly := by
   have hentry : ∀ a a', N a a' ≠ 0 →
       localContribution (normalizedValue2 w q) (ψ a' x₀) - K - 0 ≤ normalizedValue2 w q (N a a') := by
     intro a a' hNonzero
-    have hFactor : residueRatio x₀ ((C' * v) a) ≠ 0 := fun h0 => hNonzero (by simp [hN, residueRatioMatrix, h0])
+    have hEvalNe : residueRatio x₀ ((C' * v) a) ≠ 0 := fun h0 => hNonzero (by simp [hN, residueRatioMatrix, h0])
     have hMulApply : (C' * v) a = fun l => ∑ b, C' a b * v b l := by
       funext l
       simp [Matrix.mul_apply]
     obtain ⟨γ, hγ⟩ := hPowNeZero (C' a)
     rw [← hMulApply] at hγ
-    have hb := (hPIn F L (ψ a') w q d x₀ ((C' * v) a) γ hd hw hx0 hx1 hγ hFactor
+    have hb := (hPIn F L (ψ a') w q d x₀ ((C' * v) a) γ hd hw hx0 hx1 hγ hEvalNe
       (padic_norm_scaled_log_deriv_le_one hG a (hM a))).1
     simpa [hN, residueRatioMatrix] using hb
-  have hMainBound := hStandard L w q s N (fun a' => localContribution (normalizedValue2 w q) (ψ a' x₀) - K) (fun _ _ => 0) hw
+  have hStd := hStandard L w q s N (fun a' => localContribution (normalizedValue2 w q) (ψ a' x₀) - K) (fun _ _ => 0) hw
     (fun _ _ => le_refl 0) hentry (by rw [hDetEq]; exact mul_ne_zero (pow_ne_zero _ hq) hD0)
-  rw [hDetEq, normalized_ord_mul w q (pow_ne_zero _ hq) hD0, normalized_ord_prime_pow hw] at hMainBound
+  rw [hDetEq, normalized_ord_mul w q (pow_ne_zero _ hq) hD0, normalized_ord_prime_pow hw] at hStd
   simp only [Finset.sum_const_zero, sub_zero, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul] at hMainBound
+    Fintype.card_fin, nsmul_eq_mul] at hStd
   linarith
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound

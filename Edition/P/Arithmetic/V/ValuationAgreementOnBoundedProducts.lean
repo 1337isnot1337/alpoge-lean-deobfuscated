@@ -50,8 +50,8 @@ lemma mem_bounded_products_of_mem_ne_zero {L : List F} {x : F} (hx : x ∈ L) (h
     · intro j _ hj; simp [hj]
     · simp
 
-lemma mul_mem_bounded_products {L : List F} {hBOne hMonoParams : ℕ} {g h : F} (hg : g ∈ boundedNonzeroProducts2 L hBOne) (hh : h ∈ boundedNonzeroProducts2 L hMonoParams) :
-    g * h ∈ boundedNonzeroProducts2 L (hBOne + hMonoParams) := by
+lemma mul_mem_bounded_products {L : List F} {firstBound3 secondLevel : ℕ} {g h : F} (hg : g ∈ boundedNonzeroProducts2 L firstBound3) (hh : h ∈ boundedNonzeroProducts2 L secondLevel) :
+    g * h ∈ boundedNonzeroProducts2 L (firstBound3 + secondLevel) := by
   obtain ⟨e, hb, he, rfl⟩ := hg
   obtain ⟨f, hb', hf, rfl⟩ := hh
   refine ⟨e + f, fun i => ?_, fun i hi => by simp [he i hi, hf i hi], ?_⟩
@@ -90,8 +90,8 @@ lemma related_of_mem_list {x : F} (hx : x ∈ L) : R L w w' 1 (w x) (w' x) := by
   · left; simp [h0]
   · exact Or.inr ⟨x, mem_bounded_products_of_mem_ne_zero hx h0, rfl, rfl⟩
 
-lemma related_mul2 {hBOne hMonoParams : ℕ} {x x' y y' : Γ} (hx : R L w w' hBOne x x') (hy : R L w w' hMonoParams y y') :
-    R L w w' (hBOne + hMonoParams) (x * y) (x' * y') := by
+lemma related_mul2 {firstBound3 secondLevel : ℕ} {x x' y y' : Γ} (hx : R L w w' firstBound3 x x') (hy : R L w w' secondLevel y y') :
+    R L w w' (firstBound3 + secondLevel) (x * y) (x' * y') := by
   rcases hx with ⟨rfl, rfl⟩ | ⟨g, hg, rfl, rfl⟩
   · left; simp
   rcases hy with ⟨rfl, rfl⟩ | ⟨h, hh, rfl, rfl⟩
@@ -103,8 +103,8 @@ lemma related_inv2 {B : ℕ} {x x' : Γ} (hx : R L w w' B x x') : R L w w' B x�
   · left; simp
   exact Or.inr ⟨g⁻¹, inv_mem_bounded_products hg, by simp, by simp⟩
 
-lemma related_div {hBOne hMonoParams : ℕ} {x x' y y' : Γ} (hx : R L w w' hBOne x x') (hy : R L w w' hMonoParams y y') :
-    R L w w' (hBOne + hMonoParams) (x / y) (x' / y') := by
+lemma related_div {firstBound3 secondLevel : ℕ} {x x' y y' : Γ} (hx : R L w w' firstBound3 x x') (hy : R L w w' secondLevel y y') :
+    R L w w' (firstBound3 + secondLevel) (x / y) (x' / y') := by
   rw [div_eq_mul_inv, div_eq_mul_inv]; exact related_mul2 hx (related_inv2 hy)
 
 lemma related_pow {B : ℕ} {x x' : Γ} (n : ℕ) (hx : R L w w' B x x') :
@@ -118,8 +118,8 @@ lemma related_eq_zero_iff {B : ℕ} {x x' : Γ} (hx : R L w w' B x x') : x = 0 �
   · simp
   · simp [bounded_product_ne_zero hg]
 
-lemma related_le_iff (hA : AgreeOnBoundedProducts L w w') {hBOne hMonoParams : ℕ} (hB : hBOne + hMonoParams ≤ 400) {x x' y y' : Γ}
-    (hx : R L w w' hBOne x x') (hy : R L w w' hMonoParams y y') : x ≤ y ↔ x' ≤ y' := by
+lemma related_le_iff (hA : AgreeOnBoundedProducts L w w') {firstBound3 secondLevel : ℕ} (hB : firstBound3 + secondLevel ≤ 400) {x x' y y' : Γ}
+    (hx : R L w w' firstBound3 x x') (hy : R L w w' secondLevel y y') : x ≤ y ↔ x' ≤ y' := by
   rcases hx with ⟨rfl, rfl⟩ | ⟨g, hg, rfl, rfl⟩
   · simp
   rcases hy with ⟨rfl, rfl⟩ | ⟨h, hh, rfl, rfl⟩
@@ -131,12 +131,12 @@ lemma related_le_iff (hA : AgreeOnBoundedProducts L w w') {hBOne hMonoParams : �
     div_le_one₀ (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff w').mpr h0))] at key
   exact key
 
-lemma related_lt_iff (hA : AgreeOnBoundedProducts L w w') {hBOne hMonoParams : ℕ} (hB : hBOne + hMonoParams ≤ 400) {x x' y y' : Γ}
-    (hx : R L w w' hBOne x x') (hy : R L w w' hMonoParams y y') : x < y ↔ x' < y' := by
+lemma related_lt_iff (hA : AgreeOnBoundedProducts L w w') {firstBound3 secondLevel : ℕ} (hB : firstBound3 + secondLevel ≤ 400) {x x' y y' : Γ}
+    (hx : R L w w' firstBound3 x x') (hy : R L w w' secondLevel y y') : x < y ↔ x' < y' := by
   rw [← not_le, ← not_le, related_le_iff hA (by omega) hy hx]
 
-lemma radius_eq (hA : AgreeOnBoundedProducts L w w') {hBOne hMonoParams : ℕ} (hB : hBOne + hMonoParams ≤ 400) {x x' y y' : Γ}
-    (hx : R L w w' hBOne x x') (hy : R L w w' hMonoParams y y') : x = y ↔ x' = y' := by
+lemma radius_eq (hA : AgreeOnBoundedProducts L w w') {firstBound3 secondLevel : ℕ} (hB : firstBound3 + secondLevel ≤ 400) {x x' y y' : Γ}
+    (hx : R L w w' firstBound3 x x') (hy : R L w w' secondLevel y y') : x = y ↔ x' = y' := by
   rw [le_antisymm_iff, le_antisymm_iff, related_le_iff hA hB hx hy, related_le_iff hA (by omega) hy hx]
 
 lemma related_max_of_le_iff {B : ℕ} {x x' y y' : Γ} (hxy : x ≤ y ↔ x' ≤ y')
@@ -251,23 +251,23 @@ lemma related_pairing_symbol_value (hj : scaledPairSumHalfSymbol D δ v ∈ L) :
 
 end ValuationEstimates2
 
-lemma related_max_four_of_comparisons {L : List F} {w w' : Valuation F Γ} {B : ℕ} {a1 a2 a3 hMulLeftLe valuation_second_log_deriv_diff_eq_one b2 first_index_card_le_two_pow_T first_construction_cost_le_size : Γ}
-    (r1 : R L w w' B a1 valuation_second_log_deriv_diff_eq_one) (r2 : R L w w' B a2 b2) (hImageEq2 : R L w w' B a3 first_index_card_le_two_pow_T)
-    (evalFour : R L w w' B hMulLeftLe first_construction_cost_le_size) (h12 : a1 ≤ a2 ↔ valuation_second_log_deriv_diff_eq_one ≤ b2) (hThreeLtFour : a3 ≤ hMulLeftLe ↔ first_index_card_le_two_pow_T ≤ first_construction_cost_le_size)
-    (h13 : a1 ≤ a3 ↔ valuation_second_log_deriv_diff_eq_one ≤ first_index_card_le_two_pow_T) (hFour : a1 ≤ hMulLeftLe ↔ valuation_second_log_deriv_diff_eq_one ≤ first_construction_cost_le_size) (h23 : a2 ≤ a3 ↔ b2 ≤ first_index_card_le_two_pow_T)
-    (hTwentyFour : a2 ≤ hMulLeftLe ↔ b2 ≤ first_construction_cost_le_size) :
-    R L w w' B (max (max a1 a2) (max a3 hMulLeftLe)) (max (max valuation_second_log_deriv_diff_eq_one b2) (max first_index_card_le_two_pow_T first_construction_cost_le_size)) := by
-  refine related_max_of_le_iff ?_ (related_max_of_le_iff h12 r1 r2) (related_max_of_le_iff hThreeLtFour hImageEq2 evalFour)
-  have hBlockUpperRight : (max a1 a2 = a2 ∧ max valuation_second_log_deriv_diff_eq_one b2 = b2) ∨ (max a1 a2 = a1 ∧ max valuation_second_log_deriv_diff_eq_one b2 = valuation_second_log_deriv_diff_eq_one) := by
+lemma related_max_four_of_comparisons {L : List F} {w w' : Valuation F Γ} {B : ℕ} {a1 a2 a3 hMulLeftLe valuation_second_log_deriv_diff_eq_one hSwapFix hSwap6 hTripleErr : Γ}
+    (r1 : R L w w' B a1 valuation_second_log_deriv_diff_eq_one) (r2 : R L w w' B a2 hSwapFix) (hRelThird2 : R L w w' B a3 hSwap6)
+    (hRelFourth : R L w w' B hMulLeftLe hTripleErr) (h12 : a1 ≤ a2 ↔ valuation_second_log_deriv_diff_eq_one ≤ hSwapFix) (hIffThirdFourth : a3 ≤ hMulLeftLe ↔ hSwap6 ≤ hTripleErr)
+    (h13 : a1 ≤ a3 ↔ valuation_second_log_deriv_diff_eq_one ≤ hSwap6) (hIffFirstFourth : a1 ≤ hMulLeftLe ↔ valuation_second_log_deriv_diff_eq_one ≤ hTripleErr) (h23 : a2 ≤ a3 ↔ hSwapFix ≤ hSwap6)
+    (hIffSecondFourth : a2 ≤ hMulLeftLe ↔ hSwapFix ≤ hTripleErr) :
+    R L w w' B (max (max a1 a2) (max a3 hMulLeftLe)) (max (max valuation_second_log_deriv_diff_eq_one hSwapFix) (max hSwap6 hTripleErr)) := by
+  refine related_max_of_le_iff ?_ (related_max_of_le_iff h12 r1 r2) (related_max_of_le_iff hIffThirdFourth hRelThird2 hRelFourth)
+  have hMaxCases3 : (max a1 a2 = a2 ∧ max valuation_second_log_deriv_diff_eq_one hSwapFix = hSwapFix) ∨ (max a1 a2 = a1 ∧ max valuation_second_log_deriv_diff_eq_one hSwapFix = valuation_second_log_deriv_diff_eq_one) := by
     by_cases c : a1 ≤ a2
     · exact Or.inl ⟨max_eq_right c, max_eq_right (h12.mp c)⟩
     · exact Or.inr ⟨max_eq_left (le_of_not_ge c), max_eq_left (le_of_not_ge fun h => c (h12.mpr h))⟩
-  have hMaxCases : (max a3 hMulLeftLe = hMulLeftLe ∧ max first_index_card_le_two_pow_T first_construction_cost_le_size = first_construction_cost_le_size) ∨ (max a3 hMulLeftLe = a3 ∧ max first_index_card_le_two_pow_T first_construction_cost_le_size = first_index_card_le_two_pow_T) := by
+  have hMaxCases2 : (max a3 hMulLeftLe = hMulLeftLe ∧ max hSwap6 hTripleErr = hTripleErr) ∨ (max a3 hMulLeftLe = a3 ∧ max hSwap6 hTripleErr = hSwap6) := by
     by_cases c : a3 ≤ hMulLeftLe
-    · exact Or.inl ⟨max_eq_right c, max_eq_right (hThreeLtFour.mp c)⟩
-    · exact Or.inr ⟨max_eq_left (le_of_not_ge c), max_eq_left (le_of_not_ge fun h => c (hThreeLtFour.mpr h))⟩
-  rcases hBlockUpperRight with ⟨h1, hFirst⟩ | ⟨h1, hFirst⟩ <;> rcases hMaxCases with ⟨h3, hTLe⟩ | ⟨h3, hTLe⟩ <;>
-    rw [h1, hFirst, h3, hTLe] <;> assumption
+    · exact Or.inl ⟨max_eq_right c, max_eq_right (hIffThirdFourth.mp c)⟩
+    · exact Or.inr ⟨max_eq_left (le_of_not_ge c), max_eq_left (le_of_not_ge fun h => c (hIffThirdFourth.mpr h))⟩
+  rcases hMaxCases3 with ⟨h1, hFirstMax⟩ | ⟨h1, hFirstMax⟩ <;> rcases hMaxCases2 with ⟨h3, hThirdMax⟩ | ⟨h3, hThirdMax⟩ <;>
+    rw [h1, hFirstMax, h3, hThirdMax] <;> assumption
 
 lemma seventh_power_bound_iff_eighth (T E S J : Γ) :
     (T ^ 7 * E ^ 2 / S ^ 5) ^ 7 ≤ (S * E) ^ 6 * J ^ 8 ↔ T ^ 49 * E ^ 8 / S ^ 41 ≤ J ^ 8 := by
@@ -298,7 +298,7 @@ lemma seventh_le_fourteenth_iff (B J : Γ) : B ^ 7 ≤ J ^ 14 ↔ B ≤ J ^ 2 :=
 
 lemma seventh_pow_le_iff (A B : Γ) : A ^ 7 ≤ B ^ 7 ↔ A ≤ B := pow_le_pow_iff_left₀ zero_le zero_le (by norm_num)
 
-section WeightedCutAveraging
+section Auxiliary71
 
 variable {K : Type} [Field K] [Algebra K F]
 variable {D : Derivation K F F} {δ q : F → F} {L : List F} {w w' : Valuation F Γ}
@@ -372,28 +372,28 @@ lemma related_nu {v : Fin 4 → F} (hWitness : ContainsComparisonValues D δ L v
   exact related_mono (by norm_num) (related_pow 7 (related_div (related_mul2 (related_pow 2 (related_prod_fin_four _ _ fun i =>
     related_of_mem_list (hWitness i i i).1)) (related_pow 7 hE)) (related_of_mem_list (hWitness 0 0 0).1)))
 
-end WeightedCutAveraging
+end Auxiliary71
 
 section Final
 
 variable {K : Type} [Field K] [Algebra K F] {D : Derivation K F F} {δ q : F → F}
 
-lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNz2 : ∀ i, v i ≠ 0) : n746359 w v ≠ 0 := by
+lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0) : n746359 w v ≠ 0 := by
   intro h
   have := Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
   change w (v 0) ≤ n746359 w v at this
   rw [h] at this
-  exact (Valuation.ne_zero_iff w).mpr (hNz2 0) (le_zero_iff.mp this)
+  exact (Valuation.ne_zero_iff w).mpr (hNonzero77 0) (le_zero_iff.mp this)
 
-lemma pair_max_ne_zero_of_deriv_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNz2 : ∀ i, v i ≠ 0)
+lemma pair_max_ne_zero_of_deriv_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0)
     (hm : ∃ i j, D (v i / v j) ≠ 0) : f670928 D w v ≠ 0 := by
   obtain ⟨i, j, hij⟩ := hm
   have hpp : pp D w v i j ≠ 0 := by
     unfold pp
-    have hom : logDeriv2 D (v i / v j) ≠ 0 := div_ne_zero hij (div_ne_zero (hNz2 i) (hNz2 j))
-    refine div_ne_zero ?_ (pow_ne_zero _ (coord_max_ne_zero w hNz2))
+    have hom : logDeriv2 D (v i / v j) ≠ 0 := div_ne_zero hij (div_ne_zero (hNonzero77 i) (hNonzero77 j))
+    refine div_ne_zero ?_ (pow_ne_zero _ (coord_max_ne_zero w hNonzero77))
     rw [Valuation.ne_zero_iff]
-    exact mul_ne_zero (mul_ne_zero (hNz2 i) (hNz2 j)) (pow_ne_zero _ hom)
+    exact mul_ne_zero (mul_ne_zero (hNonzero77 i) (hNonzero77 j)) (pow_ne_zero _ hom)
   intro h
   apply hpp
   apply le_zero_iff.mp
@@ -404,22 +404,22 @@ lemma total_radius_ne_zero (w : Valuation F Γ) {u : Fin 4 → F} (hu : Nondegen
   unfold pairingGrowth
   split_ifs with h
   · set s := Equiv.swap (1 : Fin 4) h.choose.succ
-    have hNz2 : ∀ i, permutePairing h.choose u i ≠ 0 := fun i => hu.ne _
+    have hNonzero77 : ∀ i, permutePairing h.choose u i ≠ 0 := fun i => hu.ne _
     have hm : ∃ i j, D (permutePairing h.choose u i / permutePairing h.choose u j) ≠ 0 := by
       obtain ⟨i, j, hij⟩ := hu.exists_nondegenerate_index
       exact ⟨s i, s j, by simpa [permutePairing, s] using hij⟩
-    have hPair2 : permutePairing h.choose u 0 + permutePairing h.choose u 1 ≠ 0 :=
+    have hCoordSumNe : permutePairing h.choose u 0 + permutePairing h.choose u 1 ≠ 0 :=
       hu.off _ _ (s.injective.ne (by decide))
     have p : ∀ i, 0 < w (permutePairing h.choose u i) :=
-      fun i => pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff w).mpr (hNz2 i))
+      fun i => pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff w).mpr (hNonzero77 i))
     have hS : pairMaxRatio w (permutePairing h.choose u) ≠ 0 := by
       unfold pairMaxRatio
       exact div_ne_zero (lt_min (lt_of_lt_of_le (p 0) (le_max_left _ _))
-        (lt_of_lt_of_le (p 2) (le_max_left _ _))).ne' (coord_max_ne_zero w hNz2)
+        (lt_of_lt_of_le (p 2) (le_max_left _ _))).ne' (coord_max_ne_zero w hNonzero77)
     have hX : ((w (permutePairing h.choose u 0 + permutePairing h.choose u 1) / n746359 w (permutePairing h.choose u)) ^ 7 *
         f670928 D w (permutePairing h.choose u) ^ 2 / pairMaxRatio w (permutePairing h.choose u) ^ 5) ^ 7 ≠ 0 :=
       pow_ne_zero _ (div_ne_zero (mul_ne_zero (pow_ne_zero _ (div_ne_zero
-        ((Valuation.ne_zero_iff w).mpr hPair2) (coord_max_ne_zero w hNz2))) (pow_ne_zero _ (pair_max_ne_zero_of_deriv_ne_zero w hNz2 hm)))
+        ((Valuation.ne_zero_iff w).mpr hCoordSumNe) (coord_max_ne_zero w hNonzero77))) (pow_ne_zero _ (pair_max_ne_zero_of_deriv_ne_zero w hNonzero77 hm)))
         (pow_ne_zero _ hS))
     unfold localValuationBound
     exact (lt_of_lt_of_le (pos_iff_ne_zero.mpr hX)

@@ -57,7 +57,7 @@ open ValuativeForms
 
 theorem low_degree_section_valuative : ValuativeFormsOfLowDegreeSection := by
   intro k K _ _ _ _ n Y ξ D l ζ hN m j s hjm hs hS
-  obtain ⟨hξ, hD, hζ, hNondeg, -⟩ := hN
+  obtain ⟨hξ, hD, hζ, hNProp, -⟩ := hN
   set T : PluriForm2 k K n m := PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n ξ with hT
   set e : Fin (n + 1) → K := Fin.cons 1 ξ with he
   refine ⟨⟨ξ, hξ⟩, m, fun i => (s * e i * ζ ^ m) • T, ⟨?_, ξ, hξ.1, fun i => ?_⟩, fun i O hO => ?_⟩
@@ -68,18 +68,18 @@ theorem low_degree_section_valuative : ValuativeFormsOfLowDegreeSection := by
     ring
   obtain ⟨b, hb⟩ := Finite.exists_max fun b => O.valuation (Y.x b)
   obtain ⟨i₀, hi₀⟩ := Finite.exists_max fun i => O.valuation (e i)
-  have hBase4 : 1 ≤ O.valuation (e i₀) := by simpa [he] using hi₀ 0
-  have hNonzero : e i₀ ≠ 0 := fun h => by simp [h] at hBase4
+  have hValOneLe : 1 ≤ O.valuation (e i₀) := by simpa [he] using hi₀ 0
+  have hEiNe : e i₀ ≠ 0 := fun h => by simp [h] at hValOneLe
   have hxb := Y.x_ne b
   have hW : isRegularWedgeSum k n (O : Set K) ((e i₀ * ζ / Y.x b ^ (n + 2)) • wedgeD2 k n ξ) := by
     have h := partner_form_valuative hξ hD Y.x_ne (l i₀) hO hb
-    rw [hNondeg i₀] at h
+    rw [hNProp i₀] at h
     exact h
   have hd : s * Y.x b ^ ((n + 2) * m) * e i / e i₀ ^ m ∈ O := by
     obtain ⟨i', hi'⟩ := hS b O hO
     have hpos : 0 < O.valuation (e i₀ ^ m) := by
       rw [map_pow]
-      exact pow_pos (lt_of_lt_of_le zero_lt_one hBase4) m
+      exact pow_pos (lt_of_lt_of_le zero_lt_one hValOneLe) m
     rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ hpos, map_mul]
     calc O.valuation (s * Y.x b ^ ((n + 2) * m)) * O.valuation (e i)
         ≤ O.valuation (e i₀) ^ j * O.valuation (e i₀) := by
@@ -87,15 +87,15 @@ theorem low_degree_section_valuative : ValuativeFormsOfLowDegreeSection := by
           rw [map_pow]
           exact pow_le_pow_left₀ zero_le (hi₀ i') j
       _ = O.valuation (e i₀) ^ (j + 1) := (pow_succ _ _).symm
-      _ ≤ O.valuation (e i₀) ^ m := pow_le_pow_right₀ hBase4 hjm
+      _ ≤ O.valuation (e i₀) ^ m := pow_le_pow_right₀ hValOneLe hjm
       _ = O.valuation (e i₀ ^ m) := (map_pow _ _ _).symm
   have hω : (s * e i * ζ ^ m) • T = (s * Y.x b ^ ((n + 2) * m) * e i / e i₀ ^ m) •
       (PiTensorProduct.tprod K fun _ : Fin m => (e i₀ * ζ / Y.x b ^ (n + 2)) • wedgeD2 k n ξ :
         PluriForm2 k K n m) := by
-    have hPowBound8 := (PiTensorProduct.tprod K).map_smul_univ
+    have hTprodSmul := (PiTensorProduct.tprod K).map_smul_univ
       (fun _ : Fin m => e i₀ * ζ / Y.x b ^ (n + 2)) fun _ => wedgeD2 k n ξ
-    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hPowBound8
-    rw [hPowBound8, hT, smul_smul]
+    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hTprodSmul
+    rw [hTprodSmul, hT, smul_smul]
     congr 1
     have hX : Y.x b ^ (n + 2) ≠ 0 := pow_ne_zero _ hxb
     rw [pow_mul, div_pow, mul_pow]

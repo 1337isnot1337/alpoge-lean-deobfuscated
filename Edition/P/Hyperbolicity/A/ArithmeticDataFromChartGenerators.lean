@@ -166,101 +166,101 @@ theorem isHomogeneous_of_degree_eq {N : ℕ} {F : MvPolynomial (Fin N) k} {a c :
 theorem arithmeticData_nonempty [CharZero k] (hS : ProductCompatibility Y₀ Y g d n b₀) (hT : CommonTwistedChartGenerators)
     (hF : EventualHomogeneousSpanExpansion) : Nonempty (DualLatticeSpanData Y₀ Y g d b₀) := by
   classical
-  obtain ⟨R, hKPow, ν, hν⟩ := hT k K (TwistedDerivation k K) Y (fun b => fieldsOn Y₀ Y g d b₀ b)
+  obtain ⟨R, hRSpec, ν, hν⟩ := hT k K (TwistedDerivation k K) Y (fun b => fieldsOn Y₀ Y g d b₀ b)
     (fun b => log_pairs_on_fg b) (log_pairs_change_chart hS)
   obtain ⟨P, E2, ω, hω⟩ := hT k K (Module.Dual K (TwistedDerivation k K)) Y
     (fun b => dualLatticeAt Y₀ Y g d b₀ b) (fun b => formsOn_fg hS b) (formsOn_change_chart hS)
-  obtain ⟨S, GeometricPointStabilizers, β, hβ⟩ := hT k K K Y (fun b => chartFunctionSpan Y₀ Y g d (b₀ b) b)
+  obtain ⟨S, hSSpec, β, hβ⟩ := hT k K K Y (fun b => chartFunctionSpan Y₀ Y g d (b₀ b) b)
     (fun b => boundary_span_fg b) (boundary_span_change_chart hS)
-  have hNu : ∀ b i, (Y.x b ^ hKPow)⁻¹ • ν i ∈ fieldsOn Y₀ Y g d b₀ b := fun b i => by
+  have hNuMem : ∀ b i, (Y.x b ^ hRSpec)⁻¹ • ν i ∈ fieldsOn Y₀ Y g d b₀ b := fun b i => by
     rw [hν b]
     exact Submodule.subset_span ⟨i, rfl⟩
-  have hFormMem : ∀ b a, (Y.x b ^ E2)⁻¹ • ω a ∈ dualLatticeAt Y₀ Y g d b₀ b := fun b a => by
+  have hOmegaMem : ∀ b a, (Y.x b ^ E2)⁻¹ • ω a ∈ dualLatticeAt Y₀ Y g d b₀ b := fun b a => by
     rw [hω b]
     exact Submodule.subset_span ⟨a, rfl⟩
-  have hBetaLtSub : ∀ b l, (Y.x b ^ GeometricPointStabilizers)⁻¹ • β l ∈ chartFunctionSpan Y₀ Y g d (b₀ b) b := fun b l => by
+  have hBetaMem : ∀ b l, (Y.x b ^ hSSpec)⁻¹ • β l ∈ chartFunctionSpan Y₀ Y g d (b₀ b) b := fun b l => by
     rw [hβ b]
     exact Submodule.subset_span ⟨l, rfl⟩
-  have hSigma4 : ∀ i l b, twistedApply (ν i) (Y.x l) / Y.x b ^ (hKPow + 1) ∈ Y.chart2 b := fun i l b => by
-    have := pair_action_div_coord_mem_chart (hNu b i) l
+  have hNuChart : ∀ i l b, twistedApply (ν i) (Y.x l) / Y.x b ^ (hRSpec + 1) ∈ Y.chart2 b := fun i l b => by
+    have := pair_action_div_coord_mem_chart (hNuMem b i) l
     rw [pair_action_smul] at this
     convert this using 1
     have := Y.x_ne b
     rw [pow_succ]
     field_simp
-  have hContAux : ∀ i a b, ω a (ν i) / Y.x b ^ (hKPow + E2) ∈ Y.chart2 b := fun i a b => by
-    have := (mem_log_forms_iff.1 (hFormMem b a)) _ (hNu b i)
+  have hOmegaChart : ∀ i a b, ω a (ν i) / Y.x b ^ (hRSpec + E2) ∈ Y.chart2 b := fun i a b => by
+    have := (mem_log_forms_iff.1 (hOmegaMem b a)) _ (hNuMem b i)
     convert this using 1
     simp only [LinearMap.smul_apply, map_smul, smul_eq_mul]
     have := Y.x_ne b
     rw [pow_add]
     field_simp
   have huc : ∀ a b, ω a (0, 1) / Y.x b ^ E2 ∈ Y.chart2 b := fun a b => by
-    have := (mem_log_forms_iff.1 (hFormMem b a)) _ (scalar_pair_mem_log_pairs b _)
+    have := (mem_log_forms_iff.1 (hOmegaMem b a)) _ (scalar_pair_mem_log_pairs b _)
     convert this using 1
     simp only [LinearMap.smul_apply, smul_eq_mul]
     rw [inv_mul_eq_div]
-  have hBetaLe2 : ∀ l b, β l / Y.x b ^ GeometricPointStabilizers ∈ Y.chart2 b := fun l b => by
-    have := boundary_span_mem_chart hS b (hBetaLtSub b l)
+  have hBetaChart : ∀ l b, β l / Y.x b ^ hSSpec ∈ Y.chart2 b := fun l b => by
+    have := boundary_span_mem_chart hS b (hBetaMem b l)
     rwa [smul_eq_mul, inv_mul_eq_div] at this
   have hu : ∀ a, ∀ᶠ t in atTop, ∀ c, ∃ F : MvPolynomial (Fin (Y.M + 1)) k,
       F.IsHomogeneous (E2 + t) ∧ aeval Y.x F = Y.x c ^ t * ω a (0, 1) :=
     fun a => eventually_exists_homogeneous_lift hF Y E2 (huc a)
   have hB : ∀ l, ∀ᶠ t in atTop, ∀ c, ∃ F : MvPolynomial (Fin (Y.M + 1)) k,
-      F.IsHomogeneous (GeometricPointStabilizers + t) ∧ aeval Y.x F = Y.x c ^ t * β l :=
-    fun l => eventually_exists_homogeneous_lift hF Y GeometricPointStabilizers (hBetaLe2 l)
-  obtain ⟨t, htLower, hut, hBt⟩ :=
+      F.IsHomogeneous (hSSpec + t) ∧ aeval Y.x F = Y.x c ^ t * β l :=
+    fun l => eventually_exists_homogeneous_lift hF Y hSSpec (hBetaChart l)
+  obtain ⟨t, hOneLeT, hut, hBt⟩ :=
     ((eventually_ge_atTop 1).and ((eventually_all.2 hu).and (eventually_all.2 hB))).exists
   choose U hUtHom hUtEval using hut
   choose bPoly hBtHom hBtEval using hBt
-  let theta_transport_of_fixes_level_eight : Fin R → Fin S → Fin (Y.M + 1) → K := fun i l c' =>
-    (ν i).1 (Y.x c' ^ t * β l) + ((GeometricPointStabilizers + t : ℕ) : K) * (ν i).2 * (Y.x c' ^ t * β l)
-  have hwk : ∀ i l c' b, theta_transport_of_fixes_level_eight i l c' / Y.x b ^ (GeometricPointStabilizers + (hKPow + t)) ∈
-      Submodule.span (Y.chart2 b) (Set.range fun l' => β l' / Y.x b ^ GeometricPointStabilizers) := fun i l c' b => by
-    have hh : (Y.x c' / Y.x b) ^ t * ((Y.x b ^ GeometricPointStabilizers)⁻¹ • β l) ∈ chartFunctionSpan Y₀ Y g d (b₀ b) b :=
-      mul_mem_chart_submodule (pow_mem (coord_ratio_mem_chart2 Y b c') t) (hBetaLtSub b l)
-    have := normalized_pair_action_mem_submodule (hNu b i) hh (GeometricPointStabilizers + t)
-    have e1 : (Y.x c' / Y.x b) ^ t * ((Y.x b ^ GeometricPointStabilizers)⁻¹ • β l) * Y.x b ^ (GeometricPointStabilizers + t) =
+  let coeffs : Fin R → Fin S → Fin (Y.M + 1) → K := fun i l c' =>
+    (ν i).1 (Y.x c' ^ t * β l) + ((hSSpec + t : ℕ) : K) * (ν i).2 * (Y.x c' ^ t * β l)
+  have hwk : ∀ i l c' b, coeffs i l c' / Y.x b ^ (hSSpec + (hRSpec + t)) ∈
+      Submodule.span (Y.chart2 b) (Set.range fun l' => β l' / Y.x b ^ hSSpec) := fun i l c' b => by
+    have hh : (Y.x c' / Y.x b) ^ t * ((Y.x b ^ hSSpec)⁻¹ • β l) ∈ chartFunctionSpan Y₀ Y g d (b₀ b) b :=
+      mul_mem_chart_submodule (pow_mem (coord_ratio_mem_chart2 Y b c') t) (hBetaMem b l)
+    have := normalized_pair_action_mem_submodule (hNuMem b i) hh (hSSpec + t)
+    have e1 : (Y.x c' / Y.x b) ^ t * ((Y.x b ^ hSSpec)⁻¹ • β l) * Y.x b ^ (hSSpec + t) =
         Y.x c' ^ t * β l := by
       have := Y.x_ne b
       rw [smul_eq_mul, div_pow, pow_add]
       field_simp
-    rw [e1, show hKPow + (GeometricPointStabilizers + t) = GeometricPointStabilizers + (hKPow + t) by omega, hβ b] at this
-    have hLevelSet : (Set.range fun l' => β l' / Y.x b ^ GeometricPointStabilizers) =
-        Set.range fun l' => (Y.x b ^ GeometricPointStabilizers)⁻¹ • β l' := by
+    rw [e1, show hRSpec + (hSSpec + t) = hSSpec + (hRSpec + t) by omega, hβ b] at this
+    have hRangeEq : (Set.range fun l' => β l' / Y.x b ^ hSSpec) =
+        Set.range fun l' => (Y.x b ^ hSSpec)⁻¹ • β l' := by
       congr 1
       funext l'
       rw [smul_eq_mul, inv_mul_eq_div]
-    rw [hLevelSet]
+    rw [hRangeEq]
     exact this
   have hK : ∀ i l c', ∀ᶠ T in atTop, ∀ c, ∃ A : Fin S → MvPolynomial (Fin (Y.M + 1)) k,
-      (∀ l', (A l').IsHomogeneous (hKPow + t + T)) ∧
-        Y.x c ^ T * theta_transport_of_fixes_level_eight i l c' = ∑ l', aeval Y.x (A l') * β l' :=
-    fun i l c' => hF k K Y S GeometricPointStabilizers (hKPow + t) β (theta_transport_of_fixes_level_eight i l c') (hwk i l c')
+      (∀ l', (A l').IsHomogeneous (hRSpec + t + T)) ∧
+        Y.x c ^ T * coeffs i l c' = ∑ l', aeval Y.x (A l') * β l' :=
+    fun i l c' => hF k K Y S hSSpec (hRSpec + t) β (coeffs i l c') (hwk i l c')
   have hσ : ∀ i l, ∀ᶠ T in atTop, ∀ c, ∃ F : MvPolynomial (Fin (Y.M + 1)) k,
-      F.IsHomogeneous (hKPow + 1 + (T + t)) ∧
+      F.IsHomogeneous (hRSpec + 1 + (T + t)) ∧
         aeval Y.x F = Y.x c ^ (T + t) * twistedApply (ν i) (Y.x l) :=
-    fun i l => (tendsto_add_atTop_nat t).eventually (eventually_exists_homogeneous_lift hF Y (hKPow + 1) (hSigma4 i l))
+    fun i l => (tendsto_add_atTop_nat t).eventually (eventually_exists_homogeneous_lift hF Y (hRSpec + 1) (hNuChart i l))
   have hθ : ∀ i a, ∀ᶠ T in atTop, ∀ c, ∃ F : MvPolynomial (Fin (Y.M + 1)) k,
-      F.IsHomogeneous (hKPow + E2 + (T + t)) ∧ aeval Y.x F = Y.x c ^ (T + t) * ω a (ν i) :=
-    fun i a => (tendsto_add_atTop_nat t).eventually (eventually_exists_homogeneous_lift hF Y (hKPow + E2) (hContAux i a))
-  obtain ⟨T, hCardSigma2, hThetaMem17, hKT⟩ := ((eventually_all.2 fun i => eventually_all.2 (hσ i)).and
+      F.IsHomogeneous (hRSpec + E2 + (T + t)) ∧ aeval Y.x F = Y.x c ^ (T + t) * ω a (ν i) :=
+    fun i a => (tendsto_add_atTop_nat t).eventually (eventually_exists_homogeneous_lift hF Y (hRSpec + E2) (hOmegaChart i a))
+  obtain ⟨T, hEvSigma, hEvSecond, hEvThird⟩ := ((eventually_all.2 fun i => eventually_all.2 (hσ i)).and
     ((eventually_all.2 fun i => eventually_all.2 (hθ i)).and
       (eventually_all.2 fun i => eventually_all.2 fun l => eventually_all.2 (hK i l)))).exists
-  choose sigmaPoly isHomogeneous_sigma aeval_sigma using hCardSigma2
-  choose thetaPoly2 isHomogeneous_theta aeval_theta using hThetaMem17
-  choose Af isHomogeneous_aux hEvalCoord using hKT
+  choose sigmaPoly isHomogeneous_sigma aeval_sigma using hEvSigma
+  choose thetaPoly2 isHomogeneous_theta aeval_theta using hEvSecond
+  choose Af isHomogeneous_aux hEvalCoord using hEvThird
   have hkv : ∀ i m c' c, aeval Y.x (∑ varIdx, sigmaPoly i varIdx c * pderiv varIdx (bPoly m c')) =
       Y.x c ^ t * ∑ l'', aeval Y.x (Af i m c' c l'') * β l'' := by
     intro i m c' c
     rw [map_sum]
     simp_rw [map_mul, aeval_sigma, mul_assoc, ← Finset.mul_sum]
     rw [homogeneous_pair_action_identity Y.x (ν i) (hBtHom m c'), hBtEval, ← hEvalCoord i m c' c]
-    simp only [theta_transport_of_fixes_level_eight]
+    simp only [coeffs]
     ring
   refine ⟨{
     R := R * (Y.M + 1), P := P * (Y.M + 1), S := S * (Y.M + 1)
-    e := hKPow + (T + t) + 1, kf := E2 + (t - 1), eB := GeometricPointStabilizers + t
+    e := hRSpec + (T + t) + 1, kf := E2 + (t - 1), eB := hSSpec + t
     ν := fun j => Y.x (finProdFinEquiv.symm j).2 ^ (T + t) • ν (finProdFinEquiv.symm j).1
     ω := fun a => Y.x (finProdFinEquiv.symm a).2 ^ t • ω (finProdFinEquiv.symm a).1
     β := fun l => Y.x (finProdFinEquiv.symm l).2 ^ t • β (finProdFinEquiv.symm l).1
@@ -282,10 +282,10 @@ theorem arithmeticData_nonempty [CharZero k] (hS : ProductCompatibility Y₀ Y g
     hUEval3 := fun a => by simp only [hUtEval, LinearMap.smul_apply, smul_eq_mul]
     hBEval := fun l => by rw [hBtEval, smul_eq_mul]
     hSpanNu := fun b => (hν b).trans (by
-      rw [Nat.add_sub_cancel]; exact span_eq_span_raised_degree Y b hKPow (T + t) ν)
+      rw [Nat.add_sub_cancel]; exact span_eq_span_raised_degree Y b hRSpec (T + t) ν)
     hSpanOmega := fun b => (hω b).trans (by
       rw [show E2 + (t - 1) + 1 = E2 + t by omega]; exact span_eq_span_raised_degree Y b E2 t ω)
-    hSpanBeta := fun b => (hβ b).trans (span_eq_span_raised_degree Y b GeometricPointStabilizers t β)
+    hSpanBeta := fun b => (hβ b).trans (span_eq_span_raised_degree Y b hSSpec t β)
     eval_pairing_cancels := fun j l => ?_ }⟩
   refine ⟨fun l' => if (finProdFinEquiv.symm l').2 = (finProdFinEquiv.symm j).2 then
       Af (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm l).1 (finProdFinEquiv.symm l).2

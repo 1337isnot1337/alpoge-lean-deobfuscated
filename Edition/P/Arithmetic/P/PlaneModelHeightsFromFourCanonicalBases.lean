@@ -91,10 +91,10 @@ private theorem plane_model_bound_of_fixed_chart {g d : ℕ} (hg : 2 ≤ g) {c :
   by_contra hcon
   push Not at hcon
   choose X J e he hG hno using fun n : ℕ => hcon n
-  obtain ⟨G, -, -, hOrder7⟩ := exists_uniform_monic_plane_equation hg he hG
+  obtain ⟨G, -, -, hGSpec⟩ := exists_uniform_monic_plane_equation hg he hG
   obtain ⟨C0, -, hC⟩ := heightControlledRing.bivariate_coeff_height_bound G
   obtain ⟨o, ho⟩ := exists_nat_ge ((((8 * g - 8 : ℕ) : ℝ) + 1) ^ 2 * C0)
-  refine hno o ((has_plane_model_of_coeff_heights (hOrder7 o).plane_model ((hOrder7 o).total_degree_le hg)
+  refine hno o ((has_plane_model_of_coeff_heights (hGSpec o).plane_model ((hGSpec o).total_degree_le hg)
     fun i j => hC i j o).mono ?_)
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right ho (zero_le_one.trans (le_max_left _ _))

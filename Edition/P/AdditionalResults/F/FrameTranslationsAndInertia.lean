@@ -18,13 +18,13 @@ open scoped MatrixGroups Classical
 namespace LargeGaloisImages.H
 variable {P Q R : SixthRootPoint} {σ ρ : ℂ ≃+* ℂ} {N : ℕ} {M M' : ModMatrix N} {O : ValuationSubring ℂ}
 
-theorem u_ne_zero2 (P : SixthRootPoint) : P.u ≠ 0 := fun z => latticeDisc_ne_zero P.τ (by rw [← P.additional_joint_input_proof, z]; simp)
+theorem u_ne_zero2 (P : SixthRootPoint) : P.u ≠ 0 := fun z => latticeDisc_ne_zero P.τ (by rw [← P.u_pow_six, z]; simp)
 theorem modularJ_eq (P : SixthRootPoint) : modularJ P.τ = P.c₄ ^ 3 := by
-  rw [SixthRootPoint.c₄, div_pow, ← pow_mul, P.additional_joint_input_proof, latticeC4_eq_E4, latticeDisc_eq_discriminant, mul_pow, ← pow_mul,
+  rw [SixthRootPoint.c₄, div_pow, ← pow_mul, P.u_pow_six, latticeC4_eq_E4, latticeDisc_eq_discriminant, mul_pow, ← pow_mul,
     mul_div_mul_left _ _ (by simp), modularJ]
 theorem j_sub_1728_eq_c6_sq2 (P : SixthRootPoint) : modularJ P.τ - 1728 = P.c₆ ^ 2 := by
   have := latticeDisc_ne_zero P.τ
-  rw [modularJ_eq, SixthRootPoint.c₄, SixthRootPoint.c₆, div_pow, div_pow, ← pow_mul, ← pow_mul, P.additional_joint_input_proof, div_sub' this]
+  rw [modularJ_eq, SixthRootPoint.c₄, SixthRootPoint.c₆, div_pow, div_pow, ← pow_mul, ← pow_mul, P.u_pow_six, div_sub' this]
   congr 1; rw [latticeDiscriminant]; ring
 theorem exists_frame_tau_eq (τ : ℍ) : ∃ P : SixthRootPoint, P.τ = τ :=
   (IsAlgClosed.exists_pow_nat_eq (latticeDiscriminant τ) (n := 6) (by norm_num)).elim fun u h => ⟨⟨τ, u, h⟩, rfl⟩
@@ -38,11 +38,11 @@ theorem exists_frame_smul_translationBound (g : SL(2, ℤ)) (P : SixthRootPoint)
     have : ModularForm.E₆ (g • P.τ) = _ := SlashInvariantForm.slash_action_eqn'' ModularForm.E₆ (MonoidHom.mem_range.2 ⟨g, rfl⟩) P.τ
     rw [latticeC6_eq_E6, latticeC6_eq_E6, this, mul_left_comm]; simp [denom, zpow_ofNat]
   refine ⟨⟨g • P.τ, ((g.1 1 0 : ℂ) * P.τ + g.1 1 1) ^ 2 * P.u, by
-    rw [mul_pow, P.additional_joint_input_proof, latticeDiscriminant, latticeDiscriminant, a, b]; ring⟩, rfl, fun N h => ⟨?_, ?_, by simp [det_reduce], fun v _ => ?_⟩⟩
+    rw [mul_pow, P.u_pow_six, latticeDiscriminant, latticeDiscriminant, a, b]; ring⟩, rfl, fun N h => ⟨?_, ?_, by simp [det_reduce], fun v _ => ?_⟩⟩
   · simp only [SixthRootPoint.c₄, a, mul_pow, ← pow_mul, RingEquiv.refl_apply]; rw [mul_div_mul_left _ _ (pow_ne_zero _ d)]
   · simp only [SixthRootPoint.c₆, b, mul_pow, ← pow_mul, RingEquiv.refl_apply]; rw [mul_div_mul_left _ _ (pow_ne_zero _ d)]
   · have := Fact.mk h
-    simp only [SixthRootPoint.x, recursiveStep.weierstrass_p_transform N g, RingEquiv.refl_apply]; rw [mul_div_mul_left _ _ (pow_ne_zero _ d)]
+    simp only [SixthRootPoint.x, Modular2.weierstrass_p_transform N g, RingEquiv.refl_apply]; rw [mul_div_mul_left _ _ (pow_ne_zero _ d)]
 
 theorem c4_ne_zero_and_c6_ne_zero (h : WithoutComplexMultiplication2 P.τ) : P.c₄ ≠ 0 ∧ P.c₆ ≠ 0 := by
   have a : Nat.card {g : SL(2, ℤ) // g • P.τ = P.τ} ≤ 2 := (Set.ncard_le_ncard (s := {g | g • P.τ = P.τ})
@@ -86,7 +86,7 @@ theorem conjugate_j_of_translation (h : GaloisTorsionMatrix σ P Q N M) : σ (mo
 
 theorem frame_x_neg (h : 1 < N) (P : SixthRootPoint) (a) : P.x N (-a) = P.x N a := by
   have := Fact.mk h
-  have := recursiveStep.weierstrass_p_transform N (-1) a P.τ
+  have := Modular2.weierstrass_p_transform N (-1) a P.τ
   rw [ModularGroup.SL_neg_smul, one_smul] at this
   simp [Matrix.map_neg, neg_mulVec] at this
   rw [SixthRootPoint.x, SixthRootPoint.x, this]
@@ -113,8 +113,8 @@ theorem plane_norm_of_fixed_cell {p : ℕ} [Fact p.Prime] {φ A : ModMatrix p} (
   have := u_ne_zero2 P
   have := u_ne_zero2 P₁
   have : GaloisTorsionMatrix σ P ⟨P₂.τ, P₂.u * σ (P.u / P₁.u), by
-      rw [mul_pow, ← map_pow, div_pow, P.additional_joint_input_proof, P₁.additional_joint_input_proof, e1, div_self (latticeDisc_ne_zero _), map_one, mul_one,
-        P₂.additional_joint_input_proof]⟩ p B := by
+      rw [mul_pow, ← map_pow, div_pow, P.u_pow_six, P₁.u_pow_six, e1, div_self (latticeDisc_ne_zero _), map_one, mul_one,
+        P₂.u_pow_six]⟩ p B := by
     simp only [GaloisTorsionMatrix, SixthRootPoint.c₄, SixthRootPoint.c₆, SixthRootPoint.x, mul_pow, ← div_div, e1] at r ⊢
     refine ⟨?_, ?_, r.2.2.1, fun a ha => ?_⟩
     · rw [← r.1, ← map_pow, ← map_div₀]; congr 1; field_simp
@@ -158,10 +158,10 @@ theorem nonunit_or_of_mul_nonunit {a b : ℂ} (h : a * b ∈ O.nonunits) : a ∈
 
 theorem root_of_unity_eq_one_of_congruent {z : ℂ} {n : ℕ} (hn : (n : ℂ)⁻¹ ∈ O) (n0 : n ≠ 0) (h : z ^ n = 1) (k : z - 1 ∈ O.nonunits) : z = 1 := by
   by_contra e
-  have localLift : z ∈ O := by simpa using add_mem (O.nonunits_subset k) O.one_mem
+  have hMemO22 : z ∈ O := by simpa using add_mem (O.nonunits_subset k) O.one_mem
   have s := (mul_eq_zero.1 ((geom_sum_mul z n).trans (sub_eq_zero.2 h))).resolve_right (sub_ne_zero.2 e)
   have := mul_mem_nonunits3 hn (sum_mem (S := O.nonunits) (t := Finset.range n) (f := fun i => z ^ i - 1) fun i _ =>
-    geom_sum_mul z i ▸ mul_mem_nonunits3 (sum_mem fun _ _ => pow_mem localLift _) k)
+    geom_sum_mul z i ▸ mul_mem_nonunits3 (sum_mem fun _ _ => pow_mem hMemO22 _) k)
   simp [s, n0, ValuationSubring.mem_nonunits_iff] at this
 
 def FixesTorsionXModuloNonunits (O : ValuationSubring ℂ) (σ : ℂ ≃+* ℂ) (P : SixthRootPoint) (N : ℕ) : Prop :=
@@ -171,19 +171,19 @@ theorem target_matches (S : TorsionIntegralDistinct) (n : 1 < N) (o : (6 * N : �
     (i : FixesTorsionXModuloNonunits O σ P N) : (M ^ 6 = 1 ∨ M ^ 6 = -1) ∧ (Q = P ↔ M = 1 ∨ M = -1) := by
   have := Fact.mk n
   have u := u_ne_zero2 P
-  have z : (Q.u / P.u) ^ 6 = 1 := by rw [div_pow, Q.additional_joint_input_proof, P.additional_joint_input_proof, e, div_self (latticeDisc_ne_zero _)]
-  have localLift : Q.u / P.u ∈ O := (O.valuation_le_one_iff _).1 ((pow_eq_one_iff_of_nonneg zero_le (n := 6) (by norm_num)).1
+  have z : (Q.u / P.u) ^ 6 = 1 := by rw [div_pow, Q.u_pow_six, P.u_pow_six, e, div_self (latticeDisc_ne_zero _)]
+  have hMemO22 : Q.u / P.u ∈ O := (O.valuation_le_one_iff _).1 ((pow_eq_one_iff_of_nonneg zero_le (n := 6) (by norm_num)).1
     (by rw [← map_pow, z, map_one])).le
   have k : ∀ a, a ≠ 0 → P.x N (M *ᵥ a) - Q.u / P.u * P.x N a ∈ O.nonunits := fun a ha => by
     have := u_ne_zero2 Q
-    convert mul_mem_nonunits3 localLift (i a ha) using 1
+    convert mul_mem_nonunits3 hMemO22 (i a ha) using 1
     rw [h.2.2.2 a ha]; simp only [SixthRootPoint.x, e]; field_simp
   have d : ∀ m, IsUnit (M ^ m).det := fun m => det_pow M m ▸ h.2.2.1.pow m
   have w : ∀ m a, a ≠ 0 → P.x N ((M ^ m) *ᵥ a) - (Q.u / P.u) ^ m * P.x N a ∈ O.nonunits := fun m a ha => by
     induction m with
     | zero => simp
     | succ m ih =>
-      convert add_mem (k _ (mulVec_ne_zero_of_isUnit_det (d m) ha)) (mul_mem_nonunits3 localLift ih) using 1
+      convert add_mem (k _ (mulVec_ne_zero_of_isUnit_det (d m) ha)) (mul_mem_nonunits3 hMemO22 ih) using 1
       rw [mulVec_mulVec, pow_succ']; ring
   have f : ∀ m, (Q.u / P.u) ^ m = 1 → M ^ m = 1 ∨ M ^ m = -1 := fun m r => pm fun a ha => by
     simpa using (S O N P n o c _ (mulVec_ne_zero_of_isUnit_det (d m) ha)).2 a ha (by simpa [r] using w m a ha)

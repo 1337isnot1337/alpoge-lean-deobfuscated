@@ -9,7 +9,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Real Matrix UpperHalfPlane
 open scoped MatrixGroups ModularForm
@@ -89,4 +89,4 @@ def ThetaModularity : Prop :=
 def ThetaEtaAssembly : Prop :=
   SpanCoverTTransformation → SpanCoverSTransformation → SpanCoverAndThetaQExpansions → ThetaComponentNonvanishing → ThetaModularity → ThetaEtaTransformationAndExpansion
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

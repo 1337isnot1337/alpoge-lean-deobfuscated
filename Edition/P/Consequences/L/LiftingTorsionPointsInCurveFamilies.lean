@@ -57,20 +57,20 @@ private lemma canTransfer_add {K : Type} [Field K] (A : WeierstrassCurve K⟦X�
     {Q Q' : (A.map (constantCoeff : K⟦X⟧ →+* K)).toAffine.Point} (hP : IsReductionOf A P Q)
     (hP' : IsReductionOf A P' Q') (hx : Q.xRep 0 ≠ Q'.xRep 0) : IsReductionOf A (P + P') (Q + Q') := by
   obtain ⟨ξ, η, h, h₀, rfl, rfl⟩ := hP
-  obtain ⟨combined, η', h', h₀', rfl, rfl⟩ := hP'
+  obtain ⟨otherSeries, η', h', h₀', rfl, rfl⟩ := hP'
   simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at hx
   set φ := HahnSeries.ofPowerSeries ℤ K
-  have hd : constantCoeff (ξ - combined) ≠ 0 := by rwa [map_sub, sub_ne_zero]
-  have hPhi3 : φ ξ ≠ φ combined := fun e => hx (by rw [HahnSeries.ofPowerSeries_injective e])
-  set ℓ := (η - η') * (ξ - combined)⁻¹
-  have e1 : (A.map φ).toAffine.slope (φ ξ) (φ combined) (φ η) (φ η') = φ ℓ := by
-    rw [Affine.slope_of_X_ne hPhi3, div_eq_mul_inv, map_mul, ofPowerSeries_inv hd, map_sub,
+  have hd : constantCoeff (ξ - otherSeries) ≠ 0 := by rwa [map_sub, sub_ne_zero]
+  have hPhiImagesNe : φ ξ ≠ φ otherSeries := fun e => hx (by rw [HahnSeries.ofPowerSeries_injective e])
+  set ℓ := (η - η') * (ξ - otherSeries)⁻¹
+  have e1 : (A.map φ).toAffine.slope (φ ξ) (φ otherSeries) (φ η) (φ η') = φ ℓ := by
+    rw [Affine.slope_of_X_ne hPhiImagesNe, div_eq_mul_inv, map_mul, ofPowerSeries_inv hd, map_sub,
       map_sub]
-  have e0 : (A.map constantCoeff).toAffine.slope (constantCoeff ξ) (constantCoeff combined)
+  have e0 : (A.map constantCoeff).toAffine.slope (constantCoeff ξ) (constantCoeff otherSeries)
       (constantCoeff η) (constantCoeff η') = constantCoeff ℓ := by
     rw [Affine.slope_of_X_ne hx, div_eq_mul_inv, map_mul, constantCoeff_inv2 hd, map_sub,
       map_sub]
-  rw [Affine.Point.add_of_X_ne hPhi3, Affine.Point.add_of_X_ne hx]
+  rw [Affine.Point.add_of_X_ne hPhiImagesNe, Affine.Point.add_of_X_ne hx]
   exact ⟨_, _, _, _, point_some_congr (by rw [e1, Affine.map_addX])
     (by rw [e1, Affine.map_addY]), point_some_congr (by rw [e0, Affine.map_addX])
     (by rw [e0, Affine.map_addY])⟩
@@ -102,14 +102,14 @@ private lemma canTransfer_double {K : Type} [Field K] (A : WeierstrassCurve K⟦
   have e1 : (A.map φ).toAffine.slope (φ ξ) (φ ξ) (φ η) (φ η) = φ ℓ := by
     rw [Affine.slope_of_Y_ne rfl hy, div_eq_mul_inv, map_mul, ofPowerSeries_inv hd, hnum,
       map_sub, Affine.map_negY]
-  have hNeZero9 : constantCoeff (3 * ξ ^ 2 + 2 * A.a₂ * ξ + A.a₄ - A.a₁ * η) =
+  have hDerivativeConstCoeff : constantCoeff (3 * ξ ^ 2 + 2 * A.a₂ * ξ + A.a₄ - A.a₁ * η) =
       3 * constantCoeff ξ ^ 2 + 2 * (A.map constantCoeff).toAffine.a₂ * constantCoeff ξ +
         (A.map constantCoeff).toAffine.a₄ -
           (A.map constantCoeff).toAffine.a₁ * constantCoeff η := by
     simp [map_ofNat (constantCoeff : K⟦X⟧ →+* K)]
   have e0 : (A.map constantCoeff).toAffine.slope (constantCoeff ξ) (constantCoeff ξ)
       (constantCoeff η) (constantCoeff η) = constantCoeff ℓ := by
-    rw [Affine.slope_of_Y_ne rfl hy0, div_eq_mul_inv, map_mul, constantCoeff_inv2 hd, hNeZero9,
+    rw [Affine.slope_of_Y_ne rfl hy0, div_eq_mul_inv, map_mul, constantCoeff_inv2 hd, hDerivativeConstCoeff,
       map_sub, Affine.map_negY]
   rw [Affine.Point.add_self_of_Y_ne hy, Affine.Point.add_self_of_Y_ne hy0]
   exact ⟨_, _, _, _, point_some_congr (by rw [e1, Affine.map_addX])
@@ -128,7 +128,7 @@ private lemma canTransfer_nsmul {K : Type} [Field K] (A : WeierstrassCurve K⟦X
     intro hkp
     have ih := ih (by omega)
     rw [succ_nsmul, succ_nsmul]
-    rcases Nat.lt_or_ge k 2 with hkBound6 | hkBound6
+    rcases Nat.lt_or_ge k 2 with hkCase | hkCase
     · obtain rfl : k = 1 := by omega
       rw [one_nsmul, one_nsmul]
       refine canTransfer_double A hT       (fun e => ?_)
@@ -140,7 +140,7 @@ private lemma canTransfer_nsmul {K : Type} [Field K] (A : WeierstrassCurve K⟦X
       omega
     · refine canTransfer_add A ih hT (fun e => ?_)
       obtain ⟨ξ, η, h, h₀, -, hQ⟩ := ih
-      obtain ⟨combined, η', h', h₀', -, hQ'⟩ := hT
+      obtain ⟨otherSeries, η', h', h₀', -, hQ'⟩ := hT
       rw [hQ, hQ'] at e
       simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at e
       rcases Affine.Point.X_eq_iff.mp e with e' | e'
@@ -171,7 +171,7 @@ private lemma exists_lift_y {K : Type} [Field K] (A : WeierstrassCurve K⟦X⟧)
         Polynomial.C (constantCoeff (ξ ^ 3 + A.a₂ * ξ ^ 2 + A.a₄ * ξ + A.a₆))) := by
     simp only [hg, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_X, Polynomial.map_C]
-  have hVal2 : ∀ z : K, (g.map constantCoeff).eval z = z ^ 2 +
+  have hMappedEval : ∀ z : K, (g.map constantCoeff).eval z = z ^ 2 +
       (constantCoeff A.a₁ * constantCoeff ξ + constantCoeff A.a₃) * z -
       (constantCoeff ξ ^ 3 + constantCoeff A.a₂ * constantCoeff ξ ^ 2 +
         constantCoeff A.a₄ * constantCoeff ξ + constantCoeff A.a₆) := by
@@ -180,7 +180,7 @@ private lemma exists_lift_y {K : Type} [Field K] (A : WeierstrassCurve K⟦X⟧)
     simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_pow,
       Polynomial.eval_C, Polynomial.eval_X, map_add, map_mul, map_pow]
     ring
-  have hDerivative : ∀ z : K, (g.map constantCoeff).derivative.eval z = 2 * z +
+  have hDerivEval7 : ∀ z : K, (g.map constantCoeff).derivative.eval z = 2 * z +
       (constantCoeff A.a₁ * constantCoeff ξ + constantCoeff A.a₃) := by
     intro z
     rw [hgm]
@@ -191,18 +191,18 @@ private lemma exists_lift_y {K : Type} [Field K] (A : WeierstrassCurve K⟦X⟧)
       Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_zero, map_add, map_mul]
     push_cast
     ring
-  obtain ⟨η, hEta, hη⟩ := exists_power_series_root2 g (by rw [hmonic.leadingCoeff]; exact isUnit_one)
+  obtain ⟨η, hEtaSpec12, hη⟩ := exists_power_series_root2 g (by rw [hmonic.leadingCoeff]; exact isUnit_one)
     y₀ (by
-      rw [hVal2]
+      rw [hMappedEval]
       simp only [map_a₁, map_a₂, map_a₃, map_a₄, map_a₆] at heq
       linear_combination heq)
     (by
-      rw [hDerivative, isUnit_iff_ne_zero]
+      rw [hDerivEval7, isUnit_iff_ne_zero]
       intro e
       apply hy
       simp only [Affine.negY, map_a₁, map_a₃]
       linear_combination e)
-  refine ⟨η, hEta, (Affine.nonsingular_iff' _ _).mpr
+  refine ⟨η, hEtaSpec12, (Affine.nonsingular_iff' _ _).mpr
     ⟨(Affine.equation_iff' _ _).mpr ?_, Or.inr ?_⟩⟩
   · have := hη
     simp only [hg, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
@@ -211,7 +211,7 @@ private lemma exists_lift_y {K : Type} [Field K] (A : WeierstrassCurve K⟦X⟧)
     linear_combination this
   · intro e
     have e' := congrArg (constantCoeff : K⟦X⟧ →+* K) e
-    simp only [map_add, map_mul, map_ofNat, map_zero, hEta] at e'
+    simp only [map_add, map_mul, map_ofNat, map_zero, hEtaSpec12] at e'
     apply hy
     simp only [Affine.negY, map_a₁, map_a₃]
     linear_combination e'
@@ -228,38 +228,38 @@ theorem lift_torsion_point_in_family : TorsionSeriesLiftReduction := by
   intro hD hS K _ _ j₀ p P₀ hj hp h5 hP₀
   have := Fact.mk hp
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have hpSpec : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have hkLe4 : ∀ k, 0 < k → k < p → addOrderOf (k • P₀) = p ∧ k • P₀ ≠ 0 := by
+  have hPCastNeZero : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hOrderEqP : ∀ k, 0 < k → k < p → addOrderOf (k • P₀) = p ∧ k • P₀ ≠ 0 := by
     intro k hk hkp
-    have hNonzero : k • P₀ ≠ 0 := fun h => by
+    have hkPZeroNeZero : k • P₀ ≠ 0 := fun h => by
       have := Nat.le_of_dvd hk (hP₀ ▸ addOrderOf_dvd_of_nsmul_eq_zero h)
       omega
-    refine ⟨addOrderOf_eq_prime ?_ hNonzero, hNonzero⟩
+    refine ⟨addOrderOf_eq_prime ?_ hkPZeroNeZero, hkPZeroNeZero⟩
     rw [smul_smul, mul_comm, ← smul_smul, ← hP₀, addOrderOf_nsmul_eq_zero, smul_zero]
-  have hRoot5 : ∀ k, 0 < k → k < p →
+  have hDivPolyRoot : ∀ k, 0 < k → k < p →
       ((specialJFamily j₀ (0 : K)).preΨ p).eval ((k • P₀).xRep 0) = 0 := by
     intro k hk hkp
-    refine (hD K _ (k • P₀) p (discriminant_ne_zero_at_zero j₀) hodd hpSpec (hkLe4 k hk hkp).2).mp ?_
-    rw [← addOrderOf_nsmul_eq_zero (k • P₀), (hkLe4 k hk hkp).1]
-  have hFamily20 := fun k (hk : 0 < k) (hkp : k < p) => hS K j₀ p (k • P₀) hj hp h5 (hkLe4 k hk hkp).1
+    refine (hD K _ (k • P₀) p (discriminant_ne_zero_at_zero j₀) hodd hPCastNeZero (hOrderEqP k hk hkp).2).mp ?_
+    rw [← addOrderOf_nsmul_eq_zero (k • P₀), (hOrderEqP k hk hkp).1]
+  have hFamily20 := fun k (hk : 0 < k) (hkp : k < p) => hS K j₀ p (k • P₀) hj hp h5 (hOrderEqP k hk hkp).1
   obtain ⟨A, hA⟩ : ∃ A : WeierstrassCurve K⟦X⟧, A = specialJFamily j₀ X := ⟨_, rfl⟩
-  have hNonneg : A.map (constantCoeff : K⟦X⟧ →+* K) = specialJFamily j₀ 0 := by
+  have hConstCoeffCurve : A.map (constantCoeff : K⟦X⟧ →+* K) = specialJFamily j₀ 0 := by
     rw [hA, familyCurve_map, constantCoeff_X]
-  have hMapA : A.map (HahnSeries.ofPowerSeries ℤ K) = specialJFamily j₀ (HahnSeries.single 1 1) := by
+  have hHahnCurve : A.map (HahnSeries.ofPowerSeries ℤ K) = specialJFamily j₀ (HahnSeries.single 1 1) := by
     rw [hA, familyCurve_map, HahnSeries.ofPowerSeries_X]
-  have hDiscNeZero := discriminant_ne_zero_at_zero (K := K) j₀
+  have hSpecialFamilyAux := discriminant_ne_zero_at_zero (K := K) j₀
   revert P₀
-  rw [← hNonneg, ← hMapA]
-  intro P₀ hP₀ hkLe4 hRoot5 hFamily20
+  rw [← hConstCoeffCurve, ← hHahnCurve]
+  intro P₀ hP₀ hOrderEqP hDivPolyRoot hFamily20
   set φ := HahnSeries.ofPowerSeries ℤ K with hφ
-  have hPhiInj : Function.Injective φ := HahnSeries.ofPowerSeries_injective
-  obtain ⟨x₀, y₀, h₀, hPrime6⟩ : ∃ x₀ y₀ h₀, P₀ = Affine.Point.some x₀ y₀ h₀ := by
+  have hPhiInjective : Function.Injective φ := HahnSeries.ofPowerSeries_injective
+  obtain ⟨x₀, y₀, h₀, hPZeroCoords⟩ : ∃ x₀ y₀ h₀, P₀ = Affine.Point.some x₀ y₀ h₀ := by
     cases P₀ with
     | zero =>
       rw [← Affine.Point.zero_def, addOrderOf_zero] at hP₀
       omega
     | some x y h => exact ⟨x, y, h, rfl⟩
-  have hpX : (p : K⟦X⟧) ≠ 0 := fun h => hpSpec (by simpa using congrArg constantCoeff h)
+  have hpX : (p : K⟦X⟧) ≠ 0 := fun h => hPCastNeZero (by simpa using congrArg constantCoeff h)
   have hpNotEven : ¬ Even (p : ℤ) := by
     rw [Int.even_coe_nat]
     exact Nat.not_even_iff_odd.mpr hodd
@@ -267,8 +267,8 @@ theorem lift_torsion_point_in_family : TorsionSeriesLiftReduction := by
     rw [leadingCoeff_preΨ A (by exact_mod_cast hpX)]
     simp only [hpNotEven, ↓reduceIte]
     rw [isUnit_iff_constantCoeff]
-    simpa using hpSpec
-  have hMapPrePsi : (A.preΨ p).map constantCoeff = (A.map constantCoeff).preΨ p := (map_preΨ _ _ _).symm
+    simpa using hPCastNeZero
+  have hPrePsiConstCoeff : (A.preΨ p).map constantCoeff = (A.map constantCoeff).preΨ p := (map_preΨ _ _ _).symm
   have hneg : P₀ ≠ -P₀ := by
     intro e
     have h2 : (2 : ℕ) • P₀ = 0 := by
@@ -280,54 +280,54 @@ theorem lift_torsion_point_in_family : TorsionSeriesLiftReduction := by
   have hy : y₀ ≠ (A.map constantCoeff).toAffine.negY x₀ y₀ := by
     intro e
     apply hneg
-    rw [hPrime6, Affine.Point.neg_some]
+    rw [hPZeroCoords, Affine.Point.neg_some]
     exact point_some_congr rfl e
-  obtain ⟨ξ, hXiNeZero, hξ⟩ := exists_power_series_root2 (A.preΨ p) hlead x₀
-    (by rw [hMapPrePsi]; simpa [hPrime6] using hRoot5 1 one_pos (by omega))
-    (by rw [hMapPrePsi, isUnit_iff_ne_zero]; simpa [hPrime6] using (hFamily20 1 one_pos (by omega)).1)
-  obtain ⟨η, hEta, hns⟩ := exists_lift_y A ξ (y₀ := y₀) (hXiNeZero ▸ h₀) (hXiNeZero ▸ hy)
+  obtain ⟨ξ, hXiConstCoeff, hξ⟩ := exists_power_series_root2 (A.preΨ p) hlead x₀
+    (by rw [hPrePsiConstCoeff]; simpa [hPZeroCoords] using hDivPolyRoot 1 one_pos (by omega))
+    (by rw [hPrePsiConstCoeff, isUnit_iff_ne_zero]; simpa [hPZeroCoords] using (hFamily20 1 one_pos (by omega)).1)
+  obtain ⟨η, hEtaSpec12, hns⟩ := exists_lift_y A ξ (y₀ := y₀) (hXiConstCoeff ▸ h₀) (hXiConstCoeff ▸ hy)
   set T : (A.map φ).toAffine.Point :=
-    Affine.Point.some (φ ξ) (φ η) ((Affine.map_nonsingular A hPhiInj ξ η).mpr hns) with hTDef
+    Affine.Point.some (φ ξ) (φ η) ((Affine.map_nonsingular A hPhiInjective ξ η).mpr hns) with hTDef
   have hT : IsReductionOf A T P₀ :=
-    ⟨ξ, η, _, hXiNeZero ▸ hEta ▸ h₀, rfl, hPrime6.trans (point_some_congr hXiNeZero.symm hEta.symm)⟩
+    ⟨ξ, η, _, hXiConstCoeff ▸ hEtaSpec12 ▸ h₀, rfl, hPZeroCoords.trans (point_some_congr hXiConstCoeff.symm hEtaSpec12.symm)⟩
   have hΔ : (A.map φ).Δ ≠ 0 := by
     rw [map_Δ]
     intro e
-    apply hDiscNeZero
-    rw [← hNonneg, map_Δ, (map_eq_zero_iff φ hPhiInj).mp e, map_zero]
+    apply hSpecialFamilyAux
+    rw [← hConstCoeffCurve, map_Δ, (map_eq_zero_iff φ hPhiInjective).mp e, map_zero]
   have hpL : (p : LaurentSeries K) ≠ 0 := by
     rw [← map_natCast φ]
-    exact (map_ne_zero_iff φ hPhiInj).mpr hpX
+    exact (map_ne_zero_iff φ hPhiInjective).mpr hpX
   have hpT : p • T = 0 := by
     refine (hD _ (A.map φ) T p hΔ hodd hpL (Affine.Point.some_ne_zero _)).mpr ?_
     simp only [hTDef, Affine.Point.xRep_some, Matrix.cons_val_zero]
     rw [map_preΨ, Polynomial.eval_map_apply, hξ, map_zero]
   have hmul := canTransfer_nsmul A h5 hP₀ hT
-  have hx : ∀ k, ∃ xiLift : K⟦X⟧, 0 < k → k < p → (k • T).xRep 0 = φ xiLift ∧
-      constantCoeff xiLift = (k • P₀).xRep 0 ∧ (A.preΨ p).eval xiLift = 0 := by
+  have hx : ∀ k, ∃ xSeries2 : K⟦X⟧, 0 < k → k < p → (k • T).xRep 0 = φ xSeries2 ∧
+      constantCoeff xSeries2 = (k • P₀).xRep 0 ∧ (A.preΨ p).eval xSeries2 = 0 := by
     intro k
     by_cases hk : 0 < k ∧ k < p
-    · obtain ⟨xiLift, hEta6, h, h', e1, e2⟩ := hmul k hk.1 hk.2
-      refine ⟨xiLift, fun _ _ => ⟨by rw [e1]; rfl, by rw [e2]; rfl, ?_⟩⟩
+    · obtain ⟨xSeries2, yCoord, h, h', e1, e2⟩ := hmul k hk.1 hk.2
+      refine ⟨xSeries2, fun _ _ => ⟨by rw [e1]; rfl, by rw [e2]; rfl, ?_⟩⟩
       have hz : p • (k • T) = 0 := by rw [smul_smul, mul_comm, ← smul_smul, hpT, smul_zero]
-      have hkLeT : k • T ≠ 0 := by rw [e1]; exact Affine.Point.some_ne_zero _
-      have := (hD _ (A.map φ) (k • T) p hΔ hodd hpL hkLeT).mp hz
+      have hkTNeZero : k • T ≠ 0 := by rw [e1]; exact Affine.Point.some_ne_zero _
+      have := (hD _ (A.map φ) (k • T) p hΔ hodd hpL hkTNeZero).mp hz
       rw [e1, map_preΨ] at this
       simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at this
       rw [Polynomial.eval_map_apply] at this
-      exact (map_eq_zero_iff φ hPhiInj).mp this
+      exact (map_eq_zero_iff φ hPhiInjective).mp this
     · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hk⟩
   choose xs hxs using hx
   refine ⟨T, xs, addOrderOf_eq_prime hpT (Affine.Point.some_ne_zero _),
     fun k hk hkp => ⟨(hxs k hk hkp).1, (hxs k hk hkp).2.1, ?_⟩⟩
-  intro binaryEquiv w hw hint n
+  intro hValuationAux w hw hint n
   set R := (w.valuation K).valuationSubring with hR
   set ι : R →+* K := R.subtype with hι
   have hle : ∀ m : ℕ, w.valuation K (m : K) ≤ 1 := fun m => by
     simpa using w.valuation_le_one (m : 𝓞 K)
   have hvp : w.valuation K (p : K) = 1 := by
     refine le_antisymm (hle p) ?_
-    have h6 : w.valuation K (6 : K) ≤ 1 := by simpa using hle 6
+    have hValSixLeOne : w.valuation K (6 : K) ≤ 1 := by simpa using hle 6
     calc (1 : _) = w.valuation K (6 : K) * w.valuation K (p : K) := by rw [← map_mul, hw]
       _ ≤ 1 * w.valuation K (p : K) := by gcongr
       _ = _ := one_mul _
@@ -345,30 +345,30 @@ theorem lift_torsion_point_in_family : TorsionSeriesLiftReduction := by
     rcases (Nat.Prime.dvd_mul hp).mp (Nat.dvd_of_mod_eq_zero h) with h' | h'
     · have := Nat.le_of_dvd hi h'; omega
     · have := Nat.le_of_dvd hk h'; omega
-  have hDerivative := (hFamily20 k hk hkp).2 binaryEquiv w hw hint'
+  have hDerivEval7 := (hFamily20 k hk hkp).2 hValuationAux w hw hint'
   set a : R := ⟨(k • P₀).xRep 0, hint k hk hkp⟩ with ha
   have h₁ : IsUnit (((B.preΨ p).map constantCoeff).derivative.eval a) := by
     refine isUnit_of_valuation_eq_one w _ ?_
     change w.valuation K (ι _) = 1
     rw [← Polynomial.eval_map_apply, ← Polynomial.derivative_map, hPrePsiBaseChange]
-    exact hDerivative
+    exact hDerivEval7
   have h₀ : ((B.preΨ p).map constantCoeff).eval a = 0 := by
     apply Subtype.val_injective
     change ι _ = ι 0
     rw [map_zero, ← Polynomial.eval_map_apply, hPrePsiBaseChange]
-    exact hRoot5 k hk hkp
-  have hpAux3 : IsUnit ((p : ℕ) : R) := isUnit_of_valuation_eq_one w _ (by simpa using hvp)
-  have hReal : IsUnit (B.preΨ p).leadingCoeff := by
+    exact hDivPolyRoot k hk hkp
+  have hpUnit : IsUnit ((p : ℕ) : R) := isUnit_of_valuation_eq_one w _ (by simpa using hvp)
+  have hLeadingCoeffUnit : IsUnit (B.preΨ p).leadingCoeff := by
     have hpCastNe2 : ((p : ℤ) : R⟦X⟧) ≠ 0 := fun h =>
-      hpAux3.ne_zero (by simpa using congrArg constantCoeff h)
+      hpUnit.ne_zero (by simpa using congrArg constantCoeff h)
     rw [leadingCoeff_preΨ B hpCastNe2]
     simp only [hpNotEven, ↓reduceIte]
     rw [isUnit_iff_constantCoeff]
-    simpa using hpAux3
-  obtain ⟨liftMap4, hRoot14, hMemR⟩ := exists_power_series_root2 (B.preΨ p) hReal a h₀ h₁
-  have hMapEq12 := map_power_series_root_eq ι (B.preΨ p) a h₁ hRoot14 hMemR (ψ := xs k)
+    simpa using hpUnit
+  obtain ⟨rootSeries, hRoot14, hRootConstCoeff⟩ := exists_power_series_root2 (B.preΨ p) hLeadingCoeffUnit a h₀ h₁
+  have hRootComparison := map_power_series_root_eq ι (B.preΨ p) a h₁ hRoot14 hRootConstCoeff (ψ := xs k)
     (by rw [(hxs k hk hkp).2.1]; rfl) (by rw [hfR]; exact (hxs k hk hkp).2.2)
-  rw [← hMapEq12, coeff_map]
-  exact (coeff n liftMap4).2
+  rw [← hRootComparison, coeff_map]
+  exact (coeff n rootSeries).2
 
 end ArithmeticResults

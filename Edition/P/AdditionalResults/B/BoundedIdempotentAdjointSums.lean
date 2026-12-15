@@ -90,11 +90,11 @@ theorem GeneratedByShort.exists_bounded_coordinates2 (h : F.GeneratedByShort t) 
         ∀ (a : R) k l, |(c (a • x k) l : ℝ)| ≤ approximationBound t * (t + 2) ^ t * ‖F.embed a‖ := by
   obtain ⟨ι, r, x, hr, hA, hι, basis⟩ := exists_equivariant_short_basis (A := fun (a : R) (m : M) => a • m) (B := F.action)
     (fun a => ⟨_, F.action_adjoint a⟩) ht
-    (fun W hW a v hWitness => h.mem_hom_iff_intertwines ((LinearMap.applyₗ v).toAddMonoidHom.comp F.action) (fun b hb => hW b
-      (fun u => (F.norm_action_le2 b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hWitness) a)
+    (fun W hW a v hv => h.mem_hom_iff_intertwines ((LinearMap.applyₗ v).toAddMonoidHom.comp F.action) (fun b hb => hW b
+      (fun u => (F.norm_action_le2 b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hv) a)
     (ι := F.embed.comp M.subtype.toAddMonoidHom) (fun a m => F.embed_mul a m)
     fun m hm => isSeparated2 _ (mt Submodule.coe_eq_zero.1 hm)
-  obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩ := basis.exists_factorial_coordinates hι (K := shortBasisBound t) <| by
+  obtain ⟨c, c1, c2, hcSpec⟩ := basis.exists_factorial_coordinates hι (K := shortBasisBound t) <| by
     rw [Fintype.card_fin, shortBasisBound]
     gcongr
     omega
@@ -106,7 +106,7 @@ theorem GeneratedByShort.exists_bounded_coordinates2 (h : F.GeneratedByShort t) 
     have := hι m m₀
     rw [e, norm_zero] at this
     linarith
-  · refine (finiteness_branch_of_auxiliary_results _ l).trans ?_
+  · refine (hcSpec _ l).trans ?_
     rw [hA, mul_assoc (approximationBound t : ℝ), mul_comm _ ‖F.embed a‖]
     refine mul_le_mul_of_nonneg_left ((F.norm_action_le2 _ _).trans ?_) (Nat.cast_nonneg _)
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast basis.short k) (norm_nonneg _)

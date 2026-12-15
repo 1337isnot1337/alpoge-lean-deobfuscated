@@ -36,7 +36,7 @@ theorem triple_form_eq_sum_chart_derivatives {ι : Type} {ρ : ι → MvPolynomi
     Z.tripleForm ω a δ = ∑ l, aeval (fun l' => Z.ξ l' / Z.ξ b) (ω.c a b l) * δ (Z.ξ l / Z.ξ b) := by
   have hg := ω.glue Z.K Z.ξ _ (Z.tangent_of_derivation hDataZ δ) a b Z.o
   rw [Z.one, one_pow, one_mul] at hg
-  have hs := (ω.mvPolynomial_of_separately_polynomial Z.K Z.ξ Z.ξ (Z.tangent_self_of_homogeneous hρ hDataZ)).mpr ⟨1, by simp⟩ a b
+  have hs := (ω.relationIff Z.K Z.ξ Z.ξ (Z.tangent_self_of_homogeneous hρ hDataZ)).mpr ⟨1, by simp⟩ a b
   have hc : ∀ l, aeval (fun l' => Z.ξ l' / Z.ξ b) (ω.c a b l) =
       aeval Z.ξ (ω.c a b l) / Z.ξ b ^ ω.M := by
     intro l

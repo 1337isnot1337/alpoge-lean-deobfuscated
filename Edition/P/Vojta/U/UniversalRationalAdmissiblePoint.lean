@@ -83,7 +83,7 @@ end ExistsUniversallyAdmissibleSpecialization
 
 open ExistsUniversallyAdmissibleSpecialization in
 theorem universal_admissible_point : ExistsUniversallyAdmissibleSpecialization :=
-  ⟨chart2, fun _ g _ hIndexJ => ⟨size g, ⟨fun e => e.elim, fun i => i.elim0⟩, g, le_rfl, ⟨hIndexJ, fun e => e.elim⟩,
+  ⟨chart2, fun _ g _ hG => ⟨size g, ⟨fun e => e.elim, fun i => i.elim0⟩, g, le_rfl, ⟨hG, fun e => e.elim⟩,
     not_exceptional_or_low_relation _ _⟩⟩
 
 end ArithmeticCore.V.Main7.SubstMap

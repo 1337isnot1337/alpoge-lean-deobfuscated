@@ -52,7 +52,7 @@ theorem IntegralPlaneModel.mem_of_trace_coeffs_integral (h : η.IntegralPlaneMod
   refine h.mem_local_integral_closure hu ?_
   obtain ⟨pb, hgen, hdim⟩ := hP.exists_power_basis
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
-  have hDivEq2 : ∀ i, (minpolyDiv F⟮η.T⟯ y).coeff i ∈ W := by
+  have hCoeffMem : ∀ i, (minpolyDiv F⟮η.T⟯ y).coeff i ∈ W := by
     set N := (minpolyDiv F⟮η.T⟯ y).natDegree + 1
     suffices ∀ k i, N ≤ i + k → (minpolyDiv F⟮η.T⟯ y).coeff i ∈ W from fun i => this N i (by omega)
     intro k
@@ -72,7 +72,7 @@ theorem IntegralPlaneModel.mem_of_trace_coeffs_integral (h : η.IntegralPlaneMod
   rw [Basis.traceDual_repr_apply, Basis.traceDual_powerBasis_eq, Algebra.smul_def,
     Algebra.traceForm_apply, PowerBasis.coe_basis, hgen, hP.minpoly_eq_map_aeval, derivative_map, aeval_map_adjoin_gen_eq_aevalAeval,
     div_eq_mul_inv]
-  refine mul_mem ?_ (mul_mem (hDivEq2 _) h.hInvDerivativeMem)
+  refine mul_mem ?_ (mul_mem (hCoeffMem _) h.hInvDerivativeMem)
   have hi : (i : ℕ) < η.degree3 := by
     have h2 := i.2
     rw [Frame.degree3, ← hP.natDegree_eq, ← hdim]

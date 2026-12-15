@@ -70,7 +70,7 @@ theorem norm_embedding_le_mul_height4 (φ : K →+* ℂ) (z : K) : ‖φ z‖ �
   exact h2.trans (le_mul_of_one_le_right (by positivity) h1)
 
 def boundedIntLists (b k : ℕ) : List (List ℤ) :=
-  (fun L => L.flatMap fun l => (AbelianVarietyArithmetic.pairConsistencyIndicator.symmetricIntRange b).map (· :: l))^[k] [[]]
+  (fun L => L.flatMap fun l => (AbelianVarietyArithmetic.ThetaCompatible.symmetricIntRange b).map (· :: l))^[k] [[]]
 
 theorem mem_bounded_integer_lists {b : ℕ} {l : List ℤ} (h : ∀ a ∈ l, a.natAbs ≤ b) : l ∈ boundedIntLists b l.length := by
   induction l with
@@ -83,7 +83,7 @@ theorem mem_bounded_integer_lists {b : ℕ} {l : List ℤ} (h : ∀ a ∈ l, a.n
 
 theorem computable_height_coefficient_lists : Computable fun H => boundedIntLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1) := by
   have step : Computable fun x : (ℕ × ℕ) × List (List ℤ) =>
-      x.2.flatMap fun l => (AbelianVarietyArithmetic.pairConsistencyIndicator.symmetricIntRange x.1.1).map (· :: l) := by fun_prop
+      x.2.flatMap fun l => (AbelianVarietyArithmetic.ThetaCompatible.symmetricIntRange x.1.1).map (· :: l) := by fun_prop
   have two : Computable₂ boundedIntLists := AbelianVarietyArithmetic.tailComplementSum.iterate step .snd (.const _)
   exact two.comp (by fun_prop) .succ
 
@@ -99,7 +99,7 @@ theorem foldr_eq_sum_mul_pow {k : ℕ} (a : Fin k → ℤ) (x : ℂ) :
 theorem exists_bounded_annihilating_list (i : K →+* ℂ) {x : K} (hd : finrank ℚ K ≤ H) (hx : mulHeight₁ x ≤ H) :
     ∃ l ∈ boundedIntLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1), (∃ a ∈ l, a ≠ 0) ∧
       l.foldr (fun (a : ℤ) s => a + i x * s) 0 = 0 := by
-  obtain ⟨d, d₀, hHAux7, int⟩ := exists_nat_le_mulHeight₁ x
+  obtain ⟨d, d₀, hdLe, int⟩ := exists_nat_le_mulHeight₁ x
   have H₁ : (1 : ℝ) ≤ H := (one_le_mulHeight₁ x).trans hx
   have eq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ int
   have deg : (minpoly ℤ (d * x)).natDegree ≤ H := by
@@ -110,13 +110,13 @@ theorem exists_bounded_annihilating_list (i : K →+* ℂ) {x : K} (hd : finrank
   · refine (List.length_ofFn ▸ mem_bounded_integer_lists (List.forall_mem_ofFn_iff.2 fun j => ?_) :)
     have b := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (B := H * H) (x := d * x) (fun φ => by
       rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast]
-      exact mul_le_mul (hHAux7.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
+      exact mul_le_mul (hdLe.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
     rw [eq, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, max_eq_left (by nlinarith)] at b
     rw [← Nat.cast_le (α := ℝ), Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
     push_cast
     rw [Nat.cast_natAbs, Int.cast_abs]
     refine mul_le_mul (b.trans (mul_le_mul (pow_le_pow_right₀ (by nlinarith) hd) ?_ (by positivity) (by positivity)))
-      ((pow_le_pow_left₀ d.cast_nonneg (hHAux7.trans hx) _).trans (pow_le_pow_right₀ H₁ j.is_le)) (by positivity)
+      ((pow_le_pow_left₀ d.cast_nonneg (hdLe.trans hx) _).trans (pow_le_pow_right₀ H₁ j.is_le)) (by positivity)
       (by positivity)
     exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right two_pos hd)
   · have e := congrArg i (minpoly.aeval ℤ (d * x))
@@ -146,12 +146,12 @@ theorem exists_effective_form (K : ComplexSubfield) [NumberField K] (n : ℕ) : 
     have : E.e (((E.p : 𝓞 K) : K) : AlgNumbers) = algebraMap ℚ_[E.p] _ E.p := by simp
     rw [this, norm_algebraMap']
     exact Padic.norm_p_lt_one
-  have hNonzero (w : FinitePlace6 K) : Ideal.absNorm w.asIdeal ≠ 0 := mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot
+  have hNormNe (w : FinitePlace6 K) : Ideal.absNorm w.asIdeal ≠ 0 := mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot
   have hd := _root_.map_dvd Ideal.absNorm (Finset.prod_dvd_of_coprime (t := (Ideal.finite_factors ne).toFinset)
     (fun v _ w _ c => v.isCoprime_of_ne w c) fun w => (Ideal.finite_factors ne).mem_toFinset.1)
   rw [map_prod, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hd
-  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hNonzero w), ← Nat.cast_prod]
-  refine (log_le_log (Nat.cast_pos.2 (Finset.prod_ne_zero_iff.2 fun w _ => hNonzero w).bot_lt)
+  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hNormNe w), ← Nat.cast_prod]
+  refine (log_le_log (Nat.cast_pos.2 (Finset.prod_ne_zero_iff.2 fun w _ => hNormNe w).bot_lt)
     (Nat.cast_le.2 (Nat.le_of_dvd (by positivity) hd))).trans ?_
   rw [Nat.cast_pow, log_pow]
   gcongr

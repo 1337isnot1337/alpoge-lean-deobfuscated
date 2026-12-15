@@ -101,15 +101,15 @@ theorem residueField_isAlgClosed2 {K : Type} [Field K] [IsAlgClosed K] (W : Valu
     IsAlgClosed (ResidueField W) := by
   refine IsAlgClosed.of_exists_root _ fun p hp hi => ?_
   have hl : p ∈ lifts (residue W) := (lifts_iff_coeff_lifts p).2 fun n => residue_surjective (p.coeff n)
-  obtain ⟨P, hPp, hNatDegEq, hPm⟩ := lifts_and_natDegree_eq_and_monic hl hp
+  obtain ⟨P, hPp, hNatDegEq, hMonic⟩ := lifts_and_natDegree_eq_and_monic hl hp
   have hd : (P.map W.subtype).degree ≠ 0 :=
-    (natDegree_pos_iff_degree_pos.1 (by rw [hPm.natDegree_map, hNatDegEq]; exact hi.natDegree_pos)).ne'
+    (natDegree_pos_iff_degree_pos.1 (by rw [hMonic.natDegree_map, hNatDegEq]; exact hi.natDegree_pos)).ne'
   obtain ⟨a, ha⟩ := IsAlgClosed.exists_root _ hd
-  have haCondition : a ∈ W := mem_of_monic_aeval_eq_zero W P hPm a (by
+  have hAMem : a ∈ W := mem_of_monic_aeval_eq_zero W P hMonic a (by
     rw [aeval_def, show algebraMap W K = W.subtype from rfl, ← eval_map]; exact ha)
-  have e : W.subtype (P.eval ⟨a, haCondition⟩) = (P.map W.subtype).eval a := by rw [eval_map, ← eval₂_hom]; rfl
-  have h0 : P.eval ⟨a, haCondition⟩ = 0 := Subtype.ext (e.trans ha)
-  refine ⟨residue W ⟨a, haCondition⟩, ?_⟩
+  have e : W.subtype (P.eval ⟨a, hAMem⟩) = (P.map W.subtype).eval a := by rw [eval_map, ← eval₂_hom]; rfl
+  have h0 : P.eval ⟨a, hAMem⟩ = 0 := Subtype.ext (e.trans ha)
+  refine ⟨residue W ⟨a, hAMem⟩, ?_⟩
   rw [← hPp, eval_map, eval₂_hom, h0, map_zero]
 
 theorem residueField_charZero {K : Type} [Field K] [CharZero K] (W : ValuationSubring K) (hW : ∀ q : ℚ, (q : K) ∈ W) :

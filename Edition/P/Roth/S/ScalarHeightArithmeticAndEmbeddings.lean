@@ -123,32 +123,32 @@ private lemma mul_height_mul_abs_norm_eq_infinite_prod (y : Fin 2 → 𝓞 K) (h
 private lemma mul_height_one_ring_equiv (e : K ≃+* K) (x : K) :
     Height.mulHeight₁ (e x) = Height.mulHeight₁ x := by
   obtain ⟨n, hn, a, ha, -⟩ := exists_nat_ne_zero_exists_integer_mul_eq_and_absNorm_span_eq_pow x
-  set mem_integers := RingOfIntegers.mapRingEquiv e with hMemWitt
+  set ringEquiv := RingOfIntegers.mapRingEquiv e with hMemWitt
   set y : Fin 2 → 𝓞 K := ![a, (n : 𝓞 K)] with hyDef2
-  have hNCast2 : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  have hyAux : (fun i => (y i : K)) = (n : K) • ![x, 1] := by
+  have hnNe : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have hyEq : (fun i => (y i : K)) = (n : K) • ![x, 1] := by
     ext i
     fin_cases i <;> simp [y, ha]
-  have hAlgebraic : (fun i => ((mem_integers (y i) : 𝓞 K) : K)) = (n : K) • ![e x, 1] := by
+  have hImageEq : (fun i => ((ringEquiv (y i) : 𝓞 K) : K)) = (n : K) • ![e x, 1] := by
     ext i
-    fin_cases i <;> simp [y, mem_integers, RingOfIntegers.mapRingEquiv_apply, ← ha]
-  have hy : y ≠ 0 := fun h => hNCast2 (by simpa [y] using congrArg (fun f => ((f 1 : 𝓞 K) : K)) h)
-  have hz : (fun i => mem_integers (y i)) ≠ 0 := fun h =>
-    hNCast2 (by simpa [y, mem_integers, RingOfIntegers.mapRingEquiv_apply] using
+    fin_cases i <;> simp [y, ringEquiv, RingOfIntegers.mapRingEquiv_apply, ← ha]
+  have hy : y ≠ 0 := fun h => hnNe (by simpa [y] using congrArg (fun f => ((f 1 : 𝓞 K) : K)) h)
+  have hz : (fun i => ringEquiv (y i)) ≠ 0 := fun h =>
+    hnNe (by simpa [y, ringEquiv, RingOfIntegers.mapRingEquiv_apply] using
       congrArg   (fun f => ((f 1 : 𝓞 K) : K)) h)
   have hN : ((Ideal.span (Set.range y)).absNorm : ℝ) ≠ 0 :=
     left_ne_zero_of_mul_eq_one (absNorm_mul_finprod_finitePlace_eq_one hy)
-  have hSpan : Ideal.span (Set.range fun i => mem_integers (y i)) = (Ideal.span (Set.range y)).map mem_integers := by
+  have hSpanMap : Ideal.span (Set.range fun i => ringEquiv (y i)) = (Ideal.span (Set.range y)).map ringEquiv := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
   rw [Height.mulHeight₁_eq_mulHeight, Height.mulHeight₁_eq_mulHeight,
-    ← Height.mulHeight_smul_eq_mulHeight ![e x, 1] hNCast2,
-    ← Height.mulHeight_smul_eq_mulHeight ![x, 1] hNCast2, ← hyAux, ← hAlgebraic]
+    ← Height.mulHeight_smul_eq_mulHeight ![e x, 1] hnNe,
+    ← Height.mulHeight_smul_eq_mulHeight ![x, 1] hnNe, ← hyEq, ← hImageEq]
   refine mul_right_cancel₀ hN ?_
-  rw [mul_height_mul_abs_norm_eq_infinite_prod y hy, ← abs_norm_map_ring_equiv2 mem_integers, ← hSpan,
+  rw [mul_height_mul_abs_norm_eq_infinite_prod y hy, ← abs_norm_map_ring_equiv2 ringEquiv, ← hSpanMap,
     mul_height_mul_abs_norm_eq_infinite_prod _ hz]
   refine Fintype.prod_equiv (infinitePlaceComapEquiv e) _ _ fun w => ?_
-  simp [infinitePlaceComapEquiv, infinite_place_mult_comap_equiv, mem_integers, RingOfIntegers.mapRingEquiv_apply]
+  simp [infinitePlaceComapEquiv, infinite_place_mult_comap_equiv, ringEquiv, RingOfIntegers.mapRingEquiv_apply]
 
 private lemma scalar_height_endomorphism (τ : K →+* K) (x : K) : scalarHeight (τ x) = scalarHeight x := by
   set e := RingEquiv.ofBijective τ (number_field_endomorphism_bijective τ)

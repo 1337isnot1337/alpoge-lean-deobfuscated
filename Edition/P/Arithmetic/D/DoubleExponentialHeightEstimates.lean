@@ -73,9 +73,9 @@ lemma extensionSup_le (L K l : ℕ) :
   have htwo : 2 ≤ 2 ^ 2 ^ (L + K + l + 3 + 1) := (self_le_double_exp 2).trans (double_exp_mono2 (by omega))
   exact add_le_double_exp_succ hGrowthEstimate htwo
 
-lemma growth_iterate_upper_bound (hGrowth2 : GrowthIterationProperties) (l g Z : ℕ) (hDataZ : 2 ^ (l + 1) + g + 2 ≤ 2 ^ 2 ^ Z) :
+lemma growth_iterate_upper_bound (hLevels2 : GrowthIterationProperties) (l g Z : ℕ) (hDataZ : 2 ^ (l + 1) + g + 2 ≤ 2 ^ 2 ^ Z) :
     (baseGrowth (2 ^ (l + 1)))^[9 ^ 8] g ≤ 2 ^ 2 ^ (Z + (l + 5) * (2 * 9 ^ 8)) := by
-  refine ((hGrowth2 _).2.1 _ g).trans (pow_le_double_exp_add hDataZ ?_)
+  refine ((hLevels2 _).2.1 _ g).trans (pow_le_double_exp_add hDataZ ?_)
   rw [pow_mul (2 : ℕ) (l + 5)]
   refine Nat.pow_le_pow_left ?_ _
   have : 1 ≤ 2 ^ (l + 1) := Nat.one_le_two_pow
@@ -107,7 +107,7 @@ lemma split_support_apply_le_total_degree2 (K k L : ℕ) (hk : 0 < k) :
   norm_num
   omega
 
-lemma parameter_product_le_two_pow (K k L : ℕ) (hKLe4 : k ≤ 2 ^ L) :
+lemma parameter_product_le_two_pow (K k L : ℕ) (hKLePow2 : k ≤ 2 ^ L) :
     (K + 1) * (2 * (100 * k * (K + 1) ^ 2 * (2 * L + 4 * K + 40 + K + 1)) + 2 ^ L + 10 * K + 20) ≤
       2 ^ (2 * L + 4 * K + 40) := by
   have h2 : 2 ^ (2 * L + 4 * K + 40) = 2 ^ 40 *
@@ -121,7 +121,7 @@ lemma parameter_product_le_two_pow (K k L : ℕ) (hKLe4 : k ≤ 2 ^ L) :
   have hSuccKSqLeBSq : (K + 1) ^ 2 ≤ B * B := by nlinarith
   have step : 100 * k * (K + 1) ^ 2 * (2 * L + 4 * K + 40 + K + 1) ≤
       100 * A * (B * B) * (41 * (A * B)) :=
-    Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ hKLe4) hSuccKSqLeBSq) hy
+    Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ hKLePow2) hSuccKSqLeBSq) hy
   have hLinearLeProduct : A + 10 * K + 20 ≤ 31 * (A * B) := by nlinarith
   calc (K + 1) * (2 * (100 * k * (K + 1) ^ 2 * (2 * L + 4 * K + 40 + K + 1)) + A + 10 * K + 20)
       ≤ B * (2 * (100 * A * (B * B) * (41 * (A * B))) + 31 * (A * B)) := by

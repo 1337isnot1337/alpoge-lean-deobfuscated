@@ -7,7 +7,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -188,13 +188,13 @@ theorem valuation_deriv_le_deriv_generator (D : Derivation k L L) {u : Valuation
     (hk : ∀ c : k, u (algebraMap k L c) ≤ 1) {z : L} (hzt : Transcendental k z)
     (hPowerAux : k⟮z⟯ = ⊤) (hz : u z ≤ 1) (g : L) (hg : u g ≤ 1) : u (D g) ≤ u (D z) := by
   obtain ⟨a, b, hab, hb, rfl⟩ := rep hzt hPowerAux g
-  have hNonneg6 : aeval z b ≠ 0 := aeval_ne_zero_of_transcendental8 hzt hb
+  have hEvalNe63 : aeval z b ≠ 0 := aeval_ne_zero_of_transcendental8 hzt hb
   have hle : u (aeval z a) ≤ u (aeval z b) := by
     have e : aeval z a = (aeval z a / aeval z b) * aeval z b := by field_simp
     rw [e, map_mul]
     exact mul_le_of_le_one_left' hg
   have hb1 := coprime_denominator_valuation_one hk hz hab hle
-  have hA7 : u (aeval z a) ≤ 1 := hb1 ▸ hle
+  have hUEvalLe : u (aeval z a) ≤ 1 := hb1 ▸ hle
   rw [Derivation.leibniz_div, Derivation.map_aeval, Derivation.map_aeval]
   simp only [smul_eq_mul]
   rw [map_mul, map_pow, map_inv₀, hb1, inv_one, one_pow, one_mul]
@@ -203,7 +203,7 @@ theorem valuation_deriv_le_deriv_generator (D : Derivation k L L) {u : Valuation
     exact mul_le_of_le_one_left' (valuation_aeval_le_one13 hk hz _)
   · rw [map_mul, map_mul]
     calc u (aeval z a) * (u (aeval z (derivative b)) * u (D z)) ≤ 1 * (1 * u (D z)) :=
-          mul_le_mul' hA7 (mul_le_mul' (valuation_aeval_le_one13 hk hz _) le_rfl)
+          mul_le_mul' hUEvalLe (mul_le_mul' (valuation_aeval_le_one13 hk hz _) le_rfl)
       _ = u (D z) := by rw [one_mul, one_mul]
 
 def intToLex3 : ℤ →+ ℝ ×ₗ ℤ where
@@ -235,7 +235,7 @@ theorem exists_place_of_irreducible2 {z : L} (hz : Transcendental k z) (htop : k
       by simpa using hπ.ne_zero⟩
   let u : Valuation L Γ := ((v.valuation (RatFunc k)).comap
     (ratFuncEquiv2 z hz htop).symm.toAlgHom.toRingHom).map intValueGroupHom integer_value_embedding_strict_mono.monotone
-  have hVal2 : ∀ q, u (aeval z q) = intValueGroupHom (v.intValuation q) := by
+  have hUEvalEq : ∀ q, u (aeval z q) = intValueGroupHom (v.intValuation q) := by
     intro q
     have h : (ratFuncEquiv2 z hz htop).symm (aeval z q) = algebraMap k[X] (RatFunc k) q := by
       rw [AlgEquiv.symm_apply_eq, rat_func_equiv_apply_polynomial]
@@ -243,7 +243,7 @@ theorem exists_place_of_irreducible2 {z : L} (hz : Transcendental k z) (htop : k
     erw [h, IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
   have hcop : ∀ q, IsCoprime q π → u (aeval z q) = 1 := by
     intro q hq
-    rw [hVal2, IsDedekindDomain.HeightOneSpectrum.intValuation_eq_one_iff.mpr, map_one]
+    rw [hUEvalEq, IsDedekindDomain.HeightOneSpectrum.intValuation_eq_one_iff.mpr, map_one]
     intro hmem
     exact hπ.not_isUnit (hq.isUnit_of_dvd' (Ideal.mem_span_singleton.mp hmem) dvd_rfl)
   refine ⟨u, ⟨fun g => ?_, fun c => ?_⟩, fun q => ?_, ?_, hcop⟩
@@ -255,9 +255,9 @@ theorem exists_place_of_irreducible2 {z : L} (hz : Transcendental k z) (htop : k
       rw [aeval_C] at h
       rw [h]
       simp [secondaryOrder] <;> rfl
-  · rw [hVal2, ← map_one intValueGroupHom]
+  · rw [hUEvalEq, ← map_one intValueGroupHom]
     exact integer_value_embedding_strict_mono.monotone (IsDedekindDomain.HeightOneSpectrum.intValuation_le_one _ _)
-  · rw [hVal2, ← map_one intValueGroupHom]
+  · rw [hUEvalEq, ← map_one intValueGroupHom]
     apply integer_value_embedding_strict_mono
     rw [IsDedekindDomain.HeightOneSpectrum.intValuation_lt_one_iff_mem]
     exact Ideal.mem_span_singleton_self π
@@ -275,8 +275,8 @@ theorem transcendental_of_curve_generator {t : L} (hc : IsCurveFunctionField k L
   obtain ⟨⟨s, hs, _⟩, hk⟩ := hc
   obtain ⟨c, hc⟩ := hk t halg
   have hbot : k⟮t⟯ = ⊥ := adjoin_simple_eq_bot_iff.mpr (hc ▸ IntermediateField.algebraMap_mem _ c)
-  have hsb : s ∈ (⊥ : IntermediateField k L) := by rw [← hbot, htop]; trivial
-  obtain ⟨c', hc'⟩ := IntermediateField.mem_bot.mp hsb
+  have hSInBot : s ∈ (⊥ : IntermediateField k L) := by rw [← hbot, htop]; trivial
+  obtain ⟨c', hc'⟩ := IntermediateField.mem_bot.mp hSInBot
   exact hs (hc' ▸ isAlgebraic_algebraMap c')
 
 theorem inverse_transcendental_generator {t : L} (ht : Transcendental k t) (htop : k⟮t⟯ = ⊤) :
@@ -289,29 +289,29 @@ theorem exists_derivation_and_contracting_place (k L : Type) [Field k] [CharZero
     (hc : IsCurveFunctionField k L) (htop : k⟮t⟯ = ⊤) : ∃ (D : Derivation k L L) (u : Valuation L Γ),
       RegularDerivationWithConstantKernel D ∧ IsGeometricValuation k u ∧ ∀ g, u g ≤ 1 → u (D g) < 1 := by
   have ht := transcendental_of_curve_generator hc htop
-  have hPos12 : t ≠ 0 := fun h => ht (h ▸ isAlgebraic_zero)
+  have htNe : t ≠ 0 := fun h => ht (h ▸ isAlgebraic_zero)
   obtain ⟨hs, hstop⟩ := inverse_transcendental_generator ht htop
   set D := rationalFieldDerivation t ht htop with hD
-  have hDNe : D t = t := shift_derivation_generator t ht htop
+  have hDtEq : D t = t := shift_derivation_generator t ht htop
   have hDs : D t⁻¹ = -t⁻¹ := by
-    rw [Derivation.leibniz_inv, hDNe, smul_eq_mul]
+    rw [Derivation.leibniz_inv, hDtEq, smul_eq_mul]
     field_simp
   obtain ⟨u0, hu0, -, hUnitAux9, -⟩ := exists_place_of_irreducible2 ht htop irreducible_X
   rw [aeval_X] at hUnitAux9
   refine ⟨D, u0, ⟨?_, ?_, ?_⟩, hu0, fun g hg => ?_⟩
   · intro g hg
     obtain ⟨a, b, hab, hb, rfl⟩ := rep ht htop g
-    have hNonneg6 := aeval_ne_zero_of_transcendental8 ht hb
-    rw [Derivation.leibniz_div, Derivation.map_aeval, Derivation.map_aeval, hDNe] at hg
+    have hEvalNe63 := aeval_ne_zero_of_transcendental8 ht hb
+    rw [Derivation.leibniz_div, Derivation.map_aeval, Derivation.map_aeval, hDtEq] at hg
     simp only [smul_eq_mul] at hg
     have h0 : (aeval t b * aeval t (derivative a) - aeval t a * aeval t (derivative b)) * t
         = 0 := by
       rcases mul_eq_zero.mp hg with h | h
-      · simp [hNonneg6] at h
+      · simp [hEvalNe63] at h
       · linear_combination h
     have h1 : aeval t (b * derivative a - a * derivative b) = 0 := by
       rw [map_sub, map_mul, map_mul]
-      exact (mul_eq_zero.mp h0).resolve_right hPos12
+      exact (mul_eq_zero.mp h0).resolve_right htNe
     have h2 : b * derivative a - a * derivative b = 0 := by
       by_contra hNonzero
       exact aeval_ne_zero_of_transcendental8 ht hNonzero h1
@@ -326,7 +326,7 @@ theorem exists_derivation_and_contracting_place (k L : Type) [Field k] [CharZero
     have hk := place_const_le_one4 (k := k) hu
     rcases le_or_gt (u t) 1 with h | h
     · have h' := valuation_deriv_le_deriv_generator D hk ht htop h g hg
-      rw [hDNe] at h'
+      rw [hDtEq] at h'
       exact le_trans h' h
     · have hs1 : u t⁻¹ ≤ 1 := by
         rw [map_inv₀]
@@ -336,11 +336,11 @@ theorem exists_derivation_and_contracting_place (k L : Type) [Field k] [CharZero
       exact le_trans h' hs1
   · intro g hg
     obtain ⟨a, b, hab, hb, rfl⟩ := rep ht htop g
-    have hNonneg6 := aeval_ne_zero_of_transcendental8 ht hb
+    have hEvalNe63 := aeval_ne_zero_of_transcendental8 ht hb
     have e : aeval t a = (aeval t a / aeval t b) * aeval t b := by field_simp
-    by_cases hBounded3 : b.natDegree = 0
-    · by_cases hDep2 : a.natDegree = 0
-      · rw [eq_C_of_natDegree_eq_zero hDep2, eq_C_of_natDegree_eq_zero hBounded3]
+    by_cases hBDegZero : b.natDegree = 0
+    · by_cases hADegZero : a.natDegree = 0
+      · rw [eq_C_of_natDegree_eq_zero hADegZero, eq_C_of_natDegree_eq_zero hBDegZero]
         exact ⟨a.coeff 0 / b.coeff 0, by simp [map_div₀]⟩
       · exfalso
         obtain ⟨u, hu, -, hus, -⟩ := exists_place_of_irreducible2 hs hstop irreducible_X
@@ -351,43 +351,43 @@ theorem exists_derivation_and_contracting_place (k L : Type) [Field k] [CharZero
           have h3 : u (t * t⁻¹) < 1 := by
             rw [map_mul]
             exact lt_of_le_of_lt (mul_le_of_le_one_left' hle) hus
-          simp [hPos12] at h3
+          simp [htNe] at h3
         have ha0 : a ≠ 0 := by
           rintro rfl
-          simp at hDep2
+          simp at hADegZero
         have hua := valuation_aeval_eq_pow_nat_degree hu hut ha0
-        have hb1 : b.coeff 0 ≠ 0 := fun h3 => hb (by rw [eq_C_of_natDegree_eq_zero hBounded3, h3, C_0])
-        have hUpperBound7 : u (aeval t b) = 1 := by
-          rw [eq_C_of_natDegree_eq_zero hBounded3, aeval_C]
+        have hb1 : b.coeff 0 ≠ 0 := fun h3 => hb (by rw [eq_C_of_natDegree_eq_zero hBDegZero, h3, C_0])
+        have hValB4 : u (aeval t b) = 1 := by
+          rw [eq_C_of_natDegree_eq_zero hBDegZero, aeval_C]
           exact place_algebra_map_eq_one2 hu hb1
         have h4 : u (aeval t a) ≤ 1 := by
-          rw [e, map_mul, hUpperBound7, mul_one]
+          rw [e, map_mul, hValB4, mul_one]
           exact hg u hu
         rw [hua] at h4
-        exact absurd h4 (not_le.mpr (one_lt_pow₀ hut hDep2))
+        exact absurd h4 (not_le.mpr (one_lt_pow₀ hut hADegZero))
     · exfalso
-      have hbu : ¬ IsUnit b := fun h3 => hBounded3 (natDegree_eq_zero_of_isUnit h3)
-      obtain ⟨π, hπ, hFactor24⟩ := WfDvdMonoid.exists_irreducible_factor hbu hb
-      obtain ⟨u, hu, hle, hPiValue, hcop⟩ := exists_place_of_irreducible2 ht htop hπ
-      have hua : u (aeval t a) = 1 := hcop a (hab.of_isCoprime_of_dvd_right hFactor24)
-      have hUpperBound7 : u (aeval t b) < 1 := by
-        obtain ⟨c, hc⟩ := hFactor24
+      have hbu : ¬ IsUnit b := fun h3 => hBDegZero (natDegree_eq_zero_of_isUnit h3)
+      obtain ⟨π, hπ, hPiDvd⟩ := WfDvdMonoid.exists_irreducible_factor hbu hb
+      obtain ⟨u, hu, hle, hUPiLt, hcop⟩ := exists_place_of_irreducible2 ht htop hπ
+      have hua : u (aeval t a) = 1 := hcop a (hab.of_isCoprime_of_dvd_right hPiDvd)
+      have hValB4 : u (aeval t b) < 1 := by
+        obtain ⟨c, hc⟩ := hPiDvd
         rw [hc, map_mul, map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_right' (hle c)) hPiValue
+        exact lt_of_le_of_lt (mul_le_of_le_one_right' (hle c)) hUPiLt
       have h1 : u (aeval t a) < 1 := by
         rw [e, map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_left' (hg u hu)) hUpperBound7
+        exact lt_of_le_of_lt (mul_le_of_le_one_left' (hg u hu)) hValB4
       rw [hua] at h1
       exact lt_irrefl _ h1
   · have hk := place_const_le_one4 (k := k) hu0
     have h' := valuation_deriv_le_deriv_generator D hk ht htop hUnitAux9.le g hg
-    rw [hDNe] at h'
+    rw [hDtEq] at h'
     exact lt_of_le_of_lt h' hUnitAux9
 
 end rational_field_derivation_exists
 
 theorem rational_field_derivation_exists : RationalFieldDerivationExists := by
   intro k L _ _ _ _ t hc htop
-  exact ArithmeticCore.ExistsOcticWithUniqueSingularRoot.rational_field_derivation_exists.exists_derivation_and_contracting_place k L t hc htop
+  exact ArithmeticCore.OcticBounds.rational_field_derivation_exists.exists_derivation_and_contracting_place k L t hc htop
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

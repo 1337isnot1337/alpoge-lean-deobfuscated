@@ -88,7 +88,7 @@ theorem exists_small_nat_combination_kernel {V Y ν : Type*} [AddCommGroup V] [M
     have := totalDegree_det_linear_le N fun i j => totalDegree_finsetSum_le fun l _ =>
       (totalDegree_mul _ _).trans (by simp [totalDegree_C, totalDegree_X])
     simpa using this
-  have hNonzero : N.det ≠ 0 := by
+  have hNDetNe : N.det ≠ 0 := by
     intro h0
     have := hDetEval n
     have h1 : (Matrix.of fun i j => φ (L n (b j)) i) = 1 := by
@@ -100,7 +100,7 @@ theorem exists_small_nat_combination_kernel {V Y ν : Type*} [AddCommGroup V] [M
       eval x N.det ≠ 0 := by
     by_contra H
     push Not at H
-    refine hNonzero (eq_zero_of_eval_zero_at_prod_finset _
+    refine hNDetNe (eq_zero_of_eval_zero_at_prod_finset _
       (fun _ => (Finset.range (d + 1)).image (Nat.cast : ℕ → ℚ)) (fun i => ?_) H)
     rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
     exact Nat.lt_succ_of_le ((degreeOf_le_totalDegree _ i).trans hDegLe70)

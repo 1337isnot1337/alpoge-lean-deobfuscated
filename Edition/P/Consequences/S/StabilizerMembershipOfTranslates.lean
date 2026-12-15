@@ -59,7 +59,7 @@ theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (h
   have hj' : aeval w (lawAtConstant S j c' l₀) ≠ 0 := by
     rw [aeval_lawAtConstant]
     simpa using hj
-  have hAddHas : (x + u).Has2 fun l => aeval w (lawAtConstant S j c' l) := by
+  have hHasShift : (x + u).Has2 fun l => aeval w (lawAtConstant S j c' l) := by
     have h : (x - -u).Has2 fun l => aeval (Sum.elim w c') (S.G.law j l) :=
       S.G.sound S.E x (-u) w c' hx hNegHas j l₀ hj
     rw [sub_neg_eq_add] at h
@@ -67,14 +67,14 @@ theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (h
     rw [aeval_lawAtConstant]
     simp
   have hLawEvalNe : aeval ξ (lawAtConstant S j c' l₀) ≠ 0 := fun h0 => hj' (hgen.1 _ h0)
-  have hConstCoords : (S.const Ω (-u)).Has2 fun l => algebraMap S.E Ω (c' l) :=
+  have hHasConst : (S.const Ω (-u)).Has2 fun l => algebraMap S.E Ω (c' l) :=
     S.G.map_has_coords S.homogeneous _ hNegHas
   have hη : (P + S.const Ω u).Has2 fun l => aeval ξ (lawAtConstant S j c' l) := by
-    have hNonzero : aeval (Sum.elim ξ fun l => algebraMap S.E Ω (c' l)) (S.G.law j l₀) ≠ 0 := by
+    have hLawNe : aeval (Sum.elim ξ fun l => algebraMap S.E Ω (c' l)) (S.G.law j l₀) ≠ 0 := by
       rwa [← aeval_lawAtConstant]
     have h : (P - S.const Ω (-u)).Has2 fun l =>
         aeval (Sum.elim ξ fun l => algebraMap S.E Ω (c' l)) (S.G.law j l) :=
-      S.G.sound Ω P _ ξ _ hP.2.1 hConstCoords j l₀ hNonzero
+      S.G.sound Ω P _ ξ _ hP.2.1 hHasConst j l₀ hLawNe
     rw [map_neg, sub_neg_eq_add] at h
     convert h using 2 with l
     exact aeval_lawAtConstant S j c' l ξ
@@ -87,21 +87,21 @@ theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (h
       have : ((fun o : Option T => o.elim (algebraMap S.E Ω (c l)) fun t : T => ξ t) ∘
           fun _ : Unit => (none : Option T)) = algebraMap S.E Ω ∘ fun _ => c l := rfl
       rw [this, aeval_algebraMap_apply, hz, map_zero]
-  have hMapped4 : (S.const Ω u).Has2 fun l => algebraMap S.E Ω (c l) := S.G.map_has_coords S.homogeneous _ hu
-  obtain ⟨-, b, -, hb, hbs⟩ := ProductCompatibility.exists_chart_add_bounded S hR hG (hS.mono hgm) hyT hP.2.1 hMapped4
+  have hHasConstU : (S.const Ω u).Has2 fun l => algebraMap S.E Ω (c l) := S.G.map_has_coords S.homogeneous _ hu
+  obtain ⟨-, b, -, hb, hbs⟩ := ProductCompatibility.exists_chart_add_bounded S hR hG (hS.mono hgm) hyT hP.2.1 hHasConstU
     (fun l => (hP.2.2.2 l).mono hgm) hcs
   have hr' : S.r + 1 ≤ G^[3] m := hr.trans (hgm.trans (hG.le_growth_iterate 3 m))
   have hle : G (G^[3] m) ≤ G^[6] m := by
     rw [← Function.iterate_succ_apply' G 3 m]
     exact hG.iterate_growth_le_tower (by norm_num) le_rfl
-  have hTranslate3 : P.Specialises2 S.E (P + S.const Ω u) :=
+  have hRel : P.Specialises2 S.E (P + S.const Ω u) :=
     lowerBound10 S (G^[3] m) Ω Ω P o ξ T hr' (hP.mono (hgm.trans (hG.le_growth_iterate 3 m))) (Fin (S.r + 1)) ξ T w
       (by simpa using hr') hP.2.2.1 (hgen.mono hle) (P + S.const Ω u) (x + u)
-      (fun l => lawAtConstant S j c' l) b hη hAddHas hb hbs hxu
+      (fun l => lawAtConstant S j c' l) b hη hHasShift hb hbs hxu
   rw [S.mem_stabilizer_iff2]
   intro p hp
   have h := ProductCompatibility.SpecialisationLemmas.specialises_add_const S hp u
   rw [const_self] at h
-  exact importedLogForms.RationalPoint2.Specialises2.trans hTranslate3 h
+  exact importedLogForms.RationalPoint2.Specialises2.trans hRel h
 
 end ArithmeticResults.LogCotangent2.ArithmeticDifferencePolyStatement

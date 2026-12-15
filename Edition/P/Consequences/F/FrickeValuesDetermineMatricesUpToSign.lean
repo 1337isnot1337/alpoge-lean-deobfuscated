@@ -30,7 +30,7 @@ private lemma torsion_wp_eq_of_fricke_eq (hj : modularJ τ ≠ 0) (hj' : modular
     intro h0
     apply hj
     rw [← hL, latticeJ, h0, div_zero]
-  have hC4NeZero2 : latticeC4 τ ≠ 0 := by
+  have hC4NeZero : latticeC4 τ ≠ 0 := by
     intro h0
     apply hj
     rw [← hL, latticeJ, h0]
@@ -41,10 +41,10 @@ private lemma torsion_wp_eq_of_fricke_eq (hj : modularJ τ ≠ 0) (hj' : modular
     have e : latticeDiscriminant τ = latticeC4 τ ^ 3 / 1728 := by
       rw [latticeDiscriminant, h0]
       ring
-    rw [← hL, latticeJ, e, div_div_eq_mul_div, mul_div_cancel_left₀ _ (pow_ne_zero 3 hC4NeZero2)]
+    rw [← hL, latticeJ, e, div_div_eq_mul_div, mul_div_cancel_left₀ _ (pow_ne_zero 3 hC4NeZero)]
   simp only [frickeFunction] at h
   have hc : latticeC4 τ * latticeC6 τ / latticeDiscriminant τ ≠ 0 :=
-    div_ne_zero (mul_ne_zero hC4NeZero2 hC6NeZero) hD0
+    div_ne_zero (mul_ne_zero hC4NeZero hC6NeZero) hD0
   refine mul_left_cancel₀ hc ?_
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div]
   exact h
@@ -63,17 +63,17 @@ theorem matrix_eq_up_to_sign_of_fricke_eq (hp : 7 ≤ p) (hj : modularJ τ ≠ 0
     ∃ ε : ZMod p, (ε = 1 ∨ ε = -1) ∧ M = ε • M' := by
   have hcard : ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))).card ≤ 6 :=
     (Finset.card_le_two).trans (by norm_num)
-  have hPoint4 : ∀ a, ∃ U ∈ ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
+  have hExistsSign : ∀ a, ∃ U ∈ ({1, -1} : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
       M *ᵥ a = U *ᵥ (M' *ᵥ a) := by
     intro a
     by_cases ha : a = 0
     · exact ⟨1, by simp, by simp [ha]⟩
-    have hMEstimate : M *ᵥ a ≠ 0 := fun h0 => hM (Matrix.exists_mulVec_eq_zero_iff.1 ⟨a, ha, h0⟩)
+    have hMulVecNeZero : M *ᵥ a ≠ 0 := fun h0 => hM (Matrix.exists_mulVec_eq_zero_iff.1 ⟨a, ha, h0⟩)
     have hMPrimeMulNeZero : M' *ᵥ a ≠ 0 := fun h0 => hM' (Matrix.exists_mulVec_eq_zero_iff.1 ⟨a, ha, h0⟩)
-    rcases eq_or_neg_of_fricke_eq hj hj' hMEstimate hMPrimeMulNeZero (h a ha) with e | e
+    rcases eq_or_neg_of_fricke_eq hj hj' hMulVecNeZero hMPrimeMulNeZero (h a ha) with e | e
     · exact ⟨1, by simp, by rw [e, one_mulVec]⟩
     · exact ⟨-1, by simp, by rw [e, neg_mulVec, one_mulVec]⟩
-  obtain ⟨U, hU, hMU⟩ := matrix_agreement_rigidity p _ M M' hp hcard hPoint4
+  obtain ⟨U, hU, hMU⟩ := matrix_agreement_rigidity p _ M M' hp hcard hExistsSign
   rcases Finset.mem_insert.1 hU with rfl | hU
   · exact ⟨1, Or.inl rfl, by rw [hMU, one_mul, one_smul]⟩
   · rw [Finset.mem_singleton] at hU

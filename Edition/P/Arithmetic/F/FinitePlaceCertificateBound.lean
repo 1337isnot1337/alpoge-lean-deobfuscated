@@ -55,8 +55,8 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
         if ∃ i, w (z.val (ι (u i))) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
       m * (if Δ.IsExceptionalPlace (fun i => z.val (Y.x i)) w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
   have hN1 : (1 : ℝ) < Ideal.absNorm w.maximalIdeal.asIdeal := one_lt_abs_norm_maximal_ideal3 w
-  have hLogNormBound : 0 < Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := Real.log_pos hN1
-  have hNPos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := inv_pos.2 (zero_lt_one.trans hN1)
+  have hLogPos : 0 < Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := Real.log_pos hN1
+  have hInvNormPos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := inv_pos.2 (zero_lt_one.trans hN1)
   have hJacNeZero3 : ι (P.logJacobian2 u) ≠ 0 := (map_ne_zero ι).2 (log_jacobian_ne_zero_of_standard Δ P hc hu)
   have hValPos : 0 < w (z.val (ι (P.logJacobian2 u))) := FinitePlace.pos_iff.2 (val_ne_zero_of_inv_mem z hIndexJ hJ' hJacNeZero3)
   have hL : Δ.level ≠ 0 := Δ.levelPos.ne'
@@ -68,8 +68,8 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
         if ∃ i, w (z.val (ι (u i))) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
       m * (if Δ.IsExceptionalPlace (fun i => z.val (Y.x i)) w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
     intro h
-    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hPowLe67 (mul_pos (pow_pos hValPos m) (pow_pos hNPos m)).le h
-    rw [Real.log_mul (pow_pos hValPos m).ne' (pow_pos hNPos m).ne', Real.log_pow, Real.log_pow, Real.log_inv] at hS
+    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hPowLe67 (mul_pos (pow_pos hValPos m) (pow_pos hInvNormPos m)).le h
+    rw [Real.log_mul (pow_pos hValPos m).ne' (pow_pos hInvNormPos m).ne', Real.log_pow, Real.log_pow, Real.log_inv] at hS
     split_ifs <;> nlinarith
   have hLeOfPow : (∀ i, w (z.val (f i)) ^ Δ.level ≤ (w (z.val (ι (P.logJacobian2 u))) ^ m) ^ Δ.level) →
       ((if ∃ i, w (z.val (ι (u i))) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
@@ -114,14 +114,14 @@ theorem finite_place_log_bound_of_standard {F : Type} [Field F] [NumberField F] 
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
     obtain ⟨hxA, hx1⟩ := hB' x (by simp [smallElements])
-    have hxLe := place_le_inv_norm_of_lt_one w hx1
+    have hWBound := place_le_inv_norm_of_lt_one w hx1
     refine hLeOfPowNorm fun i => ?_
     have hq := hA' (differenceQuotient Δ P ι m f u' (x ^ Δ.level) i) (by simp [integralElements])
     refine (place_pow_le_of_difference_quotient Δ P ι m f z w u' (x ^ Δ.level) i (pow_mem hxA _) (pow_ne_zero _ hc.2) hq.1 hq.2 (hf i)
       hIndexJ hJacNeZero3).trans ?_
     have hxp : (w (z.val x) ^ Δ.level) ^ m ≤ ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ ^ m) ^ Δ.level := by
       rw [← pow_mul, ← pow_mul, mul_comm]
-      exact pow_le_pow_left₀ (apply_nonneg w _) hxLe _
+      exact pow_le_pow_left₀ (apply_nonneg w _) hWBound _
     rw [val_pow_of_mem4 z hxA, map_pow, pow_mul, mul_pow]
     exact mul_le_mul_of_nonneg_left hxp (pow_nonneg (pow_nonneg hValPos.le _) _)
   | eqn u' x j b l =>

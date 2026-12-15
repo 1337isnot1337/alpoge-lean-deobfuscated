@@ -23,11 +23,11 @@ private theorem period_pair_omega_two_ne_zero2 (L : PeriodPair) : L.ω₂ ≠ 0 
   simpa using L.indep.ne_zero 1
 
 private theorem omega_two_div_omega_one_im_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
-  intro hMapAux4
+  intro hImPos11
   set z := L.ω₂ / L.ω₁ with hz
   have h1 := omega_one_ne_zero L
   have hzr : z = (z.re : ℂ) := by
-    apply Complex.ext <;> simp [hMapAux4]
+    apply Complex.ext <;> simp [hImPos11]
   have h2 : L.ω₂ = (z.re : ℂ) * L.ω₁ := by
     rw [← hzr, hz, div_mul_cancel₀ _ h1]
   have h3 : z.re • L.ω₁ + (-1 : ℝ) • L.ω₂ = 0 := by
@@ -41,14 +41,14 @@ theorem exists_scaled_period_pair_lattice (L : PeriodPair) :
     ∃ (τ : ℍ) (μ : ℂ) (hμ : μ ≠ 0), L.lattice = (scaledPeriodPair4 τ μ hμ).lattice := by
   have h1 := omega_one_ne_zero L
   have h2 := period_pair_omega_two_ne_zero2 L
-  rcases lt_or_gt_of_ne (omega_two_div_omega_one_im_ne_zero L) with hMapAux4 | hMapAux4
-  · have hImAux : 0 < (L.ω₁ / L.ω₂).im := by
+  rcases lt_or_gt_of_ne (omega_two_div_omega_one_im_ne_zero L) with hImPos11 | hImPos11
+  · have hRatioIm : 0 < (L.ω₁ / L.ω₂).im := by
       rw [← inv_div, Complex.inv_im, neg_div]
-      exact neg_pos.2 (div_neg_of_neg_of_pos hMapAux4 (Complex.normSq_pos.2 (div_ne_zero h2 h1)))
-    refine ⟨UpperHalfPlane.mk (L.ω₁ / L.ω₂) hImAux, L.ω₂, h2, ?_⟩
+      exact neg_pos.2 (div_neg_of_neg_of_pos hImPos11 (Complex.normSq_pos.2 (div_ne_zero h2 h1)))
+    refine ⟨UpperHalfPlane.mk (L.ω₁ / L.ω₂) hRatioIm, L.ω₂, h2, ?_⟩
     simp only [PeriodPair.lattice, scaledPeriodPair4, mul_div_cancel₀ _ h2,
       Set.pair_comm L.ω₁ L.ω₂]
-  · refine ⟨UpperHalfPlane.mk (L.ω₂ / L.ω₁) hMapAux4, L.ω₁, h1, ?_⟩
+  · refine ⟨UpperHalfPlane.mk (L.ω₂ / L.ω₁) hImPos11, L.ω₁, h1, ?_⟩
     simp only [PeriodPair.lattice, scaledPeriodPair4, mul_div_cancel₀ _ h1]
 
 end ArithmeticResults

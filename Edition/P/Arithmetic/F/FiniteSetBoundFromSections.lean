@@ -11,10 +11,9 @@ namespace ArithmeticCore.EffectiveSectionBounds
 
 open MvPolynomial NumberField Height Module V.Vojta HeightTransfer2
 
-theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G₁ G' : ℕ → ℕ} (hG : Good G) (hL :
-    Lift G₁ G') (additionLawsExistIff : Size2.BoxEstimates G)
+theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G₁ G' : ℕ → ℕ} (hG : Good G) (hL : Lift G₁ G') (additionLawsExistIff : Size2.BoxEstimates G)
     (sectionFamily_exists : QuantitativeMatrixDescent G G₁) (periodBounds_simplify : SectionHeightBound G) : FiniteSetHeightBound G' := by
-  intro g M E ρ hM hE fin hundred_le_lam F _ _ y hy
+  intro g M E ρ hM hE fin hRho F _ _ y hy
   set d := finrank ℚ F
   obtain ⟨s, X, a, b, hX, sp, free⟩ := sectionFamily_exists (g + d + 2) M F y (by omega) hy.1
   have top : G^[9] s ≤ G' (g + d) := b.trans (hL.le (hL.1.growth_le_step (i := 1) (hL.1.add_two_le_growth _)) (by norm_num))
@@ -33,7 +32,7 @@ theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G�
         ⟨ZeroCoordinateReplacement.specialises_first_coord_eq_one h.1 X.one, fun P hP => h.1 P (hz.2.1 P hP), h.2⟩
       exact ⟨_, hG.val_prod_le_add (i := 1) (le_trans (by omega) (up 1)) le_rfl,
         contains_special_linear_of_regular X additionLawsExistIff.2.2.2.2.2.2.2.2.2.2.2 (by omega) hX h₁ h₂ h₃ h₄⟩
-    · obtain ⟨m, hm, h⟩ := hundred_le_lam X n₂ hz
+    · obtain ⟨m, hm, h⟩ := hRho X n₂ hz
       exact ⟨m, hm.trans (le_trans (by omega) (up 2)), h⟩
   have one : 1 ≤ G^[2] s := le_trans (by omega) (up 2)
   have key := (periodBounds_simplify (G^[2] s) M 1 (M + 1) m 0 (fun _ => 1) (fun _ => 0) MvPolynomial.X X q

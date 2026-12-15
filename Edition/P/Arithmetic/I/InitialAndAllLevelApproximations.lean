@@ -10,29 +10,26 @@ section
 open Filter
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input invLogPow)
-open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization ScaleAssumptions PairedLevelSystems levelApproxInvariant)
+open ArithmeticCore.Scale3 (logT encoding_of_combined_input invLogPow)
+open ArithmeticCore.E.Admissible9 (hasLevelRealization ScaleAssumptions PairedLevelSystems levelApproxInvariant)
 
 namespace initialApproxOfPreliminaries
 
-variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
-  [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C]
+variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scale3.Control (n : ℝ)]
+  [Scale3.Control ((10 : ℕ) : ℝ)] [Scale3.Control C]
 
-theorem good_approx_of_preliminary_induction (num : PreliminaryApproximation.PrimeParameterBounds) (zero :
-    PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
-    (small : PreliminaryApproximation.DiagonalApproximation) (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s)
-        (hA : d.DegreeEstimates C)
+theorem good_approx_of_preliminary_induction (num : Admissible9.PrimeParameterBounds) (zero : Admissible9.InitialColumn) (succ : Admissible9.SuccessorColumn)
+    (small : Admissible9.DiagonalApproximation) (𝒮 : ArithmeticCore.Scale3.StructuralData A n 10 s) (hA : d.DegreeEstimates C)
     (adm : ScaleAssumptions n 6 s)
     (hLevelRealization : ∀ p, hasLevelRealization (𝒮 p)) {j : ℕ} (hj : j ≤ n) (V : SampleDomain → ℤ) (hV : SizeParams s n 10 V)
     (sz : ∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) :
     ∃ y, IsRat d y (encoding_of_combined_input s + 1) (s.lam ^ 256) ∧
-        ArithmeticCore.Scales.GoodApprox 𝒮 (invLogPow s 6) (invLogPow s 6) y (fun p => (𝒮 p).T.G j) V := by
-  have pos := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s adm.ok
+        ArithmeticCore.Scale3.GoodApprox 𝒮 (invLogPow s 6) (invLogPow s 6) y (fun p => (𝒮 p).T.G j) V := by
+  have pos := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scale_pos s adm.ok
   have e : ((s.lambdaNNReal : ℝ≥0) : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith [pos.1, pos.2.1])
-  have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (ArithmeticCore.Scales.etaOfScale
-      s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j =
+  have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (ArithmeticCore.Scale3.etaOfScale s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j =
       (L.G j).up n :=
     fun p => by rw [e]; exact hLevelRealization p
   choose D L link using low
@@ -50,14 +47,12 @@ end initialApproxOfPreliminaries
 
 theorem small_size_lifts : initialApproxOfPreliminaries := by
   intro num zero succ small K A d C n s _ _ _ 𝒮 hA adm hLevelRealization j hj z hz hz'
-  have facts := ArithmeticCore.Scales.eventually_scale_iff.1 ((ArithmeticCore.Scales.approximable_of_good_approx (n :=
-      n) hA (le_refl 10)).and
-    ((ArithmeticCore.Scales.eventually_box_law_size_params n (C₀ := 10) (by omega)).and
-        ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
-    ((ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 1 6 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+  have facts := ArithmeticCore.Scale3.eventually_scale_iff.1 ((ArithmeticCore.Scale3.approximable_of_good_approx (n := n) hA (le_refl 10)).and
+    ((ArithmeticCore.Scale3.eventually_box_law_size_params n (C₀ := 10) (by omega)).and
+        ((ArithmeticCore.Scale3.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
+    ((ArithmeticCore.Scale3.eventually_invLambda_le_invLogPow 1 6 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))
         (by have := adm.exponent; omega)).and
-    (ArithmeticCore.Scales.eventually_invPowers_pos_antitone.and (ArithmeticCore.Scales.eventually_le_J 1
-        (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))))))))
+    (ArithmeticCore.Scale3.eventually_invPowers_pos_antitone.and (ArithmeticCore.Scale3.eventually_le_J 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))))))))
         s adm.ok
   obtain ⟨hFirst, hSecond, ⟨hΔ, -, hbase⟩, hti, ⟨pos, -⟩, hIndexJ⟩ := facts
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
@@ -68,22 +63,21 @@ theorem small_size_lifts : initialApproxOfPreliminaries := by
       _ = (s.base_proof n 10 : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
       _ ≤ (s.base_proof n 10 : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
       _ ≤ _ := by exact_mod_cast Nat.le_add_right _ 2
-  obtain ⟨y, hy, hl⟩ := initialApproxOfPreliminaries.good_approx_of_preliminary_induction num zero succ small
-      𝒮 hA adm hLevelRealization hj _ (hSecond z _ hz hL)
+  obtain ⟨y, hy, hl⟩ := initialApproxOfPreliminaries.good_approx_of_preliminary_induction num zero succ small 𝒮 hA adm hLevelRealization hj _ (hSecond z _ hz hL)
     fun ω => (abs_centeredCoord_le_exp (by linarith) 0 ω).trans size
   exact hFirst 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
     (by linarith [pos 6]) (by linarith)
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
 end
 
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT encoding_of_combined_input invLogPow residueRatio)
 
 private theorem five_mul_sub_four_step_le {R x u e r : ℝ} (hx : 1 ≤ x) (hu : 0 ≤ u) (he : e ≤ u) (hr : r ≤ R - 1) :
     e + r * ((5 * x - 4) * u + 4 * u) ≤ (5 * (R * x) - 4) * u := by
@@ -114,25 +108,23 @@ private theorem two_mul_le_geometric_radius {J Δ : ℝ} (hIndexJ : 1 ≤ J) (h�
     _ ≤ (5 / 3) ^ ⌊2 * Real.log J + 3⌋₊ := by rw [Real.exp_nat_mul]; gcongr
     _ ≤ 30 * Δ * (5 / 3) ^ ⌊2 * Real.log J + 3⌋₊ := le_mul_of_one_le_left (by positivity) hΔ
 
-private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCore.Scales.Control (n : ℝ)]
-    [ArithmeticCore.Scales.Control ((10 : ℕ) : ℝ)]
-    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧
-        20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
+private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCore.Scale3.Control (n : ℝ)]
+    [ArithmeticCore.Scale3.Control ((10 : ℕ) : ℝ)]
+    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
       residueRatio s ≤ s.lam ∧ s.lam ^ 219 + residueRatio s * (n * (s.logSizeBound n 10 + 1)) ≤ s.lam ^ 256 ∧
           (n : ℝ) ≤ s.lam ∧
       s.lam ^ 530 ≤ s.J := by
-  have ht := ArithmeticCore.Scales.eventually_scale_iff.1
-      (ArithmeticCore.Scales.eventually_le_log 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))) s hs
-  obtain ⟨hDelta, hLe3, -⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s hs
-  obtain ⟨hΔ, hScaleBound, -⟩ := ArithmeticCore.Scales.eventually_scale_iff.1
-      (ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by norm_num)) s hs
-  obtain ⟨σ₀, σ⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scaled_variance_bounds s hs
+  have ht := ArithmeticCore.Scale3.eventually_scale_iff.1
+      (ArithmeticCore.Scale3.eventually_le_log 16 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))) s hs
+  obtain ⟨hDelta, hLe3, -⟩ := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scale_pos s hs
+  obtain ⟨hΔ, hScaleBound, -⟩ := ArithmeticCore.Scale3.eventually_scale_iff.1
+      (ArithmeticCore.Scale3.eventually_size_and_log_bounds n (C₀ := 10) (by norm_num)) s hs
+  obtain ⟨σ₀, σ⟩ := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scaled_variance_bounds s hs
   change 0 ≤ residueRatio s at σ₀
   change residueRatio s ≤ s.lam at σ
-  have hn := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda _ 1
-      (ArithmeticCore.Scales.n_mul_bound_le_T n 10)
-    (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s hs
-  have hT := ArithmeticCore.Scales.nat_succ_le_T n
+  have hn := ArithmeticCore.Scale3.eventually_scale_iff.1 (ArithmeticCore.Scale3.eventually_mul_log_pow_le_lambda _ 1 (ArithmeticCore.Scale3.n_mul_bound_le_T n 10)
+    (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))) s hs
+  have hT := ArithmeticCore.Scale3.nat_succ_le_T n
   have hl : 2 ≤ s.lam := by linarith
   have hLogSizeMulLeLam : (n : ℝ) * (s.logSizeBound n 10 + 1) ≤ s.lam := by
     refine le_trans ?_ hn
@@ -227,22 +219,22 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
       residueRatio s * i * w + h ≤ s.J ^ 2 / 2 := fun i w h hi₀ hi hw₀ hw hh =>
     degree_budget_le_half_sq hl hSigmaAux σ hnl hi₀ hi hw₀ hw hh
   have main : ∀ j ≤ n, ∀ z : ℝ, 10 * s.logSizeBound n 10 ≤ z → z ≤ 2 * s.J →
-      ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z ((5 * R ^ j - 4) * u)
+      ArithmeticCore.Scale3.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z ((5 * R ^ j - 4) * u)
           (residueRatio s * j * z + (2 * R ^ j - 1) * L) := by
     intro j
     induction j with
     | zero =>
       intro _ z hz₁ hz₂
-      have h0 := ArithmeticCore.Scales.eventually_scale_iff.1
-          (ArithmeticCore.Scales.graded_approximation_zero (n := n) hA le_rfl 2 6) s hs 𝒮 z hz₁ hz₂
-      refine ArithmeticCore.Scales.approximable_mono h0 (by simp; linarith) ?_
+      have h0 := ArithmeticCore.Scale3.eventually_scale_iff.1
+          (ArithmeticCore.Scale3.graded_approximation_zero (n := n) hA le_rfl 2 6) s hs 𝒮 z hz₁ hz₂
+      refine ArithmeticCore.Scale3.approximable_mono h0 (by simp; linarith) ?_
       simp only [pow_zero, Nat.cast_zero, mul_zero, zero_mul, zero_add]
       linarith [one_le_pow₀ (M₀ := ℝ) (n := 256) (by linarith : (1 : ℝ) ≤ s.lam)]
     | succ j ih =>
       intro hj z hz₁ hz₂
       have hx : 1 ≤ R ^ j := one_le_pow₀ hR1
       have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
-      let P : ℕ → ℝ → ℝ → Prop := fun r _ w => ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) w
+      let P : ℕ → ℝ → ℝ → Prop := fun r _ w => ArithmeticCore.Scale3.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) w
         (2 * invLogPow s 6 + r * ((5 * R ^ j - 4) * u + 4 * u))
         (residueRatio s * ((j : ℝ) + 1) * w + L + r * ((2 * R ^ j - 1) * L + L))
       have hE : ∀ r : ℕ, r ≤ N → 2 * invLogPow s 6 + r * ((5 * R ^ j - 4) * u + 4 * u) ≤
@@ -256,7 +248,7 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
           exact two_mul_sub_one_step_le hx hLNonneg ((Nat.cast_le.2 hr).trans hNLeRSubOne)
       have base : ∀ (r : ℕ) (w : ℝ), 10 * s.logSizeBound n 10 ≤ w → w ≤ 30 * s.logSizeBound n 10 → P r 1 w :=
           fun r w h₁ h₂ => by
-        refine ArithmeticCore.Scales.approximable_mono (least 𝒮 hA adm hF (j + 1) hj w (by linarith) h₂) ?_ ?_
+        refine ArithmeticCore.Scale3.approximable_mono (least 𝒮 hA adm hF (j + 1) hj w (by linarith) h₂) ?_ ?_
         · have : 0 ≤ (r : ℝ) * ((5 * R ^ j - 4) * u + 4 * u) :=
             mul_nonneg r.cast_nonneg (by nlinarith)
           linarith
@@ -279,22 +271,22 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
         have i₂ : (2 * R ^ j - 1) * L = 2 * R ^ j * L - L := by ring
         have i₃ : (2 * R ^ (j + 1) - 1) * L = 2 * R ^ (j + 1) * L - L := by ring
         have hε₂ : (5 * R ^ j - 4) * u ≤ invLogPow s 5 := by linarith
-        have hDBound : residueRatio s * ((j : ℝ) + 1) * (w / 2 + s.logSizeBound n 10) + L + r *
+        have hLevelSumLe : residueRatio s * ((j : ℝ) + 1) * (w / 2 + s.logSizeBound n 10) + L + r *
             ((2 * R ^ j - 1) * L + L) ≤
             s.J ^ 2 / 2 := by
           have := cellsFromWires ((j : ℝ) + 1) (w / 2 + s.logSizeBound n 10) (L + r * ((2 * R ^ j - 1) * L + L))
               (by positivity) hj'
             (by linarith) (by linarith) (by linarith)
           linarith
-        have hNondeg3 := cellsFromWires j (w - Real.log (halfExpFloor w)) ((2 * R ^ j - 1) * L) j.cast_nonneg (by linarith)
+        have hStepBound := cellsFromWires j (w - Real.log (halfExpFloor w)) ((2 * R ^ j - 1) * L) j.cast_nonneg (by linarith)
             (by linarith)
           (by linarith) (by linarith)
         have D := hLeastAux (j := j) 𝒮 w (2 * invLogPow s 6 + r * ((5 * R ^ j - 4) * u + 4 * u))
             ((5 * R ^ j - 4) * u)
           (residueRatio s * ((j : ℝ) + 1) * (w / 2 + s.logSizeBound n 10) + L + r * ((2 * R ^ j - 1) * L + L))
           (residueRatio s * j * (w - Real.log (halfExpFloor w)) + (2 * R ^ j - 1) * L) hA wide hF (by omega) h₁ h₂
-          (by linarith) hε₂ hDBound hNondeg3 H H₂
-        refine ArithmeticCore.Scales.approximable_mono D (le_of_eq (by push_cast; ring)) ?_
+          (by linarith) hε₂ hLevelSumLe hStepBound H H₂
+        refine ArithmeticCore.Scale3.approximable_mono D (le_of_eq (by push_cast; ring)) ?_
         have hScaledBound := mul_le_mul_of_nonneg_left (LevelStepLifting.halving_cost_le (Δ := s.logSizeBound n 10) j.cast_nonneg hj'
           (by linarith) q₁ q₂) σ₀
         push_cast
@@ -302,11 +294,11 @@ theorem induct_on_size : allLevelsOfInitialAndDoubling := by
       obtain ⟨α, -, -, HP⟩ := LevelStepLifting.induction_by_halving_with_error (P := P) (Z := 2 * s.J) (h := 0) (N := N)
           (by linarith) le_rfl
         base step N le_rfl z hz₁ hz₂ (hz₂.trans (two_mul_le_geometric_radius hIndexJ (by linarith)))
-      refine ArithmeticCore.Scales.approximable_mono HP (hE N le_rfl) ?_
+      refine ArithmeticCore.Scale3.approximable_mono HP (hE N le_rfl) ?_
       push_cast
       linarith [hH N le_rfl]
   exact main
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end

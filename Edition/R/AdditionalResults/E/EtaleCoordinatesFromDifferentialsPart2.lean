@@ -32,9 +32,9 @@ private theorem exists_minimal_spanning_subfamily {K V : Type*} [Field K] [AddCo
   | succ n ih =>
       intro J hcard hIndexJ
       by_cases hs : ∃ j ∈ J, Submodule.span K (C ∪ vecs2 '' (↑(J.erase j) : Set ι)) = ⊤
-      · obtain ⟨j, hjMemJ, hjAux2⟩ := hs
-        refine ih (J.erase j) ?_ hjAux2
-        have hce : (J.erase j).card = J.card - 1 := Finset.card_erase_of_mem hjMemJ
+      · obtain ⟨j, hjMem, hSpanSub⟩ := hs
+        refine ih (J.erase j) ?_ hSpanSub
+        have hce : (J.erase j).card = J.card - 1 := Finset.card_erase_of_mem hjMem
         omega
       · push Not at hs
         exact ⟨J, hIndexJ, hs⟩
@@ -69,7 +69,7 @@ theorem exists_basis_extending_linearIndependent {K V : Type*} [Field K] [AddCom
       exact Set.mem_union_right _ ⟨i, Finset.mem_coe.mpr (Finset.mem_univ i), rfl⟩
     calc (⊤ : Submodule K V) = Submodule.span K (Set.range (⇑b)) := b.span_eq.symm
       _ ≤ _ := Submodule.span_mono hsub
-  obtain ⟨J, hIdealTop3, hPowBound15⟩ :=
+  obtain ⟨J, hIdealTop3, hJSpec⟩ :=
     exists_minimal_spanning_subfamily (K := K) (Set.range c) (⇑b)
       (Finset.univ : Finset ι).card Finset.univ le_rfl hSpanTop2
   have hrange : Set.range (Sum.elim c (fun j : {j : ι // j ∈ J} => b (j : ι)))
@@ -112,37 +112,37 @@ theorem exists_basis_extending_linearIndependent {K V : Type*} [Field K] [AddCom
           exact (Finset.ne_of_mem_erase hj) (Subtype.ext hh)
         exact Submodule.subset_span (Set.mem_union_right _
           ⟨(j : ι), Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hNonzero, j.2⟩), rfl⟩)
-      have hxMemSupp : g (Sum.inr pivot5) • b (pivot5 : ι)
+      have hScaledMem : g (Sum.inr pivot5) • b (pivot5 : ι)
           ∈ Submodule.span K (Set.range c ∪ (⇑b) '' (↑(J.erase (pivot5 : ι)) : Set ι)) := by
-        have auxiliaryBlockCompatibility : g (Sum.inr pivot5) • b (pivot5 : ι)
+        have hScaledEq : g (Sum.inr pivot5) • b (pivot5 : ι)
             = ((∑ i : Fin h, g (Sum.inl i) • c i)
                 + (g (Sum.inr pivot5) • b (pivot5 : ι)
                   + ∑ j ∈ Finset.univ.erase pivot5, g (Sum.inr j) • b (j : ι)))
               - (∑ i : Fin h, g (Sum.inl i) • c i)
               - ∑ j ∈ Finset.univ.erase pivot5, g (Sum.inr j) • b (j : ι) := by
           abel
-        rw [auxiliaryBlockCompatibility, hg']
+        rw [hScaledEq, hg']
         exact Submodule.sub_mem _ (Submodule.sub_mem _ (Submodule.zero_mem _) hA) hB
-      have hProductNonzero : b (pivot5 : ι)
+      have hbMem : b (pivot5 : ι)
           ∈ Submodule.span K (Set.range c ∪ (⇑b) '' (↑(J.erase (pivot5 : ι)) : Set ι)) := by
-        have hOff2 := Submodule.smul_mem _ (g (Sum.inr pivot5))⁻¹ hxMemSupp
-        rwa [smul_smul, inv_mul_cancel₀ hj0, one_smul] at hOff2
-      exact hPowBound15 (pivot5 : ι) pivot5.2 (span_erase_eq_top_of_mem hIdealTop3 hProductNonzero)
+        have hSmulMem := Submodule.smul_mem _ (g (Sum.inr pivot5))⁻¹ hScaledMem
+        rwa [smul_smul, inv_mul_cancel₀ hj0, one_smul] at hSmulMem
+      exact hJSpec (pivot5 : ι) pivot5.2 (span_erase_eq_top_of_mem hIdealTop3 hbMem)
     intro x
     cases x with
     | inl i =>
-        have hZeroTerm : (∑ j : {j : ι // j ∈ J}, g (Sum.inr j) • b (j : ι)) = 0 :=
+        have hSumZero : (∑ j : {j : ι // j ∈ J}, g (Sum.inr j) • b (j : ι)) = 0 :=
           Finset.sum_eq_zero fun j _ => by rw [hz j, zero_smul]
-        rw [hZeroTerm, add_zero] at hg'
+        rw [hSumZero, add_zero] at hg'
         exact Fintype.linearIndependent_iff.mp hc (fun i => g (Sum.inl i)) hg' i
     | inr j => exact hz j
-  have homogeneous_eq_span_variable_pow : (⊤ : Submodule K V)
+  have hSpanTop : (⊤ : Submodule K V)
       ≤ Submodule.span K (Set.range (Sum.elim c (fun j : {j : ι // j ∈ J} => b (j : ι)))) := by
     rw [hrange]
     exact le_of_eq hIdealTop3.symm
-  refine ⟨J, Module.Basis.mk hli homogeneous_eq_span_variable_pow, fun i => ?_, fun j => ?_⟩
-  · exact Module.Basis.mk_apply hli homogeneous_eq_span_variable_pow (Sum.inl i)
-  · exact Module.Basis.mk_apply hli homogeneous_eq_span_variable_pow (Sum.inr j)
+  refine ⟨J, Module.Basis.mk hli hSpanTop, fun i => ?_, fun j => ?_⟩
+  · exact Module.Basis.mk_apply hli hSpanTop (Sum.inl i)
+  · exact Module.Basis.mk_apply hli hSpanTop (Sum.inr j)
 
 end SpanLemma
 
@@ -200,7 +200,7 @@ theorem algebraMap_differential_det (v : ι → S) :
     algebraMap S S' ((differentialBasis k ι S).det fun i : ι => KaehlerDifferential.D k S (v i)) =
       (differentialBasis k ι S').det
         fun i : ι => KaehlerDifferential.D k S' (algebraMap S S' (v i)) := by
-  have hMapEq2 : (algebraMap S S').mapMatrix
+  have hMatrixMap : (algebraMap S S').mapMatrix
         ((differentialBasis k ι S).toMatrix fun i : ι => KaehlerDifferential.D k S (v i))
       = (differentialBasis k ι S').toMatrix
         fun i : ι => KaehlerDifferential.D k S' (algebraMap S S' (v i)) := by
@@ -210,7 +210,7 @@ theorem algebraMap_differential_det (v : ι → S) :
       simp only [KaehlerDifferential.map_D]
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Module.Basis.toMatrix_apply, h0]
     exact (differentialBasis_repr_map k ι S S' (KaehlerDifferential.D k S (v j)) i).symm
-  rw [Module.Basis.det_apply, Module.Basis.det_apply, RingHom.map_det, hMapEq2]
+  rw [Module.Basis.det_apply, Module.Basis.det_apply, RingHom.map_det, hMatrixMap]
 
 end ShiftArgument
 
@@ -242,15 +242,15 @@ theorem formallyEtale_coords_of_det_isUnit {k : Type*} [CommRing k] {ι : Type*}
     Algebra.FormallyEtale (MvPolynomial ι k) T := by
   let algInst : Algebra (MvPolynomial ι k) T :=
     (MvPolynomial.aeval w : MvPolynomial ι k →ₐ[k] T).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p : MvPolynomial ι k,
+  have hAlgebraMapEq : ∀ p : MvPolynomial ι k,
       algebraMap (MvPolynomial ι k) T p = MvPolynomial.aeval w p := fun _ => rfl
-  have hTower5 : IsScalarTower k (MvPolynomial ι k) T :=
+  have hScalarTower : IsScalarTower k (MvPolynomial ι k) T :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      rw [hMapEq12, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
+      rw [hAlgebraMapEq, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
   show Algebra.FormallyEtale (MvPolynomial ι k) T
   refine formallyEtale_of_det_isUnit k ι T e w (fun i => ?_) hDetEq22
   show w i = algebraMap (MvPolynomial ι k) T (MvPolynomial.X i)
-  rw [hMapEq12, MvPolynomial.aeval_X]
+  rw [hAlgebraMapEq, MvPolynomial.aeval_X]
 
 end Criterion
 
@@ -295,7 +295,7 @@ theorem exists_global_regular_parameters (k : Type*) [CommRing k] (S : Type*) [C
     ⟨fun i => (p i).1, fun i => algebraMap S A ((p i).2 : S),
       fun i => IsLocalization.map_units (M := q.primeCompl) (S := A) ((p i).2),
       fun i => (hp i).symm⟩
-  have hyPreimage : ∀ i : Fin h, y i ∈ IsLocalRing.maximalIdeal A := by
+  have hyMaxIdeal : ∀ i : Fin h, y i ∈ IsLocalRing.maximalIdeal A := by
     intro i
     rw [← hSpanTop17]
     exact Ideal.subset_span ⟨i, rfl⟩
@@ -306,7 +306,7 @@ theorem exists_global_regular_parameters (k : Type*) [CommRing k] (S : Type*) [C
       IsLocalization.map_units (M := q.primeCompl) (S := A) ⟨s i, hni⟩
     have hmem : algebraMap S A (s i) ∈ IsLocalRing.maximalIdeal A := by
       rw [hmul i]
-      exact Ideal.mul_mem_right _ _ (hyPreimage i)
+      exact Ideal.mul_mem_right _ _ (hyMaxIdeal i)
     exact mem_nonunits_iff.mp ((IsLocalRing.mem_maximalIdeal _).mp hmem) hunit
   · refine Eq.trans ?_ hSpanTop17
     exact span_eq_of_unit_multiples y
@@ -319,8 +319,8 @@ theorem exists_global_regular_parameters (k : Type*) [CommRing k] (S : Type*) [C
           ((1 : IsLocalRing.ResidueField A) ⊗ₜ[A] KaehlerDifferential.D k A (y i)) := by
       funext i
       rw [hmul i]
-      exact KaehlerDifferential.residue_tmul_d_mul_of_mem_maximal k A (y i) (c i) (hyPreimage i)
-    have hSmulCompat : ((fun i : Fin h => Units.mk0 (IsLocalRing.residue A (c i)) (hNonzero i)) •
+      exact KaehlerDifferential.residue_tmul_d_mul_of_mem_maximal k A (y i) (c i) (hyMaxIdeal i)
+    have hUnitSmul : ((fun i : Fin h => Units.mk0 (IsLocalRing.residue A (c i)) (hNonzero i)) •
         fun i : Fin h => (1 : IsLocalRing.ResidueField A) ⊗ₜ[A]
           KaehlerDifferential.D k A (y i)) =
         fun i : Fin h => IsLocalRing.residue A (c i) •
@@ -329,7 +329,7 @@ theorem exists_global_regular_parameters (k : Type*) [CommRing k] (S : Type*) [C
       simp [Units.smul_def]
     have key := hindep.units_smul
       (fun i : Fin h => Units.mk0 (IsLocalRing.residue A (c i)) (hNonzero i))
-    rw [hImageEq24, ← hSmulCompat]
+    rw [hImageEq24, ← hUnitSmul]
     exact key
 
 end Generators

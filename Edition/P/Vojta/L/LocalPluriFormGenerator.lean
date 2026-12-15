@@ -111,18 +111,18 @@ private theorem differential_expansion_at_prime
   obtain ⟨c, hc, hca⟩ := hD _ (mem_localization_of_mem A q ha)
   obtain ⟨c', hc', hcs⟩ := hD _ (mem_localization_of_mem A q s.2)
   have hNonzero := coe_ne_zero_of_not_mem A hs
-  have hzLeS : z ∈ localizationSubring A p := ⟨s, hs, ha⟩
+  have hZMem : z ∈ localizationSubring A p := ⟨s, hs, ha⟩
   refine ⟨fun i => ⟨(s : K)⁻¹ * (c i - z * c' i), ?_⟩, ?_⟩
   · exact (localizationSubring A p).mul_mem (inv_mem_localization A hs)
       ((localizationSubring A p).sub_mem (localization_antitone A hpq (hc i))
-        ((localizationSubring A p).mul_mem hzLeS (localization_antitone A hpq (hc' i))))
+        ((localizationSubring A p).mul_mem hZMem (localization_antitone A hpq (hc' i))))
   · have hl := (KaehlerDifferential.D k K).leibniz (s : K) z
     rw [hca, hcs] at hl
-    have hzDist : KaehlerDifferential.D k K z = (s : K)⁻¹ •
+    have hDifferentialZ : KaehlerDifferential.D k K z = (s : K)⁻¹ •
         (∑ i, c i • KaehlerDifferential.D k K (y i) -
           z • ∑ i, c' i • KaehlerDifferential.D k K (y i)) := by
       rw [hl, add_sub_cancel_right, smul_smul, inv_mul_cancel₀ hNonzero, one_smul]
-    rw [hzDist, Finset.smul_sum, ← Finset.sum_sub_distrib, Finset.smul_sum]
+    rw [hDifferentialZ, Finset.smul_sum, ← Finset.sum_sub_distrib, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only
     module

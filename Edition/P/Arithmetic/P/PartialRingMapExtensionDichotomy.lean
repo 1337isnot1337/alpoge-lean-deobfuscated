@@ -24,10 +24,10 @@ theorem compare_of_coordinate_dependence (hE : IsMaximalPartialHom B g) {s : B} 
   have e2 : eval₂ B.subtype (B.subtype s) (reflect p.natDegree p) = 0 :=
     (mul_eq_zero.1 e1).resolve_right (pow_ne_zero _ (inv_ne_zero s0))
   rw [eval₂_at_apply] at e2
-  have e3 : eval s (reflect p.natDegree p) = 0 := Subtype.ext e2
-  have hEstimate12 := eval₂_reflect_mul_pow g ((g s)⁻¹) p.natDegree p le_rfl
-  rw [invOf_eq_inv, inv_inv, eval₂_at_apply, e3, map_zero, zero_mul] at hEstimate12
-  exact hEstimate12.symm
+  have hEvalZero : eval s (reflect p.natDegree p) = 0 := Subtype.ext e2
+  have hReflect := eval₂_reflect_mul_pow g ((g s)⁻¹) p.natDegree p le_rfl
+  rw [invOf_eq_inv, inv_inv, eval₂_at_apply, hEvalZero, map_zero, zero_mul] at hReflect
+  exact hReflect.symm
 
 theorem map_inv_of_mem {s : B} (h : (s : K)⁻¹ ∈ B) (hs : g s ≠ 0) : g ⟨_, h⟩ = (g s)⁻¹ := by
   refine (eq_inv_of_mul_eq_one_right ?_)
@@ -45,14 +45,14 @@ theorem exists_common_root_or_kernel_eval_one [IsAlgClosed Ω] (hE : IsMaximalPa
       ∃ q : B[X], (∀ i, g (q.coeff i) = 0) ∧ eval₂ B.subtype y q = 1 := by
   set k' := rangeSubfield hE
   let g' : B →+* k' := g.codRestrict k' fun b => ⟨b, rfl⟩
-  have exists_real_period_pair : Function.Surjective g' := fun ⟨_, b, rfl⟩ => ⟨b, rfl⟩
+  have hSurj : Function.Surjective g' := fun ⟨_, b, rfl⟩ => ⟨b, rfl⟩
   have hg : ∀ b, (g' b : Ω) = g b := fun _ => rfl
   have mm : ∀ p : B[X], (p.map g').map k'.subtype = p.map g := fun p => by
     rw [Polynomial.map_map]; rfl
   set I := RingHom.ker (eval₂RingHom B.subtype y)
   by_cases hI : I.map (mapRingHom g') = ⊤
   · right
-    obtain ⟨p, hp, e⟩ := (Ideal.mem_map_iff_of_surjective _ (map_surjective g' exists_real_period_pair)).1
+    obtain ⟨p, hp, e⟩ := (Ideal.mem_map_iff_of_surjective _ (map_surjective g' hSurj)).1
       (hI ▸ Submodule.mem_top : (1 : k'[X]) ∈ I.map (mapRingHom g'))
     refine ⟨1 - p, fun i => ?_, ?_⟩
     · rw [← hg, ← coeff_map, Polynomial.map_sub, Polynomial.map_one, ← coe_mapRingHom, e, sub_self]

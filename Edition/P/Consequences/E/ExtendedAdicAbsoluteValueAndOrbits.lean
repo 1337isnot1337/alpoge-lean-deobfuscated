@@ -68,12 +68,12 @@ private theorem closure_to_adic_closure_injective : Function.Injective (closureT
 private theorem root_mem_closure_embedding_range {q : F[X]} (hq : q ≠ 0) {z : AdicAlgebraicClosure w}
     (hz : aeval z q = 0) : z ∈ Set.range (closureToAdicClosure w) := by
   have hs : (q.map (algebraMap F (AlgebraicClosure F))).Splits := IsAlgClosed.splits _
-  have hRoot5 : ((q.map (algebraMap F (AlgebraicClosure F))).map
+  have hMapRoots : ((q.map (algebraMap F (AlgebraicClosure F))).map
       (closureToAdicClosure w).toRingHom).IsRoot z := by
     rw [Polynomial.map_map]
     erw [AlgHom.comp_algebraMap]
     rw [IsRoot.def, eval_map_algebraMap, hz]
-  obtain ⟨y, hy⟩ := hs.mem_range_of_isRoot (Polynomial.map_ne_zero hq) hRoot5
+  obtain ⟨y, hy⟩ := hs.mem_range_of_isRoot (Polynomial.map_ne_zero hq) hMapRoots
   exact ⟨y, hy⟩
 
 private theorem exists_restricted_automorphism (τ : AdicAlgebraicClosure w ≃ₐ[w.adicCompletion F]
@@ -140,7 +140,7 @@ private theorem exists_orbit_product_base_norm (x : AlgebraicClosure F) :
   set P := minpoly K (ι x) with hP
   set q := minpoly F x
   have hq : q ≠ 0 := minpoly.ne_zero (Algebra.IsIntegral.isIntegral x)
-  have hIntegral46 : IsIntegral K (ι x) := Algebra.IsIntegral.isIntegral _
+  have hIntegral : IsIntegral K (ι x) := Algebra.IsIntegral.isIntegral _
   let s := (q.aroots (AlgebraicClosure F)).toFinset.filter (fun y => minpoly K (ι y) = P)
   have hmem : ∀ y, y ∈ s ↔ ∃ σ ∈ adicMinpolyPreservingAut w, σ x = y := by
     intro y
@@ -161,34 +161,34 @@ private theorem exists_orbit_product_base_norm (x : AlgebraicClosure F) :
     simp only [Finset.mem_map, Function.Embedding.coeFn_mk, Multiset.mem_toFinset, mem_aroots]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      have hyAux2 := (Finset.mem_filter.mp hy).2
-      exact ⟨minpoly.ne_zero hIntegral46, by rw [← hyAux2]; exact minpoly.aeval _ _⟩
+      have hRoot := (Finset.mem_filter.mp hy).2
+      exact ⟨minpoly.ne_zero hIntegral, by rw [← hRoot]; exact minpoly.aeval _ _⟩
     · rintro ⟨-, hz⟩
       have hdvd : P ∣ q.map (algebraMap F K) := minpoly.dvd K (ι x) (by
         rw [aeval_map_algebraMap, aeval_algHom_apply, minpoly.aeval, map_zero])
-      have hzEq2 : aeval z q = 0 := by
+      have hqRoot : aeval z q = 0 := by
         rw [← aeval_map_algebraMap K]
         exact aeval_eq_zero_of_dvd_aeval_eq_zero hdvd hz
-      obtain ⟨y, rfl⟩ := root_mem_closure_embedding_range w hq hzEq2
+      obtain ⟨y, rfl⟩ := root_mem_closure_embedding_range w hq hqRoot
       refine ⟨y, ?_, rfl⟩
       simp only [s, Finset.mem_filter, Multiset.mem_toFinset, mem_aroots]
       refine ⟨⟨hq, closure_to_adic_closure_injective w ?_⟩, ?_⟩
-      · rw [← aeval_algHom_apply, hzEq2, map_zero]
-      · exact (minpoly.eq_of_irreducible_of_monic (minpoly.irreducible hIntegral46) hz
-          (minpoly.monic hIntegral46)).symm
+      · rw [← aeval_algHom_apply, hqRoot, map_zero]
+      · exact (minpoly.eq_of_irreducible_of_monic (minpoly.irreducible hIntegral) hz
+          (minpoly.monic hIntegral)).symm
   have hcard : s.card = P.natDegree := by
     rw [← Finset.card_map ⟨ι, closure_to_adic_closure_injective w⟩, hroots,
       ← card_rootSet_eq_natDegree (K := AdicAlgebraicClosure w)
-        (minpoly.irreducible hIntegral46).separable (IsAlgClosed.splits _)]
+        (minpoly.irreducible hIntegral).separable (IsAlgClosed.splits _)]
     simp [rootSet_def, hP]
   obtain ⟨c, hc⟩ := exists_base_element_same_norm w (P.coeff 0)
   refine ⟨s, c, hmem, ?_⟩
-  have imported_bound_spec : ∀ y ∈ s, extendedAdicAbsoluteValue w y = extendedAdicAbsoluteValue w x := fun y hy =>
+  have hAbsConst : ∀ y ∈ s, extendedAdicAbsoluteValue w y = extendedAdicAbsoluteValue w x := fun y hy =>
     abs_eq_of_adic_minpoly_eq w (Finset.mem_filter.mp hy).2
-  rw [extended_abs_eq_base_norm, hc, map_prod, Finset.prod_congr rfl imported_bound_spec, Finset.prod_const, hcard]
+  rw [extended_abs_eq_base_norm, hc, map_prod, Finset.prod_congr rfl hAbsConst, Finset.prod_const, hcard]
   change spectralNorm K (AdicAlgebraicClosure w) (ι x) ^ _ = _
   rw [spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow, one_div,
-    Real.rpow_inv_natCast_pow (norm_nonneg _) (minpoly.natDegree_pos hIntegral46).ne']
+    Real.rpow_inv_natCast_pow (norm_nonneg _) (minpoly.natDegree_pos hIntegral).ne']
 
 theorem exists_extended_adic_abs_and_orbits : DecompositionDataExists := by
   intro F _ _ w

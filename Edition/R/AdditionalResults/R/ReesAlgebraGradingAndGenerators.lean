@@ -29,8 +29,8 @@ theorem mem_rees_component_iff_monomial (I : Ideal R) (n : ℕ) (p : ↥(reesAlg
   constructor
   · rintro ⟨r, hr⟩
     have hp : (p : R[X]).coeff n ∈ I ^ n := (mem_reesAlgebra_iff I _).mp p.2 n
-    have hCoeffBound : (Polynomial.monomial n r : R[X]).coeff n = r := by simp
-    rw [← hr, hCoeffBound] at hp
+    have hCoeffMono : (Polynomial.monomial n r : R[X]).coeff n = r := by simp
+    rw [← hr, hCoeffMono] at hp
     exact ⟨r, hp, hr.symm⟩
   · rintro ⟨r, -, hpr⟩
     exact ⟨r, hpr.symm⟩
@@ -76,14 +76,14 @@ theorem rees_component_iSup_indep (I : Ideal R) : iSupIndep (reesComponent I) :=
   intro p hp hp'
   have hcoeff : ∀ i, i ≠ n → (p : R[X]).coeff i = 0 :=
     (mem_rees_component_iff_coeff_zero I n p).1 hp
-  have hKer : (⨆ (j : ℕ) (_ : j ≠ n), reesComponent I j) ≤
+  have hSupLeKer : (⨆ (j : ℕ) (_ : j ≠ n), reesComponent I j) ≤
       LinearMap.ker ((Polynomial.lcoeff R n).comp ((reesAlgebra I).val.toLinearMap)) := by
     refine iSup_le fun j => iSup_le fun hj => ?_
     intro x hx
     have hx' := (mem_rees_component_iff_coeff_zero I j x).1 hx n (Ne.symm hj)
     simpa [LinearMap.mem_ker, Polynomial.lcoeff_apply] using hx'
   have hpn : (p : R[X]).coeff n = 0 := by
-    have h := hKer hp'
+    have h := hSupLeKer hp'
     simpa [LinearMap.mem_ker, Polynomial.lcoeff_apply] using h
   have hp0 : (p : R[X]) = 0 := by
     ext i
@@ -226,9 +226,9 @@ private theorem succ_monomial_mem_generator_span (I : Ideal R) :
       rw [hxe]
       exact Ideal.mul_mem_right _ _ hy
     · intro s hs t ht hs' ht' x hx
-      have hOff2 : s ∈ I ^ (n + 1 + 1) := by rw [pow_succ]; exact hs
+      have hsMem : s ∈ I ^ (n + 1 + 1) := by rw [pow_succ]; exact hs
       have htm : t ∈ I ^ (n + 1 + 1) := by rw [pow_succ]; exact ht
-      have hxe : x = reesMonomial I (n + 1 + 1) s hOff2
+      have hxe : x = reesMonomial I (n + 1 + 1) s hsMem
           + reesMonomial I (n + 1 + 1) t htm := by
         refine Subtype.ext ?_
         show (x : R[X]) = Polynomial.monomial (n + 1 + 1) s + Polynomial.monomial (n + 1 + 1) t
@@ -244,16 +244,16 @@ theorem rees_irrelevant_le_generator_span (I : Ideal R) :
   have hp1 : p ∈ HomogeneousIdeal.irrelevant (reesComponent I) := hp
   rw [HomogeneousIdeal.mem_irrelevant_iff] at hp1
   have hsum : p = ∑ i ∈ (p : R[X]).support, reesHomogeneousTerm I p i := rees_eq_sum_homogeneous_terms I p
-  have hMapSum : (GradedRing.proj (reesComponent I) 0)
+  have hProjSum2 : (GradedRing.proj (reesComponent I) 0)
         (∑ i ∈ (p : R[X]).support, reesHomogeneousTerm I p i)
       = ∑ i ∈ (p : R[X]).support, (GradedRing.proj (reesComponent I) 0) (reesHomogeneousTerm I p i) :=
     map_sum (GradedRing.proj (reesComponent I) 0) (fun i => reesHomogeneousTerm I p i)
       ((p : R[X]).support)
   have hProjSum : ∑ i ∈ (p : R[X]).support,
       (GradedRing.proj (reesComponent I) 0) (reesHomogeneousTerm I p i) = 0 := by
-    rw [← hMapSum, ← hsum]
+    rw [← hProjSum2, ← hsum]
     exact hp1
-  have hSingle : ∑ i ∈ (p : R[X]).support,
+  have hSumProj : ∑ i ∈ (p : R[X]).support,
       (GradedRing.proj (reesComponent I) 0) (reesHomogeneousTerm I p i)
       = (GradedRing.proj (reesComponent I) 0) (reesHomogeneousTerm I p 0) := by
     refine Finset.sum_eq_single 0 (fun i _ hi => ?_) (fun h0 => ?_)
@@ -266,9 +266,9 @@ theorem rees_irrelevant_le_generator_span (I : Ideal R) :
         show Polynomial.monomial 0 ((p : R[X]).coeff 0) = (0 : R[X])
         rw [hc, map_zero]
       rw [hz, map_zero]
-  have hZero : reesHomogeneousTerm I p 0 = 0 := by
+  have hTermZero : reesHomogeneousTerm I p 0 = 0 := by
     have h1 : (GradedRing.proj (reesComponent I) 0) (reesHomogeneousTerm I p 0) = 0 := by
-      rw [← hSingle]
+      rw [← hSumProj]
       exact hProjSum
     rw [GradedRing.proj_apply,
       DirectSum.decompose_of_mem_same (reesComponent I) (rees_homogeneous_term_mem_component I p 0)] at h1
@@ -276,7 +276,7 @@ theorem rees_irrelevant_le_generator_span (I : Ideal R) :
   rw [hsum]
   refine sum_mem fun i _ => ?_
   rcases Nat.eq_zero_or_pos i with rfl | hi
-  · rw [hZero]
+  · rw [hTermZero]
     exact zero_mem _
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
     exact succ_monomial_mem_generator_span I k ((p : R[X]).coeff (k + 1))
@@ -308,8 +308,8 @@ private theorem exists_monomial_in_generator_adjoin (I : Ideal R) :
       rw [hcoe, hxv, hg, Polynomial.monomial_mul_monomial]
     · rintro u v ⟨x, hx, hxv⟩ ⟨y, hy, hyv⟩
       refine ⟨x + y, add_mem hx hy, ?_⟩
-      have hCoeEq : ((x + y : ↥(reesAlgebra I)) : R[X]) = (x : R[X]) + (y : R[X]) := rfl
-      rw [hCoeEq, hxv, hyv, map_add]
+      have hCoeAdd : ((x + y : ↥(reesAlgebra I)) : R[X]) = (x : R[X]) + (y : R[X]) := rfl
+      rw [hCoeAdd, hxv, hyv, map_add]
 
 theorem adjoin_rees_generators_eq_top (I : Ideal R) :
     Algebra.adjoin R (Set.range (reesGenerator I)) = ⊤ := by
@@ -343,9 +343,9 @@ private theorem exists_succ_monomial_in_generator_span (I : Ideal R) (m : ℕ) (
         * ((reesGenerator I ⟨a, ha⟩ : ↥(reesAlgebra I)) : R[X])
         = Polynomial.monomial (m + 1) (x * ((⟨a, ha⟩ : ↥I) : R))
     rw [coe_rees_monomial, coe_rees_generator, Polynomial.monomial_mul_monomial]
-  · rintro x y ⟨qx, hEvalQ2, hx⟩ ⟨hReductionAux7, hEvalY, hy⟩
-    refine ⟨qx + hReductionAux7, Ideal.add_mem _ hEvalQ2 hEvalY, ?_⟩
-    show ((qx : ↥(reesAlgebra I)) : R[X]) + ((hReductionAux7 : ↥(reesAlgebra I)) : R[X])
+  · rintro x y ⟨qx, hEvalQx, hx⟩ ⟨qy, hEvalY, hy⟩
+    refine ⟨qx + qy, Ideal.add_mem _ hEvalQx hEvalY, ?_⟩
+    show ((qx : ↥(reesAlgebra I)) : R[X]) + ((qy : ↥(reesAlgebra I)) : R[X])
         = Polynomial.monomial (m + 1) (x + y)
     rw [hx, hy, map_add]
 
@@ -354,11 +354,11 @@ theorem rees_monomial_mem_span_of_pos (I : Ideal R) {n : ℕ} (hn : 0 < n) {r : 
     reesMonomial I n r hr ∈ Ideal.span (Set.range (reesGenerator I)) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   obtain ⟨q, hq, hcoe⟩ := exists_succ_monomial_in_generator_span I m r hr
-  have hqBound2 : reesMonomial I (m + 1) r hr = q :=
+  have hEqQ : reesMonomial I (m + 1) r hr = q :=
     Subtype.ext (by
       show Polynomial.monomial (m + 1) r = (q : R[X])
       exact hcoe.symm)
-  rw [hqBound2]
+  rw [hEqQ]
   exact hq
 
 noncomputable def idealToReesDegreeOne (I : Ideal R) (a : ↥I) : ↥(reesComponent I 1) :=

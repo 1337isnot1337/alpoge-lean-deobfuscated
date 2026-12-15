@@ -40,41 +40,37 @@ theorem primePowerGroup_pos (r e : ℕ) (a₀ y m : ℤ) : 0 < primePowerGroup r
   Finset.prod_pos fun l hl =>
     pow_pos (Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hl).1).pos _
 
-theorem leading_divisor_factorization_props (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties)
-    {d : ℕ} {F : MvPolynomial (Fin 2) ℤ}
+theorem leading_divisor_factorization_props (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) {d : ℕ} {F : MvPolynomial (Fin 2) ℤ}
     (hF : F.IsHomogeneous d) (hTop3 : evalBinary F 1 0 ≠ 0) {x y : ℤ} (hy : y ≠ 0) (hxy : IsCoprime x y)
     (hm : evalBinary F x y ≠ 0) :
     leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) * leadingDivisorOfY (evalBinary F 1 0) y (evalBinary F x y) = y.natAbs ∧
       leadingDivisorOfY (evalBinary F 1 0) y (evalBinary F x y) ∣ (evalBinary F 1 0).natAbs ∧
       coprimePartOfValue (evalBinary F 1 0) y (evalBinary F x y) ∣ (evalBinary F x y).natAbs ∧
       (evalBinary F x y).natAbs / coprimePartOfValue (evalBinary F 1 0) y (evalBinary F x y) ∣ (evalBinary F 1 0).natAbs ∧
-      Nat.Coprime (coprimePartOfValue (evalBinary F 1 0) y (evalBinary F x y)) (leadingCofactorOfY
-          (evalBinary F 1 0) y (evalBinary F x y)) :=
+      Nat.Coprime (coprimePartOfValue (evalBinary F 1 0) y (evalBinary F x y)) (leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y)) :=
   hS _ _ _ hTop3 hy hm fun l k hl h1 h2 => hM d F x y l k hF hxy hl h1 h2
 
-theorem primePowerGroup_zero_eq_one (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) {d r :
-    ℕ} {F : MvPolynomial (Fin 2) ℤ}
+theorem primePowerGroup_zero_eq_one (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) {d r : ℕ} {F : MvPolynomial (Fin 2) ℤ}
     (hF : F.IsHomogeneous d) (hTop3 : evalBinary F 1 0 ≠ 0) {x y : ℤ} (hy : y ≠ 0) (hxy : IsCoprime x y)
     (hm : evalBinary F x y ≠ 0) (hr : 1 ≤ r) : primePowerGroup r 0 (evalBinary F 1 0) y (evalBinary F x y) = 1 := by
-  have hPowLeS := (leading_divisor_factorization_props hM hS hF hTop3 hy hxy hm).2.2.1
+  have hSpec := (leading_divisor_factorization_props hM hS hF hTop3 hy hxy hm).2.2.1
   unfold primePowerGroup
   apply Finset.prod_eq_one
   intro l hl
   exfalso
-  obtain ⟨hLamBound2, hLogTwo3⟩ := Finset.mem_filter.1 hl
-  have hLogHeight2 := Nat.prime_of_mem_primeFactors hLamBound2
-  have hLogD : l ∣ (evalBinary F x y).natAbs := (Nat.dvd_of_mem_primeFactors hLamBound2).trans hPowLeS
+  obtain ⟨hlMem, hlProp⟩ := Finset.mem_filter.1 hl
+  have hlPrime := Nat.prime_of_mem_primeFactors hlMem
+  have hlDvd : l ∣ (evalBinary F x y).natAbs := (Nat.dvd_of_mem_primeFactors hlMem).trans hSpec
   have hWitness : 1 ≤ (evalBinary F x y).natAbs.factorization l :=
-    (hLogHeight2.dvd_iff_one_le_factorization (Int.natAbs_ne_zero.2 hm)).1 hLogD
+    (hlPrime.dvd_iff_one_le_factorization (Int.natAbs_ne_zero.2 hm)).1 hlDvd
   have := one_le_groupedExponent hr hWitness
   omega
 
-theorem eval_factor_relation_eq_zero (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) (hT :
-    groupedExponentBounds) (hE : primePowerGroupProperties) {d r : ℕ}
+theorem eval_factor_relation_eq_zero (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) (hT : groupedExponentBounds) (hE : primePowerGroupProperties) {d r : ℕ}
     {F : MvPolynomial (Fin 2) ℤ} (hF : F.IsHomogeneous d) (hTop3 : evalBinary F 1 0 ≠ 0) {x y : ℤ} (hy : 0 < y)
     (hxy : IsCoprime x y) (hm : evalBinary F x y ≠ 0) (hr : 2 ≤ r) (j : FactorRelationIdx (r ^ 2 + 1)) :
     eval (factorSystemPoint r F x y) (factorRelations F (r ^ 2 + 1) j) = 0 := by
-  obtain ⟨hProdBound, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
+  obtain ⟨hDvd48, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
   obtain ⟨hdvd, -⟩ := hE hT r (evalBinary F 1 0) y (evalBinary F x y) hr hm
   have h2 : factorSystemPoint r F x y (Sum.inl 2) = evalBinary F x y := rfl
   rcases j with j | e
@@ -85,9 +81,8 @@ theorem eval_factor_relation_eq_zero (hM : commonPrimePowerDividesLeading) (hS :
       rw [map_sub, eval_X, eval_rename, h2, hc, sub_eq_zero]
       rfl
     · show eval (factorSystemPoint r F x y) (X (Sum.inl 1) - X (Sum.inl 3) * X (Sum.inl 4)) = 0
-      have h : y = (leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) * (leadingDivisorOfY
-          (evalBinary F 1 0) y (evalBinary F x y) : ℤ) := by
-        rw [← Nat.cast_mul, hProdBound, Int.natAbs_of_nonneg hy.le]
+      have h : y = (leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) * (leadingDivisorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) := by
+        rw [← Nat.cast_mul, hDvd48, Int.natAbs_of_nonneg hy.le]
       rw [map_sub, map_mul, eval_X, eval_X, eval_X, sub_eq_zero]
       exact h
   · have hd : (primePowerGroup r e (evalBinary F 1 0) y (evalBinary F x y) : ℤ) ^ (e : ℕ) ∣ evalBinary F x y := by
@@ -101,22 +96,20 @@ theorem eval_factor_relation_eq_zero (hM : commonPrimePowerDividesLeading) (hS :
     show eval (factorSystemPoint r F x y) (X (Sum.inl 2) - X (Sum.inr (e, 0)) ^ (e : ℕ) * X (Sum.inr (e, 1))) = 0
     rw [map_sub, map_mul, map_pow, eval_X, eval_X, eval_X, h0, h1, h2, Int.mul_ediv_cancel' hd, sub_self]
 
-theorem factorSystemPoint_height_le (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) (hT :
-    groupedExponentBounds) (hE : primePowerGroupProperties) {d r : ℕ}
+theorem factorSystemPoint_height_le (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) (hT : groupedExponentBounds) (hE : primePowerGroupProperties) {d r : ℕ}
     {F : MvPolynomial (Fin 2) ℤ} (hF : F.IsHomogeneous d) (hTop3 : evalBinary F 1 0 ≠ 0) {x y : ℤ} (hy : 0 < y)
-    (hxy : IsCoprime x y) (hm : evalBinary F x y ≠ 0) (hr : 2 ≤ r) {B : ℝ} (hxB : integerLogHeight x ≤ B) (hyMem : integerLogHeight y ≤ B)
-    (hBLe3 : integerLogHeight (evalBinary F x y) ≤ B) (l : FactorSystemVar (r ^ 2 + 1)) : integerLogHeight
-        (factorSystemPoint r F x y l) ≤ B := by
-  obtain ⟨hProdBound, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
+    (hxy : IsCoprime x y) (hm : evalBinary F x y ≠ 0) (hr : 2 ≤ r) {B : ℝ} (hxB : integerLogHeight x ≤ B) (hyB3 : integerLogHeight y ≤ B)
+    (hValueHeight : integerLogHeight (evalBinary F x y) ≤ B) (l : FactorSystemVar (r ^ 2 + 1)) : integerLogHeight (factorSystemPoint r F x y l) ≤ B := by
+  obtain ⟨hDvd48, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
   obtain ⟨hdvd, -⟩ := hE hT r (evalBinary F 1 0) y (evalBinary F x y) hr hm
   have hB0 : 0 ≤ B := le_trans (Real.log_nonneg (le_max_left _ _)) hxB
   rcases l with i | ⟨e, b⟩
   · fin_cases i
     · exact hxB
-    · exact hyMem
-    · exact hBLe3
-    · exact (integerLogHeight_le_of_dvd hy.ne' (Dvd.intro _ hProdBound)).trans hyMem
-    · exact (integerLogHeight_le_of_dvd hy.ne' (Dvd.intro_left _ hProdBound)).trans hyMem
+    · exact hyB3
+    · exact hValueHeight
+    · exact (integerLogHeight_le_of_dvd hy.ne' (Dvd.intro _ hDvd48)).trans hyB3
+    · exact (integerLogHeight_le_of_dvd hy.ne' (Dvd.intro_left _ hDvd48)).trans hyB3
   · obtain rfl | rfl : b = 0 ∨ b = 1 := by fin_cases b <;> simp
     · have h0 : factorSystemPoint r F x y (Sum.inr (e, 0)) = (primePowerGroup r e (evalBinary F 1 0) y (evalBinary F x y) : ℤ) := by
         simp [factorSystemPoint]
@@ -124,45 +117,42 @@ theorem factorSystemPoint_height_le (hM : commonPrimePowerDividesLeading) (hS : 
       rcases Nat.eq_zero_or_pos (e : ℕ) with he | he
       · rw [he, primePowerGroup_zero_eq_one hM hS hF hTop3    hy.ne' hxy hm (by omega)]
         simpa [integerLogHeight] using hB0
-      · exact (integerLogHeight_le_of_dvd hm ((dvd_pow_self    _ he.ne').trans (hdvd e))).trans hBLe3
+      · exact (integerLogHeight_le_of_dvd hm ((dvd_pow_self    _ he.ne').trans (hdvd e))).trans hValueHeight
     · have h1 : factorSystemPoint r F x y (Sum.inr (e, 1)) =
           evalBinary F x y / (primePowerGroup r e (evalBinary F 1 0) y (evalBinary F x y) : ℤ) ^ (e : ℕ) := by
         simp [factorSystemPoint]
       rw [h1]
-      exact (integerLogHeight_mono_abs (Int.abs_ediv_le_abs   _ _)).trans hBLe3
+      exact (integerLogHeight_mono_abs (Int.abs_ediv_le_abs   _ _)).trans hValueHeight
 
-theorem factor_constraint_eval_pos (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) {d r :
-    ℕ} {F : MvPolynomial (Fin 2) ℤ}
+theorem factor_constraint_eval_pos (hM : commonPrimePowerDividesLeading) (hS : factorSplittingProperties) {d r : ℕ} {F : MvPolynomial (Fin 2) ℤ}
     (hF : F.IsHomogeneous d) (hTop3 : evalBinary F 1 0 ≠ 0) {x y : ℤ} (hx : 0 < x) (hy : 0 < y) (hxy : IsCoprime x y)
     (hm : evalBinary F x y ≠ 0) (j : ℕ) (f : FactorConstraintIdx (r ^ 2 + 1)) :
     0 < eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) j f) := by
-  obtain ⟨hProdBound, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
+  obtain ⟨hDvd48, -⟩ := leading_divisor_factorization_props hM hS hF hTop3 hy.ne' hxy hm
   have hu0 : 0 < leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) := Nat.pos_of_ne_zero fun h0 => by
-    rw [h0, zero_mul] at hProdBound
-    exact (Int.natAbs_pos.2 hy.ne').ne hProdBound
+    rw [h0, zero_mul] at hDvd48
+    exact (Int.natAbs_pos.2 hy.ne').ne hDvd48
   rcases j with _ | j <;> rcases f with i | e
   · fin_cases i <;> simp [factorConstraintPolynomials, factorSystemPoint, hu0]
   · simp [factorConstraintPolynomials, factorSystemPoint, primePowerGroup_pos]
   · fin_cases i <;> simp [factorConstraintPolynomials, factorSystemPoint, hx, hy]
   · simp [factorConstraintPolynomials]
 
-theorem factor_constraint_evals_coprime (hS : factorSplittingProperties) (hT : groupedExponentBounds) (hE :
-    primePowerGroupProperties) {r : ℕ}
+theorem factor_constraint_evals_coprime (hS : factorSplittingProperties) (hT : groupedExponentBounds) (hE : primePowerGroupProperties) {r : ℕ}
     {F : MvPolynomial (Fin 2) ℤ} {x y : ℤ} (hxy : IsCoprime x y) (hm : evalBinary F x y ≠ 0) (hr : 2 ≤ r) (j : ℕ) :
     Pairwise fun f f' : FactorConstraintIdx (r ^ 2 + 1) =>
       IsCoprime (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) j f))
         (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) j f')) := by
-  obtain ⟨-, hExpMul, hENonneg⟩ := hE hT r (evalBinary F 1 0) y (evalBinary F x y) hr hm
+  obtain ⟨-, hEFirst, hESecond⟩ := hE hT r (evalBinary F 1 0) y (evalBinary F x y) hr hm
   intro f f' hff
   rcases j with _ | j <;> rcases f with i | e <;> rcases f' with i' | e'
-  · fin_cases i <;> fin_cases i' <;> simp [factorConstraintPolynomials, factorSystemPoint, isCoprime_one_left,
-      isCoprime_one_right] at hff ⊢
+  · fin_cases i <;> fin_cases i' <;> simp [factorConstraintPolynomials, factorSystemPoint, isCoprime_one_left, isCoprime_one_right] at hff ⊢
   · fin_cases i <;> simp [factorConstraintPolynomials, factorSystemPoint, isCoprime_one_left]
-    exact (hENonneg e').symm
+    exact (hESecond e').symm
   · fin_cases i' <;> simp [factorConstraintPolynomials, factorSystemPoint, isCoprime_one_right]
-    exact hENonneg e
+    exact hESecond e
   · simp [factorConstraintPolynomials, factorSystemPoint]
-    exact hExpMul _ _ fun h => hff (congrArg Sum.inr (Fin.ext h))
+    exact hEFirst _ _ fun h => hff (congrArg Sum.inr (Fin.ext h))
   · fin_cases i <;> fin_cases i' <;> simp [factorConstraintPolynomials, factorSystemPoint] at hff ⊢
     · exact hxy
     · exact hxy.symm

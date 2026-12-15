@@ -100,11 +100,11 @@ theorem gramSchmidt_ratio_bound : gramSchmidtRatioBound := by
       · intro l hl; simp only [Finset.mem_range] at hl; omega
       · intro l hl; simp only [Finset.mem_Icc] at hl; omega
       · intro l _; rfl
-    have e3 : ∑ l ∈ Finset.range (m + 1), w l = ∑ l ∈ Finset.range (m + 1),
+    have hSumWEq : ∑ l ∈ Finset.range (m + 1), w l = ∑ l ∈ Finset.range (m + 1),
         x ((j : ℕ) - l) - (m + 1) * x j := by
       simp [hw, Finset.sum_sub_distrib]
     have hWMEq : w m = x ((j : ℕ) - m) - x j := rfl
-    rw [e3, e2, hWMEq]
+    rw [hSumWEq, e2, hWMEq]
     push_cast at hk
     nlinarith
   have h0 : w 0 ≤ 0 := by simp [hw]
@@ -185,31 +185,31 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
     obtain ⟨a, b, rfl, ha, hb⟩ : ∃ a b, d = a + b ∧ a ≤ 2 ^ k ∧ b ≤ 2 ^ k := by
       rw [pow_succ] at hd
       exact ⟨(d + 1) / 2, d / 2, by omega, by omega, by omega⟩
-    obtain ⟨A, hADef⟩ : ∃ A : Matrix (Fin a) (Fin a) ℝ, A =
+    obtain ⟨A, hAEq⟩ : ∃ A : Matrix (Fin a) (Fin a) ℝ, A =
         N.submatrix (Fin.castAdd b) (Fin.castAdd b) := ⟨_, rfl⟩
-    obtain ⟨B, hBDef⟩ : ∃ B : Matrix (Fin b) (Fin b) ℝ, B =
+    obtain ⟨B, hBEq⟩ : ∃ B : Matrix (Fin b) (Fin b) ℝ, B =
         N.submatrix (Fin.natAdd a) (Fin.natAdd a) := ⟨_, rfl⟩
     obtain ⟨C, hCEq⟩ : ∃ C : Matrix (Fin b) (Fin a) ℝ, C =
         N.submatrix (Fin.natAdd a) (Fin.castAdd b) := ⟨_, rfl⟩
     have hA : isLowerUnitriangular A := by
-      subst hADef
+      subst hAEq
       exact ⟨fun i => hN.1 _, fun i j hij =>
           hN.2 _ _ (by rw [Fin.lt_def] at hij ⊢; simpa using hij)⟩
     have hB : isLowerUnitriangular B := by
-      subst hBDef
+      subst hBEq
       exact ⟨fun i => hN.1 _, fun i j hij =>
           hN.2 _ _ (by rw [Fin.lt_def] at hij ⊢; simpa using hij)⟩
     have hBlocks : N = (fromBlocks A 0 C B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
       have h : fromBlocks A 0 C B = N.submatrix finSumFinEquiv finSumFinEquiv := by
         ext (p | p) (q | q)
-        · simp [hADef]
+        · simp [hAEq]
         · have := p.isLt
           simp only [fromBlocks_apply₁₂, Matrix.zero_apply, submatrix_apply,
               finSumFinEquiv_apply_left,
             finSumFinEquiv_apply_right]
           exact (hN.2 _ _ (by rw [Fin.lt_def]; simp; omega)).symm
         · simp [hCEq]
-        · simp [hBDef]
+        · simp [hBEq]
       rw [h, submatrix_submatrix]
       simp
     obtain ⟨U₁, hU₁, hT₁⟩ := ih a ha A hA
@@ -227,7 +227,7 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
         det_eq_one_of_lower_unitriangular hB]
       simp
     obtain ⟨Y, hYEq⟩ : ∃ Y, Y = U₂.map (Int.cast : ℤ → ℝ) * C * T₁⁻¹ := ⟨_, rfl⟩
-    obtain ⟨W, hCast2⟩ : ∃ W : Matrix (Fin b) (Fin a) ℤ, W = Matrix.of fun i j => round (-Y i j) :=
+    obtain ⟨W, hWRound⟩ : ∃ W : Matrix (Fin b) (Fin a) ℤ, W = Matrix.of fun i j => round (-Y i j) :=
         ⟨_, rfl⟩
     obtain ⟨Z, hZEq⟩ : ∃ Z, Z = W.map (Int.cast : ℤ → ℝ) + Y := ⟨_, rfl⟩
     have hZBound : ∀ i j, |Z i j| ≤ 1 := by
@@ -235,23 +235,23 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
       have h := abs_sub_round (-Y i j)
       rw [abs_sub_comm] at h
       have h' : Z i j = (round (-Y i j) : ℝ) - -Y i j := by
-        simp [hZEq, hCast2]
+        simp [hZEq, hWRound]
       rw [h']
       linarith
-    obtain ⟨V, hVDef⟩ : ∃ V : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℤ, V =
+    obtain ⟨V, hVEq⟩ : ∃ V : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℤ, V =
         fromBlocks U₁ 0 (W * U₁) U₂ :=
       ⟨_, rfl⟩
     have hWU : (W * U₁).map (Int.cast : ℤ → ℝ) =
         W.map (Int.cast : ℤ → ℝ) * U₁.map (Int.cast : ℤ → ℝ) := by
       ext i j
       simp [Matrix.mul_apply]
-    have hNonvanishing : W.map (Int.cast : ℤ → ℝ) * U₁.map (Int.cast : ℤ → ℝ) * A + U₂.map
+    have hMatrixSum : W.map (Int.cast : ℤ → ℝ) * U₁.map (Int.cast : ℤ → ℝ) * A + U₂.map
         (Int.cast : ℤ → ℝ) * C = Z * T₁ := by
       rw [hZEq, Matrix.add_mul, hYEq, Matrix.mul_assoc (U₂.map Int.cast * C),
           nonsing_inv_mul _ hT1Unit,
         Matrix.mul_one, hT1Eq, Matrix.mul_assoc]
     have hT : V.map (Int.cast : ℤ → ℝ) * fromBlocks A 0 C B = fromBlocks T₁ 0 (Z * T₁) T₂ := by
-      rw [hVDef, fromBlocks_map, hWU, fromBlocks_multiply, hNonvanishing, hT1Eq, hT2Eq]
+      rw [hVEq, fromBlocks_map, hWU, fromBlocks_multiply, hMatrixSum, hT1Eq, hT2Eq]
       simp
     obtain ⟨X, hXEq⟩ : ∃ X, X = fromBlocks T₁⁻¹ 0 (-(T₂⁻¹ * Z)) T₂⁻¹ := ⟨_, rfl⟩
     have hX : X * fromBlocks T₁ 0 (Z * T₁) T₂ = 1 := by
@@ -265,14 +265,14 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
         (Fintype.card (Fin c) : ℝ) * (1 * (c : ℝ) ^ k) ≤ ((a + b : ℕ) : ℝ) ^ (k + 1)) := by
       intro c hc
       have hc' : (c : ℝ) ≤ ((a + b : ℕ) : ℝ) := by exact_mod_cast hc
-      have hPowBound8 : (c : ℝ) ^ (k + 1) ≤ ((a + b : ℕ) : ℝ) ^ (k + 1) :=
+      have hPowCLe : (c : ℝ) ^ (k + 1) ≤ ((a + b : ℕ) : ℝ) ^ (k + 1) :=
           pow_le_pow_left₀ (by positivity) hc' _
       refine ⟨(pow_le_pow_left₀ (by positivity) hc' k).trans
           (pow_le_pow_right₀ hOneLeSum (Nat.le_succ k)), ?_, ?_⟩
       · rw [Fintype.card_fin, mul_one, ← pow_succ']
-        exact hPowBound8
+        exact hPowCLe
       · rw [Fintype.card_fin, one_mul, ← pow_succ']
-        exact hPowBound8
+        exact hPowCLe
     obtain ⟨hla, hAFirst, hAThird⟩ := hle a (Nat.le_add_right a b)
     obtain ⟨hlb, hBFirst, hBThird⟩ := hle b (Nat.le_add_left b a)
     have hbound : ∀ x y, |fromBlocks T₁ 0 (Z * T₁) T₂ x y| ≤ ((a + b : ℕ) : ℝ) ^ (k + 1) ∧
@@ -287,17 +287,17 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
     refine ⟨V.submatrix finSumFinEquiv.symm finSumFinEquiv.symm, ?_, fun i j => ?_⟩
     · have hdiag : ∀ x, V x x = 1 := by
         rintro (p | p)
-        · simp [hVDef, hU₁.1 p]
-        · simp [hVDef, hU₂.1 p]
+        · simp [hVEq, hU₁.1 p]
+        · simp [hVEq, hU₂.1 p]
       have hLowerTri : ∀ x y, finSumFinEquiv x < finSumFinEquiv y → V x y = 0 := by
         rintro (p | p) (q | q) h <;> simp only [finSumFinEquiv_apply_left,
             finSumFinEquiv_apply_right,
           Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd] at h
-        · simp [hVDef, hU₁.2 p q (Fin.lt_def.mpr h)]
-        · simp [hVDef]
+        · simp [hVEq, hU₁.2 p q (Fin.lt_def.mpr h)]
+        · simp [hVEq]
         · have := q.isLt
           omega
-        · simp [hVDef, hU₂.2 p q (Fin.lt_def.mpr (by omega))]
+        · simp [hVEq, hU₂.2 p q (Fin.lt_def.mpr (by omega))]
       refine ⟨fun i => hdiag _, fun i j hij => hLowerTri _ _ (by simpa using hij)⟩
     · rw [← submatrix_map, hBlocks, submatrix_mul_equiv, hT, inv_submatrix_equiv,
           inv_eq_left_inv hX]

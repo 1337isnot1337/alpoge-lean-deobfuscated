@@ -65,16 +65,16 @@ theorem residue_field_transport : AuxiliaryChartInput := by
   let D : Field.FrobeniusPointReduction F K g :=
     ⟨w, O.toSubring, V, κ', L', ρ', φ, fun a => ⟨hO a, hV a⟩, hs', hc', ⟨hF, hg'⟩, hn', hd'⟩
   have hon := hb.surjective_to_field F K g D
-  have hKer : RingHom.ker ρ' = RingHom.ker ρ := by
+  have hKerEq : RingHom.ker ρ' = RingHom.ker ρ := by
     rw [IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ρ' hs'),
       IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ρ hs)]
   let e : L' ≃+* L := ((RingHom.quotientKerEquivOfSurjective hs').symm.trans
-    (Ideal.quotEquivOfEq hKer)).trans (RingHom.quotientKerEquivOfSurjective hs)
+    (Ideal.quotEquivOfEq hKerEq)).trans (RingHom.quotientKerEquivOfSurjective hs)
   have he : ∀ v, e (ρ' v) = ρ v := by
     intro v
     simp only [e, RingEquiv.trans_apply, RingHom.quotientKerEquivOfSurjective_symm_apply,
       Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
-  have exists_integer_log_deriv_relation : ∀ v, e.symm (ρ v) = ρ' v := fun v => by rw [← he, RingEquiv.symm_apply_apply]
+  have hSymmRho : ∀ v, e.symm (ρ v) = ρ' v := fun v => by rw [← he, RingEquiv.symm_apply_apply]
   have h1 : ∀ c, e (algebraMap κ' L' c) ∈ (algebraMap κ L).range := by
     intro c
     obtain ⟨v, hWitness, hv'⟩ := (Set.ext_iff.mp hc' (algebraMap κ' L' c)).mpr ⟨c, rfl⟩
@@ -85,13 +85,13 @@ theorem residue_field_transport : AuxiliaryChartInput := by
   have h2 : ∀ c, e.symm (algebraMap κ L c) ∈ (algebraMap κ' L').range := by
     intro c
     obtain ⟨v, hWitness, hv'⟩ := (Set.ext_iff.mp hc (algebraMap κ L c)).mpr ⟨c, rfl⟩
-    rw [← hv', exists_integer_log_deriv_relation]
+    rw [← hv', hSymmRho]
     have hm : ρ' v ∈ ρ' '' {f | f.1 ∈ (algebraMap F K).range} := ⟨v, hWitness, rfl⟩
     rw [hc'] at hm
     exact hm
   refine ⟨fun halg => (hg'.2 (ρ' φ) hn').1 ?_, ?_⟩
   · have := residue_field_transport.isAlgebraic_map_ringEquiv e.symm h2 (ρ φ) halg
-    rwa [exists_integer_log_deriv_relation] at this
+    rwa [hSymmRho] at this
   · ext y
     constructor
     · rintro ⟨f, hf, rfl⟩
@@ -99,7 +99,7 @@ theorem residue_field_transport : AuxiliaryChartInput := by
       rwa [he, he] at this
     · intro hy
       have := residue_field_transport.is_integral_adjoin_map_of_equiv e.symm h2 (ρ φ) y hy
-      rw [exists_integer_log_deriv_relation] at this
+      rw [hSymmRho] at this
       obtain ⟨f, hf, hf'⟩ := (hon (e.symm y)).mp this
       exact ⟨f, hf, by rw [← he, hf', RingEquiv.apply_symm_apply]⟩
 

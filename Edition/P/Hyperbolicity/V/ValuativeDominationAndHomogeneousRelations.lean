@@ -76,22 +76,22 @@ theorem Dominates2.exists_homogeneous_monic_relation2 {g : κ → K} {f : K} (hf
       simp only [x, ← map_mul, ← mul_assoc, ← ha]
     rw [hxa]
     exact V.1.mul_mem _ _ ha' hg
-  have hClosed4 : Subring.closure s ≤ φ.range := by
+  have hClosureLe : Subring.closure s ≤ φ.range := by
     rw [Subring.closure_le]
     rintro _ (⟨j, rfl⟩ | ⟨a, rfl⟩)
     · exact ⟨MvPolynomial.X j, by simp [φ, HomogeneousRelations.subst]⟩
     · exact ⟨MvPolynomial.C a, by simp [φ, HomogeneousRelations.subst]⟩
-  obtain ⟨p, hpPow, hp⟩ : IsIntegral (Subring.closure s) x := hx
-  choose Q hQ using fun r => hClosed4 (p.coeff r).2
+  obtain ⟨p, hpMonic, hp⟩ : IsIntegral (Subring.closure s) x := hx
+  choose Q hQ using fun r => hClosureLe (p.coeff r).2
   set d := p.natDegree with hd
   refine ⟨d, fun r => homogeneousComponent (d - r) (Q r), ?_, fun r => homogeneousComponent_isHomogeneous _ _, ?_⟩
   · refine Nat.pos_of_ne_zero fun h0 => ?_
-    rw [(Polynomial.Monic.natDegree_eq_zero hpPow).1 h0, Polynomial.eval₂_one] at hp
+    rw [(Polynomial.Monic.natDegree_eq_zero hpMonic).1 h0, Polynomial.eval₂_one] at hp
     exact one_ne_zero hp
   · have key : (Polynomial.C f * Polynomial.X) ^ d + ∑ r ∈ Finset.range d,
         HomogeneousRelations.subst g (Q r) * (Polynomial.C f * Polynomial.X) ^ r = 0 := by
       apply hι
-      rw [Polynomial.Monic.as_sum hpPow] at hp
+      rw [Polynomial.Monic.as_sum hpMonic] at hp
       simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
         Polynomial.eval₂_C] at hp
       rw [map_zero, map_add, map_sum, ← hp, map_pow]
@@ -132,8 +132,8 @@ theorem Dominates2.of_monic_homogeneous_relation [Finite κ] [Nonempty κ] {g : 
   intro O hO
   obtain ⟨j, hj⟩ := Finite.exists_max fun i => O.valuation (g i)
   refine ⟨j, not_lt.1 fun hlt => ?_⟩
-  have hfNeZero2 : O.valuation f ≠ 0 := (lt_of_le_of_lt zero_le hlt).ne'
-  have hPointwise : ∀ r ∈ Finset.range d, O.valuation (aeval g (H r) * f ^ r) < O.valuation f ^ d := by
+  have hValNe : O.valuation f ≠ 0 := (lt_of_le_of_lt zero_le hlt).ne'
+  have hTermLt : ∀ r ∈ Finset.range d, O.valuation (aeval g (H r) * f ^ r) < O.valuation f ^ d := by
     intro r hr
     rw [Finset.mem_range] at hr
     rw [map_mul, map_pow]
@@ -142,13 +142,13 @@ theorem Dominates2.of_monic_homogeneous_relation [Finite κ] [Nonempty κ] {g : 
           gcongr
           exact HomogeneousRelations.valuation_aeval_homogeneous_le O hO hj (hH r hr)
       _ < O.valuation f ^ (d - r) * O.valuation f ^ r := by
-          refine mul_lt_mul_of_pos_right ?_ (pow_pos (zero_lt_iff.2 hfNeZero2) r)
+          refine mul_lt_mul_of_pos_right ?_ (pow_pos (zero_lt_iff.2 hValNe) r)
           exact pow_lt_pow_left₀ hlt zero_le (Nat.sub_ne_zero_of_lt hr)
       _ = O.valuation f ^ d := by rw [← pow_add, Nat.sub_add_cancel hr.le]
   have hsum : O.valuation (∑ r ∈ Finset.range d, aeval g (H r) * f ^ r) < O.valuation (f ^ d) := by
-    rw [map_pow]; exact Valuation.map_sum_lt O.valuation (pow_ne_zero d hfNeZero2) hPointwise
+    rw [map_pow]; exact Valuation.map_sum_lt O.valuation (pow_ne_zero d hValNe) hTermLt
   have := Valuation.map_add_eq_of_lt_left O.valuation hsum
   rw [h, map_zero, map_pow] at this
-  exact pow_ne_zero d hfNeZero2 this.symm
+  exact pow_ne_zero d hValNe this.symm
 
 end ArithmeticCore.Hyperbolic2

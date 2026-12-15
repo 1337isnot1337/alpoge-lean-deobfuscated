@@ -81,9 +81,9 @@ theorem mem_of_regular_coeff (hNormalCrossing : ExistsMaximalLogJacobian) (hWedg
     | mul x y _ _ hx hy => exact hx.mul hy
   let T : Finset K := Finset.univ.image fun q : Fin t × Fin m × Fin p => z q.1 q.2.1 q.2.2
   obtain ⟨u, D, hUProp, hDProp, -, hbound⟩ := hNormalCrossing k K O E p τ' T hk hτ'
-  have hDelta10 : ∀ a i, D a (τ i) = if a = i then 1 else 0 := hDProp
+  have hDDelta : ∀ a i, D a (τ i) = if a = i then 1 else 0 := hDProp
   have hDE : ∀ a, ∀ y ∈ E, D a y ∈ E := fun a y hy => derivation_mem_adjoin_of_generators4 τ (D a) (fun i => by
-    rw [hDelta10]; split_ifs
+    rw [hDDelta]; split_ifs
     · exact one_mem _
     · exact zero_mem _) hy
   have hDetValLe : O.valuation (logJacobian4 D u) ≤ 1 := by
@@ -111,7 +111,7 @@ theorem mem_of_regular_coeff (hNormalCrossing : ExistsMaximalLogJacobian) (hWedg
   have hL : ev (power2 k m τ g) = g := by
     have h1 : (Matrix.of fun a i => D a (τ i)) = 1 := by
       ext a i
-      simp [hDelta10, Matrix.one_apply]
+      simp [hDDelta, Matrix.one_apply]
     simp only [power2, map_smul, hEv, smul_eq_mul, h1, Matrix.det_one, Finset.prod_const_one, mul_one]
   have key := congrArg ev hω
   rw [hL, map_sum] at key

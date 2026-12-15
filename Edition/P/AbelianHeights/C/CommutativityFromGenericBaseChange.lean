@@ -38,9 +38,9 @@ lemma ext {S W : Scheme.{0}} {X Y : Over S} [IsSeparated Y.hom] (u v : X ⟶ Y) 
   let l := equalizer.lift j' (by ext; exact h)
   have hl : l.left ≫ (equalizer.ι u v).left = j := by
     rw [← Over.comp_left, equalizer.lift_ι]; rfl
-  have hKer : (equalizer.ι u v).left.ker = ⊥ :=
+  have hKerBot : (equalizer.ι u v).left.ker = ⊥ :=
     le_bot_iff.mp ((Scheme.Hom.le_ker_comp l.left _).trans (by rw [hl, j.ker_eq_bot]))
-  have := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hKer
+  have := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hKerBot
   have : IsIso ((Over.forget S).map (equalizer.ι u v)) := this
   have : IsIso (equalizer.ι u v) := isIso_of_reflects_iso _ (Over.forget S)
   rw [← cancel_epi (equalizer.ι u v)]
@@ -100,19 +100,19 @@ theorem model_commutative_of_generic_fiber : CommutativityReduction := by
     have := GenericFiberCommutativity.flat_self_tensor_of_smooth G
     refine GenericFiberCommutativity.ext _ _ (pullback.fst (MonoidalCategory.tensorObj G G).hom f) ?_
     rw [← hfst, ← hfst, hF]
-  · have hPowBound8 : F.map (𝟙 G ^ n) = (𝟙 H ^ n : H ⟶ H) := GenericFiberCommutativity.monoidal_map_id_pow F G n
+  · have hMapPow : F.map (𝟙 G ^ n) = (𝟙 H ^ n : H ⟶ H) := GenericFiberCommutativity.monoidal_map_id_pow F G n
     have hk : (φ.hom.hom : A.toOver ⟶ H) ≫ F.map (𝟙 G ^ n) = (𝟙 A.toOver ^ n) ≫ φ.hom.hom := by
       have h3 := MonObj.comp_pow (𝟙 H) n (φ.hom.hom : A.toOver ⟶ H)
       have h4 := MonObj.pow_comp (𝟙 A.toOver) n (φ.hom.hom : A.toOver ⟶ H)
       rw [Category.comp_id] at h3
       rw [Category.id_comp] at h4
-      rw [hPowBound8]
+      rw [hMapPow]
       exact h3.trans h4.symm
     have h5 : φ.hom.hom.left ≫ (F.map (𝟙 G ^ n)).left = (𝟙 A.toOver ^ n).left ≫ φ.hom.hom.left := by
       exact congrArg Over.Hom.left hk
-    have h6 := hfst (𝟙 G ^ n)
+    have hFstPow := hfst (𝟙 G ^ n)
     rw [← hφ]
-    exact (Category.assoc _ _ _).trans ((congrArg (φ.hom.hom.left ≫ ·) h6.symm).trans
+    exact (Category.assoc _ _ _).trans ((congrArg (φ.hom.hom.left ≫ ·) hFstPow.symm).trans
       (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ pullback.fst G.hom f) h5)).trans
         (Category.assoc _ _ _)))
 

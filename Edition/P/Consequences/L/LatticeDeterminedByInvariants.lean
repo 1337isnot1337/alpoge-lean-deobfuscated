@@ -57,9 +57,9 @@ private lemma G_eq_of_invariants_eq (L M : PeriodPair) (h₂ : L.g₂ = M.g₂) 
 private lemma weierstrassP_eq_of_invariants_eq (L M : PeriodPair) (h₂ : L.g₂ = M.g₂) (h₃ : L.g₃ = M.g₃) :
     ∀ z, z ∉ L.lattice → z ∉ M.lattice → L.weierstrassP z = M.weierstrassP z := by
   have hG := G_eq_of_invariants_eq L M h₂ h₃
-  have hLAux2 := L.hasFPowerSeriesAt_weierstrassPExcept 0
+  have hLSeries := L.hasFPowerSeriesAt_weierstrassPExcept 0
   have hMs := M.hasFPowerSeriesAt_weierstrassPExcept 0
-  have hSeriesSpec : (FormalMultilinearSeries.ofScalars ℂ fun i : ℕ ↦
+  have hSeriesEq : (FormalMultilinearSeries.ofScalars ℂ fun i : ℕ ↦
         if i = 0 then L.weierstrassPExcept 0 0 else (i + 1) * L.sumInvPow 0 (i + 2)) =
       (FormalMultilinearSeries.ofScalars ℂ fun i : ℕ ↦
         if i = 0 then M.weierstrassPExcept 0 0 else (i + 1) * M.sumInvPow 0 (i + 2)) := by
@@ -68,9 +68,9 @@ private lemma weierstrassP_eq_of_invariants_eq (L M : PeriodPair) (h₂ : L.g₂
     split_ifs with hi
     · simp
     · rw [PeriodPair.sumInvPow_zero, PeriodPair.sumInvPow_zero, hG _ (by omega)]
-  rw [hSeriesSpec] at hLAux2
-  have hRealization : L.weierstrassPExcept 0 =ᶠ[𝓝 0] M.weierstrassPExcept 0 := by
-    have h := hLAux2.sub hMs
+  rw [hSeriesEq] at hLSeries
+  have hEventuallyEq : L.weierstrassPExcept 0 =ᶠ[𝓝 0] M.weierstrassPExcept 0 := by
+    have h := hLSeries.sub hMs
     rw [sub_self] at h
     filter_upwards [h.eventually_eq_zero] with z hz
     simpa [sub_eq_zero] using hz
@@ -86,13 +86,13 @@ private lemma weierstrassP_eq_of_invariants_eq (L M : PeriodPair) (h₂ : L.g₂
     (M.analyticOnNhd_weierstrassPExcept 0).mono
       (Set.compl_subset_compl.mpr Set.subset_union_right)
   have h0 : (0 : ℂ) ∈ U := by simp [hUDef2]
-  have heq := hf.eqOn_of_preconnected_of_eventuallyEq hg hU h0 hRealization
-  intro z hLevel hzM
-  have hzMem : z ∈ U := by
+  have heq := hf.eqOn_of_preconnected_of_eventuallyEq hg hU h0 hEventuallyEq
+  intro z hFirstExcluded hSecondExcluded
+  have hzU : z ∈ U := by
     simp only [hUDef2, Set.mem_compl_iff, Set.mem_union, Set.mem_sdiff, SetLike.mem_coe, not_or,
       not_and]
-    exact ⟨fun h => absurd h hLevel, fun h => absurd h hzM⟩
-  have h := heq hzMem
+    exact ⟨fun h => absurd h hFirstExcluded, fun h => absurd h hSecondExcluded⟩
+  have h := heq hzU
   rw [L.weierstrassPExcept_def ⟨0, zero_mem _⟩, M.weierstrassPExcept_def ⟨0, zero_mem _⟩] at h
   exact add_right_cancel h
 
@@ -113,11 +113,11 @@ private lemma lattice_le_of_invariants_eq2 (L M : PeriodPair) (h₂ : L.g₂ = M
   obtain ⟨z, hz⟩ := (Set.Countable.dense_compl ℂ hBc).nonempty
   simp only [hB, hS, Set.mem_compl_iff, Set.mem_union, Set.mem_preimage, SetLike.mem_coe,
     not_or] at hz
-  obtain ⟨⟨⟨hLevel, hzM⟩, hzLeft, hzRight⟩, h2⟩ := hz
+  obtain ⟨⟨⟨hFirstExcluded, hSecondExcluded⟩, hzLeft, hzRight⟩, h2⟩ := hz
   have h1 : L.weierstrassP (z + ω) = L.weierstrassP z := by
-    rw [hP (z + ω) hzLeft hzRight, hP z hLevel hzM]
+    rw [hP (z + ω) hzLeft hzRight, hP z hFirstExcluded hSecondExcluded]
     exact M.weierstrassP_add_coe z ⟨ω, hω⟩
-  rcases (weierstrassP_surjective_and_fibers L).2 (z + ω) hzLeft z hLevel h1 with h | h
+  rcases (weierstrassP_surjective_and_fibers L).2 (z + ω) hzLeft z hFirstExcluded h1 with h | h
   · simpa using h
   · exact absurd (by convert h using 1; ring) h2
 
@@ -139,11 +139,11 @@ theorem invariants_eq_of_lattice_eq2 (L M : PeriodPair) (h : L.lattice = M.latti
 theorem exists_scaled_periodPair (L : PeriodPair) (c : ℂ) (hc : c ≠ 0) :
     ∃ M : PeriodPair, (∀ z, z ∈ M.lattice ↔ c⁻¹ * z ∈ L.lattice) ∧ M.g₂ * c ^ 4 = L.g₂ ∧
       M.g₃ * c ^ 6 = L.g₃ ∧ ∀ z, M.weierstrassP (c * z) * c ^ 2 = L.weierstrassP z := by
-  have hKer : LinearMap.ker (LinearMap.mulLeft ℝ c : ℂ →ₗ[ℝ] ℂ) = ⊥ := by
+  have hKerBot : LinearMap.ker (LinearMap.mulLeft ℝ c : ℂ →ₗ[ℝ] ℂ) = ⊥ := by
     rw [LinearMap.ker_eq_bot]
     exact mul_right_injective₀ hc
   have hind : LinearIndependent ℝ ![c * L.ω₁, c * L.ω₂] := by
-    have := L.indep.map' (LinearMap.mulLeft ℝ c) hKer
+    have := L.indep.map' (LinearMap.mulLeft ℝ c) hKerBot
     convert this using 1
     ext i
     fin_cases i <;> simp

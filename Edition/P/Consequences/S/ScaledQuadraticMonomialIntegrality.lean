@@ -36,7 +36,7 @@ private theorem is_integral_scaled_curve_root (A : Subalgebra k E) {G : k[X][X]}
     rw [coeff_C_mul, coeff_map, mul_comm, ← div_eq_mul_inv]
     exact ⟨⟨_, hA _ (hG.2 a)⟩, rfl⟩
   obtain ⟨Q, hQ⟩ := mem_lifts _ |>.1 hlifts
-  have hRoot5 : aeval y Q = 0 := by
+  have hAevalQ : aeval y Q = 0 := by
     rw [aeval_def, eval₂_eq_eval_map, hQ, eval_mul, eval_C, eval_map]
     rw [evalBivariate4] at hy
     rw [hy, mul_zero]
@@ -44,7 +44,7 @@ private theorem is_integral_scaled_curve_root (A : Subalgebra k E) {G : k[X][X]}
     rw [← leadingCoeff_map_of_injective Subtype.val_injective, hQ, leadingCoeff_mul,
       leadingCoeff_C, leadingCoeff_map_of_leadingCoeff_ne_zero _ hℓ, mul_comm, div_eq_mul_inv]
     rfl
-  have h := isIntegral_leadingCoeff_smul Q y hRoot5
+  have h := isIntegral_leadingCoeff_smul Q y hAevalQ
   rwa [Algebra.smul_def, hlead, div_mul_eq_mul_div] at h
 
 private theorem is_integral_scaled_square_root (A : Subalgebra k E) {G φ : k[X][X]} {t y r θ : E}
@@ -66,7 +66,7 @@ private theorem is_integral_scaled_square_root (A : Subalgebra k E) {G φ : k[X]
     rw [hc, Nat.add_sub_cancel_left]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     ring
-  have hPointwise : IsIntegral A ((ℓ ^ n * r / θ ^ (n + 1)) ^ 2 * θ) := by
+  have hIntegral : IsIntegral A ((ℓ ^ n * r / θ ^ (n + 1)) ^ 2 * θ) := by
     rw [hsum]
     refine IsIntegral.sum _ fun b _ => IsIntegral.mul ?_ (hz.pow b)
     have hc := A.mul_mem (hA _ (hφ.2 b)) (A.pow_mem (hA _ (hG.2 G.natDegree)) (2 * n - b))
@@ -75,7 +75,7 @@ private theorem is_integral_scaled_square_root (A : Subalgebra k E) {G φ : k[X]
   have hsq : (ℓ ^ n * r / θ ^ (n + 1)) ^ 2 = θ⁻¹ * ((ℓ ^ n * r / θ ^ (n + 1)) ^ 2 * θ) := by
     field_simp
   rw [hsq]
-  exact (isIntegral_algebraMap (x := (⟨_, hinv⟩ : A))).mul hPointwise
+  exact (isIntegral_algebraMap (x := (⟨_, hinv⟩ : A))).mul hIntegral
 
 theorem scaled_monomial_integrality : MonomialBasisIntegrality := by
   intro k E _ _ _ G φ t y r n i j ht _ hG hφ hy hr hi hj

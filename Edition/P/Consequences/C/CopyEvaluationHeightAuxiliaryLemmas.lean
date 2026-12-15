@@ -16,110 +16,110 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V Arithmetic
 
 namespace CopyEvaluationBounds
 variable {F : Type} [Field F]
-lemma weight_test_cost_bound (hB2 : GrowthClosureProperties) {G G' : ℕ → ℕ} (hLift2 : Lift G G') (g k c : ℕ) (hc : c ≤ g) :
+lemma weight_test_cost_bound (hGrowthClosure : GrowthClosureProperties) {G G' : ℕ → ℕ} (hLift2 : Lift G G') (g k c : ℕ) (hc : c ≤ g) :
     let k' := 2 ^ c * (k + 1) - 1
     let D₀ := G (g + k')
     let D₁ := G (g + D₀)
     let g'' := D₁.factorial ^ 2 + (g + 1) * (D₁ + 1) + 2 * g +
       D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g)
-    let lambdaNNReal := G g''
-    2 ^ lambdaNNReal * (4 * D₁).factorial ^ lambdaNNReal ≤ 2 ^ G' (g + k) ∧
+    let bound37 := G g''
+    2 ^ bound37 * (4 * D₁).factorial ^ bound37 ≤ 2 ^ G' (g + k) ∧
       (3 * g + 3) * ((G g + 2 * g + 2) * (4 * D₁ + 2) + (D₁ ^ 2 + 1) ^ g) + g ^ 2 + 2 ≤ G' (g + k) ∧
       arithmeticBound^[4] (G g + 1) * (4 * D₁ + 1) * (G g + 4 * D₁ + 2) ≤ G' (g + k) ∧
       G (g + D₁) + 2 * g + 1 ≤ G' (g + k) ∧
       D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) + g * (g + 1) + 2 ≤ G' (g + k) ∧
       G g ≤ G' g := by
-  intro k' D₀ D₁ g'' lambdaNNReal
-  obtain ⟨hlt, -, -, hmono, hStep17, hGrowth, -⟩ := hB2 G hLift2.1
+  intro k' D₀ D₁ g'' bound37
+  obtain ⟨hlt, -, -, hmono, hBounded, hGrowth, -⟩ := hGrowthClosure G hLift2.1
   set b := g + k
   have up : ∀ {x i j}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij => hx.trans (hmono _ _ _ _ hij le_rfl)
-  have add' : ∀ {x y i}, x ≤ G^[i] b → y ≤ G^[i] b → x + y ≤ G^[i + 1] b := fun hx hy => (hStep17 _ b _ _ hx hy).1
-  have mul' : ∀ {x y i}, x ≤ G^[i] b → y ≤ G^[i] b → x * y ≤ G^[i + 1] b := fun hx hy => (hStep17 _ b _ _ hx hy).2.1
+  have add' : ∀ {x y i}, x ≤ G^[i] b → y ≤ G^[i] b → x + y ≤ G^[i + 1] b := fun hx hy => (hBounded _ b _ _ hx hy).1
+  have mul' : ∀ {x y i}, x ≤ G^[i] b → y ≤ G^[i] b → x * y ≤ G^[i + 1] b := fun hx hy => (hBounded _ b _ _ hx hy).2.1
   have pow' : ∀ {x y i}, x ≤ G^[i] b → y ≤ G^[i] b → x ^ y ≤ G^[i + 1] b :=
-    fun hx hy => (hStep17 _ b _ _ hx hy).2.2.1
-  have hTwo : ∀ {x i}, x ≤ G^[i] b → 2 ^ x ≤ G^[i + 1] b := fun hx => (hStep17 _ b _ _ hx hx).2.2.2.1
-  have hFactorialStep : ∀ {x i}, x ≤ G^[i] b → x.factorial ≤ G^[i + 1] b := fun hx => (hStep17 _ b _ _ hx hx).2.2.2.2.1
-  have app' : ∀ {x i}, x ≤ G^[i] b → G x ≤ G^[i + 1] b := fun hx => (hStep17 _ b _ _ hx hx).2.2.2.2.2
+    fun hx hy => (hBounded _ b _ _ hx hy).2.2.1
+  have hTwoPow : ∀ {x i}, x ≤ G^[i] b → 2 ^ x ≤ G^[i + 1] b := fun hx => (hBounded _ b _ _ hx hx).2.2.2.1
+  have hFactorialStep : ∀ {x i}, x ≤ G^[i] b → x.factorial ≤ G^[i + 1] b := fun hx => (hBounded _ b _ _ hx hx).2.2.2.2.1
+  have app' : ∀ {x i}, x ≤ G^[i] b → G x ≤ G^[i + 1] b := fun hx => (hBounded _ b _ _ hx hx).2.2.2.2.2
   have hG' : ∀ i ≤ 99, ∀ x ≤ G^[i] b, x ≤ G' b := fun i hi x hx => (up hx hi).trans (hLift2.2 b)
   have hg : g ≤ G^[0] b := by simp [b]
-  have hUpper : ∀ n ≤ 10 ^ 9, n ≤ G^[3] b := fun n hn => hn.trans (hGrowth b)
+  have hSmallLe : ∀ n ≤ 10 ^ 9, n ≤ G^[3] b := fun n hn => hn.trans (hGrowth b)
   have hg3 : g ≤ G^[3] b := up hg (by norm_num)
   have hc0 : c ≤ G^[0] b := hc.trans hg
-  have hkBound5 : k + 1 ≤ G^[1] b := by simp only [Function.iterate_one]; have := hlt b; omega
-  have hk' : k' ≤ G^[2] b := (Nat.sub_le _ _).trans (mul' (hTwo hc0) hkBound5)
-  have hgKBound : g + k' ≤ G^[3] b := add' (up hg (by norm_num)) hk'
-  have hDAux : D₀ ≤ G^[4] b := app' hgKBound
-  have hgAddDZero : g + D₀ ≤ G^[5] b := add' (up hg (by norm_num)) hDAux
+  have hKSucc : k + 1 ≤ G^[1] b := by simp only [Function.iterate_one]; have := hlt b; omega
+  have hk' : k' ≤ G^[2] b := (Nat.sub_le _ _).trans (mul' (hTwoPow hc0) hKSucc)
+  have hGAddK : g + k' ≤ G^[3] b := add' (up hg (by norm_num)) hk'
+  have hD0Le : D₀ ≤ G^[4] b := app' hGAddK
+  have hgAddDZero : g + D₀ ≤ G^[5] b := add' (up hg (by norm_num)) hD0Le
   have hDBound : D₁ ≤ G^[6] b := app' hgAddDZero
-  have hSPow6 : ∀ n ≤ 10 ^ 9, n ≤ G^[6] b := fun n hn => up (hUpper n hn) (by norm_num)
-  have hGSmall : g ≤ G^[6] b := up hg (by norm_num)
-  have hL : 4 * D₁ ≤ G^[7] b := mul' (hSPow6 4 (by norm_num)) hDBound
-  have hL2 : 4 * D₁ + 2 ≤ G^[8] b := add' hL (up (hSPow6 2 (by norm_num)) (by norm_num))
-  have hLBound2 : 4 * D₁ + 1 ≤ G^[8] b := add' hL (up (hSPow6 1 (by norm_num)) (by norm_num))
-  have hLAux4 : (4 * D₁).factorial ≤ G^[8] b := hFactorialStep hL
+  have hSmallLe6 : ∀ n ≤ 10 ^ 9, n ≤ G^[6] b := fun n hn => up (hSmallLe n hn) (by norm_num)
+  have hGLe6 : g ≤ G^[6] b := up hg (by norm_num)
+  have hL : 4 * D₁ ≤ G^[7] b := mul' (hSmallLe6 4 (by norm_num)) hDBound
+  have hL2 : 4 * D₁ + 2 ≤ G^[8] b := add' hL (up (hSmallLe6 2 (by norm_num)) (by norm_num))
+  have hFourD1Succ : 4 * D₁ + 1 ≤ G^[8] b := add' hL (up (hSmallLe6 1 (by norm_num)) (by norm_num))
+  have hFactFourD1 : (4 * D₁).factorial ≤ G^[8] b := hFactorialStep hL
   have hDOneFactorial : D₁.factorial ≤ G^[7] b := hFactorialStep hDBound
-  have hDOneFactorialSq : D₁.factorial ^ 2 ≤ G^[8] b := pow' hDOneFactorial (up (hSPow6 2 (by norm_num)) (by norm_num))
-  have hGAddDOne : G (g + D₁) ≤ G^[8] b := app' (add' hGSmall hDBound)
-  have hDOneSq : D₁ ^ 2 ≤ G^[7] b := pow' hDBound (hSPow6 2 (by norm_num))
-  have hDOneSqAddOne : D₁ ^ 2 + 1 ≤ G^[8] b := add' hDOneSq (up (hSPow6 1 (by norm_num)) (by norm_num))
-  have hProductBound33 : D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) ≤ G^[11] b :=
+  have hDOneFactorialSq : D₁.factorial ^ 2 ≤ G^[8] b := pow' hDOneFactorial (up (hSmallLe6 2 (by norm_num)) (by norm_num))
+  have hGAddDOne : G (g + D₁) ≤ G^[8] b := app' (add' hGLe6 hDBound)
+  have hDOneSq : D₁ ^ 2 ≤ G^[7] b := pow' hDBound (hSmallLe6 2 (by norm_num))
+  have hDOneSqAddOne : D₁ ^ 2 + 1 ≤ G^[8] b := add' hDOneSq (up (hSmallLe6 1 (by norm_num)) (by norm_num))
+  have hFactProdBound : D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) ≤ G^[11] b :=
     mul' (up hDOneFactorialSq (by norm_num)) (add' (up hGAddDOne (by norm_num)) (mul' hDOneSqAddOne (up hg (by norm_num))))
   have hcard : (g + 1) * (D₁ + 1) ≤ G^[8] b :=
-    mul' (add' hGSmall (hSPow6 1 (by norm_num))) (add' hDBound (hSPow6 1 (by norm_num)))
-  have h2g : 2 * g ≤ G^[4] b := mul' (hUpper 2 (by norm_num)) hg3
-  have hGBound5 : g'' ≤ G^[14] b :=
-    add' (add' (add' (up hDOneFactorialSq (by norm_num)) (up hcard (by norm_num))) (up h2g (by norm_num))) (up hProductBound33 (by norm_num))
-  have hLevelParam : lambdaNNReal ≤ G^[15] b := app' hGBound5
-  have hN : 2 ^ lambdaNNReal * (4 * D₁).factorial ^ lambdaNNReal ≤ G^[17] b := mul' (up (hTwo hLevelParam) le_rfl) (pow' (up hLAux4 (by norm_num)) hLevelParam)
-  have hgGrowth : G g ≤ G^[1] b := app' hg
+    mul' (add' hGLe6 (hSmallLe6 1 (by norm_num))) (add' hDBound (hSmallLe6 1 (by norm_num)))
+  have h2g : 2 * g ≤ G^[4] b := mul' (hSmallLe 2 (by norm_num)) hg3
+  have hGppLe : g'' ≤ G^[14] b :=
+    add' (add' (add' (up hDOneFactorialSq (by norm_num)) (up hcard (by norm_num))) (up h2g (by norm_num))) (up hFactProdBound (by norm_num))
+  have hLambdaLe : bound37 ≤ G^[15] b := app' hGppLe
+  have hN : 2 ^ bound37 * (4 * D₁).factorial ^ bound37 ≤ G^[17] b := mul' (up (hTwoPow hLambdaLe) le_rfl) (pow' (up hFactFourD1 (by norm_num)) hLambdaLe)
+  have hGgLe : G g ≤ G^[1] b := app' hg
   refine ⟨?_, hG' 13 (by norm_num) _ ?_, hG' 21 (by norm_num) _ ?_, hG' 10 (by norm_num) _ ?_,
     hG' 13 (by norm_num) _ ?_, ?_⟩
   · calc _ ≤ G^[17] b := hN
       _ ≤ 2 ^ G^[17] b := (Nat.lt_two_pow_self).le
       _ ≤ 2 ^ G' b := Nat.pow_le_pow_right (by norm_num) (hG' 17 (by norm_num) _ le_rfl)
-  · have h3g : 3 * g + 3 ≤ G^[5] b := add' (mul' (hUpper 3 (by norm_num)) hg3) (up (hUpper 3 (by norm_num)) (by norm_num))
+  · have h3g : 3 * g + 3 ≤ G^[5] b := add' (mul' (hSmallLe 3 (by norm_num)) hg3) (up (hSmallLe 3 (by norm_num)) (by norm_num))
     have hA : G g + 2 * g + 2 ≤ G^[6] b :=
-      add' (add' (up hgGrowth (by norm_num)) h2g) (up (hUpper 2 (by norm_num)) (by norm_num))
+      add' (add' (up hGgLe (by norm_num)) h2g) (up (hSmallLe 2 (by norm_num)) (by norm_num))
     have hB : (G g + 2 * g + 2) * (4 * D₁ + 2) ≤ G^[9] b := mul' (up hA (by norm_num)) hL2
     have hC : (D₁ ^ 2 + 1) ^ g ≤ G^[9] b := pow' hDOneSqAddOne (up hg (by norm_num))
-    have hgQuadratic : g ^ 2 ≤ G^[4] b := pow' hg3 (hUpper 2 (by norm_num))
-    exact add' (add' (mul' (up h3g (by norm_num)) (add' hB hC)) (up hgQuadratic (by norm_num)))
-      (up (hUpper 2 (by norm_num)) (by norm_num))
+    have hGSq : g ^ 2 ≤ G^[4] b := pow' hg3 (hSmallLe 2 (by norm_num))
+    exact add' (add' (mul' (up h3g (by norm_num)) (add' hB hC)) (up hGSq (by norm_num)))
+      (up (hSmallLe 2 (by norm_num)) (by norm_num))
   · have hrs : ∀ {x i}, 3 ≤ i → x ≤ G^[i] b → arithmeticBound x ≤ G^[i + 3] b := by
       intro x i hi hx
       unfold arithmeticBound
-      have h1 : x + 1 ≤ G^[i + 1] b := add' hx (up (hUpper 1 (by norm_num)) hi)
-      have h4 : 4 * (x + 1) ≤ G^[i + 2] b := mul' (up (hUpper 4 (by norm_num)) (by omega)) h1
-      exact pow' h4 (up (hUpper 4 (by norm_num)) (by omega))
-    have hx0 : G g + 1 ≤ G^[4] b := add' (up hgGrowth (by norm_num)) (hUpper 1 (by norm_num))
+      have h1 : x + 1 ≤ G^[i + 1] b := add' hx (up (hSmallLe 1 (by norm_num)) hi)
+      have h4 : 4 * (x + 1) ≤ G^[i + 2] b := mul' (up (hSmallLe 4 (by norm_num)) (by omega)) h1
+      exact pow' h4 (up (hSmallLe 4 (by norm_num)) (by omega))
+    have hx0 : G g + 1 ≤ G^[4] b := add' (up hGgLe (by norm_num)) (hSmallLe 1 (by norm_num))
     have r1 : arithmeticBound (G g + 1) ≤ G^[7] b := hrs (by norm_num) hx0
     have r2 : arithmeticBound (arithmeticBound (G g + 1)) ≤ G^[10] b := hrs (by norm_num) r1
-    have hImageEq2 : arithmeticBound (arithmeticBound (arithmeticBound (G g + 1))) ≤ G^[13] b := hrs (by norm_num) r2
-    have evalFour : arithmeticBound (arithmeticBound (arithmeticBound (arithmeticBound (G g + 1)))) ≤ G^[16] b :=
-      hrs (by norm_num) hImageEq2
+    have hArithThree : arithmeticBound (arithmeticBound (arithmeticBound (G g + 1))) ≤ G^[13] b := hrs (by norm_num) r2
+    have hArithFour : arithmeticBound (arithmeticBound (arithmeticBound (arithmeticBound (G g + 1)))) ≤ G^[16] b :=
+      hrs (by norm_num) hArithThree
     have hR : arithmeticBound^[4] (G g + 1) ≤ G^[16] b := by
       simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id]
-      exact evalFour
+      exact hArithFour
     have hE : G g + 4 * D₁ + 2 ≤ G^[16] b := up
-      (add' (add' (up hgGrowth (by norm_num)) (up hL (by norm_num))) (up (hUpper 2 (by norm_num)) (by norm_num)) :
+      (add' (add' (up hGgLe (by norm_num)) (up hL (by norm_num))) (up (hSmallLe 2 (by norm_num)) (by norm_num)) :
         G g + 4 * D₁ + 2 ≤ G^[9] b) (by norm_num)
-    have hLiftBound8 : 4 * D₁ + 1 ≤ G^[16] b := up hLBound2 (by norm_num)
-    have hP1 : arithmeticBound^[4] (G g + 1) * (4 * D₁ + 1) ≤ G^[17] b := mul' hR hLiftBound8
+    have hFourD1SuccLe : 4 * D₁ + 1 ≤ G^[16] b := up hFourD1Succ (by norm_num)
+    have hP1 : arithmeticBound^[4] (G g + 1) * (4 * D₁ + 1) ≤ G^[17] b := mul' hR hFourD1SuccLe
     exact up (mul' hP1 (up hE (by norm_num) : G g + 4 * D₁ + 2 ≤ G^[17] b)) (by norm_num)
-  · exact add' (add' (up hGAddDOne (by norm_num)) (up h2g (by norm_num))) (up (hUpper 1 (by norm_num)) (by norm_num))
-  · have hEq3 : g * D₁ ^ 2 ≤ G^[8] b := mul' (up hg (by norm_num)) hDOneSq
+  · exact add' (add' (up hGAddDOne (by norm_num)) (up h2g (by norm_num))) (up (hSmallLe 1 (by norm_num)) (by norm_num))
+  · have hGD1Sq : g * D₁ ^ 2 ≤ G^[8] b := mul' (up hg (by norm_num)) hDOneSq
     have hC : (D₁ ^ 2 + 1) ^ g ≤ G^[9] b := pow' hDOneSqAddOne (up hg (by norm_num))
-    have hBounds2 : 1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g ≤ G^[10] b :=
-      add' (add' (up (hUpper 1 (by norm_num)) (by norm_num)) hEq3) hC
-    have hgg : g * (g + 1) ≤ G^[5] b := mul' (up hg3 (by norm_num)) (add' hg3 (hUpper 1 (by norm_num)))
-    exact add' (add' (mul' (up hDOneFactorialSq (by norm_num)) hBounds2) (up hgg (by norm_num)))
-      (up (hUpper 2 (by norm_num)) (by norm_num))
+    have hSumPowBound : 1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g ≤ G^[10] b :=
+      add' (add' (up (hSmallLe 1 (by norm_num)) (by norm_num)) hGD1Sq) hC
+    have hgg : g * (g + 1) ≤ G^[5] b := mul' (up hg3 (by norm_num)) (add' hg3 (hSmallLe 1 (by norm_num)))
+    exact add' (add' (mul' (up hDOneFactorialSq (by norm_num)) hSumPowBound) (up hgg (by norm_num)))
+      (up (hSmallLe 2 (by norm_num)) (by norm_num))
   · have h1 : G g ≤ G^[99] g := by
       have := hmono 1 99 g g (by norm_num) le_rfl
       simpa using this
     exact h1.trans (hLift2.2 g)
 
-lemma copies_param_sub_ne_zero {k K ι : Type} [Field k] [Field K] [Algebra k K] (hGEstimate2 : IndependentEvaluationDetNonzero) (𝓑 : IntegralBasisData k K)
+lemma copies_param_sub_ne_zero {k K ι : Type} [Field k] [Field K] [Algebra k K] (hIndepDet : IndependentEvaluationDetNonzero) (𝓑 : IntegralBasisData k K)
     [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D ι) {i l : ι} (hIL : i ≠ l) : P.x i 𝓑.t - P.x l 𝓑.t ≠ 0 := by
   have hli : LinearIndependent k ![(1 : K), 𝓑.t] := by
     rw [LinearIndependent.pair_iff]
@@ -139,25 +139,25 @@ lemma copies_param_sub_ne_zero {k K ι : Type} [Field k] [Field K] [Algebra k K]
   let e : Fin 2 ↪ ι := ⟨![i, l], by
     intro a b hab
     fin_cases a <;> fin_cases b <;> simp_all [eq_comm]⟩
-  have hDetAux4 := hGEstimate2 k K 𝓑.D ι (Fin 2) P e ![1, 𝓑.t] hli
-  rw [Matrix.det_fin_two] at hDetAux4
-  change P.x i 1 * P.x l 𝓑.t - P.x i 𝓑.t * P.x l 1 ≠ 0 at hDetAux4
-  rw [map_one, map_one, one_mul, mul_one] at hDetAux4
+  have hDet27 := hIndepDet k K 𝓑.D ι (Fin 2) P e ![1, 𝓑.t] hli
+  rw [Matrix.det_fin_two] at hDet27
+  change P.x i 1 * P.x l 𝓑.t - P.x i 𝓑.t * P.x l 1 ≠ 0 at hDet27
+  rw [map_one, map_one, one_mul, mul_one] at hDet27
   intro h
-  apply hDetAux4
+  apply hDet27
   linear_combination -h
 
-lemma copy_basis_det_ne_zero {k K M : Type} [Field k] [Field K] [Algebra k K] (hGEstimate2 : IndependentEvaluationDetNonzero) (hFAux : DifferentialBasisProperties)
+lemma copy_basis_det_ne_zero {k K M : Type} [Field k] [Field K] [Algebra k K] (hIndepDet : IndependentEvaluationDetNonzero) (hDiffBasis4 : DifferentialBasisProperties)
     [CharZero k] (𝓑 : IntegralBasisData k K) [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) :
     (Matrix.of fun b c => P.x (.inr (j c)) (𝓑.s b)).det ≠ 0 := by
-  have h := hGEstimate2 k K 𝓑.D (𝓑.Index2 ⊕ M) 𝓑.Index2 P (j.trans ⟨Sum.inr, Sum.inr_injective⟩) 𝓑.s
-    (hFAux k K 𝓑).1
+  have h := hIndepDet k K 𝓑.D (𝓑.Index2 ⊕ M) 𝓑.Index2 P (j.trans ⟨Sum.inr, Sum.inr_injective⟩) 𝓑.s
+    (hDiffBasis4 k K 𝓑).1
   rw [← Matrix.det_transpose]
   exact h
 
 lemma card_evaluation_set_le {K : Type} [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K}
-    (stepBound : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (rankDistanceChartPoint : RationalPoint2 stepBound.L F) (D₀ D₁ g : ℕ) (hg : Fintype.card 𝓑.Index2 ≤ g) :
-    (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁).card ≤ (g + 1) * (D₁ + 1) := by
+    (action4 : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (point12 : RationalPoint2 action4.L F) (D₀ D₁ g : ℕ) (hg : Fintype.card 𝓑.Index2 ≤ g) :
+    (hankelPowerFamily action4 point12 D₀ D₁).card ≤ (g + 1) * (D₁ + 1) := by
   classical
   unfold hankelPowerFamily
   refine Finset.card_image_le.trans ?_
@@ -188,21 +188,21 @@ lemma card_support_le_of_homogeneous {R A : Type} [CommSemiring R] [Fintype A] {
     _ = (d + 1) ^ Fintype.card A := by simp
 
 lemma quotOfSize_pow_aeval_homogeneous (hPolyBounds3 : PolynomialBoundProperties) {K L A τ : Type} [Field K] [Algebra F K] [Field L] [Algebra F L]
-    [Fintype A] (x : K →ₐ[F] L) (s : A → K) (jetNorm : MvPolynomial A F) {d : ℕ} (hH : jetNorm.IsHomogeneous d)
-    (W : τ → L) (constantEmbedding2 : A → τ) (comp_injective2 : (A →₀ ℕ) → τ) (hs : ∀ a, W (constantEmbedding2 a) = x (s a))
-    (hc : ∀ β ∈ jetNorm.support, W (comp_injective2 β) = x (algebraMap F K (jetNorm.coeff β))) (p : ℕ) :
-    QuotOfSize2 (p * (1 + Fintype.card A * d + (d + 1) ^ Fintype.card A)) W (x (MvPolynomial.aeval s jetNorm) ^ p) := by
+    [Fintype A] (x : K →ₐ[F] L) (s : A → K) (homogPoly2 : MvPolynomial A F) {d : ℕ} (hH : homogPoly2.IsHomogeneous d)
+    (W : τ → L) (varIndex : A → τ) (monomialVar : (A →₀ ℕ) → τ) (hs : ∀ a, W (varIndex a) = x (s a))
+    (hc : ∀ β ∈ homogPoly2.support, W (monomialVar β) = x (algebraMap F K (homogPoly2.coeff β))) (p : ℕ) :
+    QuotOfSize2 (p * (1 + Fintype.card A * d + (d + 1) ^ Fintype.card A)) W (x (MvPolynomial.aeval s homogPoly2) ^ p) := by
   classical
   set g₀ := 1 + Fintype.card A * d + (d + 1) ^ Fintype.card A
   let term : (A →₀ ℕ) → MvPolynomial τ ℤ := fun β =>
-    MvPolynomial.X (comp_injective2 β) * ∏ a ∈ β.support, MvPolynomial.X (constantEmbedding2 a) ^ β a
-  let P0 : MvPolynomial τ ℤ := ∑ β ∈ jetNorm.support, term β
+    MvPolynomial.X (monomialVar β) * ∏ a ∈ β.support, MvPolynomial.X (varIndex a) ^ β a
+  let P0 : MvPolynomial τ ℤ := ∑ β ∈ homogPoly2.support, term β
   have hmono : ∀ {g g' : ℕ} {Q : MvPolynomial τ ℤ}, g ≤ g' → Bounded2 g Q → Bounded2 g' Q :=
     fun hg hQ => (hPolyBounds3 τ τ _ _ _ 0).1 hg hQ
   have hX : ∀ i, Bounded2 1 (MvPolynomial.X i : MvPolynomial τ ℤ) := (hPolyBounds3 τ τ 0 0 0 0).2.2.1
-  have hPointwise : ∀ β ∈ jetNorm.support, Bounded2 (1 + Fintype.card A * d) (term β) := by
+  have hTermBounded : ∀ β ∈ homogPoly2.support, Bounded2 (1 + Fintype.card A * d) (term β) := by
     intro β hβ
-    have hBeta2 : ∀ a, β a ≤ d := by
+    have hExpLe : ∀ a, β a ≤ d := by
       intro a
       have hIndexWeightEq : ∑ i ∈ β.support, β i = d := by
         have := hH (MvPolynomial.mem_support_iff.1 hβ)
@@ -210,17 +210,17 @@ lemma quotOfSize_pow_aeval_homogeneous (hPolyBounds3 : PolynomialBoundProperties
       by_cases ha : a ∈ β.support
       · rw [← hIndexWeightEq]; exact Finset.single_le_sum (fun i _ => Nat.zero_le _) ha
       · rw [Finsupp.notMem_support_iff.1 ha]; exact Nat.zero_le _
-    have hPowBound8 : ∀ a ∈ β.support, Bounded2 d (MvPolynomial.X (constantEmbedding2 a) ^ β a : MvPolynomial τ ℤ) := by
+    have hMonomBounded : ∀ a ∈ β.support, Bounded2 d (MvPolynomial.X (varIndex a) ^ β a : MvPolynomial τ ℤ) := by
       intro a _
-      have := (hPolyBounds3 τ τ 1 0 (MvPolynomial.X (constantEmbedding2 a)) 0).2.2.2.2.2.2.2.1 (hX _) (β a)
-      exact hmono (by simpa using hBeta2 a) this
-    have hProdBound := ((hPolyBounds3 τ A d 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 β.support
-      (fun a => MvPolynomial.X (constantEmbedding2 a) ^ β a) hPowBound8).2
+      have := (hPolyBounds3 τ τ 1 0 (MvPolynomial.X (varIndex a)) 0).2.2.2.2.2.2.2.1 (hX _) (β a)
+      exact hmono (by simpa using hExpLe a) this
+    have hProdBounded := ((hPolyBounds3 τ A d 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 β.support
+      (fun a => MvPolynomial.X (varIndex a) ^ β a) hMonomBounded).2
     have hcard : β.support.card * d ≤ Fintype.card A * d := Nat.mul_le_mul_right _ (Finset.card_le_univ _)
-    exact (hPolyBounds3 τ τ 1 (Fintype.card A * d) (MvPolynomial.X (comp_injective2 β)) _).2.2.2.2.2.2.1 (hX _) (hmono hcard hProdBound)
+    exact (hPolyBounds3 τ τ 1 (Fintype.card A * d) (MvPolynomial.X (monomialVar β)) _).2.2.2.2.2.2.1 (hX _) (hmono hcard hProdBounded)
   have hP0 : Bounded2 g₀ P0 := by
-    have h := ((hPolyBounds3 τ (A →₀ ℕ) (1 + Fintype.card A * d) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 jetNorm.support term
-      hPointwise).1
+    have h := ((hPolyBounds3 τ (A →₀ ℕ) (1 + Fintype.card A * d) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 homogPoly2.support term
+      hTermBounded).1
     exact hmono (by have := card_support_le_of_homogeneous hH; omega) h
   refine ⟨P0 ^ p, 1, (hPolyBounds3 τ τ g₀ 0 P0 0).2.2.2.2.2.2.2.1 hP0 p, ?_, by simp, ?_⟩
   · have := (hPolyBounds3 τ τ (p * g₀) 0 0 0).2.2.2.1 1 (by
@@ -290,36 +290,36 @@ lemma coeff_segmentPoint_unit {R A : Type} [CommRing R] (v : A → R) {H : MvPol
 lemma val_pow_aeval_copy (hV : PlaceResidueProperties) {K : Type} [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K}
     {q : 𝓑.Index2 → points2 F K} {M : Type} [DecidableEq M] {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)} {z : RationalPoint2 P.L F}
     {x : M → points2 F K} (hz : CompatibleSpecialization P z (Sum.elim q x)) (i : M) (hs : ∀ a, 𝓑.s a ∈ (x i).1)
-    (jetNorm : MvPolynomial 𝓑.Index2 F) (p : ℕ) :
-    z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s jetNorm) ^ p) =
-      MvPolynomial.aeval (fun a => z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) jetNorm ^ p := by
-  obtain ⟨hmem, hVal2⟩ := mv_aeval_mem_and_point_eval hV (x i) 𝓑.s hs jetNorm
+    (homogPoly2 : MvPolynomial 𝓑.Index2 F) (p : ℕ) :
+    z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s homogPoly2) ^ p) =
+      MvPolynomial.aeval (fun a => z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) homogPoly2 ^ p := by
+  obtain ⟨hmem, hValBound⟩ := mv_aeval_mem_and_point_eval hV (x i) 𝓑.s hs homogPoly2
   have h1 := hz.mem (.inr i) _ hmem
   have hWitness : ∀ a, z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) = residueValue (x i) (𝓑.s a) := fun a => (hz.mem (.inr i) _ (hs a)).2
   rw [val_pow2 z h1.1, h1.2]
-  simp only [Sum.elim_inr] at hVal2 ⊢
-  rw [hVal2]
+  simp only [Sum.elim_inr] at hValBound ⊢
+  rw [hValBound]
   simp_rw [hWitness]
 
 lemma abs_val_pow_aeval_le (hV : PlaceResidueProperties) {K : Type} [NumberField F] [Field K] [Algebra F K]
     {𝓑 : IntegralBasisData F K} {q : 𝓑.Index2 → points2 F K} {M : Type} [DecidableEq M] {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)}
     {z : RationalPoint2 P.L F} {x : M → points2 F K} (hz : CompatibleSpecialization P z (Sum.elim q x)) (i : M)
     (hs : ∀ a, 𝓑.s a ∈ (x i).1) (w : AbsoluteValue F ℝ) (hna : IsNonarchimedean w)
-    {jetNorm : MvPolynomial 𝓑.Index2 F} {d : ℕ} (hH : jetNorm.IsHomogeneous d) (hc : ∀ β, w (jetNorm.coeff β) ≤ 1)
+    {homogPoly2 : MvPolynomial 𝓑.Index2 F} {d : ℕ} (hH : homogPoly2.IsHomogeneous d) (hc : ∀ β, w (homogPoly2.coeff β) ≤ 1)
     {μ : ℝ} (hμ : 0 ≤ μ) (hWitness : ∀ a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ) (p : ℕ) :
-    w (z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s jetNorm) ^ p)) ≤ μ ^ (d * p) := by
-  rw [val_pow_aeval_copy hV hz i hs jetNorm p, map_pow, pow_mul]
+    w (z.val (P.x (.inr i) (MvPolynomial.aeval 𝓑.s homogPoly2) ^ p)) ≤ μ ^ (d * p) := by
+  rw [val_pow_aeval_copy hV hz i hs homogPoly2 p, map_pow, pow_mul]
   exact pow_le_pow_left₀ (w.nonneg _) (abs_aeval_le_pow_of_homogeneous w hna hH hc hμ hWitness) p
 
 lemma abs_aeval_pow_le_of_restriction [CharZero F] {L : ℕ} {A : Type} (w : AbsoluteValue F ℝ) (S : LeveledWeightedFiltration F Unit L)
     (μ ν θ : ℝ) (hS : ∀ α ρ l a, a ∈ S.V α ρ l ↔ w a ≤ θ ^ l * (∏ i, μ ^ α i) * ν ^ ρ)
-    {jetNorm : MvPolynomial A F} {d p : ℕ} (hH : jetNorm.IsHomogeneous d) (v : A → F) {ρ : ℝ} {l : ℕ}
-    (hSplit12 : ∀ β : Unit →₀ ℕ, (segmentPoint (fun _ : Unit => v) (jetNorm ^ p)).coeff β ∈
+    {homogPoly2 : MvPolynomial A F} {d p : ℕ} (hH : homogPoly2.IsHomogeneous d) (v : A → F) {ρ : ℝ} {l : ℕ}
+    (hCoeffMem69 : ∀ β : Unit →₀ ℕ, (segmentPoint (fun _ : Unit => v) (homogPoly2 ^ p)).coeff β ∈
       S.V (β.sum fun i k => k • Pi.single i 1) ρ l) :
-    w (MvPolynomial.aeval v jetNorm ^ p) ≤ θ ^ l * μ ^ (d * p) * ν ^ ρ := by
-  have hHp : (jetNorm ^ p).IsHomogeneous (d * p) := by
+    w (MvPolynomial.aeval v homogPoly2 ^ p) ≤ θ ^ l * μ ^ (d * p) * ν ^ ρ := by
+  have hHp : (homogPoly2 ^ p).IsHomogeneous (d * p) := by
     simpa [mul_comm] using hH.pow p
-  have h := (hS _ _ _ _).1 (hSplit12 (Finsupp.single () (d * p)))
+  have h := (hS _ _ _ _).1 (hCoeffMem69 (Finsupp.single () (d * p)))
   rw [coeff_segmentPoint_unit v hHp, map_pow] at h
   have hw : ((Finsupp.single () (d * p)).sum fun i k => k • (Pi.single i 1 : Unit → ℤ)) =
       fun _ => ((d * p : ℕ) : ℤ) := by
@@ -350,9 +350,9 @@ lemma degreeCompatible_aeval_param {K : Type} [NumberField F] [Field K] [Algebra
 
 lemma degreeCompatible_param_pow_mul {K : Type} [NumberField F] [Field K] [Algebra F K] {t y f : K} {g : ℕ} {H : ℝ}
     (hH : 0 ≤ H) (hf : DegreeCompatible F t y g H f) (j : ℕ) : DegreeCompatible F t y (g + j) H (t ^ j * f) := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := hf
+  obtain ⟨A, B, hB, hA, hBAux, hAH, hB3, he⟩ := hf
   refine ⟨A * Polynomial.C (Polynomial.X ^ j), B, hB, ⟨?_, fun i => ?_⟩, hBAux.trans (Nat.le_add_right _ _),
-    fun i n => ?_, hB8, ?_⟩
+    fun i n => ?_, hB3, ?_⟩
   · exact (Polynomial.natDegree_mul_C_le _ _).trans (hA.1.trans (Nat.le_add_right _ _))
   · rw [Polynomial.coeff_mul_C]
     exact (Polynomial.natDegree_mul_le).trans (add_le_add (hA.2 i) (by simp))
@@ -370,19 +370,19 @@ lemma quotOfSize_of_bounded {τ L : Type} [CommRing L] [Nontrivial L] {g : ℕ} 
   have h1 : (1 : MvPolynomial τ ℤ).support = {0} := by simp
   simp [h1, Nat.one_le_two_pow]
 
-lemma det_mem_and_val_det3 {L ι : Type} [Field L] [Fintype ι] [DecidableEq ι] (z : RationalPoint2 L F) (weights5 : Matrix ι ι L)
-    (h : ∀ b c, weights5 b c ∈ z.A) : weights5.det ∈ z.A ∧ z.val weights5.det = (weights5.map z.val).det := by
-  set levelThreeThetaData : Matrix ι ι z.A := fun b c => ⟨weights5 b c, h b c⟩ with hMz
-  have h1 : weights5 = levelThreeThetaData.map z.A.subtype := by ext b c; rfl
-  have h2 : weights5.map z.val = levelThreeThetaData.map z.φ := by
+lemma det_mem_and_val_det3 {L ι : Type} [Field L] [Fintype ι] [DecidableEq ι] (z : RationalPoint2 L F) (mat4 : Matrix ι ι L)
+    (h : ∀ b c, mat4 b c ∈ z.A) : mat4.det ∈ z.A ∧ z.val mat4.det = (mat4.map z.val).det := by
+  set liftedMatrix : Matrix ι ι z.A := fun b c => ⟨mat4 b c, h b c⟩ with hMz
+  have h1 : mat4 = liftedMatrix.map z.A.subtype := by ext b c; rfl
+  have h2 : mat4.map z.val = liftedMatrix.map z.φ := by
     ext b c
     simp only [Matrix.map_apply, RationalPoint2.val, h b c, ↓reduceDIte, hMz]
     rfl
-  have hDetAux4 : weights5.det = z.A.subtype levelThreeThetaData.det := by
+  have hDet27 : mat4.det = z.A.subtype liftedMatrix.det := by
     rw [RingHom.map_det]; exact congrArg Matrix.det h1
-  refine ⟨by rw [hDetAux4]; exact (levelThreeThetaData.det).2, ?_⟩
-  rw [h2, ← (show z.φ levelThreeThetaData.det = (levelThreeThetaData.map z.φ).det from RingHom.map_det z.φ levelThreeThetaData), hDetAux4]
-  have hm : z.A.subtype levelThreeThetaData.det ∈ z.A := (levelThreeThetaData.det).2
+  refine ⟨by rw [hDet27]; exact (liftedMatrix.det).2, ?_⟩
+  rw [h2, ← (show z.φ liftedMatrix.det = (liftedMatrix.map z.φ).det from RingHom.map_det z.φ liftedMatrix), hDet27]
+  have hm : z.A.subtype liftedMatrix.det ∈ z.A := (liftedMatrix.det).2
   simp only [RationalPoint2.val, hm, ↓reduceDIte]
   rfl
 
@@ -419,27 +419,27 @@ lemma ht_neg3 [NumberField F] (x : F) : ht (-x) = ht x := by
 
 lemma degreeCompatible_param_sub_const {K : Type} [NumberField F] [Field K] [Algebra F K] (t y : K) {Hc : ℝ} (c : F)
     (hc : ht c ≤ Hc) : DegreeCompatible F t y 1 Hc (t - algebraMap F K c) := by
-  have hHEstimate : 0 ≤ Hc := (ht_nonneg5 c).trans hc
+  have hHcNonneg3 : 0 ≤ Hc := (ht_nonneg5 c).trans hc
   have he : t - algebraMap F K c = Polynomial.aeval t (Polynomial.X - Polynomial.C c) := by simp
   rw [he]
-  refine degreeCompatible_aeval_param t y hHEstimate _ (Polynomial.natDegree_X_sub_C_le c) fun j => ?_
+  refine degreeCompatible_aeval_param t y hHcNonneg3 _ (Polynomial.natDegree_X_sub_C_le c) fun j => ?_
   rw [Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C]
   split_ifs with h1 h2
   · omega
-  · simpa [ht, Height.logHeight₁_one] using hHEstimate
+  · simpa [ht, Height.logHeight₁_one] using hHcNonneg3
   · simpa [ht_neg3] using hc
-  · simpa [ht_zero2] using hHEstimate
+  · simpa [ht_zero2] using hHcNonneg3
 
 lemma represents_const {K : Type} [NumberField F] [Field K] [Algebra F K] (t y : K) {Hc : ℝ} (c : F)
     (hc : ht c ≤ Hc) : DegreeCompatible F t y 0 Hc (algebraMap F K c) := by
-  have hHEstimate : 0 ≤ Hc := (ht_nonneg5 c).trans hc
+  have hHcNonneg3 : 0 ≤ Hc := (ht_nonneg5 c).trans hc
   have he : algebraMap F K c = Polynomial.aeval t (Polynomial.C c) := by simp
   rw [he]
-  refine degreeCompatible_aeval_param t y hHEstimate _ (by simp) fun j => ?_
+  refine degreeCompatible_aeval_param t y hHcNonneg3 _ (by simp) fun j => ?_
   rw [Polynomial.coeff_C]
   split_ifs
   · exact hc
-  · simpa [ht_zero2] using hHEstimate
+  · simpa [ht_zero2] using hHcNonneg3
 
 lemma le_mul_one_add_of_le2 {a H c : ℝ} (ha : a ≤ H) (hH : 0 ≤ H) (hc : 1 ≤ c) : a ≤ c * (1 + H) := by
   nlinarith
@@ -448,13 +448,13 @@ lemma le_mul_one_add_of_le {a H c : ℝ} (ha : a ≤ c) (h0 : 0 ≤ a) (hH : 0 �
   nlinarith
 
 lemma weighted_log_bound_le {R m D₁ Gg G'' : ℕ} {H : ℝ} (hH : 0 ≤ H) (hm' : m + 1 ≤ 4 * D₁ + 1)
-    (hTwoLe : R * (4 * D₁ + 1) * (Gg + 4 * D₁ + 2) ≤ G'') :
+    (hRBound25 : R * (4 * D₁ + 1) * (Gg + 4 * D₁ + 2) ≤ G'') :
     (R : ℝ) * ((m : ℝ) + 1) * (1 + Gg * (1 + H) + Real.log ((m : ℝ) + 1)) ≤ G'' * (1 + H) := by
-  have hlog : Real.log ((m : ℝ) + 1) ≤ m := by
+  have hLogLe : Real.log ((m : ℝ) + 1) ≤ m := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < m + 1); linarith
-  have hMBound2 : ((m : ℝ) + 1) ≤ 4 * D₁ + 1 := by exact_mod_cast hm'
-  have hRealBound : (R : ℝ) * (4 * D₁ + 1) * (Gg + 4 * D₁ + 2) ≤ G'' := by exact_mod_cast hTwoLe
-  have hRBound : (0 : ℝ) ≤ R := Nat.cast_nonneg _
+  have hMSuccLe : ((m : ℝ) + 1) ≤ 4 * D₁ + 1 := by exact_mod_cast hm'
+  have hRBound2 : (R : ℝ) * (4 * D₁ + 1) * (Gg + 4 * D₁ + 2) ≤ G'' := by exact_mod_cast hRBound25
+  have hRNonneg : (0 : ℝ) ≤ R := Nat.cast_nonneg _
   have hGNonneg : (0 : ℝ) ≤ Gg := Nat.cast_nonneg _
   have hinner : 1 + Gg * (1 + H) + Real.log ((m : ℝ) + 1) ≤ (Gg + 4 * D₁ + 2) * (1 + H) := by
     have : (m : ℝ) ≤ 4 * D₁ := by linarith
@@ -462,17 +462,17 @@ lemma weighted_log_bound_le {R m D₁ Gg G'' : ℕ} {H : ℝ} (hH : 0 ≤ H) (hm
   calc (R : ℝ) * ((m : ℝ) + 1) * (1 + Gg * (1 + H) + Real.log ((m : ℝ) + 1))
       ≤ ((R : ℝ) * (4 * D₁ + 1)) * ((Gg + 4 * D₁ + 2) * (1 + H)) := by
         push_cast
-        apply mul_le_mul (mul_le_mul_of_nonneg_left hMBound2 hRBound) hinner
+        apply mul_le_mul (mul_le_mul_of_nonneg_left hMSuccLe hRNonneg) hinner
         · have := Real.log_nonneg (by linarith : (1 : ℝ) ≤ m + 1); positivity
         · positivity
     _ = ((R : ℝ) * (4 * D₁ + 1) * (Gg + 4 * D₁ + 2)) * (1 + H) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right hRealBound (by linarith)
+    _ ≤ _ := mul_le_mul_of_nonneg_right hRBound2 (by linarith)
 
 lemma quotOfSize_mono2 {τ L : Type} [CommRing L] {g g' : ℕ} {W : τ → L} {u : L} (hu : QuotOfSize2 g W u)
     (hg : g ≤ g') : QuotOfSize2 g' W u := by
-  obtain ⟨a, b, ha, hb, hNonneg6, he⟩ := hu
+  obtain ⟨a, b, ha, hb, hRel, he⟩ := hu
   exact ⟨a, b, ⟨ha.1.trans hg, ha.2.trans (Nat.pow_le_pow_right two_pos hg)⟩,
-    ⟨hb.1.trans hg, hb.2.trans (Nat.pow_le_pow_right two_pos hg)⟩, hNonneg6, he⟩
+    ⟨hb.1.trans hg, hb.2.trans (Nat.pow_le_pow_right two_pos hg)⟩, hRel, he⟩
 
 lemma val_logDerivative_copy {K : Type} [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K}
     {q : 𝓑.Index2 → points2 F K} {M : Type} [DecidableEq M] {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)} {z : RationalPoint2 P.L F}
@@ -482,14 +482,14 @@ lemma val_logDerivative_copy {K : Type} [NumberField F] [Field K] [Algebra F K] 
   have h1 := hz.mem (.inr i) f hf
   have h2 := hz.mem (.inr i) _ hDf
   simp only [Sum.elim_inr] at h1 h2
-  simp only [P.pd_apply_x, ↓reduceIte]
+  simp only [P.pdOnVars, ↓reduceIte]
   have hinv := hz.inv _ h1.1 (by rw [h1.2]; exact hNonzero)
   have hmul : z.val (P.x (.inr i) (𝓑.D f) * (P.x (.inr i) f)⁻¹) =
       z.val (P.x (.inr i) (𝓑.D f)) * z.val (P.x (.inr i) f)⁻¹ := by
     have hab := z.A.mul_mem h2.1 hinv
     simp only [RationalPoint2.val, h2.1, hinv, hab, ↓reduceDIte]
     rw [← map_mul]; rfl
-  have hBase4 : z.val (P.x (.inr i) f) * z.val (P.x (.inr i) f)⁻¹ = 1 := by
+  have hMulInv : z.val (P.x (.inr i) f) * z.val (P.x (.inr i) f)⁻¹ = 1 := by
     have hab := z.A.mul_mem h1.1 hinv
     have hx0 : P.x (.inr i) f ≠ 0 := by
       intro h0; apply hNonzero; rw [← h1.2, h0]; simp only [RationalPoint2.val, z.A.zero_mem, ↓reduceDIte]; exact map_zero z.φ
@@ -498,7 +498,7 @@ lemma val_logDerivative_copy {K : Type} [NumberField F] [Field K] [Algebra F K] 
     rw [← this]
     simp only [RationalPoint2.val, h1.1, hinv, hab, ↓reduceDIte]
     rw [← map_mul]; rfl
-  rw [div_eq_mul_inv, hmul, h2.2, div_eq_mul_inv, eq_inv_of_mul_eq_one_right hBase4, h1.2]
+  rw [div_eq_mul_inv, hmul, h2.2, div_eq_mul_inv, eq_inv_of_mul_eq_one_right hMulInv, h1.2]
 
 lemma copy_mem_sub_self {K : Type} [Field K] [Algebra F K] {D : Derivation F K K} {ι : Type} [DecidableEq ι]
     (P : IndependentCurveCopies D ι) (i : ι) (f : K) : P.x i f ∈ P.sub2 {i} :=

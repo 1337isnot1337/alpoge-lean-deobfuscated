@@ -25,7 +25,7 @@ private lemma norm_root_le5 {n : ℕ} {g : Polynomial ℤ} {B : ℝ} (hg : g.Mon
     (hz : Polynomial.aeval z g = 0) : ‖z‖ ≤ 1 + n * B := by
   by_contra h
   rw [not_le] at h
-  have hnNonneg : (0 : ℝ) ≤ n * B := mul_nonneg (Nat.cast_nonneg n) hB0
+  have hNBNonneg : (0 : ℝ) ≤ n * B := mul_nonneg (Nat.cast_nonneg n) hB0
   have h1 : 1 < ‖z‖ := by linarith
   have hlead : g.coeff n = 1 := by rw [← hIndexWeightEq]; exact hg.coeff_natDegree
   have hsum : (∑ i ∈ Finset.range n, (g.coeff i : ℂ) * z ^ i) + z ^ n = 0 := by
@@ -56,18 +56,18 @@ private lemma pow_mem_span_powers {E : Type*} [Field E] [CharZero E] {n : ℕ} {
     (hg : g.Monic) (hIndexWeightEq : g.natDegree = n) {y : E} (hy : Polynomial.aeval y g = 0) (e : ℕ) :
     y ^ e ∈ Submodule.span ℚ (Set.range fun i : Fin n => y ^ (i : ℕ)) := by
   set G := g.map (algebraMap ℤ ℚ) with hG
-  have hGAux2 : G.Monic := hg.map _
-  have hG2 : G.natDegree = n := by rw [hG, hg.natDegree_map, hIndexWeightEq]
-  have hyEq3 : Polynomial.aeval y G = 0 := by rw [hG, Polynomial.aeval_map_algebraMap, hy]
-  have hGOne : G ≠ 1 := by
+  have hGMonic : G.Monic := hg.map _
+  have hGDeg : G.natDegree = n := by rw [hG, hg.natDegree_map, hIndexWeightEq]
+  have hGEval : Polynomial.aeval y G = 0 := by rw [hG, Polynomial.aeval_map_algebraMap, hy]
+  have hGNeOne : G ≠ 1 := by
     intro h
-    rw [h, map_one] at hyEq3
-    exact one_ne_zero hyEq3
+    rw [h, map_one] at hGEval
+    exact one_ne_zero hGEval
   have hlt : (Polynomial.X ^ e %ₘ G).natDegree < n :=
-    hG2 ▸ Polynomial.natDegree_modByMonic_lt _ hGAux2 hGOne
-  have hVal2 : y ^ e = Polynomial.aeval y (Polynomial.X ^ e %ₘ G) := by
-    rw [Polynomial.aeval_modByMonic_eq_self_of_root hyEq3]; simp
-  rw [hVal2, Polynomial.aeval_eq_sum_range' hlt]
+    hGDeg ▸ Polynomial.natDegree_modByMonic_lt _ hGMonic hGNeOne
+  have hPowMod : y ^ e = Polynomial.aeval y (Polynomial.X ^ e %ₘ G) := by
+    rw [Polynomial.aeval_modByMonic_eq_self_of_root hGEval]; simp
+  rw [hPowMod, Polynomial.aeval_eq_sum_range' hlt]
   refine Submodule.sum_mem _ fun i hi => Submodule.smul_mem _ _ (Submodule.subset_span ?_)
   exact ⟨⟨i, Finset.mem_range.1 hi⟩, rfl⟩
 
@@ -88,7 +88,7 @@ private lemma span_monomialProducts_eq_top {E : Type*} [Field E] [CharZero E] {n
       let R := ∏ j ∈ Finset.univ.erase k, x j ^ (α j : ℕ)
       have hα : monomialProduct2 x α = x k ^ (α k : ℕ) * R :=
         (Finset.mul_prod_erase _ _ (Finset.mem_univ k)).symm
-      have hUpdate : ∀ i : Fin n, x k ^ (i : ℕ) * R ∈ S := by
+      have hPowMem : ∀ i : Fin n, x k ^ (i : ℕ) * R ∈ S := by
         intro i
         have h : monomialProduct2 x (Function.update α k i) = x k ^ (i : ℕ) * R := by
           rw [monomialProduct2, ← Finset.mul_prod_erase _ _ (Finset.mem_univ k),
@@ -102,26 +102,26 @@ private lemma span_monomialProducts_eq_top {E : Type*} [Field E] [CharZero E] {n
           S.comap (LinearMap.mulRight ℚ R) := by
         rw [Submodule.span_le]
         rintro _ ⟨i, rfl⟩
-        exact hUpdate i
+        exact hPowMem i
       have h := hSpanLe14 (pow_mem_span_powers hg hIndexWeightEq (hx k) ((α k : ℕ) + 1))
       rw [hα, ← mul_assoc, ← pow_succ']
       exact h
     have hS : S ≤ S.comap (LinearMap.mulLeft ℚ (x k)) :=
       Submodule.span_le.2 (by rintro _ ⟨α, rfl⟩; exact key α)
     exact fun s hs => hS hs
-  have hBase4 : (1 : E) ∈ S := by
+  have hOneMem : (1 : E) ∈ S := by
     refine Submodule.subset_span ⟨fun k => ⟨0, degree_pos_of_monic_root hg hIndexWeightEq (hx k)⟩, ?_⟩
     simp [monomialProduct2]
-  have hClosed4 : (Submonoid.closure (Set.range x) : Set E) ⊆ S := by
+  have hClosureSub : (Submonoid.closure (Set.range x) : Set E) ⊆ S := by
     intro z hz
     induction hz using Submonoid.closure_induction_left with
-    | one => exact hBase4
+    | one => exact hOneMem
     | mul_left a ha b hb ih =>
       obtain ⟨k, rfl⟩ := ha
       exact hmul k _ ih
   have h : Subalgebra.toSubmodule (Algebra.adjoin ℚ (Set.range x)) ≤ S := by
     rw [Algebra.adjoin_eq_span]
-    exact Submodule.span_le.2 hClosed4
+    exact Submodule.span_le.2 hClosureSub
   rw [hgen, Algebra.top_toSubmodule] at h
   exact eq_top_iff.2 h
 
@@ -133,14 +133,14 @@ private lemma norm_embedding_monomialProduct_le {E : Type*} [Field E] [NumberFie
   have h1 : (1 : ℝ) ≤ 1 + n * B := by
     have : (0 : ℝ) ≤ n * B := mul_nonneg (Nat.cast_nonneg n) hB0
     linarith
-  have hRoot5 : ∀ k, ‖σ (x k)‖ ≤ 1 + n * B := fun k =>
+  have hNormBound : ∀ k, ‖σ (x k)‖ ≤ 1 + n * B := fun k =>
     norm_root_le5 hg hIndexWeightEq hB0 hB (by
       simpa [hx k] using Polynomial.aeval_algHom_apply (σ.restrictScalars ℤ) (x k) g)
   calc ‖σ (monomialProduct2 x α)‖ = ∏ k, ‖σ (x k)‖ ^ (α k : ℕ) := by
         simp [monomialProduct2, map_prod, norm_prod, norm_pow]
     _ ≤ ∏ _k : Fin m, (1 + n * B) ^ n := by
         refine Finset.prod_le_prod₀ (fun k _ => by positivity) fun k _ => ?_
-        exact (pow_le_pow_left₀ (norm_nonneg _) (hRoot5 k) _).trans
+        exact (pow_le_pow_left₀ (norm_nonneg _) (hNormBound k) _).trans
           (pow_le_pow_right₀ h1 (α k).isLt.le)
     _ = (1 + n * B) ^ (n * m) := by
         rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul]
@@ -166,11 +166,11 @@ private lemma abs_discr_le_abs_discr_integral_basis2 {E : Type*} [Field E] [Numb
     rw [key]
     exact isIntegral_algebraMap
   obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.1 (IsIntegral.det hint)
-  have hNonzero : Algebra.discr ℚ b ≠ 0 := Algebra.discr_not_zero_of_basis ℚ b
+  have hDiscrNe : Algebra.discr ℚ b ≠ 0 := Algebra.discr_not_zero_of_basis ℚ b
   have hr0 : r ≠ 0 := by
     rintro rfl
-    rw [hd, ← hr] at hNonzero
-    simp at hNonzero
+    rw [hd, ← hr] at hDiscrNe
+    simp at hDiscrNe
   have hr1 : (1 : ℚ) ≤ (r : ℚ) ^ 2 := by
     have : (1 : ℤ) ≤ r ^ 2 := by
       have := Int.one_le_abs hr0
@@ -194,26 +194,26 @@ theorem finrank_and_log_discr_le {E : Type} [Field E] [NumberField E] {n m : ℕ
     rw [Set.finrank, hSpanLe14, finrank_top] at h
     simpa using h
   refine ⟨hrank, ?_⟩
-  obtain ⟨t, ht, htSpec, hli⟩ :=
+  obtain ⟨t, ht, hSpanEq, hli⟩ :=
     exists_linearIndependent ℚ (Set.range (monomialProduct2 (n := n) x))
   have htop : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : t → E)) := by
-    rw [Subtype.range_coe, htSpec, hSpanLe14]
+    rw [Subtype.range_coe, hSpanEq, hSpanLe14]
   let b := Basis.mk hli htop
   have : Finite t := (Set.finite_range _).subset ht
   let _ : Fintype t := Fintype.ofFinite t
-  have hImageMem20 : ∀ i, ∃ α, monomialProduct2 x α = b i := fun i => by
+  have hBasisMonomial : ∀ i, ∃ α, monomialProduct2 x α = b i := fun i => by
     obtain ⟨α, hα⟩ := ht i.2
     exact ⟨α, by rw [hα, Basis.mk_apply]⟩
   have hIntegral : ∀ k, IsIntegral ℤ (x k) := fun k =>
     ⟨g, hg, by rw [← Polynomial.aeval_def]; exact hx k⟩
   have hBasisIntegral : ∀ i, IsIntegral ℤ (b i) := by
     intro i
-    obtain ⟨α, hα⟩ := hImageMem20 i
+    obtain ⟨α, hα⟩ := hBasisMonomial i
     rw [← hα, monomialProduct2]
     exact IsIntegral.prod _ fun k _ => (hIntegral k).pow _
   set d := Fintype.card t with hd
-  have hFinrankPos : finrank ℚ E = d := finrank_eq_card_basis b
-  let e : t ≃ (E →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [AlgHom.card, hFinrankPos])
+  have hFinrank : finrank ℚ E = d := finrank_eq_card_basis b
+  let e : t ≃ (E →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [AlgHom.card, hFinrank])
   have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b e
   set c : ℝ := (1 + n * B) ^ (n * m) with hc
   have h1 : (1 : ℝ) ≤ 1 + n * B := by
@@ -223,14 +223,14 @@ theorem finrank_and_log_discr_le {E : Type} [Field E] [NumberField E] {n m : ℕ
   let abv : AbsoluteValue ℂ ℝ := IsAbsoluteValue.toAbsoluteValue (norm : ℂ → ℝ)
   have hentry : ∀ i j, abv (Algebra.embeddingsMatrixReindex ℚ ℂ b e i j) ≤ c := by
     intro i j
-    obtain ⟨α, hα⟩ := hImageMem20 i
+    obtain ⟨α, hα⟩ := hBasisMonomial i
     simp only [abv, IsAbsoluteValue.toAbsoluteValue_apply, Algebra.embeddingsMatrixReindex,
       Algebra.embeddingsMatrix, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.refl_symm,
       Equiv.refl_apply, Equiv.symm_symm, Matrix.of_apply, ← hα]
     exact norm_embedding_monomialProduct_le hg hIndexWeightEq hx hB0 hB _ α
-  have hDetAux4 := Matrix.det_le hentry
-  simp only [abv, IsAbsoluteValue.toAbsoluteValue_apply, nsmul_eq_mul] at hDetAux4
-  rw [← hd] at hDetAux4
+  have hDetLe := Matrix.det_le hentry
+  simp only [abv, IsAbsoluteValue.toAbsoluteValue_apply, nsmul_eq_mul] at hDetLe
+  rw [← hd] at hDetLe
   have h2 : ((|Algebra.discr ℚ b| : ℚ) : ℝ) =
       ‖(Algebra.embeddingsMatrixReindex ℚ ℂ b e).det‖ ^ 2 := by
     rw [← norm_pow, ← hdisc]
@@ -239,31 +239,31 @@ theorem finrank_and_log_discr_le {E : Type} [Field E] [NumberField E] {n m : ℕ
     have h := (Rat.cast_le (K := ℝ)).2 (abs_discr_le_abs_discr_integral_basis2 b hBasisIntegral)
     rw [h2] at h
     refine le_trans (by simpa using h) ?_
-    exact pow_le_pow_left₀ (norm_nonneg _) hDetAux4 2
+    exact pow_le_pow_left₀ (norm_nonneg _) hDetLe 2
   have hpos : 0 < |(discr E : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero E))
-  have hlog := Real.log_le_log hpos hD
+  have hLogLe := Real.log_le_log hpos hD
   set L := Real.log (1 + n * B) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg h1
-  have hLogCard : Real.log (((d.factorial : ℝ) * c ^ d) ^ 2) =
+  have hLNonneg : 0 ≤ L := Real.log_nonneg h1
+  have hLogExpand : Real.log (((d.factorial : ℝ) * c ^ d) ^ 2) =
       2 * (Real.log (d.factorial : ℝ) + d * (n * m * L)) := by
     rw [Real.log_pow, Real.log_mul (Nat.cast_pos.2 (Nat.factorial_pos _)).ne' (pow_pos hc0 _).ne',
       Real.log_pow, hc, Real.log_pow]
     push_cast
     ring
-  have hBasicBound : 1 ≤ d := hFinrankPos ▸ Module.finrank_pos
-  have hOneLeD3 : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
-  have hDLe3 : (d : ℝ) ≤ (n : ℝ) ^ m := by
-    have : d ≤ n ^ m := hFinrankPos ▸ hrank
+  have hOneLeD : 1 ≤ d := hFinrank ▸ Module.finrank_pos
+  have hOneLeD3 : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
+  have hDLeNPow : (d : ℝ) ≤ (n : ℝ) ^ m := by
+    have : d ≤ n ^ m := hFinrank ▸ hrank
     exact_mod_cast this
   have hfac : Real.log (d.factorial : ℝ) ≤ d * Real.log d := by
     rw [← Real.log_pow]
     refine Real.log_le_log (Nat.cast_pos.2 (Nat.factorial_pos _)) ?_
     exact_mod_cast Nat.factorial_le_pow d
-  have hDegreeLe : (d : ℝ) * Real.log d ≤ (n : ℝ) ^ m * Real.log ((n : ℝ) ^ m) :=
-    mul_le_mul hDLe3 (Real.log_le_log (by linarith) hDLe3) (Real.log_nonneg hOneLeD3) (by linarith)
+  have hDLogLe : (d : ℝ) * Real.log d ≤ (n : ℝ) ^ m * Real.log ((n : ℝ) ^ m) :=
+    mul_le_mul hDLeNPow (Real.log_le_log (by linarith) hDLeNPow) (Real.log_nonneg hOneLeD3) (by linarith)
   have hdm : (d : ℝ) * (n * m * L) ≤ (n : ℝ) ^ m * (n * m * L) :=
-    mul_le_mul_of_nonneg_right hDLe3 (by positivity)
-  rw [hLogCard] at hlog
+    mul_le_mul_of_nonneg_right hDLeNPow (by positivity)
+  rw [hLogExpand] at hLogLe
   linarith
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.PrimitiveElementSpecialization2

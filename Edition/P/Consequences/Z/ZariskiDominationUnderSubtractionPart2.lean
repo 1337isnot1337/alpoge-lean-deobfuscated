@@ -45,23 +45,23 @@ private theorem aeval_zero_of_dominated_homogeneous {M : Type} [Field M] [Algebr
         fun β _ => zero_smul S.E (b β)]
       exact Finset.sum_congr rfl fun β _ => by rw [Algebra.smul_def, mul_comm]
     · simp [notMem_support_iff.1 hm]
-  have hRealization : ∀ z : Fin (S.r + 1) → M, aeval z Ψ = ∑ β ∈ T, b β * aeval z (part β) := by
+  have hEvalDecomp : ∀ z : Fin (S.r + 1) → M, aeval z Ψ = ∑ β ∈ T, b β * aeval z (part β) := by
     intro z
     conv_lhs => rw [hsplit]
     rw [map_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
     rw [map_mul, aeval_C, aeval_map_algebraMap, Algebra.algebraMap_self, RingHom.id_apply]
-  have hSlice : ∀ β, (part β).IsHomogeneous d := by
+  have hPartHomog : ∀ β, (part β).IsHomogeneous d := by
     intro β m hm
     apply hΨ
     intro h0
     apply hm
     rw [hcoeff, h0]
     simp
-  have hEvalZero : ∀ β ∈ T, ∀ h ∈ H, aeval h.1.rep (part β) = 0 := by
+  have hVanish59 : ∀ β ∈ T, ∀ h ∈ H, aeval h.1.rep (part β) = 0 := by
     intro β hβ h hh
     have h0 := hH h hh
-    rw [hRealization] at h0
+    rw [hEvalDecomp] at h0
     have li := (linearIndependent_iff'.1 b.linearIndependent) T (fun β => aeval h.1.rep (part β)) ?_ β hβ
     · exact li
     rw [← h0]
@@ -69,9 +69,9 @@ private theorem aeval_zero_of_dominated_homogeneous {M : Type} [Field M] [Algebr
     have e := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId S.E M) h.1.rep (part β)
     simp only [Algebra.ofId_apply] at e
     rw [e, Algebra.smul_def, mul_comm]
-  rw [hRealization]
+  rw [hEvalDecomp]
   refine Finset.sum_eq_zero fun β hβ => ?_
-  rw [(aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep δ) hx (hSlice β)).1 (hδ _ d (hSlice β) (hEvalZero β hβ)), mul_zero]
+  rw [(aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep δ) hx (hPartHomog β)).1 (hδ _ d (hPartHomog β) (hVanish59 β hβ)), mul_zero]
 
 private theorem aeval_zero_of_dominated_scaled_reps {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M]
     {H : Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 M} (hδ : S.zariskiDominated H δ) {x : Fin (S.r + 1) → M} (hx : δ.Has2 x)
@@ -134,46 +134,43 @@ private theorem const_has_scaled_rep {N : Type} [Field N] [Algebra S.k N] [Algeb
 
 private theorem zariski_dominated_const {N : Type} [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N]
     {H : Set (S.G.RationalPoint2 S.E)} {c : S.G.RationalPoint2 S.E} (hc : c ∈ H) : S.zariskiDominated H (S.const N c) := by
-  intro q e hq hEvalZero
+  intro q e hq hVanish59
   rw [aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) (const_has_scaled_rep S c one_ne_zero) hq]
   have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId S.E N) c.1.rep q
   simp only [Algebra.ofId_apply] at this
   simp only [one_mul]
-  rw [this, hEvalZero c hc, map_zero]
+  rw [this, hVanish59 c hc, map_zero]
 
 private theorem zariski_dominated_map {K N : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
-    [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N] (f : K →ₐ[S.E] N) {H :
-        Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (hδ : S.zariskiDominated H δ) :
+    [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N] (f : K →ₐ[S.E] N) {H : Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (hδ : S.zariskiDominated H δ) :
     S.zariskiDominated H (S.G.map S.homogeneous (f.restrictScalars S.k) δ) := by
-  intro q e hq hEvalZero
+  intro q e hq hVanish59
   have hy := S.G.map_has_coords S.homogeneous (f.restrictScalars S.k) (RationalPoint2.has_rep δ)
   rw [aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) hy hq]
   show aeval (fun l => f (δ.1.rep l)) q = 0
-  rw [SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 f, hδ q e hq hEvalZero, map_zero]
+  rw [SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 f, hδ q e hq hVanish59, map_zero]
 
 private theorem aeval_law_zero_of_dominated_sub {N : Type} [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N]
     {H : AddSubgroup (S.G.RationalPoint2 S.E)} {q : MvPolynomial (Fin (S.r + 1)) S.E} {e : ℕ} (hq : q.IsHomogeneous e)
-    (hEvalZero : ∀ p ∈ (H : Set (S.G.RationalPoint2 S.E)), aeval p.1.rep q = 0) {A B : S.G.RationalPoint2 N}
+    (hVanish59 : ∀ p ∈ (H : Set (S.G.RationalPoint2 S.E)), aeval p.1.rep q = 0) {A B : S.G.RationalPoint2 N}
     {a b : Fin (S.r + 1) → N} (ha : A.Has2 a) (hb : B.Has2 b) (hAB : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (A - B))
     (j : Fin S.G.n) : aeval (fun l => aeval (Sum.elim a b) (S.G.law j l)) q = 0 := by
   by_cases h0 : (fun l => aeval (Sum.elim a b) (S.G.law j l)) = 0
   · rw [h0]
     have e0 := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId S.E N) (0 : S.G.RationalPoint2 S.E).1.rep q
-    rw [hEvalZero 0 H.zero_mem, map_zero] at e0
+    rw [hVanish59 0 H.zero_mem, map_zero] at e0
     have h1 := SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq (0 : N)
       (fun l => Algebra.ofId S.E N ((0 : S.G.RationalPoint2 S.E).1.rep l))
     rw [zero_smul, e0, mul_zero] at h1
     exact h1
   · obtain ⟨l, hl⟩ := Function.ne_iff.1 h0
     have hs := S.G.sound N A B a b ha hb j l hl
-    exact (aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) hs hq).1 (hAB q e hq hEvalZero)
+    exact (aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) hs hq).1 (hAB q e hq hVanish59)
 
 private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M]
-    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H :
-        Set (S.G.RationalPoint2 S.E)) δ)
-    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H :
-        Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
-  intro q e hq hEvalZero
+    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ)
+    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
+  intro q e hq hVanish59
   have hX : ∀ (w : Fin (S.r + 1) → M) (z : Fin (S.r + 1) → M),
       (fun s => aeval z (Sum.elim X (fun m => C (w m)) s)) = Sum.elim z w := by
     intro w z
@@ -184,7 +181,7 @@ private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Alge
     intro w z
     funext s
     cases s <;> simp
-  have hMemStep : ∀ {x : Fin (S.r + 1) → M}, δ.Has2 x → ∀ h' ∈ H, ∀ t : S.E, t ≠ 0 → ∀ j,
+  have hHasTranslate : ∀ {x : Fin (S.r + 1) → M}, δ.Has2 x → ∀ h' ∈ H, ∀ t : S.E, t ≠ 0 → ∀ j,
       aeval (fun l => aeval (Sum.elim x fun m => algebraMap S.E M (t * h'.1.rep m)) (S.G.law j l)) q = 0 := by
     intro x hx h' hh' t ht j
     have hΨ := fun z => aeval_aeval_law_eq S z
@@ -193,10 +190,10 @@ private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Alge
     rw [← hΨ]
     refine aeval_zero_of_dominated_scaled_reps S hδ hx _ fun h hh s hs => ?_
     rw [hΨ]
-    refine aeval_law_zero_of_dominated_sub S hq hEvalZero (const_has_scaled_rep S h hs) (const_has_scaled_rep S h' ht) ?_ j
+    refine aeval_law_zero_of_dominated_sub S hq hVanish59 (const_has_scaled_rep S h hs) (const_has_scaled_rep S h' ht) ?_ j
     rw [← map_sub]
     exact zariski_dominated_const S (H.sub_mem hh hh')
-  have hXLeNull : ∀ {x x' : Fin (S.r + 1) → M}, δ.Has2 x → δ'.Has2 x' → ∀ j,
+  have hHasPair : ∀ {x x' : Fin (S.r + 1) → M}, δ.Has2 x → δ'.Has2 x' → ∀ j,
       aeval (fun l => aeval (Sum.elim x x') (S.G.law j l)) q = 0 := by
     intro x x' hx hx' j
     have hΨ := fun z => aeval_aeval_law_eq S z (Sum.elim (fun m => C (x m)) X) j q
@@ -204,14 +201,12 @@ private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Alge
     rw [← hΨ]
     refine aeval_zero_of_dominated_scaled_reps S hDiffPos hx' _ fun h hh s hs => ?_
     rw [hΨ]
-    exact hMemStep hx h hh s hs j
+    exact hHasTranslate hx h hh s hs j
   obtain ⟨j, l, hjl⟩ := S.G.complete M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ')
   have hs := S.G.sound M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j l hjl
-  exact (aeval_eq_zero_iff_of_has_coords2 S hs (RationalPoint2.has_rep _) hq).1 (hXLeNull (RationalPoint2.has_rep δ)
-      (RationalPoint2.has_rep δ') j)
+  exact (aeval_eq_zero_iff_of_has_coords2 S hs (RationalPoint2.has_rep _) hq).1 (hHasPair (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j)
 
-theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K K' K₂ : Type} [Field K]
-    [Algebra S.k K] [Algebra S.E K]
+theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K K' K₂ : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] [Field K'] [Algebra S.k K'] [Algebra S.E K'] [IsScalarTower S.k S.E K'] [Field K₂]
     [Algebra S.k K₂] [Algebra S.E K₂] [IsScalarTower S.k S.E K₂] (i : K →ₐ[S.E] K₂) (i' : K' →ₐ[S.E] K₂)
     (hi : Function.Injective (Algebra.TensorProduct.productMap i i')) {P : S.G.RationalPoint2 K} {P' : S.G.RationalPoint2 K'}
@@ -221,8 +216,7 @@ theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E))
   zariski_dominated_sub S H (zariski_dominated_map S i hP) (zariski_dominated_map S i' hP')
 
 theorem zariski_dominated_add_const (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
-    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} (hP : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) P)
-        {c : S.G.RationalPoint2 S.E}
+    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} (hP : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) P) {c : S.G.RationalPoint2 S.E}
     (hc : c ∈ H) : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (P + S.const K c) := by
   have := zariski_dominated_sub S H hP (zariski_dominated_const S (N := K) (H.neg_mem hc))
   rwa [map_neg, sub_neg_eq_add] at this

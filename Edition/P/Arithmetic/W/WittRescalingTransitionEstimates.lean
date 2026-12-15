@@ -48,7 +48,7 @@ private lemma matrix_eval_mem_filtration (hS : PeriodRepresentation.weightedSpan
       (C * ((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) / (p : ℝ) ^ m)) := by
   have hPowPos7 : (0 : ℝ) < (p : ℝ) ^ m := by
     have := (Fact.out : p.Prime).pos; positivity
-  have hdeg : M ∈ weightAtMost p (fun _ : ι × κ => m + 1) K 1
+  have hMMem : M ∈ weightAtMost p (fun _ : ι × κ => m + 1) K 1
       ((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) / (p : ℝ) ^ m) := by
     rw [weightAtMost, mem_restrictSupport_iff]
     intro b hb
@@ -61,7 +61,7 @@ private lemma matrix_eval_mem_filtration (hS : PeriodRepresentation.weightedSpan
     rw [le_div_iff₀ hPowPos7, h1, h2]
   have hmem : ev K _ (fun q => v q.1 q.2) M ∈ evalSpace p K (m + 1) (fun q : ι × κ => v q.1 q.2)
       ((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) / (p : ℝ) ^ m) :=
-    Submodule.mem_map_of_mem hdeg
+    Submodule.mem_map_of_mem hMMem
   exact (hS p K (m + 1) η S w).2.2.2.2.2.2.2 (ι × κ) _ C _ (fun q => hWitness q.1 q.2) hmem
 
 private lemma pow_mem_evaluatedFiltration (hS : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
@@ -89,9 +89,9 @@ private lemma coeff_zero_pow_mem_filtration (hS : PeriodRepresentation.weightedS
   ring
 
 theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
-  intro hS hL hId hSum2 p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w hLevelSet hu₁
+  intro hS hL hId hAux p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w hu2 hu₁
   classical
-  obtain ⟨hΓ, hk, -, -, hδ, -, -, hWitness, hu, -, hy⟩ := hLevelSet
+  obtain ⟨hΓ, hk, -, -, hδ, -, -, hWitness, hu, -, hy⟩ := hu2
   have hδ1 : δ ≤ 1 := by rcases hδ with h | h <;> omega
   have hPowPos7 : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
@@ -101,7 +101,7 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     omega
   obtain ⟨Y, hY⟩ : ∃ Y : Matrix (Option ι) κ (WittVector p S), ∀ o a, Y o a = y (o, a) :=
     ⟨fun o a => y (o, a), fun _ _ => rfl⟩
-  have hScaledEq : v = rescalingLinearMatrix p x u₁ e δ * Y := by
+  have hvEq : v = rescalingLinearMatrix p x u₁ e δ * Y := by
     ext l a
     rw [Matrix.mul_apply, Fintype.sum_option]
     simp only [rescalingLinearMatrix, Option.elim_none, Option.elim_some, hY, ite_mul, zero_mul,
@@ -117,18 +117,18 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     · rw [h0]
       push_cast
       ring
-  obtain ⟨growthProp, hExpansion15, hIndexBound9⟩ := hL p m Γ K (Option ι) κ (by omega)
-  have hEvalIndexLe : ∀ J' I, ev K _ (fun q => Y q.1 q.2) (growthProp J' I) ≠ 0 → index p m Γ J' ≤ index p m Γ I := by
+  obtain ⟨growthProp, hExpansion, hIndexBound⟩ := hL p m Γ K (Option ι) κ (by omega)
+  have hIndexMono : ∀ J' I, ev K _ (fun q => Y q.1 q.2) (growthProp J' I) ≠ 0 → index p m Γ J' ≤ index p m Γ I := by
     intro J' I h
     have hNonzero : growthProp J' I ≠ 0 := fun h0 => h (by rw [h0, map_zero])
     obtain ⟨b, hb⟩ : (growthProp J' I).support.Nonempty :=
       Finset.nonempty_iff_ne_empty.mpr (by rwa [Ne, MvPolynomial.support_eq_empty])
-    have := (hExpansion15 J' I b hb).2.2
+    have := (hExpansion J' I b hb).2.2
     omega
-  have hMonomialCoeff : ∀ J J', (ev K _ (rescalingCorrectionFamily p m u₁ e δ ((θ + 1) * p ^ m + 1)) (monomial J 1)).coeff J' ≠ 0 →
+  have hCoeffSupport : ∀ J J', (ev K _ (rescalingCorrectionFamily p m u₁ e δ ((θ + 1) * p ^ m + 1)) (monomial J 1)).coeff J' ≠ 0 →
       index p m Γ J ≤ index p m Γ J' := by
     intro J J' h
-    obtain ⟨h1, -⟩ := hSum2 p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
+    obtain ⟨h1, -⟩ := hAux p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
     exact h1 h
   have hWr : ∀ I : WittMultiIndex fun _ : κ => m + 1, index p m Γ I < (θ + 1) * p ^ m →
       ((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) : ℝ) / (p : ℝ) ^ m ≤ θ + 1 := by
@@ -142,13 +142,13 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
       (ev K _ (rescalingCorrectionFamily p m u₁ e δ ((θ + 1) * p ^ m + 1)) (monomial J 1)).coeff J' *
         ev K _ (fun q => Y q.1 q.2) (growthProp J' I) else 0, ?_, ?_, ?_, ?_⟩
   · intro I hI
-    rw [hScaledEq, (hIndexBound9 S Y I).1 ι x _ Q]
+    rw [hvEq, (hIndexBound S Y I).1 ι x _ Q]
     simp only [if_pos hI, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun J' _ => ?_
     by_cases h2 : ev K _ (fun q => Y q.1 q.2) (growthProp J' I) = 0
     · simp [h2]
-    · have hle := hEvalIndexLe J' I h2
+    · have hle := hIndexMono J' I h2
       rw [hId p m Γ δ ((θ + 1) * p ^ m + 1) K S ι Q e x u₁ J' hΓ (by omega), Finset.sum_mul]
       exact Finset.sum_congr rfl fun J _ => by ring
   · intro J I h
@@ -156,7 +156,7 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     split_ifs at h with hI
     · obtain ⟨J', -, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
       obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp hNonzero
-      exact (hMonomialCoeff _ _ h1).trans (hEvalIndexLe _ _ h2)
+      exact (hCoeffSupport _ _ h1).trans (hIndexMono _ _ h2)
     · exact absurd rfl h
   · intro J I a ha
     simp only
@@ -167,39 +167,39 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     refine Submodule.sum_mem _ fun J' _ => ?_
     by_cases h2 : ev K _ (fun q => Y q.1 q.2) (growthProp J' I) = 0
     · rw [h2, mul_zero, mul_zero]; exact Submodule.zero_mem _
-    have hle := hEvalIndexLe J' I h2
-    obtain ⟨-, hP⟩ := hSum2 p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
+    have hle := hIndexMono J' I h2
+    obtain ⟨-, hP⟩ := hAux p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
     have hP1 := hP ((θ + 1) * p ^ m) (by omega)
     have log_house_one_div_le : ((((θ + 1) * p ^ m : ℕ) : ℝ) / (p : ℝ) ^ m) = θ + 1 := by
       push_cast
       field_simp
     rw [log_house_one_div_le, show δ * ((θ + 1) * p ^ m) = δ * (θ + 1) * p ^ m by ring] at hP1
-    have hGeneratedAux := (hS p K (m + 1) η S w).2.2.2.2.2.2.2 Unit (fun _ => u) c _ (fun _ => hu.1) hP1
-    obtain ⟨u₁', huOnePrime, hInvSpanBound⟩ := hu.2
-    have hInvEq2 : u₁ = u₁' := by
-      calc u₁ = u₁ * (u * u₁') := by rw [huOnePrime, mul_one]
+    have hSpecUnit := (hS p K (m + 1) η S w).2.2.2.2.2.2.2 Unit (fun _ => u) c _ (fun _ => hu.1) hP1
+    obtain ⟨u₁', huMulInv, hInvSpanBound⟩ := hu.2
+    have hInvEq : u₁ = u₁' := by
+      calc u₁ = u₁ * (u * u₁') := by rw [huMulInv, mul_one]
         _ = (u * u₁) * u₁' := by ring
         _ = u₁' := by rw [hu₁, one_mul]
-    have hWeightedSpanInv : WittWeightBound p K (m + 1) w (c : ℕ) u₁ := by rw [hInvEq2]; exact hInvSpanBound
-    have hb := coeff_zero_pow_mem_filtration hS hWeightedSpanInv (δ * (θ + 1))
-    have hNonneg6 : u.coeff 0 * u₁.coeff 0 = 1 := by
+    have hU1Prop : WittWeightBound p K (m + 1) w (c : ℕ) u₁ := by rw [hInvEq]; exact hInvSpanBound
+    have hb := coeff_zero_pow_mem_filtration hS hU1Prop (δ * (θ + 1))
+    have hCoeffZeroMul : u.coeff 0 * u₁.coeff 0 = 1 := by
       rw [← WittVector.mul_coeff_zero, hu₁, WittVector.one_coeff_zero]
     have hM₁ : (ev K _ (rescalingCorrectionFamily p m u₁ e δ ((θ + 1) * p ^ m + 1)) (monomial J 1)).coeff J' =
         u₁.coeff 0 ^ (δ * (θ + 1) * p ^ m) * (u.coeff 0 ^ (δ * (θ + 1) * p ^ m) *
           (ev K _ (rescalingCorrectionFamily p m u₁ e δ ((θ + 1) * p ^ m + 1)) (monomial J 1)).coeff J') := by
-      rw [← mul_assoc, ← mul_pow, mul_comm (u₁.coeff 0), hNonneg6, one_pow, one_mul]
-    have hGeneratedBound := (hS p K (m + 1) η S w).2.2.1 _ _ _ _ hb hGeneratedAux
-    rw [← hM₁] at hGeneratedBound
-    have hWeightedEstimate2 := matrix_eval_mem_filtration (m := m) (w := w) (C := c) hS Y
-      (fun o a => by rw [hY]; exact hy _) I (growthProp J' I) fun b hb k => (hExpansion15 J' I b hb).2.1 k
+      rw [← mul_assoc, ← mul_pow, mul_comm (u₁.coeff 0), hCoeffZeroMul, one_pow, one_mul]
+    have hSpecStep := (hS p K (m + 1) η S w).2.2.1 _ _ _ _ hb hSpecUnit
+    rw [← hM₁] at hSpecStep
+    have hMemFiltration := matrix_eval_mem_filtration (m := m) (w := w) (C := c) hS Y
+      (fun o a => by rw [hY]; exact hy _) I (growthProp J' I) fun b hb k => (hExpansion J' I b hb).2.1 k
     have hua := coeff_zero_pow_mem_filtration hS hu.1 a
     have imported_bound_spec := (hS p K (m + 1) η S w).2.2.1 _ _ _ _ hua
-      ((hS p K (m + 1) η S w).2.2.1 _ _ _ _ hGeneratedBound hWeightedEstimate2)
+      ((hS p K (m + 1) η S w).2.2.1 _ _ _ _ hSpecStep hMemFiltration)
     refine (hS p K (m + 1) η S w).1 ?_ imported_bound_spec
     have hW := hWr I hI
     have hX : 2 ≤ c + k + 2 := by omega
     have hPowBound40 : a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) ≤ (c + k + 2) ^ 5 := by
-      have hDeltaTheta2 : δ * (θ + 1) ≤ θ + 1 := by
+      have hDeltaMul : δ * (θ + 1) ≤ θ + 1 := by
         calc δ * (θ + 1) ≤ 1 * (θ + 1) := Nat.mul_le_mul_right _ hδ1
           _ = θ + 1 := one_mul _
       have h1 : a * c ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul (by omega) (by omega)
@@ -212,11 +212,11 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
           ≤ 4 * ((c + k + 2) * (c + k + 2)) := by omega
         _ ≤ (c + k + 2) ^ 3 * ((c + k + 2) * (c + k + 2)) := Nat.mul_le_mul_right _ h4
         _ = (c + k + 2) ^ 5 := by ring
-    have hCoeff4 : (c : ℝ) * (((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) : ℝ) /
+    have hWeightBound : (c : ℝ) * (((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) : ℝ) /
         (p : ℝ) ^ m) ≤ (c : ℝ) * (θ + 1) := mul_le_mul_of_nonneg_left hW (by positivity)
     have hPowBoundReal : ((a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) : ℕ) : ℝ) ≤
         (((c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hPowBound40
-    push_cast at hPowBoundReal hCoeff4 ⊢
+    push_cast at hPowBoundReal hWeightBound ⊢
     linarith
   · intro J I hJI
     simp only
@@ -227,8 +227,8 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     refine Submodule.sum_mem _ fun J' _ => ?_
     by_cases h2 : ev K _ (fun q => Y q.1 q.2) (growthProp J' I) = 0
     · rw [h2, mul_zero, mul_zero]; exact Submodule.zero_mem _
-    have hle := hEvalIndexLe J' I h2
-    obtain ⟨-, hP⟩ := hSum2 p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
+    have hle := hIndexMono J' I h2
+    obtain ⟨-, hP⟩ := hAux p m Γ δ ((θ + 1) * p ^ m + 1) K S ι e u u₁ J J' hΓ hδ1 hn2 hu₁
     have hP1 := hP (p ^ m) (by omega)
     have log_house_one_div_le : (((p ^ m : ℕ) : ℝ) / (p : ℝ) ^ m) = 1 := by
       push_cast
@@ -238,11 +238,11 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     have hgen := (hS p K (m + 1) _ S F).2.2.2.1
     have huF : WittWeightBound p K (m + 1) F ((1 : ℕ) : ℝ) u := by
       simpa [hF] using hgen (Sum.inl (Sum.inl none))
-    have hPAux2 := (hS p K (m + 1) _ S F).2.2.2.2.2.2.2 Unit (fun _ => u) 1 _ (fun _ => huF) hP1
-    have hUnitEstimate3 := matrix_eval_mem_filtration (m := m) (w := F) (C := 1) hS Y
+    have hSpecF := (hS p K (m + 1) _ S F).2.2.2.2.2.2.2 Unit (fun _ => u) 1 _ (fun _ => huF) hP1
+    have hMemFiltrationF := matrix_eval_mem_filtration (m := m) (w := F) (C := 1) hS Y
       (fun o a => by rw [hY]; simpa [hF] using hgen (Sum.inr (o, a))) I (growthProp J' I)
-      fun b hb k => (hExpansion15 J' I b hb).2.1 k
-    have imported_bound_spec := (hS p K (m + 1) _ S F).2.2.1 _ _ _ _ hPAux2 hUnitEstimate3
+      fun b hb k => (hExpansion J' I b hb).2.1 k
+    have imported_bound_spec := (hS p K (m + 1) _ S F).2.2.1 _ _ _ _ hSpecF hMemFiltrationF
     rw [← mul_assoc]
     refine (hS p K (m + 1) _ S F).1 ?_ imported_bound_spec
     have hW := hWr I hI

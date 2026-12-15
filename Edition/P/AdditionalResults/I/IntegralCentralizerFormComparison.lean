@@ -145,7 +145,7 @@ private theorem exists_commuting_unit_and_short_basis (hκ : Fintype.card κ ≤
     · rw [← hg i h, show (g i).1 *ᵥ (((g i)⁻¹).1 * x)ᵀ l = xᵀ l from
         congrFun (congrArg transpose (Units.mul_inv_cancel_left (g i) x)) l]
       exact (k l).trans (by exact_mod_cast Nat.mul_le_mul_right _ (by omega))
-  obtain ⟨C, card, coordinate_product⟩ := exists_finset_covering_bounded_matrices hκ hσ (transitionEntryBound t)
+  obtain ⟨C, card, hCSpec⟩ := exists_finset_covering_bounded_matrices hκ hσ (transitionEntryBound t)
   refine Exists.elim (exists_short_product_mod_subgroup
     ((Submonoid.centralizer (Set.range A)).units) {x | ∀ i j, ((x⁻¹).1 i j).natAbs ≤ transitionEntryBound t}
     (fun x a => (x⁻¹).1 * (A a * x)) (fun x y h => ?_) (fun u hu x => ?_) C n g (fun i h =>
@@ -164,7 +164,7 @@ private theorem exists_commuting_unit_and_short_basis (hκ : Fintype.card κ ≤
     simp only [_root_.mul_inv_rev, Units.val_mul]
     rw [← mul_assoc (A a), show A a * u = u * A a from hu.1 _ ⟨a, rfl⟩, mul_assoc, mul_assoc,
       Units.inv_mul_cancel_left]
-  · refine coordinate_product _ fun a => small i h (Nat.le_add_right _ _) fun j => ?_
+  · refine hCSpec _ fun a => small i h (Nat.le_add_right _ _) fun j => ?_
     rw [hg i h, show (A a * g₀ i)ᵀ j = A a *ᵥ (g₀ i)ᵀ j from rfl, cast_mulVec_int]
     exact ((adm i h).1.bounded a _).trans (by push_cast; gcongr; exact short i h j)
   · simp only [Set.mem_ofPred_eq, _root_.mul_inv_rev, inv_inv, Units.val_mul]

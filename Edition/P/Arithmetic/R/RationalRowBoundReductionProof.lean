@@ -59,11 +59,11 @@ theorem projective_bound_le_discr_factor {G : ℕ → ℕ} (hG : Good G) (g : �
 theorem two_mul_sq_le_of_admissible {G G' : ℕ → ℕ} (hL : Lift G G') {X : GaussianRayAgreement} {g : ℕ} {J : ℝ} (hd : X.StronglyAdmissible G' g J) :
     2 * ((g : ℝ) + 1) * (g + 1) ≤ J := by
   have hG := hL.1
-  obtain ⟨g', hg', hPolyBound, -⟩ := hd.2.2
+  obtain ⟨g', hg', hgSpec, -⟩ := hd.2.2
   have hk := projective_bound_le_discr_factor hG g
   have h1 : 2 * (g + 1) * (g + 1) ≤ G^[1 + 1] g := hG.val_prod_le_add (by omega) (by omega)
   have h2 : G^[1 + 1] g ≤ G' g' := (hG.iterate_growth_le_tower (by norm_num : 1 + 1 ≤ 99) hg').trans (hL.2 g')
-  have h3 : (((2 * (g + 1) * (g + 1) : ℕ)) : ℝ) ≤ J := le_trans (by exact_mod_cast h1.trans h2) hPolyBound.1
+  have h3 : (((2 * (g + 1) * (g + 1) : ℕ)) : ℝ) ≤ J := le_trans (by exact_mod_cast h1.trans h2) hgSpec.1
   push_cast at h3
   linarith
 
@@ -100,7 +100,7 @@ end InvertibleRationalRowBound
 
 open InvertibleRationalRowBound in
 theorem rational_row_bound_reduction : RationalRowBoundReduction := by
-  intro mono level approx G G' hL values lifts free X A E Φ g J hd hf hNonzero
+  intro mono level approx G G' hL values lifts free X A E Φ g J hd hf hJSpec
   have hG := hL.1
   have hg₁ : g ≤ 4 * g + 2 := by omega
   have hk := projective_bound_le_discr_factor hG g
@@ -109,11 +109,11 @@ theorem rational_row_bound_reduction : RationalRowBoundReduction := by
     ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.GaussianRayAgreement.locally_realizable_of_iterate_bound X mono values hG hg₁ hk
       (fun b _ => hlift _ (by norm_num) b) hd
   have hd₁ : X.StronglyAdmissible G (4 * g + 2) J := mono G G' X g _ 1 J hG hg₁ hk (fun b _ => hlift _ (by norm_num) b) hd
-  obtain ⟨Φ', hPhiAux, hsub⟩ := level X g Φ hd.1 hf
-  have hmem : ∀ f ∈ Φ, f ∈ Φ' := fun f hfMem5 => hsub f hfMem5 (hNonzero f hfMem5)
-  choose t ht hc using lifts X A Φ' _ J hr hPhiAux
-  obtain ⟨e, he, hp⟩ := free X E Φ _ J hd₁ (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.few_optimal_mono2 hf hg₁) hNonzero
-  have hLambdaNonneg := total_nonneg E
+  obtain ⟨Φ', hPhiProp, hsub⟩ := level X g Φ hd.1 hf
+  have hmem : ∀ f ∈ Φ, f ∈ Φ' := fun f hfMem => hsub f hfMem (hJSpec f hfMem)
+  choose t ht hc using lifts X A Φ' _ J hr hPhiProp
+  obtain ⟨e, he, hp⟩ := free X E Φ _ J hd₁ (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.few_optimal_mono2 hf hg₁) hJSpec
+  have hE := total_nonneg E
   have happ : ∀ (k : Fin X.m) (w : Option Nat.Primes), ∃ c : Fin X.s → ℚ, ∀ φ : Φ,
       placeNorm w (t k * X.row A.shiftDerivation φ (Fin.castAdd X.s k) + ∑ a, c a * (e *ᵥ X.row X.D φ) a) ≤
         bound (mass2 E + J / (((4 * g + 2 : ℕ) : ℝ) + 1)) w := by
@@ -122,10 +122,10 @@ theorem rational_row_bound_reduction : RationalRowBoundReduction := by
     refine ⟨c' ᵥ* e⁻¹, fun φ => ?_⟩
     rw [sum_vec_mul_inv_mul_vec he]
     exact (hc' φ (hmem φ φ.2)).trans
-      (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.GaussianRayAgreement.bound_mono4 (le_add_of_nonneg_left hLambdaNonneg) w)
+      (ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.GaussianRayAgreement.bound_mono4 (le_add_of_nonneg_left hE) w)
   obtain ⟨c, hcp⟩ := approx Φ (Fin X.m) (Fin X.s) E _ (fun f : Φ => X.z.val f)
     (fun f => e *ᵥ X.row X.D f) (fun f k => t k * X.row A.shiftDerivation f (Fin.castAdd X.s k)) hp happ
-  have hWitness : ∀ f : Φ, (fun b => X.row A.shiftDerivation f (Fin.natAdd X.m b)) = X.row X.D f := by
+  have hRowEq : ∀ f : Φ, (fun b => X.row A.shiftDerivation f (Fin.natAdd X.m b)) = X.row X.D f := by
     intro f; funext b; simp [GaussianRayAgreement.row, A.vertical]
   refine ⟨_, block_upper_det_ne_zero ht c he, ?_⟩
   have key : (fun f : Φ => reindex finSumFinEquiv finSumFinEquiv
@@ -133,7 +133,7 @@ theorem rational_row_bound_reduction : RationalRowBoundReduction := by
       fun f : Φ => (Sum.elim (fun k => t k * X.row A.shiftDerivation f (Fin.castAdd X.s k) +
         ∑ a, c k a * (e *ᵥ X.row X.D f) a) (e *ᵥ X.row X.D f)) ∘ finSumFinEquiv.symm := by
     funext f
-    rw [block_upper_mul_vec_eq, hWitness]
+    rw [block_upper_mul_vec_eq, hRowEq]
   have hs : X.s ≤ g := by have := hd.1.card_le; omega
   rw [key]
   refine rational_row_estimates_mono (rational_row_estimates_comp hcp finSumFinEquiv.symm) ?_

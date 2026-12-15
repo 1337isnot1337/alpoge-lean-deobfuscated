@@ -139,7 +139,7 @@ theorem is_prefix_append (s : MarkedBlowupSequenceData p I m E)
     (hinv : IsoTransportAxioms.{u}) : s.IsPrefix (s.append4 t hinv) := by
   have hobj : ∀ i ≤ s.length, s.obj i = (s.append4 t hinv).obj i := fun i hi =>
     (s.append_obj_of_le t hinv hi).symm
-  have hBounded3 : (s.append4 t hinv).toBlowupSequenceData = s.appendedSequence t := s.append_toBlowupSequenceData t hinv
+  have hTow : (s.append4 t hinv).toBlowupSequenceData = s.appendedSequence t := s.append_toBlowupSequenceData t hinv
   refine ⟨?_, hobj, ?_, ?_, ?_, ?_, ?_⟩
   · rw [MarkedBlowupSequenceData.append_length]
     exact Nat.le_add_right _ _
@@ -160,15 +160,15 @@ theorem is_prefix_append (s : MarkedBlowupSequenceData p I m E)
       exact s.appendBoundary_of_le t hi
     rw [key, map_comap_eqToHom_trans, map_comap_eqToHom_self]
   · intro i hi
-    rw [center_comap_of_sequence_eq hBounded3 i (congrArg (fun d => BlowupSequenceData.obj d i) hBounded3),
+    rw [center_comap_of_sequence_eq hTow i (congrArg (fun d => BlowupSequenceData.obj d i) hTow),
       s.appendedSequence_center_of_lt t hi, comap_eqToHom_trans, comap_eqToHom_trans, comap_eqToHom_self]
   · intro i hi
     have c0 : (s.append4 t hinv).obj i = (s.appendedSequence t).obj i :=
-      congrArg (fun d => BlowupSequenceData.obj d i) hBounded3
+      congrArg (fun d => BlowupSequenceData.obj d i) hTow
     have c1 : (s.append4 t hinv).obj (i + 1) = (s.appendedSequence t).obj (i + 1) :=
-      congrArg (fun d => BlowupSequenceData.obj d (i + 1)) hBounded3
+      congrArg (fun d => BlowupSequenceData.obj d (i + 1)) hTow
     exact transport_map_comm_square (s.map i) ((s.append4 t hinv).map i) ((s.appendedSequence t).map i)
-      c0 c1 _ _ _ _ (map_comm_of_sequence_eq hBounded3 i c0 c1) (s.appendedSequence_map_of_lt t hi)
+      c0 c1 _ _ _ _ (map_comm_of_sequence_eq hTow i c0 c1) (s.appendedSequence_map_of_lt t hi)
 
 end MarkedBlowupSequenceData
 

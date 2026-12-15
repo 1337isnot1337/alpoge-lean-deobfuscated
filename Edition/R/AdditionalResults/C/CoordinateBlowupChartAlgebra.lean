@@ -30,12 +30,12 @@ namespace CoordinateBlowupChart
 
 variable {X X₁ : Scheme.{u}} {k : Type u} [Field k]
   {p : X ⟶ Spec (CommRingCat.of k)} {π : X₁ ⟶ X} {U : X.Opens} {m : ℕ}
-  {c : JacobianChart p U m} {S : Finset (Fin m)} {s : Fin m}
+  {c : EtaleCoordinateChart p U m} {S : Finset (Fin m)} {s : Fin m}
 
 private theorem commRingCat_comp_apply {R₁ R₂ R₃ : CommRingCat.{u}} (a : R₁ ⟶ R₂)
     (b : R₂ ⟶ R₃) (x : R₁) : (a ≫ b).hom x = b.hom (a.hom x) := rfl
 
-private theorem appTop_comp_apply {A B C : Scheme.{u}} (φ : A ⟶ B) (ψ : B ⟶ C)
+private theorem comp_app_top_hom_apply3 {A B C : Scheme.{u}} (φ : A ⟶ B) (ψ : B ⟶ C)
     (t : Γ(C, ⊤)) :
     ((φ ≫ ψ).appTop).hom t = (φ.appTop).hom ((ψ.appTop).hom t) := rfl
 
@@ -44,7 +44,7 @@ private theorem presheaf_map_eq_of_parallel3 {T : Type u} [TopologicalSpace T]
     {A B : (TopologicalSpace.Opens T)ᵒᵖ} (α β : A ⟶ B) : F.map α = F.map β := by
   rw [Quiver.Hom.unop_inj (Subsingleton.elim α.unop β.unop)]
 
-private theorem presheaf_map_comp_eq {T : Type u} [TopologicalSpace T]
+private theorem map_comp_map_eq_map {T : Type u} [TopologicalSpace T]
     (F : (TopologicalSpace.Opens T)ᵒᵖ ⥤ CommRingCat.{u})
     {A B C : (TopologicalSpace.Opens T)ᵒᵖ} (a : A ⟶ B) (b : B ⟶ C) (c : A ⟶ C) :
     F.map a ≫ F.map b = F.map c := by
@@ -63,7 +63,7 @@ private theorem top_le_preimage_top {Y Y₁ : Scheme.{u}} (g : Y₁ ⟶ Y) :
 private theorem topIso_inv_eq_appLE {Y : Scheme.{u}} (W : Y.Opens) :
     W.topIso.inv = W.ι.appLE W ⊤ (top_le_preimage_self W) := by
   simp [Scheme.Hom.appLE]
-  exact (presheaf_map_comp_eq Y.presheaf _ _ _).symm
+  exact (map_comp_map_eq_map Y.presheaf _ _ _).symm
 
 private theorem appLE_congr_hom {Y Y₁ : Scheme.{u}} (g₁ g₂ : Y₁ ⟶ Y) (h : g₁ = g₂)
     (W : Y.Opens) (V : Y₁.Opens) (e₁ : V ≤ g₁ ⁻¹ᵁ W) (e₂ : V ≤ g₂ ⁻¹ᵁ W) :
@@ -166,11 +166,11 @@ theorem appLE_coord_mem_center (B : CoordinateBlowupChart π c S s) (i : Fin m)
     congrArg (fun φ : B.domain.toScheme ⟶ affineCoordinateSpace k m =>
       (φ.appTop).hom
         (AffineSpace.coord (Spec (CommRingCat.of k)) (ULift.up i : ULift.{u} (Fin m)))) B.comm
-  rw [appTop_comp_apply, appTop_comp_apply,
+  rw [comp_app_top_hom_apply3, comp_app_top_hom_apply3,
     blowup_chart_map_coord_mem_ne k m S s i hi his, map_mul] at h0
-  have hAux := h0.symm
-  rw [JacobianChart.coord_def c i, JacobianChart.coord_def B.chart2 i, JacobianChart.coord_def B.chart2 s,
-    appLE_topIso_hom_apply π U B.domain B.domainLePreimage, hAux, map_mul]
+  have hSymm := h0.symm
+  rw [EtaleCoordinateChart.coord_def c i, EtaleCoordinateChart.coord_def B.chart2 i, EtaleCoordinateChart.coord_def B.chart2 s,
+    appLE_topIso_hom_apply π U B.domain B.domainLePreimage, hSymm, map_mul]
 
 theorem appLE_coord_self (B : CoordinateBlowupChart π c S s) :
     (π.appLE U B.domain B.domainLePreimage).hom (c.coord2 s) = B.chart2.coord2 s := by
@@ -191,7 +191,7 @@ theorem appLE_coord_self (B : CoordinateBlowupChart π c S s) :
       rw [h1]
     exact h3
   rw [blowup_chart_map_coord_pivot] at h2
-  rw [JacobianChart.coord_def c s, JacobianChart.coord_def B.chart2 s, h2]
+  rw [EtaleCoordinateChart.coord_def c s, EtaleCoordinateChart.coord_def B.chart2 s, h2]
   exact appLE_topIso_hom_apply π U B.domain B.domainLePreimage _
 
 theorem appLE_coord_not_mem (B : CoordinateBlowupChart π c S s) (i : Fin m) (hi : i ∉ S) :
@@ -214,7 +214,7 @@ theorem appLE_coord_not_mem (B : CoordinateBlowupChart π c S s) (i : Fin m) (hi
     rw [commRingCat_comp_apply, commRingCat_comp_apply] at h2
     exact h2
   rw [blowup_chart_map_coord_not_mem k m S s i hi] at hx
-  simp only [JacobianChart.coord_def]
+  simp only [EtaleCoordinateChart.coord_def]
   rw [hx]
   exact appLE_topIso_hom_apply π U B.domain B.domainLePreimage _
 
@@ -226,10 +226,10 @@ theorem appLE_coord_eq_ite (B : CoordinateBlowupChart π c S s) (i : Fin m) :
     exact B.appLE_coord_mem_center i h.1 h.2
   · rw [if_neg h]
     by_cases hi : i ∈ S
-    · have his2 : i = s := by
+    · have hiEqS : i = s := by
         by_contra hNonzero
         exact h ⟨hi, hNonzero⟩
-      rw [his2]
+      rw [hiEqS]
       exact B.appLE_coord_self
     · exact B.appLE_coord_not_mem i hi
 
@@ -237,7 +237,7 @@ theorem appLE_polyCoord_eq_ite (B : CoordinateBlowupChart π c S s) (i : Fin m) 
     (π.appLE U B.domain B.domainLePreimage).hom
         (c.polynomialMap (MvPolynomial.X (ULift.up i : ULift.{u} (Fin m)))) =
       if i ∈ S ∧ i ≠ s then B.chart2.coord2 i * B.chart2.coord2 s else B.chart2.coord2 i := by
-  rw [JacobianChart.polynomial_map_X]
+  rw [EtaleCoordinateChart.polynomial_map_X]
   exact B.appLE_coord_eq_ite i
 
 def evalHom13 (B : CoordinateBlowupChart π c S s) :
@@ -324,7 +324,7 @@ private theorem polyGammaIso_hom_X (k : Type u) [Field k] (m : ℕ)
     (i : ULift.{u} (Fin m)) :
     (polyGammaIso k m).hom.hom (MvPolynomial.X i)
       = AffineSpace.coord (Spec (CommRingCat.of k)) i := by
-  have hBoxEq : ∀ x : Γ(affineCoordinateSpace k m, ⊤),
+  have hAppTop : ∀ x : Γ(affineCoordinateSpace k m, ⊤),
       ((AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom.appTop).hom
         (((AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).inv.appTop).hom x) = x := by
     intro x
@@ -335,7 +335,7 @@ private theorem polyGammaIso_hom_X (k : Type u) [Field k] (m : ℕ)
       = ((AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom.appTop).hom
         (((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial (ULift.{u} (Fin m)) k))).inv).hom
           (MvPolynomial.X i)) := rfl
-  rw [h2, ← h, hBoxEq]
+  rw [h2, ← h, hAppTop]
 
 private theorem specIso_comp_C_eq_projection (k : Type u) [Field k] (m : ℕ) :
     (AffineSpace.SpecIso (ULift.{u} (Fin m)) (CommRingCat.of k)).hom ≫
@@ -406,7 +406,7 @@ private theorem chartMap_appTop_projection (t : Γ(Spec (CommRingCat.of k), ⊤)
       = ((affineSpaceProjection2 k m).appTop).hom t :=
     congrArg (fun φ : affineCoordinateSpace k m ⟶ Spec (CommRingCat.of k) => (φ.appTop).hom t)
       (blowup_chart_map_comp_projection k m S s)
-  rw [appTop_comp_apply] at h
+  rw [comp_app_top_hom_apply3] at h
   exact h
 
 private theorem chart_comp_chartMap_appTop (B : CoordinateBlowupChart π c S s) (z : Γ(affineCoordinateSpace k m, ⊤)) :
@@ -415,11 +415,11 @@ private theorem chart_comp_chartMap_appTop (B : CoordinateBlowupChart π c S s) 
   have h : ((B.chart2.map ≫ coordinateBlowupChartMap k m S s).appTop).hom z
       = ((π.resLE U B.domain B.domainLePreimage ≫ c.map).appTop).hom z :=
     congrArg (fun φ : B.domain.toScheme ⟶ affineCoordinateSpace k m => (φ.appTop).hom z) B.comm
-  rw [appTop_comp_apply, appTop_comp_apply] at h
+  rw [comp_app_top_hom_apply3, comp_app_top_hom_apply3] at h
   exact h
 
 private theorem topIso_chart_projection_eq_baseRingHom {Y : Scheme.{u}} {q : Y ⟶ Spec (CommRingCat.of k)}
-    {W : Y.Opens} (d : JacobianChart q W m) (t : Γ(Spec (CommRingCat.of k), ⊤)) :
+    {W : Y.Opens} (d : EtaleCoordinateChart q W m) (t : Γ(Spec (CommRingCat.of k), ⊤)) :
     W.topIso.hom.hom ((d.map.appTop).hom (((affineSpaceProjection2 k m).appTop).hom t))
       = baseRingHom2 k q W (((Scheme.ΓSpecIso (CommRingCat.of k)).hom).hom t) := by
   have ha : affineSpacePolynomialMap k m
@@ -427,7 +427,7 @@ private theorem topIso_chart_projection_eq_baseRingHom {Y : Scheme.{u}} {q : Y �
       = ((affineSpaceProjection2 k m).appTop).hom t := by
     rw [← polyGammaIso_hom_apply k m, polyGammaIso_hom_C, iso_inv_hom_apply]
   rw [← ha]
-  exact JacobianChart.polynomial_map_C d _
+  exact EtaleCoordinateChart.polynomial_map_C d _
 
 private def constToQuotient (B : CoordinateBlowupChart π c S s) :
     Γ(X, U) →+*
@@ -506,7 +506,7 @@ private theorem openToQuotient_chart_coord (B : CoordinateBlowupChart π c S s) 
           (AffineSpace.coord (Spec (CommRingCat.of k)) (ULift.up j : ULift.{u} (Fin m))))
       = Ideal.Quotient.mk (Ideal.span (Set.range B.chartRelation))
         (MvPolynomial.C (c.coord2 j)) := by
-  rw [openToQuotient_apply, ← JacobianChart.coord_def c j]
+  rw [openToQuotient_apply, ← EtaleCoordinateChart.coord_def c j]
 
 private theorem quotient_mk_monomial_eq_C (B : CoordinateBlowupChart π c S s) (j : Fin m) :
     Ideal.Quotient.mk (Ideal.span (Set.range B.chartRelation))
@@ -550,10 +550,10 @@ private theorem quotientHom_bijective_aux (B : CoordinateBlowupChart π c S s)
     (hU : IsAffineOpen U)
     (hB : IsPullback B.chart2.map (π.resLE U B.domain B.domainLePreimage) (coordinateBlowupChartMap k m S s) c.map) :
     Function.Bijective B.quotientHom2 := by
-  have hAffine2 : IsAffine U.toScheme := hU
-  have hAffinePre : IsAffine (CategoryTheory.Limits.pullback (coordinateBlowupChartMap k m S s) c.map) :=
+  have hUAffine : IsAffine U.toScheme := hU
+  have hPbAffine : IsAffine (CategoryTheory.Limits.pullback (coordinateBlowupChartMap k m S s) c.map) :=
     inferInstance
-  have hDomainAffine : IsAffine B.domain.toScheme := IsAffine.of_isIso hB.isoPullback.hom
+  have hDomAffine : IsAffine B.domain.toScheme := IsAffine.of_isIso hB.isoPullback.hom
   have HP : IsPushout (coordinateBlowupChartMap k m S s).appTop c.map.appTop B.chart2.map.appTop
       (π.resLE U B.domain B.domainLePreimage).appTop :=
     AlgebraicGeometry.isPushout_appTop_of_isPullback hB
@@ -576,7 +576,7 @@ private theorem quotientHom_bijective_aux (B : CoordinateBlowupChart π c S s)
     have h := congrArg (fun φ => CommRingCat.Hom.hom φ y) hinr
     rw [commRingCat_comp_apply] at h
     exact h
-  have hMapAux : Δ ≫ CommRingCat.ofHom B.quotientHom2 = B.domain.topIso.hom := by
+  have hTopIso : Δ ≫ CommRingCat.ofHom B.quotientHom2 = B.domain.topIso.hom := by
     refine HP.hom_ext ?_ ?_
     · rw [← Category.assoc, hinl]
       refine gamma_hom_ext k m _ _ (fun t => ?_) (fun j => ?_)
@@ -586,7 +586,7 @@ private theorem quotientHom_bijective_aux (B : CoordinateBlowupChart π c S s)
           ← chart_comp_chartMap_appTop B (((affineSpaceProjection2 k m).appTop).hom t),
           chartMap_appTop_projection]
       · rw [commRingCat_comp_apply, commRingCat_comp_apply, affineToQuotient_coord,
-          CommRingCat.hom_ofHom, quotientHom_mk, evalHom_X, JacobianChart.coord_def B.chart2 j]
+          CommRingCat.hom_ofHom, quotientHom_mk, evalHom_X, EtaleCoordinateChart.coord_def B.chart2 j]
     · rw [← Category.assoc, hinr]
       refine CommRingCat.hom_ext (RingHom.ext fun y => ?_)
       rw [commRingCat_comp_apply, commRingCat_comp_apply, CommRingCat.hom_ofHom,
@@ -594,10 +594,10 @@ private theorem quotientHom_bijective_aux (B : CoordinateBlowupChart π c S s)
         appLE_topIso_hom_apply π U B.domain B.domainLePreimage]
   have hDeltaTop : ∀ z, B.quotientHom2 (Δ.hom z) = B.domain.topIso.hom.hom z := by
     intro z
-    have h := congrArg (fun φ => CommRingCat.Hom.hom φ z) hMapAux
+    have h := congrArg (fun φ => CommRingCat.Hom.hom φ z) hTopIso
     rw [commRingCat_comp_apply] at h
     exact h
-  have hMulEq : (Δ.hom).comp ((B.domain.topIso.inv.hom).comp B.quotientHom2)
+  have hCompEq : (Δ.hom).comp ((B.domain.topIso.inv.hom).comp B.quotientHom2)
       = RingHom.id _ := by
     refine Ideal.Quotient.ringHom_ext ?_
     refine MvPolynomial.ringHom_ext (fun a => ?_) (fun i => ?_)
@@ -606,11 +606,11 @@ private theorem quotientHom_bijective_aux (B : CoordinateBlowupChart π c S s)
         iso_hom_inv_apply]
     · obtain ⟨j⟩ := i
       simp only [RingHom.comp_apply, RingHom.id_apply]
-      rw [quotientHom_mk, evalHom_X, JacobianChart.coord_def B.chart2 j, iso_inv_hom_apply,
+      rw [quotientHom_mk, evalHom_X, EtaleCoordinateChart.coord_def B.chart2 j, iso_inv_hom_apply,
         hDeltaChart, affineToQuotient_coord]
   have hDeltaInv2 : ∀ q, Δ.hom (B.domain.topIso.inv.hom (B.quotientHom2 q)) = q := by
     intro q
-    have h := RingHom.congr_fun hMulEq q
+    have h := RingHom.congr_fun hCompEq q
     simpa only [RingHom.comp_apply, RingHom.id_apply] using h
   refine ⟨fun x y hxy => ?_, fun y => ⟨Δ.hom (B.domain.topIso.inv.hom y), ?_⟩⟩
   · rw [← hDeltaInv2 x, ← hDeltaInv2 y, hxy]

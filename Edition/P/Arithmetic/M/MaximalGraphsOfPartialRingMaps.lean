@@ -15,11 +15,11 @@ def IsSingleValued (G : Subring (K × Ω)) : Prop := ∀ b : Ω, ((0 : K), b) �
 
 theorem exists_maximal_single_valued_extension (Γ : Subring (K × Ω)) (hΓ : IsSingleValued Γ) :
     ∃ M, Γ ≤ M ∧ IsSingleValued M ∧ ∀ G, M ≤ G → IsSingleValued G → G = M := by
-  obtain ⟨M, hMAdmissible, hM⟩ := zorn_le_nonempty₀ {G : Subring (K × Ω) | IsSingleValued G}
+  obtain ⟨M, hMMem, hM⟩ := zorn_le_nonempty₀ {G : Subring (K × Ω) | IsSingleValued G}
     (fun c hc ch y hy => ⟨sSup c, fun b hb => by
       obtain ⟨G, hG, h⟩ := (Subring.mem_sSup_of_directedOn ⟨y, hy⟩ ch.directedOn).1 hb
       exact hc hG b h, fun G hG => le_sSup hG⟩) Γ hΓ
-  exact ⟨M, hMAdmissible, hM.prop, fun G h hG => (hM.eq_of_le hG h).symm⟩
+  exact ⟨M, hMMem, hM.prop, fun G h hG => (hM.eq_of_le hG h).symm⟩
 
 def prob (M : Subring (K × Ω)) : M →+* K := (RingHom.fst K Ω).comp M.subtype
 

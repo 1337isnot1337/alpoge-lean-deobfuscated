@@ -119,7 +119,7 @@ theorem is_domain_base_change_of_cone_ideal (h : GaloisProjVariety k x) {A : Typ
       obtain ⟨f, rfl⟩ := a
       obtain ⟨g, rfl⟩ := b
       exact ⟨f + g, map_add _ _ _⟩
-  have hEstimate13 : ∀ a (c : AlgNumbers) f, τ f = 0 → eval (ε.toRingHom ∘ (c • x a)) f = 0 := fun a c f hf => by
+  have hEvalZero : ∀ a (c : AlgNumbers) f, τ f = 0 → eval (ε.toRingHom ∘ (c • x a)) f = 0 := fun a c f hf => by
     let ψ : A →+* L := π.toRingHom.liftOfSurjective hπ ⟨(ε.comp (aeval (c • x a))).toRingHom,
       fun p hp => (congrArg ε (mem_cone_vanishing_ideal_iff.1 ((z p).1 hp) a c)).trans (map_zero _)⟩
     have hψ : ∀ p, ψ (π p) = ε (aeval (c • x a) p) := RingHom.liftOfSurjective_comp_apply _ _ _
@@ -131,24 +131,24 @@ theorem is_domain_base_change_of_cone_ideal (h : GaloisProjVariety k x) {A : Typ
       (fun l => ?_) fun i => ?_) f
     · simp [Φ, τ]
     · simp [Φ, τ, hψ]
-  have zilber_pink_of_orthogonal_to_both : ∀ {f T}, f ∈ Ideal.span (map ε.toRingHom '' T) →
+  have hSpanMap : ∀ {f T}, f ∈ Ideal.span (map ε.toRingHom '' T) →
       (∀ q ∈ T, ∀ a (c : AlgNumbers), eval (c • x a) q = 0) → τ f = 0 := fun hf hT =>
     (Ideal.span_le (I := RingHom.ker τ)).2 (by
       rintro _ ⟨q, hq, rfl⟩
       exact map_eq_zero_of_vanishes_on_cone h (τ.toRingHom.comp (map ε.toRingHom)) (fun p hp => (t1 p).trans (by
         rw [(z p).2 hp, tmul_zero])) (hT q hq)) hf
   have : Nontrivial (L ⊗[k] A) := ⟨1, 0, fun e =>
-    h.nonempty.elim fun a => by simpa using hEstimate13 a 1 1 ((map_one τ).trans e)⟩
+    h.nonempty.elim fun a => by simpa using hEvalZero a 1 1 ((map_one τ).trans e)⟩
   have : NoZeroDivisors (L ⊗[k] A) := ⟨fun {z w} e => by
     obtain ⟨f, rfl⟩ := t2 z
     obtain ⟨g, rfl⟩ := t2 w
     obtain ⟨T, a1, a2⟩ := exists_span_of_base_vanishing_polys ε.toRingHom f
-    obtain ⟨T', b1, b2⟩ := exists_span_of_base_vanishing_polys ε.toRingHom g
-    refine or_iff_not_imp_left.2 fun c => zilber_pink_of_orthogonal_to_both b1 fun q' hq' => by_contra fun c' =>
-      c (zilber_pink_of_orthogonal_to_both a1 fun q hq => (h.exists_torsion_mul_eval_ne_zero q q' fun a c => ?_).resolve_right c')
-    have := hEstimate13 a c _ ((map_mul τ f g).trans e)
+    obtain ⟨T', hScaledLe, hCapacityLe⟩ := exists_span_of_base_vanishing_polys ε.toRingHom g
+    refine or_iff_not_imp_left.2 fun c => hSpanMap hScaledLe fun q' hq' => by_contra fun c' =>
+      c (hSpanMap a1 fun q hq => (h.exists_torsion_mul_eval_ne_zero q q' fun a c => ?_).resolve_right c')
+    have := hEvalZero a c _ ((map_mul τ f g).trans e)
     rw [map_mul, mul_eq_zero] at this ⊢
-    exact this.imp (a2 _ · q hq) (b2 _ · q' hq')⟩
+    exact this.imp (a2 _ · q hq) (hCapacityLe _ · q' hq')⟩
   exact NoZeroDivisors.to_isDomain _
 
 end
@@ -177,29 +177,29 @@ theorem GaloisProjVariety.exists_proper_geometrically_integral_model {k : Comple
     exact IsIntegral.of_isIso (H.flip.isoPullback ≪≫ pullbackSpecIso k L _).inv
   have un : ∀ y : ι → AlgNumbers, y ≠ 0 → ∃ j, IsUnit (y j) := fun y hy =>
     (Function.ne_iff.1 hy).imp fun _ => Ne.isUnit
-  have periodPoints2 : ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R), (∃ j, IsUnit (y j)) →
+  have hUnitCase : ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R), (∃ j, IsUnit (y j)) →
       ((∃ P : spec e ⟶ projOver _, (projCoordCover g hπ).FieldInequalityAt P.left y) ↔ ∀ (p : MvPolynomial ι k) d,
         p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k AlgNumbers) (x a) p = 0) → eval₂ e y p = 0) :=
     fun R _ e y hy => (exists_proj_point_iff_vanish g hπ hk e hy).trans (forall₃_congr fun p d hp => imp_congr_left
       ((z p).trans (mem_cone_vanishing_ideal_iff.trans ⟨fun H a => by simpa using H a 1, fun H a c => by
         rw [eval2_smul_of_homogeneous hp, H, mul_zero]⟩)))
-  choose P hP using fun a => (periodPoints2 _ (algebraMap k AlgNumbers) (x a) (un _ (h.ne a))).2 fun _ _ _ H => H a
+  choose P hP using fun a => (hUnitCase _ (algebraMap k AlgNumbers) (x a) (un _ (h.ne a))).2 fun _ _ _ H => H a
   have bij : Function.Bijective P := ⟨fun a b e => by
     obtain ⟨u, hu⟩ := (ProjectiveCoordCover.FieldInequalityAt.smul _ (hP b)).1 (e ▸ hP a)
     exact h.inj a b u hu, fun Q => by
     obtain ⟨y, hy⟩ := (projCoordCover g hπ).exists_coords_of_local_ring Q.left
-    have one_le_y : ∃ j, IsUnit (y j) := hy.imp fun _ H => H.2.1
-    have hyPos : y ≠ 0 := fun e => one_le_y.elim fun j H => H.ne_zero (congrFun e j)
-    obtain ⟨a, c, rfl⟩ := h.closed y hyPos fun f hf => map_eq_zero_of_vanishes_on_cone h (eval y) (fun p hp => by
+    have hExistsUnit : ∃ j, IsUnit (y j) := hy.imp fun _ H => H.2.1
+    have hyNeZero : y ≠ 0 := fun e => hExistsUnit.elim fun j H => H.ne_zero (congrFun e j)
+    obtain ⟨a, c, rfl⟩ := h.closed y hyNeZero fun f hf => map_eq_zero_of_vanishes_on_cone h (eval y) (fun p hp => by
       rw [MvPolynomial.eval_map, ← sum_homogeneousComponent p, eval₂_sum]
-      exact Finset.sum_eq_zero fun n _ => (exists_proj_point_iff_vanish g hπ hk _ one_le_y).1 ⟨Q, hy⟩ _ n
+      exact Finset.sum_eq_zero fun n _ => (exists_proj_point_iff_vanish g hπ hk _ hExistsUnit).1 ⟨Q, hy⟩ _ n
         (homogeneousComponent_isHomogeneous n p) (hk p n ((z p).2 hp))) hf
     exact ⟨a, ProjectiveCoordCover.FieldInequalityAt.ext _ ((ProjectiveCoordCover.FieldInequalityAt.smul _ (hP a)).2
-      ⟨Units.mk0 c (left_ne_zero_of_smul hyPos), rfl⟩) hy⟩⟩
+      ⟨Units.mk0 c (left_ne_zero_of_smul hyNeZero), rfl⟩) hy⟩⟩
   obtain ⟨a⟩ := h.nonempty
   obtain ⟨j, hj⟩ := un _ (h.ne a)
   refine ⟨_, proj_is_proper g hπ, proj_geometrically_integral _ (map_var_mem_deg_one g j) fun e => hj.ne_zero ?_,
-    projCoordCover g hπ, (Equiv.ofBijective P bij).symm, fun Q => ?_, periodPoints2⟩
+    projCoordCover g hπ, (Equiv.ofBijective P bij).symm, fun Q => ?_, hUnitCase⟩
   · simpa using mem_cone_vanishing_ideal_iff.1 ((z _).1 e) a 1
   · obtain ⟨a, rfl⟩ := bij.2 Q
     rw [Equiv.ofBijective_symm_apply_apply]

@@ -19,12 +19,12 @@ theorem integral_mFourier_mul_conj (m n : Fin 2 → ℤ) :
     ∫ t, mFourier m t * conj (mFourier n t) = if n = m then (1 : ℂ) else 0 := by
   have h := (orthonormal_iff_ite.mp (orthonormal_mFourier (d := Fin 2))) n m
   rw [ContinuousMap.inner_toLp] at h
-  have hWitness : (AddCircle.haarAddCircle : Measure UnitAddCircle) = volume := by
+  have hHaarEqVolume : (AddCircle.haarAddCircle : Measure UnitAddCircle) = volume := by
     rw [AddCircle.volume_eq_smul_haarAddCircle]; simp
   convert h using 4
   funext i
   show AddCircle.measureSpace 1 = ⟨AddCircle.haarAddCircle⟩
-  rw [hWitness]
+  rw [hHaarEqVolume]
   rfl
 
 def sumCubeFrequency (x : Fin 4 → ℤ) : Fin 2 → ℤ := ![∑ i, x i, ∑ i, x i ^ 3]
@@ -83,14 +83,14 @@ theorem eighth_moment_energy_identity_holds : EighthMomentEnergyIdentity := by
   intro I a R hR
   set S := Fintype.piFinset fun _ : Fin 4 => I with hS
   set c : (Fin 4 → ℤ) → ℂ := fun x => ∏ i, a (x i) with hc
-  have hCount : ∀ x, ((S.filter fun y => sumCubeFrequency y = sumCubeFrequency x).card : ℝ) ≤ R := by
+  have hFiberCardLeR : ∀ x, ((S.filter fun y => sumCubeFrequency y = sumCubeFrequency x).card : ℝ) ≤ R := by
     intro x
     have h : S.filter (fun y => sumCubeFrequency y = sumCubeFrequency x) =
         S.filter (fun y => ∑ i, y i = ∑ i, x i ∧ ∑ i, y i ^ 3 = ∑ i, x i ^ 3) :=
       filter_congr fun y _ => transport_eq_iff y _ _
     rw [h]
     exact hR _ _
-  have hMass : ∑ x ∈ S, ‖c x‖ ^ 2 = coeffL2NormSq I a ^ 4 := by
+  have hCoeffNormSumEq : ∑ x ∈ S, ‖c x‖ ^ 2 = coeffL2NormSq I a ^ 4 := by
     simp only [hc, norm_prod, ← prod_pow]
     rw [hS, ← prod_univ_sum (t := fun _ : Fin 4 => I) (f := fun _ n => ‖a n‖ ^ 2), Fin.prod_const,
       coeffL2NormSq]
@@ -114,10 +114,10 @@ theorem eighth_moment_energy_identity_holds : EighthMomentEnergyIdentity := by
       nlinarith [sq_nonneg (‖c x‖ - ‖c y‖)]
     · simp [h, Ne.symm h]
   have hA : ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ ^ 2 else 0) ≤ R * coeffL2NormSq I a ^ 4 := by
-    rw [← hMass, mul_sum]
+    rw [← hCoeffNormSumEq, mul_sum]
     refine sum_le_sum fun x _ => ?_
     rw [← sum_filter, sum_const, nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (hCount x) (by positivity)
+    exact mul_le_mul_of_nonneg_right (hFiberCardLeR x) (by positivity)
   have hB : ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency x = sumCubeFrequency y then ‖c y‖ ^ 2 else 0) =
       ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ ^ 2 else 0) := sum_comm
   linarith

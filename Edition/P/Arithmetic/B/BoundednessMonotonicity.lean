@@ -19,8 +19,8 @@ theorem bounded_mono156 {σ : Type} {g g' : ℕ} (h : g ≤ g') {p : MvPolynomia
 
 theorem quot_of_size_mono {τ K : Type} [CommRing K] {g g' : ℕ} (h : g ≤ g') {w : τ → K} {x : K}
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, heq⟩ := hx
-  exact ⟨a, b, bounded_mono156 h ha, bounded_mono156 h hb, hNonzero, heq⟩
+  obtain ⟨a, b, ha, hb, hNe, heq⟩ := hx
+  exact ⟨a, b, bounded_mono156 h ha, bounded_mono156 h hb, hNe, heq⟩
 
 private theorem exceptional_mono {σ F : Type} [CommRing F] {e e' : ℕ} (h : e ≤ e') {t : σ → F}
     (ht : Exceptional2 e t) : Exceptional2 e' t := by

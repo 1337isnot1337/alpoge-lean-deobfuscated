@@ -34,11 +34,11 @@ theorem exists_big_by_of_indep_ratios (m : Fin V.dim → ℕ) (s s' : Fin V.dim 
     (hs₀ : A.PoleOrderAtMost m₀ f₀) : ∃ m σ, A.IsBigBy2 m σ := by
   classical
   have hs' : ∀ j, s' j ≠ 0 := fun j => (h j).2.2
-  have hSigmaZero : f₀ * ∏ j, s' j ≠ 0 := mul_ne_zero hf₀ (Finset.prod_ne_zero_iff.mpr fun j _ => hs' j)
+  have hProdNe : f₀ * ∏ j, s' j ≠ 0 := mul_ne_zero hf₀ (Finset.prod_ne_zero_iff.mpr fun j _ => hs' j)
   refine ⟨m₀ + ∑ j, m j, Fin.cases (f₀ * ∏ j, s' j) (fun i => s i / s' i * (f₀ * ∏ j, s' j)),
     ?_, ?_, ?_, ?_⟩
   · exact Nat.add_pos_left hm₀ _
-  · simpa using hSigmaZero
+  · simpa using hProdNe
   · intro l
     refine Fin.cases ?_ (fun i => ?_) l
     · simpa using is_section_mul A hs₀ (is_section_finset_prod A Finset.univ m s' fun j _ => (h j).2.1)
@@ -46,14 +46,14 @@ theorem exists_big_by_of_indep_ratios (m : Fin V.dim → ℕ) (s s' : Fin V.dim 
       have heq : s i / s' i * (f₀ * ∏ j, s' j) = f₀ * (s i * ∏ j ∈ Finset.univ.erase i, s' j) := by
         rw [← Finset.mul_prod_erase _ s' hi]
         field_simp [hs' i]
-      have hdeg : m₀ + (m i + ∑ j ∈ Finset.univ.erase i, m j) = m₀ + ∑ j, m j := by
+      have hSumSplit : m₀ + (m i + ∑ j ∈ Finset.univ.erase i, m j) = m₀ + ∑ j, m j := by
         rw [Finset.add_sum_erase _ m hi]
       simp only [Fin.cases_succ]
-      rw [heq, ← hdeg]
+      rw [heq, ← hSumSplit]
       exact is_section_mul A hs₀ (is_section_mul A (h i).1
         (is_section_finset_prod A _ m s' fun j _ => (h j).2.1))
   · convert hind using 2 with l
     simp only [Fin.cases_succ, Fin.cases_zero]
-    exact mul_div_cancel_right₀ _ hSigmaZero
+    exact mul_div_cancel_right₀ _ hProdNe
 
 end ArithmeticCore.Complete2.BigByReduction

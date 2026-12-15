@@ -21,16 +21,16 @@ private theorem exists_derivation_of_transcendence_basis {K F : Type} [Field K] 
     MvPolynomial.aeval fun i => inl (x i) + inr (v i)
   have hcomp : (fstHom F K K).comp σ₀ = MvPolynomial.aeval x :=
     MvPolynomial.algHom_ext fun i => by simp [σ₀]
-  have hSigmaFst : ∀ p, (σ₀ p).fst = MvPolynomial.aeval x p := fun p => by
+  have hSigmaZeroFst : ∀ p, (σ₀ p).fst = MvPolynomial.aeval x p := fun p => by
     rw [← hcomp]; rfl
   have hunit : ∀ y : nonZeroDivisors (MvPolynomial ι F), IsUnit (σ₀ y) := by
     intro y
-    rw [isUnit_iff_isUnit_fst, hSigmaFst, isUnit_iff_ne_zero]
+    rw [isUnit_iff_isUnit_fst, hSigmaZeroFst, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hx.1 (by rw [h, map_zero]))
   let σ₁ : FractionRing (MvPolynomial ι F) →+* TrivSqZeroExt K K :=
     IsLocalization.lift (M := nonZeroDivisors (MvPolynomial ι F)) (g := σ₀.toRingHom) hunit
-  have hSigmaOneApply : ∀ p, σ₁ (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p) = σ₀ p :=
+  have hSigmaOneAlg : ∀ p, σ₁ (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p) = σ₀ p :=
     fun p => IsLocalization.lift_eq _ _
   let : Algebra F (FractionRing (MvPolynomial ι F)) := OreLocalization.instAlgebra
   let e : FractionRing (MvPolynomial ι F) ≃+* IntermediateField.adjoin F (Set.range x) :=
@@ -46,32 +46,32 @@ private theorem exists_derivation_of_transcendence_basis {K F : Type} [Field K] 
       refine IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial ι F))
         (RingHom.ext fun p => ?_)
       change (σ₁ (algebraMap _ _ p)).fst = ((e (algebraMap _ _ p) : L) : K)
-      rw [hSigmaOneApply, hSigmaFst, he]
+      rw [hSigmaOneAlg, hSigmaZeroFst, he]
     change (σ₁ (e.symm (e a))).fst = ((e a : L) : K)
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
-  have hLAux5 : ∀ p,
+  have hLiftAlg : ∀ p,
       sigmaLift (e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p)) = σ₀ p := by
     intro p
     change σ₁ (e.symm (e _)) = _
-    rw [RingEquiv.symm_apply_apply, hSigmaOneApply]
-  have hSigmaGen : ∀ i,
+    rw [RingEquiv.symm_apply_apply, hSigmaOneAlg]
+  have hLiftGen : ∀ i,
       sigmaLift ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ = inl (x i) + inr (v i) := by
     intro i
     have : (⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ : L) =
         e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) (MvPolynomial.X i)) := by
       apply Subtype.ext
       rw [he, MvPolynomial.aeval_X]
-    rw [this, hLAux5]
+    rw [this, hLiftAlg]
     simp [σ₀]
-  have hSigmaBase2 : ∀ c : F, sigmaLift (algebraMap F L c) = inl (algebraMap F K c) := by
+  have hLiftConst : ∀ c : F, sigmaLift (algebraMap F L c) = inl (algebraMap F K c) := by
     intro c
     have : algebraMap F L c =
         e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) (MvPolynomial.C c)) := by
       apply Subtype.ext
       rw [he, MvPolynomial.aeval_C]
       rfl
-    rw [this, hLAux5]
+    rw [this, hLiftAlg]
     simp only [σ₀, MvPolynomial.aeval_C]
     rfl
   have : Algebra.IsAlgebraic L K := hx.isAlgebraic_field
@@ -104,11 +104,11 @@ private theorem exists_derivation_of_transcendence_basis {K F : Type} [Field K] 
   · change (σ (algebraMap F K c)).snd = 0
     rw [IsScalarTower.algebraMap_apply F L K, σ.commutes]
     change (sigmaLift (algebraMap F L c)).snd = 0
-    rw [hSigmaBase2, snd_inl]
+    rw [hLiftConst, snd_inl]
   · change (σ (x i)).snd = v i
     have h : σ (x i) = sigmaLift ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ :=
       σ.commutes ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
-    rw [h, hSigmaGen]
+    rw [h, hLiftGen]
     simp
 
 theorem isAlgebraic_of_derivations_vanish {K : Type} [Field K] [CharZero K]
@@ -119,11 +119,11 @@ theorem isAlgebraic_of_derivations_vanish {K : Type} [Field K] [CharZero K]
   by_contra h
   have hi : AlgebraicIndepOn K' id ({x} : Set K) := algebraicIndependent_unique_type_iff.mpr h
   obtain ⟨T, hTSuperset, hT⟩ := exists_isTranscendenceBasis_superset hi
-  obtain ⟨D, hDAux4, hDT⟩ := exists_derivation_of_transcendence_basis hT
+  obtain ⟨D, hDSpec, hDValues⟩ := exists_derivation_of_transcendence_basis hT
     fun t : T => if (t : K) = x then (1 : K) else 0
   have h1 : D x = 1 := by
-    simpa using hDT ⟨x, hTSuperset rfl⟩
-  have h0 : D x = 0 := hx D fun y hy => hDAux4 ⟨y, hy⟩
+    simpa using hDValues ⟨x, hTSuperset rfl⟩
+  have h0 : D x = 0 := hx D fun y hy => hDSpec ⟨y, hy⟩
   exact one_ne_zero (h1.symm.trans h0)
 
 end ArithmeticResults.GeneratedCotangent2

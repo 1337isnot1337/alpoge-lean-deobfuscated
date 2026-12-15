@@ -24,7 +24,7 @@ theorem iteratedIdealPowerBound_iff (I : X.IdealSheafData) (m : ℕ) :
     IteratedIdealPowerBound k p I m ↔ ∀ i < m, iteratedDerivIdealSheaf k p i I ^ m ≤ I ^ (m - i) :=
   Iff.rfl
 
-theorem IteratedIdealPowerBound.twice_pow_le {I : X.IdealSheafData} {m : ℕ} (h : IteratedIdealPowerBound k p I m)
+theorem IteratedIdealPowerBound.iterated_deriv_ideal_sheaf_pow_le {I : X.IdealSheafData} {m : ℕ} (h : IteratedIdealPowerBound k p I m)
     {i : ℕ} (hi : i < m) : iteratedDerivIdealSheaf k p i I ^ m ≤ I ^ (m - i) :=
   h i hi
 
@@ -54,7 +54,7 @@ theorem penultimateIdeal_one (I : X.IdealSheafData) : penultimateIdeal k p I 1 =
 
 theorem penultimateIdeal_on_affine (I : X.IdealSheafData) (m : ℕ) (U : X.affineOpens) :
     (penultimateIdeal k p I m).ideal U =
-      @iteratedDerivIdeal k _ _ _ (sectionAlgebra k p U.1) (m - 1) (I.ideal U) :=
+      @iteratedDerivIdeal k _ _ _ (sectionsAlgebra4 k p U.1) (m - 1) (I.ideal U) :=
   iteratedDerivIdealSheaf_ideal k p (m - 1) I U
 
 theorem penultimateIdeal_mono {I J : X.IdealSheafData} (m : ℕ) (h : I ≤ J) :

@@ -367,15 +367,15 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 theorem polynomial_map_of_taylor_properties (hE : HasTruncatedInverseIdentity) (hD : HasInverseNumeratorWeightBounds) (hR : RelationCoeffWeightBound)
     (hW : HasWittProductCoeffBound)
     (hC : QuotientCoeffBoundOfWeightBounds) (hT : TaylorVanishingOfInverseIdentity) (hP : HasTaylorPullbackLinearity) (h1 : HasTaylorValueAtOne)
-    (hConstBound3 : TaylorOperatorReduction) (hRT : TaylorThickeningOfCoeffBounds) :
+    (hApproximation12 : TaylorOperatorReduction) (hRT : TaylorThickeningOfCoeffBounds) :
     ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) (α β : Type) [Fintype α]
         [Fintype β] (den : MvPolynomial α (WittVector p K))
       (num : β → MvPolynomial α (WittVector p K)), DenominatorClearingOperator p K n den num := by
-  intro p _ K _ _ n α β _ _ den num c t hn ht hden hnum hFrob
+  intro p _ K _ _ n α β _ _ den num c t hn ht hden hnum hC2
   exact ⟨taylorOperator2 p K n den num t, fun N A => hP p K n α β den num t N A,
       h1 p K n α β den num t hn ht,
-    fun τ t₀ γ A h0 hτ hA => hConstBound3 hD hR p K n α β den num c t hn hden hnum τ t₀ γ A h0 hτ hA,
-    fun b A hb hA hV => hRT (hT hE) (hC hD hR hW) hR p K n α β den num c t hn ht hden hnum hFrob b A
+    fun τ t₀ γ A h0 hτ hA => hApproximation12 hD hR p K n α β den num c t hn hden hnum τ t₀ γ A h0 hτ hA,
+    fun b A hb hA hV => hRT (hT hE) (hC hD hR hW) hR p K n α β den num c t hn ht hden hnum hC2 b A
         hb hA hV⟩
 
 theorem assemble_quantitative_inputs

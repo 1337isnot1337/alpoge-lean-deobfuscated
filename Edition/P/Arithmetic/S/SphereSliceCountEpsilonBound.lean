@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyReductions
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy
-open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace PlaneSliceCountBound
 
@@ -43,7 +43,7 @@ theorem sqrt_rpow_inv_ceil_le_rpow {ε : ℝ} (hε : 0 < ε) {B : ℝ} (hB : 1 �
     Real.sqrt B ^ (1 / ((⌈1 / ε⌉₊ : ℕ) + 1 : ℝ)) ≤ B ^ ε := by
   have hn : 1 / ε ≤ (⌈1 / ε⌉₊ : ℝ) := Nat.le_ceil _
   have hpos : (0 : ℝ) < (⌈1 / ε⌉₊ : ℕ) + 1 := by positivity
-  have hExp : 1 / ((⌈1 / ε⌉₊ : ℕ) + 1 : ℝ) ≤ ε := by
+  have hInvLe : 1 / ((⌈1 / ε⌉₊ : ℕ) + 1 : ℝ) ≤ ε := by
     rw [div_le_iff₀ hpos]
     rw [div_le_iff₀ hε] at hn
     nlinarith
@@ -51,27 +51,27 @@ theorem sqrt_rpow_inv_ceil_le_rpow {ε : ℝ} (hε : 0 < ε) {B : ℝ} (hB : 1 �
   calc Real.sqrt B ^ (1 / ((⌈1 / ε⌉₊ : ℕ) + 1 : ℝ))
       ≤ B ^ (1 / ((⌈1 / ε⌉₊ : ℕ) + 1 : ℝ)) :=
         Real.rpow_le_rpow (Real.sqrt_nonneg _) hsq (by positivity)
-    _ ≤ B ^ ε := Real.rpow_le_rpow_of_exponent_le hB hExp
+    _ ≤ B ^ ε := Real.rpow_le_rpow_of_exponent_le hB hInvLe
 
 end PlaneSliceCountBound
 
 open PlaneSliceCountBound in
 theorem plane_slice_count_bound_holds : PlaneSliceCountBound := by
-  intro K hK ε hε B e z hB he heB hNotMem
+  intro K hK ε hε B e z hB he heB hzMem
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
   refine ncard_le_of_finite_card_le (by positivity) fun hS => ?_
   rcases hS.toFinset.eq_empty_or_nonempty with h0 | ⟨y₀, hy₀⟩
   · rw [h0, Finset.card_empty, Nat.cast_zero]
     positivity
   obtain ⟨-, -, h₁, h₂, -, -, -⟩ := hS.mem_toFinset.mp hy₀
-  have hEvalOne : e ⬝ᵥ z = 0 := by
+  have hDotZero : e ⬝ᵥ z = 0 := by
     have : e ⬝ᵥ z = e ⬝ᵥ y₀ + e ⬝ᵥ (z - y₀) := by rw [← dotProduct_add, add_sub_cancel]
     rw [this, h₁, h₂, add_zero]
   have hX : (1 : ℝ) ≤ Real.sqrt B := Real.one_le_sqrt.mpr hB'
-  have hT := hK ⌈1 / ε⌉₊ (Real.sqrt B) hX e z hS.toFinset he hEvalOne
-    (fun i => ⟨abs_coord_le_sqrt_of_normSq_le heB i, abs_coord_le_sqrt_of_normSq_le hNotMem i⟩) (fun y hy => by
-      obtain ⟨-, -, hy₁, -, hThirdAux2, hSpec2, -⟩ := hS.mem_toFinset.mp hy
-      exact ⟨hy₁, hThirdAux2, content2 y, primitivePart y, eq_content_smul_primitive2 y, hSpec2⟩)
+  have hT := hK ⌈1 / ε⌉₊ (Real.sqrt B) hX e z hS.toFinset he hDotZero
+    (fun i => ⟨abs_coord_le_sqrt_of_normSq_le heB i, abs_coord_le_sqrt_of_normSq_le hzMem i⟩) (fun y hy => by
+      obtain ⟨-, -, hy₁, -, hyBound, hyIneq, -⟩ := hS.mem_toFinset.mp hy
+      exact ⟨hy₁, hyBound, content2 y, primitivePart y, eq_content_smul_primitive2 y, hyIneq⟩)
   exact hT.trans (mul_le_mul_of_nonneg_left (sqrt_rpow_inv_ceil_le_rpow hε hB') (Nat.cast_nonneg _))
 
 end ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy

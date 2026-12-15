@@ -20,9 +20,9 @@ open AdmissibleBasisChange NormalizedBasisChangeShift
 
 variable {R : Type} [CommRing R] {g : ℕ}
 
-private theorem is_unit_of_le_small_bound2 (hSmallUnit5 : IsUnit (small g : R)) {k : ℕ} (hkReal : 0 < k)
+private theorem is_unit_of_le_small_bound2 (hSmallUnit5 : IsUnit (small g : R)) {k : ℕ} (hKPos12 : 0 < k)
     (hk : k ≤ (4 * g + 2) ^ 4) : IsUnit (k : R) := by
-  obtain ⟨c, hc⟩ := Nat.dvd_factorial hkReal hk
+  obtain ⟨c, hc⟩ := Nat.dvd_factorial hKPos12 hk
   have h2 : (small g : R) = k * c := by
     unfold small
     rw [hc]
@@ -60,11 +60,11 @@ private theorem exists_normalized_change_vanishing (hS : FiltrationProperties) (
     obtain ⟨b, D, hSt, hDE, hz⟩ := ih
     by_cases hn2 : 2 * g < n
     · exact ⟨b, D, hSt, hDE, fun h hh hlt => hz h hh (by omega)⟩
-    have hDSpec := hSt.2.1
+    have hStruct := hSt.2.1
     have hKey := hSt.2.2.1
     obtain ⟨Φ, hΦ, -⟩ := hSt.2.2.2
-    have hBoundD : D.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1 := ((hL R g C hg hSmallUnit5 hC).1 _ _ _ hSt).1
-    have hDTop : D.top = C.top := by unfold SaturatedFiltration.top; rw [hKey]
+    have hTopCoeff : D.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1 := ((hL R g C hg hSmallUnit5 hC).1 _ _ _ hSt).1
+    have hTopEq : D.top = C.top := by unfold SaturatedFiltration.top; rw [hKey]
     have htop := top_lt_twice_genus hg hC
     have hIndexJ : IsUnit ((D.top + n : ℕ) : R) := by
       refine is_unit_of_le_small_bound2 hSmallUnit5 (by omega) ?_
@@ -76,40 +76,40 @@ private theorem exists_normalized_change_vanishing (hS : FiltrationProperties) (
       omega
     let β : Fin (2 * g) → R := fun h =>
       if 2 * g - h.1 = n ∧ h.1 ∉ C.order_nonpos_and_gap_encard_eq then ↑hIndexJ.unit⁻¹ * ((2 * g : ℕ) * D.residualTerm h.1) else 0
-    have hBetaAux8 : ∀ h : Fin (2 * g), h.1 ∈ D.order_nonpos_and_gap_encard_eq → β h = 0 := fun h hh => by
+    have hBetaZero : ∀ h : Fin (2 * g), h.1 ∈ D.order_nonpos_and_gap_encard_eq → β h = 0 := fun h hh => by
       simp only [β, hKey ▸ hh, not_true_eq_false, and_false, ite_false]
-    obtain ⟨D', hMapSpec3⟩ := exists_normalized_basis_change hS hg hSmallUnit5 hDSpec hDE β hBetaAux8
-    obtain ⟨Ψ, hΨ, -⟩ := hMapSpec3.2.2.2
-    have hPairAux12 : C.EquivariantBasisChanges D' 1 (Φ.trans Ψ) := equivariant_basis_changes_trans hS hΦ hΨ
-    have hDTwo : D'.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1 :=
-      ((hL R g D hg hSmallUnit5 hDSpec).1 _ _ _ hMapSpec3).1
-    have hGapEq : D'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq := hMapSpec3.2.2.1.trans hKey
-    obtain ⟨b', hb', -⟩ := (hL R g C hg hSmallUnit5 hC).2 D' (Φ.trans Ψ) hMapSpec3.2.1 hPairAux12 hDTwo
-    refine ⟨b', D', hGapEq ▸ hb', admissible_zeta_of_equivariant_basis_changes hS hC hE hMapSpec3.2.1 hGapEq hPairAux12, fun h hh hlt => ?_⟩
-    have hDeltaBound22 : h.1 ∉ D.order_nonpos_and_gap_encard_eq := hKey ▸ hh
-    have key := normalized_change_coord_shift hS hg hSmallUnit5 hDSpec hDE hBoundD n hn β (fun h' hlt' => by
-      simp only [β]; rw [ite_eq_right_iff]; intro hc; omega) hMapSpec3 h hDeltaBound22
+    obtain ⟨D', hDSpec2⟩ := exists_normalized_basis_change hS hg hSmallUnit5 hStruct hDE β hBetaZero
+    obtain ⟨Ψ, hΨ, -⟩ := hDSpec2.2.2.2
+    have hTrans : C.EquivariantBasisChanges D' 1 (Φ.trans Ψ) := equivariant_basis_changes_trans hS hΦ hΨ
+    have hTopCoeffD : D'.f (2 * g) = single (-(2 * g : ℕ) : ℤ) 1 :=
+      ((hL R g D hg hSmallUnit5 hStruct).1 _ _ _ hDSpec2).1
+    have hCornerEq : D'.order_nonpos_and_gap_encard_eq = C.order_nonpos_and_gap_encard_eq := hDSpec2.2.2.1.trans hKey
+    obtain ⟨b', hb', -⟩ := (hL R g C hg hSmallUnit5 hC).2 D' (Φ.trans Ψ) hDSpec2.2.1 hTrans hTopCoeffD
+    refine ⟨b', D', hCornerEq ▸ hb', admissible_zeta_of_equivariant_basis_changes hS hC hE hDSpec2.2.1 hCornerEq hTrans, fun h hh hlt => ?_⟩
+    have hNotCorner : h.1 ∉ D.order_nonpos_and_gap_encard_eq := hKey ▸ hh
+    have key := normalized_change_coord_shift hS hg hSmallUnit5 hStruct hDE hTopCoeff n hn β (fun h' hlt' => by
+      simp only [β]; rw [ite_eq_right_iff]; intro hc; omega) hDSpec2 h hNotCorner
     rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with hlt | heq
     · rw [key.1 hlt]; exact hz h hh hlt
-    · have k2 := key.2 heq
-      simp only [β, heq, hh, not_false_eq_true, and_self, ite_true] at k2
-      rw [← mul_assoc, ← mul_assoc, IsUnit.mul_val_inv, one_mul, sub_self] at k2
-      exact (h2g.mul_right_eq_zero).mp k2
+    · have hEq98 := key.2 heq
+      simp only [β, heq, hh, not_false_eq_true, and_self, ite_true] at hEq98
+      rw [← mul_assoc, ← mul_assoc, IsUnit.mul_val_inv, one_mul, sub_self] at hEq98
+      exact (h2g.mul_right_eq_zero).mp hEq98
 
 theorem normal_form_from_basis_changes : NormalFormFromBasisChanges := by
   intro hS hL R _ g C hg hSmallUnit5 hC hE
   refine ⟨AdmissibleDerivativeUnit.admissible_invariant_isUnit hg hSmallUnit5 hC hE, ?_, ?_⟩
-  · obtain ⟨b, C', hSt, hEPrime, hz⟩ := exists_normalized_change_vanishing hS hL hg hSmallUnit5 hC hE (2 * g + 1) (by omega)
+  · obtain ⟨b, C', hSt, hCEq, hz⟩ := exists_normalized_change_vanishing hS hL hg hSmallUnit5 hC hE (2 * g + 1) (by omega)
     have hg' := hSt.2.2.1
     refine ⟨b, C', ⟨hSt, ⟨((hL R g C hg hSmallUnit5 hC).1 _ _ _ hSt).1, fun h hh hng => ?_⟩,
-      AdmissibleDerivativeUnit.admissible_invariant_isUnit hg hSmallUnit5 hSt.2.1 hEPrime⟩, hEPrime⟩
+      AdmissibleDerivativeUnit.admissible_invariant_isUnit hg hSmallUnit5 hSt.2.1 hCEq⟩, hCEq⟩
     exact hz ⟨h, hh⟩ (hg' ▸ hng) (by simp only; omega)
-  · intro C' Φ hN hC' hN' hData3 hSat2
-    obtain ⟨b, hSt, hImageSpec4⟩ := (hL R g C hg hSmallUnit5 hC).2 C' Φ hC' hSat2 hN'.1
-    rw [hData3] at hSt
-    have hTopEq6 : C'.top = C.top := by unfold SaturatedFiltration.top; rw [hData3]
+  · intro C' Φ hN hC' hN' hCorner hSat
+    obtain ⟨b, hSt, hbSpec⟩ := (hL R g C hg hSmallUnit5 hC).2 C' Φ hC' hSat hN'.1
+    rw [hCorner] at hSt
+    have hTopEqC : C'.top = C.top := by unfold SaturatedFiltration.top; rw [hCorner]
     have htop := top_lt_twice_genus hg hC
-    have hNonneg6 : ∀ n : ℕ, ∀ h : Fin (2 * g), 2 * g - h.1 < n → b h = 0 := by
+    have hbZero : ∀ n : ℕ, ∀ h : Fin (2 * g), 2 * g - h.1 < n → b h = 0 := by
       intro n
       induction n with
       | zero => intro h hlt; omega
@@ -117,30 +117,30 @@ theorem normal_form_from_basis_changes : NormalFormFromBasisChanges := by
         intro h hlt
         rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with hlt | heq
         · exact ih h hlt
-        by_cases hGapLe : h.1 ∈ C.order_nonpos_and_gap_encard_eq
-        · exact hSt.1 h hGapLe
+        by_cases hMem188 : h.1 ∈ C.order_nonpos_and_gap_encard_eq
+        · exact hSt.1 h hMem188
         have hn : 1 ≤ n := by omega
-        have k2 := (normalized_change_coord_shift hS hg hSmallUnit5 hC hE hN.1 n hn b ih hSt h hGapLe).2 heq
-        have e1 : C.residualTerm h.1 = 0 := hN.2 h.1 h.2 hGapLe
-        have e2 : C'.residualTerm h.1 = 0 := hN'.2 h.1 h.2 (hData3 ▸ hGapLe)
-        rw [e1, e2, mul_zero, zero_sub, eq_comm, neg_eq_zero] at k2
+        have hEq98 := (normalized_change_coord_shift hS hg hSmallUnit5 hC hE hN.1 n hn b ih hSt h hMem188).2 heq
+        have e1 : C.residualTerm h.1 = 0 := hN.2 h.1 h.2 hMem188
+        have e2 : C'.residualTerm h.1 = 0 := hN'.2 h.1 h.2 (hCorner ▸ hMem188)
+        rw [e1, e2, mul_zero, zero_sub, eq_comm, neg_eq_zero] at hEq98
         have hIndexJ : IsUnit ((C.top + n : ℕ) : R) := by
           refine is_unit_of_le_small_bound2 hSmallUnit5 (by omega) ?_
           have h1 : 4 * g + 2 ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
           omega
-        exact (hIndexJ.mul_right_eq_zero).mp k2
-    have hb : b = 0 := funext fun h => hNonneg6 (2 * g + 1) h (by omega)
-    have hermitian_pairing_neg_left : C.subst_computed_inputs b = single (-(2 * g : ℕ) : ℤ) 1 := by
+        exact (hIndexJ.mul_right_eq_zero).mp hEq98
+    have hb : b = 0 := funext fun h => hbZero (2 * g + 1) h (by omega)
+    have hEvalSingle : C.subst_computed_inputs b = single (-(2 * g : ℕ) : ℤ) 1 := by
       simp [SaturatedFiltration.subst_computed_inputs, hb, hN.1]
     have h2g : IsUnit ((2 * g : ℕ) : R) := by
       refine is_unit_of_le_small_bound2 hSmallUnit5 (by omega) ?_
       have h1 : 4 * g + 2 ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
       omega
     have hΦ : Φ = AlgEquiv.refl := (hS.root R (2 * g) _ (by omega) h2g (is_monic_pole_single_neg2 _)).unique
-      ⟨hSat2.1, hermitian_pairing_neg_left ▸ hImageSpec4⟩ ⟨(hS.base2 R).1, rfl⟩
-    have hMulEq : C'.ring = C.ring := by
-      rw [← hSat2.2, hΦ]
+      ⟨hSat.1, hEvalSingle ▸ hbSpec⟩ ⟨(hS.base2 R).1, rfl⟩
+    have hRingEq : C'.ring = C.ring := by
+      rw [← hSat.2, hΦ]
       exact Subalgebra.map_id C.ring
-    exact ⟨(hS.hReduce R g C hC).2.2.1 C' hC' hData3 hMulEq, hΦ⟩
+    exact ⟨(hS.hReduce R g C hC).2.2.1 C' hC' hCorner hRingEq, hΦ⟩
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

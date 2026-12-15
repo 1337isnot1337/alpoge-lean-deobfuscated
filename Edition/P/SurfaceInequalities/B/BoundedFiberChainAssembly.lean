@@ -1,0 +1,34 @@
+/- Reading edition
+Combines the individual results of this namespace through the assembly lemma, deriving the
+box estimate conclusion from the general hypothesis bundle and auxiliary inputs.
+-/
+
+import P.SurfaceInequalities.T.TransferPackageAssembly
+import P.SurfaceInequalities.U.UltraproductDerivationCompatibility
+import P.SurfaceInequalities.F.FrameExistenceFromConstants
+import P.SurfaceInequalities.W.WronskianIndependenceTransfer
+import P.SurfaceInequalities.L.LimitValuationRingDichotomy
+import P.SurfaceInequalities.S.SpanTransferOverSubfield
+import P.SurfaceInequalities.S.ScaledPoleDivisorDegreeTransfer
+import P.SurfaceInequalities.P.PoleDegreeUnramifiedLift
+import P.SurfaceInequalities.S.SpecializationMapConstruction
+import P.SurfaceInequalities.L.LocalFractionCanonicalVanishing
+import P.SurfaceInequalities.C.CanonicalDivisorTransfer
+import P.SurfaceInequalities.R.RiemannRochDimensionFormula
+import P.SurfaceInequalities.P.PluricanonicalBasisTransfer
+import P.SurfaceInequalities.S.SmallCoverCriterionTransfer
+import P.SurfaceInequalities.F.FibreSumsAndGridTransfer
+import P.SurfaceInequalities.P.PartialFractionPairTransfer
+import P.SurfaceInequalities.U.UltraproductOfFields
+import P.SurfaceInequalities.D.DescentToFinitelyGeneratedModel
+import P.SurfaceInequalities.S.SingleEmbeddingLimitData
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.HasBoundedFibers
+
+open ValuedFunctionFields
+
+theorem additionLawsExistIff : FunctionFieldInputs → GluingAndGenusBound.FrameDifferentOrder → Val.BoxEstimates → BoxEstimates :=
+  box_estimates_of_reductions eventual_chain_rule_of_prerequisites frame_transfer_of_chain_rule indep_step place_limit_step span_transfer_step degree_theory_step unramified_lift_step kernel_local_data_step canonical_vanishing_step
+    canonical_transfer_step dimension_step basis_transfer_step small_cover_transfer_step place_sum_step pairing_transfer_of_inputs exists_ultraproduct_field2 exists_descent_step tensor_extension_step
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.HasBoundedFibers

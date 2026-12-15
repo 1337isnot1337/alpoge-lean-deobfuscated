@@ -47,18 +47,18 @@ private theorem finite_set_valuation_ne_one {x : L} (hx : x ≠ 0) :
 private theorem absNorm_le_place_inv {x : L} (hx : x ≠ 0) (v : HeightOneSpectrum (𝓞 L))
     (hWitness : v.valuation L x < 1) :
     (Ideal.absNorm v.asIdeal : ℝ) ≤ FinitePlace.mk v x⁻¹ := by
-  have hNonzero : v.valuation L x⁻¹ ≠ 0 := (Valuation.ne_zero_iff _).mpr (inv_ne_zero hx)
+  have hValNe : v.valuation L x⁻¹ ≠ 0 := (Valuation.ne_zero_iff _).mpr (inv_ne_zero hx)
   have hgt : 1 < v.valuation L x⁻¹ := one_lt_valuation_inv hx hWitness
-  have hu : 1 < WithZero.unzero hNonzero := by
+  have hu : 1 < WithZero.unzero hValNe := by
     rw [← WithZero.coe_lt_coe, WithZero.coe_unzero]
     simpa using hgt
-  have hn : (1 : ℤ) ≤ Multiplicative.toAdd (WithZero.unzero hNonzero) := by
+  have hn : (1 : ℤ) ≤ Multiplicative.toAdd (WithZero.unzero hValNe) := by
     have := Multiplicative.toAdd_lt.mpr hu
     simp only [toAdd_one] at this
     omega
   have hN : (1 : ℝ) ≤ Ideal.absNorm v.asIdeal := by
     exact_mod_cast Nat.pos_of_ne_zero (fun h => v.ne_bot (Ideal.absNorm_eq_zero_iff.mp h))
-  rw [FinitePlace.mk_apply, FinitePlace.norm_embedding', WithZeroMulInt.toNNReal_neg_apply _ hNonzero]
+  rw [FinitePlace.mk_apply, FinitePlace.norm_embedding', WithZeroMulInt.toNNReal_neg_apply _ hValNe]
   push_cast
   calc (Ideal.absNorm v.asIdeal : ℝ) = (Ideal.absNorm v.asIdeal : ℝ) ^ (1 : ℤ) :=
         (zpow_one _).symm
@@ -70,10 +70,10 @@ private theorem sum_log_norm_of_valuation_lt_one_le_height {y : L} (hy : y ≠ 0
   classical
   have hS : {v : HeightOneSpectrum (𝓞 L) | v.valuation L y < 1}.Finite :=
     (finite_set_valuation_ne_one hy).subset (fun v hWitness => ne_of_lt hWitness)
-  have hZero : y⁻¹ ≠ 0 := inv_ne_zero hy
+  have hyInvNe : y⁻¹ ≠ 0 := inv_ne_zero hy
   have hf1 : ∀ w : FinitePlace L, 1 ≤ max (w y⁻¹) 1 := fun w => le_max_right _ _
   have hfin : (Function.mulSupport fun w : FinitePlace L => max (w y⁻¹) 1).Finite := by
-    refine (FinitePlace.hasFiniteMulSupport hZero).subset ?_
+    refine (FinitePlace.hasFiniteMulSupport hyInvNe).subset ?_
     intro w hw
     simp only [Function.mem_mulSupport] at hw ⊢
     intro h
@@ -81,7 +81,7 @@ private theorem sum_log_norm_of_valuation_lt_one_le_height {y : L} (hy : y ≠ 0
     simp [h]
   have hinj : Set.InjOn (FinitePlace.mk : HeightOneSpectrum (𝓞 L) → FinitePlace L)
       {v : HeightOneSpectrum (𝓞 L) | v.valuation L y < 1} := finitePlace_mk_injective.injOn
-  have hProdBound : (∏ᶠ w : FinitePlace L, max (w y⁻¹) 1) =
+  have hFinprod : (∏ᶠ w : FinitePlace L, max (w y⁻¹) 1) =
       ∏ w ∈ hS.toFinset.image FinitePlace.mk ∪ hfin.toFinset, max (w y⁻¹) 1 := by
     refine finprod_eq_prod_of_mulSupport_subset _ ?_
     intro w hw
@@ -94,10 +94,10 @@ private theorem sum_log_norm_of_valuation_lt_one_le_height {y : L} (hy : y ≠ 0
     _ ≤ ∑ v ∈ hS.toFinset, Real.log (max (FinitePlace.mk v y⁻¹) 1) := by
         apply Finset.sum_le_sum
         intro v hWitness
-        have hMem : v.valuation L y < 1 := hS.mem_toFinset.mp hWitness
+        have hValLt : v.valuation L y < 1 := hS.mem_toFinset.mp hWitness
         have hN : (0 : ℝ) < Ideal.absNorm v.asIdeal := by
           exact_mod_cast Nat.pos_of_ne_zero (fun h => v.ne_bot (Ideal.absNorm_eq_zero_iff.mp h))
-        exact Real.log_le_log hN ((absNorm_le_place_inv hy v hMem).trans (le_max_left _ _))
+        exact Real.log_le_log hN ((absNorm_le_place_inv hy v hValLt).trans (le_max_left _ _))
     _ = ∑ w ∈ hS.toFinset.image FinitePlace.mk, Real.log (max (w y⁻¹) 1) := by
         rw [Finset.sum_image]
         intro a ha b hb h
@@ -106,7 +106,7 @@ private theorem sum_log_norm_of_valuation_lt_one_le_height {y : L} (hy : y ≠ 0
         Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
           (fun w _ _ => Real.log_nonneg (hf1 w))
     _ = Real.log (∏ᶠ w : FinitePlace L, max (w y⁻¹) 1) := by
-        rw [hProdBound, Real.log_prod]
+        rw [hFinprod, Real.log_prod]
         intro w _
         exact (lt_of_lt_of_le zero_lt_one (hf1 w)).ne'
     _ ≤ logHeight₁ y := by
@@ -118,7 +118,7 @@ private theorem sum_log_norm_of_valuation_lt_one_le_height {y : L} (hy : y ≠ 0
             (fun a b ha hb => one_le_mul_of_one_le_of_one_le ha hb)
             le_rfl (fun v _ => one_le_pow₀ (le_max_right _ _))
         have hB : 0 < ∏ᶠ w : FinitePlace L, max (w y⁻¹) 1 := by
-          rw [hProdBound]
+          rw [hFinprod]
           exact Finset.prod_pos (fun w _ => lt_of_lt_of_le zero_lt_one (hf1 w))
         exact Real.log_le_log hB (le_mul_of_one_le_left hB.le hA)
 
@@ -128,7 +128,7 @@ private theorem finsum_le_sum_finsum_of_cover {α ι : Type} [Fintype ι] (f : �
     ∑ᶠ (a) (_ : P a), f a ≤ ∑ i, ∑ᶠ (a) (_ : Q i a), f a := by
   classical
   set T : Finset α := Finset.univ.biUnion fun i => (hQ i).toFinset with hT
-  have hMemRange : ∀ i a, Q i a → a ∈ T := fun i a h => by
+  have hMemT : ∀ i a, Q i a → a ∈ T := fun i a h => by
     rw [hT, Finset.mem_biUnion]
     exact ⟨i, Finset.mem_univ _, (hQ i).mem_toFinset.mpr h⟩
   have hP : ∑ᶠ (a) (_ : P a), f a = ∑ a ∈ T.filter P, f a := by
@@ -136,13 +136,13 @@ private theorem finsum_le_sum_finsum_of_cover {α ι : Type} [Fintype ι] (f : �
     rw [Finset.mem_filter]
     refine ⟨fun h => ⟨?_, h⟩, fun h => h.2⟩
     obtain ⟨i, hi⟩ := hPQ a h
-    exact hMemRange i a hi
+    exact hMemT i a hi
   have hQi : ∀ i, ∑ᶠ (a) (_ : Q i a), f a = ∑ a ∈ T, if Q i a then f a else 0 := by
     intro i
     rw [← Finset.sum_filter]
     refine finsum_cond_eq_sum_of_cond_iff f (fun {a} _ => ?_)
     rw [Finset.mem_filter]
-    exact ⟨fun h => ⟨hMemRange i a h, h⟩, fun h => h.2⟩
+    exact ⟨fun h => ⟨hMemT i a h, h⟩, fun h => h.2⟩
   rw [hP, Finset.sum_congr rfl (fun i _ => hQi i), Finset.sum_comm]
   calc ∑ a ∈ T.filter P, f a ≤ ∑ a ∈ T, f a :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
@@ -236,11 +236,11 @@ public theorem bad_places_mass_le_height : BadPlaceSumBound := by
       Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul, hS,
       Finset.mul_sum]
     ring
-  have hIndexJ : rootHeightSum e * finrank ℚ L = S := by
+  have hRootSum : rootHeightSum e * finrank ℚ L = S := by
     rw [rootHeightSum, Finset.sum_mul, hS]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [ht, div_mul_cancel₀ _ hD.ne']
-  have hMainBound : ∑ᶠ (v : HeightOneSpectrum (𝓞 L)) (_ : ¬ IsGoodPlace e v),
+  have hFinsum : ∑ᶠ (v : HeightOneSpectrum (𝓞 L)) (_ : ¬ IsGoodPlace e v),
       Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
       2 * ((N : ℝ) ^ 2 * ((finrank ℚ L : ℝ) * Real.log 2) + N * S + N * S) := by
     refine hcov.trans ?_
@@ -248,15 +248,15 @@ public theorem bad_places_mass_le_height : BadPlaceSumBound := by
     exact Finset.sum_le_sum fun p _ =>
       (sum_log_norm_nonunit_le_two_logHeight (hg0 p)).trans (by linarith [hgp p])
   rw [badPlaceSum, div_le_iff₀ hD]
-  have hAux : ((4 * N + 2) * rootHeightSum e + 2 * N ^ 2) * (finrank ℚ L : ℝ) =
+  have hIdentity : ((4 * N + 2) * rootHeightSum e + 2 * N ^ 2) * (finrank ℚ L : ℝ) =
       (4 * N + 2) * S + 2 * N ^ 2 * finrank ℚ L := by
-    rw [← hIndexJ]
+    rw [← hRootSum]
     ring
-  have hlog : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
-  have hLogLePow : (N : ℝ) ^ 2 * ((finrank ℚ L : ℝ) * Real.log 2) ≤ N ^ 2 * finrank ℚ L := by
+  have hLogTwoLe : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
+  have hLogBound : (N : ℝ) ^ 2 * ((finrank ℚ L : ℝ) * Real.log 2) ≤ N ^ 2 * finrank ℚ L := by
     rw [← mul_assoc]
-    exact mul_le_of_le_one_right (by positivity) hlog
-  rw [hAux]
+    exact mul_le_of_le_one_right (by positivity) hLogTwoLe
+  rw [hIdentity]
   nlinarith [mul_nonneg (Nat.cast_nonneg N : (0 : ℝ) ≤ N) hS0]
 
 end ArithmeticResults.HyperellipticHeights

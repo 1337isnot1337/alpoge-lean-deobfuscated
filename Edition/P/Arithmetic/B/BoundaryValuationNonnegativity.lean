@@ -7,7 +7,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -151,15 +151,15 @@ theorem first_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : f
   unfold firstChartExpression
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
   have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
-  have hLabelBound : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
-  apply_rules (maxDepth := 400) [hmi, hLabelBound, mul_mem, add_mem, pow_mem, div_mem_of_U2, U_pow]
+  have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
+  apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, pow_mem, div_mem_of_U2, U_pow]
 
 theorem second_chart_expression_mem {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondChartExpression D δ b ∈ R := by
   unfold secondChartExpression octicDifference
   have hm : ∀ i, b i ∈ R := fun i => (hb i).1
   have hmi : ∀ k, m768693 D δ b k ∈ R := cubic_minor_mem D δ hD hδ hm
-  have hLabelBound : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
-  apply_rules (maxDepth := 400) [hmi, hLabelBound, mul_mem, add_mem, sub_mem, pow_mem, div_mem_of_U2, U_pow]
+  have hDigitMem2 : ∀ i j, derivativeBracket D b i j ∈ R := minor_mem D hD hm
+  apply_rules (maxDepth := 400) [hmi, hDigitMem2, mul_mem, add_mem, sub_mem, pow_mem, div_mem_of_U2, U_pow]
 
 end alg
 
@@ -267,17 +267,17 @@ end toChartAtlas
 end boundary_valuation_nonneg
 
 theorem boundary_valuation_nonneg : BoundaryValuationNonneg := by
-  intro K F _ _ _ _ _ D S a z X hz _ d B hB hVanish
-  obtain ⟨R, hRRestrict, hR⟩ := hVanish
+  intro K F _ _ _ _ _ D S a z X hz _ d B hB hRing
+  obtain ⟨R, hRSubring, hR⟩ := hRing
   have hD : ∀ g ∈ R, D g ∈ R := fun g hg => (hR g hg).1
   have hδ : ∀ g ∈ R, S.δ d g ∈ R := fun g hg => (hR g hg).2.1
   have hw : ∀ g ∈ R, 0 ≤ secondaryOrder (S.w d g) := fun g hg => (hR g hg).2.2
-  have hA : ∀ g ∈ base_proof D a, boundary_valuation_nonneg.U R g := fun g hg => hRRestrict g (hB hg)
+  have hA : ∀ g ∈ base_proof D a, boundary_valuation_nonneg.U R g := fun g hg => hRSubring g (hB hg)
   have ha : ∀ i, boundary_valuation_nonneg.U R (a i) := fun i => hA _ ⟨i, i, Or.inl rfl⟩
   have hζ : boundary_valuation_nonneg.U R (algebraMap K F z) := boundary_valuation_nonneg.U_algebraMap z
-  have hz8 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
+  have hZPow8 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hc := boundary_valuation_nonneg.U_select_coordinate_block ha hζ
-  have hcb := boundary_valuation_nonneg.U_selected_octic_difference D hA hz8
+  have hcb := boundary_valuation_nonneg.U_selected_octic_difference D hA hZPow8
   refine ⟨?_, ?_, fun g hg => boundary_valuation_nonneg.valuation_order_zero_of_U (S.w d) hw (hA g hg)⟩
   · unfold selectedPrimaryBoundSquared
     split_ifs with h1 h2
@@ -294,4 +294,4 @@ theorem boundary_valuation_nonneg : BoundaryValuationNonneg := by
     · exact boundary_valuation_nonneg.chart_bound_sup_order_nonneg D _ _ hD hδ hw (hc _)
     · exact boundary_valuation_nonneg.chart_bound_sup_order_nonneg D _ _ hD hδ hw ha
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

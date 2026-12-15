@@ -75,10 +75,10 @@ theorem reduction_main (k : IsFullLattice2 Λ) (h : H.PosDef) (int : ∀ l ∈ �
     obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem d (Finset.mem_univ i)
     rw [hc, smul_comm, mul_comm, mul_smul, hf', ← Nat.cast_smul_eq_nsmul ℝ (d i), smul_inv_smul₀ (d0 i)]
     exact (Int.cast_smul_eq_zsmul ℝ (l.2 i) (c • f i)).symm ▸ zsmul_mem (nsmul_mem (m i).2.1 c) _
-  · have hEqOfFEq : ∀ i j, B (f' i) (e j) = -if j = i then 1 else 0 := fun i j => by rw [alt, decodeShift]
+  · have hBDual : ∀ i j, B (f' i) (e j) = -if j = i then 1 else 0 := fun i j => by rw [alt, decodeShift]
     have hIdem4 := fun i j => (p i j).1
     rw [hB, hT, hT, sym, dotProduct_comm a.1, dotProduct_comm a.2]
-    simp only [map_add, map_sum, map_smul, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hIdem4, decodeCentered, decodeShift, hEqOfFEq]
+    simp only [map_add, map_sum, map_smul, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hIdem4, decodeCentered, decodeShift, hBDual]
     simp [dotProduct, sub_eq_neg_add]
 
 end CanonicalHeights2.P.SymplecticRiemannFormBasis

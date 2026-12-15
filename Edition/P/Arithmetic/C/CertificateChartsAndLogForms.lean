@@ -70,9 +70,9 @@ theorem coord_div_mem_chart (b : Fin ((pair2 hWitness δ).M + 1)) (j : ℕ) :
     exact zero_mem _
 
 include hδ in
-theorem is_log_form_of_certificate (hL : SignedPolynomialCorrectness) (hLAuxiliary2 : PairLogFormCriterion) {i : ℕ} (hi : i < T.length + 1) :
+theorem is_log_form_of_certificate (hL : SignedPolynomialCorrectness) (hInterp11 : PairLogFormCriterion) {i : ℕ} (hi : i < T.length + 1) :
     (pair2 hWitness δ).IsLogForm2 c.2.2.2.1 0 (fieldFormValue c N T η i) := by
-  apply hLAuxiliary2
+  apply hInterp11
   intro b q
   have hb : (b : ℕ) < c.2.1.length := by
     have h2 : (b : ℕ) < c.2.1.length - 1 + 1 := b.2

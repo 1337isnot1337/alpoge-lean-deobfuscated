@@ -22,15 +22,15 @@ private lemma initial_eq_square_of_sequence {M : ℕ}
   (hM x (u 0)).2 ⟨u, hu, rfl⟩
 
 theorem multiplication_of_square_sequences : SquareImpliesProductDefinable := by
-  intro M₀ hM5
-  have hM := hM5 M₀ le_rfl
+  intro M₀ hAllM
+  have hM := hAllM M₀ le_rfl
   intro x y z
   constructor
   · rintro rfl
     obtain ⟨u, hu, hu0⟩ := exists_square_sequence_of_iff hM (x + y)
-    obtain ⟨v, hWitness, hNz2⟩ := exists_square_sequence_of_iff hM x
+    obtain ⟨v, hWitness, hv0⟩ := exists_square_sequence_of_iff hM x
     obtain ⟨w, hw, hw0⟩ := exists_square_sequence_of_iff hM y
-    exact ⟨u, v, w, hu, hWitness, hw, by rw [hu0, hNz2, hw0]; ring⟩
+    exact ⟨u, v, w, hu, hWitness, hw, by rw [hu0, hv0, hw0]; ring⟩
   · rintro ⟨u, v, w, hu, hWitness, hw, h⟩
     rw [initial_eq_square_of_sequence hM hu,
       initial_eq_square_of_sequence hM hWitness,

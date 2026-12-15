@@ -16,40 +16,40 @@ theorem parameter_inequalities_of_large_height {a k n₀ w : ℕ} {B D L h : ℝ
   have hk' : (16 : ℝ) * a ≤ k := by exact_mod_cast hk
   have hn' : (n₀ : ℝ) + 1 ≤ k := by exact_mod_cast hn
   have hw' : (w : ℝ) ≤ k := by exact_mod_cast hw
-  have hkBound5 : (16 : ℝ) ≤ k := by linarith
+  have hSixteenLeK : (16 : ℝ) ≤ k := by linarith
   have hP1 : (k : ℝ) ≤ k * (D + 1) * (B + 1) := by
     have : (1 : ℝ) ≤ (D + 1) * (B + 1) := one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
     nlinarith
   have hP2 : 16 * (D + 1) ≤ k * (D + 1) * (B + 1) := by
     have : (D + 1) ≤ (D + 1) * (B + 1) := le_mul_of_one_le_right (by linarith) (by linarith)
     nlinarith
-  have hPowLe3 : 16 * (B + 1) ≤ k * (D + 1) * (B + 1) := by
+  have hBoundLe : 16 * (B + 1) ≤ k * (D + 1) * (B + 1) := by
     have : (B + 1) ≤ (D + 1) * (B + 1) := le_mul_of_one_le_left (by linarith) (by linarith)
     nlinarith
-  have hLBound : (0 : ℝ) ≤ L := by linarith
-  have hKLe4 : 4 * k * L ≤ h := le_trans (by nlinarith) hh
+  have hLNonneg : (0 : ℝ) ≤ L := by linarith
+  have hFourKL : 4 * k * L ≤ h := le_trans (by nlinarith) hh
   have hDL : 64 * (D + 1) * L ≤ h := le_trans (by nlinarith) hh
-  have hB2 : 64 * (B + 1) * L ≤ h := le_trans (by nlinarith) hh
-  have hLSuccEq : L ≤ h := by nlinarith
-  have hhNonneg2 : 0 < h := by linarith
-  have hIndexJ : 0 < 8 * a * h := by positivity
-  refine ⟨hIndexJ, hLSuccEq, by nlinarith, ?_, ?_, ?_⟩
-  · rw [div_mul_eq_mul_div, div_le_iff₀ hIndexJ]
+  have hBLLe : 64 * (B + 1) * L ≤ h := le_trans (by nlinarith) hh
+  have hLLeH : L ≤ h := by nlinarith
+  have hHPos : 0 < h := by linarith
+  have hDenPos : 0 < 8 * a * h := by positivity
+  refine ⟨hDenPos, hLLeH, by nlinarith, ?_, ?_, ?_⟩
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hDenPos]
     nlinarith
-  · have hkReal : (0 : ℝ) < k := by linarith
+  · have hKPos : (0 : ℝ) < k := by linarith
     have e : (h + L) / (8 * a * h)    * n₀ + 1 / k = (n₀ * (h + L) + 8 * a * h / k) / (8 * a * h) := by
       field_simp
-    rw [e, mul_div_assoc', div_le_div_iff_of_pos_right hIndexJ]
+    rw [e, mul_div_assoc', div_le_div_iff_of_pos_right hDenPos]
     have h1 : 8 * a * h / k ≤ h /     2 := by
-      rw [div_le_iff₀ hkReal]
+      rw [div_le_iff₀ hKPos]
       nlinarith
     push_cast
     nlinarith
   · have hw0 : (0 : ℝ) ≤ w := Nat.cast_nonneg w
     have e1 : D * (1 + L) ≤ h := by nlinarith [mul_le_mul_of_nonneg_left hL hD]
-    have e2 : 2 * w * (h + L) ≤ 4 * k * h := by nlinarith [mul_le_mul_of_nonneg_left hLSuccEq hw0]
-    have hKH : (0 : ℝ) ≤ k * h := by positivity
-    have e3 : 8 * k * h ≤ k * (8 * a * h) := by nlinarith [mul_le_mul_of_nonneg_left ha' hKH]
+    have e2 : 2 * w * (h + L) ≤ 4 * k * h := by nlinarith [mul_le_mul_of_nonneg_left hLLeH hw0]
+    have hKHNonneg : (0 : ℝ) ≤ k * h := by positivity
+    have hMulLe : 8 * k * h ≤ k * (8 * a * h) := by nlinarith [mul_le_mul_of_nonneg_left ha' hKHNonneg]
     nlinarith
 
 end ArithmeticCore.NumberFields

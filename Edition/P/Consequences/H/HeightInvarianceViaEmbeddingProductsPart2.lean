@@ -66,11 +66,11 @@ private lemma mul_height_integral_base_change {F L : Type} [Field F] [NumberFiel
   have hcoe (i : ι) : (y i : L) = algebraMap F L (x i) := rfl
   have hy : y ≠ 0 := fun h0 ↦ hx (funext fun i ↦ RingOfIntegers.coe_eq_zero_iff.mp
     ((algebraMap F L).injective (by rw [← hcoe, congr_fun h0 i]; simp)))
-  have hSpan : Ideal.span (Set.range y) =
+  have hSpanEq : Ideal.span (Set.range y) =
       (Ideal.span (Set.range x)).map (algebraMap (𝓞 F) (𝓞 L)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
-  have hFun : (fun i ↦ algebraMap F L (x i)) = fun i ↦ (y i : L) := rfl
+  have hCoe : (fun i ↦ algebraMap F L (x i)) = fun i ↦ (y i : L) := rfl
   have hN : Ideal.absNorm ((Ideal.span (Set.range x)).map (algebraMap (𝓞 F) (𝓞 L))) =
       Ideal.absNorm (Ideal.span (Set.range x)) ^ finrank F L := by
     rw [Ideal.absNorm_algebraMap, IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L]
@@ -80,7 +80,7 @@ private lemma mul_height_integral_base_change {F L : Type} [Field F] [NumberFiel
     simp only [RingHom.comp_apply] at h
     rw [← h]
     rfl
-  rw [hFun, mul_height_eq_embedding_prod_div_norm y hy, mul_height_eq_embedding_prod_div_norm x hx, div_pow, hSpan, hN, hinf, Nat.cast_pow]
+  rw [hCoe, mul_height_eq_embedding_prod_div_norm y hy, mul_height_eq_embedding_prod_div_norm x hx, div_pow, hSpanEq, hN, hinf, Nat.cast_pow]
 
 theorem height_algebra_map_eq {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
     (x : F) : ht (algebraMap F L x) = ht x := by
@@ -88,7 +88,7 @@ theorem height_algebra_map_eq {F L : Type} [Field F] [NumberField F] [Field L] [
   have hn' : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hx : x = (a : F) / (n : F) := by rw [← ha, mul_div_cancel_left₀ x hn']
   let v : Fin 2 → 𝓞 F := ![a, n]
-  have hWitness : v ≠ 0 := fun h0 ↦ hn (by
+  have hvNe : v ≠ 0 := fun h0 ↦ hn (by
     have h1 := congr_arg (fun t : 𝓞 F ↦ (t : F)) (congr_fun h0 1)
     simpa [v] using h1)
   have h1 : mulHeight₁ x = mulHeight (fun i ↦ (v i : F)) := by
@@ -102,9 +102,9 @@ theorem height_algebra_map_eq {F L : Type} [Field F] [NumberField F] [Field L] [
     ext i
     fin_cases i <;> simp [v]
   have hd : finrank ℚ L = finrank ℚ F * finrank F L := (Module.finrank_mul_finrank ℚ F L).symm
-  have hDegreeBound : (finrank F L : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := F) (M := L)).ne'
-  have hDetNe6 : (finrank ℚ F : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F)).ne'
-  simp only [ht, logHeight₁_eq_log_mulHeight₁, h1, h2, mul_height_integral_base_change v hWitness, Real.log_pow,
+  have hFinrankNe : (finrank F L : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := F) (M := L)).ne'
+  have hFinrankQNe : (finrank ℚ F : ℝ) ≠ 0 := by exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F)).ne'
+  simp only [ht, logHeight₁_eq_log_mulHeight₁, h1, h2, mul_height_integral_base_change v hvNe, Real.log_pow,
     hd, Nat.cast_mul]
   field_simp
 

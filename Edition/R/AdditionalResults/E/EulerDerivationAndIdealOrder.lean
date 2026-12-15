@@ -16,7 +16,7 @@ noncomputable def eulerDerivation2 (k : Type*) [CommRing k] {R : Type*} [CommRin
     {ι : Type*} [Fintype ι] (x : ι → R) (D : ι → Derivation k R R) : Derivation k R R :=
   ∑ i, x i • D i
 
-private theorem sum_smul_derivations_apply (k : Type*) [CommRing k] {R : Type*} [CommRing R]
+private theorem sum_smul_derivation_apply11 (k : Type*) [CommRing k] {R : Type*} [CommRing R]
     [Algebra k R] {ι : Type*} (s : Finset ι) (x : ι → R) (D : ι → Derivation k R R) (a : R) :
     (∑ i ∈ s, x i • D i) a = ∑ i ∈ s, x i * D i a := by
   classical
@@ -30,7 +30,7 @@ theorem eulerDerivation_apply (k : Type*) [CommRing k] {R : Type*} [CommRing R] 
     {ι : Type*} [Fintype ι] (x : ι → R) (D : ι → Derivation k R R) (a : R) :
     eulerDerivation2 k x D a = ∑ i, x i * D i a := by
   show (∑ i, x i • D i) a = ∑ i, x i * D i a
-  exact sum_smul_derivations_apply k Finset.univ x D a
+  exact sum_smul_derivation_apply11 k Finset.univ x D a
 
 theorem eulerDerivation_mem_span (k : Type*) [CommRing k] {R : Type*} [CommRing R] [Algebra k R]
     {ι : Type*} [Fintype ι] (x : ι → R) (D : ι → Derivation k R R) (a : R) :

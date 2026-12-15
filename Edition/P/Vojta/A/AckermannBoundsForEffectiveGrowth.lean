@@ -75,9 +75,9 @@ theorem imported_base_tower_bound (k : ℕ) : ImportedBelow 6 (k + 20) 170 (impo
     exact ((hB.add (small (by omega))).mul (hs.up.up.up.up.up.up.add (small (by omega)))).mono (by decide)
   have hsum := Finset.sum_le_card_nsmul _ _ _ term
   rw [Finset.card_range, smul_eq_mul] at hsum
-  have hProdBound : ImportedBelow 6 (k + 20) _ _ := ((small (by omega : k + 1 ≤ k + 2)).mul
+  have hBound : ImportedBelow 6 (k + 20) _ _ := ((small (by omega : k + 1 ≤ k + 2)).mul
     (show ImportedBelow 6 (k + 20) 164 (2 ^ 2 ^ expTower 6 (k + 20 + 164)) from le_rfl)).of_le2 hsum
-  exact ((((small le_rfl).compare_rescaled_matrices (small (h := 5) le_rfl))).add hProdBound).mono (by decide)
+  exact ((((small le_rfl).compare_rescaled_matrices (small (h := 5) le_rfl))).add hBound).mono (by decide)
 
 theorem imported_base_le_ack_four_iterate (k : ℕ) : importedBaseBound importedConstantZero importedBlockSize k ≤ (ack 4)^[5] k := by
   refine le_trans (imported_base_tower_bound k) (le_trans (tower_le_ack_four 8 (k + 20 + 170)) ?_)

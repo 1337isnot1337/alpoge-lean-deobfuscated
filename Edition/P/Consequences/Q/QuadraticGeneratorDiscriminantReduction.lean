@@ -28,7 +28,7 @@ private theorem adjoin_irrational_eq_top_of_degree_two {K : Type} [Field K] [Num
 
 theorem quadratic_discriminant_of_house_bound : DiscriminantBoundFromHouse := by
   intro hS K _ _ x hK hx
-  obtain ⟨hHouseBound, D, hD, hint, hDProp⟩ := hS K x
+  obtain ⟨hAlg, D, hD, hint, hBound⟩ := hS K x
   set H := mulHeight₁ x with hHDef
   have hH : 1 ≤ H := one_le_mulHeight₁ x
   have hy : ∀ q : ℚ, (D : K) * x ≠ q := by
@@ -38,17 +38,17 @@ theorem quadratic_discriminant_of_house_bound : DiscriminantBoundFromHouse := by
   have hbound : ∀ φ : K →+* ℂ, ‖φ ((D : K) * x)‖ ≤ H ^ 2 := by
     intro φ
     rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast, sq]
-    exact mul_le_mul hDProp ((norm_embedding_le_house x φ).trans hHouseBound) (norm_nonneg _)
+    exact mul_le_mul hBound ((norm_embedding_le_house x φ).trans hAlg) (norm_nonneg _)
       (by linarith)
   have hdisc := log_discr_le_of_generator_house K _ (H ^ 2) (one_le_pow₀ hH) hint
     (adjoin_irrational_eq_top_of_degree_two hK hy) hbound
-  have hLogHLe : Real.log H = 2 * ht x := by
+  have hLogH : Real.log H = 2 * ht x := by
     rw [hHDef, mul_height_eq_exp_finrank_mul_ht, hK, Real.log_exp]
     norm_num
-  have hLogTwoH2 : Real.log (2 * H ^ 2) = Real.log 2 + 2 * Real.log H := by
+  have hLogSplit : Real.log (2 * H ^ 2) = Real.log 2 + 2 * Real.log H := by
     rw [Real.log_mul two_ne_zero (by positivity), Real.log_pow]
     norm_num
-  rw [hK, hLogTwoH2, hLogHLe, show ((2 : ℕ) : ℝ) * ((2 : ℕ) - 1) = 2 by norm_num] at hdisc
+  rw [hK, hLogSplit, hLogH, show ((2 : ℕ) : ℝ) * ((2 : ℕ) - 1) = 2 by norm_num] at hdisc
   linarith [Real.log_two_lt_d9]
 
 end ArithmeticResults.HyperellipticHeights

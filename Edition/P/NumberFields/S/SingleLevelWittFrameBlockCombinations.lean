@@ -130,7 +130,7 @@ theorem frame_combination_updateRow_sum (hξ : WittFrameCombinationLaws ζ ξ κ
     (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (a : σ × Fin n → ℝ≥0) (α : σ)
     (χ : σ → ResidueClosureWittVectors p)
     (hU : Uniform2 fun ω α => Z α ω) (hw : IsFrame2 w)
-    (hComp2 : ∀ γ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m) (s : Finset σ)
+    (hCongruenceLe : ∀ γ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m) (s : Finset σ)
     (hs : α ∉ s) :
     IsFrame2 (w.updateRow α (w α + ∑ γ ∈ s, χ γ • w γ)) ∧
       ξ Z (w.updateRow α (w α + ∑ γ ∈ s, χ γ • w γ)) a = ξ Z w a := by
@@ -152,7 +152,7 @@ theorem frame_combination_updateRow_sum (hξ : WittFrameCombinationLaws ζ ξ κ
         ring_nf
       · simp [Matrix.updateRow_ne hr]
     rw [eq]
-    refine ⟨?_, (hξ.shearMatrix Z _ a α γ 0 (χ γ) hNonzero hU hf fun m => by simpa using hComp2 γ m).trans he⟩
+    refine ⟨?_, (hξ.shearMatrix Z _ a α γ 0 (χ γ) hNonzero hU hf fun m => by simpa using hCongruenceLe γ m).trans he⟩
     simpa using isFrame_updateRow_add_smul hNonzero (χ γ) hf
 
 def blockIndicatorRow {A N L : Type} [DecidableEq N] (i : N) : A ⊕ N × L → ResidueClosureWittVectors p :=
@@ -314,11 +314,11 @@ theorem block_combination_eq_expanded_frame (hξ : WittFrameCombinationLaws ζ �
   have hF : IsFrame2 (selectedBlockFrame k c t i) := by
     rw [selectedBlockFrame_eq_submatrix]
     exact hB.comp _ (blockRowIndex_injective i)
-  obtain ⟨hG, hGDivE⟩ := frame_combination_updateRow_sum hξ (Sum.elim Z V) (selectedBlockFrame k c t i) (singleLevelWeights j 1)
+  obtain ⟨hG, hGAux⟩ := frame_combination_updateRow_sum hξ (Sum.elim Z V) (selectedBlockFrame k c t i) (singleLevelWeights j 1)
       (some (Fin.last L)) blockCancellationCoeff
     hU hF (fun _ _ => by simp [singleLevelWeights]) (Finset.univ.erase (some (Fin.last L)))
         (Finset.notMem_erase _ _)
-  rw [← leafBlockFrame_eq_updateRow] at hG hGDivE
+  rw [← leafBlockFrame_eq_updateRow] at hG hGAux
   have hXiSingleEq : (fun l => ξ (Sum.elim Z V) (singleRowMatrix (teichmullerBlockRow k c t i l)) (Pi.single ((), j) 1)) =
       fun l => ξ (Sum.elim Z V) (leafBlockFrame k c t i) (singleLevelWeights j (Pi.single (some l) 1)) :=
     funext fun l => (singleLevel_combination_eq_single_row hξ _ _ hU hG j (some l) (v := teichmullerBlockRow k c t i l) rfl).symm
@@ -334,7 +334,7 @@ theorem block_combination_eq_expanded_frame (hξ : WittFrameCombinationLaws ζ �
     by_cases h : j' = j
     · rcases r with _ | l <;> simp [h, Pi.single_apply]
     · simp [h]
-  rw [hsum, hGDivE, hξ.sub _ (extendedBlockMatrix k c t N) ⟨representativeOrZero i, blockRowIndex_injective i⟩ _ hU hB ?_]
+  rw [hsum, hGAux, hξ.sub _ (extendedBlockMatrix k c t N) ⟨representativeOrZero i, blockRowIndex_injective i⟩ _ hU hB ?_]
   · congr 1
     · exact selectedBlockFrame_eq_submatrix k c t i
     funext ⟨r, j'⟩

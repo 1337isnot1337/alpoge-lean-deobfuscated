@@ -52,23 +52,23 @@ theorem minpoly_coefficient_height_bound : MinpolyCoefficientHeightBound := by
   intro F _ _ x k
   have hx : IsIntegral ℚ x := Algebra.IsIntegral.isIntegral x
   set p := minpoly ℚ x with hp
-  obtain ⟨L, _, _, hA, e, -, hMapEq12⟩ :=
+  obtain ⟨L, _, _, hA, e, -, hRoots⟩ :=
     ArithmeticCore.ReciprocalDifferenceHeights.Frame.EffectiveMixedShimuraModelForm.separable_splitting_factorization ℚ p (minpoly.monic hx) (Algebra.IsSeparable.isSeparable ℚ x)
   obtain rfl : hA = DivisionRing.toRatAlgebra := Subsingleton.elim _ _
-  have hRoot5 : ∀ j, ht (e j) = ht x := fun j => by
+  have hHtConj : ∀ j, ht (e j) = ht x := fun j => by
     refine ht_eq_of_minpoly_root2 x ?_
-    rw [aeval_def, eval₂_eq_eval_map, ← hp, hMapEq12, eval_prod]
+    rw [aeval_def, eval₂_eq_eval_map, ← hp, hRoots, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp)
   have hcoeff : algebraMap ℚ L (p.coeff k) = (∏ j, (X - C (e j))).coeff k := by
-    rw [← hMapEq12, coeff_map]
+    rw [← hRoots, coeff_map]
   have hL : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   have hL' : (finrank ℚ L : ℝ) ≠ 0 := hL.ne'
-  have hlog : ∀ y : L, logHeight₁ y = finrank ℚ L * ht y := fun y => by
+  have hLogHeightEq : ∀ y : L, logHeight₁ y = finrank ℚ L * ht y := fun y => by
     unfold ht; field_simp
   have hbound := ArithmeticCore.ReciprocalDifferenceHeights.Frame.EffectiveMixedShimuraModelForm.split_polynomial_coeff_height_bound L e k
-  rw [← hcoeff, hlog] at hbound
-  simp only [hlog, hRoot5, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hbound
-  have hHeight : ht (p.coeff k) ≤ p.natDegree * (ht x + Real.log 2) := by
+  rw [← hcoeff, hLogHeightEq] at hbound
+  simp only [hLogHeightEq, hHtConj, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hbound
+  have hCoeffHt : ht (p.coeff k) ≤ p.natDegree * (ht x + Real.log 2) := by
     rw [← ht_map_number_field (algebraMap ℚ L)]
     have hmul : (finrank ℚ L : ℝ) * ht (algebraMap ℚ L (p.coeff k)) ≤
         finrank ℚ L * (p.natDegree * (ht x + Real.log 2)) :=
@@ -79,7 +79,7 @@ theorem minpoly_coefficient_height_bound : MinpolyCoefficientHeightBound := by
   have h2 : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (x := 2) (by norm_num)
     linarith
-  calc ht (p.coeff k) ≤ p.natDegree * (ht x + Real.log 2) := hHeight
+  calc ht (p.coeff k) ≤ p.natDegree * (ht x + Real.log 2) := hCoeffHt
     _ ≤ finrank ℚ F * (ht x + 1) := by
       gcongr
 

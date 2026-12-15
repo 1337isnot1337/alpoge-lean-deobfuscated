@@ -19,11 +19,11 @@ theorem nonempty_algHom_complex_of_countable (K F : Type) [Field K] [Field F] [A
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis K F
   obtain ⟨t, ht⟩ := exists_isTranscendenceBasis K ℂ
   have : Countable K := (algebraMap K F).injective.countable
-  have hundred_le_lam : Cardinal.aleph0 < Cardinal.mk ℂ := Cardinal.mk_complex ▸ Cardinal.aleph0_lt_continuum
+  have hAlephLt : Cardinal.aleph0 < Cardinal.mk ℂ := Cardinal.mk_complex ▸ Cardinal.aleph0_lt_continuum
   obtain ⟨j⟩ : Nonempty (s ↪ t) :=
-    (Cardinal.le_def _ _).1 (Cardinal.mk_le_aleph0.trans (hundred_le_lam.le.trans_eq
+    (Cardinal.le_def _ _).1 (Cardinal.mk_le_aleph0.trans (hAlephLt.le.trans_eq
     (IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt' _ ht Cardinal.mk_le_aleph0
-      hundred_le_lam)))
+      hAlephLt)))
   let φ := (MvPolynomial.aeval (((↑) : t → ℂ) ∘ j)).comp hs.1.aevalEquiv.symm.toAlgHom
   have inj : Function.Injective φ :=
     (algebraicIndependent_iff_injective_aeval.1 (ht.1.comp j j.injective)).comp

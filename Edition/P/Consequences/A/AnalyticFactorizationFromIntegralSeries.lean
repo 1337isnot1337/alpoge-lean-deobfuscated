@@ -21,7 +21,7 @@ private lemma has_fpower_series_of_eventual_has_sum (c : ℕ → ℂ) (φ : ℂ 
     rw [dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
     linarith
   have hsum := hball hq
-  have hMemRadical : ((ρ / 2).toNNReal : ENNReal) ≤ p.radius := by
+  have hRadius : ((ρ / 2).toNNReal : ENNReal) ≤ p.radius := by
     refine p.le_radius_of_tendsto (l := 0) ?_
     have ht := hsum.summable.tendsto_atTop_zero.norm
     rw [norm_zero] at ht
@@ -29,7 +29,7 @@ private lemma has_fpower_series_of_eventual_has_sum (c : ℕ → ℂ) (φ : ℂ 
     rw [Real.coe_toNNReal _ (by positivity), FormalMultilinearSeries.ofScalars_norm, norm_mul,
       norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
   have hpos : 0 < p.radius :=
-    lt_of_lt_of_le (ENNReal.coe_pos.2 (Real.toNNReal_pos.2 (by positivity))) hMemRadical
+    lt_of_lt_of_le (ENNReal.coe_pos.2 (Real.toNNReal_pos.2 (by positivity))) hRadius
   refine (p.hasFPowerSeriesOnBall hpos).hasFPowerSeriesAt.congr ?_
   filter_upwards [h] with q hq
   rw [← hq.tsum_eq]
@@ -61,17 +61,17 @@ theorem analytic_factor_of_integral_series (r : ℝ) (hr : 0 < r) (φ : ℂ → 
     exact ha (PowerSeries.ext fun j => by simpa using h j)
   set e := Nat.find hex
   have hlt : ∀ j < e, PowerSeries.coeff j a = 0 := fun j hj => not_not.1 (Nat.find_min hex hj)
-  have hNonzero : PowerSeries.coeff e a ≠ 0 := Nat.find_spec hex
+  have hCoeffNeZero : PowerSeries.coeff e a ≠ 0 := Nat.find_spec hex
   have he : e₀ ≤ e := by
     by_contra h
-    exact hNonzero (he₀ e (not_le.1 h))
-  have hMemA : ∀ j, PowerSeries.coeff j A = ((PowerSeries.coeff j a : ℤ) : ℂ) := fun j => by
+    exact hCoeffNeZero (he₀ e (not_le.1 h))
+  have hCoeffCast : ∀ j, PowerSeries.coeff j A = ((PowerSeries.coeff j a : ℤ) : ℂ) := fun j => by
     simp [hADef, PowerSeries.coeff_map]
-  have hCoeffZero21 : ∀ j < e, PowerSeries.coeff j A = 0 := fun j hj => by simp [hMemA, hlt j hj]
+  have hCoeffLow : ∀ j < e, PowerSeries.coeff j A = 0 := fun j hj => by simp [hCoeffCast, hlt j hj]
   set c : ℕ → ℂ := fun j => PowerSeries.coeff j (B * A) with hcEq
   have hp := has_fpower_series_of_eventual_has_sum c φ hP
   set G : ℕ → ℂ → ℂ := fun k => (Function.swap dslope 0)^[k] φ with hGEq2
-  have hGNonneg : ∀ k, G k 0 = c k := by
+  have hGZero : ∀ k, G k 0 = c k := by
     intro k
     show (Function.swap dslope 0)^[k] φ 0 = c k
     rw [← (hp.has_fpower_series_iterate_dslope_fslope k).coeff_zero 1,
@@ -81,7 +81,7 @@ theorem analytic_factor_of_integral_series (r : ℝ) (hr : 0 < r) (φ : ℂ → 
   · set U := {z | AnalyticAt ℂ φ z}
     have hU : IsOpen U := isOpen_analyticAt ℂ φ
     have hsub : Metric.closedBall 0 r ⊆ U := fun z hz => hφ z hz
-    have hU3 : U ∈ nhds (0 : ℂ) := hU.mem_nhds (hsub (Metric.mem_closedBall_self hr.le))
+    have hUNhds : U ∈ nhds (0 : ℂ) := hU.mem_nhds (hsub (Metric.mem_closedBall_self hr.le))
     have hd : ∀ k, DifferentiableOn ℂ (G k) U := by
       intro k
       induction k with
@@ -90,20 +90,20 @@ theorem analytic_factor_of_integral_series (r : ℝ) (hr : 0 < r) (φ : ℂ → 
       | succ k ih =>
         have hk : G (k + 1) = dslope (G k) 0 := Function.iterate_succ_apply' _ _ _
         rw [hk]
-        exact (Complex.differentiableOn_dslope hU3).2 ih
+        exact (Complex.differentiableOn_dslope hUNhds).2 ih
     exact ((hd e).analyticOnNhd hU).mono hsub
-  · rw [hGNonneg, hcEq]
+  · rw [hGZero, hcEq]
     simp only
-    rw [coeff_mul_eq_of_lower_coeffs_zero B A hB e hCoeffZero21 e le_rfl, hMemA, Complex.norm_intCast]
-    exact_mod_cast Int.one_le_abs hNonzero
+    rw [coeff_mul_eq_of_lower_coeffs_zero B A hB e hCoeffLow e le_rfl, hCoeffCast, Complex.norm_intCast]
+    exact_mod_cast Int.one_le_abs hCoeffNeZero
   · intro q
     have hz : ∀ k < e, (Function.swap dslope (0 : ℂ))^[k] φ 0 = 0 := fun k hk => by
-      have := hGNonneg k
+      have := hGZero k
       rw [hGEq2] at this
       simp only at this
       rw [this, hcEq]
       simp only
-      rw [coeff_mul_eq_of_lower_coeffs_zero B A hB e hCoeffZero21 k hk.le, hCoeffZero21 k hk]
+      rw [coeff_mul_eq_of_lower_coeffs_zero B A hB e hCoeffLow k hk.le, hCoeffLow k hk]
     have := pow_sub_smul_iterate_dslope_of_zero e hz q
     simpa [hGEq2, smul_eq_mul] using this.symm
 

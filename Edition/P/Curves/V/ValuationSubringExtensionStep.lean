@@ -48,35 +48,35 @@ end valuation_extension_step_proof
 theorem valuation_extension_step_proof : DifferentialBoundsOfImportedChain := by
   intro b powers chain F K _ _ _ _ hK j t m hz ht hm v s
   have : PerfectField F := PerfectField.ofCharZero
-  have hExt2 : IsOneVariableFunctionField F K := hK.1
+  have hExt : IsOneVariableFunctionField F K := hK.1
   have : FiniteDimensional (IntermediateField.adjoin F ({t} : Set K)) K :=
-    (b.hExtension12 F K hExt2).1 t ht
+    (b.hExtension12 F K hExt).1 t ht
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   have : CharZero (IntermediateField.adjoin F ({t} : Set K)) :=
     RingHom.charZero (algebraMap (IntermediateField.adjoin F ({t} : Set K)) K)
   have hsep : IsSeparatingTranscendental F t := ⟨ht, Algebra.IsSeparable.of_integral _ _⟩
-  obtain ⟨hbij, hProdBound⟩ := powers F K hExt2 t m hsep
-  have hD := (b.hExtension12 F K hExt2).2.2 t hsep
-  obtain ⟨hDNe, hch⟩ := chain F K hK j t m hz ht hm
+  obtain ⟨hbij, hPowers⟩ := powers F K hExt t m hsep
+  have hD := (b.hExtension12 F K hExt).2.2 t hsep
+  obtain ⟨hDerivNeZero, hch⟩ := chain F K hK j t m hz ht hm
   choose d hd using fun u : K => hD.2 (KaehlerDifferential.D F K u)
-  have hGDivSub : ∀ c u : K, s • power2 F m (KaehlerDifferential.D F K t) =
+  have hSmulDiffEq : ∀ c u : K, s • power2 F m (KaehlerDifferential.D F K t) =
       c • power2 F m (u⁻¹ • KaehlerDifferential.D F K u) ↔ s = c * (u⁻¹ * d u) ^ m := by
     intro c u
     have e1 : u⁻¹ • KaehlerDifferential.D F K u = (u⁻¹ * d u) • KaehlerDifferential.D F K t := by
       rw [← hd u, smul_smul]
     have e2 : power2 F m ((u⁻¹ * d u) • KaehlerDifferential.D F K t) =
         (u⁻¹ * d u) ^ m • power2 F m (KaehlerDifferential.D F K t) := by
-      have := hProdBound fun _ => u⁻¹ * d u
+      have := hPowers fun _ => u⁻¹ * d u
       rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at this
       exact this
     rw [e1, e2, smul_smul]
     exact hbij.1.eq_iff
-  have hRatioLe5 : ∀ u : K, j (u⁻¹ * d u) * LaurentSeries.derivative F (j t) =
+  have hLogDerivEq : ∀ u : K, j (u⁻¹ * d u) * LaurentSeries.derivative F (j t) =
       LaurentSeries.derivative F (j u) / j u := by
     intro u
     rw [(hch u (d u)).mp (hd u).symm, map_mul, map_inv₀, div_eq_inv_mul, mul_assoc]
   obtain ⟨g, hg⟩ : ∃ g, MilnorWood2.HasRiemannRochGenus F K g := ⟨_, ((b.hArithmeticData2 F K).1 _).2 ⟨hK, rfl⟩⟩
-  have hClosed4 : ∀ u : K, j u ∈ Subfield.closure (MilnorWood2.regularOff2 j : Set (LaurentSeries F)) := by
+  have hMemClosure : ∀ u : K, j u ∈ Subfield.closure (MilnorWood2.regularOff2 j : Set (LaurentSeries F)) := by
     intro u
     obtain ⟨c, hc0, hc, hcu⟩ := (b.order_nonpos_and_gap_encard_eq F K g j hg hz).2.2 u
     have h1 : j c ∈ MilnorWood2.regularOff2 j := ((b.place_properties F K g j hg hz).1 _).2 ⟨c, hc, rfl⟩
@@ -103,20 +103,20 @@ theorem valuation_extension_step_proof : DifferentialBoundsOfImportedChain := by
   constructor
   · intro hI W hW
     obtain ⟨O, hO⟩ := valuation_extension_step_proof.extend2 (j : K →+* (LaurentSeries F)) W
-    have hValuationCriterion : ∀ a, algebraMap F (LaurentSeries F) a ∈ O ↔ v a ≤ 1 := by
+    have hAlgebraMapMem : ∀ a, algebraMap F (LaurentSeries F) a ∈ O ↔ v a ≤ 1 := by
       intro a
       rw [← hW a, ← hO, ValuationSubring.mem_comap, hjs]
-    obtain ⟨y, hy, hle⟩ := hI O hValuationCriterion
+    obtain ⟨y, hy, hle⟩ := hI O hAlgebraMapMem
     obtain ⟨u, rfl⟩ := hrange y hy
-    rw [← map_pow O.valuation, ValuationSubring.valuation_le_iff, ← hRatioLe5] at hle
+    rw [← map_pow O.valuation, ValuationSubring.valuation_le_iff, ← hLogDerivEq] at hle
     obtain ⟨a, ha⟩ := hle
-    have hUpperBound2 : LaurentSeries.derivative F (j t) ^ m ≠ 0 := pow_ne_zero _ hDNe
+    have hDerivPowNeZero : LaurentSeries.derivative F (j t) ^ m ≠ 0 := pow_ne_zero _ hDerivNeZero
     have hsa : j s = a * j (u⁻¹ * d u) ^ m := by
-      apply mul_right_cancel₀ hUpperBound2
+      apply mul_right_cancel₀ hDerivPowNeZero
       rw [← ha, mul_pow, mul_assoc]
     by_cases hl : u⁻¹ * d u = 0
     · refine ⟨0, W.zero_mem, u, ?_⟩
-      rw [hGDivSub, zero_mul]
+      rw [hSmulDiffEq, zero_mul]
       rw [hl, map_zero, zero_pow hm.ne', mul_zero] at hsa
       exact (map_eq_zero j).mp hsa
     · refine ⟨s / (u⁻¹ * d u) ^ m, ?_, u, ?_⟩
@@ -128,7 +128,7 @@ theorem valuation_extension_step_proof : DifferentialBoundsOfImportedChain := by
           exact mul_div_cancel_right₀ _ hjl
         rw [this]
         exact a.2
-      · rw [hGDivSub]
+      · rw [hSmulDiffEq]
         exact (div_mul_cancel₀ s (pow_ne_zero _ hl)).symm
   · intro hL O hO
     have hW : ∀ a, algebraMap F K a ∈ O.comap (j : K →+* (LaurentSeries F)) ↔ v a ≤ 1 := by
@@ -136,11 +136,11 @@ theorem valuation_extension_step_proof : DifferentialBoundsOfImportedChain := by
       rw [ValuationSubring.mem_comap, hjs]
       exact hO a
     obtain ⟨c, hc, u, he⟩ := hL _ hW
-    rw [hGDivSub] at he
-    refine ⟨j u, hClosed4 u, ?_⟩
+    rw [hSmulDiffEq] at he
+    refine ⟨j u, hMemClosure u, ?_⟩
     have : j s * LaurentSeries.derivative F (j t) ^ m =
         j c * (LaurentSeries.derivative F (j u) / j u) ^ m := by
-      rw [he, ← hRatioLe5, map_mul, map_pow, mul_pow]
+      rw [he, ← hLogDerivEq, map_mul, map_pow, mul_pow]
       ring
     rw [this, map_mul, map_pow]
     exact mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr

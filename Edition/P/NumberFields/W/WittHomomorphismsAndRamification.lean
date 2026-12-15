@@ -178,7 +178,7 @@ variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
 
 omit [NumberField 𝔽] in
 theorem residue_hom_ext_of_generator (P : Nat.Primes) (φ ψ : 𝓞 𝔽 →+* algClosureZMod P) (J : Ideal (𝓞 𝔽)) (θ : 𝓞 𝔽)
-    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hθ : θ ∈ J) (hThetaMap : ψ θ ≠ 0)
+    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hθ : θ ∈ J) (hPsiNe4 : ψ θ ≠ 0)
     (hgen : ∀ x, ∃ q : ℤ[X], ψ x = ψ (aeval θ q)) (h : φ θ = ψ θ) : φ = ψ := by
   have hP : φ ((P : ℕ) : 𝓞 𝔽) = 0 := by
     rw [map_natCast]
@@ -191,7 +191,7 @@ theorem residue_hom_ext_of_generator (P : Nat.Primes) (φ ψ : 𝓞 𝔽 →+* a
   have hle : RingHom.ker ψ ≤ RingHom.ker φ := by
     rcases hSpanLe with h1 | h2
     · exact h1
-    · exact absurd (h ▸ (RingHom.mem_ker).1 (h2 hθ)).symm (Ne.symm hThetaMap)
+    · exact absurd (h ▸ (RingHom.mem_ker).1 (h2 hθ)).symm (Ne.symm hPsiNe4)
   have hcomm : ∀ q : ℤ[X], φ (aeval θ q) = ψ (aeval θ q) := by
     intro q
     rw [show φ (aeval θ q) = φ.toIntAlgHom (aeval θ q) from rfl,
@@ -215,11 +215,11 @@ open AuxiliaryTheory NumberField Module Polynomial
 
 theorem exists_witt_lift_of_unramified : WittLiftOfUnramifiedResidue := by
   intro 𝔽 _ _ P ψ hP
-  obtain ⟨J, θ, hIndexJ, hJSpan, hθ, hThetaMap, hgen⟩ := exists_complement_and_generator P ψ hP
-  obtain ⟨hr, hd⟩ := generator_is_simple_charpoly_root P ψ J θ hIndexJ hJSpan hθ hThetaMap hgen
+  obtain ⟨J, θ, hIndexJ, hJSpan, hθ, hPsiNe4, hgen⟩ := exists_complement_and_generator P ψ hP
+  obtain ⟨hr, hd⟩ := generator_is_simple_charpoly_root P ψ J θ hIndexJ hJSpan hθ hPsiNe4 hgen
   obtain ⟨β, hβ, hBetaEq⟩ := exists_witt_lift_of_simple_root P _ (LinearMap.charpoly_monic _) (ψ θ) hr hd
   obtain ⟨τ, hτ⟩ := exists_witt_hom_of_charpoly_root P θ (minpoly_degree_of_simple_root P θ (ψ θ) hr hd) β hβ
-  refine ⟨τ, residue_hom_ext_of_generator P _ ψ J θ hIndexJ hθ hThetaMap hgen ?_⟩
+  refine ⟨τ, residue_hom_ext_of_generator P _ ψ J θ hIndexJ hθ hPsiNe4 hgen ?_⟩
   change (τ θ).coeff 0 = ψ θ
   rw [hτ, hBetaEq]
 
@@ -333,7 +333,7 @@ theorem card_nonunit_homs_le_norm_valuation (prime : WittResidueKernelAndUniquen
     exact ha hAMemKer
   have hcard : s.card = ∑ 𝔭 ∈ K, (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card :=
     Finset.card_eq_sum_card_image _ s
-  have hDivEq2 : ∀ 𝔭 ∈ K, (P : ℕ) ^ (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card ∣
+  have hPowerDividesCard : ∀ 𝔭 ∈ K, (P : ℕ) ^ (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card ∣
       Ideal.absNorm 𝔭 := by
     intro 𝔭 _
     have h := prime_pow_card_dvd_absNorm P 𝔭 ((s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).image ψ) (by
@@ -346,7 +346,7 @@ theorem card_nonunit_homs_le_norm_valuation (prime : WittResidueKernelAndUniquen
       fun 𝔭 h => Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 (hmem 𝔭 h).1)
   have hnorm : (P : ℕ) ^ s.card ∣ (Algebra.norm ℤ a).natAbs := by
     rw [hcard, ← Finset.prod_pow_eq_pow_sum, ← Ideal.absNorm_span_singleton]
-    refine (Finset.prod_dvd_prod_of_dvd _ _ hDivEq2).trans ?_
+    refine (Finset.prod_dvd_prod_of_dvd _ _ hPowerDividesCard).trans ?_
     rw [← map_prod]
     exact map_dvd Ideal.absNorm hProdDvd
   have hNonzero : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.2 ha

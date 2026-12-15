@@ -76,7 +76,7 @@ private theorem pullback_square_of_index_eq {X X' : Scheme.{u}} (s : BlowupSeque
   exact s.is_pullback_step_square φ _
 
 private theorem center_comap_of_index_eq {X W V : Scheme.{u}} (s : BlowupSequence2 X) {i j : ℕ}
-    (hij : i ≤ j) (hji : j = i) (f : W ⟶ V) (g : V ⟶ s.modelOver j) :
+    (hij : i ≤ j) (hji : j = i) (f : W ⟶ V) (g : V ⟶ s.obj2 j) :
     (s.center j).comap (f ≫ g) = (s.center i).comap (f ≫ g ≫ s.dropUnit hij) := by
   subst hji
   rw [BlowupSequence2.transition_refl2, Category.comp_id]
@@ -90,8 +90,8 @@ private theorem support_nonempty_of_ne_top {Y : Scheme.{u}} (I : Y.IdealSheafDat
   exact (Scheme.IdealSheafData.support_eq_bot_iff I).mp hbot
 
 theorem pulled_center_support_nonempty {X X' : Scheme.{u}} (φ : X' ⟶ X) (s : BlowupSequence2 X)
-    (hNonzero : ∀ i : ℕ, i < s.length → (((s.center i).support : Set ↥(s.modelOver i))).Nonempty)
-    (hCenterLift : ∀ i : ℕ, i < s.length → ∀ x ∈ ((s.center i).support : Set ↥(s.modelOver i)),
+    (hNonzero : ∀ i : ℕ, i < s.length → (((s.center i).support : Set ↥(s.obj2 i))).Nonempty)
+    (hCenterLift : ∀ i : ℕ, i < s.length → ∀ x ∈ ((s.center i).support : Set ↥(s.obj2 i)),
       (s.structureMap2 i).base x ∈ Set.range (⇑φ.base)) :
     ∀ i : ℕ, i < s.length →
       ((((s.center i).comap (pullback.snd φ (s.structureMap2 i))).support :
@@ -102,7 +102,7 @@ theorem pulled_center_support_nonempty {X X' : Scheme.{u}} (φ : X' ⟶ X) (s : 
   obtain ⟨z, hzFst, hz2⟩ :=
     Scheme.Pullback.exists_preimage_pullback (f := φ) (g := s.structureMap2 i) y x hy
   refine ⟨z, ?_⟩
-  have hmem : (pullback.snd φ (s.structureMap2 i)) z ∈ ((s.center i).support : Set ↥(s.modelOver i)) := by
+  have hmem : (pullback.snd φ (s.structureMap2 i)) z ∈ ((s.center i).support : Set ↥(s.obj2 i)) := by
     rw [hz2]; exact hx
   rw [Scheme.IdealSheafData.support_comap]
   exact hmem

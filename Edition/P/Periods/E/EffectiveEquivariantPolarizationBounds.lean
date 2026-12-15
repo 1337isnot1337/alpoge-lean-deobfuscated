@@ -13,7 +13,7 @@ namespace Reduction24
 
 open Matrix
 
-section FiniteSIntegralMatrixCosets
+section MatrixPerturb
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {j j' j'' : Matrix κ κ ℝ}
     {E E' a a' b b' f f' h : Matrix κ κ ℤ}
   {k k' : ℕ}
@@ -48,8 +48,8 @@ private theorem residueMatrixHom_intCast (N : ℕ+) (a : Matrix κ κ ℤ) :
     residueMatrixHom κ N (a.map (↑)) = a.map (↑) := rfl
 
 theorem eq_of_residue_intertwines (hE : IsPolarizationForm j E k) (k₀ : k ≠ 0) (hf : h * f = 1)
-    (ignoreExtra : IntertwinesComplex j j' f)
-    (hLocal15 : IntertwinesComplex j j' f') (keep : fᵀ * E' * f = E) {r r' : Matrix κ κ ProfiniteIntegers2} (hr : IsUnit r)
+    (hIntertwine8 : IntertwinesComplex j j' f)
+    (hIntertwinePrime : IntertwinesComplex j j' f') (keep : fᵀ * E' * f = E) {r r' : Matrix κ κ ProfiniteIntegers2} (hr : IsUnit r)
       {c : ProfiniteIntegers2}
     (inv : ScalesPolarization r c E E) (inv' : ScalesPolarization r' c E' E')
       (conj : Intertwines2 r r' f f') {N : ℕ+}
@@ -63,7 +63,7 @@ theorem eq_of_residue_intertwines (hE : IsPolarizationForm j E k) (k₀ : k ≠ 
     have := congrArg (residueMatrixHom κ N) conj
     rw [map_mul, map_mul, residueMatrixHom_intCast, residueMatrixHom_intCast, table] at this
     exact ((hr.map (residueMatrixHom κ N)).mul_right_cancel this).symm
-  have hFormPreserved : f'ᵀ * E' * f' = E := by
+  have hCongr : f'ᵀ * E' * f' = E := by
     refine ProfiniteIntegers2.map_intCast_injective (hr.mul_right_cancel
       (((isUnit_transpose r).2 hr).mul_left_cancel ?_))
     have h1 : rᵀ * ((f'ᵀ * E' * f').map (↑) * r) =
@@ -77,10 +77,10 @@ theorem eq_of_residue_intertwines (hE : IsPolarizationForm j E k) (k₀ : k ≠ 
   have back : hᵀ * E * h = E' := by
     calc hᵀ * E * h = (f * h)ᵀ * E' * (f * h) := by simp only [← keep, transpose_mul, mul_assoc]
       _ = E' := by rw [hf', transpose_one, one_mul, mul_one]
-  have one : h * f' = 1 := hE.eq_one_of_map_zmod_eq_one k₀ (intertwines_self_iff_mem.1 ((ignoreExtra.symm9 hf').mul hLocal15))
+  have one : h * f' = 1 := hE.eq_one_of_map_zmod_eq_one k₀ (intertwines_self_iff_mem.1 ((hIntertwine8.symm9 hf').mul hIntertwinePrime))
     (by calc (h * f')ᵀ * E * (h * f') = f'ᵀ * (hᵀ * E * h) * f' := by
                 simp only [transpose_mul, mul_assoc]
-          _ = E := by rw [back, hFormPreserved])
+          _ = E := by rw [back, hCongr])
     hN (by rw [intCast_map_mul2, mod, map_intCast_mul_eq_one2 _ hf])
   rw [← one_mul f', ← hf', mul_assoc, one, mul_one]
 
@@ -116,7 +116,7 @@ theorem residue_conj_of_eq {G : Type} [Group G] {ρ ρ' : G →* Matrix κ κ Pr
         simp only [← mul_assoc, h2, one_mul]
     _ = _ := by rw [← h0]; simp only [mul_assoc, h1, mul_one]
 
-end FiniteSIntegralMatrixCosets
+end MatrixPerturb
 
 theorem AnalyticUniformization2.law_reduction_eq_one {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {e : AlgebraicClosureRat →+* ℂ} {g : ℕ}
     (F : AnalyticUniformization2 A e g)
@@ -131,13 +131,13 @@ theorem AnalyticUniformization2.law_reduction_eq_one {K : AlgebraicIntermediateF
     rw [e1, PadicAlgCl.norm_extends, Padic.norm_natCast_lt_one_iff] at this
     exact (Nat.le_of_dvd N.pos this).not_gt hN
   have zero : ∀ m : symplecticIndex g → ℤ, F.torsion (fun i => m i) = 0 := fun m => by
-    have := (F.hGaloisAction s 1 0 m).2 (by
+    have := (F.smul_torsion_iff s 1 0 m).2 (by
       have : Subsingleton (ZMod (1 : ℕ+)) := ZMod.subsingleton_iff.2 rfl
       exact Subsingleton.elim _ _)
     simp only [Pi.zero_apply, Int.cast_zero, PNat.val_ofNat, Nat.cast_one, div_one] at this
     rw [← this, show (fun _ : symplecticIndex g => (0 : ℚ)) = 0 from rfl, map_zero, smul_zero]
   refine ext_of_mulVec_single fun i => ?_
-  have := (F.hGaloisAction s N (Pi.single i 1) (Pi.single i 1)).1 (good s ⟨E, hs⟩ N _ hw (by
+  have := (F.smul_torsion_iff s N (Pi.single i 1) (Pi.single i 1)).1 (good s ⟨E, hs⟩ N _ hw (by
     rw [← map_nsmul, ← zero (Pi.single i 1)]
     congr 1
     funext l
@@ -393,7 +393,7 @@ theorem exists_computable_polarization_bound : AveragedPolarizationBound := by
   have dim : Module.finrank ℝ (EuclideanSpace ℝ ((G × κ) × G × κ)) ≤ t * t * (t * t) := by
     rw [finrank_euclideanSpace, Fintype.card_prod, Fintype.card_prod]
     gcongr
-  have homogeneousImage : F.GeneratedByShort (equivariantPolarizationBound2 t) := fun A => by
+  have hFramed : F.GeneratedByShort (equivariantPolarizationBound2 t) := fun A => by
     obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual dim AdjointEmbedding.isSeparated2 (by
       positivity) (exists_inner_eq_smul_functional2 inner hL dual) A
     refine ⟨n, n₀, AddSubgroup.closure_mono (fun b hb => ?_) hn⟩
@@ -401,7 +401,7 @@ theorem exists_computable_polarization_bound : AveragedPolarizationBound := by
     gcongr
   have hε : ∀ s u, (L 1).1 s u = t.factorial • 1 := fun s u => by rw [hL, Pi.one_apply, map_one]
   obtain ⟨r, x, w, hx, hw⟩ :=
-    homogeneousImage.exists_adjoint_sum_of_scaled_idem (dim.trans (le_add_left le_self_add))
+    hFramed.exists_adjoint_sum_of_scaled_idem (dim.trans (le_add_left le_self_add))
     (mul_ne_zero G₀ k₀) (le_add_left (le_add_left (Nat.mul_le_mul_right _ hG))) (e := L 1)
     (Subtype.ext (Matrix.ext fun s u => by
       rw [Subring.coe_mul, mul_apply, AddSubmonoidClass.coe_nsmul, Matrix.smul_apply]

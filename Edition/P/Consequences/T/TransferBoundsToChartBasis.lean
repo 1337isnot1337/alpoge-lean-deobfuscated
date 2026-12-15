@@ -29,10 +29,10 @@ theorem alg_of_size_over_chart_basis {G : ℕ → ℕ} (hG : Good G) (hT : Quant
       y := Sum.elim (fun i => algebraMap C Ω (Γ.u i)) (fun t : Γ.T => ξ t)
       indep := Γ.basis.1 }
   have hcard := Γ.card
-  have hT1 : Γ.T.card ≤ S.r + 1 := by simpa using Finset.card_le_card (Finset.subset_univ Γ.T)
-  have hUpperBound : T.card ≤ S.r + 1 := by simpa using Finset.card_le_card (Finset.subset_univ T)
-  have hGLePow : G g + 1 ≤ G (G g) := hG.add_le_iterate 1 (G g)
-  have hFrameCond : E.StructuralData (G (G g)) fun o : Option T => o.elim (algebraMap C Ω x) fun t : T => ξ t := by
+  have hTCard : Γ.T.card ≤ S.r + 1 := by simpa using Finset.card_le_card (Finset.subset_univ Γ.T)
+  have hTCard2 : T.card ≤ S.r + 1 := by simpa using Finset.card_le_card (Finset.subset_univ T)
+  have hGIterStep : G g + 1 ≤ G (G g) := hG.add_le_iterate 1 (G g)
+  have hGraded : E.StructuralData (G (G g)) fun o : Option T => o.elim (algebraMap C Ω x) fun t : T => ξ t := by
     refine ⟨?_, ?_, fun o => ?_⟩
     · simp only [E, Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
       omega
@@ -41,10 +41,10 @@ theorem alg_of_size_over_chart_basis {G : ℕ → ℕ} (hG : Good G) (hT : Quant
     · rcases o with _ | t
       · exact SubgroupDecompositionReduction.algOfSize_algebraMap_sum_elim (fun t : Γ.T => ξ t) hx
       · exact (Γ.size t).mono (by omega)
-  have hOneLe : ¬ AlgebraicIndependent ℚ fun o : Option T => o.elim (algebraMap C Ω x) fun t : T => ξ t := by
+  have hNotIndep : ¬ AlgebraicIndependent ℚ fun o : Option T => o.elim (algebraMap C Ω x) fun t : T => ξ t := by
     intro hind
     have hE := (AlgebraicIndependent.option_iff.1 ((S.algebraic_independent_iff_rat _).2 hind)).2
     exact hE (hbasis.isAlgebraic.isAlgebraic _)
-  exact hL.dependent E (G (G g)) (Option T) _ hFrameCond hOneLe
+  exact hL.dependent E (G (G g)) (Option T) _ hGraded hNotIndep
 
 end ArithmeticResults.LogCotangent2.UniformFrameExistenceStatement

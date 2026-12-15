@@ -26,7 +26,7 @@ private theorem iterate_deriv_mul_nsmul (D : Derivation A R R) (n : ℕ) (f g : 
         ← Function.iterate_succ_apply' (⇑D) (n - i) g,
         ← Function.iterate_succ_apply' (⇑D) i f,
         mul_comm ((⇑D)^[n - i] g) ((⇑D)^[i + 1] f), smul_add]
-    have e3 : ∑ i ∈ Finset.range (n + 1), n.choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g)
+    have hSumEq : ∑ i ∈ Finset.range (n + 1), n.choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g)
         = ∑ i ∈ Finset.range n, n.choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g) := by
       rw [Finset.sum_range_succ, Nat.choose_eq_zero_of_lt (show n < n + 1 by omega), zero_smul,
         add_zero]
@@ -47,17 +47,17 @@ private theorem iterate_deriv_mul_nsmul (D : Derivation A R R) (n : ℕ) (f g : 
         = ((∑ i ∈ Finset.range (n + 1), n.choose i • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g))
             + ∑ i ∈ Finset.range n, n.choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g))
           + f * (⇑D)^[n + 1] g := by
-      have hMainIneq2 : ∑ i ∈ Finset.range (n + 1),
+      have hSumEqSucc : ∑ i ∈ Finset.range (n + 1),
             (n + 1).choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n + 1 - (i + 1)] g)
           = (∑ i ∈ Finset.range (n + 1), n.choose i • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g))
             + ∑ i ∈ Finset.range n, n.choose (i + 1) • ((⇑D)^[i + 1] f * (⇑D)^[n - i] g) := by
-        rw [← e3, ← Finset.sum_add_distrib]
+        rw [← hSumEq, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun i _ => ?_
         have hc : (n + 1).choose (i + 1) = n.choose i + n.choose (i + 1) :=
           Nat.choose_succ_succ n i
         have hs : n + 1 - (i + 1) = n - i := by omega
         rw [hc, hs, add_smul]
-      rw [Finset.sum_range_succ', hMainIneq2]
+      rw [Finset.sum_range_succ', hSumEqSucc]
       simp only [Nat.choose_zero_right, one_smul, Function.iterate_zero_apply, Nat.sub_zero]
     calc (⇑D)^[n + 1] (f * g)
         = ⇑D ((⇑D)^[n] (f * g)) := Function.iterate_succ_apply' _ _ _
@@ -87,7 +87,7 @@ section Truncated
 
 variable {A R S : Type*} [CommRing A] [CommRing R] [CommRing S] [Algebra A R] [Algebra ℚ S]
 
-def taylorCoeff (σ : R →+* S) (D : Derivation A R R) (i : ℕ) (f : R) : S :=
+def dividedDerivative2 (σ : R →+* S) (D : Derivation A R R) (i : ℕ) (f : R) : S :=
   algebraMap ℚ S ((i.factorial : ℚ)⁻¹) * σ ((⇑D)^[i] f)
 
 def truncatedTaylor (σ : R →+* S) (D : Derivation A R R) (β : S) (N : ℕ) (f : R) : S :=
@@ -108,8 +108,8 @@ theorem truncated_taylor_of_deriv_eq_zero (σ : R →+* S) (D : Derivation A R R
     exact Function.iterate_fixed hz k
   rw [truncated_taylor_eq_sum, Finset.sum_eq_single 0]
   · simp
-  · intro b _ hNonneg6
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hNonneg6
+  · intro b _ hbNe
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hbNe
     rw [key k]
     simp
   · intro h
@@ -148,13 +148,13 @@ private theorem inv_factorial_mul_choose {S' : Type*} [CommRing S'] [Algebra ℚ
 
 private theorem taylor_coeff_eq {A' R' S' : Type*} [CommRing A'] [CommRing R'] [CommRing S']
     [Algebra A' R'] [Algebra ℚ S'] (σ : R' →+* S') (D : Derivation A' R' R') (i : ℕ) (f : R') :
-    taylorCoeff σ D i f = algebraMap ℚ S' ((i.factorial : ℚ)⁻¹) * σ ((⇑D)^[i] f) := rfl
+    dividedDerivative2 σ D i f = algebraMap ℚ S' ((i.factorial : ℚ)⁻¹) * σ ((⇑D)^[i] f) := rfl
 
 theorem truncated_taylor_mul_eq_convolution (σ : R →+* S) (D : Derivation A R R) (β : S) (N : ℕ) (f g : R) :
     truncatedTaylor σ D β N (f * g) =
       ∑ j ∈ Finset.range N,
         β ^ j * ∑ i ∈ Finset.range (j + 1),
-          taylorCoeff σ D i f * taylorCoeff σ D (j - i) g := by
+          dividedDerivative2 σ D i f * dividedDerivative2 σ D (j - i) g := by
   rw [truncated_taylor_eq_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [iterate_deriv_mul2 D j f g, map_sum, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
@@ -205,20 +205,20 @@ private theorem sum_triangular_swap {T : Type*} [AddCommMonoid T] (N : ℕ) (h :
         = (∑ i ∈ Finset.range N, ∑ j ∈ Finset.Ico i (N + 1), h i j)
           + ∑ j ∈ Finset.Ico N (N + 1), h N j :=
       Finset.sum_range_succ (fun i => ∑ j ∈ Finset.Ico i (N + 1), h i j) N
-    have hSqBound : ∑ i ∈ Finset.range N, ∑ j ∈ Finset.Ico i (N + 1), h i j
+    have hSumSwap : ∑ i ∈ Finset.range N, ∑ j ∈ Finset.Ico i (N + 1), h i j
         = (∑ i ∈ Finset.range N, ∑ j ∈ Finset.Ico i N, h i j)
           + ∑ i ∈ Finset.range N, h i N := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i hi => ?_
       have hiLe2 : i ≤ N := le_of_lt (Finset.mem_range.mp hi)
       exact Finset.sum_Ico_succ_top hiLe2 (fun j => h i j)
-    have hRAux3 : ∑ j ∈ Finset.Ico N (N + 1), h N j = h N N := by
+    have hSingleton : ∑ j ∈ Finset.Ico N (N + 1), h N j = h N N := by
       rw [Finset.sum_Ico_succ_top (le_refl N) (fun j => h N j), Finset.Ico_self,
         Finset.sum_empty, zero_add]
     have hlast : ∑ i ∈ Finset.range (N + 1), h i N
         = (∑ i ∈ Finset.range N, h i N) + h N N :=
       Finset.sum_range_succ (fun i => h i N) N
-    rw [hL, hR1, hSqBound, hRAux3, ih, hlast, add_assoc]
+    rw [hL, hR1, hSumSwap, hSingleton, ih, hlast, add_assoc]
 
 private theorem sum_ico_shift_convolution {T : Type*} [CommRing T] (a b : ℕ → T) (β : T) (N i : ℕ) :
     ∑ j ∈ Finset.Ico i N, a i * b (j - i) * β ^ j
@@ -232,13 +232,13 @@ private theorem truncated_convolution_sub_mul_mem {T : Type*} [CommRing T] (β :
     (hβ : β ^ N ∈ J) (a b : ℕ → T) :
     (∑ j ∈ Finset.range N, β ^ j * ∑ i ∈ Finset.range (j + 1), a i * b (j - i))
       - (∑ j ∈ Finset.range N, a j * β ^ j) * (∑ j ∈ Finset.range N, b j * β ^ j) ∈ J := by
-  have hProdBound : (∑ j ∈ Finset.range N, a j * β ^ j) * (∑ j ∈ Finset.range N, b j * β ^ j)
+  have hProdEq : (∑ j ∈ Finset.range N, a j * β ^ j) * (∑ j ∈ Finset.range N, b j * β ^ j)
       = ∑ i ∈ Finset.range N, ∑ k ∈ Finset.range N, a i * b k * β ^ (i + k) := by
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ => by ring
-  have hTriangle : (∑ j ∈ Finset.range N, β ^ j * ∑ i ∈ Finset.range (j + 1), a i * b (j - i))
+  have hConvEq : (∑ j ∈ Finset.range N, β ^ j * ∑ i ∈ Finset.range (j + 1), a i * b (j - i))
       = ∑ i ∈ Finset.range N, ∑ k ∈ Finset.range (N - i), a i * b k * β ^ (i + k) := by
     have e1 : (∑ j ∈ Finset.range N, β ^ j * ∑ i ∈ Finset.range (j + 1), a i * b (j - i))
         = ∑ j ∈ Finset.range N, ∑ i ∈ Finset.range (j + 1), a i * b (j - i) * β ^ j := by
@@ -254,7 +254,7 @@ private theorem truncated_convolution_sub_mul_mem {T : Type*} [CommRing T] (β :
     refine (eq_sub_of_add_eq ?_).symm
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
-  rw [hProdBound, hTriangle, hdist]
+  rw [hProdEq, hConvEq, hdist]
   refine Ideal.sum_mem _ fun i hi => ?_
   have hiLe2 : i < N := Finset.mem_range.mp hi
   have hsplit : ∑ k ∈ Finset.range N, a i * b k * β ^ (i + k)
@@ -263,29 +263,29 @@ private theorem truncated_convolution_sub_mul_mem {T : Type*} [CommRing T] (β :
     rw [Finset.range_eq_Ico, Finset.range_eq_Ico]
     exact (Finset.sum_Ico_consecutive _ (Nat.zero_le (N - i)) (Nat.sub_le N i)).symm
   rw [hsplit]
-  have hTailBound : (∑ k ∈ Finset.range (N - i), a i * b k * β ^ (i + k))
+  have hInnerSum : (∑ k ∈ Finset.range (N - i), a i * b k * β ^ (i + k))
       - ((∑ k ∈ Finset.range (N - i), a i * b k * β ^ (i + k))
         + ∑ k ∈ Finset.Ico (N - i) N, a i * b k * β ^ (i + k))
       = -(∑ k ∈ Finset.Ico (N - i) N, a i * b k * β ^ (i + k)) := by ring
-  rw [hTailBound]
+  rw [hInnerSum]
   refine neg_mem (Ideal.sum_mem _ fun k hk => ?_)
-  have hkBound5 : N - i ≤ k := (Finset.mem_Ico.mp hk).1
-  have hPowBound8 : β ^ (i + k) ∈ J := by
+  have hNSubLe : N - i ≤ k := (Finset.mem_Ico.mp hk).1
+  have hPowMem : β ^ (i + k) ∈ J := by
     have he : i + k = N + (i + k - N) := by omega
     rw [he, pow_add]
     exact Ideal.mul_mem_right _ _ hβ
-  exact Ideal.mul_mem_left _ _ hPowBound8
+  exact Ideal.mul_mem_left _ _ hPowMem
 
 theorem truncated_taylor_mul_sub_mem (σ : R →+* S) (D : Derivation A R R) (β : S) (N : ℕ)
     (J : Ideal S) (hβ : β ^ N ∈ J) (f g : R) :
     truncatedTaylor σ D β N (f * g) - truncatedTaylor σ D β N f * truncatedTaylor σ D β N g ∈ J := by
   have hf : truncatedTaylor σ D β N f
-      = ∑ j ∈ Finset.range N, taylorCoeff σ D j f * β ^ j := rfl
+      = ∑ j ∈ Finset.range N, dividedDerivative2 σ D j f * β ^ j := rfl
   have hg : truncatedTaylor σ D β N g
-      = ∑ j ∈ Finset.range N, taylorCoeff σ D j g * β ^ j := rfl
+      = ∑ j ∈ Finset.range N, dividedDerivative2 σ D j g * β ^ j := rfl
   rw [truncated_taylor_mul_eq_convolution σ D β N f g, hf, hg]
-  exact truncated_convolution_sub_mul_mem β N J hβ (fun i => taylorCoeff σ D i f)
-    (fun i => taylorCoeff σ D i g)
+  exact truncated_convolution_sub_mul_mem β N J hβ (fun i => dividedDerivative2 σ D i f)
+    (fun i => dividedDerivative2 σ D i g)
 
 private theorem quotient_truncated_taylor_one (σ : R →+* S) (D : Derivation A R R) (β : S) (N : ℕ)
     (J : Ideal S) (hN : 1 ≤ N) :

@@ -19,12 +19,12 @@ theorem exists_specialization_of_adjoin_eq_top (K L ι κ : Type) [Field K] [Cha
   let R := Algebra.adjoin ℚ (Set.range x)
   have : Algebra.IsAlgebraic R K := ⟨fun a => IntermediateField.isAlgebraic_adjoin_iff.1 (isAlgebraic_algebraMap (⟨a, top.ge trivial⟩ : IntermediateField.adjoin ℚ (Set.range x)))⟩
   have := Algebra.IsAlgebraic.trans R K L
-  obtain ⟨g, r, hStepAux5, h⟩ := BoundedSpecializationLifts.exists_bounded_algebraic_lift (R := R) ((algebraMap K L).injective.comp Subtype.val_injective) T
+  obtain ⟨g, r, hRMem, h⟩ := BoundedSpecializationLifts.exists_bounded_algebraic_lift (R := R) ((algebraMap K L).injective.comp Subtype.val_injective) T
   have e := Algebra.adjoin_range_eq_range_aeval ℚ x
   let π : MvPolynomial ι ℚ →+* R := (aeval x : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom.codRestrict R fun P => e.ge ⟨P, rfl⟩
   have s : Function.Surjective π := fun a => (e.le a.2).imp fun _ => Subtype.ext
   obtain ⟨u, rfl⟩ := s g
-  refine ⟨u, fun z => hStepAux5 (Subtype.ext z), fun F _ _ _ y k n => ?_⟩
+  refine ⟨u, fun z => hRMem (Subtype.ext z), fun F _ _ _ y k n => ?_⟩
   obtain ⟨φ, hφ⟩ := BoundedSpecializationLifts.exists_factor_of_surjective_of_ker_le π s (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] F).toRingHom fun P z => k P (congrArg Subtype.val z)
   obtain ⟨F', A, ψ, f, -, m, v⟩ := h F φ ((hφ u).trans_ne n)
   let l : F' →ₐ[F] F := IsAlgClosed.lift
@@ -37,23 +37,23 @@ theorem mem_roots_map_of_eval_eq_zero {A Ω : Type} [CommRing A] [Field Ω] {f :
   Polynomial.mem_roots'.2 ⟨fun e => a ((Polynomial.coeff_map f _).symm.trans (congrArg (Polynomial.coeff · Q.natDegree) e)), (Polynomial.eval_map _ _).trans b⟩
 end hOneLe11
 theorem finite_transformed_specializations : SubstitutionLaws → FixedParameterOrbitFiniteness := by
-  intro hbStep n d p K _ _ x τ g Q u₀ w gen hw hQ
+  intro hSpec n d p K _ _ x τ g Q u₀ w gen hw hQ
   obtain ⟨u, u0, h⟩ := hOneLe11.exists_specialization_of_adjoin_eq_top K (AlgebraicClosure K) (degreeMonomials n d) (Fin p ⊕ (Fin n × Fin n) ⊕ (Fin n × Fin n) ⊕ degreeMonomials n d) x
     (Sum.elim (fun a => algebraMap K _ (τ a)) (Sum.elim (fun q => g.val q.1 q.2) (Sum.elim (fun q => (g⁻¹).val q.1 q.2) fun α => algebraMap K _ (aeval τ (Q α).leadingCoeff)⁻¹))) gen
   generalize algebraMap K (AlgebraicClosure K) = j at hQ h
-  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(hOneLe11.fin (degreeMonomials n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hWitness => ?_⟩⟩
+  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(hOneLe11.fin (degreeMonomials n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hRoot => ?_⟩⟩
   rw [map_mul] at n0
-  obtain ⟨A, ψ, hMeas4, hP⟩ := h Ω y hy (left_ne_zero_of_mul n0)
-  simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, Subtype.forall] at hMeas4
-  obtain ⟨G, z, hz⟩ := SpecializationAndDescent.transformed_coeffs_specialize hbStep j (RingHom.id Ω) x y g A ψ hMeas4.2.1 hMeas4.2.2.1 fun α => by
+  obtain ⟨A, ψ, hPsiSpec, hP⟩ := h Ω y hy (left_ne_zero_of_mul n0)
+  simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, Subtype.forall] at hPsiSpec
+  obtain ⟨G, z, hz⟩ := SpecializationAndDescent.transformed_coeffs_specialize hSpec j (RingHom.id Ω) x y g A ψ hPsiSpec.2.1 hPsiSpec.2.2.1 fun α => by
     have := hP (X α)
     rwa [aeval_X, aeval_X] at this
   rw [MvPolynomial.map_id] at hz
   refine ⟨G, (Set.Finite.mem_toFinset _).2 ⟨fun α => ?_, fun α a => by rw [(hz α).2.1, (hz α).2.2 a, map_zero]⟩⟩
-  have k := SpecializationAndDescent.exists_specialized_polynomial_relation j (RingHom.id Ω) ψ hw (right_ne_zero_of_mul n0) hMeas4.1 hP (z α.1) (hQ α.1).1 (hMeas4.2.2.2 α.1 α.2) (by
+  have k := SpecializationAndDescent.exists_specialized_polynomial_relation j (RingHom.id Ω) ψ hw (right_ne_zero_of_mul n0) hPsiSpec.1 hP (z α.1) (hQ α.1).1 (hPsiSpec.2.2.2 α.1 α.2) (by
     rw [(hz α.1).1]
     exact (hQ α.1).2)
-  obtain rfl : v = fun a => RingHom.id Ω (aeval y (w a) / aeval y u₀) := funext hWitness
+  obtain rfl : v = fun a => RingHom.id Ω (aeval y (w a) / aeval y u₀) := funext hRoot
   rw [(hz α.1).2.1]
   exact hOneLe11.mem_roots_map_of_eval_eq_zero k.1 k.2
 end SmoothHypersurfaces2

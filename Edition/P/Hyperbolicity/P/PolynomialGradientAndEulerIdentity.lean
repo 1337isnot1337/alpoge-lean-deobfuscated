@@ -48,10 +48,10 @@ theorem eval_smul_of_is_homogeneous17 {p : MvPolynomial (Fin N) ℂ} {d : ℕ} (
     MvPolynomial.eval (c • y) p = c ^ d * MvPolynomial.eval y p := by
   rw [MvPolynomial.eval_eq', MvPolynomial.eval_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun s hs => ?_
-  have hdeg := hp (MvPolynomial.mem_support_iff.mp hs)
+  have hpSupp := hp (MvPolynomial.mem_support_iff.mp hs)
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   have : ∑ i, s i = d := by
-    rw [← hdeg]; simp [Finsupp.weight_apply, Finsupp.sum_fintype]
+    rw [← hpSupp]; simp [Finsupp.weight_apply, Finsupp.sum_fintype]
   rw [this]; ring
 
 theorem gradient_smul_of_isHomogeneous {p : MvPolynomial (Fin N) ℂ} {d : ℕ} (hp : p.IsHomogeneous d) (c : ℂ) (y : ComplexVec N) :

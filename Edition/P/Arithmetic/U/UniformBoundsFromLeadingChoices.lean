@@ -79,12 +79,12 @@ theorem uniform_bounds_of_lead_bounds : UniformBoundsOfCompatibleLeads2 := by
     exact inv_mul_cancel₀ (hz _)
   rcases hB F hd _ _ hScaledSol hLeadScaled with hE | hle
   ·
-    obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := hE
-    refine Or.inl ⟨H, hHNonneg, hHs, ?_⟩
+    obtain ⟨H, hHSpec, hHs, hHRest⟩ := hE
+    refine Or.inl ⟨H, hHSpec, hHs, ?_⟩
     obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
     have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
     have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H := hs
-    rw [hEstimate11] at hs'
+    rw [hHRest] at hs'
     exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
   · right
     have hP : S.restrictedTuple (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) = S.restrictedTuple v := by

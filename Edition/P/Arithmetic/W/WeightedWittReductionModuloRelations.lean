@@ -156,13 +156,13 @@ private theorem homogeneous_eval_mul_weight_bounds (hg : ∀ v, f.OrderCondition
   have a₁ := mul_le_mul_of_nonneg_right (show (p : ℝ) ≤ 2 * δ + 1 by exact_mod_cast δ₁) a₀
   have a₂ := mul_le_mul_of_nonneg_right (show 2 * (δ : ℝ) ≤ p + 1 by exact_mod_cast δ₂) a₀
   have a₃ := mul_le_mul_of_nonneg_right (show (δ : ℝ) ≤ p by exact_mod_cast (by omega : δ ≤ p)) a₀
-  obtain ⟨dl, hLossBound, -⟩ := selected_pair_coeff_weight_bounds (p := p) f
+  obtain ⟨dl, hDlSpec, -⟩ := selected_pair_coeff_weight_bounds (p := p) f
   have hl : (symbol p 2 f.selectedLinearForm).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (1 : ℕ) fun v => o v 1 :=
     mem_scaledWeightSpan_mono (symbol_coeff_zero_mem (g := f.tripleForm) 0) le_rfl le_rfl fun v => (hg v).least.1
   have hl' : (symbol p 2 f.snd).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (1 : ℕ) fun v => o v 1 :=
     symbol_coeff_zero_mem (g := f.tripleForm) 1
   rw [show 1 / (2 * (p : ℝ)) = 1 / p / 2 by field_simp]
-  refine ⟨weight_at_most_mono14 (by linarith) (weightAtMost_pow_le _ _ δ (aeval_homogeneous_mem_pow hB dl hLossBound)), fun x hx => weightSpan_le_nat _
+  refine ⟨weight_at_most_mono14 (by linarith) (weightAtMost_pow_le _ _ δ (aeval_homogeneous_mem_pow hB dl hDlSpec)), fun x hx => weightSpan_le_nat _
     (mem_weightSpan_mono (mul_mem_weightSpan (weightSpan_pow_le δ (aeval_homogeneous_mem_pow hB hl hl')) hx) (by linarith) ?_ fun v => ?_)⟩
   · rw [Nat.cast_one]
     linarith
@@ -195,9 +195,9 @@ theorem lead_mul_auxiliary_mem_mod_relations (hs : SecondWittCoordinateFormulas)
       (fun v => f.leadOrder (o v) + G v + (1 / 2 - 1 / (2 * p)) * o v 1) ⊔
       truncatedRelationSpace p 2 (degreeBound14 r) RelationIndex3.constraintPolynomial := by
   obtain ⟨δ, hB, hA, δ₁, δ₂⟩ := hh
-  obtain ⟨hMAux, scaled_bound_mul⟩ := homogeneous_eval_mul_weight_bounds f hg hB δ₁ δ₂
+  obtain ⟨hBoundB, scaled_bound_mul⟩ := homogeneous_eval_mul_weight_bounds f hg hB δ₁ δ₂
   obtain ⟨-, hDeltaBound16⟩ := homogeneous_eval_mul_weight_bounds f hg hA δ₁ δ₂
-  obtain ⟨u, Z, hMinpolyEval, hDegEq3, hU, hZSpan, hUBound10, hDataZ, hW⟩ := exists_shifted_determinant_error f hs hp hg
+  obtain ⟨u, Z, hZProp, hDegEq3, hU, hZSpan, hUBound10, hFibreInterp, hW⟩ := exists_shifted_determinant_error f hs hp hg
   obtain ⟨hom, -, -, e₀, step⟩ := loss_weight_identities_and_exponent_bound f
   obtain ⟨-, hLossEq, dl₁⟩ := selected_pair_coeff_weight_bounds (p := p) f
   obtain ⟨e, hfe⟩ := Nat.exists_eq_add_one_of_ne_zero e₀
@@ -208,7 +208,7 @@ theorem lead_mul_auxiliary_mem_mod_relations (hs : SecondWittCoordinateFormulas)
   have hl' : (symbol p 2 f.snd).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (1 : ℕ) fun v => o v 1 :=
     symbol_coeff_zero_mem (g := f.tripleForm) 1
   have hL : (symbol p 2 f.top).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (u + 1) fun v => o v 2 :=
-    mem_scaledWeightSpan_mono (symbol_coeff_zero_mem (g := f.tripleForm) 2) le_rfl (by rw [hMinpolyEval, Nat.cast_succ]) fun _ => le_rfl
+    mem_scaledWeightSpan_mono (symbol_coeff_zero_mem (g := f.tripleForm) 2) le_rfl (by rw [hZProp, Nat.cast_succ]) fun _ => le_rfl
   have hn : (symbol p 2 (f.constraintVariable 2)).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (f.lossWeight 2) fun v => o v 5 :=
     symbol_coeff_zero_mem (g := f.tripleForm) 5
   have hM : (symbol p 2 f.scaleParameter * symbol p 2 f.snd).coeff 0 ∈
@@ -220,15 +220,15 @@ theorem lead_mul_auxiliary_mem_mod_relations (hs : SecondWittCoordinateFormulas)
   have e₁ : (0 : ℝ) ≤ e := Nat.cast_nonneg _
   have k₁ : (0 : ℝ) ≤ f.k := Nat.cast_nonneg _
   rw [hfe] at hom step hDegEq3 he
-  have opposite_step_neg_eq : (f.k : ℝ) + 3 * (e + 1) + 3 ≤ degreeBound14 r := by exact_mod_cast step
+  have hKLe : (f.k : ℝ) + 3 * (e + 1) + 3 ≤ degreeBound14 r := by exact_mod_cast step
   have hDegCast : (f.leadWeight : ℝ) = 2 * u + (e + 1) * f.lossWeight 2 + e * (u + 1) := by exact_mod_cast hDegEq3
   have order : ∀ v, f.leadOrder (o v) = (e + 1) * o v 5 + e * o v 2 := fun v => by
     rw [RelationIndex3.leadOrder, hfe, Nat.cast_succ, add_sub_cancel_right]
-  have inverseNormIntegral : ∀ v, G v ≤ o v 0 + o v 1 := fun v => by
+  have hGLeSum : ∀ v, G v ≤ o v 0 + o v 1 := fun v => by
     cases hf : f.shift
     · linarith only [(hg v).least.2.2 hf, (hg v).auxiliary_structure_of_components.1, (hg v).nonneg 3]
     · linarith only [(hg v).least.1, (hg v).auxiliary_structure_of_components.2.2.2 hf]
-  have t₀ := scaled_bound_mul _ (mem_weightSpan_mono (mul_mem_weightSpan hN hDataZ) (by push_cast; linarith only [opposite_step_neg_eq, e₁, k₁])
+  have t₀ := scaled_bound_mul _ (mem_weightSpan_mono (mul_mem_weightSpan hN hFibreInterp) (by push_cast; linarith only [hKLe, e₁, k₁])
     (by push_cast; linarith only [hDegCast]) fun v => by push_cast; linarith only [order v])
   have hY : (symbol p 2 (f.constraintVariable 0)).coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 (f.lossWeight 0) fun v => o v 3 :=
     symbol_coeff_zero_mem (g := f.tripleForm) 3
@@ -242,15 +242,15 @@ theorem lead_mul_auxiliary_mem_mod_relations (hs : SecondWittCoordinateFormulas)
     have := (hg v).rel
     rwa [hfe, Nat.cast_succ] at this
   have t₁ := scaled_bound_mul _ (mem_weightSpan_mono (carry_term_mem_weighted_submodule f hs hp e f.k hn (second 2) hY (second 0) hE (second 1) hL hM hom' rel hg)
-    (by linarith only [opposite_step_neg_eq]) (by linarith only [hDegCast]) fun v => by linarith only [order v])
+    (by linarith only [hKLe]) (by linarith only [hDegCast]) fun v => by linarith only [order v])
   have t₂ := hDeltaBound16 _ (mem_weightSpan_mono (mul_mem_weightSpan (mul_mem_weightSpan (pow_mem_weightSpan (lift_mem_C hU) 2) hN) (mul_mem_weightSpan (lift_mem_C hl) (lift_mem_C hl')))
-    (by push_cast; linarith only [opposite_step_neg_eq, e₁, k₁]) (by push_cast; linarith only [hDegCast])
-    fun v => by push_cast; linarith only [order v, inverseNormIntegral v])
+    (by push_cast; linarith only [hKLe, e₁, k₁]) (by push_cast; linarith only [hDegCast])
+    fun v => by push_cast; linarith only [order v, hGLeSum v])
   have s₀ := symbol_coeff_zero_pow_mul_mem (p := p) (k := degreeBound14 r) (by omega) RelationIndex3.constraintPolynomial f
-    (weight_at_most_mono14 (by rw [pp]; linarith only [opposite_step_neg_eq, e₁, k₁]) (mul_mem_weightAtMost hMAux
+    (weight_at_most_mono14 (by rw [pp]; linarith only [hKLe, e₁, k₁]) (mul_mem_weightAtMost hBoundB
       (add_mem (mul_mem_weightAtMost (pow_mem_weight_le hZSpan p) dl₁) (mul_mem_weightAtMost (pow_mem_weight_le hLossEq p) hUBound10))))
   have s₁ := symbol_coeff_one_mul_mem (p := p) (k := degreeBound14 r) (by omega) RelationIndex3.constraintPolynomial f
-    (weight_at_most_mono14 (by rw [mul_add, pp]; linarith only [opposite_step_neg_eq, e₁, k₁]) (mul_mem_weightAtMost hMAux (pow_mem_weight_le (mul_mem_weightAtMost hZSpan hLossEq) p)))
+    (weight_at_most_mono14 (by rw [mul_add, pp]; linarith only [hKLe, e₁, k₁]) (mul_mem_weightAtMost hBoundB (pow_mem_weight_le (mul_mem_weightAtMost hZSpan hLossEq) p)))
   rw [← mul_coeff_one2 hs hp] at s₀
   rw [← mul_coeff_zero2] at s₁
   have key := mul_witt_determinant_eq_sub_expansion hs hp (symbol p 2 (f.constraintVariable 2) ^ (e + 1))

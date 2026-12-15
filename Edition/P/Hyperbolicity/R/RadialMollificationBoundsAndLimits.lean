@@ -81,9 +81,9 @@ theorem mollify_comm_of_closedBall_subset {n : ℕ} {ρ : ComplexVec n → ℝ} 
     · simp [G, h']
     simp [G, Set.indicator_of_mem (hmem ζ ζ' h h')]
   have hint : Integrable (Function.uncurry G) (volume.prod volume) := by
-    have hRhoIntegrable := integrable_radial_mollifier hρ
+    have hRhoAux := integrable_radial_mollifier hρ
     have hc : Measurable ρ := hρ.1.continuous.measurable
-    refine Integrable.mono' ((hRhoIntegrable.mul_prod hRhoIntegrable).mul_const b) ?_ (Eventually.of_forall ?_)
+    refine Integrable.mono' ((hRhoAux.mul_prod hRhoAux).mul_const b) ?_ (Eventually.of_forall ?_)
     · have he : Function.uncurry G = fun p : ComplexVec n × ComplexVec n => ρ p.1 * (ρ p.2 * Ω.indicator w (y + s • p.1 + ε • p.2)) := by
         funext p
         exact hG p.1 p.2
@@ -127,20 +127,20 @@ theorem tendsto_mollify_of_continuousOn {n : ℕ} {ρ : ComplexVec n → ℝ} (h
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro η hη
   obtain ⟨δ₁, hδ₁, h₁⟩ := Metric.continuousAt_iff.mp hcont (η / 2) (half_pos hη)
-  refine ⟨min δ δ₁, lt_min hδ hδ₁, fun ε hε hCoeffDvd => ?_⟩
+  refine ⟨min δ δ₁, lt_min hδ hδ₁, fun ε hε hEpsLt => ?_⟩
   have hε0 : 0 < ε := hε
-  have hEpsLtMin : ε < min δ δ₁ := by simpa [Real.dist_eq, abs_of_pos hε0] using hCoeffDvd
+  have hEpsLtMin : ε < min δ δ₁ := by simpa [Real.dist_eq, abs_of_pos hε0] using hEpsLt
   have hint : Integrable (fun ζ => ρ ζ * f (z + ε • ζ)) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ (has_compact_support_of_mollifier hρ).mul_right
-    refine continuous_iff_continuousAt.mpr fun zetaZero => ?_
-    by_cases hζ : zetaZero ∈ tsupport ρ
-    · have hb : ‖zetaZero‖ < 1 := by simpa [mem_ball_zero_iff] using hρ.2.2.1 hζ
-      have hz : z + ε • zetaZero ∈ ball z δ :=
+    refine continuous_iff_continuousAt.mpr fun zeta => ?_
+    by_cases hζ : zeta ∈ tsupport ρ
+    · have hb : ‖zeta‖ < 1 := by simpa [mem_ball_zero_iff] using hρ.2.2.1 hζ
+      have hz : z + ε • zeta ∈ ball z δ :=
         ball_subset_ball (le_of_lt   (lt_of_lt_of_le hEpsLtMin (min_le_left _ _))) (add_smul_mem_ball hε0 hb)
       exact hρ.1.continuous.continuousAt.mul
-        ((hf.continuousAt (isOpen_ball.mem_nhds hz)).comp (f := fun ζ => z + ε • ζ) (x := zetaZero)
+        ((hf.continuousAt (isOpen_ball.mem_nhds hz)).comp (f := fun ζ => z + ε • ζ) (x := zeta)
           (by fun_prop))
-    · have h0 : ρ =ᶠ[𝓝 zetaZero] 0 := notMem_tsupport_iff_eventuallyEq.mp hζ
+    · have h0 : ρ =ᶠ[𝓝 zeta] 0 := notMem_tsupport_iff_eventuallyEq.mp hζ
       refine (continuousAt_const (y := (0 : ℝ))).congr (h0.mono fun x hx => ?_)
       simp only [Pi.zero_apply] at hx
       simp [hx]

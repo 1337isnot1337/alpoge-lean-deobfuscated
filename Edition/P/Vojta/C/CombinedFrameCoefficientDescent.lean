@@ -370,12 +370,12 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : BaseChangeCompatibility3) 
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   intro hT
   apply hP
-  choose scaleK auxCoeff2 hImageEq9 using fun l' : σ ⊕ Fin r => hSpan fun s =>
+  choose productPowerCoeffMatrix auxCoeff2 hImageEq9 using fun l' : σ ⊕ Fin r => hSpan fun s =>
     (if (Sum.inl s : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inl s)).coeff 0
   let blockMap : Fin r' ⊕ Fin r → σ ⊕ Fin r → Ω := fun a l' => Sum.elim (fun a => auxCoeff2 l' a)
     (fun k => (if (Sum.inr k : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inr k)).coeff 0 -
-      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff2 l' a - ∑ k', A (.inr k) k' * scaleK l' k') a
-  let b : κ → σ ⊕ Fin r → Ω := fun k l' => scaleK l' k
+      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff2 l' a - ∑ k', A (.inr k) k' * productPowerCoeffMatrix l' k') a
+  let b : κ → σ ⊕ Fin r → Ω := fun k l' => productPowerCoeffMatrix l' k
   have hDeltaEqSum : ∀ l l', (if l = l' then (1 : Ω) else 0) = ∑ a, adaptedMatrix x ν l a * blockMap a l' +
       ∑ k, algebraMap Ω Ω ((x l).coeff 0 * A l k) * b k l' := by
     intro l l'
@@ -386,8 +386,8 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : BaseChangeCompatibility3) 
         reduceCtorEq, ite_false, zero_mul, Finset.sum_const_zero, add_zero,
         Algebra.algebraMap_self, RingHom.id_apply]
       have e1 : ∑ a, (x (.inl s)).coeff 0 * (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a +
-          ∑ k, (x (.inl s)).coeff 0 * A (.inl s) k * scaleK l' k = (x (.inl s)).coeff 0 *
-          (∑ k, A (.inl s) k * scaleK l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a) := by
+          ∑ k, (x (.inl s)).coeff 0 * A (.inl s) k * productPowerCoeffMatrix l' k = (x (.inl s)).coeff 0 *
+          (∑ k, A (.inl s) k * productPowerCoeffMatrix l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a) := by
         simp only [mul_add, Finset.mul_sum, mul_assoc]
         ring
       rw [e1, ← h]

@@ -48,50 +48,50 @@ theorem linear_expansion_pad {R : Type*} [CommRing R] [IsDomain R] (u v : R) (hu
         Polynomial.C (if j ≤ n then c j else 0) * (Polynomial.C u * Polynomial.X + Polynomial.C v) ^ j := by
   classical
   set om : Polynomial R := Polynomial.C u * Polynomial.X + Polynomial.C v with hom
-  have hDegreeOne : om.natDegree ≤ 1 := by
+  have hOmDegreeLe : om.natDegree ≤ 1 := by
     first
       | exact Polynomial.natDegree_linear_le
       | (rw [hom]; compute_degree)
-  have hCoeff12 : om.coeff 1 = u := by simp [hom]
-  have hLow4 : ∀ j l : ℕ, j < l → (om ^ j).coeff l = 0 := by
+  have hOmCoeffOne : om.coeff 1 = u := by simp [hom]
+  have hPowCoeffZero : ∀ j l : ℕ, j < l → (om ^ j).coeff l = 0 := by
     intro j l hjl
     apply Polynomial.coeff_eq_zero_of_natDegree_lt
     have h1 : (om ^ j).natDegree ≤ j * om.natDegree := Polynomial.natDegree_pow_le
-    have h2 : j * om.natDegree ≤ j := by simpa using Nat.mul_le_mul_left j hDegreeOne
+    have h2 : j * om.natDegree ≤ j := by simpa using Nat.mul_le_mul_left j hOmDegreeLe
     omega
   have hdiag : ∀ j : ℕ, (om ^ j).coeff j = u ^ j := by
     intro j
-    have := Polynomial.coeff_pow_of_natDegree_le (m := j) hDegreeOne
-    simpa [hCoeff12] using this
-  have hZeroTerm : ∀ j, T < j → j ≤ n → c j = 0 := by
+    have := Polynomial.coeff_pow_of_natDegree_le (m := j) hOmDegreeLe
+    simpa [hOmCoeffOne] using this
+  have hCoeffAboveTZero : ∀ j, T < j → j ≤ n → c j = 0 := by
     by_contra hNonzero
     push_neg at hNonzero
     let S := (Finset.range (n + 1)).filter (fun j => T < j ∧ c j ≠ 0)
     have hS : S.Nonempty := by
       obtain ⟨j, h1, h2, h3⟩ := hNonzero
       exact ⟨j, Finset.mem_filter.2 ⟨Finset.mem_range.2 (by omega), h1, h3⟩⟩
-    have hIndexJ := Finset.mem_filter.1 (S.max'_mem hS)
+    have hMaxFilter := Finset.mem_filter.1 (S.max'_mem hS)
     have hmax : ∀ j ∈ S, j ≤ S.max' hS := fun j hj => S.le_max' j hj
     have hc0 : (∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * om ^ j).coeff (S.max' hS) =
         c (S.max' hS) * u ^ (S.max' hS) := by
       rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single (S.max' hS)]
       · rw [Polynomial.coeff_C_mul, hdiag]
-      · intro j hj hjMemJ
+      · intro j hj hJNeMax
         rw [Polynomial.coeff_C_mul]
-        rcases lt_or_gt_of_ne hjMemJ with hlt | hgt
-        · rw [hLow4 j _ hlt, mul_zero]
+        rcases lt_or_gt_of_ne hJNeMax with hlt | hgt
+        · rw [hPowCoeffZero j _ hlt, mul_zero]
         · have hcj : c j = 0 := by
             by_contra hcj
-            have hjS : j ∈ S := Finset.mem_filter.2 ⟨hj, by omega, hcj⟩
-            have := hmax j hjS
+            have hJMemS : j ∈ S := Finset.mem_filter.2 ⟨hj, by omega, hcj⟩
+            have := hmax j hJMemS
             omega
           rw [hcj, zero_mul]
-      · intro hNotConstant
-        exact absurd hIndexJ.1 hNotConstant
+      · intro hNotMem
+        exact absurd hMaxFilter.1 hNotMem
     have hc1 : (∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * om ^ j).coeff (S.max' hS) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hIndexWeightEq hIndexJ.2.1)
+      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hIndexWeightEq hMaxFilter.2.1)
     rw [hc0] at hc1
-    exact mul_ne_zero hIndexJ.2.2 (pow_ne_zero _ hu) hc1
+    exact mul_ne_zero hMaxFilter.2.2 (pow_ne_zero _ hu) hc1
   have e1 : ∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * om ^ j =
       ∑ j ∈ Finset.range (n + 1), Polynomial.C (if j ≤ n then c j else 0) * om ^ j := by
     refine Finset.sum_congr rfl fun j hj => ?_
@@ -105,19 +105,18 @@ theorem linear_expansion_pad {R : Type*} [CommRing R] [IsDomain R] (u v : R) (hu
     simp only [Finset.mem_range] at hj'
     have : ¬ j ≤ n := by omega
     simp [this]
-  have e3 : ∀ N, T ≤ N → ∑ j ∈ Finset.range (T + 1), Polynomial.C (if j ≤ n then c j else 0) * om ^ j =
+  have hSumExtend : ∀ N, T ≤ N → ∑ j ∈ Finset.range (T + 1), Polynomial.C (if j ≤ n then c j else 0) * om ^ j =
       ∑ j ∈ Finset.range (N + 1), Polynomial.C (if j ≤ n then c j else 0) * om ^ j := by
     intro N hN
     refine Finset.sum_subset (fun x hx => by simp only [Finset.mem_range] at hx ⊢; omega) ?_
     intro j _ hj'
     simp only [Finset.mem_range] at hj'
     by_cases hjn : j ≤ n
-    · simp [hjn, hZeroTerm j (by omega) hjn]
+    · simp [hjn, hCoeffAboveTZero j (by omega) hjn]
     · simp [hjn]
-  rw [e1, e2 (max n T) (le_max_left _ _), e3 (max n T) (le_max_right _ _)]
+  rw [e1, e2 (max n T) (le_max_left _ _), hSumExtend (max n T) (le_max_right _ _)]
 
-theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeStep) (hReduction29 :
-    TwistedDerivativeLaws) : TwistedDeterminantDivisibility := by
+theorem wronskian_divisible_by_power (hDerivStep : DivisibleExpansionDerivativeStep) (hTwistedLaws : TwistedDerivativeLaws) : TwistedDeterminantDivisibility := by
   classical
   intro p _ a b T r m h om Q hom hQ hind hm
   haveI : DecompositionMonoid (BivariatePolynomial p) := by
@@ -129,23 +128,21 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
   by_cases hu0 : u = 0
   · have hh : IsUnit h := hu (hu0 ▸ dvd_zero h) dvd_rfl
     exact (hh.pow m).dvd
-  have hAction4 : ∀ k : ℕ, HasDivisibleExpansion p a b h (Polynomial.C u * Polynomial.X + Polynomial.C v)
-      (r - k) ((twistedDerivative p b)^[k] Q) ∧
+  have hIterateSpec : ∀ k : ℕ, HasDivisibleExpansion p a b h (Polynomial.C u * Polynomial.X + Polynomial.C v) (r - k) ((twistedDerivative p b)^[k] Q) ∧
       ((twistedDerivative p b)^[k] Q).natDegree ≤ T := by
     intro k
     induction k with
     | zero => exact ⟨by simpa using hind, by simpa using hQ⟩
     | succ k ih =>
-      rw [show (twistedDerivative p b)^[k + 1] Q = twistedDerivative p b ((twistedDerivative p b)^[k]
-          Q) from Function.iterate_succ_apply' _ _ _,
+      rw [show (twistedDerivative p b)^[k + 1] Q = twistedDerivative p b ((twistedDerivative p b)^[k] Q) from Function.iterate_succ_apply' _ _ _,
         show r - (k + 1) = r - k - 1 by omega]
-      exact ⟨hInput16 p a b (r - k) h _ _ hom ih.1, ((hReduction29 p a b 0 ((twistedDerivative p b)^[k] Q) 0).2.1).trans ih.2⟩
+      exact ⟨hDerivStep p a b (r - k) h _ _ hom ih.1, ((hTwistedLaws p a b 0 ((twistedDerivative p b)^[k] Q) 0).2.1).trans ih.2⟩
   have hrep : ∀ k : Fin (T + 1), ∃ (s : BivariatePolynomial p) (c : ℕ → BivariatePolynomial p), IsRelPrime s h ∧
       (∀ j, h ^ (r - (k : ℕ) - p * j) ∣ c j) ∧
       Polynomial.C s * (twistedDerivative p b)^[(k : ℕ)] Q = ∑ j ∈ Finset.range (T + 1),
         Polynomial.C (c j) * (Polynomial.C u * Polynomial.X + Polynomial.C v) ^ j := by
     intro k
-    obtain ⟨hI, hd⟩ := hAction4 k
+    obtain ⟨hI, hd⟩ := hIterateSpec k
     obtain ⟨s, w', n, c, -, hs, hc, heq⟩ := hI
     refine ⟨s, fun j => if j ≤ n then c j else 0, hs, fun j => ?_, ?_⟩
     · by_cases hjn : j ≤ n
@@ -155,7 +152,7 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
       exact linear_expansion_pad u v hu0 c n T
         (by rw [← heq]; exact (Polynomial.natDegree_C_mul_le _ _).trans hd)
   choose s c hs hc heq using hrep
-  have hMapEq2 : Matrix.diagonal s * twistedDerivativeCoeffMatrix p b T Q =
+  have hMatrixFactorization : Matrix.diagonal s * twistedDerivativeCoeffMatrix p b T Q =
       (Matrix.of fun k j : Fin (T + 1) => c k j) *
         (Matrix.of fun j l : Fin (T + 1) =>
           ((Polynomial.C u * Polynomial.X + Polynomial.C v) ^ (j : ℕ)).coeff l) := by
@@ -169,16 +166,16 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
     try simp only at hF
     rw [← hF]
     simp only [Polynomial.coeff_C_mul]
-  have hDetAux4 : (∏ k, s k) * (twistedDerivativeCoeffMatrix p b T Q).det =
+  have hDetFactorization : (∏ k, s k) * (twistedDerivativeCoeffMatrix p b T Q).det =
       (Matrix.of fun k j : Fin (T + 1) => c k j).det *
         (Matrix.of fun j l : Fin (T + 1) =>
           ((Polynomial.C u * Polynomial.X + Polynomial.C v) ^ (j : ℕ)).coeff l).det := by
-    rw [← Matrix.det_diagonal, ← Matrix.det_mul, hMapEq2, Matrix.det_mul]
+    rw [← Matrix.det_diagonal, ← Matrix.det_mul, hMatrixFactorization, Matrix.det_mul]
   have hSumFin : ∑ i : Fin (T + 1), (i : ℕ) = T * (T + 1) / 2 := by
     have hF := Fin.sum_univ_eq_sum_range (fun i => i) (T + 1)
     try simp only at hF
     rw [hF, Finset.sum_range_id, Nat.add_sub_cancel, Nat.mul_comm]
-  have hSumEq24 : ∑ i : Fin (T + 1), (r - p * (i : ℕ)) = ∑ j ∈ Finset.range (T + 1), (r - p * j) := by
+  have hFinSumEqRange : ∑ i : Fin (T + 1), (r - p * (i : ℕ)) = ∑ j ∈ Finset.range (T + 1), (r - p * j) := by
     have hF := Fin.sum_univ_eq_sum_range (fun j => r - p * j) (T + 1)
     try simp only at hF
     exact hF
@@ -186,7 +183,7 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
     intro σ
     have e1 : ∑ i : Fin (T + 1), ((σ i : Fin (T + 1)) : ℕ) = ∑ i : Fin (T + 1), (i : ℕ) :=
       Equiv.sum_comp σ (fun i => (i : ℕ))
-    have hEstimate12 : ∑ i : Fin (T + 1), (r - p * (i : ℕ)) ≤
+    have hSumLePermuted : ∑ i : Fin (T + 1), (r - p * (i : ℕ)) ≤
         ∑ i, (r - ((σ i : Fin (T + 1)) : ℕ) - p * (i : ℕ)) + ∑ i : Fin (T + 1), ((σ i : Fin (T + 1)) : ℕ) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun i _ => ?_
@@ -202,7 +199,7 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
     rw [← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_dvd_prod_of_dvd _ _ fun i _ => by simpa using hc (σ i) i
   have h1 : h ^ m ∣ (∏ k, s k) * (twistedDerivativeCoeffMatrix p b T Q).det := by
-    rw [hDetAux4]
+    rw [hDetFactorization]
     exact hC.mul_right _
   exact pow_dvd_of_isRelPrime_prod_mul m s Finset.univ (fun k _ => hs k) h1
 

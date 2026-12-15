@@ -48,9 +48,9 @@ private lemma absNorm_eq_prime_pow {v : HeightOneSpectrum (𝓞 F)} {l : ℕ} (h
     rw [← absNorm_span_natCast3]
     exact map_dvd Ideal.absNorm (Ideal.dvd_span_singleton.mpr hlv)
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hl).mp hdvd
-  refine ⟨k, Nat.pos_of_ne_zero fun hkReal => ?_, hk⟩
+  refine ⟨k, Nat.pos_of_ne_zero fun hk0 => ?_, hk⟩
   have h1 := NumberField.HeightOneSpectrum.one_lt_absNorm v
-  rw [hk, hkReal, pow_zero] at h1
+  rw [hk, hk0, pow_zero] at h1
   exact lt_irrefl _ h1
 
 theorem sum_log_primes_le_radical (x : F) (P : Finset ℕ)
@@ -59,34 +59,34 @@ theorem sum_log_primes_le_radical (x : F) (P : Finset ℕ)
   rcases P.eq_empty_or_nonempty with rfl | ⟨l₀, hl₀⟩
   · simpa using mul_nonneg (Nat.cast_nonneg (finrank ℚ F)) (logDenominatorRadical_nonneg x)
   have : Nonempty (HeightOneSpectrum (𝓞 F)) := ⟨(hP l₀ hl₀).2.choose⟩
-  choose! V hNotSupp hSubset28 using fun l hl => (hP l hl).2
+  choose! V hPrimePowerNorm hSubset28 using fun l hl => (hP l hl).2
   have hfin := HeightOneSpectrum.Support.finite (R := 𝓞 F) x
   have hd : (finrank ℚ F : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'
-  have hMemRadical : (finrank ℚ F : ℝ) * logDenominatorRadical x =
+  have hHeightSum : (finrank ℚ F : ℝ) * logDenominatorRadical x =
       ∑ v ∈ hfin.toFinset, log (Ideal.absNorm v.asIdeal : ℝ) := by
     rw [logDenominatorRadical, mul_div_cancel₀ _ hd]
     exact finsum_mem_eq_finite_toFinset_sum _ hfin
-  rw [hMemRadical]
+  rw [hHeightSum]
   have hinj : Set.InjOn V P := by
     intro l hl l' hl' h
-    obtain ⟨k, hk, hkv⟩ := absNorm_eq_prime_pow (hP l hl).1 (hNotSupp l hl)
-    obtain ⟨k', -, hNormPow2⟩ := absNorm_eq_prime_pow (hP l' hl').1 (hNotSupp l' hl')
+    obtain ⟨k, hk, hkv⟩ := absNorm_eq_prime_pow (hP l hl).1 (hPrimePowerNorm l hl)
+    obtain ⟨k', -, hNormPow2⟩ := absNorm_eq_prime_pow (hP l' hl').1 (hPrimePowerNorm l' hl')
     rw [h, hNormPow2] at hkv
     have hdvd : l ∣ l' ^ k' := hkv ▸ dvd_pow_self l hk.ne'
     exact (Nat.prime_dvd_prime_iff_eq (hP l hl).1 (hP l' hl').1).mp
       ((hP l hl).1.dvd_of_dvd_pow hdvd)
   calc ∑ l ∈ P, log (l : ℝ) ≤ ∑ l ∈ P, log (Ideal.absNorm (V l).asIdeal : ℝ) := by
         refine Finset.sum_le_sum fun l hl => ?_
-        obtain ⟨k, hk, hkv⟩ := absNorm_eq_prime_pow (hP l hl).1 (hNotSupp l hl)
+        obtain ⟨k, hk, hkv⟩ := absNorm_eq_prime_pow (hP l hl).1 (hPrimePowerNorm l hl)
         refine Real.log_le_log (by exact_mod_cast (hP l hl).1.pos) ?_
         rw [hkv]
         exact_mod_cast Nat.le_self_pow hk.ne' l
     _ = ∑ v ∈ P.image V, log (Ideal.absNorm v.asIdeal : ℝ) := by
         rw [Finset.sum_image hinj]
     _ ≤ ∑ v ∈ hfin.toFinset, log (Ideal.absNorm v.asIdeal : ℝ) := by
-        refine Finset.sum_le_sum_of_subset_of_nonneg (fun v hWitness => ?_) fun v _ _ =>
+        refine Finset.sum_le_sum_of_subset_of_nonneg (fun v hv => ?_) fun v _ _ =>
           log_abs_norm_nonneg4 v
-        obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hWitness
+        obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hv
         exact hfin.mem_toFinset.2 (hSubset28 l hl)
 
 private lemma order_nonneg_iff_valuation_le_one {L : Type} [Field L] [NumberField L] {w : HeightOneSpectrum (𝓞 L)}
@@ -106,13 +106,13 @@ theorem order_nonneg_of_integral_at_prime {L : Type} [Field L] [NumberField L] (
       isPrime := inferInstance
       ne_bot := Ideal.under_ne_bot (𝓞 F) w.ne_bot }
   have : w.asIdeal.LiesOver v.asIdeal := ⟨rfl⟩
-  have hLogAux : (l : 𝓞 L) ∈ w.asIdeal := by
+  have hlMem : (l : 𝓞 L) ∈ w.asIdeal := by
     rw [← HeightOneSpectrum.valuation_lt_one_iff_mem (K := L)]
     exact_mod_cast hw
   have hlv : (l : 𝓞 F) ∈ v.asIdeal := by
     show (l : 𝓞 F) ∈ Ideal.comap (algebraMap (𝓞 F) (𝓞 L)) w.asIdeal
     rw [Ideal.mem_comap, map_natCast]
-    exact hLogAux
+    exact hlMem
   rw [order_nonneg_iff_valuation_le_one, show a x = algebraMap F L x from rfl,
     ← HeightOneSpectrum.valuation_liesOver L v w x]
   exact pow_le_one' (h v hlv) _

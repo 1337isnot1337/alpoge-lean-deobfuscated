@@ -34,8 +34,8 @@ private def uniformPowerExponent (d boundVal c' : ℕ) : ℕ :=
 private def uniformPowerBound (d m boundVal c' : ℕ) : ℕ :=
   (10 + boundVal + c' + m) ^ uniformPowerExponent d boundVal c' + uniformPowerExponent d boundVal c'
 
-private lemma final_constant_le_combined {d m boundVal c' D : ℕ} {κ C' : ℝ} (hD : 1 ≤ D) (hKappaLe : 1 ≤ κ)
-    (hκ : κ ≤ boundVal * (D : ℝ) ^ boundVal) (hOneLe2 : 1 ≤ C') (hC : C' ≤ c' * (D : ℝ) ^ c') :
+private lemma final_constant_le_combined {d m boundVal c' D : ℕ} {κ C' : ℝ} (hD : 1 ≤ D) (hKappaGe : 1 ≤ κ)
+    (hκ : κ ≤ boundVal * (D : ℝ) ^ boundVal) (hConstGe3 : 1 ≤ C') (hC : C' ≤ c' * (D : ℝ) ^ c') :
     (2 ^ d * D : ℝ) * (1 + m * C' * ((2 + 8 * (⌈8 * κ⌉₊ ^ d : ℕ) * κ) * C')) ≤
         (uniformPowerBound d m boundVal c' : ℕ) * (D : ℝ) ^ uniformPowerBound d m boundVal c' ∧
       (2 ^ d * D : ℝ) * (c' * (D : ℝ) ^ c') ≤
@@ -56,18 +56,18 @@ private lemma final_constant_le_combined {d m boundVal c' D : ℕ} {κ C' : ℝ}
   have hCardFun2 : (boundVal : ℝ) ≤ y := by linarith [(c' : ℕ).cast_nonneg (α := ℝ), m.cast_nonneg (α := ℝ)]
   have hc' : (c' : ℝ) ≤ y := by linarith [boundVal.cast_nonneg (α := ℝ), m.cast_nonneg (α := ℝ)]
   have hm : (m : ℝ) ≤ y := by linarith [boundVal.cast_nonneg (α := ℝ), c'.cast_nonneg (α := ℝ)]
-  have hyLower : 10 ≤ y := by linarith [boundVal.cast_nonneg (α := ℝ), c'.cast_nonneg (α := ℝ)]
+  have hTenLeY : 10 ≤ y := by linarith [boundVal.cast_nonneg (α := ℝ), c'.cast_nonneg (α := ℝ)]
   have hy : 1 ≤ y := by linarith
   have hxy : x ≤ y := by
     have : 1 * x ≤ t * x := by gcongr; push_cast [t]; linarith
     linarith
-  have hKappaTower : κ ≤ y ^ a := hκ.trans (mul_pow_le_pow2 hCardFun2 (by linarith) hxy hy (by omega))
-  have hCLe12 : C' ≤ y ^ a := hC.trans (mul_pow_le_pow2 hc' (by linarith) hxy hy (by omega))
+  have hKappaLe2 : κ ≤ y ^ a := hκ.trans (mul_pow_le_pow2 hCardFun2 (by linarith) hxy hy (by omega))
+  have hCLe : C' ≤ y ^ a := hC.trans (mul_pow_le_pow2 hc' (by linarith) hxy hy (by omega))
   set Q : ℕ := ⌈8 * κ⌉₊ ^ d
-  have hQLower : (1 : ℝ) ≤ Q := by
+  have hOneLeQ : (1 : ℝ) ≤ Q := by
     have : 0 < ⌈8 * κ⌉₊ := Nat.lt_ceil.mpr (by push_cast; linarith)
     exact_mod_cast Nat.one_le_pow _ _ this
-  have hQLe8 : (Q : ℝ) ≤ y ^ ((a + 1) * d) := by
+  have hQLe : (Q : ℝ) ≤ y ^ ((a + 1) * d) := by
     have hceil : (⌈8 * κ⌉₊ : ℝ) ≤ y ^ (a + 1) :=
       calc (⌈8 * κ⌉₊ : ℝ) ≤ 9 * κ := by linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ 8 * κ)]
         _ ≤ y * y ^ a := by gcongr; linarith
@@ -83,9 +83,9 @@ private lemma final_constant_le_combined {d m boundVal c' D : ℕ} {κ C' : ℝ}
     calc (2 : ℝ) ^ d * x ≤ y ^ d * y := by gcongr; linarith
       _ = y ^ (d + 1) := by ring
   have hy1 : ∀ k : ℕ, (1 : ℝ) ≤ y ^ k := fun k => one_le_pow₀ hy
-  have hCNonneg : 0 ≤ C' := by linarith
-  have hWNeZero : 0 ≤ 2 + 8 * (Q : ℝ) * κ := by positivity
-  have hIneq := scaled_pow_le_poly2 t e hx
+  have hCPrimeNonneg : 0 ≤ C' := by linarith
+  have hCoeffNonneg : 0 ≤ 2 + 8 * (Q : ℝ) * κ := by positivity
+  have hScaledPow := scaled_pow_le_poly2 t e hx
   constructor
   · calc (2 : ℝ) ^ d * x * (1 + m * C' * ((2 + 8 * Q * κ) * C'))
         ≤ y ^ (d + 1) * (y ^ (2 * a + b + 1) + y ^ (2 * a + b + 1)) := by
@@ -95,29 +95,29 @@ private lemma final_constant_le_combined {d m boundVal c' D : ℕ} {κ C' : ℝ}
               _ = y ^ (2 * a + b + 1) := by ring
       _ ≤ y ^ (d + 1) * (y * y ^ (2 * a + b + 1)) := by rw [← two_mul]; gcongr; linarith
       _ = y ^ e := by ring
-      _ ≤ _ := hIneq
+      _ ≤ _ := hScaledPow
   · calc (2 : ℝ) ^ d * x * (c' * x ^ c') ≤ y ^ (d + 1) * y ^ a := by
           gcongr
           exact mul_pow_le_pow2 hc' (by linarith) hxy hy (by omega)
       _ = y ^ (d + 1 + a) := by ring
       _ ≤ y ^ e := pow_le_pow_right₀ hy (by omega)
-      _ ≤ _ := hIneq
+      _ ≤ _ := hScaledPow
 
 private lemma combined_constant_le_iterate {G : ℕ → ℕ} (hG : Good G) {i b d m boundVal c' : ℕ} (hd : d ≤ G^[i] b)
     (hm : m ≤ G^[i] b) (hCardFun2 : boundVal ≤ G^[i] b) (hc' : c' ≤ G^[i] b) : uniformPowerBound d m boundVal c' ≤ G^[i + 12] b := by
   have h1 : boundVal + c' ≤ G^[i + 1] b := hG.val_add_le hCardFun2 hc'
   have ha : boundVal + c' + 1 ≤ G^[i + 2] b := hG.add_one_le_iterate_succ h1
-  have hA7 : boundVal + c' + 1 + 1 ≤ G^[i + 3] b := hG.add_one_le_iterate_succ ha
-  have hBasicBound : d + 1 ≤ G^[i + 3] b := hG.up (hG.add_one_le_iterate_succ hd) (by omega)
-  have hb : (boundVal + c' + 1 + 1) * (d + 1) ≤ G^[i + 4] b := hG.val_prod_le_add hA7 hBasicBound
-  have hArith2 : 2 * (boundVal + c' + 1) ≤ G^[i + 3] b := hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) ha
-  have hda : d + 2 * (boundVal + c' + 1) ≤ G^[i + 4] b := hG.val_add_le (hG.up hd (by omega)) hArith2
-  have hDistBound4 : d + 2 * (boundVal + c' + 1) + (boundVal + c' + 1 + 1) * (d + 1) ≤ G^[i + 5] b := hG.val_add_le hda hb
+  have hCardLeIter : boundVal + c' + 1 + 1 ≤ G^[i + 3] b := hG.add_one_le_iterate_succ ha
+  have hdLe : d + 1 ≤ G^[i + 3] b := hG.up (hG.add_one_le_iterate_succ hd) (by omega)
+  have hb : (boundVal + c' + 1 + 1) * (d + 1) ≤ G^[i + 4] b := hG.val_prod_le_add hCardLeIter hdLe
+  have hTwiceLe : 2 * (boundVal + c' + 1) ≤ G^[i + 3] b := hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) ha
+  have hda : d + 2 * (boundVal + c' + 1) ≤ G^[i + 4] b := hG.val_add_le (hG.up hd (by omega)) hTwiceLe
+  have hSumLe : d + 2 * (boundVal + c' + 1) + (boundVal + c' + 1 + 1) * (d + 1) ≤ G^[i + 5] b := hG.val_add_le hda hb
   have he : uniformPowerExponent d boundVal c' ≤ G^[i + 6] b :=
-    hG.val_add_le hDistBound4 (hG.le_iterate_add_two_of_le_thousand2 (i := i + 3) (by norm_num))
-  have htLower : 10 + boundVal ≤ G^[i + 3] b := hG.val_add_le (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hCardFun2 (by omega))
-  have hSq : 10 + boundVal + c' ≤ G^[i + 4] b := hG.val_add_le htLower (hG.up hc' (by omega))
-  have ht : 10 + boundVal + c' + m ≤ G^[i + 5] b := hG.val_add_le hSq (hG.up hm (by omega))
+    hG.val_add_le hSumLe (hG.le_iterate_add_two_of_le_thousand2 (i := i + 3) (by norm_num))
+  have hTenLe : 10 + boundVal ≤ G^[i + 3] b := hG.val_add_le (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hCardFun2 (by omega))
+  have hTenCLe : 10 + boundVal + c' ≤ G^[i + 4] b := hG.val_add_le hTenLe (hG.up hc' (by omega))
+  have ht : 10 + boundVal + c' + m ≤ G^[i + 5] b := hG.val_add_le hTenCLe (hG.up hm (by omega))
   have hp : (10 + boundVal + c' + m) ^ uniformPowerExponent d boundVal c' ≤ G^[i + 7] b := hG.twice_pow_le (hG.up ht (by omega)) he
   exact hG.up (hG.val_add_le hp (hG.up he (by omega))) (by omega)
 

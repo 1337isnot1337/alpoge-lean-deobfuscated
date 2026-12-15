@@ -324,7 +324,7 @@ private theorem normalization_space_decomposition {U : Submodule K (MvPolynomial
   rw [hc]
   exact ⟨key.2, u, hu, by rw [LinearMap.restrictScalars_apply, ← key.1]⟩
 
-theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : PolynomialTranscendenceBound)
+theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (transcendenceBound : PolynomialTranscendenceBound)
     (hnorm : ProjectionPreservingNormalization) (U : Submodule K (MvPolynomial φ L)) (hU : U.FG) (a : φ → ℕ)
     (ha : ∀ v, a v ≠ 0) :
     ∃ f₀ ∈ U, ∃ (h : φ → MvPolynomial φ L) (s : ℕ), (∀ v, h v ∈ U) ∧
@@ -355,13 +355,13 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : Poly
   have hSubmoduleFG : (normalizationSpace U a).FG := (Submodule.fg_span (Set.finite_range _)).sup (hU.map _)
   obtain ⟨V', s, hVSub, hNormControl, hScaleBound, hRadPowGeOne⟩ :=
       hnorm K L (Polynomial (MvPolynomial φ L)) (MvPolynomial φ L)
-    (Fintype.card φ + 1) (normalizationSpace U a) π (hOneLe L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
+    (Fintype.card φ + 1) (normalizationSpace U a) π (transcendenceBound L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
   have hq : ∀ v, ∃ q ∈ V', π q = X v ^ a v := fun v => by
     have : X v ^ a v ∈ V'.map π := by rw [hScaleBound, hMapEqSpan]; exact Submodule.subset_span ⟨v, rfl⟩
     exact Submodule.mem_map.mp this
-  choose q hqMem hLeast using hq
+  choose q hVMem13 hLeast using hq
   have hh : ∀ v, ∃ u ∈ U, q v = Polynomial.C (X v ^ a v) + Polynomial.monomial 1 u := fun v => by
-    obtain ⟨-, u, hu, heq⟩ := normalization_space_decomposition (hVSub (hqMem v))
+    obtain ⟨-, u, hu, heq⟩ := normalization_space_decomposition (hVSub (hVMem13 v))
     refine ⟨u, hu, ?_⟩
     rw [← hLeast v, hπ]
     exact heq
@@ -387,7 +387,7 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : Poly
       rw [← hMapEqSpan, ← hScaleBound]; exact Submodule.mem_map_of_mem hy
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hyS
     have hr : y - ∑ v, c v • q v ∈ V' :=
-        V'.sub_mem hy (V'.sum_mem fun v _ => V'.smul_mem _ (hqMem v))
+        V'.sub_mem hy (V'.sum_mem fun v _ => V'.smul_mem _ (hVMem13 v))
     have hrk : (⟨_, hr⟩ : V') ∈ LinearMap.ker (π.domRestrict V') := by
       rw [LinearMap.mem_ker]
       change π (y - ∑ v, c v • q v) = 0

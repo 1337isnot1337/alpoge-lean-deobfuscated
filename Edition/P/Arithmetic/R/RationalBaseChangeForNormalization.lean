@@ -74,11 +74,11 @@ theorem algebraic_gen_of_integral_adjoin {K σ : Type} [Field K] [CharZero K] {u
   exact hx.isAlgebraic
 
 theorem alg_of_size_one_parameter {τ K : Type} [CommRing K] (y : τ → K) (i : τ) : AlgOfSize2 1 y (y i) := by
-  have hNonzero : (X none : MvPolynomial (Option τ) ℤ) ≠ X (some i) := fun h => by
+  have hXNe : (X none : MvPolynomial (Option τ) ℤ) ≠ X (some i) := fun h => by
     have := X_injective (σ := Option τ) (R := ℤ) h
     simp at this
   unfold AlgOfSize2 Exceptional2 Bounded2
-  refine ⟨X none - X (some i), sub_ne_zero.mpr hNonzero, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨X none - X (some i), sub_ne_zero.mpr hXNe, ⟨?_, ?_⟩, ?_⟩
   · exact (totalDegree_sub _ _).trans (by simp [totalDegree_X])
   · refine (sum_nat_abs_coeff_sub_le4 _ _).trans ?_
     simp [support_X]
@@ -86,17 +86,17 @@ theorem alg_of_size_one_parameter {τ K : Type} [CommRing K] (y : τ → K) (i :
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hH, hb, hWitness⟩ := hx
-  exact ⟨H, hH, (polynomial_bound_properties2 (Option τ) (Option τ) g g' H H).1 h hb, hWitness⟩
+  obtain ⟨H, hH, hb, hRel⟩ := hx
+  exact ⟨H, hH, (polynomial_bound_properties2 (Option τ) (Option τ) g g' H H).1 h hb, hRel⟩
 
 theorem bounded_linear_form {ι : Type} [Fintype ι] (c : ι → ℤ) (s : ℕ) (hc : ∀ i, (c i).natAbs ≤ 2 ^ s) :
     Bounded2 (s + 1 + Fintype.card ι) (∑ i, C (c i) * X i : MvPolynomial ι ℤ) := by
-  have hPointwise :
+  have hBounded :
       ∀ i ∈ (Finset.univ : Finset ι), Bounded2 (s + 1) (C (c i) * X i : MvPolynomial ι ℤ) := by
     intro i _
     have L := polynomial_bound_properties2 ι ι s 1 (C (c i)) (X i)
     exact L.2.2.2.2.2.2.1 (L.2.2.2.1 (c i) (hc i)) (L.2.2.1 i)
-  have := ((polynomial_bound_properties2 ι ι (s + 1) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 Finset.univ _ hPointwise).1
+  have := ((polynomial_bound_properties2 ι ι (s + 1) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 Finset.univ _ hBounded).1
   simpa [Finset.card_univ] using this
 
 end ArithmeticCore.Specialization12

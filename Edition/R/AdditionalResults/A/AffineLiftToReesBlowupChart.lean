@@ -55,11 +55,11 @@ theorem exists_rees_eval_preimage (I : Ideal R) (φ : R →+* S) (s : S)
     exists_mul_pow_of_mem_ideal_pow I φ s hI i ((p : Polynomial R).coeff i) (hmem i)
   choose c hc using key
   refine ⟨∑ i ∈ Finset.range ((p : Polynomial R).natDegree + 1), c i, ?_⟩
-  have hESpec3 : evalAtInvSelf φ s (p : Polynomial R) =
+  have hEvalEq : evalAtInvSelf φ s (p : Polynomial R) =
       Polynomial.eval₂
         (((algebraMap S (Localization.Away s)) : S →+* Localization.Away s).comp φ)
         (Localization.Away.invSelf s) (p : Polynomial R) := rfl
-  rw [map_sum, hESpec3, Polynomial.eval₂_eq_sum_range]
+  rw [map_sum, hEvalEq, Polynomial.eval₂_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [RingHom.comp_apply, hc i, map_mul, map_pow, mul_assoc, ← mul_pow,
     algebra_map_mul_inv_self s, one_pow, mul_one]
@@ -209,7 +209,7 @@ private theorem rees_eval_generator_powers_is_unit {B : Type u} [CommRing B] (J 
   rw [hy, map_pow, rees_eval_generator_eq_one J φ (φ (a : B)) hgen hnzd a rfl, one_pow]
   exact isUnit_one
 
-private def chartLift3 {B : Type u} [CommRing B] (J : Ideal B)
+private def reesChartLift {B : Type u} [CommRing B] (J : Ideal B)
     {T : Type v} [CommRing T] (φ : B →+* T) (a : ↥J)
     (hgen : Ideal.map φ J = Ideal.span {φ (a : B)})
     (hnzd : φ (a : B) ∈ nonZeroDivisors T) :
@@ -219,11 +219,11 @@ private def chartLift3 {B : Type u} [CommRing B] (J : Ideal B)
       (g := reesEvalHom J φ (φ (a : B)) hgen hnzd) (rees_eval_generator_powers_is_unit J φ a hgen hnzd))
     (homogeneousAwayToAway J a)
 
-private theorem chart_to_polynomial_base_map {B : Type u} [CommRing B] (J : Ideal B)
+private theorem rees_chart_lift_base_apply {B : Type u} [CommRing B] (J : Ideal B)
     {T : Type v} [CommRing T] (φ : B →+* T) (a : ↥J)
     (hgen : Ideal.map φ J = Ideal.span {φ (a : B)})
     (hnzd : φ (a : B) ∈ nonZeroDivisors T) (r : B) :
-    chartLift3 J φ a hgen hnzd (polynomialMap J a r) = φ r := by
+    reesChartLift J φ a hgen hnzd (polynomialMap J a r) = φ r := by
   have hcoe : ((algebraMap B ↥(reesAlgebra J) r : ↥(reesAlgebra J)) : Polynomial B)
       = Polynomial.C r := rfl
   have h1 : ((reesDegreeZeroEquiv J r : ↥(reesComponent J 0)) : ↥(reesAlgebra J))
@@ -234,12 +234,12 @@ private theorem chart_to_polynomial_base_map {B : Type u} [CommRing B] (J : Idea
         (HomogeneousLocalization.fromZeroRingHom (reesComponent J)
           (Submonoid.powers (reesGenerator J a)) (reesDegreeZeroEquiv J r))
       = Localization.mk ((reesDegreeZeroEquiv J r : ↥(reesComponent J 0)) : ↥(reesAlgebra J)) 1 := rfl
-  have hVal2 : HomogeneousLocalization.val (polynomialMap J a r)
+  have hValEq : HomogeneousLocalization.val (polynomialMap J a r)
       = algebraMap ↥(reesAlgebra J) (Localization.Away (reesGenerator J a))
           (algebraMap B ↥(reesAlgebra J) r) := by
     rw [chart_ring_map_apply, hz, h1, Localization.mk_one_eq_algebraMap]
-  unfold chartLift3
-  rw [RingHom.comp_apply, homogeneous_away_to_away_apply, hVal2, IsLocalization.lift_eq,
+  unfold reesChartLift
+  rw [RingHom.comp_apply, homogeneous_away_to_away_apply, hValEq, IsLocalization.lift_eq,
     rees_eval_hom_algebra_map]
 
 theorem exists_affine_lift_to_blowup_chart (I : Ideal R) {W : Scheme.{u}} [IsAffine W]
@@ -250,28 +250,28 @@ theorem exists_affine_lift_to_blowup_chart (I : Ideal R) {W : Scheme.{u}} [IsAff
       h ≫ ReesBlowup.structureMap3 I = g ∧
         Set.range h.base ⊆ Set.range (chartInclusion I a).base := by
   refine ⟨W.toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (chartLift3 I (specPullbackHom g) a hgen hnzd)) ≫
+      Spec.map (CommRingCat.ofHom (reesChartLift I (specPullbackHom g) a hgen hnzd)) ≫
         chartInclusion I a, ?_, ?_⟩
   · have h2 : chartInclusion I a ≫ ReesBlowup.structureMap3 I
         = Spec.map (CommRingCat.ofHom (polynomialMap I a)) := by
       rw [chart_inclusion_comp_structure_map, algebra_map_eq_chart_ring_map]
     have h3 : CommRingCat.ofHom (polynomialMap I a) ≫
-          CommRingCat.ofHom (chartLift3 I (specPullbackHom g) a hgen hnzd)
+          CommRingCat.ofHom (reesChartLift I (specPullbackHom g) a hgen hnzd)
         = CommRingCat.ofHom (specPullbackHom g) := by
       rw [← CommRingCat.ofHom_comp]
       exact congrArg CommRingCat.ofHom
-        (RingHom.ext fun r => chart_to_polynomial_base_map I (specPullbackHom g) a hgen hnzd r)
+        (RingHom.ext fun r => rees_chart_lift_base_apply I (specPullbackHom g) a hgen hnzd r)
     have nat : W.toSpecΓ ≫ Spec.map g.appTop = g ≫ (Spec (CommRingCat.of R)).toSpecΓ := by
       rw [Scheme.toSpecΓ_naturality]
-    have degree_blockSum_ge : (Spec (CommRingCat.of R)).toSpecΓ ≫
+    have hSpecId : (Spec (CommRingCat.of R)).toSpecΓ ≫
         Spec.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv = 𝟙 (Spec (CommRingCat.of R)) := by
       simp
     rw [Category.assoc, Category.assoc, h2, ← Spec.map_comp, h3, spec_pullback_hom_eq,
-      CommRingCat.ofHom_hom, Spec.map_comp, ← Category.assoc, nat, Category.assoc, degree_blockSum_ge,
+      CommRingCat.ofHom_hom, Spec.map_comp, ← Category.assoc, nat, Category.assoc, hSpecId,
       Category.comp_id]
   · rintro x ⟨w, rfl⟩
     exact ⟨(W.toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (chartLift3 I (specPullbackHom g) a hgen hnzd))).base w,
+      Spec.map (CommRingCat.ofHom (reesChartLift I (specPullbackHom g) a hgen hnzd))).base w,
       by simp⟩
 
 end Scheme

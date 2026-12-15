@@ -81,7 +81,7 @@ lemma expression_bound_det {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix
     (hA : ∀ i j, ExpressionBound z gen k n (A i j)) (hN : Fintype.card ι ≤ N) :
     ExpressionBound z gen k (N.factorial * (N * n + 3) + 1) A.det := by
   rw [Matrix.det_apply']
-  have hPointwise : ∀ σ ∈ (Finset.univ : Finset (Equiv.Perm ι)), ExpressionBound z gen k (N * n + 2)
+  have hPermTerm : ∀ σ ∈ (Finset.univ : Finset (Equiv.Perm ι)), ExpressionBound z gen k (N * n + 2)
       (((Equiv.Perm.sign σ : ℤ) : L) * ∏ i, A (σ i) i) := by
     intro σ _
     have hp := expression_bound_finset_prod Finset.univ (fun i => A (σ i) i) (fun i _ => hA (σ i) i)
@@ -89,17 +89,17 @@ lemma expression_bound_det {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
     · simpa [h] using hp
     · simpa [h] using hp.neg
-  have := expression_bound_finset_sum _ _ hPointwise
+  have := expression_bound_finset_sum _ _ hPermTerm
     (N := N.factorial) (by simpa [Fintype.card_perm] using Nat.factorial_le hN)
   exact this
 
 lemma ht_add_le2 {E : Type} [Field E] [NumberField E] (x y : E) :
     ht (x + y) ≤ ht x + ht y + Real.log 2 := by
   have hF : (0 : ℝ) < finrank ℚ E := by exact_mod_cast Module.finrank_pos
-  have slotDegree : ((totalWeight E : ℕ) : ℝ) = finrank ℚ E := by
+  have hWeightEq : ((totalWeight E : ℕ) : ℝ) = finrank ℚ E := by
     exact_mod_cast totalWeight_eq_finrank E
   have h := logHeight₁_add_le x y
-  rw [slotDegree] at h
+  rw [hWeightEq] at h
   unfold ht
   rw [div_le_iff₀ hF, add_mul, add_mul, div_mul_cancel₀ _ hF.ne', div_mul_cancel₀ _ hF.ne']
   linarith
@@ -151,41 +151,41 @@ lemma ExpressionBound.height2 [NumberField F] {K₀ : ℕ} {c : ℝ}
     push_cast
     nlinarith
   | @add k n m b b' h1 h2 ih1 ih2 =>
-    obtain ⟨m1, b1⟩ := ih1 hk
-    obtain ⟨rho_inv_mul_rho, b2⟩ := ih2 hk
-    have hm := add_mem m1 rho_inv_mul_rho
+    obtain ⟨m1, hLeftBound4⟩ := ih1 hk
+    obtain ⟨memRight, hRightBound2⟩ := ih2 hk
+    have hm := add_mem m1 memRight
     refine ⟨hm, ?_⟩
     have he : z.val (b + b') = z.val b + z.val b' := by
-      rw [val_eq_hom_of_mem3 hm, val_eq_hom_of_mem3 m1, val_eq_hom_of_mem3 rho_inv_mul_rho, ← map_add]
+      rw [val_eq_hom_of_mem3 hm, val_eq_hom_of_mem3 m1, val_eq_hom_of_mem3 memRight, ← map_add]
       rfl
     rw [he]
     have := ht_add_le2 (z.val b) (z.val b')
     push_cast
     nlinarith
   | @mul k n m b b' h1 h2 ih1 ih2 =>
-    obtain ⟨m1, b1⟩ := ih1 hk
-    obtain ⟨rho_inv_mul_rho, b2⟩ := ih2 hk
-    have hm := mul_mem m1 rho_inv_mul_rho
+    obtain ⟨m1, hLeftBound4⟩ := ih1 hk
+    obtain ⟨memRight, hRightBound2⟩ := ih2 hk
+    have hm := mul_mem m1 memRight
     refine ⟨hm, ?_⟩
     have he : z.val (b * b') = z.val b * z.val b' := by
-      rw [val_eq_hom_of_mem3 hm, val_eq_hom_of_mem3 m1, val_eq_hom_of_mem3 rho_inv_mul_rho, ← map_mul]
+      rw [val_eq_hom_of_mem3 hm, val_eq_hom_of_mem3 m1, val_eq_hom_of_mem3 memRight, ← map_mul]
       rfl
     rw [he]
     have := ht_mul_le2 (z.val b) (z.val b')
     push_cast
     nlinarith
   | @neg k n b h1 ih1 =>
-    obtain ⟨m1, b1⟩ := ih1 hk
+    obtain ⟨m1, hLeftBound4⟩ := ih1 hk
     have hm := neg_mem m1
     refine ⟨hm, ?_⟩
     have he : z.val (-b) = -z.val b := by
       rw [val_eq_hom_of_mem3 hm, val_eq_hom_of_mem3 m1, ← map_neg]
       rfl
     rw [he]
-    unfold ht at b1 ⊢
+    unfold ht at hLeftBound4 ⊢
     rwa [logHeight₁_neg]
   | @inv k n b h1 hWitness ih1 =>
-    obtain ⟨m1, b1⟩ := ih1 hk
+    obtain ⟨m1, hLeftBound4⟩ := ih1 hk
     have hm := hinv b m1 hWitness
     refine ⟨hm, ?_⟩
     have hb : b ≠ 0 := by
@@ -204,9 +204,9 @@ lemma ExpressionBound.height2 [NumberField F] {K₀ : ℕ} {c : ℝ}
     have := ht_nonneg4 (z.val b)
     push_cast
     nlinarith
-  | @mono k k' n n' b h1 hkBound5 hn1 ih1 =>
-    obtain ⟨m1, b1⟩ := ih1 (hkBound5.trans hk)
-    refine ⟨m1, b1.trans ?_⟩
+  | @mono k k' n n' b h1 hkLe22 hn1 ih1 =>
+    obtain ⟨m1, hLeftBound4⟩ := ih1 (hkLe22.trans hk)
+    refine ⟨m1, hLeftBound4.trans ?_⟩
     have : (n : ℝ) ≤ n' := by exact_mod_cast hn1
     nlinarith
 
@@ -245,7 +245,7 @@ lemma ExpressionBound.derivation [Algebra F L] (d : Derivation F L L)
     have : n ≤ n ^ 3 := Nat.le_self_pow (by norm_num) n
     rw [show (2 * n) ^ 3 = 8 * n ^ 3 by ring]
     omega
-  | mono h1 hkBound5 hn1 ih1 =>
+  | mono h1 hkLe22 hn1 ih1 =>
     exact ih1.mono (by omega) (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hn1 3))
 
 end ExpressionBound

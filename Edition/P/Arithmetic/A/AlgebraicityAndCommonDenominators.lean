@@ -33,31 +33,31 @@ theorem coe_prepend_selected_generators (hT : ∀ i ∈ T, i < N) {i : ℕ} (hi 
 
 theorem is_algebraic_field_generator (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SearchProcedure2} (hQ : HasCoordinateRelations N T Q η) {i : ℕ}
     (hi : i < N) : IsAlgebraic (selectedSubalgebra N η T) (fieldGenerator N η i) := by
-  rcases hQ i hi with hiAux2 | ⟨h0, h1⟩
-  · obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hiAux2
+  rcases hQ i hi with hMem | ⟨h0, h1⟩
+  · obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hMem
     have hm : fieldGenerator N η T[l] ∈ selectedSubalgebra N η T := Algebra.subset_adjoin ⟨⟨l, hl⟩, rfl⟩
     exact isAlgebraic_algebraMap (⟨_, hm⟩ : selectedSubalgebra N η T)
   obtain ⟨E, hE⟩ : ∃ E, E = (Q.getD i []).val (X : ℕ → MvPolynomial ℕ ℤ) := ⟨_, rfl⟩
-  have hVal2 : ∀ x : ℕ → prefixField N η, (Q.getD i []).val x = aeval x E := fun x => by
+  have hQEval : ∀ x : ℕ → prefixField N η, (Q.getD i []).val x = aeval x E := fun x => by
     rw [hE]; exact (h _ []).2.2.2.2.2.1 _ x
-  have hValFormula : ∀ x : ℕ → prefixField N η, ((Q.getD i []).partialDerivative 0).val x = aeval x (pderiv 0 E) := fun x => by
+  have hQDerivEval : ∀ x : ℕ → prefixField N η, ((Q.getD i []).partialDerivative 0).val x = aeval x (pderiv 0 E) := fun x => by
     rw [derivative_val_eq_aeval_pderiv h, hE]
   let vA : ℕ → Polynomial (selectedSubalgebra N η T) := prepend Polynomial.X fun k => Polynomial.C ⟨selectedGeneratorSequence N η T k, selected_generator_mem_adjoin N η T k⟩
   let vK : ℕ → Polynomial (prefixField N η) := prepend Polynomial.X fun k => Polynomial.C (selectedGeneratorSequence N η T k)
-  have hMapEq12 : Polynomial.map (algebraMap (selectedSubalgebra N η T) (prefixField N η)) (aeval vA E) = aeval vK E := by
+  have hMapAeval : Polynomial.map (algebraMap (selectedSubalgebra N η T) (prefixField N η)) (aeval vA E) = aeval vK E := by
     have : ⇑(Polynomial.mapRingHom (algebraMap (selectedSubalgebra N η T) (prefixField N η))) ∘ vA = vK := by
       funext k
       cases k with
       | zero => simp [vA, vK]
       | succ k => simp [vA, vK]
     rw [← Polynomial.coe_mapRingHom, map_aeval_int, this]
-  have hRealization : ∀ z (P : MvPolynomial ℕ ℤ), Polynomial.eval z (aeval vK P) = aeval (prepend z (selectedGeneratorSequence N η T)) P := by
+  have hEvalPrepend : ∀ z (P : MvPolynomial ℕ ℤ), Polynomial.eval z (aeval vK P) = aeval (prepend z (selectedGeneratorSequence N η T)) P := by
     intro z P
     have : ⇑(Polynomial.evalRingHom z) ∘ vK = prepend z (selectedGeneratorSequence N η T) := by
       funext k
       cases k <;> simp [vK]
     rw [← Polynomial.coe_evalRingHom, map_aeval_int, this]
-  have hDerivative : Polynomial.derivative (aeval vK E) = aeval vK (pderiv 0 E) := by
+  have hDerivAeval : Polynomial.derivative (aeval vK E) = aeval vK (pderiv 0 E) := by
     have := derivation_aeval_eq_sum_of_eq_zero_off (Polynomial.derivative' : Derivation (prefixField N η) _ _) vK {0} ?_ E
     · simpa [vK] using this
     · intro k hk
@@ -65,19 +65,19 @@ theorem is_algebraic_field_generator (h : SignedPolynomialCorrectness) (hT : ∀
       | zero => simp at hk
       | succ k => simp [vK]
   have hK : aeval vK E ≠ 0 := by
-    intro hAtZero
-    have := congrArg (Polynomial.eval (fieldGenerator N η i)) (congrArg Polynomial.derivative hAtZero)
-    rw [hDerivative, hRealization, Polynomial.derivative_zero, Polynomial.eval_zero, ← hValFormula] at this
+    intro hEq
+    have := congrArg (Polynomial.eval (fieldGenerator N η i)) (congrArg Polynomial.derivative hEq)
+    rw [hDerivAeval, hEvalPrepend, Polynomial.derivative_zero, Polynomial.eval_zero, ← hQDerivEval] at this
     apply h1
     rw [← coe_prepend_selected_generators hT hi, ← coe_val_prefix_field, this, ZeroMemClass.coe_zero]
-  have hp0 : aeval vA E ≠ 0 := fun hp => hK (by rw [← hMapEq12, hp, Polynomial.map_zero])
-  have hRoot5 : (aeval vA E).eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) (fieldGenerator N η i) = 0 := by
-    rw [← Polynomial.eval_map, hMapEq12, hRealization, ← hVal2]
+  have hp0 : aeval vA E ≠ 0 := fun hp => hK (by rw [← hMapAeval, hp, Polynomial.map_zero])
+  have hRootEval : (aeval vA E).eval₂ (algebraMap (selectedSubalgebra N η T) (prefixField N η)) (fieldGenerator N η i) = 0 := by
+    rw [← Polynomial.eval_map, hMapAeval, hEvalPrepend, ← hQEval]
     have : (((Q.getD i []).val (prepend (fieldGenerator N η i) (selectedGeneratorSequence N η T)) : prefixField N η) : ℂ) = 0 := by
       rw [coe_val_prefix_field, coe_prepend_selected_generators hT hi]
       exact h0
     exact_mod_cast this
-  exact ⟨aeval vA E, hp0, hRoot5⟩
+  exact ⟨aeval vA E, hp0, hRootEval⟩
 
 theorem algebraic_and_degree_compatible (h : SignedPolynomialCorrectness) (hT : ∀ i ∈ T, i < N) {Q : List SearchProcedure2} (hQ : HasCoordinateRelations N T Q η)
     (y : prefixField N η) : IsAlgebraic (selectedSubalgebra N η T) y ∧ Representable N η T y := by

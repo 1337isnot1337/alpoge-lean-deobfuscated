@@ -48,15 +48,15 @@ theorem triple_form_lower_bound (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r ≃ F
   rw [← hcard]
   refine linear_map_lower_bound_of_threshold_bounds _ D (by linarith) (by positivity) (pair_weight_functional_one τ₀ τ p hi lo) top
     (fun t => pair_weight_functional_le_four_mul_sq (by omega) τ₀ τ p hi lo _ (fun _ _ => indicator_nonneg3 _ _) fun _ _ => indicator_le_one _ _) ?_
-  rintro t ht ⟨a, b, hab⟩ importedHeightGapProof
+  rintro t ht ⟨a, b, hab⟩ hDLe
   have trans : ∀ {i j k}, D i j ≤ t → D j k ≤ t → D i k ≤ t := fun {i j k} h1 h2 =>
-    (importedHeightGapProof i k).resolve_right fun h => by linarith [hUltra4 i j k, max_le h1 h2]
+    (hDLe i k).resolve_right fun h => by linarith [hUltra4 i j k, max_le h1 h2]
   let s : Setoid (Fin (m + 3)) := ⟨fun i j => D i j ≤ t, fun i => (diag i a b).trans hab, fun h => by rwa [symm], trans⟩
   let S : Quotient s → Finset (Fin (m + 3)) := fun β => univ.filter fun i => Quotient.mk s i = β
   have hS : ∀ β i, i ∈ S β ↔ Quotient.mk s i = β := fun β i => by simp [S]
-  have hBounds2 : ∀ {β i j}, i ∈ S β → j ∈ S β → D i j ≤ t := fun {β i j} hi hj =>
+  have hSameBlock : ∀ {β i j}, i ∈ S β → j ∈ S β → D i j ≤ t := fun {β i j} hi hj =>
     Quotient.exact (s := s) (((hS β i).1 hi).trans ((hS β j).1 hj).symm)
-  have hClosed4 : ∀ {β i j}, i ∈ S β → D i j ≤ t → j ∈ S β := fun {β i j} hi h =>
+  have hBlockClosed : ∀ {β i j}, i ∈ S β → D i j ≤ t → j ∈ S β := fun {β i j} hi h =>
     (hS β j).2 ((Quotient.sound (s := s) h).symm.trans ((hS β i).1 hi))
   have hsum : (fun i j => indicator2 t (D i j)) =
       ∑ β, fun i j => (if i ∈ S β then (1 : ℝ) else 0) * (if j ∈ S β then 1 else 0) := by
@@ -65,13 +65,13 @@ theorem triple_form_lower_bound (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r ≃ F
     exact if_congr ⟨fun h => (Quotient.sound (s := s) h).symm, fun h => Quotient.exact (s := s) h.symm⟩ rfl rfl
   rw [hsum, map_sum]
   refine sum_nonpos fun β _ => triple_form_indicator_nonpos hr τ₀ τ p hi lo (S β) (fun k l hk hl => ?_)
-    (fun k hk j hj hlt => hClosed4 hk ((hPivotMin k j hlt).trans (hBounds2 hk hj))) (fun h0 j hj => ?_) hlo hhi
+    (fun k hk j hj hlt => hBlockClosed hk ((hPivotMin k j hlt).trans (hSameBlock hk hj))) (fun h0 j hj => ?_) hlo hhi
   · by_contra hkl2
     have key : ∀ u u' v v', u ∈ S β → u' ∉ S β → v ∈ S β → v' ∉ S β → D u v + D u' v' < D u u' + D v v' := by
-      intro u u' v v' hu hu' hWitness hv'
-      have h1 := (importedHeightGapProof u u').resolve_left fun h => hu' (hClosed4 hu h)
-      have h2 := (importedHeightGapProof v v').resolve_left fun h => hv' (hClosed4 hWitness h)
-      have h3 := hBounds2 hu hWitness
+      intro u u' v v' hu hu' hV hv'
+      have h1 := (hDLe u u').resolve_left fun h => hu' (hBlockClosed hu h)
+      have h2 := (hDLe v v').resolve_left fun h => hv' (hBlockClosed hV h)
+      have h3 := hSameBlock hu hV
       have h4 := hUltra4 u' u v'
       have h5 := hUltra4 u v v'
       rw [symm u' u] at h4
@@ -89,6 +89,6 @@ theorem triple_form_lower_bound (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r ≃ F
     · linarith [key (τ₀ (.inr k)) _ (τ₀ (.inr l)) _ (by tauto) h1 (by tauto) h2, symm (τ₀ (.inr k)) (τ₀ (.inl k)),
         symm (τ₀ (.inr l)) (τ₀ (.inl l))]
   · by_contra hj0
-    linarith [hBounds2 h0 hj, exists_valuation_ratio_ge_one j hj0]
+    linarith [hSameBlock h0 hj, exists_valuation_ratio_ge_one j hj0]
 
 end TwoEmbeddingInterpolation.SchemeSetting2

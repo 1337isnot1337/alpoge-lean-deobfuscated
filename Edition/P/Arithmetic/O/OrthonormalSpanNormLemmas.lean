@@ -42,16 +42,16 @@ theorem coeff_eq_of_sum_smul_eq2 {e : Fin n → V} (he : LinearIndependent Ω e)
 theorem twisted_height_le_of_conjugate {G : Type} [FunLike G Ω Ω] [RingHomClass G Ω Ω] {b b' : Valuation Ω ℝ≥0} (γ : G)
     (hb : ∀ x, b' x = b (γ x)) {e : Fin n → V} (he : LinearIndependent Ω e) {A A' : Set V}
     (hA' : A' ⊆ Submodule.span Ω (Set.range e))
-    (hMapEq12 : ∀ a : Fin n → Ω, ∑ i, a i • e i ∈ A' → ∑ i, γ (a i) • e i ∈ A) (a : Fin n → Ω)
+    (hMap6 : ∀ a : Fin n → Ω, ∑ i, a i • e i ∈ A' → ∑ i, γ (a i) • e i ∈ A) (a : Fin n → Ω)
     (hWitness : ∑ i, a i • e i ∈ Submodule.span Ω A') :
     spanGauge b A (∑ i, γ (a i) • e i) ≤ spanGauge b' A' (∑ i, a i • e i) := by
   obtain ⟨m, c, q, hq⟩ := Submodule.mem_span_set'.mp hWitness
   unfold spanGauge
   refine le_csInf ⟨Finset.univ.sup fun k => b' (c k), m, c, fun k => q k, fun k => (q k).2,
     fun k => Finset.le_sup (f := fun k => b' (c k)) (Finset.mem_univ k), hq.symm⟩ ?_
-  rintro s ⟨m, c, q, hProduct, hcs, hsum⟩
+  rintro s ⟨m, c, q, hQMem, hcs, hsum⟩
   have hd : ∀ k, ∃ d : Fin n → Ω, q k = ∑ i, d i • e i := fun k => by
-    obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp (hA' (hProduct k))
+    obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp (hA' (hQMem k))
     exact ⟨d, hd.symm⟩
   choose d hd using hd
   have ha : a = fun i => ∑ k, c k * d k i := by
@@ -60,7 +60,7 @@ theorem twisted_height_le_of_conjugate {G : Type} [FunLike G Ω Ω] [RingHomClas
     simp_rw [hd, Finset.smul_sum, smul_smul, Finset.sum_smul]
     exact Finset.sum_comm
   refine csInf_le (OrderBot.bddBelow _) ⟨m, fun k => γ (c k), fun k => ∑ i, γ (d k i) • e i,
-    fun k => hMapEq12 (d k) (hd k ▸ hProduct k), fun k => by rw [← hb]; exact hcs k, ?_⟩
+    fun k => hMap6 (d k) (hd k ▸ hQMem k), fun k => by rw [← hb]; exact hcs k, ?_⟩
   rw [ha]
   simp_rw [map_sum, map_mul, Finset.smul_sum, smul_smul, Finset.sum_smul]
   exact Finset.sum_comm

@@ -12,7 +12,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 variable [Size2]
 
-namespace HeightEstimates4
+namespace Specialization19
 
 theorem integer_log_height_zero2 : integerLogHeight 0 = 0 := by simp [integerLogHeight]
 
@@ -111,6 +111,6 @@ theorem mul_le_of_le_div_add {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤ J
   have hQMulRLeJ : Q * R ≤ J := by nlinarith
   nlinarith
 
-end HeightEstimates4
+end Specialization19
 
 end ArithmeticCore.ConstantTuple2.Sized2

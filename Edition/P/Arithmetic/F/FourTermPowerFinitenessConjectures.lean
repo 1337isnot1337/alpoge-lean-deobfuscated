@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.DiophantineExamples
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth Polynomial IntermediateField
 
-section Inputs
+section Auxiliary69
 def radical2 (m : ℕ) : ℕ := ∏ p ∈ m.primeFactors, p
 def ZeroSumRadicalBoundOutsideHypersurface : Prop := ∀ n : ℕ, 3 ≤ n → ∀ ε > (0 : ℝ), ∃ (G : MvPolynomial (Fin n) ℤ) (e : ℕ) (C : ℝ),
   G.IsHomogeneous e ∧ ¬ (∑ i, MvPolynomial.X i) ∣ G ∧
@@ -22,7 +22,7 @@ def BinaryFormRadicalLowerBound2 : Prop :=
   ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable → ∀ ε > (0 : ℝ), ∃ c > (0 : ℝ), ∀ a b : ℤ, IsCoprime a b →
     b * homogeneousEval3 f a b ≠ 0 →
       c * max |(a : ℝ)| |(b : ℝ)| ^ ((f.natDegree : ℝ) - 1 - ε) ≤ (radical2 (b * homogeneousEval3 f a b).natAbs : ℝ)
-end Inputs
+end Auxiliary69
 
 def NondegenerateZeroSum {R : Type} [AddCommGroup R] (s : Fin 4 → R) : Prop :=
   ∑ i, s i = 0 ∧ (∀ i, s i ≠ 0) ∧ ∀ i j, i ≠ j → s i + s j ≠ 0

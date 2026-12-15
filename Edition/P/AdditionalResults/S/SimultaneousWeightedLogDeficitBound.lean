@@ -52,7 +52,7 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
     (hequiv : ∀ g (γ : SL(2, ℤ)) z, weightedNorm k (F g) (γ • z) = weightedNorm k (F (g * π γ)) z)
     {g₀ : G} {z : ℍ} (hz : F g₀ z ≠ 0)
     (hS : ∀ ζ ∈ Metric.ball z ρ, weightedNorm k (F g₀) ζ ≤ Real.exp S)
-    (hCount : ∀ h : G, ∃ t : Finset SL(2, ℤ), M ≤ t.card ∧
+    (hManyLifts : ∀ h : G, ∃ t : Finset SL(2, ℤ), M ≤ t.card ∧
       ∀ γ ∈ t, π γ = h ∧ dist z (γ • normComparisonCenter) + 1 / 5 ≤ ρ) :
     ∃ w ∈ Metric.ball normComparisonCenter (1 / 5), (∀ g, F g w ≠ 0) ∧
       ∑ g, (S - Real.log (weightedNorm k (F g) w)) ≤
@@ -73,7 +73,7 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
     linarith
   set U : G → ℍ → ENNReal := fun g ζ ↦ ENNReal.ofReal (S - Real.log (weightedNorm k (F g) ζ))
     with hU
-  have hMeasSet : ∀ g, Measurable (U g) := fun g ↦
+  have hMeasurable10 : ∀ g, Measurable (U g) := fun g ↦
     measurable_weighted_log_deficit (hF g).continuous k S
   set D := Metric.ball normComparisonCenter (1 / 5 : ℝ)
   set A := S - Real.log (weightedNorm k (F g₀) z) + 2 * k * Real.log (Real.cosh (ρ / 2))
@@ -83,7 +83,7 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
   have hVBound : 0 < commRelation := by
     have := Real.sinh_pos_iff.2 (by norm_num : (0 : ℝ) < 1 / 10)
     positivity
-  choose t hScaleBound ht using hCount
+  choose t hCard30 ht using hManyLifts
   have key : (M : ENNReal) * ∫⁻ ζ in D, ∑ g, U g ζ ≤ 2 * ENNReal.ofReal (A * ballArea) := by
     have hdisj : (↑(Finset.univ : Finset G) : Set G).PairwiseDisjoint t := by
       intro a _ b _ hab
@@ -96,7 +96,7 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
     rw [Finset.sum_biUnion hdisj] at h1
     calc (M : ENNReal) * ∫⁻ ζ in D, ∑ g, U g ζ
         = ∑ h, (M : ENNReal) * ∫⁻ ζ in D, U (g₀ * h) ζ := by
-          rw [lintegral_finsetSum _ fun g _ ↦ hMeasSet g, Finset.mul_sum]
+          rw [lintegral_finsetSum _ fun g _ ↦ hMeasurable10 g, Finset.mul_sum]
           exact (Equiv.sum_comp (Equiv.mulLeft g₀) fun g ↦ (M : ENNReal) * ∫⁻ ζ in D, U g ζ).symm
       _ ≤ ∑ h, ∑ γ ∈ t h, ∫⁻ ζ in D, U g₀ (γ • ζ) := by
           gcongr with h
@@ -106,13 +106,13 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
             simp only [hU, hequiv, (ht h γ hγ).1]
           rw [Finset.sum_congr rfl hγ, Finset.sum_const, nsmul_eq_mul]
           gcongr
-          exact_mod_cast hScaleBound h
+          exact_mod_cast hCard30 h
       _ ≤ 2 * ∫⁻ ζ in Metric.ball z ρ, U g₀ ζ := h1
       _ ≤ 2 * ENNReal.ofReal (A * ballArea) := by gcongr
   have hDNe2 : volume D ≠ 0 := by rw [hVolume2]; exact (ENNReal.ofReal_pos.2 hVBound).ne'
   have hDTop : volume D ≠ ⊤ := by rw [hVolume2]; exact ENNReal.ofReal_ne_top
   have hsurj : ∀ g, ∃ γ : SL(2, ℤ), π γ = g := fun g ↦ by
-    obtain ⟨γ, hγ⟩ := Finset.card_pos.1 (hM.trans_le (hScaleBound g))
+    obtain ⟨γ, hγ⟩ := Finset.card_pos.1 (hM.trans_le (hCard30 g))
     exact ⟨γ, (ht g γ hγ).1⟩
   have hDataZ : ∀ g, volume {w | F g w = 0} = 0 := by
     intro g
@@ -128,7 +128,7 @@ theorem exists_sum_log_deficit_bound {G : Type*} [Group G] [Fintype G]
     rw [Set.ofPred_exists]
     exact measure_iUnion_null hDataZ
   have hpos := measure_le_setLAverage_pos (f := fun ζ ↦ ∑ g, U g ζ) hDNe2 hDTop
-    (Finset.measurable_sum Finset.univ fun g _ ↦ hMeasSet g).aemeasurable
+    (Finset.measurable_sum Finset.univ fun g _ ↦ hMeasurable10 g).aemeasurable
   rw [← measure_sdiff_null hZeroSetNull] at hpos
   obtain ⟨w, ⟨hwMem, hw⟩, hw0⟩ := nonempty_of_measure_ne_zero hpos.ne'
   refine ⟨w, hwMem, fun g hg ↦ hw0 ⟨g, hg⟩, ?_⟩

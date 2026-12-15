@@ -44,10 +44,10 @@ theorem div_mem_and_val_div2 (hz : ArithmeticCore.V.Main7.InvMemOfValNeZero z) {
 theorem ratCast_mem_and_val2 [CharZero K] [CharZero F] (hz : ArithmeticCore.V.Main7.InvMemOfValNeZero z) (q : ℚ) :
     algebraMap ℚ K q ∈ z.A ∧ z.val (algebraMap ℚ K q) = algebraMap ℚ F q := by
   have hd : ((q.den : ℕ) : K) ∈ z.A := natCast_mem z.A _
-  have hWeightEq : z.val ((q.den : ℕ) : K) ≠ 0 := by rw [val_natCast2]; exact Nat.cast_ne_zero.2 q.den_nz
+  have hDenValNe : z.val ((q.den : ℕ) : K) ≠ 0 := by rw [val_natCast2]; exact Nat.cast_ne_zero.2 q.den_nz
   have hn : ((q.num : ℤ) : K) ∈ z.A := intCast_mem z.A _
   have e : algebraMap ℚ K q = (q.num : K) / (q.den : K) := by rw [← Rat.cast_def]; exact eq_ratCast _ q
-  obtain ⟨h1, h2⟩ := div_mem_and_val_div2 z hz hn hd hWeightEq
+  obtain ⟨h1, h2⟩ := div_mem_and_val_div2 z hz hn hd hDenValNe
   rw [e, h2, val_intCast2, val_natCast2, eq_ratCast (algebraMap ℚ F) q, Rat.cast_def]
   exact ⟨h1, rfl⟩
 
@@ -84,11 +84,11 @@ theorem size_add_three (L : ℕ) : size (L + 3) = size L ^ 8 := by
 
 theorem le_size_add_three_of_le {L m : ℕ} (h : m ≤ 64 * size L ^ 2) : m ≤ size (L + 3) := by
   rw [size_add_three]
-  have h6 : 64 ≤ size L ^ 6 := by
+  have hSixtyFourLe : 64 ≤ size L ^ 6 := by
     calc 64 = 2 ^ 6 := by norm_num
       _ ≤ size L ^ 6 := Nat.pow_le_pow_left (two_le_size3 L) 6
   calc m ≤ 64 * size L ^ 2 := h
-    _ ≤ size L ^ 6 * size L ^ 2 := Nat.mul_le_mul_right _ h6
+    _ ≤ size L ^ 6 * size L ^ 2 := Nat.mul_le_mul_right _ hSixtyFourLe
     _ = size L ^ 8 := by ring
 
 theorem locally_realizable_of_weighted_level_le3 {F : Type} [Field F] (𝒢 : Germ F) {a X L L' k k' : ℕ} (h : 𝒢.Admissible4 a X L k) (ha : a ≤ L')
@@ -103,7 +103,7 @@ theorem val_evalCoeffPoly_ne_zero {F : Type} [Field F] [CharZero F] (𝒢 : Germ
     𝒢.z.val (evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ f) ≠ 0 := by
   have hX : 2 ≤ X := hr.2.2.1
   have hX1 : 1 ≤ X := by omega
-  have hLimitEq : a ≤ L := hr.2.1
+  have hALeL : a ≤ L := hr.2.1
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast hX1)
   have hsj : s = 𝒢.s := by simpa using Fintype.card_congr j
   have hT := ((germBasic F 𝒢 a X L).2.1 hX).2
@@ -118,7 +118,7 @@ theorem val_evalCoeffPoly_ne_zero {F : Type} [Field F] [CharZero F] (𝒢 : Germ
     (polynomial_bound_mono hN (bounded_rename25
       (ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.DegreeBounds8.aeval_of_bounded hf) _))
   rw [← evalCoeffPoly_eq_evalParamsVars] at hP
-  have hStageBound : 𝒢.Admissible4 a X (L + 3 + endpointCutWeight a 2) 0 := by
+  have hGoodAux : 𝒢.Admissible4 a X (L + 3 + endpointCutWeight a 2) 0 := by
     refine locally_realizable_of_weighted_level_le3 𝒢 hr (by omega) ?_
     have h3 : endpointCutWeight a 3 = 1000 * (a + 1) * endpointCutWeight a 2 := endpointCutWeight_succ a 2
     have h1 := endpointCutWeight_pos a 2
@@ -126,7 +126,7 @@ theorem val_evalCoeffPoly_ne_zero {F : Type} [Field F] [CharZero F] (𝒢 : Germ
     rw [endpointCutWeight_zero, h3, mul_assoc]
     generalize (a + 1) * endpointCutWeight a 2 = Q at h2 ⊢
     omega
-  exact ((germBasic F 𝒢 a X (L + 3 + endpointCutWeight a 2)).2.2.2.2.1 _ hStageBound hP).1 h0
+  exact ((germBasic F 𝒢 a X (L + 3 + endpointCutWeight a 2)).2.2.2.2.1 _ hGoodAux hP).1 h0
 
 theorem logDeriv_coord_eq_logDerivDirection (derivationEvalFormula : ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.DerivationEvalFormula) {γ σ S : Type} [Fintype γ] [Fintype σ]
     [DecidableEq σ] [Field S] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (D : Derivation ℤ S S) (c : γ → S) (t : Fin s → S)
@@ -157,16 +157,16 @@ theorem val_logDerivDirection {K F γ σ : Type} [Field K] [Field F] [Fintype γ
     (fun k => w k * evalCoeffPoly c t ϑ (ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivPartialNumerator 𝒮 k l))
     fun k _ => z.A.mul_mem (hw k) (hWitness _).1
   have hm := z.A.mul_mem (hWitness (𝒮.A l)).1 (hWitness 𝒮.B).1
-  have hUpperBound2 : ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator 𝒮 c t ϑ l ∈ z.A ∧
+  have hMemA : ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator 𝒮 c t ϑ l ∈ z.A ∧
       z.val (ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator 𝒮 c t ϑ l) =
         ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator 𝒮 (z.val ∘ c) (z.val ∘ t) (z.val ϑ) l := by
     unfold ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator
     refine ⟨z.A.mul_mem hm (hWitness _).1, ?_⟩
     rw [mem_and_val_mul z hm (hWitness _).1, mem_and_val_mul z (hWitness _).1 (hWitness _).1, (hWitness _).2, (hWitness _).2, (hWitness _).2]
   have hD0 : z.val (ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.logDerivDenominator 𝒮 c t ϑ l) ≠ 0 := by
-    rw [hUpperBound2.2]
+    rw [hMemA.2]
     exact ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SpanningSpecialization.log_deriv_denominator_ne_zero_of_regular 𝒮 hF l
-  rw [(div_mem_and_val_div2 z hz hN.1 hUpperBound2.1 hD0).2, hN.2, hUpperBound2.2]
+  rw [(div_mem_and_val_div2 z hz hN.1 hMemA.1 hD0).2, hN.2, hMemA.2]
   congr 1
   exact Finset.sum_congr rfl fun k _ => by rw [mem_and_val_mul z (hw k) (hWitness _).1, (hWitness _).2]; rfl
 
@@ -192,22 +192,22 @@ theorem regular_and_coord_specialize (germBasic : GermBasicProperties) (paramete
   have hWitness := evalCoeffPoly_rat_mem_and_val 𝒢 j c ϑ hTheta13.1
   have hγ : card γ ≤ size (L + 3) := hS.1.trans (size_mono10 (by omega))
   have hg := two_le_size3 L
-  have hCoords : ∀ l, 𝒮.coord2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) l = 𝒢.z.val (ξ l) := by
+  have hValXi : ∀ l, 𝒮.coord2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) l = 𝒢.z.val (ξ l) := by
     intro l
     have hx := hreg.2.2 l
     have hB : evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ 𝒮.B ≠ 0 := fun h0 => hx (by simp [ScaledEmbedding.coord2, h0])
-    have hMatVec := val_evalCoeffPoly_ne_zero 𝒢 germBasic parameterEvalBound j c ϑ hr hγ hc hTheta13 _ hS.2.2.1
+    have hAuxApplied := val_evalCoeffPoly_ne_zero 𝒢 germBasic parameterEvalBound j c ϑ hr hγ hc hTheta13 _ hS.2.2.1
       (le_size_add_three_of_le (by nlinarith)) hB
     rw [← hGenLast2]
     simp only [ScaledEmbedding.coord2]
-    rw [(div_mem_and_val_div2 𝒢.z 𝒢.isLocal (hWitness (𝒮.A l)).1 (hWitness 𝒮.B).1 hMatVec).2, (hWitness (𝒮.A l)).2, (hWitness 𝒮.B).2]
-  refine ⟨⟨?_, ?_, fun l => ?_⟩, funext hCoords⟩
+    rw [(div_mem_and_val_div2 𝒢.z 𝒢.isLocal (hWitness (𝒮.A l)).1 (hWitness 𝒮.B).1 hAuxApplied).2, (hWitness (𝒮.A l)).2, (hWitness 𝒮.B).2]
+  refine ⟨⟨?_, ?_, fun l => ?_⟩, funext hValXi⟩
   · rw [← (hWitness 𝒮.W).2, hreg.1, val_zero2]
   · rw [← (hWitness _).2]
     exact val_evalCoeffPoly_ne_zero 𝒢 germBasic parameterEvalBound j c ϑ hr hγ hc hTheta13 _
       (ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.DegreeBounds8.univariate_coefficient_bound_derivative5 hS.2.1) (le_size_add_three_of_le (by nlinarith))
       hreg.2.1
-  · rw [hCoords]
+  · rw [hValXi]
     exact (hu.2 l).2
 
 end Values
@@ -231,8 +231,8 @@ theorem logDerivDirection_basis_eq (derivationEvalFormula : ArithmeticCore.Exten
       by_cases h' : i' = i
       · subst h'
         simp
-      · have hNonzero : j i ≠ j i' := fun e => h' (j.injective e).symm
-        simp [h', hNonzero]
+      · have hjNe : j i ≠ j i' := fun e => h' (j.injective e).symm
+        simp [h', hjNe]
   rw [hw, hGenLast2] at h
   exact h.symm
 
@@ -245,7 +245,7 @@ theorem val_logDerivDirection_basis (derivationEvalFormula : ArithmeticCore.Exte
   have hq := fun q : ℚ => ratCast_mem_and_val2 (K := 𝒢.K) 𝒢.z 𝒢.isLocal q
   have hCoordComp2 : 𝒢.z.val ∘ (algebraMap ℚ 𝒢.K ∘ c) = algebraMap ℚ F ∘ c := funext fun k => (hq (c k)).2
   have hComparison22 := (regular_and_coord_specialize 𝒢 j ξ 𝒮 c ϑ germBasic parameterEvalBound hr hu hS hc hTheta13 hgen).1
-  have hwAux5 : ∀ k, (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) k ∈ 𝒢.z.A ∧
+  have hBasisMem : ∀ k, (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) k ∈ 𝒢.z.A ∧
       𝒢.z.val ((Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) k) =
         (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → F) k := by
     intro k
@@ -256,13 +256,13 @@ theorem val_logDerivDirection_basis (derivationEvalFormula : ArithmeticCore.Exte
         simp [val_one2 𝒢.z]
       · simp [Pi.single_apply, h, val_zero2 𝒢.z]
   have hwv : 𝒢.z.val ∘ (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → 𝒢.K) =
-      (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → F) := funext fun k => (hwAux5 k).2
-  have hVanish := (germBasic F 𝒢 a X L).2.1 hX
+      (Sum.elim 0 (Pi.single i 1) : γ ⊕ Fin s → F) := funext fun k => (hBasisMem k).2
+  have hSizeFirst := (germBasic F 𝒢 a X L).2.1 hX
   have hD := (germBasic F 𝒢 a X L).2.2.2.2.2.1 (ξ l) (𝒢.D (j i)) (𝒢.locallyRealizable_mono_k (by norm_num) hr) (hu.2 l).1
-    fun i' => hVanish.1.2 (j i) i'
+    fun i' => hSizeFirst.1.2 (j i) i'
   rw [← hwv, ← hCoordComp2, ← val_logDerivDirection 𝒢.z 𝒢.isLocal 𝒮 (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ (fun k => (hq (c k)).1)
     (fun i' => 𝒢.mem (j i')) hTheta13.1 hgen.2.2.1 (by rw [hCoordComp2]; exact hComparison22) (Sum.elim 0 (Pi.single i 1))
-    (fun k => (hwAux5 k).1) l, logDerivDirection_basis_eq 𝒢 j ξ 𝒮 c ϑ derivationEvalFormula hgen,
+    (fun k => (hBasisMem k).1) l, logDerivDirection_basis_eq 𝒢 j ξ 𝒮 c ϑ derivationEvalFormula hgen,
     (div_mem_and_val_div2 𝒢.z 𝒢.isLocal hD.1 (hu.2 l).1.1 (hu.2 l).2).2]
   rfl
 
@@ -277,20 +277,20 @@ theorem spanning_transfers_to_residue (hR : GermBasicProperties) (hP : RationalP
         ∀ z : Fin (card σ) → γ → ℤ, (∀ b k, ht (z b k : ℚ) ≤ size L * Real.log X) →
           (𝒮.TangentDirectionsSpan (algebraMap ℚ 𝒢.K ∘ c) (𝒢.T ∘ j) ϑ fun b k => (z b k : 𝒢.K)) →
             𝒮.TangentDirectionsSpan (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) fun b k => (z b k : F) := by
-  intro hr hu hS hc hTheta13 hgen z hz hSpan
+  intro hr hu hS hc hTheta13 hgen z hz hzSpec
   have hComparison22 := (regular_and_coord_specialize 𝒢 j ξ 𝒮 c ϑ hR hP hr hu hS hc hTheta13 hgen).1
   set combinedCoeffs : γ ⊕ (Fin (card σ) × γ) → ℚ := Sum.elim c fun p => (z p.1 p.2 : ℚ) with hLe
-  have hMapEq12 : ∀ (E : Type) [Field E] [CharZero E], algebraMap ℚ E ∘ combinedCoeffs =
+  have hMapComp : ∀ (E : Type) [Field E] [CharZero E], algebraMap ℚ E ∘ combinedCoeffs =
       Sum.elim (algebraMap ℚ E ∘ c) fun p : Fin (card σ) × γ => (z p.1 p.2 : E) := by
     intro E _ _
     rw [hLe, Sum.comp_elim]
     congr 1
     funext p
     simp
-  obtain ⟨J, hIndexJ⟩ := (spanning_iff_exists_nonzero_minor 𝒮 hgen.2.2.1 _).1 hSpan
+  obtain ⟨J, hJ⟩ := (spanning_iff_exists_nonzero_minor 𝒮 hgen.2.2.1 _).1 hzSpec
   have hK : evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ combinedCoeffs) (𝒢.T ∘ j) ϑ (logDerivMinorPolynomial 𝒮 J) ≠ 0 := by
-    rw [hMapEq12 𝒢.K]
-    exact (eval_minor_poly_eq_det 𝒮 _ (fun b k => (z b k : 𝒢.K)) _ ϑ J).trans_ne hIndexJ
+    rw [hMapComp 𝒢.K]
+    exact (eval_minor_poly_eq_det 𝒮 _ (fun b k => (z b k : 𝒢.K)) _ ϑ J).trans_ne hJ
   have hg := two_le_size3 L
   have hσ : card σ ≤ size L := by
     have h1 := hu.1
@@ -299,9 +299,9 @@ theorem spanning_transfers_to_residue (hR : GermBasicProperties) (hP : RationalP
     rw [Fintype.card_sum] at h1
     omega
   have hγ : card γ ≤ size L := hS.1
-  have hSigmaGamma := Nat.mul_le_mul hσ hγ
+  have hCardMul := Nat.mul_le_mul hσ hγ
   have hσ2 := Nat.mul_le_mul_left (card σ) hσ
-  have hIndexCard : card (γ ⊕ (Fin (card σ) × γ)) ≤ size (L + 3) := by
+  have hCardLe : card (γ ⊕ (Fin (card σ) × γ)) ≤ size (L + 3) := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     exact le_size_add_three_of_le (by nlinarith)
   have hN : 2 * (card σ * (13 * size L + 6 + card σ)) + 1 ≤ size (L + 3) :=
@@ -310,9 +310,9 @@ theorem spanning_transfers_to_residue (hR : GermBasicProperties) (hP : RationalP
     rintro (k | p)
     · exact hc k
     · exact hz p.1 p.2
-  have hWitness := val_evalCoeffPoly_ne_zero 𝒢 hR hP j combinedCoeffs ϑ hr hIndexCard hHeightBound21 hTheta13 _
+  have hWitness := val_evalCoeffPoly_ne_zero 𝒢 hR hP j combinedCoeffs ϑ hr hCardLe hHeightBound21 hTheta13 _
     (univariate_bound_minor_poly 𝒮 hS J) hN hK
-  rw [(evalCoeffPoly_rat_mem_and_val 𝒢 j combinedCoeffs ϑ hTheta13.1 _).2, hMapEq12 F] at hWitness
+  rw [(evalCoeffPoly_rat_mem_and_val 𝒢 j combinedCoeffs ϑ hTheta13.1 _).2, hMapComp F] at hWitness
   exact (spanning_iff_exists_nonzero_minor 𝒮 hComparison22 _).2 ⟨J, (eval_minor_poly_eq_det 𝒮 _ (fun b k => (z b k : F)) _ _ J).symm.trans_ne hWitness⟩
 
 

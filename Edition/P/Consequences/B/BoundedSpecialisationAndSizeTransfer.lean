@@ -51,13 +51,13 @@ theorem gen_theta_and_coordinates_eq_top {k K : Type} [Field k] [CharZero k] [Fi
     (hξ : IntermediateField.adjoin k (Set.range ξ) = ⊤) :
     gen (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k K θ) ξ) = ⊤ := by
   set S := gen (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k K θ) ξ) with hS
-  have hThetaMul2 : algebraMap k K θ ∈ S := IntermediateField.subset_adjoin ℚ _ ⟨none, rfl⟩
-  have hXi9 : ∀ l, ξ l ∈ S := fun l => IntermediateField.subset_adjoin ℚ _ ⟨some l, rfl⟩
+  have hThetaMemS : algebraMap k K θ ∈ S := IntermediateField.subset_adjoin ℚ _ ⟨none, rfl⟩
+  have hXiMemS : ∀ l, ξ l ∈ S := fun l => IntermediateField.subset_adjoin ℚ _ ⟨some l, rfl⟩
   have hk : ∀ c : k, algebraMap k K c ∈ S := by
     intro c
     have hc : c ∈ IntermediateField.adjoin ℚ {θ} := by rw [hθ]; exact IntermediateField.mem_top
     induction hc using IntermediateField.adjoin_induction with
-    | mem x hx => rw [Set.mem_singleton_iff.1 hx]; exact hThetaMul2
+    | mem x hx => rw [Set.mem_singleton_iff.1 hx]; exact hThetaMemS
     | algebraMap x =>
       rw [← IsScalarTower.algebraMap_apply]
       exact S.algebraMap_mem x
@@ -67,43 +67,41 @@ theorem gen_theta_and_coordinates_eq_top {k K : Type} [Field k] [CharZero k] [Fi
   let centralizerSet : IntermediateField k K :=
     { S.toSubfield with algebraMap_mem' := hk }
   have hle : IntermediateField.adjoin k (Set.range ξ) ≤ centralizerSet :=
-    IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨l, rfl⟩; exact hXi9 l)
+    IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨l, rfl⟩; exact hXiMemS l)
   rw [hξ] at hle
   refine eq_top_iff.2 fun x _ => ?_
   exact hle (IntermediateField.mem_top : x ∈ (⊤ : IntermediateField k K))
 
 variable {k : Type} [Field k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
-theorem exists_point_of_bounded [CharZero k] {G : ℕ → ℕ} (hG6 : BoundedSpecialisationLifting G) {θ : k} (hθ :
-    IntermediateField.adjoin ℚ {θ} = ⊤)
+theorem exists_point_of_bounded [CharZero k] {G : ℕ → ℕ} (hLifting2 : BoundedSpecialisationLifting G) {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     {K : Type} [Field K] [CharZero K] [Algebra k K] {ξ : Fin (r + 1) → K}
     (hξ : IntermediateField.adjoin k (Set.range ξ) = ⊤) {τ : Type} [Fintype τ] (y : τ → K)
     (hy : AlgebraicIndependent ℚ y) (n : ℕ) (hcard : Fintype.card τ ≤ n) (hr : r + 2 ≤ n)
-    (hEstimate47 : AlgOfSize2 n y (algebraMap k K θ)) (hNormSqLe : ∀ l, AlgOfSize2 n y (ξ l)) :
+    (hThetaSize4 : AlgOfSize2 n y (algebraMap k K θ)) (hXiSize2 : ∀ l, AlgOfSize2 n y (ξ l)) :
     ∃ h : MvPolynomial (Option (Fin (r + 1))) ℤ, Bounded2 (G n) h ∧
       aeval (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k K θ) ξ) h ≠ 0 ∧
       ∀ (F : Type) [Field F] [Algebra k F] (x : Fin (r + 1) → F),
         (∀ p : MvPolynomial (Fin (r + 1)) k, aeval ξ p = 0 → aeval x p = 0) →
         aeval (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k F θ) x) h ≠ 0 →
-        ∃ hNormLe9 : ArithmeticCore.V.RationalPoint2 K F, HasFiniteFieldModel n y hNormLe9 ∧
-            hNormLe9.val (algebraMap k K θ) = algebraMap k F θ ∧
-          ∀ l, hNormLe9.val (ξ l) = x l := by
+        ∃ liftedPoint5 : ArithmeticCore.V.RationalPoint2 K F, HasFiniteFieldModel n y liftedPoint5 ∧ liftedPoint5.val (algebraMap k K θ) = algebraMap k F θ ∧
+          ∀ l, liftedPoint5.val (ξ l) = x l := by
   classical
   let E : IndependentParameterField := ⟨K, τ, y, hy⟩
   let w : Option (Fin (r + 1)) → K := fun v => v.elim (algebraMap k K θ) ξ
-  have product_le_saturatedFamily : E.StructuralData n w := by
+  have hGraded : E.StructuralData n w := by
     refine ⟨hcard, by simp [hr], fun v => ?_⟩
     cases v with
-    | none => exact hEstimate47
-    | some l => exact hNormSqLe l
-  obtain ⟨h, hh, hw0, hPoint4⟩ := hG6 E n (Option (Fin (r + 1))) w product_le_saturatedFamily (gen_theta_and_coordinates_eq_top hθ hξ)
+    | none => exact hThetaSize4
+    | some l => exact hXiSize2 l
+  obtain ⟨h, hh, hw0, hhSpec⟩ := hLifting2 E n (Option (Fin (r + 1))) w hGraded (gen_theta_and_coordinates_eq_top hθ hξ)
   refine ⟨h, hh, hw0, fun F _ _ x hspec hx => ?_⟩
-  have homogeneous_eq_span_variable_pow : Specialises2 w (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k F θ) x) := by
+  have hSpecialises : Specialises2 w (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k F θ) x) := by
     intro f hf
     rw [← aeval_specialise6] at hf ⊢
     exact hspec _ hf
-  obtain ⟨hNormLe9, hD, hWitness⟩ := hPoint4 F _ homogeneous_eq_span_variable_pow hx
-  exact ⟨hNormLe9, hD, hWitness none, fun l => hWitness (some l)⟩
+  obtain ⟨liftedPoint5, hD, hShearMem⟩ := hhSpec F _ hSpecialises hx
+  exact ⟨liftedPoint5, hD, hShearMem none, fun l => hShearMem (some l)⟩
 
 section sizes
 open MvPolynomial
@@ -150,8 +148,8 @@ theorem data_and_laws_of_size_mono3 {γ k : Type} [Fintype γ] [Field k] [CharZe
 theorem data_of_size_mono {k : Type} [Field k] [NumberField k] {r : ℕ} {ι : Type} [Fintype ι]
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} {ω : importedLogForms ρ} {g g' : ℕ} {θ : k} (h : DataOfSize2 g θ ρ ω)
     (hg : g ≤ g') : DataOfSize2 g' θ ρ ω := by
-  obtain ⟨h1, ⟨μ, hμ, hSpan5, hRelBound4⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := h
-  refine ⟨h1, ⟨μ, hμ, bounded_mono24 hg hSpan5, hRelBound4⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg,
+  obtain ⟨h1, ⟨μ, hμ, hSpan, hRelBound⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := h
+  refine ⟨h1, ⟨μ, hμ, bounded_mono24 hg hSpan, hRelBound⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg,
     fun i => ?_, fun a b l => ?_⟩
   · obtain ⟨q, hq, he⟩ := h7 i
     exact ⟨q, bounded_mono24 hg hq, he⟩
@@ -173,8 +171,7 @@ theorem alg_of_size_of_bounded_relation {k K τ : Type} [Field k] [Field K] [Alg
     exact h2
 
 theorem mem_and_val_aeval_specialise {k K F : Type} [Field k] [Field K] [Field F] [Algebra k K] [Algebra k F]
-    (z : ArithmeticCore.V.RationalPoint2 K F) {θ : k} (hθ : algebraMap k K θ ∈ z.A) (hThetaAux5 :
-        z.val (algebraMap k K θ) = algebraMap k F θ)
+    (z : ArithmeticCore.V.RationalPoint2 K F) {θ : k} (hθ : algebraMap k K θ ∈ z.A) (hValTheta2 : z.val (algebraMap k K θ) = algebraMap k F θ)
     {r : ℕ} (u : Fin (r + 1) → K) (hu : ∀ l, u l ∈ z.A) (p : MvPolynomial (Option (Fin (r + 1))) ℤ) :
     aeval u (specialise2 θ p) ∈ z.A ∧ z.val (aeval u (specialise2 θ p)) = aeval (fun l => z.val (u l)) (specialise2 θ p) := by
   rw [aeval_specialise6, aeval_specialise6]
@@ -184,7 +181,7 @@ theorem mem_and_val_aeval_specialise {k K F : Type} [Field k] [Field K] [Field F
   rw [h2]
   refine congrArg (fun f => aeval f p) (funext fun v => ?_)
   cases v with
-  | none => exact hThetaAux5
+  | none => exact hValTheta2
   | some l => rfl
 
 theorem total_degree_specialise_le2 {k : Type} [Field k] {r : ℕ} (θ : k)

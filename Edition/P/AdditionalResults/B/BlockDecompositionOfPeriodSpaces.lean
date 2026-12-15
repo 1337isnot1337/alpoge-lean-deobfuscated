@@ -18,7 +18,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → Type} [∀ i, Fin
 def consequence_of_common_and_shared (i : ι) : RatCharSpace (Σ i, n i) →ₗ[ℚ] RatCharSpace (n i) :=
   (LinearMap.funLeft ℚ ℚ (Sigma.mk i)).prodMap (LinearMap.funLeft ℚ ℚ (Sigma.mk i))
 
-def exists_pow_eval_lower_bound (a : ∀ i, RatCharSpace (n i)) : RatCharSpace (Σ i, n i) := (fun x => (a x.1).1 x.2, fun x => (a x.1).2 x.2)
+def exists_glue_of_local (a : ∀ i, RatCharSpace (n i)) : RatCharSpace (Σ i, n i) := (fun x => (a x.1).1 x.2, fun x => (a x.1).2 x.2)
 
 def vectorBlock2 {R : Type} (x : (Σ i, n i) → R) (i : ι) : n i → R := fun t => x ⟨i, t⟩
 
@@ -73,8 +73,8 @@ theorem character_sum_eq_product {k κ : Type} [Field k] {m : Type} [Fintype m] 
   | empty => simpa
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, h.add, ih]
 
-theorem ratChar_block_decomposition (a b : RatCharSpace (Σ i, n i)) (x : ∀ i, RatCharSpace (n i)) : (∀ i, consequence_of_common_and_shared i (exists_pow_eval_lower_bound x) = x i) ∧
-    (exists_pow_eval_lower_bound fun i => consequence_of_common_and_shared i a) = a ∧ hyPolar a b = ∑ i, hyPolar (consequence_of_common_and_shared i a) (consequence_of_common_and_shared i b) ∧
+theorem ratChar_block_decomposition (a b : RatCharSpace (Σ i, n i)) (x : ∀ i, RatCharSpace (n i)) : (∀ i, consequence_of_common_and_shared i (exists_glue_of_local x) = x i) ∧
+    (exists_glue_of_local fun i => consequence_of_common_and_shared i a) = a ∧ hyPolar a b = ∑ i, hyPolar (consequence_of_common_and_shared i a) (consequence_of_common_and_shared i b) ∧
       (a ∈ Torsion5.intLattice _ ↔ ∀ i, consequence_of_common_and_shared i a ∈ Torsion5.intLattice _) := by
   refine ⟨fun _ => rfl, rfl, ?_, ?_⟩
   · simp only [hyPolar, dotProduct_eq_sum_blocks, ← Finset.sum_sub_distrib]
@@ -91,10 +91,10 @@ theorem mem_intLattice_iff_blocks {a : RatCharSpace (Σ i, n i)} : a ∈ Torsion
 
 omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)] in
 theorem eq_of_blocks_eq {a b : RatCharSpace (Σ i, n i)} (h : ∀ i, consequence_of_common_and_shared i a = consequence_of_common_and_shared i b) : a = b :=
-  congrArg exists_pow_eval_lower_bound (funext h)
+  congrArg exists_glue_of_local (funext h)
 
 def blockEndomorphism (U : ∀ i, RatCharSpace (n i) →ₗ[ℚ] RatCharSpace (n i)) : RatCharSpace (Σ i, n i) →ₗ[ℚ] RatCharSpace (Σ i, n i) where
-  toFun a := exists_pow_eval_lower_bound fun i => U i (consequence_of_common_and_shared i a)
+  toFun a := exists_glue_of_local fun i => U i (consequence_of_common_and_shared i a)
   map_add' a b := eq_of_blocks_eq fun i => by rw [map_add]; exact (U i ∘ₗ consequence_of_common_and_shared i).map_add a b
   map_smul' c a := eq_of_blocks_eq fun i => by rw [map_smul]; exact (U i ∘ₗ consequence_of_common_and_shared i).map_smul c a
 

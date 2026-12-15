@@ -61,12 +61,12 @@ private theorem exists_spanning_rows_nonsingular_minor {K μ ι : Type} [Field K
 
 private theorem extend_cramer_solves_system {K μ ι : Type} [Field K] [Fintype ι] {r : ℕ} (A : μ → ι → K)
     (b : μ → K) (a : Fin r → μ) (h : Fin r → ι) (hh : Function.Injective h)
-    (hDetAux4 : (of fun i k => A (a i) (h k)).det ≠ 0)
+    (hDetNe58 : (of fun i k => A (a i) (h k)).det ≠ 0)
     (hSpan : ∀ m, A m ∈ span K (Set.range fun i => A (a i)))
-    (hSolution : ∃ c : ι → K, ∀ m, ∑ j, A m j * c j = b m) (m : μ) :
+    (hSolvable8 : ∃ c : ι → K, ∀ m, ∑ j, A m j * c j = b m) (m : μ) :
     ∑ j, A m j * Function.extend h (fun k => (of fun i k => A (a i) (h k)).det⁻¹ *
       ((of fun i k => A (a i) (h k)).updateCol k (b ∘ a)).det) 0 j = b m := by
-  obtain ⟨c₀, hc₀⟩ := hSolution
+  obtain ⟨c₀, hc₀⟩ := hSolvable8
   set M : Matrix (Fin r) (Fin r) K := of fun i k => A (a i) (h k)
   set c := Function.extend h (fun k => M.det⁻¹ * (M.updateCol k (b ∘ a)).det) 0
   have hsum (v : ι → K) : ∑ j, v j * c j = ∑ k, v (h k) * (M.det⁻¹ * (M.updateCol k (b ∘ a)).det) :=
@@ -76,7 +76,7 @@ private theorem extend_cramer_solves_system {K μ ι : Type} [Field K] [Fintype 
     have := congrFun (mulVec_cramer M (b ∘ a)) i
     simp only [mulVec, dotProduct, cramer_apply, Pi.smul_apply, smul_eq_mul,
       Function.comp_apply] at this
-    rw [hsum, hc₀, ← inv_mul_cancel_left₀ hDetAux4 (b (a i)), ← this, Finset.mul_sum]
+    rw [hsum, hc₀, ← inv_mul_cancel_left₀ hDetNe58 (b (a i)), ← this, Finset.mul_sum]
     simp [M, mul_left_comm]
   have key : ∀ v ∈ span K (Set.range fun i => A (a i)), ∑ j, v j * c j = ∑ j, v j * c₀ j := by
     intro v hvSpan
@@ -88,12 +88,12 @@ private theorem extend_cramer_solves_system {K μ ι : Type} [Field K] [Fintype 
   rw [key _ (hSpan m), hc₀]
 
 theorem Size2.bounded_linear_solution_of_lift : Size2.CramerBoundOfArithmeticAndDet := by
-  intro G G' hG hMAux8 hR E g L μ ι _ A b hcard hEntryBound hSolution
+  intro G G' hG hMAux hR E g L μ ι _ A b hcard hCardSpec hSolvable8
   classical
-  obtain ⟨r, a, h, hh, hDetAux4, hSpan⟩ := exists_spanning_rows_nonsingular_minor A
+  obtain ⟨r, a, h, hh, hDetNe58, hSpan⟩ := exists_spanning_rows_nonsingular_minor A
   set M : Matrix (Fin r) (Fin r) E.K := of fun i k => A (a i) (h k)
   refine ⟨Function.extend h (fun k => M.det⁻¹ * (M.updateCol k (b ∘ a)).det) 0, fun j => ?_,
-    extend_cramer_solves_system A b a h hh hDetAux4 hSpan hSolution⟩
+    extend_cramer_solves_system A b a h hh hDetNe58 hSpan hSolvable8⟩
   have hr : Fintype.card (Fin r) ≤ g := (Fintype.card_le_of_injective h hh).trans hcard
   have hlt (n : ℕ) : n < G n :=
     (Nat.lt_add_of_pos_right two_pos).trans_le ((Nat.le_self_pow (by omega) _).trans (hG.1.2 n))
@@ -103,19 +103,19 @@ theorem Size2.bounded_linear_solution_of_lift : Size2.CramerBoundOfArithmeticAnd
   by_cases hj : ∃ k, h k = j
   · obtain ⟨k, rfl⟩ := hj
     rw [hh.extend_apply]
-    have hM (i l : Fin r) : M i l ∈ L ∧ AlgOfSize2 g E.y (M i l) := (hEntryBound (a i)).2 (h l)
+    have hM (i l : Fin r) : M i l ∈ L ∧ AlgOfSize2 g E.y (M i l) := (hCardSpec (a i)).2 (h l)
     have hU (i l : Fin r) : M.updateCol k (b ∘ a) i l ∈ L ∧
         AlgOfSize2 g E.y (M.updateCol k (b ∘ a) i l) := by
       rw [updateCol_apply]
       split_ifs
-      exacts [(hEntryBound (a i)).1, hM i l]
-    have hDLe4 := (hR E g (Fin r)).2 M hr fun i l => (hM i l).2
+      exacts [(hCardSpec (a i)).1, hM i l]
+    have hMRel := (hR E g (Fin r)).2 M hr fun i l => (hM i l).2
     have hdU := (hR E g (Fin r)).2 _ hr fun i l => (hU i l).2
-    have hinv := (hMAux8 E (G g) _ _ hDLe4 hDLe4).2.2.2.1
+    have hinv := (hMAux E (G g) _ _ hMRel hMRel).2.2.2.1
     refine ⟨mul_mem (inv_mem (det_mem_intermediateField L M fun i l => (hM i l).1))
       (det_mem_intermediateField L _ fun i l => (hU i l).1), algOfSize_mono16 hle ?_⟩
     simpa [Function.iterate_succ_apply'] using
-      (hMAux8 E (G (G g)) _ _ hinv (algOfSize_mono16 (hlt _).le hdU)).2.1
+      (hMAux E (G (G g)) _ _ hinv (algOfSize_mono16 (hlt _).le hdU)).2.1
   · rw [Function.extend_apply' _ _ _ fun ⟨k, hk⟩ => hj ⟨k, hk⟩, Pi.zero_apply]
     exact ⟨zero_mem L, algOfSize_zero10 _
       (((Nat.zero_le _).trans_lt (hlt (G (G g)))).trans_le hle)⟩

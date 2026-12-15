@@ -1,0 +1,24 @@
+/- Reading edition
+Combines root approximation, reduced product membership, lead power decomposition, first
+stage membership and numerator power estimates to establish the stated second stage
+conclusion.
+-/
+
+import P.NumberFields.F.FrobeniusPowerNullSpaceAssemblyPart2
+import P.NumberFields.B.BetaWeightDiscountEstimatesPart3
+import P.NumberFields.R.ReducedExponentProductMembershipPart2
+import P.NumberFields.F.FrobeniusLiftsInRelationSpacePart2
+import P.NumberFields.L.LeadPowerDecompositionFromRelationsPart2
+import P.NumberFields.F.FirstStageMembershipFromLeadPowersPart2
+import P.NumberFields.B.BoundedMonomialDecompositionByRenamingPart2
+import P.NumberFields.N.NumeratorPowerRelationMembershipPart2
+import P.NumberFields.L.LiftedNumeratorPowerWeightBoundsPart2
+import P.Arithmetic.W.WeightedComponentsOfRootConstraintsPart2
+
+namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
+
+theorem second_stage_membership2 : FrobeniusPowerInWittNullSpace :=
+  second_stage_membership_of_inputs ArithmeticCore.Gadget.MonicPolynomialData.moving_derivative_support_graded beta_discounted_approximation reduced_product_membership frobenius_relations_membership lead_power_decomposition first_stage_membership2 bounded_monomial_decomposition2
+    numerator_power_membership numerator_power_weight_bounds
+
+end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData

@@ -69,16 +69,16 @@ private theorem scaled_table_term_eq_reflected (𝓑 : IntegralBasisData k K) (l
   have ht := ne_zero_of_transcendental 𝓑.transcendental
   by_cases h0 : 𝓑.table l l' a = 0
   · simp [reflectedTable2, h0]
-  have hle := 𝓑.tableBound l l' a h0
+  have hle := 𝓑.tableIntegral l l' a h0
   let := invertibleOfNonzero ht
   have key := eval₂_reflect_mul_pow (algebraMap k K) 𝓑.t (𝓑.d l + 𝓑.d l' - 𝓑.d a)
     (𝓑.table l l' a) (by omega)
   rw [invOf_eq_inv, ← aeval_def, ← aeval_def] at key
-  have hPowBound8 : 𝓑.t ^ (𝓑.d l + 𝓑.d l') = 𝓑.t ^ (𝓑.d l + 𝓑.d l' - 𝓑.d a) * 𝓑.t ^ 𝓑.d a := by
+  have hPowSplit : 𝓑.t ^ (𝓑.d l + 𝓑.d l') = 𝓑.t ^ (𝓑.d l + 𝓑.d l' - 𝓑.d a) * 𝓑.t ^ 𝓑.d a := by
     rw [← pow_add]
     congr 1
     omega
-  rw [reflectedTable2, ← key, hPowBound8]
+  rw [reflectedTable2, ← key, hPowSplit]
   field_simp
 
 private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisData k K where
@@ -90,7 +90,7 @@ private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisD
   atZero := by rw [inverseChartBasis_apply, 𝓑.atZero, 𝓑.d_zero, pow_zero, div_one]
   d_zero := 𝓑.d_zero
   d_pos := 𝓑.d_pos
-  trace_pow_eq := by
+  traceZero := by
     intro l hl
     have ht := ne_zero_of_transcendental 𝓑.transcendental
     apply Subtype.ext
@@ -100,7 +100,7 @@ private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisD
       inv_mem (pow_mem (mem_adjoin_simple_self k 𝓑.t) _)
     have h := coe_trace_base_mul (⟨_, hc⟩ : k⟮𝓑.t⟯) (𝓑.ω l)
     simp only at h
-    rw [h, 𝓑.trace_pow_eq l hl]
+    rw [h, 𝓑.traceZero l hl]
     simp
   table := reflectedTable2 𝓑
   mul_eq := by
@@ -108,17 +108,17 @@ private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisD
     simp only [inverseChartBasis_apply]
     rw [div_mul_div_comm, ← pow_add, 𝓑.mul_eq, Finset.sum_div]
     exact Finset.sum_congr rfl fun a _ => scaled_table_term_eq_reflected 𝓑 l l' a
-  tableBound := by
+  tableIntegral := by
     intro l l' a h
     have h0 : 𝓑.table l l' a ≠ 0 := by
       rintro h0
       exact h (by simp [reflectedTable2, h0])
-    have hle := 𝓑.tableBound l l' a h0
+    have hle := 𝓑.tableIntegral l l' a h0
     have hr : (reflectedTable2 𝓑 l l' a).natDegree ≤
         max (𝓑.d l + 𝓑.d l' - 𝓑.d a) (𝓑.table l l' a).natDegree := natDegree_reflect_le
     omega
   dual := fun l => 𝓑.t ^ 𝓑.d l * 𝓑.dual l
-  trace_dualBasis_mul := by
+  deltaBound := by
     intro l l'
     have ht := ne_zero_of_transcendental 𝓑.transcendental
     apply Subtype.ext
@@ -131,7 +131,7 @@ private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisD
     have hx : 𝓑.ω l / 𝓑.t ^ 𝓑.d l * (𝓑.t ^ 𝓑.d l' * 𝓑.dual l') =
         𝓑.t ^ 𝓑.d l' * (𝓑.t ^ 𝓑.d l)⁻¹ * (𝓑.ω l * 𝓑.dual l') := by
       field_simp
-    rw [hx, h, 𝓑.trace_dualBasis_mul l l']
+    rw [hx, h, 𝓑.deltaBound l l']
     split_ifs with hll
     · subst hll
       simp [ht]

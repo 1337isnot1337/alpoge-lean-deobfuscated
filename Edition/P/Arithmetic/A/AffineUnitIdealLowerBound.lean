@@ -21,7 +21,7 @@ theorem exists_large_generator_of_unit_ideal (hL : ProductFormulaProperties) (hB
     (ht (t j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) y hy
   choose N' hN' using fun a => hB k V (Fin s) t (c a) ((ht (c a)).1 (hc a)) N
   refine ⟨2 ^ n * ∏ a, N' a, ?_⟩
-  intro F _ _ _ P w hP hBounded3
+  intro F _ _ _ P w hP hcMem
   have hcg : ∀ a, IsRegularAt2 P.pt (c a * g a) := fun a => (localRing2 P.pt).mul_mem (hc a _ hP) (hg a _ hP)
   have hsum : ∑ a, P.value2 (c a) * P.value2 (g a) = 1 := by
     have h1 : P.value2 (∑ a, c a * g a) = 1 := by
@@ -34,7 +34,7 @@ theorem exists_large_generator_of_unit_ideal (hL : ProductFormulaProperties) (hB
   have hg0 : 0 ≤ w.norm (P.value2 (g a)) := ((hL F).1 w (P.value2 (g a)) 0).2.2.1
   have h2 : 1 ≤ w.bound (2 ^ n) := ((hL F).2.1 w (2 ^ n) 1).1
   have hc' : w.norm (P.value2 (c a)) ≤ w.bound (∏ b, N' b) :=
-    ((hN' a F P w (hreg _ hP) hBounded3).2).trans (bound_le_bound_prod hL w N' a)
+    ((hN' a F P w (hreg _ hP) hcMem).2).trans (bound_le_bound_prod hL w N' a)
   rw [((hL F).2.1 w (2 ^ n) (∏ b, N' b)).2.1, mul_assoc]
   rw [hmul] at ha
   calc 1 ≤ w.bound (2 ^ n) * (w.norm (P.value2 (c a)) * w.norm (P.value2 (g a))) := ha

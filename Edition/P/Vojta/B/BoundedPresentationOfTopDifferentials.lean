@@ -21,8 +21,8 @@ private theorem bounded_mono35 {g g' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ
 
 private theorem quot_of_size_mono {g g' : ℕ} {τ K : Type} [CommRing K] {w : τ → K} {x : K}
     (h : QuotOfSize2 g w x) (hg : g ≤ g') : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, hab⟩ := h
-  exact ⟨a, b, bounded_mono35 ha hg, bounded_mono35 hb hg, hNonzero, hab⟩
+  obtain ⟨a, b, ha, hb, hAbProp, hab⟩ := h
+  exact ⟨a, b, bounded_mono35 ha hg, bounded_mono35 hb hg, hAbProp, hab⟩
 
 private theorem alg_of_size_mono2 {g g' : ℕ} {τ K : Type} [CommRing K] {w : τ → K} {x : K}
     (h : AlgOfSize2 g w x) (hg : g ≤ g') : AlgOfSize2 g' w x := by
@@ -45,8 +45,8 @@ private theorem exists_smul_wedge_of_span_eq_top {K Ω : Type*} [Field K] [AddCo
     rintro x ⟨s, rfl⟩
     rw [Set.mem_singleton_iff, exteriorPower.ιMulti_family]
     congr 1
-    have auxiliaryBlockCompatibility := (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono.eq_id
-    rw [auxiliaryBlockCompatibility]
+    have hEqId := (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono.eq_id
+    rw [hEqId]
     rfl
   have hmem : ω ∈ Submodule.span K {exteriorPower.ιMulti K n v} := by
     have := Submodule.span_mono (R := K) hsub
@@ -63,27 +63,27 @@ theorem bounded_presentation_of_geometric_data : BoundedSchemeDataReduction := b
   obtain ⟨T, hind, halg, hSpan⟩ := exists_transcendence_coords_spanning hCastEq V d.θ d.hCoordsGenerate
   obtain ⟨t, u, hu⟩ := exists_divisor_coordinates hCP hAction V D hD
   choose gb hgb using halg
-  choose hEq10 hgu using fun l => exists_quot_of_size_of_adjoin_eq_top d.hCoordsGenerate (u l)
+  choose uCoeffs hgu using fun l => exists_quot_of_size_of_adjoin_eq_top d.hCoordsGenerate (u l)
   choose f hf using fun i => exists_smul_wedge_of_span_eq_top _ hSpan (ω i)
-  choose restrictToGenericFiber hgf using fun i => exists_quot_of_size_of_adjoin_eq_top d.hCoordsGenerate (f i)
+  choose coeffs32 hgf using fun i => exists_quot_of_size_of_adjoin_eq_top d.hCoordsGenerate (f i)
   choose gp hgp using fun j => exists_bounded (d.g j)
-  have abs_sum_le_of_nonarch {n : ℕ} (c : Fin n → ℕ) (i : Fin n) : c i ≤ ∑ j, c j :=
+  have hLeSum {n : ℕ} (c : Fin n → ℕ) (i : Fin n) : c i ≤ ∑ j, c j :=
     Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-  refine ⟨(2 * V.M + 1) + d.r + N + t + ∑ b, gb b + ∑ l, hEq10 l + ∑ i, restrictToGenericFiber i + ∑ j, gp j, d, T,
+  refine ⟨(2 * V.M + 1) + d.r + N + t + ∑ b, gb b + ∑ l, uCoeffs l + ∑ i, coeffs32 i + ∑ j, gp j, d, T,
     ⟨⟨?_, hind, fun b => alg_of_size_mono2 (hgb b) ?_, fun j => bounded_mono35 (hgp j) ?_⟩, ?_,
       ⟨t, ?_, u, fun l => quot_of_size_mono (hgu l) ?_, hu⟩,
       fun i => ⟨f i, quot_of_size_mono (hgf i) ?_, hf i⟩⟩⟩
   · change 2 * V.M + 1 + d.r ≤ _
     omega
-  · have := abs_sum_le_of_nonarch gb b
+  · have := hLeSum gb b
     omega
-  · have := abs_sum_le_of_nonarch gp j
+  · have := hLeSum gp j
     omega
   · omega
   · omega
-  · have := abs_sum_le_of_nonarch hEq10 l
+  · have := hLeSum uCoeffs l
     omega
-  · have := abs_sum_le_of_nonarch restrictToGenericFiber i
+  · have := hLeSum coeffs32 i
     omega
 
 end ArithmeticCore.V.SchemeSetting2

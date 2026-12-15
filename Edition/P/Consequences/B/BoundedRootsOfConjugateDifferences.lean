@@ -53,14 +53,14 @@ private theorem exists_finset_roots_card_le_of_bounded {E : Type} [Field E] [Cha
     ∃ Z : Finset E, Z.card ≤ m ∧ ∀ e : E, aeval (fun _ : Unit => e) H = 0 → e ∈ Z := by
   classical
   set p : Polynomial ℤ := MvPolynomial.pUnitAlgEquiv ℤ H with hp
-  have hRealization : ∀ e : E, aeval (fun _ : Unit => e) H = Polynomial.aeval e p := by
+  have hAevalConst : ∀ e : E, aeval (fun _ : Unit => e) H = Polynomial.aeval e p := by
     intro e
     have h : (Polynomial.aeval e).comp (MvPolynomial.pUnitAlgEquiv ℤ).toAlgHom =
         MvPolynomial.aeval (fun _ : Unit => e) :=
       MvPolynomial.algHom_ext fun _ => by simp [MvPolynomial.pUnitAlgEquiv]
     exact (AlgHom.congr_fun h H).symm
   have hp0 : p ≠ 0 := fun h => hH ((MvPolynomial.pUnitAlgEquiv ℤ).injective (by rw [map_zero]; exact h))
-  have hdeg : p.natDegree ≤ m := by
+  have hNatDegreeLe : p.natDegree ≤ m := by
     have hs : p = ∑ d ∈ H.support, Polynomial.C (H.coeff d) * Polynomial.X ^ (d ()) := by
       rw [hp]
       conv_lhs => rw [H.as_sum]
@@ -75,11 +75,11 @@ private theorem exists_finset_roots_card_le_of_bounded {E : Type} [Field E] [Cha
       (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (le_trans ?_ ((MvPolynomial.le_totalDegree hd).trans hb.1))
     simp [Finsupp.sum_fintype]
   set q := p.map (Int.castRingHom E)
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom E).injective_int).2 hp0
+  have hQNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom E).injective_int).2 hp0
   refine ⟨q.roots.toFinset, (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' q).trans
-    (Polynomial.natDegree_map_le.trans hdeg)), fun e he => ?_⟩
-  rw [Multiset.mem_toFinset, Polynomial.mem_roots hqPos2, Polynomial.IsRoot, Polynomial.eval_map, ← algebraMap_int_eq,
-    ← Polynomial.aeval_def, ← hRealization]
+    (Polynomial.natDegree_map_le.trans hNatDegreeLe)), fun e he => ?_⟩
+  rw [Multiset.mem_toFinset, Polynomial.mem_roots hQNeZero, Polynomial.IsRoot, Polynomial.eval_map, ← algebraMap_int_eq,
+    ← Polynomial.aeval_def, ← hAevalConst]
   exact he
 
 theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω]
@@ -101,7 +101,7 @@ theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type}
     if h : ∃ τ : S.E ≃ₐ[S.k] S.E, (fun l => τ (gens8 l)) = z then
       Fintype.piFinset fun l => ((R l).map (aeval (x (Classical.choose h))).toRingHom).roots.toFinset
     else ∅
-  refine ⟨(Fintype.piFinset rootSets).biUnion Y, Finset.card_biUnion_le.trans ?_, fun τ y hRoot5 => ?_⟩
+  refine ⟨(Fintype.piFinset rootSets).biUnion Y, Finset.card_biUnion_le.trans ?_, fun τ y hYMem => ?_⟩
   · have hY : ∀ z, (Y z).card ≤ d ^ (S.r + 1) := fun z => by
       simp only [Y]
       split_ifs with h
@@ -111,14 +111,14 @@ theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type}
                 (Polynomial.natDegree_map_le.trans (hd l)))
           _ = d ^ (S.r + 1) := by simp
       · simp
-    have hDataZ : (Fintype.piFinset rootSets).card ≤ m ^ (S.r + 1) := by
+    have hPiFinsetCard : (Fintype.piFinset rootSets).card ≤ m ^ (S.r + 1) := by
       rw [Fintype.card_piFinset]
       calc ∏ l, (rootSets l).card ≤ ∏ _l : Fin (S.r + 1), m := Finset.prod_le_prod' fun l _ => hZc l
         _ = m ^ (S.r + 1) := by simp
     calc ∑ z ∈ Fintype.piFinset rootSets, (Y z).card ≤ ∑ _z ∈ Fintype.piFinset rootSets, d ^ (S.r + 1) :=
           Finset.sum_le_sum fun z _ => hY z
       _ = (Fintype.piFinset rootSets).card * d ^ (S.r + 1) := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ m ^ (S.r + 1) * d ^ (S.r + 1) := Nat.mul_le_mul_right _ hDataZ
+      _ ≤ m ^ (S.r + 1) * d ^ (S.r + 1) := Nat.mul_le_mul_right _ hPiFinsetCard
   · have hz : (fun l => τ (gens8 l)) ∈ Fintype.piFinset rootSets := Fintype.mem_piFinset.2 fun l => hRootMem13 l _ (by
       have h1 := map_aeval_int5 (τ : S.E →+* S.E) (fun _ : Unit => gens8 l) (H l)
       rw [hEstimate11 l, map_zero] at h1
@@ -135,17 +135,17 @@ theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type}
     intro l
     have hlm := Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero (aeval (x (Classical.choose h))).toRingHom
       (hxl (Classical.choose h) l)
-    have hNonzero : (R l).map (aeval (x (Classical.choose h))).toRingHom ≠ 0 := fun h0 =>
+    have hMapNeZero : (R l).map (aeval (x (Classical.choose h))).toRingHom ≠ 0 := fun h0 =>
       hxl (Classical.choose h) l (by rw [h0, Polynomial.leadingCoeff_zero] at hlm; exact hlm.symm)
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hNonzero, Polynomial.IsRoot, Polynomial.eval_map]
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hMapNeZero, Polynomial.IsRoot, Polynomial.eval_map]
     have hx' := hx (Classical.choose h)
     rw [hτ'] at hx'
-    exact hRoot5 _ hx' (hxo _) l
+    exact hYMem _ hx' (hxo _) l
 
 theorem iterate_pow_mul_iterate_pow_le_iterate {G : ℕ → ℕ} (hG : Good G) {g r : ℕ} (hr : r + 1 ≤ g) :
     (G^[4] g) ^ (r + 1) * (G^[2] g) ^ (r + 1) ≤ G^[20] g := by
   set M := G^[4] g with hMDef
-  have hMemSpan : g ≤ M := hG.le_growth_iterate 4 g
+  have hGLeM : g ≤ M := hG.le_growth_iterate 4 g
   have h2 : G^[2] g ≤ M := hG.iterate_growth_le_tower (by norm_num) le_rfl
   have hM : M ^ (r + 1) ≤ G M :=
     ((Nat.pow_le_pow_left (by omega : M ≤ M + 2) _).trans (Nat.pow_le_pow_right (by omega) (by omega))).trans (hG.2 M)

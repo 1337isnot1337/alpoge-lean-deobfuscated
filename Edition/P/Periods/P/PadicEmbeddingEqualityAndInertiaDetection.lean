@@ -52,14 +52,14 @@ theorem padic_embeddings_eq_of_same_residues {K : Type} [Field K] [NumberField K
     · rw [h5, one_mul]; exact h3 x h5
     · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h5 (IndexSet.norm_sub_le2
         (hPowNorm N) norm_one.le)
-  have h6 : ‖ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x)‖ ≤ ‖ι (x ^ (N + 1) - x)‖ * ‖ι x - τ x‖ := by
+  have hNormBound : ‖ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x)‖ ≤ ‖ι (x ^ (N + 1) - x)‖ * ‖ι x - τ x‖ := by
     obtain ⟨w, e, e'⟩ := hu (x ^ (N + 1) - x)
     rcases eq_or_ne (x ^ (N + 1) - x) 0 with h5 | h5
     · simp [h5]
     have pos := norm_pos_iff.2 ((map_ne_zero ι).2 h5)
     have := h2 ((x ^ (N + 1) - x) / w) (by rw [map_div₀, norm_div, ← e, div_self pos.ne'])
     rwa [map_div₀, map_div₀, e', ← sub_div, norm_div, ← e, div_le_iff₀ pos, mul_comm] at this
-  generalize ‖ι (x ^ (N + 1) - x)‖ = c at h4 h6
+  generalize ‖ι (x ^ (N + 1) - x)‖ = c at h4 hNormBound
   suffices ‖ι x - τ x‖ ≤ c * ‖ι x - τ x‖ by nlinarith [norm_nonneg (ι x - τ x)]
   set S := ∑ i ∈ Finset.range (N + 1), ι x ^ i * τ x ^ (N + 1 - 1 - i) with hS
   have h7 : ‖S‖ < 1 := by
@@ -78,11 +78,11 @@ theorem padic_embeddings_eq_of_same_residues {K : Type} [Field K] [NumberField K
     · rw [norm_mul]
       exact mul_lt_one_of_nonneg_of_lt_one_right (hPowNorm i) (norm_nonneg _)
         ((h2 _ (by rw [map_pow]; exact hPowNorm _)).trans_lt h1)
-  have hAuxBound : ‖1 - S‖ = 1 := by
+  have hNormOneSub : ‖1 - S‖ = 1 := by
     simpa using IndexSet.norm_eq_of_sub_lt (a := 1) (b := 1 - S) (by simpa using h7)
   have hDiffEq : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
     rw [sub_mul, hS, geom_sum₂_mul, map_sub, map_sub, map_pow, map_pow]; ring
-  rwa [hDiffEq, norm_neg, norm_mul, hAuxBound, one_mul] at h6
+  rwa [hDiffEq, norm_neg, norm_mul, hNormOneSub, one_mul] at hNormBound
 
 variable {K L : AlgebraicIntermediateField2} [NumberField K] [NumberField L] {p : ℕ} [Fact p.Prime]
     {ι : AlgebraicClosureRat →+* PadicAlgCl p}

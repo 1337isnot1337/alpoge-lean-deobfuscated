@@ -77,7 +77,7 @@ theorem place_properties : ProductFormulaProperties := by
       | some q =>
         rw [Finset.mem_coe, Finset.some_mem_insertNone, hTDef2]
         exact Finset.mem_subtype.mpr (by_contra fun h => hw ((hsome q).trans (hGZero q h)))
-    have hSupportLe : (Function.support fun w => |Real.log (placeNorm w x)|) ⊆ ↑(Finset.insertNone T) := fun w hw =>
+    have hSupportSub : (Function.support fun w => |Real.log (placeNorm w x)|) ⊆ ↑(Finset.insertNone T) := fun w hw =>
       hsupp (by simpa [Function.mem_support] using hw)
     refine ⟨(Finset.insertNone T).finite_toSet.subset hsupp, ?_, ?_⟩
     · rw [finsum_eq_sum_of_support_subset _ hsupp, Finset.sum_insertNone, hLogEq]
@@ -85,7 +85,7 @@ theorem place_properties : ProductFormulaProperties := by
       rw [hSumReindex g, hgDef2]
       simp only [sub_mul, Finset.sum_sub_distrib, sum_factorization_mul_log_eq_log hnS, sum_factorization_mul_log_eq_log hPrimeSub]
       ring
-    · rw [finsum_eq_sum_of_support_subset _ hSupportLe, Finset.sum_insertNone, hLogEq]
+    · rw [finsum_eq_sum_of_support_subset _ hSupportSub, Finset.sum_insertNone, hLogEq]
       simp_rw [hsome]
       rw [hSumReindex fun p => |g p|]
       have hbound : ∑ p ∈ S, |g p| ≤ Real.log d + Real.log n := by

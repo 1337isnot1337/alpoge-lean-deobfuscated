@@ -26,9 +26,9 @@ theorem comparison_error_eq_upper_half_plane :
   rfl
 
 theorem weighted_norm_product_bound : WeightedNormProductBound := by
-  intro G _ _ red F k T M hF hbdd hk hT hM hequiv hCount
+  intro G _ _ red F k T M hF hbdd hk hT hM hequiv hCompat
   rw [weighted_norm_eq_upper_half_plane, comparison_center_eq_upper_half_plane,
     comparison_error_eq_upper_half_plane] at *
-  exact exists_weighted_norm_product_bound red F hF hbdd hk hT hM hequiv hCount
+  exact exists_weighted_norm_product_bound red F hF hbdd hk hT hM hequiv hCompat
 
 end ArithmeticResults

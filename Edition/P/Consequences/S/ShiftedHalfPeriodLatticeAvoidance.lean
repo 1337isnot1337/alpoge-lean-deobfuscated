@@ -38,14 +38,14 @@ lemma quarter_lt_norm_sq_of_odd_left {x y : ℝ} {A B : ℤ} (h1 : 1 ≤ x ^ 2 +
     simp only [Int.cast_zero, zero_mul, add_zero]
     nlinarith
   · have hB1 := one_le_sq_of_int_ne_zero hB
-    have hBAuxiliary : y ^ 2 ≤ (B : ℝ) ^ 2 * y ^ 2 := le_mul_of_one_le_left (sq_nonneg y) hB1
+    have hSqLe26 : y ^ 2 ≤ (B : ℝ) ^ 2 * y ^ 2 := le_mul_of_one_le_left (sq_nonneg y) hB1
     nlinarith [sq_nonneg ((A : ℝ) + B * x)]
 
 lemma norm_sq_quarter_lt_of_odd_right {x y : ℝ} {A B : ℤ} (h1 : 1 ≤ x ^ 2 + y ^ 2) (h2 : |x| ≤ 1 / 2)
     (hB : Odd B) : (x ^ 2 + y ^ 2) / 4 < (A + B * x) ^ 2 + (B * y) ^ 2 := by
   obtain ⟨hx, hy⟩ := sq_bounds_of_one_le_sum_sq_of_abs_le_half h1 h2
   have hB1 := one_le_sq_of_int_ne_zero (ne_zero_of_odd_int hB)
-  have hBAuxiliary : y ^ 2 ≤ (B : ℝ) ^ 2 * y ^ 2 := le_mul_of_one_le_left (sq_nonneg y) hB1
+  have hSqLe26 : y ^ 2 ≤ (B : ℝ) ^ 2 * y ^ 2 := le_mul_of_one_le_left (sq_nonneg y) hB1
   nlinarith [sq_nonneg ((A : ℝ) + B * x)]
 
 lemma normSq_int_add_int_mul (A B : ℤ) (τ : ℂ) :
@@ -77,13 +77,13 @@ lemma lattice_relation_rearrange {p : ℂ} (hp : p ≠ 0) {ω ω₁ ω₂ u c₀
 end ShiftedHalfPeriodNotInLattice
 
 theorem shifted_halfPeriod_not_mem_lattice : ShiftedHalfPeriodNotInLattice := by
-  intro p _ Λ i u a hp hReductionBound hu hmem
+  intro p _ Λ i u a hp hIdx hu hmem
   obtain ⟨m, n, e⟩ := PeriodPair.mem_lattice.mp hmem
   unfold torsionLift at e
   have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)
   have h0 : Λ.ω₁ ≠ 0 := by simpa using Λ.indep.ne_zero 0
   have key := ShiftedHalfPeriodNotInLattice.lattice_relation_rearrange hp0 e
-  obtain ⟨h1, h2⟩ := ShiftedHalfPeriodNotInLattice.reduced_ratio_fundamental_domain hReductionBound h0
+  obtain ⟨h1, h2⟩ := ShiftedHalfPeriodNotInLattice.reduced_ratio_fundamental_domain hIdx h0
   have hω₂ : Λ.ω₂ = Λ.ω₂ / Λ.ω₁ * Λ.ω₁ := by field_simp
   generalize Λ.ω₂ / Λ.ω₁ = τ at h1 h2 hω₂
   have hu2 : Complex.normSq u ≤ 1 / 16 := by

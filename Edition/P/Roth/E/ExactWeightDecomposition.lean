@@ -26,30 +26,29 @@ theorem coeff_mul_weighted_component {σ R : Type} [CommSemiring R] {w : σ → 
     rw [MvPolynomial.coeff_weightedHomogeneousComponent]
     split_ifs with h2
     · rfl
-    · by_cases hGNonneg : G.coeff x.1 = 0
-      · rw [hGNonneg, zero_mul, zero_mul]
+    · by_cases hCoeffZero53 : G.coeff x.1 = 0
+      · rw [hCoeffZero53, zero_mul, zero_mul]
       · exfalso
         apply h2
         have hx' : x.1 + x.2 = d := by simpa using hx
-        rw [← hx', map_add, hG hGNonneg] at h
+        rw [← hx', map_add, hG hCoeffZero53] at h
         linarith
   · rw [MvPolynomial.coeff_mul]
     refine Finset.sum_eq_zero fun x hx => ?_
     rw [MvPolynomial.coeff_weightedHomogeneousComponent]
     split_ifs with h2
-    · by_cases hGNonneg : G.coeff x.1 = 0
-      · rw [hGNonneg, zero_mul]
+    · by_cases hCoeffZero53 : G.coeff x.1 = 0
+      · rw [hCoeffZero53, zero_mul]
       · exfalso
         apply h
         have hx' : x.1 + x.2 = d := by simpa using hx
-        rw [← hx', map_add, hG hGNonneg, h2]
+        rw [← hx', map_add, hG hCoeffZero53, h2]
     · rw [mul_zero]
 
 theorem exact_weight_decomposition : BoundedWeightCoefficientSelection := by
   intro p _ ω n F G A w g hF hG hsum
   classical
-  have hom : ∀ {Q : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo} {γ : ℝ},
-      Q ∈ exactWeight p binaryDepthTwo (ResidueFieldClosure p) ω γ →
+  have hom : ∀ {Q : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo} {γ : ℝ}, Q ∈ exactWeight p binaryDepthTwo (ResidueFieldClosure p) ω γ →
       Q.IsWeightedHomogeneous (fun v : CoordIndex binaryDepthTwo => ω v.1.1 * coordWeight p v) γ :=
     fun h _ hd => mem_exactWeight_iff.1 h _ (mem_support_iff.2 hd)
   refine ⟨fun j => weightedHomogeneousComponent (fun v : CoordIndex binaryDepthTwo => ω v.1.1 * coordWeight p v) (w - g j) (A j),

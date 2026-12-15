@@ -16,8 +16,8 @@ def ManyPointsGiveBoundedModel (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field
 
 theorem CurveFunctionFieldComparison.genus_and_point_count_of_field_comparison (w : CurveFunctionFieldComparison) {F : Type} [Field F] [NumberField F] (C : SmoothCurveData F) : IsCurveFunctionField F C.field ∧
     C.genus2 = ArithmeticResults.Curves2.genus2 F C.field ∧ ENat.card C.RationalPoint2 = (points2 F C.field).encard := by
-  obtain ⟨h, forms2, -, e, -⟩ := w F C
-  exact ⟨h, congrArg (fun N : Submodule F _ => finrank F N) forms2, ENat.card_congr e⟩
+  obtain ⟨h, hSubEq, -, e, -⟩ := w F C
+  exact ⟨h, congrArg (fun N : Submodule F _ => finrank F N) hSubEq, ENat.card_congr e⟩
 
 theorem imported_uniform_points_of_count (w : CurveFunctionFieldComparison) {G : ℕ → ℕ} (h : UniformPointCountBound G) : RationalPointBoundByGenusAndDegree G := fun F _ _ C two => by
   obtain ⟨saturated_of_lift_base, gen, card⟩ := w.genus_and_point_count_of_field_comparison C

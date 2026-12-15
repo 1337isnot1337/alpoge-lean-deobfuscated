@@ -38,15 +38,15 @@ private lemma homogenization_eq_pow_mul_eval_div (f : ℤ[X]) (a : ℤ) {b : ℤ
 
 theorem homogenization_prod_X_add_C (s : Finset ℕ) (a b : ℤ) :
     homogenizedEval2 (∏ t ∈ s, (X + C (t : ℤ))) a b = ∏ t ∈ s, (a + t * b) := by
-  have hMon : (∏ t ∈ s, (X + C (t : ℤ))).Monic := monic_prod_of_monic _ _ fun t _ => monic_X_add_C _
+  have hProdMonic : (∏ t ∈ s, (X + C (t : ℤ))).Monic := monic_prod_of_monic _ _ fun t _ => monic_X_add_C _
   rcases eq_or_ne b 0 with rfl | hb
   · rw [homogenizedEval2, nat_degree_prod_X_add_C, Finset.sum_eq_single s.card]
-    · have hc := hMon.coeff_natDegree
+    · have hc := hProdMonic.coeff_natDegree
       rw [nat_degree_prod_X_add_C] at hc
       rw [hc, Nat.sub_self, pow_zero, one_mul, mul_one]
       simp
-    · intro i hi hNonzero
-      have hlt : i < s.card := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hNonzero
+    · intro i hi hiNe
+      have hlt : i < s.card := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hiNe
       simp [Nat.sub_ne_zero_of_lt hlt]
     · intro h
       exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self _)) h

@@ -30,11 +30,11 @@ theorem congr_of_eqOn {ν ν' : NormalizedPlace L t → V → ℝ≥0} {W : Subm
   refine iInf_congr fun g => Finset.prod_congr rfl fun i _ => h b _ ?_
   exact W.sum_mem fun j _ => W.smul_mem _ (base_proof_mem W j)
 
-theorem finrank_map_mkQ_add_finrank {H U : Submodule Ω V} (hEntropyBound : H ≤ U) [FiniteDimensional Ω U] :
+theorem finrank_map_mkQ_add_finrank {H U : Submodule Ω V} (hHU : H ≤ U) [FiniteDimensional Ω U] :
     finrank Ω (U.map H.mkQ) + finrank Ω H = finrank Ω U := by
   have h := LinearMap.finrank_range_add_finrank_ker (H.mkQ.domRestrict U)
   rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict, Submodule.ker_mkQ] at h
-  rw [← h, (Submodule.comapSubtypeEquivOfLe hEntropyBound).finrank_eq]
+  rw [← h, (Submodule.comapSubtypeEquivOfLe hHU).finrank_eq]
 
 theorem exists_submodule_finrank_pred (W : Submodule Ω V) {m : ℕ} (hW : finrank Ω W = m + 1) :
     ∃ H ≤ W, finrank Ω H = m := by
@@ -47,38 +47,38 @@ theorem exists_submodule_finrank_pred (W : Submodule Ω V) {m : ℕ} (hW : finra
   · rw [finrank_span_eq_card, Fintype.card_fin]
     exact (e.linearIndependent.comp _ (Fin.castSucc_injective m)).map' W.subtype W.ker_subtype
 
-theorem exists_intermediate_submodule_slope (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (hCardIter : AdelicDegreeOfLine) (hQuot : AdelicDegreeOfImage) (hTwoBound : RankTwoVectorNearAverage)
-    {ν : NormalizedPlace L t → V → ℝ≥0} {H W : Submodule Ω V} (hW : HasGaloisOrthonormalBasis ν W) (hHMem2 : H ≤ W) {m : ℕ}
+theorem exists_intermediate_submodule_slope (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (lineDegree2 : AdelicDegreeOfLine) (imageDegree : AdelicDegreeOfImage) (nearAverage : RankTwoVectorNearAverage)
+    {ν : NormalizedPlace L t → V → ℝ≥0} {H W : Submodule Ω V} (hW : HasGaloisOrthonormalBasis ν W) (hHLe13 : H ≤ W) {m : ℕ}
     (hH : finrank Ω H = m) (hWr : finrank Ω W = m + 2) {η : ℝ} (hη : 0 < η) :
     ∃ G, H ≤ G ∧ G ≤ W ∧ finrank Ω G = m + 1 ∧ (avgLogCovolume ν H + avgLogCovolume ν W) / 2 - η ≤ avgLogCovolume ν G := by
   have : FiniteDimensional Ω W := Module.finite_of_finrank_eq_succ hWr
   let f := H.mkQ
   have hkf : LinearMap.ker f = H := Submodule.ker_mkQ H
-  obtain ⟨hQa, hQe⟩ := hQuot L Ω t hB V (V ⧸ H) V ν f W hW
-  have hkPowLeTwoH : W ⊓ LinearMap.ker f = H := by rw [hkf]; exact inf_eq_right.mpr hHMem2
-  rw [hkPowLeTwoH] at hQe
+  obtain ⟨hQa, hQe⟩ := imageDegree L Ω t hB V (V ⧸ H) V ν f W hW
+  have hWInfKer : W ⊓ LinearMap.ker f = H := by rw [hkf]; exact inf_eq_right.mpr hHLe13
+  rw [hWInfKer] at hQe
   have h2 : finrank Ω (W.map f) = 2 := by
-    have h := finrank_map_mkQ_add_finrank hHMem2
+    have h := finrank_map_mkQ_add_finrank hHLe13
     change finrank Ω (W.map f) + finrank Ω H = finrank Ω W at h
     omega
-  obtain ⟨y, hy, hy0, hyStep⟩ :=
-    hTwoBound L Ω t hB (V ⧸ H) V V (fun b => quotientNorm2 (ν b) f W) (W.map f) η hQa h2 hη
-  obtain ⟨-, general_type_specialization_of_inputs⟩ := hCardIter L Ω t hB (V ⧸ H) V V (fun b => quotientNorm2 (ν b) f W) (W.map f) y hQa hy hy0
+  obtain ⟨y, hy, hy0, hYHeightBound⟩ :=
+    nearAverage L Ω t hB (V ⧸ H) V V (fun b => quotientNorm2 (ν b) f W) (W.map f) η hQa h2 hη
+  obtain ⟨-, hYBound⟩ := lineDegree2 L Ω t hB (V ⧸ H) V V (fun b => quotientNorm2 (ν b) f W) (W.map f) y hQa hy hy0
   let G := W ⊓ (Ω ∙ y).comap f
-  have hGinW : G ≤ W := inf_le_left
-  have hHG : H ≤ G := le_inf hHMem2 fun x hx => by
+  have hGLe21 : G ≤ W := inf_le_left
+  have hHG : H ≤ G := le_inf hHLe13 fun x hx => by
     show f x ∈ Ω ∙ y
     rw [LinearMap.mem_ker.mp (hkf.symm ▸ hx : x ∈ LinearMap.ker f)]
     exact Submodule.zero_mem _
-  have hAux7 : HasGaloisOrthonormalBasis ν G := hSub L Ω t hB V V V ν W G hW hGinW
-  have hMapG : G.map f = Ω ∙ y := by
+  have hGAdmissible : HasGaloisOrthonormalBasis ν G := hSub L Ω t hB V V V ν W G hW hGLe21
+  have hMapGEqSpan : G.map f = Ω ∙ y := by
     refine le_antisymm ((Submodule.map_mono inf_le_right).trans (Submodule.map_comap_le _ _)) ?_
     rw [Submodule.span_singleton_le_iff_mem]
     obtain ⟨x, hx, hxy⟩ := hy
     exact ⟨x, ⟨hx, show f x ∈ Ω ∙ y by rw [hxy]; exact Submodule.mem_span_singleton_self y⟩, hxy⟩
-  have hGrowth5 : G ⊓ LinearMap.ker f = H := by rw [hkf]; exact inf_eq_right.mpr hHG
-  obtain ⟨-, hGDivE⟩ := hQuot L Ω t hB V (V ⧸ H) V ν f G hAux7
-  rw [hGrowth5, hMapG] at hGDivE
+  have hGInfKer : G ⊓ LinearMap.ker f = H := by rw [hkf]; exact inf_eq_right.mpr hHG
+  obtain ⟨-, hQuotBound⟩ := imageDegree L Ω t hB V (V ⧸ H) V ν f G hGAdmissible
+  rw [hGInfKer, hMapGEqSpan] at hQuotBound
   have hcong : avgLogCovolume (fun b => quotientNorm2 (ν b) f G) (Ω ∙ y) = avgLogCovolume (fun b => quotientNorm2 (ν b) f W) (Ω ∙ y) := by
     refine congr_of_eqOn fun b z hz => ?_
     unfold quotientNorm2
@@ -86,88 +86,88 @@ theorem exists_intermediate_submodule_slope (hB : FunctionFieldBase L t) (hSub :
     ext s
     constructor
     · rintro ⟨v, hWitness, hfv, hs⟩
-      exact ⟨v, hGinW hWitness, hfv, hs⟩
+      exact ⟨v, hGLe21 hWitness, hfv, hs⟩
     · rintro ⟨v, hWitness, hfv, hs⟩
       exact ⟨v, ⟨hWitness, show f v ∈ Ω ∙ y by rw [hfv]; exact hz⟩, hfv, hs⟩
-  have : FiniteDimensional Ω G := Submodule.finiteDimensional_of_le hGinW
-  have hGBound3 := finrank_map_mkQ_add_finrank hHG
-  change finrank Ω (G.map f) + finrank Ω H = finrank Ω G at hGBound3
-  rw [hMapG, finrank_span_singleton hy0] at hGBound3
-  refine ⟨G, hHG, hGinW, by omega, ?_⟩
+  have : FiniteDimensional Ω G := Submodule.finiteDimensional_of_le hGLe21
+  have hRankSum := finrank_map_mkQ_add_finrank hHG
+  change finrank Ω (G.map f) + finrank Ω H = finrank Ω G at hRankSum
+  rw [hMapGEqSpan, finrank_span_singleton hy0] at hRankSum
+  refine ⟨G, hHG, hGLe21, by omega, ?_⟩
   linarith
 
-theorem exists_hyperplane_avg_covolume_bound (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (hCardIter : AdelicDegreeOfLine) (hQuot : AdelicDegreeOfImage)
-    (hBAux : ExistsSlopeBound) (hTwoBound : RankTwoVectorNearAverage) (ν : NormalizedPlace L t → V → ℝ≥0) (m : ℕ) :
+theorem exists_hyperplane_avg_covolume_bound (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (lineDegree2 : AdelicDegreeOfLine) (imageDegree : AdelicDegreeOfImage)
+    (slopeBound : ExistsSlopeBound) (nearAverage : RankTwoVectorNearAverage) (ν : NormalizedPlace L t → V → ℝ≥0) (m : ℕ) :
     ∀ W : Submodule Ω V, HasGaloisOrthonormalBasis ν W → finrank Ω W = m + 2 → ∀ ε : ℝ, 0 < ε →
       ∃ H ≤ W, finrank Ω H = m + 1 ∧ ((m : ℝ) + 1) * avgLogCovolume ν W ≤ ((m : ℝ) + 2) * avgLogCovolume ν H + ε := by
   induction m with
   | zero =>
     intro W hW hWr ε hε
-    obtain ⟨v, hWitness, hNz2, hMulAux⟩ := hTwoBound L Ω t hB V V V ν W (ε / 2) hW hWr (half_pos hε)
-    obtain ⟨-, hEvalEq⟩ := hCardIter L Ω t hB V V V ν W v hW hWitness hNz2
-    refine ⟨Ω ∙ v, (Submodule.span_singleton_le_iff_mem _ _).mpr hWitness, finrank_span_singleton hNz2, ?_⟩
-    rw [hEvalEq]
+    obtain ⟨v, hWitness, hvNe13, hNearAvg⟩ := nearAverage L Ω t hB V V V ν W (ε / 2) hW hWr (half_pos hε)
+    obtain ⟨-, hDegBound42⟩ := lineDegree2 L Ω t hB V V V ν W v hW hWitness hvNe13
+    refine ⟨Ω ∙ v, (Submodule.span_singleton_le_iff_mem _ _).mpr hWitness, finrank_span_singleton hvNe13, ?_⟩
+    rw [hDegBound42]
     push_cast
     linarith
   | succ m ih =>
     intro W hW hWr ε hε
-    obtain ⟨a, ha⟩ := hBAux L Ω t hB V V V ν W hW
+    obtain ⟨a, ha⟩ := slopeBound L Ω t hB V V V ν W hW
     let S : Set ℝ := {x | ∃ U ≤ W, finrank Ω U = m + 2 ∧ avgLogCovolume ν U = x}
-    have hSNe : S.Nonempty := by
-      obtain ⟨U, hU, hUAux2⟩ := exists_submodule_finrank_pred W (m := m + 2) (by rw [hWr])
-      exact ⟨_, U, hU, hUAux2, rfl⟩
+    have hSNonempty : S.Nonempty := by
+      obtain ⟨U, hU, hURank⟩ := exists_submodule_finrank_pred W (m := m + 2) (by rw [hWr])
+      exact ⟨_, U, hU, hURank, rfl⟩
     have hBddAbove3 : BddAbove S := by
       refine ⟨avgLogCovolume ν W + a, ?_⟩
-      rintro _ ⟨U, hU, hUAux2, rfl⟩
+      rintro _ ⟨U, hU, hURank, rfl⟩
       have h1 := ha U hU
-      have h2 : ((finrank Ω W : ℝ) - finrank Ω U) = 1 := by rw [hUAux2, hWr]; push_cast; ring
+      have h2 : ((finrank Ω W : ℝ) - finrank Ω U) = 1 := by rw [hURank, hWr]; push_cast; ring
       rw [h2, mul_one] at h1
       linarith
     have hk : (0 : ℝ) < (m : ℝ) + 2 := by positivity
     let δ : ℝ := ε / (8 * ((m : ℝ) + 2))
     have hδ : 0 < δ := by positivity
-    have hDelta15 : ((m : ℝ) + 2) * δ = ε / 8 := by
+    have hDeltaEq : ((m : ℝ) + 2) * δ = ε / 8 := by
       simp only [δ]
       field_simp
-    obtain ⟨_, ⟨F, hPartition, hFApplied, rfl⟩, hF⟩ := exists_lt_of_lt_csSup hSNe (sub_lt_self (sSup S) hδ)
-    obtain ⟨H, hDivAux, hHBound, hHAux⟩ :=
-      ih F (hSub L Ω t hB V V V ν W F hW hPartition) hFApplied (ε / 2) (half_pos hε)
-    obtain ⟨G, -, hGinW, hGBound3, hG2⟩ :=
-      exists_intermediate_submodule_slope hB hSub hCardIter hQuot hTwoBound hW (hDivAux.trans hPartition) hHBound hWr hδ
-    have hGAux3 : avgLogCovolume ν G ≤ sSup S := le_csSup hBddAbove3 ⟨G, hGinW, hGBound3, rfl⟩
-    refine ⟨F, hPartition, hFApplied, ?_⟩
+    obtain ⟨_, ⟨F, hFLeW, hFinrankF, rfl⟩, hF⟩ := exists_lt_of_lt_csSup hSNonempty (sub_lt_self (sSup S) hδ)
+    obtain ⟨H, hHLeF, hFinrank14, hCovolume⟩ :=
+      ih F (hSub L Ω t hB V V V ν W F hW hFLeW) hFinrankF (ε / 2) (half_pos hε)
+    obtain ⟨G, -, hGLe21, hRankSum, hGBound⟩ :=
+      exists_intermediate_submodule_slope hB hSub lineDegree2 imageDegree nearAverage hW (hHLeF.trans hFLeW) hFinrank14 hWr hδ
+    have hGLeSup : avgLogCovolume ν G ≤ sSup S := le_csSup hBddAbove3 ⟨G, hGLe21, hRankSum, rfl⟩
+    refine ⟨F, hFLeW, hFinrankF, ?_⟩
     have h1 : avgLogCovolume ν W ≤ 2 * avgLogCovolume ν F + 4 * δ - avgLogCovolume ν H := by linarith
     have h2 := mul_le_mul_of_nonneg_left h1 hk.le
     push_cast
     linarith
 
-theorem exists_vector_near_average (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (hCardIter : AdelicDegreeOfLine) (hQuot : AdelicDegreeOfImage)
-    (hBAux : ExistsSlopeBound) (hTwoBound : RankTwoVectorNearAverage) (ν : NormalizedPlace L t → V → ℝ≥0) (n : ℕ) :
+theorem exists_vector_near_average (hB : FunctionFieldBase L t) (hSub : AdelicSubspaceRestricts) (lineDegree2 : AdelicDegreeOfLine) (imageDegree : AdelicDegreeOfImage)
+    (slopeBound : ExistsSlopeBound) (nearAverage : RankTwoVectorNearAverage) (ν : NormalizedPlace L t → V → ℝ≥0) (n : ℕ) :
     ∀ W : Submodule Ω V, HasGaloisOrthonormalBasis ν W → finrank Ω W = n + 1 → ∀ ε : ℝ, 0 < ε →
       ∃ v ∈ W, v ≠ 0 ∧ avgLogCovolume ν W / ((n : ℝ) + 1) - ε ≤ vectorDegree ν v := by
   induction n with
   | zero =>
     intro W hW hWr ε hε
-    have hNonzero : W ≠ ⊥ := by
+    have hWNeBot : W ≠ ⊥ := by
       rintro rfl
       rw [finrank_bot] at hWr
       omega
-    obtain ⟨v, hWitness, hNz2⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonzero
+    obtain ⟨v, hWitness, hvNe13⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWNeBot
     have : FiniteDimensional Ω W := Module.finite_of_finrank_eq_succ hWr
-    have hW2 : Ω ∙ v = W := Submodule.eq_of_le_of_finrank_eq
-      ((Submodule.span_singleton_le_iff_mem _ _).mpr hWitness) (by rw [finrank_span_singleton hNz2, hWr])
-    obtain ⟨-, hEvalEq⟩ := hCardIter L Ω t hB V V V ν W v hW hWitness hNz2
-    refine ⟨v, hWitness, hNz2, ?_⟩
-    rw [← hEvalEq, hW2]
+    have hSpanEqW : Ω ∙ v = W := Submodule.eq_of_le_of_finrank_eq
+      ((Submodule.span_singleton_le_iff_mem _ _).mpr hWitness) (by rw [finrank_span_singleton hvNe13, hWr])
+    obtain ⟨-, hDegBound42⟩ := lineDegree2 L Ω t hB V V V ν W v hW hWitness hvNe13
+    refine ⟨v, hWitness, hvNe13, ?_⟩
+    rw [← hDegBound42, hSpanEqW]
     simp only [Nat.cast_zero, zero_add, div_one]
     linarith
   | succ n ih =>
     intro W hW hWr ε hε
-    obtain ⟨H, hHMem2, hHBound, hHAux⟩ :=
-      exists_hyperplane_avg_covolume_bound hB hSub hCardIter hQuot hBAux hTwoBound ν n W hW hWr (ε / 2) (half_pos hε)
-    obtain ⟨v, hWitness, hNz2, hMulAux⟩ :=
-      ih H (hSub L Ω t hB V V V ν W H hW hHMem2) hHBound (ε / 2) (half_pos hε)
-    refine ⟨v, hHMem2 hWitness, hNz2, ?_⟩
+    obtain ⟨H, hHLe13, hFinrank14, hCovolume⟩ :=
+      exists_hyperplane_avg_covolume_bound hB hSub lineDegree2 imageDegree slopeBound nearAverage ν n W hW hWr (ε / 2) (half_pos hε)
+    obtain ⟨v, hWitness, hvNe13, hNearAvg⟩ :=
+      ih H (hSub L Ω t hB V V V ν W H hW hHLe13) hFinrank14 (ε / 2) (half_pos hε)
+    refine ⟨v, hHLe13 hWitness, hvNe13, ?_⟩
     have hp : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     have hq : (0 : ℝ) < (n : ℝ) + 1 + 1 := by positivity
     have hpq : 1 ≤ ((n : ℝ) + 1 + 1) * ((n : ℝ) + 1) := by nlinarith
@@ -184,20 +184,20 @@ namespace ArithmeticCore.ValuedFunctionFields
 open Module
 
 theorem vector_near_average_step : VectorNearAverageStep := by
-  intro _ _ hSub _ hCardIter hQuot hBAux _ hTwoBound L Ω _ _ _ t hB V _ _ _ _ _ _ _ _ ν W ε hW hWNeZero hε
+  intro _ _ hSub _ lineDegree2 imageDegree slopeBound _ nearAverage L Ω _ _ _ t hB V _ _ _ _ _ _ _ _ ν W ε hW hFinrankW hε
   have hW' := hW
   obtain ⟨-, N, r, e, he, -⟩ := hW'
   have : FiniteDimensional Ω W := he ▸ FiniteDimensional.span_of_finite Ω (Set.finite_range e)
   have hpos : 0 < finrank Ω W := by
     rw [pos_iff_ne_zero]
     intro h
-    exact hWNeZero (Submodule.finrank_eq_zero.mp h)
+    exact hFinrankW (Submodule.finrank_eq_zero.mp h)
   obtain ⟨n, hn⟩ : ∃ n, finrank Ω W = n + 1 := ⟨_, (Nat.succ_pred_eq_of_pos hpos).symm⟩
-  obtain ⟨v, hWitness, hNz2, hMulAux⟩ :=
-    VectorNearAverage.exists_vector_near_average hB hSub hCardIter hQuot hBAux hTwoBound ν n W hW hn ε hε
-  refine ⟨v, hWitness, hNz2, ?_⟩
+  obtain ⟨v, hWitness, hvNe13, hNearAvg⟩ :=
+    VectorNearAverage.exists_vector_near_average hB hSub lineDegree2 imageDegree slopeBound nearAverage ν n W hW hn ε hε
+  refine ⟨v, hWitness, hvNe13, ?_⟩
   rw [hn]
   push_cast
-  exact hMulAux
+  exact hNearAvg
 
 end ArithmeticCore.ValuedFunctionFields

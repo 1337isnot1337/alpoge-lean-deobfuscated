@@ -70,7 +70,7 @@ theorem exists_prime_over_of_notMem {A B : Subalgebra k K} (hAB : A ≤ B) (t : 
     (q : PrimeSpectrum A) (hq : t ∉ q.asIdeal) :
     ∃ Q : PrimeSpectrum B, Q.asIdeal.comap (Subalgebra.inclusion hAB).toRingHom = q.asIdeal := by
   classical
-  have hPos12 : (t : K) ≠ 0 := fun h =>
+  have hTNe : (t : K) ≠ 0 := fun h =>
     hq (by rw [show t = 0 from Subtype.ext h]; exact q.asIdeal.zero_mem)
   have hq' := q.isPrime
   have hcomap : (q.asIdeal.map (Subalgebra.inclusion hAB).toRingHom).comap
@@ -87,11 +87,11 @@ theorem exists_prime_over_of_notMem {A B : Subalgebra k K} (hAB : A ≤ B) (t : 
   · rw [← hcomap, htop, Ideal.comap_top]
   · obtain ⟨m, hm⟩ := hB y y.2
     obtain ⟨l, hl⟩ := hB z z.2
-    obtain ⟨n, a, ha, haAux9⟩ := clear_denominator_of_mem_map_ideal hAB t hB q.asIdeal hyz
+    obtain ⟨n, a, ha, hYzEq⟩ := clear_denominator_of_mem_map_ideal hAB t hB q.asIdeal hyz
     have key : t ^ n * ((⟨_, hm⟩ : A) * ⟨_, hl⟩) = t ^ (m + l) * a := by
       apply Subtype.ext
       push_cast
-      rw [← haAux9]
+      rw [← hYzEq]
       push_cast
       ring
     have hmem : (⟨_, hm⟩ : A) * ⟨_, hl⟩ ∈ q.asIdeal := by
@@ -106,7 +106,7 @@ theorem exists_prime_over_of_notMem {A B : Subalgebra k K} (hAB : A ≤ B) (t : 
         apply Subtype.ext
         simp only [Subalgebra.coe_mul, Subalgebra.coe_pow, AlgHom.toRingHom_eq_coe,
           RingHom.coe_coe, Subalgebra.coe_inclusion]
-        rw [inv_pow, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hPos12), one_mul]
+        rw [inv_pow, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hTNe), one_mul]
       rw [e]
       exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hw)
     rcases hq'.mem_or_mem hmem with h | h
@@ -198,17 +198,17 @@ theorem exists_extension_of_generator_values {A A' : Subalgebra k K} (hAPrime : 
   have haU : IsUnit (algebraMap A K a) := isUnit_iff_ne_zero.mpr (by simpa using ha)
   have ha0 : a ≠ 0 := fun h => ha (by rw [h]; rfl)
   let j : Localization.Away a →+* K := Localization.awayLift (algebraMap A K) a haU
-  have hAlgebraic21 : ∀ x : A, j (algebraMap A (Localization.Away a) x) = x :=
+  have hJAlg : ∀ x : A, j (algebraMap A (Localization.Away a) x) = x :=
     fun x => IsLocalization.lift_eq _ _
   have hj : Function.Injective j := by
     rw [injective_iff_map_eq_zero]
     intro l hl
     obtain ⟨⟨x, y⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers a) l
     have h1 := congrArg j (IsLocalization.mk'_spec (Localization.Away a) x y)
-    rw [map_mul, hl, zero_mul, hAlgebraic21] at h1
+    rw [map_mul, hl, zero_mul, hJAlg] at h1
     have hx : x = 0 := Subtype.ext h1.symm
     simp [hx, IsLocalization.mk'_zero]
-  have hAction : Function.Injective (algebraMap R (Localization.Away (θ a))) :=
+  have hInjective : Function.Injective (algebraMap R (Localization.Away (θ a))) :=
     IsLocalization.injective (Localization.Away (θ a)) (Submonoid.powers_le.mpr hθ)
   let Φ : Localization.Away a →+* Localization.Away (θ a) := Localization.awayMap θ a
   have hΦ : ∀ x : A, Φ (algebraMap A (Localization.Away a) x) =
@@ -229,29 +229,29 @@ theorem exists_extension_of_generator_values {A A' : Subalgebra k K} (hAPrime : 
         rw [map_mul, hΦ, hΦ, hs, map_mul] at h1
         exact ((hunit.mul_left_inj).mp h1).symm
       · have h1 := congrArg j hspec
-        rw [map_mul, hAlgebraic21, hAlgebraic21] at h1
+        rw [map_mul, hJAlg, hJAlg] at h1
         exact mul_right_cancel₀ ha h1
-    | algebraMap x => exact ⟨algebraMap A (Localization.Away a) x, ⟨θ x, (hΦ x).symm⟩, hAlgebraic21 x⟩
+    | algebraMap x => exact ⟨algebraMap A (Localization.Away a) x, ⟨θ x, (hΦ x).symm⟩, hJAlg x⟩
     | add x y _ _ hx hy => exact T.add_mem hx hy
     | mul x y _ _ hx hy => exact T.mul_mem hx hy
   have hle : ∀ y ∈ A', y ∈ T := fun y hy => hT y (hgen y hy)
-  obtain ⟨h1, hLower⟩ := exists_factor_of_range_subset j hj A'.val.toRingHom
+  obtain ⟨h1, hJH⟩ := exists_factor_of_range_subset j hj A'.val.toRingHom
     (fun y => by
       obtain ⟨l, _, e⟩ := hle y y.2
       exact ⟨l, e⟩)
-  have hInvMem29 : ∀ y : A', j (h1 y) = y := fun y => RingHom.congr_fun hLower y
-  obtain ⟨ψ, hψ⟩ := exists_factor_of_range_subset (algebraMap R (Localization.Away (θ a))) hAction (Φ.comp h1)
+  have hJInv : ∀ y : A', j (h1 y) = y := fun y => RingHom.congr_fun hJH y
+  obtain ⟨ψ, hψ⟩ := exists_factor_of_range_subset (algebraMap R (Localization.Away (θ a))) hInjective (Φ.comp h1)
     (fun y => by
       obtain ⟨l, hl, e⟩ := hle y y.2
-      have e' : h1 y = l := hj (by rw [hInvMem29, e])
+      have e' : h1 y = l := hj (by rw [hJInv, e])
       rw [RingHom.comp_apply, e']
       exact hl)
   refine ⟨ψ, ?_⟩
   ext x
-  apply hAction
+  apply hInjective
   have e1 := RingHom.congr_fun hψ (Subalgebra.inclusion hAPrime x)
   have e2 : h1 (Subalgebra.inclusion hAPrime x) = algebraMap A (Localization.Away a) x :=
-    hj (by rw [hInvMem29, hAlgebraic21]; rfl)
+    hj (by rw [hJInv, hJAlg]; rfl)
   refine e1.trans ?_
   rw [RingHom.comp_apply, e2, hΦ]
 

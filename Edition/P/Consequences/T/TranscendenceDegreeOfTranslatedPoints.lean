@@ -45,7 +45,7 @@ theorem exists_limit_of_approx (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ)
   have hS0 : S 0 := by
     obtain ⟨b, y, hy, hW⟩ := RationalPoint2.exists_normalized_rep hρ (0 : G.RationalPoint2 E)
     exact ⟨E, inferInstance, inferInstance, inferInstance, inferInstance, 0, b, y, hy, hW, by simp⟩
-  have hSumBound2 : ∀ n, S n → n ≤ r + 1 := by
+  have hBoundR : ∀ n, S n → n ≤ r + 1 := by
     rintro n ⟨L, _, _, _, _, W, b, y, -, -, hn⟩
     exact_mod_cast hn.trans (trdeg_adjoin_le_coord_count E y)
   have hSd : S (Nat.findGreatest S (r + 1)) := Nat.findGreatest_spec (P := S) (Nat.zero_le _) hS0
@@ -61,7 +61,7 @@ theorem exists_limit_of_approx (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ)
   have hS1 : S (Nat.findGreatest S (r + 1) + 1) :=
     ⟨L', inferInstance, inferInstance, inferInstance, inferInstance, W', b', y', hc', hW', by
       rw [hm]; exact_mod_cast hdm⟩
-  exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hSumBound2 _ hS1) hS1
+  exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hBoundR _ hS1) hS1
 
 theorem sub_coord_mem_adjoin_of_normalized (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E L : Type} [Field E] [Field L] [Algebra k E]
     [Algebra k L] [Algebra E L] [IsScalarTower k E L] {W : G.RationalPoint2 L} {x : Fin (r + 1) → L} (hW : W.Has2 x)
@@ -69,13 +69,13 @@ theorem sub_coord_mem_adjoin_of_normalized (G : ω.importedGroupLaw) (hρ : Homo
     (hy : (G.map hρ (IsScalarTower.toAlgHom k E L) c - W).Has2 y) (hb : y b = 1) (l : Fin (r + 1)) :
     y l ∈ IntermediateField.adjoin E (Set.range x) := by
   let F := IntermediateField.adjoin E (Set.range x)
-  let jInvariantFormula : Fin (r + 1) → F := fun l => ⟨x l, IntermediateField.subset_adjoin E _ ⟨l, rfl⟩⟩
+  let xF : Fin (r + 1) → F := fun l => ⟨x l, IntermediateField.subset_adjoin E _ ⟨l, rfl⟩⟩
   let cF : Fin (r + 1) → F := fun l => algebraMap E F (c.1.rep l)
-  have hcLarge : (G.map hρ (IsScalarTower.toAlgHom k E L) c).Has2 fun l => (F.val.restrictScalars k) (cF l) :=
+  have hRestrictEq : (G.map hρ (IsScalarTower.toAlgHom k E L) c).Has2 fun l => (F.val.restrictScalars k) (cF l) :=
     G.map_has_coords hρ (IsScalarTower.toAlgHom k E L) (RationalPoint2.has_rep c)
-  have hWx : W.Has2 fun l => (F.val.restrictScalars k) (jInvariantFormula l) := hW
+  have hWx : W.Has2 fun l => (F.val.restrictScalars k) (xF l) := hW
   obtain ⟨z, hz, -⟩ := G.exists_common_sub_coords (F.val.restrictScalars k) Subtype.val_injective
-    (F.val.restrictScalars k) cF jInvariantFormula hcLarge hWx hcLarge hWx
+    (F.val.restrictScalars k) cF xF hRestrictEq hWx hRestrictEq hWx
   obtain ⟨u, -, hyz⟩ := hz.exists_finite_approx_smul hy
   have hb' : u * ((z b : F) : L) = 1 := by
     have := congrFun hyz b

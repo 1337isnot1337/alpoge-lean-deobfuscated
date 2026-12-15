@@ -47,7 +47,7 @@ end Transport
 
 theorem model_property_transfer : logLatticeOfFiniteCover (g := g) := by
   intro L K _ _ _ _ m hm
-  obtain ⟨c, n, S, hc, hcover, hSpan⟩ := hm
+  obtain ⟨c, n, S, hc, hcover, hCoverBound⟩ := hm
   refine ⟨c, hc, ?_⟩
   intro L' _ _ _ K' _ _ _ _ _ _ w' O hO
   obtain ⟨k, hk⟩ := hcover (O.comap (algebraMap K K')) fun a => by
@@ -56,7 +56,7 @@ theorem model_property_transfer : logLatticeOfFiniteCover (g := g) := by
     apply hO
     rw [← RingOfIntegers.mapRingHom_apply]
     exact w'.valuation_le_one _
-  obtain ⟨N, a, u, ha, hω⟩ := hSpan k
+  obtain ⟨N, a, u, ha, hω⟩ := hCoverBound k
   refine ⟨N, fun j => algebraMap K K' (a j),
     fun j i => Units.map (algebraMap K K' : K →* K') (u j i), fun j => ?_, ?_⟩
   · exact ValuationSubring.mem_comap.1 (hk (ha j))

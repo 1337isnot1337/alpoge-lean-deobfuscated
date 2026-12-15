@@ -96,7 +96,7 @@ private theorem appTop_identity (X : Scheme.{u}) :
     Scheme.Hom.appTop (𝟙 X) = 𝟙 (X.presheaf.obj (Opposite.op ⊤)) := by
   simp [Scheme.Hom.appTop]
 
-private theorem app_top_hom_inv_apply {X Y : Scheme.{u}} (e : X ≅ Y)
+private theorem iso_hom_app_top_inv_app_top {X Y : Scheme.{u}} (e : X ≅ Y)
     (x : ↑(X.presheaf.obj (Opposite.op ⊤))) :
     CommRingCat.Hom.hom (Scheme.Hom.appTop e.hom)
         (CommRingCat.Hom.hom (Scheme.Hom.appTop e.inv) x) = x := by
@@ -142,7 +142,7 @@ private theorem polynomialToAffineSections_X (k : Type u) [Field k] (m : ℕ)
         (CommRingCat.of (MvPolynomial (ULift.{u, 0} (Fin m)) k))).inv (MvPolynomial.X i) := by
     exact AffineSpace.SpecIso_inv_appTop_coord ..
   rw [polynomialToAffineSections_apply, ← hX]
-  exact app_top_hom_inv_apply _ _
+  exact iso_hom_app_top_inv_app_top _ _
 
 private theorem polynomialToAffineSections_surjective (k : Type u) [Field k] (m : ℕ) :
     Function.Surjective (polynomialToAffineSections k m) := by
@@ -160,7 +160,7 @@ private theorem polynomialToAffineSections_surjective (k : Type u) [Field k] (m 
       CommRingCat.Hom.hom (Scheme.Hom.appTop
         (AffineSpace.SpecIso (ULift.{u, 0} (Fin m)) (CommRingCat.of k)).inv) x := by
     exact CommRingCat.inv_hom_apply ..
-  rw [polynomialToAffineSections_apply, hinv, app_top_hom_inv_apply]
+  rw [polynomialToAffineSections_apply, hinv, iso_hom_app_top_inv_app_top]
 
 private theorem sub_constantCoeff_mem_span_X {σ : Type u} {A : Type u} [CommRing A]
     (p : MvPolynomial σ A) :

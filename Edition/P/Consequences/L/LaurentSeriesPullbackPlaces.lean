@@ -64,11 +64,11 @@ private lemma exists_const_of_algebraic (ψ : E →ₐ[k] LaurentSeries k) {x : 
   have hz : pulledBackValuation ψ z < 1 := pulled_back_valuation_sub_lt_one ψ hs.symm
   refine ⟨PowerSeries.constantCoeff s, ?_⟩
   by_contra hNonzero
-  have hZero : z ≠ 0 := sub_ne_zero.2 (Ne.symm hNonzero)
+  have hZNe : z ≠ 0 := sub_ne_zero.2 (Ne.symm hNonzero)
   have hinv : pulledBackValuation ψ z⁻¹ ≤ 1 :=
     pulled_back_valuation_integral_le_one ψ
       (hx.sub (isAlgebraic_algebraMap (PowerSeries.constantCoeff s))).inv.isIntegral
-  exact (((pulledBackValuation ψ).val_lt_one_iff hZero).1 hz).not_ge hinv
+  exact (((pulledBackValuation ψ).val_lt_one_iff hZNe).1 hz).not_ge hinv
 
 theorem laurent_place_properties : LaurentEmbeddingPlace := by
   intro k E _ _ _ ψ

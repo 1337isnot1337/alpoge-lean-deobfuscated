@@ -30,14 +30,14 @@ end StepImpliesMaximalConsequences
 
 open StepImpliesMaximalConsequences in
 theorem maximal_state_consequences : StepImpliesMaximalConsequences := by
-  intro hAdd hFiber τ F _ _ _ _ β x e U j S v ι ρ hWitness hcard hmax hUpper hZeroTerm
+  intro hAdd hFiber τ F _ _ _ _ β x e U j S v ι ρ hv hcard hmax hUpper hHouseZero
   refine ⟨fun s hs hβ i => ?_, ?_⟩
   · by_contra hNonzero
-    obtain ⟨S', hS'⟩ := hAdd τ F β x _ _ S v (ρ i) s hWitness (local_constant_log_sum_le_succ e U j)
-      (small_mono20 (le_local_constant_log_sum e U (j + 1)) (hUpper i)) (hZeroTerm i) hs hNonzero (fun h => by simp [hβ] at h)
+    obtain ⟨S', hS'⟩ := hAdd τ F β x _ _ S v (ρ i) s hv (local_constant_log_sum_le_succ e U j)
+      (small_mono20 (le_local_constant_log_sum e U (j + 1)) (hUpper i)) (hHouseZero i) hs hNonzero (fun h => by simp [hβ] at h)
     exact hmax S' (by rw [hS', Finset.card_insert_of_notMem hs, hcard])
-  · rintro ⟨H, hH, hHs, hVecAux, hHx⟩
-    obtain ⟨s, hs, S', hS'⟩ := hFiber τ F β x _ _ S v H hWitness hH hHs hVecAux hHx
+  · rintro ⟨H, hH, hHs, hHCond, hHBound⟩
+    obtain ⟨s, hs, S', hS'⟩ := hFiber τ F β x _ _ S v H hv hH hHs hHCond hHBound
     rw [local_constant_log_sum_succ] at hmax
     exact hmax S' (by rw [hS', Finset.card_insert_of_notMem hs, hcard])
 

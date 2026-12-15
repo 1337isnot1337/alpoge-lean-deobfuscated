@@ -54,10 +54,10 @@ theorem linear_vanish_bound_mul_norm {W : (Fin n → ℂ) → ℝ} {u : (Fin n �
 theorem scaled_bound_le2 {m c c' d : ℕ} {x : Fin m → ℂ} {D : ℂ} {p w N B B' B'' : ℝ} (ne : D ≠ 0) (hNPos4 : 1 ≤ N) (hx : ∀ i, ‖x i‖ * ‖D‖ ≤ B' * N ^ c') (hD : ‖D‖ ≤ B'' * N ^ d)
     (h : ∀ R, 1 ≤ R → (∀ i, ‖x i‖ ≤ R) → p * w ≤ B * R ^ c) :
     p * (w * ‖(D ^ ((d + c') * c))⁻¹‖) * ‖D‖ ^ ((d + c') * c + c) ≤ |B| * (|B''| + |B'|) ^ c * N ^ ((d + c') * c + c) := by
-  have D_one_pos := norm_pos_iff.2 ne
+  have hNormPos := norm_pos_iff.2 ne
   have u : ∀ (K : ℝ) {a b : ℕ}, a ≤ b → K * N ^ a ≤ |K| * N ^ b := fun K a b e => mul_le_mul (le_abs_self K) (pow_le_pow_right₀ hNPos4 e) (by positivity) (abs_nonneg K)
-  have a := h ((|B''| + |B'|) * N ^ (d + c') / ‖D‖) ((one_le_div D_one_pos).2 (hD.trans ((u _ (Nat.le_add_right d c')).trans (by gcongr; simp))))
-    fun i => (le_div_iff₀ D_one_pos).2 ((hx i).trans ((u _ (Nat.le_add_left c' d)).trans (by gcongr; simp)))
+  have a := h ((|B''| + |B'|) * N ^ (d + c') / ‖D‖) ((one_le_div hNormPos).2 (hD.trans ((u _ (Nat.le_add_right d c')).trans (by gcongr; simp))))
+    fun i => (le_div_iff₀ hNormPos).2 ((hx i).trans ((u _ (Nat.le_add_left c' d)).trans (by gcongr; simp)))
   rw [div_pow, ← mul_div_assoc, le_div_iff₀ (by positivity), mul_pow, ← pow_mul, ← mul_assoc] at a
   refine le_of_eq_of_le ?_ (a.trans ((u _ (Nat.le_add_right _ c)).trans_eq ?_))
   · rw [norm_inv, norm_pow, pow_add]

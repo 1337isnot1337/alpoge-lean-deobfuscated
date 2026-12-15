@@ -60,7 +60,7 @@ theorem exists_frame_with_norm_lower_bound (hM : thetaFrameLevelThreshold g ≤ 
   have := NeZero.mk (Nat.cast_pos.1 M₀).ne'
   rw [hn]
   let v : Option (SymmetricIndex g) → Fin g → ℝ := fun k i => y k i / M
-  have hWitness : ∀ k i, |v k i| ≤ 2 / M := fun k i => by
+  have hAbsLe : ∀ k i, |v k i| ≤ 2 / M := fun k i => by
     rw [abs_div, abs_of_pos M₀]
     exact div_le_div_of_nonneg_right (hm k i).2 M₀.le
   choose c hc hc' using fun k => exists_coeffs_sum_weightedTheta_eq_latticeSum (NeZero.ne M) 0 (m k)
@@ -89,10 +89,10 @@ theorem exists_frame_with_norm_lower_bound (hM : thetaFrameLevelThreshold g ≤ 
   have hB := norm_det_sub_det_le (A := S) (B := B) (δ := Real.exp (-((g + 2) * M))) (fun k j => by
       obtain _ | j := j
       · simp [S, quadraticMonomial]
-      · have le := fun i => (hWitness k i).trans ((div_le_one M₀).2 M₂)
+      · have le := fun i => (hAbsLe k i).trans ((div_le_one M₀).2 M₂)
         simpa [S, quadraticMonomial] using (mul_le_of_le_one_left (abs_nonneg _) (le j.1.1)).trans (le j.1.2))
     (fun k j => by
-      have e := h.norm_weighted_theta_tail_le M₁ (hWitness k) (direction_quadratic_admissible j) 0
+      have e := h.norm_weighted_theta_tail_le M₁ (hAbsLe k) (direction_quadratic_admissible j) 0
       rw [← hc' k Ω _ _ h.four_point_height_bound (direction_quadratic_admissible j)] at e
       simp only [B, S, A, of_apply, mul_apply, quadraticThetaJet]
       rwa [div_sub' (γ₀ k), norm_div, div_le_iff₀ (norm_pos_iff.2 (γ₀ k)), mul_comm (γ k)])
@@ -105,7 +105,7 @@ theorem exists_frame_with_norm_lower_bound (hM : thetaFrameLevelThreshold g ≤ 
   have hγ : Real.exp (-(4 * Real.pi * n * g ^ 2 / M ^ 2 * imaginaryTrace2 Ω)) ≤ ‖∏ k, γ k‖ := by
     simp only [norm_prod, γ, norm_theta_kernel, ← Real.exp_sum, Real.exp_le_exp]
     refine le_trans ?_ (Finset.sum_le_sum fun k _ =>
-      neg_le_neg (mul_le_mul_of_nonneg_left (h.quadratic_le_of_coord_bound (hWitness k)) Real.pi_pos.le))
+      neg_le_neg (mul_le_mul_of_nonneg_left (h.quadratic_le_of_coord_bound (hAbsLe k)) Real.pi_pos.le))
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact le_of_eq (by ring)
   have e : (of c * A).det = (∏ k, γ k) * B.det := by

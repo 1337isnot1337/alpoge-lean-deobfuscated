@@ -94,8 +94,8 @@ theorem generic_frame_of_dual_derivations : GenericFrameFromDualDerivations := b
     obtain ⟨p, q, rfl⟩ := exists_int_fraction_of_adjoin_eq_top e he z
     exact ⟨Ideal.Quotient.mk _ p, Ideal.Quotient.mk _ q, by
       rw [RingHom.algebraMap_toAlgebra, RingHom.kerLift_mk, RingHom.kerLift_mk]; rfl⟩
-  have hKer : ∀ p ∈ RingHom.ker f₀, g p = 0 := fun p hp => (hg p).mpr (RingHom.mem_ker.mp hp)
-  have hφ : Function.Injective (Ideal.Quotient.lift (RingHom.ker f₀) g hKer) := by
+  have hgKer : ∀ p ∈ RingHom.ker f₀, g p = 0 := fun p hp => (hg p).mpr (RingHom.mem_ker.mp hp)
+  have hφ : Function.Injective (Ideal.Quotient.lift (RingHom.ker f₀) g hgKer) := by
     refine (injective_iff_map_eq_zero _).mpr fun a ha => ?_
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
     rw [Ideal.Quotient.eq_zero_iff_mem, RingHom.mem_ker]
@@ -142,18 +142,18 @@ theorem generic_frame_of_dual_derivations : GenericFrameFromDualDerivations := b
       · simp only [map_sub, map_mul, Polynomial.aeval_C, Polynomial.aeval_X]
         change aeval (trivialAbelianVariety I) q * (aeval (trivialAbelianVariety I) p / aeval (trivialAbelianVariety I) q) - aeval (trivialAbelianVariety I) p = 0
         rw [mul_comm, div_mul_cancel₀ _ hq, sub_self]
-  obtain ⟨t, htSpec, hbasis⟩ := exists_isTranscendenceBasis_subset (R := κ)
+  obtain ⟨t, hSubset, hbasis⟩ := exists_isTranscendenceBasis_subset (R := κ)
     (Set.range fun i : σ => trivialAbelianVariety I (Sum.inr i))
-  haveI : Finite t := ((Set.finite_range _).subset htSpec).to_subtype
+  haveI : Finite t := ((Set.finite_range _).subset hSubset).to_subtype
   have hpre : ∀ j : Fin (Nat.card t), ∃ i : σ,
       trivialAbelianVariety I (Sum.inr i) = ((Finite.equivFin t).symm j : GenericFractionField I) :=
-    fun j => htSpec ((Finite.equivFin t).symm j).2
+    fun j => hSubset ((Finite.equivFin t).symm j).2
   choose T hT using hpre
-  have hTransBasis5 : IsTranscendenceBasis κ fun j => trivialAbelianVariety I (Sum.inr (T j)) := by
+  have hTransBasis : IsTranscendenceBasis κ fun j => trivialAbelianVariety I (Sum.inr (T j)) := by
     have h2 : (fun j => trivialAbelianVariety I (Sum.inr (T j))) = Subtype.val ∘ (Finite.equivFin t).symm := funext hT
     rw [h2]
     exact IsTranscendenceBasis.comp_equiv (Finite.equivFin t).symm hbasis
-  obtain ⟨D, hRestrict2, hDual⟩ := dual (GenericFractionField I) κ (Nat.card t) _ hTransBasis5
+  obtain ⟨D, hDualDeg, hDualSpec⟩ := dual (GenericFractionField I) κ (Nat.card t) _ hTransBasis
   let X : DerivationFrame :=
     { K := GenericFractionField I
       field := inferInstance
@@ -163,10 +163,10 @@ theorem generic_frame_of_dual_derivations : GenericFrameFromDualDerivations := b
       fg := hfg
       s := Nat.card t
       T := fun j => trivialAbelianVariety I (Sum.inr (T j))
-      basis := hTransBasis5
+      basis := hTransBasis
       D := D
-      vertical := hRestrict2
-      dual := hDual }
+      vertical := hDualDeg
+      dual := hDualSpec }
   refine ⟨X, fun j => trivialAbelianVariety I (Sum.inl j), ι, T, rfl, ?_, ?_, ?_⟩
   · funext j
     exact (hι (T j)).symm

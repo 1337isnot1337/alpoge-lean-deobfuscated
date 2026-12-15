@@ -33,7 +33,7 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction2 := by
   have hML : FiltrationBoundLaws K := hFiltration K hN
   obtain ⟨hOffSpec, -, -⟩ := hFourthInput K dep τ hN hS R q m hG
   obtain ⟨g, hoff, hdist⟩ := hOffSpec
-  have hTranslate2 : K.S.relativeNearInvariant R.I₀ R.I (g • y) (2 * (norm2 y.center2 + e)) e ((K.Q : ℝ) ^ 10 * K.μ + 1) :=
+  have hGy : K.S.relativeNearInvariant R.I₀ R.I (g • y) (2 * (norm2 y.center2 + e)) e ((K.Q : ℝ) ^ 10 * K.μ + 1) :=
     hBaseTransfer K.S R.F R.I₀ R.I g y e (10 * K.π) _ 1 hNorm
       (hStageReduce K dep τ hN hS R q m g hoff)
   obtain ⟨hDepthPow, hDepthSecond, hDepthThird⟩ := hN.depth
@@ -95,7 +95,7 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction2 := by
   have main := hTransfer K.S R.I₀ R.I _ _ _ _ _ _ R.side.1 (fun l => R.side.2.2 l)
     (hSecondary K dep τ hN hS R q m hG) ha0 hLamTermNonneg ha' hμ
     K.j₀ (g • y) (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) (2 * (norm2 y.center2 + e)) e _
-    hMovedSandwich hScaledRhoLe hScaledCostLe hTranslate2 hδ he hcard
+    hMovedSandwich hScaledRhoLe hScaledCostLe hGy hδ he hcard
   simp only [hMove.2.1] at main
   have hvol : (A.bracket2 q).volume3 (R.point2 q m) = 0 :=
     ((A.bracket2 q).center_properties ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1

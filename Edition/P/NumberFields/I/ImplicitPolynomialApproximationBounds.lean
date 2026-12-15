@@ -297,7 +297,7 @@ private theorem implicitIterate_residual_mem_pow (hh : ∀ i, h i ∈ Ideal.span
   exact Ideal.pow_le_pow_right (by omega) hsub
 
 private theorem shift_sub_iterate_mem_sup_pow (hNonzero : i₁ ≠ i₂) {a : Fin r → F} (hα : a i₂ ≠ 0)
-    (hA7 : a i₁ = 0) (hh : ∀ i, h i ∈ Ideal.span (Set.range X) ^ 2)
+    (hFirstZero3 : a i₁ = 0) (hh : ∀ i, h i ∈ Ideal.span (Set.range X) ^ 2)
     {G : Fin r → MvPolynomial (Fin r) F}
     (hG : ∀ i, G i = X i - C (a i) * X i₁ + aeval (fun j => X j - C (a j) * X i₁) (h i))
     (m : ℕ) (i : Fin r) :
@@ -316,7 +316,7 @@ private theorem shift_sub_iterate_mem_sup_pow (hNonzero : i₁ ≠ i₂) {a : Fi
         rw [← C_mul, inv_mul_cancel₀ hα, C_1]
       have e : y i₁ - implicitStep i₁ i₂ (a i₂) h y i₁ = -(C (a i₂)⁻¹ * G i₂) := by
         rw [hG i₂]
-        simp only [hy, implicitStep, ↓reduceIte, hA7, map_zero, zero_mul, sub_zero]
+        simp only [hy, implicitStep, ↓reduceIte, hFirstZero3, map_zero, zero_mul, sub_zero]
         linear_combination (-(X i₁ : MvPolynomial (Fin r) F)) * hC
       rw [e]
       exact neg_mem (Ideal.mul_mem_left _ _
@@ -404,7 +404,7 @@ theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement :
     refine (pi_norm_le_iff_of_nonneg (Real.exp_pos _).le).2 fun φ => ?_
     rw [canonicalEmbedding.apply_at, map_inv₀, norm_inv, Real.exp_neg]
     exact inv_anti₀ (Real.exp_pos A) (hNormLower φ)
-  have hA7 : ((N.a i₁ : 𝓞 F) : F) = 0 := by simp [N.first.1]
+  have hFirstZero3 : ((N.a i₁ : 𝓞 F) : F) = 0 := by simp [N.first.1]
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hmrNonneg : (0 : ℝ) ≤ m * r := by positivity
   have hSumLe : (r : ℝ) * m + β + (ℓ - A) ≤ -9 := by nlinarith
@@ -463,7 +463,7 @@ theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement :
   · rw [← hρ]
     exact weightedHouse_implicitIterate_le ℓ hHouseInv hANonneg hρ hzBound (m + 1) i
   · exact constantCoeff_eq_zero_of_mem_span_X (implicitIterate_mem_span_X hSpanSq (m + 1) i)
-  · exact shift_sub_iterate_mem_sup_pow (a := fun i => ((N.a i : 𝓞 F) : F)) hNonzero hα0 hA7 hSpanSq hG m i
+  · exact shift_sub_iterate_mem_sup_pow (a := fun i => ((N.a i : 𝓞 F) : F)) hNonzero hα0 hFirstZero3 hSpanSq hG m i
   · exact implicitIterate_linear_identity hNonzero hα0 m
   · exact implicitIterate_residual_mem_pow hSpanSq m hi
 

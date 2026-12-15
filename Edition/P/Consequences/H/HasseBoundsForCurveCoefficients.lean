@@ -58,7 +58,7 @@ private lemma coeff_mul_coprime_prime_pow {W : WeierstrassCurve ℤ} {a : ℕ �
       ring
 
 private lemma coeff_prime_pow_bad {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} (h : satisfiesWeierstrassRecurrence W a)
-    {p : ℕ} (hp : p.Prime) (hBadCard : goodReductionIndicator W p = 0) (k : ℕ) :
+    {p : ℕ} (hp : p.Prime) (hIndicatorZero : goodReductionIndicator W p = 0) (k : ℕ) :
     a (p ^ k) = primeTrace W p ^ k := by
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -67,7 +67,7 @@ private lemma coeff_prime_pow_bad {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} (
     | 1, _ => rw [pow_one, pow_one, coeff_prime_eq_trace h hp]
     | k + 2, ih =>
       have h1 := hecke_recurrence_prime_pow h hp (m := 1) k
-      simp only [mul_one, hBadCard, zero_mul, sub_zero] at h1
+      simp only [mul_one, hIndicatorZero, zero_mul, sub_zero] at h1
       rw [h1, ih (k + 1) (by omega)]
       ring
 
@@ -86,7 +86,7 @@ private lemma recurrence_abs_le_sqrt_pow (u : ℕ → ℤ) (t : ℤ) (p : ℕ) (
   set s := √(p : ℝ)
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hss : s ^ 2 = p := Real.sq_sqrt (Nat.cast_nonneg p)
-  have htReal : (t : ℝ) ^ 2 ≤ 4 * p := by exact_mod_cast ht
+  have htSq : (t : ℝ) ^ 2 ≤ 4 * p := by exact_mod_cast ht
   have hAbsT : |(t : ℝ)| ≤ 2 * s := by
     have : (t : ℝ) ^ 2 ≤ (2 * s) ^ 2 := by rw [mul_pow, hss]; linarith
     have := sq_le_sq.mp this
@@ -95,14 +95,14 @@ private lemma recurrence_abs_le_sqrt_pow (u : ℕ → ℤ) (t : ℤ) (p : ℕ) (
   | zero => simp [h0]
   | succ k ih =>
     have hE := recurrence_quadratic_identity u t p h0 h1 hs k
-    have hBounds : (u (k + 1) : ℝ) ^ 2 - t * u (k + 1) * u k + p * (u k : ℝ) ^ 2 =
+    have hRecurrence : (u (k + 1) : ℝ) ^ 2 - t * u (k + 1) * u k + p * (u k : ℝ) ^ 2 =
         (p : ℝ) ^ (k + 1) := by exact_mod_cast hE
     set x : ℝ := (u (k + 1) : ℝ)
     set y : ℝ := (u k : ℝ)
     have hsq : (2 * x - t * y) ^ 2 ≤ (2 * s ^ (k + 1)) ^ 2 := by
       have hpk : (s ^ (k + 1)) ^ 2 = (p : ℝ) ^ (k + 1) := by rw [← pow_mul, mul_comm, pow_mul, hss]
       have : (2 * x - t * y) ^ 2 = 4 * (p : ℝ) ^ (k + 1) - (4 * p - t ^ 2) * y ^ 2 := by
-        rw [← hBounds]; ring
+        rw [← hRecurrence]; ring
       rw [this, mul_pow, hpk]
       nlinarith [sq_nonneg y]
     have h2 : |2 * x - t * y| ≤ 2 * s ^ (k + 1) := by
@@ -110,37 +110,37 @@ private lemma recurrence_abs_le_sqrt_pow (u : ℕ → ℤ) (t : ℤ) (p : ℕ) (
       rwa [abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * s ^ (k + 1))] at this
     have h4 : |(t : ℝ) * y| ≤ 2 * s * ((k + 1) * s ^ k) := by
       rw [abs_mul]; exact mul_le_mul hAbsT ih (abs_nonneg _) (by positivity)
-    obtain ⟨hTwoPow4, hTwoPos⟩ := abs_le.mp h2
-    obtain ⟨hFourLLt, hFourMulLe2⟩ := abs_le.mp h4
-    have hPowBound8 : s ^ (k + 1) = s * s ^ k := by rw [pow_succ, mul_comm]
+    obtain ⟨hTwoLower, hTwoUpper⟩ := abs_le.mp h2
+    obtain ⟨hFourLower, hFourUpper⟩ := abs_le.mp h4
+    have hPowSucc : s ^ (k + 1) = s * s ^ k := by rw [pow_succ, mul_comm]
     rw [abs_le]
     push_cast
-    constructor <;> nlinarith [hPowBound8]
+    constructor <;> nlinarith [hPowSucc]
 
 private lemma coeff_prime_pow_bound (hH : primeTraceReductionBounds) {W : WeierstrassCurve ℤ} {a : ℕ → ℤ}
     (h : satisfiesWeierstrassRecurrence W a) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     |(a (p ^ k) : ℝ)| ≤ (k + 1) * √(p : ℝ) ^ k := by
   by_cases hd : (p : ℤ) ∣ W.Δ
-  · have hBadCard : goodReductionIndicator W p = 0 := by simp [goodReductionIndicator, hd]
+  · have hIndicatorZero : goodReductionIndicator W p = 0 := by simp [goodReductionIndicator, hd]
     have ht := (hH W p hp).2 hd
-    have htLower : |(primeTrace W p : ℝ)| ≤ 1 := by
+    have hTraceAbs : |(primeTrace W p : ℝ)| ≤ 1 := by
       have : (primeTrace W p : ℝ) ^ 2 ≤ 1 ^ 2 := by
         have : primeTrace W p ^ 2 ≤ 1 := by rw [ht]; split_ifs <;> norm_num
         exact_mod_cast (by simpa using this)
       simpa using sq_le_sq.mp this
-    rw [coeff_prime_pow_bad h hp hBadCard k, Int.cast_pow, abs_pow]
+    rw [coeff_prime_pow_bad h hp hIndicatorZero k, Int.cast_pow, abs_pow]
     have hs1 : 1 ≤ √(p : ℝ) := by
       rw [Real.one_le_sqrt]; exact_mod_cast hp.one_lt.le
-    calc |(primeTrace W p : ℝ)| ^ k ≤ 1 := pow_le_one₀ (abs_nonneg _) htLower
+    calc |(primeTrace W p : ℝ)| ^ k ≤ 1 := pow_le_one₀ (abs_nonneg _) hTraceAbs
       _ ≤ (k + 1) * √(p : ℝ) ^ k := by
         have : 1 ≤ √(p : ℝ) ^ k := one_le_pow₀ hs1
         nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  · have hGood : goodReductionIndicator W p = 1 := by simp [goodReductionIndicator, hd]
+  · have hGoodOne : goodReductionIndicator W p = 1 := by simp [goodReductionIndicator, hd]
     have ht := (hH W p hp).1 hd
     refine recurrence_abs_le_sqrt_pow (fun k => a (p ^ k)) (primeTrace W p) p ht (by simp [h.2.1])
       (by simp [coeff_prime_eq_trace h hp]) (fun k => ?_) k
     have h1 := hecke_recurrence_prime_pow h hp (m := 1) k
-    simp only [mul_one, hGood, one_mul] at h1
+    simp only [mul_one, hGoodOne, one_mul] at h1
     exact h1
 
 theorem coeff_ramanujan_bound : coefficientBoundOfPrimeTraceBounds := by
@@ -153,25 +153,25 @@ theorem coeff_ramanujan_bound : coefficientBoundOfPrimeTraceBounds := by
       · simp [h.2.1]
     have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
     set p := n.minFac
-    obtain ⟨e, m, hpPow, hnm⟩ :=
+    obtain ⟨e, m, hnEq, hnm⟩ :=
       Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.one_lt.ne'
     have hm0 : m ≠ 0 := by rintro rfl; simp at hnm; omega
     have he : e ≠ 0 := by
       rintro rfl
       have hpn : p ∣ n := Nat.minFac_dvd n
       rw [hnm, pow_zero, one_mul] at hpn
-      exact hpPow hpn
+      exact hnEq hpn
     have hmn : m < n := by
       rw [hnm]
       have : 2 ≤ p ^ e := le_trans hp.two_le (Nat.le_self_pow he p)
       have : 0 < m := Nat.pos_of_ne_zero hm0
       nlinarith
     have hcop : Nat.Coprime (p ^ e) m :=
-      Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hp).2 hpPow)
-    have hDivEq2 : (p ^ e * m).divisors.card = (e + 1) * m.divisors.card := by
+      Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hp).2 hnEq)
+    have hCardDiv : (p ^ e * m).divisors.card = (e + 1) * m.divisors.card := by
       rw [Nat.Coprime.card_divisors_mul hcop, ← ArithmeticFunction.sigma_zero_apply,
         ArithmeticFunction.sigma_zero_apply_prime_pow hp]
-    rw [hnm, coeff_mul_coprime_prime_pow h hp hpPow e, hDivEq2, Int.cast_mul, abs_mul]
+    rw [hnm, coeff_mul_coprime_prime_pow h hp hnEq e, hCardDiv, Int.cast_mul, abs_mul]
     have hsq : √((p ^ e * m : ℕ) : ℝ) = √(p : ℝ) ^ e * √(m : ℝ) := by
       push_cast
       rw [Real.sqrt_mul (by positivity), sqrt_pow _ (Nat.cast_nonneg p)]

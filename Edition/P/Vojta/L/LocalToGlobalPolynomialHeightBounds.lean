@@ -91,25 +91,25 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
         ∏ j, (archAbsVal.map fun v => ⨆ k, v (y j k)).prod ^ e j) := by
     rw [← multiset_prod_weighted_factors]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => iSup_absVal_nonneg v x) hArchBound6
-  have hScaledFixed := finite_mulSupport_nonarch_sup hx
+  have hFinX := finite_mulSupport_nonarch_sup hx
   have fU := finite_mulSupport_nonarch_sup hu
-  have hFixQ := fun j => finite_mulSupport_nonarch_sup (hy j)
+  have hFinY := fun j => finite_mulSupport_nonarch_sup (hy j)
   let S : Finset (nonarchAbsVal (K := K)) :=
-    hScaledFixed.toFinset ∪ fU.toFinset ∪ Finset.univ.biUnion fun j => (hFixQ j).toFinset
-  have hGEq : (∏ᶠ v : nonarchAbsVal (K := K), ⨆ i, (v : AbsoluteValue K ℝ) (x i)) =
+    hFinX.toFinset ∪ fU.toFinset ∪ Finset.univ.biUnion fun j => (hFinY j).toFinset
+  have hProdX : (∏ᶠ v : nonarchAbsVal (K := K), ⨆ i, (v : AbsoluteValue K ℝ) (x i)) =
       ∏ v ∈ S, ⨆ i, (v : AbsoluteValue K ℝ) (x i) :=
     finprod_eq_prod_of_mulSupport_subset _ fun v hWitness => by simp [S, hWitness]
-  have coordValue : (∏ᶠ v : nonarchAbsVal (K := K), ⨆ k, (v : AbsoluteValue K ℝ) (u k)) =
+  have hProdU : (∏ᶠ v : nonarchAbsVal (K := K), ⨆ k, (v : AbsoluteValue K ℝ) (u k)) =
       ∏ v ∈ S, ⨆ k, (v : AbsoluteValue K ℝ) (u k) :=
     finprod_eq_prod_of_mulSupport_subset _ fun v hWitness => by simp [S, hWitness]
-  have secondStandardForm : ∀ j, (∏ᶠ v : nonarchAbsVal (K := K), ⨆ k, (v : AbsoluteValue K ℝ) (y j k)) =
+  have hProdY : ∀ j, (∏ᶠ v : nonarchAbsVal (K := K), ⨆ k, (v : AbsoluteValue K ℝ) (y j k)) =
       ∏ v ∈ S, ⨆ k, (v : AbsoluteValue K ℝ) (y j k) := fun j =>
     finprod_eq_prod_of_mulSupport_subset _ fun v hWitness => by
       simp only [S, Finset.coe_union, Finset.coe_biUnion, Set.mem_union, Set.Finite.coe_toFinset,
         Finset.coe_univ, Set.mem_univ, Set.iUnion_true, Set.mem_iUnion]
       exact Or.inr ⟨j, hWitness⟩
-  rw [hGEq, coordValue]
-  simp only [secondStandardForm]
+  rw [hProdX, hProdU]
+  simp only [hProdY]
   have hN : ∏ v ∈ S, ⨆ i, (v : AbsoluteValue K ℝ) (x i) ≤
       (∏ v ∈ S, ⨆ k, (v : AbsoluteValue K ℝ) (u k)) *
         ∏ j, (∏ v ∈ S, ⨆ k, (v : AbsoluteValue K ℝ) (y j k)) ^ e j := by
@@ -120,13 +120,13 @@ theorem mulHeight_le_of_local_bounds2 {ι μ J κ : Type} [Fintype ι] [Fintype 
       _ = _ := by
           rw [Finset.prod_mul_distrib, Finset.prod_comm]
           simp only [Finset.prod_pow]
-  have hNBound : 0 ≤ ∏ v ∈ S, ⨆ i, (v : AbsoluteValue K ℝ) (x i) :=
+  have hProdNonneg : 0 ≤ ∏ v ∈ S, ⨆ i, (v : AbsoluteValue K ℝ) (x i) :=
     Finset.prod_nonneg fun v _ => iSup_absVal_nonneg _ x
   have hArchProdNonneg : 0 ≤ (archAbsVal.map fun v => ⨆ i, v (x i)).prod :=
     Multiset.prod_nonneg fun a ha => by
       obtain ⟨v, -, rfl⟩ := Multiset.mem_map.1 ha
       exact iSup_absVal_nonneg v x
-  refine (mul_le_mul hA hN hNBound (hArchProdNonneg.trans hA)).trans_eq ?_
+  refine (mul_le_mul hA hN hProdNonneg (hArchProdNonneg.trans hA)).trans_eq ?_
   simp only [mul_pow, Finset.prod_mul_distrib]
   ring
 
@@ -217,10 +217,10 @@ theorem log_height_root_le_of_sum_eq_zero {L : ℕ} (a : Fin (L + 1) → K) (ha 
   have hb : b (Fin.last L) = 1 := by simp [b, ha]
   have hby : ∑ l, b l * y ^ (l : ℕ) = 0 := by
     simp only [b, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, hy, mul_zero]
-  have hNonneg6 : b ≠ 0 := fun h => by simp [h] at hb
+  have hbNeZero : b ≠ 0 := fun h => by simp [h] at hb
   rw [← logHeight_smul_eq_logHeight a (inv_ne_zero ha), logHeight₁_eq_logHeight, ← hbDef]
   have hL : (1 : ℝ) ≤ L + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
-  have := logHeight_le_of_local_bounds3 (J := Empty) (κ := Empty) ![y, 1] b hNonneg6 (fun j => j.elim) (fun j => j.elim)
+  have := logHeight_le_of_local_bounds3 (J := Empty) (κ := Empty) ![y, 1] b hbNeZero (fun j => j.elim) (fun j => j.elim)
     (fun j => j.elim) hL
     (fun v _ => by
       simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one]
@@ -298,16 +298,16 @@ theorem exists_logHeight_aeval_linear_bound [CharZero K] {n L : ℕ} (Q : Fin (L
       (⨆ l, v (MvPolynomial.aeval z (Q l))) ≤
         c * ((⨆ k, v (cf k)) * ∏ _j : Unit, (⨆ k, v ((Fin.cons 1 z : Fin (n + 1) → K) k)) ^ e) := by
     intro v c hsum
-    have hMz : 1 ≤ ⨆ k, v ((Fin.cons 1 z : Fin (n + 1) → K) k) := by
+    have hOneLeSup : 1 ≤ ⨆ k, v ((Fin.cons 1 z : Fin (n + 1) → K) k) := by
       simpa using absVal_le_iSup v (Fin.cons 1 z : Fin (n + 1) → K) 0
-    have hPowerBound : 0 ≤ ⨆ k, v (cf k) := iSup_absVal_nonneg v cf
+    have hSupNonneg : 0 ≤ ⨆ k, v (cf k) := iSup_absVal_nonneg v cf
     simp only [Finset.univ_unique, Finset.prod_singleton]
     refine ciSup_le fun l => ?_
     rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
-    refine hsum l _ (mul_nonneg hPowerBound (pow_nonneg (zero_le_one.trans hMz) _)) fun d hd => ?_
-    have hDLeMul : d ∈ D := Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, hd⟩
+    refine hsum l _ (mul_nonneg hSupNonneg (pow_nonneg (zero_le_one.trans hOneLeSup) _)) fun d hd => ?_
+    have hdMem : d ∈ D := Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, hd⟩
     rw [map_mul, map_prod]
-    refine mul_le_mul (absVal_le_iSup v cf (some (l, ⟨d, hDLeMul⟩))) ?_ (Finset.prod_nonneg fun i _ => v.nonneg _) hPowerBound
+    refine mul_le_mul (absVal_le_iSup v cf (some (l, ⟨d, hdMem⟩))) ?_ (Finset.prod_nonneg fun i _ => v.nonneg _) hSupNonneg
     calc ∏ i ∈ d.support, v (z i ^ d i)
         ≤ ∏ i ∈ d.support, (⨆ k, v ((Fin.cons 1 z : Fin (n + 1) → K) k)) ^ d i :=
           Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => by
@@ -316,9 +316,9 @@ theorem exists_logHeight_aeval_linear_bound [CharZero K] {n L : ℕ} (Q : Fin (L
               (by simpa using absVal_le_iSup v (Fin.cons 1 z : Fin (n + 1) → K) i.succ) _
       _ = (⨆ k, v ((Fin.cons 1 z : Fin (n + 1) → K) k)) ^ ∑ i ∈ d.support, d i :=
           Finset.prod_pow_eq_pow_sum _ _ _
-      _ ≤ _ := pow_le_pow_right₀ hMz
+      _ ≤ _ := pow_le_pow_right₀ hOneLeSup
           (Finset.single_le_sum (f := fun d : Fin n →₀ ℕ => ∑ i ∈ d.support, d i)
-            (fun _ _ => Nat.zero_le _) hDLeMul)
+            (fun _ _ => Nat.zero_le _) hdMem)
   have hc : (1 : ℝ) ≤ D.card + 1 := by linarith [(Nat.cast_nonneg D.card : (0 : ℝ) ≤ D.card)]
   have := logHeight_le_of_local_bounds3 (J := Unit) (fun l => MvPolynomial.aeval z (Q l)) cf hcf
     (fun _ => (Fin.cons 1 z : Fin (n + 1) → K)) (fun _ => hz) (fun _ => e) hc

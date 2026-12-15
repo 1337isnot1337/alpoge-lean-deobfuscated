@@ -15,13 +15,13 @@ structure AbelianGroupModel (K : Type) [Field K] extends Grp (Over (Spec (.of K)
   base : AbelianVariety2 K
   proj : toGrp ⟶ base.toGrp
   t : ℕ
-  torusElement : ∀ {R : Type} [CommRing R] (i : K →+* R), (Fin t → Rˣ) →* (Over.mk (specMap2 i) ⟶ X)
+  embed16 : ∀ {R : Type} [CommRing R] (i : K →+* R), (Fin t → Rˣ) →* (Over.mk (specMap2 i) ⟶ X)
   baseChange6 : ∀ {R S : Type} [CommRing R] [CommRing S] (i : K →+* R) (f : R →+* S) (u : Fin t → Rˣ),
-    (torusElement (f.comp i) fun j => Units.map (f : R →* S) (u j)).left = specMap2 f ≫ (torusElement i u).left
-  torusElementInjective : ∀ {R : Type} [CommRing R] (i : K →+* R), Function.Injective (torusElement i)
+    (embed16 (f.comp i) fun j => Units.map (f : R →* S) (u j)).left = specMap2 f ≫ (embed16 i u).left
+  torusElementInjective : ∀ {R : Type} [CommRing R] (i : K →+* R), Function.Injective (embed16 i)
   exact : ∀ {R : Type} [CommRing R] (i : K →+* R) (P : Over.mk (specMap2 i) ⟶ X),
-    P ≫ proj.hom.hom = 1 ↔ ∃ u, torusElement i u = P
-  exists_local_section : ∀ x : base.X.left, ∃ (U : base.X.left.Opens) (s : (U : Scheme) ⟶ X.left),
+    P ≫ proj.hom.hom = 1 ↔ ∃ u, embed16 i u = P
+  hLocal62 : ∀ x : base.X.left, ∃ (U : base.X.left.Opens) (s : (U : Scheme) ⟶ X.left),
     x ∈ U ∧ s ≫ proj.hom.hom.left = U.ι
 
 namespace AbelianGroupModel

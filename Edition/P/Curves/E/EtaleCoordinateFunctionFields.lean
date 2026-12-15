@@ -38,15 +38,15 @@ theorem integral_tensor_eq_tmul {R S K : Type} [CommRing R] [IsDomain R] [IsInte
     (t : K ⊗[R] S) (p : S[X]) (hp : p.Monic)
     (h : p.eval₂ (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom t = 0) :
     ∃ s : S, t = 1 ⊗ₜ s := by
-  have hMapEq12 : algebraMap S (S ⊗[R] K) = (Algebra.TensorProduct.comm R K S).toRingHom.comp
+  have hAlgMapEq : algebraMap S (S ⊗[R] K) = (Algebra.TensorProduct.comm R K S).toRingHom.comp
       (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom :=
     RingHom.ext fun s => by simp
-  have hRealization := Polynomial.hom_eval₂ (p := p)
+  have hEvalHom := Polynomial.hom_eval₂ (p := p)
     (f := (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom)
     (g := (Algebra.TensorProduct.comm R K S).toRingHom) t
   have hint : IsIntegral S (Algebra.TensorProduct.comm R K S t) := ⟨p, hp, by
-    rw [hMapEq12]
-    exact hRealization.symm.trans (by rw [h, map_zero])⟩
+    rw [hAlgMapEq]
+    exact hEvalHom.symm.trans (by rw [h, map_zero])⟩
   obtain ⟨y, hy⟩ := (TensorProduct.toIntegralClosure_bijective_of_smooth (R := R) (S := S)
     (B := K)).2 ⟨_, hint⟩
   have key : ∀ y : S ⊗[R] integralClosure R K, ∃ s : S,
@@ -73,20 +73,20 @@ theorem integral_tensor_eq_tmul {R S K : Type} [CommRing R] [IsDomain R] [IsInte
 
 theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [CommRing B] [Algebra k B] [Algebra k[X] B]
     [IsScalarTower k k[X] B] [Algebra.Etale k[X] B] [Field L] [Algebra k L] (χ : B →ₐ[k] L)
-    (hStepError : Transcendental k (χ (algebraMap k[X] B Polynomial.X))) (hfr : IsFractionRing χ.range L) :
+    (hTranscendental10 : Transcendental k (χ (algebraMap k[X] B Polynomial.X))) (hfr : IsFractionRing χ.range L) :
     IsAffineDedekindModel χ.range ∧ IsSeparatingTranscendental k (χ (algebraMap k[X] B Polynomial.X)) ∧
       FiniteDimensional k⟮χ (algebraMap k[X] B Polynomial.X)⟯ L ∧
         ∃ e, IsIdempotentElem e ∧ RingHom.ker χ = Ideal.span {e} := by
   set x := χ (algebraMap k[X] B Polynomial.X) with hx
-  have hinj : Function.Injective (aeval x : k[X] →ₐ[k] L) := transcendental_iff_injective.1 hStepError
+  have hinj : Function.Injective (aeval x : k[X] →ₐ[k] L) := transcendental_iff_injective.1 hTranscendental10
   letI : Algebra k[X] k⟮x⟯ := (aeval (AdjoinSimple.gen k x)).toRingHom.toAlgebra
   letI : Algebra k[X] L := (aeval x).toRingHom.toAlgebra
   have hcoe : ∀ p : k[X], ((algebraMap k[X] k⟮x⟯ p : k⟮x⟯) : L) = aeval x p := fun p =>
     (Polynomial.aeval_algHom_apply k⟮x⟯.val (AdjoinSimple.gen k x) p).symm
   haveI : IsScalarTower k[X] k⟮x⟯ L := IsScalarTower.of_algebraMap_eq fun p => (hcoe p).symm
-  have hCastInj : Function.Injective (algebraMap k[X] k⟮x⟯) := fun p q h =>
+  have hAlgMapInj : Function.Injective (algebraMap k[X] k⟮x⟯) := fun p q h =>
     hinj (by rw [← hcoe, ← hcoe, h])
-  haveI : FaithfulSMul k[X] k⟮x⟯ := (faithfulSMul_iff_algebraMap_injective _ _).2 hCastInj
+  haveI : FaithfulSMul k[X] k⟮x⟯ := (faithfulSMul_iff_algebraMap_injective _ _).2 hAlgMapInj
   haveI : IsFractionRing k[X] k⟮x⟯ := IsFractionRing.of_field _ _ fun y => by
     obtain ⟨r, hr, s, hs, e⟩ := IntermediateField.mem_adjoin_iff_div.1 y.2
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hr hs
@@ -99,14 +99,14 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
     have := Polynomial.aeval_algHom_apply (χ.comp (IsScalarTower.toAlgHom k k[X] B)) Polynomial.X p
     simp only [aeval_X_left_apply, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom'] at this
     exact this.symm
-  let evalHom9 : B →ₐ[k[X]] L := { χ.toRingHom with commutes' := fun p => hχ p }
+  let chiAlg : B →ₐ[k[X]] L := { χ.toRingHom with commutes' := fun p => hχ p }
   let φ : k⟮x⟯ ⊗[k[X]] B →ₐ[k⟮x⟯] L :=
-    Algebra.TensorProduct.lift (Algebra.ofId _ _) evalHom9 fun _ _ => Commute.all _ _
-  have hφ : ∀ b, φ (1 ⊗ₜ b) = χ b := fun b => by simp [φ, evalHom9]
+    Algebra.TensorProduct.lift (Algebra.ofId _ _) chiAlg fun _ _ => Commute.all _ _
+  have hφ : ∀ b, φ (1 ⊗ₜ b) = χ b := fun b => by simp [φ, chiAlg]
   haveI : Module.Finite k⟮x⟯ (k⟮x⟯ ⊗[k[X]] B) := Algebra.FormallyUnramified.finite_of_free _ _
   haveI : IsReduced (k⟮x⟯ ⊗[k[X]] B) := Algebra.FormallyUnramified.isReduced_of_field k⟮x⟯ _
   haveI : IsArtinianRing (k⟮x⟯ ⊗[k[X]] B) := IsArtinianRing.of_finite k⟮x⟯ _
-  obtain ⟨f, hf, hKer⟩ := artinian_reduced_ideal_idempotent (RingHom.ker φ)
+  obtain ⟨f, hf, hKerSpan⟩ := artinian_reduced_ideal_idempotent (RingHom.ker φ)
   have hsurj : Function.Surjective φ := by
     intro y
     obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := χ.range) y
@@ -124,7 +124,7 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
   haveI : Algebra.IsSeparable k⟮x⟯ L := Algebra.FormallyUnramified.isSeparable k⟮x⟯ L
   have incl : Function.Injective
       (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B) :=
-    Algebra.TensorProduct.includeRight_injective hCastInj
+    Algebra.TensorProduct.includeRight_injective hAlgMapInj
   obtain ⟨e, rfl⟩ := integral_tensor_eq_tmul f (Polynomial.X * (Polynomial.X - C 1))
     (monic_X.mul (monic_X_sub_C 1)) (by
     simp only [eval₂_mul, eval₂_X, eval₂_sub, eval₂_one, map_one]
@@ -134,7 +134,7 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
     rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one] at this
     simpa using this)
   have hmem : ∀ t, t ∈ RingHom.ker φ ↔ t = (1 ⊗ₜ e) * t := fun t => by
-    rw [hKer, Ideal.mem_span_singleton']
+    rw [hKerSpan, Ideal.mem_span_singleton']
     constructor
     · rintro ⟨a, rfl⟩
       rw [mul_comm a, ← mul_assoc, hf.eq]
@@ -143,7 +143,7 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
   have hChiE : χ e = 0 := by
     have := (hmem (1 ⊗ₜ e)).2 hf.eq.symm
     rwa [RingHom.mem_ker, hφ] at this
-  have hKerEq8 : RingHom.ker χ = Ideal.span {e} := by
+  have hKerEq : RingHom.ker χ = Ideal.span {e} := by
     ext b
     rw [RingHom.mem_ker, Ideal.mem_span_singleton']
     constructor
@@ -154,7 +154,7 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
     · rintro ⟨a, rfl⟩
       rw [map_mul, hChiE, mul_zero]
   haveI : Algebra.FiniteType k B := Algebra.FiniteType.trans (S := k[X]) inferInstance inferInstance
-  haveI exists_finite_type_of_affine : Algebra.FiniteType k χ.range :=
+  haveI instFiniteType : Algebra.FiniteType k χ.range :=
     Algebra.FiniteType.of_surjective χ.rangeRestrict χ.rangeRestrict_surjective
   haveI := hfr
   have hr : Function.Surjective χ.rangeRestrict := χ.rangeRestrict_surjective
@@ -166,17 +166,17 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
     simp only [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, hχ, Ideal.mem_bot]
     exact ⟨fun h => hinj (by rw [h, map_zero]), fun h => by rw [h, map_zero]⟩
   have dim : Ring.DimensionLEOne χ.range := ⟨fun {Q} hQ hQp => by
-    obtain ⟨M, hM, hImage⟩ := Ideal.exists_le_maximal Q hQp.ne_top
+    obtain ⟨M, hM, hQLeM⟩ := Ideal.exists_le_maximal Q hQp.ne_top
     haveI := hQp.comap χ.rangeRestrict
     haveI : (M.comap χ.rangeRestrict).IsPrime := hM.isPrime.comap _
-    have hComapLe := Ideal.comap_mono (f := χ.rangeRestrict) hImage
-    have hKerLe3 : RingHom.ker χ ≤ Q.comap χ.rangeRestrict := hk ▸ Ideal.comap_mono bot_le
-    have hNonzero : RingHom.ker χ ≠ Q.comap χ.rangeRestrict := fun h =>
+    have hComapLe := Ideal.comap_mono (f := χ.rangeRestrict) hQLeM
+    have hKerLe : RingHom.ker χ ≤ Q.comap χ.rangeRestrict := hk ▸ Ideal.comap_mono bot_le
+    have hKerNe : RingHom.ker χ ≠ Q.comap χ.rangeRestrict := fun h =>
       hQ (Ideal.comap_injective_of_surjective _ hr (hk ▸ h).symm)
-    have hPairAux3 : (Q.comap χ.rangeRestrict).under k[X] ≠ ⊥ := fun h =>
-      hNonzero (Algebra.QuasiFinite.eq_of_le_of_under_eq (R := k[X]) _ _ hKerLe3 (by rw [hP, h]))
+    have hUnderNeBot : (Q.comap χ.rangeRestrict).under k[X] ≠ ⊥ := fun h =>
+      hKerNe (Algebra.QuasiFinite.eq_of_le_of_under_eq (R := k[X]) _ _ hKerLe (by rw [hP, h]))
     have hmax : ((Q.comap χ.rangeRestrict).under k[X]).IsMaximal :=
-      Ideal.IsPrime.isMaximal inferInstance hPairAux3
+      Ideal.IsPrime.isMaximal inferInstance hUnderNeBot
     have heq := hmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance)
       (Ideal.comap_mono (f := algebraMap k[X] B) hComapLe)
     have := Algebra.QuasiFinite.eq_of_le_of_under_eq (R := k[X]) _ _ hComapLe heq
@@ -188,11 +188,11 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
     obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
       (f := χ.rangeRestrict.toRingHom) ((mem_lifts p).2 (map_surjective _ hr p)) hp
     set E : k⟮x⟯ ⊗[k[X]] B := 1 ⊗ₜ e with hE
-    have hPhiCompat5 : φ E = 0 := by rw [hE, hφ, hChiE]
-    have hφt : φ ((1 - E) * t) = φ t := by rw [map_mul, map_sub, map_one, hPhiCompat5, sub_zero, one_mul]
+    have hPhiE : φ E = 0 := by rw [hE, hφ, hChiE]
+    have hφt : φ ((1 - E) * t) = φ t := by rw [map_mul, map_sub, map_one, hPhiE, sub_zero, one_mul]
     set u := q.eval₂ (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B).toRingHom
       ((1 - E) * t) with hu
-    have hKer4 : u ∈ RingHom.ker φ := by
+    have huKer : u ∈ RingHom.ker φ := by
       rw [RingHom.mem_ker, hu]
       have hcomp : φ.toRingHom.comp
           (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B).toRingHom =
@@ -205,28 +205,28 @@ theorem etale_finite_extension_and_idempotent_kernel {k B L : Type} [Field k] [C
       have h2 : φ.toRingHom ((1 - E) * t) = φ t := hφt
       rw [h2, hpy] at this
       exact this
-    have hExpMul : (1 - E) * E = 0 := by rw [sub_mul, one_mul, hf.eq, sub_self]
-    have hu' : u = E * u := (hmem u).1 hKer4
+    have hMulZero : (1 - E) * E = 0 := by rw [sub_mul, one_mul, hf.eq, sub_self]
+    have hu' : u = E * u := (hmem u).1 huKer
     obtain ⟨b, hb⟩ := integral_tensor_eq_tmul ((1 - E) * t) (Polynomial.X * q) (monic_X.mul hqm) (by
       rw [eval₂_mul, eval₂_X, ← hu]
-      linear_combination ((1 - E) * t) * hu' + (t * u) * hExpMul)
+      linear_combination ((1 - E) * t) * hu' + (t * u) * hMulZero)
     refine ⟨χ.rangeRestrict b, ?_⟩
     rw [← hφt, hb, hφ]
     rfl
-  refine ⟨⟨exists_finite_type_of_affine, (isDedekindDomain_iff χ.range L).2
+  refine ⟨⟨instFiniteType, (isDedekindDomain_iff χ.range L).2
     ⟨inferInstance, Algebra.FiniteType.isNoetherianRing k _, dim, exists_weight_vector⟩, hfr⟩,
-    ⟨hStepError, inferInstance⟩, inferInstance, e, he, hKerEq8⟩
+    ⟨hTranscendental10, inferInstance⟩, inferInstance, e, he, hKerEq⟩
 
 end etale_coordinate_proof
 
 theorem etale_coordinate_proof : EtaleImageProperties := by
-  intro k B L _ _ _ _ _ z χ hz hStepError hfr
+  intro k B L _ _ _ _ _ z χ hz hTranscendental10 hfr
   let _ : Algebra (Polynomial k) B := (Polynomial.aeval z).toRingHom.toAlgebra
   have _ : Algebra.Etale (Polynomial k) B := hz
   have _ : IsScalarTower k (Polynomial k) B :=
     IsScalarTower.of_algebraMap_eq fun c => by simp [RingHom.algebraMap_toAlgebra]
   have hz' : algebraMap (Polynomial k) B Polynomial.X = z := Polynomial.aeval_X z
-  have := etale_coordinate_proof.etale_finite_extension_and_idempotent_kernel χ (hz' ▸ hStepError) hfr
+  have := etale_coordinate_proof.etale_finite_extension_and_idempotent_kernel χ (hz' ▸ hTranscendental10) hfr
   rwa [hz'] at this
 
 end ArithmeticCore.SmoothCurveData

@@ -97,23 +97,23 @@ private theorem coeff_log_height_base_change (hL : LogHeightBaseChange) {K : Typ
   exact hL K E _ _
 
 theorem descended_matched_reduction : DescendedMatchedReduction := by
-  intro hR hX hL K _ _ δ f c h hMin2 hc hf
+  intro hR hX hL K _ _ δ f c h hAux hc hf
   have hpre := hR K _ δ f h c hc hf
-  refine ⟨(normalized_iff_of_descended_forms hR _ f h c hc hf).2 hMin2.1, fun g M hg hgf => ?_, ?_⟩
+  refine ⟨(normalized_iff_of_descended_forms hR _ f h c hc hf).2 hAux.1, fun g M hg hgf => ?_, ?_⟩
   · obtain ⟨g', hg'⟩ := hX K δ f (Matrix.GeneralLinearGroup.map (algebraMap _ K) M)
     have hgg' := map_conjugate_form_eq_scaled _ f g' h g c M hf hg hg'
-    have hle := hMin2.2 g' _ hg' ((normalized_iff_of_descended_forms hR _ g' g c hc hgg').1 hgf)
+    have hle := hAux.2 g' _ hg' ((normalized_iff_of_descended_forms hR _ g' g c hc hgg').1 hgf)
     unfold HomogeneousMap2.size at hle ⊢
     rw [coeff_log_height_base_change hL _ f h c hc hf, coeff_log_height_base_change hL _ g' g c hc hgg'] at hle
     have hpos : (0 : ℝ) < finrank (IntermediateField.adjoin ℚ {t : K | f.isPreperiodic ![t, 1]}) K := by
       exact_mod_cast Module.finrank_pos
     have := le_of_mul_le_mul_left (le_of_add_le_add_right hle) hpos
     linarith
-  · have hLevelSet : {t : IntermediateField.adjoin ℚ {t : K | f.isPreperiodic ![t, 1]} | h.isPreperiodic ![t, 1]} =
+  · have hPreperiodicSet : {t : IntermediateField.adjoin ℚ {t : K | f.isPreperiodic ![t, 1]} | h.isPreperiodic ![t, 1]} =
         (↑) ⁻¹' {t : K | f.isPreperiodic ![t, 1]} := by
       ext t
       simp only [Set.mem_ofPred_eq, Set.mem_preimage, hpre, coe_fin_two_pair, IntermediateField.coe_one]
-    rw [hLevelSet]
+    rw [hPreperiodicSet]
     exact adjoin_preimage_eq_top _
 
 end ArithmeticCore.UniformDegreeBound2

@@ -46,7 +46,7 @@ private theorem tensor_mul_eq_zero_finite_type_left {E A B : Type} [Field E] [Is
   obtain ⟨φ, hφ⟩ := exists_alg_hom_apply_ne_zero2 (E := E) (mul_ne_zero hi hj)
   let ev : A ⊗[E] B →ₐ[E] B :=
     Algebra.TensorProduct.lift ((Algebra.ofId E B).comp φ) (AlgHom.id E B) fun _ _ => Commute.all _ _
-  have hRealization : ∀ z k, b.repr (ev z) k = φ (c.repr z k) := by
+  have hReprEval : ∀ z k, b.repr (ev z) k = φ (c.repr z k) := by
     intro z k
     induction z using TensorProduct.induction_on with
     | zero => simp
@@ -54,8 +54,8 @@ private theorem tensor_mul_eq_zero_finite_type_left {E A B : Type} [Field E] [Is
       simp [ev, c, Algebra.TensorProduct.basis_repr_tmul, Algebra.ofId_apply, ← Algebra.smul_def]
     | add p q hp hq => simp [hp, hq]
   rw [map_mul] at hφ
-  have hx' : ev x ≠ 0 := fun h0 => left_ne_zero_of_mul hφ (by rw [← hRealization, h0]; simp)
-  have hy' : ev y ≠ 0 := fun h0 => right_ne_zero_of_mul hφ (by rw [← hRealization, h0]; simp)
+  have hx' : ev x ≠ 0 := fun h0 => left_ne_zero_of_mul hφ (by rw [← hReprEval, h0]; simp)
+  have hy' : ev y ≠ 0 := fun h0 => right_ne_zero_of_mul hφ (by rw [← hReprEval, h0]; simp)
   exact mul_ne_zero hx' hy' (by rw [← map_mul, h, map_zero])
 
 private theorem tensor_mul_eq_zero_finite_type_right {E A B : Type} [Field E] [IsAlgClosed E] [CommRing A]

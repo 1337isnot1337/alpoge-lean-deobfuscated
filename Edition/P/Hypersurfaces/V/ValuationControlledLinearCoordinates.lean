@@ -14,13 +14,13 @@ variable {K L V ι : Type} [Field K] [Field L] [AddCommGroup V] [Module K V]
 theorem exists_independent_valuation_span_subset [Finite ι] (O : ValuationSubring K) (v : ι → V) : ∃ T : Finset ι, LinearIndependent K (fun i : T => v i) ∧ ∀ i, v i ∈ Submodule.span O.toSubring (v '' T) := by
   classical
   have := Fintype.ofFinite ι
-  obtain ⟨T, hT, combinedGeneratorSystem⟩ := (measure Finset.card).wf.has_min {T : Finset ι | ∀ i, v i ∈ Submodule.span O.toSubring (v '' T)}
+  obtain ⟨T, hT, hTMin⟩ := (measure Finset.card).wf.has_min {T : Finset ι | ∀ i, v i ∈ Submodule.span O.toSubring (v '' T)}
     ⟨Finset.univ, fun i => Submodule.subset_span ⟨i, Finset.mem_coe.2 (Finset.mem_univ i), rfl⟩⟩
   refine ⟨T, Fintype.linearIndependent_iff.2 fun g e i => by_contra fun gi => ?_, hT⟩
   obtain ⟨a, -, ha⟩ := Finset.exists_max_image Finset.univ (fun i => O.valuation (g i)) ⟨i, Finset.mem_univ i⟩
   have p : 0 < O.valuation (g a) := (O.valuation.pos_iff.2 gi).trans_le (ha i (Finset.mem_univ i))
   have a0 := O.valuation.pos_iff.1 p
-  refine combinedGeneratorSystem (T.erase a) (fun i => Submodule.span_le.2 ?_ (hT i)) (Finset.card_erase_lt_of_mem a.2)
+  refine hTMin (T.erase a) (fun i => Submodule.span_le.2 ?_ (hT i)) (Finset.card_erase_lt_of_mem a.2)
   rintro _ ⟨b, hb, rfl⟩
   by_cases h : b = a
   · have : v a = -∑ i ∈ Finset.univ.erase a, (g i / g a) • v i := by
@@ -36,11 +36,11 @@ theorem exists_independent_valuation_span_subset [Finite ι] (O : ValuationSubri
 theorem exists_dual_vectors_of_linear_independent {q : ℕ} (φ : Fin q → V →ₗ[K] K) (h : LinearIndependent K φ) : ∃ D : Fin q → V, ∀ l l', φ l' (D l) = if l = l' then 1 else 0 := by
   have s : LinearMap.range (LinearMap.pi φ) = ⊤ := by
     by_contra c
-    obtain ⟨μ, hMuPos2, le⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
+    obtain ⟨μ, hMu, le⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
     have z := Fintype.linearIndependent_iff.1 h (fun i => μ fun j => if i = j then 1 else 0) (LinearMap.ext fun x => by
       have := (μ.pi_apply_eq_sum_univ (LinearMap.pi φ x)).symm.trans (le ⟨x, rfl⟩)
       simpa [mul_comm] using this)
-    exact hMuPos2 (LinearMap.ext fun x => by rw [μ.pi_apply_eq_sum_univ]; simp [z])
+    exact hMu (LinearMap.ext fun x => by rw [μ.pi_apply_eq_sum_univ]; simp [z])
   choose D hD using fun l => LinearMap.range_eq_top.1 s fun l' => if l = l' then 1 else 0
   exact ⟨D, fun l l' => congrFun (hD l) l'⟩
 

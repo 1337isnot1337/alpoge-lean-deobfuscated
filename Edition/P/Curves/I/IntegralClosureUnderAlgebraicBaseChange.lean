@@ -45,21 +45,21 @@ theorem exists_compatible_morphism [Algebra.IsPushout k K k' K'] (φ : K) (L : I
   let e := Algebra.IsPushout.equiv k K k' K'
   let c1 := Algebra.TensorProduct.comm A (A ⊗[k] L) K
   let c2 := Algebra.TensorProduct.cancelBaseChange k A K K L
-  let finiteness_branch_of_auxiliary_results := Algebra.TensorProduct.map (AlgHom.id K K) L.val
-  have hc3 : Function.Injective finiteness_branch_of_auxiliary_results := by
-    have h : ⇑finiteness_branch_of_auxiliary_results = LinearMap.lTensor K L.val.toLinearMap := by
+  let tensorMap := Algebra.TensorProduct.map (AlgHom.id K K) L.val
+  have hc3 : Function.Injective tensorMap := by
+    have h : ⇑tensorMap = LinearMap.lTensor K L.val.toLinearMap := by
       funext x
       induction x using TensorProduct.induction_on with
       | zero => simp
-      | tmul a b => simp [finiteness_branch_of_auxiliary_results]
+      | tmul a b => simp [tensorMap]
       | add x y hx hy => simp only [map_add, hx, hy]
     rw [h]
     exact Module.Flat.lTensor_preserves_injective_linearMap _ Subtype.val_injective
-  refine ⟨(e : K ⊗[k] k' →+* K').comp ((finiteness_branch_of_auxiliary_results : K ⊗[k] L →+* K ⊗[k] k').comp
+  refine ⟨(e : K ⊗[k] k' →+* K').comp ((tensorMap : K ⊗[k] L →+* K ⊗[k] k').comp
       ((c2 : K ⊗[A] (A ⊗[k] L) →+* K ⊗[k] L).comp (c1 : _ →+* K ⊗[A] (A ⊗[k] L)))),
     e.injective.comp (hc3.comp (c2.injective.comp c1.injective)), ?_, ?_⟩
   · intro a l g
-    change e (finiteness_branch_of_auxiliary_results (c2 (c1 ((a ⊗ₜ[k] l) ⊗ₜ[A] g)))) = _
+    change e (tensorMap (c2 (c1 ((a ⊗ₜ[k] l) ⊗ₜ[A] g)))) = _
     rw [Algebra.TensorProduct.comm_tmul, Algebra.TensorProduct.cancelBaseChange_tmul,
       Algebra.TensorProduct.map_tmul, Algebra.IsPushout.equiv_tmul, Algebra.smul_def]
     rfl
@@ -99,8 +99,8 @@ theorem mem_adjoin_image_of_mem_closure [PerfectField k] [Algebra.IsAlgebraic k 
   classical
   let A := Algebra.adjoin k {φ}
   let A' := Algebra.adjoin k' {algebraMap K K' φ}
-  obtain ⟨hFirstFamily, hF0⟩ := TensorProduct.exists_finset ((Algebra.IsPushout.equiv k K k' K').symm f)
-  obtain ⟨p, hpPow, hp⟩ : IsIntegral A' f := hf
+  obtain ⟨finTerms, hF0⟩ := TensorProduct.exists_finset ((Algebra.IsPushout.equiv k K k' K').symm f)
+  obtain ⟨p, hpMonic, hp⟩ : IsIntegral A' f := hf
   have hq : ∀ i, ∃ q : k'[X], aeval (algebraMap K K' φ) q = (p.coeff i : K') := by
     intro i
     have h : (p.coeff i : K') ∈ (aeval (R := k') (algebraMap K K' φ)).range := by
@@ -108,7 +108,7 @@ theorem mem_adjoin_image_of_mem_closure [PerfectField k] [Algebra.IsAlgebraic k 
       exact (p.coeff i).2
     exact h
   choose q hq using hq
-  let E : Finset k' := hFirstFamily.image Prod.snd ∪
+  let E : Finset k' := finTerms.image Prod.snd ∪
     (Finset.range (p.natDegree + 1)).biUnion fun i => (q i).support.image (q i).coeff
   let L := IntermediateField.adjoin k (E : Set k')
   have hE : ∀ x ∈ E, x ∈ L := fun x hx => IntermediateField.subset_adjoin k _ hx
@@ -118,15 +118,15 @@ theorem mem_adjoin_image_of_mem_closure [PerfectField k] [Algebra.IsAlgebraic k 
   have : Algebra.Etale k L := ⟨Algebra.FormallyEtale.of_isSeparable k L,
     Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
   have : Algebra.Smooth A (A ⊗[k] L) := Algebra.Smooth.baseChange k L A
-  obtain ⟨Φ, hFactorEval, hΦ, hrange⟩ := exists_compatible_morphism (K' := K') φ L
-  let x0 : K ⊗[k] L := ∑ i ∈ hFirstFamily.attach, i.1.1 ⊗ₜ[k] (⟨i.1.2, hE _
+  obtain ⟨Φ, hPhiSpec, hΦ, hrange⟩ := exists_compatible_morphism (K' := K') φ L
+  let x0 : K ⊗[k] L := ∑ i ∈ finTerms.attach, i.1.1 ⊗ₜ[k] (⟨i.1.2, hE _
     (Finset.mem_union_left _ (Finset.mem_image_of_mem _ i.2))⟩ : L)
   obtain ⟨y, hy⟩ := hrange x0
   replace hy : Φ y = f := by
     rw [hy, ← AlgEquiv.apply_symm_apply (Algebra.IsPushout.equiv k K k' K') f, hF0]
     congr 1
     simp only [x0, map_sum, Algebra.TensorProduct.map_tmul, AlgHom.id_apply]
-    exact Finset.sum_attach hFirstFamily (fun i => i.1 ⊗ₜ[k] i.2)
+    exact Finset.sum_attach finTerms (fun i => i.1 ⊗ₜ[k] i.2)
   let ψ : A ⊗[k] L →+* K' := Φ.comp (algebraMap (A ⊗[k] L) ((A ⊗[k] L) ⊗[A] K))
   have hψ : ∀ (a : A) (l : L), ψ (a ⊗ₜ[k] l) = algebraMap K K' a * algebraMap k' K' l := by
     intro a l
@@ -158,15 +158,15 @@ theorem mem_adjoin_image_of_mem_closure [PerfectField k] [Algebra.IsAlgebraic k 
       simp [← Polynomial.aeval_def, hq i]
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.mp hi), map_zero]
       exact ⟨0, map_zero _⟩
-  obtain ⟨Q, hQMap3, -, hQ2⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift (hpPow.map _)
-  have hyIntegral : IsIntegral (A ⊗[k] L) y := by
-    refine ⟨Q, hQ2, hFactorEval ?_⟩
+  obtain ⟨Q, hQLifts, -, hQMonic⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift (hpMonic.map _)
+  have hIntegral : IsIntegral (A ⊗[k] L) y := by
+    refine ⟨Q, hQMonic, hPhiSpec ?_⟩
     rw [Polynomial.hom_eval₂, map_zero, hy]
     change Polynomial.eval₂ ψ f Q = 0
-    rw [Polynomial.eval₂_eq_eval_map, hQMap3, Polynomial.eval_map]
+    rw [Polynomial.eval₂_eq_eval_map, hQLifts, Polynomial.eval_map]
     exact hp
   obtain ⟨z, hz⟩ := (TensorProduct.toIntegralClosure_bijective_of_smooth (R := A)
-    (S := A ⊗[k] L) (B := K)).2 ⟨y, hyIntegral⟩
+    (S := A ⊗[k] L) (B := K)).2 ⟨y, hIntegral⟩
   have hz' : Algebra.TensorProduct.map (AlgHom.id (A ⊗[k] L) (A ⊗[k] L))
       (integralClosure A K).val z = y := by
     simpa [TensorProduct.toIntegralClosure] using congrArg Subtype.val hz

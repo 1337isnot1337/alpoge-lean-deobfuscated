@@ -75,12 +75,12 @@ theorem normalized_bound_of_integral (hu : u ∈ M.regularSubalgebra2 E P) (h0 :
 
 theorem normalized_bound_of_factorization {D N Z : A} {e : ℕ} (h : u * D = N * Z ^ e) (hD : D ∈ M.regularSubalgebra2 E P)
     (hD1 : P.1 (M.red D) = 1) (hN : N ∈ M.regularSubalgebra2 E P) (hN1 : P.1 (M.red N) = 1)
-    (hDataZ : Z ∈ M.regularSubalgebra2 E P) (hZPos : M.red Z ≠ 0) (hOneLeZ : P.ord2 (M.red Z) ≤ 1) : M.HasBoundedNormalizedSecondCoordinate E P u := by
+    (hDataZ : Z ∈ M.regularSubalgebra2 E P) (hRedNe2 : M.red Z ≠ 0) (hJointLe2 : P.ord2 (M.red Z) ≤ 1) : M.HasBoundedNormalizedSecondCoordinate E P u := by
   have unit {w : A} (hw : w ∈ M.regularSubalgebra2 E P) (hw1 : P.1 (M.red w) = 1) : M.HasBoundedNormalizedSecondCoordinate E P w :=
     normalized_bound_of_integral hw (fun h => by simp [h] at hw1) (by simp [Place2.ord2, hw1])
   refine (unit hD hD1).of_mul_right2 ?_
   rw [h]
-  exact (unit hN hN1).mul ((normalized_bound_of_integral hDataZ hZPos hOneLeZ).pow e)
+  exact (unit hN hN1).mul ((normalized_bound_of_integral hDataZ hRedNe2 hJointLe2).pow e)
 
 omit [Fact p.Prime] [CharP K p] in
 private theorem valuation_aeval_le_one2 {t : K} (ht : P.1 t ≤ 1) (f : k[X]) : P.1 (aeval t f) ≤ 1 := by
@@ -95,9 +95,9 @@ private theorem valuation_aeval_le_one2 {t : K} (ht : P.1 t ≤ 1) (f : k[X]) : 
     exact mul_le_one' ha (pow_le_one' ht n)
 
 theorem normalized_bound_monic_aeval_of_inv {w : A} (huw : u * w = 1) (hw : w ∈ M.regularSubalgebra2 E P) (hw1 : P.1 (M.red w) < 1)
-    (hlog : M.HasBoundedNormalizedSecondCoordinate E P w) {π : (WittTwo p k)[X]} (hπ : π.Monic) : M.HasBoundedNormalizedSecondCoordinate E P (aeval u π) := by
+    (hDivBound5 : M.HasBoundedNormalizedSecondCoordinate E P w) {π : (WittTwo p k)[X]} (hπ : π.Monic) : M.HasBoundedNormalizedSecondCoordinate E P (aeval u π) := by
   let : Invertible u := ⟨w, by rw [mul_comm, huw], huw⟩
-  have hRevSub : aeval u π * w ^ π.natDegree = aeval w π.reverse := by
+  have hReverseEval : aeval u π * w ^ π.natDegree = aeval w π.reverse := by
     have h := eval₂_reverse_mul_pow (algebraMap (WittTwo p k) A) u π
     rw [← aeval_def, ← aeval_def, show (⅟u : A) = w from rfl] at h
     rw [← h, mul_assoc, ← mul_pow, huw, one_pow, mul_one]
@@ -114,21 +114,21 @@ theorem normalized_bound_monic_aeval_of_inv {w : A} (huw : u * w = 1) (hw : w �
     calc P.1 (M.red w) * P.1 (aeval (M.red w) (q.map firstCoeff)) ≤ P.1 (M.red w) * 1 :=
           mul_le_mul_right (valuation_aeval_le_one2 hw1.le _) _
       _ < 1 := by rwa [mul_one]
-  have hLogBound3 : M.HasBoundedNormalizedSecondCoordinate E P (aeval w π.reverse) :=
+  have hRevMem : M.HasBoundedNormalizedSecondCoordinate E P (aeval w π.reverse) :=
     normalized_bound_of_integral hmem (fun h => by simp [h] at hv1) (by simp [Place2.ord2, hv1])
-  exact (hlog.pow _).of_mul_right2 (hRevSub ▸ hLogBound3)
+  exact (hDivBound5.pow _).of_mul_right2 (hReverseEval ▸ hRevMem)
 
 theorem HasBoundedNormalizedSecondCoordinate.locally_bounded_of_second_coordinate_zero [IsAlgClosed k] [hasGraphSizeBound k K] (hx : IsSeparatingElement k M.base_proof) (hu : M.HasBoundedNormalizedSecondCoordinate E P u)
-    (hValEq : ((P.ord2 (M.red u) : ℤ) : k) ≠ 0) (hex : ∃ φ : M.Lift, M.IsLocallyBoundedLift E P φ) {ψ : M.Lift}
+    (hCastNe7 : ((P.ord2 (M.red u) : ℤ) : k) ≠ 0) (hex : ∃ φ : M.Lift, M.IsLocallyBoundedLift E P φ) {ψ : M.Lift}
     (hψ : ψ.secondCoordinate u = 0) : M.IsLocallyBoundedLift E P ψ := by
   obtain ⟨φ, hφ⟩ := hex
-  have hd := valuation_deriv_eq_of_order_ne_zero hx P hValEq
-  have hNz2 : P.1 (M.red u) ≠ 0 := by simpa using hu.1
+  have hd := valuation_deriv_eq_of_order_ne_zero hx P hCastNe7
+  have hRedNeZero : P.1 (M.red u) ≠ 0 := by simpa using hu.1
   refine hφ.regular_of_vanishing_and_bound hx (u := u) (fun h => ?_) ?_ hψ
   · rw [h, map_zero, eq_comm, mul_eq_zero] at hd
-    exact hd.elim hNz2 WithZero.exp_ne_zero
+    exact hd.elim hRedNeZero WithZero.exp_ne_zero
   · have hl := hu.2 φ hφ
-    rw [map_div₀, map_pow, div_le_iff₀ (pow_pos (zero_lt_iff.2 hNz2) _)] at hl
+    rw [map_div₀, map_pow, div_le_iff₀ (pow_pos (zero_lt_iff.2 hRedNeZero) _)] at hl
     refine hl.trans (le_of_eq ?_)
     rw [hd, mul_pow, mul_comm (WithZero.exp (p : ℤ)), mul_assoc, ← WithZero.exp_nsmul, ← WithZero.exp_add]
     congr 2

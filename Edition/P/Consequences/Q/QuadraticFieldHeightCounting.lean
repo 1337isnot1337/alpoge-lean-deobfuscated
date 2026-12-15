@@ -28,19 +28,19 @@ private lemma exists_quadratic_coeffs_of_house_le (hK : finrank ℚ K = 2) {y : 
   obtain ⟨σ, τ, hστ, huniv⟩ := Nat.card_eq_two_iff.1 hcard
   have hu : (Finset.univ : Finset (K →ₐ[ℚ] ℂ)) = {σ, τ} := by
     rw [← Finset.coe_inj, Finset.coe_univ, Finset.coe_pair, huniv]
-  have hStepError := trace_eq_sum_embeddings (K := ℚ) (E := ℂ) (x := y)
+  have hToNatEq := trace_eq_sum_embeddings (K := ℚ) (E := ℂ) (x := y)
   have hnm := Algebra.norm_eq_prod_embeddings ℚ ℂ y
-  rw [hu, Finset.sum_pair hστ, ← ha, eq_intCast, eq_ratCast, Rat.cast_intCast] at hStepError
+  rw [hu, Finset.sum_pair hστ, ← ha, eq_intCast, eq_ratCast, Rat.cast_intCast] at hToNatEq
   rw [hu, Finset.prod_pair hστ, ← hb, eq_intCast, eq_ratCast, Rat.cast_intCast] at hnm
   have hσ : ‖σ y‖ ≤ B := (norm_embedding_le_house y σ.toRingHom).trans hB
   have hτ : ‖τ y‖ ≤ B := (norm_embedding_le_house y τ.toRingHom).trans hB
   refine ⟨a, b, ?_, ?_, ?_⟩
-  · rw [← Complex.norm_intCast, hStepError]
+  · rw [← Complex.norm_intCast, hToNatEq]
     linarith [norm_add_le (σ y) (τ y)]
   · rw [← Complex.norm_intCast, hnm, norm_mul, sq]
     exact mul_le_mul hσ hτ (norm_nonneg _) ((norm_nonneg _).trans hσ)
   · apply (σ : K →+* ℂ).injective
-    simp only [AlgHom.coe_toRingHom, map_add, map_sub, map_mul, map_pow, map_intCast, hStepError, hnm,
+    simp only [AlgHom.coe_toRingHom, map_add, map_sub, map_mul, map_pow, map_intCast, hToNatEq, hnm,
       map_zero]
     ring
 
@@ -70,11 +70,11 @@ private lemma candidates_card_le {Y : ℕ} (hY : 1 ≤ Y) : (integerParameterBox
   have e2 : (2 * (Y : ℤ) ^ 2 + 1 - -(2 * (Y : ℤ) ^ 2)).toNat = 4 * Y ^ 2 + 1 := by
     rw [show 2 * (Y : ℤ) ^ 2 + 1 - -(2 * (Y : ℤ) ^ 2) = ((4 * Y ^ 2 + 1 : ℕ) : ℤ) by
       push_cast; ring, Int.toNat_natCast]
-  have hEstimate12 : ((Y : ℤ) ^ 4 + 1 - -(Y : ℤ) ^ 4).toNat = 2 * Y ^ 4 + 1 := by
+  have hDenomData : ((Y : ℤ) ^ 4 + 1 - -(Y : ℤ) ^ 4).toNat = 2 * Y ^ 4 + 1 := by
     rw [show (Y : ℤ) ^ 4 + 1 - -(Y : ℤ) ^ 4 = ((2 * Y ^ 4 + 1 : ℕ) : ℤ) by
       push_cast; ring, Int.toNat_natCast]
   rw [integerParameterBox, Finset.card_product, Finset.card_product, Nat.card_Icc, Int.card_Icc,
-    Int.card_Icc, e2, hEstimate12, Nat.add_sub_cancel]
+    Int.card_Icc, e2, hDenomData, Nat.add_sub_cancel]
   have h2 : 4 * Y ^ 2 + 1 ≤ 5 * Y ^ 2 := by have := Nat.one_le_pow 2 Y hY; omega
   have h4 : 2 * Y ^ 4 + 1 ≤ 3 * Y ^ 4 := by have := Nat.one_le_pow 4 Y hY; omega
   calc Y * ((4 * Y ^ 2 + 1) * (2 * Y ^ 4 + 1)) * 2 ≤ Y * ((5 * Y ^ 2) * (3 * Y ^ 4)) * 2 := by
@@ -84,20 +84,20 @@ private lemma candidates_card_le {Y : ℕ} (hY : 1 ≤ Y) : (integerParameterBox
 private lemma mem_scaled_roots_of_height_le3 [DecidableEq K] (hden : HouseAndDenominatorBound) (hK : finrank ℚ K = 2)
     {j : ℕ} {z : K} (hz : ht z ≤ j) : ∃ t ∈ integerParameterBox (9 ^ j), z ∈ scaledRoots t := by
   set Y : ℕ := 9 ^ j with hYDef
-  obtain ⟨hHouseBound, D, hD, hint, hDBound2⟩ := hden K z
+  obtain ⟨hDenomBound, D, hD, hint, hDLeY⟩ := hden K z
   have hY : Height.mulHeight₁ z ≤ Y := by
     rw [hYDef]; push_cast; exact mulHeight_le_nine_pow hK hz
-  have hDRelation : D ≤ Y := by exact_mod_cast hDBound2.trans hY
+  have hAUpper : D ≤ Y := by exact_mod_cast hDLeY.trans hY
   have hy : house ((D : K) * z) ≤ (Y : ℝ) ^ 2 := by
     rw [house_nat_mul, sq]
-    exact mul_le_mul (by exact_mod_cast hDRelation) (hHouseBound.trans hY) (house_nonneg z) (by positivity)
+    exact mul_le_mul (by exact_mod_cast hAUpper) (hDenomBound.trans hY) (house_nonneg z) (by positivity)
   obtain ⟨a, b, ha, hb, hab⟩ := exists_quadratic_coeffs_of_house_le hK hint hy
   rw [← pow_mul] at hb
   have ha' : |a| ≤ 2 * (Y : ℤ) ^ 2 := by exact_mod_cast ha
   have hb' : |b| ≤ (Y : ℤ) ^ 4 := by exact_mod_cast hb
   refine ⟨(D, a, b), ?_, ?_⟩
   · simp only [integerParameterBox, Finset.mem_product, Finset.mem_Icc]
-    exact ⟨⟨hD, hDRelation⟩, abs_le.1 ha', abs_le.1 hb'⟩
+    exact ⟨⟨hD, hAUpper⟩, abs_le.1 ha', abs_le.1 hb'⟩
   · refine Finset.mem_image.2 ⟨D * z, ?_, by
       have : (D : K) ≠ 0 := by exact_mod_cast hD.ne'
       field_simp⟩

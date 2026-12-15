@@ -58,7 +58,7 @@ private lemma quotientCurve_constantCoeff_specialize {K : Type} [Field K] [CharZ
     (T : (specialJLaurentCurve K j₀).toAffine.Point) (T₀ : (specialJFamily j₀ (0 : K)).toAffine.Point)
     (xs : ℕ → K⟦X⟧)
     (hxs : ∀ k : ℕ, 0 < k → k < p → (k • T).xRep 0 = HahnSeries.ofPowerSeries ℤ K (xs k))
-    (hXsCompat : ∀ k : ℕ, 0 < k → k < p → constantCoeff (xs k) = (k • T₀).xRep 0) (C A : K⟦X⟧)
+    (hXsConstantCoeff : ∀ k : ℕ, 0 < k → k < p → constantCoeff (xs k) = (k • T₀).xRep 0) (C A : K⟦X⟧)
     (hC : (cyclicQuotientCurve (specialJLaurentCurve K j₀) p T).c₄ = HahnSeries.ofPowerSeries ℤ K C)
     (hA : (cyclicQuotientCurve (specialJLaurentCurve K j₀) p T).c₆ = HahnSeries.ofPowerSeries ℤ K A) :
     constantCoeff C = (cyclicQuotientCurve (specialJFamily j₀ (0 : K)) p T₀).c₄ ∧
@@ -66,7 +66,7 @@ private lemma quotientCurve_constantCoeff_specialize {K : Type} [Field K] [CharZ
   have : CharZero (LaurentSeries K) :=
     charZero_of_injective_algebraMap (algebraMap K (LaurentSeries K)).injective
   obtain ⟨h₁, h₂, h₃, h₄, h₆⟩ := laurentSpecialCurve_coeffs K j₀
-  obtain ⟨g₁, g₂, g₃, g₄, hSixth⟩ := familyCurve_zero_coeffs K j₀
+  obtain ⟨g₁, g₂, g₃, g₄, hgSpec⟩ := familyCurve_zero_coeffs K j₀
   have hC' : C = -48 * specialA4Series K j₀ + 120 * ∑ k ∈ Finset.Ico 1 p,
       (6 * xs k ^ 2 + 2 * specialA4Series K j₀) := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
@@ -97,12 +97,12 @@ private lemma quotientCurve_constantCoeff_specialize {K : Type} [Field K] [CharZ
       ∑ k ∈ Finset.Ico 1 p, f ((k • T₀).xRep 0) := fun f =>
     Finset.sum_congr rfl fun k hk => by
       obtain ⟨hk₁, hk₂⟩ := Finset.mem_Ico.mp hk
-      rw [hXsCompat k hk₁ hk₂]
+      rw [hXsConstantCoeff k hk₁ hk₂]
   refine ⟨?_, ?_⟩
   · rw [hC', quotientCurve_c4_formula _ p T₀ g₁ g₂ g₃, g₄]
     simp only [map_add, map_mul, map_sum, map_pow, map_neg, map_ofNat]
     rw [hs₀ fun x => 6 * x ^ 2 + 2 * constantCoeff (specialA4Series K j₀)]
-  · rw [hA', quotientCurve_c6_formula _ p T₀ g₁ g₂ g₃, g₄, hSixth]
+  · rw [hA', quotientCurve_c6_formula _ p T₀ g₁ g₂ g₃, g₄, hgSpec]
     simp only [map_add, map_mul, map_sum, map_pow, map_neg, map_ofNat]
     rw [hs₀ fun x => 10 * x ^ 3 + 6 * constantCoeff (specialA4Series K j₀) * x +
       4 * constantCoeff (specialA6Series K j₀)]
@@ -112,25 +112,25 @@ private lemma index_not_dvd_of_primeNormData {K : Type} [Field K] {p : ℕ} {j�
   intro h0
   have hdvd : (p : ℤ) ∣ (l : ℤ) := Int.natCast_dvd_natCast.mpr (Nat.dvd_of_mod_eq_zero h0)
   have hsq : (p : ℤ) ∣ (l : ℤ) ^ 2 := dvd_pow hdvd two_ne_zero
-  have hBase4 : (p : ℤ) ∣ 1 := by
+  have hpDvdOne : (p : ℤ) ∣ 1 := by
     rcases h.1 with ⟨-, -, -, h⟩ | ⟨-, -, -, h⟩
     · exact (dvd_add_right hsq).mp h
     · exact (dvd_add_right (dvd_add hsq hdvd)).mp h
-  have : p ∣ 1 := Int.natCast_dvd_natCast.mp (by simpa using hBase4)
+  have : p ∣ 1 := Int.natCast_dvd_natCast.mp (by simpa using hpDvdOne)
   exact hp.one_lt.ne' (Nat.dvd_one.mp this)
 
 open Classical in
 theorem specialJ_prime_norm_result : QuotientExpansionOfSpecialization := by
-  intro exists_reduced_point exists_theta_reduction exists_local_bounds K _ _ p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxMul hMeasure
-  obtain ⟨T₀, hT₀, hmul⟩ := exists_reduced_point K j₀ p T x₁ hp hFifth hT hx₁
-  choose! xs hxs hXsCompat using hmul
+  intro hReducedPoint hThetaReduction exists_local_bounds K _ _ p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxMul hMeasure
+  obtain ⟨T₀, hT₀, hmul⟩ := hReducedPoint K j₀ p T x₁ hp hFifth hT hx₁
+  choose! xs hxs hXsConstantCoeff using hmul
   have h1 : xs 1 = x₁ := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
     rw [← hxs 1 one_pos hp.one_lt, one_nsmul, hx₁]
   have hk := index_not_dvd_of_primeNormData hp hAlong
   have hk₀ : 0 < l % p := Nat.pos_of_ne_zero hk
   have hkp : l % p < p := Nat.mod_lt l hp.pos
-  have hLogT : l • T = (l % p) • T := by
+  have hModOrder : l • T = (l % p) • T := by
     have := (mod_addOrderOf_nsmul T l).symm
     rwa [hT] at this
   have hModNsmul : l • T₀ = (l % p) • T₀ := by
@@ -138,16 +138,16 @@ theorem specialJ_prime_norm_result : QuotientExpansionOfSpecialization := by
     rwa [hT₀] at this
   have hxl : xs (l % p) = xL := by
     apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := K)
-    rw [← hxs _ hk₀ hkp, ← hLogT, hxMul]
-  have hXRepMul : (l • T₀).xRep 0 = specialJAutomorphismX j₀ θ (T₀.xRep 0) := by
-    rw [hModNsmul, ← hXsCompat _ hk₀ hkp, hxl, hMeasure, ← h1, hXsCompat 1 one_pos hp.one_lt, one_nsmul]
-  obtain ⟨θ', hInt2⟩ := exists_theta_reduction K p j₀ a b l θ T₀ hp hFifth hAlong hT₀ hXRepMul
+    rw [← hxs _ hk₀ hkp, ← hModOrder, hxMul]
+  have hXRepSmul : (l • T₀).xRep 0 = specialJAutomorphismX j₀ θ (T₀.xRep 0) := by
+    rw [hModNsmul, ← hXsConstantCoeff _ hk₀ hkp, hxl, hMeasure, ← h1, hXsConstantCoeff 1 one_pos hp.one_lt, one_nsmul]
+  obtain ⟨θ', hThetaSpec⟩ := hThetaReduction K p j₀ a b l θ T₀ hp hFifth hAlong hT₀ hXRepSmul
   obtain ⟨C, A, hC, hA, h1728, h0⟩ := exists_local_bounds K p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxMul hMeasure
     fun k hk hkp => ⟨xs k, hxs k hk hkp⟩
-  obtain ⟨hConstBound2, hMemA⟩ := quotientCurve_constantCoeff_specialize j₀ p T T₀ xs hxs hXsCompat C A hC hA
+  obtain ⟨hQuotCurve, hMemA⟩ := quotientCurve_constantCoeff_specialize j₀ p T T₀ xs hxs hXsConstantCoeff C A hC hA
   refine ⟨C, A, θ', hC, hA, ?_⟩
-  rcases hInt2 with ⟨hj, hDiscCase, hc₄, hC6⟩ | ⟨hj, hDiscCase, hc₄, hC6⟩
-  · exact Or.inl ⟨hj, hDiscCase, hConstBound2.trans hc₄, hMemA.trans hC6, h1728 hj⟩
-  · exact Or.inr ⟨hj, hDiscCase, hConstBound2.trans hc₄, hMemA.trans hC6, h0 hj⟩
+  rcases hThetaSpec with ⟨hj, hDiscCase, hc₄, hc6Eq⟩ | ⟨hj, hDiscCase, hc₄, hc6Eq⟩
+  · exact Or.inl ⟨hj, hDiscCase, hQuotCurve.trans hc₄, hMemA.trans hc6Eq, h1728 hj⟩
+  · exact Or.inr ⟨hj, hDiscCase, hQuotCurve.trans hc₄, hMemA.trans hc6Eq, h0 hj⟩
 
 end ArithmeticResults

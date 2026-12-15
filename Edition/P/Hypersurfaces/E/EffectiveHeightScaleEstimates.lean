@@ -108,7 +108,7 @@ theorem height_scale_estimates : HeightScaleEstimates := by
   · unfold rowSchedule
     have h1 : (k : ℝ) ≤ (2 : ℝ) ^ k := by exact_mod_cast (Nat.lt_two_pow_self (n := k)).le
     exact h1.trans ((two_pow_le_two_mul_pow hH k).trans (mono hH (self_le_two_mul_pow hr k)))
-  · intro hc hr' hHReal
+  · intro hc hr' hRel
     unfold rowSchedule
     have h1 : (2 * r) ^ c ≤ (2 * r') ^ c' :=
       (Nat.pow_le_pow_right (by omega) hc).trans (Nat.pow_le_pow_left (by omega) _)

@@ -15,26 +15,26 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V Arithmetic
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 
-def chartEvalToValuationRing {t y : K} {O : points2 F K} (htMemO : t ∈ O.1) (hY5 : y ∈ O.1) :
+def chartEvalToValuationRing {t y : K} {O : points2 F K} (htMem23 : t ∈ O.1) (hyMem52 : y ∈ O.1) :
     F[X][X] →+* O.1 :=
-  eval₂RingHom (eval₂RingHom ((algebraMap F K).codRestrict O.1 fun c => O.2.1 c) ⟨t, htMemO⟩) ⟨y, hY5⟩
+  eval₂RingHom (eval₂RingHom ((algebraMap F K).codRestrict O.1 fun c => O.2.1 c) ⟨t, htMem23⟩) ⟨y, hyMem52⟩
 
 omit [NumberField F] in
-lemma coe_chart_eval_to_valuation_ring {t y : K} {O : points2 F K} (htMemO : t ∈ O.1) (hY5 : y ∈ O.1)
-    (A : F[X][X]) : ((chartEvalToValuationRing htMemO hY5 A : O.1) : K) = evalBivariate5 t y A := by
-  have key : (SubringClass.subtype O.1).comp (chartEvalToValuationRing htMemO hY5) =
+lemma coe_chart_eval_to_valuation_ring {t y : K} {O : points2 F K} (htMem23 : t ∈ O.1) (hyMem52 : y ∈ O.1)
+    (A : F[X][X]) : ((chartEvalToValuationRing htMem23 hyMem52 A : O.1) : K) = evalBivariate5 t y A := by
+  have key : (SubringClass.subtype O.1).comp (chartEvalToValuationRing htMem23 hyMem52) =
       eval₂RingHom (aeval t : F[X] →ₐ[F] K).toRingHom y := by
     ext <;> simp [chartEvalToValuationRing]
   exact congr($key A)
 
-lemma chart_eval_mem_and_value (hV : PlaceResidueProperties) {t y : K} {O : points2 F K} (htMemO : t ∈ O.1)
-    (hY5 : y ∈ O.1) (A : F[X][X]) :
+lemma chart_eval_mem_and_value (hV : PlaceResidueProperties) {t y : K} {O : points2 F K} (htMem23 : t ∈ O.1)
+    (hyMem52 : y ∈ O.1) (A : F[X][X]) :
     evalBivariate5 t y A ∈ O.1 ∧ residueValue O (evalBivariate5 t y A) = A.evalEval (residueValue O t) (residueValue O y) := by
   have hmem : evalBivariate5 t y A ∈ O.1 := by
-    rw [← coe_chart_eval_to_valuation_ring htMemO hY5 A]; exact (chartEvalToValuationRing htMemO hY5 A).2
+    rw [← coe_chart_eval_to_valuation_ring htMem23 hyMem52 A]; exact (chartEvalToValuationRing htMem23 hyMem52 A).2
   refine ⟨hmem, ?_⟩
   obtain ⟨φ, hφ, hc, -⟩ := (hV F K).1 O
-  have key : φ.comp (chartEvalToValuationRing htMemO hY5) = evalEvalRingHom (residueValue O t) (residueValue O y) := by
+  have key : φ.comp (chartEvalToValuationRing htMem23 hyMem52) = evalEvalRingHom (residueValue O t) (residueValue O y) := by
     ext c <;> simp [chartEvalToValuationRing, hφ, hc]
   have := congr($key A)
   simp only [RingHom.comp_apply, hφ, coe_chart_eval_to_valuation_ring] at this
@@ -67,7 +67,7 @@ lemma inv_mem_and_value_zero_of_not_mem (hV : PlaceResidueProperties) {O : point
   obtain ⟨-, -, -, hinv⟩ := (hV F K).1 O
   exact hf (by simpa using hinv f⁻¹ h)
 
-lemma aeval_mem_and_value (hV : PlaceResidueProperties) {t : K} {O : points2 F K} (htMemO : t ∈ O.1)
+lemma aeval_mem_and_value (hV : PlaceResidueProperties) {t : K} {O : points2 F K} (htMem23 : t ∈ O.1)
     (q : F[X]) : aeval t q ∈ O.1 ∧ residueValue O (aeval t q) = q.eval (residueValue O t) := by
   obtain ⟨φ, hφ, hc, -⟩ := (hV F K).1 O
   have hmem : ∀ q : F[X], aeval t q ∈ O.1 := fun q => by
@@ -75,7 +75,7 @@ lemma aeval_mem_and_value (hV : PlaceResidueProperties) {t : K} {O : points2 F K
     | C c => simpa using O.2.1 c
     | add p q hp hq => simpa using add_mem hp hq
     | monomial n c _ =>
-      simpa using mul_mem (O.2.1 c) (pow_mem htMemO (n + 1))
+      simpa using mul_mem (O.2.1 c) (pow_mem htMem23 (n + 1))
   refine ⟨hmem q, ?_⟩
   have key : ∀ q : F[X], φ ⟨aeval t q, hmem q⟩ = q.eval (residueValue O t) := fun q => by
     induction q using Polynomial.induction_on with
@@ -87,13 +87,13 @@ lemma aeval_mem_and_value (hV : PlaceResidueProperties) {t : K} {O : points2 F K
       rw [this, map_add, hp, hq, eval_add]
     | monomial n c _ =>
       have : (⟨aeval t (C c * X ^ (n + 1)), hmem _⟩ : O.1) =
-          ⟨algebraMap F K c, O.2.1 c⟩ * (⟨t, htMemO⟩ ^ (n + 1)) := by
+          ⟨algebraMap F K c, O.2.1 c⟩ * (⟨t, htMem23⟩ ^ (n + 1)) := by
         ext; simp
       rw [this, map_mul, map_pow, hφ, hφ, hc]
       simp
   rw [← key q, hφ]
 
-lemma encard_poly_value_zeros_le (hV : PlaceResidueProperties) {t : K} (hStepError : Transcendental F t)
+lemma encard_poly_value_zeros_le (hV : PlaceResidueProperties) {t : K} (hTrans17 : Transcendental F t)
     (hfin : FiniteDimensional F⟮t⟯ K) {q : F[X]} (hq : q ≠ 0) :
     {O : points2 F K | q.eval (residueValue O t) = 0}.encard ≤ (q.natDegree * (2 * finrank F⟮t⟯ K) : ℕ) := by
   classical
@@ -103,14 +103,14 @@ lemma encard_poly_value_zeros_le (hV : PlaceResidueProperties) {t : K} (hStepErr
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Multiset.mem_toFinset, exists_prop]
     exact ⟨residueValue O t, (mem_roots hq).2 hO, rfl⟩
   refine (Set.encard_le_encard hsub).trans ((Finset.set_encard_biUnion_le _ _).trans ?_)
-  refine (Finset.sum_le_sum fun c _ => (hV F K).2 t hStepError hfin c).trans ?_
+  refine (Finset.sum_le_sum fun c _ => (hV F K).2 t hTrans17 hfin c).trans ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   have h1 : (q.roots.toFinset.card : ℕ) ≤ q.natDegree :=
     (Multiset.toFinset_card_le _).trans (card_roots' q)
   push_cast
   gcongr
 
-lemma encard_parameter_poles_le (hV : PlaceResidueProperties) {t : K} (hStepError : Transcendental F t)
+lemma encard_parameter_poles_le (hV : PlaceResidueProperties) {t : K} (hTrans17 : Transcendental F t)
     (hfin : FiniteDimensional F⟮t⟯ K) : {O : points2 F K | t ∉ O.1}.encard ≤ (2 * finrank F⟮t⟯ K : ℕ) := by
   have e : F⟮t⁻¹⟯ = F⟮t⟯ := by
     apply le_antisymm
@@ -118,7 +118,7 @@ lemma encard_parameter_poles_le (hV : PlaceResidueProperties) {t : K} (hStepErro
       exact inv_mem (mem_adjoin_simple_self F t)
     · rw [adjoin_simple_le_iff]
       simpa using inv_mem (mem_adjoin_simple_self F t⁻¹)
-  have hTInvTrans : Transcendental F t⁻¹ := fun h => hStepError (IsAlgebraic.inv_iff.mp h)
+  have hTInvTrans : Transcendental F t⁻¹ := fun h => hTrans17 (IsAlgebraic.inv_iff.mp h)
   have hFinDim : FiniteDimensional F⟮t⁻¹⟯ K := by rw [e]; exact hfin
   have hc := (hV F K).2 t⁻¹ hTInvTrans hFinDim 0
   rw [e] at hc
@@ -131,7 +131,7 @@ lemma importedIsModel.finite_dimensional_and_finrank_eq_degree {P : F[X][X]} {t 
   ⟨Module.finite_of_finrank_pos (hM.natDegree_eq ▸ hM.natDegree_pos), hM.natDegree_eq.symm⟩
 
 lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]} {t y : K} (hM : importedIsModel P t y)
-    {O : points2 F K} (htMemO : t ∈ O.1) (hlc : P.leadingCoeff.eval (residueValue O t) ≠ 0) : y ∈ O.1 := by
+    {O : points2 F K} (htMem23 : t ∈ O.1) (hlc : P.leadingCoeff.eval (residueValue O t) ≠ 0) : y ∈ O.1 := by
   by_contra hy
   obtain ⟨hz, hYInvZero⟩ := inv_mem_and_value_zero_of_not_mem hV hy
   obtain ⟨φ, hφ, -, -⟩ := (hV F K).1 O
@@ -144,7 +144,7 @@ lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]}
         (∑ i ∈ Finset.range (n + 1), aeval t (P.coeff i) * y ^ i) * y⁻¹ ^ n := by
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun i hi => ?_
-      have hBounds2 : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+      have hiLe6 : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
       rw [mul_assoc]
       congr 1
       rw [show n = (n - i) + i by omega, pow_add, inv_pow, inv_pow, inv_pow]
@@ -152,7 +152,7 @@ lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]}
       rw [show n - i + i - i = n - i by omega]
     rw [this]
     simpa using Or.inl hRoot5
-  have hmem : ∀ i, aeval t (P.coeff i) ∈ O.1 := fun i => (aeval_mem_and_value hV htMemO _).1
+  have hmem : ∀ i, aeval t (P.coeff i) ∈ O.1 := fun i => (aeval_mem_and_value hV htMem23 _).1
   let s : O.1 := ∑ i ∈ Finset.range (n + 1), ⟨aeval t (P.coeff i), hmem i⟩ * ⟨y⁻¹, hz⟩ ^ (n - i)
   have hs0 : s = 0 := by
     ext
@@ -162,9 +162,9 @@ lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]}
     simp only [s]
     rw [map_sum, Finset.sum_eq_single n]
     · rw [map_mul, map_pow, hφ, Nat.sub_self, pow_zero, mul_one]
-      exact (aeval_mem_and_value hV htMemO _).2
-    · intro i hi hBounds2
-      have : i < n := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hBounds2
+      exact (aeval_mem_and_value hV htMem23 _).2
+    · intro i hi hiLe6
+      have : i < n := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hiLe6
       rw [map_mul, map_pow, hPhiYInv, zero_pow (by omega : n - i ≠ 0), mul_zero]
     · intro h
       exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
@@ -198,7 +198,7 @@ lemma nat_degree_sylvester_entry_le {P A : F[X][X]} {d : ℕ} (hP : DegreeLe2 P 
 
 omit [NumberField F] in
 lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : importedIsModel P t y)
-    (hNonneg : evalBivariate5 t y A ≠ 0) : P.resultant A ≠ 0 := by
+    (hChartNe3 : evalBivariate5 t y A ≠ 0) : P.resultant A ≠ 0 := by
   classical
   let s : F⟮t⟯ := IntermediateField.AdjoinSimple.gen F t
   let ψ : F[X] →+* F⟮t⟯ := (aeval s).toRingHom
@@ -242,7 +242,7 @@ lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : imported
   have hMinpolyCoprime : IsCoprime (minpoly F⟮t⟯ y) (A.map ψ) := by
     rw [(minpoly.irreducible hint).coprime_iff_not_dvd]
     rintro ⟨w, hw⟩
-    apply hNonneg
+    apply hChartNe3
     rw [← homogeneousEvaluation, hw, map_mul, minpoly.aeval, zero_mul]
   have hUCoprime : IsCoprime u (A.map ψ) := by
     rw [hcu]
@@ -256,13 +256,13 @@ lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : imported
 
 omit [NumberField F] in
 lemma exists_bounded_degree_eval_multiple {P A : F[X][X]} {t y : K} {d : ℕ} (hM : importedIsModel P t y) (hP : DegreeLe2 P d)
-    (hA : DegreeLe2 A d) (hNonneg : evalBivariate5 t y A ≠ 0) :
+    (hA : DegreeLe2 A d) (hChartNe3 : evalBivariate5 t y A ≠ 0) :
     ∃ (V : F[X][X]) (R : F[X]), R ≠ 0 ∧ R.natDegree ≤ 2 * d * d ∧
       evalBivariate5 t y V * evalBivariate5 t y A = aeval t R := by
   classical
   have hm : P.natDegree ≠ 0 := hM.natDegree_pos.ne'
   obtain ⟨p, q, -, -, e⟩ := exists_mul_add_mul_eq_C_resultant P A le_rfl le_rfl (Or.inl hm)
-  refine ⟨q, P.resultant A, resultant_ne_zero_of_eval_ne_zero hM hNonneg, ?_, ?_⟩
+  refine ⟨q, P.resultant A, resultant_ne_zero_of_eval_ne_zero hM hChartNe3, ?_, ?_⟩
   · refine (det_nat_degree_le2 _ (nat_degree_sylvester_entry_le hP hA _ _)).trans ?_
     have h1 := hP.1
     have h2 := hA.1

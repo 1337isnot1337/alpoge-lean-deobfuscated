@@ -70,11 +70,11 @@ theorem circleAverage_projective_form (y W U : ComplexVec N) (s : ℝ) :
   refine ⟨hint f hcont, ?_⟩
   have hsum : Real.circleAverage (fun t => f t + f (-t)) 0 s = 2 * projectiveMetricSq y W + 2 * s ^ 2 * projectiveMetricSq y U := by
     refine Real.circleAverage_const_on_circle fun t ht => ?_
-    have htSpec : ‖t‖ = |s| := by simpa using ht
+    have htNorm : ‖t‖ = |s| := by simpa using ht
     have h1 : f (-t) = projectiveMetricSq y (W - t • U) := by simp only [hf, neg_smul, ← sub_eq_add_neg]
     rw [h1, hf]
     simp only
-    rw [projective_form_parallelogram, projective_form_smul, htSpec, sq_abs]
+    rw [projective_form_parallelogram, projective_form_smul, htNorm, sq_abs]
     ring
   rw [Real.circleAverage_fun_add (hint f hcont) (hint (fun t => f (-t)) (hcont.comp continuous_neg)),
     circleAverage_neg_arg f s] at hsum
@@ -85,16 +85,16 @@ theorem projective_form_le_of_average_bounds {y W U : ComplexVec N} {c e : ℂ �
     (hSphereLe : ∀ t ∈ sphere (0 : ℂ) |s|, projectiveMetricSq y (W + t • U) - c t - ε * e t ≤ G + θ)
     (hcAvg : Real.circleAverage c 0 s ≤ c₀ + s ^ 2 * K₁) (hLe7 : Real.circleAverage e 0 s ≤ e₀ + s ^ 2 * K₂) :
     projectiveMetricSq y W + s ^ 2 * projectiveMetricSq y U - c₀ - s ^ 2 * K₁ - ε * (e₀ + s ^ 2 * K₂) ≤ G + θ := by
-  obtain ⟨hf, hCircleAverage⟩ := circleAverage_projective_form y W U s
-  have heAux8 : CircleIntegrable (fun t => ε * e t) 0 s := by
+  obtain ⟨hf, hfAux⟩ := circleAverage_projective_form y W U s
+  have hIntegrable : CircleIntegrable (fun t => ε * e t) 0 s := by
     exact IntervalIntegrable.const_mul he ε
   have hfc : CircleIntegrable (fun t => projectiveMetricSq y (W + t • U) - c t) 0 s := hf.sub hc
-  have hg : CircleIntegrable (fun t => projectiveMetricSq y (W + t • U) - c t - ε * e t) 0 s := hfc.sub heAux8
+  have hg : CircleIntegrable (fun t => projectiveMetricSq y (W + t • U) - c t - ε * e t) 0 s := hfc.sub hIntegrable
   have hle := Real.circleAverage_mono_on_of_le_circle hg hSphereLe
-  rw [Real.circleAverage_fun_sub hfc heAux8, Real.circleAverage_fun_sub hf hc, hCircleAverage] at hle
-  have hOff2 : Real.circleAverage (fun t => ε * e t) 0 s = ε * Real.circleAverage e 0 s := by
+  rw [Real.circleAverage_fun_sub hfc hIntegrable, Real.circleAverage_fun_sub hf hc, hfAux] at hle
+  have hAvgConst : Real.circleAverage (fun t => ε * e t) 0 s = ε * Real.circleAverage e 0 s := by
     simpa only [smul_eq_mul] using Real.circleAverage_fun_smul (a := ε) (f := e) (c := 0) (R := s)
-  rw [hOff2] at hle
+  rw [hAvgConst] at hle
   have := mul_le_mul_of_nonneg_left hLe7 hε
   linarith
 

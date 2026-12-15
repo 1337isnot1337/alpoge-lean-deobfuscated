@@ -53,15 +53,15 @@ private lemma rational_translate_slash_gamma_zero {M h m : ℕ} (hM : M = h ^ 2 
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hg)
   rw [hM] at hc
   push_cast at hc
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet41 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.det_coe
     rwa [Matrix.det_fin_two] at this
-  rw [hc] at hDetAux4
+  rw [hc] at hDet41
   let g' : SL(2, ℤ) := ⟨!![g 0 0 + h * m * c₀ * j,
     g 0 1 - g 1 1 * j * g 0 1 * h * m * c₀ - m * c₀ * j * (j * g 1 1 ^ 2);
     h ^ 2 * m * c₀, g 1 1 - h * m * c₀ * (j * g 1 1 ^ 2)], by
       rw [Matrix.det_fin_two_of]
-      linear_combination (1 - h * m * c₀ * j * g 1 1) * hDetAux4⟩
+      linear_combination (1 - h * m * c₀ * j * g 1 1) * hDet41⟩
   have hg' : g' ∈ Gamma0 M := by
     rw [Gamma0_mem]
     simp only [g', Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_one,
@@ -71,12 +71,12 @@ private lemma rational_translate_slash_gamma_zero {M h m : ℕ} (hM : M = h ^ 2 
     rw [show ((h : ZMod (h ^ 2 * m)) ^ 2 * m * c₀) = ((h ^ 2 * m : ℕ) : ZMod (h ^ 2 * m)) * c₀ by
       push_cast; ring, ZMod.natCast_self, zero_mul]
   funext τ
-  have hhCastNe : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hh
+  have hHNe : (h : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hh
   have hD : denom g τ ≠ 0 := denom_ne_zero _ _
   have hDetEq : ((g 0 0 : ℤ) : ℂ) * (g 1 1 : ℤ) - (g 0 1 : ℤ) * (h ^ 2 * m * c₀) = 1 := by
-    exact_mod_cast hDetAux4
-  have hConstBound2 : ((g 1 0 : ℤ) : ℂ) = h ^ 2 * m * c₀ := by exact_mod_cast hc
-  have hPoint4 : ((j : ℝ) / h) +ᵥ (g • τ) = g' • ((((j * g 1 1 ^ 2 : ℤ) : ℝ) / h) +ᵥ τ) := by
+    exact_mod_cast hDet41
+  have hG10 : ((g 1 0 : ℤ) : ℂ) = h ^ 2 * m * c₀ := by exact_mod_cast hc
+  have hTranslateEq2 : ((j : ℝ) / h) +ᵥ (g • τ) = g' • ((((j * g 1 1 ^ 2 : ℤ) : ℝ) / h) +ᵥ τ) := by
     apply UpperHalfPlane.ext
     rw [coe_vadd, coe_specialLinearGroup_apply, coe_specialLinearGroup_apply, coe_vadd]
     rw [ModularGroup.denom_apply] at hD
@@ -84,7 +84,7 @@ private lemma rational_translate_slash_gamma_zero {M h m : ℕ} (hM : M = h ^ 2 
       Matrix.cons_val_zero, Matrix.empty_val', Matrix.cons_val_fin_one, algebraMap_int_eq,
       eq_intCast] at hD ⊢
     push_cast at hD ⊢
-    rw [hConstBound2] at hD ⊢
+    rw [hG10] at hD ⊢
     have hD' : (h : ℂ) ^ 2 * m * c₀ * ((j * g 1 1 ^ 2 : ℂ) / h + τ) +
         (g 1 1 - h * m * c₀ * (j * g 1 1 ^ 2)) = h ^ 2 * m * c₀ * τ + g 1 1 := by
       field_simp
@@ -97,12 +97,12 @@ private lemma rational_translate_slash_gamma_zero {M h m : ℕ} (hM : M = h ^ 2 
     simp only [g', Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_one, Matrix.cons_val_zero,
       Matrix.empty_val', Matrix.cons_val_fin_one]
     push_cast
-    rw [hConstBound2]
+    rw [hG10]
     field_simp
     ring
   rw [SL_slash_apply]
   simp only [rationalTranslate]
-  rw [hPoint4, cusp_form_gamma_zero_transform f hg', hden, mul_assoc, ← zpow_natCast, ← zpow_add₀ hD]
+  rw [hTranslateEq2, cusp_form_gamma_zero_transform f hg', hden, mul_assoc, ← zpow_natCast, ← zpow_add₀ hD]
   simp
 
 private lemma std_add_char_nat_cast_eq_exp (h : ℕ) [NeZero h] (n : ℕ) :
@@ -161,11 +161,11 @@ private lemma residue_class_series_eq_average {a : ℕ → ℤ} {M h : ℕ} [NeZ
     rw [he]
     ring
   funext τ
-  have hDegree := (hasSum_sum (fun i (_ : i ∈ Finset.univ) ↦
+  have hSum := (hasSum_sum (fun i (_ : i ∈ Finset.univ) ↦
     (hshift τ i).mul_left (ZMod.stdAddChar (-(x * i))))).mul_left (h : ℂ)⁻¹
   simp only [residueClassSeries]
   refine HasSum.tsum_eq ?_
-  convert hDegree using 1
+  convert hSum using 1
   funext n
   have hchar : ∑ i : ZMod h, ZMod.stdAddChar (-(x * i)) *
       ((a n : ℂ) * Function.Periodic.qParam 1 (τ : ℂ) ^ n * ZMod.stdAddChar ((n : ZMod h) * i)) =
@@ -185,18 +185,18 @@ private lemma residue_class_series_eq_average {a : ℕ → ℤ} {M h : ℕ} [NeZ
 private lemma residue_class_series_slash_gamma_zero {a : ℕ → ℤ} {M h : ℕ} [NeZero h] (hM1 : 1 ≤ M) (hM : h ^ 2 ∣ M)
     (hf : HasWeightTwoCuspForm a M) (x : ZMod h) {g : SL(2, ℤ)} (hg : g ∈ Gamma0 M) :
     residueClassSeries a h x ∣[(2 : ℤ)] g = residueClassSeries a h ((g 0 0 : ZMod h) ^ 2 * x) := by
-  obtain ⟨f, hfa2⟩ := hf
+  obtain ⟨f, hfEq⟩ := hf
   obtain ⟨m, hm⟩ := hM
   have hh : h ≠ 0 := NeZero.ne h
-  have hDep2 : (g 0 0 : ZMod h) * (g 1 1 : ZMod h) = 1 := by
-    have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDiagProd : (g 0 0 : ZMod h) * (g 1 1 : ZMod h) = 1 := by
+    have hDet41 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
       have := g.det_coe
       rwa [Matrix.det_fin_two] at this
     have hc : (h : ℤ) ∣ g 1 0 := by
       have h0 := (Gamma0_mem.mp hg)
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
       exact dvd_trans ⟨h * m, by push_cast [hm]; ring⟩ h0
-    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDetAux4]; simp
+    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDet41]; simp
     push_cast at this
     rw [(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hc] at this
     simpa using this
@@ -206,16 +206,16 @@ private lemma residue_class_series_slash_gamma_zero {a : ℕ → ℤ} {M h : ℕ
     have := congrFun (rational_translate_slash_gamma_zero hm hh f hg j) τ
     rwa [SL_slash_apply] at this
   funext τ
-  rw [SL_slash_apply, residue_class_series_eq_average hM1 f hfa2, residue_class_series_eq_average hM1 f hfa2]
+  rw [SL_slash_apply, residue_class_series_eq_average hM1 f hfEq, residue_class_series_eq_average hM1 f hfEq]
   simp only [Finset.mul_sum, Finset.sum_mul]
   let D : (ZMod h)ˣ := ⟨(g 1 1 : ZMod h) ^ 2, (g 0 0 : ZMod h) ^ 2,
-    by rw [← mul_pow, mul_comm, hDep2, one_pow], by rw [← mul_pow, hDep2, one_pow]⟩
+    by rw [← mul_pow, mul_comm, hDiagProd, one_pow], by rw [← mul_pow, hDiagProd, one_pow]⟩
   refine Fintype.sum_equiv (Units.mulRight D) _ _ (fun i ↦ ?_)
   rw [mul_assoc, mul_assoc, key, rational_translate_congr f (j' := ((i * (g 1 1 : ZMod h) ^ 2).val : ℤ))
     (by simp)]
   simp only [Units.mulRight_apply, D]
   congr 3
-  linear_combination (x * i * ((g 0 0 : ZMod h) * (g 1 1 : ZMod h) + 1)) * hDep2
+  linear_combination (x * i * ((g 0 0 : ZMod h) * (g 1 1 : ZMod h) + 1)) * hDiagProd
 
 private lemma coe_sl2_smul_eq_fraction (g : SL(2, ℤ)) (z : ℍ) :
     ((g • z : ℍ) : ℂ) = ((g 0 0 : ℂ) * z + g 0 1) / ((g 1 0 : ℂ) * z + g 1 1) := by
@@ -275,23 +275,23 @@ private lemma lower_shear_gamma_zero_reindex {M h : ℕ} [NeZero h] (hM : h ^ 3 
     exact Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hh)
   rw [hN]
   set k' := ((g 0 0 : ZMod h) ^ 2 * k).val with hk'
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet41 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.det_coe
     rwa [Matrix.det_fin_two] at this
   obtain ⟨c₀, hc⟩ : ((h ^ 3 * m : ℕ) : ℤ) ∣ g 1 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hg)
   have h0 : ((h : ℕ) : ZMod h) = 0 := ZMod.natCast_self h
   have hd : (g 0 0 : ZMod h) * (g 1 1 : ZMod h) = 1 := by
-    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDetAux4]; simp
+    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDet41]; simp
     rw [hc] at this
     push_cast at this
     simpa [h0] using this
-  have hAux : ((h : ℕ) : ℤ) ∣ (k.val : ℤ) * g 0 0 - (k' : ℤ) * g 1 1 := by
+  have hDvdDiff : ((h : ℕ) : ℤ) ∣ (k.val : ℤ) * g 0 0 - (k' : ℤ) * g 1 1 := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
     rw [hk', ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
     linear_combination (-(k * (g 0 0 : ZMod h))) * hd
-  obtain ⟨e, he⟩ := hAux
+  obtain ⟨e, he⟩ := hDvdDiff
   simp only [translation_matrix_pow_eq_left_mul, Gamma0_mem]
   constructor
   · rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -321,14 +321,14 @@ private lemma sheared_residue_series_translate {a : ℕ → ℤ} {M h : ℕ} [Ne
   rw [hN, translation_matrix_pow_eq_left_mul]
   set γ := lowerUnipotent3 (k * (h ^ 2 * m)) with hγ
   set w := shearTranslationCorrection h m k with hw
-  have hMAux5 : w ∈ Gamma0 (h ^ 3 * m) := by
+  have hWMem : w ∈ Gamma0 (h ^ 3 * m) := by
     rw [Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact ⟨-((k : ℤ) ^ 2 * m), by simp [w, shearTranslationCorrection]; ring⟩
   have hw0 : ((w 0 0 : ℤ) : ZMod h) = 1 := by
     simp [w, shearTranslationCorrection]
-  have hRAux5 : ∀ y : ℍ, residueClassSeries a h x (w • y) = residueClassSeries a h x y * denom w y ^ 2 := by
+  have hSeriesSlash : ∀ y : ℍ, residueClassSeries a h x (w • y) = residueClassSeries a h x y * denom w y ^ 2 := by
     intro y
-    have := congrFun (residue_class_series_slash_gamma_zero hM1 hM2 hf x hMAux5) y
+    have := congrFun (residue_class_series_slash_gamma_zero hM1 hM2 hf x hWMem) y
     rw [hw0, one_pow, one_mul, SL_slash_apply] at this
     have hd := denom_ne_zero w y
     rw [← this, mul_assoc, ← zpow_natCast, ← zpow_add₀ hd]
@@ -355,7 +355,7 @@ private lemma sheared_residue_series_translate {a : ℕ → ℤ} {M h : ℕ} [Ne
       Matrix.empty_val', Matrix.cons_val_fin_one] at this ⊢
     push_cast at this ⊢
     linear_combination this
-  have hPoint4 : γ • (((1 : ℝ) / h) +ᵥ τ) = ((1 : ℝ) / h) +ᵥ (w • (γ • τ)) := by
+  have hTranslateEq2 : γ • (((1 : ℝ) / h) +ᵥ τ) = ((1 : ℝ) / h) +ᵥ (w • (γ • τ)) := by
     apply UpperHalfPlane.ext
     rw [coe_sl2_smul_eq_fraction, coe_vadd, coe_vadd, coe_sl2_smul_eq_fraction, coe_sl2_smul_eq_fraction]
     simp only [hγ', hw', Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
@@ -363,7 +363,7 @@ private lemma sheared_residue_series_translate {a : ℕ → ℤ} {M h : ℕ} [Ne
     push_cast
     have := lower_shear_translate_identity k h m τ hH hD hE
     linear_combination this
-  rw [SL_slash_apply, SL_slash_apply, hPoint4, residue_class_series_translate, hRAux5, hden]
+  rw [SL_slash_apply, SL_slash_apply, hTranslateEq2, residue_class_series_translate, hSeriesSlash, hden]
   have h1 := denom_ne_zero γ τ
   have h2 := denom_ne_zero w (γ • τ)
   simp only [zpow_neg, zpow_two, mul_inv]
@@ -401,13 +401,13 @@ private lemma sheared_coeff_zero_off_residue {a : ℕ → ℤ} {M h : ℕ} [NeZe
   have : NeZero M := ⟨by omega⟩
   obtain ⟨g, hg⟩ := hres a M h x hM1 (dvd_trans (pow_dvd_pow h (by norm_num)) hM) hf
   set G := residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ k) with hG
-  have hGAux4 : IsHolomorphicAndCuspidal G := by rw [hG, ← hg]; exact slash_gamma_one_cusp_form_cuspidal g _
-  have hRegular7 : MDiff G := hGAux4.1
+  have hG2 : IsHolomorphicAndCuspidal G := by rw [hG, ← hg]; exact slash_gamma_one_cusp_form_cuspidal g _
+  have hMDiff : MDiff G := hG2.1
   have hbdd : IsBoundedAtImInfty G := by
-    have := hGAux4.2 1
+    have := hG2.2 1
     rw [SlashAction.slash_one] at this
     exact this.boundedAtFilter
-  have hStep17 : ∀ (j : ℕ) (τ : ℍ),
+  have hTranslate : ∀ (j : ℕ) (τ : ℍ),
       G (((j : ℝ) / h) +ᵥ τ) = ZMod.stdAddChar x ^ j * G τ := by
     intro j
     induction j with
@@ -417,14 +417,14 @@ private lemma sheared_coeff_zero_off_residue {a : ℕ → ℤ} {M h : ℕ} [NeZe
       have e : (((j + 1 : ℕ) : ℝ) / h) +ᵥ τ = ((1 : ℝ) / h) +ᵥ (((j : ℝ) / h) +ᵥ τ) := by
         rw [vadd_vadd]; congr 1; push_cast; ring
       rw [e, hG, sheared_residue_series_translate hM1 hM hf x k, ← hG, ih, pow_succ]; ring
-  have hhNonneg2 : (h : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne h
+  have hHNe2 : (h : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne h
   have hper : Function.Periodic (G ∘ ofComplex) 1 := by
     refine UpperHalfPlane.periodic_comp_ofComplex fun τ ↦ ?_
-    have := hStep17 h τ
-    rw [div_self hhNonneg2, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
+    have := hTranslate h τ
+    rw [div_self hHNe2, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
       AddChar.map_zero_eq_one, one_mul] at this
     exact this
-  have hsum := fun τ : ℍ ↦ hasSum_qExpansion (f := G) one_pos hper hRegular7 hbdd τ
+  have hsum := fun τ : ℍ ↦ hasSum_qExpansion (f := G) one_pos hper hMDiff hbdd τ
   set c := fun m : ℕ ↦ (qExpansion 1 G).coeff m
   have hq : ∀ τ : ℍ, Function.Periodic.qParam 1 (((1 : ℝ) / h +ᵥ τ : ℍ) : ℂ) =
       Function.Periodic.qParam 1 τ * ZMod.stdAddChar (1 : ZMod h) := by
@@ -441,7 +441,7 @@ private lemma sheared_coeff_zero_off_residue {a : ℕ → ℤ} {M h : ℕ} [NeZe
     intro τ
     have h1 := (hsum ((1 : ℝ) / h +ᵥ τ)).mul_left (ZMod.stdAddChar (-x))
     have h2 : ZMod.stdAddChar (-x) * G ((1 : ℝ) / h +ᵥ τ) = G τ := by
-      have := hStep17 1 τ
+      have := hTranslate 1 τ
       rw [Nat.cast_one, pow_one] at this
       rw [this, ← mul_assoc, ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one,
         one_mul]
@@ -450,19 +450,19 @@ private lemma sheared_coeff_zero_off_residue {a : ℕ → ℤ} {M h : ℕ} [NeZe
     rw [hq, mul_pow, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, smul_eq_mul,
       smul_eq_mul]
     ring
-  have hAnalyticAt4 := analyticAt_cuspFunction_zero one_pos hper hRegular7 hbdd
-  have h1 := (hasFPowerSeriesOnBall_cuspFunction one_pos hAnalyticAt4 hsum').hasFPowerSeriesAt
-  have h2 := (hasFPowerSeriesOnBall_cuspFunction one_pos hAnalyticAt4 hsum).hasFPowerSeriesAt
+  have hAnalytic := analyticAt_cuspFunction_zero one_pos hper hMDiff hbdd
+  have h1 := (hasFPowerSeriesOnBall_cuspFunction one_pos hAnalytic hsum').hasFPowerSeriesAt
+  have h2 := (hasFPowerSeriesOnBall_cuspFunction one_pos hAnalytic hsum).hasFPowerSeriesAt
   have huniq : ZMod.stdAddChar (-x) * ZMod.stdAddChar (n : ZMod h) * c n = c n := by
     simpa using congr_arg (FormalMultilinearSeries.coeff · n) (h1.eq_formalMultilinearSeries h2)
-  have hNonzero : ZMod.stdAddChar (-x) * ZMod.stdAddChar (n : ZMod h) ≠ 1 := by
+  have hCharNe : ZMod.stdAddChar (-x) * ZMod.stdAddChar (n : ZMod h) ≠ 1 := by
     rw [← AddChar.map_add_eq_mul, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := h)),
       Ne, ZMod.injective_stdAddChar.eq_iff]
     intro h0
     exact hn (by linear_combination h0)
   have : (ZMod.stdAddChar (-x) * ZMod.stdAddChar (n : ZMod h) - 1) * c n = 0 := by
     rw [sub_mul, one_mul, huniq, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hNonzero)
+  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hCharNe)
 
 private lemma shear_projection_cuspidal {a : ℕ → ℤ} {M h : ℕ} [NeZero h] (hM1 : 1 ≤ M) (hM : h ^ 3 ∣ M)
     (hres : ResidueClassCuspFormExistence) (hf : HasWeightTwoCuspForm a M) (t : ZMod h) :
@@ -479,32 +479,32 @@ private lemma shear_projection_slash_gamma_zero {a : ℕ → ℤ} {M h : ℕ} [N
     (hf : HasWeightTwoCuspForm a M) (t : ZMod h) {g : SL(2, ℤ)} (hg : g ∈ Gamma0 M) :
     shearFourierProjection a M h t ∣[(2 : ℤ)] g = shearFourierProjection a M h t := by
   have hM2 : h ^ 2 ∣ M := dvd_trans (pow_dvd_pow h (by norm_num)) hM
-  have hDep2 : (g 0 0 : ZMod h) * (g 1 1 : ZMod h) = 1 := by
-    have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDiagProd : (g 0 0 : ZMod h) * (g 1 1 : ZMod h) = 1 := by
+    have hDet41 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
       have := g.det_coe
       rwa [Matrix.det_fin_two] at this
     have hc : (h : ℤ) ∣ g 1 0 := by
       have h0 := (Gamma0_mem.mp hg)
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
       exact dvd_trans (Int.natCast_dvd_natCast.mpr (dvd_trans (dvd_pow_self h (by norm_num)) hM)) h0
-    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDetAux4]; simp
+    have : ((g 0 0 * g 1 1 - g 0 1 * g 1 0 : ℤ) : ZMod h) = 1 := by rw [hDet41]; simp
     push_cast at this
     rw [(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hc] at this
     simpa using this
   set A : (ZMod h)ˣ := ⟨(g 0 0 : ZMod h) ^ 2, (g 1 1 : ZMod h) ^ 2,
-    by rw [← mul_pow, hDep2, one_pow], by rw [← mul_pow, mul_comm, hDep2, one_pow]⟩ with hA
+    by rw [← mul_pow, hDiagProd, one_pow], by rw [← mul_pow, mul_comm, hDiagProd, one_pow]⟩ with hA
   have term : ∀ (x : (ZMod h)ˣ) (k : ZMod h),
       (residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ k.val)) ∣[(2 : ℤ)] g =
         residueClassSeries a h ((A * x : (ZMod h)ˣ) : ZMod h) ∣[(2 : ℤ)]
           (lowerUnipotent3 (M / h) ^ (((A : ZMod h) * k).val)) := by
     intro x k
-    obtain ⟨hmem, hZeroAux⟩ := lower_shear_gamma_zero_reindex hM hg k
+    obtain ⟨hmem, hEq⟩ := lower_shear_gamma_zero_reindex hM hg k
     set v := lowerUnipotent3 (M / h)
-    set hDegLe4 := v ^ k.val * g * (v ^ (((g 0 0 : ZMod h) ^ 2 * k).val))⁻¹
-    have hProdBound : v ^ k.val * g = hDegLe4 * v ^ (((g 0 0 : ZMod h) ^ 2 * k).val) := by
-      simp [hDegLe4]
-    rw [← SlashAction.slash_mul, hProdBound, SlashAction.slash_mul,
-      residue_class_series_slash_gamma_zero hM1 hM2 hf _ hmem, hZeroAux]
+    set gammaShift := v ^ k.val * g * (v ^ (((g 0 0 : ZMod h) ^ 2 * k).val))⁻¹
+    have hFactor : v ^ k.val * g = gammaShift * v ^ (((g 0 0 : ZMod h) ^ 2 * k).val) := by
+      simp [gammaShift]
+    rw [← SlashAction.slash_mul, hFactor, SlashAction.slash_mul,
+      residue_class_series_slash_gamma_zero hM1 hM2 hf _ hmem, hEq]
     simp [hA]
   unfold shearFourierProjection
   simp only [SlashAction.sum_slash, SL_smul_slash, term]
@@ -515,16 +515,16 @@ private lemma shear_projection_slash_gamma_zero {a : ℕ → ℤ} {M h : ℕ} [N
   simp only [mul_inv_rev, Units.val_mul]
   rw [mul_comm (A : ZMod h) k]
   have : ((A⁻¹ : (ZMod h)ˣ) : ZMod h) * (A : ZMod h) = 1 := by simp
-  have hNonneg : (A : ZMod h) = (g 0 0 : ZMod h) ^ 2 := rfl
-  rw [hNonneg] at this
+  have hACast : (A : ZMod h) = (g 0 0 : ZMod h) ^ 2 := rfl
+  rw [hACast] at this
   linear_combination (t * ((x⁻¹ : (ZMod h)ˣ) : ZMod h) * k) * this
 
 theorem shear_projection_modularity_reduction : ShearProjectionModularityReduction := by
   intro hres a M h _ hM1 hM hf
   refine ⟨fun x k n hn ↦ sheared_coeff_zero_off_residue hM1 hM hres hf x k n hn, fun t ↦ ?_⟩
   have : NeZero M := ⟨by omega⟩
-  obtain ⟨holomorphic, hZeroTerm⟩ := shear_projection_cuspidal hM1 hM hres hf t
-  refine ⟨⟨⟨shearFourierProjection a M h t, ?_⟩, holomorphic, ?_⟩, rfl⟩
+  obtain ⟨hHolomorphic, hCuspidal⟩ := shear_projection_cuspidal hM1 hM hres hf t
+  refine ⟨⟨⟨shearFourierProjection a M h t, ?_⟩, hHolomorphic, ?_⟩, rfl⟩
   · intro γ hγ
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hγ
     exact shear_projection_slash_gamma_zero hM1 hM hf t hg
@@ -532,6 +532,6 @@ theorem shear_projection_modularity_reduction : ShearProjectionModularityReducti
     rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z, isCusp_SL2Z_iff'] at hc
     obtain ⟨g, rfl⟩ := hc
     rw [OnePoint.IsZeroAt.smul_iff, OnePoint.isZeroAt_infty_iff]
-    exact hZeroTerm g
+    exact hCuspidal g
 
 end ArithmeticResults

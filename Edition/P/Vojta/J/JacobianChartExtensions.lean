@@ -41,21 +41,21 @@ lemma exists_chart_adjoin_poly (C : JacobianChart y n) (f : MvPolynomial (Fin a 
   have hx' : Sum.elim y x' ∘ e = Sum.elim y C.x := by
     funext i
     rcases i with i | i | i <;> simp [e, x']
-  have hRealization : ∀ p : MvPolynomial (Fin a ⊕ Fin n ⊕ Fin C.s) ℤ,
+  have hEvalPoly : ∀ p : MvPolynomial (Fin a ⊕ Fin n ⊕ Fin C.s) ℤ,
       aeval (Sum.elim y x') (rename e p) = aeval (Sum.elim y C.x) p := fun p => by
     rw [aeval_rename, hx']
   let ρ' : Fin (C.s + 1) → MvPolynomial (Fin a ⊕ Fin n ⊕ Fin (C.s + 1)) ℤ :=
     Fin.lastCases (X (Sum.inr (Sum.inr (Fin.last C.s))) - rename e f) fun i => rename e (C.ρ i)
-  have hPolynomialAux2 : ∀ p : MvPolynomial (Fin a ⊕ Fin n ⊕ Fin C.s) ℤ,
+  have hEvalPoly2 : ∀ p : MvPolynomial (Fin a ⊕ Fin n ⊕ Fin C.s) ℤ,
       pderiv (Sum.inr (Sum.inr (Fin.last C.s))) (rename e p) = 0 := by
     intro p
     refine pderiv_eq_zero_of_notMem_vars fun h => ?_
     obtain ⟨i, -, hi⟩ := Finset.mem_image.1 (vars_rename e p h)
     rcases i with i | i | i <;> simp [e] at hi
-  have hDetAux4 : (Matrix.of fun i j : Fin (C.s + 1) => pderiv (Sum.inr (Sum.inr j)) (ρ' i)).det =
+  have hJacDet : (Matrix.of fun i j : Fin (C.s + 1) => pderiv (Sum.inr (Sum.inr j)) (ρ' i)).det =
       rename e (Matrix.of fun i j : Fin C.s => pderiv (Sum.inr (Sum.inr j)) (C.ρ i)).det := by
     rw [Matrix.det_succ_column _ (Fin.last C.s), Fin.sum_univ_castSucc]
-    simp only [Matrix.of_apply, ρ', Fin.lastCases_castSucc, Fin.lastCases_last, hPolynomialAux2,
+    simp only [Matrix.of_apply, ρ', Fin.lastCases_castSucc, Fin.lastCases_last, hEvalPoly2,
       mul_zero, zero_mul, Finset.sum_const_zero, zero_add, map_sub, pderiv_X, Pi.single_eq_same,
       sub_zero, mul_one, Fin.succAbove_last]
     rw [show ((Fin.last C.s : ℕ) + (Fin.last C.s : ℕ)) = 2 * C.s by simp; ring, pow_mul]
@@ -76,11 +76,11 @@ lemma exists_chart_adjoin_poly (C : JacobianChart y n) (f : MvPolynomial (Fin a 
       · simpa [x'] using C.ne (Sum.inr i)
   · intro i
     refine Fin.lastCases ?_ (fun i => ?_) i
-    · simp only [ρ', Fin.lastCases_last, map_sub, aeval_X, hRealization]
+    · simp only [ρ', Fin.lastCases_last, map_sub, aeval_X, hEvalPoly]
       simp [x', v]
-    · simp only [ρ', Fin.lastCases_castSucc, hRealization]
+    · simp only [ρ', Fin.lastCases_castSucc, hEvalPoly]
       exact C.root i
-  · rw [hDetAux4, ← map_mul, hRealization]
+  · rw [hJacDet, ← map_mul, hEvalPoly]
     exact C.unit
   · rw [eq_top_iff, ← C.top]
     refine IntermediateField.adjoin.mono ℚ _ _ ?_
@@ -95,7 +95,7 @@ lemma exists_chart_adjoin_poly (C : JacobianChart y n) (f : MvPolynomial (Fin a 
     rcases i with i | i
     · exact hC (Sum.inl i)
     · refine Fin.lastCases ?_ (fun i => ?_) i
-      · have imported_bound_spec : ∀ i, Sum.elim y C.x i ∈ O := by
+      · have hMemO : ∀ i, Sum.elim y C.x i ∈ O := by
           rintro (i | i)
           · exact hO _ (IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩)
           · exact hC i
@@ -105,7 +105,7 @@ lemma exists_chart_adjoin_poly (C : JacobianChart y n) (f : MvPolynomial (Fin a 
           induction p using MvPolynomial.induction_on with
           | C z => simp [intCast_mem]
           | add p q hp hq => rw [map_add]; exact add_mem hp hq
-          | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (imported_bound_spec i)
+          | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hMemO i)
         simpa [x', v] using key f
       · simpa [x'] using hC (Sum.inr i)
 
@@ -152,7 +152,7 @@ lemma exists_extend_represent_elem (C : JacobianChart y n) (ω : K) :
     ∃ C' : JacobianChart y n, ChartExtends C C' ∧ ∃ i j k, C'.x j * ω = C'.x i - C'.x k := by
   have hω : ω ∈ gen (Sum.elim y C.x) := C.top ▸ IntermediateField.mem_top
   obtain ⟨s, r, hs, hsr⟩ := exists_int_matrix_multiple (Sum.elim y C.x) hω
-  obtain ⟨c, hc, hrcCast⟩ : ∃ c : ℤ, (c : K) ≠ 0 ∧ aeval (Sum.elim y C.x) r + c ≠ 0 := by
+  obtain ⟨c, hc, hcNe⟩ : ∃ c : ℤ, (c : K) ≠ 0 ∧ aeval (Sum.elim y C.x) r + c ≠ 0 := by
     by_cases h : aeval (Sum.elim y C.x) r + 1 = 0
     · refine ⟨2, by norm_num, fun h2 => ?_⟩
       have : (2 : K) = 1 := by
@@ -160,7 +160,7 @@ lemma exists_extend_represent_elem (C : JacobianChart y n) (ω : K) :
         linear_combination h2 - h
       norm_num at this
     · exact ⟨1, by norm_num, by push_cast; exact h⟩
-  have hrc : aeval (Sum.elim y C.x) (r + MvPolynomial.C c) ≠ 0 := by simpa using hrcCast
+  have hrc : aeval (Sum.elim y C.x) (r + MvPolynomial.C c) ≠ 0 := by simpa using hcNe
   obtain ⟨C₁, h₁, i₁, hi₁⟩ := exists_extend_adjoin_poly C s hs
   obtain ⟨f₂, hf₂⟩ := h₁.exists_aeval_eq (r + MvPolynomial.C c)
   obtain ⟨C₂, h₂, i₂, hi₂⟩ := exists_extend_adjoin_poly C₁ f₂ (by rw [hf₂]; exact hrc)

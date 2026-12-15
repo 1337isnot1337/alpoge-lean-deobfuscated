@@ -268,7 +268,7 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     fun x => Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
   have h2 : ∀ x : Fin g → ℝ, (∑ i, x i) ^ 2 ≤ g * (x ⬝ᵥ x) := fun x => by
     simpa [dotProduct, sq] using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-  have hHalf2 : ∀ s : ℝ, s / R = s / (2 * R) + s / (2 * R) := fun s => by
+  have hHalfSplit : ∀ s : ℝ, s / R = s / (2 * R) + s / (2 * R) := fun s => by
     field_simp
     ring
   refine ⟨fun x => ?_, fun l => ?_⟩
@@ -277,7 +277,7 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.imLowerBound x
     change _ ≤ imaginaryQuadForm _ x
     rw [imaginary_form_add_const]
-    rw [one_div_mul_eq_div, hHalf2] at h7
+    rw [one_div_mul_eq_div, hHalfSplit] at h7
     rw [add_zero] at hCont20
     rw [one_div_mul_eq_div]
     push_cast
@@ -285,14 +285,14 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
   · have h7 := h.le l
     generalize hx : (fun i => (l i : ℝ) / M) = x at h7 ⊢
     have e : ∑ i, ((l i : ℝ) / M) ^ 2 = x ⬝ᵥ x := by simp [← hx, dotProduct, sq]
-    have hAuxBound : 2 * ∑ i, x i ≤ x ⬝ᵥ x + g := by
+    have hSumLe : 2 * ∑ i, x i ≤ x ⬝ᵥ x + g := by
       have : ∑ i, 2 * x i ≤ ∑ i, (x i * x i + 1) := Finset.sum_le_sum fun i _ => by
         nlinarith [sq_nonneg (x i - 1)]
       simpa [← Finset.mul_sum, Finset.sum_add_distrib, dotProduct] using this
     have hCont20 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
       (by linarith [h2 x, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
-    have hGrowth : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
-    rw [e, hHalf2] at h7
+    have hInvLeR : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
+    rw [e, hHalfSplit] at h7
     rw [add_div] at hCont20
     rw [e, shifted_imaginary_form_add_const]
     push_cast
@@ -420,14 +420,14 @@ theorem exists_int_shift_reducing_quadForm (g : ℕ) : ∀ Ω : Matrix (Fin g) (
   have form : ∑ i, (Ω i i).im * (n i : ℝ) ^ 2 ≤ K * imaginaryQuadForm Ω fun i => n i := h.hermite.form _
   have hSqSumLe : ∑ i, (n i : ℝ) ^ 2 ≤ 2 * ∑ i, (Ω i i).im * (n i : ℝ) ^ 2 := by
     rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun i _ => by nlinarith [h.half_sum_le i, sq_nonneg (n i : ℝ)]
+    exact Finset.sum_le_sum fun i _ => by nlinarith [h.diagImLowerBound i, sq_nonneg (n i : ℝ)]
   have cross : -∑ i, (Ω i i).im * (n i : ℝ) ^ 2 ≤ 4 * K * ∑ j, n j * (Ω.map im *ᵥ fun i =>
     u i - n i) j := by
     rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun j _ => ?_
     have a := mul_le_mul_of_nonneg_left (h.abs_imaginary_mul_vec_le (fun i => (hn i).1) j)
       (abs_nonneg (n j : ℝ))
-    have b := mul_le_mul_of_nonneg_left (hn j).2 (le_trans (by norm_num) (h.half_sum_le j))
+    have b := mul_le_mul_of_nonneg_left (hn j).2 (le_trans (by norm_num) (h.diagImLowerBound j))
     rw [← abs_mul] at a
     have c := mul_le_mul_of_nonneg_left ((neg_le_abs _).trans a) (show 0 ≤ 4 * K by positivity)
     linarith
@@ -514,8 +514,8 @@ theorem exists_compact_of_reduced_and_bounded (hM : M ≠ 0) (r : ℝ) : ∃ K :
   have h₁ := key 1
   have h₂ := key (-1)
   have h₃ : (P.1 i i).im ≤ r := (Finset.single_le_sum (f := fun i => (P.1 i i).im)
-    (fun i _ => le_trans (by norm_num) (h.reduced.half_sum_le i)) (Finset.mem_univ i)).trans hr
-  have h₄ := h.reduced.half_sum_le i
+    (fun i _ => le_trans (by norm_num) (h.reduced.diagImLowerBound i)) (Finset.mem_univ i)).trans hr
+  have h₄ := h.reduced.diagImLowerBound i
   have h₅ := le_abs_self r
   push_cast at h₁ h₂
   exact (norm_le_abs_re_add_abs_im _).trans (add_le_add (h.reBound i) (abs_le.2 ⟨by

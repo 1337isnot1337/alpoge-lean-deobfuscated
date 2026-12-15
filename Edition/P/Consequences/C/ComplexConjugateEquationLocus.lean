@@ -39,11 +39,11 @@ private theorem quadratic_locus_trichotomy {c p q e : ℝ} (h : c ≠ 0 ∨ p �
     rcases lt_trichotomy R 0 with hR | hR | hR
     · refine Or.inr <| Or.inr fun u hu => ?_
       exact absurd (key u hu) (by linarith [normSq_nonneg (u - u₀)])
-    · refine Or.inr <| Or.inr fun u hu v hWitness => ?_
-      have hAux4 := key u hu
-      have hv₀ := key v hWitness
-      rw [hR, normSq_eq_zero, sub_eq_zero] at hAux4 hv₀
-      rw [hAux4, hv₀]
+    · refine Or.inr <| Or.inr fun u hu v hv2 => ?_
+      have hKeyU := key u hu
+      have hv₀ := key v hv2
+      rw [hR, normSq_eq_zero, sub_eq_zero] at hKeyU hv₀
+      rw [hKeyU, hv₀]
     · refine Or.inr <| Or.inl ⟨u₀, √R, Real.sqrt_pos.2 hR, fun u hu => ?_⟩
       rw [Metric.mem_sphere, dist_eq, norm_def, key u hu]
 
@@ -59,27 +59,27 @@ private theorem quadratic_locus_subset_line_or_circle {c p q e : ℝ} (h : c ≠
 
 theorem conjugate_locus_subset_line_or_circle : BilinearZerosOnLineOrCircle := by
   intro α β γ δ u₀ u₁ hNonzero huv h₀ h₁
-  have hTailBound (u : ℂ) (hu : bilinearFormValue α β γ δ u (conj u) = 0) :
+  have hRootConj2 (u : ℂ) (hu : bilinearFormValue α β γ δ u (conj u) = 0) :
       α.re * normSq u + (β.re + γ.re) * u.re + (γ.im - β.im) * u.im + δ.re = 0 := by
     rw [bilinearFormValue, mul_conj] at hu
     have := congrArg re hu
     simp only [add_re, mul_re, ofReal_re, ofReal_im, conj_re, conj_im, zero_re] at this
     linear_combination this
-  have hMapAux4 (u : ℂ) (hu : bilinearFormValue α β γ δ u (conj u) = 0) :
+  have hRootConj (u : ℂ) (hu : bilinearFormValue α β γ δ u (conj u) = 0) :
       α.im * normSq u + (β.im + γ.im) * u.re + (β.re - γ.re) * u.im + δ.im = 0 := by
     rw [bilinearFormValue, mul_conj] at hu
     have := congrArg im hu
     simp only [add_im, mul_im, ofReal_re, ofReal_im, conj_re, conj_im, zero_im] at this
     linear_combination this
   by_cases hr : α.re ≠ 0 ∨ β.re + γ.re ≠ 0 ∨ γ.im - β.im ≠ 0 ∨ δ.re ≠ 0
-  · obtain ⟨Γ, hΓ, hsub⟩ := quadratic_locus_subset_line_or_circle hr huv (hTailBound _ h₀) (hTailBound _ h₁)
-    exact ⟨Γ, hΓ, fun u hu ↦ hsub (hTailBound u hu)⟩
+  · obtain ⟨Γ, hΓ, hsub⟩ := quadratic_locus_subset_line_or_circle hr huv (hRootConj2 _ h₀) (hRootConj2 _ h₁)
+    exact ⟨Γ, hΓ, fun u hu ↦ hsub (hRootConj2 u hu)⟩
   · have hi : α.im ≠ 0 ∨ β.im + γ.im ≠ 0 ∨ β.re - γ.re ≠ 0 ∨ δ.im ≠ 0 := by
       by_contra! h0
       simp only [not_or, not_not] at hr
       rcases hNonzero with h | h | h | h <;>
         exact h (Complex.ext (by simp only [zero_re]; linarith) (by simp only [zero_im]; linarith))
-    obtain ⟨Γ, hΓ, hsub⟩ := quadratic_locus_subset_line_or_circle hi huv (hMapAux4 _ h₀) (hMapAux4 _ h₁)
-    exact ⟨Γ, hΓ, fun u hu ↦ hsub (hMapAux4 u hu)⟩
+    obtain ⟨Γ, hΓ, hsub⟩ := quadratic_locus_subset_line_or_circle hi huv (hRootConj _ h₀) (hRootConj _ h₁)
+    exact ⟨Γ, hΓ, fun u hu ↦ hsub (hRootConj u hu)⟩
 
 end ArithmeticResults.HomogeneousMap

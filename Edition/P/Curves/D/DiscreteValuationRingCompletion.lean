@@ -19,8 +19,7 @@ variable (O : Type) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
 
 abbrev MaximalIdealCompletion : Type := AdicCompletion (maximalIdeal O) O
 
-lemma completion_maximal_ideal_eq_map : maximalIdeal (MaximalIdealCompletion O) =
-    (maximalIdeal O).map (algebraMap O (MaximalIdealCompletion O)) :=
+lemma completion_maximal_ideal_eq_map : maximalIdeal (MaximalIdealCompletion O) = (maximalIdeal O).map (algebraMap O (MaximalIdealCompletion O)) :=
   AdicCompletion.maximalIdeal_eq_map
 
 lemma inj : Function.Injective (algebraMap O (MaximalIdealCompletion O)) := by
@@ -41,7 +40,7 @@ lemma completion_maximal_ideal_eq_span {ϖ : O} (hϖ : Irreducible ϖ) :
 
 lemma descend_point_through_preimmersion {ϖ : O} (hϖ : Irreducible ϖ) (x : MaximalIdealCompletion O) (hx : x ≠ 0) :
     ∃ (k : ℕ) (u : MaximalIdealCompletion O), IsUnit u ∧ x = u * algebraMap O (MaximalIdealCompletion O) ϖ ^ k := by
-  have hPowBound8 : ∀ k, maximalIdeal (MaximalIdealCompletion O) ^ k = Ideal.span {algebraMap O (MaximalIdealCompletion O) ϖ ^ k} := by
+  have hMaxPowEqSpan : ∀ k, maximalIdeal (MaximalIdealCompletion O) ^ k = Ideal.span {algebraMap O (MaximalIdealCompletion O) ϖ ^ k} := by
     intro k; rw [completion_maximal_ideal_eq_span O hϖ, Ideal.span_singleton_pow]
   have hex : ∃ n, x ∉ maximalIdeal (MaximalIdealCompletion O) ^ n := by
     by_contra h
@@ -52,20 +51,20 @@ lemma descend_point_through_preimmersion {ϖ : O} (hϖ : Irreducible ϖ) (x : Ma
     rw [SModEq.zero, Ideal.smul_eq_mul, Ideal.mul_top]
     exact h n
   classical
-  obtain ⟨n, hn, hMin2⟩ : ∃ n, x ∉ maximalIdeal (MaximalIdealCompletion O) ^ n ∧
+  obtain ⟨n, hn, hnSpec⟩ : ∃ n, x ∉ maximalIdeal (MaximalIdealCompletion O) ^ n ∧
       ∀ m < n, x ∈ maximalIdeal (MaximalIdealCompletion O) ^ m :=
     ⟨Nat.find hex, Nat.find_spec hex, fun m hm => not_not.mp (Nat.find_min hex hm)⟩
-  have hnNonneg : n ≠ 0 := by
+  have hnNeZero : n ≠ 0 := by
     rintro rfl; apply hn; rw [pow_zero, Ideal.one_eq_top]; trivial
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnNonneg
-  have hxk := hMin2 k (Nat.lt_succ_self k)
-  rw [hPowBound8, Ideal.mem_span_singleton'] at hxk
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnNeZero
+  have hxk := hnSpec k (Nat.lt_succ_self k)
+  rw [hMaxPowEqSpan, Ideal.mem_span_singleton'] at hxk
   obtain ⟨u, rfl⟩ := hxk
   refine ⟨k, u, ?_, rfl⟩
   rw [← IsLocalRing.notMem_maximalIdeal]
   intro hu
   apply hn
-  rw [hPowBound8, pow_succ, Ideal.mem_span_singleton]
+  rw [hMaxPowEqSpan, pow_succ, Ideal.mem_span_singleton]
   rw [completion_maximal_ideal_eq_span O hϖ, Ideal.mem_span_singleton] at hu
   obtain ⟨c, rfl⟩ := hu
   exact ⟨c, by ring⟩

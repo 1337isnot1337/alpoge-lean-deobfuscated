@@ -19,8 +19,8 @@ variable {K : Ground2} {A : AbelianVariety2 K} {r m : ℕ} {c : A.importedCharts
 
 theorem algOfSize_mono56 {τ L : Type} [CommRing L] {a a' : ℕ} {y : τ → L} {x : L} (h : a ≤ a')
     (hx : AlgOfSize2 a y x) : AlgOfSize2 a' y x := by
-  obtain ⟨H, hH, hb, hRealization⟩ := hx
-  exact ⟨H, hH, BoundedLogFormModels.bounded_mono238 h hb, hRealization⟩
+  obtain ⟨H, hH, hb, hBasisProp⟩ := hx
+  exact ⟨H, hH, BoundedLogFormModels.bounded_mono238 h hb, hBasisProp⟩
 
 theorem sized_subgroup_comap_of_coordinates (hf : ∀ P x, (f (.ofMul P)).Has2 x ↔ c.RepresentsPoint P x) {a a' : ℕ} (ha : a ≤ a')
     {H : AddSubgroup (G₁.RationalPoint2 Algebraic2)} (hH : G₁.SizedSubgroup2 a H) :
@@ -44,23 +44,23 @@ end AbelianCosetBoundTransfer
 
 open AbelianCosetBoundTransfer BoundedLogFormModels in
 theorem coset_bound_of_log_form_bound : AbelianCosetBoundTransfer := by
-  intro hProjModel presentation closed_locus_and_inclusion_properties G G' hIndexJ resize levelData2 g K _ θ A r c hc κ σ hσ hSigmaAux5 F _ hLeAux3 P x n z hPx hSigmaEq2
+  intro projModel presentation closedLocus G G' torusMulJ resize levelData2 g K _ θ A r c hc κ σ hσ hSigmaAux F _ hLeAux P x n z hPx hSigmaEq
     hn hz
-  obtain ⟨m, ρ, ω, G₁, f, L, _, _, o, ζ, hρ, span, closed, hΛ, hData4, hGrowthAux3, hgen, hf⟩ :=
-    exists_bounded_log_form_model hProjModel presentation closed_locus_and_inclusion_properties resize hc
-  letI : Algebra K F := (IntermediateField.inclusion hLeAux3).toRingHom.toAlgebra
+  obtain ⟨m, ρ, ω, G₁, f, L, _, _, o, ζ, hρ, span, closed, hΛ, hOmegaProp, hRhoProp, hgen, hf⟩ :=
+    exists_bounded_log_form_model projModel presentation closedLocus resize hc
+  letI : Algebra K F := (IntermediateField.inclusion hLeAux).toRingHom.toAlgebra
   haveI : IsScalarTower K F Algebraic2 := IsScalarTower.of_algebraMap_eq fun _ => rfl
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
-  have hOn : (f (.ofMul P)).On2 σ := (isOn_iff_of_chart_coordinates hσ hf hPx).2 hSigmaEq2
-  have hLogBound : (n • f (.ofMul P)).Has2 fun l => algebraMap F Algebraic2 (z l) := by
+  have hFSigma : (f (.ofMul P)).On2 σ := (isOn_iff_of_chart_coordinates hσ hf hPx).2 hSigmaEq
+  have hNfEval : (n • f (.ofMul P)).Has2 fun l => algebraMap F Algebraic2 (z l) := by
     rw [← map_nsmul, ← ofMul_pow]
     exact (hf _ _).2 hz
-  obtain ⟨H, Q, F'', _, y, hsize, hQ, hPQ, hcos, hdeg, hHeight⟩ :=
-    levelData2 (G g) K θ r (Fin m) κ ρ hρ ω G₁ span closed hΛ hData4 (laws_of_size_mono (le_self_of_iteratedLift hIndexJ g) hGrowthAux3) L o ζ
-      hgen σ hσ (fun i => sized_mono (le_self_of_iteratedLift hIndexJ g) (hSigmaAux5 i)) F Algebraic2 (f (.ofMul P)) n z hOn hn hLogBound
+  obtain ⟨H, Q, F'', _, y, hsize, hQ, hPQ, hcos, hQProp, hYProp⟩ :=
+    levelData2 (G g) K θ r (Fin m) κ ρ hρ ω G₁ span closed hΛ hOmegaProp (laws_of_size_mono (le_self_of_iteratedLift torusMulJ g) hRhoProp) L o ζ
+      hgen σ hσ (fun i => sized_mono (le_self_of_iteratedLift torusMulJ g) (hSigmaAux i)) F Algebraic2 (f (.ofMul P)) n z hFSigma hn hNfEval
   have hrank : finrank ℚ F * finrank F F'' = finrank ℚ (F''.restrictScalars ℚ) := Module.finrank_mul_finrank ℚ F F''
   refine ⟨AbelianHeightBoundTransfer.comapAdditiveEquiv f H, (f.symm Q).toMul, F''.restrictScalars ℚ, ‹NumberField F''›, y,
-    sized_subgroup_comap_of_coordinates hf (comp_add_le_of_iteratedLift hIndexJ g _) hsize, fun t ht => F''.algebraMap_mem ⟨t, ht⟩,
+    sized_subgroup_comap_of_coordinates hf (comp_add_le_of_iteratedLift torusMulJ g _) hsize, fun t ht => F''.algebraMap_mem ⟨t, ht⟩,
     (hf _ _).1 (by rw [ofMul_toMul, AddEquiv.apply_symm_apply]; exact hQ), ?_, fun b hb w hw => ?_, ?_, ?_⟩
   · rw [AbelianHeightBoundTransfer.mem_pulled_back_subgroup_iff, ofMul_mul, ofMul_inv, map_add, map_neg, ofMul_toMul, AddEquiv.apply_symm_apply,
       neg_add_eq_sub]
@@ -69,8 +69,8 @@ theorem coset_bound_of_log_form_bound : AbelianCosetBoundTransfer := by
     rw [← AddEquiv.apply_symm_apply f Q, ← map_add, ← ofMul_toMul (f.symm Q), ← ofMul_mul] at h1
     exact (isOn_iff_of_chart_coordinates hσ hf hw).1 h1
   · rw [← hrank]
-    exact (Nat.mul_le_mul_left _ hdeg).trans (mul_nested_apply_le_lift hIndexJ g _)
-  · refine hHeight.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast comp_add_le_of_iteratedLift hIndexJ g _) ?_)
+    exact (Nat.mul_le_mul_left _ hQProp).trans (mul_nested_apply_le_lift torusMulJ g _)
+  · refine hYProp.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast comp_add_le_of_iteratedLift torusMulJ g _) ?_)
     linarith [ArithmeticCore.V.CenteredGaussianCombinations.log_abs_discr_nonneg36 F]
 
 end AbelianSetting2

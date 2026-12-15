@@ -74,7 +74,7 @@ theorem aux_exponent_ratio_bound {a d E K : ℕ} (hK : 2 ≤ K) {γ' J mainCoeff
     d * (γ' + E * (H / J)) + 1 / K ≤ (a * mainCoeff + E * errorCoeff) / J := by
   rw [le_div_iff₀ hIndexJ]
   have hK2 : (2 : ℝ) ≤ K := by exact_mod_cast hK
-  have hIdealLe : 1 / (K : ℝ) * J ≤ J / 2 := by
+  have hInvKJLe : 1 / (K : ℝ) * J ≤ J / 2 := by
     rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by linarith) (by norm_num)]
     nlinarith
   have e : (d * (γ' + E * (H / J)) + 1 / K) * J = d * γ' * J + E * (d * H) + 1 / (K : ℝ) * J := by
@@ -87,24 +87,24 @@ theorem cumulative_bound_le_growth {c₀ a' d K : ℕ} (hK : 1 ≤ K) {G : ℕ �
     (hG : ∀ j : ℕ, c₀ * t + (j + 1) * (a' * T) + (∑ i ∈ Finset.range j, (G i : ℝ)) * (d * T) + 1 ≤ G j * (r / 4))
     (j : ℕ) : c₀ * t + ∑ i ∈ Finset.range (j + 1), ((a' + G i) * (W - r / 4) + G i * (d - 1) * W) + 1 / K ≤
       G j * (d * W) := by
-  have hPointwise : ∀ i, ((a' : ℝ) + G i) * (W - r / 4) + G i * (d - 1) * W =
+  have hRearrange : ∀ i, ((a' : ℝ) + G i) * (W - r / 4) + G i * (d - 1) * W =
       a' * (W - r / 4) + G i * (d * W) - G i * (r / 4) := fun i => by ring
   have ha' : (a' : ℝ) * (W - r / 4) ≤ a' * T := mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
-  have hProductBound12 : ∀ i, ((a' : ℝ) + G i) * (W - r / 4) + G i * (d - 1) * W ≤ a' * T + G i * (d * T) := by
+  have hRearrangeLe : ∀ i, ((a' : ℝ) + G i) * (W - r / 4) + G i * (d - 1) * W ≤ a' * T + G i * (d * T) := by
     intro i
-    rw [hPointwise]
+    rw [hRearrange]
     have h1 : (G i : ℝ) * (d * W) ≤ G i * (d * T) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hWLe18 (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
     have h2 : 0 ≤ (G i : ℝ) * (r / 4) := mul_nonneg (Nat.cast_nonneg _) (by linarith)
     linarith
   have hsum : ∑ i ∈ Finset.range j, (((a' : ℝ) + G i) * (W - r / 4) + G i * (d - 1) * W) ≤
       j * (a' * T) + (∑ i ∈ Finset.range j, (G i : ℝ)) * (d * T) := by
-    calc _ ≤ ∑ i ∈ Finset.range j, ((a' : ℝ) * T + G i * (d * T)) := Finset.sum_le_sum fun i _ => hProductBound12 i
+    calc _ ≤ ∑ i ∈ Finset.range j, ((a' : ℝ) * T + G i * (d * T)) := Finset.sum_le_sum fun i _ => hRearrangeLe i
       _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, Finset.sum_mul]
   have hK1 : (1 : ℝ) / K ≤ 1 := by
     rw [div_le_one (Nat.cast_pos.mpr (by omega))]
     exact_mod_cast hK
-  rw [Finset.sum_range_succ, hPointwise]
+  rw [Finset.sum_range_succ, hRearrange]
   have := hG j
   nlinarith
 
@@ -112,16 +112,16 @@ end AuxiliaryEstimatesAssembly
 
 open AuxiliaryEstimatesAssembly in
 theorem auxiliary_estimates_from_components_holds : AuxiliaryEstimatesFromComponents := by
-  intro additionLawsExistIff wide linearUpdateFrame bound point form hFormAux6 hcoeff hReduction14 γ α β σ _ _ _ _ den num e u n k d a a' κ E hn
+  intro hAdditionLaws wide linearUpdateFrame bound point form hFormAux6 hcoeff hLast γ α β σ _ _ _ _ den num e u n k d a a' κ E hn
     r hr
   obtain ⟨μ, _, _, mon, hMuBound8, hMuAux10, hMuEstimate⟩ := exists_monomial_enumeration σ κ
-  obtain ⟨N, hNatDeg, -⟩ := bound γ α den
+  obtain ⟨N, hNBound, -⟩ := bound γ α den
   obtain ⟨c₀, hc₀⟩ := linearUpdateFrame d N n k a a' κ E hn
-  obtain ⟨C, hCNonneg, hScale4⟩ := point γ α β σ den num e u k d a E μ mon r hr
-  have hPos12 : 0 ≤ C + k := by positivity
+  obtain ⟨C, hCNonneg, hPointSpec⟩ := point γ α β σ den num e u k d a E μ mon r hr
+  have hCkNonneg : 0 ≤ C + k := by positivity
   obtain ⟨G, hG⟩ := exists_growth_sequence (c₀ * (C + k)) (a' * (r + C)) (d * (r + C)) (r / 4) (by linarith)
   obtain ⟨k₀, hk₀⟩ := hc₀ G
-  obtain ⟨K, hKeyInput, hKLarge, hK2, hKC, hFactorLe5, hKG⟩ : ∃ K : ℕ, k₀ ≤ K ∧ k ≤ K ∧ 2 ≤ K ∧ C ≤ K ∧ (k : ℝ) + d * C ≤ K ∧
+  obtain ⟨K, hKeyInput, hkLeK, hK2, hKC, hFactorLe5, hKG⟩ : ∃ K : ℕ, k₀ ≤ K ∧ k ≤ K ∧ 2 ≤ K ∧ C ≤ K ∧ (k : ℝ) + d * C ≤ K ∧
       ∀ j < d, G j ≤ K := by
     refine ⟨max k₀ (max k (max 2 (max ⌈C⌉₊ (max ⌈(k : ℝ) + d * C⌉₊ (∑ i ∈ Finset.range d, G i))))),
       by simp, by simp, by simp, (Nat.le_ceil C).trans (by exact_mod_cast (by simp)),
@@ -130,54 +130,54 @@ theorem auxiliary_estimates_from_components_holds : AuxiliaryEstimatesFromCompon
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hj)
     exact this.trans (by simp)
   obtain ⟨rhoNorm, hCoe, hScaleAux⟩ := wide d (AuxiliaryRelationVar α β μ) (β ⊕ Bool ⊕ μ × μ) n (d + 1) K hn (by omega)
-  have hOneLe2 : 0 < C + 1 := by linarith
-  have hChartInv : 0 < 2 * (E : ℝ) * C + 2 := by
+  have hCOnePos : 0 < C + 1 := by linarith
+  have hTwoECPos : 0 < 2 * (E : ℝ) * C + 2 := by
     have := mul_nonneg (Nat.cast_nonneg (α := ℝ) E) hCNonneg
     nlinarith
-  obtain ⟨ρ, hRhoPos, hRhoIneq, hRhoAux12, hρr, hRhoAux3⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ (C + 1) * ρ ≤ rhoNorm ∧ 4 * (C + 1) * ρ ≤ r ∧
+  obtain ⟨ρ, hRhoPos, hRhoLeOne, hRhoNorm, hρr, hRhoRest⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ (C + 1) * ρ ≤ rhoNorm ∧ 4 * (C + 1) * ρ ≤ r ∧
       (2 * E * C + 2) * ρ ≤ 1 := by
     refine ⟨min 1 (min (rhoNorm / (C + 1)) (min (r / (4 * (C + 1))) (1 / (2 * E * C + 2)))), ?_, min_le_left _ _, ?_,
       ?_, ?_⟩
-    · exact lt_min one_pos (lt_min (div_pos hCoe hOneLe2) (lt_min (div_pos hr (by linarith)) (div_pos one_pos hChartInv)))
-    · rw [mul_comm, ← le_div_iff₀ hOneLe2]
+    · exact lt_min one_pos (lt_min (div_pos hCoe hCOnePos) (lt_min (div_pos hr (by linarith)) (div_pos one_pos hTwoECPos)))
+    · rw [mul_comm, ← le_div_iff₀ hCOnePos]
       exact (min_le_right _ _).trans (min_le_left _ _)
     · rw [mul_comm, ← le_div_iff₀ (by linarith)]
       exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-    · rw [mul_comm, ← le_div_iff₀ hChartInv]
+    · rw [mul_comm, ← le_div_iff₀ hTwoECPos]
       exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   refine ⟨ρ, hRhoPos, ?_⟩
-  intro F _ _ hd J γ' c z τ M hIP hγ' hzu hVanish2
+  intro F _ _ hd J γ' c z τ M hIP hγ' hzu hTauM
   by_contra hScaledEq2
-  obtain ⟨hLD, hGrowthAux3⟩ := additionLawsExistIff F
-  have hDiscrBound2 : onePlusLogAbsDiscriminant F ≤ ρ * J := hIP.discr
+  obtain ⟨laws, hLawSpec⟩ := hAdditionLaws F
+  have hDiscrBound : onePlusLogAbsDiscriminant F ≤ ρ * J := hIP.discr
   have hIndexJ : 0 < J := by
     by_contra h
     push Not at h
     nlinarith
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
-  have hHeightZero : ∀ y : 𝓞 F, 0 ≤ logHouse y := fun y => (hGrowthAux3 y 0).2.2.2.1
-  have hKeyIneq : C * onePlusLogAbsDiscriminant F ≤ r * J / 4 := by
+  have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hLogHouseNonneg : ∀ y : 𝓞 F, 0 ≤ logHouse y := fun y => (hLawSpec y 0).2.2.2.1
+  have hCDiscLe : C * onePlusLogAbsDiscriminant F ≤ r * J / 4 := by
     have h4 : C * ρ ≤ r / 4 := by nlinarith
-    calc C * onePlusLogAbsDiscriminant F ≤ C * (ρ * J) := mul_le_mul_of_nonneg_left hDiscrBound2 hCNonneg
+    calc C * onePlusLogAbsDiscriminant F ≤ C * (ρ * J) := mul_le_mul_of_nonneg_left hDiscrBound hCNonneg
       _ = (C * ρ) * J := by ring
       _ ≤ r / 4 * J := mul_le_mul_of_nonneg_right h4 hIndexJ.le
       _ = r * J / 4 := by ring
   have hECBound : E * C * onePlusLogAbsDiscriminant F ≤ J / 2 := by
-    have hENonneg : 0 ≤ (E : ℝ) * C := mul_nonneg (Nat.cast_nonneg _) hCNonneg
+    have hECNonneg : 0 ≤ (E : ℝ) * C := mul_nonneg (Nat.cast_nonneg _) hCNonneg
     have h2 : (E : ℝ) * C * ρ ≤ 1 / 2 := by nlinarith
-    calc (E : ℝ) * C * onePlusLogAbsDiscriminant F ≤ E * C * (ρ * J) := mul_le_mul_of_nonneg_left hDiscrBound2 hENonneg
+    calc (E : ℝ) * C * onePlusLogAbsDiscriminant F ≤ E * C * (ρ * J) := mul_le_mul_of_nonneg_left hDiscrBound hECNonneg
       _ = (E * C * ρ) * J := by ring
       _ ≤ 1 / 2 * J := mul_le_mul_of_nonneg_right h2 hIndexJ.le
       _ = J / 2 := by ring
-  have hNotSmall : ∀ b : μ → 𝓞 F, (∀ i, logHouse (b i) ≤ r * J) →
+  have hSmallBasis : ∀ b : μ → 𝓞 F, (∀ i, logHouse (b i) ≤ r * J) →
       ∑ i, b i * (mon i).prod (fun j m => z (.inl (e j)) ^ m) = 0 → b = 0 := by
     intro b hb hsum
     by_contra hNot3
     exact hScaledEq2 (form σ μ κ mon hMuBound8 hMuAux10 F (fun j => z (.inl (e j))) (r * J) b (mul_pos hr hIndexJ).le hb hNot3 hsum)
-  obtain ⟨x, w, hxz, hrel, hx1, hx2, hx3, hw, hx0, hDetAux4, hxC, hLogBound12, hm, hMAux12, hP, hdeg⟩ :=
-    hScale4 F hd ρ J c z τ M hRhoPos hRhoIneq hIP hNotSmall
+  obtain ⟨x, w, hxz, hrel, hx1, hx2, hx3, hw, hx0, hNormNe, hxC, hLogBound, hm, hMAux12, hP, hHomogMonic⟩ :=
+    hPointSpec F hd ρ J c z τ M hRhoPos hRhoLeOne hIP hSmallBasis
   have hden : evaluationHom2 c (z ∘ .inl) den ≠ 0 := hIP.hDenom6
-  have hxOneNe : x (.inr (.inl 1)) ≠ 0 := by
+  have hx1NeZero : x (.inr (.inl 1)) ≠ 0 := by
     rw [hx1]
     exact mul_ne_zero hx0 hden
   have hxThreeNe : x (.inr (.inl 3)) ≠ 0 := by
@@ -185,16 +185,16 @@ theorem auxiliary_estimates_from_components_holds : AuxiliaryEstimatesFromCompon
     exact Nat.cast_ne_zero.mpr hw.ne'
   set P := x (.inr (.inl 1)) * evaluationHom2 c (z ∘ .inl) den * x (.inr (.inl 3)) *
       (Matrix.of fun b j => x (.inr (.inr (.inr (b, j, true))))).det with hPEq
-  have hNormAux : Algebra.norm ℤ P ≠ 0 :=
-    Algebra.norm_ne_zero_iff.mpr (mul_ne_zero (mul_ne_zero (mul_ne_zero hxOneNe hden) hxThreeNe) hDetAux4)
-  have hMBound := hIP.modulus.1
-  have hMulNormNe : M * Algebra.norm ℤ P ≠ 0 := mul_ne_zero hMBound hNormAux
-  have hIntHeightBound : integerLogHeight (M * Algebra.norm ℤ P) ≤ K * J := by
-    rw [integerLogHeight_mul hMBound hNormAux]
+  have hNormPNe : Algebra.norm ℤ P ≠ 0 :=
+    Algebra.norm_ne_zero_iff.mpr (mul_ne_zero (mul_ne_zero (mul_ne_zero hx1NeZero hden) hxThreeNe) hNormNe)
+  have hModulus := hIP.modulus.1
+  have hMulNormNe : M * Algebra.norm ℤ P ≠ 0 := mul_ne_zero hModulus hNormPNe
+  have hHeightLe : integerLogHeight (M * Algebra.norm ℤ P) ≤ K * J := by
+    rw [integerLogHeight_mul hModulus hNormPNe]
     have h1 := hIP.modulus.2
     have h2 : integerLogHeight (Algebra.norm ℤ P) ≤ d * logHouse P := by
       rw [← hd]
-      exact (hGrowthAux3 P 0).2.2.2.2.2.2.1
+      exact (hLawSpec P 0).2.2.2.2.2.2.1
     have h3 := mul_le_mul_of_nonneg_left hP (Nat.cast_nonneg (α := ℝ) d)
     have h4 := mul_le_mul_of_nonneg_right hFactorLe5 hIndexJ.le
     nlinarith
@@ -202,38 +202,38 @@ theorem auxiliary_estimates_from_components_holds : AuxiliaryEstimatesFromCompon
     refine Dvd.dvd.mul_left ?_ M
     rw [hPEq, map_mul, map_mul, map_mul]
     exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _
-  obtain ⟨τ', hTauInl2, hTauDef3⟩ : ∃ τ' : AuxiliaryRelationVar α β μ → ℝ, (∀ l, τ' (.inl l) = τ l) ∧
+  obtain ⟨τ', hTauInl, hTauDef3⟩ : ∃ τ' : AuxiliaryRelationVar α β μ → ℝ, (∀ l, τ' (.inl l) = τ l) ∧
       ∀ l, τ' (.inr l) = logHouse (x (.inr l)) / J :=
     ⟨Sum.elim τ fun l => logHouse (x (.inr l)) / J, fun _ => rfl, fun _ => rfl⟩
-  have hTauComp3 : τ' ∘ Sum.inl = τ := funext hTauInl2
+  have hTauComp3 : τ' ∘ Sum.inl = τ := funext hTauInl
   have hsize : ∀ l, logHouse (x l) ≤ τ' l * J ∧ τ' l ≤ K ∧ 0 ≤ τ' l ∧ τ' l ≤ C + k := by
     rintro (l | l)
-    · rw [hTauInl2, hxz]
+    · rw [hTauInl, hxz]
       obtain ⟨h1, h2⟩ := hIP.size l
-      have h0 : 0 ≤ τ l := le_of_mul_le_mul_right (by rw [zero_mul]; exact (hHeightZero _).trans h1) hIndexJ
-      exact ⟨h1, h2.trans (by exact_mod_cast hKLarge), h0, by linarith⟩
+      have h0 : 0 ≤ τ l := le_of_mul_le_mul_right (by rw [zero_mul]; exact (hLogHouseNonneg _).trans h1) hIndexJ
+      exact ⟨h1, h2.trans (by exact_mod_cast hkLeK), h0, by linarith⟩
     · rw [hTauDef3]
       have h1 : logHouse (x (.inr l)) / J ≤ C := by
         rw [div_le_iff₀ hIndexJ]
         exact hxC _
-      exact ⟨(div_mul_cancel₀ _ hIndexJ.ne').ge, h1.trans hKC, div_nonneg (hHeightZero _) hIndexJ.le, by linarith⟩
-  have hMappedForm2 : C * ρ * J ≤ rhoNorm * J := mul_le_mul_of_nonneg_right (by nlinarith) hIndexJ.le
-  have hRelationAux : ∀ q, (clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon q).totalDegree ≤ K ∧
+      exact ⟨(div_mul_cancel₀ _ hIndexJ.ne').ge, h1.trans hKC, div_nonneg (hLogHouseNonneg _) hIndexJ.le, by linarith⟩
+  have hCRhoJLe : C * ρ * J ≤ rhoNorm * J := mul_le_mul_of_nonneg_right (by nlinarith) hIndexJ.le
+  have hDegreeLeK : ∀ q, (clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon q).totalDegree ≤ K ∧
       (∀ m, logHouse ((clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon q).coeff m) ≤ rhoNorm * J) ∧
       eval x (clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon q) = 0 :=
-    fun q => ⟨by exact_mod_cast (hdeg q).1.trans hKC, fun m => ((hdeg q).2 m).trans hMappedForm2, hrel q⟩
-  have hdisc : onePlusLogAbsDiscriminant F ≤ rhoNorm * J := hDiscrBound2.trans (mul_le_mul_of_nonneg_right (by nlinarith) hIndexJ.le)
-  have hN1 : Algebra.norm ℤ (x (.inr (.inl 1))) ≠ 0 := Algebra.norm_ne_zero_iff.mpr hxOneNe
-  have hzuNe : Algebra.norm ℤ (z (.inl u)) ≠ 0 := by
+    fun q => ⟨by exact_mod_cast (hHomogMonic q).1.trans hKC, fun m => ((hHomogMonic q).2 m).trans hCRhoJLe, hrel q⟩
+  have hdisc : onePlusLogAbsDiscriminant F ≤ rhoNorm * J := hDiscrBound.trans (mul_le_mul_of_nonneg_right (by nlinarith) hIndexJ.le)
+  have hN1 : Algebra.norm ℤ (x (.inr (.inl 1))) ≠ 0 := Algebra.norm_ne_zero_iff.mpr hx1NeZero
+  have hNormZNe : Algebra.norm ℤ (z (.inl u)) ≠ 0 := by
     intro h0
     rw [h0, integerLogHeight_zero3, mul_zero] at hzu
     nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) d) hγ']
-  have hExpAux2 : 0 ≤ d * (γ' + E * τ' (.inr (.inl 1))) ∧ d * (γ' + E * τ' (.inr (.inl 1))) + 1 / (K : ℝ) ≤
+  have hTauBounds : 0 ≤ d * (γ' + E * τ' (.inr (.inl 1))) ∧ d * (γ' + E * τ' (.inr (.inl 1))) + 1 / (K : ℝ) ≤
       ((1 : ℕ) : ℝ) * (integerLogHeight (Algebra.norm ℤ (x (.inr (.inl 2)))) / J) := by
     refine ⟨mul_nonneg (Nat.cast_nonneg _) (add_nonneg hγ' (mul_nonneg (Nat.cast_nonneg _)
       (hsize (.inr (.inl 1))).2.2.1)), ?_⟩
     rw [Nat.cast_one, one_mul, hTauDef3, hx2, map_mul, map_pow, map_pow,
-      integerLogHeight_mul (pow_ne_zero _ hzuNe) (pow_ne_zero _ hN1), integerLogHeight_pow hzuNe, integerLogHeight_pow hN1]
+      integerLogHeight_mul (pow_ne_zero _ hNormZNe) (pow_ne_zero _ hN1), integerLogHeight_pow hNormZNe, integerLogHeight_pow hN1]
     exact aux_exponent_ratio_bound hK2 hIndexJ hzu hMAux12 hECBound
   have key : ∀ (p : ℕ) [Fact p.Prime] (ϕ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))),
       (∀ y, ∏ i, ϕ i y = ((Algebra.norm ℤ y : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) →
@@ -241,72 +241,72 @@ theorem auxiliary_estimates_from_components_holds : AuxiliaryEstimatesFromCompon
         (fun l => specialize (ϕ i ∘ c) (num l)) e u (τ' ∘ .inl) γ' a a' κ E k := by
     intro p _ ϕ hnorm hNotDvd24 hPhiSpec23 i
     rw [hTauComp3]
-    refine hVanish2 p (by omega) (fun h => hNotDvd24 (h.trans (dvd_mul_right _ _))) (ϕ i) ?_
+    refine hTauM p (by omega) (fun h => hNotDvd24 (h.trans (dvd_mul_right _ _))) (ϕ i) ?_
     refine hFormAux6 p (PrimeCoordinates.PrimeFieldClosure p) n α β _ (ϕ i ∘ (z ∘ .inl)) hn ?_
-    rw [hReduction14 γ α _ _ (ϕ i) c (z ∘ .inl) den]
+    rw [hLast γ α _ _ (ϕ i) c (z ∘ .inl) den]
     exact hcoeff F d p ϕ _ hnorm (fun h => hNotDvd24 (h.trans hNormDvd2)) i
   rcases isEmpty_or_nonempty μ with hμ | ⟨⟨b₀⟩⟩
   · obtain ⟨p, hp, ϕ, hNotDvd24, hPhiSpec23, hnorm, -⟩ := hScaleAux F hd J x
       (clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon) (fun _ => .inr (.inl 2))
       (fun _ => 1) τ' (fun _ => d * (γ' + E * τ' (.inr (.inl 1)))) (M * Algebra.norm ℤ P) hdisc
-      (fun l => ⟨(hsize l).1, (hsize l).2.1⟩) hRelationAux (fun _ _ => ⟨by show 1 ≤ K; omega, hExpAux2⟩) hMulNormNe hIntHeightBound
-    obtain ⟨-, -, -, -, h, hNonzero, hhom, -⟩ := key p ϕ hnorm hNotDvd24 hPhiSpec23 ⟨0, hBasicBound⟩
-    obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.mp hNonzero
+      (fun l => ⟨(hsize l).1, (hsize l).2.1⟩) hDegreeLeK (fun _ _ => ⟨by show 1 ≤ K; omega, hTauBounds⟩) hMulNormNe hHeightLe
+    obtain ⟨-, -, -, -, h, hKeyAux, hhom, -⟩ := key p ϕ hnorm hNotDvd24 hPhiSpec23 ⟨0, hOneLeD⟩
+    obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.mp hKeyAux
     obtain ⟨b, -⟩ := hMuEstimate m (by_contra fun h' => hm (hhom.coeff_eq_zero h'))
     exact hμ.elim b
-  have hLogLower4 : r * J / 4 ≤ Real.log w := by
+  have hLogWLower : r * J / 4 ≤ Real.log w := by
     have h1 := hm b₀ b₀
-    have h2 := hHeightZero (x (.inr (.inr (.inr (b₀, b₀, true)))))
+    have h2 := hLogHouseNonneg (x (.inr (.inr (.inr (b₀, b₀, true)))))
     linarith
-  have hLogHouse : logHouse (x (.inr (.inl 3))) = Real.log w := by
-    rw [hx3, ← Int.cast_natCast, (hGrowthAux3 0 0).2.2.2.2.2.2.2.2.2, integerLogHeight_natCast2 hw]
-  have hwAux : integerLogHeight (Algebra.norm ℤ (x (.inr (.inl 3)))) = d * Real.log w := by
+  have hLogHouseX3 : logHouse (x (.inr (.inl 3))) = Real.log w := by
+    rw [hx3, ← Int.cast_natCast, (hLawSpec 0 0).2.2.2.2.2.2.2.2.2, integerLogHeight_natCast2 hw]
+  have hNormX3 : integerLogHeight (Algebra.norm ℤ (x (.inr (.inl 3)))) = d * Real.log w := by
     rw [hx3, norm_natCast_eq_pow_finrank, hd, integerLogHeight_pow (by exact_mod_cast hw.ne'), integerLogHeight_natCast2 hw]
-  have hTauLe8 : τ' (.inr (.inl 3)) = Real.log w / J := by rw [hTauDef3, hLogHouse]
+  have hTauX3 : τ' (.inr (.inl 3)) = Real.log w / J := by rw [hTauDef3, hLogHouseX3]
   have hs0 : 0 ≤ Real.log w / J - r / 4 := by
     rw [sub_nonneg, le_div_iff₀ hIndexJ]
     linarith
   have hWLe18 : Real.log w / J ≤ r + C := by
     rw [div_le_iff₀ hIndexJ]
-    exact hLogBound12
-  have hTauLe5 : ∀ b i, τ' (.inr (.inr (.inr (b, i, true)))) ≤ Real.log w / J - r / 4 := by
+    exact hLogBound
+  have hTauTrue : ∀ b i, τ' (.inr (.inr (.inr (b, i, true)))) ≤ Real.log w / J - r / 4 := by
     intro b i
     rw [hTauDef3, div_le_iff₀ hIndexJ, sub_mul, div_mul_cancel₀ _ hIndexJ.ne']
     have := hm b i
     linarith
-  have hTranslatedDist : (0 : ℝ) ≤ d - 1 := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
+  have hdSubOneNonneg : (0 : ℝ) ≤ d - 1 := by
+    have : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
     linarith
-  obtain ⟨gammaPrime, hGammaInit, hGammaStep2⟩ : ∃ gammaPrime : ℕ → ℝ, gammaPrime 0 = d * (γ' + E * τ' (.inr (.inl 1))) ∧ ∀ j, gammaPrime (j + 1) =
+  obtain ⟨gammaSeq, hGammaInit, hGammaStep2⟩ : ∃ gammaSeq : ℕ → ℝ, gammaSeq 0 = d * (γ' + E * τ' (.inr (.inl 1))) ∧ ∀ j, gammaSeq (j + 1) =
       c₀ * (C + k) + ∑ i ∈ Finset.range (j + 1),
         ((a' + G i) * (Real.log w / J - r / 4) + G i * (d - 1) * τ' (.inr (.inl 3))) :=
     ⟨fun j => match j with
       | 0 => d * (γ' + E * τ' (.inr (.inl 1)))
       | j + 1 => c₀ * (C + k) + ∑ i ∈ Finset.range (j + 1),
         ((a' + G i) * (Real.log w / J - r / 4) + G i * (d - 1) * τ' (.inr (.inl 3))), rfl, fun _ => rfl⟩
-  have hParameterBounds2 : ∀ j < d + 1, (if j = 0 then 1 else G (j - 1)) ≤ K ∧ 0 ≤ gammaPrime j ∧ gammaPrime j + 1 / (K : ℝ) ≤
+  have hSeqBound : ∀ j < d + 1, (if j = 0 then 1 else G (j - 1)) ≤ K ∧ 0 ≤ gammaSeq j ∧ gammaSeq j + 1 / (K : ℝ) ≤
       ((if j = 0 then 1 else G (j - 1) : ℕ) : ℝ) *
         (integerLogHeight (Algebra.norm ℤ (x (.inr (.inl (if j = 0 then 2 else 3))))) / J) := by
     intro j hj
     rcases j with _ | j
-    · rw [← hGammaInit] at hExpAux2
-      exact ⟨by show 1 ≤ K; omega, hExpAux2⟩
-    · show G j ≤ K ∧ 0 ≤ gammaPrime (j + 1) ∧
-        gammaPrime (j + 1) + 1 / (K : ℝ) ≤ (G j : ℝ) * (integerLogHeight (Algebra.norm ℤ (x (.inr (.inl 3)))) / J)
+    · rw [← hGammaInit] at hTauBounds
+      exact ⟨by show 1 ≤ K; omega, hTauBounds⟩
+    · show G j ≤ K ∧ 0 ≤ gammaSeq (j + 1) ∧
+        gammaSeq (j + 1) + 1 / (K : ℝ) ≤ (G j : ℝ) * (integerLogHeight (Algebra.norm ℤ (x (.inr (.inl 3)))) / J)
       refine ⟨hKG j (by omega), ?_, ?_⟩
       · rw [hGammaStep2]
-        exact add_nonneg (mul_nonneg (Nat.cast_nonneg _) hPos12) (Finset.sum_nonneg fun i _ =>
-          add_nonneg (mul_nonneg (by positivity) hs0) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hTranslatedDist)
+        exact add_nonneg (mul_nonneg (Nat.cast_nonneg _) hCkNonneg) (Finset.sum_nonneg fun i _ =>
+          add_nonneg (mul_nonneg (by positivity) hs0) (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hdSubOneNonneg)
             (hsize _).2.2.1))
-      · rw [hGammaStep2, hTauLe8, hwAux, mul_div_assoc]
+      · rw [hGammaStep2, hTauX3, hNormX3, mul_div_assoc]
         exact cumulative_bound_le_growth (by omega) hr hWLe18 hG j
-  obtain ⟨p, hp, ϕ, hNotDvd24, hPhiSpec23, hnorm, hEvalZero⟩ := hScaleAux F hd J x
+  obtain ⟨p, hp, ϕ, hNotDvd24, hPhiSpec23, hnorm, hWideSpec⟩ := hScaleAux F hd J x
     (clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon)
-    (fun j => .inr (.inl (if j = 0 then 2 else 3))) (fun j => if j = 0 then 1 else G (j - 1)) τ' gammaPrime
-    (M * Algebra.norm ℤ P) hdisc (fun l => ⟨(hsize l).1, (hsize l).2.1⟩) hRelationAux hParameterBounds2 hMulNormNe hIntHeightBound
-  have hdvd := hk₀ K hKeyInput γ α β σ μ den num e u mon τ' γ' (C + k) (Real.log w / J - r / 4) gammaPrime F c x p ϕ hnorm
-    (fun i => hNatDeg _ _) hMuBound8 hMuEstimate (fun l => ⟨(hsize l).2.2.1, (hsize l).2.2.2⟩) hTauLe5
-    (key p ϕ hnorm hNotDvd24 hPhiSpec23) hGammaInit.ge (fun j _ => (hGammaStep2 j).ge) hEvalZero
+    (fun j => .inr (.inl (if j = 0 then 2 else 3))) (fun j => if j = 0 then 1 else G (j - 1)) τ' gammaSeq
+    (M * Algebra.norm ℤ P) hdisc (fun l => ⟨(hsize l).1, (hsize l).2.1⟩) hDegreeLeK hSeqBound hMulNormNe hHeightLe
+  have hdvd := hk₀ K hKeyInput γ α β σ μ den num e u mon τ' γ' (C + k) (Real.log w / J - r / 4) gammaSeq F c x p ϕ hnorm
+    (fun i => hNBound _ _) hMuBound8 hMuEstimate (fun l => ⟨(hsize l).2.2.1, (hsize l).2.2.2⟩) hTauTrue
+    (key p ϕ hnorm hNotDvd24 hPhiSpec23) hGammaInit.ge (fun j _ => (hGammaStep2 j).ge) hWideSpec
   have hx' : (fun l => x (.inl (.inl l))) = z ∘ .inl := funext fun l => hxz (.inl l)
   rw [hx'] at hdvd
   exact hNotDvd24 (dvd_mul_of_dvd_right hdvd M)

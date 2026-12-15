@@ -24,25 +24,25 @@ theorem exists_bounded_monomial_family (bp : ∀ (O : ValuationSubring K) [Decid
     let ⟨u, p, t⟩ := h O o
     ⟨u, T u, hTFinite2 u, t, fun _ s => ⟨p, s⟩⟩
   obtain ⟨W, hW⟩ := (hYFinite2.union (U.finite_toSet.biUnion fun u _ => hTFinite2 u)).exists_finset
-  obtain ⟨M, x, -, hRep4⟩ := (W.powerset.image fun T => ∏ w ∈ T, w).finite_toSet.fin_param
+  obtain ⟨M, x, -, hParam2⟩ := (W.powerset.image fun T => ∏ w ∈ T, w).finite_toSet.fin_param
   have hx : ∀ a, a ∈ range x ↔ ∃ T ⊆ W, ∏ w ∈ T, w = a := fun a => by
-    rw [hRep4, Finset.mem_coe, Finset.mem_image]
+    rw [hParam2, Finset.mem_coe, Finset.mem_image]
     simp only [Finset.mem_powerset]
-  obtain ⟨b, p, -, shifted_power_root_bound⟩ := ((U.finite_toSet.prod (finite_range x)).inter_of_left
+  obtain ⟨b, p, -, hParam⟩ := ((U.finite_toSet.prod (finite_range x)).inter_of_left
     {p | P p.1 ∧ p.2 ≠ 0 ∧ ∀ t ∈ insert 1 (T p.1), p.2 * t ∈ range x}).fin_param
   refine ⟨M, x, b, fun i => (p i).2, fun i => (p i).1, insert_subset ((hx _).2 ⟨∅, Finset.empty_subset _, rfl⟩) fun w k =>
-    (hx w).2 ⟨{w}, Finset.singleton_subset_iff.2 ((hW w).2 (.inl k)), Finset.prod_singleton _ _⟩, fun i => (shifted_power_root_bound.le ⟨i, rfl⟩).2, fun c => ?_⟩
+    (hx w).2 ⟨{w}, Finset.singleton_subset_iff.2 ((hW w).2 (.inl k)), Finset.prod_singleton _ _⟩, fun i => (hParam.le ⟨i, rfl⟩).2, fun c => ?_⟩
   refine (DerivationHeights.Frame2.LinearIndependence.eventually_span_pow_add_le_mul (s := c) (x := x) fun j => DerivationHeights.Frame2.LinearIndependence.one2 _ (span_le.2 (range_subset_iff.2 fun i =>
-    pow_mem_pow _ (subset_span (shifted_power_root_bound.le ⟨i, rfl⟩).1.2) c)) fun O o _ => ?_).exists
-  obtain ⟨u, mu, pu, real_translation_iff_imaginary_sum⟩ := hU O o
+    pow_mem_pow _ (subset_span (hParam.le ⟨i, rfl⟩).1.2) c)) fun O o _ => ?_).exists
+  obtain ⟨u, mu, pu, huSpec⟩ := hU O o
   obtain ⟨T', t1, t2⟩ := (hx _).1 (mem_range_self j)
   have r1 : ∏ w ∈ W.filter (· ∉ O), w ∈ range x := (hx _).2 ⟨_, Finset.filter_subset _ _, rfl⟩
-  obtain ⟨i, hi⟩ := (Set.ext_iff.1 shifted_power_root_bound (u, ∏ w ∈ W.filter (· ∉ O), w)).2 ⟨⟨mu, r1⟩, pu,
+  obtain ⟨i, hi⟩ := (Set.ext_iff.1 hParam (u, ∏ w ∈ W.filter (· ∉ O), w)).2 ⟨⟨mu, r1⟩, pu,
     Finset.prod_ne_zero_iff.2 fun w k z => (Finset.mem_filter.1 k).2 (z ▸ O.zero_mem), by
       rintro w (rfl | k)
       · rwa [mul_one]
       · exact (hx _).2 ⟨insert w (W.filter (· ∉ O)), Finset.insert_subset ((hW w).2 (.inr (mem_biUnion mu k))) (Finset.filter_subset _ _), by
-          rw [Finset.prod_insert fun l : w ∈ W.filter (· ∉ O) => (Finset.mem_filter.1 l).2 (real_translation_iff_imaginary_sum k), mul_comm]⟩⟩
+          rw [Finset.prod_insert fun l : w ∈ W.filter (· ∉ O) => (Finset.mem_filter.1 l).2 (huSpec k), mul_comm]⟩⟩
   refine ⟨(p i).2 ^ c, subset_span ⟨i, rfl⟩, ?_⟩
   rw [map_pow, ← t2, hi]
   exact pow_le_pow_left' (bp O t1) _

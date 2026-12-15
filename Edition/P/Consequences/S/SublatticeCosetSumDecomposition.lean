@@ -46,8 +46,8 @@ private lemma coset_sum_map_bijective (Λ Λ' : PeriodPair) (p : ℕ) (t : ℂ)
       have : (((k : ℕ) : ℂ) - ((k' : ℕ) : ℂ)) * t = (ω' : ℂ) - ω := by linear_combination h'
       rw [this]
       exact Λ.lattice.sub_mem ω'.2 ω.2
-    have hKLe : k = k' := Fin.ext (h₂ k k.2 k' k'.2 hmem)
-    subst hKLe
+    have hkEq : k = k' := Fin.ext (h₂ k k.2 k' k'.2 hmem)
+    subst hkEq
     have hω : ω = ω' := Subtype.ext (by linear_combination h')
     rw [hω]
   · intro w
@@ -61,11 +61,11 @@ theorem sublattice_sum_decomp_holds : SublatticeSumDecomp := by
   rw [← e.tsum_eq (fun w : Λ'.lattice => ((z - (w : ℂ)) ^ 4)⁻¹),
     ← Fin.sum_univ_eq_sum_range (fun k : ℕ => ∑' ω : Λ.lattice, ((z - k * t - ω) ^ 4)⁻¹) p]
   refine (has_sum_fin_prod fun k => ?_).tsum_eq
-  have hFun : (fun ω : Λ.lattice => ((z - (e (k, ω) : ℂ)) ^ 4)⁻¹) =
+  have hFunEq : (fun ω : Λ.lattice => ((z - (e (k, ω) : ℂ)) ^ 4)⁻¹) =
       fun ω : Λ.lattice => ((z - ((k : ℕ) : ℂ) * t - ω) ^ 4)⁻¹ := by
     funext ω
     simp only [e, Equiv.ofBijective_apply, cosetSumMap, sub_sub]
-  rw [hFun]
+  rw [hFunEq]
   exact (summable_inv_pow_four Λ _).hasSum
 
 end ArithmeticResults.EllipticTorsionTheory.IsogenyEstimate

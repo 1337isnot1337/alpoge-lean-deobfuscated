@@ -66,14 +66,14 @@ theorem exists_enlargement_avoiding_small_ints (c : ℕ) (S : Finset (HeightOneS
     rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, Ideal.dvd_iff_le,
       Ideal.span_singleton_le_iff_mem] at hl
     exact hl
-  refine ⟨S ∪ T, Finset.subset_union_left, fun l hl i hi hic hIL => hl ?_, ?_⟩
+  refine ⟨S ∪ T, Finset.subset_union_left, fun l hl i hi hic hiMem => hl ?_, ?_⟩
   · refine Finset.mem_union_right _ ((Set.Finite.mem_toFinset _).mpr ?_)
     rw [Set.mem_ofPred_eq, Ideal.dvd_iff_le, Ideal.span_singleton_le_iff_mem]
     obtain ⟨k, hk⟩ := Nat.dvd_factorial hi hic
     rw [hk, Nat.cast_mul]
-    exact l.asIdeal.mul_mem_right _ hIL
+    exact l.asIdeal.mul_mem_right _ hiMem
   have hsum := sum_log_abs_norm_le_finrank_mul_log4 (F := F) c.factorial_pos T hT
-  have huAux := Finset.sum_union_inter (s₁ := S) (s₂ := T)
+  have hSumUnion := Finset.sum_union_inter (s₁ := S) (s₂ := T)
     (f := fun l => Real.log (Ideal.absNorm l.asIdeal))
   have hint : 0 ≤ ∑ l ∈ S ∩ T, Real.log (Ideal.absNorm l.asIdeal) :=
     Finset.sum_nonneg fun _ _ => Real.log_natCast_nonneg _

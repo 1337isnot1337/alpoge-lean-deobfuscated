@@ -139,11 +139,11 @@ private theorem computable_det_bound {d s m D h : α → ℕ} (hd : Computable d
   have hB := computable_side_bound hs hD
   have hN : Computable fun a => (2 * exponentRange (s a) (D a)) ^ s a :=
     computable_nat_pow2 (computable_nat_mul2 (.const 2) hB) hs
-  have hDetAux4 := computable_det_aux hN (computable_total_bound hs hD)
+  have hBound := computable_det_aux hN (computable_total_bound hs hD)
     (computable_box_bound hs hm hD hh)
   unfold nonvanishingDepth
   exact computable_nat_mul2 (computable_nat_add2 hN (.const 1)) (computable_nat_pow2 (.const 3)
-    (computable_nat_mul2 (computable_nat_mul2 (.const 2) hd) hDetAux4))
+    (computable_nat_mul2 (computable_nat_mul2 (.const 2) hd) hBound))
 
 private theorem computable_torsion_bound {d : α → ℕ} (hd : Computable d) :
     Computable fun a => torsionBound2 (d a) := by
@@ -191,7 +191,7 @@ theorem computable_uniform_window_bound {B : ℕ → ℕ → ℕ} (hB : Computab
   have hh : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * B q.1.1.1 q.1.1.2 :=
     computable_nat_mul2 (.const 2) (hB.comp (Computable.fst.comp (Computable.fst.comp .fst))
       (Computable.snd.comp (Computable.fst.comp .fst)))
-  have hBounds2 : Computable fun p : (ℕ × ℕ) × ℕ => (Finset.range (p.1.1.factorial + 1)).sup
+  have hBound137 : Computable fun p : (ℕ × ℕ) × ℕ => (Finset.range (p.1.1.factorial + 1)).sup
       fun d => negativeWindowLength p.2 d (2 * B p.1.1 p.1.2) :=
     computable_finset_range_sup (N := fun p : (ℕ × ℕ) × ℕ => p.1.1.factorial + 1)
       (F := fun p d => negativeWindowLength p.2 d (2 * B p.1.1 p.1.2))
@@ -200,7 +200,7 @@ theorem computable_uniform_window_bound {B : ℕ → ℕ → ℕ} (hB : Computab
   exact computable_finset_range_sup (N := fun p : ℕ × ℕ => p.1 + 1)
     (F := fun p n => (Finset.range (p.1.factorial + 1)).sup fun d =>
       negativeWindowLength n d (2 * B p.1 p.2))
-    (computable_nat_add2 .fst (.const 1)) hBounds2
+    (computable_nat_add2 .fst (.const 1)) hBound137
 
 theorem computable_uniform_threshold_bound {B N : ℕ → ℕ → ℕ} (hB : Computable₂ B) (hN : Computable₂ N) :
     Computable₂ (uniformThresholdBound B N) := by
@@ -209,26 +209,26 @@ theorem computable_uniform_threshold_bound {B N : ℕ → ℕ → ℕ} (hB : Com
       (Computable.snd.comp (Computable.fst.comp .fst)))
   have hk : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => q.1.1.1 :=
     Computable.fst.comp (Computable.fst.comp .fst)
-  have hPointwise : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
+  have hComp : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
       negativeDepthDenominator q.1.2 q.2 (2 * B q.1.1.1 q.1.1.2) * q.1.1.1 * q.1.1.1 *
         3 ^ (q.2 * (2 * B q.1.1.1 q.1.1.2)) :=
     computable_nat_mul2 (computable_nat_mul2 (computable_nat_mul2
       (computable_threshold_factor (Computable.snd.comp .fst) .snd hh) hk) hk)
       (computable_nat_pow2 (.const 3) (computable_nat_mul2 .snd hh))
-  have hBounds2 : Computable fun p : (ℕ × ℕ) × ℕ => (Finset.range (p.1.1.factorial + 1)).sup
+  have hBound137 : Computable fun p : (ℕ × ℕ) × ℕ => (Finset.range (p.1.1.factorial + 1)).sup
       fun d => negativeDepthDenominator p.2 d (2 * B p.1.1 p.1.2) * p.1.1 * p.1.1 *
         3 ^ (d * (2 * B p.1.1 p.1.2)) :=
     computable_finset_range_sup (N := fun p : (ℕ × ℕ) × ℕ => p.1.1.factorial + 1)
       (F := fun p d => negativeDepthDenominator p.2 d (2 * B p.1.1 p.1.2) * p.1.1 * p.1.1 *
         3 ^ (d * (2 * B p.1.1 p.1.2)))
-      (computable_nat_add2 (computable_nat_factorial5 (Computable.fst.comp .fst)) (.const 1)) hPointwise
+      (computable_nat_add2 (computable_nat_factorial5 (Computable.fst.comp .fst)) (.const 1)) hComp
   have hout : Computable fun p : ℕ × ℕ => (Finset.range (p.1 + 1)).sup fun n =>
       (Finset.range (p.1.factorial + 1)).sup fun d =>
         negativeDepthDenominator n d (2 * B p.1 p.2) * p.1 * p.1 * 3 ^ (d * (2 * B p.1 p.2)) :=
     computable_finset_range_sup (N := fun p : ℕ × ℕ => p.1 + 1)
       (F := fun p n => (Finset.range (p.1.factorial + 1)).sup fun d =>
         negativeDepthDenominator n d (2 * B p.1 p.2) * p.1 * p.1 * 3 ^ (d * (2 * B p.1 p.2)))
-      (computable_nat_add2 .fst (.const 1)) hBounds2
+      (computable_nat_add2 .fst (.const 1)) hBound137
   exact Primrec.nat_max.to_comp.comp hN (computable_nat_add2 hout (.const 1))
 
 end ArithmeticCore.Roth2.Positivity2

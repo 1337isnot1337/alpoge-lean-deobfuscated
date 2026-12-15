@@ -15,11 +15,11 @@ variable {K ι α γ : Type} [Field K] [Fintype ι] [DecidableEq ι]
 theorem exists_isUnit_rows_of_separating (y : α → ι → K) (h : ∀ p : ι → K, p ≠ 0 → ∃ a, p ⬝ᵥ y a ≠ 0) : ∃ a : ι → α, IsUnit (of fun l => y (a l)) := by
   have top : Submodule.span K (Set.range y) = ⊤ := by
     by_contra n
-    obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 n)
+    obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 n)
     have e : ∀ z, f z = (fun i => f (Pi.single i 1)) ⬝ᵥ z := fun z => by
       conv_lhs => rw [pi_eq_sum_univ' z]
       simp [dotProduct, mul_comm]
-    obtain ⟨a, ha⟩ := h (fun i => f (Pi.single i 1)) fun p0 => hAtZero3 (LinearMap.ext fun z => by rw [e, p0, zero_dotProduct]; rfl)
+    obtain ⟨a, ha⟩ := h (fun i => f (Pi.single i 1)) fun p0 => hfNeZero (LinearMap.ext fun z => by rw [e, p0, zero_dotProduct]; rfl)
     exact ha ((e _).symm.trans (hf (Submodule.subset_span ⟨a, rfl⟩)))
   obtain ⟨κ, a, -, sp, li⟩ := exists_linearIndependent' K y
   have e := (Module.Basis.mk li (sp.trans top).ge).indexEquiv (Pi.basisFun K ι)
@@ -39,7 +39,7 @@ theorem exists_signed_equations_for_projective_frame [Nonempty ι] (y : α → �
     exact zero_ne_one this
   obtain ⟨c, hc⟩ : ∃ c, c = B⁻¹ *ᵥ y a₀ := ⟨_, rfl⟩
   have c0 : ∀ l, c l ≠ 0 := fun l => by rw [hc]; exact h₀ l
-  have hyPos : y a₀ = B *ᵥ c := by rw [hc, mulVec_mulVec, mul_nonsing_inv B u, one_mulVec]
+  have hyEq : y a₀ = B *ᵥ c := by rw [hc, mulVec_mulVec, mul_nonsing_inv B u, one_mulVec]
   refine ⟨{p : ι × ι // p.1 ≠ p.2} ⊕ ι, Sum.elim (fun p => Pi.single p.1.1 1) fun i => Pi.single i 1 - Pi.single o 1,
     Sum.elim (fun p => a p.1.2) fun _ => a₀, diagonal (fun l => (c l)⁻¹) * B⁻¹, ?_, ?_, fun g => ⟨fun s => ⟨(g *ᵥ y a₀) o, ?_⟩, ?_⟩⟩
   · rw [isUnit_iff_isUnit_det, det_mul, det_diagonal]
@@ -51,7 +51,7 @@ theorem exists_signed_equations_for_projective_frame [Nonempty ι] (y : α → �
       ext i l
       by_cases e : i = l
       · subst e
-        rw [← s2 i, Matrix.smul_apply, diagonal_apply_eq, smul_eq_mul, eq_mul_inv_iff_mul_eq₀ (c0 i), hyPos, mulVec_mulVec]
+        rw [← s2 i, Matrix.smul_apply, diagonal_apply_eq, smul_eq_mul, eq_mul_inv_iff_mul_eq₀ (c0 i), hyEq, mulVec_mulVec]
         exact (Finset.sum_eq_single (f := fun l => (g * B) i l * c l) i (fun l _ n => by rw [s1 i l n.symm, zero_mul]) fun n => (n (Finset.mem_univ _)).elim).symm
       · rw [s1 i l e, Matrix.smul_apply, diagonal_apply_ne _ e, smul_zero]
     rw [← Matrix.smul_mul, ← this, Matrix.mul_assoc, mul_nonsing_inv B u, Matrix.mul_one]

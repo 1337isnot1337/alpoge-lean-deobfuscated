@@ -67,13 +67,13 @@ theorem SymplecticAutomorphism.exists_thetaJetTransformation (T : SymplecticAuto
     exact ⟨c, ((hc _).symm.of_dvd3 two_ne_zero (one_dvd 2)).trans ((γ.reducesIff 2 _ _).2 hc')⟩
   obtain ⟨d₁, B₁, d₁₀, t₁, e₁⟩ := exists_thetaJetSeries_translate hPeriod12 0 a
   obtain ⟨B₂, t₂, e₂⟩ := h.exists_thetaJetSeries_transform hPeriod12 hW
-  obtain ⟨d₃, B₃, hThirdBound2, t₃, e₃⟩ := exists_thetaJetSeries_translate hW (periodMap W (T.map a)) (-T.map a)
+  obtain ⟨d₃, B₃, hBSpec, t₃, e₃⟩ := exists_thetaJetSeries_translate hW (periodMap W (T.map a)) (-T.map a)
   have z₃ : periodMap W (T.map a) + periodMap W (-T.map a) = 0 := by
     rw [← neg_one_smul ℝ (T.map a), period_map_smul]
     simp
   rw [zero_add] at e₁
   rw [z₃] at e₃
-  refine ⟨κ, d₁ * κ * d₃, h.1, mul_ne_zero (mul_ne_zero d₁₀ h.1) hThirdBound2, B₃ * B₂ * B₁, by
+  refine ⟨κ, d₁ * κ * d₃, h.1, mul_ne_zero (mul_ne_zero d₁₀ h.1) hBSpec, B₃ * B₂ * B₁, by
     simpa using (t₃.mul t₂).mul t₁,
     fun r => ?_⟩
   rcases r with b | b
@@ -168,8 +168,8 @@ theorem ThetaJetTransformation.exists_composite_change (r s : ThetaJetTransforma
     s.leftSurj2.comp r.leftSurj2, s.rightSurj2.comp r.rightSurj2,
     fun x => by rw [mul_pow, r.phasePow, s.phasePow,
       one_mul], fun χ h => s.map_covers _ (r.map_covers χ h)⟩, ?_⟩
-  rintro P Q R ⟨c, d, c0, d0, B, hB, h⟩ ⟨c', d', hCNeZero, hDetPos2, B', hB', h'⟩
-  refine ⟨c' * c, d' * d, mul_ne_zero hCNeZero c0, mul_ne_zero hDetPos2 d0, B' * B, hB'.mul hB, fun x => ?_⟩
+  rintro P Q R ⟨c, d, c0, d0, B, hB, h⟩ ⟨c', d', hcPrimePos, hdPrimePos, B', hB', h'⟩
+  refine ⟨c' * c, d' * d, mul_ne_zero hcPrimePos c0, mul_ne_zero hdPrimePos d0, B' * B, hB'.mul hB, fun x => ?_⟩
   rw [h, ThetaJetTransformation.importedIteratedJumpAckermannBound, h', ThetaJetTransformation.importedIteratedJumpAckermannBound, ThetaJetTransformation.importedIteratedJumpAckermannBound, Sum.map_map,
     Sum.isRight_map]
   simp only [smul_vecMul, vecMul_vecMul, smul_smul]
@@ -210,12 +210,12 @@ theorem exists_fractional_grid_minimizer {K : ℕ} (h : RationalPairAbove K P.1)
     have h5 : b i ^ 2 ≤ ∑ i, b i ^ 2 :=
       Finset.single_le_sum (f := fun i => b i ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
     rw [shiftedImaginaryQuadraticForm, mul_add] at h2
-    have h6 : |x i| ≤ 2 * ∑ i, b i ^ 2 + 2 := abs_le.2
+    have hXiAbs : |x i| ≤ 2 * ∑ i, b i ^ 2 + 2 := abs_le.2
       ⟨by nlinarith [sq_nonneg (x i + b i + 1), sq_nonneg (b i - 1)],
         by nlinarith [sq_nonneg (x i + b i - 1), sq_nonneg (b i + 1)]⟩
     have h7 : |(n i : ℝ)| ≤ R := by
-      rw [hx, abs_div, abs_of_pos M0, div_le_iff₀' M0] at h6
-      exact h6.trans hR
+      rw [hx, abs_div, abs_of_pos M0, div_le_iff₀' M0] at hXiAbs
+      exact hXiAbs.trans hR
     exact abs_le.1 (by exact_mod_cast h7)
   have zero : shiftedImaginaryQuadraticForm P (fun i => ((0 : Fin g → ℤ) i : ℝ) / M) = 0 := by
     simp [shiftedImaginaryQuadraticForm, imaginaryQuadForm]
@@ -267,7 +267,7 @@ theorem exists_thetaJetTransformation (hM : M ≠ 0) (h₂ : Even M) (h : IsPeri
     {W : Matrix (Fin g) (Fin g) ℂ}
     (c : Relation.ReflTransGen ForwardStep Ω W) (z : Fin g → ℂ) :
     ∃ (s : ThetaJetTransformation g M) (w : Fin g → ℂ), s.IsBijectiveOnPeriods ∧ s.AffineCompatible (Ω, z) (W, w) := by
-  have exists_real_period_pair {Z : Matrix (Fin g) (Fin g) ℂ} (k : IsPeriodMatrix Z) (w) :
+  have hKernel {Z : Matrix (Fin g) (Fin g) ℂ} (k : IsPeriodMatrix Z) (w) :
     ∃ a, periodMap Z a = w := by
     obtain ⟨E, hE⟩ := k.exists_period_map_equiv
     exact hE ▸ E.surjective w
@@ -285,15 +285,15 @@ theorem exists_thetaJetTransformation (hM : M ≠ 0) (h₂ : Even M) (h : IsPeri
     have mod : s.IsBijectiveOnPeriods := by
       constructor
       · rintro ⟨Z, v⟩ hDataZ
-        obtain ⟨a, rfl⟩ := exists_real_period_pair (Z := Z) hDataZ v
+        obtain ⟨a, rfl⟩ := hKernel (Z := Z) hDataZ v
         exact ⟨_, (hf Z hDataZ).1, k Z hDataZ a⟩
       · rintro ⟨Z, v⟩ hDataZ
-        obtain ⟨a, rfl⟩ := exists_real_period_pair (Z := Z) hDataZ v
+        obtain ⟨a, rfl⟩ := hKernel (Z := Z) hDataZ v
         obtain ⟨Y, hY, rfl⟩ := (hf Z hDataZ).2.1
         obtain ⟨a, rfl⟩ := T.map.surjective a
         exact ⟨_, hY, k Y hY a⟩
     obtain ⟨u, u₁, hu⟩ := r₁.exists_composite_change mod
-    obtain ⟨a, rfl⟩ := exists_real_period_pair (siegel_of_forward_steps c h) w
+    obtain ⟨a, rfl⟩ := hKernel (siegel_of_forward_steps c h) w
     exact ⟨u, _, u₁, hu _ _ _ r₂ (k _ (siegel_of_forward_steps c h) a)⟩
 
 theorem exists_reduced_thetaPoint (hM : M ≠ 0) (h₂ : Even M) (h : IsPeriodMatrix P.1) :

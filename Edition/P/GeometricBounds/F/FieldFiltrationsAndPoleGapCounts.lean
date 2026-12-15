@@ -47,13 +47,13 @@ private theorem mem_span_of_mem_filtration_ring {g : ℕ} {C : SaturatedFiltrati
     | smul a z _ hz =>
       rw [smul_eq_algebraMap_mul, mul_assoc, ← smul_eq_algebraMap_mul]
       exact Submodule.smul_mem _ a hz
-  have hBase4 : (1 : K⸨X⸩) ∈ Submodule.span K (Set.range C.f) :=
+  have hOneMemSpan : (1 : K⸨X⸩) ∈ Submodule.span K (Set.range C.f) :=
     Submodule.subset_span ⟨0, hC.one⟩
   induction hWitness using Algebra.adjoin_induction with
   | mem z hz => exact Submodule.subset_span hz
   | algebraMap r =>
     rw [← mul_one (algebraMap K K⸨X⸩ r), ← smul_eq_algebraMap_mul]
-    exact Submodule.smul_mem _ r hBase4
+    exact Submodule.smul_mem _ r hOneMemSpan
   | add z w _ _ hz hw => exact Submodule.add_mem _ hz hw
   | mul z w _ _ hz hw => exact hmul z w hz hw
 
@@ -68,12 +68,12 @@ private theorem exists_finite_coeff_expansion {g : ℕ} {C : SaturatedFiltration
     rw [Finset.sum_eq_single l]
     · rw [hC.coeffSingle l hl l hl]
       simp
-    · intro i _ hIL
+    · intro i _ hIdxMem
       by_cases hi : i ∈ C.order_nonpos_and_gap_encard_eq
       · rw [hC.zero i hi]
         simp
       · rw [hC.coeffSingle i hi l hl]
-        simp [Ne.symm hIL]
+        simp [Ne.symm hIdxMem]
     · intro hl'
       rw [Finsupp.notMem_support_iff.mp hl', zero_mul]
   refine ⟨c.support, ?_⟩
@@ -91,10 +91,10 @@ private theorem order_nonpos_of_mem_ring {g : ℕ} {C : SaturatedFiltration K g}
   have hpos := not_le.mp hPos4
   have hz : ∀ l : ℕ, v.coeff (-(l : ℤ)) = 0 := fun l =>
     HahnSeries.coeff_eq_zero_of_lt_order (by omega)
-  have hNz2 : v = 0 := by
+  have hVZero : v = 0 := by
     rw [hF]
     simp [hz]
-  rw [hNz2, HahnSeries.order_zero] at hpos
+  rw [hVZero, HahnSeries.order_zero] at hpos
   exact lt_irrefl _ hpos
 
 private theorem generator_coeff_zero_below_bound {g : ℕ} {C : SaturatedFiltration K g} (hC : C.IsStandard) {l N : ℕ}
@@ -112,7 +112,7 @@ private theorem generator_coeff_zero_below_bound {g : ℕ} {C : SaturatedFiltrat
     omega
 
 private theorem mem_nongap_span_of_pole_bound {g : ℕ} {C : SaturatedFiltration K g} (hC : C.IsStandard) {v : K⸨X⸩}
-    (hWitness : v ∈ C.ring) {N : ℕ} (hLow4 : ∀ n < -(N : ℤ), v.coeff n = 0) :
+    (hWitness : v ∈ C.ring) {N : ℕ} (hCoeffZero43 : ∀ n < -(N : ℤ), v.coeff n = 0) :
     v ∈ Submodule.span K
       (↑(((Finset.range (N + 1)).filter (· ∉ C.order_nonpos_and_gap_encard_eq)).image C.f) : Set K⸨X⸩) := by
   obtain ⟨F, hF⟩ := exists_finite_coeff_expansion hC (mem_span_of_mem_filtration_ring hC hWitness)
@@ -121,10 +121,10 @@ private theorem mem_nongap_span_of_pole_bound {g : ℕ} {C : SaturatedFiltration
   by_cases hl : l ∈ C.order_nonpos_and_gap_encard_eq
   · rw [hC.zero l hl, smul_zero]
     exact Submodule.zero_mem _
-  by_cases hLevelParam : l ≤ N
+  by_cases hlLe3 : l ≤ N
   · refine Submodule.smul_mem _ _ (Submodule.subset_span (Finset.mem_coe.mpr
       (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hl⟩))))
-  · rw [hLow4 _ (by omega), zero_smul]
+  · rw [hCoeffZero43 _ (by omega), zero_smul]
     exact Submodule.zero_mem _
 
 private theorem linear_independent_of_delta_coeffs (s : Finset ℕ) (v : ℕ → K⸨X⸩)
@@ -138,17 +138,17 @@ private theorem linear_independent_of_delta_coeffs (s : Finset ℕ) (v : ℕ →
   · rw [hWitness i.1 i.2 i.1 i.2] at h
     simpa using h
   · intro j _ hji
-    have hNonzero : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
+    have hFstNe : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
     rw [hWitness i.1 i.2 j.1 j.2]
-    simp [hNonzero]
+    simp [hFstNe]
   · intro h'
     exact absurd hi h'
 
 private theorem card_le_of_independent_mem_span (s t : Finset ℕ) (v w : ℕ → K⸨X⸩)
     (hli : LinearIndependent K (fun i : s => v i))
-    (homogeneous_eq_span_variable_pow : ∀ i ∈ s, v i ∈ Submodule.span K (↑(t.image w) : Set K⸨X⸩)) : s.card ≤ t.card := by
+    (hSpan48 : ∀ i ∈ s, v i ∈ Submodule.span K (↑(t.image w) : Set K⸨X⸩)) : s.card ≤ t.card := by
   have h := linearIndependent_le_span_aux' (fun i : s => v i) hli (↑(t.image w) : Set K⸨X⸩)
-    (by rintro _ ⟨i, rfl⟩; exact homogeneous_eq_span_variable_pow i.1 i.2)
+    (by rintro _ ⟨i, rfl⟩; exact hSpan48 i.1 i.2)
   calc s.card = Fintype.card s := (Fintype.card_coe s).symm
     _ ≤ Fintype.card (↑(t.image w) : Set K⸨X⸩) := h
     _ = (t.image w).card := by simp
@@ -171,7 +171,7 @@ private theorem card_gaps_up_to_eq_genus {g : ℕ} {C : SaturatedFiltration K g}
         simpa using (hE i hi').2.2.1
       · simpa [hij] using (hE j hj').2.2.2 i hi' hij
     · intro i hi
-      have upperScaleNN : i < N + 1 := Finset.mem_range.mp (Finset.mem_filter.mp hi).1
+      have hILtSucc : i < N + 1 := Finset.mem_range.mp (Finset.mem_filter.mp hi).1
       have hi' := (Finset.mem_filter.mp hi).2
       refine mem_nongap_span_of_pole_bound hC (hCA ▸ (hE i hi').1) fun n hn => ?_
       exact (hE i hi').2.1 n (by omega)
@@ -180,23 +180,23 @@ private theorem card_gaps_up_to_eq_genus {g : ℕ} {C : SaturatedFiltration K g}
     · exact linear_independent_of_delta_coeffs Q C.f fun i hi j hj =>
         hC.coeffSingle j (Finset.mem_filter.mp hj).2 i (Finset.mem_filter.mp hi).2
     · intro l hl
-      have hLevelParam : l < N + 1 := Finset.mem_range.mp (Finset.mem_filter.mp hl).1
+      have hlLe3 : l < N + 1 := Finset.mem_range.mp (Finset.mem_filter.mp hl).1
       have hmem : C.f l ∈ A := hCA ▸ Algebra.subset_adjoin ⟨l, rfl⟩
       rw [eq_sum_reduced_pole_generators hA hE hmem N (generator_coeff_zero_below_bound hC (by omega) hN)]
       refine Submodule.sum_mem _ fun j hj => Submodule.smul_mem _ _ (Submodule.subset_span ?_)
       exact Finset.mem_coe.mpr (Finset.mem_image_of_mem E hj)
-  have hData3 : (Finset.range (N + 1)).filter (· ∈ C.order_nonpos_and_gap_encard_eq) = C.order_nonpos_and_gap_encard_eq := by
+  have hFilterEq3 : (Finset.range (N + 1)).filter (· ∈ C.order_nonpos_and_gap_encard_eq) = C.order_nonpos_and_gap_encard_eq := by
     ext i
     simp only [Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
     intro hi
     have := (hC.range i hi).2
     omega
-  have hCardSplit2 := Finset.card_filter_add_card_filter_not (s := Finset.range (N + 1))
+  have hCardSplit3 := Finset.card_filter_add_card_filter_not (s := Finset.range (N + 1))
     (fun i => i ∈ C.order_nonpos_and_gap_encard_eq)
-  have hCardPart := Finset.card_filter_add_card_filter_not (s := Finset.range (N + 1))
+  have hCardSplit := Finset.card_filter_add_card_filter_not (s := Finset.range (N + 1))
     (fun i => i ∈ poleOrders A)
-  rw [hData3, hC.card] at hCardSplit2
-  simp only [Finset.card_range] at hCardSplit2 hCardPart
+  rw [hFilterEq3, hC.card] at hCardSplit3
+  simp only [Finset.card_range] at hCardSplit3 hCardSplit
   have hQ' : Q.card = N + 1 - g := by rw [hQ]; omega
   have hP' : P.card = N + 1 - g := by omega
   rw [hP] at hP'
@@ -206,8 +206,8 @@ private theorem gap_le_twice_genus {g : ℕ} {C : SaturatedFiltration K g} (hC :
     {A : Subalgebra K K⸨X⸩} (hCA : C.ring = A) {k : ℕ} (hk : k ∉ poleOrders A) : k ≤ 2 * g := by
   by_contra hle
   have hlt : 2 * g < k := Nat.lt_of_not_le hle
-  have hUpper := card_gaps_up_to_eq_genus hC hCA (le_refl (2 * g))
-  have hEstimate4 := card_gaps_up_to_eq_genus hC hCA hlt.le
+  have hGapsCard := card_gaps_up_to_eq_genus hC hCA (le_refl (2 * g))
+  have hGapsCardLt := card_gaps_up_to_eq_genus hC hCA hlt.le
   have hsub : (Finset.range (2 * g + 1)).filter (· ∉ poleOrders A) ⊂
       (Finset.range (k + 1)).filter (· ∉ poleOrders A) := by
     rw [Finset.ssubset_iff_of_subset]
@@ -225,22 +225,22 @@ private theorem gap_le_twice_genus {g : ℕ} {C : SaturatedFiltration K g} (hC :
 
 private theorem encard_missing_orders_eq_genus {g : ℕ} {C : SaturatedFiltration K g} (hC : C.IsStandard) {A : Subalgebra K K⸨X⸩}
     (hCA : C.ring = A) : {k : ℕ | ∀ f ∈ A, f.order ≠ -k}.encard = g := by
-  have hLevelSet : {k : ℕ | ∀ f ∈ A, f.order ≠ -k} =
+  have hGapSetEq : {k : ℕ | ∀ f ∈ A, f.order ≠ -k} =
       ↑((Finset.range (2 * g + 1)).filter (· ∉ poleOrders A)) := by
     ext k
     simp only [Finset.coe_filter, Finset.mem_range]
     show (∀ f ∈ A, f.order ≠ -(k : ℤ)) ↔ _
     constructor
     · intro h
-      have hk : k ∉ poleOrders A := fun ⟨f, hf, hfNeZero⟩ => h f hf hfNeZero
+      have hk : k ∉ poleOrders A := fun ⟨f, hf, hfVal3⟩ => h f hf hfVal3
       exact ⟨Nat.lt_succ_of_le (gap_le_twice_genus hC hCA hk), hk⟩
-    · rintro ⟨_, hk⟩ f hf hfNeZero
-      exact hk ⟨f, hf, hfNeZero⟩
-  rw [hLevelSet, Set.encard_coe_eq_coe_finsetCard, card_gaps_up_to_eq_genus hC hCA (le_refl _)]
+    · rintro ⟨_, hk⟩ f hf hfVal3
+      exact hk ⟨f, hf, hfVal3⟩
+  rw [hGapSetEq, Set.encard_coe_eq_coe_finsetCard, card_gaps_up_to_eq_genus hC hCA (le_refl _)]
 
 theorem field_structure_from_basis_reduction : FieldStructureFromBasisReduction := by
   intro _ K _ g A
-  refine ⟨fun hA hData3 => exists_standard_admissible_of_gap_count hA hData3, fun C hC hCA => ?_⟩
+  refine ⟨fun hA hFilterEq3 => exists_standard_admissible_of_gap_count hA hFilterEq3, fun C hC hCA => ?_⟩
   have hA : ∀ f ∈ A, f.order ≤ 0 := fun f hf => order_nonpos_of_mem_ring hC (hCA ▸ hf)
   refine ⟨hA, encard_missing_orders_eq_genus hC hCA, fun a y hy ha => ?_⟩
   exact finite_rank_eq_pole_order hA (fun k hk => gap_le_twice_genus hC hCA hk) y hy ha

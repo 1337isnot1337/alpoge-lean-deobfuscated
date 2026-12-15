@@ -35,12 +35,12 @@ private lemma transportedValuation_apply {M : Type} [Field M] [NumberField M] (�
   rw [rangeRestrict_symm_apply_self]
 
 private lemma root_of_unity_is_primitive (p : ℕ) [Fact p.Prime] : IsPrimitiveRoot (rootOfUnity p) p := by
-  have hPowBound8 : ∀ l : ℕ, rootOfUnity p ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hPowEq40 : ∀ l : ℕ, rootOfUnity p ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [rootOfUnity, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   refine IsPrimitiveRoot.iff_def _ _ |>.2 ⟨?_, fun l hl => ?_⟩
-  · rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one]
-  · rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
+  · rw [hPowEq40, ZMod.natCast_self, AddChar.map_zero_eq_one]
+  · rw [hPowEq40, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
     exact (ZMod.natCast_eq_zero_iff l p).1 (ZMod.injective_stdAddChar hl)
 
 theorem transportedValuation_le_one_iff {M : Type} [Field M] [NumberField M] (ιM : M →+* ℂ)
@@ -62,17 +62,17 @@ theorem exists_integral_subring_valuation {M : Type} [Field M] [NumberField M] (
     (∃ ζ : M, IsPrimitiveRoot ζ p) ∧ ∃ A : Subring ℂ, (cyclotomicIntegers p : Set ℂ) ⊆ A ∧
       (∀ x : M, w'.valuation M x ≤ 1 → ιM x ∈ A) ∧
       ∀ z ∈ A, ∃ h : z ∈ ιM.fieldRange, transportedValuation ιM w' ⟨z, h⟩ ≤ 1 := by
-  obtain ⟨hZetaMem2, hZeta7⟩ := hζ
-  have hPowBound8 : hZetaMem2 ^ p = 1 :=
-    ιM.injective (by rw [map_pow, hZeta7, (root_of_unity_is_primitive p).pow_eq_one, map_one])
-  refine ⟨⟨hZetaMem2, IsPrimitiveRoot.of_map_of_injective (f := ιM)
-    (by rw [hZeta7]; exact root_of_unity_is_primitive p) ιM.injective⟩,
+  obtain ⟨hZetaMem, hZetaPrim⟩ := hζ
+  have hPowEq40 : hZetaMem ^ p = 1 :=
+    ιM.injective (by rw [map_pow, hZetaPrim, (root_of_unity_is_primitive p).pow_eq_one, map_one])
+  refine ⟨⟨hZetaMem, IsPrimitiveRoot.of_map_of_injective (f := ιM)
+    (by rw [hZetaPrim]; exact root_of_unity_is_primitive p) ιM.injective⟩,
     (transportedValuation ιM w').integer.map ιM.fieldRange.subtype, ?_, ?_, ?_⟩
-  · have hZetaAux11 : w'.valuation M hZetaMem2 ≤ 1 :=
-      (pow_le_one_iff (Fact.out : p.Prime).ne_zero).1 (by rw [← map_pow, hPowBound8, map_one])
+  · have hValLe : w'.valuation M hZetaMem ≤ 1 :=
+      (pow_le_one_iff (Fact.out : p.Prime).ne_zero).1 (by rw [← map_pow, hPowEq40, map_one])
     have hmem : rootOfUnity p ∈ (transportedValuation ιM w').integer.map ιM.fieldRange.subtype :=
-      Subring.mem_map.2 ⟨⟨ιM hZetaMem2, ιM.mem_fieldRange_self hZetaMem2⟩,
-        (transportedValuation_le_one_iff ιM w' hZetaMem2).2 hZetaAux11, hZeta7⟩
+      Subring.mem_map.2 ⟨⟨ιM hZetaMem, ιM.mem_fieldRange_self hZetaMem⟩,
+        (transportedValuation_le_one_iff ιM w' hZetaMem).2 hValLe, hZetaPrim⟩
     exact Subring.closure_le.2 (Set.singleton_subset_iff.2 hmem)
   · intro x hx
     exact Subring.mem_map.2 ⟨⟨ιM x, ιM.mem_fieldRange_self x⟩, (transportedValuation_le_one_iff ιM w' x).2 hx, rfl⟩
@@ -82,7 +82,7 @@ theorem exists_integral_subring_valuation {M : Type} [Field M] [NumberField M] (
 
 theorem six_mul_prime_not_mem_ideal {K L M : Type} [Field K] [NumberField K] [Field L]
     [Algebra K L] [Field M] [Algebra L M] {p l : ℕ} (hp : p.Prime) (hl : l.Prime)
-    (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p) (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
+    (hlGe : 5 ≤ l) (hlSmall : l ≠ p) (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
     (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) :
     ((6 * p : ℕ) : 𝓞 M) ∉ w'.asIdeal := by
@@ -104,7 +104,7 @@ theorem six_mul_prime_not_mem_ideal {K L M : Type} [Field K] [NumberField K] [Fi
       interval_cases l
       · norm_num at h6
       · norm_num at hl
-    · exact hLogHeight2 ((Nat.prime_dvd_prime_iff_eq hl hp).1 hpd)
+    · exact hlSmall ((Nat.prime_dvd_prime_iff_eq hl hp).1 hpd)
   obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hcop
   have h1 : (1 : 𝓞 K) = (a : 𝓞 K) * ((l : ℕ) : 𝓞 K) + (b : 𝓞 K) * ((6 * p : ℕ) : 𝓞 K) := by
     have := congrArg (Int.cast : ℤ → 𝓞 K) hab
@@ -114,13 +114,13 @@ theorem six_mul_prime_not_mem_ideal {K L M : Type} [Field K] [NumberField K] [Fi
     (q.asIdeal.mul_mem_left _ hlq) (q.asIdeal.mul_mem_left _ hK)))
 
 theorem exists_compatible_matrix_family {p : ℕ} [Fact p.Prime] (ψ : Matrix (Fin 2) (Fin 2) (ZMod p))
-    {X₀ : Matrix (Fin 2) (Fin 2) ℤ} {τ₁ τ₂ : ℍ} (hXZero2 : IsMobiusTransform X₀ τ₁ τ₂) (K₀ : ℕ)
+    {X₀ : Matrix (Fin 2) (Fin 2) ℤ} {τ₁ τ₂ : ℍ} (hCompat91 : IsMobiusTransform X₀ τ₁ τ₂) (K₀ : ℕ)
     (hSetProp : ∀ k : ℕ, 1 ≤ k → k ≤ K₀ → IsSmallModularWitness ψ ((k : ℤ) • X₀)) :
     ∃ s : Finset (Matrix (Fin 2) (Fin 2) ℤ), s.card = K₀ ∧
       ∀ X ∈ s, IsSmallModularWitness ψ X ∧ IsMobiusTransform X τ₁ τ₂ ∧ -X ∉ s := by
-  have hXZeroNe3 : X₀ ≠ 0 := by
+  have hXNe : X₀ ≠ 0 := by
     rintro rfl
-    simp [IsMobiusTransform] at hXZero2
+    simp [IsMobiusTransform] at hCompat91
   have hinj : Function.Injective fun k : ℕ => (k : ℤ) • X₀ := by
     intro k k' h
     have h' : ((k : ℤ) - k') • X₀ = 0 := by
@@ -128,7 +128,7 @@ theorem exists_compatible_matrix_family {p : ℕ} [Fact p.Prime] (ψ : Matrix (F
       rw [sub_smul, h, sub_self]
     rcases smul_eq_zero.1 h' with h'' | h''
     · exact_mod_cast sub_eq_zero.1 h''
-    · exact absurd h'' hXZeroNe3
+    · exact absurd h'' hXNe
   refine ⟨(Finset.Icc 1 K₀).image fun k : ℕ => (k : ℤ) • X₀, ?_, fun X hX => ?_⟩
   · rw [Finset.card_image_of_injective _ hinj, Nat.card_Icc]
     omega
@@ -137,15 +137,15 @@ theorem exists_compatible_matrix_family {p : ℕ} [Fact p.Prime] (ψ : Matrix (F
   refine ⟨hSetProp k hk.1 hk.2, ⟨?_, ?_⟩, ?_⟩
   · rw [Matrix.det_smul, Fintype.card_fin]
     have : (0 : ℤ) < k := by exact_mod_cast hk.1
-    exact mul_pos (pow_pos this 2) hXZero2.1
+    exact mul_pos (pow_pos this 2) hCompat91.1
   · simp only [Matrix.smul_apply, smul_eq_mul, Int.cast_mul, Int.cast_natCast]
-    linear_combination (k : ℂ) * hXZero2.2
+    linear_combination (k : ℂ) * hCompat91.2
   · rw [Finset.mem_image]
     rintro ⟨k', hk', h⟩
     rw [Finset.mem_Icc] at hk'
     have h' : ((k' : ℤ) + k) • X₀ = 0 := by rw [add_smul, h, neg_add_cancel]
     rcases smul_eq_zero.1 h' with h'' | h''
     · omega
-    · exact hXZeroNe3 h''
+    · exact hXNe h''
 
 end ArithmeticResults

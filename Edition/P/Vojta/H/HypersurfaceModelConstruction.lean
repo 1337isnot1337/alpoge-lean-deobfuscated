@@ -216,10 +216,10 @@ theorem exists_derivation_basis_dual_to_middle {N : ℕ} (hF : F.IsHomogeneous N
       ∀ i j : Fin n, shiftDerivation j (modelCoordinate F (mid i)) = if i = j then 1 else 0 := by
   letI : Algebra K (ModelField F) := (modelEmbedding F hc).toAlgebra
   letI : Algebra (MvPolynomial (Fin n) K) (ModelField F) := (eval₂Hom (modelEmbedding F hc) (modelCoordinate F ∘ mid)).toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial (Fin n) K) (ModelField F) p = eval₂ (modelEmbedding F hc) (modelCoordinate F ∘ mid) p :=
+  have hAlgMapEq : ∀ p, algebraMap (MvPolynomial (Fin n) K) (ModelField F) p = eval₂ (modelEmbedding F hc) (modelCoordinate F ∘ mid) p :=
     fun _ => rfl
   haveI : IsScalarTower K (MvPolynomial (Fin n) K) (ModelField F) := IsScalarTower.of_algebraMap_eq fun c => by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, eval₂_C]
+    rw [hAlgMapEq, MvPolynomial.algebraMap_eq, eval₂_C]
     rfl
   haveI : IsScalarTower ℚ K (ModelField F) := IsScalarTower.of_algebraMap_eq fun q => by
     rw [eq_ratCast (algebraMap ℚ (ModelField F)), eq_ratCast (algebraMap ℚ K), RingHom.algebraMap_toAlgebra,
@@ -269,26 +269,26 @@ theorem exists_derivation_basis_dual_to_middle {N : ℕ} (hF : F.IsHomogeneous N
     Algebra.FormallyEtale.comp (MvPolynomial (Fin n) K) (FractionRing (MvPolynomial (Fin n) K)) (ModelField F)
   have hb := KaehlerDifferential.isBaseChange_of_formallyEtale K (MvPolynomial (Fin n) K) (ModelField F)
   let b := hb.basis (KaehlerDifferential.mvPolynomialBasis K (Fin n))
-  have hBetaT2 : ∀ j, b j = KaehlerDifferential.D K (ModelField F) (modelCoordinate F (mid j)) := fun j => by
-    rw [IsBaseChange.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply, KaehlerDifferential.map_D, hMapEq12,
+  have hbEq : ∀ j, b j = KaehlerDifferential.D K (ModelField F) (modelCoordinate F (mid j)) := fun j => by
+    rw [IsBaseChange.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply, KaehlerDifferential.map_D, hAlgMapEq,
       eval₂_X]
     rfl
   let D : Fin n → Derivation ℚ (ModelField F) (ModelField F) := fun i =>
     Derivation.restrictScalars ℚ ((b.coord i).compDer (KaehlerDifferential.D K (ModelField F)))
   have hD : ∀ i j, D j (modelCoordinate F (mid i)) = if i = j then 1 else 0 := fun i j => by
     change b.coord j (KaehlerDifferential.D K (ModelField F) (modelCoordinate F (mid i))) = _
-    rw [← hBetaT2, b.coord_apply, b.repr_self, Finsupp.single_apply]
+    rw [← hbEq, b.coord_apply, b.repr_self, Finsupp.single_apply]
   have hli : LinearIndependent (ModelField F) D := by
     rw [Fintype.linearIndependent_iff]
     intro g hg i
     have h := congrArg (fun d : Derivation ℚ (ModelField F) (ModelField F) => d (modelCoordinate F (mid i))) hg
     simpa [sum_smul_derivation_apply, hD] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span (ModelField F) (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span (ModelField F) (Set.range D) := by
     intro d _
     have hd' : ∀ i, (d - ∑ j, d (modelCoordinate F (mid j)) • D j) (modelCoordinate F (mid i)) = 0 := fun i => by
       simp [sum_smul_derivation_apply, hD]
     let d' : Derivation ℚ (ModelField F) (ModelField F) := d - ∑ j, d (modelCoordinate F (mid j)) • D j
-    let hDerivXi : Derivation K (ModelField F) (ModelField F) := Derivation.mk'
+    let derivK : Derivation K (ModelField F) (ModelField F) := Derivation.mk'
       { toFun := d'
         map_add' := fun a a' => map_add d' a a'
         map_smul' := fun c y => by
@@ -296,8 +296,8 @@ theorem exists_derivation_basis_dual_to_middle {N : ℕ} (hF : F.IsHomogeneous N
           rw [Derivation.leibniz, RingHom.algebraMap_toAlgebra, derivation_model_constant_eq_zero F hc, smul_zero, add_zero,
             smul_eq_mul] }
       (fun a a' => d'.leibniz a a')
-    have hK : hDerivXi.liftKaehlerDifferential = 0 := b.ext fun j => by
-      rw [hBetaT2, Derivation.liftKaehlerDifferential_comp_D, LinearMap.zero_apply]
+    have hK : derivK.liftKaehlerDifferential = 0 := b.ext fun j => by
+      rw [hbEq, Derivation.liftKaehlerDifferential_comp_D, LinearMap.zero_apply]
       exact hd' j
     have h0 : d - ∑ j, d (modelCoordinate F (mid j)) • D j = 0 := Derivation.ext fun y => by
       have h := LinearMap.congr_fun hK (KaehlerDifferential.D K (ModelField F) y)
@@ -305,7 +305,7 @@ theorem exists_derivation_basis_dual_to_middle {N : ℕ} (hF : F.IsHomogeneous N
       exact h
     rw [sub_eq_zero.1 h0]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun i j => by rw [Basis.mk_apply]; exact hD i j⟩
+  exact ⟨Basis.mk hli hSpanTop, fun i j => by rw [Basis.mk_apply]; exact hD i j⟩
 
 def pair2 (shiftDerivation : Basis (Fin n) (ModelField F) (Derivation ℚ (ModelField F) (ModelField F))) : Pair where
   K := ModelField F

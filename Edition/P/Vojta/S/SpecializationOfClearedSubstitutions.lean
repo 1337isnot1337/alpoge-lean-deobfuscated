@@ -74,19 +74,19 @@ theorem eval_cleared_monomial (den : MvPolynomial (γ ⊕ α) ℤ) (num : β →
   have hsub : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P - Q) =
       specialize c P - specialize c Q :=
     fun P Q => map_sub _ P Q
-  have hAdd2 : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) =
+  have hAdditive : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P + Q) =
       specialize c P + specialize c Q :=
     fun P Q => map_add _ P Q
   have hmul : ∀ P Q : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ, specialize c (P * Q) =
       specialize c P * specialize c Q :=
     fun P Q => map_mul _ P Q
-  have hPowBound8 : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) =
+  have hPowMap : ∀ (P : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) (m : ℕ), specialize c (P ^ m) =
       specialize c P ^ m :=
     fun P m => map_pow _ P m
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hX, specialize_rename]
-  · cases b <;> simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hPowBound8, hX, specialize_rename]
-  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdd2, hmul, hX]
+  · cases b <;> simp only [clearedMonomial, clearedSubstitution, hsub, hmul, hPowMap, hX, specialize_rename]
+  · simp only [clearedMonomial, clearedSubstitution, hsub, hAdditive, hmul, hX]
     rw [show (Sum.inr ∘ Sum.inl ∘ Sum.inl ∘ e : σ → γ ⊕ AuxiliaryRelationVar α β μ) =
         Sum.inr ∘ (Sum.inl ∘ Sum.inl ∘ e) from rfl,
       specialize_rename_inr]
@@ -107,7 +107,7 @@ namespace ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs Height
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
-namespace HeightEstimates2
+namespace Discriminant4
 
 section Height
 variable {F : Type} [Field F] [NumberField F]
@@ -227,7 +227,7 @@ theorem bounded_relation_of_homogeneous {σ F : Type} [Fintype σ] [Field F] [Nu
     omega
   · intro b
     rcases hcoeff b with h | ⟨a, _, h⟩
-    · rw [h, HeightEstimates2.ht_zero]; exact hr
+    · rw [h, Discriminant4.ht_zero]; exact hr
     · rw [h]; exact (((additionLawsExistIff F).2 (H.coeff a) 0).2.2.2.2.2.1).trans (hHEstimate a)
   · have key : algebraMap (𝓞 F) F (eval P H) = algebraMap (𝓞 F) F N ^ κ * eval t H' := by
       rw [eval_eq', map_sum, hOneLeH3, map_sum, Finset.mul_sum]
@@ -257,7 +257,7 @@ theorem sections_of_period_bounds {ι φ F : Type} [Fintype φ] [Field F] (A : �
   rw [← Finset.mul_prod_erase Finset.univ B (Finset.mem_univ f)]
   field_simp [hB f, hD]
 
-end HeightEstimates2
+end Discriminant4
 
 end ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 

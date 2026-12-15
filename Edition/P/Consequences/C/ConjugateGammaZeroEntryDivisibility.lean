@@ -13,16 +13,16 @@ namespace ArithmeticResults
 
 open StatementData Real MeasureTheory UpperHalfPlane CongruenceSubgroup
 open scoped MatrixGroups ModularForm ENNReal
-theorem conj_gamma0_entries_dvd {N p : ℕ} (β : SL(2, ℤ)) (hPowMem7 : (N : ℤ) ∣ β 1 0)
-    (hBetaP : (p : ℤ) ∣ β 1 1) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 (p * N)) :
+theorem conj_gamma0_entries_dvd {N p : ℕ} (β : SL(2, ℤ)) (hNDvdLower : (N : ℤ) ∣ β 1 0)
+    (hpDvdCorner : (p : ℤ) ∣ β 1 1) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 (p * N)) :
     (p : ℤ) ∣ (β⁻¹ * γ * β) 0 1 ∧ (N : ℤ) ∣ (β⁻¹ * γ * β) 1 0 := by
   rw [Gamma0_mem] at hγ
   have hγ' : ((p * N : ℕ) : ℤ) ∣ γ 1 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hγ
-  have hb : ((β 1 1 : ℤ) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hBetaP
-  have hc : ((β 1 0 : ℤ) : ZMod N) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hPowMem7
-  have hGammaEq : ((γ 1 0 : ℤ) : ZMod p) = 0 :=
+  have hb : ((β 1 1 : ℤ) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hpDvdCorner
+  have hc : ((β 1 0 : ℤ) : ZMod N) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hNDvdLower
+  have hC10ModP : ((γ 1 0 : ℤ) : ZMod p) = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (dvd_trans ⟨N, by push_cast; ring⟩ hγ')
-  have hGammaAux2 : ((γ 1 0 : ℤ) : ZMod N) = 0 :=
+  have hC10ModN : ((γ 1 0 : ℤ) : ZMod N) = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (dvd_trans ⟨p, by push_cast; ring⟩ hγ')
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
@@ -31,11 +31,11 @@ theorem conj_gamma0_entries_dvd {N p : ℕ} (β : SL(2, ℤ)) (hPowMem7 : (N : �
   constructor
   · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
-    rw [hb, hGammaEq]
+    rw [hb, hC10ModP]
     ring
   · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
-    rw [hc, hGammaAux2]
+    rw [hc, hC10ModN]
     ring
 
 end ArithmeticResults

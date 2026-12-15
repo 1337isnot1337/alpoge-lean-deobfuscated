@@ -17,13 +17,13 @@ private lemma exists_place_above_prime (F : Type) [Field F] [NumberField F] {p :
   have hmax : (Ideal.span {(p : ℤ)}).IsMaximal :=
     PrincipalIdealRing.isMaximal_of_irreducible
       (Nat.prime_iff_prime_int.mp hp).irreducible
-  obtain ⟨Q, hQ2, hQ⟩ :=
+  obtain ⟨Q, hQMax, hQ⟩ :=
     Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 F) (Ideal.span {(p : ℤ)})
   have hSpanPNeBot : Ideal.span {(p : ℤ)} ≠ ⊥ := by
     rw [Ne, Ideal.span_singleton_eq_bot]
     exact_mod_cast hp.ne_zero
   have hQb : Q ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hSpanPNeBot Q
-  refine ⟨⟨Q, hQ2.isPrime, hQb⟩, ?_⟩
+  refine ⟨⟨Q, hQMax.isPrime, hQb⟩, ?_⟩
   have hmem : ((p : ℤ) : ℤ) ∈ Q.under ℤ := by
     rw [← hQ.over]
     exact Ideal.subset_span rfl
@@ -77,101 +77,101 @@ private lemma one_le_prod_of_one_le2 {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀
   nlinarith
 
 private lemma factor_le_one_of_prod_eq_one {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ i ∈ s, 1 ≤ f i)
-    (hProdBound : ∏ i ∈ s, f i = 1) {k : ℕ} (hk : k ∈ s) : f k ≤ 1 := by
-  have hRest : 1 ≤ ∏ i ∈ s.erase k, f i :=
+    (hProdOne5 : ∏ i ∈ s, f i = 1) {k : ℕ} (hk : k ∈ s) : f k ≤ 1 := by
+  have hProdGeOne : 1 ≤ ∏ i ∈ s.erase k, f i :=
     one_le_prod_of_one_le2 fun i hi => h i (Finset.mem_of_mem_erase hi)
   have hsplit := Finset.mul_prod_erase s f hk
-  rw [hProdBound] at hsplit
+  rw [hProdOne5] at hsplit
   nlinarith [h k hk]
 
 theorem torsion_reduction_of_local_products : LineStabilizerBoundReduction := by
   classical
-  intro hCardIter hSmallPrime hPairs hCongLemma hZetaExists2 hValExists hTorsionProd F _ _ W p K hΔ hp hp20 hK hj hScalar
+  intro hCardIter hSmallPrime hPairs hCongLemma hZetaExists hValExists hTorsionProd F _ _ W p K hΔ hp hp20 hK hj hScalar
   have : Fact p.Prime := ⟨hp⟩
   have : FiniteDimensional F K := hK
   by_contra hle
   have hlt : 12 * finrank F K * finrank ℚ F < p := by omega
   obtain ⟨w, hw⟩ := exists_place_above_prime F hp
-  obtain ⟨v, D, hValEq3⟩ := hValExists F w
-  have hvSpec : IsNonarchimedean v := hValEq3.1
+  obtain ⟨v, D, hValEq⟩ := hValExists F w
+  have hvNonarch : IsNonarchimedean v := hValEq.1
   have hp0 : (p : F) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hvp : v (p : AlgebraicClosure F) < 1 := by
-    simpa using extended_abs_lt_one hValEq3 hp0 hw
-  have hDeltaAux : (W.baseChange (AlgebraicClosure F)).Δ ≠ 0 := by
+    simpa using extended_abs_lt_one hValEq hp0 hw
+  have hDeltaW : (W.baseChange (AlgebraicClosure F)).Δ ≠ 0 := by
     simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ] using hΔ
-  have hcFour : v (W.baseChange (AlgebraicClosure F)).c₄ ^ 3 ≤
+  have hC4Cube : v (W.baseChange (AlgebraicClosure F)).c₄ ^ 3 ≤
       v (W.baseChange (AlgebraicClosure F)).Δ := by
-    have hjNe := extended_abs_le_one hValEq3 (jInv2 W) (hj w hw)
-    have hpos : 0 < v (W.baseChange (AlgebraicClosure F)).Δ := v.pos hDeltaAux
-    simp only [jInv2, map_div₀, map_pow] at hjNe
+    have hjBound := extended_abs_le_one hValEq (jInv2 W) (hj w hw)
+    have hpos : 0 < v (W.baseChange (AlgebraicClosure F)).Δ := v.pos hDeltaW
+    simp only [jInv2, map_div₀, map_pow] at hjBound
     simp only [WeierstrassCurve.baseChange, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
       at hpos ⊢
-    rwa [div_le_one hpos] at hjNe
+    rwa [div_le_one hpos] at hjBound
   obtain ⟨δ, hδ⟩ := IsAlgClosed.exists_pow_nat_eq (W.baseChange (AlgebraicClosure F)).Δ
     (by norm_num : 0 < 12)
-  have hFifth : 5 ≤ p := by omega
-  have hBase4 : ∀ T : GeometricPoints W, addOrderOf T = p →
+  have hp5 : 5 ≤ p := by omega
+  have hHouseOneLe : ∀ T : GeometricPoints W, addOrderOf T = p →
       1 ≤ v (normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p T) := by
     intro T hT
-    rw [hCardIter _ v _ δ p T hvSpec hDeltaAux hp hFifth hvp hcFour hδ hT]
+    rw [hCardIter _ v _ δ p T hvNonarch hDeltaW hp hp5 hvp hC4Cube hδ hT]
     exact one_le_prod_of_one_le2 fun k _ => one_le_pow₀ (le_max_left _ _)
-  obtain ⟨e, he, hProdBound⟩ := hTorsionProd F W p hΔ (by omega)
-  obtain ⟨T₀, hT₀, hρ⟩ := hSmallPrime F W p K w v D e hΔ hFifth hK hw hValEq3 he hProdBound hScalar hBase4 hlt
+  obtain ⟨e, he, hProdOne5⟩ := hTorsionProd F W p hΔ (by omega)
+  obtain ⟨T₀, hT₀, hρ⟩ := hSmallPrime F W p K w v D e hΔ hp5 hK hw hValEq he hProdOne5 hScalar hHouseOneLe hlt
   have hint : ∀ k ∈ Finset.Ico 1 p,
       v (normalizedX (W.baseChange (AlgebraicClosure F)) δ (k • T₀)) ≤ 1 := by
-    have hRhoIneq := le_antisymm hρ (hBase4 T₀ hT₀)
-    rw [hCardIter _ v _ δ p T₀ hvSpec hDeltaAux hp hFifth hvp hcFour hδ hT₀] at hRhoIneq
+    have hEq := le_antisymm hρ (hHouseOneLe T₀ hT₀)
+    rw [hCardIter _ v _ δ p T₀ hvNonarch hDeltaW hp hp5 hvp hC4Cube hδ hT₀] at hEq
     intro k hk
-    have hkBound5 := factor_le_one_of_prod_eq_one (fun i _ => one_le_pow₀ (le_max_left _ _)) hRhoIneq hk
+    have hProdBound2 := factor_le_one_of_prod_eq_one (fun i _ => one_le_pow₀ (le_max_left _ _)) hEq hk
     have hmax : max 1 (v (normalizedX (W.baseChange (AlgebraicClosure F)) δ (k • T₀))) ≤ 1 :=
-      (pow_le_one_iff_of_nonneg (zero_le_one.trans (le_max_left _ _)) (by norm_num)).mp hkBound5
+      (pow_le_one_iff_of_nonneg (zero_le_one.trans (le_max_left _ _)) (by norm_num)).mp hProdBound2
     exact (le_max_right _ _).trans hmax
-  have hAux : ∀ n : ℤ, n • T₀ = 0 → (p : ℤ) ∣ n := fun n hn => by
+  have hDvdOfSmul : ∀ n : ℤ, n • T₀ = 0 → (p : ℤ) ∣ n := fun n hn => by
     rw [← hT₀]
     exact addOrderOf_dvd_iff_zsmul_eq_zero.mpr hn
-  have hT0 : T₀ ≠ 0 := by
+  have hT0Ne : T₀ ≠ 0 := by
     rintro rfl
     rw [addOrderOf_zero] at hT₀
     exact hp.one_lt.ne hT₀
-  have hTNeZero2 : (1 : ℤ) • T₀ ≠ 0 := by rwa [one_zsmul]
-  have hcyc := hZetaExists2 F W p K w v D T₀ hΔ hp hp20 hK hw hValEq3 hScalar hT₀ (by
+  have hOneSmulNe : (1 : ℤ) • T₀ ≠ 0 := by rwa [one_zsmul]
+  have hcyc := hZetaExists F W p K w v D T₀ hΔ hp hp20 hK hw hValEq hScalar hT₀ (by
     intro σ hσ
     have hpT : p • T₀ = 0 := by rw [← hT₀]; exact addOrderOf_nsmul_eq_zero T₀
     obtain ⟨c, hc⟩ := AddSubgroup.mem_zmultiples_iff.mp (hScalar σ hσ.1 T₀ hpT)
     refine ⟨c, hc.symm, ?_⟩
-    have hXZero : v (normalizedX (W.baseChange (AlgebraicClosure F)) δ T₀) ≤ 1 := by
+    have hValLeOne : v (normalizedX (W.baseChange (AlgebraicClosure F)) δ T₀) ≤ 1 := by
       simpa using hint 1 (Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩)
-    have hcong := hCongLemma F W v δ p σ T₀ c hvSpec hΔ hp hFifth hvp hδ hσ.2 hc.symm hXZero
+    have hcong := hCongLemma F W v δ p σ T₀ c hvNonarch hΔ hp hp5 hvp hδ hσ.2 hc.symm hValLeOne
     have hinj : Function.Injective (galoisAction W σ) := by
       unfold galoisAction
       exact WeierstrassCurve.Affine.Point.map_injective _
-    have hSixAux : (c ^ 6) • T₀ ≠ 0 := by
+    have hPowSmulNe : (c ^ 6) • T₀ ≠ 0 := by
       intro h0
-      have hpc : (p : ℤ) ∣ c := Int.Prime.dvd_pow' hp (hAux _ h0)
-      have hCLogT : c • T₀ = 0 := by
+      have hpc : (p : ℤ) ∣ c := Int.Prime.dvd_pow' hp (hDvdOfSmul _ h0)
+      have hcSmulZero : c • T₀ = 0 := by
         rw [← addOrderOf_dvd_iff_zsmul_eq_zero, hT₀]
         exact hpc
-      apply hT0
+      apply hT0Ne
       apply hinj
-      rw [← hc, hCLogT, map_zero]
-    have hsep := hPairs _ v _ δ p T₀ hvSpec hDeltaAux hp hFifth hvp hcFour hδ hT₀ hint (c ^ 6) 1 hSixAux hTNeZero2
+      rw [← hc, hcSmulZero, map_zero]
+    have hsep := hPairs _ v _ δ p T₀ hvNonarch hDeltaW hp hp5 hvp hC4Cube hδ hT₀ hint (c ^ 6) 1 hPowSmulNe hOneSmulNe
       (by rwa [one_zsmul])
     rw [one_zsmul] at hsep
     rcases hsep with h | h
     · have hz : (c ^ 6 - 1) • T₀ = 0 := by rw [sub_zsmul, h, one_zsmul]; abel
       have hd : ((c ^ 6 - 1 : ℤ) : ZMod p) = 0 :=
-        (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hAux _ hz)
+        (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hDvdOfSmul _ hz)
       push_cast at hd
-      have h6 : (c : ZMod p) ^ 6 = 1 := sub_eq_zero.mp hd
+      have hSixthPow : (c : ZMod p) ^ 6 = 1 := sub_eq_zero.mp hd
       calc (c : ZMod p) ^ 12 = ((c : ZMod p) ^ 6) ^ 2 := by ring
-        _ = 1 := by rw [h6, one_pow]
+        _ = 1 := by rw [hSixthPow, one_pow]
     · have hz : (c ^ 6 + 1) • T₀ = 0 := by rw [add_zsmul, h, one_zsmul]; abel
       have hd : ((c ^ 6 + 1 : ℤ) : ZMod p) = 0 :=
-        (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hAux _ hz)
+        (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hDvdOfSmul _ hz)
       push_cast at hd
-      have h6 : (c : ZMod p) ^ 6 = -1 := eq_neg_of_add_eq_zero_left hd
+      have hSixthPow : (c : ZMod p) ^ 6 = -1 := eq_neg_of_add_eq_zero_left hd
       calc (c : ZMod p) ^ 12 = ((c : ZMod p) ^ 6) ^ 2 := by ring
-        _ = 1 := by rw [h6]; ring)
+        _ = 1 := by rw [hSixthPow]; ring)
   have hpos : 0 < finrank F K * finrank ℚ F :=
     Nat.mul_pos Module.finrank_pos Module.finrank_pos
   rw [Nat.mul_assoc] at hcyc hlt

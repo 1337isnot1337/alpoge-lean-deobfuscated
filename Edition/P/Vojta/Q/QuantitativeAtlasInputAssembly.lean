@@ -114,7 +114,7 @@ structure QuantitativeInputs : Prop where
 
 theorem assemble_quantitative_inputs (k : CountingPrerequisites) (l : LocalHeightIngredients) (g : GermExtensionIngredients) (s : AssemblyHypotheses) (o : DerivationReductionIngredients)
     (c : QuantitativeBoundIngredients) : QuantitativeInputs :=
-  have auxiliary_structure_of_components := l.projective_level_transfer_facts k.slot_optional_label_card_le
+  have hSlot := l.projective_level_transfer_facts k.slot_optional_label_card_le
   have add := l.determinant_bound_assembly k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds
   have dichotomy := l.support_dichotomy_from_gap_bounds k.slot_optional_label_card_le k.short l.rational_log_tangent_matrix_bounds l.exists_valuation_adapted_log_jacobian
   have etale := g.etale_size_bound_of_elimination k.baseGrowth k.parameters
@@ -126,7 +126,7 @@ theorem assemble_quantitative_inputs (k : CountingPrerequisites) (l : LocalHeigh
   have equation2 := g.integral_relation_reduction k.baseGrowth k.factor sized
   have above := g.implicit_germ_extension_assembly k.lift k.hDualDerivations k.ext etale
   have adjoin := g.rational_extension_by_descent k.cut reg above
-  have gate := g.assemble_differential_dependence_step k.lim_mem auxiliary_structure_of_components reg linear dependent
+  have gate := g.assemble_differential_dependence_step k.lim_mem hSlot reg linear dependent
   have roots := s.root_separation_statement s.controlled_approx_closure_laws s.root_product_differential_congruence s.hasse_resultant_properties (s.test_exponents_detect_control s.controlled_approx_closure_laws
     (s.residue_sum_assembly s.controlled_approx_closure_laws) (s.subset_product_separation_of_cover s.subset_product_congruence_witness s.exists_small_hitting_set) s.exists_bounded_exponent_family s.dual_number_point_separation
     s.leadingTerm) (s.root_differences_controlled s.controlled_approx_closure_laws s.root_product_differential_congruence)
@@ -137,12 +137,12 @@ theorem assemble_quantitative_inputs (k : CountingPrerequisites) (l : LocalHeigh
     (o.lift9 reg linear (o.height_to_pair_bound_step k.slot_optional_label_card_le l.exists_valuation_adapted_log_jacobian o.witt_substitution_factorization2) iterates)
     (o.linear3 (o.descent k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds) (o.regular3 k.slot_optional_label_card_le))
     (o.dualPart reg linear iterates))
-  have isCartan := c.assemble_volume_excess_recursion k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds l.exists_valuation_adapted_log_jacobian auxiliary_structure_of_components add (l.rational_height_transfer k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds)
+  have isCartan := c.assemble_volume_excess_recursion k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds l.exists_valuation_adapted_log_jacobian hSlot add (l.rational_height_transfer k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds)
     l.exceptional_prime_log_weight_bound reg linear g.simplex_extension_and_rational_germ adjoin gate dual (c.assemble_derivation_lift_extension reg g.simplex_extension_and_rational_germ)
     (c.assemble_germ_bracket_reduction k.bracket k.jacobianMatrix reg linear) (c.assemble_bracket_volume_estimate k.bracket k.slot_optional_label_card_le add
       (l.assemble_pairing_determinant_bound k.slot_optional_label_card_le) reg linear (c.rational_places_assembly k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds)) (c.log_pairing_specialization_assembly reg dual)
   ⟨l.rational_log_tangent_matrix_bounds, etale, sized, reg, linear, dependent, equation2, g.specialized_root_bound_of_relation equation2, above, adjoin, g.simplex_extension_and_rational_germ,
-    lift, c.growth_properties_hold2, c.growth_bound_assembly auxiliary_structure_of_components dichotomy reg c.growth_properties_hold2 isCartan (c.assemble_volume_excess_induction auxiliary_structure_of_components reg c.growth_properties_hold2 hDichotomy4
+    lift, c.growth_properties_hold2, c.growth_bound_assembly hSlot dichotomy reg c.growth_properties_hold2 isCartan (c.assemble_volume_excess_induction hSlot reg c.growth_properties_hold2 hDichotomy4
       (c.constant_row_independence_bound k.slot_optional_label_card_le l.rational_log_tangent_matrix_bounds reg linear dual s.polynomial_vanishing_of_independent_derivs c.growth_properties_hold2 lift gate) isCartan)⟩
 
 end ArithmeticCore.V.AtlasAssembly

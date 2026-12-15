@@ -45,22 +45,21 @@ theorem exists_bounded_root_set {Ω : Type} [Field Ω] [CharZero Ω] {a M : ℕ}
       ← aeval_option_elim_eq_eval2_optionEquivLeft]
     exact hx
 
-theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility} {Ω : Type} [Field Ω]
-    [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility} {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) {a M : ℕ} {w : Fin a → Ω}
     (hw : AlgebraicIndependent ℚ w) (hfix : ∀ (σ : Ω ≃ₐ[S.E] Ω) (s : S.G.RationalPoint2 S.E),
       S.G.map S.homogeneous ((σ : Ω →ₐ[S.E] Ω).restrictScalars S.k) P = P + S.const Ω s → ∀ i, σ (w i) = w i)
-    {Q : S.G.RationalPoint2 Ω} {η : Fin (S.r + 1) → Ω} (hQ : Q.Has2 η) (hEtaLe4 : ∀ l, AlgOfSize2 M w (η l))
+    {Q : S.G.RationalPoint2 Ω} {η : Fin (S.r + 1) → Ω} (hQ : Q.Has2 η) (hSize36 : ∀ l, AlgOfSize2 M w (η l))
     {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH : S.specialisations (P - Q) = H) :
     ∃ n, 0 < n ∧ n ≤ (M ^ (S.r + 1)).factorial ∧ ∀ s ∈ S.specialisationStabilizer P, n • s ∈ H := by
   classical
-  choose F hF0 hF2 hFAux4 using hEtaLe4
-  choose R hWeighted2 hR using fun l => exists_bounded_root_set hw (hF0 l) (hF2 l)
+  choose F hF0 hFBound15 hFAux4 using hSize36
+  choose R hCardLe72 hR using fun l => exists_bounded_root_set hw (hF0 l) (hFBound15 l)
   choose σ hσ using fun s : S.specialisationStabilizer P => exists_aut_of_mem_stabilizer P s.2
   let f : S.specialisationStabilizer P → S.G.RationalPoint2 Ω →+ S.G.RationalPoint2 Ω := fun s =>
     S.G.map S.homogeneous (((σ s : Ω ≃ₐ[S.E] Ω) : Ω →ₐ[S.E] Ω).restrictScalars S.k)
   let φ : S.specialisationStabilizer P → Fin (S.r + 1) → Ω := fun s l => σ s (η l)
-  have hMemR : ∀ s, φ s ∈ Fintype.piFinset R := by
+  have hPhiMem : ∀ s, φ s ∈ Fintype.piFinset R := by
     intro s
     rw [Fintype.mem_piFinset]
     intro l
@@ -72,15 +71,15 @@ theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility
       | none => rfl
       | some i => exact (hfix (σ s) s (hσ s) i).symm
     rw [e, ← MvPolynomial.comp_aeval_apply, hFAux4 l, map_zero]
-  have hAux : ∀ s t : S.specialisationStabilizer P, φ s = φ t → (s : S.G.RationalPoint2 S.E) - t ∈ H := by
+  have hPhiFiber : ∀ s t : S.specialisationStabilizer P, φ s = φ t → (s : S.G.RationalPoint2 S.E) - t ∈ H := by
     intro s t h
     have hQs : ∀ s, (f s Q).Has2 (φ s) := fun s => S.G.map_has_coords S.homogeneous _ hQ
-    have hQLe2 : f s Q = f t Q := (hQs s).ext (h ▸ hQs t)
+    have hfEq : f s Q = f t Q := (hQs s).ext (h ▸ hQs t)
     have hloc : ∀ s, S.specialisations (f s (P - Q)) = H := fun s => by
       rw [← hH]
       exact ProductCompatibility.SpecialisationLemmas.locus_map_eq S ((σ s : Ω ≃ₐ[S.E] Ω) : Ω →ₐ[S.E] Ω) (P - Q)
     have hsum : f s (P - Q) = f t (P - Q) + S.const Ω ((s : S.G.RationalPoint2 S.E) - t) := by
-      simp only [map_sub, f, hσ, hQLe2]
+      simp only [map_sub, f, hσ, hfEq]
       abel
     have h1 := hloc s
     rw [hsum, ProductCompatibility.TranslationStabilizer.specialisations_add_const, hloc t] at h1
@@ -88,19 +87,19 @@ theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility
       Set.vadd_mem_vadd_set H.zero_mem
     rwa [h1, add_zero] at h0
   let K := H.addSubgroupOf (S.specialisationStabilizer P)
-  let ψ : S.specialisationStabilizer P ⧸ K → Fintype.piFinset R := fun q => ⟨φ q.out, hMemR _⟩
+  let ψ : S.specialisationStabilizer P ⧸ K → Fintype.piFinset R := fun q => ⟨φ q.out, hPhiMem _⟩
   have hψ : Function.Injective ψ := by
     intro q q' h
     rw [← QuotientAddGroup.out_eq' q, ← QuotientAddGroup.out_eq' q', QuotientAddGroup.eq,
       AddSubgroup.mem_addSubgroupOf]
-    have h2 := H.neg_mem (hAux _ _ (congrArg Subtype.val h))
+    have h2 := H.neg_mem (hPhiFiber _ _ (congrArg Subtype.val h))
     rw [neg_sub] at h2
     simpa [sub_eq_neg_add] using h2
   have : Finite (S.specialisationStabilizer P ⧸ K) := Finite.of_injective ψ hψ
   have hcard : Nat.card (S.specialisationStabilizer P ⧸ K) ≤ M ^ (S.r + 1) := by
     refine (Nat.card_le_card_of_injective ψ hψ).trans ?_
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_piFinset]
-    simpa using Finset.prod_le_pow_card Finset.univ (fun l => (R l).card) M fun l _ => hWeighted2 l
+    simpa using Finset.prod_le_pow_card Finset.univ (fun l => (R l).card) M fun l _ => hCardLe72 l
   refine ⟨(M ^ (S.r + 1)).factorial, Nat.factorial_pos _, le_rfl, fun s hs => ?_⟩
   have hdvd : addOrderOf (QuotientAddGroup.mk ⟨s, hs⟩ : S.specialisationStabilizer P ⧸ K) ∣ (M ^ (S.r + 1)).factorial :=
     (addOrderOf_dvd_natCard _).trans (Nat.dvd_factorial Nat.card_pos hcard)

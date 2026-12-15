@@ -26,35 +26,35 @@ private lemma pow_dvd_iff_of_valuation_eq {p : ℕ} [Fact p.Prime] {x y : ℤ_[p
     PadicInt.mem_span_pow_iff_le_valuation x hx, PadicInt.mem_span_pow_iff_le_valuation y hy, h]
 
 theorem reduction_type_stable_of_close : TateFormCongruenceStability := by
-  intro p _ W W' κ T hT hStarEq h₁ h₂ h₃ h₄ h₆ hDeltaAux hWitness hΔ hW
+  intro p _ W W' κ T hT hStarEq h₁ h₂ h₃ h₄ h₆ hDeltaAux hVal hΔ hW
   set f := Ideal.Quotient.mk (Ideal.span {(p : ℤ_[p]) ^ T})
-  have haFour : f W'.a₄ = f W.a₄ := Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr h₄)
-  have haSix : f W'.a₆ = f W.a₆ := Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr h₆)
-  have hMapEq12 : W'.map f = W.map f := by
-    ext <;> simp [h₁, h₂, h₃, haFour, haSix]
+  have hA4Eq : f W'.a₄ = f W.a₄ := Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr h₄)
+  have hA6Eq : f W'.a₆ = f W.a₆ := Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr h₆)
+  have hMapEq : W'.map f = W.map f := by
+    ext <;> simp [h₁, h₂, h₃, hA4Eq, hA6Eq]
   have hb₂ : W'.b₂ = W.b₂ := by simp [b₂, h₁, h₂]
-  have hB6_2 : f W'.b₆ = f W.b₆ := by simpa using congrArg b₆ hMapEq12
-  have hbEight : f W'.b₈ = f W.b₈ := by simpa using congrArg b₈ hMapEq12
-  have hc₄ : f W'.c₄ = f W.c₄ := by simpa using congrArg c₄ hMapEq12
+  have hB6Eq : f W'.b₆ = f W.b₆ := by simpa using congrArg b₆ hMapEq
+  have hB8Eq : f W'.b₈ = f W.b₈ := by simpa using congrArg b₈ hMapEq
+  have hc₄ : f W'.c₄ = f W.c₄ := by simpa using congrArg c₄ hMapEq
   have hdisc : f (cubicDisc2 W') = f (cubicDisc2 W) := by
-    simp only [cubicDisc2, map_sub, map_add, map_mul, map_pow, map_ofNat, h₂, haFour, haSix]
-  have hQuadraticForm : f (W'.a₄ ^ 2 - 4 * W.a₂ * W'.a₆) = f (W.a₄ ^ 2 - 4 * W.a₂ * W.a₆) := by
-    simp only [map_sub, map_mul, map_pow, map_ofNat, haFour, haSix]
+    simp only [cubicDisc2, map_sub, map_add, map_mul, map_pow, map_ofNat, h₂, hA4Eq, hA6Eq]
+  have hExprEq : f (W'.a₄ ^ 2 - 4 * W.a₂ * W'.a₆) = f (W.a₄ ^ 2 - 4 * W.a₂ * W.a₆) := by
+    simp only [map_sub, map_mul, map_pow, map_ofNat, hA4Eq, hA6Eq]
   have tr := fun {a b : ℤ_[p]} (h : f a = f b) {q : ℤ_[p]} (hq : q ∣ (p : ℤ_[p]) ^ T) =>
     dvd_iff_of_quotient_eq hq h
-  have hEvalNeZero4 := pow_dvd_iff_of_valuation_eq hDeltaAux hΔ hWitness
+  have hResult := pow_dvd_iff_of_valuation_eq hDeltaAux hΔ hVal
   cases κ
   case importedTypeIStar n =>
     have hn := hStarEq n rfl
     cases n <;>
       simp (disch := first | exact pow_dvd_pow _ (by omega) | exact dvd_pow_self _ (by omega))
         only [IsTateForm2, HasStarOrders2, SatisfiesStarCondition2, HasCoefficientOrders2, h₁, h₂, h₃,
-          tr haFour, tr haSix, tr hB6_2, tr hQuadraticForm, tr hdisc] at hW ⊢ <;>
+          tr hA4Eq, tr hA6Eq, tr hB6Eq, tr hExprEq, tr hdisc] at hW ⊢ <;>
       exact hW
   all_goals
     simp (disch := first | exact pow_dvd_pow _ (by omega) | exact dvd_pow_self _ (by omega))
-      only [IsTateForm2, HasCuspAtOrigin2, HasCoefficientOrders2, h₁, h₂, h₃, hb₂, hEvalNeZero4,
-        tr haFour, tr haSix, tr hB6_2, tr hbEight, tr hc₄] at hW ⊢
+      only [IsTateForm2, HasCuspAtOrigin2, HasCoefficientOrders2, h₁, h₂, h₃, hb₂, hResult,
+        tr hA4Eq, tr hA6Eq, tr hB6Eq, tr hB8Eq, tr hc₄] at hW ⊢
     exact hW
 
 end ArithmeticResults.ConductorCount2

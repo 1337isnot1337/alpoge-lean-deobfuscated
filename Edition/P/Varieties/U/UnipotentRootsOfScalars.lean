@@ -26,17 +26,17 @@ theorem exists_scalar_of_pow_eq_smul_one (N e : ℕ) (L : Type) [Field L] (O : V
   rcases e with _ | e
   · simp at he
   obtain ⟨M, hM⟩ : ∃ M, M = A - A 0 0 • 1 := ⟨_, rfl⟩
-  obtain ⟨⟨i, j⟩, -, hMax2⟩ := Finset.exists_max_image Finset.univ (fun p : Fin (N + 1) × Fin (N + 1) => O.valuation (M p.1 p.2)) Finset.univ_nonempty
-  replace hMax2 := fun r s => hMax2 (r, s) (Finset.mem_univ _)
+  obtain ⟨⟨i, j⟩, -, hMax⟩ := Finset.exists_max_image Finset.univ (fun p : Fin (N + 1) × Fin (N + 1) => O.valuation (M p.1 p.2)) Finset.univ_nonempty
+  replace hMax := fun r s => hMax (r, s) (Finset.mem_univ _)
   by_cases z : M i j = 0
-  · exact ⟨A 0 0, sub_eq_zero.1 (hM.symm.trans (Matrix.ext fun r s => by simpa [z] using hMax2 r s))⟩
+  · exact ⟨A 0 0, sub_eq_zero.1 (hM.symm.trans (Matrix.ext fun r s => by simpa [z] using hMax r s))⟩
   have a1 : O.valuation (A 0 0) = 1 := by simpa using O.valuation.map_one_add_of_lt (lt 0 0)
   have one : O.valuation ((1 : Matrix _ _ L) i j) ≤ 1 := by rw [Matrix.one_apply]; split_ifs <;> simp
   have m1 : O.valuation (M i j) < 1 := by
     rw [show M i j = (A - 1) i j - (A - 1) 0 0 * (1 : Matrix _ _ L) i j by simp [hM]; ring]
     exact O.valuation.map_sub_lt (lt i j) ((map_mul _ _ _).trans_lt ((mul_le_of_le_one_right' one).trans_lt (lt 0 0)))
   obtain ⟨B, hB⟩ : ∃ B : Matrix (Fin (N + 1)) (Fin (N + 1)) O, ∀ r s, (B r s : L) = M r s / M i j :=
-    ⟨fun r s => ⟨_, O.mem_of_valuation_le_one _ ((map_div₀ _ _ _).trans_le (div_le_one_of_le₀ (hMax2 r s) zero_le))⟩, fun _ _ => rfl⟩
+    ⟨fun r s => ⟨_, O.mem_of_valuation_le_one _ ((map_div₀ _ _ _).trans_le (div_le_one_of_le₀ (hMax r s) zero_le))⟩, fun _ _ => rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : O, a = A 0 0 := ⟨⟨_, O.mem_of_valuation_le_one _ a1.le⟩, rfl⟩
   obtain ⟨μ, hμ⟩ : ∃ μ : O, μ = M i j := ⟨⟨_, O.mem_of_valuation_le_one _ m1.le⟩, rfl⟩
   obtain ⟨r, q⟩ := binomial_expansion_first_order a μ B e
@@ -51,12 +51,12 @@ theorem exists_scalar_of_pow_eq_smul_one (N e : ℕ) (L : Type) [Field L] (O : V
     rw [← hB]
     nth_rw 1 [← o]
     exact this
-  have hK6 := k 0 0
-  have k1_2 := k i j
-  rw [Matrix.one_apply_eq, show M 0 0 = 0 by simp [hM], zero_div] at hK6
-  rw [div_self z] at k1_2
+  have hkZero := k 0 0
+  have hkAt := k i j
+  rw [Matrix.one_apply_eq, show M 0 0 = 0 by simp [hM], zero_div] at hkZero
+  rw [div_self z] at hkAt
   have : ((e + 1 : ℕ) : L) * a ^ e = μ * ((1 : Matrix _ _ L) i j * r 0 0 - r i j) :=
-    mul_left_cancel₀ (hμ.trans_ne z) (by linear_combination k1_2 - (1 : Matrix (Fin (N + 1)) _ L) i j * hK6)
+    mul_left_cancel₀ (hμ.trans_ne z) (by linear_combination hkAt - (1 : Matrix (Fin (N + 1)) _ L) i j * hkZero)
   replace := congrArg O.valuation this
   rw [map_mul, map_mul, map_pow, he, ha, a1, one_pow, one_mul, hμ] at this
   exact (this.le.trans (mul_le_of_le_one_right' (O.valuation.map_sub_le ((map_mul _ _ _).trans_le (mul_le_one' one (O.valuation_le_one _))) (O.valuation_le_one _)))).not_gt m1 |>.elim

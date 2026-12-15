@@ -140,10 +140,10 @@ theorem prod_mul_update_eq {ι' : Type} [Fintype ι'] [DecidableEq ι'] (g z : �
     ∏ i, g i * Function.update z j y i = y * ∏ i, g i * Function.update z j 1 i := by
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), ← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
     Function.update_self, Function.update_self]
-  have hRest : ∀ w, ∏ i ∈ Finset.univ.erase j, g i * Function.update z j w i =
+  have hProdUpdate : ∀ w, ∏ i ∈ Finset.univ.erase j, g i * Function.update z j w i =
       ∏ i ∈ Finset.univ.erase j, g i * z i :=
     fun w => Finset.prod_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-  rw [hRest, hRest]
+  rw [hProdUpdate, hProdUpdate]
   ring
 
 theorem prod_mem_of_partial_exchange {ι' : Type} [Fintype ι'] [DecidableEq ι'] (V : ι' → Submodule K (CoordPolynomial K dep))
@@ -241,31 +241,31 @@ end InitialStageMembership
 
 open InitialStageMembership in
 theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelations := by
-  intro jump_iterate_property placeEmbedding d N n k a a' κ E hn
+  intro hLemma placeEmbedding d N n k a a' κ E hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   refine ⟨d * (2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ) + k + 1, fun k' hk' p _ K α β σ μ _ _ _ _ _ _
     den num e u mon τ γ' t γ G hden hτ hVanish2 hGammaBound22 => ?_⟩
   have hc : ((d * (2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ) + k + 1 : ℕ) : ℝ) ≤ k' :=
     Nat.cast_le.2 hk'
   push_cast at hc
-  have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hENonneg : (0 : ℝ) ≤ E := Nat.cast_nonneg E
   have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-  have hEBound2 : (0 : ℝ) ≤ E * N := by positivity
+  have hENNonneg : (0 : ℝ) ≤ E * N := by positivity
   have hErrorNonneg17 : (0 : ℝ) ≤ 2 * E * (N + 1) := by positivity
-  have hMulBound15 : (0 : ℝ) ≤ a' * κ := by positivity
+  have hAKappaNonneg : (0 : ℝ) ≤ a' * κ := by positivity
   have hbound : ∀ x : ℝ, x ≤ 2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ →
       (d : ℝ) * x ≤ d * (2 * E * (N + 1) + a + 2 * E + 2 * k + 1 + E * N + a' * κ) + k + 1 := fun x hx => by
-    nlinarith [mul_le_mul_of_nonneg_left hx hdNonneg]
-  have hkBound5 : 1 ≤ k' := le_trans (Nat.le_add_left 1 _) hk'
-  have hKLe : k ≤ k' := le_trans (by omega) hk'
-  have hb := placeEmbedding p K α β σ μ (m + 1) d k' a E den num e u mon (Nat.succ_pos m) hkBound5
-  have pf := fun i : Fin d => (jump_iterate_property p K (m + 1)).2.2.2.1 (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
+    nlinarith [mul_le_mul_of_nonneg_left hx hDNonneg]
+  have hOneLeK : 1 ≤ k' := le_trans (Nat.le_add_left 1 _) hk'
+  have hKLeK : k ≤ k' := le_trans (by omega) hk'
+  have hb := placeEmbedding p K α β σ μ (m + 1) d k' a E den num e u mon (Nat.succ_pos m) hOneLeK
+  have pf := fun i : Fin d => (hLemma p K (m + 1)).2.2.2.1 (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
     fun x y hxy => Sum.inl_injective (Prod.ext_iff.1 hxy).1
   choose 𝒳 hQMem20 hActionMem hLoc11 h hHMem7 hhom hImage8 using hVanish2
-  have hMapLe3 : ∀ i : Fin d, ∀ x ∈ relationSpace p K (m + 1) k (rel p K (m + 1) (den i) (num i)) * weightAtMost p _ K 1 k,
+  have hRelMem : ∀ i : Fin d, ∀ x ∈ relationSpace p K (m + 1) k (rel p K (m + 1) (den i) (num i)) * weightAtMost p _ K 1 k,
       pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i)) x ∈
         relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon) * weightAtMost p _ K 1 k := by
     intro i x hx
@@ -276,8 +276,8 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
         (pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))).toLinearMap ≤ weightAtMost p _ K 1 k := by
       rintro _ ⟨y, hy, rfl⟩
       exact (pf i).1 1 k y hy
-    exact Submodule.mul_le.2 (fun _ ha _ hb' => Submodule.mul_mem_mul ((hb i).2.2.2 k hKLe ha) (hdl hb')) h1
-  have hImageAux3 : ∀ i : Fin d, ∀ x ∈ (𝒳 i ⊔ relationSpace p K (m + 1) k (rel p K (m + 1) (den i) (num i))) * weightAtMost p _ K 1 k,
+    exact Submodule.mul_le.2 (fun _ ha _ hb' => Submodule.mul_mem_mul ((hb i).2.2.2 k hKLeK ha) (hdl hb')) h1
+  have hSupMem : ∀ i : Fin d, ∀ x ∈ (𝒳 i ⊔ relationSpace p K (m + 1) k (rel p K (m + 1) (den i) (num i))) * weightAtMost p _ K 1 k,
       pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i)) x ∈
         ((𝒳 i).map (pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))).toLinearMap ⊔
           relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon)) * weightAtMost p _ K 1 k := by
@@ -289,27 +289,27 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
         (pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))).toLinearMap ≤ weightAtMost p _ K 1 k := by
       rintro _ ⟨y, hy, rfl⟩
       exact (pf i).1 1 k y hy
-    exact Submodule.mul_le.2 (fun _ ha _ hb' => Submodule.mul_mem_mul (sup_le_sup le_rfl ((hb i).2.2.2 k hKLe) ha) (hdl hb')) h1
+    exact Submodule.mul_le.2 (fun _ ha _ hb' => Submodule.mul_mem_mul (sup_le_sup le_rfl ((hb i).2.2.2 k hKLeK) ha) (hdl hb')) h1
   have hDenEq : ∀ i : Fin d, copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i =
       wittFrobeniusSubstitution p _ K (rename (fun l => ((.inl (.inl l) : AuxiliaryRelationVar α β μ), i)) (map (frobeniusConstantCoeff5 K m) (den i))) := by
     intro i
     rw [← frobeniusCoeff_eval2_wittVariables, copyDenominatorFrobenius, Nat.add_sub_cancel]
     rfl
-  have hPullLeft : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
+  have hPull2 : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
       (denominatorFrobeniusPower p K (m + 1) (β := β) (den i)) = copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i := by
     intro i
     rw [denominatorFrobeniusPower_succ, (pf i).2.2.2.1, rename_rename, hDenEq]
     rfl
-  have hPullRight : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
+  have hPull : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
       (leftVariableFrobeniusPower p K (m + 1) (β := β) u) = wittFrobeniusSubstitution p _ K (X ((.inl (.inl u) : AuxiliaryRelationVar α β μ), i)) := by
     intro i
     rw [leftVariableFrobeniusPower_eq, (pf i).2.2.2.1, rename_X]
-  have hermForm_pullback : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
+  have hPull3 : ∀ i : Fin d, pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))
       (wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) (h i))) = copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (h i) i := by
     intro i
     rw [(pf i).2.2.2.1, rename_rename]
     rfl
-  have hFrobeniusX : ∀ l : AuxiliaryRelationVar α β μ × Fin d, wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K (X l) ∈
+  have hXMem : ∀ l : AuxiliaryRelationVar α β μ × Fin d, wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K (X l) ∈
       weightAtMost p _ K 1 1 := fun l => frobeniusLift_X_mem_weightAtMost_self m 1 l zero_le_one
   have hδ : ∀ i : Fin d, copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i ∈ weightAtMost p _ K 1 N := by
     intro i
@@ -330,16 +330,16 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
           weightAtMost p _ K 1 (2 * E * (N + 1) + a + E + k : ℝ) := by
     intro i q hq
     obtain ⟨Q, hQ, rfl⟩ := Submodule.mem_map.1 hq
-    obtain ⟨B, hB, hQRelation⟩ := hLoc11 i Q hQ
-    have hQBound15 := hMapLe3 i _ hQRelation
-    rw [map_mul, map_pow, map_sub, map_mul, map_pow, hPullLeft, hPullRight] at hQBound15
+    obtain ⟨B, hB, hQB⟩ := hLoc11 i Q hQ
+    have hEq := hRelMem i _ hQB
+    rw [map_mul, map_pow, map_sub, map_mul, map_pow, hPull2, hPull] at hEq
     have hq' := (pf i).1 1 k Q (hQMem20 i hQ)
     have hB' := (pf i).1 1 k B hB
     have hg : auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ∈ weightAtMost p _ K 1 (N + 1 : ℝ) :=
-      weight_at_most_mono9 (by linarith) (hFrobeniusX _)
-    have hZLtDelta : auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 0 i * copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i ∈
-        weightAtMost p _ K 1 (N + 1 : ℝ) := weight_at_most_mono9 (le_of_eq (by ring)) (mul_mem_weightAtMost (hFrobeniusX _) (hδ i))
-    have h1 := pow_sub_pow_mem_mul_weightAtMost (by linarith) hg hZLtDelta (hb i).1 E
+      weight_at_most_mono9 (by linarith) (hXMem _)
+    have hProdMem : auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 0 i * copyDenominatorFrobenius (β := β) (μ := μ) p K (m + 1) den i ∈
+        weightAtMost p _ K 1 (N + 1 : ℝ) := weight_at_most_mono9 (le_of_eq (by ring)) (mul_mem_weightAtMost (hXMem _) (hδ i))
+    have h1 := pow_sub_pow_mem_mul_weightAtMost (by linarith) hg hProdMem (hb i).1 E
     have hU := (hb i).2.1
     have e1 : auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E *
           pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i)) Q =
@@ -367,9 +367,9 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) hB')) (mem_mul_weightAtMost_mono le_sup_right le_rfl ?_)
     refine add_mem (add_mem (add_mem ?_ ?_) ?_) ?_
     · exact mem_mul_weightAtMost_mono le_rfl (by linarith) (mul_mem_submodule_mul_weight_at_most6 h1 hq')
-    · exact mem_mul_weightAtMost_mono le_rfl (by linarith) (mul_mem_submodule_mul_weight_at_most6 hQBound15 (pow_mem_weight_le (hFrobeniusX _) E))
+    · exact mem_mul_weightAtMost_mono le_rfl (by linarith) (mul_mem_submodule_mul_weight_at_most6 hEq (pow_mem_weight_le (hXMem _) E))
     · exact mem_mul_weightAtMost_mono le_rfl (by linarith)
-        (mul_mem_submodule_mul_weight_at_most6 (neg_mem h1) (mul_mem_weightAtMost (pow_mem_weight_le (hFrobeniusX _) a) hB'))
+        (mul_mem_submodule_mul_weight_at_most6 (neg_mem h1) (mul_mem_weightAtMost (pow_mem_weight_le (hXMem _) a) hB'))
     · exact mem_mul_weightAtMost_mono le_rfl (by linarith)
         (mul_mem_submodule_mul_weight_at_most6 (mem_mul_weightAtMost_of_mem3 le_rfl (neg_mem hU)) hB')
   have hDataZ : ∀ q : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d), (∀ i, q i ∈ (𝒳 i).map
@@ -377,24 +377,24 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
       ∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i ∈
         scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G 1 := by
     intro q hq
-    have hFilter : ∀ i, q i ∈ weightAtMost p _ K 1 k := fun i => by
+    have hQWeight : ∀ i, q i ∈ weightAtMost p _ K 1 k := fun i => by
       obtain ⟨Q, hQ, hQq⟩ := Submodule.mem_map.1 (hq i)
       rw [← hQq]
       exact (pf i).1 1 k Q (hQMem20 i hQ)
-    have hQParamEq : ∀ i, q i ∈ weightAtMost p _ K (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) γ' := fun i => by
+    have hQWeightTau : ∀ i, q i ∈ weightAtMost p _ K (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) γ' := fun i => by
       obtain ⟨Q, hQ, hQq⟩ := Submodule.mem_map.1 (hq i)
       rw [← hQq]
       exact (pf i).1 _ γ' Q (hActionMem i hQ)
     have h1 : ∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i ∈ weightAtMost p _ K 1 k' := by
       have := prod_mem_weightAtMost Finset.univ (fun i => auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i)
-        (fun _ => (E * 1 + k : ℝ)) fun i _ => mul_mem_weightAtMost (pow_mem_weight_le (hFrobeniusX _) E) (hFilter i)
+        (fun _ => (E * 1 + k : ℝ)) fun i _ => mul_mem_weightAtMost (pow_mem_weight_le (hXMem _) E) (hQWeight i)
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
       exact weight_at_most_mono9 (by linarith [hbound (E * 1 + k) (by linarith)]) this
     have h2 : ∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i ∈
         weightAtMost p _ K (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) (γ 0) := by
       have := prod_mem_weightAtMost Finset.univ (fun i => auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i)
         (fun _ => (E * τ (.inr (.inl 1)) + γ' : ℝ)) fun i _ => mul_mem_weightAtMost (pow_mem_weight_le (frobeniusLift_X_mem_weightAtMost_self m
-          (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) ((.inr (.inl 1) : AuxiliaryRelationVar α β μ), i) (hτ _).1) E) (hQParamEq i)
+          (fun l : AuxiliaryRelationVar α β μ × Fin d => τ l.1) ((.inr (.inl 1) : AuxiliaryRelationVar α β μ), i) (hτ _).1) E) (hQWeightTau i)
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
       refine weight_at_most_mono9 ?_ this
       linarith [hGammaBound22, show (d : ℝ) * (E * τ (.inr (.inl 1)) + γ') = d * (γ' + E * τ (.inr (.inl 1))) by ring]
@@ -411,16 +411,16 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
       (Submodule.span K {∏ i, auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 2 i}) (fun _ => 1)
       (fun i => auxVariableFrobenius (β := β) (μ := μ) p K (m + 1) 1 i ^ E * q i)
       (c := 2 * E * (N + 1) + a + E + k) (c₁ := E + k + 1) (c₂ := 0) (by linarith) (by linarith) le_rfl
-      (fun i => (Submodule.span_singleton_le_iff_mem _ _).2 (weight_at_most_mono9 (by linarith) (hFrobeniusX _)))
+      (fun i => (Submodule.span_singleton_le_iff_mem _ _).2 (weight_at_most_mono9 (by linarith) (hXMem _)))
       (fun _ => one_mem_weight_at_most7 le_rfl) hZ' (fun i => hcong i (q i) (hq i))
-      (fun i => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hFrobeniusX _) E) (hFilter i)))
+      (fun i => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hXMem _) E) (hQWeight i)))
     simp only [one_mul, Fintype.card_fin] at h3
     refine Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩,
       (Submodule.mem_iInf _).2 fun _ => ?_⟩)
     simp only [stageFactor, ite_true, pow_one]
     exact mem_mul_weightAtMost_mono le_sup_left
       (by linarith [hbound (2 * E * (N + 1) + a + E + k + (E + k + 1) + 0) (by linarith)]) h3
-  have hTransform6 := prod_mem_sup_mul_weightAtMost2
+  have hMapBound := prod_mem_sup_mul_weightAtMost2
     (fun i => (𝒳 i).map (pull p K (m + 1) (fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i))).toLinearMap)
     (relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon))
     (scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G 1)
@@ -431,10 +431,10 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
     (fun i => by
       rintro _ ⟨Q, hQ, rfl⟩
       exact weight_at_most_mono9 (by linarith) ((pf i).1 1 k Q (hQMem20 i hQ)))
-    (fun i => weight_at_most_mono9 (le_of_eq (mul_one _)) (pow_mem_weight_le (hFrobeniusX _) E)) hDataZ
+    (fun i => weight_at_most_mono9 (le_of_eq (mul_one _)) (pow_mem_weight_le (hXMem _) E)) hDataZ
     (fun i => by
-      have := hImageAux3 i _ (hImage8 i)
-      rwa [map_mul, map_pow, map_pow, hPullLeft, hermForm_pullback] at this)
+      have := hSupMem i _ (hImage8 i)
+      rwa [map_mul, map_pow, map_pow, hPull2, hPull3] at this)
     (fun i => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hδ i) E) (pow_mem_weight_le (hf i) a')))
   refine ⟨h, fun i => ⟨hHMem7 i, hhom i⟩, ?_⟩
   have heq : denominatorProductPower (β := β) (μ := μ) p K (m + 1) den E *
@@ -444,8 +444,8 @@ theorem initial_stage_from_basic_relations_holds : InitialStageFromBasicRelation
     rw [denominatorProductPower, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by ring
   rw [heq]
-  rw [Fintype.card_fin] at hTransform6
-  refine mem_mul_weightAtMost_mono le_rfl ?_ hTransform6
+  rw [Fintype.card_fin] at hMapBound
+  refine mem_mul_weightAtMost_mono le_rfl ?_ hMapBound
   push_cast
   linarith [hbound (k + (E * N + a' * κ + k) + E) (by linarith)]
 

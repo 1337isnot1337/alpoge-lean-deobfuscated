@@ -27,8 +27,8 @@ theorem computable_curve_model_height_bound (c : GrowthAmplificationComputable) 
 theorem curve_counts_of_seven_jumps {G : ℕ → ℕ} (h : Good G) (frames : DegreeBoundStatement G G) (fibre : FibreBoundsUnderOneLift) :
     Curves2.UniformPointCountBound (jump2^[7] G) ∧ Curves2.UniformAffineZeroCountBound (jump2^[7] G) := by
   have j₁ : IteratedLift 1 G (jump2^[1] G) := iterated_lift_between_jumps h 0 1 0
-  have hLiftFive : IteratedLift 5 (jump2^[1] G) (jump2^[7] G) := iterated_lift_between_jumps h 1 5 1
-  exact (Curves2.quantitative_bounds_of_pipeline _ _ hLiftFive).2 ((fibre _ _ j₁).2 frames)
+  have hLiftOneSeven : IteratedLift 5 (jump2^[1] G) (jump2^[7] G) := iterated_lift_between_jumps h 1 5 1
+  exact (Curves2.quantitative_bounds_of_pipeline _ _ hLiftOneSeven).2 ((fibre _ _ j₁).2 frames)
 
 theorem computable_uniform_curve_counts (c : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift) :
     Computable sevenJumpCountBound ∧ Curves2.UniformPointCountBound sevenJumpCountBound ∧ Curves2.UniformAffineZeroCountBound sevenJumpCountBound := by
@@ -42,10 +42,10 @@ theorem computable_height_and_integral_bounds (c : GrowthAmplificationComputable
   computable_six_jump_bounds c e fibre Curves2.quantitative_bounds_of_pipeline integral
 
 theorem computable_counting_corollaries (c : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift)
-    (integral : Integral.QuantitativeIntegralAndThueBounds) (partialFixed : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) : Computable sevenJumpCountBound ∧
+    (integral : Integral.QuantitativeIntegralAndThueBounds) (auxBounds : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) : Computable sevenJumpCountBound ∧
       Curves2.UniformPointCountBound sevenJumpCountBound ∧ Curves2.UniformAffineZeroCountBound sevenJumpCountBound ∧
       Integral.integralPointBoundWith sevenJumpCountBound ∧ Integral.numberFieldThueBoundWith sevenJumpCountBound ∧
       ConjugateSquareBounds.RationalDistanceStructureAt (sevenJumpCountBound 0) ∧ ConjugateSquareBounds.GeneralPositionBoundAt (sevenJumpCountBound 0) :=
-  computable_seven_jump_bounds c e fibre Curves2.quantitative_bounds_of_pipeline integral partialFixed
+  computable_seven_jump_bounds c e fibre Curves2.quantitative_bounds_of_pipeline integral auxBounds
 
 end ArithmeticResults.CountingAndHeightBounds

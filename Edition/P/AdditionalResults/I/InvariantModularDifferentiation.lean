@@ -59,9 +59,9 @@ theorem integral_eisenstein_quotient_series (hp : 0 < p) : ∃ c : ℕ → ℤ, 
   refine ⟨fun n => PowerSeries.coeff n (a * b * d), ?_, fun τ => by
     simpa only [PowerSeries.coeff_map, eq_intCast, zero_add, bp2] using this τ⟩
   have h4 := UpperHalfPlane.mdifferentiable_iff.1 E₄.holo'
-  have h6 := UpperHalfPlane.mdifferentiable_iff.1 E₆.holo'
-  refine UpperHalfPlane.mdifferentiable_iff.2 ((h4.mul h6).mul (DifferentiableOn.inv
-    ((((h4.pow 3).sub (h6.pow 2)).div_const 1728).congr fun z _ => ?_) fun z _ => discriminant_ne_zero _))
+  have hDiff := UpperHalfPlane.mdifferentiable_iff.1 E₆.holo'
+  refine UpperHalfPlane.mdifferentiable_iff.2 ((h4.mul hDiff).mul (DifferentiableOn.inv
+    ((((h4.pow 3).sub (hDiff.pow 2)).div_const 1728).congr fun z _ => ?_) fun z _ => discriminant_ne_zero _))
   exact discriminant_eq_E₄_cube_sub_E₆_sq _
 
 theorem mdiff_eisenstein_quotient : MDiff bp2 := (integral_eisenstein_quotient_series one_pos).elim fun _ h => h.1
@@ -110,10 +110,10 @@ theorem scaled_deriv_fourier_expansion (hp : 0 < p) {b : ℕ → ℂ} (hb : HasS
       have hw' : τ.im / 2 < w.im := hw
       gcongr _ * Real.exp (?_ / _) ^ k
       nlinarith [Real.pi_pos]) (z := τ) (half_lt_self τ.im_pos)
-  have hRealization : (fun w => ∑' k, b k * qParam p w ^ k) =ᶠ[𝓝 (τ : ℂ)] fun w => qParam p w ^ A * F w := by
+  have hSeriesEq : (fun w => ∑' k, b k * qParam p w ^ k) =ᶠ[𝓝 (τ : ℂ)] fun w => qParam p w ^ A * F w := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
     simpa only [hf, ofComplex_apply_of_im_pos hz] using (hb.2 ⟨z, hz⟩).tsum_eq
-  rw [hRealization.deriv_eq, ((hq A τ).fun_mul (analyticAt_of_mdiff hb.1 τ).differentiableAt.hasDerivAt).deriv] at h1
+  rw [hSeriesEq.deriv_eq, ((hq A τ).fun_mul (analyticAt_of_mdiff hb.1 τ).differentiableAt.hasDerivAt).deriv] at h1
   simp only [((hq _ (τ : ℂ)).const_mul _).deriv] at h1
   have hπ := Complex.two_pi_I_ne_zero
   generalize 2 * π * Complex.I = w at *
@@ -237,34 +237,34 @@ theorem log_leading_coefficient_le (hp : 0 < p) (h : MDiff f) (fd : τ ∈ Modul
     (K0 : 0 ≤ K) (s : ∀ t, log ‖f t‖ ≤ K * (log⁺ ‖modularJ t‖ + l)) :
     log ‖ξ‖ ≤ μ * (log p + 10 ^ 5 + log⁺ ‖modularJ τ‖) + K * (log⁺ ‖modularJ τ‖ + 110000 + l) := by
   obtain ⟨G, a, b, c, d, d'⟩ := factorization_and_derivs_of_order p h o
-  have hAtZero3 : ∀ n : ℕ, (n.factorial : ℂ) ≠ 0 := fun n => by exact_mod_cast n.factorial_ne_zero
+  have hFactNe : ∀ n : ℕ, (n.factorial : ℂ) ≠ 0 := fun n => by exact_mod_cast n.factorial_ne_zero
   have n := left_ne_zero_of_mul (modular_deriv_factor_mul_deriv_j p τ ▸ mul_ne_zero (by simpa using hp.ne') j)
-  obtain rfl : μ = μ' := le_antisymm (not_lt.1 fun l => mul_ne_zero (hAtZero3 _) (mul_ne_zero (pow_ne_zero _ n) b)
-    (d.symm.trans (z _ l))) (not_lt.1 fun l => mul_ne_zero (hAtZero3 _) hXi2 (e.symm.trans (d' _ l)))
-  obtain rfl := mul_left_cancel₀ (hAtZero3 _) (e.symm.trans d)
+  obtain rfl : μ = μ' := le_antisymm (not_lt.1 fun l => mul_ne_zero (hFactNe _) (mul_ne_zero (pow_ne_zero _ n) b)
+    (d.symm.trans (z _ l))) (not_lt.1 fun l => mul_ne_zero (hFactNe _) hXi2 (e.symm.trans (d' _ l)))
+  obtain rfl := mul_left_cancel₀ (hFactNe _) (e.symm.trans d)
   have pi := pi_lt_four
   have pi' := pi_gt_three
   have i : 3 / 4 ≤ τ.im := by
     have := ModularGroup.three_le_four_mul_im_sq_of_mem_fd fd
     nlinarith [τ.im_pos]
-  have symbolOrMinorSize := (abs_le.1 (j_invariant_core_facts.2.2.1 τ fd)).1
-  have shiftedVertexProduct : ∀ w ∈ Metric.closedBall (τ : ℂ) (1 / 4), 1 / 2 ≤ w.im ∧ w.im ≤ τ.im + 1 / 4 := fun w hw => by
+  have hReLe := (abs_le.1 (j_invariant_core_facts.2.2.1 τ fd)).1
+  have hImBall : ∀ w ∈ Metric.closedBall (τ : ℂ) (1 / 4), 1 / 2 ≤ w.im ∧ w.im ≤ τ.im + 1 / 4 := fun w hw => by
     have := abs_le.1 ((Complex.abs_im_le_norm (w - τ)).trans (mem_closedBall_iff_norm.1 hw))
     rw [Complex.sub_im, coe_im] at this
     constructor <;> linarith
   have c1 := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (f := fun z => f (ofComplex z))
     (c := τ) (R := 1 / 4) (C := exp (K * (log⁺ ‖modularJ τ‖ + 110000 + l))) μ (by norm_num)
     (DifferentiableOn.diffContOnCl_ball (UpperHalfPlane.mdifferentiable_iff.1 h) fun w hw =>
-      lt_of_lt_of_le (by norm_num) (shiftedVertexProduct w hw).1) fun w hw => by
-      obtain ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩ := shiftedVertexProduct w (Metric.sphere_subset_closedBall hw)
+      lt_of_lt_of_le (by norm_num) (hImBall w hw).1) fun w hw => by
+      obtain ⟨hImLower, hImUpper⟩ := hImBall w (Metric.sphere_subset_closedBall hw)
       rw [ofComplex_apply_of_im_pos (show 0 < w.im by linarith)]
       generalize hWitness : (⟨w, _⟩ : ℍ) = v
-      rw [show w.im = v.im by rw [← hWitness]; rfl] at hWidthBound two_mul_dist_le_of_geodesics
+      rw [show w.im = v.im by rw [← hWitness]; rfl] at hImLower hImUpper
       refine (le_exp_log _).trans (exp_le_exp.2 ((s v).trans ?_))
       gcongr
       have : ‖modularJ v‖ ≤ exp (108000 + 2 * π * v.im) := by
         rw [modularJ, div_eq_mul_inv, norm_mul, norm_pow, exp_add]
-        refine (mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (norm_e_four_le_thirty v hWidthBound) 3) (norm_inv_discriminant_le v hWidthBound) (norm_nonneg _)
+        refine (mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (norm_e_four_le_thirty v hImLower) 3) (norm_inv_discriminant_le v hImLower) (norm_nonneg _)
           (by norm_num)).trans ?_
         rw [← mul_assoc]
         gcongr
@@ -276,13 +276,13 @@ theorem log_leading_coefficient_le (hp : 0 < p) (h : MDiff f) (fd : τ ∈ Modul
     (fun ν => by simp [iteratedDeriv_succ]) a (by simpa using c)).1, one_pow, one_mul, norm_mul,
     Complex.norm_natCast, mul_div_assoc, mul_le_mul_iff_right₀ (by positivity), one_div, inv_pow,
     div_inv_eq_mul] at c1
-  have hSix2 : ‖E₆ τ‖ ≤ 200 := by
+  have hE6Le : ‖E₆ τ‖ ≤ 200 := by
     have a1 : E₆ τ ^ 2 = E₄ τ ^ 3 - 1728 * discriminant τ := by
       rw [discriminant_eq_E₄_cube_sub_E₆_sq]; ring
     have a2 := norm_sub_le (E₄ τ ^ 3) (1728 * discriminant τ)
     have a3 := pow_le_pow_left₀ (norm_nonneg _) (norm_e_four_le_thirty τ (by linarith)) 3
-    have hMulLeftLe := discriminant_norm_le_four_mul_exp τ (by linarith)
-    have hMulRightLe : exp (-2 * π * τ.im) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+    have hBound := discriminant_norm_le_four_mul_exp τ (by linarith)
+    have hExpLe : exp (-2 * π * τ.im) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
     rw [← a1, norm_pow, norm_pow, norm_mul, Complex.norm_ofNat] at a2
     nlinarith
   have c2 : ‖derivScale p τ‖ * 4 ≤ exp (log p + 10 ^ 5 + log⁺ ‖modularJ τ‖) := by
@@ -315,10 +315,10 @@ theorem nonCM_of_compatible {X : EntrywiseBound} {τ' : ℍ} (c : WithoutComplex
     simp only [Matrix.mul_assoc, mul_adjugate, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
       Matrix.mul_one] at this
     rw [this, smul_comm]
-  have e3 := smul_right_injective _ h.1.ne' e2
-  have a := fun i j => congrFun (congrFun e3 i) j
+  have hSmulEq := smul_right_injective _ h.1.ne' e2
+  have a := fun i j => congrFun (congrFun hSmulEq i) j
   have a0 := a 0 0
-  refine ⟨Y 0 0, smul_right_injective _ h.1.ne' (e3.trans ?_)⟩
+  refine ⟨Y 0 0, smul_right_injective _ h.1.ne' (hSmulEq.trans ?_)⟩
   simp only [Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at a0
   simp only [smul_smul, a0]
 

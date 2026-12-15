@@ -65,19 +65,19 @@ theorem places_over_finite_set_sum_bound : PlacesOverFiniteSetBound := by
   intro hL k _ _ S
   let R : ℕ+ := ⟨∏ v ∈ S, placeResidueNorm v, Finset.prod_pos fun v _ => placeWeight_pos v⟩
   refine ⟨2 * finrank ℚ k * Real.log ((R : ℕ) : ℝ), fun F _ _ _ T hT => ?_⟩
-  obtain ⟨-, hBounded3, hfin, hsum, -⟩ := hL F
-  have hTermNonneg3 : ∀ w : IndexSet F, 0 ≤ Real.log (w.bound R) := fun w => Real.log_nonneg (hBounded3 w R R).1
-  have hPointwise : ∀ w ∈ T, w.logNorm2 ≤ Real.log (w.bound R) := by
+  obtain ⟨-, hBoundProp, hfin, hsum, -⟩ := hL F
+  have hLogBoundNonneg : ∀ w : IndexSet F, 0 ≤ Real.log (w.bound R) := fun w => Real.log_nonneg (hBoundProp w R R).1
+  have hLeLogBound : ∀ w ∈ T, w.logNorm2 ≤ Real.log (w.bound R) := by
     intro w hw
     cases w with
-    | inl w => exact hTermNonneg3 _
+    | inl w => exact hLogBoundNonneg _
     | inr w =>
-      refine (hBounded3 _ R R).2.2.2 ?_
-      obtain ⟨v, hMem, hWitness⟩ := hT _ hw
+      refine (hBoundProp _ R R).2.2.2 ?_
+      obtain ⟨v, hvMem, hWitness⟩ := hT _ hw
       cases v with
       | inl v => exact absurd hWitness (finite_not_lies_over_infinite w v)
       | inr v =>
-        have hlt := (hWitness _).mpr (norm_prod_placeWeight_lt_one S v hMem)
+        have hlt := (hWitness _).mpr (norm_prod_placeWeight_lt_one S v hvMem)
         rw [map_natCast] at hlt
         exact max_inv_ne_one_of_lt_one hlt
   have hR : ((R : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.mpr R.ne_zero
@@ -87,9 +87,9 @@ theorem places_over_finite_set_sum_bound : PlacesOverFiniteSetBound := by
     intro h1
     apply hw
     simp [IndexSet.bound, h1]
-  calc ∑ w ∈ T, w.logNorm2 ≤ ∑ w ∈ T, Real.log (w.bound R) := Finset.sum_le_sum hPointwise
+  calc ∑ w ∈ T, w.logNorm2 ≤ ∑ w ∈ T, Real.log (w.bound R) := Finset.sum_le_sum hLeLogBound
     _ ≤ ∑ w ∈ (hfin _ hR).1.toFinset ∪ T, Real.log (w.bound R) :=
-        Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_right fun w _ _ => hTermNonneg3 w
+        Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_right fun w _ _ => hLogBoundNonneg w
     _ = ∑ᶠ w : IndexSet F, Real.log (w.bound R) := (finsum_eq_sum_of_support_subset _ hsupp).symm
     _ = 2 * finrank ℚ k * Real.log ((R : ℕ) : ℝ) * finrank k F := by
         rw [hsum, ← Module.finrank_mul_finrank ℚ k F]

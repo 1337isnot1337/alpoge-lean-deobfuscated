@@ -111,7 +111,7 @@ theorem exists_common_small_values_of_small {f : Φ} (hf : f ≠ 0) (Z : Finset 
   classical
   obtain ⟨N, hN⟩ := Finite.exists_le fun z : Z => (z.1.ord2 f).toNat
   have key : ∀ ch : Z → κ, EventuallyAwayFromFinitePlaces σ t fun K _ n w => w (σ.valInSubfield K n f) < 1 → ∃ z, w (σ.valInSubfield K n (γ z (ch z))) < 1 := fun ch => by
-    have hb : IsIntegral (Algebra.adjoin Qbar {t}) ((∏ z, γ z (ch z)) ^ N * f⁻¹) := (integral_iff_integralAt ht _).2 fun v hWitness => by
+    have hb : IsIntegral (Algebra.adjoin Qbar {t}) ((∏ z, γ z (ch z)) ^ N * f⁻¹) := (is_integral_iff_mem_all_valuation_rings ht _).2 fun v hWitness => by
       have h2 := v.ordGe_ord_self f⁻¹
       rw [IndexSet.order_inv2] at h2
       by_cases hvMem13 : v ∈ Z
@@ -151,7 +151,7 @@ theorem exists_place_with_order_bounds {f : Φ} (hf : f ≠ 0) (Z : Finset (Inde
   have hτ : ∀ z : Z, ∃ τ, IsIntegral (Algebra.adjoin Qbar {t}) τ ∧ z.1.OrderGE τ 1 ∧ ¬ z.1.OrderGE τ 2 := fun z => by
     have h1 : z.1.OrderGE z.1.exists_uniform_multiplier_of_lifts 1 := (z.1.ordGe_iff_le_ord z.1.uniformizer_ne_zero3).2 z.1.ord_uniformizer.ge
     obtain ⟨b, s, hb, hs, hs1, e⟩ := z.1.exists_integral_fraction_of_regular ht (hZDom _ z.2) (h1.mono zero_le_one)
-    refine ⟨b, hb, e ▸ h1.mul ((integral_iff_integralAt ht s).1 hs _ (hZDom _ z.2)), fun h => ?_⟩
+    refine ⟨b, hb, e ▸ h1.mul ((is_integral_iff_mem_all_valuation_rings ht s).1 hs _ (hZDom _ z.2)), fun h => ?_⟩
     have h2 := h.sub2 (h1.mul hs1)
     rw [← e, ← mul_sub, sub_sub_cancel, mul_one, z.1.ordGe_iff_le_ord z.1.uniformizer_ne_zero3, z.1.ord_uniformizer] at h2
     omega
@@ -174,7 +174,7 @@ theorem exists_place_with_order_bounds {f : Φ} (hf : f ≠ 0) (Z : Finset (Inde
     (eventually_at_places_forall_finite fun z => eventually_at_places_forall_finite fun g : G => aeval_eq_of_int_polynomial_relation ![g.1, s z g - 1, b z g, τ z] (X 0 * (X 1 + 1))
       (X 2 * X 3 ^ (z.1.ord2 g).toNat) (by simpa using e z g)))).mono fun K _ n w h hlt => ?_
   · rintro z (_ | g) v hWitness
-    exacts [(integral_iff_integralAt ht _).1 (hTauNonneg z) v hWitness, ((integral_iff_integralAt ht _).1 (hs z g) v hWitness).sub2 v.ordGe_zero_one]
+    exacts [(is_integral_iff_mem_all_valuation_rings ht _).1 (hTauNonneg z) v hWitness, ((is_integral_iff_mem_all_valuation_rings ht _).1 (hs z g) v hWitness).sub2 v.ordGe_zero_one]
   · rintro z (_ | g)
     exacts [hτ1 z, hs1 z g]
   obtain ⟨z, hz⟩ := h.1.1 hlt
@@ -234,7 +234,7 @@ theorem exists_regular_vanishing_with_height_bound : ∃ c : ℝ, ∀ (S : Finse
   have hδ := index_weight_pos_of_transcendental ht
   have hm : ∀ v : IndexSet Qbar Φ, v.OrderGE t 0 → ∀ p : Fin (M * S.card / indexWeight Qbar t + 1) × Fin (indexWeight Qbar t),
       v.OrderGE (t ^ (p.1 : ℕ) * ω p.2) 0 := fun v hWitness p => by
-    simpa using (hWitness.pow p.1).mul ((integral_iff_integralAt ht _).1 (hω p.2) v hWitness)
+    simpa using (hWitness.pow p.1).mul ((is_integral_iff_mem_all_valuation_rings ht _).1 (hω p.2) v hWitness)
   obtain ⟨e, he0, he⟩ := exists_combination_high_order _ S M (fun v hWitness => hm v (hS v hWitness)) (by
     rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, mul_comm _ (indexWeight Qbar t)]
     exact Nat.lt_mul_div_succ _ hδ)
@@ -242,7 +242,7 @@ theorem exists_regular_vanishing_with_height_bound : ∃ c : ℝ, ∀ (S : Finse
     rw [← mul_div_assoc, ← Nat.cast_mul]
     exact Nat.cast_div_le
   generalize M * S.card / indexWeight Qbar t = a at hm e he0 he ha
-  have hNonneg : ∑ p : Fin (a + 1) × Fin (indexWeight Qbar t), e p • (t ^ (p.1 : ℕ) * ω p.2) ≠ 0 := fun h =>
+  have hSumNe : ∑ p : Fin (a + 1) × Fin (indexWeight Qbar t), e p • (t ^ (p.1 : ℕ) * ω p.2) ≠ 0 := fun h =>
     he0 (funext (Fintype.linearIndependent_iff.1 (hli.comp (Prod.map Fin.val id)
       (Fin.val_injective.prodMap Function.injective_id)) e h))
   obtain ⟨A, hA⟩ : ∃ A, A = ∑ p : Fin (a + 1) × Fin (indexWeight Qbar t), e p • (t ^ (p.1 : ℕ) * ω p.2) := ⟨_, rfl⟩
@@ -260,13 +260,13 @@ theorem exists_regular_vanishing_with_height_bound : ∃ c : ℝ, ∀ (S : Finse
   simp only [map_sum, map_mul, map_pow, aeval_X, y, Sum.elim_inl, Sum.elim_inr, Option.elim_none, Option.elim_some,
     ← Algebra.smul_def, ← hA] at h1
   refine ⟨C, ?_⟩
-  filter_upwards [h1, h2, h3, σ.eventually_val_ne_zero (hA ▸ hNonneg : A ≠ 0), eventually_all.2 fun p => eventually_val_in_subfield_algebra_map σ K (e p)]
+  filter_upwards [h1, h2, h3, σ.eventually_val_ne_zero (hA ▸ hSumNe : A ≠ 0), eventually_all.2 fun p => eventually_val_in_subfield_algebra_map σ K (e p)]
     with n e1 e2 hCoeff19 hNotEq2 hRelBound
   refine ⟨fun h => hNotEq2 ((toSubfield_coe_of_mem hCoeff19).symm.trans (congrArg Subtype.val h)), ?_⟩
-  have hSix2 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => e2 j
-  have hSeven := mul_le_mul_of_nonneg_right ha (zero_le_logHeight₁ (σ.valInSubfield K n t))
-  have hProduct4 := hC (σ.valInSubfield K n t) fun j => σ.valInSubfield K n (ω j)
-  rw [← Finset.sum_mul] at hSix2
+  have hSumLe := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => e2 j
+  have hMulLe := mul_le_mul_of_nonneg_right ha (zero_le_logHeight₁ (σ.valInSubfield K n t))
+  have hHeightBound := hC (σ.valInSubfield K n t) fun j => σ.valInSubfield K n (ω j)
+  rw [← Finset.sum_mul] at hSumLe
   simp only [hRelBound] at e1
   rw [e1]
   linarith

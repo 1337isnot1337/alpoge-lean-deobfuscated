@@ -108,18 +108,18 @@ theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedCon
   refine ⟨L, ?_⟩
   let g : LiftedConstraints.FieldInequalityAt T → G.StageDatum T.dep (T.ι → ℤ) :=
     G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T => rescaledVector a.q a.SubmodulesInCoordinateSpan y e v.1
-  have hValid : ∀ x ∈ 𝒲.map (fun x => x.map g), x.everyAtom a.withinBounds := by
+  have hAllMem : ∀ x ∈ 𝒲.map (fun x => x.map g), x.everyAtom a.withinBounds := by
     intro x hx
     obtain ⟨x₀, hx₀, rfl⟩ := List.mem_map.1 hx
     exact LatticeExpression.everyAtom.compose_sum (q := fun i => a.withinBounds (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
       ((hw x₀ hx₀).mono fun i hi => ⟨hadm i.y.1, ⟨hi.1, hi.2.1⟩⟩)
-  have hAtomCount2 : ((𝒲.map fun x => x.map g).map atomCount).sum ≤ K.Q := by
+  have hSumLe : ((𝒲.map fun x => x.map g).map atomCount).sum ≤ K.Q := by
     rw [List.map_map]
     have hf : (atomCount ∘ fun x : LatticeExpression (LiftedConstraints.FieldInequalityAt T) => x.map g) = atomCount := funext fun x => atomCount_map g x
     rw [hf, hQ]
     exact hsum.trans (Nat.mul_le_mul_right _ (by norm_num))
   obtain ⟨P, hPBound, hPrimeBound, hTwoPLe, E', hEPrime, hReductionBound⟩ :=
-    reduction a hN seq V (𝒲.map fun x => x.map g) M hValid hAtomCount2 hM hAbsMLe
+    reduction a hN seq V (𝒲.map fun x => x.map g) M hAllMem hSumLe hM hAbsMLe
   haveI : Fact (P : ℕ).Prime := ⟨P.2⟩
   haveI : NeZero (P : ℕ) := ⟨P.2.ne_zero⟩
   haveI : NeZero ((P : ℕ) ^ T.n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
@@ -179,10 +179,10 @@ theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedCon
 theorem primeFilter_of_frameReduction {S : FrobeniusData d T.n} {b C : ℕ} {J t : ℝ} (pre : FrameReduction S b C J t (100 * m ^ 3))
     (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
     (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) : GoodPrimeFilter T s m Q' J 𝒲 :=
-  have bounds2 : FrameReductionEstimates := slope_one_ingredients.frameReduction2 infinite_depth_scaling_laws
-  have composed_coordinate_bound_le_ack : frameNumericalBounds := slope_one_ingredients.stepTwo infinite_depth_scaling_laws bounds2
-  primeFilter_of_std (frameValueContext S b J t (100 * m ^ 3)) ⟨composed_coordinate_bound_le_ack _ _ _ _ _ _ pre, slope_one_ingredients.stepThree infinite_depth_scaling_laws bounds2 composed_coordinate_bound_le_ack _ _ _ _ _ _ pre,
-    slope_one_ingredients.stepFour infinite_depth_scaling_laws bounds2 composed_coordinate_bound_le_ack _ _ _ _ _ _ pre, slope_one_ingredients.stepFive infinite_depth_scaling_laws bounds2 composed_coordinate_bound_le_ack _ _ _ _ _ _ pre⟩
+  have hIngredient : FrameReductionEstimates := slope_one_ingredients.frameReduction2 infinite_depth_scaling_laws
+  have hLaws : frameNumericalBounds := slope_one_ingredients.stepTwo infinite_depth_scaling_laws hIngredient
+  primeFilter_of_std (frameValueContext S b J t (100 * m ^ 3)) ⟨hLaws _ _ _ _ _ _ pre, slope_one_ingredients.stepThree infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre,
+    slope_one_ingredients.stepFour infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre, slope_one_ingredients.stepFive infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre⟩
     hT rfl tol hw hsum
 
 end ArithmeticCore.PrimeBounds

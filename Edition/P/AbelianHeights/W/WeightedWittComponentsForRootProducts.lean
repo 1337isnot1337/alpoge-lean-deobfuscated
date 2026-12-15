@@ -59,7 +59,7 @@ private theorem aeval_homogenize_of_scaled_vars2 {R : Type} [CommRing R] (n : ι
   refine Finset.sum_congr rfl fun m hm => ?_
   have hle : markedDegree T m ≤ E.support.sup (markedDegree T) := Finset.le_sup hm
   have hsupp : ∀ i ∈ m.support, T i := fun i hi => hT i ((mem_vars_iff_mem_support i).2 ⟨m, hm, hi⟩)
-  have hProdBound : m.prod (fun i k => x i ^ k) =
+  have hProdSplit : m.prod (fun i k => x i ^ k) =
       (∏ i ∈ m.support, y i ^ m i) * x n ^ markedDegree T m := by
     rw [Finsupp.prod, markedDegree, Finsupp.sum, ← Finset.prod_pow_eq_pow_sum,
       ← Finset.prod_mul_distrib]
@@ -67,11 +67,11 @@ private theorem aeval_homogenize_of_scaled_vars2 {R : Type} [CommRing R] (n : ι
     simp only [hsupp i hi, ite_true]
     rw [hxy i (hsupp i hi), mul_pow]
   rw [aeval_monomial, Finsupp.prod_add_index' (by simp) (by intros; rw [pow_add]),
-    Finsupp.prod_single_index (by simp), hProdBound]
-  have hPowBound8 : x n ^ (E.support.sup (markedDegree T)) = x n ^ markedDegree T m *
+    Finsupp.prod_single_index (by simp), hProdSplit]
+  have hPowSplit : x n ^ (E.support.sup (markedDegree T)) = x n ^ markedDegree T m *
       x n ^ (E.support.sup (markedDegree T) - markedDegree T m) := by
     rw [← pow_add, Nat.add_sub_cancel' hle]
-  rw [hPowBound8]
+  rw [hPowSplit]
   simp only [algebraMap_int_eq, eq_intCast]
   ring
 
@@ -147,10 +147,10 @@ private theorem remainder_coeff_mem_chart_supported {c : Bool} {h : Polynomial (
     reducedCoords2 c h k ∈ MvPolynomial.supported ℤ {t : AtlasAssembly 𝒞 d₀ d' | isCopyCoord c t} := by
   have hm := root_poly_mem_chart_lifts (𝒞 := 𝒞) (d₀ := d₀) (d' := d') c
   rw [chartPolynomialLifts, ← Polynomial.lifts_iff_liftsRing] at hh hm
-  obtain ⟨q', hq', -, hMon⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hm (extMinpoly_monic c)
+  obtain ⟨q', hq', -, hMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hm (extMinpoly_monic c)
   obtain ⟨h', rfl⟩ := (Polynomial.mem_lifts _).1 hh
   unfold reducedCoords2 remCoeffs
-  rw [← hq', ← Polynomial.map_modByMonic _ hMon, Polynomial.coeff_map]
+  rw [← hq', ← Polynomial.map_modByMonic _ hMonic, Polynomial.coeff_map]
   exact ((h' %ₘ q').coeff k).2
 
 private theorem equation_vars_in_chart (g : ℕ) (c : Bool) (i : CopyEquationIndex 𝒞 d') :
@@ -198,8 +198,7 @@ private theorem homogenize_eq_chart_homogenize {c : Bool} (E : CoordPoly 𝒞 d�
 end CombinedProof
 
 def RepresentsChartRootProduct (p : ℕ) [Fact p.Prime] (g a b a' : ℕ) (a₀ : 𝒞.θ) (c : Bool)
-    (P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth) (R : CoordPolynomial
-        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) :
+    (P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) :
     Prop :=
   ∀ (S : Type) [Field S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S)
     (ρ : Fin d' → WittVector p S),
@@ -371,8 +370,7 @@ private def wittScalingPolynomial {S : Type} [CommRing S] [Algebra (PrimeCoordin
 
 private theorem ev_scale_eq_scaling_poly_eval {S : Type} [CommRing S] [CharP S p]
     [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
-    (c : Bool) (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial
-        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d'))
+    (c : Bool) (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d'))
     (hWitness : ∀ v ∈ R.vars, InComponent c v.1.1) (l : S) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (scaleChartWittFamily c l x) R = (wittScalingPolynomial x R).eval l := by
   conv_lhs => rw [R.as_sum]
@@ -394,8 +392,7 @@ private theorem ev_scale_eq_scaling_poly_eval {S : Type} [CommRing S] [CharP S p
   ring
 
 private theorem scaling_poly_coeff_eq_ev_component {S : Type} [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
-    (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
-        (constantDepthTwo 𝒞 d₀ d')) (n : ℕ) :
+    (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) (n : ℕ) :
     (wittScalingPolynomial x R).coeff n =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ x (weightedHomogeneousComponent (wittCoordinateWeight2 𝒞 d₀ d' p) n R) := by
   classical
@@ -440,8 +437,7 @@ private theorem chart_equations_of_homogenized {p : ℕ} [Fact p.Prime] {S : Typ
   exact (hunit.pow _).mul_right_eq_zero.1 h1
 
 theorem exists_weighted_root_product_component {p : ℕ} [Fact p.Prime] {g a b a' : ℕ} {a₀ : 𝒞.θ} {c : Bool}
-    {P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth} {R : CoordPolynomial
-        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')}
+    {P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth} {R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')}
     (hR : RepresentsChartRootProduct p g a b a' a₀ c P R) (hWitness : ∀ v ∈ R.vars, InComponent c v.1.1) :
     ∃ R', IsNormLiftPoly (d₀ := d₀) (d' := d') p g a b a' a₀ c P R' := by
   classical
@@ -464,11 +460,11 @@ theorem exists_weighted_root_product_component {p : ℕ} [Fact p.Prime] {g a b a
     split_ifs at hm
     · exact hm
     · exact absurd rfl hm
-  · intro S _ _ x ρ hClosed4 hu hsplit
+  · intro S _ _ x ρ hRho hu hsplit
     have : CharP S p :=
       charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
     have : Infinite S := Infinite.of_injective _ (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective
-    have hwAux7 := chart_equations_of_homogenized g c x hClosed4 hu
+    have hBound := chart_equations_of_homogenized g c x hRho hu
     set T := ((x (den c)).coeff 0) ^ (p * a') * ∏ σ, rootContribution g a b a₀ c P x (ρ σ) with hT
     have hValEq14 : ∀ l : S, l ≠ 0 → (wittScalingPolynomial x R).eval l = l ^ (p * a') * T := by
       intro l hl
@@ -481,7 +477,7 @@ theorem exists_weighted_root_product_component {p : ℕ} [Fact p.Prime] {g a b a
       · simp only [root_factor_scale_chart g a b a₀ c P hlu x, hT, hden]
         ring
       · intro i
-        rw [← hwAux7 i]
+        rw [← hBound i]
         simp only [evalAtPoint3]
         exact eval₂Hom_congr' rfl (fun t ht _ => normalized_var_scale_chart c hlu x t
           (chart_var_ne_den (equation_vars_in_chart g c i t ht))) rfl

@@ -88,11 +88,11 @@ private theorem exists_relation_of_indep_left {β α S K : Type} [CommRing S] [C
     · intro r
       simp
     · rintro (b | a) <;> simp
-  have hZeroTerm : map (aeval u).toRingHom Q = 0 := by
+  have hMapZero : map (aeval u).toRingHom Q = 0 := by
     refine (injective_iff_map_eq_zero (aeval (R := S) v)).1 hWitness _ ?_
     simpa [hQ] using (congrArg (· P) hcomp).trans h0
   have hm0 : aeval u (Q.coeff m) = 0 := by
-    simpa [MvPolynomial.coeff_map] using congrArg (fun q => q.coeff m) hZeroTerm
+    simpa [MvPolynomial.coeff_map] using congrArg (fun q => q.coeff m) hMapZero
   rw [aeval_algebraMap_apply]
   simpa using congrArg (algebraMap S K) hm0
 
@@ -115,31 +115,31 @@ private theorem exists_indep_superset_algebraic {ω A : Type} [Finite ω] [Field
   omega
 
 theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
-  intro G G' hGG' hMAux8 hC E g ι _ z hz hOneLe
+  intro G G' hGG' hGMono hC E g ι _ z hz hZIndep
   classical
   have hG := hGG'.1
-  obtain ⟨S, -, hAlgIndependent, hAlgebraic16⟩ := exists_indep_superset_algebraic z (s₀ := ∅)
+  obtain ⟨S, -, hSIndep, hSAlg2⟩ := exists_indep_superset_algebraic z (s₀ := ∅)
     (by rw [Finset.coe_empty]; exact algebraicIndependent_empty_type)
   obtain ⟨i₀, hi₀⟩ : ∃ i₀, i₀ ∉ S := by
     by_contra! h
     have hS : (S : Set ι) = Set.univ := Set.eq_univ_of_forall fun i => Finset.mem_coe.2 (h i)
-    exact hOneLe (AlgebraicIndepOn.univ.1 (hS ▸ hAlgIndependent))
+    exact hZIndep (AlgebraicIndepOn.univ.1 (hS ▸ hSIndep))
   set u : ι ⊕ E.τ → E.K := Sum.elim z E.y
   have hS' : AlgebraicIndepOn ℚ u ((S.map .inl : Finset (ι ⊕ E.τ)) : Set (ι ⊕ E.τ)) := by
     rw [Finset.coe_map]
-    exact AlgebraicIndependent.image_of_comp _ Sum.inl u hAlgIndependent
-  obtain ⟨s, hSumAux4, hsAux8, hMapCoords⟩ := exists_indep_superset_algebraic u hS'
+    exact AlgebraicIndependent.image_of_comp _ Sum.inl u hSIndep
+  obtain ⟨s, hSSub, hSIndep2, hSAlg⟩ := exists_indep_superset_algebraic u hS'
   have hCount : Fintype.card E.τ ≤ s.card := by
     let M := AlgebraicIndependent.matroid ℚ E.K
-    have hClosed4 : Set.range E.y ⊆ M.closure (u '' s) := by
+    have hRangeClosure : Set.range E.y ⊆ M.closure (u '' s) := by
       rintro _ ⟨j, rfl⟩
       rw [AlgebraicIndependent.matroid_closure_eq, SetLike.mem_coe,
         Subalgebra.mem_algebraicClosure]
-      exact hMapCoords (.inr j)
+      exact hSAlg (.inr j)
     have hind : M.Indep (Set.range E.y) := by
       rw [AlgebraicIndependent.matroid_indep_iff]
       exact (algebraicIndependent_subtype_range E.indep.injective).2 E.indep
-    have h1 := hind.encard_le_eRk_of_subset hClosed4
+    have h1 := hind.encard_le_eRk_of_subset hRangeClosure
     rw [Matroid.eRk_closure_eq, E.indep.injective.encard_range, ENat.card_eq_coe_fintype_card]
       at h1
     have h2 := (M.eRk_le_encard (u '' s)).trans
@@ -156,16 +156,16 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
     · subst h
       rfl
   set w : ↥(s \ S.map .inl) ⊕ Option S → E.K := Sum.elim (fun k => u k) (z ∘ f)
-  have hgLe : g ≤ G g := self_le_growth7 hG g
+  have hGLeG : g ≤ G g := self_le_growth7 hG g
   have hy : ∀ j, AlgOfSize2 (G g) E.y (E.y j) :=
-    (hMAux8 E g (z i₀) (z i₀) (hz.2.2 i₀) (hz.2.2 i₀)).2.2.2.2.1
+    (hGMono E g (z i₀) (z i₀) (hz.2.2 i₀) (hz.2.2 i₀)).2.2.2.2.1
   have hcard : Fintype.card (↥(s \ S.map .inl) ⊕ Option S) = s.card + 1 := by
-    have := Finset.card_sdiff_add_card_eq_card hSumAux4
+    have := Finset.card_sdiff_add_card_eq_card hSSub
     rw [Finset.card_map] at this
     rw [Fintype.card_sum, Fintype.card_option, Fintype.card_coe, Fintype.card_coe]
     omega
-  have hFrameCond : E.StructuralData (G g) w := by
-    refine ⟨hz.1.trans hgLe, ?_, ?_⟩
+  have hZGood : E.StructuralData (G g) w := by
+    refine ⟨hz.1.trans hGLeG, ?_, ?_⟩
     · have := Finset.card_le_univ s
       have := twice_add_one_le_growth hG g
       have := hz.1
@@ -173,16 +173,16 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       rw [Fintype.card_sum] at *
       omega
     · rintro (⟨(i | j), -⟩ | o)
-      · exact alg_of_size_mono2 hgLe (hz.2.2 i)
+      · exact alg_of_size_mono2 hGLeG (hz.2.2 i)
       · exact hy j
-      · exact alg_of_size_mono2 hgLe (hz.2.2 (f o))
-  obtain ⟨H, hH, hErrorBound, hHNonneg⟩ := hC E (G g) _ w hFrameCond (by omega)
-  rw [Set.image_eq_range] at hAlgebraic16
+      · exact alg_of_size_mono2 hGLeG (hz.2.2 (f o))
+  obtain ⟨H, hH, hHSpec, hHBound⟩ := hC E (G g) _ w hZGood (by omega)
+  rw [Set.image_eq_range] at hSAlg2
   have hv₀ : AlgebraicIndependent (Algebra.adjoin ℚ (Set.range fun i : S => z i))
       (fun k : ↥(s \ S.map .inl) => u k) := by
     let F : ↥(s \ S.map .inl) ⊕ S → (s : Set (ι ⊕ E.τ)) :=
       Sum.elim (fun k => ⟨k, (Finset.mem_sdiff.1 k.2).1⟩)
-        (fun i => ⟨.inl i, hSumAux4 (Finset.mem_map_of_mem _ i.2)⟩)
+        (fun i => ⟨.inl i, hSSub (Finset.mem_map_of_mem _ i.2)⟩)
     have hF : Function.Injective F := by
       rintro (⟨k, hk⟩ | ⟨i, hi⟩) (⟨k', hk'⟩ | ⟨i', hi'⟩) h <;>
         simp only [F, Sum.elim_inl, Sum.elim_inr, Subtype.mk.injEq, Sum.inl.injEq] at h <;> subst h
@@ -190,7 +190,7 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       · exact absurd (Finset.mem_map_of_mem _ hi') (Finset.mem_sdiff.1 hk).2
       · exact absurd (Finset.mem_map_of_mem _ hi) (Finset.mem_sdiff.1 hk').2
       · rfl
-    have hsum := hsAux8.comp F hF
+    have hsum := hSIndep2.comp F hF
     refine (AlgebraicIndependent.sumElim_iff.1 (?_ : AlgebraicIndependent ℚ
       (Sum.elim (fun k : ↥(s \ S.map .inl) => u k) (fun i : S => z i)))).2
     convert hsum using 1
@@ -199,11 +199,11 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
   let C := Subalgebra.algebraicClosure (Algebra.adjoin ℚ (Set.range fun i : S => z i)) E.K
   have hWitness : AlgebraicIndependent C (fun k : ↥(s \ S.map .inl) => u k) :=
     hv₀.subalgebraAlgebraicClosure
-  let c₀ : Option S → C := fun o => ⟨z (f o), (Subalgebra.mem_algebraicClosure _ _).2 (hAlgebraic16 (f o))⟩
-  obtain ⟨c, hc, hcb, hc0⟩ := exists_relation_of_indep_left hWitness c₀ hH hErrorBound hHNonneg
-  have hGLePow : G (G g) ≤ G' g := (iterate_le_iterate_of_le19 hG (by norm_num : 2 ≤ 99) g).trans (hGG'.2 g)
+  let c₀ : Option S → C := fun o => ⟨z (f o), (Subalgebra.mem_algebraicClosure _ _).2 (hSAlg2 (f o))⟩
+  obtain ⟨c, hc, hcb, hc0⟩ := exists_relation_of_indep_left hWitness c₀ hH hHSpec hHBound
+  have hGGLe : G (G g) ≤ G' g := (iterate_le_iterate_of_le19 hG (by norm_num : 2 ≤ 99) g).trans (hGG'.2 g)
   refine ⟨rename f c, by simpa using (rename_injective f hf).ne hc,
-    bounded_mono80 hGLePow (bounded_rename_of_injective14 hf hcb), ?_⟩
+    bounded_mono80 hGGLe (bounded_rename_of_injective14 hf hcb), ?_⟩
   rw [aeval_rename]
   exact hc0
 

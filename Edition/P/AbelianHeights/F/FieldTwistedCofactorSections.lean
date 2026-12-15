@@ -28,9 +28,9 @@ private theorem cofactorSection_isFrobDerivation [hp : Fact p.Prime] [CharP K p]
     simp only [frameCorrection, map_add, hDeltaLift.map_add, map_sub, Derivation.leibniz,
       Derivation.map_algebraMap, smul_eq_mul, hc]
     ring
-  · have hPowBound8 : ∀ z : K, 𝒟.field b (z ^ p) = 0 := fun z => by
+  · have hFieldPow : ∀ z : K, 𝒟.field b (z ^ p) = 0 := fun z => by
       rw [Derivation.leibniz_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-    simp only [frameCorrection, map_mul, hDeltaLift.map_mul, map_add, Derivation.leibniz, hPowBound8,
+    simp only [frameCorrection, map_mul, hDeltaLift.map_mul, map_add, Derivation.leibniz, hFieldPow,
       smul_eq_mul]
     rw [hq, Nat.succ_sub_one, Nat.succ_eq_add_one]
     ring
@@ -50,8 +50,8 @@ private theorem pole_pow_mul_cofactorSection_mem_chart (𝒟 : DifferentialReduc
     (𝒟.pole_mul_field_mem b c (hDeltaLift.poleBound c v hWitness))
 
 theorem exists_frobenius_twisted_correction : WittRelationsReduction := by
-  intro hCompatible7 hExp p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ δ' hDeltaLift
-  choose γ hγ hDual using fun b => hExp p g n n' ι B S R K K 𝒟 𝒟.red
+  intro hCompatible7 hChar p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ δ' hDeltaLift
+  choose γ hγ hDual using fun b => hChar p g n n' ι B S R K K 𝒟 𝒟.red
     (frameCorrection p 𝒟 ε δ' b) (cofactorSection_isFrobDerivation hCompatible7 𝒟 hDeltaLift.isLift b)
     (cofactorSection_algebraMap_eq_zero 𝒟 hDeltaLift.map_algebraMap b)
   have hmem : ∀ a b, γ b a ∈ 𝒟.poleBoundedSubmodule2 n' := fun a b c => by

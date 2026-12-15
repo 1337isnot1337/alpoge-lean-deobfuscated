@@ -109,11 +109,11 @@ theorem exists_section_on_convex_open [Finite G] (hc : IsFreeAffineCover k ρ x 
   have hcoe : Continuous fun (φ : B →ₐ[k] ℂ) (b : B) => φ b := continuous_induced_dom
   haveI : T2Space (B →ₐ[k] ℂ) :=
     T2Space.of_injective_continuous (fun φ ψ h => AlgHom.ext fun b => congrFun h b) hcoe
-  have hRealization : ∀ b, Continuous fun φ : B →ₐ[k] ℂ => φ b := fun b => (continuous_apply b).comp hcoe
+  have hEvalCont : ∀ b, Continuous fun φ : B →ₐ[k] ℂ => φ b := fun b => (continuous_apply b).comp hcoe
   have hx : ∀ g, ρ g x = x := (hc.fixed x).2 (Algebra.subset_adjoin rfl)
-  have cast_val_of_dvd : IsCoveringMapOn (fun φ : B →ₐ[k] ℂ => φ x) U := fun t ht => by
+  have hCovering : IsCoveringMapOn (fun φ : B →ₐ[k] ℂ => φ x) U := fun t ht => by
     obtain ⟨W, Φ, hW, htW2, hΦ⟩ := hloc t (hUV ht)
-    refine evenly_covered_of_finite_sections (G := G) (hRealization x) (hW.inter hU) ⟨htW2, ht⟩
+    refine evenly_covered_of_finite_sections (G := G) (hEvalCont x) (hW.inter hU) ⟨htW2, ht⟩
       (fun g τ => (Φ τ).comp (ρ g : B ≃ₐ[k] B).toAlgHom) (fun g => ?_) (fun g τ => ?_) fun e he => ?_
     · exact continuous_induced_rng.2 (continuous_pi fun b =>
         (hΦ.2 (ρ g b)).continuousOn.comp_continuous continuous_subtype_val fun τ => τ.2.1)
@@ -125,12 +125,12 @@ theorem exists_section_on_convex_open [Finite G] (hc : IsFreeAffineCover k ρ x 
   haveI : LocallyPathConnectedSpace U := hU.locallyPathConnectedSpace
   obtain ⟨t₀, ht₀⟩ := hNonzero
   obtain ⟨W, Φ, -, htW2, hΦ⟩ := hloc t₀ (hUV ht₀)
-  obtain ⟨F, ⟨-, hF⟩, -⟩ := cast_val_of_dvd.existsUnique_continuousMap_lifts (⟨Subtype.val, continuous_subtype_val⟩ : C(U, ℂ))
+  obtain ⟨F, ⟨-, hF⟩, -⟩ := hCovering.existsUnique_continuousMap_lifts (⟨Subtype.val, continuous_subtype_val⟩ : C(U, ℂ))
     (a₀ := ⟨t₀, ht₀⟩) (e₀ := Φ t₀) (hΦ.1 _ htW2) fun a => a.2
   refine ⟨fun t => if h : t ∈ U then F ⟨t, h⟩ else Φ t₀, fun t ht => ?_, fun b => ?_⟩
   · simp only [dif_pos ht]
     exact congrFun hF ⟨t, ht⟩
-  · refine continuousOn_iff_continuous_domRestrict.2 (((hRealization b).comp F.continuous).congr fun t => ?_)
+  · refine continuousOn_iff_continuous_domRestrict.2 (((hEvalCont b).comp F.continuous).congr fun t => ?_)
     show F t b = (if h : (t : ℂ) ∈ U then F ⟨t, h⟩ else Φ t₀) b
     rw [dif_pos t.2]
 

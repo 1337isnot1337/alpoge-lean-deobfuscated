@@ -53,8 +53,7 @@ theorem weighted_span_bound_one (hL : weightedSpanLawsStatement) (w : η → Wit
     WittWeightBound p K n w c (1 : WittVector p S) := by
   simpa using weighted_span_bound_int_cast3 (K := K) hL w c 1
 
-theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) :
-    WittWeightBound p K n w 1 (w l) :=
+theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) : WittWeightBound p K n w 1 (w l) :=
   (hL p K n η S w).2.2.2.1 l
 
 theorem weighted_span_bound_add3 (hL : weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ} {a b : WittVector p S}
@@ -167,8 +166,8 @@ theorem isBoundedUnit_mul (hL : weightedSpanLawsStatement) {m : ℕ} (w : η →
     (ha : isBoundedUnit p m K w c a) (hb : isBoundedUnit p m K w c' b) :
         isBoundedUnit p m K w (c + c') (a * b) := by
   obtain ⟨ha, a', haLe, ha'⟩ := ha
-  obtain ⟨hb, b', hbSq, hb'⟩ := hb
-  exact ⟨weighted_span_bound_mul3 hL w ha hb, a' * b', by rw [mul_mul_mul_comm, haLe, hbSq, one_mul],
+  obtain ⟨hb, b', hBMulInv, hb'⟩ := hb
+  exact ⟨weighted_span_bound_mul3 hL w ha hb, a' * b', by rw [mul_mul_mul_comm, haLe, hBMulInv, one_mul],
       weighted_span_bound_mul3 hL w ha' hb'⟩
 
 theorem isBoundedUnit_pow (hL : weightedSpanLawsStatement) {m : ℕ} (w : η → WittVector p S) {c : ℕ} {a : WittVector p S}
@@ -205,10 +204,10 @@ theorem exists_bounded_inverse_of_bounded_unit_det (hL : weightedSpanLawsStateme
     (h : ∀ i j, WittWeightBound p K (m + 1) w c (M i j))
     (hd : isBoundedUnit p m K w c₀ M.det) : ∃ N : Matrix ι ι (WittVector p S), M * N = 1 ∧ N * M = 1 ∧
       ∀ i j, WittWeightBound p K (m + 1) w (c₀ + Fintype.card ι * c : ℕ) (N i j) := by
-  obtain ⟨-, d', hDegreeLe, hd'⟩ := hd
+  obtain ⟨-, d', hdMul, hd'⟩ := hd
   refine ⟨d' • M.adjugate, ?_, ?_, fun i j => ?_⟩
-  · rw [Matrix.mul_smul, Matrix.mul_adjugate, smul_smul, mul_comm, hDegreeLe, one_smul]
-  · rw [Matrix.smul_mul, Matrix.adjugate_mul, smul_smul, mul_comm, hDegreeLe, one_smul]
+  · rw [Matrix.mul_smul, Matrix.mul_adjugate, smul_smul, mul_comm, hdMul, one_smul]
+  · rw [Matrix.smul_mul, Matrix.adjugate_mul, smul_smul, mul_comm, hdMul, one_smul]
   · rw [Matrix.smul_apply, smul_eq_mul]
     exact weighted_span_bound_mul3 hL w hd' (weighted_span_bound_adjugate_entry hL w M h i j)
 
@@ -245,11 +244,11 @@ theorem exists_bounded_triangular_inverse {N : ℕ} (hL : weightedSpanLawsStatem
     (h : ∀ i k, WittWeightBound p K (m + 1) w c (a i k)) (hd : ∀ i, isBoundedUnit p m K w c (a i i)) :
     ∃ M : Matrix (Fin N) (Fin N) (WittVector p S), a * M = 1 ∧ M.BlockTriangular id ∧
       ∀ i k, WittWeightBound p K (m + 1) w (N * c + N * c : ℕ) (M i k) := by
-  have hDetAux4 : isBoundedUnit p m K w (N * c) a.det := by
+  have hDetProp : isBoundedUnit p m K w (N * c) a.det := by
     rw [Matrix.det_of_isUpperTriangular (M := a) ht]
     have hp := is_bounded_unit_prod hL w hd
     rwa [Fintype.card_fin] at hp
-  obtain ⟨M, haM, -, hM⟩ := exists_bounded_inverse_of_bounded_unit_det hL w a h hDetAux4
+  obtain ⟨M, haM, -, hM⟩ := exists_bounded_inverse_of_bounded_unit_det hL w a h hDetProp
   have : Invertible a := invertibleOfRightInverse a M haM
   refine ⟨M, haM, ?_, fun i k => ?_⟩
   · rw [← Matrix.inv_eq_right_inv haM]
@@ -273,22 +272,22 @@ end ChartTailBoundReduction
 
 open ChartTailBoundReduction in
 theorem chart_tail_bound_reduction : ChartTailBoundReduction := by
-  intro hL lin toPoint2 p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 j f hC hΓ hk _ hB
+  intro hL lin hLinAux p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 j f hC hΓ hk _ hB
       I hI hIndexWeightEq
   obtain ⟨-, -, -, -, hσ, -⟩ := hC.cut_parameter_bounds
   obtain ⟨-, huv, hU⟩ := hC.units
   obtain ⟨-, -, hE⟩ := hC.elements
   obtain ⟨-, hMemAll⟩ := hC.admissibleScale_weightTarget
-  obtain ⟨-, -, hfEq⟩ := hMemAll f
-  obtain ⟨-, hZeroTerm, hfr, -⟩ := hfEq j
+  obtain ⟨-, -, hShapeProp⟩ := hMemAll f
+  obtain ⟨-, hSlotDegreeZero, hfr, -⟩ := hShapeProp j
   obtain ⟨⟨-, u', huu', -⟩, ⟨hWitness, v', hvv', hv'⟩⟩ := huv (P.shape f).real
-  have hvPrimeSpec : isBoundedUnit p m K w g v' := ⟨hv', _, by rw [mul_comm]; exact hvv', hWitness⟩
+  have hvProp : isBoundedUnit p m K w g v' := ⟨hv', _, by rw [mul_comm]; exact hvv', hWitness⟩
   have hu : z.u (P.shape f).real * Ring.inverse (z.u (P.shape f).real) = 1 :=
     Ring.mul_inverse_cancel _ (IsUnit.of_mul_eq_one _ huu')
   obtain ⟨a, ha⟩ : ∃ a : Matrix (Fin (s + r)) (Fin (s + r)) (WittVector p S),
       ∀ i k, a i k = z.b j f (i, k) * v' ^ P.σ j k := ⟨fun i k => _, fun _ _ => rfl⟩
   have hb : ∀ q, WittWeightBound p K (m + 1) w g (z.b j f q) := fun q => hE (some j) f (Sum.inr (some q))
-  have hSpan : ∀ i k, WittWeightBound p K (m + 1) w (g + g * g : ℕ) (a i k) := fun i k => by
+  have hASpan : ∀ i k, WittWeightBound p K (m + 1) w (g + g * g : ℕ) (a i k) := fun i k => by
     rw [ha]
     exact weighted_span_bound_mono7 hL w (by exact_mod_cast Nat.add_le_add_left
                                                    (Nat.mul_le_mul_right g ((hσ j).2 k)) g)
@@ -296,11 +295,11 @@ theorem chart_tail_bound_reduction : ChartTailBoundReduction := by
   have hdiag : ∀ i, isBoundedUnit p m K w (g + g * g) (a i i) := fun i => by
     rw [ha]
     exact isBoundedUnit_mono hL w (Nat.add_le_add_left (Nat.mul_le_mul_right g ((hσ j).2 i)) g)
-      (isBoundedUnit_mul hL w ((hU j).2 f i) (isBoundedUnit_pow hL w hvPrimeSpec (P.σ j i)))
-  have hTriangle : a.BlockTriangular id := fun i k hki => by
-    rw [ha, hZeroTerm (i, k) hki, zero_mul]
-  obtain ⟨M, haM, htBound, hM⟩ := exists_bounded_triangular_inverse hL w a hTriangle hSpan hdiag
-  have hEvalCompat5 : ∀ n : ℕ, z.v (P.shape f).real ^ n * v' ^ n = 1 := fun n => by
+      (isBoundedUnit_mul hL w ((hU j).2 f i) (isBoundedUnit_pow hL w hvProp (P.σ j i)))
+  have hBlockTri : a.BlockTriangular id := fun i k hki => by
+    rw [ha, hSlotDegreeZero (i, k) hki, zero_mul]
+  obtain ⟨M, haM, hMProp, hM⟩ := exists_bounded_triangular_inverse hL w a hBlockTri hASpan hdiag
+  have hPowMulPowOne : ∀ n : ℕ, z.v (P.shape f).real ^ n * v' ^ n = 1 := fun n => by
     rw [← mul_pow, hvv', one_pow]
   have hcol : P.auxiliary z j = P.chart2 z j f * a := by
     refine Matrix.ext fun l k => ?_
@@ -309,24 +308,24 @@ theorem chart_tail_bound_reduction : ChartTailBoundReduction := by
           (z.u (P.shape f).real * z.v (P.shape f).real ^ P.σ j k * P.eventual_base_mem z j l k) := by
           linear_combination (-(z.x l * P.eventual_base_mem z j l k *
               (z.v (P.shape f).real ^ P.σ j k * v' ^ P.σ j k))) * hu -
-            z.x l * P.eventual_base_mem z j l k * hEvalCompat5 (P.σ j k)
+            z.x l * P.eventual_base_mem z j l k * hPowMulPowOne (P.σ j k)
       _ = _ := by
           rw [hfr l k, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           linear_combination (z.x l * v' ^ P.σ j k * z.b j f (i, k) * z.y j f (some l, i)) * hu
-  have hRecover : P.chart2 z j f = P.auxiliary z j * M := by
+  have hColEq : P.chart2 z j f = P.auxiliary z j * M := by
     rw [hcol, Matrix.mul_assoc, haM, Matrix.mul_one]
   have hA : (Finset.univ.filter fun i : Fin (s + r) => (i : ℕ) < j)ᶜ =
       Finset.univ.filter fun i : Fin (s + r) => (j : ℕ) ≤ i := by
     ext i
     simp [not_lt]
-  have key := toPoint2 hL lin p m Γ (θ' + 1) ((s + r) * (g + g * g) + (s + r) * (g + g * g))
+  have key := hLinAux hL lin p m Γ (θ' + 1) ((s + r) * (g + g * g) + (s + r) * (g + g * g))
     ((s + r - j) * T * p ^ m - P.y j * p ^ m) K S _ _ η Q z.x (P.auxiliary z j) M
     (Finset.univ.filter fun i : Fin (s + r) => (i : ℕ) < j) w 𝔅 hΓ hM
-    (fun i k hi hk => htBound (show k < i by simp at hi hk; exact Fin.lt_def.2 (by omega)))
+    (fun i k hi hk => hMProp (show k < i by simp at hi hk; exact Fin.lt_def.2 (by omega)))
     (fun I hI hd => hB I hI (by rw [hA] at hd; exact Nat.lt_sub_iff_add_lt.1 hd))
     I hI (by rw [hA]; exact Nat.lt_sub_iff_add_lt.2 hIndexWeightEq)
-  rw [hRecover]
+  rw [hColEq]
   have hsize := hC.size
   have hpos : 0 < (g + 1) ^ 3 := by positivity
   refine mul_le_mul' le_rfl (eval_space_monotone hL w ?_) key
@@ -363,7 +362,7 @@ theorem finsupp_prod_pow_mem_filtration {K S σ : Type} [Field K] [CommRing S] [
     (f : σ → S) (r : σ → ℝ) (hf : ∀ v, f v ∈ J (r v)) (b : σ →₀ ℕ) :
     b.prod (fun v e => f v ^ e) ∈ J (∑ v ∈ b.support, (b v : ℝ) * r v) := by
   classical
-  have hPowBound8 : ∀ v (e : ℕ), f v ^ e ∈ J (e * r v) := by
+  have hPowMem : ∀ v (e : ℕ), f v ^ e ∈ J (e * r v) := by
     intro v e
     induction e with
     | zero => simpa using h1
@@ -378,21 +377,21 @@ theorem finsupp_prod_pow_mem_filtration {K S σ : Type} [Field K] [CommRing S] [
   | empty => simpa using h1
   | insert v s hWitness ih =>
     rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
-    exact hmul _ _ _ _ (hPowBound8 v (b v)) ih
+    exact hmul _ _ _ _ (hPowMem v (b v)) ih
 
 end SegmentBlockMatrixTransfer
 
 open SegmentBlockMatrixTransfer in
 theorem segment_block_matrix_transfer : SegmentBlockMatrixTransfer := by
-  intro hSL hL4 p hp m Γ θ c d K S ι κ η _ _ _ _ _ _ Q x ν a A w 𝔅 hΓ ha hA hB I hI hd
-  obtain ⟨M, hM, hM'⟩ := hL4 p m Γ K κ κ (by omega)
-  obtain ⟨hmono, h1, hmul, -, -, -, -, -⟩ := hSL p K (m + 1) η S w
+  intro auxA auxB p hp m Γ θ c d K S ι κ η _ _ _ _ _ _ Q x ν a A w 𝔅 hΓ ha hA hB I hI hd
+  obtain ⟨M, hM, hM'⟩ := auxB p m Γ K κ κ (by omega)
+  obtain ⟨hmono, h1, hmul, -, -, -, -, -⟩ := auxA p K (m + 1) η S w
   rw [(hM' S a I).1 ι x ν Q]
   refine Submodule.sum_mem _ fun I' _ => ?_
   set f : CoordIndex (fun _ : κ × κ => m + 1) → S :=
     fun v => (a v.1.1.1 v.1.1.2).coeff v.1.2 with hf
-  have hRealization : ∀ P, ev K (fun _ : κ × κ => m + 1) (fun q => a q.1 q.2) P = aeval f P := fun _ => rfl
-  rw [hRealization, (M I' I).as_sum, map_sum, Finset.mul_sum]
+  have hEvEq : ∀ P, ev K (fun _ : κ × κ => m + 1) (fun q => a q.1 q.2) P = aeval f P := fun _ => rfl
+  rw [hEvEq, (M I' I).as_sum, map_sum, Finset.mul_sum]
   refine Submodule.sum_mem _ fun b hb => ?_
   rw [aeval_monomial]
   by_cases hProb3 : ∃ v ∈ b.support, v.1.1.1 ∉ A ∧ v.1.1.2 ∈ A
@@ -402,25 +401,25 @@ theorem segment_block_matrix_transfer : SegmentBlockMatrixTransfer := by
       simp [f, hA _ _ hi hk, Finsupp.mem_support_iff.mp hWitness]
     simp [hz]
   push Not at hProb3
-  obtain ⟨hAction4, hcol, hidx⟩ := hM I' I b hb
+  obtain ⟨hRow, hcol, hidx⟩ := hM I' I b hb
   have hpos : (0 : ℝ) < p := by exact_mod_cast hp.out.pos
-  have hZeroTerm : ∀ i k, i ∉ A → k ∈ A → slotDegree p b (i, k) = 0 := by
+  have hSlotDegreeZero : ∀ i k, i ∉ A → k ∈ A → slotDegree p b (i, k) = 0 := by
     intro i k hi hk
     simp only [slotDegree, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
     refine Finset.sum_eq_zero fun v hWitness => ?_
     split_ifs with h
     · exact absurd (h ▸ hk) (hProb3 v hWitness (h ▸ hi))
     · simp
-  have hFrame : Finsupp.weight (fun v : CoordIndex (fun _ : κ × κ => m + 1) => p ^ v.1.2) b
+  have hWeight : Finsupp.weight (fun v : CoordIndex (fun _ : κ × κ => m + 1) => p ^ v.1.2) b
       = Finsupp.weight (fun v : CoordIndex (fun _ : κ => m + 1) => p ^ v.1.2) I := by
     rw [← weighted_sum_eq_indexWeight, ← weighted_sum_eq_indexWeight, Fintype.sum_prod_type, Finset.sum_comm]
     exact Finset.sum_congr rfl fun k _ => hcol k
-  have hVanish3 := witt_weight_le_index (p := p) (m := m) (Γ := Γ) (by omega) I
+  have hAux := witt_weight_le_index (p := p) (m := m) (Γ := Γ) (by omega) I
   refine Submodule.mul_mem_mul (hB I' (by omega) ?_) ?_
   · calc ∑ i ∈ Aᶜ, slotDegree p I' i = ∑ i ∈ Aᶜ, ∑ k ∈ Aᶜ, slotDegree p b (i, k) := by
           refine Finset.sum_congr rfl fun i hi => ?_
-          rw [← hAction4 i, ← Finset.sum_add_sum_compl A,
-            Finset.sum_eq_zero fun k hk => hZeroTerm i k (Finset.mem_compl.mp hi) hk, zero_add]
+          rw [← hRow i, ← Finset.sum_add_sum_compl A,
+            Finset.sum_eq_zero fun k hk => hSlotDegreeZero i k (Finset.mem_compl.mp hi) hk, zero_add]
       _ ≤ ∑ i, ∑ k ∈ Aᶜ, slotDegree p b (i, k) := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
       _ = ∑ k ∈ Aᶜ, slotDegree p I k := by
           rw [Finset.sum_comm]
@@ -428,9 +427,9 @@ theorem segment_block_matrix_transfer : SegmentBlockMatrixTransfer := by
       _ < d := hd
   · rw [← Algebra.smul_def]
     refine Submodule.smul_mem _ _ ?_
-    have hProdBound := finsupp_prod_pow_mem_filtration (evalSpace p K (m + 1) w) h1 hmul f
+    have hBound := finsupp_prod_pow_mem_filtration (evalSpace p K (m + 1) w) h1 hmul f
       (fun v => (c : ℝ) * p ^ (v.1.2 + 1) / p ^ (m + 1)) (fun v => ha _ _ _ v.2) b
-    refine hmono ?_ hProdBound
+    refine hmono ?_ hBound
     have hsum : ∑ v ∈ b.support, (b v : ℝ) * ((c : ℝ) * p ^ (v.1.2 + 1) / p ^ (m + 1))
         = c * (Finsupp.weight (fun v : CoordIndex (fun _ : κ × κ => m + 1) => p ^ v.1.2) b : ℕ) /
             p ^ m := by

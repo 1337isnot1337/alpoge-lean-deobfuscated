@@ -33,7 +33,7 @@ def IsBoundaryMonomialAt {X : Scheme.{u}} (E : List X.IdealSheafData) (M : X.Ide
       (List.ofFn (fun i : Fin E.length => (E.get i).comap U.ι ^ a i)).foldr (· * ·) ⊤
 
 structure IsMonomialOnOrderLocus (T : ResolutionProblem.{u}) : Prop where
-  valid : T.IsStandard
+  valid : T.Valid3
   localBoundaryCondition : ∀ x ∈ orderLocus T.ideal T.mult, IsBoundaryMonomialAt T.boundary T.ideal x
 
 theorem IsMonomialOnOrderLocus.of_monomial {T : ResolutionProblem.{u}}
@@ -44,12 +44,12 @@ structure OrderLocusMonomialResolutionSpec (P : ℕ → Prop) (F : ResolutionAlg
   dimensionInduction :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
       ∀ i < (F T).length,
-        (↑((F T).center i).support : Set ↥((F T).modelOver i)) ⊆
+        (↑((F T).center i).support : Set ↥((F T).obj2 i)) ⊆
           MarkedBlowupSequence.boundarySupport (F T) i
   cert :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
       ∀ i < (F T).length,
-        CenterCondition ((F T).modelOver i) (MarkedBlowupSequence.stageStructureMap (F T) i) ((F T).ideal i) T.mult
+        CenterCondition ((F T).obj2 i) (MarkedBlowupSequence.stageStructureMap (F T) i) ((F T).ideal i) T.mult
           (MarkedBlowupSequence.boundarySupport (F T) i) ((F T).center i)
   base_change :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
@@ -81,15 +81,15 @@ structure OrderLocusMonomialResolutionSpec (P : ℕ → Prop) (F : ResolutionAlg
   centerValid :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
       ∀ t, t + 1 < (F T).length →
-        (change_support_weight_bound ((F T).ideal t) T.mult ((F T).boundary t)).Le
-          (change_support_weight_bound ((F T).ideal (t + 1)) T.mult ((F T).boundary (t + 1)))
+        (ofIdeal ((F T).ideal t) T.mult ((F T).boundary t)).Le
+          (ofIdeal ((F T).ideal (t + 1)) T.mult ((F T).boundary (t + 1)))
   centerProperty :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
       ∀ i ≤ (F T).length, ∀ x ∈ orderLocus ((F T).ideal i) T.mult,
         IsBoundaryMonomialAt ((F T).boundary i) ((F T).ideal i) x
   center_nonempty :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
-      ∀ i < (F T).length, (↑((F T).center i).support : Set ↥((F T).modelOver i)).Nonempty
+      ∀ i < (F T).length, (↑((F T).center i).support : Set ↥((F T).obj2 i)).Nonempty
   output_satisfies_requirement :
     ∀ (T : ResolutionProblem.{u}), IsMonomialOnOrderLocus T → P T.dim →
       MarkedBlowupSequence.isResolved (F T)
@@ -123,20 +123,20 @@ def OrderLocusMonomialPullbackComparison : Prop :=
       [AlgebraicGeometry.Smooth h], h ≫ T.structureMap2 = q →
       IsMonomialOnOrderLocus (T.pullbackAlong Y q h) →
       ((minBoundaryCardinality (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h) = 0 ∨
-          (change_support_weight_bound T.ideal T.mult T.boundary).Le
-            (change_support_weight_bound (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h))) ∧
-        (((change_support_weight_bound T.ideal T.mult T.boundary).rank =
-              (change_support_weight_bound (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)).rank ∧
-            (change_support_weight_bound T.ideal T.mult T.boundary).value =
-              (change_support_weight_bound (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)).value ∧
-            (change_support_weight_bound T.ideal T.mult T.boundary).sortedPositions =
-              (change_support_weight_bound (T.ideal.comap h) T.mult
+          (ofIdeal T.ideal T.mult T.boundary).Le
+            (ofIdeal (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h))) ∧
+        (((ofIdeal T.ideal T.mult T.boundary).rank =
+              (ofIdeal (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)).rank ∧
+            (ofIdeal T.ideal T.mult T.boundary).value =
+              (ofIdeal (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)).value ∧
+            (ofIdeal T.ideal T.mult T.boundary).sortedPositions =
+              (ofIdeal (T.ideal.comap h) T.mult
                 (T.boundary.map fun D => D.comap h)).sortedPositions) →
           selectedBoundaryCenter (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h) =
             (selectedBoundaryCenter T.ideal T.mult T.boundary).comap h) ∧
         ((selectedBoundaryCenter T.ideal T.mult T.boundary).comap h = ⊤ →
-          (change_support_weight_bound T.ideal T.mult T.boundary).AuxVar2
-              (change_support_weight_bound (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)) ∨
+          (ofIdeal T.ideal T.mult T.boundary).LexLT
+              (ofIdeal (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h)) ∨
             minBoundaryCardinality (T.ideal.comap h) T.mult (T.boundary.map fun D => D.comap h) = 0))
 
 theorem monomial_comparison_of_order_locus (H : OrderLocusMonomialPullbackComparison.{u}) : smoothPullbackInvariantComparison.{u} := by

@@ -40,7 +40,7 @@ private lemma has_sum_mul_coeff_fiber (a b : ℂ⸨X⸩) {s : ℂ} (hs : s ≠ 0
       (a.coeff p.1.1 * s ^ p.1.1) * (b.coeff p.1.2 * s ^ p.1.2)) ((a * b).coeff n * s ^ n) := by
   classical
   set S := Finset.antidiagonal a.isPWO_support b.isPWO_support n
-  have hZeroTerm : ∀ p ∉ S.subtype (fun p : ℤ × ℤ => p.1 + p.2 = n),
+  have hOffDiag : ∀ p ∉ S.subtype (fun p : ℤ × ℤ => p.1 + p.2 = n),
       (a.coeff p.1.1 * s ^ p.1.1) * (b.coeff p.1.2 * s ^ p.1.2) = 0 := by
     rintro ⟨p, hp⟩ hpS
     simp only [Finset.mem_subtype, S, Finset.mem_antidiagonal, HahnSeries.mem_support,
@@ -51,7 +51,7 @@ private lemma has_sum_mul_coeff_fiber (a b : ℂ⸨X⸩) {s : ℂ} (hs : s ≠ 0
         by_contra hb
         exact hpS ha hb hp
       simp [hb]
-  convert hasSum_sum_of_ne_finset_zero hZeroTerm using 1
+  convert hasSum_sum_of_ne_finset_zero hOffDiag using 1
   swap
   · infer_instance
   rw [Finset.sum_subtype_eq_sum_filter
@@ -91,10 +91,10 @@ private lemma summable_convolution_norm_fibers {a b : ℂ⸨X⸩} {s : ℂ} (ha 
     (hb : Summable fun n : ℤ => ‖b.coeff n * s ^ n‖) :
     Summable fun n : ℤ => ∑' p : {p : ℤ × ℤ // p.1 + p.2 = n},
       ‖a.coeff p.1.1 * s ^ p.1.1‖ * ‖b.coeff p.1.2 * s ^ p.1.2‖ := by
-  have hProdBound : Summable fun q : ℤ × ℤ => ‖a.coeff q.1 * s ^ q.1‖ * ‖b.coeff q.2 * s ^ q.2‖ :=
+  have hSummableNorm : Summable fun q : ℤ × ℤ => ‖a.coeff q.1 * s ^ q.1‖ * ‖b.coeff q.2 * s ^ q.2‖ :=
     ha.mul_of_nonneg hb (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-  have hSum3 := (Equiv.sigmaFiberEquiv (fun q : ℤ × ℤ => q.1 + q.2)).summable_iff.mpr hProdBound
-  exact hSum3.sigma
+  have hSummableFiber := (Equiv.sigmaFiberEquiv (fun q : ℤ × ℤ => q.1 + q.2)).summable_iff.mpr hSummableNorm
+  exact hSummableFiber.sigma
 
 private lemma coeff_algebra_map (c : ℂ) (n : ℤ) :
     (algebraMap ℂ ℂ⸨X⸩ c).coeff n = if n = 0 then c else 0 := by
@@ -127,15 +127,15 @@ private lemma has_sum_laurent_eval {y : ℂ⸨X⸩} (hy : y ∈ convergentLauren
 
 private lemma chart_eval_mul {a b : ℂ⸨X⸩} (ha : a ∈ convergentLaurentAlgebra) (hb : b ∈ convergentLaurentAlgebra) {s : ℂ} (hs : s ≠ 0)
     (hs1 : ‖s‖ < 1) : evalAt4 (a * b) s = evalAt4 a s * evalAt4 b s := by
-  have hProdBound := tsum_mul_tsum_of_summable_norm (f := fun n : ℤ => a.coeff n * s ^ n)
+  have hSummableNorm := tsum_mul_tsum_of_summable_norm (f := fun n : ℤ => a.coeff n * s ^ n)
     (g := fun n : ℤ => b.coeff n * s ^ n) (ha s hs hs1) (hb s hs hs1)
   unfold evalAt4
-  rw [hProdBound]
+  rw [hSummableNorm]
   have hsum : Summable fun q : ℤ × ℤ => (a.coeff q.1 * s ^ q.1) * (b.coeff q.2 * s ^ q.2) :=
     summable_mul_of_summable_norm (f := fun n : ℤ => a.coeff n * s ^ n)
       (g := fun n : ℤ => b.coeff n * s ^ n) (ha s hs hs1) (hb s hs hs1)
-  have hSum3 := (Equiv.sigmaFiberEquiv (fun q : ℤ × ℤ => q.1 + q.2)).hasSum_iff.mpr hsum.hasSum
-  exact (HasSum.sigma hSum3 (fun n => has_sum_mul_coeff_fiber a b hs n)).tsum_eq
+  have hSummableFiber := (Equiv.sigmaFiberEquiv (fun q : ℤ × ℤ => q.1 + q.2)).hasSum_iff.mpr hsum.hasSum
+  exact (HasSum.sigma hSummableFiber (fun n => has_sum_mul_coeff_fiber a b hs n)).tsum_eq
 
 noncomputable def chartEvalAlgHom3 (s : ℂ) (hs : s ≠ 0) (hs1 : ‖s‖ < 1) : convergentLaurentAlgebra →ₐ[ℂ] ℂ where
   toFun y := evalAt4 y s

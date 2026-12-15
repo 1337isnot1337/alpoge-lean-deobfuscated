@@ -28,15 +28,15 @@ def LineClassSelection.frobeniusTraceExponents (c : LineClassSelection s φ) (p 
 theorem LineClassSelection.sum_frobeniusTraceExponents_le (c : LineClassSelection s φ) (p : ℕ) (f : φ) (l : Fin (weightSpaceDimension s.σ.g 4)) {m : ℕ}
     (τ : Fin m → Fin (weightSpaceDimension s.σ.g 4)) (i : WeightedBasisIndex s.σ.g) :
     ∑ j, c.frobeniusTraceExponents p f l τ i j ≤ m + 1 + p + p * (Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) := by
-  have hSingle : ∀ (a : ExtendedBasisIndex s.σ.g) (v : ℕ), ∑ j, (Pi.single a v : ExtendedBasisIndex s.σ.g → ℕ) j = v :=
+  have hSumSingle : ∀ (a : ExtendedBasisIndex s.σ.g) (v : ℕ), ∑ j, (Pi.single a v : ExtendedBasisIndex s.σ.g → ℕ) j = v :=
     fun a v => by simp [Pi.single_apply]
-  have hAuxStep : ∑ j, p * (c.to_exp_poly f l j : ℕ) ≤ p * (Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) := by
+  have hSumLe : ∑ j, p * (c.to_exp_poly f l j : ℕ) ≤ p * (Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) := by
     rw [← Finset.mul_sum]
     refine Nat.mul_le_mul_left _ ((Finset.sum_le_sum fun j _ => (c.to_exp_poly f l j).isLt.le).trans ?_)
     simp
   simp only [LineClassSelection.frobeniusTraceExponents, Pi.add_apply, Finset.sum_add_distrib, Finset.sum_apply]
   rw [Finset.sum_comm]
-  simp only [hSingle, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
+  simp only [hSumSingle, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
   have : p - 1 ≤ p := Nat.sub_le p 1
   linarith
 
@@ -84,7 +84,7 @@ private theorem Valid2.basis_pairing_eq_scaled_trace_coeff (f : φ) (l a : Fin (
       (t.base.lineDenominatorValue C (c.line f l) ^ 4 *
         ∏ j, t.base.extendedFrameValues C (t.classes.scale f) (c.line f l) j ^ (c.to_exp_poly f l j : ℕ)) (c.index f l)) =
       (t.classes.scale f (s.pivotBasisIndex a))⁻¹ *
-        ((t.classes.table f (c.line f l)).τ (c.hIntIndicator f l a)).coeff (c.index f l) := by
+        ((t.classes.table f (c.line f l)).τ (c.shiftedIndex4 f l a)).coeff (c.index f l) := by
   set η := c.line f l
   set sc := t.classes.scale f
   set u := t.base.extendedFrameValues C sc η
@@ -93,20 +93,20 @@ private theorem Valid2.basis_pairing_eq_scaled_trace_coeff (f : φ) (l a : Fin (
   have hx := t.base.base_parameter_separating C
   have hT : IsSeparatingElement k T := h.base.line_coordinate_separating C η
   have hD : derivativeWrt k C.ξ T ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 hT
-  have hFourK := h.pivot_scale_ne_zero f a
+  have hPivotScaleNe := h.pivot_scale_ne_zero f a
   have hu : u (s.pivotBasisIndex a) * derivativeWrt k C.ξ T ^ 4 =
       algebraMap k C.K (sc (s.pivotBasisIndex a)) * t.fourCanonicalBasisValue C a * μ ^ 4 :=
     h.base.extendedFrameValues_basis_identity C sc η _
-  have hH : Algebra.trace k⟮T⟯ C.K (∏ j, u j ^ (c.hIntIndicator f l a j : ℕ)) =
-      aeval (AdjoinSimple.gen k T) ((t.classes.table f η).τ (c.hIntIndicator f l a)) :=
-    (h.base.grade_exposed_of_table_compatible C (h.classes f η (c.line_family_mem_cone f l))).trace (c.hIntIndicator f l a)
-  have hProdBound : ∏ j, u j ^ (c.hIntIndicator f l a j : ℕ) = u (s.pivotBasisIndex a) * ∏ j, u j ^ (c.to_exp_poly f l j : ℕ) := by
+  have hH : Algebra.trace k⟮T⟯ C.K (∏ j, u j ^ (c.shiftedIndex4 f l a j : ℕ)) =
+      aeval (AdjoinSimple.gen k T) ((t.classes.table f η).τ (c.shiftedIndex4 f l a)) :=
+    (h.base.grade_exposed_of_table_compatible C (h.classes f η (c.lineMem f l))).trace (c.shiftedIndex4 f l a)
+  have hProdEq38 : ∏ j, u j ^ (c.shiftedIndex4 f l a j : ℕ) = u (s.pivotBasisIndex a) * ∏ j, u j ^ (c.to_exp_poly f l j : ℕ) := by
     simp_rw [c.indicator_eq2, pow_add, Finset.prod_mul_distrib, pow_ite, pow_one, pow_zero, Finset.prod_ite_eq',
       Finset.mem_univ, ite_true, mul_comm]
   have he : t.fourCanonicalBasisValue C a / derivativeWrt k C.ξ T ^ 4 * (μ ^ 4 * ∏ j, u j ^ (c.to_exp_poly f l j : ℕ)) =
-      algebraMap k C.K (sc (s.pivotBasisIndex a))⁻¹ * ∏ j, u j ^ (c.hIntIndicator f l a j : ℕ) := by
-    rw [hProdBound, map_inv₀]
-    have hSwapAux : algebraMap k C.K (sc (s.pivotBasisIndex a)) ≠ 0 := (_root_.map_ne_zero _).2 hFourK
+      algebraMap k C.K (sc (s.pivotBasisIndex a))⁻¹ * ∏ j, u j ^ (c.shiftedIndex4 f l a j : ℕ) := by
+    rw [hProdEq38, map_inv₀]
+    have hAlgNe : algebraMap k C.K (sc (s.pivotBasisIndex a)) ≠ 0 := (_root_.map_ne_zero _).2 hPivotScaleNe
     field_simp
     linear_combination (-(∏ j, u j ^ (c.to_exp_poly f l j : ℕ))) * hu
   rw [pairing_eq_trace_coeff hx hT (h' := t.fourCanonicalBasisValue C a / derivativeWrt k C.ξ T ^ 4)
@@ -119,18 +119,18 @@ theorem Valid2.representative_dual_to_pivot (f : φ) :
   refine ⟨Submodule.sum_mem _ fun l _ => adeles_smul_mem (trace_coeff_representative_mem _ _ _ _ _) _, fun a => ?_⟩
   rw [LineClassChart.lineClassRepresentative, residue_pairing_sum_smul hx (fun l => trace_coeff_representative_mem _ _ _ _ _)]
   simp_rw [h.basis_pairing_eq_scaled_trace_coeff C f]
-  have hFourK := h.pivot_scale_ne_zero f a
+  have hPivotScaleNe := h.pivot_scale_ne_zero f a
   have e : ∀ l, t.base.invU * t.base.scale33 ^ (8 * c.ε f) * t.M f l *
       ((t.classes.scale f (s.pivotBasisIndex a))⁻¹ *
-        ((t.classes.table f (c.line f l)).τ (c.hIntIndicator f l a)).coeff (c.index f l)) =
+        ((t.classes.table f (c.line f l)).τ (c.shiftedIndex4 f l a)).coeff (c.index f l)) =
       t.base.invU * t.base.scale33 ^ (8 * c.ε f) * (t.classes.scale f (s.pivotBasisIndex a))⁻¹ *
-        (t.M f l * ((t.classes.table f (c.line f l)).τ (c.hIntIndicator f l a)).coeff (c.index f l)) := fun l => by ring
+        (t.M f l * ((t.classes.table f (c.line f l)).τ (c.shiftedIndex4 f l a)).coeff (c.index f l)) := fun l => by ring
   simp_rw [e]
   rw [← Finset.mul_sum, h.dual f a]
   split_ifs
   · calc _ = (t.base.U * t.base.invU) * (t.base.q ^ (8 * c.ε f) * t.base.scale33 ^ (8 * c.ε f)) *
           (t.classes.scale f (s.pivotBasisIndex a) * (t.classes.scale f (s.pivotBasisIndex a))⁻¹) := by ring
-      _ = 1 := by rw [h.base.mulInvU, h.q_pow_mul_qInv_pow, mul_inv_cancel₀ hFourK, one_mul, one_mul]
+      _ = 1 := by rw [h.base.mulInvU, h.q_pow_mul_qInv_pow, mul_inv_cancel₀ hPivotScaleNe, one_mul, one_mul]
   · rw [mul_zero]
 
 private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [CharP k p] (f : φ)
@@ -157,7 +157,7 @@ private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [C
   have hD : derivativeWrt k C.ξ T ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 hT
   have hμ0 : μ ≠ 0 := h.base.line_denominator_value_ne_zero C η
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hExpNeg : ∀ b, t.fourCanonicalBasisValue C b * μ ^ 4 =
+  have hBaseEq : ∀ b, t.fourCanonicalBasisValue C b * μ ^ 4 =
       a (t.θ f b * t.base.q ^ (8 * c.ε f)) * u (s.pivotBasisIndex b) * derivativeWrt k C.ξ T ^ 4 := by
     intro b
     have hb : u (s.pivotBasisIndex b) * derivativeWrt k C.ξ T ^ 4 = a (sc (s.pivotBasisIndex b)) * t.fourCanonicalBasisValue C b * μ ^ 4 :=
@@ -184,7 +184,7 @@ private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [C
       _ = a (t.base.q ^ (c.A * c.ε f)) * (a (sc (.inl i)) * t.base.basisValue C i * μ ^ i.1.1) := by
           rw [map_mul]; ring
       _ = _ := by rw [← hb]; ring
-  have hProdBound : (∏ n, t.fourCanonicalBasisValue C (τ n)) * μ ^ (4 * m) =
+  have hProdEq38 : (∏ n, t.fourCanonicalBasisValue C (τ n)) * μ ^ (4 * m) =
       a ((∏ n, t.θ f (τ n)) * (t.base.q ^ (8 * c.ε f)) ^ m) * (∏ n, u (s.pivotBasisIndex (τ n))) *
         derivativeWrt k C.ξ T ^ (4 * m) := by
     have e : ∀ z : C.K, z ^ (4 * m) = ∏ _n : Fin m, z ^ 4 := fun z => by
@@ -192,8 +192,8 @@ private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [C
     have eq : (t.base.q ^ (8 * c.ε f)) ^ m = ∏ _n : Fin m, t.base.q ^ (8 * c.ε f) := by simp
     rw [e, e, eq, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib, map_prod, ← Finset.prod_mul_distrib,
       ← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl fun n _ => by rw [hExpNeg, map_mul]
-  have hmAux : u (.inr true) = μ := by
+    exact Finset.prod_congr rfl fun n _ => by rw [hBaseEq, map_mul]
+  have huEq : u (.inr true) = μ := by
     have h1 : u (.inr true) = a (sc (.inr true)) * μ := t.base.extendedFrameValues_inr_true C sc η
     have h2 : sc (.inr true) = 1 := h.scaleInrTrue f
     rw [h1, h2, map_one, one_mul]
@@ -202,9 +202,9 @@ private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [C
     simp only [LineClassSelection.frobeniusTraceExponents, Pi.add_apply, pow_add, Finset.prod_mul_distrib, Finset.sum_apply]
     simp_rw [← Finset.prod_pow_eq_pow_sum]
     rw [Finset.prod_comm]
-    simp_rw [prod_pow_single2, pow_one, hmAux, pow_mul', Finset.prod_pow]
+    simp_rw [prod_pow_single2, pow_one, huEq, pow_mul', Finset.prod_pow]
     rfl
-  have hMainBound : (∏ n, t.fourCanonicalBasisValue C (τ n)) * t.base.basisValue C i * (μ ^ 4 * E) ^ p =
+  have hProdEq : (∏ n, t.fourCanonicalBasisValue C (τ n)) * t.base.basisValue C i * (μ ^ 4 * E) ^ p =
       a ((∏ n, t.θ f (τ n)) * (t.base.q ^ (8 * c.ε f)) ^ m) * a (t.base.q ^ (c.A * c.ε f)) *
         (∏ j, u j ^ c.frobeniusTraceExponents p f l τ i j) * derivativeWrt k C.ξ T ^ (4 * m + i.1.1) := by
     apply mul_right_cancel₀ (pow_ne_zero (4 * m + i.1.1) hμ0)
@@ -212,17 +212,17 @@ private theorem Valid2.frobenius_pairing_single_term {p : ℕ} [Fact p.Prime] [C
       rw [← pow_mul, ← pow_add]
       congr 1
       omega
-    have hBezout3 : ∀ z : C.K, z ^ (4 * m + i.1.1) = z ^ (4 * m) * z ^ i.1.1 := fun z => pow_add _ _ _
-    rw [hW, mul_pow, hμp, hBezout3 μ, hBezout3 (derivativeWrt k C.ξ T)]
+    have hPowSplit : ∀ z : C.K, z ^ (4 * m + i.1.1) = z ^ (4 * m) * z ^ i.1.1 := fun z => pow_add _ _ _
+    rw [hW, mul_pow, hμp, hPowSplit μ, hPowSplit (derivativeWrt k C.ξ T)]
     linear_combination (μ ^ (p - 1) * E ^ p * μ ^ (4 * m) * μ ^ i.1.1 * t.base.basisValue C i * μ ^ i.1.1) *
-        hProdBound +
+        hProdEq38 +
       (μ ^ (p - 1) * E ^ p * μ ^ (4 * m) * μ ^ i.1.1 * a ((∏ n, t.θ f (τ n)) * (t.base.q ^ (8 * c.ε f)) ^ m) *
         (∏ n, u (s.pivotBasisIndex (τ n))) * derivativeWrt k C.ξ T ^ (4 * m)) * haux
   have hQ' : Algebra.trace k⟮T⟯ C.K ((∏ n, t.fourCanonicalBasisValue C (τ n)) * t.base.basisValue C i /
       derivativeWrt k C.ξ T ^ (4 * m + i.1.1) * (μ ^ 4 * E) ^ p) =
       aeval (AdjoinSimple.gen k T)
         (((∏ n, t.θ f (τ n)) * (t.base.q ^ (8 * c.ε f)) ^ m * t.base.q ^ (c.A * c.ε f)) • Q) := by
-    rw [div_mul_eq_mul_div, hMainBound, mul_div_cancel_right₀ _ (pow_ne_zero _ hD), ← map_mul]
+    rw [div_mul_eq_mul_div, hProdEq, mul_div_cancel_right₀ _ (pow_ne_zero _ hD), ← map_mul]
     exact trace_mul_const_eq_aeval_smul hQ _
   rw [pth_power_pairing_eq_trace_coeff p hx hT hm (div_mul_cancel₀ _ (pow_ne_zero _ hD)).symm hQ', coeff_smul,
     smul_eq_mul]

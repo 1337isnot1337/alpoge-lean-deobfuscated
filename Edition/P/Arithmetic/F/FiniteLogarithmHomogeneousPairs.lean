@@ -102,19 +102,19 @@ lemma nat_cast_ne_of_gap_lt_char {a b : ℕ} (h1 : a < b) (h2 : b < a + p) : (b 
   have := Nat.le_of_dvd (by omega) h3
   omega
 
-lemma nodal_mul_coeff_finite_logarithm (n : ℕ) (s : Finset ℕ) (m : ℕ) (homogeneous_eq_span_variable_pow : ∀ k ∈ s, k < p) (hcard : n < s.card)
+lemma nodal_mul_coeff_finite_logarithm (n : ℕ) (s : Finset ℕ) (m : ℕ) (hLtP : ∀ k ∈ s, k < p) (hcard : n < s.card)
     (hs : ∀ k ∈ s, k < m ∧ m < k + p) :
     (Lagrange.nodal s (fun k : ℕ => (k : K))).eval (m : K) * (interpolationPolynomial K n s * finiteLogarithm p).coeff m =
       (finiteVanishingProduct K n).eval (m : K) := by
-  have hinj := nat_cast_inj_on_below_char (K := K) p s homogeneous_eq_span_variable_pow
-  have growthLabelNode : ∀ k ∈ s, (m : K) ≠ (fun k : ℕ => (k : K)) k :=
+  have hinj := nat_cast_inj_on_below_char (K := K) p s hLtP
+  have hNeNodes : ∀ k ∈ s, (m : K) ≠ (fun k : ℕ => (k : K)) k :=
     fun k hk => nat_cast_ne_of_gap_lt_char (K := K) p (hs k hk).1 (hs k hk).2
   have hIndexWeightEq : (finiteVanishingProduct K n).degree < s.card := by
     have := nat_degree_vanishing_product_le (K := K) n
     calc (finiteVanishingProduct K n).degree ≤ (finiteVanishingProduct K n).natDegree := degree_le_natDegree
       _ < s.card := by exact_mod_cast (lt_of_le_of_lt this hcard)
   conv_rhs => rw [Lagrange.eq_interpolate hinj hIndexWeightEq]
-  rw [Lagrange.eval_interpolate_not_at_node _ growthLabelNode,
+  rw [Lagrange.eval_interpolate_not_at_node _ hNeNodes,
     coeff_interpolation_poly_mul n s _ m fun k hk => (hs k hk).1.le]
   congr 1
   refine sum_congr rfl fun k hk => ?_
@@ -155,48 +155,48 @@ theorem exists_finite_logarithm_pairs {n : ℕ} (hpn : p = 2 * n + 1) : ∃ (b a
   have hn : 1 ≤ n := by have := hp.out.two_le; omega
   set s0 : Finset ℕ := range (n + 1)
   set s1 : Finset ℕ := Icc 1 (n + 1)
-  set prodB := interpolationPolynomial K n s0
-  set b1 := interpolationPolynomial K n s1
-  have hNonneg6 : prodB.natDegree ≤ n := nat_degree_interpolation_poly_le n n s0 fun k hk => by
+  set interpA := interpolationPolynomial K n s0
+  set interpB := interpolationPolynomial K n s1
+  have hDegLe85 : interpA.natDegree ≤ n := nat_degree_interpolation_poly_le n n s0 fun k hk => by
     simp only [s0, mem_range] at hk; omega
-  have hb1 : b1.natDegree ≤ n + 1 := nat_degree_interpolation_poly_le n (n + 1) s1 fun k hk => by
+  have hb1 : interpB.natDegree ≤ n + 1 := nat_degree_interpolation_poly_le n (n + 1) s1 fun k hk => by
     simp only [s1, mem_Icc] at hk; omega
   have hl := nat_degree_finite_logarithm_le (K := K) p
   have hLowerRangeLt : ∀ k ∈ s0, k < p := fun k hk => by simp only [s0, mem_range] at hk; omega
   have hUpperRangeLt : ∀ k ∈ s1, k < p := fun k hk => by simp only [s1, mem_Icc] at hk; omega
   have hc0 : n < s0.card := by simp [s0]
   have hc1 : n < s1.card := by simp [s1]
-  have exists_bounded_idempotent_inverse : ∀ m, n < m → m < p → (prodB * finiteLogarithm p).coeff m = 0 := by
+  have exists_bounded_idempotent_inverse : ∀ m, n < m → m < p → (interpA * finiteLogarithm p).coeff m = 0 := by
     intro m h1 h2
     have hs : ∀ k ∈ s0, k < m ∧ m < k + p := fun k hk => by simp only [s0, mem_range] at hk; omega
     have key := nodal_mul_coeff_finite_logarithm (K := K) p n s0 m hLowerRangeLt hc0 hs
     rw [vanishing_product_eval_upper_half p hpn h1 h2] at key
     exact (mul_eq_zero.mp key).resolve_left (nodal_eval_ne_zero_of_gaps p s0 m hs)
-  have hGapCoeffZero : ∀ m, n + 1 < m → m < p → (b1 * finiteLogarithm p).coeff m = 0 := by
+  have hGapCoeffZero : ∀ m, n + 1 < m → m < p → (interpB * finiteLogarithm p).coeff m = 0 := by
     intro m h1 h2
     have hs : ∀ k ∈ s1, k < m ∧ m < k + p := fun k hk => by simp only [s1, mem_Icc] at hk; omega
     have key := nodal_mul_coeff_finite_logarithm (K := K) p n s1 m hUpperRangeLt hc1 hs
     rw [vanishing_product_eval_upper_half p hpn (by omega) h2] at key
     exact (mul_eq_zero.mp key).resolve_left (nodal_eval_ne_zero_of_gaps p s1 m hs)
-  have hCoeffPNeZero : (b1 * finiteLogarithm p).coeff p ≠ 0 := by
+  have hCoeffPNeZero : (interpB * finiteLogarithm p).coeff p ≠ 0 := by
     have hs : ∀ k ∈ s1, k < p ∧ p < k + p := fun k hk => by simp only [s1, mem_Icc] at hk; omega
     have key := nodal_mul_coeff_finite_logarithm (K := K) p n s1 p hUpperRangeLt hc1 hs
     rw [CharP.cast_eq_zero] at key
     intro h0
     rw [h0, mul_zero] at key
     exact vanishing_product_eval_zero_ne_zero p hpn key.symm
-  have e0 := eq_low_add_pow_mul_high (prodB * finiteLogarithm p) (show n < p by omega)
+  have e0 := eq_low_add_pow_mul_high (interpA * finiteLogarithm p) (show n < p by omega)
     ((natDegree_mul_le).trans (by omega)) exists_bounded_idempotent_inverse
-  have e1 := eq_low_add_pow_mul_high (b1 * finiteLogarithm p) (show n + 1 < p by omega)
+  have e1 := eq_low_add_pow_mul_high (interpB * finiteLogarithm p) (show n + 1 < p by omega)
     ((natDegree_mul_le).trans (by omega)) hGapCoeffZero
-  set a0 := low (prodB * finiteLogarithm p) n
-  set hrZeroCond := high p (prodB * finiteLogarithm p) n
-  set a1 := low (b1 * finiteLogarithm p) (n + 1)
-  set r1 := high p (b1 * finiteLogarithm p) (n + 1)
-  set g := prodB * r1 - b1 * hrZeroCond
-  have hDetAux4 : b1 * a0 - prodB * a1 = X ^ p * g := by
-    simp only [g]; linear_combination (-b1) * e0 + prodB * e1
-  have hIndexWeightEq : (b1 * a0 - prodB * a1).natDegree ≤ p := by
+  set a0 := low (interpA * finiteLogarithm p) n
+  set highPart := high p (interpA * finiteLogarithm p) n
+  set a1 := low (interpB * finiteLogarithm p) (n + 1)
+  set r1 := high p (interpB * finiteLogarithm p) (n + 1)
+  set g := interpA * r1 - interpB * highPart
+  have hCombination5 : interpB * a0 - interpA * a1 = X ^ p * g := by
+    simp only [g]; linear_combination (-interpB) * e0 + interpA * e1
+  have hIndexWeightEq : (interpB * a0 - interpA * a1).natDegree ≤ p := by
     refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
     · exact natDegree_mul_le.trans (by have : a0.natDegree ≤ n := nat_degree_low_le _ _; omega)
     · exact natDegree_mul_le.trans (by have : a1.natDegree ≤ n + 1 := nat_degree_low_le _ _; omega)
@@ -204,26 +204,26 @@ theorem exists_finite_logarithm_pairs {n : ℕ} (hpn : p = 2 * n + 1) : ∃ (b a
     by_cases hg0 : g = 0
     · rw [hg0]; simp
     · apply eq_C_of_natDegree_eq_zero
-      rw [hDetAux4, natDegree_mul (pow_ne_zero _ X_ne_zero) hg0, natDegree_X_pow] at hIndexWeightEq
+      rw [hCombination5, natDegree_mul (pow_ne_zero _ X_ne_zero) hg0, natDegree_X_pow] at hIndexWeightEq
       omega
   have hκ : g.coeff 0 ≠ 0 := by
-    have hConstantCoeffZero : b1.coeff 0 = 0 := by rw [coeff_zero_interpolation_poly]; simp [s1]
-    have hProdB : prodB.coeff 0 ≠ 0 := by
+    have hBCoeffZero : interpB.coeff 0 = 0 := by rw [coeff_zero_interpolation_poly]; simp [s1]
+    have hACoeffNe : interpA.coeff 0 ≠ 0 := by
       rw [coeff_zero_interpolation_poly, if_pos (by simp [s0]), interpolationWeight]
       refine mul_ne_zero (Lagrange.nodalWeight_ne_zero (nat_cast_inj_on_below_char p s0 hLowerRangeLt) (by simp [s0])) ?_
       simpa using vanishing_product_eval_zero_ne_zero (K := K) p hpn
-    have hrOneEq : r1.coeff 0 = (b1 * finiteLogarithm p).coeff p := by
+    have hROneCoeff : r1.coeff 0 = (interpB * finiteLogarithm p).coeff p := by
       simp only [r1, high, finset_sum_coeff, coeff_C_mul_X_pow]
       rw [Finset.sum_ite_eq]; simp
-    simp only [g, coeff_sub, mul_coeff_zero, hConstantCoeffZero, zero_mul, sub_zero, hrOneEq]
-    exact mul_ne_zero hProdB hCoeffPNeZero
-  refine ⟨![prodB, b1], ![a0, a1], ![hrZeroCond, r1], g.coeff 0, hκ, ?_, ?_⟩
+    simp only [g, coeff_sub, mul_coeff_zero, hBCoeffZero, zero_mul, sub_zero, hROneCoeff]
+    exact mul_ne_zero hACoeffNe hCoeffPNeZero
+  refine ⟨![interpA, interpB], ![a0, a1], ![highPart, r1], g.coeff 0, hκ, ?_, ?_⟩
   · intro i
     fin_cases i
-    · exact ⟨hNonneg6, nat_degree_low_le _ _, nat_degree_high_le _ _ _, e0⟩
+    · exact ⟨hDegLe85, nat_degree_low_le _ _, nat_degree_high_le _ _ _, e0⟩
     · exact ⟨hb1, nat_degree_low_le _ _, nat_degree_high_le _ _ _, e1⟩
-  · show b1 * a0 - prodB * a1 = C (g.coeff 0) * X ^ p
-    rw [hDetAux4, mul_comm]
+  · show interpB * a0 - interpA * a1 = C (g.coeff 0) * X ^ p
+    rw [hCombination5, mul_comm]
     exact congrArg (· * X ^ p) hg
 
 end CharP
@@ -272,20 +272,20 @@ lemma prime_mul_coeff_teichmuller_carry (p : ℕ) [hp : Fact p.Prime] (k : ℕ) 
 
 lemma eval_witt_carry_eq_finite_logarithm (hSC : SecondWittCoordinateFormulas) (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) :
     MvPolynomial.aeval ![(X - 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]), 1] (teichmullerSumCoeffOne p) = finiteLogarithm p := by
-  have hAdd2 := ((hSC p hp2).2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X] (WittVector.teichmuller p (X - 1)) 1).1
+  have hTeich := ((hSC p hp2).2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X] (WittVector.teichmuller p (X - 1)) 1).1
   have t1 : (WittVector.teichmuller p (X - 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X])).coeff 1 = 0 := by
     apply WittVector.teichmuller_coeff_pos; norm_num
   have t2 : (1 : WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]).coeff 1 = 0 := by
     apply WittVector.one_coeff_eq_of_pos; norm_num
-  rw [t1, t2, WittVector.teichmuller_coeff_zero, WittVector.one_coeff_zero, zero_add, zero_add] at hAdd2
-  rw [← hAdd2]
-  have hMapEq12 : WittVector.map (Polynomial.mapRingHom (Int.castRingHom (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)))
+  rw [t1, t2, WittVector.teichmuller_coeff_zero, WittVector.one_coeff_zero, zero_add, zero_add] at hTeich
+  rw [← hTeich]
+  have hMapEq : WittVector.map (Polynomial.mapRingHom (Int.castRingHom (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)))
       (WittVector.teichmuller p (X - 1 : ℤ[X]) + 1) = WittVector.teichmuller p (X - 1) + 1 := by
     simp [WittVector.map_teichmuller]
-  rw [← hMapEq12, WittVector.map_coeff]
+  rw [← hMapEq, WittVector.map_coeff]
   ext k
   simp only [Polynomial.coe_mapRingHom, Polynomial.coeff_map, eq_intCast]
-  set local_expansion_of_pointwise_membership := ((WittVector.teichmuller p (X - 1 : ℤ[X]) + 1).coeff 1).coeff k
+  set coeffK := ((WittVector.teichmuller p (X - 1 : ℤ[X]) + 1).coeff 1).coeff k
   have hk := prime_mul_coeff_teichmuller_carry p k
   have hc : ((X - 1 : ℤ[X]) ^ p).coeff k = (-1) ^ (p - k) * (p.choose k : ℤ) := by
     rw [show (X - 1 : ℤ[X]) = X + C (-1) by simp [sub_eq_add_neg], coeff_X_add_C_pow]
@@ -295,17 +295,17 @@ lemma eval_witt_carry_eq_finite_logarithm (hSC : SecondWittCoordinateFormulas) (
   rw [coeff_finite_logarithm]
   split_ifs with h
   · obtain ⟨q, hq⟩ := hp.out.dvd_choose_self (show k ≠ 0 by omega) h.2
-    have hz : local_expansion_of_pointwise_membership = (-1) ^ (p - k) * q := by
+    have hz : coeffK = (-1) ^ (p - k) * q := by
       rw [if_neg (by omega), if_neg (by omega), hq] at hk
       apply mul_left_cancel₀ hpz
       push_cast at hk ⊢
       linear_combination hk
-    have hTwoLe7 : (p - 1).choose (k - 1) = q * k := by
+    have hChooseEq : (p - 1).choose (k - 1) = q * k := by
       have := Nat.add_one_mul_choose_eq (p - 1) (k - 1)
       rw [Nat.sub_add_cancel hp.out.one_lt.le, Nat.sub_add_cancel (by omega : 1 ≤ k), hq] at this
       exact Nat.eq_of_mul_eq_mul_left hp.out.pos (by rw [this]; ring)
     have h1 := cast_choose_prime_sub_one (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p (k - 1) (by omega)
-    rw [hTwoLe7] at h1
+    rw [hChooseEq] at h1
     push_cast at h1
     apply eq_inv_of_mul_eq_one_left
     rw [hz]
@@ -314,7 +314,7 @@ lemma eval_witt_carry_eq_finite_logarithm (hSC : SecondWittCoordinateFormulas) (
       rw [← pow_add, show p - k + (k - 1) = p - 1 by omega]
       exact (Nat.Odd.sub_odd hodd odd_one).neg_one_pow
     linear_combination ((-1 : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ^ (p - k)) * h1 + h4
-  · have hz : local_expansion_of_pointwise_membership = 0 := by
+  · have hz : coeffK = 0 := by
       refine (mul_eq_zero.mp ?_).resolve_left hpz
       rw [hk]
       by_cases h0 : k = 0
@@ -348,7 +348,7 @@ theorem homogeneous_pairs_of_witt_formulas : HomogeneousPairsFromWittFormulas :=
   intro hSC p _ hp2
   obtain ⟨n, hpn⟩ : ∃ n, p = 2 * n + 1 :=
     ⟨p / 2, by have := (Fact.out : p.Prime).eq_two_or_odd.resolve_left hp2; omega⟩
-  obtain ⟨b, a, r, κ, hκ, h, hDetAux4⟩ := exists_finite_logarithm_pairs (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p hpn
+  obtain ⟨b, a, r, κ, hκ, h, hCombination5⟩ := exists_finite_logarithm_pairs (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p hpn
   have hl : ((finiteLogarithm p : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]).comp (X + 1)).natDegree ≤ p :=
     (nat_degree_comp_X_add_one_le _).trans (nat_degree_finite_logarithm_le p)
   have hX : ((X + 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]) ^ p).natDegree ≤ p :=
@@ -371,17 +371,17 @@ theorem homogeneous_pairs_of_witt_formulas : HomogeneousPairsFromWittFormulas :=
         ((nat_degree_comp_X_add_one_le _).trans hr), ← homogenize_neg]
     congr 1
     linear_combination (-1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]) * e'
-  · obtain ⟨hNonneg6, ha0, -, -⟩ := h 0
-    obtain ⟨hb1, hA7, -, -⟩ := h 1
-    simp only [Fin.val_zero, Fin.val_one, add_zero] at hNonneg6 ha0 hb1 hA7 ⊢
+  · obtain ⟨hDegLe85, ha0, -, -⟩ := h 0
+    obtain ⟨hb1, hbSecond, -, -⟩ := h 1
+    simp only [Fin.val_zero, Fin.val_one, add_zero] at hDegLe85 ha0 hb1 hbSecond ⊢
     rw [← homogenize_mul _ _ ((nat_degree_comp_X_add_one_le _).trans hb1)
         ((nat_degree_comp_X_add_one_le _).trans ha0),
-      ← homogenize_mul _ _ ((nat_degree_comp_X_add_one_le _).trans hNonneg6)
-        ((nat_degree_comp_X_add_one_le _).trans hA7),
+      ← homogenize_mul _ _ ((nat_degree_comp_X_add_one_le _).trans hDegLe85)
+        ((nat_degree_comp_X_add_one_le _).trans hbSecond),
       show n + 1 + n = p by omega, show n + (n + 1) = p by omega, ← homogenize_sub,
       ← homogenize_X_add_one_pow, ← homogenize_C_mul]
     congr 1
-    have h2 : (b 1 * a 0 - b 0 * a 1).comp (X + 1) = (C κ * X ^ p).comp (X + 1) := by rw [hDetAux4]
+    have h2 : (b 1 * a 0 - b 0 * a 1).comp (X + 1) = (C κ * X ^ p).comp (X + 1) := by rw [hCombination5]
     rwa [sub_comp, mul_comp, mul_comp, mul_comp, C_comp, X_pow_comp] at h2
 
 end ArithmeticCore.Flat.ExplicitAbc

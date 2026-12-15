@@ -17,7 +17,7 @@ namespace ForwardStep
 
 variable {M : Type} [Field M]
 
-section localDerivativeEstimate
+section DerivationSection
 variable [CharZero M] (D : Derivation ℚ M M)
 
 theorem log_deriv_mul3 {a b : M} (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -40,7 +40,7 @@ theorem log_deriv_multiset_prod (s : Multiset M) (hs : ∀ a ∈ s, a ≠ 0) :
     rw [Multiset.prod_cons, Multiset.map_cons, Multiset.sum_cons,
       log_deriv_mul3 D (hs a (Multiset.mem_cons_self a s)) (Multiset.prod_ne_zero fun h => hs' 0 h rfl), ih hs']
 
-end localDerivativeEstimate
+end DerivationSection
 
 section Valuation
 variable {O : ValuationSubring M}
@@ -103,15 +103,15 @@ theorem valuation_sub_eq_center_sub {a : M} (h : O.valuation (x - a₀) < O.valu
   have : x - a = (x - a₀) + (a₀ - a) := by ring
   rw [this, Valuation.map_add_eq_of_lt_right _ h]
 
-theorem valuation_sub_eq_approx_dist {a : M} (hApproxDist : O.valuation (x - a₀) ≤ O.valuation (x - a))
+theorem valuation_sub_eq_approx_dist {a : M} (hClosest : O.valuation (x - a₀) ≤ O.valuation (x - a))
     (h : ¬ O.valuation (x - a₀) < O.valuation (a₀ - a)) : O.valuation (x - a) = O.valuation (x - a₀) := by
-  refine le_antisymm ?_ hApproxDist
+  refine le_antisymm ?_ hClosest
   have : x - a = (x - a₀) + (a₀ - a) := by ring
   rw [this]
   exact Valuation.map_add_le _ le_rfl (not_lt.1 h)
 
 theorem valuation_prod_eq_comparison_prod (hvb : O.valuation b = O.valuation (x - a₀)) (s : Multiset M)
-    (hApproxDist : ∀ a ∈ s, O.valuation (x - a₀) ≤ O.valuation (x - a)) :
+    (hClosest : ∀ a ∈ s, O.valuation (x - a₀) ≤ O.valuation (x - a)) :
     O.valuation (s.map (x - ·)).prod = O.valuation (s.map (comparisonFactor O x a₀ b)).prod := by
   rw [map_multiset_prod, map_multiset_prod, Multiset.map_map, Multiset.map_map]
   congr 1
@@ -119,27 +119,27 @@ theorem valuation_prod_eq_comparison_prod (hvb : O.valuation b = O.valuation (x 
   simp only [Function.comp_apply]
   by_cases h : O.valuation (x - a₀) < O.valuation (a₀ - a)
   · rw [comparison_factor_eq_sub h, valuation_sub_eq_center_sub h]
-  · rw [comparison_factor_eq_scale h, valuation_sub_eq_approx_dist (hApproxDist a ha) h, hvb]
+  · rw [comparison_factor_eq_scale h, valuation_sub_eq_approx_dist (hClosest a ha) h, hvb]
 
 theorem valuation_prod_eq_comparison_mul_pow (hb1 : O.valuation b = 1) (s : Multiset M)
-    (hApproxDist : ∀ a ∈ s, O.valuation (x - a₀) ≤ O.valuation (x - a)) :
+    (hClosest : ∀ a ∈ s, O.valuation (x - a₀) ≤ O.valuation (x - a)) :
     ∃ n : ℕ, O.valuation (s.map (x - ·)).prod =
       O.valuation (s.map (comparisonFactor O x a₀ b)).prod * O.valuation (x - a₀) ^ n := by
   induction s using Multiset.induction_on with
   | empty => exact ⟨0, by simp⟩
   | cons a s ih =>
-    obtain ⟨n, hn⟩ := ih fun c hc => hApproxDist c (Multiset.mem_cons_of_mem hc)
+    obtain ⟨n, hn⟩ := ih fun c hc => hClosest c (Multiset.mem_cons_of_mem hc)
     simp only [Multiset.map_cons, Multiset.prod_cons, map_mul, hn]
     by_cases h : O.valuation (x - a₀) < O.valuation (a₀ - a)
     · refine ⟨n, ?_⟩
       rw [comparison_factor_eq_sub h, valuation_sub_eq_center_sub h]
       ac_rfl
     · refine ⟨n + 1, ?_⟩
-      rw [comparison_factor_eq_scale h, valuation_sub_eq_approx_dist (hApproxDist a (Multiset.mem_cons_self a s)) h, hb1, one_mul,
+      rw [comparison_factor_eq_scale h, valuation_sub_eq_approx_dist (hClosest a (Multiset.mem_cons_self a s)) h, hb1, one_mul,
         pow_succ]
       ac_rfl
 
-section DerivationExtension2
+section CharZeroSection
 variable [CharZero M]
 
 theorem deriv_sub_eq_scale_add_correction (D : Derivation ℚ M M) (hb : b ≠ 0) (hx : D x = D a₀ + (x - a₀) * (D b / b)) (a : M) :
@@ -157,9 +157,9 @@ theorem deriv_sub_eq_scale_add_correction (D : Derivation ℚ M M) (hb : b ≠ 0
 
 theorem comparison_log_deriv_error_bound (strict : Prop) (D : Derivation ℚ M M) (hb : b ≠ 0)
     (hx : D x = D a₀ + (x - a₀) * (D b / b)) {a : M} (hxa : x - a ≠ 0)
-    (hApproxDist : O.valuation (x - a₀) ≤ O.valuation (x - a))
+    (hClosest : O.valuation (x - a₀) ≤ O.valuation (x - a))
     (hbound : LogDerivBounded O strict D ((a₀ - a) / b))
-    (hAgreement : O.valuation (a₀ - a) = O.valuation (x - a₀) → O.valuation ((a₀ - a) / b) = 1) :
+    (hValUnit4 : O.valuation (a₀ - a) = O.valuation (x - a₀) → O.valuation ((a₀ - a) / b) = 1) :
     O.valuation (D (x - a) / (x - a) - D (comparisonFactor O x a₀ b a) / comparisonFactor O x a₀ b a) ≤ 1 ∧
       (strict → O.valuation
         (D (x - a) / (x - a) - D (comparisonFactor O x a₀ b a) / comparisonFactor O x a₀ b a) < 1) := by
@@ -184,11 +184,11 @@ theorem comparison_log_deriv_error_bound (strict : Prop) (D : Derivation ℚ M M
         -((x - a₀) / (x - a)) * (D ((a₀ - a) / b) / ((a₀ - a) / b)) := by
       rw [key, hw]
       linear_combination (D ((a₀ - a) / b) / ((a₀ - a) / b)) * h1
-    have hUpper : O.valuation ((x - a₀) / (x - a)) < 1 :=
+    have hValLtOne : O.valuation ((x - a₀) / (x - a)) < 1 :=
       valuation_div_lt_one2 (by rw [valuation_sub_eq_center_sub hIdentity]; exact hIdentity)
     have hlt : O.valuation (-((x - a₀) / (x - a)) * (D ((a₀ - a) / b) / ((a₀ - a) / b))) < 1 := by
       rw [map_mul, Valuation.map_neg]
-      exact lt_of_le_of_lt (mul_le_of_le_one_right' hr) hUpper
+      exact lt_of_le_of_lt (mul_le_of_le_one_right' hr) hValLtOne
     rw [he]
     exact ⟨hlt.le, fun _ => hlt⟩
   · have he : D (x - a) / (x - a) - D b / b =
@@ -196,18 +196,18 @@ theorem comparison_log_deriv_error_bound (strict : Prop) (D : Derivation ℚ M M
       rw [key]
       ring
     have hle : O.valuation (a₀ - a) ≤ O.valuation (x - a₀) := not_lt.1 hIdentity
-    have hint : O.valuation ((a₀ - a) / (x - a)) ≤ 1 := valuation_div_le_one hxa (hle.trans hApproxDist)
+    have hint : O.valuation ((a₀ - a) / (x - a)) ≤ 1 := valuation_div_le_one hxa (hle.trans hClosest)
     rw [he, map_mul]
     refine ⟨mul_le_one' hint hr, fun hs => ?_⟩
     rcases hle.lt_or_eq with hlt | heq
-    · exact lt_of_le_of_lt (mul_le_of_le_one_right' hr) (valuation_div_lt_one2 (hlt.trans_le hApproxDist))
-    · exact lt_of_le_of_lt (mul_le_of_le_one_left' hint) (hbound.2 hs (hAgreement heq))
+    · exact lt_of_le_of_lt (mul_le_of_le_one_right' hr) (valuation_div_lt_one2 (hlt.trans_le hClosest))
+    · exact lt_of_le_of_lt (mul_le_of_le_one_left' hint) (hbound.2 hs (hValUnit4 heq))
 
 theorem growth_bound_of_comparison_quotient (strict : Prop) (D : Derivation ℚ M M) {c : M} {P Q : Multiset M}
     (hb : b ≠ 0) (hc : c ≠ 0) (hx : D x = D a₀ + (x - a₀) * (D b / b))
-    (hxa : ∀ a ∈ P + Q, x - a ≠ 0) (hApproxDist : ∀ a ∈ P + Q, O.valuation (x - a₀) ≤ O.valuation (x - a))
+    (hxa : ∀ a ∈ P + Q, x - a ≠ 0) (hClosest : ∀ a ∈ P + Q, O.valuation (x - a₀) ≤ O.valuation (x - a))
     (hbound : ∀ a ∈ P + Q, LogDerivBounded O strict D ((a₀ - a) / b))
-    (hAgreement : ∀ a ∈ P + Q, O.valuation (a₀ - a) = O.valuation (x - a₀) → O.valuation ((a₀ - a) / b) = 1)
+    (hValUnit4 : ∀ a ∈ P + Q, O.valuation (a₀ - a) = O.valuation (x - a₀) → O.valuation ((a₀ - a) / b) = 1)
     (hValEq14 : O.valuation (c * (P.map (x - ·)).prod / (Q.map (x - ·)).prod) = 1 →
       O.valuation (c * (P.map (comparisonFactor O x a₀ b)).prod / (Q.map (comparisonFactor O x a₀ b)).prod) = 1)
     (hcomp : LogDerivBounded O strict D
@@ -216,7 +216,7 @@ theorem growth_bound_of_comparison_quotient (strict : Prop) (D : Derivation ℚ 
   have hP : ∀ a ∈ P, a ∈ P + Q := fun a ha => Multiset.mem_add.2 (Or.inl ha)
   have hQ : ∀ a ∈ Q, a ∈ P + Q := fun a ha => Multiset.mem_add.2 (Or.inr ha)
   have hw0 : ∀ a ∈ P + Q, comparisonFactor O x a₀ b a ≠ 0 := fun a _ => comparison_factor_ne_zero hb a
-  have hProdBound : ∀ (f : M → M) (s : Multiset M), (∀ a ∈ s, f a ≠ 0) → (s.map f).prod ≠ 0 := by
+  have hProdNeZero : ∀ (f : M → M) (s : Multiset M), (∀ a ∈ s, f a ≠ 0) → (s.map f).prod ≠ 0 := by
     intro f s hs h
     obtain ⟨a, ha, h0⟩ := Multiset.mem_map.1 (Multiset.prod_eq_zero_iff.1 h)
     exact hs a ha h0
@@ -229,9 +229,9 @@ theorem growth_bound_of_comparison_quotient (strict : Prop) (D : Derivation ℚ 
         D c / c + (P.map fun a => D (f a) / f a).sum - (Q.map fun a => D (f a) / f a).sum := by
     intro f hf
     have hfP : ∀ a ∈ P, f a ≠ 0 := fun a ha => hf a (hP a ha)
-    have hQAux5 : ∀ a ∈ Q, f a ≠ 0 := fun a ha => hf a (hQ a ha)
-    rw [log_deriv_div2 D (mul_ne_zero hc (hProdBound f P hfP)) (hProdBound f Q hQAux5), log_deriv_mul3 D hc (hProdBound f P hfP),
-      log_deriv_multiset_prod D _ (hmem f P hfP), log_deriv_multiset_prod D _ (hmem f Q hQAux5), Multiset.map_map, Multiset.map_map]
+    have hQNeZero : ∀ a ∈ Q, f a ≠ 0 := fun a ha => hf a (hQ a ha)
+    rw [log_deriv_div2 D (mul_ne_zero hc (hProdNeZero f P hfP)) (hProdNeZero f Q hQNeZero), log_deriv_mul3 D hc (hProdNeZero f P hfP),
+      log_deriv_multiset_prod D _ (hmem f P hfP), log_deriv_multiset_prod D _ (hmem f Q hQNeZero), Multiset.map_map, Multiset.map_map]
     rfl
   have hdiff : D (c * (P.map (x - ·)).prod / (Q.map (x - ·)).prod) / (c * (P.map (x - ·)).prod / (Q.map (x - ·)).prod) =
       D (c * (P.map (comparisonFactor O x a₀ b)).prod / (Q.map (comparisonFactor O x a₀ b)).prod) /
@@ -240,19 +240,19 @@ theorem growth_bound_of_comparison_quotient (strict : Prop) (D : Derivation ℚ 
           (Q.map fun a => D (x - a) / (x - a) - D (comparisonFactor O x a₀ b a) / comparisonFactor O x a₀ b a).sum) := by
     rw [hsplit (fun a => x - a) hxa, hsplit (comparisonFactor O x a₀ b) hw0, Multiset.sum_map_sub, Multiset.sum_map_sub]
     ring
-  have hSumLe := fun a (ha : a ∈ P + Q) =>
-    comparison_log_deriv_error_bound strict D hb hx (hxa a ha) (hApproxDist a ha) (hbound a ha) (hAgreement a ha)
+  have hBoundEach := fun a (ha : a ∈ P + Q) =>
+    comparison_log_deriv_error_bound strict D hb hx (hxa a ha) (hClosest a ha) (hbound a ha) (hValUnit4 a ha)
   refine ⟨?_, fun hs hWitness => ?_⟩
   · rw [hdiff]
     exact Valuation.map_add_le _ hcomp.1 (Valuation.map_sub_le _
-      (valuation_multiset_sum_le_one P _ fun a ha => (hSumLe a (hP a ha)).1)
-      (valuation_multiset_sum_le_one Q _ fun a ha => (hSumLe a (hQ a ha)).1))
+      (valuation_multiset_sum_le_one P _ fun a ha => (hBoundEach a (hP a ha)).1)
+      (valuation_multiset_sum_le_one Q _ fun a ha => (hBoundEach a (hQ a ha)).1))
   · rw [hdiff]
     exact Valuation.map_add_lt _ (hcomp.2 hs (hValEq14 hWitness)) (Valuation.map_sub_lt _
-      (valuation_multiset_sum_lt_one P _ fun a ha => (hSumLe a (hP a ha)).2 hs)
-      (valuation_multiset_sum_lt_one Q _ fun a ha => (hSumLe a (hQ a ha)).2 hs))
+      (valuation_multiset_sum_lt_one P _ fun a ha => (hBoundEach a (hP a ha)).2 hs)
+      (valuation_multiset_sum_lt_one Q _ fun a ha => (hBoundEach a (hQ a ha)).2 hs))
 
-end DerivationExtension2
+end CharZeroSection
 
 end Comparison
 
@@ -318,9 +318,9 @@ theorem exists_derivation_of_transcendental (dual : DualDerivationsExist2) (K₀
     (algebraicIndependent_singleton_iff (⟨x, rfl⟩ : ({x} : Set M))).2 hx
   obtain ⟨t, hxt, ht⟩ := exists_isTranscendenceBasis_superset hind
   classical
-  obtain ⟨E, hENonneg, hEBound⟩ := dual M K₀ t ((↑) : t → M) ht
-  refine ⟨E ⟨x, hxt rfl⟩, hENonneg _, ?_⟩
-  simpa using hEBound ⟨x, hxt rfl⟩ ⟨x, hxt rfl⟩
+  obtain ⟨E, hDiag9, hRest26⟩ := dual M K₀ t ((↑) : t → M) ht
+  refine ⟨E ⟨x, hxt rfl⟩, hDiag9 _, ?_⟩
+  simpa using hRest26 ⟨x, hxt rfl⟩ ⟨x, hxt rfl⟩
 
 end ForwardStep
 
@@ -334,8 +334,8 @@ theorem simple_extension_of_dual_derivations : SimpleExtensionFromDualDerivation
     intro Ξ hFiltrationRelation
     exact ⟨Ξ, fun g hg => hsup ▸ hFiltrationRelation g hg, fun strict D hD => ⟨D, fun _ _ => rfl, hD⟩⟩
   classical
-  have hStepError : Transcendental K₀ x := fun h => hxK (mem_of_isAlgebraic_of_isAlgClosed K₀ h)
-  obtain ⟨E, hENonneg, hEBound⟩ := exists_derivation_of_transcendental dual K₀ hStepError
+  have hTranscend : Transcendental K₀ x := fun h => hxK (mem_of_isAlgebraic_of_isAlgClosed K₀ h)
+  obtain ⟨E, hDiag9, hRest26⟩ := exists_derivation_of_transcendental dual K₀ hTranscend
   have hxa : ∀ a ∈ K₀, x - a ≠ 0 := fun a ha h => hxK (sub_eq_zero.1 h ▸ ha)
   intro Ξ hFiltrationRelation
   choose c P Q hCastC hPQ hfac using fun g : Ξ => exists_split_rational_repr K₀ x (hFiltrationRelation g g.2)
@@ -350,14 +350,14 @@ theorem simple_extension_of_dual_derivations : SimpleExtensionFromDualDerivation
     Finset.mem_insert_of_mem (Finset.mem_biUnion.2 ⟨g, Finset.mem_attach _ _, Multiset.mem_toFinset.2 ha⟩)
   obtain ⟨a₀, haZeroMem3, ha₀⟩ := A.exists_min_image (fun a => O.valuation (x - a)) ⟨0, Finset.mem_insert_self _ _⟩
   have hδ : x - a₀ ≠ 0 := hxa a₀ (hA a₀ haZeroMem3)
-  have hValOne : O.valuation (x - a₀) ≠ 0 := (Valuation.ne_zero_iff _).2 hδ
-  obtain ⟨b, hKAux, hNonneg6, hValCases⟩ : ∃ b ∈ K₀, b ≠ 0 ∧ (O.valuation b = O.valuation (x - a₀) ∨
+  have hValNeZero : O.valuation (x - a₀) ≠ 0 := (Valuation.ne_zero_iff _).2 hδ
+  obtain ⟨b, hBMem, hBNeZero, hValCases⟩ : ∃ b ∈ K₀, b ≠ 0 ∧ (O.valuation b = O.valuation (x - a₀) ∨
       (b = 1 ∧ ∀ h ∈ K₀, O.valuation h ≠ O.valuation (x - a₀))) := by
     by_cases hex : ∃ h ∈ K₀, O.valuation h = O.valuation (x - a₀)
     · obtain ⟨h, hK, hWitness⟩ := hex
       refine ⟨h, hK, fun h0 => ?_, Or.inl hWitness⟩
       rw [h0, map_zero] at hWitness
-      exact hValOne hWitness.symm
+      exact hValNeZero hWitness.symm
     · simp only [not_exists, not_and] at hex
       exact ⟨1, one_mem _, one_ne_zero, Or.inr ⟨rfl, hex⟩⟩
   have hwK : ∀ a ∈ K₀, comparisonFactor O x a₀ b a ∈ K₀ := by
@@ -365,36 +365,36 @@ theorem simple_extension_of_dual_derivations : SimpleExtensionFromDualDerivation
     unfold comparisonFactor
     split_ifs
     · exact sub_mem (hA a₀ haZeroMem3) ha
-    · exact hKAux
+    · exact hBMem
   have hProdMem9 : ∀ s : Multiset M, (∀ a ∈ s, a ∈ K₀) → (s.map (comparisonFactor O x a₀ b)).prod ∈ K₀ := by
     intro s hs
     refine multiset_prod_mem _ fun y hy => ?_
     obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hy
     exact hwK a (hs a ha)
-  have hKPrimeBound : ∀ g : Ξ, c g * ((P g).map (comparisonFactor O x a₀ b)).prod /
+  have hRatioEq : ∀ g : Ξ, c g * ((P g).map (comparisonFactor O x a₀ b)).prod /
       ((Q g).map (comparisonFactor O x a₀ b)).prod ∈ K₀ := fun g =>
     div_mem (mul_mem (hCastC g) (hProdMem9 _ fun a ha => hPQ g a (Multiset.mem_add.2 (Or.inl ha))))
       (hProdMem9 _ fun a ha => hPQ g a (Multiset.mem_add.2 (Or.inr ha)))
-  let candidates : Finset M := A.image (fun a => (a₀ - a) / b) ∪ Ξ.attach.image fun g =>
+  let pointSet : Finset M := A.image (fun a => (a₀ - a) / b) ∪ Ξ.attach.image fun g =>
     c g * ((P g).map (comparisonFactor O x a₀ b)).prod / ((Q g).map (comparisonFactor O x a₀ b)).prod
-  have hCandidatesMem : ∀ y ∈ candidates, y ∈ K₀ := by
+  have hMemK : ∀ y ∈ pointSet, y ∈ K₀ := by
     intro y hy
     rcases Finset.mem_union.1 hy with hy | hy
     · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact div_mem (sub_mem (hA a₀ haZeroMem3) (hA a ha)) hKAux
+      exact div_mem (sub_mem (hA a₀ haZeroMem3) (hA a ha)) hBMem
     · obtain ⟨g, -, rfl⟩ := Finset.mem_image.1 hy
-      exact hKPrimeBound g
-  refine ⟨candidates, hCandidatesMem, fun strict D hD => ?_⟩
-  obtain ⟨D', hMapDPrime, hDPrimeX⟩ : ∃ D' : Derivation ℚ M M, (∀ y ∈ K₀, D' y = D y) ∧
+      exact hRatioEq g
+  refine ⟨pointSet, hMemK, fun strict D hD => ?_⟩
+  obtain ⟨D', hDerivExt, hDerivProp⟩ : ∃ D' : Derivation ℚ M M, (∀ y ∈ K₀, D' y = D y) ∧
       D' x = D a₀ + (x - a₀) * (D b / b) :=
-    ⟨D + (D a₀ + (x - a₀) * (D b / b) - D x) • E, fun y hy => by simp [hENonneg y hy], by simp [hEBound]⟩
-  rw [← hMapDPrime a₀ (hA a₀ haZeroMem3), ← hMapDPrime b hKAux] at hDPrimeX
-  have hbound : ∀ y ∈ candidates, LogDerivBounded O strict D' y := by
+    ⟨D + (D a₀ + (x - a₀) * (D b / b) - D x) • E, fun y hy => by simp [hDiag9 y hy], by simp [hRest26]⟩
+  rw [← hDerivExt a₀ (hA a₀ haZeroMem3), ← hDerivExt b hBMem] at hDerivProp
+  have hbound : ∀ y ∈ pointSet, LogDerivBounded O strict D' y := by
     intro y hy
     unfold LogDerivBounded
-    rw [hMapDPrime y (hCandidatesMem y hy)]
+    rw [hDerivExt y (hMemK y hy)]
     exact hD y hy
-  refine ⟨D', hMapDPrime, fun g hg => ?_⟩
+  refine ⟨D', hDerivExt, fun g hg => ?_⟩
   by_cases hg0 : g = 0
   · subst hg0
     simp [LogDerivBounded]
@@ -404,40 +404,39 @@ theorem simple_extension_of_dual_derivations : SimpleExtensionFromDualDerivation
     intro h
     rw [h, zero_mul, zero_div] at hfg
     exact hg0 hfg
-  have hApproxDist : ∀ a ∈ P ⟨g, hg⟩ + Q ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
+  have hClosest : ∀ a ∈ P ⟨g, hg⟩ + Q ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
     fun a ha => ha₀ a (hAddMem4 _ a ha)
-  have hLogBound : ∀ a ∈ P ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
-    fun a ha => hApproxDist a (Multiset.mem_add.2 (Or.inl ha))
-  have hnLeQ2 : ∀ a ∈ Q ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
-    fun a ha => hApproxDist a (Multiset.mem_add.2 (Or.inr ha))
+  have hValLeP : ∀ a ∈ P ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
+    fun a ha => hClosest a (Multiset.mem_add.2 (Or.inl ha))
+  have hValLeQ : ∀ a ∈ Q ⟨g, hg⟩, O.valuation (x - a₀) ≤ O.valuation (x - a) :=
+    fun a ha => hClosest a (Multiset.mem_add.2 (Or.inr ha))
   rw [hfg]
-  refine growth_bound_of_comparison_quotient strict D' hNonneg6 hc0 hDPrimeX (fun a ha => hxa a (hA a (hAddMem4 _ a ha))) hApproxDist
+  refine growth_bound_of_comparison_quotient strict D' hBNeZero hc0 hDerivProp (fun a ha => hxa a (hA a (hAddMem4 _ a ha))) hClosest
     (fun a ha => hbound _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (hAddMem4 _ a ha)))) ?_ ?_
     (hbound _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_attach _ _))))
   · intro a ha heq
     rcases hValCases with hvb | ⟨-, hnone⟩
-    · rw [map_div₀, heq, hvb, div_self hValOne]
+    · rw [map_div₀, heq, hvb, div_self hValNeZero]
     · exact absurd heq (hnone _ (sub_mem (hA a₀ haZeroMem3) (hA a (hAddMem4 _ a ha))))
   · rcases hValCases with hvb | ⟨rfl, hnone⟩
     · have hWitness : O.valuation (c ⟨g, hg⟩ * ((P ⟨g, hg⟩).map (x - ·)).prod / ((Q ⟨g, hg⟩).map (x - ·)).prod) =
           O.valuation (c ⟨g, hg⟩ * ((P ⟨g, hg⟩).map (comparisonFactor O x a₀ b)).prod /
             ((Q ⟨g, hg⟩).map (comparisonFactor O x a₀ b)).prod) := by
-        rw [map_div₀, map_mul, map_div₀, map_mul, valuation_prod_eq_comparison_prod hvb _ hLogBound,
-            valuation_prod_eq_comparison_prod hvb _ hnLeQ2]
+        rw [map_div₀, map_mul, map_div₀, map_mul, valuation_prod_eq_comparison_prod hvb _ hValLeP, valuation_prod_eq_comparison_prod hvb _ hValLeQ]
       exact fun h1 => hWitness ▸ h1
     · intro h1
-      obtain ⟨n, hn⟩ := valuation_prod_eq_comparison_mul_pow (b := 1) (map_one _) (P ⟨g, hg⟩) hLogBound
-      obtain ⟨m, hm⟩ := valuation_prod_eq_comparison_mul_pow (b := 1) (map_one _) (Q ⟨g, hg⟩) hnLeQ2
-      have hW3 : O.valuation ((Q ⟨g, hg⟩).map (comparisonFactor O x a₀ 1)).prod ≠ 0 := by
+      obtain ⟨n, hn⟩ := valuation_prod_eq_comparison_mul_pow (b := 1) (map_one _) (P ⟨g, hg⟩) hValLeP
+      obtain ⟨m, hm⟩ := valuation_prod_eq_comparison_mul_pow (b := 1) (map_one _) (Q ⟨g, hg⟩) hValLeQ
+      have hProdValNe : O.valuation ((Q ⟨g, hg⟩).map (comparisonFactor O x a₀ 1)).prod ≠ 0 := by
         refine (Valuation.ne_zero_iff _).2 fun h => ?_
         obtain ⟨a, -, h0⟩ := Multiset.mem_map.1 (Multiset.prod_eq_zero_iff.1 h)
         exact comparison_factor_ne_zero one_ne_zero a h0
-      refine eq_one_of_power_ratio_exclusion (n := n) (m := m) hValOne ?_ fun k hk => ⟨fun heq => ?_, fun heq => ?_⟩
-      · rw [map_div₀, map_mul, hn, hm, div_eq_one_iff_eq (mul_ne_zero hW3 (pow_ne_zero _ hValOne))] at h1
-        rw [map_div₀, map_mul, div_mul_eq_mul_div, div_eq_iff hW3, mul_assoc, h1, mul_comm]
-      · obtain ⟨w, hwK, hw⟩ := exists_of_valuation_pow_mem O K₀ (hKPrimeBound ⟨g, hg⟩) hk heq.symm
+      refine eq_one_of_power_ratio_exclusion (n := n) (m := m) hValNeZero ?_ fun k hk => ⟨fun heq => ?_, fun heq => ?_⟩
+      · rw [map_div₀, map_mul, hn, hm, div_eq_one_iff_eq (mul_ne_zero hProdValNe (pow_ne_zero _ hValNeZero))] at h1
+        rw [map_div₀, map_mul, div_mul_eq_mul_div, div_eq_iff hProdValNe, mul_assoc, h1, mul_comm]
+      · obtain ⟨w, hwK, hw⟩ := exists_of_valuation_pow_mem O K₀ (hRatioEq ⟨g, hg⟩) hk heq.symm
         exact hnone w hwK hw
-      · obtain ⟨w, hwK, hw⟩ := exists_of_valuation_pow_mem O K₀ (inv_mem (hKPrimeBound ⟨g, hg⟩)) hk
+      · obtain ⟨w, hwK, hw⟩ := exists_of_valuation_pow_mem O K₀ (inv_mem (hRatioEq ⟨g, hg⟩)) hk
           (by rw [map_inv₀]; exact heq.symm)
         exact hnone w hwK hw
 

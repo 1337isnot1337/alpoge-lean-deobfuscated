@@ -38,23 +38,23 @@ private lemma one_le_xRep_of_truncatedXSize_eq_one (hTransform6 : TruncatedXAddi
     (hW : LocalBInvariantConditions v W) {Q R : W.toAffine.Point} (hQ : 1 ≤ v (Q.xRep 0))
     (hR : truncatedXSize v W (Q + R) = 1 ∨ truncatedXSize v W (Q - R) = 1) : 1 ≤ v (R.xRep 0) := by
   by_contra! hlt
-  have hDistEq := hTransform6 K v W hWitness hW Q R hQ hlt
-  have hQLower := truncatedXSize_eq_one_of_one_le hW hQ
+  have hTruncate := hTransform6 K v W hWitness hW Q R hQ hlt
+  have hSizeOne := truncatedXSize_eq_one_of_one_le hW hQ
   obtain ⟨-, -, -, hbEight, hbEightNe⟩ := hW
   have hβ : 0 < v W.b₈ := v.pos hbEightNe
   have hr0 : 0 < √(v W.b₈) := Real.sqrt_pos.2 hβ
   have hr1 : √(v W.b₈) < 1 := (Real.sqrt_lt' one_pos).2 (by rwa [one_pow])
-  have hrSq : √(v W.b₈) ^ 2 = v W.b₈ := Real.sq_sqrt hβ.le
+  have hSqrtSq : √(v W.b₈) ^ 2 = v W.b₈ := Real.sq_sqrt hβ.le
   have hτ1 : truncatedXSize v W R < 1 := max_lt ((min_le_left _ _).trans_lt hlt) hr1
-  have hSizeAux16 : √(v W.b₈) ≤ truncatedXSize v W R := le_max_right _ _
-  have hTauNonneg : 0 < truncatedXSize v W R := hr0.trans_le hSizeAux16
-  unfold TruncatedXAdditionAt at hDistEq
-  rw [hQLower, one_mul, min_eq_right hτ1.le, max_eq_left hτ1.le, div_one] at hDistEq
+  have hSqrtLe : √(v W.b₈) ≤ truncatedXSize v W R := le_max_right _ _
+  have hSizePos : 0 < truncatedXSize v W R := hr0.trans_le hSqrtLe
+  unfold TruncatedXAdditionAt at hTruncate
+  rw [hSizeOne, one_mul, min_eq_right hτ1.le, max_eq_left hτ1.le, div_one] at hTruncate
   have hmax : max (truncatedXSize v W R) (v W.b₈ / truncatedXSize v W R) < 1 :=
-    max_lt hτ1 (by rw [div_lt_one hTauNonneg]; nlinarith)
+    max_lt hτ1 (by rw [div_lt_one hSizePos]; nlinarith)
   have key : ∀ z ∈ ({truncatedXSize v W (Q + R), truncatedXSize v W (Q - R)} : Multiset ℝ),
       z < 1 := by
-    rw [hDistEq]
+    rw [hTruncate]
     intro z hz
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
     rcases hz with rfl | rfl <;> assumption
@@ -81,12 +81,12 @@ theorem truncatedX_addition_law : AdditionCasesImplyTruncatedXLaw := by
     simp [hW.2.2.2.1.le]
   · exact hTransform6 K v W hWitness hW P Q hP hQ
   · exact truncatedXAdditionLaw_symm (hTransform6 K v W hWitness hW Q P hQ hP)
-  · rcases le_or_gt (v (Q.xRep 0)) √(v W.b₈) with hQReal | hQReal
-    · exact hOuter K v W hWitness hW P Q hP hQReal
-    rcases le_or_gt (v (P.xRep 0)) √(v W.b₈) with hPBound | hPBound
-    · exact truncatedXAdditionLaw_symm (hOuter K v W hWitness hW Q P hQ hPBound)
+  · rcases le_or_gt (v (Q.xRep 0)) √(v W.b₈) with hQxLe2 | hQxLe2
+    · exact hOuter K v W hWitness hW P Q hP hQxLe2
+    rcases le_or_gt (v (P.xRep 0)) √(v W.b₈) with hPxLe | hPxLe
+    · exact truncatedXAdditionLaw_symm (hOuter K v W hWitness hW Q P hQ hPxLe)
     rcases le_total (v (Q.xRep 0)) (v (P.xRep 0)) with h | h
-    · exact hinner K v W hWitness hW P Q hQReal h hP
-    · exact truncatedXAdditionLaw_symm (hinner K v W hWitness hW Q P hPBound h hQ)
+    · exact hinner K v W hWitness hW P Q hQxLe2 h hP
+    · exact truncatedXAdditionLaw_symm (hinner K v W hWitness hW Q P hPxLe h hQ)
 
 end ArithmeticResults

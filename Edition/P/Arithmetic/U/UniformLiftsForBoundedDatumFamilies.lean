@@ -69,28 +69,28 @@ theorem branchSetup_of_uniform_lifts {π : V.coefficientRing[X]} (hπ : ∀ o, �
     BranchSetup.IsFibrewiseUnramifiedOffBranch (fun o => (algebraMap (V.X o).F (V.X o).closure2).comp (V.value2 o))
       (fun o => algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart)) π a := by
   intro o
-  have hRealization : aeval (algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart))
+  have hAevalSpec : aeval (algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart))
       (π.map ((algebraMap (V.X o).F (V.X o).closure2).comp (V.value2 o))) =
       algebraMap (V.X o).K (V.X o).L (aeval ((V.C o).chartX3 s.σ.baseChart) (V.C o).π) := by
     rw [← Polynomial.map_map, hπ, aeval_map_algebraMap, aeval_algebraMap_apply]
   have hai : ∀ i, ((algebraMap (V.X o).F (V.X o).closure2).comp (V.value2 o)) (a i) =
       algebraMap (V.X o).F (V.X o).closure2 ((V.C o).a i) := fun i => by rw [RingHom.comp_apply, ha]
   refine ⟨fun i j hij => (V.C o).injective ((algebraMap (V.X o).F (V.X o).closure2).injective (by
-    simpa only [hai] using hij)), fun P hP hNonzero => ?_⟩
-  rw [hRealization] at hNonzero ⊢
-  exact (V.C o).branch _ rfl P hP fun i => by rw [← hai]; exact hNonzero i
+    simpa only [hai] using hij)), fun P hP hPCond => ?_⟩
+  rw [hAevalSpec] at hPCond ⊢
+  exact (V.C o).branch _ rfl P hP fun i => by rw [← hai]; exact hPCond i
 
 theorem exists_derivative_inverse_relation (b : ChartBranchData s V.coefficientRing)
     (hG : ∀ c o, (b.equation2 c).map (mapRingHom (V.value2 o)) = (V.C o).G c)
     (hπ : ∀ o, (BranchSetup.branchPolynomial b.branch).map (V.value2 o) = (V.C o).π)
-    (hSumBound : BranchSetup.BranchParameterConditions b.branch b.core) (η : s.LineIndex) :
+    (hBranch10 : BranchSetup.BranchParameterConditions b.branch b.core) (η : s.LineIndex) :
     ∃ (U : V.coefficientRing[X][Y]) (D : V.coefficientRing[X]), (∀ o, D.map (V.value2 o) ≠ 0) ∧ b.equation2 (s.lineChart η) ∣
       U * (derivative (b.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (b.linePolynomial2 η))) -
         Polynomial.C (D.comp (b.coordPoly3 η)) := by
   have hρ : b.lineScale η * b.inverseOffset η = 1 := by
     rcases η with c | v
     · simp [ChartBranchData.lineScale, ChartBranchData.inverseOffset]
-    · exact hSumBound.inverse _ _ v.2.1.symm
+    · exact hBranch10.inverse _ _ v.2.1.symm
   have hn : 0 < s.σ.chartDegree2 := lt_of_lt_of_le (by norm_num) s.σ.eight_le_chartDegree
   refine heightControlledRing.exists_coordinate_denominator2 (x := fun o => (V.C o).chartX3 (s.lineChart η))
     (y := fun o => (V.C o).chartY3 (s.lineChart η)) hn (s.line_degree_pos η) (b.equation_monic_of_degree _)
@@ -101,8 +101,8 @@ theorem exists_derivative_inverse_relation (b : ChartBranchData s V.coefficientR
   refine mul_ne_zero (pow_ne_zero _ hP) ?_
   rcases η with c | v
   · simp [ChartBranchData.linePolynomial2]
-  · have hLineMapEq : (b.linePolynomial2 (.inr v)).map (V.value2 o) = (V.C o).π := hπ o
-    rw [coe_mapRingHom, ← derivative_map, hLineMapEq]
+  · have hMapEqPi : (b.linePolynomial2 (.inr v)).map (V.value2 o) = (V.C o).π := hπ o
+    rw [coe_mapRingHom, ← derivative_map, hMapEqPi]
     intro h0
     have hd : ((V.C o).π).natDegree = s.β.d := le_antisymm (V.C o).monic.2
       (le_natDegree_of_ne_zero (by rw [(V.C o).monic.1]; exact one_ne_zero))

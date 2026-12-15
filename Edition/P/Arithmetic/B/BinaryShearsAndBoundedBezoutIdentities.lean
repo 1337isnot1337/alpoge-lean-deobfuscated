@@ -9,7 +9,7 @@ import P.Arithmetic.A.AbcHeightStatementsSubset
 import P.Arithmetic.L.LogHouseClosurePropertiesDuplicate
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial
 
 namespace ShearIdentities
@@ -91,17 +91,17 @@ lemma shear_neg_shear (j : R) (G : MvPolynomial (Fin 2) R) : shearMatrix (-j) (s
 end ShearIdentities
 
 open ShearIdentities in
-theorem shear_identities : ArithmeticCore.SquarefreeHomogeneousForm.ShearIdentities := by
+theorem shear_identities : ArithmeticCore.Poly3.ShearIdentities := by
   intro R _ j G
   exact ⟨shear_is_homogeneous j G, eval_shear_add_mul j G, eval_shear_zero_one j G,
     fun S _ f => map_shear f j G, shear_neg_shear j G⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -110,18 +110,18 @@ def BinaryFormBezoutHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField 
   1 ≤ q → G.IsHomogeneous q → Squarefree (map (algebraMap (𝓞 F) F) G) → evalBinaryForm G 0 1 ≠ 0 →
       0 ≤ B' →
     (∀ i, logHouse (G.coeff i) ≤ B') →
-    ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Target2 ≠ 0 ∧
-      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 ∧
-      logHouse Target2 ≤ 8 * q ^ 2 * (B' + 1)
+    ∃ (disc2 : 𝓞 F) (u w : Polynomial (𝓞 F)), disc2 ≠ 0 ∧
+      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C disc2 ∧
+      logHouse disc2 ≤ 8 * q ^ 2 * (B' + 1)
 
 def BinaryBezoutFromUnivariateBounds : Prop := DehomogenizationIdentities → DehomogenizedDegreeAndSeparability → SeparableBezoutHeightBound → BinaryFormBezoutHeightBound
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace ShearAlgebra
@@ -145,12 +145,12 @@ theorem eval_zero_one_eq_top_coeff {R : Type} [CommRing R] {q : ℕ} {G : MvPoly
 
 end ShearAlgebra
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial
 
 namespace SquarefreeShearFromIdentities
@@ -184,12 +184,12 @@ theorem squarefree_shear_of_identities : SquarefreeShearFromIdentities := by
   rw [← hinv]
   exact is_unit_shear j (hG _ hd)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial
 
 namespace DehomogenizationIdentities
@@ -249,12 +249,12 @@ theorem dehomogenize_coeff_and_map : DehomogenizationIdentities := by
     have := hIndexWeightEq m hm
     simp [show m 1 ≠ i by omega]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial
 
 private lemma eval_swapped_eq_dehomogenize {K : Type} [Field K] (G : MvPolynomial (Fin 2) K) :
@@ -330,12 +330,12 @@ theorem dehomogenize_degree_and_separable : DehomogenizedDegreeAndSeparability :
   simpa [Polynomial.aeval_homogenize_X_one _ le_rfl] using hunit.map
       (aeval ![Polynomial.X, (1 : Polynomial K)])
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace BinaryBezoutFromUnivariateBounds
@@ -367,12 +367,12 @@ theorem binary_bezout_from_univariate_bounds : BinaryBezoutFromUnivariateBounds 
   · exact hCoeffBound _
   · rw [log_house_zero2]; exact hB'
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace ProjectiveHeightFromQuotientFormula
@@ -408,6 +408,6 @@ theorem projective_height_of_quotient_formula : ProjectiveHeightFromQuotientForm
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [← mul_add, log_place_add_log_max_div w _ _ hy']
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end

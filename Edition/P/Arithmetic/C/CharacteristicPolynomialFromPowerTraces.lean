@@ -32,8 +32,7 @@ private theorem char_poly_coeff_trace_recurrence {η : Frame F K} {u : K} (hu : 
   field_simp
   simp
 
-theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame F K} {u : K} (hu :
-    η.IsIntegralOverParameter u) (hη : η.degree3 ≤ b)
+theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame F K} {u : K} (hu : η.IsIntegralOverParameter u) (hη : η.degree3 ≤ b)
     (h : ∀ j < η.degree3, (scaledHeightSize F J).doubleCoverPoly.size (η.tracePoly (u ^ (j + 1))) ≤ b) :
     (scaledHeightSize F J).importedPlaneHeightTheorem.size (η.charPoly u) ≤ jump2 G b := by
   set ν := scaledHeightSize F J
@@ -65,7 +64,7 @@ theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame 
     have hs := ν.doubleCoverPoly.val_sum_le_log_card hG (hG.of_le2 (i + 1) (by simpa using hrn.trans hη)) hk
     have hc : ν.doubleCoverPoly.size (C (-((r : F))⁻¹)) ≤ G^[i + 2] b := by
       refine (ν.polySize_C_le _).trans ?_
-      rw [ν.bounded_neg3]
+      rw [ν.bounded_add10]
       show (scaledHeightSize F J).size ((r : F))⁻¹ ≤ _
       rw [scaled_height_size_inv]
       exact hG.of_le2 _ (((scaledHeightSize F J).size_natCast_le r).trans (hrn.trans hη))
@@ -79,11 +78,10 @@ theorem Frame.IsIntegralOverParameter.char_poly_size_le_double_jump {η : Frame 
       exact hG.up this (by omega)
     · rw [coeff_eq_zero_of_natDegree_lt (by rw [η.natDegree_charPoly]; omega)]
       exact ν.doubleCoverPoly.size_zero_le_iterate hG
-  have hdeg : (η.charPoly u).natDegree ≤ G^[3 * b] b := by
+  have hDegLe : (η.charPoly u).natDegree ≤ G^[3 * b] b := by
     rw [η.natDegree_charPoly]
     exact hG.of_le2 _ hη
-  have hP : ν.importedPlaneHeightTheorem.size (η.charPoly u) ≤ G^[3 * b + 1] b :=
-      ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG hdeg hcoeff
+  have hP : ν.importedPlaneHeightTheorem.size (η.charPoly u) ≤ G^[3 * b + 1] b := ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG hDegLe hcoeff
   refine hP.trans (hG.iterate_le_jump ?_)
   have h3 : 3 ≤ G^[2] b := hG.le_iterate_add_two_of_le_thousand2 (i := 0) (by norm_num)
   have hb : b ≤ G^[2] b := hG.of_le2 2 le_rfl

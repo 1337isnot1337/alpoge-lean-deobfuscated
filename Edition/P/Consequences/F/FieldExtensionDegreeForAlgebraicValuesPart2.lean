@@ -32,7 +32,7 @@ private lemma exists_field_extension_containing_root (E : IntermediateField ℚ 
     exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero E x hp.ne_zero hx)
 
 theorem exists_finite_extension_containing_period_data {F : Type} [Field F] [NumberField F] (σ : F →+* ℂ) {ω β₀ : ℂ}
-    {t n : ℤ} (hOmega8 : ω ^ 2 = t * ω - n) (hβ₀ : IsAlgebraic ℚ β₀)
+    {t n : ℤ} (hOmegaSq : ω ^ 2 = t * ω - n) (hβ₀ : IsAlgebraic ℚ β₀)
     (h12 : ∀ τ : ℂ ≃+* ℂ, (τ : ℂ →+* ℂ).comp σ = σ → τ ω = ω → τ (β₀ ^ 12) = β₀ ^ 12) :
     ∃ K : IntermediateField ℚ ℂ, FiniteDimensional ℚ K ∧ finrank ℚ K ≤ 24 * finrank ℚ F ∧
       (∀ x, σ x ∈ K) ∧ ω ∈ K ∧ β₀ ∈ K := by
@@ -42,23 +42,23 @@ theorem exists_finite_extension_containing_period_data {F : Type} [Field F] [Num
   have hσ : ∀ x, σ x ∈ K₀ := fun x ↦ ⟨x, rfl⟩
   have : FiniteDimensional ℚ K₀ := LinearEquiv.finiteDimensional e
   have hK₀ : finrank ℚ K₀ = finrank ℚ F := e.finrank_eq.symm
-  obtain ⟨K₁, hPair2, hKOneProp, hKOneAux, hK₁⟩ := exists_field_extension_containing_root K₀
+  obtain ⟨K₁, fieldInst, hKOneProp, hKOneAux, hK₁⟩ := exists_field_extension_containing_root K₀
     (p := X ^ 2 - C (t : K₀) * X + C (n : K₀)) (x := ω) (by monicity!)
     (by simp only [map_add, map_sub, map_mul, map_pow, aeval_X, aeval_C]
         push_cast [IntermediateField.algebraMap_apply]
-        linear_combination hOmega8)
-  have hDegree2 : (X ^ 2 - C (t : K₀) * X + C (n : K₀)).natDegree = 2 := by compute_degree!
-  rw [hDegree2] at hK₁
+        linear_combination hOmegaSq)
+  have hNatDegree : (X ^ 2 - C (t : K₀) * X + C (n : K₀)).natDegree = 2 := by compute_degree!
+  rw [hNatDegree] at hK₁
   have : NumberField K₁ := ⟨⟩
   obtain ⟨c, hc⟩ := RingHom.mem_range.1 (mem_range_of_fixed_by_aut (algebraMap K₁ ℂ)
     (hβ₀.pow 12) fun τ hτ ↦ by
       have hfix : ∀ y ∈ K₁, τ y = y := fun y hy ↦ by
         simpa using congrArg (fun g : K₁ →+* ℂ ↦ g ⟨y, hy⟩) hτ
-      refine h12 τ (RingHom.ext fun x ↦ hfix _ (hPair2 (hσ x))) (hfix ω hKOneProp))
-  obtain ⟨K, h1, hAlgMapNeZero, hKFinite3, hK⟩ := exists_field_extension_containing_root K₁
+      refine h12 τ (RingHom.ext fun x ↦ hfix _ (fieldInst (hσ x))) (hfix ω hKOneProp))
+  obtain ⟨K, h1, algebraInst, towerInst, hK⟩ := exists_field_extension_containing_root K₁
     (p := X ^ 12 - C c) (x := β₀) (monic_X_pow_sub_C c (by norm_num))
     (by simp [← hc])
   rw [natDegree_X_pow_sub_C] at hK
-  refine ⟨K, hKFinite3, by omega, fun x ↦ h1 (hPair2 (hσ x)), h1 hKOneProp, hAlgMapNeZero⟩
+  refine ⟨K, towerInst, by omega, fun x ↦ h1 (fieldInst (hσ x)), h1 hKOneProp, algebraInst⟩
 
 end ArithmeticResults

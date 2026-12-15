@@ -32,21 +32,21 @@ def certificateSize (a : List ℕ × Certificate) : ℕ :=
 theorem primrec_instance_size_bound : Primrec certificateSize := by
   have c1 : Primrec fun a : List ℕ × Certificate => a.2.2.1 := Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
   have c2 : Primrec fun a : List ℕ × Certificate => a.2.2.2 := Primrec.snd.comp (Primrec.snd.comp Primrec.snd)
-  have cutBoxAtSix : Primrec fun a : List ℕ × Certificate => a.2.2.2.1 := Primrec.fst.comp c2
+  have hPrimCoordList : Primrec fun a : List ℕ × Certificate => a.2.2.2.1 := Primrec.fst.comp c2
   have cm : Primrec fun a : List ℕ × Certificate => a.2.2.2.2.1 := Primrec.fst.comp (Primrec.snd.comp c2)
   have cf : Primrec fun a : List ℕ × Certificate => a.2.2.2.2.2.1 :=
     Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp c2))
-  have hCard7 : Primrec fun a : List ℕ × Certificate => a.1.length := Primrec.list_length.comp Primrec.fst
+  have hPrimLength : Primrec fun a : List ℕ × Certificate => a.1.length := Primrec.list_length.comp Primrec.fst
   have hQ : Primrec fun a : List ℕ × Certificate => (a.2.2.2.1.map size).sum :=
-    primrec_list_map_sum cutBoxAtSix (primrec_size.comp Primrec.snd)
+    primrec_list_map_sum hPrimCoordList (primrec_size.comp Primrec.snd)
   have hF : Primrec fun a : List ℕ × Certificate => (a.2.2.2.2.2.1.map fun u => size u.1 + size u.2).sum :=
     primrec_list_map_sum cf (Primrec.nat_add.comp (primrec_size.comp (Primrec.fst.comp Primrec.snd))
       (primrec_size.comp (Primrec.snd.comp Primrec.snd)))
   have hD : Primrec fun a : List ℕ × Certificate => size a.2.1 := primrec_size.comp (Primrec.fst.comp Primrec.snd)
   unfold certificateSize
   exact Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_add.comp
-    (Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.list_length.comp c1) cm) hCard7)
-      (Primrec.const 1)) hD) hQ) hF) (Primrec.nat_mul.comp hCard7 cm)
+    (Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.list_length.comp c1) cm) hPrimLength)
+      (Primrec.const 1)) hD) hQ) hF) (Primrec.nat_mul.comp hPrimLength cm)
 
 theorem map_getD_le_sum {α : Type} (l : List α) (d : α) (f : α → ℕ) (hd : f d = 0) (j : ℕ) :
     f (l.getD j d) ≤ (l.map f).sum := by

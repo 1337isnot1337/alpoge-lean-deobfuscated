@@ -12,6 +12,6 @@ public import P.Consequences.M.MobiusLiftDifferentialEquation
 namespace ArithmeticResults
 
 theorem local_j_relation_gives_differential_eq_proof : localJRelationGivesDifferentialEq :=
-  fun _ _ _ _ _ _ _ hTauHalf hDetAux4 hj hψ hrel hnc ↦ lift_residual_vanishes_of_mobius hTauHalf hDetAux4 hj hψ hrel hnc
+  fun _ _ _ _ _ _ _ hImPos17 hDetPos10 hj hψ hrel hnc ↦ lift_residual_vanishes_of_mobius hImPos17 hDetPos10 hj hψ hrel hnc
 
 end ArithmeticResults

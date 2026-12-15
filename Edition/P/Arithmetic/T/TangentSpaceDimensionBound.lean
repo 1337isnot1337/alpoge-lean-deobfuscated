@@ -23,7 +23,7 @@ theorem finrank_ker_dot_le_two {g : Fin 3 → F} (hg : g ≠ 0) : finrank F (Lin
   have hsum := LinearMap.finrank_range_add_finrank_ker (dotFunctional g)
   rw [Module.finrank_fin_fun] at hsum
   obtain ⟨c, hc⟩ := Function.ne_iff.mp hg
-  have hNonzero : LinearMap.range (dotFunctional g) ≠ ⊥ := by
+  have hRangeNeBot : LinearMap.range (dotFunctional g) ≠ ⊥ := by
     intro h
     have hmem : dotFunctional g (Pi.single c 1) ∈ LinearMap.range (dotFunctional g) := LinearMap.mem_range_self _ _
     rw [h, Submodule.mem_bot, dotFunctional_apply] at hmem
@@ -32,7 +32,7 @@ theorem finrank_ker_dot_le_two {g : Fin 3 → F} (hg : g ≠ 0) : finrank F (Lin
   have hpos : 0 < finrank F (LinearMap.range (dotFunctional g)) := by
     rw [Nat.pos_iff_ne_zero]
     intro h0
-    exact hNonzero (Submodule.finrank_eq_zero.mp h0)
+    exact hRangeNeBot (Submodule.finrank_eq_zero.mp h0)
   omega
 
 theorem gradient_ne_zero_of_nonsingular {Λ : Finset (Fin 3)} {G : MvPolynomial (Fin 3) F} {z : Fin 3 → F}
@@ -66,16 +66,16 @@ theorem tangent_dim_le_one_holds : TangentDimLeOne := by
     intro i
     rw [LinearMap.mem_ker, dotFunctional_apply]
     refine Fin.cases ?_ (fun j => ?_) i
-    · have hEuler := congrArg (eval z) hhom.sum_X_mul_pderiv
-      simp only [map_sum, map_mul, eval_X, map_nsmul, h0, smul_zero] at hEuler
-      simpa [hg, mul_comm] using hEuler
+    · have hEulerEval := congrArg (eval z) hhom.sum_X_mul_pderiv
+      simp only [map_sum, map_mul, eval_X, map_nsmul, h0, smul_zero] at hEulerEval
+      simpa [hg, mul_comm] using hEulerEval
     · have := htan j ()
       simpa [hg, mul_comm, coe_aeval_eq_eval] using this
   let v : Fin (q + 1) → LinearMap.ker (dotFunctional g) := fun i => ⟨_, hmem i⟩
-  have hWitness : LinearIndependent F v := by
+  have hLinIndep : LinearIndependent F v := by
     apply LinearIndependent.of_comp (LinearMap.ker (dotFunctional g)).subtype
     exact hli
-  have hcard := hWitness.fintype_card_le_finrank
+  have hcard := hLinIndep.fintype_card_le_finrank
   rw [Fintype.card_fin] at hcard
   have := finrank_ker_dot_le_two hgne
   omega

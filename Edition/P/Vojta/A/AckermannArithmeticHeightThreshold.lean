@@ -33,8 +33,8 @@ theorem combined_bounds_at_height_threshold2 (k : CountingPrerequisites) (s : Lo
   have mono : Monotone fun b => ack (4 * b + 21) (b + 5) := fun _ _ h => ack_le_ack (by omega) (by omega)
   rw [heightThreshold5, nine]
   generalize importedBaseBound importedConstantZero importedBlockSize = G at h₀ hc hA
-  have polynomial_input : HoldsAbove (jump2^[4] G) Inputs := fun _ h => height_bounds_of_growth_lift _ _ ⟨h₀, h⟩ hc
-  have loc := local_of_inputs_four_jumps k s (h₀.jump_iterate_step_bounded 4) (holds_above_iterate_one polynomial_input)
+  have hIterBound : HoldsAbove (jump2^[4] G) Inputs := fun _ h => height_bounds_of_growth_lift _ _ ⟨h₀, h⟩ hc
+  have loc := local_of_inputs_four_jumps k s (h₀.jump_iterate_step_bounded 4) (holds_above_iterate_one hIterBound)
   have h₈ := (h₀.jump_iterate_step_bounded 4).jump_iterate_step_bounded 4
   obtain ⟨hC, hle, -⟩ := t.diagonalIteratedJump s.mono _ h₈
   have good : Good fun b => ack (4 * b + 21) (b + 5) := ⟨mono, fun b => (hC.2 b).trans (hA b)⟩

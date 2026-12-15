@@ -23,10 +23,10 @@ theorem generator_and_comparison_bounds_jump (generator : IntegralGeneratorBound
     (comparison : PairComparisonReduction) {G : ℕ → ℕ} (hG : Good G) :
     IntegralGeneratorBounds (jump2 G) ∧ PairHeightCountComparison (jump2 G) := by
   have gb := hG.holds_above_succ_of_lift 0 fun _ h => generator _ _ h
-  have netParams := hG.holds_above_succ_of_lift 1 fun _ h => comparison _ _ h (gb.at hG 1)
+  have hComparison := hG.holds_above_succ_of_lift 1 fun _ h => comparison _ _ h (gb.at hG 1)
   have top : ∀ b, (jump2 G)^[99 ^ 0] b ≤ jump2 G b := fun b => by
     rw [pow_zero, Function.iterate_one]
-  exact ⟨(gb.next hG) _ top, (netParams.next hG) _ top⟩
+  exact ⟨(gb.next hG) _ top, (hComparison.next hG) _ top⟩
 
 theorem computable_scheme_height_bounds (generator : IntegralGeneratorBoundsReduction) (comparison : PairComparisonReduction)
     (hInitialCondition3 : GaussianRankReduction) (bound : SchemeHeightBoundReduction) (toChartAtlas : PairChartLocalRings)
@@ -35,18 +35,18 @@ theorem computable_scheme_height_bounds (generator : IntegralGeneratorBoundsRedu
     (combined_computable_growth_bound : StrongExplicitBoundStatement) (weak : EffectiveHeights.ComputableHeightAndCountBounds) (sharp_inequalities_and_all_degrees : EffectiveHeights.AbcCriteria) :
     ComputableSchemeHeightBounds := by
   obtain ⟨growthWitness, -, slotDegree⟩ := intermediate_growth_bound
-  obtain ⟨equalityExponent, -, htu2⟩ := combined_computable_growth_bound
+  obtain ⟨hBase, -, hExtend⟩ := combined_computable_growth_bound
   have hw := growthWitness.jump2
-  have hs := equalityExponent.jump2
+  have hs := hBase.jump2
   obtain ⟨hLevelLower2, hLevelUpper2⟩ := generator_and_comparison_bounds_jump generator comparison growthWitness
-  obtain ⟨hEqLower2, hEqUpper2⟩ := generator_and_comparison_bounds_jump generator comparison equalityExponent
+  obtain ⟨hEqLower2, hEqUpper2⟩ := generator_and_comparison_bounds_jump generator comparison hBase
   have lw : Size2.BoxEstimates EffectiveHeights.weakAckermannJump := (slotDegree _ fun b => by
     simpa [EffectiveHeights.weakAckermannJump] using growthWitness.iterate_le_of_le_ninety_nine (i := 0) (by norm_num) b).height_bounds_of_growth_lift.1
-  have gateValues : Size2.BoxEstimates EffectiveHeights.sharpHeightConstant := (htu2 _ fun b => by
-    simpa [EffectiveHeights.sharpHeightConstant] using equalityExponent.iterate_le_of_le_ninety_nine (i := 0) (by norm_num) b).weak.height_bounds_of_growth_lift.1
+  have hJumpProp : Size2.BoxEstimates EffectiveHeights.sharpHeightConstant := (hExtend _ fun b => by
+    simpa [EffectiveHeights.sharpHeightConstant] using hBase.iterate_le_of_le_ninety_nine (i := 0) (by norm_num) b).weak.height_bounds_of_growth_lift.1
   have f := hInitialCondition3 toChartAtlas wedge
   exact ⟨⟨computable_amplify_growth _ sharp_inequalities_and_all_degrees.1,
-      (bound forms2 points value f _ _ (lift_jump_of_growth hs) gateValues hEqLower2 hEqUpper2).1 sharp_inequalities_and_all_degrees.2.1⟩,
+      (bound forms2 points value f _ _ (lift_jump_of_growth hs) hJumpProp hEqLower2 hEqUpper2).1 sharp_inequalities_and_all_degrees.2.1⟩,
     computable_amplify_growth _ weak.1,
     (bound forms2 points value f _ _ (lift_jump_of_growth hw) lw hLevelLower2 hLevelUpper2).2 weak.2.1⟩
 

@@ -25,30 +25,30 @@ lemma exists_rational_padic_principal_part {q : ℕ} (hq : q.Prime) (x : ℚ) :
   obtain ⟨e, he⟩ : ∃ e, e = x.den.factorization q := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = x.den / q ^ e := ⟨_, rfl⟩
   have hqb : Nat.Coprime q b := by rw [hb, he]; exact Nat.coprime_ordCompl hq x.den_ne_zero
-  have hNotDvd2 : ¬q ∣ b := (Nat.Prime.coprime_iff_not_dvd hq).1 hqb
+  have hNotDvd : ¬q ∣ b := (Nat.Prime.coprime_iff_not_dvd hq).1 hqb
   have hcop : Nat.Coprime b (q ^ e) := (Nat.Coprime.pow_left e hqb).symm
   have hmul : q ^ e * b = x.den := by rw [hb, he]; exact Nat.ordProj_mul_ordCompl_eq_self _ _
   have hBezout := Nat.gcd_eq_gcd_ab b (q ^ e)
   rw [hcop.gcd_eq_one, Nat.cast_one] at hBezout
   obtain ⟨Q, hQ⟩ : ∃ Q : ℚ, Q = ((q ^ e : ℕ) : ℚ) := ⟨_, rfl⟩
-  have hQNonneg : Q ≠ 0 := by rw [hQ]; exact Nat.cast_ne_zero.2 (pow_ne_zero _ hq.ne_zero)
-  have hNonneg6 : (b : ℚ) ≠ 0 := Nat.cast_ne_zero.2 fun h => hNotDvd2 (h ▸ dvd_zero q)
-  have hBezout5 : (b : ℚ) * (Nat.gcdA b (q ^ e) : ℚ) + Q * (Nat.gcdB b (q ^ e) : ℚ) = 1 := by
+  have hQNeZero : Q ≠ 0 := by rw [hQ]; exact Nat.cast_ne_zero.2 (pow_ne_zero _ hq.ne_zero)
+  have hbNeZero : (b : ℚ) ≠ 0 := Nat.cast_ne_zero.2 fun h => hNotDvd (h ▸ dvd_zero q)
+  have hBezoutQ : (b : ℚ) * (Nat.gcdA b (q ^ e) : ℚ) + Q * (Nat.gcdB b (q ^ e) : ℚ) = 1 := by
     rw [hQ]; exact_mod_cast hBezout.symm
-  refine ⟨(x.num : ℚ) * (Nat.gcdA b (q ^ e) : ℚ) / Q, ?_, fun q' hq' hNonzero => ?_⟩
+  refine ⟨(x.num : ℚ) * (Nat.gcdA b (q ^ e) : ℚ) / Q, ?_, fun q' hq' hqp => ?_⟩
   · have hx : x - (x.num : ℚ) * (Nat.gcdA b (q ^ e) : ℚ) / Q = (x.num : ℚ) * (Nat.gcdB b (q ^ e) : ℚ) / b := by
       have hden : (x.den : ℚ) = Q * b := by rw [hQ, ← Nat.cast_mul, hmul]
       have hx0 : x = (x.num : ℚ) / (Q * b) := by rw [← hden]; exact (Rat.num_div_den x).symm
       obtain ⟨n, hn⟩ : ∃ n : ℤ, n = x.num := ⟨_, rfl⟩
       rw [← hn] at hx0 ⊢
-      rw [hx0, div_sub_div _ _ (mul_ne_zero hQNonneg hNonneg6) hQNonneg, div_eq_div_iff (mul_ne_zero (mul_ne_zero hQNonneg hNonneg6) hQNonneg) hNonneg6]
-      linear_combination (-(n : ℚ) * Q * b) * hBezout5
-    rw [hx, padicNorm.div, (padicNorm.nat_eq_one_iff _).2 hNotDvd2, div_one]
+      rw [hx0, div_sub_div _ _ (mul_ne_zero hQNeZero hbNeZero) hQNeZero, div_eq_div_iff (mul_ne_zero (mul_ne_zero hQNeZero hbNeZero) hQNeZero) hbNeZero]
+      linear_combination (-(n : ℚ) * Q * b) * hBezoutQ
+    rw [hx, padicNorm.div, (padicNorm.nat_eq_one_iff _).2 hNotDvd, div_one]
     have := padicNorm.of_int (p := q) (x.num * Nat.gcdB b (q ^ e))
     push_cast at this
     exact this
   · haveI := Fact.mk hq'
-    have hnd : ¬q' ∣ q ^ e := fun h => hNonzero ((Nat.prime_dvd_prime_iff_eq hq' hq).1 (hq'.dvd_of_dvd_pow h))
+    have hnd : ¬q' ∣ q ^ e := fun h => hqp ((Nat.prime_dvd_prime_iff_eq hq' hq).1 (hq'.dvd_of_dvd_pow h))
     rw [hQ, padicNorm.div, (padicNorm.nat_eq_one_iff _).2 hnd, div_one]
     have := padicNorm.of_int (p := q') (x.num * Nat.gcdA b (q ^ e))
     push_cast at this
@@ -64,7 +64,7 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
   classical
   choose coeffs24 hPlaceBound13 using hloc
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ∏ φ, (h φ).den := ⟨_, rfl⟩
-  have hNBound : 0 < N := hN ▸ Finset.prod_pos fun φ _ => (h φ).pos
+  have hNPos : 0 < N := hN ▸ Finset.prod_pos fun φ _ => (h φ).pos
   obtain ⟨S, hSd⟩ : ∃ S : Finset Nat.Primes, S = (Finset.range (N + 1)).subtype Nat.Prime := ⟨_, rfl⟩
   have hS : ∀ q : Nat.Primes, q ∉ S → ∀ φ, padicNorm q (h φ) ≤ 1 := by
     intro q hq φ
@@ -72,7 +72,7 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
     refine padic_norm_le_one_of_not_dvd_den _ fun hd => hq ?_
     rw [hSd]
     have h1 : (q : ℕ) ∣ N := hN ▸ hd.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ φ))
-    have := Nat.le_of_dvd hNBound h1
+    have := Nat.le_of_dvd hNPos h1
     exact Finset.mem_subtype.2 (Finset.mem_range.2 (by omega))
   choose part hp1 hp2 using fun (q : Nat.Primes) (x : ℚ) => exists_rational_padic_principal_part q.2 x
   obtain ⟨r, hr⟩ : ∃ r : τ → ℚ, r = fun a => (∑ q ∈ S, part q (coeffs24 (some q) a)) +
@@ -100,7 +100,7 @@ lemma exists_rational_row_of_local_bounds {Φ τ : Type} [Fintype Φ] [Fintype �
             calc _ ≤ 1 * Real.exp Λ := mul_le_mul h1 (hm φ a) (abs_nonneg _) zero_le_one
               _ = _ := one_mul _
         _ = card τ * Real.exp Λ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    have hExp : Real.exp Λ + card τ * Real.exp Λ ≤ Real.exp (Λ + card τ) := by
+    have hExpLe : Real.exp Λ + card τ * Real.exp Λ ≤ Real.exp (Λ + card τ) := by
       rw [Real.exp_add]
       have := Real.add_one_le_exp (card τ : ℝ)
       nlinarith [Real.exp_pos Λ]
@@ -156,15 +156,15 @@ theorem globalize_rational_row_estimates : RationalRowExtension := by
   choose ρ hRhoAux3 hρ hRhoAux4 using hq
   choose r hr using fun k => RationalRowExtension.exists_rational_row_of_local_bounds Λ f m ρ hm hRhoAux4 (fun φ => h φ k) (hloc k)
   choose d hd hValEq14 using fun k q => (hr k).2 q
-  refine ⟨r, fun φ x => ?_, fun q => ⟨Sum.elim (fun k => ∑ a, d k q a * ρ q a) (ρ q), fun hqAux6 => ?_,
+  refine ⟨r, fun φ x => ?_, fun q => ⟨Sum.elim (fun k => ∑ a, d k q a * ρ q a) (ρ q), fun hRho => ?_,
     fun x => ?_, fun φ x => ?_⟩⟩
   · rcases x with k | a
     · exact (hr k).1 φ
     · exact (hm φ a).trans (Real.exp_le_exp.2 (le_add_of_nonneg_right (Nat.cast_nonneg _)))
   · funext x
     rcases x with k | a
-    · simp [hRhoAux3 q hqAux6]
-    · simp [hRhoAux3 q hqAux6]
+    · simp [hRhoAux3 q hRho]
+    · simp [hRhoAux3 q hRho]
   · rcases x with k | a
     · haveI := Fact.mk q.2
       show padicNorm q (∑ a, d k q a * ρ q a) ≤ ((q : ℕ) : ℚ)

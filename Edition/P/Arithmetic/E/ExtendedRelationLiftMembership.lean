@@ -83,23 +83,23 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
     (out : WittSubspaceConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p den) (fun l => up p (num l)) e u a t κ E k' P 𝒳)
     {τ : ExtendedVariable2 α β σ κ → ℝ} {γ₀ : ℝ} {γ : ℕ → ℝ} (hτ : ∀ l, 0 ≤ τ (.inl l) ∧ τ (.inl l) ≤ k) (hGammaNonneg2 : 0 ≤ γ₀)
     (hP : P ∈ weightAtMost p _ _ (τ ∘ .inl) γ₀) (hStepAux5 : γ 0 = k * k') (g1 : γ 1 = a * γ₀ + k * t) (g2 : 0 ≤ γ 2)
-    (hy : ∀ b i, τ (pairVar2 b i) ≤ γ 2) (hKAux3 : 2 * (k' + k * E + κ + 1) + 2 ≤ tolerance3) :
+    (hy : ∀ b i, τ (pairVar2 b i) ≤ γ 2) (hSumLe58 : 2 * (k' + k * E + κ + 1) + 2 ≤ tolerance3) :
     ∃ h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p), h ≠ 0 ∧ h.IsHomogeneous κ ∧ ∀ b,
       ∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (X (pairVar2 b i)) ∈
         null p (PrimeCoordinates.PrimeFieldClosure p) n tolerance3 (fun i => aeval (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p)) (extendedRelation κ den num e E i)) τ γ
           (slot_optional_label_card_le (frobeniusLiftInt p n _ (X (constVar 2))) fun f => frobeniusLiftInt p n _ (X (to_combined_input β σ κ (u f))) ^ a) 3 := by
-  obtain ⟨-, -, -, hIterRegular, -⟩ := hT p (PrimeCoordinates.PrimeFieldClosure p) n
-  obtain ⟨pd, -, -, pb, dominanceTransferBound⟩ := hIterRegular (Sum.inl : α ⊕ β → ExtendedVariable2 α β σ κ) Sum.inl_injective
-  obtain ⟨b1, b2, first_index_card_le_two_pow_T, -⟩ := hB p (PrimeCoordinates.PrimeFieldClosure p) (ExtendedVariable2 α β σ κ) n hn
+  obtain ⟨-, -, -, hFieldProp, -⟩ := hT p (PrimeCoordinates.PrimeFieldClosure p) n
+  obtain ⟨pd, -, -, pb, hInlProp⟩ := hFieldProp (Sum.inl : α ⊕ β → ExtendedVariable2 α β σ κ) Sum.inl_injective
+  obtain ⟨hScaledBound, hTagCapacity, hFirstIndexCard, -⟩ := hB p (PrimeCoordinates.PrimeFieldClosure p) (ExtendedVariable2 α β σ κ) n hn
   obtain ⟨h, h0, hh, htop⟩ := out.top
   set π := pull p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : α ⊕ β → ExtendedVariable2 α β σ κ) with hπ
   set r : CoordinateFamily p (RelationIndex5 β σ κ) (JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) :=
     fun i => aeval (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p)) (extendedRelation κ den num e E i) with hr
-  set transpose_killing_mul := k' + k * E + κ + 1 with hkLeT
-  have levelStepCount : (k' : ℝ) ≤ transpose_killing_mul := Nat.cast_le.2 (by omega)
-  have hRelationsMem : ∀ i, frobeniusLiftInt p n _ (extendedRelation κ den num e E i) ∈ relationSpace p _ n transpose_killing_mul r := fun i => by
-    rw [intFrobeniusLift_apply, b1]
-    exact b2 _ r transpose_killing_mul i (by omega)
+  set kTotal := k' + k * E + κ + 1 with hkLeT
+  have hKPrimeLe : (k' : ℝ) ≤ kTotal := Nat.cast_le.2 (by omega)
+  have hRelationsMem : ∀ i, frobeniusLiftInt p n _ (extendedRelation κ den num e E i) ∈ relationSpace p _ n kTotal r := fun i => by
+    rw [intFrobeniusLift_apply, hScaledBound]
+    exact hTagCapacity _ r kTotal i (by omega)
   have hPiRename : ∀ F, π (frobeniusLiftInt p n _ F) = frobeniusLiftInt p n _ (rename .inl F) := fun F => by
     rw [intFrobeniusLift_apply, pb, intFrobeniusLift_apply, map_rename]
   have hPiDen : π (denominatorFrobeniusPower p _ n (up p den)) = frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) := by
@@ -109,16 +109,16 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
     have : leftVariableFrobeniusPower p (PrimeCoordinates.PrimeFieldClosure p) n (β := β) l = frobeniusLiftInt p n _ (X (.inl l)) := (intFrobeniusLift_X _).symm
     rw [this, hPiRename, rename_X]
     rfl
-  have hPiWeight2 : ∀ {A}, A ∈ weightAtMost p _ _ 1 k' → π A ∈ weightAtMost p _ _ 1 transpose_killing_mul := fun hA => mem_weightAtMost_of_le8 (pd 1 _ _ hA) levelStepCount
-  have hMapRelations : (relationSpace p _ n k' (rel p _ n (up p den) fun l => up p (num l))).map π.toLinearMap ≤ relationSpace p _ n transpose_killing_mul r := by
-    refine (dominanceTransferBound Sum.inl _ r k' Sum.inl_injective fun w => ?_).trans (relationSpace_mono4 (by omega) r)
+  have hPiWeight2 : ∀ {A}, A ∈ weightAtMost p _ _ 1 k' → π A ∈ weightAtMost p _ _ 1 kTotal := fun hA => mem_weightAtMost_of_le8 (pd 1 _ _ hA) hKPrimeLe
+  have hMapRelations : (relationSpace p _ n k' (rel p _ n (up p den) fun l => up p (num l))).map π.toLinearMap ≤ relationSpace p _ n kTotal r := by
+    refine (hInlProp Sum.inl _ r k' Sum.inl_injective fun w => ?_).trans (relationSpace_mono4 (by omega) r)
     refine truncEq_of_truncate_eq ?_
     have tr : ∀ l, WittVector.truncate n (WittVector.map π.toRingHom (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
         WittVector.truncate n (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) (.inl l : ExtendedVariable2 α β σ κ)) := fun l =>
       truncate_map_ev_genericWitt (dep := fun _ => n) (fun s => wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p) (.inl s : ExtendedVariable2 α β σ κ)) l
     simp only [hr, rel, extendedRelation, evalWitt_up_eq_aeval, map_sub, map_mul, aeval_X, aeval_rename, ringHom_aeval2, tr]
     rfl
-  have hPiMulWeight : ∀ {N : Submodule (PrimeCoordinates.PrimeFieldClosure p) _} {N' : Submodule (PrimeCoordinates.PrimeFieldClosure p) _} {A}, A ∈ N * weightAtMost p _ _ 1 k' → N.map π.toLinearMap ≤ N' → π A ∈ N' * weightAtMost p _ _ 1 transpose_killing_mul := by
+  have hPiMulWeight : ∀ {N : Submodule (PrimeCoordinates.PrimeFieldClosure p) _} {N' : Submodule (PrimeCoordinates.PrimeFieldClosure p) _} {A}, A ∈ N * weightAtMost p _ _ 1 k' → N.map π.toLinearMap ≤ N' → π A ∈ N' * weightAtMost p _ _ 1 kTotal := by
     intro N N' A hA hN
     have := Submodule.mem_map_of_mem (f := π.toLinearMap) hA
     rw [Submodule.map_mul] at this
@@ -126,39 +126,39 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
     rintro _ ⟨x, hx, rfl⟩
     exact hPiWeight2 hx
   have hVarWeightOne : ∀ l, frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X l) ∈ weightAtMost p _ _ 1 1 := fun l => intFrobeniusLift_X (p := p) (n := n) l ▸ frobeniusCoord_mem_weightAtMost hn l
-  have k1_2 : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
+  have hKOne : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have hDenWeight : frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) ∈ weightAtMost p _ _ 1 k := by
     rw [frobeniusLiftInt_eq_aeval]
     exact aeval_frobeniusCoord_mem_weightAtMost hn ((totalDegree_rename_le _ _).trans hden)
-  have hFrob : π (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (e s)) h)) =
+  have hPiRename2 : π (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (e s)) h)) =
       ∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (rename (to_combined_input β σ κ ∘ e) (monomial i.1 1)) := by
     rw [pb, rename_rename]
     conv_lhs => rw [homogeneous_eq_sum_exactDegree hh]
     simp only [map_sum, map_smul, intFrobeniusLift_apply, map_rename, map_monomial, map_one]
     rfl
-  refine ⟨h, h0, hh, fun b => h3 p _ _ _ φ n transpose_killing_mul tolerance3 r τ γ _ (frobeniusLiftInt p n _ (X (constVar 1)))
+  refine ⟨h, h0, hh, fun b => h3 p _ _ _ φ n kTotal tolerance3 r τ γ _ (frobeniusLiftInt p n _ (X (constVar 1)))
     (frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) ^ E) (π (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (e s)) h)))
-    (frobeniusLiftInt p n _ (X (tVar b))) (∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (X (slotDegree b i))) _ _ (𝒳.map π.toLinearMap) hKAux3
+    (frobeniusLiftInt p n _ (X (tVar b))) (∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (X (slotDegree b i))) _ _ (𝒳.map π.toLinearMap) hSumLe58
     (by omega) ?_ (hVarWeightOne _) ?_ (hVarWeightOne _) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_⟩
-  · have hrZeroCond := hRelationsMem (.inr (.inl 0))
+  · have r0 := hRelationsMem (.inr (.inl 0))
     have r1 := hRelationsMem (.inr (.inl 1))
-    simp only [extendedRelation, if_true, one_ne_zero, if_false, map_sub, map_add, map_one, map_mul, map_pow] at hrZeroCond r1
-    have interp := (Commute.all (frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 0))) (frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den))).geom_sum₂_mul E
+    simp only [extendedRelation, if_true, one_ne_zero, if_false, map_sub, map_add, map_one, map_mul, map_pow] at r0 r1
+    have hGeomSum := (Commute.all (frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 0))) (frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den))).geom_sum₂_mul E
     have hS : frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 1)) * ∑ i ∈ Finset.range E, frobeniusLiftInt p n _ (X (constVar 0)) ^ i *
-        frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) ^ (E - 1 - i) ∈ weightAtMost p _ _ 1 transpose_killing_mul := by
+        frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) ^ (E - 1 - i) ∈ weightAtMost p _ _ 1 kTotal := by
       refine mem_weightAtMost_of_le8 (mul_mem_weightAtMost (hVarWeightOne _) (Submodule.sum_mem _ fun i hi => mem_weightAtMost_of_le8 (y := (k * E : ℕ))
-        (mul_mem_weightAtMost (pow_mem_weight_le (mem_weightAtMost_of_le8 (hVarWeightOne _) k1_2) i) (pow_mem_weight_le hDenWeight _)) ?_)) (by exact_mod_cast (by omega : 1 + k * E ≤ transpose_killing_mul))
+        (mul_mem_weightAtMost (pow_mem_weight_le (mem_weightAtMost_of_le8 (hVarWeightOne _) hKOne) i) (pow_mem_weight_le hDenWeight _)) ?_)) (by exact_mod_cast (by omega : 1 + k * E ≤ kTotal))
       have : i * k + (E - 1 - i) * k ≤ k * E := by
         rw [← add_mul, mul_comm]
         exact Nat.mul_le_mul_left k (by have := Finset.mem_range.1 hi; omega)
       exact_mod_cast this
-    have one : (1 : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) ∈ weightAtMost p _ _ 1 transpose_killing_mul :=
+    have one : (1 : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (ExtendedVariable2 α β σ κ)) ∈ weightAtMost p _ _ 1 kTotal :=
       mem_weightAtMost_of_le8 (by simpa using pow_mem_weight_le (hVarWeightOne (constVar 0)) 0) (Nat.cast_nonneg _)
-    convert add_mem (Submodule.mul_mem_mul r1 one) (Submodule.mul_mem_mul hrZeroCond hS) using 1
-    linear_combination (-frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 1))) * interp
-  · exact mem_weightAtMost_of_le8 (pow_mem_weight_le hDenWeight E) (by exact_mod_cast (by rw [mul_comm]; omega : E * k ≤ transpose_killing_mul))
+    convert add_mem (Submodule.mul_mem_mul r1 one) (Submodule.mul_mem_mul r0 hS) using 1
+    linear_combination (-frobeniusLiftInt p n (ExtendedVariable2 α β σ κ) (X (constVar 1))) * hGeomSum
+  · exact mem_weightAtMost_of_le8 (pow_mem_weight_le hDenWeight E) (by exact_mod_cast (by rw [mul_comm]; omega : E * k ≤ kTotal))
   · exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hVarWeightOne _)
-  · rw [hFrob]
+  · rw [hPiRename2]
     refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
     rw [frobeniusLiftInt_eq_aeval]
     refine aeval_frobeniusCoord_mem_weightAtMost hn ((totalDegree_rename_le _ _).trans ((totalDegree_monomial_le _ _).trans ?_))
@@ -166,7 +166,7 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
     omega
   · exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hVarWeightOne _)
   · refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
-    have := first_index_card_le_two_pow_T (X (pairVar2 b i)) τ (γ 2) g2 fun l hl => by
+    have := hFirstIndexCard (X (pairVar2 b i)) τ (γ 2) g2 fun l hl => by
       rw [vars_X, Finset.mem_singleton] at hl
       exact hl ▸ hy b i
     rw [intFrobeniusLift_apply, map_X]
@@ -174,17 +174,17 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
   · exact Submodule.map_le_iff_le_comap.2 fun _ hx => hPiWeight2 (out.deg hx)
   · exact Submodule.map_le_iff_le_comap.2 fun _ hx => g1 ▸ pd τ _ _ (out.tau _ k γ₀ (Nat.cast_nonneg _) hτ hGammaNonneg2 hP hx)
   · rintro f _ ⟨x, hx, rfl⟩
-    obtain ⟨B, hB1, hTwoLe, hProbBound⟩ := out.loc f x hx
+    obtain ⟨B, hB1, hBSecond, hBThird⟩ := out.loc f x hx
     have e1 : π.toLinearMap x - frobeniusLiftInt p n _ (X (to_combined_input β σ κ (u f))) ^ a * π B = π (x - leftVariableFrobeniusPower p _ n (u f) ^ a * B) := by
       rw [map_sub, map_mul, map_pow, hPiCompat]
       rfl
-    have d1 := sub_mem (out.deg hx) hTwoLe
+    have d1 := sub_mem (out.deg hx) hBSecond
     refine ⟨π B, hPiWeight2 hB1, e1 ▸ hPiWeight2 d1, e1 ▸ hStepAux5 ▸ pd τ _ _ (weightAtMost_scale_of_le (Nat.cast_nonneg _) (fun l => (hτ l).2) d1), ?_⟩
     rw [e1, ← hPiDen, ← map_pow, ← map_mul]
-    exact hPiMulWeight hProbBound hMapRelations
+    exact hPiMulWeight hBThird hMapRelations
   · rw [← hPiDen, ← map_pow, ← map_mul]
     exact hPiMulWeight htop ((Submodule.map_sup _ _ _).trans_le (sup_le_sup_left hMapRelations _))
-  · rw [hFrob, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  · rw [hPiRename2, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
     refine Submodule.sum_mem _ fun i _ => ?_
     have := Submodule.smul_mem _ (h.coeff i.1) (hRelationsMem (.inr (.inr (b, i))))
     simpa only [extendedRelation, map_sub, map_add, map_mul, smul_sub, smul_add, mul_smul_comm] using this

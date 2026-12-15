@@ -28,8 +28,8 @@ theorem IsFourCanonicalChart.has_bounded_derivative_ratio {c' : ℕ} (hc' : c' �
     (la' : Fin 3 → Fin (gridDimension g d) → Fin (c' + 1)) :
     HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (G^[i + 100] b)
       (derivativeWrt X.F X.x (chartX (evalLinearTriple e la')) / derivativeWrt X.F X.x (chartX (evalLinearTriple e la))) := by
-  have hSpecialized := hG.up (hE.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he) (show i + 30 ≤ i + 74 by omega)
-  exact hE.plane_model.bounded_expr_derivative hG hSpecialized (derivativeWrt X.F X.x)
+  have hUp := hG.up (hE.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he) (show i + 30 ≤ i + 74 by omega)
+  exact hE.plane_model.bounded_expr_derivative hG hUp (derivativeWrt X.F X.x)
     (hE.bounded_chart_x hG hg hgb hd hc he hc' la')
 
 end Datum3

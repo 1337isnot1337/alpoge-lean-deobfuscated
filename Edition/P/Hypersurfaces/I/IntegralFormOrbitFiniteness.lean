@@ -40,12 +40,12 @@ theorem exists_preimage_of_mem_all_valuation_rings {A K : Type} [CommRing A] [Is
     exact ⟨a, rfl⟩
   have h2 : IsIntegral (Subring.closure (Set.range (algebraMap A K))) x := h1
   obtain ⟨p, pm, hGeomOrbit⟩ := h2
-  obtain ⟨q, rfl, -, mul_le_shifted_ack_pow⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
+  obtain ⟨q, rfl, -, hqMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
     ((Polynomial.mem_lifts p).2 (Polynomial.map_surjective φ hs p)) pm
   have e : (algebraMap (Subring.closure (Set.range (algebraMap A K))) K).comp φ = algebraMap A K :=
     RingHom.ext fun _ => rfl
   rw [Polynomial.eval₂_map, e] at hGeomOrbit
-  exact IsIntegrallyClosed.algebraMap_eq_of_integral ⟨q, mul_le_shifted_ack_pow, hGeomOrbit⟩
+  exact IsIntegrallyClosed.algebraMap_eq_of_integral ⟨q, hqMonic, hGeomOrbit⟩
 
 theorem lift {A K : Type} [CommRing A] [Field K] [Algebra A K] {n : ℕ} (inj : Function.Injective (algebraMap A K))
     (γ : GL (Fin n) K) (h : ∀ i j, ∃ a, algebraMap A K a = γ.val i j)
@@ -101,7 +101,7 @@ theorem exists_finite_integral_orbit_representatives2 (hSubstLaws4 : Substitutio
       ∀ F : MvPolynomial (Fin n) A, F.IsHomogeneous d → IsSmoothForm2 F → ∀ g : GL (Fin n) Ω,
         subst g.val (map ι F) = G → ∃ F₀ ∈ u, ∃ g : GL (Fin n) A, F = subst g.val F₀ := by
     intro G
-    obtain ⟨u, u1, hLeMul3, hLeU⟩ := hGoodRed2 n d K Ω (algebraMap A K '' (t : Set A)) (map (algebraMap A K) ''
+    obtain ⟨u, u1, huSpec, huBound⟩ := hGoodRed2 n d K Ω (algebraMap A K '' (t : Set A)) (map (algebraMap A K) ''
       {F : MvPolynomial (Fin n) A | F.IsHomogeneous d ∧ IsSmoothForm2 F ∧
         ∃ g : GL (Fin n) Ω, subst g.val (map ι F) = G}) hd (hInertia9 K fg) (t.finite_toSet.image _)
       (by
@@ -112,20 +112,20 @@ theorem exists_finite_integral_orbit_representatives2 (hSubstLaws4 : Substitutio
         refine ⟨g * g'⁻¹, ?_⟩
         rw [map_map, map_map, hι, Units.val_mul, ← (hSubstLaws4 n Ω (map ι F)).2.1, hg, ← hg', (hSubstLaws4 n Ω (map ι F')).2.1,
           Units.mul_inv, (hSubstLaws4 n Ω (map ι F')).1])
-    refine ⟨_, hLeMul3.preimage (map_injective (algebraMap A K) inj).injOn, fun F h1 h2 g hg => ?_⟩
-    obtain ⟨F₀, m, γ, e⟩ := hLeU _ ⟨F, ⟨h1, h2, g, hg⟩, rfl⟩
-    obtain ⟨F₁, ⟨k1_2, k2, -⟩, rfl⟩ := u1 m
+    refine ⟨_, huSpec.preimage (map_injective (algebraMap A K) inj).injOn, fun F h1 h2 g hg => ?_⟩
+    obtain ⟨F₀, m, γ, e⟩ := huBound _ ⟨F, ⟨h1, h2, g, hg⟩, rfl⟩
+    obtain ⟨F₁, ⟨hF1Left, hF1Right, -⟩, rfl⟩ := u1 m
     have hγ : ∀ i j (O : ValuationSubring K), (∀ a, algebraMap A K a ∈ O) → γ.val i j ∈ O ∧ (γ⁻¹).val i j ∈ O :=
-      fun i j O h => sh n d K O _ γ hd (k1_2.map _) (good F₁ k2 O h) (by rw [← e]; exact good F h2 O h) i j
+      fun i j O h => sh n d K O _ γ hd (hF1Left.map _) (good F₁ hF1Right O h) (by rw [← e]; exact good F h2 O h) i j
     obtain ⟨g₀, e1⟩ := lift inj γ (fun i j => exists_preimage_of_mem_all_valuation_rings _ fun O h => (hγ i j O h).1)
       fun i j => exists_preimage_of_mem_all_valuation_rings _ fun O h => (hγ i j O h).2
     refine ⟨F₁, m, g₀, map_injective (algebraMap A K) inj ?_⟩
     rw [((hSubstLaws4 n A F₁).2.2.2.2.2.1 K (algebraMap A K)).1, e1]
     exact e
-  choose u u1 hLeMul3 using key
+  choose u u1 huSpec using key
   refine ⟨(s.finite_toSet.biUnion fun G _ => u1 G).toFinset, fun F h1 h2 => ?_⟩
   obtain ⟨g, hg⟩ := cls F h1 h2
-  obtain ⟨F₀, m, r⟩ := hLeMul3 _ F h1 h2 g rfl
+  obtain ⟨F₀, m, r⟩ := huSpec _ F h1 h2 g rfl
   exact ⟨F₀, (Set.Finite.mem_toFinset _).2 (Set.mem_biUnion (Finset.mem_coe.2 hg) m), r⟩
 
 end IntegralOrbitDescent

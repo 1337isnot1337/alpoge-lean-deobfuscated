@@ -46,10 +46,10 @@ private theorem computable_mult_six_neg_bound {α : Type} [Primcodable α] {M a 
     (Primrec.nat_mul.to_comp.comp hf hf' : Computable fun x => f x * f' x)
   have pow := fun {f f' : α → ℕ} (hf : Computable f) (hf' : Computable f') =>
     (primrec_nat_pow.to_comp.comp hf hf' : Computable fun x => f x ^ f' x)
-  have constantLift := fun n : ℕ => (Computable.const n : Computable fun _ : α => n)
+  have hComputableNatConst := fun n : ℕ => (Computable.const n : Computable fun _ : α => n)
   unfold criticalSearchBound
-  exact mul (constantLift 16) (pow hκ (add (add (add (add hM (mul hg (add (mul (constantLift 72) hb)
-    (mul (constantLift 32) hc)))) (mul (constantLift 16) (pow hκ hM))) (mul (mul (constantLift 18) ha) hc)) (constantLift 24)))
+  exact mul (hComputableNatConst 16) (pow hκ (add (add (add (add hM (mul hg (add (mul (hComputableNatConst 72) hb)
+    (mul (hComputableNatConst 32) hc)))) (mul (hComputableNatConst 16) (pow hκ hM))) (mul (mul (hComputableNatConst 18) ha) hc)) (hComputableNatConst 24)))
 
 theorem pos_card_and_radius_of_mult_six {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
     (hβ : ∀ i, β i ≠ 0) (hD : dominantMultiplicitySum β Q = 6) : 0 < s ∧ 0 < dominantModulus2 β := by
@@ -62,13 +62,13 @@ theorem pos_card_and_radius_of_mult_six {s : ℕ} {β : Fin s → ℂ} {Q : Fin 
   rw [← this]
   exact norm_pos_iff.mpr (hβ i)
 
-theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreementThreshold) (hSignAux2 : OscillatingWindowEffective)
-    (cardinality_bounds : HasComputableMultSixBounds) : CriticalNegativeEffective := by
-  obtain ⟨HasBoundedEqualityExpansion, hNLe2, hS⟩ := hThreshold6
-  obtain ⟨hLinear3, W, hNLe, hW, hL⟩ := hSignAux2
-  obtain ⟨a, b, c, g, κ, ha, hb, hc, hg, hκ, hP⟩ := cardinality_bounds
-  refine ⟨fun p => max (max p.1 (hLinear3 p.2.1 p.2.2) + W p.2.1 p.2.2)
-    (criticalSearchBound (max p.1 (HasBoundedEqualityExpansion p.2.1 p.2.2)) (a p.2.1 p.2.2 + 1) (b p.2.1 p.2.2)
+theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreementThreshold) (hOscillating2 : OscillatingWindowEffective)
+    (hMultSix : HasComputableMultSixBounds) : CriticalNegativeEffective := by
+  obtain ⟨threshold, hThresholdAux, hS⟩ := hThreshold6
+  obtain ⟨hLinear, W, hNLe, hW, hL⟩ := hOscillating2
+  obtain ⟨a, b, c, g, κ, ha, hb, hc, hg, hκ, hP⟩ := hMultSix
+  refine ⟨fun p => max (max p.1 (hLinear p.2.1 p.2.2) + W p.2.1 p.2.2)
+    (criticalSearchBound (max p.1 (threshold p.2.1 p.2.2)) (a p.2.1 p.2.2 + 1) (b p.2.1 p.2.2)
       (c p.2.1 p.2.2) (g p.2.1 p.2.2 + 1) (κ p.2.1 p.2.2 + 1)), ?_, ?_⟩
   · have hN : Computable fun p : ℕ × ℕ × ℕ => p.1 := Computable.fst
     have hk : Computable fun p : ℕ × ℕ × ℕ => p.2.1 := Computable.fst.comp Computable.snd
@@ -78,32 +78,32 @@ theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreem
     have succ := fun {f : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) =>
       (Primrec.nat_add.to_comp.comp hf (Computable.const 1) :
         Computable fun p : ℕ × ℕ × ℕ => f p + 1)
-    have hMax2 := fun {f f' : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) (hf' : Computable f') =>
+    have hComputableCombine := fun {f f' : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) (hf' : Computable f') =>
       (Primrec.nat_max.to_comp.comp hf hf' : Computable fun p => max (f p) (f' p))
-    exact hMax2 (Primrec.nat_add.to_comp.comp (hMax2 hN (two hNLe)) (two hW))
-      (computable_mult_six_neg_bound (hMax2 hN (two hNLe2)) (succ (two ha)) (two hb) (two hc)
+    exact hComputableCombine (Primrec.nat_add.to_comp.comp (hComputableCombine hN (two hNLe)) (two hW))
+      (computable_mult_six_neg_bound (hComputableCombine hN (two hThresholdAux)) (succ (two ha)) (two hb) (two hc)
         (succ (two hg)) (succ (two hκ)))
-  · intro N k H a' u hu r hr s β Q hf hD hRoot6 hstab
-    by_cases hNoNegativeLead : IsOscillatingClass2 β Q
-    · obtain ⟨m, hm1, hHalfBound, hneg⟩ := hL k H a' u hu r hr s β Q hf hNoNegativeLead
-        (max N (hLinear3 k H)) (le_max_right _ _)
-      exact ⟨m, le_trans (le_max_left _ _) hm1, le_trans hHalfBound.le (le_max_left _ _), hneg⟩
+  · intro N k H a' u hu r hr s β Q hf hD hStabilityInput hstab
+    by_cases hCond22 : IsOscillatingClass2 β Q
+    · obtain ⟨m, hm1, hmLe16, hneg⟩ := hL k H a' u hu r hr s β Q hf hCond22
+        (max N (hLinear k H)) (le_max_right _ _)
+      exact ⟨m, le_trans (le_max_left _ _) hm1, le_trans hmLe16.le (le_max_left _ _), hneg⟩
     obtain ⟨hs, hρ⟩ := pos_card_and_radius_of_mult_six hf.2.1 hD
-    obtain ⟨l, z, A, B, C, g₀, hl, hz, hA, hAStep, hBb, hC, hLamBound2, hLogNonneg2, hCases, hV⟩ :=
-      hP k H a' u hu r hr s β Q hf hD hRoot6 hstab hNoNegativeLead
+    obtain ⟨l, z, A, B, C, g₀, hl, hz, hA, hAStep, hBb, hC, hLamBound, hLogNonneg, hCases, hV⟩ :=
+      hP k H a' u hu r hr s β Q hf hD hStabilityInput hstab hCond22
     have hCastSucc : ∀ n : ℕ, ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := fun n => by push_cast; ring
-    obtain ⟨m, hm1, hHalfBound, hneg⟩ := exists_negative_critical_index (a := a k H + 1) (g := g k H + 1)
+    obtain ⟨m, hm1, hmLe16, hneg⟩ := exists_negative_critical_index (a := a k H + 1) (g := g k H + 1)
       (κ := κ k H + 1) hl hz (Nat.succ_pos _) (by rw [hCastSucc]; exact hA) hAStep hBb hC (by omega)
-      (by rw [hCastSucc]; exact hLamBound2) (by rw [hCastSucc]; exact hLogNonneg2)
-      (hCases.imp (fun h => ⟨Nat.succ_pos _, by rw [hCastSucc]; exact h⟩) id) (max N (HasBoundedEqualityExpansion k H))
-    refine ⟨m, le_trans (le_max_left _ _) hm1, le_trans hHalfBound (le_max_right _ _), ?_⟩
-    have hVNeg : realDominantPart β Q m m < 0 := by
+      (by rw [hCastSucc]; exact hLamBound) (by rw [hCastSucc]; exact hLogNonneg)
+      (hCases.imp (fun h => ⟨Nat.succ_pos _, by rw [hCastSucc]; exact h⟩) id) (max N (threshold k H))
+    refine ⟨m, le_trans (le_max_left _ _) hm1, le_trans hmLe16 (le_max_right _ _), ?_⟩
+    have hDiagonalNeg : realDominantPart β Q m m < 0 := by
       rw [hV]
       exact mul_neg_of_pos_of_neg (pow_pos hρ m) hneg
     have hpos := hS k H a' u hu r hr s β Q hf hs m (le_trans (le_max_right _ _) hm1)
     have : (u (skolemResiduePeriod k * m + r) : ℝ) < 0 := by
       by_contra h
-      have := mul_nonpos_of_nonneg_of_nonpos (le_of_not_gt h) hVNeg.le
+      have := mul_nonpos_of_nonneg_of_nonpos (le_of_not_gt h) hDiagonalNeg.le
       linarith
     exact_mod_cast this
 

@@ -13,8 +13,8 @@ namespace ArithmeticResults.HyperellipticHeights
 open Complex
 
 theorem sharp_concentration_of_circle_bound : combinedPlaneBound := by
-  intro N B hL4 hCAux3 S hRS hN
-  obtain ⟨T, hTS, hFourLe, hl | ⟨c, r, hc⟩⟩ := hL4 S hRS (lt_of_le_of_lt (by norm_cast; omega) hN)
+  intro N B hSubsetDichotomy hBAux S hRS hN
+  obtain ⟨T, hTS, hFourLe, hl | ⟨c, r, hc⟩⟩ := hSubsetDichotomy S hRS (lt_of_le_of_lt (by norm_cast; omega) hN)
   · exact ⟨T, hTS, Or.inl ⟨hl, hFourLe⟩⟩
   have hB : (B : ℕ∞) < T.encard := by
     by_contra! hTB
@@ -34,7 +34,7 @@ theorem sharp_concentration_of_circle_bound : combinedPlaneBound := by
     rw [e.dist_map]
     exact hc p hp
   obtain ⟨T', -, hTPrimeBound2, c', r', hc'⟩ :=
-    hCAux3 (e '' S) (e '' T) hR (Set.image_mono hTS) (e.injective.encard_image T ▸ hB) hcos
+    hBAux (e '' S) (e '' T) hR (Set.image_mono hTS) (e.injective.encard_image T ▸ hB) hcos
   refine ⟨S ∩ e ⁻¹' T', Set.inter_subset_left, Or.inr ⟨⟨e.symm c', r', fun p hp ↦ ?_⟩, ?_⟩⟩
   · rw [← e.dist_map, e.apply_symm_apply]
     exact hc' (e p) hp.2

@@ -32,7 +32,7 @@ theorem cubic_add_scaled_growth_le_cubic {g d : ℕ} (hd : d ≤ g) :
     calc (g + d + 1) ^ 3 ≤ (2 * (g + 1)) ^ 3 := Nat.pow_le_pow_left (by omega) 3
       _ = 8 * (g + 1) ^ 3 := by ring
   have h2 : 1 ≤ g + 1 := by omega
-  have h6 : (g + 1) ^ 2 ≤ (g + 1) ^ 3 := Nat.pow_le_pow_right h2 (by norm_num)
+  have hSqLeCube : (g + 1) ^ 2 ≤ (g + 1) ^ 3 := Nat.pow_le_pow_right h2 (by norm_num)
   have h7 : g + 1 ≤ (g + 1) ^ 3 := Nat.le_self_pow (by norm_num) _
   have h3 : (g + 2) ^ 2 ≤ 4 * (g + 1) ^ 3 := by nlinarith
   have h4 : g + 2 ≤ 2 * (g + 1) ^ 3 := by linarith
@@ -40,8 +40,7 @@ theorem cubic_add_scaled_growth_le_cubic {g d : ℕ} (hd : d ≤ g) :
   simp only [scaledGrowthParameter, endpointCutWeight, pow_one]
   nlinarith
 
-theorem scaled_growth_le_five_level_tower {g d : ℕ} (hd : d ≤ g) : tangentMinorTowerBound (g + d)
-    (2 ^ scaledGrowthParameter g) ≤ arithmeticTowerBound g := by
+theorem scaled_growth_le_five_level_tower {g d : ℕ} (hd : d ≤ g) : tangentMinorTowerBound (g + d) (2 ^ scaledGrowthParameter g) ≤ arithmeticTowerBound g := by
   have he := cubic_add_scaled_growth_le_cubic hd
   unfold tangentMinorTowerBound arithmeticTowerBound
   rw [show (5 : ℕ) = 4 + 1 from rfl, tower_add]

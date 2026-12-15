@@ -102,21 +102,21 @@ private theorem gen_insert_le_algClosure {E : IndependentParameterField} {γ : T
 private theorem isAlgebraic_of_algOfSize3 {E : IndependentParameterField} {ι : Type} {w : ι → E.K} (hy : ∀ i, E.y i ∈ gen w) {g : ℕ}
     {f : E.K} (hf : AlgOfSize2 g E.y f) : IsAlgebraic (gen w) f := by
   have h0 : IsAlgebraic (Algebra.adjoin ℚ (Set.range E.y)) f := by
-    obtain ⟨H, hHNonneg, -, hH⟩ := hf
+    obtain ⟨H, hHProp, -, hH⟩ := hf
     by_contra hna
     have hind : AlgebraicIndependent ℚ fun o : Option E.τ => o.elim f E.y :=
       AlgebraicIndependent.option_iff.2 ⟨E.indep, hna⟩
     have hMapZero : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
       (algebraicIndependent_iff.1 hind) _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hH)
-    exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapZero))
+    exact hHProp (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapZero))
   have hle : Algebra.adjoin ℚ (Set.range E.y) ≤ (gen w).toSubalgebra :=
     Algebra.adjoin_le fun _ ⟨i, hi⟩ => hi ▸ hy i
   exact IsAlgebraic.tower_top_of_subalgebra_le hle h0
 
 theorem transfer_statement_holds : GlobalDerivationExtensionReduction := by
-  intro G G' hIndexJ hA hS E _ O g γ _ c hq hF strict D hB
+  intro G G' hG2 hA hS E _ O g γ _ c hq hF strict D hB
   classical
-  have hG : Good G := hIndexJ.1
+  have hG : Good G := hG2.1
   have hlt : ∀ x, x < G x := self_lt_apply hG
   have key : ∀ s : Finset E.τ, ∀ ℓ, 2 * g + 1 ≤ ℓ → G^[2 * s.card] ℓ ≤ G' g →
       ∃ D₁ : Derivation ℚ E.K E.K, (∀ x ∈ gen c, D₁ x = D x) ∧
@@ -130,19 +130,19 @@ theorem transfer_statement_holds : GlobalDerivationExtensionReduction := by
       intro ℓ hLower15 hℓ
       have h1 : ℓ ≤ G ℓ := (hlt ℓ).le
       have h2 : G ℓ ≤ G (G ℓ) := (hlt _).le
-      have hEllSpec : G^[2 * s.card] (G (G ℓ)) ≤ G' g := by
+      have hIterCardLe : G^[2 * s.card] (G (G ℓ)) ≤ G' g := by
         rw [Finset.card_insert_of_notMem ha, show 2 * (s.card + 1) = 2 * s.card + 1 + 1 by ring,
           Function.iterate_succ_apply, Function.iterate_succ_apply] at hℓ
         exact hℓ
-      obtain ⟨D₁, hDBound, hB₁⟩ := ih (G (G ℓ)) (hLower15.trans (h1.trans h2)) hEllSpec
+      obtain ⟨D₁, hDPrime5, hB₁⟩ := ih (G (G ℓ)) (hLower15.trans (h1.trans h2)) hIterCardLe
       by_cases halg : IsAlgebraic (gen (appendCoords c s)) (E.y a)
-      · refine ⟨D₁, hDBound, ?_⟩
+      · refine ⟨D₁, hDPrime5, ?_⟩
         have hC := hA E O ℓ _ (appendCoords c s) hq (gradedFamily_appendCoords hF hLower15 s) strict D₁ (derivativeGrowthOnSizedElements_mono hB₁ le_rfl h2)
         exact derivativeGrowthOnSizedElements_mono hC (fun x hx => mem_relative_algebraic_closure_iff.1 (gen_insert_le_algClosure c halg hx)) le_rfl
       · have hC := hA E O (G ℓ) _ (appendCoords c s) hq (gradedFamily_appendCoords hF (hLower15.trans h1) s) strict D₁ hB₁
-        obtain ⟨D₂, hNondeg3, hB₂⟩ := hS E O ℓ (γ ⊕ s) (fun o => o.elim (E.y a) (appendCoords c s))
+        obtain ⟨D₂, hD2, hB₂⟩ := hS E O ℓ (γ ⊕ s) (fun o => o.elim (E.y a) (appendCoords c s))
           (gradedFamily_insert_coord hF hLower15 ha) halg strict D₁ hC
-        exact ⟨D₂, fun x hx => (hNondeg3 x (gen_le_gen_appendCoords c s hx)).trans (hDBound x hx),
+        exact ⟨D₂, fun x hx => (hD2 x (gen_le_gen_appendCoords c s hx)).trans (hDPrime5 x hx),
           derivativeGrowthOnSizedElements_mono hB₂ (gen_appendCoords_insert_le c a s) le_rfl⟩
   have hmono : Monotone fun n => G^[n] g := hG.1.monotone_iterate_of_le_map (hlt g).le
   have hn : card E.τ ≤ g := hF.1
@@ -152,15 +152,15 @@ theorem transfer_statement_holds : GlobalDerivationExtensionReduction := by
           (hG.1.iterate _) (by have := two_mul_add_two_le hG g; omega)
       _ = G^[2 * card E.τ + 2] g := (Function.iterate_succ_apply _ _ _).symm
       _ ≤ G^[G^[99] g] g := hmono (by
-          have hIterate2 : G^[1] g ≤ G^[99] g := hmono (by norm_num)
+          have hIter1Le99 : G^[1] g ≤ G^[99] g := hmono (by norm_num)
           have := two_mul_add_two_le hG g
-          simp only [Function.iterate_one] at hIterate2
+          simp only [Function.iterate_one] at hIter1Le99
           omega)
       _ = jump2 G g := rfl
-      _ ≤ G' g := by simpa using hIndexJ.2 g
-  obtain ⟨D₁, hDBound, hB₁⟩ := key Finset.univ (G (2 * g + 1)) (hlt _).le hfin
+      _ ≤ G' g := by simpa using hG2.2 g
+  obtain ⟨D₁, hDPrime5, hB₁⟩ := key Finset.univ (G (2 * g + 1)) (hlt _).le hfin
   have hC := hA E O (2 * g + 1) _ (appendCoords c Finset.univ) hq (gradedFamily_appendCoords hF le_rfl _) strict D₁ hB₁
-  refine ⟨D₁, hDBound, fun f _ hf => hC f ?_ (algOfSize_mono10 (by omega) hf)⟩
+  refine ⟨D₁, hDPrime5, fun f _ hf => hC f ?_ (algOfSize_mono10 (by omega) hf)⟩
   exact isAlgebraic_of_algOfSize3
     (fun i => IntermediateField.subset_adjoin _ _ ⟨Sum.inr ⟨i, Finset.mem_univ i⟩, rfl⟩) hf
 

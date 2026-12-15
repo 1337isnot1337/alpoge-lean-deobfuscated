@@ -155,7 +155,7 @@ theorem cleared_perturbation_quotient_eq (hSub : WittFiltrationCriterion) {p : �
     (mk (C (∏ l, (x l).coeff 0 ^ (D * p ^ m))) * mk (∏ l, (1 + zerothVariable m (some l)) ^ (D * p ^ m)) *
       mk (ev K _ (unitPerturbationFamily p m B δ u u' fun l => (t l).coeff 0) R)) * hw
 
-theorem scaled_eval_mul_coeff_bound (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m Γ θ : ℕ} {K S ι η : Type}
+theorem scaled_eval_mul_coeff_bound (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m Γ θ : ℕ} {K S ι η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (hΓ : 1 ≤ Γ) (w : η → WittVector p S)
     (𝔅 : Submodule K S) (a b : ℝ) (s r : S) (F : Polynomial ℤ) (hF : F.coeff 0 = 1)
     (P : CoordPolynomial S fun _ : Option ι => m + 1) (J : WittMultiIndex fun _ : Option ι => m + 1)
@@ -181,7 +181,7 @@ theorem scaled_eval_mul_coeff_bound (hSL : PeriodRepresentation.weightedSpanLaws
     rw [show C s * (X v0 ^ (j * p ^ m) * C ((F.coeff j : S) * r ^ j)) * P =
       monomial (Finsupp.single v0 (j * p ^ m)) (s * ((F.coeff j : S) * r ^ j)) * P by
         rw [← C_mul_X_pow_eq_monomial]; simp only [map_mul]; ring, coeff_monomial_mul']
-  obtain ⟨hmono, -, hmul, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, -, hmul, -⟩ := hAssume2 p K (m + 1) η S w
   have h0 : (0 : ℕ) ∈ F.support := by rw [Polynomial.mem_support_iff, hF]; exact one_ne_zero
   rw [hsum, ← Finset.add_sum_erase _ _ h0]
   simp only [zero_mul, zero_le, ite_true, hF, Int.cast_one, pow_zero, mul_one,
@@ -207,7 +207,7 @@ theorem scaled_eval_mul_coeff_bound (hSL : PeriodRepresentation.weightedSpanLaws
     have hIndexLt : index p m Γ J' < θ * p ^ m := by omega
     have hLowJ := affine_height_le_projection_add_const J' hIndexLt
     have hMem : s * ((F.coeff j : S) * r ^ j) ∈ evalSpace p K (m + 1) w b := by
-      have hF' := intCast_mem_evaluatedFiltration_zero hSL (K := K) m w (F.coeff j)
+      have hF' := intCast_mem_evaluatedFiltration_zero hAssume2 (K := K) m w (F.coeff j)
       have := hmul _ _ _ _ hF' (hsr j hjLeTheta)
       rw [zero_add] at this
       convert this using 1; ring

@@ -193,18 +193,18 @@ private lemma finite_valuation_ne_one5 {y : F} (hy : y ≠ 0) :
 private lemma sum_six_order_log_norm (T : Finset (HeightOneSpectrum (𝓞 F)))
     (hT : ∀ v ∉ T, v.valuation F (6 : F) = 1) :
     ∑ v ∈ T, (projectiveVanishingOrder v (6 : F) : ℝ) * log (Ideal.absNorm v.asIdeal) = finrank ℚ F * log 6 := by
-  have h6 : (6 : F) ≠ 0 := by norm_num
+  have hSixNe : (6 : F) ≠ 0 := by norm_num
   have hpos : ∀ v : HeightOneSpectrum (𝓞 F), (0 : ℝ) < Ideal.absNorm v.asIdeal := fun v ↦
     Nat.cast_pos.2 (Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.1 v.ne_bot))
   have hnorm : ∀ v : HeightOneSpectrum (𝓞 F), ‖FinitePlace.embedding v (6 : F)‖ =
       (Ideal.absNorm v.asIdeal : ℝ) ^ (-projectiveVanishingOrder v (6 : F)) := by
     intro v
-    rw [FinitePlace.norm_embedding', valuation_eq_exp_neg_order v h6,
+    rw [FinitePlace.norm_embedding', valuation_eq_exp_neg_order v hSixNe,
       WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
     have key : ∀ (k : ℤ) (h : WithZero.exp k ≠ 0), Multiplicative.toAdd (WithZero.unzero h) = k :=
       fun k h ↦ rfl
     simp [key]
-  have hp := FinitePlace.prod_eq_inv_abs_norm h6
+  have hp := FinitePlace.prod_eq_inv_abs_norm hSixNe
   simp only [← finprod_comp_equiv FinitePlace.equivHeightOneSpectrum.symm,
     FinitePlace.equivHeightOneSpectrum_symm_apply] at hp
   rw [finprod_eq_prod_of_mulSupport_subset _ (s := T) fun v hWitness ↦ by
@@ -213,16 +213,16 @@ private lemma sum_six_order_log_norm (T : Finset (HeightOneSpectrum (𝓞 F)))
   have hn : Algebra.norm ℚ (6 : F) = 6 ^ finrank ℚ F := by
     rw [show (6 : F) = algebraMap ℚ F 6 by simp, Algebra.norm_algebraMap]
   rw [hn] at hp
-  have hlog := congrArg Real.log hp
-  rw [Real.log_prod fun v _ ↦ by rw [hnorm]; exact (zpow_pos (hpos v) _).ne'] at hlog
-  simp only [hnorm, Real.log_zpow] at hlog
-  push_cast at hlog
-  rw [abs_of_nonneg (by positivity), Real.log_inv, Real.log_pow] at hlog
+  have hLogEq := congrArg Real.log hp
+  rw [Real.log_prod fun v _ ↦ by rw [hnorm]; exact (zpow_pos (hpos v) _).ne'] at hLogEq
+  simp only [hnorm, Real.log_zpow] at hLogEq
+  push_cast at hLogEq
+  rw [abs_of_nonneg (by positivity), Real.log_inv, Real.log_pow] at hLogEq
   have e : ∑ v ∈ T, (projectiveVanishingOrder v (6 : F) : ℝ) * log (Ideal.absNorm v.asIdeal) =
       -∑ v ∈ T, (-(projectiveVanishingOrder v (6 : F) : ℝ)) * log (Ideal.absNorm v.asIdeal) := by
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun v _ ↦ by ring
-  rw [e, hlog]
+  rw [e, hLogEq]
   ring
 
 private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0)
@@ -270,9 +270,9 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
       localCommonOrder v W = 0 := fun v hWitness ↦
     local_orders_zero_of_unit_invariants v (hint v hWitness) (good v hWitness _ (by simp [L]) hΔ) (good v hWitness _ (by simp [L]) hc₄)
       (good v hWitness _ (by simp [L]) hC6Ne3) (good v hWitness _ (by simp [L]) h1728)
-  have hValueEq8 : ∀ v ∉ T, v.valuation F (6 : F) = 1 := fun v hWitness ↦
+  have hSixVal : ∀ v ∉ T, v.valuation F (6 : F) = 1 := fun v hWitness ↦
     good v hWitness _ (by simp [L]) (by norm_num)
-  have hBadCard : ∀ v ∉ T, ¬ (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) := fun v hWitness ↦ by
+  have hValOne : ∀ v ∉ T, ¬ (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) := fun v hWitness ↦ by
     rw [not_or, not_not, not_not]
     exact ⟨good v hWitness _ (by simp [L]) hx0, good v hWitness _ (by simp [L]) hJSubOneNe⟩
   have hsupp : ∀ φ : HeightOneSpectrum (𝓞 F) → ℝ, (∀ v ∉ T, φ v = 0) →
@@ -281,10 +281,10 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
     refine finsum_eq_sum_of_support_subset _ fun v hWitness ↦ ?_
     by_contra h
     exact (Function.mem_support.1 hWitness) (by simp [hφ v h])
-  have hGEq := hsupp (fun v ↦ (localCommonOrder v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.2.2]
+  have hSumA := hsupp (fun v ↦ (localCommonOrder v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.2.2]
   have eA := hsupp (fun v ↦ (adjustedC4Order v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.1]
   have eB := hsupp (fun v ↦ (adjustedC6Order v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.2.1]
-  have hDecomp8 := hsupp (fun v ↦ (condExp2 v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).1]
+  have hSumB := hsupp (fun v ↦ (condExp2 v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).1]
   have hHeightEq : logarithmicRadical2 x = (∑ v ∈ T, if (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) then
       log (Ideal.absNorm v.asIdeal : ℝ) else 0) / finrank ℚ F := by
     rw [logarithmicRadical2]
@@ -292,8 +292,8 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
     rw [finsum_congr fun v ↦ finsum_eq_if]
     refine finsum_eq_sum_of_support_subset _ fun v hWitness ↦ ?_
     by_contra h
-    exact (Function.mem_support.1 hWitness) (ite_eq_right (hBadCard v h))
-  rw [hGEq, eA, eB, hHeightEq, logTameCond2, hDecomp8]
+    exact (Function.mem_support.1 hWitness) (ite_eq_right (hValOne v h))
+  rw [hSumA, eA, eB, hHeightEq, logTameCond2, hSumB]
   have hLocalTerm : ∀ v ∈ T, (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
       (if (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) then
         log (Ideal.absNorm v.asIdeal : ℝ) else 0) ≤
@@ -316,7 +316,7 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
       nlinarith
   have hsum := Finset.sum_le_sum hLocalTerm
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
-  rw [sum_six_order_log_norm T hValueEq8] at hsum
+  rw [sum_six_order_log_norm T hSixVal] at hsum
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have h4 : 4 * log 6 = 4 * ((finrank ℚ F : ℝ) * log 6) / finrank ℚ F := by
     field_simp
@@ -374,7 +374,7 @@ theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := b
     nlinarith
   · have hc' : W.c₄ = 0 ∨ W.c₆ = 0 := by tauto
     have hs := hTransfer F W hΔ hc'
-    have hPointwise : ∀ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ log 1728 := by
+    have hLogBound62 : ∀ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ log 1728 := by
       intro σ
       rcases hc' with h | h
       · simp [jInv2, h, hLog1728Nonneg]
@@ -387,7 +387,7 @@ theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := b
       have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
       rw [div_le_iff₀ hd]
       calc ∑ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ ∑ _σ : F →+* ℂ, log 1728 :=
-            Finset.sum_le_sum fun σ _ ↦ hPointwise σ
+            Finset.sum_le_sum fun σ _ ↦ hLogBound62 σ
         _ = log 1728 * finrank ℚ F := by
             rw [Finset.sum_const, Finset.card_univ, NumberField.Embeddings.card, nsmul_eq_mul]
             ring

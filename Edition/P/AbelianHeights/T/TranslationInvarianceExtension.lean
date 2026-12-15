@@ -28,9 +28,9 @@ private lemma hom_translationLine {σ T S : Type} [CommRing T] [CommRing S] (P :
   simp
 
 theorem translation_expansion_from_identity : TranslationInvarianceReduction := by
-  intro hFun k T σ _ _ _ _ P a hP S _ x t z
+  intro hLemma k T σ _ _ _ _ P a hP S _ x t z
   have key : translationLine P a = C P := by
-    refine hFun k (MvPolynomial σ T) Unit _ _ fun w => ?_
+    refine hLemma k (MvPolynomial σ T) Unit _ _ fun w => ?_
     have hC : (eval fun i => algebraMap k (MvPolynomial σ T) (w i)).comp C = RingHom.id _ :=
       RingHom.ext fun _ => eval_C _
     have hw := hP (w ())

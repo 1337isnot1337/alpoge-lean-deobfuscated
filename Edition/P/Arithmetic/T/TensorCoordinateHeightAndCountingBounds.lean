@@ -23,10 +23,10 @@ private theorem exists_int_combination_of_mem_adjoin (θ : 𝓞 k) {z : k}
       z = ∑ l, (n l : k) * (θ : k) ^ (l : ℕ) := by
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hz
   obtain ⟨p, rfl⟩ := hz
-  have hMon : (minpoly ℤ (θ : k)).Monic := minpoly.monic (RingOfIntegers.isIntegral_coe θ)
+  have hMinpolyMonic : (minpoly ℤ (θ : k)).Monic := minpoly.monic (RingOfIntegers.isIntegral_coe θ)
   refine ⟨fun l => (p %ₘ minpoly ℤ (θ : k)).coeff l, ?_⟩
   have hlt : (p %ₘ minpoly ℤ (θ : k)).natDegree < (minpoly ℤ (θ : k)).natDegree + 1 :=
-    Nat.lt_succ_of_le (Polynomial.natDegree_modByMonic_le p hMon)
+    Nat.lt_succ_of_le (Polynomial.natDegree_modByMonic_le p hMinpolyMonic)
   change Polynomial.aeval (θ : k) p = _
   rw [← Polynomial.aeval_modByMonic_eq_self_of_root (minpoly.aeval ℤ (θ : k)),
     Polynomial.aeval_eq_sum_range' hlt, ← Fin.sum_univ_eq_sum_range]
@@ -102,7 +102,7 @@ private theorem aeval_interleave_descentPoly {M L R : ℕ} {θ : 𝓞 k} {n : �
     [Algebra k F] (y : Fin (M + 1) → F) :
     aeval (interleaveWithTheta M θ y) (descentPoly M L n G b) =
       R * y b ^ L * aeval y (G.map (algebraMap (𝓞 k) k)) := by
-  have hP3 : interleaveWithTheta M θ y ∘ evenIdx M = y := funext (interleave_evenIdx θ y)
+  have hInterleaveComp : interleaveWithTheta M θ y ∘ evenIdx M = y := funext (interleave_evenIdx θ y)
   have key : ∀ c : 𝓞 k,
       ∑ l : Fin (L + 1), ((n c l : ℤ) : F) * algebraMap k F (θ : k) ^ (l : ℕ) =
         (R : F) * algebraMap k F (algebraMap (𝓞 k) k c) := by
@@ -110,17 +110,17 @@ private theorem aeval_interleave_descentPoly {M L R : ℕ} {θ : 𝓞 k} {n : �
     have h := congrArg (algebraMap k F) (hn c)
     simp only [map_mul, map_natCast, map_sum, map_intCast, map_pow] at h
     exact h.symm
-  have hPowBound8 : ∀ l : Fin (L + 1), (y b * algebraMap k F (θ : k)) ^ (l : ℕ) * y b ^ (L - l) =
+  have hPowEq34 : ∀ l : Fin (L + 1), (y b * algebraMap k F (θ : k)) ^ (l : ℕ) * y b ^ (L - l) =
       y b ^ L * algebraMap k F (θ : k) ^ (l : ℕ) := by
     intro l
     rw [mul_pow, show y b ^ L = y b ^ (l : ℕ) * y b ^ (L - l) from by
       rw [← pow_add, Nat.add_sub_cancel' l.is_le]]
     ring
-  simp only [descentPoly, map_sum, map_mul, map_pow, aeval_X, aeval_rename, hP3,
+  simp only [descentPoly, map_sum, map_mul, map_pow, aeval_X, aeval_rename, hInterleaveComp,
     aeval_monomial, interleave_evenIdx, interleave_oddIdx, algebraMap_int_eq, eq_intCast,
     Finsupp.prod]
   rw [aeval_def, eval₂_map, eval₂_eq]
-  simp_rw [hPowBound8, Finset.mul_sum]
+  simp_rw [hPowEq34, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun α _ => ?_
   calc ∑ l : Fin (L + 1), y b ^ L * algebraMap k F (θ : k) ^ (l : ℕ) *
@@ -147,17 +147,17 @@ private def HasIntegralDescent (d : V.ArithmeticData D) (R L : ℕ) : Prop :=
 
 private theorem exists_homogeneous_integer_lifts (d : V.ArithmeticData D) {R : ℕ}
     (hR : ∀ c : 𝓞 k, (R : 𝓞 k) * c ∈ Algebra.adjoin ℤ {d.θ}) : ∃ L, HasIntegralDescent d R L := by
-  obtain ⟨L, hCoeffBound⟩ := exists_uniform_power_expansion d.θ hR
-  choose n hn using hCoeffBound
-  refine ⟨L, fun G e hG hGAux5 b => ⟨descentPoly V.M L n G b,
+  obtain ⟨L, hExistsN⟩ := exists_uniform_power_expansion d.θ hR
+  choose n hn using hExistsN
+  refine ⟨L, fun G e hG hGProp b => ⟨descentPoly V.M L n G b,
     isHomogeneous_descentPoly n hG b, ?_, fun F _ _ y => aeval_interleave_descentPoly hn G b y⟩⟩
   intro x hx j hxj
-  obtain ⟨c, hc, hcSpec⟩ := hGAux5.2 x hx _ hxj
+  obtain ⟨c, hc, hxEq⟩ := hGProp.2 x hx _ hxj
   let u : k := ((d.θ : k) ^ (j.val % 2))⁻¹
-  have hFun : (fun i => V.thetaInterleavedCoords d.θ i / V.thetaInterleavedCoords d.θ j) = interleaveWithTheta V.M d.θ
+  have hRatioEq16 : (fun i => V.thetaInterleavedCoords d.θ i / V.thetaInterleavedCoords d.θ j) = interleaveWithTheta V.M d.θ
       (fun i => algebraMap k V.K u *
         (V.coord i / V.coord ⟨j / 2, by have := j.isLt; omega⟩)) := by
-    have hTheta : algebraMap k V.K (d.θ : k) ≠ 0 :=
+    have hThetaNe : algebraMap k V.K (d.θ : k) ≠ 0 :=
       (map_ne_zero _).2 (by exact_mod_cast d.hThetaNe3)
     funext i
     have h0 := V.coordNeZero 0
@@ -175,8 +175,8 @@ private theorem exists_homogeneous_integer_lifts (d : V.ArithmeticData D) {R : �
       (Subalgebra.pow_mem _ (Subalgebra.algebraMap_mem _ u) _)
   obtain ⟨s, hs⟩ := (V.regularIff _ _).2 hmem x hxj
   refine ⟨s * c, Ideal.mul_mem_left _ s hc, ?_⟩
-  rw [hFun, aeval_interleave_descentPoly hn G b, aeval_def, eval₂_map,
-    eval2_mul_of_isHomogeneous _ hG, ← eval₂_map, ← aeval_def, ← hcSpec, map_mul, hs]
+  rw [hRatioEq16, aeval_interleave_descentPoly hn G b, aeval_def, eval₂_map,
+    eval2_mul_of_isHomogeneous _ hG, ← eval₂_map, ← aeval_def, ← hxEq, map_mul, hs]
   ring
 
 private theorem aeval_mul_of_isHomogeneous2 {σ R S : Type*} [CommSemiring R] [CommSemiring S]
@@ -259,7 +259,7 @@ private def tensorCountingPlace (d : V.ArithmeticData D) {F : Type} [Field F] [N
   ∀ j, ∃ b, v.valuation F (aeval (interleaveWithTheta V.M d.θ y) (d.g j)) <
     v.valuation F (interleaveWithTheta V.M d.θ y b) ^ d.deg j
 
-private theorem counting_place_of_tensor_place (d : V.ArithmeticData D) {R L : ℕ} (hSizeAux : HasIntegralDescent d R L)
+private theorem counting_place_of_tensor_place (d : V.ArithmeticData D) {R L : ℕ} (hApprox65 : HasIntegralDescent d R L)
     {F : Type} [Field F] [NumberField F] [Algebra k F] {y : Fin (V.M + 1) → F} (hy : y ≠ 0)
     (v : HeightOneSpectrum (𝓞 F)) (hR : v.valuation F (R : F) = 1) (hWitness : tensorCountingPlace d y v) :
     V.IsBadPlace D y v := by
@@ -272,10 +272,10 @@ private theorem counting_place_of_tensor_place (d : V.ArithmeticData D) {R L : �
     have h := hb' i
     rw [h0, map_zero, le_zero_iff, Valuation.zero_iff] at h
     exact hi h
-  have hValNeZero6 : v.valuation F (y b) ≠ 0 := (Valuation.ne_zero_iff _).mpr hyb
+  have hYbNeZero : v.valuation F (y b) ≠ 0 := (Valuation.ne_zero_iff _).mpr hyb
   have hθ : v.valuation F (algebraMap k F (d.θ : k)) ≤ 1 :=
     v.valuation_le_one (RingOfIntegers.mapRingHom (algebraMap k F) d.θ)
-  have hUniformBound14 : ∀ j, v.valuation F (interleaveWithTheta V.M d.θ y j) ≤ v.valuation F (y b) := by
+  have hInterleaveLe : ∀ j, v.valuation F (interleaveWithTheta V.M d.θ y j) ≤ v.valuation F (y b) := by
     intro j
     simp only [interleaveWithTheta, map_mul, map_pow]
     calc _ ≤ v.valuation F (y b) * 1 := mul_le_mul' (hb' _) (pow_le_one' hθ _)
@@ -285,106 +285,106 @@ private theorem counting_place_of_tensor_place (d : V.ArithmeticData D) {R L : �
     funext j
     simp only [interleaveWithTheta, hz]
     field_simp
-  have hValLeOne4 : ∀ j, v.valuation F (interleaveWithTheta V.M d.θ z j) ≤ 1 := by
+  have hInterleaveLeOne : ∀ j, v.valuation F (interleaveWithTheta V.M d.θ z j) ≤ 1 := by
     intro j
-    refine le_one_of_mul_le_self hValNeZero6 ?_
+    refine le_one_of_mul_le_self hYbNeZero ?_
     rw [← map_mul]
-    have h := hUniformBound14 j
+    have h := hInterleaveLe j
     rw [hzy] at h
     exact h
   intro G hG
   obtain ⟨e, he⟩ := hG.1
-  obtain ⟨g, hg, hEq3, hgy⟩ := hSizeAux G e he hG b
-  obtain ⟨A, hA⟩ := Ideal.mem_span_range_iff_exists_fun.mp (d.span g (e + L) hg hEq3)
+  obtain ⟨g, hg, hgHomog, hgy⟩ := hApprox65 G e he hG b
+  obtain ⟨A, hA⟩ := Ideal.mem_span_range_iff_exists_fun.mp (d.span g (e + L) hg hgHomog)
   refine ⟨b, hyb, hb', ?_⟩
-  have hVal2 : aeval (interleaveWithTheta V.M d.θ z) g = R * aeval z (G.map (algebraMap (𝓞 k) k)) := by
+  have hAevalEq : aeval (interleaveWithTheta V.M d.θ z) g = R * aeval z (G.map (algebraMap (𝓞 k) k)) := by
     have hzb : z b = 1 := div_self hyb
     rw [hgy F z, hzb, one_pow, mul_one]
-  have hUpper : v.valuation F (aeval (interleaveWithTheta V.M d.θ z) g) < 1 := by
+  have hAevalLtOne : v.valuation F (aeval (interleaveWithTheta V.M d.θ z) g) < 1 := by
     rw [← hA, map_sum]
     refine Valuation.map_sum_lt _ one_ne_zero fun j _ => ?_
     rw [map_mul, map_mul]
-    have hAct3 := valuation_aeval_le_one2 v (A j) hValLeOne4
-    have hGMul : v.valuation F (aeval (interleaveWithTheta V.M d.θ z) (d.g j)) < 1 := by
-      obtain ⟨b', hbEq3⟩ := hWitness j
-      rw [hzy, aeval_mul_of_isHomogeneous2 (d.homogeneous j), map_mul, map_pow] at hbEq3
-      have hPowBound8 : v.valuation F (y b * interleaveWithTheta V.M d.θ z b') ^ d.deg j ≤
+    have hCoeffVal := valuation_aeval_le_one2 v (A j) hInterleaveLeOne
+    have hGjLtOne : v.valuation F (aeval (interleaveWithTheta V.M d.θ z) (d.g j)) < 1 := by
+      obtain ⟨b', hBEq⟩ := hWitness j
+      rw [hzy, aeval_mul_of_isHomogeneous2 (d.homogeneous j), map_mul, map_pow] at hBEq
+      have hPowEq34 : v.valuation F (y b * interleaveWithTheta V.M d.θ z b') ^ d.deg j ≤
           v.valuation F (y b) ^ d.deg j := by
         refine pow_le_pow_left' ?_ _
-        have h := hUniformBound14 b'
+        have h := hInterleaveLe b'
         rw [hzy] at h
         exact h
-      exact lt_one_of_mul_lt_self (lt_of_lt_of_le hbEq3 hPowBound8)
-    calc _ ≤ 1 * v.valuation F (aeval (interleaveWithTheta V.M d.θ z) (d.g j)) := mul_le_mul_left hAct3 _
+      exact lt_one_of_mul_lt_self (lt_of_lt_of_le hBEq hPowEq34)
+    calc _ ≤ 1 * v.valuation F (aeval (interleaveWithTheta V.M d.θ z) (d.g j)) := mul_le_mul_left hCoeffVal _
       _ < 1 := by rwa [one_mul]
-  rw [hVal2, map_mul, hR, one_mul] at hUpper
-  exact hUpper
+  rw [hAevalEq, map_mul, hR, one_mul] at hAevalLtOne
+  exact hAevalLtOne
 
 private theorem valuation_natCast_le_one8 {F : Type} [Field F] [NumberField F]
     (v : HeightOneSpectrum (𝓞 F)) (n : ℕ) : v.valuation F (n : F) ≤ 1 := by
   simpa using v.valuation_le_one (n : 𝓞 F)
 
 private theorem tensor_truncCount_le (d : V.ArithmeticData D) {R L : ℕ} (hSizePos2 : 0 < R)
-    (hSizeAux : HasIntegralDescent d R L) {F : Type} [Field F] [NumberField F] [Algebra k F]
+    (hApprox65 : HasIntegralDescent d R L) {F : Type} [Field F] [NumberField F] [Algebra k F]
     (y : Fin (V.M + 1) → F) (hH : ∃ (H : MvPolynomial (Fin (V.M + 1)) (𝓞 k)) (e : ℕ),
       H.IsHomogeneous e ∧ V.HomogeneousLocallyVanishing D H ∧ aeval y (H.map (algebraMap (𝓞 k) k)) ≠ 0)
     (hy : y ≠ 0) :
     (finrank ℚ k : ℝ) * d.toPair2.truncCount2 (interleaveWithTheta V.M d.θ y) ≤
       V.truncatedCount2 D y + finrank ℚ k * Real.log R := by
   classical
-  obtain ⟨G, e, hGDivE, hGEstimate2, hyEq3⟩ := hH
+  obtain ⟨G, e, hGDivE, hGEstimate, hyEq⟩ := hH
   set f : HeightOneSpectrum (𝓞 F) → ℝ := fun v => Real.log (Ideal.absNorm v.asIdeal)
-  set SubFamily := {v : HeightOneSpectrum (𝓞 F) | tensorCountingPlace d y v}
-  set DownIndex := {v : HeightOneSpectrum (𝓞 F) | V.IsBadPlace D y v}
-  set ShiftedBaseIndex := {v : HeightOneSpectrum (𝓞 F) | (R : 𝓞 F) ∈ v.asIdeal}
-  have hShiftedFinite : ShiftedBaseIndex.Finite := by
+  set badPlaces := {v : HeightOneSpectrum (𝓞 F) | tensorCountingPlace d y v}
+  set supportPlaces := {v : HeightOneSpectrum (𝓞 F) | V.IsBadPlace D y v}
+  set primesDivR := {v : HeightOneSpectrum (𝓞 F) | (R : 𝓞 F) ∈ v.asIdeal}
+  have hPrimesFinite : primesDivR.Finite := by
     have hI : Ideal.span {(R : 𝓞 F)} ≠ 0 := by
       rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
       exact_mod_cast hSizePos2.ne'
     exact (Ideal.finite_factors hI).subset fun v hWitness => Ideal.dvd_span_singleton.mpr hWitness
-  have hDownFinite : DownIndex.Finite := by
-    have hsub : DownIndex ⊆ ⋃ b ∈ {b | y b ≠ 0}, {v : HeightOneSpectrum (𝓞 F) |
+  have hBadFinite : supportPlaces.Finite := by
+    have hsub : supportPlaces ⊆ ⋃ b ∈ {b | y b ≠ 0}, {v : HeightOneSpectrum (𝓞 F) |
         v.valuation F (aeval (fun i => y i / y b) (G.map (algebraMap (𝓞 k) k))) < 1} := by
       intro v hWitness
-      obtain ⟨b, hb, -, hlt⟩ := hWitness G hGEstimate2
+      obtain ⟨b, hb, -, hlt⟩ := hWitness G hGEstimate
       exact Set.mem_biUnion (x := b) hb hlt
     refine Set.Finite.subset (Set.Finite.biUnion (Set.toFinite _) fun b hb => ?_) hsub
-    refine finite_valuation_lt_one fun h0 => hyEq3 ?_
+    refine finite_valuation_lt_one fun h0 => hyEq ?_
     have hb' : y b ≠ 0 := hb
     have h := aeval_mul_of_isHomogeneous2 (hGDivE.map (algebraMap (𝓞 k) k)) (y b)
       (fun i => y i / y b)
-    have hFun : (fun i => y b * (y i / y b)) = y := funext fun i => by field_simp
-    rw [hFun] at h
+    have hRatioEq16 : (fun i => y b * (y i / y b)) = y := funext fun i => by field_simp
+    rw [hRatioEq16] at h
     rw [h, h0, mul_zero]
-  have hsub : SubFamily ⊆ DownIndex ∪ ShiftedBaseIndex := fun v hWitness => by
+  have hsub : badPlaces ⊆ supportPlaces ∪ primesDivR := fun v hWitness => by
     by_cases h : (R : 𝓞 F) ∈ v.asIdeal
     · exact Or.inr h
-    · refine Or.inl (counting_place_of_tensor_place d hSizeAux hy v ?_ hWitness)
+    · refine Or.inl (counting_place_of_tensor_place d hApprox65 hy v ?_ hWitness)
       refine le_antisymm (valuation_natCast_le_one8 v _) (not_lt.mp fun hlt => h ?_)
       rw [← v.valuation_lt_one_iff_mem (K := F)]
       simpa using hlt
-  have hSubFamilyFinite : SubFamily.Finite := (hDownFinite.union hShiftedFinite).subset hsub
-  have hNondeg : d.toPair2.truncCount2 (interleaveWithTheta V.M d.θ y) =
-      (∑ v ∈ hSubFamilyFinite.toFinset, f v) / finrank ℚ F := by
-    rw [← finsum_mem_eq_finite_toFinset_sum f hSubFamilyFinite]
+  have hUnionFinite : badPlaces.Finite := (hBadFinite.union hPrimesFinite).subset hsub
+  have hHeightEq : d.toPair2.truncCount2 (interleaveWithTheta V.M d.θ y) =
+      (∑ v ∈ hUnionFinite.toFinset, f v) / finrank ℚ F := by
+    rw [← finsum_mem_eq_finite_toFinset_sum f hUnionFinite]
     rfl
-  have hCount : V.truncatedCount2 D y = (∑ v ∈ hDownFinite.toFinset, f v) / finrank k F := by
-    rw [← finsum_mem_eq_finite_toFinset_sum f hDownFinite]
+  have hHeightEqV : V.truncatedCount2 D y = (∑ v ∈ hBadFinite.toFinset, f v) / finrank k F := by
+    rw [← finsum_mem_eq_finite_toFinset_sum f hBadFinite]
     rfl
   have hnn : ∀ v, 0 ≤ f v := fun v => Real.log_natCast_nonneg _
-  have hsum : ∑ v ∈ hSubFamilyFinite.toFinset, f v ≤
-      ∑ v ∈ hDownFinite.toFinset, f v + finrank ℚ F * Real.log R := by
-    have h1 : ∑ v ∈ hSubFamilyFinite.toFinset, f v ≤ ∑ v ∈ hDownFinite.toFinset ∪ hShiftedFinite.toFinset, f v := by
+  have hsum : ∑ v ∈ hUnionFinite.toFinset, f v ≤
+      ∑ v ∈ hBadFinite.toFinset, f v + finrank ℚ F * Real.log R := by
+    have h1 : ∑ v ∈ hUnionFinite.toFinset, f v ≤ ∑ v ∈ hBadFinite.toFinset ∪ hPrimesFinite.toFinset, f v := by
       refine Finset.sum_le_sum_of_subset_of_nonneg (fun v hWitness => ?_) fun v _ _ => hnn v
       rw [Finset.mem_union, Set.Finite.mem_toFinset, Set.Finite.mem_toFinset]
-      exact hsub ((Set.Finite.mem_toFinset hSubFamilyFinite).mp hWitness)
-    have h2 := Finset.sum_union_inter (s₁ := hDownFinite.toFinset) (s₂ := hShiftedFinite.toFinset) (f := f)
-    have h3 : 0 ≤ ∑ v ∈ hDownFinite.toFinset ∩ hShiftedFinite.toFinset, f v :=
+      exact hsub ((Set.Finite.mem_toFinset hUnionFinite).mp hWitness)
+    have h2 := Finset.sum_union_inter (s₁ := hBadFinite.toFinset) (s₂ := hPrimesFinite.toFinset) (f := f)
+    have h3 : 0 ≤ ∑ v ∈ hBadFinite.toFinset ∩ hPrimesFinite.toFinset, f v :=
       Finset.sum_nonneg fun v _ => hnn v
-    have h4 : ∑ v ∈ hShiftedFinite.toFinset, f v ≤ finrank ℚ F * Real.log R :=
-      sum_log_absNorm_le hSizePos2.ne' _ fun v hWitness => (Set.Finite.mem_toFinset hShiftedFinite).mp hWitness
+    have h4 : ∑ v ∈ hPrimesFinite.toFinset, f v ≤ finrank ℚ F * Real.log R :=
+      sum_log_absNorm_le hSizePos2.ne' _ fun v hWitness => (Set.Finite.mem_toFinset hPrimesFinite).mp hWitness
     linarith
-  rw [hNondeg, hCount]
+  rw [hHeightEq, hHeightEqV]
   have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
   have hk : (0 : ℝ) < finrank ℚ k := by exact_mod_cast Module.finrank_pos
@@ -431,9 +431,9 @@ private lemma logHeight_map_integer_le {F : Type} [Field F]
     rw [abs_of_nonneg (apply_nonneg _ _)]
     exact finitePlace_map_integer_le_one x w
   rw [hfin, add_zero]
-  have hMult : (finrank ℚ F : ℝ) = ∑ w : InfinitePlace F, (w.mult : ℝ) := by
+  have hFinrankEq : (finrank ℚ F : ℝ) = ∑ w : InfinitePlace F, (w.mult : ℝ) := by
     exact_mod_cast (InfinitePlace.sum_mult_eq (K := F)).symm
-  rw [hMult, Finset.sum_mul]
+  rw [hFinrankEq, Finset.sum_mul]
   refine Finset.sum_le_sum fun w _ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
   rw [← InfinitePlace.comap_apply w (algebraMap k F)]
   exact Finset.single_le_sum (f := fun v : InfinitePlace k ↦ Real.posLog (v (x : k)))
@@ -467,20 +467,20 @@ private theorem logHeight_tensor_coords_le (θ : 𝓞 k) {F : Type} [Field F] [N
         ring
 
 theorem tensor_bounds_of_generator_bounds : PairHeightCountFromGeneratorBounds := by
-  intro G hgen g k _ _ V D d hErrorBound3 F _ _ _ y hH hy
+  intro G hgen g k _ _ V D d hDCondition F _ _ _ y hH hy
   beta_reduce
   push_cast
-  obtain ⟨hIndexWeightEq, -, hHeight, R, hSizePos2, hRBound3, -, hMemR2⟩ := hgen g k d.θ d.hThetaNe3 d.hThetaGenerates hErrorBound3
-  have hDegBound : (finrank ℚ k : ℝ) ≤ g := by exact_mod_cast hIndexWeightEq
+  obtain ⟨hIndexWeightEq, -, hHeight, R, hSizePos2, hRBound2, -, hMemR⟩ := hgen g k d.θ d.hThetaNe3 d.hThetaGenerates hDCondition
+  have hFinrankLe : (finrank ℚ k : ℝ) ≤ g := by exact_mod_cast hIndexWeightEq
   have hg0 : (0 : ℝ) ≤ finrank ℚ k := Nat.cast_nonneg _
-  obtain ⟨L, hSizeAux⟩ := exists_homogeneous_integer_lifts d hMemR2
+  obtain ⟨L, hApprox65⟩ := exists_homogeneous_integer_lifts d hMemR
   constructor
-  · have h1 := tensor_truncCount_le d hSizePos2 hSizeAux y hH hy
-    have hlog : Real.log R ≤ G g :=
-      (Real.log_le_self (Nat.cast_nonneg _)).trans (by exact_mod_cast hRBound3)
-    have hLogNonneg : 0 ≤ Real.log R := Real.log_natCast_nonneg R
+  · have h1 := tensor_truncCount_le d hSizePos2 hApprox65 y hH hy
+    have hLogRLe : Real.log R ≤ G g :=
+      (Real.log_le_self (Nat.cast_nonneg _)).trans (by exact_mod_cast hRBound2)
+    have hLogRNonneg : 0 ≤ Real.log R := Real.log_natCast_nonneg R
     have h2 : (finrank ℚ k : ℝ) * Real.log R ≤ g * G g :=
-      mul_le_mul hDegBound hlog hLogNonneg (Nat.cast_nonneg _)
+      mul_le_mul hFinrankLe hLogRLe hLogRNonneg (Nat.cast_nonneg _)
     linarith
   · have h1 := logHeight_tensor_coords_le d.θ V.M y hy
     have hs0 : 0 ≤ ∑ v : InfinitePlace k, Real.posLog (v (d.θ : k)) :=
@@ -488,7 +488,7 @@ theorem tensor_bounds_of_generator_bounds : PairHeightCountFromGeneratorBounds :
     have hs : ∑ v : InfinitePlace k, Real.posLog (v (d.θ : k)) ≤ G g :=
       (sum_posLog_infinitePlace_le_logHeight _).trans hHeight
     have h2 : (finrank ℚ k : ℝ) * ∑ v : InfinitePlace k, Real.posLog (v (d.θ : k)) ≤ g * G g :=
-      mul_le_mul hDegBound hs hs0 (Nat.cast_nonneg _)
+      mul_le_mul hFinrankLe hs hs0 (Nat.cast_nonneg _)
     have hF : (0 : ℝ) ≤ finrank k F := Nat.cast_nonneg _
     nlinarith
 

@@ -79,7 +79,7 @@ theorem aeval_inverse_constraint {Ω : Type} [CommRing Ω] (u : ParamVars2 d n �
   by_cases hi : (i : ℕ) = 0 <;> simp [inverse, crossMultRelation, denominatorCoeffVar, exists_root_of_pow_eq, hi]
 
 
-section GrowthParametersOfFewOptimal
+section FieldLemmas5
 variable {k : Type} [Field k]
 
 def polyOfCoeffs4 (a : Fin d × Fin (n + 1) → k) : k[X][X] :=
@@ -189,7 +189,7 @@ theorem univariate_of_coeffs_eq_self {B : k[X]} (hB : B.natDegree ≤ n) :
   · rw [univariate_coeff_eq_sum, coeff_eq_zero_of_natDegree_lt (by omega)]
     exact Finset.sum_eq_zero fun (q : Fin (n + 1)) _ => ite_eq_right fun hq => h (by have := q.2; omega)
 
-end GrowthParametersOfFewOptimal
+end FieldLemmas5
 
 theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k → Prop) {T : Finset (Fin 2 → ℤ)} {E : Finset ℤ}
     {i : Fin d} {j l : Fin (n + 1)} (hE : E.card ≤ n) (u : ParamVars2 d n → k) (hu : IsCommonZero (relationSystem T E i j l) u)
@@ -201,16 +201,16 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
   set e : Fin 3 → k := fun x => u (Sum.inr (Sum.inr (Sum.inr (Sum.inl x))))
   have hinv := hu _ (Or.inr rfl)
   rw [aeval_inverse_constraint] at hinv
-  have hProdBound : b l * (a (i, j) * b l - if (i : ℕ) = 0 then a (i, l) * b j else 0) *
+  have hMinorEq : b l * (a (i, j) * b l - if (i : ℕ) = 0 then a (i, l) * b j else 0) *
       ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 := by
     intro h
     rw [h, mul_zero, zero_sub] at hinv
     exact one_ne_zero (neg_eq_zero.1 hinv)
-  simp only [mul_ne_zero_iff, sub_ne_zero] at hProdBound
-  obtain ⟨⟨hbl, hm⟩, ⟨hPair2, hNondeg9⟩, h12⟩ := hProdBound
+  simp only [mul_ne_zero_iff, sub_ne_zero] at hMinorEq
+  obtain ⟨⟨hbl, hm⟩, ⟨hbNeZero, hMinorNeZero⟩, h12⟩ := hMinorEq
   have hd : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) i.2
   have hB : univariateOfCoeffs b ≠ 0 := fun h => hbl (by rw [← univariate_coeff_at_index b l, h, coeff_zero])
-  have hRatioBound : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c) (univariateOfCoeffs b) :=
+  have hSpanMem : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c) (univariateOfCoeffs b) :=
     fun c hc => ⟨nat_degree_bivariate_lt hd c, fun i => (nat_degree_bivariate_coeff_le c i).trans (by omega), hB,
       (nat_degree_univariate_le b).trans (by omega),
       fun i j => (bivariate_coeff_zero_or_entry c i j).elim (fun h => h ▸ hSZero) fun ⟨p, h⟩ => h ▸ hc p,
@@ -225,7 +225,7 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
       _ ≤ (univariateOfCoeffs b).roots.card := Multiset.toFinset_card_le _
       _ ≤ (univariateOfCoeffs b).natDegree := card_roots' _
       _ ≤ n := nat_degree_univariate_le b
-  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hRatioBound a fun p => hS _, hRatioBound a' fun p => hS _, ?_, ?_,
+  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hSpanMem a fun p => hS _, hSpanMem a' fun p => hS _, ?_, ?_,
     fun x => hS _, (Finset.card_union_le _ _).trans (by omega), ?_⟩
   · intro c hc
     have key : ∀ q : Fin (n + 1), a (i, q) = if (i : ℕ) = 0 then c * b q else 0 := by
@@ -241,24 +241,24 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
     fin_cases x <;> fin_cases y
     all_goals first
       | rfl
-      | exact absurd hxy hPair2
-      | exact absurd hxy.symm hPair2
-      | exact absurd hxy hNondeg9
-      | exact absurd hxy.symm hNondeg9
+      | exact absurd hxy hbNeZero
+      | exact absurd hxy.symm hbNeZero
+      | exact absurd hxy hMinorNeZero
+      | exact absurd hxy.symm hMinorNeZero
       | exact absurd hxy h12
       | exact absurd hxy.symm h12
-  · intro z hz hNormLe6
-    simp only [Finset.mem_union, not_or] at hNormLe6
+  · intro z hz hzCond4
+    simp only [Finset.mem_union, not_or] at hzCond4
     have hB0 : (univariateOfCoeffs b).eval (z 0 : k) ≠ 0 := fun h =>
-      hNormLe6.2 (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ hz, h⟩)
+      hzCond4.2 (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ hz, h⟩)
     refine ⟨hB0, ?_⟩
-    have hr := hu _ (Or.inl ⟨z, hz, hNormLe6.1, rfl⟩)
+    have hr := hu _ (Or.inl ⟨z, hz, hzCond4.1, rfl⟩)
     rw [aeval_pointRelation] at hr
     simp only [evalFraction, eval_eval_bivariate_of_coeffs, eval_univariate_of_coeffs] at hB0 ⊢
     rw [Fin.prod_univ_three] at hr ⊢
     rw [← sub_eq_zero]
-    have hProbBound : (∑ q : Fin (n + 1), b q * (z 0 : k) ^ (q : ℕ)) ^ 3 ≠ 0 := pow_ne_zero _ hB0
-    rw [← mul_eq_zero_iff_right hProbBound]
+    have hCubeNe : (∑ q : Fin (n + 1), b q * (z 0 : k) ^ (q : ℕ)) ^ 3 ≠ 0 := pow_ne_zero _ hB0
+    rw [← mul_eq_zero_iff_right hCubeNe]
     rw [← hr]
     field_simp
     ring
@@ -319,26 +319,26 @@ theorem exists_common_zero_of_split_cubic_data {k : Type} [Field k] {S : k → P
   refine ⟨E, hE, i, j, l, Sum.elim (fun p => (A.coeff p.1).coeff p.2) (Sum.elim (fun p => (A'.coeff p.1).coeff p.2)
     (Sum.elim (fun q => B.coeff q) (Sum.elim e fun _ => (B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) *
       (e 1 - e 2)))⁻¹))), ?_⟩
-  rintro f (⟨z, hz, hNormLe6, rfl⟩ | rfl)
+  rintro f (⟨z, hz, hzCond4, rfl⟩ | rfl)
   · rw [aeval_pointRelation]
     simp only [Sum.elim_inl, Sum.elim_inr]
     rw [← eval_eval_eq_bounded_coeff_sum hA.1 hA.2.1, ← eval_eval_eq_bounded_coeff_sum hA'.1 hA'.2.1, ← eval_eq_bounded_coeff_sum hA.2.2.2.1]
-    obtain ⟨hB0, hWitness⟩ := hT z hz hNormLe6
-    simp only [evalFraction] at hWitness
-    rw [Fin.prod_univ_three] at hWitness ⊢
+    obtain ⟨hB0, hzEq⟩ := hT z hz hzCond4
+    simp only [evalFraction] at hzEq
+    rw [Fin.prod_univ_three] at hzEq ⊢
     set x := B.eval (z 0 : k)
     set y := A.evalEval (z 0 : k) (z 1 : k)
     set y' := A'.evalEval (z 0 : k) (z 1 : k)
     have key : y' ^ 2 * x - (y - e 0 * x) * (y - e 1 * x) * (y - e 2 * x) =
         x ^ 3 * ((y' / x) ^ 2 - (y / x - e 0) * (y / x - e 1) * (y / x - e 2)) := by
       field_simp
-    rw [key, hWitness, sub_self, mul_zero]
+    rw [key, hzEq, sub_self, mul_zero]
   · rw [aeval_inverse_constraint]
     simp only [Sum.elim_inl, Sum.elim_inr]
-    have hNonzero : B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 :=
+    have hCoeffNeZero : B.coeff l * m i j * ((e 0 - e 1) * (e 0 - e 2) * (e 1 - e 2)) ≠ 0 :=
       mul_ne_zero (mul_ne_zero hl hij) hΔ
-    simp only [m] at hNonzero
-    rw [inv_mul_cancel₀ hNonzero, sub_self]
+    simp only [m] at hCoeffNeZero
+    rw [inv_mul_cancel₀ hCoeffNeZero, sub_self]
 
 def Small2 {σ : Type} (m : ℕ) (r : ℝ) (P : MvPolynomial σ ℤ) : Prop :=
   P.totalDegree ≤ m ∧ (coeffAbsSum P : ℝ) ≤ r
@@ -444,26 +444,26 @@ theorem small_cubic_relation_poly (hdn : d ≤ n) {K : ℝ} (hK : 1 ≤ K) {z : 
   ring
 
 theorem small_inverse_constraint (i : Fin d) (j l : Fin (n + 1)) : Small2 7 17 (inverse i j l) := by
-  have hZeroTerm : Small2 2 1 (0 : MvPolynomial (ParamVars2 d n) ℤ) := ⟨by simp, by simp [coeffAbsSum]⟩
-  have hIte : Small2 2 1 (if (i : ℕ) = 0 then MvPolynomial.X (Sum.inl (i, l)) * denominatorCoeffVar j else 0 :
+  have hSmallZero : Small2 2 1 (0 : MvPolynomial (ParamVars2 d n) ℤ) := ⟨by simp, by simp [coeffAbsSum]⟩
+  have hSmallTerm : Small2 2 1 (if (i : ℕ) = 0 then MvPolynomial.X (Sum.inl (i, l)) * denominatorCoeffVar j else 0 :
       MvPolynomial (ParamVars2 d n) ℤ) := by
     split_ifs
     · exact ((small_var _).mul (small_var _)).mono le_rfl (by norm_num)
-    · exact hZeroTerm
-  have hm : Small2 2 (1 * 1 + 1) (crossMultRelation i j l) := ((small_var _).mul (small_var _)).sub2 hIte
-  have hGapLe : ∀ a b : Fin 3, Small2 1 (1 + 1) (exists_root_of_pow_eq (d := d) (n := n) a - exists_root_of_pow_eq b) :=
+    · exact hSmallZero
+  have hm : Small2 2 (1 * 1 + 1) (crossMultRelation i j l) := ((small_var _).mul (small_var _)).sub2 hSmallTerm
+  have hSmallDiff : ∀ a b : Fin 3, Small2 1 (1 + 1) (exists_root_of_pow_eq (d := d) (n := n) a - exists_root_of_pow_eq b) :=
     fun a b => (small_var _).sub2 (small_var _)
-  have hBase4 : Small2 7 1 (1 : MvPolynomial (ParamVars2 d n) ℤ) := ⟨by simp, by simp [coeffAbsSum]⟩
+  have hSmallOne : Small2 7 1 (1 : MvPolynomial (ParamVars2 d n) ℤ) := ⟨by simp, by simp [coeffAbsSum]⟩
   have hb : Small2 1 1 (denominatorCoeffVar (d := d) l) := small_var _
   have h := (small_var (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))).mul
-    ((hb.mul hm).mul (((hGapLe 0 1).mul (hGapLe 0 2)).mul (hGapLe 1 2)))
-  exact ((h.mono (by norm_num) le_rfl).sub2 hBase4).mono le_rfl (by norm_num)
+    ((hb.mul hm).mul (((hSmallDiff 0 1).mul (hSmallDiff 0 2)).mul (hSmallDiff 1 2)))
+  exact ((h.mono (by norm_num) le_rfl).sub2 hSmallOne).mono le_rfl (by norm_num)
 
 theorem cubic_coeff_bound_le_exp (n : ℕ) {J : ℝ} (hIndexJ : 1 ≤ J) :
     17 * (((n : ℝ) + 1) ^ 2 * exp J ^ (2 * n)) ^ 3 ≤ exp (12 * ((n : ℝ) + 1) * J) := by
   have h1 : (n : ℝ) + 1 ≤ exp n := by linarith [add_one_le_exp (n : ℝ)]
   have h2 : exp J ^ (2 * n) = exp (2 * n * J) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
-  have h6 : (17 : ℝ) ≤ exp 6 := by
+  have hExpSix : (17 : ℝ) ≤ exp 6 := by
     have := add_one_le_exp (2 : ℝ)
     have h : exp 6 = exp 2 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
     rw [h]
@@ -490,12 +490,12 @@ end SplitCubicDescent
 
 open SplitCubicDescent in
 theorem bounded_descent_split_cubic_data : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.Vojta.Lift G G' → BoundedNumberFieldZero G → NumberFieldDescendable G' SplitCubicData := by
-  intro G G' hG zero d n J T hdn hIndexJ hT hData4
-  obtain ⟨E, hE, i, j, l, u₀, hAux4⟩ := exists_common_zero_of_split_cubic_data hData4
+  intro G G' hG zero d n J T hdn hIndexJ hT hSplit2
+  obtain ⟨E, hE, i, j, l, u₀, hESpec⟩ := exists_common_zero_of_split_cubic_data hSplit2
   have hK : (1 : ℝ) ≤ exp J := one_le_exp (by linarith)
   have hR : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 2 * exp J ^ (2 * n) :=
     one_le_mul_of_one_le_of_one_le (by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) (one_le_pow₀ hK)
-  have hTransfer26 : ∀ f ∈ relationSystem T E i j l, Sized2 (3 * ((n + 1) * (n + 1)) + 7) (12 * ((n : ℝ) + 1) * J) f := by
+  have hFamilySmall : ∀ f ∈ relationSystem T E i j l, Sized2 (3 * ((n + 1) * (n + 1)) + 7) (12 * ((n : ℝ) + 1) * J) f := by
     rintro f (⟨z, hz, -, rfl⟩ | rfl)
     · exact ((small_cubic_relation_poly hdn hK (hT z hz)).mono (by nlinarith) (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small
         (cubic_coeff_bound_le_exp n hIndexJ)
@@ -504,8 +504,8 @@ theorem bounded_descent_split_cubic_data : ∀ (G G' : ℕ → ℕ), ArithmeticC
   have hcard : Fintype.card (ParamVars2 d n) ≤ 3 * ((n + 1) * (n + 1)) + 7 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
     nlinarith
-  obtain ⟨F, fF2, hSplit, u, hF, hu, hHeight⟩ := zero _ _ (ParamVars2 d n) _ hcard (by positivity) hTransfer26 ⟨u₀, hAux4⟩
-  have hGStep : G (3 * ((n + 1) * (n + 1)) + 7) * (13 * (n + 1)) ≤ G' n := by
+  obtain ⟨F, hFMem, hSplit, u, hF, hu, hHeight⟩ := zero _ _ (ParamVars2 d n) _ hcard (by positivity) hFamilySmall ⟨u₀, hESpec⟩
+  have hGBound : G (3 * ((n + 1) * (n + 1)) + 7) * (13 * (n + 1)) ≤ G' n := by
     have g := hG.1
     have h1 : n + 1 ≤ G^[2] n := g.up (g.add_le_iterate 1 n) (by norm_num)
     have hk : ∀ c ≤ 1000, c ≤ G^[2] n := fun c hc => hc.trans (g.thousand_le_iterate n)
@@ -514,16 +514,16 @@ theorem bounded_descent_split_cubic_data : ∀ (G G' : ℕ → ℕ), ArithmeticC
     have hg : 3 * ((n + 1) * (n + 1)) + 7 ≤ G^[5] n := g.val_add_le h3 (g.up (hk 7 (by norm_num)) (by norm_num))
     have hc : 13 * (n + 1) ≤ G^[6] n := g.up (g.val_prod_le_add (hk 13 (by norm_num)) h1) (by norm_num)
     exact hG.le (g.val_prod_le_add (g.growth_le_step hg) hc) (by norm_num)
-  have hGJ : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J) ≤ G' n * J := by
-    have hcast : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) ≤ G' n := by exact_mod_cast hGStep
+  have hGJBound : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J) ≤ G' n * J := by
+    have hcast : (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) ≤ G' n := by exact_mod_cast hGBound
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     calc (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (1 + 12 * ((n : ℝ) + 1) * J)
         ≤ (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1) * J) :=
           mul_le_mul_of_nonneg_left (by nlinarith) (Nat.cast_nonneg _)
       _ = (G (3 * ((n + 1) * (n + 1)) + 7) : ℝ) * (13 * ((n : ℝ) + 1)) * J := by ring
       _ ≤ G' n * J := mul_le_mul_of_nonneg_right hcast (by linarith)
-  refine ⟨F, fF2, hSplit, ⟨hF.1.trans (le_trans (Nat.le_mul_of_pos_right _ (by omega)) hGStep), hF.2.trans hGJ⟩,
-    split_cubic_data_of_common_zero _ hE u hu ?_ fun s => (hHeight s).trans hGJ⟩
+  refine ⟨F, hFMem, hSplit, ⟨hF.1.trans (le_trans (Nat.le_mul_of_pos_right _ (by omega)) hGBound), hF.2.trans hGJBound⟩,
+    split_cubic_data_of_common_zero _ hE u hu ?_ fun s => (hHeight s).trans hGJBound⟩
   rw [logHeight₁_zero]
   exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
 

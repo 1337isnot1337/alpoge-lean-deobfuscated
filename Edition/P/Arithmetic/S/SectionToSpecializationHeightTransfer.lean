@@ -13,29 +13,29 @@ open MvPolynomial NumberField Height Module V.Vojta HeightTransfer2 Brody2 Effec
 
 variable {K G G₁ G' : ℕ → ℕ}
 
-theorem logarithmic_sections_of_few_sections (mono : BasicProperties2) (exists_uniform_witness_of_dvd_mono : GrowthImpliesSpecialLinear) (adj : CombinedBoundsToCommonSectionMultiplier) (lift : Lift K G) (unmatched_card_bound_of_mixing : FewSectionsBound K)
+theorem logarithmic_sections_of_few_sections (mono : BasicProperties2) (hGrowthSL : GrowthImpliesSpecialLinear) (adj : CombinedBoundsToCommonSectionMultiplier) (lift : Lift K G) (hFewSections : FewSectionsBound K)
     (hL : Lift G G') (periodBounds_simplify : SectionHeightBound G) : importedProjectiveLevelWith G' := by
   intro g M r m B e X f hd hX m₀ hm ne sec ind F _ _ y hy
   have hG := hL.1
   have hM := hd.1
   have hn := X.basis_card_le_coord_count
-  obtain ⟨a, ha, s, q, s₀, q₀, of_equivalent⟩ : ∃ a ≤ G g, X.CombinedExplicitBoundsForm B a 0 X.x := by
+  obtain ⟨a, ha, s, q, s₀, q₀, hReach⟩ : ∃ a ≤ G g, X.CombinedExplicitBoundsForm B a 0 X.x := by
     rcases Nat.eq_zero_or_pos X.n with n₀ | n₀
     · exact ⟨0, Nat.zero_le _, 1, 1, one_pos, one_ne_zero, fun i O _ hO => absurd (X.eq_top_of_empty_breakpoints n₀ O hO.1) hO.2.1⟩
     have two : g + 2 ≤ K^[1] g := lift.1.add_two_le_growth g
-    exact combined_bound_of_many_sections (Q := fun g X B => ∃ v ≤ K^[4] g, HasManyIndependentSections X B v) lift exists_uniform_witness_of_dvd_mono unmatched_card_bound_of_mixing
-      (fun _ _ _ _ _ _ _ equalityExponent _ _ _ _ ⟨v, hWitness, h⟩ => ⟨v, hWitness.trans (lift.1.iterate_growth_le_tower le_rfl equalityExponent), h⟩) g g M r B e X le_rfl
+    exact combined_bound_of_many_sections (Q := fun g X B => ∃ v ≤ K^[4] g, HasManyIndependentSections X B v) lift hGrowthSL hFewSections
+      (fun _ _ _ _ _ _ _ equalityExponent _ _ _ _ ⟨v, hv, h⟩ => ⟨v, hv.trans (lift.1.iterate_growth_le_tower le_rfl equalityExponent), h⟩) g g M r B e X le_rfl
       hd hX ne n₀ ⟨_, lift.1.up (lift.1.twice_pow_le (lift.1.val_prod_le_add (show X.n ≤ K^[1] g by omega) (hm.trans (by omega)))
         (lift.1.up (show X.n ≤ K^[1] g by omega) (by norm_num))) (by norm_num), mono M r m B X f n₀ m₀ sec ind⟩
   obtain ⟨t, ht⟩ : ∃ t, t = X.n + 3 := ⟨_, rfl⟩
   obtain ⟨w, w₀, hw⟩ := adj M r (M + 1) (a * t) 0 B e X (fun i => X.x i ^ t) (fun j => (hd.2.1 j).1) ne
     ⟨s, q ^ t, s₀, pow_ne_zero _ q₀, fun i => by
-      have := (of_equivalent i).pow t
+      have := (hReach i).pow t
       rwa [mul_pow, ← pow_mul, mul_comm s t, pow_mul, mul_right_comm, zero_mul, zero_mul, ← zero_mul s] at this⟩
   have two : g + 2 ≤ G^[1] g := hG.add_two_le_growth g
   have four : 2 * g + 4 ≤ G^[2] g := le_trans (by omega) (hG.val_add_le two two)
   have wt : a * t ≤ G^[3] g := hG.val_prod_le_add (hG.up (i := 1) ha (by norm_num)) (by omega)
-  have hundred_le_lam : a * t + (2 * g + 4) ≤ G^[4] g := hG.val_add_le wt (hG.up four (by norm_num))
+  have hTowerBound : a * t + (2 * g + 4) ≤ G^[4] g := hG.val_add_le wt (hG.up four (by norm_num))
   have hb : G (G^[4] g + finrank ℚ F) ≤ G' (g + finrank ℚ F) := hL.le (hG.growth_le_step (hG.val_add_le
     (hG.iterate_growth_le_tower le_rfl (Nat.le_add_right _ _)) ((Nat.le_add_left _ _).trans (hG.le_growth_iterate 4 _)))) (by norm_num)
   have ha' : G^[4] g ≤ G' g := hL.le le_rfl (by norm_num)
@@ -67,7 +67,7 @@ theorem specialization_bound_of_projective_level {m₀ : ℕ → ℕ} (levels : 
   have hG := hL.1
   have hn := X.basis_card_le_coord_count
   have two : g + 2 ≤ G^[1] g := hG.add_two_le_growth g
-  have hTwo : g + 2 ≤ G^[2] g := hG.up two (by norm_num)
+  have hAddTwoLeIterate : g + 2 ≤ G^[2] g := hG.up two (by norm_num)
   obtain ⟨m, f, m₁, m₂, sec, ind⟩ : ∃ (m : ℕ) (f : Fin (X.n + 1) → X.K), 0 < m ∧ m ≤ G^[2] g ∧
       (∀ i, X.CoordinateDomination (fun _ : Fin 1 => 1) m 0 (f i)) ∧ AlgebraicIndependent ℚ fun i : Fin X.n => f i.succ / f 0 := by
     rcases Nat.eq_zero_or_pos X.n with n₀ | n₀

@@ -25,7 +25,7 @@ private lemma q_param_pow_eq_exp (p : ℕ) (hp : 0 < p) (τ : ℍ) :
   push_cast
   field_simp
 
-private lemma has_q_expansion_eisenstein {k : ℕ} (hk : 3 ≤ k) (hkBound6 : Even k) (c : ℤ)
+private lemma has_q_expansion_eisenstein {k : ℕ} (hk : 3 ≤ k) (hEven7 : Even k) (c : ℤ)
     (hc : -(2 * k / bernoulli k : ℂ) = c) (p : ℕ) (hp : 0 < p) :
     hasShiftedQExpansion p 0 (fun τ => ModularForm.E hk τ)
       (PowerSeries.map (Int.castRingHom ℂ) (eisensteinSeriesAtLevel k p c)) := by
@@ -33,9 +33,9 @@ private lemma has_q_expansion_eisenstein {k : ℕ} (hk : 3 ≤ k) (hkBound6 : Ev
   set T := Function.Periodic.qParam p τ
   set q := cexp (2 * π * Complex.I * τ)
   have hs := EisensteinSeries.summable_sigma_mul_cexp_pow (by omega : 1 ≤ k) τ
-  have hVal2 : ModularForm.E hk τ =
+  have hEisensteinExpansion : ModularForm.E hk τ =
       1 + c * ∑' n : ℕ, (ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n := by
-    rw [EisensteinSeries.q_expansion_bernoulli hk hkBound6 τ]
+    rw [EisensteinSeries.q_expansion_bernoulli hk hEven7 τ]
     simp_rw [zpow_natCast]
     rw [tsum_pnat_eq_tsum_succ (f := fun n => (ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n),
       hs.tsum_eq_zero_add, ← hc]
@@ -43,7 +43,7 @@ private lemma has_q_expansion_eisenstein {k : ℕ} (hk : 3 ≤ k) (hkBound6 : Ev
     ring
   have hsum : HasSum (fun n : ℕ => (if n = 0 then (1 : ℂ) else 0) +
       c * ((ArithmeticFunction.sigma (k - 1) n : ℂ) * q ^ n)) (ModularForm.E hk τ) := by
-    rw [hVal2]
+    rw [hEisensteinExpansion]
     exact (hasSum_ite_eq 0 (1 : ℂ)).add (hs.hasSum.mul_left _)
   have hinj : Function.Injective (fun n : ℕ => p * n) := fun a b h => by
     simpa [hp.ne'] using h

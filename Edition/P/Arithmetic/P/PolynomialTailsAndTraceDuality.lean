@@ -87,7 +87,7 @@ theorem coeff_minpolyDiv_eq_aeval_tail (y : L) (j : ℕ) :
       rw [ih k, step (k + m), pow_succ]
       rw [show k + (m + 1) = k + m + 1 by omega]
       ring
-  have hundred_le_lam : a (j + ((minpolyDiv K y).natDegree + G.natDegree + 1)) = 0 := by
+  have hCoeffZero : a (j + ((minpolyDiv K y).natDegree + G.natDegree + 1)) = 0 := by
     simp only [ha]
     rw [coeff_eq_zero_of_natDegree_lt (by omega)]
     have : polynomialTail G (j + ((minpolyDiv K y).natDegree + G.natDegree + 1)) = 0 := by
@@ -96,7 +96,7 @@ theorem coeff_minpolyDiv_eq_aeval_tail (y : L) (j : ℕ) :
       exact coeff_eq_zero_of_natDegree_lt (by omega)
     rw [this, map_zero, sub_zero]
   have := iter ((minpolyDiv K y).natDegree + G.natDegree + 1) j
-  rw [hundred_le_lam, zero_mul, ha] at this
+  rw [hCoeffZero, zero_mul, ha] at this
   exact sub_eq_zero.mp this
 
 variable [Algebra.IsSeparable K L] {y : L} (hy : K⟮y⟯ = ⊤)
@@ -112,7 +112,7 @@ theorem trace_mul_tail_div_deriv_eq_coeff (P : K[X]) (j : ℕ) :
   · let pb := PowerBasis.ofAdjoinSimpleEqTop hint hy
     have hgen : pb.gen = y := PowerBasis.ofAdjoinSimpleEqTop_gen hint hy
     have hdim : pb.dim = (minpoly K y).natDegree := PowerBasis.ofAdjoinSimpleEqTop_dim hint hy
-    have hDual : ∀ i < (minpoly K y).natDegree, Algebra.trace K L (y ^ i *
+    have hTraceEq : ∀ i < (minpoly K y).natDegree, Algebra.trace K L (y ^ i *
         (aeval y (polynomialTail (minpoly K y) j) / aeval y (derivative (minpoly K y)))) =
         if i = j then 1 else 0 := by
       intro i hi
@@ -123,7 +123,7 @@ theorem trace_mul_tail_div_deriv_eq_coeff (P : K[X]) (j : ℕ) :
     rw [← aeval_modByMonic_eq_self_of_root (p := P) (minpoly.aeval K y), aeval_eq_sum_range' hR, mul_div_assoc, Finset.sum_mul,
       map_sum]
     rw [Finset.sum_congr rfl fun i hi => by
-      rw [smul_mul_assoc, map_smul, hDual i (Finset.mem_range.mp hi), smul_eq_mul]]
+      rw [smul_mul_assoc, map_smul, hTraceEq i (Finset.mem_range.mp hi), smul_eq_mul]]
     simp [Finset.mem_range.mpr hj]
   · have hq : polynomialTail (minpoly K y) j = 0 := by
       ext i

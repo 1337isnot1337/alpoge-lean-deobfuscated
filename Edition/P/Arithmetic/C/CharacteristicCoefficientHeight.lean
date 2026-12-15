@@ -111,14 +111,14 @@ private theorem exists_integral_mul_eq_finite_place_prod {F : Type} [Field F] [N
     have hP : ∏ᶠ w : FinitePlace F, ⨆ i, w ((v i : 𝓞 F) : F) =
         ((m₀ : ℝ) ^ Module.finrank ℚ F)⁻¹ * ∏ᶠ w : FinitePlace F, max (w x) 1 := by
       rw [finprod_congr hsup, finprod_mul_distrib hf1 hf2, hm]
-    have hProdAux4 : (Ideal.absNorm J : ℝ) * (Ideal.absNorm 𝔡 : ℝ) = (m₀ : ℝ) ^ Module.finrank ℚ F := by
+    have hNormEq : (Ideal.absNorm J : ℝ) * (Ideal.absNorm 𝔡 : ℝ) = (m₀ : ℝ) ^ Module.finrank ℚ F := by
       exact_mod_cast hNormProd4
     calc (Ideal.absNorm 𝔡 : ℝ)
         = (Ideal.absNorm 𝔡 : ℝ) * ((Ideal.absNorm J : ℝ) * ∏ᶠ w : FinitePlace F, ⨆ i, w ((v i : 𝓞 F) : F)) := by
           rw [hNormProductFormula, mul_one]
       _ = ((Ideal.absNorm J : ℝ) * Ideal.absNorm 𝔡) * ∏ᶠ w : FinitePlace F, ⨆ i, w ((v i : 𝓞 F) : F) := by ring
       _ = ∏ᶠ w : FinitePlace F, max (w x) 1 := by
-          rw [hProdAux4, hP, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ (by exact_mod_cast hm0.ne')), one_mul]
+          rw [hNormEq, hP, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ (by exact_mod_cast hm0.ne')), one_mul]
 
 private theorem prod_max_embeddings_eq_prod_infinite_places {F : Type} [Field F] [NumberField F] {d : ℕ} (σ : Fin d ≃ (F →ₐ[ℚ] ℂ))
     (x : F) : ∏ i, max 1 ‖σ i x‖ = ∏ v : InfinitePlace F, max (v x) 1 ^ v.mult := by
@@ -143,21 +143,21 @@ private theorem exists_bounded_charpoly_denominator {F : Type} [Field F] [Number
   have hA1 : 1 ≤ A := by
     calc (1 : ℝ) = ∏ _i : Fin d, (1 : ℝ) := by simp
       _ ≤ A := by rw [hA]; gcongr with i; exact le_max_left _ _
-  have hdPos : 0 < d := hd ▸ Module.finrank_pos
+  have hDPos : 0 < d := hd ▸ Module.finrank_pos
   obtain ⟨D, hD0, hIntegral84, hAD⟩ : ∃ D : ℕ, 0 < D ∧ IsIntegral ℤ ((D : F) * x) ∧ A * D = Height.mulHeight₁ x := by
     by_cases hx : x = 0
     · refine ⟨1, one_pos, by simpa [hx] using isIntegral_zero, ?_⟩
       simp [hA, hf, hx]
-    · obtain ⟨D, hD0, hIntegral84, hDExpand⟩ := exists_integral_mul_eq_finite_place_prod hx
-      exact ⟨D, hD0, hIntegral84, by rw [NumberField.mulHeight₁_eq, ← hDExpand, hA, ← prod_max_embeddings_eq_prod_infinite_places σ x]⟩
+    · obtain ⟨D, hD0, hIntegral84, hAD2⟩ := exists_integral_mul_eq_finite_place_prod hx
+      exact ⟨D, hD0, hIntegral84, by rw [NumberField.mulHeight₁_eq, ← hAD2, hA, ← prod_max_embeddings_eq_prod_infinite_places σ x]⟩
   have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD0
   have hDA : (D : ℝ) ^ d * A ≤ Height.mulHeight₁ x ^ d := by
     rw [← hAD, mul_pow, mul_comm]
-    exact mul_le_mul_of_nonneg_right (le_self_pow₀ hA1 hdPos.ne') (by positivity)
+    exact mul_le_mul_of_nonneg_right (le_self_pow₀ hA1 hDPos.ne') (by positivity)
   have hDPowBound : (D : ℝ) ^ d ≤ 2 ^ d * Height.mulHeight₁ x ^ d :=
     (le_mul_of_one_le_right (by positivity) hA1).trans (hDA.trans (le_mul_of_one_le_left (by positivity)
       (one_le_pow₀ (by norm_num))))
-  have hCoeffBound : ∀ l : Fin d, algebraMap ℚ ℂ (lmulCharpolyCoeffs d x l) = (∏ i, (Polynomial.X - Polynomial.C (f i))).coeff l :=
+  have hCoeffEq : ∀ l : Fin d, algebraMap ℚ ℂ (lmulCharpolyCoeffs d x l) = (∏ i, (Polynomial.X - Polynomial.C (f i))).coeff l :=
     fun l => by
       have h := congrArg (fun p => Polynomial.coeff p l) (charpoly_splits_over_embeddings F σ x hd)
       simpa only [Polynomial.coeff_map, lmulCharpolyCoeffs, hf] using h
@@ -173,7 +173,7 @@ private theorem exists_bounded_charpoly_denominator {F : Type} [Field F] [Number
     have h := (HeightBounds8.linear_factor_prod_coeff_bounds (c := f) (N := D) (Height.one_le_mulHeight₁ x)
       (fun j => by simpa [hf] using map_isIntegral_int (σ j) hIntegral84)
       (fun j => HeightBounds8.embedding_norm_le_mul_height (σ j).toRingHom x) Finset.univ l).1
-    rw [Finset.card_univ, Fintype.card_fin, ← hCoeffBound] at h
+    rw [Finset.card_univ, Fintype.card_fin, ← hCoeffEq] at h
     have h' : IsIntegral ℤ (algebraMap ℚ ℂ (((D ^ d : ℕ) : ℚ) * lmulCharpolyCoeffs d x l)) := by
       rw [map_mul, map_natCast, Nat.cast_pow]
       exact h
@@ -181,11 +181,11 @@ private theorem exists_bounded_charpoly_denominator {F : Type} [Field F] [Number
     exact ⟨z, by simpa using hz⟩
   choose z hz using hint
   refine ⟨D ^ d, pow_ne_zero _ hD0.ne', by push_cast; exact hDPowBound, z, hz, fun l => ?_⟩
-  have hz4 : (z l : ℝ) = (D : ℝ) ^ d * (lmulCharpolyCoeffs d x l : ℝ) := by exact_mod_cast hz l
+  have hzEq : (z l : ℝ) = (D : ℝ) ^ d * (lmulCharpolyCoeffs d x l : ℝ) := by exact_mod_cast hz l
   have hc : |(lmulCharpolyCoeffs d x l : ℝ)| ≤ 2 ^ d * A := by
     rw [← Complex.norm_ratCast]
-    exact (hCoeffBound l ▸ hnorm l :)
-  rw [hz4, abs_mul, abs_of_nonneg (by positivity)]
+    exact (hCoeffEq l ▸ hnorm l :)
+  rw [hzEq, abs_mul, abs_of_nonneg (by positivity)]
   calc (D : ℝ) ^ d * |(lmulCharpolyCoeffs d x l : ℝ)| ≤ (D : ℝ) ^ d * (2 ^ d * A) := by gcongr
     _ = 2 ^ d * ((D : ℝ) ^ d * A) := by ring
     _ ≤ 2 ^ d * Height.mulHeight₁ x ^ d := by gcongr
@@ -229,11 +229,11 @@ theorem height_bound_eval_quotient_charpoly_coeff : CharpolyCoeffEvaluationHeigh
   intro X b e d F _ _ x₀ P hd hX he hPSizeBound
   obtain ⟨N, hNPos, hNM, z, hz, hCoordAbs⟩ := exists_bounded_charpoly_denominator x₀ hd
   set M : ℝ := 2 ^ d * Height.mulHeight₁ x₀ ^ d with hM
-  obtain ⟨Q, hQ, hQBound3⟩ := exists_bounded_int_scaled_aeval (lmulCharpolyCoeffs d x₀) z hz hCoordAbs hNM P he
+  obtain ⟨Q, hQ, hQSpec⟩ := exists_bounded_int_scaled_aeval (lmulCharpolyCoeffs d x₀) z hz hCoordAbs hNM P he
   set q : ℚ := aeval (lmulCharpolyCoeffs d x₀) P
   have hNe : (0 : ℝ) < (N : ℝ) ^ e := by positivity
   have hX1 : (1 : ℝ) ≤ (X : ℝ) ^ b := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ X))
-  have hLogProdQ : (coeffNatAbsSum5 P : ℝ) ≤ (X : ℝ) ^ b := by exact_mod_cast hPSizeBound
+  have hHeightLe : (coeffNatAbsSum5 P : ℝ) ≤ (X : ℝ) ^ b := by exact_mod_cast hPSizeBound
   have hNPowLeMPow : (N : ℝ) ^ e ≤ M ^ e := pow_le_pow_left₀ (by positivity) hNM e
   have hA1 : 1 ≤ (X : ℝ) ^ b * M ^ e / (N : ℝ) ^ e := by
     rw [le_div_iff₀ hNe, one_mul]
@@ -242,7 +242,7 @@ theorem height_bound_eval_quotient_charpoly_coeff : CharpolyCoeffEvaluationHeigh
     have hQq : (Q : ℝ) = (N : ℝ) ^ e * q := by exact_mod_cast hQ
     rw [le_div_iff₀ hNe]
     calc |(q : ℝ)| * (N : ℝ) ^ e = |(Q : ℝ)| := by rw [hQq, abs_mul, abs_of_pos hNe, mul_comm]
-      _ ≤ (X : ℝ) ^ b * M ^ e := hQBound3.trans (mul_le_mul_of_nonneg_right hLogProdQ (by positivity))
+      _ ≤ (X : ℝ) ^ b * M ^ e := hQSpec.trans (mul_le_mul_of_nonneg_right hHeightLe (by positivity))
   have hH : Height.mulHeight₁ q ≤ (X : ℝ) ^ b * M ^ e := by
     have h := HeightBounds8.rat_mul_height_le_of_scaled_integer (n := N ^ e) (pow_ne_zero e hNPos) (by push_cast; exact hQ) hA1 hAbsQBound
     rwa [Nat.cast_pow, div_mul_cancel₀ _ hNe.ne'] at h

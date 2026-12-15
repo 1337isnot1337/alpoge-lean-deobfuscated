@@ -15,20 +15,19 @@ open NumberField Height Module Polynomial ArithmeticCore.V StatementData Arithme
 
 private lemma weightedMass_one_sq_zero {F : Type} [Field F] [NumberField F] (t : F) :
     weightedPointHeight2 1 (t ^ 2) 0 = ht t / 3 := by
-  have hWitness : ![(0 : F) ^ 6, 1 ^ 3, (t ^ 2) ^ 2] = ![0, 1, t ^ 4] := by
+  have hVectorPowers : ![(0 : F) ^ 6, 1 ^ 3, (t ^ 2) ^ 2] = ![0, 1, t ^ 4] := by
     ext i; fin_cases i <;> simp; ring
   unfold weightedPointHeight2 ht
-  rw [hWitness, logHeight_cons_zero, logHeight_swap, ← logHeight₁_eq_logHeight, logHeight₁_pow]
+  rw [hVectorPowers, logHeight_cons_zero, logHeight_swap, ← logHeight₁_eq_logHeight, logHeight₁_pow]
   push_cast
   field_simp
   ring
 
-private lemma ht_map_of_disc_ne_zero (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) {F E :
-    Type} [Field F] [NumberField F] [Field E]
-    [NumberField E] (f : F →+* E) (t : F) (hPos12 : 4 + 27 * t ^ 4 ≠ 0) : ht (f t) = ht t := by
+private lemma ht_map_of_disc_ne_zero (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) {F E : Type} [Field F] [NumberField F] [Field E]
+    [NumberField E] (f : F →+* E) (t : F) (hDiscNe9 : 4 + 27 * t ^ 4 ≠ 0) : ht (f t) = ht t := by
   obtain ⟨C, -, h⟩ := importedMixedShimuraHeightsProof
   have hd : 4 * (1 : F) ^ 3 + 27 * (t ^ 2) ^ 2 ≠ 0 := by
-    convert hPos12 using 1; ring
+    convert hDiscNe9 using 1; ring
   have h1 := (h F 1 (t ^ 2) 0 t (by ring) hd).2.2.2.2 E f
   rw [map_one, map_pow, map_zero, weightedMass_one_sq_zero, weightedMass_one_sq_zero] at h1
   linarith
@@ -41,7 +40,7 @@ theorem ht_map_eq (importedMixedShimuraHeightsProof : WeightedMassHeightProperti
     have hi : 4 + 27 * z⁻¹ ^ 4 ≠ 0 := by
       intro h'
       have h'' : 4 * z ^ 4 + 27 = 0 := by
-        have hzAux9 : z ^ 4 ≠ 0 := pow_ne_zero 4 hz
+        have hZFourthNeZero : z ^ 4 ≠ 0 := pow_ne_zero 4 hz
         field_simp at h'
         linear_combination h'
       have hChar713 : (713 : F) = 0 := by linear_combination 27 * h'' - 4 * h0

@@ -51,13 +51,13 @@ private lemma exponent_le_of_mem_support {n e : ℕ} {P : MvPolynomial (Fin n) �
 
 private lemma kronecker_substitution_monomial {n : ℕ} (e : ℕ) (s : Fin n →₀ ℕ) (c : ℤ) :
     kroneckerSubstitution e (MvPolynomial.monomial s c) = C c * X ^ kroneckerExponent2 e s := by
-  have hProdBound : ∏ i : Fin n, ((X : ℤ[X]) ^ ((e + 1) ^ (i : ℕ))) ^ (s i) =
+  have hProdPow : ∏ i : Fin n, ((X : ℤ[X]) ^ ((e + 1) ^ (i : ℕ))) ^ (s i) =
       X ^ kroneckerExponent2 e s := by
     rw [kroneckerExponent2, ← Finset.prod_pow_eq_pow_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← pow_mul, mul_comm]
   rw [kroneckerSubstitution, MvPolynomial.aeval_monomial,
-    Finsupp.prod_fintype _ _ (fun _ => pow_zero _), hProdBound, Polynomial.algebraMap_eq]
+    Finsupp.prod_fintype _ _ (fun _ => pow_zero _), hProdPow, Polynomial.algebraMap_eq]
 
 private lemma kronecker_substitution_eq_sum {n : ℕ} (e : ℕ) (P : MvPolynomial (Fin n) ℤ) :
     kroneckerSubstitution e P =
@@ -77,8 +77,8 @@ private lemma coeff_kronecker_at_support {n e : ℕ} {P : MvPolynomial (Fin n) �
     (kroneckerSubstitution e P).coeff (kroneckerExponent2 e s) = P.coeff s := by
   rw [coeff_kronecker_substitution, Finset.sum_eq_single s]
   · exact ite_eq_left_iff.2 fun h => absurd rfl h
-  · intro t ht htSpec
-    refine ite_eq_right_iff.2 fun h => absurd ?_ htSpec
+  · intro t ht hNe
+    refine ite_eq_right_iff.2 fun h => absurd ?_ hNe
     exact (kronecker_exponent_injective_on_box (exponent_le_of_mem_support hP hs)
       (exponent_le_of_mem_support hP ht) h).symm
   · intro h
@@ -120,14 +120,14 @@ private lemma kronecker_ne_zero {n e : ℕ} {P : MvPolynomial (Fin n) ℤ} (hP0 
 
 theorem multivariate_factor_size_bound : PolynomialFactorSizeBound := by
   intro n F A B e H hF hF0 hsize
-  obtain ⟨hdeg, hcoeff⟩ := hsize
+  obtain ⟨hDeg, hcoeff⟩ := hsize
   subst hF
   have hA : A ≠ 0 := left_ne_zero_of_mul hF0
   have hB : B ≠ 0 := right_ne_zero_of_mul hF0
-  have hDegreeMul := MvPolynomial.totalDegree_mul_of_isDomain hA hB
-  have hProdLe : A.totalDegree ≤ e := by omega
+  have hTotalDegMul := MvPolynomial.totalDegree_mul_of_isDomain hA hB
+  have hADegLe : A.totalDegree ≤ e := by omega
   have hBe : B.totalDegree ≤ e := by omega
-  refine ⟨hProdLe, fun s => ?_⟩
+  refine ⟨hADegLe, fun s => ?_⟩
   by_cases hs : s ∈ A.support
   swap
   · rw [MvPolynomial.notMem_support_iff.1 hs, abs_zero]
@@ -138,42 +138,42 @@ theorem multivariate_factor_size_bound : PolynomialFactorSizeBound := by
   have hFactorization9 : f = g * h := by rw [hf, hg, hh, map_mul, Polynomial.map_mul]
   have hinj : Function.Injective (Int.castRingHom ℂ) := fun a b hab => by
     simpa using hab
-  have hLower : 1 ≤ h.mahlerMeasure := by
+  have hOneLeMahler : 1 ≤ h.mahlerMeasure := by
     refine one_le_mahlerMeasure_of_one_le_norm_leadingCoeff ?_
     have hlc : (kroneckerSubstitution e B).leadingCoeff ≠ 0 :=
       leadingCoeff_ne_zero.2 (kronecker_ne_zero hB hBe)
     have h1 : (1 : ℤ) ≤ |(kroneckerSubstitution e B).leadingCoeff| := Int.one_le_abs hlc
     rw [hh, leadingCoeff_map_of_injective hinj, eq_intCast, Complex.norm_intCast]
     exact_mod_cast h1
-  have hMemA : g.coeff (kroneckerExponent2 e s) = (A.coeff s : ℂ) := by
-    rw [hg, Polynomial.coeff_map, coeff_kronecker_at_support hProdLe hs, eq_intCast]
-  have hgDegree : g.natDegree < (e + 1) ^ n :=
-    (natDegree_map_le).trans_lt (natDegree_kronecker_lt hProdLe)
-  have hfDegree : f.natDegree < (e + 1) ^ n :=
-    (natDegree_map_le).trans_lt (natDegree_kronecker_lt hdeg)
-  have hChoose2 : ((g.natDegree.choose (kroneckerExponent2 e s) : ℕ) : ℝ) ≤ 2 ^ ((e + 1) ^ n) := by
+  have hCoeffEq : g.coeff (kroneckerExponent2 e s) = (A.coeff s : ℂ) := by
+    rw [hg, Polynomial.coeff_map, coeff_kronecker_at_support hADegLe hs, eq_intCast]
+  have hgDegLt : g.natDegree < (e + 1) ^ n :=
+    (natDegree_map_le).trans_lt (natDegree_kronecker_lt hADegLe)
+  have hfDegLt : f.natDegree < (e + 1) ^ n :=
+    (natDegree_map_le).trans_lt (natDegree_kronecker_lt hDeg)
+  have hChooseLe : ((g.natDegree.choose (kroneckerExponent2 e s) : ℕ) : ℝ) ≤ 2 ^ ((e + 1) ^ n) := by
     have : g.natDegree.choose (kroneckerExponent2 e s) ≤ 2 ^ ((e + 1) ^ n) :=
-      (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right two_pos hgDegree.le)
+      (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right two_pos hgDegLt.le)
     exact_mod_cast this
   have hM : f.mahlerMeasure ≤ (e + 1) ^ n * (H : ℝ) := by
     refine (mahlerMeasure_le_sum_norm_coeff f).trans ?_
     rw [Polynomial.sum_def]
     calc ∑ k ∈ f.support, ‖f.coeff k‖ ≤ ∑ k ∈ range ((e + 1) ^ n), ‖f.coeff k‖ :=
-          sum_le_sum_of_subset_of_nonneg (supp_subset_range hfDegree) fun _ _ _ => norm_nonneg _
+          sum_le_sum_of_subset_of_nonneg (supp_subset_range hfDegLt) fun _ _ _ => norm_nonneg _
       _ ≤ ∑ _k ∈ range ((e + 1) ^ n), (H : ℝ) := by
           refine sum_le_sum fun k _ => ?_
-          have hk := abs_coeff_kronecker_le hdeg hcoeff k
+          have hk := abs_coeff_kronecker_le hDeg hcoeff k
           rw [hf, Polynomial.coeff_map, eq_intCast, Complex.norm_intCast]
           exact_mod_cast hk
       _ = (e + 1) ^ n * (H : ℝ) := by simp
   have key : (|A.coeff s| : ℝ) ≤ 2 ^ ((e + 1) ^ n) * ((e + 1) ^ n * H) :=
     calc (|A.coeff s| : ℝ) = ‖g.coeff (kroneckerExponent2 e s)‖ := by
-          rw [hMemA, Complex.norm_intCast]
+          rw [hCoeffEq, Complex.norm_intCast]
       _ ≤ g.natDegree.choose (kroneckerExponent2 e s) * (g * h).mahlerMeasure :=
-          norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure _ _ _ hLower
+          norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure _ _ _ hOneLeMahler
       _ ≤ 2 ^ ((e + 1) ^ n) * ((e + 1) ^ n * H) := by
           rw [← hFactorization9]
-          exact mul_le_mul hChoose2 hM (mahlerMeasure_nonneg _) (by positivity)
+          exact mul_le_mul hChooseLe hM (mahlerMeasure_nonneg _) (by positivity)
   unfold factorHeightBound
   exact_mod_cast key
 

@@ -84,8 +84,8 @@ theorem exists_cm_torsion_model (hΔ : W.Δ ≠ 0) (c : GaloisImages2.WithoutCom
   obtain ⟨ι⟩ : Nonempty (F →+* ℂ) := inferInstance
   obtain ⟨f, rfl⟩ := exists_algebraicClosure_extension ι
   have D : (W.map (f.comp (algebraMap F _))).Δ ≠ 0 := by rw [W.map_Δ]; exact (_root_.map_ne_zero _).2 hΔ
-  obtain ⟨Λ, hCoeffEq7, hΛ, im, i, a, x⟩ := exists_torsion_basis_weierstrass exists_complex_weierstrass_periods (uniformization_of_wp_fibers weierstrassP_surjective_and_fibers) _ D p
-  obtain ⟨e, he, b⟩ := exists_torsion_basis_of_complex_coords W f p hCoeffEq7 i a fun x y h k =>
+  obtain ⟨Λ, hLambdaMem, hΛ, im, i, a, x⟩ := exists_torsion_basis_weierstrass exists_complex_weierstrass_periods (uniformization_of_wp_fibers weierstrassP_surjective_and_fibers) _ D p
+  obtain ⟨e, he, b⟩ := exists_torsion_basis_of_complex_coords W f p hLambdaMem i a fun x y h k =>
     (torsion_coords_algebraic_over_rat exists_complex_weierstrass_periods weierstrassP_surjective_and_fibers W _ hΔ (NeZero.pos p) h k).imp
       (mem_range_of_is_algebraic_rat f) (mem_range_of_is_algebraic_rat f)
   obtain ⟨r, hr⟩ := exists_galois_representation F W p e b
@@ -94,7 +94,7 @@ theorem exists_cm_torsion_model (hΔ : W.Δ ≠ 0) (c : GaloisImages2.WithoutCom
     obtain ⟨β, -, m⟩ := exists_scalar_of_compatible h
     obtain ⟨k, rfl⟩ := normalized_lattice_multiplier_is_int (c _) Λ hΛ τ rfl β m.mul_mem_lattice
     exact ⟨k, Matrix.ext_iff_mulVec.2 fun w => lattice_coordinates_injective (τ := τ) (by rw [← m]; simp [point2]; ring)⟩
-  refine ⟨f, τ, e, r, b, hr, fun K φ genericFiberComparison tr h => ⟨n, genericFiberComparison, tr, fun σ s => ?_⟩⟩
+  refine ⟨f, τ, e, r, b, hr, fun K φ hFinrank17 tr h => ⟨n, hFinrank17, tr, fun σ s => ?_⟩⟩
   have sF : ∀ y, σ (f (algebraMap F _ y)) = f (algebraMap F _ y) := fun y => s (algebraMap F K y)
   obtain ⟨g, hg⟩ := exists_alg_closure_aut_of_complex_aut _ f rfl σ (RingHom.ext sF)
   obtain ⟨t, k⟩ := h g fun y => f.injective ((hg y).trans (s y))
@@ -146,13 +146,13 @@ theorem galoisImageCMReduction_holds : GaloisImageCMReduction := fun F _ _ W _ p
   obtain ⟨f, τ, e, r, b, hr, S⟩ := exists_cm_torsion_model (p := p) W.isUnit_Δ.ne_zero c
   suffices ∃ (K : IntermediateField F (AlgebraicClosure F)) (φ : ModMatrix p), 0 < finrank F K ∧ finrank F K ≤ 60 ∧
       φ ≠ 0 ∧ φ.trace = 0 ∧ (∀ g ∈ K.fixingSubgroup, ∃ t : ZMod p, (r g).1 * φ = t • (φ * (r g).1)) ∧
-      (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.RationalPlaces W p) by
-    obtain ⟨K, φ, d0, d, genericFiberComparison, tr, k, l⟩ := this
+      (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.HasNormalizerImage W p) by
+    obtain ⟨K, φ, d0, d, hFinrank17, tr, k, l⟩ := this
     have := FiniteDimensional.of_finrank_pos d0
     exact ⟨K, inferInstance, .of_module_finite F K, _, τ, φ,
-      by rw [← finrank_mul_finrank ℚ F K, mul_comm]; gcongr, S K φ genericFiberComparison tr k, l⟩
-  by_cases hAgreement2 : GaloisImages2.RationalPlaces W p
-  · obtain ⟨e', φ, i, tr, d, k⟩ := hAgreement2
+      by rw [← finrank_mul_finrank ℚ F K, mul_comm]; gcongr, S K φ hFinrank17 tr k, l⟩
+  by_cases hNoTwist : GaloisImages2.HasNormalizerImage W p
+  · obtain ⟨e', φ, i, tr, d, k⟩ := hNoTwist
     obtain ⟨Q, u, hQ⟩ := change i b
     have d' : (Q * φ * Q⁻¹).det ≠ 0 := by rwa [det_conj ((isUnit_iff_isUnit_det Q).2 u)]
     refine ⟨⊥, Q * φ * Q⁻¹, by simp, by simp, fun z => d' (by simp [z]),
@@ -166,8 +166,8 @@ theorem galoisImageCMReduction_holds : GaloisImageCMReduction := fun F _ _ W _ p
     rcases k with k | k <;> rw [k]
     · exact ⟨1, by simp [Matrix.mul_assoc]⟩
     · exact ⟨-1, by simp [Matrix.mul_assoc]⟩
-  rcases gl_two_subgroup_alternatives p r.range with k | ⟨-, k⟩ | ⟨ψ, chart_reciprocal_coord, tr, k⟩
-  · refine absurd ⟨e, b.1, b.2, fun g => ?_⟩ (h.resolve_right hAgreement2)
+  rcases gl_two_subgroup_alternatives p r.range with k | ⟨-, k⟩ | ⟨ψ, hPsiSpec22, tr, k⟩
+  · refine absurd ⟨e, b.1, b.2, fun g => ?_⟩ (h.resolve_right hNoTwist)
     obtain ⟨σ, s⟩ := k g
     exact ⟨σ, fun v => (hr σ v).trans (by rw [s]; rfl)⟩
   · let H := (Subgroup.center _).comap r
@@ -184,8 +184,8 @@ theorem galoisImageCMReduction_holds : GaloisImageCMReduction := fun F _ _ W _ p
       by simp [φ], fun g hg => ⟨1, ?_⟩, fun z => absurd z φ.det_ne_zero⟩
     rw [x] at hg
     simpa using congrArg Units.val (Subgroup.mem_center_iff.1 hg φ).symm
-  · refine ⟨⊥, ψ, by simp, by simp, chart_reciprocal_coord, tr, fun g _ => k _ ⟨g, rfl⟩, fun d => ⟨?_, hAgreement2⟩⟩
-    obtain ⟨w, hw⟩ : ∃ w, ψ *ᵥ w ≠ 0 := by simpa [Matrix.ext_iff_mulVec] using chart_reciprocal_coord
+  · refine ⟨⊥, ψ, by simp, by simp, hPsiSpec22, tr, fun g _ => k _ ⟨g, rfl⟩, fun d => ⟨?_, hNoTwist⟩⟩
+    obtain ⟨w, hw⟩ : ∃ w, ψ *ᵥ w ≠ 0 := by simpa [Matrix.ext_iff_mulVec] using hPsiSpec22
     refine ⟨e (ψ *ᵥ w), addOrderOf_eq_prime (by rw [← map_nsmul, show p • ψ *ᵥ w = 0 by ext; simp, map_zero])
       ((map_ne_zero_iff e b.1).2 hw), fun g => ?_⟩
     obtain ⟨t, k⟩ := k _ ⟨g, rfl⟩

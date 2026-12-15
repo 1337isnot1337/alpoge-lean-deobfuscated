@@ -68,12 +68,12 @@ theorem exists_extension_adjoining_inverse {D K : Type u} [CommRing D] [Algebra 
       (σ : O), Function.Injective j ∧ (∀ r, j (g r) = ι r) ∧ (∀ r, ε (g r) = e r) ∧
       j σ = (ι s)⁻¹ ∧ ε σ = (e s)⁻¹ := by
   have hs0 : s ≠ 0 := fun h => hs (by rw [h, map_zero])
-  have hIotaSmul : IsUnit (ι s) := (map_ne_zero_iff ι hι |>.2 hs0).isUnit
-  let j := IsLocalization.Away.lift (S := Localization.Away s) s hIotaSmul
+  have hUnitS : IsUnit (ι s) := (map_ne_zero_iff ι hι |>.2 hs0).isUnit
+  let j := IsLocalization.Away.lift (S := Localization.Away s) s hUnitS
   let ε := IsLocalization.Away.lift (S := Localization.Away s) s hs.isUnit
   refine ⟨Localization.Away s, inferInstance, inferInstance, j, ε, algebraMap D _,
-    IsLocalization.Away.invSelf s, ?_, IsLocalization.Away.lift_eq s hIotaSmul,
-    IsLocalization.Away.lift_eq s hs.isUnit, localization_away_lift_apply s ι hIotaSmul,
+    IsLocalization.Away.invSelf s, ?_, IsLocalization.Away.lift_eq s hUnitS,
+    IsLocalization.Away.lift_eq s hs.isUnit, localization_away_lift_apply s ι hUnitS,
     localization_away_lift_apply s e hs.isUnit⟩
   refine (IsLocalization.lift_injective_iff _).2 fun r r' => ⟨fun h => ?_, fun h => ?_⟩
   · simpa [j, IsLocalization.Away.lift_eq] using congrArg j h
@@ -102,23 +102,23 @@ theorem exists_monic_irreducible_relation_of_scaled {L : Type*} [Field L] [Algeb
       1 ≤ R.natDegree ∧ aevalAeval u (θ * aeval u d) R = 0 ∧
       (R.natDegree = 1 → ∃ n : ℚ[X], θ * aeval u d = aeval u n) := by
   let _ : Algebra ℚ[X] L := (aeval u).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p : ℚ[X], algebraMap ℚ[X] L p = aeval u p := fun _ => rfl
+  have hAlgebraMapEq : ∀ p : ℚ[X], algebraMap ℚ[X] L p = aeval u p := fun _ => rfl
   have heval : ∀ (t : L) (Ψ : BivariateRatPolynomial), aevalAeval u t Ψ = Polynomial.aeval t Ψ := by
     intro t Ψ
     induction Ψ using Polynomial.induction_on with
-    | C p => simp [hMapEq12]
+    | C p => simp [hAlgebraMapEq]
     | add p q hp hq => rw [map_add, map_add, hp, hq]
-    | monomial n p ih => simp [hMapEq12, pow_succ]
+    | monomial n p ih => simp [hAlgebraMapEq, pow_succ]
   have halg : IsAlgebraic ℚ[X] θ := ⟨Φ, hΦ, (heval θ Φ) ▸ h⟩
   obtain ⟨d, hd, hint⟩ := halg.exists_integral_multiple
-  have hθ : d • θ = θ * aeval u d := by rw [Algebra.smul_def, hMapEq12, mul_comm]
+  have hθ : d • θ = θ * aeval u d := by rw [Algebra.smul_def, hAlgebraMapEq, mul_comm]
   rw [hθ] at hint
   refine ⟨d, hd, minpoly ℚ[X] _, minpoly.monic hint, minpoly.irreducible hint,
     minpoly.natDegree_pos hint, by rw [heval]; exact minpoly.aeval _ _, fun h1 => ?_⟩
   have := minpoly.aeval ℚ[X] (θ * aeval u d)
   rw [(minpoly.monic hint).eq_X_add_C h1] at this
   refine ⟨-(minpoly ℚ[X] (θ * aeval u d)).coeff 0, ?_⟩
-  simp only [map_add, aeval_X, aeval_C, hMapEq12, map_neg] at this ⊢
+  simp only [map_add, aeval_X, aeval_C, hAlgebraMapEq, map_neg] at this ⊢
   linear_combination this
 
 theorem aevalAeval_equivMvPolynomial_symm {L : Type*} [CommRing L] [Algebra ℚ L] (v c : L)
@@ -163,34 +163,34 @@ theorem exists_relation_of_two_generated_curve_field {L : Type*} [Field L] [Alge
       rw [← hk, mul_comm, sub_self]⟩
   have : FaithfulSMul ℚ L :=
     (faithfulSMul_iff_algebraMap_injective ℚ L).mpr (algebraMap ℚ L).injective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) ({x, y} : Set L)
+  obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) ({x, y} : Set L)
   by_contra hNonzero
   push Not at hNonzero
   have hind : AlgebraicIndependent ℚ ![v, c] := by
     rw [algebraicIndependent_iff]
     intro M hM
-    by_contra hMBound
-    exact hNonzero _ (fun h => hMBound ((Bivariate.equivMvPolynomial ℚ).symm.injective
+    by_contra hContra18
+    exact hNonzero _ (fun h => hContra18 ((Bivariate.equivMvPolynomial ℚ).symm.injective
       (h.trans (map_zero _).symm))) (by rw [aevalAeval_equivMvPolynomial_symm, hM])
   have h2 : (2 : Cardinal) ≤ Cardinal.mk t := by
     have := hind.lift_cardinalMk_le_trdeg
     rw [ht.cardinalMk_eq_trdeg]
     simpa using this
   obtain ⟨a, b, hab⟩ := Cardinal.two_le_iff.1 h2
-  have hAlgIndep13 : AlgebraicIndependent ℚ ![a.1, b.1] := by
+  have hIndepAB : AlgebraicIndependent ℚ ![a.1, b.1] := by
     have := ht.1.comp ![a, b] (by
       intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [eq_comm])
     convert this using 1
     ext i; fin_cases i <;> rfl
-  have ha := htSpec a.2
-  have hb := htSpec b.2
+  have ha := htSubset a.2
+  have hb := htSubset b.2
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
   rcases ha with ha | ha <;> rcases hb with hb | hb
   · exact hab (Subtype.ext (ha.trans hb.symm))
-  · rw [ha, hb] at hAlgIndep13
-    exact not_algebraic_independent_of_relation x y G hG hxy hAlgIndep13
-  · rw [ha, hb] at hAlgIndep13
-    refine not_algebraic_independent_of_relation y x (Bivariate.swap G) (by simpa using hG) ?_ hAlgIndep13
+  · rw [ha, hb] at hIndepAB
+    exact not_algebraic_independent_of_relation x y G hG hxy hIndepAB
+  · rw [ha, hb] at hIndepAB
+    refine not_algebraic_independent_of_relation y x (Bivariate.swap G) (by simpa using hG) ?_ hIndepAB
     rw [Bivariate.aevalAeval_swap, hxy]
   · exact hab (Subtype.ext (ha.trans hb.symm))
 
@@ -236,35 +236,35 @@ theorem curve_image_trichotomy : CurveImageTrichotomy := by
       · rw [← hι, ← hι]; exact IsLocalization.mk'_spec K _ _
   by_cases hwa : IsAlgebraic ℚ w
   · left
-    obtain ⟨p, hp, hAux3⟩ := hwa
+    obtain ⟨p, hp, hpRoot⟩ := hwa
     refine (Polynomial.finite_setOfPred_isRoot hp).subset ?_
     rintro _ ⟨z, hz, rfl⟩
     have h1 : aeval (AdjoinRoot.mk G f) p = 0 :=
-      hAK (by rw [map_zero, map_aeval_rat3]; exact hAux3)
+      hAK (by rw [map_zero, map_aeval_rat3]; exact hpRoot)
     have h2 := congrArg (AdjoinRoot.evalEval (show G.evalEval z.1 z.2 = 0 from hz)) h1
     rw [map_aeval_rat3, AdjoinRoot.evalEval_mk, map_zero] at h2
     simpa [ev] using h2
-  have hTEstimate : Transcendental ℚ w := hwa
+  have hwTrans : Transcendental ℚ w := hwa
   set u : K := (w - a) / (w - b) with hu
-  have hTScale : Transcendental ℚ u := transcendental_sub_div_sub hTEstimate hab
+  have huTrans : Transcendental ℚ u := transcendental_sub_div_sub hwTrans hab
   have transfer : ∀ z : ℚ × ℚ, ev G z = 0 → ∀ (p s g : BivariateRatPolynomial) (d : ℚ[X]) (R : BivariateRatPolynomial), ev s z ≠ 0 →
       aevalAeval (ι p / ι s) (ι g * aeval (ι p / ι s) d) R = 0 →
       aevalAeval (ev p z / ev s z) (ev g z * aeval (ev p z / ev s z) d) R = 0 := by
     intro z hz p s g d R hs h
     let e := AdjoinRoot.evalEval (show G.evalEval z.1 z.2 = 0 from hz)
     have he : ∀ h, e (AdjoinRoot.mk G h) = ev h z := fun h => AdjoinRoot.evalEval_mk _ h
-    obtain ⟨O, _, _, j, ε, g', σ, hj, hNotMem3, hEpsilonBound3, hEpsilonSpec2, hEpsLe2⟩ :=
+    obtain ⟨O, _, _, j, ε, g', σ, hj, hInvert, hEpsilonBound3, hEpsilonSpec2, hEpsLe2⟩ :=
       exists_extension_adjoining_inverse (algebraMap A K) hAK e (AdjoinRoot.mk G s) (by rwa [he])
-    have hPowLeRight : j (g' (AdjoinRoot.mk G p)) * j σ = ι p / ι s := by
-      simp [hNotMem3, hEpsilonSpec2, div_eq_mul_inv, ι]
-    have hEpsilonAux2 : ε (g' (AdjoinRoot.mk G p)) * ε σ = ev p z / ev s z := by
+    have hjEval : j (g' (AdjoinRoot.mk G p)) * j σ = ι p / ι s := by
+      simp [hInvert, hEpsilonSpec2, div_eq_mul_inv, ι]
+    have hEpsEval : ε (g' (AdjoinRoot.mk G p)) * ε σ = ev p z / ev s z := by
       simp [hEpsilonBound3, hEpsLe2, he, div_eq_mul_inv]
     have h0 : aevalAeval (g' (AdjoinRoot.mk G p) * σ)
         (g' (AdjoinRoot.mk G g) * aeval (g' (AdjoinRoot.mk G p) * σ) d) R = 0 :=
-      hj (by simp only [map_aeval_aeval, map_zero, map_mul, map_aeval_rat3]; rw [hPowLeRight, hNotMem3]; exact h)
+      hj (by simp only [map_aeval_aeval, map_zero, map_mul, map_aeval_rat3]; rw [hjEval, hInvert]; exact h)
     have := congrArg ε h0
     simp only [map_aeval_aeval, map_zero, map_mul, map_aeval_rat3] at this
-    rwa [hEpsilonAux2, hEpsilonBound3, he] at this
+    rwa [hEpsEval, hEpsilonBound3, he] at this
   have case3 : ∀ (g : BivariateRatPolynomial) (d : ℚ[X]) (R : BivariateRatPolynomial), aevalAeval u (ι g * aeval u d) R = 0 →
       {z : ℚ × ℚ | ev G z = 0 ∧ ∀ θ, R.evalEval ((ev f z - a) / (ev f z - b)) θ ≠ 0} ⊆
         {z | ev G z = 0 ∧ ev f z = b} := by
@@ -275,19 +275,19 @@ theorem curve_image_trichotomy : CurveImageTrichotomy := by
     rw [ev_sub_rat_constant, ev_sub_rat_constant, coe_aevalAeval_eq_evalEval] at this
     exact hθ _ this
   have hfin : {z : ℚ × ℚ | ev G z = 0 ∧ ev f z = b}.Finite := by
-    have hVZero : Transcendental ℚ ((w - b) / (w - a)) := transcendental_sub_div_sub hTEstimate hab.symm
-    have hNz2 : (w - b) / (w - a) ≠ 0 := fun h => hVZero (by rw [h]; exact isAlgebraic_zero)
+    have hInvTrans : Transcendental ℚ ((w - b) / (w - a)) := transcendental_sub_div_sub hwTrans hab.symm
+    have hInvNe : (w - b) / (w - a) ≠ 0 := fun h => hInvTrans (by rw [h]; exact isAlgebraic_zero)
     have key : ∀ g : BivariateRatPolynomial, ∃ S : Set ℚ, S.Finite ∧ ∀ z, ev G z = 0 → ev f z = b → ev g z ∈ S := by
       intro g
-      obtain ⟨Φ, hΦ, hPhiZero4⟩ := hT ((w - b) / (w - a)) (ι g)
+      obtain ⟨Φ, hΦ, hPhiSpec⟩ := hT ((w - b) / (w - a)) (ι g)
       obtain ⟨k, Ψ, rfl, hΨ⟩ := exists_factor_x_pow_specialization_ne_zero Φ hΦ
       refine ⟨{t | IsRoot (Ψ.map (evalRingHom 0)) t}, finite_setOfPred_isRoot hΨ,
         fun z hz hfz => ?_⟩
-      rw [map_mul, aevalAeval_C, map_pow, aeval_X, mul_eq_zero] at hPhiZero4
-      have hEvalAux24 := hPhiZero4.resolve_left (pow_ne_zero _ hNz2)
+      rw [map_mul, aevalAeval_C, map_pow, aeval_X, mul_eq_zero] at hPhiSpec
+      have hResolved := hPhiSpec.resolve_left (pow_ne_zero _ hInvNe)
       have := transfer z hz (f - C (C b)) (f - C (C a)) g 1 Ψ
         (by rw [ev_sub_rat_constant, hfz]; exact sub_ne_zero.2 hab.symm)
-        (by rw [map_sub, map_sub, hIotaRat, hIotaRat, map_one, mul_one]; exact hEvalAux24)
+        (by rw [map_sub, map_sub, hIotaRat, hIotaRat, map_one, mul_one]; exact hResolved)
       rw [ev_sub_rat_constant, ev_sub_rat_constant, hfz, sub_self, zero_div, map_one, mul_one,
         coe_aevalAeval_eq_evalEval, evalEval_eq_eval_map] at this
       exact this
@@ -296,21 +296,21 @@ theorem curve_image_trichotomy : CurveImageTrichotomy := by
     refine (hS₁.prod hS₂).subset fun z ⟨hz, hfz⟩ => ⟨?_, ?_⟩
     · simpa [ev, evalEval_C] using h₁ z hz hfz
     · simpa [ev] using h₂ z hz hfz
-  obtain ⟨pNum, hAevalZero15, hpNumSpec⟩ := hT u x
-  obtain ⟨hxBound3, hdx, Rx, hRxMonic, hRxDegree, hOneLeAux, hRescale, hxWitness⟩ := exists_monic_irreducible_relation_of_scaled u x pNum hAevalZero15 hpNumSpec
+  obtain ⟨pNum, hAevalZero, hpNumSpec⟩ := hT u x
+  obtain ⟨denomX, hdx, Rx, hRxMonic, hRxDegree, hOneLeX, hRescaleX, hxWitness⟩ := exists_monic_irreducible_relation_of_scaled u x pNum hAevalZero hpNumSpec
   obtain ⟨qNum, hImageY, hqNumSpec⟩ := hT u y
-  obtain ⟨hyBound2, hdy, RealAlgebraicTransfer, hRyMonic, hRyDegree, hYSpec23, hR3, hyWitness⟩ := exists_monic_irreducible_relation_of_scaled u y qNum hImageY hqNumSpec
-  by_cases hXSqBound : 2 ≤ Rx.natDegree
-  · exact Or.inr (Or.inr ⟨Rx, hRxMonic, hRxDegree, hXSqBound, hfin.subset (case3 (C X) hxBound3 Rx hRescale)⟩)
-  by_cases hTwo2 : 2 ≤ RealAlgebraicTransfer.natDegree
-  · exact Or.inr (Or.inr ⟨RealAlgebraicTransfer, hRyMonic, hRyDegree, hTwo2, hfin.subset (case3 X hyBound2 RealAlgebraicTransfer hR3)⟩)
-  obtain ⟨hxPolar, hnx⟩ := hxWitness (by omega)
+  obtain ⟨denomY, hdy, relY, hRyMonic, hRyDegree, hYSpec, hRy, hyWitness⟩ := exists_monic_irreducible_relation_of_scaled u y qNum hImageY hqNumSpec
+  by_cases hRxDegGeTwo : 2 ≤ Rx.natDegree
+  · exact Or.inr (Or.inr ⟨Rx, hRxMonic, hRxDegree, hRxDegGeTwo, hfin.subset (case3 (C X) denomX Rx hRescaleX)⟩)
+  by_cases hDegGeTwo : 2 ≤ relY.natDegree
+  · exact Or.inr (Or.inr ⟨relY, hRyMonic, hRyDegree, hDegGeTwo, hfin.subset (case3 X denomY relY hRy)⟩)
+  obtain ⟨numX, hnx⟩ := hxWitness (by omega)
   obtain ⟨ny, hny⟩ := hyWitness (by omega)
   right; left
-  have hinj : Function.Injective (aeval u : ℚ[X] →ₐ[ℚ] K) := transcendental_iff_injective.1 hTScale
+  have hinj : Function.Injective (aeval u : ℚ[X] →ₐ[ℚ] K) := transcendental_iff_injective.1 huTrans
   have hNonzero : ∀ p : ℚ[X], p ≠ 0 → aeval u p ≠ 0 :=
     fun p hp h => hp (hinj (h.trans (map_zero _).symm))
-  have hwb : w - b ≠ 0 := fun h => hTEstimate (by
+  have hwb : w - b ≠ 0 := fun h => hwTrans (by
     rw [sub_eq_zero.1 h]; simpa using isAlgebraic_algebraMap (R := ℚ) (A := K) b)
   have hu1 : u - 1 ≠ 0 := by
     rw [hu, div_sub_one hwb, div_ne_zero_iff]
@@ -318,44 +318,44 @@ theorem curve_image_trichotomy : CurveImageTrichotomy := by
   have hwu : w * (u - 1) = u * b - a := by
     have key : u * (w - b) = w - a := div_mul_cancel₀ _ hwb
     linear_combination key
-  have growthLabelVertex : ∀ t : ℚ, hxBound3.eval t ≠ 0 → hyBound2.eval t ≠ 0 → t ≠ 1 →
+  have hEvalTransfer : ∀ t : ℚ, denomX.eval t ≠ 0 → denomY.eval t ≠ 0 → t ≠ 1 →
       ∃ z : ℚ × ℚ, ev G z = 0 ∧ ev f z * (t - 1) = t * b - a := by
-    intro t hxt hDenom2 htLower
-    obtain ⟨O, _, _, j, ε, g', σ, hj, hNotMem3, hEpsilonBound3, hEpsilonSpec2, hEpsLe2⟩ :=
+    intro t hxt hyt hRatioNeOne
+    obtain ⟨O, _, _, j, ε, g', σ, hj, hInvert, hEpsilonBound3, hEpsilonSpec2, hEpsLe2⟩ :=
       exists_extension_adjoining_inverse (aeval u : ℚ[X] →ₐ[ℚ] K).toRingHom
-      hinj (evalRingHom t) (hxBound3 * hyBound2 * (X - 1)) (by simp [hxt, hDenom2, sub_ne_zero.2 htLower])
-    have hSpanMem2 : j (g' (hxPolar * hyBound2 * (X - 1)) * σ) = x := by
-      rw [map_mul, hEpsilonSpec2, hNotMem3]
+      hinj (evalRingHom t) (denomX * denomY * (X - 1)) (by simp [hxt, hyt, sub_ne_zero.2 hRatioNeOne])
+    have hjX : j (g' (numX * denomY * (X - 1)) * σ) = x := by
+      rw [map_mul, hEpsilonSpec2, hInvert]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, map_sub, aeval_X, map_one,
         ← hnx]
-      rw [show x * aeval u hxBound3 * aeval u hyBound2 * (u - 1) = x * (aeval u hxBound3 * aeval u hyBound2 * (u - 1))
+      rw [show x * aeval u denomX * aeval u denomY * (u - 1) = x * (aeval u denomX * aeval u denomY * (u - 1))
         by ring]
-      exact mul_inv_cancel_right₀ (mul_ne_zero (mul_ne_zero (hNonzero hxBound3 hdx) (hNonzero hyBound2 hdy)) hu1) x
-    have hyAux5 : j (g' (ny * hxBound3 * (X - 1)) * σ) = y := by
-      rw [map_mul, hEpsilonSpec2, hNotMem3]
+      exact mul_inv_cancel_right₀ (mul_ne_zero (mul_ne_zero (hNonzero denomX hdx) (hNonzero denomY hdy)) hu1) x
+    have hjY : j (g' (ny * denomX * (X - 1)) * σ) = y := by
+      rw [map_mul, hEpsilonSpec2, hInvert]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, map_sub, aeval_X, map_one,
         ← hny]
-      rw [show y * aeval u hyBound2 * aeval u hxBound3 * (u - 1) = y * (aeval u hxBound3 * aeval u hyBound2 * (u - 1))
+      rw [show y * aeval u denomY * aeval u denomX * (u - 1) = y * (aeval u denomX * aeval u denomY * (u - 1))
         by ring]
-      exact mul_inv_cancel_right₀ (mul_ne_zero (mul_ne_zero (hNonzero hxBound3 hdx) (hNonzero hyBound2 hdy)) hu1) y
-    have hGNonneg : aevalAeval (g' (hxPolar * hyBound2 * (X - 1)) * σ) (g' (ny * hxBound3 * (X - 1)) * σ) G = 0 := hj (by
-      rw [map_aeval_aeval, hSpanMem2, hyAux5, map_zero, ← hι]
+      exact mul_inv_cancel_right₀ (mul_ne_zero (mul_ne_zero (hNonzero denomX hdx) (hNonzero denomY hdy)) hu1) y
+    have hRootG : aevalAeval (g' (numX * denomY * (X - 1)) * σ) (g' (ny * denomX * (X - 1)) * σ) G = 0 := hj (by
+      rw [map_aeval_aeval, hjX, hjY, map_zero, ← hι]
       change algebraMap A K (AdjoinRoot.mk G G) = 0
       rw [AdjoinRoot.mk_self, map_zero])
-    have hfNeZero2 : aevalAeval (g' (hxPolar * hyBound2 * (X - 1)) * σ) (g' (ny * hxBound3 * (X - 1)) * σ) f * (g' X - 1) =
+    have hEvalF : aevalAeval (g' (numX * denomY * (X - 1)) * σ) (g' (ny * denomX * (X - 1)) * σ) f * (g' X - 1) =
         g' (X * C b - C a) := hj (by
-      rw [map_mul, map_aeval_aeval, hSpanMem2, hyAux5, ← hι, map_sub, map_one, hNotMem3, hNotMem3]
+      rw [map_mul, map_aeval_aeval, hjX, hjY, ← hι, map_sub, map_one, hInvert, hInvert]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_sub, map_mul, aeval_X, aeval_C,
         eq_ratCast]
       linear_combination hwu)
-    refine ⟨(ε (g' (hxPolar * hyBound2 * (X - 1)) * σ), ε (g' (ny * hxBound3 * (X - 1)) * σ)), ?_, ?_⟩
-    · have := congrArg ε hGNonneg
+    refine ⟨(ε (g' (numX * denomY * (X - 1)) * σ), ε (g' (ny * denomX * (X - 1)) * σ)), ?_, ?_⟩
+    · have := congrArg ε hRootG
       rw [map_aeval_aeval, map_zero] at this
       rw [ev_eq_aeval_aeval]; exact this
-    · have := congrArg ε hfNeZero2
+    · have := congrArg ε hEvalF
       rw [map_mul, map_aeval_aeval, map_sub, map_one, hEpsilonBound3, hEpsilonBound3] at this
       rw [ev_eq_aeval_aeval, mul_comm t]; simpa using this
-  have hBadCard : ∀ v : ℚ, v ≠ b → (v - a) / (v - b) - 1 ≠ 0 := fun v hWitness => by
+  have hRatioSubOneNe : ∀ v : ℚ, v ≠ b → (v - a) / (v - b) - 1 ≠ 0 := fun v hWitness => by
     rw [div_sub_one (sub_ne_zero.2 hWitness), div_ne_zero_iff]
     exact ⟨by rw [sub_sub_sub_cancel_left, sub_ne_zero]; exact hab.symm, sub_ne_zero.2 hWitness⟩
   refine ((Set.finite_singleton b).union (((finite_setOfPred_isRoot hdx).union
@@ -363,16 +363,16 @@ theorem curve_image_trichotomy : CurveImageTrichotomy := by
   intro v hWitness
   by_cases hvb : v = b
   · exact Or.inl hvb
-  have htLower : (v - a) / (v - b) ≠ 1 := fun h => hBadCard v hvb (by rw [h, sub_self])
+  have hRatioNeOne : (v - a) / (v - b) ≠ 1 := fun h => hRatioSubOneNe v hvb (by rw [h, sub_self])
   have hinv : ((v - a) / (v - b) * b - a) / ((v - a) / (v - b) - 1) = v := by
-    rw [div_eq_iff (hBadCard v hvb)]
+    rw [div_eq_iff (hRatioSubOneNe v hvb)]
     field_simp [sub_ne_zero.2 hvb]
     ring
   refine Or.inr ⟨(v - a) / (v - b), ?_, hinv⟩
   by_contra hE
   simp only [Set.mem_union, Set.mem_ofPred_eq, IsRoot.def, not_or] at hE
-  obtain ⟨z, hz, hfz⟩ := growthLabelVertex _ hE.1 hE.2 htLower
+  obtain ⟨z, hz, hfz⟩ := hEvalTransfer _ hE.1 hE.2 hRatioNeOne
   refine hWitness ⟨z, hz, ?_⟩
-  rw [← hinv, eq_div_iff (sub_ne_zero.2 htLower), hfz]
+  rw [← hinv, eq_div_iff (sub_ne_zero.2 hRatioNeOne), hfz]
 
 end ArithmeticCore.Deduction2.RationalValues2

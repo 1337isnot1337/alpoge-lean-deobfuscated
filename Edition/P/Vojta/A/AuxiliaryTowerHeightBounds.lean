@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittReductionFramework
 section
 
 noncomputable section
-namespace ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Finite2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData Height
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
@@ -46,8 +46,7 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsVars c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsVars c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
-          (κ.expTower 𝓜 v u) R
+      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
 def selectedPlaceHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (Φ : Type) [Fintype Φ] (v : Φ → F)
@@ -74,7 +73,7 @@ def FinitePlaceIntegerSelection : Prop := ∀ (F : Type) [Field F] [NumberField 
 def natCastAndInverseHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (m : ℕ), m ≠ 0 →
   ht (m : F) ≤ Real.log m ∧ ht (m : F)⁻¹ ≤ Real.log m
 
-end ArithmeticCore.V.AuxiliaryTower
+end ArithmeticCore.V.Finite2
 
 end
 
@@ -83,7 +82,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Finite2
 open NumberField Height
 
 theorem finite_support_finite_place_pos_log {F : Type} [Field F] [NumberField F] (x : F) :
@@ -132,7 +131,7 @@ theorem selected_place_height_bound : selectedPlaceHeightBound := by
   · rw [Finset.sum_comm]
     exact Finset.sum_le_sum fun w _ => pos_log_le_sum_pos_log (fun g => w (v g)) (b w)
 
-end ArithmeticCore.V.AuxiliaryTower
+end ArithmeticCore.V.Finite2
 
 end
 
@@ -141,7 +140,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Finite2
 open NumberField Module
 
 theorem log_height_nat_cast_le_finrank_mul_log2 (F : Type) [Field F] [NumberField F] (m : ℕ) (hm : m ≠ 0) :
@@ -165,7 +164,7 @@ theorem nat_cast_and_inverse_height_bound : natCastAndInverseHeightBound := by
   refine ⟨?_, ?_⟩ <;> simp only [StatementData.ht, Height.logHeight₁_inv] <;> rw [div_le_iff₀ hd] <;>
       linarith
 
-end ArithmeticCore.V.AuxiliaryTower
+end ArithmeticCore.V.Finite2
 
 end
 

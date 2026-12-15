@@ -45,12 +45,12 @@ theorem rat_func_derivative_poly_div (P Q : L[X]) (hQ : Q ≠ 0) :
     simp only [map_mul]
     linear_combination (-algebraMap L[X] (RatFunc L) r.denom) * hq +
       algebraMap L[X] (RatFunc L) Q * hm
-  have hKey7 : Polynomial.derivative P * r.denom + P * Polynomial.derivative r.denom =
+  have hDerivNumDenom : Polynomial.derivative P * r.denom + P * Polynomial.derivative r.denom =
       Polynomial.derivative r.num * Q + r.num * Polynomial.derivative Q := by
     have := congrArg Polynomial.derivative key
     simpa only [Polynomial.derivative_mul] using this
   have e1 := congrArg (algebraMap L[X] (RatFunc L)) key
-  have e2 := congrArg (algebraMap L[X] (RatFunc L)) hKey7
+  have e2 := congrArg (algebraMap L[X] (RatFunc L)) hDerivNumDenom
   simp only [map_mul, map_add] at e1 e2
   unfold ratFuncDerivative3
   rw [div_eq_div_iff (pow_ne_zero 2 hd') (pow_ne_zero 2 hQ')]
@@ -104,8 +104,7 @@ theorem rat_func_derivative_add2 (r s : RatFunc L) :
   have a2 := polynomial_map_ne_zero h2
   have hr := mul_map_denom_eq_map_num r
   have hs := mul_map_denom_eq_map_num s
-  rw [rat_func_derivative_of_eq_poly_div h1 (eq_map_num_div_map_denom r), rat_func_derivative_of_eq_poly_div h2
-      (eq_map_num_div_map_denom s),
+  rw [rat_func_derivative_of_eq_poly_div h1 (eq_map_num_div_map_denom r), rat_func_derivative_of_eq_poly_div h2 (eq_map_num_div_map_denom s),
     rat_func_derivative_of_eq_poly_div (P := r.num * s.denom + s.num * r.denom) (mul_ne_zero h1 h2) (by
       rw [eq_div_iff (polynomial_map_ne_zero (mul_ne_zero h1 h2))]
       simp only [map_mul, map_add]
@@ -123,16 +122,16 @@ theorem rat_func_derivative_mul2 (r s : RatFunc L) :
   have a2 := polynomial_map_ne_zero h2
   have hr := mul_map_denom_eq_map_num r
   have hs := mul_map_denom_eq_map_num s
-  have invLogPow := eq_map_num_div_map_denom r
-  have hNegS := eq_map_num_div_map_denom s
-  rw [rat_func_derivative_of_eq_poly_div h1 invLogPow, rat_func_derivative_of_eq_poly_div h2 hNegS,
+  have hRRep := eq_map_num_div_map_denom r
+  have hSRep := eq_map_num_div_map_denom s
+  rw [rat_func_derivative_of_eq_poly_div h1 hRRep, rat_func_derivative_of_eq_poly_div h2 hSRep,
     rat_func_derivative_of_eq_poly_div (P := r.num * s.num) (mul_ne_zero h1 h2) (by
       rw [eq_div_iff (polynomial_map_ne_zero (mul_ne_zero h1 h2))]
       simp only [map_mul]
       linear_combination (s * algebraMap L[X] (RatFunc L) s.denom) * hr +
         algebraMap L[X] (RatFunc L) r.num * hs)]
   simp only [Polynomial.derivative_mul, map_add, map_mul]
-  clear invLogPow hNegS
+  clear hRRep hSRep
   set a := algebraMap L[X] (RatFunc L) r.num
   set b := algebraMap L[X] (RatFunc L) r.denom
   set c := algebraMap L[X] (RatFunc L) s.num

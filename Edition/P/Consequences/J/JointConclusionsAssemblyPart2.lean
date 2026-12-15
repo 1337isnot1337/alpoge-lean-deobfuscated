@@ -17,22 +17,17 @@ open scoped MatrixGroups
 
 
 
-theorem auxiliary_data_implies_joint_conclusions (hKr : kroneckerCongruence) (hRG : puiseuxRootBound)
-    (hIndepAux2 : intertwinerCompatibleMultiples) (hRpowLe : twistedCommutatorCompatibleMultiples)
-    (hCoeffVanish2 : PrimeDiagonalModularPolynomial) (hTranslate2 : orbitPolynomialIntegral) (hTwoBound :
-        TwoVariableQExpansionPolynomialInJ)
-    (hKFInput : SymmetricFunctionsPolynomialInJ) (hPairs : wpDifferenceUnits) (hHoms : matrixAgreementRigidity)
-    (hFiniteFibre : jSurjectiveOrbits) (hOrderBound3 : jRamificationOrder) (hJRel : latticeJEqJ) (hW8 :
-        frickeInvariance) (hWBound : frickeIntegralExpansion)
-    (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations) (hPAux : PairedTorsionEvaluationData) (hPAux2 :
-        LocalToGlobalHeightEstimate)
-    (hG3 : SmallSplitPrimeOutsideSet) (hD : MatrixSubgroupTrichotomy) (hTB : GeometricTorsionProductIdentity) :
-        AuxiliaryDataImpliesJointConclusions := by
+theorem auxiliary_data_implies_joint_conclusions (hKr : kroneckerCongruence) (hPuiseux2 : puiseuxRootBound)
+    (hIntertwiner2 : intertwinerCompatibleMultiples) (hTwisted2 : twistedCommutatorCompatibleMultiples)
+    (hModPoly : PrimeDiagonalModularPolynomial) (hOrbitIntegral2 : orbitPolynomialIntegral) (hTwoVarQExp2 : TwoVariableQExpansionPolynomialInJ)
+    (hKFInput : SymmetricFunctionsPolynomialInJ) (hWpUnits3 : wpDifferenceUnits) (hRigidity6 : matrixAgreementRigidity)
+    (hJSurj3 : jSurjectiveOrbits) (hJRamification2 : jRamificationOrder) (hLatticeJ2 : latticeJEqJ) (hFricke2 : frickeInvariance) (hFrickeExpansion3 : frickeIntegralExpansion)
+    (hFrickeGalois : frickeGaloisAction) (hFrickeRel2 : frickeRelations) (hPairedData : PairedTorsionEvaluationData) (hLocalGlobal2 : LocalToGlobalHeightEstimate)
+    (hSmallSplit : SmallSplitPrimeOutsideSet) (hD : MatrixSubgroupTrichotomy) (hTorsionProduct4 : GeometricTorsionProductIdentity) : AuxiliaryDataImpliesJointConclusions := by
   intro hL
-  have hT : KroneckerFrickeInputs := ⟨hKr, hRG, hIndepAux2, hRpowLe, hCoeffVanish2, hTranslate2, hTwoBound,
-      hKFInput, hPairs, hHoms, hFiniteFibre, hOrderBound3,
-    hJRel, hW8, hWBound, hGAuxiliary2, hWAux4⟩
-  exact ⟨torsion_reduction_of_subgroup_trichotomy hT hPAux hPAux2 hG3 hD hTB hL,
-    paired_torsion_height_reduction hT hPAux hPAux2 hG3 hL⟩
+  have hT : KroneckerFrickeInputs := ⟨hKr, hPuiseux2, hIntertwiner2, hTwisted2, hModPoly, hOrbitIntegral2, hTwoVarQExp2, hKFInput, hWpUnits3, hRigidity6, hJSurj3, hJRamification2,
+    hLatticeJ2, hFricke2, hFrickeExpansion3, hFrickeGalois, hFrickeRel2⟩
+  exact ⟨torsion_reduction_of_subgroup_trichotomy hT hPairedData hLocalGlobal2 hSmallSplit hD hTorsionProduct4 hL,
+    paired_torsion_height_reduction hT hPairedData hLocalGlobal2 hSmallSplit hL⟩
 
 end ArithmeticResults

@@ -37,35 +37,35 @@ private theorem growth_two_mul_add_two_le_iter_two {G : ℕ → ℕ} (hG : Good 
 private theorem poly_pow_seven_le_iter_four {G : ℕ → ℕ} (hG : Good G) (n : ℕ) :
     (44 * (n + 1)) ^ 7 ≤ G^[4] n := by
   set d := G^[2] n with hd
-  have hBasicBound : n + 2 ≤ d := by
+  have hdGe : n + 2 ≤ d := by
     have h1 := add_two_le_growth_function hG n
     have h2 : G^[1] n ≤ G^[2] n := growth_iterate_mono18 hG (by norm_num) n
     simp only [Function.iterate_one] at h2
     omega
-  have hDistLe5 : 256 ≤ d := by
+  have hdLarge : 256 ≤ d := by
     have h1 : 2 ≤ G n := le_trans (by omega) (add_two_le_growth_function hG n)
     have h2 : G 2 ≤ G (G n) := hG.1 h1
     have h3 : (2 + 2) ^ (2 + 2) ≤ G 2 := hG.2 2
     simp only [hd, Function.iterate_succ_apply', Function.iterate_zero_apply] at *
     norm_num at h3
     omega
-  have hGCube : (d + 2) ^ (d + 2) ≤ G^[3] n := by
+  have hIterThree : (d + 2) ^ (d + 2) ≤ G^[3] n := by
     rw [Function.iterate_succ_apply']
     exact hG.2 d
-  have hThreeLtFour : G^[3] n ≤ G^[4] n := growth_iterate_mono18 hG (by norm_num) n
+  have hIterMono : G^[3] n ≤ G^[4] n := growth_iterate_mono18 hG (by norm_num) n
   set e := d + 2 with he
   have hESqLower : 44 * (n + 1) ≤ e ^ 2 := by nlinarith
   calc (44 * (n + 1)) ^ 7 ≤ (e ^ 2) ^ 7 := Nat.pow_le_pow_left hESqLower 7
     _ = e ^ 14 := by rw [← pow_mul]
     _ ≤ e ^ e := Nat.pow_le_pow_right (by omega) (by omega)
-    _ ≤ G^[4] n := le_trans hGCube hThreeLtFour
+    _ ≤ G^[4] n := le_trans hIterThree hIterMono
 
 private theorem log_two_factor_le_linear (n : ℕ) : 28 * (n + 1) / Real.log 2 + 3 ≤ 44 * ((n : ℝ) + 1) := by
   have hl := Real.log_two_gt_d9
-  have hLowerBound : (0 : ℝ) < Real.log 2 := by linarith
+  have hLogTwoPos : (0 : ℝ) < Real.log 2 := by linarith
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have h1 : 28 * ((n : ℝ) + 1) / Real.log 2 ≤ 41 * ((n : ℝ) + 1) := by
-    rw [div_le_iff₀ hLowerBound]
+    rw [div_le_iff₀ hLogTwoPos]
     nlinarith
   linarith
 
@@ -88,10 +88,10 @@ end LiftSeventhPowerBound
 
 theorem lift_seventh_power_bound : LiftSeventhPowerBound := by
   intro G G' h n
-  have hNonneg : (0 : ℝ) ≤ 28 * (n + 1) / Real.log 2 + 3 := by
+  have hExpNonneg : (0 : ℝ) ≤ 28 * (n + 1) / Real.log 2 + 3 := by
     have : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
     positivity
-  have hA := pow_le_pow_left₀ hNonneg (LiftSeventhPowerBound.log_two_factor_le_linear n) 7
+  have hA := pow_le_pow_left₀ hExpNonneg (LiftSeventhPowerBound.log_two_factor_le_linear n) 7
   have hN : (((44 * (n + 1)) ^ 7 * G (2 * n + 2) : ℕ) : ℝ) ≤ (G' n : ℝ) := by
     exact_mod_cast LiftSeventhPowerBound.linear_pow_seven_mul_le_lift h n
   push_cast at hN

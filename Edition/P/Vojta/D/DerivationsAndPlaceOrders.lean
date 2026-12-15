@@ -85,22 +85,22 @@ theorem upper_tail_zero_deriv_of_uniformizer {P : Place5 k K} {z : K} (hz : P.or
   have hc : ∀ c : k, a (algebraMap k K c) = algebraMap k K ((0 : Derivation ℤ k k) c) := by
     intro c; simp [a]
   have h := (L.latticeFrame k K P z a 0 hz hc).1
-  have hLt : a z ∈ P.R := by
+  have haMemR : a z ∈ P.R := by
     show D z ∈ P.R
     rw [hD]; exact P.R.one_mem
-  have := h.mpr hLt f ((L.hMemIff k K P f).mpr hf)
+  have := h.mpr haMemR f ((L.hMemIff k K P f).mpr hf)
   exact (L.hMemIff k K P _).mp this
 
 theorem deriv_ge_order_sub_one {P : Place5 k K} {z : K} (hz : P.order3 z = 1) (D : Derivation k K K) (hD : D z = 1)
     {f : K} (hf : f ≠ 0) : P.OrderAtLeast3 (P.order3 f - 1) (D f) := by
-  have hZero := ne_zero_of_order_one2 L hz
+  have hLz := ne_zero_of_order_one2 L hz
   rcases le_or_gt 0 (P.order3 f) with hn | hn
   · obtain ⟨m, hm⟩ : ∃ m : ℕ, P.order3 f = m := ⟨(P.order3 f).toNat, by omega⟩
     rcases Nat.eq_zero_or_pos m with h0 | h0
     · subst h0
       exact upper_tail_of_le3 L (upper_tail_zero_deriv_of_uniformizer L hz D hD (Or.inr (by omega))) (by omega)
     have hu : P.OrderAtLeast3 0 (f / z ^ m) := by
-      right; rw [ord_div2 L hf (pow_ne_zero _ hZero), ord_pow3 L hZero, hz, hm]; simp
+      right; rw [ord_div2 L hf (pow_ne_zero _ hLz), ord_pow3 L hLz, hz, hm]; simp
     have hfu : f = f / z ^ m * z ^ m := by field_simp
     have hDf : D f = f / z ^ m * (m * z ^ (m - 1)) + z ^ m * D (f / z ^ m) := by
       conv_lhs => rw [hfu]
@@ -109,30 +109,30 @@ theorem deriv_ge_order_sub_one {P : Place5 k K} {z : K} (hz : P.order3 z = 1) (D
     rw [hDf]
     apply upper_tail_add2 L
     · have h1 := bounded_mul67 L hu (bounded_mul67 L (bounded_natCast3 L P m) (Or.inr (by
-        rw [ord_pow3 L hZero, hz, mul_one]) : P.OrderAtLeast3 ((m - 1 : ℕ) : ℤ) (z ^ (m - 1))))
+        rw [ord_pow3 L hLz, hz, mul_one]) : P.OrderAtLeast3 ((m - 1 : ℕ) : ℤ) (z ^ (m - 1))))
       exact upper_tail_of_le3 L h1 (by omega)
-    · have h2 := bounded_mul67 L (Or.inr (by rw [ord_pow3 L hZero, hz, mul_one]) : P.OrderAtLeast3 (m : ℤ) (z ^ m))
+    · have h2 := bounded_mul67 L (Or.inr (by rw [ord_pow3 L hLz, hz, mul_one]) : P.OrderAtLeast3 (m : ℤ) (z ^ m))
         (upper_tail_zero_deriv_of_uniformizer L hz D hD hu)
       exact upper_tail_of_le3 L h2 (by omega)
   · obtain ⟨m, hm⟩ : ∃ m : ℕ, P.order3 f = -m := ⟨(-P.order3 f).toNat, by omega⟩
     have hm1 : 1 ≤ m := by omega
     have hu : P.OrderAtLeast3 0 (f * z ^ m) := by
-      right; rw [L.existence3 k K P _ _ hf (pow_ne_zero _ hZero), ord_pow3 L hZero, hz, hm]; simp
+      right; rw [L.existence3 k K P _ _ hf (pow_ne_zero _ hLz), ord_pow3 L hLz, hz, hm]; simp
     have hlb := D.leibniz f (z ^ m)
     rw [Derivation.leibniz_pow] at hlb
     simp only [smul_eq_mul, nsmul_eq_mul, hD, mul_one] at hlb
-    have hDV : z ^ m * D f = D (f * z ^ m) - f * (m * z ^ (m - 1)) := by rw [hlb]; ring
+    have hPowDeriv : z ^ m * D f = D (f * z ^ m) - f * (m * z ^ (m - 1)) := by rw [hlb]; ring
     have h1 : P.OrderAtLeast3 (-1) (z ^ m * D f) := by
-      rw [hDV]
+      rw [hPowDeriv]
       apply upper_tail_sub3 L (upper_tail_of_le3 L (upper_tail_zero_deriv_of_uniformizer L hz D hD hu) (by norm_num))
       have := bounded_mul67 L (Or.inr (le_of_eq hm.symm) : P.OrderAtLeast3 (-(m : ℤ)) f)
         (bounded_mul67 L (bounded_natCast3 L P m) (Or.inr (by
-        rw [ord_pow3 L hZero, hz, mul_one]) : P.OrderAtLeast3 ((m - 1 : ℕ) : ℤ) (z ^ (m - 1))))
+        rw [ord_pow3 L hLz, hz, mul_one]) : P.OrderAtLeast3 ((m - 1 : ℕ) : ℤ) (z ^ (m - 1))))
       exact upper_tail_of_le3 L this (by omega)
     have h2 : P.OrderAtLeast3 (-(m : ℤ)) (z ^ m)⁻¹ := by
-      right; rw [ord_inv2 L (pow_ne_zero _ hZero), ord_pow3 L hZero, hz]; simp
+      right; rw [ord_inv2 L (pow_ne_zero _ hLz), ord_pow3 L hLz, hz]; simp
     have := bounded_mul67 L h1 h2
-    rw [mul_comm (z ^ m) (D f), mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hZero), mul_one] at this
+    rw [mul_comm (z ^ m) (D f), mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hLz), mul_one] at this
     exact upper_tail_of_le3 L this (by omega)
 
 end ArithmeticCore.Vojta.DivisorSpaces

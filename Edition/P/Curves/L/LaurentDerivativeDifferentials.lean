@@ -101,11 +101,11 @@ theorem derivative_ne_zero_and_D_eq_smul_iff {F K : Type} [Field F] [Field K] [A
       ∀ u d : K, KaehlerDifferential.D F K u = d • KaehlerDifferential.D F K t ↔
       derivative F (j u) = j d * derivative F (j t) := by
   let _ : Algebra K F⸨X⸩ := j.toRingHom.toAlgebra
-  have hOff2 : ∀ (a : K) (f : F⸨X⸩), a • f = j a * f := fun a f => Algebra.smul_def a f
+  have hSmulDef : ∀ (a : K) (f : F⸨X⸩), a • f = j a * f := fun a f => Algebra.smul_def a f
   have hc : ∀ (c : F) (a : K), j (c • a) = c • j a := fun c a => by
     rw [Algebra.smul_def, map_mul, j.commutes, algebraMap_mul_eq_smul]
   have _ : IsScalarTower F K F⸨X⸩ := ⟨fun c a f => by
-    rw [hOff2, hOff2, hc, ← algebraMap_mul_eq_smul, ← algebraMap_mul_eq_smul, mul_assoc]⟩
+    rw [hSmulDef, hSmulDef, hc, ← algebraMap_mul_eq_smul, ← algebraMap_mul_eq_smul, mul_assoc]⟩
   let L : K →ₗ[F] F⸨X⸩ :=
     { toFun := fun u => derivative F (j u)
       map_add' := fun a b => by simp only [map_add]
@@ -113,14 +113,14 @@ theorem derivative_ne_zero_and_D_eq_smul_iff {F K : Type} [Field F] [Field K] [A
         rw [RingHom.id_apply, hc, map_smul] }
   let δ : Derivation F K F⸨X⸩ := Derivation.mk' L (fun a b => by
     change derivative F (j (a * b)) = a • derivative F (j b) + b • derivative F (j a)
-    rw [map_mul, derivative_mul3, hOff2, hOff2])
+    rw [map_mul, derivative_mul3, hSmulDef, hSmulDef])
   let φ := δ.liftKaehlerDifferential
   have hφ : ∀ u, φ (KaehlerDifferential.D F K u) = derivative F (j u) := fun u =>
     δ.liftKaehlerDifferential_comp_D u
   have fwd : ∀ u d : K, KaehlerDifferential.D F K u = d • KaehlerDifferential.D F K t →
       derivative F (j u) = j d * derivative F (j t) := by
     intro u d h
-    rw [← hφ, h, map_smul, hφ, hOff2]
+    rw [← hφ, h, map_smul, hφ, hSmulDef]
   have ht : derivative F (j t) ≠ 0 := by
     intro h0
     obtain ⟨z, hz⟩ := hz

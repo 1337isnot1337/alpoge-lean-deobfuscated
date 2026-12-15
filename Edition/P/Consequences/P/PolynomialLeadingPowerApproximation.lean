@@ -38,7 +38,7 @@ theorem polynomial_power_approximation : PolynomialPowerApproximation := by
     exact leadingCoeff_ne_zero.mpr h0
   have hM1 : (1 : ℤ) ≤ M := (Int.one_le_abs ha).trans (hM _)
   have hx1 : 1 ≤ |x| := Int.one_le_abs hx
-  have hIntegrableExp : ∀ i ∈ range (e + 1), i ≤ e := fun i hi => Nat.lt_succ_iff.mp (mem_range.mp hi)
+  have hLeE : ∀ i ∈ range (e + 1), i ≤ e := fun i hi => Nat.lt_succ_iff.mp (mem_range.mp hi)
   set D : ℤ := ((e + 2 : ℕ) : ℤ) with hD
   have hD0 : 0 ≤ D := by positivity
   have h1 : |∑ i ∈ range (e + 1),
@@ -50,7 +50,7 @@ theorem polynomial_power_approximation : PolynomialPowerApproximation := by
           refine sum_le_sum fun i hi => ?_
           simp only [abs_mul, abs_pow, abs_of_nonneg hD0]
           gcongr
-          exacts [hM _, hM _, hIntegrableExp i hi]
+          exacts [hM _, hM _, hLeE i hi]
       _ = (e + 1) * D ^ (e + 2) * M ^ (e + 1) * M * |x| ^ e := by
           rw [sum_const, card_range, nsmul_eq_mul]
           push_cast
@@ -69,7 +69,7 @@ theorem polynomial_power_approximation : PolynomialPowerApproximation := by
                 ((e + 2).choose i : ℤ)
               ≤ D ^ i * M ^ i * |x| ^ e * M ^ (e + 2 - i) * ((e + 2).choose i : ℤ) := by
                 gcongr
-                exacts [hM _, hIntegrableExp i hi, hM _]
+                exacts [hM _, hLeE i hi, hM _]
             _ = D ^ i * M ^ i * M ^ (e + 2 - i) * ((e + 2).choose i : ℤ) * |x| ^ e := by ring
       _ ≤ ∑ i ∈ range (e + 2 + 1), (D * M) ^ i * M ^ (e + 2 - i) * ((e + 2).choose i : ℤ) *
           |x| ^ e := by
@@ -78,8 +78,8 @@ theorem polynomial_power_approximation : PolynomialPowerApproximation := by
       _ = (D * M + M) ^ (e + 2) * |x| ^ e := by rw [← sum_mul, add_pow]
   rw [scaled_eval_sub_power_eq_lower_sums P e hP x]
   refine (abs_sub _ _).trans ((add_le_add h1 h2).trans ?_)
-  have hShiftLe : (1 : ℤ) ≤ (D + 1) * M := by nlinarith
-  have hScoreEq : (e : ℤ) + 1 ≤ D + 1 := by
+  have hOneLe : (1 : ℤ) ≤ (D + 1) * M := by nlinarith
+  have heLeD : (e : ℤ) + 1 ≤ D + 1 := by
     rw [hD]
     push_cast
     linarith
@@ -93,11 +93,11 @@ theorem polynomial_power_approximation : PolynomialPowerApproximation := by
           |x| ^ e := by
         rw [show D * M + M = (D + 1) * M by ring]
         have hA : (e + 1) * D ^ (e + 2) ≤ (D + 1) * (D + 1) ^ (e + 2) :=
-          mul_le_mul hScoreEq (pow_le_pow_left₀ hD0 (by linarith) _) (by positivity) (by positivity)
+          mul_le_mul heLeD (pow_le_pow_left₀ hD0 (by linarith) _) (by positivity) (by positivity)
         have hB : (M : ℤ) ^ (e + 1) ≤ M ^ (e + 2) := pow_le_pow_right₀ hM1 (by omega)
         gcongr ?_ * _
         exact add_le_add (mul_le_mul_of_nonneg_right (mul_le_mul hA hB (by positivity)
-          (by positivity)) (by positivity)) (pow_le_pow_right₀ hShiftLe (by omega))
+          (by positivity)) (by positivity)) (pow_le_pow_right₀ hOneLe (by omega))
       _ = (polynomialErrorBound (e + 2) M : ℤ) * |x| ^ e := by
         rw [hS, mul_pow]
         ring

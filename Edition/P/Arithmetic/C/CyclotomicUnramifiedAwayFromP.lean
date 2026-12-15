@@ -8,7 +8,7 @@ public import P.Arithmetic.L.LocalWeightsAndRadicalReduction
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Polynomial NumberField IsDedekindDomain
 
@@ -17,19 +17,19 @@ attribute [local instance] FractionRing.liftAlgebra
 namespace CyclotomicUnramifiedAwayFromPrime
 
 theorem prime_mem_different_of_root_of_unity {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L]
-    [Algebra F L] (p : ℕ) (hp : 0 < p) (ζ : 𝓞 L) (hPowBound8 : ζ ^ p = 1)
+    [Algebra F L] (p : ℕ) (hp : 0 < p) (ζ : 𝓞 L) (hZetaPowEqOne : ζ ^ p = 1)
     (hadj : Algebra.adjoin F {algebraMap (𝓞 L) L ζ} = ⊤) :
     (p : 𝓞 L) ∈ differentIdeal (𝓞 F) (𝓞 L) := by
   have hint : IsIntegral (𝓞 F) ζ := Algebra.IsIntegral.isIntegral ζ
-  have hRoot5 : aeval ζ (X ^ p - 1 : (𝓞 F)[X]) = 0 := by simp [hPowBound8]
-  obtain ⟨g, hg⟩ := minpoly.isIntegrallyClosed_dvd hint hRoot5
-  have hDerivative := congrArg (fun q => aeval ζ (derivative q)) hg
+  have hZetaRoot : aeval ζ (X ^ p - 1 : (𝓞 F)[X]) = 0 := by simp [hZetaPowEqOne]
+  obtain ⟨g, hg⟩ := minpoly.isIntegrallyClosed_dvd hint hZetaRoot
+  have hDerivApply := congrArg (fun q => aeval ζ (derivative q)) hg
   simp only [derivative_mul, derivative_sub, derivative_X_pow, derivative_one, sub_zero, map_add,
-    map_mul, minpoly.aeval, zero_mul, add_zero] at hDerivative
+    map_mul, minpoly.aeval, zero_mul, add_zero] at hDerivApply
   have hmem : aeval ζ (derivative (minpoly (𝓞 F) ζ)) * aeval ζ g ∈ differentIdeal (𝓞 F) (𝓞 L) :=
     Ideal.mul_mem_right _ _ (aeval_derivative_mem_differentIdeal (𝓞 F) F L ζ hadj)
-  rw [← hDerivative] at hmem
-  have hp1 : ζ ^ (p - 1) * ζ = 1 := by rw [← pow_succ, Nat.sub_add_cancel hp, hPowBound8]
+  rw [← hDerivApply] at hmem
+  have hp1 : ζ ^ (p - 1) * ζ = 1 := by rw [← pow_succ, Nat.sub_add_cancel hp, hZetaPowEqOne]
   have := Ideal.mul_mem_right ζ _ hmem
   simpa [mul_assoc, hp1] using this
 
@@ -41,13 +41,13 @@ theorem cyclotomic_unramified_away_from_p : CyclotomicUnramifiedAwayFromPrime :=
   have : NeZero p := ⟨hpos.ne'⟩
   have hζ := IsCyclotomicExtension.zeta_spec p F L
   let ζ : 𝓞 L := ⟨IsCyclotomicExtension.zeta p F L, hζ.isIntegral hpos⟩
-  have hPowBound8 : ζ ^ p = 1 := by
+  have hZetaPowEqOne : ζ ^ p = 1 := by
     ext
     simp only [map_pow, map_one]
     exact hζ.pow_eq_one
   have hadj : Algebra.adjoin F {algebraMap (𝓞 L) L ζ} = ⊤ :=
     IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
-  have hmem := CyclotomicUnramifiedAwayFromPrime.prime_mem_different_of_root_of_unity p hpos ζ hPowBound8 hadj
+  have hmem := CyclotomicUnramifiedAwayFromPrime.prime_mem_different_of_root_of_unity p hpos ζ hZetaPowEqOne hadj
   have : Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal := by
     by_contra hRam
     have hdvd := (dvd_differentIdeal_iff (P := w.asIdeal)).mpr hRam
@@ -61,4 +61,4 @@ theorem cyclotomic_unramified_away_from_p : CyclotomicUnramifiedAwayFromPrime :=
     simp [hWitness] at hlt
   exact Ideal.ramificationIdx_eq_one w.asIdeal (𝓞 F)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

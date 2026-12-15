@@ -235,7 +235,7 @@ private theorem exists_coeffs_of_mem_span {K M : Type*} [CommRing K] [AddCommGro
       simp [hj]
   exact (Submodule.span_le.mpr hsub) hx
 
-private theorem exists_generators_independent_derivs (k : Type*) [CommRing k] (A : Type*) [CommRing A]
+private theorem exists_generators_independent_differentials (k : Type*) [CommRing k] (A : Type*) [CommRing A]
     [Algebra k A] [IsLocalRing A] [IsNoetherianRing A]
     [Algebra k (IsLocalRing.ResidueField A)]
     [IsScalarTower k A (IsLocalRing.ResidueField A)]
@@ -420,7 +420,7 @@ theorem exists_local_coords_det_unit (k : Type*) [CommRing k] (ι : Type*) [Fint
       rfl
   have hEtaleComp : Algebra.FormallyEtale (MvPolynomial ι k) A :=
     Algebra.FormallyEtale.comp (MvPolynomial ι k) S A
-  obtain ⟨h, y, hySpec, hyAlgIndep⟩ := exists_generators_independent_derivs k A
+  obtain ⟨h, y, hySpec, hyAlgIndep⟩ := exists_generators_independent_differentials k A
   obtain ⟨s, hsq, hsspan, hSpan2⟩ := exists_global_regular_parameters k S q A h y hySpec hyAlgIndep
   obtain ⟨residueBasis, hBasisRepr⟩ : ∃ residueBasis : Module.Basis ι (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A ⊗[A] KaehlerDifferential k A),

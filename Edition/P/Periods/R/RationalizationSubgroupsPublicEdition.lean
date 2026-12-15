@@ -234,13 +234,13 @@ theorem exists_separating_projection_bound (cut : ThetaZeroLocusProjection) : Ha
   replace range (a) : p a ∈ X.vanishingSubgroup3 (r ^ 2) := by
     rw [← X.mem_realVanishing_iff, ← mem, hp, ← map_smul]
     exact range _
-  have sym_withTensor_eq_ratSymp (a b : RationalCoordinatePair (Fin g)) :
+  have hPairingEq (a b : RationalCoordinatePair (Fin g)) :
     symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) = rationalSymplecticPairing a b := by
       simp [symplecticPairing3, rationalSymplecticPairing, rationalToRealPair, dotProduct]
   refine ⟨p, ⟨he.linear.imp fun A hA a => by
     rw [hp, hA], fun a b => ?_, fun a => rational_to_real_injective2 ?_, ?_, fun l hl => ?_,
     fun σ a => ?_⟩, fun y hy => ?_⟩
-  · exact Rat.cast_injective (α := ℝ) (by rw [← sym_withTensor_eq_ratSymp, ← sym_withTensor_eq_ratSymp, hp, hp, he.adjoint])
+  · exact Rat.cast_injective (α := ℝ) (by rw [← hPairingEq, ← hPairingEq, hp, hp, he.adjoint])
   · rw [hp, hp, he.idempotent]
   · rintro rfl
     refine h fun F hF z => eq_zero_of_vanishing_rational X.isPeriodMatrix hF.1 fun a => ?_

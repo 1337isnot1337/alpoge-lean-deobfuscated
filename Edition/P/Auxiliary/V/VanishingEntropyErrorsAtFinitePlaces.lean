@@ -50,28 +50,27 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
     (hq : ∀ᶠ i in (R.U : Filter ℕ), Real.log (q i) ≤ c * Real.log (R.J i)) : ∀ᶠ i in (R.U : Filter ℕ),
     √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) ∧
     √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) := by
-  filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c),
-      R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
+  filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c), R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
     i hq ⟨l₁, l₂⟩ hScaledBound ⟨e, _⟩ hOneLeJ
   set t := R.encoding_of_combined_input i
   have t1 : 1 ≤ t := by linarith
-  have hJLe2 : Real.log (R.J i) ≤ t := l₁.trans l₂
+  have hLogJLe : Real.log (R.J i) ≤ t := l₁.trans l₂
   have lq : Real.log (q i) ≤ c * t := hq.trans (by gcongr)
   have u : Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i) ≤ t ^ 2 / t ^ 20 :=
     calc _ ≤ (Real.log (R.J i) + 1) / R.J i + 3 * (1 / R.J i) * Real.log (q i) := by
           gcongr; exact binEntropy_inv_le_log_add_one_div hOneLeJ
       _ = (Real.log (R.J i) + 1 + 3 * Real.log (q i)) / t ^ 20 := by rw [← e]; ring
       _ ≤ _ := by gcongr; nlinarith
-  have scale2 : ∀ a < 20, t ^ a / t ^ 20 ≤ 1 / t := fun a ha => by
+  have hPowRatioLe : ∀ a < 20, t ^ a / t ^ 20 ≤ 1 / t := fun a ha => by
     rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul, ← pow_succ]
     exact pow_le_pow_right₀ t1 ha
-  refine ⟨Real.sqrt_le_sqrt (u.trans (scale2 2 (by norm_num))), ?_⟩
+  refine ⟨Real.sqrt_le_sqrt (u.trans (hPowRatioLe 2 (by norm_num))), ?_⟩
   rw [← Real.sqrt_mul' _ (Real.log_natCast_nonneg _)]
   refine Real.sqrt_le_sqrt ?_
   calc _ ≤ t ^ 2 / t ^ 20 * t ^ 2 :=
         mul_le_mul u (lq.trans (by nlinarith)) (Real.log_natCast_nonneg _) (by positivity)
     _ = t ^ 4 / t ^ 20 := by ring
-    _ ≤ _ := scale2 4 (by norm_num)
+    _ ≤ _ := hPowRatioLe 4 (by norm_num)
 
 theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
     Tendsto (fun i => √(1 / R.encoding_of_combined_input i)) (R.U : Filter ℕ) (𝓝 0) := by

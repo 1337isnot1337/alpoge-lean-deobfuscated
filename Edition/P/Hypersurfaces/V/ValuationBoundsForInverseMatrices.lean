@@ -53,10 +53,10 @@ theorem max_entry_valuation_lt_inverse_bound {d : ℕ} {G : MvPolynomial (Fin n)
 theorem mul_le_one_of_mutual_pow_bounds {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {α l m : Γ} {e : ℕ} (e2 : 2 ≤ e) (hLeOne11 : α ≤ 1) (p : 0 < l → α * l ^ e ≤ m) (q : 0 < m → α * m ^ e ≤ l) : α * l ≤ 1 := by
   refine not_lt.1 fun c => ?_
   have l1 : 1 < l := c.trans_le (mul_le_of_le_one_left' hLeOne11)
-  have relativeMass := zero_lt_one.trans l1
-  have k : l < α * l ^ e := (lt_mul_of_one_lt_left relativeMass c).trans_le (by rw [mul_assoc, ← sq]; exact mul_le_mul_right (pow_le_pow_right₀ l1.le e2) α)
-  have lm := k.trans_le (p relativeMass)
-  exact absurd ((mul_le_mul_right (pow_le_pow_left' lm.le e) α).trans (q (relativeMass.trans lm))) k.not_ge
+  have hlPos := zero_lt_one.trans l1
+  have k : l < α * l ^ e := (lt_mul_of_one_lt_left hlPos c).trans_le (by rw [mul_assoc, ← sq]; exact mul_le_mul_right (pow_le_pow_right₀ l1.le e2) α)
+  have lm := k.trans_le (p hlPos)
+  exact absurd ((mul_le_mul_right (pow_le_pow_left' lm.le e) α).trans (q (hlPos.trans lm))) k.not_ge
 
 theorem both {d : ℕ} (d3 : 3 ≤ d) {F G : MvPolynomial (Fin n) L} (hF : F.IsHomogeneous d) (hG : G.IsHomogeneous d) (c : ∀ α, F.coeff α ∈ O ∧ G.coeff α ∈ O)
     {g h : Matrix (Fin n) (Fin n) L} (e : h * g = 1) (e' : g * h = 1) {a : L} (m : a ∈ O)

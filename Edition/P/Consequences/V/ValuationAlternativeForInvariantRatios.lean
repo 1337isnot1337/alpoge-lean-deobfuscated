@@ -18,11 +18,11 @@ theorem one_le_invariant_ratio_valuation_or {K : Type*} [Field K] (v : Valuation
     1 ≤ v ((12 * g₂) ^ 2 / (((12 * g₂) ^ 3 - (216 * g₃) ^ 2) / 1728)) ∨
       1 ≤ v (216 * g₃ / (((12 * g₂) ^ 3 - (216 * g₃) ^ 2) / 1728)) := by
   have h2' : (2 : K) ≠ 0 := fun h => by simp [h] at h2
-  have hTLe : (3 : K) ≠ 0 := fun h => by simp [h] at h3
+  have hThreeNe : (3 : K) ≠ 0 := fun h => by simp [h] at h3
   have h1728 : (1728 : K) ≠ 0 := by
     have e : (1728 : K) = 2 ^ 6 * 3 ^ 3 := by norm_num
     rw [e]
-    exact mul_ne_zero (pow_ne_zero _ h2') (pow_ne_zero _ hTLe)
+    exact mul_ne_zero (pow_ne_zero _ h2') (pow_ne_zero _ hThreeNe)
   have hden : ((12 * g₂) ^ 3 - (216 * g₃) ^ 2) / 1728 = g₂ ^ 3 - 27 * g₃ ^ 2 := by
     rw [div_eq_iff h1728]
     ring
@@ -38,9 +38,9 @@ theorem one_le_invariant_ratio_valuation_or {K : Type*} [Field K] (v : Valuation
     have e : (27 : K) = 3 ^ 3 := by norm_num
     rw [e, map_pow, h3]
     norm_num
-  have hValEq3 : 0 < v (g₂ ^ 3 - 27 * g₃ ^ 2) := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff v).mpr hD)
+  have hDiscPos : 0 < v (g₂ ^ 3 - 27 * g₃ ^ 2) := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff v).mpr hD)
   rw [hden, map_div₀, map_div₀, map_mul, map_pow, map_mul, valuation_twelve_mul, hVal216, one_mul, one_mul,
-    le_div_iff₀ hValEq3, le_div_iff₀ hValEq3]
+    le_div_iff₀ hDiscPos, le_div_iff₀ hDiscPos]
   simp only [one_mul]
   rw [or_iff_not_imp_left, not_le]
   intro ha

@@ -58,12 +58,12 @@ theorem distinguished_factor_map (f : R →+* S) (i : ψ ⊕ φ) : (t.filtration
 theorem exists_finite_subring_data [Finite ψ] [Finite φ] : ∃ Z : Set R, Z.Finite ∧ ∀ A : Subring R, Z ⊆ A →
     ∃ t' : ChartPairTables s ψ φ A, t'.filtrationRingMap A.subtype = t := by
   rcases t with ⟨b, k, P, u, v⟩
-  obtain ⟨AlgebraicIntegers, hFamilyAux, hb⟩ := b.exists_finite_subring_data
-  obtain ⟨zSym, hZPowAux, hk⟩ := k.exists_finite_subring_data
-  choose ZilberPinkHolds2 hZNonneg2 hP using fun i => (P i).exists_finite_subring_data
-  refine ⟨AlgebraicIntegers ∪ zSym ∪ (⋃ i, ZilberPinkHolds2 i) ∪ Set.range (fun x : φ × Fin s.β.r × Fin s.β.r => u x.1 x.2.1 x.2.2) ∪
+  obtain ⟨baseSubring, hbSubring, hb⟩ := b.exists_finite_subring_data
+  obtain ⟨kSubring, hkSubring, hk⟩ := k.exists_finite_subring_data
+  choose coeffSets hZNonneg2 hP using fun i => (P i).exists_finite_subring_data
+  refine ⟨baseSubring ∪ kSubring ∪ (⋃ i, coeffSets i) ∪ Set.range (fun x : φ × Fin s.β.r × Fin s.β.r => u x.1 x.2.1 x.2.2) ∪
     Set.range (fun x : φ × Fin s.β.r × Fin s.β.r => v x.1 x.2.1 x.2.2),
-    (((hFamilyAux.union hZPowAux).union (Set.finite_iUnion hZNonneg2)).union (Set.finite_range _)).union (Set.finite_range _),
+    (((hbSubring.union hkSubring).union (Set.finite_iUnion hZNonneg2)).union (Set.finite_range _)).union (Set.finite_range _),
     fun A hA => ?_⟩
   obtain ⟨b', hb'⟩ := hb A fun x hx => hA (by simp [hx])
   obtain ⟨k', hk'⟩ := hk A fun x hx => hA (by simp [hx])
@@ -91,9 +91,9 @@ theorem Valid2.map (h : t.Valid2 c) (f : R →+* S) : (t.filtrationRingMap f).Va
   base := h.base.map f
   classes := h.classes.map h.base f
   pair i := (h.pair i).map f
-  reduce_unit_pivot_row i := by
+  scaleEq i := by
     change f _ = f _ ^ _
-    rw [h.reduce_unit_pivot_row, map_pow]
+    rw [h.scaleEq, map_pow]
   weightRange i k hk := by
     change f _ = f _ ^ _
     rw [h.weightRange i k hk, map_pow]
@@ -113,7 +113,7 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
   refine ⟨hb, ScaledChartTables.Valid2.of_jointly_injective_maps hf hb fun o => (h o).classes,
     fun i => RationalEquationData.Valid2.of_jointly_injective_maps hf fun o => (h o).pair i, fun i => hf.eq fun o => ?_,
     fun i k hk => hf.eq fun o => ?_, fun i j k hjk => hf.eq fun o => ?_, fun i j k hjk => hf.eq fun o => ?_⟩
-  · have := (h o).reduce_unit_pivot_row i
+  · have := (h o).scaleEq i
     rw [map_pow]
     exact this
   · have := (h o).weightRange i k hk

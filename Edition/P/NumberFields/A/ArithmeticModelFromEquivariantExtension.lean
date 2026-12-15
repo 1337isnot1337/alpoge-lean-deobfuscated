@@ -60,7 +60,7 @@ theorem arithmetic_model_of_scalar_extension : ScalarExtensionExistenceReduction
             hExtInvariant := hExtInvariant
             ext_top := CompleteValuedLattice.eq_top_of_total_le (((hExtInvariant ⊤).trans A.mass).trans E.B.mass.symm).ge
             ext_pred := fun U hU => hFieldProperties.2.1 Unit U hU
-            dimCompat := fun π U => (pairMap π).2.2.2 U },
+            redExt := fun π U => (pairMap π).2.2.2 U },
     ⟨{ toArithmeticRestrictionOfScalars := ⟨E.b, E.b_eq, E.st, E.act, hFieldProperties.1, E.st_ext Unit,
           fun ℓ _ _ _ _ t S => E.rel_restrictScalarsSub_eq_defect ℓ (h ℓ) t S⟩
        pow := h

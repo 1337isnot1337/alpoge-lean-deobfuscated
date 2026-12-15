@@ -14,7 +14,7 @@ lemma exists_finset_cover_of_bounded_conjugates (K : Type) [Field K] [NumberFiel
     ∃ T : Finset K, T.card ≤ m ^ (finrank ℚ K + 1) ∧ ∀ x ∈ S, x ∈ T := by
   classical
   choose b prodB hbBound6 bi using fun x : S => (hS x x.2).1
-  have bounded_growth : ∀ x, b x < m := fun x => by
+  have hbLt : ∀ x, b x < m := fun x => by
     have : (b x : ℝ) < m := by nlinarith [hbBound6 x]
     exact_mod_cast this
   have m0 : (0 : ℝ) < m := by nlinarith
@@ -24,7 +24,7 @@ lemma exists_finset_cover_of_bounded_conjugates (K : Type) [Field K] [NumberFiel
     rw [hy, map_mul, map_natCast, norm_mul, Complex.norm_natCast, sq]
     exact mul_le_mul (hbBound6 x) ((hS x x.2).2 σ) (norm_nonneg _) (zero_le_one.trans h1)
   let β := RingOfIntegers.basis K
-  let f : S → Fin m × (Free.ChooseBasisIndex ℤ (𝓞 K) → ZMod m) := fun x => (⟨b x, bounded_growth x⟩, fun i => (β.repr (y x) i : ZMod m))
+  let f : S → Fin m × (Free.ChooseBasisIndex ℤ (𝓞 K) → ZMod m) := fun x => (⟨b x, hbLt x⟩, fun i => (β.repr (y x) i : ZMod m))
   have inj : Function.Injective f := fun x x' e => by
     have e1 : b x = b x' := congrArg (fun p => p.1.1) e
     choose q hq using fun i => (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun (congrArg Prod.snd e) i)
@@ -39,9 +39,9 @@ lemma exists_finset_cover_of_bounded_conjugates (K : Type) [Field K] [NumberFiel
     · obtain ⟨σ, hσ⟩ := exists_conjugate_one_le_norm z
       have hNormEq33 := congrArg (fun a : 𝓞 K => ‖σ (algebraMap (𝓞 K) K a)‖) e2
       simp only [map_sub, zsmul_eq_mul, map_mul, map_natCast, Int.cast_natCast, norm_mul, Complex.norm_natCast] at hNormEq33
-      have hEstimate12 := (norm_sub_le _ _).trans (add_le_add (ny x' σ) (ny x σ))
-      have hRelBound := mul_le_mul_of_nonneg_left hσ m0.le
-      have hSix2 := hRelBound.trans (hNormEq33.ge.trans hEstimate12)
+      have hNormSub := (norm_sub_le _ _).trans (add_le_add (ny x' σ) (ny x σ))
+      have hMulLe := mul_le_mul_of_nonneg_left hσ m0.le
+      have hChain := hMulLe.trans (hNormEq33.ge.trans hNormSub)
       linarith
   have := Finite.of_injective f inj
   refine ⟨(Set.toFinite S).toFinset, ?_, fun x hx => (Set.Finite.mem_toFinset _).2 hx⟩

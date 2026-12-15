@@ -47,8 +47,8 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
       exact Nat.le_add_right _ _
     · rw [Finset.sum_const, smul_eq_mul, pow_succ B 2, mul_assoc]
       exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ X.cardBound3)
-  obtain ⟨pZero, h₀⟩ := hNonzero
-  have h₄ := X.aeval_expansion_eq_zero_of_vanishes_on_cone ⟨_, o, pZero, h₀, 1, one_ne_zero, rfl⟩ h₃ o
+  obtain ⟨hPairNe, h₀⟩ := hNonzero
+  have h₄ := X.aeval_expansion_eq_zero_of_vanishes_on_cone ⟨_, o, hPairNe, h₀, 1, one_ne_zero, rfl⟩ h₃ o
   rw [map_prod, Finset.prod_eq_zero_iff] at h₄
   obtain ⟨s, -, h₄⟩ := h₄
   rintro _ ⟨t, ξ, hξ, b, -, rfl⟩

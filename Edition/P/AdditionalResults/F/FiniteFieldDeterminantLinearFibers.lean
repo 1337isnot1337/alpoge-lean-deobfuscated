@@ -47,8 +47,8 @@ private lemma card_det_linear_le_of_first_ne_zero {F : Type*} [Field F]
     simp only [Prod.mk.injEq] at hxy
     obtain ⟨rfl, rfl⟩ := hxy
     obtain ⟨⟨-, h2⟩, h3⟩ := hx
-    obtain ⟨⟨-, h2'⟩, hTLe⟩ := hy
-    have hc : α * (c - c') = 0 := by linear_combination h3 - hTLe
+    obtain ⟨⟨-, h2'⟩, hThirdEq⟩ := hy
+    have hc : α * (c - c') = 0 := by linear_combination h3 - hThirdEq
     obtain rfl : c = c' := sub_eq_zero.mp ((mul_eq_zero.mp hc).resolve_left hα)
     have ha : α * (a - a') = 0 := by linear_combination h2 - h2'
     obtain rfl : a = a' := sub_eq_zero.mp ((mul_eq_zero.mp ha).resolve_left hα)
@@ -60,11 +60,11 @@ private lemma card_det_linear_le_of_first_ne_zero {F : Type*} [Field F]
     simp only [Prod.mk.injEq] at hxy
     obtain ⟨rfl, rfl⟩ := hxy
     obtain ⟨⟨h1, h2⟩, h3⟩ := hx
-    obtain ⟨⟨hFirst, h2'⟩, -⟩ := hy
+    obtain ⟨⟨hFirstEq, h2'⟩, -⟩ := hy
     have ha : (α * c + β * d) * (a - a') = 0 := by
-      linear_combination c * (h2 - h2') + β * (h1 - hFirst)
+      linear_combination c * (h2 - h2') + β * (h1 - hFirstEq)
     have hb : (α * c + β * d) * (b - b') = 0 := by
-      linear_combination d * (h2 - h2') - α * (h1 - hFirst)
+      linear_combination d * (h2 - h2') - α * (h1 - hFirstEq)
     obtain rfl : a = a' := sub_eq_zero.mp ((mul_eq_zero.mp ha).resolve_left h3)
     obtain rfl : b = b' := sub_eq_zero.mp ((mul_eq_zero.mp hb).resolve_left h3)
     rfl

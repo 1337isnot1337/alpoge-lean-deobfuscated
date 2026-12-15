@@ -26,8 +26,8 @@ private lemma has_sum_nat_prod_fintype {ι E : Type*} [Fintype ι] [DecidableEq 
   have hinj : Function.Injective (fun m : ℕ => (m, i)) := fun a b hab => (Prod.mk.inj hab).1
   rw [← hinj.hasSum_iff]
   · simpa [Function.comp_def] using h i
-  · rintro ⟨m, j⟩ hMJ
-    have hji : j ≠ i := fun hji => hMJ ⟨m, by simp [hji]⟩
+  · rintro ⟨m, j⟩ hNotMem
+    have hji : j ≠ i := fun hji => hNotMem ⟨m, by simp [hji]⟩
     simp [hji]
 
 private lemma trace_pairing_neg_swap (X Y : Matrix (Fin 2) (Fin 2) (ZMod p)) :
@@ -42,13 +42,13 @@ private lemma neg_char_sum_trace_hyperplane (hL : MatrixFourierIdentities) {ψ :
     ∑ X, (if traceAdjugatePairing X ψ = 0 then ZMod.stdAddChar (-traceAdjugatePairing X Y) else 0) =
       (p : ℂ) ^ 3 * (if ∃ k : ZMod p, Y = k • ψ then 1 else 0) := by
   have h := (hL p).2 ψ hψ (-Y)
-  have hSAux : (∃ k : ZMod p, -Y = k • ψ) ↔ ∃ k : ZMod p, Y = k • ψ := by
+  have hNegIff : (∃ k : ZMod p, -Y = k • ψ) ↔ ∃ k : ZMod p, Y = k • ψ := by
     constructor
     · rintro ⟨k, hk⟩
       exact ⟨-k, by rw [_root_.neg_smul, ← hk, neg_neg]⟩
     · rintro ⟨k, hk⟩
       exact ⟨-k, by rw [hk, _root_.neg_smul]⟩
-  simp only [trace_pairing_neg_swap, hSAux] at h
+  simp only [trace_pairing_neg_swap, hNegIff] at h
   exact h
 
 variable (p) in
@@ -98,29 +98,24 @@ private lemma complex_of_real_exp_pow (a : ℝ) (m : ℕ) : ((exp a : ℝ) : ℂ
   rw [Real.exp_nat_mul, Complex.ofReal_pow]
 
 theorem IsDualWeightTwoMatrixForm.weighted_coeff_has_sum_zero (hL : MatrixFourierIdentities) {G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ}
-    {g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hG : IsDualWeightTwoMatrixForm G g) {ψ : Matrix (Fin 2)
-        (Fin 2) (ZMod p)} (hψ : ψ ≠ 0) :
-    Summable (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
-        ‖(periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 :
-        ℂ) * g measurableSpace2.1 measurableSpace2.2‖) ∧
-      HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
-          (periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 :
-          ℂ) * g measurableSpace2.1 measurableSpace2.2) 0 := by
+    {g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hG : IsDualWeightTwoMatrixForm G g) {ψ : Matrix (Fin 2) (Fin 2) (ZMod p)} (hψ : ψ ≠ 0) :
+    Summable (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => ‖(periodExponentialWeights ψ indexPair12.2 indexPair12.1 : ℂ) * g indexPair12.1 indexPair12.2‖) ∧
+      HasSum (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => (periodExponentialWeights ψ indexPair12.2 indexPair12.1 : ℂ) * g indexPair12.1 indexPair12.2) 0 := by
   classical
-  obtain ⟨hExp, -, hS⟩ := hG
-  have hHigh : ∀ X, HasSum (fun m : ℕ => ((exp (-2 * π * m / √p) : ℝ) : ℂ) * g m X)
+  obtain ⟨hGProp, -, hS⟩ := hG
+  have hHasSum : ∀ X, HasSum (fun m : ℕ => ((exp (-2 * π * m / √p) : ℝ) : ℂ) * g m X)
       (G X (ModularGroup.S • inversionPoint p)) := by
     intro X
-    have h := (hExp X).2 (ModularGroup.S • inversionPoint p)
+    have h := (hGProp X).2 (ModularGroup.S • inversionPoint p)
     simp only [pow_zero, one_mul, q_param_S_inversion_point, complex_of_real_exp_pow] at h
     convert h using 2 with m
     rw [mul_comm]
     congr 3
     ring
-  have hLow4 : ∀ X, HasSum (fun m : ℕ => ((exp (-2 * π * m / (p * √p)) : ℝ) : ℂ) * g m X)
+  have hHasSumScaled : ∀ X, HasSum (fun m : ℕ => ((exp (-2 * π * m / (p * √p)) : ℝ) : ℂ) * g m X)
       (G X (inversionPoint p)) := by
     intro X
-    have h := (hExp X).2 (inversionPoint p)
+    have h := (hGProp X).2 (inversionPoint p)
     simp only [pow_zero, one_mul, q_param_inversion_point, complex_of_real_exp_pow] at h
     convert h using 2 with m
     rw [mul_comm]
@@ -131,8 +126,8 @@ theorem IsDualWeightTwoMatrixForm.weighted_coeff_has_sum_zero (hL : MatrixFourie
       (if ∃ k : ZMod p, X = k • ψ then G X (inversionPoint p) else 0) with hsDef2
   have hf : ∀ X, HasSum (fun m : ℕ => (periodExponentialWeights ψ X m : ℂ) * g m X) (s X) := by
     intro X
-    have h := ((hHigh X).mul_left (if traceAdjugatePairing X ψ = 0 then 1 else 0)).add
-      ((hLow4 X).mul_left (if ∃ k : ZMod p, X = k • ψ then 1 else 0))
+    have h := ((hHasSum X).mul_left (if traceAdjugatePairing X ψ = 0 then 1 else 0)).add
+      ((hHasSumScaled X).mul_left (if ∃ k : ZMod p, X = k • ψ then 1 else 0))
     convert h using 1
     · funext m
       simp only [periodExponentialWeights]

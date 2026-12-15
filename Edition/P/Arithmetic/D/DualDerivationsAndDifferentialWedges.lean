@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Deduction2.RationalValues2.ConeFunctionField
 open ArithmeticCore.V.SchemeSetting2
 
-section DerivationExtension2
+section RationalAlgebra
 variable {L : Type} [Field L] [Algebra ℚ L]
 
 theorem derivation_zero_of_algebraic_adjoin3 [CharZero L] {ι : Type} (δ : Derivation ℚ L (Ω[L⁄ℚ])) {z : ι → L}
@@ -57,7 +57,7 @@ theorem kaehler_differential_eq_dual_sum [CharZero L] (x y : L) (D₁ D₂ : Der
     fin_cases i <;> simp [hδ, hd.1, hd.2.1, hd.2.2.1, hd.2.2.2]
   exact sub_eq_zero.1 ((hδ z).symm.trans (derivation_zero_of_algebraic_adjoin3 δ h0 (halg z)))
 
-end DerivationExtension2
+end RationalAlgebra
 
 private theorem update_pair_zero {M : Type} (u v w : M) : Function.update ![u, v] 0 w = ![w, v] := by
   ext i; fin_cases i <;> rfl
@@ -78,13 +78,13 @@ theorem alternating_pair_linear_combination (g : M [⋀^Fin 2]→ₗ[R] N) (P Q 
     rw [← update_pair_zero u v (r • u), g.map_update_smul, update_pair_zero]
   have smul₁ : ∀ (r : R) u v, g ![u, r • v] = r • g ![u, v] := fun r u v => by
     rw [← update_pair_one u v (r • v), g.map_update_smul, update_pair_one]
-  have target_matches : ∀ u, g ![u, u] = 0 := fun u => g.map_eq_zero_of_eq ![u, u] (i := 0) (j := 1) rfl (by decide)
+  have hAlternating : ∀ u, g ![u, u] = 0 := fun u => g.map_eq_zero_of_eq ![u, u] (i := 0) (j := 1) rfl (by decide)
   have swap : g ![Q, P] = -g ![P, Q] := by
     have := g.map_swap ![P, Q] (i := 0) (j := 1) (by decide)
     rw [← this]
     congr 1
     ext i; fin_cases i <;> rfl
-  rw [hAddLeft, hAddRight, hAddRight, smul₀, smul₀, smul₀, smul₀, smul₁, smul₁, smul₁, smul₁, target_matches, target_matches, swap]
+  rw [hAddLeft, hAddRight, hAddRight, smul₀, smul₀, smul₀, smul₀, smul₁, smul₁, smul₁, smul₁, hAlternating, hAlternating, swap]
   module
 
 end Alternating

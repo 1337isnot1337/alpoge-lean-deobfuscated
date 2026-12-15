@@ -41,12 +41,12 @@ theorem local_derivative_estimate : LocalDerivativeLeadingTermEstimate := by
     rw [map_zpow₀, hvz, ← exp_zsmul, smul_eq_mul, mul_neg, mul_one]
   set x := C.t - algebraMap AlgNumbers Ω b with hxDef3
   set c := C.d z
-  have hCProp : ∀ f, C.d f = c * D f := fun f => by
+  have hdScale : ∀ f, C.d f = c * D f := fun f => by
     conv_lhs => rw [FunctionFields.derivation_eq_smul_derivative hzs C.d]
     rfl
   have hDxEq : D x = D C.t := by
     rw [hxDef3, map_sub, Derivation.map_algebraMap, sub_zero]
-  have hc : c * D x = 1 := by rw [hDxEq, ← hCProp, C.hDOne5]
+  have hc : c * D x = 1 := by rw [hDxEq, ← hdScale, C.hDOne5]
   have hvx : v.1 x = exp (-(e : ℤ)) := hwSpec.2
   have hx0 : x ≠ 0 := fun h => by
     rw [h, map_zero] at hvx
@@ -55,9 +55,9 @@ theorem local_derivative_estimate : LocalDerivativeLeadingTermEstimate := by
     rw [coordinateData.V.Place2.ord2, hPv, hvx, log_exp, neg_neg]
   have hn : ((P.ord2 x : ℤ) : AlgNumbers) ≠ 0 := by
     rw [hSecondJoint]; exact_mod_cast hwSpec.1.ne'
-  obtain ⟨hxVanish, hPlace2⟩ := FunctionFields.valuation_derivative_eq_sub_one P hx0 hn
+  obtain ⟨hxVal, hxSpec⟩ := FunctionFields.valuation_derivative_eq_sub_one P hx0 hn
   have hValDx : v.1 (D x) = exp (1 - e : ℤ) := by
-    rw [← hPv, P.v_eq_sum_V hxVanish, hPlace2, hSecondJoint, neg_sub]
+    rw [← hPv, P.v_eq_sum_V hxVal, hxSpec, hSecondJoint, neg_sub]
   obtain ⟨w₁, hw1Val, hww⟩ : ∃ w₁, v.1 w₁ = 1 ∧ w = w₁ * z ^ j := by
     refine ⟨w * z ^ (-j), ?_, ?_⟩
     · rw [map_mul, hw, hValZPow, neg_neg, ← exp_add, neg_add_cancel, exp_zero]
@@ -66,8 +66,8 @@ theorem local_derivative_estimate : LocalDerivativeLeadingTermEstimate := by
     refine ⟨x * z ^ (-(e : ℤ)), ?_, ?_⟩
     · rw [map_mul, hvx, hValZPow, neg_neg, ← exp_add, neg_add_cancel, exp_zero]
     · rw [mul_assoc, ← zpow_add₀ hzNe, neg_add_cancel, zpow_zero, mul_one]
-  have hDwLeOne : v.1 (D w₁) ≤ 1 := FunctionFields.valuation_derivative_le_one P hw1Val.le
-  have hDxLeOne : v.1 (D x₁) ≤ 1 := FunctionFields.valuation_derivative_le_one P hx1Val.le
+  have hDw1Le : v.1 (D w₁) ≤ 1 := FunctionFields.valuation_derivative_le_one P hw1Val.le
+  have hDx1Le : v.1 (D x₁) ≤ 1 := FunctionFields.valuation_derivative_le_one P hx1Val.le
   set E := (e : Ω) * x * D w - j * w * D x with hEEq2
   have hE : E = z ^ (e : ℤ) * z ^ j * ((e : Ω) * x₁ * D w₁ - j * w₁ * D x₁) := by
     have := weighted_derivation_zpow_sub D hzNe hDz x₁ w₁ (e : ℤ) j
@@ -78,11 +78,11 @@ theorem local_derivative_estimate : LocalDerivativeLeadingTermEstimate := by
     rw [hE, map_mul, map_mul, hValZPow, hValZPow, ← exp_add, show -(e : ℤ) + -j = -(e : ℤ) - j by ring]
     refine mul_le_of_le_one_right' ((v.1.map_sub _ _).trans (max_le ?_ ?_))
     · rw [map_mul, map_mul, hx1Val, mul_one, ← map_natCast (algebraMap AlgNumbers Ω)]
-      exact mul_le_one' (coordinateData.V.valuation_constant_le_one P _) hDwLeOne
+      exact mul_le_one' (coordinateData.V.valuation_constant_le_one P _) hDw1Le
     · rw [map_mul, map_mul, hw1Val, mul_one, ← map_intCast (algebraMap AlgNumbers Ω)]
-      exact mul_le_one' (coordinateData.V.valuation_constant_le_one P _) hDxLeOne
+      exact mul_le_one' (coordinateData.V.valuation_constant_le_one P _) hDx1Le
   have hgoal : ((e : Ω) * x * C.d w - j * w) * D x = E := by
-    rw [hCProp, hEEq2]
+    rw [hdScale, hEEq2]
     linear_combination (↑e * x * D w) * hc
   have hScaledValuationLe : v.1 ((e : Ω) * x * C.d w - j * w) * exp (1 - e : ℤ) ≤ exp (-(e : ℤ) - j) := by
     rw [← hValDx, ← map_mul, hgoal]

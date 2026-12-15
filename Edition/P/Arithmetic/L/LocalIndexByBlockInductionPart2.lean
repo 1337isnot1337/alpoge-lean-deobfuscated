@@ -48,25 +48,25 @@ theorem local_index_of_block_reduction : LocalIndexFormulaFromBlockReduction := 
     intro w B _ _
     simp [local_preimage_index_fin_zero, Matrix.det_isEmpty]
   | succ n ih =>
-    intro w B hDetAux4 hint
+    intro w B hBAux hint
     obtain ⟨U, V, d, B', hU', hV', heq, hB'⟩ := hE F n w B hint
     have hidx : localPreimageIndex w B = localPreimageIndex w (U * B * V) := by
       rw [(hU F _ w V (U * B) hV').2, (hU F _ w U B hU').1]
     have hDetMul : (U * B * V).det = U.det * B.det * V.det := by
       rw [Matrix.det_mul, Matrix.det_mul]
-    have hU3 : U.det ≠ 0 := fun h => by simpa [h] using hU'.2
+    have hUDetNe : U.det ≠ 0 := fun h => by simpa [h] using hU'.2
     have hV0 : V.det ≠ 0 := fun h => by simpa [h] using hV'.2
-    have hNonvanishing : d * B'.det = U.det * B.det * V.det := by
+    have hDetEq : d * B'.det = U.det * B.det * V.det := by
       rw [← det_scalar_block_diagonal, ← heq, hDetMul]
-    have hProdBound : d * B'.det ≠ 0 := by
-      rw [hNonvanishing]; exact mul_ne_zero (mul_ne_zero hU3 hDetAux4) hV0
-    have hd : d ≠ 0 := left_ne_zero_of_mul hProdBound
-    have hBPrimeNonneg : B'.det ≠ 0 := right_ne_zero_of_mul hProdBound
+    have hDetNe : d * B'.det ≠ 0 := by
+      rw [hDetEq]; exact mul_ne_zero (mul_ne_zero hUDetNe hBAux) hV0
+    have hd : d ≠ 0 := left_ne_zero_of_mul hDetNe
+    have hBPrimeDetNe : B'.det ≠ 0 := right_ne_zero_of_mul hDetNe
     have hint' : ∀ i k, w ((U * B * V) i k) ≤ 1 :=
       finite_place_mul_entry_le_one w (finite_place_mul_entry_le_one w hU'.1 hint) hV'.1
-    have hdAux : w d ≤ 1 := by
+    have hWdLe : w d ≤ 1 := by
       have := hint' 0 0
       rwa [heq] at this
-    have hDetEq3 : w B.det = w d * w B'.det := by
-      rw [← map_mul, hNonvanishing, map_mul, map_mul, hU'.2, hV'.2, one_mul, mul_one]
-    rw [hidx, heq, hB, Nat.cast_mul, hP F w d hd hdAux, ih w B' hBPrimeNonneg hB', hDetEq3, mul_inv]
+    have hWDetEq : w B.det = w d * w B'.det := by
+      rw [← map_mul, hDetEq, map_mul, map_mul, hU'.2, hV'.2, one_mul, mul_one]
+    rw [hidx, heq, hB, Nat.cast_mul, hP F w d hd hWdLe, ih w B' hBPrimeDetNe hB', hWDetEq, mul_inv]

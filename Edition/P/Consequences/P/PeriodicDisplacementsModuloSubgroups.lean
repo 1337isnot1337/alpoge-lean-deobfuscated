@@ -86,19 +86,18 @@ theorem arithmetic_action_inv_apply (τ : S.E ≃ₐ[S.k] S.E) (p : S.G.Rational
 theorem integral_iff_exists_normalized_coords (O : ValuationSubring S.E) (a : S.G.RationalPoint2 S.E) :
     S.Integral O a ↔ ∃ x, a.Has2 x ∧ ∃ o, S.ω.Λ o = ∅ ∧ x o ≠ 0 ∧ ∀ l, x l / x o ∈ O := by
   constructor
-  · rintro ⟨x, hx, hXIntegral, o, ho, hWitness⟩
-    have hxo : x o ≠ 0 := fun h => by simp [h] at hWitness
+  · rintro ⟨x, hx, hSupportSpec, o, ho, hValNeZero⟩
+    have hxo : x o ≠ 0 := fun h => by simp [h] at hValNeZero
     refine ⟨x, hx, o, ho, hxo, fun l => (O.valuation_le_one_iff _).1 ?_⟩
-    rw [map_div₀, hWitness, div_one]
-    exact (O.valuation_le_one_iff _).2 (hXIntegral l)
+    rw [map_div₀, hValNeZero, div_one]
+    exact (O.valuation_le_one_iff _).2 (hSupportSpec l)
   · rintro ⟨x, hx, o, ho, hxo, hr⟩
     refine ⟨(x o)⁻¹ • x, hx.smul (inv_ne_zero hxo), fun l => ?_, o, ho, ?_⟩
     · rw [Pi.smul_apply, smul_eq_mul, ← div_eq_inv_mul]; exact hr l
     · rw [Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hxo, map_one]
 
 theorem arithmeticAction_mem_stabilizer {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
-    (P : S.G.RationalPoint2 K) (Γ : Subgroup (S.E ≃ₐ[S.k] S.E)) (hΓ : ∀ τ ∈ Γ, ∀ p, p ∈ S.specialisations P ↔
-        S.act2 τ p ∈ S.specialisations P)
+    (P : S.G.RationalPoint2 K) (Γ : Subgroup (S.E ≃ₐ[S.k] S.E)) (hΓ : ∀ τ ∈ Γ, ∀ p, p ∈ S.specialisations P ↔ S.act2 τ p ∈ S.specialisations P)
     {τ : S.E ≃ₐ[S.k] S.E} (hτ : τ ∈ Γ) {b : S.G.RationalPoint2 S.E} (hb : b ∈ S.specialisationStabilizer P) :
     S.act2 τ b ∈ S.specialisationStabilizer P := by
   rw [S.mem_stabilizer_iff2] at hb ⊢
@@ -113,23 +112,23 @@ end torsionCosetAssembly
 
 open torsionCosetAssembly in
 theorem assemble_periodic_displacement_bounds : torsionCosetAssembly := by
-  intro hCE hSC hStandard hStandardAux2 hGE hRG hEval6 hDAux8 hcSpec2 S K _ _ _ _ P hSetup13 hgen Γ₀ hGammaZero3 hDense2 c hc c' hc'
+  intro hCE hSC hStandard hStandardAux2 hGE hRG primeFieldProjectiveFiltration hDAux hcSpec S K _ _ _ _ P hSetup hgen Γ₀ hGammaZero hDense c hc c' hc'
   classical
   obtain ⟨hclosed, -⟩ := hSC S K P hgen
-  obtain ⟨S₀, hSZero⟩ := hCE S (S.specialisationStabilizer P) hclosed
-  obtain ⟨n₀, hn₀, hSmulMem9⟩ := hSZero.exists_smul_mem_of_finiteIndex
-  obtain ⟨hSubgroupClosed, -, hSubgroupProp2, -⟩ := hSZero
-  obtain ⟨F₁, hF₁, hFieldSpec9, hStandardTransfer2⟩ := hStandard S K P
-  obtain ⟨F₂, hF₂, hFieldAux17⟩ := hDAux8 S K P hgen
+  obtain ⟨S₀, hClosedExt⟩ := hCE S (S.specialisationStabilizer P) hclosed
+  obtain ⟨n₀, hn₀, hSmulMem9⟩ := hClosedExt.exists_smul_mem_of_finiteIndex
+  obtain ⟨hFirstComp, -, hThirdComp, -⟩ := hClosedExt
+  obtain ⟨F₁, hF₁, hGenComp, hStandardTransfer2⟩ := hStandard S K P
+  obtain ⟨F₂, hF₂, hFieldAux17⟩ := hDAux S K P hgen
   haveI := hF₁; haveI := hF₂
-  obtain ⟨F, A, Φ, hF0SubF, hF, hA, hFactor13, hΦ, σ, hσ, hτ⟩ :=
-    hEval6 S K P hSetup13 hgen Γ₀ hGammaZero3 hDense2 (F₁ ⊔ F₂) inferInstance
-  have hFixOne : F.fixingSubgroup ≤ F₁.fixingSubgroup :=
+  obtain ⟨F, A, Φ, hF0SubF, hF, hA, hUnionSpec, hΦ, σ, hσ, hτ⟩ :=
+    primeFieldProjectiveFiltration S K P hSetup hgen Γ₀ hGammaZero hDense (F₁ ⊔ F₂) inferInstance
+  have hFixFirstLe : F.fixingSubgroup ≤ F₁.fixingSubgroup :=
     IntermediateField.fixingSubgroup_le (le_sup_left.trans hF0SubF)
-  have hFixTwo : F.fixingSubgroup ≤ F₂.fixingSubgroup :=
+  have hFixSecondLe : F.fixingSubgroup ≤ F₂.fixingSubgroup :=
     IntermediateField.fixingSubgroup_le (le_sup_right.trans hF0SubF)
-  have hMapLe2 : ∀ h ∈ S.specialisationStabilizer P, S.act2 σ h ∈ S.specialisationStabilizer P := fun h hh =>
-    arithmeticAction_mem_stabilizer S P F₁.fixingSubgroup hFieldSpec9 (hFixOne hσ) hh
+  have hStabImage : ∀ h ∈ S.specialisationStabilizer P, S.act2 σ h ∈ S.specialisationStabilizer P := fun h hh =>
+    arithmeticAction_mem_stabilizer S P F₁.fixingSubgroup hGenComp (hFixFirstLe hσ) hh
   have hPhiNeZero : Φ ≠ 0 := by
     rintro rfl
     obtain ⟨a, b, R, hR, h⟩ := hΦ 1 one_ne_zero
@@ -144,27 +143,26 @@ theorem assemble_periodic_displacement_bounds : torsionCosetAssembly := by
       have e : Polynomial.aeval (S.act2 σ) (Polynomial.X - Polynomial.C 1 : Polynomial ℤ) t = S.act2 σ t - t := by simp
       rw [map_mul, Module.End.mul_apply, e]
       exact ((hτ σ hσ).2 t (hBA ht)).2
-    obtain ⟨j, c₀, hj, hB'⟩ := hFieldAux17 σ (hFixTwo hσ) _ (mul_ne_zero hPhiNeZero (Polynomial.X_sub_C_ne_zero 1)) B hB hrel
+    obtain ⟨j, c₀, hj, hB'⟩ := hFieldAux17 σ (hFixSecondLe hσ) _ (mul_ne_zero hPhiNeZero (Polynomial.X_sub_C_ne_zero 1)) B hB hrel
     obtain ⟨t₀, ht₀⟩ := nonempty_of_density S hB'
     obtain ⟨N, hN, hPeriodicPower⟩ := S.exists_periodic_power σ t₀
     refine ⟨j * N, mul_ne_zero hj hN, _, fun t ht => ht.1, hB', fun t ht => ?_⟩
-    have hGMul : ∀ h ∈ S.specialisationStabilizer P, (S.act2 σ ^ j) h ∈ S.specialisationStabilizer P :=
-        fun h hh => pow_apply_mem_of_stable _ hMapLe2 j hh
+    have hStabPowImage : ∀ h ∈ S.specialisationStabilizer P, (S.act2 σ ^ j) h ∈ S.specialisationStabilizer P := fun h hh => pow_apply_mem_of_stable _ hStabImage j hh
     have hfix : ((S.act2 σ ^ j) ^ N) t₀ = t₀ := by
       rw [← pow_mul, mul_comm, pow_mul]
       exact pow_apply_of_fixed hPeriodicPower j
     rw [pow_mul]
-    exact pow_sub_mem_of_periodic_witness _ hGMul ht.2 ht₀.2 hfix
-  have hTorsion2 : ∀ t ∈ A, ∃ n : ℕ, n ≠ 0 ∧ ∀ τ ∈ F.fixingSubgroup, n • (S.act2 τ t - t) = 0 := by
+    exact pow_sub_mem_of_periodic_witness _ hStabPowImage ht.2 ht₀.2 hfix
+  have hTorsionBound : ∀ t ∈ A, ∃ n : ℕ, n ≠ 0 ∧ ∀ τ ∈ F.fixingSubgroup, n • (S.act2 τ t - t) = 0 := by
     intro t ht
-    obtain ⟨n, hn, hnt⟩ := hFactor13 t ht
+    obtain ⟨n, hn, hnt⟩ := hUnionSpec t ht
     refine ⟨n, hn, fun τ hτ' => ?_⟩
     rw [smul_sub, ← map_nsmul, (hτ τ hτ').1 _ hnt, sub_self]
   let ord : (S.E ≃ₐ[S.k] S.E) → S.G.RationalPoint2 S.E → ℕ := fun τ t =>
     addOrderOf (QuotientAddGroup.mk (s := S.specialisationStabilizer P) (S.act2 τ t - t))
   have hOrdBounded : ∀ t ∈ A, ∃ n : ℕ, ∀ τ ∈ F.fixingSubgroup, 0 < ord τ t ∧ ord τ t ≤ n := by
     intro t ht
-    obtain ⟨n, hn, h⟩ := hTorsion2 t ht
+    obtain ⟨n, hn, h⟩ := hTorsionBound t ht
     refine ⟨n, fun τ hτ' => ?_⟩
     have hz : n • (QuotientAddGroup.mk (s := S.specialisationStabilizer P) (S.act2 τ t - t)) = 0 := by
       rw [← QuotientAddGroup.mk_nsmul, h τ hτ', QuotientAddGroup.mk_zero]
@@ -174,78 +172,77 @@ theorem assemble_periodic_displacement_bounds : torsionCosetAssembly := by
     intro t ht
     obtain ⟨n, hn⟩ := hOrdBounded t ht
     let V : Set ℕ := {m | ∃ τ ∈ F.fixingSubgroup, ord τ t = m}
-    have hNonzero : V.Nonempty := ⟨_, 1, one_mem _, rfl⟩
+    have hNonemptyV : V.Nonempty := ⟨_, 1, one_mem _, rfl⟩
     have hbdd : BddAbove V := ⟨n, by rintro _ ⟨τ, hτ', rfl⟩; exact (hn τ hτ').2⟩
-    obtain ⟨τ, hτ', heq⟩ := Nat.sSup_mem hNonzero hbdd
-    exact ⟨τ, hτ', fun τ' hTauAux17 => heq ▸ le_csSup hbdd ⟨τ', hTauAux17, rfl⟩⟩
-  choose! evalMap4 hEvalFix2 hOrdLe3 using hmax
-  obtain ⟨M₁, hM₁, A₁, hAOneBound, hA₁, hPeriodicOne⟩ := hper A subset_rfl hA
-  let A' : Set (S.G.RationalPoint2 S.E) := (fun t => S.act2 (evalMap4 t) t) '' A₁
-  have hSubset21 : A' ⊆ A := by
+    obtain ⟨τ, hτ', heq⟩ := Nat.sSup_mem hNonemptyV hbdd
+    exact ⟨τ, hτ', fun τ' hTauMem => heq ▸ le_csSup hbdd ⟨τ', hTauMem, rfl⟩⟩
+  choose! orderIndex hEvalFix2 hOrdLe3 using hmax
+  obtain ⟨M₁, hM₁, A₁, hAOneSubset, hA₁, hPeriodicOne⟩ := hper A subset_rfl hA
+  let A' : Set (S.G.RationalPoint2 S.E) := (fun t => S.act2 (orderIndex t) t) '' A₁
+  have hSubset : A' ⊆ A := by
     rintro _ ⟨t, ht, rfl⟩
-    exact ((hτ _ (hEvalFix2 t (hAOneBound ht))).2 t (hAOneBound ht)).1
+    exact ((hτ _ (hEvalFix2 t (hAOneSubset ht))).2 t (hAOneSubset ht)).1
   have hA' : S.isDenseSpecialisationSet P A' :=
-    ⟨hSubset21.trans hA.1, hStandardTransfer2 A₁ A' hA₁.2 fun p hp => ⟨evalMap4 p, hFixOne (hEvalFix2 p (hAOneBound hp)), p, hp, rfl⟩⟩
-  obtain ⟨M₂, hM₂, A₂, hATwoSubset, hA₂, hPeriodicTwo⟩ := hper A' hSubset21 hA'
-  let A₃ : Set (S.G.RationalPoint2 S.E) := {t ∈ A₁ | S.act2 (evalMap4 t) t ∈ A₂}
-  have hAThree2 : S.isDenseSpecialisationSet P A₃ := by
-    refine ⟨fun t ht => hA.1 (hAOneBound ht.1), hStandardTransfer2 A₂ A₃ hA₂.2 fun p hp => ?_⟩
+    ⟨hSubset.trans hA.1, hStandardTransfer2 A₁ A' hA₁.2 fun p hp => ⟨orderIndex p, hFixFirstLe (hEvalFix2 p (hAOneSubset hp)), p, hp, rfl⟩⟩
+  obtain ⟨M₂, hM₂, A₂, hATwoSubset, hA₂, hPeriodicTwo⟩ := hper A' hSubset hA'
+  let A₃ : Set (S.G.RationalPoint2 S.E) := {t ∈ A₁ | S.act2 (orderIndex t) t ∈ A₂}
+  have hAThree : S.isDenseSpecialisationSet P A₃ := by
+    refine ⟨fun t ht => hA.1 (hAOneSubset ht.1), hStandardTransfer2 A₂ A₃ hA₂.2 fun p hp => ?_⟩
     obtain ⟨s, hs, rfl⟩ := hATwoSubset hp
-    refine ⟨(evalMap4 s)⁻¹, hFixOne (inv_mem (hEvalFix2 s (hAOneBound hs))), ?_⟩
+    refine ⟨(orderIndex s)⁻¹, hFixFirstLe (inv_mem (hEvalFix2 s (hAOneSubset hs))), ?_⟩
     rw [arithmetic_action_inv_apply]
     exact ⟨hs, hp⟩
   obtain ⟨a, b, R, hR, hab⟩ := hΦ (M₁ * M₂) (mul_ne_zero hM₁ hM₂)
-  have hEachNondegenerate : ∀ t ∈ A₃, R • (S.act2 (evalMap4 t) t - t) ∈ S.specialisationStabilizer P := by
+  have hRSmulMem : ∀ t ∈ A₃, R • (S.act2 (orderIndex t) t - t) ∈ S.specialisationStabilizer P := by
     intro t ht
-    have htA := hAOneBound ht.1
-    refine zsmul_mem_of_polynomial_bezout _ hMapLe2 hab ((hτ _ (hEvalFix2 t htA)).2 t htA).2 ?_
-    have h1 := pow_mul_sub_mem _ hMapLe2 (hPeriodicOne t ht.1) M₂
-    have h2 := pow_mul_sub_mem _ hMapLe2 (hPeriodicTwo _ ht.2) M₁
+    have htA := hAOneSubset ht.1
+    refine zsmul_mem_of_polynomial_bezout _ hStabImage hab ((hτ _ (hEvalFix2 t htA)).2 t htA).2 ?_
+    have h1 := pow_mul_sub_mem _ hStabImage (hPeriodicOne t ht.1) M₂
+    have h2 := pow_mul_sub_mem _ hStabImage (hPeriodicTwo _ ht.2) M₁
     rw [mul_comm M₂] at h2
     rw [map_sub]
     convert (S.specialisationStabilizer P).sub_mem h2 h1 using 1
     abel
-  have hFactor2 : ∀ t ∈ A₃, ∀ τ ∈ F.fixingSubgroup, R.natAbs.factorial • (S.act2 τ t - t) ∈ S.specialisationStabilizer P := by
+  have hFactorialSmulMem : ∀ t ∈ A₃, ∀ τ ∈ F.fixingSubgroup, R.natAbs.factorial • (S.act2 τ t - t) ∈ S.specialisationStabilizer P := by
     intro t ht τ hτ'
-    have htA := hAOneBound ht.1
-    have hdvd : ord (evalMap4 t) t ∣ R.natAbs := by
+    have htA := hAOneSubset ht.1
+    have hdvd : ord (orderIndex t) t ∣ R.natAbs := by
       refine Int.natCast_dvd.1 (addOrderOf_dvd_iff_zsmul_eq_zero.2 ?_)
       rw [← QuotientAddGroup.mk_zsmul, QuotientAddGroup.eq_zero_iff]
-      exact hEachNondegenerate t ht
+      exact hRSmulMem t ht
     have hle := (hOrdLe3 t htA τ hτ').trans (Nat.le_of_dvd (Int.natAbs_pos.2 hR) hdvd)
     obtain ⟨n, hn⟩ := hOrdBounded t htA
     have h := addOrderOf_dvd_iff_nsmul_eq_zero.1 (Nat.dvd_factorial (hn τ hτ').1 hle)
     rwa [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff] at h
   obtain ⟨T₃, hT₃⟩ := hGE S
-  obtain ⟨tFiltered, hPreserved⟩ := hSetup13
-  obtain ⟨g, hg⟩ := hGammaZero3
-  choose mem_family hBlockInv using fun γ : S.G.RationalPoint2 S.E => (importedLogForms.RationalPoint2.has_rep γ).has_open_chart
+  obtain ⟨tFiltered, hTFiltered⟩ := hSetup
+  obtain ⟨g, hg⟩ := hGammaZero
+  choose pivotIndex6 hBlockInv using fun γ : S.G.RationalPoint2 S.E => (importedLogForms.RationalPoint2.has_rep γ).has_open_chart
   let T : Finset S.E := T₃ ∪ tFiltered.image (algebraMap S.k S.E) ∪
-    g.biUnion fun γ => Finset.univ.image fun l => γ.1.rep l / γ.1.rep (mem_family γ)
+    g.biUnion fun γ => Finset.univ.image fun l => γ.1.rep l / γ.1.rep (pivotIndex6 γ)
   have hint : ∀ O : ValuationSubring S.E, (∀ t ∈ T, t ∈ O) → ∀ x : S.G.RationalPoint2 S.E,
       (∃ n : ℕ, n ≠ 0 ∧ n • x ∈ Γ₀) → ∀ m : ℕ, S.Integral O (m • x) := by
-    intro O hTMem9 x hx m
-    have hTThreeMem : ∀ t ∈ T₃, t ∈ O := fun t ht => hTMem9 t (Finset.mem_union_left _ (Finset.mem_union_left _ ht))
+    intro O hUnionSubset x hx m
+    have hTThreeSubset : ∀ t ∈ T₃, t ∈ O := fun t ht => hUnionSubset t (Finset.mem_union_left _ (Finset.mem_union_left _ ht))
     have hT₄ : ∀ t ∈ tFiltered, algebraMap S.k S.E t ∈ O := fun t ht =>
-      hTMem9 _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ht)))
-    have hRatioMem4 : ∀ γ ∈ g, ∀ l, γ.1.rep l / γ.1.rep (mem_family γ) ∈ O := fun γ hγ l =>
-      hTMem9 _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨γ, hγ, Finset.mem_image.2 ⟨l, Finset.mem_univ _, rfl⟩⟩))
-    obtain ⟨H, -, hH, -, -⟩ := hRG S O (hT₃ O hTThreeMem)
-    have hGenMem10 : ∀ γ ∈ (g : Set (S.G.RationalPoint2 S.E)), γ ∈ H := fun γ hγ =>
-      (hH γ).2 ((integral_iff_exists_normalized_coords S O γ).2 ⟨_, importedLogForms.RationalPoint2.has_rep γ,
-          mem_family γ, (hBlockInv γ).1, (hBlockInv γ).2, hRatioMem4 γ hγ⟩)
-    have hSubEq4 : Γ₀ ≤ H := by rw [← hg]; exact (AddSubgroup.closure_le H).2 hGenMem10
+      hUnionSubset _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ht)))
+    have hRatioMem : ∀ γ ∈ g, ∀ l, γ.1.rep l / γ.1.rep (pivotIndex6 γ) ∈ O := fun γ hγ l =>
+      hUnionSubset _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨γ, hγ, Finset.mem_image.2 ⟨l, Finset.mem_univ _, rfl⟩⟩))
+    obtain ⟨H, -, hH, -, -⟩ := hRG S O (hT₃ O hTThreeSubset)
+    have hGenMem : ∀ γ ∈ (g : Set (S.G.RationalPoint2 S.E)), γ ∈ H := fun γ hγ =>
+      (hH γ).2 ((integral_iff_exists_normalized_coords S O γ).2 ⟨_, importedLogForms.RationalPoint2.has_rep γ, pivotIndex6 γ, (hBlockInv γ).1, (hBlockInv γ).2, hRatioMem γ hγ⟩)
+    have hGammaLe : Γ₀ ≤ H := by rw [← hg]; exact (AddSubgroup.closure_le H).2 hGenMem
     obtain ⟨n, hn, hnx⟩ := hx
-    obtain ⟨y, hy, o, ho, hyo, hyr⟩ := (integral_iff_exists_normalized_coords S O _).1 ((hH _).1 (hSubEq4 hnx))
+    obtain ⟨y, hy, o, ho, hyo, hyr⟩ := (integral_iff_exists_normalized_coords S O _).1 ((hH _).1 (hGammaLe hnx))
     have hIntegral : S.Integral O x := (integral_iff_exists_normalized_coords S O x).2 ⟨_, importedLogForms.RationalPoint2.has_rep x,
-      hPreserved S.E O hT₄ n x _ y hn (importedLogForms.RationalPoint2.has_rep x) hy ⟨o, ho, hyo, hyr⟩⟩
+      hTFiltered S.E O hT₄ n x _ y hn (importedLogForms.RationalPoint2.has_rep x) hy ⟨o, ho, hyo, hyr⟩⟩
     exact (hH _).1 (H.nsmul_mem ((hH x).2 hIntegral) m)
   have hR' : n₀ * R.natAbs.factorial ≠ 0 := mul_ne_zero hn₀ (Nat.factorial_ne_zero _)
-  have hTarget5 : S.UsesStepsOf P P := by
-    refine hcSpec2 _ hR' S K P hgen S₀ hSubgroupClosed hSubgroupProp2 F hF T A₃ hAThree2 fun x hx => ⟨fun τ hτ' => ?_, fun O hO =>
-      hint O hO x (hFactor13 x (hAOneBound hx.1)) _⟩
+  have hPP : S.UsesStepsOf P P := by
+    refine hcSpec _ hR' S K P hgen S₀ hFirstComp hThirdComp F hF T A₃ hAThree fun x hx => ⟨fun τ hτ' => ?_, fun O hO =>
+      hint O hO x (hUnionSpec x (hAOneSubset hx.1)) _⟩
     rw [map_nsmul, ← smul_sub, mul_smul]
-    exact hSmulMem9 _ (hFactor2 x hx τ hτ')
-  exact hStandardAux2 S K K P P hgen hTarget5 c hc c' hc'
+    exact hSmulMem9 _ (hFactorialSmulMem x hx τ hτ')
+  exact hStandardAux2 S K K P P hgen hPP c hc c' hc'
 
 end ArithmeticResults.LogCotangent2

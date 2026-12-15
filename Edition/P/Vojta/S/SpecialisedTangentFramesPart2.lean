@@ -126,14 +126,14 @@ theorem sum_mem_and_val_sum7 {ι : Type} (s : Finset ι) (f : ι → K) (hf : �
 
 theorem aeval_mem_and_val_aeval26 {ι : Type} (w : ι → K) (hw : ∀ i, w i ∈ z.A) (P : MvPolynomial ι ℤ) :
     aeval w P ∈ z.A ∧ z.val (aeval w P) = aeval (fun i => z.val (w i)) P := by
-  let wLift2 : ι → z.A := fun i => ⟨w i, hw i⟩
-  have hs : aeval w P = ((aeval wLift2 P : z.A) : K) := by
+  let liftedArgs : ι → z.A := fun i => ⟨w i, hw i⟩
+  have hs : aeval w P = ((aeval liftedArgs P : z.A) : K) := by
     rw [← z.A.subtype_apply, ← RingHom.toIntAlgHom_apply, comp_aeval_apply]
     rfl
   have hm : aeval w P ∈ z.A := by rw [hs]; exact SetLike.coe_mem _
   refine ⟨hm, ?_⟩
   rw [val_eq_phi_of_mem13 z hm]
-  have : (⟨aeval w P, hm⟩ : z.A) = aeval wLift2 P := Subtype.ext hs
+  have : (⟨aeval w P, hm⟩ : z.A) = aeval liftedArgs P := Subtype.ext hs
   rw [this, ← RingHom.toIntAlgHom_apply, comp_aeval_apply]
   congr 2
   funext i
@@ -141,18 +141,18 @@ theorem aeval_mem_and_val_aeval26 {ι : Type} (w : ι → K) (hw : ∀ i, w i �
 
 theorem det_mem_and_val_det7 {ι : Type} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K) (hM : ∀ i j, M i j ∈ z.A) :
     M.det ∈ z.A ∧ z.val M.det = (Matrix.of fun i j => z.val (M i j)).det := by
-  let MeasureStatement : Matrix ι ι z.A := Matrix.of fun i j => ⟨M i j, hM i j⟩
-  have hs : M.det = ((MeasureStatement.det : z.A) : K) := by
+  let liftedMatrix : Matrix ι ι z.A := Matrix.of fun i j => ⟨M i j, hM i j⟩
+  have hs : M.det = ((liftedMatrix.det : z.A) : K) := by
     rw [← z.A.subtype_apply, RingHom.map_det]
     rfl
   have hm : M.det ∈ z.A := by rw [hs]; exact SetLike.coe_mem _
   refine ⟨hm, ?_⟩
   rw [val_eq_phi_of_mem13 z hm]
-  have : (⟨M.det, hm⟩ : z.A) = MeasureStatement.det := Subtype.ext hs
+  have : (⟨M.det, hm⟩ : z.A) = liftedMatrix.det := Subtype.ext hs
   rw [this, RingHom.map_det]
   congr 1
   ext i j
-  simp [MeasureStatement, val_eq_phi_of_mem13 z (hM i j)]
+  simp [liftedMatrix, val_eq_phi_of_mem13 z (hM i j)]
 
 theorem val_inv_properties {y : K} (hy : y ∈ z.A) (hy' : y⁻¹ ∈ z.A) (h0 : y ≠ 0) :
     z.val y ≠ 0 ∧ z.val y⁻¹ = (z.val y)⁻¹ := by

@@ -21,17 +21,17 @@ theorem exists_alg_of_size_of_transcendence_basis2 {K : Type} [Field K] [CharZer
     (ht : IsTranscendenceBasis ℚ t) (y : K) : ∃ g, AlgOfSize2 g t y := by
   have hQ : ¬ AlgebraicIndependent ℚ fun o : Option (Fin n) => o.elim y t := by
     rw [AlgebraicIndependent.option_iff]
-    rintro ⟨-, hStepError⟩
-    exact hStepError (ht.isAlgebraic.isAlgebraic _)
-  have hDataZ : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim y t := by
+    rintro ⟨-, hNotAlgebraic⟩
+    exact hNotAlgebraic (ht.isAlgebraic.isAlgebraic _)
+  have hNotIndependent : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim y t := by
     intro h
     have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
     exact hQ (h.extendScalars ℚ)
-  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hDataZ
-  push Not at hDataZ
-  obtain ⟨H, hH, hHNonneg⟩ := hDataZ
+  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hNotIndependent
+  push Not at hNotIndependent
+  obtain ⟨H, hH, hHAux⟩ := hNotIndependent
   obtain ⟨g, hg⟩ := EffectiveHeights.LogFormBoundedPresentation.exists_bounded3 H
-  exact ⟨g, H, hHNonneg, hg, hH⟩
+  exact ⟨g, H, hHAux, hg, hH⟩
 
 end TranscendenceBasisAlgSize
 

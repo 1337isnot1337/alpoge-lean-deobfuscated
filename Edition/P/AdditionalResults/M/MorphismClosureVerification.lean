@@ -54,8 +54,8 @@ theorem context_morphism_properties : MorphismClosure := by
   · simp only [mixRows_two_mul2, mixRows_two_mul_add_one, Nat.unpair_pair]
     exact Eq.congr (inj.extend_apply z.2 0 ()).symm (inj.extend_apply z.1.1.2 0 z.1.2).symm
   · obtain ⟨v, hPrimrec, hWitness⟩ := h.2.2
-    obtain ⟨-, ⟨g, hComputable13, hg⟩, w, scale2, hw⟩ := h'
-    exact ⟨fun k n => w k (v (g k) n), (scale2.comp fst (hPrimrec.comp (hComputable13.comp fst) snd)).to₂, fun b => (hWitness _).trans (congrArg₂ (fun s k => s ∘ v k) (hw b) (hg b))⟩
+    obtain ⟨-, ⟨g, hComputable13, hg⟩, w, hwComp, hw⟩ := h'
+    exact ⟨fun k n => w k (v (g k) n), (hwComp.comp fst (hPrimrec.comp (hComputable13.comp fst) snd)).to₂, fun b => (hWitness _).trans (congrArg₂ (fun s k => s ∘ v k) (hw b) (hg b))⟩
   · obtain ⟨g, hComputable13, hg⟩ := h.2.1
     obtain ⟨f, pf, hf⟩ := p
     exact ⟨fun n => (g n).pair (f n), Primrec₂.natPair.comp hComputable13 pf, fun b => congrArg₂ Nat.pair (hg b) (hf b)⟩

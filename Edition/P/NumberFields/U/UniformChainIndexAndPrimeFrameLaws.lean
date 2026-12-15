@@ -18,16 +18,16 @@ section
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ)
   (τ : ι → ℝ≥0)
 structure LayeredChainIndexLaws : Prop where
-  mem_ker_of_span : ∀ l, 1 ≤ scaledCeiling K τ l ∧ scaledCeiling K τ l ≤ K.Q ^ 13 + 1 ∧ τ l * (K.Q : ℝ) ^ 13 + 1 ≤ scaledCeiling K τ l ∧
+  tagBounds : ∀ l, 1 ≤ scaledCeiling K τ l ∧ scaledCeiling K τ l ≤ K.Q ^ 13 + 1 ∧ τ l * (K.Q : ℝ) ^ 13 + 1 ≤ scaledCeiling K τ l ∧
       scaledCeiling K τ l ≤ τ l * (K.Q : ℝ) ^ 13 + 2
-  chainIndex_injective_on_le : ∀ β β' i i', i ≤ K.Q ^ 13 + 1 → i' ≤ K.Q ^ 13 + 1 → chainIndex K dep β i = chainIndex K dep β' i' →
+  chainIndex_inj : ∀ β β' i i', i ≤ K.Q ^ 13 + 1 → i' ≤ K.Q ^ 13 + 1 → chainIndex K dep β i = chainIndex K dep β' i' →
       β = β' ∧ i = i'
   hChainNeInr : ∀ β β' i, chainIndex K dep β i ≠ .inr (β', true)
   hChainSucc : ∀ x : ChainLayerIndex K dep, chainIndex K dep x.1 ((x.2 : ℕ) + 1) = .inl x
-  budgetChainIndex : ∀ β i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.zInW + i * K.L
-  actionChainIndex : ∀ β i j, i ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) → action2 K dep τ (chainIndex K dep β i, j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i j
+  hLevelStep3 : ∀ β i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.offset26 + i * K.L
+  chainWeight_eq_scaled : ∀ β i j, i ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) → action2 K dep τ (chainIndex K dep β i, j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i j
   hTauSlot : ∀ β j, initialWeight2 K dep τ (base_proof K dep τ (β, false), j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (scaledCeiling K τ (G.SignedDigitExpansion.slot β)) j
-  compat7 : ∀ (β : SignedDigitExpansion dep) i, InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i)
+  scaledWeight_interlacing : ∀ (β : SignedDigitExpansion dep) i, InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i)
   kind : (∀ β i, IndexIntegrality.int (chainIndex K dep β i) = false) ∧ ∀ α, IndexIntegrality.int (base_proof K dep τ α) = IndexIntegrality.int α
   injective8 : Function.Injective (base_proof K dep τ)
   weightSpec3 : ∀ ω, (∀ α j, extendedEndpointWeight K dep τ ω (base_proof K dep τ α, j) = exceptionRateNNReal K dep τ ω (α, j)) ∧
@@ -40,8 +40,8 @@ structure LayeredChainIndexLaws : Prop where
 structure ShearOperatorLaws : Prop where
   mapComm2 : ∀ z v, zShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
       pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id)
-  map_inl2 : ∀ y v x c, baseLayerShear K dep y v (.inl x, c) = v (.inl x, c)
-  compBaseMap : ∀ u y v, hSumEstimate4 (chainPowerSum K dep τ u) (baseLayerShear K dep y v) ∘ Prod.map (base_proof K dep τ) id =
+  hShearInl3 : ∀ y v x c, baseLayerShear K dep y v (.inl x, c) = v (.inl x, c)
+  hShearCompose : ∀ u y v, hSumEstimate4 (chainPowerSum K dep τ u) (baseLayerShear K dep y v) ∘ Prod.map (base_proof K dep τ) id =
     pairedCoordinateShear K dep (fun l I => y l I * u ^ scaledCeiling K τ l)
             (hSumEstimate4 (chainPowerSum K dep τ u) v ∘ Prod.map (base_proof K dep τ) id)
   integralCoeffs : ∀ u β, ∃ f : (ChainLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
@@ -50,10 +50,10 @@ structure WeightedBoundEstimates2 : Prop where
   top_and_neg_decomposition : weightDist K.S (initialWeight2 K dep τ) (action2 K dep τ) ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
   all : K.L * weightDist K.S (initialWeight2 K dep τ) 0 ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J / 2
   hExceptionBound2 : ∀ ω, weightDist K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam
-  restrictedWeightEstimate : ∀ ω : ι → ℝ≥0, (∀ l, ω l = τ l ∨ ω l = 0) →
+  hWeightLe23 : ∀ ω : ι → ℝ≥0, (∀ l, ω l = τ l ∨ ω l = 0) →
     weightDist K.S (exceptionRateNNReal K dep τ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) ≤
         7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
-  digitWeightEstimate : ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0), (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
+  weightBound11 : ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0), (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
     weightDist K.S ((N : ℝ≥0) • G.wt dep s t) 0 ≤ N * (9 / 10 * K.Q * K.lam) ∧ ∑ x,
         (G.wt (n := n) dep s t x : ℝ) ≤ 2 * K.Q
 end
@@ -84,9 +84,9 @@ def divisorPowersControlledAt {A : LocalExpansionData} {n : ℕ} (K : ValueConte
       logNormAwayFrom q (u ^ G)
 def PrimeSelectionExists : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
-  K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : ReductionData4 K dep τ) (nonneg_of_cut_nonneg_min_transitive : List (ι → ℝ≥0)) (M : A.CoordPolynomial), nonneg_of_cut_nonneg_min_transitive.length ≤
+  K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : ReductionData4 K dep τ) (weightList2 : List (ι → ℝ≥0)) (M : A.CoordPolynomial), weightList2.length ≤
       K.Q → M ≠ 0 →
-  logNorm2 M ≤ K.Q * K.J → ∃ (q : Nat.Primes) (m : ℕ), Good R q m ∧ divisorPowersControlledAt K q M ∧ ∀ ω ∈ nonneg_of_cut_nonneg_min_transitive,
+  logNorm2 M ≤ K.Q * K.J → ∃ (q : Nat.Primes) (m : ℕ), Good R q m ∧ divisorPowersControlledAt K q M ∧ ∀ ω ∈ weightList2,
       R.DefectVanishesOn q ω
 def LayeredContractionConclusion : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
@@ -151,8 +151,8 @@ def exponentBoundsAndShearRenamings : Prop := ∀ {A : LocalExpansionData} {n : 
             IsAdapted (renameFamily2 (mv z) R.F) (map_mem2 (pairedCoordinateShear K dep z) R.F) K.π
 def primeFrameExistenceAvoidingDivisors : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
-  K.Std → RectangleRepresentation K dep τ → ∀ (nonneg_of_cut_nonneg_min_transitive : List (ι → ℝ≥0)) (M : A.CoordPolynomial), nonneg_of_cut_nonneg_min_transitive.length ≤ K.Q → M ≠ 0 →
+  K.Std → RectangleRepresentation K dep τ → ∀ (weightList2 : List (ι → ℝ≥0)) (M : A.CoordPolynomial), weightList2.length ≤ K.Q → M ≠ 0 →
   logNorm2 M ≤ K.Q * K.J →
-  ∃ a : LocalGeodesicModel K dep τ, divisorPowersControlledAt K a.q M ∧ ∀ ω ∈ nonneg_of_cut_nonneg_min_transitive, (∀ l, ω l = τ l ∨ ω l = 0) → a.HasAlmostFixedWeightedPoint ω
+  ∃ a : LocalGeodesicModel K dep τ, divisorPowersControlledAt K a.q M ∧ ∀ ω ∈ weightList2, (∀ l, ω l = τ l ∨ ω l = 0) → a.HasAlmostFixedWeightedPoint ω
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

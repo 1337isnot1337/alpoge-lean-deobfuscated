@@ -81,13 +81,13 @@ end SmallCombinationOrRowTransformReduction
 
 open SmallCombinationOrRowTransformReduction in
 theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduction := by
-  intro slot_optional_label_card_le short exists_slot_bound hWeighted3 ι κ _ _ _ x V ε hx hV hε
+  intro hLabelCard short exists_slot_bound hShortAux ι κ _ _ _ x V ε hx hV hε
   classical
-  obtain ⟨⟨M, hMiFinite, hM⟩, -⟩ := exists_slot_bound ι x hx
-  have hLabelBound : ∀ w (z : ℚ), stages2.stageFactor w z = placeNorm w z := slot_optional_label_card_le.1
-  choose I hI hDiscFactor using fun q : Nat.Primes => hWeighted3 ℚ ι κ (stages2.stageFactor (some q)) (fun _ => (1 : ℚ))
+  obtain ⟨⟨M, hMPos, hM⟩, -⟩ := exists_slot_bound ι x hx
+  have hPlaceNorm : ∀ w (z : ℚ), stages2.stageFactor w z = placeNorm w z := hLabelCard.1
+  choose I hI hDiscFactor using fun q : Nat.Primes => hShortAux ℚ ι κ (stages2.stageFactor (some q)) (fun _ => (1 : ℚ))
     (V * M (some q)) (fun _ => one_ne_zero) (row_indep_mul_of_det_ne_zero hV (hM (some q)).1)
-  obtain ⟨I₀, hI₀, hI0Spec⟩ := hWeighted3 ℚ ι κ (stages2.stageFactor none) x V hx hV
+  obtain ⟨I₀, hI₀, hI0Spec⟩ := hShortAux ℚ ι κ (stages2.stageFactor none) x V hx hV
   set L : Nat.Primes → Matrix κ κ ℚ := fun q => ratioMinorMatrix (fun _ => (1 : ℚ)) (V * M (some q)) (I q) with hL
   set L₀ := ratioMinorMatrix x V I₀ with hLogEstimate
   have hball : ∀ (q : Nat.Primes) (c : κ → ℚ), WittCoeffFiltrationBound2 (some q) 1 x (c ᵥ* V) ↔ ∀ b, padicNorm q ((c ᵥ* L q) b) ≤ 1 := by
@@ -102,9 +102,9 @@ theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduct
       rw [← div_one ((c ᵥ* (V * M (some q))) l), log_deriv_ratio_reconstruction _ _ _ (hI q)]
       refine padic_norm_sum_mul_le_one q _ _ h fun b => ?_
       have := hDiscFactor q b l
-      rwa [hLabelBound, placeNorm_prime_le_one_iff] at this
+      rwa [hPlaceNorm, placeNorm_prime_le_one_iff] at this
   have hfin : (Set.range fun q => (L q)ᵀ).Finite :=
-    ((hMiFinite.prod (Set.finite_univ (α := κ → ι))).image
+    ((hMPos.prod (Set.finite_univ (α := κ → ι))).image
       fun p => (ratioMinorMatrix (fun _ => (1 : ℚ)) (V * p.1) p.2)ᵀ).subset (by
         rintro _ ⟨q, rfl⟩
         exact ⟨(M (some q), I q), ⟨⟨some q, rfl⟩, trivial⟩, rfl⟩)
@@ -135,7 +135,7 @@ theorem support_dichotomy_from_gap_bounds : SmallCombinationOrRowTransformReduct
         rw [← transpose_mul_entry_eq_vecMul]; exact preliminary_input_proof k b
       have hT : ∀ k, |(((L₀⁻¹ * V) k l / x l : ℚ) : ℝ)| ≤ 1 := fun k => by
         have := hI0Spec k l
-        rwa [hLabelBound, placeNorm_none_eq_abs] at this
+        rwa [hPlaceNorm, placeNorm_none_eq_abs] at this
       refine (abs_sum_mul_le_card_mul2 _ _ (by positivity) hc' hT).trans ?_
       have h12 : (12 : ℝ) ^ card κ = 2 ^ card κ * (3 ^ card κ * 2 ^ card κ) := by
         rw [← mul_pow, ← mul_pow]; norm_num

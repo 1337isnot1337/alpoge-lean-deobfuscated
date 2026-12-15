@@ -84,14 +84,14 @@ lemma exists_lift_of_compatible {U : X.Opens} (hη : genericPoint X ∈ U) (f : 
       X.isBasis_affineOpens.exists_subset_of_mem_open x.2 U.isOpen
     exact ⟨A, hA, hxA, hAU⟩
   choose V extended_coordinate_height_bounds hxV hVU using hV
-  have hEtaVBound : ∀ x, genericPoint X ∈ V x := fun x => genericPoint_mem_of_mem_open (hxV x)
-  have ha : ∀ x, ∃ a : Γ(X, V x), X.presheaf.germ (V x) _ (hEtaVBound x) a = f := fun x =>
-    exists_section_of_mem_localRings (extended_coordinate_height_bounds x) (hEtaVBound x) f (fun z hz => hf z (hVU x hz))
+  have hGenericMem : ∀ x, genericPoint X ∈ V x := fun x => genericPoint_mem_of_mem_open (hxV x)
+  have ha : ∀ x, ∃ a : Γ(X, V x), X.presheaf.germ (V x) _ (hGenericMem x) a = f := fun x =>
+    exists_section_of_mem_localRings (extended_coordinate_height_bounds x) (hGenericMem x) f (fun z hz => hf z (hVU x hz))
   choose a ha using ha
   have hcover : U ≤ iSup V := fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxV _⟩
   have compat : TopCat.Presheaf.IsCompatible X.sheaf.1 V a := by
     intro i j
-    have hij : genericPoint X ∈ V i ⊓ V j := Opens.mem_inf.2 ⟨hEtaVBound i, hEtaVBound j⟩
+    have hij : genericPoint X ∈ V i ⊓ V j := Opens.mem_inf.2 ⟨hGenericMem i, hGenericMem j⟩
     apply germ_injective_of_isIntegral X (genericPoint X) hij
     exact ((X.presheaf.germ_res_apply _ _ hij (a i)).trans (ha i)).trans
       ((X.presheaf.germ_res_apply _ _ hij (a j)).trans (ha j)).symm
@@ -99,8 +99,8 @@ lemma exists_lift_of_compatible {U : X.Opens} (hη : genericPoint X ∈ U) (f : 
     compat
   let x₀ : U := ⟨_, hη⟩
   refine ⟨hη, s, ?_⟩
-  exact (X.presheaf.germ_res_apply (homOfLE (hVU x₀)) _ (hEtaVBound x₀) s).symm.trans
-    ((congrArg (fun z => X.presheaf.germ (V x₀) _ (hEtaVBound x₀) z) (hs x₀)).trans (ha x₀))
+  exact (X.presheaf.germ_res_apply (homOfLE (hVU x₀)) _ (hGenericMem x₀) s).symm.trans
+    ((congrArg (fun z => X.presheaf.germ (V x₀) _ (hGenericMem x₀) z) (hs x₀)).trans (ha x₀))
 
 lemma exists_regular_denominator {U : X.Opens} (hU : IsAffineOpen U) (hη : genericPoint X ∈ U) (x : X)
     (hx : x ∈ U) (f : X.functionField) (hf : f ∈ localRing2 x) :
@@ -121,12 +121,12 @@ lemma exists_dominated_localRing {U : X.Opens} (hU : IsAffineOpen U) (hη : gene
   let φ : Γ(X, U) →+* W :=
     (X.presheaf.germ U _ hη).hom.codRestrict W (fun a => hW ⟨hη, a, rfl⟩)
   let y : PrimeSpectrum Γ(X, U) := ⟨(IsLocalRing.maximalIdeal W).comap φ, inferInstance⟩
-  have hWitness : ∀ a : Γ(X, U), a ∈ y.asIdeal ↔ W.valuation (X.presheaf.germ U _ hη a) < 1 :=
+  have hMemIdealIff : ∀ a : Γ(X, U), a ∈ y.asIdeal ↔ W.valuation (X.presheaf.germ U _ hη a) < 1 :=
     fun a => W.valuation_lt_one_iff (φ a)
   have hle : ∀ a : Γ(X, U), W.valuation (X.presheaf.germ U _ hη a) ≤ 1 :=
     fun a => (W.valuation_le_one_iff _).2 (hW ⟨hη, a, rfl⟩)
   have hv1 : ∀ s : Γ(X, U), s ∉ y.asIdeal → W.valuation (X.presheaf.germ U _ hη s) = 1 :=
-    fun s hs => le_antisymm (hle s) (not_lt.1 (fun h => hs ((hWitness s).2 h)))
+    fun s hs => le_antisymm (hle s) (not_lt.1 (fun h => hs ((hMemIdealIff s).2 h)))
   refine ⟨hU.fromSpec y, fromSpec_mem hU y, ?_, ?_⟩
   · intro g hg
     obtain ⟨a, s, hs, rfl⟩ := (mem_localRing_iff_exists_fraction hU hη y (fromSpec_mem hU y) g).1 hg
@@ -137,7 +137,7 @@ lemma exists_dominated_localRing {U : X.Opens} (hU : IsAffineOpen U) (hη : gene
     obtain ⟨a, s, hs, rfl⟩ := (mem_localRing_iff_exists_fraction hU hη y (fromSpec_mem hU y) g).1 hg
     rw [map_mul, map_inv₀, hv1 s hs, inv_one, mul_one] at h1
     refine (mem_localRing_iff_exists_fraction hU hη y (fromSpec_mem hU y) _).2 ⟨s, a, fun ha => ?_, ?_⟩
-    · exact absurd h1 ((hWitness a).1 ha).ne
+    · exact absurd h1 ((hMemIdealIff a).1 ha).ne
     · rw [mul_inv, inv_inv, mul_comm]
 
 lemma constant_mem_regularFunctions {R : Type} [CommRing R] (t : X ⟶ Spec (.of R)) {U : X.Opens}

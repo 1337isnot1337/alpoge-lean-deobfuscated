@@ -96,10 +96,10 @@ theorem bounded_division_monomial (hP : P.coeff (Finsupp.single 0 P.totalDegree)
       rw [Finsupp.single_le_iff]
       omega
     have hmm : m' + Finsupp.single 0 d = m := tsub_add_cancel_of_le hle
-    have hdeg : m'.degree + d = m.degree := by rw [← hmm, map_add, Finsupp.degree_single]
-    have hmPrime : m' 0 = m 0 - d := by simp [hm']
+    have hDegreeAdd : m'.degree + d = m.degree := by rw [← hmm, map_add, Finsupp.degree_single]
+    have hMZero : m' 0 = m 0 - d := by simp [hm']
     set P' := P - monomial (Finsupp.single 0 d) c with hP'
-    have hPPrimeDegree : P'.totalDegree ≤ d :=
+    have hTotalDegLe : P'.totalDegree ≤ d :=
       (totalDegree_sub _ _).trans (max_le le_rfl ((total_degree_monomial_le _ _).trans (by simp)))
     have hT : monomial m a - P * monomial m' (c⁻¹ * a) = -(P' * monomial m' (c⁻¹ * a)) := by
       have hsplit : P = P' + monomial (Finsupp.single 0 d) c := by rw [hP']; ring
@@ -109,13 +109,13 @@ theorem bounded_division_monomial (hP : P.coeff (Finsupp.single 0 P.totalDegree)
     have hMonomialReduction : HasBoundedDivision P D (monomial m a - P * monomial m' (c⁻¹ * a)) := by
       rw [hT]
       refine HasBoundedDivision.of_support_monomials fun e he => ?_
-      have heBound2 : e ∈ (P' * monomial m' (c⁻¹ * a)).support := by simpa using he
-      obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.1 (support_mul _ _ heBound2)
+      have heSupport : e ∈ (P' * monomial m' (c⁻¹ * a)).support := by simpa using he
+      obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.1 (support_mul _ _ heSupport)
       rw [Finset.mem_singleton.1 (support_monomial_subset hy)]
       have hx0 : x 0 < d := exponent_lt_of_sub_leading_monomial hx
-      have hxd : x.degree ≤ d := (degree_le_total_degree_of_mem_support2 hx).trans hPPrimeDegree
+      have hxd : x.degree ≤ d := (degree_le_total_degree_of_mem_support2 hx).trans hTotalDegLe
       refine ih _ _ ?_ ?_
-      · rw [Finsupp.add_apply, hmPrime]
+      · rw [Finsupp.add_apply, hMZero]
         omega
       · rw [map_add]
         omega

@@ -52,22 +52,22 @@ lemma valuation_mul_le_one {v : Valuation F ℝ≥0} {a b : F} (ha : v a ≤ 1) 
   rw [map_mul]
   exact mul_le_one' ha hb
 
-lemma valuation_root_le_one_of_unit_coeff {v : Valuation F ℝ≥0} (q : F[X]) (d : ℕ) (hdeg : q.natDegree ≤ d)
+lemma valuation_root_le_one_of_unit_coeff {v : Valuation F ℝ≥0} (q : F[X]) (d : ℕ) (hDegLe104 : q.natDegree ≤ d)
     (hc : ∀ i, v (q.coeff i) ≤ 1) (hd : v (q.coeff d) = 1) {z : F} (hz : q.eval z = 0) :
     v z ≤ 1 := by
   by_contra hlt
   push Not at hlt
   have hpos : v z ^ d ≠ 0 := pow_ne_zero _ (ne_of_gt (lt_trans zero_lt_one hlt))
-  rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg), Finset.sum_range_succ] at hz
+  rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hDegLe104), Finset.sum_range_succ] at hz
   have htop : v (q.coeff d * z ^ d) = v z ^ d := by rw [map_mul, hd, one_mul, map_pow]
-  have hRest : v (∑ i ∈ Finset.range d, q.coeff i * z ^ i) < v (q.coeff d * z ^ d) := by
+  have hLowerLt : v (∑ i ∈ Finset.range d, q.coeff i * z ^ i) < v (q.coeff d * z ^ d) := by
     rw [htop]
     refine Valuation.map_sum_lt v hpos fun i hi => ?_
     rw [map_mul, map_pow]
     calc v (q.coeff i) * v z ^ i ≤ 1 * v z ^ i := mul_le_mul_of_nonneg_right (hc i) zero_le
       _ = v z ^ i := one_mul _
       _ < v z ^ d := pow_lt_pow_right₀ hlt (Finset.mem_range.mp hi)
-  have := Valuation.map_add_eq_of_lt_right v hRest
+  have := Valuation.map_add_eq_of_lt_right v hLowerLt
   rw [hz, map_zero, htop] at this
   exact hpos this.symm
 
@@ -87,13 +87,13 @@ lemma valuation_monic_quadratic_root_le_one {v : Valuation F ℝ≥0} {z b c : F
     exact lt_mul_of_one_lt_right (lt_trans zero_lt_one hlt) hlt
   exact absurd (h2 ▸ h1) (not_le.mpr h3)
 
-def pp {R : Type*} [CommRing R] (a1 A2 hHost hFamily7 : R) : R :=
-  (a1 ^ 2 + 4 * A2) ^ 2 * a1 * hFamily7 - (a1 ^ 2 + 4 * A2) ^ 2 * A2 * hHost
-    - 8 * a1 * (2 * hFamily7 + a1 * hHost) ^ 2 - 27 * hHost ^ 3
-    + 9 * (a1 ^ 2 + 4 * A2) * (2 * hFamily7 + a1 * hHost) * hHost
+def pp {R : Type*} [CommRing R] (a1 A2 linCoeff4 constTerm : R) : R :=
+  (a1 ^ 2 + 4 * A2) ^ 2 * a1 * constTerm - (a1 ^ 2 + 4 * A2) ^ 2 * A2 * linCoeff4
+    - 8 * a1 * (2 * constTerm + a1 * linCoeff4) ^ 2 - 27 * linCoeff4 ^ 3
+    + 9 * (a1 ^ 2 + 4 * A2) * (2 * constTerm + a1 * linCoeff4) * linCoeff4
 
-def discriminantSecondFactor {R : Type*} [CommRing R] (a1 A2 hHost hFamily7 : R) : R :=
-  (a1 ^ 2 + 4 * A2) ^ 2 * hFamily7 - 16 * (2 * hFamily7 + a1 * hHost) ^ 2
+def discriminantSecondFactor {R : Type*} [CommRing R] (a1 A2 linCoeff4 constTerm : R) : R :=
+  (a1 ^ 2 + 4 * A2) ^ 2 * constTerm - 16 * (2 * constTerm + a1 * linCoeff4) ^ 2
 
 lemma discriminant_derivative_identity {R : Type*} [CommRing R] (W : WeierstrassCurve R) (x y : R)
     (h : y ^ 2 + W.a₁ * x * y + W.a₃ * y = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) :
@@ -197,88 +197,88 @@ theorem torsion_integrality_and_reduction : TorsionSeparationReduction2 := by
       ring
   have heq := (WeierstrassCurve.Affine.equation_iff x y).mp h.1
   have heq' := (WeierstrassCurve.Affine.equation_iff x' y').mp h'.1
-  have hUpper : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 ∧
+  have hValSmall : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 ∧
       v (3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
         - (W.baseChange F).a₁ * y) < 1 := by
-    have hValLt5 : v (x - x') < 1 := by rwa [Valuation.map_sub_swap]
+    have hValSub : v (x - x') < 1 := by rwa [Valuation.map_sub_swap]
     by_cases hX : x = x'
-    · have hyNeZero : y ≠ y' := fun e => hNonzero ⟨hX.symm, e.symm⟩
+    · have hyNe : y ≠ y' := fun e => hNonzero ⟨hX.symm, e.symm⟩
       have hNegY2 : y = (W.baseChange F).toAffine.negY x' y' :=
-        (WeierstrassCurve.Affine.Y_eq_of_X_eq h.1 h'.1 hX).resolve_left hyNeZero
-      have hAuxBound3 : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ = -(y' - y) := by
+        (WeierstrassCurve.Affine.Y_eq_of_X_eq h.1 h'.1 hX).resolve_left hyNe
+      have hNegYEq : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ = -(y' - y) := by
         simp only [WeierstrassCurve.Affine.negY] at hNegY2
         linear_combination hNegY2 + (W.baseChange F).a₁ * hX
-      have hAuxBound2 : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 := by
-        rwa [hAuxBound3, Valuation.map_neg]
-      have huThreeNeZero : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ ≠ 0 := by
-        rw [hAuxBound3, neg_ne_zero, sub_ne_zero]
-        exact fun e => hyNeZero e.symm
-      have hyAux3 : y ≠ (W.baseChange F).toAffine.negY x' ((W.baseChange F).toAffine.negY x' y') := by
-        rw [WeierstrassCurve.Affine.negY_negY]; exact hyNeZero
-      have hsAux7 := WeierstrassCurve.Affine.slope_of_Y_ne hX hyAux3
-      rw [← hEllDef] at hsAux7
+      have hValLtOne25 : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 := by
+        rwa [hNegYEq, Valuation.map_neg]
+      have hDenomNe : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ ≠ 0 := by
+        rw [hNegYEq, neg_ne_zero, sub_ne_zero]
+        exact fun e => hyNe e.symm
+      have hyNeNegY : y ≠ (W.baseChange F).toAffine.negY x' ((W.baseChange F).toAffine.negY x' y') := by
+        rw [WeierstrassCurve.Affine.negY_negY]; exact hyNe
+      have hSlope3 := WeierstrassCurve.Affine.slope_of_Y_ne hX hyNeNegY
+      rw [← hEllDef] at hSlope3
       have hden : y - (W.baseChange F).toAffine.negY x y =
           2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ := by
         simp only [WeierstrassCurve.Affine.negY]; ring
-      rw [hden] at hsAux7
-      have hAFour : 3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
+      rw [hden] at hSlope3
+      have hTangent11 : 3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
           - (W.baseChange F).a₁ * y =
             ℓ * (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) := by
-        rw [hsAux7, div_mul_cancel₀ _ huThreeNeZero]
-      exact ⟨hAuxBound2, by rw [hAFour]; exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hAuxBound2⟩
+        rw [hSlope3, div_mul_cancel₀ _ hDenomNe]
+      exact ⟨hValLtOne25, by rw [hTangent11]; exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hValLtOne25⟩
     · have hd : x - x' ≠ 0 := sub_ne_zero.mpr hX
-      have hsAux7 := WeierstrassCurve.Affine.slope_of_X_ne (W := (W.baseChange F).toAffine)
+      have hSlope3 := WeierstrassCurve.Affine.slope_of_X_ne (W := (W.baseChange F).toAffine)
         (y₁ := y) (y₂ := (W.baseChange F).toAffine.negY x' y') hX
-      rw [← hEllDef] at hsAux7
+      rw [← hEllDef] at hSlope3
       have hl : ℓ * (x - x') = y - (W.baseChange F).toAffine.negY x' y' := by
-        rw [hsAux7, div_mul_cancel₀ _ hd]
-      have hTransformed : (W.baseChange F).toAffine.negY x' y' = y + ℓ * (x' - x) := by
+        rw [hSlope3, div_mul_cancel₀ _ hd]
+      have hNegYEq2 : (W.baseChange F).toAffine.negY x' y' = y + ℓ * (x' - x) := by
         linear_combination hl
-      have hEquation2 := (WeierstrassCurve.Affine.equation_iff _ _).mp
+      have hEqn := (WeierstrassCurve.Affine.equation_iff _ _).mp
         ((WeierstrassCurve.Affine.nonsingular_neg x' y').mpr h').1
-      rw [hTransformed] at hEquation2
+      rw [hNegYEq2] at hEqn
       simp only [WeierstrassCurve.Affine.negY] at hl
-      have hAuxBound3 : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ =
+      have hNegYEq : 2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃ =
           ℓ * (x - x') - (y' - y) - (W.baseChange F).a₁ * (x' - x) := by
         linear_combination -hl
-      have hAuxBound2 : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 := by
-        rw [hAuxBound3]
+      have hValLtOne25 : v (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃) < 1 := by
+        rw [hNegYEq]
         exact torsion_integrality_and_reduction.valuation_sub_lt_one (torsion_integrality_and_reduction.valuation_sub_lt_one
-          (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hValLt5) hdy) (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt h1 hdx)
-      have hAux : (x' - x) * (3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
+          (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hValSub) hdy) (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt h1 hdx)
+      have hSlopeEq : (x' - x) * (3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
           - (W.baseChange F).a₁ * y - ℓ * (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃)
           - (x' - x) * (ℓ ^ 2 + (W.baseChange F).a₁ * ℓ - 3 * x - (x' - x) - (W.baseChange F).a₂))
           = 0 := by
-        linear_combination heq - hEquation2
-      have hAFour := (mul_eq_zero.mp hAux).resolve_left (sub_ne_zero.mpr (Ne.symm hX))
+        linear_combination heq - hEqn
+      have hTangent11 := (mul_eq_zero.mp hSlopeEq).resolve_left (sub_ne_zero.mpr (Ne.symm hX))
       have hNonsing : 3 * x ^ 2 + 2 * (W.baseChange F).a₂ * x + (W.baseChange F).a₄
           - (W.baseChange F).a₁ * y = ℓ * (2 * y + (W.baseChange F).a₁ * x + (W.baseChange F).a₃)
           + (ℓ ^ 2 + (W.baseChange F).a₁ * ℓ - 3 * x - (x' - x) - (W.baseChange F).a₂)
             * (x' - x) := by
-        linear_combination hAFour
-      refine ⟨hAuxBound2, ?_⟩
+        linear_combination hTangent11
+      refine ⟨hValLtOne25, ?_⟩
       rw [hNonsing]
-      refine torsion_integrality_and_reduction.valuation_add_lt_one (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hAuxBound2)
+      refine torsion_integrality_and_reduction.valuation_add_lt_one (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hℓ hValLtOne25)
         (torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt ?_ hdx)
-      have hLogBound33 : v (3 * x) ≤ 1 :=
+      have hValThreeX : v (3 * x) ≤ 1 :=
         torsion_integrality_and_reduction.valuation_mul_le_one (by simpa using torsion_integrality_and_reduction.valuation_map_int_le_one v 3) hx
       exact torsion_integrality_and_reduction.valuation_sub_le_one (torsion_integrality_and_reduction.valuation_sub_le_one (torsion_integrality_and_reduction.valuation_sub_le_one
         (torsion_integrality_and_reduction.valuation_add_le_one (torsion_integrality_and_reduction.valuation_pow_le_one hℓ 2)
-          (torsion_integrality_and_reduction.valuation_mul_le_one h1 hℓ)) hLogBound33) (torsion_integrality_and_reduction.valuation_sub_le_one hx' hx)) h2
+          (torsion_integrality_and_reduction.valuation_mul_le_one h1 hℓ)) hValThreeX) (torsion_integrality_and_reduction.valuation_sub_le_one hx' hx)) h2
   have hD := torsion_integrality_and_reduction.discriminant_derivative_identity (W.baseChange F) x y heq
-  have hDeltaAux : (W.baseChange F).Δ = algebraMap ℤ F W.Δ := WeierstrassCurve.map_Δ _ _
-  rw [hDeltaAux, eq_intCast] at hD
+  have hDiscEq : (W.baseChange F).Δ = algebraMap ℤ F W.Δ := WeierstrassCurve.map_Δ _ _
+  rw [hDiscEq, eq_intCast] at hD
   have hA2 : v ((W.baseChange F).a₂ + 3 * x) ≤ 1 := torsion_integrality_and_reduction.valuation_add_le_one h2
     (torsion_integrality_and_reduction.valuation_mul_le_one (by simpa using torsion_integrality_and_reduction.valuation_map_int_le_one v 3) hx)
-  have hpp := torsion_integrality_and_reduction.valuation_pp_le_one h1 hA2 hUpper.1.le hUpper.2.le
-  have hqScale := torsion_integrality_and_reduction.valuation_second_factor_le_one h1 hA2 hUpper.1.le hUpper.2.le
+  have hpp := torsion_integrality_and_reduction.valuation_pp_le_one h1 hA2 hValSmall.1.le hValSmall.2.le
+  have hReduction := torsion_integrality_and_reduction.valuation_second_factor_le_one h1 hA2 hValSmall.1.le hValSmall.2.le
   have hlt : v ((W.Δ : ℤ) : F) < 1 := by
     rw [hD]
     refine torsion_integrality_and_reduction.valuation_add_lt_one ?_ ?_
     · rw [mul_comm]
-      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hpp hUpper.1
+      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hpp hValSmall.1
     · rw [mul_comm]
-      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hqScale hUpper.2
+      exact torsion_integrality_and_reduction.valuation_mul_lt_one_of_le_lt hReduction hValSmall.2
   rw [hΔ] at hlt
   exact lt_irrefl _ hlt
 

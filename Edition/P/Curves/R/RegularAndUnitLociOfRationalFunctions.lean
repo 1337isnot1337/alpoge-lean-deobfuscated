@@ -40,9 +40,9 @@ lemma algebra_map_injective (z : X) :
 lemma isUnitAt_algebraMap_iff2 {z : X} (a : X.presheaf.stalk z) :
     IsUnitAt2 z (algebraMap (X.presheaf.stalk z) X.functionField a) ↔ IsUnit a := by
   constructor
-  · rintro ⟨hNonzero, -, b, hb⟩
+  · rintro ⟨hMem, -, b, hb⟩
     refine IsUnit.of_mul_eq_one b (algebra_map_injective z ?_)
-    have h0 : algebraMap (X.presheaf.stalk z) X.functionField a ≠ 0 := hNonzero
+    have h0 : algebraMap (X.presheaf.stalk z) X.functionField a ≠ 0 := hMem
     rw [map_mul, hb, map_one, mul_inv_cancel₀ h0]
   · rintro ⟨u, rfl⟩
     refine ⟨(map_ne_zero_iff _ (algebra_map_injective z)).2 u.ne_zero, ⟨_, rfl⟩, ⟨(u⁻¹ : _), ?_⟩⟩

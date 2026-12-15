@@ -41,7 +41,7 @@ private theorem valuation_inv_lt_one_of_one_lt {Q : Place2 k K} {a : K} (ha : 1 
   exact absurd ha (not_lt.2 h1)
 
 private theorem valuation_root_eq_one_of_unit_const (Q : Place2 k K) {n : ℕ} {f : ℕ → K} {t : K}
-    (hermitian_pairing_neg_left : f n = 1) (hf : ∀ j ≤ n, Q.1 (f j) ≤ 1) (hfNeZero2 : Q.1 (f 0) = 1)
+    (hLeadOne6 : f n = 1) (hf : ∀ j ≤ n, Q.1 (f j) ≤ 1) (hConstVal2 : Q.1 (f 0) = 1)
     (ht : ∑ j ∈ Finset.range (n + 1), f j * t ^ j = 0) : Q.1 t = 1 := by
   have hle : Q.1 t ≤ 1 := by
     refine le_of_not_gt fun hlt => ?_
@@ -52,7 +52,7 @@ private theorem valuation_root_eq_one_of_unit_const (Q : Place2 k K) {n : ℕ} {
     have e : ∑ j ∈ Finset.range n, f j * t⁻¹ ^ (n - j) = -1 := by
       have h2 := congrArg (· * t⁻¹ ^ n) ht
       simp only [zero_mul, Finset.sum_mul] at h2
-      rw [Finset.sum_range_succ, hermitian_pairing_neg_left, one_mul, ← mul_pow, mul_inv_cancel₀ hTNeZero, one_pow] at h2
+      rw [Finset.sum_range_succ, hLeadOne6, one_mul, ← mul_pow, mul_inv_cancel₀ hTNeZero, one_pow] at h2
       have e2 : ∑ j ∈ Finset.range n, f j * t ^ j * t⁻¹ ^ n = ∑ j ∈ Finset.range n, f j * t⁻¹ ^ (n - j) := by
         refine Finset.sum_congr rfl fun j hj => ?_
         obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_lt (Finset.mem_range.1 hj)
@@ -60,13 +60,13 @@ private theorem valuation_root_eq_one_of_unit_const (Q : Place2 k K) {n : ℕ} {
           mul_assoc (f j), ← mul_pow, mul_inv_cancel₀ hTNeZero, one_pow, mul_one]
       rw [← e2]
       linear_combination h2
-    have hStrict3 : Q.1 (∑ j ∈ Finset.range n, f j * t⁻¹ ^ (n - j)) < 1 := by
+    have hSumLt : Q.1 (∑ j ∈ Finset.range n, f j * t⁻¹ ^ (n - j)) < 1 := by
       refine Valuation.map_sum_lt _ one_ne_zero fun j hj => ?_
       have hj := Finset.mem_range.1 hj
       rw [map_mul]
       exact (mul_le_of_le_one_left' (hf j hj.le)).trans_lt ((valuation_pow_le_self hs.le (by omega)).trans_lt hs)
-    rw [e, Valuation.map_neg, map_one] at hStrict3
-    exact lt_irrefl _ hStrict3
+    rw [e, Valuation.map_neg, map_one] at hSumLt
+    exact lt_irrefl _ hSumLt
   refine le_antisymm hle (not_lt.1 fun hlt => ?_)
   have e : f 0 = -∑ j ∈ Finset.range n, f (j + 1) * t ^ (j + 1) := by
     rw [Finset.sum_range_succ'] at ht
@@ -79,7 +79,7 @@ private theorem valuation_root_eq_one_of_unit_const (Q : Place2 k K) {n : ℕ} {
     rw [map_mul]
     exact (mul_le_of_le_one_left' (hf (j + 1) (by omega))).trans_lt
       ((valuation_pow_le_self hle (by omega)).trans_lt hlt)
-  rw [hfNeZero2] at h0
+  rw [hConstVal2] at h0
   exact lt_irrefl _ h0
 
 private theorem rescale_homogeneous_sum_eq_zero {n : ℕ} {f : ℕ → K} {a u W : K} (hu : u ≠ 0) (hW : W ≠ 0)
@@ -171,22 +171,22 @@ include h
 private theorem RationalEquationData.Valid2.scaled_char_poly_sum_eq_zero {w : C.K} (hw : w ≠ 0) :
     ∑ j ∈ Finset.range (s.σ.chartDegree2 + 1), aeval (b.chartX2 C A) (P.χ.coeff j) / (w ^ s.σ.chartDegree2) ^ (s.σ.chartDegree2 - j) *
       (scaledPlaneDerivative (b.chartTriple2 C B) (b.equation2 B) / (b.chartTriple2 C A 0 * w) ^ s.σ.chartDegree2) ^ j = 0 := by
-  obtain ⟨lam, hLamBound, hVal2⟩ := exists_common_coordinate_scale C A
+  obtain ⟨lam, hLamSpec, hSign⟩ := exists_common_coordinate_scale C A
   have hpc := C.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system
   have hp := b.chart_plane_model C A
   have hB0 : b.chartTriple2 C B 0 ≠ 0 := (C.realizes_atlas_of_plane_model.chart2 B).ne_zero_of_ne_zero.1
-  have hNonneg : b.chartTriple2 C A 0 ≠ 0 := (C.realizes_atlas_of_plane_model.chart2 A).ne_zero_of_ne_zero.1
+  have hChartNeZero : b.chartTriple2 C A 0 ≠ 0 := (C.realizes_atlas_of_plane_model.chart2 A).ne_zero_of_ne_zero.1
   have hu : b.chartX2 C B * aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s B 0)) =
       aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s B 1)) := by
-    rw [hVal2, hVal2]
+    rw [hSign, hSign]
     change b.chartTriple2 C B 1 / b.chartTriple2 C B 0 * _ = _
     field_simp
   have hWitness : b.chartY2 C B * aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s B 0)) =
       aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s B 2)) := by
-    rw [hVal2, hVal2]
+    rw [hSign, hSign]
     change b.chartTriple2 C B 2 / b.chartTriple2 C B 0 * _ = _
     field_simp
-  have mem_closure_int : aevalAeval (b.chartX2 C A) (b.chartY2 C A) (s.σ.homogenizedDerivative b.equation2 (b.chartNumerator A) B) =
+  have hAevalEq : aevalAeval (b.chartX2 C A) (b.chartY2 C A) (s.σ.homogenizedDerivative b.equation2 (b.chartNumerator A) B) =
       aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s B 0)) ^ (s.σ.chartDegree2 - 1) *
         aevalAeval (b.chartX2 C B) (b.chartY2 C B) (derivative (b.equation2 B)) :=
     RectangleRepresentation.aeval_aeval_homogenized_substitution hu hWitness (hpc.isDeg B).derivative2
@@ -194,8 +194,8 @@ private theorem RationalEquationData.Valid2.scaled_char_poly_sum_eq_zero {w : C.
   have e0 : aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.equation2 A * r) = 0 := by
     rw [map_mul, hp.aeval_eq_zero, zero_mul]
   rw [← hr] at e0
-  simp only [map_sum, map_mul, map_pow, aevalAeval_C, mem_closure_int, hVal2, pow_mul] at e0
-  have e1 := rescale_homogeneous_sum_eq_zero (W := w ^ s.σ.chartDegree2) (pow_ne_zero _ (mul_ne_zero hNonneg hLamBound)) (pow_ne_zero _ hw) e0
+  simp only [map_sum, map_mul, map_pow, aevalAeval_C, hAevalEq, hSign, pow_mul] at e0
+  have e1 := rescale_homogeneous_sum_eq_zero (W := w ^ s.σ.chartDegree2) (pow_ne_zero _ (mul_ne_zero hChartNeZero hLamSpec)) (pow_ne_zero _ hw) e0
   refine (congrArg (fun t => ∑ j ∈ Finset.range (s.σ.chartDegree2 + 1), aeval (b.chartX2 C A) (P.χ.coeff j) /
     (w ^ s.σ.chartDegree2) ^ (s.σ.chartDegree2 - j) * t ^ j) ?_).trans e1
   rw [scaledPlaneDerivative, hpc.natDegree_eq B]
@@ -225,8 +225,8 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
     (hQ : ¬(Q.1 (b.chartX2 C A) ≤ 1 ∧ Q.1 (aeval (b.chartX2 C A) P.n) = 1)) :
     IsRegularChartAt (b.chartX2 C B) (b.chartY2 C B) (b.equation2 B) Q := by
   have hA := C.realizes_atlas_of_plane_model.chart2 A
-  have hNonneg : b.chartTriple2 C A 0 ≠ 0 := hA.ne_zero_of_ne_zero.1
-  have hermitian_pairing_neg_left : aeval (b.chartX2 C A) (P.χ.coeff s.σ.chartDegree2) = 1 := by rw [h.equation3.1, map_one]
+  have hChartNeZero : b.chartTriple2 C A 0 ≠ 0 := hA.ne_zero_of_ne_zero.1
+  have hLeadOne6 : aeval (b.chartX2 C A) (P.χ.coeff s.σ.chartDegree2) = 1 := by rw [h.equation3.1, map_one]
   by_cases hx : Q.1 (b.chartX2 C A) ≤ 1
   · have hreg : ∀ p : k[X], Q.1 (aeval (b.chartX2 C A) p) ≤ 1 := fun p => by
       simpa only [aevalAeval_C] using valuation_aevalAeval_le_one Q hx hx (Polynomial.C p)
@@ -236,7 +236,7 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
     rw [map_sub, map_one, map_mul, map_mul, map_pow] at e1
     have hv1 : Q.1 (1 - aeval (b.chartX2 C A) P.a * aeval (b.chartX2 C A) P.n) = 1 :=
       Q.1.map_one_sub_of_lt (by rw [map_mul]; exact (mul_le_of_le_one_left' (hreg _)).trans_lt hnx)
-    have hNotDvd : Q.1 (aeval (b.chartX2 C A) P.normalizedConstantCoeff) = 1 := by
+    have hLeadOne : Q.1 (aeval (b.chartX2 C A) P.normalizedConstantCoeff) = 1 := by
       refine le_antisymm (hreg _) (not_lt.1 fun hlt => ?_)
       rw [e1, map_mul] at hv1
       have h2 : Q.1 (aeval (b.chartX2 C A) P.normalizedConstantCoeff ^ e) * Q.1 (aeval (b.chartX2 C A) r) < 1 :=
@@ -245,15 +245,15 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
       exact lt_irrefl _ h2
     have h0 : Q.1 (aeval (b.chartX2 C A) (P.χ.coeff 0)) = 1 := by
       refine le_antisymm (hreg _) (not_lt.1 fun hlt => ?_)
-      rw [RationalEquationData.normalizedConstantCoeff, map_mul, aeval_C, map_mul] at hNotDvd
+      rw [RationalEquationData.normalizedConstantCoeff, map_mul, aeval_C, map_mul] at hLeadOne
       have h2 := (mul_le_of_le_one_left' (valuation_algebra_map_le_one6 Q P.lcInv)).trans_lt hlt
-      rw [hNotDvd] at h2
+      rw [hLeadOne] at h2
       exact lt_irrefl _ h2
-    have hRoot5 := valuation_root_eq_one_of_unit_const Q
+    have hValRoot := valuation_root_eq_one_of_unit_const Q
       (f := fun j => aeval (b.chartX2 C A) (P.χ.coeff j) / ((1 : C.K) ^ s.σ.chartDegree2) ^ (s.σ.chartDegree2 - j))
-      (by simp [hermitian_pairing_neg_left]) (fun j _ => by simpa using hreg _) (by simpa using h0) (h.scaled_char_poly_sum_eq_zero C one_ne_zero)
-    rw [mul_one, map_div₀, map_pow, div_eq_one_iff_eq (pow_ne_zero _ (Q.1.ne_zero_iff.2 hNonneg))] at hRoot5
-    exact good_reduction_of_scaled_derivative C ((hA.valuation_le_one_iff_nonvanishing Q).1 hx) hRoot5
+      (by simp [hLeadOne6]) (fun j _ => by simpa using hreg _) (by simpa using h0) (h.scaled_char_poly_sum_eq_zero C one_ne_zero)
+    rw [mul_one, map_div₀, map_pow, div_eq_one_iff_eq (pow_ne_zero _ (Q.1.ne_zero_iff.2 hChartNeZero))] at hValRoot
+    exact good_reduction_of_scaled_derivative C ((hA.valuation_le_one_iff_nonvanishing Q).1 hx) hValRoot
   · have hx1 : 1 < Q.1 (b.chartX2 C A) := lt_of_not_ge hx
     have hx0 : b.chartX2 C A ≠ 0 := fun h0 => by simp [h0] at hx1
     have hs1 : AttainsDivisorBound (((4 : ℕ) : ℤ) • differentialDivisor k C.ξ) (b.chartTriple2 C A 0 * b.chartX2 C A) Q := by
@@ -275,10 +275,10 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
       rw [Nat.sub_zero, ← pow_mul]
       exact valuation_normalized_aeval_eq_one Q hx1 ((h.coeffDegreeBound 0).trans_eq (by rw [Nat.sub_zero]))
         (right_ne_zero_of_mul_eq_one hl)
-    have hRoot5 := valuation_root_eq_one_of_unit_const Q
+    have hValRoot := valuation_root_eq_one_of_unit_const Q
       (f := fun j => aeval (b.chartX2 C A) (P.χ.coeff j) / (b.chartX2 C A ^ s.σ.chartDegree2) ^ (s.σ.chartDegree2 - j))
-      (by simp [hermitian_pairing_neg_left]) hCoeffBound h0 (h.scaled_char_poly_sum_eq_zero C hx0)
-    rw [map_div₀, map_pow, div_eq_one_iff_eq (pow_ne_zero _ (Q.1.ne_zero_iff.2 (mul_ne_zero hNonneg hx0)))] at hRoot5
-    exact good_reduction_of_scaled_derivative C hs1 hRoot5
+      (by simp [hLeadOne6]) hCoeffBound h0 (h.scaled_char_poly_sum_eq_zero C hx0)
+    rw [map_div₀, map_pow, div_eq_one_iff_eq (pow_ne_zero _ (Q.1.ne_zero_iff.2 (mul_ne_zero hChartNeZero hx0)))] at hValRoot
+    exact good_reduction_of_scaled_derivative C hs1 hValRoot
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

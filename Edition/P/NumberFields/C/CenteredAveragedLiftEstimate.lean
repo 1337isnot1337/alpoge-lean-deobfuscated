@@ -16,7 +16,7 @@ open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 set_option maxHeartbeats 1000000 in
 theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (h : L.ParameterConditions) :
     AveragedLift.ParameterConditions L (8 * L.U ^ 5) := by
-  obtain ⟨⟨u, -, hUControl⟩, ⟨lam, k₁, k₂⟩, ⟨low, -, tr, pm⟩, sizeLogCost, ⟨-, l₂, l₃, l₄⟩, ⟨-, -, pr, logP2, -, -⟩,
+  obtain ⟨⟨u, -, hUSpec⟩, ⟨lam, k₁, k₂⟩, ⟨low, -, tr, pm⟩, hLowAux, ⟨-, l₂, l₃, l₄⟩, ⟨-, -, pr, logP2, -, -⟩,
       ⟨sz, -, H1, x⟩, -, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
   have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
@@ -31,8 +31,8 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
   have m0 : (2 : ℝ) ≤ m := by linarith [one 5]
   have mU : ∀ {i : ℕ}, 6 ≤ i → m ≤ L.U ^ i := fun hi => by
     exact_mod_cast (show (m : ℝ) ≤ _ by linarith).trans (hTwoMAddOneLeUPowSix.trans (pow_le_pow_right₀ hOneLeU hi))
-  have hLamNonneg2 : (0 : ℝ) < L.S.lam := by linarith [one 30]
-  have lam_fst : (1 : ℝ) ≤ L.S.lam := by linarith [one 30]
+  have hLamPos25 : (0 : ℝ) < L.S.lam := by linarith [one 30]
+  have hOneLeLam : (1 : ℝ) ≤ L.S.lam := by linarith [one 30]
   have J : (L.U : ℝ) ^ 36 ≤ L.J := le_trans
       (le_mul_of_one_le_right (by positivity) (by linarith)) sz
   have hOneLeJ : 1 ≤ L.J := (one 36).trans J
@@ -58,7 +58,7 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
   have hMuOneNonneg : 0 ≤ L.μ₁ := le_trans (by positivity) l₃
   obtain ⟨ε, hε⟩ : ∃ ε, ε = L.ε := ⟨_, rfl⟩
   have hLamEqPowMulEps : (L.S.lam : ℝ) = (L.U : ℝ) ^ 5 * ε := by rw [hε, LiftParameters.ε]; field_simp
-  have hUPowLeEps : (L.U : ℝ) ^ 25 ≤ ε := le_of_mul_le_mul_left (by rw [← hLamEqPowMulEps, ← pow_add]; exact lam)
+  have hPowLeEps : (L.U : ℝ) ^ 25 ≤ ε := le_of_mul_le_mul_left (by rw [← hLamEqPowMulEps, ← pow_add]; exact lam)
       (pow_pos (by linarith) 5)
   have ε0 : 0 < ε := by linarith [one 25]
   refine ⟨⟨hm ▸ hMRhoLeWidth, ?_, ?_, by exact_mod_cast hFourLeRho⟩, ?_, ⟨by linarith, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, hMuOneNonneg⟩,
@@ -121,7 +121,7 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
   · exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by nlinarith) hMuOneNonneg) l₄
   · rw [← hm]
     exact le_trans (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right (by linarith) L.S.inv_sq_pos.le)) tr
-  · have s : √(2 * L.S.κ) ≤ L.S.lam := Real.sqrt_le_iff.2 ⟨hLamNonneg2.le, by nlinarith⟩
+  · have s : √(2 * L.S.κ) ≤ L.S.lam := Real.sqrt_le_iff.2 ⟨hLamPos25.le, by nlinarith⟩
     rw [eK, ← hε]
     linarith [pow_le_pow_right₀ hOneLeU (show 6 ≤ 30 by norm_num)]
   · intro r e hLowerPos e0 he r₁ r₂
@@ -144,7 +144,7 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
           (by positivity)
         (by positivity)).trans_eq (by ring)
     have b₃ : (e + ε / 2) * L.S.lam ≤ 2 * ((L.U : ℝ) ^ 6 * ε ^ 2) :=
-      (mul_le_mul_of_nonneg_right (show _ ≤ 2 * (L.U * ε) by linarith) hLamNonneg2.le).trans_eq
+      (mul_le_mul_of_nonneg_right (show _ ≤ 2 * (L.U * ε) by linarith) hLamPos25.le).trans_eq
           (by rw [hLamEqPowMulEps]; ring)
     have w : ∀ {i j : ℕ}, i < j → 100 * ((L.U : ℝ) ^ i * ε ^ 2) ≤ (L.U : ℝ) ^ j * ε ^ 2 :=
         fun hij =>
@@ -156,10 +156,10 @@ theorem averaged_lift_params_eight_mul_pow_five {A : LocalExpansionData} {n : �
     have hUPowMulEpsSqNonneg : 0 ≤ (L.U : ℝ) ^ 9 * ε ^ 2 := by positivity
     have v := mul_le_mul_of_nonneg_right (hHundredMulPowLe (show 1 < 5 by norm_num)) ε0.le
     rw [pow_one, mul_assoc] at v
-    exact ⟨hLamNonneg2, lo, by linarith, by linarith, by linarith⟩
+    exact ⟨hLamPos25, lo, by linarith, by linarith, by linarith⟩
 
 theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
-  intro primeDensityFilter house point move box_of_final_interval_bounds hSlopeIntermediate cellsFromWires finish A n L hN 𝒜 _ _ z z' w j u D c ok importedHeightGapProof u0 hu
+  intro primeDensityFilter house point move hBoxOfIntervalBounds hSlopeIntermediate cellsFromWires finish A n L hN 𝒜 _ _ z z' w j u D c ok hHeightGap u0 hu
       lift Z hCoordFamily
   have zero : (fun b => cond b (Sum.elim 0 w) (Sum.elim w 0) : Bool → 𝒜 ⊕ 𝒜 → A.CoordPolynomial) = importedPlaneHeightTheorem w 0 := by
     funext b l
@@ -172,18 +172,18 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
   have hCLe : (c : ℝ) ≤ L.U := by exact_mod_cast ok.left_independent_input_proof
   have hNProp := hN.piBound2.1
   have K0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-  have weightedColumnBlocks : L.S.StructuralData Z L.π := fun P hP => ((box_of_final_interval_bounds Z _ L.x hCoordFamily).1 L.S ok.hundred_le_lam P hP).imp fun E h =>
+  have hBoxAtPi : L.S.StructuralData Z L.π := fun P hP => ((hBoxOfIntervalBounds Z _ L.x hCoordFamily).1 L.S ok.hundred_le_lam P hP).imp fun E h =>
       ⟨h.1, h.2.trans
     ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.piBound2.1)⟩
-  obtain ⟨N, hAbsNLe⟩ : ∃ N : Fin (K + 2) → ℤ, ∀ v : Fin (K + 2), N v = -(((v : ℕ) : ℤ) + 1) :=
+  obtain ⟨N, hNEqNegSucc⟩ : ∃ N : Fin (K + 2) → ℤ, ∀ v : Fin (K + 2), N v = -(((v : ℕ) : ℤ) + 1) :=
       ⟨_, fun _ => rfl⟩
-  have neg : ∀ v, N v < 0 := fun v => by rw [hAbsNLe]; omega
+  have neg : ∀ v, N v < 0 := fun v => by rw [hNEqNegSucc]; omega
   have le : ∀ v, |N v| ≤ (K + 2 : ℕ) := fun v => by
     have := v.2
-    rw [abs_of_neg (neg v), hAbsNLe]
+    rw [abs_of_neg (neg v), hNEqNegSucc]
     omega
   have hShiftExists : ∀ v, ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (map_mem2 (fun x => x + shift (N v) x) Z) L.π := fun v => by
-    refine ((box_of_final_interval_bounds Z _ L.x hCoordFamily).2 (Set.range Sum.inl) (shift (N v)) ?_ ?_ ?_).imp fun g h =>
+    refine ((hBoxOfIntervalBounds Z _ L.x hCoordFamily).2 (Set.range Sum.inl) (shift (N v)) ?_ ?_ ?_).imp fun g h =>
         le_trans h
       ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.piBound2.2)
     · rintro (α | α) x x' h
@@ -197,10 +197,10 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
         simp only [shift, Sum.elim_inl, Int.cast_mul, abs_mul]
         refine (mul_le_mul h₁ (hx (.inr α)) (abs_nonneg _) (Real.exp_pos _).le).trans ?_
         rw [← Real.exp_add, Real.exp_le_exp, Sum.elim_inr]
-        linarith [importedHeightGapProof α]
+        linarith [hHeightGap α]
       · simpa [shift] using (Real.exp_pos _).le
   choose g off using hShiftExists
-  have gradedRepresentative : ∀ v : Fin (K + 2), ∃ y', A.AdmissibleData L.ρ (exists_rounded_average v * A.D y) y' ∧ dist y' (exists_rounded_average v • y) ≤
+  have hExistsNearSmul : ∀ v : Fin (K + 2), ∃ y', A.AdmissibleData L.ρ (exists_rounded_average v * A.D y) y' ∧ dist y' (exists_rounded_average v • y) ≤
       2 := fun v => by
     unfold exists_rounded_average
     split_ifs
@@ -214,9 +214,9 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
         linarith
       · have := un.range.2.2.2
         omega
-  choose p obj hYPrimeSpec using gradedRepresentative
+  choose p obj hYPrimeSpec using hExistsNearSmul
   obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (K + 2) L.ρ (K + 2) N (fun v => g v • p v)
-    (fun v v' h => Fin.ext (by rw [hAbsNLe, hAbsNLe] at h; omega)) le (by omega)
+    (fun v v' h => Fin.ext (by rw [hNEqNegSucc, hNEqNegSucc] at h; omega)) le (by omega)
     fun v => ⟨(obj v).1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction (obj v).2.1 _⟩
   have hSumD : ∑ v, A.D (g v • p v) ≤ (2 + K / 2) * (D + c * L.h) := by
     refine (Finset.sum_le_sum fun v _ => (A.D_modularAction (g v) (obj v).1).trans_le (obj v).2.2).trans ?_
@@ -238,7 +238,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
         (by linarith [un.levelBounds3.2.1])
   have good := M.mono (M.and rep red) (m' := ((c + 1 : ℕ) : ℝ) * L.μ₁)
       (by rw [Nat.cast_succ c]; linarith [un.levelBounds3.1]) fun _ _ h => h
-  have to_classWord : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (importedPlaneHeightTheorem w 0) (adjacentLevelWeights j) y (c * L.ε)
+  have hAdjacentLevelEstimate : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z (importedPlaneHeightTheorem w 0) (adjacentLevelWeights j) y (c * L.ε)
       (100 * L.π) → ∀ E,
       ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) →
       (∀ v, dist (A.restrictValue P (g v • y)) (L.S.point2 (importedPlaneHeightTheorem w (N v)) (adjacentLevelWeights j) P E) ≤ c * L.ε) ∧
@@ -253,7 +253,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
       exact hYPrimeSpec v⟩
   have frames : ∀ P ∈ L.S.W, IsFrameAtPrime P (importedPlaneHeightTheorem w 0) → ∀ t, IsFrameAtPrime P (importedPlaneHeightTheorem w t) :=
       fun P hP f t => by
-    obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
+    obtain ⟨E, hE⟩ := hBoxAtPi P hP
     have := ((point L.S P _ E hP f hE.1).shearMatrix (fun _ : Unit => false) (fun _ => true) (fun _ => t)
       ⟨fun _ _ _ => rfl, by simp⟩).1
     rwa [show addRowsWithCoefficients (fun _ : Unit => false) (fun _ => true) (fun _ => t) (importedPlaneHeightTheorem w 0) = importedPlaneHeightTheorem w t by
@@ -269,22 +269,22 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
           k * (c * L.ε + L.ε / 2) :=
     fun P hP h E hE => by
       have := dist_averaged_lift_le (x := A.restrictValue P (C.eval2 u)) (s := (u : A.CoordPolynomial)) hP hE.1 h.1.1 h.2.1 h.2.2.1
-        (to_classWord P hP h.1 E hE).1 (to_classWord P hP h.1 E hE).2 h.2.2.2
+        (hAdjacentLevelEstimate P hP h.1 E hE).1 (hAdjacentLevelEstimate P hP h.1 E hE).2 h.2.2.2
       rw [hK, hk]
       linarith [un.hPointwiseEstimate4.2.2]
   have height : A.D (C.eval2 u) ≤ k * (D + L.κ₁ * Real.log u + (c + 1 : ℕ) * L.h) := by
     obtain ⟨P, hP, h, inj, unit, hx⟩ := M.exists_of_lt_card good
       (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by push_cast; linarith) un.levelBounds3.2.2.2)
           un.levelBounds3.2.2.1)
-    obtain ⟨E, hEBound⟩ := weightedColumnBlocks P hP
+    obtain ⟨E, hEBound⟩ := hBoxAtPi P hP
     have hE : ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) := ⟨hEBound.1, hEBound.2.trans (by linarith)⟩
     have hx := hx.trans un.hPointwiseEstimate4.2.1
     have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
     have e0 : 0 ≤ c * L.ε := mul_nonneg (Nat.cast_nonneg _) un.hPointwiseEstimate4.1.le
-    have bounds2 := weighted_bound_adjacent_bounds j L.S
-    obtain ⟨hLamNonneg2, lo, small, G₁, G₂⟩ := un.auxiliary_structure_of_components (weightDist L.S (adjacentLevelWeights j) 0) _ (Real.sqrt_nonneg _) e0
+    have hLevelAux := weighted_bound_adjacent_bounds j L.S
+    obtain ⟨hLamPos25, lo, small, G₁, G₂⟩ := un.auxiliary_structure_of_components (weightDist L.S (adjacentLevelWeights j) 0) _ (Real.sqrt_nonneg _) e0
         (mul_le_mul_of_nonneg_right hCLe un.hPointwiseEstimate4.1.le)
-      bounds2.1 (bounds2.2.trans (mul_le_mul_of_nonneg_left
+      hLevelAux.1 (hLevelAux.2.trans (mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (by positivity) ok.sum 2)
         (mul_nonneg (Nat.cast_nonneg _) L.S.kappa_nonneg3)))
     have hr := fun t => ((point L.S P _ E hP (frames P hP h.1 t) hE.1).metric (adjacentLevelWeights j)
@@ -292,9 +292,9 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     have hNormSmul : ∀ (a : finiteRenamingGroup) (x : A.M.F), norm2 (a • x) = norm2 x := fun a x =>
       (pow_left_inj₀ (normOf_nonneg _) (normOf_nonneg _) two_ne_zero).1
           (by rw [← inner_self, ← inner_self]; exact A.toEquivariantModel.inner_actOn a x x)
-    have hLowerPos := (half_pos hLamNonneg2).trans_le lo
-    have low := centered_norm_mul_radius_lower_bound hP hE.1 h.1 inj unit (to_classWord P hP h E hE).1
-        (to_classWord P hP h E hE).2 hx cellsFromWires hLowerPos small
+    have hLowerPos := (half_pos hLamPos25).trans_le lo
+    have low := centered_norm_mul_radius_lower_bound hP hE.1 h.1 inj unit (hAdjacentLevelEstimate P hP h E hE).1
+        (hAdjacentLevelEstimate P hP h E hE).2 hx cellsFromWires hLowerPos small
       (fun v => (LocalExpansionData.norm_reduce P _).trans (hNormSmul _ y)) fun t => ⟨(hr t).1, (hr t).2.1⟩
     have hCenteredNormEq : norm2 (A.restrictValue P (C.eval2 u)).center2 = norm2 (C.eval2 u).center2 := by
       rw [Filtration2.center2, LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce, Filtration2.center2]
@@ -314,9 +314,9 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
         simp
         ring
     rw [hCenteredNormEq] at low
-    have hK6 := L.S.kappa_nonneg3
+    have hSystemSpec := L.S.kappa_nonneg3
     have auxiliary_structure_of_components := mul_sub_le_of_radius_bounds (S := ∑ v, norm2 (g v • p v).center2) (normOf_nonneg _) k.coe_nonneg
-        (by linarith [un.hPointwiseEstimate4.1]) hLamNonneg2 lo up
+        (by linarith [un.hPointwiseEstimate4.1]) hLamPos25 lo up
       (by linarith [mul_le_mul_of_nonneg_right hSumNormLe hLowerPos.le]) (by positivity) G₁ G₂
     have law := L.S.additionLawsExistIff.saturated_of_lift_base.auxiliary_structure_of_components C u u0 neg
     have := mul_le_mul_of_nonneg_left auxiliary_structure_of_components (Real.log_natCast_nonneg u)
@@ -326,15 +326,15 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     have err := un.height.2.2.1
     push_cast at err
     linarith
-  obtain ⟨y', obj', hStep18⟩ := finish L hN Z Z id (importedPlaneHeightTheorem w u) (importedPlaneHeightTheorem w u) (adjacentLevelWeights j)
+  obtain ⟨y', obj', hFinishY⟩ := finish L hN Z Z id (importedPlaneHeightTheorem w u) (importedPlaneHeightTheorem w u) (adjacentLevelWeights j)
       (C.eval2 u) 1 k _ (c * L.ε + L.ε / 2) _
     (by rw [← NNReal.coe_pos, hK]; positivity) (L.S.additionLawsExistIff.saturated_of_lift_base.height C u ne).1 height
     (M.mono good le_rfl fun P hP h => ⟨frames P hP h.1.1 u, fun E hE => by
       rw [IntervalDimensionModel.point2, (L.S.cont P hP).spanningFamily.smul E _ k _ hE.1 (frames P hP h.1.1 u)]
-      exact hPointwiseEstimate4 P hP ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.trans un.hPointwiseEstimate4.2.1⟩ E hE⟩) weightedColumnBlocks hCoordFamily.1
+      exact hPointwiseEstimate4 P hP ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.trans un.hPointwiseEstimate4.2.1⟩ E hE⟩) hBoxAtPi hCoordFamily.1
     (le_trans (show prob (fun ω => ∃ α, Z α ω ≠ Z α ω) ≤ 0 by simp [PrimeCoordinates.prob]) hNProp.le)
     ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩ ok.card ok.sum
   refine ⟨y', obj', ?_⟩
-  rwa [show c * L.ε + L.ε / 2 + L.ε / 2 = ((c + 1 : ℕ) : ℝ) * L.ε by push_cast; ring] at hStep18
+  rwa [show c * L.ε + L.ε / 2 + L.ε / 2 = ((c + 1 : ℕ) : ℝ) * L.ε by push_cast; ring] at hFinishY
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

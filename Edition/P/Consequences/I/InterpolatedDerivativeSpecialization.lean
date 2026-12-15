@@ -19,7 +19,7 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V Finset
 
 namespace InterpolationDerivativeRestriction
 
-section PolynomialLift
+section HelperLemmas2
 
 variable {R F : Type} [Field R] [Field F] (z : RationalPoint2 R F)
 
@@ -57,7 +57,7 @@ private theorem sum_mem_and_val_sum4 {ι : Type} (s : Finset ι) (f : ι → R) 
     rw [sum_insert hi, sum_insert hi]
     exact ⟨z.A.add_mem hi' h'.1, by rw [val_add5 z hi' h'.1, h'.2]⟩
 
-end PolynomialLift
+end HelperLemmas2
 
 section Pullback
 
@@ -118,7 +118,7 @@ private theorem right_partial_zero_on_left_field2 (l : M) {u : P.L} (hu : u ∈ 
   | mem u hu =>
     simp only [Set.mem_iUnion, Set.mem_range] at hu
     obtain ⟨_, ⟨j, rfl⟩, f, rfl⟩ := hu
-    rw [P.pd_apply_x]
+    rw [P.pdOnVars]
     simp
   | algebraMap c => exact Derivation.map_algebraMap _ _
   | add u v _ _ hu hWitness => rw [map_add, hu, hWitness, add_zero]
@@ -129,12 +129,12 @@ private theorem iterate_pd_coord (i : M) (f : K) (r : ℕ) :
     (P.pd (.inr i))^[r] (P.x (.inr i) f) = P.x (.inr i) ((⇑𝓑.D)^[r] f) := by
   induction r with
   | zero => rfl
-  | succ r ih => simp only [Function.iterate_succ_apply', ih, P.pd_apply_x, ↓reduceIte]
+  | succ r ih => simp only [Function.iterate_succ_apply', ih, P.pdOnVars, ↓reduceIte]
 
 private theorem coord_deriv_parameter_eq_inv_entry (a j : 𝓑.Index2) :
     coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j := by
   simp only [coordinateDerivation, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
-  simp only [Derivation.coeFnAddMonoidHom_apply, Derivation.coe_smul, Pi.smul_apply, smul_eq_mul, P.pd_apply_x,
+  simp only [Derivation.coeFnAddMonoidHom_apply, Derivation.coe_smul, Pi.smul_apply, smul_eq_mul, P.pdOnVars,
     Sum.inl.injEq, 𝓑.hTrans4, map_one]
   simp
 
@@ -173,26 +173,26 @@ private theorem mem_and_val_inverse_entry (hPl : ∀ j, IsGoodPoint 𝓑 y H (q 
     show z.φ ⟨mul_vec_eq_of_cm_fixed_torsion P (.inl j) b, hm j b⟩ = _
     rw [← val_eq_hom_of_mem2 z (hm j b)]
     exact (hz.mem (.inl j) _ (section_mem_point_ring hPl j b)).2
-  have hWeightEq : z.φ N.det = (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det := by
+  have hValNeZero14 : z.φ N.det = (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det := by
     rw [RingHom.map_det, hV]
-  have hdBound : (N.det : P.L) ∈ z.A := N.det.2
-  have hdNonneg : z.val (N.det : P.L) ≠ 0 := by
-    rw [val_eq_hom_of_mem2 z hdBound]
-    exact hWeightEq ▸ hN.2.2
-  have hNonzero : (N.det : P.L) ≠ 0 := fun h => hdNonneg (by rw [h, val_zero2])
-  have hInvMem18 : (N.det : P.L)⁻¹ ∈ z.A := hz.inv _ hdBound hdNonneg
-  have hInv3 : z.val ((N.det : P.L)⁻¹) = (z.φ N.det)⁻¹ := by
-    have h1 : z.val ((N.det : P.L)⁻¹ * N.det) = 1 := by rw [inv_mul_cancel₀ hNonzero]; exact val_one2 z
-    rw [val_mul15 z hInvMem18 hdBound, val_eq_hom_of_mem2 z hdBound] at h1
+  have hDetMem : (N.det : P.L) ∈ z.A := N.det.2
+  have hValDetNe : z.val (N.det : P.L) ≠ 0 := by
+    rw [val_eq_hom_of_mem2 z hDetMem]
+    exact hValNeZero14 ▸ hN.2.2
+  have hDetNe : (N.det : P.L) ≠ 0 := fun h => hValDetNe (by rw [h, val_zero2])
+  have hDetInvMem : (N.det : P.L)⁻¹ ∈ z.A := hz.inv _ hDetMem hValDetNe
+  have hValDetInv : z.val ((N.det : P.L)⁻¹) = (z.φ N.det)⁻¹ := by
+    have h1 : z.val ((N.det : P.L)⁻¹ * N.det) = 1 := by rw [inv_mul_cancel₀ hDetNe]; exact val_one2 z
+    rw [val_mul15 z hDetInvMem hDetMem, val_eq_hom_of_mem2 z hDetMem] at h1
     exact eq_inv_of_mul_eq_one_left h1
   have hentry : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j = (N.det : P.L)⁻¹ * (N.adjugate a j : P.L) := by
     rw [hN', Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate, Matrix.smul_apply,
       RingHom.mapMatrix_apply, Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv']
     rfl
-  have hAdjMem2 : (N.adjugate a j : P.L) ∈ z.A := (N.adjugate a j).2
+  have hAdjMem : (N.adjugate a j : P.L) ∈ z.A := (N.adjugate a j).2
   rw [hentry]
-  refine ⟨z.A.mul_mem hInvMem18 hAdjMem2, ?_⟩
-  rw [val_mul15 z hInvMem18 hAdjMem2, hInv3, val_eq_hom_of_mem2 z hAdjMem2, inverseEvaluationMatrix, Matrix.inv_def, ← hV,
+  refine ⟨z.A.mul_mem hDetInvMem hAdjMem, ?_⟩
+  rw [val_mul15 z hDetInvMem hAdjMem, hValDetInv, val_eq_hom_of_mem2 z hAdjMem, inverseEvaluationMatrix, Matrix.inv_def, ← hV,
     ← RingHom.map_adjugate, ← RingHom.map_det, Matrix.smul_apply, RingHom.mapMatrix_apply, Matrix.map_apply,
     smul_eq_mul, Ring.inverse_eq_inv']
 
@@ -203,10 +203,10 @@ private theorem mem_of_eq_weight_of_le {R M : Type} [CommRing R] [Algebra ℚ R]
     a ∈ S.V α' ρ' l' :=
   hα ▸ S.mono α ρ ρ' l l' hρ hl h
 
-private theorem value_sum_mul_constants {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] (hSelect : PlaceResidueProperties)
+private theorem value_sum_mul_constants {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] (hIntegralBasis2 : PlaceResidueProperties)
     (O : points2 F K) {ι : Type} (s : Finset ι) (f : ι → K) (c : ι → F) (hf : ∀ i, f i ∈ O.1) :
     residueValue O (∑ i ∈ s, f i * algebraMap F K (c i)) = ∑ i ∈ s, residueValue O (f i) * c i := by
-  obtain ⟨φ, hφ, hc, -⟩ := (hSelect F K).1 O
+  obtain ⟨φ, hφ, hc, -⟩ := (hIntegralBasis2 F K).1 O
   have hmem : ∑ i ∈ s, f i * algebraMap F K (c i) ∈ O.1 := sum_mem fun i _ => mul_mem (hf i) (O.2.1 _)
   have e : (⟨_, hmem⟩ : O.1) = ∑ i ∈ s, (⟨f i, hf i⟩ : O.1) * ⟨algebraMap F K (c i), O.2.1 _⟩ := by
     ext
@@ -219,39 +219,39 @@ end InterpolationDerivativeRestriction
 
 open InterpolationDerivativeRestriction in
 theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := by
-  intro hSelect hSumSpec3 F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y e Φ hPl hN hΓ hx hz hT he hΦ l n a b hnBound
+  intro hIntegralBasis2 hSumSpec F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y e Φ hPl hN hΓ hx hz hT he hΦ l n a b hAbHyp
   classical
   let S' := pullRestriction z hz.const S
   change Φ.matrixValue (Y.normalizedKernelTaylorCoeff l n) a b ∈ S'.V _ _ _
-  have hIterate : ∀ {f : K}, f ∈ Γ → ∀ r : ℕ, (⇑𝓑.D)^[r] f ∈ (x l).1 := by
+  have hIterDMem : ∀ {f : K}, f ∈ Γ → ∀ r : ℕ, (⇑𝓑.D)^[r] f ∈ (x l).1 := by
     intro f hf r
     induction r with
     | zero => exact (hT.deriv l f hf).1
     | succ r ih =>
       rw [Function.iterate_succ_apply']
       exact hx l _ ih
-  have hDerivative : ∀ {f : K}, f ∈ Γ → ∀ {r : ℕ}, r ≤ L →
+  have hIterDBounded : ∀ {f : K}, f ∈ Γ → ∀ {r : ℕ}, r ≤ L →
       P.x (.inr l) ((⇑𝓑.D)^[r] f) ∈ S'.V (Pi.single l (r : ℤ)) 1 0 := by
     intro f hf r hr
-    obtain ⟨hA, hWitness⟩ := hz.mem (.inr l) _ (hIterate hf r)
+    obtain ⟨hA, hWitness⟩ := hz.mem (.inr l) _ (hIterDMem hf r)
     exact ⟨hA, by rw [hWitness]; exact (hT.deriv l f hf).2 r hr⟩
   have hcst : ∀ {c : F}, IsSpecialConstant 𝓑 q c → c ∈ S.V 0 1 0 := by
     intro c hc
     have hf := hΓ.2.2.2.2.2 c hc
     have h := (hT.deriv l _ hf).2 0 (Nat.zero_le _)
-    rw [Function.iterate_zero, id, ((hSelect F K).1 (x l)).choose_spec.2.1 c] at h
+    rw [Function.iterate_zero, id, ((hIntegralBasis2 F K).1 (x l)).choose_spec.2.1 c] at h
     simpa using h
-  have hBase4 : (1 : P.L) ∈ S'.V (Pi.single l 1) 1 0 := by
-    have h := hDerivative hΓ.1 (r := 1) (by omega)
+  have hOneMemV : (1 : P.L) ∈ S'.V (Pi.single l 1) 1 0 := by
+    have h := hIterDBounded hΓ.1 (r := 1) (by omega)
     simpa [𝓑.hTrans4] using h
   have hK : ∀ j, Φ.matrixValue (Y.kernel (.inl j)) a b ∈ S'.V 0 1 0 := by
     intro j
     rw [hΦ]
-    obtain ⟨φ, hφ, hc, hinv⟩ := (hSelect F K).1 (q j)
+    obtain ⟨φ, hφ, hc, hinv⟩ := (hIntegralBasis2 F K).1 (q j)
     have ht := ((hPl j).2.2 𝓑.t (Or.inl rfl)).1
     have hE : algebraMap F K (e : F) ∈ (q j).1 := (q j).2.1 _
     have hden : algebraMap F K (e : F) - 𝓑.t ∈ (q j).1 := sub_mem hE ht
-    have hWeightEq : residueValue (q j) (algebraMap F K (e : F) - 𝓑.t) ≠ 0 := by
+    have hValNeZero14 : residueValue (q j) (algebraMap F K (e : F) - 𝓑.t) ≠ 0 := by
       have e1 : (⟨_, hden⟩ : (q j).1) = ⟨_, hE⟩ - ⟨𝓑.t, ht⟩ := rfl
       rw [← hφ ⟨_, hden⟩, e1, map_sub, hφ, hφ, hc]
       exact sub_ne_zero.2 (hN.2.1 j e he).symm
@@ -259,37 +259,37 @@ theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := b
       sum_mem fun l' _ => mul_mem ((hPl j).2.2 _ (Or.inr (Or.inr (Or.inr ⟨l', rfl⟩)))).1 ((q j).2.1 _)
     have hf : residueKernelEntry 𝓑 e a b ∈ (q j).1 := by
       rw [residueKernelEntry, div_eq_mul_inv]
-      exact mul_mem hnum (hinv _ hWeightEq)
+      exact mul_mem hnum (hinv _ hValNeZero14)
     obtain ⟨hA, hWitness⟩ := hz.mem (.inl j) _ hf
     refine ⟨hA, ?_⟩
     rw [hWitness]
     exact hcst (Or.inl ⟨j, _, Or.inr (Or.inr (Or.inr ⟨e, he, a, b, rfl⟩)), rfl⟩)
-  have homogeneous_eq_span_variable_pow : ∀ j, (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) ∈ S'.V (Pi.single l (n : ℤ)) 1 0 := by
+  have hPdIterMem : ∀ j, (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) ∈ S'.V (Pi.single l (n : ℤ)) 1 0 := by
     intro j
     rw [iterate_partial_interpolation_sum]
-    have hs : ∀ a', (⇑𝓑.D)^[n] (𝓑.s a') ∈ (x l).1 := fun a' => hIterate (hΓ.2.2.1 a') n
-    have hPointwise : ∀ a', P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) ∈ z.A ∧
+    have hs : ∀ a', (⇑𝓑.D)^[n] (𝓑.s a') ∈ (x l).1 := fun a' => hIterDMem (hΓ.2.2.1 a') n
+    have hBasisIterMem : ∀ a', P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) ∈ z.A ∧
         z.val (P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a'))) = residueValue (x l) ((⇑𝓑.D)^[n] (𝓑.s a')) :=
       fun a' => hz.mem (.inr l) _ (hs a')
     have hmem : ∀ a' ∈ (univ : Finset 𝓑.Index2), P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) *
         (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j ∈ z.A :=
-      fun a' _ => z.A.mul_mem (hPointwise a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1
-    obtain ⟨hsA, hSqrtPos⟩ := sum_mem_and_val_sum4 z _ _ hmem
+      fun a' _ => z.A.mul_mem (hBasisIterMem a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1
+    obtain ⟨hsA, hsVal⟩ := sum_mem_and_val_sum4 z _ _ hmem
     refine ⟨hsA, ?_⟩
-    rw [hSqrtPos]
-    have hValLeOne3 : (⇑𝓑.D)^[n] (dualEvaluationElement 𝓑 q j) =
+    rw [hsVal]
+    have hIterExpand : (⇑𝓑.D)^[n] (dualEvaluationElement 𝓑 q j) =
         ∑ a', (⇑𝓑.D)^[n] (𝓑.s a') * algebraMap F K (inverseEvaluationMatrix 𝓑 q a' j) := by
       rw [dualEvaluationElement, iterate_derivation_sum]
       refine sum_congr rfl fun a' _ => ?_
       rw [mul_comm, iterate_deriv_mul_const _ (Derivation.map_algebraMap _ _)]
-    have hVal2 : ∑ a', z.val (P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) *
+    have hValSumEq : ∑ a', z.val (P.x (.inr l) ((⇑𝓑.D)^[n] (𝓑.s a')) *
         (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j) = residueValue (x l) ((⇑𝓑.D)^[n] (dualEvaluationElement 𝓑 q j)) := by
-      rw [hValLeOne3, value_sum_mul_constants hSelect (x l) _ _ _ hs]
+      rw [hIterExpand, value_sum_mul_constants hIntegralBasis2 (x l) _ _ _ hs]
       refine sum_congr rfl fun a' _ => ?_
-      rw [val_mul15 z (hPointwise a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1, (hPointwise a').2, (mem_and_val_inverse_entry hPl hN hz a' j).2]
-    rw [hVal2]
+      rw [val_mul15 z (hBasisIterMem a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1, (hBasisIterMem a').2, (mem_and_val_inverse_entry hPl hN hz a' j).2]
+    rw [hValSumEq]
     exact (hT.deriv l _ (hΓ.2.2.2.1 j).1).2 n (by omega)
-  have hentry := congrFun (congrFun (ArithmeticCore.forAllCurveFunctionFields.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
+  have hentry := congrFun (congrFun (ArithmeticCore.hData34.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
   rw [hentry]
   simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.map_apply, Matrix.sum_apply, smul_eq_mul]
   rw [Rat.smul_def]
@@ -303,15 +303,15 @@ theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := b
   have hA : (P.pd (.inr l))^[n] (Φ.matrixValue (Y.kernel (.inr l)) a b) * 1 ∈
       S'.V (Pi.single l ((n : ℤ) + 1)) 3 (Fintype.card 𝓑.Index2) := by
     rw [hΦ, iterate_pd_coord]
-    exact mem_of_eq_weight_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (hDerivative (hΓ.2.2.2.2.1 e he a b) (r := n) (by omega)) hBase4)
+    exact mem_of_eq_weight_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (hIterDBounded (hΓ.2.2.2.2.1 e he a b) (r := n) (by omega)) hOneMemV)
       (Pi.single_add l _ _).symm (by norm_num) (by omega)
   have hB : ∑ j, (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) * Φ.matrixValue (Y.kernel (.inl j)) a b * 1 ∈
       S'.V (Pi.single l ((n : ℤ) + 1)) 3 (Fintype.card 𝓑.Index2) := by
-    have h := (hSumSpec3 P.L M L S').1 𝓑.Index2 univ
+    have h := (hSumSpec P.L M L S').1 𝓑.Index2 univ
       (fun j => (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) * Φ.matrixValue (Y.kernel (.inl j)) a b * 1)
       (Pi.single l (n : ℤ) + 0 + Pi.single l 1) 3 0 (Fintype.card 𝓑.Index2)
       (by rw [card_univ]; exact (Nat.lt_two_pow_self).le)
-      (fun j _ => mem_of_eq_weight_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (S'.mul_mem _ _ _ _ _ _ _ _ (homogeneous_eq_span_variable_pow j) (hK j)) hBase4)
+      (fun j _ => mem_of_eq_weight_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (S'.mul_mem _ _ _ _ _ _ _ _ (hPdIterMem j) (hK j)) hOneMemV)
         rfl (by norm_num) le_rfl)
     exact mem_of_eq_weight_of_le S' h (by rw [add_zero, ← Pi.single_add]) le_rfl (by omega)
   have hsum := S'.add_mem _ _ _ _ _ hA (S'.neg_mem _ _ _ _ hB)

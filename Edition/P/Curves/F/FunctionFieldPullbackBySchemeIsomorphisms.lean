@@ -46,7 +46,7 @@ end curve_iso_iff_field_iso
 
 theorem curve_iso_iff_field_iso : BirationalOfTensorExtension := by
   open CategoryTheory AlgebraicGeometry in
-  intro hLimit4 F _ C C'
+  intro hPremise F _ C C'
   constructor
   · rintro ⟨e, he⟩
     let i := CategoryTheory.asIso (curve_iso_iff_field_iso.functionFieldPullback e)
@@ -64,8 +64,8 @@ theorem curve_iso_iff_field_iso : BirationalOfTensorExtension := by
       exact congrArg (fun φ => CommRingCat.Hom.hom φ r) h2
     exact ⟨(AlgEquiv.ofRingEquiv (f := i.commRingCatIsoToRingEquiv) hc).symm⟩
   · rintro ⟨σ⟩
-    obtain ⟨f, hf, hf'⟩ := hLimit4 F C C' σ.symm.toAlgHom
-    obtain ⟨g, hg, hg'⟩ := hLimit4 F C' C σ.toAlgHom
+    obtain ⟨f, hf, hf'⟩ := hPremise F C C' σ.symm.toAlgHom
+    obtain ⟨g, hg, hg'⟩ := hPremise F C' C σ.toAlgHom
     have hfg : f ≫ g = 𝟙 _ := by
       refine AlgebraicGeometry.ext_of_isDominant_of_isSeparated C.hom
         (by rw [Category.assoc, hg, hf, Category.id_comp]) (C.X.fromSpecStalk (genericPoint C.X)) ?_

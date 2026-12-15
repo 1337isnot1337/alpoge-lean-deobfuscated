@@ -93,26 +93,26 @@ private theorem eq_zero_of_nilpotent_mem_span [CharZero F]
     (hcomm : ∀ l l' a, c l l' a = c l' l a)
     (hRes2 : ∀ l l' b a, ∑ e, c l' b e * c l e a = ∑ d, c l l' d * c d b a)
     (htrace : ∀ l, ∑ b, c l b b = if l = 0 then ((m + 1 : ℕ) : F) else 0)
-    (hDetAux4 : (Matrix.of fun l l' => c l l' 0).det ≠ 0)
+    (hDetNe64 : (Matrix.of fun l l' => c l l' 0).det ≠ 0)
     {N : Matrix (Fin (m + 1)) (Fin (m + 1)) F} (hN : N ∈ multiplicationMatrixSpan c) (hnil : IsNilpotent N) :
     N = 0 := by
   obtain ⟨u, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 hN
   have hu : u ᵥ* Matrix.of (fun l l' => c l l' 0) = 0 := by
     funext b
-    have hStepError : ((∑ a, u a • multiplicationMatrix2 c a) * multiplicationMatrix2 c b).trace = 0 := by
+    have hTraceZero : ((∑ a, u a • multiplicationMatrix2 c a) * multiplicationMatrix2 c b).trace = 0 := by
       have hcb := (mul_mem_span_and_commute hcomm hRes2 hN b).2
       exact (Matrix.isNilpotent_trace_of_isNilpotent
         (hcb.isNilpotent_mul_right hnil)).eq_zero
-    rw [Finset.sum_mul, Matrix.trace_sum] at hStepError
+    rw [Finset.sum_mul, Matrix.trace_sum] at hTraceZero
     simp only [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul,
-      trace_mul_multiplication_matrices hRes2 htrace] at hStepError
+      trace_mul_multiplication_matrices hRes2 htrace] at hTraceZero
     have hm : ((m + 1 : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero m)
     have : ((m + 1 : ℕ) : F) * ∑ a, u a * c a b 0 = 0 := by
-      rw [Finset.mul_sum, ← hStepError]
+      rw [Finset.mul_sum, ← hTraceZero]
       exact Finset.sum_congr rfl fun a _ => by ring
     simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, Pi.zero_apply]
     exact (mul_eq_zero.1 this).resolve_left hm
-  rw [Matrix.eq_zero_of_vecMul_eq_zero hDetAux4 hu]
+  rw [Matrix.eq_zero_of_vecMul_eq_zero hDetNe64 hu]
   simp
 
 private theorem structure_constants_aux [CharZero F]
@@ -120,25 +120,25 @@ private theorem structure_constants_aux [CharZero F]
     (hcomm : ∀ l l' a, c l l' a = c l' l a)
     (hRes2 : ∀ l l' b a, ∑ e, c l' b e * c l e a = ∑ d, c l l' d * c d b a)
     (htrace : ∀ l, ∑ b, c l b b = if l = 0 then ((m + 1 : ℕ) : F) else 0)
-    (hDetAux4 : (Matrix.of fun l l' => c l l' 0).det ≠ 0) (l : Fin (m + 1)) :
+    (hDetNe64 : (Matrix.of fun l l' => c l l' 0).det ≠ 0) (l : Fin (m + 1)) :
     Squarefree (minpoly F (multiplicationMatrix2 c l)) := by
   intro r hr
   obtain ⟨q, hq⟩ := hr
   have hint : IsIntegral F (multiplicationMatrix2 c l) := IsIntegral.of_finite F _
   have hN : aeval (multiplicationMatrix2 c l) (r * q) = 0 := by
-    refine eq_zero_of_nilpotent_mem_span hcomm hRes2 htrace hDetAux4
+    refine eq_zero_of_nilpotent_mem_span hcomm hRes2 htrace hDetNe64
       (aeval_mem_multiplication_matrix_span hunit hcomm hRes2 l _) ⟨2, ?_⟩
     have : (r * q) ^ 2 = minpoly F (multiplicationMatrix2 c l) * q := by rw [hq]; ring
     rw [← map_pow, this, map_mul, minpoly.aeval, zero_mul]
   have hdvd := minpoly.dvd F _ hN
-  have hNonzero : r * q ≠ 0 := by
+  have hRqNe : r * q ≠ 0 := by
     intro h
     apply minpoly.ne_zero hint
     rw [hq, mul_assoc, h, mul_zero]
   rw [hq] at hdvd
   have : (r * q) * r ∣ (r * q) * 1 := by
     rw [mul_one]; convert hdvd using 1; ring
-  exact isUnit_of_dvd_one ((mul_dvd_mul_iff_left hNonzero).1 this)
+  exact isUnit_of_dvd_one ((mul_dvd_mul_iff_left hRqNe).1 this)
 
 private theorem vecMul_aeval_of_jordan_chain {n : ℕ} (A : Matrix (Fin n) (Fin n) F) (x v : Fin n → F) (lam μ : F)
     (hx : x ᵥ* A = lam • x) (hWitness : v ᵥ* A = lam • v + μ • x) (p : F[X]) :
@@ -173,17 +173,17 @@ private theorem eq_zero_of_structure_constants [CharZero F]
     (hcomm : ∀ l l' a, c l l' a = c l' l a)
     (hRes2 : ∀ l l' b a, ∑ e, c l' b e * c l e a = ∑ d, c l l' d * c d b a)
     (htrace : ∀ l, ∑ b, c l b b = if l = 0 then ((m + 1 : ℕ) : F) else 0)
-    (hDetAux4 : (Matrix.of fun l l' => c l l' 0).det ≠ 0)
+    (hDetNe64 : (Matrix.of fun l l' => c l l' 0).det ≠ 0)
     (x v : Fin (m + 1) → F) (hx0 : x 0 = 1)
     (hx : ∀ l b, x l * x b = ∑ a, c l b a * x a)
     (hWitness : ∀ l b, v l * x b + x l * v b = ∑ a, c l b a * v a) : v = 0 := by
   funext l
-  have hxM : x ᵥ* multiplicationMatrix2 c l = x l • x := by
+  have hXVecMul : x ᵥ* multiplicationMatrix2 c l = x l • x := by
     funext b
     simp only [Matrix.vecMul, dotProduct, multiplicationMatrix2, Matrix.of_apply, Pi.smul_apply, smul_eq_mul,
       hx l b]
     exact Finset.sum_congr rfl fun a _ => mul_comm _ _
-  have hvAux5 : v ᵥ* multiplicationMatrix2 c l = x l • v + v l • x := by
+  have hVVecMul : v ᵥ* multiplicationMatrix2 c l = x l • v + v l • x := by
     funext b
     simp only [Matrix.vecMul, dotProduct, multiplicationMatrix2, Matrix.of_apply, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul]
@@ -191,18 +191,18 @@ private theorem eq_zero_of_structure_constants [CharZero F]
     exact Finset.sum_congr rfl fun a _ => mul_comm _ _
   set μ := minpoly F (multiplicationMatrix2 c l)
   have hsep : μ.Separable :=
-    PerfectField.separable_iff_squarefree.2 (structure_constants_aux hunit hcomm hRes2 htrace hDetAux4 l)
-  obtain ⟨h1, h2⟩ := vecMul_aeval_of_jordan_chain _ x v (x l) (v l) hxM hvAux5 μ
+    PerfectField.separable_iff_squarefree.2 (structure_constants_aux hunit hcomm hRes2 htrace hDetNe64 l)
+  obtain ⟨h1, h2⟩ := vecMul_aeval_of_jordan_chain _ x v (x l) (v l) hXVecMul hVVecMul μ
   rw [minpoly.aeval, Matrix.vecMul_zero] at h1 h2
-  have hRoot5 : μ.eval (x l) = 0 := by
+  have hMuEvalZero : μ.eval (x l) = 0 := by
     simpa [hx0] using (congrFun h1 0).symm
-  have hDerivative : μ.derivative.eval (x l) ≠ 0 := by
+  have hMuDerivEvalNe : μ.derivative.eval (x l) ≠ 0 := by
     have := hsep.aeval_derivative_ne_zero (x := x l) (by rwa [coe_aeval_eq_eval])
     rwa [coe_aeval_eq_eval] at this
   have h0 := congrFun h2 0
-  simp only [Pi.zero_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hRoot5, hx0, zero_mul,
+  simp only [Pi.zero_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hMuEvalZero, hx0, zero_mul,
     zero_add, mul_one] at h0
-  simpa [hDerivative] using h0.symm
+  simpa [hMuDerivEvalNe] using h0.symm
 
 end GrowthBounds5
 
@@ -261,17 +261,17 @@ private theorem table_assoc2 (𝓑 : IntegralBasisData F K) (l l' b a : Fin (�
 
 private theorem table_trace_eq_zero (𝓑 : IntegralBasisData F K) {l : Fin (𝓑.m + 1)} (hl : l ≠ 0) :
     ∑ b, 𝓑.table l b b = 0 := by
-  have h := 𝓑.trace_pow_eq l hl
+  have h := 𝓑.traceZero l hl
   rw [Algebra.trace_eq_matrix_trace 𝓑.ω, Matrix.trace] at h
   simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul] at h
-  have hDecomp2 : ∀ b, 𝓑.ω.repr (𝓑.ω l * 𝓑.ω b) b =
+  have hDiagonalRepr : ∀ b, 𝓑.ω.repr (𝓑.ω l * 𝓑.ω b) b =
       aeval (AdjoinSimple.gen F 𝓑.t) (𝓑.table l b b) := by
     intro b
     have e : 𝓑.ω l * 𝓑.ω b =
         ∑ a, aeval (AdjoinSimple.gen F 𝓑.t) (𝓑.table l b a) • 𝓑.ω a := by
       simp only [Algebra.smul_def, algebraMap_aeval_gen, 𝓑.mul_eq]
     rw [e, Basis.repr_sum_self]
-  simp only [hDecomp2, ← map_sum] at h
+  simp only [hDiagonalRepr, ← map_sum] at h
   exact aeval_gen_injective 𝓑 (h.trans (map_zero _).symm)
 
 end RelativeHeightBounds
@@ -279,26 +279,26 @@ end RelativeHeightBounds
 theorem derivation_vanishing_of_point_properties : TableRigidityFromResidueProperties := by
   intro hV F K _ _ _ _ 𝓑 P₀ y g H O _ hO v hWitness
   obtain ⟨φ, hφ, hc, -⟩ := (hV F K).1 O
-  have hVal2 : ∀ f (h : f ∈ O.1), residueValue O f = φ ⟨f, h⟩ := fun f h => (hφ ⟨f, h⟩).symm
+  have hValueEqPhi : ∀ f (h : f ∈ O.1), residueValue O f = φ ⟨f, h⟩ := fun f h => (hφ ⟨f, h⟩).symm
   have hconst : ∀ c : F, algebraMap F K c ∈ O.1 := O.2.1
   have ht : 𝓑.t ∈ O.1 := (hO.2.2 𝓑.t (Or.inl rfl)).1
   have hω : ∀ l, 𝓑.ω l ∈ O.1 := fun l => (hO.2.2 _ (Or.inr (Or.inr (Or.inl ⟨l, rfl⟩)))).1
   have hmul : ∀ f f', f ∈ O.1 → f' ∈ O.1 → residueValue O (f * f') = residueValue O f * residueValue O f' := by
     intro f f' hf hf'
-    rw [hVal2 _ (mul_mem hf hf'), hVal2 _ hf, hVal2 _ hf', ← map_mul]
+    rw [hValueEqPhi _ (mul_mem hf hf'), hValueEqPhi _ hf, hValueEqPhi _ hf', ← map_mul]
     rfl
-  have hAdd2 : ∀ f f', f ∈ O.1 → f' ∈ O.1 → residueValue O (f + f') = residueValue O f + residueValue O f' := by
+  have hValueAdd : ∀ f f', f ∈ O.1 → f' ∈ O.1 → residueValue O (f + f') = residueValue O f + residueValue O f' := by
     intro f f' hf hf'
-    rw [hVal2 _ (add_mem hf hf'), hVal2 _ hf, hVal2 _ hf', ← map_add]
+    rw [hValueEqPhi _ (add_mem hf hf'), hValueEqPhi _ hf, hValueEqPhi _ hf', ← map_add]
     rfl
-  have hPolyBound4 : ∀ p : F[X], aeval 𝓑.t p ∈ O.1 ∧ residueValue O (aeval 𝓑.t p) = p.eval (residueValue O 𝓑.t) := by
+  have hAevalMemAndValue : ∀ p : F[X], aeval 𝓑.t p ∈ O.1 ∧ residueValue O (aeval 𝓑.t p) = p.eval (residueValue O 𝓑.t) := by
     intro p
     induction p using Polynomial.induction_on' with
     | add p q hp hq =>
-      rw [map_add, eval_add, hAdd2 _ _ hp.1 hq.1, hp.2, hq.2]
+      rw [map_add, eval_add, hValueAdd _ _ hp.1 hq.1, hp.2, hq.2]
       exact ⟨add_mem hp.1 hq.1, rfl⟩
     | monomial n a =>
-      have hPowBound8 : ∀ k : ℕ, 𝓑.t ^ k ∈ O.1 ∧ residueValue O (𝓑.t ^ k) = residueValue O 𝓑.t ^ k := by
+      have hPowMemAndValue : ∀ k : ℕ, 𝓑.t ^ k ∈ O.1 ∧ residueValue O (𝓑.t ^ k) = residueValue O 𝓑.t ^ k := by
         intro k
         induction k with
         | zero =>
@@ -307,30 +307,30 @@ theorem derivation_vanishing_of_point_properties : TableRigidityFromResiduePrope
         | succ k hk =>
           rw [pow_succ, pow_succ, hmul _ _ hk.1 ht, hk.2]
           exact ⟨mul_mem hk.1 ht, rfl⟩
-      rw [aeval_monomial, eval_monomial, hmul _ _ (hconst a) (hPowBound8 n).1, hc, (hPowBound8 n).2]
-      exact ⟨mul_mem (hconst a) (hPowBound8 n).1, rfl⟩
+      rw [aeval_monomial, eval_monomial, hmul _ _ (hconst a) (hPowMemAndValue n).1, hc, (hPowMemAndValue n).2]
+      exact ⟨mul_mem (hconst a) (hPowMemAndValue n).1, rfl⟩
   have hsum : ∀ f : Fin (𝓑.m + 1) → K, (∀ a, f a ∈ O.1) →
       residueValue O (∑ a, f a) = ∑ a, residueValue O (f a) := by
     intro f hf
-    rw [hVal2 _ (sum_mem fun a _ => hf a)]
+    rw [hValueEqPhi _ (sum_mem fun a _ => hf a)]
     have e : (⟨∑ a, f a, sum_mem fun a _ => hf a⟩ : O.1) = ∑ a, ⟨f a, hf a⟩ :=
       Subtype.ext (by simp)
     rw [e, map_sum]
-    exact Finset.sum_congr rfl fun a _ => (hVal2 _ (hf a)).symm
+    exact Finset.sum_congr rfl fun a _ => (hValueEqPhi _ (hf a)).symm
   have hx : ∀ l b, residueValue O (𝓑.ω l) * residueValue O (𝓑.ω b) =
       ∑ a, (𝓑.table l b a).eval (residueValue O 𝓑.t) * residueValue O (𝓑.ω a) := by
     intro l b
-    rw [← hmul _ _ (hω l) (hω b), 𝓑.mul_eq, hsum _ fun a => mul_mem (hPolyBound4 _).1 (hω a)]
+    rw [← hmul _ _ (hω l) (hω b), 𝓑.mul_eq, hsum _ fun a => mul_mem (hAevalMemAndValue _).1 (hω a)]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [hmul _ _ (hPolyBound4 _).1 (hω a), (hPolyBound4 _).2]
+    rw [hmul _ _ (hAevalMemAndValue _).1 (hω a), (hAevalMemAndValue _).2]
   have hx0 : residueValue O (𝓑.ω 0) = 1 := by
     rw [𝓑.atZero, ← map_one (algebraMap F K), hc]
-  have hDetAux4 : (Matrix.of fun l l' => (𝓑.table l l' 0).eval (residueValue O 𝓑.t)).det ≠ 0 := by
+  have hDetNe64 : (Matrix.of fun l l' => (𝓑.table l l' 0).eval (residueValue O 𝓑.t)).det ≠ 0 := by
     convert hO.2.1 using 1
     rw [← coe_evalRingHom, RingHom.map_det]
     congr 1
   refine eq_zero_of_structure_constants (c := fun l l' a => (𝓑.table l l' a).eval (residueValue O 𝓑.t))
-    (fun b a => ?_) (fun l l' a => ?_) (fun l l' b a => ?_) (fun l => ?_) hDetAux4
+    (fun b a => ?_) (fun l l' a => ?_) (fun l l' b a => ?_) (fun l => ?_) hDetNe64
     (fun l => residueValue O (𝓑.ω l)) v hx0 hx hWitness
   · rw [table_zero_left]
     split_ifs <;> simp

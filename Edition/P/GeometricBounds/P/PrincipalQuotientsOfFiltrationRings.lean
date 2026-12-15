@@ -35,8 +35,8 @@ private theorem cancel_leading_coeff_raises_order {u v : L⸨X⸩} (hWitness : v
   · have e1 : u.coeff d.order = 0 := HahnSeries.coeff_eq_zero_of_lt_order hlt
     have e2 : v.coeff d.order = 0 := HahnSeries.coeff_eq_zero_of_lt_order (by rw [← h]; exact hlt)
     rw [e1, e2, mul_zero, sub_zero]
-  · have hNz2 : v.coeff v.order ≠ 0 := HahnSeries.coeff_order_eq_zero.not.2 hWitness
-    rw [heq, hc, h, div_mul_cancel₀ _ hNz2, sub_self]
+  · have hCoeffNe : v.coeff v.order ≠ 0 := HahnSeries.coeff_order_eq_zero.not.2 hWitness
+    rw [heq, hc, h, div_mul_cancel₀ _ hCoeffNe, sub_self]
 
 private theorem quotient_finrank_le_of_span {A : Type} [CommRing A] [Algebra L A] (x : A) {a : ℕ} (z : Fin a → A)
     (h : ∀ w : A, w ∈ Submodule.span L (Set.range z) ⊔ (Ideal.span {x}).restrictScalars L) :
@@ -61,10 +61,10 @@ theorem finite_quotient_and_finrank_le_pole_order (hE : FieldStructure) (C : Sat
     Module.Finite L (C.ring ⧸ Ideal.span {x}) ∧
       Module.finrank L (C.ring ⧸ Ideal.span {x}) ≤ (-x.1.order).toNat := by
   classical
-  obtain ⟨hValEq, hGapLe, -⟩ := (hE L g C.ring).2 C hC rfl
+  obtain ⟨hSpec91, hOrder, -⟩ := (hE L g C.ring).2 C hC rfl
   set a := (-x.1.order).toNat with haDef
   have hx1 : x.1 ≠ 0 := fun h => hx (Subtype.ext h)
-  have hxa : x.1.order = -(a : ℤ) := by have := hValEq x.1 x.2; omega
+  have hxa : x.1.order = -(a : ℤ) := by have := hSpec91 x.1 x.2; omega
   rcases Nat.eq_zero_or_pos a with ha0 | haPos
   · refine quotient_finrank_le_of_span x (fun _ => 0) fun w => Submodule.mem_sup_right ?_
     rw [Submodule.restrictScalars_mem]
@@ -74,19 +74,19 @@ theorem finite_quotient_and_finrank_le_pole_order (hE : FieldStructure) (C : Sat
       rwa [hxa, ha0, Nat.cast_zero, neg_zero] at this
     have hd : x - algebraMap L C.ring c = 0 := by
       by_contra hd
-      have hBasicBound : (x - algebraMap L C.ring c).1 ≠ 0 := fun h => hd (Subtype.ext h)
+      have hNeZero : (x - algebraMap L C.ring c).1 ≠ 0 := fun h => hd (Subtype.ext h)
       have hcoe : (x - algebraMap L C.ring c).1 = x.1 - HahnSeries.single 0 c := by
         rw [← algebraMap_eq_single_zero]; rfl
-      have hZeroTerm : ∀ n ≤ (0 : ℤ), (x - algebraMap L C.ring c).1.coeff n = 0 := by
+      have hCoeffZero : ∀ n ≤ (0 : ℤ), (x - algebraMap L C.ring c).1.coeff n = 0 := by
         intro n hn
         rw [hcoe, HahnSeries.coeff_sub, HahnSeries.coeff_single]
         rcases hn.lt_or_eq with hlt | rfl
         · rw [HahnSeries.coeff_eq_zero_of_lt_order (by rw [hxa, ha0]; simpa using hlt)]; simp [hlt.ne]
         · simp [c]
-      exact (HahnSeries.coeff_order_eq_zero.not.2 hBasicBound) (hZeroTerm _ (hValEq _ (x - algebraMap L C.ring c).2))
+      exact (HahnSeries.coeff_order_eq_zero.not.2 hNeZero) (hCoeffZero _ (hSpec91 _ (x - algebraMap L C.ring c).2))
     rw [sub_eq_zero.1 hd, Ideal.span_singleton_eq_top.2 ((Ne.isUnit hc).map (algebraMap L C.ring))]
     exact Submodule.mem_top
-  have hG : {k : ℕ | ∀ f ∈ C.ring, f.order ≠ -(k : ℤ)}.Finite := Set.finite_of_encard_eq_coe hGapLe
+  have hG : {k : ℕ | ∀ f ∈ C.ring, f.order ≠ -(k : ℤ)}.Finite := Set.finite_of_encard_eq_coe hOrder
   obtain ⟨B, hB⟩ := hG.bddAbove
   have hex : ∀ r : Fin a, ∃ m, m % a = r ∧ ∃ f ∈ C.ring, f ≠ 0 ∧ f.order = -(m : ℤ) := by
     intro r
@@ -102,9 +102,9 @@ theorem finite_quotient_and_finrank_le_pole_order (hE : FieldStructure) (C : Sat
     omega
   let n : Fin a → ℕ := fun r => Nat.find (hex r)
   have hn : ∀ r : Fin a, n r % a = r ∧ ∃ f ∈ C.ring, f ≠ 0 ∧ f.order = -(n r : ℤ) := fun r => Nat.find_spec (hex r)
-  have hMin2 : ∀ (r : Fin a) (m : ℕ), m % a = r → (∃ f ∈ C.ring, f ≠ 0 ∧ f.order = -(m : ℤ)) → n r ≤ m :=
+  have hOrderLe : ∀ (r : Fin a) (m : ℕ), m % a = r → (∃ f ∈ C.ring, f ≠ 0 ∧ f.order = -(m : ℤ)) → n r ≤ m :=
     fun r m h1 h2 => Nat.find_min' (hex r) ⟨h1, h2⟩
-  choose f hfA hfNeZero2 hfo using fun r => (hn r).2
+  choose f hfA hfNe23 hfo using fun r => (hn r).2
   let z : Fin a → C.ring := fun r => ⟨f r, hfA r⟩
   refine quotient_finrank_le_of_span x z ?_
   set V := Submodule.span L (Set.range z) ⊔ (Ideal.span {x}).restrictScalars L
@@ -114,17 +114,17 @@ theorem finite_quotient_and_finrank_le_pole_order (hE : FieldStructure) (C : Sat
     | _ p ih =>
     intro w hw0 hwo
     set r : Fin a := ⟨p % a, Nat.mod_lt _ haPos⟩
-    have hnr : n r ≤ p := hMin2 r p rfl ⟨w.1, w.2, hw0, hwo⟩
+    have hnr : n r ≤ p := hOrderLe r p rfl ⟨w.1, w.2, hw0, hwo⟩
     obtain ⟨k, hk⟩ : a ∣ p - n r := (Nat.modEq_iff_dvd' hnr).1 (hn r).1
     have hp : p = n r + a * k := by rw [← hk]; omega
     set w' : C.ring := x ^ k * z r
-    have hwPrimeSpec : w'.1 = x.1 ^ k * f r := rfl
-    have hwPrimeNe : w'.1 ≠ 0 := by rw [hwPrimeSpec]; exact mul_ne_zero (pow_ne_zero k hx1) (hfNeZero2 r)
+    have hValEq2 : w'.1 = x.1 ^ k * f r := rfl
+    have hwPrimeNe : w'.1 ≠ 0 := by rw [hValEq2]; exact mul_ne_zero (pow_ne_zero k hx1) (hfNe23 r)
     have hwPrimeOrder : w'.1.order = -(p : ℤ) := by
-      rw [hwPrimeSpec, HahnSeries.order_mul (pow_ne_zero k hx1) (hfNeZero2 r), HahnSeries.order_pow, hxa, hfo r, hp,
+      rw [hValEq2, HahnSeries.order_mul (pow_ne_zero k hx1) (hfNe23 r), HahnSeries.order_pow, hxa, hfo r, hp,
         nsmul_eq_mul]
       push_cast; ring
-    have hwPrimeMemV : w' ∈ V := by
+    have hwMem : w' ∈ V := by
       rcases k with _ | k
       · exact Submodule.mem_sup_left (Submodule.subset_span ⟨r, by simp [w']⟩)
       · refine Submodule.mem_sup_right ?_
@@ -134,27 +134,27 @@ theorem finite_quotient_and_finrank_le_pole_order (hE : FieldStructure) (C : Sat
     set c := w.1.coeff w.1.order / w'.1.coeff w'.1.order
     set e : C.ring := algebraMap L C.ring c * w'
     have hcoe : (w - e).1 = w.1 - c • w'.1 := by rw [smul_eq_algebraMap_mul]; rfl
-    have hDecomp : w = (w - e) + e := by abel
-    rw [hDecomp]
-    refine V.add_mem ?_ (by rw [show e = c • w' from (Algebra.smul_def c w').symm]; exact V.smul_mem c hwPrimeMemV)
+    have hSplit : w = (w - e) + e := by abel
+    rw [hSplit]
+    refine V.add_mem ?_ (by rw [show e = c • w' from (Algebra.smul_def c w').symm]; exact V.smul_mem c hwMem)
     by_cases hz : (w - e).1 = 0
     · rw [show w - e = 0 from Subtype.ext hz]; exact V.zero_mem
     have hlt : w.1.order < (w - e).1.order := by
       rcases cancel_leading_coeff_raises_order hwPrimeNe (hwo.trans hwPrimeOrder.symm) with h0 | hlt
       · exact absurd (hcoe.trans h0) hz
       · rwa [hcoe]
-    have hle := hValEq _ (w - e).2
+    have hle := hSpec91 _ (w - e).2
     rw [hwo] at hlt
     exact ih (-(w - e).1.order).toNat (by omega) _ hz (by omega)
   intro w
   by_cases hw : w.1 = 0
   · rw [show w = 0 from Subtype.ext hw]; exact V.zero_mem
-  · have := hValEq w.1 w.2
+  · have := hSpec91 w.1 w.2
     exact key (-w.1.order).toNat w hw (by omega)
 
 theorem filtration_ring_not_field (hE : FieldStructure) (C : SaturatedFiltration L g) (hC : C.IsStandard) : ¬ IsField C.ring := by
   intro hF
-  have hValEq := ((hE L g C.ring).2 C hC rfl).1
+  have hSpec91 := ((hE L g C.ring).2 C hC rfl).1
   have hng : 2 * g + 1 ∉ C.order_nonpos_and_gap_encard_eq := fun h => by have := (hC.range _ h).2; omega
   set y : C.ring := ⟨C.f (2 * g + 1), Algebra.subset_adjoin ⟨_, rfl⟩⟩
   have hy1 : y.1.coeff (-((2 * g + 1 : ℕ) : ℤ)) = 1 := by
@@ -164,29 +164,29 @@ theorem filtration_ring_not_field (hE : FieldStructure) (C : SaturatedFiltration
   obtain ⟨w, hw⟩ := hF.mul_inv_cancel hy0
   have hw1 : y.1 * w.1 = 1 := congrArg Subtype.val hw
   have hw0 : w.1 ≠ 0 := fun h => by rw [h, mul_zero] at hw1; exact zero_ne_one hw1
-  have hyNeZero2 : y.1 ≠ 0 := fun h => by rw [h, zero_mul] at hw1; exact zero_ne_one hw1
-  have hsum := HahnSeries.order_mul hyNeZero2 hw0
+  have hyNeZero : y.1 ≠ 0 := fun h => by rw [h, zero_mul] at hw1; exact zero_ne_one hw1
+  have hsum := HahnSeries.order_mul hyNeZero hw0
   rw [hw1, HahnSeries.order_one] at hsum
   have h1 := HahnSeries.order_le_of_coeff_ne_zero (hy1.symm ▸ one_ne_zero : y.1.coeff _ ≠ 0)
-  have h2 := hValEq w.1 w.2
+  have h2 := hSpec91 w.1 w.2
   push_cast at h1
   omega
 
 theorem exists_ker_elem_order_twice_genus_add_one (hB : BasisReduction) (C : SaturatedFiltration L g) (hC : C.IsStandard) (χ : C.ring →ₐ[L] L) :
     ∃ x ∈ RingHom.ker χ, x ≠ 0 ∧ x.1.order = -((2 * g + 1 : ℕ) : ℤ) := by
-  have hMon : IsMonicPole (2 * g + 1) (C.f (2 * g + 1)) := (hB L g C hC).2.1 _ (by omega)
+  have hCoeff : IsMonicPole (2 * g + 1) (C.f (2 * g + 1)) := (hB L g C hC).2.1 _ (by omega)
   set y : C.ring := ⟨C.f (2 * g + 1), Algebra.subset_adjoin ⟨_, rfl⟩⟩
   set x : C.ring := y - algebraMap L C.ring (χ y)
   have hcoeff : ∀ m : ℤ, x.1.coeff m = (C.f (2 * g + 1)).coeff m - (if m = 0 then χ y else 0) := by
     intro m
     show (C.f (2 * g + 1) - algebraMap L L⸨X⸩ (χ y)).coeff m = _
     by_cases hm : m = 0 <;> simp [hm, algebraMap_eq_single_zero]
-  have hNonzero : -((2 * g + 1 : ℕ) : ℤ) ≠ 0 := by omega
+  have hNeZero2 : -((2 * g + 1 : ℕ) : ℤ) ≠ 0 := by omega
   have h1 : x.1.coeff (-((2 * g + 1 : ℕ) : ℤ)) = 1 := by
-    rw [hcoeff, hMon.1]; simp only [hNonzero, ↓reduceIte, sub_zero]
-  have hLow4 : ∀ m < -((2 * g + 1 : ℕ) : ℤ), x.1.coeff m = 0 := fun m hm => by
+    rw [hcoeff, hCoeff.1]; simp only [hNeZero2, ↓reduceIte, sub_zero]
+  have hCoeffZero2 : ∀ m < -((2 * g + 1 : ℕ) : ℤ), x.1.coeff m = 0 := fun m hm => by
     have hm0 : m ≠ 0 := by omega
-    rw [hcoeff, hMon.2 m hm]; simp only [hm0, ↓reduceIte, sub_zero]
+    rw [hcoeff, hCoeff.2 m hm]; simp only [hm0, ↓reduceIte, sub_zero]
   have hx0 : x.1 ≠ 0 := fun h => by rw [h, HahnSeries.coeff_zero] at h1; exact zero_ne_one h1
   refine ⟨x, ?_, fun h => hx0 (by rw [h]; rfl), ?_⟩
   · rw [RingHom.mem_ker]
@@ -194,6 +194,6 @@ theorem exists_ker_elem_order_twice_genus_add_one (hB : BasisReduction) (C : Sat
   · refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero (by rw [h1]; exact one_ne_zero)) ?_
     by_contra hlt
     push Not at hlt
-    exact (HahnSeries.coeff_order_eq_zero.not.2 hx0) (hLow4 _ hlt)
+    exact (HahnSeries.coeff_order_eq_zero.not.2 hx0) (hCoeffZero2 _ hlt)
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.IntegralClosureAndPointCriteria.FiltrationRingQuotients

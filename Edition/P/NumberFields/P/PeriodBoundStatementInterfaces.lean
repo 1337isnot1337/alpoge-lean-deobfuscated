@@ -17,7 +17,7 @@ namespace ArithmeticCore.NumberFields.Constants2
 open MvPolynomial NumberField Module Height ArithmeticCore.V HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.V.AuxiliaryTower (FrameExponentData StageSizeCondition)
+open ArithmeticCore.V.Finite2 (FrameExponentData StageSizeCondition)
 open ArithmeticCore.V.SmallHeight2 (Frames2 scale_transfer_props IsOpenLocusPoint FiberTranscendenceDegreeLt Dominates2)
 
 def logDegreeDiscScale (B : ℕ) (F : Type) [Field F] [NumberField F] : ℝ :=
@@ -78,7 +78,7 @@ structure IntegralPresentationData {γ α β F : Type} [Field F] [NumberField F]
   transferCost : logDegreeDiscScale B F ≤ ρ * J
   small : ∀ g, logHouse (c g) ≤ ρ * J
   size : ∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ k
-  hDenNeZero2 : evalParamsVars c (z ∘ .inl) den ≠ 0
+  denNe : evalParamsVars c (z ∘ .inl) den ≠ 0
   rel : ∀ l, evalParamsVars c (z ∘ .inl) den * z (.inr l) = evalParamsVars c (z ∘ .inl) (num l)
   modulus : M ≠ 0 ∧ logNorm2 M ≤ k * J
 

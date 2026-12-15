@@ -16,11 +16,11 @@ open StatementData NumberField Height Module
 private theorem log_height_one_algebra_map (K F : Type) [Field K] [NumberField K] [Field F]
     [NumberField F] [Algebra K F] (z : K) :
     logHeight₁ (algebraMap K F z) = finrank K F * logHeight₁ z := by
-  have thetaLevel : (fun i => algebraMap K F (![z, 1] i)) = ![algebraMap K F z, 1] := by
+  have hVecMap : (fun i => algebraMap K F (![z, 1] i)) = ![algebraMap K F z, 1] := by
     funext i
     fin_cases i <;> simp
   rw [logHeight₁_eq_log_mulHeight₁, logHeight₁_eq_log_mulHeight₁, mulHeight₁_eq_mulHeight,
-    mulHeight₁_eq_mulHeight, ← thetaLevel, ArithmeticCore.Roth2.Subspace2.mul_height_algebra_map2, Real.log_pow]
+    mulHeight₁_eq_mulHeight, ← hVecMap, ArithmeticCore.Roth2.Subspace2.mul_height_algebra_map2, Real.log_pow]
 
 theorem height_invariant_under_extension : HeightInvariantUnderExtension := by
   intro K F _ _ _ _ _ z

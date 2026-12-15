@@ -16,10 +16,10 @@ open scoped MatrixGroups Classical
 
 theorem cartan_image_of_commute_or_anticommute {F : Type} [Field F] {p : ℕ} [Fact p.Prime]
     {W : WeierstrassCurve F} {e : (Fin 2 → ZMod p) →+ GeometricPoints W} (he : IsTorsionBasis W p e)
-    {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hStepError : J.trace = 0) (hIndexJ : ∀ a : ZMod p, a ^ 2 + J.det ≠ 0)
+    {J : Matrix (Fin 2) (Fin 2) (ZMod p)} (hTraceZero11 : J.trace = 0) (hIndexJ : ∀ a : ZMod p, a ^ 2 + J.det ≠ 0)
     (h : ∀ g ∈ (galoisRepresentation he).range, (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = J * g ∨ (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * J = -(J * g)) :
     HasCartanNormalizerImage W p := by
-  refine ⟨e, Jᵀ, he, ⟨by rw [trace_transpose]; exact hStepError, fun a => by rw [det_transpose]; exact hIndexJ a⟩,
+  refine ⟨e, Jᵀ, he, ⟨by rw [trace_transpose]; exact hTraceZero11, fun a => by rw [det_transpose]; exact hIndexJ a⟩,
     fun σ => ?_⟩
   have key : ∀ a b, galoisAction W σ (e a) = e b →
       b = (galoisRepresentation he σ : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ a := fun a b hab =>

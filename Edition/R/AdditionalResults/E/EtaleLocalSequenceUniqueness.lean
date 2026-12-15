@@ -24,18 +24,18 @@ theorem sequence_equiv_of_etale_compat (R : AffineBlowupSequenceRule.{u}) :
       [AlgebraicGeometry.QuasiCompact p] [AlgebraicGeometry.IsReduced Y]
       (B B' : BlowupSequence2 Y),
       IsEtaleDescentOfAffineRule R k Y p B → IsEtaleDescentOfAffineRule R k Y p B' → B.IsSequenceIso B' := by
-  intro k hk hkReal Y p hft hqc hReductionBound B B' hB hB'
-  obtain ⟨W, q, g, hCover3, hReduced, hNormBound3, hQCAux, hLimit, hAuxiliary4, hcomp⟩ :=
+  intro k hk hkAlg Y p hft hqc hProp B B' hB hB'
+  obtain ⟨W, q, g, hCover, hReduced, hNormBound, hQCAux, hLimit, hAuxiliary4, hcomp⟩ :=
     exists_reduced_affine_etale_cover Y p
-  have : AlgebraicGeometry.IsAffine W := hCover3
+  have : AlgebraicGeometry.IsAffine W := hCover
   have : AlgebraicGeometry.IsReduced W := hReduced
-  have : AlgebraicGeometry.LocallyOfFiniteType q := hNormBound3
+  have : AlgebraicGeometry.LocallyOfFiniteType q := hNormBound
   have : AlgebraicGeometry.QuasiCompact q := hQCAux
   have : AlgebraicGeometry.Etale g := hLimit
   have : AlgebraicGeometry.Surjective g := hAuxiliary4
   have : AlgebraicGeometry.Flat g := inferInstance
   have hs : ∀ y : ↥Y, ∃ w : ↥W, g.base w = y := fun y => hAuxiliary4.surj y
-  exact (hB W q g hcomp hs).exists_factor_of_surjective (hB' W q g hcomp hs) (BlowupSequence2.sequenceIso_refl _)
+  exact (hB W q g hcomp hs).descend5 (hB' W q g hcomp hs) (BlowupSequence2.sequenceIso_refl _)
 
 end SchemeGeometry
 

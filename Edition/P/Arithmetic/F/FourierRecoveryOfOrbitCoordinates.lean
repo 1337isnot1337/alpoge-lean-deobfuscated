@@ -25,9 +25,9 @@ theorem sum_fourier_modes_eq_smul_zero {L M : Type} [Field L] [AddCommMonoid M] 
     split_ifs with h0
     · subst h0
       simp
-    · have hNonzero : ζ ^ j ≠ 1 := hζ.pow_ne_one_of_pos_of_lt h0 (Finset.mem_range.mp hj)
+    · have hZetaPowNe : ζ ^ j ≠ 1 := hζ.pow_ne_one_of_pos_of_lt h0 (Finset.mem_range.mp hj)
       simp_rw [pow_mul]
-      rw [geom_sum_eq hNonzero, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow, sub_self, zero_div]
+      rw [geom_sum_eq hZetaPowNe, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow, sub_self, zero_div]
   rw [Finset.sum_congr rfl hsum, Finset.sum_eq_single 0]
   · simp
   · intro j _ hj

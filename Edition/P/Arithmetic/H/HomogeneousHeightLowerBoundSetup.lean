@@ -28,14 +28,14 @@ def HomogeneousSpanOfNoCommonZero : Prop :=
 def ExistsNonsingularSelection : Prop :=
   ∀ (F : Type) [Field F] (q D : ℕ) (β : Type) (e : β → MvPolynomial (Fin q) F), (∀ b, (e b).IsHomogeneous D) →
     (∀ g : MvPolynomial (Fin q) F, g.IsHomogeneous D → g ∈ Submodule.span F (Set.range e)) →
-    ∃ selectionMatrix : degreeExponents3 q D → β, (Matrix.of fun μ ν : degreeExponents3 q D => (e (selectionMatrix μ)).coeff ν).det ≠ 0
+    ∃ indexMap20 : degreeExponents3 q D → β, (Matrix.of fun μ ν : degreeExponents3 q D => (e (indexMap20 μ)).coeff ν).det ≠ 0
 
 def AdjugateRepresentation : Prop :=
-  ∀ (F : Type) [Field F] (q D : ℕ) (β : Type) (e : β → MvPolynomial (Fin q) F) (selectionMatrix : degreeExponents3 q D → β),
+  ∀ (F : Type) [Field F] (q D : ℕ) (β : Type) (e : β → MvPolynomial (Fin q) F) (indexMap20 : degreeExponents3 q D → β),
     (∀ b, (e b).IsHomogeneous D) → ∀ g : MvPolynomial (Fin q) F, g.IsHomogeneous D →
-      C (Matrix.of fun μ ν : degreeExponents3 q D => (e (selectionMatrix μ)).coeff ν).det * g =
+      C (Matrix.of fun μ ν : degreeExponents3 q D => (e (indexMap20 μ)).coeff ν).det * g =
         ∑ μ, C (Matrix.vecMul (fun ν : degreeExponents3 q D => g.coeff ν)
-          (Matrix.of fun μ ν : degreeExponents3 q D => (e (selectionMatrix μ)).coeff ν).adjugate μ) * e (selectionMatrix μ)
+          (Matrix.of fun μ ν : degreeExponents3 q D => (e (indexMap20 μ)).coeff ν).adjugate μ) * e (indexMap20 μ)
 
 def AdjugateHeightBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (S κ : Type) [Fintype S] [DecidableEq S] [Fintype κ] (M : Matrix S S F)
@@ -48,8 +48,7 @@ def HomogeneousMonomialHeightBound : Prop :=
     logHeight (fun μ : degreeExponents3 q D => eval x (monomial μ.1 (1 : F))) ≤ D * logHeight x
 
 def HeightLowerBoundAssembly : Prop :=
-  EffectiveNullstellensatz → DegreeExponentCount → HomogeneousSpanOfNoCommonZero → ExistsNonsingularSelection →
-      AdjugateRepresentation → AdjugateHeightBound → HomogeneousMonomialHeightBound →
+  EffectiveNullstellensatz → DegreeExponentCount → HomogeneousSpanOfNoCommonZero → ExistsNonsingularSelection → AdjugateRepresentation → AdjugateHeightBound → HomogeneousMonomialHeightBound →
     homogeneousImageHeightLowerBound
 
 end ArithmeticCore.WeightedCopyFamily.MapsToProj

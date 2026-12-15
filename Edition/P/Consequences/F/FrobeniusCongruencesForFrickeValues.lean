@@ -73,38 +73,38 @@ private theorem heckeAction_coe {l : ℕ} (hl : 0 < l) (b : Option (Fin l)) (τ 
   have hl' : (0 : ℝ) < l := by exact_mod_cast hl
   cases b with
   | none =>
-    have hMapAux4 : 0 < ((l : ℂ) * τ).im := by simpa using mul_pos hl' τ.im_pos
+    have hImPos11 : 0 < ((l : ℂ) * τ).im := by simpa using mul_pos hl' τ.im_pos
     simp only [heckeAction, heckeMatrix]
-    rw [ofComplex_apply_of_im_pos hMapAux4]
+    rw [ofComplex_apply_of_im_pos hImPos11]
     simp
   | some k =>
-    have hMapAux4 : 0 < (((τ : ℂ) + k.val) / l).im := by simpa using div_pos τ.im_pos hl'
+    have hImPos11 : 0 < (((τ : ℂ) + k.val) / l).im := by simpa using div_pos τ.im_pos hl'
     simp only [heckeAction, heckeMatrix]
-    rw [ofComplex_apply_of_im_pos hMapAux4]
+    rw [ofComplex_apply_of_im_pos hImPos11]
     simp
 
 private theorem smul_heckeAction_eq_of_fixed {l : ℕ} (hl : 0 < l) {τ₀ : ℍ} {A : Matrix (Fin 2) (Fin 2) ℤ}
-    {γ : SL(2, ℤ)} {b : Option (Fin l)} (hScaleLe13 : A = γ.1 * heckeMatrix l b) (hATau : IsMobiusTransform A τ₀ τ₀) :
+    {γ : SL(2, ℤ)} {b : Option (Fin l)} (hScaleLe13 : A = γ.1 * heckeMatrix l b) (hFixed69 : IsMobiusTransform A τ₀ τ₀) :
     γ • heckeAction l b τ₀ = τ₀ := by
   set w := heckeAction l b τ₀
   have hden : ((γ.1 1 0 : ℤ) : ℂ) * (w : ℂ) + ((γ.1 1 1 : ℤ) : ℂ) ≠ 0 := by
     intro h
-    have hMapAux4 := congrArg Complex.im h
+    have hImPos11 := congrArg Complex.im h
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-      add_zero, coe_im, Complex.zero_im] at hMapAux4
-    have hAux2 : γ.1 1 0 = 0 := by
-      have := mul_eq_zero.1 hMapAux4
+      add_zero, coe_im, Complex.zero_im] at hImPos11
+    have hEntryOneZero : γ.1 1 0 = 0 := by
+      have := mul_eq_zero.1 hImPos11
       rcases this with h0 | h0
       · exact_mod_cast h0
       · exact absurd h0 w.im_pos.ne'
-    rw [hAux2] at h
-    have hEleven : γ.1 1 1 = 0 := by simpa using h
-    have hDetAux4 := γ.2
-    rw [Matrix.det_fin_two, hAux2, hEleven] at hDetAux4
-    simp at hDetAux4
+    rw [hEntryOneZero] at h
+    have hEntryOneOne : γ.1 1 1 = 0 := by simpa using h
+    have hDet := γ.2
+    rw [Matrix.det_fin_two, hEntryOneZero, hEntryOneOne] at hDet
+    simp at hDet
   have hd : ((heckeMatrix l b 1 1 : ℤ) : ℂ) ≠ 0 := by
     cases b <;> simp [heckeMatrix, hl.ne']
-  obtain ⟨_, hc⟩ := hATau
+  obtain ⟨_, hc⟩ := hFixed69
   have e : ∀ i j, A i j = ∑ k, γ.1 i k * heckeMatrix l b k j := fun i j => by
     rw [hScaleLe13, Matrix.mul_apply]
   simp only [Fin.sum_univ_two] at e
@@ -118,85 +118,85 @@ private theorem smul_heckeAction_eq_of_fixed {l : ℕ} (hl : 0 < l) {τ₀ : ℍ
   linear_combination hc
 
 theorem fricke_values_frobenius_congruence (hT : KroneckerFrickeInputs) {M : Type} [Field M] [NumberField M] (ιM : M →+* ℂ)
-    (p l : ℕ) [Fact p.Prime] (hl : l.Prime) (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p)
+    (p l : ℕ) [Fact p.Prime] (hl : l.Prime) (hlGe : 5 ≤ l) (hlSmall : l ≠ p)
     (w' : HeightOneSpectrum (𝓞 M)) (hlMemIdeal : ((l : 𝓞 M)) ∈ w'.asIdeal) (τ₀ : ℍ)
-    (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : A.det = l) (hATau : IsMobiusTransform A τ₀ τ₀)
+    (A : Matrix (Fin 2) (Fin 2) ℤ) (hA : A.det = l) (hFixed69 : IsMobiusTransform A τ₀ τ₀)
     (k : Fin 3) (Ξ : (Fin 2 → ZMod p) → M)
-    (hXiSpec : ∀ v, v ≠ 0 → ιM (Ξ v) = frickeScale k p * frickeFunction k p v τ₀) :
+    (hXiEq5 : ∀ v, v ≠ 0 → ιM (Ξ v) = frickeScale k p * frickeFunction k p v τ₀) :
     (∀ v, v ≠ 0 → w'.valuation M (Ξ ((A.map ((↑) : ℤ → ZMod p)).mulVec v) - Ξ v ^ l) < 1) ∨
     (∀ v, v ≠ 0 → w'.valuation M (Ξ ((A.map ((↑) : ℤ → ZMod p)).mulVec v) ^ l -
       Ξ ((l : ZMod p) • v)) < 1) := by
   obtain ⟨γ, b, hScaleLe13⟩ := exists_eq_sl_mul_hecke_matrix hl A hA
-  have hj : IsIntegral ℤ (modularJ τ₀) := is_integral_j_of_prime_det_fixed hT hl hA hATau
-  have hFix4 : γ • heckeAction l b τ₀ = τ₀ := smul_heckeAction_eq_of_fixed hl.pos hScaleLe13 hATau
+  have hj : IsIntegral ℤ (modularJ τ₀) := is_integral_j_of_prime_det_fixed hT hl hA hFixed69
+  have hFixed : γ • heckeAction l b τ₀ = τ₀ := smul_heckeAction_eq_of_fixed hl.pos hScaleLe13 hFixed69
   set G : Matrix (Fin 2) (Fin 2) (ZMod p) := A.map ((↑) : ℤ → ZMod p) with hG
-  have hModLt3 : (l : ZMod p) ≠ 0 := by
+  have hlNe : (l : ZMod p) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
     intro h
-    exact hLogHeight2 ((Nat.prime_dvd_prime_iff_eq Fact.out hl).1 h).symm
-  have hDetNe8 : G.det ≠ 0 := by
+    exact hlSmall ((Nat.prime_dvd_prime_iff_eq Fact.out hl).1 h).symm
+  have hDetNe : G.det ≠ 0 := by
     have : G.det = (l : ZMod p) := by
       rw [hG, show A.map ((↑) : ℤ → ZMod p) = (Int.castRingHom (ZMod p)).mapMatrix A from rfl,
         ← RingHom.map_det, hA]
       simp
     rw [this]
-    exact hModLt3
-  have hGAux5 : ∀ v, v ≠ 0 → G.mulVec v ≠ 0 := fun v hWitness h => hWitness (eq_zero_of_mulVec_eq_zero hDetNe8 h)
-  have hlv : ∀ v : Fin 2 → ZMod p, v ≠ 0 → (l : ZMod p) • v ≠ 0 := fun v hWitness => smul_ne_zero hModLt3 hWitness
+    exact hlNe
+  have hMulVecNe : ∀ v, v ≠ 0 → G.mulVec v ≠ 0 := fun v hWitness h => hWitness (eq_zero_of_mulVec_eq_zero hDetNe h)
+  have hlv : ∀ v : Fin 2 → ZMod p, v ≠ 0 → (l : ZMod p) • v ≠ 0 := fun v hWitness => smul_ne_zero hlNe hWitness
   set W : (Fin 2 → ZMod p) → ℂ := fun v => (frickeScale k p : ℂ) * frickeFunction k p v τ₀ with hW
   have hWIntegral3 : ∀ v, v ≠ 0 → IsIntegral ℤ (W v) := fun v hWitness =>
     scaled_fricke_integral_of_j_integral hT k p hj hWitness
   have hXiIntegral2 : ∀ v, v ≠ 0 → IsIntegral ℤ (Ξ v) := fun v hWitness => by
-    have : IsIntegral ℤ (ιM (Ξ v)) := by rw [hXiSpec v hWitness]; exact hWIntegral3 v hWitness
+    have : IsIntegral ℤ (ιM (Ξ v)) := by rw [hXiEq5 v hWitness]; exact hWIntegral3 v hWitness
     exact (isIntegral_algHom_iff ιM.toIntAlgHom ιM.injective).1 this
   let O : (Fin 2 → ZMod p) → 𝓞 M := fun v => if hWitness : v = 0 then 0 else ⟨Ξ v, hXiIntegral2 v hWitness⟩
   have hO : ∀ v, v ≠ 0 → algebraMap (𝓞 M) M (O v) = Ξ v := fun v hWitness => by simp [O, hWitness]; rfl
   let φ : 𝓞 M →+* ℂ := ιM.comp (algebraMap (𝓞 M) M)
   have hφ : ∀ v, v ≠ 0 → φ (O v) = W v := fun v hWitness => by
     simp only [φ, RingHom.comp_apply]
-    rw [hO v hWitness, hXiSpec v hWitness]
+    rw [hO v hWitness, hXiEq5 v hWitness]
   set s := Finset.univ.filter fun a : Fin 2 → ZMod p => a ≠ 0 with hs
   have hmem : ∀ a ∈ s, a ≠ 0 := fun a ha => (Finset.mem_filter.1 ha).2
   have key := congr_or_pow_congr_of_product_coeffs hl w' hlMemIdeal s (fun a => O (G.mulVec a)) O
     (fun a => O ((l : ZMod p) • a)) ?_
-  · have hVal2 : ∀ r : 𝓞 M, r ∈ w'.asIdeal → w'.valuation M (algebraMap (𝓞 M) M r) < 1 := fun r hr =>
+  · have hValLtOne : ∀ r : 𝓞 M, r ∈ w'.asIdeal → w'.valuation M (algebraMap (𝓞 M) M r) < 1 := fun r hr =>
       (w'.valuation_lt_one_iff_mem r).2 hr
-    have hMem7 : ∀ v, v ≠ 0 → v ∈ s := fun v hWitness => Finset.mem_filter.2 ⟨Finset.mem_univ _, hWitness⟩
+    have hMemS : ∀ v, v ≠ 0 → v ∈ s := fun v hWitness => Finset.mem_filter.2 ⟨Finset.mem_univ _, hWitness⟩
     rcases key with h | h
     · left
       intro v hWitness
-      have := hVal2 _ (h v (hMem7 v hWitness))
-      rwa [map_sub, map_pow, hO _ (hGAux5 v hWitness), hO v hWitness] at this
+      have := hValLtOne _ (h v (hMemS v hWitness))
+      rwa [map_sub, map_pow, hO _ (hMulVecNe v hWitness), hO v hWitness] at this
     · right
       intro v hWitness
-      have := hVal2 _ (h v (hMem7 v hWitness))
-      rwa [map_sub, map_pow, hO _ (hGAux5 v hWitness), hO _ (hlv v hWitness)] at this
+      have := hValLtOne _ (h v (hMemS v hWitness))
+      rwa [map_sub, map_pow, hO _ (hMulVecNe v hWitness), hO _ (hlv v hWitness)] at this
   · intro m
-    have hLogLePow2 : ¬ l ∣ 6 * p := by
+    have hNotDvd : ¬ l ∣ 6 * p := by
       intro h
       rcases (Nat.Prime.dvd_mul hl).1 h with h6 | hp
       · have : l ≤ 6 := Nat.le_of_dvd (by norm_num) h6
         interval_cases l
         · omega
         · norm_num at hl
-      · exact hLogHeight2 ((Nat.prime_dvd_prime_iff_eq hl Fact.out).1 hp)
+      · exact hlSmall ((Nat.prime_dvd_prime_iff_eq hl Fact.out).1 hp)
     let f : Option (Fin 2 → ZMod p) → MvPolynomial (Fin 2 → ZMod p) ℂ :=
       fun o => o.elim (∑ a ∈ s, X a * C (W (G.mulVec a))) X
     have hf : ∀ o, f o ∈ integralMvPolynomials _ := by
       rintro (_ | a)
       · exact Subring.sum_mem _ fun a ha => Subring.mul_mem _ (X_mem_integralMvPolynomials a)
-          (C_mem_integralMvPolynomials (hWIntegral3 _ (hGAux5 a (hmem a ha))))
+          (C_mem_integralMvPolynomials (hWIntegral3 _ (hMulVecNe a (hmem a ha))))
       · exact X_mem_integralMvPolynomials a
-    have hDivEq2 : IsIntegral ℤ ((bind₁ f (kroneckerPolynomial k p l τ₀)).coeff m / l) := by
-      have hLowerBound : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne_zero
+    have hCoeffIntegral : IsIntegral ℤ ((bind₁ f (kroneckerPolynomial k p l τ₀)).coeff m / l) := by
+      have hlNe8 : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne_zero
       have hD' : kroneckerPolynomial k p l τ₀ = C (l : ℂ) * (C (l : ℂ)⁻¹ * kroneckerPolynomial k p l τ₀) := by
-        rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hLowerBound, C_1, one_mul]
-      have hSumMem11 : C (l : ℂ)⁻¹ * kroneckerPolynomial k p l τ₀ ∈ integralMvPolynomials _ := fun m' => by
+        rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hlNe8, C_1, one_mul]
+      have hScaledMem : C (l : ℂ)⁻¹ * kroneckerPolynomial k p l τ₀ ∈ integralMvPolynomials _ := fun m' => by
         rw [coeff_C_mul, inv_mul_eq_div]
-        exact kronecker_coeff_div_is_integral hT k p l hl hLogLePow2 hj m'
-      rw [hD', map_mul, bind₁_C_right, coeff_C_mul, mul_div_cancel_left₀ _ hLowerBound]
-      exact bind_mem_integralMvPolynomials hf hSumMem11 m
-    have hDEq2 : bind₁ f (kroneckerPolynomial k p l τ₀) = 0 - (f none - ∑ a ∈ s, X a * C (W a ^ l)) *
+        exact kronecker_coeff_div_is_integral hT k p l hl hNotDvd hj m'
+      rw [hD', map_mul, bind₁_C_right, coeff_C_mul, mul_div_cancel_left₀ _ hlNe8]
+      exact bind_mem_integralMvPolynomials hf hScaledMem m
+    have hBindEq : bind₁ f (kroneckerPolynomial k p l τ₀) = 0 - (f none - ∑ a ∈ s, X a * C (W a ^ l)) *
         (f none ^ l - ∑ a ∈ s, X a ^ l * C (W ((l : ZMod p) • a))) := by
       rw [kroneckerPolynomial]
       simp only [map_sub, map_mul, map_prod, map_sum, map_pow, bind₁_X_right, bind₁_C_right]
@@ -211,7 +211,7 @@ theorem fricke_values_frobenius_congruence (hT : KroneckerFrickeInputs) {M : Typ
         rw [← C_mul]
         congr 2
         have := hT.frickeInvariant k p γ ((heckeMatrix l b).map ((↑) : ℤ → ZMod p) *ᵥ a) (heckeAction l b τ₀)
-        rw [hFix4, Matrix.mulVec_mulVec, ← hGFactor2] at this
+        rw [hFixed, Matrix.mulVec_mulVec, ← hGFactor2] at this
         change (frickeScale k p : ℂ) * frickeFunction k p (G *ᵥ a) τ₀ = _
         rw [this]
     change ((∑ a ∈ s, X a * C (O (G *ᵥ a) - O a ^ l)) * ((∑ a ∈ s, X a * C (O (G *ᵥ a))) ^ l -
@@ -219,24 +219,24 @@ theorem fricke_values_frobenius_congruence (hT : KroneckerFrickeInputs) {M : Typ
     have hsub : MvPolynomial.map φ ((∑ a ∈ s, X a * C (O (G *ᵥ a) - O a ^ l)) *
         ((∑ a ∈ s, X a * C (O (G *ᵥ a))) ^ l - ∑ a ∈ s, X a ^ l * C (O ((l : ZMod p) • a)))) =
         -(bind₁ f (kroneckerPolynomial k p l τ₀)) := by
-      rw [hDEq2]
+      rw [hBindEq]
       simp only [map_mul, map_sub, map_sum, map_pow, map_X, map_C, zero_sub, neg_neg]
       have e2 : ∑ x ∈ s, X x * C (φ (O (G *ᵥ x))) = f none := by
         change _ = ∑ a ∈ s, X a * C (W (G *ᵥ a))
-        exact Finset.sum_congr rfl fun a ha => by rw [hφ _ (hGAux5 a (hmem a ha))]
+        exact Finset.sum_congr rfl fun a ha => by rw [hφ _ (hMulVecNe a (hmem a ha))]
       have e1 : ∑ x ∈ s, X x * (C (φ (O (G *ᵥ x))) - C (φ (O x)) ^ l) =
           f none - ∑ x ∈ s, X x * C (W x) ^ l := by
         rw [← e2, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun a ha => by rw [hφ a (hmem a ha), mul_sub]
-      have e3 : ∑ x ∈ s, X x ^ l * C (φ (O ((l : ZMod p) • x))) =
+      have hSumEq : ∑ x ∈ s, X x ^ l * C (φ (O ((l : ZMod p) • x))) =
           ∑ a ∈ s, X a ^ l * C (W ((l : ZMod p) • a)) :=
         Finset.sum_congr rfl fun a ha => by rw [hφ _ (hlv a (hmem a ha))]
-      rw [e1, e2, e3]
+      rw [e1, e2, hSumEq]
     set c := ((∑ a ∈ s, X a * C (O (G *ᵥ a) - O a ^ l)) * ((∑ a ∈ s, X a * C (O (G *ᵥ a))) ^ l -
       ∑ a ∈ s, X a ^ l * C (O ((l : ZMod p) • a)))).coeff m with hc
     have hφc : φ c = -(bind₁ f (kroneckerPolynomial k p l τ₀)).coeff m := by
       rw [hc, ← MvPolynomial.coeff_map, hsub, coeff_neg]
-    have hLowerBound : (l : M) ≠ 0 := by exact_mod_cast hl.ne_zero
+    have hlNe8 : (l : M) ≠ 0 := by exact_mod_cast hl.ne_zero
     have hint : IsIntegral ℤ (algebraMap (𝓞 M) M c / l) := by
       rw [← isIntegral_algHom_iff ιM.toIntAlgHom ιM.injective]
       have : ιM.toIntAlgHom (algebraMap (𝓞 M) M c / l) =
@@ -245,15 +245,15 @@ theorem fricke_values_frobenius_congruence (hT : KroneckerFrickeInputs) {M : Typ
         rw [← hφc]
         rfl
       rw [this]
-      exact hDivEq2.neg
+      exact hCoeffIntegral.neg
     let d : 𝓞 M := ⟨algebraMap (𝓞 M) M c / l, hint⟩
     have hd : algebraMap (𝓞 M) M d = algebraMap (𝓞 M) M c / l := rfl
-    have hClosed4 : c = (l : 𝓞 M) * d := by
+    have hCEq : c = (l : 𝓞 M) * d := by
       apply RingOfIntegers.ext
       change algebraMap (𝓞 M) M c = algebraMap (𝓞 M) M ((l : 𝓞 M) * d)
       rw [map_mul, map_natCast, hd]
       field_simp
-    rw [hClosed4]
+    rw [hCEq]
     exact Ideal.mul_mem_right _ _ hlMemIdeal
 
 end ArithmeticResults

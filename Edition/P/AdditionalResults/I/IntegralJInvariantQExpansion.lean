@@ -85,10 +85,10 @@ private lemma qExpansion_q_times_j_mul_discriminant :
     intro τ
     have hE := ModularForm.hasSum_qExpansion (E₄.pow 3) one_pos one_mem_strictPeriods_SL τ
     rw [ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL, coe_pow] at hE
-    have hVal2 : (qTimesJ * discriminant) τ = Function.Periodic.qParam 1 τ * E₄ τ ^ 3 := by
+    have hDeltaEq : (qTimesJ * discriminant) τ = Function.Periodic.qParam 1 τ * E₄ τ ^ 3 := by
       simp only [Pi.mul_apply, qTimesJ, jInvariant]
       field_simp [discriminant_ne_zero τ]
-    rw [hVal2, ← hasSum_nat_add_iff' 1]
+    rw [hDeltaEq, ← hasSum_nat_add_iff' 1]
     simp only [Finset.range_one, Finset.sum_singleton, PowerSeries.coeff_zero_X_mul,
       PowerSeries.coeff_succ_X_mul, smul_eq_mul]
     convert hE.mul_left (Function.Periodic.qParam 1 τ) using 1
@@ -117,14 +117,14 @@ private lemma eisenstein_six_coeff_two : (qExpansion 1 E₆).coeff 2 = -16632 :=
   norm_num [E_qExpansion_coeff _ ⟨3, rfl⟩, show bernoulli 6 = 1 / 42 by decide +kernel, hσ]
 
 private lemma discriminant_coeff_two : (qExpansion 1 discriminant).coeff 2 = -24 := by
-  have hFun : ((ModularForm.mcast (by decide) (E₄.pow 3) -
+  have hE4E6Diff : ((ModularForm.mcast (by decide) (E₄.pow 3) -
       ModularForm.mcast (by decide) (E₆.pow 2) : ModularForm 𝒮ℒ 12) : ℍ → ℂ) =
       (1728 : ℂ) • ⇑CuspForm.discriminant := by
     ext τ
     simp only [FunLike.coe_sub, coe_mcast, coe_pow, Pi.sub_apply, Pi.pow_apply, Pi.smul_apply,
       smul_eq_mul, CuspForm.coe_discriminant, discriminant_eq_E₄_cube_sub_E₆_sq]
     ring
-  have hq := congrArg (fun f ↦ (qExpansion 1 f).coeff 2) hFun
+  have hq := congrArg (fun f ↦ (qExpansion 1 f).coeff 2) hE4E6Diff
   simp only [FunLike.coe_sub, coe_mcast,
     ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
@@ -140,57 +140,57 @@ theorem exists_integral_q_times_j_expansion :
     ∃ c : ℕ → ℤ, c 0 = 1 ∧ c 1 = 744 ∧ ∀ τ : ℍ,
       HasSum (fun n ↦ (c n : ℂ) * Function.Periodic.qParam 1 τ ^ n)
         (Function.Periodic.qParam 1 τ * jInvariant τ) := by
-  choose hDist7 hzDist using discriminant_q_coeff_integral
-  choose hSplit5 hEvalOne using eisenstein_four_q_coeff_integral
-  set D : PowerSeries ℤ := PowerSeries.mk fun n ↦ hDist7 (n + 1) with hD
-  set E : PowerSeries ℤ := PowerSeries.mk hSplit5 with hEEq
-  have hBasicBound : hDist7 1 = 1 := by
+  choose coeffSeq hzDist using discriminant_q_coeff_integral
+  choose eisCoeff hEvalOne using eisenstein_four_q_coeff_integral
+  set D : PowerSeries ℤ := PowerSeries.mk fun n ↦ coeffSeq (n + 1) with hD
+  set E : PowerSeries ℤ := PowerSeries.mk eisCoeff with hEEq
+  have hCoeffOne : coeffSeq 1 = 1 := by
     have h := discriminant_qExpansion_coeff_one
     rw [hzDist] at h
     exact_mod_cast h
-  have hDistLe5 : hDist7 2 = -24 := by
+  have hCoeffTwo : coeffSeq 2 = -24 := by
     have h := discriminant_coeff_two
     rw [hzDist] at h
     exact_mod_cast h
-  have he0 : hSplit5 0 = 1 := by
+  have he0 : eisCoeff 0 = 1 := by
     have h := E_qExpansion_coeff_zero (k := 4) (by norm_num) ⟨2, rfl⟩
     rw [hEvalOne] at h
     exact_mod_cast h
-  have he1 : hSplit5 1 = 240 := by
+  have he1 : eisCoeff 1 = 240 := by
     have h := E₄_qExpansion_coeff_one
     rw [hEvalOne] at h
     exact_mod_cast h
   have hD0 : PowerSeries.constantCoeff D = ((1 : ℤˣ) : ℤ) := by
-    simp [hD, hBasicBound]
+    simp [hD, hCoeffOne]
   set C : PowerSeries ℤ := E ^ 3 * PowerSeries.invOfUnit D 1 with hC
   have hCD : C * D = E ^ 3 := by
     rw [hC, mul_assoc, mul_comm (PowerSeries.invOfUnit D 1), PowerSeries.mul_invOfUnit D 1 hD0,
       mul_one]
   let φ := PowerSeries.map (Int.castRingHom ℂ)
-  have hMapE : φ E = qExpansion 1 E₄ := by
+  have hPhiE : φ E = qExpansion 1 E₄ := by
     ext n
     simp [φ, hEEq, hEvalOne]
-  have hDiscAux : qExpansion 1 discriminant = PowerSeries.X * φ D := by
+  have hDiscrExpansion : qExpansion 1 discriminant = PowerSeries.X * φ D := by
     ext n
     rcases n with _ | n
     · simp [discriminant_coeff_zero]
     · simp [PowerSeries.coeff_succ_X_mul, φ, hD, hzDist]
   have hA : qExpansion 1 qTimesJ = φ C := by
     have h1 := qExpansion_q_times_j_mul_discriminant
-    rw [hDiscAux, ← hMapE] at h1
+    rw [hDiscrExpansion, ← hPhiE] at h1
     have h2 : φ C * φ D = φ E ^ 3 := by rw [← map_mul, hCD, map_pow]
-    have hPhi5 : φ D ≠ 0 := fun h ↦ by
+    have hPhiDNeZero : φ D ≠ 0 := fun h ↦ by
       have := congrArg (fun p ↦ p.coeff 0) h
-      simp [φ, hD, hBasicBound] at this
-    refine mul_right_cancel₀ hPhi5 (mul_left_cancel₀ PowerSeries.X_ne_zero ?_)
+      simp [φ, hD, hCoeffOne] at this
+    refine mul_right_cancel₀ hPhiDNeZero (mul_left_cancel₀ PowerSeries.X_ne_zero ?_)
     rw [h2]
     linear_combination h1
   have hc0 : C.coeff 0 = 1 := by
     have h := congrArg (fun p ↦ p.coeff 0) hCD
-    simpa [PowerSeries.coeff_mul, pow_succ, hD, hEEq, hBasicBound, he0] using h
+    simpa [PowerSeries.coeff_mul, pow_succ, hD, hEEq, hCoeffOne, he0] using h
   refine ⟨fun n ↦ C.coeff n, hc0, ?_, fun τ ↦ ?_⟩
   · have h := congrArg (fun p ↦ p.coeff 1) hCD
-    simp [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, pow_succ, hD, hEEq, hBasicBound, hDistLe5,
+    simp [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ, pow_succ, hD, hEEq, hCoeffOne, hCoeffTwo,
       he0, he1, hc0] at h
     linarith
   · simpa [qTimesJ, hA, φ] using hasSum_qExpansion_q_times_j τ

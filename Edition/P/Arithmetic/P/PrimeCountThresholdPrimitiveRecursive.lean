@@ -19,12 +19,12 @@ theorem primrec_prime_count_threshold : Primrec fibPrimeCountThreshold := by
   unfold fibPrimeCountThreshold fibIndexDensityThreshold fibQuotientConstant
   have hsq : Primrec fun k : ℕ => (3600 * k) ^ 2 :=
     primrec_nat_pow7.comp (Primrec.nat_mul.comp (Primrec.const 3600) Primrec.id) (Primrec.const 2)
-  have hExp : Primrec fun k : ℕ => 27 * (48 * (3600 * k) ^ 2 + 101) + 2 :=
+  have hPrimrec : Primrec fun k : ℕ => 27 * (48 * (3600 * k) ^ 2 + 101) + 2 :=
     Primrec.nat_add.comp
       (Primrec.nat_mul.comp (Primrec.const 27)
         (Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 48) hsq) (Primrec.const 101)))
       (Primrec.const 2)
-  exact primrec_nat_pow7.comp (Primrec.const 2) hExp
+  exact primrec_nat_pow7.comp (Primrec.const 2) hPrimrec
 
 end fibPrimeThresholdComputable
 

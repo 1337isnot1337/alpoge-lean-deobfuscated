@@ -39,10 +39,10 @@ private lemma IsAdmissibleData.triangularCoeff_conj_diag {t : ZMod p} {N₀ m₀
   have hconj := (H.2.2 ψ hψ).2.2.2.2.2.2.2.2.2
   let u : GL (Fin 2) (ZMod p) := ⟨!![1, 0; 0, s⁻¹], !![1, 0; 0, s], by
     simp [Matrix.one_fin_two, inv_mul_cancel₀ hs], by simp [Matrix.one_fin_two, mul_inv_cancel₀ hs]⟩
-  have hTriangle : upperTriangular a (s * b) d = !![1, 0; 0, s⁻¹] * upperTriangular a b d * !![1, 0; 0, s] := by
+  have hConjUpper : upperTriangular a (s * b) d = !![1, 0; 0, s⁻¹] * upperTriangular a b d * !![1, 0; 0, s] := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [upperTriangular] <;> field_simp
-  rw [triangularCoeff, triangularCoeff, hTriangle]
+  rw [triangularCoeff, triangularCoeff, hConjUpper]
   exact hconj u _ _
 
 private lemma IsAdmissibleData.map_galois_truncatedSeries {t : ZMod p} {N₀ m₀ : ℕ} {c : CoeffFamily p}
@@ -76,7 +76,7 @@ theorem IsAdmissibleData.map_galois_doubleQExpansion (H : IsAdmissibleData t N�
     simp only at h
     omega
   obtain ⟨k, hk⟩ := hbdd
-  obtain ⟨G, hG, hGSpec15⟩ := H.exists_equivariant_double_q_expansion ht hk
+  obtain ⟨G, hG, hGSpec⟩ := H.exists_equivariant_double_q_expansion ht hk
   have hψ' : (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]).det = t := by
     rw [Matrix.det_mul, Matrix.det_mul, hψ, Matrix.det_fin_two_of, Matrix.det_fin_two_of]
     field_simp
@@ -84,7 +84,7 @@ theorem IsAdmissibleData.map_galois_doubleQExpansion (H : IsAdmissibleData t N�
   have h₁ := (hS.mul_diagonal_monomial k).unique2 (hG ψ hψ)
   have h₂ := (hS'.mul_diagonal_monomial k).unique2 (hG _ hψ')
   have h₃ := congrArg (MvPowerSeries.map σ.toRingHom) h₁
-  rw [map_mul, map_mul, H.map_galois_truncatedSeries hψ σ hs hσ, hGSpec15 σ s hs hσ ψ hψ, ← h₂,
+  rw [map_mul, map_mul, H.map_galois_truncatedSeries hψ σ hs hσ, hGSpec σ s hs hσ ψ hψ, ← h₂,
     MvPowerSeries.map_monomial, map_one] at h₃
   ext1 e
   have h₄ := congrArg

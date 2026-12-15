@@ -91,10 +91,10 @@ private theorem IsPrincipalPolarization.exists_injective_positive_trace (h : IsP
   let ψ : endomorphismRing j →+* Matrix κ κ ℝ := (Int.castRingHom ℝ).mapMatrix.comp (endomorphismRing j).subtype
   let φ : endomorphismRing j →+* Matrix κ κ ℝ := (MulSemiringAction.toRingHom _ _ (ConjAct.toConjAct C)).comp ψ
   have hφ : ∀ x, φ x = C.1 * x.1.map ((↑) : ℤ → ℝ) * (C⁻¹).1 := fun x => rfl
-  have hStepError : ∀ x, (φ x).trace = ((x.1.trace : ℤ) : ℝ) := fun x => by
+  have hTrace : ∀ x, (φ x).trace = ((x.1.trace : ℤ) : ℝ) := fun x => by
     rw [hφ, trace_units_conj]
     simp [trace]
-  have hStarEq : ∀ x, φ (star x) = (φ x)ᵀ := fun x => by
+  have hStar : ∀ x, φ (star x) = (φ x)ᵀ := fun x => by
     have h1 : C.1ᵀ * C.1 * (star x).1.map ((↑) : ℤ → ℝ) = (x.1.map ((↑) : ℤ → ℝ))ᵀ * (C.1ᵀ * C.1) := by
       rw [← hC, h.transpose_mul_eq_neg_mul, Matrix.neg_mul, Matrix.mul_assoc, mem_endomorphisms_iff_mul_eq.1 (star x).2, ← Matrix.mul_assoc,
         cast_adjoint_identity (hs x), Matrix.mul_neg, Matrix.mul_assoc]
@@ -102,7 +102,7 @@ private theorem IsPrincipalPolarization.exists_injective_positive_trace (h : IsP
     rw [hφ, hφ, transpose_mul, transpose_mul, ← Matrix.one_mul (C.1 * _ * _), ← h2]
     calc _ = (C⁻¹).1ᵀ * (C.1ᵀ * C.1 * (star x).1.map ((↑) : ℤ → ℝ)) * (C⁻¹).1 := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [h1]; simp only [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
-  refine ⟨φ, fun x y e => ?_, fun x => by rw [← hStarEq, ← map_mul, hStepError]⟩
+  refine ⟨φ, fun x y e => ?_, fun x => by rw [← hStar, ← map_mul, hTrace]⟩
   rw [hφ, hφ, Units.mul_left_inj, Units.mul_right_inj] at e
   exact Subtype.ext (Matrix.map_injective Int.cast_injective e)
 

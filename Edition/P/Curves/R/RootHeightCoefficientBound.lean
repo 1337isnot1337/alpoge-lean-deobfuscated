@@ -18,7 +18,7 @@ open Height AdmissibleAbsValues Real Finset
 
 lemma mul_height_le_of_local_bounds5 {K : Type*} [Field K] [AdmissibleAbsValues K] {ι : Type*} (s : Finset ι)
     (y : ι → K) (a : K) (C : ℝ) (hC : 0 ≤ C)
-    (hSup4 : ∀ v : AbsoluteValue K ℝ, max (v a) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1)
+    (hHeightBound61 : ∀ v : AbsoluteValue K ℝ, max (v a) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1)
     (hna : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v →
       max (v a) 1 ≤ ∏ i ∈ s, max (v (y i)) 1) :
     mulHeight₁ a ≤ C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) := by
@@ -28,7 +28,7 @@ lemma mul_height_le_of_local_bounds5 {K : Type*} [Field K] [AdmissibleAbsValues 
     ← Multiset.prod_map_mul]
   simp only [Function.const_apply]
   refine mul_le_mul (Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity)
-      fun v _ ↦ hSup4 v) ?_ (finprod_nonneg fun _ ↦ by positivity)
+      fun v _ ↦ hHeightBound61 v) ?_ (finprod_nonneg fun _ ↦ by positivity)
       (Multiset.prod_map_nonneg fun _ _ ↦
         mul_nonneg hC (prod_nonneg fun _ _ ↦ by positivity))
   exact finprod_le_finprod₀ (by fun_prop) (fun _ ↦ by positivity) (by fun_prop)
@@ -62,7 +62,7 @@ lemma max_abs_root_one_le_coeff_prod (hd : c d ≠ 0) (h : ∑ i ∈ range (d + 
   set b := v a
   have hlead : c d * a ^ d = -∑ i ∈ range d, c i * a ^ i := by
     rw [sum_range_succ] at h; linear_combination h
-  have hNonneg6 : 0 < b ^ d := pow_pos (by linarith) d
+  have hPowPos : 0 < b ^ d := pow_pos (by linarith) d
   have h1 : v (c d) * b ^ d ≤ M * ∑ i ∈ range d, b ^ i := by
     have := congrArg v hlead
     rw [map_mul, map_pow, v.map_neg] at this
@@ -71,11 +71,11 @@ lemma max_abs_root_one_le_coeff_prod (hd : c d ≠ 0) (h : ∑ i ∈ range (d + 
     rw [map_mul, map_pow]
     gcongr
     exact le_prod_max_one (mem_range.2 (by simp at hi; omega)) fun i ↦ v (c i)
-  have hGeom : (∑ i ∈ range d, b ^ i) * (b - 1) = b ^ d - 1 := geom_sum_mul b d
+  have hGeomSum : (∑ i ∈ range d, b ^ i) * (b - 1) = b ^ d - 1 := geom_sum_mul b d
   have h2 : v (c d) * (b - 1) * b ^ d ≤ M * b ^ d := by
     have := mul_le_mul_of_nonneg_right h1 (by linarith : (0 : ℝ) ≤ b - 1)
     nlinarith
-  have h3 : v (c d) * (b - 1) ≤ M := le_of_mul_le_mul_right h2 hNonneg6
+  have h3 : v (c d) * (b - 1) ≤ M := le_of_mul_le_mul_right h2 hPowPos
   have hinv : v (c d) * v (c d)⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hd, map_one]
   have h4 : b - 1 ≤ M * v (c d)⁻¹ := by
     have := mul_le_mul_of_nonneg_right h3 (v.nonneg (c d)⁻¹)
@@ -129,17 +129,17 @@ end
 end integral_specialization_step
 
 theorem integral_specialization_step : integralSpecStep := by
-  intro _ E _ _ p α hp hRoot5
+  intro _ E _ _ p α hp hAlphaSpec
   classical
   set d := p.natDegree
   set c : ℕ → E := fun i ↦ p.coeff i with hc
   have hd : c d ≠ 0 := by simpa [hc, d] using hp
   have h : ∑ i ∈ Finset.range (d + 1), c i * α ^ i = 0 := by
-    have := hRoot5
+    have := hAlphaSpec
     rw [Polynomial.IsRoot, Polynomial.eval_eq_sum_range] at this
     simpa [hc] using this
   set y : ℕ → E := fun i ↦ if i = d + 1 then (c d)⁻¹ else c i with hy
-  have hProdBound : ∀ v : AbsoluteValue E ℝ, ∏ i ∈ Finset.range (d + 2), max (v (y i)) 1 =
+  have hProdMaxEq : ∀ v : AbsoluteValue E ℝ, ∏ i ∈ Finset.range (d + 2), max (v (y i)) 1 =
       (∏ i ∈ Finset.range (d + 1), max (v (c i)) 1) * max (v (c d)⁻¹) 1 := by
     intro v
     rw [Finset.prod_range_succ]
@@ -148,11 +148,11 @@ theorem integral_specialization_step : integralSpecStep := by
         simp [hy, show i ≠ d + 1 by simp at hi; omega]
     · simp [hy]
   have hmul := integral_specialization_step.mul_height_le_of_local_bounds5 (Finset.range (d + 2)) y α 2 (by norm_num)
-    (fun v ↦ by rw [hProdBound]; exact integral_specialization_step.max_abs_root_one_le_coeff_prod v d c α hd h)
-    (fun v hWitness ↦ by rw [hProdBound]; exact integral_specialization_step.nonarch_root_abs_le_coeff_prod v d c α hWitness hd h)
+    (fun v ↦ by rw [hProdMaxEq]; exact integral_specialization_step.max_abs_root_one_le_coeff_prod v d c α hd h)
+    (fun v hWitness ↦ by rw [hProdMaxEq]; exact integral_specialization_step.nonarch_root_abs_le_coeff_prod v d c α hWitness hd h)
   have hpos : ∀ i ∈ Finset.range (d + 2), 0 < Height.mulHeight₁ (y i) :=
     fun i _ ↦ Height.mulHeight₁_pos _
-  have hlog : Height.logHeight₁ α ≤ Height.totalWeight E * Real.log 2 +
+  have hLogHeightLe : Height.logHeight₁ α ≤ Height.totalWeight E * Real.log 2 +
       ∑ i ∈ Finset.range (d + 2), Height.logHeight₁ (y i) := by
     rw [Height.logHeight₁_eq_log_mulHeight₁]
     calc Real.log (Height.mulHeight₁ α)
@@ -178,20 +178,20 @@ theorem integral_specialization_step : integralSpecStep := by
       Height.logHeight₁ (c d) ≤ ∑ i ∈ Finset.range (d + 1), Height.logHeight₁ (c i) :=
     Finset.single_le_sum (fun i _ ↦ Height.zero_le_logHeight₁ (c i))
       (Finset.mem_range.2 (by omega))
-  have hBasicBound : 1 ≤ d := by
+  have hOneLeD : 1 ≤ d := by
     rcases Nat.eq_zero_or_pos d with h0 | h0
     · rw [h0] at h hd; simp at h; exact absurd h hd
     · exact h0
   have hw : (Height.totalWeight E : ℝ) = Module.finrank ℚ E := by
     exact_mod_cast NumberField.totalWeight_eq_finrank E
-  have hLogTwo : Real.log 2 ≤ (d : ℝ) := by
+  have hLogTwoLe : Real.log 2 ≤ (d : ℝ) := by
     have := Real.log_two_lt_d9
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
+    have : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
     linarith
   have hw0 : (0 : ℝ) ≤ Module.finrank ℚ E := by positivity
   have : (Module.finrank ℚ E : ℝ) * Real.log 2 ≤ (Module.finrank ℚ E : ℝ) * d :=
-    mul_le_mul_of_nonneg_left hLogTwo hw0
-  rw [hsum, hw, hsupp] at hlog
+    mul_le_mul_of_nonneg_left hLogTwoLe hw0
+  rw [hsum, hw, hsupp] at hLogHeightLe
   rw [hsupp] at hlead
   linarith
 

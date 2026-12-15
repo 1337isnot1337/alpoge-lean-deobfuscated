@@ -25,15 +25,15 @@ private theorem eisenstein_four_rho_eq_zero : ModularForm.E₄ UpperHalfPlane.ρ
   have hd : denom g UpperHalfPlane.ρ = (UpperHalfPlane.ρ : ℂ) + 1 := by
     simp [hgDef2, denom, ModularGroup.coe_S, ModularGroup.coe_T, Matrix.mul_apply, Fin.sum_univ_two]
   rw [hfix, hd] at hE
-  have hNonzero : (UpperHalfPlane.ρ : ℂ) + 2 ≠ 0 := by
+  have hRhoAddTwo : (UpperHalfPlane.ρ : ℂ) + 2 ≠ 0 := by
     intro h
-    have hMapAux4 := congrArg Complex.im h
-    simp [UpperHalfPlane.ρ] at hMapAux4
+    have hIm := congrArg Complex.im h
+    simp [UpperHalfPlane.ρ] at hIm
   have h2 : ((UpperHalfPlane.ρ : ℂ) + 2) * ModularForm.E₄ UpperHalfPlane.ρ = 0 := by
     simp only [zpow_ofNat] at hE
     linear_combination hE + ModularForm.E₄ UpperHalfPlane.ρ *
       ((UpperHalfPlane.ρ : ℂ) ^ 2 + 3 * UpperHalfPlane.ρ + 2) * UpperHalfPlane.ρ_sq
-  exact (mul_eq_zero.mp h2).resolve_left hNonzero
+  exact (mul_eq_zero.mp h2).resolve_left hRhoAddTwo
 
 private theorem eisenstein_six_I_eq_zero : ModularForm.E₆ UpperHalfPlane.I = 0 := by
   have hg : ((ModularGroup.S : SL(2, ℤ)) : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨ModularGroup.S, rfl⟩

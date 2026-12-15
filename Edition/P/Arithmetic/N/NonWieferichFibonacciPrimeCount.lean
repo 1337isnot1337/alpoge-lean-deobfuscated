@@ -15,10 +15,9 @@ namespace ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances
 
 theorem non_wall_sun_sun_prime_count {K : ℕ → ℕ} (hK : naturalInequalityFamily K)
-    (hFullOfEq : KFullRadicalPowerBound) (hExistence6 : FibSimplePartBoundWithoutPrimitive) (exponentialPolynomialHeight :
-        ReciprocalPrimeFactorLevelBound)
-    (hStripGrowth2 : FibGoldenRatioBounds)
-    (hSigmaIntegral : ∀ p n : ℕ, p ≠ 2 → p ≠ 5 → IsSimplePrimitiveFibDivisor p n →
+    (radicalPowerBound : KFullRadicalPowerBound) (hExistence6 : FibSimplePartBoundWithoutPrimitive) (fibInput : ReciprocalPrimeFactorLevelBound)
+    (fibHyp : FibGoldenRatioBounds)
+    (hNotSqDvdFib : ∀ p n : ℕ, p ≠ 2 → p ≠ 5 → IsSimplePrimitiveFibDivisor p n →
       ¬ p ^ 2 ∣ Nat.fib (fibPrimeIndex p))
     (h₁ : fibQuotientBoundFromInequality) (h₂ : fibIndexDensityFromQuotient)
     (h₃ : FibPrimeCountFromIndexDensity) :
@@ -26,6 +25,6 @@ theorem non_wall_sun_sun_prime_count {K : ℕ → ℕ} (hK : naturalInequalityFa
   have hε : (1 : ℝ) / (((63 : ℕ) : ℝ) + 1) = 1 / 64 := by norm_num
   have hB := effective_fibonacci_radical_at (by positivity) (hK 63)
   rw [hε] at hB
-  exact h₃ _ (h₂ _ (h₁ hFullOfEq _ hB) hExistence6 exponentialPolynomialHeight hStripGrowth2) hSigmaIntegral hStripGrowth2
+  exact h₃ _ (h₂ _ (h₁ radicalPowerBound _ hB) hExistence6 fibInput fibHyp) hNotSqDvdFib fibHyp
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

@@ -101,10 +101,10 @@ theorem homogenized_witt_coeff_identity : RelationCoefficientSubstitutionLaws :=
               (weightedHomogenize2 (s := s) (ackermannBound2 n k τ) (E i) (ρ i)) :=
           eval_scaled_eq_mul_homogenized _ (ackermannBound2 n k τ) (E i) (ρ i) (hE i)
             (⇑(WittVector.truncate n) ∘ unitShiftedVariables p (PrimeCoordinates.PrimeFieldClosure p) n)
-            (fun levelStepCount => WittVector.truncate n (truncatedInversePow p (PrimeCoordinates.PrimeFieldClosure p) n levelStepCount))
-            (fun levelStepCount => by
+            (fun level22 => WittVector.truncate n (truncatedInversePow p (PrimeCoordinates.PrimeFieldClosure p) n level22))
+            (fun level22 => by
               simp only [Function.comp_apply, unitShiftedVariables_pivot]
-              exact truncate_truncatedInversePow p n hn levelStepCount)
+              exact truncate_truncatedInversePow p n hn level22)
       _ = _ := by rw [map_mul, eval₂_comp_left]
   · have h1 : ∀ m, 0 < m → (1 : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s => n))).coeff
         m = 0 := by
@@ -245,7 +245,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
   have hFamily := fun l => ArithmeticCore.E.PositivelyHomogeneous.ExtendedSetup.hLamSqBound (m + 1) k τ l (hτ l).2
   have hw : ∀ i, ∀ a ∈ (ρ i).support, Finsupp.weight (ackermannBound2 (m + 1) k τ) a ≤ E i :=
       fun i => (hρ i).2.1
-  obtain ⟨dA, derivA⟩ := (hΦ ι Unit (m + 1) s k hn τ p (PrimeCoordinates.PrimeFieldClosure p) A).2.2.1 k
+  obtain ⟨dA, hDASpec⟩ := (hΦ ι Unit (m + 1) s k hn τ p (PrimeCoordinates.PrimeFieldClosure p) A).2.2.1 k
       (((m + 1 + 1) * k ^ 2 : ℕ) * k) hA
     (mem_weightAtMost_iff.2 fun a ha => (indexWeight_mono (ω' := fun _ => (((m + 1 + 1) * k ^ 2 : ℕ) : ℝ))
       (fun l => Nat.cast_le.2 (hFamily l)) a).trans (by
@@ -272,7 +272,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
     have := Nat.le_self_pow (show 8 ≠ 0 by norm_num) k
     rw [hSecondCoord]
     omega
-  generalize scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA derivA phi ⊢
+  generalize scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k τ = Φ at dA hDASpec phi ⊢
   generalize hz : (Sum.elim (fun i => truncatedInversePow (ι := ι) (φ := Unit) (s := s) p (PrimeCoordinates.PrimeFieldClosure p)
       (m + 1) (E i))
     fun i => WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) (m + 1) m.succ_pos).toRingHom
@@ -293,7 +293,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
     simp only [CoordinateFamily.map] at t ⊢
     rw [map_mul, map_mul, map_mul, t, t, t2, ← hz]
     rfl
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p)
+  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p)
       (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι Unit s => m + 1), ∀ X, X ∈ Z ↔
       X * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (degreeBudget2 (m + 1) k) ∧
           HeightNormalization p _ (m + 1) k hn τ (degreeBudget2 (m + 1) k) (X * Φ A) ∈
@@ -306,7 +306,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
           map_add' := fun F G => (law _ 0 F G).2.2.1
           map_smul' := fun c F => (law _ 0 F F).2.2.2.1 c } : _ →ₗ[PrimeCoordinates.PrimeFieldClosure p] _)).comap
       (LinearMap.mulRight _ (Φ A)), fun _ => Iff.rfl⟩
-  rw [AlgHom.toLinearMap_apply, map_mul, ← hDataZ, e]
+  rw [AlgHom.toLinearMap_apply, map_mul, ← hZSpec, e]
   refine CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_
   have lo := mem_weightedDegGeOne.1 (eval_pairProduct_mem_weights hBMem).1 a ha
   have hi := mem_weightAtMost_iff.1 (eval_pairProduct_mem_weights hBMem).2 a ha
@@ -320,7 +320,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
   have hCastLe := (Nat.cast_le (α := ℝ)).2 hDegreeSumLe
   have hCubicTermNonneg : (0 : ℝ) ≤ (m + 1 + 1) * k ^ 2 * k := by positivity
   have hMKNonneg : (0 : ℝ) ≤ m * k := by positivity
-  push_cast at n1 hMulLe hCastLe dA derivA hi
+  push_cast at n1 hMulLe hCastLe dA hDASpec hi
   obtain ⟨N', hN'⟩ : ∃ N', p ^ m * degreeBudget2 (m + 1) k = N + N' := Nat.exists_eq_add_of_le (by
     have : (N : ℝ) ≤ degreeBudget2 (m + 1) k * (p : ℝ) ^ m := (div_le_iff₀ hp).1 (by linarith)
     rw [mul_comm]
@@ -328,16 +328,16 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
   have hNPrimeEq : (N' : ℝ) / (p : ℝ) ^ m = degreeBudget2 (m + 1) k - N / (p : ℝ) ^ m := by
     rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff hp.ne', add_comm, mul_comm]
     exact_mod_cast hN'.symm
-  have hWidthBound := dehomogenize_mem_scaledWeightAtMost e2
-  have two_mul_dist_le_of_geodesics : β * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) :=
+  have hEqAux := dehomogenize_mem_scaledWeightAtMost e2
+  have hBetaMulPhiMemWeight : β * Φ A ∈ weightAtMost p _ _ (extendedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) :=
       weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hFactorBound dA)
-  rw [hDataZ, e1, mul_assoc]
-  refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hWidthBound) two_mul_dist_le_of_geodesics), ?_⟩
-  rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hWidthBound (mem_scaledWeightAtMost_iff.2 two_mul_dist_le_of_geodesics),
+  rw [hZSpec, e1, mul_assoc]
+  refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hEqAux) hBetaMulPhiMemWeight), ?_⟩
+  rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hEqAux (mem_scaledWeightAtMost_iff.2 hBetaMulPhiMemWeight),
       (law N 0 0 _).2.2.2.2.2.2.2.2 e2]
   refine Submodule.mul_mem_mul ⟨monomial a' 1,
       ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
-    (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hFactorRest derivA)))
+    (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hFactorRest hDASpec)))
   · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), hDualPairing]
   · rw [Finset.mem_singleton.1 (support_monomial_subset hx), hDualPairing]
     refine ((indexWeight_mono (fun l => ?_) a).trans hi).trans (by exact_mod_cast hTwoKLe)

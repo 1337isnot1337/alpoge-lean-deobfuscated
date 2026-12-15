@@ -21,13 +21,13 @@ theorem form_height_le_of_mul_eq_one : SingleTermUnitEquationHeightBound := by
     funext i
     fin_cases i
     rfl
-  have hFactorEq2 : a = ![a 0] := by
+  have haVec : a = ![a 0] := by
     funext i
     fin_cases i
     rfl
   have h2 := (scalar_height_and_support_bounds K).2.1 (a 0) (-1) ha
   rw [zpow_neg_one, ← hx] at h2
-  rw [ex, hFactorEq2, h2]
+  rw [ex, haVec, h2]
   simp
 
 end ArithmeticCore.Roth2.Subspace2

@@ -60,7 +60,7 @@ theorem finite_roots_of_nonvanishing (S : CodeSizeBounds) (p : SearchProcedure2)
     rintro hP
     obtain ⟨t, ht⟩ := h
     exact ht (by rw [← heval, hP, Polynomial.eval_zero])
-  have hdeg : P.natDegree ≤ encode p := natDegree_val_le p _ (fun i => by
+  have hDegLe : P.natDegree ≤ encode p := natDegree_val_le p _ (fun i => by
       cases i
       · exact Polynomial.natDegree_X_le
       · simp [prepend_succ2]) _ fun m hm => ((S.code p).2 m hm).1
@@ -69,7 +69,7 @@ theorem finite_roots_of_nonvanishing (S : CodeSizeBounds) (p : SearchProcedure2)
     simp [Polynomial.mem_roots hP, heval, ht]
   refine ⟨(Finset.finite_toSet _).subset hsub, (Set.ncard_le_ncard hsub (Finset.finite_toSet _)).trans ?_⟩
   rw [Set.ncard_coe_finset]
-  exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' P).trans hdeg)
+  exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' P).trans hDegLe)
 
 theorem satisfies_congr_prefix (S : CodeSizeBounds) {E : List SearchProcedure2} {x x' : ℕ → ℂ} (h : ∀ i < encode E, x i = x' i) :
     HasAuxiliarySolution E x ↔ HasAuxiliarySolution E x' :=

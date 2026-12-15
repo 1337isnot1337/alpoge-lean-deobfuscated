@@ -26,7 +26,7 @@ private theorem exists_maximal_ideal_of_dvd_abs_norm {K : Type} [Field K] [Numbe
     exact hNonzero M hM (le_sup_left.trans hle)
       (hle (Ideal.mem_sup_right (Ideal.mem_span_singleton_self _)))
   have h1 : (1 : 𝓞 K) ∈ I ⊔ Ideal.span {(p : 𝓞 K)} := by rw [htop]; exact Submodule.mem_top
-  obtain ⟨i, hi, t, ht, CanMatch⟩ := Submodule.mem_sup.mp h1
+  obtain ⟨i, hi, t, ht, hAdd⟩ := Submodule.mem_sup.mp h1
   obtain ⟨s, rfl⟩ := Ideal.mem_span_singleton'.mp ht
   rw [Ideal.absNorm_apply, Submodule.cardQuot_apply] at hI hdvd
   have : Finite (𝓞 K ⧸ I) := Nat.finite_of_card_ne_zero hI
@@ -35,9 +35,9 @@ private theorem exists_maximal_ideal_of_dvd_abs_norm {K : Type} [Field K] [Numbe
   have hpx : (p : 𝓞 K ⧸ I) * x = 0 := by
     rw [← nsmul_eq_mul, ← hx, addOrderOf_nsmul_eq_zero]
   have hunit : Ideal.Quotient.mk I s * (p : 𝓞 K ⧸ I) = 1 := by
-    have hiBound3 : Ideal.Quotient.mk I i = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hi
-    rw [← map_natCast (Ideal.Quotient.mk I), ← map_mul, ← map_one (Ideal.Quotient.mk I), ← CanMatch,
-      map_add, hiBound3, zero_add]
+    have hMkZero : Ideal.Quotient.mk I i = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hi
+    rw [← map_natCast (Ideal.Quotient.mk I), ← map_mul, ← map_one (Ideal.Quotient.mk I), ← hAdd,
+      map_add, hMkZero, zero_add]
   have hx0 : x = 0 := by
     calc x = Ideal.Quotient.mk I s * (p : 𝓞 K ⧸ I) * x := by rw [hunit, one_mul]
       _ = 0 := by rw [mul_assoc, hpx, mul_zero]
@@ -45,16 +45,16 @@ private theorem exists_maximal_ideal_of_dvd_abs_norm {K : Type} [Field K] [Numbe
   exact hp.one_lt.ne hx
 
 private theorem int_cast_not_mem_of_prime_not_dvd {K : Type} [Field K] [NumberField K]
-    (w : HeightOneSpectrum (𝓞 K)) {p : ℕ} (hp : p.Prime) (hAux3 : (p : 𝓞 K) ∈ w.asIdeal) {c : ℤ}
+    (w : HeightOneSpectrum (𝓞 K)) {p : ℕ} (hp : p.Prime) (hPMem21 : (p : 𝓞 K) ∈ w.asIdeal) {c : ℤ}
     (hc : ¬ (p : ℤ) ∣ c) : (c : 𝓞 K) ∉ w.asIdeal := by
-  intro hWeightLeFour
+  intro hAssume
   obtain ⟨a, b, hab⟩ :=
     (Irreducible.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hp).irreducible).mpr hc
   apply w.isPrime.ne_top
   rw [Ideal.eq_top_iff_one]
   have hmem : ((a * p + b * c : ℤ) : 𝓞 K) ∈ w.asIdeal := by
     push_cast
-    exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hAux3) (w.asIdeal.mul_mem_left _ hWeightLeFour)
+    exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hPMem21) (w.asIdeal.mul_mem_left _ hAssume)
   rwa [hab, Int.cast_one] at hmem
 
 private theorem exists_pos_padic_val_of_prod_pos {p : ℕ} [Fact p.Prime] (s : Multiset ℚ)
@@ -78,28 +78,28 @@ private theorem exists_irreducible_factor_padic_val_pos (f : ℤ[X]) (m : ℤ) (
   classical
   have : Fact p.Prime := ⟨hp⟩
   set F := f.map (Int.castRingHom ℚ) with hF
-  have hfNeZero2 : f ≠ 0 := by rintro rfl; simp at hNonzero
-  have hF0 : F ≠ 0 := (Polynomial.map_ne_zero_iff (RingHom.injective_int _)).mpr hfNeZero2
-  have hFAux2 : F.eval (m : ℚ) = ((f.eval m : ℤ) : ℚ) := by
+  have hFNe4 : f ≠ 0 := by rintro rfl; simp at hNonzero
+  have hF0 : F ≠ 0 := (Polynomial.map_ne_zero_iff (RingHom.injective_int _)).mpr hFNe4
+  have hEvalCast : F.eval (m : ℚ) = ((f.eval m : ℤ) : ℚ) := by
     rw [hF, eval_intCast_map]; rfl
   obtain ⟨u, hu⟩ := UniqueFactorizationMonoid.prod_normalizedFactors hF0
   set S := UniqueFactorizationMonoid.normalizedFactors F
-  have hRelation5 : (u : ℚ[X]) = C ((u : ℚ[X]).coeff 0) :=
+  have huConst : (u : ℚ[X]) = C ((u : ℚ[X]).coeff 0) :=
     eq_C_of_natDegree_eq_zero (natDegree_eq_zero_of_isUnit u.isUnit)
-  have hMon : S.prod.Monic := by
+  have hMonic103 : S.prod.Monic := by
     simpa using monic_multiset_prod_of_monic S id fun g (hg : g ∈ S) => by
       rw [id, ← UniqueFactorizationMonoid.normalize_normalized_factor g hg]
       exact monic_normalize (UniqueFactorizationMonoid.ne_zero_of_mem_normalizedFactors hg)
-  have hCoeffZero22 : (u : ℚ[X]).coeff 0 = (f.leadingCoeff : ℚ) := by
+  have huCoeff : (u : ℚ[X]).coeff 0 = (f.leadingCoeff : ℚ) := by
     have h := congrArg leadingCoeff hu
-    rw [hRelation5, leadingCoeff_mul, hMon.leadingCoeff, one_mul, leadingCoeff_C, hF,
+    rw [huConst, leadingCoeff_mul, hMonic103.leadingCoeff, one_mul, leadingCoeff_C, hF,
       leadingCoeff_map_of_injective (RingHom.injective_int _)] at h
     simpa using h
   have heval : ((f.eval m : ℤ) : ℚ) = (S.map (eval (m : ℚ))).prod * f.leadingCoeff := by
-    rw [← hFAux2, ← hu, hRelation5, eval_mul, eval_C, eval_multiset_prod, hCoeffZero22]
-  have hCoeffAux2 : (f.leadingCoeff : ℚ) ≠ 0 := by
-    exact_mod_cast leadingCoeff_ne_zero.mpr hfNeZero2
-  have hProd3 : (S.map (eval (m : ℚ))).prod ≠ 0 := by
+    rw [← hEvalCast, ← hu, huConst, eval_mul, eval_C, eval_multiset_prod, huCoeff]
+  have hLeadNe15 : (f.leadingCoeff : ℚ) ≠ 0 := by
+    exact_mod_cast leadingCoeff_ne_zero.mpr hFNe4
+  have hProdNe : (S.map (eval (m : ℚ))).prod ≠ 0 := by
     intro h
     apply hNonzero
     exact_mod_cast (show ((f.eval m : ℤ) : ℚ) = 0 by rw [heval, h, zero_mul])
@@ -111,24 +111,24 @@ private theorem exists_irreducible_factor_padic_val_pos (f : ℤ[X]) (m : ℤ) (
     · exact_mod_cast h
   have hvc : padicValRat p (f.leadingCoeff : ℚ) = 0 := by
     rw [padicValRat.of_int, padicValInt.eq_zero_of_not_dvd hlc]; rfl
-  rw [heval, padicValRat.mul hProd3 hCoeffAux2, hvc, add_zero] at hvf
+  rw [heval, padicValRat.mul hProdNe hLeadNe15, hvc, add_zero] at hvf
   obtain ⟨x, hx, hxpos⟩ := exists_pos_padic_val_of_prod_pos _
-    (fun x hx h => hProd3 (Multiset.prod_eq_zero (h ▸ hx))) hvf
-  obtain ⟨g, hFix, rfl⟩ := Multiset.mem_map.mp hx
-  refine ⟨g, ?_, UniqueFactorizationMonoid.irreducible_of_normalized_factor g hFix,
-    UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hFix,
-    fun h => hProd3 (Multiset.prod_eq_zero (h ▸ hx)), hxpos⟩
-  rw [← UniqueFactorizationMonoid.normalize_normalized_factor g hFix]
-  exact monic_normalize (UniqueFactorizationMonoid.ne_zero_of_mem_normalizedFactors hFix)
+    (fun x hx h => hProdNe (Multiset.prod_eq_zero (h ▸ hx))) hvf
+  obtain ⟨g, hgMem, rfl⟩ := Multiset.mem_map.mp hx
+  refine ⟨g, ?_, UniqueFactorizationMonoid.irreducible_of_normalized_factor g hgMem,
+    UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hgMem,
+    fun h => hProdNe (Multiset.prod_eq_zero (h ▸ hx)), hxpos⟩
+  rw [← UniqueFactorizationMonoid.normalize_normalized_factor g hgMem]
+  exact monic_normalize (UniqueFactorizationMonoid.ne_zero_of_mem_normalizedFactors hgMem)
 
 private theorem norm_root_sub_int_eq_eval_pow {K : Type} [Field K] [NumberField K] (g : ℚ[X])
     (hg : g.Monic) (hirr : Irreducible g) (α : K) (hα : aeval α g = 0) (m : ℤ) :
     Algebra.norm ℚ (α - m) =
       ((-1) ^ g.natDegree * g.eval (m : ℚ)) ^ finrank ℚ⟮α - (m : K)⟯ K := by
   have hint : IsIntegral ℚ (α - m) := Algebra.IsIntegral.isIntegral _
-  have hMin2 : minpoly ℚ α = g := (minpoly.eq_of_irreducible_of_monic hirr hα hg).symm
+  have hMinpoly : minpoly ℚ α = g := (minpoly.eq_of_irreducible_of_monic hirr hα hg).symm
   have hsub : minpoly ℚ (α - m) = g.comp (X + C (m : ℚ)) := by
-    rw [← hMin2, ← minpoly.sub_algebraMap, map_intCast]
+    rw [← hMinpoly, ← minpoly.sub_algebraMap, map_intCast]
   rw [Algebra.norm_eq_norm_adjoin, ← adjoin.powerBasis_gen hint,
     Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly, adjoin.powerBasis_gen hint, minpoly_gen,
     adjoin.powerBasis_dim, hsub, coeff_zero_eq_eval_zero, eval_comp, natDegree_comp,
@@ -137,8 +137,8 @@ private theorem norm_root_sub_int_eq_eval_pow {K : Type} [Field K] [NumberField 
 
 theorem exists_root_above_prime_dvd_eval : PrimeDivisorRootPlace := by
   intro f m p hp hlc hdvd hNonzero
-  obtain ⟨g, hMon, hirr, hgf, hg0, hgPos⟩ := exists_irreducible_factor_padic_val_pos f m p hp hlc hdvd hNonzero
-  refine ⟨g, hMon, hirr, hgf, fun K _ _ α hα => ?_⟩
+  obtain ⟨g, hMonic103, hirr, hgf, hg0, hgVal⟩ := exists_irreducible_factor_padic_val_pos f m p hp hlc hdvd hNonzero
+  refine ⟨g, hMonic103, hirr, hgf, fun K _ _ α hα => ?_⟩
   have : Fact p.Prime := ⟨hp⟩
   have hfα : aeval α f = 0 := by
     obtain ⟨h, hh⟩ := hgf
@@ -157,43 +157,43 @@ theorem exists_root_above_prime_dvd_eval : PrimeDivisorRootPlace := by
     rw [Algebra.coe_norm_int]
     change Algebra.norm ℚ ((f.leadingCoeff : K) * (α - m)) = _
     rw [      show (f.leadingCoeff : K) = algebraMap ℚ K (f.leadingCoeff : ℚ) by simp, map_mul,
-      Algebra.norm_algebraMap, norm_root_sub_int_eq_eval_pow g hMon hirr α hα m]
-  have hSign : padicValRat p ((-1) ^ g.natDegree * g.eval (m : ℚ)) =
+      Algebra.norm_algebraMap, norm_root_sub_int_eq_eval_pow g hMonic103 hirr α hα m]
+  have hPadicEq : padicValRat p ((-1) ^ g.natDegree * g.eval (m : ℚ)) =
       padicValRat p (g.eval (m : ℚ)) := by
     rcases neg_one_pow_eq_or ℚ g.natDegree with h | h <;> simp [h, padicValRat.neg]
-  have hCoeffAux2 : (f.leadingCoeff : ℚ) ≠ 0 := by
-    have hfNeZero2 : f ≠ 0 := by rintro rfl; simp at hNonzero
-    exact_mod_cast leadingCoeff_ne_zero.mpr hfNeZero2
-  have hEvalNePrime : (-1) ^ g.natDegree * g.eval (m : ℚ) ≠ 0 := mul_ne_zero (by simp) hg0
+  have hLeadNe15 : (f.leadingCoeff : ℚ) ≠ 0 := by
+    have hFNe4 : f ≠ 0 := by rintro rfl; simp at hNonzero
+    exact_mod_cast leadingCoeff_ne_zero.mpr hFNe4
+  have hEvalNe : (-1) ^ g.natDegree * g.eval (m : ℚ) ≠ 0 := mul_ne_zero (by simp) hg0
   have hvc : padicValRat p (f.leadingCoeff : ℚ) = 0 := by
     rw [padicValRat.of_int, padicValInt.eq_zero_of_not_dvd hlc]; rfl
-  have hV5 : 0 < padicValRat p (Algebra.norm ℤ β : ℚ) := by
-    rw [hnorm, padicValRat.mul (pow_ne_zero _ hCoeffAux2) (pow_ne_zero _ hEvalNePrime), padicValRat.pow,
-      padicValRat.pow, hvc, hSign, mul_zero, zero_add]
-    exact mul_pos (by exact_mod_cast he) hgPos
-  have hNBound : Algebra.norm ℤ β ≠ 0 := by
-    intro h; rw [h, Int.cast_zero, padicValRat.zero] at hV5; exact lt_irrefl _ hV5
-  have hNotDvd : (p : ℤ) ∣ Algebra.norm ℤ β := by
-    rw [padicValRat.of_int] at hV5
+  have hV : 0 < padicValRat p (Algebra.norm ℤ β : ℚ) := by
+    rw [hnorm, padicValRat.mul (pow_ne_zero _ hLeadNe15) (pow_ne_zero _ hEvalNe), padicValRat.pow,
+      padicValRat.pow, hvc, hPadicEq, mul_zero, zero_add]
+    exact mul_pos (by exact_mod_cast he) hgVal
+  have hNormNe : Algebra.norm ℤ β ≠ 0 := by
+    intro h; rw [h, Int.cast_zero, padicValRat.zero] at hV; exact lt_irrefl _ hV
+  have hpDvdNorm : (p : ℤ) ∣ Algebra.norm ℤ β := by
+    rw [padicValRat.of_int] at hV
     have h := (padicValInt_dvd_iff (p := p) 1 (Algebra.norm ℤ β)).mpr (Or.inr (by omega))
     simpa using h
-  obtain ⟨M, hM, hLeM2, hpM⟩ := exists_maximal_ideal_of_dvd_abs_norm (I := Ideal.span {β}) hp
-    (by rw [Ideal.absNorm_span_singleton]; exact Int.natAbs_ne_zero.mpr hNBound)
-    (by rw [Ideal.absNorm_span_singleton]; exact Int.natCast_dvd.mp hNotDvd)
-  have hNeBot5 : M ≠ ⊥ := by
+  obtain ⟨M, hM, hMSpec, hMDvd⟩ := exists_maximal_ideal_of_dvd_abs_norm (I := Ideal.span {β}) hp
+    (by rw [Ideal.absNorm_span_singleton]; exact Int.natAbs_ne_zero.mpr hNormNe)
+    (by rw [Ideal.absNorm_span_singleton]; exact Int.natCast_dvd.mp hpDvdNorm)
+  have hMNe : M ≠ ⊥ := by
     intro h
-    rw [h, Ideal.mem_bot] at hpM
-    exact hp.ne_zero (by exact_mod_cast hpM)
-  let w : HeightOneSpectrum (𝓞 K) := ⟨M, hM.isPrime, hNeBot5⟩
-  refine ⟨w, hpM, ?_⟩
-  have hcSpec : w.valuation K (f.leadingCoeff : K) = 1 := by
+    rw [h, Ideal.mem_bot] at hMDvd
+    exact hp.ne_zero (by exact_mod_cast hMDvd)
+  let w : HeightOneSpectrum (𝓞 K) := ⟨M, hM.isPrime, hMNe⟩
+  refine ⟨w, hMDvd, ?_⟩
+  have hLeadVal : w.valuation K (f.leadingCoeff : K) = 1 := by
     rw [← map_intCast (algebraMap (𝓞 K) K)]
     exact (w.valuation_eq_one_iff_notMem (K := K)).mpr
-      (int_cast_not_mem_of_prime_not_dvd w hp hpM hlc)
-  have hValBeta := (HeightOneSpectrum.valuation_lt_one_iff_mem w (K := K) β).mpr
-    (hLeM2 (Ideal.mem_span_singleton_self β))
-  change w.valuation K ((f.leadingCoeff : K) * (α - m)) < 1 at hValBeta
-  rw [map_mul, hcSpec, one_mul] at hValBeta
-  exact hValBeta
+      (int_cast_not_mem_of_prime_not_dvd w hp hMDvd hlc)
+  have hValLt := (HeightOneSpectrum.valuation_lt_one_iff_mem w (K := K) β).mpr
+    (hMSpec (Ideal.mem_span_singleton_self β))
+  change w.valuation K ((f.leadingCoeff : K) * (α - m)) < 1 at hValLt
+  rw [map_mul, hLeadVal, one_mul] at hValLt
+  exact hValLt
 
 end ArithmeticResults

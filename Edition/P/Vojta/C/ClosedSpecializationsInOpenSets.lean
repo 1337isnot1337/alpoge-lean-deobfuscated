@@ -22,9 +22,9 @@ theorem closed_point_specialization : ClosedPointSpecialization := by
   have hlc : IsLocallyClosed (closure ({x} : Set V.X) ∩ (U : Set V.X)) := by
     rw [Set.inter_comm]
     exact ⟨U, closure {x}, U.isOpen, isClosed_closure, rfl⟩
-  obtain ⟨x', ⟨hClosed4, hU⟩, hx'⟩ := nonempty_inter_closedPoints
+  obtain ⟨x', ⟨hxMem, hU⟩, hx'⟩ := nonempty_inter_closedPoints
     (Z := closure ({x} : Set V.X) ∩ (U : Set V.X))
     ⟨x, subset_closure (Set.mem_singleton x), hx⟩ hlc
-  exact ⟨x', hU, specializes_iff_mem_closure.mpr hClosed4, hx'⟩
+  exact ⟨x', hU, specializes_iff_mem_closure.mpr hxMem, hx'⟩
 
 end ArithmeticCore.V.SchemeSetting2

@@ -25,7 +25,7 @@ theorem ModularExpansionData.exists_integral_double_q_expansion {p : ℕ} [Fact 
       HasSum (fun q : ℕ × ℕ => (c q : ℂ) * Function.Periodic.qParam p τ₁ ^ q.1 *
           Function.Periodic.qParam p τ₂ ^ q.2)
         (Function.Periodic.qParam p τ₁ ^ A * Function.Periodic.qParam p τ₂ ^ A * R ψ τ₁ τ₂) := by
-  obtain ⟨ζ, G, -, hG⟩ := hL.cusp_of_orders_11223 ψ ∅ hψ (by simp)
+  obtain ⟨ζ, G, -, hG⟩ := hL.compatibility5 ψ ∅ hψ (by simp)
   refine ⟨fun q => MvPowerSeries.coeff (Finsupp.single 0 q.1 + Finsupp.single 1 q.2) G, ?_⟩
   intro τ₁ τ₂
   have hn : (n : ℂ) ≠ 0 := by exact_mod_cast hL.pos.2.ne'
@@ -45,7 +45,7 @@ theorem ModularExpansionData.exists_integral_double_q_expansion {p : ℕ} [Fact 
   have hTensor3 := hL.tensor ψ τ₁ τ₂ hψ
   generalize Function.Periodic.qParam p τ₁ = q₁ at hb₁ ⊢
   generalize Function.Periodic.qParam p τ₂ = q₂ at hb₂ ⊢
-  have hNondeg : ∀ i i', HasSum (fun q : ℕ × ℕ => (n : ℂ)⁻¹ * m ψ i i' *
+  have hHasSum : ∀ i i', HasSum (fun q : ℕ × ℕ => (n : ℂ)⁻¹ * m ψ i i' *
       ((β i q.1 * q₁ ^ q.1) * (β i' q.2 * q₂ ^ q.2)))
       ((n : ℂ)⁻¹ * m ψ i i' * ((q₁ ^ A * b i τ₁) * (q₂ ^ A * b i' τ₂))) := by
     intro i i'
@@ -57,7 +57,7 @@ theorem ModularExpansionData.exists_integral_double_q_expansion {p : ℕ} [Fact 
       (g := fun k => (β i' k : ℂ) * q₂ ^ k) (hb₁ i) (hb₂ i') hs
     exact h12.mul_left _
   have hsum := hasSum_sum (s := Finset.univ) fun i _ => hasSum_sum (s := Finset.univ) fun i' _ =>
-    hNondeg i i'
+    hHasSum i i'
   have htarget : ∑ i, ∑ i', (n : ℂ)⁻¹ * m ψ i i' * ((q₁ ^ A * b i τ₁) * (q₂ ^ A * b i' τ₂)) =
       q₁ ^ A * q₂ ^ A * R ψ τ₁ τ₂ := by
     rw [show R ψ τ₁ τ₂ = (n : ℂ)⁻¹ * ((n : ℂ) * R ψ τ₁ τ₂) by field_simp, hTensor3]

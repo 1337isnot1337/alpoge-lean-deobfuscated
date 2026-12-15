@@ -25,9 +25,9 @@ private lemma bernoulli_six : bernoulli 6 = 1 / 42 := by
   have h3 : Nat.choose 6 3 = 20 := by decide
   have h4 : Nat.choose 6 4 = 15 := by decide
   have h5 : Nat.choose 6 5 = 6 := by decide
-  have hMulLe3 : bernoulli' 5 = 0 := bernoulli'_eq_zero_of_odd (by decide) (by norm_num)
+  have hBernFiveZero : bernoulli' 5 = 0 := bernoulli'_eq_zero_of_odd (by decide) (by norm_num)
   rw [bernoulli_eq_bernoulli'_of_ne_one (by decide), bernoulli'_def]
-  norm_num [Finset.sum_range_succ, h1, h2, h3, h4, h5, hMulLe3]
+  norm_num [Finset.sum_range_succ, h1, h2, h3, h4, h5, hBernFiveZero]
 
 private lemma riemannZeta_six : riemannZeta 6 = (Real.pi : ℂ) ^ 6 / 945 := by
   have h := riemannZeta_two_mul_nat (k := 3) (by norm_num)
@@ -50,11 +50,11 @@ private noncomputable def scaledPeriodPair2 (τ : ℍ) (u : ℂ) (hu : u ≠ 0) 
     have h' : (s : ℂ) * τ + t = 0 := by
       calc (s : ℂ) * τ + t = u * ((s : ℂ) * (u⁻¹ * τ) + t * u⁻¹) := by field_simp
         _ = 0 := by rw [h, mul_zero]
-    have hMapAux4 := congrArg Complex.im h'
+    have hIm := congrArg Complex.im h'
     simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      add_zero, Complex.zero_im, UpperHalfPlane.coe_im] at hMapAux4
+      add_zero, Complex.zero_im, UpperHalfPlane.coe_im] at hIm
     have hs : s = 0 := by
-      rcases mul_eq_zero.mp hMapAux4 with hs | hs
+      rcases mul_eq_zero.mp hIm with hs | hs
       · exact hs
       · exact absurd hs τ.im_pos.ne'
     subst hs
@@ -177,17 +177,17 @@ private lemma exists_nonzero_fourth_sixth_scaling {A B p q : ℂ} (hAB : A ^ 3 �
 theorem exists_complex_weierstrass_periods : CompatiblePeriodPairExists := by
   intro W hW
   have hrel := W.c_relation
-  have hNonzero : W.c₆ ^ 2 ≠ W.c₄ ^ 3 := by
+  have hDiscNe : W.c₆ ^ 2 ≠ W.c₄ ^ 3 := by
     intro h
     apply hW
     linear_combination hrel / 1728 - h / 1728
-  obtain ⟨τ, hτ⟩ := exists_weightTwelveCombination_zero hNonzero
+  obtain ⟨τ, hτ⟩ := exists_weightTwelveCombination_zero hDiscNe
   rw [weightTwelveCombination_apply] at hτ
   have hdisc : E₄ τ ^ 3 - E₆ τ ^ 2 ≠ 0 := by
     intro h
     apply ModularForm.discriminant_ne_zero τ
     rw [ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq, h, zero_div]
-  have hZPow6 : riemannZeta 6 ≠ 0 := by
+  have hZetaNe : riemannZeta 6 ≠ 0 := by
     rw [riemannZeta_six]
     have : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
     exact div_ne_zero (pow_ne_zero 6 this) (by norm_num)
@@ -199,8 +199,8 @@ theorem exists_complex_weierstrass_periods : CompatiblePeriodPairExists := by
       apply hdisc
       have h' : (280 * riemannZeta 6) ^ 2 * (27 * (E₄ τ ^ 3 - E₆ τ ^ 2)) = 0 := by
         linear_combination h - E₄ τ ^ 3 * hconst
-      have hZetaSqNeZero : (280 * riemannZeta 6) ^ 2 ≠ 0 := pow_ne_zero 2 (mul_ne_zero (by norm_num) hZPow6)
-      have := (mul_eq_zero.mp h').resolve_left hZetaSqNeZero
+      have hSqNe : (280 * riemannZeta 6) ^ 2 ≠ 0 := pow_ne_zero 2 (mul_ne_zero (by norm_num) hZetaNe)
+      have := (mul_eq_zero.mp h').resolve_left hSqNe
       linear_combination this / 27)
     (by
       intro h

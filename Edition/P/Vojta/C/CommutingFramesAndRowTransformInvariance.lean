@@ -23,8 +23,8 @@ theorem exists_nonsingular_row_minor_of_ker_eq_bot2 {F ι μ : Type} [Field F] [
   let b : Basis κ' F (μ → F) := Basis.mk hli (hSpan.trans htop).ge
   let e : κ' ≃ μ := b.indexEquiv (Pi.basisFun F μ)
   refine ⟨a ∘ e.symm, ?_⟩
-  have hLinIndep : LinearIndependent F fun i => (X.submatrix (a ∘ e.symm) id) i := hli.comp e.symm e.symm.injective
-  exact ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hLinIndep)).ne_zero
+  have hRowsIndep : LinearIndependent F fun i => (X.submatrix (a ∘ e.symm) id) i := hli.comp e.symm e.symm.injective
+  exact ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hRowsIndep)).ne_zero
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -93,73 +93,73 @@ open Matrix Module ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Ass
 theorem lift_of_expansion_and_residues : CommutingFrameStep := by
   intro expansion 𝒮 X r v hWitness
   classical
-  obtain ⟨⟨hκ, hli⟩, hSumBound⟩ := hWitness
-  have hDual : LogJacobianBounds.IsDualDerivationFamily X.κ X.D X.T := ⟨fun i x hx => X.vertical i x hx, X.dual⟩
+  obtain ⟨⟨hκ, hli⟩, hDual2⟩ := hWitness
+  have hDualPair : LogJacobianBounds.IsDualDerivationFamily X.κ X.D X.T := ⟨fun i x hx => X.vertical i x hx, X.dual⟩
   let M : Matrix (Fin X.s) (Fin r) X.K := Matrix.of fun j a => v a (X.T j)
   have hM : ∀ x, M *ᵥ x = 0 → x = 0 := by
     intro x hx
     let E : Derivation ℚ X.K X.K := ∑ a, x a • v a
-    have hESpec3 : ∀ y, E y = ∑ a, x a * v a y := fun y => by
+    have hEExpand : ∀ y, E y = ∑ a, x a * v a y := fun y => by
       simp only [E, sum_derivations_apply4, Derivation.smul_apply, smul_eq_mul]
-    have hVanish2 : ∀ y ∈ X.κ, E y = 0 := fun y hy => by
-      rw [hESpec3]
+    have hEVanish : ∀ y ∈ X.κ, E y = 0 := fun y hy => by
+      rw [hEExpand]
       exact Finset.sum_eq_zero fun a _ => by rw [hκ a y hy, mul_zero]
     have hE : E = 0 := by
-      rw [expansion X.K X.κ X.s X.T X.D X.basis hDual E hVanish2]
+      rw [expansion X.K X.κ X.s X.T X.D X.basis hDualPair E hEVanish]
       refine Finset.sum_eq_zero fun j _ => ?_
       have hj := congrFun hx j
       simp only [M, Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply] at hj
-      rw [hESpec3, show ∑ a, x a * v a (X.T j) = ∑ a, v a (X.T j) * x a from
+      rw [hEExpand, show ∑ a, x a * v a (X.T j) = ∑ a, v a (X.T j) * x a from
         Finset.sum_congr rfl fun a _ => mul_comm _ _, hj, zero_smul]
     funext a
     exact Fintype.linearIndependent_iff.1 hli x hE a
   obtain ⟨f, hf⟩ := exists_nonsingular_row_minor_of_ker_eq_bot2 M hM
   let A : Matrix (Fin r) (Fin r) X.K := Matrix.of fun a b => v a (X.T (f b))
   have hA : IsUnit A.det := by
-    have hMAux8 : A = (M.submatrix f id)ᵀ := by
+    have hATranspose : A = (M.submatrix f id)ᵀ := by
       ext a b
       rfl
-    rw [hMAux8, det_transpose]
+    rw [hATranspose, det_transpose]
     exact isUnit_iff_ne_zero.2 hf
   let v' := transformDerivations A⁻¹ v
-  have hDualBasis2 : ∀ a b, v' a (X.T (f b)) = if a = b then 1 else 0 := by
+  have hDualDelta : ∀ a b, v' a (X.T (f b)) = if a = b then 1 else 0 := by
     intro a b
     rw [transform_derivations_apply]
     have h1 := congrFun (congrFun (Matrix.nonsing_inv_mul A hA) a) b
     rw [Matrix.mul_apply, Matrix.one_apply] at h1
     exact h1
-  have hCoeffBound : ∀ (β : Fin r → X.K) b, (∑ c, β c • v' c) (X.T (f b)) = β b := by
+  have hEvalCombo : ∀ (β : Fin r → X.K) b, (∑ c, β c • v' c) (X.T (f b)) = β b := by
     intro β b
-    simp only [sum_derivations_apply4, Derivation.smul_apply, smul_eq_mul, hDualBasis2, mul_ite, mul_one, mul_zero,
+    simp only [sum_derivations_apply4, Derivation.smul_apply, smul_eq_mul, hDualDelta, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have hSpan : Submodule.span X.K (Set.range v') = Submodule.span X.K (Set.range v) :=
     span_transform_eq_of_left_inverse A A⁻¹ (Matrix.mul_nonsing_inv A hA) v
-  have hZeroTerm : ∀ E ∈ Submodule.span X.K (Set.range v'), (∀ b, E (X.T (f b)) = 0) → E = 0 := by
+  have hSpanUniq : ∀ E ∈ Submodule.span X.K (Set.range v'), (∀ b, E (X.T (f b)) = 0) → E = 0 := by
     intro E hE hT
     obtain ⟨β, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun X.K).1 hE
-    have hβ : β = 0 := funext fun b => (hCoeffBound β b).symm.trans (hT b)
+    have hβ : β = 0 := funext fun b => (hEvalCombo β b).symm.trans (hT b)
     simp [hβ]
   have hmem : ∀ a, v' a ∈ Submodule.span X.K (Set.range v) := fun a =>
     hSpan ▸ Submodule.subset_span ⟨a, rfl⟩
-  refine ⟨v', ⟨fun a x hx => ?_, ?_⟩, hSpan, fun a b => hZeroTerm _ ?_ fun d => ?_⟩
+  refine ⟨v', ⟨fun a x hx => ?_, ?_⟩, hSpan, fun a b => hSpanUniq _ ?_ fun d => ?_⟩
   · rw [transform_derivations_apply]
     exact Finset.sum_eq_zero fun c _ => by rw [hκ c x hx, mul_zero]
   · rw [Fintype.linearIndependent_iff]
     intro g hg b
-    rw [← hCoeffBound g b, hg, Derivation.zero_apply]
+    rw [← hEvalCombo g b, hg, Derivation.zero_apply]
   · rw [hSpan]
-    exact lie_mem_span_of_generators v hSumBound (hmem a) (hmem b)
-  · rw [Derivation.commutator_apply, hDualBasis2, hDualBasis2]
+    exact lie_mem_span_of_generators v hDual2 (hmem a) (hmem b)
+  · rw [Derivation.commutator_apply, hDualDelta, hDualDelta]
     split_ifs <;> simp
 
 theorem row_transform_span_invariance : RowTransformSpanInvariance := by
-  intro 𝒮 X Φ r v v' μ hWitness hSpan hLatticeNorm
+  intro 𝒮 X Φ r v v' μ hWitness hSpan hAux
   classical
-  obtain ⟨e, he, hs⟩ := hLatticeNorm
+  obtain ⟨e, he, hs⟩ := hAux
   have hg : ∀ a, ∃ c : Fin r → X.K, ∑ b, c b • v' b = v a := fun a =>
     (Submodule.mem_span_range_iff_exists_fun X.K).1 (hSpan ▸ Submodule.subset_span ⟨a, rfl⟩)
   choose g hg using hg
-  have hDetAux4 : (Matrix.of g).det ≠ 0 := by
+  have hDetNe : (Matrix.of g).det ≠ 0 := by
     intro h0
     obtain ⟨c, hc0, hc⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
     apply hc0
@@ -171,10 +171,10 @@ theorem row_transform_span_invariance : RowTransformSpanInvariance := by
     funext a
     exact Fintype.linearIndependent_iff.1 hWitness.2 c hsum a
   refine ⟨e * (Matrix.of g).map X.ι, ?_, fun a => ?_⟩
-  · have hMapEq12 : ((Matrix.of g).map X.ι).det = X.ι (Matrix.of g).det := (RingHom.map_det X.ι _).symm
-    rw [det_mul, hMapEq12]
-    exact mul_ne_zero he ((map_ne_zero X.ι).2 hDetAux4)
-  · have hFun : (fun f => (e * (Matrix.of g).map X.ι) *ᵥ X.logDerivVector v' f) = fun f => e *ᵥ X.logDerivVector v f := by
+  · have hDetMap : ((Matrix.of g).map X.ι).det = X.ι (Matrix.of g).det := (RingHom.map_det X.ι _).symm
+    rw [det_mul, hDetMap]
+    exact mul_ne_zero he ((map_ne_zero X.ι).2 hDetNe)
+  · have hMulVecEq : (fun f => (e * (Matrix.of g).map X.ι) *ᵥ X.logDerivVector v' f) = fun f => e *ᵥ X.logDerivVector v f := by
       funext f
       rw [← Matrix.mulVec_mulVec]
       congr 1
@@ -183,7 +183,7 @@ theorem row_transform_span_invariance : RowTransformSpanInvariance := by
       rw [← hg a, sum_derivations_apply4, Finset.sum_div, map_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [Derivation.smul_apply, smul_eq_mul, mul_div_assoc, map_mul]
-    rw [hFun]
+    rw [hMulVecEq]
     exact hs a
 
 end ArithmeticCore.V.AbcCriteria.Main9

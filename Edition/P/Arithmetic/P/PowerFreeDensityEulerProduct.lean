@@ -41,7 +41,7 @@ private lemma tsum_density_term_prime_powers (f : ℤ[X]) (k : ℕ) {p : ℕ} (h
   · simp [Finset.sum_range_succ, densityTerm, rootCountMod2, ArithmeticFunction.moebius_apply_prime hp]
     ring
   · intro e he
-    have hESq : 2 ≤ e := by simp at he; omega
+    have heTwo : 2 ≤ e := by simp at he; omega
     have he1 : e ≠ 1 := by omega
     rw [densityTerm, ArithmeticFunction.moebius_apply_prime_pow hp (by omega)]
     simp [he1]
@@ -52,7 +52,7 @@ private lemma ne_zero_of_separable_map {f : ℤ[X]} (hf : (f.map (Int.castRingHo
 
 private lemma density_term_zero_of_constant (f : ℤ[X]) {k : ℕ} (hk : k ≠ 0) (hf : f ≠ 0) (h0 : f.natDegree = 0) {d : ℕ}
     (hd : (f.coeff 0).natAbs < d) : densityTerm f k d = 0 := by
-  have hRealization : ∀ x : ℤ, f.eval x = f.coeff 0 := fun x => by
+  have hEvalConst : ∀ x : ℤ, f.eval x = f.coeff 0 := fun x => by
     conv_lhs => rw [eq_C_of_natDegree_eq_zero h0]
     simp
   have hc : f.coeff 0 ≠ 0 := by
@@ -61,7 +61,7 @@ private lemma density_term_zero_of_constant (f : ℤ[X]) {k : ℕ} (hk : k ≠ 0
   have hρ : rootCountMod2 f (d ^ k) = 0 := by
     simp only [rootCountMod2, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro x _ hx
-    rw [hRealization, Int.natCast_dvd] at hx
+    rw [hEvalConst, Int.natCast_dvd] at hx
     have h1 := Nat.le_of_dvd (Int.natAbs_pos.mpr hc) hx
     have h2 := Nat.le_self_pow hk d
     omega
@@ -72,8 +72,8 @@ private lemma norm_density_term_decay (hR : SquarefreePowerRootCountBound) (hO :
     ∃ K : ℝ, ∀ d : ℕ, ‖densityTerm f k d‖ ≤ K * (d : ℝ) ^ ((1 / 2 : ℝ) - 2) := by
   obtain ⟨C, hC⟩ := hR f k hf hIndexWeightEq (by omega)
   obtain ⟨C', hC'⟩ := hO f.natDegree (1 / 2) (by norm_num)
-  have hOneLeCPrime : 1 ≤ C' := by simpa using hC' 1 le_rfl
-  have hCPrimeNonneg : 0 ≤ C' := by linarith
+  have hOneLeC : 1 ≤ C' := by simpa using hC' 1 le_rfl
+  have hCNonneg : 0 ≤ C' := by linarith
   refine ⟨C * C', fun d => ?_⟩
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp only [density_term_zero, norm_zero]
@@ -88,7 +88,7 @@ private lemma norm_density_term_decay (hR : SquarefreePowerRootCountBound) (hO :
         _ ≤ C * (C' * (d : ℝ) ^ (1 / 2 : ℝ)) :=
             mul_le_mul_of_nonneg_left (hC' d hd) (Nat.cast_nonneg _)
         _ = C * C' * (d : ℝ) ^ (1 / 2 : ℝ) := by ring
-    have hPowBound8 : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ k := pow_le_pow_right₀ (by exact_mod_cast hd) hk
+    have hdSqLe : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ k := pow_le_pow_right₀ (by exact_mod_cast hd) hk
     have hsplit : (d : ℝ) ^ ((1 / 2 : ℝ) - 2) = (d : ℝ) ^ (1 / 2 : ℝ) / (d : ℝ) ^ 2 := by
       rw [Real.rpow_sub hd', Real.rpow_two]
     rw [hsplit, Real.norm_eq_abs, densityTerm, abs_div, abs_mul, Nat.abs_cast, abs_pow, Nat.abs_cast]
@@ -113,12 +113,10 @@ private lemma summable_norm_density_term (hR : SquarefreePowerRootCountBound) (h
       ((Real.summable_nat_rpow.mpr (by norm_num)).mul_left K)
 
 private lemma partial_product_eq_prod_prime_sums (f : ℤ[X]) (k z : ℕ) :
-    ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k z = ∏ p ∈ Nat.primesBelow (z + 1), ∑' e : ℕ,
-        densityTerm f k (p ^ e) := by
+    ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k z = ∏ p ∈ Nat.primesBelow (z + 1), ∑' e : ℕ, densityTerm f k (p ^ e) := by
   unfold ArithmeticResults.SquarefreeValues.truncatedLocalProduct Nat.primesBelow
   refine Finset.prod_congr rfl fun p hp => ?_
-  rw [tsum_density_term_prime_powers f k (Finset.mem_filter.mp hp).2, ArithmeticResults.SquarefreeValues.localDensity,
-      corollary_root_count_eq]
+  rw [tsum_density_term_prime_powers f k (Finset.mem_filter.mp hp).2, ArithmeticResults.SquarefreeValues.localDensity, corollary_root_count_eq]
 
 private lemma local_factor_mem_unit_interval (f : ℤ[X]) (k p : ℕ) :
     0 ≤ ArithmeticResults.SquarefreeValues.localDensity f k p ∧ ArithmeticResults.SquarefreeValues.localDensity f k p ≤ 1 := by
@@ -129,8 +127,7 @@ private lemma local_factor_mem_unit_interval (f : ℤ[X]) (k p : ℕ) :
   · have : 0 ≤ (rootCountMod2 f (p ^ k) : ℝ) / (p : ℝ) ^ k := by positivity
     linarith
 
-private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) :
-    Antitone (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) := by
+private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) : Antitone (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) := by
   intro y z hyz
   unfold ArithmeticResults.SquarefreeValues.truncatedLocalProduct
   have hsub : (Finset.range (y + 1)).filter Nat.Prime ⊆ (Finset.range (z + 1)).filter Nat.Prime :=
@@ -139,8 +136,7 @@ private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) :
   refine mul_le_of_le_one_left (Finset.prod_nonneg fun p _ => (local_factor_mem_unit_interval f k p).1)
     (Finset.prod_le_one₀ (fun p _ => (local_factor_mem_unit_interval f k p).1) fun p _ => (local_factor_mem_unit_interval f k p).2)
 
-theorem power_free_density_eq_euler_product (hM : RootCountMultiplicative) (hR : SquarefreePowerRootCountBound)
-    (hO : PrimeFactorExponentialBound) : PowerFreeDensitySeriesIdentity := by
+theorem power_free_density_eq_euler_product (hM : RootCountMultiplicative) (hR : SquarefreePowerRootCountBound) (hO : PrimeFactorExponentialBound) : PowerFreeDensitySeriesIdentity := by
   intro f hf k hk
   have hfd : powerFreeDensitySeries f k = ∑' d : ℕ, densityTerm f k d := rfl
   have hlim : Tendsto (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) atTop (𝓝 (powerFreeDensitySeries f k)) := by

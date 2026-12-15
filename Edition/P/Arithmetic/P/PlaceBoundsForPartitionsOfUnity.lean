@@ -14,8 +14,8 @@ open Variety2 ArithmeticCore.V.SchemeSetting2
 variable {F : Type} [Field F] [NumberField F]
 
 theorem norm_one2 (hL : ProductFormulaProperties) (w : IndexSet F) : w.norm 1 = 1 := by
-  obtain ⟨hmul, -, -, hZeroTerm, -⟩ := (hL F).1 w 1 1
-  have h0 : w.norm 1 ≠ 0 := fun h => one_ne_zero (hZeroTerm.1 h)
+  obtain ⟨hmul, -, -, hNormSpec, -⟩ := (hL F).1 w 1 1
+  have h0 : w.norm 1 ≠ 0 := fun h => one_ne_zero (hNormSpec.1 h)
   rw [mul_one] at hmul
   exact mul_left_cancel₀ h0 (hmul.symm.trans (mul_one _).symm)
 
@@ -41,12 +41,12 @@ private theorem norm_sum_le_bound_two_pow (hL : ProductFormulaProperties) (w : I
   | succ n ih =>
     intro x c hc hx
     have h2 : 1 ≤ w.bound 2 := ((hL F).2.1 w 2 1).1
-    have hPowBound8 : 1 ≤ w.bound 2 ^ n := one_le_pow₀ h2
+    have hOneLeBound : 1 ≤ w.bound 2 ^ n := one_le_pow₀ h2
     rw [Fin.sum_univ_succ]
     refine (((hL F).1 w (x 0) (∑ a : Fin n, x a.succ)).2.2.2.2).trans ?_
     rw [pow_succ', mul_assoc]
     refine mul_le_mul_of_nonneg_left (max_le ?_ (ih _ c hc fun a => hx a.succ)) (zero_le_one.trans h2)
-    exact (hx 0).trans (le_mul_of_one_le_left hc hPowBound8)
+    exact (hx 0).trans (le_mul_of_one_le_left hc hOneLeBound)
 
 theorem exists_large_term_of_sum_eq_one (hL : ProductFormulaProperties) (w : IndexSet F) {n : ℕ} (x : Fin n → F)
     (hx : ∑ a, x a = 1) : ∃ a, 1 ≤ w.bound (2 ^ n) * w.norm (x a) := by

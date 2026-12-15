@@ -24,12 +24,12 @@ private lemma period_multiplier_of_const_le {C : ℕ} (hC : C ≤ 200000) (h : G
   intro W L M f a hΔ hL hM hE hf
   obtain ⟨c, hc1, hc, hP⟩ := h W L M f a hΔ hL hM hE hf
   refine ⟨c, hc1, hc.trans ?_, hP⟩
-  have hlog : 0 ≤ log (2 * (M : ℝ)) := by
+  have hLogTwoMNonneg : 0 ≤ log (2 * (M : ℝ)) := by
     apply Real.log_nonneg
     have : (1 : ℝ) ≤ M := by exact_mod_cast hM
     linarith
   have hC' : (C : ℝ) ≤ 200000 := by exact_mod_cast hC
-  exact mul_le_mul_of_nonneg_right hC' hlog
+  exact mul_le_mul_of_nonneg_right hC' hLogTwoMNonneg
 
 theorem period_multiplier_bound : PeriodMultiplierBound :=
   period_multiplier_of_const_le (by rw [period_multiplier_const_eq]; norm_num) explicit_period_multiplier_bound

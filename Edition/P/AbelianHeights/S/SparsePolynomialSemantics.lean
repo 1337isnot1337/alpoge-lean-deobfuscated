@@ -243,12 +243,12 @@ private lemma eq_test_iff_to_mv_polynomial_eq (n : ℕ) (p q : SparsePoly) : pol
   · intro h
     ext m
     by_contra hNonzero
-    have hOrderCond : (toMvPolynomial2 n p).coeff m ≠ 0 ∨ (toMvPolynomial2 n q).coeff m ≠ 0 := by
+    have hCoeffNeOr : (toMvPolynomial2 n p).coeff m ≠ 0 ∨ (toMvPolynomial2 n q).coeff m ≠ 0 := by
       by_contra h'
       push Not at h'
       exact hNonzero (h'.1.trans h'.2.symm)
     obtain ⟨t, ht, rfl⟩ : ∃ t ∈ p ++ q, exponentFinsupp3 n t.1 = m := by
-      rcases hOrderCond with h1 | h1
+      rcases hCoeffNeOr with h1 | h1
       · obtain ⟨t, ht, e⟩ := exists_term_of_coeff_ne_zero n p m h1
         exact ⟨t, List.mem_append_left _ ht, e⟩
       · obtain ⟨t, ht, e⟩ := exists_term_of_coeff_ne_zero n q m h1
@@ -259,18 +259,18 @@ private lemma eq_test_iff_to_mv_polynomial_eq (n : ℕ) (p q : SparsePoly) : pol
 
 private lemma vars_allowed_of_check (n : ℕ) (ok : ℕ → Bool) (p : SparsePoly) (h : usesOnlyAllowed n ok p = true) :
     ∀ v ∈ (p.toMvPolynomial2 n).vars, ok v = true := by
-  intro v hWitness
-  rw [mem_vars_iff_mem_support] at hWitness
-  obtain ⟨d, hd, hMulAux⟩ := hWitness
+  intro v hvVars
+  rw [mem_vars_iff_mem_support] at hvVars
+  obtain ⟨d, hd, hdSpec⟩ := hvVars
   obtain ⟨t, ht, rfl⟩ := exists_term_of_coeff_ne_zero n p d (mem_support_iff.1 hd)
   unfold usesOnlyAllowed at h
   rw [List.all_eq_true] at h
   have h1 := h t ht
   rw [List.all_eq_true] at h1
   have h2 := h1 v (List.mem_range.2 v.2)
-  rw [Finsupp.mem_support_iff, exponent_vector_apply] at hMulAux
+  rw [Finsupp.mem_support_iff, exponent_vector_apply] at hdSpec
   rw [Bool.or_eq_true, beq_iff_eq] at h2
-  exact h2.resolve_right hMulAux
+  exact h2.resolve_right hdSpec
 
 private lemma degreeOf_lt_of_exponents_lt (n : ℕ) (i : Fin n) (d : ℕ) (p : SparsePoly) (hd : 0 < d)
     (h : ∀ t ∈ p, t.1.getD i 0 < d) : (p.toMvPolynomial2 n).degreeOf i < d := by

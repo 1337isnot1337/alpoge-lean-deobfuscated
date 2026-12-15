@@ -41,28 +41,28 @@ theorem matrix_cube_lower_left {K : Type} [Field K] (g : Matrix (Fin 2) (Fin 2) 
   ring
 
 theorem exists_eigenvector_of_cube_diagonal {K : Type} [Field K] (ω : K) (hω : ω ^ 2 + ω + 1 = 0)
-    (g : Matrix (Fin 2) (Fin 2) K) (hPair2 : (g ^ 3) 0 1 = 0) (hAux2 : (g ^ 3) 1 0 = 0) :
+    (g : Matrix (Fin 2) (Fin 2) K) (hCubeTopRight : (g ^ 3) 0 1 = 0) (hCubeBottomLeft : (g ^ 3) 1 0 = 0) :
     ∃ v : Fin 2 → K, v ≠ 0 ∧ ∃ c : K, g *ᵥ v = c • v := by
-  rw [matrix_cube_upper_right] at hPair2
-  rw [matrix_cube_lower_left] at hAux2
+  rw [matrix_cube_upper_right] at hCubeTopRight
+  rw [matrix_cube_lower_left] at hCubeBottomLeft
   by_cases hq : g 0 0 ^ 2 + g 0 0 * g 1 1 + g 1 1 ^ 2 + g 0 1 * g 1 0 = 0
   · set c := (g 0 0 + g 1 1) * (1 + ω)
-    have hDetAux4 : (g - c • (1 : Matrix (Fin 2) (Fin 2) K)).det = 0 := by
+    have hDetZero : (g - c • (1 : Matrix (Fin 2) (Fin 2) K)).det = 0 := by
       rw [det_fin_two]
       simp only [Matrix.sub_apply, Matrix.smul_apply, one_apply_eq,
         one_apply_ne (by decide : (0 : Fin 2) ≠ 1), one_apply_ne (by decide : (1 : Fin 2) ≠ 0),
         smul_eq_mul, mul_one, mul_zero, sub_zero, c]
       linear_combination (-1 : K) * hq + (g 0 0 + g 1 1) ^ 2 * hω
-    obtain ⟨v, hWitness, hNz2⟩ := exists_mulVec_eq_zero_iff.mpr hDetAux4
+    obtain ⟨v, hWitness, hvNe22⟩ := exists_mulVec_eq_zero_iff.mpr hDetZero
     refine ⟨v, hWitness, c, ?_⟩
-    rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at hNz2
-    exact hNz2
+    rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at hvNe22
+    exact hvNe22
   · have hb : g 0 1 = 0 := by
-      rcases mul_eq_zero.mp hPair2 with h | h
+      rcases mul_eq_zero.mp hCubeTopRight with h | h
       · exact h
       · exact absurd h hq
     have hc : g 1 0 = 0 := by
-      rcases mul_eq_zero.mp hAux2 with h | h
+      rcases mul_eq_zero.mp hCubeBottomLeft with h | h
       · exact h
       · exact absurd h hq
     refine ⟨![1, 0], by simp, g 0 0, ?_⟩
@@ -99,12 +99,12 @@ theorem cube_diagonal_of_xRep_fixed (W : WeierstrassCurve F) (p : ℕ) [Fact p.P
     (g.1 ^ 3) 0 1 = 0 ∧ (g.1 ^ 3) 1 0 = 0 := by
   have key : ∀ v, (g ^ 3).1 *ᵥ v = v ∨ (g ^ 3).1 *ᵥ v = -v := by
     intro v
-    have hvAux6 : p • e v = 0 := by
+    have hpSmulZero : p • e v = 0 := by
       have hWitness : p • v = 0 := by
         ext i
         simp
       rw [← map_nsmul, hWitness, map_zero]
-    have hxv := hx (e v) hvAux6
+    have hxv := hx (e v) hpSmulZero
     rw [galois_action_cube_matrix W p e τ g hg v, Affine.Point.xRep_eq_xRep_iff, ← map_neg] at hxv
     rcases hxv with h | h
     · exact Or.inl (he.1 h)
@@ -166,10 +166,10 @@ theorem addOrderOf_torsion_basis_apply (W : WeierstrassCurve F) (p : ℕ) [Fact 
     (e : (Fin 2 → ZMod p) →+ GeometricPoints W) (he : IsTorsionBasis W p e) (v : Fin 2 → ZMod p)
     (hWitness : v ≠ 0) : addOrderOf (e v) = p := by
   refine addOrderOf_eq_prime ?_ ?_
-  · have hvAux6 : p • v = 0 := by
+  · have hpSmulZero : p • v = 0 := by
       ext i
       simp
-    rw [← map_nsmul, hvAux6, map_zero]
+    rw [← map_nsmul, hpSmulZero, map_zero]
   · intro h
     apply hWitness
     apply he.1
@@ -208,7 +208,7 @@ theorem exists_small_cubic_torsion_cover (W : WeierstrassCurve F) (p : ℕ) [Fac
     have hm := chooseEigenvector_mem hq.2
     exact ⟨_, ⟨hm.1, 1, by simp⟩, rfl⟩
   set s : Finset (GeometricPoints W) := if s0.Nonempty then s0 else {e ![1, 0]} with hs
-  have hse : ∀ T ∈ s, ∃ v ∈ eigenvectorSet (1 : Matrix (Fin 2) (Fin 2) (ZMod p)), T = e v := by
+  have hEigen : ∀ T ∈ s, ∃ v ∈ eigenvectorSet (1 : Matrix (Fin 2) (Fin 2) (ZMod p)), T = e v := by
     intro T hT
     rw [hs] at hT
     split_ifs at hT with h
@@ -225,15 +225,15 @@ theorem exists_small_cubic_torsion_cover (W : WeierstrassCurve F) (p : ℕ) [Fac
         _ ≤ 59 := by omega
     · simp
   · intro T hT
-    obtain ⟨v, hWitness, rfl⟩ := hse T hT
+    obtain ⟨v, hWitness, rfl⟩ := hEigen T hT
     exact addOrderOf_torsion_basis_apply W p e he v hWitness.1
   · intro τ hx _
-    obtain ⟨g, hgLe, hg⟩ := hG τ
-    obtain ⟨hPair2, hAux2⟩ := cube_diagonal_of_xRep_fixed W p e he τ g hg hx
-    obtain ⟨v, hNz2, c, hvc⟩ := exists_eigenvector_of_cube_diagonal ω hω g.1 hPair2 hAux2
+    obtain ⟨g, hgMem, hg⟩ := hG τ
+    obtain ⟨hCubeTopRight, hCubeBottomLeft⟩ := cube_diagonal_of_xRep_fixed W p e he τ g hg hx
+    obtain ⟨v, hvNe22, c, hvc⟩ := exists_eigenvector_of_cube_diagonal ω hω g.1 hCubeTopRight hCubeBottomLeft
     by_cases hz : g ∈ Subgroup.center (GL (Fin 2) (ZMod p))
     · obtain ⟨μ, hμ⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hz
-      have imported_bound_spec : ∀ w, g.1 *ᵥ w = μ • w := by
+      have hEigenvec : ∀ w, g.1 *ᵥ w = μ • w := by
         intro w
         rw [← hμ]
         ext i
@@ -244,37 +244,37 @@ theorem exists_small_cubic_torsion_cover (W : WeierstrassCurve F) (p : ℕ) [Fac
         · exact h
         · exact Finset.singleton_nonempty _
       obtain ⟨T, hT⟩ := hNonzero
-      obtain ⟨w, -, rfl⟩ := hse T hT
-      exact ⟨e w, hT, galois_mem_zmultiples_of_eigenvector W p e τ g hg w μ (imported_bound_spec w)⟩
-    · set g' : ↥G := ⟨g, hgLe⟩
+      obtain ⟨w, -, rfl⟩ := hEigen T hT
+      exact ⟨e w, hT, galois_mem_zmultiples_of_eigenvector W p e τ g hg w μ (hEigenvec w)⟩
+    · set g' : ↥G := ⟨g, hgMem⟩
       set q : ↥G ⧸ K := (g' : ↥G ⧸ K)
-      have hqLower : q ≠ 1 := by
+      have hqNeOne : q ≠ 1 := by
         intro h
         apply hz
         have hmem : g' ∈ K := (QuotientGroup.eq_one_iff g').mp h
         rw [hK, Subgroup.mem_subgroupOf] at hmem
         exact hmem
-      obtain ⟨z, hzEq2⟩ := QuotientGroup.mk_out_eq_mul K g'
-      have hInput5 : ((z : ↥G) : GL (Fin 2) (ZMod p)) ∈ Subgroup.center (GL (Fin 2) (ZMod p)) := by
+      obtain ⟨z, hOutEq⟩ := QuotientGroup.mk_out_eq_mul K g'
+      have hzCenter : ((z : ↥G) : GL (Fin 2) (ZMod p)) ∈ Subgroup.center (GL (Fin 2) (ZMod p)) := by
         exact Subgroup.mem_subgroupOf.mp z.2
-      obtain ⟨μ, hμ⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hInput5
+      obtain ⟨μ, hμ⟩ := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hzCenter
       have hμ0 : μ ≠ 0 := by
         intro h0
         apply Units.ne_zero ((z : ↥G) : GL (Fin 2) (ZMod p))
         rw [← hμ, h0, map_zero]
-      have hEigen5 : eigenvectorSet ((q.out : ↥G) : GL (Fin 2) (ZMod p)).1 = eigenvectorSet g.1 := by
-        rw [hzEq2, Subgroup.coe_mul, Units.val_mul, ← hμ]
+      have hEigenEq : eigenvectorSet ((q.out : ↥G) : GL (Fin 2) (ZMod p)).1 = eigenvectorSet g.1 := by
+        rw [hOutEq, Subgroup.coe_mul, Units.val_mul, ← hμ]
         exact eigenvectorSet_mul_scalar g.1 μ hμ0
       have hNonzero : (eigenvectorSet ((q.out : ↥G) : GL (Fin 2) (ZMod p)).1).Nonempty := by
-        rw [hEigen5]
-        exact ⟨v, hNz2, c, hvc⟩
+        rw [hEigenEq]
+        exact ⟨v, hvNe22, c, hvc⟩
       have hMemS0 : e (chooseEigenvector ((q.out : ↥G) : GL (Fin 2) (ZMod p)).1) ∈ s0 := by
         rw [hs0, Finset.mem_image]
-        exact ⟨q, Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hqLower, Finset.mem_univ _⟩, hNonzero⟩, rfl⟩
+        exact ⟨q, Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hqNeOne, Finset.mem_univ _⟩, hNonzero⟩, rfl⟩
       have hsn : s = s0 := by
         simp only [hs, show s0.Nonempty from ⟨_, hMemS0⟩, ↓reduceIte]
       have hm := chooseEigenvector_mem hNonzero
-      rw [hEigen5] at hm
+      rw [hEigenEq] at hm
       obtain ⟨-, c', hc'⟩ := hm
       refine ⟨_, hsn ▸ hMemS0, ?_⟩
       exact galois_mem_zmultiples_of_eigenvector W p e τ g hg _ c' hc'

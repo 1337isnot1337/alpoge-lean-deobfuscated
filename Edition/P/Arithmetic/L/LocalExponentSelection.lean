@@ -86,8 +86,8 @@ theorem finitePlace_int_eq_one [NumberField F] (w : FinitePlace F) {W : ℕ} (hw
   rw [habs]
   by_contra hNonzero
   have hlt : w (e.natAbs : F) < 1 := lt_of_le_of_ne (SmallPrimeCostBound.place_natCast_le_one w _) hNonzero
-  obtain ⟨q, hq, hqBound, hStrictBound7⟩ := SmallPrimeCostBound.eventually_exists_prime w (Int.natAbs_ne_zero.2 he) hlt
-  have hqW : q ≤ W := (Nat.le_of_dvd (Int.natAbs_pos.2 he) hqBound).trans hW
+  obtain ⟨q, hq, hqPrime, hqBound2⟩ := SmallPrimeCostBound.eventually_exists_prime w (Int.natAbs_ne_zero.2 he) hlt
+  have hqW : q ≤ W := (Nat.le_of_dvd (Int.natAbs_pos.2 he) hqPrime).trans hW
   obtain ⟨c, hc⟩ := (hq.dvd_primorial_iff).2 hqW
   have h1 : w (primorial W : F) = w (q : F) * w (c : F) := by rw [hc]; push_cast; exact map_mul w _ _
   have h2 := SmallPrimeCostBound.place_natCast_le_one w c
@@ -119,14 +119,14 @@ theorem exists_kappa_infinite_place {ι : Type} [Fintype ι] [Nonempty ι] [Numb
       (κ.exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w u) ≤ (card ι + 1) * ∑ l, |Real.log (w (x l))| + 3 * (card ι + 1) * W := by
   have hW' : (0 : ℝ) < W := by exact_mod_cast hW
   have hs0 : 0 ≤ ∑ l, |Real.log (w (x l))| := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hqPos2 : 0 ≤ (∑ l, |Real.log (w (x l))|) / W := div_nonneg hs0 hW'.le
+  have hAvgNonneg : 0 ≤ (∑ l, |Real.log (w (x l))|) / W := div_nonneg hs0 hW'.le
   have ht : 0 < -Real.log (w u) := by linarith
-  have hsAux3 : ∑ l, |Real.log (w (x l))| ≤ W * -Real.log (w u) := by
+  have hSumLogBound : ∑ l, |Real.log (w (x l))| ≤ W * -Real.log (w u) := by
     rw [mul_comm, ← div_le_iff₀ hW']
     linarith
   obtain ⟨e, he, homogeneousEvaluation⟩ := exists_exponents_bracketing w.1 hx hu (W := W) ht fun l =>
     (Finset.single_le_sum (f := fun l => |Real.log (w (x l))|) (fun _ _ => abs_nonneg _)
-      (Finset.mem_univ l)).trans hsAux3
+      (Finset.mem_univ l)).trans hSumLogBound
   let κ : RectangleRepresentation ι := ⟨2, true, e, Classical.arbitrary ι⟩
   have hL : κ.IsAdmissible12 W := ⟨he, by simp [κ], by simp [κ]⟩
   refine ⟨κ, hL, rfl, rfl, homogeneousEvaluation, ?_⟩
@@ -145,7 +145,7 @@ theorem log_norm_le_neg_log_primorial [NumberField F] (w : FinitePlace F) {W : �
   have hlt : w (primorial W : F) < 1 := lt_of_le_of_ne (SmallPrimeCostBound.place_natCast_le_one w _) hw
   have h1 := SmallPrimeCostBound.one_le_order_of_lt_one w h0 hlt
   have h2 : Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) > 0 := Real.log_pos (SmallPrimeCostBound.one_lt_absNorm8 w)
-  have hFirst : (1 : ℝ) ≤ order w (primorial W : F) := by exact_mod_cast h1
+  have hOrderGe : (1 : ℝ) ≤ order w (primorial W : F) := by exact_mod_cast h1
   rw [SmallPrimeCostBound.neg_log_place_eq_order_mul w h0]
   nlinarith
 
@@ -159,39 +159,39 @@ theorem exists_kappa_finite_uniformizer {ι : Type} [Fintype ι] [NumberField F]
       (κ.exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w u) ≤ (if κ.kind = 1 then (D + 1) * -Real.log (w u) else 0) +
         2 * ∑ l, |Real.log (w (x l))| + W * -Real.log (w (primorial W : F)) := by
   set L := Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) with hL
-  have hLBound : 0 < L := Real.log_pos (SmallPrimeCostBound.one_lt_absNorm8 w)
+  have hLPos : 0 < L := Real.log_pos (SmallPrimeCostBound.one_lt_absNorm8 w)
   have ht : -Real.log (w u) = L := by rw [hwu, Real.log_inv, neg_neg]
-  have hEvalNoneNeZero : order w u = 1 := by
+  have hOrderU : order w u = 1 := by
     have h := SmallPrimeCostBound.neg_log_place_eq_order_mul w hu
     rw [ht] at h
     have : (order w u : ℝ) = 1 := by
-      have := mul_right_cancel₀ hLBound.ne' (h.symm.trans (one_mul L).symm)
+      have := mul_right_cancel₀ hLPos.ne' (h.symm.trans (one_mul L).symm)
       exact this
     exact_mod_cast this
   set e : ι → ℤ := fun l => order w (x l) with he
   have ha : ∀ l, -Real.log (w (x l)) = e l * L := fun l => SmallPrimeCostBound.neg_log_place_eq_order_mul w (hx l)
   have habs : ∀ l, |Real.log (w (x l))| = (e l).natAbs * L := by
     intro l
-    rw [← abs_neg, ha l, abs_mul, abs_of_pos hLBound, Nat.cast_natAbs, Int.cast_abs]
+    rw [← abs_neg, ha l, abs_mul, abs_of_pos hLPos, Nat.cast_natAbs, Int.cast_abs]
   have hsum : ∑ l, |Real.log (w (x l))| = (∑ l, (e l).natAbs : ℕ) * L := by
     rw [Finset.sum_congr rfl fun l _ => habs l, ← Finset.sum_mul]
     push_cast
     rfl
   have hsn : 0 ≤ ∑ l, |Real.log (w (x l))| := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have heAux5 : ∀ l, (e l).natAbs ≤ W := by
+  have hExpBound : ∀ l, (e l).natAbs ≤ W := by
     intro l
     have h1 : |Real.log (w (x l))| ≤ W * L :=
       (Finset.single_le_sum (f := fun l => |Real.log (w (x l))|) (fun _ _ => abs_nonneg _)
         (Finset.mem_univ l)).trans hn
     rw [habs l] at h1
-    have : ((e l).natAbs : ℝ) ≤ W := le_of_mul_le_mul_right h1 hLBound
+    have : ((e l).natAbs : ℝ) ≤ W := le_of_mul_le_mul_right h1 hLPos
     exact_mod_cast this
   obtain ⟨i₀, hi₀⟩ : ∃ i, e i ≠ 0 := by
     obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hnNonneg
     refine ⟨i, fun h0 => hi ?_⟩
     rw [habs i, h0]
     simp
-  have hCompare : ∀ (δ : ℤ), 0 ≤ δ → ∀ l, w (x l * u ^ (-e l)) ≤ 1 ∧ w (u ^ (e l + δ) / x l) ≤ 1 := by
+  have hShiftBound : ∀ (δ : ℤ), 0 ≤ δ → ∀ l, w (x l * u ^ (-e l)) ≤ 1 ∧ w (u ^ (e l + δ) / x l) ≤ 1 := by
     intro δ hδ l
     refine ⟨(abs_mul_pow_neg_le_one_iff w.1 (hx l) hu _).2 ?_, (abs_pow_div_le_one_iff w.1 (hx l) hu _).2 ?_⟩
     · change (e l : ℝ) * -Real.log (w u) ≤ -Real.log (w (x l))
@@ -204,19 +204,19 @@ theorem exists_kappa_finite_uniformizer {ι : Type} [Fintype ι] [NumberField F]
   have hprim := neg_log_primorial_nonneg w W
   by_cases hp : w (primorial W : F) = 1
   · let κ : RectangleRepresentation ι := ⟨1, false, e, i₀⟩
-    refine ⟨κ, ⟨heAux5, by simp [κ], fun _ => hi₀⟩, rfl, by simp [κ], fun l => ?_, fun _ => ⟨hEvalNoneNeZero, ?_⟩, ?_⟩
-    · simpa [κ] using hCompare 0 le_rfl l
-    · exact finitePlace_int_eq_one w hp hi₀ (heAux5 i₀)
+    refine ⟨κ, ⟨hExpBound, by simp [κ], fun _ => hi₀⟩, rfl, by simp [κ], fun l => ?_, fun _ => ⟨hOrderU, ?_⟩, ?_⟩
+    · simpa [κ] using hShiftBound 0 le_rfl l
+    · exact finitePlace_int_eq_one w hp hi₀ (hExpBound i₀)
     · have hCastEq10 : (κ.exists_prime_valuation_of_not_integral D W : ℝ) = D + 2 * (∑ l, (e l).natAbs : ℕ) + 1 := by
         simp [κ, RectangleRepresentation.exists_prime_valuation_of_not_integral]
       rw [hCastEq10, ite_eq_left rfl, hsum, ht]
       nlinarith
   · let κ : RectangleRepresentation ι := ⟨2, false, e, i₀⟩
-    refine ⟨κ, ⟨heAux5, by simp [κ], by simp [κ]⟩, rfl, by simp [κ], fun l => ?_, fun h => absurd h (by simp [κ]), ?_⟩
-    · simpa [κ] using hCompare 1 zero_le_one l
+    refine ⟨κ, ⟨hExpBound, by simp [κ], by simp [κ]⟩, rfl, by simp [κ], fun l => ?_, fun h => absurd h (by simp [κ]), ?_⟩
+    · simpa [κ] using hShiftBound 1 zero_le_one l
     · have hCastEq10 : (κ.exists_prime_valuation_of_not_integral D W : ℝ) = W + (∑ l, (e l).natAbs : ℕ) := by
         simp [κ, RectangleRepresentation.exists_prime_valuation_of_not_integral]
-      have hNPos3 := log_norm_le_neg_log_primorial w hp
+      have hLogSum := log_norm_le_neg_log_primorial w hp
       rw [hCastEq10, ite_eq_right (by simp [κ]), hsum, ht]
       have hWNonneg22 : (0 : ℝ) ≤ W := Nat.cast_nonneg W
       have hs0 : (0 : ℝ) ≤ (∑ l, (e l).natAbs : ℕ) := Nat.cast_nonneg _
@@ -316,7 +316,7 @@ theorem finite_support_finite_places [NumberField F] {ι : Type} [Fintype ι] {x
 theorem sum_places_abs_log_eq_two_height [NumberField F] {ι : Type} [Fintype ι] {x : ι → F} (hx : ∀ l, x l ≠ 0) :
     ∑ w : InfinitePlace F, (w.mult : ℝ) * ∑ l, |Real.log (w (x l))| +
       ∑ᶠ w : FinitePlace F, ∑ l, |Real.log (w (x l))| = 2 * ∑ l, Height.logHeight₁ (x l) := by
-  have hFrameEstimate : ∀ l ∈ (Finset.univ : Finset ι),
+  have hFiniteSupport : ∀ l ∈ (Finset.univ : Finset ι),
       Function.HasFiniteSupport fun w : FinitePlace F => |Real.log (w (x l))| := by
     intro l _
     refine (FinitePlace.hasFiniteMulSupport (hx l)).subset fun w hw => ?_
@@ -324,7 +324,7 @@ theorem sum_places_abs_log_eq_two_height [NumberField F] {ι : Type} [Fintype ι
     apply hw
     simp only at h ⊢
     rw [h, Real.log_one, abs_zero]
-  rw [finsum_sum_comm _ _ hFrameEstimate]
+  rw [finsum_sum_comm _ _ hFiniteSupport]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ => sum_abs_log_places_eq_two_logHeight (hx l)
@@ -362,40 +362,40 @@ theorem local_sum_combine {d K W J archSum finiteSum archBound finiteBound X Y :
     (hA : archBound ≤ (K + 1) * archSum + 3 * (K + 1) * W * d) (hB : finiteBound ≤ X + (K + 1) * W * Y + 2 * finiteSum + W * (d * (3 * W)))
     (hY : W * Y ≤ 2 * finiteSum) : archBound + finiteBound ≤ X + d * (10 * (K + 1) ^ 2 * J) := by
   have hJNonneg : 0 ≤ J := le_trans (by positivity) hIndexJ
-  have hScaledYBound2 := mul_le_mul_of_nonneg_left hY (by positivity : (0 : ℝ) ≤ K + 1)
+  have hMulBound := mul_le_mul_of_nonneg_left hY (by positivity : (0 : ℝ) ≤ K + 1)
   have ha : (K + 1) * archSum + (2 * K + 4) * finiteSum ≤ (2 * K + 4) * (archSum + finiteSum) := by nlinarith
   have hb : (2 * K + 4) * (archSum + finiteSum) ≤ (2 * K + 4) * (2 * (d * (K * J))) :=
     mul_le_mul_of_nonneg_left hUpperZero (by positivity)
   have hc : d * (3 * (K + 1) * W + 3 * W ^ 2) ≤ d * J := mul_le_mul_of_nonneg_left (by nlinarith) hPowDvdPow
-  have hDegreeLe := mul_nonneg (mul_nonneg hPowDvdPow hJNonneg) (by positivity : (0 : ℝ) ≤ 6 * K ^ 2 + 12 * K + 9)
+  have hProdNonneg := mul_nonneg (mul_nonneg hPowDvdPow hJNonneg) (by positivity : (0 : ℝ) ≤ 6 * K ^ 2 + 12 * K + 9)
   nlinarith
 
 end LocalExponentSelection
 
 open LocalExponentSelection in
 theorem local_exponent_selection : LocalExponentSelection := by
-  intro hPairFamilyNondeg hScale2 F ι _ _ _ _ K D W x J hK hOpenAux2 hW hx hIndexJ hHeight
+  intro hPairFamilyNondeg hScale F ι _ _ _ _ K D W x J hK hOpenAux hW hx hIndexJ hHeight
   classical
   have hOneLeD16 : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hfE := one_le_fieldConstant F
   have hK' : (card ι : ℝ) ≤ K := by exact_mod_cast hK
   have hW' : (0 : ℝ) < W := by exact_mod_cast hW
-  obtain ⟨hJ1, hJBound7⟩ := parameter_lower_bounds hfE hIndexJ
+  obtain ⟨hJ1, hJBound⟩ := parameter_lower_bounds hfE hIndexJ
   have hJNonneg : 0 ≤ J := le_trans (by positivity) hJ1
-  have hlog : ∑ l, Height.logHeight₁ (x l) ≤ finrank ℚ F * (K * J) := by
+  have hHeightSum : ∑ l, Height.logHeight₁ (x l) ≤ finrank ℚ F * (K * J) := by
     have h : ∑ l, ht (x l) = (∑ l, Height.logHeight₁ (x l)) / finrank ℚ F := by rw [Finset.sum_div]; rfl
     rw [h, div_le_iff₀ (by positivity)] at hHeight
     linarith
   have hUpperZero := sum_places_abs_log_eq_two_height hx (F := F)
   set archSum := ∑ w : InfinitePlace F, (w.mult : ℝ) * ∑ l, |Real.log (w (x l))| with hInfiniteLogSumDef
   set finiteSum := ∑ᶠ w : FinitePlace F, ∑ l, |Real.log (w (x l))| with hFinite28
-  have hInfiniteLogSumNonneg : 0 ≤ archSum := Finset.sum_nonneg fun w _ =>
+  have hInfSumNonneg : 0 ≤ archSum := Finset.sum_nonneg fun w _ =>
     mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
-  have hFiniteLogSumNonneg : 0 ≤ finiteSum := finsum_nonneg fun w => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hFinSumNonneg : 0 ≤ finiteSum := finsum_nonneg fun w => Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hsupp := finite_support_finite_places hx (F := F)
-  obtain ⟨t, htBound2, htSpec⟩ := hScale2 F (fun w => (∑ l, |Real.log (w (x l))|) / W) fun w =>
+  obtain ⟨t, htBound, htSpec⟩ := hScale F (fun w => (∑ l, |Real.log (w (x l))|) / W) fun w =>
     div_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) hW'.le
-  obtain ⟨m, S', hm0, hmBound7, hS, hnS, hSumAux5⟩ := hPairFamilyNondeg F (fun w => ∑ l, |Real.log (w (x l))|) W hW hsupp
+  obtain ⟨m, S', hm0, hmBound, hS, hnS, hSumAux⟩ := hPairFamilyNondeg F (fun w => ∑ l, |Real.log (w (x l))|) W hW hsupp
     fun w => sum_abs_log_zero_or_ge w hx
   have hTNeZero : t ≠ 0 := by
     rintro rfl
@@ -404,7 +404,7 @@ theorem local_exponent_selection : LocalExponentSelection := by
     simp only [map_zero, Real.log_zero, neg_zero] at h
     have : 0 ≤ (∑ l, |Real.log (w (x l))|) / W := div_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) hW'.le
     linarith
-  have hLeading2 : (m : F) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.mpr hm0
+  have hmNe : (m : F) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.mpr hm0
   have hm1 : ∀ w : FinitePlace F, w (m : F) ≤ 1 := fun w => by
     have h := FinitePlace.norm_le_one F w.maximalIdeal m
     rwa [FinitePlace.norm_embedding_eq] at h
@@ -413,27 +413,27 @@ theorem local_exponent_selection : LocalExponentSelection := by
       (κ.exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w t) ≤ (card ι + 1) * ∑ l, |Real.log (w (x l))| + 3 * (card ι + 1) * W :=
     fun w => exists_kappa_infinite_place w hx hTNeZero hW D (htSpec w).1 (htSpec w).2
   choose integerShift hKappaNonneg3 using hinf
-  have hfin := fun w : FinitePlace F => exists_kappa_finite_place w hx hLeading2 (hm1 w) D (w ∈ S') (hS w) (hnS w)
+  have hfin := fun w : FinitePlace F => exists_kappa_finite_place w hx hmNe (hm1 w) D (w ∈ S') (hS w) (hnS w)
   choose κ₁ hκ₁ using hfin
   set S := S' ∪ hsupp.toFinset with hS4
   refine ⟨fun b => if b then t else (m : F), integerShift, κ₁, S, ?_, ?_, ?_, ?_⟩
   · intro a
     cases a
-    · refine ⟨hLeading2, ?_⟩
+    · refine ⟨hmNe, ?_⟩
       change ht (m : F) ≤ _
-      have hFiniteHeightBound : ArithmeticCore.HeightElimination.logHouse m ≤ 3 * finiteSum / finrank ℚ F + 2 * fieldConstant2 F := hmBound7
+      have hmHeight : ArithmeticCore.HeightElimination.logHouse m ≤ 3 * finiteSum / finrank ℚ F + 2 * fieldConstant2 F := hmBound
       exact height_bound_combine (d := (finrank ℚ F : ℝ)) (B := 3 * finiteSum) (c := 2) (E := fieldConstant2 F) (by positivity)
-        (by linarith) ((ArithmeticCore.V.QuotientClosure.height_le_log_house m).trans hFiniteHeightBound) (by linarith)
+        (by linarith) ((ArithmeticCore.V.QuotientClosure.height_le_log_house m).trans hmHeight) (by linarith)
     · refine ⟨hTNeZero, ?_⟩
       change ht t ≤ _
       have h1 : ∑ w : InfinitePlace F, (w.mult : ℝ) * ((∑ l, |Real.log (w (x l))|) / W) = archSum / W := by
         rw [hInfiniteLogSumDef, Finset.sum_div]
         exact Finset.sum_congr rfl fun w _ => by ring
-      have h2 : archSum / W ≤ archSum := div_le_self hInfiniteLogSumNonneg (by exact_mod_cast hW)
+      have h2 : archSum / W ≤ archSum := div_le_self hInfSumNonneg (by exact_mod_cast hW)
       have h4 : archSum / W / finrank ℚ F ≤ archSum / finrank ℚ F := div_le_div_of_nonneg_right h2 (by positivity)
-      have hTHeightBound : ht t ≤ archSum / W / finrank ℚ F + 4 * fieldConstant2 F := by rw [← h1]; exact htBound2
+      have htHeight : ht t ≤ archSum / W / finrank ℚ F + 4 * fieldConstant2 F := by rw [← h1]; exact htBound
       exact height_bound_combine (d := (finrank ℚ F : ℝ)) (B := archSum) (c := 4) (E := fieldConstant2 F) (by positivity)
-        (by linarith) (hTHeightBound.trans (by linarith)) (by linarith)
+        (by linarith) (htHeight.trans (by linarith)) (by linarith)
   · intro w
     obtain ⟨hL, hr, hk, hc, -⟩ := hKappaNonneg3 w
     refine ⟨hL, hr, hk, ?_, hc⟩
@@ -461,7 +461,7 @@ theorem local_exponent_selection : LocalExponentSelection := by
       refine mul_le_mul_of_nonneg_left (hp.trans ?_) (Nat.cast_nonneg _)
       have : (card ι : ℝ) + 1 ≤ K + 1 := by linarith
       nlinarith
-    have hISum : ∑ w : InfinitePlace F, (w.mult : ℝ) * ((integerShift w).exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w t) ≤
+    have hInfPlaceBound : ∑ w : InfinitePlace F, (w.mult : ℝ) * ((integerShift w).exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w t) ≤
         (K + 1) * archSum + 3 * (K + 1) * W * finrank ℚ F := by
       refine (Finset.sum_le_sum fun w _ => hI w).trans (le_of_eq ?_)
       have hm : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
@@ -490,30 +490,30 @@ theorem local_exponent_selection : LocalExponentSelection := by
       exact Finset.sum_congr rfl fun w _ => by split_ifs <;> simp
     have e2 : ∑ w ∈ S, (if w ∈ S' then -Real.log (w (m : F)) else 0) = ∑ w ∈ S', -Real.log (w (m : F)) := by
       rw [Finset.sum_ite_mem, Finset.inter_eq_right.2 Finset.subset_union_left]
-    have e3 : ∑ w ∈ S, ∑ l, |Real.log (w (x l))| = finiteSum :=
+    have hSumEq : ∑ w ∈ S, ∑ l, |Real.log (w (x l))| = finiteSum :=
       (finsum_eq_sum_of_support_subset _ fun w hw =>
         Finset.mem_coe.2 (Finset.mem_union_right _ (hsupp.mem_toFinset.2 hw))).symm
-    have hEstimate12 : ∑ w ∈ S, -Real.log (w (primorial W : F)) ≤ finrank ℚ F * (3 * W) := by
+    have hPrimorialBound : ∑ w ∈ S, -Real.log (w (primorial W : F)) ≤ finrank ℚ F * (3 * W) := by
       refine (SmallPrimeCostBound.sum_neg_log_place_nat_le S (primorial_ne_zero W)).trans (mul_le_mul_of_nonneg_left ?_ hPowDvdPow)
       have h4 : ((primorial W : ℕ) : ℝ) ≤ (4 : ℝ) ^ W := by exact_mod_cast primorial_le_four_pow W
       have hp0 : (0 : ℝ) < (primorial W : ℕ) := by exact_mod_cast primorial_pos W
       have h5 := Real.log_le_log hp0 h4
       rw [Real.log_pow] at h5
-      have h6 : Real.log 4 ≤ 3 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
+      have hLogFourLe : Real.log 4 ≤ 3 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
       calc Real.log (primorial W : ℕ) ≤ W * Real.log 4 := h5
-        _ ≤ W * 3 := mul_le_mul_of_nonneg_left h6 hW'.le
+        _ ≤ W * 3 := mul_le_mul_of_nonneg_left hLogFourLe hW'.le
         _ = 3 * W := by ring
-    have hFSum : ∑ w ∈ S, ((κ₁ w).exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w (m : F)) ≤
+    have hmLogBound : ∑ w ∈ S, ((κ₁ w).exists_prime_valuation_of_not_integral D W : ℝ) * -Real.log (w (m : F)) ≤
         (D + 1) * ∑ w ∈ S with (κ₁ w).kind = 1, -Real.log (w (m : F)) +
           (K + 1) * W * ∑ w ∈ S', -Real.log (w (m : F)) + 2 * finiteSum + W * (finrank ℚ F * (3 * W)) := by
       refine (Finset.sum_le_sum hF).trans ?_
       rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-        ← Finset.mul_sum, ← Finset.mul_sum, e1, e2, e3]
-      have := mul_le_mul_of_nonneg_left hEstimate12 hW'.le
+        ← Finset.mul_sum, ← Finset.mul_sum, e1, e2, hSumEq]
+      have := mul_le_mul_of_nonneg_left hPrimorialBound hW'.le
       linarith
-    have hPrimeLogSum : ∑ w ∈ S', -Real.log (w (m : F)) ≤ 2 * finiteSum / W := hSumAux5
+    have hmSumBound : ∑ w ∈ S', -Real.log (w (m : F)) ≤ 2 * finiteSum / W := hSumAux
     have hWY : W * ∑ w ∈ S', -Real.log (w (m : F)) ≤ 2 * finiteSum := by
-      rw [le_div_iff₀ hW'] at hPrimeLogSum
+      rw [le_div_iff₀ hW'] at hmSumBound
       linarith
     have key : -(∑ w : InfinitePlace F, (w.mult : ℝ) * ((integerShift w).exists_prime_valuation_of_not_integral D W : ℝ) * Real.log (w t) +
         ∑ w ∈ S, ((κ₁ w).exists_prime_valuation_of_not_integral D W : ℝ) * Real.log (w (m : F))) ≤
@@ -526,7 +526,7 @@ theorem local_exponent_selection : LocalExponentSelection := by
         simp only [mul_neg, Finset.sum_neg_distrib]
         ring
       rw [eL, ← Finset.sum_neg_distrib]
-      exact local_sum_combine hPowDvdPow hK0 hW'.le hJ1 hInfiniteLogSumNonneg (by linarith) hISum hFSum hWY
+      exact local_sum_combine hPowDvdPow hK0 hW'.le hJ1 hInfSumNonneg (by linarith) hInfPlaceBound hmLogBound hWY
     exact key
 
 end ArithmeticCore.FixedDegree2

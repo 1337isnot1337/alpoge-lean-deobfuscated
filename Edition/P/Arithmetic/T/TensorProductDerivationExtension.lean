@@ -9,7 +9,7 @@ public import P.Arithmetic.B.BaseChangeCurveStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open scoped TensorProduct
 
 namespace TensorFractionDerivationExtension
@@ -89,12 +89,12 @@ theorem extend_mul2 (δ : Derivation k A A) (x y : FractionRing A) :
   rw [mem_nonZeroDivisors_iff_ne_zero] at hs ht
   have hs' := algebra_map_fraction_ring_ne_zero hs
   have ht' := algebra_map_fraction_ring_ne_zero ht
-  have hProdBound : algebraMap A (FractionRing A) a / algebraMap A (FractionRing A) s *
+  have hDivEq : algebraMap A (FractionRing A) a / algebraMap A (FractionRing A) s *
       (algebraMap A (FractionRing A) b / algebraMap A (FractionRing A) t) =
       algebraMap A (FractionRing A) (a * b) / algebraMap A (FractionRing A) (s * t) := by
     rw [map_mul, map_mul]
     field_simp
-  rw [hProdBound, extend_div_algebra_map δ (mul_ne_zero hs ht), extend_div_algebra_map δ hs, extend_div_algebra_map δ ht]
+  rw [hDivEq, extend_div_algebra_map δ (mul_ne_zero hs ht), extend_div_algebra_map δ hs, extend_div_algebra_map δ ht]
   unfold quotientDerivative2
   simp only [Derivation.leibniz, map_add, smul_eq_mul, map_mul]
   field_simp
@@ -156,4 +156,4 @@ theorem exists_tensor_fraction_derivation : TensorFractionDerivationExtension :=
   · rw [fraction_derivation_algebra_map]
     simp [tensorProductDerivation, tensor_derivation_linear_map_tmul]
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

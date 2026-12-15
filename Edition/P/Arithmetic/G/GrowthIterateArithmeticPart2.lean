@@ -16,7 +16,7 @@ open StatementData (ht)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize WeightedCopyFamily hasSmallHomogeneousRelation GridBoundary ExceptionalFamily QuotientRepresentation)
 open Fintype (card)
 
-open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.QuotientHeightStep ArithmeticCore.V.QuotientAndDeterminantSizeBounds.HeightEstimates2 in
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.QuotientHeightStep ArithmeticCore.V.QuotientAndDeterminantSizeBounds.Discriminant4 in
 theorem cut_out_in_weight_proof : degreeOneHeightFromPresentation := by
   intro scale denominator γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e k' K B B' N den cof num δ C H r ρ ρ' hpres
     hReduction46 hMain13 hSumBound27 hSubstep hquot hB' hBB' hKeLe hkk' hNSqLeKSq hSBound10 hCardLe23 hShiftBound3 hRhoPos hRhoIneq hDeltaBound25 hRhoSmall2
@@ -37,14 +37,14 @@ theorem cut_out_in_weight_proof : degreeOneHeightFromPresentation := by
   have hFieldBoundLeJ : fieldConstant2 F ≤ J := hFieldLe.trans hRhoMulJLeJ
   have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have inj := IsFractionRing.injective (𝓞 F) F
-  have hkReal : (0 : ℝ) < k' := by exact_mod_cast (show 0 < k' by omega)
+  have hkPos24 : (0 : ℝ) < k' := by exact_mod_cast (show 0 < k' by omega)
   have hCardLe : (card γ : ℝ) + 2 ≤ k' := by exact_mod_cast hCardLe23
   have hNLe : (N : ℝ) ≤ k' := by exact_mod_cast hNSqLeKSq
   have hRhoLe : ρ ≤ ρ' := by
     have : (0 : ℝ) ≤ (card γ + 1) * ρ := by positivity
     nlinarith only [hDeltaBound25, this]
   have hInvLe : 1 / (k' : ℝ) ≤ δ / 2 := by
-    rw [div_le_div_iff₀ hkReal two_pos]
+    rw [div_le_div_iff₀ hkPos24 two_pos]
     nlinarith only [hShiftBound3]
   obtain ⟨hz, hQuot⟩ := hquot F J c t ϑ hJ1 (fun g => (hc g).trans hRhoMulJLeJ) hTMul hComparisonStep
   have hBetaQuotSpec : ∀ f, evalCoeffPoly c t ϑ (𝒜.β f) / evalParamsVars c t 𝒜.D ≠ 0 ∧
@@ -320,16 +320,16 @@ theorem forward_step_growth_bound : degreeOneForwardGrowthBound := by
   have hG : IsGrowthFunction a G := hS.1
   have mono := monotone_growth_iterate (s := s) hG
   have hs0 : s ≤ G^[0] s := le_rfl
-  have hkReal : k ≤ G^[0] s := hk
+  have hkPos24 : k ≤ G^[0] s := hk
   have hSAddALeIterOne : s + a ≤ G^[1] s :=
     le_iterate_succ_of_le_pow hG 0 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hs0) (le_shifted_iterate_pow_one_of_le_param2 le_rfl))
   have hSAddNKLeIterOne : s + n * k ≤ G^[1] s :=
     le_iterate_succ_of_le_pow hG 0 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hs0)
-      (mul_le_pow_add_of_le_pow3 (le_shifted_iterate_pow_one_of_le_param2 hn) (le_shifted_iterate_pow_one_of_le_iterate2 hkReal)))
+      (mul_le_pow_add_of_le_pow3 (le_shifted_iterate_pow_one_of_le_param2 hn) (le_shifted_iterate_pow_one_of_le_iterate2 hkPos24)))
   have hGSAddALeIterTwo : G (s + a) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hSAddALeIterOne
   have hGSAddNKLeIterTwo : G (s + n * k) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hSAddNKLeIterOne
   have hSAddALeIterTwo : s + a ≤ G^[2] s := hSAddALeIterOne.trans (mono (by norm_num))
-  have hkLeIterTwo : k ≤ G^[2] s := hkReal.trans (mono (by norm_num))
+  have hkLeIterTwo : k ≤ G^[2] s := hkPos24.trans (mono (by norm_num))
   have hTwoLeBaseTwo : 2 ≤ a + G^[2] s + 2 := by omega
   have p1 : 1 ≤ (a + G^[2] s + 2) ^ 0 := by simp
   have pS := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hSAddALeIterTwo

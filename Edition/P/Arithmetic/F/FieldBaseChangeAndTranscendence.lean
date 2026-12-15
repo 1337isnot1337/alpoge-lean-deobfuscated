@@ -141,10 +141,10 @@ theorem finrank_simple_adjoin_base_change {x : K} (hx : Transcendental F x) :
   have hgen : LinearIndependent F fun n : ℕ ↦ AdjoinSimple.gen F x ^ n :=
     LinearIndependent.of_comp (F⟮x⟯.val.toLinearMap)
       (by convert linear_independent_powers hx using 1; ext n; simp)
-  have hMapEq12 : F⟮x⟯.map (IsScalarTower.toAlgHom F K L) ≤ k⟮algebraMap K L x⟯.restrictScalars F := by
+  have hMapLe : F⟮x⟯.map (IsScalarTower.toAlgHom F K L) ≤ k⟮algebraMap K L x⟯.restrictScalars F := by
     rw [adjoin_map, Set.image_singleton, adjoin_simple_le_iff]
     exact mem_adjoin_simple_self k _
-  generalize hX : algebraMap K L x = X at hMapEq12
+  generalize hX : algebraMap K L x = X at hMapLe
   have hk : LinearIndependent k fun q : ℕ × _ ↦ X ^ q.1 * Y q.2 := by
     convert linear_independent_base_change k L
       (linearIndependent_smul hgen y.linearIndependent) using 1
@@ -176,7 +176,7 @@ theorem finrank_simple_adjoin_base_change {x : K} (hx : Transcendental F x) :
       · exact hz (n, j) (Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega), hj⟩)
       · exact coeff_eq_zero_of_natDegree_lt (by omega)
     exact Subtype.ext (by rw [← hp j, hpj, map_zero]; rfl)
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span k⟮X⟯ (Set.range Y) := by
+  have hSpanTop : ⊤ ≤ Submodule.span k⟮X⟯ (Set.range Y) := by
     have hK : ∀ w : K, algebraMap K L w ∈ Submodule.span k⟮X⟯ (Set.range Y) := by
       intro w
       have hw : w ∈ Submodule.span F⟮x⟯ (Set.range y) := by rw [y.span_eq]; trivial
@@ -187,7 +187,7 @@ theorem finrank_simple_adjoin_base_change {x : K} (hx : Transcendental F x) :
       | zero => simp
       | add _ _ _ _ h1 h2 => rw [map_add]; exact add_mem h1 h2
       | smul a v _ hWitness =>
-        have ha : algebraMap K L a ∈ k⟮X⟯ := hMapEq12 ((mem_map _).mpr ⟨a, a.2, rfl⟩)
+        have ha : algebraMap K L a ∈ k⟮X⟯ := hMapLe ((mem_map _).mpr ⟨a, a.2, rfl⟩)
         have e : algebraMap K L (a • v) = (⟨_, ha⟩ : k⟮X⟯) • algebraMap K L v := by
           rw [Algebra.smul_def, map_mul]; rfl
         rw [e]
@@ -197,7 +197,7 @@ theorem finrank_simple_adjoin_base_change {x : K} (hx : Transcendental F x) :
       rw [span_algebra_map_eq_top F k]; trivial
     exact (Submodule.span_le (p := (Submodule.span k⟮X⟯ (Set.range Y)).restrictScalars k)).mpr
       (by rintro _ ⟨w, rfl⟩; exact hK w) hz
-  rw [finrank_eq_nat_card_basis y, finrank_eq_nat_card_basis (Basis.mk hli homogeneous_eq_span_variable_pow)]
+  rw [finrank_eq_nat_card_basis y, finrank_eq_nat_card_basis (Basis.mk hli hSpanTop)]
 
 variable (k L) in
 theorem finrank_span_image_base_change (E : Submodule F K) :
@@ -205,7 +205,7 @@ theorem finrank_span_image_base_change (E : Submodule F K) :
   let b := Basis.ofVectorSpace F E
   have hli := linear_independent_base_change k L
     (b.linearIndependent.map' E.subtype E.ker_subtype)
-  have hSpan : Submodule.span k (Set.range fun i ↦ algebraMap K L ((E.subtype ∘ b) i)) =
+  have hSpanEq : Submodule.span k (Set.range fun i ↦ algebraMap K L ((E.subtype ∘ b) i)) =
       Submodule.span k (algebraMap K L '' (E : Set K)) := by
     refine le_antisymm (Submodule.span_mono ?_) (Submodule.span_le.mpr ?_)
     · rintro _ ⟨i, rfl⟩
@@ -216,7 +216,7 @@ theorem finrank_span_image_base_change (E : Submodule F K) :
         (f := (IsScalarTower.toAlgHom F K L).toLinearMap ∘ₗ E.subtype) hw'
       rw [Submodule.map_span, ← Set.range_comp] at this
       exact Submodule.span_le_restrictScalars F k _ this
-  rw [← (LinearEquiv.ofEq _ _ hSpan).finrank_eq, finrank_eq_nat_card_basis (Basis.span hli),
+  rw [← (LinearEquiv.ofEq _ _ hSpanEq).finrank_eq, finrank_eq_nat_card_basis (Basis.span hli),
     finrank_eq_nat_card_basis b]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

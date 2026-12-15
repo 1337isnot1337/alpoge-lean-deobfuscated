@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.RegularDifferentialsGenerate
+namespace ArithmeticCore.hData34.RegularDifferentialsGenerate
 open Polynomial IntermediateField
 open ArithmeticResults.Curves2 (IsRegularDifferentialCoeff IntegralBasisData)
 
@@ -26,7 +26,7 @@ theorem trace_mul_dual_eq_repr (x : K) (l : Fin (𝓑.m + 1)) :
     Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.dual l) = 𝓑.ω.repr x l := by
   conv_lhs => rw [← 𝓑.ω.sum_repr x]
   rw [Finset.sum_mul, map_sum]
-  simp only [smul_mul_assoc, LinearMap.map_smul, 𝓑.trace_dualBasis_mul, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [smul_mul_assoc, LinearMap.map_smul, 𝓑.deltaBound, smul_eq_mul, mul_ite, mul_one, mul_zero]
   simp
 
 theorem trace_one_ne_zero [CharZero k] : Algebra.trace k⟮𝓑.t⟯ K 1 ≠ 0 := by
@@ -39,10 +39,10 @@ theorem trace_one_ne_zero [CharZero k] : Algebra.trace k⟮𝓑.t⟯ K 1 ≠ 0 :
   exact (Nat.cast_ne_zero.mpr Module.finrank_pos.ne') h'
 
 theorem eq_zero_of_trace_mul_basis_eq_zero [CharZero k] {y : K} (h : ∀ a, Algebra.trace k⟮𝓑.t⟯ K (y * 𝓑.ω a) = 0) : y = 0 := by
-  have imported_bound_spec : (Algebra.trace k⟮𝓑.t⟯ K).comp (LinearMap.mulLeft k⟮𝓑.t⟯ y) = 0 :=
+  have hTraceComp : (Algebra.trace k⟮𝓑.t⟯ K).comp (LinearMap.mulLeft k⟮𝓑.t⟯ y) = 0 :=
     𝓑.ω.ext fun a => by simpa using h a
   by_contra hy
-  have := LinearMap.congr_fun imported_bound_spec y⁻¹
+  have := LinearMap.congr_fun hTraceComp y⁻¹
   simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, mul_inv_cancel₀ hy, LinearMap.zero_apply] at this
   exact trace_one_ne_zero 𝓑 this
 
@@ -50,10 +50,10 @@ theorem eq_sum_trace_mul_dual [CharZero k] (x : K) :
     x = ∑ b, (Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.ω b) : K) * 𝓑.dual b := by
   rw [← sub_eq_zero]
   refine eq_zero_of_trace_mul_basis_eq_zero 𝓑 fun a => ?_
-  have hPointwise : ∀ b, Algebra.trace k⟮𝓑.t⟯ K ((Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.ω b) : K) * 𝓑.dual b * 𝓑.ω a) =
+  have hTraceSum : ∀ b, Algebra.trace k⟮𝓑.t⟯ K ((Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.ω b) : K) * 𝓑.dual b * 𝓑.ω a) =
       Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.ω b) * if a = b then 1 else 0 := fun b => by
-    rw [mul_assoc, trace_base_mul, mul_comm (𝓑.dual b), 𝓑.trace_dualBasis_mul]
-  simp [sub_mul, Finset.sum_mul, hPointwise]
+    rw [mul_assoc, trace_base_mul, mul_comm (𝓑.dual b), 𝓑.deltaBound]
+  simp [sub_mul, Finset.sum_mul, hTraceSum]
 
 theorem trace_degree_lt_of_mem_span {x : K} (hx : x ∈ Submodule.span k (Set.range 𝓑.s)) (b : Fin (𝓑.m + 1)) :
     ∃ q ∈ degreeLT k (𝓑.d b - 1), (Algebra.trace k⟮𝓑.t⟯ K (x * 𝓑.ω b) : K) = aeval 𝓑.t q := by
@@ -70,7 +70,7 @@ theorem trace_degree_lt_of_mem_span {x : K} (hx : x ∈ Submodule.span k (Set.ra
           ((AdjoinSimple.gen k 𝓑.t ^ (j : ℕ) : k⟮𝓑.t⟯) : K) * (𝓑.ω b * 𝓑.dual l) := by
         simp only [IntegralBasisData.s, IntermediateField.coe_pow, AdjoinSimple.coe_gen]
         ring
-      rw [hy, trace_base_mul, 𝓑.trace_dualBasis_mul]
+      rw [hy, trace_base_mul, 𝓑.deltaBound]
       by_cases h : l = b
       · subst h
         simp
@@ -133,7 +133,7 @@ theorem basis_mul_mem_span_of_degree_le_one [CharZero k] {s : K} (hs : s ∈ Sub
     rcases hq a with h0 | hIndexWeightEq
     · rw [h0, mul_zero]
       exact Submodule.zero_mem _
-    have hle := 𝓑.tableBound l b a hT
+    have hle := 𝓑.tableIntegral l b a hT
     rw [mem_degreeLT]
     refine degree_le_natDegree.trans_lt ?_
     have := natDegree_mul_le (p := 𝓑.table l b a) (q := q a)
@@ -145,18 +145,18 @@ theorem basis_mul_mem_span_of_degree_le_one [CharZero k] {s : K} (hs : s ∈ Sub
       AdjoinSimple.coe_aeval_gen_apply, hq' a, map_mul]
 
 theorem mem_of_trace_orthogonal {E : IntermediateField k K} (hF : k⟮𝓑.t⟯ ≤ E)
-    (hω : ∀ l, 𝓑.d l ≤ 1 → 𝓑.ω l ∈ E) (hDual : ∀ l, ¬ 𝓑.d l ≤ 1 → 𝓑.dual l ∈ E) {z : K}
+    (hω : ∀ l, 𝓑.d l ≤ 1 → 𝓑.ω l ∈ E) (hDualMem5 : ∀ l, ¬ 𝓑.d l ≤ 1 → 𝓑.dual l ∈ E) {z : K}
     (hz : ∀ y ∈ E, Algebra.trace k⟮𝓑.t⟯ K (z * y) = 0) : z ∈ E := by
   rw [← 𝓑.ω.sum_repr z]
   refine sum_mem fun a _ => ?_
   rw [Algebra.smul_def, IntermediateField.algebraMap_apply]
   by_cases ha : 𝓑.d a ≤ 1
   · exact mul_mem (hF (𝓑.ω.repr z a).2) (hω a ha)
-  · rw [← trace_mul_dual_eq_repr, hz _ (hDual a ha)]
+  · rw [← trace_mul_dual_eq_repr, hz _ (hDualMem5 a ha)]
     simp
 
 theorem eq_top_of_trace_orthogonal_subset [CharZero k] {E : IntermediateField k K} (hF : k⟮𝓑.t⟯ ≤ E)
-    (hPairing : ∀ z : K, (∀ y ∈ E, Algebra.trace k⟮𝓑.t⟯ K (z * y) = 0) → z ∈ E) : E = ⊤ := by
+    (hTraceDual7 : ∀ z : K, (∀ y ∈ E, Algebra.trace k⟮𝓑.t⟯ K (z * y) = 0) → z ∈ E) : E = ⊤ := by
   have := finite_dimensional_of_basis 𝓑
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   let L := extendScalars hF
@@ -167,50 +167,50 @@ theorem eq_top_of_trace_orthogonal_subset [CharZero k] {E : IntermediateField k 
     rw [map_natCast, map_zero] at h'
     exact (Nat.cast_ne_zero.mpr Module.finrank_pos.ne') h'
   set p : L := (Module.finrank L K : L)⁻¹ * Algebra.trace L K x with hp
-  have hStepError : Algebra.trace L K (x - algebraMap L K p) = 0 := by
+  have hTraceZero : Algebra.trace L K (x - algebraMap L K p) = 0 := by
     rw [map_sub, Algebra.trace_algebraMap, nsmul_eq_mul, hp, ← mul_assoc, mul_inv_cancel₀ hr, one_mul,
       sub_self]
   have hz : x - algebraMap L K p ∈ E := by
-    refine hPairing _ fun y hy => ?_
+    refine hTraceDual7 _ fun y hy => ?_
     have hyL : (x - algebraMap L K p) * y = (⟨y, (mem_extendScalars hF).mpr hy⟩ : L) • (x - algebraMap L K p) := by
       rw [Algebra.smul_def, mul_comm]
       rfl
-    rw [← Algebra.trace_trace (S := L), hyL, LinearMap.map_smul, hStepError, smul_zero, map_zero]
-  have hEAuxBound : algebraMap L K p ∈ E := (mem_extendScalars hF).mp p.2
-  simpa using add_mem hz hEAuxBound
+    rw [← Algebra.trace_trace (S := L), hyL, LinearMap.map_smul, hTraceZero, smul_zero, map_zero]
+  have hpMem : algebraMap L K p ∈ E := (mem_extendScalars hF).mp p.2
+  simpa using add_mem hz hpMem
 
-end ArithmeticCore.forAllCurveFunctionFields.RegularDifferentialsGenerate
+end ArithmeticCore.hData34.RegularDifferentialsGenerate
 
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open IntermediateField
 open ArithmeticResults.Curves2 (IntegralBasisData)
 
 theorem regular_coeffs_generate_field : RegularDifferentialsGenerate := by
-  intro hOff2 hFrameEstimate k K _ _ _ _ hReduction t s ht hs0 hsReg htsMem σ hσ hGen13
-  obtain ⟨𝓑, rfl, hsmooth⟩ := hOff2 k K hReduction t ht
-  obtain ⟨hind, hSpan, -, hGenusAux, -⟩ := hFrameEstimate k K 𝓑
+  intro hEvalSmul hPairingSub k K _ _ _ _ hReduction t s ht hs0 hsReg htsMem σ hσ hGen13
+  obtain ⟨𝓑, rfl, hsmooth⟩ := hEvalSmul k K hReduction t ht
+  obtain ⟨hind, hSpan, -, hBasisSpec, -⟩ := hPairingSub k K 𝓑
   have : FiniteDimensional k (Submodule.span k (Set.range 𝓑.s)) :=
     FiniteDimensional.span_of_finite k (Set.finite_range _)
   have hle : Submodule.span k (Set.range σ) ≤ Submodule.span k (Set.range 𝓑.s) :=
     Submodule.span_le.mpr (by rintro _ ⟨a, rfl⟩; exact hSpan _ (hGen13 a))
   have heq := Submodule.eq_of_le_of_finrank_eq hle (by
-    rw [finrank_span_eq_card hσ, finrank_span_eq_card hind, Fintype.card_fin, hGenusAux hsmooth])
+    rw [finrank_span_eq_card hσ, finrank_span_eq_card hind, Fintype.card_fin, hBasisSpec hsmooth])
   set E := adjoin k (insert 𝓑.t (Set.range σ))
-  have hSpanLe10 : ∀ x ∈ Submodule.span k (Set.range 𝓑.s), x ∈ E := by
+  have hSpanMemE : ∀ x ∈ Submodule.span k (Set.range 𝓑.s), x ∈ E := by
     intro x hx
     rw [← heq] at hx
     refine (Submodule.span_le (p := Subalgebra.toSubmodule E.toSubalgebra)).mpr ?_ hx
     rintro _ ⟨a, rfl⟩
     exact subset_adjoin _ _ (Set.mem_insert_of_mem _ ⟨a, rfl⟩)
   have hF : k⟮𝓑.t⟯ ≤ E := adjoin_simple_le_iff.mpr (subset_adjoin _ _ (Set.mem_insert _ _))
-  have hStepEq2 : s ∈ Submodule.span k (Set.range 𝓑.s) := hSpan _ hsReg
+  have hsSpan : s ∈ Submodule.span k (Set.range 𝓑.s) := hSpan _ hsReg
   have htsSpan : 𝓑.t * s ∈ Submodule.span k (Set.range 𝓑.s) := hSpan _ htsMem
   have hω : ∀ l, 𝓑.d l ≤ 1 → 𝓑.ω l ∈ E := fun l hl => by
-    have h := div_mem (hSpanLe10 _ (RegularDifferentialsGenerate.basis_mul_mem_span_of_degree_le_one 𝓑 hStepEq2 htsSpan hl)) (hSpanLe10 _ hStepEq2)
+    have h := div_mem (hSpanMemE _ (RegularDifferentialsGenerate.basis_mul_mem_span_of_degree_le_one 𝓑 hsSpan htsSpan hl)) (hSpanMemE _ hsSpan)
     rwa [mul_div_cancel_right₀ _ hs0] at h
-  have hDual : ∀ l, ¬ 𝓑.d l ≤ 1 → 𝓑.dual l ∈ E := fun l hl => by
-    have h := hSpanLe10 _ (hSpan _ (hsmooth ⟨l, ⟨0, by omega⟩⟩))
+  have hDualMem5 : ∀ l, ¬ 𝓑.d l ≤ 1 → 𝓑.dual l ∈ E := fun l hl => by
+    have h := hSpanMemE _ (hSpan _ (hsmooth ⟨l, ⟨0, by omega⟩⟩))
     simpa [IntegralBasisData.s] using h
-  exact RegularDifferentialsGenerate.eq_top_of_trace_orthogonal_subset 𝓑 hF (fun z hz => RegularDifferentialsGenerate.mem_of_trace_orthogonal 𝓑 hF hω hDual hz)
+  exact RegularDifferentialsGenerate.eq_top_of_trace_orthogonal_subset 𝓑 hF (fun z hz => RegularDifferentialsGenerate.mem_of_trace_orthogonal 𝓑 hF hω hDualMem5 hz)
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

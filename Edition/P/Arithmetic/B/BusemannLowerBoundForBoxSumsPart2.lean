@@ -17,7 +17,7 @@ private theorem centered_box_centered2 {L : Type*} [CompleteValuedLattice L] (u 
     Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem sq_le_twice_defect_of_convex_bound {r c N a b D d : ℝ} (hr : 0 < r) (hc : 0 ≤ c) (hN : 1 ≤ N)
-    (hLeading : c ≤ N * r ^ 2)
+    (hcLe16 : c ≤ N * r ^ 2)
     (ha0 : 0 ≤ a) (ha : a ≤ r) (hNonneg6 : 0 ≤ b) (hb : b ≤ (N - 1) * r) (hD : N * r ^ 2 - c ≤ r * D)
     (hComparison5 : d ^ 2 ≤ (1 - 1 / N) * a ^ 2 + 1 / N * b ^ 2 - 1 / N * (1 - 1 / N) * D ^ 2) : d ^ 2 ≤
         2 * c := by
@@ -90,7 +90,7 @@ theorem b_add_lower_bound (x Θ T : Filtration2 𝔏) :
   set K := v.b T (v.nu2 x) - pairing2 T.center2 x.center2
   have bound : ∀ N : ℕ, 1 ≤ (N : ℝ) → c ≤ N * r ^ 2 →
       v.b T (v.nu2 x) + pairing2 T.center2 Θ.center2 - norm2 T.center2 * √(2 * c) - K / N ≤ v.b T (v.nu2 (x ⊞₂ Θ)) := by
-    intro N hN hLeading
+    intro N hN hcLe16
     have hNPos7 : (0 : ℝ) < N := by linarith
     set p₀ := v.nu2 x
     set p₁ := v.nu2 (x ⊞₂ Θ)
@@ -120,7 +120,7 @@ theorem b_add_lower_bound (x Θ T : Filtration2 𝔏) :
       linarith
     have cn := dist_sq_interp_le p₀ shiftedPoint p₁ ht
     have hm : dist p₁ m ^ 2 ≤ 2 * c := by
-      refine sq_le_twice_defect_of_convex_bound hr hc hN hLeading dist_nonneg ?_ dist_nonneg hDistLe hLowerBound cn
+      refine sq_le_twice_defect_of_convex_bound hr hc hN hcLe16 dist_nonneg ?_ dist_nonneg hDistLe hLowerBound cn
       exact hNuEstimate
     have hm' : dist p₁ m ≤ √(2 * c) := Real.le_sqrt_of_sq_le hm
     have hScaledBound := v.busemann_regular T p₀ shiftedPoint (1 / N) ht

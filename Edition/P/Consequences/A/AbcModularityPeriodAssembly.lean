@@ -27,27 +27,24 @@ public import P.Consequences.F.FrickeModularityToPeriodBounds
 
 namespace ArithmeticResults
 
-theorem minimal_level_dvd_weighted_radical_mul (hIter5 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
-    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) :
-        MinimalLevelDividesWeightedRadicalMul :=
-  have hGrowth9 := hecke_relation_lowers_level level_descent_of_gamma_zero_invariance gamma_zero_shear_generation hFrobInput
-  have hRecInput := up_prime_square_exclusion_reduction level_descent_of_gamma_zero_invariance gamma_zero_shear_generation
+theorem minimal_level_dvd_weighted_radical_mul (hTraceReduction2 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
+    (hPrimeDvdLevel : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) : MinimalLevelDividesWeightedRadicalMul :=
+  have hDescent := hecke_relation_lowers_level level_descent_of_gamma_zero_invariance gamma_zero_shear_generation hFrobInput
+  have hExclusion := up_prime_square_exclusion_reduction level_descent_of_gamma_zero_invariance gamma_zero_shear_generation
   have hType := shear_projection_modularity_reduction residue_class_cusp_form_exists
   have hTypeResult := hecke_shear_projection_reduction hecke_coeff_formula_and_uniqueness hecke_shear_commutation
     residue_class_series_eq_slash_average hType
-  level_bound_from_shear_eigenvalues hIter5 hGrowth9 hRecInput residue_class_cusp_form_exists
-    (primitive_shear_eigenvalue_reduction hType hTypeResult hGrowth9 hRecInput hPrime2 level_descent_of_gamma_zero_invariance
+  level_bound_from_shear_eigenvalues hTraceReduction2 hDescent hExclusion residue_class_cusp_form_exists
+    (primitive_shear_eigenvalue_reduction hType hTypeResult hDescent hExclusion hPrimeDvdLevel level_descent_of_gamma_zero_invariance
       gamma_zero_shear_generation)
     (shear_eigenvalue_from_expansions (eisenstein_representation_reduction hPrimeAux13) scaled_eisenstein_shear_expansions)
 
-theorem abc_modularity_to_period_bounds (hIter5 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
-    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) (hPairFamilyNondeg :
-        CompatiblePeriodPairExists)
-    (hIntegralScale : WeierstrassLFunction) (hFormulaAux : weightedRadicalDividesLevel) (hPeriod6 : RealPeriodLowerBound)
-    (hMainReduction2 : modularDegreeBoundOfAbc) (hGenHeight : AbcImpliesEllipticLSeriesBounds) :
-        AbcModularityToPeriodBounds := fun hPrelim4 hMod =>
-  modularity_to_period_bounds hPairFamilyNondeg hIntegralScale minimal_level_of_fricke_eigenform hFormulaAux
-    (minimal_level_dvd_weighted_radical_mul hIter5 hFrobInput hPrime2 hPrimeAux13) hPeriod6 (hGenHeight hPrelim4).2.2.2
-    (hMainReduction2 hPrelim4) (hGenHeight hPrelim4).1 hMod
+theorem abc_modularity_to_period_bounds (hTraceReduction2 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
+    (hPrimeDvdLevel : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) (hPeriodPair3 : CompatiblePeriodPairExists)
+    (hWeierstrassL2 : WeierstrassLFunction) (hRadicalDvd4 : weightedRadicalDividesLevel) (hRealPeriod3 : RealPeriodLowerBound)
+    (hModDegree : modularDegreeBoundOfAbc) (hGenHeight : AbcImpliesEllipticLSeriesBounds) : AbcModularityToPeriodBounds := fun hDom hMod =>
+  modularity_to_period_bounds hPeriodPair3 hWeierstrassL2 minimal_level_of_fricke_eigenform hRadicalDvd4
+    (minimal_level_dvd_weighted_radical_mul hTraceReduction2 hFrobInput hPrimeDvdLevel hPrimeAux13) hRealPeriod3 (hGenHeight hDom).2.2.2
+    (hModDegree hDom) (hGenHeight hDom).1 hMod
 
 end ArithmeticResults

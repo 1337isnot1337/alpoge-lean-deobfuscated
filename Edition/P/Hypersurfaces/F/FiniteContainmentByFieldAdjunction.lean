@@ -24,7 +24,7 @@ def HasCountableUnramifiedFiniteness (K : Type) [Field K] : Prop := BoundedDegre
 
 theorem adjoin_simple (up : FiniteExtInertiaFiniteness) (st : RatFuncInertiaFiniteness) (k E : Type) [Field k] [Field E] [Algebra k E] (x : E) (h : HasCountableUnramifiedFiniteness k) :
     HasCountableUnramifiedFiniteness k⟮x⟯ := by
-  obtain ⟨scaleChain, co, ⟨φ⟩⟩ := h
+  obtain ⟨hAlg, co, ⟨φ⟩⟩ := h
   let _ := φ.toAlgebra
   have : CharZero k := φ.charZero
   have c : Countable k⟮x⟯ := by
@@ -33,7 +33,7 @@ theorem adjoin_simple (up : FiniteExtInertiaFiniteness) (st : RatFuncInertiaFini
     exact mk_le_aleph0_iff.2 (Set.countable_singleton x)
   by_cases a : IsAlgebraic k x
   · have := adjoin.finiteDimensional a.isIntegral
-    exact ⟨up k k⟮x⟯ scaleChain, c, ⟨(IsAlgClosed.lift : k⟮x⟯ →ₐ[k] ℂ).toRingHom⟩⟩
+    exact ⟨up k k⟮x⟯ hAlg, c, ⟨(IsAlgClosed.lift : k⟮x⟯ →ₐ[k] ℂ).toRingHom⟩⟩
   · obtain ⟨z, hz⟩ : ∃ z : ℂ, Transcendental k z := by
       by_contra n
       refine not_countable_complex ((Algebraic.countable k ℂ).mono fun z _ => ?_)
@@ -41,7 +41,7 @@ theorem adjoin_simple (up : FiniteExtInertiaFiniteness) (st : RatFuncInertiaFini
       exact n ⟨z, m⟩
     let e := RatFunc.algEquivOfTranscendental x a
     let f := RatFunc.algEquivOfTranscendental z hz
-    exact ⟨unramified_finiteness_of_surjective up e.toAlgHom.toRingHom e.surjective (st k scaleChain), c,
+    exact ⟨unramified_finiteness_of_surjective up e.toAlgHom.toRingHom e.surjective (st k hAlg), c,
       ⟨(k⟮z⟯.val.comp (f.toAlgHom.comp e.symm.toAlgHom)).toRingHom⟩⟩
 
 end FieldAdjunctionInduction

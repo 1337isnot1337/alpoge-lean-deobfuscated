@@ -126,9 +126,9 @@ private theorem scaled_height_le {Λ J K t s n g : ℝ} (hLambdaBound8 : Λ ≤ 
     (add_le_add hLambdaBound8 (hs.trans (mul_le_mul_of_nonneg_right hn hIndexJ))) hK
   linarith
 
-private theorem add_scaled_le {Λ J N K s m : ℝ} (hLambdaBound8 : Λ ≤ J) (hN : 0 ≤ N) (hIdealLe : 0 ≤ K * J)
+private theorem add_scaled_le {Λ J N K s m : ℝ} (hLambdaBound8 : Λ ≤ J) (hN : 0 ≤ N) (hKJNonneg2 : 0 ≤ K * J)
     (hm : m ≤ N) (hs : Λ * s ≤ m * (K * J)) : Λ * (N + s) ≤ (N + N * K) * J := by
-  have h1 := mul_le_mul_of_nonneg_right hm hIdealLe
+  have h1 := mul_le_mul_of_nonneg_right hm hKJNonneg2
   have h2 := mul_le_mul_of_nonneg_right hLambdaBound8 hN
   linarith
 
@@ -175,25 +175,25 @@ private theorem exists_few_optimal_relation {G : ℕ → ℕ} (hG : Good G) (gat
     rw [h1] at hle
     have h0 : placeLogSum (fun _ : B => (1 : F)) (fun β i => z.val (ξ β i)) a b = 0 := by
       simp [placeLogSum]
-    have hDeltaNonneg : 0 < δ := by
+    have hDeltaPos : 0 < δ := by
       by_contra h; push Not at h; nlinarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)]
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-    have hGOne : (1 : ℝ) ≤ G g₂ := by exact_mod_cast (by nlinarith [sq_add_two_le_apply hG g₂] : 1 ≤ G g₂)
+    have hOneLeG : (1 : ℝ) ≤ G g₂ := by exact_mod_cast (by nlinarith [sq_add_two_le_apply hG g₂] : 1 ≤ G g₂)
     have hJ1 : 1 ≤ J := by nlinarith [log_abs_discr_nonneg25 F]
     rw [h0] at hle
     exact absurd hle (not_le.mpr (by positivity))
   · exact gate g X τ γ ι y c w hS hs B ξ hB hξ hj
 
 theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
-  intro compare G G' hL additionLawsExistIff independence contraction gate g X τ γ μ _ _ _ y c w hS K₀ _ _ hfg ι n shiftDerivation
+  intro compare G G' hL hCompareAux quotientDet contraction gate g X τ γ μ _ _ _ y c w hS K₀ _ _ hfg ι n hLast
     T₀ hT B _ u hnB hu hJac
   classical
   have hG := hL.1
   have hcard := hS.card_le
   have hg0 : g ≤ G g := self_le_apply2 hG g
-  obtain ⟨ψ, Sc, genSet, contractionN, hContractionData, hContractionAux, hcon⟩ :=
-    contraction g X τ γ μ y c w hS K₀ hfg ι n shiftDerivation T₀ hT B u hnB hu hJac
-  have hMAux6 : card (nonvanishingMinorIndex X ι u) ≤ G g := by
+  obtain ⟨ψ, Sc, hPsiSc, contractionN, hPsiFifth, hContractionAux, hcon⟩ :=
+    contraction g X τ γ μ y c w hS K₀ hfg ι n hLast T₀ hT B u hnB hu hJac
+  have hCardLe : card (nonvanishingMinorIndex X ι u) ≤ G g := by
     calc card (nonvanishingMinorIndex X ι u) ≤ card (B × (Fin X.s → Fin n)) := Fintype.card_subtype_le _
       _ = card B * n ^ X.s := by simp [Fintype.card_prod]
       _ ≤ (g + 2) * (g + 2) ^ (g + 1) :=
@@ -201,25 +201,23 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
             (Nat.pow_le_pow_right (by omega) (by omega)))
       _ = (g + 2) ^ (g + 2) := by ring
       _ ≤ G g := hG.2 g
-  obtain ⟨heightGens, hGateAux, hgate⟩ := exists_few_optimal_relation hG gate (G g) X y c w
-      (boundedFieldSetup_mono2 hg0 hS) (nonvanishingMinorIndex X ι u)
-    (fun β => ι ∘ u β.1.1 ∘ β.1.2) hMAux6 (fun β i => algOfSize_mono20 hg0 (hu _ _)) fun β => β.2
-  obtain ⟨auxGens, hR1Aux, hR1⟩ := independence (toIndependentParameterField2 X y hS.indep) (G g) γ c Sc
+  obtain ⟨gateData, hGateAux, hgate⟩ := exists_few_optimal_relation hG gate (G g) X y c w (boundedFieldSetup_mono2 hg0 hS) (nonvanishingMinorIndex X ι u)
+    (fun β => ι ∘ u β.1.1 ∘ β.1.2) hCardLe (fun β i => algOfSize_mono20 hg0 (hu _ _)) fun β => β.2
+  obtain ⟨genSet2, hR1Aux, hR1⟩ := quotientDet (toIndependentParameterField2 X y hS.indep) (G g) γ c Sc
     ⟨show card τ ≤ _ by omega, by omega, fun j => algOfSize_mono20 hg0 (hS.size.1 j)⟩
-    (fewOptimal_subset contractionN hContractionAux) fun f hf => by have h := hContractionData f hf; rw [hS.base] at h; exact h
+    (fewOptimal_subset contractionN hContractionAux) fun f hf => by have h := hPsiFifth f hf; rw [hS.base] at h; exact h
   have hgg : g ≤ G (G g) := hg0.trans (self_le_apply2 hG _)
-  obtain ⟨extraGens, hR2Aux, hSqBound⟩ := independence (toIndependentParameterField2 X y hS.indep) (G (G g))
-      (γ ⊕ μ) (Sum.elim c w) heightGens
+  obtain ⟨bigGens, hR2Aux, hBigSpec⟩ := quotientDet (toIndependentParameterField2 X y hS.indep) (G (G g)) (γ ⊕ μ) (Sum.elim c w) gateData
     ⟨show card τ ≤ _ by omega, by simp only [Fintype.card_sum]; omega,
       fun l => algOfSize_mono20 hgg (l.rec (hS.size.1 ·) (hS.size.2.1 ·))⟩
     hGateAux fun f _ => by
       have h : f ∈ (⊤ : IntermediateField ℚ X.K) := IntermediateField.mem_top
       rw [← hS.top] at h; exact h
-  obtain ⟨U, hU7, hUNondeg2, hU, hUcard⟩ : ∃ U : Finset X.K, (∀ a i, ι (u a i) ∈ U) ∧
-      (∀ a, ι (logJacobianDet shiftDerivation (u a)) ∈ U) ∧ (∀ x ∈ U, x ≠ 0 ∧ AlgOfSize2 g y x) ∧
+  obtain ⟨U, hUMem, hUSecond, hU, hUcard⟩ : ∃ U : Finset X.K, (∀ a i, ι (u a i) ∈ U) ∧
+      (∀ a, ι (logJacobianDet hLast (u a)) ∈ U) ∧ (∀ x ∈ U, x ≠ 0 ∧ AlgOfSize2 g y x) ∧
       U.card ≤ g * g + g := by
     refine ⟨Finset.univ.image (fun q : B × Fin n => ι (u q.1 q.2)) ∪
-      Finset.univ.image (fun a => ι (logJacobianDet shiftDerivation (u a))), fun a i => Finset.mem_union_left _
+      Finset.univ.image (fun a => ι (logJacobianDet hLast (u a))), fun a i => Finset.mem_union_left _
       (Finset.mem_image_of_mem _ (Finset.mem_univ (a, i))), fun a => Finset.mem_union_right _
       (Finset.mem_image_of_mem _ (Finset.mem_univ a)), ?_, ?_⟩
     · intro x hx
@@ -234,13 +232,13 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
         _ ≤ g * g + g := by gcongr <;> omega
   have hi : ∀ i, 1 ≤ i → G g ≤ G^[i] g := fun i h1 =>
     iterate_le_iterate_of_le13 (i := 1) hG h1 le_rfl
-  have one_le_y_two : G g ≤ G (G g) := hi 2 (by norm_num)
-  have combined_index_card_le_y_two : G g ≤ G (G (G g)) := hi 3 (by norm_num)
+  have hGLeGG : G g ≤ G (G g) := hi 2 (by norm_num)
+  have hGLeGGG : G g ≤ G (G (G g)) := hi 3 (by norm_num)
   have scaled_sigma_two_le_sigma_three_mul : G (G g) ≤ G (G (G g)) := iterate_le_iterate_of_le13 (i := 2) (j := 3) hG (by norm_num) le_rfl
-  have hSqAddLe2 : g * g + g ≤ G (G (G g)) := le_trans (by nlinarith [sq_add_two_le_apply hG g]) combined_index_card_le_y_two
+  have hSqAddLe2 : g * g + g ≤ G (G (G g)) := le_trans (by nlinarith [sq_add_two_le_apply hG g]) hGLeGGG
   have hg1 : 2 * (g + 1) ≤ G g := by nlinarith [sq_add_two_le_apply hG g]
-  refine ⟨genSet ∪ heightGens ∪ auxGens ∪ extraGens ∪ U ∪ U.image (·⁻¹), ⟨?_, ?_⟩, ?_⟩
-  · calc _ ≤ genSet.card + heightGens.card + auxGens.card + extraGens.card + U.card + (U.image (·⁻¹)).card := by
+  refine ⟨hPsiSc ∪ gateData ∪ genSet2 ∪ bigGens ∪ U ∪ U.image (·⁻¹), ⟨?_, ?_⟩, ?_⟩
+  · calc _ ≤ hPsiSc.card + gateData.card + genSet2.card + bigGens.card + U.card + (U.image (·⁻¹)).card := by
           refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
           refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
           refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
@@ -257,7 +255,7 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
       _ ≤ G' g := iterate_le_lift2 hL (by norm_num) le_rfl
   · intro x hx
     obtain hx | hx | hx | hx | hx | hx :
-        x ∈ genSet ∨ x ∈ heightGens ∨ x ∈ auxGens ∨ x ∈ extraGens ∨ x ∈ U ∨ x ∈ U.image (·⁻¹) := by
+        x ∈ hPsiSc ∨ x ∈ gateData ∨ x ∈ genSet2 ∨ x ∈ bigGens ∨ x ∈ U ∨ x ∈ U.image (·⁻¹) := by
       simpa only [Finset.mem_union, or_assoc] using hx
     · exact algOfSize_mono20 (iterate_le_lift2 (k := 1) hL (by norm_num) le_rfl) (contractionN.2 x hx)
     · exact algOfSize_mono20 (iterate_le_lift2 (k := 2) hL (by norm_num) le_rfl) (hGateAux.2 x hx)
@@ -266,25 +264,25 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
     · exact algOfSize_mono20 (iterate_le_lift2 (k := 0) hL (by norm_num) le_rfl) (hU x hx).2
     · obtain ⟨x', hx', rfl⟩ := Finset.mem_image.1 hx
       exact algOfSize_mono20 (iterate_le_lift2 (k := 1) hL (by norm_num) le_rfl)
-        (additionLawsExistIff.1 (toIndependentParameterField2 X y hS.indep) g x' x' (hU x' hx').2 (hU x' hx').2).2.2.2.1
-  intro F _ _ g' r hg' hr z J h𝒢 hdisc hCoeffBound3 hWeighted a b hab
-  have hInput5 : ∀ f ∈ genSet, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
+        (hCompareAux.1 (toIndependentParameterField2 X y hS.indep) g x' x' (hU x' hx').2 (hU x' hx').2).2.2.2.1
+  intro F _ _ g' r hg' hr z J h𝒢 hdisc hJBound hJAux a b hab
+  have hGenMemA : ∀ f ∈ hPsiSc, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
     Finset.mem_union_left _ <| Finset.mem_union_left _ <| Finset.mem_union_left _ <|
       Finset.mem_union_left _ hf
-  have hGoodAll : ∀ f ∈ heightGens, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
+  have hHeightMem : ∀ f ∈ gateData, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
     Finset.mem_union_left _ <| Finset.mem_union_left _ <| Finset.mem_union_left _ <|
       Finset.mem_union_right _ hf
-  have hLt : ∀ f ∈ auxGens, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
+  have hOtherMem : ∀ f ∈ genSet2, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
     Finset.mem_union_left _ <| Finset.mem_union_left _ <| Finset.mem_union_right _ hf
-  have hz2 : ∀ f ∈ extraGens, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
+  have hz2 : ∀ f ∈ bigGens, f ∈ z.A := fun f hf => h𝒢 f <| Finset.mem_union_left _ <|
     Finset.mem_union_left _ <| Finset.mem_union_right _ hf
-  have hzMem : ∀ x ∈ U, z.val x ≠ 0 := fun x hx => val_ne_zero3 z (hU x hx).1
+  have hValNeZero : ∀ x ∈ U, z.val x ≠ 0 := fun x hx => val_ne_zero3 z (hU x hx).1
     (h𝒢 x (Finset.mem_union_left _ (Finset.mem_union_right _ hx)))
     (h𝒢 _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx)))
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : ℝ, (G' g' : ℝ) = Λ := ⟨_, rfl⟩
-  rw [hΛ] at hdisc hCoeffBound3
+  rw [hΛ] at hdisc hJBound
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  have hLambdaLower : (1 : ℝ) ≤ Λ := by
+  have hOneLeLambda : (1 : ℝ) ≤ Λ := by
     rw [← hΛ]
     exact_mod_cast le_trans (by nlinarith [sq_add_two_le_apply hG g'] : 1 ≤ G g')
       (iterate_le_lift2 (k := 1) hL (by norm_num) le_rfl)
@@ -292,66 +290,66 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
     have := mul_le_mul_of_nonneg_left (by linarith [log_abs_discr_nonneg25 F] :
       (1 : ℝ) ≤ 1 + Real.log |(discr F : ℝ)|) (by linarith : (0 : ℝ) ≤ Λ)
     linarith
-  have hJ1 : 1 ≤ J := hLambdaLower.trans hLambdaBound8
-  have hcAux11 : ∀ j, ht (z.val (c j)) ≤ J := fun j =>
-    le_trans (le_mul_of_one_le_left (ht_nonneg _) hLambdaLower) (hCoeffBound3 j)
-  obtain ⟨hψ, hCompatibility⟩ := hcon F z hInput5
+  have hJ1 : 1 ≤ J := hOneLeLambda.trans hLambdaBound8
+  have hHtBound : ∀ j, ht (z.val (c j)) ≤ J := fun j =>
+    le_trans (le_mul_of_one_le_left (ht_nonneg _) hOneLeLambda) (hJBound j)
+  obtain ⟨hψ, hPsiAux⟩ := hcon F z hGenMemA
   obtain ⟨a', b', hab'⟩ := compare F B (nonvanishingMinorIndex X ι u) (Fin n) (Fin X.s) Sc
-    (fun β => z.val (ι (logJacobianDet shiftDerivation (u β)))) (fun β i => z.val (ι (u β i)))
+    (fun β => z.val (ι (logJacobianDet hLast (u β)))) (fun β i => z.val (ι (u β i)))
     (fun β => z.val (logJacobianDet X.D (ι ∘ u β.1.1 ∘ β.1.2))) (fun β i => z.val ((ι ∘ u β.1.1 ∘ β.1.2) i))
-    (fun k => z.val k) (z.val ψ) (G g) hψ (fun β => hzMem _ (hUNondeg2 β)) (fun β i => hzMem _ (hU7 β i))
+    (fun k => z.val k) (z.val ψ) (G g) hψ (fun β => hValNeZero _ (hUSecond β)) (fun β i => hValNeZero _ (hUMem β i))
     (fun v m hm hk β => by
-      obtain ⟨e, hNonzero, h1, h2⟩ := hCompatibility v m hm (fun x hx => hk ⟨x, hx⟩) β
-      exact ⟨⟨(β, e), fun h0 => hNonzero ((congrArg z.val h0).trans (val_zero2 z))⟩,
+      obtain ⟨e, heSpec, h1, h2⟩ := hPsiAux v m hm (fun x hx => hk ⟨x, hx⟩) β
+      exact ⟨⟨(β, e), fun h0 => heSpec ((congrArg z.val h0).trans (val_zero2 z))⟩,
         fun i' => ⟨e i', rfl⟩, h1, h2⟩) a b
   have hγ : (card γ : ℝ) ≤ g := by exact_mod_cast (by omega : card γ ≤ g)
-  have hFourK : Λ * ∑ j, ht (z.val (c j)) ≤ card γ * J := by
+  have hSumBound : Λ * ∑ j, ht (z.val (c j)) ≤ card γ * J := by
     rw [Finset.mul_sum]
-    calc _ ≤ ∑ _j : γ, J := Finset.sum_le_sum fun j _ => hCoeffBound3 j
+    calc _ ≤ ∑ _j : γ, J := Finset.sum_le_sum fun j _ => hJBound j
       _ = card γ * J := by simp
   have hSc : Λ * ∑ k : Sc, ht (z.val k) ≤ Sc.card * (G (G g) * (1 + g) * J) := by
     rw [Finset.mul_sum]
     calc _ ≤ ∑ _k : Sc, (G (G g) * (1 + g) * J : ℝ) := Finset.sum_le_sum fun k _ =>
           scaled_height_le hLambdaBound8 (by linarith) (Nat.cast_nonneg _) hγ (by linarith)
-            (hR1 F z hLt k k.2) hFourK
+            (hR1 F z hOtherMem k k.2) hSumBound
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul]
   have hA := add_scaled_le hLambdaBound8 (Nat.cast_nonneg (G g))
     (mul_nonneg (by positivity) (by linarith)) (by exact_mod_cast (fewOptimal_subset contractionN hContractionAux).1) hSc
   have hN1 : 2 * (g + 1) * (G g + G g * (G (G g) * (1 + g))) ≤ G' g' := by
-    have hFirstProduct : G (G g) * (1 + g) ≤ G^[3] g :=
-      (add_mul_le_iterate_succ (i := 2) hG le_rfl ((by omega : 1 + g ≤ G g).trans one_le_y_two)).2.1
-    have hSecondProduct : G g * (G (G g) * (1 + g)) ≤ G^[4] g :=
-      (add_mul_le_iterate_succ (i := 3) hG (hi 3 (by norm_num)) hFirstProduct).2.1
-    have hDeltaLe4 : G g + G g * (G (G g) * (1 + g)) ≤ G^[5] g :=
-      (add_mul_le_iterate_succ (i := 4) hG (hi 4 (by norm_num)) hSecondProduct).1
-    have fourCoordinateTensor : 2 * (g + 1) * (G g + G g * (G (G g) * (1 + g))) ≤ G^[6] g :=
-      (add_mul_le_iterate_succ (i := 5) hG (hg1.trans (hi 5 (by norm_num))) hDeltaLe4).2.1
-    exact fourCoordinateTensor.trans (iterate_le_lift2 hL (by norm_num) (by omega))
-  have hOneLeN3 : 2 * ((g : ℝ) + 1) * (G g + G g * (G (G g) * (1 + g))) ≤ Λ := by
+    have hIter3 : G (G g) * (1 + g) ≤ G^[3] g :=
+      (add_mul_le_iterate_succ (i := 2) hG le_rfl ((by omega : 1 + g ≤ G g).trans hGLeGG)).2.1
+    have hIter4 : G g * (G (G g) * (1 + g)) ≤ G^[4] g :=
+      (add_mul_le_iterate_succ (i := 3) hG (hi 3 (by norm_num)) hIter3).2.1
+    have hIter5 : G g + G g * (G (G g) * (1 + g)) ≤ G^[5] g :=
+      (add_mul_le_iterate_succ (i := 4) hG (hi 4 (by norm_num)) hIter4).1
+    have hIter6 : 2 * (g + 1) * (G g + G g * (G (G g) * (1 + g))) ≤ G^[6] g :=
+      (add_mul_le_iterate_succ (i := 5) hG (hg1.trans (hi 5 (by norm_num))) hIter5).2.1
+    exact hIter6.trans (iterate_le_lift2 hL (by norm_num) (by omega))
+  have hLambdaBound : 2 * ((g : ℝ) + 1) * (G g + G g * (G (G g) * (1 + g))) ≤ Λ := by
     rw [← hΛ]; exact_mod_cast hN1
-  have hA2 := mul_le_of_ratio (by linarith) (by positivity) (by linarith) hOneLeN3 hA
-  have hEstimate4 := half_ratio_le hd (by positivity) hab hab' hA2
-  have hC : ∀ f ∈ heightGens, ht (z.val f) ≤ ((G (G (G g)) * (g + 1) : ℕ) : ℝ) * J := by
+  have hA2 := mul_le_of_ratio (by linarith) (by positivity) (by linarith) hLambdaBound hA
+  have hCompare := half_ratio_le hd (by positivity) hab hab' hA2
+  have hC : ∀ f ∈ gateData, ht (z.val f) ≤ ((G (G (G g)) * (g + 1) : ℕ) : ℝ) * J := by
     intro f hf
-    have h1 := hSqBound F z hz2 f hf
+    have h1 := hBigSpec F z hz2 f hf
     rw [Fintype.sum_sum_type] at h1
     have h2 : ∑ j, ht (z.val (c j)) ≤ card γ * J := by
-      calc _ ≤ ∑ _j : γ, J := Finset.sum_le_sum fun j _ => hcAux11 j
+      calc _ ≤ ∑ _j : γ, J := Finset.sum_le_sum fun j _ => hHtBound j
         _ = card γ * J := by simp
     have h3 : ∑ l, ht (z.val (w l)) ≤ card μ * J := by
-      calc _ ≤ ∑ _l : μ, J := Finset.sum_le_sum fun l _ => hWeighted l
+      calc _ ≤ ∑ _l : μ, J := Finset.sum_le_sum fun l _ => hJAux l
         _ = card μ * J := by simp
-    have hGammaCast : (card γ : ℝ) + card μ ≤ g := by exact_mod_cast (by omega : card γ + card μ ≤ g)
+    have hCardSum : (card γ : ℝ) + card μ ≤ g := by exact_mod_cast (by omega : card γ + card μ ≤ g)
     rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    exact two_part_bound (Nat.cast_nonneg _) hJ1 h1 h2 h3 hGammaCast
-  have hNCubeLe : G (G^[4] g + g') ≤ G' g' := by
+    exact two_part_bound (Nat.cast_nonneg _) hJ1 h1 h2 h3 hCardSum
+  have hGLeGPrime : G (G^[4] g + g') ≤ G' g' := by
     have h5 : G^[4] g + g' ≤ G^[5] g' := (add_mul_le_iterate_succ (i := 4) hG
       (iterate_le_iterate_of_le13 hG le_rfl (by omega))
       (iterate_le_iterate_of_le13 (i := 0) hG (by norm_num) le_rfl)).1
     calc G (G^[4] g + g') ≤ G (G^[5] g') := hG.1 h5
       _ = G^[6] g' := (Function.iterate_succ_apply' G 5 g').symm
       _ ≤ G' g' := iterate_le_lift2 hL (by norm_num) le_rfl
-  have hGrowthLeLambda : (G (G^[4] g + g') : ℝ) ≤ Λ := by rw [← hΛ]; exact_mod_cast hNCubeLe
+  have hGrowthLeLambda : (G (G^[4] g + g') : ℝ) ≤ Λ := by rw [← hΛ]; exact_mod_cast hGLeGPrime
   have hr0 : 0 ≤ r := by
     by_contra h
     push Not at h
@@ -359,21 +357,21 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
   have hδ1 : (1 : ℝ) ≤ (G^[4] g : ℕ) * (1 / (2 * (g + 1 : ℝ))) := by
     rw [mul_one_div, le_div_iff₀ (by positivity), one_mul]
     exact_mod_cast hg1.trans (hi 4 (by norm_num))
-  have hOneLe2 : ((G (G (G g)) * (g + 1) : ℕ) : ℝ) ≤ (G^[4] g : ℕ) := by
+  have hCastLe : ((G (G (G g)) * (g + 1) : ℕ) : ℝ) ≤ (G^[4] g : ℕ) := by
     have h : G (G (G g)) * (g + 1) ≤ G^[4] g := (add_mul_le_iterate_succ (i := 3) hG le_rfl
       ((by omega : g + 1 ≤ G g).trans (hi 3 (by norm_num)))).2.1
     exact_mod_cast h
   have hr1 : (1 : ℝ) ≤ ((G^[4] g + g' : ℕ) : ℝ) * r := by
     rw [Nat.cast_add, add_mul]
     linarith [mul_nonneg (Nat.cast_nonneg (G^[4] g) : (0 : ℝ) ≤ _) hr0]
-  have hBoundJ : (G (G^[4] g + g') : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤ J :=
+  have hJLower : (G (G^[4] g + g') : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤ J :=
     (mul_le_mul_of_nonneg_right hGrowthLeLambda (by linarith [log_abs_discr_nonneg25 F])).trans hdisc
   have hc1 : ∀ j, (G (G^[4] g + g') : ℝ) * ht (z.val (c j)) ≤ J := fun j =>
-    (mul_le_mul_of_nonneg_right hGrowthLeLambda (ht_nonneg _)).trans (hCoeffBound3 j)
+    (mul_le_mul_of_nonneg_right hGrowthLeLambda (ht_nonneg _)).trans (hJBound j)
   have hd' : G^[4] g + finrank ℚ F ≤ G^[4] g + g' := by omega
   have hrel := hgate (G^[4] g) (1 / (2 * (g + 1 : ℝ))) ((G (G (G g)) * (g + 1) : ℕ) : ℝ)
-    (hi 4 (by norm_num)) hδ1 hOneLe2 F (G^[4] g + g') r hd' hr1 z J hGoodAll hBoundJ hc1 hC
-    a' b' hEstimate4
+    (hi 4 (by norm_num)) hδ1 hCastLe F (G^[4] g + g') r hd' hr1 z J hHeightMem hJLower hc1 hC
+    a' b' hCompare
   rw [← Function.iterate_succ_apply' G 4 g] at hrel
   exact hasSmallAuxPolynomial_mono2 (iterate_le_lift2 hL (by norm_num) le_rfl) hrel
 

@@ -86,7 +86,7 @@ def pairRestrictionDegreeTheory (d : DegreeTheory A) (he : isHouseBoundedBasis e
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Nat.cast_add, Nat.cast_mul] at h ⊢
     rw [← add_div, div_add' _ _ _ h2D.ne', div_sub' h2D.ne', div_le_div_iff_of_pos_right h2D]
     linarith
-  injectiveMulVecBound g S c hS hg hc := normalized_degree_map_lower_bound hBAdmissible2 e d he g S c hS hg hc
+  hSubBound5 g S c hS hg hc := normalized_degree_map_lower_bound hBAdmissible2 e d he g S c hS hg hc
   hDegExt U hU := by
     rw [pair_restriction_ext_eq_stack, MatrixAndDegreeTheory.deg_stack d _ _ fun _ => hU]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, nsmul_eq_mul]

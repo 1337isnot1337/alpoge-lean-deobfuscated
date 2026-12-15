@@ -32,9 +32,9 @@ private lemma valuation_nat_cast_le_one {K : Type} [Field K] (v : Valuation K �
 private lemma order_pos_of_valuation_lt_one4 {F : Type} [Field F] [NumberField F]
     {v : HeightOneSpectrum (𝓞 F)} {x : F} (hx : x ≠ 0) (h : v.valuation F x < 1) :
     0 < projectiveVanishingOrder v x := by
-  have hNonzero : v.valuation F x ≠ 0 := (Valuation.ne_zero_iff _).2 hx
+  have hValNeZero : v.valuation F x ≠ 0 := (Valuation.ne_zero_iff _).2 hx
   unfold projectiveVanishingOrder
-  rw [neg_pos, WithZero.log_lt_iff_lt_exp hNonzero, WithZero.exp_zero]
+  rw [neg_pos, WithZero.log_lt_iff_lt_exp hValNeZero, WithZero.exp_zero]
   exact h
 
 private lemma le_of_two_rpow_le_two_rpow2 {a b : ℝ} (h : (2 : ℝ≥0) ^ a ≤ (2 : ℝ≥0) ^ b) : a ≤ b := by
@@ -52,16 +52,16 @@ private lemma modular_j_eq_embedded_curve_j (hIndexJ : latticeJEqJ) {W : Weierst
     [Fact p.Prime] {ι : L →+* ℂ} {ζ : L} (P : CompatibleTorsionBasis F L W p ι ζ) :
     modularJ P.τ = ι (algebraMap F L (jInv2 W)) := by
   obtain ⟨Λ, hΛ, hτ, -⟩ := P.lattice
-  have hDeltaAux : (W.map (ι.comp (algebraMap F L))).Δ ≠ 0 := by
+  have hDeltaNe : (W.map (ι.comp (algebraMap F L))).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero _).2 hΔ
-  rw [jFunction_eq_jInvariant_of_ratio hIndexJ _ hDeltaAux Λ hΛ P.τ hτ]
+  rw [jFunction_eq_jInvariant_of_ratio hIndexJ _ hDeltaNe Λ hΛ P.τ hτ]
   simp [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
 
 omit [FiniteDimensional F L] [IsGalois F L] in
 private lemma embedded_j_sub_valuation_bound {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 L)}
     (hwv : LiesAbovePrime2 w v) {ι : L →+* ℂ} (K : Subfield ℂ) (hK : ∀ x : L, ι x ∈ K)
-    (v' : Valuation K ℝ≥0) (hLimit4 : ValuationExtendsPrimeOrder ι w K hK v') {j : F} {c : ℕ}
+    (v' : Valuation K ℝ≥0) (hExtends4 : ValuationExtendsPrimeOrder ι w K hK v') {j : F} {c : ℕ}
     (hj : v.valuation F (j - c) < 1) :
     v' ⟨ι (algebraMap F L (j - c)), hK _⟩ ≤ (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℤ)) := by
   by_cases h0 : j - c = 0
@@ -70,18 +70,18 @@ private lemma embedded_j_sub_valuation_bound {v : HeightOneSpectrum (𝓞 F)} {w
       simp [h0]
     rw [this, map_zero]
     positivity
-  rw [hLimit4 _ ((map_ne_zero _).2 h0), vanishing_order_algebraMap_eq_mul_ramification hwv]
+  rw [hExtends4 _ ((map_ne_zero _).2 h0), vanishing_order_algebraMap_eq_mul_ramification hwv]
   have h1 : 1 ≤ projectiveVanishingOrder v (j - c) := order_pos_of_valuation_lt_one4 h0 hj
   apply zpow_le_zpow_right₀ one_le_two
   have : (0 : ℤ) ≤ relativeRamificationIndex (F := F) w := by positivity
   nlinarith
 
 theorem vanishing_order_mul_ramification_bound
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
-    (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hSubset2 : puiseuxRootBound) (hQLower : QExpansionPolynomialInJ)
-    (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeAux : frickeGaloisAction) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits)
+    (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) (hPuiseux : puiseuxRootBound) (hQExpPoly : QExpansionPolynomialInJ)
+    (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
+    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDeltaTwoNe2 : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
     (hp : 37 ≤ p) {ι : L →+* ℂ} {ζ : L} (hζ : IsPrimitiveRoot ζ p) (P₁ : CompatibleTorsionBasis F L W₁ p ι ζ)
     (P₂ : CompatibleTorsionBasis F L W₂ p ι ζ) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
@@ -89,43 +89,43 @@ theorem vanishing_order_mul_ramification_bound
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ)
     (hRhoPos : ρ ≠ 0) {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)}
-    (hwv : LiesAbovePrime2 w v) (hvSix : projectiveVanishingOrder v (6 * p : F) = 0) {c : ℕ} (hc : c = 0 ∨ c = 1728)
+    (hwv : LiesAbovePrime2 w v) (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0) {c : ℕ} (hc : c = 0 ∨ c = 1728)
     (hc₁ : v.valuation F (jInv2 W₁ - c) < 1) (hc₂ : v.valuation F (jInv2 W₂ - c) < 1)
     {g₁ g₂ : SL(2, ℤ)} (K : Subfield ℂ) (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0)
-    (hLimit4 : ValuationExtendsPrimeOrder ι w K hK v') (hSpecialJSpec : ContainsEllipticModularValues K p c)
+    (hExtends4 : ValuationExtendsPrimeOrder ι w K hK v') (hModular6 : ContainsEllipticModularValues K p c)
     (hm₁ : FrickeValuesCongruentAtTranslate ι w p (ellipticFrickeIndex c) P₁.τ (ellipticReferencePoint c) g₁ K v')
     (hm₂ : FrickeValuesCongruentAtTranslate ι w p (ellipticFrickeIndex c) P₂.τ (ellipticReferencePoint c) g₂ K v')
     {μ₀ : ℕ} (hμ : VanishesToOrderAtLeast (R ψ) (g₁ • ellipticReferencePoint c) (g₂ • ellipticReferencePoint c) μ₀) :
     (μ₀ * relativeRamificationIndex (F := F) w : ℝ) / (if c = 0 then 3 else 2 : ℕ) ≤ projectiveVanishingOrder w ρ := by
   classical
-  set e' : ℕ := if c = 0 then 3 else 2 with heBound2
-  have hePrimePos : 0 < e' := by rw [heBound2]; split_ifs <;> norm_num
-  obtain ⟨T₁, hl₁, he₁, hv₁, hTOneMem2, hu₁⟩ := exists_vanishing_function_with_unit_value hW8 hWBound hScale hHoms
-    hIndexJ hQProp hp hζ hwv hvSix hc K hK v' hLimit4 hSpecialJSpec hm₁ μ₀
-  obtain ⟨T₂, hl₂, he₂, hv₂, hTTwoMem, hu₂⟩ := exists_vanishing_function_with_unit_value hW8 hWBound hScale hHoms
-    hIndexJ hQProp hp hζ hwv hvSix hc K hK v' hLimit4 hSpecialJSpec hm₂ μ₀
-  obtain ⟨Q, hQ2, hQi, hOpenAux3, hQReal⟩ := exists_polynomial_relation_for_approx_mul hQBound hζ hR ψ hψ K hK v' hLimit4 hμ hl₁ hl₂
+  set e' : ℕ := if c = 0 then 3 else 2 with hTorsionRange
+  have hePos : 0 < e' := by rw [hTorsionRange]; split_ifs <;> norm_num
+  obtain ⟨T₁, hl₁, he₁, hv₁, hTOneAux, hu₁⟩ := exists_vanishing_function_with_unit_value hFrickeInv hFrickeExp hWpUnits hRigidity7
+    hIndexJ hSymmPoly hp hζ hwv hOrdZero3 hc K hK v' hExtends4 hModular6 hm₁ μ₀
+  obtain ⟨T₂, hl₂, he₂, hv₂, hTTwoAux, hu₂⟩ := exists_vanishing_function_with_unit_value hFrickeInv hFrickeExp hWpUnits hRigidity7
+    hIndexJ hSymmPoly hp hζ hwv hOrdZero3 hc K hK v' hExtends4 hModular6 hm₂ μ₀
+  obtain ⟨Q, hQProp2, hQi, hQApprox, hQRel⟩ := exists_polynomial_relation_for_approx_mul hTwoVarQExp hζ hR ψ hψ K hK v' hExtends4 hμ hl₁ hl₂
     he₁ he₂ hv₁ hv₂
   have hj₁ : modularJ P₁.τ ∈ K := (modular_j_eq_embedded_curve_j hIndexJ hΔ₁ P₁) ▸ hK _
-  have hj₂ : modularJ P₂.τ ∈ K := (modular_j_eq_embedded_curve_j hIndexJ hDisc P₂) ▸ hK _
+  have hj₂ : modularJ P₂.τ ∈ K := (modular_j_eq_embedded_curve_j hIndexJ hDeltaTwoNe2 P₂) ▸ hK _
   have hy : R ψ P₁.τ P₂.τ * T₁ P₁.τ * T₂ P₂.τ ∈ K :=
-    mul_mem (mul_mem (hρ ▸ hK ρ) hTOneMem2) hTTwoMem
+    mul_mem (mul_mem (hρ ▸ hK ρ) hTOneAux) hTTwoAux
   set x : Fin 2 → K := ![⟨_, hj₁⟩, ⟨_, hj₂⟩] with hx
   set y : K := ⟨_, hy⟩ with hyDef2
-  have hRoot5 := hQReal P₁.τ P₂.τ hj₁ hj₂ hy
-  have hApprox2 : ∀ k, v' (x k - (c : K)) ≤ (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℤ)) := by
+  have hQRealApplied := hQRel P₁.τ P₂.τ hj₁ hj₂ hy
+  have hDistLe : ∀ k, v' (x k - (c : K)) ≤ (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℤ)) := by
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
     · have e : x 0 - (c : K) = ⟨ι (algebraMap F L (jInv2 W₁ - c)), hK _⟩ := by
         ext
         simp [x, modular_j_eq_embedded_curve_j hIndexJ hΔ₁ P₁]
       rw [e]
-      exact embedded_j_sub_valuation_bound hwv K hK v' hLimit4 hc₁
+      exact embedded_j_sub_valuation_bound hwv K hK v' hExtends4 hc₁
     · have e : x 1 - (c : K) = ⟨ι (algebraMap F L (jInv2 W₂ - c)), hK _⟩ := by
         ext
-        simp [x, modular_j_eq_embedded_curve_j hIndexJ hDisc P₂]
+        simp [x, modular_j_eq_embedded_curve_j hIndexJ hDeltaTwoNe2 P₂]
       rw [e]
-      exact embedded_j_sub_valuation_bound hwv K hK v' hLimit4 hc₂
-  have hExpBound : (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℤ)) ≤ 1 :=
+      exact embedded_j_sub_valuation_bound hwv K hK v' hExtends4 hc₂
+  have hTwoPowLe : (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℤ)) ≤ 1 :=
     zpow_le_one_of_nonpos₀ one_le_two (by simp)
   have hint : ∀ k, v' ((fun _ => (c : K)) k) ≤ 1 ∧ v' (x k) ≤ 1 := by
     intro k
@@ -133,31 +133,31 @@ theorem vanishing_order_mul_ramification_bound
     have e : x k = (x k - (c : K)) + (c : K) := by ring
     rw [e]
     exact (v'.map_add _ _).trans
-      (max_le ((hApprox2 k).trans hExpBound) (valuation_nat_cast_le_one v' c))
-  have hAux5 := hSubset2 K v' μ₀ (fun _ => e') (fun _ => (c : K)) x Q y (fun _ => hePrimePos) hQ2 hint
+      (max_le ((hDistLe k).trans hTwoPowLe) (valuation_nat_cast_le_one v' c))
+  have hSubsetApplied := hPuiseux K v' μ₀ (fun _ => e') (fun _ => (c : K)) x Q y (fun _ => hePos) hQProp2 hint
     (fun i m => shifted_poly_coeff_integral v' c _ (hQi i) m)
-    (fun i m hm => vanishing_order_le_shifted_degree hJsubO hIndexJ hc _ g₁ g₂ _ (hOpenAux3 i) m hm) hRoot5
+    (fun i m hm => vanishing_order_le_shifted_degree hJRamification hIndexJ hc _ g₁ g₂ _ (hQApprox i) m hm) hQRealApplied
   have hyv : v' y = (2 : ℝ≥0) ^ (-projectiveVanishingOrder w ρ) := by
-    have e : y = ⟨ι ρ, hK ρ⟩ * ⟨_, hTOneMem2⟩ * ⟨_, hTTwoMem⟩ := by
+    have e : y = ⟨ι ρ, hK ρ⟩ * ⟨_, hTOneAux⟩ * ⟨_, hTTwoAux⟩ := by
       ext
       simp [y, hρ]
-    rw [e, map_mul, map_mul, hu₁, hu₂, mul_one, mul_one, hLimit4 ρ hRhoPos]
+    rw [e, map_mul, map_mul, hu₁, hu₂, mul_one, mul_one, hExtends4 ρ hRhoPos]
   set B : ℝ≥0 := (2 : ℝ≥0) ^ (-(relativeRamificationIndex (F := F) w : ℝ) / e') with hB
   have hsup : (⨆ k, (v' (x k - (fun _ => (c : K)) k) : ℝ≥0) ^ ((1 : ℝ) / e')) ≤ B := by
     refine ciSup_le fun k => ?_
-    have h1 := NNReal.rpow_le_rpow (hApprox2 k) (by positivity : (0 : ℝ) ≤ 1 / e')
+    have h1 := NNReal.rpow_le_rpow (hDistLe k) (by positivity : (0 : ℝ) ≤ 1 / e')
     refine h1.trans (le_of_eq ?_)
     rw [hB, ← NNReal.rpow_intCast, ← NNReal.rpow_mul]
     congr 1
     push_cast
     ring
-  have hfin := hAux5.trans (pow_le_pow_left₀ (by positivity) hsup μ₀)
+  have hfin := hSubsetApplied.trans (pow_le_pow_left₀ (by positivity) hsup μ₀)
   rw [hyv, hB, ← NNReal.rpow_natCast, ← NNReal.rpow_mul, ← NNReal.rpow_intCast] at hfin
-  have hExp := le_of_two_rpow_le_two_rpow2 hfin
+  have hFin := le_of_two_rpow_le_two_rpow2 hfin
   have key : (relativeRamificationIndex (F := F) w : ℝ) * μ₀ / e' ≤ projectiveVanishingOrder w ρ := by
     have : -(relativeRamificationIndex (F := F) w : ℝ) / e' * μ₀ = -((relativeRamificationIndex (F := F) w : ℝ) *
       μ₀ / e') := by ring
-    rw [Int.cast_neg] at hExp
+    rw [Int.cast_neg] at hFin
     linarith
   rwa [mul_comm]
 

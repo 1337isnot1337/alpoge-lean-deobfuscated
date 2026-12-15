@@ -44,7 +44,7 @@ theorem unit_off_valuation_eq_one (P : Pair) (O : ValuationSubring P.K) (b : Fin
   · calc (1 : _) = O.valuation u * O.valuation u⁻¹ := hmul.symm
       _ ≤ O.valuation u * 1 := by gcongr
       _ = O.valuation u := mul_one _
-  · obtain ⟨s, hs, hsu⟩ := h1
-    exact ⟨s, s.2, hq s hs, hsu⟩
+  · obtain ⟨s, hs, hSSpec⟩ := h1
+    exact ⟨s, s.2, hq s hs, hSSpec⟩
 
 end ArithmeticCore.EffectiveHeights.RegularGaussianRankBound

@@ -38,10 +38,10 @@ theorem lift_growth_bounds {G G' : ℕ → ℕ} (hL : Lift G G') (x : ℕ) : x �
     have := hL.1.2 x
     omega
   have h6 : (y + 2) ^ 6 ≤ (y + 2) ^ (y + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hIterate2 : G^[99] x = G^[97] (G^[2] x) := by rw [← Function.iterate_add_apply]
+  have hIterSplit : G^[99] x = G^[97] (G^[2] x) := by rw [← Function.iterate_add_apply]
   have h2 : G^[2] x = G y := rfl
   calc (y + 2) ^ 6 ≤ G y := h6.trans (hL.1.2 y)
-    _ ≤ G^[99] x := by rw [hIterate2, h2]; exact self_le_iterate7 hL.1 _ _
+    _ ≤ G^[99] x := by rw [hIterSplit, h2]; exact self_le_iterate7 hL.1 _ _
     _ ≤ G' x := hL.2 x
 
 theorem hForward (jump_iterate_property : QuantitativeInputs) {n : ℕ} (N : ℕ) (hn : 0 < n) (k κ a b : ℕ) (hb : b = a * (N + κ + 2 * k + 1) + 1) :

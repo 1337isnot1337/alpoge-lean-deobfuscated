@@ -46,12 +46,12 @@ private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0
       ENNReal.ofReal (Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
         Real.exp (-i / T) ^ (a + 1))) := by
   have hPowPos17 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.mpr hp) m
-  have htPos : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowPos17
+  have hTpPos : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowPos17
   have hr0 : 0 ≤ Real.exp (-1 / (T * p ^ m)) := (Real.exp_pos _).le
-  have hqLower : Real.exp (-1 / (T * p ^ m)) ^ (a + 1) < 1 := by
+  have hExpPowLt : Real.exp (-1 / (T * p ^ m)) ^ (a + 1) < 1 := by
     rw [exp_neg_one_div_pow]
-    exact Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by push_cast; linarith) htPos)
-  have hsum := (hasSum_geometric_of_lt_one (pow_nonneg hr0 (a + 1)) hqLower).mul_left
+    exact Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by push_cast; linarith) hTpPos)
+  have hsum := (hasSum_geometric_of_lt_one (pow_nonneg hr0 (a + 1)) hExpPowLt).mul_left
     (Real.exp (-1 / (T * p ^ m)) ^ (D * p ^ m + (a + 1) * (i * p ^ m)))
   have hPowEq : ∀ s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) =
       ENNReal.ofReal (Real.exp (-1 / (T * p ^ m)) ^ (D * p ^ m + (a + 1) * (i * p ^ m)) *
@@ -65,7 +65,7 @@ private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun s => mul_nonneg (pow_nonneg hr0 _) (pow_nonneg (pow_nonneg hr0 _) s))
     hsum.summable, hsum.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
-  have hcBound : Real.exp (-1 / (T * p ^ m)) ^ (D * p ^ m + (a + 1) * (i * p ^ m)) =
+  have hExpPowEq : Real.exp (-1 / (T * p ^ m)) ^ (D * p ^ m + (a + 1) * (i * p ^ m)) =
       Real.exp (-D / T) * Real.exp (-i / T) ^ (a + 1) := by
     rw [exp_neg_one_div_pow, ← Real.exp_nat_mul, ← Real.exp_add]
     congr 1
@@ -73,7 +73,7 @@ private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0
     field_simp
     ring
   have hinv : (1 - Real.exp (-1 / (T * p ^ m)) ^ (a + 1))⁻¹ ≤ T * p ^ m / ((a : ℝ) + 1) + 1 := by
-    have hx : 0 < ((a : ℝ) + 1) / (T * p ^ m) := div_pos (by positivity) htPos
+    have hx : 0 < ((a : ℝ) + 1) / (T * p ^ m) := div_pos (by positivity) hTpPos
     have h := inv_one_sub_exp_neg_le hx
     rw [one_div_div] at h
     rw [exp_neg_one_div_pow]
@@ -84,14 +84,14 @@ private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0
         (1 - Real.exp (-1 / (T * p ^ m)) ^ (a + 1))⁻¹
       ≤ Real.exp (-1 / (T * p ^ m)) ^ (D * p ^ m + (a + 1) * (i * p ^ m)) * (T * p ^ m / ((a : ℝ) + 1) + 1) :=
         mul_le_mul_of_nonneg_left hinv (pow_nonneg hr0 _)
-    _ = _ := by rw [hcBound]; ring
+    _ = _ := by rw [hExpPowEq]; ring
 
 private lemma tsum_geometric_log_terms_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp : 1 ≤ p) (hi : 1 ≤ i) :
     ∑' a : ℕ, ENNReal.ofReal (Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
         Real.exp (-i / T) ^ (a + 1))) ≤
       ENNReal.ofReal (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) := by
   have hi' : (0 : ℝ) < i := Nat.cast_pos.mpr hi
-  have hENonneg : 0 ≤ Real.exp (-D / T) := (Real.exp_pos _).le
+  have hExpDNonneg : 0 ≤ Real.exp (-D / T) := (Real.exp_pos _).le
   have hw0 : 0 ≤ Real.exp (-i / T) := (Real.exp_pos _).le
   have hw1 : Real.exp (-i / T) < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_lt_zero.mpr hi') hT)
   have hPowPos17 : (0 : ℝ) ≤ (p : ℝ) ^ m := pow_nonneg (Nat.cast_nonneg p) m
@@ -106,7 +106,7 @@ private lemma tsum_geometric_log_terms_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T)
     ring
   have hnn : ∀ a : ℕ, 0 ≤ Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
       Real.exp (-i / T) ^ (a + 1)) := fun a =>
-    mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hPowPos17)
+    mul_nonneg hExpDNonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hPowPos17)
       (div_nonneg (pow_nonneg hw0 _) (by positivity))) (pow_nonneg hw0 _))
   rw [← ENNReal.ofReal_tsum_of_nonneg hnn hs'.summable, hs'.tsum_eq]
   apply ENNReal.ofReal_le_ofReal
@@ -119,7 +119,7 @@ private lemma tsum_geometric_log_terms_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T)
         Real.exp (-D / T) * (Real.exp (-i / T) * (1 - Real.exp (-i / T))⁻¹) := by ring
     _ ≤ Real.exp (-D / T) * (T * p ^ m * -Real.log (1 - Real.exp (-i / T))) +
         Real.exp (-D / T) * (p ^ m * (T / i)) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left (h1.trans h2) hENonneg)
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left (h1.trans h2) hExpDNonneg)
     _ = _ := by ring
 
 theorem tailToExcessBound : tailToPoleReduction := by

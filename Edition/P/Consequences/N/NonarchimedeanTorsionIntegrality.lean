@@ -106,15 +106,15 @@ private lemma parameter_neg_sum_le (hWitness : IsNonarchimedean v) (hW : Integra
   obtain ⟨h1, -, h3, -, -⟩ := hW
   have hc : v (W.a₁ * x + W.a₃) ≤ v x := nonarch_add_le2 hWitness (mul_le_of_le_one_left2 h1 le_rfl) (h3.trans hx.le)
   have hn : W.toAffine.negY x y = -(y + (W.a₁ * x + W.a₃)) := by simp [Affine.negY]; ring
-  have hvSpec : v (W.toAffine.negY x y) = v y := by
+  have hValNegY : v (W.toAffine.negY x y) = v y := by
     rw [hn, v.map_neg, map_add_eq_left_of_lt hWitness (hc.trans_lt hxy)]
-  have hnNonneg : W.toAffine.negY x y ≠ 0 := by
-    intro h0; rw [h0, map_zero] at hvSpec; exact hyNeZero (v.eq_zero.mp hvSpec.symm)
+  have hNegYNeZero : W.toAffine.negY x y ≠ 0 := by
+    intro h0; rw [h0, map_zero] at hValNegY; exact hyNeZero (v.eq_zero.mp hValNegY.symm)
   have he : x / y + x / W.toAffine.negY x y = -(x * (W.a₁ * x + W.a₃)) / (y * W.toAffine.negY x y) := by
-    rw [div_add_div _ _ hyNeZero hnNonneg]
+    rw [div_add_div _ _ hyNeZero hNegYNeZero]
     congr 1
     rw [hn]; ring
-  rw [he, map_div₀, v.map_neg, map_mul, map_mul, hvSpec, map_div₀, div_pow]
+  rw [he, map_div₀, v.map_neg, map_mul, map_mul, hValNegY, map_div₀, div_pow]
   rw [sq, sq]
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hc (v.nonneg x)) (by positivity)
 
@@ -146,14 +146,14 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
   set w₁ := y₁⁻¹ with hwOneEq
   set w₂ := y₂⁻¹ with hwTwoEq
   have r32 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 2 ≤ 3)
-  have hSecond11 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 1 ≤ 2)
-  rw [pow_one] at hSecond11
-  have hwOneAux : v w₁ ≤ r ^ 3 := hw₁ ▸ pow_le_pow_left₀ (v.nonneg _) hr₁ 3
+  have hRPow4 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 1 ≤ 2)
+  rw [pow_one] at hRPow4
+  have hw1LeCube : v w₁ ≤ r ^ 3 := hw₁ ▸ pow_le_pow_left₀ (v.nonneg _) hr₁ 3
   have hwTwoCubeBound : v w₂ ≤ r ^ 3 := hw₂ ▸ pow_le_pow_left₀ (v.nonneg _) hr₂ 3
-  have hwOneBound2 : v w₁ ≤ r := hwOneAux.trans (r32.trans hSecond11)
-  have hwTwoBound2 : v w₂ ≤ r := hwTwoCubeBound.trans (r32.trans hSecond11)
-  have hws : v (w₁ + w₂) ≤ r := nonarch_add_le2 hWitness hwOneBound2 hwTwoBound2
-  have hrSq : r * r ≤ r := by nlinarith
+  have hw1LeR : v w₁ ≤ r := hw1LeCube.trans (r32.trans hRPow4)
+  have hw2LeR : v w₂ ≤ r := hwTwoCubeBound.trans (r32.trans hRPow4)
+  have hws : v (w₁ + w₂) ≤ r := nonarch_add_le2 hWitness hw1LeR hw2LeR
+  have hrSqLeR : r * r ≤ r := by nlinarith
   set B := 1 + W.a₁ * z₂ + W.a₃ * (w₁ + w₂) - W.a₂ * z₂ ^ 2 - W.a₄ * (z₂ * (w₁ + w₂)) -
     W.a₆ * (w₁ ^ 2 + w₁ * w₂ + w₂ ^ 2) with hB
   set A := W.a₁ * w₁ - (z₁ ^ 2 + z₁ * z₂ + z₂ ^ 2) - W.a₂ * ((z₁ + z₂) * w₁) - W.a₄ * w₁ ^ 2 with hA
@@ -162,32 +162,30 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
     have e : B - 1 = W.a₁ * z₂ + W.a₃ * (w₁ + w₂) - W.a₂ * z₂ ^ 2 - W.a₄ * (z₂ * (w₁ + w₂)) -
         W.a₆ * (w₁ ^ 2 + w₁ * w₂ + w₂ ^ 2) := by rw [hB]; ring
     rw [e]
-    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness
-        (mul_le_of_le_one_left2 h1 hr₂)
+    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 h1 hr₂)
       (mul_le_of_le_one_left2 h3 hws)) (mul_le_of_le_one_left2 h2 ?_)) (mul_le_of_le_one_left2 h4 ?_)) (mul_le_of_le_one_left2 h6 ?_)
-    · rw [sq]; exact (map_mul_le_of_le hr₂ hr₂ hr0).trans hrSq
-    · exact (map_mul_le_of_le hr₂ hws hr0).trans hrSq
+    · rw [sq]; exact (map_mul_le_of_le hr₂ hr₂ hr0).trans hrSqLeR
+    · exact (map_mul_le_of_le hr₂ hws hr0).trans hrSqLeR
     · refine nonarch_add_le2 hWitness (nonarch_add_le2 hWitness ?_ ?_) ?_
-      · rw [sq]; exact (map_mul_le_of_le hwOneBound2 hwOneBound2 hr0).trans hrSq
-      · exact (map_mul_le_of_le hwOneBound2 hwTwoBound2 hr0).trans hrSq
-      · rw [sq]; exact (map_mul_le_of_le hwTwoBound2 hwTwoBound2 hr0).trans hrSq
-  have hBMem : v B = 1 := by
+      · rw [sq]; exact (map_mul_le_of_le hw1LeR hw1LeR hr0).trans hrSqLeR
+      · exact (map_mul_le_of_le hw1LeR hw2LeR hr0).trans hrSqLeR
+      · rw [sq]; exact (map_mul_le_of_le hw2LeR hw2LeR hr0).trans hrSqLeR
+  have hvBOne : v B = 1 := by
     rw [show B = 1 + (B - 1) by ring, map_add_eq_left_of_lt hWitness (by rw [map_one]; linarith), map_one]
-  have hB0 : B ≠ 0 := fun h0 => by rw [h0, map_zero] at hBMem; exact zero_ne_one hBMem
-  have hvAux7 : v A ≤ r ^ 2 := by
+  have hB0 : B ≠ 0 := fun h0 => by rw [h0, map_zero] at hvBOne; exact zero_ne_one hvBOne
+  have hvALeSq : v A ≤ r ^ 2 := by
     have hz : ∀ a b : K, v a ≤ r → v b ≤ r → v (a * b) ≤ r ^ 2 := fun a b ha hb => by
       rw [sq]; exact map_mul_le_of_le ha hb hr0
-    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (mul_le_of_le_one_left2 h1
-        (hwOneAux.trans r32)) ?_)
+    refine nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (mul_le_of_le_one_left2 h1 (hw1LeCube.trans r32)) ?_)
       (mul_le_of_le_one_left2 h2 ?_)) (mul_le_of_le_one_left2 h4 ?_)
     · refine nonarch_add_le2 hWitness (nonarch_add_le2 hWitness ?_ (hz _ _ hr₁ hr₂)) ?_
       · rw [sq]; exact hz _ _ hr₁ hr₁
       · rw [sq]; exact hz _ _ hr₂ hr₂
-    · exact hz _ _ (nonarch_add_le2 hWitness hr₁ hr₂) hwOneBound2
-    · rw [sq]; exact hz _ _ hwOneBound2 hwOneBound2
+    · exact hz _ _ (nonarch_add_le2 hWitness hr₁ hr₂) hw1LeR
+    · rw [sq]; exact hz _ _ hw1LeR hw1LeR
   have hxz₁ : x₁ = z₁ * y₁ := by rw [hz₁]; field_simp
   have hxz₂ : x₂ = z₂ * y₂ := by rw [hz₂]; field_simp
-  have hzAux16 : z₁ - z₂ ≠ 0 := by
+  have hzDiffNeZero : z₁ - z₂ ≠ 0 := by
     intro h0
     have hw : w₁ - w₂ = 0 := by
       have := hAB; rw [h0, zero_mul, neg_zero] at this
@@ -196,29 +194,29 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
     exact hNonzero (by rw [hxz₁, hxz₂, sub_eq_zero.mp h0, hy])
   have hwSubBound : v (w₂ - w₁) ≤ r ^ 2 * v (z₁ - z₂) := by
     have e := congrArg v hAB
-    rw [map_mul, hBMem, mul_one, v.map_neg, map_mul] at e
+    rw [map_mul, hvBOne, mul_one, v.map_neg, map_mul] at e
     rw [← neg_sub, v.map_neg, e, mul_comm]
-    exact mul_le_mul_of_nonneg_right hvAux7 (v.nonneg _)
+    exact mul_le_mul_of_nonneg_right hvALeSq (v.nonneg _)
   have hν : (y₁ - ℓ * x₁) * (x₁ - x₂) = x₁ * y₂ - x₂ * y₁ := by linear_combination (-x₁) * hℓ
   have hD : x₁ * y₂ - x₂ * y₁ = y₁ * y₂ * (z₁ - z₂) := by rw [hz₁, hz₂]; field_simp
-  have hSignBound : y₁ - ℓ * x₁ ≠ 0 := by
+  have hInterceptNe : y₁ - ℓ * x₁ ≠ 0 := by
     intro h0
     rw [h0, zero_mul, hD] at hν
-    exact mul_ne_zero (mul_ne_zero hy₁ hy₂) hzAux16 hν.symm
-  have hZAux2 : z₁ - z₂ = (y₁ - ℓ * x₁) * (x₁ - x₂) / (y₁ * y₂) := by
+    exact mul_ne_zero (mul_ne_zero hy₁ hy₂) hzDiffNeZero hν.symm
+  have hzDiffEq : z₁ - z₂ = (y₁ - ℓ * x₁) * (x₁ - x₂) / (y₁ * y₂) := by
     rw [hν, hD]; field_simp
-  have hzAux2 : 0 < v (z₁ - z₂) := v.pos hzAux16
+  have hzDiffPos : 0 < v (z₁ - z₂) := v.pos hzDiffNeZero
   have hl : ℓ / (y₁ - ℓ * x₁) * (z₁ - z₂) = w₂ - w₁ := by
-    calc ℓ / (y₁ - ℓ * x₁) * (z₁ - z₂) = ℓ * (x₁ - x₂) / (y₁ * y₂) := by rw [hZAux2]; field_simp
+    calc ℓ / (y₁ - ℓ * x₁) * (z₁ - z₂) = ℓ * (x₁ - x₂) / (y₁ * y₂) := by rw [hzDiffEq]; field_simp
       _ = w₂ - w₁ := by rw [hℓ, hwOneEq, hwTwoEq]; field_simp
   have hm : (y₁ - ℓ * x₁)⁻¹ * (z₁ - z₂) = (z₁ - z₂) * w₂ + z₂ * (w₂ - w₁) := by
-    calc (y₁ - ℓ * x₁)⁻¹ * (z₁ - z₂) = (x₁ - x₂) / (y₁ * y₂) := by rw [hZAux2]; field_simp
+    calc (y₁ - ℓ * x₁)⁻¹ * (z₁ - z₂) = (x₁ - x₂) / (y₁ * y₂) := by rw [hzDiffEq]; field_simp
       _ = (z₁ - z₂) * w₂ + z₂ * (w₂ - w₁) := by rw [hz₁, hz₂, hwOneEq, hwTwoEq]; field_simp; ring
-  refine ⟨hSignBound, ?_, ?_⟩
+  refine ⟨hInterceptNe, ?_, ?_⟩
   · have e := congrArg v hl
     rw [map_mul] at e
     have : v (ℓ / (y₁ - ℓ * x₁)) * v (z₁ - z₂) ≤ r ^ 2 * v (z₁ - z₂) := e ▸ hwSubBound
-    exact le_of_mul_le_mul_right this hzAux2
+    exact le_of_mul_le_mul_right this hzDiffPos
   · have e := congrArg v hm
     rw [map_mul] at e
     have : v (y₁ - ℓ * x₁)⁻¹ * v (z₁ - z₂) ≤ r ^ 3 * v (z₁ - z₂) := by
@@ -229,7 +227,7 @@ private lemma chord_slope_bounds (hWitness : IsNonarchimedean v) (hW : Integral 
         calc v z₂ * v (w₂ - w₁) ≤ r * (r ^ 2 * v (z₁ - z₂)) :=
               mul_le_mul hr₂ hwSubBound (v.nonneg _) hr0
           _ = r ^ 3 * v (z₁ - z₂) := by ring
-    exact le_of_mul_le_mul_right this hzAux2
+    exact le_of_mul_le_mul_right this hzDiffPos
 
 private lemma tangent_intercept_bounds (hWitness : IsNonarchimedean v) (hW : Integral v W) {x y ℓ : K} {r : ℝ}
     (h : W.toAffine.Equation x y) (hx : 1 < v x) (hr₁ : v (x / y) ≤ r)
@@ -241,7 +239,7 @@ private lemma tangent_intercept_bounds (hWitness : IsNonarchimedean v) (hW : Int
   obtain ⟨h1, h2, h3, h4, h6⟩ := hW
   have hdn : y - W.toAffine.negY x y = 2 * y + W.a₁ * x + W.a₃ := by simp [Affine.negY]; ring
   rw [hdn] at hℓ
-  have hdNonneg : 2 * y + W.a₁ * x + W.a₃ ≠ 0 := by
+  have hDenomNeZero : 2 * y + W.a₁ * x + W.a₃ ≠ 0 := by
     rw [← hdn]; exact sub_ne_zero.mpr hd
   rw [Affine.equation_iff] at h
   have hvy : 1 < v y := hx.trans hxy
@@ -252,49 +250,48 @@ private lemma tangent_intercept_bounds (hWitness : IsNonarchimedean v) (hW : Int
   set R := -(W.a₁ * (x * y)) - 2 * (W.a₃ * y) + W.a₂ * x ^ 2 + 2 * (W.a₄ * x) + 3 * W.a₆ with hR
   have hc : v x * v y < v y ^ 2 := by rw [sq]; exact mul_lt_mul_of_pos_right hxy (by linarith)
   have hRb : v R ≤ v x * v y := by
-    have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
-    have sampleDegrees : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
+    have hTwoLe29 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
+    have hThreeLe12 : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
     have hyc : v y ≤ v x * v y := le_mul_of_one_le_left (by linarith) hx.le
     have hxc : v x ≤ v x * v y := le_mul_of_one_le_right hx0 hvy.le
     refine nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_sub_le2 hWitness ?_ ?_) ?_) ?_) ?_
     · rw [v.map_neg]; exact mul_le_of_le_one_left2 h1 (by rw [map_mul])
-    · exact mul_le_of_le_one_left2 hFirstBound4 (mul_le_of_le_one_left2 h3 hyc)
+    · exact mul_le_of_le_one_left2 hTwoLe29 (mul_le_of_le_one_left2 h3 hyc)
     · refine mul_le_of_le_one_left2 h2 ?_
       rw [map_pow, sq]; exact mul_le_mul_of_nonneg_left hxy.le hx0
-    · exact mul_le_of_le_one_left2 hFirstBound4 (mul_le_of_le_one_left2 h4 hxc)
-    · exact mul_le_of_le_one_left2 sampleDegrees (h6.trans (by nlinarith))
-  have hQEval2 : v (-y ^ 2 + R) = v y ^ 2 := by
+    · exact mul_le_of_le_one_left2 hTwoLe29 (mul_le_of_le_one_left2 h4 hxc)
+    · exact mul_le_of_le_one_left2 hThreeLe12 (h6.trans (by nlinarith))
+  have hValSumEq : v (-y ^ 2 + R) = v y ^ 2 := by
     rw [map_add_eq_left_of_lt hWitness (by rw [v.map_neg, map_pow]; linarith), v.map_neg, map_pow]
-  have hQNonneg : -y ^ 2 + R ≠ 0 := by
-    intro h0; rw [h0, map_zero] at hQEval2; nlinarith
-  have hSignBound : y - ℓ * x ≠ 0 := by
-    intro h0; rw [h0, zero_mul] at hQ; exact hQNonneg hQ.symm
+  have hSumNeZero : -y ^ 2 + R ≠ 0 := by
+    intro h0; rw [h0, map_zero] at hValSumEq; nlinarith
+  have hInterceptNe : y - ℓ * x ≠ 0 := by
+    intro h0; rw [h0, zero_mul] at hQ; exact hSumNeZero hQ.symm
   have hValYSqPos : 0 < v y ^ 2 := by positivity
-  refine ⟨hSignBound, ?_, ?_⟩
+  refine ⟨hInterceptNe, ?_, ?_⟩
   · have e : ℓ / (y - ℓ * x) = (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) / (-y ^ 2 + R) := by
-      rw [← hQ, ← hℓ, mul_div_mul_right _ _ hdNonneg]
+      rw [← hQ, ← hℓ, mul_div_mul_right _ _ hDenomNeZero]
     have hn : v (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) ≤ v x ^ 2 := by
-      have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
-      have sampleDegrees : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
+      have hTwoLe29 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
+      have hThreeLe12 : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
       have hx1 : v x ≤ v x ^ 2 := by nlinarith
       have hy2 : v y ≤ v x ^ 2 := by nlinarith
       refine nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness ?_ ?_) (h4.trans (by nlinarith)))
         (mul_le_of_le_one_left2 h1 hy2)
-      · exact mul_le_of_le_one_left2 sampleDegrees (by rw [map_pow])
-      · rw [mul_assoc]; exact mul_le_of_le_one_left2 hFirstBound4 (mul_le_of_le_one_left2 h2 hx1)
-    rw [e, map_div₀, hQEval2]
+      · exact mul_le_of_le_one_left2 hThreeLe12 (by rw [map_pow])
+      · rw [mul_assoc]; exact mul_le_of_le_one_left2 hTwoLe29 (mul_le_of_le_one_left2 h2 hx1)
+    rw [e, map_div₀, hValSumEq]
     calc _ ≤ v x ^ 2 / v y ^ 2 := div_le_div_of_nonneg_right hn hValYSqPos.le
       _ = v (x / y) ^ 2 := by rw [map_div₀, div_pow]
       _ ≤ r ^ 2 := pow_le_pow_left₀ (v.nonneg _) hr₁ 2
   · have e : (y - ℓ * x)⁻¹ = (2 * y + W.a₁ * x + W.a₃) / (-y ^ 2 + R) := by
-      rw [← hQ, eq_div_iff (mul_ne_zero hSignBound hdNonneg)]; field_simp
-    have hWeightEq : v (2 * y + W.a₁ * x + W.a₃) ≤ v y := by
-      have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
-      exact nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 hFirstBound4 le_rfl)
-          (mul_le_of_le_one_left2 h1 hxy.le))
+      rw [← hQ, eq_div_iff (mul_ne_zero hInterceptNe hDenomNeZero)]; field_simp
+    have hValDenomLe : v (2 * y + W.a₁ * x + W.a₃) ≤ v y := by
+      have hTwoLe29 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
+      exact nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (mul_le_of_le_one_left2 hTwoLe29 le_rfl) (mul_le_of_le_one_left2 h1 hxy.le))
         (h3.trans hvy.le)
-    rw [e, map_div₀, hQEval2]
-    calc _ ≤ v y / v y ^ 2 := div_le_div_of_nonneg_right hWeightEq hValYSqPos.le
+    rw [e, map_div₀, hValSumEq]
+    calc _ ≤ v y / v y ^ 2 := div_le_div_of_nonneg_right hValDenomLe hValYSqPos.le
       _ = v y⁻¹ := by rw [map_inv₀]; field_simp
       _ ≤ r ^ 3 := hw ▸ pow_le_pow_left₀ (v.nonneg _) hr₁ 3
 
@@ -313,11 +310,11 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
   obtain ⟨h1, h2, h3, h4, h6⟩ := hW
   have r2 : r ^ 2 ≤ 1 := pow_le_one₀ hr0 hr.le
   have r32 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 2 ≤ 3)
-  have hSecond11 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 1 ≤ 2)
-  rw [pow_one] at hSecond11
-  obtain ⟨ν, hNuBound5⟩ : ∃ ν, ν = y₁ - ℓ * x₁ := ⟨_, rfl⟩
-  rw [← hNuBound5] at hν hl hm hKeyAux4
-  have hyOneLine : y₁ = ℓ * x₁ + ν := by rw [hNuBound5]; ring
+  have hRPow4 := pow_le_pow_of_lt_one hr0 hr (by norm_num : 1 ≤ 2)
+  rw [pow_one] at hRPow4
+  obtain ⟨ν, hNuDef⟩ : ∃ ν, ν = y₁ - ℓ * x₁ := ⟨_, rfl⟩
+  rw [← hNuDef] at hν hl hm hKeyAux4
+  have hyOneLine : y₁ = ℓ * x₁ + ν := by rw [hNuDef]; ring
   obtain ⟨y₃, hyThreeDef⟩ : ∃ y₃, y₃ = ℓ * (x₃ - x₁) + y₁ := ⟨_, rfl⟩
   rw [← hyThreeDef] at h₃ ⊢
   have hyThreeLine : y₃ = ℓ * x₃ + ν := by rw [hyThreeDef, hyOneLine]; ring
@@ -330,11 +327,11 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
       -(W.a₁ * ℓ * ν ^ 2) - W.a₂ * ν ^ 2 + W.a₃ * ℓ ^ 2 * ν + 2 * W.a₄ * ℓ * ν - 3 * W.a₆ * ℓ ^ 2 := by
     rw [hyOneLine, hyThreeLine]
     linear_combination 3 * ℓ ^ 2 * hc₃ - 2 * ℓ * ν * hc₂ + ν ^ 2 * hc₁
-  obtain ⟨α, hAlphaBound2⟩ : ∃ c, c = ℓ / ν := ⟨_, rfl⟩
-  obtain ⟨β, hBeta2⟩ : ∃ c, c = ν⁻¹ := ⟨_, rfl⟩
-  rw [← hAlphaBound2] at hl
-  rw [← hBeta2] at hm
-  have hBetaAux22 : v (α * β) ≤ r ^ 2 := (map_mul_le_of_le hl hm (by positivity)).trans
+  obtain ⟨α, hAlphaDef⟩ : ∃ c, c = ℓ / ν := ⟨_, rfl⟩
+  obtain ⟨β, hBetaDef⟩ : ∃ c, c = ν⁻¹ := ⟨_, rfl⟩
+  rw [← hAlphaDef] at hl
+  rw [← hBetaDef] at hm
+  have hValAlphaBeta : v (α * β) ≤ r ^ 2 := (map_mul_le_of_le hl hm (by positivity)).trans
     (mul_le_of_le_one_right (by positivity) ((pow_le_pow_of_lt_one hr0 hr (by norm_num : 0 ≤ 3)).trans
       (by norm_num)))
   have hlk : ∀ k, k ≠ 0 → v (α ^ k) ≤ r ^ 2 := fun k hk => by
@@ -344,9 +341,9 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
   set c₂ := -(W.a₁ * α) - W.a₂ * β + W.a₃ * α ^ 2 + 2 * (W.a₄ * (α * β)) -
     3 * (W.a₆ * (α ^ 2 * β)) with hCLe6
   have hPc : y₁ * (ℓ * x₂ + ν) * y₃ = ν ^ 3 * c₃ := by
-    rw [hP, hcThreeEq, hAlphaBound2]; field_simp
-  have hContN : x₁ * (ℓ * x₂ + ν) * y₃ + x₂ * y₁ * y₃ + x₃ * y₁ * (ℓ * x₂ + ν) = ν ^ 3 * c₂ := by
-    rw [hN, hCLe6, hAlphaBound2, hBeta2]; field_simp
+    rw [hP, hcThreeEq, hAlphaDef]; field_simp
+  have hCubicIdent : x₁ * (ℓ * x₂ + ν) * y₃ + x₂ * y₁ * y₃ + x₃ * y₁ * (ℓ * x₂ + ν) = ν ^ 3 * c₂ := by
+    rw [hN, hCLe6, hAlphaDef, hBetaDef]; field_simp
   have hcThreeVal : v c₃ = 1 := by
     have : v (c₃ - 1) ≤ r ^ 2 := by
       rw [show c₃ - 1 = -(W.a₂ * α) + W.a₄ * α ^ 2 - W.a₆ * α ^ 3 by rw [hcThreeEq]; ring]
@@ -356,37 +353,36 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
     rw [show c₃ = 1 + (c₃ - 1) by ring, map_add_eq_left_of_lt hWitness (by rw [map_one]; linarith), map_one]
   have hcThreeNe : c₃ ≠ 0 := fun h0 => by rw [h0, map_zero] at hcThreeVal; exact zero_ne_one hcThreeVal
   have hcTwoBound3 : v c₂ ≤ r ^ 2 := by
-    have hFirstBound4 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
-    have sampleDegrees : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
-    refine nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_sub_le2 hWitness ?_
-        (mul_le_of_le_one_left2 h2
-      (hm.trans r32))) (mul_le_of_le_one_left2 h3 (hlk 2 (by norm_num)))) (mul_le_of_le_one_left2 hFirstBound4
-      (mul_le_of_le_one_left2 h4 hBetaAux22))) (mul_le_of_le_one_left2 sampleDegrees (mul_le_of_le_one_left2 h6 ?_))
+    have hTwoLe29 : v (2 : K) ≤ 1 := by simpa using natCast_le_one hWitness 2
+    have hThreeLe12 : v (3 : K) ≤ 1 := by simpa using natCast_le_one hWitness 3
+    refine nonarch_sub_le2 hWitness (nonarch_add_le2 hWitness (nonarch_add_le2 hWitness (nonarch_sub_le2 hWitness ?_ (mul_le_of_le_one_left2 h2
+      (hm.trans r32))) (mul_le_of_le_one_left2 h3 (hlk 2 (by norm_num)))) (mul_le_of_le_one_left2 hTwoLe29
+      (mul_le_of_le_one_left2 h4 hValAlphaBeta))) (mul_le_of_le_one_left2 hThreeLe12 (mul_le_of_le_one_left2 h6 ?_))
     · rw [v.map_neg]; exact mul_le_of_le_one_left2 h1 hl
     · rw [sq, mul_assoc]
-      exact (map_mul_le_of_le hl hBetaAux22 (by positivity)).trans
+      exact (map_mul_le_of_le hl hValAlphaBeta (by positivity)).trans
         (by nlinarith [pow_nonneg hr0 2])
-  have hNuPow2 : ν ^ 3 ≠ 0 := pow_ne_zero 3 hν
-  have hThirdAux2 : y₃ ≠ 0 := by
-    intro h0; rw [h0, mul_zero] at hPc; exact mul_ne_zero hNuPow2 hcThreeNe hPc.symm
+  have hNuCubeNeZero : ν ^ 3 ≠ 0 := pow_ne_zero 3 hν
+  have hy3NeZero : y₃ ≠ 0 := by
+    intro h0; rw [h0, mul_zero] at hPc; exact mul_ne_zero hNuCubeNeZero hcThreeNe hPc.symm
   have hy₂ : ℓ * x₂ + ν ≠ 0 := hy₂
   have hS : (x₁ / y₁ + x₂ / (ℓ * x₂ + ν) + x₃ / y₃) * c₃ = c₂ := by
     have e : (x₁ / y₁ + x₂ / (ℓ * x₂ + ν) + x₃ / y₃) * (y₁ * (ℓ * x₂ + ν) * y₃) =
         x₁ * (ℓ * x₂ + ν) * y₃ + x₂ * y₁ * y₃ + x₃ * y₁ * (ℓ * x₂ + ν) := by
-      rw [div_add_div _ _ hy₁ hy₂, div_add_div _ _ (mul_ne_zero hy₁ hy₂) hThirdAux2,
-        div_mul_cancel₀ _ (mul_ne_zero (mul_ne_zero hy₁ hy₂) hThirdAux2)]
+      rw [div_add_div _ _ hy₁ hy₂, div_add_div _ _ (mul_ne_zero hy₁ hy₂) hy3NeZero,
+        div_mul_cancel₀ _ (mul_ne_zero (mul_ne_zero hy₁ hy₂) hy3NeZero)]
       ring
-    rw [hPc, hContN] at e
-    exact mul_left_cancel₀ hNuPow2 (by linear_combination e)
-  have hMem : v (x₁ / y₁ + x₂ / (ℓ * x₂ + ν) + x₃ / y₃) ≤ r ^ 2 := by
+    rw [hPc, hCubicIdent] at e
+    exact mul_left_cancel₀ hNuCubeNeZero (by linear_combination e)
+  have hValRatioSum : v (x₁ / y₁ + x₂ / (ℓ * x₂ + ν) + x₃ / y₃) ≤ r ^ 2 := by
     have e := congrArg v hS
     rw [map_mul, hcThreeVal, mul_one] at e
     rw [e]; exact hcTwoBound3
   have hThirdBound4 : v (x₃ / y₃) ≤ r := by
     rw [show x₃ / y₃ = (x₁ / y₁ + x₂ / (ℓ * x₂ + ν) + x₃ / y₃) - x₁ / y₁ - x₂ / (ℓ * x₂ + ν) by ring]
-    exact nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (hMem.trans hSecond11) hr₁) hr₂
+    exact nonarch_sub_le2 hWitness (nonarch_sub_le2 hWitness (hValRatioSum.trans hRPow4) hr₁) hr₂
   have hw₃ : y₃⁻¹ = β - α * (x₃ / y₃) := by
-    rw [hBeta2, hAlphaBound2]; field_simp; linear_combination -hyThreeLine
+    rw [hBetaDef, hAlphaDef]; field_simp; linear_combination -hyThreeLine
   have hyThreeValGtOne : 1 < v y₃ := by
     have : v y₃⁻¹ ≤ r ^ 3 := by
       rw [hw₃]
@@ -395,9 +391,9 @@ private lemma third_intersection_parameter_bounds (hWitness : IsNonarchimedean v
       calc v α * v (x₃ / y₃) ≤ r ^ 2 * r := mul_le_mul hl hThirdBound4 (v.nonneg _) (by positivity)
         _ = r ^ 3 := by ring
     rw [map_inv₀] at this
-    have hpos : 0 < v y₃ := v.pos hThirdAux2
+    have hpos : 0 < v y₃ := v.pos hy3NeZero
     exact (inv_lt_one₀ hpos).mp (this.trans_lt (pow_lt_one₀ hr0 hr (by norm_num)))
-  refine ⟨?_, hThirdBound4, hMem⟩
+  refine ⟨?_, hThirdBound4, hValRatioSum⟩
   by_contra hle
   push Not at hle
   rw [Affine.equation_iff] at h₃
@@ -429,21 +425,20 @@ private def ReducesToInfinity (v : AbsoluteValue K ℝ) : W.toAffine.Point → P
 private lemma formalParameter_zero : formalParameter (0 : W.toAffine.Point) = 0 := rfl
 
 private lemma add_parameter_bounds (hWitness : IsNonarchimedean v) (hW : Integral v W) {r : ℝ} (hr : r < 1)
-    {P Q : W.toAffine.Point} (hP : ReducesToInfinity v P) (hQ : ReducesToInfinity v Q) (hPBound : v (formalParameter P) ≤ r)
-    (hQReal : v (formalParameter Q) ≤ r) : ReducesToInfinity v (P + Q) ∧ v (formalParameter (P + Q) -
-        formalParameter P - formalParameter Q) ≤ r ^ 2 := by
-  have hr0 : 0 ≤ r := (v.nonneg _).trans hPBound
-  have hR5 : 0 ≤ r ^ 2 := by positivity
+    {P Q : W.toAffine.Point} (hP : ReducesToInfinity v P) (hQ : ReducesToInfinity v Q) (hPParamLe : v (formalParameter P) ≤ r)
+    (hQParamLe : v (formalParameter Q) ≤ r) : ReducesToInfinity v (P + Q) ∧ v (formalParameter (P + Q) - formalParameter P - formalParameter Q) ≤ r ^ 2 := by
+  have hr0 : 0 ≤ r := (v.nonneg _).trans hPParamLe
+  have hrSqNonneg : 0 ≤ r ^ 2 := by positivity
   rcases P with _ | ⟨x₁, y₁, h₁⟩
   · rw [← Affine.Point.zero_def, zero_add, formalParameter_zero, sub_zero, sub_self, map_zero]
-    exact ⟨hQ, hR5⟩
+    exact ⟨hQ, hrSqNonneg⟩
   rcases Q with _ | ⟨x₂, y₂, h₂⟩
   · rw [← Affine.Point.zero_def, add_zero, formalParameter_zero, sub_zero, sub_self, map_zero]
-    exact ⟨hP, hR5⟩
+    exact ⟨hP, hrSqNonneg⟩
   have hx₁ : 1 < v x₁ := hP
   have hx₂ : 1 < v x₂ := hQ
-  have hr₁ : v (x₁ / y₁) ≤ r := hPBound
-  have hr₂ : v (x₂ / y₂) ≤ r := hQReal
+  have hr₁ : v (x₁ / y₁) ≤ r := hPParamLe
+  have hr₂ : v (x₂ / y₂) ≤ r := hQParamLe
   change ReducesToInfinity v _ ∧ v (formalParameter _ - x₁ / y₁ - x₂ / y₂) ≤ r ^ 2
   by_cases hxy : x₁ = x₂ ∧ y₁ = W.toAffine.negY x₂ y₂
   · rw [Affine.Point.add_of_Y_eq hxy.1 hxy.2, formalParameter_zero]
@@ -457,32 +452,32 @@ private lemma add_parameter_bounds (hWitness : IsNonarchimedean v) (hW : Integra
   obtain ⟨hy₂, -, -, -, -, -⟩ := coordinate_bounds_of_one_lt_x hWitness hW h₂.1 hx₂
   have hc := Affine.addPolynomial_slope h₁.1 h₂.1 hxy
   have h₃ := Affine.equation_negAdd h₁.1 h₂.1 hxy
-  obtain ⟨ℓ, hLinear9⟩ : ∃ ℓ, W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ := ⟨_, rfl⟩
-  rw [hLinear9] at hc h₃
+  obtain ⟨ℓ, hSlope⟩ : ∃ ℓ, W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ := ⟨_, rfl⟩
+  rw [hSlope] at hc h₃
   rw [Affine.addPolynomial_eq, neg_inj, Cubic.prod_X_sub_C_eq, Cubic.toPoly_injective] at hc
   obtain ⟨-, -, hc₂, hc₃⟩ := Cubic.mk.inj hc
   have key : y₁ - ℓ * x₁ ≠ 0 ∧ v (ℓ / (y₁ - ℓ * x₁)) ≤ r ^ 2 ∧ v (y₁ - ℓ * x₁)⁻¹ ≤ r ^ 3 ∧
       y₂ = ℓ * x₂ + (y₁ - ℓ * x₁) := by
     by_cases hx : x₁ = x₂
     · have hy : y₁ ≠ W.toAffine.negY x₂ y₂ := fun h => hxy ⟨hx, h⟩
-      have hYY := Affine.Y_eq_of_Y_ne h₁.1 h₂.1 hx hy
-      subst hx hYY
-      rw [Affine.slope_of_Y_ne rfl hy] at hLinear9
+      have hYEq := Affine.Y_eq_of_Y_ne h₁.1 h₂.1 hx hy
+      subst hx hYEq
+      rw [Affine.slope_of_Y_ne rfl hy] at hSlope
       have hℓ : ℓ * (y₁ - W.toAffine.negY x₁ y₁) =
           3 * x₁ ^ 2 + 2 * W.a₂ * x₁ + W.a₄ - W.a₁ * y₁ := by
-        rw [← hLinear9, div_mul_cancel₀ _ (sub_ne_zero.mpr hy)]
+        rw [← hSlope, div_mul_cancel₀ _ (sub_ne_zero.mpr hy)]
       obtain ⟨a, b, c⟩ := tangent_intercept_bounds hWitness hW h₁.1 hx₁ hr₁ hy hℓ
       exact ⟨a, b, c, by ring⟩
-    · rw [Affine.slope_of_X_ne hx] at hLinear9
-      have hℓ : ℓ * (x₁ - x₂) = y₁ - y₂ := by rw [← hLinear9, div_mul_cancel₀ _ (sub_ne_zero.mpr hx)]
+    · rw [Affine.slope_of_X_ne hx] at hSlope
+      have hℓ : ℓ * (x₁ - x₂) = y₁ - y₂ := by rw [← hSlope, div_mul_cancel₀ _ (sub_ne_zero.mpr hx)]
       obtain ⟨a, b, c⟩ := chord_slope_bounds hWitness hW h₁.1 h₂.1 hx₁ hx₂ hr₁ hr₂ hr hx hℓ
       exact ⟨a, b, c, by linear_combination hℓ⟩
   obtain ⟨hν, hl, hm, hKeyAux4⟩ := key
   obtain ⟨hx₃, hThirdBound4, hS⟩ := third_intersection_parameter_bounds hWitness hW hy₁ hy₂ hr₁ hr₂ hr hν hl hm hKeyAux4 rfl hc₂ hc₃ h₃
-  refine ⟨show 1 < v (W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂)) by rw [hLinear9]; exact hx₃, ?_⟩
+  refine ⟨show 1 < v (W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂)) by rw [hSlope]; exact hx₃, ?_⟩
   change v (W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) /
     W.toAffine.addY x₁ x₂ y₁ (W.toAffine.slope x₁ x₂ y₁ y₂) - x₁ / y₁ - x₂ / y₂) ≤ r ^ 2
-  rw [hLinear9, Affine.addY]
+  rw [hSlope, Affine.addY]
   have hn := parameter_neg_sum_le hWitness hW h₃ hx₃
   rw [show W.toAffine.addX x₁ x₂ ℓ / W.toAffine.negY (W.toAffine.addX x₁ x₂ ℓ)
       (W.toAffine.negAddY x₁ x₂ y₁ ℓ) - x₁ / y₁ - x₂ / y₂ =
@@ -495,8 +490,8 @@ private lemma nsmul_parameter_approx (hWitness : IsNonarchimedean v) (hW : Integ
     (h : W.toAffine.Nonsingular x y) (hx : 1 < v x) (k : ℕ) :
     ReducesToInfinity v (k • Affine.Point.some x y h) ∧
       v (formalParameter (k • Affine.Point.some x y h) - k * (x / y)) ≤ v (x / y) ^ 2 := by
-  obtain ⟨-, -, -, -, hPos12, ht⟩ := coordinate_bounds_of_one_lt_x hWitness hW h.1 hx
-  have hSq : v (x / y) ^ 2 ≤ v (x / y) := by nlinarith
+  obtain ⟨-, -, -, -, hParamBound12, ht⟩ := coordinate_bounds_of_one_lt_x hWitness hW h.1 hx
+  have hValSqLe : v (x / y) ^ 2 ≤ v (x / y) := by nlinarith
   induction k with
   | zero =>
     rw [zero_smul, formalParameter_zero, Nat.cast_zero, zero_mul, sub_zero, map_zero]
@@ -506,7 +501,7 @@ private lemma nsmul_parameter_approx (hWitness : IsNonarchimedean v) (hW : Integ
     have hk : v (formalParameter (k • Affine.Point.some x y h)) ≤ v (x / y) := by
       rw [show formalParameter (k • Affine.Point.some x y h) =
         (formalParameter (k • Affine.Point.some x y h) - k * (x / y)) + k * (x / y) by ring]
-      exact nonarch_add_le2 hWitness (ih.2.trans hSq) (mul_le_of_le_one_left2 (natCast_le_one hWitness k) le_rfl)
+      exact nonarch_add_le2 hWitness (ih.2.trans hValSqLe) (mul_le_of_le_one_left2 (natCast_le_one hWitness k) le_rfl)
     obtain ⟨hL, hb⟩ := add_parameter_bounds hWitness hW ht ih.1 (show ReducesToInfinity v (Affine.Point.some x y h) from hx) hk
       (le_refl (v (x / y)))
     refine ⟨hL, ?_⟩
@@ -522,13 +517,13 @@ private lemma nsmul_parameter_approx (hWitness : IsNonarchimedean v) (hW : Integ
 theorem torsion_x_integral_bound : NonarchimedeanTorsionXBound2 := by
   intro K _ v W m x y h hWitness h1 h2 h3 h4 h6 hm
   have hW : Integral v W := ⟨h1, h2, h3, h4, h6⟩
-  have hMapEq : v (m : K) ≤ 1 := natCast_le_one hWitness m
+  have hValMLe : v (m : K) ≤ 1 := natCast_le_one hWitness m
   have hm0 := v.nonneg (m : K)
   rw [map_mul, map_pow]
   rcases le_or_gt (v x) 1 with hx | hx
-  · have : v (m : K) ^ 2 ≤ 1 := pow_le_one₀ hm0 hMapEq
+  · have : v (m : K) ^ 2 ≤ 1 := pow_le_one₀ hm0 hValMLe
     nlinarith [v.nonneg x]
-  · obtain ⟨-, -, hsq, -, hPos12, -⟩ := coordinate_bounds_of_one_lt_x hWitness hW h.1 hx
+  · obtain ⟨-, -, hsq, -, hParamBound12, -⟩ := coordinate_bounds_of_one_lt_x hWitness hW h.1 hx
     have hb := (nsmul_parameter_approx hWitness hW h hx m).2
     rw [hm, formalParameter_zero, zero_sub, v.map_neg, map_mul] at hb
     have hmt : v (m : K) ≤ v (x / y) := by

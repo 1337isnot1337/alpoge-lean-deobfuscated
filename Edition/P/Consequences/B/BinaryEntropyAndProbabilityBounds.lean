@@ -100,16 +100,16 @@ theorem entropyGauge_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤
   · exact (entropyGauge_le_one hx).trans (by simp [tailWeight])
   · have hx1 : x < 1 := hxy.trans_lt hy1
     set t := (1 - y) / (1 - x) with ht
-    have hPos12 : 0 ≤ t := div_nonneg (by linarith) (by linarith)
-    have htLower : 0 ≤ 1 - t := by
+    have hTNonneg : 0 ≤ t := div_nonneg (by linarith) (by linarith)
+    have hOneSubT : 0 ≤ 1 - t := by
       rw [ht, sub_nonneg, div_le_one (by linarith)]; linarith
-    have hNonzero : (1 : ℝ) - x ≠ 0 := (by linarith : (0 : ℝ) < 1 - x).ne'
-    have hComposite : t * x + (1 - t) * 1 = y := by
+    have hOneSubXNe : (1 : ℝ) - x ≠ 0 := (by linarith : (0 : ℝ) < 1 - x).ne'
+    have hConvexComb : t * x + (1 - t) * 1 = y := by
       rw [ht]; field_simp; ring
-    have := concaveOn_entropyGauge.2 (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr zero_le_one) hPos12 htLower
+    have := concaveOn_entropyGauge.2 (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr zero_le_one) hTNonneg hOneSubT
       (by ring)
     simp only [smul_eq_mul] at this
-    rw [hComposite] at this
+    rw [hConvexComb] at this
     have h1 : tailWeight 1 = 1 := by simp [tailWeight]
     rw [h1] at this
     have := entropyGauge_le_one hx
@@ -121,22 +121,22 @@ theorem binEntropy_le_entropyGauge {p : ℝ} (h1 : p ≤ 1) : binEntropy p ≤ t
 
 theorem binEntropy_le_gauge_disagreement {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     binEntropy p ≤ tailWeight (2 * p * (1 - p)) := by
-  have hqLower : 2 * p * (1 - p) ≤ 1 := by nlinarith [sq_nonneg (2 * p - 1)]
+  have hTwoPBound : 2 * p * (1 - p) ≤ 1 := by nlinarith [sq_nonneg (2 * p - 1)]
   rcases le_total p (1 / 2) with hp | hp
   · exact (binEntropy_le_entropyGauge h1).trans
-      (entropyGauge_mono h0 (by nlinarith) hqLower)
+      (entropyGauge_mono h0 (by nlinarith) hTwoPBound)
   · rw [← binEntropy_one_sub]
     exact (binEntropy_le_entropyGauge (by linarith)).trans
-      (entropyGauge_mono (by linarith) (by nlinarith) hqLower)
+      (entropyGauge_mono (by linarith) (by nlinarith) hTwoPBound)
 
 theorem half_entropyGauge_le_binEntropy {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1 / 2) :
     tailWeight p / 2 ≤ binEntropy p := by
   rcases eq_or_lt_of_le h0 with rfl | hp
   · simp [tailWeight]
-  have hLamBound2 : Real.log (1 - p) ≤ -p := by linarith [Real.log_le_sub_one_of_pos (x := 1 - p) (by linarith)]
-  have hLogTwo3 : Real.log p ≤ 0 := Real.log_nonpos h0 (by linarith)
-  have h3 : (1 - p) * Real.log (1 - p) ≤ (1 - p) * -p := mul_le_mul_of_nonneg_left hLamBound2 (by linarith)
-  have h4 : p * Real.log p ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h0 hLogTwo3
+  have hLogOneSub : Real.log (1 - p) ≤ -p := by linarith [Real.log_le_sub_one_of_pos (x := 1 - p) (by linarith)]
+  have hLogNonpos : Real.log p ≤ 0 := Real.log_nonpos h0 (by linarith)
+  have h3 : (1 - p) * Real.log (1 - p) ≤ (1 - p) * -p := mul_le_mul_of_nonneg_left hLogOneSub (by linarith)
+  have h4 : p * Real.log p ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h0 hLogNonpos
   rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]
   simp only [tailWeight, negMulLog]
   nlinarith

@@ -61,12 +61,12 @@ theorem exists_sum_frobenius_pow_ne_zero [CharP K p] {μ : Type} [Fintype μ] [D
     (hY : Y.det ≠ 0) {c : μ → K} (hc : c ≠ 0) : ∃ b, ∑ j, c j * Y b j ^ p ^ m ≠ 0 := by
   have : ExpChar K p := ExpChar.prime (Fact.out)
   set frobY := (iterateFrobenius K p m).mapMatrix Y
-  have hDetAux4 : frobY.det ≠ 0 := by
+  have hDetNe : frobY.det ≠ 0 := by
     rw [← RingHom.map_det, iterateFrobenius_def]
     exact pow_ne_zero _ hY
   by_contra imported_bound_spec
   push Not at imported_bound_spec
-  refine hDetAux4 (Matrix.exists_mulVec_eq_zero_iff.1 ⟨c, hc, funext fun b => ?_⟩)
+  refine hDetNe (Matrix.exists_mulVec_eq_zero_iff.1 ⟨c, hc, funext fun b => ?_⟩)
   rw [Matrix.mulVec, dotProduct, Pi.zero_apply, ← imported_bound_spec b]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [mul_comm]
@@ -76,8 +76,8 @@ end NonvanishingProductSelection
 
 open NonvanishingProductSelection in
 theorem nonvanishing_product_selection_holds : NonvanishingProductSelection := by
-  intro p _ K α β σ μ _ _ _ _ n d κ a' E den mon h G x hn hMon hsurj hh hx
-  have hFrob : ∀ f, ev K _ x (wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => n) K f) =
+  intro p _ K α β σ μ _ _ _ _ n d κ a' E den mon h G x hn hInj hsurj hh hx
+  have hEvalEq : ∀ f, ev K _ x (wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => n) K f) =
       aeval (fun l => (x l).coeff 0 ^ p ^ (n - 1)) f := ev_frobeniusLift4 hn x
   have hx' : ∀ i, (x (.inr (.inl 1), i)).coeff 0 ≠ 0 ∧ (eval (fun l => x (.inl (.inl l), i)) (den i)).coeff 0 ≠ 0 ∧
       (x (.inr (.inl 3), i)).coeff 0 ≠ 0 ∧
@@ -90,12 +90,12 @@ theorem nonvanishing_product_selection_holds : NonvanishingProductSelection := b
     convert hi.2 using 2
     ext b j
     rfl
-  have hAction4 : ∀ i, ∃ b, ∑ j, (h i).coeff (mon j) * (x (.inr (.inr (.inr (b, j, true))), i)).coeff 0 ^ p ^ (n - 1) ≠ 0 :=
+  have hCoeffNe : ∀ i, ∃ b, ∑ j, (h i).coeff (mon j) * (x (.inr (.inr (.inr (b, j, true))), i)).coeff 0 ^ p ^ (n - 1) ≠ 0 :=
     fun i => exists_sum_frobenius_pow_ne_zero (n - 1) _ (hx' i).2.2.2 (coeff_vector_ne_zero_of_homogeneous_ne_zero hsurj (hh i).1 (hh i).2)
-  choose b hb using hAction4
+  choose b hb using hCoeffNe
   refine ⟨b, ?_⟩
   simp only [vanishingTargetProduct, denominatorProductPower, auxVariableFrobenius, copyDenominatorFrobenius, formCoeffCombination, map_mul, map_prod, map_pow, map_sum, map_smul,
-    hFrob, aeval_X, smul_eq_mul, ev_eval_witt_coeff_zero hn x]
+    hEvalEq, aeval_X, smul_eq_mul, ev_eval_witt_coeff_zero hn x]
   refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ (mul_ne_zero ?_ ?_))
     (Finset.prod_ne_zero_iff.2 fun i _ => mul_ne_zero (pow_ne_zero _ (hb i))
       (Finset.prod_ne_zero_iff.2 fun i' _ => pow_ne_zero _ (pow_ne_zero _ (hx' i').2.2.1)))

@@ -71,7 +71,7 @@ def ExistsLevelDownwardClosedSubfield : Prop := ∀ (γ : ℕ → ℂ) (τ : ℂ
 
 structure SearchDefinability : Prop where
   proj : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ) x => Proj a.1 a.2 x
-  restrictSelectorSlots : IsDiophantineRel fun (r : ℕ) x => HasNonzeroEvenAndOddCoordinates r x
+  recursive : IsDiophantineRel fun (r : ℕ) x => HasNonzeroEvenAndOddCoordinates r x
   pos : IsDiophantineRel fun (a : ℕ × ℕ × ℕ × ℕ) x => HasBoundedScaledRatios a.1 x a.2.1 a.2.2.1 a.2.2.2
   neg : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) z => ∃ x, Proj a.1 a.2.1 x ∧ HasNonzeroEvenAndOddCoordinates a.2.1 x ∧
     oddIntegralityCertificate a.2.1 x a.2.2.1 a.2.2.2 (fun i => z (i + 1)) (z 0)

@@ -28,7 +28,7 @@ theorem polynomial_map_zero_of_map {P : V → V} {d : ℕ} (hP : polyRepresentab
 theorem polynomial_map_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : polyRepresentable c P d) :
     ∀ t m : ℕ, m < 2 ^ t → polyRepresentable c (fun v => m • P v) ((lawDegree law + 2) ^ (4 * t + 1) * d) := by
   set E := lawDegree law + 2
-  have hEBound : 0 < E := by omega
+  have hEPos : 0 < E := by omega
   intro t
   induction t with
   | zero =>
@@ -38,36 +38,36 @@ theorem polynomial_map_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : polyRep
   | succ t ih =>
     intro m hm
     set A := E ^ (4 * t + 1) * d with hA
-    have hdBound : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
-    have hEA : E * d ≤ A :=
-      Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEBound (show 1 ≤ 4 * t + 1 by omega))
-    have hAE : A ≤ E * A := Nat.le_mul_of_pos_left A hEBound
-    have hPowBound8 : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
+    have hdLeA : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
+    have hEdLe : E * d ≤ A :=
+      Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEPos (show 1 ≤ 4 * t + 1 by omega))
+    have hALe : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos
+    have hPowEq : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
       rw [hA, show 4 * (t + 1) + 1 = 4 + (4 * t + 1) by ring, pow_add, mul_assoc]
     obtain ⟨k, hm'⟩ := Nat.even_or_odd' m
     have hk : k < 2 ^ t := by rcases hm' with rfl | rfl <;> (rw [pow_succ] at hm; omega)
     have hK := ih k hk
-    have hDataZ := (polynomial_map_zero_of_map hP).mono hEA
-    have hneg : polyRepresentable c (fun v => -(k • P v)) (E * A) := by simpa using polynomial_map_sub hDataZ hK
+    have hMono := (polynomial_map_zero_of_map hP).mono hEdLe
+    have hneg : polyRepresentable c (fun v => -(k • P v)) (E * A) := by simpa using polynomial_map_sub hMono hK
     have heven : polyRepresentable c (fun v => (2 * k) • P v) (E * (E * A)) := by
-      have h := polynomial_map_sub (hK.mono hAE) hneg
+      have h := polynomial_map_sub (hK.mono hALe) hneg
       have hf : (fun v => (2 * k) • P v) = fun v => k • P v - -(k • P v) := by
         funext v; rw [sub_neg_eq_add, two_mul, add_nsmul]
       rw [hf]; exact h
-    have hTwentyFour : E * (E * A) ≤ E ^ 4 * A := by
+    have hE2Le : E * (E * A) ≤ E ^ 4 * A := by
       calc E * (E * A) = E ^ 2 * A := by ring
-        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEBound (by norm_num))
+        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos (by norm_num))
     rcases hm' with rfl | rfl
-    · rw [hPowBound8]; exact heven.mono hTwentyFour
-    · have hNegBound2 : polyRepresentable c (fun v => -P v) (E * A) := by
-        simpa using polynomial_map_sub hDataZ (hP.mono hdBound)
-      have h := polynomial_map_sub heven (hNegBound2.mono (Nat.le_mul_of_pos_left _ hEBound))
+    · rw [hPowEq]; exact heven.mono hE2Le
+    · have hNegRep : polyRepresentable c (fun v => -P v) (E * A) := by
+        simpa using polynomial_map_sub hMono (hP.mono hdLeA)
+      have h := polynomial_map_sub heven (hNegRep.mono (Nat.le_mul_of_pos_left _ hEPos))
       have hf : (fun v => (2 * k + 1) • P v) = fun v => (2 * k) • P v - -P v := by
         funext v; rw [sub_neg_eq_add, add_nsmul, one_nsmul]
-      rw [hf, hPowBound8]
+      rw [hf, hPowEq]
       refine h.mono ?_
       calc E * (E * (E * A)) = E ^ 3 * A := by ring
-        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEBound (by norm_num))
+        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos (by norm_num))
 
 theorem polynomial_map_nsmul_id {m : ℕ} (hm : m ≠ 0) :
     polyRepresentable c (fun v : V => m • v) ((lawDegree law + 2) ^ 5 * m ^ (4 * (lawDegree law + 2))) := by
@@ -78,27 +78,26 @@ theorem polynomial_map_nsmul_id {m : ℕ} (hm : m ≠ 0) :
   have hE : E ^ 4 ≤ 2 ^ (4 * E) := by
     rw [pow_mul']
     exact Nat.pow_le_pow_left (Nat.lt_two_pow_self).le 4
-  have hlog : (E ^ 4) ^ Nat.log 2 m ≤ m ^ (4 * E) := by
+  have hPowLe : (E ^ 4) ^ Nat.log 2 m ≤ m ^ (4 * E) := by
     calc (E ^ 4) ^ Nat.log 2 m ≤ (2 ^ (4 * E)) ^ Nat.log 2 m := Nat.pow_le_pow_left hE _
       _ = (2 ^ Nat.log 2 m) ^ (4 * E) := by rw [← pow_mul, ← pow_mul, mul_comm]
       _ ≤ m ^ (4 * E) := Nat.pow_le_pow_left (Nat.pow_log_le_self 2 hm) _
   calc E ^ (4 * (Nat.log 2 m + 1) + 1) * 1 = E ^ 5 * (E ^ 4) ^ Nat.log 2 m := by
         rw [show 4 * (Nat.log 2 m + 1) + 1 = 5 + 4 * Nat.log 2 m by ring, pow_add, pow_mul, mul_one]
-    _ ≤ E ^ 5 * m ^ (4 * E) := Nat.mul_le_mul_left _ hlog
+    _ ≤ E ^ 5 * m ^ (4 * E) := Nat.mul_le_mul_left _ hPowLe
 
 theorem finite_ncard_le_of_finset_card_le {X : Type} {s : Set X} {B : ℕ}
     (h : ∀ Θ : Finset X, (Θ : Set X) ⊆ s → Θ.card ≤ B) : s.Finite ∧ s.ncard ≤ B := by
   have hfin : s.Finite := by
     by_contra hinf
-    obtain ⟨t, htSpec, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (B + 1)
-    have := h t htSpec
+    obtain ⟨t, htSub, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (B + 1)
+    have := h t htSub
     omega
   refine ⟨hfin, ?_⟩
   rw [Set.ncard_eq_toFinset_card s hfin]
   exact h _ (by simp)
 
-theorem divisible_subgroup_torsion_card_bound (c : ProjectiveGroupCoords law V) (hIndexWeightEq :
-    rationalSubfieldDegreeBound) (W : AddSubgroup V)
+theorem divisible_subgroup_torsion_card_bound (c : ProjectiveGroupCoords law V) (hIndexWeightEq : rationalSubfieldDegreeBound) (W : AddSubgroup V)
     (hW : ∀ m : ℕ, m ≠ 0 → ∀ w ∈ W, ∃ w' ∈ W, m • w' = w) :
     ∃ C : ℕ, ∀ m : ℕ, m ≠ 0 → {w : W | m • w = 0}.Finite ∧
       {w : W | m • w = 0}.ncard ≤ C * m ^ (4 * (lawDegree law + 2) * (r + 1)) := by
@@ -108,15 +107,15 @@ theorem divisible_subgroup_torsion_card_bound (c : ProjectiveGroupCoords law V) 
   let α : V →+ V := AddMonoidHom.mk' (fun v => m • v) fun a b => smul_add m a b
   have hα : polyRepresentable c α (E ^ 5 * m ^ (4 * E)) := polynomial_map_nsmul_id hm
   have hD : 0 < E ^ 5 * m ^ (4 * E) := by positivity
-  have hCompat : α '' (W : Set V) = W := by
+  have hImageEq : α '' (W : Set V) = W := by
     ext v
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact W.nsmul_mem hw m
-    · intro hWitness
-      obtain ⟨w', hw', hmw⟩ := hW m hm v hWitness
+    · intro hvMem
+      obtain ⟨w', hw', hmw⟩ := hW m hm v hvMem
       exact ⟨w', hw', hmw⟩
-  have hdim : dim c (W : Set V) ≤ dim c (α '' (W : Set V)) := by rw [hCompat]
+  have hdim : dim c (W : Set V) ≤ dim c (α '' (W : Set V)) := by rw [hImageEq]
   have hcard := hC₁ _ α hD hα hdim (Θ.map (Function.Embedding.subtype _))
     (fun t ht => by
       obtain ⟨w, hw, rfl⟩ := Finset.mem_map.1 ht

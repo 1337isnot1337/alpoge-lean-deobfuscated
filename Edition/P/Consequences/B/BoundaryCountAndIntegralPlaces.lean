@@ -17,10 +17,10 @@ open NumberField
 variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
 theorem exists_integral_outside_boundary (ω : importedLogForms ρ) {F : Type} [Field F] [NumberField F] (z : Fin (r + 1) → F)
-    {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hzEq : z o ≠ 0) :
+    {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hzoNeZero : z o ≠ 0) :
     ∃ V : Finset (FinitePlace F), ∑ u ∈ V, Real.log (Ideal.absNorm u.maximalIdeal.asIdeal) ≤ ω.boundaryCount2 z ∧
       ∀ u ∉ V, IntegralAtFinitePlace ω.Λ u fun l => z l / z o := by
-  obtain ⟨T, hT, hs⟩ := CosetListReduction.exists_bad_places_boundary_count_bound ω z ho hzEq 1 one_pos
+  obtain ⟨T, hT, hs⟩ := CosetListReduction.exists_bad_places_boundary_count_bound ω z ho hzoNeZero 1 one_pos
   refine ⟨T, ?_, fun u hu => (hT u hu).2⟩
   simpa using hs
 

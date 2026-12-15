@@ -131,15 +131,15 @@ theorem choose_mul_factorial_le_factorial {n p : ℕ} (hp : p ≤ n) : n.choose 
         Nat.le_mul_of_pos_right _ (Nat.factorial_pos _)
     _ = n.factorial := h
 
-theorem factorial_exponent_sum_le_product (n d C₃ cExp : ℕ) (hn : 1 ≤ n) :
-    ((n : ℝ) + 1) + n.factorial + n * cExp + C₃ + n * ((d : ℝ) + 1) * (n.factorial + n) ≤
-      ((C₃ : ℝ) + cExp + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) * ((n.factorial : ℝ) + 1) := by
+theorem factorial_exponent_sum_le_product (n d C₃ constSeven : ℕ) (hn : 1 ≤ n) :
+    ((n : ℝ) + 1) + n.factorial + n * constSeven + C₃ + n * ((d : ℝ) + 1) * (n.factorial + n) ≤
+      ((C₃ : ℝ) + constSeven + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) * ((n.factorial : ℝ) + 1) := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hc : (1 : ℝ) ≤ (C₃ : ℝ) + cExp + 1 := by have := (Nat.cast_nonneg C₃ : (0 : ℝ) ≤ _); have := (Nat.cast_nonneg cExp : (0 : ℝ) ≤ _); linarith
+  have hc : (1 : ℝ) ≤ (C₃ : ℝ) + constSeven + 1 := by have := (Nat.cast_nonneg C₃ : (0 : ℝ) ≤ _); have := (Nat.cast_nonneg constSeven : (0 : ℝ) ≤ _); linarith
   have hb : (1 : ℝ) ≤ (d : ℝ) + 1 := by have := (Nat.cast_nonneg d : (0 : ℝ) ≤ _); linarith
   have hNonneg20 : (0 : ℝ) ≤ n.factorial := Nat.cast_nonneg _
   have hf : (1 : ℝ) ≤ (n.factorial : ℝ) + 1 := by linarith
-  set cc : ℝ := (C₃ : ℝ) + cExp + 1
+  set cc : ℝ := (C₃ : ℝ) + constSeven + 1
   set dPlusOne : ℝ := (d : ℝ) + 1
   set factPlusOne : ℝ := (n.factorial : ℝ) + 1
   set Q := cc * dPlusOne * factPlusOne

@@ -48,11 +48,11 @@ theorem den_dvd_slice_support_gap {f : BinaryPolynomial2} {lam μ : ℚ} {P : �
   have hdvd : lam.den ∣ s * P + b * lam.den := ⟨a, by rw [hq', mul_comm]⟩
   exact hcop.dvd_of_dvd_mul_right ((Nat.dvd_add_left (dvd_mul_left _ _)).mp hdvd)
 
-theorem exists_pow_mul_expand_of_support {E : ℚ[X]} {q t : ℕ} (hq : 0 < q) (hLow4 : ∀ d < t, E.coeff d = 0)
-    (homogeneous_eq_span_variable_pow : ∀ j, E.coeff (j + t) ≠ 0 → q ∣ j) : ∃ G : ℚ[X], E = X ^ t * expand ℚ q G := by
-  obtain ⟨E₁, hWithin⟩ : X ^ t ∣ E := Polynomial.X_pow_dvd_iff.mpr hLow4
+theorem exists_pow_mul_expand_of_support {E : ℚ[X]} {q t : ℕ} (hq : 0 < q) (hCoeffZero54 : ∀ d < t, E.coeff d = 0)
+    (hDvdOfNe : ∀ j, E.coeff (j + t) ≠ 0 → q ∣ j) : ∃ G : ℚ[X], E = X ^ t * expand ℚ q G := by
+  obtain ⟨E₁, hE2⟩ : X ^ t ∣ E := Polynomial.X_pow_dvd_iff.mpr hCoeffZero54
   refine ⟨contract q E₁, ?_⟩
-  rw [hWithin]
+  rw [hE2]
   congr 1
   ext n
   rw [coeff_expand hq, coeff_contract hq.ne']
@@ -60,8 +60,8 @@ theorem exists_pow_mul_expand_of_support {E : ℚ[X]} {q t : ℕ} (hq : 0 < q) (
   · rw [Nat.div_mul_cancel h]
   · by_contra hNonzero
     apply h
-    apply homogeneous_eq_span_variable_pow
-    rw [hWithin, coeff_X_pow_mul]
+    apply hDvdOfNe
+    rw [hE2, coeff_X_pow_mul]
     exact hNonzero
 
 theorem root_multiplicity_pow_sub_const_le_one {a : ℝ} (ha : a ≠ 0) {q : ℕ} (hq : 0 < q) :
@@ -84,12 +84,12 @@ theorem root_multiplicity_expand_le {H : ℝ[X]} (hH : H ≠ 0) {a : ℝ} (ha : 
     (hq : 0 < q) : (expand ℝ q H).rootMultiplicity a ≤ H.rootMultiplicity (a ^ q) := by
   have hH₁ := eval_divByMonic_pow_rootMultiplicity_ne_zero (a ^ q) hH
   have hfac := pow_mul_divByMonic_rootMultiplicity_eq H (a ^ q)
-  have hExp : expand ℝ q H = (X ^ q - C (a ^ q)) ^ H.rootMultiplicity (a ^ q) *
+  have hIdentity17 : expand ℝ q H = (X ^ q - C (a ^ q)) ^ H.rootMultiplicity (a ^ q) *
       expand ℝ q (H /ₘ (X - C (a ^ q)) ^ H.rootMultiplicity (a ^ q)) := by
     conv_lhs => rw [← hfac]
     rw [map_mul, map_pow, map_sub, expand_X, expand_C]
   have hNonzero : expand ℝ q H ≠ 0 := (expand_ne_zero hq).mpr hH
-  rw [hExp] at hNonzero ⊢
+  rw [hIdentity17] at hNonzero ⊢
   rw [rootMultiplicity_mul hNonzero, rootMultiplicity_eq_zero (p := expand ℝ q _), add_zero]
   · exact root_multiplicity_pow_le (X_pow_sub_C_ne_zero hq _) (root_multiplicity_pow_sub_const_le_one ha hq) _
   · simpa [IsRoot] using hH₁
@@ -99,11 +99,11 @@ theorem minpoly_pow_dvd_of_root_multiplicity {b : ℝ} (hb : IsIntegral ℚ b) :
       minpoly ℚ b ^ k ∣ G
   | 0, _, _, _ => by simp
   | k + 1, G, hG, hk => by
-    have hGAux2 : G.map (algebraMap ℚ ℝ) ≠ 0 :=
+    have hGMapNe : G.map (algebraMap ℚ ℝ) ≠ 0 :=
       (Polynomial.map_ne_zero_iff (algebraMap ℚ ℝ).injective).mpr hG
     have hRoot5 : aeval b G = 0 := by
       have h0 : 0 < (G.map (algebraMap ℚ ℝ)).rootMultiplicity b := by omega
-      rw [rootMultiplicity_pos hGAux2] at h0
+      rw [rootMultiplicity_pos hGMapNe] at h0
       rwa [aeval_def, eval₂_eq_eval_map]
     obtain ⟨G₁, rfl⟩ := minpoly.dvd ℚ b hRoot5
     have hG₁ : G₁ ≠ 0 := right_ne_zero_of_mul hG
@@ -114,45 +114,45 @@ theorem minpoly_pow_dvd_of_root_multiplicity {b : ℝ} (hb : IsIntegral ℚ b) :
     rw [pow_succ']
     exact mul_dvd_mul_left _ (minpoly_pow_dvd_of_root_multiplicity hb k G₁ hG₁ (by omega))
 
-theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ M₂ : ℕ} (hLamNonneg : 0 < lam) (hOneLeLam : lam ≤ 1)
+theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ M₂ : ℕ} (hLamPos23 : 0 < lam) (hLamLeOne2 : lam ≤ 1)
     (hP : lam * q = P) (hq : 0 < q) (hcop : Nat.Coprime q P) (hk : 1 ≤ k) (hd : 1 ≤ d)
-    (hDistLe5 : P = 1 → 2 ≤ d)
-    (projHeight_factorial : k * d ≤ D) (h₁ : (t : ℚ) * lam + M₁ = μ) (h₂ : ((t + D * q : ℕ) : ℚ) * lam + M₂ = μ) :
+    (hDegTwoOfOne : P = 1 → 2 ≤ d)
+    (hMulLeDeg : k * d ≤ D) (h₁ : (t : ℚ) * lam + M₁ = μ) (h₂ : ((t + D * q : ℕ) : ℚ) * lam + M₂ = μ) :
     lam + k * (1 + lam) < μ ∨ (lam = 2 / 3 ∧ μ = 4 ∧ k = 2) ∨
       (lam = 1 ∧ μ = 2 * k + 1 ∧ (d = 2 ∨ d = 3)) ∨ (lam = 1 ∧ μ = 2 * k ∧ 2 ≤ k ∧ d = 2) ∨
       (μ = 2 ∧ k = 1 ∧ t = 0) := by
   have hM : ((M₁ : ℕ) : ℚ) = ((D * P + M₂ : ℕ) : ℚ) := by
     push_cast at h₂ ⊢
     linear_combination (h₁ - h₂) + (D : ℚ) * hP
-  have hMAux6 : M₁ = D * P + M₂ := by exact_mod_cast hM
-  have hNatDegEq : P * k * d ≤ M₁ := by
-    have : k * d * P ≤ D * P := Nat.mul_le_mul_right _ projHeight_factorial
-    rw [hMAux6]
+  have hMEq : M₁ = D * P + M₂ := by exact_mod_cast hM
+  have hPkdLe : P * k * d ≤ M₁ := by
+    have : k * d * P ≤ D * P := Nat.mul_le_mul_right _ hMulLeDeg
+    rw [hMEq]
     calc P * k * d = k * d * P := by ring
       _ ≤ D * P + M₂ := by omega
-  have hqLeQ : (0 : ℚ) < q := by exact_mod_cast hq
+  have hqPos : (0 : ℚ) < q := by exact_mod_cast hq
   have hP1 : 1 ≤ P := by
     have : (0 : ℚ) < P := by rw [← hP]; positivity
     have : 0 < P := by exact_mod_cast this
     omega
-  have hPrimeBound : P ≤ q := by
+  have hPLeQ : P ≤ q := by
     have : (P : ℚ) ≤ q := by rw [← hP]; nlinarith
     exact_mod_cast this
-  have hBase4 : lam = 1 → P = 1 ∧ q = 1 := by
+  have hLamOne : lam = 1 → P = 1 ∧ q = 1 := by
     intro h
     rw [h, one_mul] at hP
-    have hqAux2 : q = P := by exact_mod_cast hP
-    rw [hqAux2] at hcop ⊢
+    have hqEqP : q = P := by exact_mod_cast hP
+    rw [hqEqP] at hcop ⊢
     have h1 : P = 1 := by simpa [Nat.Coprime] using hcop
     exact ⟨h1, h1⟩
   have hTwoLePd : 2 ≤ P * d := by
     rcases Nat.lt_or_ge P 2 with h | h
     · have hPOne : P = 1 := by omega
-      have := hDistLe5 hPOne
+      have := hDegTwoOfOne hPOne
       rw [hPOne]
       omega
     · nlinarith
-  have hQAux4 : (1 : ℚ) ≤ k := by exact_mod_cast hk
+  have hOneLeK : (1 : ℚ) ≤ k := by exact_mod_cast hk
   rcases Nat.eq_zero_or_pos t with ht | ht
   · subst ht
     have hμ : μ = M₁ := by rw [← h₁]; push_cast; ring
@@ -162,16 +162,16 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
       push_cast at this
       rw [hμ]
       nlinarith
-    · rcases hOneLeLam.lt_or_eq with hlt | heq
+    · rcases hLamLeOne2.lt_or_eq with hlt | heq
       · left
         have : ((M₁ : ℕ) : ℚ) = ((2 * k + 1 : ℕ) : ℚ) := by rw [h]
         push_cast at this
         rw [hμ, this]
         nlinarith
-      · obtain ⟨hP', -⟩ := hBase4 heq
-        have hd' := hDistLe5 hP'
-        rw [hP', one_mul] at hNatDegEq
-        have hCubeLe2 : d ≤ 3 := by
+      · obtain ⟨hP', -⟩ := hLamOne heq
+        have hd' := hDegTwoOfOne hP'
+        rw [hP', one_mul] at hPkdLe
+        have hdLeThree : d ≤ 3 := by
           by_contra h4
           have : k * 4 ≤ k * d := Nat.mul_le_mul_left _ (by omega)
           omega
@@ -183,7 +183,7 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
     · have hPdLeTwo : P * d ≤ 2 := by
         have : P * d * k ≤ 2 * k := by
           calc P * d * k = P * k * d := by ring
-            _ ≤ 2 * k := hNatDegEq.trans h
+            _ ≤ 2 * k := hPkdLe.trans h
         exact Nat.le_of_mul_le_mul_right this hk
       have hPdEqTwo : P * d = 2 := by omega
       have hM2 : M₁ = 2 * k := by
@@ -191,14 +191,14 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
           calc P * k * d = P * d * k := by ring
             _ = 2 * k := by rw [hPdEqTwo]
         omega
-      have hMuUpper : μ = 2 * k := by rw [hμ, hM2]; push_cast; ring
-      rcases Nat.lt_or_ge k 2 with hkBound6 | hkBound6
-      · have hkBound5 : k = 1 := by omega
+      have hMuEq : μ = 2 * k := by rw [hμ, hM2]; push_cast; ring
+      rcases Nat.lt_or_ge k 2 with hk2 | hk2
+      · have hkOne : k = 1 := by omega
         right; right; right; right
-        refine ⟨?_, hkBound5, rfl⟩
-        rw [hMuUpper, hkBound5]
+        refine ⟨?_, hkOne, rfl⟩
+        rw [hMuEq, hkOne]
         norm_num
-      · have hTwoLeKCast : (2 : ℚ) ≤ k := by exact_mod_cast hkBound6
+      · have hTwoLeKCast : (2 : ℚ) ≤ k := by exact_mod_cast hk2
         have hcases : (P = 1 ∧ d = 2) ∨   (P = 2 ∧ d = 1) := by
           rcases Nat.lt_or_ge P 2 with    h | h
           · left
@@ -206,32 +206,32 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
             rw [hP'] at hPdEqTwo
             omega
           · right
-            have hBasicBound : d ≤ 1 := by nlinarith
-            have hdNonneg : d ≠ 0 := by rintro rfl; simp at hPdEqTwo
-            have hDegreeLe : d = 1 := by omega
-            rw [hDegreeLe] at hPdEqTwo
+            have hDegBound53 : d ≤ 1 := by nlinarith
+            have hDNeZero : d ≠ 0 := by rintro rfl; simp at hPdEqTwo
+            have hDEqOne : d = 1 := by omega
+            rw [hDEqOne] at hPdEqTwo
             omega
         rcases hcases with ⟨hP', hd'⟩ |   ⟨hP', hd'⟩
-        · rcases hOneLeLam.lt_or_eq with hlt | heq
+        · rcases hLamLeOne2.lt_or_eq with hlt | heq
           · left
-            have hTwoLe7 : 2 ≤ q := by
+            have hQGeTwo : 2 ≤ q := by
               by_contra h2
-              have hqLower : q = 1 := by omega
-              rw [hqLower, hP'] at hP
+              have hQEqOne : q = 1 := by omega
+              rw [hQEqOne, hP'] at hP
               push_cast at hP
               linarith
-            have hQBoundCast : (2 : ℚ) ≤ q := by exact_mod_cast hTwoLe7
+            have hTwoLeQ : (2 : ℚ) ≤ q := by exact_mod_cast hQGeTwo
             rw [hP'] at hP
             push_cast at hP
-            have hExp : (lam + k * (1 + lam)) * q = 1 + k * q + k := by
+            have hIdentity17 : (lam + k * (1 + lam)) * q = 1 + k * q + k := by
               linear_combination (1 + (k  : ℚ)) * hP
-            refine lt_of_mul_lt_mul_right ?_ hqLeQ.le
-            rw [hExp, hMuUpper]
+            refine lt_of_mul_lt_mul_right ?_ hqPos.le
+            rw [hIdentity17, hMuEq]
             nlinarith
           · right; right; right; left
-            exact ⟨heq, hMuUpper, hkBound6, hd'⟩
+            exact ⟨heq, hMuEq, hk2, hd'⟩
         · have hq3 : 3 ≤ q := by
-            have hTwoLe7 : q ≠ 2 := by
+            have hQGeTwo : q ≠ 2 := by
               rintro rfl
               rw [hP'] at hcop
               norm_num at hcop
@@ -239,47 +239,47 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
           rw [hP'] at hP
           push_cast at hP
           by_cases hc : q = 3 ∧ k = 2
-          · obtain ⟨hCurve4, hTwoPow2⟩ := hc
+          · obtain ⟨hCLeft, hCRight⟩ := hc
             right; left
-            refine ⟨?_, ?_, hTwoPow2⟩
-            · rw [hCurve4] at hP
+            refine ⟨?_, ?_, hCRight⟩
+            · rw [hCLeft] at hP
               push_cast at hP
               linarith
-            · rw [hMuUpper, hTwoPow2]
+            · rw [hMuEq, hCRight]
               norm_num
           · left
-            have hkEq : 2 * k + 3 ≤ k * q := by
+            have hTwoKAddThreeLeKQ : 2 * k + 3 ≤ k * q := by
               rcases (show q = 3 ∨ 4 ≤    q by omega) with h3 | h4
               · have : k ≠ 2 := fun hk'   => hc ⟨h3, hk'⟩
                 rw [h3]
                 omega
               · nlinarith
-            have hKQCast : ((2 * k + 3 : ℕ) : ℚ) ≤ ((k * q : ℕ) : ℚ) := by exact_mod_cast hkEq
+            have hKQCast : ((2 * k + 3 : ℕ) : ℚ) ≤ ((k * q : ℕ) : ℚ) := by exact_mod_cast hTwoKAddThreeLeKQ
             push_cast at hKQCast
-            have hExp : (lam + k * (1 + lam)) * q = 2 + k * q + 2 * k := by
+            have hIdentity17 : (lam + k * (1 + lam)) * q = 2 + k * q + 2 * k := by
               linear_combination (1 + (k  : ℚ)) * hP
-            refine lt_of_mul_lt_mul_right ?_ hqLeQ.le
-            rw [hExp, hMuUpper]
+            refine lt_of_mul_lt_mul_right ?_ hqPos.le
+            rw [hIdentity17, hMuEq]
             nlinarith
-  · have hLocalAux4 : (1 : ℚ) ≤ t := by exact_mod_cast ht
+  · have hOneLeT : (1 : ℚ) ≤ t := by exact_mod_cast ht
     have hμ : lam + M₁ ≤ μ := by rw   [← h₁]; nlinarith
-    rcases hOneLeLam.lt_or_eq with hlt  | heq
+    rcases hLamLeOne2.lt_or_eq with hlt  | heq
     · left
-      have hTwoK : 2 * k ≤ M₁ := by
+      have hTwoKLeM : 2 * k ≤ M₁ := by
         have : 2 * k ≤ P * k * d :=   by
           calc 2 * k ≤ P * d * k :=   Nat.mul_le_mul_right _ hTwoLePd
             _ = P * k * d := by ring
         omega
-      have : ((2 * k : ℕ) : ℚ) ≤ M₁   := by exact_mod_cast hTwoK
+      have : ((2 * k : ℕ) : ℚ) ≤ M₁   := by exact_mod_cast hTwoKLeM
       push_cast at this
       nlinarith
-    · obtain ⟨hP', -⟩ := hBase4 heq
-      have hd' := hDistLe5 hP'
-      rw [hP', one_mul] at hNatDegEq
+    · obtain ⟨hP', -⟩ := hLamOne heq
+      have hd' := hDegTwoOfOne hP'
+      rw [hP', one_mul] at hPkdLe
       rw [heq] at hμ
-      rcases (show d = 2 ∨ 3 ≤ d by   omega) with hDAux11 | hCubeLe2
-      · rw [hDAux11] at hNatDegEq
-        have : ((k * 2 : ℕ) : ℚ) ≤    M₁ := by exact_mod_cast hNatDegEq
+      rcases (show d = 2 ∨ 3 ≤ d by   omega) with hDAux11 | hdLeThree
+      · rw [hDAux11] at hPkdLe
+        have : ((k * 2 : ℕ) : ℚ) ≤    M₁ := by exact_mod_cast hPkdLe
         push_cast at this
         rcases (show 1 + (2 * k :     ℚ) < μ ∨ μ = 1 + 2 * k by
             rcases lt_or_eq_of_le     (show 1 + (2 * k : ℚ) ≤ μ by linarith) with h | h
@@ -291,10 +291,10 @@ theorem weight_inequality_or_exceptional_cases {lam μ : ℚ} {P q t D k d M₁ 
         · right; right; left
           exact ⟨heq, by rw [h]; ring, Or.inl hDAux11⟩
       · left
-        have hThreeKLe : 3 * k ≤ M₁ := by
-          have : k * 3 ≤ k * d :=     Nat.mul_le_mul_left _ hCubeLe2
+        have hThreeKLeM : 3 * k ≤ M₁ := by
+          have : k * 3 ≤ k * d :=     Nat.mul_le_mul_left _ hdLeThree
           omega
-        have : ((3 * k : ℕ) : ℚ) ≤    M₁ := by exact_mod_cast hThreeKLe
+        have : ((3 * k : ℕ) : ℚ) ≤    M₁ := by exact_mod_cast hThreeKLeM
         push_cast at this
         rw [heq]
         linarith
@@ -303,12 +303,12 @@ end WeightedMultiplicityCases
 
 open WeightedMultiplicityCases in
 theorem weighted_root_multiplicity_cases : ExceptionalRootCases := by
-  intro f lam μ a _ hLamNonneg hOneLeLam ha0 hk hnot
+  intro f lam μ a _ hLamPos23 hLamLeOne2 ha0 hk hnot
   have hMapPolyNeZero : (edgePolynomial f lam μ).map (algebraMap ℚ ℝ) ≠ 0 := by
     intro h
     simp [edgeRootMultiplicity, h] at hk
   have hE : edgePolynomial f lam μ ≠ 0 := fun h => hMapPolyNeZero (by simp [h])
-  obtain ⟨P, hP, hcop, hnum⟩ := exists_coprime_nat_numerator hLamNonneg
+  obtain ⟨P, hP, hcop, hnum⟩ := exists_coprime_nat_numerator hLamPos23
   have hq : 0 < lam.den := lam.den_pos
   obtain ⟨G, hG⟩ := exists_pow_mul_expand_of_support (E := edgePolynomial f lam μ) (t := (edgePolynomial f lam μ).natTrailingDegree)
     hq (fun _ hd => coeff_eq_zero_of_lt_natTrailingDegree hd)
@@ -320,14 +320,14 @@ theorem weighted_root_multiplicity_cases : ExceptionalRootCases := by
     exact hE hG
   have hMapGNeZero2 : G.map (algebraMap ℚ ℝ) ≠ 0 :=
     (Polynomial.map_ne_zero_iff (algebraMap ℚ ℝ).injective).mpr hGNeZero
-  have hkLeG : edgeRootMultiplicity f lam μ a ≤ (G.map (algebraMap ℚ ℝ)).rootMultiplicity (a ^ lam.den) := by
-    have hProdBound : (X ^ (edgePolynomial f lam μ).natTrailingDegree * expand ℝ lam.den (G.map (algebraMap ℚ ℝ)) :
+  have hMultiplicityLe : edgeRootMultiplicity f lam μ a ≤ (G.map (algebraMap ℚ ℝ)).rootMultiplicity (a ^ lam.den) := by
+    have hExpandedProduct : (X ^ (edgePolynomial f lam μ).natTrailingDegree * expand ℝ lam.den (G.map (algebraMap ℚ ℝ)) :
         ℝ[X]) ≠ 0 := mul_ne_zero (pow_ne_zero _ X_ne_zero) ((expand_ne_zero hq).mpr hMapGNeZero2)
-    have hMult : edgeRootMultiplicity f lam μ a = ((edgePolynomial f lam μ).map (algebraMap ℚ ℝ)).rootMultiplicity a := rfl
-    rw [hMult]
+    have hRootMultiplicityEq : edgeRootMultiplicity f lam μ a = ((edgePolynomial f lam μ).map (algebraMap ℚ ℝ)).rootMultiplicity a := rfl
+    rw [hRootMultiplicityEq]
     conv_lhs => rw [hG]
     rw [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, map_expand,
-      rootMultiplicity_mul hProdBound, rootMultiplicity_eq_zero (p := X ^ _) (by simp [IsRoot, ha0.ne']),
+      rootMultiplicity_mul hExpandedProduct, rootMultiplicity_eq_zero (p := X ^ _) (by simp [IsRoot, ha0.ne']),
       zero_add]
     exact root_multiplicity_expand_le hMapGNeZero2 ha0.ne' hq
   have hRoot5 : aeval (a ^ lam.den) G = 0 := by
@@ -335,12 +335,12 @@ theorem weighted_root_multiplicity_cases : ExceptionalRootCases := by
     rw [rootMultiplicity_pos hMapGNeZero2] at h0
     rwa [aeval_def, eval₂_eq_eval_map]
   have hint : IsIntegral ℚ (a ^ lam.den) := IsAlgebraic.isIntegral ⟨G, hGNeZero, hRoot5⟩
-  have hBasicBound : 1 ≤ (minpoly ℚ (a ^ lam.den)).natDegree := minpoly.natDegree_pos hint
-  have projHeight_factorial : edgeRootMultiplicity f lam μ a * (minpoly ℚ (a ^ lam.den)).natDegree ≤ G.natDegree := by
-    have hdvd := minpoly_pow_dvd_of_root_multiplicity hint _ G hGNeZero hkLeG
+  have hDegBound53 : 1 ≤ (minpoly ℚ (a ^ lam.den)).natDegree := minpoly.natDegree_pos hint
+  have hMulLeDeg : edgeRootMultiplicity f lam μ a * (minpoly ℚ (a ^ lam.den)).natDegree ≤ G.natDegree := by
+    have hdvd := minpoly_pow_dvd_of_root_multiplicity hint _ G hGNeZero hMultiplicityLe
     have := natDegree_le_of_dvd hdvd hGNeZero
     rwa [natDegree_pow] at this
-  have hDistLe5 : P = 1 → 2 ≤ (minpoly ℚ (a ^ lam.den)).natDegree := by
+  have hDegTwoOfOne : P = 1 → 2 ≤ (minpoly ℚ (a ^ lam.den)).natDegree := by
     intro hP1
     by_contra hlt
     have hd : (minpoly ℚ (a ^ lam.den)).natDegree = 1 := by omega
@@ -354,8 +354,7 @@ theorem weighted_root_multiplicity_cases : ExceptionalRootCases := by
   obtain ⟨M₁, hM₁⟩ := exists_second_exponent_of_edge_support (natTrailingDegree_mem_support_of_nonzero hE)
   obtain ⟨M₂, hM₂⟩ := exists_second_exponent_of_edge_support (natDegree_mem_support_of_nonzero hE)
   rw [hn] at hM₂
-  rcases weight_inequality_or_exceptional_cases hLamNonneg hOneLeLam hP hq hcop hk hBasicBound hDistLe5
-      projHeight_factorial hM₁ hM₂ with h | h | h | h | h
+  rcases weight_inequality_or_exceptional_cases hLamPos23 hLamLeOne2 hP hq hcop hk hDegBound53 hDegTwoOfOne hMulLeDeg hM₁ hM₂ with h | h | h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
   · obtain ⟨h1, h2, h3⟩ := h

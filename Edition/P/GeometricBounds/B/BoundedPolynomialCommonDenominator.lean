@@ -54,7 +54,7 @@ theorem valuation_leading_mul_root_le (O : ValuationSubring K) (A : O.ValueGroup
     calc O.valuation (a (e + 1)) * O.valuation x ≤ A * 1 := mul_le_mul' (ha _ le_rfl) hle
       _ = A := mul_one A
   have hw : O.valuation x ^ e ≠ 0 := pow_ne_zero _ (zero_lt_one.trans hx1).ne'
-  have hStep17 : A * O.valuation x ^ e < O.valuation (a (e + 1) * x) * O.valuation x ^ e := by
+  have hValLtMul : A * O.valuation x ^ e < O.valuation (a (e + 1) * x) * O.valuation x ^ e := by
     refine lt_of_not_ge fun h' => hlt.not_ge ?_
     simpa [mul_inv_cancel_right₀ hw] using mul_le_mul' h' (le_refl (O.valuation x ^ e)⁻¹)
   have hValMul2 : O.valuation (a (e + 1) * x) * O.valuation x ^ e =
@@ -63,16 +63,16 @@ theorem valuation_leading_mul_root_le (O : ValuationSubring K) (A : O.ValueGroup
   rw [Finset.sum_range_succ] at h
   have htop : a (e + 1) * x ^ (e + 1) = -∑ k ∈ Finset.range (e + 1), a k * x ^ k :=
     eq_neg_of_add_eq_zero_right h
-  have hNonzero : O.valuation (a (e + 1) * x ^ (e + 1)) ≠ 0 := by
-    rw [← hValMul2]; exact (lt_of_le_of_lt zero_le hStep17).ne'
+  have hValNe : O.valuation (a (e + 1) * x ^ (e + 1)) ≠ 0 := by
+    rw [← hValMul2]; exact (lt_of_le_of_lt zero_le hValLtMul).ne'
   have hlt' : O.valuation (∑ k ∈ Finset.range (e + 1), a k * x ^ k) <
       O.valuation (a (e + 1) * x ^ (e + 1)) := by
-    refine Valuation.map_sum_lt _ hNonzero fun k hk => ?_
+    refine Valuation.map_sum_lt _ hValNe fun k hk => ?_
     have hk' : k ≤ e := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     rw [map_mul, map_pow, ← hValMul2]
     calc O.valuation (a k) * O.valuation x ^ k ≤ A * O.valuation x ^ e :=
           mul_le_mul' (ha k (by omega)) (pow_le_pow_right' hx1.le hk')
-      _ < _ := hStep17
+      _ < _ := hValLtMul
   rw [htop, Valuation.map_neg] at hlt'
   exact lt_irrefl _ hlt'
 
@@ -113,7 +113,7 @@ theorem mem_candidates_of_bounded {n s : ℕ} {c : MvPolynomial (Fin n) ℤ} (hc
     · exact Finset.single_le_sum (f := fun j => m j) (fun j _ => Nat.zero_le _) hi
     · simp only [Finsupp.mem_support_iff, not_not] at hi
       simp [hi]
-  have hSelection : ∀ m, c.coeff m ∈ Finset.Icc (-(2 : ℤ) ^ s) (2 ^ s) := fun m => by
+  have hCoeffIcc : ∀ m, c.coeff m ∈ Finset.Icc (-(2 : ℤ) ^ s) (2 ^ s) := fun m => by
     have h : (c.coeff m).natAbs ≤ 2 ^ s := by
       by_cases hm : m ∈ c.support
       · exact (Finset.single_le_sum (f := fun a => (c.coeff a).natAbs)
@@ -123,7 +123,7 @@ theorem mem_candidates_of_bounded {n s : ℕ} {c : MvPolynomial (Fin n) ℤ} (hc
     have h' : |c.coeff m| ≤ 2 ^ s := by
       rw [Int.abs_eq_natAbs]; exact_mod_cast h
     exact Finset.mem_Icc.mpr (abs_le.mp h')
-  refine Finset.mem_image.mpr ⟨fun m => ⟨c.coeff m, hSelection m⟩, Finset.mem_univ _, ?_⟩
+  refine Finset.mem_image.mpr ⟨fun m => ⟨c.coeff m, hCoeffIcc m⟩, Finset.mem_univ _, ?_⟩
   simp only
   rw [Finset.sum_coe_sort (boundedExponents n s) (fun m => monomial m (c.coeff m))]
   conv_rhs => rw [c.as_sum]
@@ -158,29 +158,29 @@ theorem exists_bounded_common_multiple2 {G : ℕ → ℕ} (hG : Good G) {n s : �
     have h5 : T.card ≤ G^[3] s :=
       ((Finset.card_filter_le _ _).trans (card_polynomial_candidates_le hn)).trans h4
     exact hG.val_prod_le_add h5 (hG.le_growth_iterate 3 s)
-  have hProdBound : ∀ S ⊆ T, Bounded2 (S.card * s) (∏ c ∈ S, c) := fun S hS =>
+  have hProdSize : ∀ S ⊆ T, Bounded2 (S.card * s) (∏ c ∈ S, c) := fun S hS =>
     (polynomial_bound_properties2 (Fin n) (MvPolynomial (Fin n) ℤ) s s 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 S (fun c => c)
       (fun c hc => ((Finset.mem_filter.mp (hS hc)).2.2)) |>.2
   have hmono : ∀ {g g' : ℕ} {P : MvPolynomial (Fin n) ℤ}, g ≤ g' → Bounded2 g P → Bounded2 g' P :=
     fun {g g' P} => (polynomial_bound_properties2 (Fin n) (Fin n) g g' P P).1
   refine ⟨∏ c ∈ T, c, Finset.prod_ne_zero_iff.mpr fun c hc => (Finset.mem_filter.mp hc).2.1,
-    hmono hT (hProdBound T le_rfl), fun c hc hb => ?_⟩
-  have hCLogT : c ∈ T := Finset.mem_filter.mpr ⟨mem_candidates_of_bounded hb, hc, hb⟩
-  refine ⟨∏ c' ∈ T.erase c, c', hmono ?_ (hProdBound _ (Finset.erase_subset _ _)),
-    (Finset.mul_prod_erase T (fun c => c) hCLogT).symm⟩
+    hmono hT (hProdSize T le_rfl), fun c hc hb => ?_⟩
+  have hcMemT : c ∈ T := Finset.mem_filter.mpr ⟨mem_candidates_of_bounded hb, hc, hb⟩
+  refine ⟨∏ c' ∈ T.erase c, c', hmono ?_ (hProdSize _ (Finset.erase_subset _ _)),
+    (Finset.mul_prod_erase T (fun c => c) hcMemT).symm⟩
   exact (Nat.mul_le_mul_right _ (Finset.card_erase_le)).trans hT
 
 end common_denominators_of_lift
 
 theorem common_denominators_of_lift : LiftConsequence := by
   intro G G' hL s n hn
-  obtain ⟨H, hHNonneg, hErrorBound, hDivEq2⟩ := common_denominators_of_lift.exists_bounded_common_multiple2 hL.1 hn
+  obtain ⟨H, hHNonneg, hHBound, hLogHeight⟩ := common_denominators_of_lift.exists_bounded_common_multiple2 hL.1 hn
   have h4 : G^[4] s ≤ G' s := hL.le le_rfl (by norm_num)
   have h5 : G^[4] s + s ≤ G' s := hL.le (hL.1.val_add_le (i := 4) le_rfl (hL.1.le_growth_iterate 4 s))
     (by norm_num)
   have hmono : ∀ {g g' : ℕ} {P : MvPolynomial (Fin n) ℤ}, g ≤ g' → Bounded2 g P → Bounded2 g' P :=
     fun {g g' P} => (polynomial_bound_properties2 (Fin n) (Fin n) g g' P P).1
-  refine ⟨H, hHNonneg, hmono h4 hErrorBound, fun c hc hb => (hDivEq2 c hc hb).imp fun c' h => ⟨hmono h4 h.1, h.2⟩,
+  refine ⟨H, hHNonneg, hmono h4 hHBound, fun c hc hb => (hLogHeight c hc hb).imp fun c' h => ⟨hmono h4 h.1, h.2⟩,
     ?_⟩
   intro X O x hx B hB hτ
   obtain ⟨P, hP0, hPb, hPx⟩ := hx
@@ -190,7 +190,7 @@ theorem common_denominators_of_lift : LiftConsequence := by
   have hQNeZero : Q ≠ 0 := by
     intro h
     exact hP0 ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
-  obtain ⟨c', hCoeffNorm, hHEstimate⟩ := hDivEq2 Q.leadingCoeff (Polynomial.leadingCoeff_ne_zero.mpr hQNeZero) (hQ.2 _)
+  obtain ⟨c', hLeadMem, hLeadBound⟩ := hLogHeight Q.leadingCoeff (Polynomial.leadingCoeff_ne_zero.mpr hQNeZero) (hQ.2 _)
   have heq : ∑ k ∈ Finset.range (Q.natDegree + 1), aeval X.τ (Q.coeff k) * x ^ k = 0 := by
     have := hPx
     rw [common_denominators_of_lift.aeval_eq_eval_option_equiv_left6, Polynomial.eval₂_eq_sum_range] at this
@@ -199,10 +199,10 @@ theorem common_denominators_of_lift : LiftConsequence := by
     (fun k _ => common_denominators_of_lift.valuation_aeval_le_pow_of_total_degree_le2 O X.τ B hB hτ _ (hQ.2 k).1) heq
   have hsplit : aeval X.τ (Q.leadingCoeff * c') * x =
       aeval X.τ c' * (aeval X.τ Q.leadingCoeff * x) := by rw [map_mul]; ring
-  rw [hHEstimate, hsplit, map_mul]
+  rw [hLeadBound, hsplit, map_mul]
   calc O.valuation (aeval X.τ c') * O.valuation (aeval X.τ Q.leadingCoeff * x)
       ≤ B ^ (G^[4] s) * B ^ s :=
-        mul_le_mul' (common_denominators_of_lift.valuation_aeval_le_pow_of_total_degree_le2 O X.τ B hB hτ c' hCoeffNorm.1) htop
+        mul_le_mul' (common_denominators_of_lift.valuation_aeval_le_pow_of_total_degree_le2 O X.τ B hB hτ c' hLeadMem.1) htop
     _ = B ^ (G^[4] s + s) := (pow_add _ _ _).symm
     _ ≤ B ^ (G' s) := pow_le_pow_right' hB h5
 

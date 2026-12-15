@@ -128,27 +128,27 @@ theorem derivWeierstrassP_not_eventually_zero2 (Λ : PeriodPair) {z : ℂ} (hz :
   have hconn : IsPreconnected (Λ.lattice : Set ℂ)ᶜ :=
     (Set.Countable.isConnected_compl_of_one_lt_rank (by simp)
       (Set.countable_coe_iff.mp (countable_of_Lindelof_of_discrete (X := Λ.lattice)))).isPreconnected
-  have hZeroTerm : Set.EqOn Λ.derivWeierstrassP 0 (Λ.lattice : Set ℂ)ᶜ :=
+  have hDerivZero : Set.EqOn Λ.derivWeierstrassP 0 (Λ.lattice : Set ℂ)ᶜ :=
     Λ.analyticOnNhd_derivWeierstrassP.eqOn_zero_of_preconnected_of_eventuallyEq_zero hconn hz h
   have hconst : Set.EqOn Λ.weierstrassP (fun _ => Λ.weierstrassP z) (Λ.lattice : Set ℂ)ᶜ := by
     refine hopen.eqOn_of_deriv_eq hconn Λ.analyticOnNhd_weierstrassP.differentiableOn
       (differentiableOn_const _) (fun w hw => ?_) hz rfl
-    simpa [deriv_weierstrassP] using hZeroTerm hw
-  have hApproxDist : Λ.weierstrassP =ᶠ[𝓝[≠] 0] fun _ => Λ.weierstrassP z := by
+    simpa [deriv_weierstrassP] using hDerivZero hw
+  have hEventuallyConst : Λ.weierstrassP =ᶠ[𝓝[≠] 0] fun _ => Λ.weierstrassP z := by
     filter_upwards [nhdsWithin_le_nhds (Λ.compl_lattice_sdiff_singleton_mem_nhds 0),
       self_mem_nhdsWithin] with w hw hw0
     exact hconst fun hl => hw ⟨hl, hw0⟩
-  have hValEq := Λ.order_weierstrassP 0 (zero_mem _)
-  rw [meromorphicOrderAt_congr hApproxDist, meromorphicOrderAt_const] at hValEq
-  split_ifs at hValEq
-  · exact WithTop.top_ne_coe (a := (-2 : ℤ)) hValEq
-  · simp at hValEq
+  have hOrder := Λ.order_weierstrassP 0 (zero_mem _)
+  rw [meromorphicOrderAt_congr hEventuallyConst, meromorphicOrderAt_const] at hOrder
+  split_ifs at hOrder
+  · exact WithTop.top_ne_coe (a := (-2 : ℤ)) hOrder
+  · simp at hOrder
 
 open PeriodPair in
 theorem has_deriv_at_deriv_weierstrass_p (Λ : PeriodPair) {z : ℂ} (hz : z ∉ Λ.lattice) :
     HasDerivAt Λ.derivWeierstrassP (6 * Λ.weierstrassP z ^ 2 - Λ.g₂ / 2) z := by
   have hopen : IsOpen (Λ.lattice : Set ℂ)ᶜ := Λ.isClosed_lattice.isOpen_compl
-  have hProdBound : ∀ w ∉ Λ.lattice, Λ.derivWeierstrassP w *
+  have hODE : ∀ w ∉ Λ.lattice, Λ.derivWeierstrassP w *
       (deriv Λ.derivWeierstrassP w - (6 * Λ.weierstrassP w ^ 2 - Λ.g₂ / 2)) = 0 := by
     intro w hw
     have hP : HasDerivAt Λ.weierstrassP (Λ.derivWeierstrassP w) w := by
@@ -166,16 +166,16 @@ theorem has_deriv_at_deriv_weierstrass_p (Λ : PeriodPair) {z : ℂ} (hz : z ∉
   have h2 := (Λ.analyticOnNhd_derivWeierstrassP z hz).deriv
   have hA : AnalyticAt ℂ (fun w => deriv Λ.derivWeierstrassP w - (6 * Λ.weierstrassP w ^ 2 - Λ.g₂ / 2)) z := by
     fun_prop
-  have hVal2 : deriv Λ.derivWeierstrassP z = 6 * Λ.weierstrassP z ^ 2 - Λ.g₂ / 2 := by
+  have hDerivEq : deriv Λ.derivWeierstrassP z = 6 * Λ.weierstrassP z ^ 2 - Λ.g₂ / 2 := by
     rcases (Λ.analyticOnNhd_derivWeierstrassP z hz).eventually_eq_zero_or_eventually_ne_zero with h | h
     · exact absurd h (derivWeierstrassP_not_eventually_zero2 Λ hz)
     · have hlim : Tendsto (fun w => deriv Λ.derivWeierstrassP w - (6 * Λ.weierstrassP w ^ 2 - Λ.g₂ / 2))
           (𝓝[≠] z) (𝓝 0) := by
         refine tendsto_const_nhds.congr' ?_
         filter_upwards [h, nhdsWithin_le_nhds (hopen.mem_nhds hz)] with w hw hw'
-        exact ((mul_eq_zero.mp (hProdBound w hw')).resolve_left hw).symm
+        exact ((mul_eq_zero.mp (hODE w hw')).resolve_left hw).symm
       exact sub_eq_zero.mp (tendsto_nhds_unique (hA.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hlim)
-  exact hVal2 ▸ ((Λ.analyticOnNhd_derivWeierstrassP z hz).differentiableAt).hasDerivAt
+  exact hDerivEq ▸ ((Λ.analyticOnNhd_derivWeierstrassP z hz).differentiableAt).hasDerivAt
 
 noncomputable def weierstrassCoords (Λ : PeriodPair) (z : ℂ) : Fin 3 → ℂ :=
   ![Λ.weierstrassP z, Λ.derivWeierstrassP z, Λ.g₂ / 2]

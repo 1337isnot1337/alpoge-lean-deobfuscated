@@ -52,7 +52,7 @@ theorem specialises_powerSeries_quotients {ι κ σ F : Type} [Field F] (w : ι 
   let q : κ → L := fun j =>
     IsLocalization.mk' L (aeval w (P j)) (⟨s, Submonoid.mem_powers s⟩ : Submonoid.powers s)
   let v : ι ⊕ κ → L := Sum.elim (fun i => algebraMap _ L (w i)) q
-  have hSumCoord : (fun t => ψ (v t)) =
+  have hPsiComp : (fun t => ψ (v t)) =
       Sum.elim (fun i => algebraMap _ (FractionRing (MvPowerSeries σ F)) (w i))
         fun j => algebraMap _ (FractionRing (MvPowerSeries σ F)) (aeval w (P j)) /
           algebraMap _ (FractionRing (MvPowerSeries σ F)) s := by
@@ -61,7 +61,7 @@ theorem specialises_powerSeries_quotients {ι κ σ F : Type} [Field F] (w : ι 
     · exact IsLocalization.lift_eq _ _
     · refine (IsLocalization.lift_mk'_spec _ _ _ _).2 ?_
       exact (mul_div_cancel₀ _ hsK).symm
-  have hPhiEq2 : (fun t => φ (v t)) = Sum.elim x fun j => aeval x (P j) / aeval x P₀ := by
+  have hPhiComp : (fun t => φ (v t)) = Sum.elim x fun j => aeval x (P j) / aeval x P₀ := by
     funext t
     rcases t with i | j
     · exact (IsLocalization.lift_eq _ _).trans (hw0 i)
@@ -70,9 +70,9 @@ theorem specialises_powerSeries_quotients {ι κ σ F : Type} [Field F] (w : ι 
         MvPowerSeries.constantCoeff s * (aeval x (P j) / aeval x P₀)
       rw [hc, hsDef2, hc, mul_div_cancel₀ _ h₀]
   intro f hf
-  simp only [aeval_def, algebraMap_int_eq] at hf hPhiEq2 ⊢
+  simp only [aeval_def, algebraMap_int_eq] at hf hPhiComp ⊢
   have hf' : eval₂ (Int.castRingHom L) v f = 0 :=
-    hψ (by rw [map_eval2_intCast, hSumCoord, map_zero]; exact hf)
-  rw [← hPhiEq2, ← map_eval2_intCast, hf', map_zero]
+    hψ (by rw [map_eval2_intCast, hPsiComp, map_zero]; exact hf)
+  rw [← hPhiComp, ← map_eval2_intCast, hf', map_zero]
 
 end ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates

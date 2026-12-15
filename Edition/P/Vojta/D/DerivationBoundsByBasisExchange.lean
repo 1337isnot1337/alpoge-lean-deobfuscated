@@ -57,22 +57,22 @@ theorem exists_pair_det_eq_vanishingProduct (X : DerivationFrame) {γ : Type} [F
     ∃ (m : ℕ) (j : Fin m → γ), m ≤ card γ ∧ IsTranscendenceBasis ℚ (Sum.elim X.T (c ∘ j)) := by
   have hmem : ∀ k, c k ∈ X.κ := fun k => hc ▸ IntermediateField.subset_adjoin ℚ _ ⟨k, rfl⟩
   let f : γ → X.κ := fun k => ⟨c k, hmem k⟩
-  have imported_bound_spec : ∀ z : X.κ, z ∈ IntermediateField.adjoin ℚ (Set.range f) := by
+  have hMemAdjoin : ∀ z : X.κ, z ∈ IntermediateField.adjoin ℚ (Set.range f) := by
     intro z
-    have hMapEq12 : (IntermediateField.adjoin ℚ (Set.range f)).map X.κ.val = gen c := by
+    have hAdjoinMap : (IntermediateField.adjoin ℚ (Set.range f)).map X.κ.val = gen c := by
       rw [IntermediateField.adjoin_map, ← Set.range_comp]
       rfl
     have hz : (z : X.K) ∈ (IntermediateField.adjoin ℚ (Set.range f)).map X.κ.val := by
-      rw [hMapEq12, ← hc]
+      rw [hAdjoinMap, ← hc]
       exact z.2
     obtain ⟨u, hu, he⟩ := (IntermediateField.mem_map _).mp hz
     rwa [show u = z from Subtype.ext he] at hu
   have : Algebra.IsAlgebraic (IntermediateField.adjoin ℚ (Set.range f)) X.κ :=
-    ⟨fun z => isAlgebraic_algebraMap (⟨z, imported_bound_spec z⟩ : IntermediateField.adjoin ℚ (Set.range f))⟩
+    ⟨fun z => isAlgebraic_algebraMap (⟨z, hMemAdjoin z⟩ : IntermediateField.adjoin ℚ (Set.range f))⟩
   have := IntermediateField.isAlgebraic_adjoin_iff_top.mp this
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range f)
-  choose j₀ hjZero using fun z : t => htSpec z.2
-  have hinj : Function.Injective j₀ := fun a a' h => Subtype.ext (by rw [← hjZero a, ← hjZero a', h])
+  obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range f)
+  choose j₀ hSpecEq using fun z : t => htSubset z.2
+  have hinj : Function.Injective j₀ := fun a a' h => Subtype.ext (by rw [← hSpecEq a, ← hSpecEq a', h])
   have : Finite t := Finite.of_injective j₀ hinj
   let e := Finite.equivFin t
   refine ⟨Nat.card t, j₀ ∘ e.symm, ?_, ?_⟩
@@ -82,16 +82,16 @@ theorem exists_pair_det_eq_vanishingProduct (X : DerivationFrame) {γ : Type} [F
     convert hb using 2
     funext k
     simp only [Function.comp_apply, IntermediateField.algebraMap_apply]
-    rw [← hjZero (e.symm k)]
+    rw [← hSpecEq (e.symm k)]
 
 end DerivationSizeTransferStatement
 
 open DerivationSizeTransferStatement in
 theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := by
-  intro G G' hGG' hL g X τ γ ι _ _ _ y c w D hS hDAux2 hDT x hx
-  obtain ⟨hMAux8, -, hSize5, -, -, -, -, hDerivationAux, -⟩ := hL
+  intro G G' hGG' hL g X τ γ ι _ _ _ y c w D hS hDCond hyCond x hx
+  obtain ⟨hMAux, -, hSize, -, -, -, -, hDerivationAux, -⟩ := hL
   obtain ⟨hG, hG'⟩ := hGG'
-  have hLinearGrowth : ∀ n, n + 1 ≤ G n := fun n => by
+  have hSuccLeG : ∀ n, n + 1 ≤ G n := fun n => by
     have := Nat.le_self_pow (by omega : n + 2 ≠ 0) (n + 2)
     have := hG.2 n
     omega
@@ -100,26 +100,26 @@ theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := 
   let E₀ : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hS.indep }
   let E₁ : IndependentParameterField := { K := X.K, τ := Fin X.s ⊕ Fin m, y := Sum.elim X.T (c ∘ j), indep := hb.1 }
   have hc₁ : card E₁.τ = X.s + m := by simp [E₁]
-  have h₁ := hLinearGrowth g
-  have h₂ := hLinearGrowth (G g)
-  have h₃ := hLinearGrowth (G (G g))
+  have h₁ := hSuccLeG g
+  have h₂ := hSuccLeG (G g)
+  have h₃ := hSuccLeG (G (G g))
   have hbs : ∀ i, AlgOfSize2 g y (E₁.y i) := by
     rintro (i | k)
     exacts [hS.size.2.2 i, hS.size.1 (j k)]
-  have hy : ∀ i, AlgOfSize2 (G g) y (y i) := fun i => (hMAux8 E₀ g x x hx hx).2.2.2.2.1 i
+  have hy : ∀ i, AlgOfSize2 (G g) y (y i) := fun i => (hMAux E₀ g x x hx hx).2.2.2.2.1 i
   have up : ∀ t, AlgOfSize2 (G g) y t → AlgOfSize2 (G (G g)) E₁.y t := fun t ht =>
-    alg_of_size_change_transcendence_basis hSize5 E₀ hb (by change card τ ≤ G g; omega) (by simp; omega) ht
+    alg_of_size_change_transcendence_basis hSize E₀ hb (by change card τ ≤ G g; omega) (by simp; omega) ht
       fun i => alg_of_size_mono2 (by omega) (hbs i)
-  have hCoeff2 : AlgOfSize2 (G (G (G g))) E₁.y (D x) := by
+  have hDxAlg : AlgOfSize2 (G (G (G g))) E₁.y (D x) := by
     refine hDerivationAux E₁ (G (G g)) D x ⟨by omega, by omega, ?_⟩ (up x (alg_of_size_mono2 (by omega) hx))
     rintro (i | k)
-    exacts [up _ (alg_of_size_mono2 (by omega) (hDT i)), up _ (alg_of_size_mono2 (by omega) (hDAux2 (j k)))]
-  have hyMem : IsTranscendenceBasis ℚ y := is_transcendence_basis_of_alg_of_size2 hS.indep hb hbs
-  have hInvSmul : AlgOfSize2 (G (G (G (G g)))) y (D x) :=
-    alg_of_size_change_transcendence_basis hSize5 E₁ hyMem (by omega) (by omega) hCoeff2 fun i => alg_of_size_mono2 (by omega) (up _ (hy i))
-  refine alg_of_size_mono2 ?_ hInvSmul
-  have auxiliaryBlockCompatibility : id ≤ G := fun n => by have := hLinearGrowth n; simp only [id]; omega
-  have hLeIterate2 := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 95 (G^[4] g)
+    exacts [up _ (alg_of_size_mono2 (by omega) (hyCond i)), up _ (alg_of_size_mono2 (by omega) (hDCond (j k)))]
+  have hTrBasis : IsTranscendenceBasis ℚ y := is_transcendence_basis_of_alg_of_size2 hS.indep hb hbs
+  have hDxAlgY : AlgOfSize2 (G (G (G (G g)))) y (D x) :=
+    alg_of_size_change_transcendence_basis hSize E₁ hTrBasis (by omega) (by omega) hDxAlg fun i => alg_of_size_mono2 (by omega) (up _ (hy i))
+  refine alg_of_size_mono2 ?_ hDxAlgY
+  have hIdLeG : id ≤ G := fun n => by have := hSuccLeG n; simp only [id]; omega
+  have hLeIterate2 := Function.id_le_iterate_of_id_le hIdLeG 95 (G^[4] g)
   rw [id, ← Function.iterate_add_apply] at hLeIterate2
   exact hLeIterate2.trans (hG' g)
 

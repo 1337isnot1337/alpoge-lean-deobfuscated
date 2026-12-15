@@ -39,24 +39,24 @@ private lemma exists_multiple_root_of_discriminant_eq_zero [Finite F] (V : Weier
   · by_cases h3 : (3 : F) = 0
     · have hb₂ : V.b₂ = 0 :=
         pow_eq_zero_iff two_ne_zero |>.mp (by linear_combination hc + 8 * V.b₄ * h3)
-      have hB4 : V.b₄ = 0 := pow_eq_zero_iff three_ne_zero |>.mp (by
+      have hb4Zero : V.b₄ = 0 := pow_eq_zero_iff three_ne_zero |>.mp (by
         linear_combination hD + (V.b₂ * V.b₈ - 9 * V.b₄ * V.b₆) * hb₂ +
           (3 * V.b₄ ^ 3 + 9 * V.b₆ ^ 2) * h3)
       obtain ⟨x, hx⟩ := exists_cube_root_of_char_three h3 (-V.b₆)
-      exact ⟨x, by linear_combination 4 * hx + x ^ 2 * hb₂ + 2 * x * hB4 - V.b₆ * h3,
-        by linear_combination 4 * x ^ 2 * h3 + 2 * x * hb₂ + 2 * hB4⟩
+      exact ⟨x, by linear_combination 4 * hx + x ^ 2 * hb₂ + 2 * x * hb4Zero - V.b₆ * h3,
+        by linear_combination 4 * x ^ 2 * h3 + 2 * x * hb₂ + 2 * hb4Zero⟩
     · have h12 : (12 : F) ≠ 0 := by
         rw [show (12 : F) = 2 * 2 * 3 by norm_num]; exact mul_ne_zero (mul_ne_zero h2 h2) h3
       have h216 : (216 : F) ≠ 0 := by
         rw [show (216 : F) = 12 * 2 * 3 * 3 by norm_num]
         exact mul_ne_zero (mul_ne_zero (mul_ne_zero h12 h2) h3) h3
-      have hC6 : -V.b₂ ^ 3 + 36 * V.b₂ * V.b₄ - 216 * V.b₆ = 0 := by
+      have hCubicZero : -V.b₂ ^ 3 + 36 * V.b₂ * V.b₄ - 216 * V.b₆ = 0 := by
         have h := V.c_relation
         rw [hΔ, show V.c₄ = V.b₂ ^ 2 - 24 * V.b₄ from rfl, hc] at h
         exact pow_eq_zero_iff two_ne_zero |>.mp (show V.c₆ ^ 2 = 0 by linear_combination h)
       obtain ⟨x, hx⟩ : ∃ x : F, 12 * x = -V.b₂ := ⟨-V.b₂ / 12, mul_div_cancel₀ _ h12⟩
       refine ⟨x, (mul_eq_zero.mp ?_).resolve_left h216, (mul_eq_zero.mp ?_).resolve_left h12⟩
-      · linear_combination (72 * x ^ 2 + 12 * V.b₂ * x - V.b₂ ^ 2 + 36 * V.b₄) * hx - hC6
+      · linear_combination (72 * x ^ 2 + 12 * V.b₂ * x - V.b₂ ^ 2 + 36 * V.b₄) * hx - hCubicZero
       · linear_combination (12 * x + V.b₂) * hx - hc
   · obtain ⟨x, hx⟩ : ∃ x : F, x * (V.b₂ ^ 2 - 24 * V.b₄) = 18 * V.b₆ - V.b₂ * V.b₄ :=
       ⟨_, div_mul_cancel₀ _ hc⟩
@@ -157,8 +157,8 @@ private noncomputable def singularSlopeEquiv (a A : F) :
     rintro ⟨⟨u, v⟩, huv⟩
     by_cases hu : u = 0
     · subst hu
-      have hWitness : v = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linear_combination huv)
-      subst hWitness
+      have hvZero : v = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linear_combination huv)
+      subst hvZero
       simp
     · have h : (v / u) ^ 2 + a * (v / u) - A = u := by field_simp; linear_combination huv
       dsimp only
@@ -209,16 +209,16 @@ private lemma card_roots_eq_two_of_root {a A s : F} (hd : a ^ 2 + 4 * A ≠ 0)
 
 private lemma scaled_quadratic_splits_iff_root {c a A P : F} (hc : c ≠ 0) (hP : P = A * c) :
     (C c * X ^ 2 + C (a * c) * X - C P).Splits ↔ ∃ t : F, t ^ 2 + a * t - A = 0 := by
-  have hdeg : (C c * X ^ 2 + C (a * c) * X - C P).degree = 2 := by
+  have hDegree : (C c * X ^ 2 + C (a * c) * X - C P).degree = 2 := by
     rw [sub_eq_add_neg, ← C_neg, degree_quadratic hc]
   have heval : ∀ t, (C c * X ^ 2 + C (a * c) * X - C P).eval t = c * (t ^ 2 + a * t - A) := by
     intro t; simp only [eval_sub, eval_add, eval_mul, eval_C, eval_pow, eval_X, hP]; ring
   constructor
   · intro h
-    obtain ⟨t, ht⟩ := h.exists_eval_eq_zero (by rw [hdeg]; decide)
+    obtain ⟨t, ht⟩ := h.exists_eval_eq_zero (by rw [hDegree]; decide)
     exact ⟨t, (mul_eq_zero.mp ((heval t).symm.trans ht)).resolve_left hc⟩
   · rintro ⟨t, ht⟩
-    exact Splits.of_degree_eq_two hdeg (by rw [heval, ht, mul_zero])
+    exact Splits.of_degree_eq_two hDegree (by rw [heval, ht, mul_zero])
 
 open scoped Classical in
 theorem card_affine_of_discr_zero {F : Type*} [Field F] [Fintype F] (V : WeierstrassCurve F)

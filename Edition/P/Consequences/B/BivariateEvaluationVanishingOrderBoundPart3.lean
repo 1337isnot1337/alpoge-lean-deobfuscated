@@ -38,7 +38,7 @@ theorem bivariate_eval_vanishing_order_lower {R L : Type} [CommRing R] [Field L]
   classical
   set B : ℤ := a * (min 0 (projectiveVanishingOrder w j₁) + min 0 (projectiveVanishingOrder w j₂)) with hBDef
   have hB : B ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) (by omega)
-  have hPowBound8 : ∀ (x : L) (n : ℕ), n ≤ a →
+  have hValPow : ∀ (x : L) (n : ℕ), n ≤ a →
       w.valuation L x ^ n ≤ WithZero.exp (-min 0 (projectiveVanishingOrder w x)) ^ a := fun x n hn => by
     rw [← max_one_valuation_eq_exp_neg_min]
     exact (pow_le_pow_left' (le_max_right _ _) n).trans (pow_le_pow_right' (le_max_left _ _) hn)
@@ -50,14 +50,14 @@ theorem bivariate_eval_vanishing_order_lower {R L : Type} [CommRing R] [Field L]
     calc _ ≤ 1 * (WithZero.exp (-min 0 (projectiveVanishingOrder w j₁)) ^ a *
             WithZero.exp (-min 0 (projectiveVanishingOrder w j₂)) ^ a) :=
           mul_le_mul' (valuation_le_one_of_is_integral3 w (hθ _))
-            (mul_le_mul' (hPowBound8 _ _ ((MvPolynomial.monomial_le_degreeOf 0 hd).trans h₀))
-              (hPowBound8 _ _ ((MvPolynomial.monomial_le_degreeOf 1 hd).trans h₁)))
+            (mul_le_mul' (hValPow _ _ ((MvPolynomial.monomial_le_degreeOf 0 hd).trans h₀))
+              (hValPow _ _ ((MvPolynomial.monomial_le_degreeOf 1 hd).trans h₁)))
       _ = WithZero.exp (-B) := by
           rw [one_mul, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, ← WithZero.exp_add, hBDef]
           congr 1
           simp only [nsmul_eq_mul]
           ring
-  have hValEq : B ≤ projectiveVanishingOrder w (MvPolynomial.eval₂ θ ![j₁, j₂] P) := by
+  have hBLe : B ≤ projectiveVanishingOrder w (MvPolynomial.eval₂ θ ![j₁, j₂] P) := by
     by_cases h0 : w.valuation L (MvPolynomial.eval₂ θ ![j₁, j₂] P) = 0
     · simpa [projectiveVanishingOrder, h0] using hB
     · have := (WithZero.log_le_iff_le_exp h0).2 key
@@ -68,6 +68,6 @@ theorem bivariate_eval_vanishing_order_lower {R L : Type} [CommRing R] [Field L]
     push_cast
     rfl
   rw [hcast]
-  exact_mod_cast hValEq
+  exact_mod_cast hBLe
 
 end ArithmeticResults

@@ -48,11 +48,11 @@ private theorem endpointCutWeight_tower_le_two_pow (r b M : ℕ) (hM : 1 ≤ M) 
     calc 32 ^ (r + 2) * (Nat.log 2 b + 6) ≤ 32 ^ (r + 2) * (32 * M) := Nat.mul_le_mul_left _ (by omega)
       _ = 32 ^ (r + 3) * M := by ring
   set E := 32 ^ (r + 3) * M * 4 with hE
-  have hSFour : elimSizeBound r b ^ 4 ≤ 2 ^ E := by
+  have hSizePowLe : elimSizeBound r b ^ 4 ≤ 2 ^ E := by
     calc elimSizeBound r b ^ 4 ≤ (2 ^ (32 ^ (r + 3) * M)) ^ 4 := Nat.pow_le_pow_left hS 4
       _ = 2 ^ E := by rw [← pow_mul]
-  have hEBound : 1 ≤ E := Nat.mul_pos (by positivity) (by positivity)
-  have hOneLePow12 : 1 ≤ 2 ^ E := Nat.one_le_two_pow
+  have hOneLeE : 1 ≤ E := Nat.mul_pos (by positivity) (by positivity)
+  have hOneLeTwoPowE : 1 ≤ 2 ^ E := Nat.one_le_two_pow
   have hc : 1000 * (elimSizeBound r b ^ 4 + 1) ≤ 2 ^ (E + 11) := by
     rw [pow_add]
     omega
@@ -152,8 +152,7 @@ private theorem convolveMatrix_mono_right (r : ℕ) {a a' : ℕ} (ha : a ≤ a')
     have hb : up r (up r a) ≤ up r (up r a') := up_mono le_rfl (up_mono le_rfl ha)
     show (endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 * convolveMatrix r (up r (up r a))) ^ (2 * r + 6) ≤
       (endpointCutWeight (elimSizeBound r (up r (up r a')) ^ 4) 13 * convolveMatrix r (up r (up r a'))) ^ (2 * r + 6)
-    have hc : endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 ≤ endpointCutWeight (elimSizeBound r
-        (up r (up r a')) ^ 4) 13 := by
+    have hc : endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 ≤ endpointCutWeight (elimSizeBound r (up r (up r a')) ^ 4) 13 := by
       unfold endpointCutWeight
       have := towerBound_mono2 (le_refl r) hb
       gcongr

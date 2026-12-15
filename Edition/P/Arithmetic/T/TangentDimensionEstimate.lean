@@ -31,7 +31,7 @@ theorem tangent_dimension_estimate : BoundedTangentCoordinateExtension2 := by
   exact
     { ne_zero := extendedPoint_ne_zero ξ ha
       zero := fun i => extended_equation_vanishes ξ c hS (finsetEnum 𝓛 a ξ i)
-      hRoots := extended_jacobian_eval_ne_zero ξ c hS
+      hJacobianNe2 := extended_jacobian_eval_ne_zero ξ c hS
       etale := ⟨fun i hi => absurd (hT i) hi, fun w hw _ => funext fun l => hw l (hT l)⟩
       dual := fun i j => rfl
       tangent := fun i m => extended_tangent_annihilates_equation ξ c hV i (finsetEnum 𝓛 a ξ m)

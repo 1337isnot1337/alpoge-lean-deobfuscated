@@ -29,7 +29,7 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, bind₁_C_right, map_pow (bind₁ F), bind₁_X_right]
   rw [hF, Finset.sum_range_succ, Nat.sub_self, pow_zero, pow_one] at hsum
-  have hLow4 : IsWeightedHomogeneous w (∑ i ∈ Finset.range n,
+  have hSumWeightedHomogeneous : IsWeightedHomogeneous w (∑ i ∈ Finset.range n,
       MvPolynomial.C ((p : ℤ) ^ i) * F i ^ p ^ (n - i)) (e * p ^ n) := by
     apply IsWeightedHomogeneous.sum
     intro i hi
@@ -45,7 +45,7 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
       (e * p ^ n) := by
     rw [heq]
     exact Submodule.sub_mem _ ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr (hR n))
-      ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr hLow4)
+      ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr hSumWeightedHomogeneous)
   intro m hm
   apply (mem_weightedHomogeneousSubmodule ℤ w _ _).mp htop
   rw [MvPolynomial.coeff_C_mul]

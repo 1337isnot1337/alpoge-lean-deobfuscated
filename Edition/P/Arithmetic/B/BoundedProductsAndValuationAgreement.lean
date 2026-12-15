@@ -7,7 +7,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -18,7 +18,7 @@ theorem choose_eq_of_pointwise_iff {α : Type} {p q : α → Prop} (h : ∀ x, p
   obtain rfl : p = q := funext fun x => propext (h x)
   rfl
 
-section monomialCount
+section FieldSetup2
 variable {F : Type} [Field F]
 
 theorem bounded_products_mono {N M : ℕ} {L : List F} (h : N ≤ M) : boundedLaurentProducts N L ⊆ boundedLaurentProducts M L := by
@@ -37,8 +37,7 @@ theorem mem_bounded_products_one {L : List F} {x : F} (hx : x ∈ L) : x ∈ bou
 theorem one_mem_bounded_products {L : List F} (N : ℕ) : (1 : F) ∈ boundedLaurentProducts N L :=
   ⟨0, fun _ => by simp, by simp⟩
 
-theorem inv_mem_bounded_products2 {N : ℕ} {L : List F} {g : F} (hg : g ∈ boundedLaurentProducts N L) :
-    g⁻¹ ∈ boundedLaurentProducts N L := by
+theorem inv_mem_bounded_products2 {N : ℕ} {L : List F} {g : F} (hg : g ∈ boundedLaurentProducts N L) : g⁻¹ ∈ boundedLaurentProducts N L := by
   obtain ⟨e, he, rfl⟩ := hg
   refine ⟨-e, fun i => by simpa using he i, ?_⟩
   rw [← Finset.prod_inv_distrib]
@@ -47,13 +46,13 @@ theorem inv_mem_bounded_products2 {N : ℕ} {L : List F} {g : F} (hg : g ∈ bou
 theorem mul_mem_bounded_products_of_ne_zero {N M : ℕ} {L : List F} {g h : F} (hg : g ∈ boundedLaurentProducts N L)
     (hh : h ∈ boundedLaurentProducts M L) (h0 : g * h ≠ 0) : g * h ∈ boundedLaurentProducts (N + M) L := by
   obtain ⟨e, he, rfl⟩ := hg
-  obtain ⟨e', heBound2, rfl⟩ := hh
+  obtain ⟨e', hEMem, rfl⟩ := hh
   have hg0 := Finset.prod_ne_zero_iff.1 (left_ne_zero_of_mul h0)
-  have hhNonneg2 := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul h0)
+  have hFactorsNe := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul h0)
   refine ⟨e + e', fun i => ?_, ?_⟩
   · have h1 := abs_add_le (e i) (e' i)
     have h2 := he i
-    have h3 := heBound2 i
+    have h3 := hEMem i
     show |e i + e' i| ≤ ((N + M : ℕ) : ℤ)
     push_cast
     linarith
@@ -65,11 +64,11 @@ theorem mul_mem_bounded_products_of_ne_zero {N M : ℕ} {L : List F} {g h : F} (
         exact hg0 i (Finset.mem_univ _) (by rw [hL, zero_zpow _ hNonzero])
       have h2 : e' i = 0 := by
         by_contra hNonzero
-        exact hhNonneg2 i (Finset.mem_univ _) (by rw [hL, zero_zpow _ hNonzero])
+        exact hFactorsNe i (Finset.mem_univ _) (by rw [hL, zero_zpow _ hNonzero])
       simp [h1, h2]
     · exact (zpow_add₀ hL _ _).symm
 
-end monomialCount
+end FieldSetup2
 
 section Rep
 variable {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -98,8 +97,7 @@ theorem two_mem_generators : (2 : F) ∈ comparisonList D δ a ζ := by
   simp [comparisonList]
 
 theorem transformed_aux_mem_generators {b : Fin 4 → F} (hb : IsCoordinateTransform a ζ b) : ∀ x ∈
-    ([octicDifference b, weightedSymbol D δ b, firstChartExpression D δ b, secondChartExpression D δ b,
-        secondChartExpression D δ ![b 0, b 2, b 1, b 3]] ++
+    ([octicDifference b, weightedSymbol D δ b, firstChartExpression D δ b, secondChartExpression D δ b, secondChartExpression D δ ![b 0, b 2, b 1, b 3]] ++
       List.ofFn (m768693 D δ b)), x ∈ comparisonList D δ a ζ := by
   obtain ⟨k, i, rfl⟩ := hb
   intro x hx
@@ -124,17 +122,17 @@ theorem represents_generator {x : F} (hx : x ∈ comparisonList D δ a ζ) : Rep
 theorem represents_mul2 {N M : ℕ} {f h : Valuation F Γ → Γ} (hf : Represents2 D w w' δ a ζ N f)
     (hh : Represents2 D w w' δ a ζ M h) (hN : 1 ≤ N) : Represents2 D w w' δ a ζ (N + M) fun v => f v * h v := by
   obtain ⟨g, hg, e1, e2⟩ := hf
-  obtain ⟨g', hg', e1_2, hGramEq2⟩ := hh
+  obtain ⟨g', hg', hFirstEqPrime, hSecondEqPrime⟩ := hh
   by_cases h0 : g * g' = 0
-  · obtain ⟨z, hz, hOneLeZ2, topGram⟩ := represents_zero2 (D := D) (w := w) (w' := w') (δ := δ) (a := a) (ζ := ζ)
+  · obtain ⟨z, hz, hZOne, hZTwo⟩ := represents_zero2 (D := D) (w := w) (w' := w') (δ := δ) (a := a) (ζ := ζ)
       (N := N + M) (by omega)
     refine ⟨z, hz, ?_, ?_⟩
     · show f w * h w = w z
-      rw [e1, e1_2, ← Valuation.map_mul, h0, Valuation.map_zero]; exact hOneLeZ2
+      rw [e1, hFirstEqPrime, ← Valuation.map_mul, h0, Valuation.map_zero]; exact hZOne
     · show f w' * h w' = w' z
-      rw [e2, hGramEq2, ← Valuation.map_mul, h0, Valuation.map_zero]; exact topGram
-  · exact ⟨g * g', mul_mem_bounded_products_of_ne_zero hg hg' h0, by simp only [e1, e1_2, Valuation.map_mul],
-      by simp only [e2, hGramEq2, Valuation.map_mul]⟩
+      rw [e2, hSecondEqPrime, ← Valuation.map_mul, h0, Valuation.map_zero]; exact hZTwo
+  · exact ⟨g * g', mul_mem_bounded_products_of_ne_zero hg hg' h0, by simp only [e1, hFirstEqPrime, Valuation.map_mul],
+      by simp only [e2, hSecondEqPrime, Valuation.map_mul]⟩
 
 theorem represents_inv2 {N : ℕ} {f : Valuation F Γ → Γ} (hf : Represents2 D w w' δ a ζ N f) :
     Represents2 D w w' δ a ζ N fun v => (f v)⁻¹ := by
@@ -211,8 +209,7 @@ theorem minor_valuation_eq_of_root_scaling [CharZero F] (hζ : ζ ^ 8 = -1) {c1 
     ring
   rw [e, Valuation.map_mul, Valuation.map_mul, v1, v2, one_mul, one_mul]
 
-theorem transformed_tuple_reindex {b : Fin 4 → F} (hb : IsCoordinateTransform a ζ b) (k : Fin 4) :
-    IsCoordinateTransform a ζ (kleinFourPermute k b) := by
+theorem transformed_tuple_reindex {b : Fin 4 → F} (hb : IsCoordinateTransform a ζ b) (k : Fin 4) : IsCoordinateTransform a ζ (kleinFourPermute k b) := by
   obtain ⟨k', i, rfl⟩ := hb
   exact ⟨kleinFourIndex k' k, i, funext fun j => by simp only [reindex_apply2, reindex_indices_comp]⟩
 
@@ -234,40 +231,38 @@ theorem exists_coord_with_same_valuations (hζ : ζ ^ 8 = -1) {b : Fin 4 → F} 
   · rw [Valuation.map_one, one_mul]
   · rw [valuation_eq_one_of_pow_eight_eq_neg_one hζ v, one_mul]
 
-theorem exists_minor_with_same_valuations [CharZero F] (hζ : ζ ^ 8 = -1) {b : Fin 4 →
-    F} (hb : IsCoordinateTransform a ζ b) (i j : Fin 4) :
+theorem exists_minor_with_same_valuations [CharZero F] (hζ : ζ ^ 8 = -1) {b : Fin 4 → F} (hb : IsCoordinateTransform a ζ b) (i j : Fin 4) :
     ∃ i' j', ∀ v : Valuation F Γ, v (derivativeBracket D b i j) = v (derivativeBracket D a i' j') := by
   obtain ⟨k, l, rfl⟩ := hb
   obtain ⟨c1, hc1, e1⟩ := weighted_block_coord_eq_scaled (a := a) (ζ := ζ) l (kleinFourIndex k i)
-  obtain ⟨c2, hcBound3, e2⟩ := weighted_block_coord_eq_scaled (a := a) (ζ := ζ) l (kleinFourIndex k j)
+  obtain ⟨c2, hC2Spec, e2⟩ := weighted_block_coord_eq_scaled (a := a) (ζ := ζ) l (kleinFourIndex k j)
   refine ⟨sf l (kleinFourIndex k i), sf l (kleinFourIndex k j), fun v => ?_⟩
   simp only [derivativeBracket, reindex_apply2, e1, e2]
-  exact minor_valuation_eq_of_root_scaling hζ hc1 hcBound3 _ _ v
+  exact minor_valuation_eq_of_root_scaling hζ hc1 hC2Spec _ _ v
 
 end Zeta
 
-section HomogeneousComponentVanishing
+section ValuationAgreement
 variable (H : ∀ g ∈ pairing_radical_bound D δ a ζ, (w g ≤ 1 ↔ w' g ≤ 1))
 include H
 
 theorem represented_le_iff {N M : ℕ} {f h : Valuation F Γ → Γ} (hf : Represents2 D w w' δ a ζ N f)
     (hh : Represents2 D w w' δ a ζ M h) (hNM : N + M ≤ 200) : f w ≤ h w ↔ f w' ≤ h w' := by
   obtain ⟨g, hg, e1, e2⟩ := hf
-  obtain ⟨g', hg', e1_2, hGramEq2⟩ := hh
-  rw [e1, e2, e1_2, hGramEq2]
+  obtain ⟨g', hg', hFirstEqPrime, hSecondEqPrime⟩ := hh
+  rw [e1, e2, hFirstEqPrime, hSecondEqPrime]
   by_cases h0 : g = 0
   · simp [h0]
-  have hn : ∀ v : Valuation F Γ, ¬ v g ≤ 0 := fun v hWitness =>
-    h0 ((Valuation.zero_iff v).1 (le_antisymm hWitness zero_le'))
-  by_cases hAtZero : g' = 0
-  · simp only [hAtZero, Valuation.map_zero]
+  have hn : ∀ v : Valuation F Γ, ¬ v g ≤ 0 := fun v hVg =>
+    h0 ((Valuation.zero_iff v).1 (le_antisymm hVg zero_le'))
+  by_cases hgPrimeZero : g' = 0
+  · simp only [hgPrimeZero, Valuation.map_zero]
     exact iff_of_false (hn w) (hn w')
   have hm : g * g'⁻¹ ∈ boundedLaurentProducts 200 (comparisonList D δ a ζ) :=
-    bounded_products_mono hNM (mul_mem_bounded_products_of_ne_zero hg (inv_mem_bounded_products2 hg')
-        (mul_ne_zero h0 (inv_ne_zero hAtZero)))
+    bounded_products_mono hNM (mul_mem_bounded_products_of_ne_zero hg (inv_mem_bounded_products2 hg') (mul_ne_zero h0 (inv_ne_zero hgPrimeZero)))
   have := H _ hm
-  have p1 : 0 < w g' := (Valuation.pos_iff w).2 hAtZero
-  have p2 : 0 < w' g' := (Valuation.pos_iff w').2 hAtZero
+  have p1 : 0 < w g' := (Valuation.pos_iff w).2 hgPrimeZero
+  have p2 : 0 < w' g' := (Valuation.pos_iff w').2 hgPrimeZero
   simp only [Valuation.map_mul, map_inv₀, ← div_eq_mul_inv, Valuation.map_div, div_le_one₀ p1,
     div_le_one₀ p2]
     at this
@@ -322,22 +317,22 @@ theorem represents_min {N M : ℕ} {f h : Valuation F Γ → Γ} (hf : Represent
 theorem represents_univ_sup {ι : Type} [Fintype ι] [Nonempty ι] {N : ℕ} (f : ι → Valuation F Γ → Γ)
     (hf : ∀ i, Represents2 D w w' δ a ζ N (f i)) (hN : N + N ≤ 200) :
     Represents2 D w w' δ a ζ N fun v => Finset.univ.sup fun i => f i v := by
-  obtain ⟨i0, -, hiBound3⟩ := Finset.exists_max_image Finset.univ (fun i => f i w)
+  obtain ⟨i0, -, hMax⟩ := Finset.exists_max_image Finset.univ (fun i => f i w)
     Finset.univ_nonempty
-  have hPivotNeZero : ∀ i, f i w' ≤ f i0 w' := fun i =>
-    (represented_le_iff H (hf i) (hf i0) hN).1 (hiBound3 i (Finset.mem_univ _))
+  have hLeMax : ∀ i, f i w' ≤ f i0 w' := fun i =>
+    (represented_le_iff H (hf i) (hf i0) hN).1 (hMax i (Finset.mem_univ _))
   obtain ⟨g, hg, e1, e2⟩ := hf i0
   refine ⟨g, hg, ?_, ?_⟩
   · show (Finset.univ.sup fun i => f i w) = w g
     rw [← e1]
-    exact le_antisymm (Finset.sup_le fun i _ => hiBound3 i (Finset.mem_univ _))
+    exact le_antisymm (Finset.sup_le fun i _ => hMax i (Finset.mem_univ _))
       (Finset.le_sup (f := fun i => f i w) (Finset.mem_univ i0))
   · show (Finset.univ.sup fun i => f i w') = w' g
     rw [← e2]
-    exact le_antisymm (Finset.sup_le fun i _ => hPivotNeZero i)
+    exact le_antisymm (Finset.sup_le fun i _ => hLeMax i)
       (Finset.le_sup (f := fun i => f i w') (Finset.mem_univ i0))
 
-end HomogeneousComponentVanishing
+end ValuationAgreement
 
 section AdmissibleTransformation
 variable [CharZero F] (H : ∀ g ∈ pairing_radical_bound D δ a ζ, (w g ≤ 1 ↔ w' g ≤ 1)) (hζ : ζ ^ 8 = -1)
@@ -366,8 +361,7 @@ theorem represents_coord_sup : Represents2 D w w' δ a ζ 1 fun v => n746359 v b
   represents_univ_sup H (fun i v => v (b i)) (fun i => represents_transformed_coord H hζ hb i) (by norm_num)
 
 theorem represents_normalized_first_pair : Represents2 D w w' δ a ζ 2 fun v => e721402 v b :=
-  represents_mono2 (represents_div (represents_max H (represents_transformed_coord H hζ hb 0)
-      (represents_transformed_coord H hζ hb 1) (by norm_num))
+  represents_mono2 (represents_div (represents_max H (represents_transformed_coord H hζ hb 0) (represents_transformed_coord H hζ hb 1) (by norm_num))
     (represents_coord_sup H hζ hb) (by norm_num)) (by norm_num)
 
 theorem represents_normalized_octic_diff : Represents2 D w w' δ a ζ 9 fun v => o097893 v b :=
@@ -375,8 +369,7 @@ theorem represents_normalized_octic_diff : Represents2 D w w' δ a ζ 9 fun v =>
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 7) le_rfl) (by norm_num)
 
 theorem represents_normalized_first_minor : Represents2 D w w' δ a ζ 3 fun v => normalizedFirstMinor D v b :=
-  represents_mono2 (represents_div (represents_transformed_minor H hζ hb 0 1) (represents_pow_succ
-      (represents_coord_sup H hζ hb) le_rfl 1) le_rfl)
+  represents_mono2 (represents_div (represents_transformed_minor H hζ hb 0 1) (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) le_rfl)
     (by norm_num)
 
 theorem represents_normalized_aux_minor (k : Fin 4) : Represents2 D w w' δ a ζ 4 fun v => normalizedCubicMinor D v δ b k :=
@@ -393,8 +386,7 @@ theorem represents_normalized_minor_sup : Represents2 D w w' δ a ζ 3 fun v => 
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) le_rfl) (by norm_num)
 
 theorem represents_normalized_pair_minors : Represents2 D w w' δ a ζ 3 fun v => o153732 D v b :=
-  represents_mono2 (represents_div (represents_max H (represents_transformed_minor H hζ hb 0 1)
-      (represents_transformed_minor H hζ hb 2 3) (by norm_num))
+  represents_mono2 (represents_div (represents_max H (represents_transformed_minor H hζ hb 0 1) (represents_transformed_minor H hζ hb 2 3) (by norm_num))
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 1) (by norm_num)) (by norm_num)
 
 theorem represents_normalized_pair_min : Represents2 D w w' δ a ζ 2 fun v => pairMaxRatio v b :=
@@ -405,22 +397,18 @@ theorem represents_normalized_pair_min : Represents2 D w w' δ a ζ 2 fun v => p
 
 theorem represents_octic_max_quotient : Represents2 D w w' δ a ζ 56 fun v => p531163 D v b :=
   represents_mono2 (represents_div
-    (represents_mul2 (represents_pow_succ (represents_normalized_minor_sup H hζ hb) (by norm_num) 3)
-        (represents_pow_succ (represents_normalized_octic_diff H hζ hb) (by norm_num) 1)
+    (represents_mul2 (represents_pow_succ (represents_normalized_minor_sup H hζ hb) (by norm_num) 3) (represents_pow_succ (represents_normalized_octic_diff H hζ hb) (by norm_num) 1)
       (by norm_num))
     (represents_mul2 (represents_pow_succ (represents_normalized_first_pair H hζ hb) (by norm_num) 3)
-      (represents_max H (represents_normalized_octic_diff H hζ hb) (represents_mul2 represents_four
-          (represents_pow_succ (represents_normalized_first_pair H hζ hb) (by norm_num) 7)
+      (represents_max H (represents_normalized_octic_diff H hζ hb) (represents_mul2 represents_four (represents_pow_succ (represents_normalized_first_pair H hζ hb) (by norm_num) 7)
         (by norm_num)) (by norm_num)) (by norm_num)) (by norm_num)) (by norm_num)
 
 theorem represents_symbol_branch_max : Represents2 D w w' δ a ζ 56 fun v => primaryBoundSquared D v δ b :=
   represents_mono2 (represents_max H
-    (represents_max H (represents_pow_succ (represents_mul2 (represents_normalized_pair_minors H hζ hb)
-        (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1)
+    (represents_max H (represents_pow_succ (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1)
       (represents_octic_max_quotient H hζ hb) (by norm_num))
     (represents_ite_of_iff (fun v => o097893 v b < e721402 v b ^ 8)
-      (represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_pow_succ
-          (represents_normalized_first_pair H hζ hb) (by norm_num) 7) (by norm_num))
+      (represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_pow_succ (represents_normalized_first_pair H hζ hb) (by norm_num) 7) (by norm_num))
       (represents_pow_succ (represents_generator (transformed_aux_mem_generators hb _ (by simp))) le_rfl 1) (represents_zero2 le_rfl))
     (by norm_num)) (by norm_num)
 
@@ -431,22 +419,18 @@ theorem represents_selected_aux_value : Represents2 D w w' δ a ζ 2 fun v => ch
       (represents_generator (transformed_aux_mem_generators hb _ (by simp)))
       (represents_ite_of_iff (fun v => v (b 2) = n746359 v b)
         (represented_eq_iff H (represents_transformed_coord H hζ hb 2) (represents_coord_sup H hζ hb) (by norm_num))
-        (represents_generator (transformed_aux_mem_generators hb _ (by simp))) (represents_generator
-            (transformed_aux_mem_generators hb _ (by simp)))))
+        (represents_generator (transformed_aux_mem_generators hb _ (by simp))) (represents_generator (transformed_aux_mem_generators hb _ (by simp)))))
     le_rfl) (by norm_num)
 
 theorem represents_reindexed_aux_sup : Represents2 D w w' δ a ζ 2 fun v => chartBoundSup D v δ b :=
-  represents_univ_sup H (fun k v => chartBound5 D v δ (kleinFourPermute k b)) (fun k =>
-      represents_selected_aux_value H hζ (transformed_tuple_reindex hb k))
+  represents_univ_sup H (fun k v => chartBound5 D v δ (kleinFourPermute k b)) (fun k => represents_selected_aux_value H hζ (transformed_tuple_reindex hb k))
     (by norm_num)
 
 theorem represents_threshold_branch_value : Represents2 D w w' δ a ζ 6 fun v => secondaryBound D v δ b :=
   represents_mono2 (represents_ite_of_iff (fun v => primaryBoundSquared D v δ b ≤ (v 2 * (e721402 v b * f670928 D v b) ^ 2) ^ 2)
-    (represented_le_iff H (represents_symbol_branch_max H hζ hb) (represents_pow_succ (represents_mul2 represents_two
-        (represents_pow_succ (represents_mul2 (represents_normalized_first_pair H hζ hb)
+    (represented_le_iff H (represents_symbol_branch_max H hζ hb) (represents_pow_succ (represents_mul2 represents_two (represents_pow_succ (represents_mul2 (represents_normalized_first_pair H hζ hb)
       (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1) le_rfl) (by norm_num) 1) (by norm_num))
-    (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb)
-        (by norm_num)) (represents_reindexed_aux_sup H hζ hb)) (by norm_num)
+    (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num)) (represents_reindexed_aux_sup H hζ hb)) (by norm_num)
 
 theorem branch_condition_iff : IsAdmissibleBlock D w δ b ↔ IsAdmissibleBlock D w' δ b := by
   have e1 := represented_lt_iff H (represents_normalized_first_pair H hζ hb) (represents_one 1) (by norm_num)
@@ -456,23 +440,19 @@ theorem branch_condition_iff : IsAdmissibleBlock D w δ b ↔ IsAdmissibleBlock 
   · have h' : e721402 w' b < 1 := e1.1 h
     rw [if_pos h, if_pos h']
     exact and_congr
-      (represented_lt_iff H (represents_normalized_first_minor H hζ hb) (represents_mul2
-          (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
+      (represented_lt_iff H (represents_normalized_first_minor H hζ hb) (represents_mul2 (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
         (by norm_num))
-      (represented_lt_iff H (represents_normalized_aux_minor H hζ hb 2) (represents_mul2
-          (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
+      (represented_lt_iff H (represents_normalized_aux_minor H hζ hb 2) (represents_mul2 (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
         (by norm_num))
   · have h' : ¬ e721402 w' b < 1 := fun h' => h (e1.2 h')
     rw [if_neg h, if_neg h']
     exact and_congr (represented_eq_iff H (represents_normalized_first_pair H hζ hac) (represents_one 1) (by norm_num))
       (and_congr (represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_one 1) (by norm_num))
-        (and_congr (represented_lt_iff H (represents_normalized_pair_minors H hζ hb)
-            (represents_normalized_minor_sup H hζ hb) (by norm_num))
+        (and_congr (represented_lt_iff H (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
           (represented_lt_iff H (represents_normalized_aux_minor_sup H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))))
 
 theorem controlled_approx_iff : LocalConfiguration w b ↔ LocalConfiguration w' b :=
-  represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_mul2 represents_four
-      (represents_pow_succ (represents_normalized_pair_min H hζ hb) (by norm_num) 7)
+  represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_mul2 represents_four (represents_pow_succ (represents_normalized_pair_min H hζ hb) (by norm_num) 7)
     (by norm_num)) (by norm_num)
 
 end AdmissibleTransformation
@@ -486,34 +466,32 @@ open equivalent_valuations_agree
 theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
   intro K F _ _ _ _ D w w' δ a ζ hζ _ H
   have hch : ∀ q, IsCoordinateTransform a ζ (selectedColumn a ζ q) := transformed_tuple_select
-  have hR : ∀ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q) ↔ IsAdmissibleBlock D w' δ (selectedColumn a ζ q) :=
-      fun q => branch_condition_iff H hζ (hch q)
+  have hR : ∀ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q) ↔ IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun q => branch_condition_iff H hζ (hch q)
   have hE : ∀ q, e721402 w (selectedColumn a ζ q) < 1 ↔ e721402 w' (selectedColumn a ζ q) < 1 := fun q =>
     represented_lt_iff H (represents_normalized_first_pair H hζ (hch q)) (represents_one 1) (by norm_num)
   have hxi : Represents2 D w w' δ a ζ 200 fun v => selectedPrimaryBoundSquared D v δ a ζ := by
     by_cases h1 : ∃ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q)
-    · have hFirst : ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := let ⟨q, hq⟩ := h1; ⟨q, (hR q).1 hq⟩
-      have hc : h1.choose = hFirst.choose := choose_eq_of_pointwise_iff hR h1 hFirst
+    · have hPrimeBoundCase : ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := let ⟨q, hq⟩ := h1; ⟨q, (hR q).1 hq⟩
+      have hc : h1.choose = hPrimeBoundCase.choose := choose_eq_of_pointwise_iff hR h1 hPrimeBoundCase
       obtain ⟨g, hg, e1, e2⟩ := represents_symbol_branch_max H hζ (hch h1.choose)
       refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
       · show selectedPrimaryBoundSquared D w δ a ζ = w g
         rw [selectedPrimaryBoundSquared, dif_pos h1]; exact e1
       · show selectedPrimaryBoundSquared D w' δ a ζ = w' g
-        rw [selectedPrimaryBoundSquared, dif_pos hFirst, ← hc]; exact e2
-    · have hFirst : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
+        rw [selectedPrimaryBoundSquared, dif_pos hPrimeBoundCase, ← hc]; exact e2
+    · have hPrimeBoundCase : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
       by_cases h2 : ∃ q, e721402 w (selectedColumn a ζ q) < 1
       · have h2' : ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
         have hc : h2.choose = h2'.choose := choose_eq_of_pointwise_iff hE h2 h2'
         obtain ⟨g, hg, e1, e2⟩ := represents_pow_succ (represents_max H
-          (represents_mul2 (represents_normalized_first_minor H hζ (hch h2.choose))
-              (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num))
+          (represents_mul2 (represents_normalized_first_minor H hζ (hch h2.choose)) (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num))
           (represents_pow_succ (represents_normalized_aux_minor H hζ (hch h2.choose) 2) (by norm_num) 1) (by norm_num))
           (by norm_num) 1
         refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
         · show selectedPrimaryBoundSquared D w δ a ζ = w g
           rw [selectedPrimaryBoundSquared, dif_neg h1, dif_pos h2]; exact e1
         · show selectedPrimaryBoundSquared D w' δ a ζ = w' g
-          rw [selectedPrimaryBoundSquared, dif_neg hFirst, dif_pos h2', ← hc]; exact e2
+          rw [selectedPrimaryBoundSquared, dif_neg hPrimeBoundCase, dif_pos h2', ← hc]; exact e2
       · have h2' : ¬ ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
         obtain ⟨g, hg, e1, e2⟩ := represents_pow_succ (represents_max H (represents_normalized_minor_sup H hζ transformed_tuple_self)
           (represents_normalized_aux_minor_sup H hζ transformed_tuple_self) (by norm_num)) (by norm_num) 3
@@ -521,18 +499,18 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
         · show selectedPrimaryBoundSquared D w δ a ζ = w g
           rw [selectedPrimaryBoundSquared, dif_neg h1, dif_neg h2]; exact e1
         · show selectedPrimaryBoundSquared D w' δ a ζ = w' g
-          rw [selectedPrimaryBoundSquared, dif_neg hFirst, dif_neg h2']; exact e2
-  have hElim2 : Represents2 D w w' δ a ζ 200 fun v => selectedSecondaryBound D v δ a ζ := by
+          rw [selectedPrimaryBoundSquared, dif_neg hPrimeBoundCase, dif_neg h2']; exact e2
+  have hNear : Represents2 D w w' δ a ζ 200 fun v => selectedSecondaryBound D v δ a ζ := by
     by_cases h1 : ∃ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q)
-    · have hFirst : ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := let ⟨q, hq⟩ := h1; ⟨q, (hR q).1 hq⟩
-      have hc : h1.choose = hFirst.choose := choose_eq_of_pointwise_iff hR h1 hFirst
+    · have hPrimeBoundCase : ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := let ⟨q, hq⟩ := h1; ⟨q, (hR q).1 hq⟩
+      have hc : h1.choose = hPrimeBoundCase.choose := choose_eq_of_pointwise_iff hR h1 hPrimeBoundCase
       obtain ⟨g, hg, e1, e2⟩ := represents_threshold_branch_value H hζ (hch h1.choose)
       refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
       · show selectedSecondaryBound D w δ a ζ = w g
         rw [selectedSecondaryBound, dif_pos h1]; exact e1
       · show selectedSecondaryBound D w' δ a ζ = w' g
-        rw [selectedSecondaryBound, dif_pos hFirst, ← hc]; exact e2
-    · have hFirst : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
+        rw [selectedSecondaryBound, dif_pos hPrimeBoundCase, ← hc]; exact e2
+    · have hPrimeBoundCase : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
       by_cases h2 : ∃ q, e721402 w (selectedColumn a ζ q) < 1
       · have h2' : ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
         have hc : h2.choose = h2'.choose := choose_eq_of_pointwise_iff hE h2 h2'
@@ -541,27 +519,25 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
         · show selectedSecondaryBound D w δ a ζ = w g
           rw [selectedSecondaryBound, dif_neg h1, dif_pos h2]; exact e1
         · show selectedSecondaryBound D w' δ a ζ = w' g
-          rw [selectedSecondaryBound, dif_neg hFirst, dif_pos h2', ← hc]; exact e2
+          rw [selectedSecondaryBound, dif_neg hPrimeBoundCase, dif_pos h2', ← hc]; exact e2
       · have h2' : ¬ ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
         obtain ⟨g, hg, e1, e2⟩ := represents_reindexed_aux_sup H hζ transformed_tuple_self
         refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
         · show selectedSecondaryBound D w δ a ζ = w g
           rw [selectedSecondaryBound, dif_neg h1, dif_neg h2]; exact e1
         · show selectedSecondaryBound D w' δ a ζ = w' g
-          rw [selectedSecondaryBound, dif_neg hFirst, dif_neg h2']; exact e2
-  have hep : Represents2 D w w' δ a ζ 200 fun v => f670928 D v a :=
-      represents_mono2 (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num)
+          rw [selectedSecondaryBound, dif_neg hPrimeBoundCase, dif_neg h2']; exact e2
+  have hep : Represents2 D w w' δ a ζ 200 fun v => f670928 D v a := represents_mono2 (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num)
   refine ⟨?_, fun q => ⟨hR q, controlled_approx_iff H hζ (hch q), ?_⟩⟩
   · intro f hf
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hf
     rcases hf with rfl | rfl | rfl
-    exacts [hxi, hElim2, hep]
+    exacts [hxi, hNear, hep]
   · intro f hf
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hf
     rcases hf with rfl | rfl | rfl | rfl
     exacts [represents_mono2 (represents_normalized_first_pair H hζ (hch q)) (by norm_num),
       represents_mono2 (represents_normalized_pair_min H hζ (hch q)) (by norm_num),
-      represents_mono2 (represents_normalized_pair_minors H hζ (hch q)) (by norm_num),
-          represents_mono2 (represents_normalized_octic_diff H hζ (hch q)) (by norm_num)]
+      represents_mono2 (represents_normalized_pair_minors H hζ (hch q)) (by norm_num), represents_mono2 (represents_normalized_octic_diff H hζ (hch q)) (by norm_num)]
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

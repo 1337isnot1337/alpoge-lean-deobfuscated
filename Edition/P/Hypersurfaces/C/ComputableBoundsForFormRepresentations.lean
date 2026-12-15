@@ -28,9 +28,9 @@ open FormRepresentationCompactness in
 theorem computable_form_representation_bound : JacobianOrPowerRatioBasis → GaloisBasis → UniformComputableBound → FormulaClosureProperties → JacobianEncodingFormulas → BoundedFormRepresentationFormulas → HasEventualBound → ComputableFormRepresentationBound := by
   rintro ⟨L⟩ K s m jacobianFormulas formRepFormulas co E hE
   have u1 : Primrec fun e : ℕ => e.unpair.1 := Primrec.fst.comp Primrec.unpair
-  have hLeMul3 : Primrec fun e : ℕ => e.unpair.2 := Primrec.snd.comp Primrec.unpair
+  have hSndPrimrec : Primrec fun e : ℕ => e.unpair.2 := Primrec.snd.comp Primrec.unpair
   have k : bigN (((top L).finiteIndex fun _ => ℕ).finiteIndex fun _ => ℕ) fun w => w.1.1.1 := ⟨fun e => e.unpair.1.unpair.1, u1.comp u1, fun w => by simp only [Nat.unpair_pair]; rfl⟩
-  have f := is_formula_q K m jacobianFormulas formRepFormulas hE _ (hNormHeight2 u1 k) (hNormHeight2 u1 (hNormHeight2 hLeMul3 k)) (hNormHeight2 hLeMul3 (hNormHeight2 hLeMul3 k)) (K.mor ((top L).finiteIndex fun _ => ℕ) fun _ => ℕ).2.2.2.1
+  have f := is_formula_q K m jacobianFormulas formRepFormulas hE _ (hNormHeight2 u1 k) (hNormHeight2 u1 (hNormHeight2 hSndPrimrec k)) (hNormHeight2 hSndPrimrec (hNormHeight2 hSndPrimrec k)) (K.mor ((top L).finiteIndex fun _ => ℕ) fun _ => ℕ).2.2.2.1
   have g := (K.bdd ((top L).finiteIndex fun _ => ℕ) (fun _ => Unit) (K.sort_closure_properties _ (fun _ => Unit) (fun _ => Unit) 0).1 (fun z => z.2) (K.mor (top L) fun _ => ℕ).2.2.2.1).1
     (fun z b => Q E z.1.1.unpair.1 z.1.1.unpair.2.unpair.1 z.1.1.unpair.2.unpair.2 z.1.2 b) f
   obtain ⟨G, c, h⟩ := s L (fun a M => ∃ b ≤ M, Q E a.1.unpair.1 a.1.unpair.2.unpair.1 a.1.unpair.2.unpair.2 a.2 b) (fun k => k.pair (k.pair k))

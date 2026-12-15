@@ -81,10 +81,10 @@ theorem derivation_mem_of_integral (D : Derivation ℚ K K) (F K₁ : Intermedia
   have hu := (aeval_derivation_mem D F K₁ hF hb (derivative (minpoly F b))).1
   have h2 := (aeval_derivation_mem D F K₁ hF hb (minpoly F b)).2
   rw [minpoly.aeval, map_zero, zero_sub] at h2
-  have hNonzero : aeval b (derivative (minpoly F b)) ≠ 0 :=
+  have hSepDeriv : aeval b (derivative (minpoly F b)) ≠ 0 :=
     (minpoly.irreducible hint).separable.aeval_derivative_ne_zero (minpoly.aeval F b)
   have := mul_mem (inv_mem hu) (neg_mem h2)
-  rwa [neg_neg, ← mul_assoc, inv_mul_cancel₀ hNonzero, one_mul] at this
+  rwa [neg_neg, ← mul_assoc, inv_mul_cancel₀ hSepDeriv, one_mul] at this
 
 def restrictDerivation2 (D : Derivation ℚ K K) (K₁ : IntermediateField ℚ K) (h : ∀ y ∈ K₁, D y ∈ K₁) :
     Derivation ℚ K₁ K₁ where
@@ -103,7 +103,7 @@ end PolynomialBounds11
 
 open PolynomialBounds11 in
 theorem criterion_drop_finiteness : CriterionDropFiniteness := by
-  intro h K _ _ R D H x N _ hfg hDAux8 hEntropyBound2 hHNonneg hHAux11 hx hHx
+  intro h K _ _ R D H x N _ hfg hDAux hEntropyBound hHNonneg hHAux hx hHx
   classical
   obtain ⟨s, hs⟩ := hfg
   set t : Finset K := s ∪ s.image D ∪ {x}
@@ -115,25 +115,25 @@ theorem criterion_drop_finiteness : CriterionDropFiniteness := by
     exact or_comm
   have hsK : ∀ g ∈ (s : Set K), g ∈ K₁ ∧ D g ∈ K₁ := fun g hg =>
     ⟨ht g ((hmem g).mpr (Or.inl (Or.inl hg))), ht _ ((hmem _).mpr (Or.inl (Or.inr ⟨g, hg, rfl⟩)))⟩
-  have hsAux2 : ∀ g ∈ (s : Set K), g ∈ R := fun g hg => hs ▸ Algebra.subset_adjoin hg
+  have hsSubR : ∀ g ∈ (s : Set K), g ∈ R := fun g hg => hs ▸ Algebra.subset_adjoin hg
   have hRK : ∀ r ∈ R, r ∈ K₁ := by
     intro r hr
     rw [← hs] at hr
     exact (Algebra.adjoin_le (S := K₁.toSubalgebra) (fun g hg => (hsK g hg).1)) hr
   set F := IntermediateField.adjoin ℚ (s : Set K)
   have hF := adjoin_closed_under_derivation D K₁ s hsK
-  have hRF : R ≤ F.toSubalgebra := by
+  have hRLeF : R ≤ F.toSubalgebra := by
     rw [← hs]
     exact Algebra.adjoin_le (IntermediateField.subset_adjoin ℚ _)
   have halg : ∀ y ∈ K₁, IsAlgebraic R y := by
     refine isAlgebraic_of_mem_adjoin2 R _ fun y hy => ?_
     rcases (hmem y).mp hy with (hy | ⟨g, hg, rfl⟩) | rfl
-    · exact isAlgebraic_algebraMap (⟨y, hsAux2 y hy⟩ : R)
-    · exact (hDAux8 g (hsAux2 g hg)).isAlgebraic
+    · exact isAlgebraic_algebraMap (⟨y, hsSubR y hy⟩ : R)
+    · exact (hDAux g (hsSubR g hg)).isAlgebraic
     · exact hx
   have hstab : ∀ y ∈ K₁, D y ∈ K₁ := fun y hy =>
     derivation_mem_of_integral D F K₁ hF hy
-      (show IsAlgebraic F y from IsAlgebraic.tower_top_of_subalgebra_le hRF (halg y hy)).isIntegral
+      (show IsAlgebraic F y from IsAlgebraic.tower_top_of_subalgebra_le hRLeF (halg y hy)).isIntegral
   set R₁ : Subalgebra ℚ K₁ := R.comap K₁.val with hR₁
   let D₁ := restrictDerivation2 D K₁ hstab
   let φ₀ : R₁ →+* R :=
@@ -158,17 +158,17 @@ theorem criterion_drop_finiteness : CriterionDropFiniteness := by
     rw [IntermediateField.adjoin_map, IntermediateField.coe_val,
       Set.image_preimage_eq_of_subset (fun y hy => ⟨⟨y, ht y hy⟩, rfl⟩), ← AlgHom.fieldRange_eq_map,
       IntermediateField.fieldRange_val]
-  have hRFG : R₁.FG := by
+  have hR1FG : R₁.FG := by
     refine Subalgebra.fg_of_fg_map R₁ K₁.val Subtype.val_injective ?_
     rw [hR₁, Subalgebra.map_comap_eq, inf_eq_left.mpr fun r hr => ⟨⟨r, hRK r hr⟩, rfl⟩]
     exact ⟨s, hs⟩
-  have hAlgebraic6 : ∀ y : K₁, IsAlgebraic R₁ y := fun y =>
+  have hAlgR1 : ∀ y : K₁, IsAlgebraic R₁ y := fun y =>
     (isAlgebraic_ringHom_iff_of_comp_eq φ (K₁.val : K₁ →+* K) hinj hcomp).mp (halg y y.2)
   have hxK : x ∈ K₁ := ht x ((hmem x).mpr (Or.inr rfl))
-  have hHK := hRK H hEntropyBound2
-  have key := h K₁ R₁ D₁ ⟨H, hHK⟩ ⟨x, hxK⟩ N ⟨hTopFG, hAlgebraic6⟩ hRFG
-    (fun r hr => hint _ (by simpa [D₁] using hDAux8 _ hr)) hEntropyBound2 (fun e => hHNonneg (congrArg Subtype.val e))
-    (hint _ (by simpa [D₁] using hHAux11)) (hAlgebraic6 _) (hint _ (by simpa [D₁] using hHx))
+  have hHK := hRK H hEntropyBound
+  have key := h K₁ R₁ D₁ ⟨H, hHK⟩ ⟨x, hxK⟩ N ⟨hTopFG, hAlgR1⟩ hR1FG
+    (fun r hr => hint _ (by simpa [D₁] using hDAux _ hr)) hEntropyBound (fun e => hHNonneg (congrArg Subtype.val e))
+    (hint _ (by simpa [D₁] using hHAux)) (hAlgR1 _) (hint _ (by simpa [D₁] using hHx))
   simpa [D₁] using IsIntegral.map_of_comp_eq (φ : R₁ →+* R) (K₁.val : K₁ →+* K) hcomp key
 
 end ArithmeticCore.EffectiveDerivationBounds

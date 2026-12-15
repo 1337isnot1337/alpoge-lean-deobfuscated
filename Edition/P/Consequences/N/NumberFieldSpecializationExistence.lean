@@ -75,55 +75,54 @@ theorem exists_numberField_hom_of_fg {k E C : Type} [Field k] [NumberField k] [F
   have hq : aeval y q ≠ 0 := by
     simp only [q, map_prod, hAevalSub]
     exact Finset.prod_ne_zero_iff.mpr fun t _ => hQ t
-  obtain ⟨x, hxF, hEvalQ2, hrel⟩ := hd q hq
+  obtain ⟨x, hxF, hqNe, hrel⟩ := hd q hq
   let L := Localization.Away q
   have hunit : ∀ t : (s : Set K'), IsUnit (algebraMap _ L (sub (Q t))) := fun t =>
     isUnit_of_dvd_unit (map_dvd _ (Finset.dvd_prod_of_mem (fun t => sub (Q t)) (show (t : K') ∈ s from t.2)))
       (IsLocalization.Away.algebraMap_isUnit (S := L) q)
   let w : ↥(s : Set K') → L := fun t => algebraMap _ L (sub (P t)) * ↑(hunit t).unit⁻¹
-  let evalLift2 : L →+* C := IsLocalization.Away.lift q (g := (aeval y).toRingHom) (isUnit_iff_ne_zero.mpr hq)
-  let evalLiftX : L →+* E := IsLocalization.Away.lift q (g := eval x) (isUnit_iff_ne_zero.mpr hEvalQ2)
-  have hYDef : ∀ a, evalLift2 (algebraMap _ L a) = aeval y a := fun a => IsLocalization.Away.lift_eq _ _ a
-  have hLiftEq : ∀ a, evalLiftX (algebraMap _ L a) = eval x a := fun a => IsLocalization.Away.lift_eq _ _ a
-  have hAux : ∀ h : L, evalLift2 h = 0 → evalLiftX h = 0 := by
+  let evalLift3 : L →+* C := IsLocalization.Away.lift q (g := (aeval y).toRingHom) (isUnit_iff_ne_zero.mpr hq)
+  let evalLift : L →+* E := IsLocalization.Away.lift q (g := eval x) (isUnit_iff_ne_zero.mpr hqNe)
+  have hEvalLiftY : ∀ a, evalLift3 (algebraMap _ L a) = aeval y a := fun a => IsLocalization.Away.lift_eq _ _ a
+  have hLiftEq : ∀ a, evalLift (algebraMap _ L a) = eval x a := fun a => IsLocalization.Away.lift_eq _ _ a
+  have hKerLe : ∀ h : L, evalLift3 h = 0 → evalLift h = 0 := by
     intro h hh
     obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj q h
-    have hY := congrArg evalLift2 ha
-    have hX := congrArg evalLiftX ha
-    rw [map_mul, hh, zero_mul, hYDef] at hY
+    have hY := congrArg evalLift3 ha
+    have hX := congrArg evalLift ha
+    rw [map_mul, hh, zero_mul, hEvalLiftY] at hY
     rw [map_mul, map_pow, hLiftEq, hLiftEq, hrel a hY.symm] at hX
-    exact (mul_eq_zero.mp hX).resolve_right (pow_ne_zero _ hEvalQ2)
-  have hw : ∀ t, evalLift2 (w t) = ι t := fun t => by
-    simp only [w, map_mul, map_units_inv, IsUnit.unit_spec, hYDef, hAevalSub]
+    exact (mul_eq_zero.mp hX).resolve_right (pow_ne_zero _ hqNe)
+  have hw : ∀ t, evalLift3 (w t) = ι t := fun t => by
+    simp only [w, map_mul, map_units_inv, IsUnit.unit_spec, hEvalLiftY, hAevalSub]
     rw [← div_eq_mul_inv, div_eq_iff (hQ t)]
     exact (hPQ t).symm
-  let θ : MvPolynomial (s : Set K') ℚ →+* L := eval₂Hom ((algebraMap (MvPolynomial (Fin (r + 1)) E) L).comp
-      (algebraMap ℚ (MvPolynomial (Fin (r + 1)) E))) w
+  let θ : MvPolynomial (s : Set K') ℚ →+* L := eval₂Hom ((algebraMap (MvPolynomial (Fin (r + 1)) E) L).comp (algebraMap ℚ (MvPolynomial (Fin (r + 1)) E))) w
   let π : MvPolynomial (s : Set K') ℚ →ₐ[ℚ] Algebra.adjoin ℚ (s : Set K') :=
     aeval fun t => ⟨t, Algebra.subset_adjoin t.2⟩
-  have hPiAeval : ∀ g, (π g : K') = aeval Subtype.val g := fun g =>
+  have hPiApply : ∀ g, (π g : K') = aeval Subtype.val g := fun g =>
     ring_hom_apply_eq_of_eq_on_vars ((Algebra.adjoin ℚ (s : Set K')).val.toRingHom.comp π.toRingHom)
       (aeval Subtype.val).toRingHom (fun i => by simp [π]) g
-  have hSurj10 : Function.Surjective (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')) := by
+  have hPiSurj : Function.Surjective (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')) := by
     intro a
     have hmem : (a : K') ∈ (aeval (R := ℚ) (Subtype.val : ↥(s : Set K') → K')).range := by
       rw [← Algebra.adjoin_eq_range]; exact a.2
     obtain ⟨g, hg⟩ := hmem
-    exact ⟨g, Subtype.ext (by rw [AlgHom.coe_toRingHom, hPiAeval]; exact hg)⟩
-  let ψ : MvPolynomial (s : Set K') ℚ →+* E := evalLiftX.comp θ
-  have hKer : RingHom.ker (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')) ≤ RingHom.ker ψ := by
+    exact ⟨g, Subtype.ext (by rw [AlgHom.coe_toRingHom, hPiApply]; exact hg)⟩
+  let ψ : MvPolynomial (s : Set K') ℚ →+* E := evalLift.comp θ
+  have hKerLe2 : RingHom.ker (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')) ≤ RingHom.ker ψ := by
     intro g hg
     rw [RingHom.mem_ker] at hg ⊢
     have hg' : π g = 0 := hg
-    have h0 : ι (aeval Subtype.val g) = 0 := by rw [← hPiAeval, hg']; simp
-    apply hAux
+    have h0 : ι (aeval Subtype.val g) = 0 := by rw [← hPiApply, hg']; simp
+    apply hKerLe
     rw [← h0]
-    exact ring_hom_apply_eq_of_eq_on_vars (evalLift2.comp θ) (ι.comp (aeval Subtype.val).toRingHom)
+    exact ring_hom_apply_eq_of_eq_on_vars (evalLift3.comp θ) (ι.comp (aeval Subtype.val).toRingHom)
       (fun t => by simp [θ, hw]) g
-  let ρ := (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')).liftOfSurjective hSurj10 ⟨ψ, hKer⟩
+  let ρ := (π : MvPolynomial (s : Set K') ℚ →+* Algebra.adjoin ℚ (s : Set K')).liftOfSurjective hPiSurj ⟨ψ, hKerLe2⟩
   have hρ : ∀ a, ρ a ∈ F' := by
     intro a
-    obtain ⟨g, rfl⟩ := hSurj10 a
+    obtain ⟨g, rfl⟩ := hPiSurj a
     rw [RingHom.liftOfSurjective_comp_apply]
     refine ringHom_rat_mem_intermediateField F' ψ (fun t => ?_) g
     have hmem : ∀ g, eval x (sub g) ∈ F' := by

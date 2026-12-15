@@ -51,7 +51,7 @@ theorem integral_step_eq_compress_add_sum {A : ArithmeticModel} {y : A.M.F} {R :
       ∑ i ∈ Finset.Ioc (-M) M, χ (y.step (i : ℝ)) =
         ∑ i ∈ Finset.Ioc (-M) M, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) +
           ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) := by
-    intro M low high hSqrtBound2
+    intro M low high hInterval
     have zero : ∑ j ∈ Finset.Ioc M (M + L), χ (y.step (j : ℝ)) = 0 :=
         Finset.sum_eq_zero fun j hj => by
       have hj : (R : ℤ) < j := by have := (Finset.mem_Ioc.1 hj).1; omega
@@ -102,16 +102,16 @@ theorem compress_const {A : ArithmeticModel} (a c : ℝ) (k : ℝ≥0) :
     · linarith
 
 theorem interval_removal_bounds2 : IntegerStepCompressionEstimate := by
-  intro A d q n y R L a hn hfin hPointEq hL
-  have finite_parameters_for_polynomials : A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) :=
+  intro A d q n y R L a hn hfin hR hL
+  have hApproachHolds : A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) :=
       hfin.of_step_range_subset EffectiveMixedShimuraModelForm.UnitIntervalModel.steps_from_outer
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
-  have hDegreeSum := integral_step_eq_compress_add_sum hPointEq a L (fun S => d.deg S) d.deg_bot d.deg_top
-  have hSplit6 := integral_step_eq_compress_add_sum hPointEq a L (fun S => A.localHeight q S n) (localHeight_bot q n)
+  have hDegreeSum := integral_step_eq_compress_add_sum hR a L (fun S => d.deg S) d.deg_bot d.deg_top
+  have hIntervalAux := integral_step_eq_compress_add_sum hR a L (fun S => A.localHeight q S n) (localHeight_bot q n)
       (localHeight_top_of_volume_zero q hn)
   have hSumDegNonpos : ∑ i ∈ Finset.Ioc a (a + L), d.deg (y.step (i : ℝ)) ≤ 0 :=
     Finset.sum_nonpos fun i _ => d.nonpos _ (hfin.2 _)
-  refine ⟨finite_parameters_for_polynomials, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hPointEq, ?_, ?_, ?_, ?_⟩
+  refine ⟨hApproachHolds, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hR, ?_, ?_, ?_, ?_⟩
   · simp only [DegreeTheory.D]
     linarith
   · have center : dist y (Filtration2.const (Filtration2.mean2 y)) = norm2 y.center2 := by
@@ -136,9 +136,9 @@ theorem interval_removal_bounds2 : IntegerStepCompressionEstimate := by
         (fun j : ℤ => constrainedValue d q n (y.step (j : ℝ)))
       ⟨a + L, Finset.mem_Ioc.2 ⟨by omega, le_rfl⟩⟩
     refine ⟨c, (Finset.mem_Ioc.1 hc).1, (Finset.mem_Ioc.1 hc).2, ?_⟩
-    have hIntervalSumLe := Finset.sum_le_card_nsmul (Finset.Ioc a (a + L))
+    have hSumLeCard := Finset.sum_le_card_nsmul (Finset.Ioc a (a + L))
         (fun j : ℤ => constrainedValue d q n (y.step (j : ℝ))) _ hCMax
-    rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at hIntervalSumLe
+    rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at hSumLeCard
     have expand : ∑ i ∈ Finset.Ioc a (a + L), constrainedValue d q n (y.step (i : ℝ)) =
         ∑ i ∈ Finset.Ioc a (a + L), d.deg (y.step (i : ℝ)) +
           Real.log q * ∑ i ∈ Finset.Ioc a (a + L), A.localHeight q (y.step (i : ℝ)) n := by
@@ -146,9 +146,9 @@ theorem interval_removal_bounds2 : IntegerStepCompressionEstimate := by
     have hb : Real.log q * (∫ c, A.localHeight q (y.step c) n) =
         Real.log q * (∫ c, A.localHeight q ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c) n) +
           Real.log q * ∑ i ∈ Finset.Ioc a (a + L), A.localHeight q (y.step (i : ℝ)) n := by
-      rw [hSplit6, mul_add]
+      rw [hIntervalAux, mul_add]
     simp only [localFiltrationValue, DegreeTheory.D]
-    rw [b_eq_integral_localHeight q finite_parameters_for_polynomials.1 hn, b_eq_integral_localHeight q hfin.1 hn]
+    rw [b_eq_integral_localHeight q hApproachHolds.1 hn, b_eq_integral_localHeight q hfin.1 hn]
     linarith
 
 end ArithmeticCore.E.IsAdmissibleZeta

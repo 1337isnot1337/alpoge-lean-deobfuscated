@@ -46,7 +46,7 @@ theorem cast_homogeneous_eval_eq_pow_mul_eval (n : ℕ) (φ : ℤ[X]) (hIndexWei
 
 theorem primitive_zero_encard_le (n : ℕ) (φ : ℤ[X]) (hsq : IsSquarefreeBinaryForm n (φ.map (Int.castRingHom ℚ))) :
     {p : ℤ × ℤ | homogeneousEval n φ p.1 p.2 = 0 ∧ IsCoprime p.1 p.2}.encard ≤ ((2 * n + 2 : ℕ) : ℕ∞) := by
-  have hNonzero : φ.map (Int.castRingHom ℚ) ≠ 0 := fun h => not_squarefree_zero (h ▸ hsq.1)
+  have hMapNeZero : φ.map (Int.castRingHom ℚ) ≠ 0 := fun h => not_squarefree_zero (h ▸ hsq.1)
   have hIndexWeightEq : (φ.map (Int.castRingHom ℚ)).natDegree ≤ n := by rcases hsq.2 with h | h <;> omega
   let R : Finset (ℤ × ℤ) := {(1, 0), (-1, 0)} ∪ (φ.map (Int.castRingHom ℚ)).roots.toFinset.biUnion
     fun q => {(q.num, (q.den : ℤ)), (-q.num, -(q.den : ℤ))}
@@ -58,13 +58,13 @@ theorem primitive_zero_encard_le (n : ℕ) (φ : ℤ[X]) (hsq : IsSquarefreeBina
     · left
       rcases Int.isUnit_iff.mp (isCoprime_zero_right.mp hc) with rfl | rfl <;> simp
     · right
-      have hRoot5 : ((x : ℚ) / y) ∈ (φ.map (Int.castRingHom ℚ)).roots := by
-        rw [mem_roots hNonzero, IsRoot.def]
+      have hRootMem : ((x : ℚ) / y) ∈ (φ.map (Int.castRingHom ℚ)).roots := by
+        rw [mem_roots hMapNeZero, IsRoot.def]
         have h := cast_homogeneous_eval_eq_pow_mul_eval n φ hIndexWeightEq x y hy
         simp only at hWitness
         rw [hWitness, Int.cast_zero] at h
         exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ (by exact_mod_cast hy))
-      refine ⟨(x : ℚ) / y, hRoot5, ?_⟩
+      refine ⟨(x : ℚ) / y, hRootMem, ?_⟩
       have hcop : Nat.Coprime x.natAbs y.natAbs := Int.isCoprime_iff_gcd_eq_one.mp hc
       rcases hy.lt_or_gt with hneg | hpos
       · have hq : ((x : ℚ) / y) = ((-x : ℤ) : ℚ) / ((-y : ℤ) : ℚ) := by push_cast; rw [neg_div_neg_eq]
@@ -105,15 +105,15 @@ private lemma large_value_bound_of_small_solution (hsum : SmallPrimitiveThueSolu
     rintro rfl
     simp only [abs_zero] at hC
     exact (hC.trans_le' (by positivity)).false
-  obtain ⟨p, hp, hUpper⟩ := hN₀ φ H m _ hsq hH hm (fun p hp => hp) hlt
+  obtain ⟨p, hp, hpDvd7⟩ := hN₀ φ H m _ hsq hH hm (fun p hp => hp) hlt
   obtain ⟨hWitness, -⟩ := hp
   set M := max |p.1| |p.2|
   have hbound := abs_homogeneous_eval_le_coeff_bound n φ H hH p.1 p.2
   rw [hWitness] at hbound
   have hpos : 0 < |m| := abs_pos.mpr hm
   have hHNonneg : (0 : ℤ) ≤ H := by positivity
-  have hMBound : 0 ≤ M := (abs_nonneg _).trans (le_max_left _ _)
-  have hAux : |m| ≤ (((n + 1) ^ 2 * N₀ * H ^ (N₀ + 2) : ℕ) : ℤ) := by
+  have hMNonneg : 0 ≤ M := (abs_nonneg _).trans (le_max_left _ _)
+  have hmBound : |m| ≤ (((n + 1) ^ 2 * N₀ * H ^ (N₀ + 2) : ℕ) : ℤ) := by
     have h1 : |m| * |m| ≤ ((n + 1) * H * M ^ n) * ((n + 1) * H * M ^ n) :=
       mul_le_mul hbound hbound hpos.le (hpos.le.trans hbound)
     have h2 : ((n + 1) * H * M ^ n) * ((n + 1) * H * M ^ n) = (n + 1) ^ 2 * H ^ 2 * M ^ (2 * n) := by
@@ -123,11 +123,11 @@ private lemma large_value_bound_of_small_solution (hsum : SmallPrimitiveThueSolu
     refine le_of_mul_le_mul_right ?_ hpos
     calc |m| * |m| ≤ (n + 1 : ℤ) ^ 2 * H ^ 2 * (N₀ * H ^ N₀ * |m|) := h1.trans (h2 ▸ h3)
       _ = (((n + 1) ^ 2 * N₀ * H ^ (N₀ + 2) : ℕ) : ℤ) * |m| := by push_cast; ring
-  have hEstimate20 : (n + 1) ^ 2 * N₀ * H ^ (N₀ + 2) ≤ C * H ^ C := by
-    rcases Nat.eq_zero_or_pos H with rfl | hPositive
+  have hCBound : (n + 1) ^ 2 * N₀ * H ^ (N₀ + 2) ≤ C * H ^ C := by
+    rcases Nat.eq_zero_or_pos H with rfl | hHPos7
     · simp [hSum14]
     · gcongr <;> omega
-  have : |m| ≤ ((C * H ^ C : ℕ) : ℤ) := hAux.trans (by exact_mod_cast hEstimate20)
+  have : |m| ≤ ((C * H ^ C : ℕ) : ℤ) := hmBound.trans (by exact_mod_cast hCBound)
   push_cast at this
   exact absurd hC (not_lt.mpr this)
 
@@ -137,14 +137,14 @@ private lemma finite_thue_solutions_of_ne_zero (hsum : SmallPrimitiveThueSolutio
   obtain ⟨N₁, hN₁⟩ := hsum n hn 1
   set S := {p : ℤ × ℤ | homogeneousEval n φ p.1 p.2 = m ∧ IsCoprime p.1 p.2}
   set B : ℤ := N₁ * H ^ N₁ * |m|
-  have hEstimate4 : (S ∩ {p | B < max |p.1| |p.2|}).Finite := by
+  have hFinite : (S ∩ {p | B < max |p.1| |p.2|}).Finite := by
     refine Set.finite_of_encard_le_coe (k := N₁) ?_
     by_contra hlt
     rw [not_le] at hlt
-    obtain ⟨p, hp, hUpper⟩ := hN₁ φ H m _ hsq hH hm (fun p hp => hp.1) hlt
-    rw [pow_one] at hUpper
-    exact absurd hp.2 (not_lt.mpr hUpper)
-  refine (hEstimate4.union ((Set.finite_Icc (-B) B).prod (Set.finite_Icc (-B) B))).subset ?_
+    obtain ⟨p, hp, hpDvd7⟩ := hN₁ φ H m _ hsq hH hm (fun p hp => hp.1) hlt
+    rw [pow_one] at hpDvd7
+    exact absurd hp.2 (not_lt.mpr hpDvd7)
+  refine (hFinite.union ((Set.finite_Icc (-B) B).prod (Set.finite_Icc (-B) B))).subset ?_
   rintro ⟨x, y⟩ hp
   by_cases hb : B < max |x| |y|
   · exact Or.inl ⟨hp, hb⟩
@@ -155,7 +155,7 @@ theorem thue_bounds_of_small_solution : SmallThueBoundImpliesLargeAndFixedBounds
   intro hsum
   have hL := large_value_bound_of_small_solution hsum
   refine ⟨hL, fun n hn φ hsq => ?_⟩
-  obtain ⟨hLinear3, C, hNLe⟩ := hL n hn
+  obtain ⟨threshold, C, hCSpec⟩ := hL n hn
   set H : ℕ := ∑ i ∈ Finset.range (φ.natDegree + 1), (φ.coeff i).natAbs
   have hH : ∀ i, |φ.coeff i| ≤ H := by
     intro i
@@ -172,9 +172,9 @@ theorem thue_bounds_of_small_solution : SmallThueBoundImpliesLargeAndFixedBounds
     · exact finite_primitive_homogeneous_zeros n φ hsq
     · exact finite_thue_solutions_of_ne_zero hsum n hn φ H hsq hH m hm
   set K : ℤ := ((C * H ^ C : ℕ) : ℤ)
-  refine ⟨hLinear3 + ∑ m ∈ Finset.Icc (-K) K, (S m).ncard, fun m => ?_⟩
+  refine ⟨threshold + ∑ m ∈ Finset.Icc (-K) K, (S m).ncard, fun m => ?_⟩
   by_cases hm : K < |m|
-  · refine (hNLe φ H m hsq hH (by simpa [K] using hm)).trans ?_
+  · refine (hCSpec φ H m hsq hH (by simpa [K] using hm)).trans ?_
     exact_mod_cast Nat.le_add_right _ _
   · rw [not_lt, abs_le] at hm
     change (S m).encard ≤ _

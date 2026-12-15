@@ -55,10 +55,10 @@ theorem log_volume_diff_pairChartTuple (hN : LocalNormProperties Ω (V × V') (V
     funext i
     simp only [pairChartTuple_eq_matrix_mul, Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul, Matrix.of_apply]
     exact Finset.sum_comm
-  have hDetAux4 : (Matrix.of M).det ≠ 0 := by
+  have hDetNe : (Matrix.of M).det ≠ 0 := by
     intro h
-    obtain ⟨v, hNz2, hWitness⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h
-    apply hNz2
+    obtain ⟨v, hvNe, hvMul⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h
+    apply hvNe
     funext i
     refine Fintype.linearIndependent_iff.mp hu v ?_ i
     rw [hu']
@@ -66,11 +66,11 @@ theorem log_volume_diff_pairChartTuple (hN : LocalNormProperties Ω (V × V') (V
     rw [Finset.sum_comm]
     simp only [← Finset.sum_smul]
     refine Finset.sum_eq_zero fun k _ => ?_
-    have := congrFun hWitness k
+    have := congrFun hvMul k
     simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, Pi.zero_apply] at this
     rw [this, zero_smul]
   rw [h1, h2, Matrix.det_mul, det_upper_block_matrix, map_mul, map_pow,
-    neg_log_mul ((b.ne_zero_iff).mpr hDetAux4) (pow_ne_zero _ ((b.ne_zero_iff).mpr hw0)), neg_log_pow]
+    neg_log_mul ((b.ne_zero_iff).mpr hDetNe) (pow_ne_zero _ ((b.ne_zero_iff).mpr hw0)), neg_log_pow]
   ring
 
 theorem span_and_norm_bounds_of_pairChart (hG : SpanGaugeMappingBounds) (hN : LocalNormProperties Ω (V × V') (V × V') b) (hf : IsOrthonormal2 b ν f)
@@ -86,9 +86,9 @@ theorem span_and_norm_bounds_of_pairChart (hG : SpanGaugeMappingBounds) (hN : Lo
       ∀ p ∈ (Submodule.span Ω (Set.range f)).prod (Submodule.span Ω (Set.range f')),
         ν p.1 ⊔ ν' p.2 ≤ spanGauge b A p ∧ b w * spanGauge b A p ≤ ν p.1 ⊔ ν' p.2 := by
   have hDiffBound9 := isOrthonormal_gauge_pairChartTuple hG hf hf' hw0 hA₁ hDecomp46
-  have hSpan := span_pairChartTuple f f' hw0
-  rw [← hSpan]
-  refine ⟨le_antisymm ((Submodule.span_le.mpr hA₂).trans hSpan.ge)
+  have hEq := span_pairChartTuple f f' hw0
+  rw [← hEq]
+  refine ⟨le_antisymm ((Submodule.span_le.mpr hA₂).trans hEq.ge)
     (Submodule.span_mono (Set.range_subset_iff.mpr hA₁)), ⟨r + r, _, rfl, hDiffBound9⟩, ?_, ?_⟩
   · have : FiniteDimensional Ω (Submodule.span Ω (Set.range (graphAndScaledLeft f f' w))) :=
       FiniteDimensional.span_of_finite Ω (Set.finite_range _)

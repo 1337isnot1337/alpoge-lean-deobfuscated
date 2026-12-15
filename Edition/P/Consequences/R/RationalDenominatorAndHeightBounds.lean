@@ -46,9 +46,9 @@ private lemma one_lt_valuation_div_iff_denom_mem {a b : ℤ} (hb : b ≠ 0) (hab
       obtain ⟨u, w, h⟩ := hab.map (Int.castRingHom (𝓞 ℚ))
       refine v.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 (h ▸ ?_))
       exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hav) (Ideal.mul_mem_left _ _ hbv)
-    have hNonneg6 : v.valuation ℚ (algebraMap (𝓞 ℚ) ℚ b) ≠ 0 := by simpa using hb
+    have hValNeZero : v.valuation ℚ (algebraMap (𝓞 ℚ) ℚ b) ≠ 0 := by simpa using hb
     rw [v.valuation_eq_one_iff_notMem.2 hav, one_div]
-    exact one_lt_inv_iff₀.2 ⟨zero_lt_iff.2 hNonneg6, (v.valuation_lt_one_iff_mem _).2 hbv⟩
+    exact one_lt_inv_iff₀.2 ⟨zero_lt_iff.2 hValNeZero, (v.valuation_lt_one_iff_mem _).2 hbv⟩
 
 private lemma log_radical_le_denominator_support {a b : ℤ} (hb : b ≠ 0) (hab : IsCoprime a b) :
     log (abcRadical b.natAbs) ≤ logDenominatorRadical ((a : ℚ) / b) := by

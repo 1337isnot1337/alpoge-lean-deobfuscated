@@ -71,29 +71,29 @@ private theorem continuousOn_projective_form {N : ℕ} {X V : ℂ → ComplexVec
   positivity
 
 theorem analytic_disc_uniform_bound : JointInitialConditionStep := by
-  intro hL hG hR hLogLeS N T
+  intro hL hG hR hS2 N T
   obtain ⟨C, hC⟩ := JointInitialConditionStep.ProjectionCoefficientBounds.exists_projection_coeff_energy_bound N T
   refine ⟨4 * C, ?_⟩
-  intro X V A hBAux2 hVSpec hTLe2 hS
-  have hX := hBAux2.1
+  intro X V A hBAux hVSpec hTLe hS
+  have hX := hBAux.1
   have hV := hVSpec.1
   have hXNeZero2 : ∀ z ∈ closedBall (0 : ℂ) 1, X z ≠ 0 := by
     intro z hz h0
-    have := hTLe2 z hz
+    have := hTLe z hz
     simp [h0] at this
     linarith
   set P : ℂ → ℂ := fun t => star (X t) ⬝ᵥ V t / normSq2 (X t) with hPEq
-  obtain ⟨hSmooth6, hFAnalytic, hAnalytic17⟩ := JointInitialConditionStep.ProjectionCoefficientBounds.real_analytic_projective_data hX hV hXNeZero2
-  obtain ⟨a, b, ha, hb, hab⟩ := hLogLeS P (fun z hz => hSmooth6 z (sphere_subset_closedBall hz))
+  obtain ⟨hSmooth6, hFAnalytic, hAnalytic⟩ := JointInitialConditionStep.ProjectionCoefficientBounds.real_analytic_projective_data hX hV hXNeZero2
+  obtain ⟨a, b, ha, hb, hab⟩ := hS2 P (fun z hz => hSmooth6 z (sphere_subset_closedBall hz))
   have hPc : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 P z := fun z hz => (hSmooth6 z hz).contDiffAt
   have hB := JointInitialConditionStep.BoundaryEnergyEstimate.dz_error_energy_le_dbar_energy hG P a b hPc ha hb hab
-  obtain ⟨hOneLe2, hCTwoLe⟩ := hC X V hBAux2 hVSpec hTLe2
+  obtain ⟨hCBound, hCSpec⟩ := hC X V hBAux hVSpec hTLe
   have ha' : ContinuousOn (deriv a) (closedBall 0 1) := ha.deriv.continuousOn
   have hFirstEst := continuousOn_wirtinger_deriv hSmooth6
   have hSecondEst := continuousOn_wirtinger_conj_deriv hSmooth6
-  have one_le_I_two : IntegrableOn (fun z => ‖exists_conjugating P z 1 - deriv a z‖ ^ 2) (ball (0 : ℂ) 1) :=
+  have hIntDiff : IntegrableOn (fun z => ‖exists_conjugating P z 1 - deriv a z‖ ^ 2) (ball (0 : ℂ) 1) :=
     integrableOn_unit_ball_of_continuous (by fun_prop)
-  have one_le_second_constant : IntegrableOn (fun z => ‖wirtingerDbar P z 1‖ ^ 2) (ball (0 : ℂ) 1) := integrableOn_unit_ball_of_continuous (by fun_prop)
+  have hIntSq : IntegrableOn (fun z => ‖wirtingerDbar P z 1‖ ^ 2) (ball (0 : ℂ) 1) := integrableOn_unit_ball_of_continuous (by fun_prop)
   refine ⟨a, ha, ?_, ?_⟩
   · calc ∫ z in ball (0 : ℂ) 1, ‖deriv a z‖ ^ 2
         ≤ ∫ z in ball (0 : ℂ) 1, (2 * ‖exists_conjugating P z 1‖ ^ 2 + 2 * ‖exists_conjugating P z 1 - deriv a z‖ ^ 2) := by
@@ -105,22 +105,22 @@ theorem analytic_disc_uniform_bound : JointInitialConditionStep := by
             norm_nonneg (exists_conjugating P z 1 - deriv a z), sq_nonneg (‖exists_conjugating P z 1‖ - ‖exists_conjugating P z 1 - deriv a z‖)]
       _ = (2 * ∫ z in ball (0 : ℂ) 1, ‖exists_conjugating P z 1‖ ^ 2) +
             2 * ∫ z in ball (0 : ℂ) 1, ‖exists_conjugating P z 1 - deriv a z‖ ^ 2 := by
-          rw [integral_add ((integrableOn_unit_ball_of_continuous (by fun_prop)).const_mul 2) (one_le_I_two.const_mul 2), integral_const_mul,
+          rw [integral_add ((integrableOn_unit_ball_of_continuous (by fun_prop)).const_mul 2) (hIntDiff.const_mul 2), integral_const_mul,
             integral_const_mul]
       _ ≤ 4 * C := by
-          have e1 : ∫ z in ball (0 : ℂ) 1, ‖exists_conjugating P z 1‖ ^ 2 ≤ C := hOneLe2
-          have e2 : ∫ z in ball (0 : ℂ) 1, ‖wirtingerDbar P z 1‖ ^ 2 ≤ C := hCTwoLe
+          have e1 : ∫ z in ball (0 : ℂ) 1, ‖exists_conjugating P z 1‖ ^ 2 ≤ C := hCBound
+          have e2 : ∫ z in ball (0 : ℂ) 1, ‖wirtingerDbar P z 1‖ ^ 2 ≤ C := hCSpec
           linarith
   · set F : ℂ → ℝ := fun t => projectiveMetricSq (X t) (V t) with hFDef
     set e : ℂ → ℝ := fun z => projectiveMetricSq (X z) (deriv X z) with heDef
-    have hCoordNondeg : ContinuousOn X (closedBall 0 1) := hX.continuousOn
-    have hRegularity2 : ContinuousOn (deriv X) (closedBall 0 1) := hX.deriv.continuousOn
-    have ce : ContinuousOn e (closedBall 0 1) := continuousOn_projective_form hCoordNondeg hRegularity2 hXNeZero2
-    have cF : ContinuousOn F (closedBall 0 1) := continuousOn_projective_form hCoordNondeg hV.continuousOn hXNeZero2
-    have alpha_add_three_le_two_pow_I_two : IntegrableOn (fun z => leviForm2 F z 1) (ball (0 : ℂ) 1) := integrableOn_unit_ball_of_continuous (continuousOn_levi_unit hFAnalytic)
-    have slotLabels := continuousOn_wirtinger_deriv (analyticOnNhd_complex_of_real hFAnalytic)
-    have widthFactor := continuousOn_wirtinger_conj_deriv (analyticOnNhd_complex_of_real hAnalytic17)
-    have scaled_second_constant_le_aux : IntegrableOn (fun z => 2 * (exists_conjugating (fun t => (F t : ℂ)) z 1 *
+    have hXCont : ContinuousOn X (closedBall 0 1) := hX.continuousOn
+    have hDerivCont : ContinuousOn (deriv X) (closedBall 0 1) := hX.deriv.continuousOn
+    have ce : ContinuousOn e (closedBall 0 1) := continuousOn_projective_form hXCont hDerivCont hXNeZero2
+    have cF : ContinuousOn F (closedBall 0 1) := continuousOn_projective_form hXCont hV.continuousOn hXNeZero2
+    have hIntLevi : IntegrableOn (fun z => leviForm2 F z 1) (ball (0 : ℂ) 1) := integrableOn_unit_ball_of_continuous (continuousOn_levi_unit hFAnalytic)
+    have hFInt := continuousOn_wirtinger_deriv (analyticOnNhd_complex_of_real hFAnalytic)
+    have hGInt := continuousOn_wirtinger_conj_deriv (analyticOnNhd_complex_of_real hAnalytic)
+    have hIntCross : IntegrableOn (fun z => 2 * (exists_conjugating (fun t => (F t : ℂ)) z 1 *
         wirtingerDbar (fun t => (Real.log (normSq2 (X t)) : ℂ)) z 1).re) (ball (0 : ℂ) 1) :=
       integrableOn_unit_ball_of_continuous (by fun_prop)
     have key : energySecondVariation X V a = ∫ z in ball (0 : ℂ) 1, (‖exists_conjugating P z 1 - deriv a z‖ ^ 2 + leviForm2 F z 1 +
@@ -130,27 +130,27 @@ theorem analytic_disc_uniform_bound : JointInitialConditionStep := by
       refine setIntegral_congr_fun measurableSet_ball fun z hz => ?_
       have hz' := ball_subset_closedBall hz
       exact JointInitialConditionStep.ProjectiveWirtingerCalculus.projective_derivative_levi_identity X V a z (hX z hz') (hV z hz') (hXNeZero2 z hz')
-    have s1 := integral_add ((one_le_I_two.add alpha_add_three_le_two_pow_I_two).add one_le_second_constant) scaled_second_constant_le_aux
-    have s2 := integral_add (one_le_I_two.add alpha_add_three_le_two_pow_I_two) one_le_second_constant
-    have hSumEstimate3 := integral_add one_le_I_two alpha_add_three_le_two_pow_I_two
+    have s1 := integral_add ((hIntDiff.add hIntLevi).add hIntSq) hIntCross
+    have s2 := integral_add (hIntDiff.add hIntLevi) hIntSq
+    have hIntAdd := integral_add hIntDiff hIntLevi
     simp only [Pi.add_apply] at s1 s2
-    rw [key, s1, s2, hSumEstimate3]
+    rw [key, s1, s2, hIntAdd]
     have h3 : ∫ z in ball (0 : ℂ) 1, ‖wirtingerDbar P z 1‖ ^ 2 ≤ ∫ z in ball (0 : ℂ) 1, F z * e z := by
-      refine setIntegral_mono_on one_le_second_constant (integrableOn_unit_ball_of_continuous (cF.mul ce)) measurableSet_ball fun z hz => ?_
+      refine setIntegral_mono_on hIntSq (integrableOn_unit_ball_of_continuous (cF.mul ce)) measurableSet_ball fun z hz => ?_
       have hz' := ball_subset_closedBall hz
       exact (JointInitialConditionStep.ProjectiveWirtingerCalculus.dbar_projection_coeff_sq_le X V z (hX z hz') (hV z hz') (hXNeZero2 z hz')).trans_eq (mul_comm _ _)
     have h4 : ∫ z in ball (0 : ℂ) 1, 2 * (exists_conjugating (fun t => (F t : ℂ)) z 1 *
         wirtingerDbar (fun t => (Real.log (normSq2 (X t)) : ℂ)) z 1).re ≤
         2 * A * (∫ z in ball (0 : ℂ) 1, e z) - 2 * ∫ z in ball (0 : ℂ) 1, F z * e z :=
       JointInitialConditionStep.LogNormLeviEnergy.integral_dz_dbar_log_le hL hG hR X V A hX hV hXNeZero2 hS
-    have hOneMem4 : (1 : ℂ) ∈ sphere (0 : ℂ) 1 := by simp
-    have hA : 0 ≤ A := le_trans (((hR N 0).2 (X 1) (hXNeZero2 1 (sphere_subset_closedBall hOneMem4))).2 (V 1)).2.1
-      (hS 1 hOneMem4).2
+    have hOneMem : (1 : ℂ) ∈ sphere (0 : ℂ) 1 := by simp
+    have hA : 0 ≤ A := le_trans (((hR N 0).2 (X 1) (hXNeZero2 1 (sphere_subset_closedBall hOneMem))).2 (V 1)).2.1
+      (hS 1 hOneMem).2
     have hE : ∫ z in ball (0 : ℂ) 1, e z ≤ diskEnergy X := by
-      refine setIntegral_mono_on (integrableOn_unit_ball_of_continuous ce) (integrableOn_unit_ball_of_continuous (ContinuousOn.div (continuousOn_sq_norm_comp hRegularity2) (continuousOn_sq_norm_comp hCoordNondeg)
+      refine setIntegral_mono_on (integrableOn_unit_ball_of_continuous ce) (integrableOn_unit_ball_of_continuous (ContinuousOn.div (continuousOn_sq_norm_comp hDerivCont) (continuousOn_sq_norm_comp hXCont)
         fun z hz => (norm_sq_pos (hXNeZero2 z hz)).ne')) measurableSet_ball fun z hz => ?_
       exact (((hR N 0).2 (X z) (hXNeZero2 z (ball_subset_closedBall hz))).2 (deriv X z)).2.2.1
-    have hAE := mul_le_mul_of_nonneg_left hE (by linarith : (0 : ℝ) ≤ 2 * A)
+    have hMulLe := mul_le_mul_of_nonneg_left hE (by linarith : (0 : ℝ) ≤ 2 * A)
     linarith
 
 end ArithmeticCore.Hyperbolic2

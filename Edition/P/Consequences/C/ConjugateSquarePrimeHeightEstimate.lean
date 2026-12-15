@@ -68,14 +68,14 @@ private lemma valuation_ne_one_of_square_product (v : HeightOneSpectrum (𝓞 K)
 private lemma eval_small_or_conjugate_large (σ : K ≃ₐ[ℚ] K) {M : ℕ} (e : Fin M → K) (z : K)
     (P : MvPolynomial (Fin 2) ℤ) (hsq : ∀ i, IsSquare ((z - e i) * σ (z - e i)))
     (hP : ∀ i, MvPolynomial.aeval ![e i, σ (e i)] P = 0) (v : HeightOneSpectrum (𝓞 K))
-    (he : IsGoodPlace e v) (hSigmaEq8 : IsGoodPlace (σ ∘ e) v) (a : Fin M)
+    (he : IsGoodPlace e v) (hConjStep : IsGoodPlace (σ ∘ e) v) (a : Fin M)
     (ha : v.valuation K (z - e a) = exp (-1)) :
     v.valuation K (MvPolynomial.aeval ![z, σ z] P) < 1 ∨ 1 < v.valuation K (σ z) := by
   have hNonzero : v.valuation K (σ z - σ (e a)) ≠ 1 := by
     rw [← map_sub]
     exact valuation_ne_one_of_square_product v ha (hsq a)
   have heaVal : v.valuation K (e a) = 1 := (he a).1
-  have hValSigma2 : v.valuation K (σ (e a)) = 1 := (hSigmaEq8 a).1
+  have hValSigma2 : v.valuation K (σ (e a)) = 1 := (hConjStep a).1
   rcases hNonzero.lt_or_gt with hlt | hgt
   · left
     have hDiffValLt : v.valuation K (z - e a) < 1 := by
@@ -188,8 +188,8 @@ theorem conjugate_square_prime_height_bound : SimpleMassEvaluationBound := by
         Real.posLog (FinitePlace.mk v y⁻¹) + Real.posLog (FinitePlace.mk v (σ z)) := by
     intro v
     split_ifs with h
-    · obtain ⟨he, hSigmaEq8, a, ha⟩ := h
-      rcases eval_small_or_conjugate_large σ e z P hsq hP v he hSigmaEq8 a ha with h0 | h1
+    · obtain ⟨he, hConjStep, a, ha⟩ := h
+      rcases eval_small_or_conjugate_large σ e z P hsq hP v he hConjStep a ha with h0 | h1
       · exact (log_abs_norm_le_pos_log_inv v hy h0).trans
           (le_add_of_nonneg_right Real.posLog_nonneg)
       · exact (log_abs_norm_le_pos_log v h1).trans (le_add_of_nonneg_left Real.posLog_nonneg)

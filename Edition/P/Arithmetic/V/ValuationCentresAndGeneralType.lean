@@ -12,7 +12,7 @@ namespace ArithmeticCore.ProjectiveHeights2
 
 open HeightTransfer2 V.SchemeSetting2
 
-section orthogonalCore
+section Helpers19
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
@@ -27,11 +27,11 @@ theorem local_ring_at_centre_subset (A : Subalgebra k K) (O : ValuationSubring K
   have hs1 : O.valuation (s : K) = 1 := by
     refine le_antisymm ((O.valuation_le_one_iff _).2 (hA s)) (not_lt.1 fun hlt => hs ?_)
     exact Ideal.mem_comap.2 ((O.valuation_lt_one_iff _).2 hlt)
-  have hValBound12 := (O.valuation_le_one_iff _).2 (hA ⟨_, hsy⟩)
-  rw [map_mul, hs1, one_mul] at hValBound12
-  exact (O.valuation_le_one_iff _).1 hValBound12
+  have hValuationLeOne := (O.valuation_le_one_iff _).2 (hA ⟨_, hsy⟩)
+  rw [map_mul, hs1, one_mul] at hValuationLeOne
+  exact (O.valuation_le_one_iff _).1 hValuationLeOne
 
-end orthogonalCore
+end Helpers19
 
 variable {M : ℕ} (X : ImportedHeightTransferSite M)
 
@@ -54,14 +54,14 @@ def nonzeroCoordinateModel : ImportedModel ℚ X.K where
     · exact IntermediateField.subset_adjoin _ _ ⟨b, by simp [h]⟩
 
 theorem general_type_search_reduction_holds : generalTypeSearchReduction := by
-  intro hFirstStep hWeight3 hEstimates M X hG4
+  intro hFirstStep hWeight hEstimates M X hG
   have hT : HasTrdeg2 ℚ X.K X.n := ⟨X.x ∘ X.T, X.basis⟩
   refine hEstimates.1 ℚ X.K X.n hT fun _ => ?_
-  obtain ⟨-, m, ω, hIndependence, hω⟩ := hG4
+  obtain ⟨-, m, ω, hOmegaData, hω⟩ := hG
   obtain ⟨J, A, hA, hcov⟩ := hFirstStep ℚ X.K X.n hT ⟨nonzeroCoordinateModel X⟩
-  refine ⟨hT, m, ω, hIndependence, fun i O hO => ?_⟩
+  refine ⟨hT, m, ω, hOmegaData, fun i O hO => ?_⟩
   obtain ⟨j, hj⟩ := hcov O hO
   exact is_regular_on_mono (local_ring_at_centre_subset (A j) O fun a => hj a a.2)
-    (hWeight3 ℚ X.K X.n m (A j) (hA j) hT (ω i) (hω i) _)
+    (hWeight ℚ X.K X.n m (A j) (hA j) hT (ω i) (hω i) _)
 
 end ArithmeticCore.ProjectiveHeights2

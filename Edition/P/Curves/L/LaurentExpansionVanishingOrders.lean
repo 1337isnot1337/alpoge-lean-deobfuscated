@@ -83,14 +83,14 @@ theorem vanishesAt_centre_iff_order_pos (hj : IsExpansion2 x j) (f : C.field) :
   by_cases hf : f = 0
   · subst hf
     simp
-  have hVarMem : j f ≠ 0 := (map_ne_zero j).2 hf
+  have hjfNe : j f ≠ 0 := (map_ne_zero j).2 hf
   have hji : j f⁻¹ ≠ 0 := (map_ne_zero j).2 (inv_ne_zero hf)
   have hmul : (j f).order + (j f⁻¹).order = 0 := by
-    rw [← HahnSeries.order_mul_of_ne_zero (mul_ne_zero (HahnSeries.leadingCoeff_ne_zero.2 hVarMem)
+    rw [← HahnSeries.order_mul_of_ne_zero (mul_ne_zero (HahnSeries.leadingCoeff_ne_zero.2 hjfNe)
       (HahnSeries.leadingCoeff_ne_zero.2 hji)), ← map_mul, mul_inv_cancel₀ hf, map_one,
       HahnSeries.order_one]
   rw [← hj.2 f⁻¹]
-  simp only [hf, hVarMem, false_or]
+  simp only [hf, hjfNe, false_or]
   constructor
   · intro h
     omega
@@ -115,53 +115,53 @@ theorem laurent_expansion_properties : MassDataOfJacobian := by
   refine ⟨fun t => ?_, fun s a => ?_⟩
   · constructor
     · intro ht
-      obtain ⟨t0, hPos12⟩ := hj.1
-      have hNz2 : VanishesAt2 x.centre2 t0 := by
+      obtain ⟨t0, htNe9⟩ := hj.1
+      have hT0Prop : VanishesAt2 x.centre2 t0 := by
         rw [vanishesAt_centre_iff_order_pos hj]
         right
-        rw [hPos12]
+        rw [htNe9]
         norm_num
-      obtain ⟨a, ha, rfl⟩ := (ht t0).1 hNz2
+      obtain ⟨a, ha, rfl⟩ := (ht t0).1 hT0Prop
       have hvt : VanishesAt2 x.centre2 t := (ht t).2 ⟨1, one_mem _, (mul_one t).symm⟩
       rw [vanishesAt_centre_iff_order_pos hj] at hvt
       have ha' := (hj.2 a).2 ha
-      rw [map_mul] at hPos12
-      have hjAux : j t ≠ 0 := by
+      rw [map_mul] at htNe9
+      have hjtNe : j t ≠ 0 := by
         intro h
-        rw [h, zero_mul, HahnSeries.order_zero] at hPos12
-        exact absurd hPos12 (by norm_num)
-      have hajNe : j a ≠ 0 := by
+        rw [h, zero_mul, HahnSeries.order_zero] at htNe9
+        exact absurd htNe9 (by norm_num)
+      have hjANeZero : j a ≠ 0 := by
         intro h
-        rw [h, mul_zero, HahnSeries.order_zero] at hPos12
-        exact absurd hPos12 (by norm_num)
-      rw [order_mul8 hjAux hajNe] at hPos12
+        rw [h, mul_zero, HahnSeries.order_zero] at htNe9
+        exact absurd htNe9 (by norm_num)
+      rw [order_mul8 hjtNe hjANeZero] at htNe9
       rcases hvt with h | h
-      · exact absurd h hjAux
+      · exact absurd h hjtNe
       · omega
     · intro ht f
       rw [vanishesAt_centre_iff_order_pos hj]
-      have hjAux : j t ≠ 0 := by
+      have hjtNe : j t ≠ 0 := by
         intro h
         rw [h, HahnSeries.order_zero] at ht
         exact absurd ht (by norm_num)
-      have hPos12 : t ≠ 0 := by
+      have htNe9 : t ≠ 0 := by
         rintro rfl
-        exact hjAux (map_zero j)
+        exact hjtNe (map_zero j)
       constructor
       · rintro (h | h)
         · refine ⟨0, zero_mem _, ?_⟩
           rw [mul_zero]
           exact (map_eq_zero j).1 h
-        · have hVarMem : j f ≠ 0 := by
+        · have hjfNe : j f ≠ 0 := by
             intro h0
             rw [h0, HahnSeries.order_zero] at h
             exact lt_irrefl _ h
-          have hf : f ≠ 0 := fun h0 => hVarMem (by rw [h0, map_zero])
-          have hq : j (f / t) ≠ 0 := (map_ne_zero j).2 (div_ne_zero hf hPos12)
+          have hf : f ≠ 0 := fun h0 => hjfNe (by rw [h0, map_zero])
+          have hq : j (f / t) ≠ 0 := (map_ne_zero j).2 (div_ne_zero hf htNe9)
           have e : f = t * (f / t) := by field_simp
           have ho := congrArg (fun g => (j g).order) e
           simp only [map_mul] at ho
-          rw [order_mul8 hjAux hq, ht] at ho
+          rw [order_mul8 hjtNe hq, ht] at ho
           exact ⟨f / t, (hj.2 _).1 (by omega), e⟩
       · rintro ⟨a, ha, rfl⟩
         by_cases ha0 : j a = 0
@@ -169,7 +169,7 @@ theorem laurent_expansion_properties : MassDataOfJacobian := by
           rw [map_mul, ha0, mul_zero]
         · right
           have ha' := (hj.2 a).2 ha
-          rw [map_mul, order_mul8 hjAux ha0, ht]
+          rw [map_mul, order_mul8 hjtNe ha0, ht]
           omega
   · rw [vanishesAt_centre_iff_order_pos hj, order_pos_iff_coeff_nonpos_zero, order_nonneg_iff_coeff_neg_zero, map_sub, AlgHom.commutes]
     simp only [HahnSeries.coeff_sub, coeff_algebraMap]

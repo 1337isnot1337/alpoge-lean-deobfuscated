@@ -45,15 +45,15 @@ private theorem exists_mul_vec_eq_of_det_ne_zero {n F : Type} [Fintype n] [Decid
 private theorem constrained_jacobian_det_ne_zero {Z F : Type} [Fintype Z] [DecidableEq Z] [Field F] {U : Finset Z}
     {H : Z → MvPolynomial Z ℤ} {z : Z → F} (h : IsRegularSystemAt U H z) :
     (Matrix.of fun j k : {j // j ∉ U} => aeval z (pderiv k.1 (H j.1))).det ≠ 0 := by
-  intro hDetAux4
-  obtain ⟨w, hw0, hw⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetAux4
+  intro hDetZero
+  obtain ⟨w, hw0, hw⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetZero
   let v : Z → F := fun l => if hl : l ∈ U then 0 else w ⟨l, hl⟩
-  have hWitness : v = 0 := h.2 v (fun l hl => by simp [v, hl]) fun i hi => by
+  have hVZero : v = 0 := h.2 v (fun l hl => by simp [v, hl]) fun i hi => by
     have hn : ∀ x : {x // x ∉ U}, (x.1 ∈ U) = False := fun x => eq_false x.2
     rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ U)]
     simp [v, hn]
     simpa [Matrix.mulVec, dotProduct, mul_comm] using congrFun hw ⟨i, hi⟩
-  exact hw0 (funext fun k => by simpa [v, k.2] using congrFun hWitness k.1)
+  exact hw0 (funext fun k => by simpa [v, k.2] using congrFun hVZero k.1)
 
 private theorem exists_tangent_lift_of_free_coord {Z F : Type} [Fintype Z] [DecidableEq Z] [Field F] {U : Finset Z}
     {H : Z → MvPolynomial Z ℤ} {z : Z → F} (h : IsRegularSystemAt U H z) {u : Z} (hu : u ∈ U) :
@@ -102,43 +102,43 @@ theorem combine_regular_system_blocks : RegularSystemProductConstruction := by
   choose y hy using hy
   let eZ : Z → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν := fun j =>
     if h : j ∈ U then .inl (.inl ⟨j, h⟩) else .inr (.inl ⟨j, h⟩)
-  let hEvalAux7 : Fin r → σ ⊕ ν → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν := fun i =>
+  let baseEmbed : Fin r → σ ⊕ ν → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν := fun i =>
     Sum.elim (fun s => .inl (.inr (i, s))) fun n => .inr (.inr (i, n))
-  let hParam3 : Fin r → Z ⊕ σ ⊕ ν → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν := fun i => Sum.elim eZ (hEvalAux7 i)
-  have heAux6 : Function.Injective eZ := by
+  let avoidanceProduct : Fin r → Z ⊕ σ ⊕ ν → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν := fun i => Sum.elim eZ (baseEmbed i)
+  have hEZInj : Function.Injective eZ := by
     intro a b hab
     by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;> simp [eZ, ha, hb] at hab <;> exact hab
-  have heC : ∀ i, Function.Injective (hEvalAux7 i) := by
+  have heC : ∀ i, Function.Injective (baseEmbed i) := by
     intro i a b hab
-    cases a <;> cases b <;> simp_all [hEvalAux7]
-  have hEZNe : ∀ i a b, eZ a ≠ hEvalAux7 i b := by
+    cases a <;> cases b <;> simp_all [baseEmbed]
+  have hEZNe : ∀ i a b, eZ a ≠ baseEmbed i b := by
     intro i a b
-    by_cases ha : a ∈ U <;> cases b <;> simp [eZ, hEvalAux7, ha]
-  have hErrLe5 : ∀ i, Function.Injective (hParam3 i) := by
+    by_cases ha : a ∈ U <;> cases b <;> simp [eZ, baseEmbed, ha]
+  have hAvoidInj : ∀ i, Function.Injective (avoidanceProduct i) := by
     intro i a b hab
     rcases a with a | a <;> rcases b with b | b
-    · exact congrArg _ (heAux6 hab)
+    · exact congrArg _ (hEZInj hab)
     · exact absurd hab (hEZNe i a b)
     · exact absurd hab.symm (hEZNe i b a)
     · exact congrArg _ (heC i hab)
   let R : {j // j ∉ U} ⊕ Fin r × ν → MvPolynomial ((U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν) ℤ :=
-    Sum.elim (fun j => rename eZ (H j.1)) fun p => rename (hParam3 p.1) (ρ p.2)
+    Sum.elim (fun j => rename eZ (H j.1)) fun p => rename (avoidanceProduct p.1) (ρ p.2)
   let V : U ⊕ Fin r × σ → (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν → F := Sum.elim
     (fun u => Sum.elim (Sum.elim (fun u' => c u u'.1) 0) (Sum.elim (fun k => c u k.1) fun p => y u p.1 p.2))
     fun q => Sum.elim (Sum.elim 0 fun p => if p.1 = q.1 then v q.1 q.2 (.inl p.2) else 0)
       (Sum.elim 0 fun p => if p.1 = q.1 then v q.1 q.2 (.inr p.2) else 0)
   refine ⟨R, V, ?_, ?_⟩
   · rintro (j | p)
-    · exact bounded_rename_injective heAux6 (hH _)
-    · exact bounded_rename_injective (hErrLe5 _) (hρ _)
+    · exact bounded_rename_injective hEZInj (hH _)
+    · exact bounded_rename_injective (hAvoidInj _) (hρ _)
   intro X
   have hXZ : X ∘ eZ = z := by
     funext j
     by_cases h : j ∈ U
     · simp only [Function.comp_apply, eZ, h, dite_true]; rfl
     · simp only [Function.comp_apply, eZ, h, dite_false]; rfl
-  have hXC : ∀ i a, X (hEvalAux7 i a) = x i a := by intro i a; cases a <;> rfl
-  have hSMemP : ∀ i, X ∘ hParam3 i = Sum.elim z (x i) := by
+  have hXC : ∀ i a, X (baseEmbed i a) = x i a := by intro i a; cases a <;> rfl
+  have hXComp : ∀ i, X ∘ avoidanceProduct i = Sum.elim z (x i) := by
     intro i; funext a
     rcases a with a | a
     · exact congrFun hXZ a
@@ -153,15 +153,15 @@ theorem combine_regular_system_blocks : RegularSystemProductConstruction := by
     by_cases h : l ∈ U
     · simp only [eZ, h, dite_true]; rfl
     · simp only [eZ, h, dite_false]; rfl
-  have hVRightBlock : ∀ q i a, V (.inr q) (hEvalAux7 i a) = if i = q.1 then v q.1 q.2 a else 0 := by
+  have hVRightBlock : ∀ q i a, V (.inr q) (baseEmbed i a) = if i = q.1 then v q.1 q.2 a else 0 := by
     intro q i a; cases a <;> rfl
   refine ⟨⟨?_, ?_, ?_, ?_⟩, fun I => ?_⟩
   ·
     rintro (j | p)
     · show aeval X (rename eZ (H j.1)) = 0
       rw [aeval_rename, hXZ]; exact hE.1 j.1 j.2
-    · show aeval X (rename (hParam3 p.1) (ρ p.2)) = 0
-      rw [aeval_rename, hSMemP]; exact (hV p.1).1 p.2
+    · show aeval X (rename (avoidanceProduct p.1) (ρ p.2)) = 0
+      rw [aeval_rename, hXComp]; exact (hV p.1).1 p.2
   ·
     set M := Matrix.of fun (i j : {j // j ∉ U} ⊕ Fin r × ν) => aeval X (pderiv (.inr j) (R i)) with hM
     have h12 : M.toBlocks₁₂ = 0 := by
@@ -176,23 +176,23 @@ theorem combine_regular_system_blocks : RegularSystemProductConstruction := by
       ext j k
       show aeval X (pderiv (.inr (.inl k)) (rename eZ (H j.1))) = _
       rw [show (Sum.inr (Sum.inl k) : (U ⊕ Fin r × σ) ⊕ {j // j ∉ U} ⊕ Fin r × ν) = eZ k.1 by
-        simp [eZ, k.2], pderiv_rename heAux6, aeval_rename, hXZ]
+        simp [eZ, k.2], pderiv_rename hEZInj, aeval_rename, hXZ]
       rfl
     · rw [det_eq_prod_diagonal_blocks]
       · refine Finset.prod_ne_zero_iff.2 fun i _ => ?_
         convert (hV i).2.1 using 2
         ext n m
-        show aeval X (pderiv (hParam3 i (.inr (.inr m))) (rename (hParam3 i) (ρ n))) = _
-        rw [pderiv_rename (hErrLe5 i), aeval_rename, hSMemP]
+        show aeval X (pderiv (avoidanceProduct i (.inr (.inr m))) (rename (avoidanceProduct i) (ρ n))) = _
+        rw [pderiv_rename (hAvoidInj i), aeval_rename, hXComp]
         rfl
       · intro i i' n m hii'
-        show aeval X (pderiv (.inr (.inr (i', m))) (rename (hParam3 i) (ρ n))) = 0
+        show aeval X (pderiv (.inr (.inr (i', m))) (rename (avoidanceProduct i) (ρ n))) = 0
         rw [pderiv_rename_of_not_mem_range, map_zero]
         rintro ⟨a, ha⟩
         rcases a with a | a | a
-        · by_cases h : a ∈ U <;> simp [hParam3, eZ, h] at ha
-        · simp [hParam3, hEvalAux7] at ha
-        · simp [hParam3, hEvalAux7] at ha; exact hii' ha.1
+        · by_cases h : a ∈ U <;> simp [avoidanceProduct, eZ, h] at ha
+        · simp [avoidanceProduct, baseEmbed] at ha
+        · simp [avoidanceProduct, baseEmbed] at ha; exact hii' ha.1
   ·
     rintro (u | ⟨i, s⟩) (u' | ⟨i', s'⟩)
     · show c u u'.1 = _
@@ -209,23 +209,23 @@ theorem combine_regular_system_blocks : RegularSystemProductConstruction := by
   ·
     rintro (u | ⟨i', s⟩) (j | ⟨i, n⟩)
     · show ∑ l, V (.inl u) l * aeval X (pderiv l (rename eZ (H j.1))) = 0
-      rw [directional_deriv_rename_injective heAux6, hXZ]
+      rw [directional_deriv_rename_injective hEZInj, hXZ]
       simp only [hVLeftEZ]
       exact hcHAux u j.1 j.2
-    · show ∑ l, V (.inl u) l * aeval X (pderiv l (rename (hParam3 i) (ρ n))) = 0
-      rw [directional_deriv_rename_injective (hErrLe5 _), hSMemP, Fintype.sum_sum_type, Fintype.sum_sum_type]
-      have h1 : ∀ l, V (.inl u) (hParam3 i (.inl l)) = c u l := hVLeftEZ u
-      have h2 : ∀ s, V (.inl u) (hParam3 i (.inr (.inl s))) = 0 := fun _ => rfl
-      have h3 : ∀ m, V (.inl u) (hParam3 i (.inr (.inr m))) = y u i m := fun _ => rfl
+    · show ∑ l, V (.inl u) l * aeval X (pderiv l (rename (avoidanceProduct i) (ρ n))) = 0
+      rw [directional_deriv_rename_injective (hAvoidInj _), hXComp, Fintype.sum_sum_type, Fintype.sum_sum_type]
+      have h1 : ∀ l, V (.inl u) (avoidanceProduct i (.inl l)) = c u l := hVLeftEZ u
+      have h2 : ∀ s, V (.inl u) (avoidanceProduct i (.inr (.inl s))) = 0 := fun _ => rfl
+      have h3 : ∀ m, V (.inl u) (avoidanceProduct i (.inr (.inr m))) = y u i m := fun _ => rfl
       simp only [h1, h2, h3, zero_mul, Finset.sum_const_zero, zero_add]
       rw [hy u i n, add_neg_cancel]
     · show ∑ l, V (.inr (i', s)) l * aeval X (pderiv l (rename eZ (H j.1))) = 0
-      rw [directional_deriv_rename_injective heAux6]
+      rw [directional_deriv_rename_injective hEZInj]
       simp [hVRightEZ]
-    · show ∑ l, V (.inr (i', s)) l * aeval X (pderiv l (rename (hParam3 i) (ρ n))) = 0
-      rw [directional_deriv_rename_injective (hErrLe5 _), hSMemP, Fintype.sum_sum_type]
-      have h1 : ∀ l, V (.inr (i', s)) (hParam3 i (.inl l)) = 0 := hVRightEZ _
-      have h2 : ∀ b, V (.inr (i', s)) (hParam3 i (.inr b)) = if i = i' then v i' s b else 0 := hVRightBlock _ i
+    · show ∑ l, V (.inr (i', s)) l * aeval X (pderiv l (rename (avoidanceProduct i) (ρ n))) = 0
+      rw [directional_deriv_rename_injective (hAvoidInj _), hXComp, Fintype.sum_sum_type]
+      have h1 : ∀ l, V (.inr (i', s)) (avoidanceProduct i (.inl l)) = 0 := hVRightEZ _
+      have h2 : ∀ b, V (.inr (i', s)) (avoidanceProduct i (.inr b)) = if i = i' then v i' s b else 0 := hVRightBlock _ i
       simp only [h1, h2, zero_mul, Finset.sum_const_zero, zero_add]
       by_cases h : i = i'
       · subst h; simpa only [↓reduceIte] using (hV i).2.2.2 s n
@@ -251,10 +251,10 @@ theorem combine_regular_system_blocks : RegularSystemProductConstruction := by
         · refine Finset.prod_congr rfl fun i _ => ?_
           congr 1
           ext s s'
-          show V (.inr (i, s)) (hEvalAux7 i (I i s')) / X (hEvalAux7 i (I i s')) = v i s (I i s') / x i (I i s')
+          show V (.inr (i, s)) (baseEmbed i (I i s')) / X (baseEmbed i (I i s')) = v i s (I i s') / x i (I i s')
           rw [hVRightBlock, hXC]; simp
         · intro i i' s s' h
-          show V (.inr (i, s)) (hEvalAux7 i' (I i' s')) / X (hEvalAux7 i' (I i' s')) = 0
+          show V (.inr (i, s)) (baseEmbed i' (I i' s')) / X (baseEmbed i' (I i' s')) = 0
           rw [hVRightBlock]; simp [Ne.symm h]
     · ext q u
       show V (.inr q) (.inl (.inl u)) / X (.inl (.inl u)) = 0

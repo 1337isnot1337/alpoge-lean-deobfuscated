@@ -51,10 +51,10 @@ private theorem affine_preimage_line_or_sphere {s : Set ℂ} {α : ℂ} (hα : �
     (hs : Collinear ℝ s ∨ Cospherical s) :
     Collinear ℝ ((fun z ↦ α * z + β) ⁻¹' s) ∨ Cospherical ((fun z ↦ α * z + β) ⁻¹' s) := by
   rcases hs with hs | ⟨w₀, r, hs⟩
-  · obtain ⟨p₀, v, hWitness⟩ := (collinear_iff_exists_forall_eq_smul_vadd _).1 hs
+  · obtain ⟨p₀, v, hTriv⟩ := (collinear_iff_exists_forall_eq_smul_vadd _).1 hs
     refine Or.inl ((collinear_iff_exists_forall_eq_smul_vadd _).2
       ⟨(p₀ - β) / α, v / α, fun z hz ↦ ?_⟩)
-    obtain ⟨t, ht⟩ := hWitness _ hz
+    obtain ⟨t, ht⟩ := hTriv _ hz
     refine ⟨t, ?_⟩
     simp only [vadd_eq_add, real_smul] at ht ⊢
     field_simp
@@ -68,8 +68,8 @@ private theorem affine_preimage_line_or_sphere {s : Set ℂ} {α : ℂ} (hα : �
     rw [dist_eq, ← hd, mul_div_cancel_left₀ _ (norm_ne_zero_iff.2 hα)]
 
 theorem conjugate_equation_line_or_sphere : ConicEquationLineOrCircle := by
-  intro α β a b c d T hα hNonzero hT
-  have hTailBound (w : ℂ) (hw : a * w * conj w + b * w + c * conj w + d = 0) :
+  intro α β a b c d T hα hAevalFactor hT
+  have hRealPart5 (w : ℂ) (hw : a * w * conj w + b * w + c * conj w + d = 0) :
       a.re * normSq w + (b.re + c.re) * w.re + (c.im - b.im) * w.im + d.re = 0 := by
     rw [mul_assoc, mul_conj] at hw
     have := congrArg re hw
@@ -83,11 +83,11 @@ theorem conjugate_equation_line_or_sphere : ConicEquationLineOrCircle := by
     linear_combination this
   by_cases hr : a.re ≠ 0 ∨ b.re + c.re ≠ 0 ∨ c.im - b.im ≠ 0 ∨ d.re ≠ 0
   · exact (affine_preimage_line_or_sphere hα β (real_norm_sq_locus_line_or_sphere hr)).imp
-      (·.subset fun z hz ↦ hTailBound _ (hT z hz)) (·.subset fun z hz ↦ hTailBound _ (hT z hz))
+      (·.subset fun z hz ↦ hRealPart5 _ (hT z hz)) (·.subset fun z hz ↦ hRealPart5 _ (hT z hz))
   · have hi : a.im ≠ 0 ∨ b.im + c.im ≠ 0 ∨ b.re - c.re ≠ 0 ∨ d.im ≠ 0 := by
       by_contra! h0
       simp only [not_or, not_not] at hr
-      refine hNonzero ?_
+      refine hAevalFactor ?_
       simp only [Prod.mk.injEq]
       refine ⟨Complex.ext ?_ ?_, Complex.ext ?_ ?_, Complex.ext ?_ ?_, Complex.ext ?_ ?_⟩ <;>
         simp only [zero_re, zero_im] <;> linarith

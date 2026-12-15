@@ -80,17 +80,17 @@ theorem profile_renaming_reduction : laminationConsequence := by
     push_cast
     gcongr
     exact_mod_cast hσ
-  suffices shearMatrix : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → K.C → ℤ), SeparatedByPoints top bot → (∀ β, K.hXAux ≤ z (bot β)) →
+  suffices hGeneral : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → K.C → ℤ), SeparatedByPoints top bot → (∀ β, K.hXAux ≤ z (bot β)) →
       (∀ β I, |(c β I : ℝ)| * Real.exp (z (bot β) + K.hXAux) ≤ Real.exp (z (top β) - K.agreeOff I)) →
       ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (map_mem2 (emptyComponentShear top bot c) Z) (K.π / (K.Q : ℝ) ^ 20) by
     refine ⟨fun _ i hi => (hSumBound Z (K.flipFirstBlock z) i hDataZ (fun _ => le_max_left _ _) ?_ hi).1, fun α γ u hαγ hγ hu => ?_,
-      fun top bot c hs hz hc => (shearMatrix top bot c hs hz hc).imp fun _ hg => hg.trans (pi_div_q_pow_le_quarter_pi hK)⟩
+      fun top bot c hs hz hc => (hGeneral top bot c hs hz hc).imp fun _ hg => hg.trans (pi_div_q_pow_le_quarter_pi hK)⟩
     · rw [card_prod_value_coordinates]
       exact Nat.mul_le_mul_right _ (hσ.trans (Nat.pow_le_pow_right (by linarith [hK.Q_lower_bound]) (by norm_num)))
     · have he : emptyComponentShear (fun _ : Unit => α) (fun _ => γ) (fun _ => (Pi.single ∅ u : K.C → ℤ)) = mapEmptyColumn (singleCoordinateShear α γ u) := by
         funext v ⟨a, I⟩
         by_cases hI : I = ∅ <;> by_cases hl : a = α <;> simp [emptyComponentShear, mapEmptyColumn, singleCoordinateShear, hI, hl, eq_comm (a := α)]
-      refine he ▸ shearMatrix _ _ _ ⟨fun _ _ _ => rfl, fun _ _ => hαγ⟩ (fun _ => hγ) fun _ I => ?_
+      refine he ▸ hGeneral _ _ _ ⟨fun _ _ _ => rfl, fun _ _ => hαγ⟩ (fun _ => hγ) fun _ I => ?_
       by_cases hI : I = ∅
       · simpa [hI, ValueContext.agreeOff] using hu
       · simpa [hI] using (Real.exp_pos _).le
@@ -104,7 +104,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
     have hnone : ∀ (v : σ × K.C → ℤ) (l : σ × K.C), (¬∃ β, top β = l.1) →
         (∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0) = 0 := fun v l h =>
       Finset.sum_eq_zero fun β _ => ite_eq_right fun hβ => h ⟨β, hβ⟩
-    have hOneLe : ∀ l : σ × K.C, DependsOn (fun v : σ × K.C → ℤ =>
+    have hDepends : ∀ l : σ × K.C, DependsOn (fun v : σ × K.C → ℤ =>
         ∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0)
           {l : σ × K.C | ∃ β, top β = l.1}ᶜ := by
       intro l v w hvw
@@ -112,14 +112,14 @@ theorem profile_renaming_reduction : laminationConsequence := by
       split_ifs
       · rw [hvw (bot β, ∅) (by simpa using fun β' => hs.2 β' β)]
       · rfl
-    have hBounded3 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
+    have hBoundedEval : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
         |((∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0 : ℤ) : ℝ)| ≤
           Real.exp (K.flipFirstBlock z l - K.hXAux) := by
-      intro v hWitness l
+      intro v hBound l
       by_cases hl : ∃ β, top β = l.1
       · obtain ⟨β₀, h₀⟩ := hl
         rw [hsum v l β₀ h₀]
-        have hb := hWitness (bot β₀, ∅)
+        have hb := hBound (bot β₀, ∅)
         have hcb := hc β₀ l.2
         rw [show K.flipFirstBlock z (bot β₀, ∅) = z (bot β₀) by simp [ValueContext.flipFirstBlock, ValueContext.agreeOff, hz β₀]] at hb
         calc |((c β₀ l.2 * v (bot β₀, ∅) : ℤ) : ℝ)|
@@ -133,8 +133,8 @@ theorem profile_renaming_reduction : laminationConsequence := by
               exact Real.exp_le_exp.2 (sub_le_sub_right (le_max_right _ _) _)
       · rw [hnone v l hl]; simpa using (Real.exp_pos _).le
     obtain ⟨g, hg⟩ := (hB Z (K.flipFirstBlock z) K.hXAux hDataZ).2 {l | ∃ β, top β = l.1}
-      (fun v l => ∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0) hOneLe
-      (fun v l hl => hnone v l hl) hBounded3
+      (fun v l => ∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0) hDepends
+      (fun v l hl => hnone v l hl) hBoundedEval
     exact ⟨g, hg.trans (shift_error_le_pi_div_q_pow hK hcard)⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

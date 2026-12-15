@@ -17,7 +17,7 @@ theorem complex_theta_product_sum {n : Type} [Fintype n] [DecidableEq n] {Ω : M
         (∑ j, a j) : ℚ) *
         ∏ i, theta7 Ω (rationalToRealPair (a i + boundedToRationalPair b)) := by
   have := NeZero.mk hr
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hrNe : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   let x : Fin (2 * r) → n → ℂ := fun i j => (a i).1 j
   let y : Fin (2 * r) → n → ℂ := fun i j => (a i).2 j
   let G : (Fin (2 * r) → n → ℂ) → ℂ := fun d => expPiI (∑ i, thetaExponent3 Ω (d i + x i) (y i) (x i))
@@ -78,14 +78,14 @@ theorem complex_theta_product_sum {n : Type} [Fintype n] [DecidableEq n] {Ω : M
     Int.toNat_of_nonneg (Int.emod_nonneg _ (Int.natCast_ne_zero.2 hr))
   let J : (Fin (2 * r) → n → ℤ) → (n → Fin r) × (Fin (2 * r) → n → ℤ) := fun L =>
     (w L, fun i j => L i j + (-∑ i, L i j) / r)
-  have hWeightIdentity : ∀ L j, ∑ i, (J L).2 i j + (J L).1 j = r * ((-∑ i, L i j) / r) := fun L j => by
+  have hSumEq : ∀ L j, ∑ i, (J L).2 i j + (J L).1 j = r * ((-∑ i, L i j) / r) := fun L j => by
     simp only [J, hw, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     push_cast
     linear_combination Int.emod_add_mul_ediv (-∑ i, L i j) r
   have inj : Function.Injective J := fun L L' e => funext₂ fun i j => by
-    have a := hWeightIdentity L j
-    rw [e, hWeightIdentity, mul_right_inj' (Int.natCast_ne_zero.2 hr)] at a
+    have a := hSumEq L j
+    rw [e, hSumEq, mul_right_inj' (Int.natCast_ne_zero.2 hr)] at a
     have := congrFun₂ (congrArg Prod.snd e) i j
     simp only [J] at this
     omega
@@ -114,7 +114,7 @@ theorem complex_theta_product_sum {n : Type} [Fintype n] [DecidableEq n] {Ω : M
           Int.ediv_eq_zero_of_lt (Int.natCast_nonneg _) (lt j), zero_add, sub_add_cancel]
     · refine (lhs.mul_left _).congr_fun fun L => ?_
       simp only [Function.comp_apply, F, ← Finset.sum_mul, sum_residue_character hr]
-      rw [ite_eq_left fun j => ⟨_, hWeightIdentity L j⟩]
+      rw [ite_eq_left fun j => ⟨_, hSumEq L j⟩]
       congr 2
       funext i j
       have := congrArg (Int.cast (R := ℂ)) (Int.emod_add_mul_ediv (-∑ i, L i j) r)

@@ -33,11 +33,11 @@ end RelationExtensionImpliesStateStep
 open RelationExtensionImpliesStateStep in
 theorem relation_extension_state_step : RelationExtensionImpliesStateStep := by
   intro hAdd hFiniteDegreeSteps τ F _ _ _ _ β x N E S v H hWitness hH hHs hVanish hx
-  obtain ⟨H', s, hs, hSupportSubset, hDegSub, hx', hd, hbase⟩ := hFiniteDegreeSteps τ F β x E H hH hHs hx
-  have hD3 : s ∉ S.D := hVanish s hs
-  refine ⟨s, hD3, hAdd τ F β x N _ S v H' s hWitness (Nat.le_add_right _ _) (small_mono19 (Nat.le_add_left _ _) hDegSub) hx'
-    hD3 ?_ hbase⟩
-  rw [dual_sum_pderiv_eq_pderiv hWitness hD3 fun l hl => hVanish l (hSupportSubset hl)]
+  obtain ⟨H', s, hs, hsSpec, hDegSub, hx', hd, hbase⟩ := hFiniteDegreeSteps τ F β x E H hH hHs hx
+  have hsNotMem : s ∉ S.D := hVanish s hs
+  refine ⟨s, hsNotMem, hAdd τ F β x N _ S v H' s hWitness (Nat.le_add_right _ _) (small_mono19 (Nat.le_add_left _ _) hDegSub) hx'
+    hsNotMem ?_ hbase⟩
+  rw [dual_sum_pderiv_eq_pderiv hWitness hsNotMem fun l hl => hVanish l (hsSpec hl)]
   exact hd
 
 end ArithmeticCore.WeightedCopyFamily.QuantitativeMatrixDescent

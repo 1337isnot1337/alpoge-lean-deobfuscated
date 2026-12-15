@@ -40,12 +40,12 @@ theorem int_mem_iff_abs_norm_dvd (I : Ideal (𝓞 ℚ)) (n : ℤ) :
 
 theorem abs_norm_prime (v : HeightOneSpectrum (𝓞 ℚ)) : (Ideal.absNorm v.asIdeal).Prime := by
   haveI := v.isPrime
-  have hIndexJ : (v.asIdeal.map ratIntegersEquiv).IsPrime := Ideal.map_isPrime_of_equiv ratIntegersEquiv
-  rw [← span_abs_norm_eq_map] at hIndexJ
+  have hMapPrime : (v.asIdeal.map ratIntegersEquiv).IsPrime := Ideal.map_isPrime_of_equiv ratIntegersEquiv
+  rw [← span_abs_norm_eq_map] at hMapPrime
   have h0 : ((Ideal.absNorm v.asIdeal : ℕ) : ℤ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff]
     exact v.ne_bot
-  exact Nat.prime_iff_prime_int.2 ((Ideal.span_singleton_prime h0).1 hIndexJ)
+  exact Nat.prime_iff_prime_int.2 ((Ideal.span_singleton_prime h0).1 hMapPrime)
 
 theorem valuation_ne_one_iff_dvd (v : HeightOneSpectrum (𝓞 ℚ)) (n : ℤ) :
     v.valuation ℚ (n : ℚ) ≠ 1 ↔ ((Ideal.absNorm v.asIdeal : ℕ) : ℤ) ∣ n := by
@@ -70,18 +70,18 @@ theorem bad_prime_dvd_product (a : Fin (k + 2) → ℤ) (ha : ∀ i, a i ≠ 0) 
     (hWitness : ∀ j : Fin 1, ∃ b : Fin (k + 2), v.valuation ℚ (aeval (fun i => (a i : ℚ) / a 0) (coordProduct2 k)) <
       v.valuation ℚ ((a b : ℚ) / a 0) ^ (k + 2)) :
     Ideal.absNorm v.asIdeal ∈ (∏ j, a j).natAbs.primeFactors := by
-  have hProdBound : ∏ j, a j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => ha j
+  have hProdNeZero : ∏ j, a j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => ha j
   have hdvd : ((Ideal.absNorm v.asIdeal : ℕ) : ℤ) ∣ ∏ j, a j := by
     by_contra hnd
-    have hBase4 : ∀ i, v.valuation ℚ (a i : ℚ) = 1 := by
+    have hValOne : ∀ i, v.valuation ℚ (a i : ℚ) = 1 := by
       intro i
       by_contra hi
       exact hnd (((valuation_ne_one_iff_dvd v (a i)).1 hi).trans (Finset.dvd_prod_of_mem a (Finset.mem_univ i)))
     obtain ⟨b, hb⟩ := hWitness 0
-    simp only [coordProduct2, map_prod, aeval_X, map_div₀, hBase4, div_one, Finset.prod_const_one, one_pow] at hb
+    simp only [coordProduct2, map_prod, aeval_X, map_div₀, hValOne, div_one, Finset.prod_const_one, one_pow] at hb
     exact lt_irrefl _ hb
   rw [Nat.mem_primeFactors]
-  exact ⟨abs_norm_prime v, Int.natCast_dvd.1 hdvd, Int.natAbs_ne_zero.2 hProdBound⟩
+  exact ⟨abs_norm_prime v, Int.natCast_dvd.1 hdvd, Int.natAbs_ne_zero.2 hProdNeZero⟩
 
 theorem trunc_count_le_log_radical (a : Fin (k + 2) → ℤ) (ha : ∀ i, a i ≠ 0) :
     (unitEquationPair k).truncCount2 (F := ℚ) (fun i : Fin (k + 2) => (a i : ℚ) / a 0) ≤

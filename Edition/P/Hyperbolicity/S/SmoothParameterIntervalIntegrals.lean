@@ -36,11 +36,11 @@ theorem has_fderiv_at_interval_integral {F : H → ℝ → E} (hF : ContDiff ℝ
     hG.continuousOn
   have hFc : ∀ y, Continuous (fun t => F y t) := fun y =>
     hF.continuous.comp (continuous_const.prodMk continuous_id)
-  have hGAux : Continuous (fun t => G (x, t)) := hG.comp (continuous_const.prodMk continuous_id)
+  have hGCont : Continuous (fun t => G (x, t)) := hG.comp (continuous_const.prodMk continuous_id)
   refine intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le (μ := MeasureTheory.volume)
     (s := ball x 1) (bound := fun _ => C) (F' := fun y t => G (y, t)) (ball_mem_nhds x one_pos)
     (Eventually.of_forall fun y => (hFc y).aestronglyMeasurable) ((hFc x).intervalIntegrable a b)
-    hGAux.aestronglyMeasurable ?_ intervalIntegrable_const ?_
+    hGCont.aestronglyMeasurable ?_ intervalIntegrable_const ?_
   · exact ae_of_all _ fun t ht y hy => hC (y, t) ⟨ball_subset_closedBall hy, uIoc_subset_uIcc ht⟩
   · exact ae_of_all _ fun t _ y _ => has_fderiv_at_fixed_time hF y t
 
@@ -54,17 +54,17 @@ private theorem contDiff_nat_interval_integral (n : ℕ) : ∀ {E : Type} [Norme
       (has_fderiv_at_interval_integral (hF.of_le (by simp)) a b x).continuousAt)
   | succ n ih =>
     intro E _ _ _ F hF a b
-    have hOneLeF : ContDiff ℝ 1 (Function.uncurry F) := hF.of_le (by simp)
+    have hFSmooth : ContDiff ℝ 1 (Function.uncurry F) := hF.of_le (by simp)
     rw [Nat.cast_succ, contDiff_succ_iff_hasFDerivAt]
     refine ⟨fun x => ∫ t in a..b, (fderiv ℝ (Function.uncurry F) (x, t)).comp (ContinuousLinearMap.inl ℝ H ℝ),
       ?_, fun x => ?_⟩
     · refine ih (F := fun x t => (fderiv ℝ (Function.uncurry F) (x, t)).comp (ContinuousLinearMap.inl ℝ H ℝ))
         ?_ a b
       exact (hF.fderiv_right (m := ∞) (by simp)).clm_comp contDiff_const
-    · have h := has_fderiv_at_interval_integral hOneLeF a b x
+    · have h := has_fderiv_at_interval_integral hFSmooth a b x
       have hrw : (fun t => fderiv ℝ (fun y => F y t) x) =
           fun t => (fderiv ℝ (Function.uncurry F) (x, t)).comp (ContinuousLinearMap.inl ℝ H ℝ) :=
-        funext fun t => (has_fderiv_at_fixed_time hOneLeF x t).fderiv
+        funext fun t => (has_fderiv_at_fixed_time hFSmooth x t).fderiv
       rwa [hrw] at h
 
 theorem contDiff_infty_interval_integral {F : H → ℝ → E} (hF : ContDiff ℝ ∞ (Function.uncurry F)) (a b : ℝ) :

@@ -22,10 +22,10 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_comp_algHom {σ R A B : Type} [CommSemiring R] [CommSemiring A] [CommSemiring B]
@@ -62,9 +62,9 @@ theorem exists_homogeneous_chart_extension {E : Type} [CommRing E] (q : MvPolyno
   refine ⟨∑ j ∈ Finset.range (q.totalDegree + 1), X b ^ (N - j) * homogeneousComponent j q, ?_, ?_⟩
   · apply IsHomogeneous.sum
     intro j hj
-    have hJMem : j ≤ N := le_trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hN
+    have hjN : j ≤ N := le_trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hN
     have := ((isHomogeneous_X E b).pow (N - j)).mul (homogeneousComponent_isHomogeneous j q)
-    rwa [one_mul, Nat.sub_add_cancel hJMem] at this
+    rwa [one_mul, Nat.sub_add_cancel hjN] at this
   · intro R _ _ x hx
     conv_rhs => rw [← sum_homogeneousComponent q]
     simp [map_sum, hx]
@@ -140,17 +140,17 @@ private theorem value_eq_chart_form_of_smul (hρ : Homogeneous2 ρ) {o} {x y : F
   have hyI : Interior2 ω.Λ (u • x) := ⟨o, ho.1, by simp [ho.2.1, hu]⟩
   have hyo : (u • x) o ≠ 0 := by simp [ho.2.1, hu]
   rw [ω.glue L (u • x) _ (tangent_of_derivation (smul_ne_zero hu hx0) hy D) hyI a b o hb hyo]
-  have hMemRadical := ω.linearRelation2 L x ho.2.2 ⟨o, ho.1, by simp [ho.2.1]⟩ a o (by simp [ho.2.1])
+  have hOmega := ω.linearRelation2 L x ho.2.2 ⟨o, ho.1, by simp [ho.2.1]⟩ a o (by simp [ho.2.1])
   have hc : ∀ l, aeval (u • x) (ω.c a o l) = u ^ ω.M * aeval x (ω.c a o l) := fun l =>
     aeval_smul_of_homogeneous (ω.homogeneous a o l) u x
-  simp only [logValue2, ho.1, Finset.notMem_empty, ite_false, mul_one, ho.2.1, one_pow, div_one] at hMemRadical
+  simp only [logValue2, ho.1, Finset.notMem_empty, ite_false, mul_one, ho.2.1, one_pow, div_one] at hOmega
   simp only [logValue2, importedLogForms.value2, ho.1, Finset.notMem_empty, ite_false, mul_one, hc, Pi.smul_apply, smul_eq_mul,
     Derivation.leibniz, ho.2.1]
   rw [eq_div_iff (pow_ne_zero _ hu)]
   have key : ∀ l, u ^ ω.M * aeval x (ω.c a o l) * (u * D (x l) + x l * D u) =
       u ^ (ω.M + 1) * (aeval x (ω.c a o l) * D (x l)) + u ^ ω.M * D u * (aeval x (ω.c a o l) * x l) :=
     fun l => by ring
-  simp only [key, Finset.sum_add_distrib, ← Finset.mul_sum, hMemRadical, mul_zero, add_zero]
+  simp only [key, Finset.sum_add_distrib, ← Finset.mul_sum, hOmega, mul_zero, add_zero]
   ring
 
 theorem value_eq_of_normalized_reps (hρ : Homogeneous2 ρ) {P : ω.RationalPoint2 L} {x y o o'} (hx : P.Has2 x) (hy : P.Has2 y)
@@ -179,10 +179,10 @@ theorem RationalPoint2.specialises_iff_normalized_aeval [Algebra E K] [Algebra E
     P.Specialises2 E p ↔ ∀ q : MvPolynomial (Fin (r + 1)) E, aeval ξ q = 0 → aeval x q = 0 := by
   constructor
   · intro h q hq
-    obtain ⟨q', hq', hRealization⟩ := exists_homogeneous_chart_extension q b _ le_rfl
-    rw [← hRealization L x hx]
+    obtain ⟨q', hq', hqEq⟩ := exists_homogeneous_chart_extension q b _ le_rfl
+    rw [← hqEq L x hx]
     refine (aeval_rep_eq_zero_iff hp hq').1 (h q' _ hq' ((aeval_rep_eq_zero_iff hP hq').2 ?_))
-    rw [hRealization K ξ hξ, hq]
+    rw [hqEq K ξ hξ, hq]
   · intro h q e hq h0
     exact (aeval_rep_eq_zero_iff hp hq).2 (h q ((aeval_rep_eq_zero_iff hP hq).1 h0))
 
@@ -343,26 +343,26 @@ private theorem aeval_substitute_right_constants {T : Type} [CommRing T] [Algebr
 theorem specialises_sub_constant [Algebra E K] [Algebra E L] [IsScalarTower k E K] [IsScalarTower k E L] {P : G.RationalPoint2 K}
     {p : G.RationalPoint2 L} (h : P.Specialises2 E p) (c : G.RationalPoint2 E) :
     (P - G.map hρ (IsScalarTower.toAlgHom k E K) c).Specialises2 E (p - G.map hρ (IsScalarTower.toAlgHom k E L) c) := by
-  have hCastC := map_has_coords G hρ (IsScalarTower.toAlgHom k E K) (RationalPoint2.has_rep c)
-  have hcLarge := map_has_coords G hρ (IsScalarTower.toAlgHom k E L) (RationalPoint2.has_rep c)
+  have hMapK := map_has_coords G hρ (IsScalarTower.toAlgHom k E K) (RationalPoint2.has_rep c)
+  have hMapL := map_has_coords G hρ (IsScalarTower.toAlgHom k E L) (RationalPoint2.has_rep c)
   obtain ⟨b, x, ⟨-, hxb, -⟩, hpx⟩ := RationalPoint2.exists_normalized_rep hρ p
   have hPb : P.1.rep b ≠ 0 :=
     RationalPoint2.Specialises2.ne_zero_of_ne_zero h (RationalPoint2.has_rep P) hpx (by rw [hxb]; exact one_ne_zero)
-  have hHas : P.Has2 ((P.1.rep b)⁻¹ • P.1.rep) := RationalPoint2.Has2.smul (RationalPoint2.has_rep P) (inv_ne_zero hPb)
-  have hS := (RationalPoint2.specialises_iff_normalized_aeval hHas hpx (by simp [hPb]) hxb).1 h
-  obtain ⟨j, relativeMass, hjl⟩ := G.complete L p _ _ _ hpx hcLarge
+  have hHasScaled : P.Has2 ((P.1.rep b)⁻¹ • P.1.rep) := RationalPoint2.Has2.smul (RationalPoint2.has_rep P) (inv_ne_zero hPb)
+  have hS := (RationalPoint2.specialises_iff_normalized_aeval hHasScaled hpx (by simp [hPb]) hxb).1 h
+  obtain ⟨j, hjSpec, hjl⟩ := G.complete L p _ _ _ hpx hMapL
   have hNonzero : aeval (Sum.elim ((P.1.rep b)⁻¹ • P.1.rep)
-      fun m => IsScalarTower.toAlgHom k E K (c.1.rep m)) (G.law j relativeMass) ≠ 0 := by
+      fun m => IsScalarTower.toAlgHom k E K (c.1.rep m)) (G.law j hjSpec) ≠ 0 := by
     rw [← aeval_substitute_right_constants]
     intro h0
     exact hjl (by rw [← aeval_substitute_right_constants]; exact hS _ h0)
-  have hPz := G.sound K P _ _ _ hHas hCastC j relativeMass hNonzero
-  have hpz := G.sound L p _ _ _ hpx hcLarge j relativeMass hjl
+  have hPz := G.sound K P _ _ _ hHasScaled hMapK j hjSpec hNonzero
+  have hpz := G.sound L p _ _ _ hpx hMapL j hjSpec hjl
   intro q e hq h0
-  have hAtZero := (aeval_rep_eq_zero_iff hPz hq).1 h0
+  have hRepZero := (aeval_rep_eq_zero_iff hPz hq).1 h0
   refine (aeval_rep_eq_zero_iff hpz hq).2 ?_
   have := hS (bind₁ (fun l => (aeval (Sum.elim X fun m => C (c.1.rep m)) (G.law j l) :
-    MvPolynomial (Fin (r + 1)) E)) q) (by rw [aeval_bind₁]; simpa only [aeval_substitute_right_constants] using hAtZero)
+    MvPolynomial (Fin (r + 1)) E)) q) (by rw [aeval_bind₁]; simpa only [aeval_substitute_right_constants] using hRepZero)
   rw [aeval_bind₁] at this
   simpa only [aeval_substitute_right_constants] using this
 

@@ -21,8 +21,7 @@ def weightedSlotDegree (p : ℕ) {ι : Type} {dep : ι → ℕ} (s : ι → ℕ)
 
 abbrev WittCoordinatePolynomialRing (K : Type) [Field K] (m N : ℕ) : Type := Polynomial (CoordPolynomial K fun _ : Fin N => m + 1)
 
-abbrev ExtendedWittCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type :=
-    CoordPolynomial (WittCoordinatePolynomialRing K m N) fun _ : Fin N => m + 1
+abbrev ExtendedWittCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type := CoordPolynomial (WittCoordinatePolynomialRing K m N) fun _ : Fin N => m + 1
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
@@ -86,10 +85,8 @@ theorem ev_single_slot_twist_monomial {m N : ℕ} (j : Fin N) (b : WittMultiInde
   have h1 : (monomial b r : CoordPolynomial K fun _ : Fin N => m + 1) = C r * monomial b 1 := by rw [C_mul_monomial, mul_one]
   have h2 : ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (monomial b 1) =
       Polynomial.X ^ weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) b *
-        ev K _ (CoordinateFamily.map ((Polynomial.CAlgHom : (CoordPolynomial K fun _ : Fin N =>
-            m + 1) →ₐ[K] WittCoordinatePolynomialRing K m N) :
-          (CoordPolynomial K fun _ : Fin N => m + 1) →+* WittCoordinatePolynomialRing K m N) (wittVariables p (fun _ :
-              Fin N => m + 1) K)) (monomial b 1) :=
+        ev K _ (CoordinateFamily.map ((Polynomial.CAlgHom : (CoordPolynomial K fun _ : Fin N => m + 1) →ₐ[K] WittCoordinatePolynomialRing K m N) :
+          (CoordPolynomial K fun _ : Fin N => m + 1) →+* WittCoordinatePolynomialRing K m N) (wittVariables p (fun _ : Fin N => m + 1) K)) (monomial b 1) :=
     ev_teichmuller_pow_mul_monomial_one _ _ _ _
   have h3 : ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (C r) = algebraMap K (WittCoordinatePolynomialRing K m N) r :=
     (ev K (fun _ : Fin N => m + 1) _).commutes r
@@ -128,35 +125,29 @@ theorem derivative_preserves_lower_weight : MatrixDerivativeWeightLoss := by
   have hIotaEqC : ∀ b, ι₂ b = C b := fun b => rfl
   set baseVar : ExtendedWittCoordinatePolynomial K m N := C Polynomial.X with hTMem
   set τ : WittVector p (ExtendedWittCoordinatePolynomial K m N) := WittVector.teichmuller p baseVar with hτ
-  set hxField : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) :=
-    CoordinateFamily.map (ι₂ : WittCoordinatePolynomialRing K m N →+* ExtendedWittCoordinatePolynomial K m N)
-        (singleSlotTwistFamily (p := p) (K := K) m N j) with hxE
+  set wittImage : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) :=
+    CoordinateFamily.map (ι₂ : WittCoordinatePolynomialRing K m N →+* ExtendedWittCoordinatePolynomial K m N) (singleSlotTwistFamily (p := p) (K := K) m N j) with hxE
   set wittMatrix : Matrix (Fin N) (Fin N) (WittVector p (ExtendedWittCoordinatePolynomial K m N)) :=
     squareSite.map (WittVector.map (algebraMap K (ExtendedWittCoordinatePolynomial K m N))) with hCBound2
-  set ε : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N =>
-      m + 1) (WittCoordinatePolynomialRing K m N) with hε
+  set ε : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N => m + 1) (WittCoordinatePolynomialRing K m N) with hε
   set ε' : Fin N → WittVector p (ExtendedWittCoordinatePolynomial K m N) := Matrix.mulVec wittMatrix⁻¹ ε with hε'
   set η : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) := fun l => τ * ε l with hη
   set evalFamily : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) :=
-    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) hxField : (CoordPolynomial K fun _ : Fin N =>
-        m + 1) →+* ExtendedWittCoordinatePolynomial K m N)
+    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) wittImage : (CoordPolynomial K fun _ : Fin N => m + 1) →+* ExtendedWittCoordinatePolynomial K m N)
       (matrixWittFamily p K m N squareSite) with hNormLe6
   set V : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) := fun l =>
     WittVector.map (ι₂ : WittCoordinatePolynomialRing K m N →+* ExtendedWittCoordinatePolynomial K m N)
-        (CoordinateFamily.map ((Polynomial.CAlgHom : (CoordPolynomial K fun _ : Fin N =>
-            m + 1) →ₐ[K] WittCoordinatePolynomialRing K m N) :
-          (CoordPolynomial K fun _ : Fin N => m + 1) →+* WittCoordinatePolynomialRing K m N) (wittVariables p (fun _ :
-              Fin N => m + 1) K) l) +
+        (CoordinateFamily.map ((Polynomial.CAlgHom : (CoordPolynomial K fun _ : Fin N => m + 1) →ₐ[K] WittCoordinatePolynomialRing K m N) :
+          (CoordPolynomial K fun _ : Fin N => m + 1) →+* WittCoordinatePolynomialRing K m N) (wittVariables p (fun _ : Fin N => m + 1) K) l) +
       (if l = j then 1 else τ) * ε' l with hV
   set W : CoordinateFamily p (Fin N) (ExtendedWittCoordinatePolynomial K m N) := fun l => τ ^ (Pi.single j 1 : Fin N → ℕ) l * V l with hW
-  have hWx : ∀ l, W l = hxField l + τ * ε' l := by
+  have hWx : ∀ l, W l = wittImage l + τ * ε' l := by
     intro l
     simp only [hW, hV, hxE, CoordinateFamily.map, singleSlotTwistFamily, map_mul, map_pow, WittVector.map_teichmuller,
       RingHom.coe_coe, hIotaEqC, Pi.single_apply]
     split_ifs <;> ring
   have hunit : IsUnit wittMatrix.det := by
-    have h : wittMatrix.det = WittVector.map (algebraMap K (ExtendedWittCoordinatePolynomial K m N)) squareSite.det :=
-        (RingHom.map_det _ squareSite).symm
+    have h : wittMatrix.det = WittVector.map (algebraMap K (ExtendedWittCoordinatePolynomial K m N)) squareSite.det := (RingHom.map_det _ squareSite).symm
     rw [h]
     exact (WittVector.isUnit_of_coeff_zero_ne_zero _ hAux).map _
   have hinv : ∀ i, ∑ j', wittMatrix i j' * ε' j' = ε i := by
@@ -165,8 +156,7 @@ theorem derivative_preserves_lower_weight : MatrixDerivativeWeightLoss := by
       rw [hε', Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
     exact congrFun h i
   have hTruncateEq : ∀ i, WittVector.truncate (m + 1)
-      (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) W : (CoordPolynomial K fun _ : Fin N =>
-          m + 1) →+* ExtendedWittCoordinatePolynomial K m N)
+      (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) W : (CoordPolynomial K fun _ : Fin N => m + 1) →+* ExtendedWittCoordinatePolynomial K m N)
         (matrixWittFamily p K m N squareSite) i) = WittVector.truncate (m + 1) ((evalFamily + η) i) := by
     intro i
     rw [Pi.add_apply, map_add, hNormLe6, truncate_eval_matrix_action_family, truncate_eval_matrix_action_family, ← map_add]
@@ -194,20 +184,19 @@ theorem derivative_preserves_lower_weight : MatrixDerivativeWeightLoss := by
       have h2 := cast_slot_weight_eq_index_weight_mul_pow (p := p) (Pi.single j 1 : Fin N → ℕ) a
       rw [hsj] at h2
       exact Nat.ceil_le.2 (by rw [h2]; exact mul_le_mul_of_nonneg_right h1 hp.le)
-    have hW7 : ev K _ W (monomial a 1) = baseVar ^ weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a * ev K _ V (monomial a 1) :=
+    have hEvalW : ev K _ W (monomial a 1) = baseVar ^ weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a * ev K _ V (monomial a 1) :=
       ev_teichmuller_pow_mul_monomial_one baseVar _ V a
     rw [show (monomial a (Q.coeff a) : CoordPolynomial K fun _ : Fin N => m + 1) = C (Q.coeff a) * monomial a 1 by
-      rw [C_mul_monomial, mul_one], map_mul, hW7, ← Nat.add_sub_cancel' hka, pow_add]
+      rw [C_mul_monomial, mul_one], map_mul, hEvalW, ← Nat.add_sub_cancel' hka, pow_add]
     exact Ideal.mul_mem_left _ _ (Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)))
   have hDerivativeTermEq : ∀ J, ev K (fun _ : Fin N => m + 1) evalFamily (D p K J P) * ev K _ η (monomial J 1) =
       monomial J (ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (ev K _ (matrixWittFamily p K m N squareSite) (D p K J P)) *
         Polynomial.X ^ weightedSlotDegree p (fun _ : Fin N => 1) J) := by
     intro J
-    have hEtaLe : ev K _ η (monomial J 1) = baseVar ^ weightedSlotDegree p (fun _ : Fin N => 1) J * ev K _ ε (monomial J 1) := by
+    have hEvalEta : ev K _ η (monomial J 1) = baseVar ^ weightedSlotDegree p (fun _ : Fin N => 1) J * ev K _ ε (monomial J 1) := by
       have h := ev_teichmuller_pow_mul_monomial_one (p := p) (K := K) baseVar (fun _ : Fin N => 1) ε J
       simpa only [pow_one] using h
-    rw [hNormLe6, ← ev_map_eq, hxE, ← ev_map_eq, hEtaLe, hε, ev_witt_variables_monomial_one3, hIotaEqC, hTMem,
-        ← C_pow, ← mul_assoc, ← C_mul,
+    rw [hNormLe6, ← ev_map_eq, hxE, ← ev_map_eq, hEvalEta, hε, ev_witt_variables_monomial_one3, hIotaEqC, hTMem, ← C_pow, ← mul_assoc, ← C_mul,
       C_mul_monomial, mul_one]
   have hEvalAddCoeff : (ev K (fun _ : Fin N => m + 1) (evalFamily + η) P).coeff I =
       ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (ev K _ (matrixWittFamily p K m N squareSite) (D p K I P)) *
@@ -215,16 +204,16 @@ theorem derivative_preserves_lower_weight : MatrixDerivativeWeightLoss := by
     rw [ev_add_taylor evalFamily η P (Finset.subset_insert I _), coeff_sum]
     simp only [hDerivativeTermEq, coeff_monomial, Finset.sum_ite_eq', Finset.mem_insert_self, ite_true]
   obtain ⟨G, hFactorEq⟩ := Ideal.mem_span_singleton.1 (hG ▸ hEvalMemSpan)
-  have hCoeffAux5 : ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (ev K _ (matrixWittFamily p K m N squareSite) (D p K I P)) *
+  have hEvalProd : ev K _ (singleSlotTwistFamily (p := p) (K := K) m N j) (ev K _ (matrixWittFamily p K m N squareSite) (D p K I P)) *
       Polynomial.X ^ weightedSlotDegree p (fun _ : Fin N => 1) I = Polynomial.X ^ k * G.coeff I := by
     rw [← hEvalAddCoeff, hFactorEq, hTMem, ← C_pow, coeff_C_mul]
   rw [weightAtLeast, mem_restrictSupport_iff]
   intro a ha
   have ha' : (ev K _ (matrixWittFamily p K m N squareSite) (D p K I P)).coeff a ≠ 0 := mem_support_iff.1 (Finset.mem_coe.1 ha)
-  have hkBound6 : k ≤ weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a + weightedSlotDegree p (fun _ : Fin N => 1) I := by
+  have hKLeExp : k ≤ weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a + weightedSlotDegree p (fun _ : Fin N => 1) I := by
     by_contra hlt
     have h := congrArg (fun f => Polynomial.coeff f
-      (weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a + weightedSlotDegree p (fun _ : Fin N => 1) I)) hCoeffAux5
+      (weightedSlotDegree p (Pi.single j 1 : Fin N → ℕ) a + weightedSlotDegree p (fun _ : Fin N => 1) I)) hEvalProd
     simp only at h
     rw [Polynomial.coeff_mul_X_pow, mul_comm (Polynomial.X ^ k), Polynomial.coeff_mul_X_pow',
       if_neg hlt] at h
@@ -237,7 +226,7 @@ theorem derivative_preserves_lower_weight : MatrixDerivativeWeightLoss := by
   rw [h1f] at h4
   have h5 : δ * (p : ℝ) ^ m ≤ k := Nat.le_ceil _
   have hKLeScaledWeight : (k : ℝ) ≤ (indexWeight p (indicatorWeight2 {j}) a + indexWeight p 1 I) * (p : ℝ) ^ m := by
-    have h := (Nat.cast_le (α := ℝ)).2 hkBound6
+    have h := (Nat.cast_le (α := ℝ)).2 hKLeExp
     rw [Nat.cast_add, h3, h4] at h
     linarith
   have h7 : δ ≤ indexWeight p (indicatorWeight2 {j}) a + indexWeight p 1 I := le_of_mul_le_mul_right (h5.trans hKLeScaledWeight) hp

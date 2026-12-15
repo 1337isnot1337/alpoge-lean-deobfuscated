@@ -20,15 +20,12 @@ theorem aeval_dual_number_fst_snd {A : Type} [CommRing A] [Algebra k A] (x : ι 
   | mul_X p j hp =>
     refine ⟨by simp [hp.1], ?_⟩
     have e : ∀ i, (x i).snd * aeval (fun i => (x i).fst) (pderiv i (p * X j)) =
-        (if j = i then aeval (fun i => (x i).fst) p * (x i).snd else 0) + (x i).snd * aeval (fun i =>
-            (x i).fst) (pderiv i p) * (x j).fst := fun i => by
+        (if j = i then aeval (fun i => (x i).fst) p * (x i).snd else 0) + (x i).snd * aeval (fun i => (x i).fst) (pderiv i p) * (x j).fst := fun i => by
       rw [Derivation.leibniz, pderiv_X, Pi.single_apply]
       split_ifs <;> simp <;> ring
-    simp only [e, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← Finset.sum_mul,
-        map_mul, aeval_X, DualNumber.snd_mul, hp.1, hp.2]
+    simp only [e, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← Finset.sum_mul, map_mul, aeval_X, DualNumber.snd_mul, hp.1, hp.2]
 
-theorem lift {A : Type} [CommRing A] [Algebra k A] [Algebra.FormallySmooth k A] (a : ι →
-    A) (s : Function.Surjective (aeval a : MvPolynomial ι k →ₐ[k] A)) (ev : A →ₐ[k] k) (w : ι → k)
+theorem lift {A : Type} [CommRing A] [Algebra k A] [Algebra.FormallySmooth k A] (a : ι → A) (s : Function.Surjective (aeval a : MvPolynomial ι k →ₐ[k] A)) (ev : A →ₐ[k] k) (w : ι → k)
     (hw : ∀ F : MvPolynomial ι k, aeval a F = 0 → ∑ i, w i * ev (aeval a (pderiv i F)) = 0) :
     ∃ W : ι → A, (∀ i, ev (W i) = w i) ∧ ∀ F : MvPolynomial ι k, aeval a F = 0 → ∑ i, W i * aeval a (pderiv i F) = 0 := by
   let N : Ideal (DualNumber A) :=
@@ -41,8 +38,7 @@ theorem lift {A : Type} [CommRing A] [Algebra k A] [Algebra.FormallySmooth k A] 
     exact le_bot_iff.1 (Ideal.mul_le.2 fun x p y q => TrivSqZeroExt.ext (by simp [p.1]) (by simp [p.1, q.1]))⟩
   let x : ι → DualNumber A := fun i => inl (a i) + inr (algebraMap k A (w i))
   have x1 : (fun i => (x i).fst) = a := funext fun i => by simp [x]
-  have H : RingHom.ker (aeval a : MvPolynomial ι k →ₐ[k] A).toRingHom ≤ RingHom.ker ((Ideal.Quotient.mkₐ k N).comp
-      (aeval x)).toRingHom := fun F m => by
+  have H : RingHom.ker (aeval a : MvPolynomial ι k →ₐ[k] A).toRingHom ≤ RingHom.ker ((Ideal.Quotient.mkₐ k N).comp (aeval x)).toRingHom := fun F m => by
     have d := aeval_dual_number_fst_snd x F
     rw [x1] at d
     refine Ideal.Quotient.eq_zero_iff_mem.2 ⟨d.1.trans m, (congrArg ev d.2).trans ?_⟩
@@ -58,8 +54,7 @@ theorem lift {A : Type} [CommRing A] [Algebra k A] [Algebra.FormallySmooth k A] 
   rw [f1, ← comp_aeval_apply, e, map_zero] at d
   exact d.symm
 
-theorem exists_annihilator_derivative_ne_zero {R K : Type} [CommRing R] [IsDomain R] [CharZero R] [Field K]
-    [Algebra R K] [FaithfulSMul R K] {x : K} (h : IsAlgebraic R x) :
+theorem exists_annihilator_derivative_ne_zero {R K : Type} [CommRing R] [IsDomain R] [CharZero R] [Field K] [Algebra R K] [FaithfulSMul R K] {x : K} (h : IsAlgebraic R x) :
     ∃ p : Polynomial R, Polynomial.aeval x p = 0 ∧ Polynomial.aeval x p.derivative ≠ 0 := by
   obtain ⟨p, p0, e⟩ := h
   induction h : p.natDegree using Nat.strong_induction_on generalizing p with
@@ -88,24 +83,23 @@ theorem gen (ξ W : ι → K) (J : σ → ι) (al : Algebra.IsAlgebraic (Algebra
     rw [x1] at d
     refine d.2.trans ?_
     simpa [x] using h F (d.1.symm.trans e)
-  have hxField : ∀ i, x i ∈ E := fun i => ⟨X i, aeval_X x i⟩
-  have hEvenRename : R ≤ E.comap (inlAlgHom k K K) := Algebra.adjoin_le (range_subset_iff.2 fun a => by
+  have hxMem : ∀ i, x i ∈ E := fun i => ⟨X i, aeval_X x i⟩
+  have hRLeComap : R ≤ E.comap (inlAlgHom k K K) := Algebra.adjoin_le (range_subset_iff.2 fun a => by
     have e : W (J a) = 0 := congrFun z a
-    simpa [x, e] using hxField (J a))
+    simpa [x, e] using hxMem (J a))
   obtain ⟨p, p0, p1⟩ := exists_annihilator_derivative_ne_zero (al.1 (ξ i))
   have m : Polynomial.aeval (x i) p ∈ E := by
     rw [Polynomial.aeval_eq_sum_range]
     refine sum_mem fun j _ => ?_
     rw [Algebra.smul_def]
-    exact mul_mem (hEvenRename (p.coeff j).2) (pow_mem (hxField i) j)
+    exact mul_mem (hRLeComap (p.coeff j).2) (pow_mem (hxMem i) j)
   have v : ∀ q : Polynomial R, Polynomial.aeval (inl (ξ i) : DualNumber K) q = inl (Polynomial.aeval (ξ i) q) := fun q =>
     Polynomial.aeval_algHom_apply (inlAlgHom R K K) (ξ i) q
   rw [Polynomial.aeval_add_of_sq_eq_zero _ _ _ (by rw [pow_two, inr_mul_inr]), v, v, p0] at m
   simpa [p1] using e0 _ m (by simp)
 
 omit [Fintype ι] [CharZero k] in
-theorem exists_subfamily_with_algebraic_adjoin (ξ : ι → K) (top : IntermediateField.adjoin k (range ξ) = ⊤) (z : σ →
-    K) (tb : IsTranscendenceBasis k z) :
+theorem exists_subfamily_with_algebraic_adjoin (ξ : ι → K) (top : IntermediateField.adjoin k (range ξ) = ⊤) (z : σ → K) (tb : IsTranscendenceBasis k z) :
     ∃ J : σ → ι, Algebra.IsAlgebraic (Algebra.adjoin k (range (ξ ∘ J))) K := by
   have : Algebra.IsAlgebraic (Algebra.adjoin k (range ξ)) K := IntermediateField.isAlgebraic_adjoin_iff_top.1
     ⟨fun x => isAlgebraic_algebraMap (⟨x, top ▸ IntermediateField.mem_top⟩ : IntermediateField.adjoin k (range ξ))⟩
@@ -127,29 +121,25 @@ theorem tangent2 [Fintype σ] (ξ : ι → K) (top : IntermediateField.adjoin k 
   have s : Function.Surjective (aeval a : MvPolynomial ι k →ₐ[k] A) := fun y => by
     obtain ⟨F, e⟩ := (Algebra.adjoin_range_eq_range_aeval k ξ).le y.2
     exact ⟨F, Subtype.ext ((va F).trans e)⟩
-  have hEvalEq8 : ∀ F : MvPolynomial ι k, aeval a F = 0 ↔ aeval ξ F = 0 := fun F => by rw [← va, ZeroMemClass.coe_eq_zero]
-  have H : RingHom.ker (aeval a : MvPolynomial ι k →ₐ[k] A).toRingHom ≤ RingHom.ker (aeval q :
-      MvPolynomial ι k →ₐ[k] k).toRingHom := fun F m => hq F ((hEvalEq8 F).1 m)
+  have hAevalZeroIff : ∀ F : MvPolynomial ι k, aeval a F = 0 ↔ aeval ξ F = 0 := fun F => by rw [← va, ZeroMemClass.coe_eq_zero]
+  have H : RingHom.ker (aeval a : MvPolynomial ι k →ₐ[k] A).toRingHom ≤ RingHom.ker (aeval q : MvPolynomial ι k →ₐ[k] k).toRingHom := fun F m => hq F ((hAevalZeroIff F).1 m)
   let ev := AlgHom.liftOfSurjective _ s _ H
-  have hFactorEq2 : ∀ F, ev (aeval a F) = eval q F := fun F => (AlgHom.liftOfSurjective_apply _ s _ H F).trans (by rw [aeval_eq_eval])
+  have hEvAeval : ∀ F, ev (aeval a F) = eval q F := fun F => (AlgHom.liftOfSurjective_apply _ s _ H F).trans (by rw [aeval_eq_eval])
   let T : (ι → k) → Prop := fun w => ∀ F : MvPolynomial ι k, aeval ξ F = 0 → ∑ i, w i * eval q (pderiv i F) = 0
-  obtain ⟨S, hS, combinedGeneratorSystem⟩ := exists_min_image {S : Finset ι | ∀ w, T w → (∀ i ∈ S, w i = 0) →
-      w = 0} Finset.card (toFinite _)
+  obtain ⟨S, hS, hSMin⟩ := exists_min_image {S : Finset ι | ∀ w, T w → (∀ i ∈ S, w i = 0) → w = 0} Finset.card (toFinite _)
     ⟨Finset.univ, fun w _ e => funext fun i => e i (Finset.mem_univ i)⟩
-  have ex : ∀ j : S, ∃ W : ι → A, (∀ F : MvPolynomial ι k, aeval a F = 0 → ∑ i, W i * aeval a (pderiv i F) = 0) ∧
-      ev (W j) ≠ 0 ∧ ∀ l : S, j ≠ l → ev (W l) = 0 := fun j => by
-    have c := mt (combinedGeneratorSystem (S.erase j)) (Finset.card_erase_lt_of_mem j.2).not_ge
+  have ex : ∀ j : S, ∃ W : ι → A, (∀ F : MvPolynomial ι k, aeval a F = 0 → ∑ i, W i * aeval a (pderiv i F) = 0) ∧ ev (W j) ≠ 0 ∧ ∀ l : S, j ≠ l → ev (W l) = 0 := fun j => by
+    have c := mt (hSMin (S.erase j)) (Finset.card_erase_lt_of_mem j.2).not_ge
     simp only [mem_setOf_eq, not_forall] at c
     obtain ⟨w, t, e, n⟩ := c
-    obtain ⟨W, b, d⟩ := lift a s ev w fun F m => by simpa only [hFactorEq2] using t F ((hEvalEq8 F).1 m)
-    refine ⟨W, d, fun o => n (hS w t fun i m => ?_), fun l o => (b l).trans (e _ (Finset.mem_erase.2 ⟨fun r =>
-        o (Subtype.ext r.symm), l.2⟩))⟩
+    obtain ⟨W, b, d⟩ := lift a s ev w fun F m => by simpa only [hEvAeval] using t F ((hAevalZeroIff F).1 m)
+    refine ⟨W, d, fun o => n (hS w t fun i m => ?_), fun l o => (b l).trans (e _ (Finset.mem_erase.2 ⟨fun r => o (Subtype.ext r.symm), l.2⟩))⟩
     by_cases r : i = j
     · rw [r, ← b, o]
     · exact e i (Finset.mem_erase.2 ⟨r, m⟩)
   choose W t d o using ex
   let M : Matrix S S A := .of fun j l => W j l
-  have hNoPrimeFactor : (M.map A.val).det ≠ 0 := fun c => by
+  have hDetNe : (M.map A.val).det ≠ 0 := fun c => by
     have c' : M.det = 0 := Subtype.ext ((A.val.map_det M).trans c)
     have e : ev.mapMatrix M = Matrix.diagonal fun j => ev (W j j) := by
       ext j l
@@ -161,11 +151,11 @@ theorem tangent2 [Fintype σ] (ξ : ι → K) (top : IntermediateField.adjoin k 
     exact Finset.prod_ne_zero_iff.2 (fun j _ => d j) this.symm
   have li : LinearIndependent K fun (j : S) (b : σ) => (W j (J b) : K) := Fintype.linearIndependent_iff.2 fun c e => by
     have g := gen (k := k) ξ (fun i => ∑ j, c j * W j i) J al (fun F m => ?_) (funext fun b => by simpa using congrFun e b)
-    · exact congrFun (Matrix.eq_zero_of_vecMul_eq_zero hNoPrimeFactor (funext fun l => congrFun g l))
+    · exact congrFun (Matrix.eq_zero_of_vecMul_eq_zero hDetNe (funext fun l => congrFun g l))
     simp only [Finset.sum_mul, mul_assoc]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun j _ => ?_
-    have := congrArg A.val (t j F ((hEvalEq8 F).2 m))
+    have := congrArg A.val (t j F ((hAevalZeroIff F).2 m))
     simp only [map_sum, map_mul, map_zero, Subalgebra.coe_val, va] at this
     rw [← Finset.mul_sum, this, mul_zero]
   have c := li.fintype_card_le_finrank

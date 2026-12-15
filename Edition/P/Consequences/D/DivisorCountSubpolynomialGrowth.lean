@@ -36,7 +36,7 @@ theorem divisor_count_le_rpow2 : DivisorCountSubpowerBound2 := by
   set B : ℝ := 1 + (2 ^ h - 1)⁻¹
   have hB : 1 ≤ B := le_add_of_nonneg_right (inv_nonneg.2 hδ.le)
   refine ⟨B ^ N, fun n hn => ?_⟩
-  have hnNonneg : n ≠ 0 := by omega
+  have hNNeZero : n ≠ 0 := by omega
   have hfac : ∀ p ∈ n.primeFactors, (n.factorization p + 1 : ℝ) ≤
       (if p < N then B else 1) * ((p : ℝ) ^ h) ^ n.factorization p := by
     intro p hp
@@ -50,24 +50,24 @@ theorem divisor_count_le_rpow2 : DivisorCountSubpowerBound2 := by
         exact hN p (not_lt.1 hNotDvd)
       have := one_add_mul_le_pow_of_ge zero_le_one hp1 (n.factorization p)
       linarith
-  have hProdBound : ∏ p ∈ n.primeFactors, ((p : ℝ) ^ h) ^ n.factorization p = (n : ℝ) ^ h := by
+  have hProdPowEq : ∏ p ∈ n.primeFactors, ((p : ℝ) ^ h) ^ n.factorization p = (n : ℝ) ^ h := by
     rw [Finset.prod_congr rfl fun p _ => Real.rpow_pow_comm (Nat.cast_nonneg p) h _,
       Real.finsetProd_rpow _ _ (fun p _ => by positivity)]
     congr 1
-    exact_mod_cast Nat.prod_factorization_pow_eq_self hnNonneg
-  have hUpper : ∏ p ∈ n.primeFactors, (if p < N then B else 1) ≤ B ^ N := by
+    exact_mod_cast Nat.prod_factorization_pow_eq_self hNNeZero
+  have hProdIfLe : ∏ p ∈ n.primeFactors, (if p < N then B else 1) ≤ B ^ N := by
     rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
     refine pow_le_pow_right₀ hB ((Finset.card_le_card fun p hp => ?_).trans
       (Finset.card_range N).le)
     exact Finset.mem_range.2 (Finset.mem_filter.1 hp).2
   calc (n.divisors.card : ℝ) = ∏ p ∈ n.primeFactors, (n.factorization p + 1 : ℝ) := by
-        rw [Nat.card_divisors hnNonneg]
+        rw [Nat.card_divisors hNNeZero]
         push_cast
         rfl
     _ ≤ ∏ p ∈ n.primeFactors, ((if p < N then B else 1) * ((p : ℝ) ^ h) ^ n.factorization p) :=
         Finset.prod_le_prod₀ (fun _ _ => by positivity) hfac
     _ = (∏ p ∈ n.primeFactors, (if p < N then B else 1)) * (n : ℝ) ^ h := by
-        rw [Finset.prod_mul_distrib, hProdBound]
+        rw [Finset.prod_mul_distrib, hProdPowEq]
     _ ≤ B ^ N * (n : ℝ) ^ h := by gcongr
 
 end ArithmeticResults

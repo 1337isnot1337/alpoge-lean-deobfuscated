@@ -30,24 +30,24 @@ private lemma volume_sq_lt (v : ℝ) : volume {b : ℝ | b ^ 2 < v} = ENNReal.of
 
 private lemma volume_lt_sq_le (u c : ℝ) (hc : 0 ≤ c) :
     volume {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = ENNReal.ofReal (2 * (√(u + c) - √u)) := by
-  have hLevelSet : {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = {b | b ^ 2 ≤ u + c} \ {b | b ^ 2 ≤ u} := by
+  have hSetDiff : {b : ℝ | u < b ^ 2 ∧ b ^ 2 ≤ u + c} = {b | b ^ 2 ≤ u + c} \ {b | b ^ 2 ≤ u} := by
     ext b
     exact ⟨fun ⟨h₁, h₂⟩ => ⟨h₂, not_le.mpr h₁⟩, fun ⟨h₁, h₂⟩ => ⟨lt_of_not_ge h₂, h₁⟩⟩
   have hsub : {b : ℝ | b ^ 2 ≤ u} ⊆ {b | b ^ 2 ≤ u + c} := fun b (hb : b ^ 2 ≤ u) =>
     show b ^ 2 ≤ u + c by linarith
-  rw [hLevelSet, measure_sdiff hsub
+  rw [hSetDiff, measure_sdiff hsub
     (measurableSet_le (by fun_prop) measurable_const).nullMeasurableSet
     (by rw [volume_sq_le]; exact ENNReal.ofReal_ne_top), volume_sq_le, volume_sq_le, mul_sub,
     ENNReal.ofReal_sub _ (by positivity)]
 
 private lemma volume_le_sq_lt (u c : ℝ) (hc : 0 ≤ c) :
     volume {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = ENNReal.ofReal (2 * (√(u + c) - √u)) := by
-  have hLevelSet : {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = {b | b ^ 2 < u + c} \ {b | b ^ 2 < u} := by
+  have hSetDiff : {b : ℝ | u ≤ b ^ 2 ∧ b ^ 2 < u + c} = {b | b ^ 2 < u + c} \ {b | b ^ 2 < u} := by
     ext b
     exact ⟨fun ⟨h₁, h₂⟩ => ⟨h₂, not_lt.mpr h₁⟩, fun ⟨h₁, h₂⟩ => ⟨le_of_not_gt h₂, h₁⟩⟩
   have hsub : {b : ℝ | b ^ 2 < u} ⊆ {b | b ^ 2 < u + c} := fun b (hb : b ^ 2 < u) =>
     show b ^ 2 < u + c by linarith
-  rw [hLevelSet, measure_sdiff hsub
+  rw [hSetDiff, measure_sdiff hsub
     (measurableSet_lt (by fun_prop) measurable_const).nullMeasurableSet
     (by rw [volume_sq_lt]; exact ENNReal.ofReal_ne_top), volume_sq_lt, volume_sq_lt, mul_sub,
     ENNReal.ofReal_sub _ (by positivity)]
@@ -129,13 +129,13 @@ private lemma cubic_square_band_unimodal {X s : ℝ} (hX : 0 ≤ X) (hs : s ≤ 
 
 theorem signed_slice_bounds_and_unimodality : SignedSliceBoundsAndUnimodality := by
   intro σ hσ V hV
-  obtain ⟨s, hs, hAction4⟩ := signed_slice_eq_square_band hσ hV
-  have hRoot5 : 2 * √(V / 27) ≤ V ^ ((1 : ℝ) / 2) := by
+  obtain ⟨s, hs, hsBound⟩ := signed_slice_eq_square_band hσ hV
+  have hSqrtLeRpow : 2 * √(V / 27) ≤ V ^ ((1 : ℝ) / 2) := by
     rw [← Real.sqrt_eq_rpow]
     nlinarith [Real.sq_sqrt (show 0 ≤ V / 27 by positivity), Real.sq_sqrt hV,
       Real.sqrt_nonneg (V / 27), Real.sqrt_nonneg V]
-  rw [hAction4]
-  exact ⟨fun a => ⟨square_band_length_nonneg hV _, (square_band_length_le hV _).trans hRoot5⟩,
+  rw [hsBound]
+  exact ⟨fun a => ⟨square_band_length_nonneg hV _, (square_band_length_le hV _).trans hSqrtLeRpow⟩,
     cubic_square_band_unimodal hV hs⟩
 
 end ArithmeticResults.ConductorCount2

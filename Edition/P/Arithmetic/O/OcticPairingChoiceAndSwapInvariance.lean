@@ -7,7 +7,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -65,7 +65,7 @@ theorem admissible_valuation_dichotomy (D : Derivation K F F) (w : Valuation F �
     (max (w (b 0)) (w (b 1)) < n746359 w b ∧ w (b 2) = n746359 w b ∧ w (b 3) = n746359 w b) ∨
     ((∀ i, w (b i) = n746359 w b) ∧ w (derivativeBracket D b 0 1) < minorSup D w b ∧ w (derivativeBracket D b 2 3) < minorSup D w b) := by
   have hN := coordinate_sup_pos w b hNonzero
-  have hEightLower : (0 : Γ) < n746359 w b ^ 8 := pow_pos hN 8
+  have hNormEighthPos : (0 : Γ) < n746359 w b ^ 8 := pow_pos hN 8
   have hbe : b 2 ^ 8 - b 3 ^ 8 = b 0 ^ 8 - b 1 ^ 8 := by linear_combination -heq
   unfold IsAdmissibleBlock at h
   split_ifs at h with hem
@@ -86,18 +86,18 @@ theorem admissible_valuation_dichotomy (D : Derivation K F F) (w : Valuation F �
     exact ⟨hm, both_eq_max_of_octic_diff_lt2 w h23 hs⟩
   · right
     obtain ⟨hSpec29, hnb, hnn, -⟩ := h
-    have hMEq5 : max (w (b 0)) (w (b 1)) = n746359 w b := by
+    have hMaxLowEq : max (w (b 0)) (w (b 1)) = n746359 w b := by
       refine le_antisymm (max_le (coordinate_le_sup3 w b 0) (coordinate_le_sup3 w b 1)) ?_
       rw [e721402, div_lt_one₀ hN] at hem
       exact not_lt.1 hem
-    have hMaxLast : max (w (b 2)) (w (b 3)) = n746359 w b := by
+    have hMaxHighEq : max (w (b 2)) (w (b 3)) = n746359 w b := by
       rw [e721402, coordinate_sup_swap_pairs, div_eq_one_iff_eq (ne_of_gt hN)] at hSpec29
       rw [← hSpec29]; simp [swapPairs3]
     have hs : w (b 0 ^ 8 - b 1 ^ 8) < n746359 w b ^ 8 := by
-      rwa [o097893, div_lt_one₀ hEightLower] at hnb
+      rwa [o097893, div_lt_one₀ hNormEighthPos] at hnb
     have hs' : w (b 2 ^ 8 - b 3 ^ 8) < n746359 w b ^ 8 := by rwa [hbe]
-    obtain ⟨h0, h1⟩ := both_eq_max_of_octic_diff_lt2 w hMEq5 hs
-    obtain ⟨h2, h3⟩ := both_eq_max_of_octic_diff_lt2 w hMaxLast hs'
+    obtain ⟨h0, h1⟩ := both_eq_max_of_octic_diff_lt2 w hMaxLowEq hs
+    obtain ⟨h2, h3⟩ := both_eq_max_of_octic_diff_lt2 w hMaxHighEq hs'
     refine ⟨fun i => by fin_cases i <;> assumption, ?_⟩
     have hN2 : (0 : Γ) < n746359 w b ^ 2 := pow_pos hN 2
     rw [o153732, f670928, div_lt_div_iff_of_pos_right hN2, max_lt_iff] at hnn
@@ -149,16 +149,16 @@ theorem transfer_admissible_dichotomy (D : Derivation K F F) (w : Valuation F Γ
       w (derivativeBracket D a (σ 1) (σ 0)) < minorSup D w a ∧ w (derivativeBracket D a (σ 2) (σ 3)) < minorSup D w a ∧
       w (derivativeBracket D a (σ 3) (σ 2)) < minorSup D w a) := by
   obtain ⟨h1, h2, h3, h4⟩ := transfer D w a b σ hσ c hc hw hb
-  rcases admissible_valuation_dichotomy D w δ b hNonzero heq h with ⟨hm, hb2, hBBound⟩ | ⟨imported_bound_spec, hp, hq⟩
+  rcases admissible_valuation_dichotomy D w δ b hNonzero heq h with ⟨hm, hb2, hCaseRest⟩ | ⟨hAllNorm, hp, hq⟩
   · left
     rw [max_lt_iff, h1, h1, h3] at hm
-    rw [h1, h3] at hb2 hBBound
-    exact ⟨hm.1, hm.2, hb2, hBBound⟩
+    rw [h1, h3] at hb2 hCaseRest
+    exact ⟨hm.1, hm.2, hb2, hCaseRest⟩
   · right
     rw [h2, h4] at hp hq
     refine ⟨fun i => ?_, hp, by rwa [minor_valuation_symm], hq, by rwa [minor_valuation_symm]⟩
     obtain ⟨x, rfl⟩ := hσ i
-    rw [← h1, imported_bound_spec x, h3]
+    rw [← h1, hAllNorm x, h3]
 
 end translation_gives_choice
 
@@ -192,10 +192,10 @@ theorem valuation_seventh_pow_mul_lt_iff (w : Valuation F Γ) {u p : F} {N E : �
     exact absurd (mul_le_mul_of_nonneg_left (not_lt.1 h') (le_of_lt h7)) (not_le.2 h)
   · intro h; exact mul_lt_mul_of_pos_left h h7
 
-theorem third_weighted_term_lt (w : Valuation F Γ) {u1 hLeMul3 hLeU p1 p2 hStep16 : F} {N E : Γ} (hN : 0 < N)
-    (h1 : w u1 = N) (h2 : w hLeMul3 = N) (h3 : w hLeU = N)
-    (h : u1 ^ 7 * p1 + hLeMul3 ^ 7 * p2 + hLeU ^ 7 * hStep16 = 0) (hp1 : w p1 < E) (hp2 : w p2 < E) :
-    w hStep16 < E :=
+theorem third_weighted_term_lt (w : Valuation F Γ) {u1 uTwo6 uThree2 p1 p2 pThree2 : F} {N E : Γ} (hN : 0 < N)
+    (h1 : w u1 = N) (h2 : w uTwo6 = N) (h3 : w uThree2 = N)
+    (h : u1 ^ 7 * p1 + uTwo6 ^ 7 * p2 + uThree2 ^ 7 * pThree2 = 0) (hp1 : w p1 < E) (hp2 : w p2 < E) :
+    w pThree2 < E :=
   (valuation_seventh_pow_mul_lt_iff w hN h3).1 (valuation_third_lt_of_sum_eq_zero w h ((valuation_seventh_pow_mul_lt_iff w hN h1).2 hp1) ((valuation_seventh_pow_mul_lt_iff w hN h2).2 hp2))
 
 theorem not_all_minors_lt_sup (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F)
@@ -224,44 +224,44 @@ theorem weighted_minor_sums_eq_zero [CharZero F] (D : Derivation K F F) (a : Fin
 variable [CharZero F] (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F)
 
 theorem incompatible_small_pairs_01_02 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (imported_bound_spec : ∀ i, w (a i) = n746359 w a) (hPair2 : w (derivativeBracket D a 0 1) < minorSup D w a)
-    (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hNondeg9 : w (derivativeBracket D a 0 2) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = n746359 w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
+    (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hZeroTwoLt : w (derivativeBracket D a 0 2) < minorSup D w a)
     (h13 : w (derivativeBracket D a 1 3) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
-  obtain ⟨hrZeroCond, r1, -⟩ := weighted_minor_sums_eq_zero D a heq
-  have hLt03 := third_weighted_term_lt w hN (imported_bound_spec 1) (imported_bound_spec 2) (imported_bound_spec 3) hrZeroCond (by rwa [minor_valuation_symm]) (by rwa [minor_valuation_symm])
-  have h12 := third_weighted_term_lt w hN (imported_bound_spec 0) (imported_bound_spec 3) (imported_bound_spec 2) r1 hPair2 (by rwa [minor_valuation_symm])
+  obtain ⟨hRelSum2, r1, -⟩ := weighted_minor_sums_eq_zero D a heq
+  have hZeroThreeLt := third_weighted_term_lt w hN (hAllNorm 1) (hAllNorm 2) (hAllNorm 3) hRelSum2 (by rwa [minor_valuation_symm]) (by rwa [minor_valuation_symm])
+  have h12 := third_weighted_term_lt w hN (hAllNorm 0) (hAllNorm 3) (hAllNorm 2) r1 hThirdLt2 (by rwa [minor_valuation_symm])
   refine not_all_minors_lt_sup D w a fun x y hxy => ?_
   fin_cases x <;> fin_cases y <;> first | exact absurd hxy (by decide) | assumption
 
 theorem incompatible_small_pairs_01_03 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (imported_bound_spec : ∀ i, w (a i) = n746359 w a) (hPair2 : w (derivativeBracket D a 0 1) < minorSup D w a)
-    (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hLt03 : w (derivativeBracket D a 0 3) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = n746359 w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
+    (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hZeroThreeLt : w (derivativeBracket D a 0 3) < minorSup D w a)
     (h12 : w (derivativeBracket D a 1 2) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
-  obtain ⟨hrZeroCond, r1, -⟩ := weighted_minor_sums_eq_zero D a heq
-  have hNonneg34 : (a 1) ^ 7 * derivativeBracket D a 1 0 + (a 3) ^ 7 * derivativeBracket D a 0 3 + (a 2) ^ 7 * derivativeBracket D a 2 0 = 0 := by
-    linear_combination hrZeroCond
-  have hDetIm : (a 0) ^ 7 * derivativeBracket D a 0 1 + (a 2) ^ 7 * derivativeBracket D a 1 2 + (a 3) ^ 7 * derivativeBracket D a 3 1 = 0 := by
+  obtain ⟨hRelSum2, r1, -⟩ := weighted_minor_sums_eq_zero D a heq
+  have hCycleA : (a 1) ^ 7 * derivativeBracket D a 1 0 + (a 3) ^ 7 * derivativeBracket D a 0 3 + (a 2) ^ 7 * derivativeBracket D a 2 0 = 0 := by
+    linear_combination hRelSum2
+  have hSumZero22 : (a 0) ^ 7 * derivativeBracket D a 0 1 + (a 2) ^ 7 * derivativeBracket D a 1 2 + (a 3) ^ 7 * derivativeBracket D a 3 1 = 0 := by
     linear_combination r1
-  have hNondeg9 := third_weighted_term_lt w hN (imported_bound_spec 1) (imported_bound_spec 3) (imported_bound_spec 2) hNonneg34 (by rwa [minor_valuation_symm]) hLt03
-  have h13 := third_weighted_term_lt w hN (imported_bound_spec 0) (imported_bound_spec 2) (imported_bound_spec 3) hDetIm hPair2 h12
-  rw [minor_valuation_symm] at hNondeg9 h13
+  have hZeroTwoLt := third_weighted_term_lt w hN (hAllNorm 1) (hAllNorm 3) (hAllNorm 2) hCycleA (by rwa [minor_valuation_symm]) hZeroThreeLt
+  have h13 := third_weighted_term_lt w hN (hAllNorm 0) (hAllNorm 2) (hAllNorm 3) hSumZero22 hThirdLt2 h12
+  rw [minor_valuation_symm] at hZeroTwoLt h13
   refine not_all_minors_lt_sup D w a fun x y hxy => ?_
   fin_cases x <;> fin_cases y <;> first | exact absurd hxy (by decide) | assumption
 
 theorem incompatible_small_pairs_02_03 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (imported_bound_spec : ∀ i, w (a i) = n746359 w a) (hNondeg9 : w (derivativeBracket D a 0 2) < minorSup D w a)
-    (h13 : w (derivativeBracket D a 1 3) < minorSup D w a) (hLt03 : w (derivativeBracket D a 0 3) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = n746359 w a) (hZeroTwoLt : w (derivativeBracket D a 0 2) < minorSup D w a)
+    (h13 : w (derivativeBracket D a 1 3) < minorSup D w a) (hZeroThreeLt : w (derivativeBracket D a 0 3) < minorSup D w a)
     (h12 : w (derivativeBracket D a 1 2) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
   obtain ⟨-, r1, r2⟩ := weighted_minor_sums_eq_zero D a heq
-  have hDetIm : (a 3) ^ 7 * derivativeBracket D a 3 1 + (a 2) ^ 7 * derivativeBracket D a 1 2 + (a 0) ^ 7 * derivativeBracket D a 0 1 = 0 := by
+  have hSumZero22 : (a 3) ^ 7 * derivativeBracket D a 3 1 + (a 2) ^ 7 * derivativeBracket D a 1 2 + (a 0) ^ 7 * derivativeBracket D a 0 1 = 0 := by
     linear_combination r1
-  have hCycleSum : (a 0) ^ 7 * derivativeBracket D a 0 2 + (a 1) ^ 7 * derivativeBracket D a 2 1 + (a 3) ^ 7 * derivativeBracket D a 3 2 = 0 := by
+  have hCycleB : (a 0) ^ 7 * derivativeBracket D a 0 2 + (a 1) ^ 7 * derivativeBracket D a 2 1 + (a 3) ^ 7 * derivativeBracket D a 3 2 = 0 := by
     linear_combination r2
-  have hPair2 := third_weighted_term_lt w hN (imported_bound_spec 3) (imported_bound_spec 2) (imported_bound_spec 0) hDetIm (by rwa [minor_valuation_symm]) h12
-  have h23 := third_weighted_term_lt w hN (imported_bound_spec 0) (imported_bound_spec 1) (imported_bound_spec 3) hCycleSum hNondeg9 (by rwa [minor_valuation_symm])
+  have hThirdLt2 := third_weighted_term_lt w hN (hAllNorm 3) (hAllNorm 2) (hAllNorm 0) hSumZero22 (by rwa [minor_valuation_symm]) h12
+  have h23 := third_weighted_term_lt w hN (hAllNorm 0) (hAllNorm 1) (hAllNorm 3) hCycleB hZeroTwoLt (by rwa [minor_valuation_symm])
   rw [minor_valuation_symm] at h23
   refine not_all_minors_lt_sup D w a fun x y hxy => ?_
   fin_cases x <;> fin_cases y <;> first | exact absurd hxy (by decide) | assumption
@@ -319,7 +319,7 @@ theorem matched_basic_select_coordinate_block [CharZero F] (D : Derivation K F F
     (hs : NondegenerateSolution D a) (q : Fin 3 × Bool) : NondegenerateSolution D (selectedColumn a ζ q) := by
   have hζ : ζ ≠ 0 := by rintro rfl; norm_num at hz
   have hD := derivation_eighth_root_neg_one D hz
-  obtain ⟨heq, hNonzero, ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩, hMapEq⟩ := hs
+  obtain ⟨heq, hNonzero, ⟨hOneLeI, hThreeLePow, hISpec⟩, hOff⟩ := hs
   refine ⟨?_, fun x => ?_, ?_, fun x y hxy => ?_⟩
   · obtain ⟨i, s⟩ := q
     fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, mul_pow, hz] <;>
@@ -329,19 +329,19 @@ theorem matched_basic_select_coordinate_block [CharZero F] (D : Derivation K F F
     fin_cases i <;> cases s <;> refine ⟨?_, ?_, ?_⟩ <;> intro h <;>
       simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, mul_pow, hz] at h <;>
       first
-      | exact one_le_I_one (by linear_combination h) | exact one_le_I_one (by linear_combination -h)
-      | exact one_le_I_one (by linear_combination h + heq) | exact one_le_I_one (by linear_combination h - heq)
-      | exact one_le_I_one (by linear_combination -h + heq) | exact one_le_I_one (by linear_combination -h - heq)
-      | exact three_le_two_pow_I_one (by linear_combination h) | exact three_le_two_pow_I_one (by linear_combination -h)
-      | exact three_le_two_pow_I_one (by linear_combination h + heq) | exact three_le_two_pow_I_one (by linear_combination h - heq)
-      | exact three_le_two_pow_I_one (by linear_combination -h + heq) | exact three_le_two_pow_I_one (by linear_combination -h - heq)
-      | exact one_le_Co (by linear_combination h) | exact one_le_Co (by linear_combination -h)
-      | exact one_le_Co (by linear_combination h + heq)
+      | exact hOneLeI (by linear_combination h) | exact hOneLeI (by linear_combination -h)
+      | exact hOneLeI (by linear_combination h + heq) | exact hOneLeI (by linear_combination h - heq)
+      | exact hOneLeI (by linear_combination -h + heq) | exact hOneLeI (by linear_combination -h - heq)
+      | exact hThreeLePow (by linear_combination h) | exact hThreeLePow (by linear_combination -h)
+      | exact hThreeLePow (by linear_combination h + heq) | exact hThreeLePow (by linear_combination h - heq)
+      | exact hThreeLePow (by linear_combination -h + heq) | exact hThreeLePow (by linear_combination -h - heq)
+      | exact hISpec (by linear_combination h) | exact hISpec (by linear_combination -h)
+      | exact hISpec (by linear_combination h + heq)
   · have hinj : Function.Injective (sig q) := Finite.injective_iff_surjective.2 (sig_surjective q)
     have : derivativeBracket D (selectedColumn a ζ q) x y = coordinateBlockScale ζ q.1 x * coordinateBlockScale ζ q.1 y * derivativeBracket D a (sig q x) (sig q y) := by
       simp only [derivativeBracket, select_coordinate_block_apply, Derivation.leibniz, derivation_pairing_factor_eq_zero D hz, smul_eq_mul]; ring
     rw [this]
-    refine mul_ne_zero (mul_ne_zero ?_ ?_) (hMapEq _ _ fun h => hxy (hinj h)) <;>
+    refine mul_ne_zero (mul_ne_zero ?_ ?_) (hOff _ _ fun h => hxy (hinj h)) <;>
       (unfold coordinateBlockScale; split_ifs <;> fin_cases x <;> fin_cases y <;> simp [hζ])
 
 end translation_gives_choice
@@ -359,30 +359,30 @@ theorem selected_pairing_dichotomy (D : Derivation K F F) (w : Valuation F Γ) (
       w (derivativeBracket D a (sig q 3) (sig q 2)) < minorSup D w a) := by
   have hb := matched_basic_select_coordinate_block D a hz hs q
   rcases transfer_admissible_dichotomy D w δ a (selectedColumn a ζ q) (sig q) (sig_surjective q) (coordinateBlockScale ζ q.1) (derivation_pairing_factor_eq_zero D hz q.1)
-    (valuation_pairing_factor_eq_one w hz q.1) (select_coordinate_block_apply a ζ q) hb.ne hb.eq h with h | ⟨imported_bound_spec, h⟩
+    (valuation_pairing_factor_eq_one w hz q.1) (select_coordinate_block_apply a ζ q) hb.ne hb.eq h with h | ⟨hAllNorm, h⟩
   · exact Or.inl h
-  · exact Or.inr ⟨imported_bound_spec 0, imported_bound_spec 1, imported_bound_spec 2, imported_bound_spec 3, h⟩
+  · exact Or.inr ⟨hAllNorm 0, hAllNorm 1, hAllNorm 2, hAllNorm 3, h⟩
 
 set_option maxHeartbeats 800000 in
 theorem block_index_eq_of_admissible (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) {ζ : F}
     (hz : ζ ^ 8 = -1) (hs : NondegenerateSolution D a) (q q' : Fin 3 × Bool) (h : IsAdmissibleBlock D w δ (selectedColumn a ζ q))
     (h' : IsAdmissibleBlock D w δ (selectedColumn a ζ q')) : q'.1 = q.1 := by
-  have one_le_I_two := selected_pairing_dichotomy D w δ a hz hs q h
-  have alpha_add_three_le_two_pow_I_two := selected_pairing_dichotomy D w δ a hz hs q' h'
+  have hPairingFirst := selected_pairing_dichotomy D w δ a hz hs q h
+  have hPairingSecond := selected_pairing_dichotomy D w δ a hz hs q' h'
   by_contra hNonzero
   have heq := hs.eq
-  have hNeZero := hs.ne
+  have hCoordNe := hs.ne
   obtain ⟨i, s⟩ := q
   obtain ⟨i', s'⟩ := q'
   fin_cases i <;> fin_cases i' <;> simp at hNonzero <;> cases s <;> cases s' <;>
-    simp [sig] at one_le_I_two alpha_add_three_le_two_pow_I_two <;>
-    rcases one_le_I_two with ⟨x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n, Delta_le_v_zero_mul_two_pow_T⟩ | ⟨x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n, Delta_le_v_zero_mul_two_pow_T, n_pos, n_le_T, scaled_h_le_C_zero_mul_capacity, scaled_C_sq_le_C_zero⟩ <;>
-    rcases alpha_add_three_le_two_pow_I_two with ⟨one_le_y, y2, hCubeAux, hTripleLeQuadruple⟩ | ⟨one_le_y, y2, hCubeAux, hTripleLeQuadruple, hAuxiliary, hAddBound3, hRouting, hStep7⟩ <;>
+    simp [sig] at hPairingFirst hPairingSecond <;>
+    rcases hPairingFirst with ⟨x1, hScaledCBound, hCubicBound, hDeltaLe⟩ | ⟨x1, hScaledCBound, hCubicBound, hDeltaLe, hFirstAlt, hSecondAlt, hThirdAlt, hFourthAlt⟩ <;>
+    rcases hPairingSecond with ⟨hOneLeY, y2, hCubeAux, hDeltaFourthVal⟩ | ⟨hOneLeY, y2, hCubeAux, hDeltaFourthVal, hExtraFirst, hExtraSecond, hExtraThird, hStep7⟩ <;>
     first
     | order
-    | exact incompatible_small_pairs_01_02 D w a heq hNeZero (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
-    | exact incompatible_small_pairs_01_03 D w a heq hNeZero (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
-    | exact incompatible_small_pairs_02_03 D w a heq hNeZero (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
+    | exact incompatible_small_pairs_01_02 D w a heq hCoordNe (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
+    | exact incompatible_small_pairs_01_03 D w a heq hCoordNe (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
+    | exact incompatible_small_pairs_02_03 D w a heq hCoordNe (fun i => by fin_cases i <;> assumption) ‹_› ‹_› ‹_› ‹_›
 
 end translation_gives_choice
 
@@ -438,8 +438,8 @@ theorem log_eighth_quotient_error_le (hw : w 2 < 1) (g h : F) (hg : g ≠ 0) (hh
   have hk : h⁻¹ ≠ 0 := inv_ne_zero hh
   have e1 := log_product_error_le w δ hap g (h⁻¹ ^ 8) hg (pow_ne_zero _ hk)
   have e2 := log_delta_pow_succ_error_le w δ hap h⁻¹ hk 7
-  have e3 := log_inverse_error_le w δ hap h hh
-  have valuation_eight_eq : w (8 : F) ≤ 1 := by
+  have hValFactor := log_inverse_error_le w δ hap h hh
+  have hEightLeOne : w (8 : F) ≤ 1 := by
     have : (8 : F) = 2 ^ 3 := by norm_num
     rw [this, map_pow]; exact pow_le_one₀ zero_le (le_of_lt hw)
   have hq : g / h ^ 8 = g * h⁻¹ ^ 8 := by rw [inv_pow, div_eq_mul_inv]
@@ -452,7 +452,7 @@ theorem log_eighth_quotient_error_le (hw : w 2 < 1) (g h : F) (hg : g ≠ 0) (hh
   refine le_trans (Valuation.map_add _ _ _) (max_le (le_trans (Valuation.map_add _ _ _)
     (max_le e1 e2)) ?_)
   rw [map_mul]
-  calc w 8 * w (δ h⁻¹ / h⁻¹ + δ h / h) ≤ 1 * w 2 := mul_le_mul' valuation_eight_eq e3
+  calc w 8 * w (δ h⁻¹ / h⁻¹ + δ h / h) ≤ 1 * w 2 := mul_le_mul' hEightLeOne hValFactor
     _ = w 2 := one_mul _
 
 end approx
@@ -494,30 +494,30 @@ theorem symbol_term_swap_difference (D : Derivation K F F) (δ : F → F) (b : F
   have hg : octicDifference b / b 3 ^ 8 ≠ 0 := div_ne_zero hbe (pow_ne_zero _ h3)
   have hh : b 1 / b 3 ≠ 0 := div_ne_zero h1 h3
   have s := symbol_sum_inverse_quotient D δ (octicDifference b / b 3 ^ 8) (b 1 / b 3) hg hh
-  have hFactorEq2 : weightedSymbol D δ (swapPairs3 b) = octicDifference b * -lam D b *
+  have hPermuteValue : weightedSymbol D δ (swapPairs3 b) = octicDifference b * -lam D b *
       symbol D δ ((octicDifference b / b 3 ^ 8) / (b 1 / b 3) ^ 8) (b 1 / b 3)⁻¹ / (2 * b 3 ^ 4 * b 1 ^ 4) := by
     have e2 : octicDifference b / b 1 ^ 8 = (octicDifference b / b 3 ^ 8) / (b 1 / b 3) ^ 8 := by
       rw [div_pow]; field_simp
-    have e3 : b 3 / b 1 = (b 1 / b 3)⁻¹ := by rw [inv_div]
-    have hEstimate12 : lam D (swapPairs3 b) = -lam D b := by
+    have hValFactor : b 3 / b 1 = (b 1 / b 3)⁻¹ := by rw [inv_div]
+    have hLamNeg : lam D (swapPairs3 b) = -lam D b := by
       simp only [lam, derivativeBracket, swapPairs3]; simp; field_simp; ring
-    rw [← e2, ← e3, ← hEstimate12, ← unitB_swap_pairs b heq]
+    rw [← e2, ← hValFactor, ← hLamNeg, ← unitB_swap_pairs b heq]
     rfl
-  have mulHeight_le_exp : D (b 1 / b 3) / (b 1 / b 3) = lam D b := by
+  have hLogDerivRatio : D (b 1 / b 3) / (b 1 / b 3) = lam D b := by
     simp only [lam, derivativeBracket]; rw [Derivation.leibniz_div]; simp only [smul_eq_mul]; field_simp
-  have sizeLogCost : D (octicDifference b / b 3 ^ 8) / (octicDifference b / b 3 ^ 8) - 8 * (D (b 1 / b 3) / (b 1 / b 3)) =
+  have hLogDerivDiff : D (octicDifference b / b 3 ^ 8) / (octicDifference b / b 3 ^ 8) - 8 * (D (b 1 / b 3) / (b 1 / b 3)) =
       8 * b 0 ^ 7 * derivativeBracket D b 1 0 / (octicDifference b * b 1) := by
     have hb : octicDifference b = b 0 ^ 8 - b 1 ^ 8 := rfl
     rw [Derivation.leibniz_div, Derivation.leibniz_div, hb, map_sub, Derivation.leibniz_pow,
       Derivation.leibniz_pow, Derivation.leibniz_pow]
     rw [hb] at hbe
     simp only [smul_eq_mul, nsmul_eq_mul, derivativeBracket]
-    have hBNe5 : b 0 ^ 8 - b 1 ^ 8 ≠ 0 := hbe
+    have hDiffNe : b 0 ^ 8 - b 1 ^ 8 ≠ 0 := hbe
     field_simp
     ring
-  rw [hFactorEq2]
+  rw [hPermuteValue]
   unfold weightedSymbol
-  rw [sizeLogCost, mulHeight_le_exp] at s
+  rw [hLogDerivDiff, hLogDerivRatio] at s
   generalize δ ((octicDifference b / b 3 ^ 8) / (b 1 / b 3) ^ 8) = A at s ⊢
   generalize δ (b 1 / b 3)⁻¹ = B at s ⊢
   generalize δ (octicDifference b / b 3 ^ 8) = C at s ⊢
@@ -535,43 +535,43 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F)
     (hNonzero : ∀ i, b i ≠ 0) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (hbe : octicDifference b ≠ 0)
-    (h2 : (2 : F) ≠ 0) (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (imported_bound_spec : ∀ i, w (b i) = n746359 w b) :
+    (h2 : (2 : F) ≠ 0) (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hAllNorm : ∀ i, w (b i) = n746359 w b) :
     w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ≤ max (o097893 w b * f670928 D w b ^ 2) (o153732 D w b * f670928 D w b) := by
   have hN := coordinate_sup_pos w b hNonzero
-  have hNBound : n746359 w b ≠ 0 := ne_of_gt hN
+  have hNormNe : n746359 w b ≠ 0 := ne_of_gt hN
   have hg : octicDifference b / b 3 ^ 8 ≠ 0 := div_ne_zero hbe (pow_ne_zero _ (hNonzero 3))
   have hh : b 1 / b 3 ≠ 0 := div_ne_zero (hNonzero 1) (hNonzero 3)
-  have hEOneBound2 := log_eighth_quotient_error_le w δ hap hw (octicDifference b / b 3 ^ 8) (b 1 / b 3) hg hh
-  have hETwoBound2 := log_inverse_error_le w δ hap (b 1 / b 3) hh
+  have hLogBound := log_eighth_quotient_error_le w δ hap hw (octicDifference b / b 3 ^ 8) (b 1 / b 3) hg hh
+  have hRatioBound := log_inverse_error_le w δ hap (b 1 / b 3) hh
   rw [symbol_term_swap_difference D δ b hNonzero heq hbe h2]
   generalize (δ ((octicDifference b / b 3 ^ 8) / (b 1 / b 3) ^ 8) / ((octicDifference b / b 3 ^ 8) / (b 1 / b 3) ^ 8) -
-    δ (octicDifference b / b 3 ^ 8) / (octicDifference b / b 3 ^ 8) + 8 * (δ (b 1 / b 3) / (b 1 / b 3))) = e1 at hEOneBound2 ⊢
-  generalize (δ (b 1 / b 3)⁻¹ / (b 1 / b 3)⁻¹ + δ (b 1 / b 3) / (b 1 / b 3)) = e2 at hETwoBound2 ⊢
-  have real_weight_iff_rat_weight : w (octicDifference b / b 3 ^ 8) = o097893 w b := by rw [Valuation.map_div, map_pow, imported_bound_spec 3]; rfl
-  have pointFiltration : w (b 1 / b 3) = 1 := by rw [Valuation.map_div, imported_bound_spec, imported_bound_spec, div_self hNBound]
-  have wr : w (b 0 / b 3) = 1 := by rw [Valuation.map_div, imported_bound_spec, imported_bound_spec, div_self hNBound]
+    δ (octicDifference b / b 3 ^ 8) / (octicDifference b / b 3 ^ 8) + 8 * (δ (b 1 / b 3) / (b 1 / b 3))) = e1 at hLogBound ⊢
+  generalize (δ (b 1 / b 3)⁻¹ / (b 1 / b 3)⁻¹ + δ (b 1 / b 3) / (b 1 / b 3)) = e2 at hRatioBound ⊢
+  have hRatioVal : w (octicDifference b / b 3 ^ 8) = o097893 w b := by rw [Valuation.map_div, map_pow, hAllNorm 3]; rfl
+  have hRatioOne : w (b 1 / b 3) = 1 := by rw [Valuation.map_div, hAllNorm, hAllNorm, div_self hNormNe]
+  have wr : w (b 0 / b 3) = 1 := by rw [Valuation.map_div, hAllNorm, hAllNorm, div_self hNormNe]
   have hN2 : (0 : Γ) < n746359 w b ^ 2 := pow_pos hN 2
   have wl : w (lam D b) ≤ f670928 D w b := by
-    rw [lam, Valuation.map_div, map_mul, imported_bound_spec, imported_bound_spec, ← sq, f670928, div_le_div_iff_of_pos_right hN2]
+    rw [lam, Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, f670928, div_le_div_iff_of_pos_right hN2]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (3, 1))
   have wp : w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ o153732 D w b := by
-    rw [Valuation.map_div, map_mul, imported_bound_spec, imported_bound_spec, ← sq, o153732, div_le_div_iff_of_pos_right hN2,
+    rw [Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, o153732, div_le_div_iff_of_pos_right hN2,
       minor_valuation_symm]
     exact le_max_left _ _
   have hTwoPos3 : (0 : Γ) < w 2 := (Valuation.pos_iff w).2 h2
-  have hScaleLe4 : w (4 : F) ≤ 1 := by
+  have hFourLe18 : w (4 : F) ≤ 1 := by
     have : (4 : F) = 2 ^ 2 := by norm_num
     rw [this, map_pow]; exact pow_le_one₀ zero_le (le_of_lt hw)
   refine le_trans (Valuation.map_sub _ _ _) (max_le_max ?_ ?_)
-  · rw [Valuation.map_neg, Valuation.map_div, map_pow, pointFiltration, one_pow, div_one, map_mul, map_mul,
-      map_pow, real_weight_iff_rat_weight, Valuation.map_div]
+  · rw [Valuation.map_neg, Valuation.map_div, map_pow, hRatioOne, one_pow, div_one, map_mul, map_mul,
+      map_pow, hRatioVal, Valuation.map_div]
     calc o097893 w b * w (lam D b) ^ 2 * (w e1 / w 2) ≤ o097893 w b * f670928 D w b ^ 2 * 1 :=
           mul_le_mul' (mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le wl 2))
-            ((div_le_one₀ hTwoPos3).2 hEOneBound2)
+            ((div_le_one₀ hTwoPos3).2 hLogBound)
       _ = o097893 w b * f670928 D w b ^ 2 := mul_one _
-  · rw [Valuation.map_div, map_pow, pointFiltration, one_pow, div_one, map_mul, map_mul, map_mul, map_mul,
+  · rw [Valuation.map_div, map_pow, hRatioOne, one_pow, div_one, map_mul, map_mul, map_mul, map_mul,
       map_pow, wr, one_pow, mul_one]
-    have h42 : w 4 * w e2 ≤ 1 := mul_le_one' hScaleLe4 (le_trans hETwoBound2 (le_of_lt hw))
+    have h42 : w 4 * w e2 ≤ 1 := mul_le_one' hFourLe18 (le_trans hRatioBound (le_of_lt hw))
     calc w 4 * w e2 * w (lam D b) * w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ 1 * f670928 D w b * o153732 D w b :=
           mul_le_mul' (mul_le_mul' h42 wl) wp
       _ = o153732 D w b * f670928 D w b := by rw [one_mul, mul_comm]
@@ -645,34 +645,34 @@ theorem bounds_eq_of_admissible_swap [CharZero F] (D : Derivation K F F) (w : Va
   have hem : e721402 w b = 1 := by
     by_contra hc
     have hlt : e721402 w b < 1 := lt_of_le_of_ne (first_pair_ratio_le_one w b hNonzero) hc
-    have hR5 := hr'
-    unfold IsAdmissibleBlock at hR5
+    have hRPrime := hr'
+    unfold IsAdmissibleBlock at hRPrime
     have ha : ¬ e721402 w (swapPairs3 b) < 1 := by
-      rcases admissible_valuation_dichotomy D w δ b hNonzero heq hr with ⟨-, h2', hTLe⟩ | ⟨imported_bound_spec, -⟩
+      rcases admissible_valuation_dichotomy D w δ b hNonzero heq hr with ⟨-, h2', hCaseRest2⟩ | ⟨hAllNorm, -⟩
       · rw [e721402, coordinate_sup_swap_pairs, div_lt_one₀ hN]
-        simp [swapPairs3, h2', hTLe]
+        simp [swapPairs3, h2', hCaseRest2]
       · rw [e721402, div_lt_one₀ hN] at hlt
-        exact absurd hlt (by rw [imported_bound_spec 0, imported_bound_spec 1, max_self]; exact lt_irrefl _)
-    rw [ite_eq_right_of_eq_false _ _ (eq_false ha), swap_pairs_swap_pairs6] at hR5
-    exact hc hR5.1
+        exact absurd hlt (by rw [hAllNorm 0, hAllNorm 1, max_self]; exact lt_irrefl _)
+    rw [ite_eq_right_of_eq_false _ _ (eq_false ha), swap_pairs_swap_pairs6] at hRPrime
+    exact hc hRPrime.1
   have hr1 := hr
   unfold IsAdmissibleBlock at hr1
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by rw [hem]; exact lt_irrefl 1))] at hr1
-  obtain ⟨hNorm4, hnb, -, -⟩ := hr1
-  have imported_bound_spec : ∀ i, w (b i) = n746359 w b := by
-    rcases admissible_valuation_dichotomy D w δ b hNonzero heq hr with ⟨hm, -⟩ | ⟨imported_bound_spec, -⟩
+  obtain ⟨hRFirst, hnb, -, -⟩ := hr1
+  have hAllNorm : ∀ i, w (b i) = n746359 w b := by
+    rcases admissible_valuation_dichotomy D w δ b hNonzero heq hr with ⟨hm, -⟩ | ⟨hAllNorm, -⟩
     · rw [e721402, div_eq_one_iff_eq (ne_of_gt hN)] at hem
       exact absurd hm (by rw [hem]; exact lt_irrefl _)
-    · exact imported_bound_spec
-  have close := symbol_term_swap_difference_le D w δ b hNonzero heq hbe h2 hw hap imported_bound_spec
+    · exact hAllNorm
+  have close := symbol_term_swap_difference_le D w δ b hNonzero heq hbe h2 hw hap hAllNorm
   have hFourPos3 : (0 : Γ) < w 4 := (Valuation.pos_iff w).2 (by norm_num)
-  have hScaleLe4 : w (4 : F) ≤ 1 := by
+  have hFourLe18 : w (4 : F) ≤ 1 := by
     have : (4 : F) = 2 ^ 2 := by norm_num
     rw [this, map_pow]; exact pow_le_one₀ zero_le (le_of_lt hw)
   have hpos : o097893 w b ^ 2 * f670928 D w b ^ 4 ≤ p531163 D w b := by
     rw [p531163, hem, one_pow, one_pow, one_mul, mul_one]
     rw [le_div_iff₀ (lt_of_lt_of_le hFourPos3 (le_max_right _ _)), mul_comm (f670928 D w b ^ 4)]
-    exact mul_le_of_le_one_right zero_le (max_le (le_of_lt hnb) hScaleLe4)
+    exact mul_le_of_le_one_right zero_le (max_le (le_of_lt hnb) hFourLe18)
   have hd : w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ^ 2 ≤
       max ((o153732 D w b * f670928 D w b) ^ 2) (p531163 D w b) := by
     refine le_trans (pow_le_pow_left₀ zero_le close 2) ?_
@@ -682,14 +682,14 @@ theorem bounds_eq_of_admissible_swap [CharZero F] (D : Derivation K F F) (w : Va
       rw [mul_pow, ← pow_mul]
   have hz2 : primaryBoundSquared D w δ b = primaryBoundSquared D w δ (swapPairs3 b) := by
     unfold primaryBoundSquared
-    rw [within_pair_minor_sup_swap_pairs, normalized_minor_sup_swap_pairs, normalized_unitB_swap_pairs w b heq, hNorm4, hem, one_pow]
+    rw [within_pair_minor_sup_swap_pairs, normalized_minor_sup_swap_pairs, normalized_unitB_swap_pairs w b heq, hRFirst, hem, one_pow]
     have hp : p531163 D w (swapPairs3 b) = p531163 D w b := by
-      unfold p531163; rw [normalized_unitB_swap_pairs w b heq, normalized_minor_sup_swap_pairs, hem, hNorm4]
+      unfold p531163; rw [normalized_unitB_swap_pairs w b heq, normalized_minor_sup_swap_pairs, hem, hRFirst]
     rw [hp, ite_eq_left_of_eq_true _ _ (eq_true hnb), ite_eq_left_of_eq_true _ _ (eq_true hnb)]
     exact max_sq_eq_of_sub_sq_le w _ _ _ hd
   refine ⟨hz2, ?_⟩
   unfold secondaryBound
-  rw [← hz2, hem, hNorm4, normalized_minor_sup_swap_pairs, within_pair_minor_sup_swap_pairs, chart_bound_sup_swap_pairs]
+  rw [← hz2, hem, hRFirst, normalized_minor_sup_swap_pairs, within_pair_minor_sup_swap_pairs, chart_bound_sup_swap_pairs]
 
 end translation_gives_choice
 
@@ -721,4 +721,4 @@ theorem translation_gives_choice : TranslationGivesChoice := by
   · unfold selectedPrimaryBoundSquared; rw [dite_eq_left_of_eq_true (eq_true hex)]; exact (key _ hex.choose_spec hu).1
   · unfold selectedSecondaryBound; rw [dite_eq_left_of_eq_true (eq_true hex)]; exact (key _ hex.choose_spec hu).2
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

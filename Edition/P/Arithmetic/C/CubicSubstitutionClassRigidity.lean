@@ -117,12 +117,12 @@ theorem root_not_mem_scaled_cube_field (hm : R.Monic) (hi : Irreducible R) (hd :
   obtain ⟨g, hg⟩ := AlgHom.mem_fieldRange.mp (hle hq)
   have h0 := eval_two_rat_func_polynomial_eq_zero hc h
   rw [← hg] at h0
-  have hAtZero : (subst hc : RatFunc K →+* RatFunc K) ((ratFuncPolynomial R).eval g) = 0 := by
+  have hSubstEval : (subst hc : RatFunc K →+* RatFunc K) ((ratFuncPolynomial R).eval g) = 0 := by
     rw [← eval₂_at_apply]; exact h0
-  have hRoot5 : (ratFuncPolynomial R).IsRoot g :=
-    (map_eq_zero_iff _ (subst hc : RatFunc K →+* RatFunc K).injective).mp hAtZero
+  have hIsRoot : (ratFuncPolynomial R).IsRoot g :=
+    (map_eq_zero_iff _ (subst hc : RatFunc K →+* RatFunc K).injective).mp hSubstEval
   have hirr := irreducible_ratFuncPolynomial hm hi
-  have h1 := degree_eq_one_of_irreducible_of_root hirr hRoot5
+  have h1 := degree_eq_one_of_irreducible_of_root hirr hIsRoot
   rw [degree_eq_natDegree hirr.ne_zero, hm.natDegree_map] at h1
   norm_cast at h1
   omega
@@ -136,14 +136,14 @@ theorem quotient_fraction_map_surjective (hm : R.Monic) (hi : Irreducible R) (hd
   have : FiniteDimensional F (RatFunc K) := Module.finite_of_finrank_pos (by omega)
   have hdvd : Module.finrank F F⟮Q⟯ ∣ 3 :=
     hfin ▸ ⟨_, (Module.finrank_mul_finrank F F⟮Q⟯ (RatFunc K)).symm⟩
-  have hNonzero : Module.finrank F F⟮Q⟯ ≠ 1 := by
+  have hFinrankNeOne : Module.finrank F F⟮Q⟯ ≠ 1 := by
     rw [ne_eq, IntermediateField.finrank_eq_one_iff, adjoin_simple_eq_bot_iff, mem_bot]
     rintro ⟨y, hy⟩
     refine root_not_mem_scaled_cube_field hm hi hd hc h ?_
     rw [show algebraMap K[X] (RatFunc K) q = Q from rfl, ← hy]
     exact y.2
   have h3 : Module.finrank F F⟮Q⟯ = 3 :=
-    (Nat.prime_three.eq_one_or_self_of_dvd _ hdvd).resolve_left hNonzero
+    (Nat.prime_three.eq_one_or_self_of_dvd _ hdvd).resolve_left hFinrankNeOne
   have htop : F⟮Q⟯ = ⊤ := eq_of_le_of_finrank_eq le_top (by rw [h3, finrank_top', hfin])
   have hF : F ≤ (cubicSubstAdjoinRootHom hc h).fieldRange := by
     rw [adjoin_simple_le_iff]
@@ -171,9 +171,9 @@ theorem exists_cube_factor_of_substitutions (hm : R.Monic) (hi : Irreducible R) 
   have h2 := congrArg (cubicSubstAdjoinRootHom hc h) h1
   rw [map_mul, map_pow, AlgHom.commutes, quotient_map_of_X, copy_sum_eq_scaled_cube] at h2
   have hX : (RatFunc.X : RatFunc K) ≠ 0 := RatFunc.X_ne_zero
-  have hcAux2 : algebraMap K (RatFunc K) c' ≠ 0 := by simpa using hc'
+  have hcNeZero : algebraMap K (RatFunc K) c' ≠ 0 := by simpa using hc'
   have hw : (cubicSubstAdjoinRootHom hc h e / RatFunc.X) ^ 3 = algebraMap K (RatFunc K) (c / c') := by
-    rw [div_pow, map_div₀, div_eq_div_iff (pow_ne_zero 3 hX) hcAux2, mul_comm, h2]
+    rw [div_pow, map_div₀, div_eq_div_iff (pow_ne_zero 3 hX) hcNeZero, mul_comm, h2]
   obtain ⟨r, hr⟩ := constant_of_cube_constant hw
   have h3 : algebraMap K (RatFunc K) (r ^ 3) = algebraMap K (RatFunc K) (c / c') := by
     rw [map_pow, ← hr, hw]

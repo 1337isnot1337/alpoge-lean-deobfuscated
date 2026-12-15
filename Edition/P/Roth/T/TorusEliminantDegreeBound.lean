@@ -101,7 +101,7 @@ private theorem monomial_reduction_coeff_degree_le {s m : ℕ} (D : ℕ) (c : Fi
   | succ n ih =>
     intro v b l
     rw [monomialReduction]
-    split_ifs with hBounds2 hu hd
+    split_ifs with hMainIneq6 hu hd
     · rw [Pi.single_apply]
       split_ifs
       · rw [coeff_one]
@@ -132,9 +132,9 @@ theorem torus_eliminant_nat_degree_le {s m : ℕ} (D₀ E : ℕ) (c : Fin m → 
     (e : Fin m → Fin s → ℤ) (hc : ∀ i, (c i).natDegree ≤ E) :
     (torusEliminationPolynomial D₀ c e).natDegree ≤
       (2 * exponentRange s D₀) ^ s * ((monomialCountBound s D₀ + 1) * E) := by
-  have hDetAux4 : polyCharPoly (laurentReductionMatrix D₀ c e) = (Matrix.of fun a b =>
+  have hMatrixEq : polyCharPoly (laurentReductionMatrix D₀ c e) = (Matrix.of fun a b =>
       (if a = b then (C X : S[X][X][X]) else 0) - (laurentReductionMatrix D₀ c e a b).map C).det := rfl
-  rw [torusEliminationPolynomial, trailingCoeff, leadingCoeff, hDetAux4]
+  rw [torusEliminationPolynomial, trailingCoeff, leadingCoeff, hMatrixEq]
   refine (nat_degree_coeff_coeff_det_le _ (D := (monomialCountBound s D₀ + 1) * E)
     (fun a b i j => ?_) _ _).trans (le_of_eq ?_)
   · rw [Matrix.of_apply]

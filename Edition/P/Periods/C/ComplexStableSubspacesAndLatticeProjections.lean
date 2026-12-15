@@ -60,12 +60,12 @@ variable {g c N q δ : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {Ω' : Matrix (Fin
   {e : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g)} {T : RealCoordinatePair (Fin c) →ₗ[ℝ] RealCoordinatePair
     (Fin g)} {Λ : AddSubgroup (RealCoordinatePair (Fin g))}
 
-theorem IsHolomorphicAtIdentity.zero_on_imaginary_line_of_zero_on_line {k : ℝ} {F : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω k F)
+theorem LocalSections.zero_on_imaginary_line_of_zero_on_line {k : ℝ} {F : RealCoordinatePair (Fin g) → ℂ} (hF : IsThetaForm Ω k F)
     {v w : RealCoordinatePair (Fin g)}
     (hw : periodMap Ω w = Complex.I • periodMap Ω v) (zero : ∀ t : ℝ, F (t • v) = 0) (t : ℝ) :
       F (t • w) = 0 := by
   obtain ⟨f, hf, h⟩ := hF
-  have hAnalytic2 : AnalyticOnNhd ℂ (fun z : ℂ => f (z • periodMap Ω v)) Set.univ := fun z _ =>
+  have hAnalytic : AnalyticOnNhd ℂ (fun z : ℂ => f (z • periodMap Ω v)) Set.univ := fun z _ =>
     (hf.comp (differentiable_id.smul_const _)).analyticAt z
   have real : ∀ s : ℝ, f ((s : ℂ) • periodMap Ω v) = 0 := fun s => by
     have := zero s
@@ -74,7 +74,7 @@ theorem IsHolomorphicAtIdentity.zero_on_imaginary_line_of_zero_on_line {k : ℝ}
   have lim : Tendsto (fun s : ℝ => (s : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) :=
     Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin (f := fun s : ℝ => (s : ℂ))
       fun s hs => by simpa using hs
-  have all := hAnalytic2.eq_of_frequently_eq (g := fun _ => 0) analyticOnNhd_const
+  have all := hAnalytic.eq_of_frequently_eq (g := fun _ => 0) analyticOnNhd_const
     (lim.frequently (Frequently.of_forall real))
   rw [h, period_map_smul, hw, smul_smul, congrFun all (t * Complex.I), mul_zero]
 
@@ -138,7 +138,7 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
     (hW : ∀ v ∈ W, ∀ w, periodMap Ω w = Complex.I • periodMap Ω v → w ∈ W) :
       ∃ e, IsSymplecticProjection Ω e ∧ ∀ x, e x = x ↔ x ∈ W := by
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
-  have hIndexJ : ∀ a, periodMap Ω (P.symm (Complex.I • P a)) = Complex.I • periodMap Ω a :=
+  have hPeriodI : ∀ a, periodMap Ω (P.symm (Complex.I • P a)) = Complex.I • periodMap Ω a :=
     fun a => by
     rw [← hP, P.apply_symm_apply]
   have refl : (symplecticForm g).IsRefl := fun a b hab => by
@@ -147,13 +147,13 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
   have hc : IsCompl W ((symplecticForm g).orthogonal W) :=
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate refl
       (LinearMap.BilinForm.Nondegenerate.ofSeparatingRight fun x hx =>
-        Subtype.ext (eq_zero_of_sym_mul_I_eq_zero h (hIndexJ x) (hx ⟨_, hW x x.2 _ (hIndexJ x)⟩)))
+        Subtype.ext (eq_zero_of_sym_mul_I_eq_zero h (hPeriodI x) (hx ⟨_, hW x x.2 _ (hPeriodI x)⟩)))
   have hOrthStableI :
     ∀ y ∈ (symplecticForm g).orthogonal W, P.symm (Complex.I • P y) ∈ (symplecticForm g).orthogonal W :=
     fun y hy w hw => by
-      rw [symplecticForm_apply, symplectic_pairing_swap, sym_mul_I_swap h (hIndexJ y) (hIndexJ w),
+      rw [symplecticForm_apply, symplectic_pairing_swap, sym_mul_I_swap h (hPeriodI y) (hPeriodI w),
         neg_eq_zero]
-      exact hy _ (hW w hw _ (hIndexJ w))
+      exact hy _ (hW w hw _ (hPeriodI w))
   obtain ⟨e, left, right⟩ : ∃ e : RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin g), (∀ x ∈ W, e x = x) ∧
       ∀ x ∈ (symplecticForm g).orthogonal W, e x = 0 :=
     ⟨W.projection _ hc, fun x => Submodule.projection_apply_of_mem_left hc,
@@ -167,7 +167,7 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
     obtain ⟨x, rfl⟩ := P.surjective z
     obtain ⟨u, hu, v, hWitness, rfl⟩ := split x
     rw [P.symm_apply_apply, map_add, smul_add, map_add, map_add, map_add e, left u hu, right v hWitness,
-      left _ (hW u hu _ (hIndexJ u)), right _ (hOrthStableI v hWitness), add_zero, add_zero, P.apply_symm_apply]
+      left _ (hW u hu _ (hPeriodI u)), right _ (hOrthStableI v hWitness), add_zero, add_zero, P.apply_symm_apply]
   let L : (Fin g → ℂ) →ₗ[ℂ] Fin g → ℂ :=
     { toFun := fun z => P (e (P.symm z))
       map_add' := fun _ _ => by simp
@@ -206,13 +206,13 @@ private theorem exists_nsmul_sub_lattice_mem_nhds (w : RealCoordinatePair (Fin g
     (hU : U ∈ 𝓝 0) :
     ∃ n : ℕ, n ≠ 0 ∧ ∃ l, n • w - integerToRealPair l ∈ U := by
   let F : ℕ → (Fin g → ℤ) × (Fin g → ℤ) := fun n => (fun i => ⌊(n • w).1 i⌋, fun i => ⌊(n • w).2 i⌋)
-  have rowSchedule : ∀ n, n • w - integerToRealPair (F n) ∈ Metric.closedBall (0 : RealCoordinatePair (Fin g)) 1 :=
+  have hCloseBall : ∀ n, n • w - integerToRealPair (F n) ∈ Metric.closedBall (0 : RealCoordinatePair (Fin g)) 1 :=
     fun n => by
     rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff, pi_norm_le_iff_of_nonneg zero_le_one,
       pi_norm_le_iff_of_nonneg zero_le_one]
     exact ⟨fun i => (Int.abs_fract.trans_lt (Int.fract_lt_one _)).le,
       fun i => (Int.abs_fract.trans_lt (Int.fract_lt_one _)).le⟩
-  obtain ⟨x, -, φ, hφ, lim⟩ := (isCompact_closedBall (0 : RealCoordinatePair (Fin g)) 1).tendsto_subseq rowSchedule
+  obtain ⟨x, -, φ, hφ, lim⟩ := (isCompact_closedBall (0 : RealCoordinatePair (Fin g)) 1).tendsto_subseq hCloseBall
   have := (lim.comp (tendsto_add_atTop_nat 1)).sub lim
   rw [sub_self] at this
   obtain ⟨k, hk⟩ := (this.eventually_mem hU).exists
@@ -258,7 +258,7 @@ theorem IsSymplecticProjection.exists_denominator_integral2 (h : IsSymplecticPro
     (eventually_all_finite li.setFinite).2 fun w _ =>
       (symplecticForm g w).continuous_of_finiteDimensional.abs.continuousAt.eventually_lt
         continuousAt_const (by simp)
-  have hSumEstimate4 : ∀ l, ∃ n : ℕ, n ≠ 0 ∧ ∃ l', n • e (integerToRealPair l) = integerToRealPair l' := fun l => by
+  have hTorsionMult : ∀ l, ∃ n : ℕ, n ≠ 0 ∧ ∃ l', n • e (integerToRealPair l) = integerToRealPair l' := fun l => by
     obtain ⟨n, hn, l', hl, hl'⟩ := exists_nsmul_sub_lattice_mem_nhds (e (integerToRealPair l)) (inter_mem hU small)
     refine ⟨n, hn, l', sub_eq_zero.1 ?_⟩
     have fix : e (n • e (integerToRealPair l)) = n • e (integerToRealPair l) := by
@@ -283,7 +283,7 @@ theorem IsSymplecticProjection.exists_denominator_integral2 (h : IsSymplecticPro
     have p : ∀ u : Fin g → ℝ, 0 ≤ u ⬝ᵥ u := fun u => Finset.sum_nonneg fun i _ => mul_self_nonneg _
     exact Prod.ext (dotProduct_self_eq_zero.1 (by linarith [p x.1, p x.2]))
       (dotProduct_self_eq_zero.1 (by linarith [p x.1, p x.2]))
-  choose n hn m hm using hSumEstimate4
+  choose n hn m hm using hTorsionMult
   obtain ⟨s, gen⟩ := Module.Finite.fg_top (R := ℤ) (M := (Fin g → ℤ) × (Fin g → ℤ))
   refine ⟨∏ l ∈ s, n l, Finset.prod_ne_zero_iff.2 fun l _ => hn l, fun l => ?_⟩
   induction (gen ▸ Submodule.mem_top : l ∈ Submodule.span ℤ (s : Set _))

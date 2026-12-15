@@ -104,7 +104,7 @@ theorem eval_first_variable_coeff_of_shift (F : MvPolynomial (Fin 2) ℝ) (s t :
     · rcases Nat.lt_or_gt_of_ne hm with hm | hm
       · simp [Nat.choose_eq_zero_of_lt hm]
       · simp [zero_pow (by omega : m 0 - i ≠ 0)]
-  have hPhi5 : φ.natDegree ≤ D := by
+  have hDegLe : φ.natDegree ≤ D := by
     rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
     intro N hN
     rw [hφ, coeff_translated_slice]
@@ -121,13 +121,13 @@ theorem lower_term_power_bound {k a b : ℕ} {s t R : ℝ} (hk : 1 ≤ k) (hR : 
     (ht : |t| ≤ R) (ha : k - 1 ≤ a) (hab : a + b < 2 * k) (hb : a + 1 = k → b ≠ k) :
     |s| ^ (a - (k - 1)) * |t| ^ b ≤ R ^ (k - 1) * (1 + |s|) := by
   have hs0 := abs_nonneg s
-  have hPos12 := abs_nonneg t
+  have hAbsNonneg := abs_nonneg t
   rcases Nat.eq_or_lt_of_le ha with h | h
   · have hb' : b ≤ k - 1 := by
       have := hb (by omega)
       omega
     rw [← h, Nat.sub_self, pow_zero, one_mul]
-    calc |t| ^ b ≤ R ^ b := pow_le_pow_left₀ hPos12 ht b
+    calc |t| ^ b ≤ R ^ b := pow_le_pow_left₀ hAbsNonneg ht b
       _ ≤ R ^ (k - 1) := pow_le_pow_right₀ hR hb'
       _ ≤ R ^ (k - 1) * (1 + |s|) :=
           le_mul_of_one_le_right (by positivity) (by linarith)
@@ -140,7 +140,7 @@ theorem lower_term_power_bound {k a b : ℕ} {s t R : ℝ} (hk : 1 ≤ k) (hR : 
 
 theorem translated_coeff_error_bound (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) (hk : 1 ≤ k)
     (hF : ∀ m ∈ F.support, (m 0 + m 1 < 2 * k ∨ (m 0 = k ∧ m 1 = k)) ∧ ¬ (m 0 + 1 = k ∧ m 1 = k))
-    (mk : Fin 2 →₀ ℕ) (hDerived3 : mk 0 = k) (hStabSpec : mk 1 = k) (s t R : ℝ) (hR : 1 ≤ R) (hs : |s| ≤ R)
+    (mk : Fin 2 →₀ ℕ) (hmkZero : mk 0 = k) (hStabSpec : mk 1 = k) (s t R : ℝ) (hR : 1 ≤ R) (hs : |s| ≤ R)
     (ht : |t| ≤ R) :
     |(aeval ![Polynomial.X + Polynomial.C s, Polynomial.C t] F).coeff (k - 1) -
         k * F.coeff mk * s * t ^ k| ≤
@@ -149,7 +149,7 @@ theorem translated_coeff_error_bound (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) (h
   have hlead : F.coeff mk * ((mk 0).choose (k - 1) * s ^ (mk 0 - (k - 1)) * t ^ (mk 1)) =
       k * F.coeff mk * s * t ^ k := by
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    rw [hDerived3, hStabSpec, Nat.add_sub_cancel, Nat.choose_succ_self_right, Nat.add_sub_cancel_left]
+    rw [hmkZero, hStabSpec, Nat.add_sub_cancel, Nat.choose_succ_self_right, Nat.add_sub_cancel_left]
     push_cast
     ring
   have hsplit :
@@ -164,14 +164,14 @@ theorem translated_coeff_error_bound (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) (h
       |F.coeff m * ((m 0).choose (k - 1) * s ^ (m 0 - (k - 1)) * t ^ (m 1))| ≤
         |F.coeff m| * ((m 0).choose (k - 1) : ℝ) * R ^ (k - 1) * (1 + |s|) := by
     intro m hm
-    obtain ⟨hNonzero, hPowLeS⟩ := Finset.mem_erase.mp hm
-    obtain ⟨h1, h2⟩ := hF m hPowLeS
-    rcases Nat.lt_or_ge (m 0) (k - 1) with hlt | hControl4
+    obtain ⟨hNonzero, hmMem⟩ := Finset.mem_erase.mp hm
+    obtain ⟨h1, h2⟩ := hF m hmMem
+    rcases Nat.lt_or_ge (m 0) (k - 1) with hlt | hkLe26
     · rw [Nat.choose_eq_zero_of_lt hlt]
       simp
     have hab : m 0 + m 1 < 2 * k :=
-      h1.resolve_right fun h => hNonzero (fin_two_finsupp_ext (h.1.trans hDerived3.symm) (h.2.trans hStabSpec.symm))
-    have hPointwise := lower_term_power_bound hk hR hs ht hControl4 hab fun h h' => h2 ⟨h, h'⟩
+      h1.resolve_right fun h => hNonzero (fin_two_finsupp_ext (h.1.trans hmkZero.symm) (h.2.trans hStabSpec.symm))
+    have hApp := lower_term_power_bound hk hR hs ht hkLe26 hab fun h h' => h2 ⟨h, h'⟩
     calc |F.coeff m * ((m 0).choose (k - 1) * s ^ (m 0 - (k - 1)) * t ^ (m 1))|
         = |F.coeff m| * ((m 0).choose (k - 1) : ℝ) * (|s| ^ (m 0 - (k - 1)) * |t| ^ (m 1)) := by
           rw [abs_mul, abs_mul, abs_mul, abs_pow, abs_pow, Nat.abs_cast]

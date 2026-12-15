@@ -8,7 +8,7 @@ public import P.Arithmetic.R.RationalTorsionDeltaDivisibility
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults IsDedekindDomain NumberField WeierstrassCurve
 open scoped Classical
@@ -233,17 +233,17 @@ variable {L : Type} [Field L] [NumberField L] {w : HeightOneSpectrum (𝓞 L)}
 
 theorem orders_zero_of_six_mul_unit {p : ℕ} (hp0 : (p : L) ≠ 0) (hw : w.valuation L (6 * p : L) = 1) :
     projectiveVanishingOrder w (2 : L) = 0 ∧ projectiveVanishingOrder w (3 : L) = 0 ∧ projectiveVanishingOrder w (p : L) = 0 := by
-  have hSixP : projectiveVanishingOrder w (6 * p : L) = 0 := by
+  have hOrd6pZero : projectiveVanishingOrder w (6 * p : L) = 0 := by
     unfold projectiveVanishingOrder
     rw [hw]
     simp
-  have hFirstBound4 := order_nat_cast_nonneg2 (L := L) w 2
-  have sampleDegrees := order_nat_cast_nonneg2 (L := L) w 3
-  have hNormLeR := order_nat_cast_nonneg2 (L := L) w p
-  simp only [Nat.cast_ofNat] at hFirstBound4 sampleDegrees
+  have hOrd2Nonneg := order_nat_cast_nonneg2 (L := L) w 2
+  have hOrd3Nonneg := order_nat_cast_nonneg2 (L := L) w 3
+  have hOrdPNonneg := order_nat_cast_nonneg2 (L := L) w p
+  simp only [Nat.cast_ofNat] at hOrd2Nonneg hOrd3Nonneg
   rw [show (6 * p : L) = 2 * 3 * p by ring,
     order_mul16 w (mul_ne_zero two_ne_zero three_ne_zero) hp0, order_mul16 w two_ne_zero three_ne_zero]
-    at hSixP
+    at hOrd6pZero
   omega
 
 theorem triple_order_above_cubic_linear (h2 : projectiveVanishingOrder w (2 : L) = 0) (h3 : projectiveVanishingOrder w (3 : L) = 0) {c₄ ξ : L} {b : ℤ}
@@ -256,44 +256,44 @@ theorem triple_order_above_cubic_linear (h2 : projectiveVanishingOrder w (2 : L)
     (TripleOrderAbove.mul_left_of_order_eq_zero hC12 ((h4.mul hξ).mono (by omega)))
 
 theorem shifted_cubic_order_le (h2 : projectiveVanishingOrder w (2 : L) = 0) (h3 : projectiveVanishingOrder w (3 : L) = 0) {c₄ c₆ ξ : L} {b : ℤ}
-    (hb : ¬ (3 : ℤ) ∣ b) (h6 : c₆ ≠ 0) (hLeMul : projectiveVanishingOrder w c₆ = b) (h4 : TripleOrderAbove w (2 * b) c₄) :
+    (hb : ¬ (3 : ℤ) ∣ b) (hCSixNe3 : c₆ ≠ 0) (hOrdC : projectiveVanishingOrder w c₆ = b) (h4 : TripleOrderAbove w (2 * b) c₄) :
     4 * ξ ^ 3 - c₄ / 12 * ξ - c₆ / 216 ≠ 0 ∧ projectiveVanishingOrder w (4 * ξ ^ 3 - c₄ / 12 * ξ - c₆ / 216) ≤ b ∧
       (projectiveVanishingOrder w (4 * ξ ^ 3 - c₄ / 12 * ξ - c₆ / 216) = b → TripleOrderAbove w b ξ) := by
   have hC216 := inv_ne_zero_and_order_eq_zero (unit_order_two_pow_mul_three_pow h2 h3 (c := 216) 3 3 (by norm_num))
   have hc : -216⁻¹ * c₆ ≠ 0 ∧ projectiveVanishingOrder w (-216⁻¹ * c₆) = b :=
-    ⟨mul_ne_zero (neg_ne_zero.2 hC216.1) h6, by
-      rw [order_mul16 w (neg_ne_zero.2 hC216.1) h6, order_neg6, hC216.2, hLeMul, zero_add]⟩
+    ⟨mul_ne_zero (neg_ne_zero.2 hC216.1) hCSixNe3, by
+      rw [order_mul16 w (neg_ne_zero.2 hC216.1) hCSixNe3, order_neg6, hC216.2, hOrdC, zero_add]⟩
   by_cases hξ : TripleOrderAbove w b ξ
   · have ht := triple_order_above_cubic_linear h2 h3 h4 hξ
     rw [show 4 * ξ ^ 3 - c₄ / 12 * ξ - c₆ / 216 = -216⁻¹ * c₆ + (4 * ξ ^ 3 - c₄ / 12 * ξ) by ring]
     obtain ⟨hNonzero, heq⟩ := order_add_eq_left_of_lt w hc.1 (ht.imp_right fun h => by rw [hc.2]; omega)
     exact ⟨hNonzero, by rw [heq, hc.2], fun _ => hξ⟩
-  · have hXiNeZero : ξ ≠ 0 := fun h => hξ (Or.inl h)
+  · have hXiNe : ξ ≠ 0 := fun h => hξ (Or.inl h)
     have ht : ¬ b < 3 * projectiveVanishingOrder w ξ := fun h => hξ (Or.inr h)
     have ht' : 3 * projectiveVanishingOrder w ξ < b := by
       rcases lt_or_eq_of_le (not_lt.1 ht) with h | h
       · exact h
       · exact absurd ⟨projectiveVanishingOrder w ξ, h.symm⟩ hb
-    have hXi : TripleOrderAbove w (3 * projectiveVanishingOrder w ξ - 1) ξ := Or.inr (by omega)
+    have hTripleAbove : TripleOrderAbove w (3 * projectiveVanishingOrder w ξ - 1) ξ := Or.inr (by omega)
     have u4 := unit_order_two_pow_mul_three_pow h2 h3 (c := 4) 2 0 (by norm_num)
     have hC12 := inv_ne_zero_and_order_eq_zero (unit_order_two_pow_mul_three_pow h2 h3 (c := 12) 2 1 (by norm_num))
     have hx : 4 * ξ ^ 3 ≠ 0 ∧ projectiveVanishingOrder w (4 * ξ ^ 3) = 3 * projectiveVanishingOrder w ξ :=
-      ⟨mul_ne_zero u4.1 (pow_ne_zero _ hXiNeZero), by
-        rw [order_mul16 w u4.1 (pow_ne_zero _ hXiNeZero), u4.2, order_pow10 w hXiNeZero]
+      ⟨mul_ne_zero u4.1 (pow_ne_zero _ hXiNe), by
+        rw [order_mul16 w u4.1 (pow_ne_zero _ hXiNe), u4.2, order_pow10 w hXiNe]
         push_cast
         ring⟩
     have hc' : TripleOrderAbove w (9 * projectiveVanishingOrder w ξ) (-216⁻¹ * c₆) := Or.inr (by rw [hc.2]; omega)
     have hr : TripleOrderAbove w (9 * projectiveVanishingOrder w ξ) (12⁻¹ * -(c₄ * ξ) + -216⁻¹ * c₆) :=
-      ((TripleOrderAbove.mul_left_of_order_eq_zero hC12 (h4.mul hXi).neg2).mono (by omega)).add hc'
+      ((TripleOrderAbove.mul_left_of_order_eq_zero hC12 (h4.mul hTripleAbove).neg2).mono (by omega)).add hc'
     rw [show 4 * ξ ^ 3 - c₄ / 12 * ξ - c₆ / 216 = 4 * ξ ^ 3 + (12⁻¹ * -(c₄ * ξ) + -216⁻¹ * c₆) by
       ring]
     obtain ⟨hNonzero, heq⟩ := order_add_eq_left_of_lt w hx.1 (hr.imp_right fun h => by rw [hx.2]; omega)
     exact ⟨hNonzero, by rw [heq, hx.2]; omega, fun h => by rw [heq, hx.2] at h; omega⟩
 
 theorem discriminant_order_eq_twice_c6_order (h2 : projectiveVanishingOrder w (2 : L) = 0) (h3 : projectiveVanishingOrder w (3 : L) = 0) {W : WeierstrassCurve L}
-    (hΔ : W.Δ ≠ 0) (hj : 0 ≤ projectiveVanishingOrder w (jInv2 W)) (hThree2 : ¬ (3 : ℤ) ∣ projectiveVanishingOrder w W.Δ) :
+    (hΔ : W.Δ ≠ 0) (hj : 0 ≤ projectiveVanishingOrder w (jInv2 W)) (hNotThreeDvd : ¬ (3 : ℤ) ∣ projectiveVanishingOrder w W.Δ) :
     W.c₆ ≠ 0 ∧ projectiveVanishingOrder w W.Δ = 2 * projectiveVanishingOrder w W.c₆ ∧ TripleOrderAbove w (2 * projectiveVanishingOrder w W.c₆) W.c₄ := by
-  have hcFour : W.c₄ = 0 ∨ (W.c₄ ≠ 0 ∧ projectiveVanishingOrder w W.Δ < 3 * projectiveVanishingOrder w W.c₄) := by
+  have hC4Cases : W.c₄ = 0 ∨ (W.c₄ ≠ 0 ∧ projectiveVanishingOrder w W.Δ < 3 * projectiveVanishingOrder w W.c₄) := by
     by_cases h : W.c₄ = 0
     · exact Or.inl h
     right
@@ -305,14 +305,14 @@ theorem discriminant_order_eq_twice_c6_order (h2 : projectiveVanishingOrder w (2
     push_cast at hj'
     rcases lt_or_eq_of_le (show projectiveVanishingOrder w W.Δ ≤ 3 * projectiveVanishingOrder w W.c₄ by omega) with h' | h'
     · exact h'
-    · exact absurd ⟨_, h'⟩ hThree2
+    · exact absurd ⟨_, h'⟩ hNotThreeDvd
   have hC1728 := unit_order_two_pow_mul_three_pow h2 h3 (c := 1728) 6 3 (by norm_num)
   have hx : -1728 * W.Δ ≠ 0 ∧ projectiveVanishingOrder w (-1728 * W.Δ) = projectiveVanishingOrder w W.Δ :=
     ⟨mul_ne_zero (neg_ne_zero.2 hC1728.1) hΔ, by
       rw [order_mul16 w (neg_ne_zero.2 hC1728.1) hΔ, order_neg6, hC1728.2, zero_add]⟩
   have hrel : W.c₆ ^ 2 = -1728 * W.Δ + W.c₄ ^ 3 := by linear_combination W.c_relation
   have hy : W.c₄ ^ 3 = 0 ∨ projectiveVanishingOrder w (-1728 * W.Δ) < projectiveVanishingOrder w (W.c₄ ^ 3) := by
-    rcases hcFour with h | ⟨h0, h⟩
+    rcases hC4Cases with h | ⟨h0, h⟩
     · left
       rw [h]
       ring
@@ -322,11 +322,11 @@ theorem discriminant_order_eq_twice_c6_order (h2 : projectiveVanishingOrder w (2
       exact h
   obtain ⟨hNonzero, heq⟩ := order_add_eq_left_of_lt w hx.1 hy
   rw [← hrel] at hNonzero heq
-  have h6 : W.c₆ ≠ 0 := fun h => hNonzero (by rw [h]; ring)
-  rw [order_pow10 w h6, hx.2] at heq
+  have hCSixNe3 : W.c₆ ≠ 0 := fun h => hNonzero (by rw [h]; ring)
+  rw [order_pow10 w hCSixNe3, hx.2] at heq
   push_cast at heq
-  refine ⟨h6, by omega, ?_⟩
-  rcases hcFour with h | ⟨_, h⟩
+  refine ⟨hCSixNe3, by omega, ?_⟩
+  rcases hC4Cases with h | ⟨_, h⟩
   · exact Or.inl h
   · exact Or.inr (by omega)
 
@@ -348,81 +348,81 @@ end TorsionDiscriminantOrderDivisibility
 
 open TorsionDiscriminantOrderDivisibility in
 theorem discriminant_order_dvd_three_of_inputs : TorsionDiscriminantOrderDivisibility := by
-  intro hT _ L _ _ W p hΔ hp hFifth hfix w hw hj
-  by_contra hThree2
+  intro hT _ L _ _ W p hΔ hp hPLarge hfix w hw hj
+  by_contra hNotThreeDvd
   have : Fact p.Prime := ⟨hp⟩
   have hp0 : (p : L) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
-  obtain ⟨h2, h3, hAux3⟩ := orders_zero_of_six_mul_unit hp0 hw
-  obtain ⟨h6, hd, h4⟩ := discriminant_order_eq_twice_c6_order h2 h3 hΔ hj hThree2
-  set b := projectiveVanishingOrder w W.c₆ with hLeMul
+  obtain ⟨h2, h3, hValP⟩ := orders_zero_of_six_mul_unit hp0 hw
+  obtain ⟨hCSixNe3, hd, h4⟩ := discriminant_order_eq_twice_c6_order h2 h3 hΔ hj hNotThreeDvd
+  set b := projectiveVanishingOrder w W.c₆ with hOrdC
   have hb : ¬ (3 : ℤ) ∣ b := by omega
-  have hApply3 : ∀ x : L, importedTwoCubic W x ≠ 0 ∧ projectiveVanishingOrder w (importedTwoCubic W x) ≤ b ∧
+  have hCubicBound : ∀ x : L, importedTwoCubic W x ≠ 0 ∧ projectiveVanishingOrder w (importedTwoCubic W x) ≤ b ∧
       (projectiveVanishingOrder w (importedTwoCubic W x) = b → TripleOrderAbove w b (x + W.b₂ / 12)) := fun x => by
     rw [two_cubic_eq_shifted_cubic]
-    exact shifted_cubic_order_le h2 h3 hb h6 hLeMul.symm h4
-  obtain ⟨e, he, hProdBound⟩ := hT L W p hΔ (by omega)
+    exact shifted_cubic_order_le h2 h3 hb hCSixNe3 hOrdC.symm h4
+  obtain ⟨e, he, heSpec⟩ := hT L W p hΔ (by omega)
   have hte : ∀ v, p • e v = 0 := fun v => by
     rw [← map_nsmul]
     convert e.map_zero
     ext i
     simp
-  have hTorsion : ∀ {T : GeometricPoints W}, p • T = 0 → ∀ k : ℕ, p • (k • T) = 0 := fun hT k => by
+  have hTorsionSmul : ∀ {T : GeometricPoints W}, p • T = 0 → ∀ k : ℕ, p • (k • T) = 0 := fun hT k => by
     rw [smul_comm, hT, smul_zero]
   have hdesc : ∀ T : GeometricPoints W, p • T = 0 →
       ∃ x : L, T.xRep 0 = algebraMap L (AlgebraicClosure L) x :=
     fun T hT => exists_base_x_of_galois_fixed fun σ => hfix T σ hT
-  choose! hxPowPos hxL using hdesc
+  choose! xCoord7 hxL using hdesc
   obtain ⟨r, hr⟩ : ∃ r : GeometricPoints W → L, ∀ T, r T =
-      (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (hxPowPos (k • T))) ^ 2 / W.Δ ^ (Finset.Ico 1 p).card :=
+      (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (xCoord7 (k • T))) ^ 2 / W.Δ ^ (Finset.Ico 1 p).card :=
     ⟨_, fun _ => rfl⟩
-  have hDivBound : ∀ T : GeometricPoints W, p • T = 0 →
+  have hRVal : ∀ T : GeometricPoints W, p • T = 0 →
       normalizedTorsionProduct (W.baseChange (AlgebraicClosure L)) p T = algebraMap L _ (r T) := by
     intro T hT
-    have hDeltaAux : (W.baseChange (AlgebraicClosure L)).Δ = algebraMap L _ W.Δ := by
+    have hDeltaBaseChange : (W.baseChange (AlgebraicClosure L)).Δ = algebraMap L _ W.Δ := by
       rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
     have hProdEq18 :
         ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (W.baseChange (AlgebraicClosure L)) ((k • T).xRep 0) =
-        algebraMap L _ (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (hxPowPos (k • T))) := by
+        algebraMap L _ (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W (xCoord7 (k • T))) := by
       rw [map_prod]
-      exact Finset.prod_congr rfl fun k _ => by rw [hxL _ (hTorsion hT k), two_cubic_base_change]
-    rw [normalizedTorsionProduct, hProdEq18, hDeltaAux, hr, Nat.card_Ico, map_div₀, map_pow, map_pow]
-  have hwAux7 : ∀ T : GeometricPoints W, r T ≠ 0 ∧
-      projectiveVanishingOrder w (r T) = ∑ k ∈ Finset.Ico 1 p, 2 * (projectiveVanishingOrder w (importedTwoCubic W (hxPowPos (k • T))) - b) := by
+      exact Finset.prod_congr rfl fun k _ => by rw [hxL _ (hTorsionSmul hT k), two_cubic_base_change]
+    rw [normalizedTorsionProduct, hProdEq18, hDeltaBaseChange, hr, Nat.card_Ico, map_div₀, map_pow, map_pow]
+  have hROrd : ∀ T : GeometricPoints W, r T ≠ 0 ∧
+      projectiveVanishingOrder w (r T) = ∑ k ∈ Finset.Ico 1 p, 2 * (projectiveVanishingOrder w (importedTwoCubic W (xCoord7 (k • T))) - b) := by
     intro T
     rw [hr]
-    exact order_normalized_square_product (fun k => importedTwoCubic W (hxPowPos (k • T))) (fun k _ => (hApply3 _).1) hΔ hd
+    exact order_normalized_square_product (fun k => importedTwoCubic W (xCoord7 (k • T))) (fun k _ => (hCubicBound _).1) hΔ hd
   have hL :
       (p : L) ^ (12 * (p - 1)) * ∏ v ∈ Finset.univ.erase (0 : Fin 2 → ZMod p), r (e v) = 1 := by
     apply (algebraMap L (AlgebraicClosure L)).injective
-    rw [map_one, ← hProdBound, map_mul, map_pow, map_natCast, map_prod]
+    rw [map_one, ← heSpec, map_mul, map_pow, map_natCast, map_prod]
     congr 1
-    exact Finset.prod_congr rfl fun v _ => (hDivBound _ (hte v)).symm
+    exact Finset.prod_congr rfl fun v _ => (hRVal _ (hte v)).symm
   have hsum := congrArg (projectiveVanishingOrder w) hL
-  rw [order_mul16 w (pow_ne_zero _ hp0) (Finset.prod_ne_zero_iff.2 fun v _ => (hwAux7 _).1),
-    order_pow10 w hp0, hAux3, order_prod3 w _ _ (fun v _ => (hwAux7 _).1), order_one5,
-    Finset.sum_congr rfl fun v _ => (hwAux7 (e v)).2] at hsum
+  rw [order_mul16 w (pow_ne_zero _ hp0) (Finset.prod_ne_zero_iff.2 fun v _ => (hROrd _).1),
+    order_pow10 w hp0, hValP, order_prod3 w _ _ (fun v _ => (hROrd _).1), order_one5,
+    Finset.sum_congr rfl fun v _ => (hROrd (e v)).2] at hsum
   simp only [mul_zero, zero_add] at hsum
   have hnp : ∀ T : GeometricPoints W, ∀ k ∈ Finset.Ico 1 p,
-      2 * (projectiveVanishingOrder w (importedTwoCubic W (hxPowPos (k • T))) - b) ≤ 0 := fun T k _ => by
-    have := (hApply3 (hxPowPos (k • T))).2.1
+      2 * (projectiveVanishingOrder w (importedTwoCubic W (xCoord7 (k • T))) - b) ≤ 0 := fun T k _ => by
+    have := (hCubicBound (xCoord7 (k • T))).2.1
     omega
-  have hZeroTerm := (Finset.sum_eq_zero_iff_of_nonpos fun v _ => Finset.sum_nonpos (hnp (e v))).1 hsum
-  have hPowLe : ∀ T : GeometricPoints W, p • T = 0 → T ≠ 0 → TripleOrderAbove w b (hxPowPos T + W.b₂ / 12) := by
-    intro T hT hT0
+  have hTermsZero := (Finset.sum_eq_zero_iff_of_nonpos fun v _ => Finset.sum_nonpos (hnp (e v))).1 hsum
+  have hTripleAll : ∀ T : GeometricPoints W, p • T = 0 → T ≠ 0 → TripleOrderAbove w b (xCoord7 T + W.b₂ / 12) := by
+    intro T hT hTNe
     obtain ⟨v, rfl⟩ := he.2 T hT
     have hWitness : v ∈ Finset.univ.erase 0 :=
-      Finset.mem_erase.2 ⟨fun h => hT0 (by rw [h, map_zero]), Finset.mem_univ _⟩
-    have h1 := (Finset.sum_eq_zero_iff_of_nonpos (hnp (e v))).1 (hZeroTerm v hWitness) 1
+      Finset.mem_erase.2 ⟨fun h => hTNe (by rw [h, map_zero]), Finset.mem_univ _⟩
+    have h1 := (Finset.sum_eq_zero_iff_of_nonpos (hnp (e v))).1 (hTermsZero v hWitness) 1
       (Finset.mem_Ico.2 ⟨le_rfl, by omega⟩)
     rw [one_smul] at h1
-    exact (hApply3 _).2.2 (by omega)
+    exact (hCubicBound _).2.2 (by omega)
   have hv₀ : (fun _ => 1 : Fin 2 → ZMod p) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   obtain ⟨P, hPe⟩ : ∃ P, P = e (fun _ => 1) := ⟨_, rfl⟩
   have hP0 : P ≠ 0 := fun h => hv₀ (he.1 (hPe ▸ h.trans e.map_zero.symm))
-  have hPAux : p • P = 0 := hPe ▸ hte _
-  have hValEq : addOrderOf P = p := addOrderOf_eq_prime hPAux hP0
-  have hk : ∀ k : ℕ, k • P = 0 → p ∣ k := fun k hk => hValEq ▸ addOrderOf_dvd_of_nsmul_eq_zero hk
-  have hFixTwoP : 2 • P ≠ 0 := fun h => by
+  have hPTorsion : p • P = 0 := hPe ▸ hte _
+  have hOrderP : addOrderOf P = p := addOrderOf_eq_prime hPTorsion hP0
+  have hk : ∀ k : ℕ, k • P = 0 → p ∣ k := fun k hk => hOrderP ▸ addOrderOf_dvd_of_nsmul_eq_zero hk
+  have hTwoP : 2 • P ≠ 0 := fun h => by
     have := Nat.le_of_dvd (by norm_num) (hk 2 h)
     omega
   have hThreeP : 3 • P ≠ 0 := fun h => by
@@ -430,47 +430,47 @@ theorem discriminant_order_dvd_three_of_inputs : TorsionDiscriminantOrderDivisib
     omega
   have hX : P.xRep 0 ≠ (2 • P).xRep 0 := by
     intro h
-    rcases eq_or_eq_neg_of_x_rep_eq2 hP0 hFixTwoP h with h' | h'
+    rcases eq_or_eq_neg_of_x_rep_eq2 hP0 hTwoP h with h' | h'
     · exact hP0 (left_eq_add.1 (h'.trans (two_nsmul P)))
     · apply hThreeP
       rw [show 3 • P = P + 2 • P by abel]
       nth_rewrite 1 [h']
       exact neg_add_cancel _
-  have auxiliaryBlockCompatibility := x_add_sub_two_cubic_identity (W.baseChange (AlgebraicClosure L)) hP0 hFixTwoP hX
+  have hDup := x_add_sub_two_cubic_identity (W.baseChange (AlgebraicClosure L)) hP0 hTwoP hX
   have hb₂ : (W.baseChange (AlgebraicClosure L)).b₂ = algebraMap L _ W.b₂ := by
     rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_b₂]
   rw [show P + 2 • P = 3 • P by abel, show P - 2 • P = -P by abel, Affine.Point.xRep_neg,
-    hxL P hPAux, hxL _ (hTorsion hPAux 2), hxL _ (hTorsion hPAux 3), two_cubic_base_change, two_cubic_base_change,
-    hb₂] at auxiliaryBlockCompatibility
-  have hEqMap : 2 * (hxPowPos P - hxPowPos (2 • P)) ^ 2 *
-      (hxPowPos (3 • P) + hxPowPos P + 2 * hxPowPos P + 2 * hxPowPos (2 • P) + W.b₂ / 2) =
-        importedTwoCubic W (hxPowPos P) + importedTwoCubic W (hxPowPos (2 • P)) := by
+    hxL P hPTorsion, hxL _ (hTorsionSmul hPTorsion 2), hxL _ (hTorsionSmul hPTorsion 3), two_cubic_base_change, two_cubic_base_change,
+    hb₂] at hDup
+  have hIdentity : 2 * (xCoord7 P - xCoord7 (2 • P)) ^ 2 *
+      (xCoord7 (3 • P) + xCoord7 P + 2 * xCoord7 P + 2 * xCoord7 (2 • P) + W.b₂ / 2) =
+        importedTwoCubic W (xCoord7 P) + importedTwoCubic W (xCoord7 (2 • P)) := by
     apply (algebraMap L (AlgebraicClosure L)).injective
-    simpa [map_ofNat] using auxiliaryBlockCompatibility
-  have b1 := hPowLe P hPAux hP0
-  have b2 := hPowLe _ (hTorsion hPAux 2) hFixTwoP
-  have first_index_card_le_two_pow_T := hPowLe _ (hTorsion hPAux 3) hThreeP
-  have hLeMul3 := unit_order_two_pow_mul_three_pow h2 h3 (c := 2) 1 0 (by norm_num)
-  have hLeU := unit_order_two_pow_mul_three_pow h2 h3 (c := 3) 0 1 (by norm_num)
+    simpa [map_ofNat] using hDup
+  have hBoundP := hTripleAll P hPTorsion hP0
+  have hBoundTwoP := hTripleAll _ (hTorsionSmul hPTorsion 2) hTwoP
+  have hBoundThreeP := hTripleAll _ (hTorsionSmul hPTorsion 3) hThreeP
+  have hUnitTwo := unit_order_two_pow_mul_three_pow h2 h3 (c := 2) 1 0 (by norm_num)
+  have hUnitThree := unit_order_two_pow_mul_three_pow h2 h3 (c := 3) 0 1 (by norm_num)
   have hC108 := inv_ne_zero_and_order_eq_zero (unit_order_two_pow_mul_three_pow h2 h3 (c := 108) 2 3 (by norm_num))
-  have hleft := TripleOrderAbove.mul_left_of_order_eq_zero hLeMul3 ((((b1.sub2 b2).mul (b1.sub2 b2)).mul
-    ((first_index_card_le_two_pow_T.add (TripleOrderAbove.mul_left_of_order_eq_zero hLeU b1)).add (TripleOrderAbove.mul_left_of_order_eq_zero hLeMul3 b2))).mono
+  have hleft := TripleOrderAbove.mul_left_of_order_eq_zero hUnitTwo ((((hBoundP.sub2 hBoundTwoP).mul (hBoundP.sub2 hBoundTwoP)).mul
+    ((hBoundThreeP.add (TripleOrderAbove.mul_left_of_order_eq_zero hUnitThree hBoundP)).add (TripleOrderAbove.mul_left_of_order_eq_zero hUnitTwo hBoundTwoP))).mono
       (show 3 * b ≤ b + b + b by omega))
   have hc : -108⁻¹ * W.c₆ ≠ 0 ∧ projectiveVanishingOrder w (-108⁻¹ * W.c₆) = b :=
-    ⟨mul_ne_zero (neg_ne_zero.2 hC108.1) h6, by
-      rw [order_mul16 w (neg_ne_zero.2 hC108.1) h6, order_neg6, hC108.2, zero_add]⟩
-  have hAddBound4 := (triple_order_above_cubic_linear h2 h3 h4 b1).add (triple_order_above_cubic_linear h2 h3 h4 b2)
-  obtain ⟨hNonzero, heq⟩ := order_add_eq_left_of_lt w hc.1 (hAddBound4.imp_right fun h => by rw [hc.2]; omega)
-  rw [show 2 * ((hxPowPos P + W.b₂ / 12 - (hxPowPos (2 • P) + W.b₂ / 12)) *
-      (hxPowPos P + W.b₂ / 12 - (hxPowPos (2 • P) + W.b₂ / 12)) *
-      (hxPowPos (3 • P) + W.b₂ / 12 + 3 * (hxPowPos P + W.b₂ / 12) + 2 * (hxPowPos (2 • P) + W.b₂ / 12))) =
-      -108⁻¹ * W.c₆ + ((4 * (hxPowPos P + W.b₂ / 12) ^ 3 - W.c₄ / 12 * (hxPowPos P + W.b₂ / 12)) +
-        (4 * (hxPowPos (2 • P) + W.b₂ / 12) ^ 3 - W.c₄ / 12 * (hxPowPos (2 • P) + W.b₂ / 12))) by
-    rw [two_cubic_eq_shifted_cubic, two_cubic_eq_shifted_cubic] at hEqMap
-    linear_combination hEqMap] at hleft
+    ⟨mul_ne_zero (neg_ne_zero.2 hC108.1) hCSixNe3, by
+      rw [order_mul16 w (neg_ne_zero.2 hC108.1) hCSixNe3, order_neg6, hC108.2, zero_add]⟩
+  have hTripleSum := (triple_order_above_cubic_linear h2 h3 h4 hBoundP).add (triple_order_above_cubic_linear h2 h3 h4 hBoundTwoP)
+  obtain ⟨hNonzero, heq⟩ := order_add_eq_left_of_lt w hc.1 (hTripleSum.imp_right fun h => by rw [hc.2]; omega)
+  rw [show 2 * ((xCoord7 P + W.b₂ / 12 - (xCoord7 (2 • P) + W.b₂ / 12)) *
+      (xCoord7 P + W.b₂ / 12 - (xCoord7 (2 • P) + W.b₂ / 12)) *
+      (xCoord7 (3 • P) + W.b₂ / 12 + 3 * (xCoord7 P + W.b₂ / 12) + 2 * (xCoord7 (2 • P) + W.b₂ / 12))) =
+      -108⁻¹ * W.c₆ + ((4 * (xCoord7 P + W.b₂ / 12) ^ 3 - W.c₄ / 12 * (xCoord7 P + W.b₂ / 12)) +
+        (4 * (xCoord7 (2 • P) + W.b₂ / 12) ^ 3 - W.c₄ / 12 * (xCoord7 (2 • P) + W.b₂ / 12))) by
+    rw [two_cubic_eq_shifted_cubic, two_cubic_eq_shifted_cubic] at hIdentity
+    linear_combination hIdentity] at hleft
   rcases hleft with h | h
   · exact hNonzero h
   · rw [heq, hc.2] at h
     omega
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

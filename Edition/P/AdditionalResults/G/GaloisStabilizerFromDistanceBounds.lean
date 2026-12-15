@@ -70,7 +70,7 @@ theorem fiber_step_height_and_distance_bounds : embeddingDist_pseudometric_facts
     nlinarith [mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg S.P.s₁ : (0 : ℝ) ≤ _), mul_le_mul_of_nonneg_right hE hU]
   obtain ⟨b₁, b₂⟩ := g₁.2 (small _ k₁) (small _ k₂)
   obtain ⟨b₃, b₄⟩ := g₂.2 (small _ k₄) (small _ k₂)
-  have hTriangle : ∀ τ : AffineShift K L, S.shiftDist τ x x' ≤ S.unitB τ (x, y) + S.unitB τ (x', y) := fun τ => by
+  have hTriangle : ∀ τ : AffineShift K L, S.shiftDist τ x x' ≤ S.pairDistance τ (x, y) + S.pairDistance τ (x', y) := fun τ => by
     have := (dist (τ.u S.s x) (τ.u S.s' y) (τ.u S.s x')).2.2.1
     rwa [(dist (τ.u S.s' y) (τ.u S.s x') 0).2.1] at this
   have hT : (0 : ℝ) ≤ S.P.T := Nat.cast_nonneg _

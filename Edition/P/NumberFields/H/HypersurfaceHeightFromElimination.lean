@@ -16,21 +16,21 @@ open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HomogeneousHypersu
 
 theorem two_mul_height_recursion_add_le_lift {G G' : ℕ → ℕ} (hT : heightRecursionProperties) (hL : Lift G G') (g : ℕ) (F : Type) [Field F]
     [NumberField F] : 2 * parameterBound4 (G (2 ^ g)) F + 2 * (G (3 * g) : ℝ) ≤ parameterBound4 (G' g) F := by
-  obtain ⟨-, hmono, hGrowthLe3, -, hmul⟩ := hT F
+  obtain ⟨-, hmono, hTAux, -, hmul⟩ := hT F
   have hG := hL.1
   set y := G (G g) with hy
   have h1 : G (2 ^ g) ≤ y := hG.1 (two_pow_le_growth2 hG g)
   have h3 : 3 * g ≤ G g := le_trans (by nlinarith) (add_two_sq_le_growth3 hG g)
   have h2 : G (3 * g) ≤ y := hG.1 h3
-  have hFourth : 4 ≤ y := le_trans (by nlinarith) (add_two_sq_le_growth3 hG (G g))
+  have hFourLeY : 4 ≤ y := le_trans (by nlinarith) (add_two_sq_le_growth3 hG (G g))
   have h4 : 4 * y ≤ G' g :=
-    calc 4 * y ≤ y * y := Nat.mul_le_mul_right _ hFourth
+    calc 4 * y ≤ y * y := Nat.mul_le_mul_right _ hFourLeY
       _ ≤ G y := le_trans (by nlinarith) (add_two_sq_le_growth3 hG y)
       _ = G^[3] g := rfl
       _ ≤ G^[99] g := growth_iterate_mono_index6 hG (by norm_num) g
       _ ≤ G' g := hL.2 g
   have hA : parameterBound4 (G (2 ^ g)) F ≤ parameterBound4 y F := hmono _ _ h1
-  have hB : (G (3 * g) : ℝ) ≤ parameterBound4 y F := (Nat.cast_le.2 h2).trans (hGrowthLe3 y)
+  have hB : (G (3 * g) : ℝ) ≤ parameterBound4 y F := (Nat.cast_le.2 h2).trans (hTAux y)
   have hC : ((4 : ℕ) : ℝ) * parameterBound4 y F ≤ parameterBound4 (4 * y) F := hmul y 4
   have hD : parameterBound4 (4 * y) F ≤ parameterBound4 (G' g) F := hmono _ _ h4
   push_cast at hC
@@ -40,12 +40,12 @@ end HomogeneousBoundOfElimination
 
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HomogeneousHypersurfaceHeightBound HomogeneousBoundOfElimination in
 theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
-  intro hT G G' hL hRatCase hValuationLe g n N Φ hN hhom hBounded3 hSingle4 F _ _ x hx hx0
+  intro hT G G' hL hRatCase hValuationLe g n N Φ hN hhom hBounded hSingle F _ _ x hx hx0
   have hG := hL.1
   have hΦ : Φ ≠ 0 := by
     rintro rfl
-    exact one_ne_zero (congrFun (hSingle4 (fun _ => 1) (by simp)) none)
-  have hNLeG : N ≤ g := (hhom.totalDegree hΦ).symm.le.trans hBounded3.1
+    exact one_ne_zero (congrFun (hSingle (fun _ => 1) (by simp)) none)
+  have hNLeG : N ≤ g := (hhom.totalDegree hΦ).symm.le.trans hBounded.1
   have hg2 : g < 2 ^ g := Nat.lt_two_pow_self
   let e : Option (Fin n) → Fin n ⊕ Unit := fun o => o.elim (.inr ()) .inl
   have he : Function.Injective e := by
@@ -59,8 +59,8 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
   let β : Fin n ⊕ Unit → Unit := fun _ => ()
   have hWeighted : HeightFunctions.Small2 β (2 ^ g) (rename e Φ) :=
     ⟨⟨fun _ => N, (weighted_homogeneous_unit_iff_homogeneous β _ _).2 (hhom.rename_isHomogeneous)⟩,
-      (totalDegree_rename_le e Φ).trans (hBounded3.1.trans hg2.le),
-      fun α => (nat_abs_coeff_le_coeff_l1_norm4 _ α).trans ((coeff_l1_norm_rename_le5 e Φ).trans hBounded3.2)⟩
+      (totalDegree_rename_le e Φ).trans (hBounded.1.trans hg2.le),
+      fun α => (nat_abs_coeff_le_coeff_l1_norm4 _ α).trans ((coeff_l1_norm_rename_le5 e Φ).trans hBounded.2)⟩
   have hcard : Fintype.card (Fin n ⊕ Unit) ≤ 2 ^ g := by simp; omega
   have hEvalZero : ∀ i : Unit, aeval x' ((fun _ => rename e Φ) i : MvPolynomial (Fin n ⊕ Unit) ℤ) = 0 := by
     intro _; rw [aeval_rename, hxe, hx]
@@ -106,8 +106,8 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     have hCardLe : Fintype.card (Fin n ⊕ Unit) + Fintype.card (Fin n ⊕ Unit) + (N - 1) ≤ 3 * g := by simp; omega
     have hf : ∀ k, (f k).IsHomogeneous (N - 1) ∧ Bounded2 (3 * g) (f k) := by
       rintro (j | u)
-      · exact ⟨(hhom.rename_isHomogeneous).pderiv, bounded_pderiv_three_mul _ (bounded_rename22 e hBounded3)⟩
-      · exact ⟨(hhom.rename_isHomogeneous).pderiv.neg, bounded_neg2 (bounded_pderiv_three_mul _ (bounded_rename22 e hBounded3))⟩
+      · exact ⟨(hhom.rename_isHomogeneous).pderiv, bounded_pderiv_three_mul _ (bounded_rename22 e hBounded)⟩
+      · exact ⟨(hhom.rename_isHomogeneous).pderiv.neg, bounded_neg2 (bounded_pderiv_three_mul _ (bounded_rename22 e hBounded))⟩
     have hnz : ∀ y : Fin n ⊕ Unit → AlgebraicClosure ℚ, (∀ k, aeval y (f k) = 0) → y = 0 := by
       intro y hy
       have hz : ∀ i, aeval (y ∘ e) (pderiv i Φ) = 0 := by
@@ -116,7 +116,7 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
         rcases i with _ | j
         · simpa [f, e] using hy (.inr ())
         · exact hy (.inl j)
-      have h0 := hSingle4 _ hz
+      have h0 := hSingle _ hz
       funext k
       rcases k with j | u
       · exact congrFun h0 (some j)
@@ -143,11 +143,11 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
       have : (n : ℝ) + 1 ≤ ((N - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : n + 1 ≤ N - 1)
       nlinarith
     have hx' : logHeight x ≤ logHeight x' := hxe ▸ logHeight_comp_le e x'
-    have hMainBound : logHeight x' ≤ (finrank ℚ F : ℝ) * (2 * parameterBound4 (G (2 ^ g)) F + 2 * (G (3 * g) : ℝ)) := by
+    have hLogHeightLe : logHeight x' ≤ (finrank ℚ F : ℝ) * (2 * parameterBound4 (G (2 ^ g)) F + 2 * (G (3 * g) : ℝ)) := by
       linarith
     have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
     calc logHeight x ≤ logHeight x' := hx'
-      _ ≤ _ := hMainBound
+      _ ≤ _ := hLogHeightLe
       _ ≤ finrank ℚ F * parameterBound4 (G' g) F := mul_le_mul_of_nonneg_left (two_mul_height_recursion_add_le_lift hT hL g F) hd
 
 end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

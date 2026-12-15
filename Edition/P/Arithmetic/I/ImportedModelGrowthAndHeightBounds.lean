@@ -105,7 +105,7 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
   have hStepFirst := step.1
   set d := finrank ℚ F with hdDef
   obtain ⟨D, hDMem, hD⟩ := family γ Φ η ψ ζ s 𝓜 I 𝒞 n g hvalid hn hns
-  set b : ℕ := g * (D * g ^ 2 + 1) with hbDef2
+  set b : ℕ := g * (D * g ^ 2 + 1) with hBEq15
   obtain ⟨hValidFirst, -⟩ := hvalid.2.2
   have hSizeFirst := hsize.1
   set N := G g with hN
@@ -116,7 +116,7 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
     have hg1 : g ≤ N + 1 := by omega
     have hD1 : D ≤ N + 1 := by omega
     have h1 : b ≤ (N + 1) * ((N + 1) * (N + 1) ^ 2 + 1) := by
-      rw [hbDef2]
+      rw [hBEq15]
       exact Nat.mul_le_mul hg1
         (Nat.add_le_add_right (Nat.mul_le_mul hD1 (Nat.pow_le_pow_left hg1 2)) 1)
     have h4 : (N + 1) ^ 4 ≤ (N + 1) ^ 6 := Nat.pow_le_pow_right (by omega) (by omega)
@@ -198,11 +198,11 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
       negLogPlaceSum (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evalParamsVars c x 𝒜.D) a' b' := by
     have hFunEq : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evalParamsVars c x 𝒜.D) =
         fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
-    rw [hFunEq, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
+    rw [hFunEq, Finite2.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
     have hS : negLogPlaceSum (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ negLogPlaceSum (fun f : ψ × Φ => v f.2) a' b' := by
-      have := AuxiliaryTower.selected_local_log_sum_le_sum_log_height sizes v hVNeZero y₀ y₁
+      have := Finite2.selected_local_log_sum_le_sum_log_height sizes v hVNeZero y₀ y₁
       change -(∑ f, logHeight₁ (v f)) ≤
         -(∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (v (y₀ w))) +
           ∑ᶠ w : FinitePlace F, Real.log (w (v (y₁ w))))
@@ -218,7 +218,7 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
           have : (card Φ : ℝ) ≤ g := by exact_mod_cast (by omega : card Φ ≤ g)
           exact mul_le_mul_of_nonneg_right this (by positivity)
     rw [hS]
-    have hBEq : (b : ℝ) = g * (D * g ^ 2 + 1) := by rw [hbDef2]; push_cast; ring
+    have hBEq : (b : ℝ) = g * (D * g ^ 2 + 1) := by rw [hBEq15]; push_cast; ring
     have hK : (0 : ℝ) ≤ D * g ^ 2 := by positivity
     have h1 : (D * g ^ 2 + 1) * (d * J) ≤ (b : ℝ) * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by
       rw [hBEq]

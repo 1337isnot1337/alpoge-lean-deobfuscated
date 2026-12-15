@@ -29,51 +29,50 @@ private lemma conductor_two_sum_le_set_log_norm (W : WeierstrassCurve F) (S : Fi
     logConductorTwoSupport W ≤ (∑ v ∈ S, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
   unfold logConductorTwoSupport
   gcongr
-  rw [finsum_eq_sum_of_support_subset _ (s := S) fun v hWitness ↦ ?_]
+  rw [finsum_eq_sum_of_support_subset _ (s := S) fun v hvSupport ↦ ?_]
   · refine Finset.sum_le_sum fun v _ ↦ ?_
     rw [finsum_eq_if]
     split_ifs
     exacts [le_rfl, Real.log_natCast_nonneg _]
-  · by_contra hMem
-    have h2 : condExp2 v W ≠ 2 := by have := hS v hMem; omega
-    simp [Function.mem_support, h2] at hWitness
+  · by_contra hContra16
+    have h2 : condExp2 v W ≠ 2 := by have := hS v hContra16; omega
+    simp [Function.mem_support, h2] at hvSupport
 
-private lemma exceptional_j_height_of_three_bounds (hR : ExceptionalDenominatorBound) (hT : TameConductorComparison)
-    (hIndexJ : UniformFieldJHeightBound) :
+private lemma exceptional_j_height_of_three_bounds (hR : ExceptionalDenominatorBound) (hT : TameConductorComparison) (hIndexJ : UniformFieldJHeightBound) :
     ExceptionalJHeightBound := by
   intro d
   obtain ⟨C, hC⟩ := hR
   obtain ⟨A, hA⟩ := hIndexJ (1 / 200) (by norm_num) d
-  refine ⟨8 * (7 * |C| + |A|), fun F _ _ hd W p hΔ hp hComboSwap13 hPowLe ↦ ?_⟩
+  refine ⟨8 * (7 * |C| + |A|), fun F _ _ hd W p hΔ hp hPrimeLe2 hGoodPrime2 ↦ ?_⟩
   have hl := one_le_one_add_log_abs_discr2 (F := F)
-  have hJProperty := hA F hd W hΔ
+  have hA2 := hA F hd W hΔ
   set l := 1 + log |(discr F : ℝ)|
   have hh := ht_nonneg (jInv2 W)
-  have hSplitData := hC F W p hΔ hp (by omega) hPowLe
+  have hC2 := hC F W p hΔ hp (by omega) hGoodPrime2
   obtain ⟨hsplit, ha⟩ := hT F W hΔ
-  have hp' : (14 : ℝ) ≤ p + 1 := by exact_mod_cast Nat.succ_le_succ hComboSwap13
-  have hRatioBound : 2 / ((p : ℝ) + 1) ≤ 1 / 7 := by
+  have hp' : (14 : ℝ) ≤ p + 1 := by exact_mod_cast Nat.succ_le_succ hPrimeLe2
+  have hRatioLeSeventh : 2 / ((p : ℝ) + 1) ≤ 1 / 7 := by
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
-  have hRatioMul3 := mul_le_mul_of_nonneg_right hRatioBound hh
-  have hKeyIneq : |C| ≤ |C| * l := le_mul_of_one_le_right (abs_nonneg C) hl
-  have hlBound : A * l ≤ |A| * l := mul_le_mul_of_nonneg_right (le_abs_self A) (by linarith)
+  have hMulLe := mul_le_mul_of_nonneg_right hRatioLeSeventh hh
+  have hCLe : |C| ≤ |C| * l := le_mul_of_one_le_right (abs_nonneg C) hl
+  have hALe : A * l ≤ |A| * l := mul_le_mul_of_nonneg_right (le_abs_self A) (by linarith)
   have hAbsMulNonneg : 0 ≤ |A| * l := mul_nonneg (abs_nonneg A) (by linarith)
   linarith [le_abs_self C, abs_nonneg C]
 
 theorem exceptional_j_height_and_finiteness : EstimatesImplyExceptionalJBounds := by
   intro hR hT hIndexJ
-  have hModular := exceptional_j_height_of_three_bounds hR hT hIndexJ
-  refine ⟨hModular, fun F _ _ S ↦ ?_⟩
-  obtain ⟨A, hA⟩ := hModular (finrank ℚ F)
+  have hResult := exceptional_j_height_of_three_bounds hR hT hIndexJ
+  refine ⟨hResult, fun F _ _ S ↦ ?_⟩
+  obtain ⟨A, hA⟩ := hResult (finrank ℚ F)
   set B := 85 * ((∑ v ∈ S, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F) +
     A * (1 + log |(discr F : ℝ)|) with hBDef
   refine (finite_setOfPred_logHeight₁_le F (finrank ℚ F * B)).subset ?_
-  rintro _ ⟨W, p, hΔ, rfl, hS, hp, hComboSwap13, hPowLe⟩
+  rintro _ ⟨W, p, hΔ, rfl, hS, hp, hPrimeLe2, hGoodPrime2⟩
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have h := hA F rfl W p hΔ hp hComboSwap13 hPowLe
+  have h := hA F rfl W p hΔ hp hPrimeLe2 hGoodPrime2
   have hS' := conductor_two_sum_le_set_log_norm W S hS
-  have hHeight : ht (jInv2 W) ≤ B := by rw [hBDef]; linarith
-  exact (div_le_iff₀' hd).mp hHeight
+  have hHeightLe : ht (jInv2 W) ≤ B := by rw [hBDef]; linarith
+  exact (div_le_iff₀' hd).mp hHeightLe
 
 end ArithmeticResults

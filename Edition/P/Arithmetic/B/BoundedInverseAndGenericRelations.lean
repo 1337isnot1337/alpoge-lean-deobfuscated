@@ -12,7 +12,7 @@ import P.Vojta.E.EffectivePointModelRequirements
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FrameSpecialization ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 namespace BoundedInverseAtRoot
@@ -61,14 +61,14 @@ theorem bounded_adjugate_entry3 {g : ℕ} {τ : Type} [Fintype τ] [DecidableEq 
 variable {γ ι K : Type} [Field K]
 
 theorem nat_degree_ne_zero_of_monic_eval_zero {c : γ → K} {t : ι → K} {ϑ : K} {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)}
-    (hW : W.Monic) (hEvalW : evalCoeffPoly c t ϑ W = 0) : W.natDegree ≠ 0 := by
+    (hW : W.Monic) (hEvalZero111 : evalCoeffPoly c t ϑ W = 0) : W.natDegree ≠ 0 := by
   intro h
-  rw [eq_one_of_monic_natDegree_zero hW h] at hEvalW
-  simp [evalCoeffPoly] at hEvalW
+  rw [eq_one_of_monic_natDegree_zero hW h] at hEvalZero111
+  simp [evalCoeffPoly] at hEvalZero111
 
 theorem eval_params_vars_resultant_ne_zero {c : γ → K} {t : ι → K} {ϑ : K}
     {W b : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)}
-    (hW : W.Monic) (hEvalW : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W)
+    (hW : W.Monic) (hEvalZero111 : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W)
     (hb : evalCoeffPoly c t ϑ b ≠ 0) :
     evalParamsVars c t (resultant W b W.natDegree b.natDegree) ≠ 0 := by
   set N := W.natDegree
@@ -107,7 +107,7 @@ theorem eval_params_vars_resultant_ne_zero {c : γ → K} {t : ι → K} {ϑ : K
   simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_map, hCompEq, eval_add, eval_mul,
       eval_map,
     Polynomial.map_zero, eval_zero] at hEval
-  have hWEval : W.eval₂ φ ϑ = 0 := hEvalW
+  have hWEval : W.eval₂ φ ϑ = 0 := hEvalZero111
   have hb' : b.eval₂ φ ϑ ≠ 0 := hb
   rw [hWEval, zero_mul, zero_add] at hEval
   have hr : ((Y.1 : Polynomial φ.range).map s).eval ϑ = 0 := by
@@ -190,7 +190,7 @@ theorem exists_resultant_identity_bounded_right {g : ℕ} {W b : Polynomial (MvP
   simpa using bounded_sum15 Finset.univ _ fun j _ => bounded_mul_of_zero_or_one (hx j) (hz j)
 
 theorem add_two_cube_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep a G G') (g : ℕ) : (g + 2) ^ 3 ≤ G' g := by
-  have hGrowth2 : (g + 2) ^ 3 ≤ baseGrowth a g := by
+  have hCubeLe23 : (g + 2) ^ 3 ≤ baseGrowth a g := by
     unfold baseGrowth
     calc (g + 2) ^ 3 ≤ (a + g + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
       _ ≤ (a + g + 2) ^ (a + 10) ^ 2 :=
@@ -209,14 +209,14 @@ theorem add_two_cube_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ} (h : Forwa
   have hIterNine : G g ≤ G^[9] g := by
     rw [show 9 = 8 + 1 from rfl, Function.iterate_succ_apply']
     exact h.1.1 (hIterLe 8)
-  exact hGrowth2.trans ((h.1.2 g).trans (hIterNine.trans (h.2 g)))
+  exact hCubeLe23.trans ((h.1.2 g).trans (hIterNine.trans (h.2 g)))
 
 end BoundedInverseAtRoot
 
 open BoundedInverseAtRoot in
 theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterForwardStep := by
-  intro a G G' hGrowth3 g K γ ι _ c t ϑ W b hW hNatDeg hbg hEvalW hBelowFind hb
-  have hN := nat_degree_ne_zero_of_monic_eval_zero hW hEvalW
+  intro a G G' hGrowth3 g K γ ι _ c t ϑ W b hW hNatDeg hbg hEvalZero111 hBelowFind hb
+  have hN := nat_degree_ne_zero_of_monic_eval_zero hW hEvalZero111
   obtain ⟨p, r, hr, hrc, hDvd⟩ := exists_resultant_identity_bounded_right hN hNatDeg.2 hbg.2
   have hs : W.natDegree + b.natDegree ≤ 2 * g := by
     have := hNatDeg.1
@@ -230,7 +230,7 @@ theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterFo
     have h2 : 2 * g * (g + 2 * g) + 2 * g + 2 * g ≤ (g + 2) ^ 3 := by ring_nf; nlinarith
     omega
   refine ⟨resultant W b W.natDegree b.natDegree, r, ?_, ⟨?_, fun k => polynomial_bound_mono hsize (hrc k)⟩,
-    eval_params_vars_resultant_ne_zero hW hEvalW hBelowFind hb, ?_⟩
+    eval_params_vars_resultant_ne_zero hW hEvalZero111 hBelowFind hb, ?_⟩
   · refine polynomial_bound_mono (le_trans (by omega : s * (g + s) ≤ s * (g + s) + s + s) hsize) ?_
     unfold resultant
     simpa [s] using bounded_det _ (bounded_sylvester_entry (m := W.natDegree)
@@ -240,11 +240,11 @@ theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterFo
     omega
   · have h := congrArg (eval₂ (evalParamsVars c t) ϑ) hDvd
     simp only [eval₂_add, eval₂_mul, eval₂_C] at h
-    unfold evalCoeffPoly at hEvalW ⊢
-    rw [hEvalW, zero_mul, zero_add] at h
+    unfold evalCoeffPoly at hEvalZero111 ⊢
+    rw [hEvalZero111, zero_mul, zero_add] at h
     rw [← h, mul_comm]
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
@@ -253,7 +253,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
@@ -297,7 +297,7 @@ def ExistsMinimalRelationDivisor : Prop := ∀ (s : ℕ) (F K : Type) [Field F] 
 
 def LinearFormRelationFromSystemElimination : Prop := ∀ a G, IsGrowthFunction a G → boundedAlgebraicRelation a G → BoundedLinearFormRelation a G^[2]
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
@@ -306,7 +306,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
@@ -381,7 +381,7 @@ theorem linear_form_relation_of_system_elimination : LinearFormRelationFromSyste
       Sum.elim 0 fun i => rename (Sum.map id Sum.inr) (ρ i)
   let h : MvPolynomial (γ ⊕ (ι ⊕ ι)) ℤ := ∑ l, X (Sum.inr (Sum.inl l)) * X (Sum.inr (Sum.inr l))
   let x' : ι ⊕ ι → L := fun y => Φ (Sum.elim X (fun l => C (x l)) y)
-  have hGrowth2 : a + g + 2 ≤ G g := by
+  have hCubeLe23 : a + g + 2 ≤ G g := by
     refine le_trans ?_ (hG.2 g)
     unfold baseGrowth
     calc a + g + 2 = (a + g + 2) ^ 1 := (pow_one _).symm
@@ -468,7 +468,7 @@ theorem linear_form_relation_of_system_elimination : LinearFormRelationFromSyste
       rw [ht]
       rcases y with l | j <;> simp [E, linearFormSubstitution2, x']
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 

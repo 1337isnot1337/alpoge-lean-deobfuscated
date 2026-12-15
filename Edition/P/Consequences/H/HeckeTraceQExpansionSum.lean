@@ -18,15 +18,15 @@ open scoped MatrixGroups ModularForm
 private lemma slash_upper_translate_apply {p : ℕ} (hp : p ≠ 0) (f : ℍ → ℂ) (j : ℕ) (g : GL (Fin 2) ℝ)
     (hg : (g : Matrix (Fin 2) (Fin 2) ℝ) = !![1, (j : ℝ); 0, (p : ℝ)]) (τ : ℍ) :
     (f ∣[(2 : ℤ)] g) τ = f (g • τ) / p ∧ ((g • τ : ℍ) : ℂ) = (τ + j) / p := by
-  have hDetAux4 : g.det.val = p := by
+  have hDetEqP : g.det.val = p := by
     rw [Matrix.GeneralLinearGroup.val_det_apply, hg, Matrix.det_fin_two_of]; ring
-  have hpos : 0 < g.det.val := by rw [hDetAux4]; exact_mod_cast Nat.pos_of_ne_zero hp
+  have hpos : 0 < g.det.val := by rw [hDetEqP]; exact_mod_cast Nat.pos_of_ne_zero hp
   have hden : denom g τ = p := by simp [denom, hg]
   have hnum : num g τ = τ + j := by simp [num, hg]
   have hσ : σ g = .refl ℝ ℂ := by rw [σ, ite_eq_left hpos]
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp
+  have hpNeZero : (p : ℂ) ≠ 0 := by exact_mod_cast hp
   refine ⟨?_, by rw [coe_smul_of_det_pos hpos, hnum, hden]⟩
-  rw [ModularForm.slash_apply, hσ, hDetAux4, hden]
+  rw [ModularForm.slash_apply, hσ, hDetEqP, hden]
   simp only [ContinuousAlgEquiv.refl_apply]
   rw [abs_of_nonneg (Nat.cast_nonneg p)]
   norm_num
@@ -38,11 +38,11 @@ private lemma sum_root_of_unity_pow_eq_ite2 {p : ℕ} (hp : p ≠ 0) (n : ℕ) :
   have hζ := Complex.isPrimitiveRoot_exp p hp
   split_ifs with h
   · rw [(hζ.pow_eq_one_iff_dvd n).2 h]; simp
-  · have hNonzero : Complex.exp (2 * π * Complex.I / p) ^ n - 1 ≠ 0 :=
+  · have hExpPowSubNe : Complex.exp (2 * π * Complex.I / p) ^ n - 1 ≠ 0 :=
       sub_ne_zero.2 fun h1 ↦ h ((hζ.pow_eq_one_iff_dvd n).1 h1)
-    have hGeom := geom_sum_mul (Complex.exp (2 * π * Complex.I / p) ^ n) p
-    rw [← pow_mul, mul_comm n p, pow_mul, hζ.pow_eq_one, one_pow, sub_self] at hGeom
-    exact (mul_eq_zero.1 hGeom).resolve_right hNonzero
+    have hGeomSum := geom_sum_mul (Complex.exp (2 * π * Complex.I / p) ^ n) p
+    rw [← pow_mul, mul_comm n p, pow_mul, hζ.pow_eq_one, one_pow, sub_self] at hGeomSum
+    exact (mul_eq_zero.1 hGeomSum).resolve_right hExpPowSubNe
 
 theorem hasSum_sum_slash_translates_eq_coeff_mul {p : ℕ} (hp : p ≠ 0) {f : ℍ → ℂ} {c : ℕ → ℂ}
     (hf : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ c n * Function.Periodic.qParam 1 τ ^ n) (f τ))
@@ -53,7 +53,7 @@ theorem hasSum_sum_slash_translates_eq_coeff_mul {p : ℕ} (hp : p ≠ 0) {f : �
   classical
   set w : ℂ := Complex.exp (2 * π * Complex.I * τ / p) with hw
   set ζ : ℂ := Complex.exp (2 * π * Complex.I / p) with hZetaDef2
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp
+  have hpNeZero : (p : ℂ) ≠ 0 := by exact_mod_cast hp
   have hj : ∀ j ∈ Finset.range p, HasSum (fun n : ℕ ↦ c n * (w * ζ ^ j) ^ n / p)
       ((f ∣[(2 : ℤ)] A j) τ) := by
     intro j _

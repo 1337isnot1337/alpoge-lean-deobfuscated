@@ -97,14 +97,14 @@ theorem exists_matrix_ker_eq_relations {ι : Type} [Fintype ι] (u : ι → ∀ 
   have hR : ∀ i, (R (i, k o)).map φ = (P i).map φ %ₘ G.map φ := fun i => by
     rw [← map_monic_truncation_eq φ G hMonic72]
     exact map_modByMonic φ (monic_truncation_monic G _)
-  have hRealization : ∀ i, u i o * evalBivariateAt x y o Q = aevalAeval (x o) (y o) ((R (i, k o)).map φ) := fun i => by
+  have hEvalEq : ∀ i, u i o * evalBivariateAt x y o Q = aevalAeval (x o) (y o) ((R (i, k o)).map φ) := fun i => by
     rw [(hPQ o).2 i, evalBivariateAt_eq, hR i]
     conv_lhs => rw [← modByMonic_add_div ((P i).map φ) (G.map φ)]
     rw [map_add, map_mul, (hG o).aeval_eq_zero, zero_mul, add_zero]
   set S := ∑ i, c i • (R (i, k o)).map φ
   have hS : (∑ i, c i • u i o) * evalBivariateAt x y o Q = aevalAeval (x o) (y o) S := by
-    simp only [S, Finset.sum_mul, smul_mul_assoc, hRealization, map_sum, map_smul]
-  have hdeg : S.degree < (G.map φ).natDegree := by
+    simp only [S, Finset.sum_mul, smul_mul_assoc, hEvalEq, map_sum, map_smul]
+  have hDegreeLt : S.degree < (G.map φ).natDegree := by
     refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe _)).2 fun i _ => ?_)
     refine (degree_smul_le _ _).trans_lt ?_
     rw [hR i, ← degree_eq_natDegree hMonic72.ne_zero]
@@ -112,7 +112,7 @@ theorem exists_matrix_ker_eq_relations {ι : Type} [Fintype ι] (u : ι → ∀ 
   have h1 : ∑ i, c i • u i o = 0 ↔ S = 0 := by
     constructor
     · intro h0
-      exact (hG o).eq_zero_of_degree_lt_of_eval_zero hdeg (by rw [← hS, h0, zero_mul])
+      exact (hG o).eq_zero_of_degree_lt_of_eval_zero hDegreeLt (by rw [← hS, h0, zero_mul])
     · intro h0
       have h2 : (∑ i, c i • u i o) * evalBivariateAt x y o Q = 0 := by rw [hS, h0, map_zero]
       exact (mul_eq_zero.1 h2).resolve_right (hPQ o).1
@@ -205,8 +205,8 @@ theorem exists_uniform_bivariate_rep {u v w : ∀ o, K o} (hu : u ∈ rationalFa
     · simp only [m, hp, ite_false]
       exact zero_mem _
   obtain ⟨c, hc⟩ := exists_coeffs_of_fibrewise_span hG m hm hw fun o => by
-    obtain ⟨q, hqBound, hHeightLe2_2, hq⟩ := h o
-    rw [hq, aeval_aeval_eq_sum_of_total_degree _ _ hHeightLe2_2]
+    obtain ⟨q, hqMem, hHeightLe, hq⟩ := h o
+    rw [hq, aeval_aeval_eq_sum_of_total_degree _ _ hHeightLe]
     refine Submodule.sum_mem _ fun p _ => ?_
     by_cases hp : cond p
     · have hmem : (fun p => m p o) p ∈ Submodule.span (F o) (Set.range fun p => m p o) :=
@@ -215,9 +215,9 @@ theorem exists_uniform_bivariate_rep {u v w : ∀ o, K o} (hu : u ∈ rationalFa
       exact Submodule.smul_mem _ _ hmem
     · have h0 : (q.coeff p.2).coeff p.1 = 0 := by
         by_contra hNonzero
-        refine hp ⟨hHeightLe2_2 _ _ hNonzero, ?_⟩
+        refine hp ⟨hHeightLe _ _ hNonzero, ?_⟩
         by_contra hlt
-        exact hNonzero (by rw [coeff_eq_zero_of_degree_lt (hqBound.trans_le (by exact_mod_cast not_lt.1 hlt))]; simp)
+        exact hNonzero (by rw [coeff_eq_zero_of_degree_lt (hqMem.trans_le (by exact_mod_cast not_lt.1 hlt))]; simp)
       simp [h0]
   let g : Fin (D + 1) × Fin (D + 1) → heightControlledRing F H := fun p => if cond p then c p else 0
   refine ⟨∑ p, monomial (p.2 : ℕ) (monomial (p.1 : ℕ) (g p)), ?_, ?_, fun o => ?_⟩
@@ -252,13 +252,13 @@ theorem exists_uniform_bivariate_rep {u v w : ∀ o, K o} (hu : u ∈ rationalFa
 theorem derivation_ratio_mem (d : ∀ o, Derivation (F o) (K o) (K o)) {w : ∀ o, K o}
     (hw : w ∈ rationalFamilyRing F H x y) : (fun o => d o (w o) / d o (x o)) ∈ rationalFamilyRing F H x y := by
   classical
-  have hExpMul : (fun o => d o (x o) / d o (x o)) ∈ rationalFamilyRing F H x y := by
+  have hRatioMem : (fun o => d o (x o) / d o (x o)) ∈ rationalFamilyRing F H x y := by
     have h := finite_selection_mem (F := F) (H := H) (x := x) (y := y) (fun b : Bool => if b then (1 : ∀ o, K o) else 0)
       (fun b => by cases b <;> simp [one_mem, zero_mem]) (fun o => decide (d o (x o) ≠ 0))
     convert h using 1
     funext o
     by_cases h0 : d o (x o) = 0 <;> simp [h0]
-  have hGEvalZero : ∀ o, evalBivariateAt x y o (derivative G) ≠ 0 := fun o h0 => by
+  have hEvalDerivNe : ∀ o, evalBivariateAt x y o (derivative G) ≠ 0 := fun o h0 => by
     have hMonic72 := (hG o).monic
     rw [evalBivariateAt_eq, ← derivative_map] at h0
     have hd := (hG o).eq_zero_of_degree_lt_of_eval_zero (by
@@ -267,20 +267,20 @@ theorem derivation_ratio_mem (d : ∀ o, Derivation (F o) (K o) (K o)) {w : ∀ 
     exact (hG o).nat_degree_pos.ne' (derivative_eq_zero.1 hd)
   have hY : (fun o => d o (y o) / d o (x o)) ∈ rationalFamilyRing F H x y := by
     have hm := mul_mem (neg_mem (div_mem_regularSubalgebra (eval_mem2 (x := x) (y := y) (partialX2 G))
-      (eval_mem2 (x := x) (y := y) (derivative G)))) hExpMul
+      (eval_mem2 (x := x) (y := y) (derivative G)))) hRatioMem
     convert hm using 1
     funext o
     have hc := derivation_aevalAeval (d o) (x o) (y o) (G.map (mapRingHom (heightControlledRing.value2 o)))
     rw [(hG o).aeval_eq_zero, map_zero, partialX_map, derivative_map, ← evalBivariateAt_eq,
       ← evalBivariateAt_eq] at hc
     have h2 : evalBivariateAt x y o (derivative G) * (evalBivariateAt x y o (partialX2 G) / evalBivariateAt x y o (derivative G)) =
-        evalBivariateAt x y o (partialX2 G) := mul_div_cancel₀ _ (hGEvalZero o)
+        evalBivariateAt x y o (partialX2 G) := mul_div_cancel₀ _ (hEvalDerivNe o)
     have hdy : d o (y o) = -(evalBivariateAt x y o (partialX2 G) / evalBivariateAt x y o (derivative G)) * d o (x o) := by
-      apply mul_left_cancel₀ (hGEvalZero o)
+      apply mul_left_cancel₀ (hEvalDerivNe o)
       linear_combination (-1 : K o) * hc + d o (x o) * h2
     simp only [Pi.mul_apply, Pi.neg_apply, hdy]
     ring
-  have hAdd2 : ∀ P Q : (heightControlledRing F H)[X][Y],
+  have hClosedUnder : ∀ P Q : (heightControlledRing F H)[X][Y],
       (fun o => d o (evalBivariateAt x y o P) / d o (x o)) ∈ rationalFamilyRing F H x y →
       (fun o => d o (evalBivariateAt x y o Q) / d o (x o)) ∈ rationalFamilyRing F H x y →
       (fun o => d o (evalBivariateAt x y o (P + Q)) / d o (x o)) ∈ rationalFamilyRing F H x y := fun P Q hP hQ => by
@@ -302,15 +302,15 @@ theorem derivation_ratio_mem (d : ∀ o, Derivation (F o) (K o) (K o)) {w : ∀ 
       convert zero_mem (rationalFamilyRing F H x y) using 1
       funext o
       simp
-    | add p q hp hq => rw [C_add]; exact hAdd2 _ _ hp hq
+    | add p q hp hq => rw [C_add]; exact hClosedUnder _ _ hp hq
     | monomial n c h =>
       rw [pow_succ, ← mul_assoc, C_mul]
-      exact hmul _ _ h (by simpa only [evalBivariateAt_inner_X] using hExpMul)
+      exact hmul _ _ h (by simpa only [evalBivariateAt_inner_X] using hRatioMem)
   have key : ∀ P : (heightControlledRing F H)[X][Y],
       (fun o => d o (evalBivariateAt x y o P) / d o (x o)) ∈ rationalFamilyRing F H x y := fun P => by
     induction P using Polynomial.induction_on with
     | C a => exact hC a
-    | add p q hp hq => exact hAdd2 _ _ hp hq
+    | add p q hp hq => exact hClosedUnder _ _ hp hq
     | monomial n a h =>
       rw [pow_succ, ← mul_assoc]
       exact hmul _ _ h (by simpa only [evalBivariateAt_outer_X] using hY)

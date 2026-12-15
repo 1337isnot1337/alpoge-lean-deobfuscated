@@ -64,26 +64,26 @@ private theorem iterate_double_growth_add_le_jump {G : ℕ → ℕ} (hG : Good G
   exact (hG.iterate_growth_le_tower le_rfl (Nat.add_le_add_right (double_growth_iterate_monotone hG g hi) d)).trans hrec
 
 theorem depthIndex : RecursiveStepOfRegularDescent := by
-  intro hGrowthAux3 G G' hIndexJ next step g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v c htan hApprox hNoPair hThetaProductNeZero hc
-  have hG := hIndexJ.1
-  have hJ' : ∀ b, jump2 G b ≤ G' b := fun b => by simpa using hIndexJ.2 b
+  intro hGrowthAux G G' hGGrowth next step g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v c htan hApprox hNoPair hThetaProductNeZero hc
+  have hG := hGGrowth.1
+  have hJ' : ∀ b, jump2 G b ≤ G' b := fun b => by simpa using hGGrowth.2 b
   obtain ⟨d, rfl⟩ : ∃ d, g' = g + d := ⟨g' - g, by omega⟩
   have hr0 : 0 ≤ r := by
     by_contra hneg
     have := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (g + d) : (0 : ℝ) ≤ _) (le_of_lt (not_le.mp hneg))
     linarith
-  have hHeight : ∀ y : F, 0 ≤ ht y := fun y => by unfold ht; positivity
-  have hAtomCount2 : ∀ i ≤ g + 1, G^[99] (doubleGrowthIterate G g i) ≤ G' g := fun i hi => (iterate_double_growth_le_jump hG hi).trans (hJ' g)
-  have hPhiAux2 : ∀ i ≤ g + 1, G (doubleGrowthIterate G g i + d) ≤ G' (g + d) := fun i hi =>
+  have hHtNonneg : ∀ y : F, 0 ≤ ht y := fun y => by unfold ht; positivity
+  have hIterLe : ∀ i ≤ g + 1, G^[99] (doubleGrowthIterate G g i) ≤ G' g := fun i hi => (iterate_double_growth_le_jump hG hi).trans (hJ' g)
+  have hShiftLe : ∀ i ≤ g + 1, G (doubleGrowthIterate G g i + d) ≤ G' (g + d) := fun i hi =>
     (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl).trans ((iterate_double_growth_add_le_jump hG d hi).trans (hJ' _))
   have hgd : g + d ≤ G' (g + d) :=
     (hG.lowerTail (g + d)).le.trans ((hG.le_jump _).trans (hJ' _))
-  have fiberSumTensor : ∀ j, ht (c j) ≤ r * ∑ l, ht (x l) := fun j => by
+  have hHtBound : ∀ j, ht (c j) ≤ r * ∑ l, ht (x l) := fun j => by
     have hN : ((g + d : ℕ) : ℝ) ≤ (G' (g + d) : ℝ) := by exact_mod_cast hgd
     calc ht (c j) = 1 * ht (c j) := (one_mul _).symm
-      _ ≤ ((g + d : ℕ) * r) * ht (c j) := mul_le_mul_of_nonneg_right hr (hHeight _)
+      _ ≤ ((g + d : ℕ) * r) * ht (c j) := mul_le_mul_of_nonneg_right hr (hHtNonneg _)
       _ ≤ (G' (g + d) * r) * ht (c j) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hN hr0) (hHeight _)
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hN hr0) (hHtNonneg _)
       _ = r * (G' (g + d) * ht (c j)) := by ring
       _ ≤ r * ∑ l, ht (x l) := mul_le_mul_of_nonneg_left (hc j) hr0
   suffices key : ∀ m i (S₁ : SumProductState σ) (c₁ : S₁.γ → F), S₁.U.card = m → S₁.U.card + i ≤ g →
@@ -94,57 +94,57 @@ theorem depthIndex : RecursiveStepOfRegularDescent := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-  intro i S₁ c₁ hm hi hS₁ hStepHyp2 hT₁ hc₁
+  intro i S₁ c₁ hm hi hS₁ hSOneSpec hT₁ hc₁
   have hgi : g ≤ doubleGrowthIterate G g i := double_growth_iterate_monotone hG g (Nat.zero_le i)
   have hi1 : i + 1 ≤ g + 1 := by omega
   have hnext : doubleGrowthIterate G g (i + 1) = G (G (doubleGrowthIterate G g i)) := by
     simp only [doubleGrowthIterate, Function.iterate_succ_apply']
     rfl
-  have hIterLe12 : doubleGrowthIterate G g (i + 1) ≤ G' g :=
-    (hG.le_growth_iterate 99 _).trans (hAtomCount2 _ hi1)
-  have hIntegrable : G (doubleGrowthIterate G g i) ≤ G' g :=
-    (hG.lowerTail (G (doubleGrowthIterate G g i))).le.trans (hnext ▸ hIterLe12)
+  have hNextLe : doubleGrowthIterate G g (i + 1) ≤ G' g :=
+    (hG.le_growth_iterate 99 _).trans (hIterLe _ hi1)
+  have hGLeGPrime : G (doubleGrowthIterate G g i) ≤ G' g :=
+    (hG.lowerTail (G (doubleGrowthIterate G g i))).le.trans (hnext ▸ hNextLe)
   have hσ : Fintype.card σ ≤ G (doubleGrowthIterate G g i) := by
     have := Fintype.card_sum (α := σ) (β := ν)
     have := (hG.lowerTail (doubleGrowthIterate G g i)).le
     omega
   have hDefaultLe : parameterBound4 (G (doubleGrowthIterate G g i + d)) F ≤ parameterBound4 (G' (g + d)) F :=
-    ((hGrowthAux3 F).2.1 _ _ (hPhiAux2 i (by omega)))
-  have hThetaLeM : ((G (doubleGrowthIterate G g i + d) : ℕ) : ℝ) ≤ (G' (g + d) : ℝ) := by exact_mod_cast hPhiAux2 i (by omega)
-  have hStep17 := step (doubleGrowthIterate G g i) σ ν ρ S₁ (hcard.trans hgi) (fun k => bounded_mono230 hgi (hρ k)) hS₁ F
+    ((hGrowthAux F).2.1 _ _ (hShiftLe i (by omega)))
+  have hCastLe : ((G (doubleGrowthIterate G g i + d) : ℕ) : ℝ) ≤ (G' (g + d) : ℝ) := by exact_mod_cast hShiftLe i (by omega)
+  have hStep := step (doubleGrowthIterate G g i) σ ν ρ S₁ (hcard.trans hgi) (fun k => bounded_mono230 hgi (hρ k)) hS₁ F
     (doubleGrowthIterate G g i + d) r (by omega)
     (hr.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.add_le_add_right hgi d) hr0))
-    x v c₁ htan hStepHyp2 (is_exceptional_point_mono4 hgi hNoPair) (hDefaultLe.trans hThetaProductNeZero)
+    x v c₁ htan hSOneSpec (is_exceptional_point_mono4 hgi hNoPair) (hDefaultLe.trans hThetaProductNeZero)
     (fun j => by
-      obtain ⟨j₀, hjZero⟩ := hc₁ j
-      rw [hjZero]
-      exact (mul_le_mul_of_nonneg_right hThetaLeM (hHeight _)).trans (hc j₀))
-  have hUpper : ∀ (S' : SumProductState σ) (c' : S'.γ → F), (∀ j', ∃ j, c' j' = c₁ j) →
+      obtain ⟨j₀, hjEq11⟩ := hc₁ j
+      rw [hjEq11]
+      exact (mul_le_mul_of_nonneg_right hCastLe (hHtNonneg _)).trans (hc j₀))
+  have hSubset : ∀ (S' : SumProductState σ) (c' : S'.γ → F), (∀ j', ∃ j, c' j' = c₁ j) →
       ∀ j, ht (c' j) ≤ r * ∑ l, ht (x l) := fun S' c' hc' j => by
     obtain ⟨j₁, hj₁⟩ := hc' j
-    obtain ⟨j₀, hjZero⟩ := hc₁ j₁
-    rw [hj₁, hjZero]
-    exact fiberSumTensor j₀
+    obtain ⟨j₀, hjEq11⟩ := hc₁ j₁
+    rw [hj₁, hjEq11]
+    exact hHtBound j₀
   have hsize' : ∀ (S' : SumProductState σ), S'.Size2 (G (G (doubleGrowthIterate G g i))) → S'.Size2 (G' g) := fun S' h =>
-    sum_product_state_size_mono2 (hnext ▸ hIterLe12) h
-  rcases hStep17 with hE | hE | hR
-  · exact Or.inl (exceptional_mono hIntegrable hE)
-  · obtain ⟨S', c', hS', hCoordRelation4, hc', hT'⟩ := (next (G (doubleGrowthIterate G g i)) σ F S₁ c₁ (x ∘ .inl) hσ
-      (sum_product_state_size_mono2 (hG.lowerTail _).le hS₁) hStepHyp2).1 hE
-    rcases hT' with hlt | ⟨hTEq, hStrictUpper⟩
-    · exact Or.inr ⟨S', c', hsize' S' hS', hCoordRelation4, hUpper S' c' hc', lt_of_lt_of_le hlt hT₁⟩
-    · refine ih S'.U.card (hm ▸ hStrictUpper) (i + 1) S' c' rfl (by omega) (hnext ▸ hS') hCoordRelation4 (hTEq ▸ hT₁) ?_
+    sum_product_state_size_mono2 (hnext ▸ hNextLe) h
+  rcases hStep with hE | hE | hR
+  · exact Or.inl (exceptional_mono hGLeGPrime hE)
+  · obtain ⟨S', c', hS', hBounded42, hc', hT'⟩ := (next (G (doubleGrowthIterate G g i)) σ F S₁ c₁ (x ∘ .inl) hσ
+      (sum_product_state_size_mono2 (hG.lowerTail _).le hS₁) hSOneSpec).1 hE
+    rcases hT' with hlt | ⟨hEq114, hCardEq23⟩
+    · exact Or.inr ⟨S', c', hsize' S' hS', hBounded42, hSubset S' c' hc', lt_of_lt_of_le hlt hT₁⟩
+    · refine ih S'.U.card (hm ▸ hCardEq23) (i + 1) S' c' rfl (by omega) (hnext ▸ hS') hBounded42 (hEq114 ▸ hT₁) ?_
       intro j'
       obtain ⟨j₁, hj₁⟩ := hc' j'
-      obtain ⟨j₀, hjZero⟩ := hc₁ j₁
-      exact ⟨j₀, hj₁.trans hjZero⟩
-  · obtain ⟨S', c', hS', hCoordRelation4, hc', hlt⟩ := (next (G (doubleGrowthIterate G g i)) σ F S₁ c₁ (x ∘ .inl) hσ
-      (sum_product_state_size_mono2 (hG.lowerTail _).le hS₁) hStepHyp2).2 (r * ∑ l, ht (x l)) hR
-    refine Or.inr ⟨S', c', hsize' S' hS', hCoordRelation4, fun j' => ?_, lt_of_lt_of_le hlt hT₁⟩
+      obtain ⟨j₀, hjEq11⟩ := hc₁ j₁
+      exact ⟨j₀, hj₁.trans hjEq11⟩
+  · obtain ⟨S', c', hS', hBounded42, hc', hlt⟩ := (next (G (doubleGrowthIterate G g i)) σ F S₁ c₁ (x ∘ .inl) hσ
+      (sum_product_state_size_mono2 (hG.lowerTail _).le hS₁) hSOneSpec).2 (r * ∑ l, ht (x l)) hR
+    refine Or.inr ⟨S', c', hsize' S' hS', hBounded42, fun j' => ?_, lt_of_lt_of_le hlt hT₁⟩
     rcases hc' j' with ⟨j₁, hj₁⟩ | h
-    · obtain ⟨j₀, hjZero⟩ := hc₁ j₁
-      rw [hj₁, hjZero]
-      exact fiberSumTensor j₀
+    · obtain ⟨j₀, hjEq11⟩ := hc₁ j₁
+      rw [hj₁, hjEq11]
+      exact hHtBound j₀
     · exact h
 
 end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

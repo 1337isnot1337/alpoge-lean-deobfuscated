@@ -86,19 +86,19 @@ private theorem exists_adjugate_symmetry :
   · simp [adjugate_smul]
 
 open Classical in
-private noncomputable def matrixTransporters (liftMap ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) :
+private noncomputable def matrixTransporters (baseMatrix4 ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     Finset (Equiv.Perm (Matrix (Fin 2) (Fin 2) (ZMod p))) :=
-  Finset.univ.filter fun κ => MatrixSymmetry κ ∧ κ ψ = liftMap
+  Finset.univ.filter fun κ => MatrixSymmetry κ ∧ κ ψ = baseMatrix4
 
-private theorem mem_matrix_transporters_iff {liftMap ψ : Matrix (Fin 2) (Fin 2) (ZMod p)}
+private theorem mem_matrix_transporters_iff {baseMatrix4 ψ : Matrix (Fin 2) (Fin 2) (ZMod p)}
     {κ : Equiv.Perm (Matrix (Fin 2) (Fin 2) (ZMod p))} :
-    κ ∈ matrixTransporters liftMap ψ ↔ MatrixSymmetry κ ∧ κ ψ = liftMap := by
+    κ ∈ matrixTransporters baseMatrix4 ψ ↔ MatrixSymmetry κ ∧ κ ψ = baseMatrix4 := by
   simp [matrixTransporters]
 
 private theorem sum_transporters_comp {R : Type*} [AddCommMonoid R]
     {σ : Equiv.Perm (Matrix (Fin 2) (Fin 2) (ZMod p))} (hσ : MatrixSymmetry σ)
-    (liftMap ψ X : Matrix (Fin 2) (Fin 2) (ZMod p)) (f : Matrix (Fin 2) (Fin 2) (ZMod p) → R) :
-    ∑ κ ∈ matrixTransporters liftMap (σ ψ), f (κ (σ X)) = ∑ κ ∈ matrixTransporters liftMap ψ, f (κ X) := by
+    (baseMatrix4 ψ X : Matrix (Fin 2) (Fin 2) (ZMod p)) (f : Matrix (Fin 2) (Fin 2) (ZMod p) → R) :
+    ∑ κ ∈ matrixTransporters baseMatrix4 (σ ψ), f (κ (σ X)) = ∑ κ ∈ matrixTransporters baseMatrix4 ψ, f (κ X) := by
   refine Finset.sum_nbij' (fun κ => σ.trans κ) (fun κ => σ.symm.trans κ) (fun κ hκ => ?_)
     (fun κ hκ => ?_) (fun κ _ => ?_) (fun κ _ => ?_) (fun κ _ => rfl)
   · rw [mem_matrix_transporters_iff] at hκ ⊢
@@ -110,18 +110,18 @@ private theorem sum_transporters_comp {R : Type*} [AddCommMonoid R]
   · ext1 X
     simp
 
-private theorem card_transporters_eq_card_stabilizer {liftMap ψ : Matrix (Fin 2) (Fin 2) (ZMod p)} (h₀ : liftMap.det ≠ 0)
-    (h : ψ.det = liftMap.det) : (matrixTransporters liftMap ψ).card = (matrixTransporters liftMap liftMap).card := by
-  have hu : IsUnit liftMap.det := isUnit_iff_ne_zero.2 h₀
-  obtain ⟨σ, hσ, hSigmaX2⟩ := exists_mul_left_right_symmetry (a := ψ * liftMap⁻¹) (b := 1) (by
+private theorem card_transporters_eq_card_stabilizer {baseMatrix4 ψ : Matrix (Fin 2) (Fin 2) (ZMod p)} (h₀ : baseMatrix4.det ≠ 0)
+    (h : ψ.det = baseMatrix4.det) : (matrixTransporters baseMatrix4 ψ).card = (matrixTransporters baseMatrix4 baseMatrix4).card := by
+  have hu : IsUnit baseMatrix4.det := isUnit_iff_ne_zero.2 h₀
+  obtain ⟨σ, hσ, hSigmaSpec⟩ := exists_mul_left_right_symmetry (a := ψ * baseMatrix4⁻¹) (b := 1) (by
     rw [det_one, mul_one, det_mul, h, ← det_mul, mul_nonsing_inv _ hu, det_one])
-  have e : σ liftMap = ψ := by rw [hSigmaX2, mul_one, nonsing_inv_mul_cancel_right _ _ hu]
-  have := sum_transporters_comp hσ liftMap liftMap 0 fun _ => (1 : ℕ)
+  have e : σ baseMatrix4 = ψ := by rw [hSigmaSpec, mul_one, nonsing_inv_mul_cancel_right _ _ hu]
+  have := sum_transporters_comp hσ baseMatrix4 baseMatrix4 0 fun _ => (1 : ℕ)
   rw [e] at this
   simpa using this
 
-private theorem card_stabilizer_pos (liftMap : Matrix (Fin 2) (Fin 2) (ZMod p)) :
-    0 < (matrixTransporters liftMap liftMap).card :=
+private theorem card_stabilizer_pos (baseMatrix4 : Matrix (Fin 2) (Fin 2) (ZMod p)) :
+    0 < (matrixTransporters baseMatrix4 baseMatrix4).card :=
   Finset.card_pos.2 ⟨Equiv.refl _, mem_matrix_transporters_iff.2
     ⟨⟨fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩, rfl⟩⟩
 
@@ -145,10 +145,10 @@ private theorem HasMatrixLaurentExpansion.reduce_pole_order {F : Matrix (Fin 2) 
     {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (h : HasMatrixLaurentExpansion F A c)
     (hM : ∀ (m : ℤ) X, m < -(M : ℤ) → c m X = 0) : HasMatrixLaurentExpansion F M c := by
   intro X
-  obtain ⟨⟨hd, hs⟩, hLow4, hcong⟩ := h X
+  obtain ⟨⟨hd, hs⟩, hMBound, hcong⟩ := h X
   refine ⟨⟨hd, fun τ => ?_⟩, fun m => hM m X, hcong⟩
   have hq : Function.Periodic.qParam (p : ℝ) τ ≠ 0 := Complex.exp_ne_zero _
-  have h1 := (hasSum_shift_iff (a := fun m => c m X) hq M hLow4).2 (hs τ)
+  have h1 := (hasSum_shift_iff (a := fun m => c m X) hq M hMBound).2 (hs τ)
   rw [Nat.add_comm] at h1
   exact (hasSum_shift_iff (a := fun m => c m X) hq A fun m => hM m X).1 h1
 
@@ -185,9 +185,9 @@ private theorem period_weights_eq_filtered_sum (ψ X : Matrix (Fin 2) (Fin 2) (Z
     have e2 : optDegree (3 * k + 2) = k + 1 := by unfold optDegree; omega
     have m0 : 3 * k % 3 = 0 := by omega
     have m1 : (3 * k + 1) % 3 = 1 := by omega
-    have rho_inv_mul_rho : (3 * k + 2) % 3 = 2 := by omega
+    have hModThree : (3 * k + 2) % 3 = 2 := by omega
     rw [Finset.sum_insert (by simp), Finset.sum_pair (by simp)]
-    simp only [SlotMatrixCondition, optExponentialWeight, periodExponentialWeights, e0, e1, e2, m0, m1, rho_inv_mul_rho, hX]
+    simp only [SlotMatrixCondition, optExponentialWeight, periodExponentialWeights, e0, e1, e2, m0, m1, hModThree, hX]
     by_cases h0 : X = 0
     · subst h0
       have : ∃ k : ZMod p, (0 : Matrix (Fin 2) (Fin 2) (ZMod p)) = k • ψ := ⟨0, by simp⟩
@@ -236,24 +236,24 @@ theorem exists_family_of_principal_part {t : ZMod p} (ht : t ≠ 0)
     (hP : HasMatrixPrincipalPart F (primePowerPart (diagonalWithDet t) (3 * M₀) w')) :
     ∃ N₀ c F', IsAdmissibleData t N₀ M₀ c F' := by
   obtain ⟨⟨-, hS⟩, A, d, c, hd, hc, hq⟩ := hF
-  obtain ⟨A', c', hc', hGenCond⟩ := hP
+  obtain ⟨A', c', hc', hAP⟩ := hP
   obtain rfl := hc.coeffs_unique hc'
   choose z hz using hq
-  have hNeZero2 : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-  have hInput5 : ∀ m X, (z m X : ℂ) = d * c m X := fun m X => by rw [hz]; field_simp
-  have hEvalAux : ∀ (m : ℕ) X, (z (-(m : ℤ)) X : ℚ) = d * primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, X) :=
+  have hdNeZero : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hzEq : ∀ m X, (z m X : ℂ) = d * c m X := fun m X => by rw [hz]; field_simp
+  have hzNeg : ∀ (m : ℕ) X, (z (-(m : ℤ)) X : ℚ) = d * primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, X) :=
     fun m X => by
-      have := hInput5 (-(m : ℤ)) X
-      rw [hGenCond] at this
+      have := hzEq (-(m : ℤ)) X
+      rw [hAP] at this
       exact_mod_cast this
-  have hZero : ∀ m X, c m X = 0 → z m X = 0 := fun m X h => by
-    have := hInput5 m X
+  have hcZeroImp : ∀ m X, c m X = 0 → z m X = 0 := fun m X h => by
+    have := hzEq m X
     rw [h, mul_zero] at this
     exact_mod_cast this
   have hcM : HasMatrixLaurentExpansion F M₀ c := hc.reduce_pole_order fun m X hm => by
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, m = -(n : ℤ) := ⟨(-m).toNat, by omega⟩
-    rw [hGenCond, prime_power_part_eq_zero_of_gt _ _ _ (by omega), Rat.cast_zero]
-  have hDetAux4 : (diagonalWithDet t).det = t := by simp [diagonalWithDet, det_fin_two]
+    rw [hAP, prime_power_part_eq_zero_of_gt _ _ _ (by omega), Rat.cast_zero]
+  have hDetEq : (diagonalWithDet t).det = t := by simp [diagonalWithDet, det_fin_two]
   have hinv : ∀ {σ : Equiv.Perm (Matrix (Fin 2) (Fin 2) (ZMod p))}, MatrixSymmetry σ → ∀ ψ m X,
       (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) (σ ψ), z m (κ (σ X)) =
         (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) ψ, z m (κ X) := fun hσ ψ m X => by
@@ -262,7 +262,7 @@ theorem exists_family_of_principal_part {t : ZMod p} (ht : t ≠ 0)
     fun ψ m X => (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) ψ, z m (κ X),
     fun ψ X τ => 2 * p * d * ∑ κ ∈ matrixTransporters (diagonalWithDet t) ψ, F (κ X) τ,
     Nat.mul_pos (Nat.mul_pos (by omega) hd) (card_stabilizer_pos _), hM, fun ψ hψ => ?_⟩
-  rw [← card_transporters_eq_card_stabilizer (ψ := ψ) (by rwa [hDetAux4]) (by rw [hDetAux4, hψ])]
+  rw [← card_transporters_eq_card_stabilizer (ψ := ψ) (by rwa [hDetEq]) (by rw [hDetEq, hψ])]
   refine ⟨fun X => ⟨?_, fun τ => ?_⟩, fun X τ => ?_, fun m X => dvd_mul_right _ _,
     fun m X hm => ?_, fun m X hm => ?_, fun X hX => ?_, fun m X hm hmM hX => ?_,
     fun g h m X => ?_, fun m X => ?_, fun u m X => ?_⟩
@@ -276,7 +276,7 @@ theorem exists_family_of_principal_part {t : ZMod p} (ht : t ≠ 0)
     convert this using 1
     · funext n
       push_cast
-      simp only [hInput5, ← Finset.mul_sum, ← Finset.sum_mul]
+      simp only [hzEq, ← Finset.mul_sum, ← Finset.sum_mul]
       ring
     · rw [← Finset.mul_sum]
       ring
@@ -289,15 +289,15 @@ theorem exists_family_of_principal_part {t : ZMod p} (ht : t ≠ 0)
     refine Finset.sum_congr rfl fun Y _ => Finset.sum_congr rfl fun κ _ => ?_
     ring
   · beta_reduce
-    rw [Finset.sum_eq_zero fun κ _ => hZero _ _ ((hcM (κ X)).2.1 m hm), mul_zero]
+    rw [Finset.sum_eq_zero fun κ _ => hcZeroImp _ _ ((hcM (κ X)).2.1 m hm), mul_zero]
   · beta_reduce
-    rw [Finset.sum_eq_zero fun κ hκ => hZero _ _
+    rw [Finset.sum_eq_zero fun κ hκ => hcZeroImp _ _
       ((hcM (κ X)).2.2 m (by rwa [(mem_matrix_transporters_iff.1 hκ).1.det])), mul_zero]
   · have e : ∀ κ ∈ matrixTransporters (diagonalWithDet t) ψ, z 0 (κ X) =
         d * ((if traceAdjugatePairing X ψ = 0 then 1 else 0) + (if X = 0 then 1 else 0)) := fun κ hκ => by
-      obtain ⟨hκ, hKappaSpec8⟩ := mem_matrix_transporters_iff.1 hκ
-      have := hEvalAux 0 (κ X)
-      rw [prime_power_part_zero_of_det_zero _ _ _ (by rwa [hκ.det]), ← hKappaSpec8, hκ.pair] at this
+      obtain ⟨hκ, hTransport19⟩ := mem_matrix_transporters_iff.1 hκ
+      have := hzNeg 0 (κ X)
+      rw [prime_power_part_zero_of_det_zero _ _ _ (by rwa [hκ.det]), ← hTransport19, hκ.pair] at this
       simp only [hκ.apply_eq_zero_iff] at this
       apply Int.cast_injective (α := ℚ)
       simpa using this
@@ -307,19 +307,19 @@ theorem exists_family_of_principal_part {t : ZMod p} (ht : t ≠ 0)
     ring
   · have e : ∀ κ ∈ matrixTransporters (diagonalWithDet t) ψ, d * (periodExponentialWeights ψ X m / 2) ≤ (z (-(m : ℤ)) (κ X) : ℝ) ∧
         (z (-(m : ℤ)) (κ X) : ℝ) ≤ d * (2 * periodExponentialWeights ψ X m) := fun κ hκ => by
-      obtain ⟨hκ, hKappaSpec8⟩ := mem_matrix_transporters_iff.1 hκ
+      obtain ⟨hκ, hTransport19⟩ := mem_matrix_transporters_iff.1 hκ
       have h1 : (z (-(m : ℤ)) (κ X) : ℝ) = d * (primePowerPart (diagonalWithDet t) (3 * M₀) w' (m, κ X) : ℝ) := by
-        exact_mod_cast congrArg (Rat.cast : ℚ → ℝ) (hEvalAux m (κ X))
+        exact_mod_cast congrArg (Rat.cast : ℚ → ℝ) (hzNeg m (κ X))
       have h2 := prime_power_part_weight_bounds (ψ := diagonalWithDet t) (X := κ X) hw' hm hmM (by rwa [hκ.det])
-      rw [← hκ.period_exponential_weights_invariant, hKappaSpec8, h1]
+      rw [← hκ.period_exponential_weights_invariant, hTransport19, h1]
       exact ⟨by gcongr; exact h2.1, by gcongr; exact h2.2⟩
     have l1 := Finset.card_nsmul_le_sum _ _ _ fun κ hκ => (e κ hκ).1
-    have routing_lower_bound := Finset.sum_le_card_nsmul _ _ _ fun κ hκ => (e κ hκ).2
-    rw [nsmul_eq_mul] at l1 routing_lower_bound
+    have hSumLe := Finset.sum_le_card_nsmul _ _ _ fun κ hκ => (e κ hκ).2
+    rw [nsmul_eq_mul] at l1 hSumLe
     have hp0 : (0 : ℝ) ≤ 2 * p := by positivity
     push_cast
     exact ⟨by linarith [mul_le_mul_of_nonneg_left l1 hp0],
-      by linarith [mul_le_mul_of_nonneg_left routing_lower_bound hp0]⟩
+      by linarith [mul_le_mul_of_nonneg_left hSumLe hp0]⟩
   · obtain ⟨σ, hσ, e⟩ := exists_mul_left_right_symmetry (a := g.1) (b := h.1) (by simp)
     simpa only [e] using hinv hσ ψ m X
   · obtain ⟨σ, hσ, e⟩ := exists_adjugate_symmetry (p := p)

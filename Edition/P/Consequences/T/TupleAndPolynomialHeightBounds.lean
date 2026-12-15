@@ -31,32 +31,32 @@ theorem log_two_le_decimal_bound : Real.log 2 ≤ 0.6932 := by
   linarith
 
 theorem height_constant_le_pow {g c : ℕ} (hg : 2 ≤ g) (hc : c ≤ g) {H Hc : ℝ} (hH : 0 ≤ H)
-    (hHEstimate : 0 ≤ Hc) (hX : Hc ≤ 2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * Real.log (g + 1)) :
+    (hHcNonneg : 0 ≤ Hc) (hX : Hc ≤ 2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * Real.log (g + 1)) :
     ((c : ℝ) + 1) * (((g : ℝ) + 1) * (Hc + ((c : ℝ) + 1) * H) +
       2 * ((c : ℝ) + 2) * Real.log (((c + 2) * g + 2 : ℕ))) ≤ ((g : ℝ) + 2) ^ (g + 2) * (1 + H) := by
   have hcg : (c : ℝ) ≤ g := by exact_mod_cast hc
   have hg2 : (2 : ℝ) ≤ g := by exact_mod_cast hg
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   set L := Real.log ((g : ℝ) + 1) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg (by linarith)
-  have hlog : Real.log (((c + 2) * g + 2 : ℕ)) ≤ Real.log 2 + 2 * L := by
+  have hLNonneg : 0 ≤ L := Real.log_nonneg (by linarith)
+  have hLogLe : Real.log (((c + 2) * g + 2 : ℕ)) ≤ Real.log 2 + 2 * L := by
     rw [hL, ← Real.log_rpow (by linarith), ← Real.log_mul (by norm_num) (by positivity)]
     apply Real.log_le_log (by positivity)
     push_cast
     rw [show ((g : ℝ) + 1) ^ (2 : ℝ) = ((g : ℝ) + 1) ^ (2 : ℕ) by norm_cast]
     nlinarith
-  have hLogTwo3 := log_two_le_decimal_bound
+  have hLogTwoLe14 := log_two_le_decimal_bound
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  have hLogCard : 0 ≤ Real.log (((c + 2) * g + 2 : ℕ)) := Real.log_natCast_nonneg _
-  have pathRayCut : ((c : ℝ) + 1) * (((g : ℝ) + 1) * (Hc + ((c : ℝ) + 1) * H) +
+  have hLogNonneg : 0 ≤ Real.log (((c + 2) * g + 2 : ℕ)) := Real.log_natCast_nonneg _
+  have hProdBound : ((c : ℝ) + 1) * (((g : ℝ) + 1) * (Hc + ((c : ℝ) + 1) * H) +
       2 * ((c : ℝ) + 2) * Real.log (((c + 2) * g + 2 : ℕ))) ≤
       ((g : ℝ) + 1) * (((g : ℝ) + 1) * (2 * g ^ 3 * H + (2 * g ^ 2 + g + 2) * L + ((g : ℝ) + 1) * H) +
         2 * ((g : ℝ) + 2) * (Real.log 2 + 2 * L)) := by
     gcongr
-  refine pathRayCut.trans ?_
+  refine hProdBound.trans ?_
   rcases Nat.lt_or_ge g 3 with h3 | h3
   · obtain rfl : g = 2 := by omega
-    have hCubeLower : L ≤ 2 * 0.6932 := by
+    have hLLe13 : L ≤ 2 * 0.6932 := by
       rw [hL]
       calc Real.log ((2 : ℕ) + 1 : ℝ) ≤ Real.log 4 := Real.log_le_log (by norm_num) (by norm_num)
         _ = 2 * Real.log 2 := by
@@ -64,20 +64,20 @@ theorem height_constant_le_pow {g c : ℕ} (hg : 2 ≤ g) (hc : c ≤ g) {H Hc :
         _ ≤ 2 * 0.6932 := by linarith
     norm_num
     nlinarith
-  · have hLocalBound : L ≤ g := by
+  · have hLLe : L ≤ g := by
       have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < g + 1 by linarith)
       linarith
     rcases Nat.lt_or_ge g 4 with h4 | h4
     · obtain rfl : g = 3 := by omega
-      have hCubeLower : L ≤ 2 * 0.6932 := by
+      have hLLe13 : L ≤ 2 * 0.6932 := by
         rw [hL]
         calc Real.log ((3 : ℕ) + 1 : ℝ) = 2 * Real.log 2 := by
               rw [show ((3 : ℕ) + 1 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
           _ ≤ 2 * 0.6932 := by linarith
       norm_num
       nlinarith
-    · have hIterBound2 : (4 : ℝ) ≤ g := by exact_mod_cast h4
-      have hPowBound8 : ((g : ℝ) + 2) ^ 6  ≤ ((g : ℝ) + 2) ^ (g + 2) :=
+    · have hFourLeG : (4 : ℝ) ≤ g := by exact_mod_cast h4
+      have hPowSixLe : ((g : ℝ) + 2) ^ 6  ≤ ((g : ℝ) + 2) ^ (g + 2) :=
         pow_le_pow_right₀ (by linarith) (by omega)
       have hA : ((g : ℝ) + 1) ^ 2 *     (2 * g ^ 3 + g + 1) ≤ ((g : ℝ) + 2) ^ 6 := by
         nlinarith [pow_pos (show (0     : ℝ) < g by linarith) 5, pow_pos (show (0 : ℝ) < g by linarith) 4,
@@ -116,11 +116,11 @@ theorem log_height_le_sum_log_height_one2 {ι : Type} [Fintype ι] (w : ι → F
     intro i h
     have := congrFun h 1
     simp at this
-  have hEvalEq4 : Height.logHeight (fun I : ι → Fin 2 => ∏ i, ![w i, 1] (I i)) =
+  have hLogHeightEq : Height.logHeight (fun I : ι → Fin 2 => ∏ i, ![w i, 1] (I i)) =
       ∑ i, Height.logHeight₁ (w i) := by
     rw [Height.logHeight_fun_prod_eq (x := fun i => ![w i, 1]) hx]
     simp [Height.logHeight₁_eq_logHeight]
-  rw [← hEvalEq4]
+  rw [← hLogHeightEq]
   have h : w = (fun I : ι → Fin 2 => ∏ i, ![w i, 1] (I i)) ∘
       (fun j : ι => fun k : ι => if k = j then 0 else 1) := by
     funext j
@@ -176,13 +176,13 @@ theorem tupleHeight_bilinear_le {ι ι' κ : Type} [Fintype ι] [Fintype ι'] [F
     intro h
     have := congrFun h none
     simp at this
-  have hWitness : (fun o : Option ι' => o.elim 1 v) ≠ 0 := by
+  have hVecNe : (fun o : Option ι' => o.elim 1 v) ≠ 0 := by
     intro h
     have := congrFun h none
     simp at this
-  have hTLeH : Height.logHeight T = Height.logHeight (fun o : Option ι => o.elim 1 u) +
+  have hLogHeightEq7 : Height.logHeight T = Height.logHeight (fun o : Option ι => o.elim 1 u) +
       Height.logHeight (fun o : Option ι' => o.elim 1 v) :=
-    Height.logHeight_fun_mul_eq hu hWitness
+    Height.logHeight_fun_mul_eq hu hVecNe
   have hLinearCoeff2 : (fun j => ∑ p, A' (j, p) * T p) = fun o : Option κ => o.elim 1 z := by
     funext j
     cases j with
@@ -194,7 +194,7 @@ theorem tupleHeight_bilinear_le {ι ι' κ : Type} [Fintype ι] [Fintype ι'] [F
         simp [hp]
       · simp
     | some k => simp [hA', hT, hz k]
-  have hAH : Height.logHeight A' ≤ 0 := by
+  have hLogHeightNonpos : Height.logHeight A' ≤ 0 := by
     refine (log_height_le_sum_log_height_one2 A').trans (le_of_eq ?_)
     refine Finset.sum_eq_zero fun q _ => ?_
     rcases q with ⟨_ | k, p⟩
@@ -203,7 +203,7 @@ theorem tupleHeight_bilinear_le {ι ι' κ : Type} [Fintype ι] [Fintype ι'] [F
     · simp only [hA', Option.elim_some]
       rcases hA k p with h | h | h <;> simp [h]
   have h := Height.logHeight_linearMap_apply_le A' T
-  rw [hLinearCoeff2, hTLeH] at h
+  rw [hLinearCoeff2, hLogHeightEq7] at h
   have hcard : (Nat.card (Option ι × Option ι') : ℝ) =
       (((Fintype.card ι + 1) * (Fintype.card ι' + 1) : ℕ) : ℝ) := by
     simp [Nat.card_eq_fintype_card, Fintype.card_option]
@@ -222,7 +222,7 @@ theorem ht_det_le_sum_ht_add_card_mul_log {ι : Type} [Fintype ι] [DecidableEq 
     intro i h
     have := congrFun h none
     simp [hx] at this
-  have hTLeH : Height.logHeight T = ∑ i, Height.logHeight (x i) :=
+  have hLogHeightEq7 : Height.logHeight T = ∑ i, Height.logHeight (x i) :=
     Height.logHeight_fun_prod_eq hx0
   set A : Fin 2 × (ι → Option ι) → F := fun q =>
     if q.1 = 0 then ∑ σ : Equiv.Perm ι,
@@ -238,7 +238,7 @@ theorem ht_det_le_sum_ht_add_card_mul_log {ι : Type} [Fintype ι] [DecidableEq 
       rw [Finset.sum_ite_eq']
       simp [hT, hx, Units.smul_def, zsmul_eq_mul]
     · simp [hA, hT, hx]
-  have hProdLe : ∀ q, Height.logHeight₁ (A q) = 0 := by
+  have hHeightZero : ∀ q, Height.logHeight₁ (A q) = 0 := by
     rintro ⟨j, I⟩
     by_cases hj : j = 0
     · simp only [hA, hj, ↓reduceIte]
@@ -259,16 +259,16 @@ theorem ht_det_le_sum_ht_add_card_mul_log {ι : Type} [Fintype ι] [DecidableEq 
           simp [hI σ]
     · simp only [hA, hj, ↓reduceIte]
       split_ifs <;> simp
-  have hAH : Height.logHeight A ≤ 0 := by
+  have hLogHeightNonpos : Height.logHeight A ≤ 0 := by
     refine (log_height_le_sum_log_height_one2 A).trans (le_of_eq ?_)
-    exact Finset.sum_eq_zero fun q _ => hProdLe q
+    exact Finset.sum_eq_zero fun q _ => hHeightZero q
   have hxh : ∀ i, Height.logHeight (x i) ≤ ∑ r, Height.logHeight₁ (M r i) := by
     intro i
     refine (log_height_le_sum_log_height_one2 (x i)).trans (le_of_eq ?_)
     rw [Fintype.sum_option]
     simp [hx, Height.logHeight₁_one]
   have h := Height.logHeight_linearMap_apply_le A T
-  rw [hLinearCoeff2, ← Height.logHeight₁_eq_logHeight, hTLeH, NumberField.totalWeight_eq_finrank] at h
+  rw [hLinearCoeff2, ← Height.logHeight₁_eq_logHeight, hLogHeightEq7, NumberField.totalWeight_eq_finrank] at h
   have hcard : Real.log (Nat.card (ι → Option ι) : ℝ) =
       Fintype.card ι * Real.log ((Fintype.card ι + 1 : ℕ)) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_option]
@@ -382,24 +382,24 @@ theorem polyHeight_prod_le {ι : Type} (s : Finset ι) (p : ι → F[X]) (n : �
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha, Finset.card_insert_of_notMem ha]
     have hps : ∀ i ∈ s, (p i).natDegree ≤ n := fun i hi => hp i (Finset.mem_insert_of_mem hi)
-    have hdeg : (∏ i ∈ s, p i).natDegree ≤ s.card * n :=
+    have hDegProdLe : (∏ i ∈ s, p i).natDegree ≤ s.card * n :=
       (natDegree_prod_le _ _).trans ((Finset.sum_le_card_nsmul _ _ _ hps).trans (by simp))
     have hidx : (s.card + 1) * n = n + s.card * n := by ring
     rw [hidx]
-    have hm := polyHeight_mul_le (hp a (Finset.mem_insert_self a s)) hdeg
+    have hm := polyHeight_mul_le (hp a (Finset.mem_insert_self a s)) hDegProdLe
     have ih' := ih hps
-    have hLamBound2 : Real.log (((s.card * n + 2) * (n + 2) : ℕ)) ≤
+    have hLogBound : Real.log (((s.card * n + 2) * (n + 2) : ℕ)) ≤
         Real.log ((((n + s.card * n) + 2) * (n + 2) : ℕ)) := by
       apply Real.log_le_log (by positivity)
       exact_mod_cast Nat.mul_le_mul_right _ (by omega)
-    have hLogTwo3 : Real.log (((n + 2) * (s.card * n + 2) : ℕ)) ≤
+    have hLogTwoLe14 : Real.log (((n + 2) * (s.card * n + 2) : ℕ)) ≤
         Real.log ((((n + s.card * n) + 2) * (n + 2) : ℕ)) := by
       apply Real.log_le_log (by positivity)
       rw [Nat.mul_comm]
       exact_mod_cast Nat.mul_le_mul_right _ (by omega)
     have hc : (0 : ℝ) ≤ s.card := Nat.cast_nonneg _
-    have hLogBound9 := mul_le_mul_of_nonneg_left hLamBound2 hc
-    push_cast at hLamBound2 hLogTwo3 hLogBound9 hm ih' ⊢
+    have hScaledLamBound := mul_le_mul_of_nonneg_left hLogBound hc
+    push_cast at hLogBound hLogTwoLe14 hScaledLamBound hm ih' ⊢
     linarith
 
 theorem polyHeight_sum_le {ι : Type} (s : Finset ι) (p : ι → F[X]) (n : ℕ) :

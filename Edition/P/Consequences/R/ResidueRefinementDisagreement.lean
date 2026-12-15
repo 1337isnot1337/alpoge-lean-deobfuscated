@@ -41,12 +41,12 @@ theorem residue_update_eq_iff3 (n : HeightOneSpectrum (𝓞 K) → ℤ) {q : Hei
     funext q'
     by_cases hq' : q' ∈ P
     · rw [ValuationSubgroups.residue_apply_eq_iff_sub_mem q' _ a a' hq']
-      by_cases hqScale : q' = q
-      · subst hqScale
+      by_cases hEq107 : q' = q
+      · subst hEq107
         simpa using hx
       · have h' := congrFun h q'
         rw [ValuationSubgroups.residue_apply_eq_iff_sub_mem q' _ a a' hq'] at h'
-        simpa [Function.update_of_ne hqScale] using h'
+        simpa [Function.update_of_ne hEq107] using h'
     · simp [localBallFamily, hq']
 
 theorem residue_sub_left_congr (n : HeightOneSpectrum (𝓞 K) → ℤ) (s : K) {a a' : K} (h : localBallFamily P n a = localBallFamily P n a') :
@@ -144,16 +144,16 @@ theorem pair_copy_disagreement_gt_kappa (hL : EntropyBasics) {ε κ κ' : ℝ} (
   set L := FiniteDistribution.uniform2 (σ.A' ×ˢ B ×ˢ C)
   have h₁ : μ₁.IsProbability := uniform_is_probability hσ.1.2.1
   have h₂ : μ₂.IsProbability := uniform_is_probability hB
-  have hPBound : (μ₁.abelianProd μ₂).IsProbability := by
+  have hProductMeasureValid : (μ₁.abelianProd μ₂).IsProbability := by
     refine ⟨fun ω => mul_nonneg (h₁.1 _) (h₂.1 _), ?_⟩
     have := prod_prob_fst μ₁ μ₂ h₂ (fun _ => True)
     simp only [FiniteDistribution.hProb2, filter_true_of_mem (fun _ _ => trivial)] at this
     rw [this, h₁.2]
-  have hLSpec4 : L.IsProbability := uniform_is_probability (hσ.1.2.1.product (hB.product hC))
+  have hLValid : L.IsProbability := uniform_is_probability (hσ.1.2.1.product (hB.product hC))
   set W : K × K → K × (HeightOneSpectrum (𝓞 K) → Set K) := fun ω => (ω.1 + ω.2, localBallFamily P n ω.1) with hW
   set x : K → K ⧸ ValuationSubgroups.valuationSubgroup q (n q + 1) := nextResidue n q with hx
   have hlt := TransferCostDropComparison.scaled_drop_lt_cost_drop_increment P A B C σ ε κ' R₀ hσ hq
-  have hTotalBound2 : σ.transferCost P B C - (⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ : SumProductState K).transferCost P B C =
+  have hFirstDifferenceEq : σ.transferCost P B C - (⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ : SumProductState K).transferCost P B C =
       (μ₁.abelianProd μ₂).condEntropy (fun ω => x ω.1) W := by
     have e₁ : L.condEntropy (fun ω => ω.1) (fun ω => (ω.1 + ω.2.1, localBallFamily P n ω.1)) =
         (μ₁.abelianProd μ₂).condEntropy (fun ω => ω.1) (fun ω => (ω.1 + ω.2, localBallFamily P n ω.1)) :=
@@ -163,10 +163,10 @@ theorem pair_copy_disagreement_gt_kappa (hL : EntropyBasics) {ε κ κ' : ℝ} (
         (μ₁.abelianProd μ₂).condEntropy (fun ω => ω.1) (fun ω => (ω.1 + ω.2, localBallFamily P n' ω.1)) :=
       DistributionIdentities.cond_entropy_eq_of_same_joint_law _ _ _ _ _ _ fun E =>
         DistributionIdentities.uniform_triple_fst_snd_prob σ.A' B C hC fun selectedCoordinates => E (selectedCoordinates.1, (selectedCoordinates.1 + selectedCoordinates.2, localBallFamily P n' selectedCoordinates.1))
-    have e₃ := cond_entropy_drop_eq_next_residue P hL hPBound n hq (fun ω => ω.1) (fun ω => ω.1 + ω.2)
+    have e₃ := cond_entropy_drop_eq_next_residue P hL hProductMeasureValid n hq (fun ω => ω.1) (fun ω => ω.1 + ω.2)
     simp only [SumProductState.transferCost, SumProductState.extendedGroupLaw]
     linarith
-  have hWeightDiff : σ.distancePotential P B C - (⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ : SumProductState K).distancePotential P B C =
+  have hSecondDifferenceEq : σ.distancePotential P B C - (⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ : SumProductState K).distancePotential P B C =
       μ₁.condEntropy x (localBallFamily P n) + μ₂.condEntropy x (localBallFamily P n) := by
     have ta : ∀ m : HeightOneSpectrum (𝓞 K) → ℤ,
         L.condEntropy (fun ω => ω.1) (fun ω => localBallFamily P m ω.1) = μ₁.condEntropy (fun a => a) (localBallFamily P m) :=
@@ -178,14 +178,14 @@ theorem pair_copy_disagreement_gt_kappa (hL : EntropyBasics) {ε κ κ' : ℝ} (
       fun m => DistributionIdentities.cond_entropy_eq_of_same_joint_law _ _ _ _ _ _ fun E => by
         rw [DistributionIdentities.uniform_triple_fst_snd_prob σ.A' B C hC fun selectedCoordinates => E (selectedCoordinates.2, localBallFamily P m selectedCoordinates.2)]
         exact prod_prob_snd2 μ₁ μ₂ h₁ fun b => E (b, localBallFamily P m b)
-    have hFactorEq2 := cond_entropy_drop_eq_next_residue P hL h₁ n hq (fun a => a) (fun _ => ())
-    have hIdentity5 := cond_entropy_drop_eq_next_residue P hL h₂ n hq (fun b => b) (fun _ => ())
-    rw [← cond_entropy_eq_unit_pair hL h₁, ← cond_entropy_eq_unit_pair hL h₁, ← cond_entropy_eq_unit_pair hL h₁] at hFactorEq2
-    rw [← cond_entropy_eq_unit_pair hL h₂, ← cond_entropy_eq_unit_pair hL h₂, ← cond_entropy_eq_unit_pair hL h₂] at hIdentity5
+    have hFirstLocalBound := cond_entropy_drop_eq_next_residue P hL h₁ n hq (fun a => a) (fun _ => ())
+    have hSecondLocalBound := cond_entropy_drop_eq_next_residue P hL h₂ n hq (fun b => b) (fun _ => ())
+    rw [← cond_entropy_eq_unit_pair hL h₁, ← cond_entropy_eq_unit_pair hL h₁, ← cond_entropy_eq_unit_pair hL h₁] at hFirstLocalBound
+    rw [← cond_entropy_eq_unit_pair hL h₂, ← cond_entropy_eq_unit_pair hL h₂, ← cond_entropy_eq_unit_pair hL h₂] at hSecondLocalBound
     simp only [SumProductState.distancePotential, SumProductState.extendedGroupLaw]
     rw [ta n, ta n', tb n, tb n']
     linarith
-  have hDetAux4 : (μ₁.abelianProd μ₂).IsDeterminedBy W (fun ω => (localBallFamily P n ω.1, localBallFamily P n ω.2, x ω.1 + x ω.2)) := by
+  have hProductBallSum : (μ₁.abelianProd μ₂).IsDeterminedBy W (fun ω => (localBallFamily P n ω.1, localBallFamily P n ω.2, x ω.1 + x ω.2)) := by
     intro ω _ ω' _ h
     simp only [hW, Prod.mk.injEq] at h
     have hb : ω.2 = ω.1 + ω.2 - ω.1 := by ring
@@ -197,14 +197,14 @@ theorem pair_copy_disagreement_gt_kappa (hL : EntropyBasics) {ε κ κ' : ℝ} (
       simp only [hx, nextResidue, ← QuotientAddGroup.mk_add, h.1]
     simp only [Prod.mk.injEq]
     exact ⟨h.2, hr, hs⟩
-  have hRealization : (fun p : (K × K) × (K × K) => x p.1.1 ≠ x p.2.1) =
+  have hNePredicateEq : (fun p : (K × K) × (K × K) => x p.1.1 ≠ x p.2.1) =
       fun p => p.1.1 - p.2.1 ∉ ValuationSubgroups.valuationSubgroup q (σ.n q + 1) :=
     funext fun p => propext (by rw [ne_eq, hx, next_residue_eq_iff])
   by_contra hle
   push Not at hle
-  rw [← hRealization] at hle
-  have hAAux6 := hA μ₁ μ₂ x (localBallFamily P n) x (localBallFamily P n) W h₁ h₂ hDetAux4 hle
-  rw [← hTotalBound2, ← hWeightDiff] at hAAux6
+  rw [← hNePredicateEq] at hle
+  have hAdditiveBound := hA μ₁ μ₂ x (localBallFamily P n) x (localBallFamily P n) W h₁ h₂ hProductBallSum hle
+  rw [← hFirstDifferenceEq, ← hSecondDifferenceEq] at hAdditiveBound
   linarith
 
 end ArithmeticResults.SumProduct2.ResidueRefinementDisagreement

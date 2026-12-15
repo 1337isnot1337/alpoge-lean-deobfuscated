@@ -49,13 +49,13 @@ theorem norm_iteratedDslope_le [CompleteSpace E] {g : ℂ → E} {r R M : ℝ} (
     have hR : 0 < R := hr.trans hrR
     have hd : DifferentiableOn ℂ (iteratedDslope (k + 1) g) (ball 0 R) :=
       differentiableOn_iteratedDslope hR hg (k + 1)
-    have hClosed4 : DiffContOnCl ℂ (iteratedDslope (k + 1) g) (ball 0 r) := by
+    have hDiffCont : DiffContOnCl ℂ (iteratedDslope (k + 1) g) (ball 0 r) := by
       apply DifferentiableOn.diffContOnCl
       rw [closure_ball _ hr.ne']
       exact hd.mono (closedBall_subset_ball hrR)
     intro s hs
     rw [← closure_ball _ hr.ne'] at hs
-    refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hClosed4 ?_ hs
+    refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hDiffCont ?_ hs
     intro z hz
     rw [frontier_ball _ hr.ne'] at hz
     have hzr : ‖z‖ = r := by simpa using hz
@@ -87,23 +87,23 @@ theorem cauchy_integral_eq_iteratedDslope [CompleteSpace E] {g : ℂ → E} {r R
     have hR : 0 < R := hr.trans hrR
     have hd : DifferentiableOn ℂ (dslope g 0) (ball 0 R) :=
       (differentiableOn_dslope (ball_mem_nhds 0 hR)).2 hg
-    have CanMatch : iteratedDslope (k + 1) g = iteratedDslope k (dslope g 0) :=
+    have hIterSucc : iteratedDslope (k + 1) g = iteratedDslope k (dslope g 0) :=
       Function.iterate_succ_apply _ _ _
-    rw [CanMatch, ← ih hd]
+    rw [hIterSucc, ← ih hd]
     congr 1
-    have hSphereBound : sphere (0 : ℂ) r ⊆ ball 0 R := sphere_subset_closedBall.trans (closedBall_subset_ball hrR)
-    have hNonzero : ∀ z ∈ sphere (0 : ℂ) r, z ≠ 0 := fun z hz => by
+    have hSphereSub : sphere (0 : ℂ) r ⊆ ball 0 R := sphere_subset_closedBall.trans (closedBall_subset_ball hrR)
+    have hSphereNeZero : ∀ z ∈ sphere (0 : ℂ) r, z ≠ 0 := fun z hz => by
       rintro rfl
       simp at hz
       linarith
-    have hContinuousDeriv : ContinuousOn (dslope g 0) (sphere 0 r) := hd.continuousOn.mono hSphereBound
+    have hDslopeCont : ContinuousOn (dslope g 0) (sphere 0 r) := hd.continuousOn.mono hSphereSub
     have hinv : ∀ m : ℕ, ContinuousOn (fun z : ℂ => (z ^ m)⁻¹) (sphere 0 r) := fun m =>
-      (continuousOn_id.pow m).inv₀ (fun z hz => pow_ne_zero _ (hNonzero z hz))
+      (continuousOn_id.pow m).inv₀ (fun z hz => pow_ne_zero _ (hSphereNeZero z hz))
     calc ∮ z in C(0, r), (z ^ (k + 1 + 1))⁻¹ • g z
         = ∮ z in C(0, r), ((z ^ (k + 1 + 1))⁻¹ • g 0 + (z ^ (k + 1))⁻¹ • dslope g 0 z) := by
           apply circleIntegral.integral_congr hr.le
           intro z hz
-          have hzNe10 := hNonzero z hz
+          have hzNe10 := hSphereNeZero z hz
           have h := sub_smul_dslope g 0 z
           simp only [sub_zero] at h
           have hg' : g z = g 0 + z • dslope g 0 z := by rw [h]; abel
@@ -114,7 +114,7 @@ theorem cauchy_integral_eq_iteratedDslope [CompleteSpace E] {g : ℂ → E} {r R
           rw [hg', smul_add, smul_smul, e]
       _ = (∮ z in C(0, r), (z ^ (k + 1 + 1))⁻¹ • g 0) + ∮ z in C(0, r), (z ^ (k + 1))⁻¹ • dslope g 0 z :=
           circleIntegral.integral_add (((hinv _).smul continuousOn_const).circleIntegrable hr.le)
-            (((hinv _).smul hContinuousDeriv).circleIntegrable hr.le)
+            (((hinv _).smul hDslopeCont).circleIntegrable hr.le)
       _ = ∮ z in C(0, r), (z ^ (k + 1))⁻¹ • dslope g 0 z := by
           rw [circleIntegral.integral_smul_const]
           have h0 : (∮ z in C(0, r), (z ^ (k + 1 + 1))⁻¹) = 0 := by

@@ -138,11 +138,11 @@ theorem curve_base_change : CurveFunctionFieldBaseChange := by
     rw [eq_top_iff]
     intro w _
     obtain ⟨z, hz⟩ := hs1 w
-    obtain ⟨v, hWitness⟩ := exists_preimage_stalkClosedPoint (CommRingCat.ofHom ι)
+    obtain ⟨v, hv⟩ := exists_preimage_stalkClosedPoint (CommRingCat.ofHom ι)
       (((hp'.lift a b hab).stalkMap _).hom z)
     have hw : w = ι v := by
       rw [← hz]
-      exact hWitness.symm
+      exact hv.symm
     rw [hw]
     exact v.2
   · have hy := stalkMap_functionField_compat p h0 y

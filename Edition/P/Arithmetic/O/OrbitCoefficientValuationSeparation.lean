@@ -37,7 +37,7 @@ theorem exists_coeff_sub_val_gt_pow_card {L ι : Type} [Field L] [NumberField L]
   have hEvalThetaZero : F.eval θ = 0 := by
     rw [hF, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i₁) (by simp [hσ])
-  have hMapEq42 : (F.map (γ : L →+* L)).eval θ = ∏ i, (θ - γ (σ i θ)) := by
+  have hEvalProd : (F.map (γ : L →+* L)).eval θ = ∏ i, (θ - γ (σ i θ)) := by
     simp [hF, Polynomial.map_prod, eval_prod]
   have hle : w.valuation L ((F.map (γ : L →+* L) - F).eval θ) ≤ c ^ Fintype.card ι := by
     rw [eval_eq_sum_range]
@@ -46,7 +46,7 @@ theorem exists_coeff_sub_val_gt_pow_card {L ι : Type} [Field L] [NumberField L]
     calc w.valuation L ((γ : L →+* L) (F.coeff k) - F.coeff k) * w.valuation L θ ^ k
         ≤ c ^ Fintype.card ι * 1 := mul_le_mul' (imported_bound_spec k) (pow_le_one' hθ k)
       _ = c ^ Fintype.card ι := mul_one _
-  rw [eval_sub, hMapEq42, hEvalThetaZero, sub_zero, map_prod] at hle
+  rw [eval_sub, hEvalProd, hEvalThetaZero, sub_zero, map_prod] at hle
   have hlt : c ^ (Finset.univ : Finset ι).card < ∏ i, w.valuation L (θ - γ (σ i θ)) :=
     pow_card_lt_prod_of_forall_lt _ ⟨i₁, Finset.mem_univ _⟩ fun i _ => by rw [Valuation.map_sub_swap]; exact hc i
   rw [Finset.card_univ] at hlt
@@ -55,18 +55,17 @@ theorem exists_coeff_sub_val_gt_pow_card {L ι : Type} [Field L] [NumberField L]
 end ArithmeticCore.UniformSelection.Loc
 
 open Polynomial ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.exists_factor_of_surjective :
-    ArithmeticCore.UniformSelection.Loc.OrbitPolynomialCoeffSeparation := by
+theorem ArithmeticCore.UniformSelection.Loc.exists_factor_of_surjective : ArithmeticCore.UniformSelection.Loc.OrbitPolynomialCoeffSeparation := by
   classical
-  intro L _ _ w q C S H θ _ hApproxOf hint hDist8 γ hγ
+  intro L _ _ w q C S H θ _ hThetaPrim hint hThetaSep γ hγ
   have hc : ∀ h : H, w.valuation L ((q : L) ^ C) < w.valuation L (γ ((h : L ≃ₐ[ℚ] L) θ) - θ) := by
     intro h
     have hout : γ * (h : L ≃ₐ[ℚ] L) ∉ S := by
       intro hm
       apply hγ
-      have := H.mul_mem (hApproxOf hm) (H.inv_mem h.2)
+      have := H.mul_mem (hThetaPrim hm) (H.inv_mem h.2)
       simpa using this
-    have := hDist8 _ hout
+    have := hThetaSep _ hout
     unfold ValuationAtMostPow at this
     rw [zpow_natCast, AlgEquiv.mul_apply] at this
     exact not_le.mp this

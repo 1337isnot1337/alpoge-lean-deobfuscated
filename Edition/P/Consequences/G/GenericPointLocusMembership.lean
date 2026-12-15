@@ -38,17 +38,17 @@ theorem automorph_preserves_generic {g e : ℕ} {Ω : Type} [Field Ω] [Algebra 
     (S.act2 τ x).Has2 (fun l => τ (w l)) ∧ ImportedGeneralCase e ξ T (fun l => τ (w l)) := by
   have hξ : ξ o = 1 := hP.1.2.1
   have hw : w o = 1 := chart_coord_eq_one S hξ hgen
-  have hTauEstimate : (S.act2 τ x).Has2 (fun l => τ (w l)) :=
+  have hImageProp : (S.act2 τ x).Has2 (fun l => τ (w l)) :=
     S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) hx
-  refine ⟨hTauEstimate, ?_, ?_⟩
+  refine ⟨hImageProp, ?_, ?_⟩
   · have hmem := (hloc x).1 (mem_locus_of_generic S hP hx hgen)
-    exact (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hP.2.1 hTauEstimate hξ (by rw [hw, map_one])).1 hmem
+    exact (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hP.2.1 hImageProp hξ (by rw [hw, map_one])).1 hmem
   · rintro ⟨H, hHNonneg, hErrorBound, hH⟩
     refine hgen.2 ⟨H, hHNonneg, hErrorBound, ?_⟩
-    have hMapEq12 : aeval (fun t : T => τ (w t)) H = τ (aeval (fun t : T => w t) H) :=
+    have hAevalTau : aeval (fun t : T => τ (w t)) H = τ (aeval (fun t : T => w t) H) :=
       (AlgHom.congr_fun (comp_aeval (R := ℤ) (fun t : T => w t)
         (τ : S.E →+* S.E).toIntAlgHom) H).symm
-    rw [hMapEq12, map_eq_zero_iff _ τ.injective] at hH
+    rw [hAevalTau, map_eq_zero_iff _ τ.injective] at hH
     exact hH
 
 end ArithmeticResults.LogCotangent2.ArithmeticDifferencePolyStatement

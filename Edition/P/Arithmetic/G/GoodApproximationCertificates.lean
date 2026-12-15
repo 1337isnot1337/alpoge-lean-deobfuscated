@@ -114,7 +114,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   simp only [coe] at component2 ht₁
   have t₀ : 0 < t := by linarith
   have hCardLambdaLe : ((Finset.univ : Finset Λ).card : ℝ) ≤ 2 * t ^ 2 := by simpa using card
-  have pairing_radical_bound : ∀ {f : Λ → ℝ} {m : ℝ}, 0 ≤ m → (∀ l, f l ≤ m) → ∑ l, f l ≤ 2 * t ^ 2 * m :=
+  have hSumLeMul : ∀ {f : Λ → ℝ} {m : ℝ}, 0 ≤ m → (∀ l, f l ≤ m) → ∑ l, f l ≤ 2 * t ^ 2 * m :=
       fun hm hf =>
     (Finset.sum_le_card_nsmul _ _ _ fun l _ => hf l).trans
       ((nsmul_eq_mul _ _).trans_le (mul_le_mul_of_nonneg_right hCardLambdaLe hm))
@@ -131,14 +131,14 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       have := (Filtration2.abs_degree_sub_le_dist (FiltrationApproximation.mass_eq_one A) _ _).trans (controlled_approx_of_same_point l)
       rwa [Filtration2.degree_smul, (lift l).2.1, mul_zero, sub_zero] at this
     rw [sum.mean]
-    linarith [Finset.abs_sum_le_sum_abs (fun l => (y₁ l).mean2) Finset.univ, pairing_radical_bound zero_le_two one]
+    linarith [Finset.abs_sum_le_sum_abs (fun l => (y₁ l).mean2) Finset.univ, hSumLeMul zero_le_two one]
   ·
     have one : ∀ l : Λ, d.D (y₁ l) - (1 + 3 / √t) * (j + 1) *
         (PrimeCoordinates.lo (etaOfScale t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale t)) * z ≤
         t ^ b * t ^ C := fun l => by
       linarith [ht₁ l, mul_le_mul_of_nonneg_left (lift l).2.2.2.2.1 (hΛ l l.2).1,
         mul_le_mul_of_nonneg_right (hΛ l l.2).2 (pow_pos t₀ C).le]
-    have all := pairing_radical_bound (by positivity) one
+    have all := hSumLeMul (by positivity) one
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum,
       Finset.sum_coe_sort Λ fun l => PrimeCoordinates.lo (etaOfScale t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale t)] at all
     have hCardMulSqLe : (Finset.univ : Finset Λ).card * (2 * c * (⌊t ^ (b + 5)⌋₊ : ℝ) ^ 2) ≤
@@ -149,7 +149,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   ·
     have union : ((Finset.univ.biUnion badFamily).card : ℝ) ≤ ∑ l, ((badFamily l).card : ℝ) := by
       exact_mod_cast Finset.card_biUnion_le
-    refine union.trans ((pairing_radical_bound (by positivity) fun l => (lift l).2.2.2.2.2.1).trans_eq ?_)
+    refine union.trans ((hSumLeMul (by positivity) fun l => (lift l).2.2.2.2.2.1).trans_eq ?_)
     change 2 * t ^ 2 * (t⁻¹ ^ 5 * _) = 2 * t⁻¹ ^ 3 * _
     field_simp
   ·
@@ -174,12 +174,12 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       have := sum.low_digit_sum_nonneg P
       gcongr
     rw [(hζ P h₁ h₂).2, schemeTensor, single_patch_eq_sum]
-    linarith [pairing_radical_bound (by positivity) one]
+    linarith [hSumLeMul (by positivity) one]
 
 open AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation in
 theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hb : 3 ≤ b) (ht : 3 ≤ t)
     (small : 3 * etaOfScale t < 1 - θ) (range : t ^ b ≤ J) (hIndexJ : 2 ≤ J)
-    (spanningFamily : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n 10 2 b C J t) :
+    (spanningFamily : ArithmeticCore.Scale3.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n 10 2 b C J t) :
     ∃ ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n,
         ScaleHypotheses d b C J t (geometricGrid θ (etaOfScale t) (t ^ b)) ζ ∧
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →

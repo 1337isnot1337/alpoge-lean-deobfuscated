@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V
 
-section FieldExtensions2
+section Setup10
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {κ S : Type} [CommRing S]
   [Algebra K S]
 
@@ -100,7 +100,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   classical
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hj' : j ≤ m := by omega
-  have hDataZ : ∀ k < m + 1, (wittVariables p (fun _ : Unit => m + 1) K ()).coeff k ∈
+  have hCoeffMem : ∀ k < m + 1, (wittVariables p (fun _ : Unit => m + 1) K ()).coeff k ∈
       weightAtMost p _ K 1 (1 * ((p : ℝ) ^ (k + 1) / (p : ℝ) ^ (m + 1))) := by
     intro k hk
     simp only [wittVariables, WittVector.coeff_mk, hk, ↓reduceDIte]
@@ -111,7 +111,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   have h1 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : Unit => m + 1)
       (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
-    (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hDataZ) j hj'
+    (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hCoeffMem) j hj'
   have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit)
       (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
@@ -123,12 +123,12 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
       (p : ℝ) ^ (j + 1) / (p : ℝ) ^ (m + 1) := by
     push_cast; ring
   rw [ArithmeticCore.UniformSelection.IsSplitGadget.mem_exact_weight_filtration, e2] at h2
-  have hFirst := ArithmeticCore.UniformSelection.IsSplitGadget.mem_coeffwise_weight_at_most.1 h1
-  rw [e1] at hFirst
+  have hSpecEq := ArithmeticCore.UniformSelection.IsSplitGadget.mem_coeffwise_weight_at_most.1 h1
+  rw [e1] at hSpecEq
   rw [witt_family_coeff_eq (K := K) r u i hj', MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq]
   refine Submodule.sum_mem _ fun a ha => ?_
   refine Submodule.mul_mem_mul_rev ⟨MvPolynomial.monomial a 1, mem_exactWeight_iff.2 fun b hb => ?_, ?_⟩
-      ⟨_, hFirst a, rfl⟩
+      ⟨_, hSpecEq a, rfl⟩
   · rw [Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hb)]
     exact mem_exactWeight_iff.1 h2 a ha
   · change MvPolynomial.aeval (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
@@ -146,7 +146,7 @@ private theorem ev_monomial_mul_mem (hL : PeriodRepresentation.weightedSpanLawsS
   | zero => simpa [indexWeight] using one_mem_exact_weight_mul_filtration hL n r u
   | single_add v e f _ _ ih =>
     rw [← one_mul (1 : K), ← MvPolynomial.monomial_mul_monomial, map_mul]
-    have hWitness : ev K (fun _ : κ => n) (fun i => r i * u)
+    have hEvMonomial : ev K (fun _ : κ => n) (fun i => r i * u)
         (MvPolynomial.monomial (Finsupp.single v e) 1) =
         (r v.1.1 * u).coeff v.1.2 ^ e := by
       rw [← MvPolynomial.X_pow_eq_monomial, map_pow]
@@ -154,13 +154,13 @@ private theorem ev_monomial_mul_mem (hL : PeriodRepresentation.weightedSpanLawsS
           (MvPolynomial.X v) ^ e = _
       rw [MvPolynomial.aeval_X]
     have h := mul_mem_exact_weight_mul_filtration hL n r u (pow_mem_exact_weight_mul_filtration hL n r u (coeff_mul_mem r u v.1.1 v.2) e) ih
-    rw [hWitness]
+    rw [hEvMonomial]
     have hd : indexWeight p 1 (Finsupp.single v e + f) =
         e * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n) + indexWeight p 1 f := by
       simp [indexWeight, Finsupp.weight_single, coordWeight]
     rwa [hd]
 
-end FieldExtensions2
+end Setup10
 
 theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
     [CharP K p] {n : ℕ}
@@ -187,9 +187,9 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
   have hm : MvPolynomial.monomial a (P.coeff a) = P.coeff a • MvPolynomial.monomial a (1 : K) := by
     rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   rw [hm, map_smul]
-  have hA7 := mem_weightedDegGeOne.1 hP.1 a ha
-  have haAux6 := mem_weightAtMost_iff.1 hP.2 a ha
-  exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hA7 haAux6) (hB _ haAux6) (ev_monomial_mul_mem hL r u a))
+  have hMemA := mem_weightedDegGeOne.1 hP.1 a ha
+  have hWeightB := mem_weightAtMost_iff.1 hP.2 a ha
+  exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hMemA hWeightB) (hB _ hWeightB) (ev_monomial_mul_mem hL r u a))
 
 end ArithmeticCore.FixedDegree2
 
@@ -227,7 +227,7 @@ private def boundaryCorrection (p : ℕ) [Fact p.Prime] (n : ℕ) (j : μ) (c : 
   ∑ f, coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inl (f, c)))) * pull p (PrimeFieldClosure p) n
       (clearingVariableEmbedding j f b) (R' f)
 
-theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
+theorem exists_weighted_cleared_jet_pair (hClearing : Lifts3.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
     (R : φ → JetCoeffIndex (PrimeFieldClosure p) n ζ) (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k)
     (τ : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ → ℝ) (s s' : ℝ)
     (hτ : 0 ≤ s ∧ ∀ f, τ (.inl (.inr (j, .inl (f, 1)))) ≤ s ∧
@@ -254,16 +254,16 @@ theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.Homogeneo
       ((n * k : ℕ) : ℝ) :=
     fun f b => (hpf _ (clearing_variable_embedding_injective j f b)).1 1 _ _ (by
       rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hR' f).1)
-  have hPAux3 : ∀ c b, boundaryCorrection (ι := ι) p n j c b R' ∈ weightAtMost p _ _ 1 (1 + ((n * k : ℕ) : ℝ)) :=
+  have hWeightBound : ∀ c b, boundaryCorrection (ι := ι) p n j c b R' ∈ weightAtMost p _ _ 1 (1 + ((n * k : ℕ) : ℝ)) :=
       fun c b =>
     Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPullWeight f b)
-  have hPullMem3 : ∀ f, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f true) (R' f) ∈
+  have hPullTrue : ∀ f, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f true) (R' f) ∈
       weightAtMost p _ _ τ (s * ((n * k : ℕ) : ℝ)) :=
     fun f => (hpf _ (clearing_variable_embedding_injective j f true)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
       cases o with
       | none => simpa [clearingVariableEmbedding] using (hτ.2 f).1
       | some i => exact (hτ.2 f).2.2 i) (hR' f).1)
-  have hVal2 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
+  have hCharUniv : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
       (x : CoordinateFamily p ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ) S)
       (Z : φ → ζ → WittVector p S),
       (∀ f (b : Bool) i, x (.inr (j, some (f, b, i))) =
@@ -281,7 +281,7 @@ theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.Homogeneo
       | some i => simp only [Function.comp_apply, clearingVariableEmbedding, Option.elim_some]; rw [hx, mul_comm]
     rw [he, (hR' f).2 S _ (Z f)]
     rfl
-  have hEvalAux4 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
+  have hCharUniv2 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p]
       (x : CoordinateFamily p ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × ExceptionalFamily ζ φ) S)
       (Z : φ → ζ → WittVector p S),
       (∀ f (b : Bool) i, x (.inr (j, some (f, b, i))) =
@@ -291,20 +291,20 @@ theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.Homogeneo
         frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, if b then 1 else 0))))) ^ (n * k) * ev (PrimeFieldClosure p) _ (Z f)
             (R f) := by
     intro S _ _ _ x Z hx c b
-    simp only [boundaryCorrection, map_sum, map_mul, ev_coord_var_eq_frobenius_map hn, hVal2 S x Z hx, mul_assoc]
+    simp only [boundaryCorrection, map_sum, map_mul, ev_coord_var_eq_frobenius_map hn, hCharUniv S x Z hx, mul_assoc]
     rfl
   refine ⟨coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inr 1))) * boundaryCorrection p n j 2 true R',
     boundaryCorrection p n j 3 false R' + coordVar p (PrimeFieldClosure p) n (.inr (j, none)) * boundaryCorrection p n j 2 true R', ?_,
         ?_, ?_, ?_⟩
   · refine mem_weight_at_most_of_le16 (mul_mem_weightAtMost (coord_var_mem_weight_at_most hn τ _) (Submodule.sum_mem _ fun f _ =>
-      mul_mem_weightAtMost (mem_weight_at_most_of_le16 (coord_var_mem_weight_at_most hn τ _) (hτ.2 f).2.1) (hPullMem3 f))) (le_of_eq ?_)
+      mul_mem_weightAtMost (mem_weight_at_most_of_le16 (coord_var_mem_weight_at_most hn τ _) (hτ.2 f).2.1) (hPullTrue f))) (le_of_eq ?_)
     ring
-  · exact mem_weight_at_most_of_le16 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 2 true)) (by push_cast; linarith)
-  · exact add_mem (mem_weight_at_most_of_le16 (hPAux3 3 false) (by push_cast; linarith))
-      (mem_weight_at_most_of_le16 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 2 true)) (by push_cast; linarith))
+  · exact mem_weight_at_most_of_le16 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hWeightBound 2 true)) (by push_cast; linarith)
+  · exact add_mem (mem_weight_at_most_of_le16 (hWeightBound 3 false) (by push_cast; linarith))
+      (mem_weight_at_most_of_le16 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hWeightBound 2 true)) (by push_cast; linarith))
   · intro S _ _ _ x Z hx
-    have h1 := hEvalAux4 S x Z hx 2 true
-    have h0 := hEvalAux4 S x Z hx 3 false
+    have h1 := hCharUniv2 S x Z hx 2 true
+    have h0 := hCharUniv2 S x Z hx 3 false
     simp only [↓reduceIte, Bool.false_eq_true] at h1 h0
     refine ⟨?_, ?_⟩
     · rw [map_mul, ev_coord_var_eq_frobenius_map hn, h1]

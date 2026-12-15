@@ -41,8 +41,8 @@ theorem exists_constant_of_mem_all_valuations {k L : Type} [Field k] [Field L] [
     have hint : IsIntegral k f := hmem
     obtain ⟨c, hc⟩ := hC.2 f hint.isAlgebraic
     exact hNonzero c hc
-  obtain ⟨V, hSubset2, hMapAux2⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hnot
-  refine hMapAux2 (hf V fun c => hSubset2 ?_)
+  obtain ⟨V, hLeV, hNotMemV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hnot
+  refine hNotMemV (hf V fun c => hLeV ?_)
   show algebraMap k L c ∈ (integralClosure k L).toSubring
   exact isIntegral_algebraMap
 
@@ -88,11 +88,11 @@ theorem valuation_aeval_eq_pow {k L : Type} [Field k] [Field L] [Algebra k L]
   obtain ⟨q, hq, hdvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp0 0
   generalize rootMultiplicity 0 p = n at hq
   refine ⟨n, ?_⟩
-  have hqPos2 : q.coeff 0 ≠ 0 := by
+  have hqNe29 : q.coeff 0 ≠ 0 := by
     intro h; apply hdvd; simpa [X_dvd_iff] using h
   rw [hq]
   simp only [map_mul, map_pow, aeval_X, map_zero, sub_zero]
-  rw [valuation_aeval_eq_one_of_coeff_zero P hk ht q hqPos2, mul_one]
+  rw [valuation_aeval_eq_one_of_coeff_zero P hk ht q hqNe29, mul_one]
 
 theorem valuation_adjoin_mul_pow_eq_pow {k L : Type} [Field k] [Field L] [Algebra k L]
     (P : ValuationSubring L) (hk : ∀ c : k, algebraMap k L c ∈ P) {t : L}
@@ -110,14 +110,14 @@ theorem sum_ne_zero_of_distinct_values {L : Type} [Field L] (P : ValuationSubrin
     [Fintype ι] (y : ι → L) (hy : ∃ i, y i ≠ 0)
     (hd : ∀ i j, i ≠ j → y i ≠ 0 → y j ≠ 0 → P.valuation (y i) ≠ P.valuation (y j)) :
     ∑ i, y i ≠ 0 := by
-  obtain ⟨i0, hiBound3⟩ := hy
+  obtain ⟨i0, hYNe⟩ := hy
   obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (fun i => P.valuation (y i))
     ⟨i0, Finset.mem_univ _⟩
   have hyi : y i ≠ 0 := by
     intro h
     have := hi i0 (Finset.mem_univ _)
     rw [h, map_zero] at this
-    exact hiBound3 ((Valuation.zero_iff _).1 (le_antisymm this zero_le))
+    exact hYNe ((Valuation.zero_iff _).1 (le_antisymm this zero_le))
   have hpos : 0 < P.valuation (y i) := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hyi)
   have hlt : P.valuation (∑ j ∈ Finset.univ.erase i, y j) < P.valuation (y i) := by
     apply Valuation.map_sum_lt _ hpos.ne'
@@ -146,31 +146,31 @@ theorem exists_equal_values_after_scaling {k L : Type} [Field k] [Field L] [Alge
     apply sum_ne_zero_of_distinct_values P (fun i => (g i : L) * x i)
     · obtain ⟨i, hi⟩ := hNonzero
       exact ⟨i, mul_ne_zero (by simpa using hi) (hx i)⟩
-    · intro i j hij hyi hyAux6 heq
+    · intro i j hij hyi hGjMul heq
       have hgi : (g i : L) ≠ 0 := left_ne_zero_of_mul hyi
-      have hGMul : (g j : L) ≠ 0 := left_ne_zero_of_mul hyAux6
-      obtain ⟨m768693, secondFactor, hi⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g i).2 hgi
-      obtain ⟨metric_and_inverse_scale_bounds, hLow5, hj⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g j).2 hGMul
+      have hGjNeZero : (g j : L) ≠ 0 := left_ne_zero_of_mul hGjMul
+      obtain ⟨m768693, hValIEq, hi⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g i).2 hgi
+      obtain ⟨exponentJ, hValJEq, hj⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g j).2 hGjNeZero
       rw [map_mul, map_mul] at heq
-      apply hcon i j hij (secondFactor + metric_and_inverse_scale_bounds) (hLow5 + m768693)
-      calc v (x i) * v t ^ (secondFactor + metric_and_inverse_scale_bounds)
-          = v (x i) * (v (g i : L) * v t ^ m768693) * v t ^ metric_and_inverse_scale_bounds := by rw [hi, pow_add, mul_assoc]
-        _ = (v (g i : L) * v (x i)) * (v t ^ m768693 * v t ^ metric_and_inverse_scale_bounds) := by ac_rfl
-        _ = (v (g j : L) * v (x j)) * (v t ^ m768693 * v t ^ metric_and_inverse_scale_bounds) := by rw [heq]
-        _ = v (x j) * (v (g j : L) * v t ^ metric_and_inverse_scale_bounds) * v t ^ m768693 := by ac_rfl
-        _ = v (x j) * v t ^ (hLow5 + m768693) := by rw [hj, pow_add, mul_assoc]
+      apply hcon i j hij (hValIEq + exponentJ) (hValJEq + m768693)
+      calc v (x i) * v t ^ (hValIEq + exponentJ)
+          = v (x i) * (v (g i : L) * v t ^ m768693) * v t ^ exponentJ := by rw [hi, pow_add, mul_assoc]
+        _ = (v (g i : L) * v (x i)) * (v t ^ m768693 * v t ^ exponentJ) := by ac_rfl
+        _ = (v (g j : L) * v (x j)) * (v t ^ m768693 * v t ^ exponentJ) := by rw [heq]
+        _ = v (x j) * (v (g j : L) * v t ^ exponentJ) * v t ^ m768693 := by ac_rfl
+        _ = v (x j) * v t ^ (hValJEq + m768693) := by rw [hj, pow_add, mul_assoc]
     · exact hg
   have := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at this
   omega
 
 theorem mul_pow_lt_of_exponent_lt {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {γ a b : Γ}
-    (hγ : 0 < γ) (hGamma2 : γ ≤ 1) (ha : γ ≤ a) (hb1 : b < 1) {m n : ℕ} (hmn : m < n) :
+    (hγ : 0 < γ) (hLeOne13 : γ ≤ 1) (ha : γ ≤ a) (hb1 : b < 1) {m n : ℕ} (hmn : m < n) :
     b * γ ^ n < a * γ ^ m := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hmn
   have hd : γ ^ (d + 1) ≤ γ := by
     calc γ ^ (d + 1) = γ ^ d * γ := pow_succ _ _
-      _ ≤ 1 * γ := mul_le_mul_left (pow_le_one' hGamma2 d) γ
+      _ ≤ 1 * γ := mul_le_mul_left (pow_le_one' hLeOne13 d) γ
       _ = γ := one_mul γ
   have h1 : b * γ ^ (d + 1) < a := by
     calc b * γ ^ (d + 1) < 1 * γ ^ (d + 1) := mul_lt_mul_of_pos_right hb1 (pow_pos hγ _)
@@ -180,16 +180,16 @@ theorem mul_pow_lt_of_exponent_lt {Γ : Type} [LinearOrderedCommGroupWithZero Γ
   exact mul_lt_mul_of_pos_right h1 (pow_pos hγ m)
 
 theorem eq_of_scaled_eq_in_interval {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {γ a b : Γ}
-    (hγ : 0 < γ) (ha : γ ≤ a) (hb : γ ≤ b) (hA7 : a < 1) (hb1 : b < 1) {m n : ℕ}
+    (hγ : 0 < γ) (ha : γ ≤ a) (hb : γ ≤ b) (haLtOne : a < 1) (hb1 : b < 1) {m n : ℕ}
     (h : a * γ ^ m = b * γ ^ n) : a = b := by
-  have hGamma2 : γ ≤ 1 := ha.trans hA7.le
+  have hLeOne13 : γ ≤ 1 := ha.trans haLtOne.le
   rcases lt_trichotomy m n with hmn | rfl | hmn
-  · exact absurd h (ne_of_gt (mul_pow_lt_of_exponent_lt hγ hGamma2 ha hb1 hmn))
+  · exact absurd h (ne_of_gt (mul_pow_lt_of_exponent_lt hγ hLeOne13 ha hb1 hmn))
   · exact mul_right_cancel₀ (pow_ne_zero _ hγ.ne') h
-  · exact absurd h (ne_of_lt (mul_pow_lt_of_exponent_lt hγ hGamma2 hb hA7 hmn))
+  · exact absurd h (ne_of_lt (mul_pow_lt_of_exponent_lt hγ hLeOne13 hb haLtOne hmn))
 
 theorem exists_pow_le_of_power_relation {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {γ c : Γ}
-    (hγ : 0 < γ) (hGamma2 : γ ≤ 1) (hc : 0 < c) (hc1 : c < 1) {i j m n : ℕ} (hij : i < j)
+    (hγ : 0 < γ) (hLeOne13 : γ ≤ 1) (hc : 0 < c) (hc1 : c < 1) {i j m n : ℕ} (hij : i < j)
     (h : c ^ i * γ ^ m = c ^ j * γ ^ n) : ∃ N : ℕ, γ ^ N ≤ c := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hij
   have h' : γ ^ m = c ^ (d + 1) * γ ^ n := by
@@ -211,37 +211,37 @@ theorem exists_pow_le_of_power_relation {Γ : Type} [LinearOrderedCommGroupWithZ
     have h1 : c * γ ^ n < γ ^ n := by
       calc c * γ ^ n < 1 * γ ^ n := mul_lt_mul_of_pos_right hc1 (pow_pos hγ n)
         _ = γ ^ n := one_mul _
-    have h2 : γ ^ n ≤ γ ^ m := pow_le_pow_right_of_le_one' hGamma2 hnm.le
+    have h2 : γ ^ n ≤ γ ^ m := pow_le_pow_right_of_le_one' hLeOne13 hnm.le
     exact absurd (hle.trans_lt h1) (not_lt.2 h2)
 
 theorem exists_parameter_pow_le_value {k L : Type} [Field k] [Field L] [Algebra k L]
-    (P : ValuationSubring L) (hk : ∀ c : k, algebraMap k L c ∈ P) {t : L} (hPos12 : t ≠ 0)
-    (ht : P.valuation t < 1) [FiniteDimensional k⟮t⟯ L] (f : L) (hfNeZero2 : f ≠ 0)
+    (P : ValuationSubring L) (hk : ∀ c : k, algebraMap k L c ∈ P) {t : L} (htNe20 : t ≠ 0)
+    (ht : P.valuation t < 1) [FiniteDimensional k⟮t⟯ L] (f : L) (hNe75 : f ≠ 0)
     (hf : P.valuation f < 1) : ∃ N : ℕ, P.valuation t ^ N ≤ P.valuation f := by
   obtain ⟨i, j, hij, m, n, h⟩ :=
-    exists_equal_values_after_scaling P hk ht (fun i => f ^ (i : ℕ)) (fun i => pow_ne_zero _ hfNeZero2)
+    exists_equal_values_after_scaling P hk ht (fun i => f ^ (i : ℕ)) (fun i => pow_ne_zero _ hNe75)
   simp only [map_pow] at h
-  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPos12)
-  have hc : 0 < P.valuation f := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hfNeZero2)
+  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 htNe20)
+  have hc : 0 < P.valuation f := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hNe75)
   rcases lt_or_gt_of_ne (Fin.val_injective.ne hij) with hlt | hlt
   · exact exists_pow_le_of_power_relation hγ ht.le hc hf hlt h
   · exact exists_pow_le_of_power_relation hγ ht.le hc hf hlt h.symm
 
 theorem finite_values_in_parameter_interval {k L : Type} [Field k] [Field L] [Algebra k L]
-    (P : ValuationSubring L) (hk : ∀ c : k, algebraMap k L c ∈ P) {t : L} (hPos12 : t ≠ 0)
+    (P : ValuationSubring L) (hk : ∀ c : k, algebraMap k L c ∈ P) {t : L} (htNe20 : t ≠ 0)
     (ht : P.valuation t < 1) [FiniteDimensional k⟮t⟯ L] :
     {a : P.ValueGroup | ∃ f : L, P.valuation f = a ∧ P.valuation t ≤ a ∧ a < 1}.Finite := by
   by_contra hinf
   set e := Set.Infinite.natEmbedding _ hinf
-  have homogeneous_eq_span_variable_pow : ∀ i : ℕ, ∃ f : L, P.valuation f = (e i : P.ValueGroup) := fun i => by
+  have hValSurj : ∀ i : ℕ, ∃ f : L, P.valuation f = (e i : P.ValueGroup) := fun i => by
     obtain ⟨f, hf, -⟩ := (e i).2
     exact ⟨f, hf⟩
-  choose f hf using homogeneous_eq_span_variable_pow
+  choose f hf using hValSurj
   have hmem : ∀ i, P.valuation t ≤ P.valuation (f i) ∧ P.valuation (f i) < 1 := fun i => by
     obtain ⟨_, _, h1, h2⟩ := (e i).2
     rw [hf]
     exact ⟨h1, h2⟩
-  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPos12)
+  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 htNe20)
   have hNonzero : ∀ i, f i ≠ 0 := fun i =>
     (Valuation.ne_zero_iff _).1 (hγ.trans_le (hmem i).1).ne'
   obtain ⟨i, j, hij, m, n, h⟩ :=
@@ -255,11 +255,11 @@ theorem finite_values_in_parameter_interval {k L : Type} [Field k] [Field L] [Al
 
 theorem exists_pow_le_of_finite_interval {L : Type} [Field L] (P : ValuationSubring L) {t π : L}
     (hfin : {a : P.ValueGroup | ∃ f : L, P.valuation f = a ∧ P.valuation t ≤ a ∧ a < 1}.Finite)
-    (hPiNeZero : 0 < P.valuation π) (hPiValue : P.valuation π < 1) :
+    (hPiNe28 : 0 < P.valuation π) (hValLtOne26 : P.valuation π < 1) :
     ∃ M : ℕ, P.valuation π ^ M ≤ P.valuation t := by
   by_contra hcon
   push Not at hcon
-  have hanti := pow_right_strictAnti₀ hPiNeZero hPiValue
+  have hanti := pow_right_strictAnti₀ hPiNe28 hValLtOne26
   apply Set.infinite_range_of_injective (f := fun M : ℕ => P.valuation π ^ (M + 1))
     (hanti.injective.comp (add_left_injective 1))
   apply hfin.subset
@@ -269,7 +269,7 @@ theorem exists_pow_le_of_finite_interval {L : Type} [Field L] (P : ValuationSubr
   simpa using this
 
 theorem value_eq_pow_of_maximal_value {L : Type} [Field L] (P : ValuationSubring L) {t π : L}
-    (hPiTrans : P.valuation t ≤ P.valuation π) (hPiNeZero : 0 < P.valuation π)
+    (hTranscPi2 : P.valuation t ≤ P.valuation π) (hPiNe28 : 0 < P.valuation π)
     (hmax : ∀ f : L, P.valuation t ≤ P.valuation f → P.valuation f < 1 →
       P.valuation f ≤ P.valuation π) (K : ℕ) :
     ∀ f : L, P.valuation π ^ K ≤ P.valuation f → P.valuation f < 1 →
@@ -282,13 +282,13 @@ theorem value_eq_pow_of_maximal_value {L : Type} [Field L] (P : ValuationSubring
   | succ K ih =>
     intro f hK hf1
     by_cases hfπ : P.valuation π ≤ P.valuation f
-    · exact ⟨1, by rw [pow_one]; exact le_antisymm (hmax f (hPiTrans.trans hfπ) hf1) hfπ⟩
+    · exact ⟨1, by rw [pow_one]; exact le_antisymm (hmax f (hTranscPi2.trans hfπ) hf1) hfπ⟩
     · push Not at hfπ
-      have hPiNe : π ≠ 0 := (Valuation.ne_zero_iff _).1 hPiNeZero.ne'
-      obtain ⟨n, hn⟩ := ih (f / π) (by rw [map_div₀, le_div_iff₀ hPiNeZero, ← pow_succ]; exact hK)
-        (by rw [map_div₀, div_lt_one₀ hPiNeZero]; exact hfπ)
+      have hPiNeZero2 : π ≠ 0 := (Valuation.ne_zero_iff _).1 hPiNe28.ne'
+      obtain ⟨n, hn⟩ := ih (f / π) (by rw [map_div₀, le_div_iff₀ hPiNe28, ← pow_succ]; exact hK)
+        (by rw [map_div₀, div_lt_one₀ hPiNe28]; exact hfπ)
       refine ⟨n + 1, ?_⟩
-      have e : f = f / π * π := (div_mul_cancel₀ f hPiNe).symm
+      have e : f = f / π * π := (div_mul_cancel₀ f hPiNeZero2).symm
       rw [e, map_mul, hn, pow_succ]
 
 theorem exists_small_parameter_finite_ext {k L : Type} [Field k] [Field L] [Algebra k L]
@@ -331,63 +331,63 @@ theorem exists_small_parameter_finite_ext {k L : Type} [Field k] [Field L] [Alge
 
 theorem exists_uniformizer_at_point {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L]
     (hC : IsCurveFunctionField k L) (P : ValuationSubring L) (hP : P ∈ points2 k L) : ∃ π : L, Uniform2 P π := by
-  obtain ⟨t, hPos12, ht, hfin⟩ := exists_small_parameter_finite_ext hC P hP
+  obtain ⟨t, htNe20, ht, hfin⟩ := exists_small_parameter_finite_ext hC P hP
   have hk : ∀ c : k, algebraMap k L c ∈ P := hP.1
-  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPos12)
-  obtain ⟨a, ⟨π, hPiVanish, hPiTrans, hPiValue⟩, hmax⟩ := Set.exists_max_image _ id
-    (finite_values_in_parameter_interval P hk hPos12 ht) ⟨P.valuation t, t, rfl, le_rfl, ht⟩
-  subst hPiVanish
-  have hPiNeZero : 0 < P.valuation π := hγ.trans_le hPiTrans
-  have hMaximal : ∀ f : L, P.valuation t ≤ P.valuation f → P.valuation f < 1 →
+  have hγ : 0 < P.valuation t := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 htNe20)
+  obtain ⟨a, ⟨π, hPiMem2, hTranscPi2, hValLtOne26⟩, hmax⟩ := Set.exists_max_image _ id
+    (finite_values_in_parameter_interval P hk htNe20 ht) ⟨P.valuation t, t, rfl, le_rfl, ht⟩
+  subst hPiMem2
+  have hPiNe28 : 0 < P.valuation π := hγ.trans_le hTranscPi2
+  have hPiMinimal : ∀ f : L, P.valuation t ≤ P.valuation f → P.valuation f < 1 →
       P.valuation f ≤ P.valuation π := fun f h1 h2 => hmax _ ⟨f, rfl, h1, h2⟩
-  obtain ⟨M, hM⟩ := exists_pow_le_of_finite_interval P (finite_values_in_parameter_interval P hk hPos12 ht) hPiNeZero hPiValue
-  have hLow4 : ∀ f : L, f ≠ 0 → P.valuation f < 1 →
+  obtain ⟨M, hM⟩ := exists_pow_le_of_finite_interval P (finite_values_in_parameter_interval P hk htNe20 ht) hPiNe28 hValLtOne26
+  have hFinrankGe2 : ∀ f : L, f ≠ 0 → P.valuation f < 1 →
       ∃ n : ℕ, P.valuation f = P.valuation π ^ n := by
-    intro f hfNeZero2 hf1
-    obtain ⟨N, hN⟩ := exists_parameter_pow_le_value P hk hPos12 ht f hfNeZero2 hf1
-    apply value_eq_pow_of_maximal_value P hPiTrans hPiNeZero hMaximal (M * N) f _ hf1
+    intro f hNe75 hf1
+    obtain ⟨N, hN⟩ := exists_parameter_pow_le_value P hk htNe20 ht f hNe75 hf1
+    apply value_eq_pow_of_maximal_value P hTranscPi2 hPiNe28 hPiMinimal (M * N) f _ hf1
     calc P.valuation π ^ (M * N) = (P.valuation π ^ M) ^ N := pow_mul _ _ _
       _ ≤ P.valuation t ^ N := pow_le_pow_left' hM N
       _ ≤ P.valuation f := hN
-  refine ⟨π, (Valuation.ne_zero_iff _).1 hPiNeZero.ne', hPiValue, ?_⟩
-  intro f hfNeZero2
+  refine ⟨π, (Valuation.ne_zero_iff _).1 hPiNe28.ne', hValLtOne26, ?_⟩
+  intro f hNe75
   rcases lt_trichotomy (P.valuation f) 1 with h | h | h
-  · obtain ⟨n, hn⟩ := hLow4 f hfNeZero2 h
+  · obtain ⟨n, hn⟩ := hFinrankGe2 f hNe75 h
     refine ⟨-(n : ℤ), ?_⟩
-    rw [map_mul, map_zpow₀, hn, zpow_neg, zpow_natCast, mul_inv_cancel₀ (pow_ne_zero _ hPiNeZero.ne')]
+    rw [map_mul, map_zpow₀, hn, zpow_neg, zpow_natCast, mul_inv_cancel₀ (pow_ne_zero _ hPiNe28.ne')]
   · exact ⟨0, by rw [zpow_zero, mul_one, h]⟩
   · have hf' : P.valuation f⁻¹ < 1 := by
       rw [map_inv₀]
       exact inv_lt_one_of_one_lt₀ h
-    obtain ⟨n, hn⟩ := hLow4 f⁻¹ (inv_ne_zero hfNeZero2) hf'
+    obtain ⟨n, hn⟩ := hFinrankGe2 f⁻¹ (inv_ne_zero hNe75) hf'
     refine ⟨n, ?_⟩
     rw [map_inv₀] at hn
-    rw [map_mul, map_zpow₀, zpow_natCast, ← hn, mul_inv_cancel₀ ((Valuation.ne_zero_iff _).2 hfNeZero2)]
+    rw [map_mul, map_zpow₀, zpow_natCast, ← hn, mul_inv_cancel₀ ((Valuation.ne_zero_iff _).2 hNe75)]
 
 theorem finite_dimensional_of_transcendental2 {k L : Type} [Field k] [Field L] [Algebra k L] (hC : IsCurveFunctionField k L) (t : L)
     (ht : Transcendental k t) : FiniteDimensional k⟮t⟯ L := by
-  obtain ⟨⟨t0, hPos12, hfin⟩, -⟩ := hC
+  obtain ⟨⟨t0, htNe20, hfin⟩, -⟩ := hC
   have : Algebra.IsAlgebraic k⟮t0⟯ L := Algebra.IsAlgebraic.of_finite k⟮t0⟯ L
   have halg : IsAlgebraic k⟮t⟯ t0 :=
-    isAlgebraic_adjoin_iff.mpr (.adjoin_singleton hPos12 ht
+    isAlgebraic_adjoin_iff.mpr (.adjoin_singleton htNe20 ht
       (isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic t)))
-  let fieldTX := IntermediateField.restrictScalars k k⟮t⟯⟮t0⟯
-  let fieldXT := IntermediateField.restrictScalars k k⟮t0⟯⟮t⟯
-  let : Algebra k⟮t⟯ fieldTX := k⟮t⟯⟮t0⟯.algebra
-  let : Module k⟮t⟯ fieldTX := Algebra.toModule
-  let : SMul k⟮t⟯ fieldTX := Algebra.toSMul
-  let : Algebra k⟮t0⟯ fieldXT := k⟮t0⟯⟮t⟯.algebra
-  let : Module k⟮t0⟯ fieldXT := Algebra.toModule
-  let : SMul k⟮t0⟯ fieldXT := Algebra.toSMul
-  have : FiniteDimensional k⟮t⟯ fieldTX :=
+  let towerField := IntermediateField.restrictScalars k k⟮t⟯⟮t0⟯
+  let swappedTower := IntermediateField.restrictScalars k k⟮t0⟯⟮t⟯
+  let : Algebra k⟮t⟯ towerField := k⟮t⟯⟮t0⟯.algebra
+  let : Module k⟮t⟯ towerField := Algebra.toModule
+  let : SMul k⟮t⟯ towerField := Algebra.toSMul
+  let : Algebra k⟮t0⟯ swappedTower := k⟮t0⟯⟮t⟯.algebra
+  let : Module k⟮t0⟯ swappedTower := Algebra.toModule
+  let : SMul k⟮t0⟯ swappedTower := Algebra.toSMul
+  have : FiniteDimensional k⟮t⟯ towerField :=
     adjoin.finiteDimensional (isAlgebraic_iff_isIntegral.mp halg)
-  have : FiniteDimensional fieldTX L := by
-    unfold fieldTX
+  have : FiniteDimensional towerField L := by
+    unfold towerField
     rw [adjoin_simple_comm]
-    have : IsScalarTower k⟮t0⟯ fieldXT L := isScalarTower_mid' k⟮t0⟯⟮t⟯
-    exact .right k⟮t0⟯ fieldXT L
-  have : IsScalarTower k⟮t⟯ fieldTX L := isScalarTower_mid' k⟮t⟯⟮t0⟯
-  exact .trans k⟮t⟯ fieldTX L
+    have : IsScalarTower k⟮t0⟯ swappedTower L := isScalarTower_mid' k⟮t0⟯⟮t⟯
+    exact .right k⟮t0⟯ swappedTower L
+  have : IsScalarTower k⟮t⟯ towerField L := isScalarTower_mid' k⟮t⟯⟮t0⟯
+  exact .trans k⟮t⟯ towerField L
 
 theorem mem_all_valuations_iff_integral2 {k L : Type} [Field k] [Field L] [Algebra k L] (t f : L) :
     (∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → t ∈ O → f ∈ O) ↔
@@ -435,12 +435,12 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
     m ≤ n * finrank k⟮t⟯ L := by
   classical
   set S := integralClosure (Algebra.adjoin k {t}) L with hS
-  have hPos12 : t ≠ 0 := ht.ne_zero
+  have htNe20 : t ≠ 0 := ht.ne_zero
   have hinj : Function.Injective (aeval (R := k) t) := transcendental_iff_injective.mp ht
   letI : Algebra k[X] L := (aeval (R := k) t).toRingHom.toAlgebra
-  have hOff2 : ∀ (p : k[X]) (x : L), p • x = aeval t p * x := fun p x => Algebra.smul_def p x
+  have hSmulDef : ∀ (p : k[X]) (x : L), p • x = aeval t p * x := fun p x => Algebra.smul_def p x
   have : Module.IsTorsionFree k[X] L := Module.IsTorsionFree.of_smul_eq_zero fun r x h => by
-    rw [hOff2] at h
+    rw [hSmulDef] at h
     rcases mul_eq_zero.mp h with h | h
     · left
       exact hinj (by simpa using h)
@@ -451,7 +451,7 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
       (isIntegral_algebraMap (R := Algebra.adjoin k {t}) (A := L)
         (x := ⟨aeval t p, Polynomial.aeval_mem_adjoin_singleton k t⟩))
   set M : Submodule k[X] L := Submodule.span k[X] (Set.range s) with hM
-  have hMLe4 : ∀ x ∈ M, x ∈ S := by
+  have hSubset : ∀ x ∈ M, x ∈ S := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -460,7 +460,7 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
     | zero => exact S.zero_mem
     | add x y _ _ hx hy => exact S.add_mem hx hy
     | smul a x _ hx =>
-      rw [hOff2]
+      rw [hSmulDef]
       exact S.mul_mem (hA a) hx
   have : Module.Finite k[X] M := Module.Finite.span_of_finite _ (Set.finite_range s)
   have : Module.Free k[X] M := Module.free_of_finite_type_torsion_free'
@@ -474,7 +474,7 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
     choose P hP using hP
     have h0 : ∑ l, P l • b l = 0 := by
       apply Subtype.ext
-      simp only [Submodule.coe_sum, Submodule.coe_smul, hOff2, hP, ZeroMemClass.coe_zero]
+      simp only [Submodule.coe_sum, Submodule.coe_smul, hSmulDef, hP, ZeroMemClass.coe_zero]
       have := congrArg (fun z => aeval t D * z) hg
       simp only [mul_zero, Finset.mul_sum] at this
       rw [← this]
@@ -487,8 +487,8 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
     rw [hPl, map_zero] at this
     exact Subtype.ext ((mul_eq_zero.mp this.symm).resolve_right hD)
   have hmem : ∀ i, s i ∈ M := fun i => Submodule.subset_span ⟨i, rfl⟩
-  let v : Fin m → (Module.Free.ChooseBasisIndex k[X] M × Fin n → k) := fun i hLabel =>
-    (b.repr ⟨s i, hmem i⟩ hLabel.1).coeff hLabel.2
+  let v : Fin m → (Module.Free.ChooseBasisIndex k[X] M × Fin n → k) := fun i index =>
+    (b.repr ⟨s i, hmem i⟩ index.1).coeff index.2
   have hWitness : LinearIndependent k v := by
     rw [Fintype.linearIndependent_iff]
     intro c hc
@@ -496,24 +496,24 @@ theorem independent_mod_pow_card_le {k L : Type} [Field k] [CharZero k] [Field L
       apply hind c
       set x : M := ∑ i, (C (c i)) • (⟨s i, hmem i⟩ : M) with hx
       have hxL : (x : L) = ∑ i, c i • s i := by
-        simp only [hx, Submodule.coe_sum, Submodule.coe_smul, hOff2, aeval_C, Algebra.smul_def]
-      have hSelection : ∀ l, ∀ j < n, (b.repr x l).coeff j = 0 := by
+        simp only [hx, Submodule.coe_sum, Submodule.coe_smul, hSmulDef, aeval_C, Algebra.smul_def]
+      have hCoeffZero : ∀ l, ∀ j < n, (b.repr x l).coeff j = 0 := by
         intro l j hj
         have := congrFun hc (l, ⟨j, hj⟩)
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, v] at this
         rw [← this, hx, map_sum]
         simp only [map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
           smul_eq_mul, finsetSum_coeff, coeff_C_mul]
-      have hWeightEq : ∀ l, X ^ n ∣ b.repr x l := fun l => X_pow_dvd_iff.2 (hSelection l)
-      choose q hq using hWeightEq
+      have hXPowDvd : ∀ l, X ^ n ∣ b.repr x l := fun l => X_pow_dvd_iff.2 (hCoeffZero l)
+      choose q hq using hXPowDvd
       have hxy : x = (X ^ n : k[X]) • ∑ l, q l • b l := by
         conv_lhs => rw [← b.sum_repr x]
         rw [Finset.smul_sum]
         refine Finset.sum_congr rfl fun l _ => ?_
         rw [hq l, mul_smul]
-      rw [← hxL, hxy, Submodule.coe_smul, hOff2, map_pow, aeval_X, mul_comm,
-        ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero n hPos12), one_mul]
-      exact hMLe4 _ (Submodule.coe_mem _)
+      rw [← hxL, hxy, Submodule.coe_smul, hSmulDef, map_pow, aeval_X, mul_comm,
+        ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero n htNe20), one_mul]
+      exact hSubset _ (Submodule.coe_mem _)
     intro i
     rw [hc0]
     rfl
@@ -537,36 +537,36 @@ theorem local_divisibility_dichotomy {S : Type} [CommRing S] [IsDedekindDomain S
     ∃ z, z ∉ Q ∧ ∃ s, z * c = d * s ∨ (z * d = c * s ∧ s ∈ Q) := by
   have hc' : Ideal.span {c} ≠ ⊥ := by rw [Ne, Ideal.span_singleton_eq_bot]; exact hc
   have hd' : Ideal.span {d} ≠ ⊥ := by rw [Ne, Ideal.span_singleton_eq_bot]; exact hd
-  obtain ⟨IsHeightData, hWitness2, hcBound3⟩ := Ideal.eq_prime_pow_mul_coprime hc' Q
-  obtain ⟨thetaNonvanishingDomain, hJAux2, hDistLe5⟩ := Ideal.eq_prime_pow_mul_coprime hd' Q
-  generalize Multiset.count Q _ = γ at hcBound3
-  generalize Multiset.count Q _ = δ at hDistLe5
-  have hLogNorm3 : ∀ J : Ideal S, Q ⊔ J = ⊤ → ¬ J ≤ Q := fun J hIndexJ hle =>
+  obtain ⟨primePowFactor, hWitness3, hCoprimeEq⟩ := Ideal.eq_prime_pow_mul_coprime hc' Q
+  obtain ⟨dPrimeFactor, hDFactorEq, hDLt2⟩ := Ideal.eq_prime_pow_mul_coprime hd' Q
+  generalize Multiset.count Q _ = γ at hCoprimeEq
+  generalize Multiset.count Q _ = δ at hDLt2
+  have hCoprimeNotLe : ∀ J : Ideal S, Q ⊔ J = ⊤ → ¬ J ≤ Q := fun J hIndexJ hle =>
     hQ.ne_top (by rw [← hIndexJ, sup_eq_left.mpr hle])
   rcases le_or_gt δ γ with h | h
-  · obtain ⟨z, hzJ, hZero2⟩ := SetLike.not_le_iff_exists.mp (hLogNorm3 thetaNonvanishingDomain hJAux2)
-    have hMem37 : c ∈ Q ^ δ := by
+  · obtain ⟨z, hzJ, hNotLtOne⟩ := SetLike.not_le_iff_exists.mp (hCoprimeNotLe dPrimeFactor hDFactorEq)
+    have hCMemPow : c ∈ Q ^ δ := by
       have : c ∈ Ideal.span {c} := Ideal.mem_span_singleton_self c
-      rw [hcBound3] at this
+      rw [hCoprimeEq] at this
       have h1 : c ∈ Q ^ γ := Ideal.mul_le_left this
       exact Ideal.pow_le_pow_right (I := Q) h h1
-    have hInput5 : z * c ∈ Ideal.span {d} := by
-      rw [hDistLe5, mul_comm (Q ^ δ)]
-      exact Ideal.mul_mem_mul hzJ hMem37
-    obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.mp hInput5
-    exact ⟨z, hZero2, s, Or.inl (by rw [← hs]; ring)⟩
-  · obtain ⟨z, hzJ, hZero2⟩ := SetLike.not_le_iff_exists.mp (hLogNorm3 IsHeightData hWitness2)
+    have hZcMem : z * c ∈ Ideal.span {d} := by
+      rw [hDLt2, mul_comm (Q ^ δ)]
+      exact Ideal.mul_mem_mul hzJ hCMemPow
+    obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.mp hZcMem
+    exact ⟨z, hNotLtOne, s, Or.inl (by rw [← hs]; ring)⟩
+  · obtain ⟨z, hzJ, hNotLtOne⟩ := SetLike.not_le_iff_exists.mp (hCoprimeNotLe primePowFactor hWitness3)
     have hdmem : d ∈ Q ^ (γ + 1) := by
       have : d ∈ Ideal.span {d} := Ideal.mem_span_singleton_self d
-      rw [hDistLe5] at this
+      rw [hDLt2] at this
       have h1 : d ∈ Q ^ δ := Ideal.mul_le_left this
       exact Ideal.pow_le_pow_right (I := Q) h h1
-    have hZAux2 : z * d ∈ Ideal.span {c} * Q := by
-      have e : Ideal.span {c} * Q = IsHeightData * Q ^ (γ + 1) := by rw [hcBound3]; ring
+    have hZdMem : z * d ∈ Ideal.span {c} * Q := by
+      have e : Ideal.span {c} * Q = primePowFactor * Q ^ (γ + 1) := by rw [hCoprimeEq]; ring
       rw [e]
       exact Ideal.mul_mem_mul hzJ hdmem
-    obtain ⟨s, hsAux4, hs⟩ := Ideal.mem_span_singleton_mul.mp hZAux2
-    exact ⟨z, hZero2, s, Or.inr ⟨hs.symm, hsAux4⟩⟩
+    obtain ⟨s, hsMem29, hs⟩ := Ideal.mem_span_singleton_mul.mp hZdMem
+    exact ⟨z, hNotLtOne, s, Or.inr ⟨hs.symm, hsMem29⟩⟩
 
 theorem valuation_subring_le_of_same_center {L S : Type} [Field L] [CommRing S] [IsDedekindDomain S]
     [Algebra S L] [IsFractionRing S L] (O P : ValuationSubring L) (Q : Ideal S) [Q.IsMaximal]
@@ -576,81 +576,81 @@ theorem valuation_subring_le_of_same_center {L S : Type} [Field L] [CommRing S] 
   intro x hx
   by_contra hxP
   have hx0 : x ≠ 0 := fun h => hxP (h ▸ P.zero_mem)
-  have hyAux2 : P.valuation x⁻¹ < 1 := by
+  have hValInvLt : P.valuation x⁻¹ < 1 := by
     have hle : P.valuation x⁻¹ ≤ 1 :=
       (P.valuation_le_one_iff _).mpr ((P.mem_or_inv_mem x).resolve_left hxP)
     refine lt_of_le_of_ne hle fun h => hxP ((P.valuation_le_one_iff x).mp ?_)
     rw [map_inv₀, inv_eq_one] at h
     exact h.le
   obtain ⟨c, d, hd, hcd⟩ := IsFractionRing.div_surjective S x⁻¹
-  have hdNonneg : d ≠ 0 := nonZeroDivisors.ne_zero hd
-  have hdCastNe : algebraMap S L d ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hd
-  have hcLower2 : algebraMap S L c ≠ 0 := by
+  have hDNeZero : d ≠ 0 := nonZeroDivisors.ne_zero hd
+  have hDMapNeZero : algebraMap S L d ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hd
+  have hCMapNeZero : algebraMap S L c ≠ 0 := by
     intro h
     rw [h, zero_div] at hcd
     exact hx0 (inv_eq_zero.mp hcd.symm)
-  have hc0 : c ≠ 0 := fun h => hcLower2 (by rw [h, map_zero])
-  obtain ⟨z, hZero2, s, hs⟩ := local_divisibility_dichotomy Q c d hc0 hdNonneg
-  have hEvalMem3 : O.valuation (algebraMap S L z) = 1 :=
-    le_antisymm ((O.valuation_le_one_iff _).mpr (hO z)) (not_lt.mp fun h => hZero2 ((hMemO11 z).mpr h))
-  have hEvalAux : P.valuation (algebraMap S L z) = 1 :=
-    le_antisymm ((P.valuation_le_one_iff _).mpr (hP z)) (not_lt.mp fun h => hZero2 ((hQP z).mpr h))
-  have hzAux5 : algebraMap S L z ≠ 0 := fun h => by rw [h, map_zero] at hEvalMem3; exact zero_ne_one hEvalMem3
-  rcases hs with hs | ⟨hs, hsAux4⟩
+  have hc0 : c ≠ 0 := fun h => hCMapNeZero (by rw [h, map_zero])
+  obtain ⟨z, hNotLtOne, s, hs⟩ := local_divisibility_dichotomy Q c d hc0 hDNeZero
+  have hOValZ : O.valuation (algebraMap S L z) = 1 :=
+    le_antisymm ((O.valuation_le_one_iff _).mpr (hO z)) (not_lt.mp fun h => hNotLtOne ((hMemO11 z).mpr h))
+  have hPValZ : P.valuation (algebraMap S L z) = 1 :=
+    le_antisymm ((P.valuation_le_one_iff _).mpr (hP z)) (not_lt.mp fun h => hNotLtOne ((hQP z).mpr h))
+  have hZMapNeZero : algebraMap S L z ≠ 0 := fun h => by rw [h, map_zero] at hOValZ; exact zero_ne_one hOValZ
+  rcases hs with hs | ⟨hs, hsMem29⟩
   · have hm := congrArg (algebraMap S L) hs
     simp only [map_mul] at hm
     have hs' : algebraMap S L s = algebraMap S L z * x⁻¹ := by
-      rw [← hcd, mul_div_assoc', eq_div_iff hdCastNe]
+      rw [← hcd, mul_div_assoc', eq_div_iff hDMapNeZero]
       linear_combination -hm
     have hsP : P.valuation (algebraMap S L s) < 1 := by
-      rw [hs', map_mul, hEvalAux, one_mul]
-      exact hyAux2
-    have hsMem := (hMemO11 s).mp ((hQP s).mpr hsP)
-    have hY5 : O.valuation x⁻¹ < 1 := by
+      rw [hs', map_mul, hPValZ, one_mul]
+      exact hValInvLt
+    have hSMem := (hMemO11 s).mp ((hQP s).mpr hsP)
+    have hOValInvLt : O.valuation x⁻¹ < 1 := by
       have e : x⁻¹ = algebraMap S L s * (algebraMap S L z)⁻¹ := by
         rw [hs']
         field_simp
-      rw [e, map_mul, map_inv₀, hEvalMem3, inv_one, mul_one]
-      exact hsMem
-    have hXIntegral : O.valuation x ≤ 1 := (O.valuation_le_one_iff x).mpr hx
+      rw [e, map_mul, map_inv₀, hOValZ, inv_one, mul_one]
+      exact hSMem
+    have hOValLe : O.valuation x ≤ 1 := (O.valuation_le_one_iff x).mpr hx
     have hlt : O.valuation x * O.valuation x⁻¹ < 1 :=
-      lt_of_le_of_lt (mul_le_of_le_one_left' hXIntegral) hY5
+      lt_of_le_of_lt (mul_le_of_le_one_left' hOValLe) hOValInvLt
     rw [← map_mul, mul_inv_cancel₀ hx0, map_one] at hlt
     exact lt_irrefl _ hlt
   · have hm := congrArg (algebraMap S L) hs
     simp only [map_mul] at hm
     have hx' : x = algebraMap S L s * (algebraMap S L z)⁻¹ := by
       have e : x = algebraMap S L d / algebraMap S L c := by rw [← inv_div, hcd, inv_inv]
-      rw [e, ← div_eq_mul_inv, div_eq_div_iff hcLower2 hzAux5]
+      rw [e, ← div_eq_mul_inv, div_eq_div_iff hCMapNeZero hZMapNeZero]
       linear_combination hm
-    have hxBound7 : P.valuation x < 1 := by
-      rw [hx', map_mul, map_inv₀, hEvalAux, inv_one, mul_one]
-      exact (hQP s).mp hsAux4
-    exact hxP ((P.valuation_le_one_iff x).mp hxBound7.le)
+    have hPValLt : P.valuation x < 1 := by
+      rw [hx', map_mul, map_inv₀, hPValZ, inv_one, mul_one]
+      exact (hQP s).mp hsMem29
+    exact hxP ((P.valuation_le_one_iff x).mp hPValLt.le)
 
 theorem exists_unit_vanishing_at_other_zeros {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L]
     (hC : IsCurveFunctionField k L) (P : ValuationSubring L) (hP : P ∈ points2 k L) (π : L) (hπ : Uniform2 P π)
     (n : ℕ) : ∃ u ∈ integralClosure (Algebra.adjoin k {π}) L, P.valuation u = 1 ∧
       ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → O ≠ P → π ∈ O →
         u * (π ^ n)⁻¹ ∈ O := by
-  have hPBound4 := hP.1
+  have hPMem := hP.1
   have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff π).mp hπ.2.1.le
   have hD : ∀ f, f ∈ integralClosure (Algebra.adjoin k {π}) L → ∀ O : ValuationSubring L,
       (∀ c : k, algebraMap k L c ∈ O) → π ∈ O → f ∈ O :=
     fun f hf O hk hPiMem => (mem_all_valuations_iff_integral2 π f).mpr hf O hk hPiMem
-  have hPiTrans : Transcendental k π := by
+  have hTranscPi2 : Transcendental k π := by
     intro halg
     have hmem : π⁻¹ ∈ integralClosure (Algebra.adjoin k {π}) L :=
       halg.inv.isIntegral.tower_top
-    have h1 := (P.valuation_le_one_iff _).mpr (hD _ hmem P hPBound4 hImageSpec2)
+    have h1 := (P.valuation_le_one_iff _).mpr (hD _ hmem P hPMem hImageSpec2)
     have h2 : P.valuation π * P.valuation π⁻¹ < 1 :=
       lt_of_le_of_lt (mul_le_of_le_one_right' h1) hπ.2.1
     rw [← map_mul, mul_inv_cancel₀ hπ.1, map_one] at h2
     exact lt_irrefl _ h2
-  have : FiniteDimensional k⟮π⟯ L := finite_dimensional_of_transcendental2 hC π hPiTrans
+  have : FiniteDimensional k⟮π⟯ L := finite_dimensional_of_transcendental2 hC π hTranscPi2
   have : IsPrincipalIdealRing (Algebra.adjoin k {π}) := by
     have hinj : Function.Injective (Polynomial.aeval (R := k) π) :=
-      transcendental_iff_injective.mp hPiTrans
+      transcendental_iff_injective.mp hTranscPi2
     let e := (AlgEquiv.ofInjective (Polynomial.aeval (R := k) π) hinj).trans
       (Subalgebra.equivOfEq _ _ (Algebra.adjoin_singleton_eq_range_aeval k π).symm)
     exact IsPrincipalIdealRing.of_surjective (e : k[X] →+* Algebra.adjoin k {π}) e.surjective
@@ -666,65 +666,65 @@ theorem exists_unit_vanishing_at_other_zeros {k L : Type} [Field k] [CharZero k]
     integralClosure.isDedekindDomain (Algebra.adjoin k {π}) k⟮π⟯ L
   have : IsFractionRing (integralClosure (Algebra.adjoin k {π}) L) L :=
     integralClosure.isFractionRing_of_finite_extension k⟮π⟯ L
-  have hSubring : ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O →
+  have hPiIntegral : ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O →
       ∀ s : integralClosure (Algebra.adjoin k {π}) L,
         algebraMap (integralClosure (Algebra.adjoin k {π}) L) L s ∈ O :=
     fun O hk h s => hD s s.2 O hk h
-  have hPiMem13 : π ∈ integralClosure (Algebra.adjoin k {π}) L :=
+  have hPiIntClosure : π ∈ integralClosure (Algebra.adjoin k {π}) L :=
     (mem_all_valuations_iff_integral2 π π).mp (fun O _ h => h)
-  let π' : integralClosure (Algebra.adjoin k {π}) L := ⟨π, hPiMem13⟩
-  obtain ⟨hRatio6, hQPrime8, hQP⟩ := exists_prime_valuation_center P (hSubring P hPBound4 hImageSpec2)
-  have hPiPrimeMem3 : π' ∈ hRatio6 := (hQP π').mpr hπ.2.1
-  have hPiPrimeNe : π' ≠ 0 := fun h => hπ.1 (congrArg Subtype.val h)
-  have hQMaximal3 : hRatio6.IsMaximal := hQPrime8.isMaximal (fun h => hPiPrimeNe (by
+  let π' : integralClosure (Algebra.adjoin k {π}) L := ⟨π, hPiIntClosure⟩
+  obtain ⟨center2, hQPrime8, hQP⟩ := exists_prime_valuation_center P (hPiIntegral P hPMem hImageSpec2)
+  have hPiPrimeMem3 : π' ∈ center2 := (hQP π').mpr hπ.2.1
+  have hPiNeZero3 : π' ≠ 0 := fun h => hπ.1 (congrArg Subtype.val h)
+  have hQMaximal3 : center2.IsMaximal := hQPrime8.isMaximal (fun h => hPiNeZero3 (by
     rw [h] at hPiPrimeMem3
     exact (Submodule.mem_bot _).mp hPiPrimeMem3))
   have hI : Ideal.span {π' ^ n} ≠ ⊥ := by
     rw [Ne, Ideal.span_singleton_eq_bot]
-    exact pow_ne_zero _ hPiPrimeNe
-  obtain ⟨J, hIndexJ, hIJ⟩ := Ideal.eq_prime_pow_mul_coprime hI hRatio6
-  generalize Multiset.count hRatio6 _ = a at hIJ
-  have hJQ : ¬ J ≤ hRatio6 := fun hle => hQMaximal3.ne_top (by rw [← hIndexJ, sup_eq_left.mpr hle])
-  obtain ⟨u, huMem3, hMapEq3⟩ := SetLike.not_le_iff_exists.mp hJQ
+    exact pow_ne_zero _ hPiNeZero3
+  obtain ⟨J, hIndexJ, hIJ⟩ := Ideal.eq_prime_pow_mul_coprime hI center2
+  generalize Multiset.count center2 _ = a at hIJ
+  have hJNotLe : ¬ J ≤ center2 := fun hle => hQMaximal3.ne_top (by rw [← hIndexJ, sup_eq_left.mpr hle])
+  obtain ⟨u, huMem, huNotMem⟩ := SetLike.not_le_iff_exists.mp hJNotLe
   refine ⟨(u : L), u.2, ?_, ?_⟩
-  · exact le_antisymm ((P.valuation_le_one_iff _).mpr (hSubring P hPBound4 hImageSpec2 u))
-      (not_lt.mp fun h => hMapEq3 ((hQP u).mpr h))
-  · intro O hWithin2 hPRelation hPiMem
-    obtain ⟨hQLeO, hIdealPrime3, hMemO11⟩ := exists_prime_valuation_center O (hSubring O hWithin2 hPiMem)
-    have hNonzero : ¬ hRatio6 ^ a ≤ hQLeO := by
+  · exact le_antisymm ((P.valuation_le_one_iff _).mpr (hPiIntegral P hPMem hImageSpec2 u))
+      (not_lt.mp fun h => huNotMem ((hQP u).mpr h))
+  · intro O hConstMem hOEqP hPiMem
+    obtain ⟨center, hIdealPrime3, hMemO11⟩ := exists_prime_valuation_center O (hPiIntegral O hConstMem hPiMem)
+    have hNonzero : ¬ center2 ^ a ≤ center := by
       intro hle
-      have h1 : hRatio6 ≤ hQLeO := hIdealPrime3.le_of_pow_le hle
-      have h2 : hQLeO ≠ ⊤ := fun h => by
-        have hFirst := (hMemO11 1).mp (h ▸ Submodule.mem_top)
-        rw [map_one, map_one] at hFirst
-        exact lt_irrefl _ hFirst
-      have h3 : hRatio6 = hQLeO := hQMaximal3.eq_of_le h2 h1
-      have hMemIffValLtOne : ∀ s, s ∈ hRatio6 ↔
+      have h1 : center2 ≤ center := hIdealPrime3.le_of_pow_le hle
+      have h2 : center ≠ ⊤ := fun h => by
+        have hOneMem := (hMemO11 1).mp (h ▸ Submodule.mem_top)
+        rw [map_one, map_one] at hOneMem
+        exact lt_irrefl _ hOneMem
+      have h3 : center2 = center := hQMaximal3.eq_of_le h2 h1
+      have hMemIffValLtOne : ∀ s, s ∈ center2 ↔
           O.valuation (algebraMap (integralClosure (Algebra.adjoin k {π}) L) L s) < 1 := by
         rw [h3]
         exact hMemO11
-      exact hPRelation (le_antisymm
-        (valuation_subring_le_of_same_center O P hRatio6 (hSubring O hWithin2 hPiMem) (hSubring P hPBound4 hImageSpec2) hMemIffValLtOne hQP)
-        (valuation_subring_le_of_same_center P O hRatio6 (hSubring P hPBound4 hImageSpec2) (hSubring O hWithin2 hPiMem) hQP hMemIffValLtOne))
-    obtain ⟨q, hqa, hqLeQ⟩ := SetLike.not_le_iff_exists.mp hNonzero
-    have huPrime : u * q ∈ Ideal.span {π' ^ n} := by
+      exact hOEqP (le_antisymm
+        (valuation_subring_le_of_same_center O P center2 (hPiIntegral O hConstMem hPiMem) (hPiIntegral P hPMem hImageSpec2) hMemIffValLtOne hQP)
+        (valuation_subring_le_of_same_center P O center2 (hPiIntegral P hPMem hImageSpec2) (hPiIntegral O hConstMem hPiMem) hQP hMemIffValLtOne))
+    obtain ⟨q, hqa, hqNotMem⟩ := SetLike.not_le_iff_exists.mp hNonzero
+    have hUqMem : u * q ∈ Ideal.span {π' ^ n} := by
       rw [hIJ, mul_comm]
-      exact Ideal.mul_mem_mul huMem3 hqa
-    obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.mp huPrime
-    have hqLower : O.valuation (q : L) = 1 :=
-      le_antisymm ((O.valuation_le_one_iff _).mpr (hSubring O hWithin2 hPiMem q))
-        (not_lt.mp fun h => hqLeQ ((hMemO11 q).mpr h))
-    have hqPos2 : (q : L) ≠ 0 := fun h => by rw [h, map_zero] at hqLower; exact zero_ne_one hqLower
+      exact Ideal.mul_mem_mul huMem hqa
+    obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.mp hUqMem
+    have hValOne36 : O.valuation (q : L) = 1 :=
+      le_antisymm ((O.valuation_le_one_iff _).mpr (hPiIntegral O hConstMem hPiMem q))
+        (not_lt.mp fun h => hqNotMem ((hMemO11 q).mpr h))
+    have hqNe29 : (q : L) ≠ 0 := fun h => by rw [h, map_zero] at hValOne36; exact zero_ne_one hValOne36
     have hs' : (s : L) * π ^ n = (u : L) * (q : L) := by
       have h := congrArg Subtype.val hs
       simpa using h
     have heq : (u : L) * (π ^ n)⁻¹ = (s : L) * (q : L)⁻¹ := by
-      rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_eq_div_iff (pow_ne_zero _ hπ.1) hqPos2]
+      rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_eq_div_iff (pow_ne_zero _ hπ.1) hqNe29]
       linear_combination -hs'
     rw [heq]
     apply (O.valuation_le_one_iff _).mp
-    rw [map_mul, map_inv₀, hqLower, inv_one, mul_one]
-    exact (O.valuation_le_one_iff _).mpr (hSubring O hWithin2 hPiMem s)
+    rw [map_mul, map_inv₀, hValOne36, inv_one, mul_one]
+    exact (O.valuation_le_one_iff _).mpr (hPiIntegral O hConstMem hPiMem s)
 
 theorem mul_inv_uniformizer_mem {L : Type} [Field L] {P : ValuationSubring L} {π : L}
     (hπ : Uniform2 P π) {x : L} (hx : P.valuation x < 1) : x * π⁻¹ ∈ P := by
@@ -740,7 +740,7 @@ theorem mul_inv_uniformizer_mem {L : Type} [Field L] {P : ValuationSubring L} {�
       exact lt_of_le_of_lt (mul_le_of_le_one_right' h1) hx
     rw [hm] at h2
     exact lt_irrefl _ h2
-  · have hPiNeZero : π ≠ 0 := hπ.1
+  · have hPiNe28 : π ≠ 0 := hπ.1
     have e : x * π⁻¹ = (x * π ^ Int.negSucc j) * π ^ j := by
       rw [zpow_negSucc]
       field_simp
@@ -756,17 +756,17 @@ theorem mem_single_pole_space_iff {k L : Type} [Field k] [Field L] [Algebra k L]
       f ∈ O) ∧ f * π ^ n ∈ P := by
   constructor
   · intro hf
-    refine ⟨fun O hO hPRelation => ?_, ?_⟩
+    refine ⟨fun O hO hOEqP => ?_, ?_⟩
     · have := hf O hO
-      rwa [ite_eq_right hPRelation, mul_one] at this
+      rwa [ite_eq_right hOEqP, mul_one] at this
     · have := hf P hP
       rwa [ite_eq_left rfl] at this
   · rintro ⟨h1, h2⟩ O hO
-    by_cases hPRelation : O = P
-    · subst hPRelation
+    by_cases hOEqP : O = P
+    · subst hOEqP
       rwa [ite_eq_left rfl]
-    · rw [ite_eq_right hPRelation, mul_one]
-      exact h1 O hO hPRelation
+    · rw [ite_eq_right hOEqP, mul_one]
+      exact h1 O hO hOEqP
 
 theorem single_pole_space_zero_le_span_one {k L : Type} [Field k] [Field L] [Algebra k L] (hC : IsCurveFunctionField k L)
     (P : ValuationSubring L) (π : L) : singlePoleSpace k P π 0 ≤ k ∙ (1 : L) := by
@@ -786,7 +786,7 @@ theorem single_pole_succ_le_sup_span {k L : Type} [Field k] [Field L] [Algebra k
     exact ⟨0, fun g hg => Submodule.mem_sup_left (h g hg)⟩
   obtain ⟨f₀, hf₀, hf₀'⟩ := h
   refine ⟨f₀, fun g hg => ?_⟩
-  have hPiNeZero : π ≠ 0 := hπ.1
+  have hPiNe28 : π ≠ 0 := hπ.1
   rw [mem_single_pole_space_iff hP.1] at hf₀ hf₀' hg
   have hn : f₀ * π ^ n ∉ P := fun h => hf₀' ⟨hf₀.1, h⟩
   set u := f₀ * π ^ (n + 1) with hu
@@ -804,7 +804,7 @@ theorem single_pole_succ_le_sup_span {k L : Type} [Field k] [Field L] [Algebra k
     intro h0
     rw [h0, map_zero] at hvu
     exact zero_ne_one hvu
-  have hfNeZero2 : f₀ ≠ 0 := by
+  have hNe75 : f₀ ≠ 0 := by
     intro h0
     apply hu0
     rw [hu, h0, zero_mul]
@@ -815,9 +815,9 @@ theorem single_pole_succ_le_sup_span {k L : Type} [Field k] [Field L] [Algebra k
   obtain ⟨c, hc⟩ := hP.2 _ hy
   have hmem : g - c • f₀ ∈ singlePoleSpace k P π n := by
     rw [mem_single_pole_space_iff hP.1]
-    refine ⟨fun O hO hPRelation => ?_, ?_⟩
+    refine ⟨fun O hO hOEqP => ?_, ?_⟩
     · rw [Algebra.smul_def]
-      exact O.sub_mem (hg.1 O hO hPRelation) (O.mul_mem _ _ (hO c) (hf₀.1 O hO hPRelation))
+      exact O.sub_mem (hg.1 O hO hOEqP) (O.mul_mem _ _ (hO c) (hf₀.1 O hO hOEqP))
     · have e1 : (g - c • f₀) * π ^ (n + 1) =
           (g * π ^ (n + 1) * u⁻¹ - algebraMap k L c) * u := by
         rw [Algebra.smul_def]
@@ -879,7 +879,7 @@ theorem coeff_eq_zero_of_scaled_sum_mem {k L : Type} [Field k] [Field L] [Algebr
     (hπi : π⁻¹ ∉ P) : ∀ (m : ℕ) (b : ℕ → k),
       (∑ i ∈ Finset.range m, algebraMap k L (b i) * π ^ i) * (π ^ m)⁻¹ ∈ P →
         ∀ i < m, b i = 0 := by
-  have hPiNeZero : π ≠ 0 := by
+  have hPiNe28 : π ≠ 0 := by
     rintro rfl
     exact hπi (by simp)
   intro m
@@ -896,13 +896,13 @@ theorem coeff_eq_zero_of_scaled_sum_mem {k L : Type} [Field k] [Field L] [Algebr
     rw [hY] at hb
     set Y := ∑ i ∈ Finset.range m, algebraMap k L (b (i + 1)) * π ^ i with hYDef
     set X := (π * Y + algebraMap k L (b 0) * π ^ 0) * (π ^ (m + 1))⁻¹ with hLiftEq
-    have hPrimeComparison : Y ∈ P :=
+    have hYMem : Y ∈ P :=
       P.sum_mem fun i _ => P.mul_mem _ _ (hk _) (P.pow_mem hImageSpec2 i)
     have hXe : algebraMap k L (b 0) = π * (X * π ^ m - Y) := by
       rw [hLiftEq]
       field_simp
       ring
-    have hNonneg6 : b 0 = 0 := by
+    have hB0Zero : b 0 = 0 := by
       by_contra h0
       apply hπi
       have hc : algebraMap k L (b 0) ≠ 0 := (map_ne_zero (algebraMap k L)).mpr h0
@@ -913,16 +913,16 @@ theorem coeff_eq_zero_of_scaled_sum_mem {k L : Type} [Field k] [Field L] [Algebr
       have e : π⁻¹ = algebraMap k L (b 0)⁻¹ * (X * π ^ m - Y) := by
         rw [map_inv₀, hXe, mul_inv, mul_assoc, inv_mul_cancel₀ hDataZ, mul_one]
       rw [e]
-      exact P.mul_mem _ _ (hk _) (P.sub_mem (P.mul_mem _ _ hb (P.pow_mem hImageSpec2 m)) hPrimeComparison)
+      exact P.mul_mem _ _ (hk _) (P.sub_mem (P.mul_mem _ _ hb (P.pow_mem hImageSpec2 m)) hYMem)
     have hb' : Y * (π ^ m)⁻¹ ∈ P := by
       have e : Y * (π ^ m)⁻¹ = X := by
-        rw [hLiftEq, hNonneg6, map_zero, zero_mul, add_zero, pow_succ]
+        rw [hLiftEq, hB0Zero, map_zero, zero_mul, add_zero, pow_succ]
         field_simp
       rw [e]
       exact hb
     intro i hi
     cases i with
-    | zero => exact hNonneg6
+    | zero => exact hB0Zero
     | succ i => exact ih (fun j => b (j + 1)) hb' i (by omega)
 
 theorem exists_pole_space_of_inverse {k L : Type} [Field k] [Field L] [Algebra k L] (π : L) (m : ℕ) :
@@ -943,7 +943,7 @@ theorem exists_pole_space_of_inverse {k L : Type} [Field k] [Field L] [Algebra k
 
 theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L]
     (hC : IsCurveFunctionField k L) (P : ValuationSubring L) (hP : P ∈ points2 k L) (π : L)
-    (hπ : Uniform2 P π) (hStepError : Transcendental k π) (n : ℕ) (V : Submodule k L)
+    (hπ : Uniform2 P π) (hTranscPi : Transcendental k π) (n : ℕ) (V : Submodule k L)
     (hV : ∀ f, f ∈ V ↔ ∀ O : ValuationSubring L,
       (∀ c : k, algebraMap k L c ∈ O) → f * (if π⁻¹ ∈ O then 1 else π ^ n) ∈ O)
     (hfin : FiniteDimensional k V) :
@@ -951,34 +951,34 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
   have := hfin
   have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff π).mp hπ.2.1.le
   have hπi : π⁻¹ ∉ P := inv_uniformizer_not_mem P π hπ
-  have hMemSIff : ∀ f : L, (∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O →
+  have hIntegral : ∀ f : L, (∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O →
       f ∈ O) → f ∈ integralClosure (Algebra.adjoin k {π}) L :=
     fun f h => (mem_all_valuations_iff_integral2 π f).mp h
   have hIntegralClosureLocal : ∀ f ∈ integralClosure (Algebra.adjoin k {π}) L, ∀ O : ValuationSubring L,
       (∀ c : k, algebraMap k L c ∈ O) → π ∈ O → f ∈ O :=
     fun f hf => (mem_all_valuations_iff_integral2 π f).mpr hf
-  have hLocV : singlePoleSpace k P π n ≤ V := by
+  have hSpaceLe : singlePoleSpace k P π n ≤ V := by
     intro f hf
     rw [hV]
     intro O hO
     have h1 : f * (if O = P then π ^ n else 1) ∈ O := hf O hO
-    by_cases hPRelation : O = P
-    · rw [if_pos hPRelation] at h1
-      rwa [if_neg (hPRelation ▸ hπi)]
-    · rw [if_neg hPRelation, mul_one] at h1
+    by_cases hOEqP : O = P
+    · rw [if_pos hOEqP] at h1
+      rwa [if_neg (hOEqP ▸ hπi)]
+    · rw [if_neg hOEqP, mul_one] at h1
       split_ifs with h
       · rwa [mul_one]
       · exact O.mul_mem _ _ h1 (O.pow_mem ((O.mem_or_inv_mem π).resolve_right h) n)
-  have : FiniteDimensional k (singlePoleSpace k P π n) := Submodule.finiteDimensional_of_le hLocV
+  have : FiniteDimensional k (singlePoleSpace k P π n) := Submodule.finiteDimensional_of_le hSpaceLe
   set W : Submodule k V := (singlePoleSpace k P π n).comap V.subtype with hCast2
   have h1 : finrank k (V ⧸ W) + finrank k W = finrank k V :=
     Submodule.finrank_quotient_add_finrank W
   have h2 : finrank k W = finrank k (singlePoleSpace k P π n) :=
-    (Submodule.comapSubtypeEquivOfLe hLocV).finrank_eq
+    (Submodule.comapSubtypeEquivOfLe hSpaceLe).finrank_eq
   set r := finrank k (V ⧸ W) with hr
-  let hFiltrationEq2 := Module.finBasis k (V ⧸ W)
-  choose v hWitness using fun j => Submodule.Quotient.mk_surjective W (hFiltrationEq2 j)
-  have hIndep4 : ∀ a : Fin r → k, (∑ j, a j • (v j : L)) ∈ singlePoleSpace k P π n → a = 0 := by
+  let quotBasis := Module.finBasis k (V ⧸ W)
+  choose v hWitness using fun j => Submodule.Quotient.mk_surjective W (quotBasis j)
+  have hLinIndep : ∀ a : Fin r → k, (∑ j, a j • (v j : L)) ∈ singlePoleSpace k P π n → a = 0 := by
     intro a ha
     have hmem : (∑ j, a j • v j) ∈ W := by
       rw [hCast2, Submodule.mem_comap]
@@ -987,8 +987,8 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
     rw [map_sum] at h0
     simp only [map_smul, Submodule.mkQ_apply, hWitness] at h0
     funext j
-    exact Fintype.linearIndependent_iff.mp hFiltrationEq2.linearIndependent a h0 j
-  obtain ⟨u, hScaleBound7, hu1, huMem2⟩ := exists_unit_vanishing_at_other_zeros hC P hP π hπ n
+    exact Fintype.linearIndependent_iff.mp quotBasis.linearIndependent a h0 j
+  obtain ⟨u, huMem4, hu1, huVanish⟩ := exists_unit_vanishing_at_other_zeros hC P hP π hπ n
   let s : Fin (r + n) → L := Fin.append (fun j : Fin r => π ^ n * (v j : L))
     (fun i : Fin n => π ^ (i : ℕ) * u)
   have hs : ∀ i, s i ∈ integralClosure (Algebra.adjoin k {π}) L := by
@@ -996,7 +996,7 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
     induction i using Fin.addCases with
     | left j =>
       simp only [s, Fin.append_left]
-      apply hMemSIff
+      apply hIntegral
       intro O hO hPiMem
       have := (hV _).mp (v j).2 O hO
       split_ifs at this with h
@@ -1004,15 +1004,15 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
       · rwa [mul_comm]
     | right i =>
       simp only [s, Fin.append_right]
-      apply hMemSIff
+      apply hIntegral
       intro O hO hPiMem
-      exact O.mul_mem _ _ (O.pow_mem hPiMem _) (hIntegralClosureLocal u hScaleBound7 O hO hPiMem)
+      exact O.mul_mem _ _ (O.pow_mem hPiMem _) (hIntegralClosureLocal u huMem4 O hO hPiMem)
   have hind : ∀ c : Fin (r + n) → k, (∑ i, c i • s i) * (π ^ n)⁻¹ ∈
       integralClosure (Algebra.adjoin k {π}) L → c = 0 := by
     intro c hc
     set w : L := ∑ j, c (Fin.castAdd n j) • (v j : L) with hw
-    let scaleK : ℕ → k := fun i => if h : i < n then c (Fin.natAdd r ⟨i, h⟩) else 0
-    set B : L := ∑ i ∈ Finset.range n, algebraMap k L (scaleK i) * π ^ i with hB
+    let tailCoeff : ℕ → k := fun i => if h : i < n then c (Fin.natAdd r ⟨i, h⟩) else 0
+    set B : L := ∑ i ∈ Finset.range n, algebraMap k L (tailCoeff i) * π ^ i with hB
     have hsum : ∑ i, c i • s i = π ^ n * w + B * u := by
       rw [Fin.sum_univ_add]
       simp only [s, Fin.append_left, Fin.append_right]
@@ -1022,27 +1022,27 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
         rw [mul_smul_comm]
       · rw [hB, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
         refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [scaleK, i.isLt, dif_pos, Fin.eta, Algebra.smul_def]
+        simp only [tailCoeff, i.isLt, dif_pos, Fin.eta, Algebra.smul_def]
         ring
     rw [hsum] at hc
     set T := (π ^ n * w + B * u) * (π ^ n)⁻¹ with hT
-    have hTMem9 := hIntegralClosureLocal T hc
-    have hBSubset : ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O → B ∈ O :=
+    have hApplied2 := hIntegralClosureLocal T hc
+    have hBMem2 : ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → π ∈ O → B ∈ O :=
       fun O hO hPiMem => O.sum_mem fun i _ => O.mul_mem _ _ (hO _) (O.pow_mem hPiMem i)
     have hwV : w ∈ V := V.sum_mem fun j _ => V.smul_mem _ (v j).2
-    have hFieldL : w ∈ singlePoleSpace k P π n := by
+    have hWMem : w ∈ singlePoleSpace k P π n := by
       intro O hO
-      by_cases hPRelation : O = P
-      · rw [if_pos hPRelation]
-        have hPiMem : π ∈ O := hPRelation ▸ hImageSpec2
+      by_cases hOEqP : O = P
+      · rw [if_pos hOEqP]
+        have hPiMem : π ∈ O := hOEqP ▸ hImageSpec2
         have e : w * π ^ n = T * π ^ n - B * u := by
           rw [hT]
           field_simp [hπ.1]
           ring
         rw [e]
-        exact O.sub_mem (O.mul_mem _ _ (hTMem9 O hO hPiMem) (O.pow_mem hPiMem n))
-          (O.mul_mem _ _ (hBSubset O hO hPiMem) (hIntegralClosureLocal u hScaleBound7 O hO hPiMem))
-      · rw [if_neg hPRelation, mul_one]
+        exact O.sub_mem (O.mul_mem _ _ (hApplied2 O hO hPiMem) (O.pow_mem hPiMem n))
+          (O.mul_mem _ _ (hBMem2 O hO hPiMem) (hIntegralClosureLocal u huMem4 O hO hPiMem))
+      · rw [if_neg hOEqP, mul_one]
         by_cases h : π⁻¹ ∈ O
         · have := (hV w).mp hwV O hO
           rwa [if_pos h, mul_one] at this
@@ -1052,8 +1052,8 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
             field_simp [hπ.1]
             ring
           rw [e]
-          exact O.sub_mem (hTMem9 O hO hPiMem) (O.mul_mem _ _ (hBSubset O hO hPiMem) (huMem2 O hO hPRelation hPiMem))
-    have ha : (fun j => c (Fin.castAdd n j)) = 0 := hIndep4 _ hFieldL
+          exact O.sub_mem (hApplied2 O hO hPiMem) (O.mul_mem _ _ (hBMem2 O hO hPiMem) (huVanish O hO hOEqP hPiMem))
+    have ha : (fun j => c (Fin.castAdd n j)) = 0 := hLinIndep _ hWMem
     have hca : ∀ j, c (Fin.castAdd n j) = 0 := fun j => congrFun ha j
     have hw0 : w = 0 := by
       rw [hw]
@@ -1063,20 +1063,20 @@ theorem pole_space_finrank_comparison {k L : Type} [Field k] [CharZero k] [Field
       simp at hu1
     have hui : u⁻¹ ∈ P := by
       rw [← P.valuation_le_one_iff, map_inv₀, hu1, inv_one]
-    have hBTau : B * (π ^ n)⁻¹ ∈ P := by
+    have hBMem : B * (π ^ n)⁻¹ ∈ P := by
       have e : B * (π ^ n)⁻¹ = T * u⁻¹ := by
         rw [hT, hw0, mul_zero, zero_add, mul_right_comm, mul_inv_cancel_right₀ hu0]
       rw [e]
-      exact P.mul_mem _ _ (hTMem9 P hP.1 hImageSpec2) hui
-    have hbSq := coeff_eq_zero_of_scaled_sum_mem P hP.1 π hImageSpec2 hπi n scaleK hBTau
+      exact P.mul_mem _ _ (hApplied2 P hP.1 hImageSpec2) hui
+    have hApplied4 := coeff_eq_zero_of_scaled_sum_mem P hP.1 π hImageSpec2 hπi n tailCoeff hBMem
     funext i
     induction i using Fin.addCases with
     | left j => exact hca j
     | right i =>
-      have := hbSq i i.isLt
-      simp only [scaleK, dif_pos i.isLt, Fin.eta] at this
+      have := hApplied4 i i.isLt
+      simp only [tailCoeff, dif_pos i.isLt, Fin.eta] at this
       exact this
-  have hE := independent_mod_pow_card_le hC π hStepError n (r + n) s hs hind
+  have hE := independent_mod_pow_card_le hC π hTranscPi n (r + n) s hs hind
   generalize n * finrank k⟮π⟯ L = D at hE ⊢
   omega
 
@@ -1085,13 +1085,13 @@ theorem single_pole_finrank_add_genus_ge {k L : Type} [Field k] [CharZero k] [Fi
     (hπ : Uniform2 P π) (n : ℕ) : n + 1 ≤ finrank k (singlePoleSpace k P π n) + genus2 k L := by
   have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff π).mp hπ.2.1.le
   have hπi : π⁻¹ ∉ P := inv_uniformizer_not_mem P π hπ
-  have hStepError : Transcendental k π := by
+  have hTranscPi : Transcendental k π := by
     intro halg
     obtain ⟨c, hc⟩ := hC.2 π halg
     apply hπi
     rw [← hc, ← map_inv₀]
     exact hP.1 _
-  have hGeneric : Transcendental k π⁻¹ := by
+  have hTransInv : Transcendental k π⁻¹ := by
     intro halg
     obtain ⟨c, hc⟩ := hC.2 _ halg
     exact hπi (hc ▸ hP.1 c)
@@ -1101,9 +1101,9 @@ theorem single_pole_finrank_add_genus_ge {k L : Type} [Field k] [CharZero k] [Fi
       exact inv_mem (IntermediateField.mem_adjoin_simple_self k π)
     · rw [IntermediateField.adjoin_simple_le_iff]
       simpa using inv_mem (IntermediateField.mem_adjoin_simple_self k π⁻¹)
-  have : FiniteDimensional k⟮π⟯ L := finite_dimensional_of_transcendental2 hC π hStepError
+  have : FiniteDimensional k⟮π⟯ L := finite_dimensional_of_transcendental2 hC π hTranscPi
   have hd : 0 < finrank k⟮π⟯ L := Module.finrank_pos
-  obtain ⟨n₀, hn₀⟩ := hR k L hC π⁻¹ hGeneric
+  obtain ⟨n₀, hn₀⟩ := hR k L hC π⁻¹ hTransInv
   have key : ∀ m, n₀ ≤ m → m + 1 ≤ finrank k (singlePoleSpace k P π m) + genus2 k L := by
     intro m hm
     obtain ⟨V, hV⟩ := exists_pole_space_of_inverse (k := k) π m
@@ -1122,18 +1122,18 @@ theorem single_pole_finrank_add_genus_ge {k L : Type} [Field k] [CharZero k] [Fi
         · rintro (hf | ⟨_, hf⟩)
           · exact O.mul_mem _ _ hf (O.pow_mem hPiMem m)
           · exact hf
-    have hSize := hn₀ m hm V hiff
-    rw [hadj] at hSize
-    have hMulLe : m ≤ m * finrank k⟮π⟯ L := Nat.le_mul_of_pos_right m hd
+    have hSpec98 := hn₀ m hm V hiff
+    rw [hadj] at hSpec98
+    have hMLe : m ≤ m * finrank k⟮π⟯ L := Nat.le_mul_of_pos_right m hd
     by_cases hfin : FiniteDimensional k V
-    · have hc := pole_space_finrank_comparison hC P hP π hπ hStepError m V hV hfin
-      generalize m * finrank k⟮π⟯ L = D at hSize hc hMulLe
+    · have hc := pole_space_finrank_comparison hC P hP π hπ hTranscPi m V hV hfin
+      generalize m * finrank k⟮π⟯ L = D at hSpec98 hc hMLe
       omega
-    · rw [Module.finrank_of_not_finite hfin] at hSize
-      generalize m * finrank k⟮π⟯ L = D at hSize hMulLe
+    · rw [Module.finrank_of_not_finite hfin] at hSpec98
+      generalize m * finrank k⟮π⟯ L = D at hSpec98 hMLe
       omega
   obtain ⟨_, hG⟩ := single_pole_dimension_bounds hC P hP π hπ
-  have hCompare2 : ∀ j, finrank k (singlePoleSpace k P π (n + j)) ≤ finrank k (singlePoleSpace k P π n) + j := by
+  have hFinrankGrowth : ∀ j, finrank k (singlePoleSpace k P π (n + j)) ≤ finrank k (singlePoleSpace k P π n) + j := by
     intro j
     induction j with
     | zero => simp
@@ -1142,7 +1142,7 @@ theorem single_pole_finrank_add_genus_ge {k L : Type} [Field k] [CharZero k] [Fi
       show finrank k (singlePoleSpace k P π (n + j + 1)) ≤ finrank k (singlePoleSpace k P π n) + (j + 1)
       omega
   have h1 := key (n + n₀) (by omega)
-  have h2 := hCompare2 n₀
+  have h2 := hFinrankGrowth n₀
   omega
 
 theorem exact_pole_properties {k L : Type} [Field k] [Field L] [Algebra k L]
@@ -1151,30 +1151,30 @@ theorem exact_pole_properties {k L : Type} [Field k] [Field L] [Algebra k L]
     P.valuation (f * π ^ (n + 1)) = 1 ∧ f ∉ P ∧
       ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → O ≠ P → f ∈ O := by
   have hO : ∀ O : ValuationSubring L, (∀ c : k, algebraMap k L c ∈ O) → O ≠ P → f ∈ O := by
-    intro O hSphere hNonzero
-    have h := hf O hSphere
+    intro O hOMem9 hNonzero
+    have h := hf O hOMem9
     rwa [if_neg hNonzero, mul_one] at h
-  have hPrimePowLe : f * π ^ n ∉ P := by
+  have hNotMem : f * π ^ n ∉ P := by
     intro h
     apply hf'
-    intro O hSphere
-    by_cases hPRelation : O = P
+    intro O hOMem9
+    by_cases hOEqP : O = P
     · subst O
       rwa [if_pos rfl]
-    · rw [if_neg hPRelation, mul_one]
-      exact hO O hSphere hPRelation
-  have hPAux9 : f * π ^ (n + 1) ∈ P := by
+    · rw [if_neg hOEqP, mul_one]
+      exact hO O hOMem9 hOEqP
+  have hMem : f * π ^ (n + 1) ∈ P := by
     have h := hf P hP.1
     rwa [if_pos rfl] at h
   have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff π).1 hπ.2.1.le
-  have hfP : f ∉ P := fun h => hPrimePowLe (P.mul_mem _ _ h (P.pow_mem hImageSpec2 n))
-  have hfNeZero2 : f ≠ 0 := fun h => hfP (h ▸ P.zero_mem)
+  have hfP : f ∉ P := fun h => hNotMem (P.mul_mem _ _ h (P.pow_mem hImageSpec2 n))
+  have hNe75 : f ≠ 0 := fun h => hfP (h ▸ P.zero_mem)
   refine ⟨?_, hfP, hO⟩
-  obtain ⟨N, hN⟩ := hπ.2.2 f hfNeZero2
-  have hGamma : 0 < P.valuation π := by
+  obtain ⟨N, hN⟩ := hπ.2.2 f hNe75
+  have hValPiPos : 0 < P.valuation π := by
     rw [zero_lt_iff]
     exact (Valuation.ne_zero_iff _).2 hπ.1
-  have hGamma2 : P.valuation π < 1 := hπ.2.1
+  have hLeOne13 : P.valuation π < 1 := hπ.2.1
   have hWitness : P.valuation f * P.valuation π ^ N = 1 := by
     rw [← map_zpow₀, ← map_mul]
     exact hN
@@ -1182,14 +1182,14 @@ theorem exact_pole_properties {k L : Type} [Field k] [Field L] [Algebra k L]
     rw [zpow_neg]
     exact eq_inv_of_mul_eq_one_left hWitness
   have h1 : ¬ (P.valuation π ^ (-N + (n : ℤ)) ≤ 1) := by
-    rw [zpow_add₀ hGamma.ne', ← hvf, zpow_natCast, ← map_pow, ← map_mul, P.valuation_le_one_iff]
-    exact hPrimePowLe
+    rw [zpow_add₀ hValPiPos.ne', ← hvf, zpow_natCast, ← map_pow, ← map_mul, P.valuation_le_one_iff]
+    exact hNotMem
   have h2 : P.valuation π ^ (-N + ((n + 1 : ℕ) : ℤ)) ≤ 1 := by
-    rw [zpow_add₀ hGamma.ne', ← hvf, zpow_natCast, ← map_pow, ← map_mul, P.valuation_le_one_iff]
-    exact hPAux9
-  rw [zpow_le_one_iff_right_of_lt_one₀ hGamma hGamma2] at h1 h2
+    rw [zpow_add₀ hValPiPos.ne', ← hvf, zpow_natCast, ← map_pow, ← map_mul, P.valuation_le_one_iff]
+    exact hMem
+  rw [zpow_le_one_iff_right_of_lt_one₀ hValPiPos hLeOne13] at h1 h2
   have hN1 : N = ((n + 1 : ℕ) : ℤ) := by push_cast at h2 ⊢; omega
-  rw [map_mul, map_pow, hvf, ← zpow_natCast, ← zpow_add₀ hGamma.ne', hN1, neg_add_cancel, zpow_zero]
+  rw [map_mul, map_pow, hvf, ← zpow_natCast, ← zpow_add₀ hValPiPos.ne', hN1, neg_add_cancel, zpow_zero]
 
 theorem mem_pole_multiple_iff_div_pow {k L : Type} [Field k] [Field L] [Algebra k L]
     (P : ValuationSubring L) (hP : P ∈ points2 k L) (π : L) (hπ : Uniform2 P π) (n : ℕ) (f : L)
@@ -1198,34 +1198,34 @@ theorem mem_pole_multiple_iff_div_pow {k L : Type} [Field k] [Field L] [Algebra 
       g ∈ O ∨ (f ∉ O ∧ g / f ^ m ∈ O) := by
   obtain ⟨hu, hfP, hO⟩ := exact_pole_properties P hP π hπ n f hf hf'
   have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff π).1 hπ.2.1.le
-  have hfNeZero2 : f ≠ 0 := fun h => hfP (h ▸ P.zero_mem)
+  have hNe75 : f ≠ 0 := fun h => hfP (h ▸ P.zero_mem)
   have key : g / f ^ m ∈ P ↔ g * π ^ (m * (n + 1)) ∈ P := by
     rw [← P.valuation_le_one_iff, ← P.valuation_le_one_iff]
     have e : g * π ^ (m * (n + 1)) = g / f ^ m * (f * π ^ (n + 1)) ^ m := by
       rw [mul_pow, ← pow_mul, mul_comm (n + 1) m, ← mul_assoc,
-        div_mul_cancel₀ _ (pow_ne_zero _ hfNeZero2)]
+        div_mul_cancel₀ _ (pow_ne_zero _ hNe75)]
     rw [e, map_mul, map_pow, hu, one_pow, mul_one]
   constructor
-  · intro hg O hSphere
-    by_cases hPRelation : O = P
+  · intro hg O hOMem9
+    by_cases hOEqP : O = P
     · subst O
-      have h := hg P hSphere
+      have h := hg P hOMem9
       rw [if_pos rfl] at h
       exact Or.inr ⟨hfP, key.2 h⟩
-    · have h := hg O hSphere
-      rw [if_neg hPRelation, mul_one] at h
+    · have h := hg O hOMem9
+      rw [if_neg hOEqP, mul_one] at h
       exact Or.inl h
-  · intro hg O hSphere
-    by_cases hPRelation : O = P
+  · intro hg O hOMem9
+    by_cases hOEqP : O = P
     · subst O
       rw [if_pos rfl]
-      rcases hg P hSphere with h | ⟨_, h⟩
+      rcases hg P hOMem9 with h | ⟨_, h⟩
       · exact P.mul_mem _ _ h (P.pow_mem hImageSpec2 _)
       · exact key.1 h
-    · rw [if_neg hPRelation, mul_one]
-      rcases hg O hSphere with h | ⟨h1, _⟩
+    · rw [if_neg hOEqP, mul_one]
+      rcases hg O hOMem9 with h | ⟨h1, _⟩
       · exact h
-      · exact absurd (hO O hSphere hPRelation) h1
+      · exact absurd (hO O hOMem9 hOEqP) h1
 
 theorem finrank_adjoin_eq_pole_order {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L]
     (hR : EventualPoleSpaceDimension) (hC : IsCurveFunctionField k L) (P : ValuationSubring L) (hP : P ∈ points2 k L) (π : L)
@@ -1237,27 +1237,27 @@ theorem finrank_adjoin_eq_pole_order {k L : Type} [Field k] [CharZero k] [Field 
     obtain ⟨c, hc⟩ := hC.2 f halg
     exact hfP (hc ▸ hP.1 c)
   obtain ⟨m₀, hm₀⟩ := hR k L hC f hT
-  obtain ⟨h0, hStep17⟩ := single_pole_dimension_bounds hC P hP π hπ
-  have hInd2 : ∀ N : ℕ, finrank k (singlePoleSpace k P π N) ≤ N + 1 := by
+  obtain ⟨h0, hDimUpper⟩ := single_pole_dimension_bounds hC P hP π hπ
+  have hFinrankLe : ∀ N : ℕ, finrank k (singlePoleSpace k P π N) ≤ N + 1 := by
     intro N
     induction N with
     | zero => simpa using h0
-    | succ N ih => have := (hStep17 N).2; omega
-  have hSize := hm₀ (max m₀ (genus2 k L + 1)) (le_max_left _ _)
+    | succ N ih => have := (hDimUpper N).2; omega
+  have hSpec98 := hm₀ (max m₀ (genus2 k L + 1)) (le_max_left _ _)
     (singlePoleSpace k P π (max m₀ (genus2 k L + 1) * (n + 1)))
     (fun g => mem_pole_multiple_iff_div_pow P hP π hπ n f hf hf' _ g)
-  have hLow4 := single_pole_finrank_add_genus_ge hR hC P hP π hπ (max m₀ (genus2 k L + 1) * (n + 1))
-  have hFix2 := hInd2 (max m₀ (genus2 k L + 1) * (n + 1))
-  have hProductBound3 : genus2 k L + 1 ≤ max m₀ (genus2 k L + 1) := le_max_right _ _
-  generalize max m₀ (genus2 k L + 1) = m at hSize hLow4 hFix2 hProductBound3
-  generalize finrank k⟮f⟯ L = d at hSize ⊢
-  generalize genus2 k L = g at hSize hLow4 hFix2 hProductBound3
-  generalize finrank k (singlePoleSpace k P π (m * (n + 1))) = r at hSize hLow4 hFix2
+  have hFinrankGe2 := single_pole_finrank_add_genus_ge hR hC P hP π hπ (max m₀ (genus2 k L + 1) * (n + 1))
+  have hApplied3 := hFinrankLe (max m₀ (genus2 k L + 1) * (n + 1))
+  have hGenusLe : genus2 k L + 1 ≤ max m₀ (genus2 k L + 1) := le_max_right _ _
+  generalize max m₀ (genus2 k L + 1) = m at hSpec98 hFinrankGe2 hApplied3 hGenusLe
+  generalize finrank k⟮f⟯ L = d at hSpec98 ⊢
+  generalize genus2 k L = g at hSpec98 hFinrankGe2 hApplied3 hGenusLe
+  generalize finrank k (singlePoleSpace k P π (m * (n + 1))) = r at hSpec98 hFinrankGe2 hApplied3
   have hm : 0 < m := by omega
   have ha : m * (n + 1) ≤ m * d := by linarith
   have hb : m * d < m * (n + 1 + 1) := by nlinarith
-  have hBasicBound : n + 1 ≤ d := Nat.le_of_mul_le_mul_left ha hm
-  have hDistLe5 : d < n + 1 + 1 := Nat.lt_of_mul_lt_mul_left hb
+  have hNLeD : n + 1 ≤ d := Nat.le_of_mul_le_mul_left ha hm
+  have hDLt2 : d < n + 1 + 1 := Nat.lt_of_mul_lt_mul_left hb
   omega
 
 theorem mem_single_pole_space_def {k L : Type} [Field k] [Field L] [Algebra k L]
@@ -1301,35 +1301,35 @@ theorem constants_mem_and_value_eq_one {k L : Type} [Field k] [Field L] [Algebra
     {P : ValuationSubring L} {π : L} (hπ : Uniform2 P π) {m : ℕ} {f : L}
     (hf : f ∈ singlePoleSpace k P π (m + 1)) (hf' : f ∉ singlePoleSpace k P π m) :
     (∀ c : k, algebraMap k L c ∈ P) ∧ P.valuation (f * π ^ (m + 1)) = 1 := by
-  obtain ⟨hPiNeZero, hPiValue, hU⟩ := hπ
+  obtain ⟨hPiNe28, hValLtOne26, hU⟩ := hπ
   rw [mem_single_pole_space_def] at hf hf'
   push Not at hf'
-  obtain ⟨O, hO, hfLocal⟩ := hf'
-  have hPRelation : O = P := by
+  obtain ⟨O, hO, hFNotMem⟩ := hf'
+  have hOEqP : O = P := by
     by_contra h
     have h1 := hf O hO
-    simp only [h, ite_false] at h1 hfLocal
-    exact hfLocal h1
-  subst hPRelation
+    simp only [h, ite_false] at h1 hFNotMem
+    exact hFNotMem h1
+  subst hOEqP
   refine ⟨hO, ?_⟩
   have hfAtO := hf O hO
-  simp only [ite_true] at hfAtO hfLocal
-  have hfNeZero2 : f ≠ 0 := by
+  simp only [ite_true] at hfAtO hFNotMem
+  have hNe75 : f ≠ 0 := by
     rintro rfl
-    simp at hfLocal
-  obtain ⟨e, he⟩ := hU f hfNeZero2
-  rcases lt_or_ge e ((m : ℤ) + 1) with hlt | hControl4
+    simp at hFNotMem
+  obtain ⟨e, he⟩ := hU f hNe75
+  rcases lt_or_ge e ((m : ℤ) + 1) with hlt | hGe3
   · exfalso
-    apply hfLocal
+    apply hFNotMem
     rw [← O.valuation_le_one_iff]
     have h1 : f * π ^ m = f * π ^ e * π ^ ((m : ℤ) - e).toNat := by
-      rw [mul_assoc, ← zpow_natCast π ((m : ℤ) - e).toNat, ← zpow_add₀ hPiNeZero,
+      rw [mul_assoc, ← zpow_natCast π ((m : ℤ) - e).toNat, ← zpow_add₀ hPiNe28,
         ← zpow_natCast π m]
       congr 2
       omega
     rw [h1, Valuation.map_mul, he, one_mul, map_pow]
-    exact pow_le_one' hPiValue.le _
-  · rcases eq_or_lt_of_le hControl4 with heq | hgt
+    exact pow_le_one' hValLtOne26.le _
+  · rcases eq_or_lt_of_le hGe3 with heq | hgt
     · have h1 : π ^ e = π ^ (m + 1) := by
         rw [← heq, ← zpow_natCast]
         push_cast
@@ -1339,21 +1339,21 @@ theorem constants_mem_and_value_eq_one {k L : Type} [Field k] [Field L] [Algebra
     · exfalso
       have h1 : f * π ^ e = f * π ^ (m + 1) * π ^ (e - ((m : ℤ) + 1)).toNat := by
         rw [mul_assoc, ← zpow_natCast π (e - ((m : ℤ) + 1)).toNat, ← zpow_natCast π (m + 1),
-          ← zpow_add₀ hPiNeZero]
+          ← zpow_add₀ hPiNe28]
         congr 2
         omega
       rw [h1, Valuation.map_mul] at he
       have h2 : O.valuation (f * π ^ (m + 1)) ≤ 1 := (O.valuation_le_one_iff _).2 hfAtO
       have h3 : O.valuation (π ^ (e - ((m : ℤ) + 1)).toNat) < 1 := by
         rw [map_pow]
-        exact pow_lt_one' hPiValue (by omega)
+        exact pow_lt_one' hValLtOne26 (by omega)
       have h4 := mul_lt_one_of_lt_of_le h3 h2
       rw [mul_comm, he] at h4
       exact lt_irrefl _ h4
 
 theorem scalar_eq_zero_of_unit_relation {k L : Type} [Field k] [Field L] [Algebra k L]
     {P : ValuationSubring L} {π : L} (hk : ∀ c : k, algebraMap k L c ∈ P)
-    (hPiValue : P.valuation π < 1) {a : k} {t r : L} (ht : P.valuation t = 1) (hr : r ∈ P)
+    (hValLtOne26 : P.valuation π < 1) {a : k} {t r : L} (ht : P.valuation t = 1) (hr : r ∈ P)
     (h : algebraMap k L a * t + π * r = 0) : a = 0 := by
   by_contra ha
   have hA : P.valuation (algebraMap k L a) = 1 := by
@@ -1366,106 +1366,106 @@ theorem scalar_eq_zero_of_unit_relation {k L : Type} [Field k] [Field L] [Algebr
     rw [Valuation.map_mul, hA, ht, one_mul]
   have h2 : P.valuation (π * r) < 1 := by
     rw [Valuation.map_mul]
-    exact lt_of_le_of_lt (mul_le_of_le_one_right' ((P.valuation_le_one_iff _).2 hr)) hPiValue
+    exact lt_of_le_of_lt (mul_le_of_le_one_right' ((P.valuation_le_one_iff _).2 hr)) hValLtOne26
   have h3 := Valuation.map_add_eq_of_lt_left _ (h2.trans_eq h1.symm)
   rw [h, map_zero, h1] at h3
   exact zero_ne_one h3
 
 theorem exists_cubic_relation_of_pole_orders {k L : Type} [Field k] [Field L] [Algebra k L] {P : ValuationSubring L}
     (hP : P ∈ points2 k L) {π : L} (hπ : Uniform2 P π) (hFiniteDimSix : FiniteDimensional k (singlePoleSpace k P π 6))
-    (h6 : finrank k (singlePoleSpace k P π 6) ≤ 6) (x y : L) (hx : x ∈ singlePoleSpace k P π 2) (hx' : x ∉ singlePoleSpace k P π 1)
+    (hPowBound44 : finrank k (singlePoleSpace k P π 6) ≤ 6) (x y : L) (hx : x ∈ singlePoleSpace k P π 2) (hx' : x ∉ singlePoleSpace k P π 1)
     (hy : y ∈ singlePoleSpace k P π 3) (hy' : y ∉ singlePoleSpace k P π 2) :
-    ∃ a0 a1 a2 a3 hMulLeftLe hGrowth10 : k, a0 ≠ 0 ∧
+    ∃ a0 a1 a2 a3 hMulLeftLe hCoeff28 : k, a0 ≠ 0 ∧
       y ^ 2 + algebraMap k L a1 * x * y + algebraMap k L a3 * y =
         algebraMap k L a0 * x ^ 3 + algebraMap k L a2 * x ^ 2 + algebraMap k L hMulLeftLe * x +
-          algebraMap k L hGrowth10 := by
+          algebraMap k L hCoeff28 := by
   obtain ⟨hk, hu⟩ := constants_mem_and_value_eq_one hπ (m := 1) hx hx'
   obtain ⟨-, hw⟩ := constants_mem_and_value_eq_one hπ (m := 2) hy hy'
   replace hu : P.valuation (x * π ^ 2) = 1 := hu
   replace hw : P.valuation (y * π ^ 3) = 1 := hw
-  obtain ⟨hPiNeZero, hPiValue, -⟩ := hπ
-  have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff _).1 hPiValue.le
-  have hKeyAux : ∀ {n : ℕ} {f : L}, n ≤ 6 → f ∈ singlePoleSpace k P π n → f ∈ singlePoleSpace k P π 6 :=
+  obtain ⟨hPiNe28, hValLtOne26, -⟩ := hπ
+  have hImageSpec2 : π ∈ P := (P.valuation_le_one_iff _).1 hValLtOne26.le
+  have hMono : ∀ {n : ℕ} {f : L}, n ≤ 6 → f ∈ singlePoleSpace k P π n → f ∈ singlePoleSpace k P π 6 :=
     fun h hf => single_pole_space_mono hImageSpec2 h hf
-  let e : Fin 7 → singlePoleSpace k P π 6 := ![⟨1, hKeyAux (by norm_num) one_mem_single_pole_space_zero⟩,
-    ⟨x, hKeyAux (by norm_num) hx⟩, ⟨y, hKeyAux (by norm_num) hy⟩,
-    ⟨x * x, hKeyAux (by norm_num) (mul_mem_single_pole_space hx hx)⟩,
-    ⟨x * y, hKeyAux (by norm_num) (mul_mem_single_pole_space hx hy)⟩,
-    ⟨x * x * x, hKeyAux (by norm_num) (mul_mem_single_pole_space (mul_mem_single_pole_space hx hx) hx)⟩,
-    ⟨y * y, hKeyAux (by norm_num) (mul_mem_single_pole_space hy hy)⟩]
+  let e : Fin 7 → singlePoleSpace k P π 6 := ![⟨1, hMono (by norm_num) one_mem_single_pole_space_zero⟩,
+    ⟨x, hMono (by norm_num) hx⟩, ⟨y, hMono (by norm_num) hy⟩,
+    ⟨x * x, hMono (by norm_num) (mul_mem_single_pole_space hx hx)⟩,
+    ⟨x * y, hMono (by norm_num) (mul_mem_single_pole_space hx hy)⟩,
+    ⟨x * x * x, hMono (by norm_num) (mul_mem_single_pole_space (mul_mem_single_pole_space hx hx) hx)⟩,
+    ⟨y * y, hMono (by norm_num) (mul_mem_single_pole_space hy hy)⟩]
   have hnot : ¬ LinearIndependent k e := fun hli => by
     have h1 := hli.fintype_card_le_finrank
     simp only [Fintype.card_fin] at h1
     omega
   obtain ⟨g, hg, i, hi⟩ := Fintype.not_linearIndependent_iff.1 hnot
-  have hgSpec := congrArg Subtype.val hg
+  have hValEq := congrArg Subtype.val hg
   simp only [Fin.sum_univ_seven, Submodule.coe_add, Submodule.coe_smul, Submodule.coe_zero, e,
-    Matrix.cons_val, Algebra.smul_def] at hgSpec
+    Matrix.cons_val, Algebra.smul_def] at hValEq
   set A := algebraMap k L with hADef
   have R : A (g 0) + A (g 1) * x + A (g 2) * y + A (g 3) * (x * x) + A (g 4) * (x * y) +
       A (g 5) * (x * x * x) + A (g 6) * (y * y) = 0 := by
-    linear_combination hgSpec
-  have huMem6 : x * π ^ 2 ∈ P := (P.valuation_le_one_iff _).1 hu.le
+    linear_combination hValEq
+  have hXPiMem : x * π ^ 2 ∈ P := (P.valuation_le_one_iff _).1 hu.le
   have hwP : y * π ^ 3 ∈ P := (P.valuation_le_one_iff _).1 hw.le
   set evalFour := A (g 1) * (x * π ^ 2) + π * (π * A (g 0)) with hrFourth
-  set hImageEq2 := A (g 2) * (y * π ^ 3) + π * evalFour with hCube
-  set r2 := A (g 3) * (x * π ^ 2) ^ 2 + π * hImageEq2 with hR5
+  set evalFive := A (g 2) * (y * π ^ 3) + π * evalFour with hEq108
+  set r2 := A (g 3) * (x * π ^ 2) ^ 2 + π * evalFive with hCoeffEq55
   set r1 := A (g 4) * ((x * π ^ 2) * (y * π ^ 3)) + π * r2 with hr1
-  have hMul2 : evalFour ∈ P := add_mem (mul_mem (hk _) huMem6) (mul_mem hImageSpec2 (mul_mem hImageSpec2 (hk _)))
-  have hBound2_2 : hImageEq2 ∈ P := add_mem (mul_mem (hk _) hwP) (mul_mem hImageSpec2 hMul2)
-  have rho_inv_mul_rho : r2 ∈ P := add_mem (mul_mem (hk _) (pow_mem huMem6 2)) (mul_mem hImageSpec2 hBound2_2)
-  have m1 : r1 ∈ P := add_mem (mul_mem (hk _) (mul_mem huMem6 hwP)) (mul_mem hImageSpec2 rho_inv_mul_rho)
+  have hEvalFourMem : evalFour ∈ P := add_mem (mul_mem (hk _) hXPiMem) (mul_mem hImageSpec2 (mul_mem hImageSpec2 (hk _)))
+  have hImageMem : evalFive ∈ P := add_mem (mul_mem (hk _) hwP) (mul_mem hImageSpec2 hEvalFourMem)
+  have hR2Mem : r2 ∈ P := add_mem (mul_mem (hk _) (pow_mem hXPiMem 2)) (mul_mem hImageSpec2 hImageMem)
+  have m1 : r1 ∈ P := add_mem (mul_mem (hk _) (mul_mem hXPiMem hwP)) (mul_mem hImageSpec2 hR2Mem)
   have E : A (g 5) * (x * π ^ 2) ^ 3 + A (g 6) * (y * π ^ 3) ^ 2 + π * r1 = 0 := by
-    rw [hr1, hR5, hCube, hrFourth]
+    rw [hr1, hCoeffEq55, hEq108, hrFourth]
     linear_combination π ^ 6 * R
   have hu3 : P.valuation ((x * π ^ 2) ^ 3) = 1 := by rw [map_pow, hu, one_pow]
-  have hWeightAux4 : P.valuation ((y * π ^ 3) ^ 2) = 1 := by rw [map_pow, hw, one_pow]
+  have hValSqEq : P.valuation ((y * π ^ 3) ^ 2) = 1 := by rw [map_pow, hw, one_pow]
   have hu2 : P.valuation ((x * π ^ 2) ^ 2) = 1 := by rw [map_pow, hu, one_pow]
   have huw : P.valuation ((x * π ^ 2) * (y * π ^ 3)) = 1 := by
     rw [Valuation.map_mul, hu, hw, one_mul]
-  have hBoxEq : ∀ s : L, π * s = 0 → s = 0 := fun s hs =>
-    (mul_eq_zero.1 hs).resolve_left hPiNeZero
-  have hFiveLeSix : g 5 ≠ 0 ∧ g 6 ≠ 0 := by
+  have hPiCancel : ∀ s : L, π * s = 0 → s = 0 := fun s hs =>
+    (mul_eq_zero.1 hs).resolve_left hPiNe28
+  have hG56NeZero : g 5 ≠ 0 ∧ g 6 ≠ 0 := by
     by_contra hcon
     have both : g 5 = 0 ∧ g 6 = 0 := by
       rcases not_and_or.1 hcon with h5 | hProduct2
-      · have hFiveBound : g 5 = 0 := not_not.1 h5
-        refine ⟨hFiveBound, scalar_eq_zero_of_unit_relation hk hPiValue hWeightAux4 m1 ?_⟩
-        rw [hFiveBound, map_zero] at E
+      · have hG5Zero : g 5 = 0 := not_not.1 h5
+        refine ⟨hG5Zero, scalar_eq_zero_of_unit_relation hk hValLtOne26 hValSqEq m1 ?_⟩
+        rw [hG5Zero, map_zero] at E
         linear_combination E
       · have hgSixZero : g 6 = 0 := not_not.1 hProduct2
-        refine ⟨scalar_eq_zero_of_unit_relation hk hPiValue hu3 m1 ?_, hgSixZero⟩
+        refine ⟨scalar_eq_zero_of_unit_relation hk hValLtOne26 hu3 m1 ?_, hgSixZero⟩
         rw [hgSixZero, map_zero] at E
         linear_combination E
     rw [both.1, both.2, map_zero] at E
-    have e1 : r1 = 0 := hBoxEq _ (by linear_combination E)
-    have slotLabels : g 4 = 0 := scalar_eq_zero_of_unit_relation hk hPiValue huw rho_inv_mul_rho (by rw [← hr1]; exact e1)
-    have e2 : r2 = 0 := hBoxEq _ (by rw [hr1, slotLabels, map_zero] at e1; linear_combination e1)
-    have finiteness_branch_of_auxiliary_results : g 3 = 0 := scalar_eq_zero_of_unit_relation hk hPiValue hu2 hBound2_2 (by rw [← hR5]; exact e2)
-    have e3 : hImageEq2 = 0 := hBoxEq _ (by rw [hR5, finiteness_branch_of_auxiliary_results, map_zero] at e2; linear_combination e2)
-    have c2 : g 2 = 0 := scalar_eq_zero_of_unit_relation hk hPiValue hw hMul2 (by rw [← hCube]; exact e3)
-    have hEstimate12 : evalFour = 0 := hBoxEq _ (by rw [hCube, c2, map_zero] at e3; linear_combination e3)
-    have c1 : g 1 = 0 := scalar_eq_zero_of_unit_relation hk hPiValue hu (mul_mem hImageSpec2 (hk _))
-      (by rw [← hrFourth]; exact hEstimate12)
-    have hRelBound : A (g 0) = 0 := by
-      rw [hrFourth, c1, map_zero] at hEstimate12
-      exact hBoxEq _ (hBoxEq _ (by linear_combination hEstimate12))
-    have c0 : g 0 = 0 := (map_eq_zero_iff A (algebraMap k L).injective).1 hRelBound
-    have imported_bound_spec : ∀ j : Fin 7, g j = 0 := by
+    have e1 : r1 = 0 := hPiCancel _ (by linear_combination E)
+    have hG4Zero : g 4 = 0 := scalar_eq_zero_of_unit_relation hk hValLtOne26 huw hR2Mem (by rw [← hr1]; exact e1)
+    have e2 : r2 = 0 := hPiCancel _ (by rw [hr1, hG4Zero, map_zero] at e1; linear_combination e1)
+    have constTerm2 : g 3 = 0 := scalar_eq_zero_of_unit_relation hk hValLtOne26 hu2 hImageMem (by rw [← hCoeffEq55]; exact e2)
+    have hImageZero : evalFive = 0 := hPiCancel _ (by rw [hCoeffEq55, constTerm2, map_zero] at e2; linear_combination e2)
+    have c2 : g 2 = 0 := scalar_eq_zero_of_unit_relation hk hValLtOne26 hw hEvalFourMem (by rw [← hEq108]; exact hImageZero)
+    have hEvalFourZero : evalFour = 0 := hPiCancel _ (by rw [hEq108, c2, map_zero] at hImageZero; linear_combination hImageZero)
+    have c1 : g 1 = 0 := scalar_eq_zero_of_unit_relation hk hValLtOne26 hu (mul_mem hImageSpec2 (hk _))
+      (by rw [← hrFourth]; exact hEvalFourZero)
+    have hAG0Zero : A (g 0) = 0 := by
+      rw [hrFourth, c1, map_zero] at hEvalFourZero
+      exact hPiCancel _ (hPiCancel _ (by linear_combination hEvalFourZero))
+    have c0 : g 0 = 0 := (map_eq_zero_iff A (algebraMap k L).injective).1 hAG0Zero
+    have hAllZero : ∀ j : Fin 7, g j = 0 := by
       intro j
       fin_cases j
       · exact c0
       · exact c1
       · exact c2
-      · exact finiteness_branch_of_auxiliary_results
-      · exact slotLabels
+      · exact constTerm2
+      · exact hG4Zero
       · exact both.1
       · exact both.2
-    exact hi (imported_bound_spec i)
-  obtain ⟨h5, hNormSixLe⟩ := hFiveLeSix
-  have hd : A (g 6) * (A (g 6))⁻¹ = 1 := mul_inv_cancel₀ ((map_ne_zero A).2 hNormSixLe)
+    exact hi (hAllZero i)
+  obtain ⟨h5, hG6NeZero⟩ := hG56NeZero
+  have hd : A (g 6) * (A (g 6))⁻¹ = 1 := mul_inv_cancel₀ ((map_ne_zero A).2 hG6NeZero)
   refine ⟨-(g 5) / g 6, g 4 / g 6, -(g 3) / g 6, g 2 / g 6, -(g 1) / g 6, -(g 0) / g 6,
-    div_ne_zero (neg_ne_zero.2 h5) hNormSixLe, ?_⟩
+    div_ne_zero (neg_ne_zero.2 h5) hG6NeZero, ?_⟩
   simp only [div_eq_mul_inv, map_mul, map_neg, map_inv₀]
   linear_combination (A (g 6))⁻¹ * R - y ^ 2 * hd
 
@@ -1494,59 +1494,59 @@ theorem adjoin_eq_top_of_degrees_two_three {k L : Type} [Field k] [Field L] [Alg
 
 theorem rational_or_cubic_of_cubic_relation {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L]
     (hC : IsCurveFunctionField k L) (x y : L) (hx : finrank k⟮x⟯ L = 2) (hy : finrank k⟮y⟯ L = 3)
-    (a0 a1 a2 a3 hMulLeftLe hGrowth10 : k) (ha0 : a0 ≠ 0)
+    (a0 a1 a2 a3 hMulLeftLe hCoeff28 : k) (ha0 : a0 ≠ 0)
     (hrel : y ^ 2 + algebraMap k L a1 * x * y + algebraMap k L a3 * y =
       algebraMap k L a0 * x ^ 3 + algebraMap k L a2 * x ^ 2 + algebraMap k L hMulLeftLe * x +
-        algebraMap k L hGrowth10) :
+        algebraMap k L hCoeff28) :
     HasSimpleOrCubicModel k L := by
   have htop := adjoin_eq_top_of_degrees_two_three x y hx hy
-  have hxScale := transcendental_of_finrank_ne_zero hC x (by omega)
+  have hApplied := transcendental_of_finrank_ne_zero hC x (by omega)
   obtain ⟨c1, rfl⟩ : ∃ c : k, a1 = 2 * c := ⟨a1 / 2, by field_simp⟩
-  obtain ⟨finiteness_branch_of_auxiliary_results, rfl⟩ : ∃ c : k, a3 = 2 * c := ⟨a3 / 2, by field_simp⟩
-  set η : L := y + algebraMap k L c1 * x + algebraMap k L finiteness_branch_of_auxiliary_results with hη
-  set f : k[X] := C a0 * X ^ 3 + C (a2 + c1 ^ 2) * X ^ 2 + C (hMulLeftLe + 2 * c1 * finiteness_branch_of_auxiliary_results) * X +
-    C (hGrowth10 + finiteness_branch_of_auxiliary_results ^ 2) with hf
+  obtain ⟨constTerm2, rfl⟩ : ∃ c : k, a3 = 2 * c := ⟨a3 / 2, by field_simp⟩
+  set η : L := y + algebraMap k L c1 * x + algebraMap k L constTerm2 with hη
+  set f : k[X] := C a0 * X ^ 3 + C (a2 + c1 ^ 2) * X ^ 2 + C (hMulLeftLe + 2 * c1 * constTerm2) * X +
+    C (hCoeff28 + constTerm2 ^ 2) with hf
   have hfx : η ^ 2 = aeval x f := by
     simp only [hη, hf, map_add, map_mul, map_pow, aeval_X, aeval_C, map_ofNat] at hrel ⊢
     linear_combination hrel
-  have hfDegree : f.natDegree = 3 := Polynomial.natDegree_cubic ha0
-  have hfNeZero2 : f ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
+  have hNatDegree : f.natDegree = 3 := Polynomial.natDegree_cubic ha0
+  have hNe75 : f ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by omega)
   by_cases hsq : Squarefree f
-  · refine Or.inr ⟨f, x, η, hsq, hfDegree, hxScale, ?_, hfx, hx⟩
+  · refine Or.inr ⟨f, x, η, hsq, hNatDegree, hApplied, ?_, hfx, hx⟩
     rw [eq_top_iff, ← htop, IntermediateField.adjoin_le_iff]
     have hxm : x ∈ k⟮x, η⟯ := IntermediateField.mem_adjoin_pair_left k x η
-    have hEtaAux11 : η ∈ k⟮x, η⟯ := IntermediateField.mem_adjoin_pair_right k x η
+    have hEtaMem : η ∈ k⟮x, η⟯ := IntermediateField.mem_adjoin_pair_right k x η
     intro w hw
     rcases hw with rfl | hw
     · exact hxm
     · rw [Set.mem_singleton_iff] at hw
       rw [hw]
-      have : y = η - algebraMap k L c1 * x - algebraMap k L finiteness_branch_of_auxiliary_results := by rw [hη]; ring
+      have : y = η - algebraMap k L c1 * x - algebraMap k L constTerm2 := by rw [hη]; ring
       rw [this]
-      exact sub_mem (sub_mem hEtaAux11 (mul_mem (IntermediateField.algebraMap_mem _ _) hxm))
+      exact sub_mem (sub_mem hEtaMem (mul_mem (IntermediateField.algebraMap_mem _ _) hxm))
         (IntermediateField.algebraMap_mem _ _)
   · left
     simp only [Squarefree, not_forall] at hsq
-    obtain ⟨q, ⟨r, hr⟩, hQLower2⟩ := hsq
-    have hqPos2 : q ≠ 0 := by rintro rfl; simp at hr; exact hfNeZero2 hr
-    have hr0 : r ≠ 0 := by rintro rfl; simp at hr; exact hfNeZero2 hr
-    have hdeg : f.natDegree = q.natDegree + q.natDegree + r.natDegree := by
-      rw [hr, Polynomial.natDegree_mul (mul_ne_zero hqPos2 hqPos2) hr0,
-        Polynomial.natDegree_mul hqPos2 hqPos2]
-    have hqLower : q.natDegree ≠ 0 := by
+    obtain ⟨q, ⟨r, hr⟩, hqEval⟩ := hsq
+    have hqNe29 : q ≠ 0 := by rintro rfl; simp at hr; exact hNe75 hr
+    have hr0 : r ≠ 0 := by rintro rfl; simp at hr; exact hNe75 hr
+    have hDegEq30 : f.natDegree = q.natDegree + q.natDegree + r.natDegree := by
+      rw [hr, Polynomial.natDegree_mul (mul_ne_zero hqNe29 hqNe29) hr0,
+        Polynomial.natDegree_mul hqNe29 hqNe29]
+    have hValOne36 : q.natDegree ≠ 0 := by
       intro h0
-      apply hQLower2
+      apply hqEval
       rw [Polynomial.eq_C_of_natDegree_eq_zero h0]
       refine Polynomial.isUnit_C.mpr (Ne.isUnit ?_)
       intro hc
-      apply hqPos2
+      apply hqNe29
       rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hc, map_zero]
     have hr1 : r.natDegree = 1 := by omega
     have hrLinear := Polynomial.eq_X_add_C_of_natDegree_le_one hr1.le
     have he : r.coeff 1 ≠ 0 := by
       have := Polynomial.leadingCoeff_ne_zero.mpr hr0
       rwa [Polynomial.leadingCoeff, hr1] at this
-    have hEvalQ2 : aeval x q ≠ 0 := fun h => hxScale ⟨q, hqPos2, h⟩
+    have hAevalNeZero : aeval x q ≠ 0 := fun h => hApplied ⟨q, hqNe29, h⟩
     set u : L := η / aeval x q with hu
     have hu2 : u ^ 2 = algebraMap k L (r.coeff 1) * x + algebraMap k L (r.coeff 0) := by
       have h1 : η ^ 2 = aeval x q ^ 2 * aeval x r := by
@@ -1558,8 +1558,8 @@ theorem rational_or_cubic_of_cubic_relation {k L : Type} [Field k] [CharZero k] 
       field_simp
     have hxu : x ∈ k⟮u⟯ := by
       have : x = algebraMap k L (r.coeff 1)⁻¹ * (u ^ 2 - algebraMap k L (r.coeff 0)) := by
-        have heBound2 : algebraMap k L (r.coeff 1) ≠ 0 := (_root_.map_ne_zero _).mpr he
-        rw [hu2, add_sub_cancel_right, map_inv₀, ← mul_assoc, inv_mul_cancel₀ heBound2, one_mul]
+        have hCoeffNeZero : algebraMap k L (r.coeff 1) ≠ 0 := (_root_.map_ne_zero _).mpr he
+        rw [hu2, add_sub_cancel_right, map_inv₀, ← mul_assoc, inv_mul_cancel₀ hCoeffNeZero, one_mul]
       rw [this]
       exact mul_mem (IntermediateField.algebraMap_mem _ _)
         (sub_mem (pow_mem (IntermediateField.mem_adjoin_simple_self k u) 2)
@@ -1567,7 +1567,7 @@ theorem rational_or_cubic_of_cubic_relation {k L : Type} [Field k] [CharZero k] 
     have haevalMemAdjoin : aeval x q ∈ k⟮u⟯ := by
       exact Algebra.adjoin_le (S := (k⟮u⟯).toSubalgebra) (Set.singleton_subset_iff.mpr hxu)
         (Polynomial.aeval_mem_adjoin_singleton k x)
-    have hEtaAux13 : η ∈ k⟮u⟯ := by
+    have hEtaMemU : η ∈ k⟮u⟯ := by
       have : η = u * aeval x q := by rw [hu]; field_simp
       rw [this]
       exact mul_mem (IntermediateField.mem_adjoin_simple_self k u) haevalMemAdjoin
@@ -1578,47 +1578,47 @@ theorem rational_or_cubic_of_cubic_relation {k L : Type} [Field k] [CharZero k] 
     · exact hxu
     · rw [Set.mem_singleton_iff] at hw
       rw [hw]
-      have : y = η - algebraMap k L c1 * x - algebraMap k L finiteness_branch_of_auxiliary_results := by rw [hη]; ring
+      have : y = η - algebraMap k L c1 * x - algebraMap k L constTerm2 := by rw [hη]; ring
       rw [this]
-      exact sub_mem (sub_mem hEtaAux13 (mul_mem (IntermediateField.algebraMap_mem _ _) hxu))
+      exact sub_mem (sub_mem hEtaMemU (mul_mem (IntermediateField.algebraMap_mem _ _) hxu))
         (IntermediateField.algebraMap_mem _ _)
 
 end bounded_family_reduction
 
 theorem bounded_family_reduction : LowGenusModelOfDimensionAndGenus := by
-  intro hR _ k L _ _ _ _ hC hg hPeriod
-  obtain ⟨P, hP⟩ := hPeriod
+  intro hR _ k L _ _ _ _ hC hg hExists
+  obtain ⟨P, hP⟩ := hExists
   obtain ⟨π, hπ⟩ := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.exists_uniformizer_at_point hC P hP
-  obtain ⟨h0, hStep17⟩ := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.single_pole_dimension_bounds hC P hP π hπ
-  have hLow4 := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.single_pole_finrank_add_genus_ge hR hC P hP π hπ
-  have hdeg := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.finrank_adjoin_eq_pole_order hR hC P hP π hπ
+  obtain ⟨h0, hDimUpper⟩ := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.single_pole_dimension_bounds hC P hP π hπ
+  have hFinrankGe2 := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.single_pole_finrank_add_genus_ge hR hC P hP π hπ
+  have hDegEq30 := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.finrank_adjoin_eq_pole_order hR hC P hP π hπ
   by_cases h1 : ∃ f ∈ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1, f ∉ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 0
   · obtain ⟨f, hf, hf'⟩ := h1
-    exact Or.inl ⟨f, IntermediateField.finrank_eq_one_iff_eq_top.mp (hdeg 0 f hf hf')⟩
+    exact Or.inl ⟨f, IntermediateField.finrank_eq_one_iff_eq_top.mp (hDegEq30 0 f hf hf')⟩
   · push Not at h1
-    have fin := fun n => (hStep17 n).1
+    have fin := fun n => (hDimUpper n).1
     have f1 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1) ≤ 1 :=
       (Submodule.finrank_mono (fun f hf => h1 f hf)).trans h0
-    have f2 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1) + 1 := (hStep17 1).2
-    have hCombined3 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2) + 1 := (hStep17 2).2
-    have hConstraint : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 4) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3) + 1 := (hStep17 3).2
-    have hSpec12 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 5) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 4) + 1 := (hStep17 4).2
-    have hWeight4 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 6) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 5) + 1 := (hStep17 5).2
-    have routing_lower_bound := hLow4 2
-    have routing_index_count_le_two_pow_T := hLow4 3
+    have f2 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1) + 1 := (hDimUpper 1).2
+    have hFinrank3 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2) + 1 := (hDimUpper 2).2
+    have hFinrank4 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 4) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3) + 1 := (hDimUpper 3).2
+    have hFinrank5 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 5) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 4) + 1 := (hDimUpper 4).2
+    have hFinrank6 : finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 6) ≤ finrank k (ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 5) + 1 := (hDimUpper 5).2
+    have hLow2 := hFinrankGe2 2
+    have hLow3 := hFinrankGe2 3
     obtain ⟨x, hx2, hx1⟩ : ∃ x ∈ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2, x ∉ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1 := by
       by_contra h
       push Not at h
       have := Submodule.finrank_mono (t := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 1) (fun f hf => h f hf)
       omega
-    obtain ⟨y, hCubeBound3, hy2⟩ : ∃ y ∈ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3, y ∉ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2 := by
+    obtain ⟨y, hyMem, hy2⟩ : ∃ y ∈ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 3, y ∉ ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2 := by
       by_contra h
       push Not at h
       have := Submodule.finrank_mono (t := ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.singlePoleSpace k P π 2) (fun f hf => h f hf)
       omega
-    obtain ⟨a0, a1, a2, a3, hMulLeftLe, hGrowth10, ha0, hrel⟩ :=
-      ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.exists_cubic_relation_of_pole_orders hP hπ (fin 6) (by omega) x y hx2 hx1 hCubeBound3 hy2
-    exact ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.rational_or_cubic_of_cubic_relation hC x y (hdeg 1 x hx2 hx1) (hdeg 2 y hCubeBound3 hy2)
-      a0 a1 a2 a3 hMulLeftLe hGrowth10 ha0 hrel
+    obtain ⟨a0, a1, a2, a3, hMulLeftLe, hCoeff28, ha0, hrel⟩ :=
+      ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.exists_cubic_relation_of_pole_orders hP hπ (fin 6) (by omega) x y hx2 hx1 hyMem hy2
+    exact ArithmeticCore.PadicCubicGrowth.bounded_family_reduction.rational_or_cubic_of_cubic_relation hC x y (hDegEq30 1 x hx2 hx1) (hDegEq30 2 y hyMem hy2)
+      a0 a1 a2 a3 hMulLeftLe hCoeff28 ha0 hrel
 
 end ArithmeticCore.PadicCubicGrowth

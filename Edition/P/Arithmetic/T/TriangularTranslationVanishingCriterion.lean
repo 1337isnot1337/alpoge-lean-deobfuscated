@@ -69,7 +69,7 @@ private theorem coeff_shifted_pow_mul_top {s : Set V} {v : V} (hWitness : v ∉ 
     (hb' : b' v = 0) :
     ((X v + h) ^ i * P).coeff (b' + Finsupp.single v k) = if i = k then P.coeff b' else 0 := by
   rw [add_pow, Finset.sum_mul, coeff_sum]
-  have hPointwise : ∀ r ∈ Finset.range (i + 1),
+  have hCoeffTerm : ∀ r ∈ Finset.range (i + 1),
       (X v ^ r * h ^ (i - r) * (i.choose r : MvPolynomial V K) * P).coeff
         (b' + Finsupp.single v k) = if r = k then P.coeff b' else 0 := by
     intro r hr
@@ -97,7 +97,7 @@ private theorem coeff_shifted_pow_mul_top {s : Set V} {v : V} (hWitness : v ∉ 
       simp only [Finsupp.coe_tsub, Finsupp.coe_add, Pi.sub_apply, Pi.add_apply, hb',
         Finsupp.single_eq_same, zero_add]
       omega
-  rw [Finset.sum_congr rfl hPointwise, Finset.sum_ite_eq' (Finset.range (i + 1)) k]
+  rw [Finset.sum_congr rfl hCoeffTerm, Finset.sum_ite_eq' (Finset.range (i + 1)) k]
   by_cases hik' : i = k
   · subst hik'; simp
   · have hk : k ∉ Finset.range (i + 1) := fun hk =>
@@ -169,8 +169,8 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
     by_cases hFZero8 : f = 0
     · exact hFZero8
     obtain ⟨b, hNonneg6⟩ := ne_zero_iff.mp hFZero8
-    have hEvalBNe2 : b ∈ f.support := mem_support_iff.mpr hNonneg6
-    exact base f τ (by simpa using hf) (by have := (hb b hEvalBNe2).1; omega) (fun b h => (hb b h).2) hσ
+    have hbSupp : b ∈ f.support := mem_support_iff.mpr hNonneg6
+    exact base f τ (by simpa using hf) (by have := (hb b hbSupp).1; omega) (fun b h => (hb b h).2) hσ
   | succ n ih =>
     intro f τ hf hb hσ
     by_cases hex : ∃ v, key v = N + n
@@ -186,10 +186,10 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
     have hvs : v ∉ s := by simp [hs, hWitness]
     set k := f.support.sup (fun b => b v) with hkDef2
     have hk : ∀ b ∈ f.support, b v ≤ k := fun b hb => Finset.le_sup (f := fun b => b v) hb
-    have hGAux5 : ∀ σ ∈ G, σ (X v) - X v ∈ supported K s := fun σ hSigmaMem9 => by
+    have hSigmaSub : ∀ σ ∈ G, σ (X v) - X v ∈ supported K s := fun σ hSigmaMem9 => by
       have := hG σ hSigmaMem9 v
       rwa [hWitness] at this
-    have hMon : ∀ b ∈ f.support, ∀ c : K, monomial (b.erase v) c ∈ supported K s := by
+    have hMonoSupp : ∀ b ∈ f.support, ∀ c : K, monomial (b.erase v) c ∈ supported K s := by
       intro b hb c
       rw [mem_supported] at hf ⊢
       intro u hu
@@ -200,42 +200,42 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
       have hu2 : key u ≠ N + n := fun h => hud.1 (hinj (h.trans hWitness.symm))
       change key u < N + n
       omega
-    have hPreservesSupport : ∀ σ ∈ G, ∀ P ∈ supported K s, σ P ∈ supported K s := fun σ hSigmaMem9 P hP =>
+    have hSigmaPres : ∀ σ ∈ G, ∀ P ∈ supported K s, σ P ∈ supported K s := fun σ hSigmaMem9 P hP =>
       map_supported_of_triangular key σ (hG σ hSigmaMem9) (N + n) hP
-    have hLeadSupported : lead f v k ∈ supported K s :=
-      Subalgebra.sum_mem _ fun b hb => hMon b (Finset.mem_filter.mp hb).1 _
-    have auxiliaryBlockCompatibility : ∀ b' : V →₀ ℕ, b' v = 0 →
+    have hLeadSupp : lead f v k ∈ supported K s :=
+      Subalgebra.sum_mem _ fun b hb => hMonoSupp b (Finset.mem_filter.mp hb).1 _
+    have hCoeffLead : ∀ b' : V →₀ ℕ, b' v = 0 →
         f.coeff (b' + Finsupp.single v k) = (lead f v k).coeff b' := by
       intro b' hb'
-      have := subst_coeff_top_eq_lead (σ := AlgHom.id K _) hvs (by simp) (fun b hb c => hMon b hb c) hk hb'
+      have := subst_coeff_top_eq_lead (σ := AlgHom.id K _) hvs (by simp) (fun b hb c => hMonoSupp b hb c) hk hb'
       simpa using this
-    have hZeroTerm : ∀ P ∈ supported K s, ∀ b' ∈ P.support, b' v = 0 := by
+    have hSuppZero : ∀ P ∈ supported K s, ∀ b' ∈ P.support, b' v = 0 := by
       intro P hP b' hb'
       by_contra h
       exact (mem_support_iff.mp hb') (coeff_eq_zero_of_supported_not_mem hP hvs h)
-    have hNonzero : lead f v k ≠ 0 := by
+    have hLeadNe : lead f v k ≠ 0 := by
       have hsupp : f.support.Nonempty := by
         rw [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]; exact hFZero8
-      obtain ⟨prodB, hNonneg6, hSupEq3⟩ := Finset.exists_mem_eq_sup _ hsupp (fun b => b v)
+      obtain ⟨bMax, hNonneg6, hSupEq⟩ := Finset.exists_mem_eq_sup _ hsupp (fun b => b v)
       intro h0
-      have h1 := auxiliaryBlockCompatibility (prodB.erase v) (Finsupp.erase_same)
-      rw [h0, hkDef2, hSupEq3, Finsupp.erase_add_single] at h1
+      have h1 := hCoeffLead (bMax.erase v) (Finsupp.erase_same)
+      rw [h0, hkDef2, hSupEq, Finsupp.erase_add_single] at h1
       exact (mem_support_iff.mp hNonneg6) (by simpa using h1)
-    have hOmega : ω' v = ω v := hω v (by omega)
-    refine hNonzero (ih (lead f v k) (τ - k * ω v) (by simpa [hs] using hLeadSupported) ?_ ?_)
+    have hOmegaEq : ω' v = ω v := hω v (by omega)
+    refine hLeadNe (ih (lead f v k) (τ - k * ω v) (by simpa [hs] using hLeadSupp) ?_ ?_)
     · intro b' hb'
-      have hbPrimeAux := hZeroTerm _ hLeadSupported b' hb'
+      have hAux := hSuppZero _ hLeadSupp b' hb'
       have hB : b' + Finsupp.single v k ∈ f.support := by
-        rw [mem_support_iff, auxiliaryBlockCompatibility b' hbPrimeAux]; exact mem_support_iff.mp hb'
+        rw [mem_support_iff, hCoeffLead b' hAux]; exact mem_support_iff.mp hb'
       have h1 := hb _ hB
-      rw [weight_add_single, weight_add_single, hOmega] at h1
+      rw [weight_add_single, weight_add_single, hOmegaEq] at h1
       constructor
       · omega
       · omega
     · intro σ hSigmaMem9 c hc
-      have hσ' := hPreservesSupport σ hSigmaMem9 _ hLeadSupported
-      have hcSpec := hZeroTerm _ hσ' c hc
-      have h1 := subst_coeff_top_eq_lead hvs σ (hGAux5 σ hSigmaMem9) (fun b hb c => hPreservesSupport σ hSigmaMem9 _ (hMon b hb c)) hk hcSpec
+      have hσ' := hSigmaPres σ hSigmaMem9 _ hLeadSupp
+      have hSigmaAux := hSuppZero _ hσ' c hc
+      have h1 := subst_coeff_top_eq_lead hvs σ (hSigmaSub σ hSigmaMem9) (fun b hb c => hSigmaPres σ hSigmaMem9 _ (hMonoSupp b hb c)) hk hSigmaAux
       have hC : c + Finsupp.single v k ∈ (σ f).support := by
         rw [mem_support_iff, h1]; exact mem_support_iff.mp hc
       have h2 := hσ σ hSigmaMem9 _ hC
@@ -258,11 +258,11 @@ private theorem add_coeff_mem_subalgebra {K R : Type} [Field K] [CommRing R] [Al
     (Y + Z).coeff i ∈ T := by
   let Y' : WittVector p T := WittVector.mk p fun i => ⟨Y.coeff i, hY i⟩
   let Z' : WittVector p T := WittVector.mk p fun i => ⟨Z.coeff i, hDataZ i⟩
-  have hApproachValue : WittVector.map T.val.toRingHom Y' = Y := by
+  have hMapY : WittVector.map T.val.toRingHom Y' = Y := by
     ext j; simp [Y', WittVector.map_coeff]
-  have hMoment2 : WittVector.map T.val.toRingHom Z' = Z := by
+  have hMapZ : WittVector.map T.val.toRingHom Z' = Z := by
     ext j; simp [Z', WittVector.map_coeff]
-  rw [← hApproachValue, ← hMoment2, ← map_add, WittVector.map_coeff]
+  rw [← hMapY, ← hMapZ, ← map_add, WittVector.map_coeff]
   exact (Y' + Z').coeff i |>.2
 
 variable {K ι : Type} [Field K] {m : ℕ}
@@ -338,7 +338,7 @@ private theorem variableKey_injective : Function.Injective (variableKey (ι := �
   simp only [variableKey] at h
   have hi := (Fintype.equivFin ι l).2
   have hi' := (Fintype.equivFin ι l').2
-  have hJ3 : j = j' := by
+  have hjEq : j = j' := by
     rcases lt_trichotomy j j' with hlt | heq | hgt
     · have : (j + 1) * card ι ≤ j' * card ι := Nat.mul_le_mul_right _ hlt
       rw [add_mul, one_mul] at this
@@ -347,7 +347,7 @@ private theorem variableKey_injective : Function.Injective (variableKey (ι := �
     · have : (j' + 1) * card ι ≤ j * card ι := Nat.mul_le_mul_right _ hgt
       rw [add_mul, one_mul] at this
       linarith
-  subst hJ3
+  subst hjEq
   have h1 : Fintype.equivFin ι l = Fintype.equivFin ι l' := Fin.ext (by omega)
   have hl : l = l' := (Fintype.equivFin ι).injective h1
   subst hl
@@ -411,7 +411,7 @@ private theorem initial_vars_vanishing_base (hWittVanish : ShiftedGridVanishingC
     (initial_state_injective (ι := ι) (m := m)) hrange
   suffices hg : g = 0 by rw [hg, map_zero]
   set A : Finset K := (Finset.Icc 1 B).image (fun i : ℕ => (i : K)) with hA
-  have hCardA2 : A.card = B := by
+  have hCardA : A.card = B := by
     rw [hA, Finset.card_image_of_injOn, Nat.card_Icc, Nat.add_sub_cancel]
     intro i hi j hj hij
     have hi' : i < p := lt_of_le_of_lt (Finset.mem_Icc.mp hi).2 hBLtP2
@@ -426,7 +426,7 @@ private theorem initial_vars_vanishing_base (hWittVanish : ShiftedGridVanishingC
     have := hIndexWeightEq _ hb'
     rw [weight_mapDomain_initial_eq_degree] at this
     simpa [Finsupp.degree_apply, Finsupp.sum] using this
-  · rw [hCardA2]
+  · rw [hCardA]
     have h1 : (2 * card ι * d + 1) * p ^ m ≤ B * p ^ m := Nat.mul_le_mul_right _ hB
     have h2 : B * p ^ m < B * (2 * τ) := Nat.mul_lt_mul_of_pos_left hτ (by omega)
     have e1 : (2 * card ι * d + 1) * p ^ m = 2 * (card ι * (d * p ^ m)) + p ^ m := by ring
@@ -438,10 +438,10 @@ private theorem initial_vars_vanishing_base (hWittVanish : ShiftedGridVanishingC
     generalize B * τ = Z at *
     omega
   · intro a ha b hb
-    have hPick : ∀ l, ∃ i : ℕ, (1 ≤ i ∧ i ≤ B) ∧ (i : K) = a l := fun l => by
+    have hIndex : ∀ l, ∃ i : ℕ, (1 ≤ i ∧ i ≤ B) ∧ (i : K) = a l := fun l => by
       obtain ⟨i, hi, hia⟩ := Finset.mem_image.mp (ha l)
       exact ⟨i, Finset.mem_Icc.mp hi, hia⟩
-    choose a' ha' hcast using hPick
+    choose a' ha' hcast using hIndex
     have hcomp : (wittNatTranslation (p := p) (K := K) (m := m) a').comp (rename (zerothCoordIndex2 (m := m))) =
         (rename (zerothCoordIndex2 (m := m))).comp (aeval fun l => C (a l) + X l) := by
       apply MvPolynomial.algHom_ext

@@ -99,7 +99,7 @@ theorem height_bound_of_system_descent : TowerHeightBound := by
   by_contra hlt
   rw [not_le] at hlt
   have hOneLeScale : ∀ B : ℕ, 1 ≤ logDegreeDiscScale B k := fun B => ((hL k).2 B).1
-  have lie_lattice_bound_mono : ∀ B B' : ℕ, B ≤ B' → logDegreeDiscScale B k ≤ logDegreeDiscScale B' k :=
+  have hLogDegreeDiscScaleMono : ∀ B B' : ℕ, B ≤ B' → logDegreeDiscScale B k ≤ logDegreeDiscScale B' k :=
       fun B B' h => ((hL k).2 B).2.2 B' h
   have H0 : 0 ≤ ht x₀ := ht_nonneg3 x₀
   have hSumNonneg : 0 ≤ logarithmicRadical2 x₀ + logRootDiscriminant F := add_nonneg (logarithmic_radical_nonneg x₀) (log_root_discriminant_nonneg F)
@@ -136,22 +136,22 @@ theorem height_bound_of_system_descent : TowerHeightBound := by
     | succ s ih =>
       intro L 𝓛 c hs hL hAtomCount2 hst hE hIndexJ
       have hl := lt_level_step d n L
-      have CanMatch : (fun L => factorialTowerBound d n L + d + 3)^[s + 1] L =
+      have hIterateSucc : (fun L => factorialTowerBound d n L + d + 3)^[s + 1] L =
           (fun L => factorialTowerBound d n L + d + 3)^[s] (factorialTowerBound d n L + d + 3) :=
               Function.iterate_succ_apply _ s L
       have hTowerLe : 2 ^ 2 ^ factorialTowerBound d n L ≤ descentLevelConstant d n := by
         refine le_trans (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos ?_)) hE
         have := le_iterated_level_update d n s (factorialTowerBound d n L + d + 3)
-        rw [CanMatch]; omega
+        rw [hIterateSucc]; omega
       have hc0 : 0 ≤ parameterHeight c := by
         unfold parameterHeight; have := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) =>
             ht_nonneg3 (c i); linarith
-      have hEstimate14 : 0 ≤ parameterHeight c + logDegreeDiscScale (descentLevelConstant d n) k := by linarith [hOneLeScale (descentLevelConstant d n)]
+      have hPos73 : 0 ≤ parameterHeight c + logDegreeDiscScale (descentLevelConstant d n) k := by linarith [hOneLeScale (descentLevelConstant d n)]
       rw [descend_point_through_preimmersion] at hIndexJ
       have hBoundEq : (((2 * (2 ^ 2 ^ factorialTowerBound d n L + 1) ^ d * descend_point_through_preimmersion d n s (factorialTowerBound d n L + d + 3) + 2) ^
           2 ^ 2 ^ factorialTowerBound d n L : ℕ) : ℝ) * (parameterHeight c + logDegreeDiscScale (2 ^ 2 ^ factorialTowerBound d n L) k) ≤
               ht x₀ :=
-        le_trans (mul_le_mul_of_nonneg_left (by linarith [lie_lattice_bound_mono _ _ hTowerLe]) (Nat.cast_nonneg _)) hIndexJ
+        le_trans (mul_le_mul_of_nonneg_left (by linarith [hLogDegreeDiscScaleMono _ _ hTowerLe]) (Nat.cast_nonneg _)) hIndexJ
       have rel := hS k F d n L (2 * (2 ^ 2 ^ factorialTowerBound d n L + 1) ^ d * descend_point_through_preimmersion d n s
           (factorialTowerBound d n L + d + 3)) x₀ 𝓛 c
         hd h0 h1 hAtomCount2 hst (by omega) hL hX hBoundEq
@@ -159,17 +159,17 @@ theorem height_bound_of_system_descent : TowerHeightBound := by
         Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos hl.le)
       obtain ⟨newSize, c', sz', st', hs', hh'⟩ := hN k d (2 ^ 2 ^ factorialTowerBound d n L) 𝓛 c (lmulCharpolyCoeffs k d x₀) _
         (system_size_mono2 hTowerMono hAtomCount2) hst rel
-      have hMulLe17 := twice_le_scaled_power (descend_point_through_preimmersion d n s (factorialTowerBound d n L + d + 3))
+      have hNextLevel := twice_le_scaled_power (descend_point_through_preimmersion d n s (factorialTowerBound d n L + d + 3))
           (2 ^ 2 ^ factorialTowerBound d n L) d
         Nat.one_le_two_pow
       have hJ2 : 2 * ((descend_point_through_preimmersion d n s (factorialTowerBound d n L + d + 3) : ℝ) *
           (parameterHeight c + logDegreeDiscScale (descentLevelConstant d n) k)) ≤
           ht x₀ := by
         rw [← mul_assoc]
-        refine le_trans (mul_le_mul_of_nonneg_right ?_ hEstimate14) hIndexJ
-        exact_mod_cast hMulLe17
+        refine le_trans (mul_le_mul_of_nonneg_right ?_ hPos73) hIndexJ
+        exact_mod_cast hNextLevel
       refine ih (factorialTowerBound d n L + d + 3) newSize c' (by omega) (by omega)
-        (system_size_mono2 (double_exp_add_two_pow_le _ _) sz') st' (CanMatch ▸ hE) (height_budget_after_extension H0 hh' hJ2)
+        (system_size_mono2 (double_exp_add_two_pow_le _ _) sz') st' (hIterateSucc ▸ hE) (height_budget_after_extension H0 hh' hJ2)
   refine hMainInduct d (d + n + 2) (freeSystem d) (fun i => Empty.elim i) rfl le_rfl (free_system_size _ _)
       (free_system_regular _ _ _)
     le_rfl ?_
@@ -194,15 +194,15 @@ open StatementData (expTower)
 
 theorem level_update_le_factorial_mul {d n L : ℕ} (hL : d + 2 ≤ L) :
     factorialTowerBound d n L + d + 3 ≤ (d + 3).factorial ^ 76 * (n + 2) * L := by
-  have hWeight4 : 6 ≤ (d + 3).factorial := Nat.factorial_le (by omega : 3 ≤ d + 3)
+  have hSixLe6 : 6 ≤ (d + 3).factorial := Nat.factorial_le (by omega : 3 ≤ d + 3)
   have fd : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
   rw [factorialTowerBound, towerExponent, factorialBound]
-  generalize (d + 3).factorial = f at hWeight4 fd
+  generalize (d + 3).factorial = f at hSixLe6 fd
   have h1 : (f ^ 6) ^ 3 + 1 ≤ f ^ 19 := by
     have : 0 < f ^ 18 := by positivity
     rw [show (f ^ 6) ^ 3 = f ^ 18 by ring, pow_succ f 18]
-    nlinarith [Nat.mul_le_mul_left (f ^ 18) hWeight4]
-  have h2 : 10 ^ 12 * 2 * 15 ≤ f ^ 18 := le_trans (by norm_num) (Nat.pow_le_pow_left hWeight4 18)
+    nlinarith [Nat.mul_le_mul_left (f ^ 18) hSixLe6]
+  have h2 : 10 ^ 12 * 2 * 15 ≤ f ^ 18 := le_trans (by norm_num) (Nat.pow_le_pow_left hSixLe6 18)
   have h3 : 1 ≤ (f ^ 19) ^ 3 * (n + 2) * L :=
       Nat.mul_pos (Nat.mul_pos (by positivity) (by omega)) (by omega)
   have h4 : f ≤ f ^ 18 * ((f ^ 19) ^ 3 * (n + 2) * L) := by
@@ -315,15 +315,15 @@ theorem explicit_projective_level_bound : descentConstantsTowerBound := fun addi
   have hI := level_iterate_le_factorial_power_mul d n d (d + n + 2) (by omega)
   have hB : ((d + 3).factorial ^ 76 * (n + 2)) ^ d * (d + n + 2) + d + 13 <
       (d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1) := by
-    have hWeight4 : 6 ≤ (d + 3).factorial := Nat.factorial_le (by omega : 3 ≤ d + 3)
+    have hSixLe6 : 6 ≤ (d + 3).factorial := Nat.factorial_le (by omega : 3 ≤ d + 3)
     have fd : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
-    generalize (d + 3).factorial = g at hWeight4 fd
+    generalize (d + 3).factorial = g at hSixLe6 fd
     have hgPos : 0 < g := by omega
-    have hEstimate14 : 0 < (g ^ 76 * (n + 2)) ^ d := pow_pos (Nat.mul_pos (pow_pos hgPos _) (by omega)) _
-    have gg : 6 * g ≤ g * g := Nat.mul_le_mul_right g hWeight4
+    have hPos73 : 0 < (g ^ 76 * (n + 2)) ^ d := pow_pos (Nat.mul_pos (pow_pos hgPos _) (by omega)) _
+    have gg : 6 * g ≤ g * g := Nat.mul_le_mul_right g hSixLe6
     have hNLe : n ≤ g * g * n := Nat.le_mul_of_pos_left n (Nat.mul_pos hgPos hgPos)
     calc _ ≤ (g ^ 76 * (n + 2)) ^ d * (d + n + 2 + d + 13) := by nlinarith
-      _ < (g ^ 76 * (n + 2)) ^ d * (g * g * (n + 2)) := Nat.mul_lt_mul_of_pos_left (by nlinarith) hEstimate14
+      _ < (g ^ 76 * (n + 2)) ^ d * (g * g * (n + 2)) := Nat.mul_lt_mul_of_pos_left (by nlinarith) hPos73
       _ = g ^ (76 * d + 2) * (n + 2) ^ (d + 1) := by rw [mul_pow, ← pow_mul]; ring
       _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hgPos (by omega))
   generalize (d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1) = B at hB

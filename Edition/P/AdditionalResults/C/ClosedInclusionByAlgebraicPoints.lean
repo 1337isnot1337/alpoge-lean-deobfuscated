@@ -16,10 +16,10 @@ variable {K : Ground2} {A : AbelianVariety2 K}
 theorem closed_subset_of_algebraic_points {Y Z : Set A.X.left} (hY : IsClosed Y) (hDataZ : IsClosed Z)
     (h : ∀ P : A.RationalPoint2 (algebraMap K Algebraic2), Set.range P.left ⊆ Y → Set.range P.left ⊆ Z) : Y ⊆ Z := by
   intro y hy
-  by_contra hyMemZ
+  by_contra hYNotMem2
   have := A.proper
   have : JacobsonSpace A.X.left := LocallyOfFiniteType.jacobsonSpace (Y := Spec _) A.X.hom
-  obtain ⟨x, ⟨hxAux, hXBound4⟩, hx⟩ := nonempty_inter_closedPoints (Z := Y ∩ Zᶜ) ⟨y, hy, hyMemZ⟩
+  obtain ⟨x, ⟨hxY, hxNotZ⟩, hx⟩ := nonempty_inter_closedPoints (Z := Y ∩ Zᶜ) ⟨y, hy, hYNotMem2⟩
     (hY.isLocallyClosed.inter hDataZ.isOpen_compl.isLocallyClosed)
   have hfin : IsFinite (A.X.left.fromSpecResidueField x ≫ A.X.hom) := by
     have : IsClosedImmersion (A.X.left.fromSpecResidueField x) :=
@@ -47,7 +47,7 @@ theorem closed_subset_of_algebraic_points {Y Z : Set A.X.left} (hY : IsClosed Y)
     exact ⟨_, rfl⟩
   obtain ⟨_, ⟨p, rfl⟩⟩ : (Set.range P.left).Nonempty := ⟨_, IsLocalRing.closedPoint Algebraic2, rfl⟩
   have hpx : P.left p = x := hP ⟨p, rfl⟩
-  exact hXBound4 (hpx ▸ h P (hP.trans (Set.singleton_subset_iff.mpr hxAux)) ⟨p, rfl⟩)
+  exact hxNotZ (hpx ▸ h P (hP.trans (Set.singleton_subset_iff.mpr hxY)) ⟨p, rfl⟩)
 
 end ClosedLocusAndInclusionProperties
 

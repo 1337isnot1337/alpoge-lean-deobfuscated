@@ -40,7 +40,7 @@ variable (L) in
 @[ext] structure ResidualTranscendentalValuation : Type where
   V : ValuationSubring L
   above : LiesOver3 W V
-  hundred_le_lam : ∃ x, HasTranscendentalResidue K V x
+  hGenusBound4 : ∃ x, HasTranscendentalResidue K V x
 
 namespace ResidualTranscendentalValuation
 variable {W} (V : ResidualTranscendentalValuation L W)

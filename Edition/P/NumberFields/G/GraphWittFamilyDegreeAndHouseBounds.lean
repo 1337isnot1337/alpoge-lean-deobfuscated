@@ -10,7 +10,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
 open AuxiliaryTheory MvPolynomial NumberField ArithmeticCore.HeightElimination
-open ArithmeticCore.SquarefreeHomogeneousForm.RelationCoeffLogHouseBound (log_house_mul_le9 log_house_neg4 log_house_one8 log_house_zero log_house_pow_le7)
+open ArithmeticCore.Poly3.Heights11 (log_house_mul_le9 log_house_neg4 log_house_one8 log_house_zero log_house_pow_le7)
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
 namespace GraphWittFamilyBounds
@@ -33,7 +33,7 @@ theorem graph_witt_total_degree_le {q r K : ℕ} (hr : 2 ≤ r) {G : MvPolynomia
     (s₀ n₀ M : R) (i : Fin 5) : (auxiliaryPolynomialSystem r K G s₀ n₀ M i).totalDegree ≤ q + r ^ 4 + K + 1 := by
   have hF : (rename (binaryVariableEmbedding r) G).totalDegree ≤ q :=
       (totalDegree_rename_le _ G).trans hG.totalDegree_le
-  have hS := SquarefreeHomogeneousForm.DependenceBound.sum_log_groups_mul_ex_le hr
+  have hS := Poly3.ExponentSum.sum_log_groups_mul_ex_le hr
   have hS' : ∑ j, (ex r j - 1) ≤ r ^ 4 :=
     (Finset.sum_le_sum fun j _ => Nat.sub_le (ex r j) 1).trans hS
   have hSuccLeFourthPowSucc : r + 1 ≤ r ^ 4 + 1 := by
@@ -149,9 +149,9 @@ theorem log_house_two_monomials_sub_const {m₁ m₂ : witnessIndex r →₀ ℕ
     logHouse ((monomial m₁ 1 + monomial m₂ 1 - C k : MvPolynomial (witnessIndex r) (𝓞 F)).coeff c) ≤
              logHouse k := by
   have hk := logHouse_nonneg2 k
-  have hAdd2 (p p' : MvPolynomial (witnessIndex r) (𝓞 F)) : (p + p').coeff c =
+  have hCoeffAdd (p p' : MvPolynomial (witnessIndex r) (𝓞 F)) : (p + p').coeff c =
       p.coeff c + p'.coeff c := by simp
-  rw [coeff_sub, hAdd2, coeff_monomial, coeff_monomial, coeff_C]
+  rw [coeff_sub, hCoeffAdd, coeff_monomial, coeff_monomial, coeff_C]
   split_ifs <;> subst_vars <;> simp_all [log_house_one8, log_house_zero, log_house_neg4]
 
 theorem log_house_two_products_sub_const {x y z w : witnessIndex r} (hz : x ≠ z) (hw : x ≠ w) (k : 𝓞 F)

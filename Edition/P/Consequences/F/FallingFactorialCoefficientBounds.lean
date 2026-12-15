@@ -56,17 +56,17 @@ private theorem fallingFactorialInt_bounded {g J : ℕ} (hIndexJ : J ≤ g) :
 
 theorem falling_factorial_height_bound : AuxiliaryDiscrReduction := by
   intro G G' hL hS g d J hd hIndexJ F _ _ hF x hx
-  have hGrowth9 := hL.1
+  have hL1 := hL.1
   have hg₁ : max g ((g + 1) ^ g) ≤ G^[1] g := by
     rw [Function.iterate_one]
-    refine max_le (hGrowth9.le_growth_iterate 1 g) (le_trans ?_ (hGrowth9.2 g))
+    refine max_le (hL1.le_growth_iterate 1 g) (le_trans ?_ (hL1.2 g))
     exact (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
   have hG : (G (max g ((g + 1) ^ g)) : ℝ) ≤ G' g := by
-    exact_mod_cast hL.le (hGrowth9.growth_le_step hg₁) (by norm_num)
-  have hMapEq12 := map_fallingFactorialInt J
+    exact_mod_cast hL.le (hL1.growth_le_step hg₁) (by norm_num)
+  have hJAux := map_fallingFactorialInt J
   have h := hS _ d (fallingFactorialInt J) (hd.trans (le_max_left _ _)) (fallingFactorialInt_bounded hIndexJ)
-    (hMapEq12 ▸ (consecutive_roots_separable_and_degree J).1) F hF x (by rwa [hMapEq12])
-  rw [hMapEq12] at h
+    (hJAux ▸ (consecutive_roots_separable_and_degree J).1) F hF x (by rwa [hJAux])
+  rw [hJAux] at h
   have hε : 1 / ((max g ((g + 1) ^ g) : ℕ) + 1 : ℝ) ≤ 1 :=
     div_le_one_of_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) (max g ((g + 1) ^ g))])
       (by positivity)

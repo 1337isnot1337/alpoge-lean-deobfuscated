@@ -185,17 +185,17 @@ theorem IndexSet.exists_const_order_sub_ge_one (v : IndexSet k Φ) {u : Φ} (hu 
     rw [hP]
     exact (P.valuation_lt_one_iff_mem (K := Φ) _).2 h1
   obtain ⟨f, rfl⟩ := (Algebra.adjoin_singleton_eq_range_aeval k u).le hr
-  have hAtZero3 : f ≠ 0 := fun h0 => h2 (Subtype.ext (by simp [h0]))
+  have hfNe : f ≠ 0 := fun h0 => h2 (Subtype.ext (by simp [h0]))
   refine h3.ne ?_
   change v.val (Polynomial.aeval u f) = 1
   rw [(IsAlgClosed.splits f).eq_prod_roots, map_mul, map_mul, Polynomial.aeval_C,
-    v.const _ (by simpa using hAtZero3), one_mul, map_multiset_prod, map_multiset_prod]
+    v.const _ (by simpa using hfNe), one_mul, map_multiset_prod, map_multiset_prod]
   refine Multiset.prod_eq_one fun x hx => ?_
   simp only [Multiset.map_map, Multiset.mem_map] at hx
   obtain ⟨c, -, rfl⟩ := hx
   simpa using le_antisymm (v.ordGe_zero_iff.1 (hu.sub2 (v.ordGe_zero_algebraMap c))) (not_lt.1 (v.ordGe_one_iff.not.1 (h c)))
 
-theorem integral_iff_integralAt {t : Φ} (ht : Transcendental k t) (u : Φ) :
+theorem is_integral_iff_mem_all_valuation_rings {t : Φ} (ht : Transcendental k t) (u : Φ) :
     IsIntegral (Algebra.adjoin k {t}) u ↔ ∀ v : IndexSet k Φ, v.OrderGE t 0 → v.OrderGE u 0 := by
   refine ⟨fun hu v hWitness => v.ordGe_zero_of_integral hWitness hu, fun h => ?_⟩
   obtain ⟨_, _, -⟩ := integralClosure_dedekind ht
@@ -228,10 +228,10 @@ theorem exists_place_specializing {ι : Type} (y : ι → Φ) (x : ι → k) (hy
   let f : MvPolynomial ι k →+* Φ := (MvPolynomial.aeval y).toRingHom
   obtain ⟨O, h1, h2⟩ := ((RingHom.ker (MvPolynomial.eval x)).map
       f.rangeRestrict).image_subset_nonunits_valuationSubring fun h0 => by
-    obtain ⟨A, k1_2, k2⟩ := (Ideal.mem_map_iff_of_surjective _ f.rangeRestrict_surjective).1
+    obtain ⟨A, hAMem, hAMap⟩ := (Ideal.mem_map_iff_of_surjective _ f.rangeRestrict_surjective).1
       ((Ideal.eq_top_iff_one _).1 h0)
-    have hLower8 : MvPolynomial.aeval y A = 1 := congrArg Subtype.val k2
-    simpa [RingHom.mem_ker.1 k1_2] using h (A - 1) (by simp [hLower8])
+    have hEvalA : MvPolynomial.aeval y A = 1 := congrArg Subtype.val hAMap
+    simpa [RingHom.mem_ker.1 hAMem] using h (A - 1) (by simp [hEvalA])
   have h3 : ∀ i, y i - algebraMap k Φ (x i) = 0 ∨ (y i - algebraMap k Φ (x i))⁻¹ ∉ O := fun i =>
     O.mem_nonunits_iff_or.1 (h2 ⟨_, Ideal.mem_map_of_mem _
       (x := MvPolynomial.X i - MvPolynomial.C (x i)) (by simp), (map_sub f _ _).trans (by simp [f])⟩)

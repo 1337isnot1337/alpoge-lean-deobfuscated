@@ -89,39 +89,39 @@ theorem short_model_valuation_and_lifting : ShortModelCongruenceTransfer := by
   rw [variableChange_b₂, short_b2_eq_zero, baseChange, map_b₂, PadicInt.algebraMap_apply] at hb₂
   rw [variableChange_c₄, short_c4_formula, baseChange, map_c₄, PadicInt.algebraMap_apply] at hc₄
   rw [variableChange_Δ, short_weierstrass_discriminant_formula, baseChange, map_Δ, PadicInt.algebraMap_apply] at hΔ
-  have hInvPos2 : ((C.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]) ≠ 0 := Units.ne_zero _
+  have hUnitInvNe : ((C.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]) ≠ 0 := Units.ne_zero _
   obtain ⟨ι, hι⟩ : ∃ ι : ℚ_[p], ((C.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]) = ι := ⟨_, rfl⟩
-  rw [hι] at hb₂ hc₄ hΔ hInvPos2
+  rw [hι] at hb₂ hc₄ hΔ hUnitInvNe
   have hD' : ((discriminantForm A B : ℤ) : ℚ_[p]) ≠ 0 := by exact_mod_cast hD
-  have hDeltaAux : ((W.Δ : ℤ_[p]) : ℚ_[p]) = ι ^ 12 * ((-(16 * discriminantForm A B) : ℤ) : ℚ_[p]) := by
+  have hDiscEq : ((W.Δ : ℤ_[p]) : ℚ_[p]) = ι ^ 12 * ((-(16 * discriminantForm A B) : ℤ) : ℚ_[p]) := by
     rw [← hΔ]
     push_cast [discriminantForm]
     ring
-  have hDiscNe5 : W.Δ ≠ 0 := by
+  have hDiscNe : W.Δ ≠ 0 := by
     intro h
-    rw [h, PadicInt.coe_zero] at hDeltaAux
-    exact mul_ne_zero (pow_ne_zero _ hInvPos2) (by push_cast; simpa using hD') hDeltaAux.symm
-  have hWitness : (W.Δ.valuation : ℤ) = 12 * ι.valuation + padicValInt p (16 * discriminantForm A B) := by
-    rw [← PadicInt.valuation_coe, hDeltaAux, Padic.valuation_mul (pow_ne_zero _ hInvPos2)
+    rw [h, PadicInt.coe_zero] at hDiscEq
+    exact mul_ne_zero (pow_ne_zero _ hUnitInvNe) (by push_cast; simpa using hD') hDiscEq.symm
+  have hValDisc : (W.Δ.valuation : ℤ) = 12 * ι.valuation + padicValInt p (16 * discriminantForm A B) := by
+    rw [← PadicInt.valuation_coe, hDiscEq, Padic.valuation_mul (pow_ne_zero _ hUnitInvNe)
       (by push_cast; simpa using hD'), Padic.valuation_pow, Padic.valuation_intCast,
       show padicValInt p (-(16 * discriminantForm A B)) = padicValInt p (16 * discriminantForm A B) by
         simp [padicValInt]]
     push_cast
     ring
-  have hIotaAux3 : ‖ι‖ = (p : ℝ) ^ (-ι.valuation) := Padic.norm_eq_zpow_neg_valuation hInvPos2
-  refine ⟨hDiscNe5, fun hlt ↦ ?_, fun A' B' M T hA hB hT₁ hT₂ ↦ ?_⟩
+  have hNormIota : ‖ι‖ = (p : ℝ) ^ (-ι.valuation) := Padic.norm_eq_zpow_neg_valuation hUnitInvNe
+  refine ⟨hDiscNe, fun hlt ↦ ?_, fun A' B' M T hA hB hT₁ hT₂ ↦ ?_⟩
   · obtain ⟨k, ⟨m, hm⟩, hk⟩ := exists_divisible_padic_lift (ξ := ι) (T := 1)
-      (hIotaAux3 ▸ zpow_le_zpow_right₀ hp1.le (by omega))
-    have hLarge2 : ((48 : ℤ_[p]) : ℚ_[p]) = 48 := by simpa using PadicInt.coe_natCast (p := p) 48
+      (hNormIota ▸ zpow_le_zpow_right₀ hp1.le (by omega))
+    have hCastFortyEight : ((48 : ℤ_[p]) : ℚ_[p]) = 48 := by simpa using PadicInt.coe_natCast (p := p) 48
     have hc : ((W.c₄ : ℤ_[p]) : ℚ_[p]) = ((48 * (p : ℤ_[p]) ^ 4 * (-(A : ℤ_[p]) * m ^ 4) : ℤ_[p]) :
         ℚ_[p]) := by
       rw [← hc₄, ← hk, hm]
-      push_cast [hLarge2]
+      push_cast [hCastFortyEight]
       ring
     exact ⟨_, Subtype.ext hc⟩
-  · have hdBound : ‖((A' - A : ℤ) : ℚ_[p])‖ ≤ (p : ℝ) ^ (-(M : ℤ)) :=
+  · have hADiff : ‖((A' - A : ℤ) : ℚ_[p])‖ ≤ (p : ℝ) ^ (-(M : ℤ)) :=
       (Padic.norm_int_le_pow_iff_dvd _ _).2 hA.dvd
-    have hBBound2 : ‖((B' - B : ℤ) : ℚ_[p])‖ ≤ (p : ℝ) ^ (-(M : ℤ)) :=
+    have hBDiff : ‖((B' - B : ℤ) : ℚ_[p])‖ ≤ (p : ℝ) ^ (-(M : ℤ)) :=
       (Padic.norm_int_le_pow_iff_dvd _ _).2 hB.dvd
     have hr : ‖ι ^ 2 * C.r‖ ≤ (p : ℝ) ^ (2 : ℤ) := by
       have hb : ‖ι ^ 2 * C.r‖ * ‖(12 : ℚ_[p])‖ ≤ 1 := by
@@ -134,19 +134,19 @@ theorem short_model_valuation_and_lifting : ShortModelCongruenceTransfer := by
           gcongr
           exact (mul_le_mul_of_nonneg_left inv_sq_le_norm_twelve (norm_nonneg _)).trans hb
         _ = _ := one_mul _
-    have hx := norm_pow_mul_le_neg_pow 4 hIotaAux3 hdBound
-    obtain ⟨x, hxScale, hxq⟩ := exists_divisible_padic_lift (T := T)
+    have hx := norm_pow_mul_le_neg_pow 4 hNormIota hADiff
+    obtain ⟨x, hxMem, hxq⟩ := exists_divisible_padic_lift (T := T)
       (hx.trans (zpow_le_zpow_right₀ hp1.le (by push_cast; omega)))
-    obtain ⟨y, hyT, hBnd⟩ := exists_divisible_padic_lift (T := T)
+    obtain ⟨y, hyT, hyApprox⟩ := exists_divisible_padic_lift (T := T)
       (ξ := ι ^ 6 * ((B' - B : ℤ) : ℚ_[p]) + ι ^ 2 * C.r * (ι ^ 4 * ((A' - A : ℤ) : ℚ_[p])))
       ((Padic.nonarchimedean _ _).trans (max_le
-        ((norm_pow_mul_le_neg_pow 6 hIotaAux3 hBBound2).trans (zpow_le_zpow_right₀ hp1.le (by push_cast; omega)))
+        ((norm_pow_mul_le_neg_pow 6 hNormIota hBDiff).trans (zpow_le_zpow_right₀ hp1.le (by push_cast; omega)))
         (by
           rw [norm_mul]
           refine (mul_le_mul hr hx (norm_nonneg _) (by positivity)).trans ?_
           rw [← zpow_add₀ hp0.ne']
           exact zpow_le_zpow_right₀ hp1.le (by push_cast; omega))))
-    have hImported : C • (⟨0, 0, 0, A', B'⟩ : WeierstrassCurve ℚ_[p]) =
+    have hCurveEq : C • (⟨0, 0, 0, A', B'⟩ : WeierstrassCurve ℚ_[p]) =
         (⟨W.a₁, W.a₂, W.a₃, W.a₄ + x, W.a₆ + y⟩ : WeierstrassCurve ℤ_[p]).baseChange ℚ_[p] := by
       ext <;> simp only [variableChange_a₁, variableChange_a₂, variableChange_a₃,
         variableChange_a₄, variableChange_a₆, baseChange, map_a₁, map_a₂, map_a₃, map_a₄,
@@ -157,17 +157,17 @@ theorem short_model_valuation_and_lifting : ShortModelCongruenceTransfer := by
       · rw [hxq, ← haFour, ← hι]
         push_cast
         ring
-      · rw [hBnd, ← haSix, ← hι]
+      · rw [hyApprox, ← haSix, ← hι]
         push_cast
         ring
     refine ⟨⟨W.a₁, W.a₂, W.a₃, W.a₄ + x, W.a₆ + y⟩,
-      ⟨C, by rw [short_curve_padic_base_change]; exact hImported⟩, rfl, rfl, rfl, by simpa using hxScale,
+      ⟨C, by rw [short_curve_padic_base_change]; exact hCurveEq⟩, rfl, rfl, rfl, by simpa using hxMem,
       by simpa using hyT, ?_⟩
-    have hDisc := congrArg Δ hImported
-    rw [variableChange_Δ, short_weierstrass_discriminant_formula, baseChange, map_Δ, PadicInt.algebraMap_apply, hι] at hDisc
+    have hDeltaEq := congrArg Δ hCurveEq
+    rw [variableChange_Δ, short_weierstrass_discriminant_formula, baseChange, map_Δ, PadicInt.algebraMap_apply, hι] at hDeltaEq
     apply Subtype.ext
     push_cast
-    rw [← hDisc, ← hΔ]
+    rw [← hDeltaEq, ← hΔ]
     push_cast [discriminantForm]
     ring
 

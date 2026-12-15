@@ -44,10 +44,10 @@ private theorem valuation_le_one_of_orbit_coeff {M ι Γ₀ : Type} [Field M] [L
         by_cases hb : b = a
         · simp [s, hb]
         · simp [s, hb]
-  have hMon : (MvPolynomial.aeval s (orbitPolynomial E z)).Monic := by
+  have hMonic : (MvPolynomial.aeval s (orbitPolynomial E z)).Monic := by
     rw [hQ]
     exact Polynomial.monic_prod_of_monic _ _ fun σ _ => Polynomial.monic_X_sub_C _
-  obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hMon
+  obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hMonic
   have hint : IsIntegral v.integer (z a) := by
     refine ⟨q, hqm, ?_⟩
     rw [Polynomial.eval₂_eq_eval_map, hq, hQ, Polynomial.eval_prod]
@@ -106,12 +106,12 @@ private noncomputable def frickeIndexAction (p : ℕ) : MulAction SL(2, ℤ) (Fi
 private theorem mulVec_map_ne_zero2 {p : ℕ} (g : SL(2, ℤ)) {b : Fin 2 → ZMod p} (hb : b ≠ 0) :
     (g.1.map ((↑) : ℤ → ZMod p)).mulVec b ≠ 0 := by
   intro h
-  have hDetAux4 : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
+  have hDetModP : (g.1.map ((↑) : ℤ → ZMod p)).det = 1 := by
     rw [show g.1.map ((↑) : ℤ → ZMod p) = (Int.castRingHom (ZMod p)).mapMatrix g.1 from rfl,
       ← RingHom.map_det, Matrix.SpecialLinearGroup.det_coe, map_one]
   apply hb
   have := congrArg (Matrix.mulVec (g.1.map ((↑) : ℤ → ZMod p)).adjugate) h
-  rwa [Matrix.mulVec_mulVec, Matrix.adjugate_mul, hDetAux4, one_smul, Matrix.one_mulVec,
+  rwa [Matrix.mulVec_mulVec, Matrix.adjugate_mul, hDetModP, one_smul, Matrix.one_mulVec,
     Matrix.mulVec_zero] at this
 
 private noncomputable def scaledFrickeFamily (p : ℕ) (b : Fin 3 × (Fin 2 → ZMod p)) (τ : ℍ) : ℂ :=
@@ -144,15 +144,15 @@ private theorem exists_integral_lift_of_mem_cyclotomic {M Γ₀ : Type} [Field M
     {c : ℂ} (hc : c ∈ cyclotomicIntegers p) : ∃ m : M, v m ≤ 1 ∧ ιM m = c := by
   obtain ⟨z, hz⟩ := hζ
   have hp : (p : ℕ) ≠ 0 := (Fact.out : p.Prime).ne_zero
-  have hRoot5 : rootOfUnity p ^ p = 1 := by
+  have hRootPow : rootOfUnity p ^ p = 1 := by
     rw [rootOfUnity, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self,
       AddChar.map_zero_eq_one]
-  have hFAux6 : z ^ p = 1 := ιM.injective (by rw [map_pow, hz, hRoot5, map_one])
-  have hValNe : v z ≤ 1 := (pow_le_one_iff hp).1 (by rw [← map_pow, hFAux6, map_one])
+  have hzPow : z ^ p = 1 := ιM.injective (by rw [map_pow, hz, hRootPow, map_one])
+  have hzVal : v z ≤ 1 := (pow_le_one_iff hp).1 (by rw [← map_pow, hzPow, map_one])
   refine Subring.closure_induction (p := fun c _ => ∃ m : M, v m ≤ 1 ∧ ιM m = c) ?_ ?_ ?_ ?_ ?_ ?_ hc
   · intro x hx
     rw [Set.mem_singleton_iff] at hx
-    exact ⟨z, hValNe, hz.trans hx.symm⟩
+    exact ⟨z, hzVal, hz.trans hx.symm⟩
   · exact ⟨0, by simp, map_zero ιM⟩
   · exact ⟨1, by simp, map_one ιM⟩
   · rintro x y - - ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
@@ -197,38 +197,38 @@ theorem exists_smul_scaled_fricke_congr (hT : KroneckerFrickeInputs) {K L : Type
     (hτ : ∃ Λ : PeriodPair, IsCompatiblePeriodPair (W.map (ι.comp (algebraMap K L))) Λ ∧
       (τ : ℂ) = Λ.ω₁ / Λ.ω₂ ∧ ∀ v : Fin 2 → ZMod p, v ≠ 0 →
         ι ((e v).xRep 0) = Λ.weierstrassP (((v 0).val * Λ.ω₂ - (v 1).val * Λ.ω₁) / p) -
-          ι (algebraMap K L W.b₂) / 12) (hΔ : W.Δ ≠ 0) (l : ℕ) (hl : l.Prime) (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p) {M : Type} [Field M] [NumberField M] [Algebra L M] (ιM : M →+* ℂ)
+          ι (algebraMap K L W.b₂) / 12) (hΔ : W.Δ ≠ 0) (l : ℕ) (hl : l.Prime) (hlGe : 5 ≤ l) (hlSmall : l ≠ p) {M : Type} [Field M] [NumberField M] [Algebra L M] (ιM : M →+* ℂ)
     (hCardLt : ιM.comp (algebraMap L M) = ι) (hζ : ∃ z : M, ιM z = rootOfUnity p)
-    (hExpFactor : ∀ (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ), A.det = l → IsMobiusTransform A τ₀ τ₀ →
+    (hFixedMatrix : ∀ (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ), A.det = l → IsMobiusTransform A τ₀ τ₀ →
       ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 → ∃ x : M, ιM x = frickeScale k p * frickeFunction k p v τ₀)
     (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
-    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (hjValLeOne : q.valuation K (jInv2 W) ≤ 1) (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ)
-    (hA : A.det = l) (hATau : IsMobiusTransform A τ₀ τ₀) (j₀ : M) (hjZero : ιM j₀ = modularJ τ₀)
-    (hApprox2 : w'.valuation M (algebraMap L M (algebraMap K L (jInv2 W)) - j₀) < 1) :
+    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (hJIntegral2 : q.valuation K (jInv2 W) ≤ 1) (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ)
+    (hA : A.det = l) (hFixed69 : IsMobiusTransform A τ₀ τ₀) (j₀ : M) (hJValue : ιM j₀ = modularJ τ₀)
+    (hJClose : w'.valuation M (algebraMap L M (algebraMap K L (jInv2 W)) - j₀) < 1) :
     ∃ g : SL(2, ℤ), ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 → ∃ x : M,
       ιM x = frickeScale k p * frickeFunction k p v (g • τ₀) ∧
       w'.valuation M (algebraMap L M (algebraicFrickeValue k p W (e v)) - x) < 1 := by
   classical
-  obtain ⟨Λ, hΛ, hLambdaSpec7, -⟩ := id hτ
+  obtain ⟨Λ, hΛ, hLambdaSpec, -⟩ := id hτ
   set V := w'.valuation M
-  set isAction_left := algebraMap L M (algebraMap K L (jInv2 W)) with hValMap3
-  have hIotaJ : ιM isAction_left = modularJ τ := by
-    have h1 : ιM isAction_left = ι (algebraMap K L (jInv2 W)) := RingHom.congr_fun hCardLt _
-    have hDeltaAux : (W.map (ι.comp (algebraMap K L))).Δ ≠ 0 := by
+  set jVal := algebraMap L M (algebraMap K L (jInv2 W)) with hValMap3
+  have hJImage : ιM jVal = modularJ τ := by
+    have h1 : ιM jVal = ι (algebraMap K L (jInv2 W)) := RingHom.congr_fun hCardLt _
+    have hDiscNe : (W.map (ι.comp (algebraMap K L))).Δ ≠ 0 := by
       rw [WeierstrassCurve.map_Δ]
       exact (map_ne_zero _).2 hΔ
-    rw [h1, jFunction_eq_jInvariant_of_ratio hT.latticeJ _ hDeltaAux Λ hΛ τ hLambdaSpec7]
+    rw [h1, jFunction_eq_jInvariant_of_ratio hT.latticeJ _ hDiscNe Λ hΛ τ hLambdaSpec]
     simp [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ]
-  have hPowLeRight : V isAction_left ≤ 1 := by
+  have hJValLe : V jVal ≤ 1 := by
     have : w.asIdeal.LiesOver q.asIdeal := ⟨hw.symm⟩
     have : w'.asIdeal.LiesOver w.asIdeal := ⟨hw'.symm⟩
     rw [hValMap3, ← HeightOneSpectrum.valuation_liesOver M w w',
       ← HeightOneSpectrum.valuation_liesOver L q w]
-    exact pow_le_one' (pow_le_one' hjValLeOne _) _
+    exact pow_le_one' (pow_le_one' hJIntegral2 _) _
   have hj0 : V j₀ ≤ 1 := by
-    rw [show j₀ = isAction_left - (isAction_left - j₀) by ring]
-    exact V.map_sub_le hPowLeRight hApprox2.le
+    rw [show j₀ = jVal - (jVal - j₀) by ring]
+    exact V.map_sub_le hJValLe hJClose.le
   let _ := frickeIndexAction p
   obtain ⟨H, hH⟩ := hT.symmetric (cyclotomicIntegers p) (Fin 3 × (Fin 2 → ZMod p)) p p (scaledFrickeFamily p)
     (Fact.out : p.Prime).pos (scaled_fricke_integral_expansion hT.frickeExpansion p)
@@ -236,23 +236,23 @@ theorem exists_smul_scaled_fricke_congr (hT : KroneckerFrickeInputs) {K L : Type
   set E := Finset.univ.filter
     (fun σ : Equiv.Perm (Fin 3 × (Fin 2 → ZMod p)) => ∃ g : SL(2, ℤ), ∀ a, g • a = σ a) with hEEq
   have hOneMem : 1 ∈ E := Finset.mem_filter.2 ⟨Finset.mem_univ _, 1, fun a => one_smul _ a⟩
-  let outsidePoint : Fin 3 × (Fin 2 → ZMod p) → M := fun b =>
+  let torsionValues : Fin 3 × (Fin 2 → ZMod p) → M := fun b =>
     if b.2 = 0 then 0 else algebraMap L M (algebraicFrickeValue b.1 p W (e b.2))
-  have hxv : ∀ b, ιM (outsidePoint b) = scaledFrickeFamily p b τ := by
+  have hxv : ∀ b, ιM (torsionValues b) = scaledFrickeFamily p b τ := by
     intro b
     by_cases h : b.2 = 0
-    · simp [outsidePoint, scaledFrickeFamily, h]
-    · simp only [outsidePoint, scaledFrickeFamily, h, ite_false]
+    · simp [torsionValues, scaledFrickeFamily, h]
+    · simp only [torsionValues, scaledFrickeFamily, h, ite_false]
       rw [← map_algebraicFrickeValue ι p W e he τ hτ hΔ b.1 b.2 h]
       exact RingHom.congr_fun hCardLt _
   have hy : ∀ b : Fin 3 × (Fin 2 → ZMod p), ∃ y : M, ιM y = scaledFrickeFamily p b τ₀ := by
     intro b
     by_cases h : b.2 = 0
     · exact ⟨0, by simp [scaledFrickeFamily, h]⟩
-    · obtain ⟨y, hy⟩ := hExpFactor τ₀ A hA hATau b.1 b.2 h
+    · obtain ⟨y, hy⟩ := hFixedMatrix τ₀ A hA hFixed69 b.1 b.2 h
       exact ⟨y, by simp [scaledFrickeFamily, h, hy]⟩
-  choose conicParam hyv using hy
-  have hPMap2 : ∀ (z : Fin 3 × (Fin 2 → ZMod p) → M) (t : ℍ), (∀ b, ιM (z b) = scaledFrickeFamily p b t) →
+  choose liftPoints hyv using hy
+  have hLiftSpec : ∀ (z : Fin 3 × (Fin 2 → ZMod p) → M) (t : ℍ), (∀ b, ιM (z b) = scaledFrickeFamily p b t) →
       MvPolynomial.map ιM (orbitPolynomial E z) =
         MvPolynomial.map (Polynomial.eval₂RingHom (cyclotomicIntegers p).subtype (modularJ t)) H := by
     intro z t hz
@@ -260,34 +260,34 @@ theorem exists_smul_scaled_fricke_congr (hT : KroneckerFrickeInputs) {K L : Type
     simp only [hz, orbitPolynomial]
     convert hH t
   have hcoeff : ∀ m, ∃ d : ℕ → M, (∀ i, V (d i) ≤ 1) ∧
-      (orbitPolynomial E outsidePoint).coeff m = ∑ i ∈ (H.coeff m).support, d i * isAction_left ^ i ∧
-      (orbitPolynomial E conicParam).coeff m = ∑ i ∈ (H.coeff m).support, d i * j₀ ^ i := by
+      (orbitPolynomial E torsionValues).coeff m = ∑ i ∈ (H.coeff m).support, d i * jVal ^ i ∧
+      (orbitPolynomial E liftPoints).coeff m = ∑ i ∈ (H.coeff m).support, d i * j₀ ^ i := by
     intro m
     obtain ⟨d, hd, hdt⟩ := exists_integral_cyclotomic_coeff_lift V ιM p hζ (H.coeff m)
     refine ⟨d, hd, ιM.injective ?_, ιM.injective ?_⟩
-    · rw [hdt, hIotaJ, ← MvPolynomial.coeff_map, hPMap2 outsidePoint τ hxv, MvPolynomial.coeff_map]
+    · rw [hdt, hJImage, ← MvPolynomial.coeff_map, hLiftSpec torsionValues τ hxv, MvPolynomial.coeff_map]
       rfl
-    · rw [hdt, hjZero, ← MvPolynomial.coeff_map, hPMap2 conicParam τ₀ hyv, MvPolynomial.coeff_map]
+    · rw [hdt, hJValue, ← MvPolynomial.coeff_map, hLiftSpec liftPoints τ₀ hyv, MvPolynomial.coeff_map]
       rfl
-  have hIntegral := valuation_le_one_of_orbit_coeff V E hOneMem outsidePoint fun m => by
+  have hOutsideVal := valuation_le_one_of_orbit_coeff V E hOneMem torsionValues fun m => by
     obtain ⟨d, hd, h1, -⟩ := hcoeff m
     rw [h1]
-    exact valuation_sum_mul_pow_le_one V _ d hd hPowLeRight
-  have hyIntegral := valuation_le_one_of_orbit_coeff V E hOneMem conicParam fun m => by
+    exact valuation_sum_mul_pow_le_one V _ d hd hJValLe
+  have hConicVal := valuation_le_one_of_orbit_coeff V E hOneMem liftPoints fun m => by
     obtain ⟨d, hd, -, h2⟩ := hcoeff m
     rw [h2]
     exact valuation_sum_mul_pow_le_one V _ d hd hj0
-  obtain ⟨σ, hσ, hSigmaSpec17⟩ := exists_perm_of_orbit_coeff_congr V E hOneMem outsidePoint conicParam hIntegral hyIntegral fun m => by
+  obtain ⟨σ, hσ, hSigmaSpec⟩ := exists_perm_of_orbit_coeff_congr V E hOneMem torsionValues liftPoints hOutsideVal hConicVal fun m => by
     obtain ⟨d, hd, h1, h2⟩ := hcoeff m
     rw [h1, h2]
-    exact nonarch_sum_sub_lt_one V _ d hd hPowLeRight hj0 hApprox2
+    exact nonarch_sum_sub_lt_one V _ d hd hJValLe hj0 hJClose
   obtain ⟨g, hg⟩ := (Finset.mem_filter.1 hσ).2
-  refine ⟨g⁻¹, fun k v hWitness => ⟨conicParam (σ (k, v)), ?_, ?_⟩⟩
+  refine ⟨g⁻¹, fun k v hvNeZero => ⟨liftPoints (σ (k, v)), ?_, ?_⟩⟩
   · rw [hyv, ← hg, ← scaled_fricke_smul hT.frickeInvariant p g⁻¹ (g • (k, v)) τ₀]
     have h2 : (((g • (k, v)).1, ((g⁻¹).1.map ((↑) : ℤ → ZMod p)).mulVec (g • (k, v)).2) :
         Fin 3 × (Fin 2 → ZMod p)) = (k, v) := inv_smul_smul g (k, v)
     rw [h2]
-    simp [scaledFrickeFamily, hWitness]
-  · simpa [outsidePoint, hWitness] using hSigmaSpec17 (k, v)
+    simp [scaledFrickeFamily, hvNeZero]
+  · simpa [torsionValues, hvNeZero] using hSigmaSpec (k, v)
 
 end ArithmeticResults

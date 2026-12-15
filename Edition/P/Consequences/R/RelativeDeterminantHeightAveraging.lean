@@ -33,7 +33,7 @@ theorem finite_nonunit_places (y : F) : {w : FinitePlace F | y ≠ 0 ∧ w y ≠
   · simp
   · exact (FinitePlace.hasFiniteMulSupport hy).subset fun w hw => hw.2
 
-section PrimitiveSumRadicalBound
+section SupportLemmas
 variable {Z σ ν : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
 
 open Classical in
@@ -84,7 +84,7 @@ theorem base_penalty_nonneg (z : Z → F) (w : FinitePlace F) : 0 ≤ basePrimeP
   · exact le_rfl
   · exact log_norm_nonneg w
 
-end PrimitiveSumRadicalBound
+end SupportLemmas
 
 open Classical in
 def chartPrimePenalty {B ι : Type} (u : B → ι → F) (I : B) (w : FinitePlace F) : ℝ :=
@@ -144,10 +144,10 @@ theorem sum_base_penalty_le_twice_height {Z : Type} [Fintype Z] (z : Z → F) (s
 
 theorem sum_local_bounds_by_product_formula {r : ℕ} {c : F} (hc : c ≠ 0) (s : Finset (FinitePlace F))
     (inf : Fin r → InfinitePlace F → ℝ) (localSum : InfinitePlace F → ℝ) (fin : Fin r → FinitePlace F → ℝ)
-    (pred_forall_finite badLocus : FinitePlace F → ℝ) (B : ℝ) (hinf : ∀ v, ∑ i, inf i v = localSum v + v.mult * Real.log (v c))
-    (hfin : ∀ w, ∑ i, fin i w ≤ pred_forall_finite w + Real.log (w c) + badLocus w)
-    (hout : ∀ w ∉ s, (∀ i, fin i w = 0) ∧ pred_forall_finite w = 0 ∧ w c = 1) (hBadCard : ∑ w ∈ s, badLocus w ≤ B) :
-    ∑ i, (∑ v, inf i v + ∑ᶠ w, fin i w) ≤ ∑ v, localSum v + ∑ᶠ w, pred_forall_finite w + B := by
+    (localTerm3 badLocus : FinitePlace F → ℝ) (B : ℝ) (hinf : ∀ v, ∑ i, inf i v = localSum v + v.mult * Real.log (v c))
+    (hfin : ∀ w, ∑ i, fin i w ≤ localTerm3 w + Real.log (w c) + badLocus w)
+    (hout : ∀ w ∉ s, (∀ i, fin i w = 0) ∧ localTerm3 w = 0 ∧ w c = 1) (hBadSum2 : ∑ w ∈ s, badLocus w ≤ B) :
+    ∑ i, (∑ v, inf i v + ∑ᶠ w, fin i w) ≤ ∑ v, localSum v + ∑ᶠ w, localTerm3 w + B := by
   have hs : ∀ f : FinitePlace F → ℝ, (∀ w ∉ s, f w = 0) → ∑ᶠ w, f w = ∑ w ∈ s, f w := fun f hf =>
     finsum_eq_sum_of_support_subset f fun w hw => by_contra fun h => hw (hf w h)
   have hpf := ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution.log_product_formula2 F c hc
@@ -158,10 +158,10 @@ theorem sum_local_bounds_by_product_formula {r : ℕ} {c : F} (hc : c ≠ 0) (s 
   have h2 : ∑ i, ∑ v, inf i v = ∑ v, localSum v + ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
     rw [Finset.sum_comm, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => hinf v
-  have h3 : ∑ w ∈ s, ∑ i, fin i w ≤ ∑ w ∈ s, (pred_forall_finite w + Real.log (w c) + badLocus w) :=
+  have h3 : ∑ w ∈ s, ∑ i, fin i w ≤ ∑ w ∈ s, (localTerm3 w + Real.log (w c) + badLocus w) :=
     Finset.sum_le_sum fun w _ => hfin w
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at h3
-  rw [Finset.sum_add_distrib, h1, h2, hs pred_forall_finite fun w hw => (hout w hw).2.1]
+  rw [Finset.sum_add_distrib, h1, h2, hs localTerm3 fun w hw => (hout w hw).2.1]
   linarith
 
 section Product
@@ -204,10 +204,10 @@ theorem sum_relative_det_le_chart_sum (hz : ∀ j ∈ U, z j ≠ 0) (hX₁ : ∀
     (ha : ∀ i w, tangentLogMinor (x i) (v i) (a i w) ≠ 0) (hb : ∀ i w, tangentLogMinor (x i) (v i) (b i w) ≠ 0) :
     ∑ i, relativeDeterminantSum z (x i) (v i) (a i) (b i) ≤ placeLogSum (tangentLogMinor X V) (fun K s => X (K s))
       (fun w => Φ fun i => a i w) (fun w => Φ fun i => b i w) + 2 * ∑ j, logHeight₁ (z j) := by
-  obtain ⟨c, hcDef⟩ : ∃ c : F, c = ∏ j : U, z j := ⟨_, rfl⟩
-  have hc : c ≠ 0 := hcDef ▸ Finset.prod_ne_zero_iff.2 fun j _ => hz j j.2
+  obtain ⟨c, prodZ⟩ : ∃ c : F, c = ∏ j : U, z j := ⟨_, rfl⟩
+  have hc : c ≠ 0 := prodZ ▸ Finset.prod_ne_zero_iff.2 fun j _ => hz j j.2
   have hJ' : ∀ I, tangentLogMinor X V (Φ I) = c⁻¹ * ∏ i, tangentLogMinor (x i) (v i) (I i) := fun I => by
-    rw [hIndexJ, Finset.prod_inv_distrib, hcDef]
+    rw [hIndexJ, Finset.prod_inv_distrib, prodZ]
   obtain ⟨s, hs⟩ : ∃ s : Finset (FinitePlace F), ∀ w ∉ s, w c = 1 ∧ (∀ j, z j ≠ 0 → w (z j) = 1) ∧
       (∀ i l, x i l ≠ 0 → w (x i l) = 1) ∧
         ∀ i I, tangentLogMinor (x i) (v i) I ≠ 0 → w (tangentLogMinor (x i) (v i) I) = 1 := by
@@ -230,7 +230,7 @@ theorem sum_relative_det_le_chart_sum (hz : ∀ j ∈ U, z j ≠ 0) (hX₁ : ∀
   · intro w
     have hc' : w c ≠ 0 := by simpa using hc
     have hJi : ∀ i, w (tangentLogMinor (x i) (v i) (b i w)) ≠ 0 := fun i => by simpa using hb i w
-    have hLogBound5 := combined_chart_penalty_le hz hX₁ hX₂ (fun i => b i w) w
+    have hBound := combined_chart_penalty_le hz hX₁ hX₂ (fun i => b i w) w
     rw [hJ', map_mul, map_inv₀, map_prod, Real.log_mul (inv_ne_zero hc')
       (Finset.prod_ne_zero_iff.2 fun i _ => hJi i), Real.log_inv, Real.log_prod (fun i _ => hJi i),
       Finset.sum_sub_distrib]

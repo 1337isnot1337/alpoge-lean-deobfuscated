@@ -17,7 +17,7 @@ open MvPolynomial
 variable {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
   {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F}
   {w : ι → MvPowerSeries T F} {r d : ℕ}
-variable {k : Type} [Field k] [Algebra k F] {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
+variable {k : Type} [Field k] [Algebra k F] {Rel2 : Type} {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k}
 
 private theorem adjoin_preimage_generators_eq_top2 {E L : Type} [Field E] [Field L] [Algebra E L]
     (S : Set L) :
@@ -87,7 +87,7 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, A, y, Pi.zero_apply]
     rw [← h]
     exact Finset.sum_congr rfl fun t _ => mul_comm _ _
-  have hyComb := kernel_eq_sum_dual_smul C A hA u hu B hB hy
+  have hMulVec := kernel_eq_sum_dual_smul C A hA u hu B hB hy
   refine ⟨B.mulVec y, ?_⟩
   set a := B.mulVec y
   let D' : Derivation (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables) (formalCoordinateField Φ w indexedWittVariables) :=
@@ -103,11 +103,11 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
           Finset.sum_add_distrib, Finset.mul_sum]
         congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
   have hD' : ∀ m, D' m = ∑ j, a j * Θ j m := fun m => rfl
-  have hCoord : ∀ t : T,
+  have hAgree : ∀ t : T,
       D (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩) = D' (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩) := by
     intro t
     rw [hD']
-    have h := congrFun hyComb t
+    have h := congrFun hMulVec t
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
     simp only [hAuxResult4]
     exact h
@@ -122,14 +122,14 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
           (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ :=
       derivation_map_regular_fraction hx hw0 hShiftX3 hw ψ (D'.restrictScalars F) f
     rw [h1, h2]
-    simp only [hCoord]
-  have hDLe : D = D' := by
+    simp only [hAgree]
+  have hDEq : D = D' := by
     refine derivation_ext_of_adjoin_eq_top (adjoin_preimage_generators_eq_top2 _) ?_
     rintro s ⟨l, hl⟩
     have hs : s = ψ ⟨w (indexedWittVariables l), isRegularAt_coordinate (indexedWittVariables l)⟩ := Subtype.ext (by rw [hψ]; exact hl.symm)
     rw [hs]
     exact hreg _
   intro m
-  rw [← hD', ← hDLe]
+  rw [← hD', ← hDEq]
 
 end ArithmeticResults.GeneratedCotangent2

@@ -20,9 +20,9 @@ theorem exists_common_denominator31 (A : Subalgebra k K) (hA : ∀ x : K, ∃ a 
     {E : Type} [Finite E] (x : E → K) : ∃ h ∈ A, h ≠ 0 ∧ ∀ e, h * x e ∈ A := by
   classical
   have := Fintype.ofFinite E
-  choose a ha b hb hNonneg6 hab using hA
+  choose a ha b hb hbNeZero9 hab using hA
   refine ⟨∏ e, b (x e), Subalgebra.prod_mem _ fun e _ => hb _,
-    Finset.prod_ne_zero_iff.2 fun e _ => hNonneg6 _,
+    Finset.prod_ne_zero_iff.2 fun e _ => hbNeZero9 _,
     fun e => ?_⟩
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ e), mul_comm (b (x e)), mul_assoc,
     mul_comm _ (x e), hab]
@@ -50,12 +50,12 @@ theorem aeval_ne_zero2 [Algebra k ℂ] {ξ : Fin n → K} {t : K}
     (hDataZ : IsPrimitiveElementRepresentation ξ t Δ Z) {h : MvPolynomial (Fin n) k} (hh : h ≠ 0) : aeval ξ h ≠ 0 := by
   obtain ⟨-, ⟨P, hP, -, hdvd⟩, -⟩ := hDataZ
   intro h0
-  have hDivEq2 : P ∣ Polynomial.C h := (hdvd _).1 (by rw [fraction_value_C, h0])
-  have hdeg : 0 < P.natDegree := by
+  have hPDvdC : P ∣ Polynomial.C h := (hdvd _).1 (by rw [fraction_value_C, h0])
+  have hNatDegPos : 0 < P.natDegree := by
     have := Z.degree_pos
     rw [hP, complexifyPolynomial] at this
     exact this.trans_le (Polynomial.natDegree_map_le)
-  have := Polynomial.natDegree_le_of_dvd hDivEq2 (Polynomial.C_ne_zero.2 hh)
+  have := Polynomial.natDegree_le_of_dvd hPDvdC (Polynomial.C_ne_zero.2 hh)
   rw [Polynomial.natDegree_C] at this
   omega
 
@@ -77,7 +77,7 @@ theorem exists_period_point_of_alg_hom [Algebra k ℂ] {ξ : Fin n → K} {t : K
       · simp [evalAtPointHom, subalgebraEval, p]
     rw [this]
     rfl
-  have hDiscNeZero : aeval ξ Δ ≠ 0 := aeval_ne_zero2 hDataZ (fun h0 => Z.hDisc7 (by rw [hDataZ.1, h0, map_zero]))
+  have hDeltaEvalNeZero : aeval ξ Δ ≠ 0 := aeval_ne_zero2 hDataZ (fun h0 => Z.hDisc7 (by rw [hDataZ.1, h0, map_zero]))
   refine ⟨p, ⟨?_, ?_⟩, hpS⟩
   · obtain ⟨-, ⟨P, hP, -, hdvd⟩, -⟩ := hDataZ
     rw [hP, ← point_eval_eq_eval_complexification, hpS]
@@ -86,7 +86,7 @@ theorem exists_period_point_of_alg_hom [Algebra k ℂ] {ξ : Fin n → K} {t : K
   · rw [← hDataZ.point_eval_C_delta, hpS]
     intro h0
     have h1 : subalgebraEval R hξ ht (Polynomial.C Δ) * ⟨(aeval ξ Δ)⁻¹, hΔ⟩ = 1 :=
-      Subtype.ext (by simp [coe_subalgebraEval_eq_fractionValue, fraction_value_C, mul_inv_cancel₀ hDiscNeZero])
+      Subtype.ext (by simp [coe_subalgebraEval_eq_fractionValue, fraction_value_C, mul_inv_cancel₀ hDeltaEvalNeZero])
     have := congrArg w h1
     rw [map_mul, h0, zero_mul, map_one] at this
     exact zero_ne_one this
@@ -100,8 +100,8 @@ theorem exists_fraction_of_coords_or_inv [Algebra k ℂ] {ξ : Fin n → K} {t :
     rintro y (hy | hy)
     · exact IntermediateField.subset_adjoin _ _ hy
     · simpa using E.inv_mem (IntermediateField.subset_adjoin _ _ hy)
-  have hXiMem3 : ∀ i, ξ i ∈ E.toSubalgebra := fun i => hmem _ (hξ i)
-  have hTMem : t ∈ E.toSubalgebra := hmem _ ht
+  have hXiMem : ∀ i, ξ i ∈ E.toSubalgebra := fun i => hmem _ (hξ i)
+  have htMem : t ∈ E.toSubalgebra := hmem _ ht
   intro x
   have hxE : x ∈ E := by
     obtain ⟨S, h, hh, hx⟩ := hDataZ.2.2 x
@@ -109,9 +109,9 @@ theorem exists_fraction_of_coords_or_inv [Algebra k ℂ] {ξ : Fin n → K} {t :
     have hx' : x = evalPolynomialAtParams ξ t S / aeval ξ h := by rw [← hx, mul_div_cancel_right₀ _ h0]
     rw [hx']
     refine E.div_mem ?_ ?_
-    · have := (subalgebraEval E.toSubalgebra hXiMem3 hTMem S).2
+    · have := (subalgebraEval E.toSubalgebra hXiMem htMem S).2
       rwa [coe_subalgebraEval_eq_fractionValue] at this
-    · have := (subalgebraEval E.toSubalgebra hXiMem3 hTMem (Polynomial.C h)).2
+    · have := (subalgebraEval E.toSubalgebra hXiMem htMem (Polynomial.C h)).2
       rwa [coe_subalgebraEval_eq_fractionValue, fraction_value_C] at this
   rw [IntermediateField.mem_adjoin_iff_div] at hxE
   obtain ⟨r, hr, s, hs, rfl⟩ := hxE
@@ -129,12 +129,12 @@ theorem exists_pos_mul_norm_sq_lt_linear_form_sq {ι κ : Type} [Fintype ι] [Fi
   set C := ∑ a, ‖c a‖ with hC
   have hCNonneg : 0 ≤ C := Finset.sum_nonneg fun a _ => norm_nonneg _
   set M := |B| * (Fintype.card κ : ℝ) with hM
-  have hMBound : 0 ≤ M := by positivity
+  have hMNonneg : 0 ≤ M := by positivity
   set ε := min 1 (min (D / (2 * (C + 1))) (D ^ 2 / (8 * (M + 1)))) with hε
   have hε0 : 0 < ε := by positivity
-  have hLeOne : ε ≤ 1 := min_le_left _ _
+  have hEpsLeOne : ε ≤ 1 := min_le_left _ _
   have hε2 : ε ≤ D / (2 * (C + 1)) := (min_le_right _ _).trans (min_le_left _ _)
-  have hEpsilonThird : ε ≤ D ^ 2 / (8 * (M + 1)) := (min_le_right _ _).trans (min_le_right _ _)
+  have hEpsLeDSq : ε ≤ D ^ 2 / (8 * (M + 1)) := (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨ε, hε0, fun x x' hx hx' => ?_⟩
   have h1 : ‖∑ a, c a * x a - ∑ a, c a * y a‖ ≤ C * ε := by
     rw [← Finset.sum_sub_distrib, hC, Finset.sum_mul]
@@ -155,18 +155,18 @@ theorem exists_pos_mul_norm_sq_lt_linear_form_sq {ι κ : Type} [Fintype ι] [Fi
     calc ∑ j, ‖x' j‖ ^ 2 ≤ ∑ _j : κ, ε ^ 2 :=
           Finset.sum_le_sum fun j _ => pow_le_pow_left₀ (norm_nonneg _) (hx' j).le 2
       _ = Fintype.card κ * ε ^ 2 := by simp
-  have hnNonneg : 0 ≤ normSq2 x' := Finset.sum_nonneg fun j _ => by positivity
+  have hNormSqNonneg : 0 ≤ normSq2 x' := Finset.sum_nonneg fun j _ => by positivity
   have h4 : B * normSq2 x' ≤ M * ε ^ 2 := by
-    calc B * normSq2 x' ≤ |B| * normSq2 x' := mul_le_mul_of_nonneg_right (le_abs_self B) hnNonneg
+    calc B * normSq2 x' ≤ |B| * normSq2 x' := mul_le_mul_of_nonneg_right (le_abs_self B) hNormSqNonneg
       _ ≤ |B| * (Fintype.card κ * ε ^ 2) := mul_le_mul_of_nonneg_left h3 (abs_nonneg B)
       _ = M * ε ^ 2 := by ring
   have h5 : M * ε ^ 2 ≤ D ^ 2 / 8 := by
     have : (M + 1) * ε ≤ D ^ 2 / 8 := by
-      rw [le_div_iff₀ (by positivity : (0:ℝ) < 8 * (M + 1))] at hEpsilonThird
+      rw [le_div_iff₀ (by positivity : (0:ℝ) < 8 * (M + 1))] at hEpsLeDSq
       nlinarith
     have : ε ^ 2 ≤ ε := by nlinarith
     nlinarith
-  have h6 : (D / 2) ^ 2 ≤ ‖∑ a, c a * x a‖ ^ 2 := pow_le_pow_left₀ (by positivity) h2 2
+  have hSqLeNormSq : (D / 2) ^ 2 ≤ ‖∑ a, c a * x a‖ ^ 2 := pow_le_pow_left₀ (by positivity) h2 2
   nlinarith
 
 end ArithmeticCore.Hyperbolic2.PeriodValuationObstruction

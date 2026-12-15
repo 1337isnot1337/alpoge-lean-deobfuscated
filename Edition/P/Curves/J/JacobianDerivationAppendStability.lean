@@ -71,11 +71,11 @@ theorem isJacobianDerivationFor_append (hM : JacobianDerivationStableUnderSnoc) 
 end jacobian_derivation_step
 
 theorem jacobian_derivation_step : JacobianDerivationStep := by
-  intro _ hIndexJ hS hM hP A B _ _ _
-  refine ⟨fun n P => hIndexJ A B n P, ?_⟩
-  rintro δ δ' ⟨n, P, hP1⟩ ⟨m, Q, hQLower⟩
+  intro _ hMul hS hM hP A B _ _ _
+  refine ⟨fun n P => hMul A B n P, ?_⟩
+  rintro δ δ' ⟨n, P, hP1⟩ ⟨m, Q, hQSpec⟩
   have hx : IsJacobianDerivationFor P.val δ := ⟨P, rfl, hP1⟩
-  have hy : IsJacobianDerivationFor Q.val δ' := ⟨Q, rfl, hQLower⟩
+  have hy : IsJacobianDerivationFor Q.val δ' := ⟨Q, rfl, hQSpec⟩
   have h1 : n + m + 1 + 1 = (n + 1) + (m + 1) := by omega
   have h2 : n + m + 1 + 1 = (m + 1) + (n + 1) := by omega
   have hz := jacobian_derivation_step.isJacobianDerivationFor_append hM hx (m + 1) Q.val (n + m + 1) h1

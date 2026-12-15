@@ -33,13 +33,13 @@ theorem primitive_fib_prime_sq_not_dvd : PrimitiveToAdjustedFibNondivisibility :
     rcases Nat.eq_zero_or_pos n with rfl | h
     · exact absurd (by simp) hsq
     · exact h
-  obtain ⟨hAbsNormPos4, hpI⟩ := fib_test_index_pos_and_not_dvd hp h2
+  obtain ⟨hpDvd, hpI⟩ := fib_test_index_pos_and_not_dvd hp h2
   have hpg : p ∣ Nat.fib (Nat.gcd n (fibPrimeIndex p)) := by
     rw [Nat.fib_gcd]
     exact Nat.dvd_gcd hpn (hdvd p hp h2 h5)
   have hg : Nat.gcd n (fibPrimeIndex p) = n := by
     have hle := Nat.gcd_le_left (fibPrimeIndex p) hn
-    have hpos := Nat.gcd_pos_of_pos_right n hAbsNormPos4
+    have hpos := Nat.gcd_pos_of_pos_right n hpDvd
     by_contra hNonzero
     exact hprim _ hpos (lt_of_le_of_ne hle hNonzero) hpg
   obtain ⟨k, hk⟩ : n ∣ fibPrimeIndex p := Nat.gcd_eq_left_iff_dvd.mp hg

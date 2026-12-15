@@ -104,8 +104,8 @@ theorem regularFunctions_finiteDimensional {x : K} (hx : Transcendental F x) (n 
   have hk := linear_independent_base_change k L hli
   have : FiniteDimensional k (pluricanonicalSpace k (algebraMap K L x) n) := finiteDimensionalRiemannRoch _
   let v : _ → pluricanonicalSpace k (algebraMap K L x) n := fun i => ⟨algebraMap K L (b i), (b i).2⟩
-  have hWitness : LinearIndependent k v := LinearIndependent.of_comp (Submodule.subtype _) hk
-  have := hWitness.finite_of_isNoetherian
+  have hLinIndep : LinearIndependent k v := LinearIndependent.of_comp (Submodule.subtype _) hk
+  have := hLinIndep.finite_of_isNoetherian
   exact Module.Finite.of_basis b
 
 theorem finrank_regularFunctions_eq {x : K} (hx : Transcendental F x) {n : ℕ} (hn : 2 ≤ n) (hg : 2 ≤ genus2 k L) :

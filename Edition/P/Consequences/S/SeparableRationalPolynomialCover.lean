@@ -81,7 +81,7 @@ private theorem separable_minpoly_prod_and_dvd {F : Type} [Field F] [NumberField
       (minpoly.aeval ℚ a)
 
 theorem derive_separable_rational_cover : SeparableIntegerMultipleReduction := by
-  intro G G' hG hRoot5 hMin2 g F _ _ P hF hP hsep
+  intro G G' hG hRoot hCentralElem g F _ _ P hF hP hsep
   classical
   let K := AlgebraicClosure F
   set m := 2 * (g + 1) * g + 1 with hm
@@ -96,18 +96,18 @@ theorem derive_separable_rational_cover : SeparableIntegerMultipleReduction := b
       apply (algebraMap F⟮a⟯ K).injective
       rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen, map_zero]
       exact (mem_aroots.1 ha).2
-    have hdeg : finrank ℚ F⟮a⟯ ≤ m := by
+    have hFinrankLe : finrank ℚ F⟮a⟯ ≤ m := by
       rw [← Module.finrank_mul_finrank ℚ F F⟮a⟯, adjoin.finrank hint]
       have := (natDegree_le_of_dvd (minpoly.dvd F a (mem_aroots.1 ha).2) hP0).trans hP.1
       have := Nat.mul_le_mul hF this
       rw [hm]
       nlinarith
-    have hHeight : ht (AdjoinSimple.gen F a) ≤ m := by
-      have := hRoot5 F F⟮a⟯ P g g _ hP0 hP.1 hP.2 hPa
+    have hHtGenLe : ht (AdjoinSimple.gen F a) ≤ m := by
+      have := hRoot F F⟮a⟯ P g g _ hP0 hP.1 hP.2 hPa
       rw [hm]
       push_cast
       linarith
-    obtain ⟨f, c, hc, hf, hfc⟩ := hMin2 m F⟮a⟯ _ hdeg hHeight
+    obtain ⟨f, c, hc, hf, hfc⟩ := hCentralElem m F⟮a⟯ _ hFinrankLe hHtGenLe
     refine ⟨f, c, hc, hf, ?_⟩
     rw [hfc, ← minpoly.algebraMap_eq (algebraMap F⟮a⟯ K).injective, AdjoinSimple.algebraMap_gen]
   let s := (P.aroots K).toFinset.image (minpoly ℚ)
@@ -118,8 +118,8 @@ theorem derive_separable_rational_cover : SeparableIntegerMultipleReduction := b
   choose! φ c hc hφ hφc using key
   have hs : s.card ≤ g := (Finset.card_image_le.trans (Multiset.toFinset_card_le _)).trans
     ((card_roots' _).trans ((natDegree_map_le).trans hP.1))
-  obtain ⟨hDerivNe3, hdvd⟩ := separable_minpoly_prod_and_dvd hsep
-  have hMapEq12 : (∏ p ∈ s, φ (r p)).map (Int.castRingHom ℚ) =
+  obtain ⟨rootFinset, hdvd⟩ := separable_minpoly_prod_and_dvd hsep
+  have hProdMap : (∏ p ∈ s, φ (r p)).map (Int.castRingHom ℚ) =
       (∏ p ∈ s, p) * C (∏ p ∈ s, c (r p)) := by
     rw [Polynomial.map_prod, map_prod, mul_comm, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun p hp => ?_
@@ -134,19 +134,19 @@ theorem derive_separable_rational_cover : SeparableIntegerMultipleReduction := b
     have h₃ : g + 1 ≤ G^[3] g := hG.1.val_add_le hg h1
     have h₄ : 2 * (g + 1) ≤ G^[4] g := hG.1.val_prod_le_add (hG.1.up h2 (by norm_num)) h₃
     have h₅ : 2 * (g + 1) * g ≤ G^[5] g := hG.1.val_prod_le_add h₄ (hG.1.up hg (by norm_num))
-    have hGAux2 : G m ≤ G^[7] g :=
+    have hGmLeIter : G m ≤ G^[7] g :=
       hG.1.growth_le_step (hG.1.val_add_le h₅ (hG.1.up h1 (by norm_num)))
     have hB : (G m + 1) * G m ≤ G^[9] g :=
-      hG.1.val_prod_le_add (hG.1.val_add_le hGAux2 (hG.1.up h1 (by norm_num))) (hG.1.up hGAux2 (by norm_num))
+      hG.1.val_prod_le_add (hG.1.val_add_le hGmLeIter (hG.1.up h1 (by norm_num))) (hG.1.up hGmLeIter (by norm_num))
     have hs' : s.card ≤ G^[8] g := hG.1.up (hs.trans hg) (by norm_num)
-    refine ⟨h₁.trans (hG.le (hG.1.val_prod_le_add hs' (hG.1.up hGAux2 (by norm_num))) (by norm_num)),
+    refine ⟨h₁.trans (hG.le (hG.1.val_prod_le_add hs' (hG.1.up hGmLeIter (by norm_num))) (by norm_num)),
       fun n => (h₂ n).trans ?_⟩
     exact_mod_cast hG.le (hG.1.twice_pow_le hB (hG.1.up hs' (by norm_num))) (by norm_num)
-  · rw [hMapEq12]
-    exact hDerivNe3.mul_unit hunit
+  · rw [hProdMap]
+    exact rootFinset.mul_unit hunit
   · have hcast : (Int.castRingHom F) = (algebraMap ℚ F).comp (Int.castRingHom ℚ) :=
       RingHom.ext_int _ _
-    rw [hcast, ← Polynomial.map_map, hMapEq12, Polynomial.map_mul]
+    rw [hcast, ← Polynomial.map_map, hProdMap, Polynomial.map_mul]
     exact dvd_mul_of_dvd_left hdvd _
 
 end ArithmeticResults.HomogeneousMap

@@ -44,7 +44,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hR := initialInput K dep τ hK hS
   have hG := hInitialConsequence K dep τ hK hS
   have L := firstConsequence K hK R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
-  have weightedColumnBlocks : K.S.StructuralData R.F ((10 : ℕ) * K.π) :=
+  have hGradedFam : K.S.StructuralData R.F ((10 : ℕ) * K.π) :=
     ((hStageReduction K hK).2 R.F (budget K dep τ ∘ base_proof K dep τ) R.hFrameFixed2 hR.card.2.2).1
       (fun α => (hR.size (base_proof K dep τ α)).2) 10 (by norm_num)
   have hΘ : K.WittRepresentable R.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (R.Θ ω) (K.invLogPow 60) 100 1 := R.thetaProp ω
@@ -61,9 +61,9 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       _ ≤ K.Q ^ 59 := hK.hundred_mul_pow_le_pow_nat (by norm_num)
   have q0 : 1 + 1 ≤ K.Q ^ 59 :=
     le_trans (by norm_num) (le_trans hK.Q_lower_bound (Nat.le_self_pow (by norm_num) _))
-  have hSecondTheta := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 10 _ _ weightedColumnBlocks hΘ hSmulQ (by norm_num) (by norm_num) hQPowSumLe
-  have hSecondX := secondConsequence K hK R.F _ _ _ _ _ _ _ 10 10 _ _ weightedColumnBlocks hx hx (by norm_num) (by norm_num) hTwoPowLe
-  have hSecondThetaSelf := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 100 _ _ weightedColumnBlocks hΘ hΘ (by norm_num) (by norm_num) q0
+  have hSecondTheta := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 10 _ _ hGradedFam hΘ hSmulQ (by norm_num) (by norm_num) hQPowSumLe
+  have hSecondX := secondConsequence K hK R.F _ _ _ _ _ _ _ 10 10 _ _ hGradedFam hx hx (by norm_num) (by norm_num) hTwoPowLe
+  have hSecondThetaSelf := secondConsequence K hK R.F _ _ _ _ _ _ _ 100 100 _ _ hGradedFam hΘ hΘ (by norm_num) (by norm_num) q0
   have hWeightBounds : ∀ β : SignedDigitExpansion dep, (0 : ℝ≥0) ≤ 1 ∧ ω (G.SignedDigitExpansion.slot β) ≤ 1 := fun β => by
     refine ⟨zero_le_one, ?_⟩
     rcases hω (G.SignedDigitExpansion.slot β) with h | h <;> rw [h]

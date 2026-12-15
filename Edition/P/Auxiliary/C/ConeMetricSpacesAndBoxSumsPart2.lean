@@ -1,0 +1,42 @@
+/- Reading edition
+Defines metric spaces with a nonnegative scaling action and base point, the induced norm
+and Gram form, a doubled-midpoint box operation, additive subcones, orthogonality, and
+iterated box sums of sequences.
+-/
+
+module
+
+public import P.Auxiliary.N.NonpositivelyCurvedSpaceBasicsPart2
+
+@[expose] public section
+
+open Filter Topology MeasureTheory
+open scoped NNReal ENNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory
+universe u
+
+class MetricCone (X : Type*) [MetricSpace X] extends Zero X, MulAction ℝ≥0 X where
+  zero_smul' : ∀ x : X, (0 : ℝ≥0) • x = 0
+  dist_smul_smul2 : ∀ (a : ℝ≥0) (x y : X), dist (a • x) (a • y) = a * dist x y
+  dist_scale : ∀ (a b : ℝ≥0) (x : X), dist (a • x) (b • x) = |(a:ℝ) - b| * dist x 0
+
+namespace MetricCone
+variable {X : Type*} [MetricSpace X] [MetricCone X]
+def norm2 (x : X) : ℝ := dist x 0
+def pairing2 (x y : X) : ℝ := (norm2 x ^ 2 + norm2 y ^ 2 - dist x y ^ 2) / 2
+variable [CompleteCATZeroSpace X]
+def box (x y : X) : X := (2 : ℝ≥0) • CompleteCATZeroSpace.mid x y
+scoped infixl:65 " ⊞₂ " => box
+structure FlatSubcone (K : Set X) : Prop where
+  zero : (0 : X) ∈ K
+  smul : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K
+  box : ∀ x ∈ K, ∀ y ∈ K, x ⊞₂ y ∈ K
+  add : ∀ x ∈ K, ∀ y ∈ K, ∀ z ∈ K, pairing2 z (x ⊞₂ y) = pairing2 z x + pairing2 z y
+def Orthogonal2 (n n' z : X) : Prop := pairing2 z n + pairing2 z n' = 0
+def boxSum (x : ℕ → X) : ℕ → X
+  | 0 => 0
+  | n + 1 => boxSum x n ⊞₂ x n
+end MetricCone
+
+end AuxiliaryTheory

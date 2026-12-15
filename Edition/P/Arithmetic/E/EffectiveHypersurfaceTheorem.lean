@@ -81,25 +81,23 @@ theorem one_add_log_abs_discr_bounds {F : Type} [Field F] [NumberField F] {D : �
 
 end importedOneHypersurface
 
-theorem of_imported_bombieri_lang {G : ℕ → ℕ} (hG : Monotone G) (h : SchemeSetting2.ImportedBombieriLangWith G) :
-    importedOneHypersurface G := by
-  intro g k _ _ θ V b hb n m T f w t hθ hg ht hw hf hPowLe hn d D
-  obtain ⟨H, Ψ, e, hH, hhom, hsize, hRealization, hZeroTerm⟩ :=
+theorem of_imported_bombieri_lang {G : ℕ → ℕ} (hG : Monotone G) (h : SchemeSetting2.ImportedBombieriLangWith G) : importedOneHypersurface G := by
+  intro g k _ _ θ V b hb n m T f w t hθ hg ht hw hf hfSpec hn d D
+  obtain ⟨H, Ψ, e, hH, hhom, hsize, hVanish, hSizeBound⟩ :=
     PolynomialSizeBounds.exists_uniform_vanishing_form V.M n (G g) d (d * G (g + d) * (Nat.log 2 D + 2)) b T hn
   have hT : Function.Injective T := fun i j hij => ht.injective (congrArg (fun a => w (some a)) hij)
-  have hMBound7 : n ≤ V.M + 1 := by simpa using Fintype.card_le_of_injective T hT
+  have hNLeMSucc : n ≤ V.M + 1 := by simpa using Fintype.card_le_of_injective T hT
   refine ⟨Ψ, e + 1, hhom, hsize.mono (Nat.add_le_add_right (Nat.pow_le_pow_right two_pos
     (Nat.pow_le_pow_right (by omega) (by omega))) _), ?_, fun F _ _ _ hd hD x hx => ?_⟩
-  · have hcb : V.coord2 b ≠ 0 := fun h0 => hb ((importedOneHypersurface.mem_ideal_iff_aeval_genericCoord V
-      (X b)).2 (by rw [aeval_X]; exact h0))
+  · have hcb : V.coord2 b ≠ 0 := fun h0 => hb ((importedOneHypersurface.mem_ideal_iff_aeval_genericCoord V (X b)).2 (by rw [aeval_X]; exact h0))
     rw [importedOneHypersurface.mem_ideal_iff_aeval_genericCoord]
     exact importedOneHypersurface.aeval_map_ne_zero_of_homogenized V.functionField2.val.toRingHom hcb ht (fun _ => rfl) hH
-      ((hRealization V.FracField2 V.coord2).2 hcb)
+      ((hVanish V.FracField2 V.coord2).2 hcb)
   · by_cases hxb : x b = 0
-    · exact (hRealization F x).1 hxb
-    rw [(hRealization F x).2 hxb]
-    refine mul_eq_zero_of_right _ (hZeroTerm F hd _ ?_)
-    refine (h g k θ V b hb n m T f hθ hg ht hw hf hPowLe F x hx hxb).imp id fun hC => ?_
+    · exact (hVanish F x).1 hxb
+    rw [(hVanish F x).2 hxb]
+    refine mul_eq_zero_of_right _ (hSizeBound F hd _ ?_)
+    refine (h g k θ V b hb n m T f hθ hg ht hw hf hfSpec F x hx hxb).imp id fun hC => ?_
     have hr : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     rw [div_le_iff₀' hr] at hC
     obtain ⟨h0, h1⟩ := importedOneHypersurface.one_add_log_abs_discr_bounds hD

@@ -79,7 +79,7 @@ private theorem derivative_bound_antitone_size {E : IndependentParameterField} {
   fun f hf hs => hD f hf (algOfSize_mono9 h hs)
 
 private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPrinciple) (pairwise_first_rows_independent : valuationRootStatement) (controlled_approx_of_same_point : ValuationSubringEstimate) {G : ℕ → ℕ}
-    (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (hRoot5 : AlgebraicRootSizeBound G) (hBelowFind : MinimalPolynomialSizeBound G) (E : IndependentParameterField) [IsAlgClosed E.K]
+    (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (hGrowthAux19 : AlgebraicRootSizeBound G) (hBelowFind : MinimalPolynomialSizeBound G) (E : IndependentParameterField) [IsAlgClosed E.K]
     (O : ValuationSubring E.K) (hO : ∀ q : ℚ, (q : E.K) ∈ O) {g : ℕ} {γ : Type} [Fintype γ] (c : γ → E.K)
     (hc : E.StructuralData g c) (strict : Prop) (D : Derivation ℚ E.K E.K) (n : ℕ) :
     ∀ b, g ≤ b → DerivativeGrowthOnSizedElements E O strict D (gen c) ((G^[5])^[n] b) → ∀ x, AlgOfSize2 b E.y x → IsIntegral (gen c) x →
@@ -99,8 +99,8 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
     exact hG.iterate_growth_le_tower (by nlinarith) le_rfl
   have hD' : DerivativeGrowthOnSizedElements E O strict D (gen c) ((G^[5])^[n] (G^[5] b)) := by
     rwa [← Function.iterate_succ_apply]
-  have hMulLe3 : g ≤ G^[5] b := hb.trans (hG.le_growth_iterate 5 b)
-  obtain ⟨hNAux, hcoeff⟩ := hBelowFind E b γ c x (gradedFamily_mono hb hc) hxb hxi.isAlgebraic
+  have hGLe : g ≤ G^[5] b := hb.trans (hG.le_growth_iterate 5 b)
+  obtain ⟨hDegLe, hcoeff⟩ := hBelowFind E b γ c x (gradedFamily_mono hb hc) hxb hxi.isAlgebraic
   by_cases hx0 : x = 0
   · exact hx0 ▸ log_derivative_bound_zero O strict D
   set K₀ := gen c with hK₀
@@ -108,123 +108,123 @@ private theorem derivative_growth_by_minpoly_degree (simple : valuationSubringPr
   have hFc : ∀ k, AlgOfSize2 (G b) E.y (F.coeff k) := fun k => by
     rw [hF, coeff_map]
     exact hcoeff k
-  have hFMem : ∀ k, F.coeff k ∈ K₀ := fun k => by
+  have hCoeffMem : ∀ k, F.coeff k ∈ K₀ := fun k => by
     rw [hF, coeff_map]
     exact Subtype.prop _
-  have hMon : F.Monic := (minpoly.monic hxi).map _
-  have hDegLt : F.natDegree = (minpoly K₀ x).natDegree := natDegree_map _
-  have hRootMem4 : x ∈ F.roots :=
-    (mem_roots hMon.ne_zero).2 (by rw [IsRoot, hF, eval_map_algebraMap, minpoly.aeval])
-  obtain ⟨R, hRF⟩ : ∃ R, F.roots = x ::ₘ R := ⟨_, (Multiset.cons_erase hRootMem4).symm⟩
+  have hFMonic : F.Monic := (minpoly.monic hxi).map _
+  have hFDeg : F.natDegree = (minpoly K₀ x).natDegree := natDegree_map _
+  have hXRoot : x ∈ F.roots :=
+    (mem_roots hFMonic.ne_zero).2 (by rw [IsRoot, hF, eval_map_algebraMap, minpoly.aeval])
+  obtain ⟨R, hRootsEq⟩ : ∃ R, F.roots = x ::ₘ R := ⟨_, (Multiset.cons_erase hXRoot).symm⟩
   have hxR : x ∉ R := by
     have h := nodup_roots ((minpoly.irreducible hxi).separable.map (f := algebraMap K₀ E.K))
-    rw [← hF, hRF] at h
+    rw [← hF, hRootsEq] at h
     exact (Multiset.nodup_cons.1 h).1
-  have hFBound : F = (X - C x) * (R.map fun y => X - C y).prod := by
-    have h := (IsAlgClosed.splits F).eq_prod_roots_of_monic hMon
-    rwa [hRF, Multiset.map_cons, Multiset.prod_cons] at h
-  by_cases hIdentity : ∀ y ∈ R, O.valuation x ≤ O.valuation (x - y)
-  · refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D x R hx0 hxR hIdentity fun i j => ?_
-    rw [← hFBound]
+  have hFSplit : F = (X - C x) * (R.map fun y => X - C y).prod := by
+    have h := (IsAlgClosed.splits F).eq_prod_roots_of_monic hFMonic
+    rwa [hRootsEq, Multiset.map_cons, Multiset.prod_cons] at h
+  by_cases hValLe30 : ∀ y ∈ R, O.valuation x ≤ O.valuation (x - y)
+  · refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D x R hx0 hxR hValLe30 fun i j => ?_
+    rw [← hFSplit]
     exact coeff_ratio_bound_of_mem_support O strict D F i j fun _ _ =>
-      hL 3 (by norm_num) _ (K₀.div_mem (hFMem i) (hFMem j)) (alg_of_size_div hG additionLawsExistIff.1 (hFc i) (hFc j))
-  simp only [not_forall, not_le] at hIdentity
-  obtain ⟨y₁, hy1Mem, hy₁⟩ := hIdentity
-  obtain ⟨y₀, hy0Mem2, hMinimal7⟩ := R.toFinset.exists_min_image (fun y => O.valuation (x - y))
+      hL 3 (by norm_num) _ (K₀.div_mem (hCoeffMem i) (hCoeffMem j)) (alg_of_size_div hG additionLawsExistIff.1 (hFc i) (hFc j))
+  simp only [not_forall, not_le] at hValLe30
+  obtain ⟨y₁, hy1Mem, hy₁⟩ := hValLe30
+  obtain ⟨y₀, hy0Mem, hMinVal⟩ := R.toFinset.exists_min_image (fun y => O.valuation (x - y))
     ⟨y₁, Multiset.mem_toFinset.2 hy1Mem⟩
-  rw [Multiset.mem_toFinset] at hy0Mem2
-  have hMinAlong : ∀ y ∈ R, O.valuation (x - y₀) ≤ O.valuation (x - y) :=
-    fun y hy => hMinimal7 y (Multiset.mem_toFinset.2 hy)
-  have hYNeX : y₀ ≠ x := fun h => hxR (h ▸ hy0Mem2)
-  have hlt : O.valuation (x - y₀) < O.valuation x := (hMinAlong y₁ hy1Mem).trans_lt hy₁
-  obtain ⟨a, ha, hva⟩ := controlled_approx_of_same_point E.K O hO x y₀ R hy0Mem2 hYNeX hMinAlong
-  rw [← hFBound] at ha
+  rw [Multiset.mem_toFinset] at hy0Mem
+  have hValLe : ∀ y ∈ R, O.valuation (x - y₀) ≤ O.valuation (x - y) :=
+    fun y hy => hMinVal y (Multiset.mem_toFinset.2 hy)
+  have hY0NeX : y₀ ≠ x := fun h => hxR (h ▸ hy0Mem)
+  have hlt : O.valuation (x - y₀) < O.valuation x := (hValLe y₁ hy1Mem).trans_lt hy₁
+  obtain ⟨a, ha, hva⟩ := controlled_approx_of_same_point E.K O hO x y₀ R hy0Mem hY0NeX hValLe
+  rw [← hFSplit] at ha
   have hf1 : (minpoly K₀ x).natDegree ≠ 0 := (minpoly.natDegree_pos hxi).ne'
-  have hdNonneg : derivative (minpoly K₀ x) ≠ 0 := derivative_ne_zero.2 hf1
+  have hDerivNe : derivative (minpoly K₀ x) ≠ 0 := derivative_ne_zero.2 hf1
   have hsa : AlgOfSize2 (G^[4] b) E.y a := by
     have hP0 : derivative F ≠ 0 := by
       rw [hF, derivative_map]
-      exact (Polynomial.map_ne_zero_iff (algebraMap K₀ E.K).injective).2 hdNonneg
+      exact (Polynomial.map_ne_zero_iff (algebraMap K₀ E.K).injective).2 hDerivNe
     have hPc : ∀ k, AlgOfSize2 (G^[3] b) E.y ((derivative F).coeff k) := by
       intro k
       rw [coeff_derivative]
       by_cases hk : F.coeff (k + 1) = 0
       · rw [hk, zero_mul]
         exact algOfSize_mono9 (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (hk ▸ hFc (k + 1))
-      have hkLe : k + 1 ≤ G b := (le_natDegree_of_ne_zero hk).trans (hDegLt ▸ hNAux)
+      have hDegGe : k + 1 ≤ G b := (le_natDegree_of_ne_zero hk).trans (hFDeg ▸ hDegLe)
       have hm := (additionLawsExistIff.1 E (G b) _ _ (hFc 0) (hFc 0)).2.2.2.2.2 ((k : ℤ) + 1)
         (by have := Nat.lt_two_pow_self (n := G b); omega)
       push_cast at hm
       exact (additionLawsExistIff.1 E (G (G b)) _ _ (algOfSize_mono9 (hG.lowerTail _).le (hFc (k + 1))) hm).2.1
-    refine hRoot5 E (G^[3] b) _ a ?_ hP0 ?_ hPc ha
+    refine hGrowthAux19 E (G^[3] b) _ a ?_ hP0 ?_ hPc ha
     · exact hc.1.trans (hb.trans (hG.le_growth_iterate 3 b))
     · calc (derivative F).natDegree ≤ F.natDegree := natDegree_derivative_le F |>.trans (Nat.sub_le _ _)
-        _ ≤ G^[3] b := hDegLt ▸ hNAux.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
+        _ ≤ G^[3] b := hFDeg ▸ hDegLe.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
   rw [hF, derivative_map, eval_map_algebraMap] at ha
-  have hai : IsIntegral K₀ a := isAlgebraic_iff_isIntegral.1 ⟨_, hdNonneg, ha⟩
-  have hSpecializedDegree : (minpoly K₀ a).natDegree < (minpoly K₀ x).natDegree :=
-    (natDegree_le_of_dvd (minpoly.dvd K₀ a ha) hdNonneg).trans_lt (natDegree_derivative_lt hf1)
-  have hGrowth23 : LogDerivBounded O strict D a :=
-    ih (G^[5] b) hMulLe3 hD' a (algOfSize_mono9 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hsa) hai (by omega)
-  set hasMonomialDominance := F.comp (X + C a) with hGProperty
-  have hFactorization3 : hasMonomialDominance = (X - C (x - a)) * ((R.map fun y => y - a).map fun y => X - C y).prod := by
-    rw [hGProperty, hFBound, linear_prod_comp_add_const]
-  have hGEstimate : ∀ i, hasMonomialDominance.coeff i ∈ IntermediateField.adjoin K₀ {a} := by
+  have hai : IsIntegral K₀ a := isAlgebraic_iff_isIntegral.1 ⟨_, hDerivNe, ha⟩
+  have hDegLt2 : (minpoly K₀ a).natDegree < (minpoly K₀ x).natDegree :=
+    (natDegree_le_of_dvd (minpoly.dvd K₀ a ha) hDerivNe).trans_lt (natDegree_derivative_lt hf1)
+  have hIH : LogDerivBounded O strict D a :=
+    ih (G^[5] b) hGLe hD' a (algOfSize_mono9 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hsa) hai (by omega)
+  set shiftedPoly := F.comp (X + C a) with hGProperty
+  have hFactorization3 : shiftedPoly = (X - C (x - a)) * ((R.map fun y => y - a).map fun y => X - C y).prod := by
+    rw [hGProperty, hFSplit, linear_prod_comp_add_const]
+  have hCoeffAdjoin : ∀ i, shiftedPoly.coeff i ∈ IntermediateField.adjoin K₀ {a} := by
     intro i
-    have e : hasMonomialDominance = (((minpoly K₀ x).map (algebraMap K₀ (IntermediateField.adjoin K₀ {a}))).comp
+    have e : shiftedPoly = (((minpoly K₀ x).map (algebraMap K₀ (IntermediateField.adjoin K₀ {a}))).comp
         (X + C (⟨a, IntermediateField.mem_adjoin_simple_self K₀ a⟩ : IntermediateField.adjoin K₀ {a}))).map
           (algebraMap (IntermediateField.adjoin K₀ {a}) E.K) := by
       rw [hGProperty, hF, map_comp, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
       simp
     rw [e, coeff_map]
     exact Subtype.prop _
-  have hsr : ∀ i j, hasMonomialDominance.coeff j ≠ 0 → AlgOfSize2 (G^[5] b) E.y (hasMonomialDominance.coeff i / hasMonomialDominance.coeff j) := by
+  have hsr : ∀ i j, shiftedPoly.coeff j ≠ 0 → AlgOfSize2 (G^[5] b) E.y (shiftedPoly.coeff i / shiftedPoly.coeff j) := by
     intro i j hj
     have hw : ∀ l, AlgOfSize2 (G^[4] b) E.y ((fun o : Option ℕ => o.elim a F.coeff) l) := by
       rintro (_ | k)
       · exact hsa
       · exact algOfSize_mono9 (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (hFc k)
-    have hBounded3 : ∀ k, Bounded2 (G^[4] b) (taylorCoeffPolynomial F.natDegree k) := by
+    have hBoundAll : ∀ k, Bounded2 (G^[4] b) (taylorCoeffPolynomial F.natDegree k) := by
       intro k
       refine PolynomialBoundProperties.polynomial_bound_mono ?_ (bounded_shift_coeff_polynomial _ k)
-      calc 3 * F.natDegree + 2 ≤ 3 * G b + 2 := by rw [hDegLt]; omega
+      calc 3 * F.natDegree + 2 ≤ 3 * G b + 2 := by rw [hFDeg]; omega
         _ ≤ G (G b) := three_mul_add_two_le_growth hG _
         _ ≤ G^[4] b := hG.iterate_growth_le_tower (i := 2) (by norm_num) le_rfl
-    refine (additionLawsExistIff.2.1 E (G^[4] b) (Option ℕ)).1 _ _ hw ⟨_, _, hBounded3 i, hBounded3 j, ?_, ?_⟩
+    refine (additionLawsExistIff.2.1 E (G^[4] b) (Option ℕ)).1 _ _ hw ⟨_, _, hBoundAll i, hBoundAll j, ?_, ?_⟩
     · rw [aeval_shift_coeff_polynomial]
       exact hj
     · rw [aeval_shift_coeff_polynomial, aeval_shift_coeff_polynomial, mul_div_cancel₀ _ hj]
-  have hValueNe : x - a ≠ 0 := by
+  have hSubNeZero : x - a ≠ 0 := by
     intro h
     rw [h, map_zero] at hva
-    exact sub_ne_zero.2 hYNeX.symm ((Valuation.zero_iff _).1 hva.symm)
-  refine log_derivative_bound_of_close O strict D x a hx0 (hva.trans_lt hlt) ?_ hGrowth23
-  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y => y - a) hValueNe ?_ ?_ fun i j => ?_
+    exact sub_ne_zero.2 hY0NeX.symm ((Valuation.zero_iff _).1 hva.symm)
+  refine log_derivative_bound_of_close O strict D x a hx0 (hva.trans_lt hlt) ?_ hIH
+  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y => y - a) hSubNeZero ?_ ?_ fun i j => ?_
   · intro h
     obtain ⟨y, hy, hya⟩ := Multiset.mem_map.1 h
     exact hxR (by rwa [sub_left_inj.1 hya] at hy)
   · intro y' hy'
     obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.1 hy'
     rw [sub_sub_sub_cancel_right, hva]
-    exact hMinAlong y hy
+    exact hValLe y hy
   · rw [← hFactorization3]
-    refine coeff_ratio_bound_of_mem_support O strict D hasMonomialDominance i j fun _ hj => ?_
-    have hmem := (IntermediateField.adjoin K₀ {a}).div_mem (hGEstimate i) (hGEstimate j)
-    obtain ⟨hri, hNatDegLe⟩ := integral_degree_lt_of_mem_adjoin hai hSpecializedDegree hmem
-    exact ih (G^[5] b) hMulLe3 hD' _ (hsr i j (mem_support_iff.1 hj)) hri (by omega)
+    refine coeff_ratio_bound_of_mem_support O strict D shiftedPoly i j fun _ hj => ?_
+    have hmem := (IntermediateField.adjoin K₀ {a}).div_mem (hCoeffAdjoin i) (hCoeffAdjoin j)
+    obtain ⟨hri, hIndexBound⟩ := integral_degree_lt_of_mem_adjoin hai hDegLt2 hmem
+    exact ih (G^[5] b) hGLe hD' _ (hsr i j (mem_support_iff.1 hj)) hri (by omega)
 
 theorem algebraic_derivative_growth_reduction : AlgebraicDerivativeGrowthReduction := by
-  intro simple pairwise_first_rows_independent controlled_approx_of_same_point G G' hIndexJ additionLawsExistIff hRoot5 hBelowFind E _ O g γ _ c hO hc strict D hD x hx hxs
-  have hG : Good G := hIndexJ.1
+  intro simple pairwise_first_rows_independent controlled_approx_of_same_point G G' hGroupData additionLawsExistIff hGrowthAux19 hBelowFind E _ O g γ _ c hO hc strict D hD x hx hxs
+  have hG : Good G := hGroupData.1
   have hxi : IsIntegral (gen c) x := hx.isIntegral
   have hN := (hBelowFind E g γ c x hc hxs hx).1
-  refine derivative_growth_by_minpoly_degree simple pairwise_first_rows_independent controlled_approx_of_same_point hG additionLawsExistIff hRoot5 hBelowFind E O hO c hc strict D (G g) g le_rfl
+  refine derivative_growth_by_minpoly_degree simple pairwise_first_rows_independent controlled_approx_of_same_point hG additionLawsExistIff hGrowthAux19 hBelowFind E O hO c hc strict D (G g) g le_rfl
     (derivative_bound_antitone_size ?_ hD) x hxs hxi hN
   rw [← Function.iterate_mul]
   calc G^[5 * G g] g ≤ jump2 G g := by
         refine hG.iterate_le_jump ?_
         refine hG.up (hG.val_prod_le_add (i := 2) (le_trans (by norm_num) (hG.thousand_le_iterate g))
           (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)) (by norm_num)
-    _ ≤ G' g := by simpa using hIndexJ.2 g
+    _ ≤ G' g := by simpa using hGroupData.2 g
 
 end ArithmeticCore.V.Main7.HeightTransfer2

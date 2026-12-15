@@ -55,7 +55,7 @@ theorem threshold_value_eq_of_copy_key_eq {C : Finset K} (σ : SumProductState K
 
 
 theorem prediction_sq_le_close_copy_prob {P : Finset (HeightOneSpectrum (𝓞 K))} {A B C : Finset K} {σ : SumProductState K}
-    (hB : B.Nonempty) (hC : C.Nonempty) (hZero7 : (0 : K) ∉ C) (hWitness : σ.IsStandard P A C) (q : HeightOneSpectrum (𝓞 K))
+    (hB : B.Nonempty) (hC : C.Nonempty) (hcNotZero : (0 : K) ∉ C) (hWitness : σ.IsStandard P A C) (q : HeightOneSpectrum (𝓞 K))
     {Δ : ℕ} (hΔ : 1 ≤ Δ) (m : K → ℤ) (R₀ : ℕ) (τ : Quotient σ.F → ℤ × Set K) {κ' : ℝ} (hκ' : 0 ≤ κ')
     (h : κ' ≤ (σ.extendedGroupLaw B C).hProb2 fun ω =>
       (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) ω.2.2) = τ (Quotient.mk σ.F (ω.1, ω.2.2)) ∧
@@ -100,7 +100,7 @@ theorem prediction_sq_le_close_copy_prob {P : Finset (HeightOneSpectrum (𝓞 K)
     simp only [FiniteDistribution.copyFiltration, mem_filter, mem_product] at hx
     exact hx.1
   refine ⟨(hG x.1 hx'.1).1 hE.2, ?_⟩
-  have hc0 : x.1.2.2 ≠ 0 := fun h0 => hZero7 (h0 ▸ (hsupp _ hx'.1).2.2)
+  have hc0 : x.1.2.2 ≠ 0 := fun h0 => hcNotZero (h0 ▸ (hsupp _ hx'.1).2.2)
   obtain ⟨hl, hs⟩ := Prod.mk.injEq _ _ _ _ ▸ hE.1
   have hmem : x.2.2.2 ∈ valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) x.1.2.2 := by
     rw [hs]

@@ -175,12 +175,12 @@ theorem exists_homogeneous_chart_forms {k : Type} [Field k] [NumberField k] {r p
     have hr : (0 : ℝ) ≤ (r : ℝ) + 2 := by positivity
     nlinarith [mul_nonneg (mul_nonneg hr (sub_nonneg.2 hK1)) hs0, mul_nonneg (mul_nonneg hr (sub_nonneg.2 hK2)) hw]
   · intro L _ _ x y i b hxb
-    have hVal2 : ∀ l, aeval x (h b (c i b l)) = x b ^ d * aeval (fun j => x j / x b) (c i b l) :=
+    have hAevalHomog : ∀ l, aeval x (h b (c i b l)) = x b ^ d * aeval (fun j => x j / x b) (c i b l) :=
       fun l => aeval_homogenize_on b (hd i b l) (hS i b l) x hxb
     have hnum : ∑ l, aeval x (h b (c i b l) * X b - if l = b then ∑ j, h b (c i b j) * X j else 0) * y l =
         x b ^ (d + 1) * ∑ l, aeval (fun j => x j / x b) (c i b l) * y l -
           x b ^ d * (∑ j, aeval (fun j => x j / x b) (c i b j) * x j) * y b := by
-      simp only [map_sub, map_mul, aeval_X, apply_ite (aeval x), map_sum, map_zero, hVal2, sub_mul,
+      simp only [map_sub, map_mul, aeval_X, apply_ite (aeval x), map_sum, map_zero, hAevalHomog, sub_mul,
         Finset.sum_sub_distrib, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, if_true]
       congr 1 <;> simp only [Finset.mul_sum, Finset.sum_mul] <;> exact Finset.sum_congr rfl fun _ _ => by ring
     have hr : ∑ l, aeval (fun j => x j / x b) (c i b l) * ((y l * x b - x l * y b) / x b ^ 2) =

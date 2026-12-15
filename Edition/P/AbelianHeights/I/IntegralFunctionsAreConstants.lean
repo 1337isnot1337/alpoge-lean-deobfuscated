@@ -17,13 +17,13 @@ private theorem finrank_eq_one_of_tensor_domain (F F' : Type) [Field F] [Field F
     [FiniteDimensional F F'] [IsDomain (F' ⊗[F] F')] : Module.finrank F F' = 1 := by
   have hint : Algebra.IsIntegral F' (F' ⊗[F] F') := Algebra.IsIntegral.of_finite F' _
   have hinj : Function.Injective (algebraMap F' (F' ⊗[F] F')) := (algebraMap F' _).injective
-  have hField : IsField (F' ⊗[F] F') :=
+  have hTensorField : IsField (F' ⊗[F] F') :=
     (Algebra.IsIntegral.isField_iff_isField hinj).mp (Field.toIsField F')
   have hμ : Function.Injective (Algebra.TensorProduct.lmul'' (S := F') F) := by
     rw [injective_iff_map_eq_zero]
     intro t ht
     by_contra h
-    obtain ⟨u, hu⟩ := hField.mul_inv_cancel h
+    obtain ⟨u, hu⟩ := hTensorField.mul_inv_cancel h
     have := congrArg (Algebra.TensorProduct.lmul'' (S := F') F) hu
     rw [map_mul, ht, zero_mul, map_one] at this
     exact zero_ne_one this
@@ -64,16 +64,16 @@ public theorem integral_mem_range_algebraMap : integralElementsConstant := by
       algebraMap F A.functionField2 c := fun c ↦ germ_to_function_field_app_le_eq_app_top f V _
   let γ : Γ(X, V) →ₐ[F] A.functionField2 :=
     { (X.germToFunctionField V).hom with commutes' := hγ }
-  have hGammaInj2 : Function.Injective γ := X.germToFunctionField_injective V
-  have hMin2 : Polynomial.aeval t (minpoly F (IntermediateField.adjoin.powerBasis hx).gen) = 0 := by
+  have hGammaInj : Function.Injective γ := X.germToFunctionField_injective V
+  have hAevalMinpoly : Polynomial.aeval t (minpoly F (IntermediateField.adjoin.powerBasis hx).gen) = 0 := by
     rw [IntermediateField.adjoin.powerBasis_gen, IntermediateField.minpoly_gen]
-    apply hGammaInj2
+    apply hGammaInj
     rw [map_zero, ← Polynomial.aeval_algHom_apply]
     change Polynomial.aeval (X.germToFunctionField V t) _ = 0
     rw [hxt, minpoly.aeval]
-  let ι : F⟮x⟯ →ₐ[F] Γ(X, V) := (IntermediateField.adjoin.powerBasis hx).lift t hMin2
+  let ι : F⟮x⟯ →ₐ[F] Γ(X, V) := (IntermediateField.adjoin.powerBasis hx).lift t hAevalMinpoly
   let y : Spec (.of F⟮x⟯) ⟶ Spec (.of F) := Spec.map (CommRingCat.ofHom (algebraMap F F⟮x⟯))
-  have hDataZ : IsIntegral (pullback f y) :=
+  have hPullbackIntegral : IsIntegral (pullback f y) :=
     pullback_of_geometrically (GeometricallyIntegral.geometrically_isIntegral (f := f)) _ y
   have hout := (isPullback_SpecMap_of_isPushout _ _ _ _
     (CommRingCat.isPushout_tensorProduct F Γ(X, V) F⟮x⟯)).flip

@@ -52,7 +52,7 @@ private theorem mulHeightBound_le_support_prod {K : Type} [Field K] [AdmissibleA
       change _ ≤ ∏ x ∈ T, _
       rw [← mul_prod_erase T _ hx]
       exact le_mul_of_one_le_right (by positivity) (one_le_prod₀ fun _ _ ↦ le_max_right _ _)
-  have hSup4 (v : AbsoluteValue K ℝ) :
+  have hCoeffSumBound3 (v : AbsoluteValue K ℝ) :
       ⨆ j, (AddMonoidAlgebra.coeff (p j)).sum (fun _ c ↦ v c) ≤ N * P v := by
     have := hP v
     refine Real.iSup_le (fun j ↦ ?_) (by positivity)
@@ -61,7 +61,7 @@ private theorem mulHeightBound_le_support_prod {K : Type} [Field K] [AdmissibleA
       _ ≤ ∑ s ∈ (p j).support, P v := sum_le_sum fun s hs ↦ hle v hs
       _ = #(p j).support * P v := by rw [sum_const, nsmul_eq_mul]
       _ ≤ N * P v := by gcongr; exact_mod_cast hN j
-  have hSupCoeffLe (v : nonarchAbsVal (K := K)) :
+  have hSupLe (v : nonarchAbsVal (K := K)) :
       ⨆ j, max (⨆ s : (p j).support, v.val ((p j).coeff s)) 1 ≤ P v.val := by
     have := hP v.val
     exact Real.iSup_le (fun j ↦ max_le (Real.iSup_le (fun s ↦ hle v.val s.prop) (by positivity))
@@ -74,16 +74,16 @@ private theorem mulHeightBound_le_support_prod {K : Type} [Field K] [AdmissibleA
     obtain ⟨j⟩ := ‹Nonempty ι›
     have h1 : 1 ≤ ⨆ j, max (⨆ s : (p j).support, v.val ((p j).coeff s)) 1 :=
       Finite.le_ciSup_of_le j (le_max_right _ _)
-    exact ne_of_gt (lt_of_lt_of_le (lt_of_le_of_ne h1 (Ne.symm hWitness)) (hSupCoeffLe v))
+    exact ne_of_gt (lt_of_lt_of_le (lt_of_le_of_ne h1 (Ne.symm hWitness)) (hSupLe v))
   calc mulHeightBound p
       ≤ (archAbsVal.map fun v ↦ N * P v).prod * ∏ᶠ v : nonarchAbsVal (K := K), P v.val := by
         rw [mulHeightBound_eq]
         refine mul_le_mul ?_ ?_ ?_ ?_
         · exact Multiset.prod_map_le_prod_map₀ _ _
             (fun v _ ↦ Real.iSup_nonneg fun j ↦ Finsupp.sum_nonneg fun _ _ ↦ by positivity)
-            fun v _ ↦ hSup4 v
+            fun v _ ↦ hCoeffSumBound3 v
         · exact finprod_le_finprod₀ hf
-            (fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one) hg hSupCoeffLe
+            (fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one) hg hSupLe
         · exact finprod_nonneg fun v ↦ Real.iSup_nonneg fun j ↦ le_max_of_le_right zero_le_one
         · exact Multiset.prod_map_nonneg fun v _ ↦ by have := hP v; positivity
     _ = N ^ totalWeight K * ∏ x ∈ T, mulHeight₁ ((p x.1).coeff x.2) := by
@@ -94,7 +94,7 @@ private theorem mulHeightBound_le_support_prod {K : Type} [Field K] [AdmissibleA
         rfl
 
 theorem log_mulHeightBound_le : BivariateFamilyHeightBound := by
-  intro F _ _ ι _ p n b hb hdeg hcoeff
+  intro F _ _ ι _ p n b hb hP2 hcoeff
   have hd : (0 : ℝ) < finrank ℚ F := mod_cast finrank_pos
   rcases isEmpty_or_nonempty ι with hι | hι
   · rw [show p = 0 from Subsingleton.elim _ _, max_mulHeightBound_zero_one_eq_one, Real.log_one]
@@ -103,20 +103,20 @@ theorem log_mulHeightBound_le : BivariateFamilyHeightBound := by
   set N : ℕ := (n + 1) ^ 2
   have hT : (#T : ℝ) ≤ Fintype.card ι * N := by
     rw [card_sigma, Nat.cast_sum, ← nsmul_eq_mul, ← card_univ, ← sum_const]
-    exact sum_le_sum fun j _ ↦ mod_cast support_card_le_of_total_degree_le5 (hdeg j)
+    exact sum_le_sum fun j _ ↦ mod_cast support_card_le_of_total_degree_le5 (hP2 j)
   have hH : 1 ≤ (N : ℝ) ^ totalWeight F * ∏ x ∈ T, mulHeight₁ ((p x.1).coeff x.2) :=
     one_le_mul_of_one_le_of_one_le (one_le_pow₀ (mod_cast Nat.one_le_pow _ _ n.succ_pos))
       (one_le_prod₀ fun _ _ ↦ one_le_mulHeight₁ _)
-  have hlog : ∀ x ∈ T, logHeight₁ ((p x.1).coeff x.2) = finrank ℚ F * ht ((p x.1).coeff x.2) :=
+  have hLogHeightEq : ∀ x ∈ T, logHeight₁ ((p x.1).coeff x.2) = finrank ℚ F * ht ((p x.1).coeff x.2) :=
     fun x _ ↦ by rw [ht, mul_div_cancel₀ _ hd.ne']
   calc Real.log (max (mulHeightBound p) 1)
       ≤ Real.log ((N : ℝ) ^ totalWeight F * ∏ x ∈ T, mulHeight₁ ((p x.1).coeff x.2)) :=
         Real.log_le_log (lt_max_of_lt_right one_pos) (max_le (mulHeightBound_le_support_prod p
-          fun j ↦ support_card_le_of_total_degree_le5 (hdeg j)) hH)
+          fun j ↦ support_card_le_of_total_degree_le5 (hP2 j)) hH)
     _ = finrank ℚ F * Real.log N + ∑ x ∈ T, finrank ℚ F * ht ((p x.1).coeff x.2) := by
         rw [Real.log_mul (by positivity) (by positivity), Real.log_pow,
           NumberField.totalWeight_eq_finrank, Real.log_prod fun _ _ ↦ (mulHeight₁_pos _).ne',
-          ← sum_congr rfl hlog]
+          ← sum_congr rfl hLogHeightEq]
         rfl
     _ ≤ finrank ℚ F * N + ∑ _x ∈ T, finrank ℚ F * b := by
         gcongr with x

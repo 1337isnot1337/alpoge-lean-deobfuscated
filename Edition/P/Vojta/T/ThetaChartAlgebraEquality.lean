@@ -26,7 +26,7 @@ private theorem theta_coord_ratio_eq (V : SmoothProjModel k) (θ : 𝓞 k) (hθ 
   have hb' : (⟨(j : ℕ) / 2, by have := j.isLt; omega⟩ : Fin (V.M + 1)) = b := Fin.ext hb
   have h0 := V.coordNeZero 0
   have ha0 := V.coordNeZero a
-  have hNonneg6 := V.coordNeZero b
+  have hValEq := V.coordNeZero b
   simp only [thetaInterleavedCoords, interleaveWithTheta, ha', hb', map_div₀, map_pow]
   field_simp
 
@@ -81,8 +81,8 @@ theorem theta_chart_adjoin_eq : ThetaChartAdjoinEq := by
       have h0 := hmem ⟨2 * (j / 2) + (1 - j % 2), by omega⟩
       rw [theta_coord_ratio_eq V θ hθ _ j b b (by simp [hbDef]; omega) rfl,
         div_self (V.coordNeZero b), mul_one] at h0
-      have hExp : (2 * ((j : ℕ) / 2) + (1 - (j : ℕ) % 2)) % 2 = 1 - (j : ℕ) % 2 := by omega
-      simp only [hExp] at h0
+      have hParityEq : (2 * ((j : ℕ) / 2) + (1 - (j : ℕ) % 2)) % 2 = 1 - (j : ℕ) % 2 := by omega
+      simp only [hParityEq] at h0
       rcases Nat.mod_two_eq_zero_or_one j with he | he
       · simp only [he, Nat.sub_zero, pow_one, pow_zero, div_one] at h0
         exact base_mem_of_primitive_element_mem2 V hgen h0

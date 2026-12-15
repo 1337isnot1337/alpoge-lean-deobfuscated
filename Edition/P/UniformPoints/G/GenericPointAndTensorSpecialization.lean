@@ -160,9 +160,9 @@ theorem mem_hom_iff_intertwines (g : ∀ c : F, ∃ r r', c = e r / e r') {a : P
     simpa [Algebra.smul_def] using div_mem (t r C.one_mem) (t r' C.one_mem)) (image_subset_iff.2 fun c m => by simpa using t 1 m)) h
   rw [Subfield.mem_closure_iff, Subring.closure_eq] at this
   obtain ⟨_, ⟨u, mu, rfl⟩, _, ⟨v, mv, rfl⟩, q⟩ := this
-  have prodB := tensor_eval_ne_zero ld hDataZ m n
+  have hLinDep := tensor_eval_ne_zero ld hDataZ m n
   by_cases v0 : tensorEval2 e j v = 0
-  · rw [(tensor_eval_eq_zero_iff_on_specializations ld hDataZ a).1 ((div_eq_zero_iff.1 (q.symm.trans (div_eq_zero_iff.2 (.inr v0)))).resolve_right prodB) s m, zero_div]
+  · rw [(tensor_eval_eq_zero_iff_on_specializations ld hDataZ a).1 ((div_eq_zero_iff.1 (q.symm.trans (div_eq_zero_iff.2 (.inr v0)))).resolve_right hLinDep) s m, zero_div]
     exact zero_mem _
   obtain ⟨μ, hμ⟩ := Module.Projective.exists_dual_eq_one C n
   let f : L →ₗ[k] L := C.val.toLinearMap ∘ₗ μ.restrictScalars k
@@ -171,7 +171,7 @@ theorem mem_hom_iff_intertwines (g : ∀ c : F, ∃ r r', c = e r / e r') {a : P
     | tmul r c => rw [LinearMap.lTensor_tmul, tensor_eval_tmul, tensor_eval_tmul]; exact (map_smul f _ _).symm
     | add x y p q => simp only [map_add, p, q]; rfl
   have z := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ ((f.lTensor P a * b - f.lTensor P b * a) * v)).2 fun s m => by
-    have r := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ (u * b - a * v)).1 (by rw [map_sub, map_mul, map_mul, sub_eq_zero]; exact (div_eq_div_iff v0 prodB).1 q) s m
+    have r := (tensor_eval_eq_zero_iff_on_specializations ld hDataZ (u * b - a * v)).1 (by rw [map_sub, map_mul, map_mul, sub_eq_zero]; exact (div_eq_div_iff v0 hLinDep).1 q) s m
     rw [map_sub, map_mul, map_mul, sub_eq_zero, mul_comm _ (tensorEval2 s _ v)] at r
     have r' := congrArg Subtype.val ((map_smul μ (⟨_, Subring.mem_iInf.1 mu s⟩ : C) _).symm.trans ((congrArg μ r).trans (map_smul μ (⟨_, Subring.mem_iInf.1 mv s⟩ : C) _)))
     change tensorEval2 s _ u * _ = tensorEval2 s _ v * _ at r'

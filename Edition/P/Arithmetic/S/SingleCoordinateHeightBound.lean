@@ -19,7 +19,7 @@ theorem mulHeight_le_coeff_sum_pow {K : Type} [Field K] [NumberField K] (H : MvP
     (Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hH))
   set S := ∑ m ∈ H.support, |(H.coeff m : ℝ)|
   have hc0 : (H.coeff m : K) ≠ 0 := Int.cast_ne_zero.2 (MvPolynomial.mem_support_iff.1 hm)
-  have hPAux2 := prod_abs_eq_one hc0
+  have hProdAbs := prod_abs_eq_one hc0
   rw [NumberField.mulHeight₁_eq]
   have hA : (∏ w : InfinitePlace K, max (w α) 1 ^ w.mult) *
       ∏ w : InfinitePlace K, w (H.coeff m : K) ^ w.mult ≤ S ^ Module.finrank ℚ K := by
@@ -29,7 +29,7 @@ theorem mulHeight_le_coeff_sum_pow {K : Type} [Field K] [NumberField K] (H : MvP
     refine pow_le_pow_left₀ (by positivity) ?_ _
     rw [mul_comm, w.map_intCast, Int.norm_eq_abs]
     exact lead_coeff_archimedean_bound H α hRoot5 hm hmax w.1 fun z => by rw [← Int.norm_eq_abs]; exact w.map_intCast z
-  have hStep13 : Function.HasFiniteMulSupport fun v : FinitePlace K => max (v α) 1 := by
+  have hFinSupport : Function.HasFiniteMulSupport fun v : FinitePlace K => max (v α) 1 := by
     rcases eq_or_ne α 0 with h | h
     · simp only [h, map_zero, zero_le_one, max_eq_right]
       exact Function.hasFiniteMulSupport_one
@@ -38,10 +38,10 @@ theorem mulHeight_le_coeff_sum_pow {K : Type} [Field K] [NumberField K] (H : MvP
       intro h1
       apply hWitness
       rw [h1, max_self]
-  have hErrorBound5 := FinitePlace.hasFiniteMulSupport hc0
+  have hFinSupportC := FinitePlace.hasFiniteMulSupport hc0
   have hB : (∏ᶠ v : FinitePlace K, max (v α) 1) * ∏ᶠ v : FinitePlace K, v (H.coeff m : K) ≤ 1 := by
-    rw [← finprod_mul_distrib hStep13 hErrorBound5]
-    have hfin : Set.Finite _ := Set.Finite.union hStep13 hErrorBound5
+    rw [← finprod_mul_distrib hFinSupport hFinSupportC]
+    have hfin : Set.Finite _ := Set.Finite.union hFinSupport hFinSupportC
     rw [finprod_eq_prod_of_mulSupport_subset _ (s := hfin.toFinset) fun v hWitness => by
       rw [Set.Finite.coe_toFinset]; exact Function.mulSupport_mul _ _ hWitness]
     refine Finset.prod_le_one₀ (fun v _ => by positivity) fun v _ => ?_
@@ -53,7 +53,7 @@ theorem mulHeight_le_coeff_sum_pow {K : Type} [Field K] [NumberField K] (H : MvP
       = ((∏ w : InfinitePlace K, max (w α) 1 ^ w.mult) *
           ∏ w : InfinitePlace K, w (H.coeff m : K) ^ w.mult) *
         ((∏ᶠ v : FinitePlace K, max (v α) 1) * ∏ᶠ v : FinitePlace K, v (H.coeff m : K)) := by
-        rw [mul_mul_mul_comm, hPAux2, mul_one]
+        rw [mul_mul_mul_comm, hProdAbs, mul_one]
     _ ≤ S ^ Module.finrank ℚ K * 1 := mul_le_mul hA hB
         (mul_nonneg (finprod_nonneg fun _ => by positivity) (finprod_nonneg fun _ => by positivity))
         (by positivity)
@@ -99,7 +99,7 @@ theorem single_coordinate_height_proof : SingleCoordinateHeightBound := by
   dsimp only
   have hj : ∀ j : Fin N, logHeight₁ (y j) ≤ Module.finrank ℚ F * (s * Real.log 2) := by
     intro j
-    obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hD [j.1] rfl (by simp)
+    obtain ⟨H, hHMem, hHProp, hH⟩ := hD [j.1] rfl (by simp)
     have key : ∀ H' : MvPolynomial (Fin 1) ℤ, aeval (fun _ => x j) H' = 0 →
         aeval (fun _ => y j) H' = 0 := by
       intro H' h'
@@ -108,7 +108,7 @@ theorem single_coordinate_height_proof : SingleCoordinateHeightBound := by
       simp [hy j]
     have hxj : (fun l : Fin [j.1].length => x ([j.1].get l)) = fun _ => x j := funext fun l => by simp
     rw [hxj] at hH
-    exact SingleCoordinateHeightBound.log_height_root_le_of_bounded H (y j) hHNonneg (key H hH) s hErrorBound
+    exact SingleCoordinateHeightBound.log_height_root_le_of_bounded H (y j) hHMem (key H hH) s hHProp
   have hl : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hD0 : 0 ≤ Real.log |(discr F : ℝ)| :=

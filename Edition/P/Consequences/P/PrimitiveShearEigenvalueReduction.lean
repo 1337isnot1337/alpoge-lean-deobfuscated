@@ -251,59 +251,59 @@ private lemma residue_shear_periodic_holomorphic_bdd {M h : ℕ} [NeZero h] {f :
     {a : ℕ → ℤ} (hM : 1 ≤ M) (hh : h ^ 3 ∣ M) (hf : hasIntegralQCoefficients f a) (x : ZMod h) (k : ℕ) :
     IsPeriodicHolomorphicBounded (residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ k)) := by
   obtain ⟨m, rfl⟩ := hh
-  have hhNonneg2 : h ≠ 0 := NeZero.ne h
+  have hHNeZero19 : h ≠ 0 := NeZero.ne h
   have hm : m ≠ 0 := by rintro rfl; simp at hM
-  rw [cube_mul_div_self m hhNonneg2, lower_unipotent_pow2, residue_series_eq_character_average hf, ModularForm.SL_smul_slash,
+  rw [cube_mul_div_self m hHNeZero19, lower_unipotent_pow2, residue_series_eq_character_average hf, ModularForm.SL_smul_slash,
     SlashAction.sum_slash]
   refine IsPeriodicHolomorphicBounded.const_smul2 _ (IsPeriodicHolomorphicBounded.finset_sum5 _ fun j _ ↦ ?_)
   rw [ModularForm.SL_smul_slash, slash_sl_eq_slash_map_gl, ← SlashAction.slash_mul]
-  exact IsPeriodicHolomorphicBounded.const_smul2 _ (translated_shear_periodic_holomorphic_bdd hhNonneg2 hm f k j.val)
+  exact IsPeriodicHolomorphicBounded.const_smul2 _ (translated_shear_periodic_holomorphic_bdd hHNeZero19 hm f k j.val)
 
 private lemma residue_series_shear_pow_invariant {M h : ℕ} [NeZero h] {f : CuspForm (Gamma0 M) 2}
     {a : ℕ → ℤ} (hM : 1 ≤ M) (hh : h ^ 3 ∣ M) (hf : hasIntegralQCoefficients f a) (x : ZMod h) :
     residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ h) = residueClassSeries a h x := by
   obtain ⟨m, rfl⟩ := hh
-  have hhNonneg2 : h ≠ 0 := NeZero.ne h
-  rw [cube_mul_div_self m hhNonneg2, lower_unipotent_pow2, residue_series_eq_character_average hf, ModularForm.SL_smul_slash,
+  have hHNeZero19 : h ≠ 0 := NeZero.ne h
+  rw [cube_mul_div_self m hHNeZero19, lower_unipotent_pow2, residue_series_eq_character_average hf, ModularForm.SL_smul_slash,
     SlashAction.sum_slash]
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [ModularForm.SL_smul_slash, slash_sl_eq_slash_map_gl, ← SlashAction.slash_mul]
-  obtain ⟨γ, hγ, hconj⟩ := exists_gamma0_conjugating_shear h m j.val hhNonneg2
+  obtain ⟨γ, hγ, hconj⟩ := exists_gamma0_conjugating_shear h m j.val hHNeZero19
   rw [show h * (h ^ 2 * m) = h ^ 3 * m by ring, slash_eq_of_gamma0_intertwining f _ _ γ hγ hconj]
 
-private lemma coeff_mul_eq_zero_of_sq_dvd_level (hGood : PrimeExclusionOfHeckeRecurrence) (hsq : PrimeSquareExclusionOfNonzeroUp)
+private lemma coeff_mul_eq_zero_of_sq_dvd_level (hPrimeExclusion : PrimeExclusionOfHeckeRecurrence) (hsq : PrimeSquareExclusionOfNonzeroUp)
     {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} {M p : ℕ} (hE : satisfiesWeierstrassRecurrence W a)
     (hL : IsMinimalCuspLevel a M) (hp : p.Prime) (hp2 : p ^ 2 ∣ M) (n : ℕ) : a (p * n) = 0 := by
-  obtain ⟨-, -, hENondeg⟩ := hE
+  obtain ⟨-, -, hERest2⟩ := hE
   by_cases hΔ : (p : ℤ) ∣ W.Δ
   · have hrel : ∀ n, a (p * n) = primeTrace W p * a n := fun n ↦ by
-      rw [hENondeg p n hp]; simp [goodReductionIndicator, hΔ]
+      rw [hERest2 p n hp]; simp [goodReductionIndicator, hΔ]
     by_cases he : primeTrace W p = 0
     · rw [hrel, he, zero_mul]
     · exact absurd hp2 (hsq a M p (primeTrace W p) hp hL he hrel)
   · have hrel : ∀ n, a (p * n) = primeTrace W p * a n -
         if p ∣ n then (p : ℤ) * a (n / p) else 0 := fun n ↦ by
-      rw [hENondeg p n hp]; simp [goodReductionIndicator, hΔ]
+      rw [hERest2 p n hp]; simp [goodReductionIndicator, hΔ]
     exact absurd (dvd_trans (dvd_pow_self p two_ne_zero) hp2)
-      (hGood a M p (primeTrace W p) hp hL hrel)
+      (hPrimeExclusion a M p (primeTrace W p) hp hL hrel)
 
-private lemma hecke_recurrence_at_minimal_level (hGood : PrimeExclusionOfHeckeRecurrence) (hdvd : PrimeDividesLevelOfRecurrence)
+private lemma hecke_recurrence_at_minimal_level (hPrimeExclusion : PrimeExclusionOfHeckeRecurrence) (hdvd : PrimeDividesLevelOfRecurrence)
     {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} {M : ℕ} (hE : satisfiesWeierstrassRecurrence W a)
     (hL : IsMinimalCuspLevel a M) (l : ℕ) (hl : l.Prime) (n : ℕ) :
     a (l * n) = primeTrace W l * a n - if l ∣ n ∧ ¬ l ∣ M then (l : ℤ) * a (n / l) else 0 := by
-  obtain ⟨-, hA7, hENondeg⟩ := hE
+  obtain ⟨-, hLSpec, hERest2⟩ := hE
   obtain ⟨f, hf⟩ := hL.2.1
   by_cases hΔ : (l : ℤ) ∣ W.Δ
-  · have hLogMax : l ∣ M := hdvd M l f a (primeTrace W l) hl hf (by rw [hA7]; exact one_ne_zero)
-      fun n ↦ by rw [hENondeg l n hl]; simp [goodReductionIndicator, hΔ]
-    rw [hENondeg l n hl]; simp [goodReductionIndicator, hΔ, hLogMax]
-  · have hLogMax : ¬ l ∣ M := hGood a M l (primeTrace W l) hl hL
-      fun n ↦ by rw [hENondeg l n hl]; simp [goodReductionIndicator, hΔ]
-    rw [hENondeg l n hl]; simp [goodReductionIndicator, hΔ, hLogMax]
+  · have hlDvd3 : l ∣ M := hdvd M l f a (primeTrace W l) hl hf (by rw [hLSpec]; exact one_ne_zero)
+      fun n ↦ by rw [hERest2 l n hl]; simp [goodReductionIndicator, hΔ]
+    rw [hERest2 l n hl]; simp [goodReductionIndicator, hΔ, hlDvd3]
+  · have hlDvd3 : ¬ l ∣ M := hPrimeExclusion a M l (primeTrace W l) hl hL
+      fun n ↦ by rw [hERest2 l n hl]; simp [goodReductionIndicator, hΔ]
+    rw [hERest2 l n hl]; simp [goodReductionIndicator, hΔ, hlDvd3]
 
 private lemma coeff_eq_of_recurrence_away_from_prime {p M : ℕ} (hp : p.Prime) (e : ℕ → ℤ) {b d : ℕ → ℂ}
-    (hNonneg6 : b 0 = 0) (hdNonneg : d 0 = 0) (hDistSwap : ∀ n, b (p * n) = 0) (hDeg5 : ∀ n, d (p * n) = 0)
+    (hB0Zero : b 0 = 0) (hD0Zero : d 0 = 0) (hBMulPZero : ∀ n, b (p * n) = 0) (hDMulPZero : ∀ n, d (p * n) = 0)
     (hb : ∀ l, l.Prime → l ≠ p → ∀ n,
       b (l * n) = e l * b n - if l ∣ n ∧ ¬ l ∣ M then (l : ℂ) * b (n / l) else 0)
     (hd : ∀ l, l.Prime → l ≠ p → ∀ n,
@@ -314,17 +314,17 @@ private lemma coeff_eq_of_recurrence_away_from_prime {p M : ℕ} (hp : p.Prime) 
   | _ n ih =>
     rcases Nat.lt_or_ge n 2 with hn | hn
     · interval_cases n
-      · rw [hNonneg6, hdNonneg]
+      · rw [hB0Zero, hD0Zero]
       · exact h1
     · by_cases hpn : p ∣ n
       · obtain ⟨m, rfl⟩ := hpn
-        rw [hDistSwap, hDeg5]
+        rw [hBMulPZero, hDMulPZero]
       · obtain ⟨l, hl, hln⟩ := Nat.exists_prime_and_dvd (show n ≠ 1 by omega)
-        have hLogHeight2 : l ≠ p := by rintro rfl; exact hpn hln
+        have hLNeP : l ≠ p := by rintro rfl; exact hpn hln
         obtain ⟨m, rfl⟩ := hln
         have hm : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; omega)
         have hml : m < l * m := by have := hl.two_le; nlinarith
-        rw [hb l hl hLogHeight2 m, hd l hl hLogHeight2 m, ih m hml]
+        rw [hb l hl hLNeP m, hd l hl hLNeP m, ih m hml]
         split_ifs
         · rw [ih (m / l) (lt_of_le_of_lt (Nat.div_le_self _ _) hml)]
         · rfl
@@ -356,13 +356,13 @@ private lemma slash_shear_eigencomponent {M h : ℕ} [NeZero h] {f : CuspForm (G
     {a : ℕ → ℤ} (hM : 1 ≤ M) (hh : h ^ 3 ∣ M) (hf : hasIntegralQCoefficients f a) (x y : ZMod h) :
     shearEigencomponent a M h x y ∣[(2 : ℤ)] lowerUnipotent3 (M / h) =
       ZMod.stdAddChar y • shearEigencomponent a M h x y := by
-  have hVal2 (k : ZMod h) : (residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ k.val)) ∣[(2 : ℤ)]
+  have hSlashShift (k : ZMod h) : (residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ k.val)) ∣[(2 : ℤ)]
       lowerUnipotent3 (M / h) = residueClassSeries a h x ∣[(2 : ℤ)] (lowerUnipotent3 (M / h) ^ (k + 1).val) := by
     rw [← SlashAction.slash_mul, ← pow_succ, residue_shear_pow_eq_pow_mod hM hh hf x (k.val + 1),
       ← ZMod.val_natCast]
     push_cast
     rw [ZMod.natCast_zmod_val]
-  simp only [shearEigencomponent, SlashAction.sum_slash, ModularForm.SL_smul_slash, hVal2, Finset.smul_sum,
+  simp only [shearEigencomponent, SlashAction.sum_slash, ModularForm.SL_smul_slash, hSlashShift, Finset.smul_sum,
     smul_smul]
   conv_lhs => rw [← (Equiv.subRight (1 : ZMod h)).sum_comp]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -409,20 +409,20 @@ private lemma slash_pow_of_eigenvalue {F : ℍ → ℂ} {γ : SL(2, ℤ)} {z : �
     rw [pow_succ, SlashAction.slash_mul, ih, ModularForm.SL_smul_slash, h, smul_smul, pow_succ]
 
 theorem primitive_shear_eigenvalue_reduction : PrimitiveShearEigenvalueReduction := by
-  intro hSupport27 hLocalCoeff hGood hsq hdvd hPrimeAux14 hSLeG W a M p α _ _ hE hL hp hα hh
+  intro hSupport27 hLocalCoeff hPrimeExclusion hsq hdvd hPrimeAux14 hDvdM W a M p α _ _ hE hL hp hα hh
   have hpq : p ∣ p ^ α := dvd_pow_self p (by omega)
-  have hMBound3 : p ^ α ∣ M := dvd_trans (dvd_pow_self _ three_ne_zero) hh
-  have hpM : p ∣ M := dvd_trans hpq hMBound3
+  have hPowDvd : p ^ α ∣ M := dvd_trans (dvd_pow_self _ three_ne_zero) hh
+  have hPDvd : p ∣ M := dvd_trans hpq hPowDvd
   have hM : 1 ≤ M := hL.1
   obtain ⟨f, hf⟩ := hL.2.1
-  have hap : ∀ n, a (p * n) = 0 := coeff_mul_eq_zero_of_sq_dvd_level hGood hsq hE hL hp
+  have hap : ∀ n, a (p * n) = 0 := coeff_mul_eq_zero_of_sq_dvd_level hPrimeExclusion hsq hE hL hp
     (dvd_trans (pow_dvd_pow_of_dvd hpq 2) (dvd_trans (pow_dvd_pow _ (by norm_num)) hh))
   have hR := residue_shear_periodic_holomorphic_bdd hM hh hf
-  have hRBound (x : ZMod (p ^ α)) : IsPeriodicHolomorphicBounded (residueClassSeries a (p ^ α) x) := by simpa using hR x 0
+  have hSeriesProp (x : ZMod (p ^ α)) : IsPeriodicHolomorphicBounded (residueClassSeries a (p ^ α) x) := by simpa using hR x 0
   have hS (x y : ZMod (p ^ α)) : IsPeriodicHolomorphicBounded (shearEigencomponent a M (p ^ α) x y) :=
     IsPeriodicHolomorphicBounded.finset_sum5 _ fun k _ ↦ (hR x k.val).const_smul2 _
   obtain ⟨hsupp, -⟩ := hSupport27 a M (p ^ α) hM hh ⟨f, hf⟩
-  have hSNe (x y : ZMod (p ^ α)) (n : ℕ) (hn : (n : ZMod (p ^ α)) ≠ x) :
+  have hCoeffOffZero (x y : ZMod (p ^ α)) (n : ℕ) (hn : (n : ZMod (p ^ α)) ≠ x) :
       (qExpansion 1 (shearEigencomponent a M (p ^ α) x y)).coeff n = 0 := by
     rw [shearEigencomponent, IsPeriodicHolomorphicBounded.q_expansion_coeff_sum_smul _ _ fun k _ ↦ hR x k.val]
     exact Finset.sum_eq_zero fun k _ ↦ by rw [hsupp x k.val n hn, mul_zero]
@@ -434,57 +434,57 @@ theorem primitive_shear_eigenvalue_reduction : PrimitiveShearEigenvalueReduction
     simp only [one_smul, one_mul] at this
     rw [← this]
     simp only [shearFourierProjection, shearEigencomponent, mul_assoc]
-  have hTPow (t : ZMod (p ^ α)) (n : ℕ) (hn : ¬ IsUnit (n : ZMod (p ^ α))) :
+  have hCoeffNonunitZero (t : ZMod (p ^ α)) (n : ℕ) (hn : ¬ IsUnit (n : ZMod (p ^ α))) :
       (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff n = 0 := by
     rw [hT]
-    exact Finset.sum_eq_zero fun x _ ↦ hSNe _ _ n fun h ↦ hn (h ▸ x.isUnit)
+    exact Finset.sum_eq_zero fun x _ ↦ hCoeffOffZero _ _ n fun h ↦ hn (h ▸ x.isUnit)
   have hmul (t : ZMod (p ^ α)) (n : ℕ) : (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff n =
       (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff 1 * a n := by
     refine congrFun (coeff_eq_of_recurrence_away_from_prime (M := M) hp (fun l ↦ primeTrace W l)
       (b := fun n ↦ (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff n)
       (d := fun n ↦ (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff 1 * a n)
-      (hTPow t 0 (not_is_unit_prime_pow_of_dvd hp hα (dvd_zero p))) (by simp [hE.1])
-      (fun n ↦ hTPow t _ (not_is_unit_prime_pow_of_dvd hp hα (dvd_mul_right p n))) (fun n ↦ by simp [hap n])
-      (fun l hl hLogHeight2 n ↦ hLocalCoeff a M (p ^ α) l (primeTrace W l) t hM hh ⟨f, hf⟩ hl
-        (fun hd ↦ hLogHeight2 ((Nat.prime_dvd_prime_iff_eq hl hp).mp (hl.dvd_of_dvd_pow hd)))
-        (hecke_recurrence_at_minimal_level hGood hdvd hE hL l hl) n)
+      (hCoeffNonunitZero t 0 (not_is_unit_prime_pow_of_dvd hp hα (dvd_zero p))) (by simp [hE.1])
+      (fun n ↦ hCoeffNonunitZero t _ (not_is_unit_prime_pow_of_dvd hp hα (dvd_mul_right p n))) (fun n ↦ by simp [hap n])
+      (fun l hl hLNeP n ↦ hLocalCoeff a M (p ^ α) l (primeTrace W l) t hM hh ⟨f, hf⟩ hl
+        (fun hd ↦ hLNeP ((Nat.prime_dvd_prime_iff_eq hl hp).mp (hl.dvd_of_dvd_pow hd)))
+        (hecke_recurrence_at_minimal_level hPrimeExclusion hdvd hE hL l hl) n)
       (fun l hl _ n ↦ ?_) (by simp [hE.2.1])) n
-    rw [hecke_recurrence_at_minimal_level hGood hdvd hE hL l hl n]
+    rw [hecke_recurrence_at_minimal_level hPrimeExclusion hdvd hE hL l hl n]
     split_ifs <;> push_cast <;> ring
   set c : ZMod (p ^ α) → ℂ := fun t ↦ (qExpansion 1 (shearFourierProjection a M (p ^ α) t)).coeff 1
-  have hAux (x : (ZMod (p ^ α))ˣ) (y : ZMod (p ^ α)) :
+  have hTwistEq (x : (ZMod (p ^ α))ˣ) (y : ZMod (p ^ α)) :
       shearEigencomponent a M (p ^ α) x y = c (y * x) • residueClassSeries a (p ^ α) x := by
-    refine IsPeriodicHolomorphicBounded.ext (hS _ _) ((hRBound _).const_smul2 _) fun n ↦ ?_
-    rw [IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum ((hRBound _).const_smul2 (c (y * x)))
+    refine IsPeriodicHolomorphicBounded.ext (hS _ _) ((hSeriesProp _).const_smul2 _) fun n ↦ ?_
+    rw [IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum ((hSeriesProp _).const_smul2 (c (y * x)))
       (c := fun n ↦ c (y * x) * ((if (n : ZMod (p ^ α)) = x then (a n : ℂ) else 0))) (fun τ ↦ by
         simpa [mul_assoc] using (has_sum_residue_class_series hf (x : ZMod (p ^ α)) τ).mul_left (c (y * x)))]
     by_cases hn : (n : ZMod (p ^ α)) = x
     · have := hT (y * x) n
       rw [Finset.sum_eq_single x
-        (fun z _ hzx ↦ hSNe _ _ n fun h ↦ hzx (Units.ext (h.symm.trans hn))) (by simp),
+        (fun z _ hzx ↦ hCoeffOffZero _ _ n fun h ↦ hzx (Units.ext (h.symm.trans hn))) (by simp),
         Units.mul_inv_cancel_right] at this
       rw [← this, hmul, ite_eq_left_of_eq_true _ _ (eq_true hn)]
-    · rw [hSNe _ _ n hn, ite_eq_right_of_eq_false _ _ (eq_false hn), mul_zero]
-  have hEigen5 (x : (ZMod (p ^ α))ˣ) (t : ZMod (p ^ α)) (ht : c t ≠ 0) :
+    · rw [hCoeffOffZero _ _ n hn, ite_eq_right_of_eq_false _ _ (eq_false hn), mul_zero]
+  have hCoeffNe (x : (ZMod (p ^ α))ˣ) (t : ZMod (p ^ α)) (ht : c t ≠ 0) :
       residueClassSeries a (p ^ α) x ∣[(2 : ℤ)] lowerUnipotent3 (M / p ^ α) =
         ZMod.stdAddChar (t * ((x⁻¹ : (ZMod (p ^ α))ˣ) : ZMod _)) • residueClassSeries a (p ^ α) x := by
     have h1 := slash_shear_eigencomponent hM hh hf (x : ZMod (p ^ α)) (t * ((x⁻¹ : (ZMod (p ^ α))ˣ) : ZMod _))
-    rw [hAux x, Units.inv_mul_cancel_right, ModularForm.SL_smul_slash, smul_comm] at h1
+    rw [hTwistEq x, Units.inv_mul_cancel_right, ModularForm.SL_smul_slash, smul_comm] at h1
     exact smul_right_injective _ ht h1
   have hR1 : residueClassSeries a (p ^ α) 1 ≠ 0 := fun h0 ↦ by
-    have e1 := IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum (hRBound 1) (fun τ ↦ has_sum_residue_class_series hf 1 τ) 1
-    rw [IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum (hRBound 1) (c := fun _ ↦ 0) (fun τ ↦ by simp [h0, hasSum_zero]) 1] at e1
+    have e1 := IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum (hSeriesProp 1) (fun τ ↦ has_sum_residue_class_series hf 1 τ) 1
+    rw [IsPeriodicHolomorphicBounded.q_expansion_coeff_eq_of_has_sum (hSeriesProp 1) (c := fun _ ↦ 0) (fun τ ↦ by simp [h0, hasSum_zero]) 1] at e1
     simp [hE.2.1] at e1
   have hsum : ∑ y, c y = 1 := by
     have h1 := sum_shear_eigencomponents a M (p ^ α) 1
-    simp only [fun y ↦ (by simpa using hAux 1 y : shearEigencomponent a M (p ^ α) 1 y =
+    simp only [fun y ↦ (by simpa using hTwistEq 1 y : shearEigencomponent a M (p ^ α) 1 y =
       c y • residueClassSeries a (p    ^ α) 1), ← Finset.sum_smul] at h1
     have h3 : ((∑ y, c y) - 1) • residueClassSeries a (p ^ α) 1 = 0 := by
       rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hR1)
-  obtain ⟨t0, -, hPos12⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hsum]; exact one_ne_zero)
+  obtain ⟨t0, -, hTZeroNe⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hsum]; exact one_ne_zero)
   by_cases hu : IsUnit t0
-  · exact ⟨hu.unit, by simpa using hEigen5 1 t0 hPos12⟩
+  · exact ⟨hu.unit, by simpa using hCoeffNe 1 t0 hTZeroNe⟩
   exfalso
   obtain ⟨w, hw⟩ : p ∣ t0.val := not_not.mp fun hpn ↦
     hu (ZMod.natCast_zmod_val t0 ▸ is_unit_nat_cast_zmod_prime_pow hp hpn)
@@ -496,18 +496,18 @@ theorem primitive_shear_eigenvalue_reduction : PrimitiveShearEigenvalueReduction
         residueClassSeries a (p ^ α) x := by
     by_cases hx : IsUnit x
     · obtain ⟨u, rfl⟩ := hx
-      rw [slash_pow_of_eigenvalue (hEigen5 u t0 hPos12), ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul,
+      rw [slash_pow_of_eigenvalue (hCoeffNe u t0 hTZeroNe), ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul,
         ← mul_assoc, hz, zero_mul, AddChar.map_zero_eq_one, one_smul]
     · simp [residue_series_zero_of_nonunit hp hap hx]
-  have hPowBound8 : lowerUnipotent3 (M / p ^ α) ^ (p ^ α / p) = lowerUnipotent3 (M / p) := by
+  have hShearPow : lowerUnipotent3 (M / p ^ α) ^ (p ^ α / p) = lowerUnipotent3 (M / p) := by
     rw [lower_unipotent_pow2]
     congr 1
-    obtain ⟨m, hm⟩ := hMBound3
+    obtain ⟨m, hm⟩ := hPowDvd
     obtain ⟨r, hr⟩ := hpq
     rw [hm, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero (NeZero.ne _)), hr,
       Nat.mul_div_cancel_left _ hp.pos, mul_assoc, Nat.mul_div_cancel_left _ hp.pos, mul_comm]
   have hfv : (f : ℍ → ℂ) ∣[(2 : ℤ)] lowerUnipotent3 (M / p) = f := by
-    rw [← sum_residue_class_series (h := p ^ α) hf, ← hPowBound8, SlashAction.sum_slash]
+    rw [← sum_residue_class_series (h := p ^ α) hf, ← hShearPow, SlashAction.sum_slash]
     exact Finset.sum_congr rfl fun x _ ↦ hfix x
   let S : Subgroup SL(2, ℤ) :=
     { carrier := {γ | (f : ℍ → ℂ) ∣[(2 : ℤ)] γ = f}
@@ -520,12 +520,12 @@ theorem primitive_shear_eigenvalue_reduction : PrimitiveShearEigenvalueReduction
         conv_lhs => rw [← hx]
         rw [← SlashAction.slash_mul, mul_inv_cancel, SlashAction.slash_one] }
   have hle : Gamma0 (M / p) ≤ S := by
-    rw [← hSLeG (M / p) p hp, Nat.mul_div_cancel' hpM]
+    rw [← hDvdM (M / p) p hp, Nat.mul_div_cancel' hPDvd]
     refine sup_le (fun γ hγ ↦ ?_) (Subgroup.zpowers_le.mpr hfv)
     change (f : ℍ → ℂ) ∣[(2 : ℤ)] γ = f
     rw [ModularForm.SL_slash]
     exact SlashInvariantForm.slash_action_eqn f _ (Subgroup.mem_map_of_mem _ hγ)
-  exact hL.2.2 p hp hpM (hPrimeAux14 M (M / p) f a hM (Nat.div_pos (Nat.le_of_dvd hM hpM) hp.pos) hf
+  exact hL.2.2 p hp hPDvd (hPrimeAux14 M (M / p) f a hM (Nat.div_pos (Nat.le_of_dvd hM hPDvd) hp.pos) hf
     fun γ hγ ↦ hle hγ)
 
 end ArithmeticResults

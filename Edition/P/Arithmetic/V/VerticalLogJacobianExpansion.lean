@@ -162,7 +162,7 @@ theorem eval_div_eq_sum_simple_fractions [IsAlgClosed M] [DecidableEq M] {g a : 
     a.eval y / g.eval y = ∑ ρ ∈ g.roots.toFinset, a.eval ρ / (derivative g).eval ρ / (y - ρ) := by
   classical
   have hnd : g.roots.Nodup := nodup_roots hs
-  have hNodal2 : Lagrange.nodal g.roots.toFinset id = g := by
+  have hNodalEq : Lagrange.nodal g.roots.toFinset id = g := by
     rw [Lagrange.nodal]
     conv_rhs =>
       rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm IsAlgClosed.card_roots_eq_natDegree]
@@ -176,21 +176,21 @@ theorem eval_div_eq_sum_simple_fractions [IsAlgClosed M] [DecidableEq M] {g a : 
     rw [h]
     exact (mem_roots hm.ne_zero).mp (Multiset.mem_toFinset.mp hρ)
   have key := Lagrange.eval_interpolate_not_at_node (fun ρ => a.eval (id ρ)) hyAux12
-  rw [← Lagrange.eq_interpolate (Set.injOn_id _) (by rwa [hcard]), hNodal2] at key
+  rw [← Lagrange.eq_interpolate (Set.injOn_id _) (by rwa [hcard]), hNodalEq] at key
   rw [key, mul_div_cancel_left₀ _ hy]
   refine Finset.sum_congr rfl fun ρ hρ => ?_
   rw [Lagrange.nodalWeight_eq_eval_nodal_erase_inv,
-    ← Lagrange.eval_nodal_derivative_eval_node_eq hρ, hNodal2]
+    ← Lagrange.eval_nodal_derivative_eval_node_eq hρ, hNodalEq]
   simp only [id]
   ring
 
 theorem vertical_log_jacobian_expansion_of_bezout (hS : MonicSmoothDerivativeBezout) : VerticalLogJacobianExpansion := by
   classical
-  intro M _ _ _ P O G A hG hOff2 hadj hQ hVanish
-  obtain ⟨hDualX, hDualY, hDualEval4, hEvalYNeZero⟩ := P.dual
+  intro M _ _ _ P O G A hG hRelation hadj hQ hAux
+  obtain ⟨hDualX, hDualY, hDualEval4, hDualSpec⟩ := P.dual
   set g : M[X] := G.map (aeval (R := ℚ) P.x).toRingHom with hg
   set a : M[X] := A.map (aeval (R := ℚ) P.x).toRingHom with ha
-  have hRealization : ∀ (u : M) (F : BivariateRatPolynomial),
+  have hAevalEq : ∀ (u : M) (F : BivariateRatPolynomial),
       aevalAeval P.x u F = (F.map (aeval (R := ℚ) P.x).toRingHom).eval u :=
     fun u F => aeval_aeval_eq_eval_map2 _ _ _
   have hxt : ∀ w : ℚ[X], w ≠ 0 → aeval P.x w ≠ 0 := fun w hw h0 => by
@@ -198,7 +198,7 @@ theorem vertical_log_jacobian_expansion_of_bezout (hS : MonicSmoothDerivativeBez
     rw [hDualX] at h
     exact one_ne_zero h
   have hgm : g.Monic := hG.map _
-  obtain ⟨w, p, q, hw, hpq⟩ := hS G hG hOff2
+  obtain ⟨w, p, q, hw, hpq⟩ := hS G hG hRelation
   have hsep : g.Separable := by
     have h : p.map (aeval (R := ℚ) P.x).toRingHom * g + q.map (aeval (R := ℚ) P.x).toRingHom *
         derivative g = C (aeval P.x w) := by
@@ -210,65 +210,65 @@ theorem vertical_log_jacobian_expansion_of_bezout (hS : MonicSmoothDerivativeBez
     refine ⟨C (aeval P.x w)⁻¹ * p.map (aeval (R := ℚ) P.x).toRingHom,
       C (aeval P.x w)⁻¹ * q.map (aeval (R := ℚ) P.x).toRingHom, ?_⟩
     rw [mul_assoc, mul_assoc, ← mul_add, h, ← C_mul, inv_mul_cancel₀ (hxt w hw), C_1]
-  have hG2 : ∀ ρ : M, aevalAeval P.x ρ (derivative G) = (derivative g).eval ρ := fun ρ => by
-    rw [hRealization, hg, derivative_map]
-  have hRoot5 : ∀ ρ : M, g.eval ρ = 0 → aevalAeval P.x ρ G = 0 ∧ (derivative g).eval ρ ≠ 0 ∧
+  have hDerivEq : ∀ ρ : M, aevalAeval P.x ρ (derivative G) = (derivative g).eval ρ := fun ρ => by
+    rw [hAevalEq, hg, derivative_map]
+  have hRootProp : ∀ ρ : M, g.eval ρ = 0 → aevalAeval P.x ρ G = 0 ∧ (derivative g).eval ρ ≠ 0 ∧
       P.D₂ ρ = 0 ∧ aevalAeval P.x ρ (partialX G) + (derivative g).eval ρ * P.D₁ ρ = 0 := by
     intro ρ hρ
-    have hGNonneg : aevalAeval P.x ρ G = 0 := (hRealization ρ G).trans hρ
+    have hRoot45 : aevalAeval P.x ρ G = 0 := (hAevalEq ρ G).trans hρ
     have hd : (derivative g).eval ρ ≠ 0 := by
       simpa using hsep.aeval_derivative_ne_zero (x := ρ) (by simpa using hρ)
     have h1 := derivation_aeval_aeval3 P.D₁ P.x ρ G
     have h2 := derivation_aeval_aeval3 P.D₂ P.x ρ G
-    rw [hGNonneg, map_zero, hDualX, mul_one, hG2] at h1
-    rw [hGNonneg, map_zero, hDualEval4, mul_zero, zero_add, hG2] at h2
-    exact ⟨hGNonneg, hd, (mul_eq_zero.mp h2.symm).resolve_left hd, h1.symm⟩
+    rw [hRoot45, map_zero, hDualX, mul_one, hDerivEq] at h1
+    rw [hRoot45, map_zero, hDualEval4, mul_zero, zero_add, hDerivEq] at h2
+    exact ⟨hRoot45, hd, (mul_eq_zero.mp h2.symm).resolve_left hd, h1.symm⟩
   have hy : g.eval P.y ≠ 0 := fun h => by
-    have h2 := (hRoot5 _ h).2.2.1
-    rw [hEvalYNeZero] at h2
+    have h2 := (hRootProp _ h).2.2.1
+    rw [hDualSpec] at h2
     exact one_ne_zero h2
-  have hdeg : a.degree < g.natDegree := by
+  have haDegLt : a.degree < g.natDegree := by
     rw [hG.natDegree_map]
     calc a.degree ≤ a.natDegree := degree_le_natDegree
       _ ≤ A.natDegree := by exact_mod_cast natDegree_map_le
       _ < G.natDegree := by exact_mod_cast hadj.1
   change P.HasSmallLogJacobianExpansion O (aevalAeval P.x P.y A / aevalAeval P.x P.y G)
-  rw [hRealization, hRealization, ← ha, ← hg, eval_div_eq_sum_simple_fractions hgm hsep hdeg hy]
+  rw [hAevalEq, hAevalEq, ← ha, ← hg, eval_div_eq_sum_simple_fractions hgm hsep haDegLt hy]
   refine logJacobianSum_finset_sum P O _ _ fun ρ hρ => ?_
-  have hRhoPos : g.eval ρ = 0 := (mem_roots hgm.ne_zero).mp (Multiset.mem_toFinset.mp hρ)
-  obtain ⟨hGNonneg, hd, hRootAux12, himp⟩ := hRoot5 ρ hRhoPos
+  have hgRoot : g.eval ρ = 0 := (mem_roots hgm.ne_zero).mp (Multiset.mem_toFinset.mp hρ)
+  obtain ⟨hRoot45, hd, hRootAux12, himp⟩ := hRootProp ρ hgRoot
   have hyAux12 : P.y - ρ ≠ 0 := fun h => by
-    rw [sub_eq_zero.mp h, hRootAux12] at hEvalYNeZero
-    exact zero_ne_one hEvalYNeZero
-  have hScaledRhoLower : aevalAeval P.x ρ A = a.eval ρ := by rw [hRealization, ha]
+    rw [sub_eq_zero.mp h, hRootAux12] at hDualSpec
+    exact zero_ne_one hDualSpec
+  have hEvalA : aevalAeval P.x ρ A = a.eval ρ := by rw [hAevalEq, ha]
   by_cases hx : P.x ∉ O
   · have hx0 : P.x ≠ 0 := fun h => hx (h ▸ O.zero_mem)
-    have hc := hadj.2 M O P.x ρ hQ hx hGNonneg
-    rw [hScaledRhoLower, hG2] at hc
-    have hj : P.jacobian4 P.x (P.y - ρ) = 1 := by simp [TwoVariableDifferentialCoordinates.jacobian4, hDualX, hDualEval4, hEvalYNeZero, hRootAux12]
+    have hc := hadj.2 M O P.x ρ hQ hx hRoot45
+    rw [hEvalA, hDerivEq] at hc
+    have hj : P.jacobian4 P.x (P.y - ρ) = 1 := by simp [TwoVariableDifferentialCoordinates.jacobian4, hDualX, hDualEval4, hDualSpec, hRootAux12]
     convert logJacobianSum_single P O hc using 1
     rw [hj]
     field_simp
   push Not at hx
-  have hPolyBound4 : ∀ c : ℚ[X], aeval P.x c ∈ O := fun c => by
+  have hCoeffMem : ∀ c : ℚ[X], aeval P.x c ∈ O := fun c => by
     simpa using aeval_aeval_mem_valuation_subring O hQ hx hx (C c)
-  obtain ⟨n, hn, hvSpec⟩ : ∃ n : ℚ[X], n ≠ 0 ∧ O.valuation (aeval P.x n) ≠ 1 := by
-    simpa [HasTranscendentalResidue2] using hVanish
+  obtain ⟨n, hn, hValNeOne⟩ : ∃ n : ℚ[X], n ≠ 0 ∧ O.valuation (aeval P.x n) ≠ 1 := by
+    simpa [HasTranscendentalResidue2] using hAux
   have hlt : O.valuation (aeval P.x n) < 1 :=
-    lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr (hPolyBound4 n)) hvSpec
-  obtain ⟨α, hα, hXEq6⟩ := exists_algebraic_close_of_eval_small O
+    lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr (hCoeffMem n)) hValNeOne
+  obtain ⟨α, hα, hAlphaRoot⟩ := exists_algebraic_close_of_eval_small O
     ((n * C n.leadingCoeff⁻¹).map (algebraMap ℚ (algebraicClosure ℚ M)))
     ((monic_mul_leadingCoeff_inv hn).map _) P.x (by
       rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq, eval_map_algebraMap, map_mul, aeval_C,
         map_mul, show algebraMap ℚ M n.leadingCoeff⁻¹ = ((n.leadingCoeff⁻¹ : ℚ) : M) by simp,
         valuation_ratCast_eq_one3 O hQ (inv_ne_zero (leadingCoeff_ne_zero.mpr hn)), mul_one]
       exact hlt)
-  have hAlphaMem9 : α ∈ O := by
-    have h : P.x - α ∈ O := (O.valuation_le_one_iff _).mp hXEq6.le
+  have hAlphaMem : α ∈ O := by
+    have h : P.x - α ∈ O := (O.valuation_le_one_iff _).mp hAlphaRoot.le
     simpa using O.sub_mem hx h
-  have hRhoMembership : ρ ∈ O :=
-    root_mem_valuation_subring_of_monic hgm (fun k => by simpa [hg, coeff_map] using hPolyBound4 (G.coeff k)) hRhoPos
-  obtain ⟨β, hβ, hResidueComp⟩ := exists_algebraic_close_of_eval_small O
+  have hRhoMem : ρ ∈ O :=
+    root_mem_valuation_subring_of_monic hgm (fun k => by simpa [hg, coeff_map] using hCoeffMem (G.coeff k)) hgRoot
+  obtain ⟨β, hβ, hBetaRoot⟩ := exists_algebraic_close_of_eval_small O
     (G.map (aeval (R := ℚ) (⟨α, mem_algebraicClosure_iff.mpr hα⟩ : algebraicClosure ℚ M)).toRingHom)
     (hG.map _) ρ (by
       have e : (G.map (aeval (R := ℚ) (⟨α, mem_algebraicClosure_iff.mpr hα⟩ :
@@ -280,17 +280,17 @@ theorem vertical_log_jacobian_expansion_of_bezout (hS : MonicSmoothDerivativeBez
         simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
         rw [← aeval_algebraMap_apply]
         rfl
-      rw [e, ← aeval_aeval_eq_eval_map2, ← sub_zero (aevalAeval α ρ G), ← hGNonneg]
-      exact valuation_aeval_aeval_sub_lt_one_left O hQ hAlphaMem9 hx hRhoMembership (by rw [← Valuation.map_neg, neg_sub]; exact hXEq6) G)
-  obtain ⟨p', q', r', hStep3⟩ := hOff2
-  have hk := congrArg (aevalAeval P.x ρ) hStep3
-  simp only [map_add, map_mul, map_one, hGNonneg, mul_zero, add_zero, hG2] at hk
+      rw [e, ← aeval_aeval_eq_eval_map2, ← sub_zero (aevalAeval α ρ G), ← hRoot45]
+      exact valuation_aeval_aeval_sub_lt_one_left O hQ hAlphaMem hx hRhoMem (by rw [← Valuation.map_neg, neg_sub]; exact hAlphaRoot) G)
+  obtain ⟨p', q', r', hRelEq⟩ := hRelation
+  have hk := congrArg (aevalAeval P.x ρ) hRelEq
+  simp only [map_add, map_mul, map_one, hRoot45, mul_zero, add_zero, hDerivEq] at hk
   have key : (derivative g).eval ρ * (aevalAeval P.x ρ q' - aevalAeval P.x ρ p' * P.D₁ ρ) = 1 := by
     linear_combination hk - aevalAeval P.x ρ p' * himp
   have e1 : P.jacobian4 (P.x - α) (P.y - ρ) = 1 := by
-    simp [TwoVariableDifferentialCoordinates.jacobian4, hDualX, hDualEval4, hEvalYNeZero, hRootAux12, derivation_eq_zero P.D₁ hα, derivation_eq_zero P.D₂ hα]
+    simp [TwoVariableDifferentialCoordinates.jacobian4, hDualX, hDualEval4, hDualSpec, hRootAux12, derivation_eq_zero P.D₁ hα, derivation_eq_zero P.D₂ hα]
   have e2 : P.jacobian4 (ρ - β) (P.y - ρ) = P.D₁ ρ := by
-    simp [TwoVariableDifferentialCoordinates.jacobian4, hDualY, hEvalYNeZero, hRootAux12, derivation_eq_zero P.D₁ hβ, derivation_eq_zero P.D₂ hβ]
+    simp [TwoVariableDifferentialCoordinates.jacobian4, hDualY, hDualSpec, hRootAux12, derivation_eq_zero P.D₁ hβ, derivation_eq_zero P.D₂ hβ]
   have hSubAlphaNeZero : P.x - α ≠ 0 := fun h => by
     have h1 := derivation_eq_zero P.D₁ (show IsAlgebraic ℚ P.x from (sub_eq_zero.mp h) ▸ hα)
     rw [hDualX] at h1
@@ -313,11 +313,11 @@ theorem vertical_log_jacobian_expansion_of_bezout (hS : MonicSmoothDerivativeBez
     · field_simp
       ring
   rw [hsplit]
-  have haMemO : a.eval ρ ∈ O := hScaledRhoLower ▸ aeval_aeval_mem_valuation_subring O hQ hx hRhoMembership A
+  have haEvalMem : a.eval ρ ∈ O := hEvalA ▸ aeval_aeval_mem_valuation_subring O hQ hx hRhoMem A
   refine logJacobianSum_add P O (logJacobianSum_single P O ?_) (logJacobianSum_single P O ?_)
-  · exact valuation_mul_lt_one_of_mem_left O (mul_mem haMemO (aeval_aeval_mem_valuation_subring O hQ hx hRhoMembership q')) hXEq6
+  · exact valuation_mul_lt_one_of_mem_left O (mul_mem haEvalMem (aeval_aeval_mem_valuation_subring O hQ hx hRhoMem q')) hAlphaRoot
   · rw [Valuation.map_neg]
-    exact valuation_mul_lt_one_of_mem_left O (mul_mem haMemO (aeval_aeval_mem_valuation_subring O hQ hx hRhoMembership p')) hResidueComp
+    exact valuation_mul_lt_one_of_mem_left O (mul_mem haEvalMem (aeval_aeval_mem_valuation_subring O hQ hx hRhoMem p')) hBetaRoot
 
 end VerticalExpansionReduction
 

@@ -45,19 +45,19 @@ private theorem abs_input_le_coeff_bound_add_eval (P : ℤ[X]) (M : ℕ) (hd : 1
   have hsplit : P.leadingCoeff * x ^ d = P.eval x - ∑ i ∈ range d, P.coeff i * x ^ i := by
     rw [eval_eq_sum_range, sum_range_succ, coeff_natDegree]
     ring
-  have hLow4 : |∑ i ∈ range d, P.coeff i * x ^ i| ≤ M * S := by
+  have hSumBound : |∑ i ∈ range d, P.coeff i * x ^ i| ≤ M * S := by
     rw [mul_sum]
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => ?_)
     rw [abs_mul, abs_pow]
     exact mul_le_mul_of_nonneg_right (hM i) (by positivity)
-  have hGeom : (t - 1) * S = t ^ d - 1 := mul_geom_sum t d
+  have hGeomSum : (t - 1) * S = t ^ d - 1 := mul_geom_sum t d
   have key : t ^ d ≤ t ^ d - 1 :=
     calc t ^ d ≤ |P.leadingCoeff| * t ^ d := le_mul_of_one_le_left (by positivity) hlead
       _ = |P.eval x - ∑ i ∈ range d, P.coeff i * x ^ i| := by rw [← hsplit, abs_mul, abs_pow]
       _ ≤ |P.eval x| + M * S := (abs_sub _ _).trans (by gcongr)
       _ ≤ (M + |P.eval x|) * S := by nlinarith [abs_nonneg (P.eval x)]
       _ ≤ (t - 1) * S := by gcongr; omega
-      _ = t ^ d - 1 := hGeom
+      _ = t ^ d - 1 := hGeomSum
   omega
 
 theorem polynomial_evaluation_bounds : PolynomialEvaluationBounds :=

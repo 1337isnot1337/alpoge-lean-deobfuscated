@@ -33,8 +33,8 @@ private lemma exists_bounded_nonzero_shift {F : Type} [Field F] (abv : AbsoluteV
   · have hlt : abv q < 1 := hq.lt_of_ne h
     refine ⟨true, fun h0 => ?_, ?_, fun hna => ?_⟩
     · simp only [Bool.cond_true] at h0
-      have hqLower : q = -1 := by linear_combination h0
-      simp [hqLower] at h
+      have hqNegOne : q = -1 := by linear_combination h0
+      simp [hqNegOne] at h
     · simp only [Bool.cond_true]
       calc abv (1 + q) ≤ abv 1 + abv q := abv.add_le _ _
         _ ≤ 2 := by rw [map_one]; linarith
@@ -113,14 +113,14 @@ private lemma sum_bad_log_norms_le {F : Type} [Field F] [NumberField F] {ι : Ty
     Real.log_nonneg (by exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w.maximalIdeal).le)
   set G : FinitePlace F → ℝ := fun w => (if w ∈ V then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) +
     ∑ j, (Real.posLog (w (c j)) + Real.posLog (w (c j)⁻¹)) with hG
-  have hNonneg29 : ∀ (j : ι) (w : FinitePlace F), 0 ≤ Real.posLog (w (c j)) + Real.posLog (w (c j)⁻¹) := fun _ _ =>
+  have hPosLogNonneg : ∀ (j : ι) (w : FinitePlace F), 0 ≤ Real.posLog (w (c j)) + Real.posLog (w (c j)⁻¹) := fun _ _ =>
     add_nonneg Real.posLog_nonneg Real.posLog_nonneg
-  have hPoint4 : ∀ w, @ite _ (D w) (inst w) (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0 ≤ G w := by
+  have hIteLe : ∀ w, @ite _ (D w) (inst w) (Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) 0 ≤ G w := by
     intro w
-    have hsum := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hNonneg29 j w
-    by_cases hDiffAux : D w
-    · rw [if_pos hDiffAux]
-      rcases hD w hDiffAux with hV | ⟨j, hj⟩
+    have hsum := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hPosLogNonneg j w
+    by_cases hDw : D w
+    · rw [if_pos hDw]
+      rcases hD w hDw with hV | ⟨j, hj⟩
       · simp only [hG, if_pos hV]
         linarith
       · have hj' : Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤
@@ -138,21 +138,21 @@ private lemma sum_bad_log_norms_le {F : Type} [Field F] [NumberField F] {ι : Ty
             have h4 : 0 ≤ Real.posLog (w (c j)⁻¹) := Real.posLog_nonneg
             linarith
         have hsj := Finset.single_le_sum (f := fun j => Real.posLog (w (c j)) + Real.posLog (w (c j)⁻¹))
-          (fun j _ => hNonneg29 j w) (Finset.mem_univ j)
+          (fun j _ => hPosLogNonneg j w) (Finset.mem_univ j)
         have hV0 : 0 ≤ (if w ∈ V then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
           split_ifs
           · exact hN w
           · exact le_rfl
         simp only [hG]
         linarith
-    · rw [if_neg hDiffAux]
+    · rw [if_neg hDw]
       have hV0 : 0 ≤ (if w ∈ V then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
         split_ifs
         · exact hN w
         · exact le_rfl
       simp only [hG]
       linarith
-  have hOutsideS : ∀ w ∉ S, G w = 0 := by
+  have hGZero : ∀ w ∉ S, G w = 0 := by
     intro w hw
     obtain ⟨hwV, hj⟩ := hout w hw
     simp only [hG, if_neg hwV, zero_add]
@@ -164,10 +164,10 @@ private lemma sum_bad_log_norms_le {F : Type} [Field F] [NumberField F] {ι : Ty
     · exact le_rfl
   rw [finsum_eq_sum_of_support_subset (s := S) _ (fun w hw => by
     by_contra h'
-    have h1 := hPoint4 w
-    rw [hOutsideS w h'] at h1
+    have h1 := hIteLe w
+    rw [hGZero w h'] at h1
     exact hw (le_antisymm h1 (hnn w)))]
-  refine (Finset.sum_le_sum fun w _ => hPoint4 w).trans ?_
+  refine (Finset.sum_le_sum fun w _ => hIteLe w).trans ?_
   simp only [hG]
   rw [Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.inter_eq_right.2 Finset.subset_union_left,
     Finset.sum_comm, Finset.mul_sum]
@@ -184,7 +184,7 @@ private lemma weighted_power_le_exp (r g n : ℕ) (hr : r + 1 ≤ g) (S : ℝ) :
     calc (2 : ℝ) ^ (g + 1) ≤ Real.exp 1 ^ (g + 1) := pow_le_pow_left₀ (by norm_num) h2 _
       _ = Real.exp ((g : ℝ) + 1) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
   have hr1 : (r : ℝ) + 1 ≤ Real.exp r := by linarith [Real.add_one_le_exp (r : ℝ)]
-  have hLogEq : (r : ℝ) + 1 ≤ g := by exact_mod_cast hr
+  have hRLe27 : (r : ℝ) + 1 ≤ g := by exact_mod_cast hr
   have h0 : ((r : ℝ) + 1) * 2 ^ (g + 1) ≤ Real.exp (2 * g + 1) := by
     calc ((r : ℝ) + 1) * 2 ^ (g + 1) ≤ Real.exp r * Real.exp ((g : ℝ) + 1) :=
           mul_le_mul hr1 h2g (by positivity) (Real.exp_pos _).le
@@ -202,21 +202,21 @@ private theorem exists_local_chart_bound (hq : ∀ i b l, Bounded2 g (X.q i b l)
     (abv : AbsoluteValue F ℝ) (c : γ → F) (x : Fin (r + 1) → F) (b : Fin (r + 1)) (hxb : x b ≠ 0)
     (hb : ∀ l, abv (x l) ≤ abv (x b)) (hΛ : ∀ l ∈ X.Λ b, x l ≠ 0) {M : ℝ} (hM : 1 ≤ M)
     (hcM : ∀ j, abv (c j) ≤ M) (y : Option X.T → F) (hy0 : y none ≠ 0)
-    (coordLevel : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)) → F)
-    (auxiliaryBlockCompatibility : ∀ ε s, y s = ∑ φ : X.T → Fin (r + 1),
-      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coordLevel (b, ε, φ)) :
-    ∃ (ε : Fin (r + 1) → Bool) (φ : X.T → Fin (r + 1)), coordLevel (b, ε, φ) ≠ 0 ∧ (∀ l, X.specializedShiftedRatio x b ε l ≠ 0) ∧
+    (coeffTable : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)) → F)
+    (hFormula12 : ∀ ε s, y s = ∑ φ : X.T → Fin (r + 1),
+      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coeffTable (b, ε, φ)) :
+    ∃ (ε : Fin (r + 1) → Bool) (φ : X.T → Fin (r + 1)), coeffTable (b, ε, φ) ≠ 0 ∧ (∀ l, X.specializedShiftedRatio x b ε l ≠ 0) ∧
       (IsNonarchimedean abv → ∀ l ∉ X.Λ b, abv (X.specializedShiftedRatio x b ε l) = 1) ∧
-      ∀ s, abv (y s) ≤ (((r : ℝ) + 1) * 2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coordLevel (b, ε, φ)) ∧
-        (IsNonarchimedean abv → abv (y s) ≤ M ^ (g * Fintype.card X.T) * abv (coordLevel (b, ε, φ))) := by
+      ∀ s, abv (y s) ≤ (((r : ℝ) + 1) * 2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coeffTable (b, ε, φ)) ∧
+        (IsNonarchimedean abv → abv (y s) ≤ M ^ (g * Fintype.card X.T) * abv (coeffTable (b, ε, φ))) := by
   classical
-  have hMBound : 0 ≤ M := zero_le_one.trans hM
-  have hBase27 : 0 < abv (x b) := abv.pos hxb
-  have hDivBound (l) : abv (specializedRatio x b l) ≤ 1 := by
-    rw [specializedRatio, map_div₀, div_le_one hBase27]
+  have hMNonneg : 0 ≤ M := zero_le_one.trans hM
+  have hAbvPos : 0 < abv (x b) := abv.pos hxb
+  have hRatioLe (l) : abv (specializedRatio x b l) ≤ 1 := by
+    rw [specializedRatio, map_div₀, div_le_one hAbvPos]
     exact hb l
-  choose ε hε using fun l => exists_bounded_nonzero_shift abv (hDivBound l)
-  have hCoord2 (l) (hl : l ∉ X.Λ b) :
+  choose ε hε using fun l => exists_bounded_nonzero_shift abv (hRatioLe l)
+  have hTermEq (l) (hl : l ∉ X.Λ b) :
       X.specializedShiftedRatio x b ε l = bif ε l then 1 + specializedRatio x b l else specializedRatio x b l := by
     unfold specializedShiftedRatio
     cases h : ε l <;> simp [hl]
@@ -225,7 +225,7 @@ private theorem exists_local_chart_bound (hq : ∀ i b l, Bounded2 g (X.q i b l)
     · have : X.specializedShiftedRatio x b ε l = specializedRatio x b l := by simp [specializedShiftedRatio, hl]
       rw [this, specializedRatio]
       exact div_ne_zero (hΛ l hl) hxb
-    · rw [hCoord2 l hl]
+    · rw [hTermEq l hl]
       exact (hε l).1
   have hwt (l) : abv (X.specializedWeight x b ε l) ≤ 2 ∧ (IsNonarchimedean abv → abv (X.specializedWeight x b ε l) ≤ 1) := by
     by_cases hl : l ∈ X.Λ b
@@ -233,20 +233,20 @@ private theorem exists_local_chart_bound (hq : ∀ i b l, Bounded2 g (X.q i b l)
       rw [this, map_one]
       exact ⟨by norm_num, fun _ => le_rfl⟩
     · have : X.specializedWeight x b ε l = X.specializedShiftedRatio x b ε l := by simp [specializedWeight, hl]
-      rw [this, hCoord2 l hl]
+      rw [this, hTermEq l hl]
       exact ⟨(hε l).2.1, fun hna => ((hε l).2.2 hna).le⟩
-  have hSelection (i l) : abv (X.specializedCoeff c x b i l) ≤ 2 ^ g * M ^ g ∧
+  have hCoeffBound (i l) : abv (X.specializedCoeff c x b i l) ≤ 2 ^ g * M ^ g ∧
       (IsNonarchimedean abv → abv (X.specializedCoeff c x b i l) ≤ M ^ g) := by
     have hu : ∀ a, abv (Sum.elim c (specializedRatio x b) a) ≤ M := fun a => by
       rcases a with j | l
       · exact hcM j
-      · exact (hDivBound l).trans hM
+      · exact (hRatioLe l).trans hM
     exact ⟨ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates.abs_aeval_le_of_bounded abv (hq i b l) _ hM hu, fun hna =>
       ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates.abs_aeval_le_pow_of_nonarchimedean abv hna (hq i b l) _ hM hu⟩
-  obtain ⟨φm, -, hPhiAux5⟩ :=
-    Finset.exists_max_image Finset.univ (fun φ : X.T → Fin (r + 1) => abv (coordLevel (b, ε, φ))) Finset.univ_nonempty
-  have hNonneg : 0 ≤ 2 ^ (g + 1) * M ^ g := mul_nonneg (by positivity) (pow_nonneg hMBound _)
-  have hPointwise (s : Option X.T) (φ : X.T → Fin (r + 1)) :
+  obtain ⟨φm, -, hPhiMax⟩ :=
+    Finset.exists_max_image Finset.univ (fun φ : X.T → Fin (r + 1) => abv (coeffTable (b, ε, φ))) Finset.univ_nonempty
+  have hConstNonneg : 0 ≤ 2 ^ (g + 1) * M ^ g := mul_nonneg (by positivity) (pow_nonneg hMNonneg _)
+  have hProdBound (s : Option X.T) (φ : X.T → Fin (r + 1)) :
       abv (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) ≤
           (2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T ∧
         (IsNonarchimedean abv → abv (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) ≤
@@ -258,79 +258,79 @@ private theorem exists_local_chart_bound (hq : ∀ i b l, Bounded2 g (X.q i b l)
             refine Finset.prod_le_prod₀ (fun _ _ => abv.nonneg _) fun t _ => ?_
             rw [map_mul]
             calc _ ≤ 2 ^ g * M ^ g * 2 :=
-                  mul_le_mul (hSelection _ _).1 (hwt _).1 (abv.nonneg _) (mul_nonneg (by positivity) (pow_nonneg hMBound _))
+                  mul_le_mul (hCoeffBound _ _).1 (hwt _).1 (abv.nonneg _) (mul_nonneg (by positivity) (pow_nonneg hMNonneg _))
               _ = _ := by ring
         _ = _ := by rw [Finset.prod_const, Finset.card_univ]
     · calc ∏ t, abv (X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t))
             ≤ ∏ _t : X.T, M ^ g := by
             refine Finset.prod_le_prod₀ (fun _ _ => abv.nonneg _) fun t _ => ?_
             rw [map_mul]
-            calc _ ≤ M ^ g * 1 := mul_le_mul ((hSelection _ _).2 hna) ((hwt _).2 hna) (abv.nonneg _) (pow_nonneg hMBound _)
+            calc _ ≤ M ^ g * 1 := mul_le_mul ((hCoeffBound _ _).2 hna) ((hwt _).2 hna) (abv.nonneg _) (pow_nonneg hMNonneg _)
               _ = _ := mul_one _
         _ = _ := by rw [Finset.prod_const, Finset.card_univ]
   have hbound (s : Option X.T) :
-      abv (y s) ≤ (((r : ℝ) + 1) * 2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coordLevel (b, ε, φm)) ∧
-        (IsNonarchimedean abv → abv (y s) ≤ M ^ (g * Fintype.card X.T) * abv (coordLevel (b, ε, φm))) := by
-    rw [auxiliaryBlockCompatibility ε s]
+      abv (y s) ≤ (((r : ℝ) + 1) * 2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coeffTable (b, ε, φm)) ∧
+        (IsNonarchimedean abv → abv (y s) ≤ M ^ (g * Fintype.card X.T) * abv (coeffTable (b, ε, φm))) := by
+    rw [hFormula12 ε s]
     refine ⟨?_, fun hna => ?_⟩
     · calc _ ≤ ∑ φ : X.T → Fin (r + 1),
-            abv ((∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coordLevel (b, ε, φ)) :=
+            abv ((∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coeffTable (b, ε, φ)) :=
             abv.sum_le _ _
-        _ ≤ ∑ _φ : X.T → Fin (r + 1), (2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coordLevel (b, ε, φm)) := by
+        _ ≤ ∑ _φ : X.T → Fin (r + 1), (2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T * abv (coeffTable (b, ε, φm)) := by
           refine Finset.sum_le_sum fun φ _ => ?_
           rw [map_mul]
-          exact mul_le_mul (hPointwise s φ).1 (hPhiAux5 φ (Finset.mem_univ _)) (abv.nonneg _) (pow_nonneg hNonneg _)
+          exact mul_le_mul (hProdBound s φ).1 (hPhiMax φ (Finset.mem_univ _)) (abv.nonneg _) (pow_nonneg hConstNonneg _)
         _ = ((r + 1 : ℕ) : ℝ) ^ Fintype.card X.T * (2 ^ (g + 1) * M ^ g) ^ Fintype.card X.T *
-              abv (coordLevel (b, ε, φm)) := by
+              abv (coeffTable (b, ε, φm)) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul,
             Nat.cast_pow, mul_assoc]
         _ = _ := by
           push_cast
           simp only [mul_pow]
           ring
-    · refine nonarchimedean_sum_le2 hna _ _ (mul_nonneg (pow_nonneg hMBound _) (abv.nonneg _))
+    · refine nonarchimedean_sum_le2 hna _ _ (mul_nonneg (pow_nonneg hMNonneg _) (abv.nonneg _))
         fun φ _ => ?_
       rw [map_mul, pow_mul]
-      exact mul_le_mul ((hPointwise s φ).2 hna) (hPhiAux5 φ (Finset.mem_univ _)) (abv.nonneg _)
-        (pow_nonneg (pow_nonneg hMBound _) _)
-  have hjNe : coordLevel (b, ε, φm) ≠ 0 := by
+      exact mul_le_mul ((hProdBound s φ).2 hna) (hPhiMax φ (Finset.mem_univ _)) (abv.nonneg _)
+        (pow_nonneg (pow_nonneg hMNonneg _) _)
+  have hCoordNe : coeffTable (b, ε, φm) ≠ 0 := by
     intro h0
     have h1 := (hbound none).1
     rw [h0, map_zero, mul_zero] at h1
     exact hy0 (abv.eq_zero.mp (le_antisymm h1 (abv.nonneg _)))
-  have hScaleAux3 : IsNonarchimedean abv → ∀ l ∉ X.Λ b, abv (X.specializedShiftedRatio x b ε l) = 1 := fun hna l hl => by
-    rw [hCoord2 l hl]
+  have hNonarchOne : IsNonarchimedean abv → ∀ l ∉ X.Λ b, abv (X.specializedShiftedRatio x b ε l) = 1 := fun hna l hl => by
+    rw [hTermEq l hl]
     exact (hε l).2.2 hna
-  exact ⟨ε, φm, hjNe, hFactorNe3, hScaleAux3, hbound⟩
+  exact ⟨ε, φm, hCoordNe, hFactorNe3, hNonarchOne, hbound⟩
 
 theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
     (hcard : Fintype.card γ + r + p + 1 ≤ g) (hq : ∀ i b l, Bounded2 g (X.q i b l))
     (c : γ → F) (x : Fin (r + 1) → F) (hxo : x X.o = 1) (hΛ : ∀ b, x b ≠ 0 → ∀ l ∈ X.Λ b, x l ≠ 0)
-    (hc : ∀ j : X.U, c j ≠ 0) (fs : Option X.T → F) (hFrameEstimate : fs none ≠ 0)
-    (coordLevel : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)) → F)
-    (auxiliaryBlockCompatibility : ∀ b, x b ≠ 0 → ∀ ε s, fs s = ∑ φ : X.T → Fin (r + 1),
-      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * (∏ j : X.U, c j) * coordLevel (b, ε, φ))
+    (hc : ∀ j : X.U, c j ≠ 0) (fs : Option X.T → F) (hFsNone : fs none ≠ 0)
+    (coeffTable : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)) → F)
+    (hFormula12 : ∀ b, x b ≠ 0 → ∀ ε s, fs s = ∑ φ : X.T → Fin (r + 1),
+      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * (∏ j : X.U, c j) * coeffTable (b, ε, φ))
     (V : Finset (FinitePlace F)) (hV : ∀ u ∉ V, IntegralAtFinitePlace X.Λ u x) :
     ∃ (a : InfinitePlace F → Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)))
-      (logChordalDist : FinitePlace F → Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1))),
-      (∀ v, coordLevel (a v) ≠ 0) ∧ (∀ w, coordLevel (logChordalDist w) ≠ 0) ∧
-      logHeight fs ≤ ArithmeticCore.V.placeLogSum coordLevel (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a logChordalDist +
+      (bChoice : FinitePlace F → Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1))),
+      (∀ v, coeffTable (a v) ≠ 0) ∧ (∀ w, coeffTable (bChoice w) ≠ 0) ∧
+      logHeight fs ≤ ArithmeticCore.V.placeLogSum coeffTable (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a bChoice +
         (g + 3) ^ 3 * (finrank ℚ F : ℝ) + (g + 3) ^ 2 * ∑ j, logHeight₁ (c j) +
         ∑ u ∈ V, Real.log (Ideal.absNorm u.maximalIdeal.asIdeal) := by
   classical
   have hP : (∏ j : X.U, c j) ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hc j
   obtain ⟨y, hy⟩ : ∃ y : Option X.T → F, ∀ s, y s = (∏ j : X.U, c j)⁻¹ * fs s := ⟨_, fun _ => rfl⟩
-  have hyHeight : logHeight y = logHeight fs := by
+  have hHeightEq : logHeight y = logHeight fs := by
     have : y = (∏ j : X.U, c j)⁻¹ • fs := funext fun s => by rw [hy]; rfl
     rw [this]
     exact logHeight_smul_eq_logHeight _ (inv_ne_zero hP)
   have hy0 : y none ≠ 0 := by
     rw [hy]
-    exact mul_ne_zero (inv_ne_zero hP) hFrameEstimate
-  have hProdAux3 : ∀ b, x b ≠ 0 → ∀ ε s, y s = ∑ φ : X.T → Fin (r + 1),
-      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coordLevel (b, ε, φ) := by
+    exact mul_ne_zero (inv_ne_zero hP) hFsNone
+  have hYSum : ∀ b, x b ≠ 0 → ∀ ε s, y s = ∑ φ : X.T → Fin (r + 1),
+      (∏ t, X.specializedCoeff c x b (X.J s t) (φ t) * X.specializedWeight x b ε (φ t)) * coeffTable (b, ε, φ) := by
     intro b hb ε s
-    rw [hy, auxiliaryBlockCompatibility b hb ε s, Finset.mul_sum]
+    rw [hy, hFormula12 b hb ε s, Finset.mul_sum]
     refine Finset.sum_congr rfl fun φ _ => ?_
     rw [show ∀ A B C : F, C⁻¹ * (A * C * B) = (C⁻¹ * C) * (A * B) from fun A B C => by ring,
       inv_mul_cancel₀ hP, one_mul]
@@ -338,45 +338,45 @@ theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
   have hnr : n ≤ r + 1 := by
     rw [hn, Fintype.card_coe]
     exact (Finset.card_le_univ _).trans (Fintype.card_fin _).le
-  have hLogEq : r + 1 ≤ g := by omega
+  have hRLe27 : r + 1 ≤ g := by omega
   have hA : ∀ v : InfinitePlace F, ∃ β : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)),
-      coordLevel β ≠ 0 ∧ ∀ s, v (y s) ≤ Real.exp (n * (2 * g + 1) + g * n * ∑ j, Real.posLog (v (c j))) * v (coordLevel β) := by
+      coeffTable β ≠ 0 ∧ ∀ s, v (y s) ≤ Real.exp (n * (2 * g + 1) + g * n * ∑ j, Real.posLog (v (c j))) * v (coeffTable β) := by
     intro v
     obtain ⟨b, hxb, hb⟩ := exists_maximal_nonzero_coord v.1 x X.o hxo
-    obtain ⟨ε, φ, hj, -, -, hBounded3⟩ := exists_local_chart_bound X hq v.1 c x b hxb hb (hΛ b hxb)
+    obtain ⟨ε, φ, hj, -, -, hBound110⟩ := exists_local_chart_bound X hq v.1 c x b hxb hb (hΛ b hxb)
       (M := Real.exp (∑ j, Real.posLog (v (c j))))
       (Real.one_le_exp (Finset.sum_nonneg fun _ _ => Real.posLog_nonneg))
-      (fun j => le_exp_sum_pos_log (fun j => v (c j)) (fun _ => apply_nonneg _ _) j) y hy0 coordLevel (hProdAux3 b hxb)
-    refine ⟨(b, ε, φ), hj, fun s => (hBounded3 s).1.trans ?_⟩
-    exact mul_le_mul_of_nonneg_right (weighted_power_le_exp r g n hLogEq _) (apply_nonneg _ _)
+      (fun j => le_exp_sum_pos_log (fun j => v (c j)) (fun _ => apply_nonneg _ _) j) y hy0 coeffTable (hYSum b hxb)
+    refine ⟨(b, ε, φ), hj, fun s => (hBound110 s).1.trans ?_⟩
+    exact mul_le_mul_of_nonneg_right (weighted_power_le_exp r g n hRLe27 _) (apply_nonneg _ _)
   have hB : ∀ w : FinitePlace F, ∃ β : Fin (r + 1) × (Fin (r + 1) → Bool) × (X.T → Fin (r + 1)),
-      coordLevel β ≠ 0 ∧ (∀ i, X.specializedChartTuple c x β.1 β.2.1 β.2.2 i ≠ 0) ∧
+      coeffTable β ≠ 0 ∧ (∀ i, X.specializedChartTuple c x β.1 β.2.1 β.2.2 i ≠ 0) ∧
       ((∃ i, w (X.specializedChartTuple c x β.1 β.2.1 β.2.2 i) ≠ 1) → w ∈ V ∨ ∃ j : X.U, w (c j) ≠ 1) ∧
-      ∀ s, w (y s) ≤ Real.exp (∑ j, Real.posLog (w (c j))) ^ (g * n) * w (coordLevel β) := by
+      ∀ s, w (y s) ≤ Real.exp (∑ j, Real.posLog (w (c j))) ^ (g * n) * w (coeffTable β) := by
     intro w
     have hna : IsNonarchimedean w.1 := fun p q => FinitePlace.add_le w p q
-    obtain ⟨b, hxb, hb, hMemV⟩ : ∃ b, x b ≠ 0 ∧ (∀ l, w (x l) ≤ w (x b)) ∧ (w ∉ V → X.Λ b = ∅) := by
+    obtain ⟨b, hxb, hb, hEmptyLam⟩ : ∃ b, x b ≠ 0 ∧ (∀ l, w (x l) ≤ w (x b)) ∧ (w ∉ V → X.Λ b = ∅) := by
       by_cases hw : w ∈ V
       · obtain ⟨b, hxb, hb⟩ := exists_maximal_nonzero_coord w.1 x X.o hxo
         exact ⟨b, hxb, hb, fun h => (h hw).elim⟩
-      · obtain ⟨o', ho', hoPrimeSpec, hmax⟩ := hV w hw
-        exact ⟨o', hoPrimeSpec, hmax, fun _ => ho'⟩
-    obtain ⟨ε, φ, hj, hNonzero, hunit, hBounded3⟩ := exists_local_chart_bound X hq w.1 c x b hxb hb (hΛ b hxb)
+      · obtain ⟨o', ho', hOMem, hmax⟩ := hV w hw
+        exact ⟨o', hOMem, hmax, fun _ => ho'⟩
+    obtain ⟨ε, φ, hj, hPrimary, hunit, hBound110⟩ := exists_local_chart_bound X hq w.1 c x b hxb hb (hΛ b hxb)
       (M := Real.exp (∑ j, Real.posLog (w (c j))))
       (Real.one_le_exp (Finset.sum_nonneg fun _ _ => Real.posLog_nonneg))
-      (fun j => le_exp_sum_pos_log (fun j => w (c j)) (fun _ => apply_nonneg _ _) j) y hy0 coordLevel (hProdAux3 b hxb)
-    refine ⟨(b, ε, φ), hj, fun i => ?_, fun ⟨i, hi⟩ => ?_, fun s => (hBounded3 s).2 hna⟩
+      (fun j => le_exp_sum_pos_log (fun j => w (c j)) (fun _ => apply_nonneg _ _) j) y hy0 coeffTable (hYSum b hxb)
+    refine ⟨(b, ε, φ), hj, fun i => ?_, fun ⟨i, hi⟩ => ?_, fun s => (hBound110 s).2 hna⟩
     · rcases i with j | t
       · exact hc j
-      · exact hNonzero (φ t)
+      · exact hPrimary (φ t)
     · by_cases hw : w ∈ V
       · exact Or.inl hw
       · right
         rcases i with j | t
         · exact ⟨j, hi⟩
-        · exact (hi (hunit hna (φ t) (by rw [hMemV hw]; exact Finset.notMem_empty _))).elim
+        · exact (hi (hunit hna (φ t) (by rw [hEmptyLam hw]; exact Finset.notMem_empty _))).elim
   choose a ha using hA
-  choose logChordalDist hbw using hB
+  choose bChoice hbw using hB
   have hE : (⋃ j, Function.support (fun w : FinitePlace F => Real.posLog (w (c j)))).Finite :=
     Set.finite_iUnion fun j => ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs _
   set S := hE.toFinset
@@ -384,41 +384,41 @@ theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
     intro w hw j
     by_contra h
     exact hw ((Set.Finite.mem_toFinset _).2 (Set.mem_iUnion.2 ⟨j, h⟩))
-  have hSum : ∀ w ∉ S, ∑ j, Real.posLog (w (c j)) = 0 := fun w hw =>
+  have hSumZero : ∀ w ∉ S, ∑ j, Real.posLog (w (c j)) = 0 := fun w hw =>
     Finset.sum_eq_zero fun j _ => hout w hw j
-  have hSupportFinite3 : (Function.mulSupport fun w : FinitePlace F =>
+  have hFiniteSupp : (Function.mulSupport fun w : FinitePlace F =>
       Real.exp (∑ j, Real.posLog (w (c j))) ^ (g * n)).Finite := by
     refine (Set.Finite.subset (s := (S : Set (FinitePlace F))) (Finset.finite_toSet S)) fun w hw => ?_
     by_contra h
     apply hw
-    simp only [hSum w h, Real.exp_zero, one_pow]
-  have hLogSumNonneg6 : ∀ (ψ : AbsoluteValue F ℝ), 0 ≤ ∑ j, Real.posLog (ψ (c j)) := fun _ =>
+    simp only [hSumZero w h, Real.exp_zero, one_pow]
+  have hSumNonneg : ∀ (ψ : AbsoluteValue F ℝ), 0 ≤ ∑ j, Real.posLog (ψ (c j)) := fun _ =>
     Finset.sum_nonneg fun _ _ => Real.posLog_nonneg
-  have hPIn := ArithmeticResults.LogCotangent2.LocalHeightEstimates.log_height_le_of_local_estimates y none hy0 coordLevel
-    (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a logChordalDist (fun v => (ha v).1) (fun w => (hbw w).1)
+  have hEstimate := ArithmeticResults.LogCotangent2.LocalHeightEstimates.log_height_le_of_local_estimates y none hy0 coeffTable
+    (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a bChoice (fun v => (ha v).1) (fun w => (hbw w).1)
     (fun w t => (hbw w).2.1 t)
     (fun v : InfinitePlace F => Real.exp (n * (2 * g + 1) + g * n * ∑ j, Real.posLog (v (c j))))
-    (fun v => Real.one_le_exp (add_nonneg (by positivity) (mul_nonneg (by positivity) (hLogSumNonneg6 v.1))))
+    (fun v => Real.one_le_exp (add_nonneg (by positivity) (mul_nonneg (by positivity) (hSumNonneg v.1))))
     (fun v i => (ha v).2 i)
     (fun w : FinitePlace F => Real.exp (∑ j, Real.posLog (w (c j))) ^ (g * n))
-    (fun w => one_le_pow₀ (Real.one_le_exp (hLogSumNonneg6 w.1))) hSupportFinite3 (fun w i => (hbw w).2.2.2 i)
-  beta_reduce at hPIn
-  simp only [Real.log_exp, Real.log_pow] at hPIn
+    (fun w => one_le_pow₀ (Real.one_le_exp (hSumNonneg w.1))) hFiniteSupp (fun w i => (hbw w).2.2.2 i)
+  beta_reduce at hEstimate
+  simp only [Real.log_exp, Real.log_pow] at hEstimate
   have hC := sum_bad_log_norms_le (fun j : X.U => c j) hc V
-    (fun w => ∃ t, w (X.specializedChartTuple c x (logChordalDist w).1 (logChordalDist w).2.1 (logChordalDist w).2.2 t) ≠ 1) (fun _ => Classical.propDecidable _)
+    (fun w => ∃ t, w (X.specializedChartTuple c x (bChoice w).1 (bChoice w).2.1 (bChoice w).2.2 t) ≠ 1) (fun _ => Classical.propDecidable _)
     (fun w hw => (hbw w).2.2.1 hw)
   have hd : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hSumEstimate2 : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((n : ℝ) * (2 * g + 1) + g * n * ∑ j, Real.posLog (v (c j))) =
+  have hInfSum : ∑ v : InfinitePlace F, (v.mult : ℝ) * ((n : ℝ) * (2 * g + 1) + g * n * ∑ j, Real.posLog (v (c j))) =
       (n : ℝ) * (2 * g + 1) * finrank ℚ F +
         g * n * ∑ v : InfinitePlace F, (v.mult : ℝ) * ∑ j, Real.posLog (v (c j)) := by
     rw [← hd, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
-  have hBSum : ∑ᶠ w : FinitePlace F, ((g * n : ℕ) : ℝ) * ∑ j, Real.posLog (w (c j)) =
+  have hFinSum : ∑ᶠ w : FinitePlace F, ((g * n : ℕ) : ℝ) * ∑ j, Real.posLog (w (c j)) =
       g * n * ∑ w ∈ S, ∑ j, Real.posLog (w (c j)) := by
     rw [finsum_eq_sum_of_support_subset (s := S) _ (fun w hw => by
       by_contra h
-      exact hw (by simp only [hSum w h, mul_zero])), ← Finset.mul_sum]
+      exact hw (by simp only [hSumZero w h, mul_zero])), ← Finset.mul_sum]
     push_cast
     ring
   have hX := sum_place_pos_logs_eq_sum_heights c S hout
@@ -427,9 +427,9 @@ theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun j _ _ => log_height_one_nonneg _
   have hng : (n : ℝ) ≤ g := by exact_mod_cast hnr.trans (by omega : r + 1 ≤ g)
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg _
-  have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+  have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
-  have hHNonneg : 0 ≤ ∑ j, logHeight₁ (c j) := Finset.sum_nonneg fun j _ => log_height_one_nonneg _
+  have hHeightNonneg : 0 ≤ ∑ j, logHeight₁ (c j) := Finset.sum_nonneg fun j _ => log_height_one_nonneg _
   have e1 : (n : ℝ) * (2 * g + 1) * finrank ℚ F ≤ (g + 3) ^ 3 * finrank ℚ F := by
     refine mul_le_mul_of_nonneg_right ?_ hFinrankNonneg
     have h1 : (n : ℝ) * (2 * g + 1) ≤ g * (2 * g + 1) := mul_le_mul_of_nonneg_right hng (by positivity)
@@ -438,15 +438,15 @@ theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
       (g + 3) ^ 2 * ∑ j, logHeight₁ (c j) := by
     have h1 : (g : ℝ) * n ≤ g * g := mul_le_mul_of_nonneg_left hng hg0
     have h2 : (g : ℝ) * n + 2 ≤ (g + 3) ^ 2 := by nlinarith
-    have h3 := mul_le_mul_of_nonneg_right h2 hHNonneg
+    have h3 := mul_le_mul_of_nonneg_right h2 hHeightNonneg
     linarith
-  have e3 : (g : ℝ) * n * ∑ v : InfinitePlace F, (v.mult : ℝ) * ∑ j, Real.posLog (v (c j)) +
+  have hTotal : (g : ℝ) * n * ∑ v : InfinitePlace F, (v.mult : ℝ) * ∑ j, Real.posLog (v (c j)) +
       g * n * ∑ w ∈ S, ∑ j, Real.posLog (w (c j)) = g * n * ∑ j, logHeight₁ (c j) := by
     rw [← hX]
     ring
-  rw [← hyHeight]
-  refine ⟨a, logChordalDist, fun v => (ha v).1, fun w => (hbw w).1, ?_⟩
-  rw [hSumEstimate2, hBSum] at hPIn
+  rw [← hHeightEq]
+  refine ⟨a, bChoice, fun v => (ha v).1, fun w => (hbw w).1, ?_⟩
+  rw [hInfSum, hFinSum] at hEstimate
   linarith
 
 end ArithmeticResults.LogCotangent2.LocalHeightBoundStatement.WeightedCopyFamily

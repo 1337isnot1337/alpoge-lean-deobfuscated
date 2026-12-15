@@ -87,7 +87,7 @@ theorem scaled_monic_relation_bound_holds : ScaledMonicRelationBound := by
   have hPa : P.eval₂ (aeval E.y).toRingHom a = 0 := by
     rw [hPEq, eval2_option_equiv_left_eq_aeval3]
     exact hHLocal
-  have hdeg : P.natDegree ≤ g := by
+  have hPDegLe : P.natDegree ≤ g := by
     rw [hPEq, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree H none).trans hErrorBound.1
   have hd : 1 ≤ P.natDegree := by
@@ -102,7 +102,7 @@ theorem scaled_monic_relation_bound_holds : ScaledMonicRelationBound := by
   refine ⟨P.leadingCoeff, P.integralNormalization, bounded_coeff_option_equiv_left4 hErrorBound _, hc0,
     Polynomial.monic_integralNormalization hP0, ⟨?_, fun k => ?_⟩, ?_⟩
   · rw [Polynomial.natDegree_integralNormalization]
-    exact hdeg.trans (Nat.le_mul_self g)
+    exact hPDegLe.trans (Nat.le_mul_self g)
   · rw [Polynomial.integralNormalization_coeff]
     split_ifs
     · exact bounded_one _

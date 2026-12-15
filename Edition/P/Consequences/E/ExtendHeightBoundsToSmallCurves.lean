@@ -49,12 +49,12 @@ private lemma finite_pairs_below_curve_height (J₀ : ℝ) : {p : ℤ × ℤ | s
 private lemma eventually_le_height_of_nontorsion (hL : CanonicalHeightConvergence) (hC : CanonicalNaiveHeightComparison)
     (hDataZ : CanonicalHeightZeroIffTorsion) {A B : ℤ} (hΔ : shortDiscriminantFactor A B ≠ 0) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ P : ShortCurvePoint A B, ¬ IsOfFinAddOrder P → ε ≤ canonicalHeight4 P := by
-  obtain ⟨C, hKeyIneq⟩ := hC
+  obtain ⟨C, hCBound⟩ := hC
   let S : Set (ShortCurvePoint A B) := {P | ¬ IsOfFinAddOrder P ∧ canonicalHeight4 P ≤ 1}
   have hS : S.Finite :=
     (Affine.finite_naiveHeight_le (shortWeierstrassCurve A B).toAffine (1 + C * shortCurveHeight A B)).subset
       fun P hP ↦ by
-        have := (abs_le.mp (hKeyIneq A B hΔ P)).1
+        have := (abs_le.mp (hCBound A B hΔ P)).1
         show P.naiveHeight ≤ 1 + C * shortCurveHeight A B
         linarith [hP.2]
   have hpos : ∀ P ∈ S, 0 < canonicalHeight4 P := fun P hP ↦
@@ -62,31 +62,31 @@ private lemma eventually_le_height_of_nontorsion (hL : CanonicalHeightConvergenc
   have h1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε ≤ 1 := nhdsWithin_le_nhds (eventually_le_nhds one_pos)
   have h2 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ P ∈ S, ε ≤ canonicalHeight4 P :=
     hS.eventually_all.2 fun P hP ↦ nhdsWithin_le_nhds (eventually_le_nhds (hpos P hP))
-  filter_upwards [h1, h2] with ε hLeOne hε2 P hP
+  filter_upwards [h1, h2] with ε hEpsPos7 hε2 P hP
   by_cases h : canonicalHeight4 P ≤ 1
   · exact hε2 P ⟨hP, h⟩
   · linarith [not_le.mp h]
 
 public theorem extend_large_curve_height_bound : ExtendLargeCurveBoundFromConvergence := by
-  intro hL hC hDataZ hPrimeBound8
-  obtain ⟨c₁, J₀, hc₁, hEstimate4⟩ := hPrimeBound8
+  intro hL hC hDataZ hExistsC
+  obtain ⟨c₁, J₀, hc₁, hJBound⟩ := hExistsC
   let I : Set (ℤ × ℤ) := {p | shortDiscriminantFactor p.1 p.2 ≠ 0 ∧ shortCurveHeight p.1 p.2 < J₀}
   have hI : I.Finite := (finite_pairs_below_curve_height J₀).subset fun p hp ↦ hp.2
-  have hRealization : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ p ∈ I, ∀ P : ShortCurvePoint p.1 p.2,
+  have hEventually : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ p ∈ I, ∀ P : ShortCurvePoint p.1 p.2,
       ¬ IsOfFinAddOrder P → ε ≤ canonicalHeight4 P :=
     hI.eventually_all.2 fun p hp ↦ eventually_le_height_of_nontorsion hL hC hDataZ hp.1
-  obtain ⟨m, hm, hmPos⟩ := (hRealization.and self_mem_nhdsWithin).exists
-  have hmPositive : 0 < m := hmPos
+  obtain ⟨m, hm, hmProp⟩ := (hEventually.and self_mem_nhdsWithin).exists
+  have hmPositive : 0 < m := hmProp
   have hK : 0 < max J₀ 1 := one_pos.trans_le (le_max_right _ _)
-  refine ⟨min c₁ (m / max J₀ 1), lt_min hc₁ (div_pos hmPositive hK), fun A B hΔ hReductionBound P hP ↦ ?_⟩
-  have hIndexJ := short_curve_height_nonneg A B
-  by_cases hPowLe : J₀ ≤ shortCurveHeight A B
-  · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) hIndexJ).trans (hEstimate4 A B hΔ hReductionBound hPowLe P hP)
-  · rw [not_le] at hPowLe
+  refine ⟨min c₁ (m / max J₀ 1), lt_min hc₁ (div_pos hmPositive hK), fun A B hΔ hHeight P hP ↦ ?_⟩
+  have hDecomp := short_curve_height_nonneg A B
+  by_cases hJLe16 : J₀ ≤ shortCurveHeight A B
+  · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) hDecomp).trans (hJBound A B hΔ hHeight hJLe16 P hP)
+  · rw [not_le] at hJLe16
     calc min c₁ (m / max J₀ 1) * shortCurveHeight A B ≤ m / max J₀ 1 * max J₀ 1 :=
-          mul_le_mul (min_le_right _ _) (hPowLe.le.trans (le_max_left _ _)) hIndexJ
+          mul_le_mul (min_le_right _ _) (hJLe16.le.trans (le_max_left _ _)) hDecomp
             (div_pos hmPositive hK).le
       _ = m := div_mul_cancel₀ _ hK.ne'
-      _ ≤ canonicalHeight4 P := hm (A, B) ⟨hΔ, hPowLe⟩ P hP
+      _ ≤ canonicalHeight4 P := hm (A, B) ⟨hΔ, hJLe16⟩ P hP
 
 end ArithmeticResults

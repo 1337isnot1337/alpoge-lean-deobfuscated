@@ -239,9 +239,9 @@ variable {W : Type} [AddCommGroup W] {β : W →ₗ[ℤ] W →ₗ[ℤ] ℤ}
 structure PartialSymplecticBasis (β : W →ₗ[ℤ] W →ₗ[ℤ] ℤ) {κ : Type} [Fintype κ] [DecidableEq κ]
     (e f : κ → W) (d : κ → ℕ) : Prop where
   pos : ∀ i, d i ≠ 0
-  hIdem4 : ∀ i j, β (e i) (e j) = 0
-  thetaPowerProducts : ∀ i j, β (f i) (f j) = 0
-  hEq6 : ∀ i j, β (e i) (f j) = if i = j then (d i : ℤ) else 0
+  hEOrth2 : ∀ i j, β (e i) (e j) = 0
+  hFOrth : ∀ i j, β (f i) (f j) = 0
+  hCross2 : ∀ i j, β (e i) (f j) = if i = j then (d i : ℤ) else 0
   dec : ∀ w, ∃ (a b : κ → ℤ) (u : W), w = ∑ i, a i • e i + ∑ i, b i • f i + u ∧
     ∀ j, β u (e j) = 0 ∧ β u (f j) = 0
 
@@ -249,13 +249,13 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {e f : κ → W} {d : κ → 
 
 theorem PartialSymplecticBasis.exists_extension_of_nonzero_orthogonal (alt : ∀ u v, β u v = -β v u) (nd : ∀ u,
     (∀ v, β u v = 0) → u = 0)
-    (G : PartialSymplecticBasis β e f d) {w : W} (w0 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧
+    (G : PartialSymplecticBasis β e f d) {w : W} (hWNeZero9 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧
       β w (f j) = 0) :
     ∃ (e' f' : Option κ → W) (d' : Option κ → ℕ), PartialSymplecticBasis β e' f' d' := by
   classical
   let C : W → Prop := fun u => ∀ j, β u (e j) = 0 ∧ β u (f j) = 0
   have ex : ∃ n : ℕ, n ≠ 0 ∧ ∃ x y, C x ∧ C y ∧ β x y = n := by
-    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) w0)
+    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) hWNeZero9)
     obtain ⟨a, b, u, rfl, hu⟩ := G.dec y
     replace hy : β w u ≠ 0 := by simpa [hw] using hy
     refine ⟨(β w u).natAbs, by simpa using hy, ?_⟩
@@ -275,9 +275,9 @@ theorem PartialSymplecticBasis.exists_extension_of_nonzero_orthogonal (alt : ∀
   refine ⟨(·.elim x e), (·.elim y f), (·.elim n d), ?_, ?_, ?_, ?_, fun w => ?_⟩
   · rintro (_ | i)
     exacts [n0, G.pos i]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, hPairZero hx, G.hIdem4]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, hPairZero hy, G.thetaPowerProducts]
-  · rintro (_ | i) (_ | j) <;> simp [hPairing12, hx _, hPairZero hy, G.hEq6]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, hPairZero hx, G.hEOrth2]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, hPairZero hy, G.hFOrth]
+  · rintro (_ | i) (_ | j) <;> simp [hPairing12, hx _, hPairZero hy, G.hCross2]
   · obtain ⟨a, b, u, rfl, hu⟩ := G.dec w
     have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hPairing12, Int.emod_def, mul_comm]
     have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hPairing12, Int.emod_def, mul_comm]
@@ -298,8 +298,8 @@ theorem PartialSymplecticBasis.linear_independent_sum_elim (hSkew : ∀ u v,
   intro a ha i
   rw [Fintype.sum_sum_type] at ha
   rcases i with i | i
-  · simpa [LinearMap.sum_apply, G.thetaPowerProducts, G.hEq6, G.pos] using congrArg (fun v => β v (f i)) ha
-  · simpa [G.hIdem4, G.hEq6, G.pos] using congrArg (β (e i)) ha
+  · simpa [LinearMap.sum_apply, G.hFOrth, G.hCross2, G.pos] using congrArg (fun v => β v (f i)) ha
+  · simpa [G.hEOrth2, G.hCross2, G.pos] using congrArg (β (e i)) ha
 
 theorem exists_integral_symplectic_basis [Module.Finite ℤ W] [Module.Free ℤ W] (alt : ∀ u v,
     β u v = -β v u)
@@ -319,8 +319,8 @@ theorem exists_integral_symplectic_basis [Module.Finite ℤ W] [Module.Free ℤ 
             fun w => ⟨0, 0, w, by simp, fun i => i.elim⟩⟩, Nat.zero_le _⟩
       | succ n ih =>
         obtain ⟨κ, _, _, e, f, s, G, hn⟩ := ih
-        obtain ⟨w, hw, w0⟩ := h κ _ _ e f s G
-        obtain ⟨e', f', s', G'⟩ := G.exists_extension_of_nonzero_orthogonal alt nd w0 hw
+        obtain ⟨w, hw, hWNeZero9⟩ := h κ _ _ e f s G
+        obtain ⟨e', f', s', G'⟩ := G.exists_extension_of_nonzero_orthogonal alt nd hWNeZero9 hw
         exact ⟨_, inferInstance, inferInstance, e', f', s', G', by simpa using hn⟩
     obtain ⟨κ, _, _, e, f, s, G, hn⟩ := key (Module.finrank ℤ W + 1)
     have := (G.linear_independent_sum_elim alt).fintype_card_le_finrank
@@ -338,8 +338,8 @@ theorem exists_integral_symplectic_basis [Module.Finite ℤ W] [Module.Free ℤ 
     rw [Fintype.card_sum] at this
     omega
   let ε := (Fintype.equivFinOfCardEq hk).symm
-  refine ⟨e ∘ ε, f ∘ ε, d ∘ ε, fun i => G.pos _, fun i j => G.hIdem4 _ _, fun i j => G.thetaPowerProducts _ _,
-    fun i j => by simp [G.hEq6], fun w => ?_⟩
+  refine ⟨e ∘ ε, f ∘ ε, d ∘ ε, fun i => G.pos _, fun i j => G.hEOrth2 _ _, fun i j => G.hFOrth _ _,
+    fun i j => by simp [G.hCross2], fun w => ?_⟩
   obtain ⟨a, b, rfl⟩ := sp w
   exact ⟨a ∘ ε, b ∘ ε, by rw [← ε.sum_comp, ← ε.sum_comp]; rfl⟩
 
@@ -377,7 +377,7 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
     (fun _ _ _ => Int.cast_injective (α := ℝ) (by simp [← hB]))
     (fun _ _ _ => Int.cast_injective (α := ℝ) (by simp [← hB, -zsmul_eq_mul]; simp))
   replace hB : ∀ x y : L, E x y = β x y := hB
-  obtain ⟨e, f, d, d0, hIdem4, thetaPowerProducts, hEq6, sp⟩ := exists_integral_symplectic_basis (g := g) (β := β)
+  obtain ⟨e, f, d, d0, hEOrth2, hFOrth, hCross2, sp⟩ := exists_integral_symplectic_basis (g := g) (β := β)
     (fun u v => Int.cast_injective (α := ℝ) (by rw [Int.cast_neg, ← hB, ← hB, alt])) (fun u hu => by
       have h1 : E u = 0 := LinearMap.ext_on k.2 fun y hy => by
         simpa [hu] using hB u ⟨y, hy⟩
@@ -391,10 +391,10 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
   have d1 : ∀ i, (d i : ℝ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (d0 i)
   let x : Fin g → Fin g → ℂ := fun i => e i
   let y : Fin g → Fin g → ℂ := fun i => (d i : ℝ)⁻¹ • (f i).1
-  have hXIsotropic : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hIdem4]
-  have hYIsotropic : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, thetaPowerProducts]
+  have hXIsotropic : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hEOrth2]
+  have hYIsotropic : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, hFOrth]
   have hPairing12 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
-    simp only [x, y, map_smul, hB, hEq6]
+    simp only [x, y, map_smul, hB, hCross2]
     split_ifs with c <;> simp [c, d1]
   have yx : ∀ i j, E (y i) (x j) = if j = i then -1 else 0 := fun i j => by
     rw [alt, hPairing12]; split_ifs <;> simp
@@ -452,13 +452,13 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
     obtain ⟨l, hl, k⟩ := u p hp _ (e i).2 fun l hl => by
       obtain ⟨s, t, hWitness⟩ := sp ⟨l, hl⟩
       refine ⟨q * t i, (hB (e i) ⟨l, hl⟩).trans ?_⟩
-      simp [hWitness, hIdem4, hEq6, hq]
+      simp [hWitness, hEOrth2, hCross2, hq]
       ring
     obtain ⟨s, t, hWitness⟩ := sp ⟨l, hl⟩
-    have := hEq6 i i
+    have := hCross2 i i
     rw [show e i = p • ⟨l, hl⟩ from Subtype.ext k, hWitness] at this
     replace this : (p * s i - 1 : ℤ) * d i = 0 := by
-      simp [LinearMap.sum_apply, thetaPowerProducts, hEq6] at this
+      simp [LinearMap.sum_apply, hFOrth, hCross2] at this
       linear_combination this
     exact hp.not_dvd_one (Int.natCast_dvd_natCast.1 ⟨s i, (sub_eq_zero.1 ((mul_eq_zero.1
       this).resolve_right (Nat.cast_ne_zero.2 (d0 i)))).symm⟩)

@@ -15,8 +15,8 @@ theorem tilted_depth_two_sqrt_bound : tiltedDepthTwoSqrtBound := by
   obtain ⟨h2, hineq⟩ := hk
   have hκ : 0 < κ := by linarith
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  have hPowBound8 : κ ^ (2 * 2) = κ ^ 4 := by norm_num
-  rw [hPowBound8] at hineq
+  have hPowFour : κ ^ (2 * 2) = κ ^ 4 := by norm_num
+  rw [hPowFour] at hineq
   have h1 : 4 * κ ^ 2 ≤ (4 * (κ - 1)) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr h2) (by linarith : (0 : ℝ) ≤ 3 * κ - 2)]
   have hA : (d : ℝ) * (4 * κ ^ 2) ≤ κ ^ 4 :=

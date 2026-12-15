@@ -34,11 +34,11 @@ theorem progression_valuation_le_factorial_log {n d p : ℕ} (k : ℕ) (hn : 0 <
   set L := Nat.log p (progressionLastTerm n d k)
   rw [progression_valuation_eq_sum_counts hn hp (Nat.lt_pow_succ_log_self hp.one_lt _),
     Nat.factorization_factorial hp (show Nat.log p k < L + 1 + Nat.log p k by omega)]
-  have hCount : ∀ j ∈ Finset.Ico 1 (L + 1),
+  have hCountLe : ∀ j ∈ Finset.Ico 1 (L + 1),
       ((Finset.range k).filter (fun i => p ^ j ∣ n + i * d)).card ≤ k / p ^ j + 1 := fun j _ =>
     progression_dvd_count_le_div_add_one n k (pow_pos hp.pos j)
       (Nat.Coprime.pow_left j (hp.coprime_iff_not_dvd.mpr hpd))
-  calc _ ≤ ∑ j ∈ Finset.Ico 1 (L + 1), (k / p ^ j + 1) := Finset.sum_le_sum hCount
+  calc _ ≤ ∑ j ∈ Finset.Ico 1 (L + 1), (k / p ^ j + 1) := Finset.sum_le_sum hCountLe
     _ = ∑ j ∈ Finset.Ico 1 (L + 1), k / p ^ j + L := by simp [Finset.sum_add_distrib]
     _ ≤ _ := Nat.add_le_add_right
         (Finset.sum_le_sum_of_subset (Finset.Ico_subset_Ico_right (by omega))) L

@@ -65,15 +65,15 @@ theorem exists_conjugate : ConjugateExists := by
     rw [hA, hB, ← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel, Matrix.GeneralLinearGroup.coe_one]
   refine ⟨⟨transformForms A B f.form, transformForms_isHomogeneous A B f.homogeneous, fun y hy => ?_⟩, fun x => ?_⟩
   · set φ := algebraMap F (AlgebraicClosure F)
-    have hWitness : (A.map φ).mulVec (fun j => aeval ((B.map φ).mulVec y) (f.form j)) = 0 := by
+    have hMulVecAevalZero : (A.map φ).mulVec (fun j => aeval ((B.map φ).mulVec y) (f.form j)) = 0 := by
       rw [← aeval_transformForms]
       exact funext hy
     have hz : (fun j => aeval ((B.map φ).mulVec y) (f.form j)) = 0 := by
-      have := congrArg (B.map φ).mulVec hWitness
+      have := congrArg (B.map φ).mulVec hMulVecAevalZero
       rwa [Matrix.mulVec_mulVec, ← Matrix.map_mul, hBA, Matrix.map_one _ φ.map_zero φ.map_one,
         Matrix.one_mulVec, Matrix.mulVec_zero] at this
-    have hBAuxiliary := f.coprime _ (fun j => congrFun hz j)
-    have := congrArg (A.map φ).mulVec hBAuxiliary
+    have hCoprime := f.coprime _ (fun j => congrFun hz j)
+    have := congrArg (A.map φ).mulVec hCoprime
     rwa [Matrix.mulVec_mulVec, ← Matrix.map_mul, hAB, Matrix.map_one _ φ.map_zero φ.map_one,
       Matrix.one_mulVec, Matrix.mulVec_zero] at this
   · have h := aeval_transformForms (R := F) A B f.form (A.mulVec x)

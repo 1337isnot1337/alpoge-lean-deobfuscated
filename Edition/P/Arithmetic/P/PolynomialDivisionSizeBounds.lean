@@ -58,11 +58,11 @@ private theorem x_pow_succ_div_mod_by_monic {q : R[X]} (hq : q.Monic) (hd : 1 �
     X ^ (j + 1) /ₘ q = C ((X ^ j %ₘ q).coeff (q.natDegree - 1)) + X * (X ^ j /ₘ q) ∧
       X ^ (j + 1) %ₘ q = X * (X ^ j %ₘ q) - C ((X ^ j %ₘ q).coeff (q.natDegree - 1)) * q := by
   have := nontrivial_of_positive_nat_degree hd
-  have hrNeTop : X ^ j %ₘ q + q * (X ^ j /ₘ q) = X ^ j := modByMonic_add_div _ q
-  have hqBound : q.degree = (q.natDegree : WithBot ℕ) := degree_eq_natDegree hq.ne_zero
+  have hModAddDiv : X ^ j %ₘ q + q * (X ^ j /ₘ q) = X ^ j := modByMonic_add_div _ q
+  have hDegEq24 : q.degree = (q.natDegree : WithBot ℕ) := degree_eq_natDegree hq.ne_zero
   have hrd : (X ^ j %ₘ q).degree < q.degree := degree_modByMonic_lt _ hq
-  refine div_modByMonic_unique _ _ hq ⟨by linear_combination X * hrNeTop, ?_⟩
-  rw [hqBound, degree_lt_iff_coeff_zero]
+  refine div_modByMonic_unique _ _ hq ⟨by linear_combination X * hModAddDiv, ?_⟩
+  rw [hDegEq24, degree_lt_iff_coeff_zero]
   intro m hm
   obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
   rw [coeff_sub, coeff_X_mul, coeff_C_mul]
@@ -70,7 +70,7 @@ private theorem x_pow_succ_div_mod_by_monic {q : R[X]} (hq : q.Monic) (hd : 1 �
   · have hm' : m = q.natDegree - 1 := by omega
     have h1 : m + 1 = q.natDegree := by omega
     rw [h1, hq.coeff_natDegree, hm', mul_one, sub_self]
-  · rw [coeff_eq_zero_of_degree_lt (hrd.trans_le (by rw [hqBound]; exact_mod_cast h)),
+  · rw [coeff_eq_zero_of_degree_lt (hrd.trans_le (by rw [hDegEq24]; exact_mod_cast h)),
       coeff_eq_zero_of_natDegree_lt (by omega : q.natDegree < m + 1), mul_zero, sub_zero]
 
 private theorem x_pow_div_mod_coeff_size_bound {q : R[X]} (hq : q.Monic) (hd : 1 ≤ q.natDegree) {e : ℕ}
@@ -80,19 +80,19 @@ private theorem x_pow_div_mod_coeff_size_bound {q : R[X]} (hq : q.Monic) (hd : 1
   have := nontrivial_of_positive_nat_degree hd
   induction j generalizing k with
   | zero =>
-    have hqBound : q.degree = (q.natDegree : WithBot ℕ) := degree_eq_natDegree hq.ne_zero
+    have hDegEq24 : q.degree = (q.natDegree : WithBot ℕ) := degree_eq_natDegree hq.ne_zero
     have h1 : (1 : R[X]).degree < q.degree := by
-      rw [degree_one, hqBound]
+      rw [degree_one, hDegEq24]
       exact_mod_cast (by omega : 0 < q.natDegree)
-    obtain ⟨hDivEq2, hCongr3⟩ := div_modByMonic_unique (f := (1 : R[X])) 0 1 hq ⟨by ring, h1⟩
-    rw [pow_zero, hDivEq2, hCongr3, coeff_one, coeff_zero]
+    obtain ⟨hBetween, hStep73⟩ := div_modByMonic_unique (f := (1 : R[X])) 0 1 hq ⟨by ring, h1⟩
+    rw [pow_zero, hBetween, hStep73, coeff_one, coeff_zero]
     split_ifs <;> simp
   | succ j ih =>
-    obtain ⟨hDivEq2, hCongr3⟩ := x_pow_succ_div_mod_by_monic hq hd j
+    obtain ⟨hBetween, hStep73⟩ := x_pow_succ_div_mod_by_monic hq hd j
     have hA : 2 ^ (j + 1) * (e + 1) = 2 * (2 ^ j * (e + 1)) := by ring
     have hpos : e + 1 ≤ 2 ^ j * (e + 1) := Nat.le_mul_of_pos_left _ (Nat.two_pow_pos j)
     have hc := (ih (q.natDegree - 1)).1
-    rw [hDivEq2, hCongr3, hA]
+    rw [hBetween, hStep73, hA]
     constructor
     · rw [coeff_sub, coeff_C_mul]
       have h1 := ν.size_sub_le ((X * (X ^ j %ₘ q)).coeff k) ((X ^ j %ₘ q).coeff (q.natDegree - 1) * q.coeff k)
@@ -159,10 +159,10 @@ private theorem div_mod_coeff_size_le_iterate (hm : q.Monic) (hd : 1 ≤ q.natDe
   have h4 : 2 ^ p.natDegree * (G^[i + 1] b + 1) ≤ G^[i + 3] b := hG.val_prod_le_add (hG.up h2 (by omega)) h3
   have h5 : G^[i + 1] b + 2 ^ p.natDegree * (G^[i + 1] b + 1) ≤ G^[i + 4] b :=
     hG.val_add_le (hG.up (le_refl (G^[i + 1] b)) (by omega)) h4
-  have h6 : G^[i + 1] b + 2 ^ p.natDegree * (G^[i + 1] b + 1) + 1 ≤ G^[i + 5] b :=
+  have hIterLe21 : G^[i + 1] b + 2 ^ p.natDegree * (G^[i + 1] b + 1) + 1 ≤ G^[i + 5] b :=
     hG.val_add_le h5 (hG.up h1 (by omega))
   have h7 : p.natDegree + 1 ≤ G^[i + 5] b := hG.val_add_le (hG.up hN (by omega)) (hG.up h1 (by omega))
-  have hB := hG.val_prod_le_add h7 h6
+  have hB := hG.val_prod_le_add h7 hIterLe21
   have hc := div_mod_coeff_size_bound ν hm hd (fun k => ν.size_coeff_le_iterate hG hp k) (fun k => ν.size_coeff_le_iterate hG hq k) k
   exact ⟨hc.1.trans hB, hc.2.trans hB⟩
 
@@ -191,34 +191,29 @@ theorem div_by_monic_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : 
   · rw [divByMonic_eq_of_not_monic p hm]
     exact ν.doubleCoverPoly.size_zero_le_iterate hG
 
-theorem univariate_division_value_size_le (hn : n ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hp :
-    ν.doubleCoverPoly.size p ≤ G^[i] b) :
+theorem univariate_division_value_size_le (hn : n ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) :
     ν.size (polynomialTrace n q p) ≤ G^[i + 13] b := by
   unfold polynomialTrace
   refine hG.up (ν.val_sum_le_log_card hG (i := i + 12) ?_ fun j hj => ?_) (by omega)
   · rw [Finset.card_range]
     exact hG.up hn (by omega)
   · have hj' : j ≤ G^[i + 1] b := hG.up ((Finset.mem_range.mp hj).le.trans hn) (by omega)
-    have hX : ν.doubleCoverPoly.size ((X : R[X]) ^ j) ≤ G^[i + 2] b := ν.doubleCoverPoly.twice_pow_le hG
-        (ν.polySize_X_le_iterate hG (i := i)) hj'
+    have hX : ν.doubleCoverPoly.size ((X : R[X]) ^ j) ≤ G^[i + 2] b := ν.doubleCoverPoly.twice_pow_le hG (ν.polySize_X_le_iterate hG (i := i)) hj'
     have hpX : ν.doubleCoverPoly.size (p * X ^ j) ≤ G^[i + 3] b := ν.doubleCoverPoly.val_prod_le_add hG (hG.up hp (by omega)) hX
-    have hCongr3 := ν.mod_by_monic_size_le hG hpX (hG.up hq (by omega))
-    exact hG.up (ν.size_coeff_le_iterate hG hCongr3 j) (by omega)
+    have hStep73 := ν.mod_by_monic_size_le hG hpX (hG.up hq (by omega))
+    exact hG.up (ν.size_coeff_le_iterate hG hStep73 j) (by omega)
 
-theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE :
-    ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
+theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
     (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b) :
     ν.doubleCoverPoly.size (iteratedPolynomialTrace n m E q P) ≤ G^[i + 26] b := by
   unfold iteratedPolynomialTrace
-  have h1 : ν.doubleCoverPoly.size (polynomialTrace n E P) ≤ G^[i + 13] b :=
-      ν.doubleCoverPoly.univariate_division_value_size_le hG hn hE hP
+  have h1 : ν.doubleCoverPoly.size (polynomialTrace n E P) ≤ G^[i + 13] b := ν.doubleCoverPoly.univariate_division_value_size_le hG hn hE hP
   have h2 := ν.bivariateSize_map_C_le hG h1
   have h3 : ν.importedPlaneHeightTheorem.size (q.map C) ≤ G^[i + 1] b := ν.bivariateSize_map_C_le hG (hG.up hq (by omega))
-  have h4 : ν.importedPlaneHeightTheorem.size (C (X : R[X])) ≤ G^[i + 1] b :=
-      ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
+  have h4 : ν.importedPlaneHeightTheorem.size (C (X : R[X])) ≤ G^[i + 1] b := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
   have h5 := ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG h3 h4
-  have h6 := ν.doubleCoverPoly.univariate_division_value_size_le hG (hG.up hm (by omega : i ≤ i + 13)) (hG.up h5 (by omega)) h2
-  exact hG.up h6 (by omega)
+  have hIterLe21 := ν.doubleCoverPoly.univariate_division_value_size_le hG (hG.up hm (by omega : i ≤ i + 13)) (hG.up h5 (by omega)) h2
+  exact hG.up hIterLe21 (by omega)
 
 end RingSize2
 

@@ -15,16 +15,16 @@ namespace ArithmeticResults
 
 theorem exists_common_denominator_multipliers {L₁ L₂ : PeriodPair} {ω : ℂ}
     (hω : ∀ γ ∈ multiplierSubgroup L₁ L₁, ∃ a b : ℤ, γ = a + b * ω) {β₀ : ℂ}
-    (hβ₀ : β₀ ∈ multiplierSubgroup L₁ L₂) (hBetaZeroNe : β₀ ≠ 0) :
+    (hβ₀ : β₀ ∈ multiplierSubgroup L₁ L₂) (hBetaNe20 : β₀ ≠ 0) :
     ∃ N : ℕ, 0 < N ∧ ∀ β ∈ multiplierSubgroup L₁ L₂, ∃ a b : ℤ, (N : ℂ) * β = (a + b * ω) * β₀ := by
-  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBetaZeroNe
-  obtain ⟨N, hN, hNLe⟩ := exists_pos_mul_mem_of_lattice_le (L := L₁) (L' := L') fun z hz ↦
+  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBetaNe20
+  obtain ⟨N, hN, hNMem⟩ := exists_pos_mul_mem_of_lattice_le (L := L₁) (L' := L') fun z hz ↦
     (hL' z).mpr (hβ₀ z hz)
   refine ⟨N, hN, fun β hβ ↦ ?_⟩
   obtain ⟨a, b, hab⟩ := hω (N * β / β₀) fun z hz ↦ by
     have hmem : β * z / β₀ ∈ L'.lattice := (hL' _).mpr (by
-      rw [mul_div_cancel₀ _ hBetaZeroNe]; exact hβ z hz)
-    have := hNLe _ hmem
+      rw [mul_div_cancel₀ _ hBetaNe20]; exact hβ z hz)
+    have := hNMem _ hmem
     rwa [show (N : ℂ) * β / β₀ * z = N * (β * z / β₀) by ring]
   refine ⟨a, b, ?_⟩
   rw [← hab]

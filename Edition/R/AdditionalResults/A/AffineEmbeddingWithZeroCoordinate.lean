@@ -112,14 +112,14 @@ private theorem ker_support_ne_univ_of_zero_coord {k : Type u} [Field k] (Y : Sc
       (AffineSpace.SpecIso m (CommRingCat.of k)).inv) ≫
       (AffineSpace.SpecIso m (CommRingCat.of k)).hom = _
     rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hMemS0 : ∀ w : PrimeSpectrum ↥Γ(Y, ⊤),
+  have hXMem : ∀ w : PrimeSpectrum ↥Γ(Y, ⊤),
       (MvPolynomial.X x₀ : MvPolynomial m k) ∈
         ((Spec.map (CommRingCat.ofHom g.toRingHom)).base w).asIdeal := by
     intro w
     show g (MvPolynomial.X x₀) ∈ w.asIdeal
     rw [hx₀]
     exact Ideal.zero_mem _
-  obtain ⟨v, hWitness, hContOnV, hSurj8⟩ :
+  obtain ⟨v, hvSpec, hvProp, hSurj8⟩ :
       ∃ v : ↥(affineSpaceOverField k m) → PrimeSpectrum (MvPolynomial m k),
         (∀ y : ↥Y, v ((affineMapOfPresentation Y g).base y)
             = (Spec.map (CommRingCat.ofHom g.toRingHom)).base (Y.isoSpec.hom.base y)) ∧
@@ -133,8 +133,8 @@ private theorem ker_support_ne_univ_of_zero_coord {k : Type u} [Field k] (Y : Sc
   have hrange : ∀ y : ↥Y,
       (MvPolynomial.X x₀ : MvPolynomial m k) ∈ (v ((affineMapOfPresentation Y g).base y)).asIdeal := by
     intro y
-    rw [hWitness y]
-    exact hMemS0 _
+    rw [hvSpec y]
+    exact hXMem _
   have hsub : Set.range (affineMapOfPresentation Y g).base ⊆
       v ⁻¹' PrimeSpectrum.zeroLocus {(MvPolynomial.X x₀ : MvPolynomial m k)} := by
     rintro _ ⟨y, rfl⟩
@@ -148,15 +148,15 @@ private theorem ker_support_ne_univ_of_zero_coord {k : Type u} [Field k] (Y : Sc
   have huniv : (Set.univ : Set ↥(affineSpaceOverField k m)) ⊆
       v ⁻¹' PrimeSpectrum.zeroLocus {(MvPolynomial.X x₀ : MvPolynomial m k)} := by
     rw [← hcon, hsupp]
-    exact closure_minimal hsub ((PrimeSpectrum.isClosed_zeroLocus _).preimage hContOnV)
+    exact closure_minimal hsub ((PrimeSpectrum.isClosed_zeroLocus _).preimage hvProp)
   obtain ⟨ξ, hξ⟩ := hSurj8 ⟨⊥, Ideal.isPrime_bot⟩
   have hmem : ξ ∈ v ⁻¹' PrimeSpectrum.zeroLocus {(MvPolynomial.X x₀ : MvPolynomial m k)} :=
     huniv (Set.mem_univ ξ)
   rw [Set.mem_preimage, hξ, PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff] at hmem
-  have h6 : (MvPolynomial.X x₀ : MvPolynomial m k) = 0 := Ideal.mem_bot.mp hmem
+  have hXZero : (MvPolynomial.X x₀ : MvPolynomial m k) = 0 := Ideal.mem_bot.mp hmem
   have h7 : (1 : k) = 0 := by
-    have hAuxBound := congrArg (fun p : MvPolynomial m k => p.coeff (Finsupp.single x₀ 1)) h6
-    simp at hAuxBound
+    have hCoeffEq := congrArg (fun p : MvPolynomial m k => p.coeff (Finsupp.single x₀ 1)) hXZero
+    simp at hCoeffEq
   exact one_ne_zero h7
 
 theorem affine_embedding_avoiding_components : AffineEmbeddingAvoidingComponents.{u} := by
@@ -176,18 +176,18 @@ theorem affine_embedding_avoiding_components : AffineEmbeddingAvoidingComponents
       = (((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ p.appTop).hom) := rfl
   have hFinTypeY : Algebra.FiniteType k ↥Γ(Y, ⊤) := hφ
   obtain ⟨n, f, hfsurj⟩ := (Algebra.FiniteType.iff_quotient_mvPolynomial'').mp hFinTypeY
-  obtain ⟨hci, hOver⟩ := closed_embedding_of_surjection Y p halg (extendByZeroCoordinate f) (surjective_extend_by_zero f hfsurj)
+  obtain ⟨hci, hRes⟩ := closed_embedding_of_surjection Y p halg (extendByZeroCoordinate f) (surjective_extend_by_zero f hfsurj)
   have := hci
-  refine ⟨n + 1, affineMapOfPresentation Y (extendByZeroCoordinate f), hci, ?_, hOver⟩
-  have hNonzero := ker_support_ne_univ_of_zero_coord Y (extendByZeroCoordinate f) (ULift.up (Fin.last n)) (extend_by_zero_last_variable f)
+  refine ⟨n + 1, affineMapOfPresentation Y (extendByZeroCoordinate f), hci, ?_, hRes⟩
+  have hApplied := ker_support_ne_univ_of_zero_coord Y (extendByZeroCoordinate f) (ULift.up (Fin.last n)) (extend_by_zero_last_variable f)
   have hirr := irreducible_affine_space_univ k (ULift.{u} (Fin (n + 1)))
   have key : ∀ T ∈ irreducibleComponents ↥(affineSpaceOverField k (ULift.{u} (Fin (n + 1)))),
       ¬ T ⊆ ((affineMapOfPresentation Y (extendByZeroCoordinate f)).ker.support :
         Set ↥(affineSpaceOverField k (ULift.{u} (Fin (n + 1))))) := by
-    intro T hT hSubset27
-    refine hNonzero (Set.eq_univ_of_univ_subset ?_)
+    intro T hT hTSub
+    refine hApplied (Set.eq_univ_of_univ_subset ?_)
     rw [← component_eq_univ_of_irreducible hirr hT]
-    exact hSubset27
+    exact hTSub
   exact key
 
 end SchemeGeometry

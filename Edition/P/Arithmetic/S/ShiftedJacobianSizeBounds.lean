@@ -39,7 +39,7 @@ private theorem alg_of_size_zero {τ K : Type} [CommRing K] (y : τ → K) {g : 
 private theorem alg_of_size_one {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g) :
     AlgOfSize2 g y (1 : K) := by
   classical
-  have hNonzero : (Finsupp.single none 1 : Option τ →₀ ℕ) ≠ 0 := Finsupp.single_ne_zero.mpr one_ne_zero
+  have hSingleNeZero : (Finsupp.single none 1 : Option τ →₀ ℕ) ≠ 0 := Finsupp.single_ne_zero.mpr one_ne_zero
   have hs : (X none - 1 : MvPolynomial (Option τ) ℤ).support ⊆ {Finsupp.single none 1, 0} := by
     refine (support_sub _ _ _).trans ?_
     rw [support_X, support_one]
@@ -48,7 +48,7 @@ private theorem alg_of_size_one {τ K : Type} [CommRing K] (y : τ → K) {g : �
     simp only [Finset.mem_insert, Finset.mem_singleton]
     exact ha
   have hc1 : (X none - 1 : MvPolynomial (Option τ) ℤ).coeff (Finsupp.single none 1) = 1 := by
-    rw [coeff_sub, coeff_X_same, coeff_one, ite_eq_right hNonzero.symm, sub_zero]
+    rw [coeff_sub, coeff_X_same, coeff_one, ite_eq_right hSingleNeZero.symm, sub_zero]
   have hc0 : (X none - 1 : MvPolynomial (Option τ) ℤ).coeff 0 = -1 := by
     rw [coeff_sub, coeff_zero_X, coeff_one, ite_eq_left rfl, zero_sub]
   refine ⟨X none - 1, fun h => by simp [h] at hc1, ⟨?_, ?_⟩, by simp⟩
@@ -56,7 +56,7 @@ private theorem alg_of_size_one {τ K : Type} [CommRing K] (y : τ → K) {g : �
     rw [totalDegree_X, totalDegree_one]
     omega
   · rw [Finset.sum_subset hs fun a _ ha => by rw [notMem_support_iff.mp ha]; rfl,
-      Finset.sum_pair hNonzero, hc1, hc0]
+      Finset.sum_pair hSingleNeZero, hc1, hc0]
     calc (1 : ℤ).natAbs + (-1 : ℤ).natAbs = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ g := Nat.pow_le_pow_right two_pos hg
 
@@ -76,14 +76,14 @@ theorem algOfSize_shift_bounds {G G' : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fi
         AlgOfSize2 (G' g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation (t ∘ I)) ∧
         AlgOfSize2 (G' g) (P.x ∘ T) (P.logJacobian2 (shift t I S)) := by
   classical
-  have hGood := hG.1
+  have hGMono := hG.1
   have hn : P.n ≤ g := LogJacobianWitnessAssembly.dimension_le_of_pair_bounded hP
   have hg : 1 ≤ g := by obtain ⟨j, -⟩ := P.proper; have := j.pos; have := hP.1; omega
   have hlift : ∀ {i x}, x ≤ G^[i] g → i ≤ 99 → x ≤ G' g := fun hx hi => hG.le hx hi
-  have hInd2 : ∀ i, g ≤ G^[i] g := fun i => hGood.le_growth_iterate i g
+  have hIterGe : ∀ i, g ≤ G^[i] g := fun i => hGMono.le_growth_iterate i g
   set E := independentParameterFieldOfPair P T hP.2.1
   have hcard : Fintype.card E.τ = P.n := Fintype.card_fin _
-  have hFrameCond : ∀ l, E.StructuralData g fun i => P.shiftDerivation l (E.y i) := by
+  have hDerivFam : ∀ l, E.StructuralData g fun i => P.shiftDerivation l (E.y i) := by
     intro l
     refine ⟨by rw [hcard]; exact hn, by rw [hcard]; exact hn, fun i => ?_⟩
     change AlgOfSize2 g (P.x ∘ T) (P.shiftDerivation l (P.x (T i)))
@@ -91,35 +91,35 @@ theorem algOfSize_shift_bounds {G G' : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fi
     split_ifs
     · exact alg_of_size_one _ hg
     · exact alg_of_size_zero _ hg
-  have hJac : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[2] g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation (t ∘ I)) := by
+  have hDerivSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[2] g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation (t ∘ I)) := by
     intro I
     rw [Function.iterate_succ_apply', Function.iterate_one]
-    exact (hS.2.1 E (G g) (Fin P.n)).2 _ (by rw [Fintype.card_fin]; exact hn.trans (hInd2 1))
-      fun i l => hS.2.2.2.2.2.2.2.1 E g (P.shiftDerivation l) (t (I i)) (hFrameCond l) (ht (I i))
+    exact (hS.2.1 E (G g) (Fin P.n)).2 _ (by rw [Fintype.card_fin]; exact hn.trans (hIterGe 1))
+      fun i l => hS.2.2.2.2.2.2.2.1 E g (P.shiftDerivation l) (t (I i)) (hDerivFam l) (ht (I i))
   have hBinaryValuesAlgSize : ∀ I : Fin P.n → Fin s, AlgOfSize2 (G^[3] g) (P.x ∘ T) (b * jacobianDet4 P.shiftDerivation (t ∘ I)) := by
     intro I
     rw [Function.iterate_succ_apply']
-    exact (hS.1 E (G^[2] g) _ _ (algOfSize_mono38 (hInd2 2) hb) (hJac I)).2.1
+    exact (hS.1 E (G^[2] g) _ _ (algOfSize_mono38 (hIterGe 2) hb) (hDerivSize I)).2.1
   have hshift : ∀ I S i, AlgOfSize2 (G g) (P.x ∘ T) (shift t I S i) := by
     intro I S i
     unfold shift
     split_ifs
     · exact (hS.1 E g _ _ (alg_of_size_one _ hg) (ht (I i))).1
-    · exact algOfSize_mono38 (hInd2 1) (ht (I i))
-  refine ⟨⟨by rw [hcard]; exact hn.trans (hInd2 3), by rw [Fintype.card_fin]; exact hs.trans (hInd2 3),
-    fun j => algOfSize_mono38 (hInd2 3) (ht j)⟩, ⟨by rw [hcard]; exact hn.trans (hInd2 3), ?_, hBinaryValuesAlgSize⟩, ?_,
-    algOfSize_mono38 (hlift (hInd2 0) (by norm_num)) hb, fun j => algOfSize_mono38 (hlift (hInd2 0) (by norm_num)) (ht j),
+    · exact algOfSize_mono38 (hIterGe 1) (ht (I i))
+  refine ⟨⟨by rw [hcard]; exact hn.trans (hIterGe 3), by rw [Fintype.card_fin]; exact hs.trans (hIterGe 3),
+    fun j => algOfSize_mono38 (hIterGe 3) (ht j)⟩, ⟨by rw [hcard]; exact hn.trans (hIterGe 3), ?_, hBinaryValuesAlgSize⟩, ?_,
+    algOfSize_mono38 (hlift (hIterGe 0) (by norm_num)) hb, fun j => algOfSize_mono38 (hlift (hIterGe 0) (by norm_num)) (ht j),
     fun I S => ⟨fun i => algOfSize_mono38 (hlift (i := 1) (by rw [Function.iterate_one]) (by norm_num)) (hshift I S i),
       ?_, ?_⟩⟩
   · rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
-    exact hGood.up (hGood.twice_pow_le (i := 0) (by simpa using hs) (by simpa using hn)) (by norm_num)
+    exact hGMono.up (hGMono.twice_pow_le (i := 0) (by simpa using hs) (by simpa using hn)) (by norm_num)
   · have h4 : G (G^[3] g) ≤ G^[4] g := by rw [← Function.iterate_succ_apply' G 3]
     have h2 : (P.n + 1) * g ≤ G^[2] g :=
-      hGood.val_prod_le_add (i := 1) (by have := hGood.lowerTail g; simp only [Function.iterate_one]; omega) (hInd2 1)
-    exact hlift (hGood.val_add_le h4 (hGood.up h2 (by norm_num))) (by norm_num)
-  · exact algOfSize_mono38 (hlift le_rfl (by norm_num)) (hJac I)
-  · have h := (LogJacobianWitnessAssembly.algOfSize_logJacobian hGood hS (pairBounded_mono3 (hInd2 1) hP) hD
-      (algOfSize_mono38 (hInd2 1) hb) (hshift I S)).1
+      hGMono.val_prod_le_add (i := 1) (by have := hGMono.lowerTail g; simp only [Function.iterate_one]; omega) (hIterGe 1)
+    exact hlift (hGMono.val_add_le h4 (hGMono.up h2 (by norm_num))) (by norm_num)
+  · exact algOfSize_mono38 (hlift le_rfl (by norm_num)) (hDerivSize I)
+  · have h := (LogJacobianWitnessAssembly.algOfSize_logJacobian hGMono hS (pairBounded_mono3 (hIterGe 1) hP) hD
+      (algOfSize_mono38 (hIterGe 1) hb) (hshift I S)).1
     rw [← Function.iterate_add_apply] at h
     exact algOfSize_mono38 (hlift le_rfl (by norm_num)) h
 

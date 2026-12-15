@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Valuation.ValuationSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Module
 
 section Curves2
@@ -38,4 +38,4 @@ def positive_genus_bound_after_three_jumps : Set (ValuationSubring K) :=
 
 end Curves2
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

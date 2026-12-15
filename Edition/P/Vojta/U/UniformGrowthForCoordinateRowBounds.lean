@@ -27,7 +27,7 @@ private theorem variation_potential_monotone {G : ℕ → ℕ} (hG : Good G) : M
 private theorem variation_potential_is_growth {G : ℕ → ℕ} (hG : Good G) : Good (diagonalIteratedJump G) :=
   ⟨variation_potential_monotone hG, fun b => (hG.2 b).trans (le_variation_potential hG b)⟩
 
-private theorem triple_iterate_le_variation_potential {G : ℕ → ℕ} (hG : Good G) {s b : ℕ} (hsb : s ≤ b) :
+private theorem triple_iterate_le_variation_potential {G : ℕ → ℕ} (hG : Good G) {s b : ℕ} (hsLeB2 : s ≤ b) :
     (jump2^[4 * s + 4] G)^[3] b ≤ diagonalIteratedJump G b := by
   have hH := hG.jump_iterate_step_bounded (4 * s + 4)
   calc (jump2^[4 * s + 4] G)^[3] b ≤ jump2 (jump2^[4 * s + 4] G) b :=
@@ -40,12 +40,12 @@ end CoordinateRowTransformBoundOfIteratedJump
 
 open CoordinateRowTransformBoundOfIteratedJump in
 theorem uniform_row_transform_growth : CoordinateRowTransformBoundOfIteratedJump := by
-  intro hMono G hG
-  refine ⟨variation_potential_is_growth hG, le_variation_potential hG, fun hGridBoundary G' hG' => ?_⟩
-  intro X E Φ g J _ hReduction9 hLevel4
-  have hs : X.s ≤ g := by have := hReduction9.1.card_le; omega
-  refine hGridBoundary X.s X E Φ g J le_rfl ?_ hLevel4
-  refine hMono (jump2^[4 * X.s + 4] G) G' X g g 0 J (hG.jump_iterate_step_bounded _) le_rfl (by simp) (fun b hb => ?_) hReduction9
+  intro hPotential G hG
+  refine ⟨variation_potential_is_growth hG, le_variation_potential hG, fun hGrowth G' hG' => ?_⟩
+  intro X E Φ g J _ hReduction hLevel
+  have hs : X.s ≤ g := by have := hReduction.1.card_le; omega
+  refine hGrowth X.s X E Φ g J le_rfl ?_ hLevel
+  refine hPotential (jump2^[4 * X.s + 4] G) G' X g g 0 J (hG.jump_iterate_step_bounded _) le_rfl (by simp) (fun b hb => ?_) hReduction
   exact (triple_iterate_le_variation_potential hG (hs.trans hb)).trans (hG' b)
 
 end ArithmeticCore.V.Main7

@@ -89,12 +89,12 @@ theorem witt_vanishing_filtration_monotone [CharP S p] : Monotone (wittVanishing
 
 theorem add_coeff_of_right_vanishing {n : ℕ} (x y : WittVector p S) (hy : WittAuxiliary.WittVanishing.Z n y) :
     (x + y).coeff n = x.coeff n + y.coeff n := by
-  have selectionMatrix : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
+  have select_coeff : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
       (WittVector.select Q v).coeff l = if Q l then v.coeff l else 0 := by
     intro Q _ v l; simp [WittVector.select]
   have e := WittVector.select_add_select_not (fun l => l < n) x
   have h2 : WittAuxiliary.WittVanishing.Z n (WittVector.select (fun l => ¬ l < n) x) := fun l hl => by
-    rw [selectionMatrix, if_neg (not_not.2 hl)]
+    rw [select_coeff, if_neg (not_not.2 hl)]
   have hs := WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero h2 hy
   have ex : x + y = WittVector.select (fun l => l < n) x +
       (WittVector.select (fun l => ¬ l < n) x + y) := by
@@ -104,8 +104,8 @@ theorem add_coeff_of_right_vanishing {n : ℕ} (x y : WittVector p S) (hy : Witt
     intro l
     by_cases hl : l < n
     · exact Or.inr (hs.1 l hl)
-    · left; rw [selectionMatrix, if_neg hl]
-  rw [ex, WittVector.coeff_add_of_disjoint (h := hd), hs.2, selectionMatrix, selectionMatrix, if_neg (lt_irrefl n),
+    · left; rw [select_coeff, if_neg hl]
+  rw [ex, WittVector.coeff_add_of_disjoint (h := hd), hs.2, select_coeff, select_coeff, if_neg (lt_irrefl n),
     if_pos (lt_irrefl n), zero_add]
 
 theorem sum_vanishing_and_coeff {ι : Type} (s : Finset ι) (f : ι → WittVector p S) (n : ℕ)
@@ -148,12 +148,12 @@ theorem eval_translate_coeff_zero {Λ σ : Type} [CommRing Λ] (c : Λ →+* Wit
 theorem sub_translate_vanishing_and_coeff (a : WittVector p S) (j : ℕ) :
     WittAuxiliary.WittVanishing.Z (j + 1) (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a) ∧ (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a).coeff (j + 1) =
         a.coeff (j + 1) := by
-  have selectionMatrix : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
+  have select_coeff : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
       (WittVector.select Q v).coeff l = if Q l then v.coeff l else 0 := by
     intro Q _ v l; simp [WittVector.select]
   have hSelect : WittAuxiliary.EquivariantBasisChanges.translateWitt j a = WittVector.select (fun l => l ≤ j) a := by
     ext l
-    rw [selectionMatrix]
+    rw [select_coeff]
     simp [WittAuxiliary.EquivariantBasisChanges.translateWitt]
   have e := WittVector.select_add_select_not (fun l => l ≤ j) a
   have hd : a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a = WittVector.select (fun l => ¬ l ≤ j) a := by
@@ -164,8 +164,8 @@ theorem sub_translate_vanishing_and_coeff (a : WittVector p S) (j : ℕ) :
       _ = WittVector.select (fun l => ¬ l ≤ j) a := add_sub_cancel_left _ _
   rw [hd]
   refine ⟨fun l hl => ?_, ?_⟩
-  · rw [selectionMatrix, if_neg (by omega)]
-  · rw [selectionMatrix, if_pos (by omega)]
+  · rw [select_coeff, if_neg (by omega)]
+  · rw [select_coeff, if_pos (by omega)]
 
 end ArithmeticCore.UniformSelection.AuxVar
 
@@ -255,12 +255,12 @@ theorem filtered_taylor_bounds_C (hc : ∀ x, c x ∈ Ψ.F 0) (r : Λ) :
   · simp
   · simp [taylor_remainder_apply]
 
-theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
+theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hFilt2 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
     {d : ℕ} {Q : MvPolynomial σ Λ} (hQ : HasFilteredTaylorBounds c Ψ κ δ a h d Q) (i : σ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (d + 1) (X i * Q) := by
   obtain ⟨hE, hD, hR⟩ := hQ
-  have ha := (hDegAux i).1
-  have hh : ∀ k, h k ∈ Ψ.F (-(δ : ℤ)) := fun k => (hDegAux k).2
+  have ha := (hFilt2 i).1
+  have hh : ∀ k, h k ∈ Ψ.F (-(δ : ℤ)) := fun k => (hFilt2 k).2
   have hκ : (0 : ℤ) ≤ κ := Nat.cast_nonneg κ
   have hδ : (0 : ℤ) ≤ δ := Nat.cast_nonneg δ
   have up : ∀ {x : W} {m n : ℤ}, x ∈ Ψ.F m → m ≤ n → x ∈ Ψ.F n := fun hx hmn => hΨ hmn hx
@@ -295,17 +295,17 @@ theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hDegAux : ∀ i, a 
     exact up (Ψ.mul (hh i) (sum_mem fun k _ => Ψ.mul (hD k) (hh k))) (by push_cast; linarith)
 
 theorem HasFilteredTaylorBounds.x_pow_mul (hΨ : Monotone Ψ.F)
-    (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
+    (hFilt2 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
     {d : ℕ} {Q : MvPolynomial σ Λ} (hQ : HasFilteredTaylorBounds c Ψ κ δ a h d Q) (i : σ) (b : ℕ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (d + b) (X i ^ b * Q) := by
   induction b with
   | zero => simpa using hQ
   | succ b ih =>
     rw [pow_succ', mul_assoc, ← add_assoc]
-    exact ih.X_mul hΨ hDegAux i
+    exact ih.X_mul hΨ hFilt2 i
 
 theorem filtered_taylor_bounds_monomial (hΨ : Monotone Ψ.F) (hc : ∀ x, c x ∈ Ψ.F 0)
-    (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ))) (m : σ →₀ ℕ) (r : Λ) :
+    (hFilt2 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ))) (m : σ →₀ ℕ) (r : Λ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (m.sum fun _ e => e) (monomial m r) := by
   induction m using Finsupp.induction
   next =>
@@ -314,15 +314,15 @@ theorem filtered_taylor_bounds_monomial (hΨ : Monotone Ψ.F) (hc : ∀ x, c x �
   next x b f _ _ ih =>
     rw [monomial_single_add, Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl),
       Finsupp.sum_single_index rfl, add_comm b]
-    exact ih.x_pow_mul hΨ hDegAux x b
+    exact ih.x_pow_mul hΨ hFilt2 x b
 
 theorem filtered_taylor_estimate : FilteredTaylorEstimate := by
-  intro Λ W σ _ _ _ _ c Ψ κ δ g a h P hΨ hc hDegAux hg
+  intro Λ W σ _ _ _ _ c Ψ κ δ g a h P hΨ hc hFilt2 hg
   have hP : HasFilteredTaylorBounds c Ψ κ δ a h g P := by
     rw [P.as_sum]
     refine Finset.sum_induction _ (HasFilteredTaylorBounds c Ψ κ δ a h g) (fun _ _ => HasFilteredTaylorBounds.add)
       (HasFilteredTaylorBounds.topPath g) fun m hm => ?_
-    exact (filtered_taylor_bounds_monomial hΨ hc hDegAux m _).mono hΨ ((le_totalDegree hm).trans hg)
+    exact (filtered_taylor_bounds_monomial hΨ hc hFilt2 m _).mono hΨ ((le_totalDegree hm).trans hg)
   obtain ⟨h1, -, h2⟩ := hP
   rw [taylor_remainder_apply] at h2
   exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩

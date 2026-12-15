@@ -119,14 +119,14 @@ theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddComm
     ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩
   obtain ⟨S, hS⟩ := Torsion7.exists_finset_fixing_scaled_pairing h
   obtain ⟨γ, hγ⟩ := exists_fixing_group_elem_of_complex_aut e (hFixK2 σ)
-  obtain ⟨k, hK6, hk⟩ := exists_nonzero_pow_fixes_finset S γ.1
-  have scale2 : ∀ (n : ℕ) z, (σ ^ n).1 (e z) = e ((γ ^ n).1 z) := fun n => by
+  obtain ⟨k, hkPos, hk⟩ := exists_nonzero_pow_fixes_finset S γ.1
+  have hPowConj : ∀ (n : ℕ) z, (σ ^ n).1 (e z) = e ((γ ^ n).1 z) := fun n => by
     induction n with
     | zero => exact fun _ => rfl
     | succ n ih => exact fun z => by rw [pow_succ, pow_succ]; exact (congrArg _ (hγ z)).trans (ih _)
   have hPairing14 := Torsion7.torsion_pairing_form_unique h (hFixK2 _) (pr 0) (hS (γ ^ 0) (fun _ _ =>
-    rfl) _ (scale2 0))
-  have scaledBoxBudget := Torsion7.torsion_pairing_form_unique h (hFixK2 _) (pr k) (hS (γ ^ k) hk _ (scale2 k))
+    rfl) _ (hPowConj 0))
+  have hOrbit := Torsion7.torsion_pairing_form_unique h (hFixK2 _) (pr k) (hS (γ ^ k) hk _ (hPowConj k))
   have : Module.Finite ℤ j.ker := by
     have := Module.Finite.span_of_finite ℤ (Set.finite_range (standardPairBasis g))
     exact .of_injective (Submodule.inclusion (p := j.ker.toIntSubmodule)
@@ -138,19 +138,19 @@ theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddComm
   have : Module.Free ℤ j.ker := Module.free_of_finite_type_torsion_free'
   choose β hβ using fun n => exists_integral_bilinear_lift (c := Int.castAddHom ℝ) Int.cast_injective
     (fun x y : j.ker => B n x y) (by simp) (by simp) fun x y => a1 n _ x.2 _ y.2
-  have key := periodic_orbit_first_step_eq β hK6 (LinearMap.ext₂ fun x y => Int.cast_injective (α := ℝ)
-    ((hβ k x y).symm.trans (by rw [scaledBoxBudget, ← hPairing14]; exact hβ 0 x y))) fun r => by
+  have key := periodic_orbit_first_step_eq β hkPos (LinearMap.ext₂ fun x y => Int.cast_injective (α := ℝ)
+    ((hβ k x y).symm.trans (by rw [hOrbit, ← hPairing14]; exact hβ 0 x y))) fun r => by
     obtain ⟨m, hm⟩ : ∃ m, m = 2 ^ r := ⟨_, rfl⟩
     have m0 : m ≠ 0 := hm ▸ pow_ne_zero _ two_ne_zero
     have n0 : 8 * m ≠ 0 := by omega
-    obtain ⟨ζ, t, hOneLeZ2, topGram⟩ := exists_cyclotomic_exponent_mod_four i m0
+    obtain ⟨ζ, t, hZetaSpec, htSpec⟩ := exists_cyclotomic_exponent_mod_four i m0
     obtain ⟨c, hc⟩ : ∃ c, c = ((8 * m : ℕ) : ℝ)⁻¹ := ⟨_, rfl⟩
-    rw [← hc] at topGram
+    rw [← hc] at htSpec
     have hScaleFix : ∀ x : RealCoordinatePair (Fin g), (8 * m) • c • x = x :=
       hc ▸ Torsion7.nsmul_inv_nat_smul n0
     have d0 : ∀ x : j.ker, j ((8 * m) • c • x.1) = 0 := fun x => (hScaleFix _).symm ▸ x.2
     obtain ⟨W, hW⟩ := exists_lattice_correction_mod_eight h σ f hScaleFix
-    refine exists_bilinear_update_mod_two_pow (W := W) (t := t) (hm ▸ fun n x y => hOneLeZ2 _ _ ?_)
+    refine exists_bilinear_update_mod_two_pow (W := W) (t := t) (hm ▸ fun n x y => hZetaSpec _ _ ?_)
     obtain ⟨a, ha⟩ :=
       (Torsion7.exists_action_lift_and_preimage h (hFixK2 (σ ^ n)) (c • (x + 8 • W x).1)).2
     obtain ⟨b, hb⟩ :=
@@ -164,7 +164,7 @@ theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddComm
       e2 _ _ _ _ _ n0 a0 hPairing14 (Torsion7.action_lift_mul ha (hW x))
       (Torsion7.action_lift_mul hb (hW y))
     simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, hβ] at e1 e2
-    rw [← topGram, ← topGram]
+    rw [← htSpec, ← htSpec]
     exact (congrArg σ.1 e1).symm.trans e2
   obtain ⟨m, m0, hm⟩ := h.ker.2
   have := pr 1
@@ -221,7 +221,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
         change specMap3 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.toSchemeHom =
           specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 (τ.1 : ℂ →+* ℂ) ≫ P.toSchemeHom
         simp [specMap3]) }
-  have exists_gl_conj_of_reindex (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
+  have hTransport (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Points2.ext (by
     change specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 e ≫ _ =
       specMap3 e ≫ specMap3 (ν.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) ≫ _
@@ -234,7 +234,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
       refine ⟨S, fun σ k => ?_⟩
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
-      rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
+      rw [hTransport σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   obtain ⟨σ, hσ⟩ := exists_complex_aut_extending_field_aut e γ.1
   have hFixK2 : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
@@ -242,7 +242,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
     (fun a ha => by
     rw [map_nsmul] at ha
     obtain ⟨P, hP⟩ := alg (by decide) ha
-    rw [← hP, exists_gl_conj_of_reindex _ γ hσ, f.1 P (inj (by rw [map_nsmul, hP, ha, map_zero]))]) (by
+    rw [← hP, hTransport _ γ hσ, f.1 P (inj (by rw [map_nsmul, hP, ha, map_zero]))]) (by
     have : Complex.I = e (ε (1 / 8)) ^ 4 := by
       rw [X.thetaRelation.ex, expPiI, ← Complex.exp_nat_mul, ← Complex.exp_pi_div_two_mul_I]
       congr 1
@@ -257,7 +257,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
     (Torsion7.respects_pairing_of_linear_lifts hFixK2 a1 fun n n0 => let ⟨U, _, k⟩ := a3 n n0
     ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩) pr
   obtain ⟨f1, f2⟩ := a2 fun _ _ => rfl
-  refine ⟨F, f1, fun l hl => ?_, fun N hPos13 => ?_⟩
+  refine ⟨F, f1, fun l hl => ?_, fun N hN => ?_⟩
   · rw [cast_rat_pair_nsmul, Nat.cast_smul_eq_nsmul]
     exact f2 _ ((hπ l).symm.trans (by rw [hl, map_zero]))
   obtain ⟨U, d, hU⟩ := a3 (N * 4) (by positivity)
@@ -283,7 +283,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
   · obtain ⟨_, q⟩ := (hU (rationalToRealPair a) (hTorsMul _ (by
       rw [← Nat.cast_smul_eq_nsmul ℝ, ← cast_rat_pair_nsmul, ← hπ, ha, map_zero]))).1
     rw [hπ, v, ← q, ← hπ]
-    exact (exists_gl_conj_of_reindex _ γ hσ _).symm
+    exact (hTransport _ γ hσ _).symm
   · have := (hU _ (l1 a ha)).2.1
     rw [← map_nsmul, four, X.thetaRelation.hFourier, map_mul, hσ] at this
     rw [v, mul_assoc, ← this, inv_mul_cancel_left₀ ((map_ne_zero σ).2 c0)]

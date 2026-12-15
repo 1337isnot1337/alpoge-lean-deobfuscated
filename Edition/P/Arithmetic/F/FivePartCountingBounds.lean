@@ -67,12 +67,12 @@ theorem exists_few_zeros [Infinite k] {ι : Type} [Fintype ι] (Y : Submodule k 
   omega
 
 theorem card_le_of_five_part_split {ι : Type} [Fintype ι] (part : ι → Fin 5) (Q : Submodule k (ι → k))
-    (T : Fin 5 → Submodule k (ι → k)) (c : ℕ) (hPowLeT : ∀ i, T i ≤ Q)
+    (T : Fin 5 → Submodule k (ι → k)) (c : ℕ) (hTLe28 : ∀ i, T i ≤ Q)
     (hT : ∀ i, ∀ f ∈ T i, ∀ x, part x ≠ i → f x = 0)
     (hcard : ∀ i, (Finset.univ.filter fun x => part x = i).card ≤ finrank k (T i) + 5 * c) :
     Fintype.card ι ≤ finrank k Q + 25 * c := by
   classical
-  let Φ : ((i : Fin 5) → T i) →ₗ[k] Q := ∑ i, (Submodule.inclusion (hPowLeT i)).comp (LinearMap.proj i)
+  let Φ : ((i : Fin 5) → T i) →ₗ[k] Q := ∑ i, (Submodule.inclusion (hTLe28 i)).comp (LinearMap.proj i)
   have hΦ : Function.Injective Φ := by
     refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun v hWitness => ?_)
     funext i

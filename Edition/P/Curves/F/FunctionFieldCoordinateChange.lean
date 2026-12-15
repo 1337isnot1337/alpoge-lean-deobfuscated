@@ -104,9 +104,9 @@ theorem genus_condition_of_equiv (e : K ≃ₐ[k] K') (g : ℕ) (h : HasRiemannR
   obtain ⟨⟨φ', hφ'⟩, h2⟩ := h
   refine ⟨⟨e.symm φ', fun hm => hφ' ?_⟩, fun φ hφ => ?_⟩
   · simpa using (map_mem_constants_iff2 e (e.symm φ')).2 hm
-  · obtain ⟨ht, hf, hRealization⟩ := h2 (e φ) (fun hm => hφ ((map_mem_constants_iff2 e φ).1 hm))
+  · obtain ⟨ht, hf, hEval⟩ := h2 (e φ) (fun hm => hφ ((map_mem_constants_iff2 e φ).1 hm))
     refine ⟨(transcendental_map_iff e φ).1 ht, (finite_dimensional_simple_map_iff e φ).1 hf, ?_⟩
-    filter_upwards [hRealization] with m hm
+    filter_upwards [hEval] with m hm
     rwa [finrank_pole_bounded_space_map, finrank_adjoin_map_alg_equiv] at hm
 
 def valuationComapHom (e : K ≃ₐ[k] K') (V' : ValuationSubring K') : V'.comap (e : K →+* K') →+* V' where
@@ -163,17 +163,17 @@ theorem image_regular_off_generators (e : K ≃ₐ[k] K') (j : K' →ₐ[k] k⸨
       (∃ y ∈ P, (j y).order < 0) → f ∈ P} := by
   ext f'
   constructor
-  · rintro ⟨f, hf, rfl⟩ P' hP' ⟨y', hyAux2, hy'⟩
+  · rintro ⟨f, hf, rfl⟩ P' hP' ⟨y', hYMem34, hy'⟩
     have := hf (P'.comap (e : K →+* K'))
       (fun a => by rw [ValuationSubring.mem_comap]; simpa using hP' a)
-      ⟨e.symm y', by rw [ValuationSubring.mem_comap]; simpa using hyAux2, by simpa using hy'⟩
+      ⟨e.symm y', by rw [ValuationSubring.mem_comap]; simpa using hYMem34, by simpa using hy'⟩
     rwa [ValuationSubring.mem_comap] at this
   · intro hf'
     refine ⟨e.symm f', ?_, by simp⟩
-    rintro P hP ⟨y, hyAux2, hy⟩
+    rintro P hP ⟨y, hYMem34, hy⟩
     have := hf' (P.comap (e.symm : K' →+* K))
       (fun a => by rw [ValuationSubring.mem_comap]; simpa using hP a)
-      ⟨e y, by rw [ValuationSubring.mem_comap]; simpa using hyAux2, by simpa using hy⟩
+      ⟨e y, by rw [ValuationSubring.mem_comap]; simpa using hYMem34, by simpa using hy⟩
     rw [ValuationSubring.mem_comap] at this
     simpa using this
 

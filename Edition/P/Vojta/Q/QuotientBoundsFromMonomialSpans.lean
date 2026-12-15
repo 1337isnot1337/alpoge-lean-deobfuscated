@@ -97,17 +97,17 @@ private theorem exists_maximal_independent_subfamily {K ι : Type} [Field K] [Ch
   obtain ⟨S, hS, hmax⟩ := Finset.exists_max_image _ Finset.card ⟨_, h0⟩
   rw [Finset.mem_filter] at hS
   refine ⟨S, hS.2, fun l hl => ?_⟩
-  by_cases hLogS : l ∈ S
-  · exact Option.some_ne_none (⟨l, hLogS⟩ : S) (hl.injective (a₁ := some ⟨l, hLogS⟩) (a₂ := none) rfl)
-  · have hInsert : AlgebraicIndependent ℚ (fun s : (insert l S : Finset ι) => w s) := by
-      have := (algebraicIndependent_equiv (Finset.subtypeInsertEquivOption hLogS)).mpr hl
+  by_cases hlMem10 : l ∈ S
+  · exact Option.some_ne_none (⟨l, hlMem10⟩ : S) (hl.injective (a₁ := some ⟨l, hlMem10⟩) (a₂ := none) rfl)
+  · have hAlgIndep : AlgebraicIndependent ℚ (fun s : (insert l S : Finset ι) => w s) := by
+      have := (algebraicIndependent_equiv (Finset.subtypeInsertEquivOption hlMem10)).mpr hl
       convert this using 1
       funext y
       by_cases hy : (y : ι) = l
       · simp [Finset.subtypeInsertEquivOption, hy]
       · simp [Finset.subtypeInsertEquivOption, hy]
-    have := hmax (insert l S) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hInsert⟩)
-    rw [Finset.card_insert_of_notMem hLogS] at this
+    have := hmax (insert l S) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hAlgIndep⟩)
+    rw [Finset.card_insert_of_notMem hlMem10] at this
     omega
 
 private theorem aeval_int_mem_gen2 {K σ : Type} [Field K] [CharZero K] (v : σ → K) (P : MvPolynomial σ ℤ) :
@@ -142,14 +142,14 @@ private theorem power_relation_of_vanishing {K σ : Type} [Field K] [CharZero K]
     (hd : H.totalDegree ≤ d) (he : aeval (fun o : Option σ => o.elim a v) H = 0) :
     ∃ n ≤ d, ∃ e : ℕ → K, (∀ i, e i ∈ gen v) ∧ a ^ n = ∑ i ∈ Finset.range n, e i * a ^ i := by
   set q := optionEquivLeft ℤ σ H with hq
-  have hqPos2 : q ≠ 0 := by
+  have hqNe : q ≠ 0 := by
     rw [hq, Ne, EmbeddingLike.map_eq_zero_iff]
     exact hH
   set c := aeval v q.leadingCoeff with hc
   have hc0 : c ≠ 0 := by
     intro h0
     rw [hc, ← map_zero (aeval v : MvPolynomial σ ℤ →ₐ[ℤ] K)] at h0
-    exact Polynomial.leadingCoeff_ne_zero.mpr hqPos2 (aeval_int_injective_of_independent hWitness h0)
+    exact Polynomial.leadingCoeff_ne_zero.mpr hqNe (aeval_int_injective_of_independent hWitness h0)
   refine ⟨q.natDegree, ?_, fun i => -aeval v (q.coeff i) / c, fun i => ?_, ?_⟩
   · rw [hq, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree H none).trans hd
@@ -178,8 +178,8 @@ private theorem monomial_mem_span_bounded_monomials {K ι : Type} [Field K] [Cha
   · exact Submodule.subset_span ⟨fun l => ⟨α l, hα l⟩, rfl⟩
   push Not at hα
   obtain ⟨l, hl⟩ := hα
-  obtain ⟨n, hn, e, hExpAux3, he⟩ := hw l
-  have hProdBound : ∀ i, ∏ k, w k ^ Function.update α l (α l - n + i) k =
+  obtain ⟨n, hn, e, heMem, he⟩ := hw l
+  have hProdUpdate : ∀ i, ∏ k, w k ^ Function.update α l (α l - n + i) k =
       w l ^ (α l - n + i) * ∏ k ∈ Finset.univ.erase l, w k ^ α k := by
     intro i
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ l), Function.update_self]
@@ -192,7 +192,7 @@ private theorem monomial_mem_span_bounded_monomials {K ι : Type} [Field K] [Cha
       ∑ i ∈ Finset.range n, e i * ∏ k, w k ^ Function.update α l (α l - n + i) k := by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ l), hsplit, he, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hProdBound, pow_add]
+    rw [hProdUpdate, pow_add]
     ring
   rw [key]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -202,7 +202,7 @@ private theorem monomial_mem_span_bounded_monomials {K ι : Type} [Field K] [Cha
     have := Finset.mem_range.mp hi
     omega
   have hmem := ih _ hlt _ rfl
-  have := Submodule.smul_mem _ (⟨e i, hExpAux3 i⟩ : L) hmem
+  have := Submodule.smul_mem _ (⟨e i, heMem i⟩ : L) hmem
   rwa [Algebra.smul_def] at this
 
 private theorem mem_adjoin_and_algebraic_of_mem_gen {K ι : Type} [Field K] [CharZero K] (L : IntermediateField ℚ K) (w : ι → K)
@@ -241,13 +241,13 @@ private theorem mem_of_mem_adjoin_of_prod_pow_mem {K ι : Type} [Field K] [CharZ
   exact hV α
 
 theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := by
-  intro G G' hL hR hD hQRelation hSA E g ι _ w x hw hx hxw
+  intro G G' hL hR hD hAlg hSA E g ι _ w x hw hx hxw
   classical
   have hG := hL.1
-  obtain ⟨S, hS, hOneLe⟩ := exists_maximal_independent_subfamily w
+  obtain ⟨S, hS, hSBasis⟩ := exists_maximal_independent_subfamily w
   let E' : IndependentParameterField := ⟨E.K, S, fun s => w s, hS⟩
   let L : IntermediateField ℚ E.K := gen fun s : S => w s
-  have hCardEq : Fintype.card S ≤ g := by
+  have hCardS : Fintype.card S ≤ g := by
     rw [Fintype.card_coe]
     exact S.card_le_univ.trans hw.2.1
   have hrel : ∀ a : E.K, AlgOfSize2 g E.y a →
@@ -260,23 +260,23 @@ theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := 
     · cases o with
       | none => exact alg_of_size_mono2 (Nat.le_succ g) ha
       | some s => exact alg_of_size_mono2 (Nat.le_succ g) (hw.2.2 s)
-  have hwl : ∀ l, AlgOfSize2 (G (g + 1)) (fun s : S => w s) (w l) := fun l => hrel _ (hw.2.2 l) (hOneLe l)
+  have hwl : ∀ l, AlgOfSize2 (G (g + 1)) (fun s : S => w s) (w l) := fun l => hrel _ (hw.2.2 l) (hSBasis l)
   have halg : ∀ l, IsAlgebraic L (w l) := by
     intro l
-    have h := mt (hS.option_iff_transcendental (w l)).mpr (hOneLe l)
+    have h := mt (hS.option_iff_transcendental (w l)).mpr (hSBasis l)
     rw [← IntermediateField.transcendental_adjoin_iff] at h
     exact not_not.mp h
   set d := G (g + 1)
-  have hPowBound8 : ∀ l, ∃ n ≤ d, ∃ e : ℕ → E.K, (∀ i, e i ∈ L) ∧ w l ^ n = ∑ i ∈ Finset.range n, e i * w l ^ i := by
+  have hIntegral : ∀ l, ∃ n ≤ d, ∃ e : ℕ → E.K, (∀ i, e i ∈ L) ∧ w l ^ n = ∑ i ∈ Finset.range n, e i * w l ^ i := by
     intro l
     obtain ⟨H, hH, hb, he⟩ := hwl l
     exact power_relation_of_vanishing hS hH hb.1 he
   let m : (ι → Fin d) → E.K := fun β => ∏ l, w l ^ (β l : ℕ)
-  obtain ⟨hAlgebraicAux, hAlgebraic15⟩ := mem_adjoin_and_algebraic_of_mem_gen L w halg hxw
-  have hXMemSpan : x ∈ Submodule.span L (Set.range m) :=
-    mem_of_mem_adjoin_of_prod_pow_mem L w _ (monomial_mem_span_bounded_monomials L w d hPowBound8) hAlgebraicAux
+  obtain ⟨hAlgebraicAux, hSpan⟩ := mem_adjoin_and_algebraic_of_mem_gen L w halg hxw
+  have hxSpan : x ∈ Submodule.span L (Set.range m) :=
+    mem_of_mem_adjoin_of_prod_pow_mem L w _ (monomial_mem_span_bounded_monomials L w d hIntegral) hAlgebraicAux
   have hxs : AlgOfSize2 d (fun s : S => w s) x := hrel x hx fun h =>
-    (IntermediateField.transcendental_adjoin_iff.mpr ((hS.option_iff_transcendental x).mp h)) hAlgebraic15
+    (IntermediateField.transcendental_adjoin_iff.mpr ((hS.option_iff_transcendental x).mp h)) hSpan
   have hgd : g + 1 < d := self_lt_growth3 hG _
   set g2 := d * g + d ^ g + d + g with hg2
   have hm : ∀ β, AlgOfSize2 (G g2) (fun s : S => w s) (m β) := by
@@ -285,62 +285,62 @@ theorem quot_bound_of_span_and_base_bounds : GeneratedFieldQuotientReduction := 
       ⟨∏ l, X l ^ (β l : ℕ), 1, bounded_mono78 ?_ (bounded_prod_X_pow_fin β hw.2.1), bounded_one g2, by simp, by simp [m]⟩
     rw [hg2, mul_comm g d]
     omega
-  set hComp10 := G g2 with hg3
-  have h23 : g2 < hComp10 := self_lt_growth3 hG _
+  set gThree := G g2 with hg3
+  have h23 : g2 < gThree := self_lt_growth3 hG _
   have hN : Fintype.card (ι → Fin d) ≤ g2 := by
     rw [Fintype.card_fun, Fintype.card_fin]
     have := Nat.pow_le_pow_right (show 0 < d by omega) hw.2.1
     omega
-  have product_le_saturatedFamily : E'.StructuralData hComp10 m := ⟨by show Fintype.card S ≤ hComp10; omega, by omega, hm⟩
-  obtain ⟨c, hc, hxc⟩ := hSA E' hComp10 L (ι → Fin d) m x
-    (fun s => IntermediateField.subset_adjoin ℚ _ ⟨s, rfl⟩) product_le_saturatedFamily (alg_of_size_mono2 (by omega) hxs) hXMemSpan
-  set hComp11 := G hComp10 with hIterBound2
-  have hThreeLtFour : hComp10 < hComp11 := self_lt_growth3 hG _
-  have hq : ∀ β, QuotOfSize2 (G hComp11) (fun s : S => w s) (c β) := fun β =>
-    hQRelation E' hComp11 (c β) (by show Fintype.card S ≤ hComp11; omega) (hc β).1 (hc β).2
+  have hEProp : E'.StructuralData gThree m := ⟨by show Fintype.card S ≤ gThree; omega, by omega, hm⟩
+  obtain ⟨c, hc, hxc⟩ := hSA E' gThree L (ι → Fin d) m x
+    (fun s => IntermediateField.subset_adjoin ℚ _ ⟨s, rfl⟩) hEProp (alg_of_size_mono2 (by omega) hxs) hxSpan
+  set gNext := G gThree with hIterBound2
+  have hLtNext : gThree < gNext := self_lt_growth3 hG _
+  have hq : ∀ β, QuotOfSize2 (G gNext) (fun s : S => w s) (c β) := fun β =>
+    hAlg E' gNext (c β) (by show Fintype.card S ≤ gNext; omega) (hc β).1 (hc β).2
   choose a b hab using hq
-  set hSizeBound9 := G hComp11 with hgLeIterate3
-  set N := Fintype.card (ι → Fin d) with hNSpec
-  have hA : Bounded2 (hSizeBound9 + N * hSizeBound9 + g * d + N) (∑ β, (rename Subtype.val (a β) *
+  set gBound := G gNext with hgLeIterate3
+  set N := Fintype.card (ι → Fin d) with hNDef13
+  have hA : Bounded2 (gBound + N * gBound + g * d + N) (∑ β, (rename Subtype.val (a β) *
       ∏ β' ∈ Finset.univ.erase β, rename Subtype.val (b β')) * ∏ l, X l ^ (β l : ℕ)) := by
-    have := bounded_sum10 (g := hSizeBound9 + N * hSizeBound9 + g * d) Finset.univ (fun β : ι → Fin d => (rename Subtype.val (a β) *
+    have := bounded_sum10 (g := gBound + N * gBound + g * d) Finset.univ (fun β : ι → Fin d => (rename Subtype.val (a β) *
       ∏ β' ∈ Finset.univ.erase β, rename Subtype.val (b β')) * ∏ l, X l ^ (β l : ℕ)) fun β _ => by
       refine bounded_mono78 ?_ (bounded_mul24 (bounded_mul24 (bounded_rename16 _ (hab β).1)
         (bounded_prod13 _ _ fun β' _ => bounded_rename16 _ (hab β').2.1)) (bounded_prod_X_pow_fin β hw.2.1))
-      have : (Finset.univ.erase β).card ≤ N := (Finset.card_erase_le).trans (by simp [hNSpec])
-      have := Nat.mul_le_mul_right hSizeBound9 this
+      have : (Finset.univ.erase β).card ≤ N := (Finset.card_erase_le).trans (by simp [hNDef13])
+      have := Nat.mul_le_mul_right gBound this
       omega
-    simpa [hNSpec] using this
-  have hB : Bounded2 (N * hSizeBound9) (∏ β, rename Subtype.val (b β)) := by
-    simpa [hNSpec] using bounded_prod13 Finset.univ _ fun β _ => bounded_rename16 Subtype.val (hab β).2.1
+    simpa [hNDef13] using this
+  have hB : Bounded2 (N * gBound) (∏ β, rename Subtype.val (b β)) := by
+    simpa [hNDef13] using bounded_prod13 Finset.univ _ fun β _ => bounded_rename16 Subtype.val (hab β).2.1
   have h1 : g + 1 ≤ G g := self_lt_growth3 hG g
-  have hBBound2 : d ≤ G (G g) := hG.1 h1
+  have hdLe : d ≤ G (G g) := hG.1 h1
   have hgB : g ≤ G (G g) := (Nat.le_succ g).trans (h1.trans (self_lt_growth3 hG _).le)
   have h2 : g2 ≤ G (G (G g)) := by
-    have := mul_add_pow_add_self_add_le_growth hG hBBound2 hgB
+    have := mul_add_pow_add_self_add_le_growth hG hdLe hgB
     rw [hg2]
     omega
-  have h3 : hComp10 ≤ G (G (G (G g))) := hG.1 h2
-  have h4 : hComp11 ≤ G (G (G (G (G g)))) := hG.1 h3
-  have h5 : hSizeBound9 ≤ G (G (G (G (G (G g))))) := hG.1 h4
+  have h3 : gThree ≤ G (G (G (G g))) := hG.1 h2
+  have h4 : gNext ≤ G (G (G (G (G g)))) := hG.1 h3
+  have h5 : gBound ≤ G (G (G (G (G (G g))))) := hG.1 h4
   set B := G (G (G (G (G (G g)))))
   have h2B : g2 ≤ B := by
     have := self_lt_growth3 hG (G (G (G (G (G g)))))
     have := self_lt_growth3 hG (G (G (G (G g))))
     have := self_lt_growth3 hG (G (G (G g)))
     omega
-  have hT : hSizeBound9 + N * hSizeBound9 + g * d + N ≤ G' g := by
-    have hStep17 := mul_add_pow_add_self_add_le_growth hG (le_refl B) (le_refl B)
-    have hBLe2 : B ≤ B ^ B := Nat.le_self_pow (by have := self_lt_growth3 hG (G (G (G (G (G g))))); omega) B
-    have hNLe3 : N * hSizeBound9 ≤ B * B := Nat.mul_le_mul (by omega) h5
-    have hMulBound25 : g * d ≤ g2 := by rw [hg2, mul_comm g d]; omega
+  have hT : gBound + N * gBound + g * d + N ≤ G' g := by
+    have hBMono := mul_add_pow_add_self_add_le_growth hG (le_refl B) (le_refl B)
+    have hBLePow : B ≤ B ^ B := Nat.le_self_pow (by have := self_lt_growth3 hG (G (G (G (G (G g))))); omega) B
+    have hNBound : N * gBound ≤ B * B := Nat.mul_le_mul (by omega) h5
+    have hgdLe : g * d ≤ g2 := by rw [hg2, mul_comm g d]; omega
     have h7 : G B ≤ G^[99] g := by
       have := Function.monotone_iterate_of_id_le (f := G) (fun b => (self_lt_growth3 hG b).le)
         (show 7 ≤ 99 by norm_num) g
       exact this
     have := hL.2 g
     omega
-  refine ⟨_, _, bounded_mono78 hT hA, bounded_mono78 ((by omega : N * hSizeBound9 ≤ hSizeBound9 + N * hSizeBound9 + g * d + N).trans hT) hB,
+  refine ⟨_, _, bounded_mono78 hT hA, bounded_mono78 ((by omega : N * gBound ≤ gBound + N * gBound + g * d + N).trans hT) hB,
     ?_, ?_⟩
   · simp only [map_prod, aeval_rename]
     exact Finset.prod_ne_zero_iff.mpr fun β _ => (hab β).2.2.1

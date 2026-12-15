@@ -164,11 +164,11 @@ theorem one_div_le_normalized_ord_basic_orbit_base (hBound85 : Approximation3.In
     calc γ (B ^ e) = (ζ ^ (k : ℕ)) ^ e * (γ B) ^ e := by rw [hce, one_mul, map_pow]
       _ = B ^ e := by rw [← mul_pow, hE]
   obtain ⟨n, hn⟩ := hBound85 L w q (B ^ e) hw fun h hh => fixed_of_mem_zpowers2 hFixBPow (hgen.2 h hh)
-  have hOBound : normalizedValue2 w q (B ^ e) = e * normalizedValue2 w q B := by
+  have hValPow : normalizedValue2 w q (B ^ e) = e * normalizedValue2 w q B := by
     unfold normalizedValue2 ord2
     simp only [map_pow, WithZero.log_pow, nsmul_eq_mul, Int.cast_neg, Int.cast_mul, Int.cast_natCast]
     ring
-  have hPos9 : 0 < normalizedValue2 w q B := by
+  have hValPos : 0 < normalizedValue2 w q B := by
     have hqNeZero : (q : L) ≠ 0 := Nat.cast_ne_zero.2 hw.1.ne_zero
     have hValQLtOne : w.valuation L (q : L) < 1 := by
       rw [← map_natCast (algebraMap (𝓞 L) L) q]
@@ -176,10 +176,10 @@ theorem one_div_le_normalized_ord_basic_orbit_base (hBound85 : Approximation3.In
     exact div_pos (Int.cast_pos.2 (ord_pos_of_valuation_lt_one2 w hB0 hlt))
       (Int.cast_pos.2 (ord_pos_of_valuation_lt_one2 w hqNeZero hValQLtOne))
   have hePos : (0 : ℝ) < e := Nat.cast_pos.2 he
-  have hnpos : (0 : ℝ) < n := by rw [← hn, hOBound]; positivity
+  have hnpos : (0 : ℝ) < n := by rw [← hn, hValPow]; positivity
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Int.cast_pos.1 hnpos : 0 < n)
   rw [div_le_iff₀ hePos]
-  linarith [hn, hOBound]
+  linarith [hn, hValPow]
 
 end BasicOrbitEigenBounds
 

@@ -13,11 +13,10 @@ noncomputable section
 
 namespace ArithmeticCore.V.FourPointHypotheses.FiltrationTools
 
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-    ArithmeticCore.UniformSelection.AuxVar.ImplicitWittCoordinateExpansion
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.ImplicitWittCoordinateExpansion
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
 
-section IdealBounds
+section WeightedDegree4
 
 variable {σ F : Type} [CommRing F]
 
@@ -128,7 +127,7 @@ theorem denominator_filtration_monotone (d : R) : Monotone (denominatorFiltratio
     congr 2
     omega
 
-end IdealBounds
+end WeightedDegree4
 
 section Degree
 

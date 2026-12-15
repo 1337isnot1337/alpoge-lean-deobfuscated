@@ -172,24 +172,24 @@ end HeightRelationDescentOfCut
 
 open HeightRelationDescentOfCut in
 theorem height_relation_descent_of_cut : HeightRelationDescentOfCut := by
-  intro cut G G' hG g σ F _ _ _ S c t hσ hS hApprox r ⟨H₀, hHeightEq, hIndexWeightEq, hHeight, hZeroTerm⟩
+  intro cut G G' hG g σ F _ _ _ S c t hσ hS hApprox r ⟨H₀, hHeightEq, hIndexWeightEq, hHeight, hHouseZero⟩
   classical
   have hT : S.T.card ≤ g := (Finset.card_le_univ S.T).trans hσ
   obtain ⟨ℓ, j, hℓ, hE⟩ := cut σ F F S.T (fun i => aeval (Sum.elim (fun k => C (c k)) X) (S.R i)) t H₀ hApprox.2
-    (by simpa [MvPolynomial.map_id] using hHeightEq) hZeroTerm
+    (by simpa [MvPolynomial.map_id] using hHeightEq) hHouseZero
   have hLengthLe2 : ℓ.length ≤ g := hℓ.trans hIndexWeightEq
-  obtain ⟨hQAux, hQAux6⟩ := formalIteratedDerivative_bounds (γ := S.γ) ℓ hIndexWeightEq hT hLengthLe2
-  have hgGrowth := hG.1
-  have h₀ : g ≤ G^[2] g := hgGrowth.le_growth_iterate 2 g
-  have h₁ : 1 ≤ G^[2] g := le_trans (by norm_num) (hgGrowth.thousand_le_iterate g)
-  have hs : g + 1 ≤ G^[3] g := hgGrowth.val_add_le h₀ h₁
-  have hp : (g + 1) ^ g ≤ G^[4] g := hgGrowth.twice_pow_le hs (hgGrowth.up h₀ (by norm_num))
-  have hq : (g + 1) ^ g * (g + 1) ^ g ≤ G' g := hG.le (hgGrowth.val_prod_le_add hp hp) (by norm_num)
-  have hc : g + (g + 1) ^ g ≤ G' g := hG.le (hgGrowth.val_add_le (hgGrowth.up h₀ (by norm_num)) hp) (by norm_num)
+  obtain ⟨hTRel, hGammaRel⟩ := formalIteratedDerivative_bounds (γ := S.γ) ℓ hIndexWeightEq hT hLengthLe2
+  have hGMono := hG.1
+  have h₀ : g ≤ G^[2] g := hGMono.le_growth_iterate 2 g
+  have h₁ : 1 ≤ G^[2] g := le_trans (by norm_num) (hGMono.thousand_le_iterate g)
+  have hs : g + 1 ≤ G^[3] g := hGMono.val_add_le h₀ h₁
+  have hp : (g + 1) ^ g ≤ G^[4] g := hGMono.twice_pow_le hs (hGMono.up h₀ (by norm_num))
+  have hq : (g + 1) ^ g * (g + 1) ^ g ≤ G' g := hG.le (hGMono.val_prod_le_add hp hp) (by norm_num)
+  have hc : g + (g + 1) ^ g ≤ G' g := hG.le (hGMono.val_add_le (hGMono.up h₀ (by norm_num)) hp) (by norm_num)
   have hd : g + 1 ≤ G' g := hG.le hs (by norm_num)
   have hg : g ≤ G' g := hG.le h₀ (by norm_num)
   have hQ : Bounded2 (G' g) (formalIteratedDerivative S.γ H₀ ℓ) :=
-    ⟨hQAux.trans hd, hQAux6.trans (hq.trans (Nat.lt_two_pow_self).le)⟩
+    ⟨hTRel.trans hd, hGammaRel.trans (hq.trans (Nat.lt_two_pow_self).le)⟩
   refine ⟨extendParamsAndEraseCoord S H₀.support j (formalIteratedDerivative S.γ H₀ ℓ), Sum.elim c fun m => H₀.coeff m.1, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩,
     ?_, Finset.card_erase_lt_of_mem j.2⟩
   · show Fintype.card (S.γ ⊕ H₀.support) ≤ G' g

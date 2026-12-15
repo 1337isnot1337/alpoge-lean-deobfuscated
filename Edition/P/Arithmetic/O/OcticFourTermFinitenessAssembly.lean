@@ -8,7 +8,7 @@ import P.Arithmetic.O.OcticPairingAndValuationBounds
 import P.Arithmetic.C.CubicTransferAndDiagonalCurveReductions
 
 noncomputable section
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
 def OddOcticFourTermFiniteness : Prop := ∀ c : Fin 4 → ℤ, (∀ i, Odd (c i)) →
@@ -143,15 +143,15 @@ def TranslationGivesChoice : Prop := DyadicOcticApproximationBounds → Choice
 def TranslationGivesSelection : Prop := DyadicOcticApproximationBounds → Choice → SelectionNondegeneracy
 def EighthPowerFinitenessFromDescent : Prop := OddOcticFourTermFiniteness → EighthPowerSumFiniteness
 
-theorem odd_octic_finite_of_reductions (e1 : DiagonalLowGenusModelReduction) (e2 : PadicFlowAndCoreTransfer) (e3 : FinitePrincipalDivisorSupport) (r : DyadicOcticApproximationBounds) (c : TranslationGivesChoice)
+theorem odd_octic_finite_of_reductions (e1 : DiagonalLowGenusModelReduction) (e2 : PadicFlowAndCoreTransfer) (hValFactor : FinitePrincipalDivisorSupport) (r : DyadicOcticApproximationBounds) (c : TranslationGivesChoice)
     (t : TranslationGivesSelection) (h1 : Hypotheses2 UniformTopDimension) (h2 : Hypotheses2 TopDominanceRigidity) (h3 : BoundaryValuationNonneg) (h4 : BoxIntegrality) (h5 : EquivalentValuationsAgree)
-    (h6 : Hypotheses2 SegmentOutputsTransfer) (h7 : Hypotheses2 FullTransfersToFlat) (hMulLe33 : Hypotheses2 NonFullDichotomy) (hGrowth : Hypotheses2 CrossPairApproximationBound) (hAux2 : Hypotheses2 FlatApproximationBounds)
-    (hPowLe2 : FlatNormalizationSwapInvariant) (hEleven : Hypotheses2 ContractedFlatCase) (h12 : Hypotheses2 DirectionalValuationBounds) (h13 : QuadrilateralBound) (hFour : Hypotheses2 SpecialPlaceSegmentExclusionAndFullBound) (g1 : TopLevelReduction) (g2 : SegmentOrFlatReduction)
-    (reduce_last_normalized_ratio_eq_one : FlatLowerBoundReduction) (hComp11 : OcticMinorNonvanishingAndPlaceRegularity) (hSizeBound9 : RationalFieldDerivationExists) (hGLe4 : SpecialPlaceExclusionReduction) (hDoubleG : FinitenessReduction) : OddOcticFourTermFiniteness :=
+    (hPowBound44 : Hypotheses2 SegmentOutputsTransfer) (h7 : Hypotheses2 FullTransfersToFlat) (hMulLe33 : Hypotheses2 NonFullDichotomy) (hAtlasLarge : Hypotheses2 CrossPairApproximationBound) (hValEq61 : Hypotheses2 FlatApproximationBounds)
+    (hApprox70 : FlatNormalizationSwapInvariant) (hAdmissible82 : Hypotheses2 ContractedFlatCase) (h12 : Hypotheses2 DirectionalValuationBounds) (h13 : QuadrilateralBound) (hThetaPowNe : Hypotheses2 SpecialPlaceSegmentExclusionAndFullBound) (g1 : TopLevelReduction) (g2 : SegmentOrFlatReduction)
+    (reduce_last_normalized_ratio_eq_one : FlatLowerBoundReduction) (hWronskian4 : OcticMinorNonvanishingAndPlaceRegularity) (hRationalDeriv : RationalFieldDerivationExists) (hLengthReduction : SpecialPlaceExclusionReduction) (hFiniteness7 : FinitenessReduction) : OddOcticFourTermFiniteness :=
   have c := c r
   have t := t r c
   have e := g1 t (h1 r c t) (h2 r c t) h3 h4 h5
-  hDoubleG e1 e2 e3 hComp11 hSizeBound9 (hGLe4 hComp11 (g2 c t h3 h4 h5 e (h6 r c t) (h7 r c t) (hMulLe33 r c t) (hGrowth r c t))
-    (reduce_last_normalized_ratio_eq_one c h3 h4 h5 e (hAux2 r c t) hPowLe2 (hEleven r c t) (h12 r c t) h13) (hFour r c t))
+  hFiniteness7 e1 e2 hValFactor hWronskian4 hRationalDeriv (hLengthReduction hWronskian4 (g2 c t h3 h4 h5 e (hPowBound44 r c t) (h7 r c t) (hMulLe33 r c t) (hAtlasLarge r c t))
+    (reduce_last_normalized_ratio_eq_one c h3 h4 h5 e (hValEq61 r c t) hApprox70 (hAdmissible82 r c t) (h12 r c t) h13) (hThetaPowNe r c t))
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

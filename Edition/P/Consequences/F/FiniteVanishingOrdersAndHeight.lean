@@ -43,14 +43,14 @@ private lemma order_mul_log_norm_eq_log_pos_inv {L : Type} [Field L] [NumberFiel
 private lemma sum_pos_orders_le_log_height {L : Type} [Field L] [NumberField L] {x : L} (hx : x ≠ 0)
     (S : Finset (HeightOneSpectrum (𝓞 L))) :
     ∑ w ∈ S, (max (projectiveVanishingOrder w x) 0 : ℝ) * log (Ideal.absNorm w.asIdeal) ≤ logHeight₁ x := by
-  have hPointwise : ∀ w ∈ S, (max (projectiveVanishingOrder w x) 0 : ℝ) * log (Ideal.absNorm w.asIdeal) ≤
+  have hLocalLogLe : ∀ w ∈ S, (max (projectiveVanishingOrder w x) 0 : ℝ) * log (Ideal.absNorm w.asIdeal) ≤
       log⁺ (FinitePlace.mk w x⁻¹) := by
     intro w _
     rcases le_total 0 (projectiveVanishingOrder w x) with h | h
     · rw [max_eq_left (by exact_mod_cast h), order_mul_log_norm_eq_log_pos_inv w hx h]
     · rw [max_eq_right (by exact_mod_cast h), zero_mul]
       exact Real.posLog_nonneg
-  refine (Finset.sum_le_sum hPointwise).trans ?_
+  refine (Finset.sum_le_sum hLocalLogLe).trans ?_
   rw [← logHeight₁_inv, NumberField.logHeight₁_eq]
   have hinf : 0 ≤ ∑ v : InfinitePlace L, (v.mult : ℝ) * log⁺ (v x⁻¹) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (by positivity) Real.posLog_nonneg

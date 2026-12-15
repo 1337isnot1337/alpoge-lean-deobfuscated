@@ -19,10 +19,10 @@ private lemma integrableOn_log_norm_unit_ball : IntegrableOn (fun z : ℂ => Rea
   refine integrableOn_ball_of_norm_le_rpow (C := 1) (α := 1) (by rw [hd]; norm_num) (by rw [hd]; norm_num) ?_
     (Real.measurable_log.comp measurable_norm).aestronglyMeasurable
   refine (ae_restrict_iff' measurableSet_ball).2 (Filter.Eventually.of_forall fun z hz => ?_)
-  have hLt : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
+  have hzLt : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
   rcases (norm_nonneg z).eq_or_lt with h0 | hpos
   · rw [← h0, Real.zero_rpow (by norm_num)]; simp
-  · rw [Real.norm_eq_abs, abs_of_nonpos (Real.log_nonpos (norm_nonneg z) hLt.le), Real.rpow_neg_one, one_mul]
+  · rw [Real.norm_eq_abs, abs_of_nonpos (Real.log_nonpos (norm_nonneg z) hzLt.le), Real.rpow_neg_one, one_mul]
     have := Real.log_le_sub_one_of_pos (inv_pos.2 hpos)
     rw [Real.log_inv] at this
     linarith [inv_pos.2 hpos]
@@ -53,7 +53,7 @@ private lemma abs_projective_form_le_norm_ratio {y : ComplexVec N} (hy : y ≠ 0
     |projectiveMetricSq y V| ≤ (N + N ^ 2) * ‖V‖ ^ 2 / ‖y‖ ^ 2 := by
   have hpos : 0 < ‖y‖ ^ 2 := by positivity
   have ha : ‖y‖ ^ 2 ≤ normSq2 y := norm_sq_le_normSq3 y
-  have haPos : 0 < normSq2 y := hpos.trans_le ha
+  have hNormPos : 0 < normSq2 y := hpos.trans_le ha
   have hc : normSq2 V ≤ N * ‖V‖ ^ 2 := normSq_le_card_mul_norm_sq V
   have hc0 : 0 ≤ normSq2 V := Finset.sum_nonneg fun i _ => sq_nonneg _
   have hd : ‖star y ⬝ᵥ V‖ ^ 2 ≤ N ^ 2 * ‖y‖ ^ 2 * ‖V‖ ^ 2 := by
@@ -67,7 +67,7 @@ private lemma abs_projective_form_le_norm_ratio {y : ComplexVec N} (hy : y ≠ 0
           div_le_div₀ (by positivity) hd (by positivity) (pow_le_pow_left₀ hpos.le ha 2)
       _ = N ^ 2 * ‖V‖ ^ 2 / ‖y‖ ^ 2 := by field_simp
   rw [hsplit]
-  have e1 : 0 ≤ normSq2 V / normSq2 y := div_nonneg hc0 haPos.le
+  have e1 : 0 ≤ normSq2 V / normSq2 y := div_nonneg hc0 hNormPos.le
   have e2 : 0 ≤ ‖star y ⬝ᵥ V‖ ^ 2 / normSq2 y ^ 2 := by positivity
   rw [abs_le]
   constructor
@@ -98,30 +98,30 @@ theorem tendsto_rescaled_weighted_green_energy (hF : FormRepresentationInput) (C
     (hY : C.toPair.IsSmoothFormDisk Y) (hconv : TendstoLocallyUniformlyOn X Y atTop (ball 0 1)) (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun k => C.weightedGreenEnergy δ φ fun z => X k (r * z)) atTop
       (𝓝 (C.weightedGreenEnergy δ φ fun z => Y (r * z))) := by
-  obtain ⟨⟨H, hHEstimate, hH⟩, ⟨b, hb⟩, -, -⟩ := hF N n C δ φ hφ
+  obtain ⟨⟨H, hHSpec, hH⟩, ⟨b, hb⟩, -, -⟩ := hF N n C δ φ hφ
   have hS : IsCompact (closedBall (0 : ℂ) r) := isCompact_closedBall 0 r
-  have hSuppSub : closedBall (0 : ℂ) r ⊆ ball 0 1 := closedBall_subset_ball hr.2
+  have hBallSub : closedBall (0 : ℂ) r ⊆ ball 0 1 := closedBall_subset_ball hr.2
   have hw : ∀ z ∈ ball (0 : ℂ) 1, (r : ℂ) * z ∈ closedBall (0 : ℂ) r := fun z hz => by
     rw [mem_closedBall_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]
     exact mul_le_of_le_one_right hr.1.le (mem_ball_zero_iff.1 hz).le
   have hderiv : TendstoLocallyUniformlyOn (fun k => deriv (X k)) (deriv Y) atTop (ball 0 1) :=
     hconv.deriv (Eventually.of_forall fun k => (hX k).1) isOpen_ball
   have hu : TendstoUniformlyOn X Y atTop (closedBall 0 r) :=
-    (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).1 hconv _ hSuppSub hS
+    (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).1 hconv _ hBallSub hS
   have hud : TendstoUniformlyOn (fun k => deriv (X k)) (deriv Y) atTop (closedBall 0 r) :=
-    (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).1 hderiv _ hSuppSub hS
-  obtain ⟨μ, hμ, hNormLower4⟩ : ∃ μ > 0, ∀ z ∈ closedBall (0 : ℂ) r, μ ≤ ‖Y z‖ := by
-    obtain ⟨z₀, hz₀, hMin2⟩ := hS.exists_isMinOn ⟨0, mem_closedBall_self hr.1.le⟩
-      (continuous_norm.comp_continuousOn (hY.1.continuousOn.mono hSuppSub))
-    exact ⟨‖Y z₀‖, norm_pos_iff.2 (hY.2 z₀ (hSuppSub hz₀)).1.1, fun z hz => hMin2 hz⟩
-  have hXAnalytic2 : ∀ k, AnalyticOnNhd ℂ (X k) (ball 0 1) := fun k => (hX k).1.analyticOnNhd isOpen_ball
+    (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).1 hderiv _ hBallSub hS
+  obtain ⟨μ, hμ, hMuLe⟩ : ∃ μ > 0, ∀ z ∈ closedBall (0 : ℂ) r, μ ≤ ‖Y z‖ := by
+    obtain ⟨z₀, hz₀, hMin⟩ := hS.exists_isMinOn ⟨0, mem_closedBall_self hr.1.le⟩
+      (continuous_norm.comp_continuousOn (hY.1.continuousOn.mono hBallSub))
+    exact ⟨‖Y z₀‖, norm_pos_iff.2 (hY.2 z₀ (hBallSub hz₀)).1.1, fun z hz => hMin hz⟩
+  have hXAnalytic : ∀ k, AnalyticOnNhd ℂ (X k) (ball 0 1) := fun k => (hX k).1.analyticOnNhd isOpen_ball
   have hYAnalytic : AnalyticOnNhd ℂ Y (ball 0 1) := hY.1.analyticOnNhd isOpen_ball
   obtain ⟨M, hM⟩ : ∃ M, ∀ z ∈ closedBall (0 : ℂ) r, ‖deriv Y z‖ ≤ M :=
-    hS.exists_bound_of_continuousOn (hYAnalytic.deriv.continuousOn.mono hSuppSub)
-  have hMBound : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_closedBall_self hr.1.le))
-  have hEventually5 : ∀ᶠ k in atTop, ∀ z ∈ closedBall (0 : ℂ) r, dist (Y z) (X k z) < μ / 2 :=
+    hS.exists_bound_of_continuousOn (hYAnalytic.deriv.continuousOn.mono hBallSub)
+  have hMNonneg : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_closedBall_self hr.1.le))
+  have hUnifClose : ∀ᶠ k in atTop, ∀ z ∈ closedBall (0 : ℂ) r, dist (Y z) (X k z) < μ / 2 :=
     Metric.tendstoUniformlyOn_iff.1 hu _ (half_pos hμ)
-  have hLocalBound9 : ∀ᶠ k in atTop, ∀ z ∈ closedBall (0 : ℂ) r, dist (deriv Y z) (deriv (X k) z) < 1 :=
+  have hDerivClose : ∀ᶠ k in atTop, ∀ z ∈ closedBall (0 : ℂ) r, dist (deriv Y z) (deriv (X k) z) < 1 :=
     Metric.tendstoUniformlyOn_iff.1 hud _ one_pos
   have hd : ∀ (f : ℂ → ComplexVec N) (z : ℂ), deriv (fun z => f (r * z)) z = (r : ℂ) • deriv f (r * z) :=
     fun f z => deriv_comp_mul_left (r : ℂ) f z
@@ -130,10 +130,10 @@ theorem tendsto_rescaled_weighted_green_energy (hF : FormRepresentationInput) (C
     intro f hf
     have han : AnalyticOnNhd ℂ f (ball 0 1) := hf.1.analyticOnNhd isOpen_ball
     have hm : ContinuousOn (fun z : ℂ => (r : ℂ) * z) (ball 0 1) := by fun_prop
-    have hmaps : MapsTo (fun z : ℂ => (r : ℂ) * z) (ball 0 1) (ball 0 1) := fun z hz => hSuppSub (hw z hz)
+    have hmaps : MapsTo (fun z : ℂ => (r : ℂ) * z) (ball 0 1) (ball 0 1) := fun z hz => hBallSub (hw z hz)
     have h1 : ContinuousOn (fun z => f (r * z)) (ball 0 1) := han.continuousOn.comp hm hmaps
     have h2 : ContinuousOn (fun z => H (f (r * z))) (ball 0 1) :=
-      hHEstimate.comp h1 fun z hz => (hf.2 _ (hmaps hz)).1
+      hHSpec.comp h1 fun z hz => (hf.2 _ (hmaps hz)).1
     have h3 : ContinuousOn (fun z => (r : ℂ) • deriv f (r * z)) (ball 0 1) :=
       fun z hz => ((han.deriv.continuousOn.comp hm hmaps) z hz).const_smul (r : ℂ)
     refine (continuous_hermForm_uncurry.comp_continuousOn (h2.prodMk h3)).congr fun z hz => ?_
@@ -145,15 +145,15 @@ theorem tendsto_rescaled_weighted_green_energy (hF : FormRepresentationInput) (C
     (Eventually.of_forall fun k => ?_) ?_ ?_ ?_
   · exact ((measurable_const.mul (Real.measurable_log.comp measurable_norm).neg).aestronglyMeasurable).mul
       ((hcont _ (hX k)).aestronglyMeasurable measurableSet_ball)
-  · filter_upwards [hEventually5, hLocalBound9] with k h1 h2
+  · filter_upwards [hUnifClose, hDerivClose] with k h1 h2
     refine (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => ?_)
     have hwz := hw z hz
-    have hy : X k (r * z) ∈ C.periodPoints2 := ((hX k).2 _ (hSuppSub hwz)).1
-    have hXsAux : μ / 2 ≤ ‖X k (r * z)‖ := by
+    have hy : X k (r * z) ∈ C.periodPoints2 := ((hX k).2 _ (hBallSub hwz)).1
+    have hXLower : μ / 2 ≤ ‖X k (r * z)‖ := by
       have := h1 _ hwz
       rw [dist_eq_norm] at this
       have := norm_sub_norm_le (Y (r * z)) (X k (r * z))
-      linarith [hNormLower4 _ hwz]
+      linarith [hMuLe _ hwz]
     have hV : ‖(r : ℂ) • deriv (X k) (r * z)‖ ≤ M + 1 := by
       have := h2 _ hwz
       rw [dist_eq_norm] at this
@@ -172,15 +172,15 @@ theorem tendsto_rescaled_weighted_green_energy (hF : FormRepresentationInput) (C
     gcongr
   · exact ((integrableOn_log_norm_unit_ball.abs.const_mul (2 / Real.pi)).mul_const _)
   · refine (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun z hz => ?_)
-    have hw1 := hSuppSub (hw z hz)
+    have hw1 := hBallSub (hw z hz)
     simp only [hd]
     refine Tendsto.const_mul _ ?_
-    have hHeightBound2 : Tendsto (fun k => H (X k (r * z))) atTop (𝓝 (H (Y (r * z)))) :=
-      (hHEstimate _ (hY.2 _ hw1).1).tendsto.comp
+    have hHTendsto : Tendsto (fun k => H (X k (r * z))) atTop (𝓝 (H (Y (r * z)))) :=
+      (hHSpec _ (hY.2 _ hw1).1).tendsto.comp
         (tendsto_nhdsWithin_iff.2 ⟨hconv.tendsto_at hw1, Eventually.of_forall fun k => ((hX k).2 _ hw1).1⟩)
-    have hV6 : Tendsto (fun k => (r : ℂ) • deriv (X k) (r * z)) atTop (𝓝 ((r : ℂ) • deriv Y (r * z))) :=
+    have hDerivTendsto : Tendsto (fun k => (r : ℂ) • deriv (X k) (r * z)) atTop (𝓝 ((r : ℂ) • deriv Y (r * z))) :=
       (hderiv.tendsto_at hw1).const_smul _
-    have := (continuous_hermForm_uncurry.tendsto _).comp (hHeightBound2.prodMk_nhds hV6)
+    have := (continuous_hermForm_uncurry.tendsto _).comp (hHTendsto.prodMk_nhds hDerivTendsto)
     rw [(hH _ (hY.2 _ hw1).1).2]
     refine this.congr fun k => ?_
     simp only [Function.comp]

@@ -11,10 +11,9 @@ public import P.Arithmetic.S.SphereExponentialSumMoments
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.LevelBounds
-open ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open ArithmeticCore.IntegralPointCounting2.MainBound
 
-theorem sphere_moment_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC :
-    DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound) (hT : secondDominantCaseBound)
+theorem sphere_moment_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC : DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound) (hT : secondDominantCaseBound)
     (hU : thirdDominantCaseBound) (hN : EnergyConstantAtLeastOne) (hL : HigherMomentBound) (C : ℝ → ℝ) (hP : orthogonalPairCountBound C) :
     sphereMomentBound (fun ε => 3 + 3 * C ε * 4 ^ ε) := by
   have hE := sphere_energy_of_pair_count hQ hD hC hS hT hU C hP

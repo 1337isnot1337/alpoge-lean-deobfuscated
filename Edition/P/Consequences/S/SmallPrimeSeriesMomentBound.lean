@@ -41,15 +41,15 @@ theorem small_prime_series_of_coefficients : SmallPrimeFactorFromCoefficients :=
   · rw [← hasSum_nat_add_iff' 2]
     simpa [Finset.sum_range_succ, average_coefficient_one, hc1, hk, smallPrimeEulerFactor] using hsum.hasSum
   set r : ℝ := (p : ℝ) ^ (-(5 : ℝ) / 36) with hr
-  have hPowBound8 (e : ℕ) : ((p : ℝ) ^ e) ^ ((1 : ℝ) / 36) = p ^ ((e : ℝ) / 36) := by
+  have hRpowScale (e : ℕ) : ((p : ℝ) ^ e) ^ ((1 : ℝ) / 36) = p ^ ((e : ℝ) / 36) := by
     rw [← rpow_natCast, ← rpow_mul hp0.le]
     ring_nf
-  have hTailBound (e : ℕ) : (p : ℝ) ^ 13 * r ^ e = p ^ (13 - 5 * (e : ℝ) / 36) := by
+  have hPowMulR (e : ℕ) : (p : ℝ) ^ 13 * r ^ e = p ^ (13 - 5 * (e : ℝ) / 36) := by
     rw [hr, ← rpow_mul_natCast hp0.le, ← rpow_natCast, ← rpow_add hp0]
     ring_nf
-  have hPointwise (e : ℕ) :
+  have hTermBound24 (e : ℕ) :
       |weightedResidueAverage f (p ^ e)| * ((p : ℝ) ^ e) ^ ((1 : ℝ) / 36) ≤ p ^ 13 * r ^ e := by
-    rw [hPowBound8, hTailBound]
+    rw [hRpowScale, hPowMulR]
     match e with
     | 0 =>
       rw [pow_zero, average_coefficient_one, abs_one, one_mul]
@@ -68,7 +68,7 @@ theorem small_prime_series_of_coefficients : SmallPrimeFactorFromCoefficients :=
         _ ≤ p ^ (13 - 5 * ((k + 2 : ℕ) : ℝ) / 36) :=
             rpow_le_rpow_of_exponent_le hp1.le (by push_cast; linarith)
   calc ∑ e ∈ Finset.range E, |weightedResidueAverage f (p ^ e)| * ((p : ℝ) ^ e) ^ ((1 : ℝ) / 36)
-      ≤ ∑ e ∈ Finset.range E, (p : ℝ) ^ 13 * r ^ e := Finset.sum_le_sum fun e _ ↦ hPointwise e
+      ≤ ∑ e ∈ Finset.range E, (p : ℝ) ^ 13 * r ^ e := Finset.sum_le_sum fun e _ ↦ hTermBound24 e
     _ = p ^ 13 * ∑ e ∈ Finset.Ico 0 E, r ^ e := by rw [← Finset.mul_sum, Finset.range_eq_Ico]
     _ ≤ p ^ 13 * (r ^ 0 / (1 - r)) := by
       gcongr

@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.DiophantineExamples.ExplicitInequalities2
 open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField NumberField Height Module
 
-section Inputs
+section Auxiliary69
 def Bounded2 (g : ℕ) {σ : Type} (P : MvPolynomial σ ℤ) : Prop :=
   P.totalDegree ≤ g ∧ ∑ a ∈ P.support, (P.coeff a).natAbs ≤ 2 ^ g
 def HomogeneousRelationOrBound (e K : ℕ → ℕ) : Prop :=
@@ -32,7 +32,7 @@ def BoundedNumberFieldZero (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (h : ℝ) (
   Fintype.card σ ≤ g → 0 ≤ h → (∀ f ∈ I, DegreeHeightBounded g h f) → (∃ u : σ → AlgebraicClosure ℚ, VanishesOnSet I u) →
     ∃ (F : Type) (_ : Field F) (_ : NumberField F) (u : σ → F), DegreeDiscriminantBounded (G g) (G g * (1 + h)) F ∧ VanishesOnSet I u ∧
       ∀ i, logHeight₁ (u i) ≤ G g * (1 + h)
-end Inputs
+end Auxiliary69
 
 def deriv_le_of_monomial_bound (s : Fin 4 → ℤ) : ℕ :=
   ((∏ i, s i).natAbs.primeFactors.filter fun l : ℕ => ∃ i, (l : ℤ) ∣ s i ∧ ¬ (l : ℤ) ^ 7 ∣ s i).prod id
@@ -55,10 +55,10 @@ def ratio_scalar_descends {R : Type} [CommRing R] (z x y : R) (i : Fin 4) : R :=
 def top : Polynomial ℚ := aeval ![1, Polynomial.X] (homogeneousComponent Ψ.totalDegree Ψ)
 structure Frame (s : Fin 4 → ℤ) (a b d : ℤ) : Prop where
   size : Bounded2 n Ψ ∧ ∀ i j, (c i j).natAbs ≤ 2 ^ n
-  exists_torsion_mul_eval_ne_zero : Irreducible (map (Int.castRingHom ℚ) Ψ)
+  irred2 : Irreducible (map (Int.castRingHom ℚ) Ψ)
   inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (ratio_scalar_descends c 0 1 Polynomial.X i)
   sum : ∀ j, ∑ i, c i j = 0
-  jet_block_map_eq_top : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
   point : NondegenerateZeroSum s ∧ Finset.univ.gcd s = 1 ∧ s = ratio_scalar_descends c b a d ∧ b ≠ 0 ∧ aeval ![(a / b : ℚ), d / b] Ψ = 0
 def SingularRootsCondition : Prop := (f.map (Int.castRingHom ℚ)).Separable ∧ f.natDegree ≤ 6 * n ^ 2 ∧ (∀ i, |f.coeff i| ≤ coeffHeightBound2 n) ∧
   ∀ x y : AlgebraicClosure ℚ, aeval ![x, y] Ψ = 0 → (aeval ![x, y] (pderiv 1 Ψ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) →

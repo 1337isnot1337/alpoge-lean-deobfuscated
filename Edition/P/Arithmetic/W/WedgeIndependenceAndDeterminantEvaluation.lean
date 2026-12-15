@@ -54,16 +54,16 @@ theorem d_mem_of_is_algebraic [CharZero k] (A : Subalgebra k K) (N : Submodule K
   have hex : ∃ n, ∃ f : A[X], f ≠ 0 ∧ aeval x f = 0 ∧ f.natDegree = n := by
     obtain ⟨f, hf, hfx⟩ := hx
     exact ⟨_, f, hf, hfx, rfl⟩
-  obtain ⟨f, hfNeZero2, hfx, hermitian_pairing_neg_left⟩ := Nat.find_spec hex
-  have hdeg : f.natDegree ≠ 0 := by
+  obtain ⟨f, hfMonic, hfx, hfMin⟩ := Nat.find_spec hex
+  have hfDegNe : f.natDegree ≠ 0 := by
     intro h
     obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h
     rw [aeval_C] at hfx
-    exact hfNeZero2 (by rw [(FaithfulSMul.algebraMap_eq_zero_iff A K).mp hfx, C_0])
+    exact hfMonic (by rw [(FaithfulSMul.algebraMap_eq_zero_iff A K).mp hfx, C_0])
   have hd : aeval x (derivative f) ≠ 0 := by
     intro h
-    have h1 := Nat.find_min' hex ⟨derivative f, derivative_ne_zero.mpr hdeg, h, rfl⟩
-    have h2 := natDegree_derivative_lt hdeg
+    have h1 := Nat.find_min' hex ⟨derivative f, derivative_ne_zero.mpr hfDegNe, h, rfl⟩
+    have h2 := natDegree_derivative_lt hfDegNe
     omega
   have hmem := d_aeval_sub_derivative_smul_mem A N hA x f
   rw [hfx, map_zero, zero_sub, neg_mem_iff] at hmem

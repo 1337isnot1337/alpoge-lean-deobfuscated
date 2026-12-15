@@ -37,11 +37,11 @@ theorem valuation_pow_eq_of_relation (v : Valuation K Γ₀) {a b : ℕ} (ha : 0
     (hG : ∀ m ∈ G.support, m 0 * a + m 1 * b < a * b ∧ v (G.coeff m) < 1)
     (h : z ^ a - y ^ b + MvPolynomial.eval ![y, z] G = 0) : v z ^ a = v y ^ b := by
   have hy0 : v y ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hy)
-  have hZero : v z ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hz)
+  have hvzNeZero : v z ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hz)
   rcases lt_trichotomy (v z ^ a) (v y ^ b) with hlt | heq | hgt
   · exfalso
     have hc : v y ^ b ≠ 0 := pow_ne_zero _ hy0
-    have hLow4 : v (MvPolynomial.eval ![y, z] G) < v y ^ b := by
+    have hEvalLt : v (MvPolynomial.eval ![y, z] G) < v y ^ b := by
       refine valuation_eval_lt v y z G _ hc fun m hm => ⟨(hG m hm).2, ?_⟩
       have hw := (hG m hm).1
       refine (pow_le_pow_iff_left₀ (zero_le) (zero_le) ha.ne').mp ?_
@@ -52,7 +52,7 @@ theorem valuation_pow_eq_of_relation (v : Valuation K Γ₀) {a b : ℕ} (ha : 0
         _ ≤ v y ^ (a * b) := pow_le_pow_of_one_le hy hw.le
         _ = (v y ^ b) ^ a := by rw [← pow_mul, mul_comm]
     have hsum : v (z ^ a + MvPolynomial.eval ![y, z] G) < v y ^ b :=
-      lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt (by rwa [map_pow]) hLow4)
+      lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt (by rwa [map_pow]) hEvalLt)
     have e : z ^ a - y ^ b + MvPolynomial.eval ![y, z] G = -(y ^ b) + (z ^ a + MvPolynomial.eval ![y, z] G) := by
       ring
     rw [e] at h
@@ -62,8 +62,8 @@ theorem valuation_pow_eq_of_relation (v : Valuation K Γ₀) {a b : ℕ} (ha : 0
     exact hc key.symm
   · exact heq
   · exfalso
-    have hc : v z ^ a ≠ 0 := pow_ne_zero _ hZero
-    have hLow4 : v (MvPolynomial.eval ![y, z] G) < v z ^ a := by
+    have hc : v z ^ a ≠ 0 := pow_ne_zero _ hvzNeZero
+    have hEvalLt : v (MvPolynomial.eval ![y, z] G) < v z ^ a := by
       refine valuation_eval_lt v y z G _ hc fun m hm => ⟨(hG m hm).2, ?_⟩
       have hw := (hG m hm).1
       refine (pow_le_pow_iff_left₀ (zero_le) (zero_le) hb.ne').mp ?_
@@ -74,7 +74,7 @@ theorem valuation_pow_eq_of_relation (v : Valuation K Γ₀) {a b : ℕ} (ha : 0
         _ ≤ v z ^ (a * b) := pow_le_pow_of_one_le hz hw.le
         _ = (v z ^ a) ^ b := by rw [← pow_mul]
     have hsum : v (-(y ^ b) + MvPolynomial.eval ![y, z] G) < v z ^ a :=
-      lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt (by rwa [Valuation.map_neg, map_pow]) hLow4)
+      lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt (by rwa [Valuation.map_neg, map_pow]) hEvalLt)
     have e : z ^ a - y ^ b + MvPolynomial.eval ![y, z] G = z ^ a + (-(y ^ b) + MvPolynomial.eval ![y, z] G) := by
       ring
     rw [e] at h

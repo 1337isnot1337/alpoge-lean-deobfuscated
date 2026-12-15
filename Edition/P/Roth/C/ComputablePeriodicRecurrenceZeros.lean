@@ -92,7 +92,7 @@ private theorem recurrence_zero_description_computable {P : ℕ → ℕ} {B : �
 private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ → ℕ → ℕ}
     (hper : UniformZeroPeriodicity P B) (p : List ℤ × List ℤ) (k : ℕ) :
     paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (finiteAndPeriodicZeroLists P B p).1 ∨
-      ∃ progression2 ∈ (finiteAndPeriodicZeroLists P B p).2, progression2.1 ≤ k ∧ k % progression2.2 = progression2.1 % progression2.2 := by
+      ∃ entry4 ∈ (finiteAndPeriodicZeroLists P B p).2, entry4.1 ≤ k ∧ k % entry4.2 = entry4.1 % entry4.2 := by
   obtain ⟨c, u0⟩ := p
   have hc : ∀ i : Fin c.length, |c.get i| ≤ ((maxIntegerEncoding (c ++ u0) : ℕ) : ℤ) := by
     intro i
@@ -108,37 +108,37 @@ private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ �
       exact_mod_cast nat_abs_le_max_encoding (List.mem_append.2 (Or.inr (List.getElem_mem h)))
     · rw [List.getD_eq_default _ _ (by omega)]
       simp
-  obtain ⟨hP, hDataZ⟩ := hper c.length (maxIntegerEncoding (c ++ u0)) (fun i => c.get i)
+  obtain ⟨hP, hPer⟩ := hper c.length (maxIntegerEncoding (c ++ u0)) (fun i => c.get i)
     (fun i => u0.getD i 0) hc hu
   have hZ' : ∀ k k', B c.length (maxIntegerEncoding (c ++ u0)) < k →
       B c.length (maxIntegerEncoding (c ++ u0)) < k' → k % P c.length = k' % P c.length →
-      (paddedSkolemSequence c u0 k = 0 ↔ paddedSkolemSequence c u0 k' = 0) := hDataZ
+      (paddedSkolemSequence c u0 k = 0 ↔ paddedSkolemSequence c u0 k' = 0) := hPer
   dsimp only [finiteAndPeriodicZeroLists]
   generalize B c.length (maxIntegerEncoding (c ++ u0)) = b at hZ' ⊢
   generalize P c.length = L at hP hZ' ⊢
   constructor
   · intro hk
-    by_cases hKindsBound : k ≤ b
+    by_cases hkLe23 : k ≤ b
     · exact Or.inl (List.mem_filter.2 ⟨List.mem_range.2 (by omega), decide_eq_true hk⟩)
     · right
       have ht : (k - (b + 1)) % L < L := Nat.mod_lt _ hP
       have hle : b + 1 + (k - (b + 1)) % L ≤ k := by
         have := Nat.mod_le (k - (b + 1)) L
         omega
-      have hCongr3 : k % L = (b + 1 + (k - (b + 1)) % L) % L := by
+      have hModEq : k % L = (b + 1 + (k - (b + 1)) % L) % L := by
         have e : b + 1 + (k - (b + 1)) = k := by omega
         have h := Nat.ModEq.add_left (b + 1) (Nat.mod_modEq (k - (b + 1)) L)
         rw [e] at h
         exact h.symm
-      have hz := (hZ' k _ (by omega) (by omega) hCongr3).1 hk
+      have hz := (hZ' k _ (by omega) (by omega) hModEq).1 hk
       exact ⟨(b + 1 + (k - (b + 1)) % L, L),
         List.mem_map.2 ⟨_, List.mem_filter.2 ⟨List.mem_range.2 ht, decide_eq_true hz⟩, rfl⟩,
-        hle, hCongr3⟩
-  · rintro (h | ⟨progression2, hrAux, hle, hCongr3⟩)
+        hle, hModEq⟩
+  · rintro (h | ⟨entry4, hMem210, hle, hModEq⟩)
     · exact of_decide_eq_true (List.mem_filter.1 h).2
-    · obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hrAux
+    · obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hMem210
       obtain ⟨-, hz⟩ := List.mem_filter.1 ht
-      exact (hZ' k _ (by dsimp only at hle; omega) (by omega) hCongr3).2 (of_decide_eq_true hz)
+      exact (hZ' k _ (by dsimp only at hle; omega) (by omega) hModEq).2 (of_decide_eq_true hz)
 
 theorem computable_zeros_of_periodicity : SkolemZeroSetOfPeriodicSpec := by
   intro hR P B hP hB hper

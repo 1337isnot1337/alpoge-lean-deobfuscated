@@ -11,8 +11,7 @@ public import P.Consequences.W.WeightedMonomialHeightEstimates
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
-    ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
 private lemma sum_div_coord_log_height_le {K : Type*} [Field K] [AdmissibleAbsValues K] {ι : Type*} [Finite ι]
     {n : ℕ} (v : ι → K) (g : Fin n → ι) (k : Fin n) :
@@ -25,12 +24,12 @@ private lemma sum_div_coord_log_height_le {K : Type*} [Field K] [AdmissibleAbsVa
       rw [logHeight_cons_zero]
       exact logHeight_eq_zero_of_subsingleton _
     simpa [h0] using logHeight_comp_le f ![(0 : K), 1]
-  have hAction4 : ![∑ i, v (g i), v (g k)] = fun r => ∑ i, A (r, i) * (v ∘ g) i := by
+  have hVecEq : ![∑ i, v (g i), v (g k)] = fun r => ∑ i, A (r, i) * (v ∘ g) i := by
     ext r
     fin_cases r
     · simp [A, f]
     · simp [A, f, apply_ite, Finset.sum_ite_eq']
-  rw [hAction4]
+  rw [hVecEq]
   refine (logHeight_linearMap_apply_le A (v ∘ g)).trans ?_
   rw [Nat.card_eq_fintype_card, Fintype.card_fin]
   linarith [logHeight_comp_le g v]
@@ -45,15 +44,15 @@ private lemma fourth_pow_term_ratio_height_le {F : Type} [Field F] [NumberField 
     rw [show y ^ 4 = (y ^ 2) ^ 2 by ring, hy]
     simp [Fin.sum_univ_succ, weightedMonomials, fourthPowerTermIndices]
     ring
-  have hSlotAdd : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
+  have hWeightEq17 : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
   have h := sum_div_coord_log_height_le (weightedMonomials a b x) fourthPowerTermIndices k
-  rw [hSlotAdd, hk, ← hsum] at h
+  rw [hWeightEq17, hk, ← hsum] at h
   exact_mod_cast h
 
 theorem explicit_weighted_mass_height_bounds : ExplicitWeightedMassHeightBounds := by
   intro F _ _ a b x y hy hΔ
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have hSlotAdd : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
+  have hWeightEq17 : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
   have hab : a ≠ 0 ∨ b ≠ 0 := by
     by_cases ha : a = 0
     · right
@@ -71,17 +70,17 @@ theorem explicit_weighted_mass_height_bounds : ExplicitWeightedMassHeightBounds 
   have hL := weighted_monomials_height_le hw
   have hHNonneg : 0 ≤ H := logHeight_nonneg _
   have ha0 := zero_le_logHeight₁ a
-  have hNonneg6 := zero_le_logHeight₁ b
+  have hbNonneg := zero_le_logHeight₁ b
   have hx0 := zero_le_logHeight₁ x
   have hy0 := zero_le_logHeight₁ y
-  have hLogTwo : d * Real.log 2 ≤ d := by
+  have hLog2Le : d * Real.log 2 ≤ d := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
     nlinarith
-  have hLog9 : d * Real.log 9 ≤ 8 * d := by
+  have hLog9Le : d * Real.log 9 ≤ 8 * d := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 9 by norm_num)
     nlinarith
-  have hInvSix : 6 * logHeight₁ x ≤ H + 3 * logHeight₁ a + 2 * logHeight₁ b := by
-    have h6 : logHeight₁ (x ^ 6) = 6 * logHeight₁ x := by rw [logHeight₁_pow]; norm_num
+  have hSixHtXLe : 6 * logHeight₁ x ≤ H + 3 * logHeight₁ a + 2 * logHeight₁ b := by
+    have hHeightPow : logHeight₁ (x ^ 6) = 6 * logHeight₁ x := by rw [logHeight₁_pow]; norm_num
     have h3 : logHeight₁ (a ^ 3) = 3 * logHeight₁ a := by rw [logHeight₁_pow]; norm_num
     have h2 : logHeight₁ (b ^ 2) = 2 * logHeight₁ b := by rw [logHeight₁_pow]; norm_num
     rcases hab with ha | hb
@@ -96,11 +95,11 @@ theorem explicit_weighted_mass_height_bounds : ExplicitWeightedMassHeightBounds 
     have h3 : logHeight₁ (x ^ 3) = 3 * logHeight₁ x := by rw [logHeight₁_pow]; norm_num
     have e1 := logHeight₁_add_le (x ^ 3 + a * x) b
     have e2 := logHeight₁_add_le (x ^ 3) (a * x)
-    have e3 := logHeight₁_mul_le a x
-    rw [← hy, h2, hSlotAdd] at e1
-    rw [hSlotAdd, h3] at e2
+    have hMulLe := logHeight₁_mul_le a x
+    rw [← hy, h2, hWeightEq17] at e1
+    rw [hWeightEq17, h3] at e2
     linarith
-  have huFourth : logHeight₁ ((x / y) ^ 4 * a) ≤ d * Real.log 9 + H := by
+  have hHeightLe : logHeight₁ ((x / y) ^ 4 * a) ≤ d * Real.log 9 + H := by
     have e : (x / y) ^ 4 * a = (y ^ 4 / weightedMonomials a b x 1)⁻¹ := by
       simp only [weightedMonomials]
       simp
@@ -108,7 +107,7 @@ theorem explicit_weighted_mass_height_bounds : ExplicitWeightedMassHeightBounds 
     rw [e, logHeight₁_inv]
     have := fourth_pow_term_ratio_height_le hy 1 1 rfl
     linarith
-  have hU9 : 2 * logHeight₁ ((x / y) ^ 6 * b) ≤ 3 * (d * Real.log 9 + H) := by
+  have hHeight6Le : 2 * logHeight₁ ((x / y) ^ 6 * b) ≤ 3 * (d * Real.log 9 + H) := by
     have e : ((x / y) ^ 6 * b) ^ 2 = ((y ^ 4 / weightedMonomials a b x 0) * (y ^ 4 / weightedMonomials a b x 0) *
         (y ^ 4 / weightedMonomials a b x 6))⁻¹ := by
       simp only [weightedMonomials]
@@ -119,9 +118,9 @@ theorem explicit_weighted_mass_height_bounds : ExplicitWeightedMassHeightBounds 
     rw [← h2, e, logHeight₁_inv]
     have m1 := logHeight₁_mul_le ((y ^ 4 / weightedMonomials a b x 0) * (y ^ 4 / weightedMonomials a b x 0))
       (y ^ 4 / weightedMonomials a b x 6)
-    have rho_inv_mul_rho := logHeight₁_mul_le (y ^ 4 / weightedMonomials a b x 0) (y ^ 4 / weightedMonomials a b x 0)
-    have hK6 := fourth_pow_term_ratio_height_le hy 0 0 rfl
-    have hLeMulL := fourth_pow_term_ratio_height_le hy 6 8 rfl
+    have hMulSelfLe := logHeight₁_mul_le (y ^ 4 / weightedMonomials a b x 0) (y ^ 4 / weightedMonomials a b x 0)
+    have hRatio0 := fourth_pow_term_ratio_height_le hy 0 0 rfl
+    have hRatio6 := fourth_pow_term_ratio_height_le hy 6 8 rfl
     linarith
   have hW : weightedPointHeight2 a b x = H / (12 * d) := rfl
   simp only [ht, hW]

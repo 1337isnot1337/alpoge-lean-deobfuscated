@@ -79,45 +79,45 @@ private theorem nested_growth_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G'
   have h₅ := hG.growth_le_step h₄
   have h₆ := hG.growth_le_step h₅
   set M := G^[6] g with hM
-  have hMemSpan : g ≤ M := hG.le_growth_iterate 6 g
-  have hcSpec2 : G g ≤ M := hG.up (hG.growth_le_step (i := 0) le_rfl) (by norm_num)
+  have hgLe : g ≤ M := hG.le_growth_iterate 6 g
+  have hGgLe : G g ≤ M := hG.up (hG.growth_le_step (i := 0) le_rfl) (by norm_num)
   have hMLower5 : 8 * g + 12 ≤ M := hG.up h₄ (by norm_num)
   have hGMLe : G (8 * g + 12) ≤ M := hG.up h₅ (by norm_num)
-  have hPowLe : 1000 ≤ M := hG.up h₂ (by norm_num)
-  have h₇ : M ^ 3 ≤ G^[7] g := hG.twice_pow_le le_rfl (le_trans (by norm_num) hPowLe)
+  have hMGe : 1000 ≤ M := hG.up h₂ (by norm_num)
+  have h₇ : M ^ 3 ≤ G^[7] g := hG.twice_pow_le le_rfl (le_trans (by norm_num) hMGe)
   refine hL.le (i := 7) (le_trans ?_ h₇) (by norm_num)
-  have hProdBound := Nat.mul_le_mul (Nat.add_le_add_right hGMLe 1) hGMLe
-  nlinarith [Nat.mul_le_mul_right (M * M) hPowLe, Nat.mul_le_mul_right M hPowLe]
+  have hMulLe2 := Nat.mul_le_mul (Nat.add_le_add_right hGMLe 1) hGMLe
+  nlinarith [Nat.mul_le_mul_right (M * M) hMGe, Nat.mul_le_mul_right M hMGe]
 
 theorem preperiodic_reduction_bound : SimplePrimitivePrimeBoundReduction := by
   intro G G' hL hBalance hESpec hApproxOf hSL hNondegCoords hLP hPRelation g F _ _ hF local_bound d f α β hd hf hβ hα0 hfin hPrimeAux
     n hn
   classical
-  obtain ⟨i, hi, s, hs, hImage13⟩ := hApproxOf F d f β hd hPrimeAux
-  obtain ⟨P, Q, hsP, hComp2, hPQ, hcop⟩ := hSL F d f β i s (Finset.card_pos.1 (by omega)) hImage13
+  obtain ⟨i, hi, s, hs, hsSpec⟩ := hApproxOf F d f β hd hPrimeAux
+  obtain ⟨P, Q, hsP, hQSpec, hPQ, hcop⟩ := hSL F d f β i s (Finset.card_pos.1 (by omega)) hsSpec
   have hd₁ : 1 ≤ d := by omega
   have hig : i ≤ 8 * g + 12 := by have := hf.1; omega
   have hf₁ : ProjectiveMapHeightBound (8 * g + 12) f := heightBounded_mono2 hf (by omega)
   have hβ₁ : ht β ≤ ((8 * g + 12 : ℕ) : ℝ) := hβ.trans (by exact_mod_cast (by omega))
-  obtain ⟨hPb, S₁, hS₁, hLevelAux⟩ := hLP (8 * g + 12) F d f β i P hd₁ hf₁ hβ₁ hig hComp2
-  obtain ⟨S₂, hS₂, hPAdmissible⟩ := hPRelation (8 * g + 12) F d f β i P Q hd₁ hf₁ hβ₁ hig hComp2.1 hPQ hcop
+  obtain ⟨hPb, S₁, hS₁, hS1Spec⟩ := hLP (8 * g + 12) F d f β i P hd₁ hf₁ hβ₁ hig hQSpec
+  obtain ⟨S₂, hS₂, hS2Spec⟩ := hPRelation (8 * g + 12) F d f β i P Q hd₁ hf₁ hβ₁ hig hQSpec.1 hPQ hcop
   obtain ⟨E, hE⟩ : ∃ E, E = G (G (8 * g + 12)) + 2 * G (8 * g + 12) + G g + g + 1 +
       (2 * (G (8 * g + 12) + 1) * G (8 * g + 12) + 1) := ⟨_, rfl⟩
-  have hPhiAux2 := nested_growth_bound_le_lift hL g
-  rw [← hE] at hPhiAux2
+  have hEBound := nested_growth_bound_le_lift hL g
+  rw [← hE] at hEBound
   obtain ⟨N, rfl⟩ : ∃ N, n = N + i := ⟨n - i, by omega⟩
-  have hConeValue : 3 * G g + 2 * E + 4 ≤ N := by omega
-  have hlt : (E : ℝ) * (N + 1) < 2 ^ (N - G g) := by exact_mod_cast linear_mul_lt_two_pow_sub hConeValue
-  obtain ⟨hsum, hLinearGrowth⟩ := hNondegCoords g F d f α hF hd hf hα0 hfin N
-  obtain ⟨T, hT, hTAux2⟩ := hESpec F (f.iterateApply α) β N
+  have hNLe : 3 * G g + 2 * E + 4 ≤ N := by omega
+  have hlt : (E : ℝ) * (N + 1) < 2 ^ (N - G g) := by exact_mod_cast linear_mul_lt_two_pow_sub hNLe
+  obtain ⟨hsum, hPeriodic⟩ := hNondegCoords g F d f α hF hd hf hα0 hfin N
+  obtain ⟨T, hT, hTSpec⟩ := hESpec F (f.iterateApply α) β N
   obtain ⟨x, hx⟩ : ∃ x, f.iterateApply α N = x := ⟨_, rfl⟩
   obtain ⟨a, ha⟩ : ∃ a, affineRatio x = a := ⟨_, rfl⟩
   have hxa : normalizedProjectiveHeight x = ht a := by rw [← ha, ht_ratio_eq_normalizedHeight]
-  have hh : (2 : ℝ) ^ (N - G g) ≤ ht a := hxa ▸ hx ▸ hLinearGrowth (by omega)
-  have hEZero : (E : ℝ) = G (G (8 * g + 12)) + 2 * G (8 * g + 12) + G g + g + 1 +
+  have hh : (2 : ℝ) ^ (N - G g) ≤ ht a := hxa ▸ hx ▸ hPeriodic (by omega)
+  have hECast : (E : ℝ) = G (G (8 * g + 12)) + 2 * G (8 * g + 12) + G g + g + 1 +
       (2 * (G (8 * g + 12) + 1) * G (8 * g + 12) + 1) := by exact_mod_cast hE
   have hN₀ : (0 : ℝ) ≤ N := N.cast_nonneg
-  have hApprox3 : (E : ℝ) < ht a := by nlinarith [(Nat.cast_nonneg (α := ℝ) E)]
+  have hELt : (E : ℝ) < ht a := by nlinarith [(Nat.cast_nonneg (α := ℝ) E)]
   have hx₁ : x 1 ≠ 0 := by
     intro h0
     have : ht a = 0 := by simp [← ha, affineRatio, h0, ht]
@@ -125,18 +125,18 @@ theorem preperiodic_reduction_bound : SimplePrimitivePrimeBoundReduction := by
     linarith
   have hPa : P.eval a ≠ 0 := by
     intro h0
-    have hRoot5 := hBalance F F P P.natDegree (G (8 * g + 12)) a hComp2.1.ne_zero le_rfl hPb.2
+    have hBalanceP := hBalance F F P P.natDegree (G (8 * g + 12)) a hQSpec.1.ne_zero le_rfl hPb.2
       (by rwa [Polynomial.coe_aeval_eq_eval])
-    have hdeg : (P.natDegree : ℝ) ≤ G (8 * g + 12) := by exact_mod_cast hPb.1
+    have hDegBound52 : (P.natDegree : ℝ) ≤ G (8 * g + 12) := by exact_mod_cast hPb.1
     have hG₀ := Nat.cast_nonneg (α := ℝ) (G (8 * g + 12))
     nlinarith [Nat.cast_nonneg (α := ℝ) (G (G (8 * g + 12))), Nat.cast_nonneg (α := ℝ) (G g),
       Nat.cast_nonneg (α := ℝ) g]
-  have hCount : 2 * ht a - G (G (8 * g + 12)) ≤ simpleZeroLogCount P a := by
+  have hValLower : 2 * ht a - G (G (8 * g + 12)) ≤ simpleZeroLogCount P a := by
     have hg₂ : g ≤ G (8 * g + 12) := le_trans (by omega) (hL.1.lowerTail (8 * g + 12)).le
-    have h₁ := (local_bound (G (8 * g + 12)) P hg₂ hPb hComp2.2.1 a hPa).2
-    have hdeg : (8 : ℝ) ≤ P.natDegree := by exact_mod_cast hs.trans hsP
+    have h₁ := (local_bound (G (8 * g + 12)) P hg₂ hPb hQSpec.2.1 a hPa).2
+    have hDegBound52 : (8 : ℝ) ≤ P.natDegree := by exact_mod_cast hs.trans hsP
     nlinarith [ht_nonneg a]
-  obtain ⟨v, ⟨hva, symplecticPoly, hValNe11⟩, hWitness⟩ : ∃ v : HeightOneSpectrum (𝓞 F),
+  obtain ⟨v, ⟨hva, hvLoc, hValNe11⟩, hWitness⟩ : ∃ v : HeightOneSpectrum (𝓞 F),
       (v.valuation F a ≤ 1 ∧ v.valuation F (P.eval a) < 1 ∧
         ∀ y : F, v.valuation F y < 1 → v.valuation F y ≤ v.valuation F (P.eval a)) ∧
       v ∉ S₁ ∪ S₂ ∪ T := by
@@ -145,30 +145,30 @@ theorem preperiodic_reduction_bound : SimplePrimitivePrimeBoundReduction := by
       hno v ⟨h₁, h₂, h₃⟩
     have hw₁ := normalized_log_norm_union_le (S₁ ∪ S₂) T
     have hw₂ := normalized_log_norm_union_le S₁ S₂
-    have hBetaAux8 : ht β + 1 ≤ g + 1 := by linarith
-    have hNBeta := mul_le_mul_of_nonneg_left hBetaAux8 hN₀
-    have hNoCurve : (N : ℝ) * (G g + g + 1) ≤ N * E := by
+    have hHtLe : ht β + 1 ≤ g + 1 := by linarith
+    have hMulLe := mul_le_mul_of_nonneg_left hHtLe hN₀
+    have hNMulLe : (N : ℝ) * (G g + g + 1) ≤ N * E := by
       refine mul_le_mul_of_nonneg_left ?_ hN₀
       nlinarith [Nat.cast_nonneg (α := ℝ) (G (G (8 * g + 12))),
         Nat.cast_nonneg (α := ℝ) (G (8 * g + 12))]
     rw [hx, hxa] at hsum
     nlinarith [Nat.cast_nonneg (α := ℝ) (G (8 * g + 12))]
   simp only [Finset.mem_union, not_or] at hWitness
-  obtain ⟨⟨hv₁, hv₂⟩, hVZero⟩ := hWitness
+  obtain ⟨⟨hv₁, hv₂⟩, hxSpec⟩ := hWitness
   have hxs (s : ℕ) : f.iterateApply α (N + s) = x 1 ^ d ^ s • f.apply^[s] ![a, 1] := by
     have hsx : x 1 • ![a, 1] = x := by
       ext e
       fin_cases e <;> simp [← ha, affineRatio, mul_div_cancel₀ _ hx₁]
     rw [← iterate_apply_smul, hsx, ← hx, iterateApply, iterateApply, add_comm, Function.iterate_add_apply]
   have hc (s : ℕ) : x 1 ^ d ^ s ≠ 0 := pow_ne_zero _ hx₁
-  have hInf : isSimpleTargetHit v β (f.iterateApply α (N + i)) := by
+  have hAtShift : isSimpleTargetHit v β (f.iterateApply α (N + i)) := by
     rw [hxs, maximalSupported_smul_iff (hc i)]
-    exact hPAdmissible v hv₂ a hva symplecticPoly hValNe11
-  refine ⟨v, ⟨hInf.1, fun m hm hNonzero => ?_⟩, hInf⟩
+    exact hS2Spec v hv₂ a hva hvLoc hValNe11
+  refine ⟨v, ⟨hAtShift.1, fun m hm hmCond => ?_⟩, hAtShift⟩
   rcases lt_or_ge m N with hmN | hmN
-  · exact hTAux2 v hVZero m hmN hNonzero
+  · exact hTSpec v hxSpec m hmN hmCond
   · obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le hmN
     rw [hxs, supported_smul_iff (hc s)]
-    exact (hLevelAux v hv₁ a hva symplecticPoly).2 s (by omega)
+    exact (hS1Spec v hv₁ a hva hvLoc).2 s (by omega)
 
 end ArithmeticResults.HomogeneousMap

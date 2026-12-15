@@ -23,7 +23,7 @@ theorem exists_relation_of_not_indep {K : Type} [Field K] [Algebra ℚ K] {n : �
       ∑ l, aeval t (Q l) * y ^ (l : ℕ) = 0 ∧ aeval t (Q (Fin.last L)) ≠ 0 := by
   rw [algebraicIndependent_iff] at hy
   push Not at hy
-  obtain ⟨R, hRBound, hR⟩ := hy
+  obtain ⟨R, hRMem, hR⟩ := hy
   set p := finSuccEquiv ℚ n R with hp
   have hp0 : p ≠ 0 := fun h => hR ((finSuccEquiv ℚ n).injective (h.trans (map_zero _).symm))
   have key : (Polynomial.eval₂RingHom (aeval t).toRingHom y).toRatAlgHom.comp (finSuccEquiv ℚ n).toAlgHom =
@@ -37,7 +37,7 @@ theorem exists_relation_of_not_indep {K : Type} [Field K] [Algebra ℚ K] {n : �
     rfl
   rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range (fun i => (aeval t).toRingHom (p.coeff i) * y ^ i)] at h1
   refine ⟨p.natDegree, fun l => p.coeff l, ?_, ?_⟩
-  · rw [← hRBound, h1]
+  · rw [← hRMem, h1]
     rfl
   · intro h
     have h2 : (aeval t) p.leadingCoeff = 0 := by simpa using h
@@ -83,35 +83,35 @@ theorem height_le_of_algebraic_relations {M : ℕ} (f : Fin (n + 1) → K) (hNon
   have htA : ∀ j, t j ∈ A := fun j => by
     simp only [t, div_eq_mul_inv]
     exact A.mul_mem (hf _) hinv
-  set hTauFixTwo : Fin n → A := fun j => ⟨t j, htA j⟩ with hLiftDef5
+  set genVec : Fin n → A := fun j => ⟨t j, htA j⟩ with hLiftDef5
   set z : Fin n → F := fun j => φ ⟨f j.succ, hf j.succ⟩ * (φ ⟨f 0, hf 0⟩)⁻¹ with hz
-  have hφt : ∀ j, φ (hTauFixTwo j) = z j := fun j => by
-    have : hTauFixTwo j = ⟨f j.succ, hf j.succ⟩ * ⟨(f 0)⁻¹, hinv⟩ := Subtype.ext (div_eq_mul_inv _ _)
+  have hφt : ∀ j, φ (genVec j) = z j := fun j => by
+    have : genVec j = ⟨f j.succ, hf j.succ⟩ * ⟨(f 0)⁻¹, hinv⟩ := Subtype.ext (div_eq_mul_inv _ _)
     rw [this, map_mul, hPhiInv]
-  have hcoe : ∀ q : MvPolynomial (Fin n) ℚ, ((aeval hTauFixTwo q : A) : K) = aeval t q := fun q => by
-    have := comp_aeval_apply (f := hTauFixTwo) A.val q
+  have hcoe : ∀ q : MvPolynomial (Fin n) ℚ, ((aeval genVec q : A) : K) = aeval t q := fun q => by
+    have := comp_aeval_apply (f := genVec) A.val q
     exact this
-  have hφa : ∀ q : MvPolynomial (Fin n) ℚ, φ (aeval hTauFixTwo q) = aeval z q := fun q => by
+  have hφa : ∀ q : MvPolynomial (Fin n) ℚ, φ (aeval genVec q) = aeval z q := fun q => by
     rw [comp_aeval_apply]
     exact congrArg (fun g => aeval g q) (funext hφt)
   have hbound : ∀ b, logHeight₁ (φ ⟨x b, hx b⟩) ≤
       e b * logHeight w + (Multiset.card (AdmissibleAbsValues.archAbsVal (K := F)) * Real.log (L b + 1) + C b) := by
     intro b
-    have hrel : (∑ l, aeval hTauFixTwo (Q b l) * (⟨x b, hx b⟩ : A) ^ (l : ℕ)) = 0 := by
+    have hrel : (∑ l, aeval genVec (Q b l) * (⟨x b, hx b⟩ : A) ^ (l : ℕ)) = 0 := by
       apply Subtype.val_injective
       have h := hQ b
       simp only [← hcoe] at h
       simpa using h
-    have hu : (aeval hTauFixTwo (Q b (Fin.last (L b)))) * ⟨_, hl b⟩ = 1 :=
+    have hu : (aeval genVec (Q b (Fin.last (L b)))) * ⟨_, hl b⟩ = 1 :=
       Subtype.ext (by simp only [Subalgebra.coe_mul, hcoe, Subalgebra.coe_one]; exact mul_inv_cancel₀ (hlead b))
     have hu0 : aeval z (Q b (Fin.last (L b))) ≠ 0 := by
       rw [← hφa]
       exact left_ne_zero_of_mul_eq_one (by rw [← map_mul, hu, map_one])
-    have hRootEq : ∑ l, aeval z (Q b l) * (φ ⟨x b, hx b⟩) ^ (l : ℕ) = 0 := by
+    have hSumZero : ∑ l, aeval z (Q b l) * (φ ⟨x b, hx b⟩) ^ (l : ℕ) = 0 := by
       have := congrArg φ hrel
       simp only [map_sum, map_mul, map_pow, hφa, map_zero] at this
       exact this
-    have hr := log_height_root_le_of_sum_eq_zero (fun l => aeval z (Q b l)) hu0 _ hRootEq
+    have hr := log_height_root_le_of_sum_eq_zero (fun l => aeval z (Q b l)) hu0 _ hSumZero
     have hp := hBound87 b z
     rw [hcons] at hp
     linarith
@@ -128,7 +128,7 @@ namespace StatementData
 open ArithmeticCore.V.Northcott3
 
 theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializationConductor := by
-  intro hV P m f hn hlog hind F _ _ B
+  intro hV P m f hn hm hind F _ _ B
   classical
   set t : Fin P.n → P.K := fun j => f j.succ / f 0 with ht
   have hNonzero42 : f 0 ≠ 0 := by
@@ -136,25 +136,25 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
     have h := hind.transcendental ⟨0, hn⟩
     simp only [t, h0, div_zero] at h
     exact absurd isAlgebraic_zero h
-  have hOneLe := fun y => exists_relation_of_not_indep hind (not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons y t))
-  choose L Q hQ hlead using fun b => hOneLe (P.x b)
+  have hInd := fun y => exists_relation_of_not_indep hind (not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons y t))
+  choose L Q hQ hlead using fun b => hInd (P.x b)
   obtain ⟨E, C1, hE, hcomp⟩ := height_le_of_algebraic_relations (F := F) f hNonzero42 P.x Q hQ hlead
   have hFinrankCastPos : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
   set ε : ℝ := 1 / (2 * (E + 1)) with hε
   have hEpsPos : 0 < ε := by positivity
-  have hEpsAux6 : ε * E ≤ 1 / 2 := by
+  have hEpsE : ε * E ≤ 1 / 2 := by
     have e : ε * E = E / (2 * (E + 1)) := by rw [hε]; ring
     rw [e, div_le_iff₀ (by positivity)]
     linarith
-  obtain ⟨U, C, hU⟩ := hV P m 0 (P.n + 1) f hlog (Module.finrank ℚ F) ε hEpsPos
+  obtain ⟨U, C, hU⟩ := hV P m 0 (P.n + 1) f hm (Module.finrank ℚ F) ε hEpsPos
   set H0 : ℝ := 2 * ((Module.finrank ℚ F : ℝ) * (m * B) + ε * C1 +
     (Module.finrank ℚ F : ℝ) * (C * (1 + Real.log |(discr F : ℝ)|))) with hHeightDef2
   have hfin := Northcott.finite_le (h := (logHeight₁ : F → ℝ)) H0
   set S := hfin.toFinset with hS
-  set hInvJNonneg : Fin P.n := ⟨0, hn⟩ with hj0
-  set g : P.K := ∏ a ∈ S, Polynomial.aeval (t hInvJNonneg) (minpoly ℚ a) with hg
+  set firstIndex : Fin P.n := ⟨0, hn⟩ with hj0
+  set g : P.K := ∏ a ∈ S, Polynomial.aeval (t firstIndex) (minpoly ℚ a) with hg
   have hg0 : g ≠ 0 := Finset.prod_ne_zero_iff.2 fun a _ h =>
-    (hind.transcendental hInvJNonneg) ⟨minpoly ℚ a, minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := ℚ) a), h⟩
+    (hind.transcendental firstIndex) ⟨minpoly ℚ a, minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := ℚ) a), h⟩
   set E' : Finset P.K := insert (f 0)⁻¹ (insert g⁻¹
     (Finset.univ.image fun b => (aeval t (Q b (Fin.last (L b))))⁻¹)) with hEPrime
   set A' : Subalgebra ℚ P.K := U.A ⊔ Algebra.adjoin ℚ (E' : Set P.K) with hA'
@@ -162,34 +162,34 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
     (le_sup_right : Algebra.adjoin ℚ (E' : Set P.K) ≤ A') (Algebra.subset_adjoin ha)
   have hxA : ∀ b, P.x b ∈ A' := fun b => (le_sup_left : U.A ≤ A') (U.mapped_mem_singleton_field b)
   have hfA : ∀ i, f i ∈ A' := fun i => (le_sup_left : U.A ≤ A') (U.adjoinMem i)
-  have hInvMem18 : (f 0)⁻¹ ∈ A' := hsub _ (Finset.mem_insert_self _ _)
+  have hInvMem : (f 0)⁻¹ ∈ A' := hsub _ (Finset.mem_insert_self _ _)
   have hgA : g⁻¹ ∈ A' := hsub _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
-  have hlAux : ∀ b, (aeval t (Q b (Fin.last (L b))))⁻¹ ∈ A' := fun b =>
+  have hLeadInvMem : ∀ b, (aeval t (Q b (Fin.last (L b))))⁻¹ ∈ A' := fun b =>
     hsub _ (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ b))))
   have htA : ∀ j, t j ∈ A' := fun j => by
     simp only [t, div_eq_mul_inv]
-    exact A'.mul_mem (hfA _) hInvMem18
+    exact A'.mul_mem (hfA _) hInvMem
   refine ⟨⟨A', U.fg.sup (Subalgebra.fg_adjoin_finset E'), hxA, hfA⟩, fun φ => ?_⟩
   by_contra hT
   push Not at hT
-  have hUpperBound : P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩) ≤ B := hT
+  have hTruncLe : P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩) ≤ B := hT
   have h1 := hU F rfl (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A')))
   have e1 : (fun i => (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A'))) ⟨f i, U.adjoinMem i⟩) =
       fun i => φ ⟨f i, hfA i⟩ := rfl
   have e2 : (fun i => (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A'))) ⟨P.x i, U.mapped_mem_singleton_field i⟩) =
       fun i => φ ⟨P.x i, hxA i⟩ := rfl
   rw [e1, e2] at h1
-  have h2 := hcomp A' hxA hfA hInvMem18 hlAux φ
-  obtain ⟨-, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hNonzero42 A' hfA hInvMem18 φ
-  have h3 : logHeight₁ (φ ⟨t hInvJNonneg, htA hInvJNonneg⟩) ≤ logHeight (fun i => φ ⟨f i, hfA i⟩) := by
-    have e : (⟨t hInvJNonneg, htA hInvJNonneg⟩ : A') = ⟨f hInvJNonneg.succ, hfA _⟩ * ⟨(f 0)⁻¹, hInvMem18⟩ := Subtype.ext (div_eq_mul_inv _ _)
+  have h2 := hcomp A' hxA hfA hInvMem hLeadInvMem φ
+  obtain ⟨-, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hNonzero42 A' hfA hInvMem φ
+  have h3 : logHeight₁ (φ ⟨t firstIndex, htA firstIndex⟩) ≤ logHeight (fun i => φ ⟨f i, hfA i⟩) := by
+    have e : (⟨t firstIndex, htA firstIndex⟩ : A') = ⟨f firstIndex.succ, hfA _⟩ * ⟨(f 0)⁻¹, hInvMem⟩ := Subtype.ext (div_eq_mul_inv _ _)
     rw [e, map_mul, hPhiInv, ← hcons]
-    exact logHeight_coord_le_cons_one (fun j => φ ⟨f j.succ, hfA j.succ⟩ * (φ ⟨f 0, hfA 0⟩)⁻¹) hInvJNonneg
-  set jetNorm := logHeight (fun i => φ ⟨f i, hfA i⟩) with hHeightAux17
+    exact logHeight_coord_le_cons_one (fun j => φ ⟨f j.succ, hfA j.succ⟩ * (φ ⟨f 0, hfA 0⟩)⁻¹) firstIndex
+  set logHeightF := logHeight (fun i => φ ⟨f i, hfA i⟩) with hHeightAux17
   set Hx := logHeight (fun i => φ ⟨P.x i, hxA i⟩) with hHx
-  have hHeightNonneg10 : 0 ≤ jetNorm := logHeight_nonneg _
+  have hHeightNonneg10 : 0 ≤ logHeightF := logHeight_nonneg _
   rw [div_le_iff₀ hFinrankCastPos] at h1
-  have hFirst : jetNorm ≤ (Module.finrank ℚ F : ℝ) * (m * P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩)) + ε * Hx +
+  have hJetBound : logHeightF ≤ (Module.finrank ℚ F : ℝ) * (m * P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩)) + ε * Hx +
       (Module.finrank ℚ F : ℝ) * (C * (1 + Real.log |(discr F : ℝ)|)) := by
     refine h1.trans (le_of_eq ?_)
     calc _ = (Module.finrank ℚ F : ℝ) * (m * P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩)) +
@@ -198,33 +198,33 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
       _ = _ := by rw [div_mul_cancel₀ _ hFinrankCastPos.ne']
   have hT' : (Module.finrank ℚ F : ℝ) * (m * P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩)) ≤
       (Module.finrank ℚ F : ℝ) * (m * B) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hUpperBound (Nat.cast_nonneg m)) hFinrankCastPos.le
-  have hMulLe39 : ε * Hx ≤ ε * (E * jetNorm) + ε * C1 := by
-    calc ε * Hx ≤ ε * (E * jetNorm + C1) := mul_le_mul_of_nonneg_left h2 hEpsPos.le
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hTruncLe (Nat.cast_nonneg m)) hFinrankCastPos.le
+  have hEpsHx : ε * Hx ≤ ε * (E * logHeightF) + ε * C1 := by
+    calc ε * Hx ≤ ε * (E * logHeightF + C1) := mul_le_mul_of_nonneg_left h2 hEpsPos.le
       _ = _ := by ring
-  have hErrorLeHalf : ε * (E * jetNorm) ≤ jetNorm / 2 := by
-    calc ε * (E * jetNorm) = (ε * E) * jetNorm := by ring
-      _ ≤ (1 / 2) * jetNorm := mul_le_mul_of_nonneg_right hEpsAux6 hHeightNonneg10
-      _ = jetNorm / 2 := by ring
-  have hHeightLe20 : jetNorm ≤ H0 := by rw [hHeightDef2]; linarith
-  have hmem : φ ⟨t hInvJNonneg, htA hInvJNonneg⟩ ∈ S := by
+  have hErrorLeHalf : ε * (E * logHeightF) ≤ logHeightF / 2 := by
+    calc ε * (E * logHeightF) = (ε * E) * logHeightF := by ring
+      _ ≤ (1 / 2) * logHeightF := mul_le_mul_of_nonneg_right hEpsE hHeightNonneg10
+      _ = logHeightF / 2 := by ring
+  have hHeightLe20 : logHeightF ≤ H0 := by rw [hHeightDef2]; linarith
+  have hmem : φ ⟨t firstIndex, htA firstIndex⟩ ∈ S := by
     rw [hS, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     linarith
-  set liftedCoord2 : A' := ⟨t hInvJNonneg, htA hInvJNonneg⟩ with hLiftedCoordDef
-  set hAInvariant : A' := ∏ a ∈ S, Polynomial.aeval liftedCoord2 (minpoly ℚ a) with hProdDef
-  have hValEqG : A'.val hAInvariant = g := by
+  set liftedCoord2 : A' := ⟨t firstIndex, htA firstIndex⟩ with hLiftedCoordDef
+  set prodPoly : A' := ∏ a ∈ S, Polynomial.aeval liftedCoord2 (minpoly ℚ a) with hProdDef
+  have hValEqG : A'.val prodPoly = g := by
     rw [hProdDef, map_prod]
     refine Finset.prod_congr rfl fun a _ => ?_
     rw [← Polynomial.aeval_algHom_apply]
     rfl
-  have hBase4 : hAInvariant * ⟨g⁻¹, hgA⟩ = 1 := Subtype.ext (by
+  have hInvMul : prodPoly * ⟨g⁻¹, hgA⟩ = 1 := Subtype.ext (by
     simp only [Subalgebra.coe_mul, Subalgebra.coe_one]
-    rw [show (hAInvariant : P.K) = g from hValEqG]
+    rw [show (prodPoly : P.K) = g from hValEqG]
     exact mul_inv_cancel₀ hg0)
-  have hφg : φ hAInvariant = 0 := by
+  have hφg : φ prodPoly = 0 := by
     rw [hProdDef, map_prod]
     exact Finset.prod_eq_zero hmem (by rw [← Polynomial.aeval_algHom_apply]; exact minpoly.aeval ℚ _)
-  have := congrArg φ hBase4
+  have := congrArg φ hInvMul
   rw [map_mul, hφg, zero_mul, map_one] at this
   exact zero_ne_one this
 

@@ -52,12 +52,12 @@ private lemma IsAdmissibleData.modularRatio_eq (H : IsAdmissibleData t N₀ m₀
   have hU := H.exp_mul_q_param_eq_discriminant_product_pow ht hψ 0 τ₁
   have hT : qParam p τ₁ ≠ 0 := Complex.exp_ne_zero _
   have hΔ₁ := ModularForm.discriminant_ne_zero τ₁
-  have hDisc := ModularForm.discriminant_ne_zero τ₂
+  have hDiscriminantNeZero := ModularForm.discriminant_ne_zero τ₂
   have he := Complex.exp_ne_zero (singleLogTail 0 c ψ τ₁)
   have hP : (p : ℂ) ^ (if ψ 1 0 = 0 then 12 * N₀ else 0) =
       ((p : ℂ) ^ (if ψ 1 0 = 0 then 12 else 0)) ^ N₀ := by
     split_ifs <;> simp [pow_mul]
-  have hTwentyFour : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
+  have hExpMulEqPow : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
     rw [← Complex.exp_nat_mul]
     norm_num
   have hM : qParam p τ₁ ^ firstCuspOrder c ψ m₀ N₀ =
@@ -73,7 +73,7 @@ private lemma IsAdmissibleData.modularRatio_eq (H : IsAdmissibleData t N₀ m₀
   have hn : qParam p τ₁ ^ (N₀ * (levelFactor ψ + p)) =
       (discriminantTwist 0 ψ τ₁ * ModularForm.discriminant τ₁) ^ N₀ /
         Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
-    rw [← hU, hTwentyFour]
+    rw [← hU, hExpMulEqPow]
     field_simp
   have hA : qParam p τ₁ ^ exponentSum2 0 c ψ m₀ ≠ 0 := zpow_ne_zero _ hT
   rw [modularRatio, normalizedProduct_eq, hP, hM, hn, _root_.zpow_neg, Complex.exp_neg]

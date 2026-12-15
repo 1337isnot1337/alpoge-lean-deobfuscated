@@ -8,8 +8,8 @@ import P.Vojta.W.WittHenselLiftAndHomogeneousClearing
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction.GeomLift
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.AuxiliaryTower
+namespace ArithmeticCore.V.Lifts3.GeomLift
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Finite2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
 
@@ -52,9 +52,9 @@ def coeffwiseFiltration {σ A : Type} [CommRing A] (𝔉 : WittAuxiliary.Filtrat
     convert this using 2
     rw [← hb, map_add]; push_cast; ring
 
-theorem weightedFiltration_mono3 {σ A : Type} [CommRing A] {𝔉 : WittAuxiliary.Filtration2 A} (hFiltrationMono : Monotone 𝔉.F) (w : σ → ℕ)
+theorem weightedFiltration_mono3 {σ A : Type} [CommRing A] {𝔉 : WittAuxiliary.Filtration2 A} (hMono38 : Monotone 𝔉.F) (w : σ → ℕ)
     (k : ℤ) :
-    Monotone (coeffwiseFiltration 𝔉 w k).F := fun _ _ h _ hP a => hFiltrationMono (by linarith) (hP a)
+    Monotone (coeffwiseFiltration 𝔉 w k).F := fun _ _ h _ hP a => hMono38 (by linarith) (hP a)
 
 def liftedTotalDegree {σ : Type} (a : Polynomial (MvPolynomial σ ℤ)) : ℕ :=
   a.support.sup fun k => (a.coeff k).totalDegree + k
@@ -62,7 +62,7 @@ def liftedTotalDegree {σ : Type} (a : Polynomial (MvPolynomial σ ℤ)) : ℕ :
 section Eval
 variable {γ ι B : Type} [CommRing B]
 
-theorem specialize_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hFiltrationMono : Monotone 𝔉.F) {c : γ → B} {x : ι → B}
+theorem specialize_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hMono38 : Monotone 𝔉.F) {c : γ → B} {x : ι → B}
     (hc : ∀ g, c g ∈ 𝔉.F 1) (hx : ∀ i, x i ∈ 𝔉.F 1) (Q : MvPolynomial (γ ⊕ ι) ℤ) :
     evalParamsVars c x Q ∈ 𝔉.F Q.totalDegree := by
   rw [evalParamsVars, coe_eval₂Hom, eval₂_eq]
@@ -71,19 +71,19 @@ theorem specialize_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hFiltrat
   have h1 : (∏ i ∈ a.support, Sum.elim c x i ^ a i) ∈ 𝔉.F (∑ i ∈ a.support, (a i : ℤ)) :=
     WittAuxiliary.Filtration2.abelianProd 𝔉 fun i _ => by simpa using WittAuxiliary.Filtration2.pow 𝔉 (hWitness i) (a i)
   have h2 := 𝔉.mul (WittAuxiliary.Filtration2.intCast2 𝔉 (Q.coeff a)) h1
-  refine hFiltrationMono ?_ (by simpa using h2)
+  refine hMono38 ?_ (by simpa using h2)
   have := le_totalDegree ha
   rw [Finsupp.sum] at this
   exact_mod_cast this
 
-theorem eval_at_root_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hFiltrationMono : Monotone 𝔉.F) {c : γ → B} {x : ι → B} {Θ : B}
+theorem eval_at_root_mem_filtration (𝔉 : WittAuxiliary.Filtration2 B) (hMono38 : Monotone 𝔉.F) {c : γ → B} {x : ι → B} {Θ : B}
     (hc : ∀ g, c g ∈ 𝔉.F 1) (hx : ∀ i, x i ∈ 𝔉.F 1) (hΘ : Θ ∈ 𝔉.F 1)
     (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) :
     evalCoeffPoly c x Θ a ∈ 𝔉.F (liftedTotalDegree a) := by
   rw [evalCoeffPoly, Polynomial.eval₂_eq_sum, Polynomial.sum_def]
   refine sum_mem fun k hk => ?_
-  have h := 𝔉.mul (specialize_mem_filtration 𝔉 hFiltrationMono hc hx (a.coeff k)) (by simpa using WittAuxiliary.Filtration2.pow 𝔉 hΘ k)
-  refine hFiltrationMono ?_ h
+  have h := 𝔉.mul (specialize_mem_filtration 𝔉 hMono38 hc hx (a.coeff k)) (by simpa using WittAuxiliary.Filtration2.pow 𝔉 hΘ k)
+  refine hMono38 ?_ h
   have : (a.coeff k).totalDegree + k ≤ liftedTotalDegree a :=
     Finset.le_sup (f := fun k => (a.coeff k).totalDegree + k) hk
   exact_mod_cast this
@@ -223,19 +223,19 @@ theorem C_mem_filtration (w : σ → ℕ) (k : ℤ) {z : A} {x : ℤ} (hz : z �
   · subst h; simpa using hz
   · exact zero_mem _
 
-theorem X_mem_coeffwiseFiltration (hFiltrationMono : Monotone 𝔉.F) (w : σ → ℕ) {k : ℤ} (hk : 0 ≤ k) (v : σ) :
+theorem X_mem_coeffwiseFiltration (hMono38 : Monotone 𝔉.F) (w : σ → ℕ) {k : ℤ} (hk : 0 ≤ k) (v : σ) :
     (X v : MvPolynomial σ A) ∈ (coeffwiseFiltration 𝔉 w k).F 0 := by
   rw [mem_weighted_filtration_iff]
   intro a
   classical
   rw [coeff_X']
   split_ifs with h
-  · exact hFiltrationMono (by rw [zero_add]; exact mul_nonneg hk (Nat.cast_nonneg _)) 𝔉.one
+  · exact hMono38 (by rw [zero_add]; exact mul_nonneg hk (Nat.cast_nonneg _)) 𝔉.one
   · exact zero_mem _
 
 end FiltrationSection
 
-section ProjectiveChartBounds
+section Module2
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B)
 
 def relationDegreeBound : ℕ :=
@@ -278,16 +278,16 @@ theorem mem_chartSpace (c : γ → S) (T : Fin s → S) (vb : S) :
   exact Ideal.mul_mem_right _ _ (Ideal.mul_mem_left _ _ h)
 
 section FiltrationLemmas2
-variable (𝔉 : WittAuxiliary.Filtration2 S) (hFiltrationMono : Monotone 𝔉.F) {c : γ → S} {T : Fin s → S}
+variable (𝔉 : WittAuxiliary.Filtration2 S) (hMono38 : Monotone 𝔉.F) {c : γ → S} {T : Fin s → S}
   (hc : ∀ g, c g ∈ 𝔉.F 1) (hT : ∀ i, T i ∈ 𝔉.F 1)
-include hFiltrationMono hc hT
+include hMono38 hc hT
 
 theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (hMem96 : thetaPrime3 ∈ 𝔉.F 1) :
     rootRelationPoly 𝓜 c T Θ thetaPrime3 ∈ (coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0).F (relationDegreeBound 𝓜) := by
   set 𝔊 := coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0
-  have hm : Monotone 𝔊.F := weightedFiltration_mono3 hFiltrationMono _ _
+  have hm : Monotone 𝔊.F := weightedFiltration_mono3 hMono38 _ _
   have hX : ∀ v, (X v : MvPolynomial (Unit ⊕ Fin s) S) ∈ 𝔊.F 1 :=
-    fun v => hm zero_le_one (X_mem_coeffwiseFiltration hFiltrationMono _ le_rfl v)
+    fun v => hm zero_le_one (X_mem_coeffwiseFiltration hMono38 _ le_rfl v)
   have hC : ∀ {z}, z ∈ 𝔉.F 1 → (C z : MvPolynomial (Unit ⊕ Fin s) S) ∈ 𝔊.F 1 :=
       fun h => C_mem_filtration _ _ h
   have hc' : ∀ g, (C ∘ c) g ∈ 𝔊.F 1 := fun g => hC (hc g)
@@ -295,7 +295,7 @@ theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (
       (add_mem (hC hΘ) (hX (.inl ()))) 𝓜.W
   have h2 := eval_at_root_mem_filtration 𝔊 hm hc' (fun i => hC (hT i)) (hC hΘ) 𝓜.W
   have h3 := 𝔊.mul (eval_at_root_mem_filtration 𝔊 hm hc' (fun i => hC (hT i)) (hC hΘ) (Polynomial.derivative 𝓜.W))
-    (X_mem_coeffwiseFiltration hFiltrationMono _ le_rfl (.inl ()))
+    (X_mem_coeffwiseFiltration hMono38 _ le_rfl (.inl ()))
   have h4 := sub_mem (sub_mem (hm (le_max_left (liftedTotalDegree 𝓜.W : ℤ)
       (liftedTotalDegree (Polynomial.derivative 𝓜.W))) h1)
     (hm (le_max_left (liftedTotalDegree 𝓜.W : ℤ) (liftedTotalDegree (Polynomial.derivative 𝓜.W))) h2))
@@ -308,9 +308,9 @@ theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (
 theorem relation_poly_mem_filtration {vb : S} (hvb : vb ∈ 𝔉.F 1) :
     relationPoly2 𝓜 c T vb ∈ (coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0).F (relationDegreeBound 𝓜) := by
   set 𝔊 := coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0
-  have hm : Monotone 𝔊.F := weightedFiltration_mono3 hFiltrationMono _ _
+  have hm : Monotone 𝔊.F := weightedFiltration_mono3 hMono38 _ _
   have hX : ∀ v, (X v : MvPolynomial (Unit ⊕ Fin s) S) ∈ 𝔊.F 1 :=
-    fun v => hm zero_le_one (X_mem_coeffwiseFiltration hFiltrationMono _ le_rfl v)
+    fun v => hm zero_le_one (X_mem_coeffwiseFiltration hMono38 _ le_rfl v)
   have hC : ∀ {z}, z ∈ 𝔉.F 1 → (C z : MvPolynomial (Unit ⊕ Fin s) S) ∈ 𝔊.F 1 :=
       fun h => C_mem_filtration _ _ h
   have hc' : ∀ g, (C ∘ c) g ∈ 𝔊.F 1 := fun g => hC (hc g)
@@ -325,10 +325,10 @@ theorem model_value_mem_filtration {Θ vb : S} {v : Φ → S} {ε : Fin s → S}
     (hvb : vb ∈ 𝔉.F 1)
     (hWitness : ∀ f, v f ∈ 𝔉.F 1) (hε : ∀ i, ε i ∈ 𝔉.F 0) (hη : η ∈ 𝔉.F 0) (hEtaPrime4 : η' ∈ 𝔉.F 0) (f : Φ) :
     rho2 𝓜 c T Θ vb v ε η η' f ∈ 𝔉.F (1 + (liftedTotalDegree (𝓜.el f) + 1)) := by
-  have h1 := eval_at_root_mem_filtration 𝔉 hFiltrationMono hc (fun i => add_mem (hT i) (hFiltrationMono zero_le_one (hε i)))
-    (add_mem hΘ (hFiltrationMono zero_le_one hη)) (𝓜.el f)
-  have h2 := 𝔉.mul h1 (add_mem hvb (hFiltrationMono zero_le_one hEtaPrime4))
-  have h3 := 𝔉.mul (eval_at_root_mem_filtration 𝔉 hFiltrationMono hc hT hΘ (𝓜.el f)) hvb
+  have h1 := eval_at_root_mem_filtration 𝔉 hMono38 hc (fun i => add_mem (hT i) (hMono38 zero_le_one (hε i)))
+    (add_mem hΘ (hMono38 zero_le_one hη)) (𝓜.el f)
+  have h2 := 𝔉.mul h1 (add_mem hvb (hMono38 zero_le_one hEtaPrime4))
+  have h3 := 𝔉.mul (eval_at_root_mem_filtration 𝔉 hMono38 hc hT hΘ (𝓜.el f)) hvb
   exact 𝔉.mul (hWitness _) (sub_mem h2 h3)
 
 end FiltrationLemmas2
@@ -371,7 +371,7 @@ theorem map_eval_substitution (g : S →+* S') (y : Unit ⊕ Fin s → S') (c : 
       eval₂Hom_C,
     eval₂Hom_X']
 
-end ProjectiveChartBounds
+end Module2
 
 section Point
 variable {p : ℕ} [Fact p.Prime] {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B)
@@ -550,4 +550,4 @@ theorem weight_of_unit_family {A κ K : Type} [CommRing A] [Field K] [Algebra K 
 
 end Weight
 
-end ArithmeticCore.V.WittConstruction.GeomLift
+end ArithmeticCore.V.Lifts3.GeomLift

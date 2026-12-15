@@ -139,7 +139,7 @@ structure ArithmeticBoundInputs : Prop where
   jacobianMatrix : holdsAfterForwardStep LinearPeriodPolynomialEncodingBound
   weights : holdsAfterForwardStep RootDerivativePowerSumBound
   base : holdsAfterForwardStep LevelDownwardClosureBound
-  wittGeomLift : holdsAfterForwardStep WittCoordinatePerturbationBound
+  hInputFamily : holdsAfterForwardStep WittCoordinatePerturbationBound
   input : holdsAfterForwardStep LinearPeriodQuotientReduction
 
 def UniformAuxiliaryVanishingReduction : Prop := ∀ a G G', ForwardStep a G G' → UniformNumberFieldPrimeSelectionBound G → UniformAuxiliaryVanishing G'

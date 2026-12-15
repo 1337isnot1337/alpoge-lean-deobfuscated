@@ -90,26 +90,26 @@ theorem ratCast_parameterEval {γ ι L : Type} [Field L] [NumberField L] (c : γ
 theorem universal_frame_eval_agreement {γ σ ν η ζ φ L : Type} [Field L] [NumberField L] (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ)
     (δ : ℕ) (c : γ → ℤ) (t : σ ⊕ ν → ℚ) (θ e' : ζ → ℚ[X]) (e : ℚ[X]) (vp β : ℚ)
     (hθ : ∀ i, (θ i).degree < δ) (hOneLeE4 : ∀ i, (e' i).degree < δ) (he : e.degree < δ)
-    (t' : σ ⊕ ExtendedVariableIndex ν ζ φ δ → ℚ) (fiberSumTensor : t' ∘ to_combined_input = t) (hsFamily : ∀ v, t' (auxiliaryVariable none v) = archimedeanFrameAssignment θ e' e vp β v) :
+    (t' : σ ⊕ ExtendedVariableIndex ν ζ φ δ → ℚ) (hCompEq24 : t' ∘ to_combined_input = t) (hFrameCoords3 : ∀ v, t' (auxiliaryVariable none v) = archimedeanFrameAssignment θ e' e vp β v) :
     SchemeEvalAgreement (universalFrameScheme 𝒜 δ none) (evalParameters c fun l => (t' l : L)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).fillSegmentVertices θ e' e vp β)
       (algebraMap ℚ L) := by
   have hχ : (evalParameters c fun l => (t' l : L)).comp
       (MvPolynomial.rename (R := ℤ) (Sum.map id (to_combined_input (ζ := ζ) (φ := φ) (δ := δ)))).toRingHom =
       (algebraMap ℚ L).comp (evalParameters c t) := by
-    rw [parameterEval_comp_rename_primary, algebraMap_comp_parameterEval, ← fiberSumTensor]
+    rw [parameterEval_comp_rename_primary, algebraMap_comp_parameterEval, ← hCompEq24]
     rfl
   have hV : ∀ v, (evalParameters c fun l => (t' l : L)) (MvPolynomial.X (Sum.inr (auxiliaryVariable none v))) =
       algebraMap ℚ L (archimedeanFrameAssignment θ e' e vp β v) := by
     intro v
-    simp [evalParameters, hsFamily, eq_ratCast]
+    simp [evalParameters, hFrameCoords3, eq_ratCast]
   have hsum : ∀ (p : ℚ[X]), p.degree < δ → ∀ (V : Fin δ → AuxiliaryIndex ζ δ),
       (∀ k, archimedeanFrameAssignment θ e' e vp β (V k) = p.coeff k) → ∀ x : L,
       (∑ k : Fin δ, C (MvPolynomial.X (R := ℤ) (Sum.inr (auxiliaryVariable (σ := σ) (ν := ν) none (V k)) : γ ⊕ _)) *
         X ^ (k : ℕ)).eval₂ (evalParameters c fun l => (t' l : L)) x = p.eval₂ (algebraMap ℚ L) x := by
-    intro p hp V hVProp6 x
+    intro p hp V hpMem x
     rw [eval2_eq_sum_fin_of_degree_lt _ hp x, eval₂_finset_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [eval₂_mul, eval₂_C, eval₂_X_pow, hV, hVProp6]
+    rw [eval₂_mul, eval₂_C, eval₂_X_pow, hV, hpMem]
   simp only [universalFrameScheme, specializeLocalPolynomialData, LocalPolynomialData.fillSegmentVertices, Option.getD_none]
   refine ⟨RingHom.congr_fun hχ 𝒜.D, by simpa [archimedeanFrameAssignment] using hV (.inr (.inr 0)),
     by simpa [archimedeanFrameAssignment] using hV (.inr (.inr 1)), ?_, fun i => ?_, fun x => ?_, fun x => ?_, fun j x => ?_,
@@ -125,64 +125,64 @@ theorem universal_frame_eval_agreement {γ σ ν η ζ φ L : Type} [Field L] [N
   · exact hsum (e' i) (hOneLeE4 i) (fun k => .inl (i, 1, k)) (fun k => by simp [archimedeanFrameAssignment]) x
 
 theorem archimedean_frame_reduction : archimedeanFrameReduction := by
-  intro hApproximation11 supportFiberLimit γ σ ν η ζ φ _ _ _ _ _ 𝒜 δ k k₁ k₂ M N D' b hk₂ hExistsHom
-  obtain ⟨hNegS, exists_integer_log_deriv_relation⟩ := hApproximation11 γ σ ν η ζ φ 𝒜 δ k 𝒜.inf
-  obtain ⟨cN, hLeading⟩ := supportFiberLimit δ k₁ k₂ (Fintype.card η + Fintype.card ζ) hk₂
-  refine ⟨cN * (hNegS + 1), ?_⟩
-  intro J c t L _ _ _ ϑ τ h hPoint4 hh hy hz
-  obtain ⟨A, E, _, _, _, S, a₀, _, hΘ, hA, hE, -, -, -, hτ⟩ := exists_integer_log_deriv_relation J c t L ϑ hPoint4
-  obtain ⟨hTauAux19, hTauRho, hTauSpec15⟩ := hτ τ
-  have hIndexJ : 1 ≤ J := hPoint4.size.1
-  have hD : (specializeLocalPolynomialData 𝒜 𝒜.inf c t).D ≠ 0 := hPoint4.published_result.2.1
+  intro hApproximation supportFiberLimit γ σ ν η ζ φ _ _ _ _ _ 𝒜 δ k k₁ k₂ M N D' b hk₂ hExistsHom
+  obtain ⟨approxData, hLogDerivRel⟩ := hApproximation γ σ ν η ζ φ 𝒜 δ k 𝒜.inf
+  obtain ⟨cN, hcN⟩ := supportFiberLimit δ k₁ k₂ (Fintype.card η + Fintype.card ζ) hk₂
+  refine ⟨cN * (approxData + 1), ?_⟩
+  intro J c t L _ _ _ ϑ τ h hInput hh hy hz
+  obtain ⟨A, E, _, _, _, S, a₀, _, hΘ, hA, hE, -, -, -, hτ⟩ := hLogDerivRel J c t L ϑ hInput
+  obtain ⟨hTauAux, hTauRho, hTauSpec⟩ := hτ τ
+  have hOneLeJ : 1 ≤ J := hInput.size.1
+  have hD : (specializeLocalPolynomialData 𝒜 𝒜.inf c t).D ≠ 0 := hInput.published_result.2.1
   have hxi : ∀ i, S.ρ i (S.s i a₀) = 𝒜.evaluatedRoot c t ϑ 𝒜.inf i := by
     intro i
     rw [← S.exceptionRateNNReal i a₀, hΘ]
     exact eval2_map_parameterEval c t _ ϑ
-  have hVal2 : ∀ (P : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) (x : L),
+  have hEvalCommute : ∀ (P : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) (x : L),
       aeval x (P.map (evalParameters c t)) / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L) =
         evalConstraintExpr c (MonicPolynomialData.point2 t L) x P / evalParameters c (MonicPolynomialData.point2 t L) 𝒜.D := fun P x =>
     congrArg₂ (· / ·) (by rw [aeval_def]; exact eval2_map_parameterEval c t P x) (ratCast_parameterEval c t 𝒜.D)
-  have Y_eq_A : ∀ j, ‖τ (aeval (S.Θ a₀) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).y j) / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤
+  have hYQuotBound : ∀ j, ‖τ (aeval (S.Θ a₀) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).y j) / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤
       Real.exp h := fun j => by
-    rw [hΘ]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ ϑ)).le.trans (hy j)
-  have weightedProjectiveTriple : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).extraSets i) /
+    rw [hΘ]; exact (congrArg (fun z => ‖τ z‖) (hEvalCommute _ ϑ)).le.trans (hy j)
+  have hRhoQuotBound : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).extraSets i) /
       (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤ Real.exp h := fun i => by
-    rw [hxi i]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ _)).le.trans (hz i)
+    rw [hxi i]; exact (congrArg (fun z => ‖τ z‖) (hEvalCommute _ _)).le.trans (hz i)
   have hbe : aeval (S.Θ a₀) (specializeLocalPolynomialData 𝒜 𝒜.inf c t).be / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L) =
       𝒜.normalizedBe c t ϑ 𝒜.inf := by
-    rw [hΘ]; exact hVal2 _ ϑ
-  obtain ⟨θ, e', e, vp, β, hInvariant, hRepr2, hRatCase, hβ⟩ :=
-    hLeading L η ζ A E (specializeLocalPolynomialData 𝒜 𝒜.inf c t) S a₀ τ (hNegS * J) h hA hE le_rfl hD
-      (mul_nonneg (Nat.cast_nonneg _) (by linarith)) hh hTauAux19 hTauRho hTauSpec15 Y_eq_A weightedProjectiveTriple
-  have hdeg : ∀ p ∈ Set.range θ ∪ Set.range e' ∪ {e}, p.degree < δ := fun p hp => (hInvariant.1 p hp).1
-  have key : (cN : ℝ) * (hNegS * J + 1) ≤ ((cN * (hNegS + 1) : ℕ) : ℝ) * J := by
+    rw [hΘ]; exact hEvalCommute _ ϑ
+  obtain ⟨θ, e', e, vp, β, hFrameSpec, hDegSpec, hHeightBound, hβ⟩ :=
+    hcN L η ζ A E (specializeLocalPolynomialData 𝒜 𝒜.inf c t) S a₀ τ (approxData * J) h hA hE le_rfl hD
+      (mul_nonneg (Nat.cast_nonneg _) (by linarith)) hh hTauAux hTauRho hTauSpec hYQuotBound hRhoQuotBound
+  have hDegLt : ∀ p ∈ Set.range θ ∪ Set.range e' ∪ {e}, p.degree < δ := fun p hp => (hFrameSpec.1 p hp).1
+  have key : (cN : ℝ) * (approxData * J + 1) ≤ ((cN * (approxData + 1) : ℕ) : ℝ) * J := by
     push_cast
-    nlinarith [(Nat.cast_nonneg cN : (0 : ℝ) ≤ cN), (Nat.cast_nonneg hNegS : (0 : ℝ) ≤ hNegS)]
-  have hBeta : β ≠ 0 := fun h0 => hRepr2.2.2.1 (by
+    nlinarith [(Nat.cast_nonneg cN : (0 : ℝ) ≤ cN), (Nat.cast_nonneg approxData : (0 : ℝ) ≤ approxData)]
+  have hBetaNe : β ≠ 0 := fun h0 => hDegSpec.2.2.1 (by
     change algebraMap ℚ L β = 0
     rw [h0, map_zero])
-  refine ⟨archimedeanFrameAssignment θ e' e vp β, fun v => ?_, by simpa [archimedeanFrameAssignment] using hBeta, ?_, fun t' fiberSumTensor hsFamily => ?_⟩
+  refine ⟨archimedeanFrameAssignment θ e' e vp β, fun v => ?_, by simpa [archimedeanFrameAssignment] using hBetaNe, ?_, fun t' hCompEq24 hFrameCoords3 => ?_⟩
   · rcases v with ⟨i, j, l⟩ | l | j
     · simp only [archimedeanFrameAssignment]
       split_ifs
-      · exact ((hInvariant.1 (θ i) (by simp)).2 l).trans key
-      · exact ((hInvariant.1 (e' i) (by simp)).2 l).trans key
-    · exact ((hInvariant.1 e (by simp)).2 l).trans key
+      · exact ((hFrameSpec.1 (θ i) (by simp)).2 l).trans key
+      · exact ((hFrameSpec.1 (e' i) (by simp)).2 l).trans key
+    · exact ((hFrameSpec.1 e (by simp)).2 l).trans key
     · simp only [archimedeanFrameAssignment]
       split_ifs
-      · exact hInvariant.2.1.trans key
-      · exact hInvariant.2.2.trans key
+      · exact hFrameSpec.2.1.trans key
+      · exact hFrameSpec.2.2.trans key
   · have : |(β : ℝ)| ≤ 2 * ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ := by rw [← hbe]; exact hβ
     simpa [archimedeanFrameAssignment] using this
-  · have haAux := universal_frame_eval_agreement (L := L) 𝒜 δ c t θ e' e vp β
-      (fun i => hdeg _ (by simp)) (fun i => hdeg _ (by simp)) (hdeg _ (by simp)) t' fiberSumTensor hsFamily
+  · have hFrameValue := universal_frame_eval_agreement (L := L) 𝒜 δ c t θ e' e vp β
+      (fun i => hDegLt _ (by simp)) (fun i => hDegLt _ (by simp)) (hDegLt _ (by simp)) t' hCompEq24 hFrameCoords3
     obtain ⟨-, hCS⟩ := hExistsHom L (evalParameters c fun l => (t' l : L))
-    obtain ⟨hEvalNeZero25, hunit⟩ := hCS A E (haAux.exists_iterated_contraction (S.fillSegmentVertices θ e' e vp β))
-    have hEvalDPrimeNeZero : evalParameters c (fun l => (t' l : L)) D' ≠ 0 := hEvalNeZero25 ((haAux.general_position_iff _ k₂).2 hRepr2)
+    obtain ⟨hSpecialize, hunit⟩ := hCS A E (hFrameValue.exists_iterated_contraction (S.fillSegmentVertices θ e' e vp β))
+    have hEvalDPrimeNeZero : evalParameters c (fun l => (t' l : L)) D' ≠ 0 := hSpecialize ((hFrameValue.general_position_iff _ k₂).2 hDegSpec)
     refine ⟨fun h0 => hEvalDPrimeNeZero (by rw [← ratCast_parameterEval, h0, Rat.cast_zero]), fun a => ?_⟩
-    obtain ⟨T, r, hMemAll, hValid, hr, hrange⟩ := hunit (isUnit_iff_ne_zero.2 hEvalDPrimeNeZero)
-    have hrScale : r a ∈ T.forms2 := hrange ▸ Set.mem_range_self a
-    have hb := hRatCase T ((haAux.transport_admissibleScale_iff _ T).1 hMemAll) hValid (r a) hrScale
+    obtain ⟨T, r, hSizeP, hWithin, hr, hrange⟩ := hunit (isUnit_iff_ne_zero.2 hEvalDPrimeNeZero)
+    have hRaMem : r a ∈ T.forms2 := hrange ▸ Set.mem_range_self a
+    have hb := hHeightBound T ((hFrameValue.transport_admissibleScale_iff _ T).1 hSizeP) hWithin (r a) hRaMem
     have hra : ((evalParameters c t' (b a) / evalParameters c t' D' ^ N : ℚ) : L) = r a := by
       rw [Rat.cast_div, Rat.cast_pow, ratCast_parameterEval, ratCast_parameterEval, ← hr a]
       exact mul_div_cancel_left₀ _ (pow_ne_zero _ hEvalDPrimeNeZero)
@@ -191,6 +191,6 @@ theorem archimedean_frame_reduction : archimedeanFrameReduction := by
     rw [← hnorm, hra]
     refine hb.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (by linarith)))
     push_cast
-    nlinarith [(Nat.cast_nonneg cN : (0 : ℝ) ≤ cN), (Nat.cast_nonneg hNegS : (0 : ℝ) ≤ hNegS)]
+    nlinarith [(Nat.cast_nonneg cN : (0 : ℝ) ≤ cN), (Nat.cast_nonneg approxData : (0 : ℝ) ≤ approxData)]
 
 end ArithmeticCore.UniformSelection.Loc

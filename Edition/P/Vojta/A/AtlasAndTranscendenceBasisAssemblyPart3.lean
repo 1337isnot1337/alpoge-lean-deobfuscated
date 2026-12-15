@@ -83,7 +83,7 @@ theorem three_conclusions_of_atlas_data (h : positivity_explicit2) : boundedDegr
     (local_weil_bound_reduction rational_places_facts_hold poly affine_partition_of_unity) generic_closed_facts_hold _ h.2
   have pr := height_bound_consequences rational_places_facts_hold (weil_function_bound_of_places_facts rational_places_facts_hold) generic_closed_facts_hold
     (places_over_finite_set_sum_bound rational_places_facts_hold)
-  have sharp_inequalities_and_all_degrees := (of _).1 h.1
-  exact ⟨sharp_inequalities_and_all_degrees, pr.1 sharp_inequalities_and_all_degrees⟩
+  have hOf := (of _).1 h.1
+  exact ⟨hOf, pr.1 hOf⟩
 
 end ArithmeticCore.V.AtlasAssembly

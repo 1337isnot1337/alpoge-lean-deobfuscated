@@ -8,7 +8,7 @@ public import P.Arithmetic.G.GaussianCurveCartanImageStatement
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults WeierstrassCurve Matrix
 
@@ -60,7 +60,7 @@ def rotate2 {i : K} (hi : i ^ 2 = -1) :
 lemma slope_rotate {i : K} (hi : i ^ 2 = -1) (x₁ x₂ y₁ y₂ : K) :
     (gaussianCurveOver K).toAffine.slope (-x₁) (-x₂) (i * y₁) (i * y₂) =
       -i * (gaussianCurveOver K).toAffine.slope x₁ x₂ y₁ y₂ := by
-  have hiBound3 : i ≠ 0 := by
+  have hiNe2 : i ≠ 0 := by
     rintro rfl
     norm_num at hi
   unfold Affine.slope
@@ -71,7 +71,7 @@ lemma slope_rotate {i : K} (hi : i ^ 2 = -1) (x₁ x₂ y₁ y₂ : K) :
     · simp [hx, hy]
     · have hy' : i * y₁ ≠ -(i * y₂) := by
         intro hc
-        exact hy (by simpa [← mul_neg, hiBound3] using hc)
+        exact hy (by simpa [← mul_neg, hiNe2] using hc)
       simp only [hx, ite_true, hy, hy', ite_false]
       rw [show i * y₁ - -(i * y₁) = i * (y₁ - -y₁) by ring]
       by_cases h0 : y₁ - -y₁ = 0
@@ -90,7 +90,7 @@ lemma slope_rotate {i : K} (hi : i ^ 2 = -1) (x₁ x₂ y₁ y₂ : K) :
 
 lemma rotate_add {i : K} (hi : i ^ 2 = -1) (P Q : (gaussianCurveOver K).toAffine.Point) :
     rotate2 hi (P + Q) = rotate2 hi P + rotate2 hi Q := by
-  have hiBound3 : i ≠ 0 := by
+  have hiNe2 : i ≠ 0 := by
     rintro rfl
     norm_num at hi
   rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩
@@ -106,7 +106,7 @@ lemma rotate_add {i : K} (hi : i ^ 2 = -1) (P Q : (gaussianCurveOver K).toAffine
   · have hxy' : ¬(-x₁ = -x₂ ∧ i * y₁ = (gaussianCurveOver K).toAffine.negY (-x₂) (i * y₂)) := by
       simp only [Affine.negY, gaussianCurveOver_a1, gaussianCurveOver_a3] at hxy ⊢
       rintro ⟨h1, h2⟩
-      exact hxy ⟨neg_inj.mp h1, mul_left_cancel₀ hiBound3 (by linear_combination h2)⟩
+      exact hxy ⟨neg_inj.mp h1, mul_left_cancel₀ hiNe2 (by linear_combination h2)⟩
     rw [Affine.Point.add_some hxy]
     change Affine.Point.some _ _ _ = Affine.Point.some _ _ _ + Affine.Point.some _ _ _
     rw [Affine.Point.add_some hxy', Affine.Point.some.injEq, slope_rotate hi]
@@ -203,11 +203,10 @@ lemma torsion_matrix_apply {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussian
   have hIndexJ : a ᵥ* torsionBasisMatrix he f = a 0 • torsionBasisMatrix he f 0 + a 1 • torsionBasisMatrix he f 1 := by
     ext k
     simp [vecMul, dotProduct, Fin.sum_univ_two]
-  have hAction4 : ∀ k, e (torsionBasisMatrix he f k) = f (e (Pi.single k 1)) :=
+  have hBasisImage : ∀ k, e (torsionBasisMatrix he f k) = f (e (Pi.single k 1)) :=
     fun k => (exists_torsion_basis_preimage_of_map he f (Pi.single k 1)).choose_spec
   rw [show f (e a) = f (e (a 0 • Pi.single 0 1 + a 1 • Pi.single 1 1)) by rw [← ha], hIndexJ,
-    map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul, hAction4, hAction4, map_add,
-        map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul,
+    map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul, hBasisImage, hBasisImage, map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul,
     map_add, map_nsmul, map_nsmul]
 
 lemma rotate_matrix_mul_self {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
@@ -228,20 +227,20 @@ lemma anisotropic_traceless_of_sq_neg_one {J : Matrix (Fin 2) (Fin 2) (ZMod p)} 
   have hsq : ∀ t : ZMod p, t ^ 2 + 1 ≠ 0 := by
     intro t ht
     exact (ZMod.exists_sq_eq_neg_one_iff.not.mpr (by omega)) ⟨t, by linear_combination -ht⟩
-  have hZeroAux := congrFun (congrFun hIndexJ 0) 0
-  have hPair2 := congrFun (congrFun hIndexJ 0) 1
-  have hAux2 := congrFun (congrFun hIndexJ 1) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at hZeroAux hPair2 hAux2
-  have hStepError : J 0 0 + J 1 1 = 0 := by
+  have hTopLeftEq := congrFun (congrFun hIndexJ 0) 0
+  have hTopRightEq := congrFun (congrFun hIndexJ 0) 1
+  have hBottomLeftEq := congrFun (congrFun hIndexJ 1) 0
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at hTopLeftEq hTopRightEq hBottomLeftEq
+  have hTraceZero : J 0 0 + J 1 1 = 0 := by
     by_contra hNonzero
     have hb : J 0 1 = 0 :=
-      (mul_eq_zero.mp (by linear_combination hPair2 : J 0 1 * (J 0 0 + J 1 1) = 0)).resolve_right hNonzero
+      (mul_eq_zero.mp (by linear_combination hTopRightEq : J 0 1 * (J 0 0 + J 1 1) = 0)).resolve_right hNonzero
     have hc : J 1 0 = 0 :=
-      (mul_eq_zero.mp (by linear_combination hAux2 : J 1 0 * (J 0 0 + J 1 1) = 0)).resolve_right hNonzero
-    exact hsq (J 0 0) (by rw [hb] at hZeroAux; linear_combination hZeroAux)
-  refine ⟨by rw [trace_fin_two]; exact hStepError, fun t ht => hsq t ?_⟩
+      (mul_eq_zero.mp (by linear_combination hBottomLeftEq : J 1 0 * (J 0 0 + J 1 1) = 0)).resolve_right hNonzero
+    exact hsq (J 0 0) (by rw [hb] at hTopLeftEq; linear_combination hTopLeftEq)
+  refine ⟨by rw [trace_fin_two]; exact hTraceZero, fun t ht => hsq t ?_⟩
   rw [det_fin_two] at ht
-  linear_combination ht + hZeroAux - J 0 0 * hStepError
+  linear_combination ht + hTopLeftEq - J 0 0 * hTraceZero
 
 lemma cartan_image_of_rotation (hp : p % 4 = 3)
     {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve} (he : IsTorsionBasis gaussianCurve p e)
@@ -257,13 +256,13 @@ lemma cartan_image_of_rotation (hp : p % 4 = 3)
 end GaussianCurveRotation
 
 theorem gaussian_cartan_image_of_torsion : GaussianCartanImageFromTorsion := by
-  intro hT p hp hFourBound
+  intro hT p hp hPSize
   have : Fact p.Prime := ⟨hp⟩
   have hΔ : gaussianCurve.Δ ≠ 0 := by
     norm_num [gaussianCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
       WeierstrassCurve.b₆, WeierstrassCurve.b₈]
   obtain ⟨e, he, -⟩ := hT ℚ gaussianCurve p hΔ (by omega)
   obtain ⟨i, hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : AlgebraicClosure ℚ) (by norm_num : 0 < 2)
-  exact GaussianCurveRotation.cartan_image_of_rotation hFourBound he hi
+  exact GaussianCurveRotation.cartan_image_of_rotation hPSize he hi
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

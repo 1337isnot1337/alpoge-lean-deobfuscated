@@ -22,10 +22,10 @@ theorem exists_small_integral_combination (x z : 𝓞 F) (hx : x ≠ 0)
   have hμ : 0 < idealApproximationConstant F := lt_of_lt_of_le two_pos two_le_ideal_approximation_constant
   have hI0 : Ideal.span {z, x} ≠ ⊥ := by
     intro h0; rw [Ideal.span_eq_bot] at h0; exact hx (h0 x (by simp))
-  have hProb : (Ideal.span {z, x} : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 := by
+  have hSpanNe : (Ideal.span {z, x} : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 := by
     rw [Ne, FractionalIdeal.coeIdeal_eq_zero]; exact hI0
   obtain ⟨u, hu, hb⟩ := small_ideal_element_of_approximation F (Ideal.span {z, x} : FractionalIdeal (𝓞 F)⁰ F) (fun _ => 3 * idealApproximationConstant F)
-    hProb (fun _ => by positivity) (by
+    hSpanNe (fun _ => by positivity) (by
       rw [FractionalIdeal.coeIdeal_absNorm, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
       push_cast; exact hI)
   obtain ⟨m₀, hm, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
@@ -36,8 +36,8 @@ theorem exists_small_integral_combination (x z : 𝓞 F) (hx : x ≠ 0)
     simp at h1
     nlinarith
   obtain ⟨c₁, c₂, hc⟩ := Ideal.mem_span_pair.1 hm
-  obtain ⟨c, hWeightLeFour⟩ := principal_ideal_approximation F c₁ x hx
-  refine ⟨m₀, c₂ + c * z, c₁ - c * x, hm0, by rw [← hc]; ring, fun w => ⟨?_, hWeightLeFour w⟩⟩
+  obtain ⟨c, hApprox⟩ := principal_ideal_approximation F c₁ x hx
+  refine ⟨m₀, c₂ + c * z, c₁ - c * x, hm0, by rw [← hc]; ring, fun w => ⟨?_, hApprox w⟩⟩
   have := (hb w).2
   have e : (3 * idealApproximationConstant F * (3 * idealApproximationConstant F)) = 9 * idealApproximationConstant F ^ 2 := by ring
   rw [e] at this

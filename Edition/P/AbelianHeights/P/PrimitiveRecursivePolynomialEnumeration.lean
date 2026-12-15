@@ -104,7 +104,7 @@ def encodePoly2 {n : ℕ} (p : MvPolynomial (Fin n) ℤ) : SparsePoly :=
 
 theorem decode_encodePoly {n : ℕ} (p : MvPolynomial (Fin n) ℤ) :
     (encodePoly2 p).toMvPolynomial2 n = p := by
-  have hPointwise : ∀ d : Fin n →₀ ℕ, C (p.coeff d) * ∏ i : Fin n, X i ^ (List.ofFn d).getD i 0 =
+  have hMonomialEq : ∀ d : Fin n →₀ ℕ, C (p.coeff d) * ∏ i : Fin n, X i ^ (List.ofFn d).getD i 0 =
       monomial d (p.coeff d) := by
     intro d
     rw [monomial_eq, Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
@@ -113,13 +113,13 @@ theorem decode_encodePoly {n : ℕ} (p : MvPolynomial (Fin n) ℤ) :
     simp [List.getD_eq_getElem?_getD]
   unfold SparsePoly.toMvPolynomial2 encodePoly2
   rw [List.map_map]
-  simp only [Function.comp_def, hPointwise]
+  simp only [Function.comp_def, hMonomialEq]
   rw [Finset.sum_map_toList, support_sum_monomial_coeff]
 
 theorem encodePoly_mem_candidates {n s : ℕ} (p : MvPolynomial (Fin n) ℤ)
     (h : ∀ d ∈ p.support, (∀ i, d i ≤ s) ∧ |p.coeff d| ≤ s) : encodePoly2 p ∈ polyCandidates n s := by
   classical
-  have hExp : ∀ d ∈ p.support, List.ofFn (d : Fin n → ℕ) ∈ exponentLists n s := by
+  have hSupportMem : ∀ d ∈ p.support, List.ofFn (d : Fin n → ℕ) ∈ exponentLists n s := by
     intro d hd
     have := mem_listPower_of_mem (List.range (s + 1)) (List.ofFn (d : Fin n → ℕ)) (by
       intro x hx
@@ -133,14 +133,14 @@ theorem encodePoly_mem_candidates {n s : ℕ} (p : MvPolynomial (Fin n) ℤ)
       _ ≤ (exponentLists n s).toFinset.card :=
           Finset.card_le_card fun x hx => by
             obtain ⟨d, hd, rfl⟩ := Finset.mem_image.1 hx
-            exact List.mem_toFinset.2 (hExp d hd)
+            exact List.mem_toFinset.2 (hSupportMem d hd)
       _ ≤ _ := List.toFinset_card_le _
   refine List.mem_flatMap.2 ⟨(encodePoly2 p).length, ?_, mem_listPower_of_mem _ _ ?_⟩
   · simpa [encodePoly2, Nat.lt_succ_iff] using hcard
   · intro x hx
     obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hx
     have hd' := Finset.mem_toList.1 hd
-    exact List.mem_flatMap.2 ⟨_, hExp d hd', List.mem_map.2 ⟨_, mem_integerRange_of_abs_le (h d hd').2, rfl⟩⟩
+    exact List.mem_flatMap.2 ⟨_, hSupportMem d hd', List.mem_map.2 ⟨_, mem_integerRange_of_abs_le (h d hd').2, rfl⟩⟩
 
 theorem mem_systemCandidates {s n : ℕ} {l : List SparsePoly} (hn : n ≤ s) (hl : l.length ≤ s)
     (h : ∀ c ∈ l, c ∈ polyCandidates n s) : (n, l) ∈ systemCandidates s :=

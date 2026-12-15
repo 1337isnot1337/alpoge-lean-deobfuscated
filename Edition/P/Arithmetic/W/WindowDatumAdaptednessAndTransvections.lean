@@ -9,8 +9,7 @@ import P.Arithmetic.W.WindowWeightEstimateDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.Datum3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
-    ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem discriminant_second_factor_adapted : AdaptedOfWithinBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F s hs
@@ -31,21 +30,21 @@ theorem transvection_one_zero {σ : Type} [DecidableEq σ] (Z : σ → IntegerOb
   · simp [transvectionElem, Function.update_of_ne h]
 
 theorem auxiliary_estimate_of_coordinate_laws (hV : wittCoordinateLaws) : DatumOfGeodesicProfile := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hMono,
-      hCore3, hExistsE⟩ := hV
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLateComponent,
+      hDiagonal5, hExists44⟩ := hV
   intro A σ _ _ Z z α γ y ρ k H N π hC hαγ hinj hle hH hfin hint
   classical
   have key : ∀ v, ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (N v))
       (2 * π + 2 * H * Real.exp (z γ - z α)) := by
     intro v
-    have h1 := hCore3 Z z π hC α γ hαγ (N v)
+    have h1 := hDiagonal5 Z z π hC α γ hαγ (N v)
     have hAbsLe : |((N v : ℤ) : ℝ)| ≤ (H : ℝ) := by
       have := hle v
       exact_mod_cast this
     have hExpPos := Real.exp_pos (z γ - z α)
-    have h2 := hMono _ z _ (π + 2 * H * Real.exp (z γ - z α)) h1
+    have h2 := hLateComponent _ z _ (π + 2 * H * Real.exp (z γ - z α)) h1
       (by nlinarith [mul_le_mul_of_nonneg_right hAbsLe hExpPos.le])
-    obtain ⟨g, hg⟩ := hExistsE Z _ z π _ hC h2
+    obtain ⟨g, hg⟩ := hExists44 Z _ z π _ hC h2
     refine ⟨g, ?_⟩
     convert hg using 1
     ring

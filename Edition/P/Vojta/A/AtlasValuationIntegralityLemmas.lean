@@ -24,12 +24,12 @@ private theorem one_le_valuation_inv_of_mem {K : Type} [Field K] (O : ValuationS
 
 private theorem ne_zero_and_div_mul_eq_inv {K : Type} [Field K] {κ φ c J : K} (hκ : κ ≠ 0) (hφ : φ ≠ 0)
     (h : κ⁻¹ * φ = c * J) : c ≠ 0 ∧ κ / φ * J = c⁻¹ := by
-  have hCoeffBound3 : c * J ≠ 0 := h ▸ mul_ne_zero (inv_ne_zero hκ) hφ
-  have hc0 : c ≠ 0 := left_ne_zero_of_mul hCoeffBound3
+  have hcJNe : c * J ≠ 0 := h ▸ mul_ne_zero (inv_ne_zero hκ) hφ
+  have hc0 : c ≠ 0 := left_ne_zero_of_mul hcJNe
   refine ⟨hc0, ?_⟩
   have hφ' : φ = κ * (c * J) := by rw [← h, ← mul_assoc, mul_inv_cancel₀ hκ, one_mul]
   rw [hφ']
-  field_simp [right_ne_zero_of_mul hCoeffBound3]
+  field_simp [right_ne_zero_of_mul hcJNe]
 
 private theorem ne_zero_of_isEquationOn {k : Type} [Field k] {V : Variety2 k} {D : V.Divisor2}
     {U : V.X.affineOpens} {f : V.K} (hU : ∃ x, x ∈ U.1) (hf : D.IsEquationOn2 U f) : f ≠ 0 := by
@@ -49,7 +49,7 @@ private theorem dualBasisDeriv_eq_of_kronecker {K : Type} [Field K] [CharZero K]
     dualDerivation2 (fun j => shiftDerivation j) y l = d l := by
   let C : Matrix (Fin n) (Fin n) K := Matrix.of fun l j => shiftDerivation.repr (d l) j
   have hsum : ∀ l, d l = ∑ j, C l j • shiftDerivation j := fun l => (shiftDerivation.sum_repr (d l)).symm
-  have hcSpec2 : C * Matrix.of (fun a i => shiftDerivation a (y i)) = 1 := by
+  have hCInv : C * Matrix.of (fun a i => shiftDerivation a (y i)) = 1 := by
     ext l i
     rw [Matrix.mul_apply, Matrix.one_apply]
     have h := hd i l
@@ -59,7 +59,7 @@ private theorem dualBasisDeriv_eq_of_kronecker {K : Type} [Field K] [CharZero K]
     by_cases hIL : i = l
     · subst hIL; simp
     · simp [hIL, Ne.symm hIL]
-  have hinv : (Matrix.of fun a i => shiftDerivation a (y i))⁻¹ = C := Matrix.inv_eq_left_inv hcSpec2
+  have hinv : (Matrix.of fun a i => shiftDerivation a (y i))⁻¹ = C := Matrix.inv_eq_left_inv hCInv
   unfold dualDerivation2
   rw [hinv, hsum l]
 
@@ -103,39 +103,39 @@ end AtlasValuationAssembly
 
 open AtlasValuationAssembly in
 theorem atlas_local_integrality : AtlasValuationAssembly := by
-  intro hC hCastEq hFE hCF hDF k _ _ V q s 𝒜 shiftDerivation hDerivative
+  intro hC hFData hFE hCF hDF k _ _ V q s 𝒜 shiftDerivation hShiftSpec
   refine ⟨exists_chart_contains_coords hC 𝒜, fun i hU => ⟨fun K φ κ hK hκ => ?_,
     fun A m f σ hf hσ O hO => section_mul_pow_mem_valuationSubring 𝒜 hf hσ O hO⟩⟩
-  have hKappaPos : κ ≠ 0 := ne_zero_of_isEquationOn hU hκ
-  have hPhiNonneg : φ ≠ 0 := fun h0 => hK.1 (by rw [h0, zero_smul])
+  have hKappaNe : κ ≠ 0 := ne_zero_of_isEquationOn hU hκ
+  have hPhiNe : φ ≠ 0 := fun h0 => hK.1 (by rw [h0, zero_smul])
   refine ⟨fun O hO => ?_, fun D h hD hh => ?_⟩
   · obtain ⟨I, c, hCoeffMem49, hc⟩ := hCF k V (𝒜.U i) s (𝒜.t i) K (φ • wedge2 𝒜.τ) κ O hU
       (𝒜.embedCoordVars i) hK hκ hO
     have hScaledEq2 : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) :=
-      scalar_eq_mul_jacobian_of_wedge_eq hFE (hCastEq k V) shiftDerivation hDerivative hc
-    obtain ⟨hc0, heq⟩ := ne_zero_and_div_mul_eq_inv hKappaPos hPhiNonneg hScaledEq2
+      scalar_eq_mul_jacobian_of_wedge_eq hFE (hFData k V) shiftDerivation hShiftSpec hc
+    obtain ⟨hc0, heq⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq2
     refine ⟨I, ?_⟩
     rw [show jacobianDet4 shiftDerivation (𝒜.t i ∘ I) = jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) from rfl, heq]
     exact one_le_valuation_inv_of_mem O hCoeffMem49 hc0
   · intro O hO
-    obtain ⟨I, d, u, hd, ⟨c, hCoeffMem49, hc⟩, hu, hWitness⟩ :=
+    obtain ⟨I, d, u, hd, ⟨c, hCoeffMem49, hc⟩, hu, huSpec⟩ :=
       hDF k V (𝒜.U i) s (𝒜.t i) K D (φ • wedge2 𝒜.τ) κ h O hU (𝒜.embedCoordVars i) hK hκ hD hh hO
     let y : Fin V.dim → V.K := 𝒜.t i ∘ I
     let d' : Fin V.dim → Derivation ℚ V.K V.K := fun l => (d l).restrictScalars ℚ
     have hd' : ∀ a l, d' l (y a) = if a = l then 1 else 0 := hd
     have hScaledEq2 : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) y :=
-      scalar_eq_mul_jacobian_of_wedge_eq hFE (hCastEq k V) shiftDerivation hDerivative hc
-    obtain ⟨hc0, hcEq6⟩ := ne_zero_and_div_mul_eq_inv hKappaPos hPhiNonneg hScaledEq2
-    have hjBound2 : jacobianDet4 d' u = jacobianDet4 (fun j => shiftDerivation j) u * (Matrix.of fun j l => d' l (𝒜.τ j)).det :=
-      jacobian_change_of_derivations hDerivative d' u
+      scalar_eq_mul_jacobian_of_wedge_eq hFE (hFData k V) shiftDerivation hShiftSpec hc
+    obtain ⟨hc0, hcSpec⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq2
+    have hDetFactor : jacobianDet4 d' u = jacobianDet4 (fun j => shiftDerivation j) u * (Matrix.of fun j l => d' l (𝒜.τ j)).det :=
+      jacobian_change_of_derivations hShiftSpec d' u
     have hjm : jacobianDet4 (fun j => shiftDerivation j) y * (Matrix.of fun j l => d' l (𝒜.τ j)).det = 1 :=
-      jacobian_mul_transition_det_eq_one hDerivative d' hd'
-    have hJac : jacobianDet4 d' u = jacobianDet4 d u := rfl
-    rw [hJac] at hjBound2
+      jacobian_mul_transition_det_eq_one hShiftSpec d' hd'
+    have hInputEq : jacobianDet4 d' u = jacobianDet4 d u := rfl
+    rw [hInputEq] at hDetFactor
     have key : κ / φ * h * logJacobianDet (fun j => shiftDerivation j) u = (h * jacobianDet4 d u / ∏ a, u a) * c⁻¹ := by
-      rw [log_jacobian_det_eq_det_div_prod, ← hcEq6]
+      rw [log_jacobian_det_eq_det_div_prod, ← hcSpec]
       linear_combination (-(κ / φ * h * jacobianDet4 (fun j => shiftDerivation j) u / ∏ a, u a)) * hjm +
-        (-(h / (∏ a, u a) * (κ / φ * jacobianDet4 (fun j => shiftDerivation j) y))) * hjBound2
+        (-(h / (∏ a, u a) * (κ / φ * jacobianDet4 (fun j => shiftDerivation j) y))) * hDetFactor
     refine ⟨u, fun a => ?_, ?_⟩
     · rcases hu a with ⟨l, hl⟩ | ⟨L, hlen, hl⟩
       · exact Or.inl ⟨l, hl.symm⟩
@@ -143,6 +143,6 @@ theorem atlas_local_integrality : AtlasValuationAssembly := by
         rw [hl]
         exact iteratedDeriv_congr (fun l x => by rw [dualBasisDeriv_eq_of_kronecker shiftDerivation d' hd' l]; rfl) L h
     · rw [show logJacobianDet shiftDerivation u = logJacobianDet (fun j => shiftDerivation j) u from rfl, key, map_mul]
-      exact one_le_mul hWitness (one_le_valuation_inv_of_mem O hCoeffMem49 hc0)
+      exact one_le_mul huSpec (one_le_valuation_inv_of_mem O hCoeffMem49 hc0)
 
 end ArithmeticCore.V.AtlasAssembly

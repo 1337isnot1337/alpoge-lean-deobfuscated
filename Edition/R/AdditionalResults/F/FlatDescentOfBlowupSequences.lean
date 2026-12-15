@@ -59,7 +59,7 @@ private structure DescendedStage {W Y : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSeq
     (D : BlowupSequenceDescentData g t) (n : ℕ) where
   X : Scheme.{u}
   str : X ⟶ Y
-  baseMap7 : t.modelOver n ⟶ X
+  baseMap7 : t.obj2 n ⟶ X
   hsq : n ≤ t.length → IsPullback baseMap7 (t.structureMap2 n) str g
   pullbackZero : ∀ hn : n ≤ t.length,
     (D.iso n hn).hom ≫ pullback.snd (pullback.snd g g) (t.structureMap2 n) ≫ baseMap7
@@ -85,7 +85,7 @@ private def initialDescendedStage {W Y : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSe
         = pullback.snd (pullback.fst g g) (t.structureMap2 0) ≫ t.structureMap2 0 := pullback.condition
     have c2 : pullback.fst (pullback.snd g g) (t.structureMap2 0) ≫ pullback.snd g g
         = pullback.snd (pullback.snd g g) (t.structureMap2 0) ≫ t.structureMap2 0 := pullback.condition
-    have finiteness_branch_of_auxiliary_results : pullback.fst g g ≫ g = pullback.snd g g ≫ g := pullback.condition
+    have hPullbackCond : pullback.fst g g ≫ g = pullback.snd g g ≫ g := pullback.condition
     have hf := D.comp_fst 0 h0
     calc (D.iso 0 h0).hom ≫ pullback.snd (pullback.snd g g) (t.structureMap2 0) ≫
           (t.structureMap2 0 ≫ g)
@@ -95,7 +95,7 @@ private def initialDescendedStage {W Y : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSe
       _ = (pullback.fst (pullback.fst g g) (t.structureMap2 0) ≫ pullback.snd g g) ≫ g := by
           rw [← c2, ← Category.assoc, hf]
       _ = (pullback.fst (pullback.fst g g) (t.structureMap2 0) ≫ pullback.fst g g) ≫ g := by
-          rw [Category.assoc, Category.assoc, finiteness_branch_of_auxiliary_results]
+          rw [Category.assoc, Category.assoc, hPullbackCond]
       _ = pullback.snd (pullback.fst g g) (t.structureMap2 0) ≫ (t.structureMap2 0 ≫ g) := by
           rw [c1, Category.assoc]
 
@@ -103,7 +103,7 @@ private def descendStep {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat
     [AlgebraicGeometry.QuasiCompact g] (t : BlowupSequence2 W) (D : BlowupSequenceDescentData g t)
     (n : ℕ) (P : DescendedStage g t D n) : DescendedStep g t D n P :=
   if hn : n < t.length then
-    let S := exists_uniform_bound2 g t hn P.str P.baseMap7 (P.hsq hn.le) (D.iso n hn.le)
+    let S := pullbackStepDescentData g t hn P.str P.baseMap7 (P.hsq hn.le) (D.iso n hn.le)
       (D.iso (n + 1) (Nat.succ_le_of_lt hn)) (D.transitionCompat n hn) (D.centerCompat3 n hn)
       (D.comp_fst n hn.le) (P.pullbackZero hn.le)
     { next :=
@@ -119,9 +119,9 @@ private def descendStep {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat
       centerCompat4 := fun _ => S.centerCompat3.symm }
   else
     { next :=
-        { X := t.modelOver (n + 1)
+        { X := t.obj2 (n + 1)
           str := t.structureMap2 (n + 1) ≫ g
-          baseMap7 := 𝟙 (t.modelOver (n + 1))
+          baseMap7 := 𝟙 (t.obj2 (n + 1))
           hsq := fun hle => absurd (Nat.lt_of_succ_le hle) hn
           pullbackZero := fun hle => absurd (Nat.lt_of_succ_le hle) hn }
       down := t.stepMap2 n ≫ P.baseMap7
@@ -185,25 +185,25 @@ theorem exists_sequence_of_pullback_iso {W Y : Scheme.{u}}
     (g : W ⟶ Y) [AlgebraicGeometry.Flat g] [AlgebraicGeometry.QuasiCompact g] (t : BlowupSequence2 W)
     (h : (t.flatPullback (pullback.fst g g)).IsSequenceIso (t.flatPullback (pullback.snd g g))) :
     ∃ s : BlowupSequence2 Y, IsSequencePullback g t s := by
-  obtain ⟨-, e, hZeroTerm, hStep17, centerCompat4⟩ := h
-  have hLogHeight2 : (t.flatPullback (pullback.fst g g)).length = t.length :=
+  obtain ⟨-, e, hIsoCompat, hIsoComm, centerCompat4⟩ := h
+  have hPullbackLen : (t.flatPullback (pullback.fst g g)).length = t.length :=
     t.flat_pullback_length (pullback.fst g g)
   refine exists_sequence_of_descent_data g t
-    { iso := fun i hi => e i (by rw [hLogHeight2]; exact hi)
+    { iso := fun i hi => e i (by rw [hPullbackLen]; exact hi)
       comp_fst := ?_
       centerCompat3 := ?_
       transitionCompat := ?_ }
   · intro i hi
     have key := BlowupSequence2.iso_commutes_projection (t.flatPullback (pullback.fst g g))
-      (t.flatPullback (pullback.snd g g)) _ e hStep17 hZeroTerm i (by rw [hLogHeight2]; exact hi)
+      (t.flatPullback (pullback.snd g g)) _ e hIsoComm hIsoCompat i (by rw [hPullbackLen]; exact hi)
     rw [flat_pullback_proj_eq_fst, flat_pullback_proj_eq_fst] at key
     exact key
   · intro i hi
-    have key := centerCompat4 i (by rw [hLogHeight2]; exact hi)
+    have key := centerCompat4 i (by rw [hPullbackLen]; exact hi)
     rw [BlowupSequence2.flat_pullback_center, BlowupSequence2.flat_pullback_center] at key
     exact key
   · intro i hi
-    have key := hStep17 i (by rw [hLogHeight2]; exact hi)
+    have key := hIsoComm i (by rw [hPullbackLen]; exact hi)
     rw [BlowupSequence2.flat_pullback_step, BlowupSequence2.flat_pullback_step] at key
     exact key
 

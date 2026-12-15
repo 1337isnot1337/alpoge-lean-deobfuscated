@@ -193,10 +193,10 @@ theorem trace_eq_sum_eigenvalues2 {R : Type} [CommRing R] [IsDomain R] {N : ℕ}
     rw [Matrix.mul_diagonal, Matrix.mul_apply]
     simp only [V, Matrix.transpose_apply, Matrix.vandermonde_apply, h]
     ring
-  have hDetAux4 : V.det ≠ 0 := by
+  have hDetNe : V.det ≠ 0 := by
     rw [Matrix.det_transpose]
     exact Matrix.det_vandermonde_ne_zero_iff.mpr hx
-  refine mul_left_cancel₀ hDetAux4 ?_
+  refine mul_left_cancel₀ hDetNe ?_
   calc V.det * M.trace = (M * (V * V.adjugate)).trace := by
         rw [Matrix.mul_adjugate, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul]
     _ = (V * (Matrix.diagonal w * V.adjugate)).trace := by rw [← Matrix.mul_assoc, hV, Matrix.mul_assoc]
@@ -221,7 +221,7 @@ theorem power_sum_polynomial_aeval_coeffs (N E : ℕ) :
   set g : Polynomial (MvPolynomial (Fin N) ℤ) := ∏ i, (Polynomial.X - Polynomial.C (MvPolynomial.X i))
   set ψ : MvPolynomial (Fin N) ℤ →+* MvPolynomial (Fin N) ℤ :=
     (MvPolynomial.aeval fun j : Fin N => g.coeff j).toRingHom
-  have hdeg : g.natDegree = N := by
+  have hgDeg : g.natDegree = N := by
     have h := Polynomial.natDegree_finsetProd_X_sub_C_eq_card Finset.univ
       (MvPolynomial.X : Fin N → MvPolynomial (Fin N) ℤ)
     rwa [Finset.card_univ, Fintype.card_fin] at h
@@ -231,40 +231,40 @@ theorem power_sum_polynomial_aeval_coeffs (N E : ℕ) :
     unfold coeffVar
     split_ifs with h
     · simp [ψ]
-    · have hkLe : k = N := by simp at hk; omega
+    · have hkEq : k = N := by simp at hk; omega
       have h1 := hmonic.coeff_natDegree
-      rw [hdeg] at h1
-      rw [hkLe, map_one, h1]
-  have hRoot5 : ∀ i, ∑ k ∈ Finset.range (N + 1), ψ (coeffVar N k) * MvPolynomial.X i ^ k = 0 := by
+      rw [hgDeg] at h1
+      rw [hkEq, map_one, h1]
+  have hSumZero : ∀ i, ∑ k ∈ Finset.range (N + 1), ψ (coeffVar N k) * MvPolynomial.X i ^ k = 0 := by
     intro i
     rw [Finset.sum_congr rfl fun k hk => by rw [hcoeff k hk], ← Polynomial.eval_eq_sum_range' (by omega)]
     rw [Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  have hPowProd : ∀ i, ∑ k ∈ Finset.range (N + 1), (k : MvPolynomial (Fin N) ℤ) * ψ (coeffVar N k) *
+  have hDerivSumZero : ∀ i, ∑ k ∈ Finset.range (N + 1), (k : MvPolynomial (Fin N) ℤ) * ψ (coeffVar N k) *
       MvPolynomial.X i ^ k = lossWeight MvPolynomial.X i := by
     intro i
-    rw [lossWeight, derivative_eval_mul_self g hdeg.le]
+    rw [lossWeight, derivative_eval_mul_self g hgDeg.le]
     exact Finset.sum_congr rfl fun k hk => by rw [hcoeff k hk]
-  have hStepError : ψ (powerSumPolynomial N E) = (((companionDerivativeMatrix N).map ψ) ^ E).trace := by
+  have hTraceEq : ψ (powerSumPolynomial N E) = (((companionDerivativeMatrix N).map ψ) ^ E).trace := by
     rw [powerSumPolynomial, ← Matrix.map_pow]
     simp [Matrix.trace, map_sum]
   change ψ (powerSumPolynomial N E) = _
-  rw [hStepError]
+  rw [hTraceEq]
   refine trace_eq_sum_eigenvalues2 _ MvPolynomial.X_injective _ _ fun i => ?_
-  rw [weighted_matrix_pow_mulVec ψ _ (hRoot5 i), hPowProd i]
+  rw [weighted_matrix_pow_mulVec ψ _ (hSumZero i), hDerivSumZero i]
 
 theorem power_sum_polynomial_spec (N E : ℕ) : RepresentsLossWeightPowerSum E (powerSumPolynomial N E) := by
   intro S _ ε
   set c : Fin N → MvPolynomial (Fin N) ℤ := fun j =>
     (∏ i, (Polynomial.X - Polynomial.C (MvPolynomial.X i : MvPolynomial (Fin N) ℤ))).coeff j
-  have hEpsBound14 : (fun j : Fin N => (∏ i, (Polynomial.X - Polynomial.C (ε i))).coeff j) =
+  have hCoeffEq : (fun j : Fin N => (∏ i, (Polynomial.X - Polynomial.C (ε i))).coeff j) =
       fun j => MvPolynomial.aeval ε (c j) := by
     funext j
     have h := rootDerivativePowerSumExistence.map_coeff_prod_X_sub_C (MvPolynomial.aeval ε : MvPolynomial (Fin N) ℤ →ₐ[ℤ] S).toRingHom
       MvPolynomial.X j
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_X] at h
     exact h.symm
-  rw [hEpsBound14, ← MvPolynomial.comp_aeval, AlgHom.comp_apply, power_sum_polynomial_aeval_coeffs]
+  rw [hCoeffEq, ← MvPolynomial.comp_aeval, AlgHom.comp_apply, power_sum_polynomial_aeval_coeffs]
   simp only [map_sum, map_pow]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := rootDerivativePowerSumExistence.map_root_derivative_weight (MvPolynomial.aeval ε : MvPolynomial (Fin N) ℤ →ₐ[ℤ] S).toRingHom

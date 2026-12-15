@@ -1,0 +1,20 @@
+/- Reading edition
+Derives Cartan, Iwahori-type factorization, double coset counting and p-adic approximation
+statements from a common budget input through previously proved reduction lemmas.
+-/
+
+import P.PureShimura.C.ChevalleyGroupBruhatDecomposition
+import P.PureShimura.I.IntegralityOfUpperUnipotentEntries
+import P.PureShimura.D.DoubleCosetCountingOverDiscreteValuations
+import P.PureShimura.P.PrimePowerCongruenceLifting
+set_option autoImplicit false
+noncomputable section
+namespace PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex
+
+theorem statement_of_boundedCommonFieldExtension : orbitTransitivityUpToScale := orbit_transitivity_of_common_extension boundedCommonFieldExtension_holds
+theorem iwahori_factorization_holds : IwahoriFactorization := iwahori_factorization_of_common_extension boundedCommonFieldExtension_holds
+theorem double_coset_count_holds : CosetCountBound := coset_count_bound_of_common_extension boundedCommonFieldExtension_holds
+theorem smallPointGapAndCounting_holds : SmallPointGapAndCounting := of_impl double_coset_count_holds
+theorem p_adic_approximation_holds : LocalStructureStatement := bounded_descent_of_common_extension boundedCommonFieldExtension_holds
+
+end PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex

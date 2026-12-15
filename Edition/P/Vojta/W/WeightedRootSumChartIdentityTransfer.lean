@@ -46,7 +46,7 @@ private theorem ev_rename_inl_inl_combined_witt_point {σ ι φ ζ S : Type} {p 
 private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] {𝒜 : PeriodRepresentation γ (σ ⊕ ν) ζ φ}
     {I : Ideal (MvPolynomial γ ℤ)} {M E n k k' : ℕ} {τ : MvPolynomial (Fin 𝒜.W.natDegree) ℤ}
     {ℬ : PeriodRepresentation γ (σ ⊕ Option ν) (Base 𝒜.W.natDegree M ζ) φ} (hn : 0 < n)
-    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (intervalProjection2 : 𝒜.Unramified2 I)
+    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (hAdmissible91 : 𝒜.Unramified2 I)
     (hτ : RepresentsLossWeightPowerSum E τ) (hℬ : IsTrivialReduction 𝒜 M τ ℬ)
     (tr : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (η ζ Ω : Type) [Field Ω]
       [Algebra K Ω] (x : η → WittVector p Ω) (ε : Fin 𝒜.W.natDegree → WittVector p Ω)
@@ -100,7 +100,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
       Polynomial.eval_map]
     by_contra! h
     have hEvalNe : evalParamsVars (cc ∘ c') (cc ∘ x') 𝒜.D ≠ 0 := by rw [← hCompEval]; exact hD0
-    exact intervalProjection2 Ω (cc ∘ c') (cc ∘ x') a hc0 hEvalNe h.1 h.2
+    exact hAdmissible91 Ω (cc ∘ c') (cc ∘ x') a hc0 hEvalNe h.1 h.2
   obtain ⟨thetaRoots, hRootsSpec, hThetaInj⟩ := witt_splitting_of_separable_reduction p Ω (𝒜.W.map χ) (𝒜.monic.map χ) hsep
   have hMappedWDegree : (𝒜.W.map χ).natDegree = 𝒜.W.natDegree := 𝒜.monic.natDegree_map χ
   set Θ : Fin 𝒜.W.natDegree → WittVector p Ω := fun i => thetaRoots (finCongr hMappedWDegree.symm i) with hΘ
@@ -271,7 +271,7 @@ private theorem transfer_homogeneous_witt_identity {γ σ ν ζ φ : Type} [None
     {I : Ideal (MvPolynomial γ ℤ)} {M E n k k' kt e : ℕ} {τ : MvPolynomial (Fin 𝒜.W.natDegree) ℤ}
     {ℬ : PeriodRepresentation γ (σ ⊕ Option ν) (Base 𝒜.W.natDegree M ζ) φ} (hn : 0 < n) (hk : k ≤ kt)
     (hk' : k' + 1 ≤ kt)
-    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (intervalProjection2 : 𝒜.Unramified2 I)
+    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (hAdmissible91 : 𝒜.Unramified2 I)
     (hτ : RepresentsLossWeightPowerSum E τ) (hℬ : IsTrivialReduction 𝒜 M τ ℬ)
     (tr : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (η ζ Ω : Type) [Field Ω]
       [Algebra K Ω] (x : η → WittVector p Ω) (ε : Fin 𝒜.W.natDegree → WittVector p Ω)
@@ -292,7 +292,7 @@ private theorem transfer_homogeneous_witt_identity {γ σ ν ζ φ : Type} [None
     intro S _ _ _ x Θ β Z _ hD
     exact absurd (hZeroTerm S x) hD
   obtain ⟨q₀, hq₀, hQSpec⟩ :=
-    chart_transfer_evaluation hn hM intervalProjection2 hτ hℬ tr hc A R (fun i f => (hASpec i).2 f) hh H Ω x₀ hinj hDAux
+    chart_transfer_evaluation hn hM hAdmissible91 hτ hℬ tr hc A R (fun i f => (hASpec i).2 f) hh H Ω x₀ hinj hDAux
   choose P hP hPrimeBound using fun i f => hq₀ i f (Z₀ f) (β₀ f) (hZZeroSpec f) (hβ₀ f)
   obtain ⟨f₀⟩ := ‹Nonempty φ›
   refine ⟨m, A, P, hh, h0, he, fun i => ⟨hA i, fun f =>
@@ -356,9 +356,9 @@ theorem weighted_root_sum_to_chart_transfer : LevelDescentFromWeightedSum := by
     have e : N + M + (k + 1) = N + M + k + 1 := by omega
     rw [e] at hExpPow
     omega
-  intro γ σ ν ζ φ _ _ 𝒜 I τ ℬ hN hM intervalProjection2 hτ hℬ p _ c e hc imp
+  intro γ σ ν ζ φ _ _ 𝒜 I τ ℬ hN hM hAdmissible91 hτ hℬ p _ c e hc imp
   subst hN
-  refine transfer_homogeneous_witt_identity (k' := k₀) (kt := k + k₀ + 1) hn (by omega) (by omega) hM intervalProjection2 hτ hℬ ?_
+  refine transfer_homogeneous_witt_identity (k' := k₀) (kt := k + k₀ + 1) hn (by omega) (by omega) hM hAdmissible91 hτ hℬ ?_
     hc imp
   intro p _ K _ _ η ζ' Ω _ _ x ε Z b R hw hLower30 hUpper34 hR
   have key := tr p K η ζ' Ω x ε Z b R hw hLower30 hUpper34 hR

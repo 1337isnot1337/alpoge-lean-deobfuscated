@@ -100,23 +100,23 @@ section StalkLemmas
 
 variable {R : Type u} [CommRing R]
 
-private theorem chart_ring_map_val (I : Ideal R) (a : I) (t : R) :
+private theorem polynomial_map_val (I : Ideal R) (a : I) (t : R) :
     HomogeneousLocalization.val (polynomialMap I a t)
       = Localization.mk (↑(reesDegreeZeroEquiv I t) : ↥(reesAlgebra I))
           (1 : ↥(Submonoid.powers (reesGenerator I a))) := by
   rw [chart_ring_map_apply]
   rfl
 
-private theorem exceptional_pow_mul_transform_eq_comap (I : Ideal R) (a : I)
+private theorem exists_mul_pow_eq_polynomial_map (I : Ideal R) (a : I)
     (z : HomogeneousLocalization.Away (reesComponent I) (reesGenerator I a)) :
     ∃ (n : ℕ) (r : R), r ∈ I ^ n ∧
       z * polynomialMap I a (a : R) ^ n = polynomialMap I a r := by
   obtain ⟨m, hm⟩ := HomogeneousLocalization.den_mem z
   have hden : HomogeneousLocalization.den z = reesGenerator I a ^ m := hm.symm
-  have hDenPolynomial : ((HomogeneousLocalization.den z : ↥(reesAlgebra I)) : Polynomial R)
+  have hDenEq : ((HomogeneousLocalization.den z : ↥(reesAlgebra I)) : Polynomial R)
       = Polynomial.monomial m ((a : R) ^ m) := by
     rw [hden, SubmonoidClass.coe_pow, coe_rees_generator, Polynomial.monomial_pow, one_mul]
-  have hPowBound8 : (polynomialMap I a) ((a : R) ^ m) = (polynomialMap I a) (a : R) ^ m :=
+  have hPowMap : (polynomialMap I a) ((a : R) ^ m) = (polynomialMap I a) (a : R) ^ m :=
     map_pow (polynomialMap I a) (a : R) m
   by_cases hdeg : HomogeneousLocalization.deg z = m
   · have hnum : HomogeneousLocalization.num z ∈ reesComponent I m := by
@@ -129,24 +129,24 @@ private theorem exceptional_pow_mul_transform_eq_comap (I : Ideal R) (a : I)
           * (↑(reesDegreeZeroEquiv I ((a : R) ^ m)) : ↥(reesAlgebra I))
         = (HomogeneousLocalization.den z) * (↑(reesDegreeZeroEquiv I s) : ↥(reesAlgebra I)) := by
       apply Subtype.ext
-      simp only [MulMemClass.coe_mul, hseq, hDenPolynomial, coe_rees_degree_zero_equiv]
+      simp only [MulMemClass.coe_mul, hseq, hDenEq, coe_rees_degree_zero_equiv]
       rw [mul_comm (Polynomial.monomial m s) (Polynomial.C ((a : R) ^ m)),
         Polynomial.C_mul_monomial,
         mul_comm (Polynomial.monomial m ((a : R) ^ m)) (Polynomial.C s),
         Polynomial.C_mul_monomial, mul_comm ((a : R) ^ m) s]
-    rw [← hPowBound8]
+    rw [← hPowMap]
     apply HomogeneousLocalization.val_injective (Submonoid.powers (reesGenerator I a))
-    rw [HomogeneousLocalization.val_mul, chart_ring_map_val, chart_ring_map_val,
+    rw [HomogeneousLocalization.val_mul, polynomial_map_val, polynomial_map_val,
       HomogeneousLocalization.eq_num_div_den z, Localization.mk_mul, mul_one]
     exact localization_mk_eq_of_eq_mul _ _ _ _ key
-  · have hZeroTerm : (a : R) ^ m = 0 := by
+  · have hPowZero : (a : R) ^ m = 0 := by
       have h1 := (mem_rees_component_iff_coeff_zero I (HomogeneousLocalization.deg z)
         (HomogeneousLocalization.den z)).mp (HomogeneousLocalization.den_mem_deg z) m
         (fun h => hdeg h.symm)
-      rw [hDenPolynomial] at h1
+      rw [hDenEq] at h1
       simpa using h1
     refine ⟨m, 0, Ideal.zero_mem _, ?_⟩
-    rw [← hPowBound8, hZeroTerm, map_zero]
+    rw [← hPowMap, hPowZero, map_zero]
     exact mul_zero z
 
 private theorem chart_factor_of_mem_ideal_pow (I : Ideal R) (a : I) (n : ℕ) :
@@ -164,24 +164,24 @@ private theorem chart_factor_of_mem_ideal_pow (I : Ideal R) (a : I) (n : ℕ) :
     refine Submodule.mul_induction_on hr ?_ ?_
     · intro s hs b hb
       obtain ⟨w, hw, hwAux3⟩ := ih s hs
-      have hbSq : polynomialMap I a b
+      have hFactorEq : polynomialMap I a b
           = chartRatio2 I a ⟨b, hb⟩ * polynomialMap I a (a : R) :=
         chart_ring_map_eq_ratio_mul I a ⟨b, hb⟩
       refine ⟨w * chartRatio2 I a ⟨b, hb⟩,
         Subring.mul_mem _ hw (Subring.subset_closure (Or.inr ⟨⟨b, hb⟩, rfl⟩)), ?_⟩
-      rw [map_mul, hwAux3, hbSq]
+      rw [map_mul, hwAux3, hFactorEq]
       ring
-    · rintro x y ⟨hIncl, hwx, hx⟩ ⟨copyTailWeight, hwy, hy⟩
-      refine ⟨hIncl + copyTailWeight, Subring.add_mem _ hwx hwy, ?_⟩
+    · rintro x y ⟨wx, hwx, hx⟩ ⟨wy, hwy, hy⟩
+      refine ⟨wx + wy, Subring.add_mem _ hwx hwy, ?_⟩
       rw [map_add, hx, hy]
-      exact add_mul_common_factor hIncl copyTailWeight _
+      exact add_mul_common_factor wx wy _
 
 theorem chart_map_and_ratios_generate (I : Ideal R) (a : I) :
     Subring.closure
         (Set.range ⇑(polynomialMap I a) ∪ Set.range (chartRatio2 I a)) = ⊤ := by
   rw [Subring.eq_top_iff']
   intro z
-  obtain ⟨n, r, hr, hz⟩ := exceptional_pow_mul_transform_eq_comap I a z
+  obtain ⟨n, r, hr, hz⟩ := exists_mul_pow_eq_polynomial_map I a z
   obtain ⟨w, hw, hwAux3⟩ := chart_factor_of_mem_ideal_pow I a n r hr
   have e1 : (z - w) * polynomialMap I a (a : R) ^ n
       = z * polynomialMap I a (a : R) ^ n - w * polynomialMap I a (a : R) ^ n :=
@@ -209,7 +209,7 @@ theorem chart_ratio_sub_mem_ideal {A : Type u} [CommRing A] (I : Ideal R) (a : I
     φ (chartRatio2 I a b) - φ' (chartRatio2 I a b) ∈ 𝔟 := by
   obtain ⟨c, hc, hcEq3⟩ := Ideal.mem_span_singleton_mul.mp (hMemSpan13 (a : R))
   obtain ⟨d, hd, hdEq⟩ := Ideal.mem_span_singleton_mul.mp (hMemSpan13 (b : R))
-  have hBase4 : (1 : A) - u ∈ 𝔟 := by
+  have hOneSubMem : (1 : A) - u ∈ 𝔟 := by
     have h1 : σ (a : R) - σ' (a : R) = σ (a : R) * c := hcEq3.symm
     rw [hu] at h1
     have h0 : ((1 : A) - u - c) * σ (a : R) = 0 := by linear_combination h1
@@ -229,7 +229,7 @@ theorem chart_ratio_sub_mem_ideal {A : Type u} [CommRing A] (I : Ideal R) (a : I
   have hfin : φ (chartRatio2 I a b) - φ' (chartRatio2 I a b)
       = d - (1 - u) * φ' (chartRatio2 I a b) := by linear_combination h3
   rw [hfin]
-  exact 𝔟.sub_mem hd (𝔟.mul_mem_right _ hBase4)
+  exact 𝔟.sub_mem hd (𝔟.mul_mem_right _ hOneSubMem)
 
 end StalkLemmas
 
@@ -261,12 +261,12 @@ private theorem subscheme_app_eq_zero_of_mem_ideal {W : Scheme.{u}} (𝔞 : W.Id
   rw [Scheme.IdealSheafData.subschemeι_app 𝔞 V, CommRingCat.comp_apply]
   simp [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
 
-private theorem app_le_top_eq_app_top {X Y : Scheme.{u}} (f : X ⟶ Y)
+private theorem app_le_top_top_eq_app_top2 {X Y : Scheme.{u}} (f : X ⟶ Y)
     (e : (⊤ : X.Opens) ≤ (Opens.map f.base).obj ⊤) :
     Scheme.Hom.appLE f ⊤ ⊤ e = Scheme.Hom.appTop f :=
   Scheme.Hom.appLE_eq_app (f := f)
 
-private theorem app_le_congr_of_hom_eq2 {X Y : Scheme.{u}} {f g : X ⟶ Y} (hfg : f = g)
+private theorem app_le_congr3 {X Y : Scheme.{u}} {f g : X ⟶ Y} (hfg : f = g)
     (U : Y.Opens) (V : X.Opens) (e : V ≤ (Opens.map f.base).obj U)
     (e' : V ≤ (Opens.map g.base).obj U) :
     Scheme.Hom.appLE f U V e = Scheme.Hom.appLE g U V e' := by
@@ -307,7 +307,7 @@ private theorem chart_lift_app_top_eq_pullback (I : Ideal R) {W : Scheme.{u}} (k
       ≤ (Opens.map (chartInclusion I a).base).obj
         ((Scheme.Hom.opensFunctor (chartInclusion I a)).obj ⊤) :=
     fun x _ => ⟨x, trivial, rfl⟩
-  have hSection : (CommRingCat.Hom.hom (Scheme.Hom.appLE (chartInclusion I a)
+  have hAppLEEq : (CommRingCat.Hom.hom (Scheme.Hom.appLE (chartInclusion I a)
         ((Scheme.Hom.opensFunctor (chartInclusion I a)).obj ⊤) ⊤ hTopEq4))
         ((CommRingCat.Hom.hom (reesChartSectionsIso I a).hom) z)
       = (CommRingCat.Hom.hom (Scheme.ΓSpecIso (CommRingCat.of
@@ -322,18 +322,18 @@ private theorem chart_lift_app_top_eq_pullback (I : Ideal R) {W : Scheme.{u}} (k
   have hTopEq : (⊤ : T.Opens)
       ≤ (Opens.map (IsOpenImmersion.lift (chartInclusion I a) (p ≫ k) hrange).base).obj ⊤ := by
     simp
-  have hMainBound : Scheme.Hom.appLE (chartInclusion I a)
+  have hAppLETop : Scheme.Hom.appLE (chartInclusion I a)
         ((Scheme.Hom.opensFunctor (chartInclusion I a)).obj ⊤) ⊤ hTopEq4
         ≫ Scheme.Hom.appLE (IsOpenImmersion.lift (chartInclusion I a) (p ≫ k) hrange) ⊤ ⊤ hTopEq
       = Scheme.Hom.appLE k ((Scheme.Hom.opensFunctor (chartInclusion I a)).obj ⊤) V hk
         ≫ Scheme.Hom.appLE p V ⊤ hψ := by
     rw [Scheme.Hom.appLE_comp_appLE, Scheme.Hom.appLE_comp_appLE]
-    exact app_le_congr_of_hom_eq2 hlift _ _ _ _
-  rw [app_le_top_eq_app_top _ hTopEq] at hMainBound
+    exact app_le_congr3 hlift _ _ _ _
+  rw [app_le_top_top_eq_app_top2 _ hTopEq] at hAppLETop
   have happ := congrArg (fun m : _ ⟶ _ =>
-      (CommRingCat.Hom.hom m) ((CommRingCat.Hom.hom (reesChartSectionsIso I a).hom) z)) hMainBound
+      (CommRingCat.Hom.hom m) ((CommRingCat.Hom.hom (reesChartSectionsIso I a).hom) z)) hAppLETop
   simp only [CommRingCat.comp_apply] at happ
-  rw [hSection, ← chart_sections_hom_apply] at happ
+  rw [hAppLEEq, ← chart_sections_hom_apply] at happ
   exact happ
 
 theorem agree_on_subscheme_of_chart_congr (I : Ideal R) {W : Scheme.{u}}
@@ -374,7 +374,7 @@ theorem agree_on_subscheme_of_chart_congr (I : Ideal R) {W : Scheme.{u}}
       exact hk x.2
     obtain ⟨q, hq⟩ := h3
     exact ⟨q, hq⟩
-  have hVanish2 : ∀ x ∈ 𝔟.ideal V,
+  have hIdealMap : ∀ x ∈ 𝔟.ideal V,
       (CommRingCat.Hom.hom (Scheme.Hom.appLE
         (Scheme.Opens.ι ((Opens.map 𝔟.subschemeι.base).obj (V : W.Opens)) ≫ 𝔟.subschemeι)
         (V : W.Opens) ⊤ hψ)) x = 0 := by
@@ -409,7 +409,7 @@ theorem agree_on_subscheme_of_chart_congr (I : Ideal R) {W : Scheme.{u}}
         ≫ 𝔟.subschemeι) (V : W.Opens) hV hψ (hrange h hV) z,
       chart_lift_app_top_eq_pullback I h' a (Scheme.Opens.ι ((Opens.map 𝔟.subschemeι.base).obj (V : W.Opens))
         ≫ 𝔟.subschemeι) (V : W.Opens) hV' hψ (hrange h' hV') z]
-    have hz := hVanish2 _ (hMemSpan13 z)
+    have hz := hIdealMap _ (hMemSpan13 z)
     rw [map_sub] at hz
     exact sub_eq_zero.mp hz
   have hfin : IsOpenImmersion.lift (chartInclusion I a) _ (hrange h hV)
@@ -521,29 +521,29 @@ theorem exists_common_chart_near_subscheme (I : Ideal R) {W : Scheme.{u}}
       ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal V'
         = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V' : W.Opens) (a : R)} := by
   obtain ⟨a, V, hwV, hVAffine, hVProp4⟩ := exists_chart_affine_nonZeroDivisor I h hCartier2 w
-  have hSpanEq21 : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal V
+  have hComapIdeal : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal V
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R)} :=
     comap_ideal_eq_span_generator I h a V hVAffine
   have hsub := spec_sections_sub_mem_of_agree (h ≫ ReesBlowup.structureMap3 I)
     (h' ≫ ReesBlowup.structureMap3 I) 𝔞 hAgree V (a : R)
   have hmul : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I) * residualIdeal).ideal V
       = ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal V * residualIdeal.ideal V := rfl
-  rw [← hfac, hmul, hSpanEq21] at hsub
-  obtain ⟨c, hc, hcEq5⟩ := Ideal.mem_span_singleton_mul.mp hsub
+  rw [← hfac, hmul, hComapIdeal] at hsub
+  obtain ⟨c, hc, hcEq⟩ := Ideal.mem_span_singleton_mul.mp hsub
   set f : ↥(W.presheaf.obj (Opposite.op (V : W.Opens))) := 1 - c with hF4
   have hf'' : specSectionsHom (h' ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R)
       = specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R) * f := by
     rw [hF4]
-    linear_combination hcEq5
+    linear_combination hcEq
   have hle : W.basicOpen f ≤ (V : W.Opens) := W.basicOpen_le f
-  have hCongr : IsAffineOpen (W.basicOpen f) := V.2.basicOpen f
+  have hBasicAffine : IsAffineOpen (W.basicOpen f) := V.2.basicOpen f
   have hBasicMap : W.basicOpen f ≤ (Opens.map h.base).obj
       ((Scheme.Hom.opensFunctor (chartInclusion I a)).obj ⊤) := le_trans hle hVAffine
-  have homogeneous_eq_span_variable_pow : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal
-        ⟨W.basicOpen f, hCongr⟩
+  have hComapBasic : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal
+        ⟨W.basicOpen f, hBasicAffine⟩
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)} :=
-    comap_ideal_eq_span_generator I h a ⟨W.basicOpen f, hCongr⟩ hBasicMap
-  have hLocA : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)
+    comap_ideal_eq_span_generator I h a ⟨W.basicOpen f, hBasicAffine⟩ hBasicMap
+  have hBasicProp : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)
       = (CommRingCat.Hom.hom (W.presheaf.map (homOfLE hle).op))
           (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R)) :=
     spec_sections_hom_restrict (h ≫ ReesBlowup.structureMap3 I) hle (a : R)
@@ -564,18 +564,18 @@ theorem exists_common_chart_near_subscheme (I : Ideal R) {W : Scheme.{u}}
     have hcomap := IsLocalization.nonZeroDivisors_le_comap (M := Submonoid.powers f)
       (S := ↥(W.presheaf.obj (Opposite.op (W.basicOpen f))))
     exact hcomap hVProp4
-  have hLocC2 : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)
+  have hBasicProp2 : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)
       ∈ nonZeroDivisors ↥(W.presheaf.obj (Opposite.op (W.basicOpen f))) := by
-    rw [hLocA]
+    rw [hBasicProp]
     exact hAlgMap2
   have hPropComap : isEffectiveCartierIdeal
       ((specIdealSheaf I).comap (h' ≫ ReesBlowup.structureMap3 I)) := by
     rw [← hComapEq10]
     exact hCartier2
   have hIdealComap2 : ((specIdealSheaf I).comap (h' ≫ ReesBlowup.structureMap3 I)).ideal
-        ⟨W.basicOpen f, hCongr⟩
+        ⟨W.basicOpen f, hBasicAffine⟩
       = Ideal.span {specSectionsHom (h' ≫ ReesBlowup.structureMap3 I) (W.basicOpen f) (a : R)} := by
-    rw [← hComapEq10, homogeneous_eq_span_variable_pow, hLocA, hLocB2, hf'', map_mul]
+    rw [← hComapEq10, hComapBasic, hBasicProp, hLocB2, hf'', map_mul]
     exact (Ideal.span_singleton_mul_right_unit hunit _).symm
   have hpre : (Opens.map residualIdeal.subschemeι.base).obj (W.basicOpen f)
       = (Opens.map residualIdeal.subschemeι.base).obj (V : W.Opens) := by
@@ -585,12 +585,12 @@ theorem exists_common_chart_near_subscheme (I : Ideal R) {W : Scheme.{u}}
       show (CommRingCat.Hom.hom (Scheme.Hom.app residualIdeal.subschemeι (V : W.Opens))) f = 1
       rw [hF4, map_sub, map_one, subscheme_app_eq_zero_of_mem_ideal residualIdeal V hc, sub_zero]
     rw [happ, Scheme.basicOpen_one]
-  refine ⟨a, V, ⟨W.basicOpen f, hCongr⟩, hwV, hpre, hBasicMap, ?_, hLocC2, homogeneous_eq_span_variable_pow⟩
+  refine ⟨a, V, ⟨W.basicOpen f, hBasicAffine⟩, hwV, hpre, hBasicMap, ?_, hBasicProp2, hComapBasic⟩
   intro x hx
-  have hMemApply := base_mem_chart_range_of_principal I h' hPropComap x a
-    ⟨⟨W.basicOpen f, hCongr⟩, hx, hIdealComap2⟩
-  rw [← Scheme.Hom.image_top_eq_opensRange] at hMemApply
-  exact hMemApply
+  have hLocalRes := base_mem_chart_range_of_principal I h' hPropComap x a
+    ⟨⟨W.basicOpen f, hBasicAffine⟩, hx, hIdealComap2⟩
+  rw [← Scheme.Hom.image_top_eq_opensRange] at hLocalRes
+  exact hLocalRes
 
 theorem blowup_lifts_agree_on_subscheme (I : Ideal R) {W : Scheme.{u}}
     (ρ ρ' : W ⟶ Spec (CommRingCat.of R)) (𝔞 residualIdeal : W.IdealSheafData)

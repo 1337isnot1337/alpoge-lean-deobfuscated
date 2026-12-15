@@ -34,26 +34,26 @@ private lemma depth_power_le_length (K : ℕ → ℕ → ℕ → ℕ) {d H k a b
 
 open scoped Classical in
 theorem top_level_count_assembly : PowerFreeCountFromSieveEstimates := by
-  intro hTailContraction hCountBound6 hSBound2 K hK f hf H hH k hk a b N L hN hNLe hLocalData8
-  have hzAux := discBound_add_deg_le_depth f.natDegree H b
-  have hDepthLower4 := eighteen_bound_le_depth f.natDegree H b
+  intro hTailContraction hCountBound hSBound K hK f hf H hH k hk a b N L hN hNLe hLocalData
+  have hDegBound := discBound_add_deg_le_depth f.natDegree H b
+  have hE2 := eighteen_bound_le_depth f.natDegree H b
   have hper := depth_power_le_length K hN hNLe
-  obtain ⟨hDiffNonneg4, hDiffLe2⟩ := hTailContraction f hf H hH k hk (univariatePrimeCutoff f.natDegree H b) hzAux
-  have hTLe4 := hSBound2 K hK f hf H hH a b N L (le_trans (Nat.le_add_right _ _) hN) hNLe hLocalData8
-  have hE := abs_le.1 (hCountBound6 f k (univariatePrimeCutoff f.natDegree H b) N L)
+  obtain ⟨hDiffNonneg4, hDiffLe2⟩ := hTailContraction f hf H hH k hk (univariatePrimeCutoff f.natDegree H b) hDegBound
+  have hSApplied := hSBound K hK f hf H hH a b N L (le_trans (Nat.le_add_right _ _) hN) hNLe hLocalData
+  have hE := abs_le.1 (hCountBound f k (univariatePrimeCutoff f.natDegree H b) N L)
   set z := univariatePrimeCutoff f.natDegree H b with hz
   set d := f.natDegree with hd
   set P : ℝ := ∏ p ∈ (range (z + 1)).filter Nat.Prime,
     (1 - (residueRootCount f (p ^ k) : ℝ) / (p : ℝ) ^ k) with hP
   set c := powerFreeDensity2 f k with hc
-  have hKeyLe : (powerFreeIntervalCount f k N L : ℝ) ≤
+  have hCountLe : (powerFreeIntervalCount f k N L : ℝ) ≤
       (#{m ∈ Ioc (N : ℤ) (N + L) | ∀ p ∈ (range (z + 1)).filter Nat.Prime,
         ¬ (p : ℤ) ^ k ∣ f.eval m} : ℝ) := by
     unfold powerFreeIntervalCount
     refine Nat.cast_le.2 (card_le_card fun m hm => ?_)
     simp only [mem_filter] at hm ⊢
     exact ⟨hm.1, fun p hp => hm.2.2 p hp.2⟩
-  have hG0 : (#{m ∈ Ioc (N : ℤ) (N + L) | ∀ p ∈ (range (z + 1)).filter Nat.Prime,
+  have hSieveLe : (#{m ∈ Ioc (N : ℤ) (N + L) | ∀ p ∈ (range (z + 1)).filter Nat.Prime,
         ¬ (p : ℤ) ^ k ∣ f.eval m} : ℝ) ≤ (powerFreeIntervalCount f k N L : ℝ) +
       (#{m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ (p : ℤ) ^ 2 ∣ f.eval m} : ℝ) := by
     suffices key : #{m ∈ Ioc (N : ℤ) (N + L) | ∀ p ∈ (range (z + 1)).filter Nat.Prime,
@@ -63,10 +63,10 @@ theorem top_level_count_assembly : PowerFreeCountFromSieveEstimates := by
       exact_mod_cast key
     refine le_trans (card_le_card fun m hm => ?_) (card_union_le _ _)
     simp only [mem_filter, mem_union] at hm ⊢
-    obtain ⟨hIntegralAux, hMG⟩ := hm
+    obtain ⟨hmMem, hmProp⟩ := hm
     by_cases hpf : IsPowerFree k (f.eval m)
-    · exact Or.inl ⟨hIntegralAux, hpf⟩
-    · refine Or.inr ⟨hIntegralAux, ?_⟩
+    · exact Or.inl ⟨hmMem, hpf⟩
+    · refine Or.inr ⟨hmMem, ?_⟩
       by_cases h0 : f.eval m = 0
       · obtain ⟨p, hp, hpp⟩ := Nat.exists_infinite_primes (z + 1)
         exact ⟨p, hpp, hp, by rw [h0]; exact dvd_zero _⟩
@@ -74,32 +74,32 @@ theorem top_level_count_assembly : PowerFreeCountFromSieveEstimates := by
           by_contra hNonzero
           push Not at hNonzero
           exact hpf ⟨h0, hNonzero⟩
-        obtain ⟨p, hp, hWeightEq⟩ := this
-        refine ⟨p, hp, ?_, dvd_trans (pow_dvd_pow _ hk) hWeightEq⟩
+        obtain ⟨p, hp, hpDvd⟩ := this
+        refine ⟨p, hp, ?_, dvd_trans (pow_dvd_pow _ hk) hpDvd⟩
         by_contra hpz
         push Not at hpz
-        exact hMG p ⟨mem_range.2 (Nat.lt_succ_of_le hpz), hp⟩ hWeightEq
+        exact hmProp p ⟨mem_range.2 (Nat.lt_succ_of_le hpz), hp⟩ hpDvd
   have hb : (0 : ℝ) < (b : ℝ) + 1 := by positivity
-  have hLBound : (0 : ℝ) ≤ L := Nat.cast_nonneg _
-  have hPeriod7 : 3 * ((b : ℝ) + 1) * 4 ^ (k * z) ≤ L := by exact_mod_cast hper
+  have hLNonneg : (0 : ℝ) ≤ L := Nat.cast_nonneg _
+  have hPerLe : 3 * ((b : ℝ) + 1) * 4 ^ (k * z) ≤ L := by exact_mod_cast hper
   have h4 : (4 : ℝ) ^ (k * z) ≤ (L : ℝ) / (3 * ((b : ℝ) + 1)) := by
     rw [le_div_iff₀ (by positivity)]
     linarith
-  have hZLower4 : 18 * ((d : ℝ) + 1) * ((b : ℝ) + 1) ≤ z := by exact_mod_cast hDepthLower4
+  have hZLower4 : 18 * ((d : ℝ) + 1) * ((b : ℝ) + 1) ≤ z := by exact_mod_cast hE2
   have hzpos : (0 : ℝ) < z := lt_of_lt_of_le (by positivity) hZLower4
-  have hzDist : (d : ℝ) / z * L ≤ (L : ℝ) / (18 * ((b : ℝ) + 1)) := by
+  have hRatioLe : (d : ℝ) / z * L ≤ (L : ℝ) / (18 * ((b : ℝ) + 1)) := by
     rw [div_mul_eq_mul_div, div_le_div_iff₀ hzpos (by positivity)]
     have : 18 * (d : ℝ) * ((b : ℝ) + 1) ≤ z := by nlinarith
     nlinarith
-  have hDiffMulLe : (P - c) * L ≤ (d : ℝ) / z * L := mul_le_mul_of_nonneg_right hDiffLe2 hLBound
-  have hDiffMulNonneg : 0 ≤ (P - c) * L := mul_nonneg hDiffNonneg4 hLBound
-  have e3 : (L : ℝ) / (3 * ((b : ℝ) + 1)) = (L : ℝ) / ((b : ℝ) + 1) / 3 := by
+  have hDiffMulLe : (P - c) * L ≤ (d : ℝ) / z * L := mul_le_mul_of_nonneg_right hDiffLe2 hLNonneg
+  have hDiffMulNonneg : 0 ≤ (P - c) * L := mul_nonneg hDiffNonneg4 hLNonneg
+  have hDivThree : (L : ℝ) / (3 * ((b : ℝ) + 1)) = (L : ℝ) / ((b : ℝ) + 1) / 3 := by
     rw [div_div, mul_comm (3 : ℝ)]
-  have hRewrite27 : (L : ℝ) / (18 * ((b : ℝ) + 1)) = (L : ℝ) / ((b : ℝ) + 1) / 18 := by
+  have hDivEighteen : (L : ℝ) / (18 * ((b : ℝ) + 1)) = (L : ℝ) / ((b : ℝ) + 1) / 18 := by
     rw [div_div, mul_comm (18 : ℝ)]
   have hLP : (L : ℝ) * P = c * L + (P - c) * L := by ring
-  rw [e3] at h4 hTLe4
-  rw [hRewrite27] at hzDist
+  rw [hDivThree] at h4 hSApplied
+  rw [hDivEighteen] at hRatioLe
   rw [abs_le]
   constructor <;> linarith
 

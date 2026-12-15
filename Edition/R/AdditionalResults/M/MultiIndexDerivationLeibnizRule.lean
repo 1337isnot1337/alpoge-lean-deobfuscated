@@ -115,13 +115,13 @@ private theorem deriv_mem_pow_pred (J : Ideal R) (D : Derivation k R R) :
       show D f ∈ J ^ m
       refine Submodule.mul_induction_on (C := fun x => D x ∈ J ^ m) hf ?_ ?_
       · intro a ha b hb
-        have hEvalNe : D a ∈ J ^ (m - 1) := ih a ha
+        have hDerivMem : D a ∈ J ^ (m - 1) := ih a ha
         have hL : D (a * b) = a * D b + b * D a := by
           rw [D.leibniz, smul_eq_mul, smul_eq_mul]
         show D (a * b) ∈ J ^ m
         rw [hL]
         refine Submodule.add_mem _ (Ideal.mul_mem_right _ _ ha) ?_
-        exact ideal_mul_pred_pow_le_pow J m (Ideal.mul_mem_mul hb hEvalNe)
+        exact ideal_mul_pred_pow_le_pow J m (Ideal.mul_mem_mul hb hDerivMem)
       · intro x y hx hy
         show D (x + y) ∈ J ^ m
         rw [map_add]
@@ -210,18 +210,18 @@ private theorem binomial_sums_eq_succ {S : Type*} [CommRing S] (u v : ℕ → S)
         + u 0 * v (n + 1) := by
     rw [Finset.sum_range_succ']
     simp
-  have e3 : (∑ i ∈ Finset.range (n + 1 + 1), (((n + 1).choose i : ℕ) : S) * (u i * v (n + 1 - i)))
+  have hSumSplit : (∑ i ∈ Finset.range (n + 1 + 1), (((n + 1).choose i : ℕ) : S) * (u i * v (n + 1 - i)))
       = (∑ i ∈ Finset.range (n + 1), (((n + 1).choose (i + 1) : ℕ) : S) * (u (i + 1) * v (n - i)))
         + u 0 * v (n + 1) := by
     rw [Finset.sum_range_succ']
     simp
-  have hEstimate12 : (∑ i ∈ Finset.range (n + 1),
+  have hSumShift : (∑ i ∈ Finset.range (n + 1),
         (((n + 1).choose (i + 1) : ℕ) : S) * (u (i + 1) * v (n - i)))
       = (∑ i ∈ Finset.range n, (((n + 1).choose (i + 1) : ℕ) : S) * (u (i + 1) * v (n - i)))
         + u (n + 1) * v 0 := by
     rw [Finset.sum_range_succ]
     simp
-  have hRelBound : (∑ i ∈ Finset.range n,
+  have hSumRange : (∑ i ∈ Finset.range n,
         (((n + 1).choose (i + 1) : ℕ) : S) * (u (i + 1) * v (n - i)))
       = (∑ i ∈ Finset.range n, ((n.choose i : ℕ) : S) * (u (i + 1) * v (n - i)))
         + (∑ i ∈ Finset.range n, ((n.choose (i + 1) : ℕ) : S) * (u (i + 1) * v (n - i))) := by
@@ -232,7 +232,7 @@ private theorem binomial_sums_eq_succ {S : Type*} [CommRing S] (u v : ℕ → S)
     rw [hc]
     push_cast
     ring
-  rw [e1, e2, e3, hEstimate12, hRelBound]
+  rw [e1, e2, hSumSplit, hSumShift, hSumRange]
   ring
 
 private theorem iterate_deriv_mul {B S : Type*} [CommRing B] [CommRing S] [Algebra B S]
@@ -311,14 +311,14 @@ theorem multi_deriv_mul {h : ℕ} (D : Fin h → Derivation k R R) (α : Fin h �
           multiDeriv2 D (fun i => α i - β i) g := by
   induction h with
   | zero =>
-      have hLevelSet : (Fintype.piFinset fun i : Fin 0 => Finset.range (α i + 1))
+      have hPiFinsetZero : (Fintype.piFinset fun i : Fin 0 => Finset.range (α i + 1))
           = {fun _ => 0} := by
         refine Finset.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩
         · exact Fintype.mem_piFinset.2 (fun i => i.elim0)
         · intro x _
           funext i
           exact i.elim0
-      rw [hLevelSet, Finset.sum_singleton]
+      rw [hPiFinsetZero, Finset.sum_singleton]
       simp
   | succ h ih =>
       have hcons : ∀ (j : ℕ) (γ : Fin h → ℕ) (x : R),
@@ -379,12 +379,12 @@ theorem multi_deriv_mul_sub_filtered_sum_mem {h : ℕ} (D : Fin h → Derivation
   refine Ideal.sum_mem _ ?_
   intro β hβ
   rw [Finset.mem_filter] at hβ
-  obtain ⟨hBetaMem10, hBetaNe⟩ := hβ
-  have hBetaAux3 : ∀ i, β i ≤ α i := fun i =>
-    Nat.lt_succ_iff.mp (Finset.mem_range.mp (Fintype.mem_piFinset.mp hBetaMem10 i))
+  obtain ⟨hBetaMem, hBetaSpec⟩ := hβ
+  have hBetaLe : ∀ i, β i ≤ α i := fun i =>
+    Nat.lt_succ_iff.mp (Finset.mem_range.mp (Fintype.mem_piFinset.mp hBetaMem i))
   have h1 : (∑ i, (α i - β i)) + ∑ i, β i = r + s := by
     rw [← hα, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => Nat.sub_add_cancel (hBetaAux3 i)
+    exact Finset.sum_congr rfl fun i _ => Nat.sub_add_cancel (hBetaLe i)
   by_cases hlt : ∑ i, β i < r
   · have hmem : multiDeriv2 D β f ∈ J ^ (r - ∑ i, β i) :=
       multi_deriv_mem_pow_sub_sum D J r hf β
@@ -543,11 +543,11 @@ private theorem ideal_eq_of_prefix_length {A : Type*} :
       induction i using Fin.cases with
       | zero =>
           intro hNonzero heq hcomm x
-          have hFun : (fun j : Fin m => G' j.succ) = (fun j : Fin m => G j.succ) := by
+          have hTailEq : (fun j : Fin m => G' j.succ) = (fun j : Fin m => G j.succ) := by
             funext j
             exact hNonzero j.succ (Fin.succ_ne_zero j)
           simp only [Fin.foldr_succ]
-          rw [hFun, heq]
+          rw [hTailEq, heq]
       | succ j =>
           intro hNonzero heq hcomm x
           have hinner : Fin.foldr m (fun j' : Fin m => G' j'.succ) x
@@ -570,9 +570,9 @@ theorem multi_deriv_add_unit_index {h : ℕ} (D : Fin h → Derivation k R R)
     funext y
     simp [hj]
   · intro y
-    have hVal2 : (α + unitMultiIndex i) i = α i + 1 := by simp
+    have hUnitAdd : (α + unitMultiIndex i) i = α i + 1 := by simp
     show (⇑(D i))^[(α + unitMultiIndex i) i] y = (⇑(D i)) ((⇑(D i))^[α i] y)
-    rw [hVal2, Function.iterate_succ_apply']
+    rw [hUnitAdd, Function.iterate_succ_apply']
   · intro j y
     have hc : Function.Commute (⇑(D i) : R → R) (⇑(D j) : R → R) := fun z => hD i j z
     exact hc.iterate_right (α j) y

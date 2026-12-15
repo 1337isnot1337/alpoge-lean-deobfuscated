@@ -55,16 +55,16 @@ private theorem log_factorial_le_two_adic_of_large {a b : ℕ} (ha : 1024 ≤ a)
   have hk := le_padic_val_two_factorial_add_log a
   set m := Nat.log 2 a
   set k := padicValNat 2 a.factorial
-  have hPolyBound4 : 7 * (2 * m + 3) * (m + 1) + 20 ≤ 2 * a :=
+  have hTwoALe : 7 * (2 * m + 3) * (m + 1) + 20 ≤ 2 * a :=
     calc 7 * (2 * m + 3) * (m + 1) + 20 ≤ 2 ^ (m + 1) := poly_le_two_pow hm
       _ = 2 * 2 ^ m := by ring
       _ ≤ 2 * a := by omega
-  have haAux11 : (7 * (2 * m + 3) * (m + 1) + 20 : ℝ) ≤ 2 * a := by exact_mod_cast hPolyBound4
+  have hTwoALeReal : (7 * (2 * m + 3) * (m + 1) + 20 : ℝ) ≤ 2 * a := by exact_mod_cast hTwoALe
   have haPos : (0 : ℝ) < a := by exact_mod_cast Nat.pos_of_ne_zero ha0
-  have hCast : (a : ℝ) ≤ k + m + 1 := by exact_mod_cast hk
-  have hLogTwo3 := Real.log_two_lt_d9
-  have hLogProdQPrime := Real.log_two_gt_d9
-  have hMBound2 : (10 : ℝ) ≤ m := by exact_mod_cast hm
+  have haLe10 : (a : ℝ) ≤ k + m + 1 := by exact_mod_cast hk
+  have hLogTwoBound3 := Real.log_two_lt_d9
+  have hLogTwo7 := Real.log_two_gt_d9
+  have hTenLeM : (10 : ℝ) ≤ m := by exact_mod_cast hm
   have hLogALt : Real.log a < (m + 1) * Real.log 2 := by
     have h : (a : ℝ) < 2 ^ (m + 1) := by exact_mod_cast hlt
     calc Real.log a < Real.log ((2 : ℝ) ^ (m + 1)) := Real.log_lt_log haPos h
@@ -73,55 +73,55 @@ private theorem log_factorial_le_two_adic_of_large {a b : ℕ} (ha : 1024 ≤ a)
     have h : ((2 : ℝ) ^ m) ≤ a := by exact_mod_cast hle
     calc (m : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ m) := by rw [Real.log_pow]
       _ ≤ Real.log a := Real.log_le_log (by positivity) h
-  have hAux2 : (10 : ℝ) * Real.log 2 ≤ m * Real.log 2 :=
-    mul_le_mul_of_nonneg_right hMBound2 (by linarith)
+  have hLogMul : (10 : ℝ) * Real.log 2 ≤ m * Real.log 2 :=
+    mul_le_mul_of_nonneg_right hTenLeM (by linarith)
   have hℓ : 9 / 10 ≤ Real.log a := by linarith
   have hm1 : (m + 1) * Real.log 2 ≤ (m + 1) * (7 / 10) :=
     mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have hLogAUpper : Real.log a ≤ 7 / 10 * (m + 1) := by linarith
-  have hAux : (m + 3 / 2) * Real.log a ≤ (m + 3 / 2) * (7 / 10 * (m + 1)) :=
+  have hLogBound : (m + 3 / 2) * Real.log a ≤ (m + 3 / 2) * (7 / 10 * (m + 1)) :=
     mul_le_mul_of_nonneg_left hLogAUpper (by positivity)
   have hL : Real.log a ≤ Real.log b := Real.log_le_log haPos (by exact_mod_cast hab)
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   calc Real.log (a.factorial : ℝ) ≤ a * Real.log a - a + Real.log a / 2 + 1 :=
         log_factorial_le_stirling ha0
     _ ≤ (a - m - 1) * (Real.log a - 9 / 10) := by nlinarith
     _ ≤ k * (Real.log a - 9 / 10) := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    _ ≤ k * (Real.log b - 9 / 10) := mul_le_mul_of_nonneg_left (by linarith) hkReal
+    _ ≤ k * (Real.log b - 9 / 10) := mul_le_mul_of_nonneg_left (by linarith) hKNonneg
 
 
 theorem log_factorial_le_two_adic {b : ℕ} (hb : 2 ^ 11000 ≤ b) {a : ℕ} (hab : a ≤ b) :
     Real.log (a.factorial : ℝ) ≤ (padicValNat 2 a.factorial : ℝ) * (Real.log b - 9 / 10) := by
-  have hLogTwo3 := Real.log_two_gt_d9
-  have hLogProdQPrime := Real.log_two_lt_d9
+  have hLogTwoBound3 := Real.log_two_gt_d9
+  have hLogTwo7 := Real.log_two_lt_d9
   have hB : (7201 : ℝ) ≤ Real.log b := by
-    have hbAux2 : ((2 : ℝ) ^ 11000) ≤ b := by exact_mod_cast hb
+    have hBLarge : ((2 : ℝ) ^ 11000) ≤ b := by exact_mod_cast hb
     calc (7201 : ℝ) ≤ 11000 * Real.log 2 := by linarith
       _ = Real.log ((2 : ℝ) ^ 11000) := by rw [Real.log_pow]; norm_num
-      _ ≤ Real.log b := Real.log_le_log (by positivity) hbAux2
+      _ ≤ Real.log b := Real.log_le_log (by positivity) hBLarge
   rcases le_or_gt 1024 a with ha | ha
   · exact log_factorial_le_two_adic_of_large ha hab
-  rcases le_or_gt a 1 with hA7 | hA7
-  · rw [Nat.factorial_eq_one.mpr hA7]
+  rcases le_or_gt a 1 with hACases | hACases
+  · rw [Nat.factorial_eq_one.mpr hACases]
     simp
   have ha0 : a ≠ 0 := by omega
   have hk : 1 ≤ padicValNat 2 a.factorial :=
-    one_le_padicValNat_of_dvd (Nat.factorial_ne_zero a) (Nat.dvd_factorial (by norm_num) hA7)
-  have hCast : (1 : ℝ) ≤ padicValNat 2 a.factorial := by exact_mod_cast hk
+    one_le_padicValNat_of_dvd (Nat.factorial_ne_zero a) (Nat.dvd_factorial (by norm_num) hACases)
+  have haLe10 : (1 : ℝ) ≤ padicValNat 2 a.factorial := by exact_mod_cast hk
   have haPos : (0 : ℝ) < a := by exact_mod_cast Nat.pos_of_ne_zero ha0
-  have haReal : (a : ℝ) ≤ 1024 := by exact_mod_cast ha.le
-  have hEllNonneg : 0 ≤ Real.log a := Real.log_nonneg (by exact_mod_cast hA7.le)
+  have hALe1024 : (a : ℝ) ≤ 1024 := by exact_mod_cast ha.le
+  have hLogNonneg : 0 ≤ Real.log a := Real.log_nonneg (by exact_mod_cast hACases.le)
   have hℓ : Real.log a ≤ 7 := by
     have h : (a : ℝ) < 2 ^ 10 := by norm_num; exact_mod_cast ha
     have h' : Real.log a < 10 * Real.log 2 := by
       calc Real.log a < Real.log ((2 : ℝ) ^ 10) := Real.log_lt_log haPos h
         _ = 10 * Real.log 2 := by rw [Real.log_pow]; norm_num
     linarith
-  have hProdBound : (a : ℝ) * Real.log a ≤ 1024 * 7 := mul_le_mul haReal hℓ hEllNonneg (by norm_num)
+  have hMulLogLe : (a : ℝ) * Real.log a ≤ 1024 * 7 := mul_le_mul hALe1024 hℓ hLogNonneg (by norm_num)
   calc Real.log (a.factorial : ℝ) ≤ a * Real.log a - a + Real.log a / 2 + 1 :=
         log_factorial_le_stirling ha0
     _ ≤ Real.log b - 9 / 10 := by linarith
     _ ≤ (padicValNat 2 a.factorial : ℝ) * (Real.log b - 9 / 10) :=
-        le_mul_of_one_le_left (by linarith) hCast
+        le_mul_of_one_le_left (by linarith) haLe10
 
 end ArithmeticResults

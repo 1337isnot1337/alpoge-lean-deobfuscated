@@ -62,8 +62,8 @@ theorem irreducible_of_primitive_model {G : ℚ[X][X]} {t y : K} (hM : importedI
   have hn : 0 < finrank ℚ⟮t⟯ K := hM.natDegree_eq ▸ hM.natDegree_pos
   have : FiniteDimensional ℚ⟮t⟯ K := Module.finite_of_finrank_pos hn
   have hyi : IsIntegral ℚ⟮t⟯ y := IsIntegral.of_finite ℚ⟮t⟯ y
-  have hRoot5 : aeval y (G.map (evalAtAdjoinedGenerator t)) = 0 := by rw [aeval_map_evalAtGenerator]; exact hM.root
-  obtain ⟨r, hr⟩ := minpoly.dvd ℚ⟮t⟯ y hRoot5
+  have hAevalZero27 : aeval y (G.map (evalAtAdjoinedGenerator t)) = 0 := by rw [aeval_map_evalAtGenerator]; exact hM.root
+  obtain ⟨r, hr⟩ := minpoly.dvd ℚ⟮t⟯ y hAevalZero27
   have hIndexWeightEq : (G.map (evalAtAdjoinedGenerator t)).natDegree = (minpoly ℚ⟮t⟯ y).natDegree := by
     rw [natDegree_map_eq_of_injective (evalAtGenerator_injective hM.transcendental), hM.natDegree_eq,
       finrank_eq_minpoly_degree_of_adjoin hM.adjoin_eq hyi]
@@ -82,12 +82,12 @@ theorem irreducible_of_primitive_model {G : ℚ[X][X]} {t y : K} (hM : importedI
   exact (irreducible_mul_isUnit hu).mpr (minpoly.irreducible hyi)
 
 theorem natDegree_eq_finrank_of_irreducible {G : ℚ[X][X]} {t y : K} (ht : Transcendental ℚ t) (htop : ℚ⟮t, y⟯ = ⊤)
-    (hmo : G.Monic) (hG : Irreducible G) (hRoot5 : G.eval₂ (aeval t : ℚ[X] →ₐ[ℚ] K).toRingHom y = 0) :
+    (hmo : G.Monic) (hG : Irreducible G) (hAevalZero27 : G.eval₂ (aeval t : ℚ[X] →ₐ[ℚ] K).toRingHom y = 0) :
     G.natDegree = finrank ℚ⟮t⟯ K := by
   have hirr : Irreducible (G.map (evalAtAdjoinedGenerator t)) := (irreducible_map_iff_ratFunc ht G).mpr
     ((hmo.isPrimitive.irreducible_iff_irreducible_map_fraction_map).mp hG)
   have hMapMonic3 := hmo.map (evalAtAdjoinedGenerator t)
-  have hr : aeval y (G.map (evalAtAdjoinedGenerator t)) = 0 := by rw [aeval_map_evalAtGenerator]; exact hRoot5
+  have hr : aeval y (G.map (evalAtAdjoinedGenerator t)) = 0 := by rw [aeval_map_evalAtGenerator]; exact hAevalZero27
   have hyi : IsIntegral ℚ⟮t⟯ y := ⟨_, hMapMonic3, by rwa [aeval_def] at hr⟩
   rw [finrank_eq_minpoly_degree_of_adjoin htop hyi, ← minpoly.eq_of_irreducible_of_monic hirr hr hMapMonic3,
     natDegree_map_eq_of_injective (evalAtGenerator_injective ht)]
@@ -152,13 +152,13 @@ theorem sum2 {ι : Type} (s : Finset ι) (f : ι → ℚ[X][X]) {m : ℕ} (h : �
 theorem mul {Q R : ℚ[X][X]} {a b : ℕ} (hQ : TotalDegreeLe Q a) (hR : TotalDegreeLe R b) : TotalDegreeLe (Q * R) (a + b) := by
   intro i j h
   rw [coeff_mul, finsetSum_coeff] at h
-  obtain ⟨⟨k, l⟩, hCeil, h1⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  obtain ⟨⟨k, l⟩, hklMem, h1⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   rw [coeff_mul] at h1
-  obtain ⟨⟨k', l'⟩, hKLe2, h2⟩ := Finset.exists_ne_zero_of_sum_ne_zero h1
+  obtain ⟨⟨k', l'⟩, hklPrimeMem, h2⟩ := Finset.exists_ne_zero_of_sum_ne_zero h1
   have h3 := hQ k k' (left_ne_zero_of_mul h2)
   have h4 := hR l l' (right_ne_zero_of_mul h2)
-  have e1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hCeil
-  have e2 := Finset.HasAntidiagonal.mem_antidiagonal.mp hKLe2
+  have e1 := Finset.HasAntidiagonal.mem_antidiagonal.mp hklMem
+  have e2 := Finset.HasAntidiagonal.mem_antidiagonal.mp hklPrimeMem
   simp only at e1 e2 h3 h4
   omega
 
@@ -287,7 +287,7 @@ theorem totalDegreeLe_bivariateTotalDegree (P : ℚ[X][X]) : TotalDegreeLe P (bi
 theorem top_form_ne_zero {P : ℚ[X][X]} (hP : P ≠ 0) : antidiagonalPart P (bivariateTotalDegree P) ≠ 0 := by
   have hNonzero : P.support.Nonempty := support_nonempty.mpr hP
   obtain ⟨i₀, hi₀, hmax⟩ := Finset.exists_mem_eq_sup P.support hNonzero fun i => i + (P.coeff i).natDegree
-  have hPowLe8 := totalDegreeLe_bivariateTotalDegree P
+  have hTotDeg := totalDegreeLe_bivariateTotalDegree P
   have hD : bivariateTotalDegree P = i₀ + (P.coeff i₀).natDegree := hmax
   intro h0
   have hc := congrArg (fun p => p.coeff (bivariateTotalDegree P - i₀)) h0
@@ -299,7 +299,7 @@ theorem top_form_ne_zero {P : ℚ[X][X]} (hP : P ≠ 0) : antidiagonalPart P (bi
   · intro i _ hne'
     split_ifs with heq
     · by_contra hq
-      have := hPowLe8 i _ hq
+      have := hTotDeg i _ hq
       omega
     · rfl
   · intro h
@@ -325,7 +325,7 @@ def shearEquiv (c : ℚ) : ℚ[X][X] ≃+* ℚ[X][X] :=
     (RingHom.ext fun P => by simpa using shear_neg_shear (-c) P)
     (RingHom.ext fun P => shear_neg_shear c P)
 
-theorem logHeight_sub_nat_mul_le (a b : ℚ) (c n : ℕ) (hc : 1 ≤ c) (hComparison5 : c ≤ 2 * n + 1) :
+theorem logHeight_sub_nat_mul_le (a b : ℚ) (c n : ℕ) (hc : 1 ≤ c) (hcLe11 : c ≤ 2 * n + 1) :
     logHeight₁ (a - c * b) ≤ logHeight₁ a + logHeight₁ b + (2 * n + 1) := by
   have : NeZero c := ⟨by omega⟩
   have hw : (totalWeight ℚ : ℝ) = 1 := by
@@ -335,7 +335,7 @@ theorem logHeight_sub_nat_mul_le (a b : ℚ) (c n : ℕ) (hc : 1 ≤ c) (hCompar
   rw [Rat.logHeight₁_natCast] at h2
   have h3 : Real.log c ≤ c - 1 := Real.log_le_sub_one_of_pos (by exact_mod_cast (by omega : 0 < c))
   have h4 := Real.log_two_lt_d9
-  have h5 : (c : ℝ) ≤ 2 * n + 1 := by exact_mod_cast hComparison5
+  have h5 : (c : ℝ) ≤ 2 * n + 1 := by exact_mod_cast hcLe11
   rw [hw] at h1
   linarith
 
@@ -353,34 +353,34 @@ end PositiveGenusPointBound
 open PositiveGenusPointBound in
 theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic : PointBoundWithCondition Polynomial.Monic G) :
     PositiveGenusPointBound G' := by
-  intro n J K _ _ P x y T hIndexJ hK hGenusAux hM hIndexWeightEq hprim _ hT
+  intro n J K _ _ P x y T hJBound hK hGenus hM hIndexWeightEq hprim _ hT
   have hP0 : P ≠ 0 := fun h => by simpa [h] using hM.natDegree_pos
-  have hPowLe8 := totalDegreeLe_bivariateTotalDegree P
+  have hTotDeg := totalDegreeLe_bivariateTotalDegree P
   have hTotalDegreeLe2 : bivariateTotalDegree P ≤ 2 * n := Finset.sup_le fun i hi => by
     have := le_natDegree_of_mem_supp i hi
     have := hIndexWeightEq.2 i
     have := hIndexWeightEq.1
     omega
-  have hDPos : P.natDegree ≤ bivariateTotalDegree P :=
+  have hDegLe : P.natDegree ≤ bivariateTotalDegree P :=
     (Nat.le_add_right _ _).trans (Finset.le_sup (f := fun i => i + (P.coeff i).natDegree)
       (natDegree_mem_support_of_nonzero hP0))
-  obtain ⟨c, hc1, hcBound3, hc⟩ := exists_small_nat_eval_ne_zero _ (top_form_ne_zero hP0) (2 * n)
+  obtain ⟨c, hc1, hcBound, hc⟩ := exists_small_nat_eval_ne_zero _ (top_form_ne_zero hP0) (2 * n)
     ((top_form_natDegree_le P _).trans hTotalDegreeLe2)
   set a := (antidiagonalPart P (bivariateTotalDegree P)).eval (c : ℚ)
   set P' := shearMatrix c P * C (C a⁻¹) with hP'
-  have hDegreeAux16 : TotalDegreeLe P' (bivariateTotalDegree P) := ((shear2 hPowLe8 c).mul (TotalDegreeLe.const _)).mono (by omega)
+  have hPDegBound : TotalDegreeLe P' (bivariateTotalDegree P) := ((shear2 hTotDeg c).mul (TotalDegreeLe.const _)).mono (by omega)
   have hcoeff : P'.coeff (bivariateTotalDegree P) = 1 := by
-    rw [hP', coeff_mul_C, coeff_shear_eq_top_form_eval hPowLe8, ← C_mul, mul_inv_cancel₀ hc, C_1]
-  have hEstimate20 : P'.natDegree = bivariateTotalDegree P :=
-    le_antisymm hDegreeAux16.natDegree_le2 (le_natDegree_of_ne_zero (by rw [hcoeff]; exact one_ne_zero))
-  have hmonic : P'.Monic := by rw [Monic, leadingCoeff, hEstimate20, hcoeff]
+    rw [hP', coeff_mul_C, coeff_shear_eq_top_form_eval hTotDeg, ← C_mul, mul_inv_cancel₀ hc, C_1]
+  have hPNatDeg : P'.natDegree = bivariateTotalDegree P :=
+    le_antisymm hPDegBound.natDegree_le2 (le_natDegree_of_ne_zero (by rw [hcoeff]; exact one_ne_zero))
+  have hmonic : P'.Monic := by rw [Monic, leadingCoeff, hPNatDeg, hcoeff]
   have hirr : Irreducible P' := by
     have h1 : Irreducible (shearMatrix c P) :=
       (MulEquiv.irreducible_iff (shearEquiv c).toMulEquiv).mpr (irreducible_of_primitive_model hM hprim)
     exact (irreducible_mul_isUnit (isUnit_C.mpr (isUnit_C.mpr (inv_ne_zero hc).isUnit))).mpr h1
   set x' := x - algebraMap ℚ K c * y with hx'
   have hx : x = x' + algebraMap ℚ K c * y := by rw [hx']; ring
-  have hRoot5 : P'.eval₂ (aeval x' : ℚ[X] →ₐ[ℚ] K).toRingHom y = 0 := by
+  have hAevalZero27 : P'.eval₂ (aeval x' : ℚ[X] →ₐ[ℚ] K).toRingHom y = 0 := by
     rw [hP', eval₂_mul, eval2_shear_aeval, ← hx, hM.root, zero_mul]
   have htop : ℚ⟮x', y⟯ = ⊤ := by
     rw [eq_top_iff, ← hM.adjoin_eq, IntermediateField.adjoin_le_iff]
@@ -390,19 +390,19 @@ theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic 
       exact add_mem (subset_adjoin _ _ (by simp))
         (mul_mem (IntermediateField.algebraMap_mem _ _) (subset_adjoin _ _ (by simp)))
     · exact subset_adjoin _ _ (by simp)
-  have hStepError : Transcendental ℚ x' := by
+  have hxTrans : Transcendental ℚ x' := by
     intro halg
     obtain ⟨q, hq⟩ := hK.2 x' halg
-    have hAlgebraic20 : IsAlgebraic ℚ y := by
+    have hyAlg : IsAlgebraic ℚ y := by
       refine ⟨P'.map (evalRingHom q), (hmonic.map _).ne_zero, ?_⟩
-      rw [aeval_def, eval₂_map, ← hRoot5]
+      rw [aeval_def, eval₂_map, ← hAevalZero27]
       congr 1
       refine Polynomial.ringHom_ext (fun r => ?_) ?_ <;> simp [← hq]
     apply hM.transcendental
     rw [hx, ← hq]
-    exact (isAlgebraic_algebraMap q).add ((isAlgebraic_algebraMap (c : ℚ)).mul hAlgebraic20)
+    exact (isAlgebraic_algebraMap q).add ((isAlgebraic_algebraMap (c : ℚ)).mul hyAlg)
   have hM' : importedIsModel P' x' y :=
-    ⟨hStepError, htop, hRoot5, by have := hM.natDegree_pos; omega, natDegree_eq_finrank_of_irreducible hStepError htop hmonic hirr hRoot5⟩
+    ⟨hxTrans, htop, hAevalZero27, by have := hM.natDegree_pos; omega, natDegree_eq_finrank_of_irreducible hxTrans htop hmonic hirr hAevalZero27⟩
   set T' := T.image fun z : ℚ × ℚ => (z.1 - c * z.2, z.2)
   have hcard : T'.card = T.card := by
     refine Finset.card_image_of_injective _ fun z w h => ?_
@@ -410,20 +410,20 @@ theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic 
     ext
     · linear_combination h.1 + (c : ℚ) * h.2
     · exact h.2
-  have hDataZ : PlanePointsInBox P' (2 * J + (2 * n + 1)) T' := by
+  have hPPoints : PlanePointsInBox P' (2 * J + (2 * n + 1)) T' := by
     intro w hw
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hw
     obtain ⟨h1, h2, h3⟩ := hT z hz
     refine ⟨?_, by linarith, ?_⟩
-    · have := logHeight_sub_nat_mul_le z.1 z.2 c n hc1 hcBound3
+    · have := logHeight_sub_nat_mul_le z.1 z.2 c n hc1 hcBound
       linarith
     · rw [hP', evalEval_mul, evalEval_shear, sub_add_cancel, h3, zero_mul]
-  have hCount := monic (2 * n + 1) (2 * J + (2 * n + 1)) K P' x' y T' (by positivity) hK hGenusAux hM'
-    ⟨hDegreeAux16.natDegree_le2.trans (by omega), fun i => (hDegreeAux16.coeff_natDegree_le i).trans (by omega)⟩
-    hmonic.isPrimitive hmonic hDataZ
-  rw [hcard] at hCount
+  have hMonicBound := monic (2 * n + 1) (2 * J + (2 * n + 1)) K P' x' y T' (by positivity) hK hGenus hM'
+    ⟨hPDegBound.natDegree_le2.trans (by omega), fun i => (hPDegBound.coeff_natDegree_le i).trans (by omega)⟩
+    hmonic.isPrimitive hmonic hPPoints
+  rw [hcard] at hMonicBound
   have hn : (0 : ℝ) < n + 1 := by positivity
-  have hExp : exp ((2 * J + (2 * n + 1)) / (((2 * n + 1 : ℕ) : ℝ) + 1)) ≤ 3 * exp (J / (n + 1)) := by
+  have hExpBound : exp ((2 * J + (2 * n + 1)) / (((2 * n + 1 : ℕ) : ℝ) + 1)) ≤ 3 * exp (J / (n + 1)) := by
     have hle : (2 * J + (2 * n + 1)) / (((2 * n + 1 : ℕ) : ℝ) + 1) ≤ J / (n + 1) + 1 := by
       rw [div_le_iff₀ (by positivity), add_mul, div_mul_eq_mul_div, mul_div_assoc]
       push_cast
@@ -435,8 +435,8 @@ theorem point_bound_of_monic_bound (G G' : ℕ → ℕ) (hG : Lift G G') (monic 
         gcongr
         have := Real.exp_one_lt_d9
         linarith
-  have hGCube : (3 * G (2 * n + 1) : ℝ) ≤ G' n := by exact_mod_cast three_mul_growth_le_lift hG n
-  calc (T.card : ℝ) ≤ G (2 * n + 1) * exp ((2 * J + (2 * n + 1)) / (((2 * n + 1 : ℕ) : ℝ) + 1)) := hCount
+  have hGBound : (3 * G (2 * n + 1) : ℝ) ≤ G' n := by exact_mod_cast three_mul_growth_le_lift hG n
+  calc (T.card : ℝ) ≤ G (2 * n + 1) * exp ((2 * J + (2 * n + 1)) / (((2 * n + 1 : ℕ) : ℝ) + 1)) := hMonicBound
     _ ≤ G (2 * n + 1) * (3 * exp (J / (n + 1))) := by gcongr
     _ = 3 * G (2 * n + 1) * exp (J / (n + 1)) := by ring
     _ ≤ G' n * exp (J / (n + 1)) := by gcongr

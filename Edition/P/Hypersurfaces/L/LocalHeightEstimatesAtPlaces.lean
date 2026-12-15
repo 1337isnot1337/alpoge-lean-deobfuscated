@@ -19,16 +19,16 @@ theorem logHeight_le_sum {ι : Type} [Fintype ι] [Nonempty ι] (x : ι → K) (
   have k : ∀ (f : ι → ℝ) (a : ℝ), (∀ i, 0 < f i) → (∀ i, log (f i) ≤ a) → 0 < ⨆ i, f i ∧ log (⨆ i, f i) ≤ a := fun f a p h => by
     obtain ⟨i, e⟩ := exists_eq_ciSup_of_finite (f := f)
     exact e ▸ ⟨p i, h i⟩
-  have requiredDegree := fun w : InfinitePlace K => k (fun i => w (x i)) _ (fun i => InfinitePlace.pos_iff.2 (x0 i)) (hA w)
-  have hB10 := fun w : FinitePlace K => k (fun i => w (x i)) _ (fun i => FinitePlace.pos_iff.2 (x0 i)) (hB w)
+  have hInfBound := fun w : InfinitePlace K => k (fun i => w (x i)) _ (fun i => InfinitePlace.pos_iff.2 (x0 i)) (hA w)
+  have hFinBound := fun w : FinitePlace K => k (fun i => w (x i)) _ (fun i => FinitePlace.pos_iff.2 (x0 i)) (hB w)
   rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq n0, finprod_eq_prod_of_mulSupport_subset (s := s) _ fun w h => by
       by_contra q
       exact h (by simp only [hs w q, ciSup_const]),
-    log_mul (Finset.prod_pos fun w _ => pow_pos (requiredDegree w).1 _).ne' (Finset.prod_pos fun w _ => (hB10 w).1).ne',
-    log_prod fun w _ => (pow_pos (requiredDegree w).1 _).ne', log_prod fun w _ => (hB10 w).1.ne']
-  refine add_le_add (Finset.sum_le_sum fun w _ => ?_) (Finset.sum_le_sum fun w _ => (hB10 w).2)
+    log_mul (Finset.prod_pos fun w _ => pow_pos (hInfBound w).1 _).ne' (Finset.prod_pos fun w _ => (hFinBound w).1).ne',
+    log_prod fun w _ => (pow_pos (hInfBound w).1 _).ne', log_prod fun w _ => (hFinBound w).1.ne']
+  refine add_le_add (Finset.sum_le_sum fun w _ => ?_) (Finset.sum_le_sum fun w _ => (hFinBound w).2)
   rw [log_pow]
-  exact mul_le_mul_of_nonneg_left (requiredDegree w).2 (Nat.cast_nonneg _)
+  exact mul_le_mul_of_nonneg_left (hInfBound w).2 (Nat.cast_nonneg _)
 
 theorem sum_log_finite_place_nat_cast {M : ℕ} (M0 : 0 < M) (s : Finset (FinitePlace K)) (hs : ∀ w ∉ s, w (M : K) = 1) :
     ∑ w ∈ s, log (w (M : K)) = -(finrank ℚ K * log M) := by
@@ -58,10 +58,10 @@ theorem log_place_le_neg_log_prime_norm (w : FinitePlace K) {x : K} (x0 : x ≠ 
     rfl⟩
   have l : log (w x) < 0 := log_neg (FinitePlace.pos_iff.2 x0) h
   rw [e, log_zpow] at l ⊢
-  have hK6 : k < 0 := by
+  have hkNeg : k < 0 := by
     by_contra q
     exact l.not_ge (mul_nonneg (Int.cast_nonneg (not_lt.1 q)) (log_prime_norm_nonneg w))
-  have k1_2 : (k : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hK6
+  have hkLeNegOne : (k : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hkNeg
   nlinarith [log_prime_norm_nonneg w]
 
 theorem finite_place_le_one_of_mem_valuation_subring (w : FinitePlace K) {a : K} (h : a ∈ (w.maximalIdeal.valuation K).valuationSubring) : w a ≤ 1 := by
@@ -111,14 +111,14 @@ theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 
     (hy : ∀ O : ValuationSubring K, O.valuation (N : K) = 1 → ∀ i, y i ∈ O) (w : FinitePlace K) :
     ∃ j, ∃ t : ℝ, (t = logPrimeNorm3 w ∨ t = 0 ∧ ∀ i, w (u j i) = 1) ∧ ∀ i,
       log (w (f * one2 τ i)) ≤ m * (log (w (J j)) - t) - (m + 1) * log (w ((N * b.factorial : ℕ) : K)) := by
-  have hAtom : IsNonarchimedean w.1 := w.add_le
+  have hNonarch : IsNonarchimedean w.1 := w.add_le
   have hFactNeZero3 : ((b.factorial : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.2 b.factorial_ne_zero
   have M0 : ((N * b.factorial : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.2 (Nat.mul_pos hMulNe2 b.factorial_pos).ne'
   have mu : w ((N * b.factorial : ℕ) : K) = w (N : K) * w (b.factorial : K) := by rw [Nat.cast_mul, map_mul]
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   have l1 : w ((N * b.factorial : ℕ) : K) ≤ w (b.factorial : K) := mu ▸ mul_le_of_le_one_left (apply_nonneg w _) (finite_place_nat_cast_le_one5 w N)
   obtain l | e := (finite_place_nat_cast_le_one5 w (N * b.factorial)).lt_or_eq
-  · obtain ⟨j, q⟩ := (cs _ _ _ _ _ _ _ _ w.1 h fun _ => by simp).1 hAtom
+  · obtain ⟨j, q⟩ := (cs _ _ _ _ _ _ _ _ w.1 h fun _ => by simp).1 hNonarch
     refine ⟨j, logPrimeNorm3 w, .inl rfl, fun i => ?_⟩
     obtain ⟨o, e⟩ := opt τ i
     have r := q o (by simp)
@@ -127,7 +127,7 @@ theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 
     nlinarith [log_place_le_neg_log_prime_norm w M0 l, log_le_log (FinitePlace.pos_iff.2 M0) l1]
   · have e1 : w (b.factorial : K) = 1 := le_antisymm (finite_place_nat_cast_le_one5 w _) (e ▸ l1)
     have e2 : w (N : K) = 1 := by rw [mu, e1, mul_one] at e; exact e
-    obtain ⟨j, q⟩ := (cs _ _ _ _ _ _ _ _ w.1 h' fun i => finite_place_le_one_of_mem_valuation_subring w (hy _ (valuation_eq_one_of_finite_place_eq_one w e2) i)).1 hAtom
+    obtain ⟨j, q⟩ := (cs _ _ _ _ _ _ _ _ w.1 h' fun i => finite_place_le_one_of_mem_valuation_subring w (hy _ (valuation_eq_one_of_finite_place_eq_one w e2) i)).1 hNonarch
     replace q : ∀ k, w (Sum.elim (fun _ => (0 : K)) (fun _ => (ξ j)⁻¹) k) ≤ 1 → 1 ≤ w (hundred_le_lam ((J j * ξ j) ^ m / f) τ (u j) (ξ j) k) :=
       fun k a => e1 ▸ q k a
     have x0 : 0 < w (ξ j) := FinitePlace.pos_iff.2 (n0 j).1
@@ -152,24 +152,24 @@ theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 
 theorem discriminant_estimates_le_bound (hcLeB2 : c ≤ b) (hmLeB2 : m ≤ b) (hMulNe2 : 0 < N) : log (c * b * (2 * c + 2) ^ b + 1 : ℕ) + (m + 1) * log (N * b.factorial : ℕ) ≤
     (b + 3) ^ 3 * (1 + log N) := by
   have hFactNeZero3 : (0 : ℝ) ≤ b := Nat.cast_nonneg _
-  have relativeMass : 0 ≤ log N := log_natCast_nonneg _
+  have hLogNNonneg : 0 ≤ log N := log_natCast_nonneg _
   have m1 : (m : ℝ) ≤ b := Nat.cast_le.2 hmLeB2
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
-  have scale2 : ∀ a e t : ℕ, 0 < t → t ≤ a ^ e → log t ≤ e * a := fun a e t t0 h =>
+  have hLogLe : ∀ a e t : ℕ, 0 < t → t ≤ a ^ e → log t ≤ e * a := fun a e t t0 h =>
     (log_le_log (Nat.cast_pos.2 t0) (Nat.cast_le.2 h)).trans (by
       rw [Nat.cast_pow, log_pow]
       exact mul_le_mul_of_nonneg_left (log_le_self (Nat.cast_nonneg _)) (Nat.cast_nonneg _))
-  have h1 := scale2 (2 * b + 2) (b + 2) (c * b * (2 * c + 2) ^ b + 1) (Nat.succ_pos _) (by
+  have h1 := hLogLe (2 * b + 2) (b + 2) (c * b * (2 * c + 2) ^ b + 1) (Nat.succ_pos _) (by
     have : (2 * c + 2) ^ b ≤ (2 * b + 2) ^ b := Nat.pow_le_pow_left (by omega) _
     have q : 0 < (2 * b + 2) ^ b := by positivity
     calc _ ≤ b * b * (2 * b + 2) ^ b + (2 * b + 2) ^ b := add_le_add (by gcongr) q
       _ ≤ _ := by rw [pow_add]; nlinarith [Nat.zero_le (b * b * (2 * b + 2) ^ b), Nat.zero_le (b * (2 * b + 2) ^ b)])
-  have h2 := scale2 b b b.factorial b.factorial_pos b.factorial_le_pow
+  have h2 := hLogLe b b b.factorial b.factorial_pos b.factorial_le_pow
   have h3 := log_natCast_nonneg b.factorial
   rw [Nat.cast_mul N, log_mul (Nat.cast_pos.2 hMulNe2).ne' (Nat.cast_pos.2 b.factorial_pos).ne']
   push_cast at h1 ⊢
   have h4 : (m + 1) * log b.factorial ≤ (b + 1) * (b * b) := by gcongr
-  have h5 : (m + 1) * log N ≤ (b + 3) ^ 3 * log N := mul_le_mul_of_nonneg_right (by nlinarith [mul_nonneg hFactNeZero3 hFactNeZero3, pow_nonneg hFactNeZero3 3]) relativeMass
+  have h5 : (m + 1) * log N ≤ (b + 3) ^ 3 * log N := mul_le_mul_of_nonneg_right (by nlinarith [mul_nonneg hFactNeZero3 hFactNeZero3, pow_nonneg hFactNeZero3 3]) hLogNNonneg
   nlinarith [mul_nonneg hFactNeZero3 hFactNeZero3]
 
 end SmoothHypersurfaces2.Vojta.LocalHeightEstimates2

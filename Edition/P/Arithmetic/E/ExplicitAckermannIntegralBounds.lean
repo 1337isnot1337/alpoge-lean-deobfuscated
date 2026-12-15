@@ -107,8 +107,8 @@ theorem deriv_le_of_monomial_bound : IntegralThueBounds ackFourteenBound := inte
 
 theorem rational_integral_point_bound_ack : Integral.rationalIntegralPointBoundWith (ackFourteenBound 0) := deriv_le_of_monomial_bound.int
 
-theorem uniform_integral_point_bound_ack : UniformPowerValues.IntegralPointBound2 (ackFourteenBound 0) :=
-  UniformPowerValues.integral_point_bound_of_integral rational_integral_point_bound_ack
+theorem uniform_integral_point_bound_ack : AckermannBound.IntegralPointBound2 (ackFourteenBound 0) :=
+  AckermannBound.integral_point_bound_of_integral rational_integral_point_bound_ack
 
 theorem scaling_height_bound_ack : Integral.scalingHeightBoundWith ackFourteenBound := deriv_le_of_monomial_bound.twice_score_sub_norm_sq_le
 

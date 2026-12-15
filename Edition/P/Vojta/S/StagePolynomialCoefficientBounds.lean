@@ -141,7 +141,7 @@ theorem stage_polynomial_coefficient_bound [Fintype γ] [Fintype Φ] [Fintype B]
   have hP := univariateCoefficientBound_mul (univariate_coefficient_bound_pow (model_polynomial_coefficient_bound hM (𝓜.twistedBlock κ.frame)) l)
     (univariate_coefficient_bound_pow (model_polynomial_coefficient_bound hM κ.top) D)
   have hlg := Nat.mul_le_mul_right (2 * g) hl
-  have hKey := Nat.mul_le_mul_right (2 * g) hD
+  have hMulLe := Nat.mul_le_mul_right (2 * g) hD
   exact coordinate_numerator_bound2 hM.2.1 _ (univariateCoefficientBound_mono8 (by nlinarith) hP) (by omega)
 
 theorem towerExponentBound_le {φ : Type} [Fintype φ] {κ : φ → FrameExponentData Φ B s} {g : ℕ} (hs : s ≤ g) (hφ : card φ ≤ g)
@@ -171,14 +171,14 @@ theorem stage_bound_le_growth_twice {G : ℕ → ℕ} (hG : Good G) {g a b : ℕ
     stageCoefficientBound g a b ≤ G (G g) := by
   have h1 : (g + 2) ^ 2 ≤ G g := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
   have h2 := hG.2 (G g)
-  have haAux := Nat.mul_le_mul_right g ha
+  have hGaMul := Nat.mul_le_mul_right g ha
   have h3 : stageCoefficientBound g a b ≤ 4 * ((g + 2) ^ 2 * (g + 2)) := by unfold stageCoefficientBound; nlinarith
   have h4 : (g + 2) ^ 2 * (g + 2) ≤ G g * G g := Nat.mul_le_mul h1 (by nlinarith)
   have h5 : G g + 2 ≤ (G g + 2) ^ G g := Nat.le_self_pow (by nlinarith) _
-  have h6 : G g * G g ≤ (G g + 2) ^ 2 := by nlinarith
+  have hSqLe : G g * G g ≤ (G g + 2) ^ 2 := by nlinarith
   rw [pow_add] at h2
   calc stageCoefficientBound g a b ≤ 4 * (G g * G g) := h3.trans (Nat.mul_le_mul_left _ h4)
-    _ ≤ (G g + 2) ^ G g * (G g + 2) ^ 2 := Nat.mul_le_mul (by nlinarith) h6
+    _ ≤ (G g + 2) ^ G g * (G g + 2) ^ 2 := Nat.mul_le_mul (by nlinarith) hSqLe
     _ ≤ G (G g) := h2
 
 
@@ -206,11 +206,11 @@ theorem auxiliary_from_labels_of_lift : auxiliaryFromLabelsStep := by
     exact h.ne_zero
   · intro p _ n c f Q R hF S _ _ _ x Θ β Z c' hD0 hW hZSpec hβ
     have : CharP S p := charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
-    have hEst : IsUnit (evaluationHom2 c' x (embedInterval 𝓜 κ l D).D) := WittVector.isUnit_of_coeff_zero_ne_zero _ hD0
-    have hDNondeg := hEst
-    change IsUnit (evaluationHom2 c' x (commonDenominator6 _ _ _)) at hDNondeg
-    rw [eval_params_and_vars_mul_pow, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega), IsUnit.mul_iff] at hDNondeg
-    obtain ⟨⟨U, hU⟩, hx0, hx1⟩ := hDNondeg
+    have hUnit : IsUnit (evaluationHom2 c' x (embedInterval 𝓜 κ l D).D) := WittVector.isUnit_of_coeff_zero_ne_zero _ hD0
+    have hUnit2 := hUnit
+    change IsUnit (evaluationHom2 c' x (commonDenominator6 _ _ _)) at hUnit2
+    rw [eval_params_and_vars_mul_pow, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega), IsUnit.mul_iff] at hUnit2
+    obtain ⟨⟨U, hU⟩, hx0, hx1⟩ := hUnit2
     have hxu : ∀ j, IsUnit (x (.inr j)) := fun j => by cases j <;> assumption
     set u : Bool → (WittVector p S)ˣ := fun j => (hxu j).unit
     have hx : ∀ j, x (.inr j) = u j := fun j => (hxu j).unit_spec.symm
@@ -218,9 +218,9 @@ theorem auxiliary_from_labels_of_lift : auxiliaryFromLabelsStep := by
     have hWitness : ∀ f, evaluationHom2 c' (x ∘ Sum.inl) 𝓜.dl * v f = evalCoeffPoly c' (x ∘ Sum.inl) Θ (𝓜.el f) := fun f => by
       rw [← hU]; exact U.mul_inv_cancel_left _
     have hW' : evalCoeffPoly c' (x ∘ Sum.inl) Θ 𝓜.W = 0 := by rw [← eval_at_root_map_inl]; exact hW
-    have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hEst.mul_left_cancel ((hZSpec i).trans
+    have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hEst.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness

@@ -38,9 +38,9 @@ private theorem le_ceil_recip_mul_of_mul_le {c X R : ℝ} (hc : 0 < c) (hR : 0 �
     _ ≤ 1 / c * R := mul_le_mul_of_nonneg_left h (by positivity)
     _ ≤ (⌈1 / c⌉₊ : ℝ) * R := mul_le_mul_of_nonneg_right (Nat.le_ceil _) hR
 
-private theorem le_of_le_nat_mul_of_le {X R : ℝ} {k K : ℕ} (hR : 0 ≤ R) (hkBound2 : k ≤ K) (h : X ≤ (k : ℝ) * R) :
+private theorem le_of_le_nat_mul_of_le {X R : ℝ} {k K : ℕ} (hR : 0 ≤ R) (hkLe25 : k ≤ K) (h : X ≤ (k : ℝ) * R) :
     X ≤ (K : ℝ) * R :=
-  h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hkBound2) hR)
+  h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hkLe25) hR)
 
 theorem exists_uniform_radical_with_denom (h : RadicalHeightBound) : ∃ K : ℕ → ℕ → ℕ → ℕ, HomogeneousRadicalWithDenominator K := by
   have hf : ∀ (f : ℤ[X]) (n : ℕ), ∃ k : ℕ, (f.map (Int.castRingHom ℚ)).Separable →

@@ -70,14 +70,14 @@ theorem le_one_of_pow_add_affine_pow_eq_zero (hw : IsNonarchimedean w) {n : ℕ}
 theorem root_gap_lower_bound_place (hw : IsNonarchimedean w) (k : ℕ) {a u : K} (ha : w a ≤ 1) (hu : w u ≤ 1) {α : Fin (k + 3) → K}
     (hf : X ^ (k + 3) + (C a + C u * X) ^ (k + 2) = ∏ i, (X - C (α i))) :
     w ((k + 2) * (k + 3) * a ^ 2 * (a ^ (k + 2)) ^ (k + 2)) ≤ absoluteDiameter w α := by
-  have hRoot5 : ∀ i, α i ^ (k + 3) + (a + u * α i) ^ (k + 2) = 0 := fun i => by
+  have hRootEq : ∀ i, α i ^ (k + 3) + (a + u * α i) ^ (k + 2) = 0 := fun i => by
     have h := congrArg (eval (α i)) hf
     rw [eval_prod, Finset.prod_eq_zero (Finset.mem_univ i) (by simp)] at h
     simpa using h
-  have hBase4 : ∀ i, w (α i) ≤ 1 := fun i => le_one_of_pow_add_affine_pow_eq_zero hw ha hu (hRoot5 i)
+  have hAlphaLe : ∀ i, w (α i) ≤ 1 := fun i => le_one_of_pow_add_affine_pow_eq_zero hw ha hu (hRootEq i)
   have hT : ∀ i, w (α i - α 0) ≤ min (absoluteDiameter w α) 1 := fun i => le_min
     (le_ciSup (f := fun p : Fin (k + 3) × Fin (k + 3) => w (α p.1 - α p.2)) (Finite.bddAbove_range _) (i, 0))
-    ((sub_le_max hw _ _).trans (max_le (hBase4 i) (hBase4 0)))
+    ((sub_le_max hw _ _).trans (max_le (hAlphaLe i) (hAlphaLe 0)))
   have hg : ∏ i, (X - C (α i - α 0)) = (X ^ (k + 3) + (C a + C u * X) ^ (k + 2)).comp (X + C (α 0)) := by
     rw [hf, Polynomial.prod_comp]
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -86,28 +86,28 @@ theorem root_gap_lower_bound_place (hw : IsNonarchimedean w) (k : ℕ) {a u : K}
   have hc : ∀ j < k + 3, w ((∏ i, (X - C (α i - α 0))).coeff j) ≤ absoluteDiameter w α := fun j hj =>
     ((prod_coeff_bound_small hw _ (min_le_right _ _) hT Finset.univ j).2 (by simpa using hj)).trans
       (min_le_left _ _)
-  have hEstimate20 : ∀ m : ℕ, w m ≤ 1 := fun m => by exact_mod_cast intCast_le_one2 hw m
+  have hNatLe : ∀ m : ℕ, w m ≤ 1 := fun m => by exact_mod_cast intCast_le_one2 hw m
   have hmul : ∀ {b c : K}, w b ≤ 1 → w c ≤ 1 → w (b * c) ≤ 1 := fun hb hc => by
     rw [map_mul]; exact (mul_le_of_le_one_left (w.nonneg _) hb).trans hc
-  have huSpec : w (u * α 0) ≤ 1 := hmul hu (hBase4 0)
-  have hy : w (a + u * α 0) ≤ 1 := (hw _ _).trans (max_le ha huSpec)
-  have hLow4 : w (a ^ (k + 2)) ≤ w (α 0) := by
+  have hMulLe : w (u * α 0) ≤ 1 := hmul hu (hAlphaLe 0)
+  have hy : w (a + u * α 0) ≤ 1 := (hw _ _).trans (max_le ha hMulLe)
+  have hPowLe : w (a ^ (k + 2)) ≤ w (α 0) := by
     have h := congrArg (fun p => w (eval 0 p)) hf
     simp only [eval_add, eval_pow, eval_X, eval_C, eval_mul, mul_zero, add_zero, eval_prod, eval_sub, zero_sub,
       map_prod, AbsoluteValue.map_neg, zero_pow (Nat.succ_ne_zero (k + 2)), zero_add] at h
     rw [h, Fin.prod_univ_succ]
-    exact mul_le_of_le_one_right (w.nonneg _) (Finset.prod_le_one₀ (fun _ _ => w.nonneg _) fun _ _ => hBase4 _)
-  have hMainBound : w ((k + 2) * (k + 3) * a ^ 2 * α 0 ^ (k + 2)) ≤ absoluteDiameter w α := by
-    rw [taylor_coeff_identity k a u (α 0) (hRoot5 0) _ hg]
+    exact mul_le_of_le_one_right (w.nonneg _) (Finset.prod_le_one₀ (fun _ _ => w.nonneg _) fun _ _ => hAlphaLe _)
+  have hTermLe : w ((k + 2) * (k + 3) * a ^ 2 * α 0 ^ (k + 2)) ≤ absoluteDiameter w α := by
+    rw [taylor_coeff_identity k a u (α 0) (hRootEq 0) _ hg]
     refine (sub_le_max hw _ _).trans (max_le ?_ ?_) <;> rw [map_mul]
     · refine (mul_le_of_le_one_left (w.nonneg _) ?_).trans (hc 2 (by omega))
       rw [sq]
-      exact hmul (hmul (by exact_mod_cast hEstimate20 2) (hBase4 0)) (hmul hy hy)
+      exact hmul (hmul (by exact_mod_cast hNatLe 2) (hAlphaLe 0)) (hmul hy hy)
     · refine (mul_le_of_le_one_left (w.nonneg _) ?_).trans (hc 1 (by omega))
-      exact hmul (hmul (by exact_mod_cast hEstimate20 (2 * (k + 2))) huSpec) hy
-  refine le_trans ?_ hMainBound
+      exact hmul (hmul (by exact_mod_cast hNatLe (2 * (k + 2))) hMulLe) hy
+  refine le_trans ?_ hTermLe
   rw [map_mul _ _ (_ ^ _), map_mul _ _ (α 0 ^ _), map_pow, map_pow _ (α 0)]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (w.nonneg _) hLow4 _) (w.nonneg _)
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (w.nonneg _) hPowLe _) (w.nonneg _)
 
 end RootGapLowerBound
 

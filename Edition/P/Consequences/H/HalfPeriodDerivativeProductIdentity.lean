@@ -24,15 +24,15 @@ private theorem cubic_root_derivative_product {g₂ g₃ e₁ e₂ e₃ : ℂ}
     have h : (e₁ - e₂) * (4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂) = 0 := by
       linear_combination h₁ - h₂
     linear_combination -(mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 h₁₂)
-  have hgTwo2 : g₂ = 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) := by
+  have hG2 : g₂ = 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) := by
     have h : (e₁ - e₃) * (4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂) = 0 := by
       linear_combination h₁ - h₃
     linear_combination -(mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 h₁₃)
-  have heThreeEq : e₃ = -e₁ - e₂ := by
-    have h : (e₂ - e₃) * (e₁ + e₂ + e₃) = 0 := by linear_combination (hgTwo2 - hg₂) / 4
+  have hE3 : e₃ = -e₁ - e₂ := by
+    have h : (e₂ - e₃) * (e₁ + e₂ + e₃) = 0 := by linear_combination (hG2 - hg₂) / 4
     linear_combination (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 h₂₃)
-  have hg₃ : g₃ = 4 * e₁ * e₂ * e₃ := by linear_combination -h₁ - e₁ * hg₂ - 4 * e₁ * e₂ * heThreeEq
-  subst hg₃ hg₂ heThreeEq
+  have hg₃ : g₃ = 4 * e₁ * e₂ * e₃ := by linear_combination -h₁ - e₁ * hg₂ - 4 * e₁ * e₂ * hE3
+  subst hg₃ hg₂ hE3
   ring
 
 private def IsNontrivialHalfPeriod (L : PeriodPair) (t : ℂ) : Prop := t ∉ L.lattice ∧ 2 * t ∈ L.lattice
@@ -165,11 +165,11 @@ private theorem tendsto_half_period_product (hF : WeierstrassPFiberDescription) 
   field_simp [Set.mem_compl_singleton_iff.1 hu]
 
 theorem half_period_product_of_analytic_inputs : AnalyticDataToHalfPeriodProduct := by
-  intro hF hH hP hDataZ hvProp hD L a b haAux6 hb2 ha hb hab z hz
-  have hA : IsNontrivialHalfPeriod L a := ⟨ha, haAux6⟩
+  intro hF hH hP hDataZ hFibre hD L a b hb1 hb2 ha hb hab z hz
+  have hA : IsNontrivialHalfPeriod L a := ⟨ha, hb1⟩
   have hB : IsNontrivialHalfPeriod L b := ⟨hb, hb2⟩
-  have hAB : IsNontrivialHalfPeriod L (a + b) := ⟨hab, by rw [mul_add]; exact add_mem haAux6 hb2⟩
-  obtain ⟨c, hc⟩ := hvProp L (halfPeriodDerivativeProduct L a b) (fun _ ↦ 1)
+  have hAB : IsNontrivialHalfPeriod L (a + b) := ⟨hab, by rw [mul_add]; exact add_mem hb1 hb2⟩
+  obtain ⟨c, hc⟩ := hFibre L (halfPeriodDerivativeProduct L a b) (fun _ ↦ 1)
     (meromorphic_half_period_product a b) (Meromorphic.const 1)
     (fun l hl w ↦ by
       simp only [halfPeriodDerivativeProduct, add_right_comm w l, deriv_wp_add_lattice hl])
@@ -181,7 +181,7 @@ theorem half_period_product_of_analytic_inputs : AnalyticDataToHalfPeriodProduct
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hc w] with u hu
     simp [hu]
-  have hZero : z ∉ L.lattice := fun h ↦ hz (by rw [two_mul]; exact add_mem h h)
+  have hzNotMem : z ∉ L.lattice := fun h ↦ hz (by rw [two_mul]; exact add_mem h h)
   have hnot (t : ℂ) (ht : 2 * t ∈ L.lattice) : z + t ∉ L.lattice := fun h ↦ hz (by
     rw [show 2 * z = 2 * (z + t) - 2 * t by ring, two_mul (z + t)]
     exact sub_mem (add_mem h h) ht)
@@ -190,7 +190,7 @@ theorem half_period_product_of_analytic_inputs : AnalyticDataToHalfPeriodProduct
     (L.analyticOnNhd_derivWeierstrassP _ (hnot t ht)).continuousAt.comp_of_eq
       (continuousAt_id.add continuousAt_const : ContinuousAt (· + t) z) rfl
   have hf : ContinuousAt (halfPeriodDerivativeProduct L a b) z :=
-    (((L.analyticOnNhd_derivWeierstrassP z hZero).continuousAt.mul (hcont a haAux6)).mul
+    (((L.analyticOnNhd_derivWeierstrassP z hzNotMem).continuousAt.mul (hcont a hb1)).mul
       (hcont b hb2)).mul (hcont (a + b) hAB.2)
   have hcz : halfPeriodDerivativeProduct L a b z = c :=
     tendsto_nhds_unique (hf.tendsto.mono_left nhdsWithin_le_nhds) (hc' z)

@@ -36,7 +36,7 @@ theorem exists_linear_map_preserving_units [Algebra E L] [IsScalarTower k E L] :
   have p2 : ∀ σ, (ψ σ).comp (IsScalarTower.toAlgHom k E L) = IsScalarTower.toAlgHom k E M := fun σ =>
     AlgHom.ext ((σ : M →ₐ[E] M).comp (IsScalarTower.toAlgHom E L M)).commutes
   refine ⟨Algebra.trace E M ∘ₗ (IsScalarTower.toAlgHom E L M).toLinearMap, fun v w w0 h0 h => ?_⟩
-  obtain ⟨c, hc⟩ := v.exists_const_order_sub_ge_one ((le_base_of_le_direction v le_rfl).2 h0.ge)
+  obtain ⟨c, hc⟩ := v.exists_const_order_sub_ge_one ((dominatesIterates_iff_le_of_nonpos v le_rfl).2 h0.ge)
   have c0 : c ≠ 0 := fun e => by
     rw [e, map_zero, sub_zero, v.ordGe_iff_le_ord w0] at hc
     omega
@@ -57,7 +57,7 @@ theorem exists_linear_map_preserving_units [Algebra E L] [IsScalarTower k E L] :
   generalize Algebra.trace E M (algebraMap L M w) = t at h1
   have h4 : ¬ (upper_companion (ψ 1) W).OrderGE (algebraMap E L t) 1 := fun e =>
     h3 ((upper_companion (ψ 1) W).ordGe_one_algebraMap_iff.1 (by simpa only [sub_sub_cancel] using e.sub2 h1))
-  have h5 := (le_base_of_le_direction _ le_rfl).1 (DerivationPlaces.ordGe_zero_of_close_const h1)
+  have h5 := (dominatesIterates_iff_le_of_nonpos _ le_rfl).1 (DerivationPlaces.ordGe_zero_of_close_const h1)
   rw [IndexSet.ordGe_iff, not_or] at h4
   exact ⟨fun e => h4.1 (by rw [e, map_zero]), by omega⟩
 
@@ -75,33 +75,33 @@ theorem weightedSimplex.mul (h : weightedSimplex O a) (h' : weightedSimplex O b)
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
 theorem weightedSimplex.pow (h : weightedSimplex O a) (n : ℕ) : weightedSimplex O (a ^ n) := fun v hWitness => by simpa using (h v hWitness).pow n
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem InitialLabel.sub2 (h : InitialLabel O x) (c : k) : InitialLabel O (x - algebraMap k Φ c) ∧ O.ord2 (x - algebraMap k Φ c) = O.ord2 x ∧
+theorem MinimalPoleFunction.sub2 (h : MinimalPoleFunction O x) (c : k) : MinimalPoleFunction O (x - algebraMap k Φ c) ∧ O.ord2 (x - algebraMap k Φ c) = O.ord2 x ∧
     x - algebraMap k Φ c ≠ 0 := by
-  obtain ⟨h1, h2⟩ := h.hSegment one_ne_zero (-c)
+  obtain ⟨h1, h2⟩ := h.affine_transform one_ne_zero (-c)
   rw [one_smul, map_neg, ← sub_eq_add_neg] at h1 h2
   exact ⟨h1, h2, fun e => by simpa [e] using h1.neg⟩
-theorem InitialLabel.clear (h : InitialLabel O x) (u : Φ) : ∃ p, p ≠ 0 ∧ weightedSimplex O p ∧ weightedSimplex O (p * u) ∧ O.ord2 x ∣ O.ord2 p := by
+theorem MinimalPoleFunction.clear (h : MinimalPoleFunction O x) (u : Φ) : ∃ p, p ≠ 0 ∧ weightedSimplex O p ∧ weightedSimplex O (p * u) ∧ O.ord2 x ∣ O.ord2 p := by
   classical
   choose! c hc using fun v (hWitness : v ≠ O) => v.exists_const_order_sub_ge_one (h.reg v hWitness)
-  have hK6 := fun v => pow_ne_zero (-v.ord2 u).toNat (h.sub2 (c v)).2.2
-  have k1_2 : ∀ (s : Finset (IndexSet k Φ)), weightedSimplex O (∏ v ∈ s, (x - algebraMap k Φ (c v)) ^ (-v.ord2 u).toNat) := fun s v hWitness => by
+  have hPowNe := fun v => pow_ne_zero (-v.ord2 u).toNat (h.sub2 (c v)).2.2
+  have hProdMem : ∀ (s : Finset (IndexSet k Φ)), weightedSimplex O (∏ v ∈ s, (x - algebraMap k Φ (c v)) ^ (-v.ord2 u).toNat) := fun s v hWitness => by
     simpa using IndexSet.OrderGE.abelianProd (s := s) (n := fun _ => 0) fun w _ => (h.sub2 (c w)).1.reg.pow _ v hWitness
-  refine ⟨_, Finset.prod_ne_zero_iff.2 fun v _ => hK6 v, k1_2 (finite_ord_ne_zero u).toFinset, fun v hWitness => ?_, ?_⟩
+  refine ⟨_, Finset.prod_ne_zero_iff.2 fun v _ => hPowNe v, hProdMem (finite_ord_ne_zero u).toFinset, fun v hWitness => ?_, ?_⟩
   · by_cases e : v.ord2 u = 0
-    · exact (k1_2 _ v hWitness).mul ((le_base_of_le_direction v le_rfl).2 e.ge)
+    · exact (hProdMem _ v hWitness).mul ((dominatesIterates_iff_le_of_nonpos v le_rfl).2 e.ge)
     rw [← Finset.mul_prod_erase _ _ ((finite_ord_ne_zero u).mem_toFinset.2 e)]
-    exact ((((hc v hWitness).pow _).mul (k1_2 _ v hWitness)).mul (v.ordGe_ord_self u)).mono (by omega)
-  · rw [O.order_prod _ _ fun v _ => hK6 v]
+    exact ((((hc v hWitness).pow _).mul (hProdMem _ v hWitness)).mul (v.ordGe_ord_self u)).mono (by omega)
+  · rw [O.order_prod _ _ fun v _ => hPowNe v]
     exact Finset.dvd_sum fun v _ => by rw [O.order_pow_mul, (h.sub2 _).2.1]; exact dvd_mul_left _ _
-theorem InitialLabel.rescaleUnit (h : InitialLabel O x) {v : IndexSet k Φ} (hWitness : v ≠ O) {u : Φ} (hu : v.OrderGE u 0) :
+theorem MinimalPoleFunction.rescaleUnit (h : MinimalPoleFunction O x) {v : IndexSet k Φ} (hWitness : v ≠ O) {u : Φ} (hu : v.OrderGE u 0) :
     ∃ s, s ≠ 0 ∧ v.ord2 s = 0 ∧ weightedSimplex O s ∧ weightedSimplex O (u * s) := by
   obtain ⟨b, s, h1, h2, h3, rfl⟩ := v.exists_integral_fraction_of_regular (O.transcendental_of_ord_ne_zero h.neg.ne) (h.reg v hWitness) hu
   have h4 : weightedSimplex O s := fun w hw => w.ordGe_zero_of_integral (h.reg w hw) h2
   have h5 : ¬ v.OrderGE s 1 := fun e => by simpa [IndexSet.ordGe_iff] using e.sub2 h3
-  have h6 := (le_base_of_le_direction v le_rfl).1 (h4 v hWitness)
+  have hVal := (dominatesIterates_iff_le_of_nonpos v le_rfl).1 (h4 v hWitness)
   rw [IndexSet.ordGe_iff, not_or] at h5
   exact ⟨s, h5.1, by omega, h4, fun w hw => w.ordGe_zero_of_integral (h.reg w hw) h1⟩
-theorem InitialLabel.auxiliary_bound_of_function_estimate (h : InitialLabel O x) {v : IndexSet k Φ} (hWitness : v ≠ O) (n : ℕ) (u : Φ) (s : Finset (IndexSet k Φ)) :
+theorem MinimalPoleFunction.exists_pole_order (h : MinimalPoleFunction O x) {v : IndexSet k Φ} (hWitness : v ≠ O) (n : ℕ) (u : Φ) (s : Finset (IndexSet k Φ)) :
     ∃ b, b ≠ 0 ∧ weightedSimplex O b ∧ v.ord2 b = n ∧ ∀ w ∈ s, w ≠ O → w ≠ v → w.OrderGE (u * b) 0 := by
   classical
   induction s using Finset.induction_on with
@@ -116,16 +116,16 @@ theorem InitialLabel.auxiliary_bound_of_function_estimate (h : InitialLabel O x)
     · exact ⟨b, base_specialization, b1, b2, Finset.forall_mem_insert _ _ _ |>.2 ⟨fun p q => absurd ⟨p, q⟩ e, first_index_card_le_two_pow_T⟩⟩
     obtain ⟨t, t1, t2⟩ : ∃ t, v.OrderGE t 0 ∧ ¬ w.OrderGE t 0 := by_contra fun n =>
       e.2 (IndexSet.eq_of_regular_imp_regular fun t a => by_contra fun b => n ⟨t, a, b⟩).symm
-    obtain ⟨r, a1, a2, a3, hMulLeftLe⟩ := h.rescaleUnit hWitness t1
-    have hMulRightLe : w.OrderGE r 1 := IndexSet.OrderGE.of_const_mul_error (m := -1) (hMulLeftLe w e.1) t2
+    obtain ⟨r, a1, a2, a3, hDominates⟩ := h.rescaleUnit hWitness t1
+    have hDomIter : w.OrderGE r 1 := IndexSet.OrderGE.of_const_mul_error (m := -1) (hDominates w e.1) t2
     refine ⟨_, mul_ne_zero base_specialization (pow_ne_zero (-w.ord2 (u * b)).toNat a1), b1.mul (a3.pow _),
       by rw [v.order_mul6 base_specialization (pow_ne_zero _ a1), v.order_pow_mul, a2, b2, mul_zero, add_zero], fun z hz p q => ?_⟩
     rw [← mul_assoc]
     rcases Finset.mem_insert.1 hz with rfl | hz
-    · exact ((z.ordGe_ord_self _).mul (hMulRightLe.pow _)).mono (by omega)
+    · exact ((z.ordGe_ord_self _).mul (hDomIter.pow _)).mono (by omega)
     · exact (first_index_card_le_two_pow_T z hz p q).mul (a3.pow _ z p)
 
-theorem InitialLabel.derivOrd (h : InitialLabel O x) : ∃ D : Derivation k Φ Φ, D ≠ 0 ∧ O.derivOrd D = 1 - O.ord2 x ∧
+theorem MinimalPoleFunction.derivOrd (h : MinimalPoleFunction O x) : ∃ D : Derivation k Φ Φ, D ≠ 0 ∧ O.derivOrd D = 1 - O.ord2 x ∧
     ∀ (v : IndexSet k Φ) (c : k), v.OrderGE (x - algebraMap k Φ c) 1 → v.derivOrd D = 1 - v.ord2 (x - algebraMap k Φ c) := by
   obtain ⟨D, d0, d1⟩ := DerivationPlaces.exists_nonzero_derivation_apply_eq_one (O.transcendental_of_ord_ne_zero h.neg.ne)
   refine ⟨D, d0, ?_, fun v c e => ?_⟩
@@ -137,13 +137,13 @@ theorem InitialLabel.derivOrd (h : InitialLabel O x) : ∃ D : Derivation k Φ �
     rw [map_sub, d1, D.map_algebraMap, sub_zero, v.order_one6] at this
     omega
 
-theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
+theorem importedHeightGapProof (h : MinimalPoleFunction O x) {l : ℕ} (hl : ∀ a, a ≠ 0 → weightedSimplex O a → O.ord2 a ≠ -l) : ratIndicator k Φ ≤ 1 - l := by
   classical
-  have hLim2 := O.transcendental_of_ord_ne_zero h.neg.ne
+  have hNegMem := O.transcendental_of_ord_ne_zero h.neg.ne
   have x0 : x ≠ 0 := fun e => by simpa [e] using h.neg
-  haveI := finiteDimensional_adjoin_transcendental2 hLim2
+  haveI := finiteDimensional_adjoin_transcendental2 hNegMem
   haveI : OneVariableFunctionField k k⟮x⟯ := of_adjoin_eq_top (t := AdjoinSimple.gen k x)
-    ((transcendental_algebraMap_iff (algebraMap k⟮x⟯ Φ).injective).1 hLim2) (lift_injective _ (by
+    ((transcendental_algebraMap_iff (algebraMap k⟮x⟯ Φ).injective).1 hNegMem) (lift_injective _ (by
       rw [lift_adjoin_simple, lift_top]; rfl))
   obtain ⟨m, hm⟩ : ∃ m : ℕ, O.ord2 x = -m := ⟨(-O.ord2 x).toNat, by have := h.neg; omega⟩
   have m0 : 0 < m := by have := h.neg; omega
@@ -176,7 +176,7 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
     obtain ⟨a1, a2⟩ := hT O (g ^ r • w) (by rw [Algebra.smul_def, map_zpow₀, hg]; exact mul_ne_zero z0 w0)
       (by rw [Algebra.smul_def, map_zpow₀, hg, O.order_mul6 z0 w0, O.order_zpow2, hm, hr]; ring) fun v hWitness e => by
         have a := (ordGe_zero_map_iff (IsScalarTower.toAlgHom k F Φ) v g).1 (hg.symm ▸ h.reg v hWitness :  v.OrderGE (algebraMap F Φ g) 0)
-        rw [e, ← ordGe_zero_map_iff, le_base_of_le_direction _ le_rfl] at a
+        rw [e, ← ordGe_zero_map_iff, dominatesIterates_iff_le_of_nonpos _ le_rfl] at a
         exact absurd (hg ▸ a : 0 ≤ O.ord2 x) h.neg.not_ge
     rw [map_smul, smul_eq_mul] at a1 a2
     have a3 := right_ne_zero_of_mul a1
@@ -187,15 +187,15 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
       T (u * ω i) ≠ 0 ∧ O.ord2 (algebraMap F Φ (T (u * ω i))) = O.ord2 u + O.ord2 (ω i) := fun u u0 e => by
     have a := t1 (u * ω (-(O.ord2 u : ℤ))) (mul_ne_zero u0 (hWLowerBound _).1) (by simp [O.order_mul6 u0 (hWLowerBound _).1, (hWLowerBound _).2.2])
     rwa [O.order_mul6 u0 (hWLowerBound _).1, show -((O.ord2 u : ℤ) : ZMod m) = i from by_contra fun n => a.1 (e _ n)] at a
-  obtain ⟨u, u0, u1, hLeMul3⟩ : ∃ u, u ≠ 0 ∧ (∀ j, j ≠ i → T (u * ω j) = 0) ∧ T (u * ω i) = 1 := by
+  obtain ⟨u, u0, u1, hTOne⟩ : ∃ u, u ≠ 0 ∧ (∀ j, j ≠ i → T (u * ω j) = 0) ∧ T (u * ω i) = 1 := by
     obtain ⟨u, a, u0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.ker_ne_bot_of_finrank_lt
       (f := LinearMap.pi fun j : {j // j ≠ i} => T ∘ₗ LinearMap.mulRight F (ω j)) (by simp [fr, m0]))
     have b : ∀ j, j ≠ i → T (u * ω j) = 0 := fun j n => congrFun a ⟨j, n⟩
     have c := (key u u0 b).1
     exact ⟨(T (u * ω i))⁻¹ • u, smul_ne_zero (inv_ne_zero c) u0, fun j n => by rw [smul_mul_assoc, map_smul, b j n, smul_zero],
       by rw [smul_mul_assoc, map_smul, smul_eq_mul, inv_mul_cancel₀ c]⟩
-  have hLeU := (key u u0 u1).2
-  rw [hLeMul3, map_one, O.order_one6] at hLeU
+  have hKeyEq := (key u u0 u1).2
+  rw [hTOne, map_one, O.order_one6] at hKeyEq
   have u4 : O.ord2 (ω i) ≤ -l - m := by
     have a : O.ord2 (ω i) < -l := by_contra fun n =>
       let ⟨r, e⟩ := sh _ i hi.symm (not_lt.1 n)
@@ -225,7 +225,7 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
         ← IsScalarTower.algebraMap_apply]
       refine fun v hWitness => (a v hWitness).add (((v.ordGe_zero_algebraMap c).mul (h.reg.pow n v hWitness)).mul (n := 0) ?_)
       by_cases hji2 : j = i
-      · rw [hji2, hLeMul3, map_one]; exact v.ordGe_zero_one
+      · rw [hji2, hTOne, map_one]; exact v.ordGe_zero_one
       · rw [u1 j hji2, map_zero]; exact v.order_ge_zero_left _
   obtain ⟨D, d0, d1, d2⟩ := h.derivOrd
   have loc : ∀ v, v ≠ O → v.derivOrd D ≤ v.ord2 u := fun v hWitness => by_contra fun n => by
@@ -233,7 +233,7 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
     have p0 := (h.sub2 c).2.2
     have e : algebraMap F Φ (g - algebraMap k F c) = x - algebraMap k Φ c := by
       rw [map_sub, hg, ← IsScalarTower.algebraMap_apply]
-    obtain ⟨b, base_specialization, b1, b2, first_index_card_le_two_pow_T⟩ := h.auxiliary_bound_of_function_estimate hWitness (-v.ord2 (x - algebraMap k Φ c) - v.ord2 u).toNat u (finite_ord_ne_zero u).toFinset
+    obtain ⟨b, base_specialization, b1, b2, first_index_card_le_two_pow_T⟩ := h.exists_pole_order hWitness (-v.ord2 (x - algebraMap k Φ c) - v.ord2 u).toNat u (finite_ord_ne_zero u).toFinset
     rw [d2 v c hc] at n
     obtain ⟨a1, a2⟩ := hT v ((g - algebraMap k F c) • (u * b))
       (by rw [Algebra.smul_def, e]; exact mul_ne_zero p0 (mul_ne_zero u0 base_specialization))
@@ -241,14 +241,14 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
         have a := (ordGe_one_map_iff (IsScalarTower.toAlgHom k F Φ) v _).1 (e.symm ▸ hc : v.OrderGE (algebraMap F Φ _) 1)
         rw [← q, ← ordGe_one_map_iff] at a
         have a' : w.OrderGE (x - algebraMap k Φ c) 1 := e ▸ a
-        have liftO : w ≠ O := fun z => by
+        have hWNeO : w ≠ O := fun z => by
           rw [z, O.ordGe_iff_le_ord p0, (h.sub2 c).2.1] at a'
           omega
         rw [Algebra.smul_def, e]
         refine a'.mul (n := 0) ?_
         by_cases z : w.ord2 u = 0
-        · exact ((le_base_of_le_direction w le_rfl).2 z.ge).mul (b1 w liftO)
-        · exact first_index_card_le_two_pow_T w ((finite_ord_ne_zero u).mem_toFinset.2 z) liftO hw
+        · exact ((dominatesIterates_iff_le_of_nonpos w le_rfl).2 z.ge).mul (b1 w hWNeO)
+        · exact first_index_card_le_two_pow_T w ((finite_ord_ne_zero u).mem_toFinset.2 z) hWNeO hw
     have a3 := hc.mul (sp (1 - O.ord2 b).toNat b b1 ((O.ordGe_ord_self b).mono (by omega)) v hWitness)
     rw [← e, ← map_mul, ← smul_eq_mul, ← map_smul T, v.ordGe_iff_le_ord ((map_ne_zero _).2 a1)] at a3
     omega
@@ -263,7 +263,7 @@ theorem importedHeightGapProof (h : InitialLabel O x) {l : ℕ} (hl : ∀ a, a �
     · simpa using loc v e
   · exact (finsum_add_distrib f1 f2).trans (by rw [finsum_ord_eq_zero, zero_add, finsum_eq_single _ O fun v hWitness => if_neg hWitness, if_pos rfl])
 
-theorem invariant_eq_two_of_simple_pole (h : InitialLabel O x) (h1 : O.ord2 x = -1) : ratIndicator k Φ = 2 := by
+theorem invariant_eq_two_of_simple_pole (h : MinimalPoleFunction O x) (h1 : O.ord2 x = -1) : ratIndicator k Φ = 2 := by
   obtain ⟨D, d0, d1, d2⟩ := h.derivOrd
   rw [degree_eq_finsum_derivation_order d0, finsum_eq_single _ O fun v hWitness => ?_, d1, h1]
   · rfl

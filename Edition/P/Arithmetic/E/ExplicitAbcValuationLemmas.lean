@@ -19,20 +19,18 @@ variable {F : Type} [Field F] [NumberField F]
 section DistanceBounds
 variable {r : ℕ}
 
-theorem constant_jet_of_mem_different_radical (h2 : ZeroDifferentialGivesConstantTwoJet) (hloc :
-    LocalPowerCriterionForZeroDifferential) {x : 𝓞 F} (hx : x ∈ differentTimesRadical F) : HasConstantTaylorJet 2 x := by
+theorem constant_jet_of_mem_different_radical (h2 : ZeroDifferentialGivesConstantTwoJet) (hloc : LocalPowerCriterionForZeroDifferential) {x : 𝓞 F} (hx : x ∈ differentTimesRadical F) : HasConstantTaylorJet 2 x := by
   refine h2 _ x (hloc F x fun v e he _ => ?_)
-  have hWitness : Ideal.absNorm v.asIdeal ≠ 0 := by
+  have hNormNeZero : Ideal.absNorm v.asIdeal ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]; exact v.ne_bot
-  refine ⟨0, Ideal.absNorm v.asIdeal ^ (e - 1), ?_, Nat.pos_of_ne_zero (pow_ne_zero _ hWitness), ?_⟩
+  refine ⟨0, Ideal.absNorm v.asIdeal ^ (e - 1), ?_, Nat.pos_of_ne_zero (pow_ne_zero _ hNormNeZero), ?_⟩
   · push_cast; exact Ideal.pow_mem_pow (Ideal.absNorm_mem _) _
-  · rw [zero_pow (pow_ne_zero _ hWitness), sub_zero]; exact Ideal.le_of_dvd he hx
+  · rw [zero_pow (pow_ne_zero _ hNormNeZero), sub_zero]; exact Ideal.le_of_dvd he hx
 
 theorem log_house_one2 : logHouse (1 : 𝓞 F) = 0 := by
   simp [logHouse, house_eq_sup']
 
-theorem log_house_mul_le3 (x y : 𝓞 F) : logHouse (x * y) ≤ logHouse x + logHouse y :=
-    (CoordDual.log_house_product_and_norm_bounds F x y).1
+theorem log_house_mul_le3 (x y : 𝓞 F) : logHouse (x * y) ≤ logHouse x + logHouse y := (CoordDual.log_house_product_and_norm_bounds F x y).1
 
 theorem log_house_pow_le10 (x : 𝓞 F) (n : ℕ) : logHouse (x ^ n) ≤ n * logHouse x := by
   induction n with
@@ -59,12 +57,11 @@ theorem order_mul11 (v : HeightOneSpectrum (𝓞 F)) {x y : 𝓞 F} (hx : x ≠ 
 
 theorem order_one7 (v : HeightOneSpectrum (𝓞 F)) : primeMultiplicity2 v (1 : 𝓞 F) = 0 := by
   unfold primeMultiplicity2; rw [Ideal.span_singleton_one]
-  have hUnit : ¬IsUnit v.asIdeal := by rw [Ideal.isUnit_iff]; exact v.isPrime.ne_top
-  exact (multiplicity_eq_zero (FiniteMultiplicity.of_not_isUnit hUnit (by rw [Ideal.zero_eq_bot]; exact top_ne_bot))).2
+  have hNotUnitIdeal : ¬IsUnit v.asIdeal := by rw [Ideal.isUnit_iff]; exact v.isPrime.ne_top
+  exact (multiplicity_eq_zero (FiniteMultiplicity.of_not_isUnit hNotUnitIdeal (by rw [Ideal.zero_eq_bot]; exact top_ne_bot))).2
     fun h => v.isPrime.ne_top (top_le_iff.1 (Ideal.le_of_dvd h))
 
-theorem order_pow5 (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} (hx : x ≠ 0) (n : ℕ) : primeMultiplicity2 v (x ^ n) =
-    n * primeMultiplicity2 v x := by
+theorem order_pow5 (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} (hx : x ≠ 0) (n : ℕ) : primeMultiplicity2 v (x ^ n) = n * primeMultiplicity2 v x := by
   induction n with
   | zero => simp [order_one7]
   | succ n ih => rw [pow_succ, order_mul11 v (pow_ne_zero _ hx) hx, ih]; ring
@@ -76,8 +73,7 @@ theorem order_prod2 (v : HeightOneSpectrum (𝓞 F)) (s : Finset (Fin 6)) (g : F
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi, order_mul11 v (hg i) (Finset.prod_ne_zero_iff.2 fun j _ => hg j), ih]
 
-theorem mem_ideal_pow_of_le_order (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} {n : ℕ} (h : n ≤ primeMultiplicity2 v x) :
-    x ∈ v.asIdeal ^ n := by
+theorem mem_ideal_pow_of_le_order (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} {n : ℕ} (h : n ≤ primeMultiplicity2 v x) : x ∈ v.asIdeal ^ n := by
   rw [← Ideal.dvd_span_singleton]; exact pow_dvd_of_le_multiplicity h
 
 theorem e_ne_zero2 (f : RelationIndex3 r) : f.e ≠ 0 := by
@@ -85,8 +81,7 @@ theorem e_ne_zero2 (f : RelationIndex3 r) : f.e ≠ 0 := by
 
 def jet_block_map_eq_top (f : RelationIndex3 r) : Constraint r → Constraint r := Sum.map id fun x => (f, x.2)
 
-theorem rename_initialNodeLabel (f : RelationIndex3 r) (i : Fin 5) : rename (jet_block_map_eq_top f)
-    (f.constraintVariable i) = f.constraintVariable i := by
+theorem rename_initialNodeLabel (f : RelationIndex3 r) (i : Fin 5) : rename (jet_block_map_eq_top f) (f.constraintVariable i) = f.constraintVariable i := by
   simp [RelationIndex3.constraintVariable, jet_block_map_eq_top]
 
 theorem rename_toPaired (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.selectedLinearForm = f.selectedLinearForm := by
@@ -126,7 +121,7 @@ theorem power_mul_factor_add_one_le_cutoff (r : ℕ) (hr : 1 ≤ r) : power2 r *
 
 theorem linear_bound_le_cutoff (r : ℕ) (hr : 1 ≤ r) : 250000 * r + 1 ≤ representationSize r := by
   have := power_mul_factor_add_one_le_cutoff r hr
-  have hAuxBound : 8 ≤ degreeBound14 r := by unfold degreeBound14; nlinarith [Nat.one_le_pow 3 (r + 1) (by omega)]
+  have hDegBoundGe : 8 ≤ degreeBound14 r := by unfold degreeBound14; nlinarith [Nat.one_le_pow 3 (r + 1) (by omega)]
   unfold power2 at this; nlinarith
 
 theorem combined_span_mono (r : ℕ) (hr : 1 ≤ r) : 3 * power2 r * degreeBound14 r + 12 ≤ representationSize r := by
@@ -190,51 +185,46 @@ theorem mem_primeDivisors (a b : 𝓞 F) (h : a * b * (a + b) ≠ 0) (v : Height
   simp [primeDivisors, Ideal.dvd_span_singleton]
 
 
-theorem abc_height_linear_combination (r d ht θ logarithmicRadical2 rootDiscriminant BlockStatementFamily
-    weightedOrderSum SL placeSet radicalTerm deltaTerm P : ℝ) (hr : 10 ≤ r) (hd : 0 < d) (hθ : θ ≤ 500 * ht)
-    (hHeight : 40 * r ^ 2 ≤ ht) (hineq : logarithmicRadical2 + (1 + 2 / r) * rootDiscriminant ≤ (1 / 2 - 4 /
-        r) * ht) (hSM : 0 ≤ BlockStatementFamily) (hP : 0 ≤ P)
-    (hL : r * SL ≤ r * radicalTerm + (r + 2) * deltaTerm + BlockStatementFamily) (hBelowFind : radicalTerm ≤
-        d * logarithmicRadical2) (hδ : deltaTerm ≤ d * rootDiscriminant)
-    (hX : d * (θ - ht - 4) ≤ weightedOrderSum) (hM : d * (3 * ht - 8) ≤ BlockStatementFamily + P) (hN : placeSet + P ≤ d * (3 * θ)) :
-    d * ((250000 * r + 1 + 4) * θ) ≤ 100000 * r * BlockStatementFamily + (250000 * r - 1 / 2) * weightedOrderSum - (100000 * r + 3) * SL -
-      6 * placeSet + (100000 * r - 100003) * P - (600000 * r ^ 2 + 20 * r) * d := by
+theorem abc_height_linear_combination (r d ht θ logarithmicRadical2 tailTerm2 smTerm lowerTerm SL nTerm3 radicalTerm deltaTerm P : ℝ) (hr : 10 ≤ r) (hd : 0 < d) (hθ : θ ≤ 500 * ht)
+    (hRSqLe : 40 * r ^ 2 ≤ ht) (hineq : logarithmicRadical2 + (1 + 2 / r) * tailTerm2 ≤ (1 / 2 - 4 / r) * ht) (hSM : 0 ≤ smTerm) (hP : 0 ≤ P)
+    (hL : r * SL ≤ r * radicalTerm + (r + 2) * deltaTerm + smTerm) (hBelowFind : radicalTerm ≤ d * logarithmicRadical2) (hδ : deltaTerm ≤ d * tailTerm2)
+    (hX : d * (θ - ht - 4) ≤ lowerTerm) (hM : d * (3 * ht - 8) ≤ smTerm + P) (hN : nTerm3 + P ≤ d * (3 * θ)) :
+    d * ((250000 * r + 1 + 4) * θ) ≤ 100000 * r * smTerm + (250000 * r - 1 / 2) * lowerTerm - (100000 * r + 3) * SL -
+      6 * nTerm3 + (100000 * r - 100003) * P - (600000 * r ^ 2 + 20 * r) * d := by
   have hr0 : 0 < r := by linarith
-  have hIneqAux : r * logarithmicRadical2 + (r + 2) * rootDiscriminant ≤ (r / 2 - 4) * ht := by
+  have hLinearLe : r * logarithmicRadical2 + (r + 2) * tailTerm2 ≤ (r / 2 - 4) * ht := by
     have := mul_le_mul_of_nonneg_left hineq hr0.le
-    have e1 : r * (logarithmicRadical2 + (1 + 2 / r) * rootDiscriminant) = r * logarithmicRadical2 + (r + 2) *
-        rootDiscriminant := by field_simp; try ring
+    have e1 : r * (logarithmicRadical2 + (1 + 2 / r) * tailTerm2) = r * logarithmicRadical2 + (r + 2) * tailTerm2 := by field_simp; try ring
     have e2 : r * ((1 / 2 - 4 / r) * ht) = (r / 2 - 4) * ht := by field_simp; try ring
     linarith
-  have hL2 : r * SL ≤ d * ((r / 2 - 4) * ht) + BlockStatementFamily := by
+  have hL2 : r * SL ≤ d * ((r / 2 - 4) * ht) + smTerm := by
     have h1 : r * radicalTerm ≤ r * (d * logarithmicRadical2) := mul_le_mul_of_nonneg_left hBelowFind hr0.le
-    have h2 : (r + 2) * deltaTerm ≤ (r + 2) * (d * rootDiscriminant) := mul_le_mul_of_nonneg_left hδ (by linarith)
-    have h3 : d * (r * logarithmicRadical2 + (r + 2) * rootDiscriminant) ≤ d * ((r / 2 - 4) * ht) :=
-        mul_le_mul_of_nonneg_left hIneqAux hd.le
+    have h2 : (r + 2) * deltaTerm ≤ (r + 2) * (d * tailTerm2) := mul_le_mul_of_nonneg_left hδ (by linarith)
+    have h3 : d * (r * logarithmicRadical2 + (r + 2) * tailTerm2) ≤ d * ((r / 2 - 4) * ht) := mul_le_mul_of_nonneg_left hLinearLe hd.le
     ring_nf at h1 h2 h3 hL ⊢
     linarith
   have hHtNonneg : 0 ≤ ht := by nlinarith [sq_nonneg r]
-  suffices h : r * (d * ((250000 * r + 1 + 4) * θ)) ≤ r * (100000 * r * BlockStatementFamily + (250000 * r - 1 / 2) * weightedOrderSum -
-      (100000 * r + 3) * SL - 6 * placeSet + (100000 * r - 100003) * P - (600000 * r ^ 2 + 20 * r) * d) from
+  suffices h : r * (d * ((250000 * r + 1 + 4) * θ)) ≤ r * (100000 * r * smTerm + (250000 * r - 1 / 2) * lowerTerm -
+      (100000 * r + 3) * SL - 6 * nTerm3 + (100000 * r - 100003) * P - (600000 * r ^ 2 + 20 * r) * d) from
     le_of_mul_le_mul_left h hr0
   have c0 : 0 ≤ 100000 * r ^ 2 - 100003 * r := by nlinarith
-  have k1_2 : (100000 * r ^ 2 - 100003 * r) * (d * (3 * ht - 8)) ≤ (100000 * r ^ 2 - 100003 * r) * (BlockStatementFamily + P) :=
+  have hScaledHtLe : (100000 * r ^ 2 - 100003 * r) * (d * (3 * ht - 8)) ≤ (100000 * r ^ 2 - 100003 * r) * (smTerm + P) :=
     mul_le_mul_of_nonneg_left hM c0
-  have k2 : r * (250000 * r - 1 / 2) * (d * (θ - ht - 4)) ≤ r * (250000 * r - 1 / 2) * weightedOrderSum :=
+  have hThetaLe : r * (250000 * r - 1 / 2) * (d * (θ - ht - 4)) ≤ r * (250000 * r - 1 / 2) * lowerTerm :=
     mul_le_mul_of_nonneg_left hX (by nlinarith)
-  have hLower8 : (100000 * r + 3) * (r * SL) ≤ (100000 * r + 3) * (d * ((r / 2 - 4) * ht) + BlockStatementFamily) :=
+  have hSLLe : (100000 * r + 3) * (r * SL) ≤ (100000 * r + 3) * (d * ((r / 2 - 4) * ht) + smTerm) :=
     mul_le_mul_of_nonneg_left hL2 (by linarith)
-  have hFirstTerm : 6 * r * (placeSet + P) ≤ 6 * r * (d * (3 * θ)) := mul_le_mul_of_nonneg_left hN (by linarith)
-  have hMulLe18 : 0 ≤ (3 * r - 3) * BlockStatementFamily := mul_nonneg (by linarith) hSM
-  have hLeMulL : 0 ≤ 6 * r * P := by positivity
-  have hMulLe19 : d * ((47 / 2) * r * θ) ≤ d * ((47 / 2) * r * (500 * ht)) := by
+  have hNLe : 6 * r * (nTerm3 + P) ≤ 6 * r * (d * (3 * θ)) := mul_le_mul_of_nonneg_left hN (by linarith)
+  have hScaledNonneg : 0 ≤ (3 * r - 3) * smTerm := mul_nonneg (by linarith) hSM
+  have hPNonneg : 0 ≤ 6 * r * P := by positivity
+  have hThetaHtLe : d * ((47 / 2) * r * θ) ≤ d * ((47 / 2) * r * (500 * ht)) := by
     apply mul_le_mul_of_nonneg_left _ hd.le; nlinarith
-  have hMulBound7 : d * (88240 * r * (40 * r ^ 2)) ≤ d * (88240 * r * ht) := by
+  have hR2HtLe : d * (88240 * r * (40 * r ^ 2)) ≤ d * (88240 * r * ht) := by
     apply mul_le_mul_of_nonneg_left _ hd.le; nlinarith
-  have base_nine_dominates_ack_nine : d * (1800020 * r ^ 2) ≤ d * (2929600 * r ^ 3) := by
+  have hR2LeR3 : d * (1800020 * r ^ 2) ≤ d * (2929600 * r ^ 3) := by
     apply mul_le_mul_of_nonneg_left _ hd.le; nlinarith
-  have base_ten_dominates_ack_ten : 0 ≤ d * (800026 * r + 12 * ht) := by positivity
-  ring_nf at k1_2 k2 hLower8 hFirstTerm hMulLe18 hLeMulL hMulLe19 hMulBound7 base_nine_dominates_ack_nine base_ten_dominates_ack_ten ⊢
+  have hSumNonneg : 0 ≤ d * (800026 * r + 12 * ht) := by positivity
+  ring_nf at hScaledHtLe hThetaLe hSLLe hNLe hScaledNonneg hPNonneg hThetaHtLe hR2HtLe hR2LeR3 hSumNonneg ⊢
   linarith
 
 end PeriodCoverReduction

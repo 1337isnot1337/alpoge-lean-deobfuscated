@@ -23,10 +23,10 @@ private theorem card_divisors_le_two_sqrt (n : ℕ) :
     intro d hd
     rw [Nat.mem_divisors] at hd
     obtain ⟨⟨e, he⟩, hn⟩ := hd
-    have hdNonneg : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
+    have hdPos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
     have he0 : 0 < e := Nat.pos_of_ne_zero (by rintro rfl; exact hn (by simpa using he))
     rcases Nat.le_sqrt_of_eq_mul he with h | h
-    · exact Finset.mem_union_left _ (Finset.mem_Icc.2 ⟨hdNonneg, h⟩)
+    · exact Finset.mem_union_left _ (Finset.mem_Icc.2 ⟨hdPos, h⟩)
     · refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨e, Finset.mem_Icc.2 ⟨he0, h⟩, ?_⟩)
       rw [he, Nat.mul_div_cancel _ he0]
   have hcard : n.divisors.card ≤ 2 * n.sqrt := by
@@ -46,13 +46,13 @@ private theorem lseries_term_norm_le (a : ℕ → ℤ) (ha : satisfiesDivisorSqr
   split_ifs with hn
   · subst hn; simp
   · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hn
-    have hnNonneg : (0 : ℝ) < n := by linarith
+    have hnPos : (0 : ℝ) < n := by linarith
     have h1 : ‖(a n : ℂ)‖ ≤ 2 * n := by
       rw [Complex.norm_intCast]
       calc |(a n : ℝ)| ≤ n.divisors.card * √(n : ℝ) := ha n
         _ ≤ 2 * √(n : ℝ) * √(n : ℝ) := by
           gcongr; exact card_divisors_le_two_sqrt   n
-        _ = 2 * n := by rw [mul_assoc, Real.mul_self_sqrt hnNonneg.le]
+        _ = 2 * n := by rw [mul_assoc, Real.mul_self_sqrt hnPos.le]
     have h2 : (n : ℝ) ^ (4 : ℝ) ≤ (n : ℝ) ^ s.re := Real.rpow_le_rpow_of_exponent_le hn1 hs
     have h3 : (n : ℝ) ^ (4 : ℝ) = (n : ℝ) ^ (4 : ℕ) := by
       rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
@@ -94,44 +94,44 @@ private theorem lseries_norm_sub_one_le_half (a : ℕ → ℤ) (G : ℂ → ℂ)
     have h := (summable_nat_add_iff 2).2 ((Real.summable_one_div_nat_pow (p := 3)).2 (by norm_num))
     refine (h.mul_left 2).congr fun n => ?_
     push_cast; ring
-  have hSqrtBound : Summable fun n => ‖T (n + 2)‖ :=
+  have hSummable : Summable fun n => ‖T (n + 2)‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb hsum
-  have hT' : Summable T := (summable_nat_add_iff 2).1 (Summable.of_norm hSqrtBound)
-  have hGProperty : G s = 1 + ∑' n, T (n + 2) := by
+  have hT' : Summable T := (summable_nat_add_iff 2).1 (Summable.of_norm hSummable)
+  have hGExpand : G s = 1 + ∑' n, T (n + 2) := by
     rw [hG.2 s (by linarith), LSeries, ← hT, ← hT'.sum_add_tsum_nat_add 2]
     simp [Finset.sum_range_succ, hT, h1]
-  rw [hGProperty, add_sub_cancel_left]
-  calc ‖∑' n, T (n + 2)‖ ≤ ∑' n, ‖T (n + 2)‖ := norm_tsum_le_tsum_norm hSqrtBound
-    _ ≤ ∑' n : ℕ, 2 / (((n : ℝ) + 2) ^ 3) := hSqrtBound.tsum_le_tsum hb hsum
+  rw [hGExpand, add_sub_cancel_left]
+  calc ‖∑' n, T (n + 2)‖ ≤ ∑' n, ‖T (n + 2)‖ := norm_tsum_le_tsum_norm hSummable
+    _ ≤ ∑' n : ℕ, 2 / (((n : ℝ) + 2) ^ 3) := hSummable.tsum_le_tsum hb hsum
     _ ≤ 1 / 2 := tsum_two_div_cube_le_half
 
 private theorem iteratedDeriv_norm_le (hconv : FrickeCentralDerivativeBound)
-    (hEvalBound8 : LFunctionStripGrowthBound) (hLogAux : ZeroFreeCentralDerivativeBound) {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a : ℕ → ℤ)
+    (hLStripGrowth : LFunctionStripGrowthBound) (hCentralDeriv : ZeroFreeCentralDerivativeBound) {M : ℕ} (f : CuspForm (Gamma0 M) 2) (a : ℕ → ℤ)
     (G : ℂ → ℂ) (r : ℕ) (B : ℝ) (hM : 1 ≤ M) (hf : hasIntegralQCoefficients f a) (h1 : a 1 = 1)
     (ha : satisfiesDivisorSqrtBound a) (hG : IsEntireLSeriesContinuation a G) (hB : CentralDerivativeBoundChoice f G r B) :
     ‖iteratedDeriv r G 1‖ ≤ B := by
   rcases hB with ⟨hfe, rfl⟩ | ⟨hnz, n, rfl⟩
   · exact hconv r M f a G hM hf ha hG hfe
-  · have hMBound : (0 : ℝ) < M := by exact_mod_cast hM
-    have hlog : 0 ≤ log (M : ℝ) := log_nonneg (by exact_mod_cast hM)
-    have h := hLogAux r n G (log M) hlog hG.1 hnz (lseries_norm_sub_one_le_half a G h1 ha hG)
-      (hEvalBound8 M f a G hM hf ha hG)
+  · have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
+    have hLogNonneg : 0 ≤ log (M : ℝ) := log_nonneg (by exact_mod_cast hM)
+    have h := hCentralDeriv r n G (log M) hLogNonneg hG.1 hnz (lseries_norm_sub_one_le_half a G h1 ha hG)
+      (hLStripGrowth M f a G hM hf ha hG)
     have he : exp (log (M : ℝ) / ((n  : ℝ) + 1)) = (M : ℝ) ^ (1 / ((n : ℝ) + 1)) := by
-      rw [rpow_def_of_pos hMBound, mul_one_div]
+      rw [rpow_def_of_pos hMPos, mul_one_div]
     rwa [he] at h
 
 private theorem one_le_size_mul_real_period {ε K : ℝ} (hε : 0 < ε)
-    (hEpsLt2 : ε < 1 / 5) (hK : 1 ≤ K) (hParameterBounds3 : AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
+    (hEpsLt2 : ε < 1 / 5) (hK : 1 ≤ K) (hNatIneq : AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
     (hIntegralMin : ImportedIsGloballyMinimal W) :
     1 ≤ 3 * importedSizeRoot ε K (curveWeightedRadical W) * realPeriod (W.map (Int.castRingHom ℝ)) := by
   set X : ℝ := max (|(W.c₄ : ℝ)| ^ 3) (|(W.c₆ : ℝ)| ^ 2) with hLiftEq
   have hLatticeEq4 : invariantSize (W.map (Int.castRingHom ℂ)) = X := by
     simp [hLiftEq, invariantSize, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₆,
       Complex.norm_intCast]
-  have hDiscNe4 : (W.map (Int.castRingHom ℝ)).Δ ≠ 0 := by
+  have hDiscNe : (W.map (Int.castRingHom ℝ)).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ, eq_intCast]
     exact_mod_cast hΔ
-  have hR := real_period_lower_bound2 _ hDiscNe4
+  have hR := real_period_lower_bound2 _ hDiscNe
   have hXR : max (|(W.map (Int.castRingHom ℝ)).c₄| ^ 3) ((W.map (Int.castRingHom ℝ)).c₆ ^ 2) =
       X := by
     simp [hLiftEq, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₆, sq_abs]
@@ -148,12 +148,12 @@ private theorem one_le_size_mul_real_period {ε K : ℝ} (hε : 0 < ε)
   have hp : 0 < X ^ (1 / 12 : ℝ) := rpow_pos_of_pos hX1 _
   have hle : X ^ (1 / 12 : ℝ) ≤ importedSizeRoot ε K (curveWeightedRadical W) := by
     rw [← hLatticeEq4]
-    exact abc_to_invariant_bound ε K hε hEpsLt2 hK hParameterBounds3 W hΔ hIntegralMin
+    exact abc_to_invariant_bound ε K hε hEpsLt2 hK hNatIneq W hΔ hIntegralMin
   rw [hXR, rpow_neg hX1.le] at hR
-  have hBase4 : 1 ≤ importedSizeRoot ε K (curveWeightedRadical W) * (X ^ (1 / 12 : ℝ))⁻¹ := by
+  have hOneLe : 1 ≤ importedSizeRoot ε K (curveWeightedRadical W) * (X ^ (1 / 12 : ℝ))⁻¹ := by
     rw [← div_eq_mul_inv, one_le_div hp]
     exact hle
-  calc (1 : ℝ) ≤ importedSizeRoot ε K (curveWeightedRadical W) * (X ^ (1 / 12 : ℝ))⁻¹ := hBase4
+  calc (1 : ℝ) ≤ importedSizeRoot ε K (curveWeightedRadical W) * (X ^ (1 / 12 : ℝ))⁻¹ := hOneLe
     _ = 3 * importedSizeRoot ε K (curveWeightedRadical W) * (1 / 3 * (X ^ (1 / 12 : ℝ))⁻¹) := by ring
     _ ≤ 3 * importedSizeRoot ε K (curveWeightedRadical W) * realPeriod (W.map (Int.castRingHom ℝ)) :=
         mul_le_mul_of_nonneg_left hR (by linarith [hp.trans_le hle])
@@ -184,50 +184,50 @@ section Pairing
 variable {G : Type*} [AddCommGroup G] {h : G → ℝ}
 
 private lemma quad_zero
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) : h 0 = 0 := by
-  have := growthLabelVertex 0 0
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) : h 0 = 0 := by
+  have := hParallelogram4 0 0
   simp only [add_zero, sub_zero] at this
   linarith
 
 private lemma quad_three_add
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) (x y z : G) :
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) (x y z : G) :
     h (x + y + z) = h (x + y) + h (y + z) + h (x + z) - h x - h y - h z := by
-  have p2 := growthLabelVertex (x + y) z
-  have hStep16 := growthLabelVertex (x + z) y
-  have hSucc := growthLabelVertex x (y - z)
-  have hAux12 := growthLabelVertex y z
-  rw [show x + z + y = x + y + z by abel, show x + z - y = x - y + z by abel] at hStep16
-  rw [show x + (y - z) = x + y - z by abel, show x - (y - z) = x - y + z by abel] at hSucc
+  have p2 := hParallelogram4 (x + y) z
+  have hIdentSum := hParallelogram4 (x + z) y
+  have hIdentDiff := hParallelogram4 x (y - z)
+  have hIdentYZ := hParallelogram4 y z
+  rw [show x + z + y = x + y + z by abel, show x + z - y = x - y + z by abel] at hIdentSum
+  rw [show x + (y - z) = x + y - z by abel, show x - (y - z) = x - y + z by abel] at hIdentDiff
   linarith
 
 private lemma quad_linear_in_combination
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
     (P : Fin k → G) (z : G) :
     h ((∑ i, v i • P i) + z) - h (∑ i, v i • P i) - h z =
       ∑ i, (v i : ℝ) * (h (P i + z) - h (P i) - h z) := by
   let φ : G →+ ℝ := AddMonoidHom.mk' (fun x => h (x + z) - h x - h z) fun x y => by
-    have := quad_three_add growthLabelVertex x y z
+    have := quad_three_add hParallelogram4 x y z
     linarith
   have := map_sum φ (fun i => v i • P i) Finset.univ
   simp only [map_zsmul, zsmul_eq_mul] at this
   exact this
 
 private lemma quad_sum_expand
-    (growthLabelVertex : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
+    (hParallelogram4 : ∀ x y : G, h (x + y) + h (x - y) = 2 * h x + 2 * h y) {k : ℕ} (v : Fin k → ℤ)
     (P : Fin k → G) :
     h (∑ i, v i • P i) =
       ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) := by
-  have h0 := quad_zero growthLabelVertex
-  have hSBasic := growthLabelVertex (∑ i, v i • P i) (∑ i, v i • P i)
-  rw [sub_self, h0] at hSBasic
-  have e1 := quad_linear_in_combination growthLabelVertex v P (∑ i, v i • P i)
+  have h0 := quad_zero hParallelogram4
+  have hIdentSelf := hParallelogram4 (∑ i, v i • P i) (∑ i, v i • P i)
+  rw [sub_self, h0] at hIdentSelf
+  have e1 := quad_linear_in_combination hParallelogram4 v P (∑ i, v i • P i)
   have e2 : ∀ i, h (P i + ∑ i, v i • P i) - h (P i) - h (∑ i, v i • P i) =
       ∑ j, (v j : ℝ) * (h (P j + P i) - h (P j) - h (P i)) := by
     intro i
-    have := quad_linear_in_combination growthLabelVertex v P (P i)
+    have := quad_linear_in_combination hParallelogram4 v P (P i)
     rw [add_comm (P i)]
     linarith
-  have hQuadraticForm : 2 * h (∑ i, v i • P i) =
+  have hTwiceExpand : 2 * h (∑ i, v i • P i) =
       ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) * (v i : ℝ) * (v j : ℝ) := by
     rw [show 2 * h (∑ i, v i • P i) = h ((∑ i, v i • P i) + ∑ i, v i • P i) -
       h (∑ i, v i • P i) - h (∑ i, v i • P i) by linarith, e1]
@@ -236,14 +236,14 @@ private lemma quad_sum_expand
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [add_comm (P j) (P i)]
     ring
-  have hHalf2 : ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) =
+  have hHalfExpand : ∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) / 2 * (v i : ℝ) * (v j : ℝ) =
       (∑ i, ∑ j, (h (P i + P j) - h (P i) - h (P j)) * (v i : ℝ) * (v j : ℝ)) / 2 := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
     ring
-  rw [hHalf2]
+  rw [hHalfExpand]
   linarith
 
 end Pairing
@@ -266,9 +266,9 @@ private lemma not_torsion_of_linearIndependent {G : Type*} [AddCommGroup G] {k :
   have hsum : ∑ i, ((n : ℤ) * v i) • P i = 0 := by
     simp_rw [mul_smul, ← Finset.smul_sum, natCast_zsmul]
     exact hnx
-  have hZeroTerm := Fintype.linearIndependent_iff.mp hP _ hsum
+  have hCoeffZero := Fintype.linearIndependent_iff.mp hP _ hsum
   refine hWitness (funext fun i => ?_)
-  rcases mul_eq_zero.mp (hZeroTerm i) with h | h
+  rcases mul_eq_zero.mp (hCoeffZero i) with h | h
   · exact absurd h (by exact_mod_cast hn.ne')
   · exact h
 
@@ -286,15 +286,15 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
         Submodule.span ℤ (Set.range Q) = Submodule.span ℤ (Set.range P) ∧ ∀ i,
           canonicalHeight5 (W.baseChange ℚ) (Q i) ≤
             (4 / 3) ^ (k * k) * (2 / c) ^ (k - 1) * heightPairingDet2 (W.baseChange ℚ) P := by
-  obtain ⟨A₀, B₀, e, hdisc, hReductionBound, -, hHeightBound4⟩ :=
+  obtain ⟨A₀, B₀, e, hdisc, hReductionBound, -, hBound⟩ :=
     height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hIntegralMin
-  have growthLabelVertex := canonicalHeight_properties.2.2.1
-  have hParallelogram : ∀ x y,
+  have hParallelogram4 := canonicalHeight_properties.2.2.1
+  have hHeightParallel : ∀ x y,
       canonicalHeight5 (W.baseChange ℚ) (x + y) + canonicalHeight5 (W.baseChange ℚ) (x - y) =
       2 * canonicalHeight5 (W.baseChange ℚ) x + 2 * canonicalHeight5 (W.baseChange ℚ) y := by
     intro x y
-    simp only [hHeightBound4, map_add, map_sub]
-    exact growthLabelVertex A₀ B₀ hdisc (e x) (e y)
+    simp only [hBound, map_add, map_sub]
+    exact hParallelogram4 A₀ B₀ hdisc (e x) (e y)
   have hμ₀ : 0 < c / 2 := half_pos hc
   have hsize : log 2 ≤ shortCurveHeight A₀ B₀ := by
     unfold shortCurveHeight
@@ -302,30 +302,30 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
   have hμ : c / 2 ≤ c * shortCurveHeight A₀ B₀ := by
     have := Real.log_two_gt_d9
     nlinarith
-  have hHeightLower2 : ∀ v : Fin k → ℤ, v ≠ 0 →
+  have hHeightLower : ∀ v : Fin k → ℤ, v ≠ 0 →
       c * shortCurveHeight A₀ B₀ ≤ canonicalHeight5 (W.baseChange ℚ) (∑ i, v i • P i) := by
     intro v hWitness
-    rw [hHeightBound4]
+    rw [hBound]
     refine hLattice5 A₀ B₀ hdisc hReductionBound _ fun ht => not_torsion_of_linearIndependent hP hWitness ?_
     have ht' : IsOfFinAddOrder (e (∑ i, v i • P i)) := ht
     exact (Function.Injective.isOfFinAddOrder_iff (f := e.toAddMonoidHom) e.injective).mp ht'
-  let mulSpec : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j =>
+  let gramMatrix : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j =>
     (canonicalHeight5 (W.baseChange ℚ) (P i + P j) - canonicalHeight5 (W.baseChange ℚ) (P i) -
       canonicalHeight5 (W.baseChange ℚ) (P j)) / 2
-  have hEvalEq6 : ∀ v : Fin k → ℤ, ∑ i, ∑ j, mulSpec i j * (v i : ℝ) * (v j : ℝ) =
+  have hGramQuad : ∀ v : Fin k → ℤ, ∑ i, ∑ j, gramMatrix i j * (v i : ℝ) * (v j : ℝ) =
       canonicalHeight5 (W.baseChange ℚ) (∑ i, v i • P i) := by
     intro v
-    rw [quad_sum_expand hParallelogram v P]
+    rw [quad_sum_expand hHeightParallel v P]
     rfl
-  have hsymm : mulSpec.IsSymm := by
+  have hsymm : gramMatrix.IsSymm := by
     ext i j
-    simp only [mulSpec, Matrix.transpose_apply, Matrix.of_apply, add_comm (P i) (P j)]
+    simp only [gramMatrix, Matrix.transpose_apply, Matrix.of_apply, add_comm (P i) (P j)]
     ring
-  obtain ⟨U, hU⟩ := reduced_basis_product_le_det k mulSpec (c * shortCurveHeight A₀ B₀) hsymm (hμ₀.trans_le hμ)
-    fun v hWitness => (hHeightLower2 v hWitness).trans_eq (hEvalEq6 v).symm
+  obtain ⟨U, hU⟩ := reduced_basis_product_le_det k gramMatrix (c * shortCurveHeight A₀ B₀) hsymm (hμ₀.trans_le hμ)
+    fun v hWitness => (hHeightLower v hWitness).trans_eq (hGramQuad v).symm
   let Q : Fin k → (W.baseChange ℚ).toAffine.Point := fun l =>
     ∑ i, (U : Matrix (Fin k) (Fin k) ℤ) l i • P i
-  have hAction4 : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
+  have hRowNe : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
     intro l hl
     have hz : ∀ i, (U : Matrix (Fin k) (Fin k) ℤ) l i = 0 := fun i => congrFun hl i
     have h1 : ((U : Matrix (Fin k) (Fin k) ℤ) *
@@ -334,23 +334,23 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
     rw [Matrix.mul_apply] at h1
     simp [hz] at h1
   have hQ : ∀ l, c / 2 ≤ canonicalHeight5 (W.baseChange ℚ) (Q l) :=
-    fun l => hμ.trans (hHeightLower2 _ (hAction4 l))
-  have hProd7 : ∏ m, canonicalHeight5 (W.baseChange ℚ) (Q m) ≤
-      (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det :=
-    (Finset.prod_congr rfl fun m _ => (hEvalEq6 _).symm).trans_le hU
-  have hLow4 : (c / 2) ^ k ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det := by
+    fun l => hμ.trans (hHeightLower _ (hRowNe l))
+  have hProdHeight : ∏ m, canonicalHeight5 (W.baseChange ℚ) (Q m) ≤
+      (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det :=
+    (Finset.prod_congr rfl fun m _ => (hGramQuad _).symm).trans_le hU
+  have hPowLe : (c / 2) ^ k ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det := by
     have := Finset.prod_le_prod₀ (s := Finset.univ) (f := fun _ : Fin k => c / 2)
       (fun _ _ => hμ₀.le) (fun l _ => hQ l)
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at this
-    exact this.trans hProd7
-  have hDetAux4 : 0 ≤ mulSpec.det := by
-    have h1 : 0 < (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det := (pow_pos hμ₀ k).trans_le hLow4
+    exact this.trans hProdHeight
+  have hDetNonneg : 0 ≤ gramMatrix.det := by
+    have h1 : 0 < (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det := (pow_pos hμ₀ k).trans_le hPowLe
     exact (pos_of_mul_pos_right h1 (by positivity)).le
-  have hreg : heightPairingDet2 (W.baseChange ℚ) P = mulSpec.det := rfl
+  have hreg : heightPairingDet2 (W.baseChange ℚ) P = gramMatrix.det := rfl
   have hinv : ∀ j : ℕ, (c / 2) ^ j * (2 / c) ^ j = 1 := by
     intro j
     rw [← mul_pow, show c / 2 * (2 / c) = 1 by field_simp, one_pow]
-  have hInvSmul : ∀ i,
+  have hPExpand : ∀ i,
       P i = ∑ l, ((U⁻¹ : GL (Fin k) ℤ) : Matrix (Fin k) (Fin k) ℤ) i l • Q l := by
     intro i
     have hInvSum : ∀ m, ∑ l, ((U⁻¹ : GL (Fin k) ℤ) : Matrix (Fin k) (Fin k) ℤ) i l *
@@ -364,58 +364,58 @@ private theorem exists_reduced_basis_of_regulator {c : ℝ} (hc : 0 < c)
   refine ⟨?_, Q, le_antisymm ?_ ?_, fun l => ?_⟩
   · rw [hreg]
     calc (1 : ℝ) = (c / 2) ^ k * (2 / c) ^ k := (hinv k).symm
-      _ ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det * (2 / c) ^ k :=
-          mul_le_mul_of_nonneg_right hLow4 (by positivity)
-      _ ≤ (4 / 3 : ℝ) ^ (k * k) * mulSpec.det * (2 / c) ^ k :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_triangle_le_sq k) hDetAux4)
+      _ ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det * (2 / c) ^ k :=
+          mul_le_mul_of_nonneg_right hPowLe (by positivity)
+      _ ≤ (4 / 3 : ℝ) ^ (k * k) * gramMatrix.det * (2 / c) ^ k :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_triangle_le_sq k) hDetNonneg)
             (by positivity)
-      _ = (4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ k * mulSpec.det := by ring
+      _ = (4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ k * gramMatrix.det := by ring
   · rw [Submodule.span_le]
     rintro _ ⟨l, rfl⟩
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   · rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    rw [hInvSmul i]
+    rw [hPExpand i]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
-  · have hhNonneg2 : 0 ≤ canonicalHeight5 (W.baseChange ℚ) (Q l) := hμ₀.le.trans (hQ l)
-    have hStep17 : canonicalHeight5 (W.baseChange ℚ) (Q l) * (c / 2) ^ (k - 1) ≤
-        (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det :=
+  · have hHeightNonneg : 0 ≤ canonicalHeight5 (W.baseChange ℚ) (Q l) := hμ₀.le.trans (hQ l)
+    have hHeightMul : canonicalHeight5 (W.baseChange ℚ) (Q l) * (c / 2) ^ (k - 1) ≤
+        (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det :=
       (mul_pow_le_prod (fun m => canonicalHeight5 (W.baseChange ℚ) (Q m)) hμ₀.le hQ l).trans
-        hProd7
+        hProdHeight
     rw [hreg]
     calc canonicalHeight5 (W.baseChange ℚ) (Q l)
         = canonicalHeight5 (W.baseChange ℚ) (Q l) * (c / 2) ^ (k - 1) * (2 / c) ^ (k - 1) := by
           rw [mul_assoc, hinv, mul_one]
-      _ ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * mulSpec.det * (2 / c) ^ (k - 1) :=
-          mul_le_mul_of_nonneg_right hStep17 (by positivity)
-      _ ≤ (4 / 3 : ℝ) ^ (k * k) * mulSpec.det * (2 / c) ^ (k - 1) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_triangle_le_sq k) hDetAux4)
+      _ ≤ (4 / 3 : ℝ) ^ (k * (k - 1) / 2) * gramMatrix.det * (2 / c) ^ (k - 1) :=
+          mul_le_mul_of_nonneg_right hHeightMul (by positivity)
+      _ ≤ (4 / 3 : ℝ) ^ (k * k) * gramMatrix.det * (2 / c) ^ (k - 1) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (pow_triangle_le_sq k) hDetNonneg)
             (by positivity)
-      _ = (4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ (k - 1) * mulSpec.det := by ring
+      _ = (4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ (k - 1) * gramMatrix.det := by ring
 
-theorem rank_bound_assembly (hconv : FrickeCentralDerivativeBound) (hEvalBound8 : LFunctionStripGrowthBound) (hLogAux : ZeroFreeCentralDerivativeBound) :
+theorem rank_bound_assembly (hconv : FrickeCentralDerivativeBound) (hLStripGrowth : LFunctionStripGrowthBound) (hCentralDeriv : ZeroFreeCentralDerivativeBound) :
     ConditionalGeneratorHeightBound := by
-  intro ε K c t hε hEpsLt2 hK hParameterBounds3 hc hLattice5 hTorsion2 W L M f G r k B hCurveData hG hB P hP
+  intro ε K c t hε hEpsLt2 hK hNatIneq hc hLattice5 hAux W L M f G r k B hCurveData hG hB P hP
   obtain ⟨hΔ, hIntegralMin, -, hM, hf⟩ := hCurveData
   have hE := weierstrass_lfunction_formula W hΔ hIntegralMin
-  have hEstimateStep2 := iteratedDeriv_norm_le hconv hEvalBound8 hLogAux f _ G r B hM hf
+  have hEst := iteratedDeriv_norm_le hconv hLStripGrowth hCentralDeriv f _ G r B hM hf
     hE.2.1 (coeff_bound_of_curve W _ hE) hG hB
   obtain ⟨A₀, B₀, e, hdisc, -, -, -⟩ :=
     height_bound_via_scaled_short_model minimal_model_common_scale_bound canonicalHeight_properties.1 W hΔ hIntegralMin
-  have hT : rationalTorsionCard (W.baseChange ℚ) ≤ t := torsion_count_le _ e t (hTorsion2 A₀ B₀ hdisc)
-  have hOmegaPos := one_le_size_mul_real_period hε hEpsLt2 hK hParameterBounds3 W hΔ hIntegralMin
-  obtain ⟨hreg, Q, hSpan, hQ⟩ := exists_reduced_basis_of_regulator hc hLattice5 W hΔ hIntegralMin P hP
-  refine ⟨?_, Q, hSpan, hQ⟩
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans hEstimateStep2
+  have hT : rationalTorsionCard (W.baseChange ℚ) ≤ t := torsion_count_le _ e t (hAux A₀ B₀ hdisc)
+  have hScaled := one_le_size_mul_real_period hε hEpsLt2 hK hNatIneq W hΔ hIntegralMin
+  obtain ⟨hreg, Q, hQBasis, hQ⟩ := exists_reduced_basis_of_regulator hc hLattice5 W hΔ hIntegralMin P hP
+  refine ⟨?_, Q, hQBasis, hQ⟩
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans hEst
   have h2 : (rationalTorsionCard (W.baseChange ℚ) : ℝ) ^ 2 ≤ (t : ℝ) ^ 2 :=
     pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hT) 2
   have hx : 0 ≤ B * (t : ℝ) ^ 2 := by positivity
   calc ‖iteratedDeriv r G 1‖ * (rationalTorsionCard (W.baseChange ℚ) : ℝ) ^ 2 ≤ B * (t : ℝ) ^ 2 :=
-        mul_le_mul hEstimateStep2 h2 (by positivity) hB0
+        mul_le_mul hEst h2 (by positivity) hB0
     _ ≤ B * (t : ℝ) ^ 2 * ((3 * importedSizeRoot ε K (curveWeightedRadical W) *
           realPeriod (W.map (Int.castRingHom ℝ))) *
           ((4 / 3 : ℝ) ^ (k * k) * (2 / c) ^ k * heightPairingDet2 (W.baseChange ℚ) P)) :=
-        le_mul_of_one_le_right hx (one_le_mul_of_one_le_of_one_le hOmegaPos hreg)
+        le_mul_of_one_le_right hx (one_le_mul_of_one_le_of_one_le hScaled hreg)
     _ = _ := by ring
 
 end ArithmeticResults

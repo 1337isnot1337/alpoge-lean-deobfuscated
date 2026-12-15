@@ -100,7 +100,7 @@ theorem exists_bounded_matrix_square_identity : ∃ H : ℕ → ℕ, Computable 
   obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_even_odd_split_of_roots hl hχ
   have lt (i) : l i ≤ t :=
     (single_le_sum (fun j _ => (hl j).le) (mem_univ i)).trans (tr.ge.trans (by exact_mod_cast ht))
-  have rowSchedule (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
+  have hProdLe (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
     refine (prod_le_prod₀ (fun i _ => (add_pos p (hl i)).le) fun i _ => add_le_add q (lt i)).trans ?_
     rw [prod_const, card_univ]
     exact_mod_cast (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hκ)
@@ -114,7 +114,7 @@ theorem exists_bounded_matrix_square_identity : ∃ H : ℕ → ℕ, Computable 
     rw [map_mul, z, zero_mul, map_sub] at e
     rw [map_add] at f
     have := prod_pos fun j (_ : j ∈ univ) => add_pos (hl i) (hl j)
-    constructor <;> linarith [rowSchedule _ (hl i) ((lt i).trans (by linarith))]
+    constructor <;> linarith [hProdLe _ (hl i) ((lt i).trans (by linarith))]
   have B₀ : 0 < (2 * t + 1) ^ t := by positivity
   obtain ⟨m, hm⟩ := Nat.dvd_factorial D₀ (hD.trans (Nat.pow_le_pow_right B₀ (hκ.trans (Nat.le_add_right t 2))))
   let w (x : range n × range n) : ℕ := (if Even x.1.1 then c x.1 else 0) * if Even x.2.1 then 0 else c x.2
@@ -133,7 +133,7 @@ theorem exists_bounded_matrix_square_identity : ∃ H : ℕ → ℕ, Computable 
     all_goals simp
   refine ⟨_, q ∘ (Fintype.equivFin _).symm, le_trans ?_ (Nat.self_le_factorial _), ?_⟩
   · have s : ∑ k ∈ range n, c k ≤ (2 * t + 1) ^ t :=
-      Nat.cast_le (α := ℝ).1 (sc.trans_le (rowSchedule 1 one_pos (by linarith [t.cast_nonneg (α := ℝ)])))
+      Nat.cast_le (α := ℝ).1 (sc.trans_le (hProdLe 1 one_pos (by linarith [t.cast_nonneg (α := ℝ)])))
     rw [Fintype.card_sigma]
     refine (sum_le_sum (g := fun x : range n × range n => c x.1 * c x.2) fun x _ => ?_).trans ?_
     · rw [Fintype.card_fin]

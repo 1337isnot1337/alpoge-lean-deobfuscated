@@ -52,59 +52,59 @@ private theorem eight_mul_succ_le_third_iterate {G : ℕ → ℕ} (hG : Good G) 
   hG.val_prod_le_add (i := 2) (by have := hG.thousand_le_iterate g; omega) (by have := hG.add_le_iterate 2 g; omega)
 
 private theorem mul_growth_le_of_iterate_bounds {G H G' : ℕ → ℕ} (hG : Good G) (hH : Good H) (hGH : ∀ b, G^[99] b ≤ H b)
-    (hHLeGrowth : ∀ b, H^[99] b ≤ G' b) (g : ℕ) : 2 * (g + 1) * G (8 * (g + 1)) ≤ G' g := by
+    (hIterLe24 : ∀ b, H^[99] b ≤ G' b) (g : ℕ) : 2 * (g + 1) * G (8 * (g + 1)) ≤ G' g := by
   have h3 := eight_mul_succ_le_third_iterate hG g
   have h4 : G (8 * (g + 1)) ≤ G^[4] g := hG.growth_le_step h3
-  have hFour2 : 2 * (g + 1) ≤ G^[4] g := hG.up (i := 3) (by omega) (by norm_num)
-  have h5 := hG.val_prod_le_add hFour2 h4
+  have hDoubleSuccLeIterate : 2 * (g + 1) ≤ G^[4] g := hG.up (i := 3) (by omega) (by norm_num)
+  have h5 := hG.val_prod_le_add hDoubleSuccLeIterate h4
   calc 2 * (g + 1) * G (8 * (g + 1)) ≤ G^[99] g := hG.up h5 (by norm_num)
     _ ≤ H g := hGH g
     _ ≤ H^[99] g := hH.up (i := 1) le_rfl (by norm_num)
-    _ ≤ G' g := hHLeGrowth g
+    _ ≤ G' g := hIterLe24 g
 
 theorem row_transform_of_volume_induction : CoordinateRowTransformBoundReduction := by
-  intro mono expansion n G G₁ H G' hA values dichotomy step below X E Φ g J hs hEvent hΦ
+  intro mono expansion n G G₁ H G' hA values dichotomy step below X E Φ g J hs hData hΦ
   have hs : X.s ≤ n := hs
   have hG : Good G := hA.1.1
   have hH : Good H := hA.2.2.1
   have hGH : ∀ b, G^[99] b ≤ H b := fun b => (hA.1.2 b).trans (hA.2.1 b)
-  have hHLeGrowth : ∀ b, H^[99] b ≤ G' b := hA.2.2.2
-  obtain ⟨-, -, g', hg', hPolyBound, -⟩ := id hEvent
+  have hIterLe24 : ∀ b, H^[99] b ≤ G' b := hA.2.2.2
+  obtain ⟨-, -, g', hg', hAuxGrowth, -⟩ := id hData
   have hg₂ : g ≤ 8 * (g + 1) := by omega
-  have hStageBound : X.Admissible4 (8 * (g + 1)) (G (8 * (g + 1))) J :=
+  have hValueBound : X.Admissible4 (8 * (g + 1)) (G (8 * (g + 1))) J :=
     locally_realizable_of_iterate_bound X mono values hG hg₂ (eight_mul_succ_le_third_iterate hG g)
       (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans
-        ((hGH b).trans ((hH.up (i := 1) le_rfl (by norm_num)).trans (hHLeGrowth b)))) hEvent
+        ((hGH b).trans ((hH.up (i := 1) le_rfl (by norm_num)).trans (hIterLe24 b)))) hData
   have hΦ₂ := represents_with_opposite_mono4 X hΦ hg₂
   have hD := coordinate_derivations_involutive2 expansion X (g := 8 * (g + 1)) (by omega)
-  have hTotalBound2 : (2 * (g + 1) * G (8 * (g + 1)) : ℝ) ≤ J := by
+  have hProductLeJ : (2 * (g + 1) * G (8 * (g + 1)) : ℝ) ≤ J := by
     have h1 : 2 * (g + 1) * G (8 * (g + 1)) ≤ 2 * (g' + 1) * G (8 * (g' + 1)) :=
       Nat.mul_le_mul (by omega) (hG.1 (by omega))
-    have h2 := (h1.trans (mul_growth_le_of_iterate_bounds hG hH hGH hHLeGrowth g'))
-    exact (by exact_mod_cast h2 : ((2 * (g + 1) * G (8 * (g + 1)) : ℕ) : ℝ) ≤ G' g').trans hPolyBound.1 |>.trans_eq'
+    have h2 := (h1.trans (mul_growth_le_of_iterate_bounds hG hH hGH hIterLe24 g'))
+    exact (by exact_mod_cast h2 : ((2 * (g + 1) * G (8 * (g + 1)) : ℕ) : ℝ) ≤ G' g').trans hAuxGrowth.1 |>.trans_eq'
       (by push_cast; ring)
-  have hGSq : (2 : ℝ) ≤ G (8 * (g + 1)) := by exact_mod_cast (hG.add_two_le_growth _).trans' (by omega)
-  have hIndexJ : 0 < J := by nlinarith
-  have hMass := mass_nonneg3 E
+  have hTwoLeG : (2 : ℝ) ≤ G (8 * (g + 1)) := by exact_mod_cast (hG.add_two_le_growth _).trans' (by omega)
+  have hJPos : 0 < J := by nlinarith
+  have hTotalNonneg := mass_nonneg3 E
   have hg0 : (0 : ℝ) < g + 1 := by positivity
-  rcases dichotomy X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hStageBound hΦ₂ hD.1 with hScaledEq2 | hbasis
+  rcases dichotomy X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hValueBound hΦ₂ hD.1 with hScaledEq2 | hbasis
   · exfalso
-    have hAdmissibleMono : X.StronglyAdmissible H (8 * (g + 1)) J :=
+    have hExpandedBound : X.StronglyAdmissible H (8 * (g + 1)) J :=
       mono H G' X g (8 * (g + 1)) 3 J hH hg₂ (eight_mul_succ_le_third_iterate hH g)
-        (fun b _ => (hH.iterate_growth_le_tower (by norm_num) le_rfl).trans (hHLeGrowth b)) hEvent
-    obtain ⟨X', Φ', r', g₁, v', hr', hg₁, hSquareLt, hPhiAux, hv', hex⟩ :=
-      step X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hAdmissibleMono hΦ₂ hD
+        (fun b _ => (hH.iterate_growth_le_tower (by norm_num) le_rfl).trans (hIterLe24 b)) hData
+    obtain ⟨X', Φ', r', g₁, v', hr', hg₁, hStepBound, hStepAux, hv', hex⟩ :=
+      step X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hExpandedBound hΦ₂ hD
         (by have : 0 ≤ J / (2 * (g + 1)) := by positivity
-            nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 8 * (g + 1)) hIndexJ.le]) hScaledEq2
-    have h1 := below X' E Φ' r' g₁ v' J (by omega) hSquareLt hPhiAux hv'
+            nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 8 * (g + 1)) hJPos.le]) hScaledEq2
+    have h1 := below X' E Φ' r' g₁ v' J (by omega) hStepBound hStepAux hv'
     have h0 : X.symmetricTowerExcess E Φ X.D = 0 := sub_self _
     have hs1 : (1 : ℝ) ≤ X.s := by exact_mod_cast Nat.one_le_of_lt hr'
     have hΛ : 0 ≤ mass2 E + J / (2 * (g + 1)) := by positivity
     rw [h0, min_eq_left (by nlinarith)] at hex
-    have hgOneBound : (8 * (g + 1) : ℝ) ≤ g₁ := by exact_mod_cast hg₁
-    have ha : J / (g₁ + 1) ≤ J / (8 * (g + 1)) := div_le_div_of_nonneg_left hIndexJ.le (by positivity) (by linarith)
+    have hExpandedLeGReal : (8 * (g + 1) : ℝ) ≤ g₁ := by exact_mod_cast hg₁
+    have ha : J / (g₁ + 1) ≤ J / (8 * (g + 1)) := div_le_div_of_nonneg_left hJPos.le (by positivity) (by linarith)
     have hb : J / ((8 * (g + 1) : ℕ) + 1) ≤ J / (8 * (g + 1)) :=
-      div_le_div_of_nonneg_left hIndexJ.le (by positivity) (by push_cast; linarith)
+      div_le_div_of_nonneg_left hJPos.le (by positivity) (by push_cast; linarith)
     have hc : J / (2 * (g + 1)) = 4 * (J / (8 * (g + 1))) := by field_simp; ring
     have hd : 0 < J / (8 * (g + 1)) := by positivity
     linarith

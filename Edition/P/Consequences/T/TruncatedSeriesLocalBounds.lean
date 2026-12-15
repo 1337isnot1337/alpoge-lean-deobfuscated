@@ -173,7 +173,7 @@ private theorem coeff_mem_of_mem_truncated {f : PowerSeries R} {α : M → ℤ} 
   S.mono _ _ _ _ _ le_rfl (Nat.sub_le _ _) (h.1 m hm)
 
 include hS in
-private theorem series_mem_truncated {a : R} {l : ℕ} (h : a ∈ S.V 0 0 l) (hNLe : N ≤ L) :
+private theorem series_mem_truncated {a : R} {l : ℕ} (h : a ∈ S.V 0 0 l) (hNLeL : N ≤ L) :
     expSeries2 a ∈ (powerSeriesFiltration hS S s N K hK hN).V 0 0 (N * (l + 1) + 1) := by
   refine mem_truncated_of_coeffs hS S hK hN fun m hm => ?_
   rw [expSeries2, PowerSeries.coeff_mk, Algebra.smul_def]
@@ -191,7 +191,7 @@ private theorem det_perturbed_identity_mem (hS : SumIntDetClosure) {B M ι : Typ
     (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j).det ∈
       T.V 0 (Fintype.card ι * (r + 6))
         (Fintype.card ι * (l₁ + l₂ + n + Fintype.card M + 1 + Fintype.card ι)) := by
-  have hEntryBound : ∀ a b, (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j) a b ∈
+  have hEntryMem : ∀ a b, (θ • (1 : Matrix ι ι B) + ∑ l, ∑ j ∈ range n, δ l j • W l j) a b ∈
       T.V 0 (r + 6) (l₁ + l₂ + n + Fintype.card M + 1) := by
     intro a b
     simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
@@ -212,7 +212,7 @@ private theorem det_perturbed_identity_mem (hS : SumIntDetClosure) {B M ι : Typ
       exact mem_V_of_le T (T.mul_mem _ _ _ _ _ _ _ _ (hδ l j hj') (hW l j hj' a b))
         (by simp) (by linarith) le_rfl
     exact T.add_mem _ _ _ _ _ h₁ h₂
-  have h := (hS B M L T).2.2 ι _ 0 0 (fun _ => r + 6) 0 _ (fun a b => by simpa using hEntryBound a b)
+  have h := (hS B M L T).2.2 ι _ 0 0 (fun _ => r + 6) 0 _ (fun a b => by simpa using hEntryMem a b)
   exact mem_V_of_le T h (by simp) (le_of_eq (by simp; ring)) le_rfl
 
 private theorem finsupp_weight_sum_eq {M : Type} [DecidableEq M] (β : M →₀ ℕ) :
@@ -236,8 +236,8 @@ private theorem degree_param_le_of_growth {G : ℕ → ℕ} (hG : Good G) (a m k
   set u := a + m + k with hu
   set x := G u with hxu
   have hx : (u + 2) ^ 2 ≤ x := (pow_le_self_pow u 2 (by omega)).trans (hG.2 u)
-  have hxBound : 4 ≤ x := le_trans (by nlinarith) hx
-  have hCoeff2 : (x + 2) ^ 6 ≤ D := ((pow_le_self_pow x 6 (by omega)).trans (hG.2 x)).trans hD
+  have hFourLe15 : 4 ≤ x := le_trans (by nlinarith) hx
+  have hPowLeD : (x + 2) ^ 6 ≤ D := ((pow_le_self_pow x 6 (by omega)).trans (hG.2 x)).trans hD
   have h1 : 4 * (k + 1) * (2 + (m + 1) * (36 * a * (8 * (k + 1)) + 6)) ≤
       4 * (u + 1) * (2 + (u + 1) * (36 * u * (8 * (u + 1)) + 6)) := by
     have : a ≤ u := by omega
@@ -254,14 +254,14 @@ private theorem degree_param_le_of_growth {G : ℕ → ℕ} (hG : Good G) (a m k
       _ ≤ (x + 2) ^ 4 * (x + 2) ^ 2 :=
         Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) 4) (Nat.pow_le_pow_left (by omega) 2)
       _ = (x + 2) ^ 6 := by ring
-  exact h1.trans (h2.trans (h3.trans (h4.trans hCoeff2)))
+  exact h1.trans (h2.trans (h3.trans (h4.trans hPowLeD)))
 
 private theorem le_D_of_growth {G : ℕ → ℕ} (hG : Good G) (u D : ℕ) (hD : G (G u) ≤ D) : 216 ≤ D := by
   have hx : (u + 2) ^ 2 ≤ G u := (pow_le_self_pow u 2 (by omega)).trans (hG.2 u)
-  have hxBound : 4 ≤ G u := le_trans (by simpa using Nat.pow_le_pow_left (show 2 ≤ u + 2 by omega) 2) hx
+  have hFourLe15 : 4 ≤ G u := le_trans (by simpa using Nat.pow_le_pow_left (show 2 ≤ u + 2 by omega) 2) hx
   have h3 : (G u + 2) ^ 3 ≤ D := ((pow_le_self_pow (G u) 3 (by omega)).trans (hG.2 (G u))).trans hD
-  have h6 : 6 ^ 3 ≤ (G u + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
-  norm_num at h6
+  have hPowLe75 : 6 ^ 3 ≤ (G u + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+  norm_num at hPowLe75
   omega
 
 private theorem growth_iterate_bounds2 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) (hb : 216 ≤ b) :
@@ -301,7 +301,7 @@ private theorem arithmetic_level_bounds (c M m D y : ℕ) (h : 64 * (c + M + m +
   have h3 : 2 * D ≤ y := by omega
   have h4 : M + 1 ≤ y := by omega
   have h5 : c ≤ y ^ 2 := le_trans (by omega) (Nat.le_self_pow (by norm_num) y)
-  have h6 : 2 * (2 * D) ≤ 2 * y := by omega
+  have hPowLe75 : 2 * (2 * D) ≤ 2 * y := by omega
   have h7 : 17 ≤ y := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · calc (m + 1) * (y + 1 + y + 2 * D + M + 1 + (m + 1)) ≤ y * (6 * y) := Nat.mul_le_mul h1 h2
@@ -314,9 +314,9 @@ private theorem arithmetic_level_bounds (c M m D y : ℕ) (h : 64 * (c + M + m +
       nlinarith
     nlinarith
   · calc 2 * (2 * D) * (c + 6 * y ^ 2 + y ^ 2) ≤ (2 * y) * (8 * y ^ 2) :=
-          Nat.mul_le_mul h6 (by omega)
+          Nat.mul_le_mul hPowLe75 (by omega)
       _ = 16 * y ^ 3 := by ring
-  · calc 2 * (2 * D) * (y ^ 2 + 6 * y ^ 2) ≤ (2 * y) * (8 * y ^ 2) := Nat.mul_le_mul h6 (by omega)
+  · calc 2 * (2 * D) * (y ^ 2 + 6 * y ^ 2) ≤ (2 * y) * (8 * y ^ 2) := Nat.mul_le_mul hPowLe75 (by omega)
       _ = 16 * y ^ 3 := by ring
   · calc 2 * D * (16 * y ^ 3 + 2 * D) ≤ y * (16 * y ^ 3 + y) := Nat.mul_le_mul h3 (by omega)
       _ = 16 * y ^ 4 + y ^ 2 := by ring
@@ -329,26 +329,26 @@ end Bounds
 open RestrictedHankelGrowthReduction in
 theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
   classical
-  intro G hG exists_theta_delta hHankelBound hSumSpec3 hConsequence3 hComp9 hGSize hDerivLemma k K _ _ _ _ 𝓑 M _ _ P Y 𝒪 e Φ Φ₀ c k' D L
+  intro G hG hThetaDelta hHankelBound hSumSpec hConsequence hComp hGSize hDerivLemma k K _ _ _ _ 𝓑 M _ _ P Y 𝒪 e Φ Φ₀ c k' D L
     S hD hL hA hW hinv hφ hφ' β
   have hD' : G (G (Fintype.card M + 𝓑.m + k')) ≤ D := hD
-  have hLogBound5 := degree_param_le_of_growth hG (Fintype.card M) 𝓑.m k' D hD'
+  have hSizeBound := degree_param_le_of_growth hG (Fintype.card M) 𝓑.m k' D hD'
   have hDegBound18 := le_D_of_growth hG _ D hD'
-  obtain ⟨hy1, hyb, hyg, hyBound7⟩ := growth_iterate_bounds2 hG (c + Fintype.card M + 𝓑.m + D) (by omega)
-  have hGCube : G^[3] (c + Fintype.card M + 𝓑.m + D) = G (G (G (c + Fintype.card M + 𝓑.m + D))) := rfl
-  rw [hGCube]
+  obtain ⟨hy1, hyb, hyg, hyBound⟩ := growth_iterate_bounds2 hG (c + Fintype.card M + 𝓑.m + D) (by omega)
+  have hIterThree : G^[3] (c + Fintype.card M + 𝓑.m + D) = G (G (G (c + Fintype.card M + 𝓑.m + D))) := rfl
+  rw [hIterThree]
   obtain ⟨y, hy⟩ : ∃ y, y = G (G (c + Fintype.card M + 𝓑.m + D)) := ⟨_, rfl⟩
-  rw [← hy] at hy1 hyb hyg hyBound7 ⊢
+  rw [← hy] at hy1 hyb hyg hyBound ⊢
   have hgy : G (c + Fintype.card M + 64 * D) ≤ y :=
     (hG.1 (by omega : c + Fintype.card M + 64 * D ≤ 64 * (c + Fintype.card M + 𝓑.m + D))).trans hyg
   obtain ⟨s, hs⟩ : ∃ s : ℕ, s = 8 * (k' + 1) := ⟨_, rfl⟩
   set p : M ↪ M := Function.Embedding.refl M with hp
-  obtain ⟨κ, γ, χ, hExistsE, hB⟩ := hComp9 k K 𝓑 M M P Y 𝒪 p
-  obtain ⟨⟨permutedZeroSet, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 M P
+  obtain ⟨κ, γ, χ, hGamma, hB⟩ := hComp k K 𝓑 M M P Y 𝒪 p
+  obtain ⟨⟨hDerivMem, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 M P
   have hmul : ∀ x₁ x₂ : P.L,
       restrictedTaylorSeries P p (x₁ * x₂) = restrictedTaylorSeries P p x₁ * restrictedTaylorSeries P p x₂ := by
     have hMapEq : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
-        ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (permutedZeroSet x) := by
+        ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (hDerivMem x) := by
       intro x
       ext m
       simp [restrictedTaylorSeries, segmentPoint, PowerSeries.coeff_map, hT]
@@ -359,11 +359,11 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
     rw [Nat.cast_zero, zero_sub, neg_ne_zero, map_ne_zero]
     exact ht
   have hκ : IsUnit κ := PowerSeries.isUnit_iff_constantCoeff.2 (by rw [hB.const]; exact isUnit_one)
-  have hGammaProp : ∀ l j, PowerSeries.constantCoeff (γ l j) = 0 := fun l j => by
+  have hConstCoeffZero : ∀ l j, PowerSeries.constantCoeff (γ l j) = 0 := fun l j => by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-    exact PowerSeries.X_pow_dvd_iff.1 (hExistsE.1 l j) 0 (by omega)
-  obtain ⟨S', hC, hX, -, hCoeffBound⟩ := hConsequence3 P.L M L S 0 M fun i => Pi.single i 1
-  obtain ⟨θ, δ, hθ₀, hθ, hδ⟩ := exists_theta_delta (MvPolynomial M P.L) M (c + Fintype.card M + 64 * D) (2 * D)
+    exact PowerSeries.X_pow_dvd_iff.1 (hGamma.1 l j) 0 (by omega)
+  obtain ⟨S', hC, hX, -, hConseq⟩ := hConsequence P.L M L S 0 M fun i => Pi.single i 1
+  obtain ⟨θ, δ, hθ₀, hθ, hδ⟩ := hThetaDelta (MvPolynomial M P.L) M (c + Fintype.card M + 64 * D) (2 * D)
     (restrictLevel S' (2 * (2 * D)) (by omega)) MvPolynomial.X
     (fun l n i j => MvPolynomial.C (𝒪.coeff (.inr i) j (Y.regularKernelPart l n i))) κ γ χ s (by omega)
     (by omega) hB (fun i => by rw [Pi.single_neg]; exact hX i)
@@ -373,70 +373,70 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
     intro l j hj
     obtain ⟨q, hq⟩ := (hδ l j hj).2
     have h := congrArg PowerSeries.constantCoeff hq
-    rw [map_sub, map_mul, map_mul, hθ₀, hGammaProp, hB.const, map_mul, map_pow,
+    rw [map_sub, map_mul, map_mul, hθ₀, hConstCoeffZero, hB.const, map_mul, map_pow,
       PowerSeries.constantCoeff_X, zero_pow (by omega), zero_mul] at h
     linear_combination -h
   have hK1 : 1 ≤ 2 * D := by omega
   have hN2 : 2 * D ≤ 2 ^ (2 * D) := (Nat.lt_two_pow_self (n := _)).le
-  set T := powerSeriesFiltration hSumSpec3 S' s (2 * D) (2 * D) hK1 hN2 with hTDef
-  have hThetaMem17 : θ ∈ T.V 0 (36 * Fintype.card M * s) (y + 1) :=
-    mem_truncated_of_coeffs hSumSpec3 S' hK1 hN2 fun m hm => S'.mono _ _ _ _ _ le_rfl hgy (hθ m hm)
-  have hLeOneDivT : ∀ l, ∀ j < 2 * D,
+  set T := powerSeriesFiltration hSumSpec S' s (2 * D) (2 * D) hK1 hN2 with hTDef
+  have hThetaMem : θ ∈ T.V 0 (36 * Fintype.card M * s) (y + 1) :=
+    mem_truncated_of_coeffs hSumSpec S' hK1 hN2 fun m hm => S'.mono _ _ _ _ _ le_rfl hgy (hθ m hm)
+  have hDeltaMem : ∀ l, ∀ j < 2 * D,
       δ l j ∈ T.V (-(Pi.single l ((j : ℤ) + 1))) (36 * Fintype.card M * s) (y + 1) :=
-    fun l j hj => mem_truncated_of_coeffs hSumSpec3 S' hK1 hN2 fun m hm =>
+    fun l j hj => mem_truncated_of_coeffs hSumSpec S' hK1 hN2 fun m hm =>
       mem_V_of_le S' ((hδ l j hj).1 m hm) (Pi.single_neg _ _) le_rfl hgy
-  have hWSpec : ∀ l, ∀ j < 2 * D, ∀ a b,
+  have hMatrixMem : ∀ l, ∀ j < 2 * D, ∀ a b,
       ((Φ.matrixValue (Y.normalizedKernelTaylorCoeff l j)).map fun x => PowerSeries.C (MvPolynomial.C x)) a b ∈
         T.V (Pi.single l ((j : ℤ) + 1)) 6 y ∧
       ((Φ₀.matrixValue (Y.normalizedKernelTaylorCoeff l j)).map fun x => PowerSeries.C (MvPolynomial.C x)) a b ∈
         T.V (Pi.single l ((j : ℤ) + 1)) 6 y := by
     intro l j hj a b
     rw [Matrix.map_apply, Matrix.map_apply]
-    exact ⟨C_mem_truncated hSumSpec3 S' hK1 hN2
+    exact ⟨C_mem_truncated hSumSpec S' hK1 hN2
         (hC _ _ _ _ (S.mono _ _ _ _ _ le_rfl (by omega) (hW l j a b (by omega)).1)),
-      C_mem_truncated hSumSpec3 S' hK1 hN2
+      C_mem_truncated hSumSpec S' hK1 hN2
         (hC _ _ _ _ (S.mono _ _ _ _ _ le_rfl (by omega) (hW l j a b (by omega)).2))⟩
-  obtain ⟨hc₁, hc₂, hc₃, hc₄, hBadCard4⟩ := arithmetic_level_bounds c (Fintype.card M) 𝓑.m D y (by omega)
+  obtain ⟨hc₁, hc₂, hc₃, hc₄, hcBound⟩ := arithmetic_level_bounds c (Fintype.card M) 𝓑.m D y (by omega)
   have hcd : Fintype.card (Fin (𝓑.m + 1)) *
       (y + 1 + y + 2 * D + Fintype.card M + 1 + Fintype.card (Fin (𝓑.m + 1))) ≤ 6 * y ^ 2 := by
     simpa only [Fintype.card_fin] using hc₁
-  have hFinrankPos := mem_V_of_le T (det_perturbed_identity_mem hSumSpec3 T θ δ
+  have hMemV := mem_V_of_le T (det_perturbed_identity_mem hSumSpec T θ δ
     (fun l j => (Φ.matrixValue (Y.normalizedKernelTaylorCoeff l j)).map fun x => PowerSeries.C (MvPolynomial.C x)) (2 * D)
-    (36 * Fintype.card M * s) (y + 1) y (fun l j => Pi.single l ((j : ℤ) + 1)) hThetaMem17 hLeOneDivT
-    fun l j hj a b => (hWSpec l j hj a b).1) rfl
+    (36 * Fintype.card M * s) (y + 1) y (fun l j => Pi.single l ((j : ℤ) + 1)) hThetaMem hDeltaMem
+    fun l j hj a b => (hMatrixMem l j hj a b).1) rfl
     (le_of_eq (by simp) : ((Fintype.card (Fin (𝓑.m + 1)) : ℕ) : ℝ) * (36 * Fintype.card M * s + 6) ≤
       ((𝓑.m : ℝ) + 1) * (36 * Fintype.card M * s + 6)) hcd
-  have hdNonneg := mem_V_of_le T (det_perturbed_identity_mem hSumSpec3 T θ δ
+  have hMemVZero := mem_V_of_le T (det_perturbed_identity_mem hSumSpec T θ δ
     (fun l j => (Φ₀.matrixValue (Y.normalizedKernelTaylorCoeff l j)).map fun x => PowerSeries.C (MvPolynomial.C x)) (2 * D)
-    (36 * Fintype.card M * s) (y + 1) y (fun l j => Pi.single l ((j : ℤ) + 1)) hThetaMem17 hLeOneDivT
-    fun l j hj a b => (hWSpec l j hj a b).2) rfl
+    (36 * Fintype.card M * s) (y + 1) y (fun l j => Pi.single l ((j : ℤ) + 1)) hThetaMem hDeltaMem
+    fun l j hj a b => (hMatrixMem l j hj a b).2) rfl
     (le_of_eq (by simp) : ((Fintype.card (Fin (𝓑.m + 1)) : ℕ) : ℝ) * (36 * Fintype.card M * s + 6) ≤
       ((𝓑.m : ℝ) + 1) * (36 * Fintype.card M * s + 6)) hcd
-  have hExp : ∀ e' : ℕ, (∀ i, ((e' : P.L) - P.x (.inr i) 𝓑.t)⁻¹ ∈ S.V (Pi.single i 1) 0 0) →
+  have hInvMem : ∀ e' : ℕ, (∀ i, ((e' : P.L) - P.x (.inr i) 𝓑.t)⁻¹ ∈ S.V (Pi.single i 1) 0 0) →
       expSeries2 (∑ i, MvPolynomial.C ((e' : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹ * MvPolynomial.X i) ∈
         T.V 0 0 (y ^ 2) := by
-    intro e' heBound2
+    intro e' hInvsMem
     have ha : (∑ i, MvPolynomial.C ((e' : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹ * MvPolynomial.X i) ∈
         S'.V 0 0 (0 + Fintype.card M) := by
-      refine (hSumSpec3 _ _ _ S').1 M univ _ 0 0 0 (Fintype.card M)
+      refine (hSumSpec _ _ _ S').1 M univ _ 0 0 0 (Fintype.card M)
         (by rw [Finset.card_univ]; exact (Nat.lt_two_pow_self (n := _)).le) fun i _ => ?_
-      exact mem_V_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (hC _ _ _ _ (heBound2 i)) (hX i)) (by simp)
+      exact mem_V_of_le S' (S'.mul_mem _ _ _ _ _ _ _ _ (hC _ _ _ _ (hInvsMem i)) (hX i)) (by simp)
         (by simp) (by simp)
-    exact T.mono _ _ _ _ _ le_rfl hc₂ (series_mem_truncated hSumSpec3 S' hK1 hN2 ha (by omega))
-  have hExpLe17 := hExp e fun i => by
+    exact T.mono _ _ _ _ _ le_rfl hc₂ (series_mem_truncated hSumSpec S' hK1 hN2 ha (by omega))
+  have hAtE := hInvMem e fun i => by
     rw [← neg_sub, inv_neg]
     exact S.neg_mem _ _ _ _ (hinv i).1
-  have hExpNonneg4 := hExp 0 fun i => by
+  have hAtZero := hInvMem 0 fun i => by
     rw [Nat.cast_zero, zero_sub, inv_neg]
     exact S.neg_mem _ _ _ _ (hinv i).2
-  have hEvalCompat4 : PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P e / shiftedParameterProduct P 0)) ∈ T.V 0 2 c :=
-    C_mem_truncated hSumSpec3 S' hK1 hN2 (hC _ _ _ _ hφ)
-  have hPLe := T.mul_mem _ _ _ _ _ _ _ _ (T.mul_mem _ _ _ _ _ _ _ _ hEvalCompat4 hFinrankPos) hExpNonneg4
-  have hLogQ := T.mul_mem _ _ _ _ _ _ _ _ hExpLe17 hdNonneg
-  have hNSpec2 : IsUnit (PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P 0)) :
+  have hRatioMem : PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P e / shiftedParameterProduct P 0)) ∈ T.V 0 2 c :=
+    C_mem_truncated hSumSpec S' hK1 hN2 (hC _ _ _ _ hφ)
+  have hProdMem := T.mul_mem _ _ _ _ _ _ _ _ (T.mul_mem _ _ _ _ _ _ _ _ hRatioMem hMemV) hAtZero
+  have hMulMem := T.mul_mem _ _ _ _ _ _ _ _ hAtE hMemVZero
+  have hUnit : IsUnit (PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P 0)) :
       PowerSeries (MvPolynomial M P.L)) := ((isUnit_iff_ne_zero.2 hN₀).map _).map _
-  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hNSpec2 (hGSize k K 𝓑 M M P Y e Φ p κ γ hExistsE (2 * D))
-    (hGSize k K 𝓑 M M P Y 0 Φ₀ p κ γ hExistsE (2 * D))
+  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hUnit (hGSize k K 𝓑 M M P Y e Φ p κ γ hGamma (2 * D))
+    (hGSize k K 𝓑 M M P Y 0 Φ₀ p κ γ hGamma (2 * D))
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (by rw [← hmul, div_mul_cancel₀ _ hN₀])
@@ -447,9 +447,9 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
     gcongr
   have H := hHankelBound (MvPolynomial M P.L) M L S' D (16 * y ^ 3) (2 + cd + 2 * D / s) _ _ _
     (by rw [map_mul, constantCoeff_exp_series, constant_coeff_det_eq_one _ _ _ _ hθ₀ hδ₀, one_mul]) key
-    (fun m hm => ⟨mem_V_of_le S' (coeff_mem_of_mem_truncated hSumSpec3 S' hK1 hN2 hPLe hm) (by simp)
+    (fun m hm => ⟨mem_V_of_le S' (coeff_mem_of_mem_truncated hSumSpec S' hK1 hN2 hProdMem hm) (by simp)
       (by have := hρ m hm; simp only [add_zero]; linarith) hc₃,
-      mem_V_of_le S' (coeff_mem_of_mem_truncated hSumSpec3 S' hK1 hN2 hLogQ hm) (by simp)
+      mem_V_of_le S' (coeff_mem_of_mem_truncated hSumSpec S' hK1 hN2 hMulMem hm) (by simp)
       (by have := hρ m hm; simp only [zero_add]; linarith) hc₄⟩)
   have hH : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr i)) (taylorHankelDet P e D) =
       shiftedHankelDet (fun m => PowerSeries.coeff m (restrictedTaylorSeries P p (shiftedParameterProduct P e / shiftedParameterProduct P 0))) D := by
@@ -458,8 +458,8 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
     ext i j
     simp [restrictedTaylorSeries, segmentPoint, hp]
   rw [hH]
-  refine mem_V_of_le S (hCoeffBound _ _ _ _ H β) (finsupp_weight_sum_eq β) ?_ ?_
-  · exact real_degree_bound 𝓑.m (Fintype.card M) k' D s hs hLogBound5
-  · exact hBadCard4.trans (hy ▸ hyBound7)
+  refine mem_V_of_le S (hConseq _ _ _ _ H β) (finsupp_weight_sum_eq β) ?_ ?_
+  · exact real_degree_bound 𝓑.m (Fintype.card M) k' D s hs hSizeBound
+  · exact hcBound.trans (hy ▸ hyBound)
 
 end ArithmeticResults.Curves2

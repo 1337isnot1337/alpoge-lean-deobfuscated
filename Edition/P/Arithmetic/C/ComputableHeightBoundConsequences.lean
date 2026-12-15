@@ -24,15 +24,15 @@ open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 StatementDat
 
 theorem computable_height_and_count_of_weak_bound (alg_of_size_finite_card_le2 : HeightTransfer2.AlgebraicSizeCountReduction) (transfer : HeightTransfer2.AbsoluteValueTransferReduction)
     (sections : Lang2.CoordinateHeightReduction2) (computable_amplify_growth : GrowthAmplificationComputable)
-    (main_results_of_ingredients : WeakExplicitBoundStatement) : ComputableHeightAndCountBounds :=
+    (hExplicitBound : WeakExplicitBoundStatement) : ComputableHeightAndCountBounds :=
   (exists_pow_eval_lower_bound alg_of_size_finite_card_le2 transfer sections computable_amplify_growth regular_gaussian_rank_bound bounded_charts_of_height_transfer lifted_pair_height_bounds lifted_lang_vojta_bounds2
-    bombieri_lang_of_lang_vojta lifted_normalized_point_count nonexceptional_count_of_height_bounds).1 main_results_of_ingredients
+    bombieri_lang_of_lang_vojta lifted_normalized_point_count nonexceptional_count_of_height_bounds).1 hExplicitBound
 
 theorem prime_selection_of_inputs (alg_of_size_finite_card_le2 : HeightTransfer2.AlgebraicSizeCountReduction) (transfer : HeightTransfer2.AbsoluteValueTransferReduction)
     (sections : Lang2.CoordinateHeightReduction2) (computable_amplify_growth : GrowthAmplificationComputable)
-    (main_results_of_ingredients : StrongExplicitBoundStatement) : AbcCriteria :=
+    (hExplicitBound : StrongExplicitBoundStatement) : AbcCriteria :=
   (exists_pow_eval_lower_bound alg_of_size_finite_card_le2 transfer sections computable_amplify_growth regular_gaussian_rank_bound bounded_charts_of_height_transfer lifted_pair_height_bounds lifted_lang_vojta_bounds2
-    bombieri_lang_of_lang_vojta lifted_normalized_point_count nonexceptional_count_of_height_bounds).2 main_results_of_ingredients
+    bombieri_lang_of_lang_vojta lifted_normalized_point_count nonexceptional_count_of_height_bounds).2 hExplicitBound
 
 theorem uniform_and_log_form_bounds (h : ComputableHeightAndCountBounds) : UniformModelPairHeightConjecture ∧ LogFormHeightCountingBound :=
   ⟨(height_bound_specialization log_form_bounded_presentation weakAckermannJump).1 h.2.1, (height_bound_specialization log_form_bounded_presentation weakAckermannJump).2.2 h.2.2.1⟩

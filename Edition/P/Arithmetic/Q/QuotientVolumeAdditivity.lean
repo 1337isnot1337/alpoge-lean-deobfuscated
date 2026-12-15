@@ -70,7 +70,7 @@ theorem quotientNorm_sum_eq_sInf (ν : V → ℝ≥0) {f : V →ₗ[Ω] V'} {W :
     (hk : Submodule.span Ω (Set.range k) = W ⊓ LinearMap.ker f) (hc : ∀ j, c j ∈ W) (a : Fin m → Ω) :
     quotientNorm2 ν f W (∑ j, a j • f (c j)) =
       sInf (Set.range fun x : Fin n → Ω => ν (∑ i, Fin.append x a i • Fin.append k c i)) := by
-  have hInW : ∀ i, k i ∈ W := fun i => (Submodule.mem_inf.mp (mem_of_span_eq2 hk i)).1
+  have hkW : ∀ i, k i ∈ W := fun i => (Submodule.mem_inf.mp (mem_of_span_eq2 hk i)).1
   have hKerZero3 : ∀ i, f (k i) = 0 := fun i => LinearMap.mem_ker.mp (Submodule.mem_inf.mp (mem_of_span_eq2 hk i)).2
   unfold quotientNorm2
   congr 1
@@ -82,7 +82,7 @@ theorem quotientNorm_sum_eq_sInf (ν : V → ℝ≥0) {f : V →ₗ[Ω] V'} {W :
   · rintro ⟨x, rfl⟩
     refine ⟨_, ?_, ?_, rfl⟩
     · rw [sum_smul_append]
-      exact W.add_mem (W.sum_mem fun i _ => W.smul_mem _ (hInW i)) (W.sum_mem fun j _ => W.smul_mem _ (hc j))
+      exact W.add_mem (W.sum_mem fun i _ => W.smul_mem _ (hkW i)) (W.sum_mem fun j _ => W.smul_mem _ (hc j))
     · simp [sum_smul_append, map_add, map_sum, map_smul, hKerZero3]
 
 theorem orthonormal_quotient_of_append {b : Valuation Ω ℝ≥0} {ν : V → ℝ≥0} {f : V →ₗ[Ω] V'} {W : Submodule Ω V}
@@ -106,11 +106,11 @@ theorem exists_ker_basis_and_image_basis_lifts (f : V →ₗ[Ω] V') (W : Submod
         LinearIndependent Ω (fun j => f (c j)) ∧ Submodule.span Ω (Set.range fun j => f (c j)) = W.map f := by
   have : FiniteDimensional Ω (W ⊓ LinearMap.ker f : Submodule Ω V) :=
     Submodule.finiteDimensional_of_le inf_le_left
-  obtain ⟨hkBound5, hkBound6⟩ := linearIndependent_and_span_base (W ⊓ LinearMap.ker f)
+  obtain ⟨hLinIndep, hSpan⟩ := linearIndependent_and_span_base (W ⊓ LinearMap.ker f)
   obtain ⟨hy1, hy2⟩ := linearIndependent_and_span_base (W.map f)
   choose c hCoeff4 hcf using fun j => Submodule.mem_map.mp (basis_vector_mem (W.map f) j)
   have he : (fun j => f (c j)) = base_proof (W.map f) := funext hcf
-  exact ⟨_, _, base_proof (W ⊓ LinearMap.ker f), c, hkBound6, hkBound5, hCoeff4, he ▸ hy1, he ▸ hy2⟩
+  exact ⟨_, _, base_proof (W ⊓ LinearMap.ker f), c, hSpan, hLinIndep, hCoeff4, he ▸ hy1, he ▸ hy2⟩
 
 theorem linearIndependent_append_of_kernel {f : V →ₗ[Ω] V'} {W : Submodule Ω V} {k : Fin n → V} {c : Fin m → V}
     (hk : Submodule.span Ω (Set.range k) = W ⊓ LinearMap.ker f) (hki : LinearIndependent Ω k)
@@ -191,13 +191,13 @@ theorem dim_volume_append_eq_add (hN : NormScalingInvarianceAll) {b : Valuation 
   have v3 : determinantNorm Ω ν (Fin.append k c) = b G.det := by
     rw [hG]
     exact (hN Ω V V' b).change2 ν (n + m) (Fin.append e₀ e₁) G hBasis26
-  have hDetAux4 : G.det = (Matrix.of g₁).det * h.det := by
+  have hDet : G.det = (Matrix.of g₁).det * h.det := by
     simp only [G, Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₁₂]
-  have hGNonneg : G.det ≠ 0 := det_ne_zero_of_linear_independent_sums G (hG ▸ hi)
-  rw [hDetAux4] at hGNonneg
-  rw [v1, v2, v3, hDetAux4, map_mul, neg_log_mul]
-  · exact (Valuation.ne_zero_iff b).mpr (left_ne_zero_of_mul hGNonneg)
-  · exact (Valuation.ne_zero_iff b).mpr (right_ne_zero_of_mul hGNonneg)
+  have hDetNe : G.det ≠ 0 := det_ne_zero_of_linear_independent_sums G (hG ▸ hi)
+  rw [hDet] at hDetNe
+  rw [v1, v2, v3, hDet, map_mul, neg_log_mul]
+  · exact (Valuation.ne_zero_iff b).mpr (left_ne_zero_of_mul hDetNe)
+  · exact (Valuation.ne_zero_iff b).mpr (right_ne_zero_of_mul hDetNe)
 
 end Local
 
@@ -210,7 +210,7 @@ theorem independentSections_quotient {N : FiniteIntermediateField L t} {ν : Nor
     {k : Fin n → V} {c : Fin m → V} (hk : Submodule.span Ω (Set.range k) = W ⊓ LinearMap.ker f)
     (hc : ∀ j, c j ∈ W) (h : IsGaloisEquivariantNormFamily N ν (Fin.append k c)) :
     IsGaloisEquivariantNormFamily N (fun b => quotientNorm2 (ν b) f W) fun j => f (c j) := by
-  intro γ b b' hMapEq a
+  intro γ b b' hGammaRel a
   show quotientNorm2 (ν b') f W (∑ j, a j • f (c j)) = quotientNorm2 (ν b) f W (∑ j, γ (a j) • f (c j))
   rw [quotientNorm_sum_eq_sInf (ν b') hk hc a, quotientNorm_sum_eq_sInf (ν b) hk hc fun j => γ (a j)]
   congr 1
@@ -219,12 +219,12 @@ theorem independentSections_quotient {N : FiniteIntermediateField L t} {ν : Nor
   · rintro ⟨x, rfl⟩
     refine ⟨fun i => γ (x i), ?_⟩
     dsimp only
-    rw [h γ b b' hMapEq (Fin.append x a)]
+    rw [h γ b b' hGammaRel (Fin.append x a)]
     exact congrArg (ν b) (Finset.sum_congr rfl fun i _ => by rw [map_fin_append (⇑γ) x a i])
   · rintro ⟨x, rfl⟩
     refine ⟨fun i => γ.symm (x i), ?_⟩
     dsimp only
-    rw [h γ b b' hMapEq (Fin.append _ a)]
+    rw [h γ b b' hGammaRel (Fin.append _ a)]
     exact congrArg (ν b) (Finset.sum_congr rfl fun i _ => by rw [map_fin_append (⇑γ) (fun i => γ.symm (x i)) a i]; simp)
 
 end UniformGrowthWitnessExistence
@@ -234,50 +234,50 @@ end QuotientVolumeAdditivity
 open Module QuotientVolumeAdditivity
 
 theorem degree_additivity_quotient : ImageDegreeStep := by
-  intro hN hM hSub hTorsionProd _ L Ω _ _ _ t hB V V' V'' _ _ _ _ _ _ ν f W hW
+  intro hN hM hSub hStep _ L Ω _ _ _ t hB V V' V'' _ _ _ _ _ _ ν f W hW
   have hfin : FiniteDimensional Ω W := by
     obtain ⟨-, N, r, e, hs, -, -⟩ := hW
     rw [← hs]
     exact FiniteDimensional.span_of_finite Ω (Set.finite_range e)
-  obtain ⟨n, m, k, c, hk, hki, hc, hfi, hFrameEstimate⟩ := exists_ker_basis_and_image_basis_lifts f W
+  obtain ⟨n, m, k, c, hk, hki, hc, hfi, hSpanEq⟩ := exists_ker_basis_and_image_basis_lifts f W
   have hi := linearIndependent_append_of_kernel hk hki hfi
-  have hs := span_append_eq_of_kernel hk hc hFrameEstimate
-  have hW7 : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range (Fin.append k c))) := by rw [hs]; exact hW
-  obtain ⟨hA1, hA2, ⟨N, hNLeReal⟩, hAFour⟩ := hTorsionProd L Ω t hB V V' V'' ν _ _ hW7 hi
+  have hs := span_append_eq_of_kernel hk hc hSpanEq
+  have hSpanProp : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range (Fin.append k c))) := by rw [hs]; exact hW
+  obtain ⟨hA1, hA2, ⟨N, hNBound⟩, hRest⟩ := hStep L Ω t hB V V' V'' ν _ _ hSpanProp hi
   have hq : HasGaloisOrthonormalBasis (fun b => quotientNorm2 (ν b) f W) (W.map f) := by
-    refine ⟨fun b => ((hN Ω V V' b.1).quotient2 (ν b) f W (hW.1 b)).1, N, m, fun j => f (c j), hFrameEstimate,
-      independentSections_quotient hk hc hNLeReal, ?_⟩
-    obtain ⟨a, ha, hp⟩ := hAFour
+    refine ⟨fun b => ((hN Ω V V' b.1).quotient2 (ν b) f W (hW.1 b)).1, N, m, fun j => f (c j), hSpanEq,
+      independentSections_quotient hk hc hNBound, ?_⟩
+    obtain ⟨a, ha, hp⟩ := hRest
     exact ⟨a, ha, fun b hb => orthonormal_quotient_of_append hk hc (hp b hb)⟩
   refine ⟨hq, ?_⟩
   have hK : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range k)) := by
     rw [hk]; exact hSub L Ω t hB V V' V'' ν W _ hW inf_le_left
   have hq' : HasGaloisOrthonormalBasis (fun b => quotientNorm2 (ν b) f W) (Submodule.span Ω (Set.range fun j => f (c j))) := by
-    rw [hFrameEstimate]; exact hq
-  obtain ⟨hK1, hK2, -⟩ := hTorsionProd L Ω t hB V V' V'' ν n k hK hki
-  obtain ⟨hQLower, hQBound, -⟩ := hTorsionProd L Ω t hB V' V' V' (fun b => quotientNorm2 (ν b) f W) m _ hq' hfi
-  have hPoint4 : (fun b : NormalizedPlace L t => size2 (determinantNorm Ω (ν b) (Fin.append k c))) =
+    rw [hSpanEq]; exact hq
+  obtain ⟨hK1, hK2, -⟩ := hStep L Ω t hB V V' V'' ν n k hK hki
+  obtain ⟨hQuotLeft, hQuotRight, -⟩ := hStep L Ω t hB V' V' V' (fun b => quotientNorm2 (ν b) f W) m _ hq' hfi
+  have hFunEq : (fun b : NormalizedPlace L t => size2 (determinantNorm Ω (ν b) (Fin.append k c))) =
       (fun b => size2 (determinantNorm Ω (ν b) k)) + fun b => size2 (determinantNorm Ω (quotientNorm2 (ν b) f W) fun j => f (c j)) := by
     funext b
     obtain ⟨r, s, e₀, e₁, h₀, h₁, hBasis26⟩ := (hN Ω V V' b.1).sub (ν b) W (W ⊓ LinearMap.ker f) (hW.1 b) inf_le_left
     have hr1 := HasOrthogonalBasis.finrank_eq_of_span_eq (orthonormal_left_of_append2 hBasis26) h₀
-    have hR5 : finrank Ω ↥(W ⊓ LinearMap.ker f) = n := by
+    have hKerRank : finrank Ω ↥(W ⊓ LinearMap.ker f) = n := by
       rw [← hk, finrank_span_eq_card hki, Fintype.card_fin]
     have hs1 := HasOrthogonalBasis.finrank_eq_of_span_eq hBasis26 h₁
-    have hSqrtLe4 : finrank Ω W = n + m := by
+    have hRankW : finrank Ω W = n + m := by
       rw [← hs, finrank_span_eq_card hi, Fintype.card_fin]
     have hrn : r = n := by omega
-    have hOff2 : s = m := by omega
-    subst hrn hOff2
+    have hsm : s = m := by omega
+    subst hrn hsm
     exact dim_volume_append_eq_add hN h₀ h₁ hBasis26 hk hc hi
   have e1 : avgLogCovolume ν W = mean2 fun b : NormalizedPlace L t => size2 (determinantNorm Ω (ν b) (Fin.append k c)) := by
     rw [← hA2, hs]
   have e2 : avgLogCovolume ν (W ⊓ LinearMap.ker f) = mean2 fun b : NormalizedPlace L t => size2 (determinantNorm Ω (ν b) k) := by
     rw [← hK2, hk]
-  have e3 : avgLogCovolume (fun b => quotientNorm2 (ν b) f W) (W.map f) =
+  have hQuotEq : avgLogCovolume (fun b => quotientNorm2 (ν b) f W) (W.map f) =
       mean2 fun b : NormalizedPlace L t => size2 (determinantNorm Ω (quotientNorm2 (ν b) f W) fun j => f (c j)) := by
-    rw [← hQBound, hFrameEstimate]
-  rw [e1, e2, e3, hPoint4, (hM L Ω t hB).linear2.add _ _ hK1 hQLower]
+    rw [← hQuotRight, hSpanEq]
+  rw [e1, e2, hQuotEq, hFunEq, (hM L Ω t hB).linear2.add _ _ hK1 hQuotLeft]
   ring
 
 end ArithmeticCore.ValuedFunctionFields

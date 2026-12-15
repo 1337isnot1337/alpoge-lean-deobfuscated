@@ -48,9 +48,9 @@ private lemma slope_rescale2 {F : Type} [Field F] {W : Affine F} {u : F} (hW : I
   have hu2 : u ^ 2 ≠ 0 := pow_ne_zero _ hu
   have hu3 : u ^ 3 ≠ 0 := pow_ne_zero _ hu
   have ex : (u ^ 2 * x₁ = u ^ 2 * x₂) ↔ x₁ = x₂ := mul_right_inj' hu2
-  have hScale8 : (u ^ 3 * y₁ = -(u ^ 3 * y₂)) ↔ y₁ = -y₂ := by
+  have hNegIff : (u ^ 3 * y₁ = -(u ^ 3 * y₂)) ↔ y₁ = -y₂ := by
     rw [← mul_neg]; exact mul_right_inj' hu3
-  simp only [Affine.slope, negY, h₁, h₂, h₃, zero_mul, mul_zero, sub_zero, add_zero, ex, hScale8]
+  simp only [Affine.slope, negY, h₁, h₂, h₃, zero_mul, mul_zero, sub_zero, add_zero, ex, hNegIff]
   split_ifs with hx hy
   · simp
   · have hn : 3 * (u ^ 2 * x₁) ^ 2 + W.a₄ = u ^ 4 * (3 * x₁ ^ 2 + W.a₄) := by
@@ -121,9 +121,9 @@ private lemma sum_nsmul_of_prime_order {G M : Type} [AddCommGroup G] [AddCommMon
     (p l : ℕ) (hp : p.Prime) (hT : addOrderOf T = p) (hl : ¬ p ∣ l) (f : G → M) :
     ∑ k ∈ Finset.Ico 1 p, f (k • (l • T)) = ∑ k ∈ Finset.Ico 1 p, f (k • T) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hLowerBound : (l : ZMod p) ≠ 0 := by
+  have hLNe : (l : ZMod p) ≠ 0 := by
     rwa [Ne, ZMod.natCast_eq_zero_iff]
-  have hVal2 : ∀ n : ℕ, (n : ZMod p).val • T = n • T := by
+  have hValSmul : ∀ n : ℕ, (n : ZMod p).val • T = n • T := by
     intro n
     rw [ZMod.val_natCast, ← hT, mod_addOrderOf_nsmul]
   have hmem : ∀ n : ℕ, n ∈ Finset.Ico 1 p ↔ (n : ZMod p) ≠ 0 ∧ n < p := by
@@ -139,40 +139,40 @@ private lemma sum_nsmul_of_prime_order {G M : Type} [AddCommGroup G] [AddCommMon
   · intro k hk
     have hk' := (hmem k).mp hk
     rw [hmem, ZMod.natCast_zmod_val]
-    exact ⟨mul_ne_zero hk'.1 hLowerBound, ZMod.val_lt _⟩
+    exact ⟨mul_ne_zero hk'.1 hLNe, ZMod.val_lt _⟩
   · intro k hk
     have hk' := (hmem k).mp hk
     rw [hmem, ZMod.natCast_zmod_val]
-    exact ⟨mul_ne_zero hk'.1 (inv_ne_zero hLowerBound), ZMod.val_lt _⟩
+    exact ⟨mul_ne_zero hk'.1 (inv_ne_zero hLNe), ZMod.val_lt _⟩
   · intro k hk
     have hk' := (hmem k).mp hk
-    simp only [ZMod.natCast_zmod_val, mul_assoc, mul_inv_cancel₀ hLowerBound, mul_one, ZMod.val_natCast]
+    simp only [ZMod.natCast_zmod_val, mul_assoc, mul_inv_cancel₀ hLNe, mul_one, ZMod.val_natCast]
     exact Nat.mod_eq_of_lt hk'.2
   · intro k hk
     have hk' := (hmem k).mp hk
-    simp only [ZMod.natCast_zmod_val, mul_assoc, inv_mul_cancel₀ hLowerBound, mul_one, ZMod.val_natCast]
+    simp only [ZMod.natCast_zmod_val, mul_assoc, inv_mul_cancel₀ hLNe, mul_one, ZMod.val_natCast]
     exact Nat.mod_eq_of_lt hk'.2
   · intro k _
-    rw [show ((k : ZMod p) * l) = ((k * l : ℕ) : ZMod p) by push_cast; rfl, hVal2, mul_smul]
+    rw [show ((k : ZMod p) * l) = ((k * l : ℕ) : ZMod p) by push_cast; rfl, hValSmul, mul_smul]
 
 private lemma rescale_factor_mul_power_sum_eq_zero {F : Type} [Field F] {W : Affine F} {u : F} (hW : IsShortWeierstrassRescaling W u)
     (T : W.Point) (p l : ℕ) (hp : p.Prime) (hT : addOrderOf T = p) (hl : ¬ p ∣ l)
     (hx : (l • T).xRep 0 = u ^ 2 * T.xRep 0) (n : ℕ) :
     ((u ^ 2) ^ n - 1) * ∑ k ∈ Finset.Ico 1 p, (k • T).xRep 0 ^ n = 0 := by
-  have hT0 : T ≠ 0 := by
+  have hTNe : T ≠ 0 := by
     intro h
     rw [h, addOrderOf_zero] at hT
     exact hp.one_lt.ne hT
-  have hLogT : l • T ≠ 0 := by
+  have hlTNe : l • T ≠ 0 := by
     rwa [Ne, ← addOrderOf_dvd_iff_nsmul_eq_zero, hT]
   have hsum := sum_nsmul_of_prime_order T p l hp hT hl (fun P => P.xRep 0 ^ n)
   have hk : ∀ k ∈ Finset.Ico 1 p, (k • (l • T)).xRep 0 ^ n = (u ^ 2) ^ n * (k • T).xRep 0 ^ n := by
     intro k hk
     rw [Finset.mem_Ico] at hk
-    have hkLeT : k • T ≠ 0 := by
+    have hkTNe : k • T ≠ 0 := by
       rw [Ne, ← addOrderOf_dvd_iff_nsmul_eq_zero, hT]
       exact fun h => absurd (Nat.le_of_dvd (by omega) h) (by omega)
-    rw [x_rep_nsmul_of_rescaling hW T (l • T) hT0 hLogT hx k hkLeT, mul_pow]
+    rw [x_rep_nsmul_of_rescaling hW T (l • T) hTNe hlTNe hx k hkTNe, mul_pow]
   rw [Finset.sum_congr rfl hk, ← Finset.mul_sum] at hsum
   rw [sub_mul, one_mul, hsum, sub_self]
 
@@ -211,38 +211,38 @@ theorem torsion_rescaling_of_disc_hypothesis : SpecialValueOfDiscriminantIdentit
       simp only [specialJAutomorphismX, ↓reduceIte]
       linear_combination -(T₀.xRep 0) * hθ
     have s1 := rescale_factor_mul_power_sum_eq_zero hW T₀ p l hp hValEq hl hx 1
-    have hSumEstimate3 := rescale_factor_mul_power_sum_eq_zero hW T₀ p l hp hValEq hl hx 3
+    have hSumPow := rescale_factor_mul_power_sum_eq_zero hW T₀ p l hp hValEq hl hx 3
     have hS1 : ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 = 0 := by
       have h2 : (θ ^ 2) ^ 1 - 1 = -2 := by linear_combination hθ
       rw [h2] at s1
       simpa using s1
-    have hSBound : ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 ^ 3 = 0 := by
+    have hSumCube : ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 ^ 3 = 0 := by
       have h2 : (θ ^ 2) ^ 3 - 1 = -2 := by linear_combination (θ ^ 4 - θ ^ 2 + 1) * hθ
-      rw [h2] at hSumEstimate3
-      simpa using hSumEstimate3
+      rw [h2] at hSumPow
+      simpa using hSumPow
     have hA₁ : (specialJFamily (1728 : ℤ) (0 : K)).a₁ = 0 := by simp [specialJFamily]
     have hA₂ : (specialJFamily (1728 : ℤ) (0 : K)).a₂ = 0 := by simp [specialJFamily]
-    have hAThree2 : (specialJFamily (1728 : ℤ) (0 : K)).a₃ = 0 := by simp [specialJFamily]
-    have hAFour3 : (specialJFamily (1728 : ℤ) (0 : K)).a₄ = -27 := by simp [specialJFamily]
-    have hASix : (specialJFamily (1728 : ℤ) (0 : K)).a₆ = 0 := by simp [specialJFamily]
-    have hPowProd : torsionCubicSum (specialJFamily (1728 : ℤ) (0 : K)) p T₀ = 0 := by
+    have hA3 : (specialJFamily (1728 : ℤ) (0 : K)).a₃ = 0 := by simp [specialJFamily]
+    have hA4 : (specialJFamily (1728 : ℤ) (0 : K)).a₄ = -27 := by simp [specialJFamily]
+    have hA6 : (specialJFamily (1728 : ℤ) (0 : K)).a₆ = 0 := by simp [specialJFamily]
+    have hEvalZero : torsionCubicSum (specialJFamily (1728 : ℤ) (0 : K)) p T₀ = 0 := by
       have : torsionCubicSum (specialJFamily (1728 : ℤ) (0 : K)) p T₀ =
           10 * ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 ^ 3 +
           (-162) * ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 := by
         rw [torsionCubicSum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun k _ => ?_
-        simp only [b₂, b₄, b₆, hA₁, hA₂, hAThree2, hAFour3, hASix]
+        simp only [b₂, b₄, b₆, hA₁, hA₂, hA3, hA4, hA6]
         ring
-      rw [this, hS1, hSBound]
+      rw [this, hS1, hSumCube]
       ring
-    have hSixAux : (cyclicQuotientCurve (specialJFamily (1728 : ℤ) (0 : K)) p T₀).c₆ = 0 := by
-      simp only [cyclicQuotientCurve, c₆, b₂, b₄, b₆, hPowProd, hA₁, hA₂, hAThree2, hASix]
+    have hC6Zero : (cyclicQuotientCurve (specialJFamily (1728 : ℤ) (0 : K)) p T₀).c₆ = 0 := by
+      simp only [cyclicQuotientCurve, c₆, b₂, b₄, b₆, hEvalZero, hA₁, hA₂, hA3, hA6]
       ring
     have hΔ : (specialJFamily (1728 : ℤ) (0 : K)).Δ ≠ 0 := by
-      simp only [Δ, b₂, b₄, b₆, b₈, hA₁, hA₂, hAThree2, hAFour3, hASix]
+      simp only [Δ, b₂, b₄, b₆, b₈, hA₁, hA₂, hA3, hA4, hA6]
       norm_num
     have hrel := (cyclicQuotientCurve (specialJFamily (1728 : ℤ) (0 : K)) p T₀).c_relation
-    rw [hSixAux] at hrel
+    rw [hC6Zero] at hrel
     have hd := hdisc K (specialJFamily (1728 : ℤ) (0 : K)) p T₀ hΔ hp hFifth hValEq
     unfold torsionInvariant normalizedTorsionProduct
     rw [← quotientCurve_c4_eq2]
@@ -250,14 +250,14 @@ theorem torsion_rescaling_of_disc_hypothesis : SpecialValueOfDiscriminantIdentit
         (specialJFamily (1728 : ℤ) (0 : K)).Δ ^ (p - 1) * (specialJFamily (1728 : ℤ) (0 : K)).Δ := by
       rw [← pow_succ, Nat.sub_add_cancel hp.one_lt.le]
     rw [hp1] at hd
-    have hPowAux3 : (specialJFamily (1728 : ℤ) (0 : K)).Δ ^ (p - 1) ≠ 0 := pow_ne_zero _ hΔ
+    have hDeltaPowNe : (specialJFamily (1728 : ℤ) (0 : K)).Δ ^ (p - 1) ≠ 0 := pow_ne_zero _ hΔ
     field_simp
     push_cast
     linear_combination 1728 * hd - (∏ k ∈ Finset.Ico 1 p,
       importedTwoCubic (specialJFamily (1728 : ℤ) (0 : K)) ((k • T₀).xRep 0)) ^ 2 * hrel
   ·
     have hl : ¬ p ∣ l := not_dvd_of_dvd_mul_add_one hp (l + 1) (by convert hdvd using 1; ring)
-    have hThetaPow3 : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
+    have hThetaCube : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
     have hW : IsShortWeierstrassRescaling (specialJFamily (0 : ℤ) (0 : K)).toAffine (θ ^ 2) := by
       refine ⟨by simp [specialJFamily], by simp [specialJFamily], by simp [specialJFamily], ?_, ?_, ?_⟩
       · refine pow_ne_zero _ ?_
@@ -265,30 +265,30 @@ theorem torsion_rescaling_of_disc_hypothesis : SpecialValueOfDiscriminantIdentit
         norm_num at hθ
       · simp [specialJFamily]
       · have : (θ ^ 2) ^ 6 = 1 := by
-          rw [← pow_mul, show 2 * 6 = 3 * 4 by norm_num, pow_mul, hThetaPow3, one_pow]
+          rw [← pow_mul, show 2 * 6 = 3 * 4 by norm_num, pow_mul, hThetaCube, one_pow]
         rw [this, one_mul]
     have hx : (l • T₀).xRep 0 = (θ ^ 2) ^ 2 * T₀.xRep 0 := by
       rw [hMeasure]
       simp only [specialJAutomorphismX, show ((0 : ℤ) = 1728) ↔ False by norm_num, ite_false]
-      linear_combination (-(θ * T₀.xRep 0)) * hThetaPow3
+      linear_combination (-(θ * T₀.xRep 0)) * hThetaCube
     have s2 := rescale_factor_mul_power_sum_eq_zero hW T₀ p l hp hValEq hl hx 2
-    have hNonzero : ((θ ^ 2) ^ 2) ^ 2 - 1 ≠ 0 := by
+    have hThetaPowNe : ((θ ^ 2) ^ 2) ^ 2 - 1 ≠ 0 := by
       have : ((θ ^ 2) ^ 2) ^ 2 - 1 = θ ^ 2 - 1 := by
-        linear_combination (θ ^ 5 + θ ^ 2) * hThetaPow3
+        linear_combination (θ ^ 5 + θ ^ 2) * hThetaCube
       rw [this]
       intro h
       have h3 : (3 : K) = 0 := by linear_combination (2 - θ) * hθ + (θ - 1) * h
       norm_num at h3
     have hS2 : ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 ^ 2 = 0 :=
-      (mul_eq_zero.mp s2).resolve_left hNonzero
+      (mul_eq_zero.mp s2).resolve_left hThetaPowNe
     unfold torsionInvariant
-    have hStepError : ∑ k ∈ Finset.Ico 1 p, (6 * (k • T₀).xRep 0 ^ 2 +
+    have hSumQuad : ∑ k ∈ Finset.Ico 1 p, (6 * (k • T₀).xRep 0 ^ 2 +
         (specialJFamily (0 : ℤ) (0 : K)).b₂ * (k • T₀).xRep 0 + (specialJFamily (0 : ℤ) (0 : K)).b₄) =
         6 * ∑ k ∈ Finset.Ico 1 p, (k • T₀).xRep 0 ^ 2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       simp [specialJFamily, b₂, b₄]
-    rw [hStepError, hS2]
+    rw [hSumQuad, hS2]
     simp [specialJFamily, c₄, b₂, b₄]
 
 end ArithmeticResults

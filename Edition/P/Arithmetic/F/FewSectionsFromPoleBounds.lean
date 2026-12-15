@@ -56,10 +56,10 @@ theorem pow_two_mul_add_two_le_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ)
 end FewSectionsProof
 
 theorem FewSectionsProof : FewSectionsReduction := by
-  intro hP hD G G' hL hC g M r B e X hData6 hS hB
-  obtain ⟨c, hc, hcs⟩ := hC g M r B e X hData6 hS hB
+  intro hP hD G G' hL hC g M r B e X hX hS hB
+  obtain ⟨c, hc, hcs⟩ := hC g M r B e X hX hS hB
   obtain ⟨a, ha⟩ := hP X.n (FewSectionsProof.toGraphSizeBound X)
-  refine ⟨a, fun m i t f hf hSection => ?_⟩
+  refine ⟨a, fun m i t f hf hT => ?_⟩
   have hG := hL.1
   have hN1 : 1 ≤ G g := le_trans (Nat.one_le_pow _ _ (by omega)) (hG.2 g)
   have hd : c ^ (m + i) ≠ 0 := pow_ne_zero _ hc
@@ -67,16 +67,16 @@ theorem FewSectionsProof : FewSectionsReduction := by
     hf.map' (LinearMap.mulLeft ℚ (c ^ (m + i)))
       (LinearMap.ker_eq_bot.mpr (mul_right_injective₀ hd))
   have h1 := ha (G g * (m + i)) t (fun l => c ^ (m + i) * f l) hli
-    (fun l => hcs m i (f l) (hSection l))
+    (fun l => hcs m i (f l) (hT l))
   have h2 := hD g M X hS
-  have hM : M + 1 ≤ g + 1 := by have := hData6.1; omega
+  have hM : M + 1 ≤ g + 1 := by have := hX.1; omega
   have hn : X.n ≤ g + 1 := (FewSectionsProof.basis_card_le_add_one X).trans hM
-  have hgEq2 : g ≤ G g := FewSectionsProof.le_of_is_growth_function hG g
+  have hgLeG : g ≤ G g := FewSectionsProof.le_of_is_growth_function hG g
   have h3 : G g * (m + i) + a ≤ G g * (m + i + a) := by nlinarith
   have h4 : g ^ (M + 1) ≤ G g ^ (g + 1) :=
-    (Nat.pow_le_pow_left hgEq2 _).trans (Nat.pow_le_pow_right hN1 hM)
+    (Nat.pow_le_pow_left hgLeG _).trans (Nat.pow_le_pow_right hN1 hM)
   have h5 : G g ^ X.n ≤ G g ^ (g + 1) := Nat.pow_le_pow_right hN1 hn
-  have h6 : G g ^ (g + 1) * G g ^ (g + 1) ≤ G' g := by
+  have hPowLe : G g ^ (g + 1) * G g ^ (g + 1) ≤ G' g := by
     rw [← pow_add, show g + 1 + (g + 1) = 2 * g + 2 by ring]
     exact (FewSectionsProof.pow_two_mul_add_two_le_iterate hG g).trans (hL.2 g)
   calc t ≤ _ := h1
@@ -85,6 +85,6 @@ theorem FewSectionsProof : FewSectionsReduction := by
     _ = g ^ (M + 1) * G g ^ X.n * (m + i + a) ^ X.n := by rw [mul_pow, mul_assoc]
     _ ≤ G g ^ (g + 1) * G g ^ (g + 1) * (m + i + a) ^ X.n :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul h4 h5)
-    _ ≤ G' g * (m + i + a) ^ X.n := Nat.mul_le_mul_right _ h6
+    _ ≤ G' g * (m + i + a) ^ X.n := Nat.mul_le_mul_right _ hPowLe
 
 end ArithmeticCore.Brody2

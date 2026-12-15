@@ -114,8 +114,7 @@ theorem torsionNumerator_injective2 (p : ℕ) [NeZero p] (a : Fin 2 → ZMod p) 
     Function.Injective (torsionNumerator2 p a) := fun m n h =>
   congrArg Prod.snd (torsionNumerator_injective_pair p (a₁ := (a, m)) (a₂ := (a, n)) h)
 
-theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPowerSum) (p : ℕ) [NeZero p] (Λ :
-    PeriodPair) {a : Fin 2 → ZMod p}
+theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPowerSum) (p : ℕ) [NeZero p] (Λ : PeriodPair) {a : Fin 2 → ZMod p}
     (ha : a ≠ 0) : ‖6 * Λ.weierstrassP (torsionLift Λ a) ^ 2 - Λ.g₂ / 2‖ ≤
       6 * p ^ 4 * ∑' m, latticeInvNormFourth Λ (torsionNumerator2 p a m) := by
   have hp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)
@@ -127,7 +126,7 @@ theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPower
     rw [torsionPoint_sub_latticePoint] at h1
     exact div_ne_zero (latticePoint_ne_zero Λ (torsionNumerator_ne_zero ha m)) hp h1
   have hsum := (intPairEquivLattice Λ).hasSum_iff.mpr (hS Λ _ hz)
-  have hPointwise : ∀ m, ‖((fun ω : Λ.lattice => 6 / (torsionLift Λ a - ω) ^ 4) ∘ intPairEquivLattice Λ) m‖ =
+  have hNormTerm : ∀ m, ‖((fun ω : Λ.lattice => 6 / (torsionLift Λ a - ω) ^ 4) ∘ intPairEquivLattice Λ) m‖ =
       6 * p ^ 4 * latticeInvNormFourth Λ (torsionNumerator2 p a m) := by
     intro m
     have hL := latticePoint_ne_zero Λ (torsionNumerator_ne_zero ha m)
@@ -137,12 +136,12 @@ theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPower
     simp only [div_pow, norm_div, norm_pow, Complex.norm_natCast, inv_pow]
     norm_num
     field_simp
-  have hSummable12 : Summable fun m => 6 * (p : ℝ) ^ 4 * latticeInvNormFourth Λ (torsionNumerator2 p a m) :=
+  have hSummable : Summable fun m => 6 * (p : ℝ) ^ 4 * latticeInvNormFourth Λ (torsionNumerator2 p a m) :=
     ((lossWeight_summable Λ).comp_injective (torsionNumerator_injective2 p a)).mul_left _
   rw [← hsum.tsum_eq, ← tsum_mul_left]
   calc _ ≤ ∑' m, ‖((fun ω : Λ.lattice => 6 / (torsionLift Λ a - ω) ^ 4) ∘ intPairEquivLattice Λ) m‖ :=
-        norm_tsum_le_tsum_norm (hSummable12.congr fun m => (hPointwise m).symm)
-    _ = _ := tsum_congr hPointwise
+        norm_tsum_le_tsum_norm (hSummable.congr fun m => (hNormTerm m).symm)
+    _ = _ := tsum_congr hNormTerm
 
 theorem sum_tsum_residue_classes_le_tsum (p : ℕ) [NeZero p] (Λ : PeriodPair) (s : Finset (Fin 2 → ZMod p)) :
     ∑ a ∈ s, ∑' m, latticeInvNormFourth Λ (torsionNumerator2 p a m) ≤ ∑' v, latticeInvNormFourth Λ v := by
@@ -163,13 +162,13 @@ end SecondDerivSumUpperBound
 
 open SecondDerivSumUpperBound in
 theorem second_deriv_sum_upper_bound_holds : SecondDerivSumUpperBoundStep := by
-  intro hSumSpec3 hPeriod5 p _ Λ s hΛ hs
+  intro hMainHyp hAuxHyp p _ Λ s hΛ hs
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   have hw : ∑' v, latticeInvNormFourth Λ v ≤ 30 / ‖Λ.ω₁‖ ^ 4 :=
-    le_of_le_of_eq ((hSumSpec3 Λ hΛ).2 1 le_rfl) (by ring)
+    le_of_le_of_eq ((hMainHyp Λ hΛ).2 1 le_rfl) (by ring)
   calc ∑ a ∈ s, ‖6 * Λ.weierstrassP (torsionLift Λ a) ^ 2 - Λ.g₂ / 2‖
       ≤ ∑ a ∈ s, 6 * (p : ℝ) ^ 4 * ∑' m, latticeInvNormFourth Λ (torsionNumerator2 p a m) :=
-        Finset.sum_le_sum fun a ha => norm_weierstrass_p_second_deriv_torsion_le hPeriod5 p Λ fun h => hs (h ▸ ha)
+        Finset.sum_le_sum fun a ha => norm_weierstrass_p_second_deriv_torsion_le hAuxHyp p Λ fun h => hs (h ▸ ha)
     _ = 6 * (p : ℝ) ^ 4 * ∑ a ∈ s, ∑' m, latticeInvNormFourth Λ (torsionNumerator2 p a m) := (Finset.mul_sum _ _ _).symm
     _ ≤ 6 * (p : ℝ) ^ 4 * (30 / ‖Λ.ω₁‖ ^ 4) := by
         gcongr

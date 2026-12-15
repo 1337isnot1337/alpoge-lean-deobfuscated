@@ -15,9 +15,9 @@ variable {k : Type} [Field k]
 
 theorem aeval_ne_zero_and_order_of_order_neg (z : k⸨X⸩) (hz : z.order < 0) (P : Polynomial k) (hP : P ≠ 0) :
     Polynomial.aeval z P ≠ 0 ∧ (Polynomial.aeval z P).order = P.natDegree * z.order := by
-  have hZero : z ≠ 0 := fun h => by simp [h] at hz
-  have hzt : z.orderTop = (z.order : WithTop ℤ) := (HahnSeries.order_eq_orderTop_of_ne_zero hZero).symm
-  have hPowBound8 : ∀ n : ℕ, (z ^ n).orderTop = ((n * z.order : ℤ) : WithTop ℤ) := by
+  have hzNe : z ≠ 0 := fun h => by simp [h] at hz
+  have hzt : z.orderTop = (z.order : WithTop ℤ) := (HahnSeries.order_eq_orderTop_of_ne_zero hzNe).symm
+  have hPowOrder : ∀ n : ℕ, (z ^ n).orderTop = ((n * z.order : ℤ) : WithTop ℤ) := by
     intro n
     induction n with
     | zero => simp
@@ -27,7 +27,7 @@ theorem aeval_ne_zero_and_order_of_order_neg (z : k⸨X⸩) (hz : z.order < 0) (
   have hmono : ∀ (n : ℕ) (c : k), c ≠ 0 →
       (Polynomial.aeval z (Polynomial.monomial n c)).orderTop = ((n * z.order : ℤ) : WithTop ℤ) := by
     intro n c hc
-    rw [Polynomial.aeval_monomial, HahnSeries.orderTop_mul, hPowBound8]
+    rw [Polynomial.aeval_monomial, HahnSeries.orderTop_mul, hPowOrder]
     have : (algebraMap k k⸨X⸩ c).orderTop = 0 := by
       have e : algebraMap k k⸨X⸩ c = HahnSeries.single (0 : ℤ) c := by
         rw [HahnSeries.algebraMap_apply']
@@ -55,10 +55,10 @@ theorem aeval_ne_zero_and_order_of_order_neg (z : k⸨X⸩) (hz : z.order < 0) (
           nlinarith
       · rw [hsplit, h0, map_zero, zero_add, hmono _ _ hlc]
   have h := key _ P rfl hP
-  have hNonzero : Polynomial.aeval z P ≠ 0 := by
+  have hEvalNe : Polynomial.aeval z P ≠ 0 := by
     intro h0; rw [h0, HahnSeries.orderTop_zero] at h; exact WithTop.top_ne_coe h
-  refine ⟨hNonzero, ?_⟩
-  rw [← HahnSeries.order_eq_orderTop_of_ne_zero hNonzero] at h
+  refine ⟨hEvalNe, ?_⟩
+  rw [← HahnSeries.order_eq_orderTop_of_ne_zero hEvalNe] at h
   exact_mod_cast h
 
 theorem false_of_rational_in_pole {g : ℕ} (hg : 0 < g) (A : Subalgebra k k⸨X⸩)
@@ -69,14 +69,14 @@ theorem false_of_rational_in_pole {g : ℕ} (hg : 0 < g) (A : Subalgebra k k⸨X
   have hdvd : ∀ w : k⸨X⸩, w ≠ 0 → (∃ P Q : Polynomial k, Q ≠ 0 ∧ w * Polynomial.aeval z Q = Polynomial.aeval z P) →
       z.order ∣ w.order := by
     rintro w hw ⟨P, Q, hQ, h⟩
-    obtain ⟨hQNonneg, hOpenAux3⟩ := aeval_ne_zero_and_order_of_order_neg z hz Q hQ
+    obtain ⟨hQAeval, hQOrder⟩ := aeval_ne_zero_and_order_of_order_neg z hz Q hQ
     have hP : P ≠ 0 := by
       rintro rfl
       rw [map_zero] at h
-      exact mul_ne_zero hw hQNonneg h
-    obtain ⟨_, hPderivDegree⟩ := aeval_ne_zero_and_order_of_order_neg z hz P hP
+      exact mul_ne_zero hw hQAeval h
+    obtain ⟨_, hPOrder⟩ := aeval_ne_zero_and_order_of_order_neg z hz P hP
     have e := congrArg HahnSeries.order h
-    rw [HahnSeries.order_mul hw hQNonneg, hOpenAux3, hPderivDegree] at e
+    rw [HahnSeries.order_mul hw hQAeval, hQOrder, hPOrder] at e
     exact ⟨(P.natDegree : ℤ) - Q.natDegree, by linear_combination e⟩
   have h1 := hdvd x hx hxr
   have h2 := hdvd y hy hyr

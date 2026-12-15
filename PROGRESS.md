@@ -18,14 +18,16 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **120** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **189 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **133** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
 | P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
+| P.M02479 | [Encoded points and factor polynomials](EffectiveRoth/PointWeights.lean) |
 | P.M03202 | [Support under power substitution](RationalAbc/Weights/Substitution.lean) |
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
+| P.M07083 | [Positive-input bounds from two-stage prime selection and a witness](EffectiveRoth/PrimeContradiction.lean) |
 | P.M07410 | [Discretizing the weights and keeping the factor margin](RationalAbc/Fixed/Choices.lean) |
 | P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
 | P.M09895 | [Scales and slots](RationalAbc/PreliminaryBounds.lean) · [Stage tests](RationalAbc/PreliminarySelection.lean) · [Full grid](RationalAbc/Product/GridTransfers.lean) · [Expanded point](RationalAbc/Fixed/Data.lean) · [Embedding](RationalAbc/TerminalReduction.lean) |
@@ -44,6 +46,7 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M16142 | [Length bounds for translated thresholds](Integration/LiftThresholdBounds.lean) |
 | P.M17311 | [Derivatives of powers of an ideal](RationalAbc/Elimination/IdealPowerDerivative.lean) |
 | P.M19226 | [Saturation and independence of polynomial iterates](RationalAbc/Elimination/SaturatedIterateDeterminant.lean) |
+| P.M19983 | [Computability of arithmetic operations on natural numbers](EffectiveRoth/Computability.lean) |
 | P.M20129 | [Monotonicity of the recursive grid bound](RationalAbc/PreliminaryBounds.lean) |
 | P.M20280 | [Reducing a finite-dimensional subspace](RationalAbc/Elimination/SubspaceReduction.lean) |
 | P.M20664 | [Slack, grid order and counting bounds](RationalAbc/PreliminaryBounds.lean) |
@@ -52,12 +55,15 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M26972 | [Lift a homogeneous form at level zero](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean) |
 | P.M28370 | [Loss in one coordinate of a shifted box](Integration/CoordinateKernel.lean) |
 | P.M28573 | [Transferring powers of lifted factors](RationalAbc/Transfers/Factor.lean) |
+| P.M29167 | [Dehomogenization of squarefree binary forms](EffectiveRoth/Dehomogenize.lean) |
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
 | P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
+| P.M30137 | [Homogeneous Sylvester determinants and nonzero resultants](EffectiveRoth/Resultant.lean) |
 | P.M30284 | [From common vanishing to a translated span](RationalAbc/LocalEstimate/TranslatedSpan.lean) |
 | P.M30838 | [Extract an irreducible factor](RationalAbc/Elimination/IrreducibleFactor.lean) |
 | P.M31342 | [Unique remainders for weighted monic generators](RationalAbc/Elimination/BoxRemainder.lean) |
 | P.M32309 | [Product density and truncation of Gaussian pairs](RationalAbc/LocalEstimate/Density.lean) |
+| P.M33124 | [Admissible parameters for the binary witness](EffectiveRoth/WitnessParameters.lean) |
 | P.M33131 | [Budget estimates](RationalAbc/Product/Budget.lean) · [Loss rate](RationalAbc/Terminal/Upper.lean) · [Slot depth](RationalAbc/Transfers/Centered.lean) |
 | P.M34782 | [Ordered product of the projection factors](Integration/ProjectionFactors.lean) |
 | P.M34862 | [Second-stage membership](RationalAbc/Membership/SecondStage.lean) |
@@ -77,9 +83,11 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42359 | [Powers of weight spaces and the null filtration](RationalAbc/Product/Powers.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
+| P.M42982 | [Factorization into distinct linear forms over Witt vectors](EffectiveRoth/WittFactorization.lean) |
 | P.M43231 | [Finding a stage that witnesses nonvanishing](RationalAbc/TerminalReduction.lean) |
 | P.M43350 | [Length surviving the product of shifts](Integration/BoxKernel.lean) |
 | P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) |
+| P.M45235 | [Computability of the binary logarithm and Roth cutoffs](EffectiveRoth/Computability.lean) |
 | P.M45432 | [Length bounds for a lift](RationalAbc/LocalEstimate/LiftLength.lean) and [original input](Integration/LowWeightProjection.lean) |
 | P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
@@ -114,15 +122,18 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M69746 | [Coordinate changes and the coefficient norm](EffectiveRoth/CoordChange.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
 | P.M71072 | [Parameters](RationalAbc/PreliminaryBounds.lean) · [Choices and stage system](RationalAbc/PreliminarySelection.lean) · [Rule test](RationalAbc/Fixed/WellFormed.lean) |
+| P.M71398 | [Logarithmic weight bounds at both stages](EffectiveRoth/PointWeights.lean) |
 | P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) |
 | P.M73078 | [Splitting and transfer](RationalAbc/Transfers/Relation.lean) · [Shared join lemma](RationalAbc/Transfers/Copy.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
+| P.M74519 | [Two bounded-degree decompositions of a binary monomial](EffectiveRoth/BinaryForms.lean) |
 | P.M76110 | [Upper bound from the translated span](Integration/RelativeUpperBound.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M76710 | [Degree, linearity and length of coefficient projections](Integration/CoefficientProjections.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
 | P.M77618 | [Witt coordinate substitution](RationalAbc/Membership/CoordinateSubstitution.lean) |
+| P.M79108 | [Weighted binary form bounds from one-stage prime selection and a witness](EffectiveRoth/ValueBounds.lean) |
 | P.M81871 | [Integer coefficients of Witt derivatives](RationalAbc/Elimination/WittRepresentationConvolution.lean) and [products of spans](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M83101 | [Grid bounds for lifted weights](Integration/LiftWeightBounds.lean) |
@@ -130,6 +141,7 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
 | P.M84465 | [Explicit height for the local estimate](RationalAbc/LocalEstimate/Height.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
+| P.M85093 | [Good reduction outside the primes dividing a bounded resultant product](EffectiveRoth/GoodReduction.lean) |
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
@@ -137,6 +149,7 @@ There are **176 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) |
 | P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) |
 | P.M94612 | [Lower bound on the norm of a nonzero form](EffectiveRoth/Basic.lean) |
+| P.M95651 | [Witt-adic completeness and lifting simple roots](EffectiveRoth/WittHensel.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
 | Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) |
@@ -175,44 +188,44 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 
 | Public statement | Entry drafts by project and part | Library drafts and teaching proofs |
 | --- | --- | --- |
-| [AbcInequalityFields](Guides/AbcInequalityFields.md) | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
+| [AbcInequalityFields](Guides/AbcInequalityFields.md) | [13](EntryPoints/project-13/AbcInequalityFields.lean) | [3,173 modules](Edition/Statements/AbcInequalityFieldsProved.lean) |
 | [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [2,511 modules](Edition/Statements/AbcInequalityRationalsProved.lean) · [Conditional teaching draft](RationalAbc.lean) |
-| [AbcInequalityRelative](Guides/AbcInequalityRelative.md) | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | [Part B, 3,475 modules](Edition/Statements/AbcInequalityRelativeProvedB.lean) |
-| [ArtinHolomorphy](Guides/ArtinHolomorphy.md) | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
-| [BogomolovMiyaokaYau](Guides/BogomolovMiyaokaYau.md) | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |
-| [BombieriLangConjecture](Guides/BombieriLangConjecture.md) | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | [Part A, 3,503 modules](Edition/Statements/BombieriLangConjectureProvedA.lean) |
-| [BombieriLangHeights](Guides/BombieriLangHeights.md) | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | [Part C, 3,503 modules](Edition/Statements/BombieriLangHeightsProvedC.lean) |
-| [BombieriLangHypersurface](Guides/BombieriLangHypersurface.md) | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
+| [AbcInequalityRelative](Guides/AbcInequalityRelative.md) | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | [Part A, 3,163 modules](Edition/Statements/AbcInequalityRelativeProvedA.lean) · [Part B, 3,475 modules](Edition/Statements/AbcInequalityRelativeProvedB.lean) |
+| [ArtinHolomorphy](Guides/ArtinHolomorphy.md) | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | [6,392 modules](Edition/Statements/ArtinHolomorphyProved.lean) |
+| [BogomolovMiyaokaYau](Guides/BogomolovMiyaokaYau.md) | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | [8,257 modules](Edition/Statements/BogomolovMiyaokaYauProved.lean) |
+| [BombieriLangConjecture](Guides/BombieriLangConjecture.md) | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | [Part A, 3,503 modules](Edition/Statements/BombieriLangConjectureProvedA.lean) · [Part B, 3,418 modules](Edition/Statements/BombieriLangConjectureProvedB.lean) |
+| [BombieriLangHeights](Guides/BombieriLangHeights.md) | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | [Part A, 6,203 modules](Edition/Statements/BombieriLangHeightsProvedA.lean) · [Part C, 3,503 modules](Edition/Statements/BombieriLangHeightsProvedC.lean) · [Part D, 4,235 modules](Edition/Statements/BombieriLangHeightsProvedD.lean) |
+| [BombieriLangHypersurface](Guides/BombieriLangHypersurface.md) | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | [5,859 modules](Edition/Statements/BombieriLangHypersurfaceProved.lean) |
 | [ClassGroupsAndFields](Guides/ClassGroupsAndFields.md) | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | [3,011 modules](Edition/Statements/ClassGroupsAndFieldsProved.lean) |
-| [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
+| [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | [Part C, 6,402 modules](Edition/Statements/DedekindConjectureProvedC.lean) · [Part E, 6,402 modules](Edition/Statements/DedekindConjectureProvedE.lean) |
 | [EffectiveFaltings](Guides/EffectiveFaltings.md) | [02](EntryPoints/project-02/EffectiveFaltings.lean) | [3,873 modules](Edition/Statements/EffectiveFaltingsProved.lean) |
 | [EffectiveFaltingsCosets](Guides/EffectiveFaltingsCosets.md) | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | [3,876 modules](Edition/Statements/EffectiveFaltingsCosetsProved.lean) |
 | [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | [3,648 modules](Edition/Statements/EffectiveMordellProved.lean) |
 | [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | [Part A, 2,963 modules](Edition/Statements/EffectiveMordellSharpProvedA.lean) · [Part B, 4,263 modules](Edition/Statements/EffectiveMordellSharpProvedB.lean) |
 | [EffectiveRidout](Guides/EffectiveRidout.md) | [03](EntryPoints/project-03/EffectiveRidout.lean) | [3,003 modules](Edition/Statements/EffectiveRidoutProved.lean) |
-| [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | [2,564 modules](Edition/Statements/EffectiveRothProved.lean) · [Conditional reduction](EffectiveRoth.lean) |
+| [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | [2,564 modules](Edition/Statements/EffectiveRothProved.lean) · [Conditional reduction](EffectiveRoth.lean#L168-L177) · [Comparison coverage](EffectiveRoth/README.md) |
 | [EffectiveShafarevich](Guides/EffectiveShafarevich.md) | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | [3,268 modules](Edition/Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](Guides/EffectiveSubspace.md) | [11](EntryPoints/project-11/EffectiveSubspace.lean) | [2,716 modules](Edition/Statements/EffectiveSubspaceProved.lean) |
 | [ErdosSzemeredi](Guides/ErdosSzemeredi.md) | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | [3,736 modules](Edition/Statements/ErdosSzemerediProved.lean) |
-| [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
+| [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | [Part B, 3,707 modules](Edition/Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation](Guides/FourTermEquation.md) | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | [Part A, 3,282 modules](Edition/Statements/FourTermEquationProvedA.lean) |
-| [FueterPolyaConjecture](Guides/FueterPolyaConjecture.md) | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | [Part A, 3,800 modules](Edition/Statements/FueterPolyaConjectureProvedA.lean) |
+| [FueterPolyaConjecture](Guides/FueterPolyaConjecture.md) | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | [Part A, 3,800 modules](Edition/Statements/FueterPolyaConjectureProvedA.lean) · [Part B, 4,149 modules](Edition/Statements/FueterPolyaConjectureProvedB.lean) |
 | [FueterPolyaExplicit](Guides/FueterPolyaExplicit.md) | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | [3,008 modules](Edition/Statements/FueterPolyaExplicitProved.lean) |
-| [HeightConjecture](Guides/HeightConjecture.md) | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
-| [LangSilvermanConjecture](Guides/LangSilvermanConjecture.md) | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | Open |
+| [HeightConjecture](Guides/HeightConjecture.md) | [03](EntryPoints/project-03/HeightConjecture.lean) | [6,211 modules](Edition/Statements/HeightConjectureProved.lean) |
+| [LangSilvermanConjecture](Guides/LangSilvermanConjecture.md) | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | [9,943 modules](Edition/Statements/LangSilvermanConjectureProved.lean) |
 | [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | [2,696 modules](Edition/Statements/MordellPlaneCurvesProved.lean) |
 | [PolynomialValues](Guides/PolynomialValues.md) | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | [Part A, 3,800 modules](Edition/Statements/PolynomialValuesProvedA.lean) · [Part B, 3,818 modules](Edition/Statements/PolynomialValuesProvedB.lean) |
-| [SerreUniformityQuestion](Guides/SerreUniformityQuestion.md) | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | [Part WB, 3,993 modules](Edition/Statements/SerreUniformityQuestionProvedWB.lean) · [Part WC, 3,446 modules](Edition/Statements/SerreUniformityQuestionProvedWC.lean) · [Part WD, 3,480 modules](Edition/Statements/SerreUniformityQuestionProvedWD.lean) |
-| [ShafarevichVarieties](Guides/ShafarevichVarieties.md) | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |
-| [SharpMordellConjecture](Guides/SharpMordellConjecture.md) | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
+| [SerreUniformityQuestion](Guides/SerreUniformityQuestion.md) | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | [Part WA, 4,255 modules](Edition/Statements/SerreUniformityQuestionProvedWA.lean) · [Part WB, 3,993 modules](Edition/Statements/SerreUniformityQuestionProvedWB.lean) · [Part WC, 3,446 modules](Edition/Statements/SerreUniformityQuestionProvedWC.lean) · [Part WD, 3,480 modules](Edition/Statements/SerreUniformityQuestionProvedWD.lean) |
+| [ShafarevichVarieties](Guides/ShafarevichVarieties.md) | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | [Part A, 5,781 modules](Edition/Statements/ShafarevichVarietiesProvedA.lean) · [Part B, 7,391 modules](Edition/Statements/ShafarevichVarietiesProvedB.lean) |
+| [SharpMordellConjecture](Guides/SharpMordellConjecture.md) | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | [7,575 modules](Edition/Statements/SharpMordellConjectureProved.lean) |
 | [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | [2,869 modules](Edition/Statements/SkolemPositivityProved.lean) |
 | [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | [3,109 modules](Edition/Statements/SkolemProblemProved.lean) |
 | [SzpiroConjecture](Guides/SzpiroConjecture.md) | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | [Part A, 4,558 modules](Edition/Statements/SzpiroConjectureProvedA.lean) · [Part B, 4,074 modules](Edition/Statements/SzpiroConjectureProvedB.lean) |
-| [SzpiroConjectureSharp](Guides/SzpiroConjectureSharp.md) | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | [Part Q, 4,074 modules](Edition/Statements/SzpiroConjectureSharpProvedQ.lean) |
-| [TorsionConjecture](Guides/TorsionConjecture.md) | [01](EntryPoints/project-01/TorsionConjecture.lean) | Open |
-| [UniformBombieriLang](Guides/UniformBombieriLang.md) | [04](EntryPoints/project-04/UniformBombieriLang.lean) | Open |
+| [SzpiroConjectureSharp](Guides/SzpiroConjectureSharp.md) | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | [Part F, 4,466 modules](Edition/Statements/SzpiroConjectureSharpProvedF.lean) · [Part Q, 4,074 modules](Edition/Statements/SzpiroConjectureSharpProvedQ.lean) |
+| [TorsionConjecture](Guides/TorsionConjecture.md) | [01](EntryPoints/project-01/TorsionConjecture.lean) | [6,566 modules](Edition/Statements/TorsionConjectureProved.lean) |
+| [UniformBombieriLang](Guides/UniformBombieriLang.md) | [04](EntryPoints/project-04/UniformBombieriLang.lean) | [6,043 modules](Edition/Statements/UniformBombieriLangProved.lean) |
 | [UniformMordellCount](Guides/UniformMordellCount.md) | [08](EntryPoints/project-08/UniformMordellCount.lean) | [3,740 modules](Edition/Statements/UniformMordellCountProved.lean) |
 | [UniformMordellCountSharp](Guides/UniformMordellCountSharp.md) | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | [Part C, 4,249 modules](Edition/Statements/UniformMordellCountSharpProvedC.lean) · [Part M, 3,739 modules](Edition/Statements/UniformMordellCountSharpProvedM.lean) |
 | [VojtaConjecture](Guides/VojtaConjecture.md) | [06](EntryPoints/project-06/VojtaConjecture.lean) | [5,087 modules](Edition/Statements/VojtaConjectureProved.lean) |
-| [ZilberPinkConjecture](Guides/ZilberPinkConjecture.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
-| [ZilberPinkHeights](Guides/ZilberPinkHeights.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |
+| [ZilberPinkConjecture](Guides/ZilberPinkConjecture.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | [Part C, 12,518 modules](Edition/Statements/ZilberPinkConjectureProvedC.lean) |
+| [ZilberPinkHeights](Guides/ZilberPinkHeights.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | [Part C, 12,525 modules](Edition/Statements/ZilberPinkHeightsProvedC.lean) |

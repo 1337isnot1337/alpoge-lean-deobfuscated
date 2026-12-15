@@ -13,56 +13,56 @@ variable {k Φ E L : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Al
   [Field E] [Algebra k E] [OneVariableFunctionField k E] [Field L] [Algebra k L] [OneVariableFunctionField k L]
 
 def weightedSimplex (O : IndexSet k Φ) (a : Φ) : Prop := ∀ v, v ≠ O → v.OrderGE a 0
-structure InitialLabel (O : IndexSet k Φ) (x : Φ) : Prop where
+structure MinimalPoleFunction (O : IndexSet k Φ) (x : Φ) : Prop where
   reg : weightedSimplex O x
   neg : O.ord2 x < 0
   min : ∀ a, weightedSimplex O a → O.ord2 a < 0 → O.ord2 a ≤ O.ord2 x
 variable {O : IndexSet k Φ} {a x : Φ}
 
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem le_base_of_le_direction (v : IndexSet k Φ) {n : ℤ} (hn : n ≤ 0) : v.OrderGE a n ↔ n ≤ v.ord2 a :=
+theorem dominatesIterates_iff_le_of_nonpos (v : IndexSet k Φ) {n : ℤ} (hn : n ≤ 0) : v.OrderGE a n ↔ n ≤ v.ord2 a :=
   v.ordGe_iff.trans ⟨fun h => h.elim (fun e => by simpa [e] using hn) id, .inr⟩
 theorem weightedSimplex.compatible_pairing_sum_formula (h : weightedSimplex O a) : (indexWeight k a : ℤ) = max (-O.ord2 a) 0 := by
-  rw [← finsum_neg_part_ord_eq_degree, finsum_eq_single _ O fun v hWitness => max_eq_right (neg_nonpos.2 ((le_base_of_le_direction v le_rfl).1 (h v hWitness)))]
+  rw [← finsum_neg_part_ord_eq_degree, finsum_eq_single _ O fun v hWitness => max_eq_right (neg_nonpos.2 ((dominatesIterates_iff_le_of_nonpos v le_rfl).1 (h v hWitness)))]
 theorem weightedSimplex.const (h : weightedSimplex O a) (h0 : 0 ≤ O.ord2 a) : ∃ c : k, a = algebraMap k Φ c := by
   by_contra e
   have h1 := index_weight_pos_of_transcendental (transcendental_iff_ne_algebra_map.2 (not_exists.1 e))
   have h2 := h.compatible_pairing_sum_formula
   omega
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem weightedSimplex.hSegment (h : weightedSimplex O x) (α β : k) : weightedSimplex O (α • x + algebraMap k Φ β) :=
+theorem weightedSimplex.affine_transform (h : weightedSimplex O x) (α β : k) : weightedSimplex O (α • x + algebraMap k Φ β) :=
   fun v hWitness => ((h v hWitness).smul α).add (v.ordGe_zero_algebraMap β)
-theorem InitialLabel.ratio_scalar_descends (h : InitialLabel O x) (ha : weightedSimplex O a) (h1 : O.ord2 x ≤ O.ord2 a) : ∃ α β : k, a = α • x + algebraMap k Φ β := by
+theorem MinimalPoleFunction.ratio_scalar_descends (h : MinimalPoleFunction O x) (ha : weightedSimplex O a) (h1 : O.ord2 x ≤ O.ord2 a) : ∃ α β : k, a = α • x + algebraMap k Φ β := by
   have x0 : x ≠ 0 := fun e => by simpa [e] using h.neg
   obtain ⟨α, hα⟩ := O.exists_const_order_sub_ge_one (u := a * x⁻¹) (by
     simpa using ((O.ordGe_ord_self a).mono h1).mul (O.ordGe_ord_self x⁻¹))
   have h2 := hα.mul (O.ordGe_ord_self x)
-  rw [sub_mul, inv_mul_cancel_right₀ x0, ← Algebra.smul_def, le_base_of_le_direction _ (by have := h.neg; omega)] at h2
+  rw [sub_mul, inv_mul_cancel_right₀ x0, ← Algebra.smul_def, dominatesIterates_iff_le_of_nonpos _ (by have := h.neg; omega)] at h2
   have h3 : weightedSimplex O (a - α • x) := fun v hWitness => (ha v hWitness).sub2 ((h.reg v hWitness).smul α)
   obtain ⟨β, e⟩ := h3.const (by_contra fun n => by have := h.min _ h3 (not_le.1 n); omega)
   exact ⟨α, β, by rw [← e, add_sub_cancel]⟩
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem InitialLabel.hSegment (h : InitialLabel O x) {α : k} (hα : α ≠ 0) (β : k) :
-    InitialLabel O (α • x + algebraMap k Φ β) ∧ O.ord2 (α • x + algebraMap k Φ β) = O.ord2 x := by
-  have h1 := (le_base_of_le_direction O h.neg.le).1 (((O.ordGe_ord_self x).smul α).add ((O.ordGe_zero_algebraMap β).mono h.neg.le))
+theorem MinimalPoleFunction.affine_transform (h : MinimalPoleFunction O x) {α : k} (hα : α ≠ 0) (β : k) :
+    MinimalPoleFunction O (α • x + algebraMap k Φ β) ∧ O.ord2 (α • x + algebraMap k Φ β) = O.ord2 x := by
+  have h1 := (dominatesIterates_iff_le_of_nonpos O h.neg.le).1 (((O.ordGe_ord_self x).smul α).add ((O.ordGe_zero_algebraMap β).mono h.neg.le))
   have h2 : O.ord2 (α • x + algebraMap k Φ β) < 0 := by_contra fun n => by
-    have h3 := (((le_base_of_le_direction O le_rfl).2 (not_lt.1 n)).sub2 (O.ordGe_zero_algebraMap β)).smul α⁻¹
-    rw [add_sub_cancel_right, inv_smul_smul₀ hα, le_base_of_le_direction O le_rfl] at h3
+    have h3 := (((dominatesIterates_iff_le_of_nonpos O le_rfl).2 (not_lt.1 n)).sub2 (O.ordGe_zero_algebraMap β)).smul α⁻¹
+    rw [add_sub_cancel_right, inv_smul_smul₀ hα, dominatesIterates_iff_le_of_nonpos O le_rfl] at h3
     exact h3.not_gt h.neg
-  exact ⟨⟨h.reg.hSegment α β, h2, fun a b c => (h.min a b c).trans h1⟩, (h.min _ (h.reg.hSegment α β) h2).antisymm h1⟩
+  exact ⟨⟨h.reg.affine_transform α β, h2, fun a b c => (h.min a b c).trans h1⟩, (h.min _ (h.reg.affine_transform α β) h2).antisymm h1⟩
 omit [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ] in
-theorem exists_minimal_pole_function (h : weightedSimplex O a) (h0 : O.ord2 a < 0) : ∃ x, InitialLabel O x ∧ O.ord2 a ≤ O.ord2 x := by
+theorem exists_minimal_pole_function (h : weightedSimplex O a) (h0 : O.ord2 a < 0) : ∃ x, MinimalPoleFunction O x ∧ O.ord2 a ≤ O.ord2 x := by
   obtain ⟨_, ⟨x, h1, h2, rfl⟩, h3⟩ := Int.exists_greatest_of_bdd (P := fun n => ∃ x, weightedSimplex O x ∧ n < 0 ∧ O.ord2 x = n)
     ⟨0, fun _ ⟨_, _, e, _⟩ => e.le⟩ ⟨_, a, h, h0, rfl⟩
   exact ⟨x, ⟨h1, h2, fun b c d => h3 _ ⟨b, c, d, rfl⟩⟩, h3 _ ⟨a, h, h0, rfl⟩⟩
 
-theorem InitialLabel.alg_closed_points_very_dense (h : InitialLabel O x) {m n : ℕ} (hm : -(m : ℤ) ≤ O.ord2 x) (S : Finset (IndexSet k Φ)) (hS : O ∉ S)
+theorem MinimalPoleFunction.alg_closed_points_very_dense (h : MinimalPoleFunction O x) {m n : ℕ} (hm : -(m : ℤ) ≤ O.ord2 x) (S : Finset (IndexSet k Φ)) (hS : O ∉ S)
     (hn : m * n < S.card) : ∃ V : Finset k, n < V.card ∧ ∀ c ∈ V, ∃ v ∈ S, v.OrderGE (x - algebraMap k Φ c) 1 := by
   classical
   choose! c hc using fun v (hWitness : v ∈ S) => v.exists_const_order_sub_ge_one (h.reg v fun e => hS (e ▸ hWitness))
   refine ⟨S.image c, Nat.lt_of_mul_lt_mul_left (hn.trans_le (Finset.card_le_mul_card_image S m fun b _ => ?_)),
     fun b hb => (Finset.mem_image.1 hb).elim fun v e => ⟨v, e.1, by rw [← e.2]; exact hc v e.1⟩⟩
-  obtain ⟨h1, h2⟩ := h.hSegment one_ne_zero (-b)
+  obtain ⟨h1, h2⟩ := h.affine_transform one_ne_zero (-b)
   rw [one_smul, map_neg, ← sub_eq_add_neg] at h1 h2
   have h0 : x - algebraMap k Φ b ≠ 0 := fun e => by simpa [e] using h1.neg
   obtain ⟨T, t1, t2⟩ := exists_zero_places_sum_eq_degree (k := k) (x - algebraMap k Φ b)
@@ -154,7 +154,7 @@ theorem exists_minpoly_with_pole_bounds (φ : E →ₐ[k] L) {O : IndexSet k L} 
       ∑ W ∈ stableLead j (upper_companion φ O), ramificationBound j W * (upper_companion φ O).ord2 ((minpoly E x).coeff i) :=
     Finset.sum_le_sum fun W hW => by
       rw [← mem_jetLead.1 hW, ← order_map]
-      refine (le_base_of_le_direction W (Finset.sum_nonpos fun l _ => ?_)).1 (key W i)
+      refine (dominatesIterates_iff_le_of_nonpos W (Finset.sum_nonpos fun l _ => ?_)).1 (key W i)
       split_ifs
       exacts [mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h0, le_rfl]
   have h2 : ∀ l, ∑ W ∈ stableLead j (upper_companion φ O), (if upper_companion (ψ l) W = O then ramificationBound (ψ l) W * O.ord2 x else 0) =
@@ -173,7 +173,7 @@ theorem exists_minpoly_with_pole_bounds (φ : E →ₐ[k] L) {O : IndexSet k L} 
     ← Nat.cast_sum, sum_step_index_eq_sum_range] at h1
   exact le_of_mul_le_mul_left ((mul_le_mul_of_nonpos_right (Nat.cast_le.2 h3) h0).trans h1) (Nat.cast_pos.2 (extDegree_pos j))
 
-theorem exists_power_series_correction (φ : E →ₐ[k] L) {O : IndexSet k L} {x : L} {z : E} (h : InitialLabel O x) (h' : InitialLabel (upper_companion φ O) z) :
+theorem exists_power_series_correction (φ : E →ₐ[k] L) {O : IndexSet k L} {x : L} {z : E} (h : MinimalPoleFunction O x) (h' : MinimalPoleFunction (upper_companion φ O) z) :
     O.ord2 x ≤ (upper_companion φ O).ord2 z ∧ ((upper_companion φ O).ord2 z ≤ O.ord2 x → ∃ (m : ℕ) (α β : ℕ → k), 0 < m ∧ m ≤ growthRate φ ∧
       (m = 1 → growthRate φ = 1) ∧ x ^ m + ∑ i ∈ Finset.range m, (α i • φ z + algebraMap k L (β i)) * x ^ i = 0 ∧
       (∀ α' β' : ℕ → k, ∑ i ∈ Finset.range m, (α' i • φ z + algebraMap k L (β' i)) * x ^ i = 0 →
@@ -195,7 +195,7 @@ theorem exists_power_series_correction (φ : E →ₐ[k] L) {O : IndexSet k L} {
       (by rw [Finset.sum_range, degree_eq_natDegree p1.ne_zero]; exact degree_sum_fin_lt _)
       (by simpa [eval₂_finset_sum] using r))
     simp only [finset_sum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range, hi, if_true, coeff_zero] at h1
-    have h2 : α' i = 0 := by_contra fun n => by simpa [h1] using (h'.hSegment n (β' i)).1.neg
+    have h2 : α' i = 0 := by_contra fun n => by simpa [h1] using (h'.affine_transform n (β' i)).1.neg
     exact ⟨h2, by simpa [h2] using h1⟩
   have rel : x ^ p.natDegree + ∑ i ∈ Finset.range p.natDegree, (α i • φ z + algebraMap k L (β i)) * x ^ i = 0 := by
     rw [p1.as_sum] at hLatticeMem
@@ -203,14 +203,14 @@ theorem exists_power_series_correction (φ : E →ₐ[k] L) {O : IndexSet k L} {
   refine ⟨_, α, β, m0, hPoleBound, fun e1 => ?_, rel, hIndep, fun c r r' => ?_⟩
   · rw [e1, Finset.sum_range_one, pow_one, pow_zero, mul_one, add_eq_zero_iff_neg_eq] at rel
     have a0 : α 0 ≠ 0 := fun n => by simpa [n, h.neg.ne] using congrArg O.ord2 rel
-    obtain ⟨-, a2⟩ := h'.hSegment a0 (β 0)
+    obtain ⟨-, a2⟩ := h'.affine_transform a0 (β 0)
     have a3 : ∀ w, w.ord2 x = ramificationBound φ w * (upper_companion φ w).ord2 (α 0 • z + algebraMap k E (β 0)) := fun w => by
       rw [← order_map, map_add, map_smul, φ.commutes, ← rel, IndexSet.order_neg3]
     have hEq := a3 O
     rw [a2, ← le.antisymm ge, eq_comm, mul_eq_right₀ h.neg.ne] at hEq
     rw [← sum_step_index_eq_sum_range φ (upper_companion φ O), Finset.sum_eq_single_of_mem O (mem_jetLead.2 rfl) fun w hw n => ?_]
     · exact_mod_cast hEq
-    have hValEq := (le_base_of_le_direction w le_rfl).1 (h.reg w n)
+    have hValEq := (dominatesIterates_iff_le_of_nonpos w le_rfl).1 (h.reg w n)
     rw [a3, mem_jetLead.1 hw, a2] at hValEq
     exact absurd (mul_neg_of_pos_of_neg (Nat.cast_pos.2 (ramIndex_pos φ w)) h'.neg) hValEq.not_gt
   · have h1 : p.IsRoot (algebraMap k E c) := by

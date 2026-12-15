@@ -14,10 +14,10 @@ variable {L A : Type} [Field L] [CommRing A] [Algebra L A]
 private theorem point_aeval_eq_eval (χ : A →ₐ[L] L) (y z : A) (P : MvPolynomial (Fin 2) L) :
     χ (aeval ![y, z] P) = eval ![χ y, χ z] P := by
   rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
-  have hWitness : (fun i => χ (![y, z] i)) = ![χ y, χ z] := by
+  have hVecEq : (fun i => χ (![y, z] i)) = ![χ y, χ z] := by
     funext i
     fin_cases i <;> rfl
-  rw [hWitness]
+  rw [hVecEq]
   exact congrFun (MvPolynomial.aeval_eq_eval _) P
 
 theorem plane_relation_finite_extension (y z : A) (F : MvPolynomial (Fin 2) L)
@@ -30,20 +30,20 @@ theorem plane_relation_finite_extension (y z : A) (F : MvPolynomial (Fin 2) L)
     have hIndexJ : Ideal.span {y, z} ≠ (⊤ : Ideal A) := by
       intro hIndexJ
       set B := (aeval (R := L) ![y, z]).range
-      have hyMem : y ∈ B := ⟨X 0, by simp⟩
-      have hNotMem : z ∈ B := ⟨X 1, by simp⟩
-      let I : Ideal B := Ideal.span {⟨y, hyMem⟩, ⟨z, hNotMem⟩}
+      have hyB : y ∈ B := ⟨X 0, by simp⟩
+      have hzB : z ∈ B := ⟨X 1, by simp⟩
+      let I : Ideal B := Ideal.span {⟨y, hyB⟩, ⟨z, hzB⟩}
       have hle : (⊤ : Submodule B A) ≤ I • ⊤ := by
         intro x _
         have hx : x ∈ Ideal.span {y, z} := hIndexJ ▸ Submodule.mem_top
         obtain ⟨a, b, rfl⟩ := Ideal.mem_span_pair.mp hx
-        have h1 : (⟨y, hyMem⟩ : B) • a ∈ I • (⊤ : Submodule B A) :=
+        have h1 : (⟨y, hyB⟩ : B) • a ∈ I • (⊤ : Submodule B A) :=
           Submodule.smul_mem_smul (Ideal.subset_span (by simp)) Submodule.mem_top
-        have h2 : (⟨z, hNotMem⟩ : B) • b ∈ I • (⊤ : Submodule B A) :=
+        have h2 : (⟨z, hzB⟩ : B) • b ∈ I • (⊤ : Submodule B A) :=
           Submodule.smul_mem_smul (Ideal.subset_span (by simp)) Submodule.mem_top
-        have e1 : (⟨y, hyMem⟩ : B) • a = a * y := by
+        have e1 : (⟨y, hyB⟩ : B) • a = a * y := by
           rw [Subalgebra.smul_def, smul_eq_mul, mul_comm]
-        have e2 : (⟨z, hNotMem⟩ : B) • b = b * z := by
+        have e2 : (⟨z, hzB⟩ : B) • b = b * z := by
           rw [Subalgebra.smul_def, smul_eq_mul, mul_comm]
         rw [← e1, ← e2]
         exact Submodule.add_mem _ h1 h2
@@ -75,10 +75,10 @@ theorem plane_relation_finite_extension (y z : A) (F : MvPolynomial (Fin 2) L)
   · rintro ⟨χ, hy, hz⟩
     have := congrArg χ hF
     rw [point_aeval_eq_eval, hy, hz, map_zero] at this
-    have hZeroAux : (![0, 0] : Fin 2 → L) = 0 := by
+    have hZeroVec : (![0, 0] : Fin 2 → L) = 0 := by
       funext i
       fin_cases i <;> rfl
-    rw [hZeroAux, eval_zero, constantCoeff_eq] at this
+    rw [hZeroVec, eval_zero, constantCoeff_eq] at this
     exact this
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.ComplexBranchEstimates.SmoothPointCriterion.FinitePlaneExtension

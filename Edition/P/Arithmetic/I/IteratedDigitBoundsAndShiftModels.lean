@@ -9,7 +9,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
@@ -28,15 +28,15 @@ private theorem up_prependDigit_eq_prependDigit_up (x : LevelFunction W j) : (pr
     funext fun ω => (DigitPartitionGeometry.reduce_down (Nat.le_succ j) _).symm
   simp only [LevelFunction.up, prependDigit, low, high]
 
-theorem preserve_relation_under_pre (hPreAdd : PreLineDecomposition) (hPreBounds : PreTransformBounds) :
+theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTransform : PreTransformBounds) :
     PrependDigitComparisonLift := by
   intro p _ _ W _ j l θ R t x q x' hp hsum h
   obtain ⟨⟨hXPolar, hNormSq, hPolar⟩, ⟨lx, hLy, lq⟩, split⟩ := h
   have one : ∀ {k} {y : LevelFunction W k}, Le y (partitionValue W) → Le y fun E => (1 : ℝ≥0) • partitionValue W E := fun hy => by
     simpa using hy
-  have hXPolarBound := hPreBounds hXPolar (one lx)
-  have hNormSqBound := hPreBounds hNormSq (one hLy)
-  have hPolarBound := hPreBounds hPolar lq
+  have hXPolarBound := hPreTransform hXPolar (one lx)
+  have hNormSqBound := hPreTransform hNormSq (one hLy)
+  have hPolarBound := hPreTransform hPolar lq
   have nu := symmetric_up_succ hNormSq
   refine ⟨⟨prependDigit_eq_pre_one x ▸ hXPolarBound.1, prependDigit_eq_pre_one x' ▸ hNormSqBound.1, hPolarBound.1⟩, ⟨?_, ?_, hPolarBound.2.1⟩, ?_⟩
   · rw [prependDigit_eq_pre_one]
@@ -50,13 +50,13 @@ theorem preserve_relation_under_pre (hPreAdd : PreLineDecomposition) (hPreBounds
         (digit_zero_down_bijective (j + 1)))).comp
       (uniform_fibers_equiv (Equiv.prodProdProdComm _ _ _ _))
   obtain ⟨hN, hB, hNB⟩ := nondegenerate_pair_iff.1 all
-  have hIndepZ : Indep (pair2 (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂))
+  have hPairIndep : Indep (pair2 (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂))
       (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂))) Z :=
     hi.mono (DigitPartitionGeometry.determined_comp (fun a : ZMod (p ^ (j + 1 + 1)) × ZMod (p ^ (j + 1 + 1)) =>
       ((slotCompression p 0 a.1, slotCompression p 0 a.2), (down3 p (j + 1) a.1, down3 p (j + 1) a.2)))
           (pair2 A₁ A₂)) fun _ _ e => e
-  have hIndepSplit := indep_pair_of_pair_indep hNB hIndepZ
-  have hDownPairIndepZ := TowerApproximation.indep_of_determined_left hIndepZ (TowerApproximation.snd_factors_through_pair _ _)
+  have hIndepSplit := indep_pair_of_pair_indep hNB hPairIndep
+  have hDownPairIndepZ := TowerApproximation.indep_of_determined_left hPairIndep (TowerApproximation.snd_factors_through_pair _ _)
   have hDownLeftDetermined : determinedBy (down3 p (j + 1) ∘ A₁) (pair2 (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂)) Z) :=
     fun _ _ e => congrArg Prod.fst (congrArg Prod.fst e)
   have hDownRightDetermined : determinedBy (down3 p (j + 1) ∘ A₂) (pair2 (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂)) Z) :=
@@ -77,11 +77,11 @@ theorem preserve_relation_under_pre (hPreAdd : PreLineDecomposition) (hPreBounds
         ((l • x (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) (sampleDegrees v)) ⊞₂ l • x'.up (j + 1)
             (down3 p (j + 1) ∘ A₂)) ⊞₂ c v) := by
     intro v
-    rw [up_prependDigit_eq_prependDigit_up, prependDigit_eq_pre_one, prependDigit_eq_pre_one, ← smul_box, hPreAdd hXPolar (one lx) nu A₁ A₂ hA,
+    rw [up_prependDigit_eq_prependDigit_up, prependDigit_eq_pre_one, prependDigit_eq_pre_one, ← smul_box, hSmulBox hXPolar (one lx) nu A₁ A₂ hA,
         one_smul, smul_box, smul_box]
     exact (dist_box_and_assoc_of_indep hIndepSplit ((polar_partitionElement hN.1).smul l) (fixed_smul (partitionElement_fixedByStabilizer hN.1) l)
       (fixed_box (fixed_smul (hShiftAux x hXPolar _) l) (fixed_smul hEquivMono l)) (hCFixed v)).2.symm
-  have hLineEq : (cutThreePointAtSix θ fun v => (l • prependDigit x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (prependDigit x').up (j + 1 + 1) A₂)
+  have hLiftedSum : (cutThreePointAtSix θ fun v => (l • prependDigit x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (prependDigit x').up (j + 1 + 1) A₂)
       ⊞₂ c v) =
       R • partitionValue W (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)) ⊞₂ cutThreePointAtSix θ fun v =>
         (l • x (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) (sampleDegrees v)) ⊞₂ l • x'.up (j + 1)
@@ -97,14 +97,14 @@ theorem preserve_relation_under_pre (hPreAdd : PreLineDecomposition) (hPreBounds
             (down3 p (j + 1) ∘ A₂)) ⊞₂ cutThreePointAtSix θ c) := by
     have hSmulPrepend : R • prependDigit (x'.up (j + 1)) A₂ = pre R (fun E => R • x'.up (j + 1) E) A₂ := by
       simp only [prependDigit, pre, smul_box]
-    rw [up_prependDigit_eq_prependDigit_up, hSmulPrepend, hPreAdd hPolar lq (DigitPartitions.symmetric_smul nu R) A₁ A₂ hA 6]
+    rw [up_prependDigit_eq_prependDigit_up, hSmulPrepend, hSmulBox hPolar lq (DigitPartitions.symmetric_smul nu R) A₁ A₂ hA 6]
     exact (dist_box_and_assoc_of_indep hIndepSplit ((polar_partitionElement hN.1).smul R) (fixed_smul (partitionElement_fixedByStabilizer hN.1) R)
       (fixed_box (hShiftAux q hPolar 6) (fixed_smul hEquivMono R)) (fixed_cut_three_point hp hIndepSplit.2.1 hCFixed θ)).2.symm
-  rw [hLineEq, hPreCutEq]
+  rw [hLiftedSum, hPreCutEq]
   exact (pow_le_pow_left₀ dist_nonneg (EquivariantPartitions.dist_box_le_right _ _ _) 2).trans
       (split _ _ Z c hB hDownPairIndepZ hc)
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -114,7 +114,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 private theorem nondegenerate_of_inverse_maps {α β : Type} [Fintype α] [Fintype β] {V : SampleDomain → α} (h : Uniform2 V)
@@ -210,9 +210,9 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     have o₁ : determinedBy S (pair2 N' (pair2 L' S)) := fun _ _ e => congrArg (fun x => x.2.2) e
     have o₂ : determinedBy N' (pair2 N' (pair2 L' S)) := fun _ _ e => congrArg (fun x => x.1) e
     have hDetPair : determinedBy L' (pair2 N' (pair2 L' S)) := fun _ _ e => congrArg (fun x => x.2.1) e
-    have hSmulBoxMem : Invariant2 (pair2 N' (pair2 L' S)) (l • partitionValue W S ⊞₂ l • a) :=
+    have hPartitionSumFixed : Invariant2 (pair2 N' (pair2 L' S)) (l • partitionValue W S ⊞₂ l • a) :=
         (stabilizer_fixed_closed_subcone _).1.box _ (hFixedS.mono o₁) _ ((hSmulMem l).mono o₂)
-    have hFactorAux : Invariant2 (pair2 N' (pair2 L' S)) (Q ⊞₂ s • a) :=
+    have hQSumFixed : Invariant2 (pair2 N' (pair2 L' S)) (Q ⊞₂ s • a) :=
         (stabilizer_fixed_closed_subcone _).1.box _ (hFixedQ.mono hDetPair) _ ((hSmulMem s).mono o₂)
     have prod := (indep_product_formulas hIndepPair (hPolar2.smul l) (hPolar2.smul s) (by rw [smul_box_smul_same]; exact hPolar2.smul _)
         (hSmulMem l) (hSmulMem s)
@@ -220,7 +220,7 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     rw [pre, smul_box, smul_smul, box_comm _ Q, ← hs, ← MetricCone2.box_smul_box_smul_add,
       box_comm (Q ⊞₂ s • a ⊞₂ l • a) F', box_comm (Q ⊞₂ s • a) (l • a),
       ← independent_box_rotate hPairBound hPolarF hFixedF ((hSmulMem l).mono hDetN) hFixedBox, box_comm F' (l • a), split,
-      independent_box_rotate iA nb fb (hFixedS.mono o₁) ((hSmulMem l).mono o₂), independent_box_rotate iA nb fb hSmulBoxMem hFactorAux,
+      independent_box_rotate iA nb fb (hFixedS.mono o₁) ((hSmulMem l).mono o₂), independent_box_rotate iA nb fb hPartitionSumFixed hQSumFixed,
           box_comm (l • partitionValue W S) (l • a),
       box_comm Q (s • a), prod, smul_box_smul_same, add_comm l s, box_comm (l • partitionValue W S) Q]
 
@@ -236,7 +236,7 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
       pair_proj_nested_box_of_indep iC hIndepC (EquivariantIndependence.fst_factors_through_pair _ _) nb fb (hPolar2.smul _) (hSmulMem _) fU
     _ = pre l (meet2 W l fun E => ρ • q E) E := by rw [pre, projected_shift_eq_of_pair eqv l hNondegC]
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -246,7 +246,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
@@ -276,7 +276,7 @@ theorem diagonal_identity : DiagonalPartitionIdentity := by
   intro p _ _ W _ j l η D L E hE
   exact iterated_prepend_diagonal L j E hE
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -286,7 +286,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 
 namespace IteratedPreEstimate
@@ -315,14 +315,14 @@ theorem iterated_prepend_succ_succ {D : WeightedSupportSystem W} {η l : ℝ} (L
     model_integral_le_pow L (i + 1) (j + 1) = prependDigit (model_integral_le_pow L i j) := by
   simp only [model_integral_le_pow]
 
-theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreBounds : PreTransformBounds) {D : WeightedSupportSystem W} {η l : ℝ}
+theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreTransform : PreTransformBounds) {D : WeightedSupportSystem W} {η l : ℝ}
     (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l)
     (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (model_integral_le_pow L i j) ∧ Le (model_integral_le_pow L i j) (partitionValue W)
   | 0, j => ⟨(L.good j).symmetric2, (L.good j).le_partition growthLabelVertex⟩
   | i + 1, 0 => ⟨(L.good 0).symmetric2, (L.good 0).le_partition growthLabelVertex⟩
   | i + 1, j + 1 => by
-    obtain ⟨hn, hle⟩ := iterated_prepend_symmetric_le hPreBounds growthLabelVertex L i j
-    have h := hPreBounds (c := 1) hn (by simpa only [one_smul] using hle)
+    obtain ⟨hn, hle⟩ := iterated_prepend_symmetric_le hPreTransform growthLabelVertex L i j
+    have h := hPreTransform (c := 1) hn (by simpa only [one_smul] using hle)
     simp only [pre_one_eq_prependDigit, one_smul] at h
     rw [iterated_prepend_succ_succ]
     exact ⟨h.1, h.2.1⟩
@@ -330,7 +330,7 @@ theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreBounds : PreTr
 end IteratedPreEstimate
 
 open IteratedPreEstimate in
-theorem iterate_pre (hLevelComparison : PrependDigitLevelComparison) (hPreBounds : PreTransformBounds)
+theorem iterate_pre (hLevelComparison : PrependDigitLevelComparison) (hPreTransform : PreTransformBounds)
     (hComparisonLift : PrependDigitComparisonLift) (hProjectionCommutes : ProjectionPreCommutation) : IteratedPreEstimate := by
   intro p _ _ W _ n i j l ρ t J η D L hN growthLabelVertex hρ hij hjn
   induction i generalizing j with
@@ -340,13 +340,13 @@ theorem iterate_pre (hLevelComparison : PrependDigitLevelComparison) (hPreBounds
     obtain ⟨q, hq, hm, hle⟩ := ih (j := j) (by omega) (by omega)
     refine ⟨pre (upperScaleNN η l) q, hComparisonLift hN.seven_le_p hN.sum hq, ?_⟩
     have eq := hProjectionCommutes (hN.le.2.1.trans (le_mul_of_one_le_left (by positivity) hρ)) hq.symmetric2.2.2
-    have hu := iterated_prepend_symmetric_le hPreBounds growthLabelVertex L i (j + 1)
-    have h := hPreBounds hm (projected_shift_le_scaled_partition (hq.symmetric2.2.2.eqv.smul ρ) l)
+    have hu := iterated_prepend_symmetric_le hPreTransform growthLabelVertex L i (j + 1)
+    have h := hPreTransform hm (projected_shift_le_scaled_partition (hq.symmetric2.2.2.eqv.smul ρ) l)
     refine ⟨symmetric_congr_nondegenerate eq h.1, le_congr_nondegenerate eq ?_⟩
     have := h.2.2 _ (symmetric_smul hu.1 l) hle
     rwa [pre_smul_eq_smul_prependDigit] at this
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -356,7 +356,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ShiftLevelExistence
@@ -391,7 +391,7 @@ theorem choose_model : ShiftLevelExistence := by
       (i₀.1.of_determined fun ω ω' h => by simp only [lift2, h]) hRenameZ]
   rfl
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

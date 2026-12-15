@@ -202,14 +202,14 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
   have hfr : ∀ x, IsFrame2 (inverseBasisMatrix top bot x w) :=
       fun x => SaturationOfEqualPairedWeights.isFrame_addScaledRows hinj x hw
   have hip := SaturatedFiltrationAdditivity.inner_eq_integral_mul hR hDataZ hw hinj h₁ h₂
-  have hProduct3 : ∀ t x, c₁.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₁ → c₂.eval2 t =
+  have hGenericFiberImp : ∀ t x, c₁.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₁ → c₂.eval2 t =
       ξ Z (inverseBasisMatrix top bot x w) b₂ →
       (c₁ ⊞₂ c₂).eval2 t = ξ Z (inverseBasisMatrix top bot x w) (b₁ + b₂) := by
     intro t x e₁ e₂
     rw [LocalModels.ProjectiveFiltration.genericFiber_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
       hR.add _ _ _ _ hDataZ (hfr x)]
-  refine ⟨h₁.fin.box h₂.fin, hProduct3 _ _ h₁.fib h₂.fib, ?_, ?_⟩
-  · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hProduct3 _ _ e₁ e₂
+  refine ⟨h₁.fin.box h₂.fin, hGenericFiberImp _ _ h₁.fib h₂.fib, ?_, ?_⟩
+  · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hGenericFiberImp _ _ e₁ e₂
   · have hInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
       hN (RingHom.injective _ (OnePoint.coe_injective h))
     have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
@@ -413,14 +413,14 @@ namespace ScaledDistanceBoundOfGram
 
 variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 
-theorem dist_box_le_zero_of_gram_bounds {h z V : X} {c : ℝ≥0} {κ : ℝ} (hH3 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z)
-    (hRegularH : dist h V ≤ c * norm2 z) (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
+theorem dist_box_le_zero_of_gram_bounds {h z V : X} {c : ℝ≥0} {κ : ℝ} (hInnerLower : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z)
+    (hDistLe41 : dist h V ≤ c * norm2 z) (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
   have hy := inner_box_left_of_compatible h (c • z) V
   rw [inner_smul_right2] at hy
   have hn := normOf_box_sq (c • z) V
   rw [normOf_smul, inner_smul_left2] at hn
   have hsq : dist h V ^ 2 ≤ (c * norm2 z) ^ 2 :=
-    pow_le_pow_left₀ dist_nonneg hRegularH 2
+    pow_le_pow_left₀ dist_nonneg hDistLe41 2
   rw [dist_sq_eq_norm_sq_sub_inner] at hsq
   have hd := dist_sq_eq_norm_sq_sub_inner h (c • z ⊞₂ V)
   have hc : (0 : ℝ) ≤ c := c.2
@@ -444,11 +444,11 @@ theorem dist_box_scaled_le_dist_double (z V : X) (c : ℝ≥0) : dist (c • z �
 end ScaledDistanceBoundOfGram
 
 theorem scaled_distance_bound_of_gram : ScaledDistanceBoundOfGram := by
-  intro p _ _ W h z V c κ hH3 hRegularH hzV hGramEq11
+  intro p _ _ W h z V c κ hInnerLower hDistLe41 hzV hGramEq11
   calc dist h ((c + 2) • z) ≤ dist h (c • z ⊞₂ V) + dist (c • z ⊞₂ V) ((c + 2) • z) :=
         dist_triangle _ _ _
     _ ≤ 0 + dist V ((2 : ℝ≥0) • z) :=
-        add_le_add (ScaledDistanceBoundOfGram.dist_box_le_zero_of_gram_bounds hH3 hRegularH hzV) (ScaledDistanceBoundOfGram.dist_box_scaled_le_dist_double z V c)
+        add_le_add (ScaledDistanceBoundOfGram.dist_box_le_zero_of_gram_bounds hInnerLower hDistLe41 hzV) (ScaledDistanceBoundOfGram.dist_box_scaled_le_dist_double z V c)
     _ = √(2 * κ) := by rw [zero_add, ScaledDistanceBoundOfGram.dist_double_eq_sqrt_of_gram hGramEq11]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

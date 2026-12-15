@@ -34,19 +34,19 @@ private theorem ideal_germ_map_eq_basic_open {X : Scheme.{u}} (I : X.IdealSheafD
       = Ideal.map (X.presheaf.germ (X.affineBasicOpen f).1 x hxf).hom
           (I.ideal (X.affineBasicOpen f)) := by
   have hxf' : x ∈ X.basicOpen f := hxf
-  have hGerm3 : (X.presheaf.germ (X.basicOpen f) x hxf').hom.comp
+  have hGermComp : (X.presheaf.germ (X.basicOpen f) x hxf').hom.comp
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
       = (X.presheaf.germ U.1 x hxU).hom := by
     rw [← CommRingCat.hom_comp, X.presheaf.germ_res]
   have h1 : Ideal.map (X.presheaf.germ (X.basicOpen f) x hxf').hom
       (Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom (I.ideal U))
       = Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U) := by
-    rw [Ideal.map_map, hGerm3]
+    rw [Ideal.map_map, hGermComp]
   rw [← h1]
   exact congrArg (fun J : Ideal Γ(X, X.basicOpen f) =>
     Ideal.map (X.presheaf.germ (X.basicOpen f) x hxf').hom J) (I.map_ideal_basicOpen U f)
 
-private theorem ideal_germ_map_eq {X : Scheme.{u}} (I : X.IdealSheafData) (x : X)
+private theorem map_germ_ideal_eq {X : Scheme.{u}} (I : X.IdealSheafData) (x : X)
     (V U : X.affineOpens) (hxV : x ∈ V.1) (hxU : x ∈ U.1) :
     Ideal.map (X.presheaf.germ V.1 x hxV).hom (I.ideal V)
       = Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U) := by
@@ -66,7 +66,7 @@ theorem stalk_ideal_eq_germ_map (I : X.IdealSheafData) (x : X) (U : X.affineOpen
   rw [h]
   refine le_antisymm (iSup_le ?_) ?_
   · rintro ⟨V, hxV⟩
-    exact le_of_eq (ideal_germ_map_eq I x V U hxV hx)
+    exact le_of_eq (map_germ_ideal_eq I x V U hxV hx)
   · exact le_iSup (fun V : {V : X.affineOpens // x ∈ V.1.1} =>
       Ideal.map (X.presheaf.germ V.1.1 x V.2).hom (I.ideal V.1)) ⟨U, hx⟩
 
@@ -89,7 +89,7 @@ theorem stalk_ideal_top (x : X) : stalkIdeal (⊤ : X.IdealSheafData) x = ⊤ :=
   rw [map_one] at h2
   exact (Ideal.eq_top_iff_one _).mpr (SetLike.le_def.mp h3 h2)
 
-theorem stalkIdeal_bot (x : X) : stalkIdeal (⊥ : X.IdealSheafData) x = ⊥ := by
+theorem stalk_ideal_bot (x : X) : stalkIdeal (⊥ : X.IdealSheafData) x = ⊥ := by
   have h : ∀ U : X.affineOpens, (⊥ : X.IdealSheafData).ideal U = ⊥ := fun U => by simp
   simp only [stalkIdeal, h, Ideal.map_bot, iSup_bot]
 
@@ -200,7 +200,7 @@ theorem order_at_top (x : X) : orderAt (⊤ : X.IdealSheafData) x = 0 := by
   rw [order_at_eq_stalk_order, stalk_ideal_top, idealOrder_top]
 
 theorem order_at_bot (x : X) : orderAt (⊥ : X.IdealSheafData) x = ⊤ := by
-  rw [order_at_eq_stalk_order, stalkIdeal_bot, idealOrder_bot]
+  rw [order_at_eq_stalk_order, stalk_ideal_bot, idealOrder_bot]
 
 theorem order_at_antitone {I J : X.IdealSheafData} (h : I ≤ J) (x : X) :
     orderAt J x ≤ orderAt I x :=
@@ -325,31 +325,31 @@ private theorem map_radical_at_minimal_prime {R S : Type*} [CommRing R] [CommRin
     (J : Ideal R) (hIndexJ : J.IsRadical) (hJLe15 : J ≤ p)
     (hBoundaryCard : ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p) :
     Ideal.map (algebraMap R S) J = IsLocalRing.maximalIdeal S := by
-  have hMapEq12 : Ideal.map (algebraMap R S) p = IsLocalRing.maximalIdeal S :=
+  have hMapMax : Ideal.map (algebraMap R S) p = IsLocalRing.maximalIdeal S :=
     IsLocalization.AtPrime.map_eq_maximalIdeal ..
   have hMaximalComapLe : Ideal.comap (algebraMap R S) (IsLocalRing.maximalIdeal S) ≤ p := by
     intro r hr
     by_contra hrp
     rw [Ideal.mem_comap] at hr
-    have hAux17 : r ∈ p.primeCompl := hrp
-    have hunit : IsUnit (algebraMap R S r) := IsLocalization.map_units S ⟨r, hAux17⟩
-    have hUnit := (IsLocalRing.mem_maximalIdeal _).mp hr
-    rw [mem_nonunits_iff] at hUnit
-    exact hUnit hunit
-  refine le_antisymm (le_trans (Ideal.map_mono hJLe15) (le_of_eq hMapEq12)) ?_
+    have hrCompl : r ∈ p.primeCompl := hrp
+    have hunit : IsUnit (algebraMap R S r) := IsLocalization.map_units S ⟨r, hrCompl⟩
+    have hNotUnit := (IsLocalRing.mem_maximalIdeal _).mp hr
+    rw [mem_nonunits_iff] at hNotUnit
+    exact hNotUnit hunit
+  refine le_antisymm (le_trans (Ideal.map_mono hJLe15) (le_of_eq hMapMax)) ?_
   have hle : IsLocalRing.maximalIdeal S ≤ (Ideal.map (algebraMap R S) J).radical := by
     rw [Ideal.radical_eq_sInf]
     refine le_sInf ?_
-    rintro P ⟨hPBound3, hPprime⟩
+    rintro P ⟨hPMem, hPprime⟩
     have : P.IsPrime := hPprime
-    have hPMaximal : P ≤ IsLocalRing.maximalIdeal S := IsLocalRing.le_maximalIdeal hPprime.ne_top
+    have hPLeMax : P ≤ IsLocalRing.maximalIdeal S := IsLocalRing.le_maximalIdeal hPprime.ne_top
     have h1 : Ideal.comap (algebraMap R S) P = p := by
       refine hBoundaryCard _ (Ideal.comap_isPrime (algebraMap R S) P) ?_ ?_
       · rw [← Ideal.map_le_iff_le_comap]
-        exact hPBound3
-      · exact le_trans (Ideal.comap_mono hPMaximal) hMaximalComapLe
+        exact hPMem
+      · exact le_trans (Ideal.comap_mono hPLeMax) hMaximalComapLe
     have heq : IsLocalRing.maximalIdeal S = P := by
-      rw [← hMapEq12, ← h1]
+      rw [← hMapMax, ← h1]
       exact IsLocalization.map_under p.primeCompl S P
     exact heq.le
   refine hle.trans ?_
@@ -364,23 +364,23 @@ theorem stalk_vanishing_ideal_at_generic (Z : TopologicalSpace.Closeds X) (ξ : 
   obtain ⟨U, hMemU4⟩ := X.exists_affineOpen_mem ξ
   have hxU : ξ ∈ U.1 := hMemU4
   have hU : IsAffineOpen U.1 := U.2
-  have hClosedUnion : IsClosed (Z : Set X) := Z.2
+  have hZClosed : IsClosed (Z : Set X) := Z.2
   have hcont : Continuous (⇑(hU.fromSpec)) := (hU.fromSpec).continuous
-  have hXiAux9 : ξ ∈ T := by
+  have hXiT : ξ ∈ T := by
     rw [← hξ]
     exact subset_closure (Set.mem_singleton ξ)
-  have hXiSupport : ξ ∈ (Z : Set X) := hT.1.2 hXiAux9
-  have hClosed10 : IsClosed ((⇑hU.fromSpec ⁻¹' (Z : Set X)) : Set (PrimeSpectrum Γ(X, U.1))) :=
-    hClosedUnion.preimage hcont
-  have hJDef2 : (Scheme.IdealSheafData.vanishingIdeal Z).ideal U
+  have hXiZ : ξ ∈ (Z : Set X) := hT.1.2 hXiT
+  have hPreClosed : IsClosed ((⇑hU.fromSpec ⁻¹' (Z : Set X)) : Set (PrimeSpectrum Γ(X, U.1))) :=
+    hZClosed.preimage hcont
+  have hIdealEq : (Scheme.IdealSheafData.vanishingIdeal Z).ideal U
       = PrimeSpectrum.vanishingIdeal (⇑hU.fromSpec ⁻¹' (Z : Set X)) := rfl
   have hfp : (⇑(hU.fromSpec)) (hU.primeIdealOf ⟨ξ, hxU⟩) = ξ :=
     hU.fromSpec_primeIdealOf ⟨ξ, hxU⟩
-  have hMemW5 : hU.primeIdealOf ⟨ξ, hxU⟩ ∈ (⇑(hU.fromSpec) ⁻¹' (Z : Set X)) := by
+  have hPrimeMem : hU.primeIdealOf ⟨ξ, hxU⟩ ∈ (⇑(hU.fromSpec) ⁻¹' (Z : Set X)) := by
     show (⇑(hU.fromSpec)) (hU.primeIdealOf ⟨ξ, hxU⟩) ∈ (Z : Set X)
     rw [hfp]
-    exact hXiSupport
-  rw [stalk_ideal_eq_germ_map _ ξ U hxU, hJDef2]
+    exact hXiZ
+  rw [stalk_ideal_eq_germ_map _ ξ U hxU, hIdealEq]
   let stalkAlgebra5 : Algebra Γ(X, U.1) (X.presheaf.stalk ξ) :=
     (X.presheaf.germ U.1 ξ hxU).hom.toAlgebra
   have hloc : IsLocalization (hU.primeIdealOf ⟨ξ, hxU⟩).asIdeal.primeCompl
@@ -391,11 +391,11 @@ theorem stalk_vanishing_ideal_at_generic (Z : TopologicalSpace.Closeds X) (ξ : 
   refine map_radical_at_minimal_prime (hU.primeIdealOf ⟨ξ, hxU⟩).asIdeal _
     (PrimeSpectrum.isRadical_vanishingIdeal _) ?_ ?_
   · intro f hf
-    exact (PrimeSpectrum.mem_vanishingIdeal _ _).mp hf _ hMemW5
-  · intro q hq hSpanLe hqp
+    exact (PrimeSpectrum.mem_vanishingIdeal _ _).mp hf _ hPrimeMem
+  · intro q hq hqMem hqp
     have hQW : (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ∈
         ((⇑hU.fromSpec ⁻¹' (Z : Set X)) : Set (PrimeSpectrum Γ(X, U.1))) :=
-      mem_closed_of_vanishing_ideal_le _ hClosed10 ⟨q, hq⟩ hSpanLe
+      mem_closed_of_vanishing_ideal_le _ hPreClosed ⟨q, hq⟩ hqMem
     have hQP : (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ⤳ hU.primeIdealOf ⟨ξ, hxU⟩ := by
       rw [specializes_iff_mem_closure, PrimeSpectrum.closure_singleton,
         PrimeSpectrum.mem_zeroLocus]
@@ -403,27 +403,27 @@ theorem stalk_vanishing_ideal_at_generic (Z : TopologicalSpace.Closeds X) (ξ : 
     have hSpecializes2 : (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ⤳ ξ := by
       have hMapped := hQP.map hcont
       rwa [hfp] at hMapped
-    have hPointSupport : (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ∈ (Z : Set X) := hQW
+    have hqZ : (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ∈ (Z : Set X) := hQW
     have hirr : IsIrreducible
         (closure {(⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1))}) :=
       isIrreducible_singleton.closure
-    have hClosureSubset2 : closure {(⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1))} ⊆ (Z : Set X) :=
-      hClosedUnion.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hPointSupport)
-    have hNotMem22 : T ⊆ closure {(⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1))} := by
+    have hClosureSub : closure {(⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1))} ⊆ (Z : Set X) :=
+      hZClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hqZ)
+    have hTSub : T ⊆ closure {(⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1))} := by
       rw [← hξ]
       exact closure_minimal
         (Set.singleton_subset_iff.mpr (specializes_iff_mem_closure.mp hSpecializes2)) isClosed_closure
-    have hmax := hT.2 ⟨hirr, hClosureSubset2⟩ hNotMem22
-    have hzBound3 : (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ∈ T :=
+    have hmax := hT.2 ⟨hirr, hClosureSub⟩ hTSub
+    have hqT : (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) ∈ T :=
       hmax (subset_closure (Set.mem_singleton _))
-    have hSpecialization2 : ξ ⤳ (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) :=
-      specializes_iff_mem_closure.mpr (by rw [hξ]; exact hzBound3)
+    have hSpecializes : ξ ⤳ (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) :=
+      specializes_iff_mem_closure.mpr (by rw [hξ]; exact hqT)
     have hind : Topology.IsInducing (⇑(hU.fromSpec)) :=
       (hU.fromSpec).isOpenEmbedding.toIsEmbedding.toIsInducing
     have h3 : (⇑(hU.fromSpec)) (hU.primeIdealOf ⟨ξ, hxU⟩) ⤳
         (⇑(hU.fromSpec)) (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) := by
       rw [hfp]
-      exact hSpecialization2
+      exact hSpecializes
     have hPQ : hU.primeIdealOf ⟨ξ, hxU⟩ ⤳ (⟨q, hq⟩ : PrimeSpectrum Γ(X, U.1)) :=
       hind.specializes_iff.mp h3
     have hpq : (hU.primeIdealOf ⟨ξ, hxU⟩).asIdeal ≤ q := by
@@ -467,13 +467,13 @@ private theorem map_maximal_ideal_of_inverse {R S : Type*} [CommRing R] [CommRin
     rwa [hgf] at h2
   · intro z hz
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hz
-    have hzSpec3 : g z ∈ IsLocalRing.maximalIdeal R := by
+    have hMaxMem : g z ∈ IsLocalRing.maximalIdeal R := by
       rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
       intro hu
       apply hz
       have h2 := hu.map f
       rwa [hfg] at h2
-    have h3 : f (g z) ∈ Ideal.map f (IsLocalRing.maximalIdeal R) := Ideal.mem_map_of_mem _ hzSpec3
+    have h3 : f (g z) ∈ Ideal.map f (IsLocalRing.maximalIdeal R) := Ideal.mem_map_of_mem _ hMaxMem
     rwa [hfg] at h3
 
 private theorem ideal_order_map_of_inverse {R S : Type*} [CommRing R] [CommRing S]
@@ -504,11 +504,11 @@ theorem order_at_comap_open_immersion {Y : Scheme.{u}} (h : Y ⟶ X) [IsOpenImme
     orderAt (I.comap h) y = orderAt I (h.base y) := by
   obtain ⟨U, hyMem6⟩ := Y.exists_affineOpen_mem y
   have hyU : y ∈ U.1 := hyMem6
-  have hAffineOpen : IsAffineOpen (h ''ᵁ U.1) := U.2.image_of_isOpenImmersion h
+  have hImgAffine : IsAffineOpen (h ''ᵁ U.1) := U.2.image_of_isOpenImmersion h
   have hxV : h.base y ∈ (h ''ᵁ U.1) := ⟨y, hyU, rfl⟩
   let appEquiv : Γ(X, h ''ᵁ U.1) ≃+* Γ(Y, U.1) := (h.appIso U.1).commRingCatIsoToRingEquiv
-  have auxiliaryBlockCompatibility : (I.comap h).ideal U
-      = Ideal.map ((h.appIso U.1).hom).hom (I.ideal ⟨h ''ᵁ U.1, hAffineOpen⟩) := by
+  have hComapIdeal : (I.comap h).ideal U
+      = Ideal.map ((h.appIso U.1).hom).hom (I.ideal ⟨h ''ᵁ U.1, hImgAffine⟩) := by
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I h U]
     exact Ideal.comap_symm appEquiv ..
   have key : (h.appIso U.1).inv ≫
@@ -516,7 +516,7 @@ theorem order_at_comap_open_immersion {Y : Scheme.{u}} (h : Y ⟶ X) [IsOpenImme
       = Y.presheaf.germ U.1 y hyU := by
     rw [← Category.assoc, Scheme.Hom.appIso_inv_app]
     exact Y.presheaf.germ_res _ y hxV
-  have hGerm : (h.appIso U.1).hom ≫ Y.presheaf.germ U.1 y hyU
+  have hGermEq : (h.appIso U.1).hom ≫ Y.presheaf.germ U.1 y hyU
       = X.presheaf.germ (h ''ᵁ U.1) (h.base y) hxV ≫ h.stalkMap y := by
     calc (h.appIso U.1).hom ≫ Y.presheaf.germ U.1 y hyU
         = (h.appIso U.1).hom ≫ ((h.appIso U.1).inv ≫
@@ -527,7 +527,7 @@ theorem order_at_comap_open_immersion {Y : Scheme.{u}} (h : Y ⟶ X) [IsOpenImme
           (Scheme.Hom.germ_stalkMap h (h ''ᵁ U.1) y hxV).symm
   have hcomp : (Y.presheaf.germ U.1 y hyU).hom.comp ((h.appIso U.1).hom).hom
       = ((h.stalkMap y).hom).comp (X.presheaf.germ (h ''ᵁ U.1) (h.base y) hxV).hom := by
-    have h4 := congrArg CommRingCat.Hom.hom hGerm
+    have h4 := congrArg CommRingCat.Hom.hom hGermEq
     rwa [CommRingCat.hom_comp, CommRingCat.hom_comp] at h4
   have hInvStalkMap : ∀ x, ((inv (h.stalkMap y)).hom) ((h.stalkMap y).hom x) = x := fun x => by
     rw [hom_apply_of_comp_eq _ _ _ (IsIso.hom_inv_id (h.stalkMap y)) x, CommRingCat.hom_id]
@@ -537,7 +537,7 @@ theorem order_at_comap_open_immersion {Y : Scheme.{u}} (h : Y ⟶ X) [IsOpenImme
     rfl
   rw [order_at_eq_stalk_order, order_at_eq_stalk_order,
     stalk_ideal_eq_germ_map (I.comap h) y U hyU,
-    stalk_ideal_eq_germ_map I (h.base y) ⟨h ''ᵁ U.1, hAffineOpen⟩ hxV, auxiliaryBlockCompatibility, Ideal.map_map, hcomp,
+    stalk_ideal_eq_germ_map I (h.base y) ⟨h ''ᵁ U.1, hImgAffine⟩ hxV, hComapIdeal, Ideal.map_map, hcomp,
     ← Ideal.map_map]
   exact ideal_order_map_of_inverse (h.stalkMap y).hom (inv (h.stalkMap y)).hom hInvStalkMap hStalkMapInv _
 

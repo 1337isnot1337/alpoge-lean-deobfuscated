@@ -26,10 +26,10 @@ theorem exists_eval_det_ne_zero_of_indep {X : Type*} {r : ℕ} (g : Fin r → X 
       have h0 : φ (ρ x) = 0 := hle (Submodule.subset_span ⟨x, rfl⟩)
       rw [LinearMap.pi_apply_eq_sum_univ φ (ρ x)] at h0
       simpa [Finset.sum_apply, d, ρ, mul_comm] using h0
-    have hdNonneg := Fintype.linearIndependent_iff.1 hg d hd
+    have hCoeffZero := Fintype.linearIndependent_iff.1 hg d hd
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.pi_apply_eq_sum_univ φ v]
-    simp [show ∀ l, φ (fun j => if l = j then 1 else 0) = 0 from hdNonneg]
+    simp [show ∀ l, φ (fun j => if l = j then 1 else 0) = 0 from hCoeffZero]
   obtain ⟨κ, a, -, hSpanEq32, hli⟩ := exists_linearIndependent' K ρ
   rw [htop] at hSpanEq32
   let b := Basis.mk hli (by rw [hSpanEq32])
@@ -49,15 +49,15 @@ theorem exists_common_evaluation_basis {Z J : Type*} [Fintype J] (f : J → Z �
       (of fun i l => f (j l) (z i)).det ≠ 0 ∧ (of fun i l => f (j l) (z' i)).det ≠ 0 ∧
       ∀ g ∈ Submodule.span K (Set.range f), ∃ c : Fin r → K, ∀ w ∈ A ∪ B, g w = ∑ l, c l * f (j l) w := by
   classical
-  let overlapToInverseChart : J → (B → K) := fun j b => f j b
-  obtain ⟨κ, a, ha, hSpanEq32, hli⟩ := exists_linearIndependent' K overlapToInverseChart
+  let rowFun : J → (B → K) := fun j b => f j b
+  obtain ⟨κ, a, ha, hSpanEq32, hli⟩ := exists_linearIndependent' K rowFun
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
-  have hr : Fintype.card κ = finrank K (Submodule.span K (Set.range overlapToInverseChart)) := by
+  have hr : Fintype.card κ = finrank K (Submodule.span K (Set.range rowFun)) := by
     rw [← hSpanEq32, finrank_span_eq_card hli]
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
   let j : Fin (Fintype.card κ) → J := a ∘ e
-  have hLinIndepComp : LinearIndependent K (fun l => overlapToInverseChart (j l)) := hli.comp e e.injective
+  have hLinIndepComp : LinearIndependent K (fun l => rowFun (j l)) := hli.comp e e.injective
   have push : ∀ (c : Fin (Fintype.card κ) → K) (z : Z),
       ∑ j', (∑ l, if j l = j' then c l else 0) * f j' z = ∑ l, c l * f (j l) z := by
     intro c z
@@ -76,16 +76,16 @@ theorem exists_common_evaluation_basis {Z J : Type*} [Fintype J] (f : J → Z �
     funext x
     have hx := hB x x.2
     rw [push] at hx
-    simpa [Finset.sum_apply, overlapToInverseChart] using hx
+    simpa [Finset.sum_apply, rowFun] using hx
   obtain ⟨z', hz'⟩ := exists_eval_det_ne_zero_of_indep _ hLinIndepComp
   obtain ⟨z, hz⟩ := exists_eval_det_ne_zero_of_indep _ hLinIndepFun
   refine ⟨Fintype.card κ, j, fun i => z i, fun i => z' i, hr, fun i => ⟨(z i).2, (z' i).2⟩, hz, hz', ?_⟩
   intro g hg
   obtain ⟨p, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).1 hg
-  have hmem : (∑ j', p j' • overlapToInverseChart j') ∈ Submodule.span K (Set.range fun l => overlapToInverseChart (j l)) := by
-    have hTailBound : Set.range (fun l => overlapToInverseChart (j l)) = Set.range (overlapToInverseChart ∘ a) := by
-      rw [show (fun l => overlapToInverseChart (j l)) = (overlapToInverseChart ∘ a) ∘ e from rfl, Set.range_comp, e.range_eq_univ, Set.image_univ]
-    rw [hTailBound, hSpanEq32]
+  have hmem : (∑ j', p j' • rowFun j') ∈ Submodule.span K (Set.range fun l => rowFun (j l)) := by
+    have hRangeEq : Set.range (fun l => rowFun (j l)) = Set.range (rowFun ∘ a) := by
+      rw [show (fun l => rowFun (j l)) = (rowFun ∘ a) ∘ e from rfl, Set.range_comp, e.range_eq_univ, Set.image_univ]
+    rw [hRangeEq, hSpanEq32]
     exact Submodule.sum_mem _ fun j' _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j', rfl⟩)
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1 hmem
   refine ⟨c, ?_⟩
@@ -94,17 +94,17 @@ theorem exists_common_evaluation_basis {Z J : Type*} [Fintype J] (f : J → Z �
     intro x
     simp only [q, sub_mul, Finset.sum_sub_distrib, push]
     simp [Finset.sum_apply]
-  have hQLe : ∀ x ∈ B, ∑ j', q j' * f j' x = 0 := by
+  have hSumZero : ∀ x ∈ B, ∑ j', q j' * f j' x = 0 := by
     intro x hx
     rw [hq, sub_eq_zero]
     have := congrFun hc ⟨x, hx⟩
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, overlapToInverseChart] at this
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, rowFun] at this
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact this.symm
-  have hProduct := (h q).2 hQLe
+  have hqMem := (h q).2 hSumZero
   intro w hw
   rcases hw with hw | hw
-  · exact sub_eq_zero.1 ((hq w).symm.trans (hProduct w hw))
-  · exact sub_eq_zero.1 ((hq w).symm.trans (hQLe w hw))
+  · exact sub_eq_zero.1 ((hq w).symm.trans (hqMem w hw))
+  · exact sub_eq_zero.1 ((hq w).symm.trans (hSumZero w hw))
 
 end CanonicalHeights2.P.CommonEvaluationBases

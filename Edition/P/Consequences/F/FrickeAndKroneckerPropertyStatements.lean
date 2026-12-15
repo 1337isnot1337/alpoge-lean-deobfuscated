@@ -10,7 +10,7 @@ public import P.Consequences.M.ModularWitnessAndApproximationConditions
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Matrix Real
 open scoped MatrixGroups NNReal
@@ -70,4 +70,4 @@ def frickeFirstCoeffDifference : Prop :=
       HasShiftedQExpansion p p (fun τ => frickeScale 0 p * frickeFunction 0 p ![s', -1] τ) β' →
       β 0 = β' 0 ∧ β 1 - β' 1 = c * (rootOfUnity p ^ s.val - rootOfUnity p ^ s'.val)
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

@@ -58,13 +58,13 @@ theorem annihilator_orthogonal_of_approx (X : Module.End ℂ S) (J J' : ℕ → 
     (h : ∀ s : S, ⟪a, (s : Completion S)⟫_ℂ + ⟪b, ((X s : S) : Completion S)⟫_ℂ = 0) : ⟪a, u⟫_ℂ = 0 := by
   let K : ℕ → S →L[ℂ] S := fun k => (X ∘ₗ (J k).toLinearMap - (J k).toLinearMap ∘ₗ X).mkContinuous C' (hRBound24 k)
   let Y : ℕ → S →L[ℂ] S := fun k => (X ∘ₗ (J k).toLinearMap).mkContinuousOfExistsBound (hOpBound k)
-  have k1_2 : ∀ k s, K k s = X (J k s) - J k (X s) := fun _ _ => rfl
-  have one_le_y : ∀ k s, Y k s = X (J k s) := fun _ _ => rfl
+  have hKDef : ∀ k s, K k s = X (J k s) - J k (X s) := fun _ _ => rfl
+  have hYDef : ∀ k s, Y k s = X (J k s) := fun _ _ => rfl
   have e1 : ∀ k (v : Completion S), ⟪a, (J k - 1).completion v⟫_ℂ + ⟪b, (Y k).completion v⟫_ℂ = -⟪a, v⟫_ℂ := fun k v => by
     induction v using Completion.induction_on with
     | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
     | ih s =>
-      rw [ContinuousLinearMap.completion_apply_coe, ContinuousLinearMap.completion_apply_coe, one_le_y, show (J k - 1) s = J k s - s from rfl,
+      rw [ContinuousLinearMap.completion_apply_coe, ContinuousLinearMap.completion_apply_coe, hYDef, show (J k - 1) s = J k s - s from rfl,
         Completion.coe_sub, inner_sub_right]
       linear_combination h (J k s)
   have e2 : ∀ k (t : S) (v : Completion S), ⟪(t : Completion S), (Y k).completion v⟫_ℂ =
@@ -73,8 +73,8 @@ theorem annihilator_orthogonal_of_approx (X : Module.End ℂ S) (J J' : ℕ → 
     | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
     | ih s =>
       simp only [ContinuousLinearMap.completion_apply_coe, Completion.inner_coe]
-      rw [one_le_y, k1_2, inner_sub_right, hX, ← inner_conj_symm (J' k t), ← hIndexJ, inner_conj_symm, sub_add_cancel]
-  have e3 : ∀ k (c : Completion S), ⟪c, (Y k).completion u⟫_ℂ = ⟪c, (K k).completion u⟫_ℂ := fun k c => by
+      rw [hYDef, hKDef, inner_sub_right, hX, ← inner_conj_symm (J' k t), ← hIndexJ, inner_conj_symm, sub_add_cancel]
+  have hInnerYK : ∀ k (c : Completion S), ⟪c, (Y k).completion u⟫_ℂ = ⟪c, (K k).completion u⟫_ℂ := fun k c => by
     induction c using Completion.induction_on with
     | hp => exact isClosed_eq (by fun_prop) (by fun_prop)
     | ih t => rw [e2, p, add_zero]
@@ -84,13 +84,13 @@ theorem annihilator_orthogonal_of_approx (X : Module.End ℂ S) (J J' : ℕ → 
       have := (t s s').sub_const ⟪s', s⟫_ℂ
       rw [sub_self] at this
       exact this.congr fun k => (inner_sub_right _ _ _).symm) u a
-  have routing_lower_bound := tendsto_inner_completion_zero K C' hRBound24 (fun s s' => by
+  have hKey := tendsto_inner_completion_zero K C' hRBound24 (fun s s' => by
     have := (t s (X s')).sub (t (X s) s')
     rw [hX, sub_self] at this
-    exact this.congr fun k => by rw [k1_2, inner_sub_right, hX]) u b
-  have routing_index_count_le_two_pow_T := l1.add routing_lower_bound
-  simp only [← e3, e1, add_zero] at routing_index_count_le_two_pow_T
-  exact neg_eq_zero.1 (tendsto_const_nhds_iff.1 routing_index_count_le_two_pow_T)
+    exact this.congr fun k => by rw [hKDef, inner_sub_right, hX]) u b
+  have hSum := l1.add hKey
+  simp only [← hInnerYK, e1, add_zero] at hSum
+  exact neg_eq_zero.1 (tendsto_const_nhds_iff.1 hSum)
 
 theorem le_of_sq_le_sq6 {a b : ℝ} (h : 0 ≤ b) (k : a ^ 2 ≤ b ^ 2) : a ≤ b := (abs_le_of_sq_le_sq' k h).2
 
@@ -106,13 +106,13 @@ theorem norm_le_of_homotopy_estimate {d d' : Module.End ℂ S} (ad : ∀ u v, �
   have hNormLe48 := A.le_of_opNorm_le hA u
   have hOpBound := A.le_of_opNorm_le hA (d u)
   have hRBound24 := R.le_of_opNorm_le hR u
-  have first_construction_cost_le_size : ‖j - A (d u) - R u‖ ≤ 1 / 2 * ‖u‖ + f + D / 4 := by
+  have hResidBound : ‖j - A (d u) - R u‖ ≤ 1 / 2 * ‖u‖ + f + D / 4 := by
     have := norm_sub_le (j - A (d u)) (R u)
     have := norm_sub_le j (A (d u))
     linarith
-  have first_size_le_two_pow_T : ‖u‖ * ‖u‖ ≤ (1 / 2 * ‖u‖ + f + D / 4) * ‖u‖ + 1 / 4 * ‖u‖ * D := by
+  have hSqBound : ‖u‖ * ‖u‖ ≤ (1 / 2 * ‖u‖ + f + D / 4) * ‖u‖ + 1 / 4 * ‖u‖ * D := by
     rw [← inner_self_eq_norm_mul_norm (𝕜 := ℂ), inner_self_re_eq_norm, q]
-    exact (norm_sub_le _ _).trans (add_le_add ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right first_construction_cost_le_size (norm_nonneg _)))
+    exact (norm_sub_le _ _).trans (add_le_add ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right hResidBound (norm_nonneg _)))
       ((norm_inner_le_norm _ _).trans (mul_le_mul hNormLe48 a2 (norm_nonneg _) (by positivity))))
   rcases (norm_nonneg u).eq_or_lt with z | z
   · rw [← z]; positivity
@@ -141,13 +141,13 @@ theorem finiteDim_kernel_and_estimate {H : Type} [NormedAddCommGroup H] [InnerPr
   · rw [Set.range_comp]
     refine (Submodule.span_image K.subtype).trans ?_
     rw [← OrthonormalBasis.coe_toBasis, Module.Basis.span_eq, Submodule.map_subtype_top]
-  obtain ⟨w, tendsto_of_lipschitz_dense, two_mul_dist_le_of_geodesics⟩ : ∃ w : S →ₗ[ℂ] H, (∀ s, w s ∈ Kᗮ) ∧ ∀ s : S, ∃ k ∈ K, w s = ι s - k :=
+  obtain ⟨w, tendsto_of_lipschitz_dense, hDecomp⟩ : ∃ w : S →ₗ[ℂ] H, (∀ s, w s ∈ Kᗮ) ∧ ∀ s : S, ∃ k ∈ K, w s = ι s - k :=
     ⟨(LinearMap.id - K.starProjection.toLinearMap) ∘ₗ ι.toLinearMap, fun s => K.sub_starProjection_mem_orthogonal (ι s),
       fun s => ⟨_, K.starProjection_apply_mem (ι s), rfl⟩⟩
   by_contra hn
   have ex : ∀ j : ℕ, ∃ t : S, ‖w t‖ = 1 ∧ ‖D t‖ ≤ 1 / ((j : ℝ) + 1) := fun j => by
     obtain ⟨s, hs⟩ := not_forall.1 fun h => hn ⟨(j : ℝ) + 1, h⟩
-    obtain ⟨k, hk, q⟩ := two_mul_dist_le_of_geodesics s
+    obtain ⟨k, hk, q⟩ := hDecomp s
     have l : ((j : ℝ) + 1) * ‖D s‖ < ‖w s‖ := not_le.1 fun l => hs ⟨k, hk, by rwa [q] at l⟩
     have p : 0 < ‖w s‖ := lt_of_le_of_lt (by positivity) l
     refine ⟨((‖w s‖⁻¹ : ℝ) : ℂ) • s, ?_, ?_⟩ <;> rw [map_smul, norm_smul, Complex.norm_real, norm_inv, norm_norm]
@@ -158,25 +158,25 @@ theorem finiteDim_kernel_and_estimate {H : Type} [NormedAddCommGroup H] [InnerPr
   have hTendsto22 : Tendsto (fun j => D (t j)) atTop (𝓝 0) := squeeze_zero_norm t2 tendsto_one_div_add_atTop_nhds_zero_nat
   obtain ⟨y, -, φ, hφ, hTendstoNorm⟩ := (isCompact_closedBall (0 : Fin m → ℂ) ‖G‖).tendsto_subseq (x := fun j => G (w (t j))) fun j =>
     mem_closedBall_zero_iff.2 (G.unit_le_opNorm _ (t1 j).le)
-  have all_statements_of_orthogonal_to_both := hTendsto22.comp hφ.tendsto_atTop
+  have hSubseqTendsto := hTendsto22.comp hφ.tendsto_atTop
   have c : CauchySeq fun j => w (t (φ j)) := by
-    have l := ((cauchySeq_iff_tendsto_dist_atTop_0.1 hTendstoNorm.cauchySeq).const_mul 2).add (cauchySeq_iff_tendsto_dist_atTop_0.1 all_statements_of_orthogonal_to_both.cauchySeq)
+    have l := ((cauchySeq_iff_tendsto_dist_atTop_0.1 hTendstoNorm.cauchySeq).const_mul 2).add (cauchySeq_iff_tendsto_dist_atTop_0.1 hSubseqTendsto.cauchySeq)
     rw [mul_zero, add_zero] at l
     refine cauchySeq_iff_tendsto_dist_atTop_0.2 (squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) l)
-    obtain ⟨k, hk, q⟩ := two_mul_dist_le_of_geodesics (t (φ p.1) - t (φ p.2))
+    obtain ⟨k, hk, q⟩ := hDecomp (t (φ p.1) - t (φ p.2))
     simp only [Function.comp_apply, dist_eq_norm, ← map_sub, q]
     exact e _ k hk
   obtain ⟨u, hu⟩ := cauchySeq_tendsto_of_complete c
   have u1 : ‖u‖ = 1 := tendsto_nhds_unique hu.norm (by simp only [t1]; exact tendsto_const_nhds)
-  have hLeMul3 : u ∈ Kᗮ := K.isClosed_orthogonal.mem_of_tendsto hu (Eventually.of_forall fun j => tendsto_of_lipschitz_dense _)
-  have hLeU : u ∈ K := (hK u).2 fun s => by
-    have l := (tendsto_const_nhds (x := s)).inner (𝕜 := ℂ) all_statements_of_orthogonal_to_both
+  have huOrth : u ∈ Kᗮ := K.isClosed_orthogonal.mem_of_tendsto hu (Eventually.of_forall fun j => tendsto_of_lipschitz_dense _)
+  have huMem : u ∈ K := (hK u).2 fun s => by
+    have l := (tendsto_const_nhds (x := s)).inner (𝕜 := ℂ) hSubseqTendsto
     rw [inner_zero_right] at l
     refine tendsto_nhds_unique ((tendsto_const_nhds (x := ι (D s))).inner (𝕜 := ℂ) hu) (l.congr fun j => ?_)
-    obtain ⟨k, hk, q⟩ := two_mul_dist_le_of_geodesics (t (φ j))
+    obtain ⟨k, hk, q⟩ := hDecomp (t (φ j))
     rw [q, inner_sub_right, (hK k).1 hk, sub_zero, ι.inner_map_map, hD]
     rfl
-  rw [inner_self_eq_zero.1 (hLeMul3 u hLeU), norm_zero] at u1
+  rw [inner_self_eq_zero.1 (huOrth u huMem), norm_zero] at u1
   exact zero_ne_one u1
 
 theorem importedHeightGapProof (D : Module.End ℂ S) (hD : ∀ u v, ⟪D u, v⟫_ℂ = ⟪u, D v⟫_ℂ) (K : Submodule ℂ (Completion S))

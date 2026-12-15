@@ -172,7 +172,7 @@ end DerivationFrameExtensionReduction
 open DerivationFrameExtensionReduction in
 theorem assemble_derivation_lift_extension : DerivationFrameExtensionReduction := by
   intro hInput52 el 𝒢 𝒢' ε X L κ β _ _ v u hX hb
-  obtain ⟨c, of_injective3, hCSpec7, hCBound10⟩ := exists_embedding_complement ε.e
+  obtain ⟨c, hcSpec, hCSpec7, hCBound10⟩ := exists_embedding_complement ε.e
   have hle : 𝒢.s ≤ 𝒢'.s := by simpa using Fintype.card_le_of_embedding ε.e
   let v' : κ ⊕ Fin (𝒢'.s - 𝒢.s) → Derivation ℚ 𝒢'.K 𝒢'.K := Sum.elim (fun i => lift ε (v i)) fun m => 𝒢'.D (c m)
   let u' : β → Derivation ℚ 𝒢'.K 𝒢'.K := fun b => lift ε (u b)

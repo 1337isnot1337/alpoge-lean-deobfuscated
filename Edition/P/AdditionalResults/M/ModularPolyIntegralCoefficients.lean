@@ -28,7 +28,7 @@ theorem exists_integral_coeff_poly (m k : ℕ) :
     · rw [coeff_C, coeff_one]
       split_ifs <;> first | exact isIntegral_one | exact isIntegral_zero
     · simp [modularPoly, heckeReps]
-  have hProdBound : ∀ τ, modularPoly m τ =
+  have hPolyEq : ∀ τ, modularPoly m τ =
       ((Finset.univ.val.map fun x : heckeReps m ↦ jInvariant (heckeAct x τ)).map
         fun t ↦ X - C t).prod := by
     intro τ
@@ -40,7 +40,7 @@ theorem exists_integral_coeff_poly (m k : ℕ) :
     rw [Multiset.card_map, Finset.card_val, Finset.card_univ, Fintype.card_coe]
   rcases lt_or_ge (heckeReps m).card k with hk | hk
   · refine ⟨0, fun n ↦ by simpa using isIntegral_zero, fun τ ↦ ?_⟩
-    rw [eval_zero, hProdBound]
+    rw [eval_zero, hPolyEq]
     apply coeff_eq_zero_of_natDegree_lt
     rwa [natDegree_multiset_prod_X_sub_C_eq_card, hcard]
   choose c hc using fun x : heckeReps m ↦ exists_integral_qExpansion_heckeJ x.2
@@ -57,7 +57,7 @@ theorem exists_integral_coeff_poly (m k : ℕ) :
     fun τ ↦ ?_⟩
   · rw [coeff_C_mul, coeff_map]
     exact (isIntegral_one.neg.pow _).mul (Q.coeff n).2
-  · rw [hProdBound, Multiset.prod_X_sub_C_coeff _ (by rw [hcard]; exact hk), hcard, eval_mul, eval_C,
+  · rw [hPolyEq, Multiset.prod_X_sub_C_coeff _ (by rw [hcard]; exact hk), hcard, eval_mul, eval_C,
       eval_map_algebraMap, ← hQ]
 
 end ModularInvariant

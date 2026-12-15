@@ -53,9 +53,9 @@ lemma mul_height_bound_le_of_coeff_l1_norm_le {F ι κ : Type} [Field F] [Admiss
 
 lemma mul_two_pow_growth_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : g * 2 ^ G g ≤ G' g := by
   obtain ⟨⟨hmono, hG⟩, hG'⟩ := hL
-  have auxiliaryBlockCompatibility : id ≤ G := fun n => (Nat.le_self_pow (by omega) n).trans
+  have hIdLe : id ≤ G := fun n => (Nat.le_self_pow (by omega) n).trans
     ((Nat.pow_le_pow_left (by omega : n ≤ n + 2) _).trans (hG n))
-  have hg : g ≤ G g := auxiliaryBlockCompatibility g
+  have hg : g ≤ G g := hIdLe g
   have h2 : G g * 2 ^ G g ≤ G (G g) := by
     refine le_trans ?_ (hG (G g))
     rw [pow_add, mul_comm]
@@ -63,7 +63,7 @@ lemma mul_two_pow_growth_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ)
       ((Nat.le_self_pow (by omega) _).trans (Nat.pow_le_pow_left (by omega) _))
   calc g * 2 ^ G g ≤ G g * 2 ^ G g := Nat.mul_le_mul_right _ hg
     _ ≤ G^[2] g := h2
-    _ ≤ G^[97] (G^[2] g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 _
+    _ ≤ G^[97] (G^[2] g) := Function.id_le_iterate_of_id_le hIdLe 97 _
     _ = G^[99] g := (Function.iterate_add_apply G 97 2 g).symm
     _ ≤ G' g := hG' g
 
@@ -76,7 +76,7 @@ theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations :=
   let q : ι × κ → MvPolynomial ι F := fun b => map (algebraMap ℤ F) (a b.1 b.2)
   let p : κ → MvPolynomial ι F := fun k => C ((R : F)⁻¹) * map (algebraMap ℤ F) (f k)
   have hq : ∀ b, (q b).IsHomogeneous M := fun b => ((ha b.1).1 b.2).1.map _
-  have hRBound : (R : F) ≠ 0 := Nat.cast_ne_zero.mpr hR.ne'
+  have hRNeZero : (R : F) ≠ 0 := Nat.cast_ne_zero.mpr hR.ne'
   have h : ∀ i, ∑ k, (q (i, k)).eval x * (p k).eval x = x i ^ (M + m) := by
     intro i
     have hi := congrArg (aeval x) (ha i).2
@@ -90,7 +90,7 @@ theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations :=
   have hp : (fun k => (p k).eval x) = (R : F)⁻¹ • fun k => aeval x (f k) := by
     funext k
     simp [p, eval_map, aeval_def, algebraMap_int_eq]
-  rw [hp, logHeight_smul_eq_logHeight _ (inv_ne_zero hRBound)] at key
+  rw [hp, logHeight_smul_eq_logHeight _ (inv_ne_zero hRNeZero)] at key
   have hB : mulHeightBound q ≤ ((2 : ℝ) ^ G g) ^ totalWeight F :=
     mul_height_bound_le_of_coeff_l1_norm_le (fun b : ι × κ => a b.1 b.2) (G g) fun b => ((ha b.1).1 b.2).2.2
   have hd : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
@@ -98,7 +98,7 @@ theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations :=
     rw [Nat.card_eq_fintype_card]
     exact_mod_cast (by omega : card κ ≤ g)
   have hN : ((g * 2 ^ G g : ℕ) : ℝ) ≤ G' g := by exact_mod_cast mul_two_pow_growth_le_lift hL g
-  have hlog : Real.log ((Nat.card κ : ℝ) ^ totalWeight F * max (mulHeightBound q) 1) ≤
+  have hLogBound : Real.log ((Nat.card κ : ℝ) ^ totalWeight F * max (mulHeightBound q) 1) ≤
       G' g * finrank ℚ F := by
     have hX : (Nat.card κ : ℝ) ^ totalWeight F * max (mulHeightBound q) 1 ≤
         ((g * 2 ^ G g : ℕ) : ℝ) ^ totalWeight F := by

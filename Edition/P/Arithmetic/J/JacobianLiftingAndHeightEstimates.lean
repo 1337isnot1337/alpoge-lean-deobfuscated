@@ -410,7 +410,7 @@ theorem parameter_and_one_le_height {Q M : ℕ} {H S J : ℝ} (hH : 1 ≤ H) (hS
 end HeightComparison
 
 theorem height_estimate_of_lifting_data : HeightIterationStep := by
-  intro hSL hFAux3 hTB hA4 hAuxiliaryBound hCAux4 hGM hTranslate2 hPeriodAux k F _ _ _ _ _ d n L Q x₀ 𝓛 c hd hx0 hx1 hsize hCoeffCondition2
+  intro hSL hFAux hTB hA2 hAuxiliaryBound hCAux hGM hTranslate hPeriodAux k F _ _ _ _ _ d n L Q x₀ 𝓛 c hd hx0 hx1 hsize hCoeffCondition
       hs hL hNoPair
     hIndexJ
   have hSixLe : 6 ≤ factorialBound d := HeightComparison.six_le_invariantSizeBound d
@@ -424,21 +424,21 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
     exact HeightComparison.relation_of_zero_coordinate (t := lmulCharpolyCoeffs k d x₀ ∘ 𝓛.e) i hi Nat.one_le_two_pow
       (div_nonneg hJNonneg (by positivity))
   simp only [not_exists] at hz
-  obtain ⟨v, hWitness⟩ := hTB k d 𝓛 c _ hCoeffCondition2
-  obtain ⟨N, ξ, hN, hξ, hTranslateSpec⟩ := hTranslate2 d
+  obtain ⟨v, hWitness⟩ := hTB k d 𝓛 c _ hCoeffCondition
+  obtain ⟨N, ξ, hN, hξ, hTranslateSpec⟩ := hTranslate d
   have hg1 : 2 ^ 2 ^ L ≤ max (2 ^ 2 ^ L) (factorialBound d) := le_max_left _ _
   have hg2 : factorialBound d ≤ max (2 ^ 2 ^ L) (factorialBound d) := le_max_right _ _
   have hsize' := HeightComparison.system_size_mono hsize hg1
-  rcases hA4 d k d _ N 𝓛 c _ v ξ le_rfl hsize' hCoeffCondition2 hWitness fun i =>
+  rcases hA2 d k d _ N 𝓛 c _ v ξ le_rfl hsize' hCoeffCondition hWitness fun i =>
       HeightComparison.bounded_mono140 (hξ i) hg2 with
     hrel | hLocal9
   ·
-    have hFAuxInst := HeightComparison.projective_level_le_double_exp hFAux3 d n L
+    have hFAuxInst := HeightComparison.projective_level_le_double_exp hFAux d n L
     exact HeightComparison.relation_height_bound_mono hrel hFAuxInst
       (HeightComparison.growth_mul_le_height_div hFAuxInst (by linarith [HeightComparison.one_le_height2 c]) hS0 hIndexJ)
   have hG := hTranslateSpec k F x₀ 𝓛.s v hd hx0 hx1 (HeightComparison.tangent_rows_linear_independent hWitness) hLocal9
   obtain ⟨r, extendedSystem, c', x, V, A, f, hr, hsr, hSystemSpec, hSystemSize, hc', hApprox, hfAux, hxf, hxP⟩ :=
-    hAuxiliaryBound k d _ (factorialBound d) N 𝓛 c _ v ξ (by omega) hg2 hsize' hCoeffCondition2 hWitness hξ hz
+    hAuxiliaryBound k d _ (factorialBound d) N 𝓛 c _ v ξ (by omega) hg2 hsize' hCoeffCondition hWitness hξ hz
   have hHeightLower : 2 * ((n : ℝ) + 2) * (factorialBound d : ℝ) ≤ ht x₀ := by
     have h4 : ((4 * (n + 2) * factorialBound d : ℕ) : ℝ) ≤ (factorialTowerBound d n L : ℝ) := by exact_mod_cast hSizeLe
     push_cast at h4
@@ -461,7 +461,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
     intro l
     obtain ⟨P, hP, hPx⟩ := hxP l
     rw [hPx]
-    exact (hCAux4 k F d x₀ hd).2 _ P hP
+    exact (hCAux k F d x₀ hd).2 _ P hP
   have hDLeSq : d ≤ d ^ 2 := Nat.le_self_pow two_ne_zero d
   have hcard : Fintype.card (Fin 𝓛.s ⊕ Fin r) ≤ 2 * factorialBound d := by
     simp only [Fintype.card_sum, Fintype.card_fin]

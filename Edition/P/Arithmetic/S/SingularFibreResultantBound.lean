@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelFinitenessAndPointReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 open Polynomial IntermediateField
 
@@ -20,13 +20,13 @@ theorem natDegree_det_le3 {R : Type*} [CommRing R] {k n : ℕ} (M : Matrix (Fin 
     (h : ∀ i j, (M i j).natDegree ≤ n) : M.det.natDegree ≤ k * n := by
   rw [Matrix.det_apply]
   refine natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
-  have hProdBound : (∏ i, M (σ i) i).natDegree ≤ k * n := by
+  have hPermProductDegreeLe : (∏ i, M (σ i) i).natDegree ≤ k * n := by
     refine (natDegree_prod_le _ _).trans ?_
     calc ∑ i, (M (σ i) i).natDegree ≤ ∑ _i : Fin k, n := Finset.sum_le_sum fun i _ => h _ _
       _ = k * n := by simp
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;> rw [hs]
-  · simpa using hProdBound
-  · simpa using hProdBound
+  · simpa using hPermProductDegreeLe
+  · simpa using hPermProductDegreeLe
 
 theorem sylvester_entry_natDegree_le {R : Type*} [CommRing R] {f g : R[X][X]} {n : ℕ}
     (hf : ∀ i, (f.coeff i).natDegree ≤ n) (hg : ∀ i, (g.coeff i).natDegree ≤ n) (m d : ℕ)
@@ -60,34 +60,34 @@ theorem model_separable [CharZero F] {G : F[X][X]} {t y : K} (hG : ArithmeticRes
   set φ : F[X] →+* F⟮t⟯ := (aeval (AdjoinSimple.gen F t)).toRingHom
   have hinj : Function.Injective φ := aeval_gen_injective2 hG.transcendental
   have : CharZero F⟮t⟯ := charZero_of_injective_algebraMap (algebraMap F F⟮t⟯).injective
-  have hRoot5 : aeval y (G.map φ) = 0 := by
+  have hAevalMapEqZero : aeval y (G.map φ) = 0 := by
     rw [aeval_def, eval₂_map]
     convert hG.root using 2
     exact RingHom.ext fun p => algebraMap_aeval_gen t p
-  have hNonzero : G.map φ ≠ 0 := by
+  have hMapNeZero : G.map φ ≠ 0 := by
     intro h
     have := hG.natDegree_pos
     rw [← natDegree_map_eq_of_injective hinj, h, natDegree_zero] at this
     exact lt_irrefl _ this
-  have hint : IsIntegral F⟮t⟯ y := IsAlgebraic.isIntegral ⟨_, hNonzero, hRoot5⟩
+  have hint : IsIntegral F⟮t⟯ y := IsAlgebraic.isIntegral ⟨_, hMapNeZero, hAevalMapEqZero⟩
   have htop : F⟮t⟯⟮y⟯ = ⊤ := by
     apply restrictScalars_injective F
     rw [adjoin_simple_adjoin_simple, restrictScalars_top]
     exact hG.adjoin_eq
   have hIndexWeightEq : (minpoly F⟮t⟯ y).natDegree = (G.map φ).natDegree := by
     rw [← adjoin.finrank hint, htop, finrank_top', natDegree_map_eq_of_injective hinj, hG.natDegree_eq]
-  obtain ⟨q, hq⟩ := minpoly.dvd F⟮t⟯ y hRoot5
+  obtain ⟨q, hq⟩ := minpoly.dvd F⟮t⟯ y hAevalMapEqZero
   have hQNeZero : q ≠ 0 := by
     rintro rfl
-    exact hNonzero (by simpa using hq)
-  have hqDeg : q.natDegree = 0 := by
+    exact hMapNeZero (by simpa using hq)
+  have hQDegreeZero : q.natDegree = 0 := by
     have := congrArg natDegree hq
     rw [natDegree_mul (minpoly.ne_zero hint) hQNeZero] at this
     omega
   have hc : q.coeff 0 ≠ 0 := by
     intro h
-    exact hQNeZero (by rw [eq_C_of_natDegree_eq_zero hqDeg, h, map_zero])
-  rw [hq, eq_C_of_natDegree_eq_zero hqDeg, Separable, derivative_mul, derivative_C, mul_zero, add_zero,
+    exact hQNeZero (by rw [eq_C_of_natDegree_eq_zero hQDegreeZero, h, map_zero])
+  rw [hq, eq_C_of_natDegree_eq_zero hQDegreeZero, Separable, derivative_mul, derivative_C, mul_zero, add_zero,
     isCoprime_mul_unit_right (isUnit_C.mpr (Ne.isUnit hc))]
   exact (minpoly.irreducible hint).separable
 
@@ -134,7 +134,7 @@ theorem singular_fibres_bounded : SingularFibreBound := by
   have hR : R ≠ 0 := resultant_derivative_ne_zero4 hG
   have hm := hG.natDegree_pos
   have hmn : G.natDegree ≤ n := hIndexWeightEq.1
-  have hDegR : R.natDegree ≤ (2 * n - 1) * n := by
+  have hRDegreeLe : R.natDegree ≤ (2 * n - 1) * n := by
     have hd : (derivative G).natDegree ≤ G.natDegree - 1 := natDegree_derivative_le G
     calc R.natDegree ≤ (G.natDegree + (derivative G).natDegree) * n :=
           natDegree_det_le3 _ (sylvester_entry_natDegree_le hIndexWeightEq.2 (natDegree_coeff_derivative_le2 hIndexWeightEq.2) _ _)
@@ -156,11 +156,11 @@ theorem singular_fibres_bounded : SingularFibreBound := by
           ((Multiset.toFinset_card_le _).trans ((card_roots' _).trans (natDegree_map_le.trans hmn)))
       _ = R.roots.toFinset.card * n := by simp
       _ ≤ R.natDegree * n := Nat.mul_le_mul_right _ ((Multiset.toFinset_card_le _).trans (card_roots' _))
-      _ ≤ (2 * n - 1) * n * n := Nat.mul_le_mul_right _ hDegR
+      _ ≤ (2 * n - 1) * n * n := Nat.mul_le_mul_right _ hRDegreeLe
       _ = n ^ 2 * (2 * n - 1) := by ring
   calc _ ≤ (T : Set (F × F)).encard := Set.encard_le_encard hsub
     _ = T.card := Set.encard_coe_eq_coe_finsetCard T
     _ ≤ ((n ^ 2 * (2 * n - 1) : ℕ) : ℕ∞) := by exact_mod_cast hcard
     _ = _ := by push_cast [ENat.natCast_sub]; rfl
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

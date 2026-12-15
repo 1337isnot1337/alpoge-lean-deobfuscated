@@ -25,7 +25,7 @@ theorem scale_moment_bounds : scaleMomentBounds := by
     have : (0 : ℝ) ≤ 11 * (n : ℝ) := by positivity
     linarith
   have tpos : 0 < W.t := by linarith
-  have hBGe : 1 ≤ W.b := by have := hB.hTwentyLeB; omega
+  have hBGe : 1 ≤ W.b := by have := hB.twentyLeB; omega
   have hη : etaOfScale W.t = (W.t ^ 2)⁻¹ := by
     show W.t⁻¹ ^ 2 = _
     rw [inv_pow]

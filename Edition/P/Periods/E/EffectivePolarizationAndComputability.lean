@@ -43,7 +43,7 @@ theorem generatedBySmallTrace_of_finite2 : ∀ (κ : Type) [Fintype κ] [Decidab
 theorem idempotent_bounded : ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (j : Matrix κ κ ℝ) E t,
     Fintype.card κ ≤ t → IsPrincipalPolarization j E → GeneratedBySmallTrace j E t → ∀ e ∈ endomorphismRing j, e * e = e →
       HasBoundedSplitting j e (finalCoordinateBound (t * t)).factorial := by
-  intro κ _ _ j E t hκ hE hS e he hIdem4
+  intro κ _ _ j E t hκ hE hS e he hCond
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
   have isPolarizedBound_of_level : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
@@ -57,7 +57,7 @@ theorem idempotent_bounded : ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (j : 
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans
       (Nat.le_self_pow two_ne_zero _)))
   obtain ⟨r, x, w, hx, hw⟩ := isPolarizedBound_of_level.exists_adjoint_sum_of_idempotent
-    (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) (e := ⟨e, he⟩) (Subtype.ext hIdem4)
+    (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) (e := ⟨e, he⟩) (Subtype.ext hCond)
   have key : (w : Matrix κ κ ℤ) * E⁻¹ * ∑ k, (x k : Matrix κ κ ℤ)ᵀ * E * x k =
       (finalCoordinateBound (t * t)).factorial • e := by
     rw [mul_assoc, Finset.mul_sum]
@@ -101,7 +101,7 @@ theorem exists_bounded_matrix_square_identity : ∀ (κ : Type) [Fintype κ] [De
   obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_even_odd_split_of_pos_roots hl hχ
   have lt (i) : l i ≤ t :=
     (single_le_sum (fun j _ => (hl j).le) (mem_univ i)).trans (tr.ge.trans (by exact_mod_cast ht))
-  have rowSchedule (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
+  have hProdLe (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
     refine (prod_le_prod₀ (fun i _ => (add_pos p (hl i)).le) fun i _ =>
       add_le_add q (lt i)).trans ?_
     rw [prod_const, card_univ]
@@ -117,7 +117,7 @@ theorem exists_bounded_matrix_square_identity : ∀ (κ : Type) [Fintype κ] [De
     rw [map_mul, z, zero_mul, map_sub] at e
     rw [map_add] at f
     have := prod_pos fun j (_ : j ∈ univ) => add_pos (hl i) (hl j)
-    constructor <;> linarith [rowSchedule _ (hl i) ((lt i).trans (by linarith))]
+    constructor <;> linarith [hProdLe _ (hl i) ((lt i).trans (by linarith))]
   have B₀ : 0 < (2 * t + 1) ^ t := by positivity
   obtain ⟨m, hm⟩ :=
     Nat.dvd_factorial D₀ (hD.trans (Nat.pow_le_pow_right B₀ (hκ.trans (Nat.le_add_right t 2))))
@@ -138,7 +138,7 @@ theorem exists_bounded_matrix_square_identity : ∀ (κ : Type) [Fintype κ] [De
     all_goals simp
   refine ⟨_, q ∘ (Fintype.equivFin _).symm, le_trans ?_ (Nat.self_le_factorial _), ?_⟩
   · have s : ∑ k ∈ range n, c k ≤ (2 * t + 1) ^ t :=
-      Nat.cast_le (α := ℝ).1 (sc.trans_le (rowSchedule 1 one_pos (by linarith [t.cast_nonneg (α := ℝ)])))
+      Nat.cast_le (α := ℝ).1 (sc.trans_le (hProdLe 1 one_pos (by linarith [t.cast_nonneg (α := ℝ)])))
     rw [Fintype.card_sigma]
     refine (sum_le_sum (g := fun x : range n × range n => c x.1 * c x.2) fun x _ => ?_).trans ?_
     · rw [Fintype.card_fin]
@@ -168,47 +168,47 @@ theorem effective_polarized_period_comparison : ∀ (g h t : ℕ) (Λ : AddSubgr
     (W : Matrix (Fin h) (Fin h) ℂ) j Ω, 2 * h ≤ t → IsPeriodLatticeRetract2 Λ W → IsComplexStructure (periodMatrix W) j →
     GeneratedBySmallTrace j (-J (Fin h) ℤ) t → IsCommensuratePeriodLattice Λ Ω t.factorial →
       HasPolarizedPeriodMaps Ω W (adjustedCurvePointCountBound t).factorial := by
-  have norm_dist_estimates := exists_bounded_matrix_square_identity
+  have hAux := exists_bounded_matrix_square_identity
   unfold adjustedCurvePointCountBound
-  generalize powerTowerBound = H at norm_dist_estimates ⊢
-  rintro g h t Λ W j' Ω ht ⟨hW, M, Q, specialize2, hQ, hM⟩ p' span ⟨hOmegaPos, N, N₀, h₁, h₂⟩
-  obtain ⟨j, p, pr⟩ := exists_principal_complexStructure hOmegaPos
-  obtain ⟨j'', p'', hNonzeroLift⟩ := exists_principal_complexStructure hW
+  generalize powerTowerBound = H at hAux ⊢
+  rintro g h t Λ W j' Ω ht ⟨hW, M, Q, hMQ, hQ, hM⟩ p' span ⟨hPolar, N, N₀, h₁, h₂⟩
+  obtain ⟨j, p, pr⟩ := exists_principal_complexStructure hPolar
+  obtain ⟨j'', p'', hPr⟩ := exists_principal_complexStructure hW
   obtain rfl : j' = j'' := p'.real_matrix_eq_of_mul_eq (p'.1.trans p''.1.symm)
-  have le : g ≤ h := by simpa [specialize2] using (rank_mul_le_left Q M).trans (rank_le_width Q)
+  have le : g ≤ h := by simpa [hMQ] using (rank_mul_le_left Q M).trans (rank_le_width Q)
   have card : Fintype.card (Fin g ⊕ Fin g) ≤ t := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have card' : Fintype.card (Fin h ⊕ Fin h) ≤ t := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨A, hA, lA2⟩ :=
+  obtain ⟨A, hA, hAEq⟩ :=
     IsComplexStructure.exists_intertwining_matrix p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff3.1 (h₁ _ (by
     rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ u]
     exact hQ _ (mem_periodLattice_iff3.2 ⟨m, rfl⟩)))
-  obtain ⟨B, hB, hBoundAux2⟩ :=
+  obtain ⟨B, hB, hBEq⟩ :=
     IsComplexStructure.exists_intertwining_matrix p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff3.1 (by
     rw [← mulVec_mulVec, smul_mulVec]
     exact (hM _).1 (h₂ _ (mem_periodLattice_iff3.2 ⟨m, rfl⟩)))
-  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_independent_intertwiners hNonzeroLift (IsPrincipalPolarization.hasTraceDuality hNonzeroLift card' span)
-    (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') lA2 hBoundAux2
+  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_independent_intertwiners hPr (IsPrincipalPolarization.hasTraceDuality hPr card' span)
+    (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') hAEq hBEq
       (IsComplexStructure.mul_cast_injective p (by
       have c : (t.factorial • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ →
         ℂ) = t.factorial • 1 :=
         (map_nsmul (Int.castRingHom ℂ).mapMatrix _ 1).trans (by rw [map_one])
       rw [map_intCast_mul7, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, c, ← Matrix.mul_assoc,
         Matrix.mul_assoc N⁻¹,
-        ← Matrix.mul_assoc Q, specialize2, Matrix.one_mul, Matrix.mul_smul, nonsing_inv_mul _ u,
+        ← Matrix.mul_assoc Q, hMQ, Matrix.one_mul, Matrix.mul_smul, nonsing_inv_mul _ u,
           Matrix.smul_mul,
         Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]))
-  obtain ⟨r', q, hr', hq⟩ := norm_dist_estimates _ _ _ (squaredProductBound t) (card.trans le_add_self) pr.positive
-    (pr.posDef_of_trivial_common_kernel hNonzeroLift ha free) (by
+  obtain ⟨r', q, hr', hq⟩ := hAux _ _ _ (squaredProductBound t) (card.trans le_add_self) pr.positive
+    (pr.posDef_of_trivial_common_kernel hPr ha free) (by
       rw [trace_sum, squaredProductBound]
       refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => short i).trans ?_
       rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact_mod_cast le_add_right (Nat.mul_le_mul_right _ hr))
   have mem : ∑ i, (-J (Fin g) ℤ)⁻¹ * (a i)ᵀ * -J (Fin h) ℤ * a i ∈ endomorphismRing j := mem_self_intertwiners_iff_centralizer.1
-    (sum_mem fun i _ => mul_mem_integralIntertwiners (pr.mem_of_adjoint_relation hNonzeroLift (ha i)) (ha i))
-  have pull := pr.sum_polynomial_pullback_forms hNonzeroLift.alternating a rfl
+    (sum_mem fun i _ => mul_mem_integralIntertwiners (pr.mem_of_adjoint_relation hPr (ha i)) (ha i))
+  have pull := pr.sum_polynomial_pullback_forms hPr.alternating a rfl
   generalize ∑ i, (-J (Fin g) ℤ)⁻¹ * (a i)ᵀ * -J (Fin h) ℤ * a i = s at hq mem pull
   obtain ⟨c, hc⟩ := Nat.factorial_dvd_factorial (le_self_add (a := H (squaredProductBound t)) (b := t * t))
   let Φ (x : Fin r' × Fin r) := c • (a x.2 * aeval s (q x.1))
@@ -282,7 +282,7 @@ theorem exists_bounded_equivariant_pol : ∀ (κ G : Type) [Fintype κ] [Decidab
   have h := exists_computable_polarization_bound
   unfold levelSixteenFactorialBound
   generalize combinedFactorialProductBound = H at h ⊢
-  intro κ G _ _ _ j ρ χ E t hκ dual right_base_of_compatible_forms ⟨conj, keep⟩ lin
+  intro κ G _ _ _ j ρ χ E t hκ dual hForm ⟨conj, keep⟩ lin
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   choose F alt pos conj using conj
   have hF s := similitude_iff_twisted_form_action.1 (conj s)
@@ -305,7 +305,7 @@ theorem exists_bounded_equivariant_pol : ∀ (κ G : Type) [Fintype κ] [Decidab
   have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := ProfiniteIntegers2.map_intCast_injective (by
     rw [hF, hF, twisted_form_action_mul, ← similitude_iff_twisted_form_action.1 (keep u (ker hu).1 (ker hu).2)])
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    (right_base_of_compatible_forms.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
+    (hForm.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
       (fun a b e => by
         simpa only [mul_one, ← fix 1 hu, one_mul] using adjoint u 1 1 a b e) fun a => by
         have := congrArg π.mapMatrix (hα u a)
@@ -322,7 +322,7 @@ theorem exists_bounded_equivariant_pol : ∀ (κ G : Type) [Fintype κ] [Decidab
       exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_left (Nat.pow_le_pow_right (by
         decide) hκ) _).trans
         (Nat.pow_le_pow_right (by positivity) hκ))))) (dual.of_dvd3 d)
-    (by rintro ⟨s⟩; exact (right_base_of_compatible_forms.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by
+    (by rintro ⟨s⟩; exact (hForm.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by
       rintro ⟨s⟩; exact trace s)
     (by rintro ⟨γ⟩ ⟨s⟩ ⟨u⟩; exact adjoint γ s u)
   refine ⟨_, k, fun γ => similitude_iff_twisted_form_action.2 ?_⟩
@@ -358,7 +358,7 @@ structure Bounded2 (b n S : ℕ) : Prop where
   equations : ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K),
     Module.finrank ℚ K ≤ min b n → (discr K).natAbs ≤ n →
     HasBoundedReduction b n A → HasBoundedEquations (projectivePresentationBound b n S) (logHeight₁ · ≤ projectivePresentationBound b n S) A
-  certificateOfLists : ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K), 2 ≤ n →
+  boundSpec : ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K), 2 ≤ n →
     Module.finrank ℚ K ≤ min b n →
     (discr K).natAbs ≤ n → HasBoundedReduction b n A →
       ∃ m, ∃ c : ThetaCertificate2 (dimension6 A) (dimensionAdjustedFactorialBound b S).factorial m,

@@ -101,15 +101,15 @@ private theorem point_binomial_weight_identity (p a b : ℕ) (hb : 0 < b) :
 private theorem equal_weight_exponent_normalization {a b m0 m1 n0 n1 : ℕ} (hb : 0 < b) (hab : Nat.Coprime a b)
     (e : m0 * a + m1 * b = n0 * a + n1 * b) :
     m0 % b = n0 % b ∧ m1 + a * (m0 / b) = n1 + a * (n0 / b) := by
-  have hCongr3 : m0 % b = n0 % b := by
+  have hModEq : m0 % b = n0 % b := by
     have h1 : a * m0 % b = a * n0 % b := by
       have : (m0 * a + m1 * b) % b = (n0 * a + n1 * b) % b := by rw [e]
       rwa [mul_comm m0, mul_comm n0, Nat.add_mul_mod_self_right, Nat.add_mul_mod_self_right] at this
     exact Nat.ModEq.cancel_left_of_coprime (by rw [Nat.gcd_comm]; exact hab) h1
-  refine ⟨hCongr3, Nat.eq_of_mul_eq_mul_left hb ?_⟩
+  refine ⟨hModEq, Nat.eq_of_mul_eq_mul_left hb ?_⟩
   have h1 := Nat.mod_add_div m0 b
   have h2 := Nat.mod_add_div n0 b
-  rw [← h1, ← h2, hCongr3] at e
+  rw [← h1, ← h2, hModEq] at e
   nlinarith [e]
 private theorem monomial_fin_two_eq_mul_pow {R : Type*} [CommSemiring R] (m : Fin 2 →₀ ℕ) (c : R) :
     monomial m c = C c * X 0 ^ m 0 * X 1 ^ m 1 := by
@@ -125,15 +125,15 @@ private theorem point_binomial_dvd_of_eval_eq_zero {K : Type*} [Field K] {a b N 
     rw [mul_sub, ← mul_assoc, ← C_mul, hLamLowerBound, mul_div_cancel₀ _ hza]
   rw [hl, (IsUnit.map C (Ne.isUnit hza)).mul_left_dvd]
   set h' : MvPolynomial (Fin 2) K := X 0 ^ b - C lam * X 1 ^ a with hh'
-  by_cases hfNeZero2 : f = 0
-  · rw [hfNeZero2]; exact dvd_zero _
+  by_cases hfZero17 : f = 0
+  · rw [hfZero17]; exact dvd_zero _
   obtain ⟨m₀, hm₀⟩ : f.support.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hfNeZero2 (support_eq_empty.1 h)
+    Finset.nonempty_iff_ne_empty.2 fun h => hfZero17 (support_eq_empty.1 h)
   let T : (Fin 2 →₀ ℕ) → MvPolynomial (Fin 2) K := fun m =>
     C (f.coeff m * lam ^ (m 0 / b)) * (X 0 ^ (m₀ 0 % b) * X 1 ^ (m₀ 1 + a * (m₀ 0 / b)))
   have hw : ∀ m ∈ f.support, m 0 * a + m 1 * b = m₀ 0 * a + m₀ 1 * b := fun m hm => by
     rw [← weight_fin_two2, ← weight_fin_two2, hf (mem_support_iff.1 hm), hf (mem_support_iff.1 hm₀)]
-  have hStep17 : ∀ m ∈ f.support, h' ∣ monomial m (f.coeff m) - T m := by
+  have hDvdMonomial : ∀ m ∈ f.support, h' ∣ monomial m (f.coeff m) - T m := by
     intro m hm
     obtain ⟨e1, e2⟩ := equal_weight_exponent_normalization hb hab (hw m hm)
     have e : (X 0 ^ m 0 : MvPolynomial (Fin 2) K) = X 0 ^ (m 0 % b) * (X 0 ^ b) ^ (m 0 / b) := by
@@ -152,14 +152,14 @@ private theorem point_binomial_dvd_of_eval_eq_zero {K : Type*} [Field K] {a b N 
     rw [show f - C κ * (X 0 ^ (m₀ 0 % b) * X 1 ^ (m₀ 1 + a * (m₀ 0 / b))) =
         ∑ m ∈ f.support, (monomial m (f.coeff m) - T m) by
       rw [hT, Finset.sum_sub_distrib, support_sum_monomial_coeff]]
-    exact Finset.dvd_sum hStep17
+    exact Finset.dvd_sum hDvdMonomial
   have hEvalZero5 : eval z h' = 0 := by
     simp only [hh', map_sub, map_mul, map_pow, eval_X, eval_C, hLamLowerBound, div_mul_cancel₀ _ hza, sub_self]
   obtain ⟨t, ht⟩ := hsum
-  have hRealization := congrArg (eval z) ht
-  simp only [map_sub, map_mul, map_pow, hz, hEvalZero5, zero_mul, zero_sub, neg_eq_zero, eval_C, eval_X] at hRealization
+  have hEval := congrArg (eval z) ht
+  simp only [map_sub, map_mul, map_pow, hz, hEvalZero5, zero_mul, zero_sub, neg_eq_zero, eval_C, eval_X] at hEval
   have hκ : κ = 0 := by
-    rcases mul_eq_zero.1 hRealization with h | h
+    rcases mul_eq_zero.1 hEval with h | h
     · exact h
     · rcases mul_eq_zero.1 h with h | h
       · exact absurd (pow_eq_zero_iff'.1 h).1 h0
@@ -174,8 +174,8 @@ private theorem dvd_of_dvd_X_zero_pow_mul {K : Type*} [Field K] {h y : MvPolynom
       have hq := Polynomial.prime_X (R := MvPolynomial (Fin 1) K)
       rw [← finSuccEquiv_X_zero (R := K) (n := 1)] at hq
       exact (MulEquiv.prime_iff (finSuccEquiv K 1).toMulEquiv).mp hq
-    have hWeightEq : X 0 ∣ h * t := ⟨X 0 ^ e * y, by rw [← ht]; ring⟩
-    obtain ⟨t', rfl⟩ := (hp.dvd_or_dvd hWeightEq).resolve_left hX
+    have hXDvd : X 0 ∣ h * t := ⟨X 0 ^ e * y, by rw [← ht]; ring⟩
+    obtain ⟨t', rfl⟩ := (hp.dvd_or_dvd hXDvd).resolve_left hX
     refine dvd_of_dvd_X_zero_pow_mul hX e ⟨t', mul_left_cancel₀ hp.ne_zero ?_⟩
     linear_combination ht
 
@@ -201,21 +201,20 @@ private theorem scaled_affine_constant_coeff {R : Type*} [CommRing R] [IsDomain 
   rw [map_mul, map_pow, ← h1, h2, Finset.mul_sum, map_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' : k ≤ F.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
-  have hPowBound8 : φ u ^ F.natDegree = φ u ^ (F.natDegree - k) * φ u ^ k := by
+  have hPowSplit : φ u ^ F.natDegree = φ u ^ (F.natDegree - k) * φ u ^ k := by
     rw [← pow_add, Nat.sub_add_cancel hk']
   simp only [map_mul, map_pow, map_neg]
-  rw [hPowBound8, ← ht]
+  rw [hPowSplit, ← ht]
   ring
 
-section Auxiliary24
+section PrimeCharacteristic2
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem scaled_eval_weighted_homogeneous {a b E N wt2 : ℕ} {u v : BivariatePolynomial p} {Q :
-    AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
-    (hu : u.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wt2)
-    (hWitness : v.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (wt2 + p * (a + b))) :
+private theorem scaled_eval_weighted_homogeneous {a b E N offset23 : ℕ} {u v : BivariatePolynomial p} {Q : AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
+    (hu : u.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) offset23)
+    (hWitness : v.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (offset23 + p * (a + b))) :
     (∑ k ∈ Finset.range (N + 1), Q.coeff k * (-v) ^ k * u ^ (N - k)).IsWeightedHomogeneous
-      (ArithmeticCore.Roth2.wt a b) (E + N * wt2) := by
+      (ArithmeticCore.Roth2.wt a b) (E + N * offset23) := by
   refine is_weighted_homogeneous_sum _ _ fun k hk => ?_
   have hkLe : k ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
   by_cases hE : p * (a + b) * k ≤ E
@@ -224,13 +223,12 @@ private theorem scaled_eval_weighted_homogeneous {a b E N wt2 : ℕ} {u v : Biva
   refine is_weighted_homogeneous_of_degree_eq
     (((hQ k).1.mul ((is_weighted_homogeneous_neg2 hWitness).pow k)).mul (hu.pow (N - k))) ?_
   simp only [smul_eq_mul]
-  have h1 : k * wt2 ≤ N * wt2 := Nat.mul_le_mul_right wt2 hkLe
+  have h1 : k * offset23 ≤ N * offset23 := Nat.mul_le_mul_right offset23 hkLe
   zify [hE, hkLe, h1]
   ring
 private theorem iterate_pderiv_homogeneous {w : Fin 2 → ℕ} (n : ℕ) :
     ∀ {φ : BivariatePolynomial p} {e : ℕ}, φ.IsWeightedHomogeneous w e →
-      ∃ e', ((⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p)
-          (BivariatePolynomial p)))^[n] φ).IsWeightedHomogeneous w e' := by
+      ∃ e', ((⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[n] φ).IsWeightedHomogeneous w e' := by
   induction n with
   | zero => exact fun h => ⟨_, h⟩
   | succ n ih =>
@@ -254,8 +252,7 @@ private theorem dvd_iterate_pderiv_sub_factorial (h : BivariatePolynomial p) : �
         ((m + 1).factorial : BivariatePolynomial p) * pderiv 0 h ^ (m + 1) * F =
         ((⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[m]
           (h ^ m * (((m + 1 : ℕ) : BivariatePolynomial p) * pderiv 0 h * F + h * pderiv 0 F)) -
-          (m.factorial : BivariatePolynomial p) * pderiv 0 h ^ m * (((m + 1 : ℕ) : BivariatePolynomial p) *
-              pderiv 0 h * F + h * pderiv 0 F)) +
+          (m.factorial : BivariatePolynomial p) * pderiv 0 h ^ m * (((m + 1 : ℕ) : BivariatePolynomial p) * pderiv 0 h * F + h * pderiv 0 F)) +
         h * ((m.factorial : BivariatePolynomial p) * pderiv 0 h ^ m * pderiv 0 F) := by
       rw [Nat.factorial_succ]
       push_cast
@@ -263,8 +260,7 @@ private theorem dvd_iterate_pderiv_sub_factorial (h : BivariatePolynomial p) : �
     rw [e]
     exact dvd_add ih (dvd_mul_right _ _)
 
-private theorem twisted_derivative_C (b : ℕ) (f : BivariatePolynomial p) : twistedDerivative p b (Polynomial.C f) =
-    Polynomial.C (pderiv 0 f) := by
+private theorem twisted_derivative_C (b : ℕ) (f : BivariatePolynomial p) : twistedDerivative p b (Polynomial.C f) = Polynomial.C (pderiv 0 f) := by
   rw [twistedDerivative, Polynomial.sum_C_index (by simp), Polynomial.derivative_C, mul_zero, sub_zero,
     Polynomial.monomial_zero_left]
 private theorem iterate_twisted_derivative_C2 (b n : ℕ) (f : BivariatePolynomial p) :
@@ -273,31 +269,29 @@ private theorem iterate_twisted_derivative_C2 (b n : ℕ) (f : BivariatePolynomi
   induction n generalizing f with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, twisted_derivative_C, ih]
-private theorem iterate_twisted_derivative_add (hReduction29 : TwistedDerivativeLaws) (b n : ℕ) (f g : AuxiliaryPolynomial2 p) :
+private theorem iterate_twisted_derivative_add (hTwistLaws : TwistedDerivativeLaws) (b n : ℕ) (f g : AuxiliaryPolynomial2 p) :
     (twistedDerivative p b)^[n] (f + g) = (twistedDerivative p b)^[n] f + (twistedDerivative p b)^[n] g := by
   induction n generalizing f g with
   | zero => rfl
   | succ n ih =>
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply, Function.iterate_succ_apply,
-      (hReduction29 p 0 b 0 f g).2.2.2, ih]
-private theorem twisted_derivative_lowers_ideal_power (hReduction29 : TwistedDerivativeLaws) (b m : ℕ) (h r :
-    BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
+      (hTwistLaws p 0 b 0 f g).2.2.2, ih]
+private theorem twisted_derivative_lowers_ideal_power (hTwistLaws : TwistedDerivativeLaws) (b m : ℕ) (h r : BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
     (hom : twistedDerivative p b om = Polynomial.C (h ^ (p - 1) * r)) (hm : m + 1 ≤ p) (f : AuxiliaryPolynomial2 p)
     (hf : ∃ A B : AuxiliaryPolynomial2 p, f = Polynomial.C (h ^ (m + 1)) * A + om * B) :
     ∃ A B : AuxiliaryPolynomial2 p, twistedDerivative p b f = Polynomial.C (h ^ m) * A + om * B := by
   obtain ⟨A, B, rfl⟩ := hf
   have hmul : ∀ f g : AuxiliaryPolynomial2 p, twistedDerivative p b (f * g) = twistedDerivative p b f * g + f * twistedDerivative p b g :=
-    fun f g => (hReduction29 p 0 b 0 f g).2.2.1
-  have hAdd2 : ∀ f g : AuxiliaryPolynomial2 p, twistedDerivative p b (f + g) = twistedDerivative p b f + twistedDerivative p b g :=
-    fun f g => (hReduction29 p 0 b 0 f g).2.2.2
+    fun f g => (hTwistLaws p 0 b 0 f g).2.2.1
+  have hAdd : ∀ f g : AuxiliaryPolynomial2 p, twistedDerivative p b (f + g) = twistedDerivative p b f + twistedDerivative p b g :=
+    fun f g => (hTwistLaws p 0 b 0 f g).2.2.2
   obtain ⟨t, ht⟩ : ∃ t, p - 1 = m + t := ⟨p - 1 - m, by omega⟩
   refine ⟨Polynomial.C (((m + 1 : ℕ) : BivariatePolynomial p) * pderiv 0 h) * A + Polynomial.C h * twistedDerivative p b A +
       Polynomial.C (h ^ t * r) * B, twistedDerivative p b B, ?_⟩
-  rw [hAdd2, hmul, hmul, twisted_derivative_C, hom, ht, Derivation.leibniz_pow]
+  rw [hAdd, hmul, hmul, twisted_derivative_C, hom, ht, Derivation.leibniz_pow]
   simp only [Nat.add_sub_cancel, nsmul_eq_mul, smul_eq_mul, map_mul, map_pow, map_natCast, pow_add]
   ring
-private theorem iterate_twisted_lowers_ideal_power (hReduction29 : TwistedDerivativeLaws) (b : ℕ) (h r :
-    BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
+private theorem iterate_twisted_lowers_ideal_power (hTwistLaws : TwistedDerivativeLaws) (b : ℕ) (h r : BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
     (hom : twistedDerivative p b om = Polynomial.C (h ^ (p - 1) * r)) (n : ℕ) :
     ∀ (m : ℕ), m + n ≤ p → ∀ f : AuxiliaryPolynomial2 p, (∃ A B : AuxiliaryPolynomial2 p, f = Polynomial.C (h ^ (m + n)) * A + om * B) →
       ∃ A B : AuxiliaryPolynomial2 p, (twistedDerivative p b)^[n] f = Polynomial.C (h ^ m) * A + om * B := by
@@ -306,26 +300,24 @@ private theorem iterate_twisted_lowers_ideal_power (hReduction29 : TwistedDeriva
   | succ n ih =>
     intro m hmn f hf
     rw [Function.iterate_succ_apply]
-    refine ih m (by omega) _ (twisted_derivative_lowers_ideal_power hReduction29 b (m + n) h r om hom (by omega) f ?_)
+    refine ih m (by omega) _ (twisted_derivative_lowers_ideal_power hTwistLaws b (m + n) h r om hom (by omega) f ?_)
     rwa [show m + n + 1 = m + (n + 1) by omega]
-private theorem eval_zero_of_power_ideal_mem (ε : AuxiliaryPolynomial2 p →+* ResidueFieldClosure p) (z : Fin 2 →
-    ResidueFieldClosure p) (h : BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
-    (hEvalC : ∀ f, ε (Polynomial.C f) = eval z f) (hh : eval z h = 0) (hom : ε om = 0) (m : ℕ) (f : AuxiliaryPolynomial2 p)
+private theorem eval_zero_of_power_ideal_mem (ε : AuxiliaryPolynomial2 p →+* ResidueFieldClosure p) (z : Fin 2 → ResidueFieldClosure p) (h : BivariatePolynomial p) (om : AuxiliaryPolynomial2 p)
+    (hEpsConst2 : ∀ f, ε (Polynomial.C f) = eval z f) (hh : eval z h = 0) (hom : ε om = 0) (m : ℕ) (f : AuxiliaryPolynomial2 p)
     (hf : ∃ A B : AuxiliaryPolynomial2 p, f = Polynomial.C (h ^ (m + 1)) * A + om * B) : ε f = 0 := by
   obtain ⟨A, B, rfl⟩ := hf
-  rw [map_add, map_mul, map_mul, hEvalC, hom, map_pow, hh]
+  rw [map_add, map_mul, map_mul, hEpsConst2, hom, map_pow, hh]
   simp
-private theorem eval_iterate_twisted_C_mul (hReduction29 : TwistedDerivativeLaws) (b : ℕ) (ε :
-    AuxiliaryPolynomial2 p →+* ResidueFieldClosure p) (z : Fin 2 → ResidueFieldClosure p)
-    (hEvalC : ∀ f, ε (Polynomial.C f) = eval z f) :
+private theorem eval_iterate_twisted_C_mul (hTwistLaws : TwistedDerivativeLaws) (b : ℕ) (ε : AuxiliaryPolynomial2 p →+* ResidueFieldClosure p) (z : Fin 2 → ResidueFieldClosure p)
+    (hEpsConst2 : ∀ f, ε (Polynomial.C f) = eval z f) :
     ∀ (m : ℕ) (c : BivariatePolynomial p) (Q : AuxiliaryPolynomial2 p), (∀ j < m, ε ((twistedDerivative p b)^[j] Q) = 0) →
       ε ((twistedDerivative p b)^[m] (Polynomial.C c * Q)) = eval z c * ε ((twistedDerivative p b)^[m] Q)
-  | 0, c, Q, _ => by simp [hEvalC]
+  | 0, c, Q, _ => by simp [hEpsConst2]
   | m + 1, c, Q, hQ => by
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, (hReduction29 p 0 b 0 _ _).2.2.1, twisted_derivative_C,
-      iterate_twisted_derivative_add hReduction29, map_add,
-      eval_iterate_twisted_C_mul hReduction29 b ε z hEvalC m _ Q (fun j hj => hQ j (by omega)),
-      eval_iterate_twisted_C_mul hReduction29 b ε z hEvalC m c (twistedDerivative p b Q)
+    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, (hTwistLaws p 0 b 0 _ _).2.2.1, twisted_derivative_C,
+      iterate_twisted_derivative_add hTwistLaws, map_add,
+      eval_iterate_twisted_C_mul hTwistLaws b ε z hEpsConst2 m _ Q (fun j hj => hQ j (by omega)),
+      eval_iterate_twisted_C_mul hTwistLaws b ε z hEpsConst2 m c (twistedDerivative p b Q)
         (fun j hj => by rw [← Function.iterate_succ_apply]; exact hQ (j + 1) (by omega)),
       hQ m (by omega), mul_zero, zero_add]
 
@@ -345,140 +337,124 @@ private theorem eval_witt_lift_coeff_lt_two (x : Fin 2 → ℤ) (Ψ : MvPolynomi
     ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) ((wittLiftOfForm p Ψ).coeff j) =
       ((eval x Ψ : ℤ) : WittVector p (ResidueFieldClosure p)).coeff j := by
   have h1 : ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) ((wittLiftOfForm p Ψ).coeff j) =
-      (WittVector.map (ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) :
-          CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p)
-          (wittLiftOfForm p Ψ)).coeff j := by
+      (WittVector.map (ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p) (wittLiftOfForm p Ψ)).coeff j := by
     rw [WittVector.map_coeff]; rfl
   have h2 : WittVector.truncate 2
-      (WittVector.map (ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) :
-          CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p) (wittLiftOfForm p Ψ)) =
+      (WittVector.map (ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p) (wittLiftOfForm p Ψ)) =
       WittVector.truncate 2 ((eval x Ψ : ℤ) : WittVector p (ResidueFieldClosure p)) := by
     rw [wittLiftOfForm, map_aeval_int10, intCast_eval_eq_aeval, map_aeval_int10, map_aeval_int10]
     congr 2
     funext i
-    exact truncate_map_ev_genericWitt (K := ResidueFieldClosure p) (dep := binaryDepthTwo) (integerWittPoint p
-        (ResidueFieldClosure p) x) i
+    exact truncate_map_ev_genericWitt (K := ResidueFieldClosure p) (dep := binaryDepthTwo) (integerWittPoint p (ResidueFieldClosure p) x) i
   rw [h1, ← WittVector.coeff_truncate _ (⟨j, hj⟩ : Fin 2), h2, WittVector.coeff_truncate]
 
-end Auxiliary24
+end PrimeCharacteristic2
 
-theorem eval_ne_zero_of_exact_expansion_order (hDeriv13 : CertificateEvaluationOnConstants) (hRelationInput2 :
-    AuxiliaryLinearWittIdentities) (hInitial16 : FirstWittCoordinateFormula) (hReduction29 : TwistedDerivativeLaws)
-    (hSource5 : AuxiliaryLinearDerivativeIdentities)
-    (hInput16 : DivisibleExpansionDerivativeStep) : ExactExpansionOrderNonvanishing := by
-  intro p _ a b E i x Q ha hb hab habLtP hx hQ hip hind hnot
+theorem eval_ne_zero_of_exact_expansion_order (hEvalConst4 : CertificateEvaluationOnConstants) (hAuxWitt : AuxiliaryLinearWittIdentities) (hFirstWitt : FirstWittCoordinateFormula) (hTwistLaws : TwistedDerivativeLaws) (hAuxDeriv : AuxiliaryLinearDerivativeIdentities)
+    (hAssumption3 : DivisibleExpansionDerivativeStep) : ExactExpansionOrderNonvanishing := by
+  intro p _ a b E i x Q ha hb hab hxRel hx hQ hip hind hnot
   have : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
   have hp : p.Prime := Fact.out
-  have hKAux : (b : ResidueFieldClosure p) ≠ 0 := by
+  have hbNe : (b : ResidueFieldClosure p) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (ResidueFieldClosure p) p]
     intro hdvd
     have h1 := Nat.le_of_dvd hb hdvd
     have h2 := Nat.le_mul_of_pos_left b ha
     omega
-  have hx0Ne3 : ((x 0 : ℤ) : ResidueFieldClosure p) ≠ 0 := by
+  have hxZeroNe : ((x 0 : ℤ) : ResidueFieldClosure p) ≠ 0 := by
     rw [Ne, CharP.intCast_eq_zero_iff (ResidueFieldClosure p) p]
     exact fun h => hx (h.mul_right (x 1))
-  have hx1Ne : ((x 1 : ℤ) : ResidueFieldClosure p) ≠ 0 := by
+  have hxOneNe : ((x 1 : ℤ) : ResidueFieldClosure p) ≠ 0 := by
     rw [Ne, CharP.intCast_eq_zero_iff (ResidueFieldClosure p) p]
     exact fun h => hx (h.mul_left (x 0))
-  have hReduceLogDeriv : reducePolynomial p (weightedBinomial a b x) =
+  have hReduceEq : reducePolynomial p (weightedBinomial a b x) =
       C (((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ b - C (((x 0 : ℤ) : ResidueFieldClosure p) ^ b) * X 1 ^ a := by
     simp [reducePolynomial, weightedBinomial]
-  have hpd : pderiv 0 (reducePolynomial p (weightedBinomial a b x)) = C ((b : ResidueFieldClosure p) * ((x 1 :
-      ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1) := by
-    rw [hReduceLogDeriv, map_sub, pderiv_C_mul, pderiv_C_mul, Derivation.leibniz_pow, Derivation.leibniz_pow,
+  have hpd : pderiv 0 (reducePolynomial p (weightedBinomial a b x)) = C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1) := by
+    rw [hReduceEq, map_sub, pderiv_C_mul, pderiv_C_mul, Derivation.leibniz_pow, Derivation.leibniz_pow,
       pderiv_X_self, pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)]
     simp only [smul_zero, mul_zero, sub_zero, nsmul_eq_mul, smul_eq_mul, mul_one, map_mul, map_natCast]
     ring
-  have hc : (b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a ≠ 0 := mul_ne_zero hKAux (pow_ne_zero _ hx1Ne)
+  have hc : (b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a ≠ 0 := mul_ne_zero hbNe (pow_ne_zero _ hxOneNe)
   have hX : ¬ (X 0 : BivariatePolynomial p) ∣ reducePolynomial p (weightedBinomial a b x) := by
     rintro ⟨e, he⟩
     have h := congrArg (eval (![0, 1] : Fin 2 → ResidueFieldClosure p)) he
-    rw [hReduceLogDeriv] at h
-    simp [zero_pow hb.ne', hx0Ne3] at h
+    rw [hReduceEq] at h
+    simp [zero_pow hb.ne', hxZeroNe] at h
   obtain ⟨z, hz⟩ : ∃ z : Fin 2 → ResidueFieldClosure p, z = fun j => ((x j : ℤ) : ResidueFieldClosure p) := ⟨_, rfl⟩
   have hReduceLogDerivZ : reducePolynomial p (weightedBinomial a b x) = C (z 1 ^ a) * X 0 ^ b - C (z 0 ^ b) * X 1 ^ a := by
-    rw [hReduceLogDeriv, hz]
+    rw [hReduceEq, hz]
   obtain ⟨ε, hε⟩ : ∃ ε : AuxiliaryPolynomial2 p →+* ResidueFieldClosure p, ∀ f, evalAuxiliaryAtIntegerWittPoint p a b x f = ε f :=
-    ⟨(ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) :
-        CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p).comp
-        (copyIndex p a b), fun _ => rfl⟩
-  have hEvalC : ∀ f, ε (Polynomial.C f) = eval z f := fun f => by
-    rw [← hε, hz]; exact hDeriv13 p a b x f
+    ⟨(ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo →+* ResidueFieldClosure p).comp (copyIndex p a b), fun _ => rfl⟩
+  have hEpsConst2 : ∀ f, ε (Polynomial.C f) = eval z f := fun f => by
+    rw [← hε, hz]; exact hEvalConst4 p a b x f
   have hEvalZero5 : eval z (reducePolynomial p (weightedBinomial a b x)) = 0 := by
     rw [hReduceLogDerivZ]; simp only [map_sub, map_mul, map_pow, eval_C, eval_X]; ring
-  have hLogNonneg2 := point_binomial_homogeneous a b x
+  have hLogDeriv := point_binomial_homogeneous a b x
   have hEvalLogDeriv : eval x (weightedBinomial a b x) = 0 := by
     simp only [weightedBinomial, map_sub, map_mul, map_pow, eval_C, eval_X]; ring
   have hEpsZero2 : ε (firstAuxiliaryLinear p b (weightedBinomial a b x)) = 0 := by
     rw [← hε]
-    show ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x)
-        (copyIndex p a b (firstAuxiliaryLinear p b (weightedBinomial a b x))) = 0
-    rw [(hRelationInput2 p a b (a * b) (weightedBinomial a b x) hLogNonneg2).1]
+    show ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) (copyIndex p a b (firstAuxiliaryLinear p b (weightedBinomial a b x))) = 0
+    rw [(hAuxWitt p a b (a * b) (weightedBinomial a b x) hLogDeriv).1]
     simp only [map_sub, map_mul, map_pow]
     rw [eval_witt_lift_coeff_lt_two x _ 1 (by norm_num), eval_witt_lift_coeff_lt_two x _ 0 (by norm_num), hEvalLogDeriv]
     simp [hp.ne_zero]
-  have hFrobForm : twistedDerivative p b (firstAuxiliaryLinear p b (weightedBinomial a b x)) =
-      Polynomial.C (reducePolynomial p (weightedBinomial a b x) ^ (p - 1) *
+  have hFrobForm : twistedDerivative p b (firstAuxiliaryLinear p b (weightedBinomial a b x)) = Polynomial.C (reducePolynomial p (weightedBinomial a b x) ^ (p - 1) *
       -(C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 (reducePolynomial p (weightedBinomial a b x)))) := by
-    rw [(hSource5 p a b 0 (weightedBinomial a b x)).1, ← map_neg]
+    rw [(hAuxDeriv p a b 0 (weightedBinomial a b x)).1, ← map_neg]
     congr 1
     ring
-  obtain ⟨s, w, n, c, hs, hrel, hDivEq2, heq⟩ := hind
-  obtain ⟨g, hg⟩ := hDivEq2 0
+  obtain ⟨s, w, n, c, hs, hrel, hFactor, heq⟩ := hind
+  obtain ⟨g, hg⟩ := hFactor 0
   have hg' : c 0 = reducePolynomial p (weightedBinomial a b x) ^ i * g := by simpa using hg
   have hsplit : Polynomial.C s * Q = Polynomial.C (reducePolynomial p (weightedBinomial a b x) ^ i * g) +
-      firstAuxiliaryLinear p b (weightedBinomial a b x) * ∑ j ∈ Finset.range n, Polynomial.C (c (j + 1)) *
-          firstAuxiliaryLinear p b (weightedBinomial a b x) ^ j := by
+      firstAuxiliaryLinear p b (weightedBinomial a b x) * ∑ j ∈ Finset.range n, Polynomial.C (c (j + 1)) * firstAuxiliaryLinear p b (weightedBinomial a b x) ^ j := by
     rw [heq, Finset.sum_range_succ', hg', Finset.mul_sum, add_comm, pow_zero, mul_one]
     congr 1
     exact Finset.sum_congr rfl fun j _ => by rw [pow_succ]; ring
-  have hAtomCount2 : eval z s ≠ 0 := by
+  have hEvalSNe : eval z s ≠ 0 := by
     intro h0
     have hdvd : reducePolynomial p (weightedBinomial a b x) ∣ s := by
       rw [hReduceLogDerivZ]
-      exact point_binomial_dvd_of_eval_eq_zero hb hab z (by rw [hz]; exact hx0Ne3) (by rw [hz]; exact hx1Ne) hs h0
+      exact point_binomial_dvd_of_eval_eq_zero hb hab z (by rw [hz]; exact hxZeroNe) (by rw [hz]; exact hxOneNe) hs h0
     have hu := (hrel hdvd dvd_rfl).map (eval z)
     rw [hEvalZero5] at hu
     exact not_isUnit_zero hu
-  have hEvalZero : ∀ m < i, ε ((twistedDerivative p b)^[m] (Polynomial.C s * Q)) = 0 := by
+  have hLowerZeroC : ∀ m < i, ε ((twistedDerivative p b)^[m] (Polynomial.C s * Q)) = 0 := by
     intro m hm
-    obtain ⟨A, B', hAB⟩ := iterate_twisted_lowers_ideal_power hReduction29 b (reducePolynomial p
-        (weightedBinomial a b x)) _ _ hFrobForm m (i - m)
+    obtain ⟨A, B', hAB⟩ := iterate_twisted_lowers_ideal_power hTwistLaws b (reducePolynomial p (weightedBinomial a b x)) _ _ hFrobForm m (i - m)
       (by omega) (Polynomial.C s * Q)
       ⟨Polynomial.C g, _, by rw [hsplit, show i - m + m = i by omega, map_mul]⟩
-    refine eval_zero_of_power_ideal_mem ε z _ _ hEvalC hEvalZero5 hEpsZero2 (i - m - 1) _ ⟨A, B', ?_⟩
+    refine eval_zero_of_power_ideal_mem ε z _ _ hEpsConst2 hEvalZero5 hEpsZero2 (i - m - 1) _ ⟨A, B', ?_⟩
     rw [hAB, show i - m - 1 + 1 = i - m by omega]
-  have hLow4 : ∀ m < i, ε ((twistedDerivative p b)^[m] Q) = 0 := by
+  have hLowerZero : ∀ m < i, ε ((twistedDerivative p b)^[m] Q) = 0 := by
     intro m
     induction m using Nat.strong_induction_on with
-    | _ m hStep41 =>
+    | _ m hIndHyp =>
       intro hm
-      have h1 := eval_iterate_twisted_C_mul hReduction29 b ε z hEvalC m s Q (fun j hj => hStep41 j hj (by omega))
-      rw [hEvalZero m hm] at h1
-      exact (mul_eq_zero.1 h1.symm).resolve_left hAtomCount2
-  have hVal2 : ε ((twistedDerivative p b)^[i] (Polynomial.C s * Q)) =
+      have h1 := eval_iterate_twisted_C_mul hTwistLaws b ε z hEpsConst2 m s Q (fun j hj => hIndHyp j hj (by omega))
+      rw [hLowerZeroC m hm] at h1
+      exact (mul_eq_zero.1 h1.symm).resolve_left hEvalSNe
+  have hIterEval : ε ((twistedDerivative p b)^[i] (Polynomial.C s * Q)) =
       eval z ((i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * g) := by
-    rw [hsplit, iterate_twisted_derivative_add hReduction29, map_add, iterate_twisted_derivative_C2, hEvalC]
+    rw [hsplit, iterate_twisted_derivative_add hTwistLaws, map_add, iterate_twisted_derivative_C2, hEpsConst2]
     have hB0 : ε ((twistedDerivative p b)^[i] (firstAuxiliaryLinear p b (weightedBinomial a b x) *
         ∑ j ∈ Finset.range n, Polynomial.C (c (j + 1)) * firstAuxiliaryLinear p b (weightedBinomial a b x) ^ j)) = 0 := by
-      obtain ⟨A, B', hAB⟩ := iterate_twisted_lowers_ideal_power hReduction29 b (reducePolynomial p
-          (weightedBinomial a b x)) _ _ hFrobForm i
+      obtain ⟨A, B', hAB⟩ := iterate_twisted_lowers_ideal_power hTwistLaws b (reducePolynomial p (weightedBinomial a b x)) _ _ hFrobForm i
         (p - i - 1 + 1) (by omega)
-        (firstAuxiliaryLinear p b (weightedBinomial a b x) * ∑ j ∈ Finset.range n, Polynomial.C (c (j + 1)) *
-            firstAuxiliaryLinear p b (weightedBinomial a b x) ^ j)
+        (firstAuxiliaryLinear p b (weightedBinomial a b x) * ∑ j ∈ Finset.range n, Polynomial.C (c (j + 1)) * firstAuxiliaryLinear p b (weightedBinomial a b x) ^ j)
         ⟨0, _, by rw [mul_zero, zero_add]⟩
-      exact eval_zero_of_power_ideal_mem ε z _ _ hEvalC hEvalZero5 hEpsZero2 _ _ ⟨A, B', hAB⟩
+      exact eval_zero_of_power_ideal_mem ε z _ _ hEpsConst2 hEvalZero5 hEpsZero2 _ _ ⟨A, B', hAB⟩
     rw [hB0, add_zero]
     obtain ⟨t, ht⟩ := dvd_iterate_pderiv_sub_factorial (reducePolynomial p (weightedBinomial a b x)) i g
     rw [eq_add_of_sub_eq ht, map_add, map_mul, hEvalZero5, zero_mul, zero_add]
-  have htop := eval_iterate_twisted_C_mul hReduction29 b ε z hEvalC i s Q hLow4
+  have htop := eval_iterate_twisted_C_mul hTwistLaws b ε z hEpsConst2 i s Q hLowerZero
   rw [hε]
   intro h0
-  rw [h0, mul_zero, hVal2] at htop
+  rw [h0, mul_zero, hIterEval] at htop
   obtain ⟨u, hu⟩ : ∃ u : BivariatePolynomial p, u = pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ p := ⟨_, rfl⟩
-  obtain ⟨v, hWitness⟩ : ∃ v : BivariatePolynomial p, v = C (b : ResidueFieldClosure p) * X 1 ^ p *
-      reducedFrobeniusQuotient p (weightedBinomial a b x) := ⟨_, rfl⟩
+  obtain ⟨v, hWitness⟩ : ∃ v : BivariatePolynomial p, v = C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p (weightedBinomial a b x) := ⟨_, rfl⟩
   have hLinearForm : firstAuxiliaryLinear p b (weightedBinomial a b x) = Polynomial.C u * Polynomial.X + Polynomial.C v := by
     rw [hu, hWitness]; rfl
   have hu0 : u ≠ 0 := by
@@ -492,43 +468,40 @@ theorem eval_ne_zero_of_exact_expansion_order (hDeriv13 : CertificateEvaluationO
     rw [hWitness]
     refine is_weighted_homogeneous_of_degree_eq ((is_weighted_homogeneous_const_mul
       ((isWeightedHomogeneous_X (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) 1).pow p) _).mul
-      (is_weighted_homogeneous_map _ (frobenius_quotient_is_weighted_homogeneous p hLogNonneg2))) ?_
+      (is_weighted_homogeneous_map _ (frobenius_quotient_is_weighted_homogeneous p hLogDeriv))) ?_
     exact point_binomial_weight_identity p a b hb
   obtain ⟨N, hN⟩ : ∃ N, N = (Polynomial.C s * Q).natDegree := ⟨_, rfl⟩
-  have hExp := scaled_affine_constant_coeff u v hu0 (Polynomial.C s * Q) n c (by rw [heq, hLinearForm])
-  rw [← hN] at hExp
+  have hIter := scaled_affine_constant_coeff u v hu0 (Polynomial.C s * Q) n c (by rw [heq, hLinearForm])
+  rw [← hN] at hIter
   have hG : s * ∑ k ∈ Finset.range (N + 1), Q.coeff k * (-v) ^ k * u ^ (N - k) =
       reducePolynomial p (weightedBinomial a b x) ^ i * (u ^ N * g) := by
     have e1 : s * ∑ k ∈ Finset.range (N + 1), Q.coeff k * (-v) ^ k * u ^ (N - k) =
         ∑ k ∈ Finset.range (N + 1), (Polynomial.C s * Q).coeff k * (-v) ^ k * u ^ (N - k) := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by rw [Polynomial.coeff_C_mul]; ring
-    rw [e1, ← hExp, hg']
+    rw [e1, ← hIter, hg']
     ring
-  have hEvalZero2 := hs.mul (scaled_eval_weighted_homogeneous (N := N) hQ huw hvw)
-  rw [hG] at hEvalZero2
-  obtain ⟨e', hComm⟩ := iterate_pderiv_homogeneous i hEvalZero2
+  have hsMul := hs.mul (scaled_eval_weighted_homogeneous (N := N) hQ huw hvw)
+  rw [hG] at hsMul
+  obtain ⟨e', heSpec⟩ := iterate_pderiv_homogeneous i hsMul
   obtain ⟨t, ht⟩ := dvd_iterate_pderiv_sub_factorial (reducePolynomial p (weightedBinomial a b x)) i (u ^ N * g)
-  have hFAux4 : eval z ((⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[i]
+  have hEvalIterDeriv : eval z ((⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[i]
       (reducePolynomial p (weightedBinomial a b x) ^ i * (u ^ N * g))) = 0 := by
     rw [eq_add_of_sub_eq ht, map_add, map_mul, hEvalZero5, zero_mul, zero_add,
       show (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g) =
         (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * g * u ^ N by ring,
       map_mul, htop, zero_mul]
-  have hF : reducePolynomial p (weightedBinomial a b x) ∣ (⇑(pderiv 0 : Derivation (ResidueFieldClosure p)
-      (BivariatePolynomial p) (BivariatePolynomial p)))^[i]
+  have hF : reducePolynomial p (weightedBinomial a b x) ∣ (⇑(pderiv 0 : Derivation (ResidueFieldClosure p) (BivariatePolynomial p) (BivariatePolynomial p)))^[i]
       (reducePolynomial p (weightedBinomial a b x) ^ i * (u ^ N * g)) := by
     rw [hReduceLogDerivZ]
-    rw [hReduceLogDerivZ] at hFAux4 hComm
-    exact point_binomial_dvd_of_eval_eq_zero hb hab z (by rw [hz]; exact hx0Ne3) (by rw [hz]; exact hx1Ne) hComm hFAux4
-  have hMainBound : reducePolynomial p (weightedBinomial a b x) ∣ (i.factorial : BivariatePolynomial p) *
-      pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g) := by
+    rw [hReduceLogDerivZ] at hEvalIterDeriv heSpec
+    exact point_binomial_dvd_of_eval_eq_zero hb hab z (by rw [hz]; exact hxZeroNe) (by rw [hz]; exact hxOneNe) heSpec hEvalIterDeriv
+  have hDvdDerivPowMul : reducePolynomial p (weightedBinomial a b x) ∣ (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g) := by
     have := dvd_sub hF ⟨t, ht⟩
     rwa [sub_sub_cancel] at this
-  have hKey6 : (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g) =
+  have hIterDerivExpand : (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g) =
       X 0 ^ ((b - 1) * (i + p * N)) *
-        (C ((i.factorial : ResidueFieldClosure p) * ((b : ResidueFieldClosure p) * ((x 1 : ℤ) :
-            ResidueFieldClosure p) ^ a) ^ (i + p * N)) * g) := by
+        (C ((i.factorial : ResidueFieldClosure p) * ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) ^ (i + p * N)) * g) := by
     obtain ⟨k, hk⟩ : ∃ k, k = i + p * N := ⟨_, rfl⟩
     have e1 : pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * u ^ N =
         (C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1)) ^ k := by
@@ -539,16 +512,15 @@ theorem eval_ne_zero_of_exact_expansion_order (hDeriv13 : CertificateEvaluationO
     rw [← hk, map_mul, map_natCast]
     calc (i.factorial : BivariatePolynomial p) * pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * (u ^ N * g)
         = (i.factorial : BivariatePolynomial p) * (pderiv 0 (reducePolynomial p (weightedBinomial a b x)) ^ i * u ^ N) * g := by ring
-      _ = (i.factorial : BivariatePolynomial p) * (C (((b : ResidueFieldClosure p) * ((x 1 : ℤ) :
-          ResidueFieldClosure p) ^ a) ^ k) * X 0 ^ ((b - 1) * k)) * g := by
+      _ = (i.factorial : BivariatePolynomial p) * (C (((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) ^ k) * X 0 ^ ((b - 1) * k)) * g := by
         rw [e1, e2]
       _ = _ := by ring
-  rw [hKey6] at hMainBound
+  rw [hIterDerivExpand] at hDvdDerivPowMul
   have hfac : (i.factorial : ResidueFieldClosure p) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (ResidueFieldClosure p) p, hp.dvd_factorial]
     omega
   have hDvdG : reducePolynomial p (weightedBinomial a b x) ∣ g := by
-    have h1 := dvd_of_dvd_X_zero_pow_mul hX _ hMainBound
+    have h1 := dvd_of_dvd_X_zero_pow_mul hX _ hDvdDerivPowMul
     exact (IsUnit.dvd_mul_left ((Ne.isUnit (mul_ne_zero hfac (pow_ne_zero _ hc))).map C)).1 h1
   apply hnot
   refine ⟨s, w, n, c, hs, hrel, fun j => ?_, heq⟩

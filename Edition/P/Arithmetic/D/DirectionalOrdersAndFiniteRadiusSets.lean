@@ -35,7 +35,7 @@ structure ChartPiece {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (Pad
   finite : Finite V
   S : V → DirectionalValuationSystem p (PadicAlgCl p) F D
   src : (Σ x, (S x).Dir) → A.I × PadicAlgCl p
-  upperRay : ∀ e, A.IsOddRayValuation (src e) ((S e.1).w e.2) ∧ (S e.1).δ e.2 = (A.H (src e).1).δ (src e).2 ∧
+  edgeCompat : ∀ e, A.IsOddRayValuation (src e) ((S e.1).w e.2) ∧ (S e.1).δ e.2 = (A.H (src e).1).δ (src e).2 ∧
     A.drop (src e) ((S e.1).w e.2) ≤ 1
   Edge : (Σ x, (S x).Dir) → (Σ x, (S x).Dir) → Prop
   symm : ∀ e e', Edge e e' → Edge e' e
@@ -58,7 +58,7 @@ structure ChartPiece {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (Pad
     (¬ core (port b).1 ∧ (port b).2 = up (port b).1) ∨
     (A.c j ≠ 0 ∧ core (port b).1 ∧ IsLogDerivativeCompatible (S (port b).1) (port b).2 ∧
       A.drop (j, 0) ((S (port b).1).w (port b).2) ≤ 0 ∧ ∃ b', (port b).2 = permutePairing (port b).1 b')
-  intersectionValSum : ∀ x, ¬ core x → A.drop (src ⟨x, up x⟩) ((S x).w (up x)) ≤ 0
+  covers5 : ∀ x, ¬ core x → A.drop (src ⟨x, up x⟩) ((S x).w (up x)) ≤ 0
   full : ∀ g ∈ base, ∀ h ∈ base, ∀ a, InOpenDiscOrAnnulus (A.c j) a → 0 < secondaryOrder ((A.H j).u a (g / h)) →
     ∃ x d, (S x).w d g < (S x).w d h
   marks : ∀ a, InOpenDiscOrAnnulus (A.c j) a → (∃ g ∈ base, secondaryOrder ((A.H j).u a g) ≠ 0) →
@@ -72,21 +72,20 @@ local notation "ι" => algebraMap (PadicAlgCl p) F
 
 def AdmissibleRadiusDirection (c a ρ : K) (o : Bool) : Prop := (InOpenDiscOrAnnulus c a ∨ a = 0) ∧ ρ ≠ 0 ∧
   if o then ‖ρ‖ < 1 ∧ ‖c‖ ≤ max ‖a‖ ‖ρ‖ else ‖ρ‖ ≤ 1 ∧ ‖c‖ < max ‖a‖ ‖ρ‖
-def IsDirectionalGermValuation (a ρ : K) (o : Bool) (w : Valuation F Γ) : Prop := ∀ g, g ≠ 0 → ∃ ε > (0 : ℝ),
-    ∀ σ, AdmissibleRadius (A.c j) a σ →
+def IsDirectionalGermValuation (a ρ : K) (o : Bool) (w : Valuation F Γ) : Prop := ∀ g, g ≠ 0 → ∃ ε > (0 : ℝ), ∀ σ, AdmissibleRadius (A.c j) a σ →
   (if o then ‖ρ‖ < ‖σ‖ else ‖σ‖ < ‖ρ‖) → |Real.log ‖σ‖ - Real.log ‖ρ‖| < ε →
   size2 ((A.H j).v a σ g) = size2 (w g) - secondaryOrder (w g) * |Real.log ‖σ‖ - Real.log ‖ρ‖|
 
 structure CenteredRadiusStar (a ρ : K) (pick : K → K) where
   S : DirectionalValuationSystem p K F D
-  center2 : S.Dir → K
+  dirValue : S.Dir → K
   top : S.Dir
   directionOfPoint : K → S.Dir
   projectedUnitValuation : S.projectedUnitValuation = (A.H j).v a ρ
-  side : ∀ d, IsDirectionalGermValuation A j (center2 d) ρ (d = top) (S.w d) ∧ S.δ d = (A.H j).δ (center2 d)
-  centeredTop : center2 top = a
-  downSpec : ∀ b, ‖b - a‖ ≤ ‖ρ‖ → directionOfPoint b ≠ top ∧ center2 (directionOfPoint b) = pick b
-  all : ∀ d, d ≠ top → ‖center2 d - a‖ ≤ ‖ρ‖ ∧ d = directionOfPoint (center2 d)
+  side : ∀ d, IsDirectionalGermValuation A j (dirValue d) ρ (d = top) (S.w d) ∧ S.δ d = (A.H j).δ (dirValue d)
+  centeredTop : dirValue top = a
+  downSpec : ∀ b, ‖b - a‖ ≤ ‖ρ‖ → directionOfPoint b ≠ top ∧ dirValue (directionOfPoint b) = pick b
+  all : ∀ d, d ≠ top → ‖dirValue d - a‖ ≤ ‖ρ‖ ∧ d = directionOfPoint (dirValue d)
 
 namespace direction_compatible_and_drop_bounds
 
@@ -141,13 +140,13 @@ theorem valuation_eq_of_div_sub_one_lt_one {v : Valuation F Γ} {x y : F} (h : v
 
 theorem exists_norm_between5 {r₁ r₂ : ℝ} (h0 : 0 < r₁) (h : r₁ < r₂) (h1 : r₂ ≤ 1) :
     ∃ x : K, r₁ < ‖x‖ ∧ ‖x‖ < r₂ := by
-  obtain ⟨π, hPiNeZero, hPiValue⟩ := NormedField.exists_norm_lt_one K
+  obtain ⟨π, hPiNormPos, hPiNormLtOne⟩ := NormedField.exists_norm_lt_one K
   have hr₂ : 0 < r₂ := h0.trans h
-  have hqPos2 : 0 ≤ r₁ / r₂ := (div_pos h0 hr₂).le
+  have hRatioNonneg19 : 0 ≤ r₁ / r₂ := (div_pos h0 hr₂).le
   have hq : r₁ / r₂ < 1 := (div_lt_one hr₂).2 h
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hPiNeZero hq
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hPiNormPos hq
   obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq π n.succ_pos
-  have hyAux3 : ‖y‖ ^ (n + 1) = ‖π‖ := by rw [← norm_pow, hy]
+  have hYPowNorm : ‖y‖ ^ (n + 1) = ‖π‖ := by rw [← norm_pow, hy]
   have hs1 : ‖y‖ < 1 := by
     by_contra hc
     push_neg at hc
@@ -157,9 +156,9 @@ theorem exists_norm_between5 {r₁ r₂ : ℝ} (h0 : 0 < r₁) (h : r₁ < r₂)
     by_contra hc
     push_neg at hc
     have h2 := pow_le_pow_left₀ (norm_nonneg y) hc (n + 1)
-    have h3 : (r₁ / r₂) ^ (n + 1) ≤ (r₁ / r₂) ^ n := pow_le_pow_of_le_one hqPos2 hq.le (Nat.le_succ n)
+    have h3 : (r₁ / r₂) ^ (n + 1) ≤ (r₁ / r₂) ^ n := pow_le_pow_of_le_one hRatioNonneg19 hq.le (Nat.le_succ n)
     linarith
-  have hs0 : 0 < ‖y‖ := hqPos2.trans_lt hsq
+  have hs0 : 0 < ‖y‖ := hRatioNonneg19.trans_lt hsq
   have ex : ∃ k : ℕ, ‖y‖ ^ k < r₂ := exists_pow_lt_of_lt_one hr₂ hs1
   refine ⟨y ^ Nat.find ex, ?_, by rw [norm_pow]; exact Nat.find_spec ex⟩
   have hk : Nat.find ex ≠ 0 := by
@@ -168,7 +167,7 @@ theorem exists_norm_between5 {r₁ r₂ : ℝ} (h0 : 0 < r₁) (h : r₁ < r₂)
     rw [hk, pow_zero] at this
     linarith
   obtain ⟨k, hk'⟩ := Nat.exists_eq_succ_of_ne_zero hk
-  have hMin2 : r₂ ≤ ‖y‖ ^ k := by
+  have hR2Le : r₂ ≤ ‖y‖ ^ k := by
     have := Nat.find_min ex (m := k) (by omega)
     push_neg at this
     exact this
@@ -179,7 +178,7 @@ theorem exists_norm_between5 {r₁ r₂ : ℝ} (h0 : 0 < r₁) (h : r₁ < r₂)
 theorem exists_nearby_admissible_radius {c a ρ : K} {o : Bool} (h : AdmissibleRadiusDirection c a ρ o) {m : ℝ} (hm : 0 < m) :
     ∃ σ, AdmissibleRadius c a σ ∧ (if o then ‖ρ‖ < ‖σ‖ else ‖σ‖ < ‖ρ‖) ∧
       |Real.log ‖σ‖ - Real.log ‖ρ‖| < m := by
-  obtain ⟨hBounds2, hρ, ho⟩ := h
+  obtain ⟨hCond29, hρ, ho⟩ := h
   have hRhoPos : 0 < ‖ρ‖ := norm_pos_iff.2 hρ
   cases o
   · simp only [Bool.false_eq_true, ite_false] at ho ⊢
@@ -193,9 +192,9 @@ theorem exists_nearby_admissible_radius {c a ρ : K} {o : Bool} (h : AdmissibleR
       split_ifs with hc
       · exact hc
       · exact hRhoPos
-    obtain ⟨σ, hs1, hSqrtLe4⟩ := exists_norm_between5 (p := p) h1 h2 ho.1
-    have hSigma : 0 < ‖σ‖ := h1.trans hs1
-    refine ⟨σ, ⟨hBounds2, norm_pos_iff.1 hSigma, hSqrtLe4.trans_le ho.1, ?_⟩, hSqrtLe4, ?_⟩
+    obtain ⟨σ, hs1, hSigmaLt3⟩ := exists_norm_between5 (p := p) h1 h2 ho.1
+    have hSigmaPos5 : 0 < ‖σ‖ := h1.trans hs1
+    refine ⟨σ, ⟨hCond29, norm_pos_iff.1 hSigmaPos5, hSigmaLt3.trans_le ho.1, ?_⟩, hSigmaLt3, ?_⟩
     · by_cases hc : ‖c‖ < ‖ρ‖
       · have : ‖c‖ ≤ r₁ := by
           rw [hr₁, ite_eq_left_iff.mpr (fun h' => absurd hc h')]
@@ -206,10 +205,10 @@ theorem exists_nearby_admissible_radius {c a ρ : K} {o : Bool} (h : AdmissibleR
           · exact h
           · exact absurd h hc
         exact lt_max_of_lt_left this
-    · have hl : Real.log ‖σ‖ < Real.log ‖ρ‖ := Real.log_lt_log hSigma hSqrtLe4
-      have hLogTwo3 : Real.log (‖ρ‖ * Real.exp (-m)) < Real.log ‖σ‖ :=
+    · have hl : Real.log ‖σ‖ < Real.log ‖ρ‖ := Real.log_lt_log hSigmaPos5 hSigmaLt3
+      have hLogLt11 : Real.log (‖ρ‖ * Real.exp (-m)) < Real.log ‖σ‖ :=
         Real.log_lt_log (mul_pos hRhoPos (Real.exp_pos _)) ((le_max_left _ _).trans_lt hs1)
-      rw [Real.log_mul hRhoPos.ne' (Real.exp_pos _).ne', Real.log_exp] at hLogTwo3
+      rw [Real.log_mul hRhoPos.ne' (Real.exp_pos _).ne', Real.log_exp] at hLogLt11
       rw [abs_sub_lt_iff]
       constructor <;> linarith
   · simp only [ite_true] at ho ⊢
@@ -217,20 +216,20 @@ theorem exists_nearby_admissible_radius {c a ρ : K} {o : Bool} (h : AdmissibleR
       have := Real.exp_lt_exp.2 hm
       simpa using this
     have h2 : ‖ρ‖ < min 1 (‖ρ‖ * Real.exp m) := lt_min ho.1 (by nlinarith)
-    obtain ⟨σ, hs1, hSqrtLe4⟩ := exists_norm_between5 (p := p) hRhoPos h2 (min_le_left _ _)
-    have hSigma : 0 < ‖σ‖ := hRhoPos.trans hs1
-    refine ⟨σ, ⟨hBounds2, norm_pos_iff.1 hSigma, hSqrtLe4.trans_le (min_le_left _ _), ?_⟩, hs1, ?_⟩
-    · rcases hBounds2 with ⟨-, hc0 | hca⟩ | rfl
+    obtain ⟨σ, hs1, hSigmaLt3⟩ := exists_norm_between5 (p := p) hRhoPos h2 (min_le_left _ _)
+    have hSigmaPos5 : 0 < ‖σ‖ := hRhoPos.trans hs1
+    refine ⟨σ, ⟨hCond29, norm_pos_iff.1 hSigmaPos5, hSigmaLt3.trans_le (min_le_left _ _), ?_⟩, hs1, ?_⟩
+    · rcases hCond29 with ⟨-, hc0 | hca⟩ | rfl
       · rw [hc0, norm_zero]
-        exact lt_max_of_lt_right hSigma
+        exact lt_max_of_lt_right hSigmaPos5
       · exact lt_max_of_lt_left hca
       · have := ho.2
         rw [norm_zero, max_eq_right (norm_nonneg _)] at this ⊢
         exact this.trans_lt hs1
     · have hl : Real.log ‖ρ‖ < Real.log ‖σ‖ := Real.log_lt_log hRhoPos hs1
-      have hLogTwo3 : Real.log ‖σ‖ < Real.log (‖ρ‖ * Real.exp m) :=
-        Real.log_lt_log hSigma (hSqrtLe4.trans_le (min_le_right _ _))
-      rw [Real.log_mul hRhoPos.ne' (Real.exp_pos _).ne', Real.log_exp] at hLogTwo3
+      have hLogLt11 : Real.log ‖σ‖ < Real.log (‖ρ‖ * Real.exp m) :=
+        Real.log_lt_log hSigmaPos5 (hSigmaLt3.trans_le (min_le_right _ _))
+      rw [Real.log_mul hRhoPos.ne' (Real.exp_pos _).ne', Real.log_exp] at hLogLt11
       rw [abs_sub_lt_iff]
       constructor <;> linarith
 
@@ -295,27 +294,27 @@ theorem mono {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : AdmissibleRadiusDir
     have := hle σ ha
     rw [hg', map_zero, le_zero_iff] at this
     exact absurd this (hg0 σ)
-  have hDenNe : ∀ σ, (A.H j).v a σ g' ≠ 0 := fun σ => (Valuation.ne_zero_iff _).2 hg'
+  have hValNeZero : ∀ σ, (A.H j).v a σ g' ≠ 0 := fun σ => (Valuation.ne_zero_iff _).2 hg'
   obtain ⟨ε, hε, hs⟩ := hw g hg
   obtain ⟨ε', hε', hs'⟩ := hw g' hg'
   have key : ∀ m, 0 < m → ∃ t : ℝ, 0 < t ∧ t < m ∧
       size2 (w g) - secondaryOrder (w g) * t ≤ size2 (w g') - secondaryOrder (w g') * t := by
     intro m hm
-    obtain ⟨σ, ha, hs2, hl⟩ := exists_nearby_admissible_radius (p := p) h (lt_min hm (lt_min hε hε'))
+    obtain ⟨σ, ha, hSigmaNeZero, hl⟩ := exists_nearby_admissible_radius (p := p) h (lt_min hm (lt_min hε hε'))
     refine ⟨|Real.log ‖σ‖ - Real.log ‖ρ‖|, abs_pos.2 (sub_ne_zero.2 ?_),
       hl.trans_le (min_le_left _ _), ?_⟩
     · intro he
       have := Real.log_injOn_pos (Set.mem_Ioi.2 (norm_pos_iff.2 ha.2.1))
         (Set.mem_Ioi.2 (norm_pos_iff.2 h.2.1)) he
       cases o
-      · simp only [Bool.false_eq_true, ite_false] at hs2
+      · simp only [Bool.false_eq_true, ite_false] at hSigmaNeZero
         linarith
-      · simp only [ite_true] at hs2
+      · simp only [ite_true] at hSigmaNeZero
         linarith
     · have hl' := hl.trans_le (min_le_right _ _)
-      rw [← hs σ ha hs2 (hl'.trans_le (min_le_left _ _)),
-        ← hs' σ ha hs2 (hl'.trans_le (min_le_right _ _)),
-        ← le_iff_dim_le_of_orders_zero (hg0 σ) (hDenNe σ) ((A.H j).real _ _ _) ((A.H j).real _ _ _)]
+      rw [← hs σ ha hSigmaNeZero (hl'.trans_le (min_le_left _ _)),
+        ← hs' σ ha hSigmaNeZero (hl'.trans_le (min_le_right _ _)),
+        ← le_iff_dim_le_of_orders_zero (hg0 σ) (hValNeZero σ) ((A.H j).real _ _ _) ((A.H j).real _ _ _)]
       exact hle σ ha
   rw [le_iff_dim_lt_or_eq_and_order_ge ((Valuation.ne_zero_iff _).2 hg) ((Valuation.ne_zero_iff _).2 hg')]
   by_contra hn
@@ -337,7 +336,7 @@ theorem mono {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : AdmissibleRadiusDir
 
 theorem chart_sub_center_eq_radius {a σ : K} (hσ : AdmissibleRadius (A.c j) a σ) :
     (A.H j).v a σ (A.z j - ι a) = (A.H j).v a σ (ι σ) := by
-  have := (A.H j).coneMetricMatrix a σ hσ Polynomial.X
+  have := (A.H j).ultrametric2 a σ hσ Polynomial.X
   simp only [Polynomial.aeval_X, Polynomial.support_X, Finset.sup_singleton,
     Polynomial.coeff_X_one, map_one] at this
   have hs : (A.H j).v a σ (ι σ) ≠ 0 := by
@@ -359,13 +358,13 @@ theorem chart_dim_coordinate {a σ : K} (hσ : AdmissibleRadius (A.c j) a σ) :
     have := chart_sub_center_eq_radius A j hσ
     rw [map_zero, sub_zero] at this
     rw [this, chart_dim_const, norm_zero, max_eq_right (norm_nonneg _)]
-  have hSigma : σ ≠ 0 := hσ.2.1
+  have hSigmaPos5 : σ ≠ 0 := hσ.2.1
   have hsn : (A.H j).v a σ (ι σ) ≠ 0 := by
     rw [Valuation.ne_zero_iff, map_ne_zero]
-    exact hSigma
+    exact hSigmaPos5
   set b := a / σ with hb
-  have hNonneg6 : b ≠ 0 := div_ne_zero ha hSigma
-  have hg := (A.H j).coneMetricMatrix a σ hσ (Polynomial.X + Polynomial.C b)
+  have hbNeZero : b ≠ 0 := div_ne_zero ha hSigmaPos5
+  have hg := (A.H j).ultrametric2 a σ hσ (Polynomial.X + Polynomial.C b)
   have e1 : Polynomial.aeval ((A.z j - ι a) / ι σ) (Polynomial.X + Polynomial.C b) =
       A.z j / ι σ := by
     simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C, hb, map_div₀]
@@ -388,7 +387,7 @@ theorem chart_dim_coordinate {a σ : K} (hσ : AdmissibleRadius (A.c j) a σ) :
     · apply max_le
       · have h0 : (0 : ℕ) ∈ (Polynomial.X + Polynomial.C b).support := by
           rw [Polynomial.mem_support_iff, hcf]
-          simpa using hNonneg6
+          simpa using hbNeZero
         have := Finset.le_sup (f := fun n => (A.H j).v a σ
           (ι ((Polynomial.X + Polynomial.C b).coeff n))) h0
         simpa [hcf] using this
@@ -399,25 +398,25 @@ theorem chart_dim_coordinate {a σ : K} (hσ : AdmissibleRadius (A.c j) a σ) :
           (ι ((Polynomial.X + Polynomial.C b).coeff n))) h1
         simpa [hcf] using this
   rw [e1, hsup, map_div₀] at hg
-  have hOneLe12 : (A.H j).v a σ (ι b) ≠ 0 := by
+  have hValIotaNe : (A.H j).v a σ (ι b) ≠ 0 := by
     rw [Valuation.ne_zero_iff, map_ne_zero]
-    exact hNonneg6
-  have hSigmaMem : 0 < ‖σ‖ := norm_pos_iff.2 hSigma
+    exact hbNeZero
+  have hSigmaNormPos : 0 < ‖σ‖ := norm_pos_iff.2 hSigmaPos5
   have hap : 0 < ‖a‖ := norm_pos_iff.2 ha
-  have hNormB2 : ‖b‖ = ‖a‖ / ‖σ‖ := by rw [hb, norm_div]
+  have hNormB : ‖b‖ = ‖a‖ / ‖σ‖ := by rw [hb, norm_div]
   rcases le_total ‖a‖ ‖σ‖ with hle | hle
   · have hWitness : (A.H j).v a σ (ι b) ≤ 1 := by
-      rw [le_iff_dim_le_of_orders_zero hOneLe12 one_ne_zero ((A.H j).real _ _ _) valuation_order_one5, chart_dim_const, dim_one10]
+      rw [le_iff_dim_le_of_orders_zero hValIotaNe one_ne_zero ((A.H j).real _ _ _) valuation_order_one5, chart_dim_const, dim_one10]
       apply Real.log_nonpos (norm_nonneg _)
-      rw [hNormB2]
-      exact div_le_one_of_le₀ hle hSigmaMem.le
+      rw [hNormB]
+      exact div_le_one_of_le₀ hle hSigmaNormPos.le
     rw [max_eq_right hWitness] at hg
     rw [(div_eq_one_iff_eq hsn).1 hg, chart_dim_const, max_eq_right hle]
   · have hWitness : 1 ≤ (A.H j).v a σ (ι b) := by
-      rw [le_iff_dim_le_of_orders_zero one_ne_zero hOneLe12 valuation_order_one5 ((A.H j).real _ _ _), chart_dim_const, dim_one10]
+      rw [le_iff_dim_le_of_orders_zero one_ne_zero hValIotaNe valuation_order_one5 ((A.H j).real _ _ _), chart_dim_const, dim_one10]
       apply Real.log_nonneg
-      rw [hNormB2]
-      exact (one_le_div hSigmaMem).2 hle
+      rw [hNormB]
+      exact (one_le_div hSigmaNormPos).2 hle
     rw [max_eq_left hWitness, hb, map_div₀, map_div₀] at hg
     rw [div_left_inj' hsn] at hg
     rw [hg, chart_dim_const, max_eq_left hle]
@@ -450,13 +449,13 @@ theorem derivative_order_cases {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : A
     split_ifs
     · rw [map_one, dim_one10]
     · rw [chart_dim_coordinate A j ha]
-  have hZero : A.z j - ι a ≠ 0 := by
+  have hDiffNe10 : A.z j - ι a ≠ 0 := by
     obtain ⟨σ, ha, -, -⟩ := exists_nearby_admissible_radius (p := p) h one_pos
     intro he
     have := chart_sub_center_eq_radius A j ha
     rw [he, map_zero] at this
     exact ((Valuation.ne_zero_iff _).2 ((map_ne_zero ι).2 ha.2.1)) this.symm
-  have h1 := order_eq_signed_slope A j h hw hZero (α := 0) (β := 1) one_pos
+  have h1 := order_eq_signed_slope A j h hw hDiffNe10 (α := 0) (β := 1) one_pos
     (fun σ ha _ _ => by rw [chart_sub_center_eq_radius A j ha, chart_dim_const]; ring)
   have one : ∀ δ, 0 < δ → (∀ σ, AdmissibleRadius (A.c j) a σ → (if o then ‖ρ‖ < ‖σ‖ else ‖σ‖ < ‖ρ‖) →
       |Real.log ‖σ‖ - Real.log ‖ρ‖| < δ → A.c j ≠ 0 ∧ ‖a‖ ≤ ‖σ‖) →
@@ -493,11 +492,11 @@ theorem derivative_order_cases {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : A
   refine ⟨?_, fun _ h' => absurd h' ha0⟩
   have hap : 0 < ‖a‖ := norm_pos_iff.2 ha0
   rcases lt_trichotomy ‖a‖ ‖ρ‖ with hlt | heq | hgt
-  · have hlog : Real.log ‖a‖ < Real.log ‖ρ‖ := Real.log_lt_log hap hlt
-    refine Or.inr (one _ (sub_pos.2 hlog) fun σ ha _ hl => ⟨hc, ?_⟩)
-    have hSigmaMem : 0 < ‖σ‖ := norm_pos_iff.2 ha.2.1
+  · have hLogLt10 : Real.log ‖a‖ < Real.log ‖ρ‖ := Real.log_lt_log hap hlt
+    refine Or.inr (one _ (sub_pos.2 hLogLt10) fun σ ha _ hl => ⟨hc, ?_⟩)
+    have hSigmaNormPos : 0 < ‖σ‖ := norm_pos_iff.2 ha.2.1
     rw [abs_sub_lt_iff] at hl
-    exact ((Real.log_lt_log_iff hap hSigmaMem).1 (by linarith)).le
+    exact ((Real.log_lt_log_iff hap hSigmaNormPos).1 (by linarith)).le
   · cases o
     · refine Or.inl (zero 1 one_pos fun σ _ hs _ => Or.inr ?_)
       simp only [Bool.false_eq_true, ite_false] at hs
@@ -507,27 +506,25 @@ theorem derivative_order_cases {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : A
       simp only [ite_true] at hs
       rw [heq]
       exact hs.le
-  · have hlog : Real.log ‖ρ‖ < Real.log ‖a‖ := Real.log_lt_log hρ hgt
-    refine Or.inl (zero _ (sub_pos.2 hlog) fun σ ha _ hl => Or.inr ?_)
-    have hSigmaMem : 0 < ‖σ‖ := norm_pos_iff.2 ha.2.1
+  · have hLogLt10 : Real.log ‖ρ‖ < Real.log ‖a‖ := Real.log_lt_log hρ hgt
+    refine Or.inl (zero _ (sub_pos.2 hLogLt10) fun σ ha _ hl => Or.inr ?_)
+    have hSigmaNormPos : 0 < ‖σ‖ := norm_pos_iff.2 ha.2.1
     rw [abs_sub_lt_iff] at hl
-    exact ((Real.log_lt_log_iff hSigmaMem hap).1 (by linarith)).le
+    exact ((Real.log_lt_log_iff hSigmaNormPos hap).1 (by linarith)).le
 
 end direction_compatible_and_drop_bounds
 
-theorem direction_compatible_and_drop_bounds {a ρ : K} {o : Bool} {w : Valuation F Γ} (h :
-    AdmissibleRadiusDirection (A.c j) a ρ o) (hw : IsDirectionalGermValuation A j a ρ o w) :
+theorem direction_compatible_and_drop_bounds {a ρ : K} {o : Bool} {w : Valuation F Γ} (h : AdmissibleRadiusDirection (A.c j) a ρ o) (hw : IsDirectionalGermValuation A j a ρ o w) :
     A.IsOddRayValuation (j, a) w ∧ A.drop (j, a) w ≤ 1 ∧ (A.c j ≠ 0 → a = 0 → A.drop (j, a) w ≤ 0) ∧
       (o = true → A.drop (j, a) w ≤ 0) := by
-  have hZero : A.z j - ι a ≠ 0 := by
+  have hDiffNe10 : A.z j - ι a ≠ 0 := by
     obtain ⟨σ, ha, -, -⟩ := direction_compatible_and_drop_bounds.exists_nearby_admissible_radius (p := p) h one_pos
     intro he
     have := direction_compatible_and_drop_bounds.chart_sub_center_eq_radius A j ha
     rw [he, map_zero] at this
     exact ((Valuation.ne_zero_iff _).2 ((map_ne_zero ι).2 ha.2.1)) this.symm
-  have h1 := direction_compatible_and_drop_bounds.order_eq_signed_slope A j h hw hZero (α := 0) (β := 1) one_pos
-    (fun σ ha _ _ => by rw [direction_compatible_and_drop_bounds.chart_sub_center_eq_radius A j ha,
-        direction_compatible_and_drop_bounds.chart_dim_const]; ring)
+  have h1 := direction_compatible_and_drop_bounds.order_eq_signed_slope A j h hw hDiffNe10 (α := 0) (β := 1) one_pos
+    (fun σ ha _ _ => by rw [direction_compatible_and_drop_bounds.chart_sub_center_eq_radius A j ha, direction_compatible_and_drop_bounds.chart_dim_const]; ring)
   have hn1 : secondaryOrder (w (A.z j - ι a)) = if o then -1 else 1 := by
     cases o
     · simp only [Bool.false_eq_true, ite_false] at h1 ⊢
@@ -559,15 +556,15 @@ theorem one_sided_formula_of_germ {b : Bool} {w : Valuation F Γ} (hw : (A.H j).
   have hm1 : max r (1 / 2) < (1 : ℝ) := max_lt hr1 (by norm_num)
   have hlm : Real.log (max r (1 / 2)) < 0 := Real.log_neg hm0 hm1
   refine ⟨-Real.log (max r (1 / 2)), by linarith, ?_⟩
-  intro σ hσ hValid2 hε
-  have hSigma : (0 : ℝ) < ‖σ‖ := norm_pos_iff.mpr hσ.2.1
+  intro σ hσ hClose12 hε
+  have hSigmaPos5 : (0 : ℝ) < ‖σ‖ := norm_pos_iff.mpr hσ.2.1
   cases b with
   | true =>
-    simp only [Bool.not_true, ite_true, norm_one, Real.log_one, sub_zero] at hValid2 hε ⊢
-    simp only [Bool.false_eq_true, ite_false] at hValid2
-    have hlog : Real.log ‖σ‖ < 0 := Real.log_neg hSigma hValid2
-    rw [abs_of_neg hlog] at hε ⊢
-    have hgt : max r (1 / 2) < ‖σ‖ := (Real.log_lt_log_iff hm0 hSigma).mp (by linarith)
+    simp only [Bool.not_true, ite_true, norm_one, Real.log_one, sub_zero] at hClose12 hε ⊢
+    simp only [Bool.false_eq_true, ite_false] at hClose12
+    have hLogLt10 : Real.log ‖σ‖ < 0 := Real.log_neg hSigmaPos5 hClose12
+    rw [abs_of_neg hLogLt10] at hε ⊢
+    have hgt : max r (1 / 2) < ‖σ‖ := (Real.log_lt_log_iff hm0 hSigmaPos5).mp (by linarith)
     have h := hr σ hσ (by simpa using lt_of_le_of_lt (le_max_left _ _) hgt)
     simp only [ite_true] at h
     rw [h]
@@ -575,19 +572,19 @@ theorem one_sided_formula_of_germ {b : Bool} {w : Valuation F Γ} (hw : (A.H j).
   | false =>
     have hc' : A.c j ≠ 0 := hc rfl
     have hc0 : (0 : ℝ) < ‖A.c j‖ := norm_pos_iff.mpr hc'
-    simp only [Bool.not_false, ite_true, Bool.false_eq_true, ite_false] at hValid2 hε ⊢
-    have hlog : Real.log ‖A.c j‖ < Real.log ‖σ‖ := Real.log_lt_log hc0 hValid2
+    simp only [Bool.not_false, ite_true, Bool.false_eq_true, ite_false] at hClose12 hε ⊢
+    have hLogLt10 : Real.log ‖A.c j‖ < Real.log ‖σ‖ := Real.log_lt_log hc0 hClose12
     rw [abs_of_pos (by linarith)] at hε ⊢
-    have hqPos2 : (0 : ℝ) < ‖A.c j‖ / ‖σ‖ := div_pos hc0 hSigma
-    have hQ4 : Real.log (‖A.c j‖ / ‖σ‖) = Real.log ‖A.c j‖ - Real.log ‖σ‖ :=
-      Real.log_div hc0.ne' hSigma.ne'
+    have hRatioNonneg19 : (0 : ℝ) < ‖A.c j‖ / ‖σ‖ := div_pos hc0 hSigmaPos5
+    have hLogDiv : Real.log (‖A.c j‖ / ‖σ‖) = Real.log ‖A.c j‖ - Real.log ‖σ‖ :=
+      Real.log_div hc0.ne' hSigmaPos5.ne'
     have hgt : max r (1 / 2) < ‖A.c j‖ / ‖σ‖ :=
-      (Real.log_lt_log_iff hm0 hqPos2).mp (by rw [hQ4]; linarith)
+      (Real.log_lt_log_iff hm0 hRatioNonneg19).mp (by rw [hLogDiv]; linarith)
     have h := hr σ hσ (by
       simp only [Bool.false_eq_true, ite_false, norm_div]
       exact lt_of_le_of_lt (le_max_left _ _) hgt)
     simp only [Bool.false_eq_true, ite_false, norm_div] at h
-    rw [h, hQ4]
+    rw [h, hLogDiv]
     ring
 
 
@@ -629,8 +626,7 @@ theorem place_const_eq_one4 {u : Valuation F Γ} (hu : IsGeometricValuation K u)
   have h0 : u (ι t) ≠ 0 := (Valuation.ne_zero_iff u).2 ((_root_.map_ne_zero (algebraMap K F)).2 ht)
   rw [eq_mk_dim_neg_order3 h0, hu.1, hu.2, neg_zero]; rfl
 
-theorem place_ne_zero_and_lt_one_of_order_one {u : Valuation F Γ} (hu : IsGeometricValuation K u) {x : F} (hx :
-    secondaryOrder (u x) = 1) :
+theorem place_ne_zero_and_lt_one_of_order_one {u : Valuation F Γ} (hu : IsGeometricValuation K u) {x : F} (hx : secondaryOrder (u x) = 1) :
     u x ≠ 0 ∧ u x < 1 := by
   have h0 : u x ≠ 0 := by
     intro h; rw [h] at hx; simp [secondaryOrder] at hx
@@ -671,12 +667,12 @@ theorem eval_ne_zero_and_root_count_le {D' : Derivation K F F} {z : F} {c : K} (
     {a t : K} (ha : InOpenDiscOrAnnulus c a) (ht : ‖t‖ < 1)
     (hu : H.u a (g * aeval z Q / aeval z P - 1 - ι t) < 1) :
     aeval z P ≠ 0 ∧ aeval z Q ≠ 0 ∧ (H.u a g ≤ 1 → Q.roots.count a ≤ P.roots.count a) := by
-  obtain ⟨hLabelBound, reduction_main2⟩ := H.place a ha
+  obtain ⟨hPlace18, hOrderCond3⟩ := H.place a ha
   have h1t : 1 + t ≠ 0 := by
     intro h0
     have : t = -1 := by linear_combination h0
     rw [this, norm_neg, norm_one] at ht; exact lt_irrefl _ ht
-  have hc1 := place_const_eq_one4 hLabelBound h1t
+  have hc1 := place_const_eq_one4 hPlace18 h1t
   have he : H.u a (g * aeval z Q / aeval z P) = 1 := by
     rw [← hc1]; apply Valuation.map_eq_of_sub_lt
     rw [hc1, map_add, map_one, ← sub_sub]; exact hu
@@ -686,17 +682,17 @@ theorem eval_ne_zero_and_root_count_le {D' : Derivation K F F} {z : F} {c : K} (
   have hQ : aeval z Q ≠ 0 := by intro h0; apply hNonzero; rw [h0, mul_zero, zero_div]
   refine ⟨hP, hQ, fun hg => ?_⟩
   have hP0 : P ≠ 0 := by rintro rfl; exact hP (map_zero _)
-  have hQNonneg : Q ≠ 0 := by rintro rfl; exact hQ (map_zero _)
-  obtain ⟨h0, hlt⟩ := place_ne_zero_and_lt_one_of_order_one hLabelBound reduction_main2
-  have hParam3 : H.u a (aeval z P) = H.u a (z - ι a) ^ P.roots.count a := by
-    rw [aeval_eq_leadingCoeff_mul_prod_roots, map_mul, place_const_eq_one4 hLabelBound (leadingCoeff_ne_zero.2 hP0), one_mul,
-      place_prod_sub_eq_pow_count hLabelBound reduction_main2]
-  have ratIntegersEquivInt : H.u a (aeval z Q) = H.u a (z - ι a) ^ Q.roots.count a := by
-    rw [aeval_eq_leadingCoeff_mul_prod_roots, map_mul, place_const_eq_one4 hLabelBound (leadingCoeff_ne_zero.2 hQNonneg), one_mul,
-      place_prod_sub_eq_pow_count hLabelBound reduction_main2]
+  have hQNe26 : Q ≠ 0 := by rintro rfl; exact hQ (map_zero _)
+  obtain ⟨h0, hlt⟩ := place_ne_zero_and_lt_one_of_order_one hPlace18 hOrderCond3
+  have hValAevalP : H.u a (aeval z P) = H.u a (z - ι a) ^ P.roots.count a := by
+    rw [aeval_eq_leadingCoeff_mul_prod_roots, map_mul, place_const_eq_one4 hPlace18 (leadingCoeff_ne_zero.2 hP0), one_mul,
+      place_prod_sub_eq_pow_count hPlace18 hOrderCond3]
+  have hValAevalQ : H.u a (aeval z Q) = H.u a (z - ι a) ^ Q.roots.count a := by
+    rw [aeval_eq_leadingCoeff_mul_prod_roots, map_mul, place_const_eq_one4 hPlace18 (leadingCoeff_ne_zero.2 hQNe26), one_mul,
+      place_prod_sub_eq_pow_count hPlace18 hOrderCond3]
   have key : H.u a g * H.u a (z - ι a) ^ Q.roots.count a =
       H.u a (z - ι a) ^ P.roots.count a := by
-    rw [← hParam3, ← ratIntegersEquivInt, ← map_mul]
+    rw [← hValAevalP, ← hValAevalQ, ← map_mul]
     have : g * aeval z Q = (g * aeval z Q / aeval z P) * aeval z P := by field_simp
     rw [this, map_mul, he, one_mul]
   have : H.u a (z - ι a) ^ P.roots.count a ≤ H.u a (z - ι a) ^ Q.roots.count a := by
@@ -719,7 +715,7 @@ theorem sub_center_value_eq_radius_value {D' : Derivation K F F} {z : F} {c : K}
   have hσ : ι σ ≠ 0 := (_root_.map_ne_zero _).2 h.2.1
   have e : aeval ((z - ι a) / ι σ) (C σ * X) = z - ι a := by
     rw [map_mul, aeval_C, aeval_X]; field_simp
-  rw [← e, H.coneMetricMatrix a σ h, support_C_mul_X h.2.1, Finset.sup_singleton]
+  rw [← e, H.ultrametric2 a σ h, support_C_mul_X h.2.1, Finset.sup_singleton]
   simp
 
 theorem dim_sub_const_of_dist_ne_radius {D' : Derivation K F F} {z : F} {c : K} (H : Hypotheses2 D' z c) {b σ : K}
@@ -741,7 +737,7 @@ theorem dim_sub_const_of_dist_ne_radius {D' : Derivation K F F} {z : F} {c : K} 
     rw [← norm_ne_zero_iff, norm_sub_rev]; exact hn
 
 theorem dim_prod_linear_factors_of_gap {D' : Derivation K F F} {z : F} {c : K} (H : Hypotheses2 D' z c) {b σ ρ : K}
-    (h : AdmissibleRadius c b σ) (hSigmaRho : ‖σ‖ < ‖ρ‖) (s : Multiset K)
+    (h : AdmissibleRadius c b σ) (hNormLt19 : ‖σ‖ < ‖ρ‖) (s : Multiset K)
     (hs : ∀ r ∈ s, ‖r - b‖ < ‖ρ‖ → ‖r - b‖ < ‖σ‖) :
     H.v b σ ((s.map fun r => z - ι r).prod) ≠ 0 ∧
       size2 (H.v b σ ((s.map fun r => z - ι r).prod)) =
@@ -753,23 +749,23 @@ theorem dim_prod_linear_factors_of_gap {D' : Derivation K F F} {z : F} {c : K} (
     have ih := ih (fun r' hr' => hs r' (Multiset.mem_cons_of_mem hr'))
     have hr := hs r (Multiset.mem_cons_self r s)
     rw [Multiset.map_cons, Multiset.prod_cons, map_mul]
-    by_cases hBounds2 : ‖r - b‖ < ‖ρ‖
-    · obtain ⟨h1, h2⟩ := dim_sub_const_of_dist_ne_radius H h r (Or.inl (hr hBounds2))
+    by_cases hCond29 : ‖r - b‖ < ‖ρ‖
+    · obtain ⟨h1, h2⟩ := dim_sub_const_of_dist_ne_radius H h r (Or.inl (hr hCond29))
       refine ⟨mul_ne_zero h1 ih.1, ?_⟩
-      rw [dim_mul16 h1 ih.1, h2, ih.2, if_pos (hr hBounds2), Multiset.map_cons, Multiset.sum_cons,
-        if_pos hBounds2, Multiset.filter_cons_of_pos (p := fun r => ‖r - b‖ < ‖ρ‖) _ hBounds2,
+      rw [dim_mul16 h1 ih.1, h2, ih.2, if_pos (hr hCond29), Multiset.map_cons, Multiset.sum_cons,
+        if_pos hCond29, Multiset.filter_cons_of_pos (p := fun r => ‖r - b‖ < ‖ρ‖) _ hCond29,
         Multiset.card_cons]
       push_cast; ring
-    · have hout : ‖σ‖ < ‖r - b‖ := lt_of_lt_of_le hSigmaRho (not_lt.1 hBounds2)
+    · have hout : ‖σ‖ < ‖r - b‖ := lt_of_lt_of_le hNormLt19 (not_lt.1 hCond29)
       obtain ⟨h1, h2⟩ := dim_sub_const_of_dist_ne_radius H h r (Or.inr hout)
       refine ⟨mul_ne_zero h1 ih.1, ?_⟩
       rw [dim_mul16 h1 ih.1, h2, ih.2, if_neg (not_lt.2 hout.le), Multiset.map_cons,
-        Multiset.sum_cons, if_neg hBounds2,
-        Multiset.filter_cons_of_neg (p := fun r => ‖r - b‖ < ‖ρ‖) _ hBounds2]
+        Multiset.sum_cons, if_neg hCond29,
+        Multiset.filter_cons_of_neg (p := fun r => ‖r - b‖ < ‖ρ‖) _ hCond29]
       ring
 
 theorem dim_of_rational_approx_by_root_counts {D' : Derivation K F F} {z : F} {c : K} (H : Hypotheses2 D' z c) {g : F} {P Q : K[X]}
-    {b σ ρ : K} (h : AdmissibleRadius c b σ) (hSigmaRho : ‖σ‖ < ‖ρ‖) (hStepAux5 : g ≠ 0) (hP : aeval z P ≠ 0)
+    {b σ ρ : K} (h : AdmissibleRadius c b σ) (hNormLt19 : ‖σ‖ < ‖ρ‖) (hgNe20 : g ≠ 0) (hP : aeval z P ≠ 0)
     (hQ : aeval z Q ≠ 0) (hWitness : H.v b σ (g * aeval z Q / aeval z P - 1) < 1)
     (hs : ∀ r ∈ P.roots + Q.roots, ‖r - b‖ < ‖ρ‖ → ‖r - b‖ < ‖σ‖) :
     size2 (H.v b σ g) = Real.log ‖P.leadingCoeff‖ - Real.log ‖Q.leadingCoeff‖ +
@@ -788,15 +784,15 @@ theorem dim_of_rational_approx_by_root_counts {D' : Derivation K F F} {z : F} {c
         (R.roots.map fun r => if ‖r - b‖ < ‖ρ‖ then 0 else Real.log ‖r - b‖).sum +
         ((R.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) * Real.log ‖σ‖ := by
     intro R hR hs'
-    have hRBound : R ≠ 0 := by rintro rfl; exact hR (map_zero _)
-    obtain ⟨h1, h2⟩ := dim_prod_linear_factors_of_gap H h hSigmaRho R.roots hs'
+    have hRNe15 : R ≠ 0 := by rintro rfl; exact hR (map_zero _)
+    obtain ⟨h1, h2⟩ := dim_prod_linear_factors_of_gap H h hNormLt19 R.roots hs'
     have hl : H.v b σ (ι R.leadingCoeff) ≠ 0 :=
-      (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero _).2 (leadingCoeff_ne_zero.2 hRBound))
+      (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero _).2 (leadingCoeff_ne_zero.2 hRNe15))
     rw [aeval_eq_leadingCoeff_mul_prod_roots, map_mul, dim_mul16 hl h1, H.norm, h2]; ring
-  have hg0 : H.v b σ g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
-  have hQAux2 : H.v b σ (aeval z Q) ≠ 0 := (Valuation.ne_zero_iff _).2 hQ
+  have hg0 : H.v b σ g ≠ 0 := (Valuation.ne_zero_iff _).2 hgNe20
+  have hValQNe : H.v b σ (aeval z Q) ≠ 0 := (Valuation.ne_zero_iff _).2 hQ
   have e := congrArg size2 key
-  rw [dim_mul16 hg0 hQAux2, size P hP (fun r hr => hs r (Multiset.mem_add.2 (Or.inl hr))),
+  rw [dim_mul16 hg0 hValQNe, size P hP (fun r hr => hs r (Multiset.mem_add.2 (Or.inl hr))),
     size Q hQ (fun r hr => hs r (Multiset.mem_add.2 (Or.inr hr)))] at e
   linear_combination e
 
@@ -821,22 +817,22 @@ theorem exists_norm_between5 {ρ : K} {R : ℝ} (h0 : 0 ≤ R) (h : R < ‖ρ‖
   obtain ⟨x, hx0, hx1⟩ := NormedField.exists_norm_lt_one K
   have ht : R / ‖ρ‖ < 1 := (div_lt_one hρ).2 h
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hx0 ht
-  have hnNonneg : 0 < n := by
-    rcases Nat.eq_zero_or_pos n with rfl | hnNonneg
+  have hNPos57 : 0 < n := by
+    rcases Nat.eq_zero_or_pos n with rfl | hNPos57
     · rw [pow_zero] at hn; linarith
-    · exact hnNonneg
-  obtain ⟨a, ha⟩ := IsAlgClosed.exists_pow_nat_eq x hnNonneg
+    · exact hNPos57
+  obtain ⟨a, ha⟩ := IsAlgClosed.exists_pow_nat_eq x hNPos57
   have hna : ‖a‖ ^ n = ‖x‖ := by rw [← norm_pow, ha]
-  have hA7 : ‖a‖ < 1 := by
+  have hNormALtOne : ‖a‖ < 1 := by
     by_contra hc; replace hc := not_lt.1 hc
     have := one_le_pow₀ (n := n) hc
     linarith
-  have haAux6 : R / ‖ρ‖ < ‖a‖ := by
+  have hDivLtNormA : R / ‖ρ‖ < ‖a‖ := by
     by_contra hc; replace hc := not_lt.1 hc
     have := pow_le_pow_left₀ (norm_nonneg a) hc n
     linarith
   refine ⟨ρ * a, ?_, ?_⟩
-  · rw [norm_mul, mul_comm]; exact (div_lt_iff₀ hρ).1 haAux6
+  · rw [norm_mul, mul_comm]; exact (div_lt_iff₀ hρ).1 hDivLtNormA
   · rw [norm_mul]
     calc ‖ρ‖ * ‖a‖ < ‖ρ‖ * 1 := by gcongr
       _ = ‖ρ‖ := mul_one _
@@ -844,84 +840,81 @@ theorem exists_norm_between5 {ρ : K} {R : ℝ} (h0 : 0 ≤ R) (h : R < ‖ρ‖
 end inward_bound_of_base_orders_zero
 
 
-theorem inward_bound_of_base_orders_zero {b ρ : K} {w : Valuation F Γ} (base : Set F) (h :
-    AdmissibleRadiusDirection (A.c j) b ρ false) (hw : IsDirectionalGermValuation A j b ρ false w)
-    (hz : ∀ a, ‖a - b‖ < ‖ρ‖ → InOpenDiscOrAnnulus (A.c j) a ∧ ∀ g ∈ base, secondaryOrder ((A.H j).u a g) =
-        0) : A.HasOrderControlAwayFromBase base (j, b) w := by
+theorem inward_bound_of_base_orders_zero {b ρ : K} {w : Valuation F Γ} (base : Set F) (h : AdmissibleRadiusDirection (A.c j) b ρ false) (hw : IsDirectionalGermValuation A j b ρ false w)
+    (hz : ∀ a, ‖a - b‖ < ‖ρ‖ → InOpenDiscOrAnnulus (A.c j) a ∧ ∀ g ∈ base, secondaryOrder ((A.H j).u a g) = 0) : A.HasOrderControlAwayFromBase base (j, b) w := by
   have hRhoPos : ρ ≠ 0 := h.2.1
-  have hRhoPos2 : 0 < ‖ρ‖ := norm_pos_iff.2 hRhoPos
+  have hRhoPos3 : 0 < ‖ρ‖ := norm_pos_iff.2 hRhoPos
   have h3 : ‖ρ‖ ≤ 1 ∧ ‖A.c j‖ < max ‖b‖ ‖ρ‖ := by simpa using h.2.2
   refine ⟨{a | ‖a - b‖ < ‖ρ‖}, fun a ha => hz a ha, fun g hg => ?_⟩
-  by_cases hStepAux5 : g = 0
-  · rw [hStepAux5, map_zero]; simp [secondaryOrder]
-  obtain ⟨P, Q, hWitness, hu⟩ := (A.H j).split g hStepAux5
-  have hbSq : ‖b - b‖ < ‖ρ‖ := by rw [sub_self, norm_zero]; exact hRhoPos2
-  obtain ⟨t, ht, htu⟩ := hu b (hz b hbSq).1
-  obtain ⟨hP, hQ, -⟩ := inward_bound_of_base_orders_zero.eval_ne_zero_and_root_count_le (A.H j).toHypotheses2 (hz b hbSq).1 ht htu
+  by_cases hgNe20 : g = 0
+  · rw [hgNe20, map_zero]; simp [secondaryOrder]
+  obtain ⟨P, Q, hWitness, hu⟩ := (A.H j).split g hgNe20
+  have hNormSubLt : ‖b - b‖ < ‖ρ‖ := by rw [sub_self, norm_zero]; exact hRhoPos3
+  obtain ⟨t, ht, htu⟩ := hu b (hz b hNormSubLt).1
+  obtain ⟨hP, hQ, -⟩ := inward_bound_of_base_orders_zero.eval_ne_zero_and_root_count_le (A.H j).toHypotheses2 (hz b hNormSubLt).1 ht htu
   have hle : (Q.roots.filter fun r => ‖r - b‖ < ‖ρ‖) ≤
       (P.roots.filter fun r => ‖r - b‖ < ‖ρ‖) := by
     rw [Multiset.le_iff_count]; intro a
     rw [Multiset.count_filter, Multiset.count_filter]
     split_ifs with ha
-    · obtain ⟨t', ht', hUpdate4⟩ := hu a (hz a ha).1
-      exact (inward_bound_of_base_orders_zero.eval_ne_zero_and_root_count_le (A.H j).toHypotheses2 (hz a ha).1 ht' hUpdate4).2.2 (hg a ha)
+    · obtain ⟨t', ht', hTSpec⟩ := hu a (hz a ha).1
+      exact (inward_bound_of_base_orders_zero.eval_ne_zero_and_root_count_le (A.H j).toHypotheses2 (hz a ha).1 ht' hTSpec).2.2 (hg a ha)
     · exact le_rfl
-  obtain ⟨ε, hε, hValid2⟩ := hw g hStepAux5
-  obtain ⟨R, hRBound, hRhoBound20, hR⟩ := inward_bound_of_base_orders_zero.bound (P.roots + Q.roots) b hRhoPos2
-  set hVolumeBound := max R (max (‖ρ‖ * Real.exp (-ε)) (if ‖A.c j‖ < ‖ρ‖ then ‖A.c j‖ else 0)) with hRadiusDef2
-  have hRadiusLt2 : hVolumeBound < ‖ρ‖ := by
-    refine max_lt hRhoBound20 (max_lt ?_ ?_)
-    · exact mul_lt_of_lt_one_right hRhoPos2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hε))
+  obtain ⟨ε, hε, hClose12⟩ := hw g hgNe20
+  obtain ⟨R, hRNe15, hRSpec, hR⟩ := inward_bound_of_base_orders_zero.bound (P.roots + Q.roots) b hRhoPos3
+  set lowerRadius := max R (max (‖ρ‖ * Real.exp (-ε)) (if ‖A.c j‖ < ‖ρ‖ then ‖A.c j‖ else 0)) with hRadiusDef2
+  have hRadiusLt2 : lowerRadius < ‖ρ‖ := by
+    refine max_lt hRSpec (max_lt ?_ ?_)
+    · exact mul_lt_of_lt_one_right hRhoPos3 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hε))
     · split_ifs with hc
       · exact hc
-      · exact hRhoPos2
-  have hSqBound : 0 ≤ hVolumeBound := le_max_of_le_left hRBound
-  have key : ∀ σ : K, hVolumeBound < ‖σ‖ → ‖σ‖ < ‖ρ‖ →
+      · exact hRhoPos3
+  have hRadiusNonneg : 0 ≤ lowerRadius := le_max_of_le_left hRNe15
+  have key : ∀ σ : K, lowerRadius < ‖σ‖ → ‖σ‖ < ‖ρ‖ →
       size2 (w g) - secondaryOrder (w g) * (Real.log ‖ρ‖ - Real.log ‖σ‖) =
       Real.log ‖P.leadingCoeff‖ - Real.log ‖Q.leadingCoeff‖ +
       (P.roots.map fun r => if ‖r - b‖ < ‖ρ‖ then 0 else Real.log ‖r - b‖).sum -
       (Q.roots.map fun r => if ‖r - b‖ < ‖ρ‖ then 0 else Real.log ‖r - b‖).sum +
       (((P.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) -
         ((Q.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ)) * Real.log ‖σ‖ := by
-    intro σ hσ hSigmaRho
-    have hStrictPos : 0 < ‖σ‖ := lt_of_le_of_lt hSqBound hσ
-    have hSigma : σ ≠ 0 := norm_pos_iff.1 hStrictPos
+    intro σ hσ hNormLt19
+    have hSigmaPos : 0 < ‖σ‖ := lt_of_le_of_lt hRadiusNonneg hσ
+    have hSigmaPos5 : σ ≠ 0 := norm_pos_iff.1 hSigmaPos
     have hadm : AdmissibleRadius (A.c j) b σ := by
-      refine ⟨h.1, hSigma, lt_of_lt_of_le hSigmaRho h3.1, ?_⟩
+      refine ⟨h.1, hSigmaPos5, lt_of_lt_of_le hNormLt19 h3.1, ?_⟩
       by_cases hc : ‖A.c j‖ < ‖ρ‖
-      · have : ‖A.c j‖ ≤ hVolumeBound := le_max_of_le_right (le_max_of_le_right (by rw [if_pos hc]))
+      · have : ‖A.c j‖ ≤ lowerRadius := le_max_of_le_right (le_max_of_le_right (by rw [if_pos hc]))
         exact lt_max_of_lt_right (lt_of_le_of_lt this hσ)
       · rcases lt_max_iff.1 h3.2 with h4 | h4
         · exact lt_max_of_lt_left h4
         · exact absurd h4 hc
-    have hlog : Real.log ‖σ‖ < Real.log ‖ρ‖ := Real.log_lt_log hStrictPos hSigmaRho
-    have hLogTwo : Real.log ‖ρ‖ - ε < Real.log ‖σ‖ := by
+    have hLogLt10 : Real.log ‖σ‖ < Real.log ‖ρ‖ := Real.log_lt_log hSigmaPos hNormLt19
+    have hLogLt : Real.log ‖ρ‖ - ε < Real.log ‖σ‖ := by
       have h5 : ‖ρ‖ * Real.exp (-ε) < ‖σ‖ :=
         lt_of_le_of_lt (le_max_of_le_right (le_max_left _ _)) hσ
-      have h6 := Real.log_lt_log (by positivity) h5
-      rw [Real.log_mul hRhoPos2.ne' (Real.exp_pos _).ne', Real.log_exp] at h6
+      have hLogLtLog := Real.log_lt_log (by positivity) h5
+      rw [Real.log_mul hRhoPos3.ne' (Real.exp_pos _).ne', Real.log_exp] at hLogLtLog
       linarith
-    have hs := hValid2 σ hadm (by simpa using hSigmaRho)
+    have hs := hClose12 σ hadm (by simpa using hNormLt19)
       (by rw [abs_sub_lt_iff]; constructor <;> linarith)
     rw [abs_of_neg (by linarith)] at hs
-    have hAtomCount2 := inward_bound_of_base_orders_zero.dim_of_rational_approx_by_root_counts
-        (A.H j).toHypotheses2 hadm hSigmaRho hStepAux5 hP hQ (hWitness b σ hadm)
-      (fun r hr hBounds2 => lt_of_le_of_lt (le_trans (hR r hr hBounds2) (le_max_left _ _)) hσ)
-    linear_combination hAtomCount2 - hs
-  obtain ⟨σ2, hArith2, h2b⟩ := inward_bound_of_base_orders_zero.exists_norm_between5 hSqBound hRadiusLt2
-  obtain ⟨σ1, hLeAux2, h1b⟩ := inward_bound_of_base_orders_zero.exists_norm_between5 hSqBound hArith2
-  have e1 := key σ1 hLeAux2 (h1b.trans h2b)
-  have e2 := key σ2 hArith2 h2b
-  have hl : Real.log ‖σ1‖ < Real.log ‖σ2‖ := Real.log_lt_log (lt_of_le_of_lt hSqBound hLeAux2) h1b
+    have hCount := inward_bound_of_base_orders_zero.dim_of_rational_approx_by_root_counts (A.H j).toHypotheses2 hadm hNormLt19 hgNe20 hP hQ (hWitness b σ hadm)
+      (fun r hr hCond29 => lt_of_le_of_lt (le_trans (hR r hr hCond29) (le_max_left _ _)) hσ)
+    linear_combination hCount - hs
+  obtain ⟨σ2, hSigma2Lower, h2b⟩ := inward_bound_of_base_orders_zero.exists_norm_between5 hRadiusNonneg hRadiusLt2
+  obtain ⟨σ1, hSigma1Lower, h1b⟩ := inward_bound_of_base_orders_zero.exists_norm_between5 hRadiusNonneg hSigma2Lower
+  have e1 := key σ1 hSigma1Lower (h1b.trans h2b)
+  have e2 := key σ2 hSigma2Lower h2b
+  have hl : Real.log ‖σ1‖ < Real.log ‖σ2‖ := Real.log_lt_log (lt_of_le_of_lt hRadiusNonneg hSigma1Lower) h1b
   have hmul : ((secondaryOrder (w g) : ℝ) - (((P.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) -
       ((Q.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ))) *
       (Real.log ‖σ2‖ - Real.log ‖σ1‖) = 0 := by linear_combination e2 - e1
   rcases mul_eq_zero.1 hmul with h7 | h7
-  · have hAuxBound : ((Q.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) ≤
+  · have hCardLe : ((Q.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) ≤
         ((P.roots.filter fun r => ‖r - b‖ < ‖ρ‖).card : ℝ) := by
       exact_mod_cast Multiset.card_le_card hle
-    have hGrowth : (0 : ℝ) ≤ secondaryOrder (w g) := by linarith
-    exact_mod_cast hGrowth
+    have hOrderNonneg : (0 : ℝ) ≤ secondaryOrder (w g) := by linarith
+    exact_mod_cast hOrderNonneg
   · linarith
 
 
@@ -978,13 +971,13 @@ theorem aeval_eq_one_of_eval_ne_zero {u : Valuation F Γ} (hu : IsGeometricValua
   have e := Polynomial.modByMonic_add_div P (Polynomial.X - Polynomial.C a)
   rw [Polynomial.modByMonic_X_sub_C_eq_C_eval] at e
   rw [← e, map_add, map_mul, Polynomial.aeval_C, map_sub, Polynomial.aeval_X, Polynomial.aeval_C]
-  have hUpper : u ((x - ι a) * Polynomial.aeval x (P /ₘ (Polynomial.X - Polynomial.C a))) < u (ι (P.eval a)) := by
+  have hValLt : u ((x - ι a) * Polynomial.aeval x (P /ₘ (Polynomial.X - Polynomial.C a))) < u (ι (P.eval a)) := by
     rw [place_const_eq_one4 hu hP, map_mul]
     calc u (x - ι a) * u (Polynomial.aeval x (P /ₘ (Polynomial.X - Polynomial.C a))) ≤ u (x - ι a) * 1 :=
           by gcongr; exact valuation_aeval_le_one18 hu hx1 _
       _ = u (x - ι a) := mul_one _
       _ < 1 := hlt
-  rw [u.map_add_eq_of_lt_left hUpper, place_const_eq_one4 hu hP]
+  rw [u.map_add_eq_of_lt_left hValLt, place_const_eq_one4 hu hP]
 
 theorem finite_nonzero_order_centers {z : F} {c : K} (H : Hypotheses2 D z c) (g : F) :
     {a | InOpenDiscOrAnnulus c a ∧ secondaryOrder (H.u a g) ≠ 0}.Finite := by
@@ -994,10 +987,10 @@ theorem finite_nonzero_order_centers {z : F} {c : K} (H : Hypotheses2 D z c) (g 
     simp [hg, secondaryOrder]
   obtain ⟨P, Q, -, hPQ⟩ := H.split g hg
   apply (P * Q).roots.toFinset.finite_toSet.subset
-  rintro a ⟨ha, reduction_main2⟩
+  rintro a ⟨ha, hOrderCond3⟩
   obtain ⟨t, ht, hut⟩ := hPQ a ha
   have hp := H.place a ha
-  have htLower : (1 + t : K) ≠ 0 := by
+  have hOneAddTNe : (1 + t : K) ≠ 0 := by
     intro h
     have h' : t = -1 := by linear_combination h
     rw [h', norm_neg, norm_one] at ht
@@ -1006,29 +999,29 @@ theorem finite_nonzero_order_centers {z : F} {c : K} (H : Hypotheses2 D z c) (g 
     have e : g * Polynomial.aeval z Q / Polynomial.aeval z P =
         (g * Polynomial.aeval z Q / Polynomial.aeval z P - 1 - ι t) + ι (1 + t) := by
       rw [map_add, map_one]; ring
-    rw [e, (H.u a).map_add_eq_of_lt_right (by rwa [place_const_eq_one4 hp.1 htLower]), place_const_eq_one4 hp.1 htLower]
+    rw [e, (H.u a).map_add_eq_of_lt_right (by rwa [place_const_eq_one4 hp.1 hOneAddTNe]), place_const_eq_one4 hp.1 hOneAddTNe]
   have hP : Polynomial.aeval z P ≠ 0 := by
     intro h; rw [h, div_zero, map_zero] at hq; exact zero_ne_one hq
   have hQ : Polynomial.aeval z Q ≠ 0 := by
     intro h; rw [h, mul_zero, zero_div, map_zero] at hq; exact zero_ne_one hq
   have hP0 : P ≠ 0 := by rintro rfl; simp at hP
-  have hQNonneg : Q ≠ 0 := by rintro rfl; simp at hQ
-  simp only [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots (mul_ne_zero hP0 hQNonneg),
+  have hQNe26 : Q ≠ 0 := by rintro rfl; simp at hQ
+  simp only [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots (mul_ne_zero hP0 hQNe26),
     Polynomial.IsRoot.def, Polynomial.eval_mul]
   by_contra hNonzero
   have hx : 0 < secondaryOrder (H.u a (z - ι a)) := by rw [hp.2]; norm_num
   have h1 := aeval_eq_one_of_eval_ne_zero hp.1 hx P (left_ne_zero_of_mul hNonzero)
   have h2 := aeval_eq_one_of_eval_ne_zero hp.1 hx Q (right_ne_zero_of_mul hNonzero)
   rw [map_div₀, map_mul, h1, h2, mul_one, div_one] at hq
-  exact reduction_main2 (by rw [hq]; exact valuation_order_one5)
+  exact hOrderCond3 (by rw [hq]; exact valuation_order_one5)
 
 end finite_base_nonzero_order_centers
 
 theorem finite_base_nonzero_order_centers (base : Set F) (hb : base.Finite) :
     {a | InOpenDiscOrAnnulus (A.c j) a ∧ ∃ g ∈ base, secondaryOrder ((A.H j).u a g) ≠ 0}.Finite := by
   refine (hb.biUnion fun g _ => finite_base_nonzero_order_centers.finite_nonzero_order_centers (A.H j).toHypotheses2 g).subset ?_
-  rintro a ⟨ha, g, hg, reduction_main2⟩
-  exact Set.mem_biUnion hg ⟨ha, reduction_main2⟩
+  rintro a ⟨ha, g, hg, hOrderCond3⟩
+  exact Set.mem_biUnion hg ⟨ha, hOrderCond3⟩
 
 theorem exists_norm_between_and_one2 (c : K) (hc : ‖c‖ < 1) : ∃ g : K, g ≠ 0 ∧ ‖c‖ < ‖g‖ ∧ ‖g‖ < 1 := by
   have hp : ‖(p : K)‖ = 1 / (p : ℝ) := by
@@ -1036,17 +1029,17 @@ theorem exists_norm_between_and_one2 (c : K) (hc : ‖c‖ < 1) : ∃ g : K, g �
     simp
   have hp1 : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have hpn : 0 < ‖(p : K)‖ := by rw [hp]; positivity
-  have hLabelBound : ‖(p : K)‖ < 1 := by rw [hp, div_lt_one (by linarith)]; exact hp1
+  have hPlace18 : ‖(p : K)‖ < 1 := by rw [hp, div_lt_one (by linarith)]; exact hp1
   obtain ⟨n, hn⟩ : ∃ n : ℕ, ‖c‖ ^ n < ‖(p : K)‖ := exists_pow_lt_of_lt_one hpn hc
-  have hnNonneg : n ≠ 0 := by
+  have hNPos57 : n ≠ 0 := by
     rintro rfl
     simp only [pow_zero] at hn
     linarith
-  obtain ⟨g, hg⟩ := IsAlgClosed.exists_pow_nat_eq (p : K) (Nat.pos_of_ne_zero hnNonneg)
+  obtain ⟨g, hg⟩ := IsAlgClosed.exists_pow_nat_eq (p : K) (Nat.pos_of_ne_zero hNPos57)
   have hgn : ‖g‖ ^ n = ‖(p : K)‖ := by rw [← norm_pow, hg]
   refine ⟨g, ?_, ?_, ?_⟩
   · rintro rfl
-    rw [norm_zero, zero_pow hnNonneg] at hgn
+    rw [norm_zero, zero_pow hNPos57] at hgn
     linarith
   · by_contra h
     have := pow_le_pow_left₀ (norm_nonneg g) (not_lt.1 h) n
@@ -1055,26 +1048,25 @@ theorem exists_norm_between_and_one2 (c : K) (hc : ‖c‖ < 1) : ∃ g : K, g �
     have := one_le_pow₀ (n := n) (not_lt.1 h)
     linarith
 
-theorem exists_finite_radius_representatives (c : K) (hc : ‖c‖ < 1) (R : Set K) (hR : R.Finite) : ∃ G : Finset K,
-    (∀ g ∈ G, g ≠ 0 ∧ ‖g‖ < 1) ∧
+theorem exists_finite_radius_representatives (c : K) (hc : ‖c‖ < 1) (R : Set K) (hR : R.Finite) : ∃ G : Finset K, (∀ g ∈ G, g ≠ 0 ∧ ‖g‖ < 1) ∧
     (∀ g ∈ G, ∀ g' ∈ G, ‖g‖ = ‖g'‖ → g = g') ∧ (∃ g ∈ G, ‖c‖ < ‖g‖) ∧
     ∀ r ∈ R, r ≠ 0 → ‖r‖ < 1 → ∃ g ∈ G, ‖g‖ = ‖r‖ := by
-  obtain ⟨hStepAux5, hg0, hcg, hg1⟩ := exists_norm_between_and_one2 c hc
+  obtain ⟨hgNe20, hg0, hcg, hg1⟩ := exists_norm_between_and_one2 c hc
   let R' : Set K := {r | r ∈ R ∧ r ≠ 0 ∧ ‖r‖ < 1}
   have hR' : R'.Finite := hR.subset (fun r hr => hr.1)
-  let N : Set ℝ := insert ‖hStepAux5‖ ((fun r => ‖r‖) '' R')
+  let N : Set ℝ := insert ‖hgNe20‖ ((fun r => ‖r‖) '' R')
   have hN : N.Finite := (hR'.image _).insert _
-  let f : ℝ → K := fun t => if t = ‖hStepAux5‖ then hStepAux5 else
+  let f : ℝ → K := fun t => if t = ‖hgNe20‖ then hgNe20 else
     if h : ∃ r ∈ R', ‖r‖ = t then h.choose else 0
   have hf : ∀ t ∈ N, ‖f t‖ = t ∧ f t ≠ 0 ∧ ‖f t‖ < 1 := by
     intro t ht
     rcases ht with rfl | ⟨r, hr, rfl⟩
-    · have e : f ‖hStepAux5‖ = hStepAux5 := if_pos rfl
+    · have e : f ‖hgNe20‖ = hgNe20 := if_pos rfl
       rw [e]
       exact ⟨rfl, hg0, hg1⟩
     · have hex : ∃ r' ∈ R', ‖r'‖ = ‖r‖ := ⟨r, hr, rfl⟩
-      by_cases h : ‖r‖ = ‖hStepAux5‖
-      · have e : f ‖r‖ = hStepAux5 := if_pos h
+      by_cases h : ‖r‖ = ‖hgNe20‖
+      · have e : f ‖r‖ = hgNe20 := if_pos h
         rw [e]
         exact ⟨h.symm, hg0, hg1⟩
       · have e : f ‖r‖ = hex.choose := by simp only [f, if_neg h, dif_pos hex]
@@ -1091,8 +1083,8 @@ theorem exists_finite_radius_representatives (c : K) (hc : ‖c‖ < 1) (R : Set
     obtain ⟨t', ht', rfl⟩ := Finset.mem_image.1 hg'
     rw [(hf t (hN.mem_toFinset.1 ht)).1, (hf t' (hN.mem_toFinset.1 ht')).1] at he
     rw [he]
-  · have ht : ‖hStepAux5‖ ∈ N := Set.mem_insert _ _
-    refine ⟨f ‖hStepAux5‖, Finset.mem_image_of_mem f (hN.mem_toFinset.2 ht), ?_⟩
+  · have ht : ‖hgNe20‖ ∈ N := Set.mem_insert _ _
+    refine ⟨f ‖hgNe20‖, Finset.mem_image_of_mem f (hN.mem_toFinset.2 ht), ?_⟩
     rw [(hf _ ht).1]
     exact hcg
   · intro r hr hr0 hr1

@@ -28,10 +28,10 @@ theorem exists_scaled_pseudoinverse {A R S : Type} [CommRing A] [IsDomain A] [Fi
     exact (congrArg (T.map j).toLin' a).trans b)
   obtain ⟨u, hu⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors A) fun p : S × R => g'.toMatrix' p.1 p.2
   choose W hW using hu
-  have hWEq4 : (of fun s r => W (s, r)).map j = (u : A) • g'.toMatrix' := Matrix.ext fun s r => hW (s, r)
+  have hMapEq : (of fun s r => W (s, r)).map j = (u : A) • g'.toMatrix' := Matrix.ext fun s r => hW (s, r)
   refine ⟨u, nonZeroDivisors.coe_ne_zero u, of fun s r => W (s, r), Matrix.map_injective (IsFractionRing.injective A (FractionRing A)) ?_⟩
   show (T * of (fun s r => W (s, r)) * T).map j = ((u : A) • T).map j
-  rw [Matrix.map_mul, Matrix.map_mul, hWEq4, Matrix.mul_smul, Matrix.smul_mul, e]
+  rw [Matrix.map_mul, Matrix.map_mul, hMapEq, Matrix.mul_smul, Matrix.smul_mul, e]
   exact Matrix.ext fun r s => (Algebra.smul_def _ _).trans (map_mul j _ _).symm
 
 theorem coeff_zero5 {B σ : Type} [CommRing B] (α : σ →₀ ℕ) : (0 : MvPolynomial σ B).coeff α = 0 := by simp

@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-namespace NegativeShiftEstimate
+namespace LocalData2
 variable {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F}
 
 theorem coordinate_at_nat_point (C : A.SaturatedFiltration k R H N z) (u : ℕ) (v : Fin k) :
@@ -109,10 +109,10 @@ theorem log_le_log_abs_sub_of_neg {u : ℕ} {n : ℤ} (hu : 0 < u) (hn : n < 0) 
 theorem height_nat_point_eq_log {u : ℕ} (hu : 0 < u) : ht ((u : ℤ), 1) = Real.log u := by
   simp [ht, Nat.max_eq_left hu]
 
-end NegativeShiftEstimate
+end LocalData2
 
-open NegativeShiftEstimate in
-theorem negative_shift_estimate_holds (hTowerIneq : TowerAuxiliary.AdaptedEvalTowerInequality) (hSections : TowerAuxiliary.SectionDegreeLowerBound) : PositiveEvaluationDegreeBound := by
+open LocalData2 in
+theorem negative_shift_estimate_holds (hTowerIneq : TowerAuxiliary.AdaptedEvalTowerInequality) (hSectionDegree : TowerAuxiliary.SectionDegreeLowerBound) : PositiveEvaluationDegreeBound := by
   intro A k R H N z C u hu hneg
   set E := C.E
   set p : ℤ × ℤ := ((u : ℤ), 1)
@@ -159,7 +159,7 @@ theorem negative_shift_estimate_holds (hTowerIneq : TowerAuxiliary.AdaptedEvalTo
   obtain ⟨𝔓, hd, share⟩ := exists_disjoint_primes_for_integer_shifts (u := (u : ℤ)) C.inj C.le fun v => by have := hneg v; omega
   have hEvalEqSub : ∀ v, TowerAuxiliary.supportLinearForm E v p = u - N v := coordinate_at_nat_point C u
   have main := hTowerIneq A E p 𝔓 isCoprime_one_right hp hd
-  have sec := hSections A E (2 * E.degree2) (by omega) hR1
+  have sec := hSectionDegree A E (2 * E.degree2) (by omega) hR1
   simp only [hEvalEqSub] at main
   rw [height_nat_point_eq_log hu] at main
   set y := E.eval2 ((p.1 : A.F), (p.2 : A.F)) with hy

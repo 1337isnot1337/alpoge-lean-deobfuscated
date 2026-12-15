@@ -16,35 +16,35 @@ theorem multiplier_bounds_of_trace_criterion : MultiplierBoundsOfTraceCriterion 
   intro hTR G G' hL hS hK E g z D O hz hD hD0 hO hint
   classical
   have hG : Good G := hL.1
-  have hMAux8 := hS.1.1
+  have hSFirst := hS.1.1
   have hR := hS.1.2.1
   have hg : 0 < g := by
     rcases Nat.eq_zero_or_pos g with rfl | h
     · obtain ⟨a, -, h1⟩ := (mem_order_iff_sum hO).mp O.one_mem
       simp at h1
     · exact h
-  have hZero := hz.2.2 ⟨0, hg⟩
-  have hYAlgOfSize : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hMAux8 E g _ _ hZero hZero).2.2.2.2.1
+  have hZZero := hz.2.2 ⟨0, hg⟩
+  have hYAlg : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hSFirst E g _ _ hZZero hZZero).2.2.2.2.1
   have hle : ∀ i k, i ≤ k → G^[i] g ≤ G^[k] g := fun i k hik => hG.iterate_growth_le_tower hik le_rfl
-  obtain ⟨j, hjs, hIndexJ⟩ := exists_bounded_radical_generators E hTR hG hS hK hz hD hD0 hO hint
-  have hdNonneg : aeval E.y D ≠ 0 := by
+  obtain ⟨j, hjs, hjSpec⟩ := exists_bounded_radical_generators E hTR hG hS hK hz hD hD0 hO hint
+  have hEvalNeZero : aeval E.y D ≠ 0 := by
     intro h
     apply hD0
     have h' : aeval E.y (map (algebraMap ℤ ℚ) D) = 0 := by
       rw [aeval_map_algebraMap (R := ℤ) (A := ℚ)]; exact h
     have h0 := (algebraicIndependent_iff.mp E.indep) _ h'
     exact map_injective _ (algebraMap ℤ ℚ).injective_int (by rw [h0, map_zero])
-  have hMemO10 : aeval E.y D ∈ O := by simpa using hint 1 (one_mem _) isIntegral_one
+  have hEvalMemO : aeval E.y D ∈ O := by simpa using hint 1 (one_mem _) isIntegral_one
   have hds : AlgOfSize2 (G^[13] g) E.y (aeval E.y D) :=
-    alg_of_size_mono2 (alg_of_size_aeval hR E hYAlgOfSize (bounded_mono178 hD (hle 0 1 (by norm_num)))) (hle 2 13 (by norm_num))
-  obtain ⟨w, hws, hLinearRel⟩ := exists_bounded_colon_generators E hG hS hK (s := G^[13] g) hO hdNonneg
-    (J := {x | x ∈ O ∧ ∃ n : ℕ, ∃ y ∈ O, x ^ n = aeval E.y D * y}) hIndexJ ⟨hMemO10, 1, 1, O.one_mem, by simp⟩
+    alg_of_size_mono2 (alg_of_size_aeval hR E hYAlg (bounded_mono178 hD (hle 0 1 (by norm_num)))) (hle 2 13 (by norm_num))
+  obtain ⟨w, hws, hwSpec⟩ := exists_bounded_colon_generators E hG hS hK (s := G^[13] g) hO hEvalNeZero
+    (J := {x | x ∈ O ∧ ∃ n : ℕ, ∃ y ∈ O, x ^ n = aeval E.y D * y}) hjSpec ⟨hEvalMemO, 1, 1, O.one_mem, by simp⟩
     (fun x hx => hx.1) (hg.trans_le (hle 0 13 (by norm_num))) (hz.1.trans (hle 0 13 (by norm_num)))
     (hle 0 13 (by norm_num)) (hle 9 13 (by norm_num))
     (fun k => alg_of_size_mono2 (hz.2.2 k) (hle 0 13 (by norm_num))) hjs hds
   have hn : G (G^[3] (G^[13] g)) ≤ G' g := hL.le (i := 17) (le_of_eq rfl) (by norm_num)
   have h0 : AlgOfSize2 (G' g) E.y (0 : E.K) := by
-    have h := (hMAux8 E g _ _ hZero hZero).2.2.2.2.2 0 (by simp)
+    have h := (hSFirst E g _ _ hZZero hZZero).2.2.2.2.2 0 (by simp)
     simpa using alg_of_size_mono2 h (hL.le (i := 1) le_rfl (by norm_num))
   refine ⟨fun r => if h : (r : ℕ) < G (G^[3] (G^[13] g)) then w ⟨r, h⟩ else 0, ⟨?_, by simp, ?_⟩, ?_⟩
   · exact hz.1.trans (hL.le (i := 0) le_rfl (by norm_num))
@@ -53,7 +53,7 @@ theorem multiplier_bounds_of_trace_criterion : MultiplierBoundsOfTraceCriterion 
     split_ifs with h
     · exact alg_of_size_mono2 (hws _) (hL.le (i := 23) (le_of_eq rfl) (by norm_num))
     · exact h0
-  · rw [← hLinearRel]
+  · rw [← hwSpec]
     congr 1
     apply le_antisymm
     · rw [Submodule.span_le]

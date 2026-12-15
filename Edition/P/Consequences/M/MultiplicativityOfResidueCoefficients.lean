@@ -36,13 +36,13 @@ private theorem weighted_sieve_integrand_periodic (hper : GlobalSievePeriodicity
   intro A B A' B' hA hB
   dsimp only
   push_cast at hA hB
-  obtain ⟨hs, hFourK⟩ := hper f hf n A B A' B' hA hB
+  obtain ⟨hs, hPer⟩ := hper f hf n A B A' B' hA hB
   by_cases h0 : signedWeight n A B = 0
   · simp [h0, ← hs]
-  · rw [hs, hFourK h0]
+  · rw [hs, hPer h0]
 
 theorem coeff_multiplicative_of_periodicity : MultiplicativityFromResidueAverages := by
-  intro hCircleAverage hper hBounded3 f hf
+  intro hSigned hper hAvg f hf
   refine ⟨by simp [weightedResidueAverage, residuePairAverage], by simp [weightedResidueAverage, residuePairAverage, signedWeight,
     discriminantScale2], fun m n hmn => ?_⟩
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -57,10 +57,10 @@ theorem coeff_multiplicative_of_periodicity : MultiplicativityFromResidueAverage
         congr 1
         funext A B
         rw [sieve_coeff_mul_of_coprime hmn, global_weight_mul_of_coprime f hmn, Int.cast_mul,
-          mul_rpow ((hBounded3 f m A B).2 hm).1.le ((hBounded3 f n A B).2 hn).1.le]
+          mul_rpow ((hAvg f m A B).2 hm).1.le ((hAvg f n A B).2 hn).1.le]
         ring
     _ = weightedResidueAverage f m * weightedResidueAverage f n :=
-        hCircleAverage _ _ _ _ (pow_pos hm 6) (pow_pos hn 6) (hmn.pow 6 6)
+        hSigned _ _ _ _ (pow_pos hm 6) (pow_pos hn 6) (hmn.pow 6 6)
           (weighted_sieve_integrand_periodic hper hf m) (weighted_sieve_integrand_periodic hper hf n)
 
 end ArithmeticResults.ConductorCount2

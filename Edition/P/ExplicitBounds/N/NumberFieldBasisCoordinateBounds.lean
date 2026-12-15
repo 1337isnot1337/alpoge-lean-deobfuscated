@@ -13,7 +13,7 @@ import Mathlib.NumberTheory.Height.NumberField
 import Mathlib.RingTheory.SimpleRing.Principal
 import P.Periods.F.FinitePeriodCertificateTests
 
-namespace ArithBounds.EffectiveBounds.FrameGramIdentities
+namespace ArithBounds.EffectiveBounds.hDenominator2
 
 open Finset Height MvPolynomial Module NumberField Matrix
 
@@ -89,7 +89,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
   unfold boundedRationalCoordinates
   generalize hM : ∑ i, ∑ j, ∑ k, (T i j k).natAbs = M
   have ib := is_integral_basis_element h
-  have hbStep := basis_embedding_norm_le_tensor_sum h hM
+  have hAux := basis_embedding_norm_le_tensor_sum h hM
   have tr (y : K) (i : IsIntegral ℤ y) (s : ∀ σ : K →+* ℂ, ‖σ y‖ ≤ M + B ^ 2) (j) :
       ∃ t : ℤ, (t : ℚ) = Algebra.trace ℚ K (y * b j) ∧ |t| ≤ n * (M + B ^ 2) ^ 2 := by
     obtain ⟨t, e⟩ :=
@@ -99,7 +99,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
       (M + B ^ 2 : ℝ) ^ 2)
       fun σ _ => by
         rw [map_mul, norm_mul, sq (_ + _)]
-        exact mul_le_mul (s σ) ((hbStep σ j).trans (le_add_of_nonneg_right (by
+        exact mul_le_mul (s σ) ((hAux σ j).trans (le_add_of_nonneg_right (by
           positivity))) (norm_nonneg _)
           (by positivity)
     rw [← trace_eq_sum_embeddings, ← e, sum_const, card_univ, AlgHom.card,
@@ -108,8 +108,8 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
       nsmul_eq_mul] at this
     exact_mod_cast this
   obtain ⟨d, d0, d1, d2⟩ := exists_nat_le_mulHeight₁ x
-  have hMAux : d ≤ B := Nat.cast_le.1 (d1.trans l)
-  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hbStep σ i).trans (le_add_of_nonneg_right (by
+  have hdLeB : d ≤ B := Nat.cast_le.1 (d1.trans l)
+  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hAux σ i).trans (le_add_of_nonneg_right (by
     positivity))
   choose t t₁ t₂ using tr _ d2 fun σ => by
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast, sq]
@@ -119,7 +119,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
   have e : (Int.castRingHom ℚ).mapMatrix (of A) = Algebra.traceMatrix ℚ b := Matrix.ext A₁
   have D : ((of A).det : ℚ) = (Algebra.traceMatrix ℚ b).det := e ▸ (Int.castRingHom ℚ).map_det _
   have hDetNe : (of A).det ≠ 0 := Int.cast_ne_zero.1 (D.trans_ne (Algebra.discr_not_zero_of_basis ℚ b))
-  have rowSchedule (N : Matrix (Fin n) (Fin n) ℤ) (s : ∀ i j, |N i j| ≤ n * (M + B ^ 2) ^ 2) {c : ℕ}
+  have hMatBound (N : Matrix (Fin n) (Fin n) ℤ) (s : ∀ i j, |N i j| ≤ n * (M + B ^ 2) ^ 2) {c : ℕ}
     (l : c ≤ B) :
       |N.det * c| ≤ (n.factorial * (n * (M + B ^ 2) ^ 2) ^ n * B : ℕ) := by
     have := det_le (abv := AbsoluteValue.abs) s
@@ -127,7 +127,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
     push_cast
     exact mul_le_mul (by simpa using this) (Nat.cast_le.2 l) (by positivity) (by positivity)
   refine Fintype.mem_piFinset.2 fun i => mem_bounded_rationals_of_ratio (mul_ne_zero hDetNe (Nat.cast_ne_zero.2 d0)) ?_
-    (rowSchedule ((of A).updateCol i t) (fun j k => ?_) (d0.bot_lt.trans_le hMAux)) (rowSchedule _ A₂ hMAux)
+    (hMatBound ((of A).updateCol i t) (fun j k => ?_) (d0.bot_lt.trans_le hdLeB)) (hMatBound _ A₂ hdLeB)
   · have c := congrFun (cramer_eq_adjugate_mulVec (Algebra.traceMatrix ℚ b) fun j => t j) i
     rw [cramer_apply, funext t₁, ← Algebra.traceMatrix_of_basis_mulVec, mulVec_mulVec, adjugate_mul,
       Algebra.traceMatrix_of_basis_mulVec, ← funext t₁, smul_mulVec, one_mulVec, ← nsmul_eq_mul,
@@ -139,4 +139,4 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
     split_ifs
     exacts [t₂ j, A₂ j k]
 
-end ArithBounds.EffectiveBounds.FrameGramIdentities
+end ArithBounds.EffectiveBounds.hDenominator2

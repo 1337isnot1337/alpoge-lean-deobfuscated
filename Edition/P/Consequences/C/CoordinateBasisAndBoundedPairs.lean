@@ -23,8 +23,7 @@ private def selectedCoordinates2 (W : ι → C) (T₀ : Finset ι) (s : Fin T₀
 
 private theorem restrict_eq_selected_coordinates (W : ι → C) (T₀ : Finset ι) (h0 : ∀ t : T₀, W t ≠ 0) (s : Fin T₀.card) :
     pairCoords W (pairCoordIndex T₀ s) = selectedCoordinates2 W T₀ s :=
-  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedCoordinates2, generatorInField,
-      nonzeroEntry, h0 (T₀.equivFin.symm s)])
+  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedCoordinates2, generatorInField, nonzeroEntry, h0 (T₀.equivFin.symm s)])
 
 private theorem selected_coordinates_independent (W : ι → C) (T₀ : Finset ι) (hind : AlgebraicIndependent ℚ fun t : T₀ => W t) :
     AlgebraicIndependent ℚ (selectedCoordinates2 W T₀) :=
@@ -35,23 +34,23 @@ private theorem adjoin_values_eq_top (W : ι → C) : IntermediateField.adjoin �
   have hz : (z : C) ∈ (IntermediateField.adjoin ℚ (Set.range (generatorInField W))).map (gen W).val := by
     rw [IntermediateField.adjoin_map, ← Set.range_comp]
     exact z.2
-  obtain ⟨z', hz', hzAux⟩ := hz
-  exact (Subtype.ext hzAux : z' = z) ▸ hz'
+  obtain ⟨z', hz', hValEq⟩ := hz
+  exact (Subtype.ext hValEq : z' = z) ▸ hz'
 
 private theorem value_algebraic_over_selected (W : ι → C) (T₀ : Finset ι) (hind : AlgebraicIndependent ℚ fun t : T₀ => W t)
     (halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : T₀ => W t)) (W i)) (i : ι) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range (selectedCoordinates2 W T₀))) (generatorInField W i) := by
-  have hIndep2 := hind.comp _ T₀.equivFin.symm.injective
+  have hIndComp := hind.comp _ T₀.equivFin.symm.injective
   have hC : IsAlgebraic (Algebra.adjoin ℚ (Set.range ((fun t : T₀ => W t) ∘ T₀.equivFin.symm))) (W i) := by
     rw [EquivLike.range_comp]
     exact IntermediateField.isAlgebraic_adjoin_iff.1 (halg i)
-  have hNormSqC : ¬AlgebraicIndependent ℚ fun o : Option (Fin T₀.card) =>
+  have hNotIndep : ¬AlgebraicIndependent ℚ fun o : Option (Fin T₀.card) =>
       o.elim (W i) ((fun t : T₀ => W t) ∘ T₀.equivFin.symm) := by
-    rw [hIndep2.option_iff_transcendental]
+    rw [hIndComp.option_iff_transcendental]
     exact fun h => h hC
   have hn : ¬AlgebraicIndependent ℚ fun o : Option (Fin T₀.card) => o.elim (generatorInField W i) (selectedCoordinates2 W T₀) := by
     intro h
-    refine hNormSqC ?_
+    refine hNotIndep ?_
     have h' := h.map' (f := (gen W).val) Subtype.val_injective
     convert h' using 1
     funext o
@@ -109,20 +108,20 @@ private theorem coe_aeval_int_gen (W : ι → C) {σ : Type} (f : σ → gen W) 
   | add p q hp hq => simp [hp, hq]
   | mul_X p o hp => simp [hp]
 
-private theorem alg_of_size_selected_value (W : ι → C) (T₀ : Finset ι) {m g : ℕ} (hProductBound3 : m ≤ g) (i : ι)
+private theorem alg_of_size_selected_value (W : ι → C) (T₀ : Finset ι) {m g : ℕ} (hmLe13 : m ≤ g) (i : ι)
     (h : AlgOfSize2 m (fun t : T₀ => W t) (W i)) : AlgOfSize2 g (selectedCoordinates2 W T₀) (generatorInField W i) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (Option.map T₀.equivFin) H, fun h0 => hHNonneg ?_, ?_, ?_⟩
+  obtain ⟨H, hHNeZero, hHBound, hH⟩ := h
+  refine ⟨rename (Option.map T₀.equivFin) H, fun h0 => hHNeZero ?_, ?_, ?_⟩
   · exact rename_injective _ (Option.map_injective T₀.equivFin.injective) (by rw [h0, map_zero])
-  · exact (polynomial_bound_properties2 (Option (Fin T₀.card)) (Option (Fin T₀.card)) m g _ 0).1 hProductBound3
-      ((polynomial_bound_properties2 (Option T₀) (Option (Fin T₀.card)) m m H 0).2.2.2.2.2.2.2.2.2.1 hErrorBound _)
+  · exact (polynomial_bound_properties2 (Option (Fin T₀.card)) (Option (Fin T₀.card)) m g _ 0).1 hmLe13
+      ((polynomial_bound_properties2 (Option T₀) (Option (Fin T₀.card)) m m H 0).2.2.2.2.2.2.2.2.2.1 hHBound _)
   · apply Subtype.val_injective
     rw [aeval_rename, coe_aeval_int_gen]
     refine (congrArg (fun f => aeval f H) (funext fun o => ?_)).trans (hH.trans rfl)
     cases o <;> simp [selectedCoordinates2, generatorInField]
 
-private theorem alg_of_size_pair_coord_of_generators (W : ι → C) (T₀ : Finset ι) {m g : ℕ} (hProductBound3 : m ≤ g) (hg : 2 ≤ g)
-    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => W t) (W i)) (b : Fin (Fintype.card ι + 1)) :
+private theorem alg_of_size_pair_coord_of_generators (W : ι → C) (T₀ : Finset ι) {m g : ℕ} (hmLe13 : m ≤ g) (hg : 2 ≤ g)
+    (hAlgOfSize : ∀ i, AlgOfSize2 m (fun t : T₀ => W t) (W i)) (b : Fin (Fintype.card ι + 1)) :
     AlgOfSize2 g (selectedCoordinates2 W T₀) (pairCoords W b) := by
   induction b using Fin.cases with
   | zero =>
@@ -137,17 +136,17 @@ private theorem alg_of_size_pair_coord_of_generators (W : ι → C) (T₀ : Fins
     · have h1 : pairCoords W b.succ = generatorInField W ((Fintype.equivFin ι).symm b) :=
         Subtype.ext (by simp [pairCoords, paddedCoordinates, nonzeroEntry, hi, generatorInField])
       rw [h1]
-      exact alg_of_size_selected_value W T₀ hProductBound3 _ (hAtomCount2 _)
+      exact alg_of_size_selected_value W T₀ hmLe13 _ (hAlgOfSize _)
 
 theorem pair_bounded_of_coordinate_relations {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G) (W : ι → C) (T₀ : Finset ι)
     (shiftDerivation : Basis (Fin T₀.card) (gen W) (Derivation ℚ (gen W) (gen W))) (m : ℕ) (hm : Fintype.card ι + 2 ≤ m)
-    (hind : AlgebraicIndependent ℚ fun t : T₀ => W t) (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => W t) (W i)) :
+    (hind : AlgebraicIndependent ℚ fun t : T₀ => W t) (hAlgOfSize : ∀ i, AlgOfSize2 m (fun t : T₀ => W t) (W i)) :
     PairBounded2 (G m) (pairOfGenerators W shiftDerivation) (pairCoordIndex T₀) := by
   have hx : (pairOfGenerators W shiftDerivation).x ∘ pairCoordIndex T₀ = selectedCoordinates2 W T₀ :=
     funext (restrict_eq_selected_coordinates W T₀ fun t => hind.ne_zero t)
-  have hMG : m ≤ G m := (Nat.le_add_right m 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 m))
+  have hLeG : m ≤ G m := (Nat.le_add_right m 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 m))
   refine ⟨show Fintype.card ι + 1 ≤ G m by omega, hx ▸ selected_coordinates_independent W T₀ hind,
-    fun b => hx ▸ alg_of_size_pair_coord_of_generators W T₀ hMG (by omega) hAtomCount2 b, fun _ => ?_⟩
+    fun b => hx ▸ alg_of_size_pair_coord_of_generators W T₀ hLeG (by omega) hAlgOfSize b, fun _ => ?_⟩
   show Bounded2 (G m) (1 : MvPolynomial (Fin (Fintype.card ι + 1)) ℤ)
   simpa using (polynomial_bound_properties2 (Fin (Fintype.card ι + 1)) (Fin (Fintype.card ι + 1)) (G m) (G m) 0 0).2.2.2.1 1
     (by simpa using Nat.one_le_two_pow)

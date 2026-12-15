@@ -20,7 +20,7 @@ theorem exists_root_of_derivative_unit_mod {R : Type*} [CommRing R] (I : Ideal R
     have hc : ∀ n, c (n + 1) = c n - f.eval (c n) * (f'.eval (c n))⁻¹ʳ := by
       intro n
       simp only [c]
-    have hcCongr : ∀ n, c n ≡ a₀ [SMOD I] := by
+    have hCongA0 : ∀ n, c n ≡ a₀ [SMOD I] := by
       intro n
       induction n with
       | zero => rfl
@@ -31,12 +31,12 @@ theorem exists_root_of_derivative_unit_mod {R : Type*} [CommRing R] (I : Ideal R
       refine I.mul_mem_right _ ?_
       rw [← SModEq.zero] at h₁ ⊢
       exact (ih.eval f).trans h₁
-    have hContinuous9 : ∀ n, IsUnit (f'.eval (c n)) := by
+    have hUnitDeriv : ∀ n, IsUnit (f'.eval (c n)) := by
       intro n
       have := isLocalHom_of_le_jacobson_bot I (IsAdicComplete.le_jacobson_bot I)
       apply IsUnit.of_map (Ideal.Quotient.mk I)
       convert! h₂ using 1
-      exact SModEq.def.mp ((hcCongr n).eval _)
+      exact SModEq.def.mp ((hCongA0 n).eval _)
     have hEvalMemPow : ∀ n, f.eval (c n) ∈ I ^ (n + 1) := by
       intro n
       induction n with
@@ -52,7 +52,7 @@ theorem exists_root_of_derivative_unit_mod {R : Type*} [CommRing R] (I : Ideal R
       refine Ideal.add_mem _ ?_ ?_
       · rw [← one_add_one_eq_two, Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton,
           taylor_coeff_zero, taylor_coeff_one, pow_zero, pow_one, mul_one, mul_neg,
-          mul_left_comm, Ring.mul_inverse_cancel _ (hContinuous9 n), mul_one, add_neg_cancel]
+          mul_left_comm, Ring.mul_inverse_cancel _ (hUnitDeriv n), mul_one, add_neg_cancel]
         exact Ideal.zero_mem _
       · refine Submodule.sum_mem _ ?_
         simp only [Finset.mem_Ico]

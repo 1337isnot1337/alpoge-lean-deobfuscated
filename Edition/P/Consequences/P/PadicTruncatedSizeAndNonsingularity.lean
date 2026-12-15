@@ -36,7 +36,7 @@ private lemma truncated_x_size_eq_max_padic (R : (W.baseChange ℚ_[p]).toAffine
       max (min ‖R.xRep 0‖ 1) √‖W.b₈‖ := by
   simp [truncatedXSize, baseChange, map_b₈]
 
-private lemma nonsingular_of_truncated_size_one (hSingle4 : MultiplicativeSingularXSmall)
+private lemma nonsingular_of_truncated_size_one (hIntegrality9 : MultiplicativeSingularXSmall)
     (hW : IsMultiplicativeNormalForm W) {R : (W.baseChange ℚ_[p]).toAffine.Point}
     (hR : truncatedXSize (NormedField.toAbsoluteValue ℚ_[p]) (W.baseChange ℚ_[p]) R = 1) :
     R ∈ importedNonsingularPoints W := by
@@ -44,7 +44,7 @@ private lemma nonsingular_of_truncated_size_one (hSingle4 : MultiplicativeSingul
   · exact zero_mem_nonsingular_points W
   rw [some_mem_iff_not_singular_reduction W h]
   intro hxy
-  have hx := hSingle4 p W x y hW h.1 hxy
+  have hx := hIntegrality9 p W x y hW h.1 hxy
   have hb : √‖W.b₈‖ < 1 :=
     (Real.sqrt_lt' one_pos).mpr <|
       by simpa using (PadicInt.norm_lt_one_iff_dvd _).mpr hW.2.2.2.1
@@ -54,15 +54,15 @@ private lemma nonsingular_of_truncated_size_one (hSingle4 : MultiplicativeSingul
 
 open Classical in
 theorem nonsingularity_of_size_comparison : MultiplicativeCosetImplication := by
-  intro hDistEq hSingle4 p _ W P Q hW
+  intro hStatement hIntegrality9 p _ W P Q hW
   set v := NormedField.toAbsoluteValue ℚ_[p]
-  have hWitness : IsNonarchimedean v := IsUltrametricDist.norm_add_le_max
-  have hl := hDistEq ℚ_[p] v _ hWitness (local_b_conditions_of_dvd hW) P Q _ _ rfl rfl
+  have hNonarch : IsNonarchimedean v := IsUltrametricDist.norm_add_le_max
+  have hl := hStatement ℚ_[p] v _ hNonarch (local_b_conditions_of_dvd hW) P Q _ _ rfl rfl
   have h₈ : 0 < ‖W.b₈‖ := norm_pos_iff.mpr hW.2.2.2.2
   have hr : 0 < √‖W.b₈‖ := Real.sqrt_pos.mpr h₈
   have hpos (R : (W.baseChange ℚ_[p]).toAffine.Point) : 0 < truncatedXSize v _ R :=
     hr.trans_le ((le_max_right _ _).trans_eq (truncated_x_size_eq_max_padic R).symm)
-  have hBounds2 (R : (W.baseChange ℚ_[p]).toAffine.Point) (hR : ‖R.xRep 0‖ ^ 2 ≤ ‖W.b₈‖) :
+  have hPointBound (R : (W.baseChange ℚ_[p]).toAffine.Point) (hR : ‖R.xRep 0‖ ^ 2 ≤ ‖W.b₈‖) :
       truncatedXSize v _ R = √‖W.b₈‖ := by
     rw [truncated_x_size_eq_max_padic]
     exact max_eq_right ((min_le_left _ _).trans (Real.le_sqrt_of_sq_le hR))
@@ -74,15 +74,15 @@ theorem nonsingularity_of_size_comparison : MultiplicativeCosetImplication := by
       simp
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at h1
     rcases h1 with h1 | h1
-    · exact .inr (nonsingular_of_truncated_size_one hSingle4 hW h1.symm)
-    · exact .inl (nonsingular_of_truncated_size_one hSingle4 hW h1.symm)
+    · exact .inr (nonsingular_of_truncated_size_one hIntegrality9 hW h1.symm)
+    · exact .inl (nonsingular_of_truncated_size_one hIntegrality9 hW h1.symm)
   · have hb : v (W.baseChange ℚ_[p]).b₈ = ‖W.b₈‖ := by simp [v, baseChange, map_b₈]
-    rw [hBounds2 P hP, hBounds2 Q hQ, hb, min_self, max_self, div_self hr.ne', Real.mul_self_sqrt h₈.le,
+    rw [hPointBound P hP, hPointBound Q hQ, hb, min_self, max_self, div_self hr.ne', Real.mul_self_sqrt h₈.le,
       div_self h₈.ne', max_eq_right (PadicInt.norm_le_one _)] at hl
     have h1 : truncatedXSize v _ (P - Q) ∈ ({1, 1} : Multiset  ℝ) := by
       rw [← hl]
       simp
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton, or_self] at h1
-    exact nonsingular_of_truncated_size_one hSingle4 hW                            h1
+    exact nonsingular_of_truncated_size_one hIntegrality9 hW                            h1
 
 end ArithmeticResults

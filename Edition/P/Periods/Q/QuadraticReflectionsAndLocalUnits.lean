@@ -71,11 +71,11 @@ theorem quadratic_scaled_reflection_identity (h : ∀ x y, f (x + y) + f (x - y)
     have e := quadratic_zsmul_add_zsmul h k (-2) x (β x)
     rw [show (k : ℤ) • x + (-2 : ℤ) • β x = k • x - 2 • β x by module] at e
     linear_combination (norm := module) e
-  have hSumEq6 := reflect (n • x - 2 • β x)
+  have hReflect := reflect (n • x - 2 • β x)
   rw [map_sub, map_nsmul, map_nsmul, square, show n • (n • x - 2 • β x) - 2 • (n • β x - 2 • n • β x) =
-    ((n : ℤ) ^ 2) • x by module, quadratic_zsmul2 h, show ((n : ℤ) ^ 2) ^ 2 • f x = n ^ 2 • n ^ 2 • f x by module] at hSumEq6
+    ((n : ℤ) ^ 2) • x by module, quadratic_zsmul2 h, show ((n : ℤ) ^ 2) ^ 2 • f x = n ^ 2 • n ^ 2 • f x by module] at hReflect
   have equal : f (n • x - 2 • β x) = n ^ 2 • f x :=
-    eq_of_nsmul_eq_nsmul (pow_ne_zero 2 n₀) ((nsmul_le_nsmul_right (reflect x) _).antisymm hSumEq6)
+    eq_of_nsmul_eq_nsmul (pow_ne_zero 2 n₀) ((nsmul_le_nsmul_right (reflect x) _).antisymm hReflect)
   rw [expand] at equal
   subst hm
   rw [expand]

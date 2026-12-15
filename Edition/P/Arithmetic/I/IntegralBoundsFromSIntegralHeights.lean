@@ -18,8 +18,7 @@ theorem int_height_le_iff_abs_le_pow_two (z : ℤ) (k : ℕ) : StatementData.ht 
   norm_cast
   exact ⟨fun h => (le_max_left _ _).trans h, fun h => max_le h Nat.one_le_two_pow⟩
 
-theorem parametrization_height_budget_le {X Y H : ℝ} {a b c : ℕ} (hX : 0 ≤ X) (hY : X + 15 = Y) (hH : 0 ≤ H)
-    (hab : a ≤ b) (hbc : b + 1 ≤ c) :
+theorem parametrization_height_budget_le {X Y H : ℝ} {a b c : ℕ} (hX : 0 ≤ X) (hY : X + 15 = Y) (hH : 0 ≤ H) (hab : a ≤ b) (hbc : b + 1 ≤ c) :
     X ^ a * (1 + H) + X ^ b ≤ Y ^ c * (H + 1) * Real.log 2 := by
   have h1 : X ^ b ≤ Y ^ b := pow_le_pow_left₀ hX (by linarith) b
   have h2 : X ^ a ≤ Y ^ b := (pow_le_pow_left₀ hX (by linarith) a).trans (pow_le_pow_right₀ (by linarith) hab)
@@ -34,7 +33,7 @@ end integralBoundFromSIntegralBound
 
 open integralBoundFromSIntegralBound in
 theorem integral_bound_of_s_integral_bound : integralBoundFromSIntegralBound := by
-  intro hS δ H g n f hf hScaledY hgn z hz j
+  intro hS δ H g n f hf hFBound hgn z hz j
   have h := hS 1 δ g n ℚ (algebraMap ℚ AlgNumbers) (MvPolynomial.map (Int.castRingHom ℚ) f) H ∅ (Module.finrank_self ℚ)
     ((Finset.sup_mono (MvPolynomial.support_map_subset _ _)).trans hf.1)
     (by rwa [MvPolynomial.map_map, RingHom.ext_int (RingHom.comp _ _) (Int.castRingHom AlgNumbers)]) hgn

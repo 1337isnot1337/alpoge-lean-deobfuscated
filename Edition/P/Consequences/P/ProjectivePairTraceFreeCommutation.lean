@@ -57,12 +57,12 @@ private lemma commute_or_neg_of_eigenline_pair {A B : Matrix (Fin 2) (Fin 2) K} 
       B * (2 • A - A.trace • 1) = -((2 • A - A.trace • 1) * B) := by
   have hu0 : u ≠ 0 := by simpa using hli.ne_zero 0
   have hw0 : w ≠ 0 := by simpa using hli.ne_zero 1
-  have hJPow := trace_free_mul_vec_of_eigenvector hu
-  have hJAux3 := trace_free_mul_vec_of_eigenvector hw
-  rcases hB with ⟨α, β, hBAux3, hGramLower⟩ | ⟨α, β, hBAux3, hGramLower⟩
+  have hTraceU := trace_free_mul_vec_of_eigenvector hu
+  have hTraceW := trace_free_mul_vec_of_eigenvector hw
+  rcases hB with ⟨α, β, hBAux, hGramLower⟩ | ⟨α, β, hBAux, hGramLower⟩
   · left
     refine matrix_eq_of_mul_vec_eq_on_basis_pair hli ?_ ?_ <;>
-      simp only [← Matrix.mulVec_mulVec, hJPow, hJAux3, hBAux3, hGramLower, Matrix.mulVec_smul, smul_smul,
+      simp only [← Matrix.mulVec_mulVec, hTraceU, hTraceW, hBAux, hGramLower, Matrix.mulVec_smul, smul_smul,
         mul_comm]
   have key : (a - b) * (a + b - A.trace) = 0 := by
     linear_combination eigenvalue_sq_sub_trace_mul_add_det hu0 hu - eigenvalue_sq_sub_trace_mul_add_det hw0 hw
@@ -70,11 +70,11 @@ private lemma commute_or_neg_of_eigenline_pair {A B : Matrix (Fin 2) (Fin 2) K} 
   · left
     obtain rfl : a = b := sub_eq_zero.mp hab
     refine matrix_eq_of_mul_vec_eq_on_basis_pair hli ?_ ?_ <;>
-      simp only [← Matrix.mulVec_mulVec, hJPow, hJAux3, hBAux3, hGramLower, Matrix.mulVec_smul, smul_smul,
+      simp only [← Matrix.mulVec_mulVec, hTraceU, hTraceW, hBAux, hGramLower, Matrix.mulVec_smul, smul_smul,
         mul_comm]
   · right
     refine matrix_eq_of_mul_vec_eq_on_basis_pair hli ?_ ?_ <;>
-      simp only [Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, hJPow, hJAux3, hBAux3, hGramLower, Matrix.mulVec_smul,
+      simp only [Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, hTraceU, hTraceW, hBAux, hGramLower, Matrix.mulVec_smul,
         smul_smul, ← neg_smul] <;>
       congr 1
     · linear_combination 2 * α * hab

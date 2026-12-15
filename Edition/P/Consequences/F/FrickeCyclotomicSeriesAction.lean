@@ -159,8 +159,8 @@ theorem fricke_galois_action : frickeGaloisAction := by
     intro h
     have h0 : s * v 0 = 0 := by simpa using congrFun h 0
     have h1 : v 1 = 0 := by simpa using congrFun h 1
-    have hAtZero : v 0 = 0 := (mul_eq_zero.1 h0).resolve_left hs
-    exact hWitness (funext fun i => by fin_cases i <;> simp [hAtZero, h1])
+    have hv0 : v 0 = 0 := (mul_eq_zero.1 h0).resolve_left hs
+    exact hWitness (funext fun i => by fin_cases i <;> simp [hv0, h1])
   have toQ : ∀ (f : ℍ → ℂ) (γ : ℕ → ℂ), HasShiftedQExpansion2 p p f γ →
       hasShiftedQExpansion p p f (PowerSeries.mk γ) := fun f γ h τ => by
     simpa only [PowerSeries.coeff_mk] using h.2 τ

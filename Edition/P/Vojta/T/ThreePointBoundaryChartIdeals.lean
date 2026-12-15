@@ -16,8 +16,8 @@ attribute [-instance] SmoothProjModel.instCharZeroFunctionField
 
 theorem boundary_equations_of_radical : BoundaryEquationsOfRadical := by
   intro hz b
-  obtain ⟨h, hpre, hMemRadical, hGerm3⟩ := hz b
-  refine ⟨h, ?_, hGerm3⟩
+  obtain ⟨h, hpre, hMemRadical, hGerm⟩ := hz b
+  refine ⟨h, ?_, hGerm⟩
   rw [boundaryIdeal, Scheme.IdealSheafData.vanishingIdeal_ideal]
   refine (congrArg PrimeSpectrum.vanishingIdeal hpre).trans ?_
   rw [← PrimeSpectrum.zeroLocus_span]

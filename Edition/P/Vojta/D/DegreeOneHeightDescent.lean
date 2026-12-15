@@ -29,8 +29,7 @@ private lemma univariate_coefficient_bound_mono {σ : Type} {q : Polynomial (MvP
     (h : UnivariateCoefficientBound g q) (hg : g ≤ g') : UnivariateCoefficientBound g' q :=
   ⟨h.1.trans hg, fun k => bounded_mono30 (h.2 k) hg⟩
 
-private lemma period_representation_bound_mono2 {γ ι ζ φ : Type} {𝒜 : PeriodRepresentation γ ι ζ φ} {g g' :
-    ℕ} (h : periodRepresentationBound g 𝒜)
+private lemma period_representation_bound_mono2 {γ ι ζ φ : Type} {𝒜 : PeriodRepresentation γ ι ζ φ} {g g' : ℕ} (h : periodRepresentationBound g 𝒜)
     (hg : g ≤ g') : periodRepresentationBound g' 𝒜 :=
   ⟨bounded_mono30 h.1 hg, univariate_coefficient_bound_mono h.2.1 hg, fun f i => univariate_coefficient_bound_mono (h.2.2.1 f i) hg,
     fun f => univariate_coefficient_bound_mono (h.2.2.2 f) hg⟩
@@ -90,11 +89,11 @@ theorem degree_one_to_general_height : PeriodDegreeReduction := by
     by_contra h
     replace h := not_lt.mp h
     nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
-  obtain ⟨ρ, hρ, hConcavity⟩ := hProductDegree γ σ (Option ν) (Base 𝒜.W.natDegree g ζ) φ ℬ I n k' e d g₂ Q δ C r
+  obtain ⟨ρ, hρ, hRhoSpec⟩ := hProductDegree γ σ (Option ν) (Base 𝒜.W.natDegree g ζ) φ ℬ I n k' e d g₂ Q δ C r
     (by simp [hℬ.trivial]) hn hna et' imp' hcard (period_representation_bound_mono2 hℬs (by omega))
     (hδ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hg) hδ₀.le))
     (hC.trans (by exact_mod_cast hg)) hr
-  refine ⟨ρ, ?_, lift γ σ ν ζ φ 𝒜 I g E τ ℬ d e δ C r ρ hE intervalProjection2 hτ hℬ hConcavity⟩
+  refine ⟨ρ, ?_, lift γ σ ν ζ φ 𝒜 I g E τ ℬ d e δ C r ρ hE intervalProjection2 hτ hℬ hRhoSpec⟩
   have hRhoPos : 0 < ρ := by
     by_contra h
     replace h := not_lt.mp h

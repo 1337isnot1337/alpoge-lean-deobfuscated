@@ -16,17 +16,17 @@ variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K}
 theorem exists_common_denominator13 {ι : Type} (S : Submonoid L) (T : Finset ι) (O : ι → Subring L) (y : ι → L)
     (hS : ∀ i ∈ T, ∀ s ∈ S, s ∈ O i) (h : ∀ i ∈ T, ∃ s ∈ S, s * y i ∈ O i) : ∃ s ∈ S, ∀ i ∈ T, s * y i ∈ O i := by
   classical
-  choose! t powActRingHom ht using h
-  refine ⟨∏ i ∈ T, t i, S.prod_mem powActRingHom, fun i hi => ?_⟩
+  choose! t hMem165 ht using h
+  refine ⟨∏ i ∈ T, t i, S.prod_mem hMem165, fun i hi => ?_⟩
   rw [← Finset.prod_erase_mul T t hi, mul_assoc]
-  exact mul_mem (hS i hi _ (S.prod_mem fun j hj => powActRingHom j (Finset.mem_of_mem_erase hj))) (ht i hi)
+  exact mul_mem (hS i hi _ (S.prod_mem fun j hj => hMem165 j (Finset.mem_of_mem_erase hj))) (ht i hi)
 
 theorem exists_mul_is_integral_of_denom (S : Submonoid L) {C D : Subring L} (hS : ∀ s ∈ S, s ∈ C) (h : ∀ d ∈ D, ∃ s ∈ S, s * d ∈ C)
     (hx : IsIntegral D x) : ∃ s ∈ S, IsIntegral C (s * x) := by
-  obtain ⟨p, pm, projectiveNumerator⟩ := hx
+  obtain ⟨p, pm, hpEval⟩ := hx
   set q := p.map (algebraMap D L) with hq
-  have mul_le_shifted_ack_pow : q.Monic := pm.map _
-  obtain ⟨s, widthBound, hs⟩ := exists_common_denominator13 S (Finset.range q.natDegree) (fun _ => C) q.coeff (fun _ _ => hS)
+  have hqMonic : q.Monic := pm.map _
+  obtain ⟨s, hsMem, hs⟩ := exists_common_denominator13 S (Finset.range q.natDegree) (fun _ => C) q.coeff (fun _ _ => hS)
     fun i _ => h _ (by rw [hq, coeff_map]; exact (p.coeff i).2)
   have hc : (↑(q.scaleRoots s).coeffs : Set L) ⊆ C := by
     intro c hc
@@ -35,10 +35,10 @@ theorem exists_mul_is_integral_of_denom (S : Submonoid L) {C D : Subring L} (hS 
     rcases (le_natDegree_of_mem_supp n (support_scaleRoots_le q s hn)).lt_or_eq with l | e
     · obtain ⟨k, hk⟩ := Nat.exists_eq_add_one_of_ne_zero (Nat.sub_ne_zero_of_lt l)
       rw [hk, pow_succ, mul_comm, mul_assoc]
-      exact mul_mem (pow_mem (hS s widthBound) _) (hs n (Finset.mem_range.2 l))
-    · rw [e, mul_le_shifted_ack_pow.coeff_natDegree, Nat.sub_self, pow_zero, mul_one]; exact C.one_mem
-  refine ⟨s, widthBound, (q.scaleRoots s).toSubring C hc, (monic_toSubring _ _ _).2 ((monic_scaleRoots_iff s).2 mul_le_shifted_ack_pow), ?_⟩
-  rw [← eval_map, show algebraMap C L = C.subtype from rfl, map_toSubring, scaleRoots_eval_mul, hq, eval_map, projectiveNumerator,
+      exact mul_mem (pow_mem (hS s hsMem) _) (hs n (Finset.mem_range.2 l))
+    · rw [e, hqMonic.coeff_natDegree, Nat.sub_self, pow_zero, mul_one]; exact C.one_mem
+  refine ⟨s, hsMem, (q.scaleRoots s).toSubring C hc, (monic_toSubring _ _ _).2 ((monic_scaleRoots_iff s).2 hqMonic), ?_⟩
+  rw [← eval_map, show algebraMap C L = C.subtype from rfl, map_toSubring, scaleRoots_eval_mul, hq, eval_map, hpEval,
     mul_zero]
 
 theorem isIntegral_of_le5 {C D : Subring L} (h : D ≤ C) (hx : IsIntegral D x) : IsIntegral C x :=
@@ -99,11 +99,11 @@ theorem mem_approxClosure_iff (h : φ ∈ U) : x ∈ compare_of_coordinate_depen
     fun ⟨s, a, b⟩ => Subring.subset_closure ⟨φ, .inl rfl, h, s, a.1, a.2, b⟩⟩
   rintro y ⟨ψ, rfl | rfl, h', s, a, b, c⟩
   · exact ⟨s, ⟨a, b⟩, c⟩
-  obtain ⟨t, powActRingHom, ht⟩ := swap h h' a
-  obtain ⟨r, relationSymbol, hr⟩ := swap h h' c
-  refine ⟨r * (t * s), mul_mem relationSymbol ⟨ht, by rw [map_mul, powActRingHom.2, b, mul_one]⟩, ?_⟩
+  obtain ⟨t, hMem165, ht⟩ := swap h h' a
+  obtain ⟨r, hrMem, hr⟩ := swap h h' c
+  refine ⟨r * (t * s), mul_mem hrMem ⟨ht, by rw [map_mul, hMem165.2, b, mul_one]⟩, ?_⟩
   rw [show r * (t * s) * y = t * (r * (s * y)) by ring]
-  exact mul_mem powActRingHom.1 hr
+  exact mul_mem hMem165.1 hr
 
 theorem integral_closure_le_local_ring (h : φ ∈ U) : hScaleBound10 W.toSubring φ ≤ compare_of_coordinate_dependence W φ U := fun _ hx =>
   (mem_approxClosure_iff h).2 ⟨1, one_mem _, by simpa using hx⟩

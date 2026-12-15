@@ -77,10 +77,10 @@ theorem exists_primitive_element_rational_rep [CharZero A] :
   obtain ⟨c, d, d0, e⟩ := IsAlgebraic.exists_smul_eq_mul a
     (Algebra.IsAlgebraic.isAlgebraic (R := A) b) hb
   refine ⟨c, fun x => ?_⟩
-  have prodB : algebraMap R L b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
+  have hbNeZero : algebraMap R L b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
   have d1 : algebraMap A K d ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 d0
   have k : algebraMap R L a / algebraMap R L b = (algebraMap A K d)⁻¹ • algebraMap R L c := by
-    rw [eq_inv_smul_iff₀ d1, algebraMap_smul, ← smul_div_assoc, div_eq_iff prodB, ← map_mul, mul_comm,
+    rw [eq_inv_smul_iff₀ d1, algebraMap_smul, ← smul_div_assoc, div_eq_iff hbNeZero, ← map_mul, mul_comm,
       ← e, Algebra.smul_def, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
   have m : algebraMap R L x ∈ Algebra.adjoin K {algebraMap R L c} := by
     have : algebraMap R L x ∈ Algebra.adjoin K {algebraMap R L a / algebraMap R L b} := by

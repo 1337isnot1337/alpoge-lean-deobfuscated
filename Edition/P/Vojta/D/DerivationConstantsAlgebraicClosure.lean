@@ -64,12 +64,12 @@ theorem derivation_eq_zero_of_root (D : Derivation ℚ K K) {p : Polynomial K} (
       have := derivation_polynomial_eval_chain D p hc x
       rw [hx, D.map_zero] at this
       exact (mul_eq_zero.1 this.symm).resolve_right hFactorNeZero8
-    have hNonzero : Polynomial.derivative p ≠ 0 := fun h0 =>
+    have hDerivNe : Polynomial.derivative p ≠ 0 := fun h0 =>
       hd (Polynomial.derivative_eq_zero.1 h0)
     have hc' : ∀ n, D ((Polynomial.derivative p).coeff n) = 0 := fun n => by
       have : ((n : K) + 1) = ((n + 1 : ℕ) : K) := by push_cast; ring
       rw [Polynomial.coeff_derivative, Derivation.leibniz, hc, smul_zero, add_zero, this, D.map_natCast, smul_zero]
-    exact hFactorNeZero8 (ih _ (h ▸ Polynomial.natDegree_derivative_lt hd) hNonzero hc' hdx rfl)
+    exact hFactorNeZero8 (ih _ (h ▸ Polynomial.natDegree_derivative_lt hd) hDerivNe hc' hdx rfl)
 
 omit [CharZero K] in
 private theorem eval_subst_eq_aeval {γ ι : Type} (y : γ → K) (w : ι → K) (G : MvPolynomial (γ ⊕ ι) ℤ) :
@@ -116,13 +116,13 @@ theorem derivation_kills_algebraic_point (hC : DualDerivationAlgIndepStatement) 
   have hE : ∀ E : Derivation ℚ K K, (∀ k, E (y k) = 0) → ∀ n d, E ((q.coeff n).coeff d) = 0 := fun E hy n d => by
     rw [hq, optionEquivLeft_coeff_coeff]
     exact subst_coeff_mem_constants E y hy G _
-  have hqPos2 : q ≠ 0 := fun h0 => hG ((optionEquivLeft K κ).injective (h0.trans (map_zero _).symm))
+  have hQNe : q ≠ 0 := fun h0 => hG ((optionEquivLeft K κ).injective (h0.trans (map_zero _).symm))
   set p := Polynomial.map (MvPolynomial.eval t) q with hpDef
   have hp : p ≠ 0 := by
     intro h0
     have hlc : MvPolynomial.eval t q.leadingCoeff = 0 := by
       rw [Polynomial.leadingCoeff, ← Polynomial.coeff_map, ← hpDef, h0, Polynomial.coeff_zero]
-    exact Polynomial.leadingCoeff_ne_zero.2 hqPos2
+    exact Polynomial.leadingCoeff_ne_zero.2 hQNe
       (hC K κ t v q.leadingCoeff hWitness (fun i α => hE (v i) (hvy i) _ α) hlc)
   have hc : ∀ n, D (p.coeff n) = 0 := fun n => by
     rw [hpDef, Polynomial.coeff_map]

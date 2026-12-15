@@ -68,9 +68,9 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
   intro hL p _ Q N T S b a k hQ hN hb ha hk
   refine ⟨(derivativePolynomial_totalDegree_le Q S b a k fun r => (hQ r).1).trans (by omega), ?_⟩
   obtain ⟨hsum, hmul, -, hC, hX⟩ := hL (TorsionValueIndex p) (TorsionValueIndex p) id
-  have hRename : ∀ (f : Fin 3 → TorsionValueIndex p) (P : MvPolynomial (Fin 3) ℤ), coeffNatAbsSum (rename f P) ≤ coeffNatAbsSum P :=
+  have hRenameLen : ∀ (f : Fin 3 → TorsionValueIndex p) (P : MvPolynomial (Fin 3) ℤ), coeffNatAbsSum (rename f P) ≤ coeffNatAbsSum P :=
     fun f P => (hL (Fin 3) (TorsionValueIndex p) f).2.2.1 P
-  have hAdd2 : ∀ P R : MvPolynomial (TorsionValueIndex p) ℤ, coeffNatAbsSum (P + R) ≤ coeffNatAbsSum P + coeffNatAbsSum R := by
+  have hAddLen : ∀ P R : MvPolynomial (TorsionValueIndex p) ℤ, coeffNatAbsSum (P + R) ≤ coeffNatAbsSum P + coeffNatAbsSum R := by
     intro P R
     simpa [Fin.sum_univ_two] using hsum (Fin 2) Finset.univ ![P, R]
   have hneg : ∀ P : MvPolynomial (TorsionValueIndex p) ℤ, coeffNatAbsSum (-P) ≤ coeffNatAbsSum P := by
@@ -78,11 +78,11 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
     have h := hmul (C (-1)) P
     rw [hC] at h
     simpa [neg_one_mul] using h
-  have hQuadraticForm : ∀ x : Fin 2 → ZMod p,
+  have hTermLen : ∀ x : Fin 2 → ZMod p,
       coeffNatAbsSum (6 * X (some (false, 0, x)) ^ 2 - X none : MvPolynomial (TorsionValueIndex p) ℤ) ≤ 7 := by
     intro x
     rw [sub_eq_add_neg]
-    refine (hAdd2 _ _).trans ?_
+    refine (hAddLen _ _).trans ?_
     have h6 : coeffNatAbsSum (6 * X (some (false, 0, x)) ^ 2 : MvPolynomial (TorsionValueIndex p) ℤ) ≤ 6 := by
       refine (hmul _ _).trans ?_
       rw [← map_ofNat C 6, hC, sq]
@@ -93,11 +93,11 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
     have h1 := hneg (X none : MvPolynomial (TorsionValueIndex p) ℤ)
     rw [hX] at h1
     omega
-  have hCardEq : ∀ i m, (S i m).card ≤ p ^ 2 := by
+  have hCardLe : ∀ i m, (S i m).card ≤ p ^ 2 := by
     intro i m
     refine (Finset.card_le_univ _).trans ?_
     simp [ZMod.card]
-  have hbAbs : ∀ i, (b i).natAbs ≤ 2 ^ T := by
+  have hbNatAbs : ∀ i, (b i).natAbs ≤ 2 ^ T := by
     intro i
     have h : ((b i).natAbs : ℤ) ≤ 2 ^ T := by
       rw [Int.natCast_natAbs]
@@ -113,11 +113,11 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
         ≤ ∑ _i : Fin N, 2 ^ T * (7 * p ^ 2) := by
           refine Finset.sum_le_sum fun i _ => (hmul _ _).trans ?_
           rw [hC]
-          refine Nat.mul_le_mul (hbAbs i) ((hsum _ _ _).trans ?_)
+          refine Nat.mul_le_mul (hbNatAbs i) ((hsum _ _ _).trans ?_)
           calc ∑ x ∈ S i m, coeffNatAbsSum (6 * X (some (false, 0, x)) ^ 2 - X none : MvPolynomial (TorsionValueIndex p) ℤ)
-              ≤ ∑ _x ∈ S i m, 7 := Finset.sum_le_sum fun x _ => hQuadraticForm x
+              ≤ ∑ _x ∈ S i m, 7 := Finset.sum_le_sum fun x _ => hTermLen x
             _ = 7 * (S i m).card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
-            _ ≤ 7 * p ^ 2 := Nat.mul_le_mul_left _ (hCardEq i m)
+            _ ≤ 7 * p ^ 2 := Nat.mul_le_mul_left _ (hCardLe i m)
       _ = N * (2 ^ T * (7 * p ^ 2)) := by simp
       _ ≤ p ^ 4 * 2 ^ T * (7 * p ^ 2) := by
           rw [mul_assoc]
@@ -132,8 +132,8 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
           have hr' : r ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
           refine (hmul _ _).trans ((Nat.mul_le_mul (hmul _ _) le_rfl).trans ?_)
           rw [hC, Int.natAbs_natCast]
-          refine (Nat.mul_le_mul (Nat.mul_le_mul le_rfl ((hRename _ _).trans (hQ r).2))
-            ((hRename _ _).trans (hQ (k - r)).2)).trans ?_
+          refine (Nat.mul_le_mul (Nat.mul_le_mul le_rfl ((hRenameLen _ _).trans (hQ r).2))
+            ((hRenameLen _ _).trans (hQ (k - r)).2)).trans ?_
           have heq : k.choose r * a ^ (k - r) * (7 ^ r * r.factorial) * (7 ^ (k - r) * (k - r).factorial)
               = (k.choose r * r.factorial * (k - r).factorial) * 7 ^ (r + (k - r)) * a ^ (k - r) := by
             rw [pow_add]; ring
@@ -142,7 +142,7 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
             (Nat.pow_le_pow_right (by omega) (Nat.sub_le k r)))
       _ = (k + 1).factorial * 7 ^ k * T ^ k := by
           rw [Finset.sum_const, Finset.card_range, smul_eq_mul, Nat.factorial_succ]; ring
-  have hFintypeCard : Fintype.card (Matrix (Fin 2) (Fin 2) (ZMod p)) = p ^ 4 := by
+  have hCardMatrix : Fintype.card (Matrix (Fin 2) (Fin 2) (ZMod p)) = p ^ 4 := by
     rw [← Fintype.card_congr (Matrix.of : (Fin 2 → Fin 2 → ZMod p) ≃ Matrix (Fin 2) (Fin 2) (ZMod p)),
       Fintype.card_fun, Fintype.card_fun, ZMod.card, Fintype.card_fin]
     ring
@@ -152,7 +152,7 @@ theorem deriv_polynomial_bound_holds : DerivPolynomialBoundStep := by
         p ^ 4 * 2 ^ T * (7 * p ^ 2) * ((k + 1).factorial * 7 ^ k * T ^ k) :=
         Finset.sum_le_sum fun m _ => (hmul _ _).trans (Nat.mul_le_mul (hA m) (hB m))
     _ = 7 * p ^ 10 * 2 ^ T * ((k + 1).factorial * 7 ^ k * T ^ k) := by
-        rw [Finset.sum_const, Finset.card_univ, hFintypeCard, smul_eq_mul]; ring
+        rw [Finset.sum_const, Finset.card_univ, hCardMatrix, smul_eq_mul]; ring
     _ ≤ 7 * p ^ 10 * 2 ^ T * (7 ^ T * (T ^ T * T ^ T)) :=
         Nat.mul_le_mul_left _ (factorial_mul_pow_le_of_lt k T hk)
     _ = 7 * p ^ 10 * (14 * T ^ 2) ^ T := by

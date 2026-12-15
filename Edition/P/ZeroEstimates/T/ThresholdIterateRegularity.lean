@@ -1,0 +1,73 @@
+/- Reading edition
+Establishes the recurrence, nonnegativity, scaling, index decay, and bounded successive
+differences of threshold iterates, together with monotonicity and continuity in the gain.
+-/
+
+module
+public import P.ZeroEstimates.T.ThresholdOperatorOrderAndScaling
+
+@[expose] public section
+
+noncomputable section
+namespace ZeroEstimates.RectangleRepresentation
+
+open ZeroEstimates.ThresholdIteration
+
+theorem iterateBound_succ (γ e : ℝ) (N : ℕ) : iterate_bound_of_nonneg_gain γ e (N + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) :=
+  Function.iterate_succ_apply' (doubleLowerThreshold γ e) N 0
+
+theorem iterateBound_zero (γ e : ℝ) : iterate_bound_of_nonneg_gain γ e 0 = 0 := rfl
+
+theorem iterateBound_nonneg (γ e : ℝ) (N : ℕ) : 0 ≤ iterate_bound_of_nonneg_gain γ e N := by
+  cases N with
+  | zero => rw [iterateBound_zero]
+  | succ N => rw [iterateBound_succ]; exact doubleLowerThreshold_nonneg _ _ _
+
+theorem iterateBound_monotone_gain (e : ℝ) (N : ℕ) : Monotone fun γ : ℝ => iterate_bound_of_nonneg_gain γ e N := by
+  intro γ γ' h
+  dsimp only
+  induction N with
+  | zero => rw [iterateBound_zero, iterateBound_zero]
+  | succ N ih => rw [iterateBound_succ, iterateBound_succ]; exact doubleLowerThreshold_mono h ih
+
+theorem iterateBound_zero_of_gain_nonpos {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤ e) (N : ℕ) : iterate_bound_of_nonneg_gain γ e N = 0 := by
+  have hm : max (-e) 0 = 0 := max_eq_right (by linarith)
+  induction N with
+  | zero => rfl
+  | succ N ih =>
+    rw [iterateBound_succ, ih]
+    funext i
+    simp only [doubleLowerThreshold, upperThreshold2, lowerThreshold2, shiftedProfile2, Pi.zero_apply, max_eq_right hγ]
+    split_ifs <;> simp [hm]
+
+theorem iterateBound_smul {τ : ℝ} (hτ : 0 < τ) (γ e : ℝ) (N : ℕ) : iterate_bound_of_nonneg_gain (τ * γ) (τ * e) N = τ • iterate_bound_of_nonneg_gain γ e N := by
+  induction N with
+  | zero => rw [iterateBound_zero, iterateBound_zero, smul_zero]
+  | succ N ih => rw [iterateBound_succ, iterateBound_succ, ih, doubleLowerThreshold_smul hτ]
+
+theorem iterateBound_difference_bounds (γ e : ℝ) (N i : ℕ) :
+    0 ≤ iterate_bound_of_nonneg_gain γ e N i - iterate_bound_of_nonneg_gain γ e N (i + 1) ∧ iterate_bound_of_nonneg_gain γ e N i - iterate_bound_of_nonneg_gain γ e N (i + 1) ≤ max γ 0 := by
+  induction N generalizing i with
+  | zero => rw [iterateBound_zero]; exact ⟨by simp, by simp⟩
+  | succ N ih => rw [iterateBound_succ]; exact threshold_preserves_difference_bounds ih i
+
+theorem iterateBound_antitone (γ e : ℝ) (N : ℕ) : Antitone (iterate_bound_of_nonneg_gain γ e N) :=
+  antitone_nat_of_succ_le fun i => by linarith [(iterateBound_difference_bounds γ e N i).1]
+
+theorem iterateBound_continuous_gain (e : ℝ) (N i : ℕ) : Continuous fun γ : ℝ => iterate_bound_of_nonneg_gain γ e N i := by
+  induction N generalizing i with
+  | zero => simp only [iterateBound_zero, Pi.zero_apply]; exact continuous_const
+  | succ N ih =>
+    simp only [iterateBound_succ, doubleLowerThreshold, upperThreshold2, lowerThreshold2, shiftedProfile2]
+    rcases i with _ | i
+    · have h0 := ih 0
+      have h1 := ih (0 + 1)
+      simp only [↓reduceIte]
+      fun_prop
+    · have h0 := ih i
+      have h1 := ih (i + 1)
+      have h2 := ih (i + 1 + 1)
+      simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+      fun_prop
+
+end ZeroEstimates.RectangleRepresentation

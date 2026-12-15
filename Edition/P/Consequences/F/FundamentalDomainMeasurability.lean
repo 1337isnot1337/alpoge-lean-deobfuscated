@@ -46,10 +46,10 @@ theorem mul_square_norm_integral_le_tsum {ι : Type*} [Countable ι] (c : ℝ≥
       rintro _ ⟨τ, hτ, rfl⟩
       simp only [ofComplex_apply]
       refine (h τ hτ).trans (le_of_eq (tsum_congr fun i => ?_))
-      by_cases hBSpec5 : τ ∈ B i
-      · rw [Set.indicator_of_mem hBSpec5, Set.indicator_of_mem (Set.mem_image_of_mem _ hBSpec5),
+      by_cases hTauMem27 : τ ∈ B i
+      · rw [Set.indicator_of_mem hTauMem27, Set.indicator_of_mem (Set.mem_image_of_mem _ hTauMem27),
           ofComplex_apply]
-      · rw [Set.indicator_of_notMem hBSpec5, Set.indicator_of_notMem]
+      · rw [Set.indicator_of_notMem hTauMem27, Set.indicator_of_notMem]
         rwa [Function.Injective.mem_set_image UpperHalfPlane.coe_injective]
     _ = ∑' i, ∫⁻ z in ((↑) : ℍ → ℂ) '' A, (((↑) : ℍ → ℂ) '' B i).indicator
         (fun z => ‖G i (ofComplex z)‖ₑ ^ 2) z :=

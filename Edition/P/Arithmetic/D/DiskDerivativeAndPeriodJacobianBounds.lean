@@ -59,7 +59,7 @@ def GenericComplexSpecialisation : Prop := ∀ (k K ι : Type) [Field k] [Algebr
       aeval (Sum.elim τ u) H = 0 → aeval (Sum.elim η z) H = 0
 
 def UniformRootBoundOnBall (G : ℕ → ℕ) : Prop := ∀ (g n N : ℕ) (H : Fin N → MvPolynomial (Option (Fin n)) ℤ), n + N ≤ g →
-  (∀ b, H b ≠ 0 ∧ Bounded2 g (H b)) → ∃ baseMap : ComplexVec n, ∀ η ∈ ball baseMap (G g : ℝ)⁻¹, ∀ b (x : ℂ),
+  (∀ b, H b ≠ 0 ∧ Bounded2 g (H b)) → ∃ center6 : ComplexVec n, ∀ η ∈ ball center6 (G g : ℝ)⁻¹, ∀ b (x : ℂ),
     aeval (fun o : Option (Fin n) => o.elim x η) (H b) = 0 → ‖x‖ ≤ G g
 
 def TransformedFrameGramBoundStep : Prop := leviFormCalculus → GramExistenceAndDeterminantChange → ConeGeometry3 → PairFrameProperties → Log2.FormRepresentationInput → Log2.AdmissiblePotentialLowerBound → TransformedFrameGramBound

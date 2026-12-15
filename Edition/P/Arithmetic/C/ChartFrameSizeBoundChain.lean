@@ -29,14 +29,14 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
 private theorem size_le_of_lowDegreeRep_iterate {H : ℕ → ℕ} (hH : Good H) {i : ℕ} {A : s.σ.Γ} {N : X.F[X][Y]} {u : X.K}
     (hE : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G A) ≤ H^[i] b) (hN : C.IsLowDegreeRep A N u)
     (hu : C.HasBoundedChartExpression J A (H^[i] b) u) : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size N ≤ H^[i + 60] b := by
-  have hdeg : N.degree < (C.G A).natDegree := by
+  have hDegLt : N.degree < (C.G A).natDegree := by
     rw [(C.localCharts A).natDegree_eq3 s.σ.two_le]
     exact hN.degree_lt
   have hu' : HasBoundedRationalExpression2 X.F J (C.chartX3 A) (C.chartY3 A) (H^[i] b)
       (aevalAeval (C.chartX3 A) (C.chartY3 A) N) := by
     rw [hN.eq]
     exact hu
-  exact IsPlaneModel.size_le_of_bounded_eval_of_degree_lt hH (C.localCharts A).plane_model hE hdeg hu'
+  exact IsPlaneModel.size_le_of_bounded_eval_of_degree_lt hH (C.localCharts A).plane_model hE hDegLt hu'
 
 variable (hG : Good G) (hs : s.PolynomialSizeBound b) (h : C.ChartExpressionBounds J b)
   {A B : s.σ.Γ} {P : RationalEquationData X.F} (hP : C.IsCoverCertificate A B P)
@@ -91,11 +91,11 @@ theorem ChartExpressionBounds.size_aux_le_jump_two : (scaledHeightSize X.F J).im
 theorem ChartExpressionBounds.size_chi_le_jump_three : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size P.χ ≤ jump2^[3] G b := by
   rw [hP.eqn]
   have hH := hG.jump_iterate_step_bounded 2
-  have hJ6 : jump2 G b ≤ (jump2^[2] G)^[1] b := hG.le_jump_iterate_of_le_count (k := 1) le_rfl (by norm_num)
+  have hIterLe : jump2 G b ≤ (jump2^[2] G)^[1] b := hG.le_jump_iterate_of_le_count (k := 1) le_rfl (by norm_num)
   have hpd : s.σ.chartDegree2 ≤ (jump2^[2] G)^[1] b :=
-    (hG.le_jump_of_billion_iterates (n := 0 + 3) (by norm_num) (hs.model.plane_degree_le_iterate (i := 0) hG)).trans hJ6
+    (hG.le_jump_of_billion_iterates (n := 0 + 3) (by norm_num) (hs.model.plane_degree_le_iterate (i := 0) hG)).trans hIterLe
   have h0 : C.HasBoundedChartExpression J A ((jump2^[2] G)^[1] b) (C.coordinateRatio4 A B 0) := (h.ratio A B 0).mono (hH.of_le2 1 le_rfl)
-  have h1 : C.HasBoundedChartExpression J A ((jump2^[2] G)^[1 + 1] b) (C.chartDerivative2 B) := (h.chartDerivative2 hG A B).mono (hJ6.trans (hH.up le_rfl (by norm_num)))
+  have h1 : C.HasBoundedChartExpression J A ((jump2^[2] G)^[1 + 1] b) (C.chartDerivative2 B) := (h.chartDerivative2 hG A B).mono (hIterLe.trans (hH.up le_rfl (by norm_num)))
   have hu : C.HasBoundedChartExpression J A ((jump2^[2] G)^[1 + 1 + 1] b) (C.scaledPolarValue A B) :=
     HasBoundedRationalExpression2.mul hH (HasBoundedRationalExpression2.pow hH h0 hpd) h1
   have hb : b ≤ (jump2^[2] G)^[3] b := hH.of_le2 3 le_rfl

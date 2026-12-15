@@ -72,28 +72,28 @@ variable {x y : L} {G : k[X][Y]}
 
 theorem IsPlaneModel.derivative_resultant_ne_zero2 (h : IsPlaneModel x y G) (hx : IsSeparatingElement k x) :
     derivativeResultant2 G.natDegree G ≠ 0 := by
-  have hMin2 := h.minpoly_eq_map_aeval
+  have hProp := h.minpoly_eq_map_aeval
   have hinj : Function.Injective (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom := by
     refine (injective_iff_map_eq_zero _).2 fun p hp => ?_
     have hp' : aeval x p = 0 := by
       rw [← AdjoinSimple.algebraMap_gen k x, aeval_algebraMap_apply]
       simpa using congrArg (algebraMap k⟮x⟯ L) hp
     exact (injective_iff_map_eq_zero _).1 (transcendental_iff_injective.1 h.transcendental) p hp'
-  generalize (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom = φ at hMin2 hinj
+  generalize (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom = φ at hProp hinj
   have hfm : (G.map φ).Monic := h.monic.map φ
-  have hdeg : (G.map φ).natDegree = G.natDegree := h.monic.natDegree_map φ
+  have hNatDegree : (G.map φ).natDegree = G.natDegree := h.monic.natDegree_map φ
   have hsep : IsCoprime (G.map φ) (derivative (G.map φ)) := by
-    rw [← hMin2]
+    rw [← hProp]
     have := hx.2
     exact Algebra.IsSeparable.isSeparable k⟮x⟯ y
   intro h0
   have hres : resultant (G.map φ) (derivative (G.map φ)) G.natDegree (G.natDegree - 1) = 0 := by
     rw [derivative_map, resultant_map_map, ← derivativeResultant2, h0, map_zero]
   obtain ⟨j, hj⟩ : ∃ j, G.natDegree - 1 = (derivative (G.map φ)).natDegree + j :=
-    ⟨_, (Nat.add_sub_cancel' (hdeg ▸ natDegree_derivative_le (G.map φ))).symm⟩
-  have hc : (G.map φ).coeff G.natDegree = 1 := by rw [← hdeg]; exact hfm.coeff_natDegree
+    ⟨_, (Nat.add_sub_cancel' (hNatDegree ▸ natDegree_derivative_le (G.map φ))).symm⟩
+  have hc : (G.map φ).coeff G.natDegree = 1 := by rw [← hNatDegree]; exact hfm.coeff_natDegree
   rw [hj, resultant_add_right_deg _ _ _ _ _ le_rfl, hc, one_pow, one_mul] at hres
-  exact resultant_ne_zero _ _ hsep (by rwa [hdeg])
+  exact resultant_ne_zero _ _ hsep (by rwa [hNatDegree])
 
 theorem IsPlaneModel.good_reduction_of_resultant_unit (h : IsPlaneModel x y G) {P : Place2 k L} (hx : P.1 x ≤ 1)
     (hN : P.1 (aeval x (derivativeResultant2 G.natDegree G)) = 1) : IsRegularChartAt x y G P := by

@@ -48,30 +48,30 @@ theorem shift_bound_of_radical_and_log : FactorialShiftRadicalFromAbc := by
   unfold shiftedFactorialPrimeThreshold at hn
   have hn1 : b.natAbs < n := by omega
   have hnA : 2400 * ((K₀ + 1) * b.natAbs ^ 3) ^ 2 ≤ n := by omega
-  have hFactor2 := factorial_le_four_pow_prime_bound hR hK hb hn1
-  rw [abs_of_nonneg (Nat.cast_nonneg K₀)] at hFactor2
+  have hBound := factorial_le_four_pow_prime_bound hR hK hb hn1
+  rw [abs_of_nonneg (Nat.cast_nonneg K₀)] at hBound
   set A : ℝ := ((K₀ : ℝ) + 1) * |(b : ℝ)| ^ 3 with hA
   set P := largestPrimeFactor ((Nat.factorial n : ℤ) + b).natAbs with hP
-  have hbAbs : |(b : ℝ)| = (b.natAbs : ℝ) := by rw [Nat.cast_natAbs, Int.cast_abs]
+  have hAbsNatAbs : |(b : ℝ)| = (b.natAbs : ℝ) := by rw [Nat.cast_natAbs, Int.cast_abs]
   have hb1 : (1 : ℝ) ≤ |(b : ℝ)| := by
-    rw [hbAbs]
+    rw [hAbsNatAbs]
     exact_mod_cast Int.natAbs_pos.mpr hb
   have hA1 : 1 ≤ A := one_le_mul_of_one_le_of_one_le
     (by linarith [(Nat.cast_nonneg K₀ : (0 : ℝ) ≤ K₀)]) (one_le_pow₀ hb1)
-  have hMaxSwap2 : 2400 * A ^ 2 ≤ (n : ℝ) := by
-    rw [hA, hbAbs]
+  have hnLower : 2400 * A ^ 2 ≤ (n : ℝ) := by
+    rw [hA, hAbsNatAbs]
     exact_mod_cast hnA
   have hx1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hy : 2 + 4 * Real.log 4 + 2 * Real.log A ≤ Real.log n := by
-    have hl := Real.log_le_log (by positivity) hMaxSwap2
+    have hl := Real.log_le_log (by positivity) hnLower
     rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow] at hl
     push_cast at hl
     linarith [two_add_four_log_four_le_log_2400]
   have hpos : (0 : ℝ) < Nat.factorial n := by exact_mod_cast Nat.factorial_pos n
-  have hlog := Real.log_le_log hpos hFactor2
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hlog
-  push_cast at hlog
-  have height_condition_of_normalization := hLog n
+  have hLogIneq := Real.log_le_log hpos hBound
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hLogIneq
+  push_cast at hLogIneq
+  have hLogN := hLog n
   have hL : 0 < Real.log 4 := Real.log_pos (by norm_num)
   have ha : 0 ≤ Real.log A := Real.log_nonneg hA1
   have hP0 : (0 : ℝ) ≤ P := Nat.cast_nonneg P

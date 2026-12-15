@@ -152,7 +152,7 @@ private theorem cube_dvd_weighted_pow_of_y_zero {x : ℤ} (hx : x ≠ 0) (hPrimi
     omega
 
 private theorem radical_bound_of_le_fifth_pow {M Q K ε : ℝ} (hM : 0 ≤ M) (hQ : 1 ≤ Q) (hK : 1 ≤ K)
-    (hε : 0 < ε) (hEpsSmall : ε < 1 / 5) (h : M ≤ Q ^ 5) :
+    (hε : 0 < ε) (hEpsLt4 : ε < 1 / 5) (h : M ≤ Q ^ 5) :
     M ^ ((1 - 5 * ε) / 6) ≤ K * Q ^ (1 + ε) := by
   have he : 0 ≤ (1 - 5 * ε) / 6 := by linarith
   calc M ^ ((1 - 5 * ε) / 6) ≤ (Q ^ (5 : ℝ)) ^ ((1 - 5 * ε) / 6) := by
@@ -175,7 +175,7 @@ private theorem radical_bound_of_sixth_pow_le {M P Q K ε : ℝ} (hM : 0 < M) (h
     exact Real.rpow_le_rpow (by positivity) hPSixLe (by norm_num)
   have hsplit : M = M ^ ((1 - 5 * ε) / 6) * M ^ (5 * (1 + ε) / 6) := by
     rw [← Real.rpow_add hM, show (1 - 5 * ε) / 6 + 5 * (1 + ε) / 6 = 1 by ring, Real.rpow_one]
-  have hPowBound8 : P ^ (1 + ε) ≤ M ^ (5 * (1 + ε) / 6) :=
+  have hPPowLe : P ^ (1 + ε) ≤ M ^ (5 * (1 + ε) / 6) :=
     calc P ^ (1 + ε) ≤ (M ^ ((5 : ℝ) / 6)) ^ (1 + ε) := Real.rpow_le_rpow hP hP' (by linarith)
       _ = M ^ (5 * (1 + ε) / 6) := by rw [← Real.rpow_mul hM.le]; ring_nf
   have hB : 0 < M ^ (5 * (1 + ε) / 6) := Real.rpow_pos_of_pos hM _
@@ -187,18 +187,18 @@ private theorem radical_bound_of_sixth_pow_le {M P Q K ε : ℝ} (hM : 0 < M) (h
     _ = K * Q ^ (1 + ε) * M ^ (5 * (1 + ε) / 6) := by ring
 
 theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBound := by
-  intro ε K hε hEpsSmall hK habc x y hNonzero hPrimitive9
-  have hk : x ^ 3 - y ^ 2 ≠ 0 := sub_ne_zero.mpr hNonzero
-  have hCNonneg := weighted_radical_ne_zero x (x ^ 3 - y ^ 2)
-  have hQLower : (1 : ℝ) ≤ weightedRadical x (x ^ 3 - y ^ 2) := by
-    exact_mod_cast Nat.one_le_iff_ne_zero.mpr hCNonneg
-  have hMBound : (0 : ℤ) < max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| :=
+  intro ε K hε hEpsLt4 hK habc x y hCubeNeSq hPrimitive9
+  have hk : x ^ 3 - y ^ 2 ≠ 0 := sub_ne_zero.mpr hCubeNeSq
+  have hRadical := weighted_radical_ne_zero x (x ^ 3 - y ^ 2)
+  have hRadOne : (1 : ℝ) ≤ weightedRadical x (x ^ 3 - y ^ 2) := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr hRadical
+  have hMaxPos : (0 : ℤ) < max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| :=
     lt_of_lt_of_le (abs_pos.mpr hk) (le_max_right _ _)
   by_cases hx : x = 0
   · subst hx
-    have hy : y ≠ 0 := by rintro rfl; exact hNonzero rfl
-    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsSmall ?_
-    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (sq_dvd_weighted_pow_of_x_zero hy hPrimitive9)
+    have hy : y ≠ 0 := by rintro rfl; exact hCubeNeSq rfl
+    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMaxPos.le) hRadOne hK hε hEpsLt4 ?_
+    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hRadical) 5) (sq_dvd_weighted_pow_of_x_zero hy hPrimitive9)
     have hMaxEq7 : max (max (|(0 : ℤ)| ^ 3) (y ^ 2)) |(0 : ℤ) ^ 3 - y ^ 2| =
         ((y.natAbs ^ 2 : ℕ) : ℤ) := by
       push_cast
@@ -207,31 +207,31 @@ theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBo
     exact_mod_cast hd
   by_cases hy : y = 0
   · subst hy
-    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsSmall ?_
-    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (cube_dvd_weighted_pow_of_y_zero hx hPrimitive9)
+    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMaxPos.le) hRadOne hK hε hEpsLt4 ?_
+    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hRadical) 5) (cube_dvd_weighted_pow_of_y_zero hx hPrimitive9)
     have hMaxEq7 : max (max (|x| ^ 3) ((0 : ℤ) ^ 2)) |x ^ 3 - (0 : ℤ) ^ 2| =
         ((x.natAbs ^ 3 : ℕ) : ℤ) := by
       push_cast
       simp [abs_pow]
     rw [hMaxEq7]
     exact_mod_cast hd
-  have hEstimate46 := habc (x ^ 3) (-y ^ 2) (x ^ 3 - y ^ 2) (pow_ne_zero 3 hx)
+  have hAbc := habc (x ^ 3) (-y ^ 2) (x ^ 3 - y ^ 2) (pow_ne_zero 3 hx)
     (neg_ne_zero.mpr (pow_ne_zero 2 hy)) hk (by ring)
   have hgx : ((Int.gcd (x ^ 3) (-y ^ 2) : ℕ) : ℤ) ∣ x ^ 3 := Int.gcd_dvd_left ..
   have hgy : ((Int.gcd (x ^ 3) (-y ^ 2) : ℕ) : ℤ) ∣ -y ^ 2 := Int.gcd_dvd_right ..
   have hg1 : 1 ≤ Int.gcd (x ^ 3) (-y ^ 2) := Int.gcd_pos_of_ne_zero_left _ (pow_ne_zero 3 hx)
-  have hAux : ∀ Q : ℤ, Q ∣ x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2) →
+  have hDvdQ : ∀ Q : ℤ, Q ∣ x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2) →
       Int.gcd (x ^ 3) (-y ^ 2) * abcRadical Q.natAbs ∣
         x.natAbs * y.natAbs * weightedRadical x (x ^ 3 - y ^ 2) :=
     fun Q hQ => gcd_mul_radical_dvd_weighted_product hx hy hk hPrimitive9 hQ
-  generalize Int.gcd (x ^ 3) (-y ^ 2) = g at hEstimate46 hgx hgy hg1 hAux
+  generalize Int.gcd (x ^ 3) (-y ^ 2) = g at hAbc hgx hgy hg1 hDvdQ
   have hgk : (g : ℤ) ∣ x ^ 3 - y ^ 2 := by
     have := dvd_add hgx hgy
     rwa [← sub_eq_add_neg] at this
   have hA := Int.ediv_mul_cancel hgx
   have hB := Int.ediv_mul_cancel hgy
   have hC := Int.ediv_mul_cancel hgk
-  have hDvd10 : x ^ 3 / (g : ℤ) * (-y ^ 2 / (g : ℤ)) * ((x ^ 3 - y ^ 2) / (g : ℤ)) ∣
+  have hQuotDvd : x ^ 3 / (g : ℤ) * (-y ^ 2 / (g : ℤ)) * ((x ^ 3 - y ^ 2) / (g : ℤ)) ∣
       x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2) := by
     refine ⟨-((g : ℤ) ^ 3), ?_⟩
     calc x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2) =
@@ -239,31 +239,31 @@ theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBo
           rw [hA, hB, hC]; ring
       _ = _ := by ring
   have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero (mul_ne_zero (mul_ne_zero
-    (Int.natAbs_ne_zero.mpr hx) (Int.natAbs_ne_zero.mpr hy)) hCNonneg)) (hAux _ hDvd10)
-  simp only [abs_pow, abs_neg, sq_abs] at hEstimate46
-  have hCubeMono : (x.natAbs : ℝ) ^ 3 ≤ ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
+    (Int.natAbs_ne_zero.mpr hx) (Int.natAbs_ne_zero.mpr hy)) hRadical)) (hDvdQ _ hQuotDvd)
+  simp only [abs_pow, abs_neg, sq_abs] at hAbc
+  have hXLe : (x.natAbs : ℝ) ^ 3 ≤ ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
     rw [Nat.cast_natAbs]
     exact_mod_cast (le_max_left _ _).trans (le_max_left _ _)
-  have hYAux : (y.natAbs : ℝ) ^ 2 ≤ ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
+  have hYLe : (y.natAbs : ℝ) ^ 2 ≤ ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
     rw [Nat.cast_natAbs]
     exact_mod_cast (sq_abs y).le.trans ((le_max_right _ _).trans (le_max_left _ _))
-  have hMNonneg3 : (0 : ℝ) < ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
-    exact_mod_cast hMBound
+  have hMaxPosReal : (0 : ℝ) < ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) := by
+    exact_mod_cast hMaxPos
   set M : ℝ := ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ)
-  refine radical_bound_of_sixth_pow_le (P := (x.natAbs : ℝ) * y.natAbs) hMNonneg3
+  refine radical_bound_of_sixth_pow_le (P := (x.natAbs : ℝ) * y.natAbs) hMaxPosReal
     (by positivity) (by positivity) (by linarith) hε ?_ ?_
   · calc ((x.natAbs : ℝ) * y.natAbs) ^ 6 = ((x.natAbs : ℝ) ^ 3) ^ 2 * ((y.natAbs : ℝ) ^ 2) ^ 3 := by
           ring
       _ ≤ M ^ 2 * M ^ 3 := by gcongr
       _ = M ^ 5 := by ring
-  · have hgAux16 : (1 : ℝ) ≤ g := by exact_mod_cast hg1
-    calc _ ≤ _ := hEstimate46
+  · have hgOne : (1 : ℝ) ≤ g := by exact_mod_cast hg1
+    calc _ ≤ _ := hAbc
       _ = K * ((g : ℝ) * (abcRadical (x ^ 3 / (g : ℤ) * (-y ^ 2 / (g : ℤ)) *
           ((x ^ 3 - y ^ 2) / (g : ℤ))).natAbs : ℝ) ^ (1 + ε)) := by ring
       _ ≤ K * ((g : ℝ) ^ (1 + ε) *    (abcRadical (x ^ 3 / (g : ℤ) * (-y ^ 2 / (g : ℤ)) *
           ((x ^ 3 - y ^ 2) / (g : ℤ))).natAbs : ℝ) ^ (1 + ε)) := by
         gcongr
-        exact Real.self_le_rpow_of_one_le hgAux16 (by linarith)
+        exact Real.self_le_rpow_of_one_le hgOne (by linarith)
       _ = K * ((g : ℝ) * (abcRadical (x ^ 3 / (g : ℤ) * (-y ^ 2 / (g : ℤ)) *
           ((x ^ 3 - y ^ 2) / (g : ℤ))).natAbs : ℝ)) ^ (1 + ε) := by
         rw [Real.mul_rpow (by positivity) (by positivity)]

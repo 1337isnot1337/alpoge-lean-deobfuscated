@@ -78,14 +78,14 @@ theorem exists_fractionalIdeal_of_coords {φ : Type} [Fintype φ] (x : φ → F)
       Height.mulHeight (withOneCoord x) := by
   classical
   obtain ⟨n, y, hn, hy⟩ := exists_common_denominator20 x
-  have hNormBound2 : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have hCastNNeZero : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hCastYNeZero : (fun i => (y i : F)) ≠ 0 :=
-      fun h => hNormBound2 (by simpa [hy, withOneCoord] using congrFun h none)
+      fun h => hCastNNeZero (by simpa [hy, withOneCoord] using congrFun h none)
   have hy_ne : y ≠ 0 := fun h => hCastYNeZero (by funext i; simp [h])
   set S := Ideal.span (Set.range y) with hS4
   have hy0 : y none = (n : 𝓞 F) := RingOfIntegers.ext (by rw [hy]; simp [withOneCoord])
   have hnS : (n : 𝓞 F) ∈ S := hy0 ▸ Ideal.subset_span ⟨none, rfl⟩
-  have hS : S ≠ ⊥ := fun h => hNormBound2 (by
+  have hS : S ≠ ⊥ := fun h => hCastNNeZero (by
     have h0 : (n : 𝓞 F) = 0 := by simpa [h] using hnS
     simpa using congrArg (fun t : 𝓞 F => (t : F)) h0)
   set K : FractionalIdeal (𝓞 F)⁰ F := FractionalIdeal.spanSingleton _ ((n : F)⁻¹) *
@@ -112,7 +112,7 @@ theorem exists_fractionalIdeal_of_coords {φ : Type} [Fintype φ] (x : φ → F)
     rw [hKEq, map_mul, FractionalIdeal.absNorm_span_singleton (𝓞 F),
         FractionalIdeal.coeIdeal_absNorm, h1,
       Algebra.norm_algebraMap, abs_of_nonneg (by positivity)]
-  have hInvNormEq : ((FractionalIdeal.absNorm K⁻¹ : ℚ) : ℝ) =
+  have hAbsNormInvEq : ((FractionalIdeal.absNorm K⁻¹ : ℚ) : ℝ) =
       (n : ℝ) ^ finrank ℚ F / Ideal.absNorm S := by
     have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
     rw [map_inv₀, hK]
@@ -120,13 +120,13 @@ theorem exists_fractionalIdeal_of_coords {φ : Type} [Fintype φ] (x : φ → F)
     rw [mul_inv, inv_pow, inv_inv, div_eq_mul_inv]
   refine ⟨K, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hKEq]
-    exact mul_ne_zero (FractionalIdeal.spanSingleton_ne_zero_iff.mpr (inv_ne_zero hNormBound2))
+    exact mul_ne_zero (FractionalIdeal.spanSingleton_ne_zero_iff.mpr (inv_ne_zero hCastNNeZero))
       (FractionalIdeal.coeIdeal_ne_zero.mpr hS)
-  · exact (hmem 1).mpr ⟨_, hnS, by simp [hNormBound2]⟩
+  · exact (hmem 1).mpr ⟨_, hnS, by simp [hCastNNeZero]⟩
   · intro f
     refine (hmem _).mpr ⟨y (some f), Ideal.subset_span ⟨some f, rfl⟩, ?_⟩
     rw [← RingOfIntegers.coe_eq_algebraMap, hy]
-    simp [withOneCoord, hNormBound2]
+    simp [withOneCoord, hCastNNeZero]
   · intro k hk
     obtain ⟨t, ht, rfl⟩ := (hmem k).mp hk
     obtain ⟨c, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.mp ht
@@ -137,18 +137,18 @@ theorem exists_fractionalIdeal_of_coords {φ : Type} [Fintype φ] (x : φ → F)
     field_simp
     rw [mul_add, Finset.mul_sum]
     simp only [mul_assoc]
-  · rw [hInvNormEq, le_div_iff₀ (by exact_mod_cast hNormSPos), one_mul]
+  · rw [hAbsNormInvEq, le_div_iff₀ (by exact_mod_cast hNormSPos), one_mul]
     exact_mod_cast hNormSLePow
   · have hfin := NumberField.absNorm_mul_finprod_finitePlace_eq_one hy_ne
     have hSmulEqCastY : (n : F) • withOneCoord x = fun i => ((y i : 𝓞 F) : F) := funext fun i => by simp [hy]
-    rw [← Height.mulHeight_smul_eq_mulHeight (withOneCoord x) hNormBound2, hSmulEqCastY, NumberField.mulHeight_eq hCastYNeZero]
+    rw [← Height.mulHeight_smul_eq_mulHeight (withOneCoord x) hCastNNeZero, hSmulEqCastY, NumberField.mulHeight_eq hCastYNeZero]
     have hsup : ∀ v : InfinitePlace F, (⨆ i, v (y i : F)) = n * ⨆ i, v (withOneCoord x i) := by
       intro v
       simp_rw [hy, map_mul]
       rw [Real.mul_iSup_of_nonneg (by positivity)]
       simp
     simp_rw [hsup, mul_pow]
-    rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, hInvNormEq]
+    rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, hAbsNormInvEq]
     have hSR : (0 : ℝ) < Ideal.absNorm S := by exact_mod_cast hNormSPos
     have hFiniteProdEqInvNorm : ∏ᶠ v : FinitePlace F, ⨆ i, v (y i : F) = (Ideal.absNorm S : ℝ)⁻¹ := by
       exact eq_inv_of_mul_eq_one_right hfin
@@ -262,7 +262,7 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
   have hInvNormLeExp : invNorm ≤ Real.exp (finrank ℚ F * H) := le_trans (le_mul_of_one_le_right hInvNormNonneg hP1) hNormProdLeExp
   set s : ℝ := invNorm ^ ((finrank ℚ F : ℝ)⁻¹) with hsDef
   have hs1 : 1 ≤ s := Real.one_le_rpow hN1 (by positivity)
-  have hSqrtLe3 : s ≤ Real.exp H := by
+  have hSLeExp : s ≤ Real.exp H := by
     calc s ≤ Real.exp (finrank ℚ F * H) ^ ((finrank ℚ F : ℝ)⁻¹) :=
           Real.rpow_le_rpow hInvNormNonneg hInvNormLeExp (by positivity)
       _ = Real.exp H := by
@@ -290,10 +290,10 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
   have hSpanMulKNeZero : FractionalIdeal.spanSingleton (𝓞 F)⁰ (U : F) * K ≠ 0 :=
     mul_ne_zero (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hCastUNeZero) hK0
   have hNormKNeZero : FractionalIdeal.absNorm K ≠ 0 := by rwa [Ne, FractionalIdeal.absNorm_eq_zero_iff]
-  have hNormJ : ((FractionalIdeal.absNorm (FractionalIdeal.spanSingleton (𝓞 F)⁰ (U : F) * K) :
+  have hAbsNormSpanMul : ((FractionalIdeal.absNorm (FractionalIdeal.spanSingleton (𝓞 F)⁰ (U : F) * K) :
       ℚ) : ℝ) ≤
       ∏ v : InfinitePlace F, (3 * c) ^ v.mult := by
-    have hInvAbsNorm : invNorm = (((FractionalIdeal.absNorm K : ℚ) : ℝ))⁻¹ := by
+    have hInvNormEq2 : invNorm = (((FractionalIdeal.absNorm K : ℚ) : ℝ))⁻¹ := by
       rw [norm_factor_eq_inv_norm, map_inv₀]; push_cast; rfl
     have hNormKPos : (0 : ℝ) < ((FractionalIdeal.absNorm K : ℚ) : ℝ) := by
       have := FractionalIdeal.absNorm_nonneg K
@@ -308,8 +308,8 @@ theorem chart_clearing_holds : chartClearingOfBounds := by
           exact (hu v).2
       _ = ∏ v : InfinitePlace F, (3 * c) ^ v.mult := by
           simp_rw [mul_pow (3 * c) s]
-          rw [Finset.prod_mul_distrib, hProdSEqInvNorm, hInvAbsNorm, mul_assoc, inv_mul_cancel₀ hNormKPos.ne', mul_one]
-  obtain ⟨Mf, hMfNeZero, hM⟩ := hFieldInput F _ (fun _ => 3 * c) hSpanMulKNeZero (fun _ => by positivity) hNormJ
+          rw [Finset.prod_mul_distrib, hProdSEqInvNorm, hInvNormEq2, mul_assoc, inv_mul_cancel₀ hNormKPos.ne', mul_one]
+  obtain ⟨Mf, hMfNeZero, hM⟩ := hFieldInput F _ (fun _ => 3 * c) hSpanMulKNeZero (fun _ => by positivity) hAbsNormSpanMul
   obtain ⟨k, hKMem, rfl⟩ := FractionalIdeal.mem_singleton_mul.mp hMfNeZero
   obtain ⟨M, hMk⟩ := hI u hUNeZero2 k hKMem
   rw [← hU] at hMk

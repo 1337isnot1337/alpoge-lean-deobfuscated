@@ -30,15 +30,15 @@ theorem exists_valuation_of_not_integral {K : Type} [Field K] [CharZero K]
   classical
   obtain ⟨S, hS⟩ := hA
   set κ : IntermediateField ℚ K := ⊥
-  have hAEstimate : A ≤ (Algebra.adjoin κ (S : Set K)).restrictScalars ℚ := by
+  have hALe : A ≤ (Algebra.adjoin κ (S : Set K)).restrictScalars ℚ := by
     rw [← hS, Algebra.adjoin_le_iff]
     intro x hx
     exact (Subalgebra.mem_restrictScalars _).mpr (Algebra.subset_adjoin hx)
   have htop : IntermediateField.adjoin κ (S : Set K) = ⊤ := by
     refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨p, hp, r, hr, rfl⟩ := hK x
-    exact div_mem (IntermediateField.algebra_adjoin_le_adjoin κ (S : Set K) (hAEstimate hp))
-      (IntermediateField.algebra_adjoin_le_adjoin κ (S : Set K) (hAEstimate hr))
+    exact div_mem (IntermediateField.algebra_adjoin_le_adjoin κ (S : Set K) (hALe hp))
+      (IntermediateField.algebra_adjoin_le_adjoin κ (S : Set K) (hALe hr))
   have hfg : (⊤ : IntermediateField κ K).FG := ⟨S, htop⟩
   let subA : Subalgebra κ K :=
     { carrier := A
@@ -49,8 +49,8 @@ theorem exists_valuation_of_not_integral {K : Type} [Field K] [CharZero K]
         change (r : K) ∈ A
         rw [← hc]
         exact A.algebraMap_mem c }
-  have hMemFG : subA.FG := by
-    refine ⟨S, le_antisymm ?_ fun x hx => hAEstimate hx⟩
+  have hSubFG : subA.FG := by
+    refine ⟨S, le_antisymm ?_ fun x hx => hALe hx⟩
     rw [Algebra.adjoin_le_iff]
     intro x hx
     change x ∈ A
@@ -58,10 +58,10 @@ theorem exists_valuation_of_not_integral {K : Type} [Field K] [CharZero K]
     exact Algebra.subset_adjoin hx
   have hNotInt : ¬ IsIntegral subA ρ := fun h =>
     hρ (ArithmeticCore.V.LogJacobianBounds.is_integral_of_subalgebra_inclusion (fun x hx => hx) h)
-  obtain ⟨s, T, hT, hLeT, hRhoLeT⟩ := ArithmeticCore.V.LogJacobianBounds.reduceSubspacePreservingImage K κ hfg subA hMemFG ρ hNotInt
-  obtain ⟨q, v, R, B, e, hq, hvRho, hvAux, hR, hB, hBe, hBMem, hunit⟩ :=
-    ArithmeticCore.V.LogJacobianBounds.exists_pole_valuation K κ hfg s T hT ρ hRhoLeT
-  refine ⟨s, T, q, v, R, B, e, hT, hq, hvRho, hvAux, hR, hB, hBe, hBMem, hunit, fun a ha => ?_⟩
+  obtain ⟨s, T, hT, hSMem, hReduceSpec⟩ := ArithmeticCore.V.LogJacobianBounds.reduceSubspacePreservingImage K κ hfg subA hSubFG ρ hNotInt
+  obtain ⟨q, v, R, B, e, hq, hvSpec, hQData, hR, hB, hBe, hBound, hunit⟩ :=
+    ArithmeticCore.V.LogJacobianBounds.exists_pole_valuation K κ hfg s T hT ρ hReduceSpec
+  refine ⟨s, T, q, v, R, B, e, hT, hq, hvSpec, hQData, hR, hB, hBe, hBound, hunit, fun a ha => ?_⟩
   have hsub : ∀ x ∈ Algebra.adjoin κ (Set.range T), x ∈ R := by
     intro x hx
     rw [Algebra.adjoin_range_eq_range_aeval] at hx
@@ -69,6 +69,6 @@ theorem exists_valuation_of_not_integral {K : Type} [Field K] [CharZero K]
     refine (hR _).mpr ⟨p, 1, fun h => hq.not_isUnit (isUnit_of_dvd_one h), ?_⟩
     rw [map_one, mul_one]
     rfl
-  exact (hB a).mpr (ArithmeticCore.V.LogJacobianBounds.is_integral_of_subalgebra_inclusion hsub (hLeT a ha))
+  exact (hB a).mpr (ArithmeticCore.V.LogJacobianBounds.is_integral_of_subalgebra_inclusion hsub (hSMem a ha))
 
 end ArithmeticResults.GeneratedCotangent2

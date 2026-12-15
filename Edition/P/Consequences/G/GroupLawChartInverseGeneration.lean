@@ -72,9 +72,9 @@ theorem inv_ratio_mem_adjoin_of_cover [CharZero K] {θ : S.k} (hθ : Intermediat
   classical
   set z := chartRatioValues S θ D x y b b' a
   set A := Algebra.adjoin ℚ (Set.range z)
-  have hAnalyticAux : ∀ i, z i ∈ A := fun i => Algebra.subset_adjoin ⟨i, rfl⟩
+  have hzMem : ∀ i, z i ∈ A := fun i => Algebra.subset_adjoin ⟨i, rfl⟩
   by_contra hnot
-  let f : A.toSubring := ⟨a, hAnalyticAux none⟩
+  let f : A.toSubring := ⟨a, hzMem none⟩
   have hI : Ideal.span {f} ≠ ⊤ := by
     intro htop
     obtain ⟨v, hWitness⟩ := (Ideal.span_singleton_eq_top.mp htop).exists_right_inv
@@ -83,21 +83,21 @@ theorem inv_ratio_mem_adjoin_of_cover [CharZero K] {θ : S.k} (hθ : Intermediat
     rw [inv_eq_of_mul_eq_one_right h1]
     exact v.2
   obtain ⟨V, hRangeLe, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
-  have hzV : ∀ i, z i ∈ V := fun i => hRangeLe (hAnalyticAux i)
+  have hzV : ∀ i, z i ∈ V := fun i => hRangeLe (hzMem i)
   have hQ : ∀ q : ℚ, (q : K) ∈ V := fun q => by simpa using hRangeLe (Subalgebra.algebraMap_mem A q)
   have hk : ∀ c : S.k, algebraMap S.k K c ∈ V :=
     algebra_map_mem_of_primitive_element_mem S hθ V.toSubring hQ (hzV (some (.inl ())))
-  have hA7 : V.valuation a < 1 := (V.mem_nonunits_iff).1 (hV ⟨f, Ideal.subset_span rfl, rfl⟩)
+  have haValLt : V.valuation a < 1 := (V.mem_nonunits_iff).1 (hV ⟨f, Ideal.subset_span rfl, rfl⟩)
   have hxV : ∀ l, x l ∈ V := fun l => hzV (some (.inr (.inl (.inl l))))
   have hyV : ∀ l, y l ∈ V := fun l => hzV (some (.inr (.inl (.inr l))))
   have hSumElimMem2 : ∀ s, Sum.elim x y s ∈ V := fun s => hzV (some (.inr (.inl s)))
   let _ : Algebra S.k (IsLocalRing.ResidueField V) := ((IsLocalRing.residue V).comp (algebraMapToSubring V hk)).toAlgebra
-  set xr : Fin (S.r + 1) → IsLocalRing.ResidueField V := fun l => IsLocalRing.residue V ⟨x l, hxV l⟩
+  set residues : Fin (S.r + 1) → IsLocalRing.ResidueField V := fun l => IsLocalRing.residue V ⟨x l, hxV l⟩
   set yr : Fin (S.r + 1) → IsLocalRing.ResidueField V := fun l => IsLocalRing.residue V ⟨y l, hyV l⟩
   have hunit : ∀ {t : K} (ht : t ∈ V), t⁻¹ ∈ V → t ≠ 0 → IsLocalRing.residue V ⟨t, ht⟩ ≠ 0 := by
-    intro t ht hti hPos12
+    intro t ht hti htRes
     rw [Ne, IsLocalRing.residue_eq_zero_iff, ValuationSubring.valuation_lt_one_iff, not_lt]
-    have h1 := congrArg V.valuation (mul_inv_cancel₀ hPos12)
+    have h1 := congrArg V.valuation (mul_inv_cancel₀ htRes)
     rw [map_mul, map_one] at h1
     have h2 := (V.valuation_le_one_iff _).2 hti
     by_contra h4
@@ -109,13 +109,13 @@ theorem inv_ratio_mem_adjoin_of_cover [CharZero K] {θ : S.k} (hθ : Intermediat
     have h1 : (⟨aeval w (S.ρ i), hm⟩ : V) = 0 := Subtype.ext (h0 i)
     rw [h1, map_zero] at he
     exact he.symm
-  obtain ⟨weightAt, hPp⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous (hρ x hxV hx)
+  obtain ⟨pointP, hPp⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous (hρ x hxV hx)
     ⟨b, hb, hunit (hxV b) (hzV (some (.inr (.inr (.inl true))))) hxb⟩
   obtain ⟨Qq, hQq⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous (hρ y hyV hy)
     ⟨b', hb', hunit (hyV b') (hzV (some (.inr (.inr (.inl false))))) hyb⟩
-  obtain ⟨j, l, hjl⟩ := S.G.complete _ weightAt Qq xr yr hPp hQq
+  obtain ⟨j, l, hjl⟩ := S.G.complete _ pointP Qq residues yr hPp hQq
   obtain ⟨hm, he⟩ := exists_aeval_mem_residue_eq_eval V hk (S.G.law j l) (Sum.elim x y) hSumElimMem2
-  have e1 : (Sum.elim xr yr) = fun s => IsLocalRing.residue V ⟨Sum.elim x y s, hSumElimMem2 s⟩ := by
+  have e1 : (Sum.elim residues yr) = fun s => IsLocalRing.residue V ⟨Sum.elim x y s, hSumElimMem2 s⟩ := by
     funext s
     cases s <;> rfl
   rw [e1] at hjl
@@ -126,7 +126,7 @@ theorem inv_ratio_mem_adjoin_of_cover [CharZero K] {θ : S.k} (hθ : Intermediat
     field_simp
   have hlt : V.valuation (aeval (Sum.elim x y) (S.G.law j l)) < 1 := by
     rw [e2, map_mul]
-    exact (mul_le_of_le_one_left' hq).trans_lt hA7
+    exact (mul_le_of_le_one_left' hq).trans_lt haValLt
   exact absurd h2 (not_le.2 hlt)
 
 end GroupLawGeneratorBounds

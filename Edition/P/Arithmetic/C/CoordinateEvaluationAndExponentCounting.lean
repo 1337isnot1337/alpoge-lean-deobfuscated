@@ -94,21 +94,21 @@ end ClearedEvaluationBound
 
 open ClearedEvaluationBound in
 theorem cleared_evaluation_bound : ClearedEvaluationBound := by
-  intro _ hGroundFamily hInvSize hIndep s r D W T θ e t g φ _ _ P 𝓛 hLevelSet F _ c z hConstantCase2 hU hJac
-  have hδ := hIndep hGroundFamily hInvSize s r D W T θ e t g φ P 𝓛 hLevelSet F c z hU hJac
+  intro _ hGroundFamily hInvSize hIndep s r D W T θ e t g φ _ _ P 𝓛 hLevelSet F _ c z hConstantCase2 hU hUnit37
+  have hδ := hIndep hGroundFamily hInvSize s r D W T θ e t g φ P 𝓛 hLevelSet F c z hU hUnit37
   dsimp only
   intro j f
   obtain ⟨⟨-, -, -, hPointwise, hShapeCond, -⟩, -, hsum⟩ := hLevelSet
-  obtain ⟨hWitness, hAdmissible3⟩ := hConstantCase2
-  obtain ⟨hloc, hLocCond, hj⟩ := hAdmissible3 f
+  obtain ⟨hWitness, hSpec111⟩ := hConstantCase2
+  obtain ⟨hloc, hLocCond, hj⟩ := hSpec111 f
   have hu : ∀ a, z.u a ≠ 0 := fun a => (hU.2.1 a).1
   have hW : ∀ l, ((P.shape f).e l).natAbs ≤ g := fun l => ((hPointwise f).1 l).trans (by omega)
   have hPolyBound : 3 * (g * g) + 3 * g + 1 ≤ denominatorExponent4 g := by unfold denominatorExponent4; nlinarith
   have hfr := fun k a hk => eval_cleared_div_eq P 𝓛 g c (tailCoords z) k a hk hδ
-  have hRankZero := fun a => eval_cleared_zero_div_eq P 𝓛 g c (tailCoords z) a hδ
-  have hEvalU4 : ∀ a, evalParamsVars c (tailCoords z) (stageFactorPoly P 𝓛 (unitFactorIndex a)) = z.u a :=
+  have hEvalAux := fun a => eval_cleared_zero_div_eq P 𝓛 g c (tailCoords z) a hδ
+  have hEvalU : ∀ a, evalParamsVars c (tailCoords z) (stageFactorPoly P 𝓛 (unitFactorIndex a)) = z.u a :=
       fun a => eval_unitCoord c z a
-  have hEvalX3 : ∀ l, evalParamsVars c (tailCoords z) (stageFactorPoly P 𝓛 (coordFactorIndex l)) = z.x l :=
+  have hEvalX : ∀ l, evalParamsVars c (tailCoords z) (stageFactorPoly P 𝓛 (coordFactorIndex l)) = z.x l :=
       fun l => eval_genericCoord c z l
   have hEvalV : evalParamsVars c (tailCoords z) (stageFactorPoly P 𝓛 sizeFactorIndex) = z.v true := eval_sizeCoord c z hWitness true
   refine ⟨fun o => ?_, fun l => ?_, fun i => ?_, fun o => ?_, fun o => ?_⟩
@@ -116,7 +116,7 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
     | none =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (exists_uniform_multiplier_of_lifts (P.shape f).real)) / evalParamsVars c (tailCoords z)
           (boundaryFactor P 𝓛 g) = z.u (P.shape f).real
-      rw [hRankZero, eval_unitCoord]
+      rw [hEvalAux, eval_unitCoord]
     | some l =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g
           (of_single (unitFactorIndex (φ := φ) (P.shape f).real) ((P.shape f).e l).toNat)
@@ -124,7 +124,7 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
       have hk : ∀ i : FactorIndex s r φ, of_single (unitFactorIndex (φ := φ) (P.shape f).real)
           ((P.shape f).e l).toNat i ≤ denominatorExponent4 g :=
         fun i => (indicatorExponent_le _ _ _).trans (by have := hW l; omega)
-      rw [hfr _ _ hk, prod_pow_indicator, hEvalU4, shiftedCoordPoly, map_mul, map_pow, eval_genericCoord, eval_unitCoord,
+      rw [hfr _ _ hk, prod_pow_indicator, hEvalU, shiftedCoordPoly, map_mul, map_pow, eval_genericCoord, eval_unitCoord,
         (hloc l).1, mul_div_cancel_left₀ _ (pow_ne_zero _ (hu _))]
   · show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g
         (of_single (coordFactorIndex (φ := φ) l) 1 + of_single (unitFactorIndex (φ := φ) (P.shape f).real)
@@ -138,28 +138,28 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
       simp only [Pi.add_apply]
       omega
     rw [hfr _ _ hk]
-    simp only [Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator, hEvalU4, hEvalX3,
+    simp only [Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator, hEvalU, hEvalX,
       inverseUnitPoly, map_mul, map_pow, eval_unitCoord, pow_one]
     rw [div_eq_iff (mul_ne_zero (hU.1 l) (pow_ne_zero _ (hu _)))]
     linear_combination (-z.t f l) * (hloc l).1 - z.u (P.shape f).real ^ ((P.shape f).e l).toNat *
         (hloc l).2
   · show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (kindOneTerm P j f i)) / evalParamsVars c (tailCoords z)
         (boundaryFactor P 𝓛 g) = z.y j f (none, i)
-    rw [hRankZero, eval_shapeCoord c z P j f (hj j).1 i]
+    rw [hEvalAux, eval_shapeCoord c z P j f (hj j).1 i]
   · cases o with
     | none =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (size (P.shape f).real)) / evalParamsVars c (tailCoords z)
           (boundaryFactor P 𝓛 g) = z.v (P.shape f).real
-      rw [hRankZero, eval_sizeCoord c z hWitness]
+      rw [hEvalAux, eval_sizeCoord c z hWitness]
     | some q =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (triangular j f q)) / evalParamsVars c (tailCoords z)
           (boundaryFactor P 𝓛 g) = z.b j f q
-      rw [hRankZero, eval_localPart c z j f (hj j).2.1]
+      rw [hEvalAux, eval_localPart c z j f (hj j).2.1]
   · cases o with
     | none =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g 0 (leadingCoordPowerPoly P 𝓛 e t f)) / evalParamsVars c (tailCoords z)
           (boundaryFactor P 𝓛 g) = z.β none f
-      rw [hRankZero, leadingCoordPowerPoly, map_pow, eval_genericCoord, hLocCond]
+      rw [hEvalAux, leadingCoordPowerPoly, map_pow, eval_genericCoord, hLocCond]
     | some j' =>
       show evalParamsVars c (tailCoords z) (scaledPoly P 𝓛 g (stageExponents P D W j' f) (stageProductPoly P 𝓛 D T j' f)) /
           evalParamsVars c (tailCoords z) (boundaryFactor P 𝓛 g) =
@@ -179,11 +179,11 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
           z.u (P.shape f).real ^ (P.shape f).sideLength2 D W * z.v (P.shape f).real ^ P.G j' := by
         unfold stageExponents
         cases hr : (P.shape f).real
-        · simp only [Bool.false_eq_true, ↓reduceIte, add_zero, prod_pow_indicator, hEvalU4, hWitness,
+        · simp only [Bool.false_eq_true, ↓reduceIte, add_zero, prod_pow_indicator, hEvalU, hWitness,
               one_pow,
             mul_one]
         · simp only [↓reduceIte, Pi.add_apply, pow_add, Finset.prod_mul_distrib, prod_pow_indicator,
-              hEvalU4,
+              hEvalU,
             hEvalV]
       have hnum : evalParamsVars c (tailCoords z) (stageProductPoly P 𝓛 D T j' f) = (∏ l, z.x l) ^ D *
           (∏ i : Fin (s + r) with j'.val ≤ i.val, z.b j' f (i, i)) ^ (T - 2 * P.y j' - 1) := by
@@ -255,10 +255,10 @@ end CoordinateQuotientBound
 
 open CoordinateQuotientBound in
 theorem coordinate_quotient_bound : CoordinateQuotientBound := by
-  intro hF hFApplied hBound hD s r D W T θ e t g φ _ _ P 𝓛 hS F _ c z hConstantCase2 hU hJac ev δ j f l i
-  have hδ : δ ≠ 0 := hD hFApplied hBound s r D W T θ e t g φ P 𝓛 hS F c z hU hJac
-  obtain ⟨hWitness, hAdmissible3⟩ := hConstantCase2
-  obtain ⟨-, -, hj⟩ := hAdmissible3 f
+  intro hF hFApplied hBound hD s r D W T θ e t g φ _ _ P 𝓛 hS F _ c z hConstantCase2 hU hUnit37 ev δ j f l i
+  have hδ : δ ≠ 0 := hD hFApplied hBound s r D W T θ e t g φ P 𝓛 hS F c z hU hUnit37
+  obtain ⟨hWitness, hSpec111⟩ := hConstantCase2
+  obtain ⟨-, -, hj⟩ := hSpec111 f
   obtain ⟨hjSpec, hjAux, hfr, -⟩ := hj j
   obtain ⟨-, hUNonzero, hUNondeg⟩ := hU
   set κ := P.shape f

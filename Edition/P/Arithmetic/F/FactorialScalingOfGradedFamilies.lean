@@ -49,31 +49,31 @@ theorem graded_family_factorial_scale {G : ℕ → ℕ} (hG : Good G) (hL : Size
     [Fintype α] (a : α → E.K) (ha : E.StructuralData g a) (c : ℚ) (hc : c = g.factorial ∨ c = (g.factorial : ℚ)⁻¹) :
     E.StructuralData (G^[4] g) (fun i => a i * c) ∧ AlgOfSize2 (G^[4] g) E.y (c : E.K) := by
   have hle : ∀ n, g ≤ G^[n] g := fun n => iterate_mono_in_count hG (Nat.zero_le n) g
-  have hFactor2 : g.factorial ≤ G g :=
+  have hFactLe : g.factorial ≤ G g :=
     calc g.factorial ≤ g ^ g := Nat.factorial_le_pow g
       _ ≤ (g + 2) ^ g := Nat.pow_le_pow_left (by omega) g
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       _ ≤ G g := hG.2 g
-  have hGOne : 1 ≤ G g := (Nat.one_le_pow _ _ (by omega)).trans (hG.2 g)
+  have hOneLeG : 1 ≤ G g := (Nat.one_le_pow _ _ (by omega)).trans (hG.2 g)
   obtain ⟨k, hk⟩ : ∃ k : E.K, k = ((g.factorial : ℤ) : E.K) := ⟨_, rfl⟩
-  have hkBound6 : AlgOfSize2 (G^[2] g) E.y k := by
+  have hkSize : AlgOfSize2 (G^[2] g) E.y k := by
     rw [hk]
-    exact (hL E (G g) 0 0 (algOfSize_zero13 E.y hGOne) (algOfSize_zero13 E.y hGOne)).2.2.2.2.2 _
-      (by rw [Int.natAbs_natCast]; exact hFactor2.trans Nat.lt_two_pow_self.le)
+    exact (hL E (G g) 0 0 (algOfSize_zero13 E.y hOneLeG) (algOfSize_zero13 E.y hOneLeG)).2.2.2.2.2 _
+      (by rw [Int.natAbs_natCast]; exact hFactLe.trans Nat.lt_two_pow_self.le)
   have hai : ∀ n i, AlgOfSize2 (G^[n] g) E.y (a i) := fun n i => alg_of_size_mono2 (hle n) (ha.2.2 i)
-  have hkInv2 : AlgOfSize2 (G^[3] g) E.y k⁻¹ := (hL E (G^[2] g) k k hkBound6 hkBound6).2.2.2.1
+  have hkInvSize : AlgOfSize2 (G^[3] g) E.y k⁻¹ := (hL E (G^[2] g) k k hkSize hkSize).2.2.2.1
   have hcard : Fintype.card E.τ ≤ G^[4] g ∧ Fintype.card α ≤ G^[4] g :=
     ⟨ha.1.trans (hle 4), ha.2.1.trans (hle 4)⟩
   rcases hc with rfl | rfl
   · have hCast8 : (((g.factorial : ℚ)) : E.K) = k := by simp [hk]
     simp only [hCast8]
-    have hThreeLtFour : G^[3] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
-    have hTwentyFour : G^[2] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
-    exact ⟨⟨hcard.1, hcard.2, fun i => alg_of_size_mono2            hThreeLtFour
-      ((hL E (G^[2] g) (a i) k (hai 2 i) hkBound6).2.1 : AlgOfSize2 (G^[3] g) E.y (a i * k))⟩, alg_of_size_mono2 hTwentyFour hkBound6⟩
+    have hThirdLeFourth : G^[3] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
+    have hSecondLeFourth : G^[2] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
+    exact ⟨⟨hcard.1, hcard.2, fun i => alg_of_size_mono2            hThirdLeFourth
+      ((hL E (G^[2] g) (a i) k (hai 2 i) hkSize).2.1 : AlgOfSize2 (G^[3] g) E.y (a i * k))⟩, alg_of_size_mono2 hSecondLeFourth hkSize⟩
   · have hCast8 : (((g.factorial : ℚ)⁻¹ : ℚ) : E.K) = k⁻¹ := by simp [hk]
     simp only [hCast8]
-    exact ⟨⟨hcard.1, hcard.2, fun i => (hL E (G^[3] g) (a i) k⁻¹  (hai 3 i) hkInv2).2.1⟩,
-      alg_of_size_mono2 (iterate_mono_in_count hG (i := 3) (j := 4)                       (by norm_num) g) hkInv2⟩
+    exact ⟨⟨hcard.1, hcard.2, fun i => (hL E (G^[3] g) (a i) k⁻¹  (hai 3 i) hkInvSize).2.1⟩,
+      alg_of_size_mono2 (iterate_mono_in_count hG (i := 3) (j := 4)                       (by norm_num) g) hkInvSize⟩
 
 end ArithmeticCore.Complete2.ValuationTransferReduction

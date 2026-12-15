@@ -32,8 +32,8 @@ theorem exists_large_finset_in_unit_multiple_classes {M n : ℕ} (hM : 1 ≤ M) 
       intro v hWitness hv'
       apply huu'
       obtain ⟨-, h1, h2⟩ := (hs u).2 v hWitness
-      obtain ⟨-, hFirst, h2'⟩ := (hs u').2 v hv'
-      have e1 := (ZMod.intCast_eq_intCast_iff _ _ M).2 (h1.symm.trans hFirst)
+      obtain ⟨-, hCast, h2'⟩ := (hs u').2 v hv'
+      have e1 := (ZMod.intCast_eq_intCast_iff _ _ M).2 (h1.symm.trans hCast)
       have e2 := (ZMod.intCast_eq_intCast_iff _ _ M).2 (h2.symm.trans h2')
       have e : ((a * c₀ + b * d₀ : ℤ) : ZMod M) = 1 := by rw [hab, Int.cast_one]
       simp only [Int.cast_mul, Int.cast_add, hcast] at e1 e2 e

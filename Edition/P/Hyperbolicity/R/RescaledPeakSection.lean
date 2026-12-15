@@ -49,28 +49,28 @@ theorem rescaled_weighted_peak_section (hL : leviFormCalculus) {n : ℕ} {l Λ C
     ((hasFDerivAt_id ζ).const_smul (s : ℂ)).const_add y
   have hga : ∀ ζ : ComplexVec n, AnalyticAt ℂ g ζ := fun ζ =>
     analyticAt_const.add (analyticAt_id.const_smul (c := (s : ℂ)))
-  have hSign5 : ContDiff ℝ ∞ g := by
+  have hgSmooth : ContDiff ℝ ∞ g := by
     have : g = fun ζ => y + s • ζ := funext hgs
     rw [this]
     exact contDiff_const.add (contDiff_id.const_smul s)
   set v : ComplexVec n → ℝ := V ∘ g with hWitness
   have hvc : ContDiffOn ℝ ∞ v (ball 0 R) := fun ζ hζ =>
-    ((hV _ (hmem ζ hζ)).1.comp ζ hSign5.contDiffAt).contDiffWithinAt
-  have hLevi : ∀ ζ ∈ ball (0 : ComplexVec n) R, ∀ u, leviForm2 v ζ u = s ^ 2 * leviForm2 V (g ζ) u := by
+    ((hV _ (hmem ζ hζ)).1.comp ζ hgSmooth.contDiffAt).contDiffWithinAt
+  have hScaleEq : ∀ ζ ∈ ball (0 : ComplexVec n) R, ∀ u, leviForm2 v ζ u = s ^ 2 * leviForm2 V (g ζ) u := by
     intro ζ hζ u
     rw [hWitness, hL.2.1 (ComplexVec n) (ComplexVec n) V g ζ u ((hV _ (hmem ζ hζ)).1.of_le (by norm_cast)) (hga ζ),
       (hgd ζ).fderiv]
     simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.id_apply, Complex.coe_smul]
     exact levi_real_smul V (g ζ) u s
-  obtain ⟨h, hHAux6, hhProp, hProdSpec⟩ := hC R hR v hvc fun ζ hζ u => by
-    rw [hLevi ζ hζ u]
+  obtain ⟨h, hHProp, hHBound, hHEq⟩ := hC R hR v hvc fun ζ hζ u => by
+    rw [hScaleEq ζ hζ u]
     exact (hV _ (hmem ζ hζ)).2 u
   have hinv : ∀ z : ComplexVec n, g (s⁻¹ • (z - y)) = z := fun z => by
     rw [hgs, smul_smul, mul_inv_cancel₀ hs.ne', one_smul, add_sub_cancel]
   have hinv' : ∀ ζ : ComplexVec n, s⁻¹ • (y + s • ζ - y) = ζ := fun ζ => by
     rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hs.ne', one_smul]
   refine ⟨fun z => h (s⁻¹ • (z - y)), ?_, ?_, ?_⟩
-  · refine hHAux6.comp ((differentiable_id.sub_const y).const_smul s⁻¹).differentiableOn ?_
+  · refine hHProp.comp ((differentiable_id.sub_const y).const_smul s⁻¹).differentiableOn ?_
     intro z hz
     rw [mem_ball, dist_eq_norm] at hz
     show s⁻¹ • (z - y) ∈ ball (0 : ComplexVec n) R
@@ -93,7 +93,7 @@ theorem rescaled_weighted_peak_section (hL : leviFormCalculus) {n : ℕ} {l Λ C
       rw [mem_ball, dist_zero_right, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hs.le),
         inv_mul_lt_iff₀ hs]
       linarith
-    have key := hProdSpec _ hζ
+    have key := hHEq _ hζ
     rw [hWitness, Function.comp_apply, hinv, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hs.le)] at key
     simpa only [div_eq_inv_mul] using key
 

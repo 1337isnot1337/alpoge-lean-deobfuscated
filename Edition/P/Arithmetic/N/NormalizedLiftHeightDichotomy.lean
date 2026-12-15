@@ -83,7 +83,7 @@ theorem exists_rat_polynomial_over_adjoin {M : ℕ} {α : ℂ} (hα : IsIntegral
   | mul_X p i hp => exact Subalgebra.mul_mem _ hp ⟨X (some i), by simp [Φ]⟩
 
 open LogarithmicHyperbolicReduction in
-theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCaseTransfer) {G : ℕ → ℕ} (hPBound2 : finiteFamilyBounds G) {g M : ℕ}
+theorem height_bound_or_complex_witness (hInput70 : SearchHeights2.GeneralCaseTransfer) {G : ℕ → ℕ} (hGrowth70 : finiteFamilyBounds G) {g M : ℕ}
     {E : Set (MvPolynomial (Option (Fin (M + 1))) ℤ)} (hMg : M ≤ g) (hE : ∀ P ∈ E, ∃ a, IsForm2 g a P)
     {F : Type} [Field F] [NumberField F] (σ : F →+* ℂ) {θ : F} (hθ : Exceptional2 g ![θ])
     {y : Fin (M + 1) → F} (hy : y ∈ zerosAt2 θ E) :
@@ -92,56 +92,56 @@ theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCase
         σ θ ∈ k ∧ η b = 1 ∧ η ∈ zerosAt2 (σ θ) E ∧
         (∀ a (f : MvPolynomial (Fin (M + 1)) k), f.IsHomogeneous a → aeval η f = 0 → aeval (σ ∘ y) f = 0) ∧
         ¬ SearchHeights2.ImportedGeneralCase (IntermediateField.adjoin k (Set.range η)) := by
-  obtain ⟨hy0, hP3⟩ := hy
+  obtain ⟨hy0, hyRest⟩ := hy
   obtain ⟨b, hb⟩ : ∃ b, y b ≠ 0 := Function.ne_iff.mp hy0
-  rcases hPBound2 (g + 1) (M + 1) (by omega) F (lift b y θ) (lift_zero_eq_one θ hb) with hle | ⟨V, -, -, homogeneous_eq_span_variable_pow, hClosed4, hgen⟩
+  rcases hGrowth70 (g + 1) (M + 1) (by omega) F (lift b y θ) (lift_zero_eq_one θ hb) with hle | ⟨V, -, -, hVProp11, hReduce26, hgen⟩
   · left
     refine ((log_height_le_lift θ hb).trans hle).trans_eq ?_
     rw [Nat.add_right_comm]
   right
-  have hVanish27 : ∀ P ∈ E, aeval V.x (rename (liftIndex3 b) P) = 0 := by
+  have hEvalZero : ∀ P ∈ E, aeval V.x (rename (liftIndex3 b) P) = 0 := by
     intro P hP
     obtain ⟨a, ha⟩ := hE P hP
-    refine hClosed4 _ (bounded_mono141 (Nat.le_succ g) (bounded_rename34 ha.2 _)) ?_
+    refine hReduce26 _ (bounded_mono141 (Nat.le_succ g) (bounded_rename34 ha.2 _)) ?_
     rw [aeval_rename, lift_comp_box_coord]
     change value2 θ ((y b)⁻¹ • y) P = 0
-    rw [eval_homogeneous_lift ha.1, hP3 P hP, mul_zero]
+    rw [eval_homogeneous_lift ha.1, hyRest P hP, mul_zero]
   obtain ⟨H, hHNonneg, hErrorBound, hHRelation⟩ := hθ
-  have hHeightBound2 : aeval (fun _ : Fin 1 => V.x (Fin.last (M + 1))) H = 0 := by
-    have h1 := hClosed4 (rename (fun _ => Fin.last (M + 1)) H) (bounded_mono141 (Nat.le_succ g) (bounded_rename34 hErrorBound _)) (by
+  have hHRoot : aeval (fun _ : Fin 1 => V.x (Fin.last (M + 1))) H = 0 := by
+    have h1 := hReduce26 (rename (fun _ => Fin.last (M + 1)) H) (bounded_mono141 (Nat.le_succ g) (bounded_rename34 hErrorBound _)) (by
       rw [aeval_rename]
       refine (congrArg (fun f => aeval f H) (funext fun i => ?_)).trans hHRelation
       fin_cases i
       simp [lift_last])
     rwa [aeval_rename] at h1
-  have hAlg11 : IsAlgebraic ℤ (V.x (Fin.last (M + 1))) := by
+  have hAlgebraic : IsAlgebraic ℤ (V.x (Fin.last (M + 1))) := by
     by_contra h
     have hind : AlgebraicIndependent ℤ fun _ : Fin 1 => V.x (Fin.last (M + 1)) :=
       algebraicIndependent_unique_type_iff.mpr h
-    exact hHNonneg (algebraicIndependent_iff_injective_aeval.mp hind (hHeightBound2.trans (map_zero _).symm))
-  have hInt8 : IsIntegral ℚ (V.x (Fin.last (M + 1))) :=
-    isAlgebraic_iff_isIntegral.mp (hAlg11.extendScalars (algebraMap ℤ ℚ).injective_int)
-  obtain ⟨c, hc, hcAux⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ)
+    exact hHNonneg (algebraicIndependent_iff_injective_aeval.mp hind (hHRoot.trans (map_zero _).symm))
+  have hIntegral : IsIntegral ℚ (V.x (Fin.last (M + 1))) :=
+    isAlgebraic_iff_isIntegral.mp (hAlgebraic.extendScalars (algebraMap ℤ ℚ).injective_int)
+  obtain ⟨c, hc, hNormSpec⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ)
     (minpoly ℚ (V.x (Fin.last (M + 1))))
   have hqt := IsLocalization.integerNormalization_aeval_eq_zero (nonZeroDivisors ℤ)
     (minpoly ℚ (V.x (Fin.last (M + 1)))) (minpoly.aeval ℚ (V.x (Fin.last (M + 1))))
-  have hThetaBound3 : Polynomial.aeval θ (IsLocalization.integerNormalization (nonZeroDivisors ℤ)
+  have hAevalZero : Polynomial.aeval θ (IsLocalization.integerNormalization (nonZeroDivisors ℤ)
       (minpoly ℚ (V.x (Fin.last (M + 1))))) = 0 := by
-    have h1 := homogeneous_eq_span_variable_pow (Polynomial.aeval (X (Fin.last (M + 1)) : MvPolynomial (Fin (M + 2)) ℤ)
+    have h1 := hVProp11 (Polynomial.aeval (X (Fin.last (M + 1)) : MvPolynomial (Fin (M + 2)) ℤ)
       (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ (V.x (Fin.last (M + 1))))))
       (by rw [← Polynomial.aeval_algHom_apply, aeval_X]; exact hqt)
     rwa [← Polynomial.aeval_algHom_apply, aeval_X, lift_last] at h1
   have hw : Polynomial.aeval (σ θ) (minpoly ℚ (V.x (Fin.last (M + 1)))) = 0 := by
     have h2 := Polynomial.aeval_algHom_apply σ.toIntAlgHom θ
       (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ (V.x (Fin.last (M + 1)))))
-    rw [hThetaBound3, map_zero] at h2
+    rw [hAevalZero, map_zero] at h2
     change Polynomial.aeval (σ θ) _ = 0 at h2
-    rw [← Polynomial.aeval_map_algebraMap ℚ, hcAux, map_zsmul] at h2
+    rw [← Polynomial.aeval_map_algebraMap ℚ, hNormSpec, map_zsmul] at h2
     exact (smul_eq_zero.mp h2).resolve_left (mem_nonZeroDivisors_iff_ne_zero.mp hc)
-  obtain ⟨φ, hφ⟩ := exists_embedding_mapping_to_root V.basis hInt8 hw
+  obtain ⟨φ, hφ⟩ := exists_embedding_mapping_to_root V.basis hIntegral hw
   let η : Fin (M + 1) → ℂ := fun i => φ (V.x (liftIndex3 b (some i)))
-  have hCoeffEq32 : η b = 1 := by simp [η, liftIndex3, V.one]
-  have hPhiEval7 : ∀ P, φ (aeval V.x (rename (liftIndex3 b) P)) = value2 (σ θ) η P := by
+  have hEtaB : η b = 1 := by simp [η, liftIndex3, V.one]
+  have hPhiEval : ∀ P, φ (aeval V.x (rename (liftIndex3 b) P)) = value2 (σ θ) η P := by
     intro P
     rw [aeval_rename, map_aeval_int17, value2]
     refine congrArg (fun f => aeval f P) (funext fun o => ?_)
@@ -152,13 +152,13 @@ theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCase
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {σ θ}) := IntermediateField.adjoin.finiteDimensional hint
   have : NumberField (IntermediateField.adjoin ℚ {σ θ}) := ⟨⟩
   refine ⟨IntermediateField.adjoin ℚ {σ θ}, inferInstance, η, b, IntermediateField.mem_adjoin_simple_self ℚ (σ θ),
-    hCoeffEq32, ⟨fun h0 => one_ne_zero (hCoeffEq32.symm.trans (congrFun h0 b)), fun P hP => ?_⟩, ?_, ?_⟩
-  · rw [← hPhiEval7, hVanish27 P hP, map_zero]
+    hEtaB, ⟨fun h0 => one_ne_zero (hEtaB.symm.trans (congrFun h0 b)), fun P hP => ?_⟩, ?_, ?_⟩
+  · rw [← hPhiEval, hEvalZero P hP, map_zero]
   ·
-    intro a f hf hEtaSpec6
+    intro a f hf hfSpec
     obtain ⟨Qq, hQq⟩ := exists_rat_polynomial_over_adjoin hint f
     obtain ⟨Q, c, hc, hQ⟩ := exists_int_polynomial_clear_denominators3 Qq
-    have hVal2 : ∀ x : Fin (M + 1) → ℂ, value2 (σ θ) x Q = aeval x f * c := by
+    have hEvalEq : ∀ x : Fin (M + 1) → ℂ, value2 (σ θ) x Q = aeval x f * c := by
       intro x
       rw [show value2 (σ θ) x Q = value2 (algebraMap _ ℂ (IntermediateField.AdjoinSimple.gen ℚ (σ θ))) x Q from rfl,
         ← aeval_specialize_parameter (IntermediateField.AdjoinSimple.gen ℚ (σ θ)) Q x, specializeNone,
@@ -167,8 +167,8 @@ theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCase
         hQ, map_mul, hQq, map_mul]
       simp
     have h1 : aeval V.x (rename (liftIndex3 b) Q) = 0 := by
-      rw [← map_eq_zero φ, hPhiEval7, hVal2, hEtaSpec6, zero_mul]
-    have h2 := homogeneous_eq_span_variable_pow _ h1
+      rw [← map_eq_zero φ, hPhiEval, hEvalEq, hfSpec, zero_mul]
+    have h2 := hVProp11 _ h1
     rw [aeval_rename, lift_comp_box_coord] at h2
     have h3 := congrArg σ h2
     rw [map_aeval_int17, map_zero] at h3
@@ -178,11 +178,11 @@ theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCase
       cases o <;> simp
     have e : σ (y b)⁻¹ • (⇑σ ∘ y) = fun i => σ (y b)⁻¹ ^ (1 : Fin (M + 1) → ℕ) i * (σ ∘ y) i :=
       funext fun i => by simp
-    rw [hVal2, e, aeval_weighted_scale hf] at h4
+    rw [hEvalEq, e, aeval_weighted_scale hf] at h4
     rcases mul_eq_zero.mp h4 with h | h
     · exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ ((map_ne_zero σ).mpr (inv_ne_zero hb)))
     · exact absurd h (Int.cast_ne_zero.mpr hc)
-  · intro hRepr2
+  · intro hCase
     have hrange : Set.range (fun j => φ (V.x j)) = insert (σ θ) (Set.range η) := by
       ext z
       constructor
@@ -205,6 +205,6 @@ theorem height_bound_or_complex_witness (hEstimates : SearchHeights2.GeneralCase
       simp
     let e : V.K ≃+* (IntermediateField.adjoin (IntermediateField.adjoin ℚ {σ θ}) (Set.range η)).restrictScalars ℚ :=
       ((AlgHom.equivFieldRange φ.toRatAlgHom).trans (IntermediateField.equivOfEq hL.symm)).toRingEquiv
-    exact hgen (hEstimates.2 _ _ e.symm hRepr2)
+    exact hgen (hInput70.2 _ _ e.symm hCase)
 
 end ArithmeticCore.ProjectiveHeights2

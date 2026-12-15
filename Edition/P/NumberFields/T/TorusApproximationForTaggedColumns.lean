@@ -143,7 +143,7 @@ theorem tagged_column_torus_approximation : TransportedColumnApproximation := by
       H • mapFilt R.hφ (R.Λ.line (taggedWittRow (u α)) ((j : ℕ) + 1)) =
         h • mapFilt R.hφ (R.X.a g • R.Λ.line (taggedWittRow (u α)) ((j : ℕ) + 1)) := by
     intro u hu α j
-    rw [R.Λ.generatorCase g _ _ (hEvalZero _) (taggedRow_primitive_of_isFrame2 hu α) (hj j) hg0 hgh]
+    rw [R.Λ.shiftBound4 g _ _ (hEvalZero _) (taggedRow_primitive_of_isFrame2 hu α) (hj j) hg0 hgh]
     refine move p W D S U lam m hU hI ok R h H g _ _ (hEvalZero _) (taggedRow_primitive_of_isFrame2 hu α)
         (hj j) hg0 hgh ?_
     intro n hn

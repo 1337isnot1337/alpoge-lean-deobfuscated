@@ -10,7 +10,7 @@ import P.Elimination.W.WittEliminationAndGridVanishing
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace ExactWeightRootComponentExists
@@ -139,13 +139,13 @@ theorem exists_exact_weight_root_component : ExactWeightRootComponentExists := b
   rw [add_sub_cancel]
   exact h.2 v e he hEval
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5
 
 end
 
 end
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+namespace ArithmeticCore.Poly3.params5
 
 theorem bounded_certificate_of_large_weight (m N : ℕ) (hN : 2 * m + 3 ≤ N) : BoundedDerivativeIdealCertificate m N ((N + 1) ^ (4 * m + 2)) := by
   have le : PolynomialElimination.certificateDegreeBound 2 m N ≤ (N + 1) ^ (4 * m + 2) :=
@@ -160,9 +160,9 @@ theorem bounded_certificate_of_large_weight (m N : ℕ) (hN : 2 * m + 3 ≤ N) :
 theorem root_auxiliary_family_exists (q : ℕ) : auxiliaryPolynomialFamilyExists q (rootAuxiliaryOffset q) (certificateDepth q) (parameterEliminationBound2 q) :=
   auxiliary_family_of_matrix_and_cert (matrix_to_root_auxiliary_existence (exponent_bound_of_action_formula moving_coordinates_action_formula) index_weight_eq_slot_weight_div)
       (bounded_conclusion_of_root_stability root_constraint_derivative_stability exists_exact_weight_root_component)
-    (fun q l => ArithmeticCore.E.GrowthParameters.isWindowWeight.matrix_auxiliary_of_mass_gap 2 q _ _ l
-      (ArithmeticCore.E.GrowthParameters.isWindowWeight.uniform_power_four_mass_gap 2 (q + 1) (firstPowerExponent q) (secondPowerExponent q) (auxiliary_power_bounds2 q).1
+    (fun q l => ArithmeticCore.E.params5.hLowWeight.matrix_auxiliary_of_mass_gap 2 q _ _ l
+      (ArithmeticCore.E.params5.hLowWeight.uniform_power_four_mass_gap 2 (q + 1) (firstPowerExponent q) (secondPowerExponent q) (auxiliary_power_bounds2 q).1
           (auxiliary_power_bounds2 q).2 l))
     bounded_certificate_of_large_weight q
 
-end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
+end ArithmeticCore.Poly3.params5

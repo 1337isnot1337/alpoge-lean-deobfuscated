@@ -51,13 +51,13 @@ theorem is_algebraic_field_adjoin_of_alg_of_size {K : Type} [Field K] [CharZero 
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) x := by
   rw [IntermediateField.isAlgebraic_adjoin_iff]
   by_contra hx
-  obtain ⟨H, hH, -, hZeroTerm⟩ := h
+  obtain ⟨H, hH, -, hEval93⟩ := h
   have hind := (hy.option_iff_transcendental x).mpr hx
   apply hH
   apply map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int
   apply hind
   rw [aeval_map_algebraMap, map_zero, map_zero]
-  exact hZeroTerm
+  exact hEval93
 
 end SelectionBounds
 
@@ -154,7 +154,7 @@ theorem combined_system_regular3 [Fintype σ] [DecidableEq σ] [Fintype ν] [Dec
     {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {c : S.γ → F} {x : σ ⊕ ν → F} {v : σ → σ ⊕ ν → F}
     (hx : IsTangentData ρ x v) (hS : S.FieldInequalityAt c (x ∘ Sum.inl)) :
     IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) := by
-  refine ⟨?_, fun u hu hLin2 => ?_⟩
+  refine ⟨?_, fun u hu huSpec => ?_⟩
   · rintro (j | s | n) hi
     · simpa [combinedSystem, aeval_rename] using hS.1.1 j (by simpa [combinedFreeIndices] using hi)
     · rw [combinedSystem, aeval_rename, sum_elim_comp_state_index_embedding, ← aeval_aeval_sum_elim]
@@ -162,19 +162,19 @@ theorem combined_system_regular3 [Fintype σ] [DecidableEq σ] [Fintype ν] [Dec
     · simpa [combinedSystem, aeval_rename] using hx.1 n
   have h1 : ∀ j, u (.inl j) = 0 := by
     have := hS.1.2 (u ∘ Sum.inl) (fun j hj => hu _ (by simp [combinedFreeIndices, hj])) fun j hj => by
-      have h := hLin2 (.inl j) (by simp [combinedFreeIndices, hj])
+      have h := huSpec (.inl j) (by simp [combinedFreeIndices, hj])
       rw [combinedSystem, sum_mul_aeval_pderiv_rename_of_injective Sum.inl_injective] at h
       simpa using h
     exact fun j => congrFun this j
   have h2 : ∀ s, u (.inr (.inl s)) = 0 := by
     have := hS.2.2 (fun s => u (.inr (.inl s))) (fun s hs => hu _ (by simp [combinedFreeIndices, hs])) fun s hs => by
-      have h := hLin2 (.inr (.inl s)) (by simp [combinedFreeIndices, hs])
+      have h := huSpec (.inr (.inl s)) (by simp [combinedFreeIndices, hs])
       rw [combinedSystem, sum_mul_aeval_pderiv_rename_of_injective (state_index_embedding_injective S ν), sum_elim_comp_state_index_embedding, Fintype.sum_sum_type] at h
       simpa [stateIndexEmbedding, h1, pderiv_substitute_left_constants, aeval_aeval_sum_elim] using h
     exact fun s => congrFun this s
   have h3 : ∀ n, u (.inr (.inr n)) = 0 := by
     have := Matrix.eq_zero_of_mulVec_eq_zero hx.2.1 (v := fun n => u (.inr (.inr n))) (funext fun n => by
-      have h := hLin2 (.inr (.inr n)) (by simp [combinedFreeIndices])
+      have h := huSpec (.inr (.inr n)) (by simp [combinedFreeIndices])
       rw [combinedSystem, sum_mul_aeval_pderiv_rename_of_injective Sum.inr_injective, Fintype.sum_sum_type] at h
       simpa [Matrix.mulVec, dotProduct, h2, mul_comm] using h)
     exact fun n => congrFun this n
@@ -236,20 +236,20 @@ theorem is_transcendence_basis_over_gen [Finite ι] (a : α → K) (b : β → K
     (hc : ∀ j, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range a)) (c j)) (hw : gen w = ⊤)
     (hK : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range (Sum.elim a b))) (w l)) :
     IsTranscendenceBasis (gen c) b := by
-  set kappa := IntermediateField.adjoin ℚ (Set.range a)
+  set fieldA := IntermediateField.adjoin ℚ (Set.range a)
   have hswap : Sum.elim a b ∘ Sum.swap = Sum.elim b a := by
     funext z
     cases z <;> rfl
-  have hb₀ : AlgebraicIndependent kappa b := IntermediateField.algebraicIndependent_adjoin_iff.mpr
+  have hb₀ : AlgebraicIndependent fieldA b := IntermediateField.algebraicIndependent_adjoin_iff.mpr
     (AlgebraicIndependent.sumElim_iff.mp (hswap ▸ hind.comp Sum.swap (Function.LeftInverse.injective Sum.swap_swap))).2
-  have hle : kappa ≤ gen c := IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact ha i)
-  let _ : Algebra kappa (gen c) := (IntermediateField.inclusion hle).toRingHom.toAlgebra
-  have : IsScalarTower kappa (gen c) K := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : Algebra.IsAlgebraic kappa (gen c) := ⟨fun z => by
-    have hClosed4 : gen c ≤ (algebraicClosure kappa K).restrictScalars ℚ :=
+  have hle : fieldA ≤ gen c := IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact ha i)
+  let _ : Algebra fieldA (gen c) := (IntermediateField.inclusion hle).toRingHom.toAlgebra
+  have : IsScalarTower fieldA (gen c) K := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : Algebra.IsAlgebraic fieldA (gen c) := ⟨fun z => by
+    have hGenLe3 : gen c ≤ (algebraicClosure fieldA K).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨j, rfl⟩; exact mem_algebraicClosure_iff.mpr (hc j))
-    exact (isAlgebraic_algHom_iff (IsScalarTower.toAlgHom kappa (gen c) K) Subtype.val_injective).mp
-      (mem_algebraicClosure_iff.mp (hClosed4 z.2))⟩
+    exact (isAlgebraic_algHom_iff (IsScalarTower.toAlgHom fieldA (gen c) K) Subtype.val_injective).mp
+      (mem_algebraicClosure_iff.mp (hGenLe3 z.2))⟩
   have hb : AlgebraicIndependent (gen c) b := hb₀.extendScalars (gen c)
   refine hb.isTranscendenceBasis_iff_isAlgebraic.mpr (IntermediateField.isAlgebraic_adjoin_iff_top.mp ?_)
   set L := IntermediateField.adjoin (gen c) (Set.range b)
@@ -265,10 +265,10 @@ theorem is_transcendence_basis_over_gen [Finite ι] (a : α → K) (b : β → K
       map_add' := fun _ _ => rfl }
   let _ : Algebra κ₁ L := φ.toAlgebra
   have : IsScalarTower κ₁ L K := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hClosed4 : gen w ≤ (algebraicClosure κ₁ K).restrictScalars ℚ :=
+  have hGenLe3 : gen w ≤ (algebraicClosure κ₁ K).restrictScalars ℚ :=
     IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨l, rfl⟩; exact mem_algebraicClosure_iff.mpr (hK l))
   refine ⟨fun z => ?_⟩
-  have hz : IsAlgebraic κ₁ z := mem_algebraicClosure_iff.mp (hClosed4 (by rw [hw]; trivial))
+  have hz : IsAlgebraic κ₁ z := mem_algebraicClosure_iff.mp (hGenLe3 (by rw [hw]; trivial))
   have hinj : Function.Injective (algebraMap κ₁ L) := fun x y h => Subtype.ext (congrArg Subtype.val h :)
   exact hz.extendScalars hinj
 
@@ -278,24 +278,24 @@ end SumProductLiftingStatement
 
 open SumProductLiftingStatement in
 theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
-  intro dual lift etale G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hSizeAux5 htan hat
+  intro dual lift etale G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hGen htan hat
   classical
-  have hLimit : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
-  have hBaseCase5 := combined_system_regular3 htan hat
-  obtain ⟨K, _, _, w, hgen, hspec, hZeroTerm, hind⟩ :=
-    lift (S.γ ⊕ (σ ⊕ ν)) F (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) hBaseCase5
-  have hRegular27 : IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) w :=
-    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hZeroTerm hBaseCase5
-  have hVanish : AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
+  have hGProp : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
+  have hTangent := combined_system_regular3 htan hat
+  obtain ⟨K, _, _, w, hgen, hspec, hEval93, hind⟩ :=
+    lift (S.γ ⊕ (σ ⊕ ν)) F (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) hTangent
+  have hEtale : IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) w :=
+    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hEval93 hTangent
+  have hAlgIndep : AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
     rw [← combined_free_coords_comp_equiv]
     exact hind.comp _ (sumEquivCombinedFreeIndices2 S ν).injective
-  have hCardJ : card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
+  have hCardLe : card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
     rw [Fintype.card_sum]
-    have := hSizeAux5.1
+    have := hGen.1
     omega
   have hsize : ∀ l, AlgOfSize2 (G' g) (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) (w l) := fun l => by
-    have h := hLimit (2 * g) _ K (combinedFreeIndices S ν) (combinedSystem S ρ) w hCardJ
-      (fun i _ => bounded_mono74 (by omega) (combined_system_bounded hρ hSizeAux5 i)) hRegular27 l
+    have h := hGProp (2 * g) _ K (combinedFreeIndices S ν) (combinedSystem S ρ) w hCardLe
+      (fun i _ => bounded_mono74 (by omega) (combined_system_bounded hρ hGen i)) hEtale l
     have h' := alg_of_size_comp_equiv (sumEquivCombinedFreeIndices2 S ν) h
     rw [combined_free_coords_comp_equiv] at h'
     exact alg_of_size_mono2 (growth_double_le_lift hGG' g) h'
@@ -303,7 +303,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     have := hspec (rename Sum.inl f) (by rwa [aeval_rename])
     rwa [aeval_rename, Sum.elim_comp_inl] at this
   have hVanishOff2 : ∀ j ∉ S.U, aeval (w ∘ Sum.inl) (S.H j) = 0 := fun j hj => by
-    have := hZeroTerm (.inl j) (by simpa [combinedFreeIndices] using hj)
+    have := hEval93 (.inl j) (by simpa [combinedFreeIndices] using hj)
     rwa [combinedSystem, aeval_rename] at this
   have hRegularAt : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := etale S.γ K F S.U S.H (w ∘ Sum.inl) c hSpecialises9 hVanishOff2 hat.1
   let eT : Fin (card S.T) ≃ S.T := (Fintype.equivFin S.T).symm
@@ -312,17 +312,17 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
   have hab : Sum.elim a b = S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl) ∘ Equiv.sumCongr (Equiv.refl _) eT := by
     funext z
     cases z <;> rfl
-  have hAlgIndep13 : AlgebraicIndependent ℚ (Sum.elim a b) := by
+  have hIndepAB : AlgebraicIndependent ℚ (Sum.elim a b) := by
     rw [hab]
-    exact hVanish.comp _ (Equiv.injective _)
+    exact hAlgIndep.comp _ (Equiv.injective _)
   have hbasis : IsTranscendenceBasis (gen (w ∘ Sum.inl)) b := by
-    refine is_transcendence_basis_over_gen a b (w ∘ Sum.inl) w hAlgIndep13
+    refine is_transcendence_basis_over_gen a b (w ∘ Sum.inl) w hIndepAB
       (fun j => IntermediateField.subset_adjoin ℚ _ ⟨j.1, rfl⟩) (fun j => ?_) hgen fun l => ?_
-    · exact is_algebraic_field_adjoin_of_alg_of_size (hAlgIndep13.comp Sum.inl Sum.inl_injective)
-        (hLimit g S.γ K S.U S.H (w ∘ Sum.inl) hSizeAux5.1 (fun i _ => hSizeAux5.2.1 i) hRegularAt j)
-    · rw [hab] at hAlgIndep13 ⊢
-      exact is_algebraic_field_adjoin_of_alg_of_size hAlgIndep13 (alg_of_size_comp_equiv _ (hsize l))
-  obtain ⟨D, hRestrict2, hDual⟩ := dual K (gen (w ∘ Sum.inl)) _ b hbasis
+    · exact is_algebraic_field_adjoin_of_alg_of_size (hIndepAB.comp Sum.inl Sum.inl_injective)
+        (hGProp g S.γ K S.U S.H (w ∘ Sum.inl) hGen.1 (fun i _ => hGen.2.1 i) hRegularAt j)
+    · rw [hab] at hIndepAB ⊢
+      exact is_algebraic_field_adjoin_of_alg_of_size hIndepAB (alg_of_size_comp_equiv _ (hsize l))
+  obtain ⟨D, hDualSpec, hDualBound⟩ := dual K (gen (w ∘ Sum.inl)) _ b hbasis
   have hfg : (⊤ : IntermediateField (gen (w ∘ Sum.inl)) K).FG := by
     have htop : IntermediateField.adjoin (gen (w ∘ Sum.inl)) (Set.range w) = ⊤ := by
       rw [eq_top_iff]
@@ -334,8 +334,8 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     exact IntermediateField.fg_adjoin_of_finite (Set.finite_range w)
   let X : DerivationFrame :=
     { K := K, κ := gen (w ∘ Sum.inl), finiteSet := IntermediateField.fg_adjoin_of_finite (Set.finite_range _),
-      fg := hfg, s := card S.T, T := b, basis := hbasis, D := D, vertical := hRestrict2, dual := hDual }
-  refine ⟨X, w ∘ Sum.inl, w ∘ Sum.inr, eT, fun i => rfl, ⟨hVanish, rfl, ?_, ?_, ?_⟩, ?_, fun i => ?_⟩
+      fg := hfg, s := card S.T, T := b, basis := hbasis, D := D, vertical := hDualSpec, dual := hDualBound }
+  refine ⟨X, w ∘ Sum.inl, w ∘ Sum.inr, eT, fun i => rfl, ⟨hAlgIndep, rfl, ?_, ?_, ?_⟩, ?_, fun i => ?_⟩
   · rw [Sum.elim_comp_inl_inr]
     exact hgen
   · have hU : card S.U ≤ card S.γ := by
@@ -345,14 +345,14 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
       rw [Fintype.card_coe]
       exact S.T.card_le_univ
     have h5 := five_mul_le_lift hGG' g
-    have := hSizeAux5.1
+    have := hGen.1
     simp only [Fintype.card_sum] at hcard ⊢
     show card S.U + card S.T + card S.γ + (card σ + card ν) + card S.T ≤ G' g
     omega
   · exact ⟨fun j => hsize _, fun l => hsize _, fun i => hsize _⟩
   · rw [Sum.elim_comp_inl_inr]
     exact hspec
-  · have := hZeroTerm (.inr (.inr i)) (by simp [combinedFreeIndices])
+  · have := hEval93 (.inr (.inr i)) (by simp [combinedFreeIndices])
     rwa [combinedSystem, aeval_rename] at this
 
 end ArithmeticCore.V.Vojta.Field

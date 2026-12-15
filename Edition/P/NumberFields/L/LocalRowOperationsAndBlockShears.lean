@@ -107,13 +107,13 @@ private theorem local_rep_swap_rows (hPK : ModelPointGeometry) (hP : P ∈ S.W) 
 
 private theorem local_rep_row_add_of_tail_le (hPK : ModelPointGeometry) (hP : P ∈ S.W) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial)
     (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) (c : A.CoordPolynomial) {α γ : σ} (hαγ : α ≠ γ)
-    (hComp2 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
+    (hCongrLe2 : ∀ l, level2 (fun j => a (α, j)) l ≤ level2 (fun j => a (γ, j)) l)
     (h : S.IsFrameApproximationAtPrime P Z w a y e p) :
     S.IsFrameApproximationAtPrime P Z (addRowsWithCoefficients (fun _ : Unit => α) (fun _ => γ) (fun _ => c) w) a y e p := by
   obtain ⟨hw, h⟩ := h
   refine ⟨local_frame_row_add P w c hαγ hw, fun E hE => ?_⟩
   rw [((hPK S P w E hP hw hE.1).shearMatrix _ _ (fun _ => c) ⟨fun _ _ _ => rfl, fun _ _ => hαγ⟩).2 a
-    fun _ => Or.inr hComp2]
+    fun _ => Or.inr hCongrLe2]
   exact h E hE
 
 theorem local_row_operations_of_inputs : swapAtStep := by
@@ -129,7 +129,7 @@ theorem local_row_operations_of_inputs : swapAtStep := by
   have hWitness : IsUnit (P.2 (v : A.CoordPolynomial)) := by
     rw [map_intCast]
     exact isUnit_of_mul_isUnit_right hNvUnit
-  have hComp2 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
+  have hCongrLe2 : ∀ l, level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (α, j)) l ≤
       level2 (fun j => orderIndicator (n := n) (o ∘ Equiv.swap α γ) (γ, j)) l := by
     intro l
     have h3 := (hPrime S (o ∘ Equiv.swap α γ) fun β => ho _).2.2.1
@@ -146,7 +146,7 @@ theorem local_row_operations_of_inputs : swapAtStep := by
       by_cases hβ : β = α
       · simpa [hβ] using hN
       · simp [hβ]).2 h2
-  have h4 := local_rep_row_add_of_tail_le S P hPK hP Z _ _ y e p 1 hαγ hComp2 h3
+  have h4 := local_rep_row_add_of_tail_le S P hPK hP Z _ _ y e p 1 hαγ hCongrLe2 h3
   have h5 := (local_rep_scale_rows_iff S P hP Z _ (Function.update 1 γ (v : A.CoordPolynomial))
     (orderIndicator (o ∘ Equiv.swap α γ)) y e p fun β => by
       by_cases hβ : β = γ
@@ -344,22 +344,22 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
         L.S.κ * (a + L.x) ≤ L.transferCost / 2 := by
   have un := CutParameterBounds.parameter_estimates2 h
   obtain ⟨h0, -, hT, -⟩ := un.height
-  obtain ⟨-, -, ex, x1, hXJ⟩ := un.range
-  obtain ⟨⟨u, -, -⟩, ⟨lam, -, k₂⟩, ⟨low, -⟩, sizeLogCost, ⟨-, -, l₃, -⟩, -, ⟨sz, -, H1, -⟩,
+  obtain ⟨-, -, ex, x1, hRangeLast⟩ := un.range
+  obtain ⟨⟨u, -, -⟩, ⟨lam, -, k₂⟩, ⟨low, -⟩, hFourthPiece, ⟨-, -, l₃, -⟩, -, ⟨sz, -, H1, -⟩,
       ⟨-, dl, Db, -⟩, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
-  have hNeg : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have w : ∀ {i j : ℕ} {t : ℝ}, 0 ≤ t → i < j → 100 * ((L.U : ℝ) ^ i * t) ≤ (L.U : ℝ) ^ j * t :=
       fun t0 hij =>
     (mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right
         ((mul_le_mul_of_nonneg_right U (by positivity)).trans
-      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hNeg hij))) t0)
-  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hNeg
-  have hOneLeJ : 1 ≤ L.J := x1.trans hXJ
+      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hOneLeU hij))) t0)
+  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hOneLeU
+  have hOneLeJ : 1 ≤ L.J := x1.trans hRangeLast
   have hOneLeLam : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
   have hUPowMulRhoLe : L.U ^ 13 * L.ρ ≤ L.S.depth5 :=
     (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by norm_num))).trans low
-  refine ⟨hUPowMulRhoLe, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hNeg (by norm_num))
+  refine ⟨hUPowMulRhoLe, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hOneLeU (by norm_num))
       (h0.trans hT)) Db, ?_, ?_,
     (L.U : ℝ) ^ 13 * L.x, ?_, ?_, ?_⟩
   · linarith [w (zero_le_one.trans hOneLeJ) (show 0 < 15 by norm_num),
@@ -367,7 +367,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
   · have hPowThirteenRhoLe : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hUPowMulRhoLe
     have hOneLeUPowMulLam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=      one_le_mul_of_one_le_of_one_le (one 9) hOneLeLam
     have hOneLeRho : (1 : ℝ) ≤ L.ρ := hOneLeUPowMulLam.trans (Nat.le_ceil _)
-    have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
+    have hRhoLeScaled : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
         (Nat.ceil_lt_add_one (by linarith)).le.trans         (by linarith)
     have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
     have c0 := L.S.additionLawsExistIff.nonneg
@@ -387,7 +387,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
     have t₃ := w (show 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 by positivity) (show 26 < 60 by norm_num)
     have hJLeH : L.J ≤ L.h := by
       rw [LiftParameters.h, le_div_iff₀ (by positivity), mul_comm]
-      exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hNeg (show 3 ≤ 30 by norm_num)).trans
+      exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hOneLeU (show 3 ≤ 30 by norm_num)).trans
           lam).trans
         (le_self_pow₀ hOneLeLam two_ne_zero)) (by linarith)
     have err : evaluationError L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13) ≤ L.h / 4 := by
@@ -402,7 +402,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
     have t₄ : ((L.U : ℝ) ^ 13 * L.ρ) ^ 2 * degreeLogConstant A.F ≤ (L.U : ℝ) ^ 13 * L.h / 2 := by
       refine ((mul_le_mul_of_nonneg_left (dl.trans b₂) (sq_nonneg _)).trans
           (mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hRhoMulLe2 (by positivity)) 2)
+        (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hRhoLeScaled (by positivity)) 2)
             (by positivity))).trans_eq ?_
       rw [LiftParameters.h]
       field_simp
@@ -442,7 +442,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone C
 theorem local_proximity_estimate : baseInputStatement := by
   intro A q ι _ y y' h u g c m G r δ a b law hr hu hLawAux close hCloseAux
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have hrZeroCond : 0 ≤ r := hr ▸ normOf_nonneg _
+  have hRNonneg : 0 ≤ r := hr ▸ normOf_nonneg _
   have smul : ∀ (t : ℝ≥0) (x : A.M.F) n, (A.bracket2 q).b (t • x) n = t * (A.bracket2 q).b x n :=
       fun t x n => by
     rw [← (A.bracket2 q).busemann_smul_shift t 0, Filtration2.translate_zero]
@@ -468,7 +468,7 @@ theorem local_proximity_estimate : baseInputStatement := by
     rw [Filtration2.truncation_smul, inner_smul_right2, inner_self, norm, NNReal.coe_natCast] at own
     rw [norm] at hAbsBounds
     have low : m * (r ^ 2 - δ * r) ≤ (A.bracket2 q).b (g i • y) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) := by
-      linarith [mul_le_mul_of_nonneg_left (hLawAux i) hrZeroCond]
+      linarith [mul_le_mul_of_nonneg_left (hLawAux i) hRNonneg]
     have := (abs_le.1 (hDistBound _ _ _ (hu i))).1
     rw [smul] at this
     linarith [mul_le_mul_of_nonneg_left low (c i).coe_nonneg]

@@ -12,14 +12,14 @@ namespace ArithmeticResults
 
 open StatementData
 
-private theorem gcd_mul_radical_reduced_triple_le (hMemRadical : NaturalRadicalProperties) {a b c : ℤ} (habc : a + b + c = 0)
+private theorem gcd_mul_radical_reduced_triple_le (hRad2 : NaturalRadicalProperties) {a b c : ℤ} (habc : a + b + c = 0)
     (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) :
     Int.gcd a b * integerRadical (a / Int.gcd a b * (b / Int.gcd a b) * (c / Int.gcd a b)) ≤
       abcRadical (a.natAbs * b.natAbs) * c.natAbs := by
-  obtain ⟨hmul, -, hle, hdvd⟩ := hMemRadical
+  obtain ⟨hmul, -, hle, hdvd⟩ := hRad2
   have hga : (Int.gcd a b : ℤ) ∣ a := Int.gcd_dvd_left a b
   have hgb : (Int.gcd a b : ℤ) ∣ b := Int.gcd_dvd_right a b
-  have hSign5 : (Int.gcd a b : ℤ) ∣ c := by
+  have hGcdDvd : (Int.gcd a b : ℤ) ∣ c := by
     rw [show c = -(a + b) by linarith]
     exact (dvd_add hga hgb).neg_right
   have habs : ∀ d : ℤ, (Int.gcd a b : ℤ) ∣ d →
@@ -28,9 +28,9 @@ private theorem gcd_mul_radical_reduced_triple_le (hMemRadical : NaturalRadicalP
     rw [Int.natAbs_mul, Int.natAbs_natCast]
   have hw : 0 < (c / Int.gcd a b).natAbs := by
     refine Int.natAbs_pos.mpr fun h => hc ?_
-    rw [← Int.mul_ediv_cancel' hSign5, h, mul_zero]
+    rw [← Int.mul_ediv_cancel' hGcdDvd, h, mul_zero]
   have hab : a.natAbs * b.natAbs ≠ 0 := by positivity
-  rw [integerRadical, Int.natAbs_mul, Int.natAbs_mul, habs c hSign5]
+  rw [integerRadical, Int.natAbs_mul, Int.natAbs_mul, habs c hGcdDvd]
   calc Int.gcd a b * abcRadical ((a / Int.gcd a b).natAbs * (b / Int.gcd a b).natAbs *
           (c / Int.gcd a b).natAbs)
       ≤ Int.gcd a b * (abcRadical (a.natAbs * b.natAbs) * (c / Int.gcd a b).natAbs) := by
@@ -40,10 +40,10 @@ private theorem gcd_mul_radical_reduced_triple_le (hMemRadical : NaturalRadicalP
         exact mul_dvd_mul (Dvd.intro_left _ rfl) (Dvd.intro_left _ rfl)
     _ = abcRadical (a.natAbs * b.natAbs) * (Int.gcd a b * (c / Int.gcd a b).natAbs) := by ring
 
-private theorem naturalRadical_mul_pow_le (hMemRadical : NaturalRadicalProperties) {A B x y : ℤ} {m n : ℕ} (hx : x ≠ 0)
+private theorem naturalRadical_mul_pow_le (hRad2 : NaturalRadicalProperties) {A B x y : ℤ} {m n : ℕ} (hx : x ≠ 0)
     (hy : y ≠ 0) (hm : 1 ≤ m) (hn : 1 ≤ n) :
     abcRadical ((A * x ^ m).natAbs * (B * y ^ n).natAbs) ≤ integerRadical (A * B) * x.natAbs * y.natAbs := by
-  obtain ⟨hmul, hPowBound8, hle, -⟩ := hMemRadical
+  obtain ⟨hmul, hRadProp, hle, -⟩ := hRad2
   have h : (A * x ^ m).natAbs * (B * y ^ n).natAbs =
       (A * B).natAbs * x.natAbs ^ m * y.natAbs ^ n := by
     simp only [Int.natAbs_mul, Int.natAbs_pow]
@@ -53,7 +53,7 @@ private theorem naturalRadical_mul_pow_le (hMemRadical : NaturalRadicalPropertie
       ≤ abcRadical ((A * B).natAbs) * abcRadical (x.natAbs ^ m) * abcRadical (y.natAbs ^ n) :=
         (hmul _ _).trans (Nat.mul_le_mul_right _ (hmul _ _))
     _ ≤ integerRadical (A * B) * x.natAbs * y.natAbs := by
-        rw [hPowBound8 _ _ hm, hPowBound8 _ _ hn]
+        rw [hRadProp _ _ hm, hRadProp _ _ hn]
         exact Nat.mul_le_mul (Nat.mul_le_mul_left _ (hle _ (Int.natAbs_pos.mpr hx)))
           (hle _ (Int.natAbs_pos.mpr hy))
 
@@ -70,16 +70,16 @@ private theorem natAbs_rpow_le_of_pow_le {x : ℤ} {m : ℕ} {ε M : ℝ} (hε :
   exact Real.rpow_le_rpow (by positivity) hx (by linarith)
 
 theorem weighted_power_gap_of_integer_abc : WeightedPowerGapOfIntegerAbc := by
-  intro hMemRadical ε K hε hcf A B x y m n hA hB hx hy hm hn hk
+  intro hRad2 ε K hε hcf A B x y m n hA hB hx hy hm hn hk
   have ha : A * x ^ m ≠ 0 := mul_ne_zero hA (pow_ne_zero _ hx)
   have hb : -(B * y ^ n) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero hB (pow_ne_zero _ hy))
   have hc : -(A * x ^ m - B * y ^ n) ≠ 0 := neg_ne_zero.mpr hk
   have hsum : A * x ^ m + -(B * y ^ n) + -(A * x ^ m - B * y ^ n) = 0 := by ring
   have hbound := hcf _ _ _ hsum ha hb hc
-  have hPartial := gcd_mul_radical_reduced_triple_le hMemRadical hsum ha hb hc
-  rw [Int.natAbs_neg, Int.natAbs_neg] at hPartial
-  replace hPartial := hPartial.trans (Nat.mul_le_mul_right _
-    (naturalRadical_mul_pow_le (A := A) (B := B) hMemRadical hx hy hm hn))
+  have hBound := gcd_mul_radical_reduced_triple_le hRad2 hsum ha hb hc
+  rw [Int.natAbs_neg, Int.natAbs_neg] at hBound
+  replace hBound := hBound.trans (Nat.mul_le_mul_right _
+    (naturalRadical_mul_pow_le (A := A) (B := B) hRad2 hx hy hm hn))
   set g := Int.gcd (A * x ^ m) (-(B * y ^ n))
   set ρ := integerRadical (A * x ^ m / g * (-(B * y ^ n) / g) * (-(A * x ^ m - B * y ^ n) / g))
   set M := max |(A : ℝ) * (x : ℝ) ^ m| |(B : ℝ) * (y : ℝ) ^ n|
@@ -101,17 +101,17 @@ theorem weighted_power_gap_of_integer_abc : WeightedPowerGapOfIntegerAbc := by
     refine le_trans ?_ hj
     rw [abs_mul, abs_pow, Nat.cast_natAbs, Int.cast_abs]
     exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast Int.one_le_abs hC)
-  have hxM := natAbs_rpow_le_of_pow_le hε hm (hMonomialBound3 x A m hA (le_max_left _ _))
-  have hyAux4 := natAbs_rpow_le_of_pow_le hε hn (hMonomialBound3 y B n hB (le_max_right _ _))
+  have hxBound := natAbs_rpow_le_of_pow_le hε hm (hMonomialBound3 x A m hA (le_max_left _ _))
+  have hyBound := natAbs_rpow_le_of_pow_le hε hn (hMonomialBound3 y B n hB (le_max_right _ _))
   set R : ℝ := (integerRadical (A * B) : ℝ) * |((A * x ^ m - B * y ^ n : ℤ) : ℝ)|
   have hR : 0 ≤ R := by positivity
-  have hRhoBound19 : (g : ℝ) * ρ ≤ R * ((x.natAbs : ℝ) * y.natAbs) := by
+  have hgRho : (g : ℝ) * ρ ≤ R * ((x.natAbs : ℝ) * y.natAbs) := by
     calc (g : ℝ) * ρ ≤ ((integerRadical (A * B) * x.natAbs * y.natAbs *
-          (A * x ^ m - B * y ^ n).natAbs : ℕ) : ℝ) := by exact_mod_cast hPartial
+          (A * x ^ m - B * y ^ n).natAbs : ℕ) : ℝ) := by exact_mod_cast hBound
       _ = _ := by
           push_cast [R, Nat.cast_natAbs, Int.cast_abs]
           ring
-  have hMainBound : M ≤ K * R ^ (1 + ε) * M ^ ((1 + ε) * ((1 : ℝ) / m + 1 / n)) := by
+  have hMBound : M ≤ K * R ^ (1 + ε) * M ^ ((1 + ε) * ((1 : ℝ) / m + 1 / n)) := by
     calc M ≤ K * g * (ρ : ℝ) ^ (1 + ε) := hM
       _ ≤ K * ((g : ℝ) * ρ) ^ (1 + ε) := by
           rw [Real.mul_rpow (by positivity) (by positivity), ← mul_assoc]
@@ -122,11 +122,11 @@ theorem weighted_power_gap_of_integer_abc : WeightedPowerGapOfIntegerAbc := by
           rw [Real.mul_rpow hR (by positivity), ← mul_assoc]
           gcongr
           rw [Real.mul_rpow (by positivity) (by positivity)]
-          exact mul_le_mul hxM hyAux4 (by positivity) (by positivity)
+          exact mul_le_mul hxBound hyBound (by positivity) (by positivity)
       _ = K * R ^ (1 + ε) * M ^ ((1 + ε) * ((1 : ℝ) / m + 1 / n)) := by
           rw [← Real.rpow_add hMPos]
           ring_nf
   rw [Real.rpow_sub hMPos, Real.rpow_one, div_le_iff₀ (Real.rpow_pos_of_pos hMPos _)]
-  exact hMainBound
+  exact hMBound
 
 end ArithmeticResults

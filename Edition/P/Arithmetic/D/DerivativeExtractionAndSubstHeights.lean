@@ -10,7 +10,7 @@ import P.Arithmetic.F.FrameSpecializationFromInverseProof
 import P.Arithmetic.P.PointModelFromMonicAssembly
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open MvPolynomial
 
 namespace LinearFormDerivativeRecovery
@@ -270,14 +270,14 @@ theorem linear_form_derivative_recovery : LinearFormDerivativeRecovery := by
         eval_aeval_linear_form_substitution] at h2
     linear_combination -h2
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta Height
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
@@ -345,12 +345,12 @@ private lemma abs_val_coeff_subst_term_le (v : AbsoluteValue F ℝ) (c : γ → 
 
 private lemma max_abs_val_coeff_subst_le (v : AbsoluteValue F ℝ) (c : γ → F) {g : ℕ}
     {q : MvPolynomial (γ ⊕ Fin s) ℤ}
-    (hq : Bounded2 g q) (hqPos2 : q ≠ 0) (α : Fin s →₀ ℕ) :
+    (hq : Bounded2 g q) (hQNeZero25 : q ≠ 0) (α : Fin s →₀ ℕ) :
     max (v ((subst c q).coeff α)) 1 ≤
       ((∑ m ∈ q.support, (q.coeff m).natAbs : ℕ) : ℝ) * ∏ k, max (v (c k ^ g)) 1 := by
   have hP : 1 ≤ ∏ k, max (v (c k ^ g)) 1 := Finset.one_le_prod₀ fun _ _ => le_max_right _ _
   obtain ⟨m₀, hm₀⟩ : q.support.Nonempty :=
-      Finset.nonempty_iff_ne_empty.mpr (support_eq_empty.not.mpr hqPos2)
+      Finset.nonempty_iff_ne_empty.mpr (support_eq_empty.not.mpr hQNeZero25)
   have hS : (1 : ℝ) ≤ ((∑ m ∈ q.support, (q.coeff m).natAbs : ℕ) : ℝ) := by
     have : 1 ≤ (q.coeff m₀).natAbs := Int.natAbs_pos.mpr (mem_support_iff.mp hm₀)
     exact_mod_cast this.trans (Finset.single_le_sum (f := fun m => (q.coeff m).natAbs)
@@ -421,18 +421,18 @@ private lemma mul_height_le_of_local_bounds3 (x : F) (y : γ → F) (A : ℕ)
       fun v ↦ hnon v.1 (AdmissibleAbsValues.isNonarchimedean _ v.prop)
 
 private lemma ht_coeff_subst_le2 (c : γ → F) {g : ℕ} {q : MvPolynomial (γ ⊕ Fin s) ℤ} (hq : Bounded2 g q)
-    (hqPos2 : q ≠ 0)
+    (hQNeZero25 : q ≠ 0)
     (α : Fin s →₀ ℕ) : ht ((subst c q).coeff α) ≤ (g + 1) * (1 + ∑ k, ht (c k)) := by
   set S : ℕ := ∑ m ∈ q.support, (q.coeff m).natAbs with hS4
   obtain ⟨m₀, hm₀⟩ : q.support.Nonempty :=
-      Finset.nonempty_iff_ne_empty.mpr (support_eq_empty.not.mpr hqPos2)
+      Finset.nonempty_iff_ne_empty.mpr (support_eq_empty.not.mpr hQNeZero25)
   have hS1 : (1 : ℝ) ≤ S := by
     have : 1 ≤ (q.coeff m₀).natAbs := Int.natAbs_pos.mpr (mem_support_iff.mp hm₀)
     exact_mod_cast this.trans (Finset.single_le_sum (f := fun m => (q.coeff m).natAbs)
         (fun _ _ => Nat.zero_le _) hm₀)
   have hS2 : (S : ℝ) ≤ 2 ^ g := by exact_mod_cast hq.2
   have hmul := mul_height_le_of_local_bounds3 ((subst c q).coeff α) (fun k => c k ^ g) S
-    (fun v => max_abs_val_coeff_subst_le v c hq hqPos2 α) (fun v hWitness => max_abs_val_coeff_subst_le_of_nonarch v hWitness c hq.1 α)
+    (fun v => max_abs_val_coeff_subst_le v c hq hQNeZero25 α) (fun v hWitness => max_abs_val_coeff_subst_le_of_nonarch v hWitness c hq.1 α)
   have hLogHeightLe : logHeight₁ ((subst c q).coeff α) ≤
       totalWeight F * Real.log S + g * ∑ k, logHeight₁ (c k) := by
     rw [logHeight₁_eq_log_mulHeight₁]
@@ -472,14 +472,14 @@ end AuxEval
 
 theorem specialized_relation : RelationStatement := by
   intro g s F γ _ _ _ c q t hq hH hWitness
-  have hqPos2 : q ≠ 0 := by
+  have hQNeZero25 : q ≠ 0 := by
     rintro rfl
     exact hH (by simp [subst])
   refine ⟨subst c q, hH, AuxEval.total_degree_subst_le c hq.1,
-    fun α => AuxEval.ht_coeff_subst_le2 c hq hqPos2 α, ?_⟩
+    fun α => AuxEval.ht_coeff_subst_le2 c hq hQNeZero25 α, ?_⟩
   rwa [← coe_aeval_eq_eval]
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
@@ -487,11 +487,11 @@ end
 
 section
 
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 theorem point_model_from_relative_height_bounds : ArithmeticCore.V.FourPointHypotheses.boundedSpecializationStep :=
   ArithmeticCore.V.FourPointHypotheses.point_model_from_monic_generator relation_lift specialized_relation relative_height_model
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end

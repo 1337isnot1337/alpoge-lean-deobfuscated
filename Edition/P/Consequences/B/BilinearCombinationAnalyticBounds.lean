@@ -58,7 +58,7 @@ theorem bilinear_bounds_of_shift : BilinearBoundsFromShift := by
     exact AnalyticAt.comp (g := G' (m 1)) (f := fun x => t + x)
       (hG' _ _ (abs_im_add_le_succ ht hs')) (by fun_prop)
   · intro t s ht hs
-    have htSpec := abs_im_add_le_succ ht hs
+    have hAux := abs_im_add_le_succ ht hs
     refine ⟨?_, ?_⟩
     · show ∑ m, c m * (G (m 0) (t + 1) * G' (m 1) (t + 1 + s)) =
         ∑ m, c m * (G (m 0) t * G' (m 1) (t + s))
@@ -67,7 +67,7 @@ theorem bilinear_bounds_of_shift : BilinearBoundsFromShift := by
             c (m + 1) * (G ((m + 1) 0) t * G' ((m + 1) 1) (t + s)) := by
         intro m
         rw [hc, add_one_row_eq_single, add_one_row_eq_single, h0 _ t (by linarith), show t + 1 + s = t + s + 1 by ring,
-          h1 _ _ htSpec]
+          h1 _ _ hAux]
       simp_rw [e]
       exact Equiv.sum_comp (Equiv.addRight 1) (fun m => c m * (G (m 0) t * G' (m 1) (t + s)))
     · have hK : 0 ≤ (p / ‖Λ.ω₁‖) ^ 2 * Real.exp (150 * l * Y ^ 2) := by positivity
@@ -81,7 +81,7 @@ theorem bilinear_bounds_of_shift : BilinearBoundsFromShift := by
             intro m _
             rw [norm_mul, norm_mul]
             exact mul_le_mul (hB m) (mul_le_mul ((hS.2.2 (m 0)).2 t (by linarith)).1
-              ((hS'.2.2 (m 1)).2 (t + s) htSpec).1 (norm_nonneg _) hK) (by positivity) hB0
+              ((hS'.2.2 (m 1)).2 (t + s) hAux).1 (norm_nonneg _) hK) (by positivity) hB0
         _ = p ^ 4 * B * ((p / ‖Λ.ω₁‖) ^ 2 * Real.exp (150 * l * Y ^ 2)) ^ 2 := by
             rw [Finset.sum_const, Finset.card_univ, card_matrix_zmod_two, nsmul_eq_mul]
             push_cast

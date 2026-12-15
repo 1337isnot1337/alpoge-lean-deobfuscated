@@ -52,9 +52,9 @@ theorem eq_sum_trace_dual_right {b b' : Fin (finrank ℚ F) → F}
   simpa [mul_comm] using eq_sum_trace_dual_left hb2 z
 
 theorem coe_squarefree_monomial_derivative_map {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fin a → 𝓞 F) (e : Fin a ↪ Fin r)
-    (hse : ∀ j, s (e j) = sc j) (J : Finset (Fin a)) :
+    (hRestrict23 : ∀ j, s (e j) = sc j) (J : Finset (Fin a)) :
     ((squarefreeMonomialDerivative s ∅ (J.map e) : 𝓞 F) : F) = ((squarefreeMonomialDerivative sc ∅ J : 𝓞 F) : F) := by
-  simp [squarefree_monomial_derivative_empty, Finset.prod_map, hse]
+  simp [squarefree_monomial_derivative_empty, Finset.prod_map, hRestrict23]
 
 theorem value_coe_eq_sum {r : ℕ} (s : Fin r → 𝓞 F) (c : Finset (Fin r) → ℤ) :
     ((value2 s c : 𝓞 F) : F) = ∑ J, (c J : F) * ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) := by
@@ -65,7 +65,7 @@ theorem linearMap_intCast_mul (Y : F →ₗ[ℚ] ℝ) (k : ℤ) (v : F) : Y ((k 
   simp
 
 theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fin a → 𝓞 F) (e : Fin a ↪ Fin r)
-    (hse : ∀ j, s (e j) = sc j) (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ) (G : ℝ) (hG : 0 < G)
+    (hRestrict23 : ∀ j, s (e j) = sc j) (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ) (G : ℝ) (hG : 0 < G)
     (hc : ∀ i J, |(c i J : ℝ)| ≤ 2 * G) (b' : Fin (finrank ℚ F) → F)
     (hb : ∀ i j, Algebra.trace ℚ F (b' i * ((value2 sc (c j) : 𝓞 F) : F)) = if i = j then 1 else 0)
     (hb' : ∀ i, house (b' i) * G ≤ 4) (Y : F →ₗ[ℚ] ℝ) (ξ : Finset (Fin r) → ℤ) (η : ℝ) (hη : 0 ≤ η)
@@ -83,7 +83,7 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
         ∑ J, (c i J : ℝ) * (Y ((squarefreeMonomialDerivative s ∅ (J.map e) : 𝓞 F) : F) - ξ (J.map e)) := by
       rw [value_coe_eq_sum, map_sum]
       simp only [n, Int.cast_sum, Int.cast_mul, mul_sub, Finset.sum_sub_distrib,
-          coe_squarefree_monomial_derivative_map s sc e hse]
+          coe_squarefree_monomial_derivative_map s sc e hRestrict23]
       congr 1
       exact Finset.sum_congr rfl fun J _ => linearMap_intCast_mul Y _ _
     rw [h1]
@@ -95,7 +95,7 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
           exact mul_le_mul (hc i J) (hξ _) (abs_nonneg _) (by linarith)
       _ = 2 ^ a * (2 * G) * η := by simp [Finset.card_univ]; ring
   have hx := eq_sum_trace_dual_left hb x
-  have hYEq2 : Y x = ∑ i, ((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * Y
+  have hTraceExpansion : Y x = ∑ i, ((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * Y
       ((value2 sc (c i) : 𝓞 F) : F) := by
     conv_lhs => rw [hx]
     rw [map_sum]
@@ -108,7 +108,7 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
     rw [smul_mul_assoc, map_smul, smul_eq_mul, Rat.cast_mul, Rat.cast_intCast, mul_comm]
   have hdiff : Y x - (Algebra.trace ℚ F ((∑ i, (n i : ℚ) • b' i) * x) : ℝ) =
       ∑ i, ((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * (Y ((value2 sc (c i) : 𝓞 F) : F) - n i) := by
-    rw [hYEq2, htx, ← Finset.sum_sub_distrib]
+    rw [hTraceExpansion, htx, ← Finset.sum_sub_distrib]
     simp [mul_sub]
   rw [hdiff]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -119,13 +119,13 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
     rw [abs_mul]
     have ht := (abs_trace_le_finrank_mul_house (b' i * x)).trans
       (mul_le_mul_of_nonneg_left (house_mul_le _ _) (Nat.cast_nonneg _))
-    have hbIntegrable : house (b' i) ≤ 4 / G := by rw [le_div_iff₀ hG]; exact hb' i
+    have hHouseLe15 : house (b' i) ≤ 4 / G := by rw [le_div_iff₀ hG]; exact hb' i
     have hhx := house_nonneg x
     have hHouseNonneg := house_nonneg (b' i)
     calc |((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ)| * |Y ((value2 sc (c i) : 𝓞 F) : F) - n i|
         ≤ (finrank ℚ F * (4 / G * house x)) * (2 ^ a * (2 * G) * η) :=
           mul_le_mul (ht.trans (mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_right hbIntegrable hhx) (Nat.cast_nonneg _))) (hApproxN i) (abs_nonneg _)
+            (mul_le_mul_of_nonneg_right hHouseLe15 hhx) (Nat.cast_nonneg _))) (hApproxN i) (abs_nonneg _)
             (by positivity)
       _ = η * (finrank ℚ F * 2 ^ a * 8) * house x := by field_simp; ring
   calc ∑ i, |((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * (Y ((value2 sc (c i) : 𝓞 F) : F) - n i)|
@@ -229,7 +229,7 @@ theorem house_rat_smul_le (q : ℚ) (x : F) : house (q • x) ≤ |(q : ℝ)| * 
   exact (house_mul_le _ _).trans (by rw [house_ratCast])
 
 theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fin a → 𝓞 F) (e : Fin a ↪ Fin r)
-    (hse : ∀ j, s (e j) = sc j) (k : Fin r) (hk : ∀ j, e j ≠ k)
+    (hRestrict23 : ∀ j, s (e j) = sc j) (k : Fin r) (hk : ∀ j, e j ≠ k)
     (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ) (G : ℝ) (hG : 0 < G)
     (hc : ∀ i J, |(c i J : ℝ)| ≤ 2 * G) (b' : Fin (finrank ℚ F) → F)
     (hb : ∀ i j, Algebra.trace ℚ F (b' i * ((value2 sc (c j) : 𝓞 F) : F)) = if i = j then 1 else 0)
@@ -248,7 +248,7 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
     intro J
     have hNotMemMap : k ∉ J.map e := by
       simp only [Finset.mem_map]; rintro ⟨j, _, hj⟩; exact hk j hj
-    simp [squarefree_monomial_derivative_empty, Finset.prod_insert hNotMemMap, Finset.prod_map, hse]
+    simp [squarefree_monomial_derivative_empty, Finset.prod_insert hNotMemMap, Finset.prod_map, hRestrict23]
   have hApproxM : ∀ i, |Y ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F)) - m i| ≤ 2 ^ a * (2 * G) * η := by
     intro i
     have h1 : Y ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F)) - m i = ∑ J, (c i J : ℝ) *
@@ -300,9 +300,9 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
     rw [show (((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) - m i : ℚ) : ℝ)) =
       ((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) : ℚ) : ℝ) - m i by
         push_cast; rfl]
-    have hbIntegrable : house (b' i) ≤ 4 / G := by rw [le_div_iff₀ hG]; exact hb' i
+    have hHouseLe15 : house (b' i) ≤ 4 / G := by rw [le_div_iff₀ hG]; exact hb' i
     calc _ ≤ (2 * G * η * (2 ^ a + C * house ((s k : 𝓞 F) : F))) * (4 / G) :=
-          mul_le_mul (hT i) hbIntegrable (house_nonneg _) (by positivity)
+          mul_le_mul (hT i) hHouseLe15 (house_nonneg _) (by positivity)
       _ = η * (8 * (2 ^ a + C * house ((s k : 𝓞 F) : F))) := by field_simp; ring
   calc ∑ i, house ((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) - m i) • b' i)
       ≤ ∑ _i : Fin (finrank ℚ F), η * (8 * (2 ^ a + C * house ((s k : 𝓞 F) : F))) :=

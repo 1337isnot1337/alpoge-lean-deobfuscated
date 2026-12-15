@@ -1,0 +1,64 @@
+/- Reading edition
+States that the standard filtration span, norm mean degree axioms and other imported
+packages together yield the pairing polynomial property, the log derivative property,
+shift absorption and quadratic delta growth.
+-/
+
+import P.Arithmetic.T.TraceProgramAssembly
+import P.Arithmetic.F.FiniteRankTraceModel
+import P.Arithmetic.F.FiniteRankTraceAlgebra
+import P.Arithmetic.L.LaurentCoordinateSystemProperties
+import P.Arithmetic.C.ChartUnitInputAndIndexSplitting
+import P.Arithmetic.V.VirasoroCommutatorTraceFormula
+import P.Arithmetic.S.SplittingBoundFromSimpleRoot
+import P.Arithmetic.I.InterpolationStepForExpansions
+import P.Arithmetic.V.VerticalExpansionReductionStep
+import P.Arithmetic.D.DerivationOfFiniteProducts
+import P.Arithmetic.L.LaurentExpansionAxiomsProof
+import P.Arithmetic.D.DerivationLiftProof
+import P.Arithmetic.D.DerivationPoleBoundsProof
+import P.Arithmetic.S.SymbolOfNodeDerivations
+import P.Arithmetic.C.CommutatorSplitOfNodeDerivations
+import P.Arithmetic.L.LocalDualBasesAndProjections
+import P.Arithmetic.T.TwistedCoefficientsAndAtlasCommonality
+import P.Arithmetic.F.FrameHeightBoundsStep
+import P.Arithmetic.T.TwistedDerivationsUnderBasisChange
+import P.Arithmetic.G.GeneralResidueFormulaForPairing
+import P.Arithmetic.R.ResiduePairingOfLiftedDerivations
+import P.Arithmetic.R.ResidueRealizesKodairaSpencerPairing
+import P.Arithmetic.C.ConjugationTransportOfLocalExpansions
+import P.Arithmetic.I.InversePoleParameter
+import P.Arithmetic.P.ProductLaurentFrameRealization
+import P.Arithmetic.A.AdditionLawSectionBound
+import P.Arithmetic.R.RationalLiftAssembly
+import P.Arithmetic.M.MeanResidueConstruction
+import P.Arithmetic.B.BranchPointEstimate
+import P.Arithmetic.R.ReductionDifferentialStep
+import P.Arithmetic.D.DerivationPoleBoundAssembly
+import P.Arithmetic.W.WeightedNormBounds
+import P.Arithmetic.L.LogDifferentialResidueAndDegreeBound
+import P.Arithmetic.I.IntegralDerivationLiftExists
+import P.Arithmetic.T.TracePolynomialBounds
+import P.Arithmetic.T.TransportEntropyHypersurfaceStep
+import P.Arithmetic.L.LocalConcentrationFinalAssembly
+import P.Arithmetic.L.LocalConcentrationStageCombination
+import P.Arithmetic.M.MainTheoremAssemblyPart2
+import P.Arithmetic.T.TrivialityFromBaseData
+import P.Arithmetic.L.LaurentCoefficientsAndDerivationDescent
+import P.Arithmetic.S.SectionAbsorptionReduction
+import P.Arithmetic.S.SlopeApproxUniqueness
+import P.Arithmetic.S.SlopeDerivationExistence
+import P.Arithmetic.B.BasisChangeReductionTheorem
+import P.Arithmetic.D.DeltaQuadraticGrowthDerivation
+
+namespace ArithmeticCore.ValuedFunctionFields.Conjugation
+
+theorem done : FunctionFieldInputs → NormMeanDegreeAxioms → ModelProperties → Approximation3 → SplitSectionDimension → MainResults → ImportedModelsCofinite → SplitModelsExist →
+    DerivationLiftProperty ∧ DerivationValuationProperty ∧ DerivationNormBound ∧ DeltaQuadraticGrowth :=
+  local_concentration_results_of_inputs finiteRankTrace_axioms_hold finite_rank_trace_consequence laurent_coordinate_axioms chart_unit_input tau_commutator_formula_of_inputs splitting_bound_of_simple_root interpolation_step local_formula_of_tau_identities derivation_finite_product_rule laurent_expansion_axioms_hold derivation_lift_axioms
+    derivation_pole_bounds node_derivation_symbol uniformizer_change_reduction local_dual_basis_assembly common_local_data_of_atlas good_approx_comparison_of_pole_data tau_change_of_basis residue_formula_general residue_pairing_well_defined residue_realizes_pairing
+    local_data_conj_invariant pole_parameter_construction product_frame_realization addition_law_section_bound rational_lift_assembly mean_residue_existence branch_point_estimate derivation_reduction_compatibility derivation_bound_assembly main_bounds_of_weighted
+    degree_bound_assembly integral_lift_exists trace_polynomial_bounds transport_entropy_hypersurface_bound local_concentration_of_inputs stage_bound_of_combined_inputs main_theorem_assembly triviality_from_base log_deriv_mod_holds section_absorption_reduction
+    slope_approx_unique_growth slope_derivation_exists reduction_of_standard_charts delta_quadratic_growth_of_axioms
+
+end ArithmeticCore.ValuedFunctionFields.Conjugation

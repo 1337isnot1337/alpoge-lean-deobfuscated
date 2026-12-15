@@ -50,13 +50,13 @@ theorem exists_finite_integrality_test [Algebra R Ω] [IsScalarTower R K Ω] [Al
     ∃ F : Set Φ, F.Finite ∧ ∀ c, (∀ O : ValuationSubring Ω, ∀ φ ∈ F, (∀ r, algebraMap R Ω r ∈ O) → T φ ⊆ O → c ∈ O) → IsIntegral R c := by
   have : Algebra.IsAlgebraic R Ω := (IsFractionRing.comap_isAlgebraic_iff (K := K)).2 inferInstance
   obtain ⟨g, hGNe13, hg⟩ := Algebra.IsAlgebraic.exists_integral_multiples R hTFinite.toFinset
-  have hbStep : ∀ O : ValuationSubring K, IsDiscreteLocalizationOf R O → ∀ V : ValuationSubring Ω, algebraMap K Ω '' O ⊆ V → ∀ r, algebraMap R Ω r ∈ V := fun O l V s r => s ⟨_, l.sub2 r, (IsScalarTower.algebraMap_apply R K Ω r).symm⟩
+  have hValIntegral : ∀ O : ValuationSubring K, IsDiscreteLocalizationOf R O → ∀ V : ValuationSubring Ω, algebraMap K Ω '' O ⊆ V → ∀ r, algebraMap R Ω r ∈ V := fun O l V s r => s ⟨_, l.sub2 r, (IsScalarTower.algebraMap_apply R K Ω r).symm⟩
   have z : ∀ V : ValuationSubring Ω, (∀ r, algebraMap R Ω r ∈ V) → algebraMap K Ω (algebraMap R K g)⁻¹ ∈ V → T φ₀ ⊆ V := fun V a b t m => by
     have := mul_mem b (mem_hom_iff_intertwines V a (hg t (hTFinite.mem_toFinset.2 m)))
     rwa [Algebra.smul_def, IsScalarTower.algebraMap_apply R K Ω, ← mul_assoc, ← map_mul, inv_mul_cancel₀ ((map_ne_zero_iff _ (IsFractionRing.injective R K)).2 hGNe13), map_one, one_mul] at this
   choose! s hs using fun (O : ValuationSubring K) (l : IsDiscreteLocalizationOf R O) => hCompact8 (algebraMap K Ω '' O) fun V u => by
     have := l.1
-    refine Or.elim ?_ (fun a : ∀ a, algebraMap K Ω a ∈ V => ⟨φ₀, z V (hbStep O l V u) (a _)⟩) id
+    refine Or.elim ?_ (fun a : ∀ a, algebraMap K Ω a ∈ V => ⟨φ₀, z V (hValIntegral O l V u) (a _)⟩) id
     rcases O.eq_self_or_eq_top_of_le (B := V.comap (algebraMap K Ω)) (fun a m => u ⟨a, m, rfl⟩) with e | e
     · exact sec V (e ▸ l)
     · exact .inl fun a => e.ge (ValuationSubring.mem_top a)
@@ -65,9 +65,9 @@ theorem exists_finite_integrality_test [Algebra R Ω] [IsScalarTower R K Ω] [Al
   refine .of_aeval_monic_of_isIntegral_coeff ((minpoly.monic i).map (algebraMap K Ω)) (by simpa using (minpoly.natDegree_pos i).ne') (by simpa using isIntegral_zero) fun n => ?_
   obtain ⟨r, e⟩ := hIntersection2 _ fun O l => int O (fun V u => by
     by_cases q : O.valuation (algebraMap R K g) = 1
-    · exact h V φ₀ (.inl rfl) (hbStep O l V u) (z V (hbStep O l V u) (u ⟨_, (O.valuation_le_one_iff _).1 (by rw [map_inv₀, q, inv_one]), rfl⟩))
+    · exact h V φ₀ (.inl rfl) (hValIntegral O l V u) (z V (hValIntegral O l V u) (u ⟨_, (O.valuation_le_one_iff _).1 (by rw [map_inv₀, q, inv_one]), rfl⟩))
     · obtain ⟨φ, a, b⟩ := hs O l V u
-      exact h V φ (.inr (Set.mem_biUnion (show O ∈ {O | _ ∧ _} from ⟨l, q⟩) a)) (hbStep O l V u) b) n
+      exact h V φ (.inr (Set.mem_biUnion (show O ∈ {O | _ ∧ _} from ⟨l, q⟩) a)) (hValIntegral O l V u) b) n
   rw [Polynomial.coeff_map, ← e, ← IsScalarTower.algebraMap_apply]
   exact isIntegral_algebraMap
 theorem nonempty_algHom_of_fg {E : Type} [Field E] [IsAlgClosed E] [Algebra E Ω] (B : Subalgebra E Ω) (fg : B.FG) : Nonempty (B →ₐ[E] E) := by

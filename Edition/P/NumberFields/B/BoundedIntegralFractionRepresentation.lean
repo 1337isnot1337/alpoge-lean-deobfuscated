@@ -17,7 +17,7 @@ variable {F : Type} [Field F] [NumberField F]
 theorem two_le_ideal_approximation_constant : 2 ≤ idealApproximationConstant F := by
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have he : 1 ≤ Real.exp (logRootDiscriminant F) := Real.one_le_exp (log_root_discriminant_nonneg F)
-  have hDistLe5 : (1 : ℝ) ≤ (finrank ℚ F : ℝ) ^ 2 := one_le_pow₀ hd
+  have hOneLeSq4 : (1 : ℝ) ≤ (finrank ℚ F : ℝ) ^ 2 := one_le_pow₀ hd
   unfold idealApproximationConstant
   nlinarith
 
@@ -32,7 +32,7 @@ theorem three_mul_approx_const_le_exp : 3 * idealApproximationConstant F ≤ Rea
   have hl := Real.log_nonneg hd
   have hr := log_root_discriminant_nonneg F
   have hx : Real.exp (logRootDiscriminant F) ≤ Real.exp (2 * logRootDiscriminant F) := Real.exp_le_exp.2 (by linarith)
-  have hDistLe5 : (finrank ℚ F : ℝ) ^ 2 = Real.exp (2 * Real.log (finrank ℚ F)) := by
+  have hOneLeSq4 : (finrank ℚ F : ℝ) ^ 2 = Real.exp (2 * Real.log (finrank ℚ F)) := by
     rw [show (2 : ℝ) * Real.log (finrank ℚ F) = ((2 : ℕ) : ℝ) * Real.log (finrank ℚ F) by norm_num,
       Real.exp_nat_mul, Real.exp_log (by linarith)]
   calc 3 * idealApproximationConstant F = 6 * (finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F) := by
@@ -41,7 +41,7 @@ theorem three_mul_approx_const_le_exp : 3 * idealApproximationConstant F ≤ Rea
         gcongr
         exact six_le_exp_two
     _ = Real.exp (2 + 2 * Real.log (finrank ℚ F) + 2 * logRootDiscriminant F) := by
-        rw [Real.exp_add, Real.exp_add, hDistLe5]
+        rw [Real.exp_add, Real.exp_add, hOneLeSq4]
     _ ≤ Real.exp (2 * fieldConstant2 F) := Real.exp_le_exp.2 (by unfold fieldConstant2; nlinarith)
 
 theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, w t ≤ 2) :
@@ -53,11 +53,11 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
   classical
   have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hμ : 0 < idealApproximationConstant F := lt_of_lt_of_le two_pos two_le_ideal_approximation_constant
-  obtain ⟨a', c', hDenomMem, hDivEq2⟩ := IsFractionRing.div_surjective (A := 𝓞 F) t
-  have hc0 : c' ≠ 0 := nonZeroDivisors.ne_zero hDenomMem
-  have hUnitRelation : (a' : F) / (c' : F) = t := hDivEq2
-  have hcPrimeNeZero : (c' : F) ≠ 0 := by exact_mod_cast hc0
-  have hPowAux4 : (a' : F) = t * c' := by rw [← hUnitRelation]; field_simp
+  obtain ⟨a', c', hcMem, hDivEq⟩ := IsFractionRing.div_surjective (A := 𝓞 F) t
+  have hc0 : c' ≠ 0 := nonZeroDivisors.ne_zero hcMem
+  have hDivEq3 : (a' : F) / (c' : F) = t := hDivEq
+  have hcNe0 : (c' : F) ≠ 0 := by exact_mod_cast hc0
+  have haEq : (a' : F) = t * c' := by rw [← hDivEq3]; field_simp
   have hle : Ideal.span {c'} ≤ Ideal.span {a', c'} := Ideal.span_mono (by simp)
   obtain ⟨J, hSpanEq⟩ := (Ideal.dvd_iff_le).2 hle
   have hSpanNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
@@ -65,15 +65,15 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
     rintro rfl; rw [Ideal.mul_bot] at hSpanEq; exact hSpanNeBot hSpanEq
   have hPairNeBot : Ideal.span {a', c'} ≠ ⊥ := by
     intro h; rw [h, Ideal.bot_mul] at hSpanEq; exact hSpanNeBot hSpanEq
-  have hMulIntegral : ∀ y ∈ J, ∃ z : 𝓞 F, (z : F) = t * y := by
+  have hScaledIntegral : ∀ y ∈ J, ∃ z : 𝓞 F, (z : F) = t * y := by
     intro y hy
     have hmem : a' * y ∈ Ideal.span {c'} := by
       rw [hSpanEq]; exact Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hy
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
     refine ⟨z, ?_⟩
     have hz' : (z : F) * c' = a' * y := by exact_mod_cast hz
-    apply mul_right_cancel₀ hcPrimeNeZero
-    rw [hz', hPowAux4]; ring
+    apply mul_right_cancel₀ hcNe0
+    rw [hz', haEq]; ring
   have hNormJPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by
     have : Ideal.absNorm J ≠ 0 := fun h => hJNe (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
@@ -99,42 +99,42 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
           exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le one_le_two (ht w))
       _ = finrank ℚ F * Real.log 2 := by
           rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
-  have hOneLeF := ArithmeticCore.F.height_norm_formula F a' c' hc0
-  rw [hUnitRelation, hnorm] at hOneLeF
-  have hHeight : (finrank ℚ F : ℝ) * h = Real.log (Ideal.absNorm J : ℝ) + S := by linarith
-  set goodSet4 : InfinitePlace F → ℝ := fun w => Real.exp (h - Real.log (max 1 (w t))) with hwAux
+  have hNormFact := ArithmeticCore.F.height_norm_formula F a' c' hc0
+  rw [hDivEq3, hnorm] at hNormFact
+  have hNormHeight : (finrank ℚ F : ℝ) * h = Real.log (Ideal.absNorm J : ℝ) + S := by linarith
+  set radiusFn : InfinitePlace F → ℝ := fun w => Real.exp (h - Real.log (max 1 (w t))) with hwAux
   have hsum : ∑ w : InfinitePlace F, (w.mult : ℝ) * (h - Real.log (max 1 (w t))) = finrank ℚ F * h - S := by
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
     rw [← Nat.cast_sum, InfinitePlace.sum_mult_eq]
-  have hProdBound : ∏ w, goodSet4 w ^ w.mult = Real.exp (finrank ℚ F * h - S) := by
+  have hRadiusProd : ∏ w, radiusFn w ^ w.mult = Real.exp (finrank ℚ F * h - S) := by
     rw [← hsum, Real.exp_sum]
     refine Finset.prod_congr rfl fun w _ => ?_
     rw [Real.exp_nat_mul]
-  have hPlaceUpper : ∀ w, goodSet4 w ≤ Real.exp h := fun w =>
+  have hRadiusLe : ∀ w, radiusFn w ≤ Real.exp h := fun w =>
     Real.exp_le_exp.2 (by have := Real.log_nonneg (le_max_left 1 (w t)); linarith)
-  have hPlaceLower2 : ∀ w, Real.exp h ≤ 2 * goodSet4 w := by
+  have hPlaceLower2 : ∀ w, Real.exp h ≤ 2 * radiusFn w := by
     intro w
     have hm : 0 < max 1 (w t) := lt_of_lt_of_le one_pos (le_max_left _ _)
-    have e : goodSet4 w = Real.exp h / max 1 (w t) := by
+    have e : radiusFn w = Real.exp h / max 1 (w t) := by
       simp only [hwAux]; rw [Real.exp_sub, Real.exp_log hm]
     rw [e, mul_div_assoc', le_div_iff₀ hm]
     have := max_le one_le_two (ht w)
     have := Real.exp_pos h
     nlinarith
-  have hGen4 : (J : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 := by
+  have hJNe2 : (J : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 := by
     rw [Ne, FractionalIdeal.coeIdeal_eq_zero]; exact hJNe
-  obtain ⟨u, hu, hMeasurable⟩ := small_ideal_element_of_approximation F (J : FractionalIdeal (𝓞 F)⁰ F) goodSet4 hGen4 (fun w => Real.exp_pos _) (by
-    rw [FractionalIdeal.coeIdeal_absNorm, hProdBound, show (finrank ℚ F : ℝ) * h - S = Real.log (Ideal.absNorm J : ℝ) by
+  obtain ⟨u, hu, hUBound⟩ := small_ideal_element_of_approximation F (J : FractionalIdeal (𝓞 F)⁰ F) radiusFn hJNe2 (fun w => Real.exp_pos _) (by
+    rw [FractionalIdeal.coeIdeal_absNorm, hRadiusProd, show (finrank ℚ F : ℝ) * h - S = Real.log (Ideal.absNorm J : ℝ) by
       linarith, Real.exp_log hNormJPos]
     push_cast; exact le_rfl)
   obtain ⟨x, hxJ, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
-  obtain ⟨z, hz⟩ := hMulIntegral x hxJ
+  obtain ⟨z, hz⟩ := hScaledIntegral x hxJ
   have hxw : ∀ w : InfinitePlace F, idealApproximationConstant F * Real.exp h ≤ 2 * w (x : F) ∧
       w (x : F) ≤ 3 * idealApproximationConstant F * Real.exp h := by
     intro w
-    obtain ⟨h1, h2⟩ := hMeasurable w
+    obtain ⟨h1, h2⟩ := hUBound w
     have a1 := mul_le_mul_of_nonneg_left (hPlaceLower2 w) hμ.le
-    have a2 := mul_le_mul_of_nonneg_left (hPlaceUpper w) (by positivity : (0 : ℝ) ≤ 3 * idealApproximationConstant F)
+    have a2 := mul_le_mul_of_nonneg_left (hRadiusLe w) (by positivity : (0 : ℝ) ≤ 3 * idealApproximationConstant F)
     exact ⟨by nlinarith, by nlinarith⟩
   have hx0 : x ≠ 0 := by
     intro h0
@@ -145,14 +145,14 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
     nlinarith
   have hxF : (x : F) ≠ 0 := by exact_mod_cast hx0
   have hzx : (z : F) / (x : F) = t := by rw [hz, mul_div_assoc, div_self hxF, mul_one]
-  have hNormSq := ArithmeticCore.F.height_norm_formula F z x hx0
-  rw [hzx] at hNormSq
+  have hNormEq := ArithmeticCore.F.height_norm_formula F z x hx0
+  rw [hzx] at hNormEq
   have hI0 : Ideal.span {z, x} ≠ ⊥ := by
     intro h0; rw [Ideal.span_eq_bot] at h0; exact hx0 (h0 x (by simp))
   have hIdealNormPos3 : (0 : ℝ) < (Ideal.absNorm (Ideal.span {z, x}) : ℝ) := by
     have : Ideal.absNorm (Ideal.span {z, x}) ≠ 0 := fun h => hI0 (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
-  have hIdealNormLower : 0 ≤ Real.log (Ideal.absNorm (Ideal.span {z, x}) : ℝ) := by
+  have hLogNormNonneg : 0 ≤ Real.log (Ideal.absNorm (Ideal.span {z, x}) : ℝ) := by
     apply Real.log_nonneg
     have : Ideal.absNorm (Ideal.span {z, x}) ≠ 0 := fun h => hI0 (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.one_le_iff_ne_zero.2 this
@@ -163,30 +163,30 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
     push_cast; rfl
   refine ⟨x, z, hx0, hz, hxw, ?_, ?_⟩
   ·
-    have hLow4 : (finrank ℚ F : ℝ) * (h - Real.log 2) ≤ ArithmeticCore.F.logNorm2 x := by nlinarith
+    have hHeightLower : (finrank ℚ F : ℝ) * (h - Real.log 2) ≤ ArithmeticCore.F.logNorm2 x := by nlinarith
     unfold logNorm2 ArithmeticCore.integerLogHeight
     rw [le_div_iff₀ hFinrankPos]
     refine le_trans ?_ (Real.log_le_log hAbsNormPos5 (le_max_right _ _))
-    unfold ArithmeticCore.F.logNorm2 at hLow4
+    unfold ArithmeticCore.F.logNorm2 at hHeightLower
     linarith
   ·
-    have hInd2 : ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ (3 * idealApproximationConstant F) ^ finrank ℚ F * Real.exp (finrank ℚ F * h - S) := by
-      calc ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ ∏ w : InfinitePlace F, (3 * idealApproximationConstant F * goodSet4 w) ^ w.mult :=
+    have hProdLe : ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ (3 * idealApproximationConstant F) ^ finrank ℚ F * Real.exp (finrank ℚ F * h - S) := by
+      calc ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ ∏ w : InfinitePlace F, (3 * idealApproximationConstant F * radiusFn w) ^ w.mult :=
             Finset.prod_le_prod₀ (fun w _ => pow_nonneg (AbsoluteValue.nonneg _ _) _)
-              (fun w _ => pow_le_pow_left₀ (AbsoluteValue.nonneg _ _) (hMeasurable w).2 _)
+              (fun w _ => pow_le_pow_left₀ (AbsoluteValue.nonneg _ _) (hUBound w).2 _)
         _ = (3 * idealApproximationConstant F) ^ finrank ℚ F * Real.exp (finrank ℚ F * h - S) := by
-            rw [Finset.prod_congr rfl (fun w _ => mul_pow (3 * idealApproximationConstant F) (goodSet4 w) w.mult), Finset.prod_mul_distrib,
-              Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, hProdBound]
-    have hLogEq4 : Real.log (Ideal.absNorm (Ideal.span {z, x}) : ℝ) = ArithmeticCore.F.logNorm2 x + S - finrank ℚ F * h := by
+            rw [Finset.prod_congr rfl (fun w _ => mul_pow (3 * idealApproximationConstant F) (radiusFn w) w.mult), Finset.prod_mul_distrib,
+              Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, hRadiusProd]
+    have hLogNormEq : Real.log (Ideal.absNorm (Ideal.span {z, x}) : ℝ) = ArithmeticCore.F.logNorm2 x + S - finrank ℚ F * h := by
       linarith
     have e : (Ideal.absNorm (Ideal.span {z, x}) : ℝ) = |((Algebra.norm ℤ x : ℤ) : ℝ)| * Real.exp (S - finrank ℚ F * h) := by
-      rw [← Real.exp_log hIdealNormPos3, hLogEq4, ← Real.exp_log hAbsNormPos5]
+      rw [← Real.exp_log hIdealNormPos3, hLogNormEq, ← Real.exp_log hAbsNormPos5]
       unfold ArithmeticCore.F.logNorm2
       rw [← Real.exp_add]; ring_nf
     rw [e, hAbsNormProd]
     calc (∏ w : InfinitePlace F, w (x : F) ^ w.mult) * Real.exp (S - finrank ℚ F * h)
         ≤ (3 * idealApproximationConstant F) ^ finrank ℚ F * Real.exp (finrank ℚ F * h - S) * Real.exp (S - finrank ℚ F * h) :=
-          mul_le_mul_of_nonneg_right hInd2 (Real.exp_pos _).le
+          mul_le_mul_of_nonneg_right hProdLe (Real.exp_pos _).le
       _ = (3 * idealApproximationConstant F) ^ finrank ℚ F := by
           rw [mul_assoc, ← Real.exp_add]; ring_nf; simp
 

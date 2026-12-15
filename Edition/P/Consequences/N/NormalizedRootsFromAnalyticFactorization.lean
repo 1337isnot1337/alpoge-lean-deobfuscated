@@ -43,7 +43,7 @@ private lemma map_eval_specialize_first {K : Subfield ℂ} (Q : Polynomial (MvPo
 
 theorem normalized_factor_is_root {K : Subfield ℂ} (Q : Polynomial (MvPolynomial (Fin 2) K))
     (hQ : Q.Monic) {ιF : Type} [Fintype ιF] (F : ιF → ℍ → ℍ → ℂ)
-    (hProdBound : ∀ z₁ z₂ : ℍ, Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
+    (hProdEq47 : ∀ z₁ z₂ : ℍ, Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
       (MvPolynomial.map K.subtype)) = ∏ k, (X - C (F k z₁ z₂)))
     (τ₀ τ₁ : ℍ) (x₀ x₁ : K) (hx₀ : (x₀ : ℂ) = modularJ τ₀) (hx₁ : (x₁ : ℂ) = modularJ τ₁)
     (h0 : modularJ τ₁ ≠ 0) (h1728 : modularJ τ₁ ≠ 1728) (e : ℕ)
@@ -56,17 +56,17 @@ theorem normalized_factor_is_root {K : Subfield ℂ} (Q : Polynomial (MvPolynomi
   classical
   set S := specializeFirstVariable (RingHom.id K) Q x₀ with hS
   have hSMonic : S.Monic := hQ.map _
-  have hSSpec6 : S.natDegree = Q.natDegree := hQ.natDegree_map _
+  have hSDeg : S.natDegree = Q.natDegree := hQ.natDegree_map _
   have hcard : Fintype.card ιF = Q.natDegree := by
-    have h := congrArg natDegree (hProdBound τ₀ τ₀)
+    have h := congrArg natDegree (hProdEq47 τ₀ τ₀)
     rw [hQ.natDegree_map, natDegree_prod_of_monic _ _ (fun k _ => monic_X_sub_C _)] at h
     simpa using h.symm
   have hP : ∀ w : ℍ, (S.map (mapRingHom K.subtype)).map (evalRingHom (modularJ w)) =
       ∏ k, (X - C (F k τ₀ w)) := by
     intro w
     rw [hS, map_eval_specialize_first, hx₀]
-    exact hProdBound τ₀ w
-  have hCoeffBound : ∀ i ≤ Q.natDegree, ∀ z : ℂ,
+    exact hProdEq47 τ₀ w
+  have hEvalCoeff : ∀ i ≤ Q.natDegree, ∀ z : ℂ,
       ((S.coeff i).map K.subtype).eval (modularJ (ofComplex z)) =
         ∑ t ∈ (Finset.univ : Finset ιF).powersetCard (Q.natDegree - i),
           ∏ k ∈ t, -F k τ₀ (ofComplex z) := by
@@ -85,7 +85,7 @@ theorem normalized_factor_is_root {K : Subfield ℂ} (Q : Polynomial (MvPolynomi
     apply linear_pow_dvd_of_j_analytic_order K.subtype _ τ₁ x₁ hx₁ h0 h1728
     rw [show (fun z : ℂ => ((S.coeff i).map K.subtype).eval (modularJ (ofComplex z))) =
       fun z => ∑ t ∈ (Finset.univ : Finset ιF).powersetCard (Q.natDegree - i),
-          ∏ k ∈ t, -F k τ₀ (ofComplex z) from funext (hCoeffBound i hi)]
+          ∏ k ∈ t, -F k τ₀ (ofComplex z) from funext (hEvalCoeff i hi)]
     have hg : ∀ k, ∃ g : ℂ → ℂ, AnalyticAt ℂ g τ₁ ∧
         ∀ᶠ z in nhds (τ₁ : ℂ), F k τ₀ (ofComplex z) = (z - τ₁) ^ e • g z :=
       fun k => (natCast_le_analyticOrderAt (hF k).1).mp (hF k).2
@@ -105,16 +105,16 @@ theorem normalized_factor_is_root {K : Subfield ℂ} (Q : Polynomial (MvPolynomi
         (z - τ₁) ^ e * -g k z by rw [hz k, smul_eq_mul]; ring]
       rw [Finset.prod_mul_distrib, Finset.prod_const, ht.2, ← pow_mul, mul_comm e]
   refine ⟨hdvd, ?_⟩
-  intro k₀ H hHEstimate hHeightEq10 hmem
-  have hq : ∀ k, ∃ AbsoluteProjectiveHeight : ℂ → ℂ, AnalyticAt ℂ AbsoluteProjectiveHeight τ₁ ∧
-      (∀ᶠ z in nhds (τ₁ : ℂ), F k τ₀ (ofComplex z) = (modularJ (ofComplex z) - modularJ τ₁) ^ e * AbsoluteProjectiveHeight z) ∧
-      (analyticOrderAt (fun z => F k τ₀ (ofComplex z)) τ₁ = e → AbsoluteProjectiveHeight τ₁ ≠ 0) :=
+  intro k₀ H hAnalytic hOrder hmem
+  have hq : ∀ k, ∃ cofactor8 : ℂ → ℂ, AnalyticAt ℂ cofactor8 τ₁ ∧
+      (∀ᶠ z in nhds (τ₁ : ℂ), F k τ₀ (ofComplex z) = (modularJ (ofComplex z) - modularJ τ₁) ^ e * cofactor8 z) ∧
+      (analyticOrderAt (fun z => F k τ₀ (ofComplex z)) τ₁ = e → cofactor8 τ₁ ≠ 0) :=
     fun k => exists_analytic_factor_modular_j_pow (hF k).1 h0 h1728 e (hF k).2
-  choose AbsoluteProjectiveHeight hContinuous10 hEventually22 _ using hq
-  let H' : ιF → ℂ → ℂ := fun k => if k = k₀ then H else AbsoluteProjectiveHeight k
-  have hApprox11 := analytic_at_modular_j τ₁
+  choose cofactor8 hContinuous10 hEventually22 _ using hq
+  let H' : ιF → ℂ → ℂ := fun k => if k = k₀ then H else cofactor8 k
+  have hIsolated := analytic_at_modular_j τ₁
   have hJNe : ∀ᶠ z in nhdsWithin (τ₁ : ℂ) {(τ₁ : ℂ)}ᶜ, modularJ (ofComplex z) ≠ (x₁ : ℂ) := by
-    rcases hApprox11.eventually_eq_or_eventually_ne (analyticAt_const (v := (x₁ : ℂ))) with h | h
+    rcases hIsolated.eventually_eq_or_eventually_ne (analyticAt_const (v := (x₁ : ℂ))) with h | h
     · exfalso
       have htop : ((2 : ℕ) : ℕ∞) ≤ analyticOrderAt
           (fun z : ℂ => ((X - C x₁).map K.subtype).eval (modularJ (ofComplex z))) (τ₁ : ℂ) := by
@@ -126,31 +126,31 @@ theorem normalized_factor_is_root {K : Subfield ℂ} (Q : Polynomial (MvPolynomi
       have := natDegree_le_of_dvd hd (X_sub_C_ne_zero x₁)
       simp at this
     · exact h
-  have hRoot5 := is_root_of_continuous_normalization (Q := S.map (mapRingHom K.subtype))
+  have hOrderEq := is_root_of_continuous_normalization (Q := S.map (mapRingHom K.subtype))
     (hSMonic.map _) (x := (x₁ : ℂ)) (z₀ := (τ₁ : ℂ)) (e := e)
-    (J := fun z => modularJ (ofComplex z)) hApprox11.continuousAt
+    (J := fun z => modularJ (ofComplex z)) hIsolated.continuousAt
     (by simp only [ofComplex_apply, hx₁]) hJNe
     (F := fun k z => F k τ₀ (ofComplex z)) (H := H')
     (fun k => by
       by_cases hk : k = k₀
-      · simp only [H', hk, ite_true]; exact hHEstimate
+      · simp only [H', hk, ite_true]; exact hAnalytic
       · simp only [H', hk, ite_false]; exact (hContinuous10 k).continuousAt)
     (by
       refine Filter.eventually_all.mpr fun k => ?_
       by_cases hk : k = k₀
       · subst hk
-        filter_upwards [hHeightEq10] with z hz
+        filter_upwards [hOrder] with z hz
         simp only [H', ite_true, hz, hx₁]
       · filter_upwards [hEventually22 k] with z hz
         simp only [H', hk, ite_false, hz, hx₁])
     (Filter.Eventually.of_forall fun z => hP (ofComplex z))
     (by
       intro i
-      rw [(hSMonic).natDegree_map, hSSpec6, coeff_map, coe_mapRingHom]
+      rw [(hSMonic).natDegree_map, hSDeg, coeff_map, coe_mapRingHom]
       simpa using Polynomial.map_dvd K.subtype (hdvd i))
     k₀
-  simp only [H', ite_true] at hRoot5
+  simp only [H', ite_true] at hOrderEq
   rw [← isRoot_map_iff (f := K.subtype) Subtype.coe_injective, map_normalized_specialization]
-  exact hRoot5
+  exact hOrderEq
 
 end ArithmeticResults.DegreeTheory

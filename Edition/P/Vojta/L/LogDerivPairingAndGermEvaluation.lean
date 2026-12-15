@@ -175,15 +175,15 @@ theorem mem_and_val_int_cast (n : ℤ) : (n : 𝒢.K) ∈ 𝒢.z.A ∧ 𝒢.z.va
     Subtype.ext (by simp), map_intCast]
 
 theorem mem_and_val_rat_cast (q : ℚ) : (q : 𝒢.K) ∈ 𝒢.z.A ∧ 𝒢.z.val (q : 𝒢.K) = q := by
-  obtain ⟨hn, hNormV⟩ := mem_and_val_int_cast (𝒢 := 𝒢) q.num
-  obtain ⟨hd, hWeightEq⟩ := mem_and_val_int_cast (𝒢 := 𝒢) q.den
-  have hdNonneg : 𝒢.z.val ((q.den : ℤ) : 𝒢.K) ≠ 0 := by rw [hWeightEq]; exact_mod_cast q.den_ne_zero
-  have hi := inv_mem_of_val_ne_zero hd hdNonneg
+  obtain ⟨hn, hNumVal⟩ := mem_and_val_int_cast (𝒢 := 𝒢) q.num
+  obtain ⟨hd, hDenVal⟩ := mem_and_val_int_cast (𝒢 := 𝒢) q.den
+  have hDenValNe : 𝒢.z.val ((q.den : ℤ) : 𝒢.K) ≠ 0 := by rw [hDenVal]; exact_mod_cast q.den_ne_zero
+  have hi := inv_mem_of_val_ne_zero hd hDenValNe
   have hq : (q : 𝒢.K) = (q.num : 𝒢.K) * ((q.den : ℤ) : 𝒢.K)⁻¹ := by
     rw [Rat.cast_def, div_eq_mul_inv]; norm_cast
   rw [hq]
   refine ⟨mul_mem hn hi, ?_⟩
-  rw [mem_and_val_mul hn hi, val_inv_of_mem hd hi, hNormV, hWeightEq]
+  rw [mem_and_val_mul hn hi, val_inv_of_mem hd hi, hNumVal, hDenVal]
   push_cast
   rw [← div_eq_mul_inv, Rat.num_div_den]
 
@@ -207,15 +207,15 @@ theorem val_linear_combination {β : Type} [Fintype β] (e : β → ℚ) (v : β
 theorem val_det_of_mem {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n 𝒢.K)
     (h : ∀ i j, M i j ∈ 𝒢.z.A) :
     𝒢.z.val M.det = (M.map 𝒢.z.val).det := by
-  let MeasureStatement : Matrix n n 𝒢.z.A := Matrix.of fun i j => ⟨M i j, h i j⟩
-  have hM : M = 𝒢.z.A.subtype.mapMatrix MeasureStatement := by ext i j; rfl
-  have hDetAux4 : M.det = 𝒢.z.A.subtype MeasureStatement.det := by rw [hM, RingHom.map_det]
-  have hmem : 𝒢.z.A.subtype MeasureStatement.det ∈ 𝒢.z.A := MeasureStatement.det.2
-  rw [hDetAux4, val_eq_phi_of_mem8 hmem, show (⟨𝒢.z.A.subtype MeasureStatement.det, hmem⟩ : 𝒢.z.A) = MeasureStatement.det from rfl,
+  let intMatrix : Matrix n n 𝒢.z.A := Matrix.of fun i j => ⟨M i j, h i j⟩
+  have hM : M = 𝒢.z.A.subtype.mapMatrix intMatrix := by ext i j; rfl
+  have hDetEq : M.det = 𝒢.z.A.subtype intMatrix.det := by rw [hM, RingHom.map_det]
+  have hmem : 𝒢.z.A.subtype intMatrix.det ∈ 𝒢.z.A := intMatrix.det.2
+  rw [hDetEq, val_eq_phi_of_mem8 hmem, show (⟨𝒢.z.A.subtype intMatrix.det, hmem⟩ : 𝒢.z.A) = intMatrix.det from rfl,
     RingHom.map_det]
   congr 1
   ext i j
-  simp [MeasureStatement, val_eq_phi_of_mem8 (h i j)]
+  simp [intMatrix, val_eq_phi_of_mem8 (h i j)]
 
 end Values
 
@@ -355,9 +355,9 @@ theorem log_deriv_pairing_lie_sum_block {K κ : Type} [Field K] [CharZero K] [Fi
     (xCoeffs otherCoeffs : Fin r → ℚ) (y y' : Fin c → ℚ) :
     logDerivPairing f g ⁅∑ x, Sum.elim xCoeffs y x • b (.inl x), ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ =
       ∑ i, ∑ j, (y i : K) * ((y' j : K) * logDerivPairing f g ⁅b (.inl (.inr i)), b (.inl (.inr j))⁆) := by
-  have hAnti3 : ∀ i a, logDerivPairing f g ⁅b (.inl (.inr i)), b (.inl (.inl a))⁆ = 0 := fun i a => by
+  have hPairingZero : ∀ i a, logDerivPairing f g ⁅b (.inl (.inr i)), b (.inl (.inl a))⁆ = 0 := fun i a => by
     rw [← lie_skew, log_deriv_pairing_neg, hPairingBracketZero, neg_zero]
-  have hBounds2 : ∀ d : Derivation ℚ K K, logDerivPairing f g ⁅d, ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ =
+  have hPairingSum : ∀ d : Derivation ℚ K K, logDerivPairing f g ⁅d, ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ =
       ∑ x, ((Sum.elim otherCoeffs y' x : ℚ) : K) * logDerivPairing f g ⁅d, b (.inl x)⁆ := fun d => by
     rw [lie_sum, log_deriv_pairing_sum]
     exact Finset.sum_congr rfl fun x _ => by rw [lie_rat_smul_right, log_deriv_pairing_rat_smul]
@@ -365,12 +365,12 @@ theorem log_deriv_pairing_lie_sum_block {K κ : Type} [Field K] [CharZero K] [Fi
   have h1 : ∀ a, logDerivPairing f g
       ⁅Sum.elim xCoeffs y (.inl a) • b (.inl (.inl a)), ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ = 0 := by
     intro a
-    rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hBounds2, Finset.sum_eq_zero fun x _ => by rw [hPairingBracketZero, mul_zero],
+    rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hPairingSum, Finset.sum_eq_zero fun x _ => by rw [hPairingBracketZero, mul_zero],
       mul_zero]
   rw [Finset.sum_eq_zero fun a _ => h1 a, zero_add]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hBounds2, Fintype.sum_sum_type,
-    Finset.sum_eq_zero fun a _ => by rw [hAnti3, mul_zero], zero_add, Finset.mul_sum]
+  rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hPairingSum, Fintype.sum_sum_type,
+    Finset.sum_eq_zero fun a _ => by rw [hPairingZero, mul_zero], zero_add, Finset.mul_sum]
   rfl
 
 theorem matrix_bound_antitone4 {ι κ β : Type} [Fintype κ] [Fintype β] [DecidableEq β] {x : ι → ℚ}

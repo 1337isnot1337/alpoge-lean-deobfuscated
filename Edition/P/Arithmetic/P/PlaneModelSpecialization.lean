@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField ArithmeticCore.V ArithmeticResults.Curves2
 
 namespace ModelSpecializationExistence
@@ -207,47 +207,47 @@ variable {k K F : Type} [Field k] [Field K] [Algebra k K] [Field F] {G : k[X][X]
 
 theorem hEvalZero7 (hM : importedIsModel G t y) {A : Type} [CommRing A] {ι : A →+* k} (hι : Function.Injective ι)
     (φ : A →+* F) {G₁ : A[X][X]} (hG₁ : G₁.map (mapRingHom ι) = G) {t' y' : F}
-    (hGAux4 : G₁.eval₂ (eval₂RingHom φ t') y' = 0) (hℓ : G₁.leadingCoeff.eval₂ φ t' ≠ 0) (p : A[X][X])
+    (hRoot40 : G₁.eval₂ (eval₂RingHom φ t') y' = 0) (hℓ : G₁.leadingCoeff.eval₂ φ t' ≠ 0) (p : A[X][X])
     (hp : p.eval₂ ((aeval t : k[X] →ₐ[k] K).toRingHom.comp (mapRingHom ι)) y = 0) :
     p.eval₂ (eval₂RingHom φ t') y' = 0 := by
   have hinj : Function.Injective (mapRingHom ι) := map_injective ι hι
-  have hdeg : G₁.natDegree = G.natDegree := by rw [← hG₁, natDegree_map_eq_of_injective hinj]
-  have hGNonneg : G₁.eval₂ ((aeval t : k[X] →ₐ[k] K).toRingHom.comp (mapRingHom ι)) y = 0 := by
+  have hG1Deg : G₁.natDegree = G.natDegree := by rw [← hG₁, natDegree_map_eq_of_injective hinj]
+  have hEvalEqZero2 : G₁.eval₂ ((aeval t : k[X] →ₐ[k] K).toRingHom.comp (mapRingHom ι)) y = 0 := by
     rw [← eval₂_map, hG₁]
     exact hM.root
-  obtain ⟨e, q, hr⟩ := exists_pseudo_remainder G₁ (hdeg ▸ hM.natDegree_pos) p.natDegree p le_rfl
+  obtain ⟨e, q, hr⟩ := exists_pseudo_remainder G₁ (hG1Deg ▸ hM.natDegree_pos) p.natDegree p le_rfl
   set r := C G₁.leadingCoeff ^ e * p - q * G₁ with hrDef2
   have hr0 : r.map (mapRingHom ι) = 0 := by
     apply eq_zero_of_nat_degree_lt_model_of_eval_zero hM
-    · rw [natDegree_map_eq_of_injective hinj, ← hdeg]
+    · rw [natDegree_map_eq_of_injective hinj, ← hG1Deg]
       exact hr
-    · rw [eval₂_map, hrDef2, eval₂_sub, eval₂_mul, eval₂_mul, hp, hGNonneg, mul_zero, mul_zero, sub_zero]
+    · rw [eval₂_map, hrDef2, eval₂_sub, eval₂_mul, eval₂_mul, hp, hEvalEqZero2, mul_zero, mul_zero, sub_zero]
   rw [Polynomial.map_eq_zero_iff hinj, hrDef2, sub_eq_zero] at hr0
   have h := congrArg (eval₂ (eval₂RingHom φ t') y') hr0
-  rw [eval₂_mul, eval₂_mul, hGAux4, mul_zero, eval₂_pow, eval₂_C, coe_eval₂RingHom] at h
+  rw [eval₂_mul, eval₂_mul, hRoot40, mul_zero, eval₂_pow, eval₂_C, coe_eval₂RingHom] at h
   exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ hℓ)
 
 end Kernel
 
 section Loc
-variable {D K F : Type} [CommRing D] [Field K] [Field F] (evalBivariate6 : D →+* K) (evalAt : D →+* F) (b : D)
+variable {D K F : Type} [CommRing D] [Field K] [Field F] (toK2 : D →+* K) (toF2 : D →+* F) (b : D)
 
-def awayLift3 (hb : evalBivariate6 b ≠ 0) : Localization.Away b →+* K :=
-  IsLocalization.lift (M := Submonoid.powers b) (g := evalBivariate6) fun s => by
+def awayLift3 (hb : toK2 b ≠ 0) : Localization.Away b →+* K :=
+  IsLocalization.lift (M := Submonoid.powers b) (g := toK2) fun s => by
     obtain ⟨n, hn⟩ := s.2
     rw [← hn, map_pow]
     exact (pow_ne_zero n hb).isUnit
 
-variable {evalBivariate6 evalAt b}
+variable {toK2 toF2 b}
 
-theorem awayLift_algebraMap (hb : evalBivariate6 b ≠ 0) (p : D) : awayLift3 evalBivariate6 b hb (algebraMap D _ p) = evalBivariate6 p :=
+theorem awayLift_algebraMap (hb : toK2 b ≠ 0) (p : D) : awayLift3 toK2 b hb (algebraMap D _ p) = toK2 p :=
   IsLocalization.lift_eq _ _
 
-theorem awayLift_eq_zero_of_ker_le (hK : evalBivariate6 b ≠ 0) (hF : evalAt b ≠ 0) (hKernelEq : ∀ p, evalBivariate6 p = 0 → evalAt p = 0)
-    (x : Localization.Away b) (hx : awayLift3 evalBivariate6 b hK x = 0) : awayLift3 evalAt b hF x = 0 := by
+theorem awayLift_eq_zero_of_ker_le (hK : toK2 b ≠ 0) (hF : toF2 b ≠ 0) (hKernelEq : ∀ p, toK2 p = 0 → toF2 p = 0)
+    (x : Localization.Away b) (hx : awayLift3 toK2 b hK x = 0) : awayLift3 toF2 b hF x = 0 := by
   obtain ⟨⟨p, s⟩, hs⟩ := IsLocalization.surj (Submonoid.powers b) x
-  have h1 := congrArg (awayLift3 evalBivariate6 b hK) hs
-  have h2 := congrArg (awayLift3 evalAt b hF) hs
+  have h1 := congrArg (awayLift3 toK2 b hK) hs
+  have h2 := congrArg (awayLift3 toF2 b hF) hs
   rw [map_mul, awayLift_algebraMap, awayLift_algebraMap] at h1 h2
   rw [hx, zero_mul] at h1
   rw [hKernelEq p h1.symm] at h2
@@ -255,31 +255,31 @@ theorem awayLift_eq_zero_of_ker_le (hK : evalBivariate6 b ≠ 0) (hF : evalAt b 
   rw [← hn, map_pow] at h2
   exact (mul_eq_zero.mp h2).resolve_right (pow_ne_zero _ hF)
 
-def kernelSpecialization (hK : evalBivariate6 b ≠ 0) (hF : evalAt b ≠ 0) (hKernelEq : ∀ p, evalBivariate6 p = 0 → evalAt p = 0) : RationalPoint2 K F where
-  A := (awayLift3 evalBivariate6 b hK).range
-  φ := (Ideal.Quotient.lift _ (awayLift3 evalAt b hF) fun x hx => awayLift_eq_zero_of_ker_le hK hF hKernelEq x hx).comp
-    (RingHom.quotientKerEquivRange (awayLift3 evalBivariate6 b hK)).symm.toRingHom
+def kernelSpecialization (hK : toK2 b ≠ 0) (hF : toF2 b ≠ 0) (hKernelEq : ∀ p, toK2 p = 0 → toF2 p = 0) : RationalPoint2 K F where
+  A := (awayLift3 toK2 b hK).range
+  φ := (Ideal.Quotient.lift _ (awayLift3 toF2 b hF) fun x hx => awayLift_eq_zero_of_ker_le hK hF hKernelEq x hx).comp
+    (RingHom.quotientKerEquivRange (awayLift3 toK2 b hK)).symm.toRingHom
 
-variable (hK : evalBivariate6 b ≠ 0) (hF : evalAt b ≠ 0) (hKernelEq : ∀ p, evalBivariate6 p = 0 → evalAt p = 0)
+variable (hK : toK2 b ≠ 0) (hF : toF2 b ≠ 0) (hKernelEq : ∀ p, toK2 p = 0 → toF2 p = 0)
 
-theorem kernelSpecialization_val_eval (p : D) : (kernelSpecialization hK hF hKernelEq).val (evalBivariate6 p) = evalAt p := by
+theorem kernelSpecialization_val_eval (p : D) : (kernelSpecialization hK hF hKernelEq).val (toK2 p) = toF2 p := by
   have hx := awayLift_algebraMap hK p
-  have hmem : evalBivariate6 p ∈ (kernelSpecialization hK hF hKernelEq).A := ⟨_, hx⟩
-  have hsymm : (RingHom.quotientKerEquivRange (awayLift3 evalBivariate6 b hK)).symm ⟨evalBivariate6 p, hmem⟩ =
+  have hmem : toK2 p ∈ (kernelSpecialization hK hF hKernelEq).A := ⟨_, hx⟩
+  have hsymm : (RingHom.quotientKerEquivRange (awayLift3 toK2 b hK)).symm ⟨toK2 p, hmem⟩ =
       Ideal.Quotient.mk _ (algebraMap D _ p) := by
     rw [RingEquiv.symm_apply_eq]
     exact Subtype.ext hx.symm
   rw [RationalPoint2.val]
   split_ifs
-  change Ideal.Quotient.lift _ (awayLift3 evalAt b hF) (fun x hx => awayLift_eq_zero_of_ker_le hK hF hKernelEq x hx)
-    ((RingHom.quotientKerEquivRange (awayLift3 evalBivariate6 b hK)).symm ⟨evalBivariate6 p, hmem⟩) = evalAt p
+  change Ideal.Quotient.lift _ (awayLift3 toF2 b hF) (fun x hx => awayLift_eq_zero_of_ker_le hK hF hKernelEq x hx)
+    ((RingHom.quotientKerEquivRange (awayLift3 toK2 b hK)).symm ⟨toK2 p, hmem⟩) = toF2 p
   rw [hsymm, Ideal.Quotient.lift_mk]
   exact awayLift_algebraMap hF p
 
-theorem eval_mem_specialization_domain (p : D) : evalBivariate6 p ∈ (kernelSpecialization hK hF hKernelEq).A :=
+theorem eval_mem_specialization_domain (p : D) : toK2 p ∈ (kernelSpecialization hK hF hKernelEq).A :=
   ⟨algebraMap D _ p, IsLocalization.lift_eq _ _⟩
 
-theorem mem_domain_of_mul_eq {g : K} {p : D} (h : evalBivariate6 p = evalBivariate6 b * g) : g ∈ (kernelSpecialization hK hF hKernelEq).A :=
+theorem mem_domain_of_mul_eq {g : K} {p : D} (h : toK2 p = toK2 b * g) : g ∈ (kernelSpecialization hK hF hKernelEq).A :=
   ⟨IsLocalization.mk' _ p (⟨b, Submonoid.mem_powers b⟩ : Submonoid.powers b),
     (IsLocalization.lift_mk'_spec _ _ _ _).mpr h⟩
 
@@ -289,66 +289,66 @@ end ModelSpecializationExistence
 
 open ModelSpecializationExistence in
 theorem model_specialization_exists : ModelSpecializationExistence := by
-  intro k K _ _ _ _ G t y hM Γ BlockCoords
+  intro k K _ _ _ _ G t y hM Γ hGamma
   classical
   choose Q hQ P hP using exists_denominator_poly_expr hM
-  have hGNonneg : G ≠ 0 := by
+  have hEvalEqZero2 : G ≠ 0 := by
     rintro rfl
     exact absurd hM.natDegree_pos (by simp)
   set ℓ := G.leadingCoeff with hEllDef
-  have hℓ : ℓ ≠ 0 := leadingCoeff_ne_zero.mpr hGNonneg
+  have hℓ : ℓ ≠ 0 := leadingCoeff_ne_zero.mpr hEvalEqZero2
   set H := ℓ * ∏ g ∈ Γ, Q g with hHDef
   have hH : H ≠ 0 := mul_ne_zero hℓ (Finset.prod_ne_zero_iff.mpr fun g _ => hQ g)
-  set W := (∏ g ∈ Γ, Q g) * C H.leadingCoeff⁻¹ with hCast2
+  set W := (∏ g ∈ Γ, Q g) * C H.leadingCoeff⁻¹ with hWDef5
   set B := ℓ * W with hBDef
-  have hBLe : B.Monic := by
-    have : B = H * C H.leadingCoeff⁻¹ := by rw [hBDef, hCast2, hHDef]; ring
+  have hBMonic : B.Monic := by
+    have : B = H * C H.leadingCoeff⁻¹ := by rw [hBDef, hWDef5, hHDef]; ring
     rw [this]
     exact monic_mul_leadingCoeff_inv hH
   set N : K → k[X][X] := fun g => C (ℓ * (∏ h ∈ Γ.erase g, Q h) * C H.leadingCoeff⁻¹) * P g with hNSpec
   have hN : ∀ g ∈ Γ, (N g).eval₂ (aeval t : k[X] →ₐ[k] K).toRingHom y = aeval t B * g := by
     intro g hg
     have hB' : B = Q g * (ℓ * (∏ h ∈ Γ.erase g, Q h) * C H.leadingCoeff⁻¹) := by
-      rw [hBDef, hCast2, ← Finset.mul_prod_erase Γ Q hg]
+      rw [hBDef, hWDef5, ← Finset.mul_prod_erase Γ Q hg]
       ring
     rw [hNSpec, eval₂_mul, eval₂_C, ← hP g, hB']
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul]
     ring
-  set Γ₀ : Finset k := insert 0 (BlockCoords ∪ bivariateCoeffs3 G ∪ B.coeffs ∪ W.coeffs ∪ Γ.biUnion fun g => bivariateCoeffs3 (N g)) with hGammaZero3
-  refine ⟨Γ₀, B, fun c hc => by simp [hGammaZero3, hc], hBLe, fun i => ?_, ?_⟩
+  set Γ₀ : Finset k := insert 0 (hGamma ∪ bivariateCoeffs3 G ∪ B.coeffs ∪ W.coeffs ∪ Γ.biUnion fun g => bivariateCoeffs3 (N g)) with hGammaZeroDef
+  refine ⟨Γ₀, B, fun c hc => by simp [hGammaZeroDef, hc], hBMonic, fun i => ?_, ?_⟩
   · by_cases hi : B.coeff i = 0
-    · simp [hGammaZero3, hi]
-    · simp [hGammaZero3, coeff_mem_coeffs hi]
-  intro F _ z₀ hz₀ t' y' hGAux4 hBt
+    · simp [hGammaZeroDef, hi]
+    · simp [hGammaZeroDef, coeff_mem_coeffs hi]
+  intro F _ z₀ hz₀ t' y' hRoot40 hBt
   have hmem : ∀ c ∈ Γ₀, c ∈ z₀.A := hz₀.1
-  obtain ⟨G₁, hG₁⟩ := exists_bivariate_lift_subring z₀.A G (coeff_coeff_mem_of_bivariateCoeffs fun c hc => hmem c (by simp [hGammaZero3, hc]))
-  obtain ⟨W₁, hW₁⟩ := exists_preimage_exactWeight z₀.A W (coeff_mem_of_coeffs_subset2 fun c hc => hmem c (by simp [hGammaZero3, hc]))
+  obtain ⟨G₁, hG₁⟩ := exists_bivariate_lift_subring z₀.A G (coeff_coeff_mem_of_bivariateCoeffs fun c hc => hmem c (by simp [hGammaZeroDef, hc]))
+  obtain ⟨W₁, hW₁⟩ := exists_preimage_exactWeight z₀.A W (coeff_mem_of_coeffs_subset2 fun c hc => hmem c (by simp [hGammaZeroDef, hc]))
   have hN₁ : ∀ g ∈ Γ, ∃ N₁ : z₀.A[X][X], N₁.map (mapRingHom z₀.A.subtype) = N g := fun g hg =>
     exists_bivariate_lift_subring z₀.A _ (coeff_coeff_mem_of_bivariateCoeffs fun c hc => hmem c (by
-      simp only [hGammaZero3, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion]
+      simp only [hGammaZeroDef, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion]
       exact Or.inr (Or.inr ⟨g, hg, hc⟩)))
-  set evalBivariate6 : z₀.A[X][X] →+* K :=
+  set toK2 : z₀.A[X][X] →+* K :=
     eval₂RingHom ((aeval t : k[X] →ₐ[k] K).toRingHom.comp (mapRingHom z₀.A.subtype)) y with hEstimate23
-  set evalAt : z₀.A[X][X] →+* F := eval₂RingHom (eval₂RingHom z₀.φ t') y' with hEvalFormula3
-  have hEvalMap7 : ∀ p : z₀.A[X][X], evalBivariate6 p = (p.map (mapRingHom z₀.A.subtype)).eval₂ (aeval t).toRingHom y :=
+  set toF2 : z₀.A[X][X] →+* F := eval₂RingHom (eval₂RingHom z₀.φ t') y' with hEvalFormula3
+  have hEvalMap7 : ∀ p : z₀.A[X][X], toK2 p = (p.map (mapRingHom z₀.A.subtype)).eval₂ (aeval t).toRingHom y :=
     fun p => (eval₂_map _ _ _).symm
   set b₁ := G₁.leadingCoeff * W₁ with hb₁
-  have hBOne4 : b₁.map z₀.A.subtype = B := by
+  have hB1Map : b₁.map z₀.A.subtype = B := by
     rw [hb₁, Polynomial.map_mul, hW₁, hBDef, hEllDef, ← hG₁, leadingCoeff_map_of_injective
       (map_injective _ (Subring.subtype_injective _)), coe_mapRingHom]
-  have hK : evalBivariate6 (C b₁) ≠ 0 := by
-    rw [hEstimate23, coe_eval₂RingHom, eval₂_C, RingHom.comp_apply, coe_mapRingHom, hBOne4]
+  have hK : toK2 (C b₁) ≠ 0 := by
+    rw [hEstimate23, coe_eval₂RingHom, eval₂_C, RingHom.comp_apply, coe_mapRingHom, hB1Map]
     intro h
-    exact hBLe.ne_zero ((transcendental_iff.mp hM.transcendental) B h)
-  have hF : evalAt (C b₁) ≠ 0 := by
-    rw [hEvalFormula3, coe_eval₂RingHom, eval₂_C, coe_eval₂RingHom, ← eval_map, ← specialize_polynomial_map_subtype, hBOne4]
+    exact hBMonic.ne_zero ((transcendental_iff.mp hM.transcendental) B h)
+  have hF : toF2 (C b₁) ≠ 0 := by
+    rw [hEvalFormula3, coe_eval₂RingHom, eval₂_C, coe_eval₂RingHom, ← eval_map, ← specialize_polynomial_map_subtype, hB1Map]
     exact hBt
-  have hKernelEq : ∀ p, evalBivariate6 p = 0 → evalAt p = 0 := fun p hp =>
+  have hKernelEq : ∀ p, toK2 p = 0 → toF2 p = 0 := fun p hp =>
     hEvalZero7 hM (Subring.subtype_injective _) z₀.φ hG₁
-      (by rw [← eval_eval_map_eq_eval_two3, ← spec_map_subtype, hG₁]; exact hGAux4)
+      (by rw [← eval_eval_map_eq_eval_two3, ← spec_map_subtype, hG₁]; exact hRoot40)
       (fun h => hF (by rw [hEvalFormula3, coe_eval₂RingHom, eval₂_C, coe_eval₂RingHom, hb₁, eval₂_mul, h, zero_mul]))
       p hp
-  have hconst : ∀ c (hc : c ∈ z₀.A), evalBivariate6 (C (C ⟨c, hc⟩)) = algebraMap k K c ∧ evalAt (C (C ⟨c, hc⟩)) = z₀.val c := by
+  have hconst : ∀ c (hc : c ∈ z₀.A), toK2 (C (C ⟨c, hc⟩)) = algebraMap k K c ∧ toF2 (C (C ⟨c, hc⟩)) = z₀.val c := by
     intro c hc
     refine ⟨by simp [hEstimate23], ?_⟩
     rw [hEvalFormula3, coe_eval₂RingHom, eval₂_C, coe_eval₂RingHom, eval₂_C, ← val_coe]
@@ -358,13 +358,13 @@ theorem model_specialization_exists : ModelSpecializationExistence := by
   refine ⟨kernelSpecialization hK hF hKernelEq, ⟨fun g hg => ?_, fun q => ?_⟩, hOver, ?_, ?_⟩
   · obtain ⟨N₁, hNOneSpec⟩ := hN₁ g hg
     apply mem_domain_of_mul_eq hK hF hKernelEq (p := N₁)
-    rw [hEvalMap7, hNOneSpec, hN g hg, hEstimate23, coe_eval₂RingHom, eval₂_C, RingHom.comp_apply, coe_mapRingHom, hBOne4]
+    rw [hEvalMap7, hNOneSpec, hN g hg, hEstimate23, coe_eval₂RingHom, eval₂_C, RingHom.comp_apply, coe_mapRingHom, hB1Map]
     rfl
   · rw [← map_ratCast (algebraMap k K)]
     exact (hOver _ (hz₀.2 q)).1
   · have h := kernelSpecialization_val_eval hK hF hKernelEq (C X)
-    rwa [show evalBivariate6 (C X) = t by simp [hEstimate23], show evalAt (C X) = t' by simp [hEvalFormula3]] at h
+    rwa [show toK2 (C X) = t by simp [hEstimate23], show toF2 (C X) = t' by simp [hEvalFormula3]] at h
   · have h := kernelSpecialization_val_eval hK hF hKernelEq X
-    rwa [show evalBivariate6 X = y by simp [hEstimate23], show evalAt X = y' by simp [hEvalFormula3]] at h
+    rwa [show toK2 X = y by simp [hEstimate23], show toF2 X = y' by simp [hEvalFormula3]] at h
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -134,14 +134,14 @@ private lemma one_le_log_approximation_scale (F : Type) [Field F] [NumberField F
     1 ≤ logApproximationScale F := by
   have hl := log_root_discriminant_nonneg F
   have hn := one_le_finrank_real F
-  have h6 : (6 : ℝ) ≤ 3 * idealApproximationConstant F := by
+  have hSixLe5 : (6 : ℝ) ≤ 3 * idealApproximationConstant F := by
     unfold idealApproximationConstant
     nlinarith [Real.one_le_exp hl, mul_le_mul hn hn zero_le_one (by linarith)]
   have h1 : (1 : ℝ) < Real.log 6 := by
     rw [Real.lt_log_iff_exp_lt (by norm_num)]
     linarith [Real.exp_one_lt_d9]
   unfold logApproximationScale
-  linarith [Real.log_le_log (by norm_num) h6]
+  linarith [Real.log_le_log (by norm_num) hSixLe5]
 
 private lemma degree_and_constant_le_exp_scale (F : Type) [Field F] [NumberField F] :
     (finrank ℚ F : ℝ) ≤ Real.exp (logApproximationScale F) ∧
@@ -207,7 +207,7 @@ private lemma degree_scale_estimates {d D L : ℝ} (hd : 2 ≤ d) (hD : 1 ≤ D)
   have h3 : d * D ≤ d * L := mul_le_mul_of_nonneg_left hDL (by linarith)
   have h4 : 4 ≤ d ^ 2 := by nlinarith
   have h5 : d ≤ d ^ 2 := by nlinarith
-  have h6 : d ^ 2 ≤ d ^ 2 * L := le_mul_of_one_le_right (by positivity) (by linarith)
+  have hSixLe5 : d ^ 2 ≤ d ^ 2 * L := le_mul_of_one_le_right (by positivity) (by linarith)
   have h7 : d ^ 2 * D ≤ d ^ 2 * L := mul_le_mul_of_nonneg_left hDL (by positivity)
   have hLowerBound33 : d ≤ d * L := le_mul_of_one_le_right (by linarith) (by linarith)
   have hSqMul : d ^ 2 * L = d * (d * L) := by ring

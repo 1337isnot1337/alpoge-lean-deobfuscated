@@ -11,7 +11,7 @@ public import Mathlib.Algebra.Order.Chebyshev
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.LevelBounds
-open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace MomentInterpolation
 

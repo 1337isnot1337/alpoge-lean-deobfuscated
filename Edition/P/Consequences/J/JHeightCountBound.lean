@@ -33,26 +33,26 @@ private theorem jHeight_zero_B {A : ℤ} (hA : A ≠ 0) : jInvariantHeight A 0 =
   rfl
 
 theorem jheight_count_from_bounds : JHeightCountFromCoefficientBounds := by
-  intro C₁ C₂ hSizeAux5 hDensity hIndexJ n X Z hX hDataZ S hS
-  have hZPos3 : 0 < Z := by linarith
+  intro C₁ C₂ hSizeAux hDensity hTorus n X Z hX hDataZ S hS
+  have hZPos : 0 < Z := by linarith
   have hXZ : 0 ≤ X ^ (1 + 1 / ((n : ℝ) + 1)) * Z ^ (-(1 : ℝ) / 6) := by positivity
   simp only [jHeightCountConstant]
   push_cast
-  rcases le_or_gt Z 6912 with hSizeBound19 | hZProperty
+  rcases le_or_gt Z 6912 with hZLe | hZProperty
   · have hcard := hDensity n X hX S fun q hq => ⟨(hS q hq).1, (hS q hq).2.1, (hS q hq).2.2.1⟩
-    have hPowBound8 : X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) ≤ X ^ (1 + 1 / ((n : ℝ) + 1)) :=
+    have hRpowLe : X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) ≤ X ^ (1 + 1 / ((n : ℝ) + 1)) :=
       Real.rpow_le_rpow_of_exponent_le hX (by linarith)
-    have hRpowLower3 := one_fifth_le_rpow hZPos3 hSizeBound19
-    have hBase4 : 1 ≤ 5 * Z ^ (-(1 : ℝ) / 6) := by linarith
+    have hRpowLower3 := one_fifth_le_rpow hZPos hZLe
+    have hOneLe : 1 ≤ 5 * Z ^ (-(1 : ℝ) / 6) := by linarith
     calc (S.card : ℝ) ≤ C₂ n * X ^ ((5 : ℝ) / 6 + 1 / ((n : ℝ) + 1)) := hcard
       _ ≤ C₂ n * (X ^ (1 + 1 / ((n : ℝ) + 1)) * (5 * Z ^ (-(1 : ℝ) / 6))) := by
           gcongr
-          exact hPowBound8.trans (le_mul_of_one_le_right (by positivity) hBase4)
+          exact hRpowLe.trans (le_mul_of_one_le_right (by positivity) hOneLe)
       _ ≤ 5 * (C₁ n + C₂ n) * X ^ (1 + 1 / ((n : ℝ) + 1)) * Z ^ (-(1 : ℝ) / 6) := by
           linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) (C₁ n)) hXZ]
-  · have hNondeg : ∀ q ∈ S, IsLargeHeightConductorPair X (Z / 6912) q.1 q.2 := by
+  · have hScaled : ∀ q ∈ S, IsLargeHeightConductorPair X (Z / 6912) q.1 q.2 := by
       intro q hq
-      obtain ⟨hReductionBound, hD, hN, hj⟩ := hS q hq
+      obtain ⟨hPrim, hD, hN, hj⟩ := hS q hq
       have hA : q.1 ≠ 0 := by
         intro h
         rw [h, jHeight_zero_A] at hj
@@ -63,18 +63,18 @@ theorem jheight_count_from_bounds : JHeightCountFromCoefficientBounds := by
         rw [h, jHeight_zero_B hA] at hj
         push_cast at hj
         linarith
-      refine ⟨hReductionBound, hA, hB, hD, hN, ?_⟩
+      refine ⟨hPrim, hA, hB, hD, hN, ?_⟩
       rw [div_le_iff₀ (by norm_num)]
       calc Z ≤ jInvariantHeight q.1 q.2 := hj
-        _ ≤ ((6912 * coefficientHeight q.1 q.2 : ℕ) : ℝ) := by exact_mod_cast hIndexJ q.1 q.2 hD
+        _ ≤ ((6912 * coefficientHeight q.1 q.2 : ℕ) : ℝ) := by exact_mod_cast hTorus q.1 q.2 hD
         _ = coefficientHeight q.1 q.2 * 6912 := by push_cast; ring
     have hcard :=
-      hSizeAux5 n X (Z / 6912) hX (by rw [le_div_iff₀ (by norm_num)]; linarith) S hNondeg
+      hSizeAux n X (Z / 6912) hX (by rw [le_div_iff₀ (by norm_num)]; linarith) S hScaled
     have hRpowLower3 := one_fifth_le_rpow (Z := 6912) (by norm_num) le_rfl
-    have hZRight : 0 ≤ Z ^ (-(1 : ℝ) / 6) := by positivity
+    have hZPowNonneg : 0 ≤ Z ^ (-(1 : ℝ) / 6) := by positivity
     have hc : (Z / 6912) ^ (-(1 : ℝ) / 6) ≤ 5 * Z ^ (-(1 : ℝ) / 6) := by
-      rw [Real.div_rpow hZPos3.le (by norm_num), div_le_iff₀ (by positivity)]
-      nlinarith [mul_le_mul_of_nonneg_left hRpowLower3 hZRight]
+      rw [Real.div_rpow hZPos.le (by norm_num), div_le_iff₀ (by positivity)]
+      nlinarith [mul_le_mul_of_nonneg_left hRpowLower3 hZPowNonneg]
     calc (S.card : ℝ)
         ≤ C₁ n * X ^ (1 + 1 / ((n : ℝ) + 1)) * (Z / 6912) ^ (-(1 : ℝ) / 6) := hcard
       _ ≤ C₁ n * X ^ (1 + 1 / ((n : ℝ) + 1)) * (5 * Z ^ (-(1 : ℝ) / 6)) := by gcongr

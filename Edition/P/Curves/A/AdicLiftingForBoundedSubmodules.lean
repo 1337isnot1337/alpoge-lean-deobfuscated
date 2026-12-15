@@ -90,34 +90,34 @@ lemma spans_mod_uniformizer_of_maximal {π : O} (hπ : Irreducible π) {N : Subm
     rw [hm, Ideal.mem_span_singleton] at hlast
     exact hlast
   obtain ⟨c, hc⟩ := hdvd
-  have hRest := hWitness (fun i => a (Fin.castSucc i)) ⟨w - c • x, N.sub_mem hw (N.smul_mem c hx), by
+  have hApplied := hWitness (fun i => a (Fin.castSucc i)) ⟨w - c • x, N.sub_mem hw (N.smul_mem c hx), by
     rw [smul_sub, smul_smul, ← hc, ← hsum]
     abel⟩
   intro i
-  exact Fin.lastCases (motive := fun i => a i ∈ maximalIdeal O) hlast (fun j => hRest j) i
+  exact Fin.lastCases (motive := fun i => a i ∈ maximalIdeal O) hlast (fun j => hApplied j) i
 
 lemma exists_coeffs_sub_mem_all_pow_smul [IsAdicComplete (maximalIdeal O) O] {π : O} (hπ : Irreducible π)
-    {N : Submodule O E} {r : ℕ} {v : Fin r → E} (hV5 : ∀ i, v i ∈ N)
+    {N : Submodule O E} {r : ℕ} {v : Fin r → E} (hVMem9 : ∀ i, v i ∈ N)
     (hcov : ∀ x ∈ N, ∃ a : Fin r → O, ∃ w ∈ N, x = ∑ i, a i • v i + π • w)
     (x : E) (hx : x ∈ N) :
     ∃ L : Fin r → O, ∀ n : ℕ, ∃ w ∈ N, x - ∑ i, L i • v i = π ^ n • w := by
-  choose A W hW hAAux4 using fun z : N => hcov z.1 z.2
-  let xs2 : ℕ → N := fun k => Nat.rec ⟨x, hx⟩ (fun _ z => ⟨W z, hW z⟩) k
-  have hzs : ∀ k, (xs2 (k + 1)).1 = W (xs2 k) := fun _ => rfl
-  let c : ℕ → Fin r → O := fun k i => ∑ j ∈ Finset.range k, π ^ j * A (xs2 j) i
-  have hc : ∀ k i, c (k + 1) i = c k i + π ^ k * A (xs2 k) i :=
+  choose A W hW hDecomp47 using fun z : N => hcov z.1 z.2
+  let iterSeq : ℕ → N := fun k => Nat.rec ⟨x, hx⟩ (fun _ z => ⟨W z, hW z⟩) k
+  have hzs : ∀ k, (iterSeq (k + 1)).1 = W (iterSeq k) := fun _ => rfl
+  let c : ℕ → Fin r → O := fun k i => ∑ j ∈ Finset.range k, π ^ j * A (iterSeq j) i
+  have hc : ∀ k i, c (k + 1) i = c k i + π ^ k * A (iterSeq k) i :=
     fun k i => Finset.sum_range_succ _ _
-  have hxk : ∀ k, x = ∑ i, c k i • v i + π ^ k • (xs2 k).1 := by
+  have hxk : ∀ k, x = ∑ i, c k i • v i + π ^ k • (iterSeq k).1 := by
     intro k
     induction k with
-    | zero => simp [c, xs2]
+    | zero => simp [c, iterSeq]
     | succ k ih =>
       rw [hzs]
-      conv_lhs => rw [ih, hAAux4 (xs2 k)]
+      conv_lhs => rw [ih, hDecomp47 (iterSeq k)]
       simp only [hc, add_smul, Finset.sum_add_distrib, smul_add, Finset.smul_sum, smul_smul,
         pow_succ]
       abel
-  have hCauchy2 : ∀ i {m n : ℕ}, m ≤ n → π ^ m ∣ c n i - c m i := by
+  have hCauchy : ∀ i {m n : ℕ}, m ≤ n → π ^ m ∣ c n i - c m i := by
     intro i m n hmn
     induction n, hmn using Nat.le_induction with
     | base => simp
@@ -128,12 +128,12 @@ lemma exists_coeffs_sub_mem_all_pow_smul [IsAdicComplete (maximalIdeal O) O] {π
     intro i
     obtain ⟨L, hL⟩ := IsPrecomplete.prec (IsAdicComplete.toIsPrecomplete (I := maximalIdeal O))
       (f := fun k => c k i) (fun {m n} hmn => (smod_iff_uniformizer_pow_dvd_sub hπ).mpr (by
-        rw [← neg_sub]; exact (dvd_neg).mpr (hCauchy2 i hmn)))
+        rw [← neg_sub]; exact (dvd_neg).mpr (hCauchy i hmn)))
     exact ⟨L, fun n => (smod_iff_uniformizer_pow_dvd_sub hπ).mp (hL n)⟩
   choose L hL using hlim
   refine ⟨L, fun n => ?_⟩
   choose d hd using fun i => hL i n
-  refine ⟨∑ i, d i • v i + (xs2 n).1, N.add_mem (N.sum_mem fun i _ => N.smul_mem _ (hV5 i)) (xs2 n).2, ?_⟩
+  refine ⟨∑ i, d i • v i + (iterSeq n).1, N.add_mem (N.sum_mem fun i _ => N.smul_mem _ (hVMem9 i)) (iterSeq n).2, ?_⟩
   conv_lhs => rw [hxk n]
   rw [smul_add, Finset.smul_sum]
   simp only [smul_smul, ← hd, sub_smul, Finset.sum_sub_distrib]
@@ -143,8 +143,8 @@ lemma smul_mem_of_divisible_all_powers {π : O} (hπ : Irreducible π) {N : Subm
     (hy : ∀ n : ℕ, ∃ w ∈ N, y = π ^ n • w) (t : F) : t • y ∈ N := by
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors O) t
   dsimp only at hab
-  have hNonneg6 : (b : O) ≠ 0 := nonZeroDivisors.ne_zero b.2
-  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hNonneg6 hπ
+  have hbNeZero : (b : O) ≠ 0 := nonZeroDivisors.ne_zero b.2
+  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hbNeZero hπ
   obtain ⟨w, hw, rfl⟩ := hy n
   have hunit : algebraMap O F ↑u * algebraMap O F ↑u⁻¹ = 1 := by
     rw [← map_mul, Units.mul_inv, map_one]
@@ -160,33 +160,33 @@ end bounded_of_adic_completeness
 
 theorem bounded_of_adic_completeness : Bounded2 := by
   unfold Bounded2 ForDvrFractionFields
-  intro O F _ _ _ _ _ _ hcomp E _ _ _ _ _ N hSAux
+  intro O F _ _ _ _ _ _ hcomp E _ _ _ _ _ N hN
   have := hcomp
   classical
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
   let P : ℕ → Prop := fun r => ∃ v : Fin r → E, (∀ i, v i ∈ N) ∧ bounded_of_adic_completeness.IndependentModUniformizer π N v
   have hP0 : P 0 := ⟨Fin.elim0, fun i => i.elim0, fun _ _ i => i.elim0⟩
-  have hPBound3 : ∀ r, P r → r ≤ Module.finrank F E := fun r ⟨_, _, hWitness⟩ => by
+  have hFinrankBound : ∀ r, P r → r ≤ Module.finrank F E := fun r ⟨_, _, hWitness⟩ => by
     simpa using (bounded_of_adic_completeness.linear_independent_of_mod_uniformizer (F := F) hπ hWitness).fintype_card_le_finrank
-  obtain ⟨v, hV5, hWitness⟩ : P (Nat.findGreatest P (Module.finrank F E)) :=
+  obtain ⟨v, hVMem9, hWitness⟩ : P (Nat.findGreatest P (Module.finrank F E)) :=
     Nat.findGreatest_spec (Nat.zero_le _) hP0
   have hmax : ∀ x ∈ N, ¬ bounded_of_adic_completeness.IndependentModUniformizer π N
       (Fin.snoc v x : Fin (Nat.findGreatest P (Module.finrank F E) + 1) → E) := by
     intro x hx h
     have hP : P (Nat.findGreatest P (Module.finrank F E) + 1) :=
       ⟨Fin.snoc v x, fun i => Fin.lastCases (motive := fun i => (Fin.snoc v x : _ → E) i ∈ N)
-        (by simpa using hx) (fun j => by simpa using hV5 j) i, h⟩
-    exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hPBound3 _ hP) hP
+        (by simpa using hx) (fun j => by simpa using hVMem9 j) i, h⟩
+    exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hFinrankBound _ hP) hP
   have hcov := bounded_of_adic_completeness.spans_mod_uniformizer_of_maximal hπ hWitness hmax
   refine ⟨Finset.univ.image v, ?_⟩
   rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
   apply le_antisymm
   · rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    exact hV5 i
+    exact hVMem9 i
   · intro x hx
-    obtain ⟨L, hL⟩ := bounded_of_adic_completeness.exists_coeffs_sub_mem_all_pow_smul hπ hV5 hcov x hx
-    have h0 := hSAux _ (bounded_of_adic_completeness.smul_mem_of_divisible_all_powers hπ hL)
+    obtain ⟨L, hL⟩ := bounded_of_adic_completeness.exists_coeffs_sub_mem_all_pow_smul hπ hVMem9 hcov x hx
+    have h0 := hN _ (bounded_of_adic_completeness.smul_mem_of_divisible_all_powers hπ hL)
     rw [sub_eq_zero] at h0
     rw [h0]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)

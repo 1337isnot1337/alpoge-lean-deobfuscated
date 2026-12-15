@@ -233,25 +233,25 @@ theorem exists_differential_polynomial_relation {n : ℕ} (z : Fin n → E) (hz 
   classical
   obtain ⟨M, hM⟩ := exists_degree_counting_bound n r C c H
   set N := (n + (r + 1)) * M with hN
-  obtain ⟨rep, hr1, hR5⟩ := exists_sorted_word_representatives r (C * N)
-  have hZBound2 : ∀ β : Fin n → Fin (M + 1), ∏ i, z i ^ (β i : ℕ) ∈ V ^ N := fun β =>
+  obtain ⟨rep, hr1, hRep⟩ := exists_sorted_word_representatives r (C * N)
+  have hZMonoMem : ∀ β : Fin n → Fin (M + 1), ∏ i, z i ^ (β i : ℕ) ∈ V ^ N := fun β =>
     pow_mono_of_one_mem hV (Nat.mul_le_mul_right _ (Nat.le_add_right _ _)) (prod_pow_mem_pow hV z hzV β)
-  have hLocU : ∀ α : Fin (r + 1) → Fin (M + 1), ∏ i, u i ^ (α i : ℕ) ∈ V ^ N := fun α =>
+  have hUMonoMem : ∀ α : Fin (r + 1) → Fin (M + 1), ∏ i, u i ^ (α i : ℕ) ∈ V ^ N := fun α =>
     pow_mono_of_one_mem hV (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)) (prod_pow_mem_pow hV u hu α)
-  have hInd2 : V ^ N ≤ W ^ (c * N) := (pow_le_pow_left' hVW N).trans_eq (pow_mul W c N).symm
+  have hPowLe : V ^ N ≤ W ^ (c * N) := (pow_le_pow_left' hVW N).trans_eq (pow_mul W c N).symm
   let K := c * N + (c * N + c * (C * N))
   let v : (Fin (r + 1) → Fin (M + 1)) × (Fin n → Fin (M + 1)) → (Fin r → Fin (C * N + 1)) → ↥(W ^ K) := fun p e =>
-    ⟨(∏ i, z i ^ (p.2 i : ℕ)) * wordAction η (rep e) (∏ i, u i ^ (p.1 i : ℕ)), mul_mem_pow_add (hInd2 (hZBound2 p.2))
-      (pow_mono_of_one_mem hW (Nat.add_le_add_left (Nat.mul_le_mul_left _ (hr1 e)) _) (word_mem_pow_add_length hW η hη _ _ (hInd2 (hLocU p.1)) (rep e)))⟩
+    ⟨(∏ i, z i ^ (p.2 i : ℕ)) * wordAction η (rep e) (∏ i, u i ^ (p.1 i : ℕ)), mul_mem_pow_add (hPowLe (hZMonoMem p.2))
+      (pow_mono_of_one_mem hW (Nat.add_le_add_left (Nat.mul_le_mul_left _ (hr1 e)) _) (word_mem_pow_add_length hW η hη _ _ (hPowLe (hUMonoMem p.1)) (rep e)))⟩
   have : Module.Finite k ↥(W ^ K) := Module.Finite.iff_fg.2 (hfg.pow K)
   have hWitness : ¬ LinearIndependent k v := fun h => by
     have h1 := h.fintype_card_le_finrank
     rw [Module.finrank_pi_fintype, Finset.sum_const, smul_eq_mul] at h1
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Finset.card_univ] at h1
     exact absurd (h1.trans (Nat.mul_le_mul_left _ (hH K))) (not_le.2 hM)
-  obtain ⟨g, hg, ⟨α₀, β₀⟩, hNonzero⟩ := Fintype.not_linearIndependent_iff.1 hWitness
+  obtain ⟨g, hg, ⟨α₀, β₀⟩, hgNe⟩ := Fintype.not_linearIndependent_iff.1 hWitness
   let a : (Fin (r + 1) → Fin (M + 1)) → E := fun α => ∑ β, g (α, β) • ∏ i, z i ^ (β i : ℕ)
-  have ha : a α₀ ≠ 0 := fun h => hNonzero (by
+  have ha : a α₀ ≠ 0 := fun h => hgNe (by
     have h1 : aeval z (∑ β, monomial (ex β) (g (α₀, β)) : MvPolynomial (Fin n) k) = 0 := by
       rw [← h, map_sum]
       refine Finset.sum_congr rfl fun β _ => ?_
@@ -265,9 +265,9 @@ theorem exists_differential_polynomial_relation {n : ℕ} (z : Fin n → E) (hz 
     rw [h] at h2
     simpa using h2.symm
   · rw [sum_support_coeff_eq_sum a (fun γ => wordAction η w (∏ i, u i ^ γ i)) _ rfl]
-    refine hIndexJ N _ a (fun α => ∏ i, u i ^ (α i : ℕ)) (fun α => ⟨sum_mem fun β _ => smul_mem _ _ (hZBound2 β), hLocU α⟩)
+    refine hIndexJ N _ a (fun α => ∏ i, u i ^ (α i : ℕ)) (fun α => ⟨sum_mem fun β _ => smul_mem _ _ (hZMonoMem β), hUMonoMem α⟩)
       (vanish_of_perm_vanish η hCommutator2 _ _ _ fun w hw => ?_) w
-    obtain ⟨e, he⟩ := hR5 w hw
+    obtain ⟨e, he⟩ := hRep w hw
     refine ⟨_, he, ?_⟩
     have h1 := congrArg Subtype.val (congrFun hg e)
     simp only [Finset.sum_apply, Pi.smul_apply, Submodule.coe_sum, Submodule.coe_smul, v, Fintype.sum_prod_type,

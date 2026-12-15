@@ -16,13 +16,13 @@ structure RingSize2 (R : Type*) [CommRing R] where
   size : R → ℕ
   size_zero : size 0 = 0
   size_one : size 1 = 0
-  bounded_neg3 : ∀ x, size (-x) = size x
+  bounded_add10 : ∀ x, size (-x) = size x
   bounded_mul5 : ∀ x y, size (x * y) ≤ size x + size y
-  bounded_add3 : ∀ x y, size (x + y) ≤ size x + size y + 1
+  auxStep5 : ∀ x y, size (x + y) ≤ size x + size y + 1
 
 namespace RingSize2
 
-attribute [simp] size_zero size_one bounded_neg3
+attribute [simp] size_zero size_one bounded_add10
 
 variable {R : Type*} [CommRing R] (ν : RingSize2 R)
 
@@ -31,14 +31,14 @@ variable {α : Type*} {a c n : ℕ} {x y : R}
 
 theorem size_sub_le (x y : R) : ν.size (x - y) ≤ ν.size x + ν.size y + 1 := by
   rw [sub_eq_add_neg]
-  simpa using ν.bounded_add3 x (-y)
+  simpa using ν.auxStep5 x (-y)
 
 theorem size_natCast_le (n : ℕ) : ν.size (n : R) ≤ n := by
   induction n with
   | zero => simp
   | succ n ih =>
     push_cast
-    have := ν.bounded_add3 (n : R) 1
+    have := ν.auxStep5 (n : R) 1
     simp only [size_one] at this
     omega
 
@@ -60,7 +60,7 @@ theorem size_sum_le_card_mul_add_one {s : Finset α} {u : α → R} (hu : ∀ l 
     rw [Finset.sum_insert hl, Finset.card_insert_of_notMem hl]
     have h1 := hu l (Finset.mem_insert_self l s)
     have h2 := ih fun m hm => hu m (Finset.mem_insert_of_mem hm)
-    have := ν.bounded_add3 (u l) (∑ m ∈ s, u m)
+    have := ν.auxStep5 (u l) (∑ m ∈ s, u m)
     rw [Nat.succ_mul]
     omega
 
@@ -103,12 +103,12 @@ theorem one_le_bound3 : ν.size 1 ≤ G^[i] b := by
   exact (Nat.zero_le b).trans (hG.le_growth_iterate i b)
 
 theorem size_neg_le_iterate (hx : ν.size x ≤ G^[i] b) : ν.size (-x) ≤ G^[i] b := by
-  rw [bounded_neg3]
+  rw [bounded_add10]
   exact hG.up hx le_rfl
 
 theorem val_add_le (hx : ν.size x ≤ G^[i] b) (hy : ν.size y ≤ G^[i] b) : ν.size (x + y) ≤ G^[i + 1] b := by
   refine le_trans ?_ (hG.mul_le_next_iterate2 (i := i) (b := b) (y := 2) le_rfl (by omega))
-  have := ν.bounded_add3 x y
+  have := ν.auxStep5 x y
   nlinarith
 
 theorem scheme_sub_le_sum_pair (hx : ν.size x ≤ G^[i] b) (hy : ν.size y ≤ G^[i] b) : ν.size (x - y) ≤ G^[i + 1] b := by

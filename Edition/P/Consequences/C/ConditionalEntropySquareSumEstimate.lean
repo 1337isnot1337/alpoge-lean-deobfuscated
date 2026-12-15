@@ -20,21 +20,21 @@ private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (h
     (hS : 0 ≤ S) :
     (1 - p) * -Real.log (1 - κ) + p * (Real.log 2 - Real.log κ) + Real.sqrt p * (S / 2) ≤
       κ * (1 - Real.log κ) + κ * Real.log 2 + Real.sqrt κ * S := by
-  have hKappaLe : 0 < 1 - κ := by linarith
+  have hOneSubPos : 0 < 1 - κ := by linarith
   have hd : Real.log κ ≤ Real.log (1 - κ) := Real.log_le_log hκ (by linarith)
-  have hLogTwo : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
-  have hb : 1 - (1 - κ)⁻¹ ≤ Real.log (1 - κ) := Real.one_sub_inv_le_log_of_pos hKappaLe
+  have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
+  have hb : 1 - (1 - κ)⁻¹ ≤ Real.log (1 - κ) := Real.one_sub_inv_le_log_of_pos hOneSubPos
   have he : (1 - κ) * (1 - (1 - κ)⁻¹) = -κ := by field_simp; ring
-  have hb' : -κ ≤ (1 - κ) * Real.log (1 - κ) := he ▸ mul_le_mul_of_nonneg_left hb hKappaLe.le
+  have hb' : -κ ≤ (1 - κ) * Real.log (1 - κ) := he ▸ mul_le_mul_of_nonneg_left hb hOneSubPos.le
   have hsq : Real.sqrt p * (S / 2) ≤ Real.sqrt κ * S := by
     have := Real.sqrt_le_sqrt hpk
     nlinarith [Real.sqrt_nonneg p, Real.sqrt_nonneg κ]
   have h1 := mul_le_mul_of_nonneg_right hpk (sub_nonneg.mpr hd)
-  have h2 := mul_le_mul_of_nonneg_right hpk hLogTwo
+  have h2 := mul_le_mul_of_nonneg_right hpk hLogTwoNonneg
   nlinarith
 
 theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
-  intro hGrowthAux3 κ hκ hFourthPower3 Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hSqSum
+  intro hMain κ hκ hFourthPower3 Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hPointwise
   have hμ : (μ₁.abelianProd μ₂).IsProbability := ConditionalEntropyCrossEntropy.prod_is_probability h₁ h₂
   have hw₁ := h₁.1
   have hw₂ := h₂.1
@@ -55,12 +55,10 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
   have hRRightNonneg : ∀ v ω, 0 ≤ R₂ v ω := fun v ω => by rw [hR₂]; exact div_nonneg (hp₂ _) (hp₂ _)
   have hpos₁ : ∀ ω ∈ μ₁.supp, 0 < μ₁.w ω → 0 < μ₁.hProb2 (fun ω' => x ω' = x ω ∧ al ω' = al ω) ∧
       μ₁.hProb2 (fun ω' => x ω' = x ω ∧ al ω' = al ω) ≤ μ₁.hProb2 (fun ω' => al ω' = al ω) := fun ω hω hw =>
-    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₁ hw₁ hω hw ⟨rfl, rfl⟩,
-        ConditionalEntropyCrossEntropy.prob_mono6 μ₁ hw₁ fun _ h => h.2⟩
+    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₁ hw₁ hω hw ⟨rfl, rfl⟩, ConditionalEntropyCrossEntropy.prob_mono6 μ₁ hw₁ fun _ h => h.2⟩
   have hpos₂ : ∀ ω ∈ μ₂.supp, 0 < μ₂.w ω → 0 < μ₂.hProb2 (fun ω' => y ω' = y ω ∧ be ω' = be ω) ∧
       μ₂.hProb2 (fun ω' => y ω' = y ω ∧ be ω' = be ω) ≤ μ₂.hProb2 (fun ω' => be ω' = be ω) := fun ω hω hw =>
-    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₂ hw₂ hω hw ⟨rfl, rfl⟩,
-        ConditionalEntropyCrossEntropy.prob_mono6 μ₂ hw₂ fun _ h => h.2⟩
+    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₂ hw₂ hω hw ⟨rfl, rfl⟩, ConditionalEntropyCrossEntropy.prob_mono6 μ₂ hw₂ fun _ h => h.2⟩
   have hProdSupport : ∀ ω ∈ (μ₁.abelianProd μ₂).supp, 0 < (μ₁.abelianProd μ₂).w ω →
       ω.1 ∈ μ₁.supp ∧ ω.2 ∈ μ₂.supp ∧ 0 < μ₁.w ω.1 ∧ 0 < μ₂.w ω.2 := by
     intro ω hω hw
@@ -69,7 +67,7 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
     refine ⟨h1, h2, lt_of_le_of_ne (hw₁ _) fun h => ?_, lt_of_le_of_ne (hw₂ _) fun h => ?_⟩
     · rw [← h, zero_mul] at hw'; exact lt_irrefl _ hw'
     · rw [← h, mul_zero] at hw'; exact lt_irrefl _ hw'
-  have hiBound3 : ∀ ω ∈ μ₁.supp, 0 < μ₁.w ω → 0 ≤ i ω := fun ω hω hw => by
+  have hINonneg : ∀ ω ∈ μ₁.supp, 0 < μ₁.w ω → 0 ≤ i ω := fun ω hω hw => by
     obtain ⟨h1, h2⟩ := hpos₁ ω hω hw
     rw [hi]; exact sub_nonneg.mpr (Real.log_le_log h1 h2)
   have hj0 : ∀ ω ∈ μ₂.supp, 0 < μ₂.w ω → 0 ≤ j ω := fun ω hω hw => by
@@ -77,11 +75,11 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
     rw [hj]; exact sub_nonneg.mpr (Real.log_le_log h1 h2)
   have hG := ConditionalEntropyCrossEntropy.cond_entropy_le_cross_entropy (μ₁.abelianProd μ₂) (fun ω => x ω.1) W Q hμ ?hQ ?hnn ?hsum ?hpos
   case hQ =>
-    intro ω hω ω' hOmega hWEq8 a
-    have e := hW ω hω ω' hOmega hWEq8
+    intro ω hω ω' hOmega hWEq a
+    have e := hW ω hω ω' hOmega hWEq
     simp only [Prod.mk.injEq] at e
-    obtain ⟨e1, e2, e3⟩ := e
-    rw [hQ, hQ, hR₁, hR₁, hR₂, hR₂, hWEq8, e1, e2, e3]
+    obtain ⟨e1, e2, hComponentEq⟩ := e
+    rw [hQ, hQ, hR₁, hR₁, hR₂, hR₂, hWEq, e1, e2, hComponentEq]
   case hnn =>
     intro ω _ a
     rw [hQ]
@@ -127,42 +125,42 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
       _ = 1 := by ring
   case hpos =>
     intro ω hω hw
-    obtain ⟨m1, rho_inv_mul_rho, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hProdSupport ω hω hw
+    obtain ⟨m1, hFirstMem8, hFirstBound24, hSecondBound25⟩ := hProdSupport ω hω hw
     rw [hQ]
     split_ifs
     · linarith
     · refine mul_pos hκ (div_pos (add_pos_of_pos_of_nonneg ?_ (hRRightNonneg _ _)) two_pos)
-      obtain ⟨h1, h2⟩ := hpos₁ ω.1 m1 hWidthBound
+      obtain ⟨h1, h2⟩ := hpos₁ ω.1 m1 hFirstBound24
       rw [hR₁]; exact div_pos h1 (h1.trans_le h2)
-  have hPoint4 : ∀ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω * -Real.log (Q (x ω.1) ω) ≤
+  have hTermLe : ∀ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω * -Real.log (Q (x ω.1) ω) ≤
       (μ₁.abelianProd μ₂).w ω * (if x ω.1 ≠ m (W ω) then (Real.log 2 - Real.log κ) + min (i ω.1) (j ω.2)
         else -Real.log (1 - κ)) := by
     intro ω hω
     rcases (hμ.1 ω).eq_or_lt with h0 | hw
     · rw [← h0, zero_mul, zero_mul]
     refine mul_le_mul_of_nonneg_left ?_ hw.le
-    obtain ⟨m1, rho_inv_mul_rho, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hProdSupport ω hω hw
+    obtain ⟨m1, hFirstMem8, hFirstBound24, hSecondBound25⟩ := hProdSupport ω hω hw
     rw [hQ]
-    by_cases hSlopeOrDegree : x ω.1 = m (W ω)
-    · simp only [hSlopeOrDegree, ne_eq, not_true_eq_false, ↓reduceIte, le_refl]
-    simp only [hSlopeOrDegree, ne_eq, not_false_eq_true, ↓reduceIte, add_sub_cancel_left]
-    obtain ⟨a1, a2⟩ := hpos₁ ω.1 m1 hWidthBound
-    obtain ⟨b1, b2⟩ := hpos₂ ω.2 rho_inv_mul_rho two_mul_dist_le_of_geodesics
+    by_cases hxEq7 : x ω.1 = m (W ω)
+    · simp only [hxEq7, ne_eq, not_true_eq_false, ↓reduceIte, le_refl]
+    simp only [hxEq7, ne_eq, not_false_eq_true, ↓reduceIte, add_sub_cancel_left]
+    obtain ⟨a1, a2⟩ := hpos₁ ω.1 m1 hFirstBound24
+    obtain ⟨hPos, hLeCap⟩ := hpos₂ ω.2 hFirstMem8 hSecondBound25
     have hr1 : 0 < R₁ (x ω.1) ω.1 := by rw [hR₁]; exact div_pos a1 (a1.trans_le a2)
-    have hR5 : 0 < R₂ (y ω.2) ω.2 := by rw [hR₂]; exact div_pos b1 (b1.trans_le b2)
+    have hR2Pos : 0 < R₂ (y ω.2) ω.2 := by rw [hR₂]; exact div_pos hPos (hPos.trans_le hLeCap)
     have l1 : Real.log (R₁ (x ω.1) ω.1) = -i ω.1 := by
       rw [hR₁, Real.log_div a1.ne' (a1.trans_le a2).ne', hi]; ring
-    have routing_lower_bound : Real.log (R₂ (y ω.2) ω.2) = -j ω.2 := by
-      rw [hR₂, Real.log_div b1.ne' (b1.trans_le b2).ne', hj]; ring
-    have hsum := add_pos hr1 hR5
-    have hlog : Real.log (κ * ((R₁ (x ω.1) ω.1 + R₂ (y ω.2) ω.2) / 2)) =
+    have hLogR2 : Real.log (R₂ (y ω.2) ω.2) = -j ω.2 := by
+      rw [hR₂, Real.log_div hPos.ne' (hPos.trans_le hLeCap).ne', hj]; ring
+    have hsum := add_pos hr1 hR2Pos
+    have hLogAvg : Real.log (κ * ((R₁ (x ω.1) ω.1 + R₂ (y ω.2) ω.2) / 2)) =
         Real.log κ + Real.log (R₁ (x ω.1) ω.1 + R₂ (y ω.2) ω.2) - Real.log 2 := by
       rw [Real.log_mul hκ.ne' (div_pos hsum two_pos).ne', Real.log_div hsum.ne' two_ne_zero]; ring
-    have k1_2 := Real.log_le_log hr1 (le_add_of_nonneg_right hR5.le)
-    have k2 := Real.log_le_log hR5 (le_add_of_nonneg_left hr1.le)
+    have hLogR1Le := Real.log_le_log hr1 (le_add_of_nonneg_right hR2Pos.le)
+    have hLogR2Le := Real.log_le_log hR2Pos (le_add_of_nonneg_left hr1.le)
     have : -Real.log (R₁ (x ω.1) ω.1 + R₂ (y ω.2) ω.2) ≤ min (i ω.1) (j ω.2) :=
       le_min (by linarith) (by linarith)
-    rw [hlog]; linarith
+    rw [hLogAvg]; linarith
   set p := (μ₁.abelianProd μ₂).hProb2 fun ω => x ω.1 ≠ m (W ω) with hpDef
   have hsplit : ∑ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω *
       (if x ω.1 ≠ m (W ω) then (Real.log 2 - Real.log κ) + min (i ω.1) (j ω.2) else -Real.log (1 - κ)) =
@@ -179,24 +177,22 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
     rw [Finset.sum_congr rfl fun ω _ => e ω, Finset.sum_add_distrib, Finset.sum_add_distrib,
       Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hμ.2, ← hp]
     ring
-  have hCS := ProductMinimumBound.expect_min_indicator_le_sqrt_prob μ₁ μ₂ h₁ h₂ i j hiBound3 hj0 fun ω => x ω.1 ≠ m (W ω)
-  have hExpLe8 : μ₁.expect2 i = μ₁.condEntropy x al := by
-    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2,
-        FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hi]
-  have hBasisMem2 : μ₂.expect2 j = μ₂.condEntropy y be := by
-    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2,
-        FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hj]
-  rw [hExpLe8, hBasisMem2, ← hpDef] at hCS
+  have hCS := ProductMinimumBound.expect_min_indicator_le_sqrt_prob μ₁ μ₂ h₁ h₂ i j hINonneg hj0 fun ω => x ω.1 ≠ m (W ω)
+  have hExpectI : μ₁.expect2 i = μ₁.condEntropy x al := by
+    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2, FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hi]
+  have hExpectJ : μ₂.expect2 j = μ₂.condEntropy y be := by
+    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2, FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hj]
+  rw [hExpectI, hExpectJ, ← hpDef] at hCS
   have hS : 0 ≤ μ₁.condEntropy x al + μ₂.condEntropy y be :=
-    add_nonneg (hGrowthAux3 μ₁ x al al h₁).1 (hGrowthAux3 μ₂ y be be h₂).1
+    add_nonneg (hMain μ₁ x al al h₁).1 (hMain μ₂ y be be h₂).1
   calc (μ₁.abelianProd μ₂).condEntropy (fun ω => x ω.1) W
       ≤ ∑ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω * -Real.log (Q (x ω.1) ω) := hG
-    _ ≤ _ := Finset.sum_le_sum hPoint4
+    _ ≤ _ := Finset.sum_le_sum hTermLe
     _ = _ := hsplit
     _ ≤ (1 - p) * -Real.log (1 - κ) + p * (Real.log 2 - Real.log κ) +
         Real.sqrt p * ((μ₁.condEntropy x al + μ₂.condEntropy y be) / 2) := by
         gcongr
         convert hCS using 4
-    _ ≤ _ := log_error_le_of_prob_le_kappa p κ _ (hm.trans hSqSum) hκ hFourthPower3 hS
+    _ ≤ _ := log_error_le_of_prob_le_kappa p κ _ (hm.trans hPointwise) hκ hFourthPower3 hS
 
 end ArithmeticResults.SumProduct2

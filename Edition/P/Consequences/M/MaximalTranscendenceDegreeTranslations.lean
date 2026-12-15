@@ -33,13 +33,13 @@ theorem exists_maximal_chart_trdeg (A : Set (S.G.RationalPoint2 S.E)) (hA : (0 :
     obtain ⟨b, y, hy, hW⟩ := RationalPoint2.exists_normalized_rep S.homogeneous (0 : S.G.RationalPoint2 S.E)
     exact ⟨S.E, inferInstance, inferInstance, inferInstance, inferInstance, 0, b, y, hy, hW,
       fun q e hq h => h 0 hA, by simp⟩
-  have hPBound3 : ∀ n, P n → n ≤ S.r + 1 := by
+  have hPBound : ∀ n, P n → n ≤ S.r + 1 := by
     rintro n ⟨L, _, _, _, _, W, b, y, -, -, -, hn⟩
     exact_mod_cast hn.trans (GenericPointTranslateCover.trdeg_adjoin_le_coord_count S.E y)
-  have hNatDegEq : P (Nat.findGreatest P (S.r + 1)) := Nat.findGreatest_spec (P := P) (Nat.zero_le _) hP0
-  obtain ⟨L, _, _, _, _, W, b, y, hy, hW, hWAux5, hd⟩ := hNatDegEq
+  have hPGreatest : P (Nat.findGreatest P (S.r + 1)) := Nat.findGreatest_spec (P := P) (Nat.zero_le _) hP0
+  obtain ⟨L, _, _, _, _, W, b, y, hy, hW, hbSpec, hd⟩ := hPGreatest
   refine ⟨Nat.findGreatest P (S.r + 1), L, inferInstance, inferInstance, inferInstance, inferInstance, W, b, y, hy,
-    hW, hWAux5, hd, ?_⟩
+    hW, hbSpec, hd, ?_⟩
   intro L' _ _ _ _ W' hExtension14 b' y' hW' hc'
   by_contra hlt
   rw [not_le] at hlt
@@ -50,7 +50,7 @@ theorem exists_maximal_chart_trdeg (A : Set (S.G.RationalPoint2 S.E)) (hA : (0 :
   have hP1 : P (Nat.findGreatest P (S.r + 1) + 1) :=
     ⟨L', inferInstance, inferInstance, inferInstance, inferInstance, W', b', y', hc', hW', hExtension14, by
       rw [hm]; exact_mod_cast hdm⟩
-  exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hPBound3 _ hP1) hP1
+  exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hPBound _ hP1) hP1
 
 theorem mem_of_specialisation_of_closed {A : Set (S.G.RationalPoint2 S.E)} (hA : ∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated A p → p ∈ A) {K : Type}
     [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} (hP : S.zariskiDominated A P)
@@ -73,7 +73,7 @@ theorem add_sub_mem_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
   classical
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   have hwH : w ∈ H := mem_of_specialisation_of_closed S hH hη hw
-  have hMapEq12 : ∀ t : S.G.RationalPoint2 S.E, S.const S.E t = t := fun t => S.G.map_toAlgHom_self S.homogeneous t
+  have hConstSelf : ∀ t : S.G.RationalPoint2 S.E, S.const S.E t = t := fun t => S.G.map_toAlgHom_self S.homogeneous t
   obtain ⟨K₂, _, _, _, _, i, i', hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective S.k S.E K K'
   have hZ' : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (Z + S.const K w) := zariski_dominated_add_const S H hDataZ hwH
   have hX := zariski_dominated_map_sub_map S H i i' hi hZ' hη
@@ -85,17 +85,17 @@ theorem add_sub_mem_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
     rwa [add_sub_cancel_right] at this
   set X := S.G.map S.homogeneous (i.restrictScalars S.k) (Z + S.const K w) -
     S.G.map S.homogeneous (i'.restrictScalars S.k) η with hLiftEq
-  have hNonzero : X.1.rep b ≠ 0 := hXZ.ne_zero_of_ne_zero (RationalPoint2.has_rep X) hy (by rw [hb.2.1]; exact one_ne_zero)
-  have hXRep2 : X.Has2 ((X.1.rep b)⁻¹ • X.1.rep) := (RationalPoint2.has_rep X).smul (inv_ne_zero hNonzero)
-  have hXiAux2 : ((X.1.rep b)⁻¹ • X.1.rep) b = 1 := by simp [inv_mul_cancel₀ hNonzero]
-  have hNormalizedChart : S.ω.InChart2 b ((X.1.rep b)⁻¹ • X.1.rep) :=
-    ⟨hb.1, hXiAux2, fun j => hXRep2.satisfies_equations S.homogeneous j⟩
-  have hIndep : Z.Specialises2 S.E X :=
-    hXZ.reverse_of_trdeg_le hXRep2 hy hXiAux2 hb.2.1 ((hd K₂ X hX b _ hXRep2 hNormalizedChart).trans hTrdegGe)
+  have hRepNe : X.1.rep b ≠ 0 := hXZ.ne_zero_of_ne_zero (RationalPoint2.has_rep X) hy (by rw [hb.2.1]; exact one_ne_zero)
+  have hHasNorm : X.Has2 ((X.1.rep b)⁻¹ • X.1.rep) := (RationalPoint2.has_rep X).smul (inv_ne_zero hRepNe)
+  have hNormOne : ((X.1.rep b)⁻¹ • X.1.rep) b = 1 := by simp [inv_mul_cancel₀ hRepNe]
+  have hInChart : S.ω.InChart2 b ((X.1.rep b)⁻¹ • X.1.rep) :=
+    ⟨hb.1, hNormOne, fun j => hHasNorm.satisfies_equations S.homogeneous j⟩
+  have hZX : Z.Specialises2 S.E X :=
+    hXZ.reverse_of_trdeg_le hHasNorm hy hNormOne hb.2.1 ((hd K₂ X hX b _ hHasNorm hInChart).trans hTrdegGe)
   have h3 : (Z + S.const K w).Specialises2 S.E (z + w) := by
     have := ProductCompatibility.SpecialisationLemmas.specialises_add_const S hz w
-    rwa [hMapEq12] at this
+    rwa [hConstSelf] at this
   have h4 := S.G.specialises_sub_map S.homogeneous i i' hi h3 hc
-  exact hIndep.trans h4
+  exact hZX.trans h4
 
 end ArithmeticResults.LogCotangent2.ClosedSubgroupFiniteIndexModel

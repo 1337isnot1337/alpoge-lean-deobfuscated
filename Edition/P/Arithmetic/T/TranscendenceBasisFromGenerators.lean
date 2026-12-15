@@ -19,8 +19,8 @@ theorem exists_transcendence_basis_subfamily (P : Pair) {ι : Type} [Finite ι] 
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) P.K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hy, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range y)
-  have : Finite t := ((Set.finite_range y).subset htSpec).to_subtype
+  obtain ⟨t, htSub, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range y)
+  have : Finite t := ((Set.finite_range y).subset htSub).to_subtype
   let e := (Finite.equivFin t).symm
   have hT : IsTranscendenceBasis ℚ (((↑) : t → P.K) ∘ e) := ht.comp_equiv e
   obtain ⟨b⟩ := ArithmeticCore.AmpleCotangent2.ForGenericSequence.nonempty_derivation_basis_of_trans_basis hT
@@ -28,7 +28,7 @@ theorem exists_transcendence_basis_subfamily (P : Pair) {ι : Type} [Finite ι] 
     have := Module.Finite.of_basis P.shiftDerivation
     have h := (Module.finrank_eq_card_basis b).symm.trans (Module.finrank_eq_card_basis P.shiftDerivation)
     rwa [Fintype.card_fin, Fintype.card_fin] at h
-  choose S hS using fun j : Fin (Nat.card t) => htSpec (e j).2
+  choose S hS using fun j : Fin (Nat.card t) => htSub (e j).2
   refine ⟨S ∘ finCongr hc.symm, ?_⟩
   have hyS : y ∘ (S ∘ finCongr hc.symm) = (((↑) : t → P.K) ∘ e) ∘ finCongr hc.symm := by
     funext j

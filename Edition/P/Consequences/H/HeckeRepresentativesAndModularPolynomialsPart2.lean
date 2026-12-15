@@ -34,11 +34,11 @@ theorem heckeRepresentatives_eq_divisorsAntidiagonal {m : ℕ} (hm : 0 < m) :
     exact ⟨⟨by omega, by omega, by omega⟩, h1, h2⟩
 
 theorem heckePoint_eq_smul {m : ℕ} (hm : 0 < m) {τ : ℍ} {pt : ℕ × ℕ × ℕ → ℍ}
-    (hPoint4 : ∀ x ∈ heckeRepresentatives m, (pt x : ℂ) = (x.1 * τ + x.2.1) / x.2.2) :
+    (hPointValues : ∀ x ∈ heckeRepresentatives m, (pt x : ℂ) = (x.1 * τ + x.2.1) / x.2.2) :
     ∀ x ∈ ModularInvariant.heckeReps m, pt x = ModularInvariant.heckeAct x τ := by
   intro x hx
   apply UpperHalfPlane.ext
-  rw [ModularInvariant.coe_heckeAct hx, hPoint4 x (by rwa [heckeRepresentatives_eq_divisorsAntidiagonal hm])]
+  rw [ModularInvariant.coe_heckeAct hx, hPointValues x (by rwa [heckeRepresentatives_eq_divisorsAntidiagonal hm])]
 
 theorem prime_diagonal_modular_polynomial : PrimeDiagonalModularPolynomial := by
   intro l hl
@@ -46,28 +46,28 @@ theorem prime_diagonal_modular_polynomial : PrimeDiagonalModularPolynomial := by
     ModularInvariant.natDegree_diagonalModularPoly_prime hl,
     ModularInvariant.leadingCoeff_diagonalModularPoly_prime hl,
     ModularInvariant.diagonalModularPoly_mod_prime hl, ?_⟩
-  intro τ pt hPoint4
+  intro τ pt hPointValues
   rw [heckeRepresentatives_eq_divisorsAntidiagonal hl.pos, j_eq_modular_j, ModularInvariant.eval_diagonalModularPoly]
-  exact Finset.prod_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hl.pos hPoint4 x hx]
+  exact Finset.prod_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hl.pos hPointValues x hx]
 
 theorem nonsquare_diagonal_modular_polynomial : NonsquareDiagonalModularPolynomial := by
   intro m hm hsq
   refine ⟨ModularInvariant.diagonalModularPoly m,
     ModularInvariant.isUnit_leadingCoeff_of_nonsquare hm hsq, ?_⟩
-  intro τ pt hPoint4
+  intro τ pt hPointValues
   rw [heckeRepresentatives_eq_divisorsAntidiagonal hm, j_eq_modular_j, ModularInvariant.eval_diagonalModularPoly]
-  exact Finset.prod_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hm hPoint4 x hx]
+  exact Finset.prod_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hm hPointValues x hx]
 
 theorem nonsquare_fixed_point_j_integral : NonsquareFixedPointJIntegrality :=
   fun A hA τ hτ ↦ ModularInvariant.isIntegral_j_of_nonsquare_fixed A hA τ hτ
 
 theorem hecke_orbit_height_sum_bound : HeckeOrbitHeightSumBound := by
-  intro m hm τ hτ hτ2 pt hPoint4
+  intro m hm τ hτ hτ2 pt hPointValues
   rw [heckeRepresentatives_eq_divisorsAntidiagonal hm]
   calc ∑ x ∈ ModularInvariant.heckeReps m, ArithmeticResults.orbitHeight (pt x)
       = ∑ x ∈ ModularInvariant.heckeReps m,
           ModularInvariant.orbitHeight (ModularInvariant.heckeAct x τ) :=
-        Finset.sum_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hm hPoint4 x hx]; rfl
+        Finset.sum_congr rfl fun x hx ↦ by rw [heckePoint_eq_smul hm hPointValues x hx]; rfl
     _ ≤ 10 ^ 4 * ArithmeticFunction.sigma 1 m * Real.log (2 * m) :=
         ModularInvariant.sum_orbitHeight_heckeAct_le hm hτ hτ2
 

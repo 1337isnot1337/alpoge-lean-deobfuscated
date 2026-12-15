@@ -6,7 +6,7 @@ function by 2 on the fundamental domain.
 module
 public import P.Arithmetic.A.AveragedThetaValueStatements
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ModularForm
 
@@ -67,16 +67,16 @@ private theorem gaussian_sum_sq_le_max_inv {a : ℝ} (ha : 0 < a) :
     have hT := gaussian_sum_le_seven_fifths hb
     have hT' : ∑' n : ℤ, rexp (-π / a * (n : ℝ) ^ 2) = ∑' n : ℤ, rexp (-π * a⁻¹ * (n : ℝ) ^ 2) := by
       simp only [div_eq_mul_inv]
-    have hT0 : 0 ≤ ∑' n : ℤ, rexp (-π * a⁻¹ * (n : ℝ) ^ 2) := tsum_nonneg fun _ => (exp_pos _).le
+    have hTsumNonneg : 0 ≤ ∑' n : ℤ, rexp (-π * a⁻¹ * (n : ℝ) ^ 2) := tsum_nonneg fun _ => (exp_pos _).le
     have hsq : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul ha.le]
       norm_num
     rw [hT', mul_pow, div_pow, hsq, one_pow]
     have hinv : a⁻¹ ≤ max 1 a⁻¹ := le_max_right _ _
-    have hSqrtNonneg : (∑' n : ℤ, rexp (-π * a⁻¹ * (n : ℝ) ^ 2)) ^ 2 ≤ 49 / 25 := by nlinarith
+    have hTsumSqLe : (∑' n : ℤ, rexp (-π * a⁻¹ * (n : ℝ) ^ 2)) ^ 2 ≤ 49 / 25 := by nlinarith
     rw [one_div]
     have ha' : 0 ≤ a⁻¹ := inv_nonneg.mpr ha.le
-    nlinarith [mul_le_mul_of_nonneg_left hSqrtNonneg ha']
+    nlinarith [mul_le_mul_of_nonneg_left hTsumSqLe ha']
 
 private noncomputable def gaussianTerm (a : ℝ) (n : ℤ) : ℝ := rexp (-π * a * (n : ℝ) ^ 2)
 
@@ -118,19 +118,19 @@ private theorem norm_theta_summand_le_gaussian_product (p : ℕ) [Fact p.Prime] 
     have hk : |(κ v : ℝ)| ≤ 1 := by
       have := (sq_le_one_iff_abs_le_one (κ v)).mp (hκ v)
       exact_mod_cast this
-    have hRatioBound2 : (2 * π * Complex.I * τ * ((v ⬝ᵥ v : ℤ) : ℂ) / (48 * p)) =
+    have hExpArg : (2 * π * Complex.I * τ * ((v ⬝ᵥ v : ℤ) : ℂ) / (48 * p)) =
         ((2 * π * (v ⬝ᵥ v : ℤ) / (48 * p) : ℝ) : ℂ) * (Complex.I * τ) := by
       push_cast
       ring
     have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-    have hVal2 : 2 * π * ((v ⬝ᵥ v : ℤ) : ℝ) / (48 * p) * -τ.im =
+    have hRealArg : 2 * π * ((v ⬝ᵥ v : ℤ) : ℝ) / (48 * p) * -τ.im =
         -π * (τ.im / (24 * p)) * (v 0 : ℝ) ^ 2 +
           (-π * (τ.im / (24 * p)) * (v 1 : ℝ) ^ 2 + -π * (τ.im / (24 * p)) * (v 2 : ℝ) ^ 2) := by
       simp only [dotProduct, Fin.sum_univ_three]
       push_cast
       field_simp
       ring
-    rw [hRatioBound2, Complex.re_ofReal_mul, Complex.I_mul_re, UpperHalfPlane.coe_im, hVal2, exp_add, exp_add]
+    rw [hExpArg, Complex.re_ofReal_mul, Complex.I_mul_re, UpperHalfPlane.coe_im, hRealArg, exp_add, exp_add]
     unfold gaussianTerm
     exact (mul_le_mul_of_nonneg_right hk hpos).trans_eq (one_mul _)
   · rw [norm_zero]
@@ -158,7 +158,7 @@ private theorem norm_theta_component_le (p : ℕ) [Fact p.Prime] (κ : (Fin 3 �
 private theorem norm_eta_le_two {τ : ℍ} (hτ : 1 / 2 ≤ τ.im) : ‖eta (τ : ℂ)‖ ≤ 2 := by
   set r := rexp (-2 * π * τ.im) with hrDef
   have hr0 : 0 ≤ r := (exp_pos _).le
-  have hrFourth : r ≤ 1 / 4 := by
+  have hrLe : r ≤ 1 / 4 := by
     have h1 : -2 * π * τ.im ≤ -3 := by nlinarith [pi_gt_three]
     have h2 : rexp (-3) ≤ 1 / 4 := by
       rw [exp_neg, inv_le_comm₀ (exp_pos _) (by norm_num)]
@@ -168,7 +168,7 @@ private theorem norm_eta_le_two {τ : ℍ} (hτ : 1 / 2 ≤ τ.im) : ‖eta (τ 
     simp [hrDef, Function.Periodic.qParam, Complex.norm_exp]
   have hm : Multipliable fun n => 1 - eta_q n (τ : ℂ) :=
     multipliableLocallyUniformlyOn_eta.multipliable τ.2
-  have hGeom2 : ∑' i : ℕ, r ^ i = (1 - r)⁻¹ := tsum_geometric_of_lt_one hr0 (by linarith)
+  have hGeomSum : ∑' i : ℕ, r ^ i = (1 - r)⁻¹ := tsum_geometric_of_lt_one hr0 (by linarith)
   have hfin : ∀ s : Finset ℕ, ∏ i ∈ s, ‖1 - eta_q i (τ : ℂ)‖ ≤ rexp (1 / 3) := by
     intro s
     calc ∏ i ∈ s, ‖1 - eta_q i (τ : ℂ)‖ ≤ ∏ i ∈ s, (1 + r * r ^ i) := by
@@ -180,7 +180,7 @@ private theorem norm_eta_le_two {τ : ℍ} (hτ : 1 / 2 ≤ τ.im) : ‖eta (τ 
         apply exp_le_exp.mpr
         rw [← Finset.mul_sum]
         have hsum : ∑ i ∈ s, r ^ i ≤ (1 - r)⁻¹ := by
-          rw [← hGeom2]
+          rw [← hGeomSum]
           exact (summable_geometric_of_lt_one hr0 (by linarith)).sum_le_tsum s
             (fun i _ => by positivity)
         have h1r : 0 < 1 - r := by linarith
@@ -188,17 +188,17 @@ private theorem norm_eta_le_two {τ : ℍ} (hτ : 1 / 2 ≤ τ.im) : ‖eta (τ 
           _ ≤ 1 / 3 := by
             rw [← div_eq_mul_inv, div_le_iff₀ h1r]
             linarith
-  have hProdBound : ‖∏' n, (1 - eta_q n (τ : ℂ))‖ ≤ rexp (1 / 3) :=
+  have hProdNormLe : ‖∏' n, (1 - eta_q n (τ : ℂ))‖ ≤ rexp (1 / 3) :=
     le_of_tendsto' hm.hasProd.norm hfin
-  have hExp : rexp (1 / 3) ≤ 2 := by
+  have hExpThirdLe : rexp (1 / 3) ≤ 2 := by
     rw [← exp_log (by norm_num : (0 : ℝ) < 2)]
     exact exp_le_exp.mpr (by linarith [log_two_gt_d9])
-  have hTwentyFour : ‖Function.Periodic.qParam 24 (τ : ℂ)‖ ≤ 1 := by
+  have hQParamLe : ‖Function.Periodic.qParam 24 (τ : ℂ)‖ ≤ 1 := by
     have := UpperHalfPlane.norm_qParam_lt_one 24 τ
     exact_mod_cast this.le
   rw [eta, norm_mul]
   calc ‖Function.Periodic.qParam 24 (τ : ℂ)‖ * ‖∏' n, (1 - eta_q n (τ : ℂ))‖ ≤ 1 * 2 :=
-        mul_le_mul hTwentyFour (hProdBound.trans hExp) (norm_nonneg _) zero_le_one
+        mul_le_mul hQParamLe (hProdNormLe.trans hExpThirdLe) (norm_nonneg _) zero_le_one
     _ = 2 := one_mul _
 
 public theorem fundamental_domain_eta_theta_bounds : EtaAndThetaComponentBounds := by
@@ -206,4 +206,4 @@ public theorem fundamental_domain_eta_theta_bounds : EtaAndThetaComponentBounds 
   have hy := half_le_im_of_mem_fd2 hτ
   exact ⟨norm_eta_le_two hy, fun x => norm_theta_component_le p κ τ hκ hy x⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

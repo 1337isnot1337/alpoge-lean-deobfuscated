@@ -14,19 +14,19 @@ theorem up {F K M Γ : Type} [Field F] [AddCommGroup K] [Module F K] [AddCommGro
     [LinearOrder Γ] [WellFoundedLT Γ] (cf : Γ → M →+ K) (V : Submodule F K) [FiniteDimensional F V] (hV : ∀ γ m, cf γ m ∈ V)
     (hl : ∀ γ (f : F) m, (∀ γ' < γ, cf γ' m = 0) → cf γ (f • m) = f • cf γ m) (inj : ∀ m, (∀ γ, cf γ m = 0) → m = 0) (G : Finset Γ) :
     ∀ W : Submodule F M, (∀ m ∈ W, ∀ γ, cf γ m ≠ 0 → (∀ γ', cf γ' m ≠ 0 → γ ≤ γ') → γ ∈ G) → finrank F W ≤ G.card * finrank F V := by
-  have combinedGeneratorSystem : ∀ m γ', cf γ' m ≠ 0 → ∃ γ, cf γ m ≠ 0 ∧ ∀ γ', cf γ' m ≠ 0 → γ ≤ γ' := fun m γ' h => by
+  have hMinExists : ∀ m γ', cf γ' m ≠ 0 → ∃ γ, cf γ m ≠ 0 ∧ ∀ γ', cf γ' m ≠ 0 → γ ≤ γ' := fun m γ' h => by
     obtain ⟨a, ha, hb⟩ := wellFounded_lt.has_min {γ | cf γ m ≠ 0} ⟨γ', h⟩
     exact ⟨a, ha, fun b h' => not_lt.1 (hb b h')⟩
   refine Finset.induction_on_min G (fun W h => ?_) fun γ G hγ ih W h => ?_
   · have : W = ⊥ := (Submodule.eq_bot_iff W).2 fun m hm => inj m fun γ => by
       by_contra e
-      obtain ⟨γ, h1, h2⟩ := combinedGeneratorSystem m γ e
+      obtain ⟨γ, h1, h2⟩ := hMinExists m γ e
       exact Finset.notMem_empty _ (h m hm γ h1 h2)
     rw [this, finrank_bot]
     exact Nat.zero_le _
   · have z : ∀ m ∈ W, ∀ γ' < γ, cf γ' m = 0 := fun m hm γ' l => by
       by_contra e
-      obtain ⟨δ, h1, h2⟩ := combinedGeneratorSystem m γ' e
+      obtain ⟨δ, h1, h2⟩ := hMinExists m γ' e
       have := h2 γ' e
       rcases Finset.mem_insert.1 (h m hm δ h1 h2) with p | p
       · exact absurd l (not_lt.2 (p ▸ this))
@@ -67,13 +67,13 @@ theorem sup_span_singleton (h : P K E J I) {g : R} (hg : g ∈ E) (hI : ∀ r �
     · exact ⟨(h1 i).1, Ideal.mem_sup_left (h1 i).2⟩
   · rw [Fin.sum_univ_succ] at hs
     simp only [Fin.cons_zero, Fin.cons_succ] at hs
-    have prodB : b 0 = 0 := (hb 0).resolve_right fun u => e (by
+    have hb0 : b 0 = 0 := (hb 0).resolve_right fun u => e (by
       have : b 0 * g ∈ I := by
         rw [eq_neg_of_add_eq_zero_left hs]
         exact I.neg_mem (I.sum_mem fun i _ => I.mul_mem_left _ (h1 i).2)
       exact (I.unit_mul_mem_iff_mem u).1 this)
-    rw [prodB, zero_mul, zero_add] at hs
-    exact Fin.cases prodB (h2 (fun i => b i.succ) (fun i => hb _) hs)
+    rw [hb0, zero_mul, zero_add] at hs
+    exact Fin.cases hb0 (h2 (fun i => b i.succ) (fun i => hb _) hs)
   · obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hx
     obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton'.1 hz
     obtain ⟨c, hc⟩ := hm r
@@ -118,7 +118,7 @@ theorem chain_of_normal {S Y : Set R} (hS : S.Finite) (hY : Y.Finite) (e : m = I
       have hPowSuccLe : m ^ (d + 1) ≤ m ^ d := Ideal.pow_le_pow_right (Nat.le_succ d)
       have l1 : A ^ i * m ^ (d + 1) ≤ A ^ i * m ^ d := Ideal.mul_mono_right hPowSuccLe
       rwa [sp, sup_assoc, sup_eq_right.2 l1] at this
-  have levelUltrafilter : ∀ i ≤ j, P K E (A ^ j) (A ^ i) := by
+  have hPPow : ∀ i ≤ j, P K E (A ^ j) (A ^ i) := by
     intro i hi
     induction hi using Nat.decreasingInduction with
     | self => exact ⟨0, Fin.elim0, fun i => i.elim0, fun _ _ _ i => i.elim0, fun f hf => mem_sup_left hf⟩
@@ -126,7 +126,7 @@ theorem chain_of_normal {S Y : Set R} (hS : S.Finite) (hY : Y.Finite) (e : m = I
       have := inner i hi ih 0 (Nat.zero_le _)
       have hPowSuccLe : A ^ (i + 1) ≤ A ^ i := Ideal.pow_le_pow_right (Nat.le_succ i)
       rwa [pow_zero, mul_one, sup_eq_right.2 hPowSuccLe] at this
-  have := levelUltrafilter 0 (Nat.zero_le _)
+  have := hPPow 0 (Nat.zero_le _)
   rwa [pow_zero, Ideal.one_eq_top] at this
 end
 
@@ -135,7 +135,7 @@ theorem exists_pow_mul_mem_of_mem_ratio_field {k K : Type} [Field k] [Field K] [
   have o : ∀ c : k, algebraMap k K c ∈ U ^ 0 := fun c => by
     rw [pow_zero]
     exact Submodule.algebraMap_mem c
-  have one_le_I_one : (1 : K) ∈ U ^ 0 := map_one (algebraMap k K) ▸ o 1
+  have hOneMem : (1 : K) ∈ U ^ 0 := map_one (algebraMap k K) ▸ o 1
   have mm : ∀ {c d : ℕ} {x y : K}, x ∈ U ^ c → y ∈ U ^ d → x * y ∈ U ^ (c + d) := fun hx hy => by
     rw [pow_add]
     exact mul_mem_mul hx hy
@@ -143,9 +143,9 @@ theorem exists_pow_mul_mem_of_mem_ratio_field {k K : Type} [Field k] [Field K] [
   | mem x hx =>
     obtain ⟨g, hg, g', hg', rfl⟩ := hx
     by_cases z : g' = 0
-    · exact ⟨0, 1, one_le_I_one, one_ne_zero, by rw [z, div_zero, mul_zero]; exact zero_mem _⟩
+    · exact ⟨0, 1, hOneMem, one_ne_zero, by rw [z, div_zero, mul_zero]; exact zero_mem _⟩
     · exact ⟨1, g', by rwa [pow_one], z, by rwa [pow_one, mul_div_cancel₀ _ z]⟩
-  | algebraMap x => exact ⟨0, 1, one_le_I_one, one_ne_zero, by rw [one_mul]; exact o x⟩
+  | algebraMap x => exact ⟨0, 1, hOneMem, one_ne_zero, by rw [one_mul]; exact o x⟩
   | add x y _ _ hx hy =>
     obtain ⟨c, w, h1, h2, h3⟩ := hx
     obtain ⟨d, v, h4, h5, hMem140⟩ := hy
@@ -216,14 +216,14 @@ theorem low (hq : 0 < q) (D : ℕ) {n : ℕ} (J : Ideal (MvPowerSeries (Fin q) K
   have cd : ι.card = (D + 1 + q - 1).choose q := by
     rw [hι, Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_option, Fintype.card_fin,
       show q + 1 + D - 1 = D + q by omega, show D + 1 + q - 1 = D + q by omega, Nat.choose_symm_add]
-  have scaleChain : ∀ f : ι, f.1 none + f.1.some.degree = D := fun f => by
+  have hDegSum : ∀ f : ι, f.1 none + f.1.some.degree = D := fun f => by
     have := (Finset.mem_finsuppAntidiag.1 (hι.le f.2)).1
     rw [Finsupp.degree_eq_sum, ← this]
     exact (Fintype.sum_option f.1).symm
   have inj : Function.Injective fun f : ι => f.1.some := fun f f' e => by
     have e' : f.1.some = f'.1.some := e
-    have h1 := scaleChain f
-    have h2 := scaleChain f'
+    have h1 := hDegSum f
+    have h2 := hDegSum f'
     rw [e'] at h1
     ext o
     rcases o with _ | o
@@ -234,10 +234,10 @@ theorem low (hq : 0 < q) (D : ℕ) {n : ℕ} (J : Ideal (MvPowerSeries (Fin q) K
     refine eq_top_iff.2 fun v _ => ?_
     have e : π (Function.extend (fun f : ι => f.1.some) v 0) = v := funext fun f => inj.extend_apply v 0 f
     obtain ⟨y, hy, z, hz, e'⟩ := Submodule.mem_sup.1 (h (Function.extend (fun f : ι => f.1.some) v 0))
-    have hyPos : π y = 0 := funext fun f => coeff_of_lt_order (lt_of_lt_of_le (by
-      have := scaleChain f
+    have hPiZero : π y = 0 := funext fun f => coeff_of_lt_order (lt_of_lt_of_le (by
+      have := hDegSum f
       exact_mod_cast (show f.1.some.degree < D + 1 by omega)) (hIndexJ y hy))
-    rw [← e, ← e', map_add, hyPos, zero_add, range_comp, ← Submodule.map_span]
+    rw [← e, ← e', map_add, hPiZero, zero_add, range_comp, ← Submodule.map_span]
     exact mem_map_of_mem hz
   have := finrank_le_of_span_eq_top top
   rwa [finrank_fintype_fun_eq_card, Fintype.card_coe, cd, Fintype.card_fin] at this
@@ -262,9 +262,9 @@ theorem count2 {F : Type} [Field F] [Algebra F K] (τ : F →+* MvPowerSeries (F
       map_zero' := Finset.sum_eq_zero fun p _ => by rw [Pi.zero_apply, map_zero, zero_mul]
       map_add' := fun a b => by simp only [Pi.add_apply, map_add, add_mul, Finset.sum_add_distrib] }
   have hT : ∀ c, T c = ∑ p, τ (c p) * (C (u p.2) * (C (w p.1) * g p.1)) := fun _ => rfl
-  have hSTrans : ∀ (f : F) c, T (f • c) = τ f * T c := fun f c => by
+  have hTSmul : ∀ (f : F) c, T (f • c) = τ f * T c := fun f c => by
     simp only [hT, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum, mul_assoc]
-  have hTerm2 : ∀ c, T c = 0 → c = 0 := fun c h => by
+  have hTInj : ∀ c, T c = 0 → c = 0 := fun c h => by
     have cc : ∀ l, constantCoeff ((∑ i, τ (c (l, i)) * C (u i)) * C (w l)) = 0 → ∀ i, c (l, i) = 0 := fun l z => by
       simp only [map_mul, map_sum, hτ, constantCoeff_C, ← Algebra.smul_def] at z
       exact Fintype.linearIndependent_iff.1 hu _ ((mul_eq_zero.1 z).resolve_right (hw l))
@@ -279,8 +279,8 @@ theorem count2 {F : Type} [Field F] [Algebra F K] (τ : F →+* MvPowerSeries (F
   have := up (F := F) (fun γ : DegLex (Fin q →₀ ℕ) => (coeff (R := K) (ofDegLex γ)).toAddMonoidHom.comp T) V (fun γ c => hV _ (hDataZ c) _)
     (fun γ f c h => by
       show coeff (ofDegLex γ) (T (f • c)) = f • coeff (ofDegLex γ) (T c)
-      rw [hSTrans, lead (τ f) (T c) _ fun γ' l => h (toDegLex γ') (Finsupp.DegLex.lt_iff.2 (.inl l)), hτ, Algebra.smul_def])
-    (fun c h => hTerm2 c (MvPowerSeries.ext fun γ => h (toDegLex γ))) (fin.toFinset.map toDegLex.toEmbedding) ⊤
+      rw [hTSmul, lead (τ f) (T c) _ fun γ' l => h (toDegLex γ') (Finsupp.DegLex.lt_iff.2 (.inl l)), hτ, Algebra.smul_def])
+    (fun c h => hTInj c (MvPowerSeries.ext fun γ => h (toDegLex γ))) (fin.toFinset.map toDegLex.toEmbedding) ⊤
     fun c _ γ h1 h2 => Finset.mem_map.2 ⟨ofDegLex γ, fin.mem_toFinset.2 (hG _ (hDataZ c) _ h1 fun γ' l => h2 (toDegLex γ') l), rfl⟩
   rwa [finrank_top, finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Finset.card_map,
     ← Set.ncard_eq_toFinset_card G fin, mul_comm n] at this

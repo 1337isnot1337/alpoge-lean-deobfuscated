@@ -92,7 +92,7 @@ theorem prod_pow_mem2 (Φ : WittAuxiliary.Filtration2 S) {σ : Type*} (s : Finse
 
 end RingLemmas
 
-section BasicProperties2
+section Params3
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
 
 theorem ev_monomial_mem {κ : Type} {dep : κ → ℕ} {S : Type} [CommRing S] [Algebra K S]
@@ -169,7 +169,7 @@ theorem rescale_cleared_degree (hn : 0 < n) (k : ℕ) :
   field_simp
   ring
 
-end BasicProperties2
+end Params3
 
 section Clear
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)

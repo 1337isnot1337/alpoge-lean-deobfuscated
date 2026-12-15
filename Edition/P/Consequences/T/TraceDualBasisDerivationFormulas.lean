@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
 
-section Aux2
+section TensorCoeffs
 variable {F : Type} [Field F] (m : ℕ) (T : Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → F[X])
 
 def traceTableMatrix : Matrix (Fin (m + 1)) (Fin (m + 1)) F[X] := Matrix.of fun l l' => T l l' 0
@@ -33,12 +33,12 @@ def dualDerivPolyCoeff (l : Fin (m + 1)) : ℕ → Fin (m + 1) → F[X]
       ((k + 1 : ℕ) : F[X]) * dualDerivPolyCoeff l k a * derivative (traceTableDet m T) +
       ∑ b, dualDerivPolyCoeff l k b * basisDerivPolyMatrix m T b a
 
-end Aux2
+end TensorCoeffs
 
 section Algebra
 variable {F K : Type} [Field F] [CharZero F] [Field K] [Algebra F K]
 
-section DualDerivationBasis2
+section IntermediateFieldFacts
 open IntermediateField
 
 omit [CharZero F] in
@@ -78,7 +78,7 @@ private theorem trace_basis_mul_eq_table_zero (𝓑 : IntegralBasisData F K) (c 
       Module.finrank_eq_card_basis 𝓑.ω]
     simp [mul_comm]
   · intro b _ hb
-    rw [𝓑.trace_pow_eq b hb, smul_zero]
+    rw [𝓑.traceZero b hb, smul_zero]
   · simp
 
 omit [CharZero F] in
@@ -108,7 +108,7 @@ private theorem trace_deriv_basis_mul (𝓑 : IntegralBasisData F K) (l j : Fin 
     simp_rw [mul_smul_comm, map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply,
       Finsupp.smul_apply, repr_basis_mul_eq_table, smul_eq_mul]
     rfl
-  have hStep17 : ∀ a, 𝓑.ω.repr (𝓑.D (𝓑.ω l) * 𝓑.ω j * 𝓑.ω a) a =
+  have hReprEq : ∀ a, 𝓑.ω.repr (𝓑.D (𝓑.ω l) * 𝓑.ω j * 𝓑.ω a) a =
       ∑ b, (τ (derivative (𝓑.table l a b)) * τ (𝓑.table j b a) +
         τ (𝓑.table l a b) * 𝓑.ω.repr (𝓑.ω j * 𝓑.D (𝓑.ω b)) a) -
       ∑ e, 𝓑.ω.repr (𝓑.ω j * 𝓑.D (𝓑.ω a)) e * τ (𝓑.table l e a) := by
@@ -122,7 +122,7 @@ private theorem trace_deriv_basis_mul (𝓑 : IntegralBasisData F K) (l j : Fin 
     rw [mul_add, mul_smul_comm, mul_smul_comm, map_add, map_smul, map_smul, Finsupp.add_apply,
       Finsupp.smul_apply, Finsupp.smul_apply, repr_basis_mul_eq_table, smul_eq_mul, smul_eq_mul]
   rw [trace_eq_sum_repr_mul]
-  simp_rw [hStep17, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  simp_rw [hReprEq, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   rw [Finset.sum_comm (f := fun a e => 𝓑.ω.repr (𝓑.ω j * 𝓑.D (𝓑.ω a)) e * τ (𝓑.table l e a))]
   simp_rw [mul_comm (𝓑.ω.repr _ _) (τ _)]
   ring
@@ -158,20 +158,20 @@ private theorem traceTableDet_mul_repr_deriv (𝓑 : IntegralBasisData F K) (l a
   have key := congrArg (· * M₀.adjugate) hmul
   simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_adjugate,
     Matrix.mul_one] at key
-  have hEntryBound := congrFun (congrFun key l) a
+  have hKeyLA := congrFun (congrFun key l) a
   have hc : algebraMap F F⟮𝓑.t⟯ ((𝓑.m + 1 : F)⁻¹) * ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) = 1 := by
     rw [← map_natCast (algebraMap F F⟮𝓑.t⟯), ← map_mul, Nat.cast_succ,
       inv_mul_cancel₀ (Nat.cast_add_one_ne_zero _), map_one]
   have hdisc : aeval (AdjoinSimple.gen F 𝓑.t) (traceTableDet 𝓑.m 𝓑.table) = M₀.det := by
     rw [hM5, ← RingHom.map_det]; rfl
-  have hDerivative : aeval (AdjoinSimple.gen F 𝓑.t) (basisDerivPolyMatrix 𝓑.m 𝓑.table l a) =
+  have hAevalEq : aeval (AdjoinSimple.gen F 𝓑.t) (basisDerivPolyMatrix 𝓑.m 𝓑.table l a) =
       algebraMap F F⟮𝓑.t⟯ ((𝓑.m + 1 : F)⁻¹) * (φ.mapMatrix N * M₀.adjugate) l a := by
     rw [hM5, ← RingHom.map_adjugate, ← map_mul]
     simp only [basisDerivPolyMatrix, Matrix.smul_apply, smul_eq_mul, RingHom.mapMatrix_apply,
       hφ, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_mul, aeval_C, hN, Matrix.mul_apply,
       Matrix.map_apply, map_sum]
-  simp only [Matrix.smul_apply, smul_eq_mul, hΓ, Matrix.of_apply] at hEntryBound
-  rw [hdisc, hDerivative, ← hEntryBound]
+  simp only [Matrix.smul_apply, smul_eq_mul, hΓ, Matrix.of_apply] at hKeyLA
+  rw [hdisc, hAevalEq, ← hKeyLA]
   linear_combination -(M₀.det * (𝓑.ω.repr (𝓑.D (𝓑.ω l))) a) * hc
 
 theorem traceTableDet_mul_deriv_basis (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m + 1)) :
@@ -183,7 +183,7 @@ theorem traceTableDet_mul_deriv_basis (𝓑 : IntegralBasisData F K) (l : Fin (�
     Algebra.smul_def,
     map_mul, mul_assoc]
 
-end DualDerivationBasis2
+end IntermediateFieldFacts
 
 omit [CharZero F] in
 open IntermediateField in
@@ -203,7 +203,7 @@ private theorem trace_basis_eq_ite (𝓑 : IntegralBasisData F K) (b : Fin (𝓑
   · subst h
     rw [𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin, nsmul_eq_mul, mul_one]
-  · exact 𝓑.trace_pow_eq b h
+  · exact 𝓑.traceZero b h
 
 omit [CharZero F] in
 open IntermediateField in
@@ -219,28 +219,28 @@ theorem traceTableDet_mul_dual (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m +
     aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) * 𝓑.dual l =
       ∑ a, aeval 𝓑.t (dualBasisPolyMatrix 𝓑.m 𝓑.table l a) * 𝓑.ω a := by
   classical
-  set scaleVar : F⟮𝓑.t⟯ := ⟨𝓑.t, mem_adjoin_simple_self F 𝓑.t⟩ with hTMem
-  set φ : F[X] →+* F⟮𝓑.t⟯ := (aeval scaleVar).toRingHom with hφ
+  set genElem : F⟮𝓑.t⟯ := ⟨𝓑.t, mem_adjoin_simple_self F 𝓑.t⟩ with hTMem
+  set φ : F[X] →+* F⟮𝓑.t⟯ := (aeval genElem).toRingHom with hφ
   set M : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) F⟮𝓑.t⟯ :=
     φ.mapMatrix (traceTableMatrix 𝓑.m 𝓑.table) with hM
   set β := 𝓑.ω.repr (𝓑.dual l) with hBetaDef
   set N : F⟮𝓑.t⟯ := ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) with hN
   have hNF : N = algebraMap F F⟮𝓑.t⟯ ((𝓑.m + 1 : ℕ) : F) := by rw [hN, map_natCast]
-  have hNBound : N ≠ 0 := by
+  have hNNeZero : N ≠ 0 := by
     rw [hNF]
     exact (map_ne_zero (algebraMap F F⟮𝓑.t⟯)).mpr (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
   have hβ : Matrix.mulVec M ⇑β = N⁻¹ • Pi.single l 1 := by
     funext l'
-    have h := 𝓑.trace_dualBasis_mul l' l
+    have h := 𝓑.deltaBound l' l
     rw [← 𝓑.ω.sum_repr (𝓑.dual l), Finset.mul_sum, map_sum] at h
     simp_rw [mul_smul_comm, map_smul, trace_mul_basis_eq, smul_eq_mul] at h
     simp only [Matrix.mulVec, dotProduct, hM, RingHom.mapMatrix_apply, Matrix.map_apply,
       traceTableMatrix, Matrix.of_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
-    rw [eq_inv_mul_iff_mul_eq₀ hNBound, Finset.mul_sum, ← h]
+    rw [eq_inv_mul_iff_mul_eq₀ hNNeZero, Finset.mul_sum, ← h]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [hφ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     ring
-  have hDetAux4 : M.det • β = N⁻¹ • fun a => M.adjugate a l := by
+  have hDetSmul : M.det • β = N⁻¹ • fun a => M.adjugate a l := by
     have := congrArg (Matrix.mulVec M.adjugate) hβ
     simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec,
       Matrix.one_mulVec, Matrix.mulVec_smul] at this
@@ -251,7 +251,7 @@ theorem traceTableDet_mul_dual (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m +
   have hΔ : aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) = algebraMap F⟮𝓑.t⟯ K M.det := by
     rw [aeval_eq_algebraMap_aeval_gen, traceTableDet, hM, ← RingHom.map_det]
     rfl
-  have hDual : ∀ a, aeval 𝓑.t (dualBasisPolyMatrix 𝓑.m 𝓑.table l a) =
+  have hAevalTable : ∀ a, aeval 𝓑.t (dualBasisPolyMatrix 𝓑.m 𝓑.table l a) =
       algebraMap F⟮𝓑.t⟯ K (N⁻¹ * M.adjugate a l) := by
     intro a
     rw [aeval_eq_algebraMap_aeval_gen, hM, ← RingHom.map_adjugate]
@@ -262,14 +262,14 @@ theorem traceTableDet_mul_dual (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m +
     rfl
   rw [hΔ, ← 𝓑.ω.sum_repr (𝓑.dual l), Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
-  have ha := congrFun hDetAux4 a
+  have ha := congrFun hDetSmul a
   simp only [Pi.smul_apply, smul_eq_mul] at ha
-  rw [hDual, Algebra.smul_def, ← mul_assoc, ← map_mul, ha]
+  rw [hAevalTable, Algebra.smul_def, ← mul_assoc, ← map_mul, ha]
 
 theorem traceTableDet_pow_mul_iter_deriv_dual (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m + 1)) (k : ℕ) :
     aeval 𝓑.t (traceTableDet 𝓑.m 𝓑.table) ^ (k + 1) * 𝓑.D^[k] (𝓑.dual l) =
       ∑ a, aeval 𝓑.t (dualDerivPolyCoeff 𝓑.m 𝓑.table l k a) * 𝓑.ω a := by
-  have hEvalNe : ∀ p : F[X], 𝓑.D (aeval 𝓑.t p) = aeval 𝓑.t (derivative p) := fun p => by
+  have hDerivAeval : ∀ p : F[X], 𝓑.D (aeval 𝓑.t p) = aeval 𝓑.t (derivative p) := fun p => by
     rw [Derivation.map_aeval, 𝓑.hTrans4, smul_eq_mul, mul_one]
   induction k with
   | zero => simpa [dualDerivPolyCoeff] using traceTableDet_mul_dual 𝓑 l
@@ -284,15 +284,15 @@ theorem traceTableDet_pow_mul_iter_deriv_dual (𝓑 : IntegralBasisData F K) (l 
     set Q : Fin (𝓑.m + 1) → Fin (𝓑.m + 1) → K :=
       fun a b => aeval 𝓑.t (basisDerivPolyMatrix 𝓑.m 𝓑.table a b)
       with hQ
-    have hAux : δ ^ (k + 1 + 1) * 𝓑.D f =
+    have hPowDeriv : δ ^ (k + 1 + 1) * 𝓑.D f =
         δ * 𝓑.D (δ ^ (k + 1) * f) - ((k + 1 : ℕ) : K) * 𝓑.D δ * (δ ^ (k + 1) * f) := by
       rw [Derivation.leibniz, Derivation.leibniz_pow]
       simp only [smul_eq_mul, nsmul_eq_mul, Nat.add_sub_cancel]
       ring
-    have hDSum : 𝓑.D (∑ a, P a * 𝓑.ω a) = ∑ a, (P a * 𝓑.D (𝓑.ω a) + 𝓑.ω a * P' a) := by
+    have hDerivSum : 𝓑.D (∑ a, P a * 𝓑.ω a) = ∑ a, (P a * 𝓑.D (𝓑.ω a) + 𝓑.ω a * P' a) := by
       rw [map_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hP, hP', hEvalNe]
+      rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hP, hP', hDerivAeval]
     have hsum : ∑ a, δ * (P a * 𝓑.D (𝓑.ω a)) = ∑ a, (∑ b, P b * Q b a) * 𝓑.ω a := by
       have h1 : ∀ a, δ * (P a * 𝓑.D (𝓑.ω a)) = ∑ b, P a * Q a b * 𝓑.ω b := fun a => by
         rw [mul_left_comm, hδ, traceTableDet_mul_deriv_basis, Finset.mul_sum]
@@ -305,9 +305,9 @@ theorem traceTableDet_pow_mul_iter_deriv_dual (𝓑 : IntegralBasisData F K) (l 
       rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun a _ => ?_
       simp only [dualDerivPolyCoeff, map_add, map_sub, map_mul, map_sum, map_natCast, hP, hP', hQ,
-        hδ, hEvalNe]
+        hδ, hDerivAeval]
       ring
-    rw [Function.iterate_succ_apply', ← hf, hAux, ih, hDSum, hrhs]
+    rw [Function.iterate_succ_apply', ← hf, hPowDeriv, ih, hDerivSum, hrhs]
     have e1 : δ * ∑ a, (P a * 𝓑.D (𝓑.ω a) + 𝓑.ω a * P' a) =
         ∑ a, δ * (P a * 𝓑.D (𝓑.ω a)) + ∑ a, P' a * δ * 𝓑.ω a := by
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]

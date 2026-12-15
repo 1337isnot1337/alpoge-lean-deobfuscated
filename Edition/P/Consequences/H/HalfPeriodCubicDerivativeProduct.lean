@@ -53,36 +53,36 @@ theorem weierstrass_p_cubic_eq_zero_of_double_mem (Λ : PeriodPair) {z : ℂ} (h
   ring
 
 theorem weierstrass_p_ne_half_period_of_sub_not_mem (hA : ComplexUniformization3) (Λ : PeriodPair) {z w : ℂ} (hz : z ∉ Λ.lattice)
-    (hw : w ∉ Λ.lattice) (hWeightAux4 : 2 * w ∈ Λ.lattice) (hzw : z - w ∉ Λ.lattice) :
+    (hw : w ∉ Λ.lattice) (hTwoW : 2 * w ∈ Λ.lattice) (hzw : z - w ∉ Λ.lattice) :
     Λ.weierstrassP z ≠ Λ.weierstrassP w := by
   intro he
-  obtain ⟨φ, -, hKer, hx⟩ := hA _ Λ (short_curve_compatible_period_pair Λ)
-  have hP : φ z ≠ 0 := fun h => hz ((hKer z).1 h)
-  have hQ : φ w ≠ 0 := fun h => hw ((hKer w).1 h)
+  obtain ⟨φ, -, hPhiZeroIff, hx⟩ := hA _ Λ (short_curve_compatible_period_pair Λ)
+  have hP : φ z ≠ 0 := fun h => hz ((hPhiZeroIff z).1 h)
+  have hQ : φ w ≠ 0 := fun h => hw ((hPhiZeroIff w).1 h)
   have h2 : φ w + φ w = 0 := by
-    rw [← map_add, hKer, ← two_mul]
-    exact hWeightAux4
+    rw [← map_add, hPhiZeroIff, ← two_mul]
+    exact hTwoW
   have hxe : (φ z).xRep 0 = (φ w).xRep 0 := by rw [hx z hz, hx w hw, he]
-  exact hzw ((hKer _).1 (by rw [map_sub, eq_of_x_eq_two_torsion hP hQ h2 hxe, sub_self]))
+  exact hzw ((hPhiZeroIff _).1 (by rw [map_sub, eq_of_x_eq_two_torsion hP hQ h2 hxe, sub_self]))
 
 theorem half_derivative_product_of_cubic_roots (e₁ e₂ e₃ g₂ g₃ : ℂ) (h₁ : 4 * e₁ ^ 3 - g₂ * e₁ - g₃ = 0)
     (h₂ : 4 * e₂ ^ 3 - g₂ * e₂ - g₃ = 0) (h₃ : 4 * e₃ ^ 3 - g₂ * e₃ - g₃ = 0) (h12 : e₁ ≠ e₂)
     (h13 : e₁ ≠ e₃) (h23 : e₂ ≠ e₃) :
     (6 * e₁ ^ 2 - g₂ / 2) * (6 * e₂ ^ 2 - g₂ / 2) * (6 * e₃ ^ 2 - g₂ / 2) =
       -(g₂ ^ 3 - 27 * g₃ ^ 2) / 2 := by
-  have hRightBound : 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂ = 0 := by
+  have hE1E2 : 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) - g₂ = 0 := by
     apply mul_left_cancel₀ (sub_ne_zero.2 h12)
     linear_combination h₁ - h₂
-  have hBound13_2 : 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂ = 0 := by
+  have hE1E3 : 4 * (e₁ ^ 2 + e₁ * e₃ + e₃ ^ 2) - g₂ = 0 := by
     apply mul_left_cancel₀ (sub_ne_zero.2 h13)
     linear_combination h₁ - h₃
   have hs : e₁ + e₂ + e₃ = 0 := by
     apply mul_left_cancel₀ (sub_ne_zero.2 h23)
-    linear_combination (hRightBound - hBound13_2) / 4
-  have heThreeEq : e₃ = -e₁ - e₂ := by linear_combination hs
+    linear_combination (hE1E2 - hE1E3) / 4
+  have hE3Eq : e₃ = -e₁ - e₂ := by linear_combination hs
   have hg₃ : g₃ = 4 * e₁ ^ 3 - g₂ * e₁ := by linear_combination -h₁
-  have hg₂ : g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) := by linear_combination -hRightBound
-  rw [hg₃, hg₂, heThreeEq]
+  have hg₂ : g₂ = 4 * (e₁ ^ 2 + e₁ * e₂ + e₂ ^ 2) := by linear_combination -hE1E2
+  rw [hg₃, hg₂, hE3Eq]
   ring
 
 end HalfPeriodProductOfComplexUniformization
@@ -103,8 +103,7 @@ theorem half_period_product_of_uniformization : HalfPeriodProductOfComplexUnifor
   have d₃ : 2 * ((Λ.ω₁ + Λ.ω₂) / 2) ∈ Λ.lattice := by
     rw [mul_div_cancel₀ _ two_ne_zero]
     exact add_mem Λ.ω₁_mem_lattice Λ.ω₂_mem_lattice
-  refine half_derivative_product_of_cubic_roots _ _ _ _ _ (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₁ d₁)
-      (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₂ d₂)
+  refine half_derivative_product_of_cubic_roots _ _ _ _ _ (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₁ d₁) (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₂ d₂)
     (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₃ d₃) (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₁ h₂ d₂ ?_)
     (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₁ h₃ d₃ ?_) (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₂ h₃ d₃ ?_)
   · exact not_mem_lattice_of_nonintegral_coords (1 / 2) (-1 / 2) (by push_cast; ring) (by norm_num)

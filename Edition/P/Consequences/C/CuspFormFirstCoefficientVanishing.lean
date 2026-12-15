@@ -18,36 +18,36 @@ theorem coeff_one_eq_zero_of_diag_slash_T_invariant {M p : ℕ} [NeZero p] (hp :
     (hT : (⇑f ∣[(2 : ℤ)] diagOneP p) ∣[(2 : ℤ)] ModularGroup.T = ⇑f ∣[(2 : ℤ)] diagOneP p) :
     a 1 = 0 := by
   have hpos : (0 : ℝ) < p := Nat.cast_pos.mpr hp.pos
-  have hCp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have hDetAux4 : (diagOneP p).det.val = p := by
+  have hPNe : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hDet : (diagOneP p).det.val = p := by
     simp [Matrix.GeneralLinearGroup.val_det_apply, coe_diagOneP, Matrix.det_fin_two]
-  have hSmulCompat : ∀ z : ℍ, ((diagOneP p • z : ℍ) : ℂ) = (z : ℂ) / p := fun z ↦ by
-    rw [coe_smul_of_det_pos (hDetAux4 ▸ hpos)]
+  have hSmul : ∀ z : ℍ, ((diagOneP p • z : ℍ) : ℂ) = (z : ℂ) / p := fun z ↦ by
+    rw [coe_smul_of_det_pos (hDet ▸ hpos)]
     simp [num, denom, coe_diagOneP]
-  have hSlash2 : ∀ z : ℍ,
+  have hSlash : ∀ z : ℍ,
       (⇑f ∣[(2 : ℤ)] diagOneP p) z = f (diagOneP p • z) * (p : ℂ)⁻¹ := fun z ↦ by
-    rw [ModularForm.slash_apply, hDetAux4]
-    simp [σ, hDetAux4, hpos, denom, coe_diagOneP]
+    rw [ModularForm.slash_apply, hDet]
+    simp [σ, hDet, hpos, denom, coe_diagOneP]
     field_simp
   have hvadd : ∀ τ : ℍ, f ((((1 : ℤ) : ℝ) / p) +ᵥ τ) = f τ := fun τ ↦ by
     let w : ℍ := ⟨(p : ℂ) * τ, by simpa [hpos] using τ.im_pos⟩
     have e1 : diagOneP p • w = τ := by
       ext
-      rw [hSmulCompat]
+      rw [hSmul]
       simp [w]
       field_simp
     have e2 : diagOneP p • ((1 : ℝ) +ᵥ w) = (((1 : ℤ) : ℝ) / p) +ᵥ τ := by
       ext
-      rw [hSmulCompat, coe_vadd, coe_vadd]
+      rw [hSmul, coe_vadd, coe_vadd]
       simp [w]
       field_simp
-    have hCardLe : denom (ModularGroup.T : GL (Fin 2) ℝ) (w : ℂ) = 1 := by
+    have hDenomT : denom (ModularGroup.T : GL (Fin 2) ℝ) (w : ℂ) = 1 := by
       rw [ModularGroup.denom_apply]
       simp [ModularGroup.coe_T]
     have h1 := congrFun hT w
-    rw [ModularForm.SL_slash_apply, hSlash2, hSlash2, modular_T_smul, e1, e2] at h1
-    rw [hCardLe, one_zpow, mul_one] at h1
-    exact mul_right_cancel₀ (inv_ne_zero hCp) (by simpa using h1)
+    rw [ModularForm.SL_slash_apply, hSlash, hSlash, modular_T_smul, e1, e2] at h1
+    rw [hDenomT, one_zpow, mul_one] at h1
+    exact mul_right_cancel₀ (inv_ne_zero hPNe) (by simpa using h1)
   have h₁ := first_coeff_zero_of_fractional_period hp f 1 (by exact_mod_cast hp.not_dvd_one) hvadd
   rw [hf 1] at h₁
   exact_mod_cast h₁

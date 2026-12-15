@@ -18,12 +18,12 @@ theorem valuation_aeval_le_pow_totalDegree {σ Γ : Type} [LinearOrderedCommGrou
   conv_lhs => rw [c.as_sum, map_sum]
   refine v.map_sum_le fun s hs => ?_
   rw [aeval_monomial, map_mul]
-  have hProdBound : v (s.prod fun i e => ξ i ^ e) ≤ μ ^ (s.sum fun _ e => e) := by
+  have hValProd : v (s.prod fun i e => ξ i ^ e) ≤ μ ^ (s.sum fun _ e => e) := by
     rw [Finsupp.prod, map_prod, Finsupp.sum, ← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_le_prod fun i _ => by rw [map_pow]; exact pow_le_pow_left₀ zero_le (hξ i) _
   calc v (algebraMap k K (c.coeff s)) * v (s.prod fun i e => ξ i ^ e)
         ≤ 1 * μ ^ (s.sum fun _ e => e) :=
-        mul_le_mul' (hk _) hProdBound
+        mul_le_mul' (hk _) hValProd
     _ ≤ μ ^ c.totalDegree := by rw [one_mul]; exact pow_le_pow_right₀ hμ (le_totalDegree hs)
 
 theorem dominates_of_bounded_monic_relation {n j : ℕ} (ξ : Fin n → K) (w : K)

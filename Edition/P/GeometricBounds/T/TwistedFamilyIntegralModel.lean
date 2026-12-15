@@ -70,10 +70,10 @@ theorem twisted_family_integral_model : TwistedFamilyIntegralModel := by
   obtain ⟨j, hj⟩ := exists_nat_ge M
   obtain ⟨x, y, hxy, hx⟩ := exists_pell_solution_large j
   have hx' : (j : ℝ) + 1 ≤ x := by exact_mod_cast hx
-  have hRoot5 : (1 : ℝ) ≤ √2 := Real.one_le_sqrt.2 (by norm_num)
-  have hy : (y : ℝ) ≤ y * √2 := le_mul_of_one_le_right (Nat.cast_nonneg y) hRoot5
+  have hSqrtTwoGe : (1 : ℝ) ≤ √2 := Real.one_le_sqrt.2 (by norm_num)
+  have hy : (y : ℝ) ≤ y * √2 := le_mul_of_one_le_right (Nat.cast_nonneg y) hSqrtTwoGe
   have hy₀ : (0 : ℝ) ≤ y := Nat.cast_nonneg y
-  have hjZero : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+  have hjNonneg : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   refine ⟨x + y * √2, X * (X ^ 2 - C 2) ^ e - C 2 * (C (x : ℤ) * Q + C (y : ℤ) * P), by linarith,
     size_sub_le3 _ _ _ (by linarith) (by linarith) (by linarith), Polynomial.funext fun w => ?_⟩
   have hxy' : (x : ℂ) ^ 2 + 1 = 2 * y ^ 2 := by exact_mod_cast hxy
@@ -82,8 +82,8 @@ theorem twisted_family_integral_model : TwistedFamilyIntegralModel := by
   have hinv : 1 / (2 * (x + y * s)) = (y * s - x) / 2 := by
     have hmul : (2 * (x + y * s)) * ((y * s - x) / 2) = 1 := by linear_combination y ^ 2 * hs - hxy'
     rw [one_div, inv_eq_of_mul_eq_one_right hmul]
-  obtain ⟨hAdd2, hsub⟩ := hPQ (s * w)
-  rw [← mul_add_one, mul_pow] at hAdd2
+  obtain ⟨hPQBound, hsub⟩ := hPQ (s * w)
+  rw [← mul_add_one, mul_pow] at hPQBound
   rw [← mul_sub_one, mul_pow] at hsub
   have hsq : ((s * w) ^ 2 - 2) ^ e = s ^ (2 * e) * (w ^ 2 - 1) ^ e := by
     rw [pow_mul, ← mul_pow]
@@ -92,7 +92,7 @@ theorem twisted_family_integral_model : TwistedFamilyIntegralModel := by
   rw [eval_comp, eval_mul, eval_C, eval_X, eval_map, ← algebraMap_int_eq, ← aeval_def]
   simp only [symmetricLiftPolynomial, hinv, map_sub, map_add, map_mul, map_pow, aeval_X, map_ofNat, map_natCast, eval_mul,
     eval_sub, eval_add, eval_pow, eval_C, eval_X, eval_one, hsq]
-  linear_combination s * (x + y * s) / 2 * hAdd2 + s * (y * s - x) / 2 * hsub +
+  linear_combination s * (x + y * s) / 2 * hPQBound + s * (y * s - x) / 2 * hsub +
     (x * aeval (s * w) Q + y * aeval (s * w) P) * hs
 
 end ArithmeticCore.MilnorWood2.AbcCriteria

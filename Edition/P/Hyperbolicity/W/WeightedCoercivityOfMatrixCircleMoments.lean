@@ -99,7 +99,7 @@ private lemma integral_inv_pow_mul_eval_eq_two_pi_mul_coeff (hρ : 0 < ρ) (a : 
       pow_ne_zero _ (circleMap_ne_center hρ.ne')).mul
         (((continuous_circleMap 0 ρ).pow _).mul continuous_const))).intervalIntegrable _ _
 
-private lemma norm_pair_le_of_sq_norm_bound {q : ℝ} (hqPos2 : 0 ≤ q) (x y : Fin k → ℂ)
+private lemma norm_pair_le_of_sq_norm_bound {q : ℝ} (hqNonneg7 : 0 ≤ q) (x y : Fin k → ℂ)
     (h : ∑ i, ‖y i‖ ^ 2 ≤ q ^ 2 * ∑ i, ‖x i‖ ^ 2) :
     ‖∑ i, conj (x i) * y i‖ ≤ q * ∑ i, ‖x i‖ ^ 2 := by
   have hx0 : 0 ≤ ∑ i, ‖x i‖ ^ 2 := Finset.sum_nonneg fun _ _ => by positivity
@@ -110,7 +110,7 @@ private lemma norm_pair_le_of_sq_norm_bound {q : ℝ} (hqPos2 : 0 ≤ q) (x y : 
     _ ≤ √(∑ i, ‖x i‖ ^ 2) * (q * √(∑ i, ‖x i‖ ^ 2)) := by
         gcongr
         calc √(∑ i, ‖y i‖ ^ 2) ≤ √(q ^ 2 * ∑ i, ‖x i‖ ^ 2) := Real.sqrt_le_sqrt h
-          _ = q * √(∑ i, ‖x i‖ ^ 2) := by rw [Real.sqrt_mul (sq_nonneg q), Real.sqrt_sq hqPos2]
+          _ = q * √(∑ i, ‖x i‖ ^ 2) := by rw [Real.sqrt_mul (sq_nonneg q), Real.sqrt_sq hqNonneg7]
     _ = q * ∑ i, ‖x i‖ ^ 2 := by
         rw [mul_left_comm, Real.mul_self_sqrt hx0]
 
@@ -124,25 +124,25 @@ private noncomputable def circleMoment2 (G : ℂ → Fin k → Fin k → ℂ) (c
 
 variable {G : ℂ → Fin k → Fin k → ℂ} {c q : ℝ}
 
-private lemma continuous_matrix_poly_field2 (hGAux : Continuous fun θ => G (circleMap 0 ρ θ))
+private lemma continuous_matrix_poly_field2 (hContCircle : Continuous fun θ => G (circleMap 0 ρ θ))
     (a : Fin (N + 1) → Fin k → ℂ) : Continuous (matrixPolyField G c ρ a) :=
   continuous_pi fun i => continuous_const.mul (continuous_finsetSum _ fun j _ =>
-    ((continuous_apply j).comp ((continuous_apply i).comp hGAux)).mul
+    ((continuous_apply j).comp ((continuous_apply i).comp hContCircle)).mul
       ((continuous_vector_poly_coord2 a j).comp (continuous_circleMap 0 ρ)))
 
 private lemma continuous_inv_pow_mul_field (hρ : 0 < ρ)
-    (hGAux : Continuous fun θ => G (circleMap 0 ρ θ)) (a : Fin (N + 1) → Fin k → ℂ) (m : ℕ)
+    (hContCircle : Continuous fun θ => G (circleMap 0 ρ θ)) (a : Fin (N + 1) → Fin k → ℂ) (m : ℕ)
     (i : Fin k) : Continuous fun θ => ((circleMap 0 ρ θ) ^ m)⁻¹ * matrixPolyField G c ρ a θ i :=
   (((continuous_circleMap 0 ρ).pow m).inv₀ fun _ =>
-    pow_ne_zero _ (circleMap_ne_center hρ.ne')).mul ((continuous_apply i).comp (continuous_matrix_poly_field2 hGAux a))
+    pow_ne_zero _ (circleMap_ne_center hρ.ne')).mul ((continuous_apply i).comp (continuous_matrix_poly_field2 hContCircle a))
 
-private lemma circle_moment_add2 (hρ : 0 < ρ) (hGAux : Continuous fun θ => G (circleMap 0 ρ θ))
+private lemma circle_moment_add2 (hρ : 0 < ρ) (hContCircle : Continuous fun θ => G (circleMap 0 ρ θ))
     (a b : Fin (N + 1) → Fin k → ℂ) (m : Fin (N + 1)) (i : Fin k) :
     circleMoment2 G c ρ (a + b) m i = circleMoment2 G c ρ a m i + circleMoment2 G c ρ b m i := by
   unfold circleMoment2
   rw [← intervalIntegral.integral_add
-    ((continuous_inv_pow_mul_field hρ hGAux a m i).intervalIntegrable _ _)
-    ((continuous_inv_pow_mul_field hρ hGAux b m i).intervalIntegrable _ _)]
+    ((continuous_inv_pow_mul_field hρ hContCircle a m i).intervalIntegrable _ _)
+    ((continuous_inv_pow_mul_field hρ hContCircle b m i).intervalIntegrable _ _)]
   congr 1; funext θ
   simp only [matrixPolyField, vectorPoly, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
@@ -155,7 +155,7 @@ private lemma circle_moment_smul2 (s : ℂ) (a : Fin (N + 1) → Fin k → ℂ) 
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun n _ => ?_
   ring
 
-private lemma weighted_circle_moment_lower_bound (hρ : 0 < ρ) (hqPos2 : 0 ≤ q) (hGAux : Continuous fun θ => G (circleMap 0 ρ θ))
+private lemma weighted_circle_moment_lower_bound (hρ : 0 < ρ) (hqNonneg7 : 0 ≤ q) (hContCircle : Continuous fun θ => G (circleMap 0 ρ θ))
     (hcon : ∀ z ∈ sphere (0 : ℂ) ρ, ∀ ξ : Fin k → ℂ,
       ∑ i, ‖ξ i - ∑ j, (c : ℂ) * G z i j * ξ j‖ ^ 2 ≤ q ^ 2 * ∑ i, ‖ξ i‖ ^ 2)
     (a : Fin (N + 1) → Fin k → ℂ) :
@@ -166,7 +166,7 @@ private lemma weighted_circle_moment_lower_bound (hρ : 0 < ρ) (hqPos2 : 0 ≤ 
   set p : ℝ → Fin k → ℂ := fun θ i => vectorPoly a (circleMap 0 ρ θ) i with hp
   have hpc : Continuous p :=
     continuous_pi fun i => (continuous_vector_poly_coord2 a i).comp (continuous_circleMap 0 ρ)
-  have hFc : Continuous (matrixPolyField G c ρ a) := continuous_matrix_poly_field2 hGAux a
+  have hFc : Continuous (matrixPolyField G c ρ a) := continuous_matrix_poly_field2 hContCircle a
   have hP : ∫ θ in (0 : ℝ)..2 * π, ∑ i, conj (p θ i) * p θ i = ((2 * π * S : ℝ) : ℂ) := by
     rw [integral_conj_eval_mul_eq_sum_moments hρ a p hpc]
     simp only [hp, integral_inv_pow_mul_eval_eq_two_pi_mul_coeff hρ a]
@@ -178,35 +178,35 @@ private lemma weighted_circle_moment_lower_bound (hρ : 0 < ρ) (hqPos2 : 0 ≤ 
   have hQ : ∫ θ in (0 : ℝ)..2 * π, ∑ i, conj (p θ i) * matrixPolyField G c ρ a θ i =
       ∑ m : Fin (N + 1), ∑ i, conj (a m i) * (ρ : ℂ) ^ (2 * (m : ℕ)) * circleMoment2 G c ρ a m i :=
     integral_conj_eval_mul_eq_sum_moments hρ a _ hFc
-  have hRegularity : Continuous fun θ => ∑ i, conj (p θ i) * p θ i :=
+  have hNormSqCont2 : Continuous fun θ => ∑ i, conj (p θ i) * p θ i :=
     continuous_finsetSum _ fun i _ =>
       (Complex.continuous_conj.comp ((continuous_apply i).comp hpc)).mul ((continuous_apply i).comp hpc)
-  have hRegularity5 : Continuous fun θ => ∑ i, conj (p θ i) * matrixPolyField G c ρ a θ i :=
+  have hContInner : Continuous fun θ => ∑ i, conj (p θ i) * matrixPolyField G c ρ a θ i :=
     continuous_finsetSum _ fun i _ =>
       (Complex.continuous_conj.comp ((continuous_apply i).comp hpc)).mul ((continuous_apply i).comp hFc)
   have hA : ∫ θ in (0 : ℝ)..2 * π, ∑ i, conj (p θ i) * (p θ i - matrixPolyField G c ρ a θ i) =
       ((2 * π * S : ℝ) : ℂ) - ∑ m : Fin (N + 1), ∑ i, conj (a m i) * (ρ : ℂ) ^ (2 * (m : ℕ)) *
         circleMoment2 G c ρ a m i := by
-    rw [← hP, ← hQ, ← intervalIntegral.integral_sub (hRegularity.intervalIntegrable _ _)
-      (hRegularity5.intervalIntegrable _ _)]
+    rw [← hP, ← hQ, ← intervalIntegral.integral_sub (hNormSqCont2.intervalIntegrable _ _)
+      (hContInner.intervalIntegrable _ _)]
     congr 1; funext θ
     simp only [mul_sub, Finset.sum_sub_distrib]
-  have hPoint4 : ∀ θ : ℝ, ‖∑ i, conj (p θ i) * (p θ i - matrixPolyField G c ρ a θ i)‖ ≤
+  have hInnerBound : ∀ θ : ℝ, ‖∑ i, conj (p θ i) * (p θ i - matrixPolyField G c ρ a θ i)‖ ≤
       q * ∑ i, ‖p θ i‖ ^ 2 := by
     intro θ
-    refine norm_pair_le_of_sq_norm_bound hqPos2 (p θ) (fun i => p θ i - matrixPolyField G c ρ a θ i) ?_
+    refine norm_pair_le_of_sq_norm_bound hqNonneg7 (p θ) (fun i => p θ i - matrixPolyField G c ρ a θ i) ?_
     have e : ∀ i, p θ i - matrixPolyField G c ρ a θ i =
         p θ i - ∑ j, (c : ℂ) * G (circleMap 0 ρ θ) i j * p θ j := fun i => by
       simp only [matrixPolyField, Finset.mul_sum, mul_assoc, hp]
     simp only [e]
     exact hcon _ (circleMap_mem_sphere 0 hρ.le θ) (p θ)
-  have hNormProd : ∫ θ in (0 : ℝ)..2 * π, ∑ i, ‖p θ i‖ ^ 2 = 2 * π * S := by
+  have hIntegralNormSq : ∫ θ in (0 : ℝ)..2 * π, ∑ i, ‖p θ i‖ ^ 2 = 2 * π * S := by
     apply Complex.ofReal_injective
     rw [← intervalIntegral.integral_ofReal, ← hP]
     congr 1; funext θ
     push_cast
     exact Finset.sum_congr rfl fun i _ => (Complex.conj_mul' (p θ i)).symm
-  have hNormSqCont : Continuous fun θ => ∑ i, ‖p θ i‖ ^ 2 :=
+  have hSumSqCont : Continuous fun θ => ∑ i, ‖p θ i‖ ^ 2 :=
     continuous_finsetSum _ fun i _ => ((continuous_apply i).comp hpc).norm.pow 2
   have hContNorm : Continuous fun θ => ‖∑ i, conj (p θ i) * (p θ i - matrixPolyField G c ρ a θ i)‖ :=
     (continuous_finsetSum _ fun i _ =>
@@ -217,15 +217,15 @@ private lemma weighted_circle_moment_lower_bound (hρ : 0 < ρ) (hqPos2 : 0 ≤ 
     refine (intervalIntegral.norm_integral_le_integral_norm (by positivity)).trans ?_
     refine (intervalIntegral.integral_mono_on (by positivity) (hContNorm.intervalIntegrable _ _)
       ((show Continuous fun θ => q * ∑ i, ‖p θ i‖ ^ 2 from
-        continuous_const.mul hNormSqCont).intervalIntegrable _ _) fun θ _ => hPoint4 θ).trans_eq ?_
-    rw [intervalIntegral.integral_const_mul, hNormProd]
-  have hTailBound := Complex.re_le_norm
+        continuous_const.mul hSumSqCont).intervalIntegrable _ _) fun θ _ => hInnerBound θ).trans_eq ?_
+    rw [intervalIntegral.integral_const_mul, hIntegralNormSq]
+  have hReLeNorm3 := Complex.re_le_norm
     (∫ θ in (0 : ℝ)..2 * π, ∑ i, conj (p θ i) * (p θ i - matrixPolyField G c ρ a θ i))
-  rw [hA, Complex.sub_re, Complex.ofReal_re] at hTailBound
+  rw [hA, Complex.sub_re, Complex.ofReal_re] at hReLeNorm3
   rw [hA] at hnorm
   linarith
 
-theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → Fin k → ℂ} {c ρ q : ℝ} (hρ : 0 < ρ) (hqPos2 : 0 ≤ q)
+theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → Fin k → ℂ} {c ρ q : ℝ} (hρ : 0 < ρ) (hqNonneg7 : 0 ≤ q)
     (hq : q < 1) (hG : ContinuousOn G (sphere 0 ρ))
     (hcon : ∀ z ∈ sphere (0 : ℂ) ρ, ∀ ξ : Fin k → ℂ,
       ∑ i, ‖ξ i - ∑ j, (c : ℂ) * G z i j * ξ j‖ ^ 2 ≤ q ^ 2 * ∑ i, ‖ξ i‖ ^ 2)
@@ -236,20 +236,20 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
         (fun i => (c : ℂ) * ∑ j, G z i j * ∑ n ∈ Finset.range (N + 1), z ^ n * a n j)) =
           if m = 0 then (2 * π * I) • e else 0 := by
   classical
-  have hGAux : Continuous fun θ => G (circleMap 0 ρ θ) :=
+  have hContCircle : Continuous fun θ => G (circleMap 0 ρ θ) :=
     hG.comp_continuous (continuous_circleMap 0 ρ) fun θ => circleMap_mem_sphere 0 hρ.le θ
   let L : (Fin (N + 1) → Fin k → ℂ) →ₗ[ℂ] (Fin (N + 1) → Fin k → ℂ) :=
     { toFun := fun a => circleMoment2 G c ρ a
-      map_add' := fun a b => by funext m i; exact circle_moment_add2 hρ hGAux a b m i
+      map_add' := fun a b => by funext m i; exact circle_moment_add2 hρ hContCircle a b m i
       map_smul' := fun s a => by funext m i; exact circle_moment_smul2 s a m i }
-  have hqLower : 0 < 1 - q := by linarith
+  have hOneSubQPos : 0 < 1 - q := by linarith
   have hS0 : ∀ a : Fin (N + 1) → Fin k → ℂ,
       0 ≤ ∑ m : Fin (N + 1), ∑ i, ‖a m i‖ ^ 2 * ρ ^ (2 * (m : ℕ)) :=
     fun a => Finset.sum_nonneg fun m _ => Finset.sum_nonneg fun i _ => by positivity
   have hinj : Function.Injective L := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro a ha
-    have h := weighted_circle_moment_lower_bound hρ hqPos2 hGAux hcon a
+    have h := weighted_circle_moment_lower_bound hρ hqNonneg7 hContCircle hcon a
     have h0 : circleMoment2 G c ρ a = 0 := ha
     simp only [h0, Pi.zero_apply, mul_zero, Finset.sum_const_zero, Complex.zero_re] at h
     have hS : ∑ m : Fin (N + 1), ∑ i, ‖a m i‖ ^ 2 * ρ ^ (2 * (m : ℕ)) = 0 := by
@@ -266,17 +266,17 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
       (fun m _ => Finset.sum_nonneg fun i _ => by positivity)).1 hS m (Finset.mem_univ _)
     have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => by positivity)).1 hm i
       (Finset.mem_univ _)
-    have hRhoAux4 : 0 < ρ ^ (2 * (m : ℕ)) := by positivity
+    have hRhoPowPos : 0 < ρ ^ (2 * (m : ℕ)) := by positivity
     have : ‖a m i‖ ^ 2 = 0 := by
       rcases mul_eq_zero.1 hi with h | h
       · exact h
-      · exact absurd h hRhoAux4.ne'
+      · exact absurd h hRhoPowPos.ne'
     simpa using this
   set E : Fin (N + 1) → Fin k → ℂ :=
     fun m => if (m : ℕ) = 0 then ((2 * π : ℝ) : ℂ) • e else 0 with hE
   obtain ⟨a, ha⟩ := (LinearMap.injective_iff_surjective.1 hinj) E
   have ha' : circleMoment2 G c ρ a = E := ha
-  have hPolyBound4 : ∀ (z : ℂ) (j : Fin k), ∑ n ∈ Finset.range (N + 1),
+  have hSeriesEq : ∀ (z : ℂ) (j : Fin k), ∑ n ∈ Finset.range (N + 1),
       z ^ n * (if h : n < N + 1 then a ⟨n, h⟩ j else 0) = vectorPoly a z j := by
     intro z j
     rw [Finset.sum_range]
@@ -288,7 +288,7 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
     set S := ∑ m : Fin (N + 1), ∑ i, ‖a m i‖ ^ 2 * ρ ^ (2 * (m : ℕ)) with hS4
     set T := ∑ i, ‖a 0 i‖ ^ 2 with hTDef
     set E2 := ∑ i, ‖e i‖ ^ 2 with hE2_2
-    have h := weighted_circle_moment_lower_bound hρ hqPos2 hGAux hcon a
+    have h := weighted_circle_moment_lower_bound hρ hqNonneg7 hContCircle hcon a
     rw [ha'] at h
     have hsum : (∑ m : Fin (N + 1), ∑ i, conj (a m i) * (ρ : ℂ) ^ (2 * (m : ℕ)) * E m i) =
         ∑ i, conj (a 0 i) * (((2 * π : ℝ) : ℂ) * e i) := by
@@ -315,8 +315,8 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
       have := Finset.single_le_sum (f := fun m : Fin (N + 1) => ∑ i, ‖a m i‖ ^ 2 * ρ ^ (2 * (m : ℕ)))
         (fun m _ => Finset.sum_nonneg fun i _ => by positivity) (Finset.mem_univ 0)
       simpa using this
-    have hTailBound := Complex.re_le_norm (∑ i, conj (a 0 i) * (((2 * π : ℝ) : ℂ) * e i))
-    have hMainBound : (1 - q) * S ≤ √S * √E2 := by
+    have hReLeNorm3 := Complex.re_le_norm (∑ i, conj (a 0 i) * (((2 * π : ℝ) : ℂ) * e i))
+    have hMainIneq : (1 - q) * S ≤ √S * √E2 := by
       have h1 : (1 - q) * (2 * π * S) ≤ 2 * π * (√T * √E2) := by linarith
       have h2 : √T ≤ √S := Real.sqrt_le_sqrt hTS
       have h3 : 0 ≤ √E2 := Real.sqrt_nonneg _
@@ -324,22 +324,22 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
       have h4 : (1 - q) * S ≤ √T * √E2 := by nlinarith
       nlinarith
     have hS : 0 ≤ S := hS0 a
-    have hTwoLeE : 0 ≤ E2 := Finset.sum_nonneg fun i _ => by positivity
+    have hE2Nonneg : 0 ≤ E2 := Finset.sum_nonneg fun i _ => by positivity
     rw [le_div_iff₀ (by positivity)]
     rcases hS.eq_or_lt with h0 | hpos
-    · rw [← h0]; simpa using hTwoLeE
+    · rw [← h0]; simpa using hE2Nonneg
     · have hsS := Real.sq_sqrt hS
-      have hStepEq2 := Real.sq_sqrt hTwoLeE
+      have hSqSqrt := Real.sq_sqrt hE2Nonneg
       have hx : 0 < √S := Real.sqrt_pos.2 hpos
       have h5 : (1 - q) * √S ≤ √E2 := by
         have : (1 - q) * √S * √S ≤ √E2 * √S := by nlinarith
         exact le_of_mul_le_mul_right this hx
-      have h6 : ((1 - q) * √S) ^ 2 ≤ (√E2) ^ 2 := by
+      have hSqLe : ((1 - q) * √S) ^ 2 ≤ (√E2) ^ 2 := by
         have : 0 ≤ (1 - q) * √S := by positivity
         gcongr
       nlinarith
   · intro m hm
-    simp_rw [hPolyBound4]
+    simp_rw [hSeriesEq]
     ext i
     have hNonzero : ∀ θ : ℝ, circleMap 0 ρ θ ≠ 0 := fun θ => circleMap_ne_center hρ.ne'
     have hφ : (fun θ : ℝ => deriv (circleMap 0 ρ) θ • ((circleMap 0 ρ θ ^ (m + 1))⁻¹ •
@@ -350,7 +350,7 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
       rw [pow_succ, mul_inv]
       field_simp [hNonzero θ]
     have hcont : Continuous fun θ : ℝ => fun i => I * (((circleMap 0 ρ θ) ^ m)⁻¹ * matrixPolyField G c ρ a θ i) :=
-      continuous_pi fun i => continuous_const.mul (continuous_inv_pow_mul_field hρ hGAux a m i)
+      continuous_pi fun i => continuous_const.mul (continuous_inv_pow_mul_field hρ hContCircle a m i)
     have hcomp : (∮ z in C(0, ρ), (z ^ (m + 1))⁻¹ •
         fun i => (c : ℂ) * ∑ j, G z i j * vectorPoly a z j) i =
         ∫ θ in (0 : ℝ)..2 * π, I * (((circleMap 0 ρ θ) ^ m)⁻¹ * matrixPolyField G c ρ a θ i) := by
@@ -358,10 +358,10 @@ theorem exists_bounded_finite_moment_solution {k : ℕ} {G : ℂ → Fin k → F
       exact ((ContinuousLinearMap.proj i : (Fin k → ℂ) →L[ℂ] ℂ).intervalIntegral_comp_comm
         (hcont.intervalIntegrable _ _)).symm
     rw [hcomp, intervalIntegral.integral_const_mul]
-    have hSection : ∫ θ in (0 : ℝ)..2 * π, ((circleMap 0 ρ θ) ^ m)⁻¹ * matrixPolyField G c ρ a θ i =
+    have hCircleIntegral : ∫ θ in (0 : ℝ)..2 * π, ((circleMap 0 ρ θ) ^ m)⁻¹ * matrixPolyField G c ρ a θ i =
         E ⟨m, by omega⟩ i := by
       rw [← ha']; rfl
-    rw [hSection, hE]
+    rw [hCircleIntegral, hE]
     by_cases h0 : m = 0
     · simp [h0]; ring
     · simp [h0]

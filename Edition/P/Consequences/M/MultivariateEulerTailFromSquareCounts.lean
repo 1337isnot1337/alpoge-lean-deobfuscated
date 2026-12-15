@@ -82,12 +82,12 @@ private def avoidsSmallPrimePowers (F : MvPolynomial (Fin n) ℤ) (k w : ℕ) (x
 
 open scoped Classical in
 private lemma small_prime_box_count_error (F : MvPolynomial (Fin n) ℤ) (k w : ℕ)
-    (a b : Fin n → ℤ) (L : ℝ) (hL : 0 < L) (hValid2 : ∀ i, L ≤ ((b i - a i : ℤ) : ℝ)) :
+    (a b : Fin n → ℤ) (L : ℝ) (hL : 0 < L) (hWidth7 : ∀ i, L ≤ ((b i - a i : ℤ) : ℝ)) :
     |(#{x ∈ Icc a b | avoidsSmallPrimePowers F k w x} : ℝ) -
         partialLocalDensityProduct F k w * #(Icc a b)| ≤
       2 * n * primePowerModulus k w / L * #(Icc a b) := by
   have hQPos := prime_power_modulus_pos k w
-  have hPeriodic11 : ∀ (x : Fin n → ℤ) (i : Fin n),
+  have hPeriodic : ∀ (x : Fin n → ℤ) (i : Fin n),
       avoidsSmallPrimePowers F k w (x + Pi.single i (primePowerModulus k w : ℤ)) ↔
         avoidsSmallPrimePowers F k w x := by
     intro x i
@@ -100,10 +100,10 @@ private lemma small_prime_box_count_error (F : MvPolynomial (Fin n) ℤ) (k w : 
       (primePowerModulus k w : ℝ) ^ n * partialLocalDensityProduct F k w := by
     unfold avoidsSmallPrimePowers primePowerModulus
     convert power_free_cube_count_eq_product n F k w
-  have hQAux6 : (0 : ℝ) < (primePowerModulus k w : ℝ) ^ n := pow_pos (by exact_mod_cast hQPos) n
-  have hMainApp := periodic_box_count_bound n _ _ hQPos hPeriodic11 a b L hL hValid2
-  rw [hG₀, mul_div_assoc, mul_div_cancel_left₀ _ hQAux6.ne', mul_comm (#(Icc a b) : ℝ)] at hMainApp
-  exact hMainApp
+  have hPowPos : (0 : ℝ) < (primePowerModulus k w : ℝ) ^ n := pow_pos (by exact_mod_cast hQPos) n
+  have hEstimate := periodic_box_count_bound n _ _ hQPos hPeriodic a b L hL hWidth7
+  rw [hG₀, mul_div_assoc, mul_div_cancel_left₀ _ hPowPos.ne', mul_comm (#(Icc a b) : ℝ)] at hEstimate
+  exact hEstimate
 
 open scoped Classical in
 private lemma small_prime_count_le_add_large_squares (F : MvPolynomial (Fin n) ℤ) {k z w : ℕ} (hk : 2 ≤ k)
@@ -120,7 +120,7 @@ private lemma small_prime_count_le_add_large_squares (F : MvPolynomial (Fin n) �
     unfold avoidsSmallPrimePowers at hxw hxz
     push Not at hxw
     obtain ⟨p, hp, hd⟩ := hxw
-    obtain ⟨hAux3, hpp⟩ := mem_filter.1 hp
+    obtain ⟨hpMem, hpp⟩ := mem_filter.1 hp
     refine ⟨p, hpp, ?_, dvd_trans (pow_dvd_pow _ hk) hd⟩
     by_contra hpz
     push Not at hpz
@@ -129,9 +129,9 @@ private lemma small_prime_count_le_add_large_squares (F : MvPolynomial (Fin n) �
 private lemma valid_box_zero_to_nat {L : ℕ} (hL : 1 ≤ L) {η : ℝ} (hη : η ≤ 1) :
     IsAdmissibleBox2 (L : ℝ) η (0 : Fin n → ℤ) (fun _ => (L : ℤ)) := by
   intro i
-  have hLBound2 : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have hLGeOne2 : (1 : ℝ) ≤ L := by exact_mod_cast hL
   refine ⟨by simp, by simp, ?_⟩
-  have h := Real.rpow_le_rpow_of_exponent_le hLBound2 hη
+  have h := Real.rpow_le_rpow_of_exponent_le hLGeOne2 hη
   rw [Real.rpow_one] at h
   simpa using h
 
@@ -147,48 +147,48 @@ private lemma partial_product_sub_le_of_square_bound (F : MvPolynomial (Fin n) �
   have hε : 0 < ε := by linarith
   set M : ℝ := 2 * n * primePowerModulus k z + 2 * n * primePowerModulus k w with hM
   obtain ⟨L, hL⟩ := exists_nat_gt (max (max X₁ 1) (M / ε))
-  have hLBound2 : (1 : ℝ) < L := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_left _ _)) hL
-  have hXLocal : X₁ ≤ L := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hL.le
-  have hLocAux : M / ε < L := lt_of_le_of_lt (le_max_right _ _) hL
-  have hLower2 : (0 : ℝ) < L := by linarith
-  have hLogN : 1 ≤ L := by exact_mod_cast hLBound2.le
-  have hValid2 : ∀ i : Fin n, (L : ℝ) ≤ ((((fun _ => (L : ℤ)) : Fin n → ℤ) i -
+  have hLGeOne2 : (1 : ℝ) < L := lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_left _ _)) hL
+  have hX1Le : X₁ ≤ L := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hL.le
+  have hMLt : M / ε < L := lt_of_le_of_lt (le_max_right _ _) hL
+  have hLPos : (0 : ℝ) < L := by linarith
+  have hLOne : 1 ≤ L := by exact_mod_cast hLGeOne2.le
+  have hWidth7 : ∀ i : Fin n, (L : ℝ) ≤ ((((fun _ => (L : ℤ)) : Fin n → ℤ) i -
       (0 : Fin n → ℤ) i : ℤ) : ℝ) := by
     intro i
     simp
-  have hAProp := abs_le.1 (small_prime_box_count_error F k z 0 (fun _ => (L : ℤ)) L hLower2 hValid2)
-  have hUpper4 := abs_le.1 (small_prime_box_count_error F k w 0 (fun _ => (L : ℤ)) L hLower2 hValid2)
-  have hTLe4 := hT L hXLocal 0 (fun _ => (L : ℤ)) (valid_box_zero_to_nat hLogN hη)
+  have hErrZ := abs_le.1 (small_prime_box_count_error F k z 0 (fun _ => (L : ℤ)) L hLPos hWidth7)
+  have hErrW := abs_le.1 (small_prime_box_count_error F k w 0 (fun _ => (L : ℤ)) L hLPos hWidth7)
+  have hTL := hT L hX1Le 0 (fun _ => (L : ℤ)) (valid_box_zero_to_nat hLOne hη)
   have hC : (#{x ∈ Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ)) | avoidsSmallPrimePowers F k z x} : ℝ) ≤
       #{x ∈ Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ)) | avoidsSmallPrimePowers F k w x} +
         largePrimeSquareBoxCount F z 0 (fun _ => (L : ℤ)) := by
     exact_mod_cast small_prime_count_le_add_large_squares F hk 0 (fun _ => (L : ℤ))
-  have hNPos : (0 : ℝ) < #(Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ))) := by
+  have hCardPos : (0 : ℝ) < #(Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ))) := by
     have : (Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ))).Nonempty :=
       nonempty_Icc.2 fun i => by simp
     exact_mod_cast this.card_pos
   set N : ℝ := ((#(Icc (0 : Fin n → ℤ) (fun _ => (L : ℤ))) : ℕ) : ℝ)
-  have hAux : ε * N ≤ M / L * N := by
+  have hEpsLe : ε * N ≤ M / L * N := by
     have e : M / L * N = 2 * n * primePowerModulus k z / L * N + 2 * n * primePowerModulus k w / L * N := by
       rw [hM]
       ring
     rw [e, hsEq2]
     linarith
-  have h1 : ε ≤ M / L := le_of_mul_le_mul_right hAux hNPos
-  have h2 : M < L * ε := (div_lt_iff₀ hε).1 hLocAux
-  have h3 : M / L < ε := (div_lt_iff₀ hLower2).2 (by linarith)
+  have h1 : ε ≤ M / L := le_of_mul_le_mul_right hEpsLe hCardPos
+  have h2 : M < L * ε := (div_lt_iff₀ hε).1 hMLt
+  have h3 : M / L < ε := (div_lt_iff₀ hLPos).2 (by linarith)
   linarith
 
 theorem euler_tail_of_large_square_bound : EulerProductErrorFromSquareTail := by
-  intro n F k z δ η X₁ hk _ hEtaLe hT
+  intro n F k z δ η X₁ hk _ hzBound hT
   have hbdd : BddBelow (Set.range fun w => partialLocalDensityProduct F k w) :=
     ⟨0, by rintro _ ⟨w, rfl⟩; exact multivariate_partial_product_nonneg F k w⟩
-  have hLow4 : partialLocalDensityProduct F k z - δ ≤ powerFreeBoxDensity F k := by
+  have hSubLe : partialLocalDensityProduct F k z - δ ≤ powerFreeBoxDensity F k := by
     unfold powerFreeBoxDensity
     refine le_ciInf fun w => ?_
-    have h := partial_product_sub_le_of_square_bound F (w := w) hk hEtaLe hT
+    have h := partial_product_sub_le_of_square_bound F (w := w) hk hzBound hT
     linarith
-  have hInd2 : powerFreeBoxDensity F k ≤ partialLocalDensityProduct F k z := ciInf_le hbdd z
+  have hInfLe : powerFreeBoxDensity F k ≤ partialLocalDensityProduct F k z := ciInf_le hbdd z
   exact ⟨by linarith, by linarith⟩
 
 end ArithmeticResults.PolynomialSieveBounds

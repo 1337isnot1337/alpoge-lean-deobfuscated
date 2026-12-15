@@ -76,8 +76,7 @@ theorem iteratedCriticalValues_map [Nontrivial R] [Nontrivial S] {r : ℕ} {B : 
     induction i using Fin.cases with
     | zero =>
       simp only [iteratedCriticalValues, Fin.cons_zero]
-      rw [criticalValueCharPoly_map hB hr, iteratedCriticalPolynomial_map (criticalValueCharPoly_monic r B)
-          (criticalValueCharPoly_natDegree r B),
+      rw [criticalValueCharPoly_map hB hr, iteratedCriticalPolynomial_map (criticalValueCharPoly_monic r B) (criticalValueCharPoly_natDegree r B),
         eval_zero_map]
     | succ i =>
       simp only [iteratedCriticalValues, Fin.cons_succ]
@@ -89,21 +88,21 @@ end
 private lemma criticalValueCharPoly_eval_critical {k : Type} [Field k] [CharZero k] {r : ℕ} {B : k[X]}
     (hB : B.Monic) (hr : B.natDegree = r + 1) {b : k} (hb : (derivative B).eval b = 0) :
     (criticalValueCharPoly r B).eval (B.eval b) = 0 := by
-  obtain ⟨hD, hDAux5⟩ := scaled_derivative_monic_natDegree hB hr
+  obtain ⟨hD, hDSpec⟩ := scaled_derivative_monic_natDegree hB hr
   rw [criticalValueCharPoly, Matrix.eval_charpoly, ← Matrix.exists_vecMul_eq_zero_iff]
   set D := C (algebraMap ℚ k ((r + 1 : ℚ)⁻¹)) * derivative B with hDDef2
-  have hDBound6 : D.eval b = 0 := by simp [hDDef2, hb]
-  have hD1 : D ≠ 1 := fun h => by simp [h] at hDBound6
+  have hDEvalZero : D.eval b = 0 := by simp [hDDef2, hb]
+  have hD1 : D ≠ 1 := fun h => by simp [h] at hDEvalZero
   have hr0 : 0 < r := Nat.pos_of_ne_zero fun h =>
-    hD1 (eq_one_of_monic_natDegree_zero hD (hDAux5.trans h))
+    hD1 (eq_one_of_monic_natDegree_zero hD (hDSpec.trans h))
   refine ⟨fun i => b ^ (i : ℕ), fun h => by simpa using congr_fun h ⟨0, hr0⟩, ?_⟩
   ext j
-  have hDiff3 : ((B * X ^ (j : ℕ)) %ₘ D).eval b = B.eval b * b ^ (j : ℕ) := by
+  have hModEval : ((B * X ^ (j : ℕ)) %ₘ D).eval b = B.eval b * b ^ (j : ℕ) := by
     have h := congr_arg (eval b) (modByMonic_add_div (B * X ^ (j : ℕ)) D)
-    rwa [eval_add, eval_mul, hDBound6, zero_mul, add_zero, eval_mul, eval_pow, eval_X] at h
+    rwa [eval_add, eval_mul, hDEvalZero, zero_mul, add_zero, eval_mul, eval_pow, eval_X] at h
   have hsum : ∑ i : Fin r, b ^ (i : ℕ) * ((B * X ^ (j : ℕ)) %ₘ D).coeff i =
       B.eval b * b ^ (j : ℕ) := by
-    rw [← hDiff3, eval_eq_sum_range' ((natDegree_modByMonic_lt _ hD hD1).trans_eq hDAux5),
+    rw [← hModEval, eval_eq_sum_range' ((natDegree_modByMonic_lt _ hD hD1).trans_eq hDSpec),
       ← Fin.sum_univ_eq_sum_range (fun i => ((B * X ^ (j : ℕ)) %ₘ D).coeff i * b ^ i)]
     exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   simp only [Matrix.vecMul_sub, Pi.sub_apply, Matrix.scalar_apply, Matrix.vecMul_diagonal,
@@ -119,14 +118,14 @@ theorem exists_iteratedCriticalValue_eq {k : Type} [Field k] [CharZero k] {r : �
   | zero => simp [eq_one_of_monic_natDegree_zero hB hr, iteratedCriticalPolynomial] at hb
   | succ r ih =>
     have hS := criticalValueCharPoly_monic r B
-    have hSAux4 := criticalValueCharPoly_natDegree r B
+    have hBProp := criticalValueCharPoly_natDegree r B
     rw [iteratedCriticalPolynomial, derivative_comp, eval_mul, eval_comp, mul_eq_zero] at hb
     rw [iteratedCriticalPolynomial, eval_comp]
     rcases hb with hb | hb | hb
     · exact ⟨0, by simp [iteratedCriticalValues, hb]⟩
-    · obtain ⟨i, hi⟩ := ih hS hSAux4 (B.eval b) (Or.inl (criticalValueCharPoly_eval_critical hB hr hb))
+    · obtain ⟨i, hi⟩ := ih hS hBProp (B.eval b) (Or.inl (criticalValueCharPoly_eval_critical hB hr hb))
       exact ⟨i.succ, by simp [iteratedCriticalValues, hi]⟩
-    · obtain ⟨i, hi⟩ := ih hS hSAux4 (B.eval b) (Or.inr hb)
+    · obtain ⟨i, hi⟩ := ih hS hBProp (B.eval b) (Or.inr hb)
       exact ⟨i.succ, by simp [iteratedCriticalValues, hi]⟩
 
 theorem exists_universal_rational_formulas (r : ℕ) :
@@ -136,21 +135,21 @@ theorem exists_universal_rational_formulas (r : ℕ) :
           ∀ i, iteratedCriticalValues r B i = MvPolynomial.aeval (fun i : Fin r => B.coeff i) (a i) := by
   set U : (MvPolynomial (Fin r) ℚ)[X] :=
     X ^ r + ∑ i : Fin r, C (MvPolynomial.X i) * X ^ (i : ℕ) with hU
-  have hdeg := degree_sum_fin_lt (fun i : Fin r => (MvPolynomial.X i : MvPolynomial (Fin r) ℚ))
-  have hMon : U.Monic := monic_X_pow_add hdeg
-  have hEstimate20 : U.natDegree = r := by
+  have hDegSumLt := degree_sum_fin_lt (fun i : Fin r => (MvPolynomial.X i : MvPolynomial (Fin r) ℚ))
+  have hUMonic : U.Monic := monic_X_pow_add hDegSumLt
+  have hUNatDeg : U.natDegree = r := by
     rw [hU, natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
   refine ⟨fun j => (iteratedCriticalPolynomial r U).coeff j, iteratedCriticalValues r U, fun F _ _ B hB hr => ?_⟩
   set f : MvPolynomial (Fin r) ℚ →+* F := (MvPolynomial.aeval (R := ℚ) fun i : Fin r => B.coeff i).toRingHom with hf
-  have hMapEq12 : U.map f = B := by
+  have hUMapEq : U.map f = B := by
     conv_rhs => rw [hB.as_sum, hr]
     simp [hU, hf, Polynomial.map_sum, ← Fin.sum_univ_eq_sum_range (fun i => C (B.coeff i) * X ^ i)]
   refine ⟨fun j => ?_, fun i => ?_⟩
-  · conv_lhs => rw [← hMapEq12]
-    rw [iteratedCriticalPolynomial_map hMon hEstimate20 f, coeff_map]
+  · conv_lhs => rw [← hUMapEq]
+    rw [iteratedCriticalPolynomial_map hUMonic hUNatDeg f, coeff_map]
     rfl
-  · conv_lhs => rw [← hMapEq12]
-    rw [iteratedCriticalValues_map hMon hEstimate20 f]
+  · conv_lhs => rw [← hUMapEq]
+    rw [iteratedCriticalValues_map hUMonic hUNatDeg f]
     rfl
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

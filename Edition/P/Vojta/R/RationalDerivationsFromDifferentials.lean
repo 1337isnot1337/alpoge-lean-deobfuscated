@@ -40,9 +40,9 @@ private theorem exists_rational_differential_basis (K : Type) [Field K] [CharZer
     Nonempty (Basis (Fin n) K (Ω[K⁄ℚ])) := by
   let _ : Algebra (MvPolynomial (Fin n) ℚ) K :=
     (aeval T : MvPolynomial (Fin n) ℚ →ₐ[ℚ] K).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial (Fin n) ℚ) K p = aeval T p := fun _ => rfl
+  have hAlgMapEq : ∀ p, algebraMap (MvPolynomial (Fin n) ℚ) K p = aeval T p := fun _ => rfl
   have _ : IsScalarTower ℚ (MvPolynomial (Fin n) ℚ) K := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, aeval_C]
+    rw [hAlgMapEq, MvPolynomial.algebraMap_eq, aeval_C]
   have _ : FaithfulSMul (MvPolynomial (Fin n) ℚ) K :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 hT.1
   have _ : Algebra.IsAlgebraic (MvPolynomial (Fin n) ℚ) K := transcendence_basis_polynomial_algebra2 K T hT

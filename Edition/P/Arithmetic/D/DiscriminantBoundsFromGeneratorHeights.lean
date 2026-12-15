@@ -30,8 +30,8 @@ theorem log_height_weighted_sum_le (F : Type) [Field F] [NumberField F] (T : Fin
       ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4 + finrank ℚ F) * J := by
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hIndexJ
-  have hCardLe8 : (T.card : ℝ) ≤ finrank ℚ F := by exact_mod_cast hcard
-  have hPointwise : ∀ t ∈ T, logHeight₁ ((c t : F) * t) ≤ (finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J := by
+  have hCardLe : (T.card : ℝ) ≤ finrank ℚ F := by exact_mod_cast hcard
+  have hTermHt : ∀ t ∈ T, logHeight₁ ((c t : F) * t) ≤ (finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J := by
     intro t ht
     have hct : (c t : ℝ) ≤ (finrank ℚ F : ℝ) ^ 2 := by exact_mod_cast hc t
     calc logHeight₁ ((c t : F) * t) ≤ logHeight₁ (c t : F) + logHeight₁ t := logHeight₁_mul_le _ _
@@ -42,17 +42,17 @@ theorem log_height_weighted_sum_le (F : Type) [Field F] [NumberField F] (T : Fin
       _ ≤ (finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J := by gcongr
   have hsum := logHeight₁_sum_le (K := F) T (fun t => (c t : F) * t)
   rw [totalWeight_eq_finrank] at hsum
-  have hLogBound28 : log (T.card : ℝ) ≤ finrank ℚ F := (log_le_self (Nat.cast_nonneg _)).trans hCardLe8
-  have hCancelSum : ∑ t ∈ T, logHeight₁ ((c t : F) * t) ≤
+  have hLogBound28 : log (T.card : ℝ) ≤ finrank ℚ F := (log_le_self (Nat.cast_nonneg _)).trans hCardLe
+  have hSumHt : ∑ t ∈ T, logHeight₁ ((c t : F) * t) ≤
       (finrank ℚ F : ℝ) * ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J) := by
     calc ∑ t ∈ T, logHeight₁ ((c t : F) * t)
-        ≤ ∑ t ∈ T, ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J) := Finset.sum_le_sum hPointwise
+        ≤ ∑ t ∈ T, ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J) := Finset.sum_le_sum hTermHt
       _ = T.card * ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ) ^ 2 + J) := by
         rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ _ := by gcongr
   have hmul : (finrank ℚ F : ℝ) * log (T.card : ℝ) ≤ (finrank ℚ F : ℝ) * finrank ℚ F :=
     mul_le_mul_of_nonneg_left hLogBound28 hFinrankNonneg
-  have hAux : 0 ≤ ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4) * (J - 1) :=
+  have hNonneg : 0 ≤ ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4) * (J - 1) :=
     mul_nonneg (by positivity) (sub_nonneg.2 hIndexJ)
   nlinarith
 
@@ -79,16 +79,16 @@ end GeneratorDiscriminantReduction
 
 open GeneratorDiscriminantReduction in
 theorem generator_discriminant_reduction : GeneratorDiscriminantReduction := by
-  intro hFG hTrans hDL hDBound3 d
+  intro hFG hTrans hDL hHeightAux d
   refine ⟨2 * ((d : ℝ) - 1) * ((d : ℝ) + 1) * ((d : ℝ) ^ 2 + (d : ℝ) ^ 4 + d) + (d : ℝ) ^ 2 * log 2, ?_⟩
   intro F _ _ hd S J hIndexJ hS hgen
-  obtain ⟨T, hTS, hTcard, hGen5⟩ := hFG F S hgen
-  obtain ⟨c, hc, hThetaTop⟩ := hTrans F T hGen5
-  obtain ⟨n, hn, hnle, hScaledIntegral⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
+  obtain ⟨T, hTS, hTcard, hTGen⟩ := hFG F S hgen
+  obtain ⟨c, hc, hcHeight⟩ := hTrans F T hTGen
+  obtain ⟨n, hn, hnle, hnHeight⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hθ := log_height_weighted_sum_le F T c J hIndexJ (fun t ht => hS t (hTS ht)) hc hTcard
   have hα := log_height_nat_mul_le F _ n hn hnle
-  have h1 := hDL F _ hScaledIntegral (adjoin_nat_mul_eq_top F _ n hn hThetaTop)
-  have h2 := hDBound3 F ((n : F) * ∑ t ∈ T, (c t : F) * t)
+  have h1 := hDL F _ hnHeight (adjoin_nat_mul_eq_top F _ n hn hcHeight)
+  have h2 := hHeightAux F ((n : F) * ∑ t ∈ T, (c t : F) * t)
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
   have hLogBound28 := (log_le_log hdisc h1).trans h2
   subst hd

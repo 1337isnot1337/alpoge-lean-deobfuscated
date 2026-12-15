@@ -30,20 +30,20 @@ theorem weighted_homogenize_is_weighted_homogeneous {R : Type} [CommRing R] {a N
   refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun i hi => ?_
   rw [Polynomial.sum_def]
   refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun j hj => ?_
-  have upperScaleNN : i ≤ N := hG.deg ▸ le_natDegree_of_mem_supp i hi
+  have hiLeN : i ≤ N := hG.deg ▸ le_natDegree_of_mem_supp i hi
   have hj' : j ≤ a * (N - i) := (le_natDegree_of_mem_supp j hj).trans (hG.wt i)
   have hle : j + a * i ≤ a * N := by
     calc j + a * i ≤ a * (N - i) + a * i := Nat.add_le_add_right hj' _
-      _ = a * N := by rw [← mul_add, Nat.sub_add_cancel upperScaleNN]
+      _ = a * N := by rw [← mul_add, Nat.sub_add_cancel hiLeN]
   have h := (((MvPolynomial.isWeightedHomogeneous_C (homogenizationWeights a N) ((G.coeff i).coeff j)).mul
     ((MvPolynomial.isWeightedHomogeneous_X R (homogenizationWeights a N) 0).pow j)).mul
       ((MvPolynomial.isWeightedHomogeneous_X R (homogenizationWeights a N) 1).pow i)).mul
         ((MvPolynomial.isWeightedHomogeneous_X R (homogenizationWeights a N) 2).pow (2 * N * (a * N - a * i - j)))
   convert h using 1
-  have w0 : homogenizationWeights a N 0 = 2 * N := rfl
-  have hWidthBound : homogenizationWeights a N 1 = 2 * N * a := rfl
-  have two_mul_dist_le_of_geodesics : homogenizationWeights a N 2 = 1 := rfl
-  rw [w0, hWidthBound, two_mul_dist_le_of_geodesics, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+  have hWeightZero : homogenizationWeights a N 0 = 2 * N := rfl
+  have hWeightOne : homogenizationWeights a N 1 = 2 * N * a := rfl
+  have hWeightTwo : homogenizationWeights a N 2 = 1 := rfl
+  rw [hWeightZero, hWeightOne, hWeightTwo, smul_eq_mul, smul_eq_mul, smul_eq_mul]
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
   rw [hk, show j + a * i + k - a * i - j = k by omega]
   ring

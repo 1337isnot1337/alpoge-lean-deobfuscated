@@ -57,11 +57,11 @@ private theorem frobenius_lift_X_of_depth_pos {ι : Type} {p : ℕ} [Fact p.Prim
 private theorem rename_frobeniusLift_comm {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 ≤ n) (g : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
     binaryToTernaryCoords p n (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) g) =
       wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (rename Fin.castSucc g) := by
-  have hnNonneg : 0 < n := hn
+  have hnPos14 : 0 < n := hn
   have h : (binaryToTernaryCoords p n).comp (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)) =
       (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename Fin.castSucc) := by
     refine algHom_ext fun i => ?_
-    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, frobenius_lift_X_of_depth_pos i hnNonneg, frobenius_lift_X_of_depth_pos (Fin.castSucc i) hnNonneg]
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, frobenius_lift_X_of_depth_pos i hnPos14, frobenius_lift_X_of_depth_pos (Fin.castSucc i) hnPos14]
     exact (map_pow (binaryToTernaryCoords p n) _ _).trans (congrArg (· ^ p ^ (n - 1)) (rename_X (binaryWittCoordCastSucc n) _))
   exact DFunLike.congr_fun h g
 
@@ -72,10 +72,10 @@ private theorem index_weight_single4 {ι : Type} {p : ℕ} {dep : ι → ℕ} (�
 
 private theorem frobenius_lift_X_mem_exact_weight {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 ≤ n) (ω : Fin 3 → ℝ) (l : Fin 3) :
     wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) ω (ω l) := by
-  have hnNonneg : 0 < n := hn
+  have hnPos14 : 0 < n := hn
   have hb : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) =
-      monomial (Finsupp.single (⟨(l, 0), hnNonneg⟩ : CoordIndex (fun _ : Fin 3 => n)) (p ^ (n - 1))) 1 := by
-    rw [frobenius_lift_X_of_depth_pos l hnNonneg]
+      monomial (Finsupp.single (⟨(l, 0), hnPos14⟩ : CoordIndex (fun _ : Fin 3 => n)) (p ^ (n - 1))) 1 := by
+    rw [frobenius_lift_X_of_depth_pos l hnPos14]
     exact X_pow_eq_monomial
   refine mem_exactWeight_iff.2 fun a ha => ?_
   rw [hb] at ha
@@ -119,8 +119,8 @@ private theorem binary_relation_space_mono {p : ℕ} [Fact p.Prime] {K : Type} [
 
 theorem binary_constraint_bound_of_bezout (hB : BinaryHomogeneousBezout) {p : ℕ} [Fact p.Prime] {n k K e H δ : ℕ} {c lam s γ₀ : ℝ}
     {F : MvPolynomial (Fin 2) ℤ} {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)} {f : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)}
-    {τ : Fin 3 → ℝ} (hn : 1 ≤ n) (hfNeZero2 : f ≠ 0) (hf : f.IsHomogeneous δ) (hδ : δ + K ≤ H) (hk : 5 * H + e ≤ k)
-    (hQ : Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e) (hDFamily : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
+    {τ : Fin 3 → ℝ} (hn : 1 ≤ n) (hfNe30 : f ≠ 0) (hf : f.IsHomogeneous δ) (hδ : δ + K ≤ H) (hk : 5 * H + e ≤ k)
+    (hQ : Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e) (hLiftMem15 : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
     (h0 : ∀ I : WittMultiIndex (binaryDepth n), indexWeight p 1 I ≤ c →
       ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (binaryFormRelationFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s)))) (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K (3 * H) j f) 1,
         binaryToTernaryCoords p n (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) - P ∈
@@ -143,7 +143,7 @@ theorem binary_constraint_bound_of_bezout (hB : BinaryHomogeneousBezout) {p : �
     intro a ha
     have hfe : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 δ :=
       homogeneous_lift_exactWeight (fun _ => hn) hf
-    have hMain := mem_span_derivative_products hQ hfe hDFamily
+    have hMain := mem_span_derivative_products hQ hfe hLiftMem15
     set c₀ := wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ) * a) with hc₀
     have heq : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f)) = c₀ * wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) f := by
       rw [hc₀, ← map_mul]
@@ -188,7 +188,7 @@ theorem binary_constraint_bound_of_bezout (hB : BinaryHomogeneousBezout) {p : �
       · refine Submodule.mul_mem_mul (Submodule.mem_sup_right hP) (mem_weight_at_most_of_le19 hCMem ?_)
         have : 5 * H - K ≤ k := by omega
         exact_mod_cast this
-  obtain ⟨⟨a, b, ha, hb, hab⟩, ⟨a', b', ha', hb', hab'⟩⟩ := hB (PrimeCoordinates.PrimeFieldClosure p) f δ H hfNeZero2 hf (by omega)
+  obtain ⟨⟨a, b, ha, hb, hab⟩, ⟨a', b', ha', hb', hab'⟩⟩ := hB (PrimeCoordinates.PrimeFieldClosure p) f δ H hfNe30 hf (by omega)
   have place : ∀ (w : Fin 2) (a b : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)), a.totalDegree ≤ 4 * H →
       b.totalDegree ≤ 4 * H → (X 0 * X 1) ^ (2 * H) = a * (X 1 ^ (H - δ) * f) + b * X w ^ (3 * H) →
       wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈

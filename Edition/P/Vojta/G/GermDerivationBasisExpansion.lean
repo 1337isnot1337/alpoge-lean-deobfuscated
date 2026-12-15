@@ -32,10 +32,10 @@ end DerivationExpansionFromExtensionality
 
 open DerivationExpansionFromExtensionality in
 theorem derivation_expansion_of_extensionality : DerivationExpansionFromExtensionality := by
-  intro hFiber F _ 𝒢 d
+  intro baseField F _ 𝒢 d
   have hbot : IsTranscendenceBasis (⊥ : IntermediateField ℚ 𝒢.K) 𝒢.T :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ 𝒢.K)).mp 𝒢.basis
-  refine sub_eq_zero.1 (hFiber 𝒢.K ⊥ 𝒢.K (Fin 𝒢.s) 𝒢.T hbot _ (fun x hx => ?_) (fun j => ?_))
+  refine sub_eq_zero.1 (baseField 𝒢.K ⊥ 𝒢.K (Fin 𝒢.s) 𝒢.T hbot _ (fun x hx => ?_) (fun j => ?_))
   · rw [Derivation.sub_apply, sum_smul_derivation_apply, derivation_eq_zero_of_mem_bot2 d hx]
     simp [derivation_eq_zero_of_mem_bot2 _ hx]
   · rw [Derivation.sub_apply, sum_smul_derivation_apply]

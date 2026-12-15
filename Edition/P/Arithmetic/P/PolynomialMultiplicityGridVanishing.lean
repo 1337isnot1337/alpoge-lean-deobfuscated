@@ -127,7 +127,7 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         intro j
         rw [hh, coeffSlice_coeff, hQ, Polynomial.coeff_map]
         rfl
-      have hNonzero : h ≠ 0 := by
+      have hHNeZero : h ≠ 0 := by
         intro h0
         have := hcoeff e
         rw [h0, Polynomial.coeff_zero] at this
@@ -140,7 +140,7 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
       have hRootMult : ∀ c ∈ A, t - s ≤ h.rootMultiplicity c := by
         intro c hc
         rw [Polynomial.rootMultiplicity_eq_natTrailingDegree, ← Polynomial.taylor_apply]
-        refine Polynomial.le_natTrailingDegree ((Polynomial.taylor_eq_zero _ _).not.mpr hNonzero) ?_
+        refine Polynomial.le_natTrailingDegree ((Polynomial.taylor_eq_zero _ _).not.mpr hHNeZero) ?_
         intro k hk
         rw [hh, ← coeffSlice_taylor, coeffSlice_coeff, hQ, ← finSuccEquiv_shift_cons,
           finSuccEquiv_coeff_coeff]

@@ -63,11 +63,11 @@ theorem encodings_complete_unique (table : ∀ i j, β i * β j = ∑ k, T i k j
   have deg : finrank ℚ K ≤ min (b + n) ν := by
     rw [finrank_eq_card_basis β, Fintype.card_fin, ← hν, discriminantBound3]
     omega
-  have additional_joint_input_proof := (discr_natAbs_le table).trans hν.le
+  have hTable := (discr_natAbs_le table).trans hν.le
   have above {A : AbelianVariety5 K} (good : HasGoodReductionAwayFrom b (encodingCode β δ) A) : HasBoundedReduction (b + n) ν A :=
     ⟨good.1.trans le_self_add,
     fun w E l => good.2 w E (norm_padic_eq_one_of_large_prime table δ₀ int _ E.e (hν.trans_lt l)).1⟩
-  have final_consequence (x) (hx : x ∈ certificateCandidates2 g k κ q T δ H (fieldSearchBound2 T H) ζ) :
+  have hMemSet (x) (hx : x ∈ certificateCandidates2 g k κ q T δ H (fieldSearchBound2 T H) ζ) :
     ∃ (c : _) (A : AbelianVariety5 K), x.RepresentsCertificate2 φ β c ∧
       c.IsValidCertificate3 K ν ∧ c.TableCompatibility3 (φ ζ) q (densityDegreeBound g q d) ∧ c.PresentsVariety2 A ∧ dimension6 A = g ∧
         HasGoodReductionAwayFrom b (encodingCode β δ) A :=
@@ -77,23 +77,23 @@ theorem encodings_complete_unique (table : ∀ i j, β i * β j = ∑ k, T i k j
       (certificate_iff_inertia_fixes_torsion int valid nine hDepth9).1 ⟨two, three⟩⟩
   have key := unique_minimal_encoding (β := β) (Z := boundedRoots f (fieldSearchBound2 T H)) (κ := κ) (q := q)
     (d := d) fun x hx y hy A p => by
-    obtain ⟨c, A₀, hProp13, valid, deep, a, -, good⟩ := final_consequence x hx
-    obtain ⟨c', B₀, hasDerivAt_coord, valid', hDeepPrime, a', -⟩ := final_consequence y hy
+    obtain ⟨c, A₀, hProp13, valid, deep, a, -, good⟩ := hMemSet x hx
+    obtain ⟨c', B₀, hValid, valid', hLift, a', -⟩ := hMemSet y hy
     have i := hProp13.2.2 A₀ a
-    have i' := hasDerivAt_coord.2.2 B₀ a'
-    exact (real.correspond_iff_certificate hκ hProp13 hasDerivAt_coord).trans ⟨fun l =>
+    have i' := hValid.2.2 B₀ a'
+    exact (real.correspond_iff_certificate hκ hProp13 hValid).trans ⟨fun l =>
       (i'.of_isomorphic (isomorphic_of_linked_certificates K _ _ _ _ _ _ _ _ _ _ _ _ _ valid
-      valid' deep hDeepPrime a a' l)).of_isomorphic (p.isomorphic_of_equivariant_period_equiv i), fun p' =>
+      valid' deep hLift a a' l)).of_isomorphic (p.isomorphic_of_equivariant_period_equiv i), fun p' =>
         hd ▸ complete K ν _ _ _ _ _ _ _ _ _ _ _ _ _
-        deg additional_joint_input_proof (hg.trans le_self_add) (above good) valid valid' deep hDeepPrime a a'
+        deg hTable (hg.trans le_self_add) (above good) valid valid' deep hLift a a'
           ((p'.of_isomorphic (i.isomorphic_of_equivariant_period_equiv p)).isomorphic_of_equivariant_period_equiv i')⟩
   refine ⟨fun w hw => ?_, fun A => ⟨fun dim good => (key A).1 ?_, (key A).2⟩⟩
   · obtain ⟨x, hx, rfl⟩ := mem_image.1 hw
-    obtain ⟨c, A, hProp13, -, -, a, dim, good⟩ := final_consequence x (mem_filter.1 hx).1
+    obtain ⟨c, A, hProp13, -, -, a, dim, good⟩ := hMemSet x (mem_filter.1 hx).1
     exact ⟨A, dim, good, hProp13.2.2 A a⟩
   · subst dim hq
     obtain ⟨m, c, valid, small, a, deep⟩ :=
-      hTorsion21 K ν A k _ _ (hν ▸ Nat.le_add_left 2 _) deg additional_joint_input_proof (above good) k₀
+      hTorsion21 K ν A k _ _ (hν ▸ Nat.le_add_left 2 _) deg hTable (above good) k₀
       hk.dvd root
     have le := le_self_add.trans hH.le
     obtain ⟨two, three⟩ := (certificate_iff_inertia_fixes_torsion int valid nine a).2 good.2

@@ -50,7 +50,7 @@ private lemma encode_list_add_two_le_pow {α : Type*} [Encodable α] {P : ℕ} (
     rw [encode_prod_val] at h2
     rw [encode_list_cons, pow_succ, pow_mul]
     set Q := P ^ 3 ^ L
-    have hQBound : 2 ≤ Q := by omega
+    have hQTwo : 2 ≤ Q := by omega
     have h3 : Q ^ 2 + 1 ≤ Q ^ 3 := by nlinarith
     omega
 
@@ -68,15 +68,15 @@ theorem encoding_bound_reduction : EncodingBoundReduction := by
     have e : N 1 = G g := by rw [hN]; rfl
     rw [e]
     exact add_two_le_growth2 hG g
-  have hControl4 : ∀ k, 1 ≤ k → g + 2 ≤ N k := fun k hk => hN1.trans (hmono hk)
+  have hNLower : ∀ k, 1 ≤ k → g + 2 ≤ N k := fun k hk => hN1.trans (hmono hk)
   have hsq : ∀ P k, P ≤ N k → P ^ 2 ≤ N (k + 1) := fun P k hP => by
     rw [hsucc]
     exact pow_le_growth_of_le_add_two hG (by omega) (by omega)
-  have hFinrank2 : ∀ P L k, 1 ≤ k → P ≤ N k → L ≤ N k → P ^ 3 ^ L ≤ N (k + 2) := by
-    intro P L k hk hP hLProdLower
+  have hTowerStep : ∀ P L k, 1 ≤ k → P ≤ N k → L ≤ N k → P ^ 3 ^ L ≤ N (k + 2) := by
+    intro P L k hk hP hL2
     have h3 : 3 ^ L ≤ N (k + 1) := by
       rw [hsucc]
-      exact pow_le_growth_of_le_add_two hG (by have := hControl4 k hk; omega) (by omega)
+      exact pow_le_growth_of_le_add_two hG (by have := hNLower k hk; omega) (by omega)
     have hP' : P ≤ N (k + 1) := hP.trans (hmono (Nat.le_succ k))
     rw [show k + 2 = k + 1 + 1 from rfl, hsucc]
     exact pow_le_growth_of_le_add_two hG (by omega) (by omega)
@@ -86,14 +86,14 @@ theorem encoding_bound_reduction : EncodingBoundReduction := by
       rw [encode_nat]
       have := hi i hi'
       omega
-    exact h.trans (hFinrank2 _ _ 1 le_rfl le_rfl (by omega))
-  have hMon : ∀ m : Bool × List ℕ, m.2.length ≤ g → (∀ i ∈ m.2, i ≤ g) →
+    exact h.trans (hTowerStep _ _ 1 le_rfl le_rfl (by omega))
+  have hEncodeBound : ∀ m : Bool × List ℕ, m.2.length ≤ g → (∀ i ∈ m.2, i ≤ g) →
       encode m + 2 ≤ N 4 := by
     rintro ⟨b, l⟩ hl hi
     have hb : encode b + 2 ≤ N 3 := by
       have : encode b ≤ 1 := by cases b <;> simp [encode_true, encode_false]
       have h3 : N 2 + 2 ≤ N 3 := (add_two_le_growth2 hG (N 2)).trans_eq (hsucc 2).symm
-      have h2 : g + 2 ≤ N 2 := hControl4 2 (by norm_num)
+      have h2 : g + 2 ≤ N 2 := hNLower 2 (by norm_num)
       omega
     exact (encode_pair_add_two_le_sq b l hb (hidx l hl hi)).trans (hsq _ 3 le_rfl)
   have h2g : 2 ^ g ≤ N 4 := by
@@ -102,29 +102,29 @@ theorem encoding_bound_reduction : EncodingBoundReduction := by
       rw [e]
       exact pow_le_growth_of_le_add_two hG (by omega) (by omega)
     exact this.trans (hmono (by norm_num))
-  have hNFourth : 2 ≤ N 4 := by have := hControl4 4 (by norm_num); omega
-  have hNLe4 : g + 2 ≤ N 6 := hControl4 6 (by norm_num)
+  have hN4 : 2 ≤ N 4 := by have := hNLower 4 (by norm_num); omega
+  have hN6 : g + 2 ≤ N 6 := hNLower 6 (by norm_num)
   have hp : ∀ p ∈ w, encode p + 2 ≤ N 6 := by
-    intro p hAux3
-    obtain ⟨hLabelBound, hpPow⟩ := hw p hAux3
-    have h := encode_list_add_two_le_pow (P := N 4) hNFourth (2 ^ g) p hLabelBound fun m hm =>
-      hMon m (hpPow m hm).1 (hpPow m hm).2
-    exact h.trans (hFinrank2 _ _ 4 (by norm_num) le_rfl h2g)
+    intro p hpMem
+    obtain ⟨hLabelBound, hpPow⟩ := hw p hpMem
+    have h := encode_list_add_two_le_pow (P := N 4) hN4 (2 ^ g) p hLabelBound fun m hm =>
+      hEncodeBound m (hpPow m hm).1 (hpPow m hm).2
+    exact h.trans (hTowerStep _ _ 4 (by norm_num) le_rfl h2g)
   have hwl : encode w + 2 ≤ N 8 := by
     have h := encode_list_add_two_le_pow (P := N 6) (by omega) g w (by omega) hp
-    exact h.trans (hFinrank2 _ _ 6 (by norm_num) le_rfl (by omega))
+    exact h.trans (hTowerStep _ _ 6 (by norm_num) le_rfl (by omega))
   have hn : encode n + 2 ≤ N 8 := by
     rw [encode_nat]
-    have := hControl4 8 (by norm_num)
+    have := hNLower 8 (by norm_num)
     omega
-  have hNormEq : encode (n, w) + 2 ≤ N 9 :=
+  have hEncodeNW : encode (n, w) + 2 ≤ N 9 :=
     (encode_pair_add_two_le_sq n w hn hwl).trans (hsq _ 8 le_rfl)
   have ha : encode a + 2 ≤ N 9 := by
     rw [encode_nat]
-    have := hControl4 9 (by norm_num)
+    have := hNLower 9 (by norm_num)
     omega
-  have imported_bound_spec : encode (a, n, w) + 2 ≤ N 10 :=
-    (encode_pair_add_two_le_sq a (n, w) ha hNormEq).trans (hsq _ 9 le_rfl)
+  have hEncodeANW : encode (a, n, w) + 2 ≤ N 10 :=
+    (encode_pair_add_two_le_sq a (n, w) ha hEncodeNW).trans (hsq _ 9 le_rfl)
   calc encode (a, n, w) ≤ N 10 := by omega
     _ ≤ N 99 := hmono (by norm_num)
     _ ≤ G' g := by

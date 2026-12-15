@@ -14,15 +14,15 @@ namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open Filter MvPolynomial
 
 theorem exists_ultraproduct_points : PointRealizationOfValues := by
-  intro hWitness U J F _ _ 𝔸 K _ ι G
-  obtain ⟨hq, -, -, -, -, -, hPolyBound4, -⟩ := hWitness U J F 𝔸
+  intro hFamily U J F _ _ 𝔸 K _ ι G
+  obtain ⟨hq, -, -, -, -, -, hSeventh, -⟩ := hFamily U J F 𝔸
   let f : MvPolynomial G ℤ →+* K := (aeval fun g : G => (g : K)).toRingHom
   obtain ⟨S, hS⟩ := IsNoetherian.noetherian (RingHom.ker f)
   have h0 : ∀ᶠ i in U, 𝔸.val i 0 = 0 := by simpa using hq 0
   have hS' : ∀ᶠ i in U, ∀ p ∈ S, aeval (fun g : G => 𝔸.val i (ι g)) p = 0 := by
     rw [eventually_all_finset]
     intro p hp
-    filter_upwards [hPolyBound4 G (fun g => ι g) p, h0] with i hi hiBound3
+    filter_upwards [hSeventh G (fun g => ι g) p, h0] with i hi hiBound3
     have hp' : f p = 0 := by
       rw [← RingHom.mem_ker, ← hS]
       exact Submodule.subset_span hp

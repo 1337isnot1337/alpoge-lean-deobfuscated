@@ -24,7 +24,7 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
     (hIndexJ : 20 ≤ J)
     (hPowLe51 : t ^ 7 ≤ J) (hL : 0 ≤ L) (hLLeLam : L ≤ lam)
     (hApproxErr : |ackermannBound2 - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
-    (hc0 : 0 ≤ card) (hc : card ≤ 2 * t ^ 2) (hkReal : 0 ≤ k) (hk : k ≤ J) (hs0 : 0 ≤ s) (hs : s ≤ J)
+    (hc0 : 0 ≤ card) (hc : card ≤ 2 * t ^ 2) (hkPos24 : 0 ≤ k) (hk : k ≤ J) (hs0 : 0 ≤ s) (hs : s ≤ J)
     (hP : J ^ 10 ≤ P) :
     0 ≤ t⁻¹ ^ 2 * (n * ackermannBound2) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ∧
     t⁻¹ ^ 2 * (n * ackermannBound2) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ≤
@@ -70,23 +70,23 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
       have h3 : 0 ≤ J ^ 3 := by positivity
       nlinarith
     linarith
-  have hEstimate14 : 0 ≤ n * lam ^ 2 := by positivity
-  have hFactorEq : 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P =
+  have hNLamSqNonneg : 0 ≤ n * lam ^ 2 := by positivity
+  have hQuotientEq : 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P =
       n * lam ^ 2 * (Q / P) := by
     rw [hQDef]; ring
   have hQDivPBound : Q / P ≤ 1 / (10 * t ^ 2) := by
     rw [div_le_div_iff₀ P0 (by positivity)]
     linarith
-  have hMulLe17 : n * lam ^ 2 * (Q / P) ≤ n * lam ^ 2 * (1 / (10 * t ^ 2)) :=
-      mul_le_mul_of_nonneg_left hQDivPBound hEstimate14
+  have hScaledRatioLe : n * lam ^ 2 * (Q / P) ≤ n * lam ^ 2 * (1 / (10 * t ^ 2)) :=
+      mul_le_mul_of_nonneg_left hQDivPBound hNLamSqNonneg
   have T1 : t⁻¹ ^ 2 * (n * ackermannBound2) ≤ t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hAckermannBoundLe hn) hInvTSqNonneg
   have hsum : t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) + n * lam ^ 2 * (1 / (10 * t ^ 2)) =
       n * lam ^ 2 / (2 * t ^ 2) := by
     field_simp
     ring
-  have hNLamSqMulRatioNonneg : 0 ≤ n * lam ^ 2 * (Q / P) := mul_nonneg hEstimate14 (div_nonneg hQNonneg P0.le)
-  rw [hFactorEq]
+  have hNLamSqMulRatioNonneg : 0 ≤ n * lam ^ 2 * (Q / P) := mul_nonneg hNLamSqNonneg (div_nonneg hQNonneg P0.le)
+  rw [hQuotientEq]
   constructor
   · have : 0 ≤ t⁻¹ ^ 2 * (n * ackermannBound2) := mul_nonneg hInvTSqNonneg (mul_nonneg hn hAckermannBoundNonneg)
     linarith
@@ -105,10 +105,10 @@ theorem coordinate_update_reduction : GramBoundFromFiberEstimate := by
   · intro P hP σ _ _ α γ a k hPowNeZero ha hk
     obtain ⟨hc, h1, h2⟩ := primeInterval_ceil_bounds hIndexJ hP
     obtain ⟨zeta, hζ⟩ := hFamily P h1 h2
-    have hkLe4 : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
+    have hTwoKPlusEightLeP : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
     have key := baseParam hPowNeZero a ha k (P : ℕ) (A.res P) (etaOfScale W.t) W.Λ (𝒥 P h1 h2)
         ((ceilLogPow W.b W.t : ℕ) : ℝ) zeta hη.1 hη.2
-      hl hkLe4
+      hl hTwoKPlusEightLeP
     rw [hζ]
     intro E N β χ s hE hN hβ hs
     refine le_trans ?_ (key E N β χ s hE hN hβ hs)
@@ -132,7 +132,7 @@ theorem coordinate_update_reduction : GramBoundFromFiberEstimate := by
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have hTwentyLeT : (20 : ℝ) ≤ W.t := by linarith
     have hPowLe51 : W.t ^ 7 ≤ W.J :=
-      le_trans (pow_le_pow_right₀ (by linarith) (by have := hB.hTwentyLeB; omega)) hB.hTPowLargeLeJ
+      le_trans (pow_le_pow_right₀ (by linarith) (by have := hB.twentyLeB; omega)) hB.powLeJ
     have hL : 0 < W.t ^ W.b := by positivity
     have hsq := quadratic_scale_sum_approx (θ := 1 / 2) (by norm_num) (by norm_num) hη.1 hη.2 hL
     have hcard : (W.Λ.card : ℝ) ≤ 2 * W.t ^ 2 := hT.card

@@ -49,7 +49,7 @@ lemma isIntegral_pullback_chart {F Ω A : Type} [Field F] [Field Ω] [Algebra F 
 
 lemma isIntegral_of_two_open_cover {Z U V : Scheme.{0}} (f : U ⟶ Z) (g : V ⟶ Z) [IsOpenImmersion f]
     [IsOpenImmersion g] [IsIntegral U] [IsIntegral V]
-    (hcov : Set.range f ∪ Set.range g = Set.univ) (hInf : (Set.range f ∩ Set.range g).Nonempty) :
+    (hcov : Set.range f ∪ Set.range g = Set.univ) (hInterNonempty2 : (Set.range f ∩ Set.range g).Nonempty) :
     IsIntegral Z := by
   have hst : ∀ z : Z, _root_.IsReduced (Z.presheaf.stalk z) := by
     intro z
@@ -60,16 +60,16 @@ lemma isIntegral_of_two_open_cover {Z U V : Scheme.{0}} (f : U ⟶ Z) (g : V ⟶
     · exact isReduced_of_injective (asIso (g.stalkMap v)).commRingCatIsoToRingEquiv
         (asIso (g.stalkMap v)).commRingCatIsoToRingEquiv.injective
   have : IsReduced Z := isReduced_of_isReduced_stalk Z
-  have exists_torsion_mul_eval_ne_zero : ∀ {W : Scheme.{0}} (k : W ⟶ Z) [IsIntegral W], IsIrreducible (Set.range k) := by
+  have hRangeIrred : ∀ {W : Scheme.{0}} (k : W ⟶ Z) [IsIntegral W], IsIrreducible (Set.range k) := by
     intro W k _
     rw [← Set.image_univ]
     exact (irreducibleSpace_def W |>.1 inferInstance).image k k.continuous.continuousOn
   have hsub : Set.range g ⊆ _root_.closure (Set.range f) := by
     intro x hx
     rw [mem_closure_iff]
-    intro N hN hxFamily
-    obtain ⟨w, hw⟩ := (exists_torsion_mul_eval_ne_zero g).2 N (Set.range f) hN f.isOpenEmbedding.isOpen_range ⟨x, hx, hxFamily⟩
-      ⟨hInf.some, hInf.some_mem.2, hInf.some_mem.1⟩
+    intro N hN hxRange
+    obtain ⟨w, hw⟩ := (hRangeIrred g).2 N (Set.range f) hN f.isOpenEmbedding.isOpen_range ⟨x, hx, hxRange⟩
+      ⟨hInterNonempty2.some, hInterNonempty2.some_mem.2, hInterNonempty2.some_mem.1⟩
     exact ⟨w, hw.2⟩
   have huniv : _root_.closure (Set.range f) = Set.univ := by
     refine Set.eq_univ_of_univ_subset ?_
@@ -77,7 +77,7 @@ lemma isIntegral_of_two_open_cover {Z U V : Scheme.{0}} (f : U ⟶ Z) (g : V ⟶
     exact Set.union_subset subset_closure hsub
   have : IrreducibleSpace Z := by
     rw [irreducibleSpace_def]
-    have := isIrreducible_iff_closure.2 (exists_torsion_mul_eval_ne_zero f)
+    have := isIrreducible_iff_closure.2 (hRangeIrred f)
     rw [huniv] at this
     exact this
   exact isIntegral_of_irreducibleSpace_of_isReduced Z
@@ -86,10 +86,10 @@ end ModelGeometricallyIntegral
 
 open CategoryTheory Limits AlgebraicGeometry TensorProduct in
 theorem model_geometrically_integral : ModelTensorDataOfTensorDomain := by
-  intro interp F K _ _ _ _ φ G hK _
+  intro hBase F K _ _ _ _ φ G hK _
   rw [geometricallyIntegral_iff, geometrically_iff_of_commRing]
   intro Ω _ _ Z fst snd h
-  have : IsDomain (Ω ⊗[F] K) := interp F K hK.1 hK Ω
+  have : IsDomain (Ω ⊗[F] K) := hBase F K hK.1 hK Ω
   have := ModelGeometricallyIntegral.isDomain_subalgebra_tensor (Ω := Ω) (integralClosureAdjoin F φ)
   have := ModelGeometricallyIntegral.isDomain_subalgebra_tensor (Ω := Ω) (integralClosureAdjoin F φ⁻¹)
   have := G.openImmersionLeft

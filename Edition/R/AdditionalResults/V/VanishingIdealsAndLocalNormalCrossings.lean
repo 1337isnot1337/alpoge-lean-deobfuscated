@@ -39,9 +39,9 @@ private theorem map_radical_of_bijective {R S : Type u} [CommRing R] [CommRing S
   obtain ⟨m, hm⟩ := Ideal.mem_radical_iff.mp hy
   obtain ⟨z, rfl⟩ := hφ.2 y
   rw [← map_pow] at hm
-  obtain ⟨w, hw, hWeightAux4⟩ := (Ideal.mem_map_iff_of_surjective φ hφ.2).mp hm
+  obtain ⟨w, hw, hwEq⟩ := (Ideal.mem_map_iff_of_surjective φ hφ.2).mp hm
   have hz : z ^ m ∈ I := by
-    have hwz : w = z ^ m := hφ.1 hWeightAux4
+    have hwz : w = z ^ m := hφ.1 hwEq
     rwa [hwz] at hw
   have hzI : z ∈ I := by
     rw [← hI]
@@ -75,7 +75,7 @@ private theorem is_iso_app_le_image_open {X Y : Scheme.{u}} (h : X ⟶ Y) [IsOpe
   rw [show h.appLE (h ''ᵁ U) U e = (h.appIso U).hom from (Scheme.Hom.appIso_hom' h U).symm]
   infer_instance
 
-private theorem germ_appLE_eq_algebraMap_germ {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens) (V : X.Opens)
+private theorem stalk_map_germ_eq_germ_app_le {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens) (V : X.Opens)
     (e : V ≤ (TopologicalSpace.Opens.map f.base).obj U) (x : X) (hx : x ∈ V)
     (hfx : f.base x ∈ U) (s : Γ(Y, U)) :
     f.stalkMap x (Y.presheaf.germ U (f.base x) hfx s)
@@ -83,11 +83,11 @@ private theorem germ_appLE_eq_algebraMap_germ {X Y : Scheme.{u}} (f : X ⟶ Y) (
   have key : Y.presheaf.germ U (f.base x) hfx ≫ f.stalkMap x
       = f.app U ≫ X.presheaf.germ ((TopologicalSpace.Opens.map f.base).obj U) x hfx := by
     simp
-  have hRatioLe5 : f.stalkMap x (Y.presheaf.germ U (f.base x) hfx s)
+  have hStalkGerm : f.stalkMap x (Y.presheaf.germ U (f.base x) hfx s)
       = X.presheaf.germ ((TopologicalSpace.Opens.map f.base).obj U) x hfx (f.app U s) := by
     rw [← CommRingCat.comp_apply, key, CommRingCat.comp_apply]
   have h1 : f.appLE U V e s = X.presheaf.map (homOfLE e).op (f.app U s) := rfl
-  rw [hRatioLe5, h1, TopCat.Presheaf.germ_res_apply]
+  rw [hStalkGerm, h1, TopCat.Presheaf.germ_res_apply]
 
 private theorem radical_comap_open_affine_ideal {X' Y' : Scheme.{u}} (h : X' ⟶ Y') [IsOpenImmersion h]
     (I : Y'.IdealSheafData) (hI : I.radical = I) (V : X'.affineOpens) :
@@ -105,21 +105,21 @@ theorem vanishing_ideal_comap_open_immersion {X' Y' : Scheme.{u}} (h : X' ⟶ Y'
     [IsOpenImmersion h] (Z : TopologicalSpace.Closeds Y') :
     (Scheme.IdealSheafData.vanishingIdeal Z).comap h
       = Scheme.IdealSheafData.vanishingIdeal (closedPreimage h Z) := by
-  have hRadicalLe : (Scheme.IdealSheafData.vanishingIdeal Z).radical
+  have hRadicalEq : (Scheme.IdealSheafData.vanishingIdeal Z).radical
       = Scheme.IdealSheafData.vanishingIdeal Z := by
     rw [← Scheme.IdealSheafData.vanishingIdeal_support, support_vanishing_ideal2]
-  have hMemRadical : ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).radical
+  have hComapRadical : ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).radical
       = (Scheme.IdealSheafData.vanishingIdeal Z).comap h := by
     refine Scheme.IdealSheafData.ext (funext fun V => ?_)
     rw [Scheme.IdealSheafData.radical_ideal]
-    exact radical_comap_open_affine_ideal h _ hRadicalLe V
+    exact radical_comap_open_affine_ideal h _ hRadicalEq V
   have hsupp : ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).support
       = closedPreimage h Z := by
     refine SetLike.ext fun x => ?_
     simp only [Scheme.IdealSheafData.mem_support_comap_iff]
     exact Iff.rfl
   calc (Scheme.IdealSheafData.vanishingIdeal Z).comap h
-      = ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).radical := hMemRadical.symm
+      = ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).radical := hComapRadical.symm
     _ = Scheme.IdealSheafData.vanishingIdeal
           ((Scheme.IdealSheafData.vanishingIdeal Z).comap h).support := by
         rw [Scheme.IdealSheafData.vanishingIdeal_support]
@@ -141,7 +141,7 @@ theorem parameter_product_at_image_of_open {X' Y' : Scheme.{u}} (h : X' ⟶ Y') 
         isRegularSystemOfParameters (Y'.presheaf.stalk (h.base x)) n
             (fun i => Y'.presheaf.germ U.1 (h.base x) hy (f i)) ∧
           E.ideal U = Ideal.span {∏ i ∈ J, f i} := by
-  obtain ⟨hreg, U', hx, n, g, J, hHeightSum3, hIdealEq⟩ := hE x
+  obtain ⟨hreg, U', hx, n, g, J, hGenSpec, hProdSpec⟩ := hE x
   have : IsRegularLocalRing (X'.presheaf.stalk x) := hreg
   have hU : IsAffineOpen (h ''ᵁ U'.1) := U'.2.image_of_isOpenImmersion h
   have he : U'.1 ≤ (TopologicalSpace.Opens.map h.base).obj (h ''ᵁ U'.1) :=
@@ -153,10 +153,10 @@ theorem parameter_product_at_image_of_open {X' Y' : Scheme.{u}} (h : X' ⟶ Y') 
     (asIso (h.appLE (h ''ᵁ U'.1) U'.1 he)).commRingCatIsoToRingEquiv
   let τ : Y'.presheaf.stalk (h.base x) ≃+* X'.presheaf.stalk x :=
     (asIso (h.stalkMap x)).commRingCatIsoToRingEquiv
-  have hGerm3 : ∀ i, τ (Y'.presheaf.germ (h ''ᵁ U'.1) (h.base x) hy (ε.symm (g i)))
+  have hGermImage : ∀ i, τ (Y'.presheaf.germ (h ''ᵁ U'.1) (h.base x) hy (ε.symm (g i)))
       = X'.presheaf.germ U'.1 x hx (g i) := by
     intro i
-    have h1 := germ_appLE_eq_algebraMap_germ h (h ''ᵁ U'.1) U'.1 he x hx hy (ε.symm (g i))
+    have h1 := stalk_map_germ_eq_germ_app_le h (h ''ᵁ U'.1) U'.1 he x hx hy (ε.symm (g i))
     have h2 : (h.appLE (h ''ᵁ U'.1) U'.1 he) (ε.symm (g i)) = g i := ε.apply_symm_apply (g i)
     rw [h2] at h1
     exact h1
@@ -164,16 +164,16 @@ theorem parameter_product_at_image_of_open {X' Y' : Scheme.{u}} (h : X' ⟶ Y') 
     fun i => ε.symm (g i), J, ?_, ?_⟩
   · refine parameters_of_equiv_apply_eq τ.symm n
       (fun i => X'.presheaf.germ U'.1 x hx (g i))
-      (fun i => Y'.presheaf.germ (h ''ᵁ U'.1) (h.base x) hy (ε.symm (g i))) ?_ hHeightSum3
+      (fun i => Y'.presheaf.germ (h ''ᵁ U'.1) (h.base x) hy (ε.symm (g i))) ?_ hGenSpec
     intro i
-    rw [← hGerm3 i, τ.symm_apply_apply]
-  · have hMapEq12 := Scheme.IdealSheafData.comap_ideal_eq_map E h ⟨h ''ᵁ U'.1, hU⟩ U' he
-    rw [hIdealEq] at hMapEq12
-    have hProdBound : (ε.symm : Γ(X', U'.1) →+* Γ(Y', h ''ᵁ U'.1)) (∏ i ∈ J, g i)
+    rw [← hGermImage i, τ.symm_apply_apply]
+  · have hComapEq := Scheme.IdealSheafData.comap_ideal_eq_map E h ⟨h ''ᵁ U'.1, hU⟩ U' he
+    rw [hProdSpec] at hComapEq
+    have hProdImage : (ε.symm : Γ(X', U'.1) →+* Γ(Y', h ''ᵁ U'.1)) (∏ i ∈ J, g i)
         = ∏ i ∈ J, ε.symm (g i) := map_prod _ _ _
     rw [principal_of_map_span_of_left_inverse ((h.appLE (h ''ᵁ U'.1) U'.1 he).hom)
       (ε.symm : Γ(X', U'.1) →+* Γ(Y', h ''ᵁ U'.1)) (fun r => ε.symm_apply_apply r)
-      (E.ideal ⟨h ''ᵁ U'.1, hU⟩) (∏ i ∈ J, g i) hMapEq12.symm, hProdBound]
+      (E.ideal ⟨h ''ᵁ U'.1, hU⟩) (∏ i ∈ J, g i) hComapEq.symm, hProdImage]
 
 theorem preimage_ideal_comp {A B Z : Scheme.{u}} (g : A ⟶ B) (f : B ⟶ Z)
     (W : TopologicalSpace.Closeds Z) :

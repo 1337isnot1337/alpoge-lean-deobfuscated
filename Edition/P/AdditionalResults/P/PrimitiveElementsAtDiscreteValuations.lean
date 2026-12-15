@@ -99,11 +99,11 @@ theorem gen (n : w ≠ 0) (x : B) : ∃ y : B, F⟮algebraMap B K (x + algebraMa
   have := Field.finite_intermediateField_of_exists_primitive_element F K ⟨γ, g⟩
   obtain ⟨c, c0, i⟩ := ((IsFractionRing.isAlgebraic_iff R F K).2 (Algebra.IsAlgebraic.isAlgebraic γ)).exists_integral_multiple
   obtain ⟨y, e⟩ := (IsIntegralClosure.isIntegral_iff (A := B)).1 i
-  obtain ⟨i, j, ij, s⟩ := Finite.exists_ne_map_eq_of_infinite fun m : ℕ => F⟮algebraMap B K (x + algebraMap R B w * (m * y))⟯
+  obtain ⟨i, j, hijNe, s⟩ := Finite.exists_ne_map_eq_of_infinite fun m : ℕ => F⟮algebraMap B K (x + algebraMap R B w * (m * y))⟯
   have := sub_mem (mem_adjoin_simple_self F _) (s.ge (mem_adjoin_simple_self F _))
   refine ⟨i * y, top_le_iff.1 (g.ge.trans (adjoin_simple_le_iff.2 ?_))⟩
   generalize F⟮algebraMap B K (x + algebraMap R B w * (i * y))⟯ = L at this
-  refine (L.toSubmodule.smul_mem_iff (mul_ne_zero (sub_ne_zero.2 ((Nat.cast_injective (R := F)).ne ij))
+  refine (L.toSubmodule.smul_mem_iff (mul_ne_zero (sub_ne_zero.2 ((Nat.cast_injective (R := F)).ne hijNe))
     ((map_ne_zero_iff _ (IsFractionRing.injective R F)).2 (mul_ne_zero n c0)))).1 (Set.mem_of_eq_of_mem ?_ this)
   simp only [Algebra.smul_def, map_add, map_mul, map_sub, map_natCast, e, ← IsScalarTower.algebraMap_apply]
   ring
@@ -113,14 +113,14 @@ theorem conductor_and_minpoly_dvd (n : ¬ IsUnit w) {θ : B} (htPos2 : F⟮algeb
   have i : ∀ b, IsIntegral R (algebraMap B K b) := fun b => IsIntegralClosure.isIntegral_iff.2 ⟨b, rfl⟩
   have : FaithfulSMul R K := .trans R F K
   refine ⟨?_, fun q => by rw [← minpoly.isIntegrallyClosed_dvd_iff (i θ), aeval_algebraMap_apply, map_eq_zero_iff _ j]⟩
-  obtain ⟨pb, hgProfile⟩ : ∃ pb : PowerBasis F K, pb.gen = algebraMap B K θ := ⟨_, PowerBasis.ofAdjoinSimpleEqTop_gen (Algebra.IsIntegral.isIntegral _) htPos2⟩
-  obtain ⟨d, e⟩ := IsIntegrallyClosed.isIntegral_iff.1 (Algebra.discr_isIntegral F (R := R) (b := pb.basis) fun l => by rw [pb.basis_eq_pow, hgProfile]; exact (i θ).pow _)
+  obtain ⟨pb, hGenEq⟩ : ∃ pb : PowerBasis F K, pb.gen = algebraMap B K θ := ⟨_, PowerBasis.ofAdjoinSimpleEqTop_gen (Algebra.IsIntegral.isIntegral _) htPos2⟩
+  obtain ⟨d, e⟩ := IsIntegrallyClosed.isIntegral_iff.1 (Algebra.discr_isIntegral F (R := R) (b := pb.basis) fun l => by rw [pb.basis_eq_pow, hGenEq]; exact (i θ).pow _)
   obtain ⟨r, z⟩ := FiniteMultiplicity.of_not_isUnit (b := d) n fun z => Algebra.discr_not_zero_of_basis F pb.basis (by rw [← e, z, map_zero])
   obtain ⟨x, z⟩ := (ValuationRing.dvd_total _ _).resolve_left z
   refine ⟨r + 1, fun b => ?_⟩
-  obtain ⟨q, s⟩ := (Algebra.adjoin_singleton_eq_range_aeval R pb.gen).le (Algebra.discr_mul_isIntegral_mem_adjoin F (hgProfile ▸ i θ) (i (algebraMap R B x * b)))
+  obtain ⟨q, s⟩ := (Algebra.adjoin_singleton_eq_range_aeval R pb.gen).le (Algebra.discr_mul_isIntegral_mem_adjoin F (hGenEq ▸ i θ) (i (algebraMap R B x * b)))
   refine ⟨q, j ?_⟩
-  rw [← aeval_algebraMap_apply, ← hgProfile, show aeval pb.gen q = _ from s, ← e, ← map_pow, z, map_mul (algebraMap R B), mul_assoc, map_mul, Algebra.smul_def, ← IsScalarTower.algebraMap_apply,
+  rw [← aeval_algebraMap_apply, ← hGenEq, show aeval pb.gen q = _ from s, ← e, ← map_pow, z, map_mul (algebraMap R B), mul_assoc, map_mul, Algebra.smul_def, ← IsScalarTower.algebraMap_apply,
     ← IsScalarTower.algebraMap_apply]
 end
 
@@ -131,28 +131,28 @@ theorem top [CharZero F] [FiniteDimensional F K] (O : ValuationSubring K) [IsDis
       (∀ n, algebraMap F K (χ.coeff n) ∈ O) ∧ O.valuation (aeval θ χ.derivative) = 1) := by
   have := wfDvdMonoid_comap (F := F) O
   obtain ⟨R, hR⟩ : ∃ R, R = O.comap (algebraMap F K) := ⟨_, rfl⟩
-  have rightMulAction2 : ∀ a, a ∈ R ↔ algebraMap F K a ∈ O := fun a => hR ▸ Iff.rfl
+  have hMemIff : ∀ a, a ∈ R ↔ algebraMap F K a ∈ O := fun a => hR ▸ Iff.rfl
   rw [← hR] at this ⊢
   have : IsPrincipalIdealRing R := ((IsBezout.TFAE (R := R)).out 4 2).1 this
   have := IsIntegralClosure.isDedekindDomain R F K (integralClosure R K)
   have := IsIntegralClosure.finite R F K (integralClosure R K)
   have := integralClosure.isFractionRing_of_finite_extension (A := R) F K
   have up : ∀ O' : ValuationSubring K, (∀ a, algebraMap F K a ∈ O → algebraMap F K a ∈ O') → ∀ b, algebraMap (integralClosure R K) K b ∈ O' := fun O' h b => by
-    obtain ⟨y, e⟩ := IsIntegrallyClosed.isIntegral_iff.1 (IsIntegral.map_of_comp_eq ((algebraMap R K).codRestrict O' fun a => h a ((rightMulAction2 a).1 a.2)) (RingHom.id K) rfl b.2)
+    obtain ⟨y, e⟩ := IsIntegrallyClosed.isIntegral_iff.1 (IsIntegral.map_of_comp_eq ((algebraMap R K).codRestrict O' fun a => h a ((hMemIff a).1 a.2)) (RingHom.id K) rfl b.2)
     exact Set.mem_of_eq_of_mem (show (b : K) = y from e.symm) y.2
-  let w : R := ⟨u, (rightMulAction2 u).2 ((O.valuation_le_one_iff _).1 l.le)⟩
+  let w : R := ⟨u, (hMemIff u).2 ((O.valuation_le_one_iff _).1 l.le)⟩
   have u0 : algebraMap F K u ≠ 0 := (_root_.map_ne_zero _).2 n
-  have w0 : algebraMap R (integralClosure R K) w ≠ 0 := fun t => u0 (congrArg Subtype.val t)
-  obtain ⟨P, p, p1, p2⟩ := exists_maximal_ideal_of_valuation O (up O fun _ h => h) w0 l
-  have baseWeight : algebraMap R _ w ∈ P := by_contra fun t => l.ne ((p1 _).1 t)
-  obtain ⟨e, Q, q, f⟩ := WfDvdMonoid.max_power_factor (mt Ideal.span_singleton_eq_bot.1 w0) (Ideal.prime_of_isPrime (fun t => w0 (t.le baseWeight)) p.isPrime).irreducible
+  have hwNeZero : algebraMap R (integralClosure R K) w ≠ 0 := fun t => u0 (congrArg Subtype.val t)
+  obtain ⟨P, p, p1, p2⟩ := exists_maximal_ideal_of_valuation O (up O fun _ h => h) hwNeZero l
+  have hwMemP : algebraMap R _ w ∈ P := by_contra fun t => l.ne ((p1 _).1 t)
+  obtain ⟨e, Q, q, f⟩ := WfDvdMonoid.max_power_factor (mt Ideal.span_singleton_eq_bot.1 hwNeZero) (Ideal.prime_of_isPrime (fun t => hwNeZero (t.le hwMemP)) p.isPrime).irreducible
   obtain ⟨h, h1, h2⟩ := SetLike.not_le_iff_exists.1 (mt Ideal.dvd_iff_le.2 q)
   refine ⟨⟨h, h.2, (p1 h).1 h2, fun O' a b => ?_⟩, fun un => ?_⟩
-  · obtain ⟨P', p', hFirstProduct, hSecondProduct⟩ := exists_maximal_ideal_of_valuation O' (up O' a) w0 b
-    refine (p'.isPrime.mul_le.1 (f.ge.trans ((Ideal.span_singleton_le_iff_mem _).2 (by_contra fun t => b.ne ((hFirstProduct _).1 t))))).imp (fun t => ?_) fun t =>
-      ((O'.valuation_le_one_iff _).2 (up O' a h)).lt_of_ne fun z => (hFirstProduct h).2 z (t h1)
+  · obtain ⟨P', p', hPSpec, hpSpec⟩ := exists_maximal_ideal_of_valuation O' (up O' a) hwNeZero b
+    refine (p'.isPrime.mul_le.1 (f.ge.trans ((Ideal.span_singleton_le_iff_mem _).2 (by_contra fun t => b.ne ((hPSpec _).1 t))))).imp (fun t => ?_) fun t =>
+      ((O'.valuation_le_one_iff _).2 (up O' a h)).lt_of_ne fun z => (hPSpec h).2 z (t h1)
     obtain rfl := p.eq_of_le p'.ne_top (Ideal.IsPrime.le_of_pow_le t)
-    exact SetLike.ext fun x => (hSecondProduct x).trans (p2 x).symm
+    exact SetLike.ext fun x => (hpSpec x).trans (p2 x).symm
   have hb : ∀ b ∈ P, algebraMap R _ w ∣ h * b := fun b m => by
     obtain ⟨a, s, t, z⟩ := (p2 (b / algebraMap F K u)).1 ((O.valuation_le_one_iff _).1 (by
       rw [map_div₀]
@@ -162,16 +162,16 @@ theorem top [CharZero F] [FiniteDimensional F K] (O : ValuationSubring K) [IsDis
     exact dvd_mul_of_span_eq_pow_mul (a := a) f h1 t (Subtype.ext z.symm)
   obtain ⟨β, hβ⟩ := exists_primitive_element_mod (R := R) P (fun m t => by_contra fun z => (p1 m).2 (c m z) t) h2
   obtain ⟨y, htPos2⟩ := gen (F := F) (K := K) (w := w) (fun t => n (congrArg Subtype.val t)) (h * β)
-  obtain ⟨t1, t2, G, hEstimate13, zilber_pink_of_orthogonal_to_both⟩ := hβ (h * β + algebraMap R _ w * y) (by rw [add_sub_cancel_left]; exact P.mul_mem_right _ baseWeight)
+  obtain ⟨t1, t2, G, hAdSumTriple, hZilberPink⟩ := hβ (h * β + algebraMap R _ w * y) (by rw [add_sub_cancel_left]; exact P.mul_mem_right _ hwMemP)
   have tb : ∀ b ∈ P, algebraMap R _ w ∣ (h * β + algebraMap R _ w * y) * b := fun b m => by
     rw [add_mul, mul_right_comm]
     exact ((hb b m).mul_right _).add ((dvd_mul_right _ _).mul_right _)
-  generalize h * β + algebraMap R _ w * y = θ at htPos2 t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both tb
-  obtain ⟨⟨r, c1⟩, c2⟩ := conductor_and_minpoly_dvd (w := w) (fun z => p.ne_top (P.eq_top_of_isUnit_mem baseWeight (z.map _))) htPos2
+  generalize h * β + algebraMap R _ w * y = θ at htPos2 t1 t2 hAdSumTriple hZilberPink tb
+  obtain ⟨⟨r, c1⟩, c2⟩ := conductor_and_minpoly_dvd (w := w) (fun z => p.ne_top (P.eq_top_of_isUnit_mem hwMemP (z.map _))) htPos2
   refine ⟨_, (minpoly R (algebraMap _ K θ)).map (algebraMap R F), htPos2, (minpoly.monic θ.2).map _, by rw [aeval_map_algebraMap, minpoly.aeval], fun m => by
-    rw [coeff_map]; exact (rightMulAction2 _).1 (Subtype.prop _), ?_⟩
+    rw [coeff_map]; exact (hMemIff _).1 (Subtype.prop _), ?_⟩
   rw [derivative_map, aeval_map_algebraMap, aeval_algebraMap_apply]
-  exact (p1 _).1 (aeval_derivative_minpoly_not_mem (p := p.isPrime) t1 baseWeight tb t2 c1 c2 hEstimate13 zilber_pink_of_orthogonal_to_both)
+  exact (p1 _).1 (aeval_derivative_minpoly_not_mem (p := p.isPrime) t1 hwMemP tb t2 c1 c2 hAdSumTriple hZilberPink)
 
 theorem ord2 {k σ : Type} [Field k] [Algebra k K] (u : σ → K) (i : σ) {P : MvPolynomial σ k} (n : P ≠ 0) : ∃ m : ℕ, ∀ O : ValuationSubring K, (∀ c, algebraMap k K c ∈ O) → (∀ j, u j ∈ O) →
     O.valuation (u i) < 1 → (∀ Q : MvPolynomial σ k, Q ≠ 0 → i ∉ Q.vars → O.valuation (MvPolynomial.aeval u Q) = 1) → O.valuation (MvPolynomial.aeval u P) = O.valuation (u i) ^ m := by

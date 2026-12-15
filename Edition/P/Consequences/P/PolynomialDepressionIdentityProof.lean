@@ -27,7 +27,7 @@ private theorem natDegree_depressionRemainder_le (P : ℤ[X]) (hP : 2 ≤ P.natD
   rcases (show N = d - 1 ∨ d ≤ N by omega) with rfl | hN
   · rw [Finset.sum_eq_single (d - 1), Nat.choose_symm (by omega), show d - (d - 1) = 1 by omega]
     · simp [show d - 1 ≠ d by omega]
-    · intro i hi hNonzero
+    · intro i hi hIdx
       rw [Nat.choose_eq_zero_of_lt (by simp at hi; omega)]
       simp
     · simp [show 0 < d by omega]

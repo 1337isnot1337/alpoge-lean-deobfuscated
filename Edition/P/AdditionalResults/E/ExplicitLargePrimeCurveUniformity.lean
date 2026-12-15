@@ -7,4 +7,4 @@ import P.Arithmetic.D.DiscriminantFullImageBound
 import P.Consequences.L.LargePrimeIsogenyCriteriaAssembly
 
 theorem large_prime_weierstrass_uniformity : LargePrimeTorsionMapCriterion :=
-  ArithmeticCore.EllipticCurves.UniformityBounds.abc_input_consequence ArithmeticResults.isogeny_of_large_prime_condition
+  ArithmeticCore.Numerics.UniformityBounds.abc_input_consequence ArithmeticResults.isogeny_of_large_prime_condition

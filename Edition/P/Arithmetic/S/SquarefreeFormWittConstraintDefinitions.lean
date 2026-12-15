@@ -10,7 +10,7 @@ section
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination IsDedekindDomain
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -89,6 +89,6 @@ def rootAuxiliaryPolynomialExists (q s l m κ : ℕ) : Prop :=
     ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧
       wittFrobeniusSubstitution p _ K h ∈ rootAuxiliaryProductSpace p K m θ r l (8 * (m + 1) ^ 2 : ℕ) s δ
 
-def auxiliaryPolynomialFamilyExists (q s : ℕ) (nf kf : ℕ → ℕ) : Prop := ∀ l, rootAuxiliaryPolynomialExists q s l (nf l) (kf l)
+def auxiliaryPolynomialFamilyExists (q s : ℕ) (kb2 kf : ℕ → ℕ) : Prop := ∀ l, rootAuxiliaryPolynomialExists q s l (kb2 l) (kf l)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3

@@ -200,71 +200,71 @@ private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x :
   exact ⟨H, hH, ⟨hd.trans h, hn.trans (Nat.pow_le_pow_right (by norm_num) h)⟩, hz⟩
 
 private theorem exists_bounded_derivation_polynomials (G : ℕ → ℕ) (hG : Good G) (hS : Size2.BoxEstimates G)
-    (hD : BoundedDerivationFacts G) (LocalAlgebraicChart : GaussianRayAgreement) (r g : ℕ) (v : Fin r → Derivation ℚ LocalAlgebraicChart.K LocalAlgebraicChart.K)
-    (hX : LocalAlgebraicChart.Size2 g) (hWitness : LocalAlgebraicChart.IndependentVerticalDerivations g v) :
-    ∃ (σ : Type) (_ : Fintype σ) (u : σ → LocalAlgebraicChart.K) (j : Fin LocalAlgebraicChart.s → σ)
+    (hD : BoundedDerivationFacts G) (rayData : GaussianRayAgreement) (r g : ℕ) (v : Fin r → Derivation ℚ rayData.K rayData.K)
+    (hX : rayData.Size2 g) (hWitness : rayData.IndependentVerticalDerivations g v) :
+    ∃ (σ : Type) (_ : Fintype σ) (u : σ → rayData.K) (j : Fin rayData.s → σ)
       (Q : Fin r → σ → MvPolynomial σ ℤ),
-      card σ ≤ g + g * g ∧ (∀ l, AlgOfSize2 (G (G (G g))) LocalAlgebraicChart.y (u l)) ∧ (∀ i, u (j i) = LocalAlgebraicChart.T i) ∧
+      card σ ≤ g + g * g ∧ (∀ l, AlgOfSize2 (G (G (G g))) rayData.y (u l)) ∧ (∀ i, u (j i) = rayData.T i) ∧
       (∀ a l, aeval u (Q a l) = v a (u l)) ∧ (∀ a l, (Q a l).totalDegree ≤ 2 * G (G g) + 3) ∧
       ∀ a l, coeffMass (Q a l) ≤ (g + 1) * (G (G g) + 1) * 4 ^ G (G g) := by
   classical
-  have hX' : Sized2 g LocalAlgebraicChart.toDerivationFrame LocalAlgebraicChart.y LocalAlgebraicChart.c LocalAlgebraicChart.w := hX
+  have hX' : Sized2 g rayData.toDerivationFrame rayData.y rayData.c rayData.w := hX
   obtain ⟨hind, -, htop, hcard, hc, hw, hT⟩ := hX'
-  let ξ := LocalAlgebraicChart.γ ⊕ LocalAlgebraicChart.ι ⊕ Fin LocalAlgebraicChart.s
-  let x : ξ → LocalAlgebraicChart.K := Sum.elim LocalAlgebraicChart.c (Sum.elim LocalAlgebraicChart.w LocalAlgebraicChart.T)
-  have hCardLeBound2 : card ξ ≤ g := by
+  let ξ := rayData.γ ⊕ rayData.ι ⊕ Fin rayData.s
+  let x : ξ → rayData.K := Sum.elim rayData.c (Sum.elim rayData.w rayData.T)
+  have hCardLe : card ξ ≤ g := by
     simp only [ξ, Fintype.card_sum, Fintype.card_fin] at hcard ⊢; omega
-  have hx : ∀ l, AlgOfSize2 g LocalAlgebraicChart.y (x l) := by
+  have hx : ∀ l, AlgOfSize2 g rayData.y (x l) := by
     rintro (k | l | i)
     · exact hc k
     · exact hw l
     · exact hT i
-  have hgen : ∀ f : LocalAlgebraicChart.K, f ∈ gen x := by
+  have hgen : ∀ f : rayData.K, f ∈ gen x := by
     intro f
-    have hle : gen (Sum.elim LocalAlgebraicChart.c LocalAlgebraicChart.w) ≤ gen x := by
+    have hle : gen (Sum.elim rayData.c rayData.w) ≤ gen x := by
       refine IntermediateField.adjoin.mono ℚ _ _ ?_
       rintro _ ⟨k | l, rfl⟩
       · exact ⟨Sum.inl k, rfl⟩
       · exact ⟨Sum.inr (Sum.inl l), rfl⟩
     exact hle (htop ▸ IntermediateField.mem_top)
-  let E : IndependentParameterField := { K := LocalAlgebraicChart.K, τ := Fin LocalAlgebraicChart.m ⊕ Fin LocalAlgebraicChart.s, y := LocalAlgebraicChart.y, indep := hind }
-  obtain ⟨hr, hvf, -, -⟩ := hD LocalAlgebraicChart g (Fin r) v hX hWitness
+  let E : IndependentParameterField := { K := rayData.K, τ := Fin rayData.m ⊕ Fin rayData.s, y := rayData.y, indep := hind }
+  obtain ⟨hr, hvf, -, -⟩ := hD rayData g (Fin r) v hX hWitness
   rw [Fintype.card_fin] at hr
-  have hgLe : g ≤ G g := (hG.lowerTail g).le
-  have hgd : g ≤ G (G g) := hgLe.trans (hG.lowerTail _).le
-  have hFrameCond : E.StructuralData (G g) x := by
-    refine ⟨?_, hCardLeBound2.trans hgLe, fun l => alg_of_size_mono2 hgLe (hx l)⟩
-    show card (Fin LocalAlgebraicChart.m ⊕ Fin LocalAlgebraicChart.s) ≤ G g
+  have hgLeG : g ≤ G g := (hG.lowerTail g).le
+  have hgd : g ≤ G (G g) := hgLeG.trans (hG.lowerTail _).le
+  have hxFamily : E.StructuralData (G g) x := by
+    refine ⟨?_, hCardLe.trans hgLeG, fun l => alg_of_size_mono2 hgLeG (hx l)⟩
+    show card (Fin rayData.m ⊕ Fin rayData.s) ≤ G g
     simp only [Fintype.card_sum, Fintype.card_fin] at hcard ⊢; omega
   have hquot : ∀ a l, QuotOfSize2 (G (G g)) x (v a (x l)) := fun a l =>
-    hS.2.2.2.2.1 E (G g) ξ x (v a (x l)) hFrameCond (hvf a _ (hx l)) (hgen _)
+    hS.2.2.2.2.1 E (G g) ξ x (v a (x l)) hxFamily (hvf a _ (hx l)) (hgen _)
   choose A B hA hB hB0 hAB using hquot
   obtain ⟨d, hd⟩ : ∃ d, d = G (G g) := ⟨_, rfl⟩
   rw [← hd] at hA hB hgd ⊢
   let σ := ξ ⊕ (Fin r × ξ)
-  obtain ⟨u, hul, hUnitPow⟩ : ∃ u : σ → LocalAlgebraicChart.K, (∀ l, u (Sum.inl l) = x l) ∧
+  obtain ⟨u, hul, huExt⟩ : ∃ u : σ → rayData.K, (∀ l, u (Sum.inl l) = x l) ∧
       ∀ p : Fin r × ξ, u (Sum.inr p) = (aeval x (B p.1 p.2))⁻¹ :=
     ⟨Sum.elim x _, fun _ => rfl, fun _ => rfl⟩
-  obtain ⟨QL, hQEq⟩ : ∃ QL : Fin r → ξ → MvPolynomial σ ℤ,
+  obtain ⟨QL, hQL⟩ : ∃ QL : Fin r → ξ → MvPolynomial σ ℤ,
       ∀ a l, QL a l = rename Sum.inl (A a l) * X (Sum.inr (a, l)) := ⟨_, fun _ _ => rfl⟩
-  obtain ⟨modulusBound, hQR⟩ : ∃ modulusBound : Fin r → Fin r × ξ → MvPolynomial σ ℤ, ∀ a p, modulusBound a p =
+  obtain ⟨QR, hQR⟩ : ∃ QR : Fin r → Fin r × ξ → MvPolynomial σ ℤ, ∀ a p, QR a p =
       -(X (Sum.inr p) ^ 2 * ∑ l, rename Sum.inl (pderiv l (B p.1 p.2)) * QL a l) :=
     ⟨_, fun _ _ => rfl⟩
   have hxu : ∀ P : MvPolynomial ξ ℤ, aeval u (rename Sum.inl P) = aeval x P := fun P => by
     rw [aeval_rename, show u ∘ Sum.inl = x from funext hul]
   have hvx : ∀ a l, aeval u (QL a l) = v a (x l) := fun a l => by
-    rw [hQEq, map_mul, hxu, aeval_X, hUnitPow, ← hAB, mul_right_comm, mul_inv_cancel₀ (hB0 a l), one_mul]
-  have hvAux2 : ∀ a p, aeval u (modulusBound a p) = v a (u (Sum.inr p)) := fun a p => by
-    rw [hQR, hUnitPow, Derivation.leibniz_inv, derivation_aeval_eq_sum_pderiv15]
-    simp only [map_neg, map_mul, map_pow, map_sum, hxu, aeval_X, hUnitPow, hvx, smul_eq_mul, neg_mul]
-  have hMonic : ∀ p : Fin r × ξ, ∀ l,
+    rw [hQL, map_mul, hxu, aeval_X, huExt, ← hAB, mul_right_comm, mul_inv_cancel₀ (hB0 a l), one_mul]
+  have hEvalQR : ∀ a p, aeval u (QR a p) = v a (u (Sum.inr p)) := fun a p => by
+    rw [hQR, huExt, Derivation.leibniz_inv, derivation_aeval_eq_sum_pderiv15]
+    simp only [map_neg, map_mul, map_pow, map_sum, hxu, aeval_X, huExt, hvx, smul_eq_mul, neg_mul]
+  have hDegPderiv : ∀ p : Fin r × ξ, ∀ l,
       (rename Sum.inl (pderiv l (B p.1 p.2)) : MvPolynomial σ ℤ).totalDegree ≤ d ∧
       coeffMass (rename Sum.inl (pderiv l (B p.1 p.2)) : MvPolynomial σ ℤ) ≤ d * 2 ^ d := fun p l =>
     ⟨(totalDegree_rename_le _ _).trans ((total_degree_pderiv_le _ _).trans (hB p.1 p.2).1),
       (coeffAbsSum_rename_le _ _).trans ((coeff_mass_pderiv_le _ _).trans
         (Nat.mul_le_mul (hB p.1 p.2).1 (hB p.1 p.2).2))⟩
-  have hLUpper : ∀ a l, (QL a l).totalDegree ≤ d + 1 ∧ coeffMass (QL a l) ≤ 2 ^ d := fun a l => by
-    rw [hQEq]
+  have hQLBound : ∀ a l, (QL a l).totalDegree ≤ d + 1 ∧ coeffMass (QL a l) ≤ 2 ^ d := fun a l => by
+    rw [hQL]
     refine ⟨(totalDegree_mul _ _).trans ?_, (coeff_mass_mul_le _ _).trans ?_⟩
     · rw [totalDegree_X]
       have := (totalDegree_rename_le (Sum.inl : ξ → σ) (A a l)).trans (hA a l).1
@@ -274,8 +274,8 @@ private theorem exists_bounded_derivation_polynomials (G : ℕ → ℕ) (hG : Go
       calc _ ≤ 2 ^ d * 1 := Nat.mul_le_mul ‹_› ‹_›
         _ = 2 ^ d := mul_one _
   have h4 : (2 : ℕ) ^ d * 2 ^ d = 4 ^ d := by rw [← mul_pow]; norm_num
-  have hRb : ∀ a p, (modulusBound a p).totalDegree ≤ 2 * d + 3 ∧
-      coeffMass (modulusBound a p) ≤ g * (d * 4 ^ d) := fun a p => by
+  have hRb : ∀ a p, (QR a p).totalDegree ≤ 2 * d + 3 ∧
+      coeffMass (QR a p) ≤ g * (d * 4 ^ d) := fun a p => by
     rw [hQR]
     refine ⟨?_, (coeff_abs_sum_neg_le _).trans ((coeff_mass_mul_le _ _).trans ?_)⟩
     · rw [totalDegree_neg]
@@ -283,25 +283,25 @@ private theorem exists_bounded_derivation_polynomials (G : ℕ → ℕ) (hG : Go
       rw [totalDegree_X_pow]
       have : (∑ l, rename Sum.inl (pderiv l (B p.1 p.2)) * QL a l).totalDegree ≤ 2 * d + 1 :=
         totalDegree_finsetSum_le fun l _ => (totalDegree_mul _ _).trans (by
-          have := (hMonic p l).1; have := (hLUpper a l).1; omega)
+          have := (hDegPderiv p l).1; have := (hQLBound a l).1; omega)
       omega
     · calc coeffMass (X (Sum.inr p) ^ 2 : MvPolynomial σ ℤ) *
             coeffMass (∑ l, rename Sum.inl (pderiv l (B p.1 p.2)) * QL a l)
           ≤ 1 * ∑ l : ξ, d * 2 ^ d * 2 ^ d :=
             Nat.mul_le_mul (coeff_abs_sum_X_pow_le_one _ _) ((coeff_mass_sum_le _ _).trans
               (Finset.sum_le_sum fun l _ => (coeff_mass_mul_le _ _).trans
-                (Nat.mul_le_mul (hMonic p l).2 (hLUpper a l).2)))
+                (Nat.mul_le_mul (hDegPderiv p l).2 (hQLBound a l).2)))
         _ = card ξ * (d * 4 ^ d) := by
             rw [one_mul, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_assoc, h4]
-        _ ≤ g * (d * 4 ^ d) := Nat.mul_le_mul_right _ hCardLeBound2
+        _ ≤ g * (d * 4 ^ d) := Nat.mul_le_mul_right _ hCardLe
   refine ⟨σ, inferInstance, u, fun i => Sum.inl (Sum.inr (Sum.inr i)),
-    fun a => Sum.elim (QL a) (modulusBound a), ?_, ?_, fun i => hul _, ?_, ?_, ?_⟩
+    fun a => Sum.elim (QL a) (QR a), ?_, ?_, fun i => hul _, ?_, ?_, ?_⟩
   · simp only [σ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact Nat.add_le_add hCardLeBound2 (Nat.mul_le_mul (hr.trans
-      (by simp only [Fintype.card_sum, Fintype.card_fin] at hcard; omega)) hCardLeBound2)
+    exact Nat.add_le_add hCardLe (Nat.mul_le_mul (hr.trans
+      (by simp only [Fintype.card_sum, Fintype.card_fin] at hcard; omega)) hCardLe)
   · rintro (l | p)
     · rw [hul]; exact alg_of_size_mono2 (hgd.trans (hG.lowerTail _).le) (hx l)
-    · rw [hUnitPow]
+    · rw [huExt]
       have hxd : ∀ l, AlgOfSize2 d E.y (x l) := fun l => alg_of_size_mono2 hgd (hx l)
       have := (hS.2.1 E d ξ).1 x _ hxd ⟨1, B p.1 p.2,
         ⟨by simp, coeff_abs_sum_one_le.trans Nat.one_le_two_pow⟩,
@@ -309,16 +309,16 @@ private theorem exists_bounded_derivation_polynomials (G : ℕ → ℕ) (hG : Go
       exact this
   · rintro a (l | p)
     · rw [hul]; exact hvx a l
-    · exact hvAux2 a p
+    · exact hEvalQR a p
   · rintro a (l | p)
-    · exact (hLUpper a l).1.trans (by omega)
+    · exact (hQLBound a l).1.trans (by omega)
     · exact (hRb a p).1
   · have hR : 2 ^ d ≤ (g + 1) * (d + 1) * 4 ^ d := by
       calc 2 ^ d ≤ 1 * 1 * 4 ^ d := by
             rw [one_mul, one_mul, ← h4]; exact Nat.le_mul_of_pos_left _ (by positivity)
         _ ≤ _ := by gcongr <;> omega
     rintro a (l | p)
-    · exact (hLUpper a l).2.trans hR
+    · exact (hQLBound a l).2.trans hR
     · refine (hRb a p).2.trans ?_
       calc g * (d * 4 ^ d) ≤ (g + 1) * ((d + 1) * 4 ^ d) := by gcongr <;> omega
         _ = _ := by ring
@@ -327,64 +327,64 @@ private theorem derivation_polynomial_growth_bounds {G : ℕ → ℕ} (hG : Good
     2 * G (G g) + 3 ≤ G^[4] b ∧ (g + 1) * (G (G g) + 1) * 4 ^ G (G g) ≤ G^[5] b ∧
       g + g * g ≤ G^[2] b := by
   have hd : G (G g) ≤ G^[2] b := hG.iterate_growth_le_tower (i := 2) le_rfl hgb
-  have hThousand : 1000 ≤ G^[2] b := hG.thousand_le_iterate b
+  have hBig : 1000 ≤ G^[2] b := hG.thousand_le_iterate b
   have hg0 : g ≤ G^[0] b := hgb
   have hg2 : g ≤ G^[2] b := hG.up hg0 (by norm_num)
-  have h2 : 2 ≤ G^[2] b := le_trans (by norm_num) hThousand
-  have h1 : 1 ≤ G^[2] b := le_trans (by norm_num) hThousand
-  have h4 : 4 ≤ G^[2] b := le_trans (by norm_num) hThousand
-  refine ⟨hG.val_add_le (hG.val_prod_le_add h2 hd) (hG.up (le_trans (by norm_num) hThousand) (by norm_num)), ?_,
+  have h2 : 2 ≤ G^[2] b := le_trans (by norm_num) hBig
+  have h1 : 1 ≤ G^[2] b := le_trans (by norm_num) hBig
+  have h4 : 4 ≤ G^[2] b := le_trans (by norm_num) hBig
+  refine ⟨hG.val_add_le (hG.val_prod_le_add h2 hd) (hG.up (le_trans (by norm_num) hBig) (by norm_num)), ?_,
     hG.val_add_le (hG.up hg0 (by norm_num)) (hG.val_prod_le_add hg0 hg0)⟩
   exact hG.val_prod_le_add (hG.val_prod_le_add (hG.val_add_le hg2 h1) (hG.val_add_le hd h1))
     (hG.up (hG.twice_pow_le h4 hd) (by norm_num))
 
 theorem iterated_degree_bound_of_box_estimates : MonomialModelStep := by
-  intro G G' hL hS hD LocalAlgebraicChart r g v hX hWitness
+  intro G G' hL hS hD rayData r g v hX hWitness
   classical
   have hG : Good G := hL.1
-  obtain ⟨σ, _, u, j, Q, hN, hsize, hj, hQ, hq, hR⟩ := exists_bounded_derivation_polynomials G hG hS hD LocalAlgebraicChart r g v hX hWitness
-  obtain ⟨hqAux14, -, hNLe3⟩ := derivation_polynomial_growth_bounds hG (le_refl g)
+  obtain ⟨σ, _, u, j, Q, hN, hsize, hj, hQ, hq, hR⟩ := exists_bounded_derivation_polynomials G hG hS hD rayData r g v hX hWitness
+  obtain ⟨hqb2, -, hStep2⟩ := derivation_polynomial_growth_bounds hG (le_refl g)
   let e := Fintype.equivFin σ
-  refine ⟨card σ, u ∘ e.symm, hL.le (hN.trans hNLe3) (by norm_num),
+  refine ⟨card σ, u ∘ e.symm, hL.le (hN.trans hStep2) (by norm_num),
     fun l => alg_of_size_mono2 ?_ (hsize _), fun n k m i a b => ?_⟩
   · exact hL.le (i := 3) (b := g) le_rfl (by norm_num)
   let P₀ : MvPolynomial σ ℤ := ∏ l, X (j (i l)) ^ (b l : ℕ)
-  have hP₀ : aeval u P₀ = power2 (LocalAlgebraicChart.T ∘ i) b := by
+  have hP₀ : aeval u P₀ = power2 (rayData.T ∘ i) b := by
     simp only [P₀, power2, map_prod, map_pow, aeval_X, hj, Function.comp_apply]
-  have hDegreeBound5 : P₀.totalDegree ≤ n * k := by
+  have hPZeroDeg : P₀.totalDegree ≤ n * k := by
     refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ l, (X (j (i l)) ^ (b l : ℕ) : MvPolynomial σ ℤ).totalDegree
         ≤ ∑ _l : Fin n, k := Finset.sum_le_sum fun l _ => by
           rw [totalDegree_X_pow]; exact (b l).2.le
       _ = n * k := by simp
-  have hSizeBound35 : coeffMass P₀ ≤ 1 := coeff_abs_sum_prod_le_one _ _ fun l _ => coeff_abs_sum_X_pow_le_one _ _
+  have hPZeroHeight : coeffMass P₀ ≤ 1 := coeff_abs_sum_prod_le_one _ _ fun l _ => coeff_abs_sum_X_pow_le_one _ _
   obtain ⟨P', hIndexWeightEq, hnorm, heq⟩ := exists_bounded_iterated_deriv_poly u v Q hQ _ _ hq hR P₀ m a
   set q := 2 * G (G g) + 3
   set R := (g + 1) * (G (G g) + 1) * 4 ^ G (G g)
-  set scaleK := g + n + k + m
-  obtain ⟨hqb, hRb, hNAux⟩ := derivation_polynomial_growth_bounds hG (show g ≤ scaleK by omega)
-  have hn : n ≤ G^[0] scaleK := show n ≤ scaleK by omega
-  have hk : k ≤ G^[0] scaleK := show k ≤ scaleK by omega
-  have hm : m ≤ G^[0] scaleK := show m ≤ scaleK by omega
-  have hnk : n * k ≤ G^[1] scaleK := hG.val_prod_le_add hn hk
-  have hRatioBound5 : m * q ≤ G^[5] scaleK := hG.val_prod_le_add (hG.up hm (by norm_num)) hqb
-  have hDegreeBound17 : n * k + m * q ≤ G^[6] scaleK := hG.val_add_le (hG.up hnk (by norm_num)) hRatioBound5
-  have hW : card σ * (n * k + m * q) * R ≤ G^[8] scaleK :=
-    hG.val_prod_le_add (hG.val_prod_le_add (hG.up (hN.trans hNAux) (by norm_num)) hDegreeBound17) (hG.up hRb (by norm_num))
-  have hWAux : (card σ * (n * k + m * q) * R) ^ m ≤ G^[9] scaleK := hG.twice_pow_le hW (hG.up hm (by norm_num))
+  set presentationDegreeBound := g + n + k + m
+  obtain ⟨hqb, hRb, hStep⟩ := derivation_polynomial_growth_bounds hG (show g ≤ presentationDegreeBound by omega)
+  have hn : n ≤ G^[0] presentationDegreeBound := show n ≤ presentationDegreeBound by omega
+  have hk : k ≤ G^[0] presentationDegreeBound := show k ≤ presentationDegreeBound by omega
+  have hm : m ≤ G^[0] presentationDegreeBound := show m ≤ presentationDegreeBound by omega
+  have hnk : n * k ≤ G^[1] presentationDegreeBound := hG.val_prod_le_add hn hk
+  have hmqLe : m * q ≤ G^[5] presentationDegreeBound := hG.val_prod_le_add (hG.up hm (by norm_num)) hqb
+  have hSumLe : n * k + m * q ≤ G^[6] presentationDegreeBound := hG.val_add_le (hG.up hnk (by norm_num)) hmqLe
+  have hW : card σ * (n * k + m * q) * R ≤ G^[8] presentationDegreeBound :=
+    hG.val_prod_le_add (hG.val_prod_le_add (hG.up (hN.trans hStep) (by norm_num)) hSumLe) (hG.up hRb (by norm_num))
+  have hPowLe : (card σ * (n * k + m * q) * R) ^ m ≤ G^[9] presentationDegreeBound := hG.twice_pow_le hW (hG.up hm (by norm_num))
   refine ⟨rename e P', ?_, ⟨?_, ?_⟩, ?_⟩
   · refine (totalDegree_rename_le _ _).trans (hIndexWeightEq.trans ?_)
-    have := hL.le hqAux14 (by norm_num)
+    have := hL.le hqb2 (by norm_num)
     have : m * q ≤ G' g * m := by rw [mul_comm]; exact Nat.mul_le_mul_right _ this
     omega
   · refine (totalDegree_rename_le _ _).trans (hIndexWeightEq.trans ?_)
-    exact (Nat.add_le_add_right hDegreeBound5 _).trans (hL.le hDegreeBound17 (by norm_num))
-  · show coeffMass (rename e P') ≤ 2 ^ G' scaleK
+    exact (Nat.add_le_add_right hPZeroDeg _).trans (hL.le hSumLe (by norm_num))
+  · show coeffMass (rename e P') ≤ 2 ^ G' presentationDegreeBound
     refine (coeffAbsSum_rename_le _ _).trans (hnorm.trans ?_)
     calc coeffMass P₀ * (card σ * (P₀.totalDegree + m * q) * R) ^ m
         ≤ 1 * (card σ * (n * k + m * q) * R) ^ m := by gcongr
-      _ ≤ G' scaleK := by rw [one_mul]; exact hL.le hWAux (by norm_num)
-      _ ≤ 2 ^ G' scaleK := (Nat.lt_two_pow_self).le
+      _ ≤ G' presentationDegreeBound := by rw [one_mul]; exact hL.le hPowLe (by norm_num)
+      _ ≤ 2 ^ G' presentationDegreeBound := (Nat.lt_two_pow_self).le
   · rw [aeval_rename, show (u ∘ e.symm) ∘ e = u from funext fun l => by simp [e], heq, hP₀]
 
 end ArithmeticCore.V.Main7.Main9

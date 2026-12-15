@@ -30,23 +30,23 @@ theorem homogeneous_succ_mem_of_homogeneous_mem {K : Type} [Field K] {q n : ℕ}
     (hg : g.IsHomogeneous (n + 1)) : g ∈ J := by
   rw [g.as_sum]
   refine J.sum_mem fun μ hμ => ?_
-  have hdeg : μ.degree = n + 1 := by
+  have hMuDegree : μ.degree = n + 1 := by
     have := hg (mem_support_iff.mp hμ)
     rw [Finsupp.degree_eq_weight_one]
     exact this
   have hμ0 : μ ≠ 0 := by
     rintro rfl
-    simp at hdeg
+    simp at hMuDegree
   obtain ⟨i, hi⟩ : ∃ i, μ i ≠ 0 := by simpa using Finsupp.ne_iff.mp hμ0
   have hsplit := eq_single_add_sub_single_of_ne_zero μ i hi
-  have hRest : (μ - Finsupp.single i 1).degree = n := by
+  have hSubDegree : (μ - Finsupp.single i 1).degree = n := by
     have := congrArg Finsupp.degree hsplit
     rw [map_add, Finsupp.degree_single] at this
     omega
   have hmono : monomial μ (g.coeff μ) = X i * monomial (μ - Finsupp.single i 1) (g.coeff μ) := by
     rw [X, monomial_mul_monomial, one_mul, ← hsplit]
   rw [hmono]
-  exact J.mul_mem_left _ (hIndexJ _ (isHomogeneous_monomial _ hRest))
+  exact J.mul_mem_left _ (hIndexJ _ (isHomogeneous_monomial _ hSubDegree))
 
 end HomogeneousIdealDegreeMonotonicity
 

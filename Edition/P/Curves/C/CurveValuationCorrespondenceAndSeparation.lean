@@ -6,7 +6,7 @@ valuations, and derives ampleness and point uniqueness criteria using a field ge
 import P.Curves.T.ThreePointValuationsAndDifferentials
 
 noncomputable section
-namespace ArithmeticCore.SmoothCurveData.MainAssembly.EquivariantFiltrationPair
+namespace ArithmeticCore.SmoothCurveData.MainAssembly.DerivationExtension5
 open CategoryTheory Limits AlgebraicGeometry Polynomial IntermediateField WeightedCopyFamily TopologicalSpace
 
 theorem exists_separator_for_finite_set {F K : Type} [Field F] [Field K] [Algebra F K] {u : K} {W : ValuationSubring K}
@@ -22,16 +22,16 @@ theorem exists_separator_for_finite_set {F K : Type} [Field F] [Field K] [Algebr
   | @insert V₀ S _ _ ih =>
     intro H
     obtain ⟨m, hm, g, h1, h2, h3⟩ := ih fun V hV => H V (.inr hV)
-    obtain ⟨m', -, g', k1_2, k2, hLower8⟩ := separates_of_not_le hu o (H V₀ (.inl rfl)).1 (H V₀ (.inl rfl)).2
+    obtain ⟨m', -, g', hSepLeft, hSepMid, hSepRight⟩ := separates_of_not_le hu o (H V₀ (.inl rfl)).1 (H V₀ (.inl rfl)).2
     have pos : ∀ (V : ValuationSubring K) n, 0 < max 1 (V.valuation u) ^ n := fun V n =>
       pow_pos (lt_max_of_lt_left one_pos) n
     refine ⟨m + m', by omega, g * g', fun V v => ?_, ?_, fun V hV => ?_⟩ <;> rw [map_mul, pow_add]
-    · exact mul_le_mul' (h1 V v) (k1_2 V v)
-    · rw [h2, k2]
+    · exact mul_le_mul' (h1 V v) (hSepLeft V v)
+    · rw [h2, hSepMid]
     · have v := (H V hV).1
       rcases hV with rfl | hV
-      · exact (mul_le_mul' (h1 V v) le_rfl).trans_lt (mul_lt_mul_of_pos_left ((k1_2 V v).lt_of_ne hLower8) (pos _ _))
-      · exact (mul_le_mul' le_rfl (k1_2 V v)).trans_lt (mul_lt_mul_of_pos_right (h3 V hV) (pos _ _))
+      · exact (mul_le_mul' (h1 V v) le_rfl).trans_lt (mul_lt_mul_of_pos_left ((hSepLeft V v).lt_of_ne hSepRight) (pos _ _))
+      · exact (mul_le_mul' le_rfl (hSepLeft V v)).trans_lt (mul_lt_mul_of_pos_right (h3 V hV) (pos _ _))
 
 section
 variable {X : Scheme.{0}} [IsIntegral X] {L : Type} [Field L] {p : Spec (.of L) ⟶ X} {f g : X.functionField} {a b : L}
@@ -158,7 +158,7 @@ theorem Construction4.ofBase {n : ℕ} (y : Fin n → C.RationalPoint2) (hy : Fu
   let g : Fin n → Scheme.{0} := fun _ => Spec (.of F)
   let z : ∐ g ⟶ C.X := Sigma.desc fun j => (y j).1
   have cl := fun j => (isClosedImmersion_isClosed (y j)).1
-  have mkLabeled : ∀ j, z (Sigma.ι g j (IsLocalRing.closedPoint F)) = (y j).centre2 := fun j =>
+  have hzCentreEq : ∀ j, z (Sigma.ι g j (IsLocalRing.closedPoint F)) = (y j).centre2 := fun j =>
     congrArg (fun q : Spec (.of F) ⟶ C.X => q (IsLocalRing.closedPoint F)) (Sigma.ι_comp_desc (fun j => (y j).1) j)
   have all : ∀ s, ∃ j, s = Sigma.ι g j (IsLocalRing.closedPoint F) := fun s => by
     obtain ⟨j, x, rfl⟩ := (sigmaOpenCover g).exists_eq s
@@ -167,15 +167,15 @@ theorem Construction4.ofBase {n : ℕ} (y : Fin n → C.RationalPoint2) (hy : Fu
   refine ⟨_, z, ⟨.of_continuous_injective_isClosedMap z.continuous (fun s t h => ?_) fun T _ => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨j, rfl⟩ := all s
     obtain ⟨k, rfl⟩ := all t
-    rw [mkLabeled, mkLabeled] at h
+    rw [hzCentreEq, hzCentreEq] at h
     rw [hy (w.centre _ _ h)]
   · have : z '' T = ⋃ j ∈ {j | Sigma.ι g j (IsLocalRing.closedPoint F) ∈ T}, {(y j).centre2} := by
       ext x
       simp only [Set.mem_iUnion, Set.mem_singleton_iff, exists_prop]
-      refine ⟨?_, fun ⟨j, h, e⟩ => ⟨_, h, (mkLabeled j).trans e.symm⟩⟩
+      refine ⟨?_, fun ⟨j, h, e⟩ => ⟨_, h, (hzCentreEq j).trans e.symm⟩⟩
       rintro ⟨s, h, rfl⟩
       obtain ⟨j, rfl⟩ := all s
-      exact ⟨j, h, mkLabeled j⟩
+      exact ⟨j, h, hzCentreEq j⟩
     exact this ▸ (Set.toFinite _).isClosed_biUnion fun j _ => (isClosedImmersion_isClosed (y j)).2
   · have : z ≫ C.hom = Limits.Sigma.desc (f := g) fun _ => 𝟙 (Spec (.of F)) := Sigma.hom_ext _ _ fun j => by
       rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc, (y j).2]
@@ -183,10 +183,10 @@ theorem Construction4.ofBase {n : ℕ} (y : Fin n → C.RationalPoint2) (hy : Fu
     rw [this]
     exact IsZariskiLocalAtSource.sigmaDesc (P := @Etale) fun j => inferInstanceAs (Etale (𝟙 (Spec (.of F))))
   · exact @IsReduced.of_openCover _ (sigmaOpenCover g) fun _ => inferInstanceAs (IsReduced (Spec (.of F)))
-  · refine Set.ext fun x => ⟨?_, fun ⟨j, e⟩ => ⟨_, (mkLabeled j).trans e⟩⟩
+  · refine Set.ext fun x => ⟨?_, fun ⟨j, e⟩ => ⟨_, (hzCentreEq j).trans e⟩⟩
     rintro ⟨s, rfl⟩
     obtain ⟨j, rfl⟩ := all s
-    exact ⟨j, (mkLabeled j).symm⟩
+    exact ⟨j, (hzCentreEq j).symm⟩
 
 omit w in
 theorem equation2 (l : LocalRingProperties) (s : RegularFunctionsAndAffineCenters) {Z : Scheme.{0}} [IsReduced Z] (z : Z ⟶ C.X) [IsClosedImmersion z]
@@ -248,9 +248,9 @@ theorem Construction4.ext (s : SectionEvaluationProperties) (hu : F⟮u⟯ = ⊤
   refine point_ext2 v s e fun f z hf => ?_
   obtain ⟨z', hz⟩ := exists_hasValueAt (p := p') (e ▸ mem_localRing hf)
   obtain ⟨r, q, n, e1, e2⟩ := w.exists_fraction hF v hu h σ hf
-  have e3 := unique5 (e1 ▸ mul10 hz (w.aeval2 hF v h' σ q)) (w.aeval2 hF v h' σ r)
-  rwa [mul_right_cancel₀ n (e2.trans e3.symm)]
+  have hStep := unique5 (e1 ▸ mul10 hz (w.aeval2 hF v h' σ q)) (w.aeval2 hF v h' σ r)
+  rwa [mul_right_cancel₀ n (e2.trans hStep.symm)]
 
 end
 
-end ArithmeticCore.SmoothCurveData.MainAssembly.EquivariantFiltrationPair
+end ArithmeticCore.SmoothCurveData.MainAssembly.DerivationExtension5

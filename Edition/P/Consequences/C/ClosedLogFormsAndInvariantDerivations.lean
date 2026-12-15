@@ -72,14 +72,14 @@ theorem preserves_range_of_value_derivative (hC : ω.Closed2) (h : ω.InChart2 o
   intro t
   obtain ⟨s1, h1⟩ := hu t
   obtain ⟨s2, h2⟩ := hD s1
-  obtain ⟨hSumEstimate3, h3⟩ := hu ⁅t, D⁆
-  refine ⟨s2 + hSumEstimate3, funext fun a => ?_⟩
+  obtain ⟨bracketCoeff, h3⟩ := hu ⁅t, D⁆
+  refine ⟨s2 + bracketCoeff, funext fun a => ?_⟩
   have e1 := congrFun h1 a
   have e2 := congrFun h2 a
-  have e3 := congrFun h3 a
-  have hNegS := congrFun hs a
-  simp only [log_form_linear_map_apply] at e1 e2 e3 hNegS ⊢
-  rw [value_add_derivations, ← hNegS, ← e2, ← e1, ← e3, Derivation.commutator_apply]
+  have hBracketAt := congrFun h3 a
+  have hsAt := congrFun hs a
+  simp only [log_form_linear_map_apply] at e1 e2 hBracketAt hsAt ⊢
+  rw [value_add_derivations, ← hsAt, ← e2, ← e1, ← hBracketAt, Derivation.commutator_apply]
   ring
 
 def rangePreservingDerivations (hC : ω.Closed2) (h : ω.InChart2 o ξ) : Submodule K (Derivation E K K) where
@@ -186,101 +186,101 @@ theorem adjoin_eq_top_over_intermediate_field (C : IntermediateField E K) (hξ :
       (IntermediateField.mem_restrictScalars _).2 (IntermediateField.subset_adjoin _ _ hy)
   exact (IntermediateField.mem_restrictScalars _).1 (hle hx)
 
-theorem range_preservers_of_no_exact_forms [CharZero k] (hNoCurve : ExactFormCombinationVanishes) (hρ : Homogeneous2 ρ) (hC : ω.Closed2) [IsAlgClosed E]
+theorem range_preservers_of_no_exact_forms [CharZero k] (hTrivial3 : ExactFormCombinationVanishes) (hρ : Homogeneous2 ρ) (hC : ω.Closed2) [IsAlgClosed E]
     (h : ω.InChart2 o ξ) (hξ : IntermediateField.adjoin E (Set.range ξ) = ⊤) (C : IntermediateField E K)
     (hN : ∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D ↔ ∀ f ∈ C, D f = 0)
-    (hCSpec9 : ∀ f, (∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D → D f = 0) → f ∈ C) :
+    (hConstants6 : ∀ f, (∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D → D f = 0) → f ∈ C) :
     ImageSpannedOverBase (logFormLinearMap (E := E) ω o ξ) (PreservesFormImage (logFormLinearMap (E := E) ω o ξ)) := by
   classical
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   obtain ⟨W, hW⟩ : ∃ W : Submodule K (Fin ω.g → K), W = (rangePreservingDerivations hC h).map (logFormLinearMap (E := E) ω o ξ) := ⟨_, rfl⟩
-  have hMemW5 : ∀ x, x ∈ W ↔ ∃ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D ∧ logFormLinearMap ω o ξ D = x := by
+  have hMemW : ∀ x, x ∈ W ↔ ∃ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D ∧ logFormLinearMap ω o ξ D = x := by
     intro x
     rw [hW]
     exact Submodule.mem_map
   have hstab : ∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D → ∀ x ∈ W, (fun a => D (x a)) ∈ W := by
     intro D hD x hx
-    obtain ⟨u, hu, rfl⟩ := (hMemW5 x).1 hx
+    obtain ⟨u, hu, rfl⟩ := (hMemW x).1 hx
     obtain ⟨s, hs⟩ := hD u
-    exact (hMemW5 _).2 ⟨s, preserves_range_of_value_derivative hC h hD hu hs, hs.symm⟩
+    exact (hMemW _).2 ⟨s, preserves_range_of_value_derivative hC h hD hu hs, hs.symm⟩
   obtain ⟨m, e, σ, he, hδ, hSpanExpansion⟩ := FieldDerivations.exists_coordinate_basis W
   have heC : ∀ s a, e s a ∈ C := fun s a =>
-    hCSpec9 _ fun D hD => pivot_basis_constant_of_stable_range he hδ hSpanExpansion D (hstab D hD) s a
-  have hVanish2 : ∀ (D' : Derivation E C C) (t : Fin m) (j : Fin ω.g), D' ⟨e t j, heC t j⟩ = 0 := by
+    hConstants6 _ fun D hD => pivot_basis_constant_of_stable_range he hδ hSpanExpansion D (hstab D hD) s a
+  have hDerivVanish : ∀ (D' : Derivation E C C) (t : Fin m) (j : Fin ω.g), D' ⟨e t j, heC t j⟩ = 0 := by
     intro D' t j
-    obtain ⟨Datum2, hDNe⟩ := FieldDerivations.exists_derivation_extension (K := K) D'
-    obtain ⟨digitSum, hScaleAux16⟩ : ∃ f : Fin ω.g → C, ∀ a,
+    obtain ⟨extDeriv, hExtDeriv⟩ := FieldDerivations.exists_derivation_extension (K := K) D'
+    obtain ⟨coeffFun, hCoeffSpec⟩ : ∃ f : Fin ω.g → C, ∀ a,
         f a = (if a = j then 1 else 0) - ∑ s, if a = σ s then (⟨e s j, heC s j⟩ : C) else 0 := ⟨_, fun _ => rfl⟩
     obtain ⟨μ, hμ⟩ : ∃ f : Fin ω.g → C, ∀ a,
         f a = ∑ s, if a = σ s then D' ⟨e s j, heC s j⟩ else 0 := ⟨_, fun _ => rfl⟩
-    have hDerivNegMu : ∀ a, D' (digitSum a) = -μ a := by
+    have hDerivDigit : ∀ a, D' (coeffFun a) = -μ a := by
       intro a
-      rw [hScaleAux16, hμ, map_sub, map_sum]
+      rw [hCoeffSpec, hμ, map_sub, map_sum]
       simp only [apply_ite D', D'.map_one_eq_zero, map_zero, ite_self, zero_sub]
-    have hSumZero2 : ∀ x ∈ W, ∑ a, algebraMap C K (digitSum a) * x a = 0 := by
+    have hLinearRelation : ∀ x ∈ W, ∑ a, algebraMap C K (coeffFun a) * x a = 0 := by
       intro x hx
       have hxj := congrFun (hSpanExpansion x hx) j
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hxj
-      simp only [hScaleAux16, map_sub, map_sum, apply_ite (algebraMap C K), map_one, map_zero, sub_mul,
+      simp only [hCoeffSpec, map_sub, map_sum, apply_ite (algebraMap C K), map_one, map_zero, sub_mul,
         Finset.sum_sub_distrib, Finset.sum_mul, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
         Finset.mem_univ, if_true]
       rw [Finset.sum_comm]
       simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, IntermediateField.algebraMap_apply]
       rw [sub_eq_zero, hxj]
       exact Finset.sum_congr rfl fun s _ => mul_comm _ _
-    obtain ⟨s0, hs0⟩ : ∃ s0 : K, s0 = ∑ a, algebraMap C K (digitSum a) * ω.value2 a o ξ Datum2 := ⟨_, rfl⟩
+    obtain ⟨s0, hs0⟩ : ∃ s0 : K, s0 = ∑ a, algebraMap C K (coeffFun a) * ω.value2 a o ξ extDeriv := ⟨_, rfl⟩
     have key : ∀ v : Derivation C K K, v s0 = ∑ a, μ a • ω.value2 a o ξ v := by
       intro v
-      obtain ⟨inputCoord, hvBound⟩ : ∃ inputCoord : Derivation E K K, ⇑inputCoord = ⇑v := ⟨v.restrictScalars E, rfl⟩
-      have hvChart : ∀ f ∈ C, inputCoord f = 0 := fun f hf => by
-        rw [hvBound]
+      obtain ⟨restrictedDeriv, hRestrictEq⟩ : ∃ restrictedDeriv : Derivation E K K, ⇑restrictedDeriv = ⇑v := ⟨v.restrictScalars E, rfl⟩
+      have hVanishOnC : ∀ f ∈ C, restrictedDeriv f = 0 := fun f hf => by
+        rw [hRestrictEq]
         exact v.map_algebraMap ⟨f, hf⟩
-      have hV5 : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) inputCoord := (hN inputCoord).2 hvChart
-      have hSumBound : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) ⁅inputCoord, Datum2⁆ := (hN _).2 fun f hf => by
-        rw [Derivation.commutator_apply, hvChart f hf, map_zero, sub_zero]
-        have : Datum2 f = algebraMap C K (D' ⟨f, hf⟩) := hDNe ⟨f, hf⟩
+      have hPreserves : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) restrictedDeriv := (hN restrictedDeriv).2 hVanishOnC
+      have hPreservesBracket : PreservesFormImage (logFormLinearMap (E := E) ω o ξ) ⁅restrictedDeriv, extDeriv⁆ := (hN _).2 fun f hf => by
+        rw [Derivation.commutator_apply, hVanishOnC f hf, map_zero, sub_zero]
+        have : extDeriv f = algebraMap C K (D' ⟨f, hf⟩) := hExtDeriv ⟨f, hf⟩
         rw [this]
-        exact hvChart _ (SetLike.coe_mem _)
-      have hw1 := hSumZero2 _ ((hMemW5 _).2 ⟨inputCoord, hV5, rfl⟩)
-      have hWeightAux4 := hSumZero2 _ ((hMemW5 _).2 ⟨_, hSumBound, rfl⟩)
-      simp only [log_form_linear_map_apply] at hw1 hWeightAux4
-      have hPoint4 : ∀ a, v (algebraMap C K (digitSum a) * ω.value2 a o ξ Datum2) =
-          Datum2 (algebraMap C K (digitSum a) * ω.value2 a o ξ inputCoord) + μ a • ω.value2 a o ξ inputCoord +
-            algebraMap C K (digitSum a) * ω.value2 a o ξ ⇑(⁅inputCoord, Datum2⁆ : Derivation E K K) := by
+        exact hVanishOnC _ (SetLike.coe_mem _)
+      have hw1 := hLinearRelation _ ((hMemW _).2 ⟨restrictedDeriv, hPreserves, rfl⟩)
+      have hApplied := hLinearRelation _ ((hMemW _).2 ⟨_, hPreservesBracket, rfl⟩)
+      simp only [log_form_linear_map_apply] at hw1 hApplied
+      have hTermEq : ∀ a, v (algebraMap C K (coeffFun a) * ω.value2 a o ξ extDeriv) =
+          extDeriv (algebraMap C K (coeffFun a) * ω.value2 a o ξ restrictedDeriv) + μ a • ω.value2 a o ξ restrictedDeriv +
+            algebraMap C K (coeffFun a) * ω.value2 a o ξ ⇑(⁅restrictedDeriv, extDeriv⁆ : Derivation E K K) := by
         intro a
-        have hc := value_lie_bracket_of_closed hC h inputCoord Datum2 a
-        have hl : Datum2 (algebraMap C K (digitSum a)) = -algebraMap C K (μ a) := by rw [hDNe, hDerivNegMu, map_neg]
-        rw [hvBound] at hc ⊢
+        have hc := value_lie_bracket_of_closed hC h restrictedDeriv extDeriv a
+        have hl : extDeriv (algebraMap C K (coeffFun a)) = -algebraMap C K (μ a) := by rw [hExtDeriv, hDerivDigit, map_neg]
+        rw [hRestrictEq] at hc ⊢
         rw [Derivation.leibniz, Derivation.leibniz, v.map_algebraMap, hl, ← hc]
         simp only [smul_eq_mul]
         rw [Algebra.smul_def]
         ring
-      have hVal2 : ∀ a, ω.value2 a o ξ inputCoord = ω.value2 a o ξ v := fun a => by rw [hvBound]
-      rw [hs0, map_sum, Finset.sum_congr rfl fun a _ => hPoint4 a, Finset.sum_add_distrib, Finset.sum_add_distrib,
-        ← map_sum, hw1, hWeightAux4, map_zero, zero_add, add_zero]
-      exact Finset.sum_congr rfl fun a _ => by rw [hVal2]
+      have hValueEq : ∀ a, ω.value2 a o ξ restrictedDeriv = ω.value2 a o ξ v := fun a => by rw [hRestrictEq]
+      rw [hs0, map_sum, Finset.sum_congr rfl fun a _ => hTermEq a, Finset.sum_add_distrib, Finset.sum_add_distrib,
+        ← map_sum, hw1, hApplied, map_zero, zero_add, add_zero]
+      exact Finset.sum_congr rfl fun a _ => by rw [hValueEq]
     haveI : IsScalarTower k C K := IsScalarTower.of_algebraMap_eq fun _ => rfl
-    have h0 := hNoCurve k r ι ρ hρ ω C K o ξ h (adjoin_eq_top_over_intermediate_field C hξ) s0 μ key
-    obtain ⟨D, hD, hScoreEq⟩ := (hMemW5 _).1 (he t)
-    obtain ⟨v, hWitness⟩ := FieldDerivations.exists_derivation_over_of_vanishes (C := C) D (fun f => (hN D).1 hD _ f.2)
-    have hv' : ⇑v = ⇑D := funext hWitness
+    have h0 := hTrivial3 k r ι ρ hρ ω C K o ξ h (adjoin_eq_top_over_intermediate_field C hξ) s0 μ key
+    obtain ⟨D, hD, hDEq⟩ := (hMemW _).1 (he t)
+    obtain ⟨v, hv2⟩ := FieldDerivations.exists_derivation_over_of_vanishes (C := C) D (fun f => (hN D).1 hD _ f.2)
+    have hv' : ⇑v = ⇑D := funext hv2
     have h1 := h0 v
     rw [key, hv'] at h1
     have hsum : ∑ a, μ a • ω.value2 a o ξ D = algebraMap C K (D' ⟨e t j, heC t j⟩) := by
-      have heBound2 : ∀ a, ω.value2 a o ξ D = e t a := fun a => congrFun hScoreEq a
-      simp only [heBound2, hμ, Finset.sum_smul, ite_smul, zero_smul]
+      have hValueEqE : ∀ a, ω.value2 a o ξ D = e t a := fun a => congrFun hDEq a
+      simp only [hValueEqE, hμ, Finset.sum_smul, ite_smul, zero_smul]
       rw [Finset.sum_comm]
       simp [Finset.sum_ite_eq', hδ, Algebra.smul_def]
     rw [hsum] at h1
     exact (algebraMap C K).injective (h1.trans (map_zero _).symm)
-  choose e' heBound2 using fun s a => exists_algebra_map_eq_of_is_algebraic (C := C)
-    (FieldDerivations.isAlgebraic_of_derivations_zero (K := C) fun D' => hVanish2 D' s a)
+  choose e' hValueEqE using fun s a => exists_algebra_map_eq_of_is_algebraic (C := C)
+    (FieldDerivations.isAlgebraic_of_derivations_zero (K := C) fun D' => hDerivVanish D' s a)
   have hee : ∀ s, (fun a => algebraMap E K (e' s a)) = e s := fun s => funext fun a => by
-    rw [IsScalarTower.algebraMap_apply E C K, heBound2]
+    rw [IsScalarTower.algebraMap_apply E C K, hValueEqE]
     rfl
   refine ⟨m, e', fun t => ⟨?_, fun ht => ?_⟩⟩
   · rintro ⟨D, hD, rfl⟩
-    have ht := hSpanExpansion _ ((hMemW5 _).2 ⟨D, hD, rfl⟩)
+    have ht := hSpanExpansion _ ((hMemW _).2 ⟨D, hD, rfl⟩)
     rw [ht]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, hee s⟩)
   · have hle : Submodule.span K (Set.range fun j a => algebraMap E K (e' j a)) ≤ W := by
@@ -289,16 +289,16 @@ theorem range_preservers_of_no_exact_forms [CharZero k] (hNoCurve : ExactFormCom
       show (fun a => algebraMap E K (e' s a)) ∈ (W : Set (Fin ω.g → K))
       rw [hee s]
       exact he s
-    exact (hMemW5 t).1 (hle ht)
+    exact (hMemW t).1 (hle ht)
 
 end Main
 
 end ExactFormsToStableDerivations
 
 theorem derivation_field_of_no_exact_forms : ExactFormsToStableDerivations := by
-  intro hNoCurve k _ _ r ι ρ hρ ω _ hC E K _ _ _ _ _ _ _ o ξ h hξ
+  intro hTrivial3 k _ _ r ι ρ hρ ω _ hC E K _ _ _ _ _ _ _ o ξ h hξ
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
-  obtain ⟨C, hN, hCSpec9⟩ := ExactFormsToStableDerivations.exists_field_of_range_preservers (E := E) hC h
-  exact ⟨ExactFormsToStableDerivations.range_preservers_of_no_exact_forms hNoCurve hρ hC h hξ C hN hCSpec9, C, hN, hCSpec9⟩
+  obtain ⟨C, hN, hConstants6⟩ := ExactFormsToStableDerivations.exists_field_of_range_preservers (E := E) hC h
+  exact ⟨ExactFormsToStableDerivations.range_preservers_of_no_exact_forms hTrivial3 hρ hC h hξ C hN hConstants6, C, hN, hConstants6⟩
 
 end ArithmeticResults.LogCotangent2

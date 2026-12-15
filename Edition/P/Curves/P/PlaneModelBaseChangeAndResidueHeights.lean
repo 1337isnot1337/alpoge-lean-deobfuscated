@@ -12,12 +12,12 @@ namespace ArithmeticCore.SmoothCurveData.MainAssembly.MarkedModelsOfPlanePointHe
 open MvPolynomial TensorProduct Height Module
 variable {F K : Type} [Field F] [Field K] [Algebra F K] {z : Fin 2 → K} {G : MvPolynomial (Fin 2) F} {n : ℕ}
 
-theorem aeval_ker_eq_span_relations (exists_torsion_mul_eval_ne_zero : Irreducible G) (h : aeval z G = 0) (t : Transcendental F (z 0)) :
+theorem aeval_ker_eq_span_relations (hIrred16 : Irreducible G) (h : aeval z G = 0) (t : Transcendental F (z 0)) :
     RingHom.ker (aeval z : _ →ₐ[F] K) = Ideal.span {G} := by
   by_contra ne
   have p := RingHom.ker_isPrime (aeval z : _ →ₐ[F] K)
   obtain ⟨M, m, le⟩ := Ideal.exists_le_maximal _ p.ne_top
-  have q := (Ideal.span_singleton_prime exists_torsion_mul_eval_ne_zero.ne_zero).2 exists_torsion_mul_eval_ne_zero.prime
+  have q := (Ideal.span_singleton_prime hIrred16.ne_zero).2 hIrred16.prime
   have lt : RingHom.ker (aeval z : _ →ₐ[F] K) < M := le.lt_of_ne fun e => by
     subst e
     let := Ideal.Quotient.field (RingHom.ker (aeval z : _ →ₐ[F] K))
@@ -26,25 +26,25 @@ theorem aeval_ker_eq_span_relations (exists_torsion_mul_eval_ne_zero : Irreducib
   have := Order.LTSeries.length_le_krullDim (LTSeries.mk 3 ![(⟨⊥, inferInstance⟩ : PrimeSpectrum _), ⟨_, q⟩, ⟨_, p⟩,
     ⟨M, m.isPrime⟩] (Fin.strictMono_iff_lt_succ.2 fun i => by
       fin_cases i
-      exacts [(bot_lt_iff_ne_bot (a := Ideal.span {G})).2 (Ideal.span_singleton_eq_bot.not.2 exists_torsion_mul_eval_ne_zero.ne_zero),
+      exacts [(bot_lt_iff_ne_bot (a := Ideal.span {G})).2 (Ideal.span_singleton_eq_bot.not.2 hIrred16.ne_zero),
         ((Ideal.span_singleton_le_iff_mem _).2 h).lt_of_ne' ne, lt]))
   rw [← ringKrullDim, ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field] at this
   norm_num at this
 
-theorem irreducible_map_of_tensor_domain (Ω : Type) [Field Ω] [Algebra F Ω] [IsDomain (Ω ⊗[F] K)] (exists_torsion_mul_eval_ne_zero : Irreducible G)
+theorem irreducible_map_of_tensor_domain (Ω : Type) [Field Ω] [Algebra F Ω] [IsDomain (Ω ⊗[F] K)] (hIrred16 : Irreducible G)
     (h : aeval z G = 0) (t : Transcendental F (z 0)) : Irreducible (G.map (algebraMap F Ω)) := by
   let f : _ →ₐ[F] K := aeval z
   have : IsDomain (Ω ⊗[F] f.range) := Function.Injective.isDomain (Algebra.TensorProduct.map (AlgHom.id F Ω) f.range.val)
     (Module.Flat.lTensor_preserves_injective_linearMap (M := Ω) f.range.val.toLinearMap Subtype.val_injective)
   have p := RingHom.ker_isPrime (Algebra.TensorProduct.map (AlgHom.id F Ω) f.rangeRestrict)
-  rw [Algebra.TensorProduct.lTensor_ker _ f.rangeRestrict_surjective, AlgHom.ker_rangeRestrict, aeval_ker_eq_span_relations exists_torsion_mul_eval_ne_zero h t,
+  rw [Algebra.TensorProduct.lTensor_ker _ f.rangeRestrict_surjective, AlgHom.ker_rangeRestrict, aeval_ker_eq_span_relations hIrred16 h t,
     Ideal.map_span, Set.image_singleton] at p
   change (Ideal.span {1 ⊗ₜ G}).IsPrime at p
   have := Ideal.map_isPrime_of_equiv (algebraTensorAlgEquiv F Ω).toRingEquiv (I := Ideal.span {1 ⊗ₜ G})
   rw [Ideal.map_span, Set.image_singleton] at this
   have e : algebraTensorAlgEquiv F Ω (1 ⊗ₜ G) = G.map (algebraMap F Ω) := by simp
   exact ((Ideal.span_singleton_prime ((map_injective _ (algebraMap F Ω).injective).ne_iff' (map_zero _) |>.2
-    exists_torsion_mul_eval_ne_zero.ne_zero)).1 (e ▸ this)).irreducible
+    hIrred16.ne_zero)).1 (e ▸ this)).irreducible
 
 theorem plane_presentation_algebraic_base_change {E L : Type} [Field E] [Field L] [Algebra E L] [Algebra F E] [Algebra.IsAlgebraic F E] {i : K →+* L}
     (c : ∀ a, i (algebraMap F K a) = algebraMap E L (algebraMap F E a)) (top : IntermediateField.adjoin E (Set.range i) = ⊤)
@@ -65,14 +65,14 @@ theorem plane_presentation_algebraic_base_change {E L : Type} [Field E] [Field L
 
 variable [NumberField F]
 
-theorem swap (h : IsBoundedPlanePresentation n z G) (exists_torsion_mul_eval_ne_zero : Irreducible G) (t : ∃ j, Transcendental F (z j)) : ∃ (z' : Fin 2 → K)
+theorem swap (h : IsBoundedPlanePresentation n z G) (hIrred16 : Irreducible G) (t : ∃ j, Transcendental F (z j)) : ∃ (z' : Fin 2 → K)
     (G' : MvPolynomial (Fin 2) F),
     IsBoundedPlanePresentation n z' G' ∧ Irreducible G' ∧ Transcendental F (z' 0) ∧ coefficientHeightSum3 G' = coefficientHeightSum3 G := by
   classical
   obtain ⟨j, t⟩ := t
   let e := Equiv.swap 0 j
   refine ⟨z ∘ e, rename e G, ⟨by rw [e.surjective.range_comp, h.1], (rename_injective _ e.injective).ne_iff' (map_zero _) |>.2
-    h.2.1, ?_, (totalDegree_rename_le _ _).trans h.2.2.2⟩, exists_torsion_mul_eval_ne_zero.map (renameEquiv F e), by simpa [e] using t, ?_⟩
+    h.2.1, ?_, (totalDegree_rename_le _ _).trans h.2.2.2⟩, hIrred16.map (renameEquiv F e), by simpa [e] using t, ?_⟩
   · rw [aeval_rename, ← h.2.2.1]
     congr 2
     ext k

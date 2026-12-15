@@ -51,34 +51,34 @@ private lemma mul_vec_eq_smul_iff_coords {K : Type*} [CommRing K] (J : Matrix (F
     · simpa using h1
 
 theorem exists_common_eigenline_of_split {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
-    (hStepError : J.trace = 0) (hDetAux4 : J.det ≠ 0) {a : ZMod p} (ha : a ^ 2 + J.det = 0) :
+    (hTraceZero13 : J.trace = 0) (hDetNe67 : J.det ≠ 0) {a : ZMod p} (ha : a ^ 2 + J.det = 0) :
     ∃ v : Fin 2 → ZMod p, v ≠ 0 ∧ ∀ g : Matrix (Fin 2) (Fin 2) (ZMod p), g * J = J * g → ∃ c : ZMod p, g *ᵥ v = c • v := by
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro h
     have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
     exact hp ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hd)
-  rw [Matrix.trace_fin_two] at hStepError
-  rw [Matrix.det_fin_two] at hDetAux4 ha
-  obtain ⟨v, hWitness, hPosVal, hIdem⟩ : ∃ v : Fin 2 → ZMod p, v ≠ 0 ∧ J *ᵥ v = a • v ∧
+  rw [Matrix.trace_fin_two] at hTraceZero13
+  rw [Matrix.det_fin_two] at hDetNe67 ha
+  obtain ⟨v, hWitness, hEigenvector, hVSpec⟩ : ∃ v : Fin 2 → ZMod p, v ≠ 0 ∧ J *ᵥ v = a • v ∧
       ∀ u : Fin 2 → ZMod p, J *ᵥ u = a • u → v 0 * u 1 - v 1 * u 0 = 0 := by
     by_cases h1 : (![J 0 0 + a, J 1 0] : Fin 2 → ZMod p) = 0
     · have e0 : J 0 0 + a = 0 := by simpa using congrFun h1 0
       refine ⟨![J 0 1, a - J 0 0], ?_, ?_, ?_⟩
       · intro h3
-        have hAtZero3 : J 0 1 = 0 := by simpa using congrFun h3 0
+        have hUpperRightZero : J 0 1 = 0 := by simpa using congrFun h3 0
         have f1 : a - J 0 0 = 0 := by simpa using congrFun h3 1
         have ha0 : a = 0 := by
-          have hArith2 : (2 : ZMod p) * a = 0 := by linear_combination e0 + f1
-          exact (mul_eq_zero.mp hArith2).resolve_left h2
-        apply hDetAux4
+          have hTwiceAZero : (2 : ZMod p) * a = 0 := by linear_combination e0 + f1
+          exact (mul_eq_zero.mp hTwiceAZero).resolve_left h2
+        apply hDetNe67
         have hx : J 0 0 = 0 := by linear_combination e0 - ha0
-        rw [hx, hAtZero3]
+        rw [hx, hUpperRightZero]
         ring
       · rw [mul_vec_eq_smul_iff_coords]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         constructor
         · ring
-        · linear_combination -ha + a * hStepError
+        · linear_combination -ha + a * hTraceZero13
       · intro u hu
         rw [mul_vec_eq_smul_iff_coords] at hu
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -87,15 +87,15 @@ theorem exists_common_eigenline_of_split {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
       · rw [mul_vec_eq_smul_iff_coords]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
         constructor
-        · linear_combination -ha + J 0 0 * hStepError
-        · linear_combination J 1 0 * hStepError
+        · linear_combination -ha + J 0 0 * hTraceZero13
+        · linear_combination J 1 0 * hTraceZero13
       · intro u hu
         rw [mul_vec_eq_smul_iff_coords] at hu
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        linear_combination -hu.2 + u 1 * hStepError
+        linear_combination -hu.2 + u 1 * hTraceZero13
   refine ⟨v, hWitness, fun g hg => ?_⟩
   have hgu : J *ᵥ (g *ᵥ v) = a • (g *ᵥ v) := by
-    rw [Matrix.mulVec_mulVec, ← hg, ← Matrix.mulVec_mulVec, hPosVal, Matrix.mulVec_smul]
-  exact exists_smul_of_det_eq_zero hWitness (hIdem _ hgu)
+    rw [Matrix.mulVec_mulVec, ← hg, ← Matrix.mulVec_mulVec, hEigenvector, Matrix.mulVec_smul]
+  exact exists_smul_of_det_eq_zero hWitness (hVSpec _ hgu)
 
 end ArithmeticResults.DegreeTheory

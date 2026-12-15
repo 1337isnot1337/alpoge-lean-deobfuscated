@@ -30,9 +30,9 @@ theorem analytic_order_j_sub_eq (hO : jRamificationOrder) (τ : ℍ) :
 theorem analytic_at_j_sub (hO : jRamificationOrder) (τ : ℍ) :
     AnalyticAt ℂ (fun z : ℂ => modularJ (ofComplex z) - modularJ τ) (τ : ℂ) := by
   have h := analytic_order_j_sub_eq hO τ
-  have hNonzero : analyticOrderAt (fun z : ℂ => modularJ (ofComplex z) - modularJ τ) (τ : ℂ) ≠ 0 := by
+  have hOrderNe : analyticOrderAt (fun z : ℂ => modularJ (ofComplex z) - modularJ τ) (τ : ℂ) ≠ 0 := by
     rw [h]; unfold jRamificationIndex; split_ifs <;> simp
-  exact (analyticOrderAt_ne_zero.mp hNonzero).1
+  exact (analyticOrderAt_ne_zero.mp hOrderNe).1
 
 theorem AuxiliaryData.analytic_at_second_variable (h : AuxiliaryData c m₀ N₀ t A r b β n m R) (hψ : ψ.det = t)
     (τ₁ τ₂ : ℍ) : AnalyticAt ℂ (fun z : ℂ => R ψ τ₁ (ofComplex z)) (τ₂ : ℂ) := by
@@ -56,9 +56,9 @@ theorem analytic_order_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ℂ 
   | empty => simp [analyticOrderAt_eq_zero]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, ← ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))]
-    have hProdBound : (fun z => ∏ i ∈ insert a s, f i z) = f a * fun z => ∏ i ∈ s, f i z := by
+    have hProdEq47 : (fun z => ∏ i ∈ insert a s, f i z) = f a * fun z => ∏ i ∈ s, f i z := by
       funext z; simp [Finset.prod_insert ha]
-    rw [hProdBound, analyticOrderAt_mul (hf a (Finset.mem_insert_self a s))
+    rw [hProdEq47, analyticOrderAt_mul (hf a (Finset.mem_insert_self a s))
       (Finset.analyticAt_fun_prod _ fun i hi => hf i (Finset.mem_insert_of_mem hi))]
 
 theorem analytic_order_hecke_j_difference (hO : jRamificationOrder) (τ₁ τ₂ : ℍ) {a b d : ℕ} (ha : 0 < a)
@@ -71,11 +71,11 @@ theorem analytic_order_hecke_j_difference (hO : jRamificationOrder) (τ₁ τ₂
         ((if modularJ (ofComplex ((a * (τ₂ : ℂ) + b) / d)) = modularJ τ₁ then jRamificationIndex τ₁ else 0 : ℕ) :
           ℕ∞) := by
   set L : ℂ → ℂ := fun z => ((a : ℂ) * z + b) / d with hL
-  have hDep2 : (a : ℂ) / d ≠ 0 := div_ne_zero (by exact_mod_cast ha.ne') (by exact_mod_cast hd.ne')
-  have hLinearAux8 : L τ₂ = (((a : ℝ) / d : ℝ) : ℂ) * τ₂ + (((b : ℝ) / d : ℝ) : ℂ) := by
+  have hRatioNe : (a : ℂ) / d ≠ 0 := div_ne_zero (by exact_mod_cast ha.ne') (by exact_mod_cast hd.ne')
+  have hLEval : L τ₂ = (((a : ℝ) / d : ℝ) : ℂ) * τ₂ + (((b : ℝ) / d : ℝ) : ℂ) := by
     simp only [hL]; push_cast; field_simp
   have hw : 0 < (L τ₂).im := by
-    rw [hLinearAux8]; simp only [Complex.add_im, Complex.ofReal_im, add_zero,
+    rw [hLEval]; simp only [Complex.add_im, Complex.ofReal_im, add_zero,
       Complex.mul_im, Complex.ofReal_re, zero_mul]
     have : (0 : ℝ) < a / d := by positivity
     have := τ₂.im_pos
@@ -89,17 +89,17 @@ theorem analytic_order_hecke_j_difference (hO : jRamificationOrder) (τ₁ τ₂
     have h2 : φ = fun w => (modularJ (ofComplex w) - modularJ w₀) + (modularJ w₀ - modularJ τ₁) := by
       funext w; simp only [φ]; ring
     rw [h2]; exact h1.add analyticAt_const
-  have hLocal : HasDerivAt L ((a : ℂ) * 1 / d) (τ₂ : ℂ) :=
+  have hLDeriv : HasDerivAt L ((a : ℂ) * 1 / d) (τ₂ : ℂ) :=
     (((hasDerivAt_id (τ₂ : ℂ)).const_mul (a : ℂ)).add_const (b : ℂ)).div_const (d : ℂ)
-  have haAux2 : AnalyticAt ℂ L (τ₂ : ℂ) := by fun_prop
-  have hRealization : (fun z : ℂ => modularJ τ₁ - modularJ (ofComplex ((a * ((ofComplex z : ℍ) : ℂ) + b) / d)))
+  have hLAnalytic : AnalyticAt ℂ L (τ₂ : ℂ) := by fun_prop
+  have hFunEq : (fun z : ℂ => modularJ τ₁ - modularJ (ofComplex ((a * ((ofComplex z : ℍ) : ℂ) + b) / d)))
       =ᶠ[𝓝 (τ₂ : ℂ)] -(φ ∘ L) := by
     filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ₂.im_pos] with z hz
     have hz' : 0 < z.im := hz
     simp [φ, hL, ofComplex_apply_of_im_pos hz']
-  refine ⟨((hφ.comp haAux2).neg).congr hRealization.symm, ?_⟩
-  rw [analyticOrderAt_congr hRealization, analyticOrderAt_neg,
-    analyticOrderAt_comp_of_deriv_ne_zero haAux2 (by rw [hLocal.deriv]; simpa using hDep2)]
+  refine ⟨((hφ.comp hLAnalytic).neg).congr hFunEq.symm, ?_⟩
+  rw [analyticOrderAt_congr hFunEq, analyticOrderAt_neg,
+    analyticOrderAt_comp_of_deriv_ne_zero hLAnalytic (by rw [hLDeriv.deriv]; simpa using hRatioNe)]
   split_ifs with hj
   · have h2 : φ = fun w => modularJ (ofComplex w) - modularJ w₀ := by
       funext w; simp only [φ]; rw [← hw₀, hj]
@@ -118,7 +118,7 @@ theorem analytic_order_hecke_product (hO : jRamificationOrder) (τ₁ τ₂ : �
   have hpos : ∀ k ∈ Finset.Icc 1 m₀, ∀ x ∈ heckeRepresentatives k, 0 < x.1 ∧ 0 < x.2.2 := by
     intro k hk x hx
     simp only [heckeRepresentatives, Finset.mem_filter] at hx
-    have hkBound5 := (Finset.mem_Icc.mp hk).1
+    have hkGe := (Finset.mem_Icc.mp hk).1
     have h := hx.2.1
     refine ⟨Nat.pos_of_ne_zero fun h0 => ?_, Nat.pos_of_ne_zero fun h0 => ?_⟩ <;>
       simp [h0] at h <;> omega
@@ -128,15 +128,15 @@ theorem analytic_order_hecke_product (hO : jRamificationOrder) (τ₁ τ₂ : �
       (modularJ τ₁ - modularJ (ofComplex ((x.1 * ((ofComplex z : ℍ) : ℂ) + x.2.1) / x.2.2))) ^ e x)
         (τ₂ : ℂ) := fun k hk =>
     Finset.analyticAt_fun_prod _ fun x hx => (hfac k hk x hx).1.pow _
-  have hProdBound : (fun z : ℂ => C * ∏ k ∈ Finset.Icc 1 m₀, ∏ x ∈ heckeRepresentatives k,
+  have hProdEq47 : (fun z : ℂ => C * ∏ k ∈ Finset.Icc 1 m₀, ∏ x ∈ heckeRepresentatives k,
       (modularJ τ₁ - modularJ (ofComplex ((x.1 * ((ofComplex z : ℍ) : ℂ) + x.2.1) / x.2.2))) ^ e x) =
       (fun _ => C) * fun z : ℂ => ∏ k ∈ Finset.Icc 1 m₀, ∏ x ∈ heckeRepresentatives k,
       (modularJ τ₁ - modularJ (ofComplex ((x.1 * ((ofComplex z : ℍ) : ℂ) + x.2.1) / x.2.2))) ^ e x := rfl
-  rw [hProdBound, analyticOrderAt_mul analyticAt_const (Finset.analyticAt_fun_prod _ hinner),
+  rw [hProdEq47, analyticOrderAt_mul analyticAt_const (Finset.analyticAt_fun_prod _ hinner),
     analytic_order_finset_prod _ _ _ hinner]
-  have hCNonneg : analyticOrderAt (fun _ : ℂ => C) (τ₂ : ℂ) = 0 :=
+  have hConstOrder : analyticOrderAt (fun _ : ℂ => C) (τ₂ : ℂ) = 0 :=
     analyticOrderAt_eq_zero.mpr (Or.inr hC)
-  rw [hCNonneg, zero_add, Nat.cast_sum]
+  rw [hConstOrder, zero_add, Nat.cast_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [analytic_order_finset_prod (heckeRepresentatives k) (fun x (z : ℂ) =>
       (modularJ τ₁ - modularJ (ofComplex ((x.1 * ((ofComplex z : ℍ) : ℂ) + x.2.1) / x.2.2))) ^ e x) _

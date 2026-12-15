@@ -89,12 +89,12 @@ theorem prime_mod_mem_good_residues (f : ℤ[X]) {p z : ℕ} (hp : p.Prime) (hz 
   have hQ : 0 < sieveModulus z := pow_pos (primorial_pos z) 2
   have hc := prime_coprime_sieve_modulus hp hz
   simp only [admissibleResidues, Finset.mem_filter, Finset.mem_range]
-  refine ⟨Nat.mod_lt _ hQ, ?_, fun l hl hLogHeight2 => ?_⟩
+  refine ⟨Nat.mod_lt _ hQ, ?_, fun l hl hlCond => ?_⟩
   · show Nat.gcd (p % sieveModulus z) (sieveModulus z) = 1
     rw [← Nat.gcd_rec]
     exact hc.symm
-  · rw [← dvd_eval_iff_dvd_eval_mod2 f (prime_sq_dvd_sieve_modulus hLogHeight2 (by omega)) p]
-    exact prime_sq_not_dvd_of_squarefree hsq hLogHeight2
+  · rw [← dvd_eval_iff_dvd_eval_mod2 f (prime_sq_dvd_sieve_modulus hlCond (by omega)) p]
+    exact prime_sq_not_dvd_of_squarefree hsq hlCond
 
 theorem count_le_admissible_primes_add (f : ℤ[X]) (z X : ℕ) :
     squarefreePrimeValueCount f X ≤
@@ -144,7 +144,7 @@ theorem sieved_prime_count_le_with_errors (f : ℤ[X]) (z X : ℕ) :
 
 theorem card_mul_log_le_sum_log_add (s : Finset ℕ) {X : ℕ} (hX : 1 ≤ X) :
     (s.card : ℝ) * Real.log X ≤ (Real.sqrt X + 1) * Real.log X + 2 * ∑ p ∈ s, Real.log p := by
-  have hLogXLe : 0 ≤ Real.log X := Real.log_natCast_nonneg X
+  have hLogXNonneg : 0 ≤ Real.log X := Real.log_natCast_nonneg X
   rw [← Finset.card_filter_add_card_filter_not (s := s) (fun p : ℕ => p * p ≤ X)]
   have h1 : (({p ∈ s | p * p ≤ X}.card : ℕ) : ℝ) ≤ Real.sqrt X + 1 := by
     have : {p ∈ s | p * p ≤ X}.card ≤ Nat.sqrt X + 1 := by
@@ -209,20 +209,19 @@ theorem tendsto_rpow_one_sub_div_zero {θ : ℝ} (hθ : 0 < θ) : Tendsto (fun X
 end SquarefreePrimeDensityLimit
 
 open SquarefreePrimeDensityLimit in
-theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : SievedPrimeDensityLimit) (hB :
-    LargePrimeSquareLogSumBound) :
+theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : SievedPrimeDensityLimit) (hB : LargePrimeSquareLogSumBound) :
     SquarefreePrimeDensityLimit := by
-  intro hP f η hsep hdeg hη hEightEq hBadCard
-  obtain ⟨z₀, K, hK⟩ := hB f η hsep hdeg hη hEightEq hBadCard
-  have hfNeZero2 : f ≠ 0 := by rintro rfl; simp at hdeg
+  intro hP f η hsep hMonicRel hη hEightEq hBadCard
+  obtain ⟨z₀, K, hK⟩ := hB f η hsep hMonicRel hη hEightEq hBadCard
+  have hfNeZero : f ≠ 0 := by rintro rfl; simp at hMonicRel
   have hbdd : BddBelow (Set.range (sieveDensity f)) :=
     ⟨0, by rintro _ ⟨z, rfl⟩; exact sieve_density_nonneg f z⟩
   have hc := tendsto_atTop_ciInf (sieve_density_antitone hS f) hbdd
   refine ⟨_, hc, ?_⟩
   set c := ⨅ z, sieveDensity f z
-  have hlog : ∀ X : ℕ, 0 ≤ Real.log X / X := fun X =>
+  have hLogDivNonneg : ∀ X : ℕ, 0 ≤ Real.log X / X := fun X =>
     div_nonneg (Real.log_natCast_nonneg X) (Nat.cast_nonneg X)
-  have hInd2 : ∀ z X : ℕ, (squarefreePrimeValueCount f X : ℝ) * Real.log X / X ≤
+  have hCountBound : ∀ z X : ℕ, (squarefreePrimeValueCount f X : ℝ) * Real.log X / X ≤
       ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) * Real.log X / X +
         ((z : ℝ) + 1) * (Real.log X / X) := by
     intro z X
@@ -230,8 +229,8 @@ theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : S
         ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) + ((z : ℝ) + 1) := by
       exact_mod_cast count_le_admissible_primes_add f z X
     rw [mul_div_assoc, mul_div_assoc, ← add_mul]
-    exact mul_le_mul_of_nonneg_right h (hlog X)
-  have hLow4 : ∀ z : ℕ, z₀ ≤ z → ∃ C : ℝ, ∀ X : ℕ, 1 ≤ X →
+    exact mul_le_mul_of_nonneg_right h (hLogDivNonneg X)
+  have hEventualBound : ∀ z : ℕ, z₀ ≤ z → ∃ C : ℝ, ∀ X : ℕ, 1 ≤ X →
       ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) * Real.log X / X -
           (f.roots.toFinset.card : ℝ) * (Real.log X / X) - (Real.sqrt X + 1) * Real.log X / X -
           2 * C * ((X : ℝ) ^ (1 - η / 2) / X) - 2 * (K * Real.log z / z) ≤
@@ -241,20 +240,20 @@ theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : S
     refine ⟨C, fun X hX => ?_⟩
     have hx : (0 : ℝ) < X := by exact_mod_cast hX
     have hL := Real.log_natCast_nonneg X
-    have hCount : ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) ≤
+    have hCardLe : ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) ≤
         (squarefreePrimeValueCount f X : ℝ) + (f.roots.toFinset.card : ℝ) +
           ({p ∈ Finset.range (X + 1) | (p : ℕ).Prime ∧ f.eval ((p : ℕ) : ℤ) ≠ 0 ∧
             ∃ l : ℕ, l.Prime ∧ z < l ∧ (l : ℤ) ^ 2 ∣ f.eval ((p : ℕ) : ℤ)}.card : ℝ) := by
       have h4 := Nat.cast_le (α := ℝ) |>.2 ((sieved_prime_count_le_with_errors f z X).trans
-        (Nat.add_le_add_right (Nat.add_le_add_left (card_zeros_le_card_roots f hfNeZero2 X) _) _))
+        (Nat.add_le_add_right (Nat.add_le_add_left (card_zeros_le_card_roots f hfNeZero X) _) _))
       rw [Nat.cast_add, Nat.cast_add] at h4
       exact h4
-    have hPrimeCount := (card_mul_log_le_sum_log_add {p ∈ Finset.range (X + 1) | (p : ℕ).Prime ∧ f.eval ((p : ℕ) : ℤ) ≠ 0 ∧
+    have hSieveBound := (card_mul_log_le_sum_log_add {p ∈ Finset.range (X + 1) | (p : ℕ).Prime ∧ f.eval ((p : ℕ) : ℤ) ≠ 0 ∧
       ∃ l : ℕ, l.Prime ∧ z < l ∧ (l : ℤ) ^ 2 ∣ f.eval ((p : ℕ) : ℤ)} hX).trans
         (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hC X) (by norm_num : (0 : ℝ) ≤ 2)))
     have hk : K * (X : ℝ) * Real.log z / z = K * Real.log z / z * X := by ring
-    rw [hk] at hPrimeCount
-    have key := mul_le_mul_of_nonneg_right hCount hL
+    rw [hk] at hSieveBound
+    have key := mul_le_mul_of_nonneg_right hCardLe hL
     have e : ({p ∈ Finset.range (X + 1) | p.Prime ∧ p % sieveModulus z ∈ admissibleResidues f z}.card : ℝ) *
           Real.log X / X - (f.roots.toFinset.card : ℝ) * (Real.log X / X) -
           (Real.sqrt X + 1) * Real.log X / X - 2 * C * ((X : ℝ) ^ (1 - η / 2) / X) - 2 * (K * Real.log z / z) =
@@ -264,26 +263,26 @@ theorem squarefree_prime_density_limit (hS : SieveDensityProductFormula) (hA : S
       field_simp
     rw [e, div_le_div_iff_of_pos_right hx]
     nlinarith
-  have hkz : Tendsto (fun z : ℕ => 2 * (K * Real.log z / z)) atTop (𝓝 0) := by
+  have hTendsto : Tendsto (fun z : ℕ => 2 * (K * Real.log z / z)) atTop (𝓝 0) := by
     have := (tendsto_log_div_natCast_zero.const_mul K).const_mul 2
     simp only [mul_zero] at this
     refine this.congr fun z => ?_
     ring
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
-  · obtain ⟨z, hz, hSizeBound18⟩ :=
-      ((eventually_ge_atTop z₀).and ((tendsto_order.1 hkz).2 ((c - a) / 2) (by linarith))).exists
-    obtain ⟨C, hC⟩ := hLow4 z hz
+  · obtain ⟨z, hz, hzSmall⟩ :=
+      ((eventually_ge_atTop z₀).and ((tendsto_order.1 hTendsto).2 ((c - a) / 2) (by linarith))).exists
+    obtain ⟨C, hC⟩ := hEventualBound z hz
     have hcz : c ≤ sieveDensity f z := ciInf_le hbdd z
-    have hLinearAux2 := (((((hA hP f z).sub (tendsto_log_div_natCast_zero.const_mul (f.roots.toFinset.card : ℝ))).sub
+    have hLimit := (((((hA hP f z).sub (tendsto_log_div_natCast_zero.const_mul (f.roots.toFinset.card : ℝ))).sub
       tendsto_sqrt_add_one_log_div_zero).sub ((tendsto_rpow_one_sub_div_zero (by linarith : 0 < η / 2)).const_mul (2 * C))).sub
         (tendsto_const_nhds (x := 2 * (K * Real.log z / z))))
-    simp only [mul_zero, sub_zero] at hLinearAux2
-    filter_upwards [(tendsto_order.1 hLinearAux2).1 a (by linarith), eventually_ge_atTop 1] with X h1 h2
+    simp only [mul_zero, sub_zero] at hLimit
+    filter_upwards [(tendsto_order.1 hLimit).1 a (by linarith), eventually_ge_atTop 1] with X h1 h2
     exact lt_of_lt_of_le h1 (hC X h2)
   · obtain ⟨z, hz⟩ := ((tendsto_order.1 hc).2 b hb).exists
     have hU := (hA hP f z).add (tendsto_log_div_natCast_zero.const_mul ((z : ℝ) + 1))
     rw [mul_zero, add_zero] at hU
     filter_upwards [(tendsto_order.1 hU).2 b hz] with X h
-    exact lt_of_le_of_lt (hInd2 z X) h
+    exact lt_of_le_of_lt (hCountBound z X) h
 
 end ArithmeticCore.PolynomialValues2

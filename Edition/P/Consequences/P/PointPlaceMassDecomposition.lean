@@ -119,10 +119,10 @@ private lemma bad_mass_le_split {N k : ℕ} {e e' : Fin N → L} {x : Fin k → 
 private lemma logHeight_cons_one_le_sum {n : ℕ} (w : Fin n → L) :
     logHeight (Fin.cons (α := fun _ => L) 1 w) ≤ ∑ j, logHeight₁ (w j) := by
   classical
-  have hProdBound := logHeight_fun_prod_eq (K := L) (x := fun j : Fin n => ![w j, 1])
+  have hLogHeightProd := logHeight_fun_prod_eq (K := L) (x := fun j : Fin n => ![w j, 1])
     fun j h => by simpa using congrFun h 1
-  simp only [← logHeight₁_eq_logHeight] at hProdBound
-  rw [← hProdBound]
+  simp only [← logHeight₁_eq_logHeight] at hLogHeightProd
+  rw [← hLogHeightProd]
   refine le_of_eq_of_le ?_ (logHeight_comp_le
     (Fin.cons (α := fun _ => Fin n → Fin 2) (fun _ => 1) fun j l => if l = j then 0 else 1) _)
   congr 1

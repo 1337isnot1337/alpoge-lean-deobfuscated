@@ -67,15 +67,15 @@ private theorem radial_deriv_nonpos_at_boundary_min {D : ℂ → ℝ} {z : ℂ} 
 theorem integral_leviForm_nonpos_of_boundary_zero (hG : diskGreenFormulas) {D : ℂ → ℝ} (hD : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 D z)
     (hpos : ∀ z ∈ ball (0 : ℂ) 1, 0 ≤ D z) (hZeroOnSphere : ∀ z ∈ sphere (0 : ℂ) 1, D z = 0) :
     ∫ z in ball (0 : ℂ) 1, leviForm2 D z 1 ≤ 0 := by
-  have hDomain3 := hG.2 (complexGradient D) fun z hz => contDiffAt_complexGradient (hD z hz)
+  have hGD := hG.2 (complexGradient D) fun z hz => contDiffAt_complexGradient (hD z hz)
   rw [setIntegral_congr_fun measurableSet_ball
     (fun z hz => dbar_complexGradient_eq_leviForm (hD z (ball_subset_closedBall hz))), integral_complex_ofReal,
-    integral_const_mul] at hDomain3
+    integral_const_mul] at hGD
   have hcont : ContinuousOn (fun z => complexGradient D z * z) (sphere (0 : ℂ) 1) := fun z hz =>
     ((contDiffAt_complexGradient (hD z (sphere_subset_closedBall hz))).continuousAt.mul continuousAt_id).continuousWithinAt
   have hint : CircleIntegrable (fun z => complexGradient D z * z) 0 1 := hcont.circleIntegrable zero_le_one
-  have hTailBound := congrArg Complex.re hDomain3
-  rw [ofReal_re, re_ofReal_mul, ← reCLM_apply, ← reCLM.circleAverage_comp_comm hint] at hTailBound
+  have hRe := congrArg Complex.re hGD
+  rw [ofReal_re, re_ofReal_mul, ← reCLM_apply, ← reCLM.circleAverage_comp_comm hint] at hRe
   suffices h : Real.pi * Real.circleAverage (reCLM ∘ fun z => complexGradient D z * z) 0 1 ≤ 0 by linarith
   apply mul_nonpos_of_nonneg_of_nonpos Real.pi_pos.le
   apply Real.circleAverage_mono_on_of_le_circle
@@ -94,13 +94,13 @@ theorem integral_leviForm_nonpos_of_boundary_zero (hG : diskGreenFormulas) {D : 
 
 private theorem levi_form_sub_one {u w : ℂ → ℝ} {z : ℂ} (hu : ContDiffAt ℝ 2 u z) (hw : ContDiffAt ℝ 2 w z) :
     leviForm2 (fun x => u x - w x) z 1 = leviForm2 u z 1 - leviForm2 w z 1 := by
-  have hRealization : fderiv ℝ (fun x => u x - w x) =ᶠ[𝓝 z] fderiv ℝ u - fderiv ℝ w := by
+  have hFderivSub : fderiv ℝ (fun x => u x - w x) =ᶠ[𝓝 z] fderiv ℝ u - fderiv ℝ w := by
     filter_upwards [hu.eventually (by simp), hw.eventually (by simp)] with x hUDiff hwx
     exact fderiv_sub (hUDiff.differentiableAt (by norm_num)) (hwx.differentiableAt (by norm_num))
   have hdu : DifferentiableAt ℝ (fderiv ℝ u) z := (contDiffAt_fderiv_of_contDiffAt_two hu).differentiableAt (by norm_num)
-  have hdAux : DifferentiableAt ℝ (fderiv ℝ w) z := (contDiffAt_fderiv_of_contDiffAt_two hw).differentiableAt (by norm_num)
+  have hDiffFderiv : DifferentiableAt ℝ (fderiv ℝ w) z := (contDiffAt_fderiv_of_contDiffAt_two hw).differentiableAt (by norm_num)
   unfold leviForm2
-  rw [hRealization.fderiv_eq, fderiv_sub hdu hdAux]
+  rw [hFderivSub.fderiv_eq, fderiv_sub hdu hDiffFderiv]
   simp only [sub_apply]
   ring
 

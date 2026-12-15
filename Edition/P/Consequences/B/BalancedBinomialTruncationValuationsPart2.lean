@@ -161,16 +161,16 @@ theorem balanced_binomial_truncation_bound {p : ℕ} [Fact p.Prime] {Ω : Type} 
     simp only [Q, ← MvPolynomial.coeToMvPowerSeries.ringHom_apply, map_prod, map_pow, map_sub,
       map_mul]
     simp [MvPolynomial.coeToMvPowerSeries.ringHom_apply]
-  have hHasSum2 : (Q : MvPowerSeries (Fin 2) (cyclotomicIntegers p)) =
+  have hQMonomialSum : (Q : MvPowerSeries (Fin 2) (cyclotomicIntegers p)) =
       ∑ m ∈ Q.support, MvPowerSeries.monomial m (Q.coeff m) := by
     conv_lhs => rw [Q.as_sum]
     rw [← MvPolynomial.coeToMvPowerSeries.ringHom_apply, map_sum]
     simp [MvPolynomial.coeToMvPowerSeries.ringHom_apply]
-  have hRealization : MvPolynomial.eval₂ κ ![x₁, x₂] Q =
+  have hQEvalProd : MvPolynomial.eval₂ κ ![x₁, x₂] Q =
       ∏ z ∈ s, (x₂ ^ z.2.2 - κ (ζ ^ z.2.1.val) * x₁ ^ z.1) ^ N := by
     simp [Q, MvPolynomial.eval₂_prod]
   have hQx : ((V : ℝ) : WithTop ℝ) ≤ ν (MvPolynomial.eval₂ κ ![x₁, x₂] Q) := by
-    rw [hRealization, hV, Finset.mul_sum]
+    rw [hQEvalProd, hV, Finset.mul_sum]
     refine sum_le_valuation_prod ν s _ _ fun z hz => ?_
     have hb : (((z.1 : ℝ) * l₁ : ℝ) : WithTop ℝ) ≤
         ν (x₂ ^ z.2.2 - κ (ζ ^ z.2.1.val) * x₁ ^ z.1) := by
@@ -193,15 +193,15 @@ theorem balanced_binomial_truncation_bound {p : ℕ} [Fact p.Prime] {Ω : Type} 
   set E := D - d with hE
   set c : ℕ → ℕ → cyclotomicIntegers p :=
     fun a b => MvPowerSeries.coeff (Finsupp.single 0 a + Finsupp.single 1 b) G with hc
-  have hComp12 : V ≤ ((E : ℝ) + 1) * μ := by
-    have hNormBound7 : (n : ℝ) ≤ E := by exact_mod_cast (show n ≤ E by omega)
+  have hVLe : V ≤ ((E : ℝ) + 1) * μ := by
+    have hnLeE : (n : ℝ) ≤ E := by exact_mod_cast (show n ≤ E by omega)
     have := (div_lt_iff₀ hμ0).1 hn
     nlinarith
   change _ ≤ ν (rectangularTruncation κ _ x₁ x₂ D D)
   rw [← hQ]
-  simp only [hHasSum2, Finset.mul_sum, map_sum]
+  simp only [hQMonomialSum, Finset.mul_sum, map_sum]
   rw [rectangular_truncation_sum]
-  have hPointwise : ∀ m ∈ Q.support, rectangularTruncation κ (fun a b => MvPowerSeries.coeff
+  have hSupportCoeff : ∀ m ∈ Q.support, rectangularTruncation κ (fun a b => MvPowerSeries.coeff
       (Finsupp.single 0 a + Finsupp.single 1 b) (G * MvPowerSeries.monomial m (Q.coeff m)))
       x₁ x₂ D D = κ (Q.coeff m) * x₁ ^ (m 0) * x₂ ^ (m 1) *
         rectangularTruncation κ c x₁ x₂ (D - m 0) (D - m 1) := by
@@ -211,7 +211,7 @@ theorem balanced_binomial_truncation_bound {p : ℕ} [Fact p.Prime] {Ω : Type} 
     rw [bidegree_of_coordinates] at this
     simp_rw [mul_comm G]
     exact this
-  rw [Finset.sum_congr rfl hPointwise]
+  rw [Finset.sum_congr rfl hSupportCoeff]
   have hsplit : ∑ m ∈ Q.support, κ (Q.coeff m) * x₁ ^ (m 0) * x₂ ^ (m 1) *
         rectangularTruncation κ c x₁ x₂ (D - m 0) (D - m 1) =
       rectangularTruncation κ c x₁ x₂ E E * MvPolynomial.eval₂ κ ![x₁, x₂] Q +
@@ -234,7 +234,7 @@ theorem balanced_binomial_truncation_bound {p : ℕ} [Fact p.Prime] {Ω : Type} 
     have h5 : (0 : WithTop ℝ) ≤ ((((m 0 : ℕ) : ℝ) * l₁ + ((m 1 : ℕ) : ℝ) * l₂ : ℝ) : WithTop ℝ) :=
       WithTop.coe_nonneg.2 (by positivity)
     rw [AddValuation.map_mul]
-    calc ((V : ℝ) : WithTop ℝ) ≤ ((((E : ℝ) + 1) * μ : ℝ) : WithTop ℝ) := WithTop.coe_le_coe.2 hComp12
+    calc ((V : ℝ) : WithTop ℝ) ≤ ((((E : ℝ) + 1) * μ : ℝ) : WithTop ℝ) := WithTop.coe_le_coe.2 hVLe
       _ = 0 + ((((E : ℝ) + 1) * μ : ℝ) : WithTop ℝ) := (zero_add _).symm
       _ ≤ _ := add_le_add (h5.trans h4) h3
 

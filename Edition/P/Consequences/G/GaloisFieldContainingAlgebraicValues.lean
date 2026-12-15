@@ -26,20 +26,20 @@ theorem exists_galois_field_containing (F : Type) [Field F] [NumberField F] (σ�
     IntermediateField.finiteDimensional_adjoin fun x hx ↦ (hs x hx).isIntegral
   have hK : FiniteDimensional ℚ K := IntermediateField.finiteDimensional_sup _ _
   let E : IntermediateField ℚ ℂ := IntermediateField.normalClosure ℚ K ℂ
-  have hKAux4 : K ≤ E := IntermediateField.le_normalClosure K
+  have hKLe : K ≤ E := IntermediateField.le_normalClosure K
   have hnormal : Normal ℚ E :=
     (Algebra.IsAlgebraic.isNormalClosure_normalClosure (F := ℚ) (K := K) (L := ℂ)
       fun _ ↦ IsAlgClosed.splits _).normal
   have hE : FiniteDimensional ℚ E := inferInstance
-  have hParamBound2 : NumberField E := NumberField.mk
-  have hGalois2 : IsGalois ℚ E := isGalois_iff.mpr ⟨inferInstance, hnormal⟩
+  have hNumField : NumberField E := NumberField.mk
+  have hGalois : IsGalois ℚ E := isGalois_iff.mpr ⟨inferInstance, hnormal⟩
   have hσ : ∀ x, σ₀ x ∈ E := fun x ↦
-    hKAux4 (le_sup_left (a := σ₀.toRatAlgHom.fieldRange) ⟨x, rfl⟩)
-  refine ⟨E, inferInstance, hParamBound2, hGalois2, E.val.toRingHom, σ₀.codRestrict E hσ, ?_, ?_⟩
+    hKLe (le_sup_left (a := σ₀.toRatAlgHom.fieldRange) ⟨x, rfl⟩)
+  refine ⟨E, inferInstance, hNumField, hGalois, E.val.toRingHom, σ₀.codRestrict E hσ, ?_, ?_⟩
   · ext x
     rfl
   · intro x hx
-    have hxE : x ∈ E := hKAux4 (le_sup_right (a := σ₀.toRatAlgHom.fieldRange)
+    have hxE : x ∈ E := hKLe (le_sup_right (a := σ₀.toRatAlgHom.fieldRange)
       (IntermediateField.subset_adjoin ℚ (s : Set ℂ) hx))
     exact ⟨⟨x, hxE⟩, rfl⟩
 

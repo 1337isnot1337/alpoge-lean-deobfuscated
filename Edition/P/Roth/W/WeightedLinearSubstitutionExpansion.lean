@@ -27,22 +27,22 @@ private theorem weight_arith_identity (E T w P j k : ℕ) (hjk : j ≤ k) (hkLeT
   ring
 
 theorem exists_weighted_linear_expansion : WeightedAffineExpansion := by
-  intro p _ a b E T wt2 u v Q hQ
-  obtain ⟨DescentData, hQLe2⟩ : ∃ DescentData : AuxiliaryPolynomial2 p, DescentData = ∑ k ∈ Finset.range (T + 1),
+  intro p _ a b E T hT u v Q hQ
+  obtain ⟨auxPoly, hAuxPolyEq⟩ : ∃ auxPoly : AuxiliaryPolynomial2 p, auxPoly = ∑ k ∈ Finset.range (T + 1),
       Polynomial.C (Q.coeff k * u ^ (T - k)) * (Polynomial.X + Polynomial.C (-v)) ^ k := ⟨_, rfl⟩
-  have hdeg : DescentData.natDegree < T + 1 := by
-    rw [hQLe2]
+  have hAuxPolyDegreeLt : auxPoly.natDegree < T + 1 := by
+    rw [hAuxPolyEq]
     refine Nat.lt_succ_of_le (Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_)
     have hk' : k ≤ T := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     refine (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_pow_le.trans ?_)
     rw [Polynomial.natDegree_X_add_C, mul_one]
     exact hk'
-  refine ⟨DescentData.coeff, ?_, ?_⟩
-  · have hcomp : Polynomial.eval₂ Polynomial.C (Polynomial.C u * Polynomial.X + Polynomial.C v) DescentData =
-        ∑ j ∈ Finset.range (T + 1), Polynomial.C (DescentData.coeff j) *
+  refine ⟨auxPoly.coeff, ?_, ?_⟩
+  · have hcomp : Polynomial.eval₂ Polynomial.C (Polynomial.C u * Polynomial.X + Polynomial.C v) auxPoly =
+        ∑ j ∈ Finset.range (T + 1), Polynomial.C (auxPoly.coeff j) *
           (Polynomial.C u * Polynomial.X + Polynomial.C v) ^ j :=
-      Polynomial.eval₂_eq_sum_range' _ hdeg _
-    rw [← hcomp, hQLe2]
+      Polynomial.eval₂_eq_sum_range' _ hAuxPolyDegreeLt _
+    rw [← hcomp, hAuxPolyEq]
     simp only [Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_pow,
       Polynomial.eval₂_add, Polynomial.eval₂_X]
     conv_lhs => rw [Q.as_sum_range' (T + 1) (Nat.lt_succ_of_le hQ), Finset.mul_sum]
@@ -52,28 +52,28 @@ theorem exists_weighted_linear_expansion : WeightedAffineExpansion := by
       ← pow_sub_mul_pow u hk']
     simp only [map_mul, map_pow]
     ring
-  · intro hSat2 hu hWitness j
-    have hvSpec : (-v).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (wt2 + p * (a + b)) :=
+  · intro weight hu hv j
+    have hNegVHomogeneous : (-v).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (hT + p * (a + b)) :=
       (MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).1
-        (neg_mem ((MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).2 hWitness))
-    rw [← MvPolynomial.mem_weightedHomogeneousSubmodule, hQLe2, Polynomial.finset_sum_coeff]
+        (neg_mem ((MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).2 hv))
+    rw [← MvPolynomial.mem_weightedHomogeneousSubmodule, hAuxPolyEq, Polynomial.finset_sum_coeff]
     refine Submodule.sum_mem _ fun k hk => ?_
     have hkLeT : k ≤ T := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
     by_cases hjk : j ≤ k
     · by_cases hE : E < p * (a + b) * k
-      · rw [(hSat2 k).2 hE, zero_mul, zero_mul]
+      · rw [(weight k).2 hE, zero_mul, zero_mul]
         exact Submodule.zero_mem _
       · rw [MvPolynomial.mem_weightedHomogeneousSubmodule,
-          weight_arith_identity E T wt2 (p * (a + b)) j k hjk hkLeT (Nat.le_of_not_lt hE)]
+          weight_arith_identity E T hT (p * (a + b)) j k hjk hkLeT (Nat.le_of_not_lt hE)]
         have h3 : ((-v) ^ (k - j) * ((k.choose j : ℕ) : BivariatePolynomial p)).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b)
-            ((k - j) * (wt2 + p * (a + b))) := by
+            ((k - j) * (hT + p * (a + b))) := by
           have hm := nsmul_mem ((MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).2
-            (pow_isWeightedHomogeneous hvSpec (k - j))) (k.choose j)
+            (pow_isWeightedHomogeneous hNegVHomogeneous (k - j))) (k.choose j)
           rw [MvPolynomial.mem_weightedHomogeneousSubmodule, nsmul_eq_mul,
             mul_comm ((k.choose j : ℕ) : BivariatePolynomial p) _] at hm
           exact hm
-        exact (((hSat2 k).1).mul (pow_isWeightedHomogeneous hu (T - k))).mul h3
+        exact (((weight k).1).mul (pow_isWeightedHomogeneous hu (T - k))).mul h3
     · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero, mul_zero]
       exact Submodule.zero_mem _
 

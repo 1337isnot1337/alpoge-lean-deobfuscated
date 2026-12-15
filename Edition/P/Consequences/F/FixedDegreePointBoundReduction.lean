@@ -72,13 +72,13 @@ theorem exists_near_minimal_height_model {n : ℕ → ℕ} (hM : HasGaussianFilt
     ∃ (G₀ : F[X][X]) (t y : K), importedIsModel G₀ t y ∧ DegreeLe2 G₀ (n g) ∧
       ∀ (G : F[X][X]) (t' y' : K), importedIsModel G t' y' → DegreeLe2 G (n g) → height2 G₀ ≤ height2 G + 1 := by
   set S : Set ℝ := {r | ∃ (G : F[X][X]) (t y : K), importedIsModel G t y ∧ DegreeLe2 G (n g) ∧ height2 G = r}
-  obtain ⟨G, t, y, hGAux2, hG2⟩ := hM F K hK (by rw [hg]; exact h2)
-  rw [hg] at hG2
-  have hNonzero : S.Nonempty := ⟨_, G, t, y, hGAux2, hG2, rfl⟩
+  obtain ⟨G, t, y, hEvalData, hNonempty⟩ := hM F K hK (by rw [hg]; exact h2)
+  rw [hg] at hNonempty
+  have hDegMin : S.Nonempty := ⟨_, G, t, y, hEvalData, hNonempty, rfl⟩
   have hbdd : BddBelow S := ⟨0, by rintro _ ⟨G, t, y, -, -, rfl⟩; exact height_nonneg16 G⟩
-  obtain ⟨_, ⟨G₀, t₀, y₀, hm, hd, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt hNonzero (lt_add_one (sInf S))
-  refine ⟨G₀, t₀, y₀, hm, hd, fun G t' y' hG hNotEventuallyZero => ?_⟩
-  have := csInf_le hbdd ⟨G, t', y', hG, hNotEventuallyZero, rfl⟩
+  obtain ⟨_, ⟨G₀, t₀, y₀, hm, hd, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt hDegMin (lt_add_one (sInf S))
+  refine ⟨G₀, t₀, y₀, hm, hd, fun G t' y' hG hEtaXTwoLe => ?_⟩
+  have := csInf_le hbdd ⟨G, t', y', hG, hEtaXTwoLe, rfl⟩
   linarith
 
 theorem height_add_sigma_le_of_coupled_bounds {a η₁ η₂ α β₁ β₂ K₁ K₂ h σ X₁ X₂ : ℝ} (ha : 0 ≤ a) (hη₁ : 4 * η₁ * α = 1) (hEtaOneNonneg : 0 ≤ η₁)
@@ -87,10 +87,10 @@ theorem height_add_sigma_le_of_coupled_bounds {a η₁ η₂ α β₁ β₂ K₁
     h + σ ≤ 1 + 2 * (η₁ * (β₁ + β₂) + (1 + a) * K₂ + K₁) := by
   have e1 : (1 + a) * h ≤ (1 + a) * (η₂ * X₂ + K₂) := mul_le_mul_of_nonneg_left hh (by linarith)
   have e2 : η₁ * X₁ ≤ η₁ * (α * (1 + (h + σ)) + β₁) := mul_le_mul_of_nonneg_left hX₁ hEtaOneNonneg
-  have e3 : η₁ * X₂ ≤ η₁ * (α * (1 + (h + σ)) + β₂) := mul_le_mul_of_nonneg_left hX₂ hEtaOneNonneg
-  have hEstimate12 : (1 + a) * (η₂ * X₂ + K₂) = η₁ * X₂ + (1 + a) * K₂ := by
+  have hScaleEq : η₁ * X₂ ≤ η₁ * (α * (1 + (h + σ)) + β₂) := mul_le_mul_of_nonneg_left hX₂ hEtaOneNonneg
+  have hSumExpand : (1 + a) * (η₂ * X₂ + K₂) = η₁ * X₂ + (1 + a) * K₂ := by
     rw [mul_add, ← mul_assoc, hη₂]
-  have hRelBound : η₁ * (α * (1 + (h + σ)) + β₁) + η₁ * (α * (1 + (h + σ)) + β₂) =
+  have hLConst : η₁ * (α * (1 + (h + σ)) + β₁) + η₁ * (α * (1 + (h + σ)) + β₂) =
       (1 + (h + σ)) / 2 + η₁ * (β₁ + β₂) := by
     linear_combination ((1 + (h + σ)) / 2) * hη₁
   linarith
@@ -104,16 +104,16 @@ theorem encard_bi_union_le_sum {ι α : Type} (s : Finset ι) (A : ι → Set α
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (Set.encard_union_le _ _).trans (add_le_add le_rfl ih)
 
-theorem fst_encard_le_of_finite_subsets {F : Type} {MatchedBasic : Set (F × F)} {B : ℕ}
-    (h : ∀ P ⊆ MatchedBasic, P.Finite → (Prod.fst '' P).encard ≤ B) : (Prod.fst '' MatchedBasic).encard ≤ B := by
+theorem fst_encard_le_of_finite_subsets {F : Type} {pairSet2 : Set (F × F)} {B : ℕ}
+    (h : ∀ P ⊆ pairSet2, P.Finite → (Prod.fst '' P).encard ≤ B) : (Prod.fst '' pairSet2).encard ≤ B := by
   by_contra hlt
-  have hk : ((B + 1 : ℕ) : ℕ∞) ≤ (Prod.fst '' MatchedBasic).encard := by
+  have hk : ((B + 1 : ℕ) : ℕ∞) ≤ (Prod.fst '' pairSet2).encard := by
     push_cast
     exact Order.add_one_le_of_lt (not_le.mp hlt)
   obtain ⟨X, hX, hXCard⟩ := Set.exists_subset_encard_eq hk
   have hXFinite : X.Finite := Set.finite_of_encard_eq_coe hXCard
-  obtain ⟨P, hPIn, hPf, hImageEq⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hXFinite, rfl⟩
-  have := h P hPIn hPf
+  obtain ⟨P, hSub27, hPf, hImageEq⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hXFinite, rfl⟩
+  have := h P hSub27 hPf
   rw [← hImageEq, hXCard] at this
   norm_cast at this
   omega
@@ -131,7 +131,7 @@ theorem fst_encard_bound_over_adjoin (hF : NumberFieldHeightFacts) (hL : ∀ d, 
       (∀ p ∈ Q, p.1 ∈ adjoin ℚ S ∧ p.2 ∈ adjoin ℚ S ∧ G₀.evalEval p.1 p.2 = 0 ∧ σ ≤ ht p.1 + ht p.2) →
       (Prod.fst '' Q).encard ≤ B := by
   obtain ⟨c, hc⟩ := hF.1 k
-  obtain ⟨hLinear3, C₁, hL'⟩ := hL k (n g)
+  obtain ⟨hEtaOne, C₁, hL'⟩ := hL k (n g)
   obtain ⟨C, hC⟩ := hL' k (Set.mem_singleton k)
   set a := |C₁|
   set c' := |c|
@@ -144,9 +144,9 @@ theorem fst_encard_bound_over_adjoin (hF : NumberFieldHeightFacts) (hL : ∀ d, 
   have hη₁ : 4 * η₁ * α = 1 := by
     rw [hEtaOneDef]
     field_simp
-  obtain ⟨heightFactor, N₁, hK₁⟩ := hK k g hg η₁ hEtaOnePos
+  obtain ⟨maxThreshold, N₁, hK₁⟩ := hK k g hg η₁ hEtaOnePos
   obtain ⟨heightOffset2, hC₁⟩ := hK₁ k (Set.mem_singleton k)
-  set a' := |heightFactor|
+  set a' := |maxThreshold|
   have ha' : 0 ≤ a' := abs_nonneg _
   set η₂ : ℝ := η₁ / (1 + a') with hEtaTwoDef
   have hEtaTwoPos : 0 < η₂ := by positivity
@@ -155,53 +155,53 @@ theorem fst_encard_bound_over_adjoin (hF : NumberFieldHeightFacts) (hL : ∀ d, 
     field_simp
   obtain ⟨_, N₂, hK₂⟩ := hK k g hg η₂ hEtaTwoPos
   obtain ⟨heightOffsetPrime, hC₂⟩ := hK₂ k (Set.mem_singleton k)
-  set AlgebraicAnalyticRingCondition := max N₁ N₂
+  set hFinalBound := max N₁ N₂
   set M := 1 + 2 * (η₁ * ((a * |C| + |heightOffset2|) + (a * |C| + |heightOffsetPrime|)) + (1 + a') * (|heightOffsetPrime| + 1) + |heightOffset2|)
   set Λ := a * (1 + M + (c' * (1 + M) + |C|))
   obtain ⟨B, hB⟩ := hF.2.1 k Λ
-  refine ⟨hLinear3 + (AlgebraicAnalyticRingCondition + B), fun F K _ _ _ _ G₀ t y S σ Q hKc hGrowthBound7 hm hd hBelowFind hS hσ hSProp hCoeffBound hQ => ?_⟩
+  refine ⟨hEtaOne + (hFinalBound + B), fun F K _ _ _ _ G₀ t y S σ Q hKc hGrowthBound7 hm hd hBelowFind hS hσ hMonicMap hCoeffMem68 hQ => ?_⟩
   set E := adjoin ℚ S
   set f : E →+* F := algebraMap E F
   have h3 : ∀ x : E, ht (f x) = ht x := hF.2.2 E F f
-  obtain ⟨G₁, hG₁⟩ := exists_preimage_exactWeight E G₀ hCoeffBound
-  have hCongr3 : importedIsModel (G₁.map (mapRingHom f)) t y := by rw [hG₁]; exact hm
-  have hdeg : DegreeLe2 G₁ (n g) := (degree_le_map_iff f G₁ _).1 (by rw [hG₁]; exact hd)
+  obtain ⟨G₁, hG₁⟩ := exists_preimage_exactWeight E G₀ hCoeffMem68
+  have hDegMap : importedIsModel (G₁.map (mapRingHom f)) t y := by rw [hG₁]; exact hm
+  have hLLeScaled : DegreeLe2 G₁ (n g) := (degree_le_map_iff f G₁ _).1 (by rw [hG₁]; exact hd)
   have hh₁ : height2 G₁ = height2 G₀ := by rw [← hG₁, family_height_map_eq f h3]
   set h := height2 G₀
   have h0 : 0 ≤ h := height_nonneg16 G₀
   set L := Real.log |(discr E : ℝ)|
-  have hLBound3 : L ≤ c * (1 + (h + σ)) :=
+  have hSigmaLePair : L ≤ c * (1 + (h + σ)) :=
     hc E (((↑) : E → F) ⁻¹' S) (h + σ) hS.le (adjoin_preimage_coe_eq_top S) (by linarith)
-      fun x hx => by rw [← h3 x]; exact hSProp _ hx
+      fun x hx => by rw [← h3 x]; exact hMonicMap _ hx
   set Q₀ : Set (E × E) := {p | ((p.1 : F), (p.2 : F)) ∈ Q}
   have heval : ∀ p ∈ Q₀, G₁.evalEval p.1 p.2 = 0 := fun p hp =>
     (map_eq_zero_iff f f.injective).1 (by rw [← eval_eval_map, hG₁]; exact (hQ _ hp).2.2.1)
-  have hEvalQ : ∀ p ∈ Q₀, σ ≤ ht p.1 + ht p.2 := fun p hp => by
+  have hImageSubset : ∀ p ∈ Q₀, σ ≤ ht p.1 + ht p.2 := fun p hp => by
     rw [← h3, ← h3]; exact (hQ _ hp).2.2.2
-  have hQLe3 : Prod.fst '' Q ⊆ f '' (Prod.fst '' Q₀) := by
+  have hConjBound : Prod.fst '' Q ⊆ f '' (Prod.fst '' Q₀) := by
     rintro _ ⟨p, hp, rfl⟩
     exact ⟨⟨p.1, (hQ p hp).1⟩, ⟨(⟨p.1, (hQ p hp).1⟩, ⟨p.2, (hQ p hp).2.1⟩), hp, rfl⟩, rfl⟩
-  have hEstimate4 := hC E F K G₁ t y hS hKc (by rw [hGrowthBound7]; exact hg) hCongr3 hdeg
+  have hLambdaBound := hC E F K G₁ t y hS hKc (by rw [hGrowthBound7]; exact hg) hDegMap hLLeScaled
   set Λ₀ := a * (1 + h + (c' * (1 + (h + σ)) + |C|))
   have hmax : ∀ C₀ : ℝ, max 0 (L + C₀) ≤ c' * (1 + (h + σ)) + |C₀| := fun C₀ => by
     have e1 : c * (1 + (h + σ)) ≤ c' * (1 + (h + σ)) :=
       mul_le_mul_of_nonneg_right (le_abs_self c) (by linarith)
     have e2 : 0 ≤ c' * (1 + (h + σ)) := mul_nonneg hc' (by linarith)
     exact max_le (by linarith [abs_nonneg C₀]) (by linarith [le_abs_self C₀])
-  have hPowLe : C₁ * (1 + height2 G₁ + max 0 (L + C)) ≤ Λ₀ := by
+  have hShiftNonneg : C₁ * (1 + height2 G₁ + max 0 (L + C)) ≤ Λ₀ := by
     rw [hh₁]
-    have hXZero : 0 ≤ 1 + h + max 0 (L + C) := by linarith [le_max_left 0 (L + C)]
-    exact mul_le_mul (le_abs_self C₁) (by linarith [hmax C]) hXZero ha
+    have hSmallCardLe : 0 ≤ 1 + h + max 0 (L + C) := by linarith [le_max_left 0 (L + C)]
+    exact mul_le_mul (le_abs_self C₁) (by linarith [hmax C]) hSmallCardLe ha
   set Small := {p ∈ Q₀ | ht p.1 + ht p.2 ≤ Λ₀}
   have hsplit : Prod.fst '' Q₀ ⊆ Prod.fst '' {p : E × E | G₁.evalEval p.1 p.2 = 0 ∧
       C₁ * (1 + height2 G₁ + max 0 (L + C)) < ht p.1 + ht p.2} ∪ Prod.fst '' Small := by
     rintro _ ⟨p, hp, rfl⟩
     by_cases hs : ht p.1 + ht p.2 ≤ Λ₀
     · exact Or.inr ⟨p, ⟨hp, hs⟩, rfl⟩
-    · exact Or.inl ⟨p, ⟨heval p hp, lt_of_le_of_lt hPowLe (not_le.mp hs)⟩, rfl⟩
-  have hUpper : (Prod.fst '' Small).encard ≤ ((AlgebraicAnalyticRingCondition + B : ℕ) : ℕ∞) := by
-    by_cases hN : (AlgebraicAnalyticRingCondition : ℕ∞) < (Prod.fst '' Small).encard
-    · have hLambdaNonneg : 0 ≤ Λ₀ := mul_nonneg ha (by
+    · exact Or.inl ⟨p, ⟨heval p hp, lt_of_le_of_lt hShiftNonneg (not_le.mp hs)⟩, rfl⟩
+  have hLambdaNonneg2 : (Prod.fst '' Small).encard ≤ ((hFinalBound + B : ℕ) : ℕ∞) := by
+    by_cases hN : (hFinalBound : ℕ∞) < (Prod.fst '' Small).encard
+    · have hHeightUpper : 0 ≤ Λ₀ := mul_nonneg ha (by
         have := mul_nonneg hc' (by linarith : (0 : ℝ) ≤ 1 + (h + σ))
         linarith [abs_nonneg C])
       have hN₁ : (N₁ : ℕ∞) < (Prod.fst '' Small).encard :=
@@ -210,24 +210,24 @@ theorem fst_encard_bound_over_adjoin (hF : NumberFieldHeightFacts) (hL : ∀ d, 
         lt_of_le_of_lt (by exact_mod_cast le_max_right N₁ N₂) hN
       have hT : ∀ p ∈ Small, G₁.evalEval p.1 p.2 = 0 ∧ ht p.1 + ht p.2 ≤ Λ₀ + h :=
         fun p hp => ⟨heval p hp.1, by linarith [hp.2]⟩
-      obtain ⟨-, p, hpT, hp⟩ := hC₁ E F K G₁ t y Small (Λ₀ + h) hS hKc hGrowthBound7 hCongr3 hdeg (by rw [hh₁]; linarith) hT hN₁
-      obtain ⟨⟨G', t', y', hm', hd', hh'⟩, -⟩ := hC₂ E F K G₁ t y Small (Λ₀ + h) hS hKc hGrowthBound7 hCongr3 hdeg
+      obtain ⟨-, p, hpT, hp⟩ := hC₁ E F K G₁ t y Small (Λ₀ + h) hS hKc hGrowthBound7 hDegMap hLLeScaled (by rw [hh₁]; linarith) hT hN₁
+      obtain ⟨⟨G', t', y', hm', hd', hh'⟩, -⟩ := hC₂ E F K G₁ t y Small (Λ₀ + h) hS hKc hGrowthBound7 hDegMap hLLeScaled
         (by rw [hh₁]; linarith) hT hN₂
       set X₁ := Λ₀ + h + max 0 (L + heightOffset2)
       set X₂ := Λ₀ + h + max 0 (L + heightOffsetPrime)
       have h1 : h ≤ height2 G' + 1 := by
         have := hBelowFind (G'.map (mapRingHom f)) t' y' hm' ((degree_le_map_iff f G' _).2 hd')
         rwa [family_height_map_eq f h3] at this
-      have hPrimeBound9 : height2 G' ≤ η₂ * X₂ + heightOffsetPrime := hh'
-      have hp' : ht p.1 + ht p.2 ≤ heightFactor * height2 G₁ + η₁ * X₁ + heightOffset2 := hp
+      have hAbsHLe : height2 G' ≤ η₂ * X₂ + heightOffsetPrime := hh'
+      have hp' : ht p.1 + ht p.2 ≤ maxThreshold * height2 G₁ + η₁ * X₁ + heightOffset2 := hp
       have hX : ∀ C₀ : ℝ, Λ₀ + h + max 0 (L + C₀) ≤ α * (1 + (h + σ)) + (a * |C| + |C₀|) := fun C₀ => by
         have e1 : a * (1 + h) ≤ a * (1 + (h + σ)) := mul_le_mul_of_nonneg_left (by linarith) ha
         have e2 := hmax C₀
         simp only [Λ₀, α]
         nlinarith
-      have hOneLeK : heightFactor * h ≤ a' * h := mul_le_mul_of_nonneg_right (le_abs_self _) h0
-      have hCardAux : h + σ ≤ M := height_add_sigma_le_of_coupled_bounds ha' hη₁ hEtaOnePos.le hη₂ (hX heightOffset2) (hX heightOffsetPrime)
-        (by linarith [le_abs_self heightOffsetPrime]) (by rw [hh₁] at hp'; linarith [hEvalQ p hpT.1, le_abs_self heightOffset2])
+      have hSumLeM : maxThreshold * h ≤ a' * h := mul_le_mul_of_nonneg_right (le_abs_self _) h0
+      have hMinAt : h + σ ≤ M := height_add_sigma_le_of_coupled_bounds ha' hη₁ hEtaOnePos.le hη₂ (hX heightOffset2) (hX heightOffsetPrime)
+        (by linarith [le_abs_self heightOffsetPrime]) (by rw [hh₁] at hp'; linarith [hImageSubset p hpT.1, le_abs_self heightOffset2])
       have hΛ : Λ₀ ≤ Λ := by
         have e1 : c' * (1 + (h + σ)) ≤ c' * (1 + M) := mul_le_mul_of_nonneg_left (by linarith) hc'
         exact mul_le_mul_of_nonneg_left (by linarith) ha
@@ -236,14 +236,14 @@ theorem fst_encard_bound_over_adjoin (hF : NumberFieldHeightFacts) (hL : ∀ d, 
         show ht q.1 ≤ Λ
         linarith [hq.2, ht_nonneg q.2]
       refine (Set.encard_le_encard hsub).trans ((hB E hS.le).trans ?_)
-      exact_mod_cast Nat.le_add_left B AlgebraicAnalyticRingCondition
-    · exact (not_lt.mp hN).trans (by exact_mod_cast Nat.le_add_right AlgebraicAnalyticRingCondition B)
-  calc (Prod.fst '' Q).encard ≤ (f '' (Prod.fst '' Q₀)).encard := Set.encard_le_encard hQLe3
+      exact_mod_cast Nat.le_add_left B hFinalBound
+    · exact (not_lt.mp hN).trans (by exact_mod_cast Nat.le_add_right hFinalBound B)
+  calc (Prod.fst '' Q).encard ≤ (f '' (Prod.fst '' Q₀)).encard := Set.encard_le_encard hConjBound
     _ ≤ (Prod.fst '' Q₀).encard := Set.encard_image_le _ _
     _ ≤ _ := (Set.encard_le_encard hsplit).trans (Set.encard_union_le _ _)
-    _ ≤ ((hLinear3 + (AlgebraicAnalyticRingCondition + B) : ℕ) : ℕ∞) := by
+    _ ≤ ((hEtaOne + (hFinalBound + B) : ℕ) : ℕ∞) := by
       push_cast
-      exact add_le_add hEstimate4 (by exact_mod_cast hUpper)
+      exact add_le_add hLambdaBound (by exact_mod_cast hLambdaNonneg2)
 
 theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL : ∀ d, LargeHeightPointFiniteness {d} fun C L => L + C)
     (hK : ∀ d, ErrorBoundedPointCount n {d} fun C L => L + C) {g : ℕ} (hg : 2 ≤ g) (d : ℕ) :
@@ -251,9 +251,9 @@ theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL :
       (P : Set (F × F)), finrank ℚ F = d → IsCurveFunctionField F K → genus2 F K = g → importedIsModel G₀ t y → DegreeLe2 G₀ (n g) →
       (∀ (G : F[X][X]) (t' y' : K), importedIsModel G t' y' → DegreeLe2 G (n g) → height2 G₀ ≤ height2 G + 1) →
       P.Finite → (∀ p ∈ P, G₀.evalEval p.1 p.2 = 0) → (Prod.fst '' P).encard ≤ B := by
-  choose KernelContext hBf using fst_encard_bound_over_adjoin hF hL hK hg
-  refine ⟨∑ k ∈ Finset.range (d + 1), KernelContext k,
-    fun F K _ _ _ _ G₀ t y P hDiff hKc hGrowthBound7 hm hd hBelowFind hP hSolution => ?_⟩
+  choose cardBound5 hBf using fst_encard_bound_over_adjoin hF hL hK hg
+  refine ⟨∑ k ∈ Finset.range (d + 1), cardBound5 k,
+    fun F K _ _ _ _ G₀ t y P hFinrank16 hKc hGrowthBound7 hm hd hBelowFind hP hFstCard => ?_⟩
   set s : F × F → ℝ := fun p => ht p.1 + ht p.2
   have hs0 : ∀ p, 0 ≤ s p := fun p => add_nonneg (ht_nonneg _) (ht_nonneg _)
   set Z : Set F := {x | ∃ i j, (G₀.coeff i).coeff j = x ∧ x ≠ 0}
@@ -262,7 +262,7 @@ theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL :
   have hmono : ∀ p q, s p ≤ s q → Φ p ≤ Φ q := fun p q hpq =>
     adjoin.mono _ _ _ (Set.union_subset_union_right _ fun _ ⟨r, hr, hrs, hx⟩ => ⟨r, hr, hrs.trans hpq, hx⟩)
   have hle : ∀ p, finrank ℚ (Φ p) ≤ d := fun p =>
-    (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hDiff)
+    (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hFinrank16)
   have hcov : Prod.fst '' P ⊆ ⋃ k ∈ Finset.range (d + 1), Prod.fst '' {p ∈ P | finrank ℚ (Φ p) = k} := by
     rintro _ ⟨p, hp, rfl⟩
     exact Set.mem_biUnion (Finset.mem_range.2 (Nat.lt_succ_of_le (hle p))) ⟨p, ⟨hp, rfl⟩, rfl⟩
@@ -273,7 +273,7 @@ theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL :
   rcases R.eq_empty_or_nonempty with hR | hR
   · rw [hR, Set.image_empty, Set.encard_empty]
     exact zero_le
-  obtain ⟨p₀, hp₀, hMinimal7⟩ := Set.exists_min_image R s (hP.subset (Set.sep_subset _ _)) hR
+  obtain ⟨p₀, hp₀, hComputableTerm⟩ := Set.exists_min_image R s (hP.subset (Set.sep_subset _ _)) hR
   have hΦ : ∀ q ∈ R, Φ q = Φ p₀ := fun q hq => by
     rcases le_total (s q) (s p₀) with h' | h'
     · exact IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hq.2.trans hp₀.2.symm)
@@ -283,7 +283,7 @@ theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL :
     · linarith [ht_coeff_coeff_le_height2 G₀ hx, hs0 p₀]
     · linarith [ht_nonneg q.2, height_nonneg16 G₀]
     · linarith [ht_nonneg q.1, height_nonneg16 G₀]
-  have hCoeffBound : ∀ i j, (G₀.coeff i).coeff j ∈ Φ p₀ := fun i j => by
+  have hCoeffMem68 : ∀ i j, (G₀.coeff i).coeff j ∈ Φ p₀ := fun i j => by
     by_cases hx : (G₀.coeff i).coeff j = 0
     · rw [hx]; exact zero_mem _
     · exact subset_adjoin ℚ _ (Or.inl ⟨i, j, rfl, hx⟩)
@@ -291,8 +291,8 @@ theorem finite_fst_encard_bound_fixed_degree (hF : NumberFieldHeightFacts) (hL :
     rw [← hΦ q hq]
     exact ⟨subset_adjoin ℚ _ (Or.inr ⟨q, hq.1, le_rfl, Or.inl rfl⟩),
       subset_adjoin ℚ _ (Or.inr ⟨q, hq.1, le_rfl, Or.inr rfl⟩)⟩
-  exact hBf k F K G₀ t y (T p₀) (s p₀) R hKc hGrowthBound7 hm hd hBelowFind hp₀.2 (hs0 p₀) hT hCoeffBound
-    fun q hq => ⟨(hmem q hq).1, (hmem q hq).2, hSolution q hq.1, hMinimal7 q hq⟩
+  exact hBf k F K G₀ t y (T p₀) (s p₀) R hKc hGrowthBound7 hm hd hBelowFind hp₀.2 (hs0 p₀) hT hCoeffMem68
+    fun q hq => ⟨(hmem q hq).1, (hmem q hq).2, hFstCard q hq.1, hComputableTerm q hq⟩
 
 end FixedDegreePointBoundReduction
 
@@ -301,10 +301,10 @@ theorem fixed_degree_point_bound_reduction : FixedDegreePointBoundReduction := b
   intro hP hF n hM hL hK g hg d
   obtain ⟨B, hB⟩ := finite_fst_encard_bound_fixed_degree hF hL hK hg d
   obtain ⟨c, hc⟩ := hP (n g)
-  refine ⟨c * (B + 1), fun F _ _ hDiff K _ _ hKc hGrowthBound7 => ?_⟩
+  refine ⟨c * (B + 1), fun F _ _ hFinrank16 K _ _ hKc hGrowthBound7 => ?_⟩
   obtain ⟨G₀, t, y, hm, hd, hBelowFind⟩ := exists_near_minimal_height_model hM hKc hGrowthBound7 hg
-  have hSolution : (Prod.fst '' {p : F × F | G₀.evalEval p.1 p.2 = 0}).encard ≤ B :=
-    fst_encard_le_of_finite_subsets fun P hPIn hPf => hB F K G₀ t y P hDiff hKc hGrowthBound7 hm hd hBelowFind hPf fun p hp => hPIn hp
+  have hFstCard : (Prod.fst '' {p : F × F | G₀.evalEval p.1 p.2 = 0}).encard ≤ B :=
+    fst_encard_le_of_finite_subsets fun P hSub27 hPf => hB F K G₀ t y P hFinrank16 hKc hGrowthBound7 hm hd hBelowFind hPf fun p hp => hSub27 hp
   calc (points2 F K).encard ≤ c * ((Prod.fst '' {p : F × F | G₀.evalEval p.1 p.2 = 0}).encard + 1) :=
         (hc F K G₀ t y hKc hm hd).1
     _ ≤ c * ((B : ℕ∞) + 1) := by gcongr

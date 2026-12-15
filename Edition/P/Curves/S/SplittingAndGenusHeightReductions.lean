@@ -1,0 +1,29 @@
+/- Reading edition
+Combines weighted family and splitting results to derive height reductions for positive
+genus and separate consequences for genera zero and one.
+-/
+
+import P.GeometricBounds.H.HeightBaseChangeInvariance
+import P.Curves.A.AssemblyOfCurveHeightProperties
+import P.Curves.G.GenusOneModelsFromPairHeights
+import P.Curves.C.CanonicalHeightFromPairHeight
+import P.Curves.G.GenusZeroModelsFromLineHeights
+import P.Curves.S.SplittingViaLaurentExpansionLifts
+
+namespace ArithmeticCore.SmoothCurveData
+
+theorem second_effective_companion : ArithmeticPrerequisites := all_ingredients.second_effective_companion (slope_one_ingredients.before curve_prerequisites_assembly)
+
+theorem weighted_copy_family_properties : WeightedCopyFamily.BaseIngredients := WeightedCopyFamily.weighted_copy_family_properties curve_geometry_inputs second_effective_companion MilnorWood2.ArithmeticModel.height_base_change
+
+theorem importedSplittingProperties : SplittingProperties2 :=
+  MainAssembly.splitting_of_expansion_base_change weighted_copy_family_properties (base_change_expansion_proof second_effective_companion (closure_base_change_of_finite_orbits second_effective_companion))
+
+theorem positive_genus_divisor_reduction : CanonicalHeightOfPairHeight :=
+  MainAssembly.canonical_height_of_pair_height weighted_copy_family_properties (base_change_expansion_proof second_effective_companion (closure_base_change_of_finite_orbits second_effective_companion))
+
+theorem genus_zero_line_reductions : GenusZeroBoundsOfLineHeight := MainAssembly.genus_zero_bounds_of_line_height weighted_copy_family_properties
+
+theorem genus_one_divisor_reduction : GenusOneModelsOfPairHeight := MainAssembly.genus_one_models_of_pair_height weighted_copy_family_properties importedSplittingProperties
+
+end ArithmeticCore.SmoothCurveData

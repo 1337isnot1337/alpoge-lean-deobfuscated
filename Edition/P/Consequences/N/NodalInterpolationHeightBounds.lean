@@ -25,10 +25,10 @@ private lemma pow_eq_nodal_mul_sum {N : ℕ} {A : Finset (Fin N)} {e : Fin N →
     (he : Set.InjOn e A) {x : L} (hx : ∀ a ∈ A, x ≠ e a) (j : Fin A.card) :
     x ^ (j : ℕ) = (nodal A e).eval x *
       ∑ a, interpolationMatrix A e A.card (j, a) * PairHeightReductions2.restrictedReciprocalDifferences A e x a := by
-  have hdeg : ((X : L[X]) ^ (j : ℕ)).degree < A.card := by
+  have hDegLt : ((X : L[X]) ^ (j : ℕ)).degree < A.card := by
     rw [degree_X_pow]
     exact_mod_cast j.isLt
-  have h := congrArg (eval x) (eq_interpolate he hdeg)
+  have h := congrArg (eval x) (eq_interpolate he hDegLt)
   rw [eval_interpolate_not_at_node _ hx] at h
   simp only [eval_pow, eval_X] at h
   rw [h, ← Finset.sum_subset (Finset.subset_univ A)
@@ -46,13 +46,13 @@ private lemma logHeight_powers_le_interp [NumberField L] {N : ℕ} {A : Finset (
   have hf : (nodal A e).eval x ≠ 0 := by
     rw [eval_nodal]
     exact Finset.prod_ne_zero_iff.mpr fun a ha => sub_ne_zero.mpr (hx a ha)
-  have hWitness : (fun j : Fin A.card => x ^ (j : ℕ)) = (nodal A e).eval x •
+  have hPowVec : (fun j : Fin A.card => x ^ (j : ℕ)) = (nodal A e).eval x •
       fun j : Fin A.card =>
         ∑ a, interpolationMatrix A e A.card (j, a) * PairHeightReductions2.restrictedReciprocalDifferences A e x a := by
     funext j
     rw [Pi.smul_apply, smul_eq_mul]
     exact pow_eq_nodal_mul_sum he hx j
-  rw [hWitness, logHeight_smul_eq_logHeight _ hf]
+  rw [hPowVec, logHeight_smul_eq_logHeight _ hf]
   simpa using logHeight_linearMap_apply_le (interpolationMatrix A e A.card)
     (PairHeightReductions2.restrictedReciprocalDifferences A e x)
 
@@ -150,7 +150,7 @@ theorem inverse_difference_height_bound : PointProductHeightReduction := by
     have hN' : (N : ℝ) ≤ g := by exact_mod_cast hN
     calc (A.card : ℝ) * N * (c * d) ≤ g * g * (c * d) := by gcongr
       _ = g * g * c * d := by ring
-  have hlog : log N ≤ g := (Real.log_le_self (Nat.cast_nonneg N)).trans (by exact_mod_cast hN)
+  have hLogLe : log N ≤ g := (Real.log_le_self (Nat.cast_nonneg N)).trans (by exact_mod_cast hN)
   have hK : (g : ℝ) + g * g * c ≤ G' g := by
     have h₁ : ((g + g * g * (g * g + g + g * g + g * g) : ℕ) : ℝ) ≤ G' g :=
       by exact_mod_cast quartic_bound_le_lift hG g
@@ -158,7 +158,7 @@ theorem inverse_difference_height_bound : PointProductHeightReduction := by
     linarith
   have key := height_le_inverse_diffs_logHeight hinj hx
   rw [totalWeight_eq_finrank] at key
-  have hMainBound : ((A.card : ℝ) - 1) * logHeight₁ x ≤
+  have hHeightBound : ((A.card : ℝ) - 1) * logHeight₁ x ≤
       logHeight (PairHeightReductions2.restrictedReciprocalDifferences A e x) + (g + g * g * c) * d := by
     nlinarith
   simp only [QuadraticModelGenusFormula.normalizedLogHeight, ht]

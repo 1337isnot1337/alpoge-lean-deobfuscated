@@ -45,19 +45,19 @@ theorem exceptional_tuple_density : GridHyperplaneAvoidance := by
   let P : MvPolynomial ι L := ∏ w ∈ c, linearForm6 w
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.mpr fun w hw =>
     linear_form_polynomial_ne_zero2 fun h => h0 (h ▸ hw)
-  have hdeg : ∀ i, P.degreeOf i < (Finset.univ.map (s.trans e)).card := fun i => by
+  have hDegLt : ∀ i, P.degreeOf i < (Finset.univ.map (s.trans e)).card := fun i => by
     rw [Finset.card_map, Finset.card_univ, Fintype.card_fin]
     refine Nat.lt_succ_of_le ((degreeOf_prod_le i c _).trans ?_)
     exact (Finset.sum_le_card_nsmul c _ 1 fun w _ => linear_form_degree_of_le_one w i).trans (by simpa using hc)
   by_contra hNonzero
   push Not at hNonzero
-  refine hP (eq_zero_of_eval_zero_at_prod_finset P (fun _ => Finset.univ.map (s.trans e)) hdeg fun x hx => ?_)
+  refine hP (eq_zero_of_eval_zero_at_prod_finset P (fun _ => Finset.univ.map (s.trans e)) hDegLt fun x hx => ?_)
   choose u hu using fun a => Finset.mem_map.mp (hx a)
-  obtain ⟨w, hw, hZeroTerm⟩ := hNonzero u
+  obtain ⟨w, hw, hwSpec⟩ := hNonzero u
   rw [map_prod]
   refine Finset.prod_eq_zero hw ?_
   rw [eval_linear_form2]
-  rw [← hZeroTerm]
+  rw [← hwSpec]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [mul_comm, ← (hu a).2]
   rfl

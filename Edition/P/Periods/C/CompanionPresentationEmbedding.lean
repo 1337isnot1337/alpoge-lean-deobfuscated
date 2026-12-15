@@ -45,7 +45,7 @@ theorem is_unit_of_det_ne_zero {x : CompanionAlgebra f} (h : x.1.det ≠ 0) : Is
     LinearMap.isUnit_toMatrix_iff, Algebra.lmul_isUnit_iff] at h
 
 theorem exists_injective_algHom (h : ∀ x ∈ powerBasisCombinations f
-    (FrameGramIdentities.boundedRationals3 ((2 * (∑ i, (f i).natAbs + 1)) ^ (s + 1))), x = 0 ∨ x.1.det ≠ 0) :
+    (hDenominator2.boundedRationals3 ((2 * (∑ i, (f i).natAbs + 1)) ^ (s + 1))), x = 0 ∨ x.1.det ≠ 0) :
     ∃ ψ : CompanionAlgebra f →ₐ[ℚ] AlgebraicClosureRat, Function.Injective ψ := by
   obtain ⟨P, monic, deg, zero⟩ := exists_monic_aeval_eq_zero_iff f
   obtain ⟨θ, hθ⟩ := IsAlgClosed.exists_aeval_eq_zero AlgebraicClosureRat P (degree_ne_of_natDegree_ne (n := 0) (by
@@ -71,7 +71,7 @@ theorem exists_injective_algHom (h : ∀ x ∈ powerBasisCombinations f
     exact this.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (Nat.choose_le_two_pow _ _)) (by
       positivity))
   obtain o | o := h _ (mem_image_of_mem _ (Fintype.mem_piFinset.2 fun i : Fin (s + 1) =>
-    FrameGramIdentities.mem_bounded_rationals_of_ratio (x := (minpoly ℤ θ).coeff i) one_ne_zero (by
+    hDenominator2.mem_bounded_rationals_of_ratio (x := (minpoly ℤ θ).coeff i) one_ne_zero (by
       simp) (bound i) (m.coeff_natDegree ▸ bound _)))
   · exact absurd ((sum_smul_root_pow_coeff _ ⟨_, lt⟩).symm.trans (congrArg (fun x : CompanionAlgebra f => x.1 _ 0) o))
       (Int.cast_ne_zero.2 (m.coeff_natDegree.trans_ne one_ne_zero))
@@ -148,11 +148,11 @@ theorem exists_algEquiv_of_mulTable {y : Fin n → AlgebraicClosureRat} (y₀ : 
 
 theorem IsAdmissible16.exists_galoisEmbedding (h : IsAdmissible16 T H B κ) :
     ∃ φ : CompanionAlgebra f →+* AlgebraicClosureRat, IsGaloisEmbedding2 (boundedRoots f B) φ ∧
-    (∀ i, φ (κ i) = β i) ∧ ∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B), φ x = z := by
-  obtain ⟨field, card, ⟨kappa, mul⟩, split⟩ := h
+    (∀ i, φ (κ i) = β i) ∧ ∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B), φ x = z := by
+  obtain ⟨field, card, ⟨hAddHom, mul⟩, split⟩ := h
   obtain ⟨ψ, inj⟩ := exists_injective_algHom field
   obtain ⟨γ, hγ⟩ := exists_algEquiv_of_mulTable table (y := fun i => ψ (κ i))
-    (kappa.imp fun i => (map_ne_zero_iff ψ inj).2) fun i j => by
+    (hAddHom.imp fun i => (map_ne_zero_iff ψ inj).2) fun i j => by
       simp only [← map_mul, mul, map_sum, map_zsmul]
   refine ⟨_, isGaloisEmbedding_of_card_roots card (ψ := (γ : AlgebraicClosureRat →ₐ[ℚ] AlgebraicClosureRat).comp ψ) (γ.injective.comp inj), hγ,
     fun z ⟨P, P₀, deg, small, hz⟩ => ?_⟩

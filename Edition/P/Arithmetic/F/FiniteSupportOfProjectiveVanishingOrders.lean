@@ -33,6 +33,6 @@ theorem finite_vanishing_order_support : FiniteVanishingOrderSupport := by
   intro F _ _ x hx
   exact ((HeightOneSpectrum.Support.finite (𝓞 F) x).union
     (HeightOneSpectrum.Support.finite (𝓞 F) x⁻¹)).subset
-    fun _ hWitness => mem_support_union_inv_of_order_ne_zero hx hWitness
+    fun _ hMem => mem_support_union_inv_of_order_ne_zero hx hMem
 
 end ArithmeticCore.ProjectiveVanishingOrders

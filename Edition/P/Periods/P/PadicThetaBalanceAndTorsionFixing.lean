@@ -27,7 +27,7 @@ def HasThetaPresentation {K : AlgebraicIntermediateField2} (A : AbelianVariety5 
 
 structure ThetaCertificate2.CertificateRationality {g k m : ℕ} (c : ThetaCertificate2 g k m) (K : AlgebraicIntermediateField2) (δ : AlgebraicClosureRat) :
     Prop where
-  dist_reduction_is_little_o : ∀ l, integerRepresentatives l = 0 → ∀ a b : BoundedCoordinatePair (Fin g) (16 * k),
+  vanishing5 : ∀ l, integerRepresentatives l = 0 → ∀ a b : BoundedCoordinatePair (Fin g) (16 * k),
     (∃ t, integerRepresentatives a = (16 * k / 9) • t) →
     (∃ t, integerRepresentatives b = (16 * k / 9) • t) →
       IsNormDominatedAwayFrom δ (c.table l a) (c.table l '' {b' | ∃ t,
@@ -74,7 +74,7 @@ include hfNe even hSixProd m0
 
 private theorem global_bound_of_level_nine_max (hPeriodic18 : ∀ a, ∀ l ∈ integerLattice2 n,
     f (a + l) = f a) (nine : ∀ b ∈ divisionLattice2 n 9, f b ≤ m)
-    (t₁ : t ∈ divisionLattice2 n 9) (secondVolume : f (3 • t) = m) (a' : RationalCoordinatePair n) : f a' ≤ m := by
+    (t₁ : t ∈ divisionLattice2 n 9) (hMax13 : f (3 • t) = m) (a' : RationalCoordinatePair n) : f a' ≤ m := by
   have up : ∀ {x}, x ∈ divisionLattice2 n 3 → x ∈ divisionLattice2 n 9 :=
     fun h => division_lattice_mono_of_dvd (by decide) h
   classical
@@ -88,8 +88,8 @@ private theorem global_bound_of_level_nine_max (hPeriodic18 : ∀ a, ∀ l ∈ i
   have e₁ : f (a - (a + t) + β) ≤ m := nine _ (by simpa using add_mem (neg_mem t₁) (up b₁))
   have e₂ := a₂ _ (add_mem (sub_mem (neg_mem a₁) (add_mem a₁ (w t₁))) (w (up b₁)))
   have e₃ := a₂ _ (add_mem (sub_mem (w (nsmul_mem t₁ 3)) (add_mem a₁ (w t₁))) (w (up b₁)))
-  have p : 0 < f a := m0.trans_le (secondVolume ▸ a₂ _ (w (nsmul_mem t₁ 3)))
-  rw [even, secondVolume] at b₂
+  have p : 0 < f a := m0.trans_le (hMax13 ▸ a₂ _ (w (nsmul_mem t₁ 3)))
+  rw [even, hMax13] at b₂
   have : f a * f a * f a * f a * f a * m ≤ m * f a * m * m * m * f a :=
     b₂.trans (six_factor_product_le hfNe ⟨e₁, e₂, e₁, e₁, e₁, e₃⟩)
   refine le_of_pow_le_pow_left₀ three_ne_zero m0.le (le_of_mul_le_mul_right (a := f a ^ 2 * m) ?_
@@ -97,11 +97,11 @@ private theorem global_bound_of_level_nine_max (hPeriodic18 : ∀ a, ∀ l ∈ i
   linarith
 
 omit [Fintype n] in
-private theorem exists_sq_le_mul_max (le : ∀ a, f a ≤ m) (secondVolume : f (3 • t) = m) (a b : RationalCoordinatePair n)
+private theorem exists_sq_le_mul_max (le : ∀ a, f a ≤ m) (hMax13 : f (3 • t) = m) (a b : RationalCoordinatePair n)
     (o : f b = m) :
     ∃ β ∈ divisionLattice2 n 3, f a ^ 2 ≤ f (a - (b + t) + β) * m := by
   obtain ⟨β, b₁, b₂⟩ := hSixProd a (-a) b b b (3 • t) (b + t) (by module)
-  rw [even, o, secondVolume] at b₂
+  rw [even, o, hMax13] at b₂
   have : f a * f a * m * m * m * m ≤ f (a - (b + t) + β) * m * m * m * m * m :=
     b₂.trans (six_factor_product_le hfNe ⟨le_rfl, le _, le _, le _, le _, le _⟩)
   refine ⟨β, b₁, le_of_mul_le_mul_right (a := m ^ 4) ?_ (by positivity)⟩
@@ -135,12 +135,12 @@ private theorem balance_of_level_nine_maxima {j : ℕ} (hPeriodic18 : ∀ a, ∀
     (top : ∀ b ∈ divisionLattice2 n 9, ∃ c, c - b ∈ divisionLattice2 n 3 ∧
       f c = m) (a : RationalCoordinatePair n) :
     f a ≤ m ∧ ∃ b ∈ divisionLattice2 n 3, f (a + b) = m := by
-  obtain ⟨u, u₁, secondVolume⟩ := top 0 (zero_mem _)
+  obtain ⟨u, u₁, hMax13⟩ := top 0 (zero_mem _)
   obtain ⟨t, t₁, rfl⟩ : ∃ t ∈ divisionLattice2 n 9, 3 • t = u :=
     ⟨_, (inv_smul_mem_division_lattice three_ne_zero
       (sub_zero u ▸ u₁ : u ∈ divisionLattice2 n 3) :), by module⟩
-  have le := global_bound_of_level_nine_max hfNe even hSixProd m0 hPeriodic18 nine t₁ secondVolume
-  have step := exists_sq_le_mul_max hfNe even hSixProd m0 le secondVolume
+  have le := global_bound_of_level_nine_max hfNe even hSixProd m0 hPeriodic18 nine t₁ hMax13
+  have step := exists_sq_le_mul_max hfNe even hSixProd m0 le hMax13
   choose B B₁ B₂ using fun a => periodic_max_on_division_lattice (n := n) (by
     decide : 9 ≠ 0) (g := fun b => f (a + b))
     fun b l hl => by rw [← add_assoc, hPeriodic18 _ l hl]
@@ -151,7 +151,7 @@ private theorem balance_of_level_nine_maxima {j : ℕ} (hPeriodic18 : ∀ a, ∀
     induction i with
     | zero =>
       exact fun a h =>
-        secondVolume ▸ hMaxLe6 a _ (sub_mem (nsmul_mem t₁ 3) (division_lattice_mono_of_dvd (one_dvd _) h))
+        hMax13 ▸ hMaxLe6 a _ (sub_mem (nsmul_mem t₁ 3) (division_lattice_mono_of_dvd (one_dvd _) h))
     | succ i ih =>
       refine fun a h => le_of_pow_le_pow_left₀ (n := 5) (by decide) (hfNe _) (le_trans ?_ (triple a))
       rw [pow_succ']
@@ -309,7 +309,7 @@ theorem IsPadicMaximizer.sub_mem_lattice_of_close (h : IsPadicMaximizer ι X.θ 
     ⟨fun c b => w (rationalSymplecticPairing (boundedToRationalPair b) (9 • c)) * ϑ (9 • c + boundedToRationalPair b),
       fun c b => (map_mul ρ _ _).symm, fun c b => by
       rw [rationalThetaCoordinates, hθ (9 • c + boundedToRationalPair b), mul_left_comm, MulMemClass.coe_mul]⟩
-  have controlled_approx_of_same_point (b) : ‖ι (x a b - κ * x a' b)‖ < 1 := by
+  have hNormDiffLt (b) : ‖ι (x a b - κ * x a' b)‖ < 1 := by
     have := k b
     rwa [v', v', mul_left_comm, ← mul_sub, map_mul, norm_mul, mul_lt_iff_lt_one_right pos] at this
   have law : HasAdditionLaw 3 (rationalThetaCoordinates 9 (fun s => ρ (w s)) fun c => ρ (ϑ c)) :=
@@ -317,13 +317,13 @@ theorem IsPadicMaximizer.sub_mem_lattice_of_close (h : IsPadicMaximizer ι X.θ 
   have κ₁ : κ ∈ R := by
     obtain ⟨b, hb⟩ := Function.ne_iff.1 (law.ne a')
     rw [v] at hb
-    have := (hR _).1 (R.sub_mem (x a b).2 ((hR _).2 (controlled_approx_of_same_point b).le))
+    have := (hR _).1 (R.sub_mem (x a b).2 ((hR _).2 (hNormDiffLt b).le))
     rw [sub_sub_cancel, map_mul, norm_mul] at this
     exact (hR _).2 ((le_mul_of_one_le_right (norm_nonneg _) (not_lt.1 (mt (hρ _).2 hb))).trans this)
   obtain ⟨d, hd⟩ := translate_proportional law (a := a) (a' :=
     a') (c := ρ ⟨κ, κ₁⟩) (funext fun b => by
     rw [Pi.smul_apply, v, v, smul_eq_mul, ← map_mul, ← sub_eq_zero, ← map_sub]
-    exact (hρ _).2 (controlled_approx_of_same_point b)) (-a')
+    exact (hρ _).2 (hNormDiffLt b)) (-a')
   rw [add_neg_cancel, ← sub_eq_add_neg] at hd
   exact torsion_theta_separates_zero hThetaRel2 Nat.prime_three three supp prim
     (mt (CharP.cast_eq_zero_iff F p N).1 n) o hd
@@ -334,12 +334,12 @@ private theorem exists_scalar_of_fixes_level_162 {τ : absoluteFixingGroup L} (f
   have h := X.thetaData2.hThetaRel2 2 le_rfl
   have nine : (9 : ℕ) ≠ 0 := by decide
   obtain ⟨m, m₀, hm⟩ := oddChar.exists_nsmul_mem_lattice2 a
-  obtain ⟨U, u₁, secondVolume, u₃⟩ := exists_theta_lift_fixing_divisors X.thetaData2 τ (N := 2 * 9 ^ 2 * m) (by
+  obtain ⟨U, u₁, hMax13, u₃⟩ := exists_theta_lift_fixing_divisors X.thetaData2 τ (N := 2 * 9 ^ 2 * m) (by
     positivity)
   have ha : (2 * 9 ^ 2 * m) • a ∈ integerLattice2 _ :=
     smul_mem_lattice_of_dvd (dvd_mul_left _ _) hm
   have w := theta_coords_add_lattice h nine a' (QuotientAddGroup.eq_iff_sub_mem.1
-    ((secondVolume a ha).symm.trans u))
+    ((hMax13 a ha).symm.trans u))
   rw [add_sub_cancel] at w
   refine ⟨_, fun b => Eq.trans ?_ (congrFun w b)⟩
   have hb := nsmul_bounded_pair_mem_lattice nine b

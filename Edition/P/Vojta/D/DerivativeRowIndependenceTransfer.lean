@@ -56,9 +56,9 @@ private theorem locally_realizable_of_weighted_level_le {F : Type} [Field F] {�
   obtain ⟨h1, -, h3, h4⟩ := h
   refine ⟨h1, hL, h3, fun H hH hS => h4 H hH ?_⟩
   obtain ⟨hd, hn⟩ := hS
-  have hAtomCount2 : size (L' + endpointCutWeight a k') ≤ size (L + endpointCutWeight a k) :=
+  have hSizeMono : size (L' + endpointCutWeight a k') ≤ size (L + endpointCutWeight a k) :=
     Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hle)
-  exact ⟨hd.trans hAtomCount2, hn.trans (Nat.pow_le_pow_right (by omega) hAtomCount2)⟩
+  exact ⟨hd.trans hSizeMono, hn.trans (Nat.pow_le_pow_right (by omega) hSizeMono)⟩
 
 private theorem cut_weight_two_add_two_le_four (a : ℕ) : endpointCutWeight a 2 + endpointCutWeight a 2 ≤ endpointCutWeight a 4 := by
   unfold endpointCutWeight
@@ -171,11 +171,11 @@ theorem linear_independent_rows_of_mem_span (hGermBasic : GermBasicProperties) (
     {f : ι → 𝒢.K} (hR : 𝒢.Admissible4 a X L 4) (hμ : card μ ≤ a) (hd : 𝒢.GridBoundary X L d) (he : 𝒢.GridBoundary X L e)
     (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hSpanEq27 : ∀ i, d i ∈ Submodule.span 𝒢.K (Set.range e))
     (hind : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound e f).row) : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound d f).row := by
-  obtain ⟨hSqBound, hLocalTwo⟩ := locallyRealizable_split_of_four hR
-  obtain ⟨N, hMatrixAux6, hN⟩ := exists_weighted_simplex_coeffs_of_mem_span hChainRule2 hSqBound he hd.2 hSpanEq27
+  obtain ⟨hRData, hLocalTwo⟩ := locallyRealizable_split_of_four hR
+  obtain ⟨N, hNSpec, hN⟩ := exists_weighted_simplex_coeffs_of_mem_span hChainRule2 hRData he hd.2 hSpanEq27
   have hEntriesMem5 : ∀ m l, e m (f l) ∈ 𝒢.z.A := fun m l =>
-    ((hGermBasic F 𝒢 a X L).2.2.2.2.2.1 (f l) (e m) hSqBound (hf l) (he.2 m)).1
-  have hLinIndep5 : LinearIndependent 𝒢.K N.row := by
+    ((hGermBasic F 𝒢 a X L).2.2.2.2.2.1 (f l) (e m) hRData (hf l) (he.2 m)).1
+  have hRowIndep2 : LinearIndependent 𝒢.K N.row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
     have hm : ∀ m, ∑ y, g y * N y m = 0 := fun m => by
@@ -188,9 +188,9 @@ theorem linear_independent_rows_of_mem_span (hGermBasic : GermBasicProperties) (
           simp_rw [Finset.sum_smul]
       _ = 0 := by simp [hm]
   have hrank : (N.map 𝒢.z.val).rank = card κ := by
-    rw [(hChainRule2 F 𝒢 a X (L + endpointCutWeight a 2) hLocalTwo).1 κ μ N hμ hMatrixAux6]
-    exact hLinIndep5.rank_matrix
-  rw [derivation_matrix_eq_val_mul_of_expansion 𝒢 d e N f hN (fun y m => (hMatrixAux6 y m).1) hEntriesMem5]
+    rw [(hChainRule2 F 𝒢 a X (L + endpointCutWeight a 2) hLocalTwo).1 κ μ N hμ hNSpec]
+    exact hRowIndep2.rank_matrix
+  rw [derivation_matrix_eq_val_mul_of_expansion 𝒢 d e N f hN (fun y m => (hNSpec y m).1) hEntriesMem5]
   exact rows_independent_mul (rows_independent_of_rank hrank) hind
 
 theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 : PerturbationStabilityStatement) {𝒢 𝒢' : Germ ℚ}
@@ -206,12 +206,12 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
     (hcR : ∀ i, 𝒢'.weightedSimplex X L (c i)) (hind : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (Sum.elim v u) f).row) :
     LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound (Sum.elim v' u') F').row := by
   obtain ⟨hLocalTwo, hSize17⟩ := locallyRealizable_split_of_four hR'
-  have hSizeSpec3 := hGermBasic ℚ 𝒢 a X₀ L₀
-  have hSize18 := hGermBasic ℚ 𝒢' a X L
+  have hSizeAuxBase := hGermBasic ℚ 𝒢 a X₀ L₀
+  have hSizeAuxNew := hGermBasic ℚ 𝒢' a X L
   let M : Matrix (Fin n) τ 𝒢'.K := Matrix.of fun i t => v' (.inr i) (c t)
-  have hEntries : ∀ i t, 𝒢'.weightedSimplex X (L + endpointCutWeight a 2) (M i t) := fun i t =>
-    hSize18.2.2.2.2.2.1 (c t) _ hLocalTwo (hcR t) (hB'.1.2 (.inl (.inr i)))
-  have hRowIndep : LinearIndependent 𝒢'.K M.row := by
+  have hEntryMem : ∀ i t, 𝒢'.weightedSimplex X (L + endpointCutWeight a 2) (M i t) := fun i t =>
+    hSizeAuxNew.2.2.2.2.2.1 (c t) _ hLocalTwo (hcR t) (hB'.1.2 (.inl (.inr i)))
+  have hMRowIndep : LinearIndependent 𝒢'.K M.row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
     obtain ⟨d, hd⟩ : ∃ d : Derivation ℚ 𝒢'.K 𝒢'.K, d = ∑ i, g i • v' (.inr i) := ⟨_, rfl⟩
@@ -223,7 +223,7 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
     have hdj : ∀ y, d (ε.j y) = 0 := fun y => by
       rw [hd, sum_smul_derivation_apply4]
       simp [(hlift y).2.1]
-    have hCardLe : ∀ k, d (𝒢'.T k) = 0 := fun k => by
+    have hDTZero : ∀ k, d (𝒢'.T k) = 0 := fun k => by
       by_cases hk : k ∈ Set.range ε.e
       · obtain ⟨i, rfl⟩ := hk
         rw [ε.coord]
@@ -231,17 +231,17 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
       · obtain ⟨t, ht⟩ := hT k hk
         rw [← ht]
         exact hdc t
-    have hdNonneg : d = 0 := by
-      rw [hSize18.2.2.1 d]
-      simp [hCardLe]
+    have hDZero : d = 0 := by
+      rw [hSizeAuxNew.2.2.1 d]
+      simp [hDTZero]
     have hWitness := hB'.1.1.comp (Sum.inl ∘ Sum.inr) (Sum.inl_injective.comp Sum.inr_injective)
-    exact Fintype.linearIndependent_iff.1 hWitness g (by rw [← hdNonneg, hd]; rfl)
-  have hRankM2 : (M.map 𝒢'.z.val).rank = card (Fin n) := by
-    rw [(hChainRule2 ℚ 𝒢' a X (L + endpointCutWeight a 2) hSize17).1 (Fin n) τ M hτ hEntries]
-    exact hRowIndep.rank_matrix
-  have hValCompat2 := rows_independent_of_rank hRankM2
+    exact Fintype.linearIndependent_iff.1 hWitness g (by rw [← hDZero, hd]; rfl)
+  have hRankEq : (M.map 𝒢'.z.val).rank = card (Fin n) := by
+    rw [(hChainRule2 ℚ 𝒢' a X (L + endpointCutWeight a 2) hSize17).1 (Fin n) τ M hτ hEntryMem]
+    exact hMRowIndep.rank_matrix
+  have hBasis := rows_independent_of_rank hRankEq
   have hmem : ∀ r l, Sum.elim v u r (f l) ∈ 𝒢.z.A := fun r l =>
-    (hSizeSpec3.2.2.2.2.2.1 (f l) (Sum.elim v u r) hR (hf l) (hB.1.2 r)).1
+    (hSizeAuxBase.2.2.2.2.2.1 (f l) (Sum.elim v u r) hR (hf l) (hB.1.2 r)).1
   have hvo : ∀ i l, 𝒢'.z.val (v' (.inl i) (F' (j l))) = 𝒢.z.val (v i (f l)) := fun i l => by
     rw [hF, (hlift _).1 i]
     exact (embedding_mem_and_val ε (hmem (.inl i) l)).2
@@ -259,24 +259,24 @@ theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 
     have := congrFun hα l'
     simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, smul_eq_mul,
       Pi.zero_apply, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using this
-  have fiberSumTensor := Fintype.linearIndependent_iff.1 hind
+  have hCombZero := Fintype.linearIndependent_iff.1 hind
     (Sum.elim (fun i => α (.inl (.inl i))) fun b => α (.inr b)) (by
       ext l
       have := hcol (j l)
       simp only [hvo, huo, hno, mul_zero, Finset.sum_const_zero, add_zero] at this
       simpa only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, smul_eq_mul,
         Pi.zero_apply, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using this)
-  have h1 : ∀ i, α (.inl (.inl i)) = 0 := fun i => fiberSumTensor (.inl i)
-  have h3 : ∀ b, α (.inr b) = 0 := fun b => fiberSumTensor (.inr b)
-  have hnew := Fintype.linearIndependent_iff.1 hValCompat2 (fun i => α (.inl (.inr i))) (by
+  have h1 : ∀ i, α (.inl (.inl i)) = 0 := fun i => hCombZero (.inl i)
+  have h3 : ∀ b, α (.inr b) = 0 := fun b => hCombZero (.inr b)
+  have hnew := Fintype.linearIndependent_iff.1 hBasis (fun i => α (.inl (.inr i))) (by
     ext t
     simp only [Finset.sum_apply, Pi.smul_apply, Matrix.row, Matrix.map_apply, M, Matrix.of_apply, smul_eq_mul,
       Pi.zero_apply]
-    have hAgreement : ∃ l', ∀ i, v' (.inr i) (F' l') = v' (.inr i) (c t) := by
+    have hExistsIndex : ∃ l', ∀ i, v' (.inr i) (F' l') = v' (.inr i) (c t) := by
       rcases hc t with ⟨l', hl'⟩ | ⟨l', hl'⟩
       · exact ⟨l', fun i => by rw [hl']⟩
       · exact ⟨l', fun i => by rw [hl', map_add, Derivation.map_one_eq_zero, add_zero]⟩
-    obtain ⟨l', hl'⟩ := hAgreement
+    obtain ⟨l', hl'⟩ := hExistsIndex
     have := hcol l'
     simp only [h1, h3, zero_mul, Finset.sum_const_zero, zero_add, add_zero, hl'] at this
     exact this)
@@ -297,11 +297,11 @@ theorem sloped_bound_of_combination {𝒢 : Germ ℚ} {ι ι' κ κ' ν μ : Typ
   intro w c' hc'
   have hψ : (fun y => ϑ * 𝒢.z.val (logDerivPairing t g (b y))) = N.map 𝒢.z.val *ᵥ (P *ᵥ θ) := by
     ext y
-    have height_condition_of_normalization : logDerivPairing t g (b y) = ∑ m, N y m * logDerivPairing t g (e m) := by
+    have hExpand : logDerivPairing t g (b y) = ∑ m, N y m * logDerivPairing t g (e m) := by
       simp only [logDerivPairing, hb y, sum_smul_derivation_apply4, Finset.sum_div, Finset.mul_sum]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun i _ => by ring
-    rw [height_condition_of_normalization, val_sum_of_mem _ _ _ fun m _ => 𝒢.z.A.mul_mem (hN y m) (hω m).1, Finset.mul_sum]
+    rw [hExpand, val_sum_of_mem _ _ _ fun m _ => 𝒢.z.A.mul_mem (hN y m) (hω m).1, Finset.mul_sum]
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply]
     refine Finset.sum_congr rfl fun m _ => ?_
     have h := (hω m).2

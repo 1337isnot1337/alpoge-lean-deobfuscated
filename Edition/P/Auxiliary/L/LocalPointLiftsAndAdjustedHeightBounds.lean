@@ -130,25 +130,25 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
     -S.D y + τ.auxiliary_structure_of_components y + S.normalizedPairLimit a y z₀ + S.normalizedPairLimit b y z₁ + S.normalizedPairLimit c y zLast + S.logRatioPairing a c y z₀ ≤
       (Place2.fin c).depth R * (norm2 y * (S.tripleNormLimit z₀ z₁ zLast + norm2 y) + 9 * A₁ ^ 2) +
       ((S.D z₀ - τ.auxiliary_structure_of_components z₀) + (S.D z₁ - τ.auxiliary_structure_of_components z₁) + (S.D zLast - τ.auxiliary_structure_of_components zLast)) + 2 * (3 * A₀ + A₁) * τ.bound := by
-  intro τ A₀ A₁ z₀ z₁ zLast y wittAdditionPullback b₀ b₁ bi hYBound23
+  intro τ A₀ A₁ z₀ z₁ zLast y wittAdditionPullback b₀ b₁ bi hbBound
   have hac : ∀ i, 0 < a i ∧ a i ≤ c i := fun i => ⟨(h i).1, (h i).2.2.1 ▸ Nat.le_add_right _ _⟩
   have hbc : ∀ i, b i ≤ c i := fun i => (h i).2.2.1 ▸ Nat.le_add_left _ _
   obtain ⟨ν, supp, lim, bound⟩ := S.exists_adjusted_degree_approximation τ
   obtain ⟨x₀, r₀, e₀, i₀⟩ := S.exists_integerStep_rep_ht_eq_D b₀
   obtain ⟨x₁, r₁, e₁, i₁⟩ := S.exists_integerStep_rep_ht_eq_D b₁
-  obtain ⟨residue_partition_sum_mem, relIndex_ne_zero3, chartData4, ii⟩ := S.exists_integerStep_rep_ht_eq_D bi
-  obtain ⟨w, rw, hEvalSingle, hPairIndep⟩ := S.exists_integerStep_rep_ht_eq_D hYBound23
+  obtain ⟨hStep, hRep, hHtEq, ii⟩ := S.exists_integerStep_rep_ht_eq_D bi
+  obtain ⟨w, rw, ramificationIndex, hPairIndep⟩ := S.exists_integerStep_rep_ht_eq_D hbBound
   set ρ₀ : ℕ → ℕ := fun i => max 1 ⌈(A₀ : ℝ) * S.lam i⌉₊
   set ρ₁ : ℕ → ℕ := fun i => max 1 ⌈(A₁ : ℝ) * S.lam i⌉₊
   have l₀ : Tendsto (fun i => (ρ₀ i : ℝ) / S.lam i) (R.U : Filter ℕ) (𝓝 A₀) := S.tendsto_normalized_rounded_radius A₀
   have l₁ : Tendsto (fun i => (ρ₁ i : ℝ) / S.lam i) (R.U : Filter ℕ) (𝓝 A₁) := S.tendsto_normalized_rounded_radius A₁
-  have int : ∀ i v, LocalModels.IsIntegerStep (![x₀ i, x₁ i, residue_partition_sum_mem i, w i] v) (![ρ₀ i, ρ₀ i, ρ₀ i, ρ₁ i] v) := fun i v => by
+  have int : ∀ i v, LocalModels.IsIntegerStep (![x₀ i, x₁ i, hStep i, w i] v) (![ρ₀ i, ρ₀ i, ρ₀ i, ρ₁ i] v) := fun i v => by
     fin_cases v
     exacts [(i₀ i).mono (le_max_right _ _), (i₁ i).mono (le_max_right _ _), (ii i).mono (le_max_right _ _),
       (hPairIndep i).mono (le_max_right _ _)]
-  have fin : ∀ i v, S.A.isFiniteBasic (![x₀ i, x₁ i, residue_partition_sum_mem i, w i] v) := fun i v => by
+  have fin : ∀ i v, S.A.isFiniteBasic (![x₀ i, x₁ i, hStep i, w i] v) := fun i v => by
     fin_cases v
-    exacts [r₀.1.fin i, r₁.1.fin i, relIndex_ne_zero3.1.fin i, rw.1.fin i]
+    exacts [r₀.1.fin i, r₁.1.fin i, hRep.1.fin i, rw.1.fin i]
   choose h' hRelFinite boundedBy_dual hNormSq4 hOffBound using fun i =>
     exists_four_point_auxiliary S.hA.fourPointAbc (h i) (le_max_left _ _) (le_max_left _ _) (fin i) (int i) (ν i)
   have off : ∀ᶠ i in (R.U : Filter ℕ), ∀ ℓ ∈ (ν i).supp, ¬ (ℓ : ℕ) ∣ a i * b i * c i * (a i + c i) := by
@@ -160,11 +160,11 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
       S.eventually_le_mul_lambda_of_tendsto l₀ (c' := A₀ + A₁ + 1) (by linarith [A₁.coe_nonneg])] with i h₁ h₀
     exact ⟨int i 3, int i 0, h₁, h₀⟩)
   have left := ((((lim y w rw).neg.add (S.tendsto_finitePair_limit (constantLift_bounded_of_le hc fun i => (hac i).2) rw r₀)).add
-    (S.tendsto_finitePair_limit (constantLift_bounded_of_le hc hbc) rw r₁)).add (S.tendsto_finitePair_limit hc rw relIndex_ne_zero3)).add real
-  have right := (hc.tendsto_log_div.1.mul ((rw.tendsto_scaled_norm.2.1.mul ((S.tendsto_tripleNormLimit r₀ r₁ relIndex_ne_zero3).add rw.tendsto_scaled_norm.1)).add
-    ((l₁.pow 2).const_mul 9))).add (((lim z₀ x₀ r₀).add (lim z₁ x₁ r₁)).add (lim zLast residue_partition_sum_mem relIndex_ne_zero3))
-  rw [e₀, e₁, chartData4] at right
-  rw [hEvalSingle] at left
+    (S.tendsto_finitePair_limit (constantLift_bounded_of_le hc hbc) rw r₁)).add (S.tendsto_finitePair_limit hc rw hRep)).add real
+  have right := (hc.tendsto_log_div.1.mul ((rw.tendsto_scaled_norm.2.1.mul ((S.tendsto_tripleNormLimit r₀ r₁ hRep).add rw.tendsto_scaled_norm.1)).add
+    ((l₁.pow 2).const_mul 9))).add (((lim z₀ x₀ r₀).add (lim z₁ x₁ r₁)).add (lim zLast hStep hRep))
+  rw [e₀, e₁, hHtEq] at right
+  rw [ramificationIndex] at left
   have total : Tendsto (fun i => ((3 * ρ₀ i + ρ₁ i : ℕ) : ℝ) / S.lam i) (R.U : Filter ℕ) (𝓝 (3 * A₀ + A₁)) :=
     ((l₀.const_mul 3).add l₁).congr fun i => by push_cast; ring
   have le := fun ε (hε : 0 < ε) => le_of_tendsto (b := τ.bound * (3 * A₀ + A₁ + ε) + ε + ε) (left.sub right) (by

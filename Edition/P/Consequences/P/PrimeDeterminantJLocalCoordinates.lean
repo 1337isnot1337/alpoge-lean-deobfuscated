@@ -124,21 +124,21 @@ private lemma deriv_E4_ne_zero_of_eq_zero {z : ℂ} (hz : 0 < z.im)
     smul_eq_mul, h] at hD
   change (2 * Real.pi * I)⁻¹ * deriv (⇑ModularForm.E₄ ∘ UpperHalfPlane.ofComplex) z = _ at hD
   rw [hd] at hD
-  have h6 : ModularForm.E₆ (⟨z, hz⟩ : UpperHalfPlane) = 0 := by linear_combination 3 * hD
+  have hESixZero2 : ModularForm.E₆ (⟨z, hz⟩ : UpperHalfPlane) = 0 := by linear_combination 3 * hD
   apply weightTwelveCombination_ne_zero z
-  rw [unnormalizedDiscriminant2, hz', h6, h]
+  rw [unnormalizedDiscriminant2, hz', hESixZero2, h]
   ring
 
 private lemma exists_equivariant_modular_root {k e : ℕ} (f : ModularForm 𝒮ℒ k) (he : e ≠ 0)
-    (hke : k * e = 12) {τ₀ : ℂ} {d₀ : ℤ} (hTauHalf : 0 < τ₀.im)
-    (hR : integerMobiusTransform 0 (-1) 1 d₀ τ₀ = τ₀) (hfNeZero2 : f (UpperHalfPlane.ofComplex τ₀) = 0)
+    (hWeightProd : k * e = 12) {τ₀ : ℂ} {d₀ : ℤ} (hTauImPos2 : 0 < τ₀.im)
+    (hR : integerMobiusTransform 0 (-1) 1 d₀ τ₀ = τ₀) (hZero63 : f (UpperHalfPlane.ofComplex τ₀) = 0)
     (hf1 : deriv (fun w ↦ f (UpperHalfPlane.ofComplex w)) τ₀ ≠ 0) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g τ₀ ∧ g τ₀ = 0 ∧ deriv g τ₀ ≠ 0 ∧
       (∀ᶠ τ in 𝓝 τ₀, g (integerMobiusTransform 0 (-1) 1 d₀ τ) = (τ₀ + d₀) ^ k * g τ) ∧
       ∀ τ, g τ ^ e = 1728 * f (UpperHalfPlane.ofComplex τ) ^ e / unnormalizedDiscriminant2 τ := by
   have hF : AnalyticAt ℂ (fun w ↦ f (UpperHalfPlane.ofComplex w)) τ₀ :=
-    analyticAt_modularForm_ofComplex f hTauHalf
-  have hH := analyticAt_weightTwelveCombination hTauHalf
+    analyticAt_modularForm_ofComplex f hTauImPos2
+  have hH := analyticAt_weightTwelveCombination hTauImPos2
   obtain ⟨s, hs, hsn⟩ := exists_analytic_nth_root2 (h := fun z ↦ 1728 / unnormalizedDiscriminant2 z)
     (analyticAt_const.div hH (weightTwelveCombination_ne_zero τ₀))
     (div_ne_zero (by norm_num) (weightTwelveCombination_ne_zero τ₀)) he
@@ -150,35 +150,35 @@ private lemma exists_equivariant_modular_root {k e : ℕ} (f : ModularForm 𝒮�
     intro h0
     have : integerMobiusTransform 0 (-1) 1 d₀ τ₀ = 0 := by simp [integerMobiusTransform, h0]
     rw [hR] at this
-    rw [this] at hTauHalf
-    simp at hTauHalf
-  have hAnalytic21 : AnalyticAt ℂ (integerMobiusTransform 0 (-1) 1 d₀) τ₀ := analyticAt_mobius (by simpa using hden)
-  refine ⟨fun z ↦ f (UpperHalfPlane.ofComplex z) * s z, hF.mul hs, by simp [hfNeZero2], ?_, ?_, ?_⟩
+    rw [this] at hTauImPos2
+    simp at hTauImPos2
+  have hAnalyticAtTau : AnalyticAt ℂ (integerMobiusTransform 0 (-1) 1 d₀) τ₀ := analyticAt_mobius (by simpa using hden)
+  refine ⟨fun z ↦ f (UpperHalfPlane.ofComplex z) * s z, hF.mul hs, by simp [hZero63], ?_, ?_, ?_⟩
   · have hd : HasDerivAt (fun z ↦ f (UpperHalfPlane.ofComplex z) * s z)
         (deriv (fun w ↦ f (UpperHalfPlane.ofComplex w)) τ₀ * s τ₀ +
           f (UpperHalfPlane.ofComplex τ₀) * deriv s τ₀) τ₀ :=
       hF.differentiableAt.hasDerivAt.mul hs.differentiableAt.hasDerivAt
-    rw [hd.deriv, hfNeZero2, zero_mul, add_zero]
+    rw [hd.deriv, hZero63, zero_mul, add_zero]
     exact mul_ne_zero hf1 (hs0 τ₀)
-  · have hWeighted2 : ContinuousAt (integerMobiusTransform 0 (-1) 1 d₀) τ₀ := hAnalytic21.continuousAt
-    have hMapAux4 : ∀ᶠ τ in 𝓝 τ₀, 0 < τ.im := UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds hTauHalf
+  · have hContAt : ContinuousAt (integerMobiusTransform 0 (-1) 1 d₀) τ₀ := hAnalyticAtTau.continuousAt
+    have hEventuallyImPos : ∀ᶠ τ in 𝓝 τ₀, 0 < τ.im := UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds hTauImPos2
     have hcont : ContinuousAt (fun τ : ℂ ↦ τ + (d₀ : ℂ)) τ₀ := by fun_prop
     have hNonzero : ∀ᶠ τ in 𝓝 τ₀, τ + (d₀ : ℂ) ≠ 0 := hcont.eventually_ne hden
     let q : ℂ → ℂ := fun τ ↦ s (integerMobiusTransform 0 (-1) 1 d₀ τ) * (τ + (d₀ : ℂ)) ^ k / s τ
     have hqc : ContinuousAt q τ₀ :=
-      ((hs.continuousAt.comp_of_eq hWeighted2 hR).mul (hcont.pow k)).div hs.continuousAt (hs0 τ₀)
-    have hqLower : ∀ᶠ τ in 𝓝 τ₀, q τ ^ e = 1 := by
-      filter_upwards [hMapAux4, hNonzero] with τ hτ hDiffAt
+      ((hs.continuousAt.comp_of_eq hContAt hR).mul (hcont.pow k)).div hs.continuousAt (hs0 τ₀)
+    have hEventuallyPow : ∀ᶠ τ in 𝓝 τ₀, q τ ^ e = 1 := by
+      filter_upwards [hEventuallyImPos, hNonzero] with τ hτ hDiffAt
       simp only [q]
-      rw [div_pow, mul_pow, hsn, hsn, ← pow_mul, hke, weightTwelveCombination_transform (by norm_num) hτ]
+      rw [div_pow, mul_pow, hsn, hsn, ← pow_mul, hWeightProd, weightTwelveCombination_transform (by norm_num) hτ]
       have h1 := weightTwelveCombination_ne_zero τ
       push_cast
       field_simp
-    have hqPos2 : q τ₀ = (τ₀ + d₀) ^ k := by
+    have hqAtTau : q τ₀ = (τ₀ + d₀) ^ k := by
       simp only [q, hR]
       rw [mul_div_cancel_left₀ _ (hs0 τ₀)]
-    filter_upwards [eventually_eq_of_pow_eq_one hqc he hqLower, hMapAux4] with τ hq hτ
-    rw [hqPos2] at hq
+    filter_upwards [eventually_eq_of_pow_eq_one hqc he hEventuallyPow, hEventuallyImPos] with τ hq hτ
+    rw [hqAtTau] at hq
     simp only [q] at hq
     rw [div_eq_iff (hs0 τ)] at hq
     rw [modularForm_mobius_transform f (by norm_num) hτ]
@@ -218,67 +218,67 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       ∀ᶠ τ in 𝓝 τ₀, complexModularJ τ = j₀ + g τ ^ e := by
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
   obtain ⟨a, b, θ, ⟨rfl, hθ, hab, hu⟩ | ⟨rfl, hθ, hab, hu⟩⟩ := hu
-  · obtain ⟨β, hβ, hBetaLower⟩ : ∃ β : ℤ, (β : ℂ) * I = b * θ ∧ β ^ 2 = b ^ 2 := by
+  · obtain ⟨β, hβ, hBetaSqEq⟩ : ∃ β : ℤ, (β : ℂ) * I = b * θ ∧ β ^ 2 = b ^ 2 := by
       have h : (θ - I) * (θ + I) = 0 := by linear_combination hθ - I_sq
       rcases mul_eq_zero.mp h with h | h
       · exact ⟨b, by rw [sub_eq_zero.mp h], rfl⟩
       · exact ⟨-b, by rw [eq_neg_of_add_eq_zero_left h]; push_cast; ring, by ring⟩
     rw [← hβ] at hu
-    have hDetAux4 : a * a - β * (-β) = (p : ℤ) := by linear_combination hab + hBetaLower
-    set D : ℂ := ((-β : ℤ) : ℂ) * I + (a : ℤ) with hDDef2
+    have hDet40 : a * a - β * (-β) = (p : ℤ) := by linear_combination hab + hBetaSqEq
+    set D : ℂ := ((-β : ℤ) : ℂ) * I + (a : ℤ) with hDEq15
     have hpGaussianFactor : (p : ℂ) = (a + β * I) * D := by
-      have : ((a * a - β * (-β) : ℤ) : ℂ) = p := by exact_mod_cast hDetAux4
+      have : ((a * a - β * (-β) : ℤ) : ℂ) = p := by exact_mod_cast hDet40
       push_cast at this
-      rw [hDDef2]
+      rw [hDEq15]
       push_cast
       linear_combination -this + (β : ℂ) ^ 2 * I_sq
     have hP : (a : ℂ) + β * I ≠ 0 := fun h ↦ hp0 (by rw [hpGaussianFactor, h, zero_mul])
     have hD : D ≠ 0 := fun h ↦ hp0 (by rw [hpGaussianFactor, h, mul_zero])
     rw [hpGaussianFactor] at hu
-    have hUD : u * D ^ 2 = ((a : ℂ) + β * I) ^ 2 :=
+    have hUMulDSq : u * D ^ 2 = ((a : ℂ) + β * I) ^ 2 :=
       mul_left_cancel₀ (pow_ne_zero 2 hP) (by linear_combination hu)
     have hIm : (0 : ℝ) < I.im := by simp
     have hR : integerMobiusTransform 0 (-1) 1 0 I = I := by simp [integerMobiusTransform, Complex.div_I]
-    have h6 : ModularForm.E₆ (UpperHalfPlane.ofComplex I) = 0 := by
+    have hESixZero2 : ModularForm.E₆ (UpperHalfPlane.ofComplex I) = 0 := by
       have h := modularForm_mobius_transform (k := 6) ModularForm.E₆ (a := 0) (b := -1) (c := 1) (d := 0)
         (by norm_num) hIm
       rw [hR] at h
-      have hISix : (((1 : ℤ) : ℂ) * I + ((0 : ℤ) : ℂ)) ^ 6 = -1 := by
+      have hIPowSix : (((1 : ℤ) : ℂ) * I + ((0 : ℤ) : ℂ)) ^ 6 = -1 := by
         push_cast
         rw [show (1 * I + 0) ^ 6 = (I ^ 2) ^ 3 by ring, I_sq]
         norm_num
-      rw [hISix] at h
+      rw [hIPowSix] at h
       linear_combination h / 2
-    obtain ⟨g, hg, hg0, hg1, hgAux, hGMul⟩ := exists_equivariant_modular_root (k := 6) (e := 2)
-      ModularForm.E₆ (by norm_num) (by norm_num) hIm hR h6 (deriv_E6_ne_zero_of_eq_zero hIm h6)
-    have hDFamily : ((-β : ℤ) : ℂ) * I + (a : ℤ) ≠ 0 := hD
+    obtain ⟨g, hg, hg0, hg1, hgRel, hgOrder⟩ := exists_equivariant_modular_root (k := 6) (e := 2)
+      ModularForm.E₆ (by norm_num) (by norm_num) hIm hR hESixZero2 (deriv_E6_ne_zero_of_eq_zero hIm hESixZero2)
+    have hNegBetaIMulAddNeZero : ((-β : ℤ) : ℂ) * I + (a : ℤ) ≠ 0 := hD
     have hAI : (a : ℂ) * I + β ≠ 0 := by
-      rw [show (a : ℂ) * I + β = I * D by rw [hDDef2]; push_cast; linear_combination (β : ℂ) * I_sq]
+      rw [show (a : ℂ) * I + β = I * D by rw [hDEq15]; push_cast; linear_combination (β : ℂ) * I_sq]
       exact mul_ne_zero I_ne_zero hD
     refine ⟨g, integerMobiusTransform 0 (-1) 1 0, I, -1, 2, a, β, -β, a, by norm_num,
-      IsPrimitiveRoot.neg_one 0 (by norm_num), hIm, hDetAux4, hg, hg0, hg1,
+      IsPrimitiveRoot.neg_one 0 (by norm_num), hIm, hDet40, hg, hg0, hg1,
       analyticAt_mobius (by simp), hR, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [integerMobiusTransform, div_eq_iff hDFamily]
+    · rw [integerMobiusTransform, div_eq_iff hNegBetaIMulAddNeZero]
       push_cast
       linear_combination (β : ℂ) * I_sq
-    · rw [(hasDerivAt_mobius hDFamily).deriv]
+    · rw [(hasDerivAt_mobius hNegBetaIMulAddNeZero).deriv]
       have hN : ((a : ℤ) : ℂ) * ((a : ℤ) : ℂ) - ((β : ℤ) : ℂ) * ((-β : ℤ) : ℂ) = p := by
-        exact_mod_cast hDetAux4
-      rw [hN, ← hDDef2, hpGaussianFactor, show (a + β * I) * D / D ^ 2 = (a + β * I) / D by field_simp,
+        exact_mod_cast hDet40
+      rw [hN, ← hDEq15, hpGaussianFactor, show (a + β * I) * D / D ^ 2 = (a + β * I) / D by field_simp,
         div_pow, div_eq_iff (pow_ne_zero 2 hD)]
-      linear_combination -hUD
-    · filter_upwards [hgAux] with τ h
+      linear_combination -hUMulDSq
+    · filter_upwards [hgRel] with τ h
       rw [h]
       congr 1
       push_cast
       rw [show (I + 0) ^ 6 = (I ^ 2) ^ 3 by ring, I_sq]
       norm_num
     · have h1 : ∀ᶠ τ in 𝓝 I, τ ≠ 0 := continuousAt_id.eventually_ne I_ne_zero
-      have h2 : ∀ᶠ τ in 𝓝 I, ((-β : ℤ) : ℂ) * τ + (a : ℤ) ≠ 0 := eventually_mobius_denominator_ne_zero hDFamily
+      have h2 : ∀ᶠ τ in 𝓝 I, ((-β : ℤ) : ℂ) * τ + (a : ℤ) ≠ 0 := eventually_mobius_denominator_ne_zero hNegBetaIMulAddNeZero
       have h3 : ∀ᶠ τ in 𝓝 I, (a : ℂ) * τ + β ≠ 0 := eventually_mobius_denominator_ne_zero hAI
       filter_upwards [h1, h2, h3] with τ h1 h2 h3
       push_cast at h2 ⊢
-      have hTLe : (β : ℂ) + a * τ ≠ 0 := by rw [add_comm]; exact h3
+      have hBetaAddATauNeZero : (β : ℂ) + a * τ ≠ 0 := by rw [add_comm]; exact h3
       have h2' : (a : ℂ) - τ * β ≠ 0 := fun h ↦ by
         apply h2
         linear_combination h
@@ -298,7 +298,7 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       push_cast
       simpa using key
     · filter_upwards [UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds hIm] with τ hτ
-      rw [hGMul τ, complexModularJ]
+      rw [hgOrder τ, complexModularJ]
       have h0 := weightTwelveCombination_ne_zero τ
       simp only [unnormalizedDiscriminant2] at h0 ⊢
       push_cast
@@ -306,9 +306,9 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       ring
   · set ρ : ℂ := ellipticCubeRoot with hRhoDef2
     have hρ : ρ ^ 2 + ρ + 1 = 0 := ellipticCubeRoot_quadratic
-    have hRhoBound16 : ρ ^ 3 = 1 := ellipticCubeRoot_isPrimitiveRoot.pow_eq_one
+    have hRhoCube : ρ ^ 3 = 1 := ellipticCubeRoot_isPrimitiveRoot.pow_eq_one
     have hIm : 0 < ρ.im := ellipticCubeRoot_im_pos
-    obtain ⟨x, y, hxy, hDetAux4⟩ : ∃ x y : ℤ, (x : ℂ) - y * ρ = a + b * θ ∧
+    obtain ⟨x, y, hxy, hDet40⟩ : ∃ x y : ℤ, (x : ℂ) - y * ρ = a + b * θ ∧
         x * (x + y) - (-y) * y = (p : ℤ) := by
       have h : (θ - ρ) * (θ + 1 + ρ) = 0 := by linear_combination hθ - hρ
       rcases mul_eq_zero.mp h with h | h
@@ -316,30 +316,30 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       · exact ⟨a - b, b, by rw [show θ = -1 - ρ by linear_combination h]; push_cast; ring,
           by linear_combination hab⟩
     rw [← hxy] at hu
-    set α : ℂ := ((y : ℤ) : ℂ) * ρ + ((x + y : ℤ) : ℂ) with hAlpha
+    set α : ℂ := ((y : ℤ) : ℂ) * ρ + ((x + y : ℤ) : ℂ) with hValueEq14
     have hpEisensteinFactor : (p : ℂ) = α * (x - y * ρ) := by
-      have : ((x * (x + y) - (-y) * y : ℤ) : ℂ) = p := by exact_mod_cast hDetAux4
+      have : ((x * (x + y) - (-y) * y : ℤ) : ℂ) = p := by exact_mod_cast hDet40
       push_cast at this
-      rw [hAlpha]
+      rw [hValueEq14]
       push_cast
       linear_combination -this + (y : ℂ) ^ 2 * hρ
     have hP : (x : ℂ) - y * ρ ≠ 0 := fun h ↦ hp0 (by rw [hpEisensteinFactor, h, mul_zero])
     have hα : α ≠ 0 := fun h ↦ hp0 (by rw [hpEisensteinFactor, h, zero_mul])
     rw [hpEisensteinFactor] at hu
-    have hAlphaEq7 : u * α ^ 3 = ((x : ℂ) - y * ρ) ^ 3 :=
+    have hUMulAlphaCube : u * α ^ 3 = ((x : ℂ) - y * ρ) ^ 3 :=
       mul_left_cancel₀ (pow_ne_zero 3 hP) (by linear_combination hu)
-    have hRhoIneq : ρ + 1 ≠ 0 := fun h ↦ by
+    have hRhoAddNe : ρ + 1 ≠ 0 := fun h ↦ by
       have h' : ρ = -1 := by linear_combination h
       rw [h'] at hρ
       norm_num at hρ
     have hR : integerMobiusTransform 0 (-1) 1 1 ρ = ρ := by
-      rw [integerMobiusTransform, div_eq_iff (by push_cast; simpa using hRhoIneq)]
+      rw [integerMobiusTransform, div_eq_iff (by push_cast; simpa using hRhoAddNe)]
       push_cast
       linear_combination -hρ
     have hζ : (ρ + ((1 : ℤ) : ℂ)) ^ 4 = ρ ^ 2 := by
       push_cast
       rw [show ρ + 1 = -ρ ^ 2 by linear_combination hρ]
-      linear_combination (ρ ^ 5 + ρ ^ 2) * hRhoBound16
+      linear_combination (ρ ^ 5 + ρ ^ 2) * hRhoCube
     have hprim : IsPrimitiveRoot (ρ ^ 2) 3 :=
       ellipticCubeRoot_isPrimitiveRoot.pow_of_coprime 2 (by norm_num)
     have h4 : ModularForm.E₄ (UpperHalfPlane.ofComplex ρ) = 0 := by
@@ -353,29 +353,29 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       rcases mul_eq_zero.mp this with h0 | h0
       · exact absurd (by linear_combination -h0) (hprim.ne_one (by norm_num))
       · exact h0
-    obtain ⟨g, hg, hg0, hg1, hgAux, hGMul⟩ := exists_equivariant_modular_root (k := 4) (e := 3)
+    obtain ⟨g, hg, hg0, hg1, hgRel, hgOrder⟩ := exists_equivariant_modular_root (k := 4) (e := 3)
       ModularForm.E₄ (by norm_num) (by norm_num) hIm hR h4 (deriv_E4_ne_zero_of_eq_zero hIm h4)
-    have hNeZero27 : ((y : ℤ) : ℂ) * ρ + ((x + y : ℤ) : ℂ) ≠ 0 := hα
+    have hYRhoAddNeZero : ((y : ℤ) : ℂ) * ρ + ((x + y : ℤ) : ℂ) ≠ 0 := hα
     have hB : ((x + y : ℤ) : ℂ) * ρ + (x : ℤ) ≠ 0 := by
       rw [show ((x + y : ℤ) : ℂ) * ρ + (x : ℤ) = α * (ρ + 1) by
-        rw [hAlpha]; push_cast; linear_combination (-(y : ℂ)) * hρ]
-      exact mul_ne_zero hα hRhoIneq
-    refine ⟨g, integerMobiusTransform 0 (-1) 1 1, ρ, ρ ^ 2, 3, x, -y, y, x + y, by norm_num, hprim, hIm, hDetAux4,
-      hg, hg0, hg1, analyticAt_mobius (by push_cast; simpa using hRhoIneq), hR, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [integerMobiusTransform, div_eq_iff hNeZero27]
+        rw [hValueEq14]; push_cast; linear_combination (-(y : ℂ)) * hρ]
+      exact mul_ne_zero hα hRhoAddNe
+    refine ⟨g, integerMobiusTransform 0 (-1) 1 1, ρ, ρ ^ 2, 3, x, -y, y, x + y, by norm_num, hprim, hIm, hDet40,
+      hg, hg0, hg1, analyticAt_mobius (by push_cast; simpa using hRhoAddNe), hR, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [integerMobiusTransform, div_eq_iff hYRhoAddNeZero]
       push_cast
       linear_combination (-(y : ℂ)) * hρ
-    · rw [(hasDerivAt_mobius hNeZero27).deriv]
+    · rw [(hasDerivAt_mobius hYRhoAddNeZero).deriv]
       have hN : ((x : ℤ) : ℂ) * ((x + y : ℤ) : ℂ) - ((-y : ℤ) : ℂ) * ((y : ℤ) : ℂ) = p := by
-        exact_mod_cast hDetAux4
-      rw [hN, ← hAlpha, hpEisensteinFactor,
+        exact_mod_cast hDet40
+      rw [hN, ← hValueEq14, hpEisensteinFactor,
         show α * ((x : ℂ) - y * ρ) / α ^ 2 = ((x : ℂ) - y * ρ) / α by field_simp, div_pow,
         div_eq_iff (pow_ne_zero 3 hα)]
-      linear_combination -hAlphaEq7
-    · filter_upwards [hgAux] with τ h
+      linear_combination -hUMulAlphaCube
+    · filter_upwards [hgRel] with τ h
       rw [h, hζ]
-    · have h1 : ∀ᶠ τ in 𝓝 ρ, (1 : ℂ) * τ + 1 ≠ 0 := eventually_mobius_denominator_ne_zero (by simpa using hRhoIneq)
-      have h2 : ∀ᶠ τ in 𝓝 ρ, ((y : ℤ) : ℂ) * τ + ((x + y : ℤ) : ℂ) ≠ 0 := eventually_mobius_denominator_ne_zero hNeZero27
+    · have h1 : ∀ᶠ τ in 𝓝 ρ, (1 : ℂ) * τ + 1 ≠ 0 := eventually_mobius_denominator_ne_zero (by simpa using hRhoAddNe)
+      have h2 : ∀ᶠ τ in 𝓝 ρ, ((y : ℤ) : ℂ) * τ + ((x + y : ℤ) : ℂ) ≠ 0 := eventually_mobius_denominator_ne_zero hYRhoAddNeZero
       have h3 : ∀ᶠ τ in 𝓝 ρ, ((x + y : ℤ) : ℂ) * τ + (x : ℤ) ≠ 0 := eventually_mobius_denominator_ne_zero hB
       filter_upwards [h1, h2, h3] with τ h1 h2 h3
       rw [one_mul] at h1
@@ -394,7 +394,7 @@ theorem exists_prime_det_j_coordinate {p : ℕ} {j₀ : ℤ} {u : ℂ} (hp : p.P
       push_cast
       simpa using key
     · filter_upwards with τ
-      rw [hGMul τ, complexModularJ]
+      rw [hgOrder τ, complexModularJ]
       simp only [unnormalizedDiscriminant2]
       push_cast
       ring

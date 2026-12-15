@@ -15,13 +15,13 @@ open AuxiliaryTheory MetricCone CompleteCATZeroSpace NumberField AuxiliaryTheory
 
 structure LocalExpansionData where
   F : Type
-  [kerFixedField : Field F]
+  [hFieldInst2 : Field F]
   [binaryEquiv : NumberField F]
   A₀ : ArithmeticModel
   d₀ : DegreeTheory A₀
   B : ArithmeticModel2 A₀ F
   dg : ArithmeticDegreeTheory d₀ B
-attribute [instance] LocalExpansionData.kerFixedField LocalExpansionData.binaryEquiv
+attribute [instance] LocalExpansionData.hFieldInst2 LocalExpansionData.binaryEquiv
 
 namespace LocalExpansionData
 variable (A : LocalExpansionData)
@@ -147,7 +147,7 @@ theorem bounded_by_reduce {y : A.M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y
     (congrArg (A.reduce2 P) h.2.2).trans (Filtration2.map_bot_of_val_eq _ (A.dim_red P))⟩
 
 theorem reduce_filtration_extension (y : A.A₀.M.F) : A.restrictValue P (A.B.extendFiltration y) = A.A₀.restrictValue P.1 y :=
-  Filtration2.ext (funext fun _ => A.B.dimCompat P _)
+  Filtration2.ext (funext fun _ => A.B.redExt P _)
 end Reduction
 
 section Height

@@ -41,16 +41,16 @@ theorem isLocallyConstant_of_holomorphic {M : Type} [TopologicalSpace M] [Compac
   have := ChartedSpace.locallyConnectedSpace E M
   have ev : ∀ x, ∀ᶠ x' in 𝓝 x, (f ∘ (chartAt E x).symm) (chartAt E x x') = f x' := fun x =>
     ((chartAt E x).eventually_left_inverse (mem_chart_source E x)).mono fun _ => congrArg f
-  have hAgreement2 : ∀ x : M, ContinuousAt (chartAt E x) x := fun x => (chartAt E x).continuousAt (mem_chart_source E x)
-  have c : Continuous f := continuous_iff_continuousAt.2 fun x => ((h x).self_of_nhds.continuousAt.comp (hAgreement2 x)).congr (ev x)
+  have hChartCont : ∀ x : M, ContinuousAt (chartAt E x) x := fun x => (chartAt E x).continuousAt (mem_chart_source E x)
+  have c : Continuous f := continuous_iff_continuousAt.2 fun x => ((h x).self_of_nhds.continuousAt.comp (hChartCont x)).congr (ev x)
   refine .of_constant_on_preconnected_clopens fun U p o x m x' m' => ?_
-  obtain ⟨q, hq, hMax2⟩ := o.isClosed.isCompact.exists_isMaxOn ⟨x, m⟩ c.norm.continuousOn
+  obtain ⟨q, hq, hMaxOn⟩ := o.isClosed.isCompact.exists_isMaxOn ⟨x, m⟩ c.norm.continuousOn
   have : U ⊆ U ∩ {z | f z = f q} := p.subset_isClopen ⟨o.isClosed.inter (isClosed_eq c continuous_const), isOpen_iff_mem_nhds.2 fun z ⟨u, e⟩ => by
     have l : (chartAt E z).symm (chartAt E z z) = z := (chartAt E z).left_inv (mem_chart_source E z)
     have := eventually_eq_of_isLocalMax_norm (h z) (by
       filter_upwards [((chartAt E z).continuousAt_symm (mem_chart_target E z)).preimage_mem_nhds (by rw [l]; exact o.isOpen.mem_nhds u)] with w k
-      exact (hMax2 k).trans_eq (congrArg norm ((congrArg f l).trans e).symm))
-    filter_upwards [o.isOpen.mem_nhds u, (hAgreement2 z).eventually this, ev z] with w a b d using ⟨a, d.symm.trans (b.trans ((congrArg f l).trans e))⟩⟩ ⟨q, hq, hq, rfl⟩
+      exact (hMaxOn k).trans_eq (congrArg norm ((congrArg f l).trans e).symm))
+    filter_upwards [o.isOpen.mem_nhds u, (hChartCont z).eventually this, ev z] with w a b d using ⟨a, d.symm.trans (b.trans ((congrArg f l).trans e))⟩⟩ ⟨q, hq, hq, rfl⟩
   exact (this m').2.trans (this m).2.symm
 
 end ProjectiveVarieties2.OperatorModel.primeSelectionStep2

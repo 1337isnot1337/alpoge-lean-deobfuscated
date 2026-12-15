@@ -27,12 +27,12 @@ theorem primitive_quadruple_gcd_one_proof : PrimitiveQuadrupleGcdOne := by
   intro N A B A' B' hcop
   set v : Fin 4 → ℤ := ![(A : ℤ) ^ N, (B : ℤ) ^ N, -(A' : ℤ) ^ N, -(B' : ℤ) ^ N] with hWitness
   set g := Finset.univ.gcd v with hg
-  have hTermNonneg3 : 0 ≤ g := Int.nonneg_of_normalize_eq_self (Finset.normalize_gcd)
+  have hgNonneg : 0 ≤ g := Int.nonneg_of_normalize_eq_self (Finset.normalize_gcd)
   have hdvd : ∀ i, g ∣ v i := fun i => Finset.gcd_dvd (Finset.mem_univ i)
   have habs : g.natAbs = 1 := by
     refine Nat.eq_one_iff_not_exists_prime_dvd.mpr fun p hp hpg => hp.one_lt.ne' ?_
-    have hNotDvdDeriv : (p : ℤ) ∣ g := Int.natCast_dvd.mpr hpg
-    have key : ∀ i, (p : ℤ) ∣ v i := fun i => hNotDvdDeriv.trans (hdvd i)
+    have hpg2 : (p : ℤ) ∣ g := Int.natCast_dvd.mpr hpg
+    have key : ∀ i, (p : ℤ) ∣ v i := fun i => hpg2.trans (hdvd i)
     exact hcop p (prime_dvd_signed_pow_base hp (Or.inl rfl) (key 0)) (prime_dvd_signed_pow_base hp (Or.inl rfl) (key 1))
       (prime_dvd_signed_pow_base hp (Or.inr rfl) (key 2)) (prime_dvd_signed_pow_base hp (Or.inr rfl) (key 3))
   omega

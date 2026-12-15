@@ -85,7 +85,7 @@ private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (hY
   nlinarith
 
 theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
-  intro hTAux3 hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB hYAddLe hy
+  intro hLimit hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB hYAddLe hy
   set n := card (σ ⊕ ν) with hnDef
   set e := Fintype.equivFin (σ ⊕ ν)
   have hn : 0 < n := by
@@ -95,23 +95,23 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
   set W := g * 2 ^ l * D with hW
   let sys : Option (Fin n → Fin B) → Fin n → MvPolynomial (Fin n) (WittVector p K) :=
     candidateSystem hn e ρ
-  have hComponents : ∀ o i, (sys o i).totalDegree ≤ 2 ^ δ := by
+  have hDegLe : ∀ o i, (sys o i).totalDegree ≤ 2 ^ δ := by
     rintro (_ | a) i
     · exact extendedSystem_totalDegree_le e ρ hρ i
     · exact (monomialSystem_totalDegree_le (p := p) (K := K) hn (fun i => (a i : ℕ) + 1) i).trans
         Nat.one_le_two_pow
-  choose η hη using fun o => hinv p K n (2 ^ l) (2 ^ δ) (sys o) (hComponents o)
+  choose η hη using fun o => hinv p K n (2 ^ l) (2 ^ δ) (sys o) (hDegLe o)
   have hΔ : ∀ o, (reductionDet (p := p) (sys o)).totalDegree ≤ n * 2 ^ δ :=
-    fun o => systemMatrix_totalDegree_le _ (hComponents o)
-  have hApply := chart_count_le_double_exponential g δ l y n B hg hB (by nlinarith)
-  have hCardJ : Fintype.card (Option (Fin n → Fin B)) = B ^ n + 1 := by
+    fun o => systemMatrix_totalDegree_le _ (hDegLe o)
+  have hAux := chart_count_le_double_exponential g δ l y n B hg hB (by nlinarith)
+  have hCardOption : Fintype.card (Option (Fin n → Fin B)) = B ^ n + 1 := by
     simp [Fintype.card_option]
-  obtain ⟨q, hqPos2, hc, ht, hw, hqSpec2, hk⟩ := exists_auxiliary_chart_polynomial2 p K hTAux3 n l y g (2 ^ δ)
+  obtain ⟨q, hqPos, hc, ht, hw, hProp, hk⟩ := exists_auxiliary_chart_polynomial2 p K hLimit n l y g (2 ^ δ)
     (Option (Fin n → Fin B)) (fun o => reductionDet (p := p) (sys o)) η
-    (fun o v => (hη o).1 v) hΔ hn hg hp (by rw [hCardJ]; exact hApply)
+    (fun o v => (hη o).1 v) hΔ hn hg hp (by rw [hCardOption]; exact hAux)
   have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
-  refine ⟨homogenizedWittLift p K e (2 ^ l) D q, ⟨witt_reduction_statement p K _ _ e _ _ q ht' hqPos2,
+  refine ⟨homogenizedWittLift p K e (2 ^ l) D q, ⟨witt_reduction_statement p K _ _ e _ _ q ht' hqPos,
     positive_char_polynomial_statement p K _ _ e _ _ q hc ht',
     witt_specialization_statement_holds p K σ ν ρ l y _ _ e (η none) (hη none).2 q ht' hw (hk none), ?_⟩,
     ?_, ?_⟩
@@ -120,7 +120,7 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
       ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_approximation_property p K (ArithmeticCore.UniformSelection.Approximation3.truncated_witt_normalization p) ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization⟩
       _ e l g _ _ _ q hg (by omega)
       (le_trans hg (by rw [hW, mul_assoc]; exact Nat.le_mul_of_pos_right _ (by positivity)))
-      hc ht' hw hqSpec2
+      hc ht' hw hProp
   · exact chart_filtration_of_low_row_vanishing p K σ ν ρ g δ l y e (η none) (hη none).2
       (fun v => (hη none).1 v) hg hρ q hc hw (hk none)
   · intro a ha
@@ -131,7 +131,7 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
       simp only [a', Function.comp_apply]
       have := hpos i
       omega
-    have hSystemEq : sys (some a') = wittChartLinearForm hn (a ∘ e.symm) := by
+    have hSysSome : sys (some a') = wittChartLinearForm hn (a ∘ e.symm) := by
       simp only [sys, candidateSystem]
       rw [ha']
     have hp2 : 2 ^ l < p := by have := Nat.one_le_two_pow (n := l); omega
@@ -145,11 +145,11 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
     intro I hI
     have key := witt_chart_cleared_weight_estimate p K (σ ⊕ ν) hn e (2 ^ l) D
       (W * p ^ 2 ^ l) (l - y - 4) a ha0 (η (some a'))
-      (by intro A _ _ x v; have := (hη (some a')).2 A x v; rwa [hSystemEq] at this) q hc ht' hw
+      (by intro A _ _ x v; have := (hη (some a')).2 A x v; rwa [hSysSome] at this) q hc ht' hw
       (by
         intro b hb
         have := hk (some a') b
-        rw [hSystemEq] at this
+        rw [hSysSome] at this
         refine this ?_
         obtain ⟨i, hi⟩ := hb
         refine ⟨i, ?_⟩

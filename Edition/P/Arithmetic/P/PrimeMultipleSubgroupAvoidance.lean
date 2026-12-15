@@ -11,10 +11,10 @@ public import P.Arithmetic.G.GaloisOrbitInterpolationStatements
 namespace ArithmeticCore.UniformSelection.Loc
 
 theorem mem_of_prime_nsmul_and_lt_nsmul {G : Type} [AddCommGroup G] {h : AddSubgroup G} {q m : ℕ}
-    (hq : q.Prime) (hm0 : 0 < m) (hRatioBound5 : m < q) {x : G} (hEvalQ2 : q • x ∈ h) (hMaxBound : m • x ∈ h) :
+    (hq : q.Prime) (hm0 : 0 < m) (hLtQ4 : m < q) {x : G} (hQMem28 : q • x ∈ h) (hMMem4 : m • x ∈ h) :
     x ∈ h := by
   obtain ⟨a, b, hab⟩ : IsCoprime (m : ℤ) (q : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr (hq.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hm0 hRatioBound5)).symm
+    Nat.isCoprime_iff_coprime.mpr (hq.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hm0 hLtQ4)).symm
   have hx : x = a • ((m : ℤ) • x) + b • ((q : ℤ) • x) := by
     rw [← mul_smul, ← mul_smul, ← add_smul, hab, one_smul]
   rw [hx]
@@ -29,11 +29,11 @@ theorem exists_outside_prime_subgroups {G : Type} [AddCommGroup G] {q : ℕ} (hq
   | @insert h₁ s hnot ih =>
     have hs : s.card < q := lt_of_le_of_lt (Finset.card_le_card (Finset.subset_insert _ _)) hcard
     obtain ⟨x, hx⟩ := ih hs fun h hh => hH h (Finset.mem_insert_of_mem hh)
-    obtain ⟨hNonzero, -⟩ := hH h₁ (Finset.mem_insert_self _ _)
+    obtain ⟨hFirstProp, -⟩ := hH h₁ (Finset.mem_insert_self _ _)
     by_cases hx1 : x ∈ h₁
     · obtain ⟨y, hy⟩ : ∃ y, y ∉ h₁ := by
         by_contra hc
-        exact hNonzero (eq_top_iff.mpr fun y _ => by_contra fun hy => hc ⟨y, hy⟩)
+        exact hFirstProp (eq_top_iff.mpr fun y _ => by_contra fun hy => hc ⟨y, hy⟩)
       have hdiff : ∀ h : AddSubgroup G, ∀ k k' : ℕ, k < k' → y + k • x ∈ h → y + k' • x ∈ h →
           (k' - k) • x ∈ h := by
         intro h k k' hlt h1 h2
@@ -42,7 +42,7 @@ theorem exists_outside_prime_subgroups {G : Type} [AddCommGroup G] {q : ℕ} (hq
         have e2 : (k' - k) • x = (y + k' • x) - (y + k • x) := by rw [e]; simp
         rw [e2]
         exact h.sub_mem h2 h1
-      have hBadCard : (s.biUnion fun h => (Finset.range q).filter fun k => y + k • x ∈ h).card <
+      have hUnionCardLt : (s.biUnion fun h => (Finset.range q).filter fun k => y + k • x ∈ h).card <
           (Finset.range q).card := by
         rw [Finset.card_range]
         refine lt_of_le_of_lt Finset.card_biUnion_le (lt_of_le_of_lt
@@ -50,13 +50,13 @@ theorem exists_outside_prime_subgroups {G : Type} [AddCommGroup G] {q : ℕ} (hq
         rw [Finset.card_le_one]
         intro k hk k' hk'
         simp only [Finset.mem_filter, Finset.mem_range] at hk hk'
-        have hEvalQ2 := (hH h (Finset.mem_insert_of_mem hh)).2 x
-        by_contra hKLe
+        have hQMem28 := (hH h (Finset.mem_insert_of_mem hh)).2 x
+        by_contra hNe78
         apply hx h hh
-        rcases lt_or_gt_of_ne hKLe with hlt | hlt
-        · exact mem_of_prime_nsmul_and_lt_nsmul hq (by omega) (by omega) hEvalQ2 (hdiff h k k' hlt hk.2 hk'.2)
-        · exact mem_of_prime_nsmul_and_lt_nsmul hq (by omega) (by omega) hEvalQ2 (hdiff h k' k hlt hk'.2 hk.2)
-      obtain ⟨k, hk, hNotMem24⟩ := Finset.exists_mem_notMem_of_card_lt_card hBadCard
+        rcases lt_or_gt_of_ne hNe78 with hlt | hlt
+        · exact mem_of_prime_nsmul_and_lt_nsmul hq (by omega) (by omega) hQMem28 (hdiff h k k' hlt hk.2 hk'.2)
+        · exact mem_of_prime_nsmul_and_lt_nsmul hq (by omega) (by omega) hQMem28 (hdiff h k' k hlt hk'.2 hk.2)
+      obtain ⟨k, hk, hNotMem24⟩ := Finset.exists_mem_notMem_of_card_lt_card hUnionCardLt
       refine ⟨y + k • x, fun h hh => ?_⟩
       rcases Finset.mem_insert.mp hh with rfl | hh
       · intro hmem
@@ -69,7 +69,6 @@ theorem exists_outside_prime_subgroups {G : Type} [AddCommGroup G] {q : ℕ} (hq
       · exact hx1
       · exact hx h hh
 
-theorem prime_index_subgroup_avoidance : PrimeIndexSubgroupAvoidance := fun _ _ _ H hq hcard hH =>
-    exists_outside_prime_subgroups hq H hcard hH
+theorem prime_index_subgroup_avoidance : PrimeIndexSubgroupAvoidance := fun _ _ _ H hq hcard hH => exists_outside_prime_subgroups hq H hcard hH
 
 end ArithmeticCore.UniformSelection.Loc

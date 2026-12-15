@@ -49,12 +49,12 @@ theorem natAbs_discriminant_abcCurve (a b : ℕ) :
   rw [discriminant_abcCurve_eq]; simp [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_add_of_nonneg]
 
 theorem abcCurve_fourthSixthPrimitive {a b : ℕ} (h : a.Coprime b) : IsMinimalPair (abcCurveA a b) (abcCurveB a b) := by
-  rintro p hp ⟨h4, h6⟩
+  rintro p hp ⟨h4, hDvdC6⟩
   have hD : (p : ℤ) ^ 12 ∣ discriminantForm (abcCurveA a b) (abcCurveB a b) := by
     unfold discriminantForm
     refine dvd_add (Dvd.dvd.mul_left ?_ _) (Dvd.dvd.mul_left ?_ _)
     · simpa [← pow_mul] using pow_dvd_pow_of_dvd h4 3
-    · simpa [← pow_mul] using pow_dvd_pow_of_dvd h6 2
+    · simpa [← pow_mul] using pow_dvd_pow_of_dvd hDvdC6 2
   have hD' : p ^ 12 ∣ 729 * (a * b * (a + b)) ^ 2 := by
     rw [← natAbs_discriminant_abcCurve]; exact Int.natCast_dvd.1 (by exact_mod_cast hD)
   have hA : p ^ 4 ∣ 3 * (a ^ 2 + a * b + b ^ 2) := by

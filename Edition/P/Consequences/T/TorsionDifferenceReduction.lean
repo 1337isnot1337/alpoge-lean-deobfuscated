@@ -29,33 +29,33 @@ theorem torsion_diff_poly_mem_subgroup (S : ProductCompatibility) (reductionSubg
   obtain ⟨-, H₁, -, hH₁, -⟩ := reductionSubgroups S O hGood
   set y := Polynomial.aeval (S.act2 σ) Φ₀ (x' - x) with hy
   have hyc : S.reducesTo2 O y 0 := hPhiProp2 _ hTorsion2
-  have hDenom2 : IsOfFinAddOrder y := by
-    obtain ⟨m, hm, hZBound⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hTorsion2
-    exact isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, hm, by rw [hy, ← map_nsmul, hZBound, map_zero]⟩
+  have hFinAddOrder : IsOfFinAddOrder y := by
+    obtain ⟨m, hm, hNsmulZero⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hTorsion2
+    exact isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, hm, by rw [hy, ← map_nsmul, hNsmulZero, map_zero]⟩
   obtain ⟨a, ha⟩ := kernelFrobeniusAssembly.exists_p_pow_smul_eq_zero S hp hValLt17 (localGroupLaw S O hGood).2 hH₁
       ((hH₁ y).2 hyc)
-    hDenom2.addOrderOf_pos.ne' (addOrderOf_nsmul_eq_zero y)
-  have hPowActMem : ∀ j : ℕ, ∀ t ∈ A, (S.act2 σ ^ j) t ∈ A := by
+    hFinAddOrder.addOrderOf_pos.ne' (addOrderOf_nsmul_eq_zero y)
+  have hActionPowMem : ∀ j : ℕ, ∀ t ∈ A, (S.act2 σ ^ j) t ∈ A := by
     intro j
     induction j with
     | zero => intro t ht; simpa using ht
     | succ j ih => intro t ht; rw [pow_succ, Module.End.mul_apply]; exact ih _ (hActStable t ht)
-  have hDist8 : ∀ τ ∈ I, S.act2 τ y - y ∈ R.S₀ := by
+  have hActionSubMem : ∀ τ ∈ I, S.act2 τ y - y ∈ R.S₀ := by
     intro τ hτ
     let M : AddSubgroup (S.G.RationalPoint2 S.E) :=
       R.S₀.comap (S.act2 τ - 1 : Module.End ℤ (S.G.RationalPoint2 S.E)).toAddMonoidHom
-    have hMemIff11 : ∀ z, z ∈ M ↔ S.act2 τ z - z ∈ R.S₀ := fun z => Iff.rfl
-    have hMulVecY : ∀ i : ℕ, ((S.act2 σ) ^ i) (x' - x) ∈ M := by
+    have hMemMIff : ∀ z, z ∈ M ↔ S.act2 τ z - z ∈ R.S₀ := fun z => Iff.rfl
+    have hPowSubMem : ∀ i : ℕ, ((S.act2 σ) ^ i) (x' - x) ∈ M := by
       intro i
-      rw [hMemIff11, map_sub, map_sub, show ∀ a b : S.G.RationalPoint2 S.E, S.act2 τ a - S.act2 τ b - (a - b) =
+      rw [hMemMIff, map_sub, map_sub, show ∀ a b : S.G.RationalPoint2 S.E, S.act2 τ a - S.act2 τ b - (a - b) =
         (S.act2 τ a - a) - (S.act2 τ b - b) from fun a b => by abel]
-      exact sub_mem (hInertiaAct τ hτ _ (hPowActMem i _ hx')) (hInertiaAct τ hτ _ (hPowActMem i _ hx))
-    have hWitness : y ∈ M := by
+      exact sub_mem (hInertiaAct τ hτ _ (hActionPowMem i _ hx')) (hInertiaAct τ hτ _ (hActionPowMem i _ hx))
+    have hyMemM : y ∈ M := by
       rw [hy, Polynomial.aeval_eq_sum_range, LinearMap.sum_apply]
-      exact M.sum_mem fun i _ => by rw [LinearMap.smul_apply]; exact M.zsmul_mem (hMulVecY i) _
-    exact (hMemIff11 _).1 hWitness
+      exact M.sum_mem fun i _ => by rw [LinearMap.smul_apply]; exact M.zsmul_mem (hPowSubMem i) _
+    exact (hMemMIff _).1 hyMemM
   have h := scaled_mem_of_galois_fixed_torsion R hunit p hp hValLt17 I hI hSegment2 y a (by rw [hG₀]; trivial)
-    (GaussianRayAgreement.small_of_reduces_to_zero R.toGaussianRayAgreement hyc) ha hDist8
+    (GaussianRayAgreement.small_of_reduces_to_zero R.toGaussianRayAgreement hyc) ha hActionSubMem
   rw [map_nsmul, LinearMap.smul_apply]
   exact h
 

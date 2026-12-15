@@ -43,14 +43,14 @@ private lemma exists_max_norm_p_away_from_lattice (Lp : PeriodPair) {R : ℝ} (h
     refine Metric.isCompact_of_isClosed_isBounded
       ((isClosed_le continuous_const (continuous_infDist_pt _)).inter isClosed_closure) ?_
     exact (ZSpan.fundamentalDomain_isBounded Lp.basis).closure.subset inter_subset_right
-  obtain ⟨pt2, hOmegaAux8, hProjMem3⟩ := hrep z₀
-  have hNontriv : K.Nonempty := ⟨z₀ - pt2, by change R ≤ _; rw [hinv _ _ hOmegaAux8]; exact hz₀, hProjMem3⟩
+  obtain ⟨latticePt, hOmegaAux, hProjMem2⟩ := hrep z₀
+  have hKNonempty : K.Nonempty := ⟨z₀ - latticePt, by change R ≤ _; rw [hinv _ _ hOmegaAux]; exact hz₀, hProjMem2⟩
   have hcont : ContinuousOn (fun z => ‖Lp.weierstrassP z‖) K :=
     (Lp.differentiableOn_weierstrassP.continuousOn.mono fun y hy => hnot y hy.1).norm
-  obtain ⟨z₁, hz₁, hmax⟩ := hKc.exists_isMaxOn hNontriv hcont
+  obtain ⟨z₁, hz₁, hmax⟩ := hKc.exists_isMaxOn hKNonempty hcont
   refine ⟨z₁, hz₁.1, fun z hz => ?_⟩
-  obtain ⟨ω, hω, hRemainder⟩ := hrep z
-  have hmem : z - ω ∈ K := ⟨by change R ≤ _; rw [hinv _ _ hω]; exact hz, hRemainder⟩
+  obtain ⟨ω, hω, hProjMem⟩ := hrep z
+  have hmem : z - ω ∈ K := ⟨by change R ≤ _; rw [hinv _ _ hω]; exact hz, hProjMem⟩
   have := isMaxOn_iff.1 hmax _ hmem
   rwa [Lp.weierstrassP_sub_coe z ⟨ω, hω⟩] at this
 
@@ -81,12 +81,12 @@ private lemma norm_p_le_of_circle_bound (Lp : PeriodPair) {R C : ℝ} (hR : 0 < 
     have heq := Complex.eqOn_of_isPreconnected_of_isMaxOn_norm (convex_ball z₁ δ).isPreconnected
       isOpen_ball hdiff (mem_ball_self (by simp only [δ]; linarith))
       (isMaxOn_iff.2 fun y hy => hmax y (hball hy))
-    have hCount : (Lp.lattice : Set ℂ).Countable :=
+    have hCountable : (Lp.lattice : Set ℂ).Countable :=
       Set.countable_coe_iff.mp Lp.latticeEquivProd.toEquiv.injective.countable
     have hconn : IsPreconnected (Lp.lattice : Set ℂ)ᶜ :=
-      (hCount.isConnected_compl_of_one_lt_rank
+      (hCountable.isConnected_compl_of_one_lt_rank
         (by rw [Complex.rank_real_complex]; norm_num)).isPreconnected
-    have imported_bound_spec := Lp.analyticOnNhd_weierstrassP.eqOn_of_preconnected_of_eventuallyEq
+    have hEqOn := Lp.analyticOnNhd_weierstrassP.eqOn_of_preconnected_of_eventuallyEq
       analyticOnNhd_const hconn (hnot z₁ hz₁)
       (Filter.eventuallyEq_of_mem (ball_mem_nhds z₁ (by simp only [δ]; linarith)) heq)
     have hRNotMem : ((R : ℝ) : ℂ) ∉ Lp.lattice := by
@@ -95,7 +95,7 @@ private lemma norm_p_le_of_circle_bound (Lp : PeriodPair) {R C : ℝ} (hR : 0 < 
       have := hsep _ hmem h0
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR] at this
       linarith
-    have h2 : Lp.weierstrassP ((R : ℝ) : ℂ) = Lp.weierstrassP z₁ := imported_bound_spec hRNotMem
+    have h2 : Lp.weierstrassP ((R : ℝ) : ℂ) = Lp.weierstrassP z₁ := hEqOn hRNotMem
     rw [← h2]
     apply hC
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR]
@@ -111,7 +111,7 @@ private lemma norm_p_near_origin_le (Lp : PeriodPair) {r M : ℝ} (hr : 0 < r)
     have h1 : f u = Lp.weierstrassP u + (1 / 0 ^ 2 - 1 / u ^ 2) := by
       simpa using Lp.weierstrassPExcept_def 0 u
     rw [h1, zero_pow two_ne_zero, div_zero]; ring
-  have hfNeZero2 : f 0 = 0 := Lp.weierstrassPExcept_zero 0
+  have hfZero : f 0 = 0 := Lp.weierstrassPExcept_zero 0
   have hsub : closedBall (0 : ℂ) (r / 2) ⊆ ((Lp.lattice : Set ℂ) \ {0})ᶜ := by
     intro u hu hmem
     have h1 := hsep u hmem.1 hmem.2
@@ -119,14 +119,14 @@ private lemma norm_p_near_origin_le (Lp : PeriodPair) {r M : ℝ} (hr : 0 < r)
     linarith
   have hd : DifferentiableOn ℂ f (closedBall 0 (r / 2)) :=
     (Lp.differentiableOn_weierstrassPExcept 0).mono hsub
-  have hR5 : r / 2 ≠ 0 := by positivity
+  have hHalfNeZero : r / 2 ≠ 0 := by positivity
   have hbound : ∀ u ∈ closedBall (0 : ℂ) (r / 2), ‖f u‖ ≤ M + 4 / r ^ 2 := by
     intro u hu
     refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball
-      (by rw [← closure_ball (0 : ℂ) hR5] at hd; exact hd.diffContOnCl) ?_
-      (by rwa [closure_ball (0 : ℂ) hR5])
+      (by rw [← closure_ball (0 : ℂ) hHalfNeZero] at hd; exact hd.diffContOnCl) ?_
+      (by rwa [closure_ball (0 : ℂ) hHalfNeZero])
     intro v hWitness
-    rw [frontier_ball (0 : ℂ) hR5, mem_sphere, dist_zero_right] at hWitness
+    rw [frontier_ball (0 : ℂ) hHalfNeZero, mem_sphere, dist_zero_right] at hWitness
     have hfv : f v = Lp.weierstrassP v - 1 / v ^ 2 := by rw [hf v]; ring
     rw [hfv]
     refine (norm_sub_le _ _).trans ?_
@@ -136,11 +136,11 @@ private lemma norm_p_near_origin_le (Lp : PeriodPair) {r M : ℝ} (hr : 0 < r)
     linarith [hM v hWitness]
   have hmaps : MapsTo f (ball (0 : ℂ) (r / 2)) (closedBall (f 0) (M + 4 / r ^ 2)) := by
     intro u hu
-    rw [mem_closedBall, hfNeZero2, dist_zero_right]
+    rw [mem_closedBall, hfZero, dist_zero_right]
     exact hbound u (ball_subset_closedBall hu)
   have hs := Complex.dist_le_div_mul_dist_of_mapsTo_ball (hd.mono ball_subset_closedBall) hmaps
     (mem_ball_zero_iff.2 hw)
-  rw [hfNeZero2, dist_zero_right, dist_zero_right] at hs
+  rw [hfZero, dist_zero_right, dist_zero_right] at hs
   rw [hf w]
   refine (norm_add_le _ _).trans ?_
   rw [norm_div, norm_one, norm_pow]
@@ -162,8 +162,8 @@ private lemma norm_p_on_half_radius_le (Lp : PeriodPair) {r : ℝ} (hr : 0 < r)
     ⟨((r / 2 : ℝ) : ℂ), by
       rw [mem_sphere, dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos (by positivity)]⟩
-  obtain ⟨u₀, hAux4, hmax⟩ := (isCompact_sphere (0 : ℂ) (r / 2)).exists_isMaxOn hsne hcont
-  rw [mem_sphere, dist_zero_right] at hAux4
+  obtain ⟨u₀, hu0Mem, hmax⟩ := (isCompact_sphere (0 : ℂ) (r / 2)).exists_isMaxOn hsne hcont
+  rw [mem_sphere, dist_zero_right] at hu0Mem
   set Y := ‖Lp.weierstrassP u₀‖
   have hM : ∀ u : ℂ, ‖u‖ = r / 2 → ‖Lp.weierstrassP u‖ ≤ Y := fun u hu =>
     isMaxOn_iff.1 hmax u (by rwa [mem_sphere, dist_zero_right])
@@ -174,24 +174,24 @@ private lemma norm_p_on_half_radius_le (Lp : PeriodPair) {r : ℝ} (hr : 0 < r)
     have e1 : 1 / (r / 4) ^ 2 = 16 / r ^ 2 := by field_simp; ring
     have e2 : (Y + 4 / r ^ 2) / (r / 2) * (r / 4) = (Y + 4 / r ^ 2) / 2 := by field_simp; ring
     rwa [e1, e2] at this
-  have hIdentity : r / 4 ≤ infDist u₀ (Lp.lattice : Set ℂ) := by
+  have hInfDist : r / 4 ≤ infDist u₀ (Lp.lattice : Set ℂ) := by
     refine (le_infDist hNonzero).2 fun ω hω => ?_
     rw [dist_eq_norm]
     by_cases h0 : ω = 0
-    · rw [h0, sub_zero, hAux4]; linarith
+    · rw [h0, sub_zero, hu0Mem]; linarith
     · have h1 := hsep ω hω h0
       have h2 := norm_sub_norm_le ω u₀
       rw [norm_sub_rev] at h2
       linarith
   have hY := norm_p_le_of_circle_bound Lp (R := r / 4) (by positivity)
-    (fun ω hω h0 => by linarith [hsep ω hω h0]) hC hIdentity
+    (fun ω hω h0 => by linarith [hsep ω hω h0]) hC hInfDist
   intro u hu
   refine (hM u hu).trans ?_
   have : 0 < 1 / r ^ 2 := by positivity
-  have e3 : 16 / r ^ 2 + (Y + 4 / r ^ 2) / 2 = Y / 2 + 18 * (1 / r ^ 2) := by ring
-  have hEstimate12 : 36 / r ^ 2 = 36 * (1 / r ^ 2) := by ring
-  rw [e3] at hY
-  rw [hEstimate12]
+  have hArith : 16 / r ^ 2 + (Y + 4 / r ^ 2) / 2 = Y / 2 + 18 * (1 / r ^ 2) := by ring
+  have hAuxEq10 : 36 / r ^ 2 = 36 * (1 / r ^ 2) := by ring
+  rw [hArith] at hY
+  rw [hAuxEq10]
   linarith
 
 private lemma norm_p_le_of_lattice_separation (Lp : PeriodPair) {r p : ℝ} (hr : 0 < r)
@@ -219,42 +219,42 @@ open Classical in
 private lemma torsion_x_bound_of_period_and_p_repr
     (hper : ∀ (W : WeierstrassCurve ℂ) (Lp : PeriodPair), IsCompatiblePeriodPair W Lp →
       0 < invariantSize W → ∀ ω ∈ Lp.lattice, ω ≠ 0 → 3 * invariantSize W ^ (-(1 / 12 : ℝ)) ≤ ‖ω‖)
-    (hTrans3 : ∀ {L : Type} [Field L] [NumberField L] (W : WeierstrassCurve L), W.Δ ≠ 0 →
+    (hTorsionUniformization : ∀ {L : Type} [Field L] [NumberField L] (W : WeierstrassCurve L), W.Δ ≠ 0 →
       ∀ (v : NumberField.InfinitePlace L) (p : ℕ) (P : W.toAffine.Point), P ≠ 0 → p • P = 0 →
         ∃ (Lp : PeriodPair) (z : ℂ), IsCompatiblePeriodPair (W.map v.embedding) Lp ∧
           z ∉ Lp.lattice ∧ (p : ℂ) * z ∈ Lp.lattice ∧
             v.embedding (P.xRep 0 + W.b₂ / 12) = Lp.weierstrassP z) :
     infinitePlaceTorsionXBound := by
-  intro L _ _ W p T hΔ hp hFifth hT k hk v
+  intro L _ _ W p T hΔ hp hpHyp hT k hk v
   rw [Finset.mem_Ico] at hk
   have hP : k • T ≠ 0 := by
     intro h
     have := Nat.le_of_dvd (by omega) (addOrderOf_dvd_of_nsmul_eq_zero h)
     omega
   have hpP : p • (k • T) = 0 := by rw [smul_comm, ← hT, addOrderOf_nsmul_eq_zero, smul_zero]
-  obtain ⟨Lp, z, hW, hz, hpz, hx⟩ := hTrans3 W hΔ v p (k • T) hP hpP
+  obtain ⟨Lp, z, hW, hz, hpz, hx⟩ := hTorsionUniformization W hΔ v p (k • T) hP hpP
   set W' := W.map v.embedding with hW'
-  have hDeltaAux : W'.Δ ≠ 0 := by rw [hW', map_Δ]; exact (map_ne_zero v.embedding).2 hΔ
+  have hDiscNeZero : W'.Δ ≠ 0 := by rw [hW', map_Δ]; exact (map_ne_zero v.embedding).2 hΔ
   set s := invariantSize W'
   have hs : 0 < s := by
     by_contra hle
     have h3 : ‖W'.c₄‖ ^ 3 ≤ 0 := le_trans (le_max_left _ _) (not_lt.1 hle)
     have h2 : ‖W'.c₆‖ ^ 2 ≤ 0 := le_trans (le_max_right _ _) (not_lt.1 hle)
-    have hEstimate12 : W'.c₄ = 0 := by
+    have hAuxEq10 : W'.c₄ = 0 := by
       have : ‖W'.c₄‖ ^ 3 = 0 := le_antisymm h3 (by positivity)
       exact norm_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 this)
-    have hSix2 : W'.c₆ = 0 := by
+    have hC6Zero : W'.c₆ = 0 := by
       have : ‖W'.c₆‖ ^ 2 = 0 := le_antisymm h2 (by positivity)
       exact norm_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 this)
-    apply hDeltaAux
+    apply hDiscNeZero
     have := W'.c_relation
-    rw [hEstimate12, hSix2] at this
+    rw [hAuxEq10, hC6Zero] at this
     have h1728 : (1728 : ℂ) ≠ 0 := by norm_num
     exact (mul_eq_zero.1 (by rw [this]; ring)).resolve_left h1728
   set ρ := s ^ (-(1 / 12 : ℝ))
   have hρ : 0 < ρ := Real.rpow_pos_of_pos hs _
   have hsep : ∀ ω ∈ Lp.lattice, ω ≠ 0 → 3 * ρ ≤ ‖ω‖ := hper W' Lp hW hs
-  have hp' : (5 : ℝ) ≤ p := by exact_mod_cast hFifth
+  have hp' : (5 : ℝ) ≤ p := by exact_mod_cast hpHyp
   have hp0 : (0 : ℝ) < p := by linarith
   have hdist : ∀ ω ∈ Lp.lattice, 3 * ρ / p ≤ ‖z - ω‖ := by
     intro ω hω
@@ -269,7 +269,7 @@ private lemma torsion_x_bound_of_period_and_p_repr
     rw [norm_mul, Complex.norm_natCast] at this
     rw [div_le_iff₀ hp0]; linarith
   have hbound := norm_p_le_of_lattice_separation Lp (by positivity) hsep hp' hdist
-  have hAux : ‖Lp.weierstrassP z‖ ≤ (p : ℝ) ^ 2 / ρ ^ 2 := by
+  have hWeierBound : ‖Lp.weierstrassP z‖ ≤ (p : ℝ) ^ 2 / ρ ^ 2 := by
     refine hbound.trans ?_
     have e : (p : ℝ) ^ 2 / (3 * ρ) ^ 2 + 80 / (p * (3 * ρ) ^ 2) =
         ((p : ℝ) ^ 2 + 80 / p) / 9 / ρ ^ 2 := by
@@ -283,13 +283,13 @@ private lemma torsion_x_bound_of_period_and_p_repr
   have hsize : max (v W.c₄ ^ 3) (v W.c₆ ^ 2) = s := by
     simp only [s, invariantSize, hW', map_c₄, map_c₆, NumberField.InfinitePlace.norm_embedding_eq]
   rw [hWitness, hsize]
-  have hRhoPowTwelve : ρ ^ 12 = s⁻¹ := by
+  have hRhoPow : ρ ^ 12 = s⁻¹ := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hs.le]
     norm_num [Real.rpow_neg_one]
   calc ‖Lp.weierstrassP z‖ ^ 6 ≤ ((p : ℝ) ^ 2 / ρ ^ 2) ^ 6 :=
-        pow_le_pow_left₀ (norm_nonneg _) hAux 6
+        pow_le_pow_left₀ (norm_nonneg _) hWeierBound 6
     _ = (p : ℝ) ^ 12 * s := by
-        rw [div_pow, ← pow_mul, ← pow_mul, hRhoPowTwelve]; field_simp
+        rw [div_pow, ← pow_mul, ← pow_mul, hRhoPow]; field_simp
 
 theorem infinite_x_bound_of_period_lower_bound : infiniteXBoundOfPeriodLowerBound := fun hU hA _ =>
   torsion_x_bound_of_period_and_p_repr invariant_size_period_lower_bound

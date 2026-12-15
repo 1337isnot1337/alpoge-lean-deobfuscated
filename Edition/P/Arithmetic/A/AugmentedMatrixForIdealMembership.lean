@@ -42,7 +42,7 @@ theorem augmented_bound_of_lift : IdealSyzygyFromUniversal := by
     have h2 : g + g * g ≤ G^[2] g := hG.val_add_le h1 (hG.val_prod_le_add h0 h0)
     exact hL.le (hG.growth_le_step h2) (by norm_num)
   have hμ : card μ ≤ g := by have := hA.1; omega
-  have hUpper : Small2 (g + g * g) (augmentedMatrix5 A f) := by
+  have hAdmissible : Small2 (g + g * g) (augmentedMatrix5 A f) := by
     refine ⟨?_, fun m s => ?_⟩
     · simp only [Fintype.card_sum, Fintype.card_prod]
       have := hA.1
@@ -54,7 +54,7 @@ theorem augmented_bound_of_lift : IdealSyzygyFromUniversal := by
         by_cases h : m = p.1
         · simpa [augmentedMatrix5, h] using (polynomial_bound_properties2 σ σ g _ _ 0).1 (by omega) (hf p.2)
         · simpa [augmentedMatrix5, h] using (polynomial_bound_properties2 σ σ (g + g * g) 0 0 0).2.1
-  obtain ⟨n, B', hB', hAB', hSolution⟩ := hS (g + g * g) σ μ (ι ⊕ μ × κ) (augmentedMatrix5 A f) hUpper
+  obtain ⟨n, B', hB', hAB', hBSpec⟩ := hS (g + g * g) σ μ (ι ⊕ μ × κ) (augmentedMatrix5 A f) hAdmissible
   refine ⟨n, B'.submatrix Sum.inl id, ⟨?_, fun i l => (polynomial_bound_properties2 σ σ _ _ _ 0).1 hg₀ (hB'.2 _ _)⟩, ?_, ?_⟩
   · have := hB'.1
     simp only [Fintype.card_sum, Fintype.card_prod] at this
@@ -71,7 +71,7 @@ theorem augmented_bound_of_lift : IdealSyzygyFromUniversal := by
     rw [hAB]
     exact neg_mem (Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩))
   · intro Λ _ hunit x hx
-    have hUnit3 : IsUnit ((G (g + g * g))! : Λ) :=
+    have hFactUnit : IsUnit ((G (g + g * g))! : Λ) :=
       isUnit_of_dvd_unit (Nat.cast_dvd_cast (Nat.factorial_dvd_factorial hg₀)) hunit
     choose c hc using fun m => Ideal.mem_span_range_iff_exists_fun.mp (hx m)
     let x' : ι ⊕ μ × κ → MvPolynomial σ Λ := Sum.elim x fun p => -c p.1 p.2
@@ -82,7 +82,7 @@ theorem augmented_bound_of_lift : IdealSyzygyFromUniversal := by
       have e : x' ∘ Sum.inl = x := rfl
       rw [e, ← hc m]
       simp [x', mul_comm]
-    obtain ⟨z, hz⟩ := hSolution Λ trivial hUnit3 x' hx'
+    obtain ⟨z, hz⟩ := hBSpec Λ trivial hFactUnit x' hx'
     refine ⟨z, funext fun i => ?_⟩
     simpa [Matrix.mulVec, dotProduct, x'] using congrFun hz (Sum.inl i)
 

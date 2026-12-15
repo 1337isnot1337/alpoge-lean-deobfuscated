@@ -33,18 +33,18 @@ private theorem exists_generating_subset_of_finrank (F : Type) [Field F] [Number
         apply htop
         rw [eq_top_iff, ← hS]
         exact IntermediateField.adjoin_le_iff.mpr hsub
-      obtain ⟨s, hsS, hSqrtBound⟩ := Set.not_subset.mp hnot
+      obtain ⟨s, hsS, hsNotMem⟩ := Set.not_subset.mp hnot
       classical
       have hlt : IntermediateField.adjoin ℚ (T : Set F) <
           IntermediateField.adjoin ℚ ((insert s T : Finset F) : Set F) := by
         refine lt_of_le_of_ne (IntermediateField.adjoin.mono _ _ _ ?_) ?_
         · simp
         · intro heq
-          apply hSqrtBound
+          apply hsNotMem
           rw [heq]
           exact IntermediateField.subset_adjoin _ _ (by simp)
-      have hDrop := IntermediateField.finrank_lt_of_gt (L := F) hlt
-      obtain ⟨U, hUS, hcard, hU⟩ := ih _ (hn ▸ hDrop) (insert s T)
+      have hFinrankLt := IntermediateField.finrank_lt_of_gt (L := F) hlt
+      obtain ⟨U, hUS, hcard, hU⟩ := ih _ (hn ▸ hFinrankLt) (insert s T)
         (by simpa [Set.insert_subset_iff] using ⟨hsS, hTS⟩) rfl
       refine ⟨U, hUS, ?_, hU⟩
       have := Finset.card_insert_le s T

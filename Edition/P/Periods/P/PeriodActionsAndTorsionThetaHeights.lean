@@ -44,7 +44,7 @@ theorem exists_galois_rep_on_sections [NumberField K] {A : AbelianVariety4 K}
         change specMap3 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.toSchemeHom =
           specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 (τ.1 : ℂ →+* ℂ) ≫ P.toSchemeHom
         simp [specMap3]) }
-  have exists_gl_conj_of_reindex (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
+  have hTransport (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Points2.ext (by
     change specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 e ≫ _ =
       specMap3 e ≫ specMap3 (ν.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) ≫ _
@@ -57,7 +57,7 @@ theorem exists_galois_rep_on_sections [NumberField K] {A : AbelianVariety4 K}
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
       refine ⟨S, fun σ k => ?_⟩
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
-      rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
+      rw [hTransport σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   refine ⟨φ, ga, fun _ _ => rfl, fun σ γ B hσ h => ?_⟩
   have hFixK2 : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
@@ -66,8 +66,8 @@ theorem exists_galois_rep_on_sections [NumberField K] {A : AbelianVariety4 K}
       (by rw [map_nsmul, ← ha, ← map_nsmul, hP, map_zero]) (by
         rw [map_nsmul, ← hb, ← map_nsmul, hQ, map_zero])
       ⟨Torsion7.mem_fixing_group_of_fixes_image hFixK2, by
-        rw [← ha, ← ha']; exact exists_gl_conj_of_reindex _ γ hσ P⟩ ⟨Torsion7.mem_fixing_group_of_fixes_image hFixK2, by
-          rw [← hb, ← hb']; exact exists_gl_conj_of_reindex _ γ hσ Q⟩
+        rw [← ha, ← ha']; exact hTransport _ γ hσ P⟩ ⟨Torsion7.mem_fixing_group_of_fixes_image hFixK2, by
+          rw [← hb, ← hb']; exact hTransport _ γ hσ Q⟩
 
 theorem eq_sixteen_smul_of_congruences {κ : Type} [Fintype κ] [DecidableEq κ] {r : Matrix κ κ ProfiniteIntegers2} {c : ProfiniteIntegers2}
     {E D : Matrix κ κ ℤ}
@@ -93,7 +93,7 @@ theorem galois_theta_transformation {A : AbelianVariety5 K} {F : AnalyticUniform
       Torsion7.RespectsTorsionPairing j φ B σ →
       TransformsWeilPairing j γ σ fun a b => B a b) {T : (symplecticIndex g → ℝ) →ₗ[ℝ] RealCoordinatePair (Fin g)}
         (hSurj28 : Function.Surjective T)
-    (hjT : ∀ x, j (T x) = F.exp (F.period *ᵥ fun i => (x i : ℂ))) (zero : ∀ m : symplecticIndex g → ℤ,
+    (hjExp2 : ∀ x, j (T x) = F.exp (F.period *ᵥ fun i => (x i : ℂ))) (zero : ∀ m : symplecticIndex g → ℤ,
       j (T fun i => m i) = 0)
     (hsym : ∀ x y, symplecticPairing3 (T x) (T y) = x ⬝ᵥ E.map (↑) *ᵥ y) (σ : pointwiseFixingSubgroup (e '' K)) :
     ∃ G, IsThetaForm Ω 1 G ∧ (∀ l, j l = 0 → twisted_translate 1 (16 • l) G = G) ∧ ∀ n : ℕ,
@@ -105,7 +105,7 @@ theorem galois_theta_transformation {A : AbelianVariety5 K} {F : AnalyticUniform
             (U a) (U b)) := by
   have hFixK2 : ∀ z ∈ K, σ.1 (e z) = e z := fun z hz => σ.2 _ ⟨z, hz, rfl⟩
   obtain ⟨s, hσ⟩ := exists_fixing_group_elem_of_complex_aut e hFixK2
-  obtain ⟨B, G, int, holomorphic, law⟩ := Torsion7.exists_integral_form_and_theta_lifts ga hFixK2
+  obtain ⟨B, G, int, hGrade, law⟩ := Torsion7.exists_integral_form_and_theta_lifts ga hFixK2
   have pair := key σ.1 s B hσ (Torsion7.respects_pairing_of_linear_lifts hFixK2 int fun n n0 =>
     (law n n0).imp fun U ⟨_, h⟩ a o => ⟨(h a o).1, (h a o).2.2⟩)
   choose D hD using fun a b => int _ (zero (Pi.single a 1)) _ (zero (Pi.single b 1))
@@ -117,14 +117,14 @@ theorem galois_theta_transformation {A : AbelianVariety5 K} {F : AnalyticUniform
     have u (a : symplecticIndex g) : (fun i => ((Pi.single a 1 : _ → ℤ) i : ℝ)) = Pi.single a 1 :=
       funext fun i => by simp [Pi.single_apply]
     simp [← hD, u]
-  have target_matches : of D = 16 • E := eq_sixteen_smul_of_congruences ((Group.isUnit _).map F.law) (inv ⟨s.1, s.2⟩) fun n =>
-    (pairing_conj_of_cyclotomic (s := ⟨s.1, s.2⟩) hχ hσ hjT hsym hD pair n).imp fun _ h => h.2
+  have hOfD : of D = 16 • E := eq_sixteen_smul_of_congruences ((Group.isUnit _).map F.law) (inv ⟨s.1, s.2⟩) fun n =>
+    (pairing_conj_of_cyclotomic (s := ⟨s.1, s.2⟩) hχ hσ hjExp2 hsym hD pair n).imp fun _ h => h.2
   have eq (a b) : B a b = 16 * symplecticPairing3 a b := by
     obtain ⟨x, rfl⟩ := hSurj28 a
     obtain ⟨y, rfl⟩ := hSurj28 b
-    rw [hD, hsym, target_matches, show (16 • E).map ((↑) : ℤ → ℝ) = (16 : ℝ) • E.map (↑) from
+    rw [hD, hsym, hOfD, show (16 • E).map ((↑) : ℤ → ℝ) = (16 : ℝ) • E.map (↑) from
       ext fun a b => Int.cast_mul 16 (E a b), smul_mulVec, dotProduct_smul, smul_eq_mul]
-  refine ⟨G, (holomorphic eq).1, (holomorphic eq).2, fun n n0 => (law n n0).imp fun U => .imp fun d h a o =>
+  refine ⟨G, (hGrade eq).1, (hGrade eq).2, fun n n0 => (law n n0).imp fun U => .imp fun d h a o =>
     ⟨(h a o).1.2, (h a o).2.1, fun b q => ((h a o).2.2 b q).trans ?_⟩⟩
   rw [eq, Complex.ofReal_mul, Complex.ofReal_ofNat]
 
@@ -138,14 +138,14 @@ theorem AnalyticUniformization2.exists_affinePairCover2 [NumberField K] {A : Abe
     (X.map ((↑) : ℤ → R)).det = X.det :=
     ((Int.castRingHom R).map_det X).symm
   rw [det_mul, cast, mul_ne_zero_iff, Int.cast_ne_zero] at det
-  have jacDet : C.det ≠ 0 := fun z => det.2 (by rw [← hC, det_mul, z, mul_zero])
+  have hDetNe : C.det ≠ 0 := fun z => det.2 (by rw [← hC, det_mul, z, mul_zero])
   obtain ⟨P, hper⟩ := hOmegaPos.exists_period_map_equiv
   let T : (symplecticIndex g → ℝ) →ₗ[ℝ] RealCoordinatePair (Fin g) :=
     (LinearEquiv.sumArrowLequivProdArrow _ _ ℝ ℝ).toLinearMap ∘ₗ (C.map (↑)).mulVecLin
   have hT (x) : N *ᵥ periodMap Ω (T x) = F.period *ᵥ fun i => (x i : ℂ) := by
     rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, fromCols_mulVec, one_mulVec, periodMap]
     congr 3 <;> exact funext fun i => by simp [T, complexifyVector, mulVec, dotProduct]
-  have hM4 (m : symplecticIndex g → ℤ) :
+  have hTEq (m : symplecticIndex g → ℤ) :
     T (fun i => m i) = integerToRealPair ((C *ᵥ m) ∘ Sum.inl, (C *ᵥ m) ∘ Sum.inr) := by
     ext <;> simp [T, integerToRealPair, mulVec, dotProduct]
   have inj : Function.Injective N.mulVec :=
@@ -153,16 +153,16 @@ theorem AnalyticUniformization2.exists_affinePairCover2 [NumberField K] {A : Abe
   let j : RealCoordinatePair (Fin g) →+ Abelian2.ComplexPoints2 (Abelian2.toVariety4 A) e :=
     (F.exp.comp N.mulVecLin.toAddMonoidHom).comp P.toLinearEquiv.toAddMonoidHom
   have hj (a) : j a = F.exp (N *ᵥ periodMap Ω a) := by rw [← hper]; rfl
-  have hjT (x) : j (T x) = F.exp (F.period *ᵥ fun i => (x i : ℂ)) := by rw [hj, hT]
-  have zero (m : symplecticIndex g → ℤ) : j (T fun i => m i) = 0 := (hjT _).trans ((F.kernel _).2 ⟨m, by simp⟩)
+  have hjExp2 (x) : j (T x) = F.exp (F.period *ᵥ fun i => (x i : ℂ)) := by rw [hj, hT]
+  have zero (m : symplecticIndex g → ℤ) : j (T fun i => m i) = 0 := (hjExp2 _).trans ((F.kernel _).2 ⟨m, by simp⟩)
   have t : Abelian2.IsPeriodUniformization (Abelian2.toVariety4 A) Ω j := ⟨F.dim_eq, hOmegaPos, ⟨fun a z => by
       obtain ⟨m, hm⟩ := (F.kernel _).1 ((hj a).symm.trans z)
       exact mem_lattice_iff_eq_int_pair.2 ⟨_, (P.injective (by
-        rw [hper]; exact inj (by rw [hT, hm]; simp))).trans (hM4 m)⟩,
-    C.det.natAbs, Int.natAbs_ne_zero.2 jacDet, fun l hl => by
+        rw [hper]; exact inj (by rw [hT, hm]; simp))).trans (hTEq m)⟩,
+    C.det.natAbs, Int.natAbs_ne_zero.2 hDetNe, fun l hl => by
       obtain ⟨l, rfl⟩ := mem_lattice_iff_eq_int_pair.1 hl
       have := zero (C.adjugate *ᵥ Sum.elim l.1 l.2)
-      rw [hM4, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec,
+      rw [hTEq, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec,
         show integerToRealPair _ = C.det • integerToRealPair l by
         ext <;> simp [integerToRealPair], map_zsmul] at this
       rwa [map_nsmul, natAbs_nsmul_eq_zero]⟩, _, F.parameter, F.exp, N,
@@ -179,22 +179,22 @@ theorem AnalyticUniformization2.exists_affinePairCover2 [NumberField K] {A : Abe
     simp [T, symplecticPairing3, dotProduct, neg_mulVec, sub_eq_add_neg, add_comm]
   have hSurj28 : Function.Surjective T :=
     (LinearEquiv.sumArrowLequivProdArrow _ _ ℝ ℝ).surjective.comp (mulVec_surjective_iff_isUnit.2
-    ((isUnit_iff_isUnit_det _).2 ((cast C ℝ).trans_ne (Int.cast_ne_zero.2 jacDet)).isUnit))
+    ((isUnit_iff_isUnit_det _).2 ((cast C ℝ).trans_ne (Int.cast_ne_zero.2 hDetNe)).isUnit))
   obtain ⟨φ, ga, mor, key⟩ := exists_galois_rep_on_sections t
   have exp (l) : j (k • integerToRealPair l) = 0 := by
-    obtain ⟨E', hEPrime⟩ := hE.exponent
+    obtain ⟨E', hExponent⟩ := hE.exponent
     have q : C * (E' * (Cᵀ * -J (Fin g) ℤ)) = k • 1 := (isRegular_of_isLeftRegular_det
-      (IsRegular.of_ne_zero jacDet).left).right (by
+      (IsRegular.of_ne_zero hDetNe).left).right (by
         beta_reduce
-        rw [Matrix.mul_assoc, Matrix.mul_assoc, hC, hEPrime, Matrix.mul_smul, Matrix.smul_mul, mul_one,
+        rw [Matrix.mul_assoc, Matrix.mul_assoc, hC, hExponent, Matrix.mul_smul, Matrix.smul_mul, mul_one,
           one_mul])
     have := zero ((E' * (Cᵀ * -J (Fin g) ℤ)) *ᵥ Sum.elim l.1 l.2)
-    rwa [hM4, mulVec_mulVec, q, smul_mulVec, one_mulVec,
+    rwa [hTEq, mulVec_mulVec, q, smul_mulVec, one_mulVec,
       show integerToRealPair _ = k • integerToRealPair l by ext <;> simp [integerToRealPair]] at this
-  have polynomial_action := galois_theta_transformation hχ inv ga key hSurj28 hjT zero hsym
+  have hFinalAux := galois_theta_transformation hχ inv ga key hSurj28 hjExp2 zero hsym
   clear_value j
   exact ⟨⟨Ω, j, φ, hOmegaPos, k₀, t.surjective, fun a z => mem_lattice_iff_eq_int_pair.1 (t.ker.1 z), exp,
-    polynomial_action⟩, ⟨N, hN, hj⟩, mor⟩
+    hFinalAux⟩, ⟨N, hN, hj⟩, mor⟩
 
 end Reduction24
 
@@ -248,7 +248,7 @@ theorem AnalyticUniformization2.exists_torsion_point_preimage (F : AnalyticUnifo
   obtain ⟨m, hm⟩ := (F.kernel _).1 ((F.exp.map_nsmul _ _).trans hy)
   refine ⟨F.torsion fun i => m i / N, ?_,
     (F.map_torsion _).trans (congrArg _ (smul_right_injective _ N₀ ?_))⟩
-  · have := (F.hGaloisAction 1 1 0 m).2 (by
+  · have := (F.smul_torsion_iff 1 1 0 m).2 (by
       have : Subsingleton (ZMod (1 : ℕ+)) := ZMod.subsingleton_iff.2 rfl
       exact Subsingleton.elim _ _)
     simp only [Pi.zero_apply, Int.cast_zero, PNat.val_ofNat, Nat.cast_one, div_one] at this
@@ -322,7 +322,7 @@ theorem GaloisThetaSystem2.exists_normalized_translate_height_le {C : Type} [Add
     (hx : X.map (M • x) = 0) : ∃ y, (thetaNullValue M X.Ω b₀)⁻¹ * X.translatedTheta a x = z.i y ∧
       logHeight₁ y ≤ logHeight z.y := by
   obtain ⟨ζ, hζ⟩ := z.root
-  obtain ⟨κ, kappa, hκ⟩ := z.hMatches
+  obtain ⟨κ, hKappa, hκ⟩ := z.hMatches
   rw [eq] at hκ
   rcases X.translate_eq_zero_or_phase_mul_theta M₀ d a hx with v | ⟨m, r, v⟩
   · exact ⟨0, by rw [v, mul_zero, map_zero], by simpa using logHeight_nonneg _⟩
@@ -333,7 +333,7 @@ theorem GaloisThetaSystem2.exists_normalized_translate_height_le {C : Type} [Add
   have zero : logHeight₁ ζ = 0 := (mul_eq_zero.1 ((logHeight₁_pow ζ (2 * M ^ 2)).symm.trans
     (by rw [one, logHeight₁_one]))).resolve_left (by positivity)
   refine ⟨ζ ^ m * (z.y r / z.y b₀), ?_, (logHeight₁_mul_le _ _).trans ?_⟩
-  · rw [v, hκ, map_mul, map_zpow₀, hζ, map_div₀, ← mul_div_mul_left (z.i _) _ kappa, mul_left_comm,
+  · rw [v, hκ, map_mul, map_zpow₀, hζ, map_div₀, ← mul_div_mul_left (z.i _) _ hKappa, mul_left_comm,
       inv_mul_eq_div]
     rfl
   · rw [logHeight₁_zpow, zero, mul_zero, zero_add]

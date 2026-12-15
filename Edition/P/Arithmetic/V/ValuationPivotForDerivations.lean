@@ -87,7 +87,7 @@ private theorem pderiv_degree_and_coeff_l1_norm_le (P : MvPolynomial σ ℤ) (i 
     · simp [h0]
     · refine (total_degree_monomial_le_sum3 _ _).trans ?_
       have hle : Finsupp.single i 1 ≤ m := Finsupp.single_le_iff.mpr (by omega)
-      have hdeg : ((m - Finsupp.single i 1).sum fun _ e => e) + 1 = m.sum fun _ e => e := by
+      have hDegreeSucc : ((m - Finsupp.single i 1).sum fun _ e => e) + 1 = m.sum fun _ e => e := by
         conv_rhs => rw [← tsub_add_cancel_of_le hle]
         rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
       have := le_totalDegree hm
@@ -129,7 +129,7 @@ private theorem bounded_iterate_pderiv2 {s : ℕ} {P : MvPolynomial σ ℤ} (hP 
 
 end Norm
 
-section DerivationExtension2
+section CharZeroField
 variable {M : Type} [Field M] [CharZero M]
 
 private theorem derivation_aeval_eq_sum_pderiv38 {ι : Type} [Fintype ι] (D : Derivation ℚ M M) (f : ι → M) (P : MvPolynomial ι ℤ) :
@@ -171,12 +171,12 @@ private theorem derivation_eq_zero_of_is_algebraic7 (D : Derivation ℚ M M) (A 
         Derivation.leibniz, Derivation.leibniz_pow, hc, smul_zero, add_zero]
       simp only [smul_eq_mul, nsmul_eq_mul, map_mul, map_natCast]
       ring
-  obtain ⟨q, hqPos2, hq⟩ := hx
+  obtain ⟨q, hqProp, hq⟩ := hx
   by_contra hCoeff2
   have ex : ∃ d, ∃ q : Polynomial A, q ≠ 0 ∧ Polynomial.aeval x q = 0 ∧ q.natDegree = d :=
-    ⟨_, q, hqPos2, hq, rfl⟩
+    ⟨_, q, hqProp, hq, rfl⟩
   obtain ⟨r, hr0, hr, hrd⟩ := Nat.find_spec ex
-  have hDerivative : Polynomial.aeval x (Polynomial.derivative r) = 0 := by
+  have hDerivRootZero : Polynomial.aeval x (Polynomial.derivative r) = 0 := by
     have h := key r
     rw [hr, map_zero] at h
     exact (mul_eq_zero.1 h.symm).resolve_right hCoeff2
@@ -184,19 +184,19 @@ private theorem derivation_eq_zero_of_is_algebraic7 (D : Derivation ℚ M M) (A 
   · rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.aeval_C] at hr
     have hc : r.coeff 0 = 0 := Subtype.ext hr
     exact hr0 (by rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hc, map_zero])
-  · have hNonzero : Polynomial.derivative r ≠ 0 := fun h => h0 (Polynomial.natDegree_eq_zero_of_derivative_eq_zero h)
-    exact Nat.find_min ex (by rw [← hrd]; exact Polynomial.natDegree_derivative_lt h0) ⟨_, hNonzero, hDerivative, rfl⟩
+  · have hDerivNeZero : Polynomial.derivative r ≠ 0 := fun h => h0 (Polynomial.natDegree_eq_zero_of_derivative_eq_zero h)
+    exact Nat.find_min ex (by rw [← hrd]; exact Polynomial.natDegree_derivative_lt h0) ⟨_, hDerivNeZero, hDerivRootZero, rfl⟩
 
 private theorem is_algebraic_of_alg_of_size {ι : Type} {g : ℕ} {y : ι → M}
     (hy : AlgebraicIndependent ℚ y) {a : M} (ha : AlgOfSize2 g y a) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) a := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := ha
+  obtain ⟨H, hHNeZero8, -, hH⟩ := ha
   by_contra hna
   have hind : AlgebraicIndependent ℚ fun o : Option ι => o.elim a y :=
     AlgebraicIndependent.option_iff.2 ⟨hy, hna⟩
   have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
     (algebraicIndependent_iff.1 hind) _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hH)
-  exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
+  exact hHNeZero8 (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
 
 private theorem aeval_ne_zero_of_algebraic_independent7 {ι : Type} {x : ι → M} (hx : AlgebraicIndependent ℚ x) {Q : MvPolynomial ι ℤ}
     (hQ : Q ≠ 0) : aeval x Q ≠ 0 := by
@@ -227,7 +227,7 @@ private theorem derivation_vanishes_earlier_vars {n : ℕ} {D : Fin n → Deriva
   exact derivation_eq_zero_of_is_algebraic7 (D j) _ (fun a ha => hle ha)
     (is_algebraic_of_alg_of_size (ht.comp _ Subtype.val_injective) hx)
 
-end DerivationExtension2
+end CharZeroField
 
 section Taylor
 variable {M : Type} [Field M] [CharZero M]
@@ -251,12 +251,12 @@ private theorem valuation_nat_cast_eq_one2 (O : ValuationSubring M) (hq : ∀ q 
 
 private theorem exists_derivative_valuation_le_next_mul (O : ValuationSubring M) (hq : ∀ q : ℚ, (q : M) ∈ O) (F : Polynomial M) (r ξ : M)
     (w : ℕ → M) (hw : ∀ l, ((⇑Polynomial.derivative)^[l] F).eval r = w l) (hξ : ξ ≠ 0)
-    (hRoot5 : F.eval (r - ξ) = 0) (h0 : w 0 ≠ 0) (hchain : ∀ l, w l = 0 → w (l + 1) = 0) :
+    (hEvalZero70 : F.eval (r - ξ) = 0) (h0 : w 0 ≠ 0) (hchain : ∀ l, w l = 0 → w (l + 1) = 0) :
     ∃ l, w l ≠ 0 ∧ O.valuation (w l) ≤ O.valuation (w (l + 1) * ξ) := by
   by_contra hcon
   have hlt : ∀ l, w l ≠ 0 → O.valuation (w (l + 1) * ξ) < O.valuation (w l) :=
     fun l hl => lt_of_not_ge fun h => hcon ⟨l, hl, h⟩
-  have hNz2 : O.valuation (w 0) ≠ 0 := (Valuation.ne_zero_iff _).2 h0
+  have hValNeZero : O.valuation (w 0) ≠ 0 := (Valuation.ne_zero_iff _).2 h0
   have small : ∀ k, O.valuation (w (k + 1) * ξ ^ (k + 1)) < O.valuation (w 0) := by
     intro k
     induction k with
@@ -264,7 +264,7 @@ private theorem exists_derivative_valuation_le_next_mul (O : ValuationSubring M)
     | succ k ih =>
       by_cases hk : w (k + 1) = 0
       · rw [hchain _ hk, zero_mul, map_zero]
-        exact zero_lt_iff.2 hNz2
+        exact zero_lt_iff.2 hValNeZero
       · calc O.valuation (w (k + 1 + 1) * ξ ^ (k + 1 + 1))
             = O.valuation (w (k + 1 + 1) * ξ) * O.valuation (ξ ^ (k + 1)) := by
               rw [← map_mul, pow_succ' ξ (k + 1), mul_assoc]
@@ -272,7 +272,7 @@ private theorem exists_derivative_valuation_le_next_mul (O : ValuationSubring M)
               mul_lt_mul_right_of_ne_zero5 (hlt _ hk) ((Valuation.ne_zero_iff _).2 (pow_ne_zero _ hξ))
           _ = O.valuation (w (k + 1) * ξ ^ (k + 1)) := (map_mul _ _ _).symm
           _ < O.valuation (w 0) := ih
-  have hPointwise : ∀ k, O.valuation ((Polynomial.taylor r F).coeff k * (-ξ) ^ k) = O.valuation (w k * ξ ^ k) := by
+  have hValTerm : ∀ k, O.valuation ((Polynomial.taylor r F).coeff k * (-ξ) ^ k) = O.valuation (w k * ξ ^ k) := by
     intro k
     have hk : (k.factorial : M) * (Polynomial.taylor r F).coeff k = w k := by
       rw [Polynomial.taylor_coeff, ← hw, ← Polynomial.factorial_smul_hasseDeriv, LinearMap.smul_apply,
@@ -280,13 +280,13 @@ private theorem exists_derivative_valuation_le_next_mul (O : ValuationSubring M)
     rw [← hk, map_mul, map_mul, map_mul,
       valuation_nat_cast_eq_one2 O hq (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)), one_mul, map_pow, map_pow,
       Valuation.map_neg]
-  have hsum := hRoot5
+  have hsum := hEvalZero70
   have hw0 : F.eval r = w 0 := hw 0
   rw [show r - ξ = -ξ + r by ring, ← Polynomial.taylor_eval, Polynomial.eval_eq_sum_range,
     Finset.sum_range_succ', pow_zero, mul_one, Polynomial.taylor_coeff_zero, hw0] at hsum
   have hlt' : O.valuation (∑ k ∈ Finset.range (Polynomial.taylor r F).natDegree,
       (Polynomial.taylor r F).coeff (k + 1) * (-ξ) ^ (k + 1)) < O.valuation (w 0) :=
-    O.valuation.map_sum_lt hNz2 fun k _ => (hPointwise (k + 1)).trans_lt (small k)
+    O.valuation.map_sum_lt hValNeZero fun k _ => (hValTerm (k + 1)).trans_lt (small k)
   have hS := congrArg O.valuation (add_eq_zero_iff_eq_neg.1 hsum)
   rw [Valuation.map_neg] at hS
   rw [hS] at hlt'
@@ -347,14 +347,13 @@ private theorem pderiv_rename_eq_zero_of_not_mem_range8 {σ τ : Type} (f : σ �
   obtain ⟨x, -, hx⟩ := Finset.mem_image.1 (vars_rename f P h)
   exact hj x hx
 
-private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [CharZero M] (O : ValuationSubring M)
-    (hq : ∀ q : ℚ, (q : M) ∈ O)
+private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [CharZero M] (O : ValuationSubring M) (hq : ∀ q : ℚ, (q : M) ∈ O)
     {n s : ℕ} {t : Fin n → M} {D : Fin n → Derivation ℚ M M} (ht : AlgebraicIndependent ℚ t) (hD : isDualDerivationBasis D t)
     (i : Fin n) {x : M} (hx : AlgOfSize2 s (fun j : Set.Iio i => t j) x) :
     ∃ p : MvPolynomial (Fin n) ℤ, Bounded2 (s * s + s) p ∧ (∀ j, i < j → pderiv j p = 0) ∧ aeval t p ≠ 0 ∧
       t i - x ≠ 0 ∧ O.valuation (aeval t p) ≤ O.valuation (aeval t (pderiv i p) * (t i - x)) := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hx
+  obtain ⟨H, hHNeZero8, hHProp, hH⟩ := hx
   let f : Option (Set.Iio i) → Fin n := fun o => o.elim i Subtype.val
   have hrange : ∀ o, f o ≤ i := by
     rintro (_ | a)
@@ -367,9 +366,9 @@ private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [C
     · have h' : (a : Fin n) = i := h
       exact absurd (Set.mem_Iio.1 a.2) (by rw [h']; exact lt_irrefl _)
     · exact congrArg some (Subtype.ext h)
-  have hQLe2 : aeval t (rename f H) ≠ 0 := by
+  have hAevalNe : aeval t (rename f H) ≠ 0 := by
     rw [aeval_rename]
-    exact aeval_ne_zero_of_algebraic_independent7 (ht.comp f hf) hHNonneg
+    exact aeval_ne_zero_of_algebraic_independent7 (ht.comp f hf) hHNeZero8
   have hQx : aeval (Function.update t i x) (rename f H) = 0 := by
     have heq : Function.update t i x ∘ f = fun o => o.elim x fun j : Set.Iio i => t j := by
       funext o
@@ -382,19 +381,19 @@ private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [C
     intro h
     have h' := hQx
     rw [← sub_eq_zero.1 h, Function.update_eq_self] at h'
-    exact hQLe2 h'
-  obtain ⟨l, hLowerBound, hl⟩ := exists_derivative_valuation_le_next_mul O hq (specializeExcept t i (rename f H)) (t i) (t i - x)
+    exact hAevalNe h'
+  obtain ⟨l, hlLe, hl⟩ := exists_derivative_valuation_le_next_mul O hq (specializeExcept t i (rename f H)) (t i) (t i - x)
     (fun l => aeval t ((fun P => pderiv i P)^[l] (rename f H)))
     (fun l => by rw [iterate_derivative_restrictLine, eval_specialize_except_eq_aeval_update, Function.update_eq_self]) hξ
-    (by rw [sub_sub_cancel, eval_specialize_except_eq_aeval_update]; exact hQx) hQLe2
+    (by rw [sub_sub_cancel, eval_specialize_except_eq_aeval_update]; exact hQx) hAevalNe
     (fun l hl => by
       beta_reduce at hl ⊢
       rw [Function.iterate_succ_apply', ← dual_derivation_aeval_eq_pderiv hD, hl, map_zero])
-  have hIterate : (fun P => pderiv i P)^[l] (rename f H) = rename f ((fun P => pderiv none P)^[l] H) :=
+  have hIterPderiv : (fun P => pderiv i P)^[l] (rename f H) = rename f ((fun P => pderiv none P)^[l] H) :=
     iterate_pderiv_rename hf none H l
-  refine ⟨(fun P => pderiv i P)^[l] (rename f H), bounded_iterate_pderiv2 (bounded_rename57 f hErrorBound) i l,
-    fun j hij => ?_, hLowerBound, hξ, ?_⟩
-  · rw [hIterate]
+  refine ⟨(fun P => pderiv i P)^[l] (rename f H), bounded_iterate_pderiv2 (bounded_rename57 f hHProp) i l,
+    fun j hij => ?_, hlLe, hξ, ?_⟩
+  · rw [hIterPderiv]
     exact pderiv_rename_eq_zero_of_not_mem_range8 f (fun o => (lt_of_le_of_lt (hrange o) hij).ne) _
   · beta_reduce at hl
     rwa [Function.iterate_succ_apply'] at hl
@@ -403,11 +402,11 @@ end ValuationPivot
 
 open ValuationPivot in
 theorem valuation_pivot_exists : EffectiveTranscendence.ValuationPivot := by
-  intro M _ _ O n s t α D hq ht hD hTriangle
+  intro M _ _ O n s t α D hq ht hD hDHyp
   classical
-  choose p hpb hpz hPoint4 hξ hvAux6 using fun i => exists_bounded_pderiv_valuation_estimate O hq ht hD i (hTriangle i)
-  have hα : ∀ i j, i ≤ j → D j (α i) = 0 := fun i j hij => derivation_vanishes_earlier_vars ht hD hij (hTriangle i)
-  have hCoordEq3 : LogJacobianBounds.logJacobian2 D (t - α) = ∏ i, (t i - α i)⁻¹ := by
+  choose p hpb hpz hEvalNe51 hξ hvAux6 using fun i => exists_bounded_pderiv_valuation_estimate O hq ht hD i (hDHyp i)
+  have hα : ∀ i j, i ≤ j → D j (α i) = 0 := fun i j hij => derivation_vanishes_earlier_vars ht hD hij (hDHyp i)
+  have hLogJacShift : LogJacobianBounds.logJacobian2 D (t - α) = ∏ i, (t i - α i)⁻¹ := by
     unfold LogJacobianBounds.logJacobian2
     rw [Matrix.det_of_isLowerTriangular]
     · refine Finset.prod_congr rfl fun i _ => ?_
@@ -415,7 +414,7 @@ theorem valuation_pivot_exists : EffectiveTranscendence.ValuationPivot := by
     · intro i j hij
       have hij' : i < j := OrderDual.toDual_lt_toDual.1 hij
       simp [hD j i, hα i j hij'.le, hij'.ne']
-  have hJPow : LogJacobianBounds.logJacobian2 D (fun i => aeval t (p i)) =
+  have hLogJacEval : LogJacobianBounds.logJacobian2 D (fun i => aeval t (p i)) =
       ∏ i, aeval t (pderiv i (p i)) / aeval t (p i) := by
     unfold LogJacobianBounds.logJacobian2
     rw [Matrix.det_of_isLowerTriangular]
@@ -425,18 +424,18 @@ theorem valuation_pivot_exists : EffectiveTranscendence.ValuationPivot := by
       have hij' : i < j := OrderDual.toDual_lt_toDual.1 hij
       simp [dual_derivation_aeval_eq_pderiv hD, hpz i j hij']
   refine ⟨?_, p, hpb, ?_⟩
-  · rw [hCoordEq3]
+  · rw [hLogJacShift]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hξ i)
   · have hsplit : ∏ i, aeval t (pderiv i (p i)) / aeval t (p i) =
         (∏ i, (t i - α i)⁻¹) * ∏ i, aeval t (pderiv i (p i)) * (t i - α i) / aeval t (p i) := by
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun i _ => ?_
-      field_simp [hξ i, hPoint4 i]
-    rw [hCoordEq3, hJPow, hsplit, map_mul]
+      field_simp [hξ i, hEvalNe51 i]
+    rw [hLogJacShift, hLogJacEval, hsplit, map_mul]
     refine le_mul_of_one_le_right' ?_
     rw [map_prod]
     refine Finset.one_le_prod' fun i _ => ?_
-    have hb : O.valuation (aeval t (p i)) ≠ 0 := (Valuation.ne_zero_iff _).2 (hPoint4 i)
+    have hb : O.valuation (aeval t (p i)) ≠ 0 := (Valuation.ne_zero_iff _).2 (hEvalNe51 i)
     calc (1 : _) = O.valuation (aeval t (p i)) * (O.valuation (aeval t (p i)))⁻¹ := (mul_inv_cancel₀ hb).symm
       _ ≤ O.valuation (aeval t (pderiv i (p i)) * (t i - α i)) * (O.valuation (aeval t (p i)))⁻¹ :=
           mul_le_mul_left (hvAux6 i) _

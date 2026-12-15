@@ -39,7 +39,7 @@ private theorem paired_translation_numerator_eval {u v x₀ y₀ : K} (h : W.toA
     (hT : W.toAffine.Nonsingular x₀ y₀) (hx : u ≠ x₀) :
     (pointX (.some u v h + .some x₀ y₀ hT) + pointX (.some u v h + -.some x₀ y₀ hT)) *
       (u - x₀) ^ 2 = (pairedTranslationNumerator W x₀ y₀).eval u := by
-  have hNonzero : u - x₀ ≠ 0 := sub_ne_zero.mpr hx
+  have hSubNe : u - x₀ ≠ 0 := sub_ne_zero.mpr hx
   have heq := (W.toAffine.equation_iff u v).mp h.1
   rw [Point.neg_some, Point.add_of_X_ne hx, Point.add_of_X_ne hx]
   simp only [pointX, addX, slope_of_X_ne hx, negY, pairedTranslationNumerator, eval_add, eval_sub, eval_mul,
@@ -60,7 +60,7 @@ theorem twice_translation_sum_mul_denominator (S : Finset W.toAffine.Point)
   have hsym : ∑ T ∈ S, pointX (.some u v h + -T) = ∑ T ∈ S, pointX (.some u v h + T) :=
     Finset.sum_nbij' (fun T ↦ -T) (fun T ↦ -T) hneg hneg (fun T _ ↦ neg_neg T)
       (fun T _ ↦ neg_neg T) (fun _ _ ↦ rfl)
-  have hNondeg : ∀ T ∈ S, (pointX (.some u v h + -T) + pointX (.some u v h + T)) *
+  have hSumProd : ∀ T ∈ S, (pointX (.some u v h + -T) + pointX (.some u v h + T)) *
       (u - pointX T) ^ 2 = (pairedTranslationNumerator W (pointX T) (pointY2 T)).eval u := by
     intro T hT
     rcases T with _ | ⟨x₀, y₀, hT'⟩
@@ -71,7 +71,7 @@ theorem twice_translation_sum_mul_denominator (S : Finset W.toAffine.Point)
   simp only [translationSumDenominator, translationSumNumerator, eval_prod, eval_finsetSum, eval_mul, eval_pow, eval_sub, eval_X,
     eval_C, Finset.sum_mul]
   refine Finset.sum_congr rfl fun T hT ↦ ?_
-  rw [← Finset.mul_prod_erase S (fun T' ↦ (u - pointX T') ^ 2) hT, ← mul_assoc, hNondeg T hT]
+  rw [← Finset.mul_prod_erase S (fun T' ↦ (u - pointX T') ^ 2) hT, ← mul_assoc, hSumProd T hT]
 
 variable {K' : Type} [Field K'] (f : K →+* K') {W' : WeierstrassCurve K'}
 

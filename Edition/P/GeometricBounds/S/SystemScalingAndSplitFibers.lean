@@ -69,8 +69,8 @@ theorem forms_scale_map_eq_image {K L : Type} [Field K] [CharZero K] [Field L] (
     (hs : Q.IsSplitAlong x) :
     Q.forms2 (Q.scale_transfer_props μ (ρ ∘ x)) = (fun z => (z.1, Q.scale_transfer_props μ (ρ ∘ z.2))) '' Q.forms2 x := by
   have : CharZero L := (RingHom.charZero_iff ρ.injective).mp inferInstance
-  have hRhoX : Q.IsPoint2 (ρ ∘ x) := is_point_map7 Q ρ x hx
-  have hp := (hQ.point L (ρ ∘ x) hRhoX).2.2.2
+  have hMappedPoint : Q.IsPoint2 (ρ ∘ x) := is_point_map7 Q ρ x hx
+  have hp := (hQ.point L (ρ ∘ x) hMappedPoint).2.2.2
   ext z
   constructor
   · intro hz
@@ -123,8 +123,8 @@ end system_scaling_properties
 theorem system_scaling_properties : SystemScalingProperties := by
   intro Q K L _ _ _ ρ x μ hQ hx hμ
   have : CharZero L := (RingHom.charZero_iff ρ.injective).mp inferInstance
-  have hRhoX := system_scaling_properties.is_point_map7 Q ρ x hx
-  refine ⟨((hQ.point L _ hRhoX).2.2.2 μ hμ).1, system_scaling_properties.pow_scale_map Q ρ x μ hQ,
+  have hMappedPoint := system_scaling_properties.is_point_map7 Q ρ x hx
+  refine ⟨((hQ.point L _ hMappedPoint).2.2.2 μ hμ).1, system_scaling_properties.pow_scale_map Q ρ x μ hQ,
     fun hs => ⟨?_,
     system_scaling_properties.forms_scale_map_eq_image Q ρ x μ hQ hx hμ hs,
     fun O a hb => system_scaling_properties.valuation_bound_of_scale_map Q ρ x μ hQ hx hμ hs O a hb⟩⟩

@@ -43,16 +43,16 @@ private theorem principal_divisor_div_pow {s₀ s₁ : L} (h₀ : s₀ ≠ 0) (h
   rw [div_eq_mul_inv, principal_divisor_mul h₁ (inv_ne_zero (pow_ne_zero _ h₀)), ← zpow_natCast, ← zpow_neg,
     principal_divisor_zpow, neg_smul, sub_eq_add_neg]
 
-theorem pole_divisor_ratio_of_no_common_zero {s₀ s₁ : L} (h₀ : s₀ ∈ combinedStageValue A) (h₁ : s₁ ∈ combinedStageValue A) (hSubNeZero : s₀ ≠ 0) (hFirstNonzero : s₁ ≠ 0)
-    (hVanish : ∀ P, AttainsDivisorBound A s₀ P ∨ AttainsDivisorBound A s₁ P) : (principalDivisorOfFunction k (s₁ / s₀))⁻ = principalDivisorOfFunction k s₀ + A := by
+theorem pole_divisor_ratio_of_no_common_zero {s₀ s₁ : L} (h₀ : s₀ ∈ combinedStageValue A) (h₁ : s₁ ∈ combinedStageValue A) (hsZeroNe2 : s₀ ≠ 0) (hsOneNe : s₁ ≠ 0)
+    (hAttains : ∀ P, AttainsDivisorBound A s₀ P ∨ AttainsDivisorBound A s₁ P) : (principalDivisorOfFunction k (s₁ / s₀))⁻ = principalDivisorOfFunction k s₀ + A := by
   ext P
-  have e := principal_divisor_div_pow (k := k) hSubNeZero hFirstNonzero 1
+  have e := principal_divisor_div_pow (k := k) hsZeroNe2 hsOneNe 1
   rw [pow_one] at e
-  have a := (mem_riemann_roch_iff_neg_le_order hSubNeZero).1 h₀ P
-  have b := (mem_riemann_roch_iff_neg_le_order hFirstNonzero).1 h₁ P
+  have a := (mem_riemann_roch_iff_neg_le_order hsZeroNe2).1 h₀ P
+  have b := (mem_riemann_roch_iff_neg_le_order hsOneNe).1 h₁ P
   rw [divisor_neg_part_apply, e, Finsupp.add_apply, Finsupp.sub_apply, Finsupp.smul_apply, principal_divisor_apply,
     principal_divisor_apply]
-  rcases hVanish P with c | c <;> have := order_eq_of_nonvanishing c <;> simp <;> omega
+  rcases hAttains P with c | c <;> have := order_eq_of_nonvanishing c <;> simp <;> omega
 
 theorem BasePointFreeGeneratingTriple.chart_x_pole_divisor_eq (h : BasePointFreeGeneratingTriple A s) : (principalDivisorOfFunction k (chartX s))⁻ = principalDivisorOfFunction k (s 0) + A :=
   pole_divisor_ratio_of_no_common_zero (h.mem 0) (h.mem 1) h.ne_zero_of_ne_zero.1 h.ne_zero_of_ne_zero.2 h.free
@@ -139,11 +139,11 @@ theorem IsSeparatingPlaneChart.nonvanishing_iff_good_reduction (h : IsSeparating
   have hn := h.importedPlaneHeightTheorem.nat_degree_pos
   have h0 := h.ne_zero_of_ne_zero.1
   have hg : gy ≠ 0 := h.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 h.is_separating_parameter2
-  have hGPrime2 : s 0 ^ (n - 1) * gy ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • A) := by
+  have hMem : s 0 ^ (n - 1) * gy ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • A) := by
     have := homogeneous_eval_mem_riemann_roch (h.mem 0) (h.mem 1) (h.mem 2) (n - 1) (derivative G)
     rwa [h.isDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval h0] at this
   have b₀ := (mem_riemann_roch_iff_neg_le_order h0).1 (h.mem 0) P
-  have b₁ := (mem_riemann_roch_iff_neg_le_order (mul_ne_zero (pow_ne_zero _ h0) hg)).1 hGPrime2 P
+  have b₁ := (mem_riemann_roch_iff_neg_le_order (mul_ne_zero (pow_ne_zero _ h0) hg)).1 hMem P
   have o₁ : P.ord2 (s 0 ^ (n - 1) * gy) = ((n - 1 : ℕ) : ℤ) * P.ord2 (s 0) + P.ord2 gy := by
     rw [P.order_mul3 (pow_ne_zero _ h0) hg, ← zpow_natCast, P.order_zpow2]
   have o : P.ord2 (scaledPlaneDerivative s G) = (n : ℤ) * P.ord2 (s 0) + P.ord2 gy := by

@@ -56,11 +56,11 @@ theorem ScaleData5.exists_finite_integral_orbit_representatives (hReduction54 : 
       subst g.val (map (algebraMap (S.integer K) K) F) = G
   swap
   · exact ⟨∅, Set.finite_empty, fun F g h1 h2 h3 => (hG ⟨F, g, h1, h2, h3⟩).elim⟩
-  obtain ⟨F₁, g₁, k1_2, k2, hLower8⟩ := hG
+  obtain ⟨F₁, g₁, hAdjointPairs, hkAddTwo, hLower⟩ := hG
   obtain ⟨T, hT⟩ := la n (d * D) K S (Nat.mul_pos (by omega) hD)
   refine ⟨(fun g₀ : GL (Fin n) K => subst g₀.val (map (algebraMap (S.integer K) K) F₁)) '' T, T.finite_toSet.image _, fun F g h1 h2 h3 => ?_⟩
   obtain ⟨g', e⟩ : ∃ g' : GL (Fin n) K, subst g'.val (map (algebraMap (S.integer K) K) F) = map (algebraMap (S.integer K) K) F₁ := ⟨g * g₁⁻¹, by
-    rw [Units.val_mul, ← (hReduction54 n K _).2.1, h3, ← hLower8, (hReduction54 n K _).2.1, Units.mul_inv, (hReduction54 n K _).1]⟩
+    rw [Units.val_mul, ← (hReduction54 n K _).2.1, h3, ← hLower, (hReduction54 n K _).2.1, Units.mul_inv, (hReduction54 n K _).1]⟩
   have loc : ∀ v ∉ S, ∀ i j, ((d * D : ℕ) : K) * g'.val i j ∈ (v.valuation K).valuationSubring ∧
       ((d * D : ℕ) : K) * (g'⁻¹).val i j ∈ (v.valuation K).valuationSubring := by
     intro v hWitness
@@ -70,7 +70,7 @@ theorem ScaleData5.exists_finite_integral_orbit_representatives (hReduction54 : 
       (ScaleData5.low h1 h2 _ _ hO) ?_
     · rw [coeff_map]; exact hO _
     · rw [e, coeff_map]; exact hO _
-    · rw [e]; exact ScaleData5.low k1_2 k2 _ _ hO
+    · rw [e]; exact ScaleData5.low hAdjointPairs hkAddTwo _ _ hO
   obtain ⟨g₀, hg₀, u, hu⟩ := hT g'⁻¹ fun i j =>
     ⟨fun v hWitness => (loc v hWitness i j).2, fun v hWitness => by rw [inv_inv]; exact (loc v hWitness i j).1⟩
   refine ⟨u, g₀, hg₀, ?_⟩
@@ -78,27 +78,27 @@ theorem ScaleData5.exists_finite_integral_orbit_representatives (hReduction54 : 
   rw [((hReduction54 n (S.integer K) F).2.2.2.2.2.1 K _).1, ← e, (hReduction54 n K _).2.1, mul_eq_map_inv_of_inv_eq_mul_map _ g' g₀ u hu]
 
 theorem second_effective_companion_of_bounds : SubstitutionLaws → ValuationIntegralityCriteria → ValuationChangeOfVariablesBounds → FiniteSIntegralMatrixCosets → IntegralCoefficientBound → FiniteOrbitsOfJacobianCondition := by
-  intro hReduction54 interleave2 hLocal51 la hMeasA2 n d hd K _ _ S hS D D_one_pos
+  intro hReduction54 interleave hLocal51 la auxInput n d hd K _ _ S hS D hDOnePos
   obtain ⟨M, E, hM, hE⟩ : ∃ (M : ℕ) (E : S.integer K), 0 < M ∧ (M : S.integer K) = E * D := by
-    obtain ⟨y, hyPos, hy⟩ := ((IsFractionRing.isAlgebraic_iff ℤ ℚ K).2 (Algebra.IsAlgebraic.isAlgebraic (D : K)⁻¹)).exists_integral_multiple
-    have hDValue : (D : K) ≠ 0 := fun z => D_one_pos (Subtype.ext z)
-    refine ⟨y.natAbs * y.natAbs, y * ⟨y • (D : K)⁻¹, fun v _ => (interleave2.1 K 1 _ one_pos).2 ⟨0, by rw [pow_zero, one_mul]; exact hy⟩ (v.valuation K).valuationSubring
-      (by rw [Nat.cast_one, map_one])⟩, Nat.mul_pos (Int.natAbs_pos.2 hyPos) (Int.natAbs_pos.2 hyPos), ?_⟩
+    obtain ⟨y, hyNeZero, hy⟩ := ((IsFractionRing.isAlgebraic_iff ℤ ℚ K).2 (Algebra.IsAlgebraic.isAlgebraic (D : K)⁻¹)).exists_integral_multiple
+    have hDNeZero : (D : K) ≠ 0 := fun z => hDOnePos (Subtype.ext z)
+    refine ⟨y.natAbs * y.natAbs, y * ⟨y • (D : K)⁻¹, fun v _ => (interleave.1 K 1 _ one_pos).2 ⟨0, by rw [pow_zero, one_mul]; exact hy⟩ (v.valuation K).valuationSubring
+      (by rw [Nat.cast_one, map_one])⟩, Nat.mul_pos (Int.natAbs_pos.2 hyNeZero) (Int.natAbs_pos.2 hyNeZero), ?_⟩
     rw [← Int.cast_natCast, Int.natAbs_mul_self, Int.cast_mul, mul_assoc]
     congr 1
     refine Subtype.ext ?_
     show (y : K) = y • (D : K)⁻¹ * D
-    rw [zsmul_eq_mul, inv_mul_cancel_right₀ hDValue]
+    rw [zsmul_eq_mul, inv_mul_cancel_right₀ hDNeZero]
   have hN : 0 < ∏ w ∈ hS.toFinset, Ideal.absNorm w.asIdeal := Finset.prod_pos fun w _ =>
     Nat.pos_of_ne_zero fun h => w.ne_bot (Ideal.absNorm_eq_zero_iff.1 h)
   have sub : ∀ O : ValuationSubring K, O.valuation ((∏ w ∈ hS.toFinset, Ideal.absNorm w.asIdeal : ℕ) : K) = 1 →
       ∀ x : S.integer K, algebraMap (S.integer K) K x ∈ O := by
     intro O hO x
-    rcases (interleave2.2 K).1 O with rfl | ⟨v, rfl⟩
+    rcases (interleave.2 K).1 O with rfl | ⟨v, rfl⟩
     · exact ValuationSubring.mem_top _
-    · exact S.integer_valuation_le_one K x fun hWitness => (interleave2.2 K).2 hS.toFinset v (hS.mem_toFinset.2 hWitness) hO
+    · exact S.integer_valuation_le_one K x fun hWitness => (interleave.2 K).2 hS.toFinset v (hS.mem_toFinset.2 hWitness) hO
   generalize (∏ w ∈ hS.toFinset, Ideal.absNorm w.asIdeal) = N at hN sub
-  obtain ⟨c, hc⟩ := hMeasA2 n d (Module.finrank ℚ K) hd
+  obtain ⟨c, hc⟩ := auxInput n d (Module.finrank ℚ K) hd
   have hc := hc K rfl (N * M)
   generalize (c * (((N * M : ℕ) : ℝ) * |(discr K : ℝ)|) ^ c : ℝ) = H at hc
   choose U hU hU' using ScaleData5.exists_finite_integral_orbit_representatives hReduction54 hLocal51 la (n := n) hd hM S

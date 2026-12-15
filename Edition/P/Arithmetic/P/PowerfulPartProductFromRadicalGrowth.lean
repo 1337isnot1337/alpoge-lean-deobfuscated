@@ -46,28 +46,28 @@ end RadicalToPowerfulPartProductBound
 open RadicalToPowerfulPartProductBound in
 theorem powerful_part_prod_bound_of_radical : RadicalToPowerfulPartProductBound := by
   intro hB hR hS k hk ε hε
-  obtain ⟨c, hc, hComparison5⟩ := hS k hk (ε / 2) (by positivity)
+  obtain ⟨c, hc, hcBound⟩ := hS k hk (ε / 2) (by positivity)
   refine ⟨((1 + k : ℝ) ^ (2 * k)) / c ^ 2, fun n hn => ?_⟩
-  have hnNonneg : (0 : ℝ) < n := by exact_mod_cast hn
+  have hNPos : (0 : ℝ) < n := by exact_mod_cast hn
   set P := ∏ m ∈ Finset.Ioc n (n + k), m
   set x : ℝ := (n : ℝ) ^ ((k : ℝ) - 1 - ε / 2) with hx
-  have hMemRadical := hComparison5 n hn
-  have hRBound : (0 : ℝ) < abcRadical P := lt_of_lt_of_le (by positivity) hMemRadical
-  have hMainBound : ((∏ m ∈ Finset.Ioc n (n + k), squarefullPart m : ℕ) : ℝ) * (abcRadical P : ℝ) ^ 2 ≤
+  have hRadLower := hcBound n hn
+  have hRadPos : (0 : ℝ) < abcRadical P := lt_of_lt_of_le (by positivity) hRadLower
+  have hProdBound : ((∏ m ∈ Finset.Ioc n (n + k), squarefullPart m : ℕ) : ℝ) * (abcRadical P : ℝ) ^ 2 ≤
       (P : ℝ) ^ 2 := by exact_mod_cast powerful_prod_mul_radical_sq_le hB hR n k
-  have hPBound3 : (P : ℝ) ≤ ((1 + k) * n : ℝ) ^ k := by exact_mod_cast consecutive_prod_le_scaled_pow n k hn
+  have hPLe : (P : ℝ) ≤ ((1 + k) * n : ℝ) ^ k := by exact_mod_cast consecutive_prod_le_scaled_pow n k hn
   have hP2 : (P : ℝ) ^ 2 ≤ ((1 + k : ℝ) ^ (2 * k)) / c ^ 2 * (n : ℝ) ^ (2 + ε) * (c * x) ^ 2 := by
-    calc (P : ℝ) ^ 2 ≤ (((1 + k) * n : ℝ) ^ k) ^ 2 := pow_le_pow_left₀ (by positivity) hPBound3 2
+    calc (P : ℝ) ^ 2 ≤ (((1 + k) * n : ℝ) ^ k) ^ 2 := pow_le_pow_left₀ (by positivity) hPLe 2
       _ = (1 + k : ℝ) ^ (2 * k) * (n : ℝ) ^ (2 * k) := by
         rw [← pow_mul, mul_pow, mul_comm k 2]
       _ = ((1 + k : ℝ) ^ (2 * k)) / c ^ 2 * (n : ℝ) ^ (2 + ε) * (c * x) ^ 2 := by
-        rw [← radical_pow_sq_mul_growth_eq (n : ℝ) hnNonneg k ε, ← hx]
+        rw [← radical_pow_sq_mul_growth_eq (n : ℝ) hNPos k ε, ← hx]
         field_simp
-  have hcx : (c * x) ^ 2 ≤ (abcRadical P : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hMemRadical 2
+  have hcx : (c * x) ^ 2 ≤ (abcRadical P : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hRadLower 2
   have hfin : ((∏ m ∈ Finset.Ioc n (n + k), squarefullPart m : ℕ) : ℝ) * (abcRadical P : ℝ) ^ 2 ≤
       ((1 + k : ℝ) ^ (2 * k)) / c ^ 2 * (n : ℝ) ^ (2 + ε) * (abcRadical P : ℝ) ^ 2 :=
-    hMainBound.trans (hP2.trans (mul_le_mul_of_nonneg_left hcx (by positivity)))
-  have := le_of_mul_le_mul_right hfin (pow_pos hRBound 2)
+    hProdBound.trans (hP2.trans (mul_le_mul_of_nonneg_left hcx (by positivity)))
+  have := le_of_mul_le_mul_right hfin (pow_pos hRadPos 2)
   simpa using this
 
 end ArithmeticCore.ExplicitTowerInstances

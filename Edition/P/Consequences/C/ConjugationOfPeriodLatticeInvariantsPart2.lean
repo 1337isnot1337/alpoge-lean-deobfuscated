@@ -25,25 +25,24 @@ private theorem superlattice_invariants_map_of_p (τ : ℂ →+* ℂ) {L L' M M'
       ← e.sum_comp, ← Finset.sum_coe_sort s, map_add, map_sum]
     simp only [he, h₂, h₃, map_sub, map_mul, map_pow, map_ofNat]
 
-theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) :
-    PeriodMultiplierConjugation := by
-  intro F _ _ W₁ W₂ σ α τ hΔ₁ hDisc ⟨L₁, L₂, hL₁, hL₂, hmul⟩
+theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) : PeriodMultiplierConjugation := by
+  intro F _ _ W₁ W₂ σ α τ hΔ₁ hDelta2 ⟨L₁, L₂, hL₁, hL₂, hmul⟩
   have hDeltaOneNe : (W₁.map ((τ : ℂ →+* ℂ).comp σ)).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]; exact (map_ne_zero _).2 hΔ₁
   have hDeltaTwoNe : (W₂.map ((τ : ℂ →+* ℂ).comp σ)).Δ ≠ 0 := by
-    rw [WeierstrassCurve.map_Δ]; exact (map_ne_zero _).2 hDisc
+    rw [WeierstrassCurve.map_Δ]; exact (map_ne_zero _).2 hDelta2
   obtain ⟨M₁, hM₁⟩ := hU _ hDeltaOneNe
   rcases eq_or_ne α 0 with rfl | hα
   · obtain ⟨M₂, hM₂⟩ := hU _ hDeltaTwoNe
     refine ⟨M₁, M₂, hM₁, hM₂, fun ω _ => ?_⟩
     rw [map_zero, zero_mul]
     exact zero_mem _
-  obtain ⟨L', hLatticeRelation, hPeriodPair, hRescaledPair, -⟩ := exists_rescaled_period_pair L₂ hα
-  have hle : L₁.lattice ≤ L'.lattice := fun ω hω => (hLatticeRelation ω).2 (hmul ω hω)
+  obtain ⟨L', hLSpec, hPeriodPair, hRescaledPair, -⟩ := exists_rescaled_period_pair L₂ hα
+  have hle : L₁.lattice ≤ L'.lattice := fun ω hω => (hLSpec ω).2 (hmul ω hω)
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps hle
   rw [← WeierstrassCurve.map_map] at hM₁
   obtain ⟨L'', s'', hs'', e, he⟩ := exists_mapped_coset_representatives hF (τ : ℂ →+* ℂ) hL₁ hM₁ hs
-  have hTauAlpha : τ α ≠ 0 := (map_ne_zero _).2 hα
+  have hTauNeZero : τ α ≠ 0 := (map_ne_zero _).2 hα
   have h₂ : M₁.g₂ = τ L₁.g₂ := by
     rw [hM₁.1, hL₁.1, WeierstrassCurve.map_c₄, map_div₀, map_ofNat]
     rfl
@@ -52,7 +51,7 @@ theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (h
     rfl
   obtain ⟨hMapGTwo, hMapGThree⟩ := superlattice_invariants_map_of_p (τ : ℂ →+* ℂ) hs hs'' e
     (fun t => (he t).1) h₂ h₃
-  obtain ⟨M₂, hMTwoRelation, hMTwoPeriodPair, hMTwoRescaled, -⟩ := exists_rescaled_period_pair L'' (inv_ne_zero hTauAlpha)
+  obtain ⟨M₂, hMTwoRelation, hMTwoPeriodPair, hMTwoRescaled, -⟩ := exists_rescaled_period_pair L'' (inv_ne_zero hTauNeZero)
   rw [WeierstrassCurve.map_map] at hM₁
   refine ⟨M₁, M₂, hM₁, ⟨?_, ?_⟩, fun ω hω => ?_⟩
   · rw [hMTwoPeriodPair, hMapGTwo, hPeriodPair, hL₂.1, WeierstrassCurve.map_c₄, WeierstrassCurve.map_c₄,
@@ -61,7 +60,7 @@ theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (h
   · rw [hMTwoRescaled, hMapGThree, hRescaledPair, hL₂.2, WeierstrassCurve.map_c₆, WeierstrassCurve.map_c₆,
       RingHom.comp_apply, RingHom.coe_coe, map_mul, map_pow, map_div₀, map_ofNat]
     field_simp
-  · rw [hMTwoRelation, ← mul_assoc, inv_mul_cancel₀ hTauAlpha, one_mul]
+  · rw [hMTwoRelation, ← mul_assoc, inv_mul_cancel₀ hTauNeZero, one_mul]
     exact hs''.1 hω
 
 end ArithmeticResults

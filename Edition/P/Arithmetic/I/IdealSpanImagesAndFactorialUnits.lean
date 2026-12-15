@@ -36,12 +36,12 @@ theorem regularity_of_lift : RegularityOfLift := by
   have hg2 : g + 2 ≤ G (g + 2) := hG.add_two_le_growth (g + 2) |>.trans' (by omega)
   have hB' : G (g + 2) ≤ G' g := hL.le h2 (by norm_num)
   have hN' : G (G (g + 2)) ≤ G' g := hL.le h3 (by norm_num)
-  obtain ⟨m, B, hBs, hAB, hBEstimate⟩ := hSM (g + 2) σ Unit Unit κ (Matrix.of fun _ _ => h) f
+  obtain ⟨m, B, hBs, hAB, hBEq⟩ := hSM (g + 2) σ Unit Unit κ (Matrix.of fun _ _ => h) f
     ⟨by simp only [card_unit]; omega, fun _ _ => bounded_mono175 (by omega) hh⟩ (by omega)
     (fun j => bounded_mono175 (by omega) (hf j))
   have hFactUnit : IsUnit (((G (g + 2))! : ℕ) : Λ) :=
     isUnit_of_dvd_unit (Nat.cast_dvd_cast (Nat.factorial_dvd_factorial hB')) hunit
-  obtain ⟨z, hz⟩ := hBEstimate Λ hFactUnit (fun _ => x) (fun _ => by
+  obtain ⟨z, hz⟩ := hBEq Λ hFactUnit (fun _ => x) (fun _ => by
     simpa [Matrix.mulVec, dotProduct] using hx)
   have hgen : ∀ j, castPoly2 Λ (B () j) ∈ castIdeal Λ f := by
     intro j
@@ -53,7 +53,7 @@ theorem regularity_of_lift : RegularityOfLift := by
       rw [map_mul] at this
       exact this
     obtain ⟨c, hc⟩ := (Ideal.mem_span_range_iff_exists_fun).1 hQ
-    obtain ⟨N, y, hNBound, hNLeMul, -, hy⟩ := hS (G (g + 2)) σ Unit κ (Matrix.of fun _ k => f k) (fun _ => B () j)
+    obtain ⟨N, y, hNPos, hYMem, -, hy⟩ := hS (G (g + 2)) σ Unit κ (Matrix.of fun _ k => f k) (fun _ => B () j)
       ⟨by simp only [card_unit]; omega, fun _ k => bounded_mono175 (by omega) (hf k)⟩
       (fun _ => hBs.2 () j)
       ⟨c, by funext u; simp [Matrix.mulVec, dotProduct, ← hc, mul_comm]⟩
@@ -63,10 +63,10 @@ theorem regularity_of_lift : RegularityOfLift := by
         nsmul_eq_mul] at e
       rw [← e]
       exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨k, rfl⟩)
-    have hNSpec2 : IsUnit (N : MvPolynomial σ Λ) := by
+    have hNUnit : IsUnit (N : MvPolynomial σ Λ) := by
       rw [← map_natCast (C : Λ →+* MvPolynomial σ Λ)]
-      exact (is_unit_nat_cast_of_factorial hNBound (hNLeMul.trans hN') hunit).map C
-    exact (Ideal.unit_mul_mem_iff_mem _ hNSpec2).1 hMulMem6
+      exact (is_unit_nat_cast_of_factorial hNPos (hYMem.trans hN') hunit).map C
+    exact (Ideal.unit_mul_mem_iff_mem _ hNUnit).1 hMulMem6
   have hxz := congrFun hz ()
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply] at hxz
   rw [← hxz]

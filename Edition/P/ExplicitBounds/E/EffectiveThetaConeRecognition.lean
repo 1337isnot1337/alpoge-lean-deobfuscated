@@ -63,7 +63,7 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
   have k₁ := h.ker.1
   let π : RationalCoordinatePair (Fin g) →+ A := j.comp (ratPairToRealHom g)
   have hπ : ∀ a, π a = j (rationalToRealPair a) := fun _ => rfl
-  have hSymForm : ∀ a b : RationalCoordinatePair (Fin g), (symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) : ℂ) =
+  have hPairingEq : ∀ a b : RationalCoordinatePair (Fin g), (symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) : ℂ) =
     (rationalSymplecticPairing a b : ℚ) := fun a b => by
     simp [symplecticPairing3, rationalSymplecticPairing, rationalToRealPair, dotProduct]
   have key : ∀ σ : pointwiseFixingSubgroup (e '' M), (∀ z ∈ S₀, σ.1 (e z) = e z) →
@@ -77,47 +77,47 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
             ∀ b, n • b ∈ integerLattice2 _ →
               σ.1 (expPiI (rationalSymplecticPairing a b)) = expPiI (rationalSymplecticPairing (U a) (U b)) :=
               fun σ h₁ K n K0 n0 h₃ => by
-    obtain ⟨U, d, u₁, secondVolume⟩ := law σ h₁ (n * (2 * K ^ 2)) (by positivity)
+    obtain ⟨U, d, u₁, hMax13⟩ := law σ h₁ (n * (2 * K ^ 2)) (by positivity)
     obtain ⟨U', v₁, v₂⟩ := exists_rational_lattice_restriction u₁
     have u₃ : ∀ a, (n * (2 * K ^ 2)) • a ∈ integerLattice2 _ → φ σ (π a) = π (U' a) :=
       fun a ha => by
-      rw [hπ, hπ, v₁, (secondVolume _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).1]
+      rw [hπ, hπ, v₁, (hMax13 _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).1]
     have up : ∀ {c : ℕ} {a : RationalCoordinatePair (Fin g)}, c ∣ n * (2 * K ^ 2) → c • a ∈ integerLattice2 _ →
         (n * (2 * K ^ 2)) • a ∈ integerLattice2 _ := fun ⟨x, hx⟩ ha => by
       rw [hx, mul_comm, mul_smul]
       exact nsmul_mem ha _
     refine ⟨U', d, v₂, fun a ha => ?_, fun a ha => ⟨u₃ a (up (dvd_mul_right _ _) ha),
-      v₁ a ▸ (secondVolume _ (nsmul_rat_pair_mem_lattice_iff.2 (up (dvd_mul_right _ _) ha))).2.1, fun b hb => ?_⟩⟩
-    · rw [(secondVolume _ (nsmul_rat_pair_mem_lattice_iff.2 (up ⟨n * 2 * K, by ring⟩ ha))).2.1, ← v₁,
+      v₁ a ▸ (hMax13 _ (nsmul_rat_pair_mem_lattice_iff.2 (up (dvd_mul_right _ _) ha))).2.1, fun b hb => ?_⟩⟩
+    · rw [(hMax13 _ (nsmul_rat_pair_mem_lattice_iff.2 (up ⟨n * 2 * K, by ring⟩ ha))).2.1, ← v₁,
         theta_eq_of_torsion_congruence2 h.sg K0 (fun b hb => ?_) ha]
       refine rat_pair_mem_lattice_iff.1 (k₁ (AddMonoidHom.mem_ker.2 ?_))
       rw [← hπ, map_sub, ← u₃ b (up (dvd_mul_left _ _) hb), h₃ b hb, sub_self]
-    · rw [← hSymForm, ← hSymForm, v₁, v₁]
-      exact (secondVolume _ (nsmul_rat_pair_mem_lattice_iff.2 (up (dvd_mul_right _ _) ha))).2.2 _
+    · rw [← hPairingEq, ← hPairingEq, v₁, v₁]
+      exact (hMax13 _ (nsmul_rat_pair_mem_lattice_iff.2 (up (dvd_mul_right _ _) ha))).2.2 _
         (nsmul_rat_pair_mem_lattice_iff.2 (up (dvd_mul_right _ _) hb))
   have triv : ∀ σ : pointwiseFixingSubgroup (e '' M), (∀ z, σ.1 (e z) = e z) → ∀ a, φ σ (π a) = π a :=
     fun σ hσ a => by
       obtain ⟨n, n0, hn⟩ := exists_nsmul_mem_lattice a
       obtain ⟨S, hS⟩ := exists_finset_fixing_rational_torsion h n0
       exact hS σ (fun z _ => hσ z) a hn
-  obtain ⟨x₀, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ :=
+  obtain ⟨x₀, x1, hOpenMem⟩ :=
     dense_torsion_pairs.exists_mem_open
     (isOpen_ne_fun h.sg.theta_is_theta_form.continuous2
     continuous_const) (Function.ne_iff.1 h.sg.theta_ne_zero)
   obtain ⟨a₀, rfl⟩ := exists_rational_pair_of_torsion x1
-  replace scaled_C_zero_add_beta_le_C_zero_aux : theta7 Ω (rationalToRealPair a₀) ≠ 0 := scaled_C_zero_add_beta_le_C_zero_aux
+  replace hOpenMem : theta7 Ω (rationalToRealPair a₀) ≠ 0 := hOpenMem
   obtain ⟨n₀, n0, hn⟩ := exists_nsmul_mem_lattice a₀
   choose θ hθ using fun a : RationalCoordinatePair (Fin g) =>
     mem_range_of_fixed_by_complex_auts e (x := theta7 Ω (rationalToRealPair a) / theta7 Ω
       (rationalToRealPair a₀)) fun σ hσ => by
-    obtain ⟨k, hK6, hk⟩ := exists_nsmul_mem_lattice a
+    obtain ⟨k, hkSpec, hk⟩ := exists_nsmul_mem_lattice a
     let σ' : pointwiseFixingSubgroup (e '' M) := ⟨σ, by rintro _ ⟨z, -, rfl⟩; exact hσ z⟩
-    obtain ⟨U, d, -, u, -⟩ := key σ' (fun z _ => hσ z) (k * n₀) 1 (mul_ne_zero hK6 n0) one_ne_zero
+    obtain ⟨U, d, -, u, -⟩ := key σ' (fun z _ => hσ z) (k * n₀) 1 (mul_ne_zero hkSpec n0) one_ne_zero
       fun b _ => triv σ' hσ b
-    have k1_2 : σ _ = _ := u a (by rw [mul_comm, mul_smul]; exact nsmul_mem hk _)
-    have k2 : σ _ = _ := u a₀ (by rw [mul_smul]; exact nsmul_mem hn _)
-    have d0 : d ≠ 0 := fun c => (map_ne_zero σ).2 scaled_C_zero_add_beta_le_C_zero_aux (by rw [k2, c, zero_mul])
-    rw [map_div₀, k1_2, k2, mul_div_mul_left _ _ d0]
+    have hSigmaK : σ _ = _ := u a (by rw [mul_comm, mul_smul]; exact nsmul_mem hk _)
+    have hSigmaN : σ _ = _ := u a₀ (by rw [mul_smul]; exact nsmul_mem hn _)
+    have d0 : d ≠ 0 := fun c => (map_ne_zero σ).2 hOpenMem (by rw [hSigmaN, c, zero_mul])
+    rw [map_div₀, hSigmaK, hSigmaN, mul_div_mul_left _ _ d0]
   choose E hE using fun t : ℚ => mem_range_of_is_algebraic2 e (x := expPiI t)
     (let _ := e.toAlgebra; (isAlgebraic_exp_pi_i_rat t).tower_top RationalAlgebraicClosure)
   obtain ⟨S, hS⟩ := exists_finset_fixing_rational_torsion h (n := 2 * n₀ ^ 2) (by positivity)
@@ -142,20 +142,20 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
   have lw : ∀ (γ : absoluteFixingGroup M') (N : ℕ), N ≠ 0 → ∃ U, respectsThetaAndPairingOnTorsion E θ γ.1 N U ∧
       ∀ a : RationalCoordinatePair (Fin g), N • a ∈ integerLattice2 _ → φ (s γ) (π a) = π (U a) :=
         fun γ N hNNe6 => by
-    obtain ⟨U, d, u₁, secondVolume, u₃⟩ := key (s γ)
+    obtain ⟨U, d, u₁, hMax13, u₃⟩ := key (s γ)
       (fun z hz => by rw [hs, γ.2 z (hM z (Finset.mem_union_left _ hz))]) n₀ N n0 hNNe6
       fun b hb => hS _ (fun z hz => by rw [hs, γ.2 z (hM z (Finset.mem_union_right _ hz))]) b hb
-    have d0 : d ≠ 0 := fun c => (map_ne_zero (s γ).1).2 scaled_C_zero_add_beta_le_C_zero_aux (by rw [secondVolume a₀ hn, c, zero_mul])
+    have d0 : d ≠ 0 := fun c => (map_ne_zero (s γ).1).2 hOpenMem (by rw [hMax13 a₀ hn, c, zero_mul])
     refine ⟨U, ⟨u₁, fun a ha => ⟨e.injective ?_, fun b hb => e.injective ?_⟩⟩,
       fun a ha => (u₃ a ha).1⟩
-    · rw [← hs, hθ, hθ, map_div₀, (u₃ a ha).2.1, secondVolume a₀ hn, mul_div_mul_left _ _ d0]
+    · rw [← hs, hθ, hθ, map_div₀, (u₃ a ha).2.1, hMax13 a₀ hn, mul_div_mul_left _ _ d0]
     · rw [← hs, hE, hE]
       exact (u₃ a ha).2.2 b hb
   have ex' : ∀ (γ : absoluteFixingGroup M') a, ∃ a', φ (s γ) (π a) = π a' ∧ (a ∈ integerLattice2 _ →
     a' ∈ integerLattice2 _) := fun γ a => by
     obtain ⟨N, hNNe6, hN⟩ := exists_nsmul_mem_lattice a
-    obtain ⟨U, u1, hLeMul3⟩ := lw γ N hNNe6
-    exact ⟨U a, hLeMul3 a hN, u1.1 a⟩
+    obtain ⟨U, u1, hUProp⟩ := lw γ N hNNe6
+    exact ⟨U a, hUProp a hN, u1.1 a⟩
   let α : absoluteFixingGroup M' → π.range →+ π.range := fun γ =>
     ((φ (s γ)).toAddMonoidHom.comp π.range.subtype).codRestrict _ (by
       rintro ⟨_, a, rfl⟩
@@ -175,14 +175,14 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
     fun γ a => (ex' γ a).imp fun a' q => ⟨Subtype.ext q.1, q.2⟩
   replace hΦ : ∀ γ (a a' : RationalCoordinatePair (Fin g)), φ (s γ) (π a) = π a' → Φ γ a = a' :=
     fun γ a a' q => hΦ γ a a' (Subtype.ext q)
-  refine ⟨_, E, θ, M', inferInstance, Φ, le, scaled_C_zero_add_beta_le_C_zero_aux, ⟨h.sg, hE, fun a => by
-    rw [hθ, mul_div_cancel₀ _ scaled_C_zero_add_beta_le_C_zero_aux]⟩, ⟨fun γ N hNNe6 => (lw γ N hNNe6).imp fun U u =>
+  refine ⟨_, E, θ, M', inferInstance, Φ, le, hOpenMem, ⟨h.sg, hE, fun a => by
+    rw [hθ, mul_div_cancel₀ _ hOpenMem]⟩, ⟨fun γ N hNNe6 => (lw γ N hNNe6).imp fun U u =>
       ⟨u.1, fun a ha => hΦ γ a _ (u.2 a ha)⟩, fun N hNNe6 => ?_⟩, fun γ σ q a a' c =>
       hΦ γ a a' ((ind _ σ (fun z => by rw [hs, q]) a).trans c)⟩
-  obtain ⟨Z, hDataZ⟩ := exists_finset_fixing_rational_torsion h hNNe6
+  obtain ⟨Z, hZSpec⟩ := exists_finset_fixing_rational_torsion h hNNe6
   refine ⟨Z, fun γ q y hy => ?_⟩
   induction y using QuotientAddGroup.induction_on with | H a => ?_
-  exact hΦ γ a a (hDataZ _ (fun z hz => by rw [hs, q z hz]) a
+  exact hΦ γ a a (hZSpec _ (fun z hz => by rw [hs, q z hz]) a
     ((QuotientAddGroup.eq_zero_iff (N • a)).1 hy))
 
 end ArithBounds.CoordinateBoundParameters.Torsion7
@@ -255,11 +255,11 @@ theorem mem_cone_of_relations_and_support (d : 8 ∣ r) (z : r ≠ 0) {D : ℕ} 
     fderiv_thetaMap_injective ((by norm_num : 4 ∣ 8).trans d) z s
   have mem : ∀ u ∈ {u : ScalarSymmetricCoords g | IsPeriodMatrix (symmetricPeriodMatrix u)},
     thetaConeParametrization r u ∈ thetaCone g r := fun u s => thetaMap_image_eq ▸ ⟨u, s, rfl⟩
-  obtain ⟨I, hFactorPos2, hI⟩ :=
+  obtain ⟨I, hIMem, hI⟩ :=
     exists_prime_ideal_of_analytic o c ⟨u₀, s₀⟩ (analyticOnNhd_thetaMap (r := r))
   obtain ⟨w, hw⟩ :=
     exists_independent_coords_of_injective_deriv (analyticOnNhd_thetaMap u₀ s₀) (im u₀ s₀)
-  have a := vanishing_of_low_degree_vanishing hFactorPos2 D₁ (X ∘ w) (fun Q q =>
+  have a := vanishing_of_low_degree_vanishing hIMem D₁ (X ∘ w) (fun Q q =>
     hw Q (Filter.mem_of_superset (o.mem_nhds s₀) fun u s =>
     (hI _).1 (by rwa [rename_eq_aeval]) u s)) (fun L => by
       obtain ⟨Q, q₀, q₁, q⟩ := rel L
@@ -297,13 +297,13 @@ theorem exists_computable_cone_degree :
     e ζ = expPiI (1 / r ^ 2) → 8 ∣ r → r ≠ 0 → ∀ y : BoundedCoordinatePair (Fin g) r → k,
       MeetsEveryFourTorsionCoset (y · ≠ 0) →
       SatisfiesThetaRelations2 ζ (D (g + r)) ⊤ y → HasComplexThetaRealization e y := by
-  obtain ⟨A, combinedOffset, hA⟩ := linearIndependent_card_bound
-  obtain ⟨B, modelInst, hB⟩ := UniformCoordinateBounds.exists_computable_growth_majorant combinedOffset
-  have q := UniformCoordinateBounds.computable_monotone_id2.mul UniformCoordinateBounds.computable_monotone_id2
-  refine ⟨_, ((q.add (UniformCoordinateBounds.computable_monotone_const2 2)).mul
-    (((modelInst.to_computable_monotone.mul (q.add (UniformCoordinateBounds.computable_monotone_const2 3))).pow
-    (q.add (UniformCoordinateBounds.computable_monotone_const2 1))).add
-    (UniformCoordinateBounds.computable_monotone_const2 1))).1, fun g r k _ e ζ zCoord d z y p h => ?_⟩
+  obtain ⟨A, hAComputable, hA⟩ := linearIndependent_card_bound
+  obtain ⟨B, hBComputable, hB⟩ := Computable3.exists_computable_growth_majorant hAComputable
+  have q := Computable3.computable_monotone_id2.mul Computable3.computable_monotone_id2
+  refine ⟨_, ((q.add (Computable3.computable_monotone_const2 2)).mul
+    (((hBComputable.to_computable_monotone.mul (q.add (Computable3.computable_monotone_const2 3))).pow
+    (q.add (Computable3.computable_monotone_const2 1))).add
+    (Computable3.computable_monotone_const2 1))).1, fun g r k _ e ζ hZeta d z y p h => ?_⟩
   obtain ⟨Ω, c, s, c₀, t⟩ :=
     mem_cone_of_relations_and_support d z (Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)) (fun L => by
     obtain ⟨Q, q₀, q₁, q⟩ :=
@@ -318,7 +318,7 @@ theorem exists_computable_cone_degree :
     have b := hB _ _ (le_refl (g + r))
     refine Nat.mul_le_mul (by omega) (Nat.succ_le_succ ((Nat.pow_le_pow_left (Nat.le_succ_of_le
       (Nat.mul_le_mul b (by omega))) _).trans (Nat.pow_le_pow_right (Nat.succ_pos _) this))))
-    (fun b => (p b).imp fun b' k => ⟨k.1, (map_ne_zero e).2 k.2⟩) (zCoord ▸ theta_relations_map_to_complex e h)
+    (fun b => (p b).imp fun b' k => ⟨k.1, (map_ne_zero e).2 k.2⟩) (hZeta ▸ theta_relations_map_to_complex e h)
   refine ⟨c⁻¹, Ω, inv_ne_zero c₀, s, fun b => ?_⟩
   rw [congrFun t b, Pi.smul_apply, smul_eq_mul, inv_mul_cancel_left₀ c₀, thetaValueVector]
 

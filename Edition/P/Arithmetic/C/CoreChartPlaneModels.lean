@@ -74,56 +74,56 @@ private theorem Core.chart_plane_model_separating (h : Core x) (hk : NonzeroNatC
   obtain ⟨hd, hp⟩ := h.numerator_and_homogenized_derivative_ne_zero hc c
   have hu : u * aevalAeval ξ υ (baseNumerator x (σ.s c 0)) = aevalAeval ξ υ (baseNumerator x (σ.s c 1)) := by
     rw [huDef, chartX_eq_ratio hy, div_mul_cancel₀ _ hd]
-  have hWitness : v * aevalAeval ξ υ (baseNumerator x (σ.s c 0)) = aevalAeval ξ υ (baseNumerator x (σ.s c 2)) := by
+  have hRatio : v * aevalAeval ξ υ (baseNumerator x (σ.s c 0)) = aevalAeval ξ υ (baseNumerator x (σ.s c 2)) := by
     rw [hvDef2, chartY_eq_ratio hy, div_mul_cancel₀ _ hd]
-  obtain ⟨h0, -, -, κ, hκ, hN⟩ := h.chart_transition_evaluation hc.aeval_eq_zero hu hWitness hd.isUnit hp.isUnit
-  obtain ⟨κ', hκ', hT⟩ := exists_transition_scale (G := equation2 x) (N := baseNumerator x) hc.aeval_eq_zero hu hWitness
+  obtain ⟨h0, -, -, κ, hκ, hN⟩ := h.chart_transition_evaluation hc.aeval_eq_zero hu hRatio hd.isUnit hp.isUnit
+  obtain ⟨κ', hκ', hT⟩ := exists_transition_scale (G := equation2 x) (N := baseNumerator x) hc.aeval_eq_zero hu hRatio
     hd.isUnit hp.isUnit
   have hW : aevalAeval ξ υ (σ.chartTransitionOperator (equation2 x) (baseNumerator x) c) ≠ 0 := by
     intro hw
-    have hKappaPos : κ' = 0 := by
+    have hKappaZero : κ' = 0 := by
       rw [hw, zero_mul, mul_zero] at hκ'
       exact (mul_eq_zero.1 hκ').resolve_right (mul_ne_zero (pow_ne_zero _ hd) (pow_ne_zero _ hp))
     refine hd ?_
-    rw [hT _ _ _ (totalDegreeLE_coordinateNumerator x c _) (h.transition c (σ.s c 0)), hKappaPos,
-      zero_pow (σ.weight_pos3 _).ne', mul_zero]
+    rw [hT _ _ _ (totalDegreeLE_coordinateNumerator x c _) (h.transition c (σ.s c 0)), hKappaZero,
+      zero_pow (σ.hWeightPos10 _).ne', mul_zero]
   set δ := derivativeWrt k ξ
   have h1 := eval_curveDerivation_mul_dx δ hc.aeval_eq_zero (baseNumerator x (σ.s c 1))
-  have hAtZero := eval_curveDerivation_mul_dx δ hc.aeval_eq_zero (baseNumerator x (σ.s c 0))
-  rw [derivative_self hsep, mul_one] at h1 hAtZero
+  have hEvalZero := eval_curveDerivation_mul_dx δ hc.aeval_eq_zero (baseNumerator x (σ.s c 0))
+  rw [derivative_self hsep, mul_one] at h1 hEvalZero
   have hl := congrArg δ hu
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at hl
-  have hWNondeg : aevalAeval ξ υ (σ.chartTransitionOperator (equation2 x) (baseNumerator x) c) =
+  have hAevalEq : aevalAeval ξ υ (σ.chartTransitionOperator (equation2 x) (baseNumerator x) c) =
       aevalAeval ξ υ (derivative (baseEquation x)) * (aevalAeval ξ υ (baseNumerator x (σ.s c 0)) ^ 2 * δ u) := by
     simp only [chartTransitionOperator, weightedCurveOperator, map_sub, map_mul]
-    rw [h1, hAtZero]
+    rw [h1, hEvalZero]
     linear_combination (aevalAeval ξ υ (baseNumerator x (σ.s c 0)) * aevalAeval ξ υ (derivative (baseEquation x))) *
       hl.symm + (aevalAeval ξ υ (derivative (baseEquation x)) * δ (aevalAeval ξ υ (baseNumerator x (σ.s c 0)))) * hu
-  have hδ : δ u ≠ 0 := fun h' => hW (by rw [hWNondeg, h', mul_zero, mul_zero])
-  have hsu : IsSeparatingElement k u := (isSeparating_iff_derivative_ne_zero hsep).2 hδ
-  have hDivBound : ∀ j : Fin 3, aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart j)) /
+  have hδ : δ u ≠ 0 := fun h' => hW (by rw [hAevalEq, h', mul_zero, mul_zero])
+  have hSep : IsSeparatingElement k u := (isSeparating_iff_derivative_ne_zero hsep).2 hδ
+  have hRatios : ∀ j : Fin 3, aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart j)) /
       aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 0)) ∈ adjoin k {u, v} := by
     intro j
     rw [hN, hN, σ.sectionWeight, σ.sectionWeight, mul_div_mul_right _ _ (pow_ne_zero _ hκ.ne_zero)]
     exact div_mem (aevalAeval_mem_adjoin u v _) (aevalAeval_mem_adjoin u v _)
-  have hdNonneg := (h.numerator_and_homogenized_derivative_ne_zero hc σ.baseChart).1
+  have hNonzero61 := (h.numerator_and_homogenized_derivative_ne_zero hc σ.baseChart).1
   have hξ : ξ = aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 1)) /
       aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 0)) := by
     have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.hDividesDiff
     rw [map_sub, map_mul, aevalAeval_C, aeval_X, sub_eq_zero] at this
-    rw [this, mul_div_cancel_right₀ _ hdNonneg]
-  have hUpsLe2 : υ = aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 2)) /
+    rw [this, mul_div_cancel_right₀ _ hNonzero61]
+  have hUpsilonEq : υ = aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 2)) /
       aevalAeval ξ υ (baseNumerator x (σ.s σ.baseChart 0)) := by
-    have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.scaledFamily
+    have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.hDivides6
     rw [map_sub, map_mul, aevalAeval_Y, sub_eq_zero] at this
-    rw [this, mul_div_cancel_right₀ _ hdNonneg]
+    rw [this, mul_div_cancel_right₀ _ hNonzero61]
   have htop : adjoin k {u, v} = ⊤ := by
     refine top_le_iff.1 (hc.heightBound22 ▸ adjoin_le_iff.2
       (Set.insert_subset_iff.2 ⟨?_, Set.singleton_subset_iff.2 ?_⟩))
-    · exact (congrArg (· ∈ adjoin k {u, v}) hξ).mpr (hDivBound 1)
-    · exact (congrArg (· ∈ adjoin k {u, v}) hUpsLe2).mpr (hDivBound 2)
-  exact ⟨plane_model_of_irreducible hsu.1 (equation_monic x c) h0 htop
-    (irreducible_map_ratFunc (equation_monic x c) (h.irreducible hk c)), hsu⟩
+    · exact (congrArg (· ∈ adjoin k {u, v}) hξ).mpr (hRatios 1)
+    · exact (congrArg (· ∈ adjoin k {u, v}) hUpsilonEq).mpr (hRatios 2)
+  exact ⟨plane_model_of_irreducible hSep.1 (equation_monic x c) h0 htop
+    (irreducible_map_ratFunc (equation_monic x c) (h.irreducible hk c)), hSep⟩
 
 theorem Core.to_chart_system (h : Core x) (hk : NonzeroNatCastsThrough k σ.chartDegree2) (hc : IsPlaneModel ξ υ (baseEquation x)) :
     σ.PlaneChartConditions ξ υ (equation2 x) (baseNumerator x) := by
@@ -132,17 +132,17 @@ theorem Core.to_chart_system (h : Core x) (hk : NonzeroNatCastsThrough k σ.char
     exact hk _ (by have := eight_le_chartDegree σ; omega) le_rfl
   have hsep : IsSeparatingElement k ξ := separating_of_finrank_ne_zero hc.transcendental hc.heightBound22 hn
   have hy := hc.derivative_ne_zero_iff_separating.2 hsep
-  have hdNonneg := (h.numerator_and_homogenized_derivative_ne_zero hc σ.baseChart).1
+  have hNonzero61 := (h.numerator_and_homogenized_derivative_ne_zero hc σ.baseChart).1
   refine ⟨equation_monic x, natDegree_equation x, totalDegreeLE_equation x, fun c => ?_,
     fun c => (h.chart_plane_model_separating hk hc hsep hy c).1, fun c => (h.chart_plane_model_separating hk hc hsep hy c).2, ?_, ?_⟩
   · rw [chart_coord_eq]
     exact div_ne_zero (h.numerator_and_homogenized_derivative_ne_zero hc c).1 (pow_ne_zero _ hy)
   · have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.hDividesDiff
     rw [map_sub, map_mul, aevalAeval_C, aeval_X, sub_eq_zero] at this
-    rw [chartX_eq_ratio hy, this, mul_div_cancel_right₀ _ hdNonneg]
-  · have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.scaledFamily
+    rw [chartX_eq_ratio hy, this, mul_div_cancel_right₀ _ hNonzero61]
+  · have := hc.aeval_aeval_eq_zero_iff_dvd.2 h.hDivides6
     rw [map_sub, map_mul, aevalAeval_Y, sub_eq_zero] at this
-    rw [chartY_eq_ratio hy, this, mul_div_cancel_right₀ _ hdNonneg]
+    rw [chartY_eq_ratio hy, this, mul_div_cancel_right₀ _ hNonzero61]
 
 end RectangleRepresentation
 

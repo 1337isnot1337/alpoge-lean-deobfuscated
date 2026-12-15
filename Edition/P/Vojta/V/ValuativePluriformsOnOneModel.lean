@@ -79,14 +79,14 @@ private lemma exists_finite_cover_valuation_subrings (P : Finset K → Prop)
     by_contra h
     push Not at h
     refine hNonzero ⟨F.filter P, fun G hG => (Finset.mem_filter.mp hG).2, fun O hO => ?_⟩
-    obtain ⟨G, hGBound2, hPG, hSubMem8⟩ := h O hO
-    exact ⟨G, Finset.mem_filter.mpr ⟨hGBound2, hPG⟩, hSubMem8⟩
-  choose O hWithin2 hO using key
+    obtain ⟨G, hGMem22, hPG, hSubMem8⟩ := h O hO
+    exact ⟨G, Finset.mem_filter.mpr ⟨hGMem22, hPG⟩, hSubMem8⟩
+  choose O hOSpec7 hO using key
   let U : Ultrafilter (Finset (Finset K)) := Ultrafilter.of Filter.atTop
   let L : ValuationSubring K := ultralimitValuationSubring U O
-  obtain ⟨G, hPG, hGEstimate⟩ := hP L fun a => Filter.Eventually.of_forall fun F => hWithin2 F a
+  obtain ⟨G, hPG, hGSpec⟩ := hP L fun a => Filter.Eventually.of_forall fun F => hOSpec7 F a
   have h1 : ∀ᶠ F in (U : Filter (Finset (Finset K))), (G : Set K) ⊆ O F := by
-    have h : ∀ y ∈ G, ∀ᶠ F in (U : Filter (Finset (Finset K))), y ∈ O F := fun y hy => hGEstimate hy
+    have h : ∀ y ∈ G, ∀ᶠ F in (U : Filter (Finset (Finset K))), y ∈ O F := fun y hy => hGSpec hy
     exact ((Filter.eventually_all_finset G).mpr h).mono fun F hF y hy => hF y hy
   have h2 : ∀ᶠ F in (U : Filter (Finset (Finset K))), G ∈ F :=
     Ultrafilter.of_le Filter.atTop
@@ -118,12 +118,12 @@ private lemma bitProduct_toggle_mul {N : ℕ} (g : Fin N → K) (b : ℕ) (j : F
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
     ← Finset.mul_prod_erase Finset.univ (fun i : Fin N => if b.testBit i then g i else 1)
       (Finset.mem_univ j)]
-  have hRest : ∏ i ∈ Finset.univ.erase j, (if (b ^^^ 2 ^ (j : ℕ)).testBit i then g i else 1) =
+  have hProdErase : ∏ i ∈ Finset.univ.erase j, (if (b ^^^ 2 ^ (j : ℕ)).testBit i then g i else 1) =
       ∏ i ∈ Finset.univ.erase j, (if b.testBit i then g i else 1) := by
     refine Finset.prod_congr rfl fun i hi => ?_
     have hij : (j : ℕ) ≠ i := fun h => Finset.ne_of_mem_erase hi (Fin.ext h.symm)
     simp [Nat.testBit_xor, hij]
-  rw [hRest]
+  rw [hProdErase]
   simp only [Nat.testBit_xor, Nat.testBit_two_pow, decide_true, Bool.xor_true]
   cases b.testBit j <;> simp <;> ring
 
@@ -156,10 +156,10 @@ private lemma generator_or_inv_mem_bitProduct_chart (Y : ImportedModel k K) {N :
     Algebra.subset_adjoin ⟨b', rfl⟩
   have hx := bitProduct_toggle_mul g b j
   have h0 := bitProduct_ne_zero hg b
-  have hAtZero := bitProduct_ne_zero hg b'
+  have hgApply := bitProduct_ne_zero hg b'
   split_ifs at hx ⊢ with hProbLower
   · rw [mul_one] at hx
-    rw [← hx, div_mul_cancel_left₀ hAtZero] at hmem
+    rw [← hx, div_mul_cancel_left₀ hgApply] at hmem
     exact hmem
   · rw [mul_one] at hx
     rw [hx, mul_div_cancel_left₀ _ h0] at hmem
@@ -171,11 +171,11 @@ private lemma finset_subset_bitProduct_localRing (Y : ImportedModel k K) {N : �
     (hq : ∀ a : (bitProductModel Y g hg hY).chart2 b, a ∈ q.asIdeal → (a : K) ∈ O.nonunits)
     (G : Finset K) (hG : ∀ y ∈ G, y ≠ 0 → ∃ j, g j = y) (hSubMem8 : (G : Set K) ⊆ O) :
     (G : Set K) ⊆ (bitProductModel Y g hg hY).localRing2 b q := by
-  have hBase4 : (1 : (bitProductModel Y g hg hY).chart2 b) ∉ q.asIdeal :=
+  have hOneNotMem : (1 : (bitProductModel Y g hg hY).chart2 b) ∉ q.asIdeal :=
     (Ideal.ne_top_iff_one _).mp q.isPrime.ne_top
   intro y hy
   by_cases hy0 : y = 0
-  · exact ⟨1, hBase4, by simp [hy0]⟩
+  · exact ⟨1, hOneNotMem, by simp [hy0]⟩
   obtain ⟨j, rfl⟩ := hG y (Finset.mem_coe.mp hy) hy0
   have hc := generator_or_inv_mem_bitProduct_chart Y g hg hY b j
   split_ifs at hc with hProbLower
@@ -186,12 +186,12 @@ private lemma finset_subset_bitProduct_localRing (Y : ImportedModel k K) {N : �
     · change (g j)⁻¹ * g j ∈ (bitProductModel Y g hg hY).chart2 b
       rw [inv_mul_cancel₀ (hg j)]
       exact one_mem _
-  · exact ⟨1, hBase4, by simpa using hc⟩
+  · exact ⟨1, hOneNotMem, by simpa using hc⟩
 
 theorem model_regular_forms : ModelRegularForms := by
   intro k K _ _ _ n m r ω ⟨Y⟩ hω
   classical
-  obtain ⟨F, hFP, hRepresentatives⟩ := exists_finite_cover_valuation_subrings (k := k)
+  obtain ⟨F, hFReg, hFCover⟩ := exists_finite_cover_valuation_subrings (k := k)
     (fun G : Finset K => ∀ i, IsRegularOn2 k n m (G : Set K) (ω i)) fun O hO => by
       obtain ⟨G, hSubMem8, hG⟩ := exists_finset_isRegularOn_family fun i => hω i O hO
       exact ⟨G, hG, hSubMem8⟩
@@ -202,12 +202,12 @@ theorem model_regular_forms : ModelRegularForms := by
   have hY : ∀ i, ∃ j, g j = Y.x i := fun i => hT _ (Finset.mem_filter.mpr
     ⟨Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)), Y.x_ne i⟩)
   refine ⟨bitProductModel Y g hg hY, fun i b q => ?_⟩
-  obtain ⟨O, hInO, hMemO2⟩ := Ideal.image_subset_nonunits_valuationSubring
+  obtain ⟨O, hOImage, hONonunits⟩ := Ideal.image_subset_nonunits_valuationSubring
     (A := ((bitProductModel Y g hg hY).chart2 b).toSubring) q.asIdeal q.isPrime.ne_top
-  obtain ⟨G, hGBound2, hSubMem8⟩ :=
-    hRepresentatives O fun a => hInO (((bitProductModel Y g hg hY).chart2 b).algebraMap_mem a)
+  obtain ⟨G, hGMem22, hSubMem8⟩ :=
+    hFCover O fun a => hOImage (((bitProductModel Y g hg hY).chart2 b).algebraMap_mem a)
   refine isRegularOn_mono (finset_subset_bitProduct_localRing Y g hg hY b q O
-    (fun a ha => hMemO2 ⟨a, ha, rfl⟩) G (fun y hy hy0 => hT y (Finset.mem_filter.mpr
-      ⟨Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨G, hGBound2, hy⟩), hy0⟩)) hSubMem8) (hFP G hGBound2 i)
+    (fun a ha => hONonunits ⟨a, ha, rfl⟩) G (fun y hy hy0 => hT y (Finset.mem_filter.mpr
+      ⟨Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨G, hGMem22, hy⟩), hy0⟩)) hSubMem8) (hFReg G hGMem22 i)
 
 end ArithmeticCore.V.SchemeSetting2

@@ -44,8 +44,8 @@ theorem finrank_span_insert_transverse {F : Type} [Field F] {ι : Type} (z v : F
   classical
   let f : (Fin N → F) →ₗ[F] F := ∑ i, z i • LinearMap.proj i
   have hf : ∀ u, f u = ∑ i, z i * u i := fun u => by simp [f]
-  have hNz2 : v ≠ 0 := by rintro rfl; simp at hWitness
-  have hW2 : v ∉ Submodule.span F (Set.range w) := by
+  have hvNeZero : v ≠ 0 := by rintro rfl; simp at hWitness
+  have hvNotSpan : v ∉ Submodule.span F (Set.range w) := by
     intro hmem
     have hle : Submodule.span F (Set.range w) ≤ LinearMap.ker f := by
       rw [Submodule.span_le]
@@ -54,11 +54,11 @@ theorem finrank_span_insert_transverse {F : Type} [Field F] {ι : Type} (z v : F
     exact hWitness (by simpa [hf] using hle hmem)
   have hdis : Submodule.span F {v} ⊓ Submodule.span F (Set.range w) = ⊥ := by
     rw [← disjoint_iff]
-    exact ((Submodule.disjoint_span_singleton' hNz2).mpr hW2).symm
+    exact ((Submodule.disjoint_span_singleton' hvNeZero).mpr hvNotSpan).symm
   rw [Submodule.span_insert]
   have := Submodule.finrank_sup_add_finrank_inf_eq (Submodule.span F {v})
     (Submodule.span F (Set.range w))
-  rw [hdis, finrank_bot, add_zero, finrank_span_singleton hNz2] at this
+  rw [hdis, finrank_bot, add_zero, finrank_span_singleton hvNeZero] at this
   omega
 
 theorem exists_linearIndependent_spanning_subfamily {F V ι : Type} [Field F] [AddCommGroup V] [Module F V]
@@ -74,12 +74,12 @@ theorem exists_linearIndependent_spanning_subfamily {F V ι : Type} [Field F] [A
   let e : Fin c ≃ s := (Fintype.equivFinOfCardEq hcard).symm
   have hpre : ∀ a : Fin c, ∃ j, v j = (e a : V) := fun a => hs (e a).2
   choose μ hμ using hpre
-  have hPlaceAux : v ∘ μ = Subtype.val ∘ e := funext hμ
+  have hvComp : v ∘ μ = Subtype.val ∘ e := funext hμ
   refine ⟨μ, ?_, ?_⟩
-  · rw [hPlaceAux]
+  · rw [hvComp]
     exact hli.comp e e.injective
   · have hr : Set.range (v ∘ μ) = s := by
-      rw [hPlaceAux, Set.range_comp, e.range_eq_univ, Set.image_univ, Subtype.range_coe]
+      rw [hvComp, Set.range_comp, e.range_eq_univ, Set.image_univ, Subtype.range_coe]
     rw [hr, hKernel14]
 
 end ArithmeticCore.Hyperbolic2.JacobianRankCriterion
@@ -91,11 +91,11 @@ open MvPolynomial TensorProduct ArithmeticCore.V.SchemeSetting2 JacobianRankCrit
 theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
   intro k K _ _ _ _ n Y hK hsmooth
   have : CharZero k := (algebraMap k ℂ).charZero
-  obtain ⟨r, G, hGMem2, hGSpec5⟩ := exists_finite_homogeneous_generators3 (k := k) Y.x
-  choose e he using fun j => (hGMem2 j).1
+  obtain ⟨r, G, hGMem, hGSpan⟩ := exists_finite_homogeneous_generators3 (k := k) Y.x
+  choose e he using fun j => (hGMem j).1
   let π : ∀ b, MvPolynomial (Fin (Y.M + 1)) k →ₐ[k] Y.chart2 b := fun b =>
     aeval fun i => ⟨Y.x i / Y.x b, Algebra.subset_adjoin ⟨i, rfl⟩⟩
-  have hPiAeval : ∀ b p, ((π b p : Y.chart2 b) : K) = aeval (fun i => Y.x i / Y.x b) p := by
+  have hPiEval : ∀ b p, ((π b p : Y.chart2 b) : K) = aeval (fun i => Y.x i / Y.x b) p := by
     intro b p
     change (Y.chart2 b).val (π b p) = _
     rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
@@ -106,26 +106,26 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
       rw [← Algebra.adjoin_range_eq_range_aeval]
       exact ha
     obtain ⟨p, hp⟩ := ha'
-    exact ⟨p, Subtype.ext ((hPiAeval b p).trans hp)⟩
+    exact ⟨p, Subtype.ext ((hPiEval b p).trans hp)⟩
   let g : ∀ b, Option (Fin r) → MvPolynomial (Fin (Y.M + 1)) k := fun b o => o.elim (X b - 1) G
-  have hKer : ∀ b, Ideal.span (Set.range (g b)) = RingHom.ker (π b) := by
+  have hSpanKer : ∀ b, Ideal.span (Set.range (g b)) = RingHom.ker (π b) := by
     intro b
     have h1 : RingHom.ker (π b) = RingHom.ker (aeval (R := k) fun i => Y.x i / Y.x b) := by
       ext p
-      simp only [RingHom.mem_ker, ← hPiAeval]
+      simp only [RingHom.mem_ker, ← hPiEval]
       exact ⟨fun h => by rw [h]; rfl, fun h => Subtype.ext h⟩
     rw [h1, ker_aeval_dehomogenized _ _ (Y.x_ne b), Option.range_eq, Ideal.span_insert, Ideal.span_insert,
-      ← hGSpec5]
+      ← hGSpan]
     rfl
   have hN : n + 1 ≤ Y.M + 1 := by
-    have hKernel14 := finrank_jacobian_add_kaehler_eq (F := K) (π 0) (hπ 0) (g 0) (hKer 0)
+    have hKernel14 := finrank_jacobian_add_kaehler_eq (F := K) (π 0) (hπ 0) (g 0) (hSpanKer 0)
     rw [finrank_kaehler_chart_eq_trdeg Y hK 0] at hKernel14
-    have hNonzero : Submodule.span K (Set.range fun j =>
+    have hGradSpanNe : Submodule.span K (Set.range fun j =>
         evaluatedGradient ((IsScalarTower.toAlgHom k (Y.chart2 0) K).comp (π 0)) (g 0 j)) ≠ ⊥ := by
       intro h0
       have := (Submodule.span_eq_bot.mp h0) _ ⟨none, rfl⟩
       simp [g, gradient_X_sub_one_eq_single] at this
-    have hpos := Nat.pos_of_ne_zero fun h0 => hNonzero (Submodule.finrank_eq_zero.mp h0)
+    have hpos := Nat.pos_of_ne_zero fun h0 => hGradSpanNe (Submodule.finrank_eq_zero.mp h0)
     omega
   refine ⟨{ count := r
             codim := Y.M + 1 - (n + 1)
@@ -139,14 +139,14 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
     obtain ⟨b, hb⟩ : ∃ b, y b ≠ 0 := Function.ne_iff.mp hy0
     set z : Fin (Y.M + 1) → ℂ := (y b)⁻¹ • y with hz
     have hzb : z b = 1 := by simp [z, hb]
-    have hContainsBounded2 : ∀ j, aeval z (G j) = 0 := fun j => by
+    have hGVanish : ∀ j, aeval z (G j) = 0 := fun j => by
       rw [hz, aeval_smul_of_is_homogeneous10 (he j), hVanish49 j, mul_zero]
     have hle : RingHom.ker (π b) ≤ RingHom.ker (aeval (R := k) z) := by
-      rw [← hKer b, Ideal.span_le]
+      rw [← hSpanKer b, Ideal.span_le]
       rintro _ ⟨o, rfl⟩
       cases o with
       | none => simp [g, hzb]
-      | some j => exact hContainsBounded2 j
+      | some j => exact hGVanish j
     let χ : Y.chart2 b →ₐ[k] ℂ := (Ideal.Quotient.liftₐ _ (aeval z) hle).comp
       (Ideal.quotientKerAlgEquivOfSurjective (hπ b)).symm.toAlgHom
     have hχ : ∀ p, χ (π b p) = aeval z p := by
@@ -165,10 +165,10 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
     have hφ : (IsScalarTower.toAlgHom k (Y.chart2 b) ℂ).comp (π b) = aeval z := by
       ext i
       exact hχ (X i)
-    have hKernel14 := finrank_jacobian_add_kaehler_eq (F := ℂ) (π b) (hπ b) (g b) (hKer b)
+    have hKernel14 := finrank_jacobian_add_kaehler_eq (F := ℂ) (π b) (hπ b) (g b) (hSpanKer b)
     rw [finrank_kaehler_baseChange_const (L := K) (finrank_kaehler_chart_eq_trdeg Y hK b), hφ] at hKernel14
     set w : Fin r → Fin (Y.M + 1) → ℂ := fun j => evaluatedGradient (aeval z) (G j) with hw
-    have hLogEq : (Set.range fun o => evaluatedGradient (aeval z) (g b o)) =
+    have hGradRange : (Set.range fun o => evaluatedGradient (aeval z) (g b o)) =
         insert (Pi.single b 1) (Set.range w) := by
       rw [Option.range_eq]
       simp only [g, Option.elim, gradient_X_sub_one_eq_single]
@@ -176,11 +176,11 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
     have hW : Module.finrank ℂ (Submodule.span ℂ (Set.range w)) = Y.M + 1 - (n + 1) := by
       have := finrank_span_insert_transverse z (Pi.single b 1) w
         (by simp [Pi.single_apply, hzb])
-        (fun j => euler_gradient_relation_eq_zero (he j) (hContainsBounded2 j))
-      rw [← hLogEq] at this
+        (fun j => euler_gradient_relation_eq_zero (he j) (hGVanish j))
+      rw [← hGradRange] at this
       omega
-    obtain ⟨μ, hMuMem4, hMuSpec5⟩ := exists_linearIndependent_spanning_subfamily w hW
-    obtain ⟨h, hhNonneg2, hh⟩ := exists_multiplier_of_jacobian_span (F := ℂ) (π b) (hπ b) (g b) (hKer b)
+    obtain ⟨μ, hLinIndep, hSpanEq⟩ := exists_linearIndependent_spanning_subfamily w hW
+    obtain ⟨h, hMultiplier, hh⟩ := exists_multiplier_of_jacobian_span (F := ℂ) (π b) (hπ b) (g b) (hSpanKer b)
       (Option.map μ) (by
         rw [hφ]
         intro o
@@ -188,20 +188,20 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
         | none => exact Submodule.subset_span ⟨none, rfl⟩
         | some j =>
           have hj : w j ∈ Submodule.span ℂ (Set.range (w ∘ μ)) :=
-            hMuSpec5 ▸ Submodule.subset_span ⟨j, rfl⟩
+            hSpanEq ▸ Submodule.subset_span ⟨j, rfl⟩
           refine Submodule.span_mono ?_ hj
           rintro _ ⟨a, rfl⟩
           exact ⟨some a, rfl⟩)
-    have hhNeZero : aeval z h ≠ 0 := by
+    have hEvalNe : aeval z h ≠ 0 := by
       rw [← hφ, AlgHom.comp_apply]
-      exact hhNonneg2
+      exact hMultiplier
     have hmem : ∀ j, h * G j ∈ Ideal.span (insert (X b - 1) (Set.range (G ∘ μ))) := by
       intro j
       have hj := hh (some j)
       rw [Option.range_eq] at hj
       exact hj
     have hH : ∀ j, ∃ H, aeval y H ≠ 0 ∧ H * G j ∈ Ideal.span (Set.range (G ∘ μ)) := fun j =>
-      exists_multiplier_clearing_dehomogenization (f := G ∘ μ) (fun a => ⟨e (μ a), he (μ a)⟩) ⟨e j, he j⟩ hb hhNeZero
+      exists_multiplier_clearing_dehomogenization (f := G ∘ μ) (fun a => ⟨e (μ a), he (μ a)⟩) ⟨e j, he j⟩ hb hEvalNe
         (hmem j)
     choose H hNe47 hHMem using hH
     refine ⟨μ, ?_, map (algebraMap k ℂ) (∏ j, H j), ?_, ?_⟩
@@ -210,7 +210,7 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
         rw [hw, ← gradient_eq_pow_smul_dehomogenized (he j) hb]
         funext i
         simp [evalGradient, pderiv_map, MvPolynomial.eval_map, aeval_def]
-      convert hMuMem4.units_smul fun a => Units.mk0 ((y b) ^ (e (μ a) - 1)) (pow_ne_zero _ hb) using 1
+      convert hLinIndep.units_smul fun a => Units.mk0 ((y b) ^ (e (μ a) - 1)) (pow_ne_zero _ hb) using 1
       funext a
       simp [hgr, Units.smul_def]
     · rw [MvPolynomial.eval_map, ← aeval_def, map_prod]
@@ -229,7 +229,7 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
       refine ⟨hy0, fun G' d hG' hx => ?_⟩
       have hVanish49 : ∀ j, aeval y (G j) = 0 := fun j => by
         simpa [MvPolynomial.eval_map, aeval_def] using hy j
-      have hmem : G' ∈ Ideal.span (Set.range G) := hGSpec5 ▸ Ideal.subset_span ⟨⟨d, hG'⟩, hx⟩
+      have hmem : G' ∈ Ideal.span (Set.range G) := hGSpan ▸ Ideal.subset_span ⟨⟨d, hG'⟩, hx⟩
       have hle : Ideal.span (Set.range G) ≤ RingHom.ker (aeval (R := k) y) := by
         rw [Ideal.span_le]
         rintro _ ⟨j, rfl⟩
@@ -237,7 +237,7 @@ theorem leftExtensionCondition_holds : ConeOfSmoothModel := by
       exact hle hmem
     · rintro ⟨hy0, hy⟩
       refine ⟨hy0, fun j => ?_⟩
-      have := hy (G j) (e j) (he j) (hGMem2 j).2
+      have := hy (G j) (e j) (he j) (hGMem j).2
       simpa [MvPolynomial.eval_map, aeval_def] using this
 
 end ArithmeticCore.Hyperbolic2

@@ -101,9 +101,9 @@ theorem mem_order_ring_iff_monic_equation {u : K} : u ∈ η.localIntegralClosur
   · rintro ⟨P, hP, hc, h0⟩
     have hl : P ∈ lifts (mapRingHom (l.valuation F).integer.subtype) :=
       (lifts_iff_coeff_lifts _).2 fun n => (mem_lifts _).1 (integral_coeffs_iff_mem_lifts.1 (hc n))
-    obtain ⟨q, hqAux2, -, hq⟩ := lifts_and_natDegree_eq_and_monic hl hP
+    obtain ⟨q, hLifts4, -, hq⟩ := lifts_and_natDegree_eq_and_monic hl hP
     refine ⟨q.map (integralPolynomialMap η l), hq.map _, ?_⟩
-    rw [eval₂_map, algebraMap_comp_local_parameter_eval, ← h0, aeval_aeval_eq_eval_two2, ← hqAux2, eval₂_map]
+    rw [eval₂_map, algebraMap_comp_local_parameter_eval, ← h0, aeval_aeval_eq_eval_two2, ← hLifts4, eval₂_map]
     rfl
 
 private theorem local_parameter_ring_le_order_ring : η.localParameterRing l ≤ η.localIntegralClosure l :=
@@ -145,14 +145,14 @@ theorem integral_coeffs_of_aeval_mem_order {Q : F[X]} (h : aeval η.T Q ∈ η.l
     | add p q hp hq => rw [eval_add, map_add, eval₂_add, hp, hq]
     | monomial n a => simp
   obtain ⟨P, hP, hc, h0⟩ := mem_order_ring_iff_monic_equation.1 h
-  have hRoot5 : P.eval Q = 0 :=
+  have hEvalZero : P.eval Q = 0 :=
     transcendental_iff_injective.1 η.transcendental (by rw [homogeneousEvaluation, ← aeval_aeval_eq_eval_two2, h0, map_zero])
   have hl : P ∈ lifts (mapRingHom (l.valuation F).integer.subtype) :=
     (lifts_iff_coeff_lifts _).2 fun n => (mem_lifts _).1 (integral_coeffs_iff_mem_lifts.1 (hc n))
-  obtain ⟨q, hqAux2, -, hq⟩ := lifts_and_natDegree_eq_and_monic hl hP
+  obtain ⟨q, hLifts4, -, hq⟩ := lifts_and_natDegree_eq_and_monic hl hP
   let := Polynomial.algebra (R := (l.valuation F).integer) (A := F)
   have hint : IsIntegral (l.valuation F).integer[X] Q :=
-    ⟨q, hq, by rw [← hRoot5, ← hqAux2, eval_map]; rfl⟩
+    ⟨q, hq, by rw [← hEvalZero, ← hLifts4, eval_map]; rfl⟩
   exact fun i => (Valuation.integer.integers _).mem_of_integral (hint.coeff i)
 
 theorem trace_integral_coeffs {u : K} (hu : u ∈ η.localIntegralClosure l) : HasIntegralCoeffs l (η.tracePoly u) := by

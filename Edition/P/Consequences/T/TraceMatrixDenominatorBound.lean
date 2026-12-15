@@ -54,7 +54,7 @@ private lemma trace_mul_basis_eq_aeval (l l' : Fin (𝓑.m + 1)) :
       aeval (AdjoinSimple.gen k 𝓑.t) (𝓑.table l l' a) • 𝓑.ω a := fun a => by
     rw [Algebra.smul_def, algebraMap_aeval_gen]
   simp_rw [𝓑.mul_eq, hTableMul, map_sum, map_smul, smul_eq_mul]
-  rw [Finset.sum_eq_single 0 (fun a _ ha => by rw [𝓑.trace_pow_eq a ha, mul_zero])
+  rw [Finset.sum_eq_single 0 (fun a _ ha => by rw [𝓑.traceZero a ha, mul_zero])
     (by simp), 𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
     finrank_eq_card_basis 𝓑.ω]
   simp [traceMatrix3, mul_comm]
@@ -63,7 +63,7 @@ private lemma trace_matrix_mul_dual_eq_one :
     (traceMatrix3 𝓑).map (aeval (AdjoinSimple.gen k 𝓑.t)) *
       (Matrix.of fun i j => 𝓑.ω.repr (𝓑.dual j) i : Matrix (Fin (𝓑.m + 1)) _ k⟮𝓑.t⟯) = 1 := by
   refine Matrix.ext fun l j => ?_
-  rw [Matrix.mul_apply, Matrix.one_apply, ← 𝓑.trace_dualBasis_mul l j]
+  rw [Matrix.mul_apply, Matrix.one_apply, ← 𝓑.deltaBound l j]
   conv_rhs => rw [← 𝓑.ω.sum_repr (𝓑.dual j)]
   rw [Finset.mul_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -81,7 +81,7 @@ private lemma det_nat_degree_le_card_mul :
         refine natDegree_C_mul_le _ _ |>.trans ?_
         by_cases h : 𝓑.table (σ i) i 0 = 0
         · simp [h]
-        · have := 𝓑.tableBound (σ i) i 0 h
+        · have := 𝓑.tableIntegral (σ i) i 0 h
           rw [𝓑.d_zero] at this
           omega
     _ = 2 * ∑ l, 𝓑.d l := by

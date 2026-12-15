@@ -11,9 +11,9 @@ namespace ArithmeticCore.WeightedCopyFamily
 open HeightFunctions StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations V.CenteredGaussianCombinations.Frames2
 
 theorem frame_bound_of_general_bound : frameBoundFromPairBound := by
-  intro 𝒟 err hPartition4 S lead M ε hε
+  intro 𝒟 err hErr S lead M ε hε
   classical
-  obtain ⟨G₀, hG₀⟩ := hPartition4 M.P
+  obtain ⟨G₀, hG₀⟩ := hErr M.P
     {k : S.Frame // (∀ i, coordinateTuple M k i ≠ 0) ∧ M.P.logJacobian2 (coordinateTuple M k) ≠ 0} (fun k => coordinateTuple M k.1)
     (fun k => k.2.1) (fun k => k.2.2) ε hε
   refine ⟨G₀ ∪ Finset.univ.image (fun l => (M.X l)⁻¹) ∪
@@ -21,7 +21,7 @@ theorem frame_bound_of_general_bound : frameBoundFromPairBound := by
     Finset.univ.image (fun p : S.Frame × Fin M.P.n => (coordinateTuple M p.1 p.2)⁻¹), fun d hd => ?_⟩
   obtain ⟨C, hC⟩ := hG₀ d hd
   refine ⟨C, ?_⟩
-  intro F _ _ hDetNe6 x v z hx _ hG hq hX a b ha hb
+  intro F _ _ hData x v z hx _ hG hq hX a b ha hb
   have hXSpec : ∀ l, HasComplexValue z (M.X l) (x l) := hX
   have hinv : ∀ l, (M.X l)⁻¹ ∈ z.A := fun l => hG _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ l)))))
@@ -30,7 +30,7 @@ theorem frame_bound_of_general_bound : frameBoundFromPairBound := by
       (fun p : Fin M.P.n × (S.σ ⊕ S.ν) => M.P.shiftDerivation p.1 (M.X p.2)) (Finset.mem_univ (j, l)))))
   have hUinv : ∀ k i, (coordinateTuple M k i)⁻¹ ∈ z.A := fun k i => hG _ (Finset.mem_union_right _
     (Finset.mem_image_of_mem (fun p : S.Frame × Fin M.P.n => (coordinateTuple M p.1 p.2)⁻¹) (Finset.mem_univ (k, i))))
-  have hDerivative : ∀ j l, HasComplexValue z (M.P.shiftDerivation j (M.X l)) (v (M.free j).1 l) := by
+  have hDeriv : ∀ j l, HasComplexValue z (M.P.shiftDerivation j (M.X l)) (v (M.free j).1 l) := by
     intro j
     have hw : (fun l => z.φ ⟨_, hPMem j l⟩) = v (M.free j).1 := by
       refine tangent_vector_eq_of_pderiv_eq_zero S hx _ _ (fun t => ?_) (fun i => ?_)
@@ -55,8 +55,8 @@ theorem frame_bound_of_general_bound : frameBoundFromPairBound := by
   have hLeadSpec : ∀ k, HasComplexValue z (M.P.logJacobian2 (coordinateTuple M k)) (S.frameLogJacobian lead x v k) := by
     intro k
     have h := HasComplexValue.det (z := z) (M := Matrix.of fun i j => M.P.shiftDerivation j (coordinateTuple M k i) / coordinateTuple M k i)
-      fun i j => log_deriv_quotient_add_nat (M.P.shiftDerivation j) (k.2.2 (M.free i) : ℕ) (hXSpec _) (hXSpec _) (hinv _) (hDerivative j _)
-        (hDerivative j _) (hUinv k i)
+      fun i j => log_deriv_quotient_add_nat (M.P.shiftDerivation j) (k.2.2 (M.free i) : ℕ) (hXSpec _) (hXSpec _) (hinv _) (hDeriv j _)
+        (hDeriv j _) (hUinv k i)
     refine h.congr_value ?_
     rw [System.frameLogJacobian, ← Matrix.det_submatrix_equiv_self M.free, ← Matrix.det_transpose]
     rfl
@@ -70,7 +70,7 @@ theorem frame_bound_of_general_bound : frameBoundFromPairBound := by
     · have h := hLeadSpec k
       rw [h0] at h
       exact h.projector_eq_zero_of_radius_lt
-  have key := hC F hDetNe6 z (fun g hg => hG g (Finset.mem_union_left _ (Finset.mem_union_left _
+  have key := hC F hData z (fun g hg => hG g (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_left _ hg)))) hq (fun w => ⟨a w, hNonzeroImp _ (ha w)⟩) (fun w => ⟨b w, hNonzeroImp _ (hb w)⟩)
   refine le_trans (le_of_eq ?_) key
   unfold placeLogSum

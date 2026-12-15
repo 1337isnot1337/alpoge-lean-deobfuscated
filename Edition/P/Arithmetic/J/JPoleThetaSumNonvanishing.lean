@@ -12,18 +12,17 @@ import P.Arithmetic.P.PadicEmbeddingAboveConstruction
 import P.Arithmetic.N.NonarchimedeanVandermondeDetection
 import P.Arithmetic.N.NormalizerSumsAndModularExpansions
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
-theorem theta_sum_nonvanishing_at_j_pole (hSparseIndep : SparseQuadraticCharacterIndependence) (hThetaEta :
-    ThetaEtaTransformationAndExpansion)
-    (hValueAux4 : NonarchimedeanModularValueBound) : ThetaSumNonvanishingAtJPole :=
-  normalizer_modular_form_of_inputs hThetaEta (theta_eta_qexp_of_transformation hThetaEta) hValueAux4
+theorem theta_sum_nonvanishing_at_j_pole (hSparseIndep : SparseQuadraticCharacterIndependence) (hThetaEta : ThetaEtaTransformationAndExpansion)
+    (hNonarchBound : NonarchimedeanModularValueBound) : ThetaSumNonvanishingAtJPole :=
+  normalizer_modular_form_of_inputs hThetaEta (theta_eta_qexp_of_transformation hThetaEta) hNonarchBound
     (theta_shell_reduction_of_inputs (sl2_sum_nonvanishing_of_independence hSparseIndep) weil_entries_integral_units)
     padic_embedding_above unit_detection_of_vandermonde
 
 theorem j_pole_nonvanishing_of_modular_bounds : JPoleNonvanishingOfModularBounds :=
-  fun _ hThetaEta hValueAux4 => theta_sum_nonvanishing_at_j_pole sparse_quadratic_char_independence hThetaEta hValueAux4
+  fun _ hThetaEta hNonarchBound => theta_sum_nonvanishing_at_j_pole sparse_quadratic_char_independence hThetaEta hNonarchBound
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

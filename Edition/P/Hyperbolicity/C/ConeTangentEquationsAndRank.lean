@@ -35,7 +35,7 @@ theorem finrank_ker_of_indep_rows {k N : ℕ} (g : Fin k → ComplexVec N) (hg :
 theorem exists_minor_det_ne_zero_of_independent {k N : ℕ} (g : Fin k → ComplexVec N) (hg : LinearIndependent ℂ g) :
     ∃ β : Fin k → Fin N, (Matrix.of fun a b => g a (β b)).det ≠ 0 := by
   let c : Fin N → Fin k → ℂ := fun l a => g a l
-  have hSpan : Submodule.span ℂ (Set.range c) = ⊤ := by
+  have hSpanTop : Submodule.span ℂ (Set.range c) = ⊤ := by
     rw [eq_top_iff]
     rintro w -
     obtain ⟨v, rfl⟩ := surjective_mulVecLin_of_indep_rows g hg w
@@ -44,11 +44,11 @@ theorem exists_minor_det_ne_zero_of_independent {k N : ℕ} (g : Fin k → Compl
       simp [Matrix.mulVec, dotProduct, c, mul_comm]
     rw [this]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
-  obtain ⟨κ, a, -, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' ℂ c
+  obtain ⟨κ, a, -, hSpanEq, hli⟩ := exists_linearIndependent' ℂ c
   have : Finite κ := hli.finite
   have : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = k := by
-    rw [← finrank_span_eq_card hli, homogeneous_eq_span_variable_pow, hSpan, finrank_top, Module.finrank_fin_fun]
+    rw [← finrank_span_eq_card hli, hSpanEq, hSpanTop, finrank_top, Module.finrank_fin_fun]
   let e : κ ≃ Fin k := Fintype.equivFinOfCardEq hcard
   refine ⟨a ∘ e.symm, ?_⟩
   have hcols : LinearIndependent ℂ (Matrix.of fun a' b => g a' ((a ∘ e.symm) b)).col := by

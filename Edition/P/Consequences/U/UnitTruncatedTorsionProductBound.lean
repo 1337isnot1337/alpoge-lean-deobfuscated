@@ -40,10 +40,10 @@ private lemma natCast_le_one4 (hWitness : IsNonarchimedean v) (n : ℕ) : v (n :
     push_cast
     exact add_le2 hWitness ih (by simp)
 
-private lemma abs_two_eq_one_of_prime_small (hWitness : IsNonarchimedean v) {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p)
+private lemma abs_two_eq_one_of_prime_small (hWitness : IsNonarchimedean v) {p : ℕ} (hp : p.Prime) (hFiveLe13 : 5 ≤ p)
     (hvp : v (p : K) < 1) : v (2 : K) = 1 := by
-  have hTwoLe2 : v (2 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 2
-  refine le_antisymm hTwoLe2 ?_
+  have hTwoLe : v (2 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 2
+  refine le_antisymm hTwoLe ?_
   by_contra h2
   push Not at h2
   obtain ⟨m, hm⟩ : Odd p := hp.odd_of_ne_two (by omega)
@@ -53,7 +53,7 @@ private lemma abs_two_eq_one_of_prime_small (hWitness : IsNonarchimedean v) {p :
     refine abs_add_lt_of_lt hWitness hvp ?_
     rw [AbsoluteValue.map_neg, map_mul]
     have hm1 := natCast_le_one4 hWitness (K := K) m
-    have hPow20 : 0 ≤ v (2 : K) := v.nonneg _
+    have hTwoNonneg : 0 ≤ v (2 : K) := v.nonneg _
     nlinarith
   simp at hlt
 
@@ -65,16 +65,16 @@ private lemma sub_negY_sq_eq_two_cubic {W : WeierstrassCurve K} {x y : K} (h : W
 
 private lemma abs_discriminant_eq_abs_b8 (hWitness : IsNonarchimedean v) {W : WeierstrassCurve K} (hN : LocalBInvariantConditions v W) :
     v W.Δ = v W.b₈ := by
-  obtain ⟨hb2, hProductEstimate, hLeMul, hbEightVal, hbEightNe2⟩ := hN
+  obtain ⟨hb2, hbFourVal, hbSixVal, hbEightVal, hbEightNe2⟩ := hN
   have h0 : 0 < v W.b₈ := v.pos hbEightNe2
   have h4 : 0 ≤ v W.b₄ := v.nonneg _
-  have h6 : 0 ≤ v W.b₆ := v.nonneg _
+  have hb6Nonneg : 0 ≤ v W.b₆ := v.nonneg _
   have hvEight2 : v (8 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 8
   have hvTwentySeven : v (27 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 27
-  have hNineBound2 : v (9 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 9
-  have hAuxBound : 0 ≤ v (8 : K) := v.nonneg _
-  have hPow27 : 0 ≤ v (27 : K) := v.nonneg _
-  have hGrowth : 0 ≤ v (9 : K) := v.nonneg _
+  have hNineLe : v (9 : K) ≤ 1 := by simpa using natCast_le_one4 hWitness (K := K) 9
+  have hEightNonneg : 0 ≤ v (8 : K) := v.nonneg _
+  have hTwentySevenNonneg : 0 ≤ v (27 : K) := v.nonneg _
+  have hNineNonneg : 0 ≤ v (9 : K) := v.nonneg _
   have hsq : v W.b₈ ^ 2 < v W.b₈ := by nlinarith
   have hbFourCubeLe : v W.b₄ ^ 3 ≤ v W.b₈ ^ 2 := by
     calc v W.b₄ ^ 3 ≤ v W.b₈ ^ 3 := by gcongr
@@ -89,18 +89,18 @@ private lemma abs_discriminant_eq_abs_b8 (hWitness : IsNonarchimedean v) {W : We
       nlinarith [pow_nonneg h4 3]
     · rw [AbsoluteValue.map_neg, map_mul, map_pow]
       have : v W.b₆ ^ 2 ≤ v W.b₈ ^ 2 := by gcongr
-      nlinarith [pow_nonneg h6 2]
+      nlinarith [pow_nonneg hb6Nonneg 2]
     · rw [map_mul, map_mul, map_mul, hb2, mul_one]
-      have : v W.b₄ * v W.b₆ ≤ v W.b₈ ^ 2 := by rw [sq]; exact mul_le_mul hProductEstimate hLeMul h6 h0.le
-      nlinarith [mul_nonneg h4 h6]
+      have : v W.b₄ * v W.b₆ ≤ v W.b₈ ^ 2 := by rw [sq]; exact mul_le_mul hbFourVal hbSixVal hb6Nonneg h0.le
+      nlinarith [mul_nonneg h4 hb6Nonneg]
 
 private lemma abs_two_cubic_of_large_x (hWitness : IsNonarchimedean v) {W : WeierstrassCurve K}
     (hN : LocalBInvariantConditions v W) (h2 : v (2 : K) = 1) {x : K} (hx : 1 < v x) :
     v (importedTwoCubic W x) = v x ^ 3 := by
-  obtain ⟨hb2, hProductEstimate, hLeMul, hbEightVal, -⟩ := id hN
+  obtain ⟨hb2, hbFourVal, hbSixVal, hbEightVal, -⟩ := id hN
   have h4 : v (4 : K) = 1 := by rw [show (4 : K) = 2 * 2 by norm_num, map_mul, h2, one_mul]
-  have hFourBound6 : v W.b₄ < 1 := hProductEstimate.trans_lt hbEightVal
-  have hbSixLt : v W.b₆ < 1 := hLeMul.trans_lt hbEightVal
+  have hFourBound6 : v W.b₄ < 1 := hbFourVal.trans_lt hbEightVal
+  have hbSixLt : v W.b₆ < 1 := hbSixVal.trans_lt hbEightVal
   have hLowerBound28 : 0 ≤ v W.b₄ := v.nonneg _
   have hx2 : v x ^ 2 < v x ^ 3 := pow_lt_pow_right₀ hx (by norm_num)
   have hx1 : v x < v x ^ 2 := by nlinarith
@@ -119,10 +119,10 @@ private lemma large_double_x_of_small_two_cubic (hWitness : IsNonarchimedean v) 
     (hN : LocalBInvariantConditions v W) (h2 : v (2 : K) = 1) {x y : K} (h : W.toAffine.Nonsingular x y)
     (hy : y ≠ W.toAffine.negY x y) (hx : v x = 1) (hψ : v (importedTwoCubic W x) < 1) :
     1 < v ((Affine.Point.some x y h + Affine.Point.some x y h).xRep 0) := by
-  obtain ⟨-, hProductEstimate, hLeMul, hbEightVal, -⟩ := id hN
+  obtain ⟨-, hbFourVal, hbSixVal, hbEightVal, -⟩ := id hN
   rw [Affine.Point.xRep_add_self_of_Y_ne h hy]
   simp only [Matrix.cons_val_zero]
-  have hPsiNonneg : importedTwoCubic W x ≠ 0 := by
+  have hPolyNe : importedTwoCubic W x ≠ 0 := by
     rw [← sub_negY_sq_eq_two_cubic h.1]
     exact pow_ne_zero 2 (sub_ne_zero.mpr hy)
   change 1 < v ((x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈) / importedTwoCubic W x)
@@ -133,10 +133,10 @@ private lemma large_double_x_of_small_two_cubic (hWitness : IsNonarchimedean v) 
     rw [AbsoluteValue.map_neg]
     refine abs_add_lt_of_lt hWitness (abs_add_lt_of_lt hWitness ?_ ?_) hbEightVal
     · rw [map_mul, map_pow, hx, one_pow, mul_one]
-      exact hProductEstimate.trans_lt hbEightVal
+      exact hbFourVal.trans_lt hbEightVal
     · rw [map_mul, map_mul, h2, hx, one_mul, mul_one]
-      exact hLeMul.trans_lt hbEightVal
-  rw [map_div₀, hnum, one_lt_div (v.pos hPsiNonneg)]
+      exact hbSixVal.trans_lt hbEightVal
+  rw [map_div₀, hnum, one_lt_div (v.pos hPolyNe)]
   exact hψ
 
 private lemma double_zero_or_large_x (hWitness : IsNonarchimedean v) {W : WeierstrassCurve K}
@@ -147,7 +147,7 @@ private lemma double_zero_or_large_x (hWitness : IsNonarchimedean v) {W : Weiers
   by_cases hy : y = W.toAffine.negY x y
   · exact Or.inl (Affine.Point.add_self_of_Y_eq hy)
   right
-  obtain ⟨-, hProductEstimate, hLeMul, hbEightVal, -⟩ := id hN
+  obtain ⟨-, hbFourVal, hbSixVal, hbEightVal, -⟩ := id hN
   rw [Affine.Point.xRep_add_self_of_Y_ne h hy]
   simp only [Matrix.cons_val_zero]
   change 1 < v ((x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈) / importedTwoCubic W x)
@@ -164,21 +164,21 @@ private lemma double_zero_or_large_x (hWitness : IsNonarchimedean v) {W : Weiers
     · rw [map_mul, map_pow]
       nlinarith
     · rw [map_mul, map_mul, h2, one_mul]
-      have hbSixLt : v W.b₆ < 1 := hLeMul.trans_lt hbEightVal
+      have hbSixLt : v W.b₆ < 1 := hbSixVal.trans_lt hbEightVal
       nlinarith [v.nonneg W.b₆]
   rw [map_div₀, hnum, abs_two_cubic_of_large_x hWitness hN h2 hx,
     show v x ^ 4 = v x * v x ^ 3 by ring, mul_div_cancel_right₀ _ (by positivity)]
   exact hx
 
 private lemma large_root_of_x_sum_product (hWitness : IsNonarchimedean v) {W : WeierstrassCurve K}
-    (hN : LocalBInvariantConditions v W) (h2 : v (2 : K) = 1) {x₁ x₂ monomialOf originalWittFamily : K} (hx : x₁ ≠ x₂)
+    (hN : LocalBInvariantConditions v W) (h2 : v (2 : K) = 1) {x₁ x₂ addX2 subX : K} (hx : x₁ ≠ x₂)
     (hx₁ : 1 < v x₁) (hx₂ : 1 < v x₂)
-    (hsum : (originalWittFamily + monomialOf) * (x₁ - x₂) ^ 2 = 2 * x₁ * x₂ * (x₁ + x₂) + W.b₂ * x₁ * x₂ +
+    (hsum : (subX + addX2) * (x₁ - x₂) ^ 2 = 2 * x₁ * x₂ * (x₁ + x₂) + W.b₂ * x₁ * x₂ +
       W.b₄ * (x₁ + x₂) + W.b₆)
-    (hProdBound : monomialOf * originalWittFamily * (x₁ - x₂) ^ 2 =
+    (hProdEq50 : addX2 * subX * (x₁ - x₂) ^ 2 =
       x₁ ^ 2 * x₂ ^ 2 - W.b₄ * x₁ * x₂ - W.b₆ * (x₁ + x₂) - W.b₈) :
-    1 < v monomialOf := by
-  obtain ⟨hb2, hProductEstimate, hLeMul, hbEightVal, -⟩ := id hN
+    1 < v addX2 := by
+  obtain ⟨hb2, hbFourVal, hbSixVal, hbEightVal, -⟩ := id hN
   have hδ : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
   set r₁ := v x₁ with hr₁
   set r₂ := v x₂ with hr₂
@@ -186,11 +186,11 @@ private lemma large_root_of_x_sum_product (hWitness : IsNonarchimedean v) {W : W
   have hD : v (x₁ - x₂) ≤ max r₁ r₂ := by
     rw [sub_eq_add_neg]
     exact (hWitness _ _).trans (by rw [AbsoluteValue.map_neg])
-  have hPos2 : 1 < max r₁ r₂ := lt_max_of_lt_left hx₁
-  have hrAux8 : max r₁ r₂ < r₁ * r₂ := max_lt (by nlinarith) (by nlinarith)
+  have hMaxGtOne : 1 < max r₁ r₂ := lt_max_of_lt_left hx₁
+  have hMaxLt : max r₁ r₂ < r₁ * r₂ := max_lt (by nlinarith) (by nlinarith)
   have hsq : r₁ * r₂ < (r₁ * r₂) ^ 2 := by nlinarith
-  have hFourBound6 : v W.b₄ < 1 := hProductEstimate.trans_lt hbEightVal
-  have hbSixLt : v W.b₆ < 1 := hLeMul.trans_lt hbEightVal
+  have hFourBound6 : v W.b₄ < 1 := hbFourVal.trans_lt hbEightVal
+  have hbSixLt : v W.b₆ < 1 := hbSixVal.trans_lt hbEightVal
   have hLowerBound28 : 0 ≤ v W.b₄ := v.nonneg _
   have hbSixNonneg : 0 ≤ v W.b₆ := v.nonneg _
   have hs0 : 0 ≤ v (x₁ + x₂) := v.nonneg _
@@ -208,36 +208,36 @@ private lemma large_root_of_x_sum_product (hWitness : IsNonarchimedean v) {W : W
       nlinarith
   have hA : v (2 * x₁ * x₂ * (x₁ + x₂) + W.b₂ * x₁ * x₂ + W.b₄ * (x₁ + x₂) + W.b₆) ≤
       r₁ * r₂ * max r₁ r₂ := by
-    have hOneBound4 : r₁ * r₂ ≤ r₁ * r₂ * max r₁ r₂ := by nlinarith
+    have hProdLeMul : r₁ * r₂ ≤ r₁ * r₂ * max r₁ r₂ := by nlinarith
     refine add_le2 hWitness (add_le2 hWitness (add_le2 hWitness ?_ ?_) ?_) ?_
     · rw [map_mul, map_mul, map_mul, h2, one_mul]
       exact mul_le_mul_of_nonneg_left hR (by positivity)
     · rw [map_mul, map_mul, hb2, one_mul]
-      exact hOneBound4
+      exact hProdLeMul
     · rw [map_mul]
       have : v W.b₄ * v (x₁ + x₂) ≤ 1 * max r₁ r₂ := by gcongr
       nlinarith
     · nlinarith
   have hs := congrArg v hsum
   rw [map_mul, map_pow] at hs
-  have hq := congrArg v hProdBound
+  have hq := congrArg v hProdEq50
   rw [map_mul, map_mul, map_pow, hG] at hq
-  have hDPos : 0 < v (x₁ - x₂) ^ 2 := pow_pos (v.pos hδ) 2
-  have hDBound2 : v (x₁ - x₂) ^ 2 ≤ max r₁ r₂ ^ 2 := pow_le_pow_left₀ (v.nonneg _) hD 2
-  have hSquareBound6 : max r₁ r₂ ^ 2 < (r₁ * r₂) ^ 2 := pow_lt_pow_left₀ hrAux8 (by linarith) (by norm_num)
+  have hDistSqPos : 0 < v (x₁ - x₂) ^ 2 := pow_pos (v.pos hδ) 2
+  have hDistSqLe : v (x₁ - x₂) ^ 2 ≤ max r₁ r₂ ^ 2 := pow_le_pow_left₀ (v.nonneg _) hD 2
+  have hMaxSqLt : max r₁ r₂ ^ 2 < (r₁ * r₂) ^ 2 := pow_lt_pow_left₀ hMaxLt (by linarith) (by norm_num)
   by_contra hlt
   push Not at hlt
-  have hp0 : 0 ≤ v monomialOf := v.nonneg _
-  have hm0 : 0 ≤ v originalWittFamily := v.nonneg _
-  have ht : 1 < v originalWittFamily := by
+  have hp0 : 0 ≤ v addX2 := v.nonneg _
+  have hm0 : 0 ≤ v subX := v.nonneg _
+  have ht : 1 < v subX := by
     by_contra ht
     push Not at ht
-    have hEleven : v monomialOf * v originalWittFamily ≤ 1 := by nlinarith
-    have : v monomialOf * v originalWittFamily * v (x₁ - x₂) ^ 2 ≤ 1 * v (x₁ - x₂) ^ 2 :=
-      mul_le_mul_of_nonneg_right hEleven hDPos.le
+    have hProdLeOne : v addX2 * v subX ≤ 1 := by nlinarith
+    have : v addX2 * v subX * v (x₁ - x₂) ^ 2 ≤ 1 * v (x₁ - x₂) ^ 2 :=
+      mul_le_mul_of_nonneg_right hProdLeOne hDistSqPos.le
     linarith
-  rw [abs_add_eq_left_of_lt2 hWitness (show v monomialOf < v originalWittFamily by linarith)] at hs
-  have h3 : v monomialOf * (v originalWittFamily * v (x₁ - x₂) ^ 2) ≤ 1 * (v originalWittFamily * v (x₁ - x₂) ^ 2) :=
+  rw [abs_add_eq_left_of_lt2 hWitness (show v addX2 < v subX by linarith)] at hs
+  have h3 : v addX2 * (v subX * v (x₁ - x₂) ^ 2) ≤ 1 * (v subX * v (x₁ - x₂) ^ 2) :=
     mul_le_mul_of_nonneg_right hlt (by positivity)
   have h4 : (r₁ * r₂) ^ 2 ≤ r₁ * r₂ * max r₁ r₂ := by nlinarith
   nlinarith
@@ -247,7 +247,7 @@ private lemma large_add_x_of_ne_large_x (hWitness : IsNonarchimedean v) {W : Wei
     (h₁ : W.toAffine.Nonsingular x₁ y₁) (h₂ : W.toAffine.Nonsingular x₂ y₂) (hx : x₁ ≠ x₂)
     (hx₁ : 1 < v x₁) (hx₂ : 1 < v x₂) :
     1 < v ((Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂).xRep 0) := by
-  obtain ⟨hb2, hProductEstimate, hLeMul, hbEightVal, -⟩ := id hN
+  obtain ⟨hb2, hbFourVal, hbSixVal, hbEightVal, -⟩ := id hN
   rw [Affine.Point.xRep_add_of_X_ne h₁ h₂ hx]
   simp only [Matrix.cons_val_zero]
   change 1 < v (((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
@@ -257,23 +257,23 @@ private lemma large_add_x_of_ne_large_x (hWitness : IsNonarchimedean v) {W : Wei
   have e₂ : y₂ ^ 2 + W.a₁ * x₂ * y₂ + W.a₃ * y₂ = x₂ ^ 3 + W.a₂ * x₂ ^ 2 + W.a₄ * x₂ + W.a₆ :=
     (Affine.equation_iff _ _).mp h₂.1
   have hδ : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
-  set monomialOf := ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
+  set addX2 := ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
     (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) / (x₁ - x₂) ^ 2 with hxp
-  set originalWittFamily := ((y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 +
+  set subX := ((y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 +
     W.a₁ * (y₁ + y₂ + W.a₁ * x₂ + W.a₃) * (x₁ - x₂) -
     (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) / (x₁ - x₂) ^ 2 with hxm
-  have hp : monomialOf * (x₁ - x₂) ^ 2 = (y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
+  have hp : addX2 * (x₁ - x₂) ^ 2 = (y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
       (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2 := div_mul_cancel₀ _ (pow_ne_zero 2 hδ)
-  have hm : originalWittFamily * (x₁ - x₂) ^ 2 = (y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 +
+  have hm : subX * (x₁ - x₂) ^ 2 = (y₁ + y₂ + W.a₁ * x₂ + W.a₃) ^ 2 +
       W.a₁ * (y₁ + y₂ + W.a₁ * x₂ + W.a₃) * (x₁ - x₂) -
       (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2 := div_mul_cancel₀ _ (pow_ne_zero 2 hδ)
-  clear_value monomialOf originalWittFamily
-  have hsum : (originalWittFamily + monomialOf) * (x₁ - x₂) ^ 2 = 2 * x₁ * x₂ * (x₁ + x₂) + W.b₂ * x₁ * x₂ +
+  clear_value addX2 subX
+  have hsum : (subX + addX2) * (x₁ - x₂) ^ 2 = 2 * x₁ * x₂ * (x₁ + x₂) + W.b₂ * x₁ * x₂ +
       W.b₄ * (x₁ + x₂) + W.b₆ := by
     rw [add_mul, hp, hm]
     simp only [b₂, b₄, b₆]
     linear_combination 2 * e₁ + 2 * e₂
-  have hProductIdentity : (monomialOf * (x₁ - x₂) ^ 2) * (originalWittFamily * (x₁ - x₂) ^ 2) = (x₁ ^ 2 * x₂ ^ 2 - W.b₄ * x₁ * x₂ -
+  have hProductIdentity : (addX2 * (x₁ - x₂) ^ 2) * (subX * (x₁ - x₂) ^ 2) = (x₁ ^ 2 * x₂ ^ 2 - W.b₄ * x₁ * x₂ -
       W.b₆ * (x₁ + x₂) - W.b₈) * (x₁ - x₂) ^ 2 := by
     rw [hp, hm]
     linear_combination (norm := skip)
@@ -286,11 +286,11 @@ private lemma large_add_x_of_ne_large_x (hWitness : IsNonarchimedean v) {W : Wei
         (y₂ ^ 2 + W.a₁ * x₂ * y₂ + W.a₃ * y₂ - (x₂ ^ 3 + W.a₂ * x₂ ^ 2 + W.a₄ * x₂ + W.a₆))) * e₂
     simp only [importedTwoCubic, b₂, b₄, b₆, b₈]
     ring
-  have hProdBound : monomialOf * originalWittFamily * (x₁ - x₂) ^ 2 =
+  have hProdEq50 : addX2 * subX * (x₁ - x₂) ^ 2 =
       x₁ ^ 2 * x₂ ^ 2 - W.b₄ * x₁ * x₂ - W.b₆ * (x₁ + x₂) - W.b₈ := by
     refine mul_right_cancel₀ (pow_ne_zero 2 hδ) ?_
     linear_combination hProductIdentity
-  exact large_root_of_x_sum_product hWitness hN h2 hx hx₁ hx₂ hsum hProdBound
+  exact large_root_of_x_sum_product hWitness hN h2 hx hx₁ hx₂ hsum hProdEq50
 
 private lemma add_zero_or_large_x (hWitness : IsNonarchimedean v) {W : WeierstrassCurve K}
     (hN : LocalBInvariantConditions v W) (h2 : v (2 : K) = 1) {P Q : W.toAffine.Point}
@@ -332,7 +332,7 @@ private lemma one_le_abs_two_cubic_of_torsion (hWitness : IsNonarchimedean v) {W
     have := hp.odd_of_ne_two hp2
     obtain ⟨m, rfl⟩ := this
     omega
-  have hQLe3 : ((p + 1) / 2) • (Q + Q) = Q := by
+  have hHalfDouble : ((p + 1) / 2) • (Q + Q) = Q := by
     rw [← two_nsmul, smul_smul, hodd, succ_nsmul, hpQ, zero_add]
   cases Q with
   | zero => exact absurd (Affine.Point.zero_def).symm hQ
@@ -357,19 +357,19 @@ private lemma one_le_abs_two_cubic_of_torsion (hWitness : IsNonarchimedean v) {W
     linarith
   have hy : y ≠ W.toAffine.negY x y := by
     intro hy
-    rw [Affine.Point.add_self_of_Y_eq hy, nsmul_zero] at hQLe3
-    exact hQ hQLe3.symm
+    rw [Affine.Point.add_self_of_Y_eq hy, nsmul_zero] at hHalfDouble
+    exact hQ hHalfDouble.symm
   have hD := large_double_x_of_small_two_cubic hWitness hN h2 h hy hx1 hψ
   rcases nsmul_zero_or_large_x hWitness hN h2 (Or.inr hD) ((p + 1) / 2) with h0 | h1
-  · rw [hQLe3] at h0
+  · rw [hHalfDouble] at h0
     exact hQ h0
-  · rw [hQLe3] at h1
+  · rw [hHalfDouble] at h1
     simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at h1
     linarith
 
 theorem torsion_product_bound_of_unit_sizes : TorsionProductLowerBound := by
-  intro K _ v W p T hWitness hN hp hFifth hvp hT hpos
-  have h2 := abs_two_eq_one_of_prime_small hWitness hp hFifth hvp
+  intro K _ v W p T hWitness hN hp hFiveLe13 hvp hT hpos
+  have h2 := abs_two_eq_one_of_prime_small hWitness hp hFiveLe13 hvp
   have hΔ := abs_discriminant_eq_abs_b8 hWitness hN
   have hbEightPos : 0 < v W.b₈ := v.pos hN.2.2.2.2
   have hpT : p • T = 0 := hT ▸ addOrderOf_nsmul_eq_zero T

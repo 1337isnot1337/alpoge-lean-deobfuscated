@@ -31,128 +31,128 @@ theorem exists_specialisation_of_roots {E Ω ι κ ν : Type} [Field E] [IsAlgCl
       (∀ i, φ ⟨W i, hW i⟩ = x i) ∧ (∀ j, φ ⟨w j, hw' j⟩ = aeval x (a j) / aeval x (b j)) ∧
       ∀ l, (R l).eval₂ (aeval fun j => φ ⟨w j, hw' j⟩).toRingHom (φ ⟨η l, hη l⟩) = 0 := by
   classical
-  let evalBounded : MvPolynomial ι E →ₐ[E] E := aeval x
-  let evalWittVector : MvPolynomial ι E →ₐ[E] Ω := aeval W
-  let P : Ideal (MvPolynomial ι E) := RingHom.ker evalBounded.toRingHom
+  let evalX : MvPolynomial ι E →ₐ[E] E := aeval x
+  let evalW : MvPolynomial ι E →ₐ[E] Ω := aeval W
+  let P : Ideal (MvPolynomial ι E) := RingHom.ker evalX.toRingHom
   haveI : P.IsPrime := RingHom.ker_isPrime _
-  have hxu : ∀ s : P.primeCompl, IsUnit (evalBounded s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 h)
-  have hWNondeg : ∀ s : P.primeCompl, IsUnit (evalWittVector s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 (hWx _ h))
+  have hxu : ∀ s : P.primeCompl, IsUnit (evalX s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 h)
+  have hEvalUnit : ∀ s : P.primeCompl, IsUnit (evalW s) := fun s => Ne.isUnit fun h => s.2 (RingHom.mem_ker.2 (hWx _ h))
   let Lp := Localization.AtPrime P
-  let hLocW : Lp →ₐ[E] Ω := IsLocalization.liftAlgHom hWNondeg
+  let liftAlgHom2 : Lp →ₐ[E] Ω := IsLocalization.liftAlgHom hEvalUnit
   let lx : Lp →ₐ[E] E := IsLocalization.liftAlgHom hxu
-  have hLProductBound : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : Ω),
-      hLocW (IsLocalization.mk' Lp t s) = v ↔ evalWittVector t = evalWittVector s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
-  have hLogX : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : E),
-      lx (IsLocalization.mk' Lp t s) = v ↔ evalBounded t = evalBounded s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
-  let degree2 : Subalgebra E Ω := hLocW.range
-  let rr : Lp →+* degree2 := (hLocW.rangeRestrict : Lp →+* degree2)
-  have hrSq : Function.Surjective rr := hLocW.rangeRestrict_surjective
+  have hLocOmega : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : Ω),
+      liftAlgHom2 (IsLocalization.mk' Lp t s) = v ↔ evalW t = evalW s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
+  have hLocE : ∀ (t : MvPolynomial ι E) (s : P.primeCompl) (v : E),
+      lx (IsLocalization.mk' Lp t s) = v ↔ evalX t = evalX s * v := fun t s v => IsLocalization.lift_mk'_spec _ _ _ _
+  let rangeAlg : Subalgebra E Ω := liftAlgHom2.range
+  let rr : Lp →+* rangeAlg := (liftAlgHom2.rangeRestrict : Lp →+* rangeAlg)
+  have hrrSurj : Function.Surjective rr := liftAlgHom2.rangeRestrict_surjective
   let localEval : Lp →+* E := lx
-  have hKer : RingHom.ker rr ≤ RingHom.ker localEval := by
+  have hKerLe : RingHom.ker rr ≤ RingHom.ker localEval := by
     intro z hz
     rw [RingHom.mem_ker] at hz ⊢
     obtain ⟨⟨t, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl z
-    have h0 : hLocW (IsLocalization.mk' Lp t s) = 0 := by
+    have h0 : liftAlgHom2 (IsLocalization.mk' Lp t s) = 0 := by
       have := congrArg Subtype.val hz
       exact this
-    rw [hLProductBound, mul_zero] at h0
-    exact (hLogX t s 0).2 (by rw [mul_zero]; exact hWx _ h0)
-  let liftMap4 : degree2 →+* E := rr.liftOfSurjective hrSq ⟨localEval, hKer⟩
-  have hMemR : ∀ z, liftMap4 (rr z) = lx z := fun z => rr.liftOfSurjective_comp_apply hrSq ⟨localEval, hKer⟩ z
-  have hunit : ∀ z : degree2, liftMap4 z ≠ 0 → IsUnit z := by
+    rw [hLocOmega, mul_zero] at h0
+    exact (hLocE t s 0).2 (by rw [mul_zero]; exact hWx _ h0)
+  let liftHom : rangeAlg →+* E := rr.liftOfSurjective hrrSurj ⟨localEval, hKerLe⟩
+  have hLiftComp : ∀ z, liftHom (rr z) = lx z := fun z => rr.liftOfSurjective_comp_apply hrrSurj ⟨localEval, hKerLe⟩ z
+  have hunit : ∀ z : rangeAlg, liftHom z ≠ 0 → IsUnit z := by
     intro z hz
-    obtain ⟨y, rfl⟩ := hrSq z
+    obtain ⟨y, rfl⟩ := hrrSurj z
     obtain ⟨⟨t, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl y
-    rw [hMemR] at hz
+    rw [hLiftComp] at hz
     have ht : t ∈ P.primeCompl := fun ht =>
-      hz ((hLogX t s 0).2 (by rw [mul_zero]; exact RingHom.mem_ker.1 ht))
+      hz ((hLocE t s 0).2 (by rw [mul_zero]; exact RingHom.mem_ker.1 ht))
     exact ((IsLocalization.AtPrime.isUnit_mk'_iff Lp P t s).2 ht).map rr
-  have hEmbedding : ∀ p, (rr (algebraMap _ Lp p) : Ω) = evalWittVector p := fun p => IsLocalization.lift_eq _ _
-  have hLiftEval2 : ∀ p, liftMap4 (rr (algebraMap _ Lp p)) = evalBounded p := fun p => (hMemR _).trans (IsLocalization.lift_eq _ _)
-  have hbData : ∀ j, MvPolynomial.map (algebraMap ℤ E) (b j) ∈ P.primeCompl := fun j h =>
+  have hrrAlgebraMap : ∀ p, (rr (algebraMap _ Lp p) : Ω) = evalW p := fun p => IsLocalization.lift_eq _ _
+  have hLiftAlgebraMap : ∀ p, liftHom (rr (algebraMap _ Lp p)) = evalX p := fun p => (hLiftComp _).trans (IsLocalization.lift_eq _ _)
+  have hbMem : ∀ j, MvPolynomial.map (algebraMap ℤ E) (b j) ∈ P.primeCompl := fun j h =>
     hb j (by rw [← aeval_map_int_algebra_map (E := E)]; exact RingHom.mem_ker.1 h)
-  let wR : κ → degree2 := fun j => rr (IsLocalization.mk' Lp (MvPolynomial.map (algebraMap ℤ E) (a j)) ⟨_, hbData j⟩)
-  have hW6 : ∀ j, (wR j : Ω) = w j := fun j => by
-    show hLocW _ = w j
-    rw [hLProductBound]
+  let wLift : κ → rangeAlg := fun j => rr (IsLocalization.mk' Lp (MvPolynomial.map (algebraMap ℤ E) (a j)) ⟨_, hbMem j⟩)
+  have hwLiftEq : ∀ j, (wLift j : Ω) = w j := fun j => by
+    show liftAlgHom2 _ = w j
+    rw [hLocOmega]
     show aeval W (MvPolynomial.map (algebraMap ℤ E) (a j)) = aeval W (MvPolynomial.map (algebraMap ℤ E) (b j)) * w j
     rw [aeval_map_int_algebra_map, aeval_map_int_algebra_map]
     exact (hw j).symm
-  have hMapRatio : ∀ j, liftMap4 (wR j) = aeval x (a j) / aeval x (b j) := fun j => by
-    rw [hMemR, hLogX]
+  have hMapRatio : ∀ j, liftHom (wLift j) = aeval x (a j) / aeval x (b j) := fun j => by
+    rw [hLiftComp, hLocE]
     have := hb j
     show aeval x (MvPolynomial.map (algebraMap ℤ E) (a j)) = aeval x (MvPolynomial.map (algebraMap ℤ E) (b j)) * _
     rw [aeval_map_int_algebra_map, aeval_map_int_algebra_map]
     field_simp
-  let wittSubring : ι → degree2 := fun i => rr (algebraMap (MvPolynomial ι E) Lp (X i))
-  have hWAux4 : ∀ i, (wittSubring i : Ω) = W i := fun i => (hEmbedding _).trans (by simp [evalWittVector])
-  have hMapVars : ∀ i, liftMap4 (wittSubring i) = x i := fun i => (hLiftEval2 _).trans (by simp [evalBounded])
-  let ρ : MvPolynomial κ ℤ →+* degree2 := (aeval wR : MvPolynomial κ ℤ →ₐ[ℤ] degree2).toRingHom
-  have hρ : (algebraMap degree2 Ω).comp ρ = (aeval w).toRingHom :=
-    MvPolynomial.ringHom_ext (fun n => by simp [ρ]) (fun j => by simp [ρ, hW6])
-  have hTransformEq7 : liftMap4.comp ρ = (aeval fun j => aeval x (a j) / aeval x (b j)).toRingHom :=
+  let xLift : ι → rangeAlg := fun i => rr (algebraMap (MvPolynomial ι E) Lp (X i))
+  have hxLiftEq : ∀ i, (xLift i : Ω) = W i := fun i => (hrrAlgebraMap _).trans (by simp [evalW])
+  have hMapVars : ∀ i, liftHom (xLift i) = x i := fun i => (hLiftAlgebraMap _).trans (by simp [evalX])
+  let ρ : MvPolynomial κ ℤ →+* rangeAlg := (aeval wLift : MvPolynomial κ ℤ →ₐ[ℤ] rangeAlg).toRingHom
+  have hρ : (algebraMap rangeAlg Ω).comp ρ = (aeval w).toRingHom :=
+    MvPolynomial.ringHom_ext (fun n => by simp [ρ]) (fun j => by simp [ρ, hwLiftEq])
+  have hCompEq : liftHom.comp ρ = (aeval fun j => aeval x (a j) / aeval x (b j)).toRingHom :=
     MvPolynomial.ringHom_ext (fun n => by simp [ρ]) (fun j => by simp [ρ, hMapRatio])
-  have hint : ∀ l, IsIntegral degree2 (η l) := by
+  have hint : ∀ l, IsIntegral rangeAlg (η l) := by
     intro l
-    have hu0 : liftMap4 (ρ (R l).leadingCoeff) ≠ 0 := by
-      rw [← RingHom.comp_apply, hTransformEq7]; exact hlead l
+    have hu0 : liftHom (ρ (R l).leadingCoeff) ≠ 0 := by
+      rw [← RingHom.comp_apply, hCompEq]; exact hlead l
     obtain ⟨u, hu⟩ := hunit _ hu0
-    have hNonzero : ρ (R l).leadingCoeff ≠ 0 := fun h => hu0 (by rw [h, map_zero])
+    have hLeadNe : ρ (R l).leadingCoeff ≠ 0 := fun h => hu0 (by rw [h, map_zero])
     have hlc : ((R l).map ρ).leadingCoeff = ρ (R l).leadingCoeff :=
-      Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ρ hNonzero
-    refine ⟨Polynomial.C (↑u⁻¹ : degree2) * (R l).map ρ,
+      Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ρ hLeadNe
+    refine ⟨Polynomial.C (↑u⁻¹ : rangeAlg) * (R l).map ρ,
       Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [hlc, ← hu, Units.inv_mul]), ?_⟩
     rw [Polynomial.eval₂_mul, Polynomial.eval₂_map, hρ, hR l, mul_zero]
-  let S' : Subalgebra degree2 Ω := Algebra.adjoin degree2 (Set.range η)
-  have hS' : ∀ y : S', IsIntegral degree2 (y : Ω) := fun y =>
-    (mem_integralClosure_iff degree2 Ω).1 (Algebra.adjoin_le (Set.range_subset_iff.2 fun l =>
-      (mem_integralClosure_iff degree2 Ω).2 (hint l)) y.2)
-  obtain ⟨ψ, hψ, -⟩ := ArithmeticResults.LogCotangent2.ValuationControlledExtension.extend2 (R := degree2) (S := S') (F := Ω) (L := E)
-    (fun _ _ h => Subtype.ext h) S'.val 1 one_ne_zero (fun y => ⟨0, by simpa using hS' y⟩) liftMap4 (by simp)
+  let S' : Subalgebra rangeAlg Ω := Algebra.adjoin rangeAlg (Set.range η)
+  have hS' : ∀ y : S', IsIntegral rangeAlg (y : Ω) := fun y =>
+    (mem_integralClosure_iff rangeAlg Ω).1 (Algebra.adjoin_le (Set.range_subset_iff.2 fun l =>
+      (mem_integralClosure_iff rangeAlg Ω).2 (hint l)) y.2)
+  obtain ⟨ψ, hψ, -⟩ := ArithmeticResults.LogCotangent2.ValuationControlledExtension.extend2 (R := rangeAlg) (S := S') (F := Ω) (L := E)
+    (fun _ _ h => Subtype.ext h) S'.val 1 one_ne_zero (fun y => ⟨0, by simpa using hS' y⟩) liftHom (by simp)
   let A : Subalgebra E Ω := S'.restrictScalars E
-  have hcomm : ∀ e : E, ψ (algebraMap degree2 S' (algebraMap E degree2 e)) = e := fun e => by
+  have hcomm : ∀ e : E, ψ (algebraMap rangeAlg S' (algebraMap E rangeAlg e)) = e := fun e => by
     rw [← RingHom.comp_apply, hψ]
-    have : algebraMap E degree2 e = rr (algebraMap _ Lp (C e)) := Subtype.ext (by rw [hEmbedding]; simp [evalWittVector])
-    rw [this, hLiftEval2]
-    simp [evalBounded]
+    have : algebraMap E rangeAlg e = rr (algebraMap _ Lp (C e)) := Subtype.ext (by rw [hrrAlgebraMap]; simp [evalW])
+    rw [this, hLiftAlgebraMap]
+    simp [evalX]
   let f : A →+* S' := RingHom.codRestrict (A.val : A →+* Ω) S' fun z => (Subalgebra.mem_restrictScalars E).1 z.2
   have hf : ∀ z : A, (f z : Ω) = z := fun z => rfl
-  have hMemA : ∀ e : E, (ψ.comp f) (algebraMap E A e) = e := fun e => by
-    have h : f (algebraMap E A e) = algebraMap degree2 S' (algebraMap E degree2 e) := Subtype.ext (by
+  have hSection : ∀ e : E, (ψ.comp f) (algebraMap E A e) = e := fun e => by
+    have h : f (algebraMap E A e) = algebraMap rangeAlg S' (algebraMap E rangeAlg e) := Subtype.ext (by
       rw [hf, Subalgebra.coe_algebraMap, Subalgebra.coe_algebraMap]
-      exact (IsScalarTower.algebraMap_apply E degree2 Ω e))
+      exact (IsScalarTower.algebraMap_apply E rangeAlg Ω e))
     rw [RingHom.comp_apply, h]
     exact hcomm e
   obtain ⟨φ, hφψ⟩ : ∃ φ : A →ₐ[E] E, ∀ (v : Ω) (h : v ∈ A), φ ⟨v, h⟩ = ψ ⟨v, h⟩ :=
-    ⟨{ toRingHom := ψ.comp f, commutes' := hMemA }, fun v h => rfl⟩
-  have hRS : ∀ r : degree2, (r : Ω) ∈ A := fun r => (Subalgebra.mem_restrictScalars E).2 (S'.algebraMap_mem r)
-  have hWAux5 : ∀ i, W i ∈ A := fun i => by rw [← hWAux4 i]; exact hRS _
-  have hwAux5 : ∀ j, w j ∈ A := fun j => by rw [← hW6 j]; exact hRS _
-  have hEtaAux2 : ∀ l, η l ∈ A := fun l => (Subalgebra.mem_restrictScalars E).2 (Algebra.subset_adjoin ⟨l, rfl⟩)
-  have hVal2 : ∀ (v : Ω) (r : degree2), (r : Ω) = v → ∀ h : v ∈ A, φ ⟨v, h⟩ = liftMap4 r := by
+    ⟨{ toRingHom := ψ.comp f, commutes' := hSection }, fun v h => rfl⟩
+  have hRS : ∀ r : rangeAlg, (r : Ω) ∈ A := fun r => (Subalgebra.mem_restrictScalars E).2 (S'.algebraMap_mem r)
+  have hWMem : ∀ i, W i ∈ A := fun i => by rw [← hxLiftEq i]; exact hRS _
+  have hwMem : ∀ j, w j ∈ A := fun j => by rw [← hwLiftEq j]; exact hRS _
+  have hEtaMem : ∀ l, η l ∈ A := fun l => (Subalgebra.mem_restrictScalars E).2 (Algebra.subset_adjoin ⟨l, rfl⟩)
+  have hPhiEqOfCoe : ∀ (v : Ω) (r : rangeAlg), (r : Ω) = v → ∀ h : v ∈ A, φ ⟨v, h⟩ = liftHom r := by
     rintro v r rfl h
-    have e : (⟨r, h⟩ : S') = algebraMap degree2 S' r := Subtype.ext (Subalgebra.coe_algebraMap S' r).symm
+    have e : (⟨r, h⟩ : S') = algebraMap rangeAlg S' r := Subtype.ext (Subalgebra.coe_algebraMap S' r).symm
     exact (hφψ _ h).trans ((congrArg ψ e).trans (RingHom.congr_fun hψ r))
-  have hφw : (fun j => φ ⟨w j, hwAux5 j⟩) = fun j => aeval x (a j) / aeval x (b j) :=
-    funext fun j => by rw [hVal2 (w j) (wR j) (hW6 j) (hwAux5 j), hMapRatio j]
-  refine ⟨A, φ, hWAux5, hwAux5, hEtaAux2, fun i => by rw [hVal2 (W i) (wittSubring i) (hWAux4 i) (hWAux5 i), hMapVars i],
-    fun j => by rw [hVal2 (w j) (wR j) (hW6 j) (hwAux5 j), hMapRatio j], fun l => ?_⟩
+  have hφw : (fun j => φ ⟨w j, hwMem j⟩) = fun j => aeval x (a j) / aeval x (b j) :=
+    funext fun j => by rw [hPhiEqOfCoe (w j) (wLift j) (hwLiftEq j) (hwMem j), hMapRatio j]
+  refine ⟨A, φ, hWMem, hwMem, hEtaMem, fun i => by rw [hPhiEqOfCoe (W i) (xLift i) (hxLiftEq i) (hWMem i), hMapVars i],
+    fun j => by rw [hPhiEqOfCoe (w j) (wLift j) (hwLiftEq j) (hwMem j), hMapRatio j], fun l => ?_⟩
   rw [hφw, hφψ]
-  let ρ' : MvPolynomial κ ℤ →+* S' := (algebraMap degree2 S').comp ρ
-  have hEvalApply : ∀ p, (ρ' p : Ω) = aeval w p := fun p => by
+  let ρ' : MvPolynomial κ ℤ →+* S' := (algebraMap rangeAlg S').comp ρ
+  have hRhoApply : ∀ p, (ρ' p : Ω) = aeval w p := fun p => by
     rw [RingHom.comp_apply, Subalgebra.coe_algebraMap]
     exact RingHom.congr_fun hρ p
-  have h0 : (R l).eval₂ ρ' ⟨η l, hEtaAux2 l⟩ = 0 := by
+  have h0 : (R l).eval₂ ρ' ⟨η l, hEtaMem l⟩ = 0 := by
     apply Subtype.ext
-    have h1 := Polynomial.hom_eval₂ (R l) ρ' S'.val.toRingHom ⟨η l, hEtaAux2 l⟩
-    have hc : S'.val.toRingHom.comp ρ' = (aeval w).toRingHom := RingHom.ext fun p => hEvalApply p
+    have h1 := Polynomial.hom_eval₂ (R l) ρ' S'.val.toRingHom ⟨η l, hEtaMem l⟩
+    have hc : S'.val.toRingHom.comp ρ' = (aeval w).toRingHom := RingHom.ext fun p => hRhoApply p
     rw [hc] at h1
     exact h1.trans (hR l)
-  have h2 := Polynomial.hom_eval₂ (R l) ρ' ψ ⟨η l, hEtaAux2 l⟩
+  have h2 := Polynomial.hom_eval₂ (R l) ρ' ψ ⟨η l, hEtaMem l⟩
   have hc : ψ.comp ρ' = (aeval fun j => aeval x (a j) / aeval x (b j)).toRingHom :=
     RingHom.ext fun p => by
       have h3 := RingHom.congr_fun hψ (ρ p)
-      have h4 := RingHom.congr_fun hTransformEq7 p
+      have h4 := RingHom.congr_fun hCompEq p
       rw [RingHom.comp_apply] at h3 h4
       rw [RingHom.comp_apply, ← h4, ← h3]
       rfl
@@ -222,7 +222,7 @@ private theorem aeval_clear_denominators {κ F : Type} [Fintype κ] [CommRing F]
   conv_rhs => rw [f.as_sum]
   rw [complementedPolynomial, map_sum, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hMJ : ∀ j, m j ≤ d := fun j =>
+  have hMLeD : ∀ j, m j ≤ d := fun j =>
     (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans (sum_exponents_le_of_mem_support hf hm)
   rw [aeval_monomial, aeval_monomial, Finsupp.prod_fintype _ _ fun _ => pow_zero _,
     Finsupp.prod_fintype _ _ fun _ => pow_zero _, Fintype.prod_sum_type]
@@ -230,7 +230,7 @@ private theorem aeval_clear_denominators {κ F : Type} [Fintype κ] [CommRing F]
   have : (∏ j, (B j * u j) ^ m j) * ∏ j, B j ^ (d - m j) = (∏ j, B j ^ d) * ∏ j, u j ^ m j := by
     rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
-    rw [mul_pow, mul_right_comm, ← pow_add, Nat.add_sub_cancel' (hMJ j)]
+    rw [mul_pow, mul_right_comm, ← pow_add, Nat.add_sub_cancel' (hMLeD j)]
   rw [this]
   ring
 
@@ -247,17 +247,17 @@ theorem specialise_quotients_aeval_ne_zero {E Ω ι κ : Type} [Field E] [Field 
     rcases Nat.eq_zero_or_pos B with h | h
     · rw [h]; exact Nat.zero_le _
     · exact (Nat.le_add_right B 2).trans (Nat.le_self_pow (by omega) _)
-  have hPowBound8 : (B + 2) ^ (B + 2) = (B + 2) ^ B * ((B + 2) * (B + 2)) := by rw [pow_add, sq]
-  have hCardLeM : (B + 2) ^ (B + 2) ≤ M := (hG.2 B).trans hM
+  have hPowSplit : (B + 2) ^ (B + 2) = (B + 2) ^ B * ((B + 2) * (B + 2)) := by rw [pow_add, sq]
+  have hPowLeM : (B + 2) ^ (B + 2) ≤ M := (hG.2 B).trans hM
   have key : (g'' + c * g'') + (g'' + c * g'') * g' ≤ M := by
-    refine le_trans ?_ hCardLeM
-    rw [hPowBound8]
+    refine le_trans ?_ hPowLeM
+    rw [hPowSplit]
     calc (g'' + c * g'') + (g'' + c * g'') * g' = g'' * ((1 + c) * (1 + g')) := by ring
       _ ≤ B * ((B + 2) * (B + 2)) := Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (by omega))
       _ ≤ (B + 2) ^ B * ((B + 2) * (B + 2)) := Nat.mul_le_mul h1 le_rfl
-  have hMemSpan : g' ≤ M := le_trans (by omega) (h1.trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans hCardLeM))
+  have hGPrimeLeM : g' ≤ M := le_trans (by omega) (h1.trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans hPowLeM))
   have hbx : ∀ j, aeval x (b j) ≠ 0 := fun j =>
-    hNonvanish16 (b j) ((polynomial_bound_properties2 ι ι g' M (b j) (b j)).1 hMemSpan (hab j).2) (hb j)
+    hNonvanish16 (b j) ((polynomial_bound_properties2 ι ι g' M (b j) (b j)).1 hGPrimeLeM (hab j).2) (hb j)
   have hF : Bounded2 (g'' + c * g'') (complementedPolynomial g'' f) :=
     ⟨total_degree_clear_denominators_le hf.1, (sum_abs_coeff_clear_denominators_le g'' f).trans
       (hf.2.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right _ _)))⟩
@@ -271,10 +271,10 @@ theorem specialise_quotients_aeval_ne_zero {E Ω ι κ : Type} [Field E] [Field 
     have e : (fun n => aeval v (Sum.elim a b n)) = Sum.elim (fun j => aeval v (a j)) fun j => aeval v (b j) :=
       funext fun n => by cases n <;> rfl
     rw [e]
-  have hWLe2 : aeval W (aeval (Sum.elim a b) (complementedPolynomial g'' f)) ≠ 0 := by
+  have hEvalNeZero : aeval W (aeval (Sum.elim a b) (complementedPolynomial g'' f)) ≠ 0 := by
     rw [hcomp, aeval_clear_denominators hf.1 _ _ w fun j => (hw j).symm]
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun j _ => pow_ne_zero _ (hb j)) hfw
-  have hxH := hNonvanish16 _ ((polynomial_bound_properties2 ι ι _ M (aeval (Sum.elim a b) (complementedPolynomial g'' f)) (aeval (Sum.elim a b) (complementedPolynomial g'' f))).1 key hH) hWLe2
+  have hxH := hNonvanish16 _ ((polynomial_bound_properties2 ι ι _ M (aeval (Sum.elim a b) (complementedPolynomial g'' f)) (aeval (Sum.elim a b) (complementedPolynomial g'' f))).1 key hH) hEvalNeZero
   rw [hcomp, aeval_clear_denominators hf.1 _ _ (fun j => aeval x (a j) / aeval x (b j)) fun j => by
     have := hbx j; field_simp] at hxH
   exact right_ne_zero_of_mul hxH

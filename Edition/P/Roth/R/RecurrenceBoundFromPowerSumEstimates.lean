@@ -12,18 +12,18 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem rec_bound_of_power_sum_estimates {A : ℕ → ℕ → ℕ → ℕ} {c1_2 : ℕ → ℕ} (hRadius : VanishingSumRatioHeightBound A) (hSetAux : NonTorsionHeightLowerBound c1_2)
-    (hDetermined2 : IntegerEvalHeightBound) (hCAux7 : CoordinateFormHeightBound) (hAStep : LogarithmicInequalityBound) (hB : FormHeightAndSupNormLowerBounds) :
-    ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant A c1_2) := by
+theorem rec_bound_of_power_sum_estimates {A : ℕ → ℕ → ℕ → ℕ} {discBound2 : ℕ → ℕ} (hVanishingSum : VanishingSumRatioHeightBound A) (hNonTorsion : NonTorsionHeightLowerBound discBound2)
+    (hIntegerEval : IntegerEvalHeightBound) (hCoordHeight2 : CoordinateFormHeightBound) (hLogIneq2 : LogarithmicInequalityBound) (hB : FormHeightAndSupNormLowerBounds) :
+    ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant A discBound2) := by
   intro n e d K _ _ hd α P hnd hPDeg k hsum hsome
   obtain ⟨hα0, hRoot⟩ := hnd
   have hc : (fun l => (P l).eval (k : K)) ≠ 0 := by
     obtain ⟨i, hi⟩ := hsome; intro h; exact hi (congrFun h i)
-  obtain ⟨i, j, hij, _, _, hBound⟩ := hRadius K d hd n (fun l => (P l).eval (k : K)) α k hα0 hc hsum
+  obtain ⟨i, j, hij, _, _, hBound⟩ := hVanishingSum K d hd n (fun l => (P l).eval (k : K)) α k hα0 hc hsum
   have hRatioNe : α i / α j ≠ 0 := div_ne_zero (hα0 i) (hα0 j)
-  have hHeightBound := hSetAux K d hd (α i / α j) hRatioNe (hRoot i j hij)
+  have hHeightBound := hNonTorsion K d hd (α i / α j) hRatioNe (hRoot i j hij)
   have hAbsKNonneg : (0 : ℝ) ≤ |(k : ℝ)| := abs_nonneg _
-  have hAbsKLe : |(k : ℝ)| ≤ (c1_2 d : ℝ) * (|(k : ℝ)| * formHeight2 ![α i / α j]) := by
+  have hAbsKLe : |(k : ℝ)| ≤ (discBound2 d : ℝ) * (|(k : ℝ)| * formHeight2 ![α i / α j]) := by
     have := mul_le_mul_of_nonneg_left hHeightBound hAbsKNonneg
     linarith
   obtain ⟨hA, hAD⟩ := hB.1 K n α
@@ -38,8 +38,8 @@ theorem rec_bound_of_power_sum_estimates {A : ℕ → ℕ → ℕ → ℕ} {c1_2
   have hHeightSumLe : ∀ l, formHeight2 ![(P l).eval (k : K)] + formHeight2 ![α l] ≤
       formHeight2 (fun j : Fin (e + 1) => (P l).coeff j) + formHeight2 α + e * logK + e := by
     intro l
-    have h1 := hDetermined2 K e (P l) (hPDeg l) k
-    have h2 := hCAux7 K n α l
+    have h1 := hIntegerEval K e (P l) (hPDeg l) k
+    have h2 := hCoordHeight2 K n α l
     linarith
   have hSumHeightLe : ∑ l, (formHeight2 ![(P l).eval (k : K)] + formHeight2 ![α l]) ≤
       exponentialPolynomialHeight e α P + n * formHeight2 α + n * e * logK + n * e := by
@@ -79,18 +79,18 @@ theorem rec_bound_of_power_sum_estimates {A : ℕ → ℕ → ℕ → ℕ} {c1_2
       rw [hOneLe2, hCTwoLe]; ring
     rw [e2]
     linarith
-  have hThirdNonneg : (0 : ℝ) ≤ c1_2 d := Nat.cast_nonneg _
-  have hfin : |(k : ℝ)| ≤ (c1_2 d : ℝ) * C1 * X + ((c1_2 d : ℝ) * c2NE) * logK := by
+  have hThirdNonneg : (0 : ℝ) ≤ discBound2 d := Nat.cast_nonneg _
+  have hfin : |(k : ℝ)| ≤ (discBound2 d : ℝ) * C1 * X + ((discBound2 d : ℝ) * c2NE) * logK := by
     have := mul_le_mul_of_nonneg_left hbound hThirdNonneg
-    have hDistrib : (c1_2 d : ℝ) * (C1 * X + c2NE * logK) = (c1_2 d : ℝ) * C1 * X + ((c1_2 d : ℝ) * c2NE) * logK := by ring
+    have hDistrib : (discBound2 d : ℝ) * (C1 * X + c2NE * logK) = (discBound2 d : ℝ) * C1 * X + ((discBound2 d : ℝ) * c2NE) * logK := by ring
     linarith
-  have habs := hAStep |(k : ℝ)| ((c1_2 d : ℝ) * C1 * X) ((c1_2 d : ℝ) * c2NE) hAbsKNonneg (by positivity) hfin
-  have hcast : (exponentialZeroBoundConstant A c1_2 n e d : ℝ) = 2 * (c1_2 d : ℝ) * C1 + ((c1_2 d : ℝ) * c2NE) ^ 2 := by
+  have habs := hLogIneq2 |(k : ℝ)| ((discBound2 d : ℝ) * C1 * X) ((discBound2 d : ℝ) * c2NE) hAbsKNonneg (by positivity) hfin
+  have hcast : (exponentialZeroBoundConstant A discBound2 n e d : ℝ) = 2 * (discBound2 d : ℝ) * C1 + ((discBound2 d : ℝ) * c2NE) ^ 2 := by
     simp only [exponentialZeroBoundConstant, hOneLe2, hCTwoLe, hcBound3, ham]; push_cast; ring
   rw [hcast]
-  have hsq : ((c1_2 d : ℝ) * c2NE) ^ 2 ≤ ((c1_2 d : ℝ) * c2NE) ^ 2 * X := le_mul_of_one_le_right (by positivity) hX1
-  have hCoeffEq : (2 * (c1_2 d : ℝ) * C1 + ((c1_2 d : ℝ) * c2NE) ^ 2) * X =
-      2 * ((c1_2 d : ℝ) * C1 * X) + ((c1_2 d : ℝ) * c2NE) ^ 2 * X := by ring
+  have hsq : ((discBound2 d : ℝ) * c2NE) ^ 2 ≤ ((discBound2 d : ℝ) * c2NE) ^ 2 * X := le_mul_of_one_le_right (by positivity) hX1
+  have hCoeffEq : (2 * (discBound2 d : ℝ) * C1 + ((discBound2 d : ℝ) * c2NE) ^ 2) * X =
+      2 * ((discBound2 d : ℝ) * C1 * X) + ((discBound2 d : ℝ) * c2NE) ^ 2 * X := by ring
   rw [hCoeffEq]
   linarith
 

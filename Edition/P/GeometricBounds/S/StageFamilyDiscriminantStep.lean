@@ -66,12 +66,12 @@ theorem prod_roots_sq (h : stageSlot n u = ∏ i, (X - C (α i))) : (∏ i, α i
 theorem stage_slot_discriminant_sq_eq [CharZero K] (hn : 0 < n) (h : stageSlot n u = ∏ i, (X - C (α i))) :
     (∏ i, ∏ j ∈ Finset.Ioi i, (α i - α j) ^ 2) ^ 2 = (n ^ n ^ 3 * (u ^ (n + 1) - (n + 1) ^ (n + 1))) ^ 2 := by
   have ha : ((n : K) ^ n) ^ (n + 1) ≠ 0 := pow_ne_zero _ (pow_ne_zero _ (Nat.cast_ne_zero.2 hn.ne'))
-  have hRoot5 : ∀ i, (stageSlot n u).eval (α i) = 0 := fun i => by
+  have hRoots : ∀ i, (stageSlot n u).eval (α i) = 0 := fun i => by
     rw [h, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   have key : ∏ i, (((n : K) ^ n + u * α i) * ∏ j ∈ Finset.univ.erase i, (α i - α j)) =
       ∏ i, (α i ^ n * ((n + 1) * (n : K) ^ n + u * α i)) := Finset.prod_congr rfl fun i _ => by
-    rw [← derivative_eval_identity hn u _ (hRoot5 i), h, discr_root_formula.eval_derivative_prod_X_sub_C]
+    rw [← derivative_eval_identity hn u _ (hRoots i), h, discr_root_formula.eval_derivative_prod_X_sub_C]
   rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, prod_linear_roots h, prod_linear_roots h, Finset.prod_pow,
     discr_root_formula.prod_erase_sub_eq_sign_mul_prod_ioi_sq, sub_self, zero_pow hn.ne', mul_zero, add_zero] at key
   have hs : ((n + 1) * (n : K) ^ n) ^ (n + 1) + (-u) ^ (n + 1) * ((n : K) ^ n - (n + 1) * (n : K) ^ n) ^ n =
@@ -106,11 +106,11 @@ theorem discriminant_step : DiscriminantStep := by
     rw [map_pow, hdisc, StageFamilyDiscriminant.stage_slot_discriminant_sq_eq hn hα]
     simp
   refine ⟨hm, hd, hsq, fun hu => ⟨E, inferInstance, inferInstance, inferInstance, α, ?_, hα⟩⟩
-  have hNonzero : algebraMap F E (stageSlot n u).discr ≠ 0 := by
+  have hDiscrNeZero : algebraMap F E (stageSlot n u).discr ≠ 0 := by
     rw [_root_.map_ne_zero, ← sq_eq_zero_iff.ne, hsq]
     exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 hn.ne')) (sub_ne_zero.2 hu))
-  rw [hdisc] at hNonzero
-  refine Function.Injective.of_lt_imp_ne fun i j hij he => hNonzero ?_
+  rw [hdisc] at hDiscrNeZero
+  refine Function.Injective.of_lt_imp_ne fun i j hij he => hDiscrNeZero ?_
   exact Finset.prod_eq_zero (Finset.mem_univ i) (Finset.prod_eq_zero (Finset.mem_Ioi.2 hij) (by simp [he]))
 
 end ArithmeticCore.MilnorWood2.AbcCriteria

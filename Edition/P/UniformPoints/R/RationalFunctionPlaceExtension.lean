@@ -46,7 +46,7 @@ theorem exists_ratFunc_place_extension (s : Function.Surjective φ) (lo : IsLoca
     ((algebraMap S[X] (RatFunc S)).comp (mapRingHom φ))
   simp only [RingHom.comp_apply, coe_mapRingHom, map_ne_zero_iff _ (RatFunc.algebraMap_injective S)] at a1 a2
   have b : ∀ a : O, ∃ h, χ ⟨algebraMap L (RatFunc L) (a : L), h⟩ = algebraMap S (RatFunc S) (φ a) := fun a => by simpa using (a2 (C a) 1 (by simp)).2
-  have boxFinset : ∃ h, χ ⟨RatFunc.X, h⟩ = RatFunc.X := by simpa using (a2 X 1 (by simp)).2
+  have hExistsXFixed : ∃ h, χ ⟨RatFunc.X, h⟩ = RatFunc.X := by simpa using (a2 X 1 (by simp)).2
   have d : ∀ x : RatFunc L, ∃ c u, u ≠ 0 ∧ u ∈ A ∧ u⁻¹ ∈ A ∧ x = algebraMap L _ c * u := fun x => by
     rcases eq_or_ne x 0 with rfl | n
     · exact ⟨0, 1, by simp⟩
@@ -63,19 +63,19 @@ theorem exists_ratFunc_place_extension (s : Function.Surjective φ) (lo : IsLoca
     rw [e, isUnit_map_iff, isUnit_map_iff, O.valuation_eq_one_iff] at u
     exact n ((O.valuation_le_one_iff c).1 (inv_eq_one.1 ((map_inv₀ _ c).symm.trans u)).le), fun m => (b ⟨c, m⟩).1⟩
   let O' := ValuationSubring.ofSubring A fun x => by
-    obtain ⟨c, u, -, u1, hLeMul3, rfl⟩ := d x
-    exact (O.mem_or_inv_mem c).imp (fun m => mul_mem ((t c).2 m) u1) fun m => by rw [mul_inv, ← map_inv₀]; exact mul_mem ((t _).2 m) hLeMul3
+    obtain ⟨c, u, -, u1, hMulEqOne6, rfl⟩ := d x
+    exact (O.mem_or_inv_mem c).imp (fun m => mul_mem ((t c).2 m) u1) fun m => by rw [mul_inv, ← map_inv₀]; exact mul_mem ((t _).2 m) hMulEqOne6
   have q : O.valuation.IsEquiv (O'.valuation.comap (algebraMap L _)) := Valuation.isEquiv_iff_val_le_one.2 fun {c} =>
     (O.valuation_le_one_iff c).trans ((t c).symm.trans (O'.valuation_le_one_iff _).symm)
-  refine ⟨O', χ, fun y => ?_, ⟨fun ⟨x, m⟩ u => ?_⟩, SetLike.ext t, fun π h => ⟨(_root_.map_ne_zero _).2 h.1, q.lt_one_iff_lt_one.1 h.2.1, fun x l => ?_⟩, boxFinset, b⟩
+  refine ⟨O', χ, fun y => ?_, ⟨fun ⟨x, m⟩ u => ?_⟩, SetLike.ext t, fun π h => ⟨(_root_.map_ne_zero _).2 h.1, q.lt_one_iff_lt_one.1 h.2.1, fun x l => ?_⟩, hExistsXFixed, b⟩
   · obtain ⟨p, e⟩ := map_surjective φ s y.num
     obtain ⟨p', e'⟩ := map_surjective φ s y.denom
     exact ⟨_, (a2 p p' (e'.trans_ne y.denom_ne_zero)).2.2.trans (by rw [e, e', RatFunc.num_div_denom])⟩
   · obtain ⟨p, p', n, rfl⟩ := a1 x m
     have n' := (map_ne_zero_iff _ (RatFunc.algebraMap_injective S)).1 (div_ne_zero_iff.1 ((a2 p p' n).2.2.symm.trans_ne u.ne_zero)).1
     exact IsUnit.of_mul_eq_one ⟨_, (a2 p' p n').2.1⟩ (Subtype.ext ((div_mul_div_cancel₀ (a2 p p' n).1).trans (div_self (a2 p' p n').1)))
-  · obtain ⟨c, u, u0, u1, hLeMul3, rfl⟩ := d x
-    rw [map_mul, show O'.valuation u = 1 from (O'.valuation_eq_one_iff ⟨u, u1⟩).1 (IsUnit.of_mul_eq_one ⟨_, hLeMul3⟩ (Subtype.ext (mul_inv_cancel₀ u0))), mul_one] at l ⊢
+  · obtain ⟨c, u, u0, u1, hMulEqOne6, rfl⟩ := d x
+    rw [map_mul, show O'.valuation u = 1 from (O'.valuation_eq_one_iff ⟨u, u1⟩).1 (IsUnit.of_mul_eq_one ⟨_, hMulEqOne6⟩ (Subtype.ext (mul_inv_cancel₀ u0))), mul_one] at l ⊢
     exact (q c π).1 (h.2.2 c (q.lt_one_iff_lt_one.2 l))
 
 theorem exists_uniform_multiplier_of_lifts (h : IsDiscreteValuationRing O) (π : O) : Irreducible π ↔ (π : L) ≠ 0 ∧ O.valuation π < 1 ∧ ∀ a, O.valuation a < 1 → O.valuation a ≤ O.valuation π := by

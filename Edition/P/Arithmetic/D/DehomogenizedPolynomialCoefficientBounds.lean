@@ -58,10 +58,10 @@ private lemma abs_coeff_aeval_term_le {σ ι : Type} (v : AbsoluteValue F ℝ) (
     v ((aeval φ (monomial μ (P.coeff μ))).coeff γ) ≤ v (P.coeff μ : F) * B ^ n := by
   classical
   obtain ⟨m, x, hm, hx⟩ := aeval_monomial_of_bounded_monomials v φ B hφ μ (P.coeff μ)
-  have hPowBound8 : B ^ (μ.sum fun _ e => e) ≤ B ^ n := pow_le_pow_right₀ hB ((le_totalDegree hμ).trans hP)
+  have hPowLe : B ^ (μ.sum fun _ e => e) ≤ B ^ n := pow_le_pow_right₀ hB ((le_totalDegree hμ).trans hP)
   rw [hm, coeff_monomial]
   split_ifs
-  · exact hx.trans (mul_le_mul_of_nonneg_left hPowBound8 (v.nonneg _))
+  · exact hx.trans (mul_le_mul_of_nonneg_left hPowLe (v.nonneg _))
   · rw [map_zero]; exact mul_nonneg (v.nonneg _) (by positivity)
 
 private lemma card_support_le_of_card_and_degree_le {σ : Type} [Fintype σ] [DecidableEq σ] (P : MvPolynomial σ ℤ) (n : ℕ)
@@ -98,26 +98,26 @@ theorem dehomogenized_coeff_bound : DehomogenizedCoeffBound := by
         exact ⟨0, 1, by simp [hPhiEq4, ← C_apply], by simpa using hB⟩
       · exact ⟨Finsupp.single (e.symm ⟨t, h⟩) 1, 1, by simp [hPhiEq4, h, X], by simpa using hB⟩
   set P := S.R (.inr (e i).1)
-  have hUpper := S.small _ ((hD _).2 (e i).2)
-  have hdeg : P.totalDegree ≤ n := hUpper.2.1
-  have hExp : dehomogenizedPoly c s e S.R i = ∑ μ ∈ P.support, aeval φ (monomial μ (P.coeff μ)) := by
+  have hSmall := S.small _ ((hD _).2 (e i).2)
+  have hDegLe : P.totalDegree ≤ n := hSmall.2.1
+  have hExpand : dehomogenizedPoly c s e S.R i = ∑ μ ∈ P.support, aeval φ (monomial μ (P.coeff μ)) := by
     rw [dehomogenizedPoly, ← map_sum, ← as_sum]
-  have hPointwise := abs_coeff_aeval_term_le v φ B hB hφ P n hdeg
-  rw [hExp, coeff_sum]
+  have hBound := abs_coeff_aeval_term_le v φ B hB hφ P n hDegLe
+  rw [hExpand, coeff_sum]
   constructor
   · calc v (∑ μ ∈ P.support, (aeval φ (monomial μ (P.coeff μ))).coeff γ)
         ≤ ∑ μ ∈ P.support, v ((aeval φ (monomial μ (P.coeff μ))).coeff γ) := v.sum_le _ _
-      _ ≤ ∑ _μ ∈ P.support, (n : ℝ) * B ^ n := Finset.sum_le_sum fun μ hμ => (hPointwise μ hμ γ).trans
-          (mul_le_mul_of_nonneg_right ((absolute_value_int_cast_le_nat_abs4 v _).trans (by exact_mod_cast hUpper.2.2 μ))
+      _ ≤ ∑ _μ ∈ P.support, (n : ℝ) * B ^ n := Finset.sum_le_sum fun μ hμ => (hBound μ hμ γ).trans
+          (mul_le_mul_of_nonneg_right ((absolute_value_int_cast_le_nat_abs4 v _).trans (by exact_mod_cast hSmall.2.2 μ))
             (by positivity))
       _ = P.support.card * ((n : ℝ) * B ^ n) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ ((n + 1) ^ n : ℕ) * ((n : ℝ) * B ^ n) := mul_le_mul_of_nonneg_right
-          (by exact_mod_cast card_support_le_of_card_and_degree_le P n (le_of_eq_of_le rfl hcard) hdeg) (by positivity)
+          (by exact_mod_cast card_support_le_of_card_and_degree_le P n (le_of_eq_of_le rfl hcard) hDegLe) (by positivity)
       _ = coeffBound4 n * B ^ n := by rw [coeffBound4]; push_cast; ring
-  · intro hWitness
-    refine (hWitness.apply_sum_le).trans (Real.iSup_le (fun μ => (hPointwise μ.1 μ.2 γ).trans ?_) (by positivity))
+  · intro hNorm
+    refine (hNorm.apply_sum_le).trans (Real.iSup_le (fun μ => (hBound μ.1 μ.2 γ).trans ?_) (by positivity))
     calc v (P.coeff μ.1 : F) * B ^ n ≤ 1 * B ^ n := mul_le_mul_of_nonneg_right
-          (hWitness.apply_intCast_le_one (by simp) (map_one v) (map_neg_eq_map v)) (by positivity)
+          (hNorm.apply_intCast_le_one (by simp) (map_one v) (map_neg_eq_map v)) (by positivity)
       _ = B ^ n := one_mul _
 
 end ArithmeticCore.WeightedCopyFamily.IsolatedPointHeightBound

@@ -85,7 +85,7 @@ theorem mem_closure_of_full_generic_fibres {τ : Type} [Fintype τ] {Z : Set (Op
     rw [(IsAlgClosed.splits F).eval_eq_prod_roots, roots, Polynomial.leadingCoeff,
       Polynomial.natDegree_eq_of_le_of_coeff_ne_zero deg ne, top]
     rfl
-  obtain ⟨v, hWitness, controlled_approx_of_same_point⟩ : ∃ v ∈ s, ‖z none - v‖ < ε := by
+  obtain ⟨v, hWitness, hvClose⟩ : ∃ v ∈ s, ‖z none - v‖ < ε := by
     by_contra! eventually_low_gap_top
     rw [Set.mem_ofPred_eq, ← value, prod, norm_mul, norm_prod] at h₂
     refine h₂.not_ge (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
@@ -93,7 +93,7 @@ theorem mem_closure_of_full_generic_fibres {τ : Type} [Fintype τ] {Z : Set (Op
     exact Finset.prod_le_prod₀ (fun _ _ => hε.le) eventually_low_gap_top
   refine ⟨_, hs v hWitness, (dist_pi_lt_iff hε).2 ?_⟩
   rintro (_ | i)
-  · exact (dist_eq_norm _ _).trans_lt controlled_approx_of_same_point
+  · exact (dist_eq_norm _ _).trans_lt hvClose
   · exact (dist_pi_lt_iff hε).1 h₁ i
 
 theorem finite_eval_none_eq_zero_of_coeff_ne_zero {τ : Type} [Fintype τ] {G : MvPolynomial (Option τ) ℂ} {n : ℕ} (hG : G.IsHomogeneous n)

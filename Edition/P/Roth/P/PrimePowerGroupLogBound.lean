@@ -16,14 +16,14 @@ theorem one_le_factorization_of_prime_factor {M l : ℕ} (hl : l ∈ M.primeFact
 
 theorem mem_prime_factors_prod_prime_pow {S : Finset ℕ} {g : ℕ → ℕ} (hS : ∀ q ∈ S, q.Prime)
     (hg : ∀ q ∈ S, g q ≠ 0) (l : ℕ) : l ∈ (∏ q ∈ S, q ^ g q).primeFactors ↔ l ∈ S := by
-  have hNonzero : ∏ q ∈ S, q ^ g q ≠ 0 :=
+  have hProdNe : ∏ q ∈ S, q ^ g q ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun q hq => pow_ne_zero _ (hS q hq).ne_zero
-  rw [Nat.mem_primeFactors_of_ne_zero hNonzero]
+  rw [Nat.mem_primeFactors_of_ne_zero hProdNe]
   constructor
   · rintro ⟨hl, hdvd⟩
     obtain ⟨q, hq, hlq⟩ := (Prime.dvd_finsetProd_iff hl.prime (fun q => q ^ g q)).mp hdvd
-    have hLogEstimate3 : l = q := (Nat.prime_dvd_prime_iff_eq hl (hS q hq)).mp (hl.dvd_of_dvd_pow hlq)
-    exact hLogEstimate3 ▸ hq
+    have hlEq : l = q := (Nat.prime_dvd_prime_iff_eq hl (hS q hq)).mp (hl.dvd_of_dvd_pow hlq)
+    exact hlEq ▸ hq
   · intro hl
     exact ⟨hS l hl, dvd_trans (dvd_pow_self l (hg l hl)) (Finset.dvd_prod_of_mem (fun q => q ^ g q) hl)⟩
 
@@ -42,21 +42,20 @@ theorem log_abs_int_eq_sum_factorization (m : ℤ) :
   rw [habs, Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization]
 
 theorem prime_power_group_log_bound : primePowerGroupLogBound := by
-  intro hEnergy n r a₀ y m hr hnr hn _hm
-  have hSuppSub : m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m) ⊆ m.natAbs.primeFactors :=
+  intro baseParam n r a₀ y m hr hnr hn _hm
+  have hFilterSub : m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m) ⊆ m.natAbs.primeFactors :=
     Finset.filter_subset _ _
-  have hlog : ∀ l ∈ m.natAbs.primeFactors, 0 ≤ Real.log l := fun l hl =>
+  have hLogNonneg : ∀ l ∈ m.natAbs.primeFactors, 0 ≤ Real.log l := fun l hl =>
     Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors hl).one_lt.le)
   have hT : (coprimePartOfValue a₀ y m).primeFactors = m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m) := by
     ext l
     unfold coprimePartOfValue
-    exact mem_prime_factors_prod_prime_pow (fun q hq => Nat.prime_of_mem_primeFactors (hSuppSub hq))
-      (fun q hq => Nat.one_le_iff_ne_zero.mp (one_le_factorization_of_prime_factor (hSuppSub hq))) l
-  have parallelLineFiber : Real.log (coprimePartOfValue a₀ y m) = ∑ l ∈ m.natAbs.primeFactors.filter (fun l =>
-      ¬ l ∣ leadingCofactorOfY a₀ y m),
+    exact mem_prime_factors_prod_prime_pow (fun q hq => Nat.prime_of_mem_primeFactors (hFilterSub hq))
+      (fun q hq => Nat.one_le_iff_ne_zero.mp (one_le_factorization_of_prime_factor (hFilterSub hq))) l
+  have hLogCoprime : Real.log (coprimePartOfValue a₀ y m) = ∑ l ∈ m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m),
       (m.natAbs.factorization l : ℝ) * Real.log l := by
     unfold coprimePartOfValue
-    exact log_prod_pow_nat (fun q hq => (Nat.prime_of_mem_primeFactors (hSuppSub hq)).ne_zero) _
+    exact log_prod_pow_nat (fun q hq => (Nat.prime_of_mem_primeFactors (hFilterSub hq)).ne_zero) _
   have hU : ∑ e ∈ Finset.range (r ^ 2 + 1), ((e - (n - 1) : ℕ) : ℝ) * Real.log (primePowerGroup r e a₀ y m) =
       ∑ l ∈ m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m),
         ((groupedExponent r (m.natAbs.factorization l) - (n - 1) : ℕ) : ℝ) *
@@ -69,13 +68,13 @@ theorem prime_power_group_log_bound : primePowerGroupLogBound := by
       intro e _
       unfold primePowerGroup
       rw [hT, log_prod_pow_nat (fun q hq => (Nat.prime_of_mem_primeFactors
-        (hSuppSub (Finset.filter_subset _ _ hq))).ne_zero) (fun l => groupedExponent2 r (m.natAbs.factorization l)),
+        (hFilterSub (Finset.filter_subset _ _ hq))).ne_zero) (fun l => groupedExponent2 r (m.natAbs.factorization l)),
         Finset.mul_sum]
       refine Finset.sum_congr rfl fun l hl => ?_
       rw [(Finset.mem_filter.mp hl).2]
     rw [Finset.sum_congr rfl h1]
     exact Finset.sum_fiberwise_of_maps_to (fun l hl => Finset.mem_range.mpr (Nat.lt_succ_of_le
-      (hEnergy n r _ hn hr hnr (one_le_factorization_of_prime_factor (hSuppSub hl))).1)) _
+      (baseParam n r _ hn hr hnr (one_le_factorization_of_prime_factor (hFilterSub hl))).1)) _
   have key : ∀ l ∈ m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m),
       (m.natAbs.factorization l : ℝ) * Real.log l -
           ((groupedExponent r (m.natAbs.factorization l) - (n - 1) : ℕ) : ℝ) *
@@ -83,9 +82,9 @@ theorem prime_power_group_log_bound : primePowerGroupLogBound := by
         ((min (n - 1) (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l +
           n / r * ((m.natAbs.factorization l : ℝ) * Real.log l) := by
     intro l hl
-    have h3 := (hEnergy n r _ hn hr hnr (one_le_factorization_of_prime_factor (hSuppSub hl))).2.2
+    have h3 := (baseParam n r _ hn hr hnr (one_le_factorization_of_prime_factor (hFilterSub hl))).2.2
     rw [Nat.cast_mul, min_comm] at h3
-    have h4 := mul_le_mul_of_nonneg_right h3 (hlog l (hSuppSub hl))
+    have h4 := mul_le_mul_of_nonneg_right h3 (hLogNonneg l (hFilterSub hl))
     calc _ = ((m.natAbs.factorization l : ℝ) - (groupedExponent2 r (m.natAbs.factorization l) : ℝ) *
           ((groupedExponent r (m.natAbs.factorization l) - (n - 1) : ℕ) : ℝ)) * Real.log l := by ring
       _ ≤ _ := h4
@@ -101,16 +100,16 @@ theorem prime_power_group_log_bound : primePowerGroupLogBound := by
           ((groupedExponent r (m.natAbs.factorization l) - (n - 1) : ℕ) : ℝ) *
             ((groupedExponent2 r (m.natAbs.factorization l) : ℝ) * Real.log l) := by
     rw [Finset.sum_sub_distrib]
-  have h2 := Finset.sum_le_sum_of_subset_of_nonneg hSuppSub (f := fun l =>
+  have h2 := Finset.sum_le_sum_of_subset_of_nonneg hFilterSub (f := fun l =>
       ((min (n - 1) (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l +
         n / r * ((m.natAbs.factorization l : ℝ) * Real.log l))
-    (fun l hl _ => add_nonneg (mul_nonneg (Nat.cast_nonneg _) (hlog l hl))
-      (mul_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg _) (hlog l hl))))
-  have e3 : ∑ l ∈ m.natAbs.primeFactors, (((min (n - 1) (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l +
+    (fun l hl _ => add_nonneg (mul_nonneg (Nat.cast_nonneg _) (hLogNonneg l hl))
+      (mul_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg _) (hLogNonneg l hl))))
+  have hSumSplit : ∑ l ∈ m.natAbs.primeFactors, (((min (n - 1) (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l +
         n / r * ((m.natAbs.factorization l : ℝ) * Real.log l)) =
       truncatedLogCounting (n - 1) m + n / r * Real.log |(m : ℝ)| := by
     unfold truncatedLogCounting
     rw [Finset.sum_add_distrib, log_abs_int_eq_sum_factorization, Finset.mul_sum]
-  linarith [h1, e1, h2, e3, parallelLineFiber, hU]
+  linarith [h1, e1, h2, hSumSplit, hLogCoprime, hU]
 
 end ArithmeticCore.Roth2

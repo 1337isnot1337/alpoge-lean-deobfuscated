@@ -1,0 +1,76 @@
+/- Reading edition
+States a final completion theorem that chains a long list of assumed structural,
+transport, pairing and growth hypotheses into the concluding statement of this part of the
+development.
+-/
+
+import P.Arithmetic.M.MainTheoremAssemblyFromInputs
+import P.Arithmetic.E.EigenAgeBasicsProof
+import P.Arithmetic.S.StateTransferViaIntersectionRanks
+import P.Arithmetic.S.SupremumFinrankComponentIdentity
+import P.Arithmetic.C.CyclicGradedGoalProof
+import P.Arithmetic.I.IndependentFamilyRankAdditivity
+import P.Arithmetic.R.RemoveAuxiliaryIdeal
+import P.Arithmetic.F.FiniteBaseCoverReduction
+import P.Arithmetic.R.RankScheduleCombinatorialBound
+import P.Arithmetic.T.TransportOfFramesUnderIsomorphisms
+import P.Arithmetic.P.PlaceActionAndPullbackLaws
+import P.Arithmetic.F.FixedPointRotationIsPrimitive
+import P.Arithmetic.Q.QuotientGenusGoalProof
+import P.Arithmetic.I.InvariantSetAlgebraicityGoal
+import P.Arithmetic.O.OrbitCountViaPeriodicRepresentatives
+import P.Arithmetic.O.OrbitBoundInputForFiniteOrderMaps
+import P.Arithmetic.F.FiberOrbitInputForFiniteOrderMaps
+import P.Arithmetic.D.DistinctValuationOrdersOfSubspaces
+import P.Arithmetic.S.StepActionInputFromValuationData
+import P.Arithmetic.D.DivisorSumAndAtlasReduction
+import P.Arithmetic.L.LargePointBoundReduction
+import P.Arithmetic.V.ValuationPowerBoundsFromDivisorSections
+import P.Arithmetic.J.JetApproximationViaPullbackEigenvalues
+import P.Arithmetic.J.JacobianComplexBranches
+import P.Arithmetic.G.GenusZeroTwoPointDifferentials
+import P.Arithmetic.N.NormalizedSectionGoalProof
+import P.Arithmetic.I.IteratedActionTransportOnNodalConfigurations
+import P.Arithmetic.N.NodalShiftStatementFromSections
+import P.Arithmetic.R.ReductionOfStandardCharts
+import P.Arithmetic.S.ScaledDedekindApproximation
+import P.Arithmetic.E.EdgeRotationGoalProof
+import P.Arithmetic.S.ShortOffDiagonalStepProof
+import P.Arithmetic.N.NodalBetaCountingStatement
+import P.Arithmetic.B.BlockReductionGoalProof
+import P.Arithmetic.F.FreeSplitGoalProof
+import P.Arithmetic.B.BadSetCardinalityStatement
+import P.Arithmetic.F.FiniteFixingSetsAndLevels
+import P.Arithmetic.S.ShiftChainGoalProof
+import P.Arithmetic.S.SpecializationStepViaReindexedProducts
+import P.Arithmetic.R.RotationMatchGoalProof
+import P.Arithmetic.C.ConjugatedDerivationsUnderSemilinearIsos
+import P.Arithmetic.R.ReductionModelHomogeneousSpanStatement
+import P.Arithmetic.L.LengthDataGoalProof
+import P.Arithmetic.R.RepresentationReductionAssembly
+import P.Arithmetic.B.BezoutReductionAssembly
+import P.Arithmetic.L.LogScaleDimensionUnderPowers
+import P.Arithmetic.L.LatticeVolumeBoundsForNormedSpans
+import P.Arithmetic.M.MeanOfCanonicalShift
+import P.Arithmetic.S.SetupStepForDerivationsAndFixedFields
+import P.Arithmetic.L.LogDerivativeCoordinatesViaSizeComparison
+import P.Arithmetic.P.PolesGoalProof
+import P.Arithmetic.J.JacobianEstimateProof
+import P.Arithmetic.D.DeterminismFromFramesProof
+import P.Arithmetic.B.BlockBoundAssemblyFromGrowthInputs
+import P.Arithmetic.F.FlatnessByDescentProof
+import P.Arithmetic.U.UniformPowerFourMassGap
+
+namespace ArithmeticCore.ValuedFunctionFields.CurveAutomorphisms
+
+theorem done : FunctionFieldInputs → NormMeanDegreeAxioms → ModelProperties → TransitivityStatement → SplitModelsExist → Approximation3 → MainResults → DerivationLiftProperty →
+    DerivationNormBound → DerivationValuationProperty → DeltaQuadraticGrowth → HeightGrowthBounds → WittWeightAtLeast → Count2 :=
+  main_of_components2 eigen_age_basics_goal_holds state_transfer_statement supr_component_finrank_eq cyclic_graded_goal_holds independent_sum_rank_statement remove_auxiliary_ideal_holds finite_base_cover_reduction_holds
+    rank_schedule_count_statement function_field_iso_input_holds group_action_holds monodromy_primitive_root_holds quotient_genus_goal_holds invariant_set_algebraicity_holds orbit_count_statement orbit_bound_statement
+    fiber_orbit_statement valuation_order_count_holds step_action_statement large_parameter_atlas_reduction_holds large_point_bound_reduction_holds valuation_power_bounds_holds jet_approximation_reduction_holds complex_branches_of_jacobian_holds
+    genus_zero_two_point_holds normalized_section_goal_holds iterate_transport_statement nodal_shift_statement reduction_of_standard_charts_holds scaled_approximation_of_dedekind_data edge_rotation_goal_holds short_off_diagonal_step_holds
+    nodal_beta_statement block_reduction_goal_holds free_split_goal_holds bad_set_card_statement exists_fixing_level_holds shift_chain_goal_holds specialization_step_holds2 rotation_match_goal_holds
+    conjugate_derivation_statement reduction_model_span_statement length_data_goal_holds representation_reduction_statement bezout_reduction_statement zpow_dim_scaling_statement volume_bound_statement canon_mean_value_holds
+    setup_step_holds log_derivative_coords_statement poles_goal_holds jacobian_estimate_holds2 determinism_from_frames_holds block_bound_assembly_statement flatness_by_descent_holds2 uniform_power_four_mass_gap_holds
+
+end ArithmeticCore.ValuedFunctionFields.CurveAutomorphisms

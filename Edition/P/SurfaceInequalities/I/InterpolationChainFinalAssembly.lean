@@ -1,0 +1,35 @@
+/- Reading edition
+Chains all intermediate interpolation results into a single implication producing the
+intersection pairing existence statement from the arithmetic and auxiliary inputs.
+-/
+
+import P.SurfaceInequalities.I.IntersectionPairingFinalAssembly
+import P.SurfaceInequalities.F.FieldExtensionPullbackFormulas
+import P.SurfaceInequalities.U.UniformBoundFromImprovementSteps
+import P.SurfaceInequalities.M.MinimalOrderDivisorOfSectionTuples
+import P.SurfaceInequalities.I.IntegralModelFromLocalRings
+import P.SurfaceInequalities.T.TwoGeneratorModelStep
+import P.SurfaceInequalities.G.GeneralPositionLinearCombination
+import P.SurfaceInequalities.I.IndependenceOfDivisorChoice
+import P.SurfaceInequalities.S.SubfieldTowerCompatibility
+import P.SurfaceInequalities.V.ValuationRingFactorExistence
+import P.SurfaceInequalities.P.PositiveQuadrantAssembly
+import P.SurfaceInequalities.C.CompatibleLocalGeneratorProducts
+import P.SurfaceInequalities.P.PartitionChainCoordinateStep
+import P.SurfaceInequalities.M.MonicEquationEstimatesProof
+import P.SurfaceInequalities.S.SubfieldLiftAndTangentFrameComparison
+import P.SurfaceInequalities.S.SectionPairFromWronskianControl
+import P.SurfaceInequalities.R.RayNormReciprocityProof
+import P.SurfaceInequalities.F.FibreInterpolationStep
+import P.SurfaceInequalities.O.OrbitIndexSymmetryProof
+import P.SurfaceInequalities.S.SaturatedFamilyClosureStep
+import P.SurfaceInequalities.F.FinsetInductionBoundStep
+import P.SurfaceInequalities.S.SigmaZeroDegreeStep
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.Inter
+
+theorem done : GaloisBasis → ProjectiveLineToolkit → IntersectionPairingExistence :=
+  intersection_pairing_existence_of_inputs gradedFamily_of_arithmetic integral_model_of_rings two_generator_step partition_chain_step monic_estimates_step_holds orbit_index_step_holds ray_reciprocity_step_holds local_generator_construction positive_quadrant_assembly exists_section_pair2 canonical_general_step_holds fibre_interpolation_step indep_step_holds bound_of_finset_induction
+    sigma_zero_step exists_valuation_ring_factor tensor_extension_step_holds serre_uniformity_step_holds tangentFrame_of_inputs saturated_family_bound subfield_comparison_of_inputs pair_generator_step improvement_step uniform_bound_from_improvement
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.Inter

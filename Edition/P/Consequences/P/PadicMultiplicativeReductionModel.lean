@@ -49,36 +49,36 @@ private theorem isUnit_add_of_dvd {a e : ℤ_[p]} (ha : IsUnit a) (he : (p : ℤ
   rw [PadicInt.norm_add_eq_max_of_ne (by rw [ha]; exact he.ne'), ha, max_eq_left he.le]
 
 theorem exists_model_b8_assoc_disc : MultiplicativeNormalization := by
-  intro p _ W hΔ hpDvdDelta hc₄
+  intro p _ W hΔ hDiscVal hc₄
   have hu : IsUnit W.c₄ := padic_isUnit_of_not_dvd hc₄
   obtain ⟨r, hr⟩ := hu.dvd (a := 18 * W.b₆ - W.b₂ * W.b₄)
   let C : VariableChange ℤ_[p] := ⟨1, r, 0, 0⟩
   refine ⟨C, ?_⟩
   have hb₂ : (C • W).b₂ = W.b₂ + 12 * r := by simp [C, variableChange_b₂]
-  have hB4 : (C • W).b₄ = W.b₄ + r * W.b₂ + 6 * r ^ 2 := by simp [C, variableChange_b₄]
-  have hB6_2 : (C • W).b₆ = W.b₆ + 2 * r * W.b₄ + r ^ 2 * W.b₂ + 4 * r ^ 3 := by
+  have hB4Change : (C • W).b₄ = W.b₄ + r * W.b₂ + 6 * r ^ 2 := by simp [C, variableChange_b₄]
+  have hB6Change : (C • W).b₆ = W.b₆ + 2 * r * W.b₄ + r ^ 2 * W.b₂ + 4 * r ^ 3 := by
     simp [C, variableChange_b₆]
   have hc : (C • W).c₄ = W.c₄ := by simp [C, variableChange_c₄]
-  have hDeltaAux : (C • W).Δ = W.Δ := by simp [C, variableChange_Δ]
+  have hDiscEq : (C • W).Δ = W.Δ := by simp [C, variableChange_Δ]
   obtain ⟨β, hβ⟩ : W.Δ ∣ (C • W).b₄ := (hu.pow 2).dvd_mul_left.1
-    ⟨-72, by rw [hB4, c4_sq_shift_identity W hr.symm]⟩
+    ⟨-72, by rw [hB4Change, c4_sq_shift_identity W hr.symm]⟩
   obtain ⟨γ, hγ⟩ : W.Δ ∣ (C • W).b₆ := (hu.pow 3).dvd_mul_left.1
-    ⟨4 * W.c₆, by rw [hB6_2, c4_cube_shift_identity W hr.symm]⟩
+    ⟨4 * W.c₆, by rw [hB6Change, c4_cube_shift_identity W hr.symm]⟩
   have hUnitB2_2 : IsUnit ((C • W).b₂ ^ 2) := by
     rw [show (C • W).b₂ ^ 2 = W.c₄ + 24 * (C • W).b₄ by rw [← hc, c₄]; ring]
-    exact isUnit_add_of_dvd hu (dvd_mul_of_dvd_right (hpDvdDelta.trans ⟨β, hβ⟩) 24)
+    exact isUnit_add_of_dvd hu (dvd_mul_of_dvd_right (hDiscVal.trans ⟨β, hβ⟩) 24)
   set z := 8 * W.Δ * β ^ 3 + 27 * γ ^ 2 - 9 * (C • W).b₂ * β * γ
   have hunit : IsUnit (-(1 + W.Δ * z)) :=
-    (isUnit_add_of_dvd isUnit_one (dvd_mul_of_dvd_left hpDvdDelta z)).neg
+    (isUnit_add_of_dvd isUnit_one (dvd_mul_of_dvd_left hDiscVal z)).neg
   have hd : (C • W).Δ = -(C • W).b₂ ^ 2 * (C • W).b₈ - 8 * (C • W).b₄ ^ 3 - 27 * (C • W).b₆ ^ 2
       + 9 * (C • W).b₂ * (C • W).b₄ * (C • W).b₆ := rfl
   rw [hβ, hγ] at hd
   have key : (C • W).b₈ * (C • W).b₂ ^ 2 = W.Δ * -(1 + W.Δ * z) := by
-    linear_combination hd - hDeltaAux
+    linear_combination hd - hDiscEq
   have hA : Associated (C • W).b₈ W.Δ :=
     (associated_mul_unit_left _ _ hUnitB2_2).symm.trans
       (by rw [key]; exact associated_mul_unit_left _ _ hunit)
   exact ⟨⟨(isUnit_pow_iff two_ne_zero).1 hUnitB2_2, hA.dvd.trans ⟨β, hβ⟩, hA.dvd.trans ⟨γ, hγ⟩,
-    hpDvdDelta.trans hA.symm.dvd, hA.ne_zero_iff.2 hΔ⟩, hA⟩
+    hDiscVal.trans hA.symm.dvd, hA.ne_zero_iff.2 hΔ⟩, hA⟩
 
 end ArithmeticResults

@@ -12,7 +12,7 @@ public import P.Arithmetic.U.UniformityCountingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField ArithmeticCore.V
 open ArithmeticResults.Curves2 (IsCurveFunctionField)
 
@@ -28,7 +28,6 @@ def ValuationCoverReduction : Prop := ∀ (k K U : Type) [Field k] [Field K] [Al
 
 def DifferentialChartConstruction : Prop := LocalDifferentialUnitBounds → ValuationCoverReduction → PeriodRepresentation
 
-def DerivationIntegrality2 : Prop := UniformizerExistence → UniformizerDifferentialGeneration →
-    RegularDifferentialCriterion → CurveFieldIsOneVar → LocalDifferentialUnitBounds
+def DerivationIntegrality2 : Prop := UniformizerExistence → UniformizerDifferentialGeneration → RegularDifferentialCriterion → CurveFieldIsOneVar → LocalDifferentialUnitBounds
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

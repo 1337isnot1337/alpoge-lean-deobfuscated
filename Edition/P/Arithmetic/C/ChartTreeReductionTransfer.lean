@@ -239,9 +239,9 @@ theorem weighted_reduction_of_witt_reduction (M : ChartTree Λ 𝒜 s g ρ G B) 
           eval₂ z.f.toRingHom (fun v => (z.x β v.1).coeff (v.2 + 1) *
             z.f ((baseChangedChartTree M σ hσ Φ hgen).compositeMap β v.1) ^ p ^ (v.2 + 1 : ℕ)) q)
     (hCF : HasWittReduction p K (Φ.F D) κ q e ε N) (hκ : κ ≤ κ') : M.HasWeightedReduction p K σ l m D κ' Q β e ε N := by
-  obtain ⟨poly10, hWeighted2, hRAux5, hCF4⟩ := hCF
-  obtain ⟨R', hRMem5, hRBound13, hRSpec2⟩ := exists_lift_with_separate_bounds (fun x => baseChangeInclusion2 K (M.gen x)) D κ (wittReductionWeight p) poly10
-    (fun a => hΦ D ▸ hWeighted2 a) hRAux5
+  obtain ⟨poly10, hLiftedSumMem, hLiftedSumBound, hCF4⟩ := hCF
+  obtain ⟨R', hRMem5, hRBound13, hRSpec⟩ := exists_lift_with_separate_bounds (fun x => baseChangeInclusion2 K (M.gen x)) D κ (wittReductionWeight p) poly10
+    (fun a => hΦ D ▸ hLiftedSumMem a) hLiftedSumBound
   refine ⟨R', hRMem5, hRBound13.mono hκ, ?_⟩
   intro S _ _ χ u u' t hχ hu ht hx
   letI : Algebra Λ S := ((algebraMap K S).comp (algebraMap Λ K)).toAlgebra
@@ -259,19 +259,19 @@ theorem weighted_reduction_of_witt_reduction (M : ChartTree Λ 𝒜 s g ρ G B) 
       (show WittVector.truncate (m + 1) ((χ (M.gen (M.fr β i))).out * u ^ (-e i).toNat) =
         WittVector.truncate (m + 1) (u ^ (e i).toNat * u' i) by rw [map_mul, map_pow, truncate_out_eq, hx i])
     rwa [WittVector.coeff_truncate, WittVector.coeff_truncate] at h
-  have hRecover := hCF4 S z.f (fun i => (χ (M.gen (M.fr β i))).out) u' u
+  have hCFApplied := hCF4 S z.f (fun i => (χ (M.gen (M.fr β i))).out) u' u
     (fun i => z.f (baseChangeInclusion2 K (M.gen (M.fr' β i)))) t hinv hu ht hxj
-  have hNormMul : z.f ((baseChangedChartTree M σ hσ Φ hgen).jac β * ∏ i, (baseChangedChartTree M σ hσ Φ hgen).ξ β i) = (χ (M.squareInterp β)).coeff 0 := by
+  have hJacProdEval : z.f ((baseChangedChartTree M σ hσ Φ hgen).jac β * ∏ i, (baseChangedChartTree M σ hσ Φ hgen).ξ β i) = (χ (M.squareInterp β)).coeff 0 := by
     rw [← hf]
     show z.f (baseChangeInclusion2 K (M.jac β) * ∏ i, baseChangeInclusion2 K (M.gen (M.fr β i))) = z.f (baseChangeInclusion2 K (M.jac β * ∏ i, M.gen (M.fr β i)))
     rw [map_mul (baseChangeInclusion2 K), map_prod]
-  have hZero2 : AuxiliaryTheory.CoordinateModels.WittPolynomials.ev K _ (fun i => (χ (M.gen (M.fr M.root i))).out) Q =
+  have hEvQ : AuxiliaryTheory.CoordinateModels.WittPolynomials.ev K _ (fun i => (χ (M.gen (M.fr M.root i))).out) Q =
       (χ (M.squareInterp β)).coeff 0 ^ (l * p ^ m) * eval₂ z.f.toRingHom (fun v => ((χ (M.gen (M.fr β v.1))).out).coeff (v.2 + 1) *
         z.f (baseChangeInclusion2 K (M.gen (M.fr' β v.1))) ^ p ^ (v.2 + 1 : ℕ)) q := by
-    rw [← hNormMul]
+    rw [← hJacProdEval]
     exact hQ S z
   have hG : (fun a => (χ (M.gen a)).coeff 0) = fun a => z.f (baseChangeInclusion2 K (M.gen a)) := funext fun a => (hf _).symm
-  rw [hZero2, hG, hRSpec2 S z.f (wittVarEval p u u' t), ← hRecover]
+  rw [hEvQ, hG, hRSpec S z.f (wittVarEval p u u' t), ← hCFApplied]
   ring
 
 end frames
@@ -294,23 +294,23 @@ theorem _root_.ArithmeticCore.UniformSelection.Approximation3.auxiliary_from_red
   have hgen : ∀ x, baseChangeInclusion2 K (M.gen x) ∈ Φ.F 1 := fun x => by
     rw [hΦ]
     exact ⟨X x, (mem_restrictTotalDegree _ _ _).2 (by rw [totalDegree_X]), by simp⟩
-  obtain ⟨Q, q, hQNonneg, hDegBound2, hq, hRealization⟩ := hAuxiliaryPolynomials s g ((ρ + 1) * g ^ s) l c' B (K ⊗[Λ] 𝒜) Φ (baseChangedChartTree M σ hσ Φ hgen) hs hg
+  obtain ⟨Q, q, hQNonneg, hDegBound, hq, hEval⟩ := hAuxiliaryPolynomials s g ((ρ + 1) * g ^ s) l c' B (K ⊗[Λ] 𝒜) Φ (baseChangedChartTree M σ hσ Φ hgen) hs hg
     (by positivity) hl hc'
-  refine ⟨Q, hQNonneg, hDegBound2, fun β => ?_⟩
-  obtain ⟨hqc, hqW, hHeightLe2_2⟩ := hq β
-  have hDerivAux5 := fun (A : Type) [CommRing A] [Algebra K A] (z : (baseChangedChartTree M σ hσ Φ hgen).CoordinateFamily p K (2 ^ l) A) => hRealization A z β
-  refine ⟨weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hDerivAux5 (hInitialColumn _ s _ _ _ (q β) hqc hqW) ?_,
-    fun e he => ?_, fun e => weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hDerivAux5
+  refine ⟨Q, hQNonneg, hDegBound, fun β => ?_⟩
+  obtain ⟨hqc, hqW, hqBeta⟩ := hq β
+  have hEvalBeta := fun (A : Type) [CommRing A] [Algebra K A] (z : (baseChangedChartTree M σ hσ Φ hgen).CoordinateFamily p K (2 ^ l) A) => hEval A z β
+  refine ⟨weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hEvalBeta (hInitialColumn _ s _ _ _ (q β) hqc hqW) ?_,
+    fun e he => ?_, fun e => weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hEvalBeta
       (hConstruction2 _ s _ _ _ (q β) hqc hqW e) ?_⟩
   · nlinarith [Nat.zero_le ((2 ^ l * s * (l + 4 * c') + 4 * c') * p ^ 2 ^ l)]
   · obtain ⟨i₀, hi₀⟩ := he
-    have h := hFEstimate _ s _ _ _ (q β) hqc hqW e i₀ _ hi₀ (hHeightLe2_2 e i₀)
-    have hMin2 : ∀ a b c : ℕ, min (a * c) (b * c) = min a b * c := fun a b c => by
+    have h := hFEstimate _ s _ _ _ (q β) hqc hqW e i₀ _ hi₀ (hqBeta e i₀)
+    have hMinMulRight : ∀ a b c : ℕ, min (a * c) (b * c) = min a b * c := fun a b c => by
       rcases le_total a b with hab | hab
       · rw [min_eq_left hab, min_eq_left (Nat.mul_le_mul_right c hab)]
       · rw [min_eq_right hab, min_eq_right (Nat.mul_le_mul_right c hab)]
-    rw [hMin2] at h
-    exact weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hDerivAux5 h (le_of_eq (by ring))
+    rw [hMinMulRight] at h
+    exact weighted_reduction_of_witt_reduction M σ hσ Φ hΦ hgen Q (q β) β hEvalBeta h (le_of_eq (by ring))
   · nlinarith [Nat.zero_le ((2 ^ l * s * (l + 4 * c') + 4 * c') * p ^ 2 ^ l)]
 
 end ArithmeticCore.UniformSelection.Approximation3.ReductionTransfer

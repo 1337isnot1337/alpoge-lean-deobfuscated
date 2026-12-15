@@ -45,19 +45,19 @@ private lemma hall_power_bound_of_abc (ε K : ℝ) (hε : ε < 1 / 5) (hK : Hall
   exact h1.trans (hK x y hxy)
 
 theorem hall_power_bounds_imply_hall : HallPowerBoundsImplyHall := by
-  intro imported_bound_spec δ hδ
-  obtain ⟨hε0, hLeOne⟩ := delta_div_twelve_add_five_mul_bounds δ hδ
+  intro hSmall δ hδ
+  obtain ⟨hε0, hEpsProp⟩ := delta_div_twelve_add_five_mul_bounds δ hδ
   set ε := δ / (12 + 5 * δ) with hε
-  obtain ⟨K, hK⟩ := imported_bound_spec ε hε0 hLeOne
+  obtain ⟨K, hK⟩ := hSmall ε hε0 hEpsProp
   set a := (1 - 5 * ε) / 2 with ha
   have ha0 : 0 < a := by rw [ha]; linarith
   refine ⟨K ^ a⁻¹, fun x y hxy => ?_⟩
   set k : ℝ := |((x ^ 3 - y ^ 2 : ℤ) : ℝ)| with hk
-  have hkReal : 0 < k := by
+  have hKPos : 0 < k := by
     rw [hk, abs_pos, Int.cast_ne_zero, sub_ne_zero]
     exact hxy
-  have hMainBound : |(x : ℝ)| ^ a ≤ K * k ^ (1 + ε) := hall_power_bound_of_abc ε K hLeOne hK x y hxy
-  have hkp : 0 < k ^ (1 + ε) := Real.rpow_pos_of_pos hkReal _
+  have hXBound : |(x : ℝ)| ^ a ≤ K * k ^ (1 + ε) := hall_power_bound_of_abc ε K hEpsProp hK x y hxy
+  have hkp : 0 < k ^ (1 + ε) := Real.rpow_pos_of_pos hKPos _
   have hK0 : 0 ≤ K := by
     by_contra hneg
     replace hneg := not_le.mp hneg
@@ -66,9 +66,9 @@ theorem hall_power_bounds_imply_hall : HallPowerBoundsImplyHall := by
   calc |(x : ℝ)| = (|(x : ℝ)| ^ a) ^ a⁻¹ :=
         (Real.rpow_rpow_inv (abs_nonneg _) ha0.ne').symm
     _ ≤ (K * k ^ (1 + ε)) ^ a⁻¹ :=
-        Real.rpow_le_rpow (Real.rpow_nonneg (abs_nonneg _) _) hMainBound (inv_nonneg.mpr ha0.le)
+        Real.rpow_le_rpow (Real.rpow_nonneg (abs_nonneg _) _) hXBound (inv_nonneg.mpr ha0.le)
     _ = K ^ a⁻¹ * k ^ ((1 + ε) * a⁻¹) := by
-        rw [Real.mul_rpow hK0 hkp.le, ← Real.rpow_mul hkReal.le]
+        rw [Real.mul_rpow hK0 hkp.le, ← Real.rpow_mul hKPos.le]
     _ = K ^ a⁻¹ * k ^ (2 + δ) := by
         rw [ha, hε, rescaled_factor_eq_two_add_delta δ hδ]
 

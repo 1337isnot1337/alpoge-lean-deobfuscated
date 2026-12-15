@@ -67,10 +67,10 @@ include e2 hG nz h
 theorem exists_pow_eq_zero [IsAlgClosed K] : ∃ m, Y ^ m = 0 := by
   have st (a : K) (r : Y.charpoly.IsRoot a) : Y.charpoly.IsRoot ((-e : ℤ) * a) := by
     rw [Polynomial.IsRoot, eval_charpoly] at r ⊢
-    obtain ⟨v, v0, hWitness⟩ := exists_mulVec_eq_zero_iff.2 r
+    obtain ⟨v, v0, hVecZero⟩ := exists_mulVec_eq_zero_iff.2 r
     refine exists_vecMul_eq_zero_iff.1 ⟨fun i => eval v (G i), fun z => v0 (nz v (congrFun z)), funext fun l => ?_⟩
     have q (i) : ∑ j, Y i j * v j = a * v i := by
-      have := congrFun hWitness i
+      have := congrFun hVecZero i
       rw [sub_mulVec, scalar_apply, Pi.sub_apply, mulVec_diagonal] at this
       exact (sub_eq_zero.1 this).symm
     have s := congrArg (eval v) (h l)

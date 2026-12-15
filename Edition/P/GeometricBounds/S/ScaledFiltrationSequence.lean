@@ -100,12 +100,12 @@ theorem map_single_one_eq_zpow_smul (hcoeff : ∀ y n, (Φ y).coeff n = (μ ^ n 
 
 theorem scaled_seq_matched_generated (hcoeff : ∀ y n, (Φ y).coeff n = (μ ^ n : Rˣ) * y.coeff n) (h : C.MatchedGenerated) :
     (scaleFiltration C μ Φ).MatchedGenerated := by
-  refine ⟨?_, fun k hk hkLeG2 => ?_⟩
+  refine ⟨?_, fun k hk hkCond => ?_⟩
   · change ((μ ^ ((2 * g : ℕ) : ℤ) : Rˣ) : R) • Φ (C.f (2 * g)) = _
     rw [h.1, map_single_one_eq_zpow_smul hcoeff, smul_smul, coe_zpow_mul_coe_zpow]
     simp
   · change ((scaleFiltration C μ Φ).f (C.top + 2 * g - k)).coeff (-(C.top : ℤ)) = 0
-    rw [scaled_seq_basis_coeff hcoeff, h.2 k hk hkLeG2, mul_zero]
+    rw [scaled_seq_basis_coeff hcoeff, h.2 k hk hkCond, mul_zero]
 
 theorem derivative_scaled_auto (hcoeff : ∀ y n, (Φ y).coeff n = (μ ^ n : Rˣ) * y.coeff n) (y : R⸨X⸩) :
     LaurentSeries.derivative R (Φ y) = (μ : R) • Φ (LaurentSeries.derivative R y) := by

@@ -28,22 +28,21 @@ theorem constant_coeff_indep_of_det (H : IsAdmissibleData t N₀ m₀ c F) (ht :
   have h := (H.2.2 ψ hψ).2.2.2.2.2.2.2.1 ⟨ψ' * ψ⁻¹, hg⟩ 1 k 0
   simpa [Matrix.mul_assoc, nonsing_inv_mul _ hu] using h
 
-theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO :
-    jRamificationOrder) (hS : stabilizerCard)
+theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder) (hS : stabilizerCard)
     (H : IsAdmissibleData t N₀ m₀ c F) (ht : t ≠ 0) (h : AuxiliaryData c m₀ N₀ t A r b β n m R) :
     analyticOrderDominance t R := by
   intro ψ ψ' τ₁ τ₂ hψ hψ' hX
   obtain ⟨s, hs, hsum⟩ := exists_compatible_weighted_sum hIndexJ hS H τ₁ τ₂
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hProdBound := analytic_order_finset_prod (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t)
+  have hCount := analytic_order_finset_prod (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t)
     (fun ψ (z : ℂ) => R ψ τ₁ (ofComplex z)) τ₂
     fun ψ hψ => h.analytic_at_second_variable (Finset.mem_filter.mp hψ).2 τ₁ τ₂
-  simp only [h.prod_eq hIndexJ H ht τ₁] at hProdBound
-  rw [analytic_order_hecke_product hO τ₁ τ₂ (pow_ne_zero _ hp0), hsum] at hProdBound
+  simp only [h.prod_eq hIndexJ H ht τ₁] at hCount
+  rw [analytic_order_hecke_product hO τ₁ τ₂ (pow_ne_zero _ hp0), hsum] at hCount
   have hle := fun (φ : ModMatrix p) (hφ : φ.det = t) =>
     term_le_of_sum_le_and_lower_bounds _ _ (fun ψ => (24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat)
       (Finset.mem_filter.mpr ⟨Finset.mem_univ φ, hφ⟩)
-      (fun ψ' hψ' => h.analyticOrder_ge_lattice_sum hF H (Finset.mem_filter.mp hψ').2 τ₁ τ₂ s hs) hProdBound.ge
+      (fun ψ' hψ' => h.analyticOrder_ge_lattice_sum hF H (Finset.mem_filter.mp hψ').2 τ₁ τ₂ s hs) hCount.ge
   refine ⟨ne_top_of_le_ne_top (ENat.natCast_ne_top _) (hle ψ' hψ'), (hle ψ hψ).trans
     (le_trans ?_ (h.analyticOrder_ge_lattice_sum hF H hψ' τ₁ τ₂ s hs))⟩
   refine Nat.cast_le.2 (Int.toNat_le_toNat (mul_le_mul_of_nonneg_left
@@ -54,8 +53,7 @@ theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjec
   · rw [(matrix_weight_nonneg_and_support H hψ (hs X hXs).1.1).2 hM]
     exact (matrix_weight_nonneg_and_support H hψ' (hs X hXs).1.1).1
 
-theorem good_approx_exists (hE : AuxiliaryFunctionExists) (hF : MatrixFourierIdentities) (hIndexJ :
-    jSurjectiveOrbits) (hO : jRamificationOrder)
+theorem good_approx_exists (hE : AuxiliaryFunctionExists) (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder)
     (hSt : stabilizerCard) (hI : WeightedNormProductBound) (hL : BoundedLiftCountLowerBound) (hH : HeckeOrbitHeightSumBound)
     (hD : WeightedDivisorSumBound) (hS : jLogGrowth) : goodApproxExistence := by
   intro p _ t hp ht
@@ -69,8 +67,8 @@ theorem good_approx_exists (hE : AuxiliaryFunctionExists) (hF : MatrixFourierIde
       level := h.level
       tensor := h.tensor
       twist := h.twist
-      center_equivariant := h.center_equivariant
-      cusp_of_orders_11223 := h.cusp_of_orders_11223
+      transport7 := h.transport7
+      compatibility5 := h.compatibility5
       order := fun ψ τ₁ τ₂ s hψ hs => h.order ψ τ₁ τ₂ s hψ hs
       ne_zero := fun ψ τ₁ τ₂ hψ hX => h.ne_zero_of_supported_compatible_matrices hF hIndexJ hO hSt H ht ψ τ₁ τ₂ hψ hX
       size := fun ψ τ₁ τ₂ hψ => h.size hIndexJ hI hL hH hD hS H hp ht ψ τ₁ τ₂ hψ },

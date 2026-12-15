@@ -179,25 +179,25 @@ private lemma maximal_pow_elem_bigO
   obtain ⟨⟨i, s⟩, hs⟩ := ha
   rw [← map_mul, IsLocalization.eq_iff_exists (thetaEvaluationIdeal M τ b z₀).primeCompl] at hs
   obtain ⟨t, ht⟩ := hs
-  have hNonzero : ∀ u : (thetaEvaluationIdeal M τ b z₀).primeCompl,
+  have hUnitNe : ∀ u : (thetaEvaluationIdeal M τ b z₀).primeCompl,
       ((u : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ) z₀ ≠ 0 :=
     fun u h => u.2 (mem_eval_ideal_iff.mpr h)
   have hw0 : (((t : thetaRatioAlgebra M τ b) * s : thetaRatioAlgebra M τ b) :
-      thetaNonvanishingSet M τ b → ℂ) z₀ ≠ 0 := mul_ne_zero (hNonzero t) (hNonzero s)
+      thetaNonvanishingSet M τ b → ℂ) z₀ ≠ 0 := mul_ne_zero (hUnitNe t) (hUnitNe s)
   have hw := ratio_elem_tendsto hθ ((t : thetaRatioAlgebra M τ b) * s).2
   have h1 := ideal_pow_elem_bigO hθ n (Ideal.mul_mem_left _ (t : thetaRatioAlgebra M τ b) i.2)
   have h2 := (hw.inv₀ hw0).isBigO_one ℝ
   refine (h1.mul h2).congr' ?_ (Eventually.of_forall fun y => mul_one _)
   filter_upwards [hw.eventually_ne hw0] with y hy
   have e := congrArg (fun x : thetaRatioAlgebra M τ b => (x : thetaNonvanishingSet M τ b → ℂ) y) ht
-  set atomEval := ((t : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ)
+  set tFun := ((t : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ)
   set sf := ((s : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ)
-  set idx5 := ((i : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ)
-  change atomEval y * ((a : thetaNonvanishingSet M τ b → ℂ) y * sf y) = atomEval y * idx5 y at e
-  change atomEval y * sf y ≠ 0 at hy
-  change atomEval y * idx5 y * (atomEval y * sf y)⁻¹ = _
-  rw [← e, show atomEval y * ((a : thetaNonvanishingSet M τ b → ℂ) y * sf y) =
-    (a : thetaNonvanishingSet M τ b → ℂ) y * (atomEval y * sf y) by ring, mul_inv_cancel_right₀ hy]
+  set iFun := ((i : thetaRatioAlgebra M τ b) : thetaNonvanishingSet M τ b → ℂ)
+  change tFun y * ((a : thetaNonvanishingSet M τ b → ℂ) y * sf y) = tFun y * iFun y at e
+  change tFun y * sf y ≠ 0 at hy
+  change tFun y * iFun y * (tFun y * sf y)⁻¹ = _
+  rw [← e, show tFun y * ((a : thetaNonvanishingSet M τ b → ℂ) y * sf y) =
+    (a : thetaNonvanishingSet M τ b → ℂ) y * (tFun y * sf y) by ring, mul_inv_cancel_right₀ hy]
 
 private lemma exists_const_sub_mem_maximal (x : ThetaRatioLocalRing M τ b z₀) : ∃ c : ℂ,
     x - algebraMap _ _ (algebraMap ℂ (thetaRatioAlgebra M τ b) c) ∈
@@ -250,7 +250,7 @@ private lemma homogeneous_lead_of_maximal (hgen : centeredRatiosGenerateMaximalI
   · intro c x hxm hx
     obtain ⟨a, Q, ha, hQ, hd⟩ := hx
     obtain ⟨l, hl⟩ := exists_const_sub_mem_maximal c
-    have hxLower5 : x ∈ IsLocalRing.maximalIdeal (ThetaRatioLocalRing M τ b z₀) := by
+    have hMaxIdeal : x ∈ IsLocalRing.maximalIdeal (ThetaRatioLocalRing M τ b z₀) := by
       rw [hgen]; exact hxm
     refine ⟨algebraMap ℂ _ l * a, fun w => l * Q w, fun y => ?_, fun t w => ?_, ?_⟩
     · change l * (a : thetaNonvanishingSet M τ b → ℂ) y = _
@@ -261,7 +261,7 @@ private lemma homogeneous_lead_of_maximal (hgen : centeredRatiosGenerateMaximalI
         (c - algebraMap _ _ (algebraMap ℂ (thetaRatioAlgebra M τ b) l)) * x +
           algebraMap _ _ (algebraMap ℂ (thetaRatioAlgebra M τ b) l) * (x - algebraMap _ _ a) by ring]
       rw [pow_succ, pow_one] at hd ⊢
-      exact add_mem (Ideal.mul_mem_mul hl hxLower5) (Ideal.mul_mem_left _ _ hd)
+      exact add_mem (Ideal.mul_mem_mul hl hMaxIdeal) (Ideal.mul_mem_left _ _ hd)
 
 private lemma homogeneous_lead_of_maximal_pow (hgen : centeredRatiosGenerateMaximalIdeal M τ b z₀ I) (k : ℕ) :
     ∀ x ∈ IsLocalRing.maximalIdeal (ThetaRatioLocalRing M τ b z₀) ^ k,
@@ -325,7 +325,7 @@ private lemma exists_analytic_inverse
     rw [fderiv_pi (φ := fun j z => thetaSeries M τ z (I j) / thetaSeries M τ z b -
       thetaRatio M τ b (I j) z₀) hcomp]
     simp [fderiv_sub_const]
-  have hDetAux4 : LinearMap.det (fderiv ℂ (centeredRatioMap M τ b z₀ I) z₀ :
+  have hDetNe : LinearMap.det (fderiv ℂ (centeredRatioMap M τ b z₀ I) z₀ :
       (Fin g → ℂ) →ₗ[ℂ] Fin g → ℂ) ≠ 0 := by
     rw [← LinearMap.det_toMatrix']
     unfold thetaRatioJacobianDet at hIndexJ
@@ -333,7 +333,7 @@ private lemma exists_analytic_inverse
     ext j k
     rw [LinearMap.toMatrix'_apply, Matrix.of_apply, ContinuousLinearMap.coe_coe, hL]
   let e := ((fderiv ℂ (centeredRatioMap M τ b z₀ I) z₀ :
-    (Fin g → ℂ) →ₗ[ℂ] Fin g → ℂ).equivOfDetNeZero hDetAux4).toContinuousLinearEquiv
+    (Fin g → ℂ) →ₗ[ℂ] Fin g → ℂ).equivOfDetNeZero hDetNe).toContinuousLinearEquiv
   have he : (e : (Fin g → ℂ) →L[ℂ] Fin g → ℂ) = fderiv ℂ (centeredRatioMap M τ b z₀ I) z₀ :=
     ContinuousLinearMap.ext fun _ => rfl
   have hf' : HasFDerivAt (centeredRatioMap M τ b z₀ I) (e : (Fin g → ℂ) →L[ℂ] Fin g → ℂ) z₀ := by
@@ -358,9 +358,9 @@ private lemma maximal_pow_of_bigO_pow
     algebraMap (thetaRatioAlgebra M τ b) (ThetaRatioLocalRing M τ b z₀) a ∈
       IsLocalRing.maximalIdeal (ThetaRatioLocalRing M τ b z₀) ^ k := by
   have hD : thetaNonvanishingSet M τ b ∈ 𝓝 (z₀ : Fin g → ℂ) := (hθ b).continuousAt.eventually_ne z₀.2
-  have hIsBigO : (fun w => ψ w - z₀) =O[𝓝 0] fun w => w := by
+  have hPsiBigO : (fun w => ψ w - z₀) =O[𝓝 0] fun w => w := by
     simpa [hPsiZero4] using hψ.differentiableAt.hasFDerivAt.isBigO_sub
-  have hAlgebraMapEq : Tendsto ψ (𝓝 0) (𝓝 (z₀ : Fin g → ℂ)) := by
+  have hPsiTendsto : Tendsto ψ (𝓝 0) (𝓝 (z₀ : Fin g → ℂ)) := by
     simpa [hPsiZero4] using hψ.continuousAt.tendsto
   induction k generalizing a with
   | zero => simp
@@ -386,10 +386,10 @@ private lemma maximal_pow_of_bigO_pow
       rw [← bigO_subtype_iff hD]
       exact h2.congr_left fun y => hc y
     have h4 : Q =O[𝓝 0] fun w => ‖w‖ ^ (k + 1) := by
-      have h5 := h3.comp_tendsto hAlgebraMapEq
-      have h6 : (fun w => ‖ψ w - z₀‖ ^ (k + 1)) =O[𝓝 0] fun w => ‖w‖ ^ (k + 1) :=
-        hIsBigO.norm_norm.pow (k + 1)
-      exact (h5.trans h6).congr' (hright.mono fun w hw => by
+      have h5 := h3.comp_tendsto hPsiTendsto
+      have hPowBigO : (fun w => ‖ψ w - z₀‖ ^ (k + 1)) =O[𝓝 0] fun w => ‖w‖ ^ (k + 1) :=
+        hPsiBigO.norm_norm.pow (k + 1)
+      exact (h5.trans hPowBigO).congr' (hright.mono fun w hw => by
         change Q (centeredRatioMap M τ b z₀ I (ψ w)) = Q w
         rw [hw]) EventuallyEq.rfl
     have hc0 : c = 0 := Subtype.ext (funext fun y => by
@@ -407,14 +407,14 @@ private lemma exists_ratio_jet_approx
   have hD : thetaNonvanishingSet M τ b ∈ 𝓝 (z₀ : Fin g → ℂ) := (hθ b).continuousAt.eventually_ne z₀.2
   have hΦ := centered_ratio_map_analytic hθ (I := I)
   have hCenterZero : centeredRatioMap M τ b z₀ I z₀ = 0 := centered_ratio_map_base_eq_zero
-  have hO3 : (fun z => centeredRatioMap M τ b z₀ I z) =O[𝓝 (z₀ : Fin g → ℂ)] fun z => z - z₀ := by
+  have hMapBigO : (fun z => centeredRatioMap M τ b z₀ I z) =O[𝓝 (z₀ : Fin g → ℂ)] fun z => z - z₀ := by
     simpa [hCenterZero] using hΦ.differentiableAt.hasFDerivAt.isBigO_sub
-  have hEvalEq37 : Tendsto (centeredRatioMap M τ b z₀ I) (𝓝 (z₀ : Fin g → ℂ)) (𝓝 0) := by
+  have hMapTendsto : Tendsto (centeredRatioMap M τ b z₀ I) (𝓝 (z₀ : Fin g → ℂ)) (𝓝 0) := by
     simpa [hCenterZero] using hΦ.continuousAt.tendsto
   have hG : AnalyticAt ℂ (H ∘ ψ) 0 := by
     refine AnalyticAt.comp ?_ hψ
     rw [hPsiZero4]; exact hH
-  obtain ⟨T, hT, hTMem9⟩ := exists_polynomial_approximation_is_big_o hG k
+  obtain ⟨T, hT, hTProp⟩ := exists_polynomial_approximation_is_big_o hG k
   refine ⟨⟨pullbackAlgHom M τ b z₀ I T, pullback_poly_mem_ratio_algebra hT⟩, ?_⟩
   change (fun y : thetaNonvanishingSet M τ b =>
       (fun z => H z - T (centeredRatioMap M τ b z₀ I z)) (y : Fin g → ℂ)) =O[𝓝 z₀]
@@ -422,9 +422,9 @@ private lemma exists_ratio_jet_approx
       (fun z : Fin g → ℂ => ‖z - (z₀ : Fin g → ℂ)‖ ^ k) (y : Fin g → ℂ)
   refine (bigO_subtype_iff hD (f := fun z => H z - T (centeredRatioMap M τ b z₀ I z))
     (h := fun z : Fin g → ℂ => ‖z - (z₀ : Fin g → ℂ)‖ ^ k)).mpr ?_
-  have h1 := hTMem9.comp_tendsto hEvalEq37
+  have h1 := hTProp.comp_tendsto hMapTendsto
   have h2 : (fun z => ‖centeredRatioMap M τ b z₀ I z‖ ^ k) =O[𝓝 (z₀ : Fin g → ℂ)]
-      fun z => ‖z - z₀‖ ^ k := hO3.norm_norm.pow k
+      fun z => ‖z - z₀‖ ^ k := hMapBigO.norm_norm.pow k
   refine (h1.trans h2).congr' (hleft.mono fun z hz => ?_) EventuallyEq.rfl
   change H (ψ (centeredRatioMap M τ b z₀ I z)) - T (centeredRatioMap M τ b z₀ I z) = _
   rw [hz]

@@ -27,7 +27,7 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
   obtain ⟨hb, hb'⟩ := hc
   let A := MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k ⧸ chartPairIdeal ρ b b'
   obtain ⟨P₀, hP₀⟩ := exists_universal_left_chart_point T (b' := b') hb
-  obtain ⟨Q₀, hQ3⟩ := exists_universal_right_chart_point T (b := b) hb'
+  obtain ⟨Q₀, hQSpec⟩ := exists_universal_right_chart_point T (b := b) hb'
   choose J hIndexJ using T.isOpen (P₀ - Q₀)
   have htop : (⨆ j ∈ (Finset.univ : Finset (Fin (r + 1))), J j) = ⊤ := by
     by_contra hNonzero
@@ -35,10 +35,10 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     letI : Field (A ⧸ m) := Ideal.Quotient.field m
     obtain ⟨j, z, hz⟩ := T.cover (T.map (Ideal.Quotient.mkₐ k m) (P₀ - Q₀))
     have h1 := (hIndexJ j (A ⧸ m) (Ideal.Quotient.mkₐ k m)).mp ⟨z, hz⟩
-    have hJ4 : J j ≤ m := le_trans (le_iSup₂_of_le j (Finset.mem_univ j) le_rfl) hle
+    have hJLe : J j ≤ m := le_trans (le_iSup₂_of_le j (Finset.mem_univ j) le_rfl) hle
     have h2 : (J j).map (Ideal.Quotient.mkₐ k m) = ⊥ := by
       refine le_bot_iff.mp (Ideal.map_le_iff_le_comap.mpr fun t ht => ?_)
-      simp [Ideal.Quotient.eq_zero_iff_mem.mpr (hJ4 ht)]
+      simp [Ideal.Quotient.eq_zero_iff_mem.mpr (hJLe ht)]
     rw [h2] at h1
     exact bot_ne_top h1
   obtain ⟨μ, hμ⟩ := (Submodule.mem_iSup_finset_iff_exists_sum J (1 : A)).mp (htop ▸ Submodule.mem_top)
@@ -51,9 +51,9 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     obtain ⟨w, hw⟩ := (hIndexJ j S (IsScalarTower.toAlgHom k A S)).mpr
       (Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ (μ j).2)
         (by rw [IsScalarTower.coe_toAlgHom']; exact IsLocalization.Away.algebraMap_isUnit (S := S) (g j)))
-    obtain ⟨⟨c, hc⟩, hWeightLeFour⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.powers (g j)) w
+    obtain ⟨⟨c, hc⟩, hIntegerMul⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.powers (g j)) w
     obtain ⟨N, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp hc
-    choose z hz using fun l => RingHom.mem_rangeS.mp (hWeightLeFour l)
+    choose z hz using fun l => RingHom.mem_rangeS.mp (hIntegerMul l)
     refine ⟨N, z, fun {L} _ _ f hf => ?_⟩
     let φ : S →ₐ[k] L := IsLocalization.Away.liftAlgHom (S := S) (g j) (f := f) (isUnit_iff_ne_zero.mpr hf)
     have hφ : ∀ t, φ (algebraMap A S t) = f t := fun t => by simp [φ]
@@ -69,7 +69,7 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
   choose z' hz' using fun j l => Ideal.Quotient.mk_surjective (z j l)
   choose D₀ hH using fun t : Fin (r + 1) × Fin (r + 1) => exists_clear_two_chart_denominators b b' (g' t.1 * z' t.1 t.2)
   let D := Finset.univ.sup D₀
-  choose H hSpec11 using fun t => hH t D (Finset.le_sup (Finset.mem_univ t))
+  choose H hEval73 using fun t => hH t D (Finset.le_sup (Finset.mem_univ t))
   refine ⟨fun j l => X (Sum.inl b) * X (Sum.inr b') * H (j, l), fun L _ _ P Q x y hP hQ => ?_⟩
   have key : x b ≠ 0 → y b' ≠ 0 → ∃ f : A →ₐ[k] L, T.map f (P₀ - Q₀) = P - Q ∧ ∀ j l,
       aeval (Sum.elim x y) (X (Sum.inl b) * X (Sum.inr b') * H (j, l)) =
@@ -82,10 +82,10 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     have hf : ∀ q, f (Ideal.Quotient.mk _ q) = aeval (Sum.elim ((x b)⁻¹ • x) ((y b')⁻¹ • y)) q := fun q => rfl
     refine ⟨f, ?_, fun j l => ?_⟩
     · have h1 := T.mapsTo3 f hP₀
-      have h2 := T.mapsTo3 f hQ3
+      have h2 := T.mapsTo3 f hQSpec
       simp only [hf, aeval_X, Sum.elim_inl, Sum.elim_inr] at h1 h2
       rw [map_sub, T.ext h1 hPb, T.ext h2 hQb]
-    · rw [map_mul, map_mul, aeval_X, aeval_X, hSpec11 (j, l) L x y hx hy, ← hg' j, ← hz' j l, hf, hf, ← map_mul]
+    · rw [map_mul, map_mul, aeval_X, aeval_X, hEval73 (j, l) L x y hx hy, ← hg' j, ← hz' j l, hf, hf, ← map_mul]
       simp only [Sum.elim_inl, Sum.elim_inr]
       ring
   refine ⟨fun _ _ hx hy => ?_, fun j l hNonzero => ?_⟩
@@ -95,18 +95,18 @@ theorem exists_chart_pair_law (b b' : Fin (r + 1)) :
     refine ⟨j, j, ?_⟩
     simp only [homogeneousEvaluation]
     have h1 := (T.pointLift (hz j f hj)).1
-    have hMapZ : f (z j j) ≠ 0 := fun h0 => by rw [h0, zero_div] at h1; exact zero_ne_one h1
+    have hNeZero84 : f (z j j) ≠ 0 := fun h0 => by rw [h0, zero_div] at h1; exact zero_ne_one h1
     have hc : x b * y b' * (x b * y b') ^ D ≠ 0 := by positivity
-    exact mul_ne_zero hc (mul_ne_zero hj hMapZ)
+    exact mul_ne_zero hc (mul_ne_zero hj hNeZero84)
   · have hx : x b ≠ 0 := fun h0 => hNonzero (by simp [h0])
     have hy : y b' ≠ 0 := fun h0 => hNonzero (by simp [h0])
     obtain ⟨f, hfSpec8, homogeneousEvaluation⟩ := key hx hy
     simp only [homogeneousEvaluation] at hNonzero ⊢
-    have hGMul : f (g j) ≠ 0 := fun h0 => hNonzero (by simp [h0])
-    have hMapZ := hz j f hGMul
-    rw [hfSpec8] at hMapZ
+    have hImageNe : f (g j) ≠ 0 := fun h0 => hNonzero (by simp [h0])
+    have hNeZero84 := hz j f hImageNe
+    rw [hfSpec8] at hNeZero84
     have hc : x b * y b' * (x b * y b') ^ D ≠ 0 := by positivity
-    convert has_smul_of_chart_rep T hMapZ (u := x b * y b' * (x b * y b') ^ D * f (g j) * f (g j) ^ N j)
+    convert has_smul_of_chart_rep T hNeZero84 (u := x b * y b' * (x b * y b') ^ D * f (g j) * f (g j) ^ N j)
       (by positivity) using 1
     ext l
     simp only [Pi.smul_apply, smul_eq_mul]

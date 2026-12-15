@@ -54,9 +54,9 @@ private lemma addition_domain_open_preconnected (hF : WeierstrassPFiberDescripti
     have hcont : ContinuousAt (fun v ↦ ℘[L] v - ℘[L] (c - v)) u :=
       (hD L u hu).1.continuousAt.sub ((hD L (c - u) hcu).1.continuousAt.comp hsub)
     filter_upwards [hopen.mem_nhds hu, hsub.preimage_mem_nhds (hopen.mem_nhds hcu),
-      hcont.eventually_ne (sub_ne_zero.2 hNonzero)] with v hWitness hcSpec hne'
-    exact ⟨hWitness, hcSpec, sub_ne_zero.1 hne'⟩
-  · have hCount : (Uᶜ).Countable := by
+      hcont.eventually_ne (sub_ne_zero.2 hNonzero)] with v hWitness hNeZeroNear hne'
+    exact ⟨hWitness, hNeZeroNear, sub_ne_zero.1 hne'⟩
+  · have hComplCountable : (Uᶜ).Countable := by
       refine (((period_lattice_countable L).union ((period_lattice_countable L).image (c - ·))).union
         ((period_lattice_countable L).image fun l ↦ (c + l) / 2)).mono fun u hu ↦ ?_
       simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_and, not_not, U] at hu
@@ -67,7 +67,7 @@ private lemma addition_domain_open_preconnected (hF : WeierstrassPFiberDescripti
       rcases (hF L).2 u hu₁ (c - u) hu₂ (hu hu₁ hu₂) with h | h
       · exact Or.inr ⟨u - (c - u), h, by ring⟩
       · exact absurd (by simpa using h) hc
-    simpa using (hCount.isPathConnected_compl_of_one_lt_rank
+    simpa using (hComplCountable.isPathConnected_compl_of_one_lt_rank
       (by simp [Complex.rank_real_complex])).isConnected.isPreconnected
 
 private lemma fixed_sum_expr_tendsto_at_zero (hD : WeierstrassDerivativeFormulas) (hP : WeierstrassPoleLimits) {c : ℂ}
@@ -94,14 +94,14 @@ private lemma fixed_sum_expr_tendsto_at_zero (hD : WeierstrassDerivativeFormulas
       u ^ 2 * ℘[L] u - u ^ 2 * ℘[L] (c - u) ≠ 0 := by
     have h₀ : ∀ᶠ u in 𝓝[≠] (0 : ℂ), u ∉ L.lattice := by
       filter_upwards [nhdsWithin_le_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
-        self_mem_nhdsWithin] with u hu hAux4
-      exact fun h ↦ hAux4 (by simpa [h] using hu)
+        self_mem_nhdsWithin] with u hu hLatticePoints
+      exact fun h ↦ hLatticePoints (by simpa [h] using hu)
     filter_upwards [h₀, hcu (L.isClosed_lattice.isOpen_compl.mem_nhds hc),
       hden.eventually_ne one_ne_zero] with u h₁ h₂ h₃
     exact ⟨h₁, h₂, h₃⟩
   refine ⟨hU.mono fun u ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, fun h ↦ h₃ (by rw [h]; ring)⟩, ?_⟩
   refine (show Tendsto _ _ (𝓝 (℘[L] c)) by simpa using hnum.div (hden.pow 2) (by simp)).congr' ?_
-  filter_upwards [hU, self_mem_nhdsWithin] with u ⟨h₁, h₂, h₃⟩ (hAux4 : u ≠ 0)
+  filter_upwards [hU, self_mem_nhdsWithin] with u ⟨h₁, h₂, h₃⟩ (hLatticePoints : u ≠ 0)
   have hx : ℘[L] u - ℘[L] (c - u) ≠ 0 := fun h ↦ h₃ (by rw [← mul_sub, h, mul_zero])
   have r₁ := L.derivWeierstrassP_sq u h₁
   have r₂ := L.derivWeierstrassP_sq (c - u) h₂
@@ -115,14 +115,14 @@ theorem weierstrassP_add_of_fiber_deriv_pole : AnalyticDataToAdditionFormula := 
     rw [show w = -z + (z + w) by ring, show -z + (z + w) = -z + (⟨z + w, h⟩ : L.lattice) from rfl,
       PeriodPair.weierstrassP_add_coe, PeriodPair.weierstrassP_neg]
   obtain ⟨hopen, hconn⟩ := addition_domain_open_preconnected hF hD hc
-  obtain ⟨hRealization, hlim⟩ := fixed_sum_expr_tendsto_at_zero hD hP hc
+  obtain ⟨approxSeq, hlim⟩ := fixed_sum_expr_tendsto_at_zero hD hP hc
   have hzMem : z ∈ {u | u ∉ L.lattice ∧ z + w - u ∉ L.lattice ∧ ℘[L] u ≠ ℘[L] (z + w - u)} := by
     simpa using ⟨hz, hw, hNonzero⟩
   have hderiv (v : ℂ) (hWitness : v ∈ {u | u ∉ L.lattice ∧ z + w - u ∉ L.lattice ∧
       ℘[L] u ≠ ℘[L] (z + w - u)}) : HasDerivAt (fixedSumAdditionExpr L (z + w)) 0 v :=
     fixed_sum_expr_hasDerivAt_zero hD hWitness.1 hWitness.2.1 hWitness.2.2
   have hconst : Tendsto (fixedSumAdditionExpr L (z + w)) (𝓝[≠] 0) (𝓝 (fixedSumAdditionExpr L (z + w) z)) :=
-    tendsto_const_nhds.congr' <| hRealization.mono fun u hu ↦ hopen.is_const_of_deriv_eq_zero hconn
+    tendsto_const_nhds.congr' <| approxSeq.mono fun u hu ↦ hopen.is_const_of_deriv_eq_zero hconn
       (fun v hWitness ↦ (hderiv v hWitness).differentiableAt.differentiableWithinAt)
       (fun v hWitness ↦ (hderiv v hWitness).deriv) hzMem hu
   simpa [fixedSumAdditionExpr] using tendsto_nhds_unique hlim hconst

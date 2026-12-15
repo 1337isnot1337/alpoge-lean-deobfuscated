@@ -18,26 +18,26 @@ theorem aeval_eq_zero_of_transfer_of_trdeg_le {E L L' n : Type} [Field E] [Field
       Algebra.trdeg E (IntermediateField.adjoin E (Set.range x)))
     (q : MvPolynomial n E) (hq : aeval x q = 0) : aeval δ q = 0 := by
   classical
-  set PreservesUpper := IntermediateField.adjoin E (Set.range x)
-  let x' : n → PreservesUpper := fun i => ⟨x i, IntermediateField.subset_adjoin E _ ⟨i, rfl⟩⟩
-  have hadj : ∀ a : PreservesUpper, a ∈ IntermediateField.adjoin E (Set.range x') := by
+  set adjoinField := IntermediateField.adjoin E (Set.range x)
+  let x' : n → adjoinField := fun i => ⟨x i, IntermediateField.subset_adjoin E _ ⟨i, rfl⟩⟩
+  have hadj : ∀ a : adjoinField, a ∈ IntermediateField.adjoin E (Set.range x') := by
     intro a
-    have hMapEq12 : (IntermediateField.adjoin E (Set.range x')).map (IntermediateField.val PreservesUpper) = PreservesUpper := by
+    have hAdjoinMap : (IntermediateField.adjoin E (Set.range x')).map (IntermediateField.val adjoinField) = adjoinField := by
       rw [IntermediateField.adjoin_map, ← Set.range_comp]
       rfl
-    have ha : (a : L') ∈ (IntermediateField.adjoin E (Set.range x')).map (IntermediateField.val PreservesUpper) := by
-      rw [hMapEq12]; exact a.2
+    have ha : (a : L') ∈ (IntermediateField.adjoin E (Set.range x')).map (IntermediateField.val adjoinField) := by
+      rw [hAdjoinMap]; exact a.2
     obtain ⟨b, hb, hba⟩ := ha
     rwa [show b = a from Subtype.ext hba] at hb
-  haveI : Algebra.IsAlgebraic (Algebra.adjoin E (Set.range x')) PreservesUpper := by
+  haveI : Algebra.IsAlgebraic (Algebra.adjoin E (Set.range x')) adjoinField := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top]
     refine ⟨fun a => ?_⟩
     exact isAlgebraic_algebraMap (⟨a, hadj a⟩ : IntermediateField.adjoin E (Set.range x'))
-  obtain ⟨t, htSpec, hB⟩ := exists_isTranscendenceBasis_subset (R := E) (Set.range x')
-  haveI : Finite t := ((Set.finite_range x').subset htSpec).to_subtype
-  choose g hg using fun a : t => htSpec a.2
+  obtain ⟨t, hSubset, hB⟩ := exists_isTranscendenceBasis_subset (R := E) (Set.range x')
+  haveI : Finite t := ((Set.finite_range x').subset hSubset).to_subtype
+  choose g hg using fun a : t => hSubset a.2
   have hxg : AlgebraicIndependent E (x ∘ g) := by
-    have := hB.1.map' (f := IntermediateField.val PreservesUpper) Subtype.val_injective
+    have := hB.1.map' (f := IntermediateField.val adjoinField) Subtype.val_injective
     convert this using 1
     funext a
     simp only [Function.comp_apply, IntermediateField.coe_val]
@@ -54,7 +54,7 @@ theorem aeval_eq_zero_of_transfer_of_trdeg_le {E L L' n : Type} [Field E] [Field
     rw [Algebra.adjoin_range_eq_range_aeval] at ha'
     obtain ⟨p, rfl⟩ := ha'
     exact ⟨p, Subtype.ext (hcoe p)⟩
-  have hDeltaAux2 : AlgebraicIndependent E (δ' ∘ g) := by
+  have hAlgIndep : AlgebraicIndependent E (δ' ∘ g) := by
     rw [algebraicIndependent_iff]
     intro p hp
     apply hxg.eq_zero_of_aeval_eq_zero
@@ -69,7 +69,7 @@ theorem aeval_eq_zero_of_transfer_of_trdeg_le {E L L' n : Type} [Field E] [Field
             (Subalgebra.inclusion_injective _)
       _ ≤ _ := ht
       _ = _ := hB.cardinalMk_eq_trdeg.symm
-  have hT : IsTranscendenceBasis E (δ' ∘ g) := hDeltaAux2.isTranscendenceBasis_of_trdeg_le_of_finite hle
+  have hT : IsTranscendenceBasis E (δ' ∘ g) := hAlgIndep.isTranscendenceBasis_of_trdeg_le_of_finite hle
   haveI := hT.isAlgebraic
   by_contra hNonzero
   let I : Ideal A := Ideal.map (aeval δ') (RingHom.ker (aeval x : MvPolynomial n E →ₐ[E] L'))
@@ -77,7 +77,7 @@ theorem aeval_eq_zero_of_transfer_of_trdeg_le {E L L' n : Type} [Field E] [Field
   have hyI : aeval δ' q ∈ I := Ideal.mem_map_of_mem _ (RingHom.mem_ker.mpr hq)
   have hbot := Ideal.under_ne_bot_of_algebraic_mem (R := Algebra.adjoin E (Set.range (δ' ∘ g))) hy hyI
     (Algebra.IsAlgebraic.isAlgebraic _)
-  obtain ⟨b, hB7, hNonneg6⟩ := (Submodule.ne_bot_iff _).mp hbot
+  obtain ⟨b, hbMem, hbNeZero⟩ := (Submodule.ne_bot_iff _).mp hbot
   obtain ⟨r, hr⟩ : ∃ r : MvPolynomial t E, aeval (δ' ∘ g) r = (b : A) := by
     have hmem : ∀ c : A, c ∈ Algebra.adjoin E (Set.range (δ' ∘ g)) →
         ∃ r : MvPolynomial t E, aeval (δ' ∘ g) r = c := by
@@ -85,14 +85,14 @@ theorem aeval_eq_zero_of_transfer_of_trdeg_le {E L L' n : Type} [Field E] [Field
       rw [Algebra.adjoin_range_eq_range_aeval (R := E) (f := δ' ∘ g)] at hc
       exact hc
     exact hmem b b.2
-  obtain ⟨q', hq', hqPrime2⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp hB7
+  obtain ⟨q', hq', hqMap⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp hbMem
   have h2 : aeval δ (q' - rename g r) = 0 := by
-    rw [← hcoe, map_sub, hqPrime2, aeval_rename, hr]
+    rw [← hcoe, map_sub, hqMap, aeval_rename, hr]
     exact congrArg Subtype.val (sub_self (b : A))
   have h3 := h _ h2
   rw [map_sub, RingHom.mem_ker.mp hq', zero_sub, neg_eq_zero, aeval_rename] at h3
   have hr0 := hxg.eq_zero_of_aeval_eq_zero r h3
-  apply hNonneg6
+  apply hbNeZero
   apply Subtype.ext
   rw [← hr, hr0, map_zero]
   rfl

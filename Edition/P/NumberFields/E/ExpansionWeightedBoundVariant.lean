@@ -104,14 +104,14 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have hStage10 : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a y (N * K.invLogPow 50) 10 (K.Q ^ 10) :=
     hBaseStage K h (base_proof K dep τ) R.Z a ((N : ℝ≥0) • G.wt dep s t) y _ _ _ R.hCoordFamily.1 hInputApplied.injective9 hInputApplied.kind.2
       haLower haUpper hy
-  have weightedColumnBlocks : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
+  have hGraded : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
     ((hStageReduction K h).2 R.Z (budget K dep τ) R.hCoordFamily hInputApplied.card.1).1 (fun α => (hInputApplied.size α).2) 10 (by norm_num)
   have hc : K.Q ^ 10 + 1 ≤ K.Q ^ 59 := by
     have h1 := h.hundred_mul_pow_le_pow_nat (i := 10) (j := 59) (by norm_num)
     have h2 := h.one_le_Q_pow 10
     omega
   have dst := (secondConsequence K h R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a (prodA K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
-    10 100 (K.Q ^ 10) 1 weightedColumnBlocks hStage10 R.extension9 le_rfl (by norm_num) hc).2.1
+    10 100 (K.Q ^ 10) 1 hGraded hStage10 R.extension9 le_rfl (by norm_num) hc).2.1
   have hSmulY0 := ((A.bracket2 q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
   rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
   have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.center2 R.y₀.center2) ≤

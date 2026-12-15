@@ -32,13 +32,13 @@ theorem ratio_mem_closure {L : List F} {N : ℕ} (hN : 1 ≤ N) {x y : F} (hx : 
       exact ⟨0, fun i => by simp, by simp⟩
   obtain ⟨k, rfl⟩ := List.mem_iff_get.1 hx
   obtain ⟨l, rfl⟩ := List.mem_iff_get.1 hy
-  have hCeil : k ≠ l := fun h => hxy (by rw [h])
+  have hkNeL : k ≠ l := fun h => hxy (by rw [h])
   refine ⟨fun i => if i = k then 1 else if i = l then -1 else 0, fun i => ?_, ?_⟩
   · have : (1 : ℤ) ≤ N := by exact_mod_cast hN
     show |(if i = k then (1 : ℤ) else if i = l then -1 else 0)| ≤ N
     split_ifs <;> simp <;> omega
-  · rw [Finset.prod_eq_mul k l hCeil]
-    · simp [hCeil.symm]
+  · rw [Finset.prod_eq_mul k l hkNeL]
+    · simp [hkNeL.symm]
     · intro c _ hc; simp [hc.1, hc.2]
     · intro h; exact absurd (Finset.mem_univ k) h
     · intro h; exact absurd (Finset.mem_univ l) h
@@ -90,16 +90,16 @@ theorem exists_place_zero_of_wronsk_ne_zero {D : Derivation K F F} (hD : Regular
 
 theorem exists_const_sub_lt_one_of_nontrivial_place [IsAlgClosed K] (hC : IsCurveFunctionField K F) (hu : IsGeometricValuation K u) {g : F} (hg0 : g ≠ 0) (hg : u g < 1)
     {y : F} (hy : u y ≤ 1) : ∃ c : K, u (y - algebraMap K F c) < 1 := by
-  obtain ⟨⟨t0, hPos12, hfd⟩, haLe4⟩ := hC
+  obtain ⟨⟨t0, hT0Transc, hfd⟩, hCSpec⟩ := hC
   have hk : ∀ c : K, c ≠ 0 → u (algebraMap K F c) = 1 := fun c hc => place_const_eq_one6 hu hc
   have tr : ∀ s : F, (∃ c : K, s = t0 - algebraMap K F c) ∨ s = t0⁻¹ → Transcendental K s := by
     rintro s hs ha
-    obtain ⟨c', hc'⟩ := haLe4 s ha
+    obtain ⟨c', hc'⟩ := hCSpec s ha
     rcases hs with ⟨c, rfl⟩ | rfl
-    · exact hPos12 (by
+    · exact hT0Transc (by
         rw [show t0 = algebraMap K F (c' + c) by rw [map_add, hc', sub_add_cancel]]
         exact isAlgebraic_algebraMap _)
-    · exact hPos12 (by
+    · exact hT0Transc (by
         rw [show t0 = algebraMap K F c'⁻¹ by rw [map_inv₀, hc', inv_inv]]
         exact isAlgebraic_algebraMap _)
   by_cases A : ∃ c0 : K, u (t0 - algebraMap K F c0) < 1
@@ -114,7 +114,7 @@ theorem exists_const_sub_lt_one_of_nontrivial_place [IsAlgClosed K] (hC : IsCurv
     haveI : FiniteDimensional K⟮t0 - algebraMap K F c0⟯ F := e ▸ hfd
     exact exists_const_sub_lt_one_of_finite_extension u hk (tr _ (Or.inl ⟨c0, rfl⟩)) h1 hy
   by_cases B : 1 < u t0
-  · have htZero2 : t0 ≠ 0 := fun z => hPos12 (z ▸ isAlgebraic_zero)
+  · have hT0Ne : t0 ≠ 0 := fun z => hT0Transc (z ▸ isAlgebraic_zero)
     have h1 : u t0⁻¹ < 1 := by
       rw [map_inv₀]
       have p : 0 < u t0 := zero_lt_one.trans B
@@ -131,18 +131,18 @@ theorem exists_const_sub_lt_one_of_nontrivial_place [IsAlgClosed K] (hC : IsCurv
     exact exists_const_sub_lt_one_of_finite_extension u hk (tr _ (Or.inr rfl)) h1 hy
   push_neg at A B
   exfalso
-  have imported_bound_spec : ∀ c : K, u (t0 - algebraMap K F c) = 1 := fun c => le_antisymm (u.map_sub_le B (by
+  have hSubConstOne : ∀ c : K, u (t0 - algebraMap K F c) = 1 := fun c => le_antisymm (u.map_sub_le B (by
     rcases eq_or_ne c 0 with rfl | e
     · simp
     · exact (hk c e).le)) (A c)
-  have hPolyBound4 : ∀ P : K[X], P ≠ 0 → u (aeval t0 P) = 1 := fun P h0 => valuation_aeval_eq_one_of_sub_eq_one2 u hk imported_bound_spec _ P h0 rfl
+  have hPolyEvalOne : ∀ P : K[X], P ≠ 0 → u (aeval t0 P) = 1 := fun P h0 => valuation_aeval_eq_one_of_sub_eq_one2 u hk hSubConstOne _ P h0 rfl
   have hE : ∀ e : K⟮t0⟯, e ≠ 0 → u (e : F) = 1 := by
     intro e he
     obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff K (e : F)).1 e.2
     have e0 : (e : F) ≠ 0 := fun z => he (Subtype.ext z)
-    have hrZeroCond : aeval t0 r ≠ 0 := fun z => e0 (by rw [hrs, z, zero_div])
+    have hEvalRNe : aeval t0 r ≠ 0 := fun z => e0 (by rw [hrs, z, zero_div])
     have s0 : aeval t0 s ≠ 0 := fun z => e0 (by rw [hrs, z, div_zero])
-    rw [hrs, map_div₀, hPolyBound4 r (fun z => hrZeroCond (by rw [z, map_zero])), hPolyBound4 s (fun z => s0 (by rw [z, map_zero])), div_one]
+    rw [hrs, map_div₀, hPolyEvalOne r (fun z => hEvalRNe (by rw [z, map_zero])), hPolyEvalOne s (fun z => s0 (by rw [z, map_zero])), div_one]
   have hI : IsIntegral K⟮t0⟯ g := Algebra.IsIntegral.isIntegral g
   have c0 := minpoly.coeff_zero_ne_zero hI hg0
   have ev := minpoly.aeval K⟮t0⟯ g

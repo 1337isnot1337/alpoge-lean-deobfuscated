@@ -40,14 +40,14 @@ theorem two_x_aux_le_step {K : ValueContext A n} (hK : K.Admissible6) : 2 * K.hX
 theorem step_le_J {K : ValueContext A n} (hK : K.Admissible6) : K.L ≤ K.J :=
   div_le_self hK.j_pos.le (hK.one_le_lam_pow 13)
 
-theorem smul_Q_pow_satisfies {K : ValueContext A n} (hK : K.Admissible6) (zero_add_shift_eq_mixed_add_zero : TowerSandwichLaws K) {c : ℕ} (y : A.M.F)
+theorem smul_Q_pow_satisfies {K : ValueContext A n} (hK : K.Admissible6) (hAux72 : TowerSandwichLaws K) {c : ℕ} (y : A.M.F)
     (hy : K.HasScaledBounds (K.Q ^ 43) y) (hc : c ≤ 100) : K.S.ActiveKeysBounded (((K.Q ^ c : ℕ) : ℝ≥0) • y) := by
-  refine zero_add_shift_eq_mixed_add_zero.low _ _ (zero_add_shift_eq_mixed_add_zero.smul (K.Q ^ c) _ y hy) ?_
+  refine hAux72.low _ _ (hAux72.smul (K.Q ^ c) _ y hy) ?_
   rw [← pow_add]
   exact Nat.pow_le_pow_right (by have := hK.Q_lower_bound; omega) (by omega)
 
-theorem chain_step_contraction (combinedConsequence : IntegralRepresentation) {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
-    (hK : K.Admissible6) (zero_add_shift_eq_mixed_add_zero : ForMostGoodPrimesLaws K.S) (progression2 : LayeredChainIndexLaws K dep τ) (R : ReductionData4 K dep τ) (x : ChainLayerIndex K dep) :
+theorem chain_step_contraction (hIntegralRep : IntegralRepresentation) {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
+    (hK : K.Admissible6) (hAux72 : ForMostGoodPrimesLaws K.S) (hChainLaws : LayeredChainIndexLaws K dep τ) (R : ReductionData4 K dep τ) (x : ChainLayerIndex K dep) :
     K.S.ForMostGoodPrimes K.μ fun P => (x.2 : ℕ) + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot x.1) → ∀ m : ℕ,
       m * Real.log (P.1 : ℕ) + budget K dep (chainIndex K dep x.1 x.2) + K.hXAux ≤
         budget K dep (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) → m * Real.log (P.1 : ℕ) ≤ K.J →
@@ -56,49 +56,49 @@ theorem chain_step_contraction (combinedConsequence : IntegralRepresentation) {K
           (((P.1 : ℕ) : ℤ) ^ m)))
         (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) := by
   by_cases hx : (x.2 : ℕ) + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot x.1)
-  · have hi1 : (x.2 : ℕ) + 1 ≤ K.Q ^ 13 + 1 := hx.trans (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot x.1)).2.1
+  · have hi1 : (x.2 : ℕ) + 1 ≤ K.Q ^ 13 + 1 := hx.trans (hChainLaws.tagBounds (G.SignedDigitExpansion.slot x.1)).2.1
     have hIndexLe : (x.2 : ℕ) ≤ K.Q ^ 13 + 1 := (Nat.le_succ _).trans hi1
     have hNonzero : chainIndex K dep x.1 ((x.2 : ℕ) + 1) ≠ chainIndex K dep x.1 x.2 := by
       intro h
-      have := (progression2.chainIndex_injective_on_le _ _ _ _ hi1 hIndexLe h).2
+      have := (hChainLaws.chainIndex_inj _ _ _ _ hi1 hIndexLe h).2
       omega
     have hIntEq : IndexIntegrality.int (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) = IndexIntegrality.int (chainIndex K dep x.1 x.2) :=
-      (progression2.kind.1 _ _).trans (progression2.kind.1 _ _).symm
+      (hChainLaws.kind.1 _ _).trans (hChainLaws.kind.1 _ _).symm
     have hBudgetStep : budget K dep (chainIndex K dep x.1 x.2) + 2 * K.hXAux ≤
         budget K dep (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) := by
-      rw [progression2.budgetChainIndex _ _ hIndexLe, progression2.budgetChainIndex _ _ hi1]
+      rw [hChainLaws.hLevelStep3 _ _ hIndexLe, hChainLaws.hLevelStep3 _ _ hi1]
       have := two_x_aux_le_step hK
       push_cast
       linarith
     have e1 : (fun j => action2 K dep τ (chainIndex K dep x.1 ((x.2 : ℕ) + 1), j)) =
         scaledCoordWeight (G.SignedDigitExpansion.depth3 x.1) ((x.2 : ℕ) + 1) :=
-      funext fun j => progression2.actionChainIndex _ _ j hx
+      funext fun j => hChainLaws.chainWeight_eq_scaled _ _ j hx
     have e0 : (fun j => action2 K dep τ (chainIndex K dep x.1 x.2, j)) = scaledCoordWeight (G.SignedDigitExpansion.depth3 x.1) x.2 :=
-      funext fun j => progression2.actionChainIndex _ _ j (Nat.le_of_succ_le hx)
+      funext fun j => hChainLaws.chainWeight_eq_scaled _ _ j (Nat.le_of_succ_le hx)
     have hint : InterlacingTails (fun j => action2 K dep τ (chainIndex K dep x.1 ((x.2 : ℕ) + 1), j))
         (fun j => action2 K dep τ (chainIndex K dep x.1 x.2, j)) := by
       rw [e1, e0]
-      exact progression2.compat7 x.1 x.2
-    exact zero_add_shift_eq_mixed_add_zero.mono (combinedConsequence K hK R.Z (budget K dep) _ _ (action2 K dep τ) R.yp R.hCoordFamily
-      (fun δ => (progression2.size δ).2) progression2.card.1 hNonzero hIntEq hBudgetStep R.hYp.1 R.hYp.2 hint) le_rfl
+      exact hChainLaws.scaledWeight_interlacing x.1 x.2
+    exact hAux72.mono (hIntegralRep K hK R.Z (budget K dep) _ _ (action2 K dep τ) R.yp R.hCoordFamily
+      (fun δ => (hChainLaws.size δ).2) hChainLaws.card.1 hNonzero hIntEq hBudgetStep R.hYp.1 R.hYp.2 hint) le_rfl
       fun P _ h _ => h
-  · exact zero_add_shift_eq_mixed_add_zero.mono (zero_add_shift_eq_mixed_add_zero.of_forall (q := fun _ => True) fun _ _ => trivial) hK.mu_nonneg
+  · exact hAux72.mono (hAux72.of_forall (q := fun _ => True) fun _ _ => trivial) hK.mu_nonneg
       fun _ _ _ h => absurd h hx
 
 end PrimeSelectionExists
 
 open PrimeSelectionExists in
 theorem uniform_integral_group_laws2 : primeExistenceReduction := by
-  intro hSlopeInput transfer initialInput filtrationLaws combinedConsequence A n ι _ _ K dep τ hN hS R cutSet M hMPos hM hMb
-  have zero_add_shift_eq_mixed_add_zero := hSlopeInput K.S
-  have progression2 := initialInput K dep τ hN hS
+  intro hSlopeInput transfer hInitialBound8 filtrationLaws hIntegralRep A n ι _ _ K dep τ hN hS R cutSet M hMPos hM hMb
+  have hAux72 := hSlopeInput K.S
+  have hChainLaws := hInitialBound8 K dep τ hN hS
   have mk := filtrationLaws K hN
   have hμ := hN.mu_nonneg
   have hExceptionalBound := hN.levelBounds3.1
   have hExceptionalLeMu := hN.exceptionalPrimeBound_le_mu
-  have hEnergy := zero_add_shift_eq_mixed_add_zero.all (Finset.univ : Finset (ChainLayerIndex K dep)) K.μ _
-    fun x _ => chain_step_contraction combinedConsequence hN zero_add_shift_eq_mixed_add_zero progression2 R x
-  have hRangeBound := zero_add_shift_eq_mixed_add_zero.all (Finset.range K.j₀) (K.S.levelBounds3 + K.S.levelBounds3)
+  have hEnergy := hAux72.all (Finset.univ : Finset (ChainLayerIndex K dep)) K.μ _
+    fun x _ => chain_step_contraction hIntegralRep hN hAux72 hChainLaws R x
+  have hRangeBound := hAux72.all (Finset.range K.j₀) (K.S.levelBounds3 + K.S.levelBounds3)
     (fun l P => A.B.mapVector P.1 (((K.Q ^ 100 : ℕ) : ℝ≥0) • R.U l) (R.h l • R.U l) ≤ K.S.η ∧
       A.B.mapVector P.1 (((K.Q ^ 100 : ℕ) : ℝ≥0) • R.h l • R.U l) (R.U l) ≤ K.S.η)
     fun l hl => by
@@ -107,27 +107,27 @@ theorem uniform_integral_group_laws2 : primeExistenceReduction := by
       have hQ : 0 < K.Q := by have := hN.Q_lower_bound; omega
       have hU' := mk.low _ _ hU (Nat.pow_le_pow_right hQ (by norm_num))
       have hLow := mk.low _ _ hMvSpec (Nat.pow_le_pow_right hQ (by norm_num))
-      exact zero_add_shift_eq_mixed_add_zero.and
-        (zero_add_shift_eq_mixed_add_zero.mono (transfer K.S _ _ (smul_Q_pow_satisfies hN mk _ hU le_rfl) hLow).2.2 le_rfl
+      exact hAux72.and
+        (hAux72.mono (transfer K.S _ _ (smul_Q_pow_satisfies hN mk _ hU le_rfl) hLow).2.2 le_rfl
           fun _ _ h => h.1)
-        (zero_add_shift_eq_mixed_add_zero.mono (transfer K.S _ _ (smul_Q_pow_satisfies hN mk _ hMvSpec le_rfl) hU').2.2 le_rfl
+        (hAux72.mono (transfer K.S _ _ (smul_Q_pow_satisfies hN mk _ hMvSpec le_rfl) hU').2.2 le_rfl
           fun _ _ h => h.1)
   have hy₀ : K.S.ActiveKeysBounded (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) := by
     have h0 := (R.replicate2.2.2 0 (Nat.zero_le _)).1
     rw [R.replicate2.1] at h0
     exact smul_Q_pow_satisfies hN mk _ h0 (by norm_num)
-  have hCutAll := zero_add_shift_eq_mixed_add_zero.all cutSet.toFinset K.S.levelBounds3
+  have hCutAll := hAux72.all cutSet.toFinset K.S.levelBounds3
     (fun ω P => A.B.mapVector P.1 (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ K.S.η)
-    fun ω _ => zero_add_shift_eq_mixed_add_zero.mono (transfer K.S _ _ hy₀
-      (mk.low 1 _ (R.extend4 ω).1 (hN.one_le_Q_pow 200))).2.2 le_rfl fun _ _ h => h.1
-  have hDepth := zero_add_shift_eq_mixed_add_zero.depth M (K.Q * K.J) hM hMb
-  have projectiveStar := zero_add_shift_eq_mixed_add_zero.and (zero_add_shift_eq_mixed_add_zero.and (zero_add_shift_eq_mixed_add_zero.and hEnergy hRangeBound) hCutAll) hDepth
+    fun ω _ => hAux72.mono (transfer K.S _ _ hy₀
+      (mk.low 1 _ (R.hNetworkFamily ω).1 (hN.one_le_Q_pow 200))).2.2 le_rfl fun _ _ h => h.1
+  have hDepth := hAux72.depth M (K.Q * K.J) hM hMb
+  have projectiveStar := hAux72.and (hAux72.and (hAux72.and hEnergy hRangeBound) hCutAll) hDepth
   have hPrimePowPos := hN.prime_pow_real_pos 15
   have hU : ((Finset.univ : Finset (ChainLayerIndex K dep)).card : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
-    rw [Finset.card_univ]; exact_mod_cast progression2.card.2.1
+    rw [Finset.card_univ]; exact_mod_cast hChainLaws.card.2.1
   have hQLePowFifteen : (K.Q : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     simpa using hN.pow_mono2 (show 1 ≤ 15 by norm_num)
-  have hQBound : 2 * (K.Q : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 15 :=
+  have hQPowBound3 : 2 * (K.Q : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 15 :=
     le_trans (by linarith [hN.prime_pow_real_pos 2]) (hN.hundred_mul_pow_le_pow (show 2 < 15 by norm_num))
   have hC : (cutSet.toFinset.card : ℝ) ≤ (K.Q : ℝ) ^ 15 :=
     le_trans (by exact_mod_cast (List.toFinset_card_le cutSet).trans hMPos) hQLePowFifteen
@@ -143,13 +143,13 @@ theorem uniform_integral_group_laws2 : primeExistenceReduction := by
         ≤ (K.Q : ℝ) ^ 2 * (K.μ + K.μ) :=
           mul_le_mul hR (by linarith) (by linarith) (hN.prime_pow_real_pos 2).le
       _ = 2 * (K.Q : ℝ) ^ 2 * K.μ := by ring
-      _ ≤ (K.Q : ℝ) ^ 15 * K.μ := mul_le_mul_of_nonneg_right hQBound hμ
+      _ ≤ (K.Q : ℝ) ^ 15 * K.μ := mul_le_mul_of_nonneg_right hQPowBound3 hμ
   have hTwoQJLe : 2 * ((K.Q : ℝ) * K.J) ≤ (K.Q : ℝ) ^ 15 * K.μ :=
     calc 2 * ((K.Q : ℝ) * K.J) ≤ 2 * K.μ := by linarith
       _ ≤ (K.Q : ℝ) ^ 15 * K.μ :=
         mul_le_mul_of_nonneg_right (le_trans (by linarith [hN.hundred_le_Q]) hQLePowFifteen) hμ
   have hPowMono := mul_le_mul_of_nonneg_right (hN.hundred_mul_pow_le_pow (show 15 < 60 by norm_num)) hμ
-  obtain ⟨P, hP, ⟨⟨hPs, hPSmall⟩, hPc⟩, hPRest⟩ := zero_add_shift_eq_mixed_add_zero.exists_of_lt_card projectiveStar (hN.lt_card_of_le (by nlinarith))
+  obtain ⟨P, hP, ⟨⟨hPs, hPSmall⟩, hPc⟩, hPRest⟩ := hAux72.exists_of_lt_card projectiveStar (hN.lt_card_of_le (by nlinarith))
   have hlq : Real.log (P.1 : ℕ) ≤ K.S.logP2 := (K.S.hP P hP).2
   have hLogPPos : 0 < Real.log (P.1 : ℕ) := Real.log_pos (by exact_mod_cast P.1.2.one_lt)
   have hStepAux := x_aux_add_margin_le_step hN
@@ -168,10 +168,10 @@ theorem uniform_integral_group_laws2 : primeExistenceReduction := by
     ⟨(hN.joinShiftedUnit P hP).2, hFloorPos, by linarith, hhi, fun β i hi => ?_,
       fun l hl => hPSmall l (Finset.mem_range.2 hl)⟩, hPRest,
     fun ω hω => hPc ω (List.mem_toFinset.2 hω)⟩
-  have hi1 : i < K.Q ^ 13 + 1 := Nat.lt_of_succ_le (hi.trans (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1)
+  have hi1 : i < K.Q ^ 13 + 1 := Nat.lt_of_succ_le (hi.trans (hChainLaws.tagBounds (G.SignedDigitExpansion.slot β)).2.1)
   have hBudgetStep : (⌊(K.L - K.hXAux) / Real.log (P.1 : ℕ)⌋₊ : ℝ) * Real.log (P.1 : ℕ) +
       budget K dep (chainIndex K dep β i) + K.hXAux ≤ budget K dep (chainIndex K dep β (i + 1)) := by
-    rw [progression2.budgetChainIndex β i hi1.le, progression2.budgetChainIndex β (i + 1) hi1]
+    rw [hChainLaws.hLevelStep3 β i hi1.le, hChainLaws.hLevelStep3 β (i + 1) hi1]
     push_cast
     linarith
   exact hPs ⟨β, ⟨i, hi1⟩⟩ (Finset.mem_univ _) hi _ hBudgetStep (by linarith)
@@ -324,11 +324,11 @@ theorem contraction_of_partialTransfer [Fintype ι] [DecidableEq ι] (hDecomp33 
     have hReducedSuccEq : c₀ β + 1 = c β := by simp [c₀]; omega
     have htop : c₀ β + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) := hReducedSuccEq ▸ hle β
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
-      have := (additionLawsExistIff.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+      have := (additionLawsExistIff.tagBounds (G.SignedDigitExpansion.slot β)).2.1
       omega
-    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hReducedLe hSumReduced) (hStepDistLe β (c₀ β) htop)
-    rw [← pointwise_lift_comp, ← partialShear_add_single2 u c₀ β hQ, ← hsplit] at hMapEq
-    convert hMapEq using 1 <;> push_cast <;> ring
+    have hComp38 := hcomp _ _ _ _ _ _ (ih c₀ hReducedLe hSumReduced) (hStepDistLe β (c₀ β) htop)
+    rw [← pointwise_lift_comp, ← partialShear_add_single2 u c₀ β hQ, ← hsplit] at hComp38
+    convert hComp38 using 1 <;> push_cast <;> ring
 
 end LayeredContractionConclusion
 
@@ -339,15 +339,15 @@ theorem layered_contraction_reduction : partialShearReduction := by
   obtain ⟨-, hmono, -, -⟩ := hDecomp33 Z pt hDataZ
   have hN : ∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
     calc ∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
-          Finset.sum_le_sum fun β _ => (additionLawsExistIff.mem_ker_of_span _).2.1
+          Finset.sum_le_sum fun β _ => (additionLawsExistIff.tagBounds _).2.1
       _ = Fintype.card (ChainLayerIndex K dep) := by simp [ChainLayerIndex, Fintype.card_prod]
       _ ≤ K.Q ^ 15 := additionLawsExistIff.card.2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hMapEq := contraction_of_partialTransfer hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
+  have hComp38 := contraction_of_partialTransfer hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
     (fun β => scaledCeiling K τ (G.SignedDigitExpansion.slot β)) (fun _ => le_rfl) rfl
-  rw [partialTransfer_full_eq_chainPowerSum] at hMapEq
-  exact hmono _ _ _ _ _ hMapEq (mul_le_mul_of_nonneg_right hN' hp)
+  rw [partialTransfer_full_eq_chainPowerSum] at hComp38
+  exact hmono _ _ _ _ _ hComp38 (mul_le_mul_of_nonneg_right hN' hp)
     (mul_le_mul_of_nonneg_right hN' hδ)
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
@@ -388,8 +388,8 @@ end ChainContractionConclusion
 
 open ChainContractionConclusion in
 theorem chain_contraction_conclusion : contractionConsequence := by
-  intro initialInput hInitialConsequence firstConsequence hStageReduction secondConsequence extraInput initialExtraConsequence A n ι _ _ K dep τ hK hS R q m hG
-  have initialData := initialInput K dep τ hK hS
+  intro hInitialBound8 hInitialConsequence firstConsequence hStageReduction secondConsequence extraInput initialExtraConsequence A n ι _ _ K dep τ hK hS R q m hG
+  have initialData := hInitialBound8 K dep τ hK hS
   have hInitialResult := hInitialConsequence K dep τ hK hS
   have hloc : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
   have hBudgetLower : ∀ α, K.hXAux ≤ budget K dep α := fun α => (initialData.size α).2
@@ -408,7 +408,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
     have hB := (extraInput R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
     have h5 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
-      100 100 1 1 hStageTenPi R.initial2 R.hYp.2 (by norm_num) (by norm_num) hc
+      100 100 1 1 hStageTenPi R.hBaseWitness R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
       linarith [(abs_le.1 h5.1).2, hInitialResult.top_and_neg_decomposition]
@@ -417,7 +417,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
       (dist_nu_nat_smul_le2 m R.yp R.y₀).trans (mul_le_mul_of_nonneg_left hdist hm)
     have e1 : (K.Q : ℝ) ^ 15 * (m * K.invLogPow 59) = m * K.invLogPow 44 := by
       rw [mul_left_comm, hK.Q_pow_mul_invLogPow (a := 15) (i := 44) (j := 59) (by norm_num)]
-    have hQBound : 100 ≤ (K.Q : ℝ) ^ 2 := by
+    have hQPowBound3 : 100 ≤ (K.Q : ℝ) ^ 2 := by
       have h := hK.hundred_mul_pow_le_pow (i := 0) (j := 2) (by norm_num)
       rwa [pow_zero, mul_one] at h
     have hunit : K.invLogPow 44 + 2 * (7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1)) ≤
@@ -426,7 +426,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
         (hK.errorBound_antitone (i := 0) (j := 44) (by norm_num)).trans_eq ValueContext.Admissible6.invLogPow_zero
       have hInvLogPowLeLam2 : K.invLogPow 60 ≤ K.lam :=
         (hK.errorBound_antitone (i := 0) (j := 60) (by norm_num)).trans_eq ValueContext.Admissible6.invLogPow_zero
-      have hQl : 100 * K.lam ≤ (K.Q : ℝ) ^ 2 * K.lam := mul_le_mul_of_nonneg_right hQBound hK.eventually_lam_pos.le
+      have hQl : 100 * K.lam ≤ (K.Q : ℝ) ^ 2 * K.lam := mul_le_mul_of_nonneg_right hQPowBound3 hK.eventually_lam_pos.le
       linarith [hK.eventually_one_le_lam]
     have hp : (K.Q : ℝ) ^ 15 * (K.π / (K.Q : ℝ) ^ 20) ≤ K.π / 4 := by
       rw [hK.Q_pow_mul_div_pow K.π (a := 15) (i := 5) (j := 20) (by norm_num)]
@@ -461,7 +461,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
     exact (dist_smul_nu_self_le g m R.y₀).trans (mul_le_mul_of_nonneg_left hy hm)
   ·
     have h4 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) (initialWeight2 K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
-      100 100 1 1 hStageTenPi R.initial2 R.initial2 (by norm_num) (by norm_num) hc
+      100 100 1 1 hStageTenPi R.hBaseWitness R.hBaseWitness (by norm_num) (by norm_num) hc
     have hN : 0 ≤ norm2 R.y₀.center2 := by
       have h := dist_nonneg (x := (A.bracket2 q).nu2 R.y₀) (y := ImportedChain.o)
       rwa [IndexSet.dist_center_origin] at h

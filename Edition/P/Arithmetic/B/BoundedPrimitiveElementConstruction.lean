@@ -11,7 +11,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 namespace ArithmeticCore.UniformSelection.PolyNorms
 open IntermediateField Polynomial Module
 
-section IsVanishingSet
+section AlgClosedRoots
 variable {F A : Type} [Field F] [Field A] [Algebra F A] [IsAlgClosed A] [CharZero F] [CharZero A]
 
 noncomputable def embeddingDifferencePoly {n : ℕ} (g : Fin n → A) (φ ψ : adjoin F (Set.range g) →ₐ[F] A) : A[X] :=
@@ -57,17 +57,17 @@ theorem exists_bounded_primitive_sum {n : ℕ} (g : Fin n → A) [FiniteDimensio
   set E := adjoin F (Set.range g) with hE
   haveI : Fintype (E →ₐ[F] A) := Fintype.ofFinite _
   set m := finrank F E
-  set input_bound_double_exp := (Finset.univ : Finset ((E →ₐ[F] A) × (E →ₐ[F] A))).filter fun p => p.1 ≠ p.2
-  set Q := ∏ p ∈ input_bound_double_exp, embeddingDifferencePoly g p.1 p.2
+  set offDiagPairs := (Finset.univ : Finset ((E →ₐ[F] A) × (E →ₐ[F] A))).filter fun p => p.1 ≠ p.2
+  set Q := ∏ p ∈ offDiagPairs, embeddingDifferencePoly g p.1 p.2
   have hQ : Q ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p hp => embedding_difference_poly_ne_zero g (Finset.mem_filter.mp hp).2
-  have hcard : input_bound_double_exp.card ≤ m ^ 2 := by
-    calc input_bound_double_exp.card ≤ (Finset.univ : Finset ((E →ₐ[F] A) × (E →ₐ[F] A))).card := Finset.card_filter_le _ _
+  have hcard : offDiagPairs.card ≤ m ^ 2 := by
+    calc offDiagPairs.card ≤ (Finset.univ : Finset ((E →ₐ[F] A) × (E →ₐ[F] A))).card := Finset.card_filter_le _ _
       _ = Nat.card (E →ₐ[F] A) ^ 2 := by rw [Finset.card_univ, Fintype.card_prod, Fintype.card_eq_nat_card, sq]
       _ ≤ m ^ 2 := Nat.pow_le_pow_left (card_algHom_le_finrank ..) 2
   have hIndexWeightEq : Q.natDegree ≤ m ^ 2 * n := by
-    calc Q.natDegree ≤ ∑ p ∈ input_bound_double_exp, (embeddingDifferencePoly g p.1 p.2).natDegree := natDegree_prod_le _ _
-      _ ≤ ∑ _p ∈ input_bound_double_exp, n := Finset.sum_le_sum fun p _ => embedding_difference_nat_degree_le g _ _
-      _ = input_bound_double_exp.card * n := by rw [Finset.sum_const, smul_eq_mul]
+    calc Q.natDegree ≤ ∑ p ∈ offDiagPairs, (embeddingDifferencePoly g p.1 p.2).natDegree := natDegree_prod_le _ _
+      _ ≤ ∑ _p ∈ offDiagPairs, n := Finset.sum_le_sum fun p _ => embedding_difference_nat_degree_le g _ _
+      _ = offDiagPairs.card * n := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ m ^ 2 * n := Nat.mul_le_mul_right _ hcard
   obtain ⟨j, hj⟩ : ∃ j : Fin (m ^ 2 * n + 1), Q.eval ((j : ℕ) : A) ≠ 0 := by
     by_contra! h
@@ -78,17 +78,17 @@ theorem exists_bounded_primitive_sum {n : ℕ} (g : Fin n → A) [FiniteDimensio
   have hinj : Function.Injective fun φ : E →ₐ[F] A => φ (weightedGeneratorSum2 g j) := by
     intro φ ψ h
     by_contra hNonzero
-    have hp : (φ, ψ) ∈ input_bound_double_exp := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hNonzero⟩
-    have hNeZero := Finset.prod_ne_zero_iff.mp (by rwa [eval_prod] at hj) (φ, ψ) hp
-    rw [eval_embedding_difference_poly] at hNeZero
-    exact hNeZero (sub_eq_zero.mpr h)
+    have hp : (φ, ψ) ∈ offDiagPairs := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hNonzero⟩
+    have hFactorNe := Finset.prod_ne_zero_iff.mp (by rwa [eval_prod] at hj) (φ, ψ) hp
+    rw [eval_embedding_difference_poly] at hFactorNe
+    exact hFactorNe (sub_eq_zero.mpr h)
   have htop := (Field.primitive_element_iff_algHom_eq_of_eval' F A (fun _ => IsAlgClosed.splits _)
     (weightedGeneratorSum2 g j)).mpr hinj
   have hl := congr_arg lift htop
   rw [lift_adjoin_simple, lift_top] at hl
   exact hl
 
-end IsVanishingSet
+end AlgClosedRoots
 
 def primitiveElementSizeBound (b : ℕ) : ℕ := 2 * b + (b ^ 3 + 1) * b
 
@@ -109,7 +109,7 @@ theorem integral_size_primitive_element_sum {X b s n j : ℕ} (g : Fin n → Int
   have hX' : (2 : ℝ) ≤ X := by exact_mod_cast hX
   have ht : (2 : ℝ) ≤ X * r := by nlinarith
   set t : ℝ := X * r
-  have hPointwise : ∀ k : Fin n, ‖χ ((j : IntegralFunctionRing s) ^ (k : ℕ) * g k)‖ ≤ ((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b := by
+  have hTermBound : ∀ k : Fin n, ‖χ ((j : IntegralFunctionRing s) ^ (k : ℕ) * g k)‖ ≤ ((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b := by
     intro k
     rw [map_mul, map_pow, map_natCast, norm_mul, norm_pow, Complex.norm_natCast]
     refine mul_le_mul ?_ (hg k χ r hr hχ) (norm_nonneg _) (by positivity)
@@ -121,7 +121,7 @@ theorem integral_size_primitive_element_sum {X b s n j : ℕ} (g : Fin n → Int
   calc ‖χ (∑ k : Fin n, (j : IntegralFunctionRing s) ^ (k : ℕ) * g k)‖
       = ‖∑ k : Fin n, χ ((j : IntegralFunctionRing s) ^ (k : ℕ) * g k)‖ := by rw [map_sum]
     _ ≤ ∑ k : Fin n, ‖χ ((j : IntegralFunctionRing s) ^ (k : ℕ) * g k)‖ := norm_sum_le _ _
-    _ ≤ ∑ _k : Fin n, ((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b := Finset.sum_le_sum fun k _ => hPointwise k
+    _ ≤ ∑ _k : Fin n, ((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b := Finset.sum_le_sum fun k _ => hTermBound k
     _ = n * (((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b) := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     _ ≤ b * (((b ^ 3 + 1 : ℕ) : ℝ) ^ b * t ^ b) :=
@@ -139,14 +139,14 @@ theorem bounded_primitive_element_of_bound (G : ℕ → ℕ) (hG : ∀ b, primit
   haveI : FiniteDimensional (RationalFunctionField4 s) (adjoin (RationalFunctionField4 s) (Set.range fun k => (g k : FunctionFieldAlgebraicClosure s))) :=
     finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   obtain ⟨j, hj, hadj⟩ := exists_bounded_primitive_sum (F := RationalFunctionField4 s) (fun k => (g k : FunctionFieldAlgebraicClosure s))
-  have hJ6 : j ≤ b ^ 3 := hj.trans (by
+  have hjLe : j ≤ b ^ 3 := hj.trans (by
     calc finrank (RationalFunctionField4 s) (adjoin (RationalFunctionField4 s) (Set.range fun k => (g k : FunctionFieldAlgebraicClosure s))) ^ 2 * n
         ≤ b ^ 2 * b := Nat.mul_le_mul (Nat.pow_le_pow_left hIndexWeightEq 2) hn
       _ = b ^ 3 := by ring)
   set Θ : IntegralFunctionRing s := ∑ k : Fin n, (j : IntegralFunctionRing s) ^ (k : ℕ) * g k with hThetaEq3
   have hΘ : (Θ : FunctionFieldAlgebraicClosure s) = ∑ k : Fin n, (j : FunctionFieldAlgebraicClosure s) ^ (k : ℕ) * (g k : FunctionFieldAlgebraicClosure s) := by
     simp [hThetaEq3]
-  refine ⟨Θ, integral_size_mono hX (hG b) (integral_size_primitive_element_sum g hX hn hJ6 hg), ?_, fun k => ?_⟩
+  refine ⟨Θ, integral_size_mono hX (hG b) (integral_size_primitive_element_sum g hX hn hjLe hg), ?_, fun k => ?_⟩
   · have hint : IsIntegral (IntegerPolynomialRing s) (Θ : FunctionFieldAlgebraicClosure s) := Θ.2
     have h1 : minpoly (IntegerPolynomialRing s) Θ = minpoly (IntegerPolynomialRing s) (Θ : FunctionFieldAlgebraicClosure s) :=
       (minpoly.algebraMap_eq Subtype.val_injective Θ).symm

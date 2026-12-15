@@ -17,7 +17,7 @@ namespace ArithmeticCore.E.Preliminaries
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
 open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
 
-namespace WeightedRelationEstimates
+namespace Model5
 
 theorem log_mul_mul_eq_sum_factorization2 (m : ℕ) (φ r : ℝ) :
     Real.log m * φ * r = ∑ ℓ ∈ supportFunction m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
@@ -35,9 +35,9 @@ theorem factor_log_sum_le {s : Finset Nat.Primes} {f f' : Nat.Primes → ℝ} (h
 theorem mul_factorization_nonneg {m : ℕ} {φ : ℝ} (hφ : 0 ≤ φ) (ℓ : Nat.Primes) : 0 ≤ φ * m.factorization ℓ :=
   mul_nonneg hφ (Nat.cast_nonneg _)
 
-end WeightedRelationEstimates
+end Model5
 
-open WeightedRelationEstimates in
+open Model5 in
 theorem weighted_shifted_relation_bounds2 : WeightedShiftedRelationBounds := by
   intro A m φ U U' hφ
   refine ⟨?_, ?_⟩
@@ -47,7 +47,7 @@ theorem weighted_shifted_relation_bounds2 : WeightedShiftedRelationBounds := by
     unfold weightedShiftedRelation
     exact factor_log_sum_le fun ℓ => LocalRelations.localShiftedRel_le_mul_rel ℓ (mul_factorization_nonneg hφ ℓ) U U'
 
-open WeightedRelationEstimates in
+open Model5 in
 theorem e2 : WeightedShiftedRelationTriangle := by
   intro A m φ U U' hUSpec hφ
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]

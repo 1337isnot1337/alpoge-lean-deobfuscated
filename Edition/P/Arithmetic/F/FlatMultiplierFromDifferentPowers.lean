@@ -14,7 +14,7 @@ open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields M
 open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (house_le_of_forall_place_le4 log_house_le_log_of_house_le)
 
 theorem flat_multiplier_reduction : FlatMultiplierReduction := by
-  intro hRefinement hBE F _ _ n hn
+  intro hConstants hBE F _ _ n hn
   obtain ⟨hL, hMuUpper, hLogThree, -, -⟩ := ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F
   unfold ArithmeticCore.NumberFields.CoordDual.Data2.logApproximationFactor ArithmeticCore.NumberFields.CoordDual.Data2.fieldComplexity at hLogThree
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -22,19 +22,19 @@ theorem flat_multiplier_reduction : FlatMultiplierReduction := by
   have hD0 : differentIdeal ℤ (𝓞 F) ≠ ⊥ := differentIdeal_ne_bot
   set I : FractionalIdeal (nonZeroDivisors (𝓞 F)) F := (differentIdeal ℤ (𝓞 F) : FractionalIdeal (nonZeroDivisors (𝓞 F)) F) with hI
   have hI0 : I ≠ 0 := by rw [hI, Ne, FractionalIdeal.coeIdeal_eq_zero]; exact hD0
-  have hDegreeBound : (finrank ℚ F : ℝ) * logRootDiscriminant F = Real.log |(discr F : ℝ)| := by
+  have hLogDiscr : (finrank ℚ F : ℝ) * logRootDiscriminant F = Real.log |(discr F : ℝ)| := by
     unfold logRootDiscriminant; field_simp
   have hnorm : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, Real.exp (logRootDiscriminant F) ^ w.mult := by
-    rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, ← Real.exp_nat_mul, hDegreeBound, Real.exp_log hdisc, hI,
+    rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, ← Real.exp_nat_mul, hLogDiscr, Real.exp_log hdisc, hI,
       FractionalIdeal.coeIdeal_absNorm, absNorm_differentIdeal F (𝓞 F)]
     simp [Nat.cast_natAbs]
-  obtain ⟨delta8, hIntegral12, hDeltaStep⟩ := hBE F I (fun _ => Real.exp (logRootDiscriminant F)) hI0 (fun _ => Real.exp_pos _) hnorm
-  obtain ⟨δ, hKey9, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hIntegral12
+  obtain ⟨hNonzero, hIntegral, hNormBound⟩ := hBE F I (fun _ => Real.exp (logRootDiscriminant F)) hI0 (fun _ => Real.exp_pos _) hnorm
+  obtain ⟨δ, hDeltaMem, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).mp hIntegral
   have hμ : 0 < idealApproximationConstant F := by linarith
-  have hDeltaNonneg : δ ≠ 0 := by
+  have hDeltaNeZero : δ ≠ 0 := by
     rintro rfl
     obtain ⟨σ⟩ : Nonempty (F →+* ℂ) := inferInstance
-    have h := (hDeltaStep (InfinitePlace.mk σ)).1
+    have h := (hNormBound (InfinitePlace.mk σ)).1
     rw [map_zero, map_zero] at h
     have : 0 < idealApproximationConstant F * Real.exp (logRootDiscriminant F) := mul_pos hμ (Real.exp_pos _)
     linarith
@@ -52,8 +52,8 @@ theorem flat_multiplier_reduction : FlatMultiplierReduction := by
     · change w (algebraMap (𝓞 F) F (δ ^ n ^ 3)) ≤ B ^ n ^ 3
       rw [map_pow]
       calc w (algebraMap (𝓞 F) F δ ^ n ^ 3) = w (algebraMap (𝓞 F) F δ) ^ n ^ 3 := w.1.map_pow _ _
-        _ ≤ B ^ n ^ 3 := pow_le_pow_left₀ (AbsoluteValue.nonneg _ _) (hDeltaStep w).2 _
-  refine ⟨δ ^ n ^ 3, pow_ne_zero _ hDeltaNonneg, fun x => hRefinement F n δ x hKey9, ?_, ?_⟩
+        _ ≤ B ^ n ^ 3 := pow_le_pow_left₀ (AbsoluteValue.nonneg _ _) (hNormBound w).2 _
+  refine ⟨δ ^ n ^ 3, pow_ne_zero _ hDeltaNeZero, fun x => hConstants F n δ x hDeltaMem, ?_, ?_⟩
   · unfold taylorJetHeightBound
     have hl : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg (by linarith [show (1 : ℝ) ≤ finrank ℚ F by exact_mod_cast Module.finrank_pos])
     set m : ℝ := (n : ℝ) ^ 3

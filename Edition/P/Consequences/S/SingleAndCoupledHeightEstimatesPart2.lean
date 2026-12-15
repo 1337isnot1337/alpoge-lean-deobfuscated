@@ -13,29 +13,29 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module
 
 private theorem single_height_bound_aux {κ c h L A l M : ℝ} (hκ₁ : 1 ≤ κ) (hκ : κ < 6 / 5) (hc : 0 ≤ c)
-    (hL : 1 ≤ L) (hM : 0 ≤ M) (hNonneg : 0 ≤ A) (hA : A < 8) (hLowerBound : 0 ≤ l) (hl : l ≤ A)
+    (hL : 1 ≤ L) (hM : 0 ≤ M) (hANonneg24 : 0 ≤ A) (hA : A < 8) (hlNonneg3 : 0 ≤ l) (hl : l ≤ A)
     (hm : κ * (5 / 6 + 2 / M + 2 * ((1 - 5 * κ / 6) / 10 ^ 4)) ≤ 1 - 3 * (1 - 5 * κ / 6) / 5)
     (hb : h ≤ (κ * (l + L + (1 - 5 * κ / 6) / 10 ^ 4 + 2 * A) + c + A) /
       (1 - κ * (5 / 6 + 1 / M + (1 - 5 * κ / 6) / 10 ^ 4))) :
     h + 1 ≤ 100 * (1 + c) * L / (1 - 5 * κ / 6) := by
   have hη : 0 < 1 - 5 * κ / 6 := by linarith
-  have hKappaPos : 0 ≤ κ := by linarith
+  have hKappaNonneg11 : 0 ≤ κ := by linarith
   have ht : 0 ≤ 1 / M := by positivity
   have hε : 0 ≤ (1 - 5 * κ / 6) / 10 ^ 4 := by positivity
   have h2 : (2 : ℝ) / M = 2 * (1 / M) := by ring
   rw [h2] at hm
   have hD : 3 * (1 - 5 * κ / 6) / 5 ≤ 1 - κ * (5 / 6 + 1 / M + (1 - 5 * κ / 6) / 10 ^ 4) := by
-    nlinarith [mul_nonneg hKappaPos ht, mul_nonneg hKappaPos hε]
-  have hDPos : 0 < 1 - κ * (5 / 6 + 1 / M + (1 - 5 * κ / 6) / 10 ^ 4) := by linarith
-  have hb' := (le_div_iff₀ hDPos).mp hb
+    nlinarith [mul_nonneg hKappaNonneg11 ht, mul_nonneg hKappaNonneg11 hε]
+  have hDenomPos : 0 < 1 - κ * (5 / 6 + 1 / M + (1 - 5 * κ / 6) / 10 ^ 4) := by linarith
+  have hb' := (le_div_iff₀ hDenomPos).mp hb
   have hX : 0 ≤ l + L + (1 - 5 * κ / 6) / 10 ^ 4 + 2 * A := by linarith
   have hN : κ * (l + L + (1 - 5 * κ / 6) / 10 ^ 4 + 2 * A) ≤
       6 / 5 * (l + L + (1 - 5 * κ / 6) / 10 ^ 4 + 2 * A) :=
     mul_le_mul_of_nonneg_right hκ.le hX
-  have hcLarge : c ≤ c * L := by nlinarith
+  have hcLeMul2 : c ≤ c * L := by nlinarith
   rw [le_div_iff₀ hη]
   rcases le_or_gt 0 h with hh | hh
-  · have hDeltaBound22 := mul_le_mul_of_nonneg_left hD hh
+  · have hScaledDLe := mul_le_mul_of_nonneg_left hD hh
     nlinarith
   · nlinarith
 
@@ -58,7 +58,7 @@ theorem single_height_log_bound {κ c h : ℝ} {p : ℕ} (hκ₁ : 1 ≤ κ) (h�
     (kappa_ceiling_contraction_bound hκ₁ hκ) hb
 
 private theorem coupled_height_bound_aux {κ c h₁ h₂ P Q₁ Q₂ L A l M : ℝ} (hκ₁ : 1 ≤ κ) (hκ : κ < 6 / 5)
-    (hc : 0 ≤ c) (hL : 1 ≤ L) (hNonneg : 0 ≤ A) (hA : A < 8) (hLowerBound : 0 ≤ l) (hl : l ≤ A)
+    (hc : 0 ≤ c) (hL : 1 ≤ L) (hANonneg24 : 0 ≤ A) (hA : A < 8) (hlNonneg3 : 0 ≤ l) (hl : l ≤ A)
     (hh₁ : 0 ≤ h₁) (hh₂ : 0 ≤ h₂)
     (hm : κ * (5 / 6 + 2 / M + 2 * ((1 - 5 * κ / 6) / 10 ^ 4)) ≤ 1 - 3 * (1 - 5 * κ / 6) / 5)
     (hP : P ≤ (1 - 5 * κ / 6) / 10 ^ 4 * (h₁ + h₂ + 1))
@@ -67,26 +67,26 @@ private theorem coupled_height_bound_aux {κ c h₁ h₂ P Q₁ Q₂ L A l M : �
     (hb₂ : h₂ ≤ κ * (l + L + (5 / 6 + 1 / M) * h₂ + P + Q₁ + 2 * A) + c + A) :
     h₁ + h₂ + 1 ≤ 200 * (1 + c) * L / (1 - 5 * κ / 6) := by
   have hη : 0 < 1 - 5 * κ / 6 := by linarith
-  have hKappaPos : 0 ≤ κ := by linarith
+  have hKappaNonneg11 : 0 ≤ κ := by linarith
   have hH : 0 ≤ h₁ + h₂ := by linarith
-  have e₁ := mul_le_mul_of_nonneg_left hQ₁ hKappaPos
-  have e₂ := mul_le_mul_of_nonneg_left hQ₂ hKappaPos
-  have e₃ := mul_le_mul_of_nonneg_left hP hKappaPos
+  have e₁ := mul_le_mul_of_nonneg_left hQ₁ hKappaNonneg11
+  have e₂ := mul_le_mul_of_nonneg_left hQ₂ hKappaNonneg11
+  have e₃ := mul_le_mul_of_nonneg_left hP hKappaNonneg11
   have e₄ := mul_le_mul_of_nonneg_left hm hH
   have hS : (h₁ + h₂) * (3 * (1 - 5 * κ / 6) / 5) ≤
       κ * (2 * l + 2 * L + 2 * ((1 - 5 * κ / 6) / 10 ^ 4) + 4 * A) + 2 * c + 2 * A := by
-    have hInvMLe : h₁ / M = h₁ * (1 / M) := by ring
-    have hTwoM2 : h₂ / M = h₂ * (1 / M) := by ring
-    have hPowTwentyTwo : (2 : ℝ) / M = 2 * (1 / M) := by ring
-    rw [hInvMLe] at e₁
-    rw [hTwoM2] at e₂
-    rw [hPowTwentyTwo] at e₄
+    have hDivFirst : h₁ / M = h₁ * (1 / M) := by ring
+    have hDivSecond : h₂ / M = h₂ * (1 / M) := by ring
+    have hDivTwo : (2 : ℝ) / M = 2 * (1 / M) := by ring
+    rw [hDivFirst] at e₁
+    rw [hDivSecond] at e₂
+    rw [hDivTwo] at e₄
     linarith
   have hX : 0 ≤ 2 * l + 2 * L + 2 * ((1 - 5 * κ / 6) / 10 ^ 4) + 4 * A := by
     have : 0 ≤ (1 - 5 * κ / 6) / 10 ^ 4 := by positivity
     linarith
   have hN := mul_le_mul_of_nonneg_right hκ.le hX
-  have hcLarge : c ≤ c * L := by nlinarith
+  have hcLeMul2 : c ≤ c * L := by nlinarith
   rw [le_div_iff₀ hη]
   nlinarith
 

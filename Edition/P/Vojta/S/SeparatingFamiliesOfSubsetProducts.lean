@@ -28,7 +28,7 @@ private theorem twice_divisible_subset_count_le {n l : ℕ} (u : Fin n → ℕ) 
     · right
       simp only [f, h, ↓reduceIte]
       exact sum_insert h
-  have hNotDvd2 : ¬ l ∣ u m := fun h => absurd (Nat.le_of_dvd hm h) (not_le.mpr hml)
+  have hNotDvd : ¬ l ∣ u m := fun h => absurd (Nat.le_of_dvd hm h) (not_le.mpr hml)
   have hinv : ∀ A, f (f A) = A := by
     intro A
     by_cases h : m ∈ A
@@ -40,9 +40,9 @@ private theorem twice_divisible_subset_count_le {n l : ℕ} (u : Fin n → ℕ) 
       intro hfA
       rcases hsum A with h | h
       · rw [h] at hA
-        exact hNotDvd2 ((Nat.dvd_add_left hfA).mp hA)
+        exact hNotDvd ((Nat.dvd_add_left hfA).mp hA)
       · rw [h] at hfA
-        exact hNotDvd2 ((Nat.dvd_add_left hA).mp hfA)
+        exact hNotDvd ((Nat.dvd_add_left hA).mp hfA)
     · rw [← hinv A, ← hinv B, h]
   have h1 := card_univ_sdiff H
   have h2 := card_le_univ H
@@ -74,7 +74,7 @@ private theorem half_le_separating_tuple_count {n c : ℕ} (hc : 2 * (n * n) ≤
     if ∃ m, 0 < (h p).2 m ∧ (h p).2 m < (h p).1 then
       univ.filter fun T : Fin c → Finset (Fin n) => ∀ j, (h p).1 ∣ ∑ i ∈ T j, (h p).2 i
     else ∅
-  have hBadCard : ∀ p, 2 ^ c * (badLocus p).card ≤ (2 ^ n) ^ c := by
+  have hBadLocusCard : ∀ p, 2 ^ c * (badLocus p).card ≤ (2 ^ n) ^ c := by
     intro p
     by_cases hWitness : ∃ m, 0 < (h p).2 m ∧ (h p).2 m < (h p).1
     · obtain ⟨m, hm, hml⟩ := hWitness
@@ -96,7 +96,7 @@ private theorem half_le_separating_tuple_count {n c : ℕ} (hc : 2 * (n * n) ≤
     calc 2 ^ c * (univ.biUnion badLocus).card ≤ 2 ^ c * ∑ p, (badLocus p).card :=
           Nat.mul_le_mul_left _ card_biUnion_le
       _ = ∑ p, 2 ^ c * (badLocus p).card := by rw [mul_sum]
-      _ ≤ ∑ _p : Fin n × Fin n, (2 ^ n) ^ c := sum_le_sum fun p _ => hBadCard p
+      _ ≤ ∑ _p : Fin n × Fin n, (2 ^ n) ^ c := sum_le_sum fun p _ => hBadLocusCard p
       _ = n * n * (2 ^ n) ^ c := by simp [card_univ, Fintype.card_prod, Fintype.card_fin]
   have hα : Fintype.card (Fin c → Finset (Fin n)) = (2 ^ n) ^ c := by
     simp [Fintype.card_finset]
@@ -104,7 +104,7 @@ private theorem half_le_separating_tuple_count {n c : ℕ} (hc : 2 * (n * n) ≤
       (separatingSubsetTuples n c h).card + (univ.biUnion badLocus).card := by
     rw [← card_univ]
     exact (card_le_card hcover).trans (card_union_le _ _)
-  have hHalf2 : 2 * (univ.biUnion badLocus).card ≤ (2 ^ n) ^ c := by
+  have hUnionCard : 2 * (univ.biUnion badLocus).card ≤ (2 ^ n) ^ c := by
     refine Nat.le_of_mul_le_mul_left ?_ (Nat.two_pow_pos c)
     calc 2 ^ c * (2 * (univ.biUnion badLocus).card) = 2 * (2 ^ c * (univ.biUnion badLocus).card) := by ring
       _ ≤ 2 * (n * n * (2 ^ n) ^ c) := Nat.mul_le_mul_left 2 hsum
@@ -157,16 +157,16 @@ private theorem exists_modulus_separating_products (hFactorization10 : SubsetPro
     by_cases h : m ∈ M
     · simp [h, hz m h]
     · simp [h]
-  have hNonzero : (fun m => if m ∈ M then y m else 1) ≠ fun m => if m ∈ M then z m else 1 := by
+  have hFunNe : (fun m => if m ∈ M then y m else 1) ≠ fun m => if m ∈ M then z m else 1 := by
     intro h
-    obtain ⟨m, hm, hValueNeZero4⟩ := hyz
-    exact hValueNeZero4 (by simpa [hm] using congrFun h m)
-  obtain ⟨l, u, hl, hu, hu0, hT⟩ := hFactorization10 R (Fin n) _ _ hy' hz' hNonzero
-  refine ⟨l, u, by simpa using hl, hu, ?_, fun T hTLower => hT T ?_⟩
+    obtain ⟨m, hm, hyzNe⟩ := hyz
+    exact hyzNe (by simpa [hm] using congrFun h m)
+  obtain ⟨l, u, hl, hu, hu0, hT⟩ := hFactorization10 R (Fin n) _ _ hy' hz' hFunNe
+  refine ⟨l, u, by simpa using hl, hu, ?_, fun T hTProp => hT T ?_⟩
   · by_contra h0
     exact hu0 (funext fun m => Nat.eq_zero_of_not_pos fun hm => h0 ⟨m, hm⟩)
   · rw [prod_ite_mem, prod_ite_mem]
-    exact hTLower
+    exact hTProp
 
 theorem subset_product_separation_of_cover : SubsetProductSeparationAssembly := by
   intro hFactorization10 exists_cover n M
@@ -193,11 +193,11 @@ theorem subset_product_separation_of_cover : SubsetProductSeparationAssembly := 
           fun _ => ⟨⟨m, hm, hu m⟩, hT⟩⟩
       · exact ⟨(⟨0, by omega⟩, fun _ => ⟨0, by omega⟩), fun h => absurd h hp⟩
     choose d hd using hrel
-    obtain ⟨T, hTMem5, hTSpec6⟩ := hcov d (mem_univ d)
-    refine ⟨fun j => T j ∩ M, mem_image_of_mem _ hTMem5, fun i hi k hk hProdBound m hm => ?_⟩
+    obtain ⟨T, hTMem5, hTCover⟩ := hcov d (mem_univ d)
+    refine ⟨fun j => T j ∩ M, mem_image_of_mem _ hTMem5, fun i hi k hk hikNe m hm => ?_⟩
     by_contra hContra8
     obtain ⟨hWitness, hdvd⟩ := hd (i, k) ⟨hi, hk, m, hm, hContra8⟩
-    obtain ⟨j, hj⟩ := (mem_filter.mp hTSpec6).2 (i, k) hWitness
-    exact hj (hdvd (T j) (hProdBound j))
+    obtain ⟨j, hj⟩ := (mem_filter.mp hTCover).2 (i, k) hWitness
+    exact hj (hdvd (T j) (hikNe j))
 
 end ArithmeticCore.V.AtlasAssembly

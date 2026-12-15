@@ -49,7 +49,7 @@ private theorem coeff_zero_aeval_of_aux_support {p : ℕ} [Fact p.Prime] {ι κ 
 
 theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
   intro hC _ ι κ _ _ c p _ S K _ _ x hx A
-  have hVal2 : ∀ (F : MvPolynomial ι ℤ) (j : ℕ), j < 2 →
+  have hSmallJ : ∀ (F : MvPolynomial ι ℤ) (j : ℕ), j < 2 →
       ev K _ x ((wittEvalPoly p K F).coeff j) = (aeval x F).coeff j :=
     fun F j hj => (hC p K ι F).2.2 K x j hj
   let χ : Polynomial (Polynomial (JetCoeffIndex K 2 ι)) →ₐ[K] Polynomial (Polynomial K) :=
@@ -61,7 +61,7 @@ theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
     dsimp only [Q, PolynomialShiftData.seriesSubstitution]
     rw [WittVector.map_teichmuller, WittVector.teichmuller_coeff_zero]
     have h0 : ev K _ x ((wittEvalPoly p K (S.ρ i)).coeff 0) = 0 := by
-      rw [hVal2 _ 0 (by norm_num), hx.1 _ ⟨i, rfl⟩]
+      rw [hSmallJ _ 0 (by norm_num), hx.1 _ ⟨i, rfl⟩]
       simp
     simp [χ, h0]
   have hη : ∀ l, ev K _ Q ((wittEvalPoly p K (S.η l)).coeff 0) = 0 := fun l => by
@@ -69,10 +69,10 @@ theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
     exact coeff_zero_aeval_of_aux_support Q hy _ fun m hm => (S.support l m hm).1
   have hF : χ (ev K _ (S.seriesSubstitution K) (S.shift K A)) =
       Polynomial.C (Polynomial.C (ev K _ x A)) := by
-    have hCTwoLe : Polynomial.C (Polynomial.C (ev K _ x A)) =
+    have hCCEq : Polynomial.C (Polynomial.C (ev K _ x A)) =
         Algebra.ofId K (Polynomial (Polynomial K)) (ev K _ x A) := by
       simp [Polynomial.algebraMap_apply]
-    rw [map_ev_eq_ev_witt_map χ, PolynomialShiftData.shift, map_ev_eq_ev_witt_map (ev K _ Q), hCTwoLe, map_ev_eq_ev_witt_map]
+    rw [map_ev_eq_ev_witt_map χ, PolynomialShiftData.shift, map_ev_eq_ev_witt_map (ev K _ Q), hCCEq, map_ev_eq_ev_witt_map]
     refine ev_congr_of_coeff_eq5 (fun l j hj => ?_) A
     rw [map_add, WittVector.map_teichmuller, RingHom.coe_coe, hη, WittVector.teichmuller_zero,
       add_zero]
@@ -85,8 +85,8 @@ theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
       RingHom.id_apply]
     exact congrArg (fun a => Polynomial.C (Polynomial.C a)) (ev_X (K := K) x _)
   have hdx : ev K _ x ((wittEvalPoly p K S.Δ).coeff 0) = (aeval x S.Δ).coeff 0 :=
-    hVal2 _ 0 (by norm_num)
-  have hPointwise : ∀ j, ev K _ x (Polynomial.eval ((wittEvalPoly p K S.Δ).coeff 0)
+    hSmallJ _ 0 (by norm_num)
+  have hEvalCoeff : ∀ j, ev K _ x (Polynomial.eval ((wittEvalPoly p K S.Δ).coeff 0)
       (Polynomial.reflect (2 * p) ((ev K _ (S.seriesSubstitution K) (S.shift K A)).coeff j))) =
       Polynomial.eval ((aeval x S.Δ).coeff 0) (Polynomial.reflect (2 * p)
         ((Polynomial.C (Polynomial.C (ev K _ x A))).coeff j)) := by
@@ -98,7 +98,7 @@ theorem reflection_evaluation_from_shift : ReflectionEvaluationFromShift := by
     rw [RingHom.coe_coe] at h
     rw [← h, ← Polynomial.eval_map, ← Polynomial.reflect_map]
     simp [χ, Polynomial.coeff_map]
-  rw [PolynomialShiftData.clearedShiftSum, map_sum, Finset.sum_congr rfl fun j _ => hPointwise j,
+  rw [PolynomialShiftData.clearedShiftSum, map_sum, Finset.sum_congr rfl fun j _ => hEvalCoeff j,
     Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 (Fact.out : p.Prime).pos)
       fun j _ hj => by simp [Polynomial.coeff_C, hj]]
   rw [Polynomial.coeff_C_zero, Polynomial.reflect_C, Polynomial.eval_mul, Polynomial.eval_C,

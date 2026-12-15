@@ -26,7 +26,7 @@ theorem one_le_pole_divisor_of_not_le_one {φ : F} {P : Place2 k F} (h : ¬ P.1 
 
 theorem eventually_mem_space_nsmul_pole_divisor {φ y : F} (h : ∀ P : Place2 k F, P.1 φ ≤ 1 → P.1 y ≤ 1) :
     ∀ᶠ n : ℤ in atTop, y ∈ combinedStageValue (n • (principalDivisorOfFunction k φ)⁻) := by
-  obtain ⟨E, hCastNonneg2, hE⟩ := exists_effective_divisor_mem (k := k) y
+  obtain ⟨E, hESupp, hE⟩ := exists_effective_divisor_mem (k := k) y
   have : ∀ᶠ n : ℤ in atTop, ∀ P ∈ E.support, E P ≤ n :=
     (eventually_all_finset _).2 fun P _ => eventually_ge_atTop _
   filter_upwards [this, eventually_ge_atTop 0] with n hn n0 P

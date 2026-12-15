@@ -87,18 +87,18 @@ theorem exists_retraction_of_algebraic_over_adjoin (hUniformizerDiv : AlgebraicL
   | insert t s ht ih =>
     intro T hT
     set F' := IntermediateField.adjoin k ((E : Set L) ∪ s)
-    let hKPow : IntermediateField k L := (algebraicClosure F' L).restrictScalars k
-    have : IsAlgClosed hKPow := (algebraicClosure.isAlgClosure (F := F') (E := L)).isAlgClosed
-    have hFInClosure : ∀ x ∈ F', x ∈ hKPow := fun x hx =>
+    let algClosure : IntermediateField k L := (algebraicClosure F' L).restrictScalars k
+    have : IsAlgClosed algClosure := (algebraicClosure.isAlgClosure (F := F') (E := L)).isAlgClosed
+    have hMemClosure : ∀ x ∈ F', x ∈ algClosure := fun x hx =>
       mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨x, hx⟩ : F'))
-    have hEInClosure : ∀ y ∈ E, y ∈ hKPow := fun y hy => hFInClosure y (IntermediateField.subset_adjoin k _ (Or.inl hy))
-    have hSInClosure : ∀ y ∈ s, y ∈ hKPow := fun y hy => hFInClosure y (IntermediateField.subset_adjoin k _ (Or.inr hy))
+    have hEInClosure : ∀ y ∈ E, y ∈ algClosure := fun y hy => hMemClosure y (IntermediateField.subset_adjoin k _ (Or.inl hy))
+    have hSInClosure : ∀ y ∈ s, y ∈ algClosure := fun y hy => hMemClosure y (IntermediateField.subset_adjoin k _ (Or.inr hy))
     obtain ⟨r1, hFirstRelation, hr1⟩ : ∃ r1 : (Ω[L⁄k] × L) →ₗ[L] Ω[L⁄k] × L,
-        (∀ y ∈ hKPow, ∀ c, r1 (KaehlerDifferential.D k L y, c) = (KaehlerDifferential.D k L y, c)) ∧
-          ∀ z ∈ T, z ≠ 0 → r1 (logDifferential2 k z, (l z : L)) ∈ augmentedLogLattice k O l hKPow := by
+        (∀ y ∈ algClosure, ∀ c, r1 (KaehlerDifferential.D k L y, c) = (KaehlerDifferential.D k L y, c)) ∧
+          ∀ z ∈ T, z ≠ 0 → r1 (logDifferential2 k z, (l z : L)) ∈ augmentedLogLattice k O l algClosure := by
       by_cases htF : IsAlgebraic F' t
-      · have hTInClosure : t ∈ hKPow := mem_algebraicClosure_iff.2 htF
-        have hle : IntermediateField.adjoin k ((E : Set L) ∪ ↑(insert t s)) ≤ hKPow := by
+      · have hTInClosure : t ∈ algClosure := mem_algebraicClosure_iff.2 htF
+        have hle : IntermediateField.adjoin k ((E : Set L) ∪ ↑(insert t s)) ≤ algClosure := by
           rw [IntermediateField.adjoin_le_iff]
           rintro x (hx | hx)
           · exact hEInClosure x hx
@@ -107,29 +107,29 @@ theorem exists_retraction_of_algebraic_over_adjoin (hUniformizerDiv : AlgebraicL
             · exact hTInClosure
             · exact hSInClosure x hx
         refine ⟨LinearMap.id, fun _ _ _ => rfl, fun z hz hZNonneg3 => ?_⟩
-        exact hUniformizerDiv k L O l hKPow z hk hl hZNonneg3
-          (IsAlgebraic.tower_top_of_subalgebra_le (R := k) (S := L) (B := hKPow.toSubalgebra) hle (hT z hz))
-      · have hStepError : Transcendental hKPow t := Transcendental.algebraicClosure htF
-        let G : IntermediateField k L := (IntermediateField.adjoin hKPow {t}).restrictScalars k
-        have hClosureInG : ∀ y ∈ hKPow, y ∈ G := fun y hy =>
-          IntermediateField.algebraMap_mem (IntermediateField.adjoin hKPow {t}) (⟨y, hy⟩ : hKPow)
+        exact hUniformizerDiv k L O l algClosure z hk hl hZNonneg3
+          (IsAlgebraic.tower_top_of_subalgebra_le (R := k) (S := L) (B := algClosure.toSubalgebra) hle (hT z hz))
+      · have hTranscendental : Transcendental algClosure t := Transcendental.algebraicClosure htF
+        let G : IntermediateField k L := (IntermediateField.adjoin algClosure {t}).restrictScalars k
+        have hClosureInG : ∀ y ∈ algClosure, y ∈ G := fun y hy =>
+          IntermediateField.algebraMap_mem (IntermediateField.adjoin algClosure {t}) (⟨y, hy⟩ : algClosure)
         have hle : IntermediateField.adjoin k ((E : Set L) ∪ ↑(insert t s)) ≤ G := by
           rw [IntermediateField.adjoin_le_iff]
           rintro x (hx | hx)
           · exact hClosureInG x (hEInClosure x hx)
           · rw [Finset.coe_insert] at hx
             rcases hx with rfl | hx
-            · exact IntermediateField.subset_adjoin hKPow {x} (Set.mem_singleton x)
+            · exact IntermediateField.subset_adjoin algClosure {x} (Set.mem_singleton x)
             · exact hClosureInG x (hSInClosure x hx)
         have hG : ∀ z ∈ T, z ≠ 0 → (logDifferential2 k z, (l z : L)) ∈ augmentedLogLattice k O l G := fun z hz hZNonneg3 =>
           hUniformizerDiv k L O l G z hk hl hZNonneg3
             (IsAlgebraic.tower_top_of_subalgebra_le (R := k) (S := L) (B := G.toSubalgebra) hle (hT z hz))
-        obtain ⟨S, hSLeG, hS⟩ := exists_common_finset_of_mem_lattice T (fun z => (logDifferential2 k z, (l z : L))) hG
-        obtain ⟨r1, hFirstRelation, hr1⟩ := hRetraction k L O l hKPow t S hk hl hStepError fun z hz => hSLeG hz
-        exact ⟨r1, hFirstRelation, fun z hz hZNonneg3 => retraction_mem_log_pair_span (zero_mem hKPow) ⟨hFirstRelation, hr1⟩ (hS z hz hZNonneg3)⟩
+        obtain ⟨S, hSSub, hS⟩ := exists_common_finset_of_mem_lattice T (fun z => (logDifferential2 k z, (l z : L))) hG
+        obtain ⟨r1, hFirstRelation, hr1⟩ := hRetraction k L O l algClosure t S hk hl hTranscendental fun z hz => hSSub hz
+        exact ⟨r1, hFirstRelation, fun z hz hZNonneg3 => retraction_mem_log_pair_span (zero_mem algClosure) ⟨hFirstRelation, hr1⟩ (hS z hz hZNonneg3)⟩
     obtain ⟨S, hSInAlgebraicClosure, hS⟩ := exists_common_finset_of_mem_lattice T (fun z => r1 (logDifferential2 k z, (l z : L))) hr1
-    obtain ⟨r2, hSecondRelation, hR5⟩ := ih S fun z hz => mem_algebraicClosure_iff.1 (hSInAlgebraicClosure hz)
-    refine ⟨r2 ∘ₗ r1, fun y hy c => ?_, fun z hz hZNonneg3 => retraction_mem_log_pair_span (zero_mem E) ⟨hSecondRelation, hR5⟩ (hS z hz hZNonneg3)⟩
+    obtain ⟨r2, hSecondRelation, hr2Spec⟩ := ih S fun z hz => mem_algebraicClosure_iff.1 (hSInAlgebraicClosure hz)
+    refine ⟨r2 ∘ₗ r1, fun y hy c => ?_, fun z hz hZNonneg3 => retraction_mem_log_pair_span (zero_mem E) ⟨hSecondRelation, hr2Spec⟩ (hS z hz hZNonneg3)⟩
     rw [LinearMap.comp_apply, hFirstRelation y (hEInClosure y hy), hSecondRelation y hy]
 
 end LogLatticeRetractions

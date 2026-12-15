@@ -33,8 +33,8 @@ def PDerivationFrameExists : Prop :=
 
 theorem infinitesimal_forms_of_germ_delta (h : GermDeltaExistence) (h' : WittRelationsFromDelta) : PDerivationFrameExists := by
   intro p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟 ε δ hδ
-  obtain ⟨δ', hDeltaPos⟩ := h p g n n' ι B S R K 𝒟 ε δ hδ
-  exact h' p g n n' ι B S R K 𝒟 ε δ δ' hDeltaPos
+  obtain ⟨δ', hDelta⟩ := h p g n n' ι B S R K 𝒟 ε δ hδ
+  exact h' p g n n' ι B S R K 𝒟 ε δ δ' hDelta
 
 def ModelPolynomialExistence : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p] (𝒮 : ProductCompatibility k) (R : Type)

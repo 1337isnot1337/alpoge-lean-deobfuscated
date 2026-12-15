@@ -22,27 +22,27 @@ def baseChangedValuationAlgebra (M : ImportedModel) (Γ : RelativeHeightBounds M
 
 theorem uniformizer_dvd_of_residue_zero (M : ImportedModel) (Γ : RelativeHeightBounds M)
     (hF : ∀ a : M.F, algebraMap M.F M.K a ∈ Γ.V ↔ a ∈ (algebraMap M.O M.F).range)
-    (hVal2 : ∀ f : M.K, ∃ a : M.F, Γ.V.valuation f = Γ.V.valuation (algebraMap M.F M.K a))
+    (hValSurj2 : ∀ f : M.K, ∃ a : M.F, Γ.V.valuation f = Γ.V.valuation (algebraMap M.F M.K a))
     (π : M.O) (hπ : Irreducible π) (f : M.K) (hf : f ∈ Γ.V) (h0 : Γ.ρ ⟨f, hf⟩ = 0) :
     ∃ g ∈ Γ.V, f = algebraMap M.O M.K π * g := by
   classical
   set v := Γ.V.valuation with hWitness
-  have hUnit : ¬ IsUnit (⟨f, hf⟩ : Γ.V) := fun hu => by
+  have hNotUnit : ¬ IsUnit (⟨f, hf⟩ : Γ.V) := fun hu => by
     have := hu.map Γ.ρ
     rw [h0] at this
     exact not_isUnit_zero this
   have hlt : v f < 1 := by
-    have := (Γ.V.valuation_lt_one_iff ⟨f, hf⟩).mp ((IsLocalRing.mem_maximalIdeal _).mpr hUnit)
+    have := (Γ.V.valuation_lt_one_iff ⟨f, hf⟩).mp ((IsLocalRing.mem_maximalIdeal _).mpr hNotUnit)
     simpa using this
-  obtain ⟨a, ha⟩ := hVal2 f
-  have haMemV : algebraMap M.F M.K a ∈ Γ.V :=
+  obtain ⟨a, ha⟩ := hValSurj2 f
+  have hAMem : algebraMap M.F M.K a ∈ Γ.V :=
     (Γ.V.valuation_le_one_iff _).mp (ha ▸ hlt.le)
-  obtain ⟨b, rfl⟩ := (hF a).mp haMemV
+  obtain ⟨b, rfl⟩ := (hF a).mp hAMem
   have hb : algebraMap M.F M.K (algebraMap M.O M.F b) = algebraMap M.O M.K b :=
     (IsScalarTower.algebraMap_apply M.O M.F M.K b).symm
   rw [hb] at ha
   let φ : M.O →+* Γ.V := (algebraMap M.O M.K).codRestrict Γ.V Γ.base
-  have hSizeEq2 : b ∈ maximalIdeal M.O := by
+  have hBMaximal : b ∈ maximalIdeal M.O := by
     rw [mem_maximalIdeal, mem_nonunits_iff]
     intro hu
     have h1 := (Γ.V.valuation_eq_one_iff (φ b)).mp (hu.map φ)
@@ -50,8 +50,8 @@ theorem uniformizer_dvd_of_residue_zero (M : ImportedModel) (Γ : RelativeHeight
     rw [h2, ← ha] at h1
     exact absurd h1 hlt.ne
   rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer π).mp hπ,
-    Ideal.mem_span_singleton'] at hSizeEq2
-  obtain ⟨c, rfl⟩ := hSizeEq2
+    Ideal.mem_span_singleton'] at hBMaximal
+  obtain ⟨c, rfl⟩ := hBMaximal
   have hle : v f ≤ v (algebraMap M.O M.K π) := by
     rw [ha, map_mul, map_mul]
     calc v (algebraMap M.O M.K c) * v (algebraMap M.O M.K π)
@@ -99,10 +99,10 @@ theorem pow_dvd_coeff_of_residue_independent (M : ImportedModel) (Γ : RelativeH
       obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hm
       exact ⟨a, by rw [← ha, mul_comm]⟩
     choose c' hc' using hmem
-    have hPiEq3 : algebraMap M.O M.K π ≠ 0 :=
+    have hPiNeZero : algebraMap M.O M.K π ≠ 0 :=
       (map_ne_zero_iff _ hinj).2 hπ.ne_zero
     have h' : ∑ i, algebraMap M.O M.K (c' i) * f i = algebraMap M.O M.K π ^ k * g := by
-      apply mul_left_cancel₀ hPiEq3
+      apply mul_left_cancel₀ hPiNeZero
       rw [Finset.mul_sum, ← mul_assoc, ← pow_succ', ← h]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hc' i, map_mul, mul_assoc]
@@ -157,7 +157,7 @@ theorem fraction_field_pushout_self (M : ImportedModel) : Algebra.IsPushout M.O 
     exact (map_ne_zero _).2 (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hs)
   exact (Algebra.isPushout_of_isLocalization (nonZeroDivisors M.O) M.F M.K M.K).symm
 
-theorem tensor_domain_of_faithfully_flat (M : ImportedModel) (hFirstCompanion : MainInputs) (O' : Type) [CommRing O'] [IsDomain O']
+theorem tensor_domain_of_faithfully_flat (M : ImportedModel) (hFiniteness6 : MainInputs) (O' : Type) [CommRing O'] [IsDomain O']
     [Algebra M.O O'] (hff : Module.FaithfullyFlat M.O O') : IsDomain (O' ⊗[M.O] M.K) := by
   classical
   have := hff
@@ -170,7 +170,7 @@ theorem tensor_domain_of_faithfully_flat (M : ImportedModel) (hFirstCompanion : 
   have : IsScalarTower M.O M.F (FractionRing O') :=
     IsScalarTower.of_algebraMap_eq fun x => (IsFractionRing.lift_algebraMap hinj x).symm
   have : IsDomain (FractionRing O' ⊗[M.F] M.K) :=
-    hFirstCompanion M.F M.K M.function.1 M.function (FractionRing O')
+    hFiniteness6 M.F M.K M.function.1 M.function (FractionRing O')
   have : Module.Flat M.O M.K := function_field_flat_over_base M
   have := fraction_field_pushout_self M
   let e1 : O' ⊗[M.O] M.K →ₐ[M.O] FractionRing O' ⊗[M.O] M.K :=
@@ -180,10 +180,10 @@ theorem tensor_domain_of_faithfully_flat (M : ImportedModel) (hFirstCompanion : 
       (IsScalarTower.toAlgHom M.O O' (FractionRing O')).toLinearMap
       (IsFractionRing.injective O' (FractionRing O'))
   let e2 := (Algebra.TensorProduct.cancelBaseChange M.O M.F M.F (FractionRing O') M.K).symm
-  let e3 : FractionRing O' ⊗[M.F] (M.F ⊗[M.O] M.K) ≃ₐ[M.F] FractionRing O' ⊗[M.F] M.K :=
+  let tensorEquiv : FractionRing O' ⊗[M.F] (M.F ⊗[M.O] M.K) ≃ₐ[M.F] FractionRing O' ⊗[M.F] M.K :=
     Algebra.TensorProduct.congr AlgEquiv.refl (Algebra.IsPushout.equiv M.O M.F M.K M.K)
-  exact Function.Injective.isDomain ((e3.toRingHom.comp e2.toRingHom).comp e1.toRingHom)
-    (e3.injective.comp (e2.injective.comp he1))
+  exact Function.Injective.isDomain ((tensorEquiv.toRingHom.comp e2.toRingHom).comp e1.toRingHom)
+    (tensorEquiv.injective.comp (e2.injective.comp he1))
 
 theorem noetherian_adjoin_tensor_image (O K O' : Type) [CommRing O] [CommRing K] [Algebra O K] [CommRing O']
     [Algebra O O'] [IsNoetherianRing O'] (B : Subalgebra O K) (hB : Algebra.FiniteType O B) :
@@ -227,7 +227,7 @@ theorem clear_base_changed_chart_denominator (M : ImportedModel) (Γ : RelativeH
   induction hx using Algebra.adjoin_induction with
   | mem x hx =>
     obtain ⟨f, hf, rfl⟩ := hx
-    obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := hloc f hf
+    obtain ⟨s, hs, hWitness, hFactor⟩ := hloc f hf
     have hs0 : s ≠ 0 := by
       rintro rfl
       simp at hWitness
@@ -237,76 +237,76 @@ theorem clear_base_changed_chart_denominator (M : ImportedModel) (Γ : RelativeH
       ⟨ι s⁻¹, Algebra.subset_adjoin ⟨s⁻¹, hinv, rfl⟩, ?_⟩, ?_⟩
     · rw [← map_mul, mul_inv_cancel₀ hs0, map_one]
     · rw [← map_mul]
-      exact Algebra.subset_adjoin ⟨_, hMulEvalBound, rfl⟩
+      exact Algebra.subset_adjoin ⟨_, hFactor, rfl⟩
   | algebraMap r =>
     exact ⟨1, one_mem _, ⟨1, one_mem _, one_mul 1⟩, by
       rw [one_mul]; exact Subalgebra.algebraMap_mem _ _⟩
   | add x y _ _ hx hy =>
-    obtain ⟨s, hs, ⟨u, hu, hsu⟩, hsx⟩ := hx
-    obtain ⟨t, ht, ⟨w, hw, hSlotAdd⟩, hScaledY⟩ := hy
+    obtain ⟨s, hs, ⟨u, hu, hInvS⟩, hsx⟩ := hx
+    obtain ⟨t, ht, ⟨w, hw, hInvT⟩, hTMem23⟩ := hy
     refine ⟨s * t, mul_mem hs ht, ⟨u * w, mul_mem hu hw, ?_⟩, ?_⟩
-    · rw [mul_mul_mul_comm, hsu, hSlotAdd, one_mul]
+    · rw [mul_mul_mul_comm, hInvS, hInvT, one_mul]
     · have : s * t * (x + y) = t * (s * x) + s * (t * y) := by ring
       rw [this]
-      exact add_mem (mul_mem ht hsx) (mul_mem hs hScaledY)
+      exact add_mem (mul_mem ht hsx) (mul_mem hs hTMem23)
   | mul x y _ _ hx hy =>
-    obtain ⟨s, hs, ⟨u, hu, hsu⟩, hsx⟩ := hx
-    obtain ⟨t, ht, ⟨w, hw, hSlotAdd⟩, hScaledY⟩ := hy
+    obtain ⟨s, hs, ⟨u, hu, hInvS⟩, hsx⟩ := hx
+    obtain ⟨t, ht, ⟨w, hw, hInvT⟩, hTMem23⟩ := hy
     refine ⟨s * t, mul_mem hs ht, ⟨u * w, mul_mem hu hw, ?_⟩, ?_⟩
-    · rw [mul_mul_mul_comm, hsu, hSlotAdd, one_mul]
+    · rw [mul_mul_mul_comm, hInvS, hInvT, one_mul]
     · rw [mul_mul_mul_comm]
-      exact mul_mem hsx hScaledY
+      exact mul_mem hsx hTMem23
 
-theorem noetherian_base_changed_valuation (M : ImportedModel) (Γ : RelativeHeightBounds M) (hScaled : ChartRingProperties)
+theorem noetherian_base_changed_valuation (M : ImportedModel) (Γ : RelativeHeightBounds M) (hChartRing : ChartRingProperties)
     (hloc : ∀ c ∈ M.toImportedCharts, (c.1 : Set M.K) ⊆ Γ.V →
       ∀ f ∈ Γ.V, ∃ s ∈ c.1, Γ.V.valuation s = 1 ∧ s * f ∈ c.1)
     (O' : Type) [CommRing O'] [IsNoetherianRing O'] [Algebra M.O O'] :
     IsNoetherianRing (baseChangedValuationAlgebra M Γ O') := by
   classical
-  obtain ⟨c, hc, hVAux4, -⟩ := Γ.generic2
-  obtain ⟨-, -, hft, -⟩ := hScaled M.O M.K c.1 c.2 (M.atlas.chart2 c hc)
-  have hNBound := noetherian_adjoin_tensor_image M.O M.K O' c.1 hft
-  set ten_pow_eight_le_T := Algebra.adjoin O'
+  obtain ⟨c, hc, hSubset69, -⟩ := Γ.generic2
+  obtain ⟨-, -, hft, -⟩ := hChartRing M.O M.K c.1 c.2 (M.atlas.chart2 c hc)
+  have hTensor := noetherian_adjoin_tensor_image M.O M.K O' c.1 hft
+  set adjoinAlg := Algebra.adjoin O'
     ((Algebra.TensorProduct.includeRight : M.K →ₐ[M.O] O' ⊗[M.O] M.K) '' (c.1 : Set M.K))
     with hT0
-  have hle : ten_pow_eight_le_T ≤ baseChangedValuationAlgebra M Γ O' := Algebra.adjoin_mono (Set.image_mono hVAux4)
-  let _ : Algebra ten_pow_eight_le_T (baseChangedValuationAlgebra M Γ O') := (Subalgebra.inclusion hle).toRingHom.toAlgebra
-  let S : Submonoid ten_pow_eight_le_T :=
-    (IsUnit.submonoid (baseChangedValuationAlgebra M Γ O')).comap (algebraMap ten_pow_eight_le_T (baseChangedValuationAlgebra M Γ O'))
+  have hle : adjoinAlg ≤ baseChangedValuationAlgebra M Γ O' := Algebra.adjoin_mono (Set.image_mono hSubset69)
+  let _ : Algebra adjoinAlg (baseChangedValuationAlgebra M Γ O') := (Subalgebra.inclusion hle).toRingHom.toAlgebra
+  let S : Submonoid adjoinAlg :=
+    (IsUnit.submonoid (baseChangedValuationAlgebra M Γ O')).comap (algebraMap adjoinAlg (baseChangedValuationAlgebra M Γ O'))
   have : IsLocalization S (baseChangedValuationAlgebra M Γ O') := by
     rw [isLocalization_iff]
     refine ⟨fun y => y.2, fun z => ?_, fun {x y} h => ⟨1, ?_⟩⟩
-    · obtain ⟨s, hs, ⟨u, hu, hsu⟩, hsx⟩ :=
-        clear_base_changed_chart_denominator M Γ O' c.1 (hloc c hc hVAux4) z.1 z.2
+    · obtain ⟨s, hs, ⟨u, hu, hInvS⟩, hsx⟩ :=
+        clear_base_changed_chart_denominator M Γ O' c.1 (hloc c hc hSubset69) z.1 z.2
       refine ⟨(⟨_, hsx⟩, ⟨⟨s, hs⟩, ?_⟩), ?_⟩
-      · show IsUnit (algebraMap ten_pow_eight_le_T (baseChangedValuationAlgebra M Γ O') ⟨s, hs⟩)
+      · show IsUnit (algebraMap adjoinAlg (baseChangedValuationAlgebra M Γ O') ⟨s, hs⟩)
         refine IsUnit.of_mul_eq_one ⟨u, hu⟩ (Subtype.ext ?_)
-        exact hsu
+        exact hInvS
       · apply Subtype.ext
         show z.1 * s = s * z.1
         exact mul_comm _ _
     · have := (Subalgebra.inclusion_injective hle) h
       rw [this]
-  exact IsLocalization.isNoetherianRing S _ hNBound
+  exact IsLocalization.isNoetherianRing S _ hTensor
 
 theorem local_hom_of_map_maximal_ideal (M : ImportedModel) (O' : Type) [CommRing O'] [IsLocalRing O'] [Algebra M.O O']
-    (hMapEq12 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O') :
+    (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O') :
     IsLocalHom (algebraMap M.O O') := by
   refine ⟨fun a ha => ?_⟩
   by_contra h
   have hm : algebraMap M.O O' a ∈ maximalIdeal O' :=
-    hMapEq12 ▸ Ideal.mem_map_of_mem _ ((mem_maximalIdeal a).2 h)
+    hMaxIdeal5 ▸ Ideal.mem_map_of_mem _ ((mem_maximalIdeal a).2 h)
   exact (mem_maximalIdeal _).1 hm ha
 
 theorem exists_residue_map_of_dense_image (M : ImportedModel) (O' : Type) [CommRing O'] [IsLocalRing O'] [Algebra M.O O']
-    (hMapEq12 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
-    (hDense2 : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') :
+    (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
+    (hResidueSurj : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') :
     ∃ f : O' →+* M.residueField4, ∀ a, f (algebraMap M.O O' a) = residue M.O a := by
-  have := local_hom_of_map_maximal_ideal M O' hMapEq12
+  have := local_hom_of_map_maximal_ideal M O' hMaxIdeal5
   have hb : Function.Bijective (ResidueField.map (algebraMap M.O O')) := by
     refine ⟨(ResidueField.map _).injective, fun z => ?_⟩
     obtain ⟨y, rfl⟩ := residue_surjective z
-    obtain ⟨x, hx⟩ := hDense2 y
+    obtain ⟨x, hx⟩ := hResidueSurj y
     refine ⟨residue M.O x, ?_⟩
     rw [ResidueField.map_residue]
     refine Ideal.Quotient.eq.2 ?_
@@ -318,11 +318,11 @@ theorem exists_residue_map_of_dense_image (M : ImportedModel) (O' : Type) [CommR
   exact e.symm_apply_eq.2 (ResidueField.map_residue _ a).symm
 
 theorem exists_tensor_map_killing_uniformizer (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [IsLocalRing O']
-    [Algebra M.O O'] (hMapEq12 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
-    (hDense2 : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
+    [Algebra M.O O'] (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
+    (hResidueSurj : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
     (hπ : Irreducible π) (S : Subalgebra M.O M.K) (hS : ∀ x ∈ S, x ∈ Γ.V) :
     ∃ ψ : O' ⊗[M.O] S →+* Γ.L, ψ (algebraMap O' (O' ⊗[M.O] S) (algebraMap M.O O' π)) = 0 := by
-  obtain ⟨f, hf⟩ := exists_residue_map_of_dense_image M O' hMapEq12 hDense2
+  obtain ⟨f, hf⟩ := exists_residue_map_of_dense_image M O' hMaxIdeal5 hResidueSurj
   let _ : Algebra M.O Γ.L := ((algebraMap M.residueField4 Γ.L).comp (residue M.O)).toAlgebra
   let F : O' →ₐ[M.O] Γ.L :=
     { (algebraMap M.residueField4 Γ.L).comp f with
@@ -345,13 +345,13 @@ theorem exists_tensor_map_killing_uniformizer (M : ImportedModel) (Γ : Relative
 
 theorem base_changed_uniformizer_not_unit (M : ImportedModel) (Γ : RelativeHeightBounds M) (O' : Type) [CommRing O'] [IsDomain O']
     [IsDiscreteValuationRing O'] [Algebra M.O O'] (hff : Module.FaithfullyFlat M.O O')
-    (hMapEq12 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
-    (hDense2 : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
+    (hMaxIdeal5 : (maximalIdeal M.O).map (algebraMap M.O O') = maximalIdeal O')
+    (hResidueSurj : ∀ y : O', ∃ x, y - algebraMap M.O O' x ∈ maximalIdeal O') (π : M.O)
     (hπ : Irreducible π) :
     ¬ IsUnit (algebraMap O' (baseChangedValuationAlgebra M Γ O') (algebraMap M.O O' π)) := by
   obtain ⟨S, hS⟩ : ∃ S : Subalgebra M.O M.K, (S : Set M.K) = Γ.V :=
     ⟨{ Γ.V.toSubring with algebraMap_mem' := Γ.base }, rfl⟩
-  obtain ⟨ψ, hψ⟩ := exists_tensor_map_killing_uniformizer M Γ O' hMapEq12 hDense2 π hπ S fun x hx => (Set.ext_iff.1 hS x).1 hx
+  obtain ⟨ψ, hψ⟩ := exists_tensor_map_killing_uniformizer M Γ O' hMaxIdeal5 hResidueSurj π hπ S fun x hx => (Set.ext_iff.1 hS x).1 hx
   have := hff.toFlat
   let j : O' ⊗[M.O] S →ₐ[O'] O' ⊗[M.O] M.K := Algebra.TensorProduct.map (AlgHom.id O' O') S.val
   have hjl : (j : O' ⊗[M.O] S → O' ⊗[M.O] M.K) = S.val.toLinearMap.lTensor O' := by
@@ -425,58 +425,58 @@ theorem mem_span_of_adic_approximations (M : ImportedModel) (Γ : RelativeHeight
   exact h1
 
 theorem lift_residue_span_mod_uniformizer (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O)
-    (hKer : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
+    (hDivisible10 : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
       ∃ g ∈ Γ.V, f = algebraMap M.O M.K π * g)
     (hπ : π ≠ 0) (E : Submodule M.F M.K) {d : ℕ} (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
     (hfE : ∀ i, f i ∈ E)
     (hSpan : ∀ (g : M.K) (hg : g ∈ Γ.V), g ∈ E →
       Γ.ρ ⟨g, hg⟩ ∈ Submodule.span M.residueField4 (Set.range fun i => Γ.ρ ⟨f i, hf i⟩))
-    (g : M.K) (hgV : g ∈ Γ.V) (hg4 : g ∈ E) :
+    (g : M.K) (hgV : g ∈ Γ.V) (hgMem19 : g ∈ E) :
     ∃ (b : Fin d → M.O) (g' : M.K), g' ∈ Γ.V ∧ g' ∈ E ∧
       g - ∑ i, algebraMap M.O M.K (b i) * f i = algebraMap M.O M.K π * g' := by
-  obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun M.residueField4).1 (hSpan g hgV hg4)
+  obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun M.residueField4).1 (hSpan g hgV hgMem19)
   choose b hb using fun i => IsLocalRing.residue_surjective (l i)
-  have hSumAux13 : ∑ i, algebraMap M.O M.K (b i) * f i ∈ Γ.V :=
+  have hSumMem : ∑ i, algebraMap M.O M.K (b i) * f i ∈ Γ.V :=
     Γ.V.toSubring.sum_mem fun i _ => Γ.V.mul_mem _ _ (Γ.base (b i)) (hf i)
-  have hRegularH : g - ∑ i, algebraMap M.O M.K (b i) * f i ∈ Γ.V := Γ.V.sub_mem hgV hSumAux13
-  have hρ : Γ.ρ ⟨_, hRegularH⟩ = 0 := by
-    have e : (⟨_, hRegularH⟩ : Γ.V) =
+  have hDiffMem : g - ∑ i, algebraMap M.O M.K (b i) * f i ∈ Γ.V := Γ.V.sub_mem hgV hSumMem
+  have hρ : Γ.ρ ⟨_, hDiffMem⟩ = 0 := by
+    have e : (⟨_, hDiffMem⟩ : Γ.V) =
         ⟨g, hgV⟩ - ∑ i, (⟨_, Γ.base (b i)⟩ : Γ.V) * ⟨f i, hf i⟩ := by
       ext
       simp
     rw [e, map_sub, map_sum, ← hl, sub_eq_zero]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, Γ.const, hb, Algebra.smul_def]
-  obtain ⟨g', hgPrimeAux, hg'⟩ := hKer _ hRegularH hρ
+  obtain ⟨g', hgPrimeAux, hg'⟩ := hDivisible10 _ hDiffMem hρ
   refine ⟨b, g', hgPrimeAux, ?_, hg'⟩
-  have hOff2 : ∀ (a : M.O) (x : M.K), algebraMap M.O M.K a * x = algebraMap M.O M.F a • x := by
+  have hSmulEq : ∀ (a : M.O) (x : M.K), algebraMap M.O M.K a * x = algebraMap M.O M.F a • x := by
     intro a x
     rw [Algebra.smul_def, ← IsScalarTower.algebraMap_apply]
-  have hStepEq2 : g - ∑ i, algebraMap M.O M.K (b i) * f i ∈ E :=
-    E.sub_mem hg4 (E.sum_mem fun i _ => by rw [hOff2]; exact E.smul_mem _ (hfE i))
-  have hPiF : algebraMap M.O M.F π ≠ 0 :=
+  have hDiffMemE : g - ∑ i, algebraMap M.O M.K (b i) * f i ∈ E :=
+    E.sub_mem hgMem19 (E.sum_mem fun i _ => by rw [hSmulEq]; exact E.smul_mem _ (hfE i))
+  have hPiNeZeroF : algebraMap M.O M.F π ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective M.O M.F)).2 hπ
   have e : g' = (algebraMap M.O M.F π)⁻¹ • (algebraMap M.O M.F π • g') := by
-    rw [smul_smul, inv_mul_cancel₀ hPiF, one_smul]
-  rw [e, ← hOff2, ← hg']
-  exact E.smul_mem _ hStepEq2
+    rw [smul_smul, inv_mul_cancel₀ hPiNeZeroF, one_smul]
+  rw [e, ← hSmulEq, ← hg']
+  exact E.smul_mem _ hDiffMemE
 
 theorem exists_compatible_span_approximations (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O)
-    (hKer : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
+    (hDivisible10 : ∀ (f : M.K) (hf : f ∈ Γ.V), Γ.ρ ⟨f, hf⟩ = 0 →
       ∃ g ∈ Γ.V, f = algebraMap M.O M.K π * g)
     (hπ : π ≠ 0) (E : Submodule M.F M.K) {d : ℕ} (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
     (hfE : ∀ i, f i ∈ E)
     (hSpan : ∀ (g : M.K) (hg : g ∈ Γ.V), g ∈ E →
       Γ.ρ ⟨g, hg⟩ ∈ Submodule.span M.residueField4 (Set.range fun i => Γ.ρ ⟨f i, hf i⟩))
-    (w : M.K) (hwV : w ∈ Γ.V) (hValE2 : w ∈ E) :
+    (w : M.K) (hwV : w ∈ Γ.V) (hwMem17 : w ∈ E) :
     ∃ c : ℕ → Fin d → M.O, (∀ k i, π ^ k ∣ c (k + 1) i - c k i) ∧
       ∀ k : ℕ, ∃ g ∈ Γ.V,
         w - ∑ i, algebraMap M.O M.K (c k i) * f i = algebraMap M.O M.K π ^ k * g := by
-  choose! B G hMapMem2 hGE hG using lift_residue_span_mod_uniformizer M Γ π hKer hπ E f hf hfE hSpan
+  choose! B G hMapMem2 hGE hG using lift_residue_span_mod_uniformizer M Γ π hDivisible10 hπ E f hf hfE hSpan
   have hseq : ∀ k : ℕ, G^[k] w ∈ Γ.V ∧ G^[k] w ∈ E := by
     intro k
     induction k with
-    | zero => exact ⟨hwV, hValE2⟩
+    | zero => exact ⟨hwV, hwMem17⟩
     | succ k ih =>
       rw [Function.iterate_succ_apply']
       exact ⟨hMapMem2 _ ih.1 ih.2, hGE _ ih.1 ih.2⟩
@@ -515,7 +515,7 @@ theorem linear_independent_of_residues (M : ImportedModel) (Γ : RelativeHeightB
           exact Finset.sum_congr rfl fun j _ => smul_assoc _ _ _
       _ = 0 := by rw [ha, smul_zero]
   let e := Fintype.equivFin ι
-  have hDivEq2 : ∀ k : ℕ, ∀ j, π ^ k ∣ c j := by
+  have hPowDvd : ∀ k : ℕ, ∀ j, π ^ k ∣ c j := by
     intro k j
     have h := pow_dvd_coeff_of_residue_independent M Γ π hπ (fun m => f (e.symm m)) (fun m => hf _)
       (hind.comp _ e.symm.injective) k (fun m => c (e.symm m)) 0 (zero_mem _) (by
@@ -528,7 +528,7 @@ theorem linear_independent_of_residues (M : ImportedModel) (Γ : RelativeHeightB
     have hm : c i ∈ ⨅ k : ℕ, Ideal.span {π} ^ k := by
       refine Ideal.mem_iInf.2 fun k => ?_
       rw [Ideal.span_singleton_pow]
-      exact Ideal.mem_span_singleton.2 (hDivEq2 k i)
+      exact Ideal.mem_span_singleton.2 (hPowDvd k i)
     rwa [h1, Ideal.mem_bot] at hm
   have h0 : (b : M.O) • a i = 0 := by rw [← hc i, hc0, map_zero]
   rw [Algebra.smul_def] at h0
@@ -543,10 +543,10 @@ theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : RelativeHeightBound
         Γ.ρ ⟨g, hg⟩ ∈ Submodule.span M.residueField4 (Set.range fun i => Γ.ρ ⟨f i, hf i⟩) := by
   classical
   have := hE
-  obtain ⟨t, htSpec, hSpan, hli⟩ := exists_linearIndependent M.residueField4
+  obtain ⟨t, hTSubset, hSpan, hli⟩ := exists_linearIndependent M.residueField4
     {x : Γ.L | ∃ g, ∃ hg : g ∈ Γ.V, g ∈ E ∧ Γ.ρ ⟨g, hg⟩ = x}
-  choose ℓ hValuationCondition2 hEll2 hEquivEq using fun x : t => htSpec x.2
-  have hLinearIndep2 : LinearIndependent M.F ℓ := by
+  choose ℓ hValuationCondition2 hMemE5 hEquivEq using fun x : t => hTSubset x.2
+  have hIndepL : LinearIndependent M.F ℓ := by
     rw [linearIndependent_iff_finset_linearIndependent]
     intro s
     refine linear_independent_of_residues M Γ π hπ (fun i : s => ℓ i.1) (fun i => hValuationCondition2 _) ?_
@@ -554,17 +554,17 @@ theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : RelativeHeightBound
     convert h using 1
     funext i
     exact hEquivEq i.1
-  have hMappedIndep : LinearIndependent M.F (fun x : t => (⟨ℓ x, hEll2 x⟩ : E)) :=
-    LinearIndependent.of_comp E.subtype hLinearIndep2
-  have : Finite t := hMappedIndep.finite
+  have hIndepE : LinearIndependent M.F (fun x : t => (⟨ℓ x, hMemE5 x⟩ : E)) :=
+    LinearIndependent.of_comp E.subtype hIndepL
+  have : Finite t := hIndepE.finite
   have := Fintype.ofFinite t
   let e := Fintype.equivFin t
-  refine ⟨Fintype.card t, fun i => ℓ (e.symm i), fun i => hValuationCondition2 _, fun i => hEll2 _, ?_, ?_⟩
+  refine ⟨Fintype.card t, fun i => ℓ (e.symm i), fun i => hValuationCondition2 _, fun i => hMemE5 _, ?_, ?_⟩
   · have h := hli.comp e.symm e.symm.injective
     convert h using 1
     funext i
     exact hEquivEq _
-  · intro g hg hg4
+  · intro g hg hgMem19
     have hr : Set.range (fun i => Γ.ρ ⟨ℓ (e.symm i), hValuationCondition2 _⟩) = t := by
       ext x
       constructor
@@ -575,7 +575,7 @@ theorem exists_residue_basis_lifts (M : ImportedModel) (Γ : RelativeHeightBound
       · intro hx
         exact ⟨e ⟨x, hx⟩, by simp [hEquivEq]⟩
     rw [hr, hSpan]
-    exact Submodule.subset_span ⟨g, hg, hg4, rfl⟩
+    exact Submodule.subset_span ⟨g, hg, hgMem19, rfl⟩
 
 theorem mem_integral_span_of_residue_indep (M : ImportedModel) (Γ : RelativeHeightBounds M) (π : M.O) (hπ : Irreducible π) {d : ℕ}
     (f : Fin d → M.K) (hf : ∀ i, f i ∈ Γ.V)
@@ -585,8 +585,8 @@ theorem mem_integral_span_of_residue_indep (M : ImportedModel) (Γ : RelativeHei
   obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun M.F).1 hSpan
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples (nonZeroDivisors M.O) Finset.univ a
   choose c hc using fun i => hb i (Finset.mem_univ i)
-  have hNonneg6 : (b : M.O) ≠ 0 := nonZeroDivisors.coe_ne_zero b
-  obtain ⟨m, u, hbu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hNonneg6 hπ
+  have hBNeZero : (b : M.O) ≠ 0 := nonZeroDivisors.coe_ne_zero b
+  obtain ⟨m, u, hbu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hBNeZero hπ
   have hsum : ∑ i, algebraMap M.O M.K (c i) * f i =
       algebraMap M.O M.K π ^ m * (algebraMap M.O M.K (u : M.O) * ∑ i, a i • f i) := by
     rw [← map_pow, ← mul_assoc, ← map_mul, mul_comm _ (u : M.O), ← hbu, Finset.mul_sum]
@@ -618,40 +618,40 @@ theorem eq_zero_of_nonunit_pow_dvd (T : Type) [CommRing T] [IsDomain T] [IsNoeth
     exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
   rwa [h1, Ideal.mem_bot] at hm
 
-theorem scaled_periods_of_adic_descent (hFirstCompanion : MainInputs) (hScaled : ChartRingProperties) (hC : DvrCompletionExists)
-    (hRepr2 : ModelValuationProperties) : SectionLatticeExistence := by
+theorem scaled_periods_of_adic_descent (hFiniteness6 : MainInputs) (hChartRing : ChartRingProperties) (hC : DvrCompletionExists)
+    (hGeneric15 : ModelValuationProperties) : SectionLatticeExistence := by
   intro M Γ E N hE hN
-  obtain ⟨-, -, hVal2, hF, hNonzero17⟩ := hRepr2 M Γ
+  obtain ⟨-, -, hValSurj2, hF, hLast⟩ := hGeneric15 M Γ
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible M.O
-  obtain ⟨O', _, _, _, _, hcomp, hMapEq12, hff, hDense2⟩ := hC M.O
+  obtain ⟨O', _, _, _, _, hcomp, hMaxIdeal5, hff, hResidueSurj⟩ := hC M.O
   obtain ⟨d, f, hf, hfE, hind, hSpan⟩ := exists_residue_basis_lifts M Γ π hπ E hE
-  have hKer := uniformizer_dvd_of_residue_zero M Γ hF hVal2 π hπ
+  have hDivisible10 := uniformizer_dvd_of_residue_zero M Γ hF hValSurj2 π hπ
   have hπ' : maximalIdeal O' = Ideal.span {algebraMap M.O O' π} := by
-    rw [← hMapEq12, (IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ, Ideal.map_span,
+    rw [← hMaxIdeal5, (IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ, Ideal.map_span,
       Set.image_singleton]
   have : IsAdicComplete (Ideal.span {algebraMap M.O O' π}) O' := hπ' ▸ hcomp
-  have := tensor_domain_of_faithfully_flat M hFirstCompanion O' hff
-  have := noetherian_base_changed_valuation M Γ hScaled (fun c hc hVAux4 => (hNonzero17 c hc hVAux4).1) O'
-  have hx := base_changed_uniformizer_not_unit M Γ O' hff hMapEq12 (fun y => by simpa using hDense2 1 y) π hπ
+  have := tensor_domain_of_faithfully_flat M hFiniteness6 O' hff
+  have := noetherian_base_changed_valuation M Γ hChartRing (fun c hc hSubset69 => (hLast c hc hSubset69).1) O'
+  have hx := base_changed_uniformizer_not_unit M Γ O' hff hMaxIdeal5 (fun y => by simpa using hResidueSurj 1 y) π hπ
   have hK : ∀ ξ : O' ⊗[M.O] M.K, (∀ k : ℕ, ∃ η ∈ baseChangedValuationAlgebra M Γ O',
       ξ = algebraMap M.O (O' ⊗[M.O] M.K) π ^ k * η) → ξ = 0 := by
     intro ξ hξ
-    have hMapEq46 : ((algebraMap O' (baseChangedValuationAlgebra M Γ O') (algebraMap M.O O' π) : baseChangedValuationAlgebra M Γ O') :
+    have hImageEq : ((algebraMap O' (baseChangedValuationAlgebra M Γ O') (algebraMap M.O O' π) : baseChangedValuationAlgebra M Γ O') :
         O' ⊗[M.O] M.K) = algebraMap M.O (O' ⊗[M.O] M.K) π :=
       (IsScalarTower.algebraMap_apply M.O O' (O' ⊗[M.O] M.K) π).symm
-    have hXiAux9 : ξ ∈ baseChangedValuationAlgebra M Γ O' := by
+    have hXiMem : ξ ∈ baseChangedValuationAlgebra M Γ O' := by
       obtain ⟨η, hη, e⟩ := hξ 0
       rw [e, pow_zero, one_mul]
       exact hη
-    have := eq_zero_of_nonunit_pow_dvd (baseChangedValuationAlgebra M Γ O') _ hx ⟨ξ, hXiAux9⟩ fun k => by
+    have := eq_zero_of_nonunit_pow_dvd (baseChangedValuationAlgebra M Γ O') _ hx ⟨ξ, hXiMem⟩ fun k => by
       obtain ⟨η, hη, e⟩ := hξ k
       refine ⟨⟨η, hη⟩, Subtype.ext ?_⟩
-      simp only [Subalgebra.coe_mul, Subalgebra.coe_pow, hMapEq46]
+      simp only [Subalgebra.coe_mul, Subalgebra.coe_pow, hImageEq]
       exact e
     exact congrArg Subtype.val this
   have hsub : ∀ w ∈ E, w ∈ Γ.V → w ∈ Submodule.span M.O (Set.range f) := by
-    intro w hValE2 hwV
-    obtain ⟨c, hc, happ⟩ := exists_compatible_span_approximations M Γ π hKer hπ.ne_zero E f hf hfE hSpan w hwV hValE2
+    intro w hwMem17 hwV
+    obtain ⟨c, hc, happ⟩ := exists_compatible_span_approximations M Γ π hDivisible10 hπ.ne_zero E f hf hfE hSpan w hwV hwMem17
     choose α hα using fun i => exists_adic_limit_of_coefficients M.O O' π (fun k => c k i) (fun k => hc k i)
     exact mem_integral_span_of_residue_indep M Γ π hπ f hf hind w hwV
       (mem_span_of_adic_approximations M Γ O' hff π hK f hf w α fun k => ⟨c k, fun i => hα i k, happ k⟩)
@@ -660,7 +660,7 @@ theorem scaled_periods_of_adic_descent (hFirstCompanion : MainInputs) (hScaled :
 end scaled_periods_from_chart_inputs
 
 theorem scaled_periods_from_chart_inputs : ScaledPeriodsOfCompletionBounds := by
-  intro hFirstCompanion hScaled hC _ hRepr2
-  exact scaled_periods_from_chart_inputs.scaled_periods_of_adic_descent hFirstCompanion hScaled hC hRepr2
+  intro hFiniteness6 hChartRing hC _ hGeneric15
+  exact scaled_periods_from_chart_inputs.scaled_periods_of_adic_descent hFiniteness6 hChartRing hC hGeneric15
 
 end ArithmeticCore.SmoothCurveData

@@ -30,24 +30,24 @@ theorem aestronglyMeasurable_comp_sub {F : Type} [TopologicalSpace F] {f : (Fin 
 
 theorem l2_norm_le_of_convolution_bound [SFinite ν] {g u : (Fin n → ℂ) → ℝ} (hg : Continuous g) (cg : HasCompactSupport g) {m : Z → ℝ} (hm : Integrable m ν) (m0 : ∀ z, 0 ≤ m z) (u0 : ∀ y, 0 ≤ u y)
     (h : ∀ y, u y ≤ ∫ z, m z * g (y - φ z) ∂ν) : √(∫ y, u y ^ 2) ≤ (∫ z, m z ∂ν) * √(∫ y, g y ^ 2) := by
-  have one_le_I_two : ∀ {g : (Fin n → ℂ) → ℝ}, Continuous g → HasCompactSupport g → ∀ y, Integrable (fun z => m z * g (y - φ z)) ν := fun hg cg y => by
+  have hIntegrable : ∀ {g : (Fin n → ℂ) → ℝ}, Continuous g → HasCompactSupport g → ∀ y, Integrable (fun z => m z * g (y - φ z)) ν := fun hg cg y => by
     obtain ⟨C, hC⟩ := hg.bounded_above_of_compact_support cg
     exact (hm.mul_const C).mono' (hm.1.mul (aestronglyMeasurable_comp_sub hφ hg y)) (.of_forall fun z => by
       rw [norm_mul, Real.norm_of_nonneg (m0 z)]; exact mul_le_mul_of_nonneg_left (hC _) (m0 z))
   have c2 : HasCompactSupport fun y => g y ^ 2 := cg.comp_left (g := (· ^ 2)) (by simp)
-  have alpha_add_three_le_two_pow_I_two : Integrable fun y => g y ^ 2 := (hg.pow 2).integrable_of_hasCompactSupport c2
+  have hSqIntegrable : Integrable fun y => g y ^ 2 := (hg.pow 2).integrable_of_hasCompactSupport c2
   have e : ∀ z, ∫ y, m z * g (y - φ z) ^ 2 = m z * ∫ y, g y ^ 2 := fun z => by
     rw [integral_const_mul, integral_sub_right_eq_self (fun y => g y ^ 2)]
-  have one_le_second_constant : Integrable (Function.uncurry fun y z => m z * g (y - φ z) ^ 2) (volume.prod ν) :=
+  have hProdIntegrable : Integrable (Function.uncurry fun y z => m z * g (y - φ z) ^ 2) (volume.prod ν) :=
     (integrable_prod_iff' (hm.1.comp_snd.mul ((hg.pow 2).comp_aestronglyMeasurable (measurable_fst.sub (hφ.comp measurable_snd)).aestronglyMeasurable))).2
-      ⟨.of_forall fun z => (alpha_add_three_le_two_pow_I_two.comp_sub_right (φ z)).const_mul (m z), (hm.mul_const (∫ y, g y ^ 2)).congr (.of_forall fun z => (e z).symm.trans
+      ⟨.of_forall fun z => (hSqIntegrable.comp_sub_right (φ z)).const_mul (m z), (hm.mul_const (∫ y, g y ^ 2)).congr (.of_forall fun z => (e z).symm.trans
         (integral_congr_ae (.of_forall fun y => (Real.norm_of_nonneg (mul_nonneg (m0 z) (sq_nonneg _))).symm)))⟩
   have M0 : 0 ≤ ∫ z, m z ∂ν := integral_nonneg m0
   rw [← Real.sqrt_mul_self M0, ← Real.sqrt_mul (mul_self_nonneg _)]
-  refine Real.sqrt_le_sqrt ((integral_mono_of_nonneg (.of_forall fun y => sq_nonneg _) (one_le_second_constant.integral_prod_left.const_mul (∫ z, m z ∂ν)) (.of_forall fun y =>
-    (pow_le_pow_left₀ (u0 y) (h y) 2).trans (weighted_integral_sq_le hm m0 (one_le_I_two hg cg y) (one_le_I_two (hg.pow 2) c2 y)))).trans_eq ?_)
+  refine Real.sqrt_le_sqrt ((integral_mono_of_nonneg (.of_forall fun y => sq_nonneg _) (hProdIntegrable.integral_prod_left.const_mul (∫ z, m z ∂ν)) (.of_forall fun y =>
+    (pow_le_pow_left₀ (u0 y) (h y) 2).trans (weighted_integral_sq_le hm m0 (hIntegrable hg cg y) (hIntegrable (hg.pow 2) c2 y)))).trans_eq ?_)
   rw [integral_const_mul, mul_assoc]
-  exact congrArg _ ((integral_integral_swap one_le_second_constant).trans ((integral_congr_ae (.of_forall e)).trans (integral_mul_const _ _)))
+  exact congrArg _ ((integral_integral_swap hProdIntegrable).trans ((integral_congr_ae (.of_forall e)).trans (integral_mul_const _ _)))
 
 variable {F F' : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F'] [NormedSpace ℝ F'] [CompleteSpace F'] {c : Z → F →L[ℝ] F'} (hc : Integrable c ν)
 include hc
@@ -59,15 +59,15 @@ theorem shiftDerivation {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (c
   obtain ⟨C', hC'⟩ := c1.bounded_above_of_compact_support (cf.fderiv ℝ)
   have m1 : ∀ y, AEStronglyMeasurable (fun z => c z (f (y - φ z))) ν := fun y =>
     isBoundedBilinearMap_apply.continuous.comp_aestronglyMeasurable (hc.1.prodMk (aestronglyMeasurable_comp_sub hφ hf.continuous y))
-  have rho_inv_mul_rho : AEStronglyMeasurable (fun z => c z ∘L fderiv ℝ f (y - φ z)) ν :=
+  have hMeasurable : AEStronglyMeasurable (fun z => c z ∘L fderiv ℝ f (y - φ z)) ν :=
     isBoundedBilinearMap_comp.continuous.comp_aestronglyMeasurable (hc.1.prodMk (aestronglyMeasurable_comp_sub hφ c1 y))
-  have b2 : ∀ z y, ‖c z ∘L fderiv ℝ f (y - φ z)‖ ≤ ‖c z‖ * C' := fun z y => ((c z).opNorm_comp_le _).trans (mul_le_mul_of_nonneg_left (hC' _) (norm_nonneg _))
+  have hNormBound : ∀ z y, ‖c z ∘L fderiv ℝ f (y - φ z)‖ ≤ ‖c z‖ * C' := fun z y => ((c z).opNorm_comp_le _).trans (mul_le_mul_of_nonneg_left (hC' _) (norm_nonneg _))
   have h : HasFDerivAt (fun y => ∫ z, c z (f (y - φ z)) ∂ν) (∫ z, c z ∘L fderiv ℝ f (y - φ z) ∂ν) y :=
     hasFDerivAt_integral_of_dominated_of_fderiv_le (F' := fun y z => c z ∘L fderiv ℝ f (y - φ z)) (bound := fun z => ‖c z‖ * C') univ_mem (.of_forall m1)
-      ((hc.norm.mul_const C).mono' (m1 y) (.of_forall fun z => (c z).le_opNorm_of_le (hC _))) rho_inv_mul_rho (.of_forall fun z y _ => b2 z y) (hc.norm.mul_const C')
+      ((hc.norm.mul_const C).mono' (m1 y) (.of_forall fun z => (c z).le_opNorm_of_le (hC _))) hMeasurable (.of_forall fun z y _ => hNormBound z y) (hc.norm.mul_const C')
       (.of_forall fun z y _ => (c z).hasFDerivAt.comp y ((hasFDerivAt_comp_sub (φ z)).2 (hf.differentiable (by simp) _).hasFDerivAt))
   exact ⟨h.differentiableAt, fun X => by
-    rw [h.fderiv, ContinuousLinearMap.integral_apply ((hc.norm.mul_const C').mono' rho_inv_mul_rho (.of_forall fun z => b2 z y))]
+    rw [h.fderiv, ContinuousLinearMap.integral_apply ((hc.norm.mul_const C').mono' hMeasurable (.of_forall fun z => hNormBound z y))]
     rfl⟩
 
 theorem contDiff_convolution3 {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) : ContDiff ℝ ∞ fun y => ∫ z, c z (f (y - φ z)) ∂ν := by

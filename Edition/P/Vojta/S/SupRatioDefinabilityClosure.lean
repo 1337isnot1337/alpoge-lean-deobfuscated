@@ -24,10 +24,10 @@ theorem exists_inr_of_not_exists_inl {α β : Type} (x : α ⊕ β) (h : ¬∃ a
 
 theorem supRatio_of_div {f a b : ∀ π, ValuedPoint (V π) → ℝ} (h₁ : IsSupOfAbsoluteValues V a) (h₂ : IsSupOfAbsoluteValues V b) (hb : ∀ π τ, b π τ ≠ 0)
     (e : ∀ π τ, f π τ = a π τ / b π τ) : IsRatioOfValuationSuprema V f := by
-  obtain ⟨I, S, hS, hFactorEq2⟩ := h₁
-  obtain ⟨J, T, hT, hIdentity5⟩ := h₂
-  refine ⟨I, J, S, T, hS, hT, fun π τ => ⟨fun h0 => hb π τ ?_, by rw [e, hFactorEq2, hIdentity5]⟩⟩
-  rw [hIdentity5, h0]
+  obtain ⟨I, S, hS, hSEq⟩ := h₁
+  obtain ⟨J, T, hT, hTEq⟩ := h₂
+  refine ⟨I, J, S, T, hS, hT, fun π τ => ⟨fun h0 => hb π τ ?_, by rw [e, hSEq, hTEq]⟩⟩
+  rw [hTEq, h0]
   simp
 
 theorem exists_supRatio_repr {f : ∀ π, ValuedPoint (V π) → ℝ} (h : IsRatioOfValuationSuprema V f) : ∃ a b : ∀ π, ValuedPoint (V π) → ℝ, IsSupOfAbsoluteValues V a ∧ IsSupOfAbsoluteValues V b ∧

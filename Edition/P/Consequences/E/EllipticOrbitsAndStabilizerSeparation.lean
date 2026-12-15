@@ -71,32 +71,32 @@ theorem exists_vector_separating_stabilizer {p : ℕ} [Fact p.Prime] (hp : 7 ≤
       (h⁻¹).1.mulVec a ≠ (U.1.map ((↑) : ℤ → ZMod p)).mulVec a := by
   classical
   set φ := Matrix.SpecialLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod p)) with hφ
-  have hPhiMap5 : ∀ U : SL(2, ℤ), (φ U).1 = U.1.map ((↑) : ℤ → ZMod p) := fun U => by
+  have hPhiApply : ∀ U : SL(2, ℤ), (φ U).1 = U.1.map ((↑) : ℤ → ZMod p) := fun U => by
     simp [hφ, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
   set S : Finset (Matrix (Fin 2) (Fin 2) (ZMod p)) :=
     (ellipticStabilizer c).image fun U₀ => (g * U₀ * g⁻¹).1.map ((↑) : ℤ → ZMod p) with hS
   have hCardS : S.card ≤ 6 := Finset.card_image_le.trans (elliptic_stabilizer_card_le_six c)
-  have hMemS : ∀ U : SL(2, ℤ), U • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c →
+  have hStabilizer : ∀ U : SL(2, ℤ), U • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c →
       U.1.map ((↑) : ℤ → ZMod p) ∈ S := by
     intro U hU
     obtain ⟨U₀, hU₀, rfl⟩ := stabilizer_eq_conj_reference c g U hU
     exact Finset.mem_image_of_mem _ hU₀
-  have hNonzero : ∀ N ∈ S, (h⁻¹).1 - N ≠ 0 := by
-    intro N hN hZeroTerm
+  have hSubNe : ∀ N ∈ S, (h⁻¹).1 - N ≠ 0 := by
+    intro N hN hSubZero
     obtain ⟨U₀, hU₀, rfl⟩ := Finset.mem_image.1 hN
     set U := g * U₀ * g⁻¹ with hUDef2
-    have hFixed41 : U • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c := by
+    have hFixed : U • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c := by
       rw [hUDef2, mul_smul, mul_smul, inv_smul_smul, (fixes_reference_iff_mem_stabilizer c U₀).2 hU₀]
     have hUinv : U⁻¹ • (g • ellipticReferencePoint c) = g • ellipticReferencePoint c := by
-      rw [inv_smul_eq_iff, hFixed41]
-    have hPhiEq13 : φ U = h⁻¹ := Subtype.ext (by rw [hPhiMap5]; exact (sub_eq_zero.1 hZeroTerm).symm)
+      rw [inv_smul_eq_iff, hFixed]
+    have hPhiEq : φ U = h⁻¹ := Subtype.ext (by rw [hPhiApply]; exact (sub_eq_zero.1 hSubZero).symm)
     refine hh U⁻¹ hUinv ?_
-    rw [← hPhiMap5, map_inv, hPhiEq13, inv_inv]
+    rw [← hPhiApply, map_inv, hPhiEq, inv_inv]
   set B : Finset (Fin 2 → ZMod p) :=
     S.biUnion fun N => Finset.univ.filter fun a => ((h⁻¹).1 - N).mulVec a = 0 with hB
-  have hBCard : B.card ≤ 6 * p :=
+  have hCardB : B.card ≤ 6 * p :=
     (Finset.card_biUnion_le_card_mul _ _ p fun N hN =>
-      card_mul_vec_kernel_le_prime _ (hNonzero N hN)).trans (Nat.mul_le_mul_right p hCardS)
+      card_mul_vec_kernel_le_prime _ (hSubNe N hN)).trans (Nat.mul_le_mul_right p hCardS)
   have hlt : (insert 0 B).card < (Finset.univ : Finset (Fin 2 → ZMod p)).card := by
     have h1 := Finset.card_insert_le (0 : Fin 2 → ZMod p) B
     have h2 : (Finset.univ : Finset (Fin 2 → ZMod p)).card = p * p := by
@@ -106,7 +106,7 @@ theorem exists_vector_separating_stabilizer {p : ℕ} [Fact p.Prime] (hp : 7 ≤
   obtain ⟨a, -, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   rw [Finset.mem_insert, not_or] at ha
   refine ⟨a, ha.1, fun U hU heq => ha.2 ?_⟩
-  refine Finset.mem_biUnion.2 ⟨_, hMemS U hU, ?_⟩
+  refine Finset.mem_biUnion.2 ⟨_, hStabilizer U hU, ?_⟩
   rw [Finset.mem_filter, Matrix.sub_mulVec, heq, sub_self]
   exact ⟨Finset.mem_univ _, rfl⟩
 

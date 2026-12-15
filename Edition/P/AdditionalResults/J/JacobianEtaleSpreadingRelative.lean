@@ -29,7 +29,7 @@ theorem exists_etale_away_of_jacobian_det {C ι : Type*} [CommRing C] [Algebra A
         MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A C a * t)).toRingHom.Etale := by
   classical
   set C' := Algebra.adjoin K (insert t' (φ '' s)) with hC'
-  have hImageMem5 : ∀ c, φ c ∈ C' := by
+  have hPhiMem : ∀ c, φ c ∈ C' := by
     intro c
     have hc : c ∈ Algebra.adjoin A s := hgen ▸ Algebra.mem_top
     induction hc using Algebra.adjoin_induction with
@@ -50,7 +50,7 @@ theorem exists_etale_away_of_jacobian_det {C ι : Type*} [CommRing C] [Algebra A
     | add y z _ _ hy hz => rw [map_add, map_add]; exact add_mem hy hz
     | mul y z _ _ hy hz =>
       rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
-      exact add_mem (mul_mem (hImageMem5 y) hz) (mul_mem (hImageMem5 z) hy)
+      exact add_mem (mul_mem (hPhiMem y) hz) (mul_mem (hPhiMem z) hy)
   have hdet' : ∀ M : Matrix ι ι H, (∀ i j, M i j ∈ C') → M.det ∈ C' := by
     intro M hM
     rw [Matrix.det_apply']
@@ -138,7 +138,7 @@ theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing
     (dvd_mul_right (a l) (b l)).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ l))
   have hbc : ∀ l, b l ∣ c := fun l ↦
     (dvd_mul_left (b l) (a l)).trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ l))
-  have hWeighted2 : ∀ l, (MvPolynomial.aeval
+  have hAevalLocal : ∀ l, (MvPolynomial.aeval
       (fun i ↦ algebraMap R (Localization.Away (algebraMap A R c * W l)) (f l i)) :
       MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A R c * W l)).toRingHom.Etale := by
     intro l
@@ -159,9 +159,9 @@ theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing
         (algebraMap A R c * t ^ n) := by ring
     rw [h2]
     exact Ideal.mul_mem_left _ _ h1
-  refine ⟨c, hc0, hWeighted2, ?_, ?_⟩
-  · exact smooth_away_of_mem_radical _ _ htc fun l ↦ smooth_of_aeval_etale (B := A) _ (hWeighted2 l)
-  · refine aeval_etale_away_mul_of_radical (A := A) _ _ htc f u x hWeighted2 fun l ↦ ?_
+  refine ⟨c, hc0, hAevalLocal, ?_, ?_⟩
+  · exact smooth_away_of_mem_radical _ _ htc fun l ↦ smooth_of_aeval_etale (B := A) _ (hAevalLocal l)
+  · refine aeval_etale_away_mul_of_radical (A := A) _ _ htc f u x hAevalLocal fun l ↦ ?_
     refine aeval_etale_away_of_mem_radical _
       (fun _ : Unit ↦ algebraMap A C (b l) * (algebraMap R C (W l) * u)) _ ?_ fun _ ↦ hBEval3 l
     refine mem_radical_span_of_dvd ?_

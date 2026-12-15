@@ -51,8 +51,7 @@ def exponentialSystemBound (A : ℕ → ℕ) (s G P : ℕ) : ℕ :=
   (2 * G ^ (s + 1) * P ^ (s + 1)) ^ cumulativeExponentBound A s * G
 
 def eliminationHeightBound (A : ℕ → ℕ) (s L H : ℕ) : ℕ :=
-  minorDeterminantBound L H + (minorDeterminantBound L H).factorial + (s + 2) * exponentialSystemBound A s
-      (eliminatedCoefficientBound L H) (H + 1)
+  minorDeterminantBound L H + (minorDeterminantBound L H).factorial + (s + 2) * exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)
 
 def linearResidualBound (A : ℕ → ℕ) (s L H : ℕ) : ℕ := (H + 1) + s * (H + 1) * (H + 1) ^ eliminationHeightBound A s L H
 
@@ -60,7 +59,7 @@ def mixedSystemSolutionBound (A : ℕ → ℕ) (s L D H : ℕ) : ℕ :=
   eliminationHeightBound A s L H + minorDeterminantBound L H +
     L * minorDeterminantBound L H * (linearResidualBound A s L H + D * (H + 1) * minorDeterminantBound L H)
 
-section IntegratedDimension
+section Auxiliary66
 
 variable {K : Type} [Field K] {N k : ℕ}
 
@@ -74,6 +73,6 @@ def interleavedMatrixPowerProduct (B : Fin (k + 1) → Matrix (Fin N) (Fin N) K)
   B 0 * (List.ofFn fun i : Fin k =>
     ((A i ^ n i : (Matrix (Fin N) (Fin N) K)ˣ) : Matrix (Fin N) (Fin N) K) * B i.succ).prod
 
-end IntegratedDimension
+end Auxiliary66
 
 end ArithmeticCore.Roth2.Subspace2

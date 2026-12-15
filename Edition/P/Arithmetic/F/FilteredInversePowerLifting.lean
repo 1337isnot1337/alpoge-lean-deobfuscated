@@ -37,11 +37,11 @@ theorem inverse_power_lift_of_filtration_laws : filtrationLawsImplyInverseLift :
   have hp : 1 ≤ p := (Fact.out : p.Prime).one_le
   have hmul := (hF k A F).2.2
   have hW := pow_mem_polynomial_level_mul hF F (hmul _ _ _ _ hV hQ) (2 * p)
-  have hBase4 : (1 : A[X]) ∈ polynomialLevel F (2 * p * (c + e)) :=
+  have hOneMem : (1 : A[X]) ∈ polynomialLevel F (2 * p * (c + e)) :=
     (hF k A F).1 (Nat.zero_le _) (hF k A F).2.1
   refine ⟨V ^ (2 * p) * Q ^ (p - 1) * (1 + (1 - (V * Q) ^ (2 * p))), (hF k A F).1 ?_
     (hmul _ _ _ _ (hmul _ _ _ _ (pow_mem_polynomial_level_mul hF F hV _) (pow_mem_polynomial_level_mul hF F hQ _))
-      (add_mem hBase4 (sub_mem hBase4 hW))), ?_⟩
+      (add_mem hOneMem (sub_mem hOneMem hW))), ?_⟩
   · have : (p - 1) * e ≤ p * e := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
     nlinarith
   have e2 : Q ^ (p - 1) * Q ^ (p + 1) = Q ^ (2 * p) := by

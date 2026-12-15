@@ -76,45 +76,45 @@ private theorem avoids_components_on_open {V : ClosedSetIdealAssignment.{u}} (hV
   have hEIrreducible : IsIrreducible E := hE.1
   have hrange := hV.range_ι W U
   have hcont : Continuous ⇑U.ι.base := (hV.openEmbedding W U).continuous
-  have hBaseMem2 : ∀ y : ↥(U.toScheme), U.ι.base y ∈ (U : Set ↥W) := by
+  have hRangeMem : ∀ y : ↥(U.toScheme), U.ι.base y ∈ (U : Set ↥W) := by
     intro y
     rw [← hrange]
     exact Set.mem_range_self y
   obtain ⟨genericPt, hy0⟩ := hEIrreducible.nonempty
-  have hCompat : IsIrreducible (U.ι.base '' E) := hEIrreducible.image _ hcont.continuousOn
-  obtain ⟨transport2, hPreirreducible, hLinearEq, hMaximalPreirreducible⟩ :=
-    exists_preirreducible (closure (U.ι.base '' E)) hCompat.closure.2
-  have hClosureIrreducible : IsIrreducible transport2 := ⟨hCompat.closure.1.mono hLinearEq, hPreirreducible⟩
-  have hZSpec12 : transport2 ∈ irreducibleComponents ↥W :=
-    ⟨hClosureIrreducible, fun u hu hZNondeg => (hMaximalPreirreducible u hu.2 hZNondeg).le⟩
-  have hEZ : E ⊆ U.ι.base ⁻¹' transport2 := by
+  have hImageIrred : IsIrreducible (U.ι.base '' E) := hEIrreducible.image _ hcont.continuousOn
+  obtain ⟨component, hPreirreducible, hClosureSub, hMaximalPreirreducible⟩ :=
+    exists_preirreducible (closure (U.ι.base '' E)) hImageIrred.closure.2
+  have hClosureIrreducible : IsIrreducible component := ⟨hImageIrred.closure.1.mono hClosureSub, hPreirreducible⟩
+  have hCompMem : component ∈ irreducibleComponents ↥W :=
+    ⟨hClosureIrreducible, fun u hu hSubset => (hMaximalPreirreducible u hu.2 hSubset).le⟩
+  have hESub : E ⊆ U.ι.base ⁻¹' component := by
     intro y hy
-    exact hLinearEq (subset_closure ⟨y, hy, rfl⟩)
-  have hZU : (transport2 ∩ (U : Set ↥W)).Nonempty := ⟨U.ι.base genericPt, hEZ hy0, hBaseMem2 genericPt⟩
-  have hInterIrreducible : IsIrreducible (transport2 ∩ (U : Set ↥W)) :=
+    exact hClosureSub (subset_closure ⟨y, hy, rfl⟩)
+  have hZU : (component ∩ (U : Set ↥W)).Nonempty := ⟨U.ι.base genericPt, hESub hy0, hRangeMem genericPt⟩
+  have hInterIrreducible : IsIrreducible (component ∩ (U : Set ↥W)) :=
     SchemeGeometry.irreducible_inter_open hClosureIrreducible (hV.isOpenOpens W U) hZU
-  have hSupport8 : (transport2 ∩ (U : Set ↥W)) ⊆ Set.range ⇑U.ι.base := by
+  have hInterRange : (component ∩ (U : Set ↥W)) ⊆ Set.range ⇑U.ι.base := by
     rw [hrange]
     exact Set.inter_subset_right
-  have hPirr : IsIrreducible (U.ι.base ⁻¹' (transport2 ∩ (U : Set ↥W))) :=
-    SchemeGeometry.irreducible_preimage_of_embedding (hV.openEmbedding W U) hInterIrreducible hSupport8
-  have hPrime6 : U.ι.base ⁻¹' (transport2 ∩ (U : Set ↥W)) = U.ι.base ⁻¹' transport2 := by
+  have hPirr : IsIrreducible (U.ι.base ⁻¹' (component ∩ (U : Set ↥W))) :=
+    SchemeGeometry.irreducible_preimage_of_embedding (hV.openEmbedding W U) hInterIrreducible hInterRange
+  have hPreimageInter : U.ι.base ⁻¹' (component ∩ (U : Set ↥W)) = U.ι.base ⁻¹' component := by
     ext y
     constructor
     · intro hy
       exact hy.1
     · intro hy
-      exact ⟨hy, hBaseMem2 y⟩
-  rw [hPrime6] at hPirr
-  have hDetermined2 : U.ι.base ⁻¹' transport2 ⊆ E := hE.2 hPirr hEZ
-  have hZT : transport2 ∩ (U : Set ↥W) ⊆ T := by
-    rintro x ⟨hXBound4, hxU⟩
+      exact ⟨hy, hRangeMem y⟩
+  rw [hPreimageInter] at hPirr
+  have hPreimageSub : U.ι.base ⁻¹' component ⊆ E := hE.2 hPirr hESub
+  have hZT : component ∩ (U : Set ↥W) ⊆ T := by
+    rintro x ⟨hxComp, hxU⟩
     rw [← hrange] at hxU
     obtain ⟨y, rfl⟩ := hxU
-    exact hsub (hDetermined2 hXBound4)
-  have hClosedUnion : IsClosed transport2 := isClosed_of_mem_irreducibleComponents transport2 hZSpec12
-  refine hcomp transport2 hZSpec12 ?_
-  rw [← SchemeGeometry.closure_inter_open_eq_of_irreducible hClosedUnion hClosureIrreducible (hV.isOpenOpens W U) hZU]
+    exact hsub (hPreimageSub hxComp)
+  have hCompClosed : IsClosed component := isClosed_of_mem_irreducibleComponents component hCompMem
+  refine hcomp component hCompMem ?_
+  rw [← SchemeGeometry.closure_inter_open_eq_of_irreducible hCompClosed hClosureIrreducible (hV.isOpenOpens W U) hZU]
   exact closure_minimal hZT hT
 
 private theorem order_one_of_local_agreement {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
@@ -222,18 +222,18 @@ private theorem point_contradiction_on_hypersurface {V : ClosedSetIdealAssignmen
       ⟨C.S, C.S, C.witness18, C.witness18, C.pt, C.hSClosed, C.hSClosed, C.hSIrreducible, C.hSIrreducible, C.hGenericPoint2,
         C.hGenericPoint2, C.hPtMem2, C.hPtMem2⟩ U H hPtMemOpen hxSupport4 hSubset56 hSupportSub4 (hNone hIndexJ) hxi hGenericMemSupport3
   | some localIdeal =>
-    have hIAux3 := ih localIdeal hIndexJ
+    have hIh := ih localIdeal hIndexJ
     have hGenericMemOpen : C.witness18 ∈ (U : Set ↥W) :=
       (C.hGenericPoint2.mem_open_set_iff (hV.isOpenOpens W U)).mpr ⟨C.pt, C.hPtMem2, hPtMemOpen⟩
-    have hProductAux4 : C.S ⊆ (N.support : Set ↥W) :=
+    have hCSupport : C.S ⊆ (N.support : Set ↥W) :=
       subset_support_of_local_agreement hV W N C.S C.hSClosed hAgree
     have hPreimageSubsetSupport : (U.ι.base ⁻¹' C.S) ⊆ (H.support : Set ↥(U.toScheme)) := by
       intro y hy
       apply hSupportSub4
       rw [SchemeGeometry.support_comap_eq_preimage]
-      exact hProductAux4 hy
-    obtain ⟨genericPt, hy0⟩ := exists_global_lift hV W U H C.S hPreimageSubsetSupport C.witness18 hGenericMemOpen hGenericMemS
-    obtain ⟨preimagePt, hy1⟩ := exists_global_lift hV W U H C.S hPreimageSubsetSupport C.pt hPtMemOpen C.hPtMem2
+      exact hCSupport hy
+    obtain ⟨genericPt, hy0⟩ := exists_subscheme_point_over_mem hV W U H C.S hPreimageSubsetSupport C.witness18 hGenericMemOpen hGenericMemS
+    obtain ⟨preimagePt, hy1⟩ := exists_subscheme_point_over_mem hV W U H C.S hPreimageSubsetSupport C.pt hPtMemOpen C.hPtMem2
     have hPreimageClosed : IsClosed ((H.subschemeι ≫ U.ι).base ⁻¹' C.S) :=
       isClosed_subscheme_preimage hV W U H C.S C.hSClosed
     have hGeneric12 : IsGenericPoint genericPt ((H.subschemeι ≫ U.ι).base ⁻¹' C.S) :=
@@ -245,7 +245,7 @@ private theorem point_contradiction_on_hypersurface {V : ClosedSetIdealAssignmen
       show (H.subschemeι ≫ U.ι).base preimagePt ∈ C.S
       rw [hy1]
       exact C.hPtMem2
-    have hEvalEq39 : ∀ x ∈ (H.subschemeι ≫ U.ι).base ⁻¹' C.S,
+    have hPreimageProp : ∀ x ∈ (H.subschemeι ≫ U.ι).base ⁻¹' C.S,
         IdealsAgreeNear localIdeal (V H.subscheme ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, hPreimageClosed⟩) x := by
       intro x hx
       have h1 : IdealsAgreeNear ((N.comap U.ι).comap H.subschemeι)
@@ -258,12 +258,12 @@ private theorem point_contradiction_on_hypersurface {V : ClosedSetIdealAssignmen
         (V H.subscheme ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, hPreimageClosed⟩) x h2 h1
     have hPreimageSubset : ((H.subschemeι ≫ U.ι).base ⁻¹' C.S) ⊆ (localIdeal.support : Set ↥(H.subscheme)) :=
       subset_support_of_local_agreement hV H.subscheme localIdeal ((H.subschemeι ≫ U.ι).base ⁻¹' C.S)
-        hPreimageClosed hEvalEq39
-    have hComp17 : ∀ E ∈ irreducibleComponents ↥(H.subscheme),
+        hPreimageClosed hPreimageProp
+    have hComponents : ∀ E ∈ irreducibleComponents ↥(H.subscheme),
         ¬ E ⊆ (H.subschemeι ≫ U.ι).base ⁻¹' C.S := by
-      intro E hE hESubset
+      intro E hE hEProp
       exact hV.supportIff H.subscheme localIdeal (hSome localIdeal hIndexJ) E hE
-        (hESubset.trans hPreimageSubset)
+        (hEProp.trans hPreimageSubset)
     have hsupp : ∀ x : ↥(H.subscheme),
         x ∈ ((((Z.comap U.ι).comap H.subschemeι)).support : Set ↥(H.subscheme)) ↔
           (H.subschemeι ≫ U.ι).base x ∈ (Z.support : Set ↥W) := by
@@ -285,13 +285,13 @@ private theorem point_contradiction_on_hypersurface {V : ClosedSetIdealAssignmen
           exact hx
         rw [SchemeGeometry.support_comap_eq_preimage]
         exact h1
-    have hNotMemSupp : genericPt ∉ ((((Z.comap U.ι).comap H.subschemeι)).support : Set ↥(H.subscheme)) := by
+    have hNotSupport : genericPt ∉ ((((Z.comap U.ι).comap H.subschemeι)).support : Set ↥(H.subscheme)) := by
       intro hmem
       apply hxi
       have h1 := (hsupp genericPt).mp hmem
       rw [hy0] at h1
       exact h1
-    have hPoint3 : preimagePt ∈ ((((Z.comap U.ι).comap H.subschemeι)).support : Set ↥(H.subscheme)) := by
+    have hMemSupport : preimagePt ∈ ((((Z.comap U.ι).comap H.subschemeι)).support : Set ↥(H.subscheme)) := by
       refine (hsupp preimagePt).mpr ?_
       rw [hy1]
       exact hxSupport4
@@ -302,13 +302,13 @@ private theorem point_contradiction_on_hypersurface {V : ClosedSetIdealAssignmen
       exact (Set.disjoint_left.mp hdisj hx) hx2
     have hsmooth : Smooth (H.subschemeι ≫ (U.ι ≫ p)) :=
       ((smooth_effective_cartier_divisor_iff (U.ι ≫ p) H).mp hH).2
-    have hSmoothV : Smooth ((V H.subscheme
+    have hSmooth2 : Smooth ((V H.subscheme
         ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, hPreimageClosed⟩).subschemeι ≫
         (H.subschemeι ≫ (U.ι ≫ p))) :=
       hG.schemeCondition k W p U H hH ⟨C.S, C.hSClosed⟩
         ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, hPreimageClosed⟩ rfl hPreimageSubsetSupport hSmooth31
-    exact hIAux3 ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, genericPt, preimagePt, hPreimageClosed, hIrreducible2, hGeneric12, hPointMem5⟩
-      hsmooth hm hSmoothV hComp17 hNotMemSupp hDisjoint14 hEvalEq39 hPoint3
+    exact hIh ⟨(H.subschemeι ≫ U.ι).base ⁻¹' C.S, genericPt, preimagePt, hPreimageClosed, hIrreducible2, hGeneric12, hPointMem5⟩
+      hsmooth hm hSmooth2 hComponents hNotSupport hDisjoint14 hPreimageProp hMemSupport
 
 theorem point_separation_of_center_condition {V : ClosedSetIdealAssignment.{u}} (hV : ClosedSetIdealLaws V)
     (hG : VanishingIdealGeometry V) {k : Type u} [Field k] [CharZero k] {W : Scheme.{u}}
@@ -321,29 +321,29 @@ theorem point_separation_of_center_condition {V : ClosedSetIdealAssignment.{u}} 
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ h
   · intro W p I m Mem Z hSubset59 C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     exact (Set.disjoint_left.mp hdisj C.hPtMem2) (hSubset59 hxSupport4)
-  · intro W p I m Mem Z hHalfBound C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
+  · intro W p I m Mem Z hZ C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     omega
-  · intro W p I m Mem Z M N μ hI hM hmAux hZc hStageHyp2 ih C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
+  · intro W p I m Mem Z M N μ hI hM hN hZc hStageHyp2 ih C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     have hIN : ∀ x ∈ C.S, IdealsAgreeNear I N x := by
       intro x hx
-      have hxM : x ∉ (M.support : Set ↥W) := fun hmm =>
+      have hxNotSupp : x ∉ (M.support : Set ↥W) := fun hmm =>
         (Set.disjoint_left.mp hdisj hx) (hM hmm)
       obtain ⟨Uc, hxUc, hUcDisjoint⟩ :
           ∃ Uc : W.Opens, x ∈ Uc ∧ Disjoint ((Uc : Set ↥W)) (M.support : Set ↥W) :=
-        ⟨⟨(M.support : Set ↥W)ᶜ, (hV.isClosed_support W M).isOpen_compl⟩, hxM,
+        ⟨⟨(M.support : Set ↥W)ᶜ, (hV.isClosed_support W M).isOpen_compl⟩, hxNotSupp,
           disjoint_compl_left⟩
       refine ⟨Uc, hxUc, ?_⟩
-      have hTopComparison : M.comap Uc.ι = ⊤ := SchemeGeometry.comap_eq_top_of_disjoint_support M Uc hUcDisjoint
-      rw [hI, hV.comap_mul W Uc.toScheme Uc.ι M N, hTopComparison, hV.top_mul]
+      have hComapTop : M.comap Uc.ι = ⊤ := SchemeGeometry.comap_eq_top_of_disjoint_support M Uc hUcDisjoint
+      rw [hI, hV.comap_mul W Uc.toScheme Uc.ι M N, hComapTop, hV.top_mul]
     have hLocalAt : ∀ x ∈ C.S, IdealsAgreeNear N (V W ⟨C.S, C.hSClosed⟩) x := fun x hx =>
       hV.idealTrans W N I (V W ⟨C.S, C.hSClosed⟩) x (ideals_agree_near_symm (hIN x hx)) (hAgree x hx)
     rcases Nat.lt_or_ge μ 2 with h2 | h2
-    · have hValUpper : μ = 1 := by omega
-      exact ih C hp hValUpper hSmooth31 hcomp hxi hdisj hLocalAt hxSupport4
-    · have hValEq : orderAt N C.pt = 1 :=
+    · have hMuEqOne : μ = 1 := by omega
+      exact ih C hp hMuEqOne hSmooth31 hcomp hxi hdisj hLocalAt hxSupport4
+    · have hOrderOne : orderAt N C.pt = 1 :=
         order_one_of_local_agreement hV hG C hp hSmooth31 hcomp hLocalAt C.hPtMem2
       have hmem : C.pt ∈ orderLocus N μ := hZc hxSupport4
-      rw [SchemeGeometry.mem_order_locus_iff, hValEq] at hmem
+      rw [SchemeGeometry.mem_order_locus_iff, hOrderOne] at hmem
       have hle : μ ≤ 1 := by exact_mod_cast hmem
       omega
   · intro W p I m Mem Z U hU hStageHyp2 ih C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
@@ -352,13 +352,13 @@ theorem point_separation_of_center_condition {V : ClosedSetIdealAssignment.{u}} 
       (ih C.pt hz) hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
   · intro W p N μ Mem Z hSubset59 C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     exact (Set.disjoint_left.mp hdisj C.hPtMem2) (hSubset59 hxSupport4)
-  · intro W p N μ Mem Z hmTwo2 C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
+  · intro W p N μ Mem Z hZSpec C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     omega
   · intro W p N μ Mem Z U hU hStageHyp2 ih C hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
     have hz : C.pt ∈ Z.support := hxSupport4
     exact point_contradiction_of_open_separation hV hG p N Z μ Mem C (U C.pt hz) (hU C.pt hz)
       (ih C.pt hz) hp hm hSmooth31 hcomp hxi hdisj hAgree hxSupport4
-  · intro W p N μ Mem Z U hU H hH hSupportSub4 hSubset56 J hNone hSome hJLocal hStep27 ih C hp hm hSmooth31 hcomp hxi
+  · intro W p N μ Mem Z U hU H hH hSupportSub4 hSubset56 J hNone hSome hJLocal hStepCase ih C hp hm hSmooth31 hcomp hxi
       hdisj hAgree hxSupport4
     have hz : C.pt ∈ Z.support := hxSupport4
     exact point_contradiction_on_hypersurface hV hG p N Z μ Mem C (U C.pt hz) (H C.pt hz) (hU C.pt hz) (hH C.pt hz)

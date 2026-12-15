@@ -36,7 +36,7 @@ private lemma eulerDerivative_mul2 (f g : R⸨X⸩) : eulerDerivative2 (f * g) =
     HahnSeries.coeff_mul_left' f.isPWO_support (support_eulerDerivative_subset f),
     HahnSeries.coeff_mul_right' g.isPWO_support (support_eulerDerivative_subset g), HahnSeries.coeff_mul,
     Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ij hij => ?_
+  refine Finset.sum_congr rfl fun indexPair hij => ?_
   rw [Finset.mem_antidiagonal] at hij
   rw [coeff_eulerDerivative, coeff_eulerDerivative, ← hij.2.2]
   push_cast

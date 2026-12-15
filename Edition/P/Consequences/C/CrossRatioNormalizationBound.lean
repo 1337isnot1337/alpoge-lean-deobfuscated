@@ -28,10 +28,10 @@ private theorem exists_injective_fin_of_encard {α : Type*} {S : Set α} {k : �
 variable {K : Type} [Field K]
 
 private theorem cross_ratio_ne_zero {a b c z : K} (hab : a ≠ b) (hac : a ≠ c) (hzb : z ≠ b)
-    (hInput5 : z ≠ c) : crossRatio2 a b c z ≠ 0 := by
+    (hzNe23 : z ≠ c) : crossRatio2 a b c z ≠ 0 := by
   rw [crossRatio2]
   exact div_ne_zero (mul_ne_zero (sub_ne_zero.2 hac) (sub_ne_zero.2 hzb))
-    (mul_ne_zero (sub_ne_zero.2 hab) (sub_ne_zero.2 hInput5))
+    (mul_ne_zero (sub_ne_zero.2 hab) (sub_ne_zero.2 hzNe23))
 
 variable [NumberField K]
 
@@ -94,14 +94,14 @@ theorem frame_normalized_bound : CrossRatioCurveBoundReduction := by
     rintro z ⟨hzT, hzHt⟩
     by_cases h : (∀ i, z ≠ e i) ∧ ∃ i j l, i ≠ j ∧ i ≠ l ∧ j ≠ l ∧
         ht (crossRatio2 (e i) (e j) (e l) z) ≤ (ht z + J) / 68 + C
-    · obtain ⟨hzE, i, j, l, hij, hIL, hjl, hχ⟩ := h
-      exact Or.inr (Set.mem_iUnion.2 ⟨(i, j, l), hzT, hzE, hij, hIL, hjl, hχ⟩)
+    · obtain ⟨hIdxMem3, i, j, l, hij, hIL, hjl, hχ⟩ := h
+      exact Or.inr (Set.mem_iUnion.2 ⟨(i, j, l), hzT, hIdxMem3, hij, hIL, hjl, hχ⟩)
     · exact Or.inl ⟨hzT, hzHt, h⟩
   have hTBound : ∀ t, ∀ z ∈ T t, ht z + J ≤ 2 * C + 34 * J ∧
       ht (crossRatio2 (e t.1) (e t.2.1) (e t.2.2) z) ≤ J / 2 + 2 * C := by
-    rintro ⟨i, j, l⟩ z ⟨-, hzE, hij, hIL, hjl, hχ⟩
+    rintro ⟨i, j, l⟩ z ⟨-, hIdxMem3, hij, hIL, hjl, hχ⟩
     exact linear_height_inequality hOneLeJ hCNonneg
-      (hMainAux K _ _ _ z (he.1.ne hij) (he.1.ne hIL) (he.1.ne hjl) (hzE l)) (heJBound i) (heJBound j) (heJBound l) hχ
+      (hMainAux K _ _ _ z (he.1.ne hij) (he.1.ne hIL) (he.1.ne hjl) (hIdxMem3 l)) (heJBound i) (heJBound j) (heJBound l) hχ
   have hU : (⋃ t, T t).encard ≤ ((M ^ 4 : ℕ) : ℕ∞) + (quadraticHeightCount (138 * C + 136) : ℕ∞) := by
     by_cases h1 : ∃ t, (M : ℕ∞) ≤ (T t).encard
     · refine le_add_left ?_

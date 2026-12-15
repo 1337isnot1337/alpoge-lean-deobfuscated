@@ -13,12 +13,12 @@ namespace ArithmeticResults
 
 open StatementData Nat
 
-private lemma radical_factorial_shift_triple_le (hMemRadical : NaturalRadicalProperties) (hprim : SmoothRadicalBound) {b : ℤ} {n : ℕ}
+private lemma radical_factorial_shift_triple_le (hBound146 : NaturalRadicalProperties) (hprim : SmoothRadicalBound) {b : ℤ} {n : ℕ}
     (hb : b ≠ 0) (hnb : (n ! : ℤ) + b ≠ 0) :
     integerRadical ((n ! : ℤ) / (Int.gcd (n ! : ℤ) b : ℤ) * (b / (Int.gcd (n ! : ℤ) b : ℤ)) *
         (-((n ! : ℤ) + b) / (Int.gcd (n ! : ℤ) b : ℤ))) ≤
       4 ^ n * b.natAbs * integerRadical ((n ! : ℤ) + b) := by
-  obtain ⟨hmul, -, hle, hdvd⟩ := hMemRadical
+  obtain ⟨hmul, -, hle, hdvd⟩ := hBound146
   set g : ℤ := (Int.gcd (n ! : ℤ) b : ℤ)
   have hfac : ((n ! : ℤ) / g).natAbs ∣ n ! :=
     Int.natAbs_dvd_natAbs.mpr (Int.ediv_dvd_of_dvd (Int.gcd_dvd_left _ _))
@@ -43,11 +43,11 @@ private lemma radical_factorial_shift_triple_le (hMemRadical : NaturalRadicalPro
     _ ≤ _ := by gcongr
 
 theorem factorial_shift_radical_consequence : ShiftedFactorialBoundOfIntegerAbc := by
-  intro hMemRadical hprim ε K hε hE b n hb hnb
+  intro hBound146 hprim ε K hε hE b n hb hnb
   have hfac : (n ! : ℤ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   have key := hE (n ! : ℤ) b (-((n ! : ℤ) + b)) (by ring) hfac hb (neg_ne_zero.mpr hnb)
-  have hR := radical_factorial_shift_triple_le hMemRadical hprim hb hnb
-  have hLow4 : (n ! : ℝ) ≤ ((max |(n ! : ℤ)| (max |b| |-((n ! : ℤ) + b)|) : ℤ) : ℝ) := by
+  have hR := radical_factorial_shift_triple_le hBound146 hprim hb hnb
+  have hFactLeMax : (n ! : ℝ) ≤ ((max |(n ! : ℤ)| (max |b| |-((n ! : ℤ) + b)|) : ℤ) : ℝ) := by
     have : (n ! : ℤ) ≤ max |(n ! : ℤ)| (max |b| |-((n ! : ℤ) + b)|) :=
       (le_abs_self _).trans (le_max_left _ _)
     exact_mod_cast this
@@ -62,11 +62,11 @@ theorem factorial_shift_radical_consequence : ShiftedFactorialBoundOfIntegerAbc 
     have : K * (Int.gcd (n ! : ℤ) b : ℝ) * R ^ (1 + ε) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hK.le (by positivity))
         (Real.rpow_nonneg (by positivity) (1 + ε))
-    linarith [hLow4.trans key]
+    linarith [hFactLeMax.trans key]
   have hR' : R ≤ (4 : ℝ) ^ n * |(b : ℝ)| * integerRadical ((n ! : ℤ) + b) := by
     rw [hRDef, ← Int.cast_abs, ← Nat.cast_natAbs]
     exact_mod_cast hR
-  calc (n ! : ℝ) ≤ _ := hLow4.trans key
+  calc (n ! : ℝ) ≤ _ := hFactLeMax.trans key
     _ ≤ _ := by gcongr
 
 end ArithmeticResults

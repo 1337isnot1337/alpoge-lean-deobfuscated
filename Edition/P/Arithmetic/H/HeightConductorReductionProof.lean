@@ -82,7 +82,7 @@ lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (haNeOne : a �
     fin_cases l
     · simpa using (hS w hw).2.1
     · simpa using (hS w hw).2.2
-  have hMemRadical : (∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w) = ∑ w ∈ S, radicalContribution a w := by
+  have hFinsumEq : (∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w) = ∑ w ∈ S, radicalContribution a w := by
     rw [finsum_eq_sum_of_support_subset (s := S)]
     · exact Finset.sum_congr rfl fun w _ => by rw [finsum_eq_if]; rfl
     · intro w hw
@@ -91,7 +91,7 @@ lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (haNeOne : a �
       have := hS w hwAux4
       simp [this.2.1, this.2.2]
   simp only [placeLogSum]
-  rw [hMemRadical, finsum_eq_sum_of_support_subset (s := S)]
+  rw [hFinsumEq, finsum_eq_sum_of_support_subset (s := S)]
   swap
   · intro w hw
     by_contra hwAux4
@@ -111,8 +111,8 @@ lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (haNeOne : a �
     rw [e]
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
   have P0 := SmallHeight.log_product_formula_finset (z 0) ht S fun w hw => (hS w hw).1
-  have HasAdaptedValuationBasis := SmallHeight.log_product_formula_finset a ha S fun w hw => (hS w hw).2.1
-  have hMulBound6 := SmallHeight.log_product_formula_finset (1 - a) h1 S fun w hw => (hS w hw).2.2
+  have hBoundA := SmallHeight.log_product_formula_finset a ha S fun w hw => (hS w hw).2.1
+  have hBoundOneSubA := SmallHeight.log_product_formula_finset (1 - a) h1 S fun w hw => (hS w hw).2.2
   have H := SmallHeight.logHeight_one_eq_place_sum a S fun w hw => by rw [(hS w hw).2.1, max_self]
   have D : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log 2 = finrank ℚ F * Real.log 2 := by
     rw [← Finset.sum_mul]
@@ -155,39 +155,39 @@ open ArithBounds in
 theorem height_estimate_of_lift : HeightConductorReduction := by
   intro G G' hGG' hT g F _ _ a hg ha haNeOne
   have hG := hGG'.1
-  have hdNonneg : 0 < finrank ℚ F := Module.finrank_pos
+  have hFinrankPos : 0 < finrank ℚ F := Module.finrank_pos
   have hx : ∀ l, (![a, 1 - a] : Fin 2 → F) l ≠ 0 := by
     intro l
     fin_cases l
     · simpa using ha
     · simpa [sub_eq_zero] using Ne.symm haNeOne
-  obtain ⟨u, hVZero, hNz2, hFamily6⟩ :=
+  obtain ⟨u, huSpec, hHeightCons, hFamily⟩ :=
     hT (2 * g + 2) (Fin 2) F ![a, 1 - a] (by simp only [Fintype.card_fin]; omega) (by omega) hx
   have hB1 : 2 * g + 2 ≤ G^[1 + 1] g := by
     have h1 : g + 1 ≤ G^[1] g := hG.add_le_iterate 1 g
     have := hG.val_add_le h1 h1
     omega
-  have hgGrowth : G (2 * g + 2) ≤ G^[1 + 1 + 1] g := hG.growth_le_step hB1
+  have hGIter : G (2 * g + 2) ≤ G^[1 + 1 + 1] g := hG.growth_le_step hB1
   have h2g : 2 * g ≤ G^[1 + 1 + 1] g := hG.up (by omega : 2 * g ≤ G^[1 + 1] g) (by norm_num)
   have hg3 : g ≤ G^[1 + 1 + 1] g := hG.le_growth_iterate _ g
-  have hB : 2 * g + G (2 * g + 2) ≤ G' g := Lift.le hGG' (hG.val_add_le h2g hgGrowth) (by norm_num)
-  have hBLe : g * G (2 * g + 2) ≤ G' g := Lift.le hGG' (hG.val_prod_le_add hg3 hgGrowth) (by norm_num)
-  have hRadNonneg : 0 ≤ ∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w :=
+  have hB : 2 * g + G (2 * g + 2) ≤ G' g := Lift.le hGG' (hG.val_add_le h2g hGIter) (by norm_num)
+  have hGLe : g * G (2 * g + 2) ≤ G' g := Lift.le hGG' (hG.val_prod_le_add hg3 hGIter) (by norm_num)
+  have hFinsumNonneg : 0 ≤ ∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w :=
     finsum_nonneg fun w => finsum_nonneg fun _ => Real.log_natCast_nonneg _
   have hD : 0 ≤ Real.log |(discr F : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
-  have hhNonneg2 : 0 ≤ logHeight₁ a := zero_le_logHeight₁ a
-  have third_joint_of_generation_and_bounds : (finrank ℚ F : ℝ) ≤ g := by exact_mod_cast hg
-  have hqPos2 : 0 ≤ logHeight₁ a / ((g : ℝ) + 1) := by positivity
+  have hHeightNonneg : 0 ≤ logHeight₁ a := zero_le_logHeight₁ a
+  have hFinrankLeG : (finrank ℚ F : ℝ) ≤ g := by exact_mod_cast hg
+  have hRatioNonneg : 0 ≤ logHeight₁ a / ((g : ℝ) + 1) := by positivity
   by_cases hu : u 0 = 0
-  · have hHeight : ht a ≤ G (2 * g + 2) := by simpa using (hNz2 0).resolve_left (not_not.2 hu)
-    have hNonzero : (finrank ℚ F : ℝ) ≠ 0 := by positivity
+  · have htaLe : ht a ≤ G (2 * g + 2) := by simpa using (hHeightCons 0).resolve_left (not_not.2 hu)
+    have hFinrankNe : (finrank ℚ F : ℝ) ≠ 0 := by positivity
     have e : logHeight₁ a = finrank ℚ F * ht   a := by unfold ht; field_simp
-    have hHtNonneg : 0 ≤ ht a := by unfold ht; positivity
+    have htaNonneg : 0 ≤ ht a := by unfold ht; positivity
     have : logHeight₁ a ≤ G' g := by
       rw [e]
-      calc (finrank ℚ F : ℝ) * ht a ≤ g * G    (2 * g + 2) := mul_le_mul third_joint_of_generation_and_bounds hHeight hHtNonneg (Nat.cast_nonneg _)
-        _ ≤ G' g := by exact_mod_cast hBLe
+      calc (finrank ℚ F : ℝ) * ht a ≤ g * G    (2 * g + 2) := mul_le_mul hFinrankLeG htaLe htaNonneg (Nat.cast_nonneg _)
+        _ ≤ G' g := by exact_mod_cast hGLe
     linarith
   · have hp : Bounded2 (2 * g + 2) (X 0 + X 1 + C (-1) : MvPolynomial (Fin 2) ℤ) := by
       have hL := polynomial_bound_properties2 (Fin 2) (Fin 2)
@@ -196,33 +196,33 @@ theorem height_estimate_of_lift : HeightConductorReduction := by
       have hc : Bounded2 (1 + 1) (C (-1) : MvPolynomial (Fin 2) ℤ) := (hL (1 + 1) 0 0 0).2.2.2.1 (-1) (by norm_num)
       have h3 := (hL (1 + 1) 0 (X 0 + X 1) (C (-1))).2.2.2.2.2.1 h2 hc
       exact (hL (1 + 1 + 1) (2 * g + 2) _ 0).1 (by omega) h3
-    have hd := hVZero _ hp (by simp)
+    have hd := huSpec _ hp (by simp)
     simp [weightTarget, Fin.sum_univ_two, pderiv_X, Pi.single_apply] at hd
     have hz : u 1 = -u 0 := by linear_combination hd
-    have hLow4 := height_sub_radical_le_place_log_sum a ha haNeOne u hu hz
-    have hInd2 := hFamily6 (fun v => representativeOrZero v.1 a) (fun w => representativeOrZero w.1 a)
+    have hMain := height_sub_radical_le_place_log_sum a ha haNeOne u hu hz
+    have hFamilyApp := hFamily (fun v => representativeOrZero v.1 a) (fun w => representativeOrZero w.1 a)
     have hsum : ∑ l, logHeight₁ ((![a, 1 - a] : Fin 2 → F) l) = logHeight₁ a + logHeight₁ (1 - a) := by
       simp [Fin.sum_univ_two]
-    rw [hsum] at hInd2
-    have hLeAux2 : logHeight₁ (1 - a) ≤ finrank ℚ F * Real.log 2 + logHeight₁ a := by
+    rw [hsum] at hFamilyApp
+    have hHeightOneSub : logHeight₁ (1 - a) ≤ finrank ℚ F * Real.log 2 + logHeight₁ a := by
       have := logHeight₁_sub_le (1 : F) a
       rw [logHeight₁_one, totalWeight_eq_finrank] at this
       linarith
     have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
-    have hLogNonneg : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
-    have hLBound : 0 ≤ (finrank ℚ F : ℝ) * Real.log 2 := by positivity
+    have hLog2Nonneg : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
+    have hDLog2Nonneg : 0 ≤ (finrank ℚ F : ℝ) * Real.log 2 := by positivity
     have hL2 : (finrank ℚ F : ℝ) * Real.log 2 ≤ g := by nlinarith
     have hc : (0 : ℝ) < (g : ℝ) + 1 := by positivity
     have hcast : (((2 * g + 2 : ℕ) : ℝ) + 1) = 2 * ((g : ℝ) + 1) + 1 := by push_cast; ring
-    have hAux : (logHeight₁ a + logHeight₁ (1 - a)) / (((2 * g + 2 : ℕ) : ℝ) + 1) ≤
+    have hAvgLe : (logHeight₁ a + logHeight₁ (1 - a)) / (((2 * g + 2 : ℕ) : ℝ) + 1) ≤
         logHeight₁ a / ((g : ℝ) + 1) + finrank ℚ F * Real.log 2 := by
       rw [hcast, div_le_iff₀ (by positivity), add_mul]
       have e : logHeight₁ a / ((g : ℝ) + 1) * (2 * ((g : ℝ) + 1) + 1) =
           2 * logHeight₁ a + logHeight₁ a / ((g : ℝ) + 1) := by
         field_simp
       rw [e]
-      nlinarith [mul_nonneg hLBound hc.le]
-    have hBAux4 : (2 * (g : ℝ) + G (2 * g + 2)) ≤ G' g := by exact_mod_cast hB
+      nlinarith [mul_nonneg hDLog2Nonneg hc.le]
+    have hGBound : (2 * (g : ℝ) + G (2 * g + 2)) ≤ G' g := by exact_mod_cast hB
     linarith
 
 end ArithmeticCore.TangentBounds

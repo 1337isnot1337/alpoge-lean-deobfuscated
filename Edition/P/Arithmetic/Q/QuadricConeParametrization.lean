@@ -11,8 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace quadric_cone_closed
 
@@ -34,15 +33,14 @@ theorem reduce2 {k : Type} [Field k] (σ δ β κ : k) (G : MvPolynomial (Fin 4)
   induction G using MvPolynomial.induction_on with
   | C c => exact ⟨0, Polynomial.C c, 0, fun L _ _ p q _ => by simp⟩
   | add hOneLe11 G2 h1 h2 =>
-    obtain ⟨m1, e1, one_le_I_one, h1⟩ := h1
-    obtain ⟨rho_inv_mul_rho, e2, three_le_two_pow_I_one, h2⟩ := h2
-    refine ⟨m1 + rho_inv_mul_rho, A β κ ^ rho_inv_mul_rho * e1 + A β κ ^ m1 * e2, A β κ ^ rho_inv_mul_rho *
-        one_le_I_one + A β κ ^ m1 * three_le_two_pow_I_one,
+    obtain ⟨m1, e1, coefOne, h1⟩ := h1
+    obtain ⟨hRootMult, e2, coefTwo, h2⟩ := h2
+    refine ⟨m1 + hRootMult, A β κ ^ hRootMult * e1 + A β κ ^ m1 * e2, A β κ ^ hRootMult * coefOne + A β κ ^ m1 * coefTwo,
       fun L _ _ p q hr => ?_⟩
     have g1 := h1 L p q hr
     have g2 := h2 L p q hr
     simp only [map_add, map_mul, map_pow]
-    linear_combination (Polynomial.aeval p (A β κ)) ^ rho_inv_mul_rho * g1 +
+    linear_combination (Polynomial.aeval p (A β κ)) ^ hRootMult * g1 +
       (Polynomial.aeval p (A β κ)) ^ m1 * g2
   | mul_X G i h =>
     obtain ⟨m, e, o, h⟩ := h
@@ -139,13 +137,13 @@ theorem quadric_aux_ne_zero {k : Type} [Field k] [CharZero k] {δ β γ σ κ : 
   have e1 : δ + κ ^ 2 = 0 := by linear_combination κ * H - (δ / β ^ 2) * ht - hdb
   have e2 : (16 * κ ^ 2 - δ ^ 3) * σ ^ 2 = 0 := by
     linear_combination (κ * (4 * σ) + δ * γ) * hκ - δ ^ 2 * hs
-  have e3 : 16 * κ ^ 2 - δ ^ 3 = 0 :=
+  have hCubic : 16 * κ ^ 2 - δ ^ 3 = 0 :=
     (mul_eq_zero.mp e2).resolve_right (pow_ne_zero 2 hσ)
-  have hEstimate12 : δ * 14 = 0 := by linear_combination 16 * e1 - e3 - δ * hδ
-  have hDeltaNonneg : δ ≠ 0 := by
+  have hDelta : δ * 14 = 0 := by linear_combination 16 * e1 - hCubic - δ * hδ
+  have hDeltaNeZero : δ ≠ 0 := by
     rintro rfl
     norm_num at hδ
-  exact hDeltaNonneg ((mul_eq_zero.mp hEstimate12).resolve_right (by norm_num))
+  exact hDeltaNeZero ((mul_eq_zero.mp hDelta).resolve_right (by norm_num))
 
 theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 = β ^ 2) (hTwoPos : r + r ≠ 0)
     (hκ : κ ≠ 0) (hB : (B δ β κ).eval r ≠ 0) (e o : Polynomial k)
@@ -156,21 +154,21 @@ theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 
     ring
   have hX : (Polynomial.X - Polynomial.C r) * (Polynomial.X + Polynomial.C r) ≠ 0 :=
     mul_ne_zero (Polynomial.X_sub_C_ne_zero r) (Polynomial.X_add_C_ne_zero r)
-  have hNonneg : A β κ ≠ 0 := by
+  have hANeZero8 : A β κ ≠ 0 := by
     rw [hA]
     exact mul_ne_zero (by simpa using hκ) hX
   have hB0 : B δ β κ ≠ 0 := fun h0 => hB (by rw [h0, Polynomial.eval_zero])
-  have hMassAux : Polynomial.rootMultiplicity r (A β κ) = 1 := by
-    rw [hA, Polynomial.rootMultiplicity_mul (hA ▸ hNonneg), Polynomial.rootMultiplicity_C,
+  have hRootMultA : Polynomial.rootMultiplicity r (A β κ) = 1 := by
+    rw [hA, Polynomial.rootMultiplicity_mul (hA ▸ hANeZero8), Polynomial.rootMultiplicity_C,
       Polynomial.rootMultiplicity_mul hX, Polynomial.rootMultiplicity_X_sub_C_self,
       Polynomial.rootMultiplicity_eq_zero]
     simpa [Polynomial.IsRoot] using hTwoPos
-  have hBLe3 : Polynomial.rootMultiplicity r (-B δ β κ) = 0 :=
+  have hRootMultB : Polynomial.rootMultiplicity r (-B δ β κ) = 0 :=
     Polynomial.rootMultiplicity_eq_zero (by simpa [Polynomial.IsRoot] using hB)
   by_cases ho : o = 0
   · subst ho
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
-      add_zero, mul_eq_zero, pow_eq_zero_iff, hNonneg, or_false] at h
+      add_zero, mul_eq_zero, pow_eq_zero_iff, hANeZero8, or_false] at h
     exact ⟨h, rfl⟩
   · exfalso
     have h' : e * e * A β κ = -B δ β κ * (o * o) := by linear_combination h
@@ -180,9 +178,9 @@ theorem even_odd_eq_zero {k : Type} [Field k] (δ β κ r : k) (hr : κ * r ^ 2 
       rintro rfl
       exact hne2 (by rw [← h']; ring)
     have m1 := Polynomial.rootMultiplicity_mul (x := r) (h' ▸ hne2)
-    have rho_inv_mul_rho := Polynomial.rootMultiplicity_mul (x := r) hne2
-    have hBound2_2 := Polynomial.rootMultiplicity_mul (x := r) (mul_ne_zero he he)
-    have hMul2 := Polynomial.rootMultiplicity_mul (x := r) (mul_ne_zero ho ho)
+    have hRootMult := Polynomial.rootMultiplicity_mul (x := r) hne2
+    have hRootMulE := Polynomial.rootMultiplicity_mul (x := r) (mul_ne_zero he he)
+    have hRootMulO := Polynomial.rootMultiplicity_mul (x := r) (mul_ne_zero ho ho)
     rw [h'] at m1
     omega
 
@@ -256,12 +254,12 @@ theorem chart_ne_zero_of_nonconstant {k L : Type} [Field k] [IsAlgClosed k] [Fie
   have h23 : algebraMap k L δ * algebraMap k L β * (a 2 * a 3) = 0 := by
     rw [← e1, ha0]
     linear_combination a 1 ^ 2 * hs'
-  have hDiffPowLt := (mul_eq_zero.mp h23).resolve_left (mul_ne_zero hD hB)
+  have hFactorZero := (mul_eq_zero.mp h23).resolve_left (mul_ne_zero hD hB)
   by_cases h1 : a 1 = 0
-  · have hZero : a 0 = 0 := by rw [ha0, h1, mul_zero]
+  · have ha0_2 : a 0 = 0 := by rw [ha0, h1, mul_zero]
     have hz : a 2 = 0 ∧ a 3 =     0 := by
-      rw [hZero, h1] at e2
-      rcases mul_eq_zero.mp hDiffPowLt with h2 | h3
+      rw [ha0_2, h1] at e2
+      rcases mul_eq_zero.mp hFactorZero with h2 | h3
       · refine ⟨h2, ?_⟩
         rw [h2] at e2
         have : algebraMap k L     β ^ 2 * a 3 ^ 2 = 0 := by linear_combination e2
@@ -274,11 +272,11 @@ theorem chart_ne_zero_of_nonconstant {k L : Type} [Field k] [IsAlgClosed k] [Fie
     apply not_nonconstant_of_scalar a 0 0 _ hm
     intro i
     fin_cases i
-    · simpa using hZero
+    · simpa using ha0_2
     · simpa using h1
     · simpa using hz.1
     · simpa using hz.2
-  rcases mul_eq_zero.mp hDiffPowLt with h2 | h3
+  rcases mul_eq_zero.mp hFactorZero with h2 | h3
   · obtain ⟨t, ht⟩ := ratio_const_of_sq_eq (u := β ^ 2) (w := δ * γ * σ) (pow_ne_zero 2 hβ) h1 (x := a 3) (by
       rw [h2, ha0] at e2
       simp only [map_mul, map_pow]
@@ -315,7 +313,7 @@ theorem param_algebraMap {k L : Type} [Field k] [Field L] [Algebra k L] (σ β p
 theorem homogeneous_vanish_of_generic {k L : Type} [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L]
     {δ β γ σ : k} (hδ2 : δ ^ 2 = -2) (hβ : β ≠ 0) (hγ : γ ≠ 0) (hs : δ * σ ^ 2 = γ ^ 2)
     {a : Fin 4 → L} (hm : HasTranscendentalRatio k a) (ha : SatisfiesOcticQuadrics δ β γ a) {n : ℕ}
-    {G : MvPolynomial (Fin 4) k} (hG : G.IsHomogeneous n) (hAux7 : MvPolynomial.aeval a G = 0)
+    {G : MvPolynomial (Fin 4) k} (hG : G.IsHomogeneous n) (hVanish86 : MvPolynomial.aeval a G = 0)
     {x : Fin 4 → k} (hx : SatisfiesOcticQuadrics δ β γ x) (hx0 : x 0 - σ * x 1 ≠ 0) :
     MvPolynomial.eval x G = 0 := by
   have hδ : δ ≠ 0 := by
@@ -328,12 +326,12 @@ theorem homogeneous_vanish_of_generic {k L : Type} [Field k] [CharZero k] [IsAlg
     exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
   have h2 : (2 : k) ≠ 0 := two_ne_zero
   have hFourSigmaNe : (4 : k) * σ ≠ 0 := mul_ne_zero (by norm_num) hσ
-  obtain ⟨κ, hKappa4⟩ : ∃ κ : k, κ = δ * γ / (4 * σ) := ⟨_, rfl⟩
-  have hκ : κ * (4 * σ) = δ * γ := by rw [hKappa4, div_mul_cancel₀ _ hFourSigmaNe]
-  have hKappaPos : κ ≠ 0 := by
-    rw [hKappa4]
+  obtain ⟨κ, hKappa⟩ : ∃ κ : k, κ = δ * γ / (4 * σ) := ⟨_, rfl⟩
+  have hκ : κ * (4 * σ) = δ * γ := by rw [hKappa, div_mul_cancel₀ _ hFourSigmaNe]
+  have hKappaNe : κ ≠ 0 := by
+    rw [hKappa]
     exact div_ne_zero (mul_ne_zero hδ hγ) hFourSigmaNe
-  obtain ⟨m, e, o, hReductionBound⟩ := reduce2 σ δ β κ G
+  obtain ⟨m, e, o, hDecomp⟩ := reduce2 σ δ β κ G
   have hA_ne : ∀ t : k, Polynomial.eval t (A β κ) = 0 → Polynomial.eval t (B δ β κ) ≠ 0 := by
     intro t ht
     simp only [A, B, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
@@ -341,16 +339,16 @@ theorem homogeneous_vanish_of_generic {k L : Type} [Field k] [CharZero k] [IsAlg
     exact quadric_aux_ne_zero hδ2 hβ hσ hs hκ t (by linear_combination -ht)
   have hc := chart_ne_zero_of_nonconstant hδ hβ hs hm ha
   have ha' := quadric_smul ha (a 0 - algebraMap k L σ * a 1)⁻¹
-  have hLeAux2 : ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 0 -
+  have hComp : ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 0 -
       algebraMap k L σ * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 1 = 1 := by
     simp only [Pi.smul_apply, smul_eq_mul]
     linear_combination inv_mul_cancel₀ hc
-  obtain ⟨hya, hra⟩ := chart2 hδ hβ hσ h2 hs hκ ha' hLeAux2
-  have hGEval2 : MvPolynomial.aeval ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) G = 0 := by
-    rw [aeval_smul_homogeneous hG, hAux7, mul_zero]
-  have heO := hReductionBound L _ _ hra
-  rw [hya, hGEval2, mul_zero] at heO
-  have hDataZ : Polynomial.aeval (algebraMap k L β * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 2)
+  obtain ⟨hya, hra⟩ := chart2 hδ hβ hσ h2 hs hκ ha' hComp
+  have hGZero : MvPolynomial.aeval ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) G = 0 := by
+    rw [aeval_smul_homogeneous hG, hVanish86, mul_zero]
+  have hRoot := hDecomp L _ _ hra
+  rw [hya, hGZero, mul_zero] at hRoot
+  have hAevalA : Polynomial.aeval (algebraMap k L β * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 2)
       (e ^ 2 * A β κ + B δ β κ * o ^ 2) = 0 := by
     simp only [map_add, map_mul, map_pow]
     linear_combination
@@ -358,31 +356,31 @@ theorem homogeneous_vanish_of_generic {k L : Type} [Field k] [CharZero k] [IsAlg
         ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 3 *
         Polynomial.aeval (algebraMap k L β * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 2) o) *
         Polynomial.aeval (algebraMap k L β * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 2) (A β κ) *
-        heO +
+        hRoot +
       Polynomial.aeval (algebraMap k L β * ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 2) o ^ 2 *
         hra
   by_cases hz : e ^ 2 * A β κ + B δ β κ * o ^ 2 = 0
   · obtain ⟨r, hr⟩ := IsAlgClosed.exists_pow_nat_eq (β ^ 2 / κ) (n := 2) (by norm_num)
-    have hr' : κ * r ^ 2 = β ^ 2 := by rw [hr, mul_div_cancel₀ _ hKappaPos]
+    have hr' : κ * r ^ 2 = β ^ 2 := by rw [hr, mul_div_cancel₀ _ hKappaNe]
     have hr0 : r ≠ 0 := by
       rintro rfl
       apply hβ
       have : β ^ 2 = 0 := by linear_combination -hr'
       exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
-    have hALe : Polynomial.eval r (A β κ) = 0 := by
+    have hEvalA : Polynomial.eval r (A β κ) = 0 := by
       simp only [A, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X]
       linear_combination -hr'
     have hTwoPos : r + r ≠ 0 := by
       rw [← two_mul]
       exact mul_ne_zero h2 hr0
-    obtain ⟨he, ho⟩ := even_odd_eq_zero δ β κ r hr' hTwoPos hKappaPos (hA_ne r hALe) e o hz
+    obtain ⟨he, ho⟩ := even_odd_eq_zero δ β κ r hr' hTwoPos hKappaNe (hA_ne r hEvalA) e o hz
     have hx' := quadric_smul hx (x 0 - σ * x 1)⁻¹
     have h1x : ((x 0 - σ * x 1)⁻¹ • x) 0 - algebraMap k k σ * ((x 0 - σ * x 1)⁻¹ • x) 1 = 1 := by
       simp only [Pi.smul_apply, smul_eq_mul, Algebra.algebraMap_self_apply]
       linear_combination inv_mul_cancel₀ hx0
     obtain ⟨hyx, hrx⟩ := chart2 hδ hβ hσ h2 hs hκ hx' h1x
-    have hx2 := hReductionBound k _ _ hrx
+    have hx2 := hDecomp k _ _ hrx
     rw [hyx, he, ho, map_zero, mul_zero, add_zero] at hx2
     have hAx : Polynomial.aeval (algebraMap k k β * ((x 0 - σ * x 1)⁻¹ • x) 2) (A β κ) ≠ 0 := by
       intro h0
@@ -396,34 +394,34 @@ theorem homogeneous_vanish_of_generic {k L : Type} [Field k] [CharZero k] [IsAlg
     show MvPolynomial.aeval x G = 0
     rw [hxx, aeval_smul_homogeneous hG, hx3, mul_zero]
   · exfalso
-    obtain ⟨c0, hc0⟩ := algebraic_mem_range_algClosed ⟨_, hz, hDataZ⟩
+    obtain ⟨c0, hc0⟩ := algebraic_mem_range_algClosed ⟨_, hz, hAevalA⟩
     have hAa := Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval (A := L) c0 (A β κ)
-    have haBound3 := Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval (A := L) c0 (B δ β κ)
-    rw [hc0] at hAa haBound3
-    rw [hAa, haBound3] at hra
-    have hNonneg : (A β κ).eval c0 ≠ 0 := by
+    have hAevalB := Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval (A := L) c0 (B δ β κ)
+    rw [hc0] at hAa hAevalB
+    rw [hAa, hAevalB] at hra
+    have hANeZero8 : (A β κ).eval c0 ≠ 0 := by
       intro h0
       apply hA_ne c0 h0
       rw [h0, map_zero, mul_zero, zero_add] at hra
       exact (map_eq_zero_iff _ (algebraMap k L).injective).mp hra
-    obtain ⟨d0, hdNonneg⟩ := sqrt_mem_range_algClosed (x := ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 3)
+    obtain ⟨d0, hd0⟩ := sqrt_mem_range_algClosed (x := ((a 0 - algebraMap k L σ * a 1)⁻¹ • a) 3)
       (d := -(B δ β κ).eval c0 / (A β κ).eval c0) (by
-        rw [map_div₀, map_neg, eq_div_iff ((map_ne_zero _).mpr hNonneg)]
+        rw [map_div₀, map_neg, eq_div_iff ((map_ne_zero _).mpr hANeZero8)]
         linear_combination hra)
     apply not_nonconstant_of_scalar a (a 0 - algebraMap k L σ * a 1) (conicParam σ β c0 d0) _ hm
     intro i
     have hi := congrFun hya i
-    rw [← hc0, ← hdNonneg, param_algebraMap] at hi
+    rw [← hc0, ← hd0, param_algebraMap] at hi
     simp only [Pi.smul_apply, smul_eq_mul] at hi
     rw [hi, ← mul_assoc, mul_inv_cancel₀ hc, one_mul]
 
 theorem homogeneous_vanish_degenerate {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L] {δ β γ σ : k}
     (hδ : δ ≠ 0) (hβ : β ≠ 0) (hσ : σ ≠ 0) {x : Fin 4 → k} (hx : SatisfiesOcticQuadrics δ β γ x)
-    (h0 : x 0 - σ * x 1 = 0) (hAtZero : x 0 - -σ * x 1 = 0) {a : Fin 4 → L} {n : ℕ}
-    {G : MvPolynomial (Fin 4) k} (hG : G.IsHomogeneous n) (hAux7 : MvPolynomial.aeval a G = 0) :
+    (h0 : x 0 - σ * x 1 = 0) (hPermZero : x 0 - -σ * x 1 = 0) {a : Fin 4 → L} {n : ℕ}
+    {G : MvPolynomial (Fin 4) k} (hG : G.IsHomogeneous n) (hVanish86 : MvPolynomial.aeval a G = 0) :
     MvPolynomial.eval x G = 0 := by
   have hx1 : x 1 = 0 := by
-    have h3 : (2 * σ) * x 1 = 0 := by linear_combination hAtZero - h0
+    have h3 : (2 * σ) * x 1 = 0 := by linear_combination hPermZero - h0
     exact (mul_eq_zero.mp h3).resolve_left (mul_ne_zero two_ne_zero hσ)
   have hx0 : x 0 = 0 := by linear_combination h0 + σ * hx1
   obtain ⟨e1, e2⟩ := hx
@@ -443,37 +441,37 @@ theorem homogeneous_vanish_degenerate {k L : Type} [Field k] [CharZero k] [Field
     funext i
     fin_cases i
     exacts [hx0, hx1, hz.1, hz.2]
-  have hEval17 := aeval_smul_homogeneous hG (0 : L) a
-  rw [hAux7, mul_zero] at hEval17
-  have hOff2 : (0 : L) • a = algebraMap k L ∘ (fun _ : Fin 4 => (0 : k)) := by
+  have hGAt := aeval_smul_homogeneous hG (0 : L) a
+  rw [hVanish86, mul_zero] at hGAt
+  have hZeroSMul : (0 : L) • a = algebraMap k L ∘ (fun _ : Fin 4 => (0 : k)) := by
     funext i
     simp
-  rw [hOff2, MvPolynomial.aeval_algebraMap_apply] at hEval17
+  rw [hZeroSMul, MvPolynomial.aeval_algebraMap_apply] at hGAt
   rw [hxz]
-  have hEvalZero28 := (map_eq_zero_iff _ (algebraMap k L).injective).mp hEval17
-  exact hEvalZero28
+  have hEvalZero := (map_eq_zero_iff _ (algebraMap k L).injective).mp hGAt
+  exact hEvalZero
 
 theorem cone_mem_quadric {k L : Type} [Field k] [Field L] [Algebra k L] {δ β γ : k} {a : Fin 4 → L}
     (ha : SatisfiesOcticQuadrics δ β γ a) {x : Fin 4 → k} (hx : x ∈ homogeneousVanishingLocus k a) : SatisfiesOcticQuadrics δ β γ x := by
   obtain ⟨e1, e2⟩ := ha
   simp only [Algebra.smul_def, map_mul, map_pow] at e1 e2
   simp only [homogeneousVanishingLocus, Set.mem_ofPred_eq] at hx
-  have hGOne : (MvPolynomial.C δ * MvPolynomial.X 0 ^ 2 - MvPolynomial.C (γ ^ 2) *
+  have hEqFirst : (MvPolynomial.C δ * MvPolynomial.X 0 ^ 2 - MvPolynomial.C (γ ^ 2) *
       MvPolynomial.X 1 ^ 2 - MvPolynomial.C (δ * β) * (MvPolynomial.X 2 * MvPolynomial.X 3) :
       MvPolynomial (Fin 4) k).IsHomogeneous 2 :=
     ((MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _).sub
       (MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _)).sub
       (((MvPolynomial.isHomogeneous_X _ _).mul (MvPolynomial.isHomogeneous_X _ _)).C_mul _)
-  have hGSq : (MvPolynomial.C δ * MvPolynomial.X 2 ^ 2 + MvPolynomial.C (β ^ 2) *
+  have hEqSecond : (MvPolynomial.C δ * MvPolynomial.X 2 ^ 2 + MvPolynomial.C (β ^ 2) *
       MvPolynomial.X 3 ^ 2 - MvPolynomial.C (δ * γ) * (MvPolynomial.X 0 * MvPolynomial.X 1) :
       MvPolynomial (Fin 4) k).IsHomogeneous 2 :=
     ((MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _).add
       (MvPolynomial.isHomogeneous_C_mul_X_pow _ _ _)).sub
       (((MvPolynomial.isHomogeneous_X _ _).mul (MvPolynomial.isHomogeneous_X _ _)).C_mul _)
-  have f1 := hx 2 _ hGOne (by
+  have f1 := hx 2 _ hEqFirst (by
     simp only [map_sub, map_mul, map_pow, MvPolynomial.aeval_C, MvPolynomial.aeval_X]
     linear_combination e1)
-  have f2 := hx 2 _ hGSq (by
+  have f2 := hx 2 _ hEqSecond (by
     simp only [map_sub, map_add, map_mul, map_pow, MvPolynomial.aeval_C, MvPolynomial.aeval_X]
     linear_combination e2)
   simp only [map_sub, map_add, map_mul, map_pow, MvPolynomial.eval_C, MvPolynomial.eval_X] at f1 f2
@@ -499,19 +497,19 @@ theorem quadric_cone_closed : QuadricConeEquality := by
     exact quadric_cone_closed.cone_mem_quadric ha hx
   · intro hx
     simp only [homogeneousVanishingLocus, Set.mem_ofPred_eq]
-    intro n G hG hAux7
+    intro n G hG hVanish86
     obtain ⟨σ, hσ⟩ := IsAlgClosed.exists_pow_nat_eq (γ ^ 2 / δ) (n := 2) (by norm_num)
     have hs : δ * σ ^ 2 = γ ^ 2 := by rw [hσ, mul_div_cancel₀ _ hδ]
     have hs' : δ * (-σ) ^ 2 = γ ^ 2 := by rw [neg_sq]; exact hs
-    have hSigma : σ ≠ 0 := by
+    have hSigmaNe : σ ≠ 0 := by
       rintro rfl
       apply hγ
       have : γ ^ 2 = 0 := by linear_combination -hs
       exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
     by_cases h0 : x 0 - σ * x 1 = 0
-    · by_cases hAtZero : x 0 - -σ * x 1 = 0
-      · exact quadric_cone_closed.homogeneous_vanish_degenerate hδ hβ hSigma hx h0 hAtZero hG hAux7
-      · exact quadric_cone_closed.homogeneous_vanish_of_generic hδ2 hβ hγ hs' hm ha hG hAux7 hx hAtZero
-    · exact quadric_cone_closed.homogeneous_vanish_of_generic hδ2 hβ hγ hs hm ha hG hAux7 hx h0
+    · by_cases hPermZero : x 0 - -σ * x 1 = 0
+      · exact quadric_cone_closed.homogeneous_vanish_degenerate hδ hβ hSigmaNe hx h0 hPermZero hG hVanish86
+      · exact quadric_cone_closed.homogeneous_vanish_of_generic hδ2 hβ hγ hs' hm ha hG hVanish86 hx hPermZero
+    · exact quadric_cone_closed.homogeneous_vanish_of_generic hδ2 hβ hγ hs hm ha hG hVanish86 hx h0
 
 end ArithmeticCore.PlaneOctic2

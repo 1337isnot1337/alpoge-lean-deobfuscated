@@ -24,7 +24,7 @@ def frickeTorsionValue (p : ℕ) (a : Fin 2 → ZMod p) (τ : ℍ) : ℂ := fric
 omit [Fact p.Prime] in
 theorem scaledTorsionX_eq (P : SixthRootPoint) (a : Fin 2 → ZMod p) : frickeTorsionValue p a P.τ = 12 * p * P.c₄ * P.c₆ * P.x p a := by
   have := frame_u_ne_zero P
-  simp only [frickeTorsionValue, frickeScale, frickeFunction, SixthRootPoint.c₄, SixthRootPoint.c₆, SixthRootPoint.x, ← P.additional_joint_input_proof]
+  simp only [frickeTorsionValue, frickeScale, frickeFunction, SixthRootPoint.c₄, SixthRootPoint.c₆, SixthRootPoint.x, ← P.u_pow_six]
   simp; field_simp
 
 def XCoordinateRelation {R : Type} [CommRing R] (p : ℕ) (j x y s t : R) : Prop :=
@@ -63,18 +63,18 @@ theorem torsionX_relation (τ : ℍ) {a b : Fin 2 → ZMod p} (h1 : a ≠ 0) (h2
       rw [← map_add, ← sub_eq_zero, ← map_sub, k]
       convert (C.div_mem_lattice_iff2 (N := p) (w := fun i => ((a + b) i).val - (a i).val - (b i).val)).2 fun i => by simp using 1
       simp only [C.torsionPoint_eq, C.point2]; push_cast; ring
-  have hbStep : φ (torsionPoint p (a - b) P.τ) = φ (torsionPoint p a P.τ) - φ (torsionPoint p b P.τ) := by
+  have hTorsionSub : φ (torsionPoint p (a - b) P.τ) = φ (torsionPoint p a P.τ) - φ (torsionPoint p b P.τ) := by
     rw [eq_sub_iff_add_eq, ← ad, sub_add_cancel]
   have n : ∀ {a}, a ≠ 0 → φ (torsionPoint p a P.τ) ≠ 0 := fun h z => h (C.torsionPoint_mem_lattice_iff.1 ((k _).1 z))
-  have c := xRep_add_add_sub_mul_sq _ _ (n h1) (n h2) (ad a b ▸ n h3) (hbStep ▸ n h4)
-  rw [← ad, ← hbStep, x _ (mt C.torsionPoint_mem_lattice_iff.1 h1), x _ (mt C.torsionPoint_mem_lattice_iff.1 h2), x _ (mt C.torsionPoint_mem_lattice_iff.1 h3), x _ (mt C.torsionPoint_mem_lattice_iff.1 h4)] at c
+  have c := xRep_add_add_sub_mul_sq _ _ (n h1) (n h2) (ad a b ▸ n h3) (hTorsionSub ▸ n h4)
+  rw [← ad, ← hTorsionSub, x _ (mt C.torsionPoint_mem_lattice_iff.1 h1), x _ (mt C.torsionPoint_mem_lattice_iff.1 h2), x _ (mt C.torsionPoint_mem_lattice_iff.1 h3), x _ (mt C.torsionPoint_mem_lattice_iff.1 h4)] at c
   have := frame_u_ne_zero P
   simp only [XCoordinateRelation, scaledTorsionX_eq, j_sub_1728_eq_c6_sq]
   rw [j_eq_c4_cube]
   simp only [b₂, SixthRootPoint.x, torsionWeierstrassP] at c ⊢
-  have hEstimate12 : (periodPairOf P.τ).g₂ = P.c₄ * P.u ^ 2 / 12 := by simp only [SixthRootPoint.c₄, latticeC4]; field_simp
-  have hSix2 : (periodPairOf P.τ).g₃ = P.c₆ * P.u ^ 3 / 216 := by simp only [SixthRootPoint.c₆, latticeC6]; field_simp
-  rw [hEstimate12, hSix2] at c
+  have hG2Eq : (periodPairOf P.τ).g₂ = P.c₄ * P.u ^ 2 / 12 := by simp only [SixthRootPoint.c₄, latticeC4]; field_simp
+  have hG3Eq : (periodPairOf P.τ).g₃ = P.c₆ * P.u ^ 3 / 216 := by simp only [SixthRootPoint.c₆, latticeC6]; field_simp
+  rw [hG2Eq, hG3Eq] at c
   field_simp
   linear_combination 1728 * p ^ 3 * P.c₄ ^ 3 * P.c₆ ^ 3 * c
 

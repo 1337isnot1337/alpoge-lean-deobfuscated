@@ -13,12 +13,12 @@ theorem exists_rank_preservation_certificate : rankPreservationCertificate := by
   intro F _ _ m n A l hl hA
   classical
   set B := A.map (algebraMap (𝓞 F) F) with hB
-  obtain ⟨a, c, ha, hDetAux4⟩ := ArithmeticCore.D.Matrix2.exists_full_rank_minor B
+  obtain ⟨a, c, ha, hSubmatrixDet⟩ := ArithmeticCore.D.Matrix2.exists_full_rank_minor B
   set δ : 𝓞 F := (A.submatrix a c).det with hδ
   have hCastDeltaEq : ((δ : 𝓞 F) : F) = (B.submatrix a c).det := RingHom.map_det _ _
   have hDeltaNeZero : δ ≠ 0 := by
     intro h0
-    apply hDetAux4
+    apply hSubmatrixDet
     rw [← hCastDeltaEq, h0]
     rfl
   refine ⟨δ, hDeltaNeZero, ?_, ?_⟩
@@ -51,11 +51,11 @@ theorem exists_rank_preservation_certificate : rankPreservationCertificate := by
           push_cast
           ring
   ·
-    intro K _ φ hPhiNeZero
+    intro K _ φ hPhiInjective
     have hMappedMinorDetNeZero : ((A.map φ).submatrix a c).det ≠ 0 := by
       have : (A.map φ).submatrix a c = φ.mapMatrix (A.submatrix a c) := rfl
       rw [this, ← RingHom.map_det]
-      exact hPhiNeZero
+      exact hPhiInjective
     calc B.rank = Fintype.card (Fin B.rank) := (Fintype.card_fin _).symm
       _ ≤ (A.map φ).rank := ArithmeticCore.D.Matrix2.submatrix_det_bound _ a c hMappedMinorDetNeZero
 

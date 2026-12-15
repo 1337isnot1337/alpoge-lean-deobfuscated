@@ -1,0 +1,72 @@
+/- Reading edition
+Combines all previously established component results to prove the sharp root height
+statement together with a companion statement, and packages the prerequisite structure
+from its individual fields.
+-/
+
+import P.GeometricBounds.C.CurveArithmeticStatementsAndAssembly
+import P.GeometricBounds.E.ExplicitConstantsForHeightBounds
+import P.GeometricBounds.H.HolomorphicAreaChangeOfVariables
+import P.GeometricBounds.A.AuxiliaryQuarticPowerSubstitution
+import P.GeometricBounds.S.SexticDifferentialAtVanishingParameters
+import P.GeometricBounds.G.GeneratorHeightDiscriminantEstimate
+import P.GeometricBounds.S.SharpnessOfDiscriminantCoefficient
+import P.GeometricBounds.S.SexticLocalDifferentialBounds
+import P.GeometricBounds.U.UniformSexticMassEstimate
+import P.GeometricBounds.E.ExplicitSexticRationalPointBounds
+import P.GeometricBounds.S.SexticFamilyGeometryAndMultiplicity
+import P.GeometricBounds.H.HyperellipticPresentationConstruction
+import P.GeometricBounds.P.PolynomialRatioMassIntegrability
+import P.GeometricBounds.P.ProductFormulaCorrectionTerms
+import P.GeometricBounds.H.HyperellipticDifferentialBounds
+import P.GeometricBounds.L.LaurentExpansionsAtInfinity
+import P.GeometricBounds.H.HeightBelowAssembly
+import P.GeometricBounds.L.LaurentSeriesDerivativeLeibnizRule
+import P.GeometricBounds.M.MordellCurveUnboundedHeights
+import P.GeometricBounds.H.HyperellipticMassViaFourBranches
+import P.GeometricBounds.D.DifferentialBoundAtSimpleOrDoubleRoots
+import P.GeometricBounds.H.HyperellipticQuadraticNormalForm
+import P.GeometricBounds.L.LocalExpansionAndDifferentialRegularity
+import P.GeometricBounds.L.LaurentEmbeddingAtRationalPoint
+import P.GeometricBounds.P.PrimeSumBoundByPrincipalIdealNorm
+import P.GeometricBounds.S.SharpRootsHeightBound
+import P.GeometricBounds.Q.QuadraticFieldDiscriminantHeight
+import P.GeometricBounds.B.BezoutPowerFromFiberSeparability
+import P.GeometricBounds.H.HyperellipticGoodGenusReduction
+import P.GeometricBounds.S.ScaledHyperellipticDifferentialDecomposition
+import P.GeometricBounds.R.ReciprocalHyperellipticPresentation
+import P.GeometricBounds.R.RootFieldDegreeAndHeight
+
+namespace ArithmeticCore.MilnorWood2.Algebra3
+
+theorem sharp_inequalities_and_all_degrees : RootsHeightSharp ∧ DiscriminantCoefficientSharp :=
+  arithmetic_conclusions_of_inputs field_arithmetic_inputs hyperelliptic_presentation_exists matched_generated laurent_point_embedding_holds reciprocal_presentation derivation_input_holds residue_filtrations_of_cancellation
+    exists_laurent_derivation bezout_power_of_fiber_separability scaled_differential_decomposition regularity_from_differential_inputs curve_area_bound_proof laplacian_mass_from_stokes_flux finite_mass_of_monomial_integrability
+    finite_correction_sum_holds prime_sum_bound_for_integer height_below_holds divisorial_bound_of_unit_derivative sextic_family_geometry monomial_lift_from_series sextic_bounds_from_local_estimates
+    eventual_sextic_mass_bound sextic_rational_point_bounds sharp_roots_height_holds height_bound_of_differential_inputs fixed_curve_reduction_properties unbounded_heights_on_mordell exists_root_field
+    integer_form_coefficient_bound quadratic_discriminant_height_bound discr_sharpness_from_root_fields
+
+theorem before : CurveArithmeticPrerequisites where
+  toFieldArithmeticInputs := field_arithmetic_inputs
+  slope := closing_condition.1
+  hCurve3 := closing_condition.2
+  matching2 := hyperelliptic_presentation_exists
+  normal := matched_generated
+  forward2 := laurent_point_embedding_holds matched_generated
+  reverse := reciprocal_presentation
+  derivation2 := derivation_input_holds field_arithmetic_inputs matched_generated (laurent_point_embedding_holds matched_generated) reciprocal_presentation
+  leibniz := exists_laurent_derivation
+  radical := bezout_power_of_fiber_separability
+  baseData11 := scaled_differential_decomposition
+  lowDegreePacking := curve_area_bound_proof
+  hFinSum := finite_correction_sum_holds
+  input_bound := prime_sum_bound_for_integer
+  extensionData := sextic_family_geometry
+  compatibility3 := sextic_bounds_from_local_estimates reciprocal_presentation bezout_power_of_fiber_separability scaled_differential_decomposition divisorial_bound_of_unit_derivative sextic_family_geometry monomial_lift_from_series
+  fieldData2 := eventual_sextic_mass_bound
+  rootData3 := sextic_rational_point_bounds
+  rootExtension := unbounded_heights_on_mordell
+  initial4 := exists_root_field
+  final2 := quadratic_discriminant_height_bound
+
+end ArithmeticCore.MilnorWood2.Algebra3

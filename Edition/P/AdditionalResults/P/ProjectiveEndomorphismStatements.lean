@@ -18,12 +18,12 @@ structure ProjectiveEndomorphism (K : Type) [Field K] (N δ : ℕ) where
 variable {K : Type} [Field K] {N δ : ℕ}
 noncomputable def ProjectiveEndomorphism.act2 (f : ProjectiveEndomorphism K N δ) (x : Fin (N + 1) → K) : Fin (N + 1) → K := fun i => eval x (f.F i)
 def ProjectiveEndomorphism.FrameReduction (f : ProjectiveEndomorphism K N δ) (x : Fin (N + 1) → K) : Prop := ∃ (m n : ℕ) (c : K), m < n ∧ f.act2^[n] x = c • f.act2^[m] x
-noncomputable def ProjectiveEndomorphism.canon2 [NumberField K] (f : ProjectiveEndomorphism K N δ) (x : Fin (N + 1) → K) : ℝ :=
+noncomputable def ProjectiveEndomorphism.canonicalHeight8 [NumberField K] (f : ProjectiveEndomorphism K N δ) (x : Fin (N + 1) → K) : ℝ :=
   Filter.limUnder Filter.atTop fun n : ℕ => Height.logHeight (f.act2^[n] x) / (δ : ℝ) ^ n
 
 def SmallPointCountBound : Prop := ∀ N δ, 1 ≤ N → 2 ≤ δ → ∃ c κ : ℕ, ∀ (K : Type) [Field K] [NumberField K] (f : ProjectiveEndomorphism K N δ),
   ∃ (G : MvPolynomial (Fin (N + 1)) K) (e : ℕ), G ≠ 0 ∧ G.IsHomogeneous e ∧ e ≤ c * Module.finrank ℚ K ^ κ ∧
-    ∀ x, x ≠ 0 → (c * Module.finrank ℚ K ^ κ : ℕ) * f.canon2 x ≤ 1 → eval x G = 0
+    ∀ x, x ≠ 0 → (c * Module.finrank ℚ K ^ κ : ℕ) * f.canonicalHeight8 x ≤ 1 → eval x G = 0
 def UniformPreperiodicHypersurface : Prop := ∀ N δ, 1 ≤ N → 2 ≤ δ → ∃ c κ : ℕ, ∀ (K : Type) [Field K] [NumberField K] (f : ProjectiveEndomorphism K N δ),
   ∃ (G : MvPolynomial (Fin (N + 1)) K) (e : ℕ), G ≠ 0 ∧ G.IsHomogeneous e ∧ e ≤ c * Module.finrank ℚ K ^ κ ∧
     ∀ x, x ≠ 0 → f.FrameReduction x → eval x G = 0

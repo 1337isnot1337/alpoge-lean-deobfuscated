@@ -32,8 +32,7 @@ private theorem pair_bounded_mono {P : Pair} {T : Fin P.n → Fin (P.M + 1)} {a 
     fun j => bounded_mono120 (h.2.2.2 j) hab⟩
 
 private theorem period_representation_sized_mono {P : Pair} {m k N : ℕ} {f : Fin N → P.K}
-    {𝒞 : importedCharts.PeriodRepresentation P m k f} {a b : ℕ} (h : PeriodRepresentationSized a 𝒞) (hab :
-        a ≤ b) : PeriodRepresentationSized b 𝒞 :=
+    {𝒞 : importedCharts.PeriodRepresentation P m k f} {a b : ℕ} (h : PeriodRepresentationSized a 𝒞) (hab : a ≤ b) : PeriodRepresentationSized b 𝒞 :=
   ⟨h.1.trans hab, fun t => ⟨bounded_mono120 (h.2.1 t).1 hab, bounded_mono120 (h.2.1 t).2 hab⟩,
     fun t i c => bounded_mono120 (h.2.2.1 t i c) hab,
     fun t c l i => quot_of_size_mono (h.2.2.2 t c l i) hab⟩
@@ -85,18 +84,18 @@ theorem specialization_height_from_sections : SpecializationHeightFromSections :
   set R : ℝ := ↑(G (2 * G g + g + d))
   set D := 1 + Real.log |(discr F : ℝ)|
   have h0 : 0 ≤ h := div_nonneg (logHeight_nonneg _) hd.le
-  have hHeightBound25 : h ≤ G g * (1 + L) := by
+  have hhBound : h ≤ G g * (1 + L) := by
     rw [div_le_iff₀ hd]
     calc logHeight y ≤ G g * (d + logHeight fun i => aeval y (p i)) := hSection
       _ = G g * (1 + L) * d := by simp only [L]; field_simp
   have hε : (G g : ℝ) * (1 / (2 * G g + g + 1)) ≤ 1 / 2 := by
     rw [mul_one_div, div_le_iff₀ (by positivity)]; nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
-  have hgGrowth : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
-  have hRBound : (0 : ℝ) ≤ R := Nat.cast_nonneg _
+  have hGgNonneg : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
+  have hRNonneg : (0 : ℝ) ≤ R := Nat.cast_nonneg _
   have hl : h ≤ 2 * G g + 2 * G g * m * P.truncCount2 y + 2 * G g * R * D := by
-    nlinarith [mul_le_mul_of_nonneg_left hMulBound18 hgGrowth, mul_le_mul_of_nonneg_right hε h0]
+    nlinarith [mul_le_mul_of_nonneg_left hMulBound18 hGgNonneg, mul_le_mul_of_nonneg_right hε h0]
   nlinarith [mul_le_mul_of_nonneg_right hA' htc,
     mul_le_mul_of_nonneg_right hB' (by linarith : (0 : ℝ) ≤ D),
-    mul_nonneg hgGrowth (by linarith : (0 : ℝ) ≤ D - 1)]
+    mul_nonneg hGgNonneg (by linarith : (0 : ℝ) ≤ D - 1)]
 
 end ArithmeticCore.V.Vojta.Lang2

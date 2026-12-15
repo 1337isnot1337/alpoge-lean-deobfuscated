@@ -58,10 +58,10 @@ theorem weighted_copies_of_degree_one_quotient (jump_iterate_property : Quantita
         ∀ i, τ (.inr (some (f, true, i))) ≤ s) →
       ∀ k'' ≥ n * k + 2 + degBound2, WeightedCopyFamily p _ n (specialize c' den) (fun l => specialize c' (num l))
         QuotientClosure.GridBoundary.coordinate8 (.inr (.inr 0)) τ (τ (.inl (.inr (.inr 1))) + s' + (n * k : ℕ) * s) e k'' := by
-  intro p _ c' c hc m A R h h0 he hA4 hVal2 τ s s' hs hτ k'' hk''
+  intro p _ c' c hc m A R h h0 he hCompat signBit τ s s' hs hτ k'' hk''
   obtain ⟨-, -, -, hResidueCondition, hResidueBound⟩ := jump_iterate_property p (PrimeCoordinates.PrimeFieldClosure p) n
-  choose R' hR' using fun i f => hResidueBound k (R i f) hn ((hA4 i).2 f)
-  choose A' hA' using fun i => hResidueBound k (A i) hn (hA4 i).1
+  choose R' hR' using fun i f => hResidueBound k (R i f) hn ((hCompat i).2 f)
+  choose A' hA' using fun i => hResidueBound k (A i) hn (hCompat i).1
   have hk : ((n * k + 2 + degBound2 : ℕ) : ℝ) ≤ k'' := by exact_mod_cast hk''
   simp only [Nat.cast_add, Nat.cast_ofNat] at hk
   have hDegBoundNonneg : (0 : ℝ) ≤ degBound2 := Nat.cast_nonneg _
@@ -111,22 +111,22 @@ theorem weighted_copies_of_degree_one_quotient (jump_iterate_property : Quantita
     obtain ⟨-, -, hD, hB, hUnitAux, -, -⟩ := hunit.1 hden
     obtain ⟨hz, hComponentEq⟩ := (hComponents hden (x ∘ Sum.inr)).1 hrel
     simp only [Function.comp_apply] at hz hComponentEq hAuxBlockCompatibility hUnitAux
-    obtain ⟨dInv, hTSq⟩ := hD.exists_left_inv
-    obtain ⟨q, hqv, hSumLeHalf⟩ := hVal2 S t Θ (fun f => dInv * evalCoeffPoly cc t Θ (𝒜.β f))
+    obtain ⟨dInv, hdInv⟩ := hD.exists_left_inv
+    obtain ⟨q, hqv, hSumLeHalf⟩ := signBit S t Θ (fun f => dInv * evalCoeffPoly cc t Θ (𝒜.β f))
       (fun f j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (coeff_zero_ne_zero_of_is_unit hD) hΘ
-      (fun f j => mul_mul_cancel_of_mul_eq_one hTSq _) (fun f => mul_mul_cancel_of_mul_eq_one hTSq _)
+      (fun f j => mul_mul_cancel_of_mul_eq_one hdInv _) (fun f => mul_mul_cancel_of_mul_eq_one hdInv _)
     have hQ : ∀ i f, q i = frobeniusMap p n S (dInv * evalCoeffPoly cc t Θ (𝒜.β f)) *
         ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f => hqv i f
     have hRightCoordEq : ∀ f b j, x (.inr (some (f, b, j))) =
         x (.inl (GridBoundary.exists_shift_large_norm_denominator f b)) * (dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) := fun f b j => by
-      linear_combination dInv * hz f b j - x (.inr (some (f, b, j))) * hTSq
+      linear_combination dInv * hz f b j - x (.inr (some (f, b, j))) * hdInv
     have hEvalPullEq : ∀ i f b, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) =
         frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
           ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f b => by
       rw [(hResidueCondition _ (grid_block_index_injective b f)).2.2.1 S x]
       exact (hR' i f).2.2 S (x ∘ gridBlockIndex b f) _ (coeff_zero_ne_zero_of_is_unit (hUnitAux f b)) (fun j => hRightCoordEq f b j)
     have hd : frobeniusMap p n S dInv * frobeniusMap p n S (evaluationHom2 cc t 𝒜.D) = 1 := by
-      rw [← map_mul, hTSq, map_one]
+      rw [← map_mul, hdInv, map_one]
     have hEvalPullMul : ∀ i f b, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) *
         frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) = frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
           frobeniusMap p n S (evaluationHom2 cc t 𝒜.D) * q i := fun i f b => by

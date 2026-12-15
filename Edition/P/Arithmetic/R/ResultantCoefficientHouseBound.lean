@@ -63,7 +63,7 @@ private theorem log_max_one_le_resultant_bound {x L : ℝ} (a N d : ℕ) (hL : 0
   have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hECastEq : (e : ℝ) = N * (N + 1) := by rw [heDef]; push_cast; ring
-  have hUpper2 : (degreeParameter2 a N d : ℝ) = ((N : ℝ) * N + e * (2 * (a : ℝ) * N + 2 * N + 1)) +
+  have hValueEq : (degreeParameter2 a N d : ℝ) = ((N : ℝ) * N + e * (2 * (a : ℝ) * N + 2 * N + 1)) +
       ((N + 1) * (2 * (a : ℝ) * N + 2 * N + 1) + 2 * N + 1) := by
     rw [hECastEq]
     unfold degreeParameter2
@@ -73,7 +73,7 @@ private theorem log_max_one_le_resultant_bound {x L : ℝ} (a N d : ℕ) (hL : 0
   have hELeSum : (e : ℝ) ≤ (N : ℝ) * N + e * (2 * (a : ℝ) * N + 2 * N + 1) := by
     have hEProdNonneg : (0 : ℝ) ≤ e * (2 * (a : ℝ) * N + 2 * N) := by positivity
     nlinarith
-  rw [hUpper2]
+  rw [hValueEq]
   nlinarith [mul_nonneg hR hL, mul_nonneg (sub_nonneg.2 hELeSum) hL]
 
 theorem resultant_coeff_bound_holds : NormCoeffBoundStatement degreeParameter2 := by

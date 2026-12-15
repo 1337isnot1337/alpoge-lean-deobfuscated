@@ -35,7 +35,7 @@ open RadicalMulSPartBound in
 theorem radical_mul_s_part_le : RadicalMulSPartBound := by
   intro S k hk
   set P := fun p : ℕ => p ∈ S
-  have hMemRadical : abcRadical k = (∏ p ∈ k.primeFactors with P p, p) *
+  have hFactorEq : abcRadical k = (∏ p ∈ k.primeFactors with P p, p) *
       ∏ p ∈ k.primeFactors with ¬ P p, p :=
     (Finset.prod_filter_mul_prod_filter_not _ _ _).symm
   have hk' : k = (∏ p ∈ k.primeFactors with P p, p ^ k.factorization p) *
@@ -49,7 +49,7 @@ theorem radical_mul_s_part_le : RadicalMulSPartBound := by
       intro p hp
       simp only [P, Finset.mem_filter, Nat.mem_primeFactors] at hp ⊢
       exact ⟨hp.2, hp.1.1⟩
-  have hPowBound8 : ∏ p ∈ k.primeFactors with ¬ P p, p ≤
+  have hProdLe : ∏ p ∈ k.primeFactors with ¬ P p, p ≤
       ∏ p ∈ k.primeFactors with ¬ P p, p ^ k.factorization p := by
     apply Finset.prod_le_prod
     intro p hp
@@ -57,7 +57,7 @@ theorem radical_mul_s_part_le : RadicalMulSPartBound := by
     apply Nat.le_self_pow
     rw [← Nat.support_factorization] at hp'
     exact Finsupp.mem_support_iff.1 hp'
-  rw [s_part_eq_prod_prime_factors, hMemRadical]
+  rw [s_part_eq_prod_prime_factors, hFactorEq]
   conv_rhs => rw [hk']
   calc (∏ p ∈ k.primeFactors with P p, p) * (∏ p ∈ k.primeFactors with ¬ P p, p) *
         ∏ p ∈ k.primeFactors with p ∈ S, p ^ k.factorization p

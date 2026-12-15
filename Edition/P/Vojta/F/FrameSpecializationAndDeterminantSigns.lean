@@ -114,7 +114,7 @@ theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := b
     congr 1
     ext y
     simp [c]
-  obtain ⟨Φ, B', _, _, 𝓜, ϑ, v, fiberSumTensor, hcomplete, hdl, hW, heAux, hph, hfr⟩ := model X hs _ c hκ B ξ hξ
+  obtain ⟨Φ, B', _, _, 𝓜, ϑ, v, hModel, hcomplete, hdl, hW, hModelAux, hph, hfr⟩ := model X hs _ c hκ B ξ hξ
   choose node perm hπ using hfr
   let G : Finset X.K := t ∪ Finset.univ.image X.T ∪ {ϑ, (evaluationHom2 c X.T 𝓜.dl)⁻¹} ∪ Finset.univ.image v ∪
     Finset.univ.image (fun p : B × Fin X.s => ξ p.1 p.2) ∪ Finset.univ.image (fun β => logJacobianDet X.D (ξ β))
@@ -122,33 +122,33 @@ theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := b
   · rw [← hgen]
     exact IntermediateField.subset_adjoin ℚ _ hy
   intro δ hδ C
-  obtain ⟨e, he⟩ := gate _ Φ B' X.s 𝓜 (differenceChartEquations c) hs fiberSumTensor hcomplete δ hδ C
+  obtain ⟨e, he⟩ := gate _ Φ B' X.s 𝓜 (differenceChartEquations c) hs hModel hcomplete δ hδ C
   refine ⟨e, fun d hd r hr => ?_⟩
   obtain ⟨ρ, hρ, hF⟩ := he d hd r hr
-  refine ⟨ρ, hρ, fun F _ _ hdeg z J hA hdisc hS hC a b hsum => ?_⟩
+  refine ⟨ρ, hρ, fun F _ _ hFSpec z J hA hdisc hS hC a b hsum => ?_⟩
   have hc : ∀ g, c g ∈ z.A := fun g => hA _ (by simp [G, c])
   have hT : ∀ i, X.T i ∈ z.A := fun i => hA _ (by simp [G])
-  have hComparisonStep : ϑ ∈ z.A := hA _ (by simp [G])
+  have hThetaMem : ϑ ∈ z.A := hA _ (by simp [G])
   have hinv : (evaluationHom2 c X.T 𝓜.dl)⁻¹ ∈ z.A := hA _ (by simp [G])
-  have hWitness : ∀ f, v f ∈ z.A := fun f => hA _ (by simp [G])
+  have hVMem : ∀ f, v f ∈ z.A := fun f => hA _ (by simp [G])
   have hL : ∀ β, logJacobianDet X.D (ξ β) ∈ z.A := fun β => hA _ (by simp [G])
-  obtain ⟨hLogDerivMem, hComp16⟩ := mem_and_val_eval_params_and_vars z c X.T hc hT 𝓜.dl
-  have hlAux3 : evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl ≠ 0 := by
-    rw [← hComp16]
+  obtain ⟨hEvalMem, hEvalVal⟩ := mem_and_val_eval_params_and_vars z c X.T hc hT 𝓜.dl
+  have hEvalNe : evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl ≠ 0 := by
+    rw [← hEvalVal]
     intro h0
-    have h1 := mem_and_val_mul z hLogDerivMem hinv
+    have h1 := mem_and_val_mul z hEvalMem hinv
     rw [mul_inv_cancel₀ hdl, val_one2, h0, zero_mul] at h1
     exact one_ne_zero h1
-  have hPreserved : VanishesOnIdeal (differenceChartEquations c) (z.val ∘ c) := by
+  have hCondC : VanishesOnIdeal (differenceChartEquations c) (z.val ∘ c) := by
     intro g hg
     rw [← (aeval_mem_and_val_aeval28 z c hc g).2, (RingHom.mem_ker).1 hg, val_zero2]
   have hW' : evalCoeffPoly (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) 𝓜.W = 0 := by
-    rw [← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hComparisonStep 𝓜.W).2, hW, val_zero2]
-  have hElim3 : ∀ f, evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl * (z.val ∘ v) f =
+    rw [← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem 𝓜.W).2, hW, val_zero2]
+  have hMulEq : ∀ f, evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl * (z.val ∘ v) f =
       evalCoeffPoly (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (𝓜.el f) := by
     intro f
-    rw [← hComp16, ← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hComparisonStep (𝓜.el f)).2, ← heAux f, Function.comp_apply,
-      mem_and_val_mul z hLogDerivMem (hWitness f)]
+    rw [← hEvalVal, ← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem (𝓜.el f)).2, ← hModelAux f, Function.comp_apply,
+      mem_and_val_mul z hEvalMem (hVMem f)]
   have hj : ∀ β, (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = z.val (logJacobianDet X.D (ξ β)) ∨
       (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = -z.val (logJacobianDet X.D (ξ β)) := by
     intro β
@@ -157,20 +157,20 @@ theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := b
     rcases logDerivDet_perm_eq_or_neg X.D (ξ β) (perm β) with h | h <;> rw [h] at h1
     · left
       apply inv_eq_of_mul_eq_one_right
-      rw [← mem_and_val_mul z (hWitness _) (hL β), h1, val_one2]
+      rw [← mem_and_val_mul z (hVMem _) (hL β), h1, val_one2]
     · right
       apply inv_eq_of_mul_eq_one_right
-      rw [← val_neg2 z (hL β), ← mem_and_val_mul z (hWitness _) (neg_mem (hL β)), h1, val_one2]
+      rw [← val_neg2 z (hL β), ← mem_and_val_mul z (hVMem _) (neg_mem (hL β)), h1, val_one2]
   have hw : ∀ (w : AbsoluteValue F ℝ) β,
       w (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = w (z.val (logJacobianDet X.D (ξ β))) := by
     intro w β
     rcases hj β with h | h <;> rw [h]
     exact w.map_neg _
-  have hInfPlace : ∀ (p : InfinitePlace F) β,
+  have hInfPlaceEq : ∀ (p : InfinitePlace F) β,
       p (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = p (z.val (logJacobianDet X.D (ξ β))) := fun p β => hw p.1 β
-  have hFinPlace : ∀ (p : FinitePlace F) β,
+  have hFinPlaceEq : ∀ (p : FinitePlace F) β,
       p (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = p (z.val (logJacobianDet X.D (ξ β))) := fun p β => hw p.1 β
-  have hCompare : ∀ (w : FinitePlace F) β,
+  have hNontrivIff : ∀ (w : FinitePlace F) β,
       (∃ i, w (z.val (v (𝓜.fr (node β) i))) ≠ 1) ↔ ∃ i, w (z.val (ξ β i)) ≠ 1 := by
     intro w β
     have h : ∀ i, v (𝓜.fr (node β) i) = ξ β (perm β i) := fun i => congrFun (hπ β) i
@@ -186,17 +186,17 @@ theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := b
     congr 1
     · refine Finset.sum_congr rfl fun p _ => ?_
       simp only [Function.comp_apply]
-      rw [hInfPlace]
+      rw [hInfPlaceEq]
     · refine finsum_congr fun w => ?_
       simp only [Function.comp_apply]
-      rw [hFinPlace]
+      rw [hFinPlaceEq]
       congr 1
       split_ifs with h1 h2 h2
       · rfl
-      · exact absurd ((hCompare w (b w)).1 h1) h2
-      · exact absurd ((hCompare w (b w)).2 h2) h1
+      · exact absurd ((hNontrivIff w (b w)).1 h1) h2
+      · exact absurd ((hNontrivIff w (b w)).2 h2) h1
       · rfl
-  exact hF F hdeg J (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (z.val ∘ v) hdisc hPreserved (fun g => hS _ g.2)
-    (hC _ (by simp [G])) (fun f => hC _ (by simp [G])) hlAux3 hW' hElim3 (node ∘ a) (node ∘ b) (hsum.trans_eq hsum'.symm)
+  exact hF F hFSpec J (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (z.val ∘ v) hdisc hCondC (fun g => hS _ g.2)
+    (hC _ (by simp [G])) (fun f => hC _ (by simp [G])) hEvalNe hW' hMulEq (node ∘ a) (node ∘ b) (hsum.trans_eq hsum'.symm)
 
 end ArithmeticCore.V.Derivations2

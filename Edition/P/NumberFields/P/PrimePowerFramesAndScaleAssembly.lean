@@ -36,7 +36,7 @@ private theorem AuxiliaryEstimates.congr {p : ℕ} [Fact p.Prime] [NeZero p] {W 
 theorem scale_assembly_of_prime_power_lifts {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {J t : ℝ} {b C : ℕ} {θ : ℝ}
     (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hb : 3 ≤ b) (ht : 3 ≤ t) (small : 3 * etaOfScale t < 1 - θ)
     (range : t ^ b ≤ J) (hIndexJ : 2 ≤ J)
-    (spanningFamily : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => primePowerApproximationStatement (p := p) 𝒥) n 10 2 b C J t) :
+    (spanningFamily : ArithmeticCore.Scale3.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => primePowerApproximationStatement (p := p) 𝒥) n 10 2 b C J t) :
     ∃ (ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n)
       (ξ : ∀ P : Nat.Primes, WittFrameCombination (p := P) (A.res P) n),
       ScaleHypotheses d b C J t (geometricGrid θ (etaOfScale t) (t ^ b)) ζ ∧
@@ -95,8 +95,8 @@ private theorem twenty_le_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : 
 
 private theorem scale_pow_le_J_of_le_five_hundred {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) {i : ℕ}
     (hi : i ≤ 500) : W.t ^ i ≤ W.J := by
-  have hb := W.special_linear.hTwentyLeB
-  exact (pow_le_pow_right₀ (by linarith [twenty_le_scale W]) (by omega)).trans W.special_linear.hTPowLargeLeJ
+  have hb := W.special_linear.twentyLeB
+  exact (pow_le_pow_right₀ (by linarith [twenty_le_scale W]) (by omega)).trans W.special_linear.powLeJ
 
 private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) (hIndexJ : 0 < J)
     (htJ : t ^ 3 ≤ J) {𝔖 : Finset ℝ} (hc : 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3)
@@ -134,7 +134,7 @@ private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) 
 private theorem additive_degree_error_bounds {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
     0 ≤ W.certificateErrorBound ∧ W.certificateErrorBound ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 * W.J / W.t ^ 17 := by
   have hB := W.special_linear
-  have hb := hB.hTwentyLeB
+  have hb := hB.twentyLeB
   have hTLower12 := twenty_le_scale W
   have hScalarCondition : 0 ≤ W.t := by linarith
   have hOneLeT : 1 ≤ W.t := by linarith
@@ -163,7 +163,7 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
     ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
       S.W ⊆ primeInterval W.J ∧ S.κ' = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧ S.lam = (ceilLogPow W.b W.t : ℝ≥0) := by
   have hB := W.special_linear
-  have hb := hB.hTwentyLeB
+  have hb := hB.twentyLeB
   have hTLower12 := twenty_le_scale W
   have hScalarCondition : 0 ≤ W.t := by linarith
   have hTPos : 0 < W.t := by linarith
@@ -222,13 +222,13 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
       exact hunit
     exact := fun P hP => (hDataZ W P (hsub hP)).2.1
     controlled_approx_of_same_point := fun P hP => by
-      obtain ⟨-, -, hApproxDist, -⟩ := hDataZ W P (hsub hP)
-      exact hApproxDist
-    rhoRight2 := W.updateWeightBound
-    finalCost := fun P hP => (hUpdate9 W).1 P (hsub hP)
+      obtain ⟨-, -, hFibre5, -⟩ := hDataZ W P (hsub hP)
+      exact hFibre5
+    sizeBound21 := W.updateWeightBound
+    mem8 := fun P hP => (hUpdate9 W).1 P (hsub hP)
     sizes := 𝔖
-    sqLe := fun z hz => le_trans (pow_nonneg hScalarCondition 2) (h𝔖 z hz).1
-    rhoLeft := W.integerStepBound
+    hNonnegSq := fun z hz => le_trans (pow_nonneg hScalarCondition 2) (h𝔖 z hz).1
+    floorLe := W.integerStepBound
     hL := W.sqrtSlack
     bounds_spec := W.certificateErrorBound
     eL := W.approxErrorBound
@@ -236,9 +236,9 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
     lift := y
     lift_spec3 := by
       intro z hz j
-      obtain ⟨hfin, hPrimeProp, hExtraProp, -, hApproxDist⟩ := hProps4 z j (h𝔖 z hz)
+      obtain ⟨hfin, hPrimeProp, hExtraProp, -, hFibre5⟩ := hProps4 z j (h𝔖 z hz)
       refine ⟨hfin, hPrimeProp, hExtraProp,
-        fun P hP => hApproxDist P (hsub hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
+        fun P hP => hFibre5 P (hsub hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
       exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hMem⟩⟩
     depth5 := ⌊W.J ^ (1 / 4 : ℝ)⌋₊
     Db := W.J ^ 3
@@ -256,8 +256,8 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
       lam := NNReal.coe_natCast _
       ackermannBound2 := ?_
       firstStandardForm := ?_
-      rhoRight2 := ?_
-      rhoLeft := Nat.floor_le (pow_nonneg hScalarCondition _)
+      sizeBound21 := ?_
+      floorLe := Nat.floor_le (pow_nonneg hScalarCondition _)
       hL := rfl
       bounds_spec := ?_
       eL := ?_

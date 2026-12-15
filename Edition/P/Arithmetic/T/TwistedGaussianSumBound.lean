@@ -11,7 +11,7 @@ import Mathlib.Analysis.SumIntegralComparisons
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real
 
@@ -75,9 +75,9 @@ private theorem shifted_gaussian_sum_le {A s : ℝ} (hA : 0 < A) (hs0 : 0 ≤ s)
   set f : ℤ → ℝ := fun n => rexp (-A * ((n : ℝ) + s) ^ 2)
   refine ⟨Summable.of_nat_of_neg_add_one (f := f) h1 h2, ?_⟩
   rw [tsum_of_nat_of_neg_add_one (f := f) h1 h2]
-  have b1 := h1.tsum_le_tsum hpos (hS.mul_left _)
-  have b2 := h2.tsum_le_tsum hneg (hS.mul_left _)
-  rw [tsum_mul_left] at b1 b2
+  have hPosLe := h1.tsum_le_tsum hpos (hS.mul_left _)
+  have hNegLe := h2.tsum_le_tsum hneg (hS.mul_left _)
+  rw [tsum_mul_left] at hPosLe hNegLe
   have he : 0 < rexp (-A * s ^ 2) := exp_pos _
   linarith [mul_le_mul_of_nonneg_left hle he.le]
 
@@ -118,16 +118,16 @@ private theorem norm_twisted_gaussian_tsum_le_dual {β θ : ℝ} (u₀ : ℤ) {M
         Complex.exp (2 * π * Complex.I * ((u₀ : ℝ) + M * j) * θ)‖ ≤
       1 / √(β * M ^ 2 / π) * ∑' n : ℤ, rexp (-(π ^ 2 / (β * M ^ 2)) * ((n : ℝ) - M * θ) ^ 2) := by
   have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
-  have haPos : 0 < β * (M : ℝ) ^ 2 / π := by positivity
+  have hRatioPos6 : 0 < β * (M : ℝ) ^ 2 / π := by positivity
   have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-  have hBetaLe2 : (β : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hβ.ne'
-  have hPowerBound : (M : ℂ) ≠ 0 := by exact_mod_cast (show M ≠ 0 by omega)
+  have hBetaNe : (β : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hβ.ne'
+  have hMNe : (M : ℂ) ≠ 0 := by exact_mod_cast (show M ≠ 0 by omega)
   set a : ℂ := ((β * M ^ 2 / π : ℝ) : ℂ) with ha
   set b : ℂ := ((-(β * u₀ * M / π) : ℝ) : ℂ) + Complex.I * ((M * θ : ℝ) : ℂ) with hb
   set C : ℂ := Complex.exp (((-(β * (u₀ : ℝ) ^ 2)) : ℝ) + ((2 * π * u₀ * θ : ℝ) : ℂ) * Complex.I)
     with hC
-  have hTailBound : 0 < a.re := by rw [ha, Complex.ofReal_re]; exact haPos
-  have hPointwise : ∀ j : ℤ, (rexp (-β * ((u₀ : ℝ) + M * j) ^ 2) : ℂ) *
+  have haRePos : 0 < a.re := by rw [ha, Complex.ofReal_re]; exact hRatioPos6
+  have hTermEq : ∀ j : ℤ, (rexp (-β * ((u₀ : ℝ) + M * j) ^ 2) : ℂ) *
       Complex.exp (2 * π * Complex.I * ((u₀ : ℝ) + M * j) * θ) =
       C * Complex.exp (-π * a * (j : ℂ) ^ 2 + 2 * π * b * j) := by
     intro j
@@ -160,18 +160,18 @@ private theorem norm_twisted_gaussian_tsum_le_dual {β θ : ℝ} (u₀ : ℤ) {M
     congr 1
     field_simp
     ring
-  have hSummable12 : Summable (fun n : ℤ => ‖Complex.exp (-π / a * (n + Complex.I * b) ^ 2)‖) :=
+  have hSummable : Summable (fun n : ℤ => ‖Complex.exp (-π / a * (n + Complex.I * b) ^ 2)‖) :=
     (hS.mul_left (rexp (β * (u₀ : ℝ) ^ 2))).congr fun n => (hnorm n).symm
-  have hnLarge : ‖C‖ = rexp (-(β * (u₀ : ℝ) ^ 2)) := by
+  have hNormC : ‖C‖ = rexp (-(β * (u₀ : ℝ) ^ 2)) := by
     rw [hC, Complex.norm_exp, Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul,
       Complex.I_re, mul_zero, add_zero]
   have han : ‖1 / a ^ (1 / 2 : ℂ)‖ = 1 / √(β * M ^ 2 / π) := by
-    rw [norm_div, norm_one, ha, Complex.norm_cpow_eq_rpow_re_of_pos haPos, Real.sqrt_eq_rpow]
+    rw [norm_div, norm_one, ha, Complex.norm_cpow_eq_rpow_re_of_pos hRatioPos6, Real.sqrt_eq_rpow]
     norm_num
   have heq : ∑' j : ℤ, (rexp (-β * ((u₀ : ℝ) + M * j) ^ 2) : ℂ) *
       Complex.exp (2 * π * Complex.I * ((u₀ : ℝ) + M * j) * θ) =
       C * (1 / a ^ (1 / 2 : ℂ) * ∑' n : ℤ, Complex.exp (-π / a * (n + Complex.I * b) ^ 2)) := by
-    rw [tsum_congr hPointwise, tsum_mul_left, Complex.tsum_exp_neg_quadratic hTailBound b]
+    rw [tsum_congr hTermEq, tsum_mul_left, Complex.tsum_exp_neg_quadratic haRePos b]
   have h1 : rexp (-(β * (u₀ : ℝ) ^ 2)) * rexp (β * (u₀ : ℝ) ^ 2) = 1 := by
     rw [← exp_add]; simp
   calc _ = ‖C‖ * (‖1 / a ^ (1 / 2 : ℂ)‖ *
@@ -180,16 +180,16 @@ private theorem norm_twisted_gaussian_tsum_le_dual {β θ : ℝ} (u₀ : ℤ) {M
     _ ≤ ‖C‖ * (‖1 / a ^ (1 / 2 : ℂ)‖ *
           ∑' n : ℤ, ‖Complex.exp (-π / a * (n + Complex.I * b) ^ 2)‖) := by
         gcongr
-        exact norm_tsum_le_tsum_norm hSummable12
+        exact norm_tsum_le_tsum_norm hSummable
     _ = _ := by
-        rw [hnLarge, han, tsum_congr hnorm, tsum_mul_left]
+        rw [hNormC, han, tsum_congr hnorm, tsum_mul_left]
         linear_combination (1 / √(β * M ^ 2 / π) *
           ∑' n : ℤ, rexp (-(π ^ 2 / (β * M ^ 2)) * ((n : ℝ) - M * θ) ^ 2)) * h1
 
 theorem twisted_gaussian_sum_bound : TwistedGaussianSumBound := by
   intro β θ u₀ M hβ hM
   have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
-  have haPos : 0 < β * (M : ℝ) ^ 2 / π := by positivity
+  have hRatioPos6 : 0 < β * (M : ℝ) ^ 2 / π := by positivity
   have hA : 0 < π ^ 2 / (β * M ^ 2) := by positivity
   obtain ⟨-, hle⟩ := gaussian_sum_near_round_le hA (M * θ)
   have hR : √(π / (π ^ 2 / (β * M ^ 2))) = √(β * M ^ 2 / π) := by
@@ -199,7 +199,7 @@ theorem twisted_gaussian_sum_bound : TwistedGaussianSumBound := by
     rw [show β * (M : ℝ) ^ 2 / π = β / π * M ^ 2 by ring, Real.sqrt_mul (by positivity),
       Real.sqrt_sq hMPos.le, show π / β = (β / π)⁻¹ by rw [inv_div], Real.sqrt_inv]
     field_simp
-  have hPos2 : 0 < √(β * M ^ 2 / π) := Real.sqrt_pos.mpr haPos
+  have hSqrtPos : 0 < √(β * M ^ 2 / π) := Real.sqrt_pos.mpr hRatioPos6
   have hE : rexp (-(π ^ 2 / (β * M ^ 2)) * (M * θ - round (M * θ)) ^ 2) =
       rexp (-(π ^ 2 * (M * θ - round (M * θ)) ^ 2 / (β * M ^ 2))) := by
     congr 1
@@ -212,7 +212,7 @@ theorem twisted_gaussian_sum_bound : TwistedGaussianSumBound := by
         gcongr
     _ = _ := by
         rw [hR, hE, show (2 : ℝ) * √(π / β) / M = 2 * (1 / √(β * M ^ 2 / π)) by rw [hR']; ring]
-        field_simp [hPos2.ne']
+        field_simp [hSqrtPos.ne']
         ring
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

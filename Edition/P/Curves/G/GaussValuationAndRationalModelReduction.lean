@@ -109,7 +109,7 @@ def gaussValuationSubring (hy : Transcendental F y) (htop : F⟮y⟯ = ⊤) : Va
     obtain ⟨d, hd, s', hs', rfl⟩ := exists_primitive_factorization2 O s hs
     have hr0 : aeval y r' ≠ 0 := aeval_ne_zero_of_transcendental7 O y hy (ne_zero_of_nonzero_reduction O hr')
     have hs0 : aeval y s' ≠ 0 := aeval_ne_zero_of_transcendental7 O y hy (ne_zero_of_nonzero_reduction O hs')
-    have hdNonneg : algebraMap F K d ≠ 0 := by simpa using hd
+    have hdNe : algebraMap F K d ≠ 0 := by simpa using hd
     have hc0 : algebraMap F K c ≠ 0 := by simpa using hc
     simp only [map_mul, aeval_C, aeval_map_algebraMap2]
     rcases O.mem_or_inv_mem (c / d) with h | h
@@ -213,12 +213,12 @@ theorem isIntegral_of_subring_le {A B : Subring K} (h : ∀ a ∈ A, a ∈ B) {f
 variable (hy : Transcendental F y) (htop : F⟮y⟯ = ⊤)
 
 include hy htop in
-theorem closure_eq_adjoin_over_valuation (hClosed4 : integralClosureAdjoin F y = Algebra.adjoin F {y}) :
+theorem closure_eq_adjoin_over_valuation (hClosureEq4 : integralClosureAdjoin F y = Algebra.adjoin F {y}) :
     integralClosureAdjoin O y = Algebra.adjoin O {y} := by
   apply le_antisymm
   · intro f hf
     have hi : IsIntegral (Algebra.adjoin O {y}).toSubring f := hf
-    have hAdjoin3 : ∀ a ∈ (Algebra.adjoin O {y}).toSubring, a ∈ (Algebra.adjoin F {y}).toSubring := by
+    have hAdjoinSub : ∀ a ∈ (Algebra.adjoin O {y}).toSubring, a ∈ (Algebra.adjoin F {y}).toSubring := by
       intro a ha
       change a ∈ Algebra.adjoin O {y} at ha
       rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
@@ -226,19 +226,19 @@ theorem closure_eq_adjoin_over_valuation (hClosed4 : integralClosureAdjoin F y =
       change aeval y q ∈ Algebra.adjoin F {y}
       rw [← aeval_map_algebraMap2, Algebra.adjoin_singleton_eq_range_aeval]
       exact ⟨_, rfl⟩
-    have hExt2 : ∀ a ∈ (Algebra.adjoin O {y}).toSubring, a ∈ (gaussValuationSubring O hy htop).toSubring := by
+    have hMemAdjoin12 : ∀ a ∈ (Algebra.adjoin O {y}).toSubring, a ∈ (gaussValuationSubring O hy htop).toSubring := by
       intro a ha
       change a ∈ Algebra.adjoin O {y} at ha
       rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
       obtain ⟨q, rfl⟩ := ha
       exact aeval_mem_gauss hy htop q
-    have hF : f ∈ integralClosureAdjoin F y := isIntegral_of_subring_le hAdjoin3 hi
-    have hV : IsIntegral (gaussValuationSubring O hy htop) f := isIntegral_of_subring_le hExt2 hi
+    have hF : f ∈ integralClosureAdjoin F y := isIntegral_of_subring_le hAdjoinSub hi
+    have hV : IsIntegral (gaussValuationSubring O hy htop) f := isIntegral_of_subring_le hMemAdjoin12 hi
     obtain ⟨v, hWitness⟩ := IsIntegrallyClosed.isIntegral_iff.mp hV
-    have hMapAux2 : f ∈ gaussValuationSubring O hy htop := by rw [← hWitness]; exact v.2
-    rw [hClosed4, Algebra.adjoin_singleton_eq_range_aeval] at hF
+    have hfMem : f ∈ gaussValuationSubring O hy htop := by rw [← hWitness]; exact v.2
+    rw [hClosureEq4, Algebra.adjoin_singleton_eq_range_aeval] at hF
     obtain ⟨r, rfl⟩ := hF
-    obtain ⟨q, rfl⟩ := (Polynomial.mem_lifts _).mp (mem_lifts_of_aeval_mem_gauss hy htop hMapAux2)
+    obtain ⟨q, rfl⟩ := (Polynomial.mem_lifts _).mp (mem_lifts_of_aeval_mem_gauss hy htop hfMem)
     change aeval y (q.map (algebraMap O F)) ∈ _
     rw [aeval_map_algebraMap2, Algebra.adjoin_singleton_eq_range_aeval]
     exact ⟨q, rfl⟩
@@ -323,7 +323,7 @@ section ReductionPreservesGenus
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (O : ValuationSubring F) {y : K}
 variable (hy : Transcendental F y) (htop : F⟮y⟯ = ⊤)
 
-theorem cancelsAt_gen (hGProperty2 : GenusZeroGeneratorCriterion) (hPerfect : PerfectField (IsLocalRing.ResidueField O))
+theorem cancelsAt_gen (genusZeroCriterion : GenusZeroGeneratorCriterion) (hPerfect : PerfectField (IsLocalRing.ResidueField O))
     (w : AbsoluteValue F ℝ) (hw : ∀ a, a ∈ O ↔ w a ≤ 1) : GoodReductionWitness 0 w (gen O hy htop) := by
   let _ : Algebra (IsLocalRing.ResidueField O) (IsLocalRing.ResidueField (gaussValuationSubring O hy htop)) :=
     (residueFieldMap2 O hy htop).toAlgebra
@@ -335,7 +335,7 @@ theorem cancelsAt_gen (hGProperty2 : GenusZeroGeneratorCriterion) (hPerfect : Pe
     obtain ⟨q, rfl⟩ := Polynomial.map_surjective _ IsLocalRing.residue_surjective p
     apply residue_gauss_eval_ne_zero O hy htop h0
     rw [residue_gauss_eval]; rw [Polynomial.aeval_def] at hp; exact hp
-  have hWeightSpan : (IsLocalRing.ResidueField O)⟮IsLocalRing.residue _ (gen O hy htop)⟯ = ⊤ := by
+  have hResidueTop : (IsLocalRing.ResidueField O)⟮IsLocalRing.residue _ (gen O hy htop)⟯ = ⊤ := by
     rw [eq_top_iff]; rintro ℓ -
     obtain ⟨f, rfl⟩ := IsLocalRing.residue_surjective ℓ
     obtain ⟨p, q, hq, h⟩ : ∃ p q : O[X], HasNonzeroReduction O q ∧ aeval y q * f.1 = aeval y p := f.2
@@ -356,8 +356,8 @@ theorem cancelsAt_gen (hGProperty2 : GenusZeroGeneratorCriterion) (hPerfect : Pe
   · intro a; rw [algebraMap_mem_gauss_iff hy htop, hw]
   · ext ℓ; constructor
     · rintro ⟨f, ⟨a, ha⟩, rfl⟩
-      have haMemO : a ∈ O := (algebraMap_mem_gauss_iff hy htop a).mp (by rw [ha]; exact f.2)
-      refine ⟨IsLocalRing.residue O ⟨a, haMemO⟩, ?_⟩
+      have haMem : a ∈ O := (algebraMap_mem_gauss_iff hy htop a).mp (by rw [ha]; exact f.2)
+      refine ⟨IsLocalRing.residue O ⟨a, haMem⟩, ?_⟩
       change residueFieldMap2 O hy htop _ = _
       rw [gauss_residue_map_apply]; congr 1; ext; rw [coe_gauss_base_map]; exact ha
     · rintro ⟨c, rfl⟩
@@ -365,10 +365,10 @@ theorem cancelsAt_gen (hGProperty2 : GenusZeroGeneratorCriterion) (hPerfect : Pe
       refine ⟨baseRingHom O hy htop a, ⟨a, (coe_gauss_base_map O hy htop a).symm⟩, ?_⟩
       change _ = residueFieldMap2 O hy htop _; rw [gauss_residue_map_apply]
   · have := hPerfect
-    exact ((hGProperty2 _ _).1 _ hx hWeightSpan).1
+    exact ((genusZeroCriterion _ _).1 _ hx hResidueTop).1
   · rintro ⟨c, hc⟩
     exact hx (hc ▸ isAlgebraic_algebraMap c)
-  · rw [IntermediateField.finrank_eq_one_iff_eq_top.mpr hWeightSpan,
+  · rw [IntermediateField.finrank_eq_one_iff_eq_top.mpr hResidueTop,
       IntermediateField.finrank_eq_one_iff_eq_top.mpr (show F⟮(gen O hy htop).1⟯ = ⊤ from htop)]
 
 end ReductionPreservesGenus
@@ -394,8 +394,8 @@ theorem coeff_algebraMap_mul5 (c : F) (z : F⸨X⸩) (m : ℤ) :
 
 theorem order_eq_neg_one_of_scaled_auto {μ : Fˣ} {Φ : F⸨X⸩ ≃ₐ[F] F⸨X⸩} (hΦ : Genus2.IsLeadingScaledAuto μ Φ) {z : F⸨X⸩}
     (h : (Φ z).order = -1) : z.order = -1 := by
-  have hPhiEval6 : Φ z ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at h; norm_num at h
-  have hz : z ≠ 0 := by rintro rfl; exact hPhiEval6 (map_zero Φ)
+  have hPhiNe : Φ z ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at h; norm_num at h
+  have hz : z ≠ 0 := by rintro rfl; exact hPhiNe (map_zero Φ)
   rcases lt_trichotomy z.order (-1) with hlt | heq | hgt
   · have h1 := (hΦ z.order z (fun m hm => HahnSeries.coeff_eq_zero_of_lt_order hm)).2
     have h2 : (Φ z).coeff z.order ≠ 0 := by
@@ -405,7 +405,7 @@ theorem order_eq_neg_one_of_scaled_auto {μ : Fˣ} {Φ : F⸨X⸩ ≃ₐ[F] F⸨
     omega
   · exact heq
   · have h1 := (hΦ 0 z (fun m hm => HahnSeries.coeff_eq_zero_of_lt_order (by omega))).1
-    have h3 := coeff_order_ne_zero hPhiEval6
+    have h3 := coeff_order_ne_zero hPhiNe
     rw [h] at h3
     exact absurd (h1 _ (by omega)) h3
 
@@ -415,40 +415,40 @@ section Generate2
 variable {F K : Type} [Field F] [PerfectField F] [Field K] [Algebra F K]
 
 theorem adjoin_eq_top_of_simple_pole2 (hPL : Field.PlaceProperties) (hPl : FieldProperties) {j : K →ₐ[F] F⸨X⸩} (hg : HasRiemannRochGenus F K 0)
-    (ht : ∃ t, (j t).order = 1) {u f : K} (hu : F⟮u⟯ = ⊤) (hEvalNoneNeZero : IsRegularAwayFromCenter j u) (hUnitAux : (j u).order = -1)
-    (hOfEq : IsRegularAwayFromCenter j f) (hVarMem : (j f).order = -1) : F⟮f⟯ = ⊤ := by
-  have hImageNe3 : j f ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at hVarMem; norm_num at hVarMem
-  have hMapUNe : j u ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at hUnitAux; norm_num at hUnitAux
-  have cf : (j f).coeff (-1) ≠ 0 := hVarMem ▸ coeff_order_ne_zero hImageNe3
-  have hAdmissible4 : (j u).coeff (-1) ≠ 0 := hUnitAux ▸ coeff_order_ne_zero hMapUNe
+    (ht : ∃ t, (j t).order = 1) {u f : K} (hu : F⟮u⟯ = ⊤) (hRegular59 : IsRegularAwayFromCenter j u) (hOrderNegOne2 : (j u).order = -1)
+    (hRegular60 : IsRegularAwayFromCenter j f) (hOrder18 : (j f).order = -1) : F⟮f⟯ = ⊤ := by
+  have hjfNe : j f ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at hOrder18; norm_num at hOrder18
+  have hjuNe : j u ≠ 0 := by intro h0; rw [h0, HahnSeries.order_zero] at hOrderNegOne2; norm_num at hOrderNegOne2
+  have cf : (j f).coeff (-1) ≠ 0 := hOrder18 ▸ coeff_order_ne_zero hjfNe
+  have hCoeffNe : (j u).coeff (-1) ≠ 0 := hOrderNegOne2 ▸ coeff_order_ne_zero hjuNe
   set a := (j f).coeff (-1) / (j u).coeff (-1) with ha
-  have ha0 : a ≠ 0 := div_ne_zero cf hAdmissible4
+  have ha0 : a ≠ 0 := div_ne_zero cf hCoeffNe
   set g := f - algebraMap F K a * u with hgDef
-  have hNotMem3 : 0 ≤ (j g).order := by
+  have hOrderNonneg : 0 ≤ (j g).order := by
     apply ofPowerSeries_order_nonneg
     intro m hm
     rw [hgDef, map_sub, map_mul, AlgHom.commutes, HahnSeries.coeff_sub, coeff_algebraMap_mul5]
     rcases lt_or_eq_of_le (show m ≤ -1 by omega) with hm' | rfl
-    · rw [HahnSeries.coeff_eq_zero_of_lt_order (hVarMem ▸ hm'),
-        HahnSeries.coeff_eq_zero_of_lt_order (hUnitAux ▸ hm')]; simp
+    · rw [HahnSeries.coeff_eq_zero_of_lt_order (hOrder18 ▸ hm'),
+        HahnSeries.coeff_eq_zero_of_lt_order (hOrderNegOne2 ▸ hm')]; simp
     · rw [ha]; field_simp; ring
-  have imported_bound_spec : ∀ W : ValuationSubring K, (∀ c : F, algebraMap F K c ∈ W) → g ∈ W := by
+  have hgMemAll : ∀ W : ValuationSubring K, (∀ c : F, algebraMap F K c ∈ W) → g ∈ W := by
     intro W hW
     by_cases hp : ∃ y ∈ W, (j y).order < 0
-    · exact sub_mem (hOfEq W hW hp) (mul_mem (hW a) (hEvalNoneNeZero W hW hp))
+    · exact sub_mem (hRegular60 W hW hp) (mul_mem (hW a) (hRegular59 W hW hp))
     · push Not at hp
-      exact (hPL F K 0 j hg ht).2 W hW hp g hNotMem3
-  have hExt2 : IsOneVariableFunctionField F K := by
+      exact (hPL F K 0 j hg ht).2 W hW hp g hOrderNonneg
+  have hMemAdjoin12 : IsOneVariableFunctionField F K := by
     obtain ⟨φ, hφ⟩ := hg.1
     exact ⟨φ, (hg.2 φ hφ).1, (hg.2 φ hφ).2.1⟩
-  have hAlg12 : IsAlgebraic F g := ((hPl F K hExt2).2.1 g).mp imported_bound_spec
+  have hgAlg : IsAlgebraic F g := ((hPl F K hMemAdjoin12).2.1 g).mp hgMemAll
   obtain ⟨b, hb⟩ : g ∈ (algebraMap F K).range := by
     by_contra hn
-    exact (hg.2 g hn).1 hAlg12
-  have huAux2 : u = (algebraMap F K a)⁻¹ * (f - algebraMap F K b) := by
+    exact (hg.2 g hn).1 hgAlg
+  have huEq : u = (algebraMap F K a)⁻¹ * (f - algebraMap F K b) := by
     have hak : algebraMap F K a ≠ 0 := by simpa using ha0
     rw [hb, hgDef]; field_simp; ring
-  rw [eq_top_iff, ← hu, IntermediateField.adjoin_simple_le_iff, huAux2]
+  rw [eq_top_iff, ← hu, IntermediateField.adjoin_simple_le_iff, huEq]
   exact mul_mem (IntermediateField.inv_mem _ (IntermediateField.algebraMap_mem _ _))
     (sub_mem (IntermediateField.mem_adjoin_simple_self F f) (IntermediateField.algebraMap_mem _ _))
 
@@ -464,36 +464,36 @@ theorem not_constant_of_negative_order {F K : Type} [Field F] [Field K] [Algebra
   exact lt_irrefl _ h
 
 theorem rationalModelReduction_holds : ReductionChain2 := by
-  intro b hGProperty2 hA hFBound F K _ _ _ _ g w O j hO hg ht hg0
+  intro b genusZeroCriterion hA hHyp F K _ _ _ _ g w O j hO hg ht hg0
   subst hg0
-  have hDVAux := (b.hSubspaceInput F K w O ∅ 0 hO).1
+  have hBase := (b.hSubspaceInput F K w O ∅ 0 hO).1
   have hPerfect : PerfectField (IsLocalRing.ResidueField O) := by
-    have := hDVAux.2; exact PerfectField.ofFinite
-  have saturated_subring_count_le : ∀ y : K, F⟮y⟯ = ⊤ → (j y).order < 0 → ∃ (V : ValuationSubring K) (φ : V),
+    have := hBase.2; exact PerfectField.ofFinite
+  have hExistsVal : ∀ y : K, F⟮y⟯ = ⊤ → (j y).order < 0 → ∃ (V : ValuationSubring K) (φ : V),
       φ.1 = y ∧ IsReduciblePoleParameter 0 w.1 j φ ∧ integralClosureAdjoin O y = Algebra.adjoin O {y} := by
-    intro y htop hValEq
-    have hy : Transcendental F y := (hg.2 y (not_constant_of_negative_order j hValEq)).1
-    have hClosed4 := ((hGProperty2 F K).1 y hy htop).2
-    have hoff := (((hGProperty2 F K).2 j hg ht).2 y htop hValEq).1
+    intro y htop hyOrder
+    have hy : Transcendental F y := (hg.2 y (not_constant_of_negative_order j hyOrder)).1
+    have hClosureEq4 := ((genusZeroCriterion F K).1 y hy htop).2
+    have hoff := (((genusZeroCriterion F K).2 j hg ht).2 y htop hyOrder).1
     exact ⟨gaussValuationSubring O hy htop, gen O hy htop, rfl,
-      ⟨cancelsAt_gen O hy htop hGProperty2 hPerfect w.1 hO, hoff, hValEq⟩, closure_eq_adjoin_over_valuation hy htop hClosed4⟩
-  refine ⟨saturated_subring_count_le, ?_⟩
+      ⟨cancelsAt_gen O hy htop genusZeroCriterion hPerfect w.1 hO, hoff, hyOrder⟩, closure_eq_adjoin_over_valuation hy htop hClosureEq4⟩
+  refine ⟨hExistsVal, ?_⟩
   intro V φ hφ
   obtain ⟨μ, Φ, hΦ, -, hex⟩ := hA F K 0 w O j hO hg ht V φ hφ.1
-  obtain ⟨f, hfo, hfMem5, -, hFSpec⟩ := hex 1 (by norm_num)
-  have hFSpec := hFSpec one_pos
-  have hVarMem : (j f.1).order = -1 := order_eq_neg_one_of_scaled_auto hΦ (by rw [hfMem5]; rfl)
-  obtain ⟨u, hu, hUnitAux⟩ := ((hGProperty2 F K).2 j hg ht).1
-  obtain ⟨hEvalNoneNeZero, hUnitSpec5⟩ := ((hGProperty2 F K).2 j hg ht).2 u hu hUnitAux
-  have hftop : F⟮f.1⟯ = ⊤ := adjoin_eq_top_of_simple_pole2 b.place_properties b.hLocalData9 hg ht hu hEvalNoneNeZero hUnitSpec5 hfo hVarMem
-  have hSecondJoint : (j f.1).order < 0 := by rw [hVarMem]; norm_num
-  obtain ⟨-, -, -, -, hClosed4⟩ := saturated_subring_count_le f.1 hftop hSecondJoint
-  refine ⟨f.1, hftop, hSecondJoint, ?_⟩
-  have e1 := (hFBound F K 0 w O j hO hg ht V φ hφ).1
-  have e2 := (hFBound F K 0 w O j hO hg ht V f hFSpec).1
+  obtain ⟨f, hfo, hfOrder, -, hSmall41⟩ := hex 1 (by norm_num)
+  have hSmall41 := hSmall41 one_pos
+  have hOrder18 : (j f.1).order = -1 := order_eq_neg_one_of_scaled_auto hΦ (by rw [hfOrder]; rfl)
+  obtain ⟨u, hu, hOrderNegOne2⟩ := ((genusZeroCriterion F K).2 j hg ht).1
+  obtain ⟨hRegular59, hUnitSpec5⟩ := ((genusZeroCriterion F K).2 j hg ht).2 u hu hOrderNegOne2
+  have hftop : F⟮f.1⟯ = ⊤ := adjoin_eq_top_of_simple_pole2 b.place_properties b.hLocalData9 hg ht hu hRegular59 hUnitSpec5 hfo hOrder18
+  have hjfOrderNeg : (j f.1).order < 0 := by rw [hOrder18]; norm_num
+  obtain ⟨-, -, -, -, hClosureEq4⟩ := hExistsVal f.1 hftop hjfOrderNeg
+  refine ⟨f.1, hftop, hjfOrderNeg, ?_⟩
+  have e1 := (hHyp F K 0 w O j hO hg ht V φ hφ).1
+  have e2 := (hHyp F K 0 w O j hO hg ht V f hSmall41).1
   have : integralClosureAdjoin O φ.1 = integralClosureAdjoin O f.1 := by
     ext x; rw [e1, e2]
-  rw [this, hClosed4]
+  rw [this, hClosureEq4]
 
 end Main
 

@@ -35,7 +35,7 @@ private theorem integral_indicator_Ioc2 (a b : ℝ) :
     ∫ t, (Ioc a b).indicator (1 : ℝ → ℝ) t = max (b - a) 0 := by
   rw [integral_indicator_one measurableSet_Ioc, Real.volume_real_Ioc]
 
-theorem integrable_pos_part_sub (s : ℝ) : Integrable (cut2 s) := by
+theorem integrable_cutoff (s : ℝ) : Integrable (cut2 s) := by
   rw [signedStep_eq_indicator_sub3]
   exact (integrable_indicator_Ioc2 0 s).sub (integrable_indicator_Ioc2 s 0)
 
@@ -62,7 +62,7 @@ private theorem integrable_mul_signed_tail_prod (hf : Measurable f) (hg : Measur
         measurable_const)
   rw [integrable_prod_iff (show Measurable (fun q : Ω × ℝ => g q.1 * cut2 (f q.1) q.2) from
     (hg.comp measurable_fst).mul hc).aestronglyMeasurable]
-  refine ⟨Eventually.of_forall fun ω => (integrable_pos_part_sub (f ω)).const_mul (g ω), ?_⟩
+  refine ⟨Eventually.of_forall fun ω => (integrable_cutoff (f ω)).const_mul (g ω), ?_⟩
   refine int.norm.congr (Eventually.of_forall fun ω => ?_)
   simp only [norm_mul, Real.norm_eq_abs, integral_const_mul, integral_abs_signedStep3]
 

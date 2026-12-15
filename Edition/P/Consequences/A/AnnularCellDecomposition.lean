@@ -50,8 +50,8 @@ private lemma abs_sub_lt_one_of_floor_eq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ 
     |x - y| < 1 := by
   have a1 : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx
   have a2 : x < ⌊x⌋₊ + 1 := Nat.lt_floor_add_one x
-  have b1 : (⌊y⌋₊ : ℝ) ≤ y := Nat.floor_le hy
-  have b2 : y < ⌊y⌋₊ + 1 := Nat.lt_floor_add_one y
+  have hFloorLe : (⌊y⌋₊ : ℝ) ≤ y := Nat.floor_le hy
+  have hLtFloor : y < ⌊y⌋₊ + 1 := Nat.lt_floor_add_one y
   have e : (⌊x⌋₊ : ℝ) = ⌊y⌋₊ := by rw [h]
   rw [abs_lt]
   constructor <;> linarith
@@ -70,44 +70,44 @@ private lemma cell_coords_bounds {R θ : ℝ} {z : ℂ} (hθ : 0 < θ) (hz : z �
   exact ⟨scaled_coord_bounds hθ hE ((Complex.abs_re_le_norm z).trans_lt h2),
     scaled_coord_bounds hθ hE ((Complex.abs_im_le_norm z).trans_lt h2)⟩
 
-private lemma close_of_same_cell {R θ : ℝ} {z w : ℂ} (hθ : 0 < θ) (hz : z ≠ 0) (hzStep : |Real.log ‖z‖| ≤ R)
-    (hw : w ≠ 0) (hW6 : |Real.log ‖w‖| ≤ R) (h : cellIndex R θ z = cellIndex R θ w) : ‖z - w‖ ≤ θ * ‖z‖ := by
+private lemma close_of_same_cell {R θ : ℝ} {z w : ℂ} (hθ : 0 < θ) (hz : z ≠ 0) (hLogZLe2 : |Real.log ‖z‖| ≤ R)
+    (hw : w ≠ 0) (hLogWLe5 : |Real.log ‖w‖| ≤ R) (h : cellIndex R θ z = cellIndex R θ w) : ‖z - w‖ ≤ θ * ‖z‖ := by
   simp only [cellIndex, Prod.mk.injEq] at h
-  obtain ⟨hj, hTailBound, hMapAux4⟩ := h
-  have hValid2 : cellWidth R θ w = cellWidth R θ z := by simp only [cellWidth, hj]
-  rw [hValid2] at hTailBound hMapAux4
-  obtain ⟨⟨hLt, -⟩, hz2, -⟩ := cell_coords_bounds (R := R) hθ hz hzStep
-  obtain ⟨⟨hw1, -⟩, hWeightAux4, -⟩ := cell_coords_bounds (R := R) hθ hw hW6
-  rw [hValid2] at hw1 hWeightAux4
+  obtain ⟨hj, hCoordEq, hOtherEq⟩ := h
+  have hWidthEq : cellWidth R θ w = cellWidth R θ z := by simp only [cellWidth, hj]
+  rw [hWidthEq] at hCoordEq hOtherEq
+  obtain ⟨⟨hz1, -⟩, hz2, -⟩ := cell_coords_bounds (R := R) hθ hz hLogZLe2
+  obtain ⟨⟨hw1, -⟩, hw2, -⟩ := cell_coords_bounds (R := R) hθ hw hLogWLe5
+  rw [hWidthEq] at hw1 hw2
   have hE := Real.exp_pos (shellIndex R z - R)
   have hs : 0 < cellWidth R θ z := by unfold cellWidth; positivity
-  have hasDerivAt_re_mul_complex_line := abs_sub_lt_of_floor_eq_scaled hs hLt hw1 hTailBound
-  have dim := abs_sub_lt_of_floor_eq_scaled hs hz2 hWeightAux4 hMapAux4
-  have hLow4 := (shellIndex_bounds hz hzStep).1
+  have hasDerivAt_re_mul_complex_line := abs_sub_lt_of_floor_eq_scaled hs hz1 hw1 hCoordEq
+  have dim := abs_sub_lt_of_floor_eq_scaled hs hz2 hw2 hOtherEq
+  have hzCell := (shellIndex_bounds hz hLogZLe2).1
   calc ‖z - w‖ ≤ |(z - w).re| + |(z - w).im| := Complex.norm_le_abs_re_add_abs_im _
     _ ≤ 2 * cellWidth R θ z := by rw [Complex.sub_re, Complex.sub_im]; linarith
     _ = θ * Real.exp (shellIndex R z - R) := by unfold cellWidth; ring
     _ ≤ θ * ‖z‖ := by gcongr
 
 theorem gradedFamily : CellDecomposition := by
-  intro α T f R θ M hR hθ hThetaLe hT hM
+  intro α T f R θ M hR hθ hfProp hT hM
   classical
-  have hCompat : T.image (fun a => cellIndex R θ (f a)) ⊆
+  have hImageSub : T.image (fun a => cellIndex R θ (f a)) ⊆
       Finset.range (⌊2 * R⌋₊ + 1) ×ˢ Finset.range (⌊12 / θ⌋₊ + 1) ×ˢ Finset.range (⌊12 / θ⌋₊ + 1) := by
     intro c hc
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨hNonzero, hlog⟩ := hT a ha
-    obtain ⟨⟨-, h1⟩, -, h2⟩ := cell_coords_bounds (R := R) hθ hNonzero hlog
+    obtain ⟨haMem2, haProp⟩ := hT a ha
+    obtain ⟨⟨-, h1⟩, -, h2⟩ := cell_coords_bounds (R := R) hθ haMem2 haProp
     simp only [cellIndex, Finset.mem_product, Finset.mem_range, Nat.lt_add_one_iff]
-    exact ⟨(shellIndex_bounds hNonzero hlog).2.2, Nat.floor_le_floor h1, Nat.floor_le_floor h2⟩
+    exact ⟨(shellIndex_bounds haMem2 haProp).2.2, Nat.floor_le_floor h1, Nat.floor_le_floor h2⟩
   have hcard : T.card ≤ M * ((⌊2 * R⌋₊ + 1) * ((⌊12 / θ⌋₊ + 1) * (⌊12 / θ⌋₊ + 1))) := by
     calc T.card ≤ M * (T.image (fun a => cellIndex R θ (f a))).card := by
           refine Finset.card_le_mul_card_image T M fun c _ => hM _ (Finset.filter_subset _ _) ?_
           intro a ha b hb
-          obtain ⟨haSpec, hac⟩ := Finset.mem_filter.mp ha
-          obtain ⟨hBetaT2, hbc⟩ := Finset.mem_filter.mp hb
-          exact close_of_same_cell hθ (hT a haSpec).1 (hT a haSpec).2 (hT b hBetaT2).1 (hT b hBetaT2).2 (hac.trans hbc.symm)
-      _ ≤ _ := Nat.mul_le_mul_left _ ((Finset.card_le_card hCompat).trans (by simp [Finset.card_product]))
+          obtain ⟨haMem, hac⟩ := Finset.mem_filter.mp ha
+          obtain ⟨hbMem, hbc⟩ := Finset.mem_filter.mp hb
+          exact close_of_same_cell hθ (hT a haMem).1 (hT a haMem).2 (hT b hbMem).1 (hT b hbMem).2 (hac.trans hbc.symm)
+      _ ≤ _ := Nat.mul_le_mul_left _ ((Finset.card_le_card hImageSub).trans (by simp [Finset.card_product]))
   have hA : ((⌊2 * R⌋₊ + 1 : ℕ) : ℝ) ≤ 3 * R := by
     push_cast
     linarith [Nat.floor_le (show (0 : ℝ) ≤ 2 * R by linarith)]

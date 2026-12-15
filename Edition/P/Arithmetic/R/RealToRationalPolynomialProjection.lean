@@ -41,16 +41,16 @@ open RationalProjection in
 theorem real_case_of_rational_case : CantorPairingAssembly := by
   intro hD hF hL f e he
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one ℚ (one_ne_zero : (1 : ℝ) ≠ 0)
-  have hPoint4 : ∀ x y : ℕ, (fun i => ((![(x : ℚ), (y : ℚ)] i : ℚ) : ℝ)) = ![(x : ℝ), (y : ℝ)] := by
+  have hCastPair : ∀ x y : ℕ, (fun i => ((![(x : ℚ), (y : ℚ)] i : ℚ) : ℝ)) = ![(x : ℝ), (y : ℝ)] := by
     intro x y
     funext i
     fin_cases i <;> simp
-  have hVal2 : ∀ x y : ℕ, eval ![(x : ℚ), (y : ℚ)] (proj φ f) = e (x, y) := by
+  have hProjEval : ∀ x y : ℕ, eval ![(x : ℚ), (y : ℚ)] (proj φ f) = e (x, y) := by
     intro x y
-    rw [eval_proj_eq_dual_eval, hPoint4, he x y, ← nsmul_one, map_nsmul, hφ, nsmul_one]
+    rw [eval_proj_eq_dual_eval, hCastPair, he x y, ← nsmul_one, map_nsmul, hφ, nsmul_one]
   have hg : IsNatPairingPoly (proj φ f) := by
     refine ⟨e, fun x y => ?_⟩
-    rw [← hVal2 x y]
+    rw [← hProjEval x y]
     simp [val, ev]
   obtain ⟨d, e', c, h2⟩ := hF _ hg (hD _ hg)
   obtain ⟨rfl, hde⟩ := hL _ d e' c hg h2
@@ -62,7 +62,7 @@ theorem real_case_of_rational_case : CantorPairingAssembly := by
     have hx' : x = ![(a : ℝ), (b : ℝ)] := by
       funext i
       fin_cases i <;> simp [ha, hb]
-    rw [hx', ← hPoint4, eval_map_algebraMap_rat, hVal2, hPoint4, he a b, Rat.cast_natCast]
+    rw [hx', ← hCastPair, eval_map_algebraMap_rat, hProjEval, hCastPair, he a b, Rat.cast_natCast]
   have h3 := congrArg (map (algebraMap ℚ ℝ)) h2
   rw [map_mul, map_ofNat, ← hfg] at h3
   rcases hde with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

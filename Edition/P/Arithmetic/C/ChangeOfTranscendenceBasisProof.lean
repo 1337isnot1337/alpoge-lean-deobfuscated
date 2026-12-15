@@ -29,24 +29,24 @@ theorem algOfSize_change_base {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChainCondit
 end ChangeOfTranscendenceBasis
 
 theorem change_of_transcendence_basis : ChangeOfTranscendenceBasis := by
-  intro a G G' hEnergy g K _ _ n z z' hSpan hz' hZPrime
-  have hG : ShiftChainCondition a G := hEnergy.1
+  intro a G G' hChainData g K _ _ n z z' hSpan hz' hzExtra
+  have hG : ShiftChainCondition a G := hChainData.1
   obtain ⟨hz, hn, s, hs, w, hw, hgen⟩ := hSpan
   have hb : IsTranscendenceBasis ℚ z' := ChangeOfTranscendenceBasis.is_transcendence_basis_of_same_card hz hz'
   have hb' : IsTranscendenceBasis ℚ z := hz
   have fwd : ∀ h, g ≤ h → ∀ x, AlgOfSize2 h z x → AlgOfSize2 (G h) z' x := fun h hgh x hx =>
-    ChangeOfTranscendenceBasis.algOfSize_change_base hG hz hn hb (fun l => alg_of_size_mono2 hgh (hZPrime l)) hx
-  have hzAux : ∀ l, AlgOfSize2 (G (g + 1)) z' (z l) := fun l =>
+    ChangeOfTranscendenceBasis.algOfSize_change_base hG hz hn hb (fun l => alg_of_size_mono2 hgh (hzExtra l)) hx
+  have hzRel : ∀ l, AlgOfSize2 (G (g + 1)) z' (z l) := fun l =>
     fwd (g + 1) (by omega) (z l) (alg_of_size_mono2 (by omega) (ProofSteps.ChangeOfTranscendenceBasis.algOfSize_self z l))
-  have one : ∀ h, G h ≤ G' h := fun h => show G^[1] h ≤ G' h from hEnergy.le (by norm_num) le_rfl
+  have one : ∀ h, G h ≤ G' h := fun h => show G^[1] h ≤ G' h from hChainData.le (by norm_num) le_rfl
   refine ⟨⟨hb, hn, s, hs, w, fun l => alg_of_size_mono2 (one g) (fwd g le_rfl (w l) (hw l)), hgen⟩,
     fun h hh x => ⟨fun hx => alg_of_size_mono2 (one h) (fwd h hh x hx), fun hx => ?_⟩⟩
-  have hLower : h + 1 ≤ G (h + 1) := hG.le_growth_iterate 1 (h + 1)
-  have hInvSmul : AlgOfSize2 (G (G (h + 1))) z x :=
+  have hSuccLeG : h + 1 ≤ G (h + 1) := hG.le_growth_iterate 1 (h + 1)
+  have hSizeGG : AlgOfSize2 (G (G (h + 1))) z x :=
     ChangeOfTranscendenceBasis.algOfSize_change_base hG hb hn hb' (g := G (h + 1))
-      (fun l => alg_of_size_mono2 (hG.mono (by omega)) (hzAux l)) (alg_of_size_mono2 (by omega) hx)
-  have hInd2 : h + 1 ≤ G h := by have := hG.val_add_le h; omega
-  exact alg_of_size_mono2 ((hG.mono (hG.mono hInd2)).trans (show G^[3] h ≤ G' h from hEnergy.le (by norm_num) le_rfl))
-    hInvSmul
+      (fun l => alg_of_size_mono2 (hG.mono (by omega)) (hzRel l)) (alg_of_size_mono2 (by omega) hx)
+  have hSuccLeGh : h + 1 ≤ G h := by have := hG.val_add_le h; omega
+  exact alg_of_size_mono2 ((hG.mono (hG.mono hSuccLeGh)).trans (show G^[3] h ≤ G' h from hChainData.le (by norm_num) le_rfl))
+    hSizeGG
 
 end ArithmeticCore.EffectiveTranscendence

@@ -64,7 +64,7 @@ theorem exists_smul_column_eq_of_not_indep_insert {M : Matrix R C ℤ} {S : Fins
     (hj : ¬ Indep M (insert j S)) :
     ∃ e : ℤ, e ≠ 0 ∧ ∃ w : S → ℤ, e • (M *ᵥ Pi.single j 1) = columnSubmatrix M S *ᵥ w := by
   simp only [Indep, not_forall] at hj
-  obtain ⟨a, ha, hMEstimate, hNonzero⟩ := hj
+  obtain ⟨a, ha, hAProp, hNonzero⟩ := hj
   set a' := Function.update a j 0 with haPrimeDef
   have ha' : ∀ c ∉ S, a' c = 0 := by
     intro c hc
@@ -78,15 +78,15 @@ theorem exists_smul_column_eq_of_not_indep_insert {M : Matrix R C ℤ} {S : Fins
     · subst hcj; simp [a']
     · simp [a', hcj]
   refine ⟨a j, fun h0 => hNonzero ?_, fun c => -a' c, ?_⟩
-  · rw [hsplit, h0, zero_smul, zero_add] at hMEstimate ⊢
-    exact hS a' ha' hMEstimate
+  · rw [hsplit, h0, zero_smul, zero_add] at hAProp ⊢
+    exact hS a' ha' hAProp
   · have hExtend15 : extendByZero7 S (fun c : S => -a' c) = -a' := by
       funext c
       by_cases hc : c ∈ S
       · simp [extendByZero7, hc]
       · simp [extendByZero7, hc, ha' c hc]
     rw [← mulVec_extend, hExtend15, mulVec_neg, eq_neg_iff_add_eq_zero, ← mulVec_smul, ← mulVec_add, ←
-        hsplit, hMEstimate]
+        hsplit, hAProp]
 
 omit [Fintype R] [Fintype C] in
 theorem extend_single (S : Finset C) {j : C} (hj : j ∈ S) :
@@ -114,17 +114,17 @@ theorem det_gram_matrix_ne_zero {M : Matrix R C ℤ} {S : Finset C} (hS : Indep 
     by
   classical
   intro h0
-  obtain ⟨y, hy, hSmooth2⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
+  obtain ⟨y, hy, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   apply hy
-  have hPy : columnSubmatrix M S *ᵥ y = 0 := by
+  have hSubMulVec : columnSubmatrix M S *ᵥ y = 0 := by
     have h2 : (columnSubmatrix M S *ᵥ y) ⬝ᵥ (columnSubmatrix M S *ᵥ y) = 0 := by
       calc (columnSubmatrix M S *ᵥ y) ⬝ᵥ (columnSubmatrix M S *ᵥ y) = y ⬝ᵥ ((columnSubmatrix M S)ᵀ *ᵥ (columnSubmatrix M S *ᵥ y)) := by
             rw [dotProduct_mulVec y (columnSubmatrix M S)ᵀ, vecMul_transpose]
         _ = y ⬝ᵥ (gramMatrix2 M S *ᵥ y) := by rw [gramMatrix2, mulVec_mulVec]
-        _ = 0 := by rw [hSmooth2, dotProduct_zero]
+        _ = 0 := by rw [hMulVecZero, dotProduct_zero]
     exact dotProduct_self_eq_zero.mp h2
   have h3 := hS (extendByZero7 S y) (fun c hc => extend_apply_of_not_mem S y hc)
-    (by rw [mulVec_extend]; exact hPy)
+    (by rw [mulVec_extend]; exact hSubMulVec)
   funext c
   simpa [extend_by_zero_apply_mem] using congrFun h3 c
 
@@ -170,7 +170,7 @@ theorem exists_sum_gram_kernel_vectors {M : Matrix R C ℤ} {S : Finset C} (hS :
         mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true, b, hc, ite_false]
     ring
-  have hMulVecY : M.map f *ᵥ y = 0 := by
+  have hMapMulVec : M.map f *ᵥ y = 0 := by
     have hWitness : ∀ j, M.map f *ᵥ (fun c => (gramKernelVector M S j c : Λ)) = 0 := by
       intro j
       funext r
@@ -185,7 +185,7 @@ theorem exists_sum_gram_kernel_vectors {M : Matrix R C ℤ} {S : Finset C} (hS :
     by_cases hc : c ∈ S
     · simp [extendByZero7, hc]
     · rw [hoff c hc, extend_apply_of_not_mem _ _ hc]
-  have hP : columnSubmatrix (M.map f) S *ᵥ (fun c : S => y c) = 0 := by rw [← mulVec_extend, ← hyS, hMulVecY]
+  have hP : columnSubmatrix (M.map f) S *ᵥ (fun c : S => y c) = 0 := by rw [← mulVec_extend, ← hyS, hMapMulVec]
   have hG : (gramMatrix2 M S).map f = (columnSubmatrix (M.map f) S)ᵀ * columnSubmatrix (M.map f) S := by
     rw [gramMatrix2, Matrix.map_mul, transpose_map]; rfl
   have hDet23 : ((gramMatrix2 M S).map f).det = f d := by rw [RingHom.map_det]; rfl
@@ -221,20 +221,20 @@ theorem abs_gram_det_and_cramer_le {M : Matrix R C ℤ} {H : ℤ} (hM : ∀ r c,
     |(gramMatrix2 M S).det| ≤ bound R C H ∧ ∀ j c, |gramKernelVector M S j c| ≤ bound R C H := by
   classical
   set Y : ℤ := (Fintype.card R : ℤ) * (H * H) + 1 with hY
-  have hYBound : 1 ≤ Y := by
+  have hOneLeY : 1 ≤ Y := by
     have h1 := mul_self_nonneg H
     have h2 : (0 : ℤ) ≤ Fintype.card R := by positivity
     nlinarith
-  have hEstimate2 : ∀ i j, |gramMatrix2 M S i j| ≤ Y := by
+  have hEntryLe : ∀ i j, |gramMatrix2 M S i j| ≤ Y := by
     intro i j
     have := abs_sum_mul_le_card_mul3 (fun r => M r i) (fun r => M r j) (fun r => hM r i) (fun r => hM r j)
     simp only [gramMatrix2, mul_apply, transpose_apply, columnSubmatrix, submatrix_apply, id]
     linarith
   set s := S.card with hs
   set A : ℤ := (s ! : ℤ) * Y ^ s with hA
-  have hNonneg : 0 ≤ A := by positivity
+  have hANonneg : 0 ≤ A := by positivity
   have hDet23 : |(gramMatrix2 M S).det| ≤ A := by
-    have := det_le (abv := AbsoluteValue.abs) hEstimate2
+    have := det_le (abv := AbsoluteValue.abs) hEntryLe
     simpa [A, nsmul_eq_mul] using this
   have hadj : ∀ i k, |(gramMatrix2 M S).adjugate i k| ≤ A := by
     intro i k
@@ -244,7 +244,7 @@ theorem abs_gram_det_and_cramer_le {M : Matrix R C ℤ} {H : ℤ} (hM : ∀ r c,
       split_ifs
       · rw [Pi.single_apply]
         split_ifs <;> simp <;> linarith
-      · exact hEstimate2 a b
+      · exact hEntryLe a b
     have := det_le (abv := AbsoluteValue.abs) he
     rw [adjugate_apply]
     simpa [A, nsmul_eq_mul] using this
@@ -274,23 +274,23 @@ theorem abs_gram_det_and_cramer_le {M : Matrix R C ℤ} {H : ℤ} (hM : ∀ r c,
     exact (abs_sub _ _).trans (add_le_add h1 (hExtend15 _ c (hu j)))
   have hsn : s ≤ Fintype.card C := by
     rw [hs]; exact Finset.card_le_univ S
-  have hAux : A + s * (A * Y) ≤ bound R C H := by
+  have hBoundLe : A + s * (A * Y) ≤ bound R C H := by
     have h1 : A + s * (A * Y) ≤ ((s + 1)! : ℤ) * Y ^ (s + 1) := by
       have : ((s + 1)! : ℤ) * Y ^ (s + 1) = (s + 1) * (A * Y) := by
         rw [hA, Nat.factorial_succ, pow_succ]; push_cast; ring
       rw [this]
-      nlinarith [mul_nonneg hNonneg (sub_nonneg.mpr hYBound)]
+      nlinarith [mul_nonneg hANonneg (sub_nonneg.mpr hOneLeY)]
     have h2 : ((s + 1)! : ℤ) * Y ^ (s + 1) ≤ bound R C H := by
       unfold bound
       rw [← hY]
       apply mul_le_mul
       · exact_mod_cast Nat.factorial_le (by omega)
-      · exact pow_le_pow_right₀ hYBound (by omega)
+      · exact pow_le_pow_right₀ hOneLeY (by omega)
       · positivity
       · positivity
     linarith
   have hsA : 0 ≤ (s : ℤ) * (A * Y) := by positivity
-  exact ⟨hDet23.trans (by linarith), fun j c => (hCramer5 j c).trans hAux⟩
+  exact ⟨hDet23.trans (by linarith), fun j c => (hCramer5 j c).trans hBoundLe⟩
 
 omit [DecidableEq C] in
 theorem exists_bounded_kernel_spanning_set (M : Matrix R C ℤ) {H : ℤ} (hM : ∀ r c, |M r c| ≤ H) :

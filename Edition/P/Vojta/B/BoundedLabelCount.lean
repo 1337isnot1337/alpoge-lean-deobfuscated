@@ -58,7 +58,7 @@ theorem unsigned_count_step_holds : BoundedLabelCountOfLift := by
   have hsub := bounded_labels_subset_range (Φ := Φ) (B := B) (s := s) g
   have hfin : (Set.range (labelOfTuple (Φ := Φ) (B := B) (s := s) g)).Finite := Set.finite_range _
   refine ⟨hfin.subset hsub, ?_⟩
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => show b ≤ G b from
+  have hIdLe : id ≤ G := fun b => show b ≤ G b from
     ((by omega : b ≤ b + 2).trans (Nat.le_self_pow (by omega) (b + 2))).trans (hL.1.2 b)
   calc {κ : FrameExponentData Φ B s | labelBoundedBy g κ}.ncard
       ≤ (Set.range (labelOfTuple (Φ := Φ) (B := B) (s := s) g)).ncard :=
@@ -69,7 +69,7 @@ theorem unsigned_count_step_holds : BoundedLabelCountOfLift := by
         simp [Set.ncard_univ, Nat.card_eq_fintype_card]
     _ ≤ (2 * g + 2) ^ (g + 5) := label_tuple_count_le Φ B s g h
     _ ≤ G (G g) := count_bound_le_double_growth hL.1 g
-    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num : 2 ≤ 99) g
+    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLe (by norm_num : 2 ≤ 99) g
     _ ≤ G' g := hL.2 g
 
 end ArithmeticCore.V.Vojta.TransferCertificate

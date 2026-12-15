@@ -11,13 +11,13 @@ open coordinateData.V Module IsLocalRing RiemannRochTools
 open scoped Classical
 
 theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
-  intro K L _ _ _ _ _ _ W hW f m Q ν c S hS hSBasic hd y hy
-  obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, hV, -, -⟩ := h.basic K L W hW
-  have one_le_second_constant : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
+  intro K L _ _ _ _ _ _ W hW f m Q ν c S hS hSProp hd y hy
+  obtain ⟨hBasicK, hBasicL, hV, -, -⟩ := h.basic K L W hW
+  have hGraphBound : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
   have hfin := (h.closure K L W hW f ν.tr).1
   have := hfin.fintype
-  obtain ⟨hg, huniq, hdeg, -⟩ := h.exact K L W hW f m Q ν
-  obtain ⟨e, -, hSpan, hind, hmem⟩ := h.lattice K L W hW f ν.tr (combinedStageValue c.D) inferInstance
+  obtain ⟨hg, huniq, hExactProp, -⟩ := h.exact K L W hW f m Q ν
+  obtain ⟨e, -, heProp, hind, hmem⟩ := h.lattice K L W hW f ν.tr (combinedStageValue c.D) inferInstance
   have he : ∀ i, e i ∈ combinedStageValue c.D ∧ ∀ V ∈ residualTranscendenceLocus W f, e i ∈ V.V := fun i =>
     (hmem _).1 ⟨Pi.single i 1, fun j => by
       rw [Pi.single_apply]; split_ifs
@@ -32,7 +32,7 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 hO
     obtain ⟨b', hb', ne, eq⟩ := ν.pair b hb
     by_cases s : b.1 ∈ S
-    · exact ⟨b', hb', b, hb, eq, rfl, ne, fun s' => ne (hSBasic _ hb' _ hb s' s eq)⟩
+    · exact ⟨b', hb', b, hb, eq, rfl, ne, fun s' => ne (hSProp _ hb' _ hb s' s eq)⟩
     · exact ⟨b, hb, b', hb', rfl, eq, ne.symm, s⟩
   choose τ tauN σ hSigmaN hTauValue hSigmaValue ne τS using pick
   let val : ∀ b ∈ ν.N, (∀ V : residualTranscendenceLocus W f, combinedStageValue (c.E V.1)) →ₗ[ResidueField W] ResidueField W := fun b hb =>
@@ -44,13 +44,13 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
   have surj : Function.Surjective δ := fun a => by
     let w : GoodReductionData L W → ResidueField W := Function.extend τ a 0
     have inj : Function.Injective τ := fun O O' e => Subtype.ext (by rw [← hTauValue, e, hTauValue])
-    have hWidthBound : ∀ O, w (τ O) = a O := inj.extend_apply a 0
-    have w0 : ∀ b, (¬ ∃ O, τ O = b) → w b = 0 := fun b hb => Function.extend_apply' _ _ _ hb
+    have hExtendApply : ∀ O, w (τ O) = a O := inj.extend_apply a 0
+    have hExtendZero : ∀ b, (¬ ∃ O, τ O = b) → w b = 0 := fun b hb => Function.extend_apply' _ _ _ hb
     have : ∀ V : residualTranscendenceLocus W f, ∃ z ∈ combinedStageValue (c.E V.1), ∀ P ∈ componentPlaces ν.N V.1,
         P.ev (z / V.1.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V.1, P⟩ f))) = w ⟨V.1, P⟩ := fun V => by
       by_cases s : V.1 ∈ S
       · refine ⟨0, zero_mem _, fun P _ => ?_⟩
-        rw [w0 _ fun ⟨O, e⟩ => τS O (by rw [e]; exact s)]
+        rw [hExtendZero _ fun ⟨O, e⟩ => τS O (by rw [e]; exact s)]
         exact P.ev_eq_of_residue (by simp)
       · exact exists_section_with_normalized_evaluations h.hCombination4 _ _ _ (fun P => ht ⟨V.1, P⟩ V.2) (fun P => c.closed ⟨V.1, P⟩ V.2)
           (le_trans (add_le_add_right (card_stableLead_le ν V.1) _) (hd V.1 V.2 s)) fun P => w ⟨V.1, P⟩
@@ -58,9 +58,9 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
     refine ⟨fun V => ⟨z V, hz V⟩, funext fun O => ?_⟩
     have e1 := hw ⟨_, ν.on _ (tauN O)⟩ (τ O).2 (mem_component_places_iff.2 (tauN O))
     have e2 := hw ⟨_, ν.on _ (hSigmaN O)⟩ (σ O).2 (mem_component_places_iff.2 (hSigmaN O))
-    have e3 := w0 (σ O) fun ⟨O', e⟩ => ne O (by
+    have hSumEq58 := hExtendZero (σ O) fun ⟨O', e⟩ => ne O (by
       rw [← e, show O' = O from Subtype.ext (by rw [← hTauValue, e, hSigmaValue])])
-    exact (congrArg₂ (· - ·) (e1.trans (hWidthBound O)) (e2.trans e3)).trans (sub_zero _)
+    exact (congrArg₂ (· - ·) (e1.trans (hExtendApply O)) (e2.trans hSumEq58)).trans (sub_zero _)
   have card : ν.N.card ≤ 2 * Fintype.card (ν.N.image fun b => b.compare_of_coordinate_dependence f) := by
     refine le_trans (Finset.card_le_card (t := Finset.univ.image τ ∪ Finset.univ.image σ) fun b hb => ?_)
       ((Finset.card_union_le _ _).trans (by
@@ -73,9 +73,9 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
   have dim : finrank (ResidueField W) (∀ V : residualTranscendenceLocus W f, combinedStageValue (c.E V.1)) ≤
       finrank K (combinedStageValue c.D) + Fintype.card (ν.N.image fun b => b.compare_of_coordinate_dependence f) := by
     have e1 := degree_add_one_le_dimension_add_genus c.D
-    have e2 := hdeg c
+    have e2 := hExactProp c
     rw [← finsum_set_coe_eq_finsum_mem, finsum_eq_sum_of_fintype] at e2 hg
-    have e3 : ∑ V : residualTranscendenceLocus W f, (2 * (divisorSpaceDimension (c.E V.1) : ℤ) + (2 * V.1.g - 2)) =
+    have hSumEq58 : ∑ V : residualTranscendenceLocus W f, (2 * (divisorSpaceDimension (c.E V.1) : ℤ) + (2 * V.1.g - 2)) =
         ∑ V : residualTranscendenceLocus W f, 2 * (c.E V.1).degree := Finset.sum_congr rfl fun V _ => by
       have := (h.hCombination4 _ V.1.residueField4).1 (c.E V.1) (by
         by_cases s : V.1 ∈ S
@@ -88,9 +88,9 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
           omega)
       unfold ResidualTranscendentalValuation.g
       omega
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Nat.cast_sum] at e3
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Nat.cast_sum] at hSumEq58
     rw [finrank_pi_fintype]
-    unfold divisorSpaceDimension at e1 e3
+    unfold divisorSpaceDimension at e1 hSumEq58
     omega
   have := mem_span_of_finrank_le δ surj (fun i V => ⟨V.1.reduce2 (e i), (hgl i).1 V.1 V.2⟩)
     (LinearIndependent.of_comp (LinearMap.pi fun V : residualTranscendenceLocus W f => (combinedStageValue (c.E V.1)).subtype ∘ₗ

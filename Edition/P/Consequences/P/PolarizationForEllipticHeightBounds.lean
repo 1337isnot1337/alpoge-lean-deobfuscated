@@ -93,30 +93,30 @@ private lemma not_torsion_of_linearIndependent {G : Type*} [AddCommGroup G] {k :
   · exact h
 
 theorem height_bound_of_polarization : RegulatorLowerBoundOfBasisReduction := by
-  intro hMinimal hReductionInput6 hHeightLower hMatrixScale2 k
+  intro hMinimal hReductionInput hHeightLower hMatrixScale k
   obtain ⟨c₀, hc₀, hSM⟩ := hMinimal
   obtain ⟨c₁, hc₁, hL⟩ := hHeightLower
   refine ⟨(3 / 4) ^ (k * (k - 1) / 2) * (c₁ * c₀) ^ k, by positivity, ?_⟩
-  intro W hΔ hMin2 P hP
-  obtain ⟨A, B, e, hdisc, hReductionBound, hsize, hHeight⟩ := hSM W hΔ hMin2
+  intro W hΔ hCentral P hP
+  obtain ⟨A, B, e, hdisc, hReductionBound, hsize, hHeight⟩ := hSM W hΔ hCentral
   have hH : ∀ x y, canonicalHeight4 (e (x + y)) + canonicalHeight4 (e (x - y)) =
       2 * canonicalHeight4 (e x) + 2 * canonicalHeight4 (e y) := by
     intro x y
     rw [map_add, map_sub]
-    exact hReductionInput6 A B hdisc _ _
+    exact hReductionInput A B hdisc _ _
   obtain ⟨F, hF, hdiag⟩ := exists_biadditive_polarization2 (fun x => canonicalHeight4 (e x)) hH
-  let mulSpec : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j => F (P i) (P j)
-  have hreg : heightPairingDet2 (W.baseChange ℚ) P = mulSpec.det := by
+  let gramMatrix : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j => F (P i) (P j)
+  have hreg : heightPairingDet2 (W.baseChange ℚ) P = gramMatrix.det := by
     unfold heightPairingDet2
     congr 1
     ext i j
-    simp only [Matrix.of_apply, mulSpec, hF, hHeight]
-  have hsymm : mulSpec.IsSymm := Matrix.IsSymm.ext fun i j => by
-    simp only [Matrix.of_apply, mulSpec, hF, add_comm (P j) (P i)]
+    simp only [Matrix.of_apply, gramMatrix, hF, hHeight]
+  have hsymm : gramMatrix.IsSymm := Matrix.IsSymm.ext fun i j => by
+    simp only [Matrix.of_apply, gramMatrix, hF, add_comm (P j) (P i)]
     ring
   set μ := c₁ * shortCurveHeight A B with hMuDef
   have hμ : 0 < μ := mul_pos hc₁ (log_coefficient_size_pos A B)
-  have hLow4 : ∀ v : Fin k → ℤ, v ≠ 0 → μ ≤ ∑ i, ∑ j, mulSpec i j * v i * v j := by
+  have hFormLower : ∀ v : Fin k → ℤ, v ≠ 0 → μ ≤ ∑ i, ∑ j, gramMatrix i j * v i * v j := by
     intro v hWitness
     have hnt : ¬ IsOfFinAddOrder (e (∑ i, v i • P i)) := by
       rw [← addOrderOf_pos_iff, AddEquiv.addOrderOf_eq, addOrderOf_pos_iff]
@@ -124,31 +124,31 @@ theorem height_bound_of_polarization : RegulatorLowerBoundOfBasisReduction := by
     have h1 := hL A B hdisc hReductionBound _ hnt
     rw [← hdiag, biadditive_diagonal_sum_expand] at h1
     exact h1
-  obtain ⟨U, hU⟩ := hMatrixScale2 k mulSpec μ hsymm hμ hLow4
-  have hAction4 : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
+  obtain ⟨U, hU⟩ := hMatrixScale k gramMatrix μ hsymm hμ hFormLower
+  have hRowNe : ∀ l, (fun i => (U : Matrix (Fin k) (Fin k) ℤ) l i) ≠ 0 := by
     intro l hl
     have h := congrFun (congrFun (Units.mul_inv U) l) l
     rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
     simp only [funext_iff, Pi.zero_apply] at hl
     simp [hl] at h
-  have hProdBound : μ ^ k ≤ ∏ l, ∑ i, ∑ j, mulSpec i j * (U : Matrix (Fin k) (Fin k) ℤ) l i *
+  have hProdLower : μ ^ k ≤ ∏ l, ∑ i, ∑ j, gramMatrix i j * (U : Matrix (Fin k) (Fin k) ℤ) l i *
       (U : Matrix (Fin k) (Fin k) ℤ) l j := by
     have := Finset.prod_le_prod₀ (s := Finset.univ) (f := fun _ : Fin k => μ)
-      (fun _ _ => hμ.le) (fun l _ => hLow4 _ (hAction4 l))
+      (fun _ _ => hμ.le) (fun l _ => hFormLower _ (hRowNe l))
     simpa using this
-  have hlog : 0 ≤ c₀ * log (invariantSize (W.map (Int.castRingHom ℂ))) :=
+  have hLogNonneg : 0 ≤ c₀ * log (invariantSize (W.map (Int.castRingHom ℂ))) :=
     mul_nonneg hc₀.le (Real.log_nonneg (one_le_invariant_size_of_integral W hΔ))
-  have hPowBound8 : (c₁ * c₀) ^ k * log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ μ ^ k := by
+  have hPowLe : (c₁ * c₀) ^ k * log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k ≤ μ ^ k := by
     rw [← mul_pow, mul_assoc]
-    exact pow_le_pow_left₀ (mul_nonneg hc₁.le hlog) (mul_le_mul_of_nonneg_left hsize hc₁.le) k
+    exact pow_le_pow_left₀ (mul_nonneg hc₁.le hLogNonneg) (mul_le_mul_of_nonneg_left hsize hc₁.le) k
   have hN : ((3 : ℝ) / 4) ^ (k * (k - 1) / 2) * (4 / 3) ^ (k * (k - 1) / 2) = 1 := by
     rw [← mul_pow]; norm_num
   rw [hreg]
   calc (3 / 4) ^ (k * (k - 1) / 2) * (c₁ * c₀) ^ k *
         log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k
-      ≤ (3 / 4) ^ (k * (k - 1) / 2) * ((4 / 3) ^ (k * (k - 1) / 2) * mulSpec.det) := by
+      ≤ (3 / 4) ^ (k * (k - 1) / 2) * ((4 / 3) ^ (k * (k - 1) / 2) * gramMatrix.det) := by
         rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left (hPowBound8.trans (hProdBound.trans hU)) (by positivity)
-    _ = mulSpec.det := by rw [← mul_assoc, hN, one_mul]
+        exact mul_le_mul_of_nonneg_left (hPowLe.trans (hProdLower.trans hU)) (by positivity)
+    _ = gramMatrix.det := by rw [← mul_assoc, hN, one_mul]
 
 end ArithmeticResults

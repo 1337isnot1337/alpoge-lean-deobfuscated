@@ -104,21 +104,21 @@ theorem nonvanishingNearCusp_qParam_zpow (k : ℤ) : NonvanishingNearCusp p (fun
 
 theorem NonvanishingNearCusp.eq_limit_of_invariant_ratio {N M g : ℍ → ℂ} {L : ℂ} (hg : NonvanishingNearCusp p g L)
     (hN : ∀ (γ : SL(2, ℤ)) τ, N (γ • τ) = N τ) (hM : ∀ (γ : SL(2, ℤ)) τ, M (γ • τ) = M τ)
-    (hMAux4 : MDiff M) (hMBound : M ≠ 0) (h : ∀ τ : ℍ, 1 / 3 < τ.im → N τ = g τ * M τ) {τ : ℍ}
+    (hMDiff : MDiff M) (hMNe9 : M ≠ 0) (h : ∀ τ : ℍ, 1 / 3 < τ.im → N τ = g τ * M τ) {τ : ℍ}
     (hτ : 1 / 3 < τ.im) : g τ = L := by
   have hU : IsOpen {τ : ℍ | 1 / 3 < τ.im} := isOpen_lt continuous_const continuous_im
-  have hOff2 : ∀ γ : SL(2, ℤ), MDiff fun τ : ℍ => γ • τ := fun γ =>
+  have hSmulMDiff : ∀ γ : SL(2, ℤ), MDiff fun τ : ℍ => γ • τ := fun γ =>
     mdifferentiable_smul (g := (γ : GL (Fin 2) ℝ)) (by simp)
-  have hApproxDist : ∀ (γ : SL(2, ℤ)) (τ : ℍ), 1 / 3 < (γ • τ).im → ∀ᶠ z in 𝓝 τ, 1 / 3 < (γ • z).im :=
-    fun γ τ h => (hOff2 γ τ).continuousAt.eventually (hU.mem_nhds h)
+  have hImEventually : ∀ (γ : SL(2, ℤ)) (τ : ℍ), 1 / 3 < (γ • τ).im → ∀ᶠ z in 𝓝 τ, 1 / 3 < (γ • z).im :=
+    fun γ τ h => (hSmulMDiff γ τ).continuousAt.eventually (hU.mem_nhds h)
   have key : ∀ (γ : SL(2, ℤ)) (τ : ℍ), 1 / 3 < τ.im → 1 / 3 < (γ • τ).im → g (γ • τ) = g τ := by
     intro γ τ h₁ h₂
     have hM' : ∀ᶠ z in 𝓝[≠] τ, M z ≠ 0 :=
-      not_frequently.1 fun hf => hMBound (eq_zero_of_frequently hMAux4 hf)
+      not_frequently.1 fun hf => hMNe9 (eq_zero_of_frequently hMDiff hf)
     refine tendsto_nhds_unique_of_eventuallyEq (l := 𝓝[≠] τ)
-      (((hg.mdifferentiable2 _ h₂).comp τ (hOff2 γ τ)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      (((hg.mdifferentiable2 _ h₂).comp τ (hSmulMDiff γ τ)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
       ((hg.mdifferentiable2 _ h₁).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) ?_
-    filter_upwards [hM', nhdsWithin_le_nhds (hU.mem_nhds h₁), nhdsWithin_le_nhds (hApproxDist γ τ h₂)]
+    filter_upwards [hM', nhdsWithin_le_nhds (hU.mem_nhds h₁), nhdsWithin_le_nhds (hImEventually γ τ h₂)]
       with z hz hz₁ hz₂
     refine mul_right_cancel₀ hz ?_
     rw [← h z hz₁, ← hN γ z, h _ hz₂, hM, Function.comp_apply]
@@ -128,11 +128,11 @@ theorem NonvanishingNearCusp.eq_limit_of_invariant_ratio {N M g : ℍ → ℂ} {
     have := key (γ z * δ⁻¹) (δ • z) hz (by simpa [mul_smul] using hγ' z)
     simpa [mul_smul] using this
   have hfd : MDiff fun z => g (γ z • z) := fun z =>
-    ((hg.mdifferentiable2 _ (hγ' z)).comp z (hOff2 (γ z) z)).congr_of_eventuallyEq
-      ((hApproxDist _ z (hγ' z)).mono fun w hw => hf _ w hw)
+    ((hg.mdifferentiable2 _ (hγ' z)).comp z (hSmulMDiff (γ z) z)).congr_of_eventuallyEq
+      ((hImEventually _ z (hγ' z)).mono fun w hw => hf _ w hw)
   have hfi : ∀ (δ : SL(2, ℤ)) z, g (γ (δ • z) • δ • z) = g (γ z • z) := fun δ z => by
     rw [hf (γ (δ • z) * δ) z (by simpa [mul_smul] using hγ' (δ • z)), mul_smul]
-  have hfNeZero2 : ∀ z, g (γ z • z) ≠ 0 := fun z => hg.ne_zero _ (hγ' z)
+  have hgNeZero : ∀ z, g (γ z • z) ≠ 0 := fun z => hg.ne_zero _ (hγ' z)
   obtain ⟨k, hk⟩ := hg.tendsto
   have hk' : Tendsto (fun z : ℍ => g (γ z • z) * qParam p z ^ k) atImInfty (𝓝 L) := by
     refine hk.congr' ((atImInfty_mem _).2 ⟨1, fun z hz => ?_⟩)
@@ -140,11 +140,11 @@ theorem NonvanishingNearCusp.eq_limit_of_invariant_ratio {N M g : ℍ → ℂ} {
     rw [hf 1 z (by rw [one_smul]; linarith), one_smul]
   rw [← one_smul SL(2, ℤ) τ, ← hf 1 τ (by rwa [one_smul])]
   obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
-  · refine inv_injective (eq_const_of_invariant_nonvanishing (p := p) (n := n) (hfd.inv hfNeZero2)
-      (fun δ z => by simp only [Pi.inv_apply, hfi]) (fun z => inv_ne_zero (hfNeZero2 z))
+  · refine inv_injective (eq_const_of_invariant_nonvanishing (p := p) (n := n) (hfd.inv hgNeZero)
+      (fun δ z => by simp only [Pi.inv_apply, hfi]) (fun z => inv_ne_zero (hgNeZero z))
       (hk'.inv₀ hg.neZero2) (fun z => ?_) τ)
     simp [mul_comm, qParam_ne_zero]
-  · refine eq_const_of_invariant_nonvanishing (p := p) (n := n) hfd hfi hfNeZero2 hk' (fun z => ?_) τ
+  · refine eq_const_of_invariant_nonvanishing (p := p) (n := n) hfd hfi hgNeZero hk' (fun z => ?_) τ
     simp [qParam_ne_zero]
 
 private noncomputable def seriesTerm (x : ℕ × ZMod p × ℕ) (z₁ z₂ : ℂ) : ℂ :=
@@ -171,8 +171,8 @@ private theorem exists_coeff_growth_bound (H : IsAdmissibleData t N₀ m₀ c F)
 private theorem sqrt_mul_le_linear {a d s₁ s₂ : ℝ} (ha : 0 ≤ a) (hd : 0 ≤ d) (h₁ : 0 ≤ s₁)
     (h₂ : 0 ≤ s₂) (hs : 1 ≤ 4 * s₁ * s₂) : √(a * d) ≤ s₁ * a + s₂ * d := by
   rw [Real.sqrt_le_left (by positivity)]
-  have hDep2 : 0 ≤ a * d := mul_nonneg ha hd
-  nlinarith [sq_nonneg (s₁ * a - s₂ * d), mul_le_mul_of_nonneg_right hs hDep2]
+  have hadNonneg : 0 ≤ a * d := mul_nonneg ha hd
+  nlinarith [sq_nonneg (s₁ * a - s₂ * d), mul_le_mul_of_nonneg_right hs hadNonneg]
 
 private theorem exists_im_bound_qParam_half (A : ℝ) :
     ∃ Y : ℝ, 0 ≤ Y ∧ ∀ z : ℂ, Y < z.im → exp A * ‖qParam p z‖ ≤ 1 / 2 := by
@@ -194,21 +194,21 @@ private theorem exists_radius_qParam_lt_one {K : ℝ} (hK : 0 ≤ K) {w : ℂ} (
   refine ⟨π * w.im / (p * (K + 1)), by positivity, ?_⟩
   have e : K * (π * w.im / (p * (K + 1))) = K / (K + 1) * (π * w.im / p) := by
     field_simp
-  have hKAux2 : K / (K + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by linarith)
+  have hRatioLe : K / (K + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by linarith)
   have hpos : 0 < π * w.im / p := by positivity
   have h4 : K * (π * w.im / (p * (K + 1))) ≤ π * w.im / p := by
-    rw [e]; exact mul_le_of_le_one_left hpos.le hKAux2
+    rw [e]; exact mul_le_of_le_one_left hpos.le hRatioLe
   have h3 : -2 * π * w.im / p = -2 * (π * w.im / p) := by ring
   rw [norm_qParam, ← Real.exp_add]
   exact lt_of_lt_of_eq (Real.exp_lt_exp.mpr (by rw [h3]; linarith)) Real.exp_zero
 
-private theorem summable_geometric_majorant {ρ₁ ρ₂ : ℝ} (hConstAux : 0 ≤ ρ₁) (h₁ : ρ₁ < 1) (hPsiConst : 0 ≤ ρ₂)
+private theorem summable_geometric_majorant {ρ₁ ρ₂ : ℝ} (hRhoOneNonneg : 0 ≤ ρ₁) (h₁ : ρ₁ < 1) (hRhoTwoNonneg2 : 0 ≤ ρ₂)
     (h₂ : ρ₂ < 1) (C : ℝ) :
     Summable fun x : ℕ × ZMod p × ℕ => 3 / 2 * C * (ρ₁ ^ (x.1 + 1) * (1 * ρ₂ ^ (x.2.2 + 1))) := by
   have g₁ : Summable fun i : ℕ => ρ₁ ^ (i + 1) :=
-    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hConstAux h₁)
+    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hRhoOneNonneg h₁)
   have g₂ : Summable fun j : ℕ => ρ₂ ^ (j + 1) :=
-    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hPsiConst h₂)
+    (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hRhoTwoNonneg2 h₂)
   have g₃ : Summable fun y : ZMod p × ℕ => (1 : ℝ) * ρ₂ ^ (y.2 + 1) :=
     Summable.mul_of_nonneg (f := fun _ : ZMod p => (1 : ℝ)) (g := fun j : ℕ => ρ₂ ^ (j + 1))
       Summable.of_finite g₂ (fun _ => zero_le_one) (fun j => by positivity)
@@ -220,7 +220,7 @@ private theorem norm_term_bounds {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 ≤ C
     (hc : ∀ (m : ℤ) (X : ModMatrix p), |(c ψ m X : ℝ)| ≤ C * exp (K * √(m : ℝ)))
     (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂) (hs : 1 ≤ 4 * s₁ * s₂) {z₁ z₂ : ℂ}
     (h₁ : exp (K * s₁) * ‖qParam p z₁‖ ≤ ρ₁) (h₂ : exp (K * s₂) * ‖qParam p z₂‖ ≤ ρ₂)
-    (hRho6 : ρ₁ ≤ 1) (hRhoSecond : ρ₂ ≤ 1) (hρ : ρ₁ * ρ₂ ≤ 1 / 2) (x : ℕ × ZMod p × ℕ) :
+    (hRhoOneLe : ρ₁ ≤ 1) (hRhoTwoLe : ρ₂ ≤ 1) (hρ : ρ₁ * ρ₂ ≤ 1 / 2) (x : ℕ × ZMod p × ℕ) :
     ‖seriesTerm x z₁ z₂‖ ≤ 1 / 2 ∧
       ‖weightedLogTerm c ψ x z₁ z₂‖ ≤ 3 / 2 * C * (ρ₁ ^ (x.1 + 1) * (1 * ρ₂ ^ (x.2.2 + 1))) := by
   obtain ⟨i, b, j⟩ := x
@@ -228,23 +228,23 @@ private theorem norm_term_bounds {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 ≤ C
     (le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (by positivity))).trans h₁
   have hq₂ : ‖qParam p z₂‖ ≤ ρ₂ :=
     (le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (by positivity))).trans h₂
-  have hRhoOneSign : 0 ≤ ρ₁ := (norm_nonneg _).trans hq₁
-  have hRhoTwoNonneg : 0 ≤ ρ₂ := (norm_nonneg _).trans hq₂
-  have hRatioBound2 : ‖seriesTerm (i, b, j) z₁ z₂‖ = ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) := by
+  have hRho1Nonneg : 0 ≤ ρ₁ := (norm_nonneg _).trans hq₁
+  have hRho2Nonneg : 0 ≤ ρ₂ := (norm_nonneg _).trans hq₂
+  have hTermNorm : ‖seriesTerm (i, b, j) z₁ z₂‖ = ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) := by
     simp [seriesTerm, ZMod.stdAddChar_apply]
-  have hUpper : ‖seriesTerm (i, b, j) z₁ z₂‖ ≤ 1 / 2 := by
-    rw [hRatioBound2]
+  have hTermLeHalf : ‖seriesTerm (i, b, j) z₁ z₂‖ ≤ 1 / 2 := by
+    rw [hTermNorm]
     calc ‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1) ≤ ρ₁ ^ (i + 1) * ρ₂ ^ (j + 1) := by
           gcongr
-      _ ≤ ρ₁ * ρ₂ := mul_le_mul (pow_le_of_le_one hRhoOneSign hRho6 (by omega))
-          (pow_le_of_le_one hRhoTwoNonneg hRhoSecond (by omega)) (by positivity) hRhoOneSign
+      _ ≤ ρ₁ * ρ₂ := mul_le_mul (pow_le_of_le_one hRho1Nonneg hRhoOneLe (by omega))
+          (pow_le_of_le_one hRho2Nonneg hRhoTwoLe (by omega)) (by positivity) hRho1Nonneg
       _ ≤ 1 / 2 := hρ
-  refine ⟨hUpper, ?_⟩
-  have hlog : ‖Complex.log (1 - seriesTerm (i, b, j) z₁ z₂)‖ ≤
+  refine ⟨hTermLeHalf, ?_⟩
+  have hLogBound : ‖Complex.log (1 - seriesTerm (i, b, j) z₁ z₂)‖ ≤
       3 / 2 * (‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1)) := by
     have h := Complex.norm_log_one_add_half_le_self (z := -seriesTerm (i, b, j) z₁ z₂)
       (by rwa [norm_neg])
-    rwa [norm_neg, ← sub_eq_add_neg, hRatioBound2] at h
+    rwa [norm_neg, ← sub_eq_add_neg, hTermNorm] at h
   have hsq : √((((-(((i + 1 : ℕ) : ℤ) * -(((j + 1 : ℕ) : ℤ)))) : ℤ) : ℝ)) ≤
       s₁ * ((i + 1 : ℕ) : ℝ) + s₂ * ((j + 1 : ℕ) : ℝ) := by
     have h := sqrt_mul_le_linear (a := ((i + 1 : ℕ) : ℝ)) (d := ((j + 1 : ℕ) : ℝ)) (by positivity)
@@ -267,7 +267,7 @@ private theorem norm_term_bounds {C K s₁ s₂ ρ₁ ρ₂ : ℝ} (hC : 0 ≤ C
           ‖Complex.log (1 - seriesTerm (i, b, j) z₁ z₂)‖ := norm_mul _ _
     _ ≤ C * (exp (K * s₁) ^ (i + 1) * exp (K * s₂) ^ (j + 1)) *
           (3 / 2 * (‖qParam p z₁‖ ^ (i + 1) * ‖qParam p z₂‖ ^ (j + 1))) :=
-        mul_le_mul hCoeffBound hlog (norm_nonneg _) (by positivity)
+        mul_le_mul hCoeffBound hLogBound (norm_nonneg _) (by positivity)
     _ = 3 / 2 * C * ((exp (K * s₁) * ‖qParam p z₁‖) ^ (i + 1) *
           (1 * (exp (K * s₂) * ‖qParam p z₂‖) ^ (j + 1))) := by ring
     _ ≤ 3 / 2 * C * (ρ₁ ^ (i + 1) * (1 * ρ₂ ^ (j + 1))) := by gcongr
@@ -287,15 +287,15 @@ private theorem differentiableAt_weightedLogTerm (x : ℕ × ZMod p × ℕ) {z w
 theorem ofComplex_affine_spec {a d : ℕ} (b : ℕ) (ha : 0 < a) (hd : 0 < d) (τ : ℍ) :
     (ofComplex ((a * (τ : ℂ) + b) / d) : ℂ) = (a * (τ : ℂ) + b) / d ∧
       (ofComplex ((a * (τ : ℂ) + b) / d)).im = a * τ.im / d := by
-  have hMapAux4 : ((a * (τ : ℂ) + b) / d).im = a * τ.im / d := by
+  have hImEq : ((a * (τ : ℂ) + b) / d).im = a * τ.im / d := by
     rw [← Complex.ofReal_natCast d, Complex.div_ofReal_im]
     simp
   have hpos : 0 < ((a * (τ : ℂ) + b) / d).im := by
-    rw [hMapAux4]
+    rw [hImEq]
     have := τ.im_pos
     positivity
   rw [ofComplex_apply_of_im_pos hpos]
-  exact ⟨rfl, hMapAux4⟩
+  exact ⟨rfl, hImEq⟩
 
 theorem mdiff_ofComplex_affine {a d : ℕ} (b : ℕ) (ha : 0 < a) (hd : 0 < d) :
     MDiff fun τ : ℍ => ofComplex ((a * (τ : ℂ) + b) / d) := fun τ => by
@@ -362,12 +362,12 @@ theorem discriminant_ratio_pow_nonvanishing (k : Fin 2) (ψ : ModMatrix p) {N : 
         ring
   obtain ⟨l, hl⟩ := hD
   obtain ⟨N, rfl⟩ := hN
-  have hOmega2 : ω ≠ 0 := by
+  have hOmegaNeZero : ω ≠ 0 := by
     rintro rfl
     simp [hp0.ne'] at hω
   rw [he]
   simpa [pow_mul, hω, div_eq_mul_inv] using
-    ((discriminant_affine_nonvanishing b ha hd hOmega2 hl).mul hΔ.inv2).pow (p * N)
+    ((discriminant_affine_nonvanishing b ha hd hOmegaNeZero hl).mul hΔ.inv2).pow (p * N)
 
 theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
     ∃ Y : ℝ, ∀ σ : ℍ, Y < σ.im → ∀ ψ : ModMatrix p, ψ.det = t →
@@ -377,7 +377,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
   have hw : ((1 / 3 : ℝ) * Complex.I : ℂ).im = 1 / 3 := by simp
   obtain ⟨r, hr, hr1⟩ := exists_radius_qParam_lt_one (p := p) hK (w := (1 / 3 : ℝ) * Complex.I)
     (by rw [hw]; norm_num)
-  obtain ⟨Y, hYNonneg, hY⟩ := exists_im_bound_qParam_half (p := p) (K * (1 / (4 * r)))
+  obtain ⟨Y, hYPos, hY⟩ := exists_im_bound_qParam_half (p := p) (K * (1 / (4 * r)))
   refine ⟨Y, fun σ hσ ψ hψ => ?_⟩
   set ρ := exp (K * r) * ‖qParam p ((1 / 3 : ℝ) * Complex.I)‖ with hρ
   have hU : IsOpen {z : ℂ | 1 / 3 < z.im} := isOpen_lt continuous_const Complex.continuous_im
@@ -390,7 +390,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
     nlinarith [Real.pi_pos, show 1 / 3 < z.im from hz]
   have hs := summable_geometric_majorant (p := p) (by positivity) hr1 (by norm_num)
     (by norm_num : (1 / 2 : ℝ) < 1) C
-  have hLow4 : DifferentiableOn ℂ (fun z => ∑' x, weightedLogTerm c ψ x z σ) {z | 1 / 3 < z.im} :=
+  have hDiffTsum : DifferentiableOn ℂ (fun z => ∑' x, weightedLogTerm c ψ x z σ) {z | 1 / 3 < z.im} :=
     Complex.differentiableOn_tsum_of_summable_norm hs (fun x z hz =>
       (differentiableAt_weightedLogTerm x (((hb x z hz).1).trans_lt
         (by norm_num))).differentiableWithinAt) hU fun x z hz => (hb x z hz).2
@@ -402,7 +402,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
       simpa [seriesTerm] using ((((qParam_tendsto_atImInfty hp).pow (x.1 + 1)).const_mul
         (ZMod.stdAddChar x.2.1)).mul_const (qParam p σ ^ (x.2.2 + 1))).const_sub 1
     simpa [weightedLogTerm] using (h1.clog Complex.one_mem_slitPlane).const_mul _
-  refine ⟨fun τ hτ => (hLow4.cexp.differentiableAt (hU.mem_nhds hτ)).mdifferentiableAt.comp τ
+  refine ⟨fun τ hτ => (hDiffTsum.cexp.differentiableAt (hU.mem_nhds hτ)).mdifferentiableAt.comp τ
     (mdifferentiable_coe τ), fun _ _ => Complex.exp_ne_zero _, one_ne_zero, 0, ?_⟩
   simpa [logTail_eq_tsum] using hlim.cexp
 
@@ -411,49 +411,49 @@ theorem exists_factor_qParam_sub_j (hIndexJ : jSurjectiveOrbits) : ∃ Y : ℝ, 
       qParam p τ ^ p - qParam 1 ρ = u τ * (modularJ τ - modularJ ρ) := by
   obtain ⟨a, ha0, -, ha⟩ := ModularForm.exists_integral_q_times_j_expansion
   have hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, Summable fun n => (a n : ℂ) * z ^ n := fun z hz => by
-    rcases eq_or_ne z 0 with rfl | hZero
+    rcases eq_or_ne z 0 with rfl | hzZero12
     · exact summable_mul_zero_pow _
-    · simpa [qParam_right_inv one_ne_zero hZero] using
-        (ha ⟨_, im_invQParam_pos_of_norm_lt_one one_pos (mem_ball_zero_iff.1 hz) hZero⟩).summable
+    · simpa [qParam_right_inv one_ne_zero hzZero12] using
+        (ha ⟨_, im_invQParam_pos_of_norm_lt_one one_pos (mem_ball_zero_iff.1 hz) hzZero12⟩).summable
   set J : ℂ → ℂ := fun z => ∑' n, (a n : ℂ) * z ^ n with hJDef2
-  have hApprox11 : AnalyticOnNhd ℂ J (Metric.ball 0 1) := by
+  have hJAnalytic : AnalyticOnNhd ℂ J (Metric.ball 0 1) := by
     simpa only [Metric.eball_ofReal] using
       (has_fpower_series_of_summable one_pos hsum).analyticOnNhd
-  have hJNonneg : J 0 = 1 := (tsum_eq_single 0 fun n hn => by simp [hn]).trans (by simp [ha0])
-  have hSpanLe : ∀ τ : ℍ, J (qParam 1 τ) = qParam 1 τ * modularJ τ := fun τ => (ha τ).tsum_eq
+  have hJZero : J 0 = 1 := (tsum_eq_single 0 fun n hn => by simp [hn]).trans (by simp [ha0])
+  have hJEq : ∀ τ : ℍ, J (qParam 1 τ) = qParam 1 τ * modularJ τ := fun τ => (ha τ).tsum_eq
   have hq : ∀ τ : ℍ, qParam 1 τ ∈ Metric.ball (0 : ℂ) 1 := fun τ => by
     simpa using (norm_qParam_lt_iff zero_lt_one 0 τ.1).mpr τ.2
-  have h0 := hApprox11 0 (Metric.mem_ball_self one_pos)
+  have h0 := hJAnalytic 0 (Metric.mem_ball_self one_pos)
   have hc : ContinuousAt (fun z => z * deriv J z - J z) 0 :=
     (continuousAt_id.mul h0.deriv.continuousAt).sub h0.continuousAt
   obtain ⟨Y, hY⟩ := (atImInfty_mem _).1 ((qParam_tendsto_atImInfty one_pos).eventually
-    (hc.eventually_ne (y := 0) (by simp [hJNonneg])))
+    (hc.eventually_ne (y := 0) (by simp [hJZero])))
   refine ⟨max Y 3, fun ρ hρ => ?_⟩
   set w := qParam 1 ρ with hw
   have hw0 : w ≠ 0 := qParam_ne_zero _
   set φ : ℂ → ℂ := fun z => w * J z - z * J w with hφ
-  have hDiff5 : DifferentiableOn ℂ φ (Metric.ball 0 1) :=
-    (hApprox11.differentiableOn.const_mul _).sub (differentiableOn_id.mul_const _)
-  have hWitness : DifferentiableOn ℂ (dslope φ w) (Metric.ball 0 1) :=
-    (Complex.differentiableOn_dslope (Metric.isOpen_ball.mem_nhds (hq ρ))).2 hDiff5
-  have hvAux : ∀ τ : ℍ, (qParam 1 τ - w) * dslope φ w (qParam 1 τ) =
+  have hPhiDiff : DifferentiableOn ℂ φ (Metric.ball 0 1) :=
+    (hJAnalytic.differentiableOn.const_mul _).sub (differentiableOn_id.mul_const _)
+  have hDslopeDiff : DifferentiableOn ℂ (dslope φ w) (Metric.ball 0 1) :=
+    (Complex.differentiableOn_dslope (Metric.isOpen_ball.mem_nhds (hq ρ))).2 hPhiDiff
+  have hFactor : ∀ τ : ℍ, (qParam 1 τ - w) * dslope φ w (qParam 1 τ) =
       qParam 1 τ * w * (modularJ τ - modularJ ρ) := fun τ => by
     rw [← smul_eq_mul, sub_smul_dslope]
-    simp only [hφ, hw, hSpanLe]
+    simp only [hφ, hw, hJEq]
     ring
-  have hNz2 : ∀ τ : ℍ, 1 / 3 < τ.im → dslope φ w (qParam 1 τ) ≠ 0 := fun τ hτ => by
-    by_cases hTauAux2 : qParam 1 τ = w
-    · have hd := (((hApprox11 w (hq ρ)).differentiableAt.hasDerivAt.const_mul w).sub
+  have hDslopeNe : ∀ τ : ℍ, 1 / 3 < τ.im → dslope φ w (qParam 1 τ) ≠ 0 := fun τ hτ => by
+    by_cases hqEq5 : qParam 1 τ = w
+    · have hd := (((hJAnalytic w (hq ρ)).differentiableAt.hasDerivAt.const_mul w).sub
         ((hasDerivAt_id w).mul_const (J w))).deriv
-      rw [hTauAux2, dslope_same, show deriv φ w = _ from hd, one_mul]
+      rw [hqEq5, dslope_same, show deriv φ w = _ from hd, one_mul]
       exact hY ρ (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hρ))
     · intro hz
-      have hj := hvAux τ
+      have hj := hFactor τ
       rw [hz, mul_zero, eq_comm, mul_eq_zero, sub_eq_zero] at hj
       obtain ⟨g, rfl⟩ := (hIndexJ.2 ρ τ).1 (hj.resolve_left (mul_ne_zero (qParam_ne_zero _) hw0)).symm
       by_cases hg : g 1 0 = 0
       · obtain ⟨n, hn⟩ := ModularGroup.exists_eq_T_zpow_of_c_eq_zero hg
-        apply hTauAux2
+        apply hqEq5
         rw [hn ρ, ModularGroup.coe_T_zpow_smul_eq, hw]
         simp [qParam, mul_add, Complex.exp_add, mul_comm (2 * π * Complex.I : ℂ) (n : ℂ)]
       · have h1 := ModularGroup.im_smul_eq_div_normSq g ρ
@@ -464,20 +464,20 @@ theorem exists_factor_qParam_sub_j (hIndexJ : jSurjectiveOrbits) : ∃ Y : ℝ, 
         rw [h1, lt_div_iff₀ (normSq_denom_pos _ ρ.im_ne_zero)] at hτ
         nlinarith [mul_le_mul_of_nonneg_right h3 (sq_nonneg ρ.im)]
   have hvt : NonvanishingNearCusp p (fun τ => dslope φ w (qParam 1 τ)) (-1) := by
-    refine ⟨fun τ _ => ((hWitness.differentiableAt (Metric.isOpen_ball.mem_nhds (hq τ))).comp (τ : ℂ)
-      (differentiable_qParam _)).mdifferentiableAt.comp τ (mdifferentiable_coe τ), hNz2,
+    refine ⟨fun τ _ => ((hDslopeDiff.differentiableAt (Metric.isOpen_ball.mem_nhds (hq τ))).comp (τ : ℂ)
+      (differentiable_qParam _)).mdifferentiableAt.comp τ (mdifferentiable_coe τ), hDslopeNe,
       by norm_num, 0, ?_⟩
-    have h1 := (hWitness.continuousOn.continuousAt (Metric.ball_mem_nhds 0 one_pos)).tendsto.comp
+    have h1 := (hDslopeDiff.continuousOn.continuousAt (Metric.ball_mem_nhds 0 one_pos)).tendsto.comp
       (qParam_tendsto_atImInfty one_pos)
     have h2 : dslope φ w 0 = -1 := by
       rw [dslope_of_ne _ hw0.symm, slope_def_field]
-      simp [hφ, hJNonneg, hw0]
+      simp [hφ, hJZero, hw0]
     simpa [h2, Function.comp_def] using h1
   refine ⟨_, by simpa using ((nonvanishingNearCusp_qParam_zpow (p := p) p).mul (NonvanishingNearCusp.const hw0)).mul hvt.inv2,
     fun τ hτ => ?_⟩
-  have := hNz2 τ hτ
+  have := hDslopeNe τ hτ
   rw [qParam_pow_prime]
   field_simp
-  linear_combination hvAux τ
+  linear_combination hFactor τ
 
 end ArithmeticResults

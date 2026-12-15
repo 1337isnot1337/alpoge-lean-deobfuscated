@@ -100,7 +100,7 @@ private theorem exists_subset_shift_log_norm_le (hL : ProductFormulaProperties) 
   by_cases hc : ∃ v : FinitePlace F, w = Sum.inr v ∧ w.bound N = 1
   · obtain ⟨v, rfl, hb1⟩ := hc
     set S : Finset (Fin n) := Finset.univ.filter fun i => v (y i) < 1 with hS
-    have hBase4 : ∀ i, v (if i ∈ S then 1 + y i else y i) = 1 := by
+    have hUnitVal : ∀ i, v (if i ∈ S then 1 + y i else y i) = 1 := by
       intro i
       by_cases hi : v (y i) < 1
       · rw [ite_eq_left_of_eq_true _ _ (eq_true (by simpa [hS] using hi))]
@@ -109,14 +109,14 @@ private theorem exists_subset_shift_log_norm_le (hL : ProductFormulaProperties) 
         have h := hy i
         rw [hb1] at h
         exact le_antisymm h (not_lt.1 hi)
-    refine ⟨S, fun i => FinitePlace.pos_iff.1 (by rw [hBase4 i]; exact one_pos), ?_⟩
+    refine ⟨S, fun i => FinitePlace.pos_iff.1 (by rw [hUnitVal i]; exact one_pos), ?_⟩
     have hch : nonUnitLogNorm (Sum.inr v : IndexSet F) (fun i => if i ∈ S then 1 + y i else y i) = 0 := by
       unfold nonUnitLogNorm
-      rw [ite_eq_right_of_eq_false _ _ (eq_false (not_exists.2 fun i h => h (hBase4 i)))]
+      rw [ite_eq_right_of_eq_false _ _ (eq_false (not_exists.2 fun i h => h (hUnitVal i)))]
     have hsum :
         ∑ i, Real.log (IndexSet.norm (Sum.inr v : IndexSet F) (if i ∈ S then 1 + y i else y i)) = 0 :=
       Finset.sum_eq_zero fun i _ => by
-        rw [show IndexSet.norm (Sum.inr v : IndexSet F) _ = v _ from rfl, hBase4 i, Real.log_one]
+        rw [show IndexSet.norm (Sum.inr v : IndexSet F) _ = v _ from rfl, hUnitVal i, Real.log_one]
     rw [hsum, hch]
     have := mul_nonneg (by positivity : (0 : ℝ) ≤ n + 1) hB
     linarith
@@ -212,20 +212,20 @@ end LogJacobianWitnessAssembly
 
 open LogJacobianWitnessAssembly in
 theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
-  intro hPL hR hChainRule4 hPLe F _ _ 𝒢 a L s t b w N hRealizable4 ht hb hSlotAdd
+  intro hPL hR hChainRule4 hStep F _ _ 𝒢 a L s t b w N hRealizable4 ht hb hbBound
   dsimp only
   unfold Germ.HasLocalLogJacobianWitness
   have hsa : 𝒢.s ≤ a := hRealizable4.1
   have hStage9 : a ≤ L := hRealizable4.2.1
   have c1 : 1000 * endpointCutWeight a 1 ≤ endpointCutWeight a 2 := thousand_mul_endpoint_weight_le a 1
   have c2 : 1000 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := thousand_mul_endpoint_weight_le a 2
-  have finiteness_branch_of_auxiliary_results : 1000 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := thousand_mul_endpoint_weight_le a 3
-  have slotLabels : 1000 * endpointCutWeight a 4 ≤ endpointCutWeight a 5 := thousand_mul_endpoint_weight_le a 4
+  have hWeight3to4 : 1000 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := thousand_mul_endpoint_weight_le a 3
+  have hWeight4to5 : 1000 * endpointCutWeight a 4 ≤ endpointCutWeight a 5 := thousand_mul_endpoint_weight_le a 4
   have c0 := endpointCutWeight_pos a 1
   have hc0 : endpointCutWeight a 0 = 1 := by simp [endpointCutWeight]
   have hLocalZero : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1) 0 :=
     locally_realizable_of_weight_le hRealizable4 (by omega) (by omega)
-  have hTotalBound2 := log_transfer_cost_bound_mono hPL w N (size_mono10
+  have hStageMono := log_transfer_cost_bound_mono hPL w N (size_mono10
     (show L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 4 ≤ L + endpointCutWeight a 5 by omega))
   have hN' : Real.log (w.bound (N ^ (𝒢.s + 1) * transferCost N (size (L + endpointCutWeight a 5)))) =
       (𝒢.s + 1) * Real.log (w.bound N) + Real.log (w.bound (transferCost N (size (L + endpointCutWeight a 5)))) := by
@@ -238,11 +238,11 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
     (transferCost N (size (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 4)))
   have htT : ∀ j, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1) (t j) :=
     fun j => weighted_simplex_mono_level hR 𝒢 (by omega) (ht j)
-  have hScaleEq : b ∈ 𝒢.z.A := hb.1
+  have hbMem : b ∈ 𝒢.z.A := hb.1
   have htA : ∀ j, t j ∈ 𝒢.z.A := fun j => (ht j).1
-  have hLamBound2 := (hPL F).1 w
-  have hNormZero2 : w.norm 0 = 0 := ((hLamBound2 0 0).2.2.2.1).2 rfl
-  refine ⟨fun Φ hΦ hPowEq26 hSimplex4 hMainStep4 => ?_, fun hPowEq26 hO => ?_⟩
+  have hPLw := (hPL F).1 w
+  have hNormZero : w.norm 0 = 0 := ((hPLw 0 0).2.2.2.1).2 rfl
+  refine ⟨fun Φ hΦ hPowEq26 hSimplex hMainStep => ?_, fun hPowEq26 hO => ?_⟩
   · have ha : 0 < a := by
       by_contra h0
       have h1 : 𝒢.s = 0 := by omega
@@ -256,25 +256,25 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
     have hsize : ∀ j : Fin 𝒢.s → Φ, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1)
         (b * logJacobianDet 𝒢.D fun i => (j i : 𝒢.K)) := fun j =>
       weighted_simplex_mul hR 𝒢 hsa ha (by omega) (weighted_simplex_mono_level hR 𝒢 (by omega) hb)
-        (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex4 _ (j i).2)
-    obtain ⟨j, hj0, hj⟩ := hPLe F (Fin s) (Fin 𝒢.s → Φ) 𝒢 a _ t
+        (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex _ (j i).2)
+    obtain ⟨j, hj0, hj⟩ := hStep F (Fin s) (Fin 𝒢.s → Φ) 𝒢 a _ t
       (fun j => b * logJacobianDet 𝒢.D fun i => (j i : 𝒢.K)) hLocalZero hcard htT hsize
       (fun O hO => by
-        obtain ⟨u, hu, h1⟩ := hMainStep4 O hO
-        exact ⟨fun i => ⟨u i, hu i⟩, h1⟩) w N hSlotAdd
+        obtain ⟨u, hu, h1⟩ := hMainStep O hO
+        exact ⟨fun i => ⟨u i, hu i⟩, h1⟩) w N hbBound
     set u : Fin 𝒢.s → 𝒢.K := fun i => (j i : 𝒢.K) with hu
-    have hJacMem2 : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex4 _ (j i).2).1
+    have hJacMem2 : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex _ (j i).2).1
     have hJacNe2 : logJacobianDet 𝒢.D u ≠ 0 := right_ne_zero_of_mul hj0
-    rw [mem_and_val_mul 𝒢.z hScaleEq hJacMem2, (hLamBound2 _ _).1] at hj
+    rw [mem_and_val_mul 𝒢.z hbMem hJacMem2, (hPLw _ _).1] at hj
     have hpos : 0 < w.norm (𝒢.z.val b) * w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) := by
       by_contra h
       push Not at h
       exact absurd (hj.trans (mul_nonpos_of_nonneg_of_nonpos (zero_le_one.trans hΛ) h))
         (by norm_num)
-    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hPLw _ 1).2.2.1 fun h => by
       rw [← h, zero_mul] at hpos
       exact lt_irrefl _ hpos
-    have hJNonzero : 0 < w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hJNonzero : 0 < w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) := lt_of_le_of_ne (hPLw _ 1).2.2.1 fun h => by
       rw [← h, mul_zero] at hpos
       exact lt_irrefl _ hpos
     have hLogBound28 := Real.log_le_log one_pos hj
@@ -291,93 +291,93 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
       omega
     have hcard : card (Fin s) + card (Fin 𝒢.s → Fin s) ≤ a := by
       simpa [Fintype.card_fun, Fintype.card_fin] using hPowEq26
-    obtain ⟨I, hI0, hI⟩ := hPLe F (Fin s) (Fin 𝒢.s → Fin s) 𝒢 a _ t
+    obtain ⟨I, hI0, hI⟩ := hStep F (Fin s) (Fin 𝒢.s → Fin s) 𝒢 a _ t
       (fun I => b * jacobianDet4 𝒢.D (t ∘ I)) hLocalZero hcard htT
       (fun I => weighted_simplex_mul hR 𝒢 hsa ha (by omega) (weighted_simplex_mono_level hR 𝒢 (by omega) hb)
-        (weighted_simplex_jacobian hR 𝒢 hChainRule4 hRealizable4 fun i => ht (I i))) hO w N hSlotAdd
+        (weighted_simplex_jacobian hR 𝒢 hChainRule4 hRealizable4 fun i => ht (I i))) hO w N hbBound
     set J := jacobianDet4 𝒢.D (t ∘ I) with hIndexJ
     have hJacMem2 : J ∈ 𝒢.z.A := (weighted_simplex_jacobian hR 𝒢 hChainRule4 hRealizable4 fun i => ht (I i)).1
     have hJacNe2 : J ≠ 0 := right_ne_zero_of_mul hI0
-    have hPos12 : ∀ i, t (I i) ≠ 0 := fun i h0 => hJacNe2 (by
+    have htNe : ∀ i, t (I i) ≠ 0 := fun i h0 => hJacNe2 (by
       rw [hIndexJ, jacobianDet4]
       exact Matrix.det_eq_zero_of_row_eq_zero i fun k => by simp [h0])
-    rw [mem_and_val_mul 𝒢.z hScaleEq hJacMem2, (hLamBound2 _ _).1] at hI
+    rw [mem_and_val_mul 𝒢.z hbMem hJacMem2, (hPLw _ _).1] at hI
     have hpos : 0 < w.norm (𝒢.z.val b) * w.norm (𝒢.z.val J) := by
       by_contra h
       push Not at h
       exact absurd (hI.trans (mul_nonpos_of_nonneg_of_nonpos (zero_le_one.trans hΛ) h))
         (by norm_num)
-    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hPLw _ 1).2.2.1 fun h => by
       rw [← h, zero_mul] at hpos
       exact lt_irrefl _ hpos
-    have hJNonzero : 0 < w.norm (𝒢.z.val J) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hJNonzero : 0 < w.norm (𝒢.z.val J) := lt_of_le_of_ne (hPLw _ 1).2.2.1 fun h => by
       rw [← h, mul_zero] at hpos
       exact lt_irrefl _ hpos
     have hLogBound28 := Real.log_le_log one_pos hI
     rw [Real.log_one, Real.log_mul (by linarith) (by positivity), Real.log_mul hNormPos18.ne' hJNonzero.ne']
       at hLogBound28
-    have hzJ : 𝒢.z.val J ≠ 0 := fun h => by rw [h, hNormZero2] at hJNonzero; exact lt_irrefl _ hJNonzero
+    have hzJ : 𝒢.z.val J ≠ 0 := fun h => by rw [h, hNormZero] at hJNonzero; exact lt_irrefl _ hJNonzero
     have hCompMem4 : logJacobianDet 𝒢.D (t ∘ I) ∈ 𝒢.z.A :=
       (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => ht (I i)).1
     have hy0 : ∀ i, 𝒢.z.val (t (I i)) ≠ 0 := by
-      have hProdBound : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D (t ∘ I)) * ∏ i, 𝒢.z.val (t (I i)) := by
-        rw [hIndexJ, ← log_jacobian_mul_prod_eq_jacobian 𝒢.D (t ∘ I) hPos12,
+      have hValFactor : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D (t ∘ I)) * ∏ i, 𝒢.z.val (t (I i)) := by
+        rw [hIndexJ, ← log_jacobian_mul_prod_eq_jacobian 𝒢.D (t ∘ I) htNe,
           mem_and_val_mul 𝒢.z hCompMem4 (prod_mem_and_val_prod2 𝒢.z Finset.univ (t ∘ I) fun i _ => htA _).1,
           (prod_mem_and_val_prod2 𝒢.z Finset.univ (t ∘ I) fun i _ => htA _).2]
         rfl
-      rw [hProdBound] at hzJ
+      rw [hValFactor] at hzJ
       exact fun i => Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hzJ) i (Finset.mem_univ i)
-    obtain ⟨S, hS0, hSumAux⟩ := exists_subset_shift_log_norm_le hPL w N (fun i => 𝒢.z.val (t (I i)))
-      (fun i => hSlotAdd (I i)) hy0
+    obtain ⟨S, hS0, hShift⟩ := exists_subset_shift_log_norm_le hPL w N (fun i => 𝒢.z.val (t (I i)))
+      (fun i => hbBound (I i)) hy0
     set u : Fin 𝒢.s → 𝒢.K := fun i => if i ∈ S then 1 + t (I i) else t (I i) with hu
-    have hUAux : ∀ i, u i ∈ 𝒢.z.A := fun i => by
+    have huMem : ∀ i, u i ∈ 𝒢.z.A := fun i => by
       simp only [hu]
       split_ifs
       · exact 𝒢.z.A.add_mem 𝒢.z.A.one_mem (htA _)
       · exact htA _
-    have hVal2 : 𝒢.z.val ∘ u =
+    have hValComp : 𝒢.z.val ∘ u =
         fun i => if i ∈ S then 1 + 𝒢.z.val (t (I i)) else 𝒢.z.val (t (I i)) := by
       funext i
       simp only [Function.comp_apply, hu]
       split_ifs
       · rw [mem_and_val_add 𝒢.z 𝒢.z.A.one_mem (htA _), val_one2]
       · rfl
-    have hValZero : ∀ i, 𝒢.z.val (u i) ≠ 0 := fun i => by
-      have h := congrFun hVal2 i
+    have huValNe : ∀ i, 𝒢.z.val (u i) ≠ 0 := fun i => by
+      have h := congrFun hValComp i
       simp only [Function.comp_apply] at h
       rw [h]
       exact hS0 i
-    have hu0 : ∀ i, u i ≠ 0 := fun i h0 => hValZero i (by rw [h0, val_zero2])
-    have hJac : jacobianDet4 𝒢.D u = J := by
+    have hu0 : ∀ i, u i ≠ 0 := fun i h0 => huValNe i (by rw [h0, val_zero2])
+    have hDetEq : jacobianDet4 𝒢.D u = J := by
       rw [hIndexJ, jacobianDet4, jacobianDet4]
       congr 1
       ext i k
       simp only [Matrix.of_apply, hu, Function.comp_apply]
       split_ifs <;> simp
-    have hAux : logJacobianDet 𝒢.D u * ∏ i, u i = J := (log_jacobian_mul_prod_eq_jacobian 𝒢.D u hu0).trans hJac
-    have hProd3 : ∏ i, u i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hu0 i
-    have hLogA : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := by
-      rw [eq_div_of_mul_eq hProd3 hAux, div_eq_mul_inv, ← Finset.prod_inv_distrib]
-      exact 𝒢.z.A.mul_mem hJacMem2 (𝒢.z.A.prod_mem fun i _ => 𝒢.isLocal _ (hUAux i) (hValZero i))
-    have hLogNonneg : logJacobianDet 𝒢.D u ≠ 0 := fun h0 => hJacNe2 (by rw [← hAux, h0, zero_mul])
-    have hVecMulZero : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D u) * ∏ i, 𝒢.z.val (u i) := by
-      rw [← hAux, mem_and_val_mul 𝒢.z hLogA (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => hUAux i).1,
-        (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => hUAux i).2]
-    have hz4 : 𝒢.z.val (logJacobianDet 𝒢.D u) ≠ 0 := fun h => hzJ (by rw [hVecMulZero, h, zero_mul])
-    have hCtl : Real.log (w.norm (𝒢.z.val J)) = Real.log (w.norm (𝒢.z.val (logJacobianDet 𝒢.D u))) +
+    have hProdEq : logJacobianDet 𝒢.D u * ∏ i, u i = J := (log_jacobian_mul_prod_eq_jacobian 𝒢.D u hu0).trans hDetEq
+    have hProdNe : ∏ i, u i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hu0 i
+    have hDetMem : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := by
+      rw [eq_div_of_mul_eq hProdNe hProdEq, div_eq_mul_inv, ← Finset.prod_inv_distrib]
+      exact 𝒢.z.A.mul_mem hJacMem2 (𝒢.z.A.prod_mem fun i _ => 𝒢.isLocal _ (huMem i) (huValNe i))
+    have hDetNe : logJacobianDet 𝒢.D u ≠ 0 := fun h0 => hJacNe2 (by rw [← hProdEq, h0, zero_mul])
+    have hValEq : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D u) * ∏ i, 𝒢.z.val (u i) := by
+      rw [← hProdEq, mem_and_val_mul 𝒢.z hDetMem (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => huMem i).1,
+        (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => huMem i).2]
+    have hDetValNe : 𝒢.z.val (logJacobianDet 𝒢.D u) ≠ 0 := fun h => hzJ (by rw [hValEq, h, zero_mul])
+    have hLogEq : Real.log (w.norm (𝒢.z.val J)) = Real.log (w.norm (𝒢.z.val (logJacobianDet 𝒢.D u))) +
         ∑ i, Real.log (w.norm (𝒢.z.val (u i))) := by
-      rw [hVecMulZero, (hLamBound2 _ _).1, norm_prod2 hPL w, Real.log_mul (place_norm_pos_of_ne_zero hPL w hz4).ne'
-        (Finset.prod_ne_zero_iff.2 fun i _ => (place_norm_pos_of_ne_zero hPL w (hValZero i)).ne'),
-        Real.log_prod fun i _ => (place_norm_pos_of_ne_zero hPL w (hValZero i)).ne']
+      rw [hValEq, (hPLw _ _).1, norm_prod2 hPL w, Real.log_mul (place_norm_pos_of_ne_zero hPL w hDetValNe).ne'
+        (Finset.prod_ne_zero_iff.2 fun i _ => (place_norm_pos_of_ne_zero hPL w (huValNe i)).ne'),
+        Real.log_prod fun i _ => (place_norm_pos_of_ne_zero hPL w (huValNe i)).ne']
     have hsum : ∑ i, Real.log (w.norm (𝒢.z.val (u i))) =
         ∑ i, Real.log (w.norm (if i ∈ S then 1 + 𝒢.z.val (t (I i)) else 𝒢.z.val (t (I i)))) :=
-      Finset.sum_congr rfl fun i _ => by rw [← Function.comp_apply (f := 𝒢.z.val), hVal2]
-    refine ⟨u, fun i => ?_, hLogNonneg, ?_⟩
+      Finset.sum_congr rfl fun i _ => by rw [← Function.comp_apply (f := 𝒢.z.val), hValComp]
+    refine ⟨u, fun i => ?_, hDetNe, ?_⟩
     · simp only [hu]
       split_ifs
       · exact Or.inr ⟨I i, rfl⟩
       · exact Or.inl ⟨I i, rfl⟩
-    · rw [hVal2, hN']
+    · rw [hValComp, hN']
       linarith
 
 end ArithmeticCore.V.AtlasAssembly

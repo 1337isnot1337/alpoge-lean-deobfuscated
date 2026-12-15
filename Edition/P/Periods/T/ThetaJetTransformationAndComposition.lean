@@ -288,13 +288,13 @@ theorem SymplecticAutomorphism.ThetaTransforms.exists_second_moment_correction (
   have h5 : ∑' l, shiftedIndex3 c l j * shiftedIndex3 c l k * term Ω c l = ∑' l,
     shiftedIndex3 c l k * (shiftedIndex3 c l j * term Ω c l) :=
     tsum_congr fun l => by ring
-  have h6 : ∑ i, (T.map a).1 i * (theta7 W d * A i j) = theta7 W d * ∑ i,
+  have hSumMul : ∑ i, (T.map a).1 i * (theta7 W d * A i j) = theta7 W d * ∑ i,
     (T.map a).1 i * A i j := by
     simp only [Finset.mul_sum, mul_left_comm]
   simp only [hA, ← hP, ha, dotProduct_mulVec, dotProduct_single_one, mul_assoc, tsum_mul_left,
     add_mul,
     Finset.sum_add_distrib, ← Finset.mul_sum, h.2.2 c, twisted_translate, ofReal_one, one_mul, ← hd,
-      h6] at h2
+      hSumMul] at h2
   have h7 := two_pi_I_ne_zero
   rw [h4, h5, ← mul_right_inj' h7, ← mul_div_assoc, mul_left_comm, mul_add, mul_div_cancel₀ _ h7]
   linear_combination h2

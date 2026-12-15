@@ -24,10 +24,10 @@ abbrev WeightedBasisSetup.pivotBasisIndex (s : WeightedBasisSetup) (c : Fin (wei
 structure LineClassSelection (s : WeightedBasisSetup) (φ : Type) extends LineSelection s φ where
   pivot : Fin (weightSpaceDimension s.σ.g 4)
   line : φ → Fin (weightSpaceDimension s.σ.g 4) → s.LineIndex
-  line_family_mem_cone : ∀ f l, line f l ∈ lines f
+  lineMem : ∀ f l, line f l ∈ lines f
   to_exp_poly : φ → Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
-  hIntIndicator : φ → Fin (weightSpaceDimension s.σ.g 4) → Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
-  indicator_eq2 : ∀ f l c i, (hIntIndicator f l c i : ℕ) = to_exp_poly f l i + if i = s.pivotBasisIndex c then 1 else 0
+  shiftedIndex4 : φ → Fin (weightSpaceDimension s.σ.g 4) → Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
+  indicator_eq2 : ∀ f l c i, (shiftedIndex4 f l c i : ℕ) = to_exp_poly f l i + if i = s.pivotBasisIndex c then 1 else 0
   index : φ → Fin (weightSpaceDimension s.σ.g 4) → ℕ
 
 structure LineClassChart (s : WeightedBasisSetup) (φ : Type) (R : Type) [CommRing R] where
@@ -53,7 +53,7 @@ structure Valid2 (c : LineClassSelection s φ) : Prop where
   thetaMulScale : ∀ f a, t.θ f a * t.classes.scale f (s.pivotBasisIndex a) = t.base.scale33 ^ (8 * c.ε f)
   weightRange : ∀ f (i : WeightedBasisIndex s.σ.g), 6 ≤ i.1.1 → i.1.1 ≤ 9 →
     t.classes.scale f (.inl i) = t.base.scale33 ^ (c.A * c.ε f)
-  dual : ∀ f a, ∑ l, t.M f l * ((t.classes.table f (c.line f l)).τ (c.hIntIndicator f l a)).coeff (c.index f l) =
+  dual : ∀ f a, ∑ l, t.M f l * ((t.classes.table f (c.line f l)).τ (c.shiftedIndex4 f l a)).coeff (c.index f l) =
     if a = c.pivot then t.base.U * t.base.q ^ (8 * c.ε f) * t.classes.scale f (s.pivotBasisIndex a) else 0
 
 def selectiveStack (c : LineClassSelection s φ) (f : φ) : Set R :=

@@ -30,7 +30,7 @@ private lemma levi_nonneg_of_mongeAmpere_bound {n : ℕ} {c : ℝ} (hc : 0 < c) 
   have hVNeZero : v ≠ 0 := by
     rintro rfl
     simp [L, leviForm2] at hneg
-  obtain ⟨j₀, hjZero⟩ : ∃ j, v j ≠ 0 := by
+  obtain ⟨j₀, hvj⟩ : ∃ j, v j ≠ 0 := by
     by_contra h
     push Not at h
     exact hVNeZero (funext h)
@@ -41,11 +41,11 @@ private lemma levi_nonneg_of_mongeAmpere_bound {n : ℕ} {c : ℝ} (hc : 0 < c) 
   set T : ℝ := 2 / (c * a) + (|S₀| + n + 1) / (-L) + 1 with hT
   have hA : 0 ≤ 2 / (c * a) := by positivity
   have hB : 0 ≤ (|S₀| + n + 1) / (-L) := by positivity
-  have hT0 : 0 ≤ T := by linarith
+  have hTNonneg : 0 ≤ T := by linarith
   set t := Real.sqrt T
-  have hSq : t ^ 2 = T := Real.sq_sqrt hT0
+  have hTSq : t ^ 2 = T := Real.sq_sqrt hTNonneg
   set M : Matrix (Fin n) (Fin n) ℂ := (1 : Matrix (Fin n) (Fin n) ℂ).updateRow j₀ ((t : ℂ) • v)
-  have hDetAux4 : M.det = t * v j₀ := by
+  have hDet : M.det = t * v j₀ := by
     have hv' : (∑ k, v k • (1 : Matrix (Fin n) (Fin n) ℂ) k) = v := by
       ext i
       simp [Matrix.one_apply, Finset.sum_apply]
@@ -65,15 +65,15 @@ private lemma levi_nonneg_of_mongeAmpere_bound {n : ℕ} {c : ℝ} (hc : 0 < c) 
       ext i
       simp
     rw [h3, leviForm_real_smul]
-  have hPowLe : 1 < c * ‖M.det‖ ^ 2 := by
-    rw [hDetAux4, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, hSq, ← haDef]
+  have hDetGt : 1 < c * ‖M.det‖ ^ 2 := by
+    rw [hDet, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, hTSq, ← haDef]
     have h2 : 2 / (c * a) * (c * a) = 2 := by field_simp
     have hca : 0 < c * a := by positivity
     have : 2 / (c * a) * (c * a) ≤ T * (c * a) := mul_le_mul_of_nonneg_right (by linarith) hca.le
     nlinarith
-  have hControl4 := hd M hPowLe
-  rw [hsum, hSq] at hControl4
-  have hTLe4 : T * L ≤ -(|S₀| + n + 1) := by
+  have hdM := hd M hDetGt
+  rw [hsum, hTSq] at hdM
+  have hTLe : T * L ≤ -(|S₀| + n + 1) := by
     have h4 := mul_le_mul_of_nonneg_right (show (|S₀| + n + 1) / (-L) ≤ T by linarith) hL'.le
     rw [div_mul_cancel₀ _ hL'.ne'] at h4
     linarith

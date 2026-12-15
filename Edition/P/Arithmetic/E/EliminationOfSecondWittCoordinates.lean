@@ -29,29 +29,29 @@ private theorem eval_coeff_one_eq_teich_add_deriv [CharP R p] (P : Polynomial (W
   rw [← he]
   have he0 : e.coeff 0 = θ.coeff 0 := by rw [he, WittVector.teichmuller_coeff_zero]
   have he1 : e.coeff 1 = 0 := by rw [he, WittVector.teichmuller_coeff_pos p _ 1 one_pos]
-  have hhNonneg2 : (θ - e).coeff 0 = 0 := by
+  have hCoeffZero : (θ - e).coeff 0 = 0 := by
     simp only [← WittVector.constantCoeff_apply, map_sub]
     simp only [WittVector.constantCoeff_apply, he0, sub_self]
-  have hLower : (θ - e).coeff 1 = θ.coeff 1 := by
+  have hCoeffOne : (θ - e).coeff 1 = θ.coeff 1 := by
     have h := ArithmeticCore.D.witt_add_coeff_one p e (θ - e)
-    rw [add_sub_cancel, hhNonneg2, witt_carry_eval_zero_right, he1] at h
+    rw [add_sub_cancel, hCoeffZero, witt_carry_eval_zero_right, he1] at h
     linear_combination -h
   have hd : (P.derivative.eval e).coeff 0 = (P.derivative.eval θ).coeff 0 := by
     simp only [← WittVector.constantCoeff_apply, ← Polynomial.eval₂_at_apply]
     simp only [WittVector.constantCoeff_apply, he0]
   obtain ⟨k, hk⟩ := Polynomial.binomExpansion P e (θ - e)
   rw [add_sub_cancel] at hk
-  have hNonneg6 : (P.derivative.eval e * (θ - e)).coeff 0 = 0 := by
-    rw [WittVector.mul_coeff_zero, hhNonneg2, mul_zero]
+  have hLinCoeffZero : (P.derivative.eval e * (θ - e)).coeff 0 = 0 := by
+    rw [WittVector.mul_coeff_zero, hCoeffZero, mul_zero]
   have hb1 : (P.derivative.eval e * (θ - e)).coeff 1 =
       (P.derivative.eval θ).coeff 0 ^ p * θ.coeff 1 := by
-    rw [ArithmeticCore.D.witt_mul_coeff_one, hhNonneg2, hLower, hd, zero_pow hp0, zero_mul, add_zero]
-  have hkReal : (k * (θ - e) ^ 2).coeff 0 = 0 := by
-    rw [WittVector.mul_coeff_zero, pow_two, WittVector.mul_coeff_zero, hhNonneg2, zero_mul, mul_zero]
-  have hkBound5 : (k * (θ - e) ^ 2).coeff 1 = 0 := by
-    rw [ArithmeticCore.D.witt_mul_coeff_one, pow_two, ArithmeticCore.D.witt_mul_coeff_one, WittVector.mul_coeff_zero, hhNonneg2]
+    rw [ArithmeticCore.D.witt_mul_coeff_one, hCoeffZero, hCoeffOne, hd, zero_pow hp0, zero_mul, add_zero]
+  have hQuadCoeffZero : (k * (θ - e) ^ 2).coeff 0 = 0 := by
+    rw [WittVector.mul_coeff_zero, pow_two, WittVector.mul_coeff_zero, hCoeffZero, zero_mul, mul_zero]
+  have hQuadCoeffOne : (k * (θ - e) ^ 2).coeff 1 = 0 := by
+    rw [ArithmeticCore.D.witt_mul_coeff_one, pow_two, ArithmeticCore.D.witt_mul_coeff_one, WittVector.mul_coeff_zero, hCoeffZero]
     simp [hp0]
-  rw [hk, ArithmeticCore.D.witt_add_coeff_one, hkBound5, hkReal, witt_carry_eval_zero_right, ArithmeticCore.D.witt_add_coeff_one, hNonneg6,
+  rw [hk, ArithmeticCore.D.witt_add_coeff_one, hQuadCoeffOne, hQuadCoeffZero, witt_carry_eval_zero_right, ArithmeticCore.D.witt_add_coeff_one, hLinCoeffZero,
     witt_carry_eval_zero_right, hb1]
   ring
 
@@ -305,18 +305,18 @@ private theorem monomial_substitution_bounds_single (hD : ∀ v, D v → v.1.2 =
     (hd : ∀ v, D v → b * X v - s v ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β))
     (v : CoordIndex fun _ : ι ↦ 2) : MonomialSubstitutionBounds p H D b s β (Finsupp.single v 1) := by
   have hX : (monomial (Finsupp.single v 1) (1 : K) : JetCoeffIndex K 2 ι) = X v := rfl
-  have hdeg : indexWeight p 1 (Finsupp.single v 1) = coordWeight p v := by simp [indexWeight, Finsupp.weight_single]
+  have hWeightSingle : indexWeight p 1 (Finsupp.single v 1) = coordWeight p v := by simp [indexWeight, Finsupp.weight_single]
   have hn : selectedDegree D (Finsupp.single v 1) = if D v then 1 else 0 := by
     simp [selectedDegree, Finsupp.weight_single]
   have hX' := monomial_mem_weight_at_most_index_weight (p := p) (K := K) (Finsupp.single v 1)
-  rw [hX, hdeg] at hX'
+  rw [hX, hWeightSingle] at hX'
   by_cases h : D v
   · have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
     have h1 : coordWeight p v = 1 := by simp [coordWeight, hD v h, hp]
     have hr : 1 + β =
         indexWeight p 1 (Finsupp.single v 1) + β * (selectedDegree D (Finsupp.single v 1) : ℝ) := by
-      simp [hdeg, hn, h, h1]
-    refine ⟨by simp [hn, hdeg, h, h1], ?_, ?_, ?_⟩
+      simp [hWeightSingle, hn, h, h1]
+    refine ⟨by simp [hn, hWeightSingle, h, h1], ?_, ?_, ?_⟩
     · simp only [hX, aeval_X, hn, h, ↓reduceIte, pow_one]
     · simp only [hX, aeval_X, h, ↓reduceIte]
       rw [← hr]
@@ -328,13 +328,13 @@ private theorem monomial_substitution_bounds_single (hD : ∀ v, D v → v.1.2 =
         indexWeight p 1 (Finsupp.single v 1) + β * (selectedDegree D (Finsupp.single v 1) : ℝ) := by
       simp [hn, h]
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [hdeg, hn]
+    · rw [hWeightSingle, hn]
       simp only [h, ↓reduceIte, Nat.cast_zero]
       unfold coordWeight
       positivity
     · simp only [hX, aeval_X, hn, h, ↓reduceIte, pow_zero, one_mul]
     · simp only [hX, aeval_X, h, ↓reduceIte]
-      rw [← hr, hdeg]
+      rw [← hr, hWeightSingle]
       exact hX'
     · simp only [hX, aeval_X, h, ↓reduceIte, sub_self]
       exact zero_mem _
@@ -371,13 +371,13 @@ private theorem substitution_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G')
     g + (2 * g * g + 2 * g) * g ≤ G' g := by
   have hG (b : ℕ) : b ≤ G b :=
     ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hL.1.2 b)
-  have CanMatch (n : ℕ) : ∀ b, b ≤ G^[n] b := by
+  have hIterGe (n : ℕ) : ∀ b, b ≤ G^[n] b := by
     induction n with
     | zero => exact fun _ ↦ le_rfl
     | succ n ih => exact fun b ↦ (hG b).trans (by rw [Function.iterate_succ_apply]; exact ih _)
   calc _ ≤ (g + 2) ^ (g + 2) := cubic_le_add_two_pow_add_two g
     _ ≤ G g := hL.1.2 g
-    _ ≤ G^[98] (G g) := CanMatch 98 _
+    _ ≤ G^[98] (G g) := hIterGe 98 _
     _ = G^[99] g := (Function.iterate_succ_apply G 98 g).symm
     _ ≤ G' g := hL.2 g
 
@@ -396,11 +396,11 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     (X i.1 : MvPolynomial ι ℤ)) (X l.1) (Polynomial.derivative (𝒟.ν l)))
   let R (l : {l // l ∉ 𝒟.T}) : JetCoeffIndex K 2 ι := (wittEvalPoly p K (𝒟.rel l)).coeff 1
   let E (l : {l // l ∉ 𝒟.T}) : JetCoeffIndex K 2 ι := ∏ m ∈ Finset.univ.erase l, D m
-  have hJac : wittEvalZeroPow p K 𝒟.derivativeProduct = ∏ l, D l := by
+  have hFrobProd : wittEvalZeroPow p K 𝒟.derivativeProduct = ∏ l, D l := by
     simp only [D, AlgebraicPresentation.derivativeProduct, wittEvalZeroPow, wittEvalPoly, map_prod, ← WittVector.constantCoeff_apply,
       Finset.prod_pow]
   have hDE (l) : wittEvalZeroPow p K 𝒟.derivativeProduct = D l * E l := by
-    rw [hJac, Finset.mul_prod_erase _ _ (Finset.mem_univ l)]
+    rw [hFrobProd, Finset.mul_prod_erase _ _ (Finset.mem_univ l)]
   have hcard : Fintype.card {l // l ∉ 𝒟.T} ≤ g :=
     (Fintype.card_subtype_le _).trans hs.card_le
   have hD (l) : D l ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (2 * g) := by
@@ -410,15 +410,15 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
   have hR (l) : R l ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (2 * g) := by
     obtain ⟨h1, h2⟩ := hs.bounded l
     exact_mod_cast (witt_eval_coeff_bounds_of_total_degree_le p K hC (specialized_eval_totalDegree_le l.1 h1 fun k ↦ (h2 k).1)).2
-  have hProdBound (s : Finset {l // l ∉ 𝒟.T}) :
+  have hProdMem (s : Finset {l // l ∉ 𝒟.T}) :
       ∏ l ∈ s, D l ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (2 * g * g) := by
     refine mem_weight_at_most_of_le26 (prod_mem_weight_at_most10 s D fun l _ ↦ hD l) ?_
     have : (s.card : ℝ) ≤ g := by exact_mod_cast (Finset.card_le_univ s).trans hcard
     nlinarith
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   obtain ⟨β, hβ⟩ : ∃ β : ℝ, β = 2 * g * g + 2 * g := ⟨_, rfl⟩
-  have hUpdate6 : wittEvalZeroPow p K 𝒟.derivativeProduct ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 β :=
-    mem_weight_at_most_of_le26 (hJac ▸ hProdBound Finset.univ) (by linarith)
+  have hFrobMem : wittEvalZeroPow p K 𝒟.derivativeProduct ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 β :=
+    mem_weight_at_most_of_le26 (hFrobProd ▸ hProdMem Finset.univ) (by linarith)
   have hX (v : CoordIndex fun _ : ι ↦ 2) (h : v.1.2 = 1) : X v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 1 := by
     refine mem_weightAtMost_iff.2 fun a ha ↦ ?_
     rw [support_X, Finset.mem_singleton] at ha
@@ -431,19 +431,19 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     Submodule.span K {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (𝒟.rel i)).coeff j}
   have hs' (v) (h : IsUniformizingCoord v) : s v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
     simp only [s, h.1, ↓reduceDIte]
-    refine sub_mem (mem_weight_at_most_of_le26 (mul_mem_weightAtMost hUpdate6 (hX v h.2)) (by linarith)) ?_
-    exact mem_weight_at_most_of_le26 (mul_mem_weightAtMost (hProdBound _) (hR _)) (by linarith)
+    refine sub_mem (mem_weight_at_most_of_le26 (mul_mem_weightAtMost hFrobMem (hX v h.2)) (by linarith)) ?_
+    exact mem_weight_at_most_of_le26 (mul_mem_weightAtMost (hProdMem _) (hR _)) (by linarith)
   have hd (v) (h : IsUniformizingCoord v) :
       wittEvalZeroPow p K 𝒟.derivativeProduct * X v - s v ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
     have hmem : R ⟨v.1.1, h.1⟩ ∈ H := Submodule.subset_span (R := K)
       (s := {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (𝒟.rel i)).coeff j})
       ⟨⟨v.1.1, h.1⟩, 1, one_lt_two, rfl⟩
     have hE : E ⟨v.1.1, h.1⟩ ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) :=
-      mem_weight_at_most_of_le26 (hProdBound _) (by linarith)
+      mem_weight_at_most_of_le26 (hProdMem _) (by linarith)
     simp only [s, h.1, ↓reduceDIte, sub_sub_cancel]
     rw [show E ⟨v.1.1, h.1⟩ * R ⟨v.1.1, h.1⟩ = R ⟨v.1.1, h.1⟩ * E ⟨v.1.1, h.1⟩ from mul_comm _ _]
     exact Submodule.mul_mem_mul hmem hE
-  have key := monomial_substitution_bounds hUpdate6 (fun v h ↦ h.2) hs' hd
+  have key := monomial_substitution_bounds hFrobMem (fun v h ↦ h.2) hs' hd
   let ψ : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 ι := aeval (fun v ↦ if IsUniformizingCoord v then s v else X v)
   have hψ (Q : JetCoeffIndex K 2 ι) : ψ Q ∈ supported K (retainedCoords 𝒟.T) := by
     induction Q using MvPolynomial.induction_on with
@@ -463,7 +463,7 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
         exact neg_mem (mul_mem hE hWitness)
       · simp only [ψ, aeval_X, h, ↓reduceIte]
         refine X_mem_supported.2 ?_
-        have hVSpec3 : v.1.2 < 2 := v.2
+        have hLtTwo : v.1.2 < 2 := v.2
         simp only [IsUniformizingCoord, not_and] at h
         by_cases hT : v.1.1 ∈ 𝒟.T
         · exact Or.inl hT
@@ -472,16 +472,16 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     have := substitution_bound_le_lift hL g
     rw [hβ]
     exact_mod_cast this
-  have hBeta : 0 ≤ β := by rw [hβ]; positivity
-  have hMon (m) (hm : m ∈ A.support) :
+  have hBetaNonneg : 0 ≤ β := by rw [hβ]; positivity
+  have hSupportBound (m) (hm : m ∈ A.support) :
       indexWeight p 1 m ≤ g ∧ selectedDegree IsUniformizingCoord m ≤ g := by
     have h := mem_weightAtMost_iff.1 hA m hm
     exact ⟨h, by exact_mod_cast (key m).1.trans h⟩
   refine ⟨∑ m ∈ A.support, A.coeff m •
     (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) * ψ (monomial m 1)), ?_, fun l hl ↦ ?_, ?_⟩
   · refine Submodule.sum_mem _ fun m hm ↦ Submodule.smul_mem _ _ ?_
-    obtain ⟨hm1, hmBound8⟩ := hMon m hm
-    refine mem_weight_at_most_of_le26 (mul_mem_weightAtMost (pow_mem_weight_le hUpdate6 _) (key m).2.2.1) ?_
+    obtain ⟨hm1, hmBound8⟩ := hSupportBound m hm
+    refine mem_weight_at_most_of_le26 (mul_mem_weightAtMost (pow_mem_weight_le hFrobMem _) (key m).2.2.1) ?_
     rw [Nat.cast_sub hmBound8]
     nlinarith
   · refine degreeOf_eq_zero_of_not_supported (Subalgebra.sum_mem _ fun m _ ↦
@@ -493,19 +493,19 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     nth_rw 1 [A.as_sum]
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Submodule.sum_mem _ fun m hm ↦ ?_
-    obtain ⟨hm1, hmBound8⟩ := hMon m hm
+    obtain ⟨hm1, hmBound8⟩ := hSupportBound m hm
     obtain ⟨-, he, -, hr⟩ := key m
     have hsplit : wittEvalZeroPow p K 𝒟.derivativeProduct ^ g * monomial m (A.coeff m) -
         A.coeff m • (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) * ψ (monomial m 1)) =
         A.coeff m • ((aeval fun v ↦ if IsUniformizingCoord v then wittEvalZeroPow p K 𝒟.derivativeProduct * X v else X v)
           (monomial m (1 : K)) - ψ (monomial m 1)) * wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) := by
-      have aut_preserves_and_inverse : (monomial m (A.coeff m) : JetCoeffIndex K 2 ι) = A.coeff m • monomial m (1 : K) := by
+      have hMonomialSmul : (monomial m (A.coeff m) : JetCoeffIndex K 2 ι) = A.coeff m • monomial m (1 : K) := by
         rw [smul_monomial, smul_eq_mul, mul_one]
-      rw [aut_preserves_and_inverse, he, ← pow_sub_mul_pow _ hmBound8]
+      rw [hMonomialSmul, he, ← pow_sub_mul_pow _ hmBound8]
       simp only [smul_eq_C_mul]
       ring
     rw [hsplit, Algebra.smul_mul_assoc]
-    refine Submodule.smul_mem _ _ (mul_weight_at_most_mono2 H ?_ (mul_mem_mul_weight_at_most4 hr (pow_mem_weight_le hUpdate6 _)))
+    refine Submodule.smul_mem _ _ (mul_weight_at_most_mono2 H ?_ (mul_mem_mul_weight_at_most4 hr (pow_mem_weight_le hFrobMem _)))
     rw [Nat.cast_sub hmBound8]
     nlinarith
 

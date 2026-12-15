@@ -71,9 +71,9 @@ theorem size_auxiliaryNumerator_le (η : s.LineIndex) : ν.importedPlaneHeightTh
     exact hG.up (ν.importedPlaneHeightTheorem.twice_pow_le hG hd (hG.up (hs.model.plane_degree_le_iterate hG) (by omega))) (by omega)
   | inr v =>
     simp only [ChartBranchData.auxiliaryNumerator2]
-    have hWitness := ν.indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate (hG.up hs.branch.values (show i ≤ i + 2 by omega)))
+    have hSizeBound := ν.indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate (hG.up hs.branch.values (show i ≤ i + 2 by omega)))
       (ht.size_branch_ratio_le_iterate hG) v
-    have hc := ν.bounded_comp hG hWitness (ht.size_coordinateSubstitution_le hG hs (.inr v))
+    have hc := ν.bounded_comp hG hSizeBound (ht.size_coordinateSubstitution_le hG hs (.inr v))
     exact hG.up (ν.doubleCoverPoly.polySize_C_le_iterate hG hc) (by omega)
 
 theorem eventual_base_mem {sc : ExtendedBasisIndex s.σ.g → R} (hScaled8 : ∀ c, ν.size (sc c) ≤ G^[i] b) (η : s.LineIndex) :

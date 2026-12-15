@@ -73,10 +73,10 @@ theorem exists_lattice_map_of_integral_denominators {g : GL (Fin n) ℚ} {t : �
   have e : (Int.castRingHom ℚ).mapMatrix (Matrix.of P) = (t : ℚ) • g.val := Matrix.ext hP
   have e' : (Int.castRingHom ℚ).mapMatrix (Matrix.of P') = (t : ℚ) • (g⁻¹).val := Matrix.ext hP'
   have inj : Function.Injective ((Int.castRingHom ℚ).mapMatrix (m := Fin n)) := Matrix.map_injective (RingHom.injective_int _)
-  obtain ⟨Q, hFirstProduct, hSecondProduct⟩ := exists_lattice_map_of_mul_eq_smul_one (.of P) (.of P') (t * t) (mul_ne_zero t0 t0)
+  obtain ⟨Q, hQFirst, hQSecond⟩ := exists_lattice_map_of_mul_eq_smul_one (.of P) (.of P') (t * t) (mul_ne_zero t0 t0)
     (inj (by rw [map_mul, e, e', map_zsmul, map_one, smul_mul_smul_comm, Units.inv_mul, ← Int.cast_mul, Int.cast_smul_eq_zsmul]))
     (inj (by rw [map_mul, e, e', map_zsmul, map_one, smul_mul_smul_comm, Units.mul_inv, ← Int.cast_mul, Int.cast_smul_eq_zsmul]))
-  refine ⟨Q, hFirstProduct, fun c b hb => (hSecondProduct c b hb).imp fun u hu i j => ?_⟩
+  refine ⟨Q, hQFirst, fun c b hb => (hQSecond c b hb).imp fun u hu i j => ?_⟩
   have k : (((Matrix.of P' * u.val) i j : ℤ) : ℚ) = t * ((g⁻¹).val * u.val.map (Int.castRingHom ℚ)) i j := by
     have := map_mul (Int.castRingHom ℚ).mapMatrix (.of P') u.val
     rw [e', smul_mul_assoc] at this

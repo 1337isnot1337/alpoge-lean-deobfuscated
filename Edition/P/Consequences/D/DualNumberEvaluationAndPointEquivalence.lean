@@ -21,9 +21,9 @@ theorem aeval_smul_of_homogeneous {R : Type} [CommRing R] [Algebra k R] {φ : Mv
     {n : ℕ} (h : φ.IsHomogeneous n) (c : R) (x : Fin (r + 1) → R) : aeval (c • x) φ = c ^ n * aeval x φ := by
   simp only [aeval_def, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg := h (mem_support_iff.mp hd)
-  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one, Finsupp.sum] at hdeg
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  have hWeightLe := h (mem_support_iff.mp hd)
+  simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one, Finsupp.sum] at hWeightLe
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hWeightLe]
   ring
 
 theorem aeval_dual_number_eq_sum {R : Type} [CommRing R] [Algebra k R] (x y : Fin (r + 1) → R) (p : MvPolynomial (Fin (r + 1)) k) :
@@ -103,9 +103,9 @@ theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅)
   · have hrep := importedLogForms.RationalPoint2.has_rep P'
     obtain ⟨j, hj⟩ := Function.ne_iff.mp hrep.ne_zero_of_ne_zero
     have hj' : P'.1.rep j ≠ 0 := hj
-    have hWitness := hrep.smul (inv_ne_zero hj')
-    obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (hT j) (by simp [hj']) (hWitness.satisfies_equations hρ)
-    refine ⟨P, importedLogForms.RationalPoint2.Has2.ext ((to_points_has_iff T hρ hΛ P _).mpr (has_of_chart_coordinates T hP)) hWitness⟩
+    have hSmul := hrep.smul (inv_ne_zero hj')
+    obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (hT j) (by simp [hj']) (hSmul.satisfies_equations hρ)
+    refine ⟨P, importedLogForms.RationalPoint2.Has2.ext ((to_points_has_iff T hρ hΛ P _).mpr (has_of_chart_coordinates T hP)) hSmul⟩
 
 def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
   Equiv.ofBijective _ (to_points_bijective T hρ hΛ hT)

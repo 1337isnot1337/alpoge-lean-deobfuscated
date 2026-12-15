@@ -121,59 +121,58 @@ theorem exists_bounded_generating_field (G : ℕ → ℕ) (hC : BoundedAlgebraic
     ((IsTranscendenceBasis.mvPolynomial (Fin n) ℚ).algebraMap_comp
       (A := FractionRing (MvPolynomial (Fin n) ℚ))).algebraMap_comp
   let genericField : IndependentParameterField := { K := Ω, τ := Fin n, y := genericCoords2, indep := hTransBasis7.1 }
-  have hFinite25 : {f : Ω | AlgOfSize2 s genericCoords2 f}.Finite := (hC genericField s (by simpa [genericField] using hns)).1
+  have hFiniteAlg : {f : Ω | AlgOfSize2 s genericCoords2 f}.Finite := (hC genericField s (by simpa [genericField] using hns)).1
   set W : Set Ω := {f : Ω | AlgOfSize2 s genericCoords2 f} with hW
-  let ValuedField : IntermediateField ℚ Ω := IntermediateField.adjoin ℚ W
-  have hMemW2 : ∀ l, genericCoords2 l ∈ W := fun l => alg_of_size_coord_of_one_le genericCoords2 l (le_trans (Nat.one_le_iff_ne_zero.2
+  let adjoinField : IntermediateField ℚ Ω := IntermediateField.adjoin ℚ W
+  have hCoordsMem : ∀ l, genericCoords2 l ∈ W := fun l => alg_of_size_coord_of_one_le genericCoords2 l (le_trans (Nat.one_le_iff_ne_zero.2
     (Nat.pos_iff_ne_zero.1 (lt_of_le_of_lt (Nat.zero_le _) l.isLt))) hns)
-  let τ : Fin n → ValuedField := fun l => ⟨genericCoords2 l, IntermediateField.subset_adjoin ℚ W (hMemW2 l)⟩
-  have hinj : Function.Injective (ValuedField.val : ValuedField →+* Ω) := ValuedField.val.injective
-  have hbasis : IsTranscendenceBasis ℚ τ := IsTranscendenceBasis.of_comp ValuedField.val ValuedField.val.injective hTransBasis7
-  have hsize : ∀ a : ValuedField, AlgOfSize2 s τ a ↔ (a : Ω) ∈ W := fun a =>
-    (alg_of_size_map_iff_of_injective2 (ValuedField.val : ValuedField →+* Ω) hinj τ a s).symm
-  have hfg : (⊤ : IntermediateField ℚ ValuedField).FG := IntermediateField.fg_def.2
-    ⟨Subtype.val ⁻¹' W, hFinite25.preimage Subtype.val_injective.injOn, adjoin_preimage_val_eq_top2 W⟩
-  let legendreConnectionMatrix : IndependentParameterField := { K := ValuedField, τ := Fin n, y := τ, indep := hbasis.1 }
-  obtain ⟨hEvalBound4, hSizeSpec6⟩ := hC legendreConnectionMatrix s (by simpa [legendreConnectionMatrix] using hns)
-  set EffectiveAlgebra : Set ValuedField := {f : ValuedField | AlgOfSize2 s τ f} with hSizeSetDef
-  have hSizeSetEq : EffectiveAlgebra = Subtype.val ⁻¹' W := by ext a; exact hsize a
-  let T := hEvalBound4.toFinset
-  refine ⟨ValuedField, inferInstance, inferInstance, τ, hbasis, hfg, T.card, fun i => (T.equivFin.symm i : ValuedField), ?_, ?_, ?_,
+  let τ : Fin n → adjoinField := fun l => ⟨genericCoords2 l, IntermediateField.subset_adjoin ℚ W (hCoordsMem l)⟩
+  have hinj : Function.Injective (adjoinField.val : adjoinField →+* Ω) := adjoinField.val.injective
+  have hbasis : IsTranscendenceBasis ℚ τ := IsTranscendenceBasis.of_comp adjoinField.val adjoinField.val.injective hTransBasis7
+  have hsize : ∀ a : adjoinField, AlgOfSize2 s τ a ↔ (a : Ω) ∈ W := fun a =>
+    (alg_of_size_map_iff_of_injective2 (adjoinField.val : adjoinField →+* Ω) hinj τ a s).symm
+  have hfg : (⊤ : IntermediateField ℚ adjoinField).FG := IntermediateField.fg_def.2
+    ⟨Subtype.val ⁻¹' W, hFiniteAlg.preimage Subtype.val_injective.injOn, adjoin_preimage_val_eq_top2 W⟩
+  let specData : IndependentParameterField := { K := adjoinField, τ := Fin n, y := τ, indep := hbasis.1 }
+  obtain ⟨hFinite, hSizeSpec6⟩ := hC specData s (by simpa [specData] using hns)
+  set algSet : Set adjoinField := {f : adjoinField | AlgOfSize2 s τ f} with hSizeSetDef
+  have hSizeSetEq : algSet = Subtype.val ⁻¹' W := by ext a; exact hsize a
+  let T := hFinite.toFinset
+  refine ⟨adjoinField, inferInstance, inferInstance, τ, hbasis, hfg, T.card, fun i => (T.equivFin.symm i : adjoinField), ?_, ?_, ?_,
     ?_, ?_⟩
-  · rw [← Set.ncard_eq_toFinset_card _ hEvalBound4]; exact hSizeSpec6
+  · rw [← Set.ncard_eq_toFinset_card _ hFinite]; exact hSizeSpec6
   · intro i
-    exact (hEvalBound4.mem_toFinset).1 (T.equivFin.symm i).2
+    exact (hFinite.mem_toFinset).1 (T.equivFin.symm i).2
   · intro a ha
-    exact ⟨T.equivFin ⟨a, hEvalBound4.mem_toFinset.2 ha⟩, by simp⟩
-  · have hrange : Set.range (fun i => (T.equivFin.symm i : ValuedField)) = Subtype.val ⁻¹' W := by
+    exact ⟨T.equivFin ⟨a, hFinite.mem_toFinset.2 ha⟩, by simp⟩
+  · have hrange : Set.range (fun i => (T.equivFin.symm i : adjoinField)) = Subtype.val ⁻¹' W := by
       rw [← hSizeSetEq]
       ext a
       constructor
-      · rintro ⟨i, rfl⟩; exact (hEvalBound4.mem_toFinset).1 (T.equivFin.symm i).2
-      · intro ha; exact ⟨T.equivFin ⟨a, hEvalBound4.mem_toFinset.2 ha⟩, by simp⟩
+      · rintro ⟨i, rfl⟩; exact (hFinite.mem_toFinset).1 (T.equivFin.symm i).2
+      · intro ha; exact ⟨T.equivFin ⟨a, hFinite.mem_toFinset.2 ha⟩, by simp⟩
     show IntermediateField.adjoin ℚ _ = ⊤
     rw [hrange]
     exact adjoin_preimage_val_eq_top2 W
   · intro L _ ρ x hx
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hx
     have hp0 : specializedPoly2 H τ ≠ 0 := specializedPoly_ne_zero H τ hbasis.1 hHNonneg
-    have hRootsInRange : ∀ y ∈ ((specializedPoly2 H τ).map (ValuedField.val : ValuedField →+* Ω)).roots,
-        y ∈ (ValuedField.val : ValuedField →+* Ω).range := by
+    have hRootsInRange : ∀ y ∈ ((specializedPoly2 H τ).map (adjoinField.val : adjoinField →+* Ω)).roots, y ∈ (adjoinField.val : adjoinField →+* Ω).range := by
       intro y hy
       rw [Polynomial.mem_roots (Polynomial.map_ne_zero hp0), Polynomial.IsRoot, map_specializedPoly, eval_specializedPoly] at hy
       exact ⟨⟨y, IntermediateField.subset_adjoin ℚ W ⟨H, hHNonneg, hErrorBound, hy⟩⟩, rfl⟩
     have hcard : Multiset.card (specializedPoly2 H τ).roots = (specializedPoly2 H τ).natDegree := by
-      have h1 := Polynomial.filter_roots_map_range_eq_map_roots (f := (ValuedField.val : ValuedField →+* Ω)) hinj (specializedPoly2 H τ)
+      have h1 := Polynomial.filter_roots_map_range_eq_map_roots (f := (adjoinField.val : adjoinField →+* Ω)) hinj (specializedPoly2 H τ)
       rw [Multiset.filter_eq_self.2 hRootsInRange] at h1
-      rw [← Multiset.card_map (ValuedField.val : ValuedField →+* Ω), ← h1,
+      rw [← Multiset.card_map (adjoinField.val : adjoinField →+* Ω), ← h1,
         IsAlgClosed.card_roots_map_eq_natDegree_of_injective _ hinj]
-    have hRhoPos : (specializedPoly2 H τ).map ρ ≠ 0 := Polynomial.map_ne_zero hp0
+    have hMapNeZero : (specializedPoly2 H τ).map ρ ≠ 0 := Polynomial.map_ne_zero hp0
     have heq : (specializedPoly2 H τ).roots.map ρ = ((specializedPoly2 H τ).map ρ).roots :=
-      Multiset.eq_of_le_of_card_le (Polynomial.map_roots_le hRhoPos) (by
+      Multiset.eq_of_le_of_card_le (Polynomial.map_roots_le hMapNeZero) (by
         rw [Multiset.card_map, hcard]
         exact (Polynomial.card_roots' _).trans Polynomial.natDegree_map_le)
     have hxr : x ∈ ((specializedPoly2 H τ).map ρ).roots := by
-      rw [Polynomial.mem_roots hRhoPos, Polynomial.IsRoot, map_specializedPoly, eval_specializedPoly]
+      rw [Polynomial.mem_roots hMapNeZero, Polynomial.IsRoot, map_specializedPoly, eval_specializedPoly]
       exact hHx
     rw [← heq, Multiset.mem_map] at hxr
     obtain ⟨a, ha, rfl⟩ := hxr

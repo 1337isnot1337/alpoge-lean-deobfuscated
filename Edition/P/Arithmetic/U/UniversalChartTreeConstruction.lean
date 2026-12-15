@@ -123,8 +123,8 @@ theorem chart_generator_root_pow_expansion (hW : 𝓜.W.Monic) (x : Φ) (a : Fin
   have h1 : evalConstraintExpr c (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) (𝓜.el x) * AdjoinRoot.root _ ^ (a : ℕ) =
       evalConstraintExpr c (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) ((𝓜.el x * Polynomial.X ^ (a : ℕ)) %ₘ 𝓜.W) := by
     have e := congrArg (evalConstraintExpr c (chartCoordinate2 𝓜 c) (AdjoinRoot.root _)) hr
-    have hWNeZero : Polynomial.eval₂ (evalParameters c (chartCoordinate2 𝓜 c)) (AdjoinRoot.root _) 𝓜.W = 0 := chart_root_satisfies_equation 𝓜 c
-    simp only [evalConstraintExpr, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow, hWNeZero, zero_mul,
+    have hWPos14 : Polynomial.eval₂ (evalParameters c (chartCoordinate2 𝓜 c)) (AdjoinRoot.root _) 𝓜.W = 0 := chart_root_satisfies_equation 𝓜 c
+    simp only [evalConstraintExpr, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow, hWPos14, zero_mul,
       add_zero] at e ⊢
     exact e.symm
   rw [h1, evalConstraintExpr, Polynomial.eval₂_eq_sum_range' _
@@ -140,13 +140,13 @@ theorem universal_chart_tree_exists : UniversalChartTreeExists := by
   intro γ Φ B _ _ _ s 𝓜
   classical
   refine ⟨chartDegreeBound 𝓜, by unfold chartDegreeBound; omega, fun c hc => ?_⟩
-  obtain ⟨-, hinv, hRoot5, hRootAux13, hStep17⟩ := hc (UniversalChartRing 𝓜 c) (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) (chartGenerator 𝓜 c)
+  obtain ⟨-, hinv, hRootProp, hRootEval, hCompat⟩ := hc (UniversalChartRing 𝓜 c) (chartCoordinate2 𝓜 c) (AdjoinRoot.root _) (chartGenerator 𝓜 c)
     (is_unit_chart_denominator 𝓜 c) (chart_root_satisfies_equation 𝓜 c) (denominator_mul_chart_generator 𝓜 c)
-  have hT : (fun i => chartGenerator 𝓜 c (𝓜.fr 𝓜.root i)) = chartCoordinate2 𝓜 c := funext hRoot5
+  have hT : (fun i => chartGenerator 𝓜 c (𝓜.fr 𝓜.root i)) = chartCoordinate2 𝓜 c := funext hRootProp
   have hArgEq : ∀ β, 𝓜.arg (chartGenerator 𝓜 c) β =
       fun o : Option (Fin s) => chartGenerator 𝓜 c (o.elim (𝓜.fr (𝓜.par β) (𝓜.pos β)) (𝓜.fr β)) :=
     fun β => funext fun o => by cases o <;> rfl
-  have hBounded3 : Finset.univ.sup (fun β => (𝓜.P β).totalDegree) + 𝓜.dl.totalDegree +
+  have hDegSum : Finset.univ.sup (fun β => (𝓜.P β).totalDegree) + 𝓜.dl.totalDegree +
       Finset.univ.sup (fun t : Φ × Fin (𝓜.W.natDegree + 1) × Fin (𝓜.W.natDegree + 1) =>
         (((𝓜.el t.1 * Polynomial.X ^ (t.2.1 : ℕ)) %ₘ 𝓜.W).coeff (t.2.2 : ℕ)).totalDegree) < chartDegreeBound 𝓜 := by
     unfold chartDegreeBound; omega
@@ -169,7 +169,7 @@ theorem universal_chart_tree_exists : UniversalChartTreeExists := by
       deg := fun β => lt_of_le_of_lt (total_degree_specialized_poly_le c _)
         (lt_of_le_of_lt (Finset.le_sup (f := fun β => (𝓜.P β).totalDegree) (Finset.mem_univ β)) (by omega))
       rel := fun β hβ => by
-        obtain ⟨h1, h2, h3, -⟩ := hStep17 β hβ
+        obtain ⟨h1, h2, h3, -⟩ := hCompat β hβ
         rw [hArgEq] at h1 h2 h3
         refine ⟨?_, ?_, ?_⟩
         · rw [aeval_specialized_poly]; exact h1
@@ -178,10 +178,10 @@ theorem universal_chart_tree_exists : UniversalChartTreeExists := by
       jac := fun β => chartGenerator 𝓜 c (𝓜.twistedBlock β) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i))
       hJacRoot := by
         show chartGenerator 𝓜 c (𝓜.twistedBlock 𝓜.root) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr 𝓜.root i)) = 1
-        rw [hRootAux13, ← Finset.prod_mul_distrib]
-        exact Finset.prod_eq_one fun i _ => by rw [← hRoot5 i]; exact (hinv _).1
+        rw [hRootEval, ← Finset.prod_mul_distrib]
+        exact Finset.prod_eq_one fun i _ => by rw [← hRootProp i]; exact (hinv _).1
       jacStep := fun β hβ => by
-        obtain ⟨-, -, -, hph⟩ := hStep17 β hβ
+        obtain ⟨-, -, -, hph⟩ := hCompat β hβ
         have hE : ∏ i ∈ Finset.univ.erase (𝓜.pos β), chartGenerator 𝓜 c (𝓜.inv (𝓜.fr (𝓜.par β) i)) =
             ∏ i ∈ Finset.univ.erase (𝓜.pos β), chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i)) :=
           Finset.prod_congr rfl fun i hi => by rw [(𝓜.step β hβ).2 i (Finset.ne_of_mem_erase hi)]
@@ -202,7 +202,7 @@ theorem universal_chart_tree_exists : UniversalChartTreeExists := by
             (((𝓜.el t.1 * Polynomial.X ^ (t.2.1 : ℕ)) %ₘ 𝓜.W).coeff (t.2.2 : ℕ)).totalDegree)
           (Finset.mem_univ (x, a, b))).trans (by omega)),
         by rw [hT]; simp only [specializedDl2, aeval_specialized_poly]; exact chart_generator_root_pow_expansion 𝓜 c 𝓜.monic.1 x a⟩ },
-    fun β i => rfl, rfl, fun β => ?_, fun p _ n S _ T Θ hdl hWNeZero => ?_⟩
+    fun β i => rfl, rfl, fun β => ?_, fun p _ n S _ T Θ hdl hWPos14 => ?_⟩
   · show (chartGenerator 𝓜 c (𝓜.twistedBlock β) * ∏ i, chartGenerator 𝓜 c (𝓜.inv (𝓜.fr β i))) * ∏ i, chartGenerator 𝓜 c (𝓜.fr β i) =
       chartGenerator 𝓜 c (𝓜.twistedBlock β)
     rw [mul_assoc, ← Finset.prod_mul_distrib,
@@ -213,25 +213,25 @@ theorem universal_chart_tree_exists : UniversalChartTreeExists := by
       (map_eval_with_parameters (eval₂Hom (Int.castRingHom (TruncatedWittVector p n S)) T) c X P).trans (congrArg (fun y => evalParameters c y P) e)
     have hu : IsUnit (eval₂Hom (Int.castRingHom (TruncatedWittVector p n S)) T (specializedDl2 𝓜 c)) := by
       rw [specializedDl2, hφ]; exact hdl
-    obtain ⟨phiPrime, hφ1⟩ : ∃ phiPrime : Localization.Away (specializedDl2 𝓜 c) →+* TruncatedWittVector p n S,
-        ∀ P, phiPrime (algebraMap _ _ P) = eval₂Hom (Int.castRingHom _) T P :=
+    obtain ⟨localHom, hφ1⟩ : ∃ localHom : Localization.Away (specializedDl2 𝓜 c) →+* TruncatedWittVector p n S,
+        ∀ P, localHom (algebraMap _ _ P) = eval₂Hom (Int.castRingHom _) T P :=
       ⟨IsLocalization.Away.lift (S := Localization.Away (specializedDl2 𝓜 c)) (specializedDl2 𝓜 c) hu,
         fun P => IsLocalization.Away.lift_eq (specializedDl2 𝓜 c) hu P⟩
-    have hRootAux : (𝓜.W.map ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp
-        (evalParameters c X))).eval₂ phiPrime Θ = 0 := by
+    have hWMap : (𝓜.W.map ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp
+        (evalParameters c X))).eval₂ localHom Θ = 0 := by
       rw [Polynomial.eval₂_map,
-        show phiPrime.comp ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp (evalParameters c X)) =
+        show localHom.comp ((algebraMap (MvPolynomial (Fin s) ℤ) (Localization.Away (specializedDl2 𝓜 c))).comp (evalParameters c X)) =
           evalParameters c T from RingHom.ext fun P => by simp only [RingHom.comp_apply, hφ1, hφ]]
-      exact hWNeZero
-    obtain ⟨χ, hχ, hChiMap⟩ : ∃ χ : UniversalChartRing 𝓜 c →+* TruncatedWittVector p n S,
-        (∀ a, χ (AdjoinRoot.of _ a) = phiPrime a) ∧ χ (AdjoinRoot.root _) = Θ :=
-      ⟨AdjoinRoot.lift phiPrime Θ hRootAux, fun a => AdjoinRoot.lift_of _, AdjoinRoot.lift_root _⟩
-    have hChi10 : χ ∘ chartCoordinate2 𝓜 c = T := funext fun i => by
+      exact hWPos14
+    obtain ⟨χ, hχ, hChiComp⟩ : ∃ χ : UniversalChartRing 𝓜 c →+* TruncatedWittVector p n S,
+        (∀ a, χ (AdjoinRoot.of _ a) = localHom a) ∧ χ (AdjoinRoot.root _) = Θ :=
+      ⟨AdjoinRoot.lift localHom Θ hWMap, fun a => AdjoinRoot.lift_of _, AdjoinRoot.lift_root _⟩
+    have hChiCoord : χ ∘ chartCoordinate2 𝓜 c = T := funext fun i => by
       simp only [Function.comp_apply, chartCoordinate2, hχ, hφ1, eval₂Hom_X']
     refine ⟨χ, fun i => ?_, fun f => ?_⟩
     · show χ (chartGenerator 𝓜 c (𝓜.fr 𝓜.root i)) = T i
-      rw [hRoot5 i]; exact congrFun hChi10 i
+      rw [hRootProp i]; exact congrFun hChiCoord i
     · show evalParameters c T 𝓜.dl * χ (chartGenerator 𝓜 c f) = evalConstraintExpr c T Θ (𝓜.el f)
-      rw [← hChi10, ← hChiMap, ← map_eval_with_parameters, ← map_eval_constraint_expr, ← map_mul, denominator_mul_chart_generator]
+      rw [← hChiCoord, ← hChiComp, ← map_eval_with_parameters, ← map_eval_constraint_expr, ← map_mul, denominator_mul_chart_generator]
 
 end ArithmeticCore.UniformSelection.Approximation3

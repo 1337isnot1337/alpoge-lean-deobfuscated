@@ -23,11 +23,11 @@ theorem prime_le_bound_of_stable_line {B : ℕ → ℕ} (hB : stableCyclicTorsio
     (hm : finrank ℚ F * (H.comap (galoisRepresentation he)).index ≤ m) : p ≤ B m := by
   classical
   obtain ⟨E, hEfin, hE⟩ := exists_finite_field_fixing_ker he
-  have hES : E.fixingSubgroup ≤ H.comap (galoisRepresentation he) := fun σ hσ => by
+  have hFixLe : E.fixingSubgroup ≤ H.comap (galoisRepresentation he) := fun σ hσ => by
     have h1 : galoisRepresentation he σ = 1 := MonoidHom.mem_ker.mp (hE hσ)
     rw [Subgroup.mem_comap, h1]
     exact H.one_mem
-  obtain ⟨F', hFieldFinite, hDegreeBound10, hFieldSpec10⟩ := exists_finite_field_degree_le_index E _ hES
+  obtain ⟨F', hDegree, hFinite, hFieldSpec10⟩ := exists_finite_field_degree_le_index E _ hFixLe
   have hvAux6 : p • v = 0 := by
     ext i
     simp
@@ -41,7 +41,7 @@ theorem prime_le_bound_of_stable_line {B : ℕ → ℕ} (hB : stableCyclicTorsio
     rw [galoisAction_eq_rep_mulVec he σ v, hc, natCast_zsmul, ← map_nsmul,
       ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]
   have key := order_le_bound_of_fixing_subgroup hB hΔ hW F' (e v) hstab
-    (le_trans (Nat.mul_le_mul_left _ hDegreeBound10) hm)
+    (le_trans (Nat.mul_le_mul_left _ hFinite) hm)
   rwa [hT] at key
 
 end ArithmeticResults.DegreeTheory

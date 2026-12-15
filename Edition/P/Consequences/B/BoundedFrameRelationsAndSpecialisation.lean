@@ -17,8 +17,8 @@ open MvPolynomial ArithmeticCore.V.Vojta CosetListReduction
 
 theorem alg_of_size_comp_equiv {τ τ' K : Type} [CommRing K] (e : τ ≃ τ') {y : τ' → K} {a : K} {g : ℕ}
     (h : AlgOfSize2 g y a) : AlgOfSize2 g (y ∘ e) a := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (Option.map e.symm) H, fun h0 => hHNonneg ?_, hErrorBound.rename _, ?_⟩
+  obtain ⟨H, hHNe, hHBound, hH⟩ := h
+  refine ⟨rename (Option.map e.symm) H, fun h0 => hHNe ?_, hHBound.rename _, ?_⟩
   · exact rename_injective _ (Option.map_injective e.symm.injective) (h0.trans (map_zero _).symm)
   · rw [aeval_rename]
     refine (congrArg (fun v => aeval v H) ?_).trans hH
@@ -34,9 +34,9 @@ theorem exists_bounded_frame_coord_relations {G : ℕ → ℕ} (hT : Quantitativ
     (hind : AlgebraicIndependent ℚ fun t : T => ξ t) {e : ℕ} (hcard : T.card + N * (S.r + 1) + 1 ≤ e)
     (hsy : ∀ j l, AlgOfSize2 e (fun t : T => ξ t) (algebraMap C Ω (y j l)))
     (hη : ∀ l, AlgOfSize2 e (fun t : T => ξ t) (Ψ.η l)) (l : Fin (S.r + 1)) :
-    ∃ UniformPowerComparison : Polynomial (MvPolynomial (Fin N × Fin (S.r + 1)) ℤ), UnivariateCoefficientBound (G (G e)) UniformPowerComparison ∧
-      (∃ k, aeval (fun q => algebraMap C Ω (y q.1 q.2)) (UniformPowerComparison.coeff k) ≠ 0) ∧
-      UniformPowerComparison.eval₂ (aeval fun q => algebraMap C Ω (y q.1 q.2)).toRingHom (Ψ.η l) = 0 := by
+    ∃ minPoly4 : Polynomial (MvPolynomial (Fin N × Fin (S.r + 1)) ℤ), UnivariateCoefficientBound (G (G e)) minPoly4 ∧
+      (∃ k, aeval (fun q => algebraMap C Ω (y q.1 q.2)) (minPoly4.coeff k) ≠ 0) ∧
+      minPoly4.eval₂ (aeval fun q => algebraMap C Ω (y q.1 q.2)).toRingHom (Ψ.η l) = 0 := by
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   have : Algebra.IsAlgebraic ℚ S.E := Algebra.IsAlgebraic.trans ℚ S.k S.E
   obtain ⟨eT⟩ : Nonempty (Fin T.card ≃ T) := ⟨T.equivFin.symm⟩
@@ -50,27 +50,27 @@ theorem exists_bounded_frame_coord_relations {G : ℕ → ℕ} (hT : Quantitativ
 
 theorem extend_specialisation_of_alg_of_size {E Ω ι ν : Type} [Field E] [CharZero E] [IsAlgClosed E] [Field Ω] [CharZero Ω]
     [Algebra E Ω] {W : ι → Ω} {x : ι → E} {T : Finset ι} {e : ℕ} (hgen : ImportedGeneralCase e W T x) (A : Subalgebra E Ω)
-    (φ : A →ₐ[E] E) (hunit : ∀ a : A, φ a ≠ 0 → IsUnit a) (hWAux5 : ∀ i, W i ∈ A)
-    (hPhiMem10 : ∀ i, φ ⟨W i, hWAux5 i⟩ = x i) (hind : AlgebraicIndependent ℚ fun t : T => W t) (η : ν → Ω)
+    (φ : A →ₐ[E] E) (hunit : ∀ a : A, φ a ≠ 0 → IsUnit a) (hMemA11 : ∀ i, W i ∈ A)
+    (hEvalEq67 : ∀ i, φ ⟨W i, hMemA11 i⟩ = x i) (hind : AlgebraicIndependent ℚ fun t : T => W t) (η : ν → Ω)
     (hη : ∀ l, AlgOfSize2 e (fun t : T => W t) (η l)) :
     ∃ (A' : Subalgebra E Ω) (hA : A ≤ A') (φ' : A' →ₐ[E] E) (_ : ∀ l, η l ∈ A'), ∀ a : A, φ' ⟨a, hA a.2⟩ = φ a := by
-  choose minPoly hMinPolySpec hLeadNe2 hEta3 using fun l => exists_bounded_relation_lead_ne_zero hind (hη l)
-  let quotientMap3 : MvPolynomial T ℤ →+* A := (aeval fun t : T => (⟨W t, hWAux5 t⟩ : A)).toRingHom
-  have hLiftMap2 : (algebraMap A Ω).comp quotientMap3 = (aeval fun t : T => W t).toRingHom :=
-    MvPolynomial.ringHom_ext (fun c => by simp [quotientMap3]) (fun t => by simp [quotientMap3])
-  have hPhiEval5 : ∀ q, φ (quotientMap3 q) = aeval (fun t : T => x t) q := fun q => by
-    have h : φ.toRingHom.comp quotientMap3 = (aeval fun t : T => x t).toRingHom :=
-      MvPolynomial.ringHom_ext (fun c => by simp [quotientMap3]) (fun t => by simp [quotientMap3, hPhiMem10])
+  choose poly12 hMemSpec6 hLeadNeZero3 hEvalZero77 using fun l => exists_bounded_relation_lead_ne_zero hind (hη l)
+  let evalHom : MvPolynomial T ℤ →+* A := (aeval fun t : T => (⟨W t, hMemA11 t⟩ : A)).toRingHom
+  have hCompEq : (algebraMap A Ω).comp evalHom = (aeval fun t : T => W t).toRingHom :=
+    MvPolynomial.ringHom_ext (fun c => by simp [evalHom]) (fun t => by simp [evalHom])
+  have hPhiQuotient : ∀ q, φ (evalHom q) = aeval (fun t : T => x t) q := fun q => by
+    have h : φ.toRingHom.comp evalHom = (aeval fun t : T => x t).toRingHom :=
+      MvPolynomial.ringHom_ext (fun c => by simp [evalHom]) (fun t => by simp [evalHom, hEvalEq67])
     exact RingHom.congr_fun h q
-  refine reduction_baseChange A φ hunit η (fun l => (minPoly l).map quotientMap3)
-    (fun l => by rw [Polynomial.eval₂_map, hLiftMap2]; exact hEta3 l) fun l => ?_
-  have hNonzero : quotientMap3 (minPoly l).leadingCoeff ≠ 0 := fun h0 => hLeadNe2 l (by
-    have h := RingHom.congr_fun hLiftMap2 (minPoly l).leadingCoeff
+  refine reduction_baseChange A φ hunit η (fun l => (poly12 l).map evalHom)
+    (fun l => by rw [Polynomial.eval₂_map, hCompEq]; exact hEvalZero77 l) fun l => ?_
+  have hLeadNeZero : evalHom (poly12 l).leadingCoeff ≠ 0 := fun h0 => hLeadNeZero3 l (by
+    have h := RingHom.congr_fun hCompEq (poly12 l).leadingCoeff
     rw [RingHom.comp_apply, h0, map_zero] at h
     exact h.symm)
-  rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero quotientMap3 hNonzero, hPhiEval5]
+  rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero evalHom hLeadNeZero, hPhiQuotient]
   intro h0
-  refine hgen.2 ⟨(minPoly l).leadingCoeff, fun h1 => hLeadNe2 l ?_, (hMinPolySpec l).2 _, h0⟩
+  refine hgen.2 ⟨(poly12 l).leadingCoeff, fun h1 => hLeadNeZero3 l ?_, (hMemSpec6 l).2 _, h0⟩
   rw [h1, map_zero]
 
 end ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction

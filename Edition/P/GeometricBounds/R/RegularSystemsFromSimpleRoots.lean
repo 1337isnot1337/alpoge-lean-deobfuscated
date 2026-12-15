@@ -76,7 +76,7 @@ private theorem is_regular_system_combined {n N A : ℕ} {L : Type} [Field L] (t
     (R : Fin N ⊕ Fin A → MvPolynomial (Fin N ⊕ (Fin N ⊕ Fin A)) ℤ)
     (hP0 : ∀ p, aeval (fun o : Option (Fin n) => o.elim (x p) t) (P p) = 0)
     (hP1 : ∀ p, aeval (fun o : Option (Fin n) => o.elim (x p) t) (pderiv none (P p)) ≠ 0)
-    (hRBound : ∀ k, aeval (Sum.elim x b) (R k) = 0)
+    (hRoot36 : ∀ k, aeval (Sum.elim x b) (R k) = 0)
     (hR : ∀ v : Fin N ⊕ Fin A → L, (∀ k, ∑ l, v l * aeval (Sum.elim x b) (pderiv (Sum.inr l) (R k)) = 0) → v = 0) :
     IsRegularSystemAt (Finset.univ.map Function.Embedding.inl)
       (Sum.elim (fun _ => 0) (Sum.elim (fun p => rename (fun o : Option (Fin n) => o.elim (Sum.inr (Sum.inl p)) Sum.inl)
@@ -108,15 +108,15 @@ private theorem is_regular_system_combined {n N A : ℕ} {L : Type} [Field L] (t
       exact hP0 p
     · simp only [Sum.elim_inr]
       rw [aeval_rename]
-      exact hRBound k
-  · intro v hNz2 hWitness
+      exact hRoot36 k
+  · intro v hv0 hWitness
     have hvx : ∀ p, v (Sum.inr (Sum.inl p)) = 0 := by
       intro p
       have hp := hWitness (Sum.inr (Sum.inl p)) (by simp [hT])
       simp only [Sum.elim_inr, Sum.elim_inl] at hp
       rw [sum_pderiv_rename (hf p), hyf, Fintype.sum_option] at hp
       rw [Finset.sum_eq_zero (fun j _ => by rw [show f p (some j) = Sum.inl j from rfl,
-        hNz2 _ ((hT _).2 rfl), zero_mul]), add_zero] at hp
+        hv0 _ ((hT _).2 rfl), zero_mul]), add_zero] at hp
       exact (mul_eq_zero.1 hp).resolve_right (hP1 p)
     have hvb : (fun k => v (Sum.inr (Sum.inr k))) = 0 := by
       refine hR _ fun k => ?_
@@ -126,18 +126,18 @@ private theorem is_regular_system_combined {n N A : ℕ} {L : Type} [Field L] (t
       simpa [hvx, y] using hk
     funext i
     rcases i with j | p | k
-    · exact hNz2 _ ((hT _).2 rfl)
+    · exact hv0 _ ((hT _).2 rfl)
     · exact hvx p
     · exact congrFun hvb k
 
 theorem regular_system_from_simple_roots : SectionCoordinateBoundFromSize := by
-  intro G G' hG hGrowthAux3 s n Q L _ _ t x hs hQ hn hx hP S b hSAux2 l
+  intro G G' hG hG2 s n Q L _ _ t x hs hQ hn hx hP S b hSSpec l
   classical
   obtain ⟨e, he⟩ := exists_square_nondegenerate_subsystem
     (fun i (k : Fin Q.N ⊕ Fin Q.A) => aeval (Sum.elim x b) (pderiv (Sum.inr k) (Q.presentedSubmodule S i)))
-    (hQ.pullback_unique L x S b hx hSAux2)
+    (hQ.pullback_unique L x S b hx hSSpec)
   choose P hPb hP0 hP1 using hP
-  have hLimit := is_regular_system_combined t x b P (fun k => Q.presentedSubmodule S (e k)) hP0 hP1 (fun k => hSAux2 (e k)) he
+  have hResult := is_regular_system_combined t x b P (fun k => Q.presentedSubmodule S (e k)) hP0 hP1 (fun k => hSSpec (e k)) he
   have hT : ∀ i : Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A)),
       i ∈ Finset.univ.map Function.Embedding.inl ↔ i.isLeft := by
     intro i
@@ -146,16 +146,14 @@ theorem regular_system_from_simple_roots : SectionCoordinateBoundFromSize := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     have := hs.1
     omega
-  have hbl := hGrowthAux3.2.2.2.2.2.2.2.2.2.1 (2 * s) _ L _ _ _ hcard (fun i hi => by
+  have hbl := hG2.2.2.2.2.2.2.2.2.2.1 (2 * s) _ L _ _ _ hcard (fun i hi => by
     rcases i with j | p | k
     · exact absurd ((hT _).2 rfl) hi
     · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s) (rename _ (P p)) 0).1 (by omega)
         ((polynomial_bound_properties2 _ _ s s (P p) (P p)).2.2.2.2.2.2.2.2.2.1 (hPb p) _)
-    · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s)
-        (rename Sum.inr (Q.presentedSubmodule S (e k))) 0).1
-        (by omega) ((polynomial_bound_properties2 _ _ s s (Q.presentedSubmodule S (e k)) (Q.presentedSubmodule S
-            (e k))).2.2.2.2.2.2.2.2.2.1 ((hs.2 (e k)).2 S).1 Sum.inr))
-    hLimit (Sum.inr (Sum.inr l))
+    · exact (polynomial_bound_properties2 (Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A))) Unit s (2 * s) (rename Sum.inr (Q.presentedSubmodule S (e k))) 0).1
+        (by omega) ((polynomial_bound_properties2 _ _ s s (Q.presentedSubmodule S (e k)) (Q.presentedSubmodule S (e k))).2.2.2.2.2.2.2.2.2.1 ((hs.2 (e k)).2 S).1 Sum.inr))
+    hResult (Sum.inr (Sum.inr l))
   let π : (Finset.univ.map (Function.Embedding.inl : Fin n ↪ Fin n ⊕ (Fin Q.N ⊕ (Fin Q.N ⊕ Fin Q.A)))) → Fin n :=
     fun u => Sum.getLeft u.1 ((hT _).1 u.2)
   have hπ : Function.Injective π := by
@@ -172,7 +170,7 @@ theorem regular_system_from_simple_roots : SectionCoordinateBoundFromSize := by
   have hsize : G (2 * s) ≤ G' s := by
     have hle : ∀ c, c ≤ G c := fun c =>
       (Nat.le_add_right c 2).trans ((Nat.le_self_pow (by omega) (c + 2)).trans (hG.1.2 c))
-    have CanMatch : ∀ k c, c ≤ G^[k] c := by
+    have hIterGe : ∀ k c, c ≤ G^[k] c := by
       intro k c
       induction k with
       | zero => exact le_rfl
@@ -182,7 +180,7 @@ theorem regular_system_from_simple_roots : SectionCoordinateBoundFromSize := by
       exact hsq.trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.1.2 s))
     calc G (2 * s) ≤ G (G s) := hG.1.1 h2
       _ = G^[2] s := rfl
-      _ ≤ G^[97] (G^[2] s) := CanMatch 97 _
+      _ ≤ G^[97] (G^[2] s) := hIterGe 97 _
       _ = G^[99] s := (Function.iterate_add_apply G 97 2 s).symm
       _ ≤ G' s := hG.2 s
   exact algOfSize_mono53 hsize (exceptional_of_comp_injective _ (Option.map_injective hπ) hw hbl)

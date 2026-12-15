@@ -40,13 +40,13 @@ def shiftIndex (f : ℕ → ℕ) : ℕ → ℕ := fun j => f j + 1
 @[simp] theorem shift_index_apply (f : ℕ → ℕ) (j : ℕ) : shiftIndex f j = f j + 1 := rfl
 
 private theorem prepend_model_zero (Z : X.IdealSheafData) (hDataZ : isBlowup (𝟙 X) Z)
-    (d : BlowupSequenceData X) : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver 0 = X :=
+    (d : BlowupSequenceData X) : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 0 = X :=
   (BlowupSequenceData.toBlowupSequence_modelOver (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
     (BlowupSequenceData.prependIdentityBlowup_obj_zero Z hDataZ d)
 
 private theorem prepend_model_succ (Z : X.IdealSheafData) (hDataZ : isBlowup (𝟙 X) Z)
     (d : BlowupSequenceData X) (n : ℕ) :
-    (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver (n + 1) = d.toBlowupSequence.modelOver n :=
+    (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 (n + 1) = d.toBlowupSequence.obj2 n :=
   (BlowupSequenceData.toBlowupSequence_modelOver (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) (n + 1)).trans
     ((BlowupSequenceData.prependIdentityBlowup_obj_succ Z hDataZ d n).trans (BlowupSequenceData.toBlowupSequence_modelOver d n).symm)
 
@@ -65,8 +65,8 @@ private def prependStageMap {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : Bl
     (c : ReindexedPullbackData φ d'.toBlowupSequence d.toBlowupSequence) (Z : X.IdealSheafData)
     (hDataZ : isBlowup (𝟙 X) Z) (hZ' : isBlowup (𝟙 X') (Z.comap φ)) :
     ∀ j : ℕ, j ≤ (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length →
-      ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.modelOver j ⟶
-        (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver (prependIndex c.idx j))
+      ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.obj2 j ⟶
+        (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 (prependIndex c.idx j))
   | 0, _ =>
       eqToHom (prepend_model_zero (Z.comap φ) hZ' d') ≫ φ ≫
         eqToHom (prepend_model_zero Z hDataZ d).symm
@@ -114,7 +114,7 @@ private theorem prepend_index_lt_succ {φ : X' ⟶ X} {d' : BlowupSequenceData X
       have hn : n < d'.toBlowupSequence.length := by
         rw [prepend_sequence_length] at hj
         omega
-      have hStep17 : c.idx n < c.idx (n + 1) := c.monoStep n hn
+      have hIdxLt : c.idx n < c.idx (n + 1) := c.monoStep n hn
       simp only [prepend_index_succ]
       omega
 
@@ -273,12 +273,12 @@ private theorem prepend_transition_succ {Y : Scheme.{u}} (Z : Y.IdealSheafData)
       have e2 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit (Nat.le_succ (m + 1)) =
           d.toBlowupSequence.dropUnit (Nat.le_succ m) :=
         prepend_transition_adjacent_succ Z hDataZ d m (Nat.le_succ (m + 1)) (Nat.le_succ m)
-      have e3 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit h =
+      have hProjEq : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit h =
           (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit (Nat.le_succ (m + 1)) ≫
             (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit (Nat.add_le_add_right hm 1) :=
         (BlowupSequence2.transition_comp (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence
           (Nat.add_le_add_right hm 1) (Nat.le_succ (m + 1))).symm
-      rw [e3, e1, e2]
+      rw [hProjEq, e1, e2]
       exact BlowupSequence2.transition_comp d.toBlowupSequence hm (Nat.le_succ m)
 
 private theorem prepend_step_commutes {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : BlowupSequenceData X}
@@ -344,10 +344,10 @@ private theorem prepend_center_comap {φ : X' ⟶ X} {d' : BlowupSequenceData X'
         ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.center 0)
         ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0) ?_ ?_
       · exact heq_of_eq ((BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-          (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d))
+          (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d))
       · exact heq_of_eq
           ((BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d') 0).trans
-            (BlowupSequenceData.prependIdentityBlowup_center_zero (Z.comap φ) hZ' d'))
+            (BlowupSequenceData.prepend_identity_blowup_center_zero (Z.comap φ) hZ' d'))
   | succ n =>
       have hlen : (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length
           = d'.toBlowupSequence.length + 1 := prepend_sequence_length (Z.comap φ) hZ' d'
@@ -377,7 +377,7 @@ private theorem prepend_source_center_ne_top {φ : X' ⟶ X} {d' : BlowupSequenc
   | zero =>
       have h0 : (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.center 0 = Z.comap φ :=
         (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d') 0).trans
-          (BlowupSequenceData.prependIdentityBlowup_center_zero (Z.comap φ) hZ' d')
+          (BlowupSequenceData.prepend_identity_blowup_center_zero (Z.comap φ) hZ' d')
       intro htop
       exact hNonzero (h0.symm.trans htop)
   | succ n =>
@@ -388,7 +388,7 @@ private theorem prepend_source_center_ne_top {φ : X' ⟶ X} {d' : BlowupSequenc
           ((BlowupSequenceData.prependIdentityBlowup_center_succ (Z.comap φ) hZ' d' n).trans
             (BlowupSequenceData.toBlowupSequence_center d' n).symm)
       intro htop
-      exact c.center_ne_top_of_open_compat n hn (h1.symm.trans htop)
+      exact c.center_ne_top n hn (h1.symm.trans htop)
 
 private theorem prepend_sequence_center_succ {Y : Scheme.{u}} (Z : Y.IdealSheafData)
     (hDataZ : isBlowup (𝟙 Y) Z) (d : BlowupSequenceData Y) (n : ℕ) :
@@ -402,7 +402,7 @@ private theorem prepend_omitted_center_avoids_image {φ : X' ⟶ X} {d' : Blowup
     (hi : i < (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.length)
     (hGapIdx : ∀ j : ℕ, j < (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length →
       prependIndex c.idx j ≠ i)
-    (z : ↥((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver i))
+    (z : ↥((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 i))
     (hz : z ∈ ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center i).support) (x' : ↥X') :
     φ.base x' ≠ ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.structureMap2 i).base z := by
   have hlen' : (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length = d'.toBlowupSequence.length + 1 :=
@@ -438,13 +438,13 @@ def prependIdentityBlowup {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : Blow
   isPullback := prepend_is_pullback c Z hDataZ hZ'
   step := prepend_step_commutes c Z hDataZ hZ'
   centerComap := prepend_center_comap c Z hDataZ hZ'
-  center_ne_top_of_open_compat := prepend_source_center_ne_top c Z hDataZ hZ' hNonzero
+  center_ne_top := prepend_source_center_ne_top c Z hDataZ hZ' hNonzero
   omitted := prepend_omitted_center_avoids_image c Z hDataZ hZ'
 
 private def shiftedStageMap {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : BlowupSequenceData X}
     (c : ReindexedPullbackData φ d'.toBlowupSequence d.toBlowupSequence) (Z : X.IdealSheafData)
     (hDataZ : isBlowup (𝟙 X) Z) (j : ℕ) (hj : j ≤ d'.toBlowupSequence.length) :
-    d'.toBlowupSequence.modelOver j ⟶ (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver (shiftIndex c.idx j) :=
+    d'.toBlowupSequence.obj2 j ⟶ (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 (shiftIndex c.idx j) :=
   c.map j hj ≫ eqToHom (prepend_model_succ Z hDataZ d (c.idx j)).symm
 
 private theorem shift_index_length {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : BlowupSequenceData X}
@@ -477,7 +477,7 @@ private theorem shifted_is_pullback {φ : X' ⟶ X} {d' : BlowupSequenceData X'}
     IsPullback (shiftedStageMap c Z hDataZ j hj) (d'.toBlowupSequence.structureMap2 j)
       ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.structureMap2 (shiftIndex c.idx j)) φ := by
   have h1 : shiftedStageMap c Z hDataZ j hj = c.map j hj := by
-    show c.map j hj ≫ 𝟙 (d.toBlowupSequence.modelOver (c.idx j)) = c.map j hj
+    show c.map j hj ≫ 𝟙 (d.toBlowupSequence.obj2 (c.idx j)) = c.map j hj
     simp
   have h2 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.structureMap2 (shiftIndex c.idx j) =
       d.toBlowupSequence.structureMap2 (c.idx j) := prepend_structure_map_succ Z hDataZ d (c.idx j)
@@ -505,12 +505,12 @@ private theorem shifted_step_commutes {φ : X' ⟶ X} {d' : BlowupSequenceData X
     shifted_stage_map_eq c Z hDataZ j (le_of_lt hj)
   have h2 : shiftedStageMap c Z hDataZ (j + 1) hj = c.map (j + 1) hj :=
     shifted_stage_map_eq c Z hDataZ (j + 1) hj
-  have hCompare2 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit
+  have hProjEqLt : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.dropUnit
         (le_of_lt (shift_index_lt_succ c Z hDataZ j hj)) =
       d.toBlowupSequence.dropUnit (le_of_lt (c.monoStep j hj)) :=
     prepend_transition_succ Z hDataZ d (le_of_lt (c.monoStep j hj))
       (le_of_lt (shift_index_lt_succ c Z hDataZ j hj))
-  rw [h1, h2, hCompare2]
+  rw [h1, h2, hProjEqLt]
   exact c.step j hj
 
 private theorem comap_transport_target_of_heq {A B B' : Scheme.{u}} (hB : B = B') (g : A ⟶ B)
@@ -547,14 +547,14 @@ private theorem shifted_center_comap {φ : X' ⟶ X} {d' : BlowupSequenceData X'
 private theorem shifted_source_center_ne_top {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : BlowupSequenceData X}
     (c : ReindexedPullbackData φ d'.toBlowupSequence d.toBlowupSequence) (_Z : X.IdealSheafData)
     (hNotTop : isBlowup (𝟙 X) _Z) (j : ℕ) (hj : j < d'.toBlowupSequence.length) :
-    d'.toBlowupSequence.center j ≠ ⊤ := c.center_ne_top_of_open_compat j hj
+    d'.toBlowupSequence.center j ≠ ⊤ := c.center_ne_top j hj
 
 private theorem shifted_omitted_center_avoids_image {φ : X' ⟶ X} {d' : BlowupSequenceData X'} {d : BlowupSequenceData X}
     (c : ReindexedPullbackData φ d'.toBlowupSequence d.toBlowupSequence) (Z : X.IdealSheafData)
     (hDataZ : isBlowup (𝟙 X) Z) (htop : Z.comap φ = ⊤) (i : ℕ)
     (hi : i < (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.length)
     (hGapIdx : ∀ j : ℕ, j < d'.toBlowupSequence.length → shiftIndex c.idx j ≠ i)
-    (z : ↥((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver i))
+    (z : ↥((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 i))
     (hz : z ∈ ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center i).support) (x' : ↥X') :
     φ.base x' ≠ ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.structureMap2 i).base z := by
   have hlen : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.length = d.toBlowupSequence.length + 1 :=
@@ -564,15 +564,15 @@ private theorem shifted_omitted_center_avoids_image {φ : X' ⟶ X} {d' : Blowup
       intro heq
       have hc0 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0 = Z :=
         (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-          (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d)
-      have hPointSupport : z ∈ Z.support := by
+          (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d)
+      have hzSupp : z ∈ Z.support := by
         rw [hc0] at hz
         exact hz
       have hst : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.structureMap2 0 = 𝟙 X :=
         prepend_structure_map_zero Z hDataZ d
       have hb : φ.base x' ∈ Z.support := by
         rw [heq, hst]
-        exact hPointSupport
+        exact hzSupp
       have hmem : x' ∈ (Z.comap φ).support :=
         AlgebraicGeometry.Scheme.IdealSheafData.mem_support_comap_iff.mpr hb
       exact AlgebraicGeometry.Scheme.IdealSheafData.ne_top_of_mem_support
@@ -603,7 +603,7 @@ def prependIdentityBlowupOfComapTop {φ : X' ⟶ X} {d' : BlowupSequenceData X'}
   isPullback := shifted_is_pullback c Z hDataZ
   step := shifted_step_commutes c Z hDataZ
   centerComap := shifted_center_comap c Z hDataZ
-  center_ne_top_of_open_compat := shifted_source_center_ne_top c Z hDataZ
+  center_ne_top := shifted_source_center_ne_top c Z hDataZ
   omitted := shifted_omitted_center_avoids_image c Z hDataZ htop
 
 end ReindexedPullbackData
@@ -626,10 +626,10 @@ theorem isPullbackAfterOmittingEmptyCenters.prependIdentityBlowupOfComapTop {X X
 private def prependSequenceMap {X X' : Scheme.{u}} (φ : X' ⟶ X) {d' : BlowupSequenceData X'}
     {d : BlowupSequenceData X} (Z : X.IdealSheafData) (hDataZ : isBlowup (𝟙 X) Z)
     (hZ' : isBlowup (𝟙 X') (Z.comap φ))
-    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.modelOver i ⟶ d.toBlowupSequence.modelOver i)) :
+    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.obj2 i ⟶ d.toBlowupSequence.obj2 i)) :
     ∀ i : ℕ, i ≤ (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length →
-      ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.modelOver i ⟶
-        (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.modelOver i)
+      ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.obj2 i ⟶
+        (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.obj2 i)
   | 0, _ =>
       eqToHom (ReindexedPullbackData.prepend_model_zero (Z.comap φ) hZ' d') ≫ φ ≫
         eqToHom (ReindexedPullbackData.prepend_model_zero Z hDataZ d).symm
@@ -641,7 +641,7 @@ private def prependSequenceMap {X X' : Scheme.{u}} (φ : X' ⟶ X) {d' : BlowupS
 private theorem prepend_sequence_map_zero {X X' : Scheme.{u}} (φ : X' ⟶ X) {d' : BlowupSequenceData X'}
     {d : BlowupSequenceData X} (Z : X.IdealSheafData) (hDataZ : isBlowup (𝟙 X) Z)
     (hZ' : isBlowup (𝟙 X') (Z.comap φ))
-    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.modelOver i ⟶ d.toBlowupSequence.modelOver i))
+    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.obj2 i ⟶ d.toBlowupSequence.obj2 i))
     (h : 0 ≤ (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length) :
     prependSequenceMap φ Z hDataZ hZ' σ 0 h = φ := by
   show 𝟙 X' ≫ φ ≫ 𝟙 X = φ
@@ -650,11 +650,11 @@ private theorem prepend_sequence_map_zero {X X' : Scheme.{u}} (φ : X' ⟶ X) {d
 private theorem prepend_sequence_map_succ {X X' : Scheme.{u}} (φ : X' ⟶ X) {d' : BlowupSequenceData X'}
     {d : BlowupSequenceData X} (Z : X.IdealSheafData) (hDataZ : isBlowup (𝟙 X) Z)
     (hZ' : isBlowup (𝟙 X') (Z.comap φ))
-    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.modelOver i ⟶ d.toBlowupSequence.modelOver i)) (n : ℕ)
+    (σ : ∀ i : ℕ, i ≤ d'.toBlowupSequence.length → (d'.toBlowupSequence.obj2 i ⟶ d.toBlowupSequence.obj2 i)) (n : ℕ)
     (h : n + 1 ≤ (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length)
     (hn : n ≤ d'.toBlowupSequence.length) :
     prependSequenceMap φ Z hDataZ hZ' σ (n + 1) h = σ n hn := by
-  show 𝟙 (d'.toBlowupSequence.modelOver n) ≫ σ n hn ≫ 𝟙 (d.toBlowupSequence.modelOver n) = σ n hn
+  show 𝟙 (d'.toBlowupSequence.obj2 n) ≫ σ n hn ≫ 𝟙 (d.toBlowupSequence.obj2 n) = σ n hn
   simp
 
 private theorem prepend_iso_zero_hom {Y : Scheme.{u}} (Z : Y.IdealSheafData)
@@ -681,7 +681,7 @@ private theorem center_zero_eq_ideal_sheaf {Y : Scheme.{u}} (Z : Y.IdealSheafDat
     (hDataZ : isBlowup (𝟙 Y) Z) (d : BlowupSequenceData Y) :
     (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0 = Z :=
   (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-    (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d)
+    (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d)
 
 private theorem is_pullback_congr {P Q R S : Scheme.{u}} {f f' : P ⟶ Q} {g g' : P ⟶ R}
     {h h' : Q ⟶ S} {k k' : R ⟶ S} (hf : f = f') (hg : g = g') (hh : h = h') (hk : k = k')
@@ -694,7 +694,7 @@ theorem IsSequencePullback.prependIdentityBlowup {X X' : Scheme.{u}} {φ : X' �
     (hDataZ : isBlowup (𝟙 X) Z) (hZ' : isBlowup (𝟙 X') (Z.comap φ)) :
     IsSequencePullback φ (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence
       (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence := by
-  obtain ⟨hlen, σ, h0, hpb, hInvariant3⟩ := h
+  obtain ⟨hlen, σ, h0, hpb, hPbSpec⟩ := h
   refine ⟨?_, prependSequenceMap φ Z hDataZ hZ' σ, ?_, ?_, ?_⟩
   · rw [ReindexedPullbackData.prepend_sequence_length (Z.comap φ) hZ' d',
       ReindexedPullbackData.prepend_sequence_length Z hDataZ d, hlen]
@@ -739,7 +739,7 @@ theorem IsSequencePullback.prependIdentityBlowup {X X' : Scheme.{u}} {φ : X' �
         exact ReindexedPullbackData.comap_transport_of_heq
           (ReindexedPullbackData.prepend_model_succ (Z.comap φ) hZ' d' n)
           (ReindexedPullbackData.prepend_model_succ Z hDataZ d n).symm (σ n hn.le)
-          (d.toBlowupSequence.center n) (d'.toBlowupSequence.center n) (hInvariant3 n hn)
+          (d.toBlowupSequence.center n) (d'.toBlowupSequence.center n) (hPbSpec n hn)
           ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.center (n + 1))
           ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center (n + 1))
           (heq_of_eq (ReindexedPullbackData.prepend_sequence_center_succ Z hDataZ d n))

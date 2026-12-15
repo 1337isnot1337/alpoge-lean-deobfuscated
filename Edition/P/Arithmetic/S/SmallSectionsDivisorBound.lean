@@ -45,39 +45,39 @@ theorem exists_divisor_bounding_last_coeff (heightFacts : NormScalingInvarianceA
         x ∈ riemannRochSpace2 L D := by
   classical
   set e' : Fin n → V := fun i => e i.castSucc with hePrimeDef
-  obtain ⟨hApproxCtl, π, hsurj, hAgreement, hValEq, hsum, -⟩ := hM.slot_optional_label_card_le N
-  have := hApproxCtl
+  obtain ⟨hSlotCard, π, hsurj, hProj, hValEq, hsum, -⟩ := hM.slot_optional_label_card_le N
+  have := hSlotCard
   have hloc : ∀ b : NormalizedPlace L t, ∃ β : ℝ≥0, 0 < β ∧ 0 < determinantNorm Ω (ν b) e' ∧
       determinantNorm Ω (ν b) e = determinantNorm Ω (ν b) e' * β ∧
       (∀ (a : Fin n → Ω) (y : Ω), β * b.1 y ≤ ν b (∑ i, a i • e' i + y • e (Fin.last n))) ∧
       ∃ a : Fin n → Ω, ν b (∑ i, a i • e' i + e (Fin.last n)) = β := fun b =>
     exists_last_vector_scaling (heightFacts Ω V V b.1).sub (heightFacts Ω V V b.1).change2 e he (ha.1 b)
-  choose β hBetaPos3 hvPos hvol hLow4 hMainAux using hloc
-  have hScaleLe : ∀ b b', NormalizedPlace.MutuallyComparable N b b' → β b ≤ β b' := by
+  choose β hBetaPos3 hvPos hvol hFiberLower hExistsPoint6 using hloc
+  have hMono : ∀ b b', NormalizedPlace.MutuallyComparable N b b' → β b ≤ β b' := by
     intro b b' hs
     obtain ⟨γ, hγ⟩ := hM.conj N b b' hs
-    obtain ⟨a, ha'⟩ := hMainAux b'
+    obtain ⟨a, ha'⟩ := hExistsPoint6 b'
     have h2 := hr γ b b' hγ (Fin.snoc a 1)
     have h4 : ∑ i, γ ((Fin.snoc a 1 : Fin (n + 1) → Ω) i) • e i =
         ∑ i, γ (a i) • e' i + (1 : Ω) • e (Fin.last n) := by
       rw [Fin.sum_univ_castSucc]
       simp [Fin.snoc_castSucc, Fin.snoc_last, hePrimeDef]
     rw [sum_snoc_smul, h4, one_smul] at h2
-    have h5 := hLow4 b (fun i => γ (a i)) 1
+    have h5 := hFiberLower b (fun i => γ (a i)) 1
     rw [map_one, mul_one, one_smul] at h5
     rw [← ha', h2]
     exact h5
-  have hBetaEq : ∀ b b', NormalizedPlace.MutuallyComparable N b b' → β b = β b' := fun b b' hs =>
-    le_antisymm (hScaleLe b b' hs) (hScaleLe b' b fun a ha => (hs a ha).symm)
-  have hBetaLe : ∀ b, β b ≤ 1 := by
+  have hEqOnRel : ∀ b b', NormalizedPlace.MutuallyComparable N b b' → β b = β b' := fun b b' hs =>
+    le_antisymm (hMono b b' hs) (hMono b' b fun a ha => (hs a ha).symm)
+  have hLeOne : ∀ b, β b ≤ 1 := by
     intro b
-    have h := hLow4 b 0 1
+    have h := hFiberLower b 0 1
     simp only [Pi.zero_apply, zero_smul, Finset.sum_const_zero, zero_add, one_smul, map_one,
       mul_one] at h
     exact h.trans (h1 b _)
-  have hNonneg30 : ∀ b, 0 ≤ size2 (β b) := fun b => by
+  have hDimNonneg : ∀ b, 0 ≤ size2 (β b) := fun b => by
     rw [← neg_log_one]
-    exact neg_log_le_of_le (hBetaPos3 b) (hBetaLe b)
+    exact neg_log_le_of_le (hBetaPos3 b) (hLeOne b)
   have hκ : ∀ b, size2 (β b) = size2 (determinantNorm Ω (ν b) e) - size2 (determinantNorm Ω (ν b) e') := by
     intro b
     rw [hvol b, neg_log_mul (hvPos b).ne' (hBetaPos3 b).ne']
@@ -85,45 +85,45 @@ theorem exists_divisor_bounding_last_coeff (heightFacts : NormScalingInvarianceA
   have hle : Submodule.span Ω (Set.range e') ≤ Submodule.span Ω (Set.range e) :=
     Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i.castSucc, rfl⟩)
   have ha' : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range e')) := hS L Ω t hb V V V ν _ _ ha hle
-  have heBound2 : LinearIndependent Ω e' := he.comp Fin.castSucc (Fin.castSucc_injective n)
+  have hIndep : LinearIndependent Ω e' := he.comp Fin.castSucc (Fin.castSucc_injective n)
   have hBe := hB L Ω t hb V V V ν (n + 1) e ha he
-  have hBEval2 := hB L Ω t hb V V V ν n e' ha' heBound2
-  have hSimple : IsAdmissiblePlaceFunction fun b => size2 (β b) := by
+  have hBDim := hB L Ω t hb V V V ν n e' ha' hIndep
+  have hDimProp : IsAdmissiblePlaceFunction fun b => size2 (β b) := by
     rw [funext hκ]
-    exact IsAdmissiblePlaceFunction.map₂ hM.both (fun x y => x - y) (by simp) hBe.1 hBEval2.1
-  have hIntegralZero : mean2 (fun b => size2 (β b)) =
+    exact IsAdmissiblePlaceFunction.map₂ hM.both (fun x y => x - y) (by simp) hBe.1 hBDim.1
+  have hSumEq : mean2 (fun b => size2 (β b)) =
       avgLogCovolume ν (Submodule.span Ω (Set.range e)) - avgLogCovolume ν (Submodule.span Ω (Set.range e')) := by
-    rw [funext hκ, hBe.2.1, hBEval2.2.1]
-    exact hM.linear2.sub2 hM.both hBe.1 hBEval2.1
-  set modifiedWeights := Function.surjInv hsurj with hInvDef2
-  have hbData : ∀ P, π (modifiedWeights P) = P := Function.surjInv_eq hsurj
-  set normalizedValue : Place5 L N.1 → ℝ := fun P => size2 (β (modifiedWeights P)) / (modifiedWeights P).positiveOrderInf N with hBetaDef3
-  have hfin : (Function.support normalizedValue).Finite := by
-    obtain ⟨-, haLe4⟩ := hSimple
-    obtain ⟨s, hs⟩ := hM.finite N _ haLe4
+    rw [funext hκ, hBe.2.1, hBDim.2.1]
+    exact hM.linear2.sub2 hM.both hBe.1 hBDim.1
+  set surjSection := Function.surjInv hsurj with hInvDef2
+  have hSectionEq : ∀ P, π (surjSection P) = P := Function.surjInv_eq hsurj
+  set weightRatio : Place5 L N.1 → ℝ := fun P => size2 (β (surjSection P)) / (surjSection P).positiveOrderInf N with hBetaDef3
+  have hfin : (Function.support weightRatio).Finite := by
+    obtain ⟨-, hDimSupp⟩ := hDimProp
+    obtain ⟨s, hs⟩ := hM.finite N _ hDimSupp
     refine (s.image π).finite_toSet.subset fun P hP => ?_
-    have hNonzero : size2 (β (modifiedWeights P)) ≠ 0 := fun h0 => hP (by simp [hBetaDef3, h0])
-    rcases hs (modifiedWeights P) with h0 | ⟨b', hb', hsb⟩
-    · exact absurd h0 hNonzero
+    have hDimNe : size2 (β (surjSection P)) ≠ 0 := fun h0 => hP (by simp [hBetaDef3, h0])
+    rcases hs (surjSection P) with h0 | ⟨b', hb', hWeightEq16⟩
+    · exact absurd h0 hDimNe
     · simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe]
-      exact ⟨b', hb', ((hAgreement _ _).2 hsb).symm.trans (hbData P)⟩
-  set ψ : Place5 L N.1 →₀ ℝ := Finsupp.ofSupportFinite normalizedValue hfin with hPsiEq
-  have hψ : ∀ P, ψ P = size2 (β (modifiedWeights P)) / (modifiedWeights P).positiveOrderInf N := fun P => rfl
+      exact ⟨b', hb', ((hProj _ _).2 hWeightEq16).symm.trans (hSectionEq P)⟩
+  set ψ : Place5 L N.1 →₀ ℝ := Finsupp.ofSupportFinite weightRatio hfin with hPsiEq
+  have hψ : ∀ P, ψ P = size2 (β (surjSection P)) / (surjSection P).positiveOrderInf N := fun P => rfl
   have hu : ∀ b : NormalizedPlace L t, 0 < b.positiveOrderInf N := fun b => (hM.exists_local_uniformizer_pow_factorization N b).1
   have hPsiNonneg2 : ∀ P, 0 ≤ ψ P := fun P => by
     rw [hψ]
-    exact div_nonneg (hNonneg30 _) (hu _).le
-  have hFiberSum : ∀ b, size2 (β b) = ψ (π b) * b.positiveOrderInf N := by
+    exact div_nonneg (hDimNonneg _) (hu _).le
+  have hDimEq : ∀ b, size2 (β b) = ψ (π b) * b.positiveOrderInf N := by
     intro b
-    have hs' : NormalizedPlace.MutuallyComparable N (modifiedWeights (π b)) b := (hAgreement _ _).1 (hbData (π b))
-    rw [hψ, hBetaEq _ _ hs', scale_parameter_eq_of_mutually_comparable2 hs', div_mul_cancel₀ _ (hu b).ne']
+    have hs' : NormalizedPlace.MutuallyComparable N (surjSection (π b)) b := (hProj _ _).1 (hSectionEq (π b))
+    rw [hψ, hEqOnRel _ _ hs', scale_parameter_eq_of_mutually_comparable2 hs', div_mul_cancel₀ _ (hu b).ne']
   have hPsiSum : ψ.sum (fun _ x => x) = finrank L⟮t⟯ N.1 *
       (avgLogCovolume ν (Submodule.span Ω (Set.range e)) - avgLogCovolume ν (Submodule.span Ω (Set.range e'))) := by
     have h := (hsum ψ).2
-    have hf : (fun b => ψ (π b) * b.positiveOrderInf N) = fun b => size2 (β b) := funext fun b => (hFiberSum b).symm
+    have hf : (fun b => ψ (π b) * b.positiveOrderInf N) = fun b => size2 (β b) := funext fun b => (hDimEq b).symm
     have := N.2
     have hF : (0 : ℝ) < finrank L⟮t⟯ N.1 := by exact_mod_cast Module.finrank_pos
-    rw [hf, hIntegralZero] at h
+    rw [hf, hSumEq] at h
     rw [h]
     field_simp
   set D : Divisor2 L N.1 := Finsupp.mapRange (fun x : ℝ => ⌊x⌋) Int.floor_zero ψ with hDDef
@@ -143,13 +143,13 @@ theorem exists_divisor_bounding_last_coeff (heightFacts : NormScalingInvarianceA
     by_cases hx : x = 0
     · exact Or.inl hx
     right
-    have hxb : 0 < (modifiedWeights P).1 (x : Ω) := (Valuation.pos_iff _).mpr (by simpa using hx)
-    have hlb := (hLow4 (modifiedWeights P) y x).trans (hy (modifiedWeights P))
-    have h0 : 0 ≤ size2 (β (modifiedWeights P)) + size2 ((modifiedWeights P).1 (x : Ω)) := by
+    have hxb : 0 < (surjSection P).1 (x : Ω) := (Valuation.pos_iff _).mpr (by simpa using hx)
+    have hlb := (hFiberLower (surjSection P) y x).trans (hy (surjSection P))
+    have h0 : 0 ≤ size2 (β (surjSection P)) + size2 ((surjSection P).1 (x : Ω)) := by
       rw [← neg_log_mul (hBetaPos3 _).ne' hxb.ne', ← neg_log_one]
       exact neg_log_le_of_le (mul_pos (hBetaPos3 _) hxb) hlb
-    have ho := hValEq (modifiedWeights P) x
-    rw [hbData P] at ho
+    have ho := hValEq (surjSection P) x
+    rw [hSectionEq P] at ho
     rw [ho] at h0
     rw [neg_le, Int.le_floor]
     push_cast

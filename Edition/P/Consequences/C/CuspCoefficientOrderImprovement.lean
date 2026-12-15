@@ -42,7 +42,7 @@ private lemma is_unit_two_of_ne_two (hp : p ≠ 2) : IsUnit (2 : ℤ_[p]) := by
   exact (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 (by exact_mod_cast h2)
 
 private lemma raise_a4_order_of_b8 {W : WeierstrassCurve ℤ_[p]}
-    (hW : HasCoefficientOrders2 W 1 1 2 1 3) (hbEight : (p : ℤ_[p]) ^ 3 ∣ W.b₈) :
+    (hW : HasCoefficientOrders2 W 1 1 2 1 3) (hB8Dvd : (p : ℤ_[p]) ^ 3 ∣ W.b₈) :
     HasCoefficientOrders2 W 1 1 2 2 3 := by
   obtain ⟨⟨x₁, h₁⟩, ⟨x₂, h₂⟩, ⟨x₃, h₃⟩, ⟨x₄, h₄⟩, ⟨x₆, h₆⟩⟩ := hW
   refine ⟨⟨x₁, h₁⟩, ⟨x₂, h₂⟩, ⟨x₃, h₃⟩, sq_dvd_of_cube_dvd_sq ?_, ⟨x₆, h₆⟩⟩
@@ -51,12 +51,12 @@ private lemma raise_a4_order_of_b8 {W : WeierstrassCurve ℤ_[p]}
     rw [h₁, h₂, h₃, h₄, h₆]
     exact ⟨p ^ 2 * x₁ ^ 2 * x₆ + 4 * p * x₂ * x₆ - p * x₁ * x₃ * x₄ + p ^ 2 * x₂ * x₃ ^ 2,
       by ring⟩
-  convert dvd_sub h hbEight using 1
+  convert dvd_sub h hB8Dvd using 1
   rw [b₈]
   ring
 
 private lemma cusp_change_odd_prime (hp : p ≠ 2) (W : WeierstrassCurve ℤ_[p])
-    (hW : HasCuspAtOrigin2 W) (hB6_2 : (p : ℤ_[p]) ^ 3 ∣ W.b₆) :
+    (hW : HasCuspAtOrigin2 W) (hB6Dvd : (p : ℤ_[p]) ^ 3 ∣ W.b₆) :
     ∃ s t : ℤ_[p], HasCoefficientOrders2 ((⟨1, 0, s, t⟩ : VariableChange ℤ_[p]) • W) 1 1 2 1 3 := by
   have h2 := is_unit_two_of_ne_two hp
   have h4 : IsUnit (4 : ℤ_[p]) := by simpa [show (4 : ℤ_[p]) = 2 * 2 by norm_num] using h2.mul h2
@@ -77,24 +77,24 @@ private lemma cusp_change_odd_prime (hp : p ≠ 2) (W : WeierstrassCurve ℤ_[p]
   · have ht : (p : ℤ_[p]) ∣ t := h2.dvd_mul_left.1 h₃
     convert dvd_add h₄ (dvd_mul_of_dvd_right ht (2 * s)) using 1
     ring
-  · convert h4.dvd_mul_left.1 (show (p : ℤ_[p]) ^ 3 ∣ 4 * (a₆ + t ^ 2) by convert hB6_2 using 1; ring)
+  · convert h4.dvd_mul_left.1 (show (p : ℤ_[p]) ^ 3 ∣ 4 * (a₆ + t ^ 2) by convert hB6Dvd using 1; ring)
       using 1
     ring
 
 private lemma cusp_change_at_two (hp : p = 2) (W : WeierstrassCurve ℤ_[p])
-    (hW : HasCuspAtOrigin2 W) (haSix : (p : ℤ_[p]) ^ 2 ∣ W.a₆) (hB6_2 : (p : ℤ_[p]) ^ 3 ∣ W.b₆) :
+    (hW : HasCuspAtOrigin2 W) (hA6Dvd : (p : ℤ_[p]) ^ 2 ∣ W.a₆) (hB6Dvd : (p : ℤ_[p]) ^ 3 ∣ W.b₆) :
     ∃ s t : ℤ_[p], HasCoefficientOrders2 ((⟨1, 0, s, t⟩ : VariableChange ℤ_[p]) • W) 1 1 2 1 3 := by
   have hpr := PadicInt.prime_p (p := p)
   have h2 : (2 : ℤ_[p]) = p := by subst hp; norm_num
   obtain ⟨a₁, a₂, a₃, a₄, a₆⟩ := W
   obtain ⟨-, ⟨x₄, rfl⟩, -, hb₂⟩ := hW
   dsimp only [b₂, b₆] at *
-  obtain ⟨τ, rfl⟩ := haSix
+  obtain ⟨τ, rfl⟩ := hA6Dvd
   obtain ⟨α, rfl⟩ : (p : ℤ_[p]) ∣ a₁ :=
     hpr.dvd_of_dvd_pow (n := 2) ((dvd_add_left ⟨2 * a₂, by linear_combination 2 * a₂ * h2⟩).1 hb₂)
   obtain ⟨β, rfl⟩ : (p : ℤ_[p]) ^ 2 ∣ a₃ :=
     sq_dvd_of_cube_dvd_sq
-      ((dvd_add_left ⟨2 * τ, by linear_combination 2 * p ^ 2 * τ * h2⟩).1 hB6_2)
+      ((dvd_add_left ⟨2 * τ, by linear_combination 2 * p ^ 2 * τ * h2⟩).1 hB6Dvd)
   obtain ⟨c, hc⟩ := two_dvd_mul_one_sub hp a₂
   obtain ⟨d, hd⟩ := two_dvd_mul_one_sub hp τ
   refine ⟨a₂, p * τ, ?_⟩
@@ -106,13 +106,13 @@ private lemma cusp_change_at_two (hp : p = 2) (W : WeierstrassCurve ℤ_[p])
     ⟨d - τ * β, by linear_combination p ^ 2 * hd⟩⟩
 
 theorem cusp_coefficient_order_improvement : CuspCoefficientOrderImprovement := by
-  intro p _ W hW haSix hbEight hB6_2
+  intro p _ W hW hA6Dvd hB8Dvd hB6Dvd
   obtain ⟨s, t, h⟩ : ∃ s t : ℤ_[p],
       HasCoefficientOrders2 ((⟨1, 0, s, t⟩ : VariableChange ℤ_[p]) • W) 1 1 2 1 3 := by
     rcases eq_or_ne p 2 with hp | hp
-    · exact cusp_change_at_two hp W hW haSix hB6_2
-    · exact cusp_change_odd_prime hp W hW hB6_2
+    · exact cusp_change_at_two hp W hW hA6Dvd hB6Dvd
+    · exact cusp_change_odd_prime hp W hW hB6Dvd
   refine ⟨_, ⟨0, s, t, rfl⟩, raise_a4_order_of_b8 h ?_⟩
-  simpa [variableChange_b₈] using hbEight
+  simpa [variableChange_b₈] using hB8Dvd
 
 end ArithmeticResults.ConductorCount2

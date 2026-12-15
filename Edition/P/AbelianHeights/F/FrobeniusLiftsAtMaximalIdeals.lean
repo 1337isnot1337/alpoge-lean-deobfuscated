@@ -41,7 +41,7 @@ theorem coe_aeval_integral_closure (x : integralClosureOver (rationalVariable k)
 
 theorem isIntegral_polynomial_of_mem_closure {y : algClosureRatFunc k} (hy : y ∈ integralClosureOver (rationalVariable k)) :
     IsIntegral (Polynomial k) y := by
-  obtain ⟨p, hpPow, hp⟩ := (mem_integralClosure_iff _ _).1 hy
+  obtain ⟨p, hMonic93, hp⟩ := (mem_integralClosure_iff _ _).1 hy
   let ψ : Polynomial k →ₐ[k] Algebra.adjoin k {rationalVariable k} :=
     Polynomial.aeval ⟨rationalVariable k, Algebra.self_mem_adjoin_singleton k _⟩
   have hψ : Surjective ψ := by
@@ -50,7 +50,7 @@ theorem isIntegral_polynomial_of_mem_closure {y : algClosureRatFunc k} (hy : y �
     obtain ⟨h, rfl⟩ := hr
     exact ⟨h, Subtype.ext (by simp [ψ, Polynomial.aeval_subalgebra_coe])⟩
   obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
-    ((Polynomial.mem_lifts p).2 (Polynomial.map_surjective ψ.toRingHom hψ p)) hpPow
+    ((Polynomial.mem_lifts p).2 (Polynomial.map_surjective ψ.toRingHom hψ p)) hMonic93
   refine ⟨q, hqm, ?_⟩
   have hcomp : algebraMap (Polynomial k) (algClosureRatFunc k) =
       (algebraMap (Algebra.adjoin k {rationalVariable k}) (algClosureRatFunc k)).comp ψ.toRingHom := by
@@ -70,19 +70,19 @@ theorem map_mem_closure_of_fix_parameter (τ : algClosureRatFunc k →+* algClos
     | add x y _ _ hx hy => rw [map_add, hx, hy]
     | mul x y _ _ hx hy => rw [map_mul, hx, hy]
   intro x hx
-  obtain ⟨p, hpPow, hp⟩ := (mem_integralClosure_iff _ _).1 hx
-  refine (mem_integralClosure_iff _ _).2 ⟨p, hpPow, ?_⟩
+  obtain ⟨p, hMonic93, hp⟩ := (mem_integralClosure_iff _ _).1 hx
+  refine (mem_integralClosure_iff _ _).2 ⟨p, hMonic93, ?_⟩
   have hc : τ.comp (algebraMap (Algebra.adjoin k {rationalVariable k}) (algClosureRatFunc k)) = algebraMap _ _ := by
     ext r; exact hR r.1 r.2
   rw [← hc, ← Polynomial.hom_eval₂, hp, map_zero]
 
 theorem algebraic_mem_proper_ideal_eq_zero {P : Ideal (integralClosureOver (rationalVariable k))} (hP : P ≠ ⊤)
-    {z : integralClosureOver (rationalVariable k)} (hz : IsAlgebraic k (z : algClosureRatFunc k)) (hEvalAux : z ∈ P) : z = 0 := by
+    {z : integralClosureOver (rationalVariable k)} (hz : IsAlgebraic k (z : algClosureRatFunc k)) (hzMem41 : z ∈ P) : z = 0 := by
   by_contra h
-  have hZero : (z : algClosureRatFunc k) ≠ 0 := fun h' => h (Subtype.ext h')
+  have hzCoeNeZero : (z : algClosureRatFunc k) ≠ 0 := fun h' => h (Subtype.ext h')
   have hinv := algebraic_mem_integral_closure2 hz.inv
-  exact hP (Ideal.eq_top_of_isUnit_mem P hEvalAux
-    (IsUnit.of_mul_eq_one (a := z) ⟨_, hinv⟩ (Subtype.ext (mul_inv_cancel₀ hZero))))
+  exact hP (Ideal.eq_top_of_isUnit_mem P hzMem41
+    (IsUnit.of_mul_eq_one (a := z) ⟨_, hinv⟩ (Subtype.ext (mul_inv_cancel₀ hzCoeNeZero))))
 
 theorem frobenius_iterate_apply [Fintype k] {R : Type} [CommRing R] [Algebra k R] (n : ℕ)
     (x : R) : ((FiniteField.frobeniusAlgHom k R).toRingHom ^ n) x = x ^ (Fintype.card k ^ n) := by
@@ -128,33 +128,33 @@ theorem exists_distinct_minpolys (k : Type) [Field k] (N : ℕ) :
 theorem exists_maximal_ideal_containing_aeval {f : Polynomial k} (hf : 0 < f.natDegree) :
     ∃ P : Ideal (integralClosureOver (rationalVariable k)), P.IsMaximal ∧
       Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k)) f ∈ P := by
-  let hRNonneg3 := Algebra.adjoin k {rationalVariable k}
-  let t0 : hRNonneg3 := ⟨rationalVariable k, Algebra.self_mem_adjoin_singleton k _⟩
-  have hStepError : Transcendental k (rationalVariable k) := by
+  let coordAlgebra := Algebra.adjoin k {rationalVariable k}
+  let t0 : coordAlgebra := ⟨rationalVariable k, Algebra.self_mem_adjoin_singleton k _⟩
+  have hCoordTranscendental : Transcendental k (rationalVariable k) := by
     unfold rationalVariable
     rw [transcendental_algebraMap_iff (algebraMap (RatFunc k) (algClosureRatFunc k)).injective]
     exact RatFunc.transcendental_X
-  have hUnit : ¬ IsUnit (Polynomial.aeval t0 f) := by
+  have hAevalNotUnit : ¬ IsUnit (Polynomial.aeval t0 f) := by
     rintro ⟨u, hu⟩
-    obtain ⟨h, hh⟩ : ∃ h : Polynomial k, Polynomial.aeval (rationalVariable k) h = ((u⁻¹ : hRNonneg3ˣ) : hRNonneg3) := by
-      have := ((u⁻¹ : hRNonneg3ˣ) : hRNonneg3).2
+    obtain ⟨h, hh⟩ : ∃ h : Polynomial k, Polynomial.aeval (rationalVariable k) h = ((u⁻¹ : coordAlgebraˣ) : coordAlgebra) := by
+      have := ((u⁻¹ : coordAlgebraˣ) : coordAlgebra).2
       change _ ∈ Algebra.adjoin k {rationalVariable k} at this
       rw [Algebra.adjoin_singleton_eq_range_aeval] at this
       obtain ⟨h, hh⟩ := this
       exact ⟨h, hh⟩
     have h1 : Polynomial.aeval (rationalVariable k) (f * h - 1) = 0 := by
-      have hmul : ((u : hRNonneg3) * ((u⁻¹ : hRNonneg3ˣ) : hRNonneg3)) = 1 := u.mul_inv
+      have hmul : ((u : coordAlgebra) * ((u⁻¹ : coordAlgebraˣ) : coordAlgebra)) = 1 := u.mul_inv
       rw [hu] at hmul
       have hc := congrArg Subtype.val hmul
       rw [map_sub, map_mul, map_one, hh, ← sub_eq_zero.2 hc]
-      simp [t0, hRNonneg3, Polynomial.aeval_subalgebra_coe]
+      simp [t0, coordAlgebra, Polynomial.aeval_subalgebra_coe]
     have h2 : f * h - 1 = 0 := by
       by_contra hNonzero
-      exact hStepError ⟨_, hNonzero, h1⟩
+      exact hCoordTranscendental ⟨_, hNonzero, h1⟩
     have h3 : IsUnit f := IsUnit.of_mul_eq_one h (sub_eq_zero.1 h2)
     have := Polynomial.natDegree_eq_zero_of_isUnit h3
     omega
-  obtain ⟨P0, hP0, hEvalZero12⟩ := Ideal.exists_le_maximal (Ideal.span {Polynomial.aeval t0 f})
+  obtain ⟨P0, hP0, hSpanLeMaximal⟩ := Ideal.exists_le_maximal (Ideal.span {Polynomial.aeval t0 f})
     (by rwa [Ne, Ideal.span_singleton_eq_top])
   obtain ⟨Q, hQ, hQP⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral
     (S := integralClosureOver (rationalVariable k)) P0 (by
@@ -164,22 +164,22 @@ theorem exists_maximal_ideal_containing_aeval {f : Polynomial k} (hf : 0 < f.nat
         exact this)
       rw [hx0]; exact P0.zero_mem)
   refine ⟨Q, hQ, ?_⟩
-  have hmem : Polynomial.aeval t0 f ∈ Q.under hRNonneg3 := hQP ▸ hEvalZero12 (Ideal.subset_span rfl)
-  have heq : algebraMap hRNonneg3 (integralClosureOver (rationalVariable k)) (Polynomial.aeval t0 f) =
+  have hmem : Polynomial.aeval t0 f ∈ Q.under coordAlgebra := hQP ▸ hSpanLeMaximal (Ideal.subset_span rfl)
+  have heq : algebraMap coordAlgebra (integralClosureOver (rationalVariable k)) (Polynomial.aeval t0 f) =
       Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k)) f := by
     apply Subtype.ext
     rw [coe_aeval_integral_closure]
-    simp [t0, hRNonneg3, Polynomial.aeval_subalgebra_coe]
+    simp [t0, coordAlgebra, Polynomial.aeval_subalgebra_coe]
   rw [← heq]
   exact hmem
 
 theorem minpoly_natDegree_le_finrank (E : IntermediateField (RatFunc k) (algClosureRatFunc k))
-    [FiniteDimensional (RatFunc k) E] {y : algClosureRatFunc k} (hP3 : y ∈ E)
+    [FiniteDimensional (RatFunc k) E] {y : algClosureRatFunc k} (hyMem53 : y ∈ E)
     (hyi : IsIntegral (Polynomial k) y) :
     (minpoly (Polynomial k) y).natDegree ≤ Module.finrank (RatFunc k) E := by
   have h1 := minpoly.isIntegrallyClosed_eq_field_fractions' (RatFunc k) hyi
   have h2 : (minpoly (RatFunc k) y).natDegree ≤ Module.finrank (RatFunc k) E := by
-    rw [← IntermediateField.minpoly_eq (⟨y, hP3⟩ : E)]
+    rw [← IntermediateField.minpoly_eq (⟨y, hyMem53⟩ : E)]
     exact minpoly.natDegree_le _
   rwa [h1, Polynomial.natDegree_map_eq_of_injective
     (IsFractionRing.injective (Polynomial k) (RatFunc k))] at h2
@@ -192,8 +192,7 @@ variable {k : Type} [Field k]
 
 theorem evalTwo_eq_zero_of_aeval_eq_zero (y : integralClosureOver (rationalVariable k)) (g : Polynomial (Polynomial k))
     (hg : Polynomial.aeval (y : algClosureRatFunc k) g = 0) :
-    g.eval₂ (Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver
-        (rationalVariable k))).toRingHom y
+    g.eval₂ (Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k))).toRingHom y
       = 0 := by
   apply Subtype.ext
   have hc : (algebraMap (integralClosureOver (rationalVariable k)) (algClosureRatFunc k)).comp
@@ -214,28 +213,28 @@ theorem evalTwo_eq_zero_of_aeval_eq_zero (y : integralClosureOver (rationalVaria
   exact this.trans hg
 
 theorem frobenius_factorial_fixes_root [Fintype k] {F : Type} [Field F] [Algebra k F]
-    (f : Polynomial k) (hfNeZero2 : f ≠ 0) (A D : ℕ) (hfA : f.natDegree ≤ A) (b z : F)
+    (f : Polynomial k) (hfNe32 : f ≠ 0) (A D : ℕ) (hfA : f.natDegree ≤ A) (b z : F)
     (hb : Polynomial.aeval b f = 0) (g : Polynomial (Polynomial k)) (hgm : g.Monic)
-    (hEq3 : g.natDegree ≤ D) (hz : g.eval₂ (Polynomial.aeval b).toRingHom z = 0) :
+    (hDegLe101 : g.natDegree ≤ D) (hz : g.eval₂ (Polynomial.aeval b).toRingHom z = 0) :
     z ^ (Fintype.card k ^ (A * D).factorial) = z := by
   classical
-  have hbIntegrable : IsIntegral k b := (show IsAlgebraic k b from ⟨f, hfNeZero2, hb⟩).isIntegral
-  let pairedRowProduct := IntermediateField.adjoin k {b}
-  have : FiniteDimensional k pairedRowProduct := IntermediateField.adjoin.finiteDimensional hbIntegrable
-  have : Finite pairedRowProduct := Module.finite_of_finite k
-  let _ : Fintype pairedRowProduct := Fintype.ofFinite _
-  have hBasicBound : Fintype.card pairedRowProduct = Fintype.card k ^ Module.finrank k pairedRowProduct := Module.card_eq_pow_finrank
-  have hAdjoinRankLe : Module.finrank k pairedRowProduct ≤ A := by
-    rw [IntermediateField.adjoin.finrank hbIntegrable]
-    exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd k b hb) hfNeZero2).trans hfA
-  have hAdjoinRankPos : 0 < Module.finrank k pairedRowProduct := Module.finrank_pos
-  let b1 : pairedRowProduct := ⟨b, IntermediateField.mem_adjoin_simple_self k b⟩
-  let G := g.map (Polynomial.aeval b1).toRingHom
-  have hGAux2 : G.Monic := hgm.map _
-  have hDegreeEq : G.natDegree ≤ D := by
-    rw [hgm.natDegree_map]; exact hEq3
+  have hIntegral98 : IsIntegral k b := (show IsAlgebraic k b from ⟨f, hfNe32, hb⟩).isIntegral
+  let fieldB := IntermediateField.adjoin k {b}
+  have : FiniteDimensional k fieldB := IntermediateField.adjoin.finiteDimensional hIntegral98
+  have : Finite fieldB := Module.finite_of_finite k
+  let _ : Fintype fieldB := Fintype.ofFinite _
+  have hCardFieldB : Fintype.card fieldB = Fintype.card k ^ Module.finrank k fieldB := Module.card_eq_pow_finrank
+  have hAdjoinRankLe : Module.finrank k fieldB ≤ A := by
+    rw [IntermediateField.adjoin.finrank hIntegral98]
+    exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd k b hb) hfNe32).trans hfA
+  have hAdjoinRankPos : 0 < Module.finrank k fieldB := Module.finrank_pos
+  let bInField : fieldB := ⟨b, IntermediateField.mem_adjoin_simple_self k b⟩
+  let G := g.map (Polynomial.aeval bInField).toRingHom
+  have hGMonic : G.Monic := hgm.map _
+  have hGDegLe : G.natDegree ≤ D := by
+    rw [hgm.natDegree_map]; exact hDegLe101
   have hG : Polynomial.aeval z G = 0 := by
-    have hc1 : (algebraMap (↥pairedRowProduct) F).comp (Polynomial.aeval b1).toRingHom =
+    have hc1 : (algebraMap (↥fieldB) F).comp (Polynomial.aeval bInField).toRingHom =
         (Polynomial.aeval (R := k) b).toRingHom := by
       refine Polynomial.ringHom_ext (fun c => ?_) ?_
       · simp only [RingHom.coe_comp, comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
@@ -245,41 +244,41 @@ theorem frobenius_factorial_fixes_root [Fintype k] {F : Type} [Field F] [Algebra
           Polynomial.aeval_X]
         rfl
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hc1, hz]
-  have hzi : IsIntegral pairedRowProduct z := ⟨G, hGAux2, hG⟩
-  let BinaryField := IntermediateField.adjoin pairedRowProduct {z}
-  have : FiniteDimensional pairedRowProduct BinaryField := IntermediateField.adjoin.finiteDimensional hzi
-  have : Finite BinaryField := Module.finite_of_finite pairedRowProduct
-  let _ : Fintype BinaryField := Fintype.ofFinite _
-  have hDistLe5 : Fintype.card BinaryField = Fintype.card pairedRowProduct ^ Module.finrank pairedRowProduct BinaryField :=
+  have hzi : IsIntegral fieldB z := ⟨G, hGMonic, hG⟩
+  let fieldZ := IntermediateField.adjoin fieldB {z}
+  have : FiniteDimensional fieldB fieldZ := IntermediateField.adjoin.finiteDimensional hzi
+  have : Finite fieldZ := Module.finite_of_finite fieldB
+  let _ : Fintype fieldZ := Fintype.ofFinite _
+  have hCardFieldZ : Fintype.card fieldZ = Fintype.card fieldB ^ Module.finrank fieldB fieldZ :=
     Module.card_eq_pow_finrank
-  have hRelativeRankLe : Module.finrank pairedRowProduct BinaryField ≤ D := by
+  have hRelativeRankLe : Module.finrank fieldB fieldZ ≤ D := by
     rw [IntermediateField.adjoin.finrank hzi]
-    exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd pairedRowProduct _ hG) hGAux2.ne_zero).trans hDegreeEq
-  have hRelativeRankPos : 0 < Module.finrank pairedRowProduct BinaryField := Module.finrank_pos
-  obtain ⟨j, hj⟩ : Module.finrank k pairedRowProduct * Module.finrank pairedRowProduct BinaryField ∣ (A * D).factorial :=
+    exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd fieldB _ hG) hGMonic.ne_zero).trans hGDegLe
+  have hRelativeRankPos : 0 < Module.finrank fieldB fieldZ := Module.finrank_pos
+  obtain ⟨j, hj⟩ : Module.finrank k fieldB * Module.finrank fieldB fieldZ ∣ (A * D).factorial :=
     Nat.dvd_factorial (Nat.mul_pos hAdjoinRankPos hRelativeRankPos) (Nat.mul_le_mul hAdjoinRankLe hRelativeRankLe)
   have key := FiniteField.pow_card_pow j
-    (⟨z, IntermediateField.mem_adjoin_simple_self pairedRowProduct _⟩ : BinaryField)
-  rw [hDistLe5, hBasicBound, ← pow_mul, ← pow_mul, ← mul_assoc, ← hj] at key
+    (⟨z, IntermediateField.mem_adjoin_simple_self fieldB _⟩ : fieldZ)
+  rw [hCardFieldZ, hCardFieldB, ← pow_mul, ← pow_mul, ← mul_assoc, ← hj] at key
   exact congrArg Subtype.val key
 
 theorem frobenius_sub_mem_maximal_ideal [Fintype k] (P : Ideal (integralClosureOver (rationalVariable k))) [P.IsMaximal]
-    (f : Polynomial k) (hfNeZero2 : f ≠ 0) (A D : ℕ) (hfA : f.natDegree ≤ A)
+    (f : Polynomial k) (hfNe32 : f ≠ 0) (A D : ℕ) (hfA : f.natDegree ≤ A)
     (hfP : Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k)) f ∈ P)
     (y : integralClosureOver (rationalVariable k)) (hyi : IsIntegral (Polynomial k) (y : algClosureRatFunc k))
-    (hDivisor : (minpoly (Polynomial k) (y : algClosureRatFunc k)).natDegree ≤ D) :
+    (hMinpolyDeg2 : (minpoly (Polynomial k) (y : algClosureRatFunc k)).natDegree ≤ D) :
     y ^ (Fintype.card k ^ (A * D).factorial) - y ∈ P := by
   let _ : Field (integralClosureOver (rationalVariable k) ⧸ P) := Ideal.Quotient.field P
-  let powActRingHom : integralClosureOver (rationalVariable k) := ⟨rationalVariable k, parameter_mem_integral_closure⟩
+  let paramElt : integralClosureOver (rationalVariable k) := ⟨rationalVariable k, parameter_mem_integral_closure⟩
   let π := Ideal.Quotient.mkₐ k P
-  have hb : Polynomial.aeval (π powActRingHom) f = 0 := by
+  have hb : Polynomial.aeval (π paramElt) f = 0 := by
     rw [Polynomial.aeval_algHom_apply, Ideal.Quotient.mkₐ_eq_mk,
       Ideal.Quotient.eq_zero_iff_mem.2 hfP]
   have hgm : (minpoly (Polynomial k) (y : algClosureRatFunc k)).Monic := minpoly.monic hyi
-  have hz : (minpoly (Polynomial k) (y : algClosureRatFunc k)).eval₂ (Polynomial.aeval (π powActRingHom)).toRingHom
+  have hz : (minpoly (Polynomial k) (y : algClosureRatFunc k)).eval₂ (Polynomial.aeval (π paramElt)).toRingHom
       (π y) = 0 := by
-    have hc1 : (Polynomial.aeval (R := k) (π powActRingHom)).toRingHom =
-        π.toRingHom.comp (Polynomial.aeval (R := k) powActRingHom).toRingHom := by
+    have hc1 : (Polynomial.aeval (R := k) (π paramElt)).toRingHom =
+        π.toRingHom.comp (Polynomial.aeval (R := k) paramElt).toRingHom := by
       refine Polynomial.ringHom_ext (fun c => ?_) ?_
       · simp only [RingHom.coe_comp, comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
           Polynomial.aeval_C, AlgHom.commutes]
@@ -287,9 +286,9 @@ theorem frobenius_sub_mem_maximal_ideal [Fintype k] (P : Ideal (integralClosureO
           Polynomial.aeval_X]
     rw [hc1]
     refine (Polynomial.hom_eval₂ (minpoly (Polynomial k) (y : algClosureRatFunc k))
-      (Polynomial.aeval (R := k) powActRingHom).toRingHom π.toRingHom y).symm.trans ?_
+      (Polynomial.aeval (R := k) paramElt).toRingHom π.toRingHom y).symm.trans ?_
     rw [evalTwo_eq_zero_of_aeval_eq_zero y _ (minpoly.aeval _ _), map_zero]
-  have key := frobenius_factorial_fixes_root f hfNeZero2 A D hfA (π powActRingHom) (π y) hb _ hgm hDivisor hz
+  have key := frobenius_factorial_fixes_root f hfNe32 A D hfA (π paramElt) (π y) hb _ hgm hMinpolyDeg2 hz
   rw [← Ideal.Quotient.eq]
   simpa [π, map_pow] using key
 
@@ -305,43 +304,43 @@ theorem local_power_map_of_congruence (P : Ideal (integralClosureOver (rationalV
   obtain ⟨a, b, hb, hab⟩ := (hO x).1 hx
   let aLift : integralClosureOver (rationalVariable k) := ⟨φ a, hPhi4 a a.2⟩
   let bLift : integralClosureOver (rationalVariable k) := ⟨φ b, hPhi4 b b.2⟩
-  have hqAux5 : b ^ Q ∉ P := fun h => hb (hP.mem_of_pow_mem Q h)
-  have hPhiBasis : bLift ∉ P := by
+  have hbPowNotMem : b ^ Q ∉ P := fun h => hb (hP.mem_of_pow_mem Q h)
+  have hbLiftNotMem : bLift ∉ P := by
     intro h
-    apply hqAux5
+    apply hbPowNotMem
     have : b ^ Q = bLift - (bLift - b ^ Q) := by ring
     rw [this]
     exact P.sub_mem h (hφ b)
-  have hPhi3 : φ x * φ b = φ a := by rw [← map_mul, hab]
-  have hPhiXMem : φ x ∈ O := (hO _).2 ⟨aLift, bLift, hPhiBasis, hPhi3⟩
+  have hPhiMul : φ x * φ b = φ a := by rw [← map_mul, hab]
+  have hPhiXMem : φ x ∈ O := (hO _).2 ⟨aLift, bLift, hbLiftNotMem, hPhiMul⟩
   refine ⟨hPhiXMem, O.pow_mem hx Q, ?_⟩
   let B : integralClosureOver (rationalVariable k) := bLift * b ^ Q
   have hB : B ∉ P := by
     intro h
     rcases hP.mem_or_mem h with h | h
-    · exact hPhiBasis h
-    · exact hqAux5 h
+    · exact hbLiftNotMem h
+    · exact hbPowNotMem h
   let n : integralClosureOver (rationalVariable k) := aLift * b ^ Q - a ^ Q * bLift
   have hn : n ∈ P := by
     have : n = (aLift - a ^ Q) * b ^ Q - a ^ Q * (bLift - b ^ Q) := by ring
     rw [this]
     exact P.sub_mem (P.mul_mem_right _ (hφ a)) (P.mul_mem_left _ (hφ b))
   have hab' : x ^ Q * (b : algClosureRatFunc k) ^ Q = (a : algClosureRatFunc k) ^ Q := by rw [← mul_pow, hab]
-  have hProdBound : (φ x - x ^ Q) * (B : algClosureRatFunc k) = (n : algClosureRatFunc k) := by
+  have hDiffMulBEq : (φ x - x ^ Q) * (B : algClosureRatFunc k) = (n : algClosureRatFunc k) := by
     simp only [B, n, aLift, bLift, Subalgebra.coe_mul, Subalgebra.coe_sub, Subalgebra.coe_pow]
-    linear_combination ((b : algClosureRatFunc k) ^ Q) * hPhi3 - (φ b) * hab'
-  have hBSubset : (B : algClosureRatFunc k) ∈ O :=
+    linear_combination ((b : algClosureRatFunc k) ^ Q) * hPhiMul - (φ b) * hab'
+  have hBMemO : (B : algClosureRatFunc k) ∈ O :=
     (hO _).2 ⟨B, 1, fun h => hP.ne_top ((Ideal.eq_top_iff_one _).2 h),
     by simp⟩
   have hv1 : O.valuation (B : algClosureRatFunc k) = 1 := by
-    have h1 := (O.valuation_le_one_iff _).2 hBSubset
+    have h1 := (O.valuation_le_one_iff _).2 hBMemO
     have h2 : ¬ O.valuation (B : algClosureRatFunc k) < 1 := fun h => hB ((hN B).1
       ((O.mem_nonunits_iff).2 h))
     exact le_antisymm h1 (not_lt.1 h2)
-  have hvSpec : O.valuation (n : algClosureRatFunc k) < 1 := (O.mem_nonunits_iff).1 ((hN n).2 hn)
+  have hValNLtOne : O.valuation (n : algClosureRatFunc k) < 1 := (O.mem_nonunits_iff).1 ((hN n).2 hn)
   rw [O.mem_nonunits_iff]
-  rw [← hProdBound, map_mul, hv1, mul_one] at hvSpec
-  exact hvSpec
+  rw [← hDiffMulBEq, map_mul, hv1, mul_one] at hValNLtOne
+  exact hValNLtOne
 
 end FieldExtensions5
 
@@ -351,8 +350,8 @@ variable {k : Type} [Field k]
 
 theorem exists_frobenius_lift_fixing_set [Fintype k] (hconj : GaloisActsTransitivelyOnLifts) (s : Set (algClosureRatFunc k))
     (E : IntermediateField (RatFunc k) (algClosureRatFunc k)) [FiniteDimensional (RatFunc k) E]
-    (hStepEq2 : insert (rationalVariable k) s ⊆ E) (P : Ideal (integralClosureOver (rationalVariable k))) [P.IsMaximal]
-    (f : Polynomial k) (hfNeZero2 : f ≠ 0) (A : ℕ) (hfA : f.natDegree ≤ A)
+    (hSubset73 : insert (rationalVariable k) s ⊆ E) (P : Ideal (integralClosureOver (rationalVariable k))) [P.IsMaximal]
+    (f : Polynomial k) (hfNe32 : f ≠ 0) (A : ℕ) (hfA : f.natDegree ≤ A)
     (hfP : Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k)) f ∈ P) :
     ∃ φ : algClosureRatFunc k ≃ₐ[k] algClosureRatFunc k, (∀ x ∈ insert (rationalVariable k) s, φ x = x) ∧
       ∃ hS : ∀ x ∈ integralClosureOver (rationalVariable k), φ x ∈ integralClosureOver (rationalVariable k),
@@ -375,35 +374,35 @@ theorem exists_frobenius_lift_fixing_set [Fintype k] (hconj : GaloisActsTransiti
   have : ExpChar (S ⧸ P) p := expChar_of_injective_ringHom (algebraMap k (S ⧸ P)).injective p
   have hfix : ∀ z ∈ E, ∀ σ : algClosureRatFunc k ≃ₐ[L] algClosureRatFunc k, σ z = z := by
     intro z hz σ
-    have hLevel : z ∈ L := by
+    have hzMemL : z ∈ L := by
       simpa using IntermediateField.algebraMap_mem L (⟨z, hz⟩ : E)
-    exact σ.commutes (⟨z, hLevel⟩ : L)
-  have hStepAux : ∀ c : k, algebraMap k (algClosureRatFunc k) c ∈ E := fun c => by
+    exact σ.commutes (⟨z, hzMemL⟩ : L)
+  have hConstantsMemE : ∀ c : k, algebraMap k (algClosureRatFunc k) c ∈ E := fun c => by
     rw [IsScalarTower.algebraMap_apply k (RatFunc k) (algClosureRatFunc k)]
     exact E.algebraMap_mem _
-  have hTMem : rationalVariable k ∈ E := hStepEq2 (Set.mem_insert _ _)
+  have hCoordMemE : rationalVariable k ∈ E := hSubset73 (Set.mem_insert _ _)
   have hstab : ∀ σ : algClosureRatFunc k ≃ₐ[L] algClosureRatFunc k, ∀ x ∈ S.toSubring, σ x ∈ S.toSubring :=
     fun σ x hx => map_mem_closure_of_fix_parameter (σ : algClosureRatFunc k →+* algClosureRatFunc k)
-      (fun c => hfix _ (hStepAux c) σ) (hfix _ hTMem σ) x hx
+      (fun c => hfix _ (hConstantsMemE c) σ) (hfix _ hCoordMemE σ) x hx
   let j : S.toSubring →+* S := S.toSubring.subtype.codRestrict S (fun x => x.2)
   let fr : S →+* S := (FiniteField.frobeniusAlgHom k S).toRingHom ^ (A * D).factorial
   have hfr : ∀ x : S, fr x = x ^ Q := frobenius_iterate_apply _
   let e : S.toSubring →+* S ⧸ P := (Ideal.Quotient.mk P).comp j
   let e' : S.toSubring →+* S ⧸ P := (Ideal.Quotient.mk P).comp (fr.comp j)
-  have hAgree : ∀ (x : S.toSubring) (c : L), (x : algClosureRatFunc k) = algebraMap L (algClosureRatFunc k) c →
+  have hScalarImageAux : ∀ (x : S.toSubring) (c : L), (x : algClosureRatFunc k) = algebraMap L (algClosureRatFunc k) c →
       e x = e' x := by
     intro x c hxc
     obtain ⟨n, w, hw⟩ := (mem_perfectClosure_iff_pow_mem p).1 c.2
     let y : S := (j x) ^ (p ^ n)
-    have hP3 : (y : algClosureRatFunc k) ∈ E := by
+    have hyMem53 : (y : algClosureRatFunc k) ∈ E := by
       have hy : (y : algClosureRatFunc k) = (c : algClosureRatFunc k) ^ p ^ n := by
         rw [Subalgebra.coe_pow]
         exact congrArg (fun z => z ^ p ^ n) hxc
       rw [hy, ← hw]
       exact w.2
     have hyi := isIntegral_polynomial_of_mem_closure y.2
-    have hres := frobenius_sub_mem_maximal_ideal P f hfNeZero2 A D hfA hfP y hyi
-      (minpoly_natDegree_le_finrank E hP3 hyi)
+    have hres := frobenius_sub_mem_maximal_ideal P f hfNe32 A D hfA hfP y hyi
+      (minpoly_natDegree_le_finrank E hyMem53 hyi)
     have h1 : (Ideal.Quotient.mk P (j x) ^ Q) ^ p ^ n = (Ideal.Quotient.mk P (j x)) ^ p ^ n := by
       rw [pow_right_comm, ← map_pow, ← map_pow]
       exact Ideal.Quotient.eq.2 hres
@@ -412,11 +411,11 @@ theorem exists_frobenius_lift_fixing_set [Fintype k] (hconj : GaloisActsTransiti
         (by rw [iterateFrobenius_def, iterateFrobenius_def]; exact h1)
     simp only [e, e', RingHom.coe_comp, comp_apply, hfr, map_pow]
     exact h2.symm
-  obtain ⟨σ, hσ⟩ := hconj L (algClosureRatFunc k) (S ⧸ P) S.toSubring hstab e e' hAgree
-  refine ⟨AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) (fun c => hfix _ (hStepAux c) σ), ?_,
+  obtain ⟨σ, hσ⟩ := hconj L (algClosureRatFunc k) (S ⧸ P) S.toSubring hstab e e' hScalarImageAux
+  refine ⟨AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) (fun c => hfix _ (hConstantsMemE c) σ), ?_,
     fun x hx => hstab σ x hx, ?_⟩
   · intro x hx
-    exact hfix x (hStepEq2 hx) σ
+    exact hfix x (hSubset73 hx) σ
   · intro x
     have h := hσ ⟨x.1, x.2⟩
     simp only [e, e', RingHom.coe_comp, comp_apply, hfr] at h
@@ -433,31 +432,31 @@ theorem frobenius_lifts_of_conjugacy : FrobeniusPlacesReduction := by
   have : FiniteDimensional (RatFunc k) E :=
     IntermediateField.finiteDimensional_adjoin (fun x _ => Algebra.IsIntegral.isIntegral x)
   obtain ⟨f, hfinj, hfb⟩ := exists_distinct_minpolys k N
-  choose b hbIntegrable hLinearApproach2 using hfb
+  choose b hIntegral98 hLinearApproach2 using hfb
   let A := Finset.univ.sup (fun i => (f i).natDegree)
   have hfA : ∀ i, (f i).natDegree ≤ A := fun i =>
     Finset.le_sup (f := fun i => (f i).natDegree) (Finset.mem_univ i)
-  have hfNeZero2 : ∀ i, f i ≠ 0 := fun i => by rw [hLinearApproach2 i]; exact minpoly.ne_zero (hbIntegrable i)
-  have hfDegree : ∀ i, 0 < (f i).natDegree := fun i => by
-    rw [hLinearApproach2 i]; exact minpoly.natDegree_pos (hbIntegrable i)
-  choose P hPMaximal hfP using fun i => exists_maximal_ideal_containing_aeval (hfDegree i)
+  have hfNe32 : ∀ i, f i ≠ 0 := fun i => by rw [hLinearApproach2 i]; exact minpoly.ne_zero (hIntegral98 i)
+  have hDegPos : ∀ i, 0 < (f i).natDegree := fun i => by
+    rw [hLinearApproach2 i]; exact minpoly.natDegree_pos (hIntegral98 i)
+  choose P hPMaximal hfP using fun i => exists_maximal_ideal_containing_aeval (hDegPos i)
   have hL := fun i => hloc k (rationalVariable k) (P i) (Or.inl rfl) (hPMaximal i)
   choose c hc using fun i => (hL i).1 ⟨rationalVariable k, parameter_mem_integral_closure⟩
   choose O hO hN using fun i => (hL i).2
-  have hStepEq2 : insert (rationalVariable k) s ⊆ E := IntermediateField.subset_adjoin _ _
-  have hfr := fun i => @exists_frobenius_lift_fixing_set k _ _ hconj s E _ hStepEq2 (P i) (hPMaximal i) (f i)
-    (hfNeZero2 i) A (hfA i) (hfP i)
-  choose φ hPhiBound13 hPhi4 hφ using hfr
-  have hRoot5 : ∀ i, Polynomial.aeval (c i : algClosureRatFunc k) (f i) = 0 := by
+  have hSubset73 : insert (rationalVariable k) s ⊆ E := IntermediateField.subset_adjoin _ _
+  have hfr := fun i => @exists_frobenius_lift_fixing_set k _ _ hconj s E _ hSubset73 (P i) (hPMaximal i) (f i)
+    (hfNe32 i) A (hfA i) (hfP i)
+  choose φ hPhiSpec30 hPhi4 hφ using hfr
+  have hAevalZero : ∀ i, Polynomial.aeval (c i : algClosureRatFunc k) (f i) = 0 := by
     intro i
-    let powActRingHom : integralClosureOver (rationalVariable k) := ⟨rationalVariable k, parameter_mem_integral_closure⟩
-    have hPrimeMem : Polynomial.aeval (c i) (f i) ∈ P i := by
-      obtain ⟨r, hr⟩ := Polynomial.sub_dvd_eval_sub (c i) powActRingHom
+    let paramElt : integralClosureOver (rationalVariable k) := ⟨rationalVariable k, parameter_mem_integral_closure⟩
+    have hAevalMem : Polynomial.aeval (c i) (f i) ∈ P i := by
+      obtain ⟨r, hr⟩ := Polynomial.sub_dvd_eval_sub (c i) paramElt
         ((f i).map (algebraMap k (integralClosureOver (rationalVariable k))))
       rw [Polynomial.eval_map_algebraMap, Polynomial.eval_map_algebraMap] at hr
       have hsplit : Polynomial.aeval (c i) (f i) =
-          (Polynomial.aeval (c i) (f i) - Polynomial.aeval powActRingHom (f i)) +
-            Polynomial.aeval powActRingHom (f i) := by
+          (Polynomial.aeval (c i) (f i) - Polynomial.aeval paramElt (f i)) +
+            Polynomial.aeval paramElt (f i) := by
         ring
       rw [hsplit, hr]
       refine (P i).add_mem ((P i).mul_mem_right r ?_) (hfP i)
@@ -467,17 +466,17 @@ theorem frobenius_lifts_of_conjugacy : FrobeniusPlacesReduction := by
       rw [coe_aeval_integral_closure]
       exact ((mem_integralClosure_iff _ _).1 (adjoin_le_integralClosure (hc i).1.isIntegral
         (Polynomial.aeval_mem_adjoin_singleton k _))).isAlgebraic
-    have h0 := algebraic_mem_proper_ideal_eq_zero (hPMaximal i).ne_top halg hPrimeMem
+    have h0 := algebraic_mem_proper_ideal_eq_zero (hPMaximal i).ne_top halg hAevalMem
     have := congrArg Subtype.val h0
     rwa [coe_aeval_integral_closure] at this
-  have hMin2 : ∀ i, f i = minpoly k (c i : algClosureRatFunc k) := fun i =>
-    minpoly.eq_of_irreducible_of_monic (by rw [hLinearApproach2 i]; exact minpoly.irreducible (hbIntegrable i))
-      (hRoot5 i) (by rw [hLinearApproach2 i]; exact minpoly.monic (hbIntegrable i))
+  have hfEqMinpoly : ∀ i, f i = minpoly k (c i : algClosureRatFunc k) := fun i =>
+    minpoly.eq_of_irreducible_of_monic (by rw [hLinearApproach2 i]; exact minpoly.irreducible (hIntegral98 i))
+      (hAevalZero i) (by rw [hLinearApproach2 i]; exact minpoly.monic (hIntegral98 i))
   refine ⟨(A * Module.finrank (RatFunc k) E).factorial, fun i => (c i : algClosureRatFunc k), O, φ,
-    Nat.factorial_pos _, ?_, fun i => ⟨(hc i).1, ?_, ?_, hPhiBound13 i, ?_⟩⟩
+    Nat.factorial_pos _, ?_, fun i => ⟨(hc i).1, ?_, ?_, hPhiSpec30 i, ?_⟩⟩
   · intro i j hij
     apply hfinj
-    rw [hMin2 i, hMin2 j]
+    rw [hfEqMinpoly i, hfEqMinpoly j]
     simp only at hij
     rw [hij]
   · intro y hy

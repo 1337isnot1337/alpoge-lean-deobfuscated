@@ -129,10 +129,10 @@ theorem eventually_tensor_eval_bounds (hx : Algebra.adjoin M (Set.range x) = ⊤
   | add a b ha hb =>
     refine (ha.and5 hb).mono fun _ _ _ h r hr u u' w w' k k' => ?_
     obtain ⟨a1, a2, a3⟩ := h.1 r hr _ _ _ _ k k'
-    obtain ⟨b1, b2, hFirstCardLe⟩ := h.2 r hr _ _ _ _ k k'
+    obtain ⟨hLeft21, hRight17, hFirstCardLe⟩ := h.2 r hr _ _ _ _ k k'
     simp only [map_add]
-    refine ⟨IndexSet.norm_add_le5 a1 b1, ?_, ?_⟩
-    · convert IndexSet.norm_add_le5 a2 b2 using 2
+    refine ⟨IndexSet.norm_add_le5 a1 hLeft21, ?_, ?_⟩
+    · convert IndexSet.norm_add_le5 a2 hRight17 using 2
       ring
     · convert IndexSet.norm_add_le5 a3 hFirstCardLe using 2
       ring
@@ -224,8 +224,8 @@ theorem division_chart_fraction_formula (C C₀ : FiniteTypeAffineChart A.X.hom)
   · obtain ⟨z, h4, h5⟩ := h3 RationalAlgebraicClosure (productMap w w').toRingHom h0
     rw [e1, productMap_left, productMap_right, show pt w = P from Over.OverMorphism.ext hw.symm,
       show pt w' = P' from Over.OverMorphism.ext hw'.symm] at h4
-    obtain ⟨u, h6, h7⟩ := exists_alg_hom_of_chart_factor h4
-    exact ⟨u, h6, fun a => by rw [h7, map_pow]; exact h5 a⟩
+    obtain ⟨u, hNeZero82, h7⟩ := exists_alg_hom_of_chart_factor h4
+    exact ⟨u, hNeZero82, fun a => by rw [h7, map_pow]; exact h5 a⟩
 
 theorem exists_identity_chart_eval {C₀ : FiniteTypeAffineChart A.X.hom} {ε : C₀.R →+* M}
     (hε : η[A.X].left = specMap5 ε ≫ C₀.ι) :
@@ -290,31 +290,31 @@ theorem eventually_exists_integral_chart2 {J : Type} [Finite J] (C : J → Finit
     extend_point_to_valuation_subring A.X.hom O ((z.comp (algebraMap M _)).codRestrict O h2)
     (specMap5 z ≫ (C i₀).ι) (by rw [Category.assoc, (C i₀).comp, ← spec_map_comp]; rfl)
   obtain ⟨j, hj⟩ := h (Q (IsLocalRing.closedPoint O))
-  obtain ⟨v, hWitness⟩ := factor_of_closed_point_mem2 (C j).ι Q hj
-  rw [hWitness, ← Category.assoc, ← spec_map_comp] at hQ
+  obtain ⟨v, hvEq⟩ := factor_of_closed_point_mem2 (C j).ι Q hj
+  rw [hvEq, ← Category.assoc, ← spec_map_comp] at hQ
   obtain ⟨f, h3, h4⟩ := exists_basic_open_neighborhood
     ((C j).ι.isOpenEmbedding.isOpen_range.preimage (C i₀).ι.continuous)
     (q := PrimeSpectrum.comap z (IsLocalRing.closedPoint _))
     ⟨_, (congrArg (· (IsLocalRing.closedPoint _)) hQ).symm⟩
   obtain ⟨g, k, h5⟩ := basic_open_fraction_coordinates (C j).ι (C i₀).ι f h4
-  have h6 : z f ≠ 0 := fun k => h3 (by
+  have hNeZero82 : z f ≠ 0 := fun k => h3 (by
     change z f ∈ IsLocalRing.maximalIdeal _
     rw [k]
     exact zero_mem _)
-  obtain ⟨v', h7, hBound104⟩ := h5 _ z h6
+  obtain ⟨v', h7, hBound104⟩ := h5 _ z hNeZero82
   obtain rfl := ring_hom_eq_of_chart_comp_eq _ (hQ.symm.trans h7)
-  choose y one_le_y y2 using fun l => (v ((C j).x l)).2
-  have hGrowth : ∀ l, ∀ᶠ n in hyperfilter ℕ, y l n * w n f ^ k ((C j).x l) = w n (g ((C j).x l)) :=
-    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (one_le_y l)).trans (hBound104 ((C j).x l)))
+  choose y hyGerm y2 using fun l => (v ((C j).x l)).2
+  have hEventually57 : ∀ l, ∀ᶠ n in hyperfilter ℕ, y l n * w n f ^ k ((C j).x l) = w n (g ((C j).x l)) :=
+    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (hyGerm l)).trans (hBound104 ((C j).x l)))
   have hEventNeZero : ∀ᶠ n in hyperfilter ℕ, w n f ≠ 0 :=
-    Ultrafilter.eventually_not.2 fun k => h6 (Germ.coe_eq.2 k)
-  obtain ⟨n, ⟨k1_2, k2⟩, hLower8, hFirstTerm⟩ :=
-    ((h0.and hEventNeZero).and ((eventually_all.2 hGrowth).and (eventually_all.2 y2))).exists
-  obtain ⟨u, hMulLe18, hLeMulL⟩ := h5 RationalAlgebraicClosure (w n : (C i₀).R →+* RationalAlgebraicClosure) k2
-  obtain ⟨u', hMulLe19, hMulBound7⟩ := exists_alg_hom_of_chart_factor ((hw n k1_2).trans hMulLe18)
-  refine hP n j u' ⟨hMulLe19, fun l => ?_⟩
-  rw [hMulBound7, mul_right_cancel₀ (pow_ne_zero _ k2) ((hLeMulL _).trans (hLower8 l).symm)]
-  exact hFirstTerm l
+    Ultrafilter.eventually_not.2 fun k => hNeZero82 (Germ.coe_eq.2 k)
+  obtain ⟨n, ⟨hFirst21, hSecond17⟩, hNear11, hNormEq36⟩ :=
+    ((h0.and hEventNeZero).and ((eventually_all.2 hEventually57).and (eventually_all.2 y2))).exists
+  obtain ⟨u, hNormOne14, huSpec11⟩ := h5 RationalAlgebraicClosure (w n : (C i₀).R →+* RationalAlgebraicClosure) hSecond17
+  obtain ⟨u', hUPrime, hUPrimeProp⟩ := exists_alg_hom_of_chart_factor ((hw n hFirst21).trans hNormOne14)
+  refine hP n j u' ⟨hUPrime, fun l => ?_⟩
+  rw [hUPrimeProp, mul_right_cancel₀ (pow_ne_zero _ hSecond17) ((huSpec11 _).trans (hNear11 l).symm)]
+  exact hNormEq36 l
 
 end ArithBounds.AbelianVariety2.Affine
 
@@ -344,13 +344,13 @@ theorem eventually_division_error_formula :
     ((eventually_tensor_eval_bounds C.x C.gen f).and5
       (EventuallyAtLargePrimes.forall_finite2 fun l =>
       eventually_tensor_eval_bounds C.x C.gen (f ^ k (C₀.x l)))).mono
-      fun p _ e h r hrZeroCond r1 P P' w w' k1_2 k2 hLower8 => ?_⟩
-  have h5 := (h.1 r hrZeroCond _ _ _ _ (hLower8.refl_left hrZeroCond) hLower8.symm).2.1
-  obtain ⟨u, h6, h7⟩ := h4 P P' w w' k1_2 k2 fun h0 => by
+      fun p _ e h r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11 => ?_⟩
+  have h5 := (h.1 r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
+  obtain ⟨u, hNeZero82, h7⟩ := h4 P P' w w' hFirst21 hSecond17 fun h0 => by
     rw [h0, h3, map_zero, map_one, zero_sub, norm_neg, norm_one] at h5
     exact h5.not_gt r1
-  refine ⟨u, h6, fun l => ⟨?_, ?_⟩⟩
-  · have := (h.2 l r hrZeroCond _ _ _ _ (hLower8.refl_left hrZeroCond) hLower8.symm).2.1
+  refine ⟨u, hNeZero82, fun l => ⟨?_, ?_⟩⟩
+  · have := (h.2 l r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
     rwa [map_pow (productMap w w), h3, one_pow, map_one] at this
   · rw [map_sub, map_mul, AlgHom.commutes, ← h2, ← h7, ← map_sub, ← map_mul, sub_mul]
 
@@ -364,21 +364,21 @@ theorem eventually_div_close_to_identity : EventuallyAtLargePrimes fun _ _ e => 
   refine (h3.and5 ((EventuallyAtLargePrimes.forall_finite2 fun l =>
     eventually_tensor_eval_bounds C.x C.gen (H l)).and5
     (EventuallyAtLargePrimes.forall_finite2 fun l =>
-      eventually_integral_base_element (ε (C₀.x l))))).mono fun p _ e h r hrZeroCond r1 P P' w w' k1_2 k2 hLower8 =>
+      eventually_integral_base_element (ε (C₀.x l))))).mono fun p _ e h r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11 =>
         ?_
-  obtain ⟨u, h4, h5⟩ := h.1 r hrZeroCond r1 P P' w w' k1_2 k2 hLower8
-  obtain ⟨u', h6, h7⟩ := h.1 r hrZeroCond r1 P P w w k1_2 k1_2 (hLower8.refl_left hrZeroCond)
-  obtain rfl := h1.unique2 (div_self' P ▸ h6)
+  obtain ⟨u, h4, h5⟩ := h.1 r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11
+  obtain ⟨u', hNeZero82, h7⟩ := h.1 r hrNonneg7 r1 P P w w hFirst21 hFirst21 (hNear11.refl_left hrNonneg7)
+  obtain rfl := h1.unique2 (div_self' P ▸ hNeZero82)
   have hBound104 : ∀ l, ‖e (u (C₀.x l)) - e (o (C₀.x l))‖ ≤ r := fun l => by
-    have hFirstTerm := (h.2.1 l r hrZeroCond _ _ _ _ (hLower8.refl_left hrZeroCond) hLower8.symm).2.1
-    have hMulLe18 : ‖e (productMap w w' (F l))‖ = 1 := by
+    have hNormEq36 := (h.2.1 l r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
+    have hNormOne14 : ‖e (productMap w w' (F l))‖ = 1 := by
       rw [IndexSet.norm_eq_of_sub_lt (a := (1 : PadicAlgCl p))
         (by rw [norm_sub_rev, norm_one]; exact (h5 l).1.trans_lt r1), norm_one]
-    rwa [← (h7 l).2, sub_self, zero_mul, sub_zero, ← (h5 l).2, norm_mul, hMulLe18,
-      _root_.mul_one] at hFirstTerm
-  have hGrowth : ∀ l, ‖e (o (C₀.x l))‖ ≤ 1 := fun l => (h2 _).symm ▸ h.2.2 l
+    rwa [← (h7 l).2, sub_self, zero_mul, sub_zero, ← (h5 l).2, norm_mul, hNormOne14,
+      _root_.mul_one] at hNormEq36
+  have hEventually57 : ∀ l, ‖e (o (C₀.x l))‖ ≤ 1 := fun l => (h2 _).symm ▸ h.2.2 l
   exact ⟨u, h4, fun l => by
-    simpa using IndexSet.norm_add_le5 ((hBound104 l).trans r1.le) (hGrowth l), hGrowth, hBound104⟩
+    simpa using IndexSet.norm_add_le5 ((hBound104 l).trans r1.le) (hEventually57 l), hEventually57, hBound104⟩
 
 omit C in
 theorem eventually_div_quadratic_error2 : EventuallyAtLargePrimes fun _ _ e => ∀ r, 0 ≤ r → r < 1 →
@@ -390,21 +390,21 @@ theorem eventually_div_quadratic_error2 : EventuallyAtLargePrimes fun _ _ e => �
   obtain ⟨F, H, h3⟩ := eventually_division_error_formula C₀ hε h2
   refine (h3.and5 (EventuallyAtLargePrimes.forall_finite2 fun l =>
     eventually_tensor_eval_bounds C₀.x C₀.gen (H l))).mono
-    fun p _ e h r hrZeroCond r1 P P' w w' u k1_2 k2 hLower8 hFirstTerm hMulLe18 hLeMulL l => ?_
-  obtain ⟨_, a1, a2⟩ := h.1 r hrZeroCond r1 P P' w w' k1_2 k2 (hFirstTerm.trans hMulLe18.symm)
-  obtain ⟨_, b1, b2⟩ := h.1 r hrZeroCond r1 P 1 w o k1_2 h1 hFirstTerm
-  obtain ⟨_, c1, c2⟩ := h.1 r hrZeroCond r1 P' 1 w' o k2 h1 hMulLe18
-  obtain ⟨_, d1, d2⟩ := h.1 r hrZeroCond r1 P' P' w' w' k2 k2 (hMulLe18.refl_left hrZeroCond)
-  obtain rfl := hLower8.unique2 a1
-  obtain rfl := k1_2.unique2 (div_one P ▸ b1)
-  obtain rfl := k2.unique2 (div_one P' ▸ c1)
+    fun p _ e h r hrNonneg7 r1 P P' w w' u hFirst21 hSecond17 hNear11 hNormEq36 hNormOne14 huSpec11 l => ?_
+  obtain ⟨_, a1, a2⟩ := h.1 r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 (hNormEq36.trans hNormOne14.symm)
+  obtain ⟨_, hLeft21, hRight17⟩ := h.1 r hrNonneg7 r1 P 1 w o hFirst21 h1 hNormEq36
+  obtain ⟨_, c1, c2⟩ := h.1 r hrNonneg7 r1 P' 1 w' o hSecond17 h1 hNormOne14
+  obtain ⟨_, d1, d2⟩ := h.1 r hrNonneg7 r1 P' P' w' w' hSecond17 hSecond17 (hNormOne14.refl_left hrNonneg7)
+  obtain rfl := hNear11.unique2 a1
+  obtain rfl := hFirst21.unique2 (div_one P ▸ hLeft21)
+  obtain rfl := hSecond17.unique2 (div_one P' ▸ c1)
   obtain rfl := h1.unique2 (div_self' P' ▸ d1)
-  have s1 := (h.2 l r hrZeroCond _ _ _ _ hFirstTerm hMulLe18).2.2
-  have s2 := (h.2 l r hrZeroCond _ _ _ _ hMulLe18 hMulLe18).2.2
+  have s1 := (h.2 l r hrNonneg7 _ _ _ _ hNormEq36 hNormOne14).2.2
+  have s2 := (h.2 l r hrNonneg7 _ _ _ _ hNormOne14 hNormOne14).2.2
   convert IndexSet.norm_sub_le2 (IndexSet.norm_add_le5 (IndexSet.norm_sub_le2
-    (IndexSet.norm_sub_le2 s1 s2) (norm_mul_le_of_bounds (hLeMulL.sub l) (a2 l).1))
-    (norm_mul_le_of_bounds (hFirstTerm.sub l) (b2 l).1)) (norm_mul_le_of_bounds (hMulLe18.sub l) (c2 l).1) using 2
-  linear_combination (a2 l).2 - (b2 l).2 + (c2 l).2 - (d2 l).2
+    (IndexSet.norm_sub_le2 s1 s2) (norm_mul_le_of_bounds (huSpec11.sub l) (a2 l).1))
+    (norm_mul_le_of_bounds (hNormEq36.sub l) (hRight17 l).1)) (norm_mul_le_of_bounds (hNormOne14.sub l) (c2 l).1) using 2
+  linear_combination (a2 l).2 - (hRight17 l).2 + (c2 l).2 - (d2 l).2
 
 omit C in
 theorem eventually_nearby_torsion_eq_one :
@@ -413,22 +413,22 @@ theorem eventually_nearby_torsion_eq_one :
     ∀ N : ℕ, N.Coprime p → Q ^ N = 1 → Q = 1 := by
   refine ((eventually_div_close_to_identity C₀ hε h1 h2).and5
     (eventually_div_quadratic_error2 hε h1 h2)).mono
-    fun p hp e h Q u k1_2 r₀ r1 k2 N hN hQ => ?_
+    fun p hp e h Q u hFirst21 r₀ r1 hSecond17 N hN hQ => ?_
   obtain ⟨r, hr⟩ : ∃ r, r = ‖fun l => e (u (C₀.x l)) - e (o (C₀.x l))‖ := ⟨_, rfl⟩
-  have hrZeroCond : 0 ≤ r := hr ▸ norm_nonneg _
-  have r2 : r < 1 := hr ▸ (pi_norm_lt_iff one_pos).2 fun l => (k2.sub l).trans_lt r1
-  have hLower8 : PadicCoordinateClose C₀.x e r u o := ⟨k2.left, k2.right, fun l => hr ▸ norm_le_pi_norm
+  have hrNonneg7 : 0 ≤ r := hr ▸ norm_nonneg _
+  have r2 : r < 1 := hr ▸ (pi_norm_lt_iff one_pos).2 fun l => (hSecond17.sub l).trans_lt r1
+  have hNear11 : PadicCoordinateClose C₀.x e r u o := ⟨hSecond17.left, hSecond17.right, fun l => hr ▸ norm_le_pi_norm
     (fun l => e (u (C₀.x l)) - e (o (C₀.x l))) l⟩
   have key : ∀ n : ℕ, ∃ v, RepresentsPoint3 C₀ (Q⁻¹ ^ n) v ∧ PadicCoordinateClose C₀.x e r v o ∧ ∀ l,
       ‖e (v (C₀.x l)) - e (o (C₀.x l)) + n * (e (u (C₀.x l)) - e (o (C₀.x l)))‖ ≤ r * r := by
     intro n
     induction n with
-    | zero => exact ⟨o, h1, hLower8.symm.refl_left hrZeroCond, fun l => by simpa using mul_nonneg hrZeroCond hrZeroCond⟩
+    | zero => exact ⟨o, h1, hNear11.symm.refl_left hrNonneg7, fun l => by simpa using mul_nonneg hrNonneg7 hrNonneg7⟩
     | succ n ih =>
       obtain ⟨v, a1, a2, a3⟩ := ih
-      obtain ⟨v', b1, b2⟩ := h.1 r hrZeroCond r2 _ _ _ _ a1 k1_2 (a2.trans hLower8.symm)
-      refine ⟨v', by rwa [pow_succ, ← div_eq_mul_inv], b2, fun l => ?_⟩
-      convert IndexSet.norm_add_le5 (h.2 r hrZeroCond r2 _ _ _ _ _ a1 k1_2 b1 a2 hLower8 b2 l) (a3 l) using 2
+      obtain ⟨v', hLeft21, hRight17⟩ := h.1 r hrNonneg7 r2 _ _ _ _ a1 hFirst21 (a2.trans hNear11.symm)
+      refine ⟨v', by rwa [pow_succ, ← div_eq_mul_inv], hRight17, fun l => ?_⟩
+      convert IndexSet.norm_add_le5 (h.2 r hrNonneg7 r2 _ _ _ _ _ a1 hFirst21 hLeft21 a2 hNear11 hRight17 l) (a3 l) using 2
       push_cast
       ring
   obtain ⟨v, a1, -, a3⟩ := key N
@@ -437,10 +437,10 @@ theorem eventually_nearby_torsion_eq_one :
   have hN' : ‖(N : PadicAlgCl p)‖ = 1 := (IsUltrametricDist.norm_natCast_le_one _ _).antisymm
     (not_lt.1 fun k =>
       hp.out.coprime_iff_not_dvd.1 hN.symm (torsionInput.norm_natCast_lt_one_iff_dvd.1 k))
-  have h3 : r ≤ r * r := hr.trans_le ((pi_norm_le_iff_of_nonneg (mul_nonneg hrZeroCond hrZeroCond)).2 fun l => by
+  have h3 : r ≤ r * r := hr.trans_le ((pi_norm_le_iff_of_nonneg (mul_nonneg hrNonneg7 hrNonneg7)).2 fun l => by
     simpa [hN'] using a3 l)
   have h4 : r = 0 := by nlinarith
-  exact k1_2.eq_of_coord_eq h1 fun l => e.injective (sub_eq_zero.1 (norm_le_zero_iff.1 (h4 ▸ hLower8.sub l)))
+  exact hFirst21.eq_of_coord_eq h1 fun l => e.injective (sub_eq_zero.1 (norm_le_zero_iff.1 (h4 ▸ hNear11.sub l)))
 
 omit C hε h1 h2 in
 theorem eventual_prime_to_p_torsion_invariance : EventualPrimeToPTorsionUnramified := by
@@ -453,16 +453,16 @@ theorem eventual_prime_to_p_torsion_invariance : EventualPrimeToPTorsionUnramifi
     eventually_div_close_to_identity (C j) hε h1 h2).and5
     (eventually_nearby_torsion_eq_one hε h1 h2))).exists
   refine ⟨m, fun p _ e hp N hN ψ hψ hI P hP => ?_⟩
-  obtain ⟨k1_2, k2, hLower8⟩ := hm p hp e
-  obtain ⟨j, w, a1, a2⟩ := k1_2 P
-  obtain ⟨w', b1, b2⟩ := a1.exists_chart_eval_of_aut_action ⟨ψ, hψ⟩
+  obtain ⟨hFirst21, hSecond17, hNear11⟩ := hm p hp e
+  obtain ⟨j, w, a1, a2⟩ := hFirst21 P
+  obtain ⟨w', hLeft21, hRight17⟩ := a1.exists_chart_eval_of_aut_action ⟨ψ, hψ⟩
   have c1 : ∀ l, ‖e (w' ((C j).x l)) - e (w ((C j).x l))‖ < 1 := fun l => by
-    simpa [b2] using hI _ (a2 l)
+    simpa [hRight17] using hI _ (a2 l)
   have c2 := (pi_norm_lt_iff one_pos).2 c1
-  obtain ⟨u, d1, d2⟩ := k2 j _ (norm_nonneg _) c2 _ _ _ _ b1 a1
+  obtain ⟨u, d1, d2⟩ := hSecond17 j _ (norm_nonneg _) c2 _ _ _ _ hLeft21 a1
     ⟨fun l => by simpa using IndexSet.norm_add_le5 (c1 l).le (a2 l), a2, norm_le_pi_norm
       fun l => e (w' ((C j).x l)) - e (w ((C j).x l))⟩
-  exact (affine_compatible_iff_point_action ⟨ψ, hψ⟩).2 (div_eq_one.1 (hLower8 _ u d1 _ c2 d2 N hN
+  exact (affine_compatible_iff_point_action ⟨ψ, hψ⟩).2 (div_eq_one.1 (hNear11 _ u d1 _ c2 d2 N hN
     (by rw [div_pow, ← map_pow, hP, map_one, div_one])))
 
 end ArithBounds.AbelianVariety2.Affine

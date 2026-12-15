@@ -40,9 +40,9 @@ lemma valuation_scale_eq_one_of_minimal (W : WeierstrassCurve K) [IsMinimal R W]
   have heq := le_antisymm h1 h2
   rw [variableChange_Δ, map_mul, map_pow] at heq
   have hΔ : v W.Δ ≠ 0 := (Valuation.ne_zero_iff v).mpr W.isUnit_Δ.ne_zero
-  have hPowBound8 : v ((C.u⁻¹ : Kˣ) : K) ^ 12 = 1 := mul_right_cancel₀ hΔ (by rw [heq, one_mul])
+  have hPowTwelve : v ((C.u⁻¹ : Kˣ) : K) ^ 12 = 1 := mul_right_cancel₀ hΔ (by rw [heq, one_mul])
   have hinv : v ((C.u⁻¹ : Kˣ) : K) = 1 := le_antisymm
-    ((pow_le_one_iff (by norm_num)).mp hPowBound8.le) ((one_le_pow_iff (by norm_num)).mp hPowBound8.ge)
+    ((pow_le_one_iff (by norm_num)).mp hPowTwelve.le) ((one_le_pow_iff (by norm_num)).mp hPowTwelve.ge)
   rwa [Units.val_inv_eq_inv_val, map_inv₀, inv_eq_one] at hinv
 
 lemma exists_unit_of_valuation_eq_one (x : Kˣ)
@@ -61,22 +61,22 @@ theorem reduction_invariant_of_minimal_change (W : WeierstrassCurve K) [IsMinima
     ((C • W).HasMultiplicativeReduction R ↔ W.HasMultiplicativeReduction R) := by
   set v := HeightOneSpectrum.valuation K (IsDiscreteValuationRing.maximalIdeal R)
   have hu1 : v (C.u : K) = 1 := valuation_scale_eq_one_of_minimal R W C
-  have hInvMem22 : v ((C.u⁻¹ : Kˣ) : K) = 1 := by rw [Units.val_inv_eq_inv_val, map_inv₀, hu1, inv_one]
-  have hΔ : v (C • W).Δ = v W.Δ := by rw [variableChange_Δ, map_mul, map_pow, hInvMem22, one_pow, one_mul]
+  have huInvOne : v ((C.u⁻¹ : Kˣ) : K) = 1 := by rw [Units.val_inv_eq_inv_val, map_inv₀, hu1, inv_one]
+  have hΔ : v (C • W).Δ = v W.Δ := by rw [variableChange_Δ, map_mul, map_pow, huInvOne, one_pow, one_mul]
   have hc₄ : v (C • W).c₄ = v W.c₄ := by
-    rw [variableChange_c₄, map_mul, map_pow, hInvMem22, one_pow, one_mul]
+    rw [variableChange_c₄, map_mul, map_pow, huInvOne, one_pow, one_mul]
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨u, hu⟩ := exists_unit_of_valuation_eq_one R C.u hu1
-    obtain ⟨IsKeyConsistent, hEval6⟩ := variableChange_integral_of_u_integral (R := R) (W := W) (W' := C • W)
+    obtain ⟨hIntegralLeft, hIntegralRight⟩ := variableChange_integral_of_u_integral (R := R) (W := W) (W' := C • W)
       (CK := C) rfl hu
-    have hI : integralModel R (C • W) = IsKeyConsistent • integralModel R W := by
+    have hI : integralModel R (C • W) = hIntegralLeft • integralModel R W := by
       apply map_injective (IsFractionRing.injective R K)
-      change (integralModel R (C • W)).baseChange K = (IsKeyConsistent • integralModel R W).map (algebraMap R K)
+      change (integralModel R (C • W)).baseChange K = (hIntegralLeft • integralModel R W).map (algebraMap R K)
       rw [← map_variableChange]
       change (integralModel R (C • W)).baseChange K =
-        IsKeyConsistent.baseChange K • (integralModel R W).baseChange K
-      rw [baseChange_integralModel_eq, hEval6, baseChange_integralModel_eq]
-    refine ⟨IsKeyConsistent.map (residue R), ?_⟩
+        hIntegralLeft.baseChange K • (integralModel R W).baseChange K
+      rw [baseChange_integralModel_eq, hIntegralRight, baseChange_integralModel_eq]
+    refine ⟨hIntegralLeft.map (residue R), ?_⟩
     rw [reduction, reduction, hI, map_variableChange]
   · rw [hasGoodReduction_iff, hasGoodReduction_iff, hΔ]
     exact ⟨fun h ↦ ⟨‹_›, h.2⟩, fun h ↦ ⟨‹_›, h.2⟩⟩

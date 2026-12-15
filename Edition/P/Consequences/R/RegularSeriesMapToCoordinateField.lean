@@ -59,7 +59,7 @@ theorem exists_regular_map_to_coordinate_field {ι T F : Type} [Field F] {r d : 
     · exact IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩
   have hreg : ∀ f : regularSubalgebra x w, algebraMap A M (Φ f) ∈ formalCoordinateField Φ w indexedWittVariables := by
     rintro ⟨f, G, H, hH, hGH⟩
-    have hNonzero16 : algebraMap A M (Φ (aeval w H)) ≠ 0 := by
+    have hPhiNe : algebraMap A M (Φ (aeval w H)) ≠ 0 := by
       rw [Ne, map_eq_zero_iff _ (IsFractionRing.injective A M)]
       intro h0
       have hc := hConstCoeff8 (aeval w H)
@@ -70,7 +70,7 @@ theorem exists_regular_map_to_coordinate_field {ι T F : Type} [Field F] {r d : 
         (by simp), hc, zero_mul]
     have hq : algebraMap A M (Φ f) =
         algebraMap A M (Φ (aeval w G)) / algebraMap A M (Φ (aeval w H)) := by
-      rw [eq_div_iff hNonzero16, ← map_mul, ← map_mul, hGH]
+      rw [eq_div_iff hPhiNe, ← map_mul, ← map_mul, hGH]
     change algebraMap A M (Φ f) ∈ _
     rw [hq]
     exact div_mem (map_aeval_mem_coordinate_field hmem G) (map_aeval_mem_coordinate_field hmem H)

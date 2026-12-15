@@ -43,11 +43,11 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
   classical
   haveI : Infinite F := Infinite.of_injective (Nat.cast : ℕ → F) Nat.cast_injective
   let f : τ × n → n → F := fun p i => if a i = 0 then B p.1 p.2 i else 0
-  obtain ⟨J, hJEstimate3, -, hSpan, hind⟩ := exists_linearIndepOn_extension (K := F) (v := f)
+  obtain ⟨J, hJSub, -, hSpanEq, hind⟩ := exists_linearIndepOn_extension (K := F) (v := f)
     (linearIndepOn_empty (R := F) (v := f)) (Set.empty_subset {p : τ × n | a p.2 ≠ 0})
-  have hApprox11 : ∀ p ∈ J, a p.2 ≠ 0 := fun p hp => hJEstimate3 hp
-  have hPairing : ∀ y : n → F, (∀ i, a i ≠ 0 → y i = 0) → (∀ p ∈ J, f p ⬝ᵥ y = 0) → y = 0 := by
-    intro y hy hIndexJ
+  have hANeZero : ∀ p ∈ J, a p.2 ≠ 0 := fun p hp => hJSub hp
+  have hUniqueZero : ∀ y : n → F, (∀ i, a i ≠ 0 → y i = 0) → (∀ p ∈ J, f p ⬝ᵥ y = 0) → y = 0 := by
+    intro y hy hOrth
     let W : Submodule F (n → F) :=
       { carrier := {v | v ⬝ᵥ y = 0}
         add_mem' := fun {u v} hu hWitness => by simp_all [add_dotProduct]
@@ -55,9 +55,9 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
         smul_mem' := fun c v hWitness => by simp_all [smul_dotProduct] }
     have hT : ∀ p : τ × n, a p.2 ≠ 0 → f p ⬝ᵥ y = 0 := by
       intro p hp
-      have h1 : f p ∈ Submodule.span F (f '' J) := hSpan ⟨p, hp, rfl⟩
+      have h1 : f p ∈ Submodule.span F (f '' J) := hSpanEq ⟨p, hp, rfl⟩
       have h2 : Submodule.span F (f '' J) ≤ W :=
-        Submodule.span_le.mpr (by rintro _ ⟨q, hq, rfl⟩; exact hIndexJ q hq)
+        Submodule.span_le.mpr (by rintro _ ⟨q, hq, rfl⟩; exact hOrth q hq)
       exact h2 h1
     apply hNondegenerate18
     intro t
@@ -74,10 +74,10 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
       by_cases hi : a i = 0
       · simp [hi]
       · simp [hi, hy i hi]
-  let replaceActivityBit : τ → n → F := fun k j => if (k, j) ∈ J then (a j)⁻¹ else 0
+  let invWeights : τ → n → F := fun k j => if (k, j) ∈ J then (a j)⁻¹ else 0
   let pairCoeff : τ → τ → n → F := fun k l j => if (k, j) ∈ J ∧ (l, j) ∈ J then (a j)⁻¹ else 0
   let σ : τ → τ → F := fun k l => if k < l then 1 else 0
-  let M₁ : Matrix n n F := ∑ k, (B k * diagonal (replaceActivityBit k) * diagonal a - diagonal a * diagonal (replaceActivityBit k) * B k)
+  let M₁ : Matrix n n F := ∑ k, (B k * diagonal (invWeights k) * diagonal a - diagonal a * diagonal (invWeights k) * B k)
   let M₂ : Matrix n n F := ∑ k, ∑ l, σ k l •
     (B k * diagonal (pairCoeff k l) * B l - B l * diagonal (pairCoeff k l) * B k)
   have hM₁ : M₁ ∈ commutatorSpan B :=
@@ -86,44 +86,44 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
     Submodule.sum_mem _ fun k _ => Submodule.sum_mem _ fun l _ =>
       Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨k, l, _, rfl⟩))
   have hA' : diagonal a ∈ commutatorSpan B := span_le_commutatorSpan B hA
-  have hMOneVec : ∀ v : n → F, M₁ *ᵥ v = ∑ k, (B k *ᵥ (diagonal (replaceActivityBit k) *ᵥ (diagonal a *ᵥ v)) -
-      diagonal a *ᵥ (diagonal (replaceActivityBit k) *ᵥ (B k *ᵥ v))) := by
+  have hMOneVec : ∀ v : n → F, M₁ *ᵥ v = ∑ k, (B k *ᵥ (diagonal (invWeights k) *ᵥ (diagonal a *ᵥ v)) -
+      diagonal a *ᵥ (diagonal (invWeights k) *ᵥ (B k *ᵥ v))) := by
     intro v
     simp only [M₁, sum_mulVec, sub_mulVec, ← mulVec_mulVec]
   have hMTwoVec : ∀ v : n → F, M₂ *ᵥ v = ∑ k, ∑ l, σ k l • (B k *ᵥ (diagonal (pairCoeff k l) *ᵥ (B l *ᵥ v)) -
       B l *ᵥ (diagonal (pairCoeff k l) *ᵥ (B k *ᵥ v))) := by
     intro v
     simp only [M₂, sum_mulVec, smul_mulVec, sub_mulVec, ← mulVec_mulVec]
-  suffices hLogNonneg9 : ∀ y₀ y₁ y₂ : n → F, diagonal a *ᵥ y₀ = 0 → diagonal a *ᵥ y₁ + M₁ *ᵥ y₀ = 0 →
+  suffices hKernelChain : ∀ y₀ y₁ y₂ : n → F, diagonal a *ᵥ y₀ = 0 → diagonal a *ᵥ y₁ + M₁ *ᵥ y₀ = 0 →
       diagonal a *ᵥ y₂ + M₁ *ᵥ y₁ + M₂ *ᵥ y₀ = 0 → y₀ = 0 by
-    obtain ⟨s, hs⟩ := exists_pencil_det_ne_zero (diagonal a) M₁ M₂ hLogNonneg9
+    obtain ⟨s, hs⟩ := exists_pencil_det_ne_zero (diagonal a) M₁ M₂ hKernelChain
     exact ⟨_, add_mem (add_mem hA' (Submodule.smul_mem _ s hM₁)) (Submodule.smul_mem _ _ hM₂), hs⟩
   intro y₀ y₁ y₂ h0 h1 h2
   obtain ⟨w, hw⟩ : ∃ w : τ → n → F, ∀ l, B l *ᵥ y₀ = w l := ⟨_, fun l => rfl⟩
-  have hWeightEq : ∀ d u : n → F, diagonal d *ᵥ u = fun j => d j * u j := fun d u => funext (mulVec_diagonal d u)
+  have hMulVecDiag : ∀ d u : n → F, diagonal d *ᵥ u = fun j => d j * u j := fun d u => funext (mulVec_diagonal d u)
   have hy₀ : ∀ j, a j ≠ 0 → y₀ j = 0 := fun j hj => by
     have := congrFun h0 j
     rw [mulVec_diagonal, Pi.zero_apply] at this
     exact (mul_eq_zero.mp this).resolve_left hj
-  have hy₁ : ∀ j, a j ≠ 0 → y₁ j = ∑ l, replaceActivityBit l j * w l j := fun j hj => by
+  have hy₁ : ∀ j, a j ≠ 0 → y₁ j = ∑ l, invWeights l j * w l j := fun j hj => by
     have := congrFun h1 j
     rw [Pi.add_apply, hMOneVec, h0] at this
     simp only [mulVec_zero, zero_sub] at this
-    simp only [hw, hWeightEq, Finset.sum_apply, Pi.neg_apply, Pi.zero_apply, Finset.sum_neg_distrib] at this
+    simp only [hw, hMulVecDiag, Finset.sum_apply, Pi.neg_apply, Pi.zero_apply, Finset.sum_neg_distrib] at this
     apply mul_left_cancel₀ hj
     rw [Finset.mul_sum]
     linear_combination this
   have hsym : ∀ k l j, pairCoeff k l j = pairCoeff l k j := fun k l j =>
     if_congr and_comm rfl rfl
   let g : τ → n → F := fun k j => pairCoeff k k j * w k j + 2 * ∑ l, σ k l * (pairCoeff k l j * w l j)
-  have hAction4 : ∀ i, a i = 0 → ∑ k, ∑ j, B k i j * g k j = 0 := by
+  have hColSumZero : ∀ i, a i = 0 → ∑ k, ∑ j, B k i j * g k j = 0 := by
     intro i hi
     let X : τ → τ → F := fun k l => ∑ j, B k i j * (pairCoeff k l j * w l j)
     have h2i := congrFun h2 i
     rw [Pi.add_apply, Pi.add_apply, mulVec_diagonal, hi, zero_mul, zero_add, hMOneVec, hMTwoVec] at h2i
-    simp only [hw, hWeightEq, Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, hi,
+    simp only [hw, hMulVecDiag, Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, hi,
       zero_mul, mul_zero, sub_zero] at h2i
-    have hX1 : ∀ k, (B k *ᵥ fun j => replaceActivityBit k j * (a j * y₁ j)) i = ∑ l, X k l := by
+    have hX1 : ∀ k, (B k *ᵥ fun j => invWeights k j * (a j * y₁ j)) i = ∑ l, X k l := by
       intro k
       simp only [X, mulVec, dotProduct]
       rw [Finset.sum_comm]
@@ -131,15 +131,15 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
       rw [← Finset.mul_sum]
       congr 1
       by_cases hkj : (k, j) ∈ J
-      · have haj := hApprox11 _ hkj
-        simp only [replaceActivityBit, pairCoeff, hkj, true_and, if_true]
+      · have haj := hANeZero _ hkj
+        simp only [invWeights, pairCoeff, hkj, true_and, if_true]
         rw [← mul_assoc, inv_mul_cancel₀ haj, one_mul, hy₁ j haj]
-      · simp [replaceActivityBit, pairCoeff, hkj]
+      · simp [invWeights, pairCoeff, hkj]
     have hX2 : ∀ k l, (B k *ᵥ fun j => pairCoeff k l j * w l j) i = X k l := fun k l => rfl
-    have hCubeMono : ∀ k l, (B l *ᵥ fun j => pairCoeff k l j * w k j) i = X l k := fun k l => by
+    have hMulVecPair : ∀ k l, (B l *ᵥ fun j => pairCoeff k l j * w k j) i = X l k := fun k l => by
       simp only [X, mulVec, dotProduct]
       exact Finset.sum_congr rfl fun j _ => by rw [hsym k l j]
-    simp only [hX1, hX2, hCubeMono] at h2i
+    simp only [hX1, hX2, hMulVecPair] at h2i
     rw [sum_add_antisym_eq X] at h2i
     rw [← h2i, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -161,39 +161,39 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
           funext i
           simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
           by_cases hi : a i = 0
-          · rw [Fintype.sum_prod_type, ← hAction4 i hi]
+          · rw [Fintype.sum_prod_type, ← hColSumZero i hi]
             refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => ?_
             simp only [f, hi, if_true]
             rw [(hB k).apply i j, mul_comm]
           · simp [f, hi]
-  have hgStep : ∀ p ∈ J, g p.1 p.2 = 0 := fun p hp =>
+  have hGZeroOnJ : ∀ p ∈ J, g p.1 p.2 = 0 := fun p hp =>
     Fintype.linearIndependent_iff.mp hind (fun x : J => g x.1.1 x.1.2) hsum ⟨p, hp⟩
-  have hWeighted : ∀ p ∈ J, w p.1 p.2 = 0 := by
+  have hWZeroOnJ : ∀ p ∈ J, w p.1 p.2 = 0 := by
     by_contra hBadCard
     push_neg at hBadCard
     let S := Finset.univ.filter (fun p : τ × n => p ∈ J ∧ w p.1 p.2 ≠ 0)
-    obtain ⟨p, hpS, hp4⟩ := S.exists_max_image Prod.fst (by
+    obtain ⟨p, hpS, hPMax⟩ := S.exists_max_image Prod.fst (by
       obtain ⟨p, hp, hpSpec5⟩ := hBadCard
       exact ⟨p, by simp [S, hp, hpSpec5]⟩)
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hpS
-    obtain ⟨hProjAux, hpSpec5⟩ := hpS
-    have hInd2 : ∑ l, σ p.1 l * (pairCoeff p.1 l p.2 * w l p.2) = 0 := by
+    obtain ⟨hPFirst, hpSpec5⟩ := hpS
+    have hSigmaSum : ∑ l, σ p.1 l * (pairCoeff p.1 l p.2 * w l p.2) = 0 := by
       refine Finset.sum_eq_zero fun l _ => ?_
       by_cases hlt : p.1 < l
       · by_cases hl : (l, p.2) ∈ J
         · have hz : w l p.2 = 0 := by
             by_contra hNonzero
-            have := hp4 (l, p.2) (by simp [S, hl, hNonzero])
+            have := hPMax (l, p.2) (by simp [S, hl, hNonzero])
             exact absurd this (not_le.mpr hlt)
           rw [hz, mul_zero, mul_zero]
         · simp [pairCoeff, hl]
       · simp [σ, hlt]
-    have hgp := hgStep p hProjAux
+    have hgp := hGZeroOnJ p hPFirst
     have hg : g p.1 p.2 = pairCoeff p.1 p.1 p.2 * w p.1 p.2 + 2 * ∑ l, σ p.1 l * (pairCoeff p.1 l p.2 * w l p.2) := rfl
-    rw [hg, hInd2, mul_zero, add_zero] at hgp
-    simp only [pairCoeff, Prod.mk.eta, hProjAux, and_self, if_true] at hgp
-    exact hpSpec5 ((mul_eq_zero.mp hgp).resolve_left (inv_ne_zero (hApprox11 p hProjAux)))
-  apply hPairing y₀ hy₀
+    rw [hg, hSigmaSum, mul_zero, add_zero] at hgp
+    simp only [pairCoeff, Prod.mk.eta, hPFirst, and_self, if_true] at hgp
+    exact hpSpec5 ((mul_eq_zero.mp hgp).resolve_left (inv_ne_zero (hANeZero p hPFirst)))
+  apply hUniqueZero y₀ hy₀
   intro p hp
   have hfp : f p ⬝ᵥ y₀ = w p.1 p.2 := by
     rw [← hw]
@@ -203,6 +203,6 @@ theorem exists_nondegenerate_in_commutatorSpan (B : τ → Matrix n n F) (a : n 
     · simp [hi]
     · simp [hi, hy₀ i hi]
   rw [hfp]
-  exact hWeighted p hp
+  exact hWZeroOnJ p hp
 
 end ArithmeticCore.AbelianHeights2.VectorFiltrationSystem.symmetricPencilNondegenerate

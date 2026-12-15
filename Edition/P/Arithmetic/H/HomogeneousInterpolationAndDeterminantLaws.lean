@@ -40,7 +40,7 @@ def UnisolventBasisSelection : Prop :=
   ∀ (K : Type) [Field K] (n N D : ℕ) (τ : Fin D → Fin n → ℤ), IsUnisolvent K τ N →
     ∀ (β : Type) (e : β → MvPolynomial (Fin n) K), (∀ b, (e b).IsHomogeneous N) →
       (∀ q : MvPolynomial (Fin n) K, q.IsHomogeneous N → q ∈ Submodule.span K (Set.range e)) →
-      ∃ selectionMatrix : Fin D → β, (evaluationMatrix2 τ (e ∘ selectionMatrix)).det ≠ 0
+      ∃ indexMap19 : Fin D → β, (evaluationMatrix2 τ (e ∘ indexMap19)).det ≠ 0
 
 def IntegerUnisolventPoints : Prop :=
   ∀ n N : ℕ, ∃ (D : ℕ) (τ : Fin D → Fin n → ℤ), ∀ (K : Type) [Field K] [CharZero K], IsUnisolvent K τ N
@@ -68,7 +68,6 @@ def HomogeneousSubstitutionDetPower : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (n N : ℕ) (G : Matrix (Fin n) (Fin n) K),
     LinearMap.det (homogeneousSubstitution5 G N) ^ n = G.det ^ (N * Module.finrank K (homogeneousSubmodule (Fin n) K N))
 
-def SubstitutionDeterminantReduction : Prop := HomogeneousSubstitutionComposition → DiagonalSubstitutionDeterminant →
-    TransvectionSubstitutionDeterminant → HomogeneousSubstitutionDetPower
+def SubstitutionDeterminantReduction : Prop := HomogeneousSubstitutionComposition → DiagonalSubstitutionDeterminant → TransvectionSubstitutionDeterminant → HomogeneousSubstitutionDetPower
 
 end ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound

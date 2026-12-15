@@ -29,7 +29,7 @@ theorem exists_weighted_witt_perturbation (hfix : ApproxFixedPointExists) (hlift
         ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
           IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f))) := by
-  obtain ⟨fa, fa', fb, hEqOfFEq, hC⟩ := hC
+  obtain ⟨fa, fa', fb, hfbProp, hC⟩ := hC
   intro p _ K _ _ n t c hn hc
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   classical
@@ -51,8 +51,8 @@ theorem exists_weighted_witt_perturbation (hfix : ApproxFixedPointExists) (hlift
     have := (mem_weighted_filtration_iff _ _ _ N).1 hN a
     rwa [zero_mul, add_zero] at this
   obtain ⟨η, hη⟩ := hfix p (JetCoeffIndex K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
-    (fun _ => rootRelationPoly 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ hEqOfFEq)) hFMono
-    (fun _ => hPolyEval _ (model_eval_mem_filtration 𝓜 (shiftedFiltration2 wittVars m) (shifted_filtration_mono hFMono m) hc₀ hT₀ hDiffMem (hv₀ hEqOfFEq)))
+    (fun _ => rootRelationPoly 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ hfbProp)) hFMono
+    (fun _ => hPolyEval _ (model_eval_mem_filtration 𝓜 (shiftedFiltration2 wittVars m) (shifted_filtration_mono hFMono m) hc₀ hT₀ hDiffMem (hv₀ hfbProp)))
     (fun _ a ha => relation_mem_variable_ideal 𝓜 _ _ _ _ a ha)
   obtain ⟨η', hFixSpec⟩ := hfix p (JetCoeffIndex K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
     (fun _ => relationPoly2 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fb)) hFMono
@@ -169,7 +169,7 @@ theorem exists_weighted_witt_perturbation (hfix : ApproxFixedPointExists) (hlift
     have hTraceUnitCoord : ∀ i, tr (WittVector.map E (baseFamily i)) = tr (ε i) := fun i =>
       eval_witt_variable evalHom ε i
     have hTraceDiff : tr (v fa) - tr (v fa') = tr Θ := by rw [← map_sub, hCompat]
-    have hVanish2 : ∀ P ∈ weightAtLeast p (fun _ : Fin s => m + 1) (JetCoeffIndex K (m + 1) Φ) 1 t, E P = 0 := fun P hP => by
+    have hVanish : ∀ P ∈ weightAtLeast p (fun _ : Fin s => m + 1) (JetCoeffIndex K (m + 1) Φ) 1 t, E P = 0 := fun P hP => by
       rw [P.as_sum, map_sum]
       refine Finset.sum_eq_zero fun J hIndexJ => ?_
       have hWeightBound : (t : ℝ) ≤ indexWeight p 1 J := ((mem_restrictSupport_iff _).1 hP) (Finset.mem_coe.2 hIndexJ)
@@ -207,11 +207,11 @@ theorem exists_weighted_witt_perturbation (hfix : ApproxFixedPointExists) (hlift
       fun ζ N h => by
         have h1 : tr (WittVector.map E (ζ () - eval₂ wittMap (Sum.elim ζ baseFamily) N)) = tr 0 :=
           WittAuxiliary.truncate_eq_iff_coeff.2 fun j hj => by
-            rw [WittVector.map_coeff, WittVector.zero_coeff]; exact hVanish2 _ (h j hj)
+            rw [WittVector.map_coeff, WittVector.zero_coeff]; exact hVanish _ (h j hj)
         rw [map_sub, map_sub, map_zero, sub_eq_zero] at h1
         rw [h1, ← comp_eval₂Hom]
         rfl
-    have hTraceEta : tr (WittVector.map E (η ())) = tr (-v hEqOfFEq * (evalCoeffPoly mappedCoeffs (fun i => T i + ε i)
+    have hTraceEta : tr (WittVector.map E (η ())) = tr (-v hfbProp * (evalCoeffPoly mappedCoeffs (fun i => T i + ε i)
         (Θ + WittVector.map E (η ())) 𝓜.W - evalCoeffPoly mappedCoeffs T Θ 𝓜.W -
         evalCoeffPoly mappedCoeffs T Θ (Polynomial.derivative 𝓜.W) * WittVector.map E (η ()))) := by
       rw [hZetaEval η _ fun j hj => (hη () j hj).2.2, eval_relation_poly]
@@ -222,15 +222,15 @@ theorem exists_weighted_witt_perturbation (hfix : ApproxFixedPointExists) (hlift
       rw [hZetaEval η' _ fun j hj => (hFixSpec () j hj).2.2, map_eval_substitution]
       simp only [map_mul, map_neg, map_sub, map_add, map_evalParamsVars, Function.comp_def, RingHom.comp_apply,
         Sum.elim_inl, Sum.elim_inr, s1, s2, hTraceV, hTraceUnitCoord, hInvAux]
-    have hLiftMap2 : ∀ f, tr (WittVector.map E (ρ f)) = tr (rho2 𝓜 mappedCoeffs T Θ (v fb) v ε (WittVector.map E (η ()))
+    have hTrace2 : ∀ f, tr (WittVector.map E (ρ f)) = tr (rho2 𝓜 mappedCoeffs T Θ (v fb) v ε (WittVector.map E (η ()))
         (WittVector.map E (η' ())) f) := fun f => by
       simp only [hRhoDef2, map_relation_eval, Function.comp_def, s1, s2, hTraceV, hTraceUnitCoord, hInvAux, map_sub, hTraceDiff]
-    obtain ⟨thetaBase2, v', hP', hLift⟩ := perturbed_point_lift 𝓜 hlift m fb hEqOfFEq hP hinv hb he
+    obtain ⟨thetaBase2, v', hP', hLift⟩ := perturbed_point_lift 𝓜 hlift m fb hfbProp hP hinv hb he
       (fun i => hCoeffNilpotent ⟨(i, 0), Nat.succ_pos m⟩) hEtaNilpotent hTraceEta hTraceEtaFix
     refine ⟨thetaBase2, v', hP', fun f => ?_⟩
     have h := hLift f
     rw [truncEq_iff] at h ⊢
-    rw [h, map_mul, map_mul, map_add, map_add, map_one, hLiftMap2]
+    rw [h, map_mul, map_mul, map_add, map_add, map_one, hTrace2]
 
 theorem lifted_degree_le_of_support_bounds {σ : Type} {g : ℕ} (a : Polynomial (MvPolynomial σ ℤ))
     (h : ∀ k ∈ a.support, (a.coeff k).totalDegree ≤ g ∧ k ≤ g) : liftedTotalDegree a ≤ g + g :=
@@ -255,9 +255,9 @@ theorem derivative_lifted_degree_le {σ : Type} {g : ℕ} {a : Polynomial (MvPol
 
 theorem model_lift_const_le_six_mul_add_six {γ Φ B : Type} [Fintype γ] [Fintype Φ] [Fintype B] {s g : ℕ} {𝓜 : ImportedModel γ s Φ B}
     (hB : ImportedModelSize g 𝓜) : elementWeightBound 𝓜 ≤ 6 * g + 6 := by
-  obtain ⟨-, hdl, hW, heAux, -⟩ := hB
+  obtain ⟨-, hdl, hW, hBProp, -⟩ := hB
   have h1 : (Finset.univ.sup fun f => liftedTotalDegree (𝓜.el f)) ≤ g + g :=
-    Finset.sup_le fun f _ => combined_degree_le_add_self (heAux f)
+    Finset.sup_le fun f _ => combined_degree_le_add_self (hBProp f)
   have h2 : relationDegreeBound 𝓜 ≤ 2 * g + 2 := by
     have := combined_degree_le_add_self hW
     have := derivative_lifted_degree_le hW
@@ -268,15 +268,15 @@ theorem model_lift_const_le_six_mul_add_six {γ Φ B : Type} [Fintype γ] [Finty
   omega
 
 theorem six_mul_add_six_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : 6 * g + 6 ≤ G' g := by
-  obtain ⟨⟨hmono, hGood⟩, CanMatch⟩ := hL
-  have hGrowthLe3 : ∀ b, b + 2 ≤ G b := fun b =>
-    (Nat.le_self_pow (by omega) (b + 2)).trans (hGood b)
-  have hx : g + 2 ≤ G g := hGrowthLe3 g
+  obtain ⟨⟨hmono, hPowLeG⟩, hGrowth⟩ := hL
+  have hGeAdd : ∀ b, b + 2 ≤ G b := fun b =>
+    (Nat.le_self_pow (by omega) (b + 2)).trans (hPowLeG b)
+  have hx : g + 2 ≤ G g := hGeAdd g
   have hsq : (G g + 2) ^ 2 ≤ G (G g) :=
-    (Nat.pow_le_pow_right (by omega) (by omega : 2 ≤ G g + 2)).trans (hGood (G g))
+    (Nat.pow_le_pow_right (by omega) (by omega : 2 ≤ G g + 2)).trans (hPowLeG (G g))
   have htwo : G (G g) ≤ G^[99] g :=
-    (hmono.monotone_iterate_of_le_map ((self_le_add_right g 2).trans (hGrowthLe3 g))) (by norm_num : 2 ≤ 99)
-  have := CanMatch g
+    (hmono.monotone_iterate_of_le_map ((self_le_add_right g 2).trans (hGeAdd g))) (by norm_num : 2 ≤ 99)
+  have := hGrowth g
   have : 6 * g + 6 ≤ (G g + 2) ^ 2 := by nlinarith
   omega
 

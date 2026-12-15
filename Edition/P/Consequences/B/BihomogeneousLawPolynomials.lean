@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.AdditionLawIdentities
 open MvPolynomial NumberField Module
 
-section PolynomialDecomposition
+section FieldLemmas3
 variable {k : Type} [Field k] {r : ℕ}
 
 def diagonal2 (p : MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k) : MvPolynomial (Fin (r + 1)) k :=
@@ -95,7 +95,7 @@ theorem IsBihomogeneous.diagonal_isHomogeneous {k : Type} [Field k] {r : ℕ}
   rw [this]
   exact hp.isHomogeneous2.rename_isHomogeneous
 
-end PolynomialDecomposition
+end FieldLemmas3
 
 def IsSizeBounded {F τ : Type} [Field F] [NumberField F] (C : ℕ) (s : ℝ) (p : MvPolynomial τ F) : Prop :=
   p.totalDegree ≤ C ∧ p.support.card ≤ C ∧ coeffHeight2 p ≤ C * s

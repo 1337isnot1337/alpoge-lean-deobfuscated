@@ -11,8 +11,7 @@ public import P.Consequences.L.LocalBoundsPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 section InverseEvaluationSpecialization
 variable {F L : Type} [Field F] [Field L]
@@ -31,36 +30,36 @@ private lemma val_dotProduct (z : RationalPoint2 L F) {ι : Type} [Fintype ι] (
 
 private lemma inv_entry_mem_and_val (z : RationalPoint2 L F) (hinv : ∀ a ∈ z.A, z.val a ≠ 0 → a⁻¹ ∈ z.A)
     {ι : Type} [Fintype ι] [DecidableEq ι] (V : Matrix ι ι L) (hV : ∀ a b, V a b ∈ z.A)
-    (hDetAux4 : (V.map z.val).det ≠ 0) (a b : ι) :
+    (hDetNe60 : (V.map z.val).det ≠ 0) (a b : ι) :
     V⁻¹ a b ∈ z.A ∧ z.val (V⁻¹ a b) = (V.map z.val)⁻¹ a b := by
-  let combinedValue : Matrix ι ι z.A := Matrix.of fun a b => ⟨V a b, hV a b⟩
-  have hVs : V = combinedValue.map (fun a : z.A => (a : L)) := by ext; rfl
-  have hW : V.map z.val = combinedValue.map z.φ := by
+  let matrixA : Matrix ι ι z.A := Matrix.of fun a b => ⟨V a b, hV a b⟩
+  have hVs : V = matrixA.map (fun a : z.A => (a : L)) := by ext; rfl
+  have hW : V.map z.val = matrixA.map z.φ := by
     ext c e
     exact val_coe z ⟨V c e, hV c e⟩
-  have hDetSpec : (combinedValue.map z.φ).det = z.φ combinedValue.det := (RingHom.map_det z.φ combinedValue).symm
-  have hMapAdjugate2 : (combinedValue.map z.φ).adjugate = combinedValue.adjugate.map z.φ :=
-    (RingHom.map_adjugate z.φ combinedValue).symm
-  have hDet12 : V.det = (combinedValue.det : L) := by
+  have hMapDet : (matrixA.map z.φ).det = z.φ matrixA.det := (RingHom.map_det z.φ matrixA).symm
+  have hMapAdjugate2 : (matrixA.map z.φ).adjugate = matrixA.adjugate.map z.φ :=
+    (RingHom.map_adjugate z.φ matrixA).symm
+  have hVDet : V.det = (matrixA.det : L) := by
     rw [hVs]
-    exact (RingHom.map_det z.A.subtype combinedValue).symm
-  have hVAdjugate : V.adjugate = combinedValue.adjugate.map (fun a : z.A => (a : L)) := by
+    exact (RingHom.map_det z.A.subtype matrixA).symm
+  have hVAdjugate : V.adjugate = matrixA.adjugate.map (fun a : z.A => (a : L)) := by
     rw [hVs]
-    exact (RingHom.map_adjugate z.A.subtype combinedValue).symm
-  have hd : z.φ combinedValue.det ≠ 0 := by rwa [hW, hDetSpec] at hDetAux4
-  have hdNonneg : (combinedValue.det : L) ≠ 0 := fun h =>
-    hd (by rw [show combinedValue.det = 0 from Subtype.ext h, map_zero])
-  have hmem : (combinedValue.det : L)⁻¹ ∈ z.A := hinv _ combinedValue.det.2 (by rwa [val_coe])
-  let e : z.A := ⟨(combinedValue.det : L)⁻¹, hmem⟩
-  have he : z.φ e = (z.φ combinedValue.det)⁻¹ := by
-    have h1 : e * combinedValue.det = 1 := Subtype.ext (by simp [e, hdNonneg])
+    exact (RingHom.map_adjugate z.A.subtype matrixA).symm
+  have hd : z.φ matrixA.det ≠ 0 := by rwa [hW, hMapDet] at hDetNe60
+  have hDetNe : (matrixA.det : L) ≠ 0 := fun h =>
+    hd (by rw [show matrixA.det = 0 from Subtype.ext h, map_zero])
+  have hmem : (matrixA.det : L)⁻¹ ∈ z.A := hinv _ matrixA.det.2 (by rwa [val_coe])
+  let e : z.A := ⟨(matrixA.det : L)⁻¹, hmem⟩
+  have he : z.φ e = (z.φ matrixA.det)⁻¹ := by
+    have h1 : e * matrixA.det = 1 := Subtype.ext (by simp [e, hDetNe])
     exact eq_inv_of_mul_eq_one_left (by rw [← map_mul, h1, map_one])
-  have hentry : V⁻¹ a b = ((e * combinedValue.adjugate a b : z.A) : L) := by
-    rw [Matrix.inv_def, Matrix.smul_apply, hDet12, hVAdjugate, Matrix.map_apply, smul_eq_mul,
+  have hentry : V⁻¹ a b = ((e * matrixA.adjugate a b : z.A) : L) := by
+    rw [Matrix.inv_def, Matrix.smul_apply, hVDet, hVAdjugate, Matrix.map_apply, smul_eq_mul,
       Ring.inverse_eq_inv']
     rfl
   refine ⟨hentry ▸ SetLike.coe_mem _, ?_⟩
-  rw [hentry, val_coe, map_mul, he, hW, Matrix.inv_def, hDetSpec, hMapAdjugate2, Matrix.smul_apply,
+  rw [hentry, val_coe, map_mul, he, hW, Matrix.inv_def, hMapDet, hMapAdjugate2, Matrix.smul_apply,
     Matrix.map_apply, smul_eq_mul, Ring.inverse_eq_inv']
 
 private def basisOfMatrix {ι : Type} [Fintype ι] [DecidableEq ι] (W : Matrix ι ι F)
@@ -88,23 +87,22 @@ private lemma basisOfMatrix_repr {ι : Type} [Fintype ι] [DecidableEq ι] (W : 
 end InverseEvaluationSpecialization
 
 theorem normalized_eval_value_formula : InverseEvaluationSpecialization := by
-  intro _ F K _ _ _ _ 𝓑 y H q M _ _ P j x z hx hz hDetAux4
+  intro _ F K _ _ _ _ 𝓑 y H q M _ _ P j x z hx hz hDetNe60
   classical
   set W : Matrix 𝓑.Index2 𝓑.Index2 F := Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)
   let V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b
   have hs : ∀ i b, 𝓑.s b ∈ (x i).1 := fun i b =>
     mul_mem (pow_mem ((hx i).2.2 _ (Or.inl rfl)).1 _)
       ((hx i).2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
-  have thetaLevel : ∀ i b,
-      mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) =
-          residueValue (x i) (𝓑.s b) :=
+  have hEntryMem : ∀ i b,
+      mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) = residueValue (x i) (𝓑.s b) :=
     fun i b => hz.mem (.inr i) (𝓑.s b) (hs i b)
   have hVW : V.map z.val = W := by
     ext b c
-    exact (thetaLevel _ _).2
-  have hinv := inv_entry_mem_and_val z hz.inv V (fun b c => (thetaLevel _ _).1) (by rwa [hVW])
+    exact (hEntryMem _ _).2
+  have hinv := inv_entry_mem_and_val z hz.inv V (fun b c => (hEntryMem _ _).1) (by rwa [hVW])
   rw [hVW] at hinv
-  refine ⟨basisOfMatrix W hDetAux4, fun b => basisOfMatrix_apply W hDetAux4 b, fun a b => ?_,
+  refine ⟨basisOfMatrix W hDetNe60, fun b => basisOfMatrix_apply W hDetNe60 b, fun a b => ?_,
     fun a i => ?_⟩
   · refine ⟨(hinv a b).1, ?_⟩
     rw [basisOfMatrix_repr]
@@ -112,9 +110,9 @@ theorem normalized_eval_value_formula : InverseEvaluationSpecialization := by
       Finset.mem_univ, ite_true]
     exact (hinv a b).2
   · have h := val_dotProduct z (fun b => inverseEvaluationEntry P j a b) (fun b => mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)
-      (fun b => (hinv a b).1) (fun b => (thetaLevel i b).1)
+      (fun b => (hinv a b).1) (fun b => (hEntryMem i b).1)
     refine ⟨h.1, ?_⟩
     rw [normalizedEvaluation, h.2, basisOfMatrix_repr]
-    exact Finset.sum_congr rfl fun b _ => congrArg₂ (· * ·) (hinv a b).2 (thetaLevel i b).2
+    exact Finset.sum_congr rfl fun b _ => congrArg₂ (· * ·) (hinv a b).2 (hEntryMem i b).2
 
 end ArithmeticResults.Curves2

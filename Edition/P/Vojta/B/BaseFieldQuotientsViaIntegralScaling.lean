@@ -132,48 +132,48 @@ private theorem exists_poly_of_integral_scaled_element {σ K : Type} [Field K] [
   rw [← hφ, RingHom.comp_apply, hq, map_mul, ← RingHom.comp_apply φ]
 
 theorem base_quotient_bound_of_root_bound : ParameterQuotientOfMonicRootBound := by
-  rintro G G' ⟨⟨hmono, hLinearGrowth⟩, hG'⟩ hRoot5 E g x hcard hx ⟨H, hHNonneg, hEvalBound7, hHx⟩
+  rintro G G' ⟨⟨hmono, hLinearGrowth⟩, hG'⟩ hRoot E g x hcard hx ⟨H, hHNe, hEvalBound, hHx⟩
   set f : MvPolynomial E.τ ℤ →+* E.K := (aeval E.y : MvPolynomial E.τ ℤ →ₐ[ℤ] E.K).toRingHom
   have hf : Function.Injective f := algebraicIndependent_iff_injective_aeval.mp
     (E.indep.restrictScalars (R := ℤ) (K := ℚ) (algebraMap ℤ ℚ).injective_int)
   set W := optionEquivLeft ℤ E.τ H
-  have hWNeZero : W ≠ 0 := (optionEquivLeft ℤ E.τ).injective.ne hHNonneg |>.trans_eq (map_zero _)
+  have hWNe : W ≠ 0 := (optionEquivLeft ℤ E.τ).injective.ne hHNe |>.trans_eq (map_zero _)
   have hWx : W.eval₂ f x = 0 := (eval2_option_equiv_left_eq_aeval2 E.y x H).trans hHx
-  have third_joint_of_generation_and_bounds : W.natDegree ≤ g :=
-    (natDegree_optionEquivLeft ℤ H).trans_le ((degreeOf_le_totalDegree H none).trans hEvalBound7.1)
+  have hWDegLe : W.natDegree ≤ g :=
+    (natDegree_optionEquivLeft ℤ H).trans_le ((degreeOf_le_totalDegree H none).trans hEvalBound.1)
   have hd : 1 ≤ W.natDegree := by
     by_contra! h
     have h0 := Polynomial.eq_C_of_natDegree_eq_zero (Nat.lt_one_iff.mp h)
     rw [h0, Polynomial.eval₂_C] at hWx
-    exact hWNeZero (h0.trans (by rw [hf (hWx.trans f.map_zero.symm), map_zero]))
+    exact hWNe (h0.trans (by rw [hf (hWx.trans f.map_zero.symm), map_zero]))
   set c := W.leadingCoeff
-  have hc : c ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hWNeZero
+  have hc : c ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hWNe
   have hIntegralEval : W.integralNormalization.eval₂ f (f c * x) = 0 := by
     rw [Polynomial.integralNormalization_eval₂_leadingCoeff_mul hd, hWx, mul_zero]
   obtain ⟨q, hfq⟩ :=
-    exists_poly_of_integral_scaled_element hf hx c (Polynomial.monic_integralNormalization hWNeZero) hIntegralEval
-  have hqPos2 : W.integralNormalization.eval q = 0 :=
+    exists_poly_of_integral_scaled_element hf hx c (Polynomial.monic_integralNormalization hWNe) hIntegralEval
+  have hEvalZero : W.integralNormalization.eval q = 0 :=
     hf (by rw [← Polynomial.eval₂_hom, hfq, hIntegralEval, map_zero])
-  have hcg : Bounded2 g c := bounded_coeff_option_equiv_left4 hEvalBound7 _
-  have hBounded3 : UnivariateCoefficientBound (g * g + g) W.integralNormalization := by
-    refine ⟨Polynomial.natDegree_integralNormalization.trans_le (third_joint_of_generation_and_bounds.trans (Nat.le_add_left _ _)),
+  have hcg : Bounded2 g c := bounded_coeff_option_equiv_left4 hEvalBound _
+  have hSizeData : UnivariateCoefficientBound (g * g + g) W.integralNormalization := by
+    refine ⟨Polynomial.natDegree_integralNormalization.trans_le (hWDegLe.trans (Nat.le_add_left _ _)),
       fun i => ?_⟩
     rw [Polynomial.integralNormalization_coeff]
     split_ifs
     · exact bounded_one _
-    · exact bounded_mul_pow_of_le (bounded_coeff_option_equiv_left4 hEvalBound7 i) hcg
-        ((Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans third_joint_of_generation_and_bounds))
-  have hqb := hRoot5 (g * g + g) E.τ W.integralNormalization q (hcard.trans (Nat.le_add_left _ _))
-    (Polynomial.monic_integralNormalization hWNeZero) hBounded3 hqPos2
-  have hgLe : g * g + g ≤ G g :=
+    · exact bounded_mul_pow_of_le (bounded_coeff_option_equiv_left4 hEvalBound i) hcg
+        ((Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans hWDegLe))
+  have hqb := hRoot (g * g + g) E.τ W.integralNormalization q (hcard.trans (Nat.le_add_left _ _))
+    (Polynomial.monic_integralNormalization hWNe) hSizeData hEvalZero
+  have hSqLeG : g * g + g ≤ G g :=
     calc g * g + g ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       _ ≤ G g := hLinearGrowth g
-  have hIterate := hmono.monotone_iterate_of_le_map ((Nat.le_add_left g (g * g)).trans hgLe)
+  have hIterMono := hmono.monotone_iterate_of_le_map ((Nat.le_add_left g (g * g)).trans hSqLeG)
   refine ⟨q, c, bounded_mono78 ?_ hqb, bounded_mono78 ?_ hcg, fun h => hc (hf ?_), ?_⟩
-  · exact (hmono hgLe).trans ((hIterate (show 2 ≤ 99 by norm_num)).trans (hG' g))
+  · exact (hmono hSqLeG).trans ((hIterMono (show 2 ≤ 99 by norm_num)).trans (hG' g))
   · exact (Nat.le_add_left g (g * g)).trans
-      (hgLe.trans ((hIterate (show 1 ≤ 99 by norm_num)).trans (hG' g)))
+      (hSqLeG.trans ((hIterMono (show 1 ≤ 99 by norm_num)).trans (hG' g)))
   · exact h.trans f.map_zero.symm
   · exact hfq.symm
 

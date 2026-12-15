@@ -32,36 +32,36 @@ theorem component_inter_dense_nonempty
   classical
   have hfin : (irreducibleComponents X).Finite :=
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
-  have hFinite : (irreducibleComponents X \ {C}).Finite := hfin.subset (fun _ h => h.1)
+  have hOthersFinite : (irreducibleComponents X \ {C}).Finite := hfin.subset (fun _ h => h.1)
   have hCIrreducible : IsIrreducible C := hC.1
   have hOtherComponentsClosed2 : IsClosed (⋃₀ (irreducibleComponents X \ {C})) := by
     rw [Set.sUnion_eq_biUnion]
-    exact hFinite.isClosed_biUnion fun C' hC' => isClosed_of_mem_irreducibleComponents _ hC'.1
+    exact hOthersFinite.isClosed_biUnion fun C' hC' => isClosed_of_mem_irreducibleComponents _ hC'.1
   have hNotSubsetOthers : ¬ C ⊆ ⋃₀ (irreducibleComponents X \ {C}) := by
     intro hsub
-    have hSubset4 : C ⊆ ⋃₀ (↑hFinite.toFinset : Set (Set X)) := by
+    have hCSubUnion : C ⊆ ⋃₀ (↑hOthersFinite.toFinset : Set (Set X)) := by
       rwa [Set.Finite.coe_toFinset]
-    obtain ⟨z, hz, hzAux4⟩ := isIrreducible_iff_sUnion_isClosed.mp hCIrreducible hFinite.toFinset
-      (fun z hz => isClosed_of_mem_irreducibleComponents _ (hFinite.mem_toFinset.mp hz).1) hSubset4
-    have hz' : z ∈ irreducibleComponents X \ {C} := hFinite.mem_toFinset.mp hz
+    obtain ⟨z, hz, hzAux4⟩ := isIrreducible_iff_sUnion_isClosed.mp hCIrreducible hOthersFinite.toFinset
+      (fun z hz => isClosed_of_mem_irreducibleComponents _ (hOthersFinite.mem_toFinset.mp hz).1) hCSubUnion
+    have hz' : z ∈ irreducibleComponents X \ {C} := hOthersFinite.mem_toFinset.mp hz
     have hzIrreducible : IsIrreducible z := hz'.1.1
     have hzC : z ⊆ C := hC.2 hzIrreducible hzAux4
     exact hz'.2 (Set.mem_singleton_iff.mpr (Set.Subset.antisymm hzC hzAux4))
   obtain ⟨x, hxC, hxF⟩ := Set.not_subset.mp hNotSubsetOthers
-  have hUSub : (⋃₀ (irreducibleComponents X \ {C}))ᶜ ⊆ C := by
+  have hComplSubC : (⋃₀ (irreducibleComponents X \ {C}))ᶜ ⊆ C := by
     intro y hy
     by_contra hyNotMem2
-    have hNonzero : irreducibleComponent y ≠ C := by
+    have hCompNeC : irreducibleComponent y ≠ C := by
       intro h
       apply hyNotMem2
       rw [← h]
       exact mem_irreducibleComponent
     have hmem : irreducibleComponent y ∈ irreducibleComponents X \ {C} :=
       ⟨irreducibleComponent_mem_irreducibleComponents y,
-        fun hmm => hNonzero (Set.mem_singleton_iff.mp hmm)⟩
+        fun hmm => hCompNeC (Set.mem_singleton_iff.mp hmm)⟩
     exact hy (Set.mem_sUnion.mpr ⟨irreducibleComponent y, hmem, mem_irreducibleComponent⟩)
   obtain ⟨y, hyU, hyV⟩ := mem_closure_iff.mp (hV x) _ hOtherComponentsClosed2.isOpen_compl hxF
-  exact ⟨y, hUSub hyU, hyV⟩
+  exact ⟨y, hComplSubC hyU, hyV⟩
 
 namespace EmbeddedSequenceData
 
@@ -80,7 +80,7 @@ theorem strict_inclusion_closed_embedding (i : ℕ) :
   exact (S.strictIdeal i).support.2
 
 theorem strict_subscheme_noetherian_space
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i ≤ S.residueCount) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i ≤ S.length3) :
     TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) := by
   have := hN i hi
   exact S.noetherianSpace_strictSubscheme i inferInstance
@@ -90,24 +90,24 @@ theorem generic_point_avoids_center (i : ℕ) (C : Set ↥(S.strictSubscheme i))
     (η : ↥(S.strictSubscheme i)) (hη : IsGenericPoint η C) :
     (S.strictInclusion i).base η ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
   intro hmem
-  have hEtaClosure : closure ({η} : Set ↥(S.strictSubscheme i)) = C := hη
+  have hGeneric : closure ({η} : Set ↥(S.strictSubscheme i)) = C := hη
   have hclosed : IsClosed
       (⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))) :=
     IsClosed.preimage (S.strictInclusion i).base.hom.continuous ((S.centerAt2 i).support).2
-  have hMem7 : η ∈ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
+  have hEtaMemPreimage : η ∈ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) :=
     hmem
   have hsub : C ⊆ ⇑(S.strictInclusion i).base ⁻¹' ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
-    rw [← hEtaClosure]
-    exact hclosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hMem7)
+    rw [← hGeneric]
+    exact hclosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hEtaMemPreimage)
   exact hfr ((S.mem_componentsInCenter i C).mpr ⟨hC, Set.image_subset_iff.mpr hsub⟩)
 
 theorem strict_range_eq_closure_preimage [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.residueCount) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3) :
     Set.range ⇑(S.strictInclusion (i + 1)).base =
       closure (⇑(S.stepMap3 i).base ⁻¹'
         (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
           ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))) := by
-  have hRewrite12 : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (i + 1)) := hN (i + 1) hi
+  have hNoetherianSucc : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (i + 1)) := hN (i + 1) hi
   have hns : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (i + 1)) := inferInstance
   have hqc := S.quasiCompact_strictTransform_aux i hns
   have h1 : Set.range ⇑(S.strictInclusion (i + 1)).base
@@ -121,7 +121,7 @@ abbrev centerComplement (i : ℕ) : (S.importedProjectiveLevelBound i).Opens := 
 @[simp] theorem mem_center_complement_iff (i : ℕ) (x : ↥(S.importedProjectiveLevelBound i)) :
     x ∈ S.centerComplement i ↔ x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
 
-theorem is_iso_step_on_center_complement (i : ℕ) (hi : i < S.residueCount) :
+theorem is_iso_step_on_center_complement (i : ℕ) (hi : i < S.length3) :
     CategoryTheory.IsIso (S.stepMap3 i ∣_ S.centerComplement i) := by
   have h : isBlowup (S.stepMap3 i) (S.centerAt2 i) :=
     S.blowupSequence.step_center_spec i hi
@@ -137,7 +137,7 @@ def strictCenterComplement (i : ℕ) : (S.strictSubscheme i).Opens :=
       (S.strictInclusion i).base x ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
 
 theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.residueCount)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3)
     (x : ↥(S.strictSubscheme (i + 1)))
     (hx : (S.strictInclusion i).base ((S.strictStep i).base x) ∉
       ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))
@@ -252,11 +252,11 @@ theorem lift_generalization_off_center [AlgebraicGeometry.IsReduced Y]
       ((specializes_iff_mem_closure.mpr hMemInvClosure).map hPreimageInclusionContinuous)
     rw [hw₁, hw₂] at hMemInclusionClosure
     exact hMemInclusionClosure
-  have hxClosure : (S.strictStep i).base x ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) :=
+  have hMemClosure : (S.strictStep i).base x ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) :=
     specializes_iff_mem_closure.mp hξ
   have h1 : (S.strictInclusion i).base ((S.strictStep i).base x)
       ∈ closure ({(S.strictInclusion i).base ξ} : Set ↥(S.importedProjectiveLevelBound i)) :=
-    specializes_iff_mem_closure.mp ((specializes_iff_mem_closure.mpr hxClosure).map hContinuous6)
+    specializes_iff_mem_closure.mp ((specializes_iff_mem_closure.mpr hMemClosure).map hContinuous6)
   have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
     obtain ⟨t, htc, hMemSingleton2⟩ := (mem_closure_iff.mp h1)
       (((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))ᶜ)
@@ -300,13 +300,13 @@ theorem mem_strict_step_complement_preimage (i : ℕ) (x : ↥(S.strictSubscheme
         ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := Iff.rfl
 
 theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.residueCount)
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (i : ℕ) (hi : i < S.length3)
     (C : Set ↥(S.strictSubscheme (i + 1))) (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme (i + 1)))
     (η : ↥(S.strictSubscheme (i + 1))) (hη : IsGenericPoint η C) :
     ∃ C' : Set ↥(S.strictSubscheme i), C' ∈ irreducibleComponents ↥(S.strictSubscheme i) ∧
       IsGenericPoint ((S.strictStep i).base η) C' ∧ C' ∉ S.componentsInCenter i := by
   classical
-  have hNextNoetherian : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (i + 1)) :=
+  have hStrictSuccNoeth : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (i + 1)) :=
     S.strict_subscheme_noetherian_space hN (i + 1) hi
   have hRestrictIso : CategoryTheory.IsIso (S.stepMap3 i ∣_ S.centerComplement i) :=
     S.is_iso_step_on_center_complement i hi
@@ -417,7 +417,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
       ((specializes_iff_mem_closure.mpr hMemInvClosure).map hPreimageInclusionContinuous)
     rw [hx, hw] at hMemInclusionClosure
     exact hMemInclusionClosure
-  have hWRange : (⇑(S.stepMap3 i).base ⁻¹'
+  have hPreimageDiff : (⇑(S.stepMap3 i).base ⁻¹'
         (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
           ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))))
       ⊆ ⇑(S.strictInclusion (i + 1)).base ''
@@ -433,13 +433,13 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     exact hw.2
   have hOpenDense : Dense (↑(S.strictStepComplementPreimage i) : Set ↥(S.strictSubscheme (i + 1))) := by
     intro x
-    have h2 := closure_mono hWRange
+    have h2 := closure_mono hPreimageDiff
     rw [← hRangeEqPre] at h2
     have h3 := h2 (Set.mem_range_self x)
     rw [hNextClosedEmbedding.closure_image_eq] at h3
     obtain ⟨y, hy, hyx⟩ := h3
     rwa [hNextClosedEmbedding.injective hyx] at hy
-  have hMemZSupport : (S.strictInclusion i).base ((S.strictStep i).base η)
+  have hNotMemSupport : (S.strictInclusion i).base ((S.strictStep i).base η)
       ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
     obtain ⟨y, hyNotMem2, hyV⟩ :=
       component_inter_dense_nonempty hOpenDense hC
@@ -452,7 +452,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     rw [Set.mem_singleton_iff] at hzMem4
     rw [hzMem4] at hzV
     exact (S.mem_strict_step_complement_preimage i η).mp hzV
-  have hPartition3 : ∀ ξ : ↥(S.strictSubscheme i),
+  have hGenericMin : ∀ ξ : ↥(S.strictSubscheme i),
       (S.strictStep i).base η ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) →
       ∃ z : ↥(S.strictSubscheme (i + 1)), (S.strictStep i).base z = ξ ∧
         η ∈ closure ({z} : Set ↥(S.strictSubscheme (i + 1))) := by
@@ -463,7 +463,7 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
     have hNotMemSupport4 : (S.strictInclusion i).base ξ ∉ ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
       obtain ⟨t, htc, hMemSingleton2⟩ := (mem_closure_iff.mp h1)
         (((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i))ᶜ)
-        ((S.centerAt2 i).support.2).isOpen_compl hMemZSupport
+        ((S.centerAt2 i).support.2).isOpen_compl hNotMemSupport
       rw [Set.mem_singleton_iff] at hMemSingleton2
       rwa [hMemSingleton2] at htc
     obtain ⟨c', hc'⟩ := hK1 ((S.strictInclusion i).base ξ) hNotMemSupport4
@@ -490,42 +490,42 @@ theorem strict_step_generic_point_image [AlgebraicGeometry.IsReduced Y]
       rw [hc', ← hcomm η]
       exact h1
     have hImageNotMem2 := hK2 c' ((S.strictInclusion (i + 1)).base η) (by rw [hc']; exact hNotMemSupport4)
-      (by rw [← hcomm η]; exact hMemZSupport) hspec
+      (by rw [← hcomm η]; exact hNotMemSupport) hspec
     rw [← hz] at hImageNotMem2
     exact specializes_iff_mem_closure.mp
       (hNextClosedEmbedding.isInducing.specializes_iff.mp (specializes_iff_mem_closure.mpr hImageNotMem2))
-  have hImageClosure : closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i))
+  have hClosureEq2 : closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i))
       ∈ irreducibleComponents ↥(S.strictSubscheme i) := by
     refine ⟨isIrreducible_singleton.closure, ?_⟩
     intro D hD hsub
     obtain ⟨ξ, hξ⟩ := QuasiSober.sober hD.closure isClosed_closure
-    have hXiNeZero : (S.strictStep i).base η ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) := by
+    have hEtaSpec : (S.strictStep i).base η ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) := by
       rw [hξ]
       exact subset_closure (hsub (subset_closure rfl))
-    obtain ⟨z, hfz, hEta10⟩ := hPartition3 ξ hXiNeZero
+    obtain ⟨z, hfz, hzClosure⟩ := hGenericMin ξ hEtaSpec
     have hzAux4 : C ⊆ closure ({z} : Set ↥(S.strictSubscheme (i + 1))) := by
       rw [← hη]
-      exact closure_minimal (Set.singleton_subset_iff.mpr hEta10) isClosed_closure
+      exact closure_minimal (Set.singleton_subset_iff.mpr hzClosure) isClosed_closure
     have hzC : closure ({z} : Set ↥(S.strictSubscheme (i + 1))) ⊆ C :=
       hC.2 isIrreducible_singleton.closure hzAux4
     have hzMem4 : z ∈ closure ({η} : Set ↥(S.strictSubscheme (i + 1))) := by
       rw [hη]
       exact hzC (subset_closure rfl)
-    have hXiMem6 : ξ ∈ closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i)) := by
-      have hMapEq12 := specializes_iff_mem_closure.mp
+    have hXiMem : ξ ∈ closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i)) := by
+      have hSpecMap := specializes_iff_mem_closure.mp
         ((specializes_iff_mem_closure.mpr hzMem4).map hTransitionContinuous)
-      rwa [hfz] at hMapEq12
+      rwa [hfz] at hSpecMap
     intro d hd
     have hd' : d ∈ closure ({ξ} : Set ↥(S.strictSubscheme i)) := by
       rw [hξ]
       exact subset_closure hd
-    exact closure_minimal (Set.singleton_subset_iff.mpr hXiMem6) isClosed_closure hd'
-  have hImageClosureAux : closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i))
+    exact closure_minimal (Set.singleton_subset_iff.mpr hXiMem) isClosed_closure hd'
+  have hClosureEq : closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i))
       ∉ S.componentsInCenter i := by
     intro hfr
     have h2 := ((S.mem_componentsInCenter i _).mp hfr).2
-    exact hMemZSupport (h2 ⟨(S.strictStep i).base η, subset_closure rfl, rfl⟩)
-  exact ⟨closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i)), hImageClosure, rfl, hImageClosureAux⟩
+    exact hNotMemSupport (h2 ⟨(S.strictStep i).base η, subset_closure rfl, rfl⟩)
+  exact ⟨closure ({(S.strictStep i).base η} : Set ↥(S.strictSubscheme i)), hClosureEq2, rfl, hClosureEq⟩
 
 def ambientStepComposite (j : ℕ) : (n : ℕ) → (S.importedProjectiveLevelBound (j + n) ⟶ S.importedProjectiveLevelBound j)
   | 0 => 𝟙 _
@@ -562,7 +562,7 @@ private theorem surviving_generics_avoid_of_all (i j : ℕ)
   exact h C hC η hη
 
 private theorem all_generics_avoid_after_step [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ l ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound l)) (i j : ℕ) (hi : i < S.residueCount)
+    (hN : ∀ l ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound l)) (i j : ℕ) (hi : i < S.length3)
     (f : S.importedProjectiveLevelBound i ⟶ S.importedProjectiveLevelBound j) (hf : SurvivingGenericsAvoidCenter S i j f) :
     AllGenericsAvoidCenter S (i + 1) j (S.stepMap3 i ≫ f) := by
   intro C hC η hη
@@ -578,26 +578,26 @@ private theorem all_generics_avoid_after_step [AlgebraicGeometry.IsReduced Y]
   exact hnot
 
 theorem generic_point_avoids_earlier_center [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (j n : ℕ)
-    (hjn : j + n + 1 ≤ S.residueCount) (C : Set ↥(S.strictSubscheme (j + n + 1)))
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) (j n : ℕ)
+    (hjn : j + n + 1 ≤ S.length3) (C : Set ↥(S.strictSubscheme (j + n + 1)))
     (hC : C ∈ irreducibleComponents ↥(S.strictSubscheme (j + n + 1)))
     (η : ↥(S.strictSubscheme (j + n + 1))) (hη : IsGenericPoint η C) :
     (S.ambientStepComposite j (n + 1)).base ((S.strictInclusion (j + n + 1)).base η) ∉
       ((S.centerAt2 j).support : Set ↥(S.importedProjectiveLevelBound j)) := by
-  have key : ∀ m : ℕ, j + m + 1 ≤ S.residueCount →
+  have key : ∀ m : ℕ, j + m + 1 ≤ S.length3 →
       AllGenericsAvoidCenter S (j + m + 1) j (S.ambientStepComposite j (m + 1)) := by
     intro m
     induction m with
     | zero =>
-      intro hm C₀ hC₀ baseMap hEtaNonneg
+      intro hm C₀ hC₀ hCZeroGen hCZeroFrontier
       obtain ⟨C', hC', hgen, hfr⟩ :=
-        S.strict_step_generic_point_image hN (j + 0) (by omega) C₀ hC₀ baseMap hEtaNonneg
+        S.strict_step_generic_point_image hN (j + 0) (by omega) C₀ hC₀ hCZeroGen hCZeroFrontier
       have hnot := S.generic_point_avoids_center (j + 0) C' hC' hfr
-        ((S.strictStep (j + 0)).base baseMap) hgen
-      have hStepComm2 : (S.strictInclusion (j + 0)).base ((S.strictStep (j + 0)).base baseMap)
-          = (S.stepMap3 (j + 0)).base ((S.strictInclusion (j + 0 + 1)).base baseMap) := by
-        have h2 : (S.strictStep (j + 0) ≫ S.strictInclusion (j + 0)).base baseMap
-            = (S.strictInclusion (j + 0 + 1) ≫ S.stepMap3 (j + 0)).base baseMap := by
+        ((S.strictStep (j + 0)).base hCZeroGen) hgen
+      have hStepComm2 : (S.strictInclusion (j + 0)).base ((S.strictStep (j + 0)).base hCZeroGen)
+          = (S.stepMap3 (j + 0)).base ((S.strictInclusion (j + 0 + 1)).base hCZeroGen) := by
+        have h2 : (S.strictStep (j + 0) ≫ S.strictInclusion (j + 0)).base hCZeroGen
+            = (S.strictInclusion (j + 0 + 1) ≫ S.stepMap3 (j + 0)).base hCZeroGen := by
           rw [S.strictStep_comm (j + 0)]
         exact h2
       rw [S.ambient_step_composite_succ j 0, S.ambient_step_composite_zero, Category.comp_id, ← hStepComm2]

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix
 
-namespace GaloisDescent
+namespace EffectiveBounds5
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -181,9 +181,9 @@ theorem height_le_rationalSubspaceConstant_mul (A : ℕ → ℕ → ℕ → ℕ 
           (1 + hL + baseDiscLog) := le_add_of_nonneg_right (zero_le_one.trans hB1)
     _ = _ := by ring
 
-end GaloisDescent
+end EffectiveBounds5
 
-open GaloisDescent in
+open EffectiveBounds5 in
 theorem rational_subspace_bound_reduction : RationalSubspaceBoundReduction := by
   intro A C hNF hGalois hBase hInputBound hTRpow n R d t hn F _ _ hF σ L f hIndepAux x hx hP _
   obtain ⟨M, _, _, _, ι, τ, hτ, hExtensionSpec, hdisc⟩ := hGalois d F hF σ
@@ -289,8 +289,7 @@ theorem rational_subspace_bound_reduction : RationalSubspaceBoundReduction := by
     unfold subspaceHeightParameter placesNormProduct
     rw [Finset.prod_empty, Real.log_one, add_zero]
   rw [hEmptyPlaceFormula] at hyh
-  exact height_le_rationalSubspaceConstant_mul A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12
-      (hHeightAux M n (R * e) L' ∅).1 hdisc
+  exact height_le_rationalSubspaceConstant_mul A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R * e) L' ∅).1 hdisc
     (hHeightAux F n R L ∅).1
 
 end ArithmeticCore.Roth2.Subspace2

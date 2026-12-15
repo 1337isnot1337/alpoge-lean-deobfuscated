@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace closing_condition_holds
 
@@ -20,9 +19,9 @@ variable {k : Type} [Field k]
 theorem ncard_roots_eq [CharZero k] [IsAlgClosed k] {n : ℕ} (hn : 0 < n) {a : k} (ha : a ≠ 0) :
     {z : k | z ^ n = a}.ncard = n := by
   classical
-  have hLevelSet : {z : k | z ^ n = a} = ↑(Polynomial.nthRoots n a).toFinset := by
+  have hRootsSet : {z : k | z ^ n = a} = ↑(Polynomial.nthRoots n a).toFinset := by
     ext z; simp [Polynomial.mem_nthRoots hn]
-  rw [hLevelSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup]
+  rw [hRootsSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup]
   · rw [Polynomial.nthRoots, IsAlgClosed.card_roots_eq_natDegree, Polynomial.natDegree_X_pow_sub_C]
   · exact Polynomial.nodup_roots (Polynomial.separable_X_pow_sub_C a (by exact_mod_cast hn.ne') ha)
 
@@ -56,20 +55,20 @@ theorem specialFamily_eq_image : octicQuadricCones k =
 
 theorem lineFamilySet_injOn {N : ℕ} (hN : 0 < N) :
     Set.InjOn (lineFamilySet (k := k)) (Set.univ ×ˢ ({z : k | z ^ N = -1} ×ˢ {z : k | z ^ N = -1})) := by
-  rintro ⟨j, ζ, η⟩ ⟨-, hζ, hη⟩ ⟨j', ζ', η'⟩ ⟨-, hζ', hHalf⟩ h
-  simp only [Set.mem_ofPred_eq] at hζ hη hζ' hHalf
-  have hZeta : ζ ≠ 0 := by rintro rfl; simp [zero_pow hN.ne'] at hζ
-  have hMemFamily : (![ζ, 1, 0, 0] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
+  rintro ⟨j, ζ, η⟩ ⟨-, hζ, hη⟩ ⟨j', ζ', η'⟩ ⟨-, hζ', hEtaPrime⟩ h
+  simp only [Set.mem_ofPred_eq] at hζ hη hζ' hEtaPrime
+  have hZetaNe3 : ζ ≠ 0 := by rintro rfl; simp [zero_pow hN.ne'] at hζ
+  have hMemLine : (![ζ, 1, 0, 0] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
     rw [← h]; show HasPairedRatios ζ η ((![ζ, 1, 0, 0] ∘ swapOneSucc j) ∘ swapOneSucc j)
     rw [comp_swap_involutive]; simp [HasPairedRatios]
   have hPhiMem : (![0, 0, η, 1] ∘ swapOneSucc j) ∈ lineFamilySet (j', ζ', η') := by
     rw [← h]; show HasPairedRatios ζ η ((![0, 0, η, 1] ∘ swapOneSucc j) ∘ swapOneSucc j)
     rw [comp_swap_involutive]; simp [HasPairedRatios]
   have hj : j = j' := by
-    have hA := hMemFamily.1
-    fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def] at hA ⊢ <;> exact hZeta hA
+    have hA := hMemLine.1
+    fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def] at hA ⊢ <;> exact hZetaNe3 hA
   subst hj
-  have hA := hMemFamily.1
+  have hA := hMemLine.1
   have hB := hPhiMem.2
   simp only [comp_swap_involutive] at hA hB
   simp at hA hB
@@ -87,93 +86,93 @@ theorem special_eighth_power_relations [CharZero k] {δ β γ : k} (hδ : δ ^ 2
     have := congrArg (· ^ 4) h1; linear_combination this
   have f2 : δ ^ 2 * y 2 ^ 4 = β ^ 4 * y 3 ^ 4 := by
     have := congrArg (· ^ 2) h2; linear_combination this
-  have hCombined3 : δ ^ 4 * y 2 ^ 8 = β ^ 8 * y 3 ^ 8 := by
+  have hDeltaPowEq : δ ^ 4 * y 2 ^ 8 = β ^ 8 * y 3 ^ 8 := by
     have := congrArg (· ^ 4) h2; linear_combination this
   have g1 : 4 * y 1 ^ 8 = 4 * (β ^ 4 * y 2 ^ 4 * y 3 ^ 4) := by
     linear_combination f1 - y 1 ^ 8 * hγ + β ^ 4 * y 2 ^ 4 * y 3 ^ 4 * hDeltaFour
   have g2 : β ^ 4 * y 2 ^ 4 = -2 * y 3 ^ 4 := by
     linear_combination (-1 / 2 : k) * (β ^ 4 * f2 - β ^ 4 * y 2 ^ 4 * hδ + y 3 ^ 4 * hβ)
   constructor
-  · linear_combination (1 / 4 : k) * (hCombined3 - y 2 ^ 8 * hDeltaFour + y 3 ^ 8 * hβ)
+  · linear_combination (1 / 4 : k) * (hDeltaPowEq - y 2 ^ 8 * hDeltaFour + y 3 ^ 8 * hβ)
   · linear_combination (1 / 4 : k) * g1 + y 3 ^ 4 * g2
 
 theorem specialFamilySet_injOn [CharZero k] [IsAlgClosed k] :
     Set.InjOn (specialFamilySet (k := k)) (Set.univ ×ˢ ({z : k | z ^ 2 = -2} ×ˢ ({z : k | z ^ 8 = 4} ×ˢ
       {z : k | z ^ 8 = 4}))) := by
-  rintro ⟨j, δ, β, γ⟩ ⟨-, hδ, hβ, hγ⟩ ⟨j', δ', β', γ'⟩ ⟨-, hDeltaPos, hβ', hγ'⟩ h
-  simp only [Set.mem_ofPred_eq] at hδ hβ hγ hDeltaPos hβ' hγ'
-  have hDeltaNonneg : δ ≠ 0 := by rintro rfl; norm_num at hδ
-  have hBeta : β ≠ 0 := by rintro rfl; norm_num at hβ
-  have hGamma : γ ≠ 0 := by rintro rfl; norm_num at hγ
-  have hDeltaPrime4 : δ' ≠ 0 := by rintro rfl; norm_num at hDeltaPos
+  rintro ⟨j, δ, β, γ⟩ ⟨-, hδ, hβ, hγ⟩ ⟨j', δ', β', γ'⟩ ⟨-, hDeltaPrime, hβ', hγ'⟩ h
+  simp only [Set.mem_ofPred_eq] at hδ hβ hγ hDeltaPrime hβ' hγ'
+  have hDeltaNe26 : δ ≠ 0 := by rintro rfl; norm_num at hδ
+  have hBetaNe : β ≠ 0 := by rintro rfl; norm_num at hβ
+  have hGammaNe17 : γ ≠ 0 := by rintro rfl; norm_num at hγ
+  have hDeltaPrimeNe : δ' ≠ 0 := by rintro rfl; norm_num at hDeltaPrime
   obtain ⟨r, hr⟩ := IsAlgClosed.exists_pow_nat_eq (-β ^ 2 / δ) two_pos
   obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (-(δ * β * r) / γ ^ 2) two_pos
   obtain ⟨t, ht⟩ := IsAlgClosed.exists_pow_nat_eq (γ ^ 2 / δ) two_pos
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (δ * γ * t / β ^ 2) two_pos
   have a2 : δ * r ^ 2 + β ^ 2 = 0 := by rw [hr]; field_simp; ring
   have a1 : -(γ ^ 2 * s ^ 2) = δ * β * r := by rw [hs]; field_simp
-  have b1 : δ * t ^ 2 - γ ^ 2 = 0 := by rw [ht]; field_simp; ring
-  have b2 : β ^ 2 * u ^ 2 = δ * γ * t := by rw [hu]; field_simp
+  have hQuadT : δ * t ^ 2 - γ ^ 2 = 0 := by rw [ht]; field_simp; ring
+  have hQuadU : β ^ 2 * u ^ 2 = δ * γ * t := by rw [hu]; field_simp
   have hFirstQuadrics : SatisfiesOcticQuadrics δ β γ ![0, s, r, 1] := by
     constructor
     · simp; linear_combination a1
     · simp; linear_combination a2
-  have hSecondQuadrics : SatisfiesOcticQuadrics δ β γ ![t, 1, 0, u] := by
+  have hPointOnCurve : SatisfiesOcticQuadrics δ β γ ![t, 1, 0, u] := by
     constructor
-    · simp; linear_combination b1
-    · simp; linear_combination b2
-  have hrPower : r ^ 8 = 1 := by
+    · simp; linear_combination hQuadT
+    · simp; linear_combination hQuadU
+  have hREighth : r ^ 8 = 1 := by
     have := (special_eighth_power_relations hδ hβ hγ hFirstQuadrics rfl).1; simpa using this
-  have hEightLe4 : s ^ 8 = -2 := by
+  have hSEighth : s ^ 8 = -2 := by
     have := (special_eighth_power_relations hδ hβ hγ hFirstQuadrics rfl).2; simpa using this
   have mem : ∀ y : Fin 4 → k, SatisfiesOcticQuadrics δ β γ y → y ∘ swapOneSucc j ∈ specialFamilySet (j', δ', β', γ') := by
     intro y hy
     rw [← h]; show SatisfiesOcticQuadrics δ β γ ((y ∘ swapOneSucc j) ∘ swapOneSucc j)
     rwa [comp_swap_involutive]
   have hj : j = j' := by
-    have hA := special_eighth_power_relations hDeltaPos hβ' hγ' (mem _ hFirstQuadrics) (by fin_cases j <;> rfl)
-    fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def, hrPower, hEightLe4] at hA ⊢ <;>
+    have hA := special_eighth_power_relations hDeltaPrime hβ' hγ' (mem _ hFirstQuadrics) (by fin_cases j <;> rfl)
+    fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def, hREighth, hSEighth] at hA ⊢ <;>
       norm_num at hA
   subst hj
-  have hMemFamily := mem _ hFirstQuadrics
-  have hPhiMem := mem _ hSecondQuadrics
-  simp only [specialFamilySet, Set.mem_ofPred_eq, comp_swap_involutive] at hMemFamily hPhiMem
-  obtain ⟨hMulIterate, a2'⟩ := hMemFamily
-  obtain ⟨hAuxLe3, hRLower4⟩ := hPhiMem
-  simp at hMulIterate a2' hAuxLe3 hRLower4
-  have hr0 : r ≠ 0 := by rintro rfl; apply hBeta; simpa using a2
-  have hPos12 : t ≠ 0 := by rintro rfl; apply hGamma; simpa using b1
-  have scaleK : β ^ 2 * δ' = β' ^ 2 * δ := by linear_combination δ' * a2 - δ * a2'
-  have gg : γ ^ 2 * δ' = γ' ^ 2 * δ := by linear_combination -δ' * b1 + δ * hAuxLe3
-  have hDegreeLe : (δ' - δ) * (δ' + δ) = 0 := by linear_combination hDeltaPos - hδ
-  rcases mul_eq_zero.1 hDegreeLe with hd | hd
+  have hMemLine := mem _ hFirstQuadrics
+  have hPhiMem := mem _ hPointOnCurve
+  simp only [specialFamilySet, Set.mem_ofPred_eq, comp_swap_involutive] at hMemLine hPhiMem
+  obtain ⟨a1Prime, a2'⟩ := hMemLine
+  obtain ⟨hAuxLe, hRLower⟩ := hPhiMem
+  simp at a1Prime a2' hAuxLe hRLower
+  have hr0 : r ≠ 0 := by rintro rfl; apply hBetaNe; simpa using a2
+  have htNe : t ≠ 0 := by rintro rfl; apply hGammaNe17; simpa using hQuadT
+  have hBetaDeltaCross : β ^ 2 * δ' = β' ^ 2 * δ := by linear_combination δ' * a2 - δ * a2'
+  have gg : γ ^ 2 * δ' = γ' ^ 2 * δ := by linear_combination -δ' * hQuadT + δ * hAuxLe
+  have hDeltaSqDiff : (δ' - δ) * (δ' + δ) = 0 := by linear_combination hDeltaPrime - hδ
+  rcases mul_eq_zero.1 hDeltaSqDiff with hd | hd
   · have hd : δ' = δ := by linear_combination hd
     subst hd
-    have betaAux : β' ^ 2 = β ^ 2 := mul_right_cancel₀ hDeltaPrime4 (by linear_combination -scaleK)
-    have hPrimeIdentity : γ' ^ 2 = γ ^ 2 := mul_right_cancel₀ hDeltaPrime4 (by linear_combination -gg)
-    have e1 : δ' * r * (β - β') = 0 := by linear_combination -a1 + hMulIterate + s ^ 2 * hPrimeIdentity
-    have e2 : δ' * t * (γ - γ') = 0 := by linear_combination -b2 + hRLower4 - u ^ 2 * betaAux
-    simp only [mul_eq_zero, hDeltaPrime4, hr0, hPos12, false_or, sub_eq_zero] at e1 e2
+    have hBetaSq4 : β' ^ 2 = β ^ 2 := mul_right_cancel₀ hDeltaPrimeNe (by linear_combination -hBetaDeltaCross)
+    have hGammaSq2 : γ' ^ 2 = γ ^ 2 := mul_right_cancel₀ hDeltaPrimeNe (by linear_combination -gg)
+    have e1 : δ' * r * (β - β') = 0 := by linear_combination -a1 + a1Prime + s ^ 2 * hGammaSq2
+    have e2 : δ' * t * (γ - γ') = 0 := by linear_combination -hQuadU + hRLower - u ^ 2 * hBetaSq4
+    simp only [mul_eq_zero, hDeltaPrimeNe, hr0, htNe, false_or, sub_eq_zero] at e1 e2
     rw [e1, e2]
   · have hd : δ' = -δ := by linear_combination hd
     subst hd
-    have betaAux : β' ^ 2 = -β ^ 2 := mul_right_cancel₀ hDeltaNonneg (by linear_combination -scaleK)
-    have hPrimeIdentity : γ' ^ 2 = -γ ^ 2 := mul_right_cancel₀ hDeltaNonneg (by linear_combination -gg)
-    have e1 : δ * r * (β - β') = 0 := by linear_combination -a1 - hMulIterate - s ^ 2 * hPrimeIdentity
-    simp only [mul_eq_zero, hDeltaNonneg, hr0, false_or, sub_eq_zero] at e1
+    have hBetaSq4 : β' ^ 2 = -β ^ 2 := mul_right_cancel₀ hDeltaNe26 (by linear_combination -hBetaDeltaCross)
+    have hGammaSq2 : γ' ^ 2 = -γ ^ 2 := mul_right_cancel₀ hDeltaNe26 (by linear_combination -gg)
+    have e1 : δ * r * (β - β') = 0 := by linear_combination -a1 - a1Prime - s ^ 2 * hGammaSq2
+    simp only [mul_eq_zero, hDeltaNe26, hr0, false_or, sub_eq_zero] at e1
     subst e1
-    exact absurd (by linear_combination (1 / 2 : k) * betaAux : β ^ 2 = 0) (pow_ne_zero 2 hBeta)
+    exact absurd (by linear_combination (1 / 2 : k) * hBetaSq4 : β ^ 2 = 0) (pow_ne_zero 2 hBetaNe)
 
 theorem lineFamily_disjoint_special [CharZero k] : Disjoint (pairedPowerCones k 8) (octicQuadricCones k) := by
   rw [Set.disjoint_left]
   rintro C ⟨j, ζ, η, hζ, hη, rfl⟩ ⟨j', δ, β, γ, hδ, hβ, hγ, hC⟩
-  have hZeta : ζ ≠ 0 := by rintro rfl; norm_num at hζ
-  have hDeltaNonneg : δ ≠ 0 := by rintro rfl; norm_num at hδ
-  have hGamma : γ ≠ 0 := by rintro rfl; norm_num at hγ
-  have hMemFamily : (![ζ, 1, 0, 0] ∘ swapOneSucc j) ∈ {x : Fin 4 → k | SatisfiesOcticQuadrics δ β γ (x ∘ swapOneSucc j')} := by
+  have hZetaNe3 : ζ ≠ 0 := by rintro rfl; norm_num at hζ
+  have hDeltaNe26 : δ ≠ 0 := by rintro rfl; norm_num at hδ
+  have hGammaNe17 : γ ≠ 0 := by rintro rfl; norm_num at hγ
+  have hMemLine : (![ζ, 1, 0, 0] ∘ swapOneSucc j) ∈ {x : Fin 4 → k | SatisfiesOcticQuadrics δ β γ (x ∘ swapOneSucc j')} := by
     rw [← hC]; show HasPairedRatios ζ η ((![ζ, 1, 0, 0] ∘ swapOneSucc j) ∘ swapOneSucc j)
     rw [comp_swap_involutive]; simp [HasPairedRatios]
-  obtain ⟨e1, e2⟩ := hMemFamily
+  obtain ⟨e1, e2⟩ := hMemLine
   fin_cases j <;> fin_cases j' <;> simp [swapOneSucc, Equiv.swap_apply_def] at e1 e2 <;>
     simp_all
 

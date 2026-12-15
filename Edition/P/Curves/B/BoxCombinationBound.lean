@@ -53,7 +53,7 @@ theorem box_combination_step : BoxCombinationStep := by
   obtain ⟨c0, hc0⟩ := hD (N : ℝ) δ hδ
   set C : ℝ := max c0 0 with hC
   refine ⟨max 1 ((N : ℝ) ^ (2 / m : ℝ) * M * M * C), le_max_left _ _, ?_⟩
-  intro F K _ _ _ _ hK σ τ s H Z hτ hDataZ hcell hMemAll
+  intro F K _ _ _ _ hK σ τ s H Z hτ hZBound hcell hCellBound
   let φ : K × K × F → ℂ → ENNReal := fun z => (Metric.closedBall (0 : ℂ) N).indicator
     (fun w => ENNReal.ofReal ((max ‖w‖ ‖σ z.2.2‖)⁻¹ ^ 2))
   let f : K × K × F → ℂ → ENNReal := fun z T =>
@@ -62,15 +62,15 @@ theorem box_combination_step : BoxCombinationStep := by
     (ENNReal.measurable_ofReal.comp
       ((measurable_norm.max measurable_const).inv.pow_const 2)).indicator
       Metric.isClosed_closedBall.measurableSet
-  have hNormLe12 : ∀ z ∈ Z, Measurable (f z) ∧
+  have hfSpec : ∀ z ∈ Z, Measurable (f z) ∧
       ∫⁻ T, f z T ≤ Module.finrank (IntermediateField.adjoin F {z.1}) K * ∫⁻ w, φ z w :=
     fun z hz => hW F K hK σ τ z.1 z.2.1 (φ z) (f z) hτ (hcell z hz).2.1 (hcell z hz).1 (hφ z)
       (fun _ => rfl)
   set A : ℝ := (N : ℝ) ^ (2 / m : ℝ) with hA
-  have hPoint4 : ∀ χ : embeddingsOver K σ, ‖χ.1 s‖ₑ ^ (2 / m : ℝ) ≤
+  have hChiBound : ∀ χ : embeddingsOver K σ, ‖χ.1 s‖ₑ ^ (2 / m : ℝ) ≤
       ∑ z ∈ Z, ENNReal.ofReal A * (‖χ.1 z.2.1‖ₑ ^ 2 * φ z (χ.1 z.1)) := by
     intro χ
-    obtain ⟨z, hz, h1, h2, h3⟩ := hMemAll χ
+    obtain ⟨z, hz, h1, h2, h3⟩ := hCellBound χ
     refine le_trans ?_ (Finset.single_le_sum (f := fun z =>
       ENNReal.ofReal A * (‖χ.1 z.2.1‖ₑ ^ 2 * φ z (χ.1 z.1))) (fun _ _ => bot_le) hz)
     have hg : χ.1 (algebraMap F K z.2.2) = σ z.2.2 := by
@@ -79,8 +79,8 @@ theorem box_combination_step : BoxCombinationStep := by
     have hq : σ z.2.2 ≠ 0 := (map_ne_zero σ).mpr (hcell z hz).2.2.2.1
     simp only [Set.mem_ofPred_eq, map_mul, map_pow, map_div₀, norm_mul, norm_pow, norm_div, hg]
       at h1 h2 h3
-    have hBounds2 : χ.1 z.1 ∈ Metric.closedBall (0 : ℂ) N := mem_closedBall_zero_iff.mpr h1
-    simp only [φ, Set.indicator_of_mem hBounds2]
+    have hChiMem : χ.1 z.1 ∈ Metric.closedBall (0 : ℂ) N := mem_closedBall_zero_iff.mpr h1
+    simp only [φ, Set.indicator_of_mem hChiMem]
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by positivity),
       ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       ← ENNReal.ofReal_mul (by positivity),
@@ -94,11 +94,11 @@ theorem box_combination_step : BoxCombinationStep := by
     Real.one_le_rpow (le_max_left _ _) hδ.le
   have hP0 : 0 ≤ P := Finset.prod_nonneg fun z hz => le_trans zero_le_one (h1P z hz)
   have hCNonneg : 0 ≤ C := le_max_right _ _
-  have hNonneg : 0 ≤ A := by positivity
-  have hLintegralBound : ∀ z ∈ Z, ∫⁻ T, f z T ≤ (M : ENNReal) * ENNReal.ofReal (C * P) := by
+  have hANonneg : 0 ≤ A := by positivity
+  have hfIntBound : ∀ z ∈ Z, ∫⁻ T, f z T ≤ (M : ENNReal) * ENNReal.ofReal (C * P) := by
     intro z hz
     have hq : 0 < ‖σ z.2.2‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr (hcell z hz).2.2.2.1)
-    refine le_trans (hNormLe12 z hz).2 (mul_le_mul' ?_ ?_)
+    refine le_trans (hfSpec z hz).2 (mul_le_mul' ?_ ?_)
     · exact_mod_cast (hcell z hz).2.2.1
     · rw [MeasureTheory.lintegral_indicator Metric.isClosed_closedBall.measurableSet]
       refine le_trans (hc0 _ hq) (ENNReal.ofReal_le_ofReal ?_)
@@ -111,12 +111,12 @@ theorem box_combination_step : BoxCombinationStep := by
         refine MeasureTheory.lintegral_mono fun T => ?_
         simp only [f, ← ENNReal.tsum_mul_left]
         rw [← Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
-        exact ENNReal.tsum_le_tsum fun χ => hPoint4 χ.1
+        exact ENNReal.tsum_le_tsum fun χ => hChiBound χ.1
     _ = ∑ z ∈ Z, ENNReal.ofReal A * ∫⁻ T, f z T := by
-        rw [MeasureTheory.lintegral_finsetSum _ fun z hz => (hNormLe12 z hz).1.const_mul _]
-        exact Finset.sum_congr rfl fun z hz => MeasureTheory.lintegral_const_mul _ (hNormLe12 z hz).1
+        rw [MeasureTheory.lintegral_finsetSum _ fun z hz => (hfSpec z hz).1.const_mul _]
+        exact Finset.sum_congr rfl fun z hz => MeasureTheory.lintegral_const_mul _ (hfSpec z hz).1
     _ ≤ ∑ z ∈ Z, ENNReal.ofReal A * ((M : ENNReal) * ENNReal.ofReal (C * P)) :=
-        Finset.sum_le_sum fun z hz => by gcongr; exact hLintegralBound z hz
+        Finset.sum_le_sum fun z hz => by gcongr; exact hfIntBound z hz
     _ = (Z.card : ENNReal) * (ENNReal.ofReal A * ((M : ENNReal) * ENNReal.ofReal (C * P))) := by
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (M : ENNReal) * (ENNReal.ofReal A * ((M : ENNReal) * ENNReal.ofReal (C * P))) :=

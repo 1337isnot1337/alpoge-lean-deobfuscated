@@ -21,7 +21,7 @@ private theorem setOf_bounded_finite (σ : Type) [Finite σ] (e : ℕ) :
     {H : MvPolynomial σ ℤ | ArithmeticCore.V.Vojta.Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, ArithmeticCore.V.Vojta.Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hSupportMon : ∀ H : MvPolynomial σ ℤ, ArithmeticCore.V.Vojta.Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩,
       Finsupp.ext fun i => by simp [mon]⟩
@@ -32,15 +32,15 @@ private theorem setOf_bounded_finite (σ : Type) [Finite σ] (e : ℕ) :
     · simp [notMem_support_iff.1 ha]
   refine Set.Finite.of_injOn (f := fun H v => H.coeff (mon v))
     (t := Set.univ.pi fun _ => Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) (fun H hH v _ => ?_)
-    (fun H hH H' hHReal h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
+    (fun H hH H' hEq h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
   · have := hcoeff H hH (mon v)
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hSupportMon H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hHReal a ha'
+    · obtain ⟨v, rfl⟩ := hSupportMon H' hEq a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -50,10 +50,10 @@ private theorem aeval_smul_of_isHomogeneous2 {R S σ : Type} [CommSemiring R] [C
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem ringHom_aeval_int {S S' σ F : Type} [CommRing S] [CommRing S'] [Algebra ℤ S] [Algebra ℤ S']
@@ -119,22 +119,18 @@ theorem finite_primes_over_coordinate_ideal [CharZero E] (hs : Fin (r + 1) → M
     rw [← Ideal.Quotient.mkₐ_eq_mk (FractionRing (MvPolynomial T E)), Polynomial.aeval_algHom_apply, ← relation_poly_eq_aeval_univariate,
       Ideal.Quotient.mkₐ_eq_mk]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨l, rfl⟩)
-  haveI : Algebra.IsIntegral (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing
-      (MvPolynomial T E)) ⧸ I) := ⟨fun a => by
+  haveI : Algebra.IsIntegral (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := ⟨fun a => by
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
     induction p using MvPolynomial.induction_on with
     | C c =>
-      have := isIntegral_algebraMap (R := FractionRing (MvPolynomial T E)) (A := MvPolynomial (Fin (r + 1))
-          (FractionRing (MvPolynomial T E)) ⧸ I) (x := c)
+      have := isIntegral_algebraMap (R := FractionRing (MvPolynomial T E)) (A := MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) (x := c)
       rwa [← Ideal.Quotient.mk_algebraMap, MvPolynomial.algebraMap_eq] at this
     | add p q hp hq => rw [map_add]; exact hp.add hq
     | mul_X p l hp => rw [map_mul]; exact hp.mul (hX l)⟩
   haveI : Algebra.FiniteType (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ _ I) (Ideal.Quotient.mkₐ_surjective _ I)
-  haveI : Module.Finite (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing
-      (MvPolynomial T E)) ⧸ I) := Algebra.IsIntegral.finite
-  haveI : IsArtinianRing (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) :=
-      IsArtinianRing.of_finite (FractionRing (MvPolynomial T E)) _
+  haveI : Module.Finite (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := Algebra.IsIntegral.finite
+  haveI : IsArtinianRing (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := IsArtinianRing.of_finite (FractionRing (MvPolynomial T E)) _
   refine (Set.finite_range fun p : PrimeSpectrum (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) =>
     p.asIdeal.comap (Ideal.Quotient.mk I)).subset ?_
   rintro P ⟨hP, hIP⟩
@@ -162,13 +158,13 @@ theorem finite_relation_families : FiniteRelationFamilies := by
     Set.finite_iUnion fun T => (hB T).biUnion fun hs h => (finite_primes_over_coordinate_ideal T hs fun l => (h l).1).image _
   refine ((hfin.image fun J => {p : G.RationalPoint2 E | ∀ (q : MvPolynomial (Fin (r + 1)) E) (e : ℕ),
     q.IsHomogeneous e → q ∈ J → aeval p.1.rep q = 0}).preimage SetLike.coe_injective.injOn).subset ?_
-  rintro diagonalEqualizer ⟨L, _, _, _, _, δ, o, b, T, hb, -, hind, hsize, hmem⟩
-  choose hs hNonzero hBounded3 homogeneousEvaluation using hsize
+  rintro elem ⟨L, _, _, _, _, δ, o, b, T, hb, -, hind, hsize, hmem⟩
+  choose hs hNonzero hFinite57 homogeneousEvaluation using hsize
   have hg : Function.Injective (aeval fun t : T => b t : MvPolynomial T E →ₐ[E] L) :=
     algebraicIndependent_iff_injective_aeval.1 hind
   set φ := IsFractionRing.liftAlgHom (K := FractionRing (MvPolynomial T E)) hg with hφ
   set ψ := eval₂Hom (φ : FractionRing (MvPolynomial T E) →+* L) b with hψ
-  have hPhiAux3 : ∀ t : T, φ (algebraMap (MvPolynomial T E) (FractionRing (MvPolynomial T E)) (X t)) = b t := fun t => by
+  have hPhiX : ∀ t : T, φ (algebraMap (MvPolynomial T E) (FractionRing (MvPolynomial T E)) (X t)) = b t := fun t => by
     simp [hφ, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]
   have hcomap : (RingHom.ker ψ).comap (MvPolynomial.map (algebraMap E (FractionRing (MvPolynomial T E)))) =
       RingHom.ker (aeval b : MvPolynomial (Fin (r + 1)) E →ₐ[E] L) := by
@@ -183,11 +179,11 @@ theorem finite_relation_families : FiniteRelationFamilies := by
     rw [ringHom_aeval_int]
     convert homogeneousEvaluation l using 3
     funext o
-    cases o <;> simp [hψ, hPhiAux3]
+    cases o <;> simp [hψ, hPhiX]
   rw [Set.mem_preimage]
   refine ⟨RingHom.ker (aeval b : MvPolynomial (Fin (r + 1)) E →ₐ[E] L), ?_, ?_⟩
   · simp only [hKW2, Set.mem_iUnion]
-    exact ⟨T, hs, fun l => ⟨hNonzero l, hBounded3 l⟩, RingHom.ker ψ, ⟨RingHom.ker_isPrime ψ, hrel⟩, hcomap⟩
+    exact ⟨T, hs, fun l => ⟨hNonzero l, hFinite57 l⟩, RingHom.ker ψ, ⟨RingHom.ker_isPrime ψ, hrel⟩, hcomap⟩
   · obtain ⟨u, hu, hrep⟩ := hb.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep δ)
     ext p
     simp only [Set.mem_setOf_eq, SetLike.mem_coe, hmem p, importedLogForms.RationalPoint2.Specialises2]

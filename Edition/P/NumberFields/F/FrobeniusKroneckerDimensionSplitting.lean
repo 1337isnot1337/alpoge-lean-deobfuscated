@@ -95,18 +95,18 @@ open NumberField Module
 variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {K : Type} [Field K] (P : ℕ) [Fact P.Prime]
   [CharP K P]
 
-private theorem not_dvd_absNorm_of_coprime {J : Ideal (𝓞 𝔽)} (hJNonneg : J ≠ ⊥)
+private theorem not_dvd_absNorm_of_coprime {J : Ideal (𝓞 𝔽)} (hJNe12 : J ≠ ⊥)
     (hIndexJ : J ⊔ Ideal.span {(P : 𝓞 𝔽)} = ⊤) : ¬ P ∣ Ideal.absNorm J := by
   intro hdvd
   have hNonzero : Nat.card (𝓞 𝔽 ⧸ J) ≠ 0 := by
     rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply]
-    exact fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
+    exact fun h => hJNe12 (Ideal.absNorm_eq_zero_iff.mp h)
   have : Finite (𝓞 𝔽 ⧸ J) := Nat.finite_of_card_ne_zero hNonzero
   let : Fintype (𝓞 𝔽 ⧸ J) := Fintype.ofFinite _
   rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, Nat.card_eq_fintype_card] at hdvd
   obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card P hdvd
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
-  have hPy : (P : 𝓞 𝔽) * y ∈ J := by
+  have hPyMem : (P : 𝓞 𝔽) * y ∈ J := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul, map_natCast, ← nsmul_eq_mul, ← hx,
         addOrderOf_nsmul_eq_zero]
   have h1 : (1 : 𝓞 𝔽) ∈ J ⊔ Ideal.span {(P : 𝓞 𝔽)} := hIndexJ ▸ Submodule.mem_top
@@ -117,7 +117,7 @@ private theorem not_dvd_absNorm_of_coprime {J : Ideal (𝓞 𝔽)} (hJNonneg : J
       calc y = y * (j + w * P) := by rw [hSumEq, mul_one]
         _ = y * j + (P * y) * w := by ring
     rw [this]
-    exact J.add_mem (J.mul_mem_left y hj) (J.mul_mem_right w hPy)
+    exact J.add_mem (J.mul_mem_left y hj) (J.mul_mem_right w hPyMem)
   have h0 : Ideal.Quotient.mk J y = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hy
   rw [h0, addOrderOf_zero] at hx
   exact (Fact.out : P.Prime).one_lt.ne hx
@@ -182,25 +182,25 @@ theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (h
   have hKerNe : RingHom.ker τ ≠ ⊥ := fun h => hPb (le_bot_iff.mp (h ▸ hle))
   have hnorm : Ideal.absNorm (RingHom.ker τ) = P ^ f := by
     rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, hf]
-  have hWitness : ∀ x : 𝓞 𝔽, padicValInt P (Algebra.norm ℤ x) =
+  have hPadicValNormEq : ∀ x : 𝓞 𝔽, padicValInt P (Algebra.norm ℤ x) =
       padicValNat P (Ideal.absNorm (Ideal.span {x})) := by
     intro x
     rw [Ideal.absNorm_span_singleton]
     rfl
   obtain ⟨a, ha, ha0, hav⟩ := exists_elem_same_padicVal_norm P hKerNe
   obtain ⟨J, hIndexJ⟩ := Ideal.dvd_iff_le.mpr hle
-  have hJNonneg : J ≠ ⊥ := by
+  have hJNe12 : J ≠ ⊥ := by
     rintro rfl
     rw [Ideal.mul_bot] at hIndexJ
     exact hPb hIndexJ
-  obtain ⟨b, hb, hbNonzero, hbv⟩ := exists_elem_same_padicVal_norm P hJNonneg
+  obtain ⟨b, hb, hbNonzero, hbv⟩ := exists_elem_same_padicVal_norm P hJNe12
   refine ⟨a, b, ha0, hbNonzero, (RingHom.mem_ker).mp ha, ?_, ?_, ?_⟩
-  · rw [hWitness, hav, hnorm, padicValNat.prime_pow]
-  · have hJNormNe : Ideal.absNorm J ≠ 0 := fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
+  · rw [hPadicValNormEq, hav, hnorm, padicValNat.prime_pow]
+  · have hJNormNe : Ideal.absNorm J ≠ 0 := fun h => hJNe12 (Ideal.absNorm_eq_zero_iff.mp h)
     have hValEq := congrArg (padicValNat P) (absNorm_span_prime_eq (𝔽 := 𝔽) P)
     rw [hIndexJ, map_mul, hnorm, padicValNat.mul (pow_ne_zero _ (Fact.out : P.Prime).ne_zero) hJNormNe,
       padicValNat.prime_pow, padicValNat.prime_pow] at hValEq
-    rw [hWitness, hbv]
+    rw [hPadicValNormEq, hbv]
     omega
   · intro c hc
     rw [hIndexJ, mul_comm b c]
@@ -447,12 +447,12 @@ theorem dim_map_kronecker_eq_sum [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀
   rw [map_kronecker_eq_stack ρ V χ c X hX hχ hc, FiniteRankModel.dim_prod]
 
 theorem dim_map_add_kernel_le (X : M.Sub (ι × n)) {A : Matrix n n K} (hA : V * A = 0)
-    (hAX : BoundedTensorSublattice X A) :
+    (hDimBound12 : BoundedTensorSublattice X A) :
     FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) + FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ A)) ≤
         FiniteRankModel.size2 X := by
   have h := FiniteRankModel.dim_eq_map_add_ker ((1 : Matrix ι ι K) ⊗ₖ V) X
   have hle : X.map ((1 : Matrix ι ι K) ⊗ₖ A) ≤ X ⊓ SubmoduleModel.Sub.comap2 ((1 : Matrix ι ι K) ⊗ₖ V) ⊥ := by
-    refine le_inf hAX (SubmoduleModel.Sub.map_le_iff_le_comap2.1 ?_)
+    refine le_inf hDimBound12 (SubmoduleModel.Sub.map_le_iff_le_comap2.1 ?_)
     rw [SubmoduleModel.Sub.map_map2, ← one_kronecker_mul, hA, kronecker_zero, SubmoduleModel.Sub.map_zero2]
   linarith [FiniteRankModel.dim_strictMono.monotone hle]
 

@@ -36,8 +36,8 @@ theorem exists_linear_equations_for_base_change_span {g m : ℕ} (e : Fin m → 
     ∃ (p : ℕ) (lam : Fin p → Fin g → E), ∀ t : Fin g → K,
       (∀ i, ∑ a, lam i a • t a = 0) ↔ t ∈ Submodule.span K (Set.range fun j a => algebraMap E K (e j a)) := by
   classical
-  obtain ⟨m', e', σ, heBound2, -, hSpan⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span E (Set.range e))
-  have hExp : ∀ (t : Fin g → K) (i : Fin g),
+  obtain ⟨m', e', σ, hSigmaAux, -, hSpanSpec⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span E (Set.range e))
+  have hSumEq : ∀ (t : Fin g → K) (i : Fin g),
       ∑ a, ((if a = i then 1 else 0) - ∑ s, if a = σ s then e' s i else 0) • t a =
         t i - ∑ s, e' s i • t (σ s) := by
     intro t i
@@ -49,18 +49,18 @@ theorem exists_linear_equations_for_base_change_span {g m : ℕ} (e : Fin m → 
   · have key : t = ∑ s, t (σ s) • fun a => algebraMap E K (e' s a) := by
       funext i
       have hi := ht i
-      rw [hExp, sub_eq_zero] at hi
+      rw [hSumEq, sub_eq_zero] at hi
       rw [hi, Finset.sum_apply]
       refine Finset.sum_congr rfl fun s _ => ?_
       rw [Pi.smul_apply, smul_eq_mul, Algebra.smul_def, mul_comm]
     rw [key]
-    exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (algebra_map_mem_span_of_mem_span (heBound2 s))
+    exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (algebra_map_mem_span_of_mem_span (hSigmaAux s))
   · intro i
-    rw [hExp]
+    rw [hSumEq]
     induction ht using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨j, rfl⟩ := hx
-      have hj := congrFun (hSpan (e j) (Submodule.subset_span ⟨j, rfl⟩)) i
+      have hj := congrFun (hSpanSpec (e j) (Submodule.subset_span ⟨j, rfl⟩)) i
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hj
       show algebraMap E K (e j i) - ∑ s, e' s i • algebraMap E K (e j (σ s)) = 0
       rw [sub_eq_zero, hj, map_sum]

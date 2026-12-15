@@ -49,7 +49,7 @@ theorem derivation_eq_zero_of_unit_derivative (hC : BoundedLinearSystemSolution)
 end cramer_quotient_chain
 
 theorem cramer_quotient_chain : CramerQuotientChainStep := by
-  intro _ hC hHeightSum A B _ _ _ δ hδ u
+  intro _ hC hAux A B _ _ _ δ hδ u
   obtain ⟨n, P, -⟩ := id hδ
   have : Algebra.FiniteType A B := P.finiteType
   let S := Localization.Away (δ u)
@@ -78,7 +78,7 @@ theorem cramer_quotient_chain : CramerQuotientChainStep := by
     have hB : ∀ f : B, D (algebraMap B S f) = 0 := fun f =>
       cramer_quotient_chain.derivation_eq_zero_of_unit_derivative (M := Ω[S⁄Polynomial A]) hC δ hδ u D.toLinearMap.toAddMonoidHom
         (fun x y => D.leibniz x y) hA hu hunit f
-    have imported_bound_spec : ∀ s : S, D s = 0 := by
+    have hDZero : ∀ s : S, D s = 0 := by
       intro s
       obtain ⟨⟨b, m⟩, hs⟩ := IsLocalization.surj (Submonoid.powers (δ u)) s
       have hm : IsUnit (algebraMap B S m) := IsLocalization.map_units S m
@@ -88,29 +88,29 @@ theorem cramer_quotient_chain : CramerQuotientChainStep := by
     have htop : (⊤ : Submodule S (Ω[S⁄Polynomial A])) = ⊥ := by
       rw [eq_bot_iff, ← KaehlerDifferential.span_range_derivation, Submodule.span_le]
       rintro _ ⟨s, rfl⟩
-      simp [D, imported_bound_spec s]
+      simp [D, hDZero s]
     exact subsingleton_of_forall_eq 0 fun x => by
       simpa [htop] using (Submodule.mem_top : x ∈ (⊤ : Submodule S (Ω[S⁄Polynomial A])))
   have : Algebra.QuasiFinite (Polynomial A) S := inferInstance
-  obtain ⟨N, hN⟩ := hHeightSum (Polynomial A) S inferInstance inferInstance
+  obtain ⟨N, hN⟩ := hAux (Polynomial A) S inferInstance inferInstance
   refine ⟨N, fun E L _ _ _ t ρ hgen hw => ?_⟩
   let K := IntermediateField.adjoin E ({ρ u} : Set L)
   let t' : Polynomial A →+* K :=
     Polynomial.eval₂RingHom ((algebraMap E K).comp t)
       ⟨ρ u, IntermediateField.mem_adjoin_simple_self E (ρ u)⟩
   let ρ' : S →+* L := IsLocalization.Away.lift (δ u) (g := ρ) hw.isUnit
-  have hRhoBound2 : ∀ b, ρ' (algebraMap B S b) = ρ b := IsLocalization.Away.lift_eq (δ u) hw.isUnit
+  have hLiftEq : ∀ b, ρ' (algebraMap B S b) = ρ b := IsLocalization.Away.lift_eq (δ u) hw.isUnit
   apply hN K L t' ρ'
   refine ⟨?_, ?_⟩
   · apply Polynomial.ringHom_ext
     · intro a
       have h1 := congrArg (fun g => g a) hgen.1
       simp only [RingHom.comp_apply] at h1 ⊢
-      rw [hRS, Polynomial.aeval_C, hRhoBound2, h1, IsScalarTower.algebraMap_apply E K L]
+      rw [hRS, Polynomial.aeval_C, hLiftEq, h1, IsScalarTower.algebraMap_apply E K L]
       congr 1
       simp [t', Polynomial.eval₂_C]
     · simp only [RingHom.comp_apply]
-      rw [hRS, Polynomial.aeval_X, hRhoBound2]
+      rw [hRS, Polynomial.aeval_X, hLiftEq]
       simp [t', Polynomial.eval₂_X]
   · rw [eq_top_iff]
     intro x _
@@ -121,7 +121,7 @@ theorem cramer_quotient_chain : CramerQuotientChainStep := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨b, rfl⟩
       rw [SetLike.mem_coe, IntermediateField.mem_restrictScalars]
-      exact IntermediateField.subset_adjoin K _ ⟨algebraMap B S b, hRhoBound2 b⟩
+      exact IntermediateField.subset_adjoin K _ ⟨algebraMap B S b, hLiftEq b⟩
     exact (IntermediateField.mem_restrictScalars E).mp (hle hx)
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

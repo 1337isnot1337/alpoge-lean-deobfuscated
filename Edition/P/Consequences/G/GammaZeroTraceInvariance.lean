@@ -30,17 +30,17 @@ private lemma mem_gamma_zero_iff_dvd_bottom_left (M : ℕ) (A : SL(2, ℤ)) : A 
   rw [Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd]
 
 theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
-  intro N p g β hp hZeroAux hAux2 hPowNonneg2 hg γ hγ
-  have hDetAux4 : β 0 0 * β 1 1 - β 0 1 * β 1 0 = 1 := by
+  intro N p g β hp hBeta00 hBeta10 hPDvdBeta11 hg γ hγ
+  have hDet : β 0 0 * β 1 1 - β 0 1 * β 1 0 = 1 := by
     rw [← Matrix.det_fin_two]; exact β.2
-  have hNotDvd : ¬ (p : ℤ) ∣ N := by
+  have hpNotDvdN : ¬ (p : ℤ) ∣ N := by
     rintro ⟨k, hk⟩
-    obtain ⟨m, hm⟩ := hPowNonneg2
-    rw [hZeroAux, hAux2, hm, hk] at hDetAux4
-    have h1 : (p : ℤ) ∣ 1 := ⟨m + β 0 1 * k, by linear_combination -hDetAux4⟩
+    obtain ⟨m, hm⟩ := hPDvdBeta11
+    rw [hBeta00, hBeta10, hm, hk] at hDet
+    have h1 : (p : ℤ) ∣ 1 := ⟨m + β 0 1 * k, by linear_combination -hDet⟩
     exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1)
   have hpp : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-  have hcop : IsCoprime (p : ℤ) N := (Irreducible.coprime_iff_not_dvd hpp.irreducible).mpr hNotDvd
+  have hcop : IsCoprime (p : ℤ) N := (Irreducible.coprime_iff_not_dvd hpp.irreducible).mpr hpNotDvdN
   have hdvd : ∀ A : SL(2, ℤ), A ∈ Gamma0 (p * N) ↔ (p : ℤ) ∣ A 1 0 ∧ (N : ℤ) ∣ A 1 0 := by
     intro A
     rw [mem_gamma_zero_iff_dvd_bottom_left]
@@ -55,7 +55,7 @@ theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
     rintro (_ | j)
     · exact (Gamma0 N).one_mem
     · rw [mem_gamma_zero_iff_dvd_bottom_left]
-      simp only [hRepSome, mul_T_pow_bottom_row, hAux2]
+      simp only [hRepSome, mul_T_pow_bottom_row, hBeta10]
       exact dvd_neg.mpr dvd_rfl
   have hsep : ∀ i i', rep i * (rep i')⁻¹ ∈ Gamma0 (p * N) → i = i' := by
     intro i i' hii'
@@ -63,17 +63,17 @@ theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
     rw [mul_inv_bottom_left] at h
     rcases i with _ | j <;> rcases i' with _ | j'
     · rfl
-    · simp [hRepNone, hRepSome, mul_T_pow_bottom_row, hAux2] at h
-      exact absurd h hNotDvd
-    · simp [hRepNone, hRepSome, mul_T_pow_bottom_row, hAux2] at h
-      exact absurd h hNotDvd
-    · simp only [hRepSome, mul_T_pow_bottom_row, hAux2] at h
+    · simp [hRepNone, hRepSome, mul_T_pow_bottom_row, hBeta10] at h
+      exact absurd h hpNotDvdN
+    · simp [hRepNone, hRepSome, mul_T_pow_bottom_row, hBeta10] at h
+      exact absurd h hpNotDvdN
+    · simp only [hRepSome, mul_T_pow_bottom_row, hBeta10] at h
       have h' : (p : ℤ) ∣ N * (N * (((j' : ℕ) : ℤ) - ((j : ℕ) : ℤ))) := by
         convert h using 1; ring
       rcases hpp.dvd_or_dvd h' with h2 | h2
-      · exact absurd h2 hNotDvd
+      · exact absurd h2 hpNotDvdN
       rcases hpp.dvd_or_dvd h2 with h3 | h3
-      · exact absurd h3 hNotDvd
+      · exact absurd h3 hpNotDvdN
       have h4 := Int.eq_zero_of_abs_lt_dvd h3 (abs_lt.mpr ⟨by omega, by omega⟩)
       exact congrArg some (Fin.ext (by omega))
   have hex : ∀ δ ∈ Gamma0 N, ∃ i, δ * (rep i)⁻¹ ∈ Gamma0 (p * N) := by
@@ -85,14 +85,14 @@ theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
     let j : Fin p := ⟨(((δ 1 1 : ℤ) : ZMod p) * ((δ 1 0 : ℤ) : ZMod p)⁻¹).val, ZMod.val_lt _⟩
     refine ⟨some j, ?_⟩
     rw [hdvd, mul_inv_bottom_left]
-    simp only [hRepSome, mul_T_pow_bottom_row, hAux2]
+    simp only [hRepSome, mul_T_pow_bottom_row, hBeta10]
     refine ⟨?_, ?_⟩
     · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-      have hEleven : ((β 1 1 : ℤ) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hPowNonneg2
+      have hBeta11ZMod : ((β 1 1 : ℤ) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hPDvdBeta11
       have hj : (((j : ℕ) : ℤ) : ZMod p) = ((δ 1 1 : ℤ) : ZMod p) * ((δ 1 0 : ℤ) : ZMod p)⁻¹ := by
         rw [Int.cast_natCast]
         exact ZMod.natCast_zmod_val _
-      rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, Int.cast_add, Int.cast_mul, hEleven, hj]
+      rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, Int.cast_add, Int.cast_mul, hBeta11ZMod, hj]
       push_cast
       linear_combination (-(N : ZMod p) * ((δ 1 1 : ℤ) : ZMod p)) * mul_inv_cancel₀ hc'
     · exact dvd_sub (dvd_mul_of_dvd_left hδ _) (dvd_mul_of_dvd_right (dvd_neg.mpr dvd_rfl) _)
@@ -102,7 +102,7 @@ theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
     rfl
   rw [hsum, SlashAction.sum_slash]
   choose f hf using fun i => hex _ (mul_mem (hrep i) hγ)
-  have hPointwise : ∀ i, (g ∣[(2 : ℤ)] rep i) ∣[(2 : ℤ)] γ = g ∣[(2 : ℤ)] rep (f i) := by
+  have hSlashPerm : ∀ i, (g ∣[(2 : ℤ)] rep i) ∣[(2 : ℤ)] γ = g ∣[(2 : ℤ)] rep (f i) := by
     intro i
     rw [← SlashAction.slash_mul, ← inv_mul_cancel_right (rep i * γ) (rep (f i)),
       SlashAction.slash_mul, hg _ (hf i)]
@@ -113,7 +113,7 @@ theorem gamma_zero_trace_invariant : PrimeLevelTraceInvariance := by
     rw [h] at hmem
     convert hmem using 1
     group
-  simp_rw [hPointwise]
+  simp_rw [hSlashPerm]
   exact Equiv.sum_comp (Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj))
     (fun i => g ∣[(2 : ℤ)] rep i)
 

@@ -19,8 +19,8 @@ open StatementData Real MeasureTheory UpperHalfPlane CongruenceSubgroup
 open scoped MatrixGroups ModularForm ENNReal
 
 theorem modular_form_prime_congruence : LevelDivisibilityOfTrace := by
-  intro hTRpow M p f a e hp hf ha₁ hpe
-  by_contra hpM
+  intro hSetup M p f a e hp hf ha₁ hpe
+  by_contra hpNotDvd6
   have hp₀ : p ≠ 0 := hp.ne_zero
   have hfM : ∀ γ ∈ Gamma0 M, (f : ℍ → ℂ) ∣[(2 : ℤ)] γ = f := fun γ hγ ↦ by
     rw [ModularForm.SL_slash]
@@ -29,7 +29,7 @@ theorem modular_form_prime_congruence : LevelDivisibilityOfTrace := by
     simp [strictPeriods_Gamma0]
   have : Fact (IsCusp OnePoint.infty (Gamma0 M : Subgroup (GL (Fin 2) ℝ))) :=
     ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have hExp : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (a n : ℂ) * Function.Periodic.qParam 1 τ ^ n) (f τ) :=
+  have hHasSum : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (a n : ℂ) * Function.Periodic.qParam 1 τ ^ n) (f τ) :=
     fun τ ↦ by
       convert ModularForm.hasSum_qExpansion (f := f) one_pos hΓ τ using 3 with n
       exact (hf n).symm
@@ -39,29 +39,29 @@ theorem modular_form_prime_congruence : LevelDivisibilityOfTrace := by
     !![1, (j : ℝ); 0, (p : ℝ)] (by simp [Matrix.det_fin_two_of, hp₀])
   have hD : (D : Matrix (Fin 2) (Fin 2) ℝ) = !![(p : ℝ), 0; 0, 1] := rfl
   have hA : ∀ j, (A j : Matrix (Fin 2) (Fin 2) ℝ) = !![1, (j : ℝ); 0, (p : ℝ)] := fun _ ↦ rfl
-  have hcop : Nat.Coprime p M := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpM
+  have hcop : Nat.Coprime p M := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpNotDvd6
   have hBezout : (p : ℤ) * Nat.gcdA p M + M * Nat.gcdB p M = 1 := by
     rw [← Nat.gcd_eq_gcd_ab, hcop.gcd_eq_one, Nat.cast_one]
   let β : SL(2, ℤ) := ⟨!![1, Nat.gcdB p M; -(M : ℤ), p * Nat.gcdA p M], by
     rw [Matrix.det_fin_two_of]; linear_combination hBezout⟩
   have hβ₀ : β 0 0 = 1 := rfl
   have hβ₁ : β 1 0 = -M := rfl
-  have hBetaP : (p : ℤ) ∣ β 1 1 := ⟨Nat.gcdA p M, rfl⟩
+  have hpDvd : (p : ℤ) ∣ β 1 1 := ⟨Nat.gcdA p M, rfl⟩
   set g : ℍ → ℂ := (f : ℍ → ℂ) ∣[(2 : ℤ)] D with hgDef
   have hg : ∀ γ ∈ Gamma0 (p * M), g ∣[(2 : ℤ)] γ = g := slash_diag_invariant_gamma0_mul hD hfM
   have hsum : ∑ j ∈ Finset.range p, g ∣[(2 : ℤ)] (β * ModularGroup.T ^ j) = (e : ℂ) • (f : ℍ → ℂ) := by
-    have hPointwise : ∀ j : ℕ, g ∣[(2 : ℤ)] (β * ModularGroup.T ^ j) = (f : ℍ → ℂ) ∣[(2 : ℤ)] A j :=
-      fun j ↦ slash_diag_mul_translate_eq_slash_upper β j hD (hA j) hβ₀ hβ₁ hBetaP hfM
-    simp_rw [hPointwise]
+    have hSlashShift : ∀ j : ℕ, g ∣[(2 : ℤ)] (β * ModularGroup.T ^ j) = (f : ℍ → ℂ) ∣[(2 : ℤ)] A j :=
+      fun j ↦ slash_diag_mul_translate_eq_slash_upper β j hD (hA j) hβ₀ hβ₁ hpDvd hfM
+    simp_rw [hSlashShift]
     funext τ
     rw [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    refine (hasSum_sum_slash_translates_eq_coeff_mul hp₀ hExp A hA τ).unique ?_
-    simpa [hpe, mul_assoc] using (hExp τ).mul_left (e : ℂ)
-  have hMemSpan : ∀ γ ∈ Gamma0 M, g ∣[(2 : ℤ)] γ = g := fun γ hγ ↦ by
-    have h := hTRpow M p g β hp hβ₀ hβ₁ hBetaP hg γ hγ
+    refine (hasSum_sum_slash_translates_eq_coeff_mul hp₀ hHasSum A hA τ).unique ?_
+    simpa [hpe, mul_assoc] using (hHasSum τ).mul_left (e : ℂ)
+  have hgInvariant : ∀ γ ∈ Gamma0 M, g ∣[(2 : ℤ)] γ = g := fun γ hγ ↦ by
+    have h := hSetup M p g β hp hβ₀ hβ₁ hpDvd hg γ hγ
     rw [hsum, SlashAction.add_slash, ModularForm.SL_smul_slash, hfM γ hγ] at h
     exact add_right_cancel h
-  obtain ⟨s, hs, hvadd⟩ := fractional_period_of_diagonal_slash hp hpM hD hfM hMemSpan
+  obtain ⟨s, hs, hvadd⟩ := fractional_period_of_diagonal_slash hp hpNotDvd6 hD hfM hgInvariant
   have h₁ := first_coeff_zero_of_fractional_period hp f s hs hvadd
   rw [hf 1] at h₁
   exact ha₁ (by exact_mod_cast h₁)

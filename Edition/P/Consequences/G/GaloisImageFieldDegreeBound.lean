@@ -65,7 +65,7 @@ private lemma finrank_tower_restrict_scalars [NumberField F] [Algebra F Algebrai
   exact ⟨φ.symm.finiteDimensional, φ.finrank_eq.trans (Module.finrank_mul_finrank ℚ F L).symm⟩
 
 theorem galois_image_field_bound_holds : GaloisImageFieldBoundFromHyp := by
-  intro hInvariant F _ _ ι W p _ e hp he hSpan hPowLe
+  intro hFieldExists F _ _ ι W p _ e hp he hSpan hPowLe
   let _ : Algebra F AlgebraicNumbers2 := ι.toAlgebra
   have : IsScalarTower ℚ F AlgebraicNumbers2 := IsScalarTower.of_algebraMap_eq fun q => by simp
   have : Algebra.IsAlgebraic F AlgebraicNumbers2 :=
@@ -77,37 +77,37 @@ theorem galois_image_field_bound_holds : GaloisImageFieldBoundFromHyp := by
   let toA : GeometricPoints W →+ (W.map ι).toAffine.Point :=
     Affine.Point.map (W' := W) (τ : AlgebraicClosure F →ₐ[F] AlgebraicNumbers2)
   have hto : ∀ P : (W.map ι).toAffine.Point, toA (geometricPointMap P) = P := point_map_alg_equiv W τ.symm
-  have hLeftInv : ∀ P, geometricPointMap (toA P) = P := point_map_alg_equiv W τ
+  have hMapToA : ∀ P, geometricPointMap (toA P) = P := point_map_alg_equiv W τ
   let e₀ : (Fin 2 → ZMod p) →+ GeometricPoints W := geometricPointMap.comp e
-  have htBound5 : IsTorsionBasis W p e₀ := by
+  have hE0Good : IsTorsionBasis W p e₀ := by
     refine ⟨(Affine.Point.map_injective _).comp he, fun T hT => ?_⟩
     obtain ⟨a, ha⟩ := hSpan (toA T) (by rw [← map_nsmul, hT, map_zero])
-    exact ⟨a, show geometricPointMap (e a) = T by rw [ha, hLeftInv]⟩
-  obtain ⟨K₀, A, hfd, hdeg, hA, hact⟩ := hInvariant F W p e₀ hp htBound5 hPowLe
+    exact ⟨a, show geometricPointMap (e a) = T by rw [ha, hMapToA]⟩
+  obtain ⟨K₀, A, hfd, hK0Spec, hA, hact⟩ := hFieldExists F W p e₀ hp hE0Good hPowLe
   let L : IntermediateField F AlgebraicNumbers2 := K₀.map (τ : AlgebraicClosure F →ₐ[F] AlgebraicNumbers2)
   have hLK : finrank F L = finrank F K₀ :=
     (IntermediateField.equivMap K₀ (τ : AlgebraicClosure F →ₐ[F] AlgebraicNumbers2)).toLinearEquiv.finrank_eq.symm
   have : FiniteDimensional F L :=
     (IntermediateField.equivMap K₀ (τ : AlgebraicClosure F →ₐ[F] AlgebraicNumbers2)).toLinearEquiv.finiteDimensional
-  obtain ⟨hFieldAux18, hrk⟩ := finrank_tower_restrict_scalars L
+  obtain ⟨genSet, hrk⟩ := finrank_tower_restrict_scalars L
   have hmem : ∀ x ∈ K₀, τ x ∈ L.restrictScalars ℚ := fun x hx =>
     (IntermediateField.mem_restrictScalars ℚ).mpr ⟨x, hx, rfl⟩
   have hι : ∀ t, ι t ∈ L.restrictScalars ℚ := fun t => by
     have h := hmem _ (K₀.algebraMap_mem t)
     rwa [AlgEquiv.commutes] at h
-  refine ⟨L.restrictScalars ℚ, A, hι, hFieldAux18, ?_, hA, fun σ hσ => ?_⟩
+  refine ⟨L.restrictScalars ℚ, A, hι, genSet, ?_, hA, fun σ hσ => ?_⟩
   · rw [hrk, hLK, mul_comm]
-    exact Nat.mul_le_mul_right _ hdeg
+    exact Nat.mul_le_mul_right _ hK0Spec
   rw [IntermediateField.mem_fixingSubgroup_iff] at hσ
   let sigmaAlg2 : AlgebraicNumbers2 ≃ₐ[F] AlgebraicNumbers2 :=
     AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) fun t => hσ _ (hι t)
   let σ₀ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := (τ.trans sigmaAlg2).trans τ.symm
-  have hSigmaZero : σ₀ ∈ K₀.fixingSubgroup := by
+  have hSigmaFix : σ₀ ∈ K₀.fixingSubgroup := by
     rw [IntermediateField.mem_fixingSubgroup_iff]
     intro x hx
     have : sigmaAlg2 (τ x) = τ x := hσ _ (hmem x hx)
     simp [σ₀, this]
-  obtain ⟨g, hgA, hgu, hg⟩ := hact σ₀ hSigmaZero
+  obtain ⟨g, hgA, hgu, hg⟩ := hact σ₀ hSigmaFix
   refine ⟨g, hgA, hgu, fun a => ?_⟩
   have h1 : toA (galoisAction W σ₀ (geometricPointMap (e a))) = e (a ᵥ* g) := by
     rw [show galoisAction W σ₀ (geometricPointMap (e a)) = e₀ (a ᵥ* g) from hg a]

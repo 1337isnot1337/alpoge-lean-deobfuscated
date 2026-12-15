@@ -78,11 +78,11 @@ theorem rationalFamilyRing.mem_of_reindex {Ω Ω' : Type*} {F : Ω → Type} [�
     (fun o => w (φ o)) ∈ rationalFamilyRing (fun o => F (φ o)) H' (fun o => x (φ o)) (fun o => y (φ o)) := by
   obtain ⟨P, Q, h⟩ := hw
   set ψ := heightControlledRing.reindexRingHom (F := F) φ C hH
-  have hRealization : ∀ (R : (heightControlledRing F H)[X][Y]) o, evalBivariateAt (fun o => x (φ o)) (fun o => y (φ o)) o
+  have hRelation : ∀ (R : (heightControlledRing F H)[X][Y]) o, evalBivariateAt (fun o => x (φ o)) (fun o => y (φ o)) o
       (R.map (mapRingHom ψ)) = evalBivariateAt x y (φ o) R := fun R o => by
     simp only [evalBivariateAt_eq, Polynomial.map_map, Polynomial.mapRingHom_comp]
     rfl
-  exact ⟨P.map (mapRingHom ψ), Q.map (mapRingHom ψ), fun o => by rw [hRealization, hRealization]; exact h (φ o)⟩
+  exact ⟨P.map (mapRingHom ψ), Q.map (mapRingHom ψ), fun o => by rw [hRelation, hRelation]; exact h (φ o)⟩
 theorem BoundedSectionFamily.comap2 {g : ℕ} {Ω Ω' : Type} {X : Ω → Datum3 g d} {J : Ω → ℝ}
     {e : ∀ o, Fin (gridDimension g d) → (X o).K} {c : ℕ} {la : Fin 3 → Fin (gridDimension g d) → Fin (c + 1)} {k : ℕ}
     {t : ∀ o, (X o).K} (h : BoundedSectionFamily X J e la k t) (φ : Ω' → Ω) :
@@ -117,7 +117,7 @@ def ReducedBasisFamily.comap2 {hT : ChartTreeHypotheses} {Ω Ω' : Type} (V : Re
 structure WeightedBasisSetup.Admissible5 (s : WeightedBasisSetup) : Prop where
   injective10 : s.β.BranchWeightBounds
   remove_basic_tensor : s.β.HasEntropyCost
-  injective : Function.Injective (Sum.elim (fun powAct : s.σ.Γ × Fin 3 => s.σ.s powAct.1 powAct.2) s.basis)
+  injective : Function.Injective (Sum.elim (fun pairIdx : s.σ.Γ × Fin 3 => s.σ.s pairIdx.1 pairIdx.2) s.basis)
   ne : ∀ l i, s.β.branchLabel l ≠ s.basis i
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

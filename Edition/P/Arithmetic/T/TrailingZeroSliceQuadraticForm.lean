@@ -28,10 +28,10 @@ theorem sliceEdge_coeff (f : BinaryPolynomial2) (lam μ : ℚ) (m : Fin 2 →₀
   simp_rw [Polynomial.coeff_monomial]
   rw [Finset.sum_eq_single m]
   · simp
-  · intro b hb hSizeEq2
+  · intro b hb hbCond
     split_ifs with h
     · exfalso
-      apply hSizeEq2
+      apply hbCond
       have hw := (Finset.mem_filter.mp hb).2
       unfold wt at hw hm
       rw [h] at hw
@@ -44,8 +44,8 @@ theorem sliceEdge_coeff (f : BinaryPolynomial2) (lam μ : ℚ) (m : Fin 2 →₀
       exact hm' (Finset.mem_filter.mpr ⟨mem_support_iff.mpr hc, hm⟩)
     · rfl
 
-theorem exists_quadratic_in_y_of_trailing_zero (f : BinaryPolynomial2) (lam : ℚ) (htop : IsMaxWeight f lam 2) (hLamBound : 0 < lam)
-    (hStepError : (edgePolynomial f lam 2).natTrailingDegree = 0) :
+theorem exists_quadratic_in_y_of_trailing_zero (f : BinaryPolynomial2) (lam : ℚ) (htop : IsMaxWeight f lam 2) (hLamPos22 : 0 < lam)
+    (hTrailZero : (edgePolynomial f lam 2).natTrailingDegree = 0) :
     ∃ (c : ℚ) (b g : Polynomial ℚ), c ≠ 0 ∧
       f = C c * X 1 ^ 2 + X 1 * Polynomial.aeval (X 0) b + Polynomial.aeval (X 0) g := by
   obtain ⟨hle, m₀, hm₀, hwt⟩ := htop
@@ -59,20 +59,20 @@ theorem exists_quadratic_in_y_of_trailing_zero (f : BinaryPolynomial2) (lam : �
     have h := sliceEdge_coeff f lam 2 _ h2
     have hz : (Finsupp.single (1 : Fin 2) 2) 0 = 0 := by simp
     rw [hz] at h
-    rcases Polynomial.natTrailingDegree_eq_zero.mp hStepError with h' | h'
+    rcases Polynomial.natTrailingDegree_eq_zero.mp hTrailZero with h' | h'
     · exact absurd h' hNonzero
     · rwa [h] at h'
   have hsup : ∀ m ∈ f.support, m 1 ≤ 2 ∧ (m 1 = 2 → m 0 = 0) := by
     intro m hm
     have h := hle m hm
     unfold wt at h
-    have h0 : (0 : ℚ) ≤ (m 0 : ℚ) * lam := mul_nonneg (Nat.cast_nonneg _) hLamBound.le
+    have h0 : (0 : ℚ) ≤ (m 0 : ℚ) * lam := mul_nonneg (Nat.cast_nonneg _) hLamPos22.le
     refine ⟨by exact_mod_cast (show (m 1 : ℚ) ≤ 2 by linarith), fun h1 => ?_⟩
     rw [h1] at h
     push_cast at h
     by_contra hNonzero
     have hpos : (0 : ℚ) < m 0 := by exact_mod_cast Nat.pos_of_ne_zero hNonzero
-    have := mul_pos hpos hLamBound
+    have := mul_pos hpos hLamPos22
     linarith
   refine ⟨f.coeff (Finsupp.single 1 2),
     ∑ m ∈ f.support.filter (fun m => m 1 = 1), Polynomial.monomial (m 0) (f.coeff m),
@@ -98,8 +98,8 @@ theorem exists_quadratic_in_y_of_trailing_zero (f : BinaryPolynomial2) (lam : �
     · exfalso
       apply hNonzero
       simp only [Finset.mem_filter] at hm
-      obtain ⟨⟨hPowLeS, h1⟩, h0⟩ := hm
-      obtain ⟨hHalfBound, hSupportConstraint⟩ := hsup m hPowLeS
+      obtain ⟨⟨hmSupp, h1⟩, h0⟩ := hm
+      obtain ⟨hmZero, hSupportConstraint⟩ := hsup m hmSupp
       have h12 : m 1 = 2 := by omega
       exact Finsupp.ext (Fin.forall_fin_two.mpr ⟨by simp [hSupportConstraint h12], by simp [h12]⟩)
     · exfalso
@@ -117,8 +117,7 @@ theorem translate_X0 (D : BinaryPolynomial2) : translateSecondVar D (X 0) = X 0 
 
 theorem translate_X1 (D : BinaryPolynomial2) : translateSecondVar D (X 1) = X 1 + D := by simp [translateSecondVar]
 
-theorem translate_second_var_const (D : BinaryPolynomial2) (r : ℚ) : translateSecondVar D (C r) =
-    C r := by simp [translateSecondVar, algebraMap_eq]
+theorem translate_second_var_const (D : BinaryPolynomial2) (r : ℚ) : translateSecondVar D (C r) = C r := by simp [translateSecondVar, algebraMap_eq]
 
 theorem translate_univariate_X0 (D : BinaryPolynomial2) (p : Polynomial ℚ) :
     translateSecondVar D (Polynomial.aeval (X 0) p) = Polynomial.aeval (X 0) p := by
@@ -152,13 +151,13 @@ theorem has_quadratic_normal_form_of_quadratic_in_y (c : ℚ) (b g : Polynomial 
       C (b.eval 0) + 2 * C c * Polynomial.aeval (X 0) d := by
     conv_lhs => rw [hb]
     simp only [map_add, map_mul, Polynomial.aeval_C, map_ofNat, algebraMap_eq]
-  have hdNonneg : d.eval 0 = 0 := by simp [hd]
+  have hdEvalZero : d.eval 0 = 0 := by simp [hd]
   let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 := AlgEquiv.ofAlgHom (translateSecondVar (Polynomial.aeval (X 0) (-d)))
     (translateSecondVar (Polynomial.aeval (X 0) d)) (by simpa using translate_comp_neg (-d)) (translate_comp_neg d)
   have hσ : ∀ p, σ p = translateSecondVar (Polynomial.aeval (X 0) (-d)) p := fun _ => rfl
   refine ⟨σ, c, b.eval 0, g + Polynomial.C c * d ^ 2 - b * d, ?_, ?_⟩
   · simp only [automorphismPointMap, hσ, translate_X0, translate_X1, ev, map_add, eval_X, eval_aeval_first_var]
-    simp [hdNonneg]
+    simp [hdEvalZero]
   · rw [hσ]
     simp only [map_add, map_mul, map_pow, map_sub, map_neg, translate_second_var_const, translate_X1, translate_univariate_X0,
       Polynomial.aeval_C, algebraMap_eq]
@@ -168,8 +167,8 @@ theorem has_quadratic_normal_form_of_quadratic_in_y (c : ℚ) (b g : Polynomial 
 end TrailingZeroCase
 
 theorem trailing_zero_quadratic_form : TrailingZeroQuadraticForm := by
-  intro f lam htop hLamBound hStepError
-  obtain ⟨c, b, g, hc, rfl⟩ := TrailingZeroCase.exists_quadratic_in_y_of_trailing_zero f lam htop hLamBound hStepError
+  intro f lam htop hLamPos22 hTrailZero
+  obtain ⟨c, b, g, hc, rfl⟩ := TrailingZeroCase.exists_quadratic_in_y_of_trailing_zero f lam htop hLamPos22 hTrailZero
   exact TrailingZeroCase.has_quadratic_normal_form_of_quadratic_in_y c b g hc
 
 end ArithmeticCore.Deduction2.BinaryValues2

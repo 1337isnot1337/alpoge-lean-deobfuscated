@@ -32,8 +32,8 @@ theorem span_reductions_eq_top_of_adjoin [hasGraphSizeBound residueField6 bounde
       · exact ⟨f * g, by dsimp only; rw [map_mul, R.reduce_mul3 hf hg]⟩
       · exact ⟨0, by simp [R.reduce_of_not_mem hg]⟩
     · exact ⟨0, by simp [R.reduce_of_not_mem hf]⟩
-  have hBase4 : (1 : boundedField) ∈ S := ⟨1, by simp⟩
-  let M : Submonoid boundedField := ⟨⟨S, hmul⟩, hBase4⟩
+  have hOneMem : (1 : boundedField) ∈ S := ⟨1, by simp⟩
+  let M : Submonoid boundedField := ⟨⟨S, hmul⟩, hOneMem⟩
   have htop : adjoin residueField6⟮R.residueMap8 x⟯ S = ⊤ := by
     rw [eq_top_iff]
     intro z _
@@ -52,19 +52,19 @@ theorem IsGoodReductionParameter.exists_frame_from_subfield [hasGraphSizeBound r
     ∃ (n : ℕ) (y : Fin (n + 1) → K), R.IsFrame2 (algebraMap K L x) fun j => algebraMap K L (y j) := by
   have := finite_dimensional_over_parameter hx.transcendental
   set S := Set.range fun f : K => R.residueMap8 (algebraMap K L f)
-  obtain ⟨b, hUniform, hSpan, hli⟩ := exists_linearIndependent residueField6⟮R.residueMap8 (algebraMap K L x)⟯ S
+  obtain ⟨b, hbSubset, hSpanEq, hli⟩ := exists_linearIndependent residueField6⟮R.residueMap8 (algebraMap K L x)⟯ S
   have hfin : Finite b := hli.finite
-  have hNonzero : Nonempty b := by
+  have hbNonempty : Nonempty b := by
     by_contra hb
     rw [not_nonempty_iff, Set.isEmpty_coe_sort] at hb
-    have h := hSpan.trans (span_reductions_eq_top_of_adjoin hx.transcendental hK)
+    have h := hSpanEq.trans (span_reductions_eq_top_of_adjoin hx.transcendental hK)
     rw [hb, Submodule.span_empty] at h
     exact bot_ne_top h
   obtain ⟨n, hn⟩ : ∃ n, Nat.card b = n + 1 := Nat.exists_eq_succ_of_ne_zero Nat.card_pos.ne'
   let e : Fin (n + 1) ≃ b := ((Finite.equivFin b).trans (finCongr hn)).symm
-  let y : Fin (n + 1) → K := fun j => (hUniform (e j).2).choose
+  let y : Fin (n + 1) → K := fun j => (hbSubset (e j).2).choose
   have hy : (fun j => R.residueMap8 (algebraMap K L (y j))) = fun j => ((e j : b) : boundedField) :=
-    funext fun j => (hUniform (e j).2).choose_spec
+    funext fun j => (hbSubset (e j).2).choose_spec
   refine ⟨n, y, hx, fun j => ?_, ?_, ?_⟩
   · by_contra h
     have h0 := hli.ne_zero (e j)
@@ -73,7 +73,7 @@ theorem IsGoodReductionParameter.exists_frame_from_subfield [hasGraphSizeBound r
   · rw [hy]
     exact hli.comp e e.injective
   · rw [hy, show (fun j => ((e j : b) : boundedField)) = Subtype.val ∘ e from rfl, Set.range_comp, e.range_eq_univ,
-      Set.image_univ, Subtype.range_coe, hSpan]
+      Set.image_univ, Subtype.range_coe, hSpanEq]
     exact span_reductions_eq_top_of_adjoin hx.transcendental hK
 
 theorem IsGoodReductionParameter.exists_frame2 [hasGraphSizeBound residueField6 boundedField] {x : L} (hx : R.IsGoodReductionParameter x) :
@@ -100,10 +100,10 @@ theorem IsGoodReductionParameter.power_frame_of_adjoin_eq_top [hasGraphSizeBound
     rw [← restrictScalars_eq_top_iff (K := residueField6), adjoin_simple_adjoin_simple]
     exact hgen
   have hint : IsIntegral residueField6⟮R.residueMap8 x⟯ (R.residueMap8 y) := .of_finite _ _
-  have hdeg : (minpoly residueField6⟮R.residueMap8 x⟯ (R.residueMap8 y)).natDegree = finrank k⟮x⟯ L := by
+  have hMinpolyDegree : (minpoly residueField6⟮R.residueMap8 x⟯ (R.residueMap8 y)).natDegree = finrank k⟮x⟯ L := by
     rw [← adjoin.finrank hint, htop, finrank_top', hx.finrank_eq]
   have hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j : Fin (finrank k⟮x⟯ L) => R.residueMap8 y ^ (j : ℕ) := by
-    rw [← hdeg]
+    rw [← hMinpolyDegree]
     exact linearIndependent_pow _
   have hres : (fun j : Fin (finrank k⟮x⟯ L) => R.residueMap8 (y ^ (j : ℕ))) =
       fun j : Fin (finrank k⟮x⟯ L) => R.residueMap8 y ^ (j : ℕ) :=

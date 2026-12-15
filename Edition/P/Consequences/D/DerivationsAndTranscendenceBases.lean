@@ -81,16 +81,16 @@ private theorem exists_rat_derivation_on_basis {K F : Type} [Field K] [CharZero 
     MvPolynomial.aeval fun i => inl (x i) + inr (v i)
   have hcomp : (fstHom F K K).comp σ₀ = MvPolynomial.aeval x :=
     MvPolynomial.algHom_ext fun i => by simp [σ₀]
-  have hSigmaFst : ∀ p, (σ₀ p).fst = MvPolynomial.aeval x p := fun p => by
+  have hSigmaZeroFst : ∀ p, (σ₀ p).fst = MvPolynomial.aeval x p := fun p => by
     rw [← hcomp]; rfl
   have hunit : ∀ y : nonZeroDivisors (MvPolynomial ι F), IsUnit (σ₀ y) := by
     intro y
-    rw [isUnit_iff_isUnit_fst, hSigmaFst, isUnit_iff_ne_zero]
+    rw [isUnit_iff_isUnit_fst, hSigmaZeroFst, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hx.1 (by rw [h, map_zero]))
   let σ₁ : FractionRing (MvPolynomial ι F) →+* TrivSqZeroExt K K :=
     IsLocalization.lift (M := nonZeroDivisors (MvPolynomial ι F)) (g := σ₀.toRingHom) hunit
-  have hSigmaOneApply : ∀ p, σ₁ (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p) = σ₀ p :=
+  have hSigmaOneAlg : ∀ p, σ₁ (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p) = σ₀ p :=
     fun p => IsLocalization.lift_eq _ _
   let : Algebra F (FractionRing (MvPolynomial ι F)) := OreLocalization.instAlgebra
   let e : FractionRing (MvPolynomial ι F) ≃+* IntermediateField.adjoin F (Set.range x) :=
@@ -106,32 +106,32 @@ private theorem exists_rat_derivation_on_basis {K F : Type} [Field K] [CharZero 
       refine IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial ι F))
         (RingHom.ext fun p => ?_)
       change (σ₁ (algebraMap _ _ p)).fst = ((e (algebraMap _ _ p) : L) : K)
-      rw [hSigmaOneApply, hSigmaFst, he]
+      rw [hSigmaOneAlg, hSigmaZeroFst, he]
     change (σ₁ (e.symm (e a))).fst = ((e a : L) : K)
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
-  have hLAux5 : ∀ p,
+  have hLiftAlg : ∀ p,
       sigmaLift (e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) p)) = σ₀ p := by
     intro p
     change σ₁ (e.symm (e _)) = _
-    rw [RingEquiv.symm_apply_apply, hSigmaOneApply]
-  have hSigmaGen : ∀ i,
+    rw [RingEquiv.symm_apply_apply, hSigmaOneAlg]
+  have hLiftGen : ∀ i,
       sigmaLift ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ = inl (x i) + inr (v i) := by
     intro i
     have : (⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ : L) =
         e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) (MvPolynomial.X i)) := by
       apply Subtype.ext
       rw [he, MvPolynomial.aeval_X]
-    rw [this, hLAux5]
+    rw [this, hLiftAlg]
     simp [σ₀]
-  have hSigmaBase2 : ∀ c : F, sigmaLift (algebraMap F L c) = inl (algebraMap F K c) := by
+  have hLiftConst : ∀ c : F, sigmaLift (algebraMap F L c) = inl (algebraMap F K c) := by
     intro c
     have : algebraMap F L c =
         e (algebraMap (MvPolynomial ι F) (FractionRing (MvPolynomial ι F)) (MvPolynomial.C c)) := by
       apply Subtype.ext
       rw [he, MvPolynomial.aeval_C]
       rfl
-    rw [this, hLAux5]
+    rw [this, hLiftAlg]
     simp only [σ₀, MvPolynomial.aeval_C]
     rfl
   have : Algebra.IsAlgebraic L K := hx.isAlgebraic_field
@@ -164,11 +164,11 @@ private theorem exists_rat_derivation_on_basis {K F : Type} [Field K] [CharZero 
   · change (σ (algebraMap F K c)).snd = 0
     rw [IsScalarTower.algebraMap_apply F L K, σ.commutes]
     change (sigmaLift (algebraMap F L c)).snd = 0
-    rw [hSigmaBase2, snd_inl]
+    rw [hLiftConst, snd_inl]
   · change (σ (x i)).snd = v i
     have h : σ (x i) = sigmaLift ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ :=
       σ.commutes ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
-    rw [h, hSigmaGen]
+    rw [h, hLiftGen]
     simp
 
 private def restrictRatDerivation [CharZero K] (D : Derivation ℚ K K) (h : ∀ c : E, D (algebraMap E K c) = 0) : Derivation E C K where
@@ -187,12 +187,12 @@ theorem exists_derivation_of_independent [CharZero E] {σ : Type} {y : σ → C}
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap E K).injective
   have hz : AlgebraicIndependent E (algebraMap C K ∘ y) :=
     hy.map' (f := IsScalarTower.toAlgHom E C K) (algebraMap C K).injective
-  obtain ⟨T, hzBound3, hT⟩ := exists_isTranscendenceBasis_superset hz.to_subtype_range
-  obtain ⟨D, hDE, hDT⟩ := exists_rat_derivation_on_basis hT
+  obtain ⟨T, hSubT, hT⟩ := exists_isTranscendenceBasis_superset hz.to_subtype_range
+  obtain ⟨D, hDE, hDExt⟩ := exists_rat_derivation_on_basis hT
     fun t : T => if h : (t : K) ∈ Set.range (algebraMap C K ∘ y) then v h.choose else 0
   refine ⟨restrictRatDerivation D hDE, fun i => ?_⟩
   have hi : algebraMap C K (y i) ∈ Set.range (algebraMap C K ∘ y) := ⟨i, rfl⟩
-  have h := hDT ⟨_, hzBound3 hi⟩
+  have h := hDExt ⟨_, hSubT hi⟩
   simp only [dif_pos hi] at h
   exact h.trans (congrArg v (hz.injective hi.choose_spec))
 
@@ -243,17 +243,17 @@ theorem exists_dual_derivation_basis2 [CharZero E] {σ : Type} [Finite σ] [Deci
     intro g hg i
     have h := congrArg (fun d : Derivation E C K => d (y i)) hg
     simpa [hD] using h
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
-    have hZeroTerm : d - ∑ i, d (y i) • D i = 0 := by
+    have hDiffZero : d - ∑ i, d (y i) • D i = 0 := by
       ext f
       rw [Derivation.zero_apply]
       refine derivation_zero_of_algebraic_adjoin _ ?_ (hy.isAlgebraic_field.isAlgebraic f)
       rintro _ ⟨j, rfl⟩
       simp [hD]
-    rw [sub_eq_zero.1 hZeroTerm]
+    rw [sub_eq_zero.1 hDiffZero]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun i j => by simp [hD]⟩
+  exact ⟨Basis.mk hli hSpanTop, fun i j => by simp [hD]⟩
 
 theorem exists_finite_transcendence_basis {σ : Type} [Finite σ] {ξ : σ → K}
     (h : IntermediateField.adjoin E (Set.range ξ) = ⊤) : ∃ (n : ℕ) (y : Fin n → C), IsTranscendenceBasis E y := by
@@ -273,18 +273,18 @@ private lemma exists_bijective_coordinate_projection {K : Type} [Field K] {n : �
     (Finset.univ.filter fun S : Finset (Fin n) => ∀ t : Fin n → K, ∃ w ∈ N, ∀ i ∈ S, w i = t i)
     Finset.card ⟨∅, by simpa using ⟨0, N.zero_mem⟩⟩
   rw [Finset.mem_filter] at hS
-  refine ⟨S, hS.2, fun v hWitness hMem => ?_⟩
+  refine ⟨S, hS.2, fun v hWitness hvProp => ?_⟩
   by_contra hNonzero
   obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := Function.ne_iff.mp hNonzero
-  have hiS : i ∉ S := fun h => hi (hMem i h)
+  have hiS : i ∉ S := fun h => hi (hvProp i h)
   have hP : ∀ t : Fin n → K, ∃ w ∈ N, ∀ j ∈ insert i S, w j = t j := by
     intro t
-    obtain ⟨w, hw, hwAux4⟩ := hS.2 t
+    obtain ⟨w, hw, hwCoord⟩ := hS.2 t
     refine ⟨w + ((t i - w i) / v i) • v, N.add_mem hw (N.smul_mem _ hWitness), fun j hj => ?_⟩
     rcases Finset.mem_insert.mp hj with rfl | hj
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hi]
       ring
-    · simp [hwAux4 j hj, hMem j hj]
+    · simp [hwCoord j hj, hvProp j hj]
   have hle := hmax (insert i S) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hP⟩)
   rw [Finset.card_insert_of_notMem hiS] at hle
   omega
@@ -294,21 +294,21 @@ theorem exists_coordinate_basis {g : ℕ} (T : Submodule K (Fin g → K)) :
       (∀ s s', e s (σ s') = if s = s' then 1 else 0) ∧ ∀ v ∈ T, v = ∑ s, v (σ s) • e s := by
   classical
   obtain ⟨S, hsurj, hinj⟩ := exists_bijective_coordinate_projection T
-  obtain ⟨σ, hInjective20, hSigmaSpec16, hLeS⟩ : ∃ σ : Fin S.card → Fin g, Function.Injective σ ∧
+  obtain ⟨σ, hInjective, hSigmaSpec, hLeS⟩ : ∃ σ : Fin S.card → Fin g, Function.Injective σ ∧
       (∀ s, σ s ∈ S) ∧ ∀ i ∈ S, ∃ s, σ s = i :=
     ⟨fun s => (S.equivFin.symm s : Fin g), fun a b h => S.equivFin.symm.injective (Subtype.ext h),
       fun s => (S.equivFin.symm s).2, fun i hi => ⟨S.equivFin ⟨i, hi⟩, by simp⟩⟩
-  have hRestrictInj : ∀ v ∈ T, (∀ s, v (σ s) = 0) → v = 0 := fun v hWitness h => hinj v hWitness fun i hi => by
+  have hSigmaDetermines : ∀ v ∈ T, (∀ s, v (σ s) = 0) → v = 0 := fun v hWitness h => hinj v hWitness fun i hi => by
     obtain ⟨s, rfl⟩ := hLeS i hi
     exact h s
   choose e he hSectionEq using fun s : Fin S.card => hsurj fun i => if i = σ s then 1 else 0
   have hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0 := by
     intro s s'
-    rw [hSectionEq s (σ s') (hSigmaSpec16 s')]
-    exact if_congr (hInjective20.eq_iff.trans eq_comm) rfl rfl
+    rw [hSectionEq s (σ s') (hSigmaSpec s')]
+    exact if_congr (hInjective.eq_iff.trans eq_comm) rfl rfl
   refine ⟨S.card, e, σ, he, hδ, fun v hWitness => ?_⟩
   have hmem : v - ∑ s, v (σ s) • e s ∈ T := T.sub_mem hWitness (T.sum_mem fun s _ => T.smul_mem _ (he s))
-  refine sub_eq_zero.mp (hRestrictInj _ hmem fun s' => ?_)
+  refine sub_eq_zero.mp (hSigmaDetermines _ hmem fun s' => ?_)
   simp [Finset.sum_apply, hδ]
 
 end ArithmeticResults.LogCotangent2.FieldDerivations

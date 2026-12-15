@@ -94,8 +94,8 @@ theorem span_derivative_rows_eq_top {v : Fin r → Derivation ℚ K K} {x : τ �
     rw [LinearMap.mem_ker, hfc] at h
     simpa [derivativeRow] using h
   have h0 := eq_zero_of_annihilates_rows hx _ _ rfl hc
-  have hAtZero : ∀ l, (f fun j => if l = j then 1 else 0) = 0 := fun l => congrFun h0 l
-  exact hf (LinearMap.ext fun y => by rw [hfc y]; simp [hAtZero])
+  have hBasisZero : ∀ l, (f fun j => if l = j then 1 else 0) = 0 := fun l => congrFun h0 l
+  exact hf (LinearMap.ext fun y => by rw [hfc y]; simp [hBasisZero])
 
 end ArithmeticCore.V.AbcCriteria.Main9.WronskianCriterion2
 
@@ -104,9 +104,9 @@ namespace ArithmeticCore.V.AbcCriteria.Main9
 open WronskianCriterion2 in
 theorem wronskian_criterion : WronskianCriterion2 := by
   intro K _ _ r τ _ _ v x hx
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent K (Set.range (derivativeRow v x))
+  obtain ⟨s, hs, hsLinIndep, hli⟩ := exists_linearIndependent K (Set.range (derivativeRow v x))
   have htop : ⊤ ≤ Submodule.span K (Set.range ((↑) : s → τ → K)) := by
-    rw [Subtype.range_coe, hSpan, span_derivative_rows_eq_top hx]
+    rw [Subtype.range_coe, hsLinIndep, span_derivative_rows_eq_top hx]
   let e : τ ≃ s := (Pi.basisFun K τ).indexEquiv (Module.Basis.mk hli htop)
   have hmem : ∀ b, ∃ p, derivativeRow v x p = (e b : τ → K) := fun b => hs (e b).2
   choose p hp using hmem

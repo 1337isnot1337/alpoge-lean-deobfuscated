@@ -57,15 +57,15 @@ private theorem exists_localRing_subset_valuation (Y : ImportedModel k K) (O : V
     by_contra h
     exact hs (Ideal.mem_comap.2 ((IsLocalRing.mem_maximalIdeal _).2 (mem_nonunits_iff.2 h)))
   obtain ⟨w, hw⟩ := isUnit_iff_exists_inv.1 hu
-  have hSwap : (s : K) * (w : K) = 1 := congrArg Subtype.val hw
+  have hSWEq : (s : K) * (w : K) = 1 := congrArg Subtype.val hw
   have hy : y = (s : K) * y * (w : K) := by
-    rw [mul_comm (s : K) y, mul_assoc, hSwap, mul_one]
+    rw [mul_comm (s : K) y, mul_assoc, hSWEq, mul_one]
   rw [hy]
   exact O.mul_mem _ _ (hc _ hsy) w.2
 
 theorem general_type_of_model_forms : ModelFormsGeneralType := by
-  intro k K _ _ _ n Y ⟨hStepError, m, ω, hind, hreg⟩
-  refine ⟨hStepError, m, ω, hind, fun i O hO => ?_⟩
+  intro k K _ _ _ n Y ⟨hFinite, m, ω, hind, hreg⟩
+  refine ⟨hFinite, m, ω, hind, fun i O hO => ?_⟩
   obtain ⟨b, q, hsub⟩ := exists_localRing_subset_valuation Y O hO.1
   exact is_regular_on_mono2 hsub (hreg i b q)
 

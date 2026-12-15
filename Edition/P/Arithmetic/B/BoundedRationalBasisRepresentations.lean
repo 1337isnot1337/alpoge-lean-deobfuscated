@@ -33,7 +33,7 @@ structure BoundedDatumFamily.PolynomialSizeBound (V : BoundedDatumFamily s d Ω)
   value : ∀ o a, (scaledHeightSize (V.X o).F (V.J o)).size ((V.C o).a a) ≤ n
 
 structure ReducedBasisFamily.PolynomialSizeBound {hT : ChartTreeHypotheses} (V : ReducedBasisFamily hT s d Ω) (n : ℕ) : Prop where
-  hProjModel : V.toBoundedDatumFamily.PolynomialSizeBound n
+  towerData3 : V.toBoundedDatumFamily.PolynomialSizeBound n
   basis : ∀ o a, (V.X o).BoundedSectionRepresentation (V.J o) (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart) a.1.1 n (V.f o a)
   transferCost : V.transferCost ≤ n
   patchState : V.patchState ≤ n
@@ -55,7 +55,7 @@ theorem BoundedDatumFamily.PolynomialSizeBound.mono {V : BoundedDatumFamily s d 
 
 theorem ReducedBasisFamily.PolynomialSizeBound.mono {hT : ChartTreeHypotheses} {V : ReducedBasisFamily hT s d Ω} (h : V.PolynomialSizeBound m) (hm : m ≤ n) :
     V.PolynomialSizeBound n :=
-  ⟨h.hProjModel.mono hm, fun o a => (h.basis o a).mono hm, h.transferCost.trans hm, h.patchState.trans (Nat.cast_le.2 hm)⟩
+  ⟨h.towerData3.mono hm, fun o a => (h.basis o a).mono hm, h.transferCost.trans hm, h.patchState.trans (Nat.cast_le.2 hm)⟩
 
 def UniformDatumThreshold (Γ : ℕ → ℕ) : Prop :=
   ∀ g d m b : ℕ, 2 ≤ g → 0 < m → g ≤ b → d ≤ b → m ≤ b → ∀ X : Datum3 g d, X.hasNoSmallResidueChars (gridCoefficientBound g) →

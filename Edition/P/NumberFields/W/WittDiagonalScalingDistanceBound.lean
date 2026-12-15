@@ -17,9 +17,9 @@ variable {p : ℕ} [Fact p.Prime]
 
 theorem is_frame_of_is_unit_det2 {ρ : Type} [Fintype ρ] [DecidableEq ρ] {M : Matrix ρ ρ (ResidueClosureWittVectors p)}
     (hM : IsUnit M.det) : IsFrame2 M := by
-  have hDetAux4 : IsUnit ((WittVector.constantCoeff : ResidueClosureWittVectors p →+* PrimeCoordinates.PrimeFieldClosure p).mapMatrix M).det := by
+  have hDetIsUnit : IsUnit ((WittVector.constantCoeff : ResidueClosureWittVectors p →+* PrimeCoordinates.PrimeFieldClosure p).mapMatrix M).det := by
     rw [← RingHom.map_det]; exact hM.map _
-  have key := Matrix.linearIndependent_rows_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).2 hDetAux4)
+  have key := Matrix.linearIndependent_rows_of_isUnit ((Matrix.isUnit_iff_isUnit_det _).2 hDetIsUnit)
   unfold IsFrame2
   convert key using 1
   funext α l
@@ -85,8 +85,8 @@ theorem diagonal_pair_eq_six_transvections {ρ : Type} [Fintype ρ] [DecidableEq
     · by_cases hLEqY : l = y
       · rw [hLEqY]; simp [hxy, hWitness]
       · simp [Ne.symm hLEqX, Ne.symm hLEqY]
-  · by_cases hDistLe : r = y
-    · rw [hDistLe]
+  · by_cases hREqY : r = y
+    · rw [hREqY]
       simp only [Matrix.transvection_mul_apply_same,
           Matrix.transvection_mul_apply_of_ne _ _ _ _ hxy,
         Matrix.transvection_mul_apply_of_ne _ _ _ _ hxy.symm, Matrix.one_apply, reciprocalPairEntries,
@@ -97,8 +97,8 @@ theorem diagonal_pair_eq_six_transvections {ρ : Type} [Fintype ρ] [DecidableEq
         · rw [hLEqY]; simp [hxy, hxy.symm]
         · simp [Ne.symm hLEqX, Ne.symm hLEqY]
     · simp only [Matrix.transvection_mul_apply_of_ne _ _ _ _ hrx,
-          Matrix.transvection_mul_apply_of_ne _ _ _ _ hDistLe,
-        reciprocalPairEntries, Matrix.diagonal_apply, Matrix.one_apply, hrx, hDistLe, ite_false]
+          Matrix.transvection_mul_apply_of_ne _ _ _ _ hREqY,
+        reciprocalPairEntries, Matrix.diagonal_apply, Matrix.one_apply, hrx, hREqY, ite_false]
 
 section CancelsOnSteps
 
@@ -132,9 +132,9 @@ theorem CancelsOnSteps.mul (hR : FrameLeftInvariance ζ ξ b) {M M' : Matrix ρ 
     rw [hR M hM E M' hE (is_frame_of_is_unit_det2 hM'.1)]; exact hM'.2 E hE⟩
 
 theorem CancelsOnSteps.of_congr_mod_prime_pow (h : WittFrameBaseLaws ζ ξ) {M M' : Matrix ρ ρ (ResidueClosureWittVectors p)} (hM : CancelsOnSteps ζ ξ b M)
-    (hDetAux4 : IsUnit M'.det)
+    (hDetIsUnit : IsUnit M'.det)
     (hc : ∀ x y, (p : ResidueClosureWittVectors p) ^ n ∣ M x y - M' x y) : CancelsOnSteps ζ ξ b M' :=
-  ⟨hDetAux4, fun E hE => (h.congr E M M' b hE (is_frame_of_is_unit_det2 hM.1) hc).symm.trans (hM.2 E hE)⟩
+  ⟨hDetIsUnit, fun E hE => (h.congr E M M' b hE (is_frame_of_is_unit_det2 hM.1) hc).symm.trans (hM.2 E hE)⟩
 
 theorem cancels_teichmuller_transvection (hS : TeichmullerShearBaseLaw ζ ξ b) {x y : ρ} (hxy : x ≠ y)
     (hb : ∀ j, b (x, j) = b (y, j)) (c : ℕ)
@@ -227,8 +227,8 @@ theorem combination_eq_of_rows_eq_on_support (hsub : FrameRowRestriction ξ) {A 
     (Z : A → SampleDomain → ZMod (p ^ n)) {w w' : Matrix ρ A (ResidueClosureWittVectors p)} (e : τ ↪ ρ) {b : ρ × Fin n → ℝ≥0}
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (hw' : IsFrame2 w')
     (hb : ∀ q, q.1 ∉ Set.range e → b q = 0)
-    (hAction4 : ∀ t, w (e t) = w' (e t)) : ξ Z w b = ξ Z w' b := by
-  have hSubEq : w.submatrix e id = w'.submatrix e id := Matrix.ext fun t l => congrFun (hAction4 t) l
+    (hMatrixEq9 : ∀ t, w (e t) = w' (e t)) : ξ Z w b = ξ Z w' b := by
+  have hSubEq : w.submatrix e id = w'.submatrix e id := Matrix.ext fun t l => congrFun (hMatrixEq9 t) l
   exact (hsub Z w e b hDataZ hw hb).trans ((congrArg (fun M => ξ Z M _) hSubEq).trans
       (hsub Z w' e b hDataZ hw' hb).symm)
 
@@ -236,13 +236,13 @@ theorem diagonal_combination_extend_zero (h : WittFrameBaseLaws ζ ξ) (hsub : F
     [Fintype B]
     [DecidableEq B] (E : σ → SampleDomain → ZMod (p ^ n)) (V : B → SampleDomain → ZMod (p ^ n))
         (hE : Uniform2 (fun ω α => E α ω))
-    (hExtra : Uniform2 (fun ω α => Sum.elim E V α ω)) {d : σ → ResidueClosureWittVectors p} {g : B → ResidueClosureWittVectors p}
+    (hNondegenerate21 : Uniform2 (fun ω α => Sum.elim E V α ω)) {d : σ → ResidueClosureWittVectors p} {g : B → ResidueClosureWittVectors p}
     (hd : ∀ β, IsUnit (d β))
     (hg : ∀ r, IsUnit (g r)) (a : σ × Fin n → ℝ≥0) :
     ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim d g)) (extendWeightsByZero2 a) =
         ξ E (Matrix.diagonal d) a := by
   have hUnit : ∀ r, IsUnit (Sum.elim d g r) := fun r => by rcases r with β | r; exacts [hd β, hg r]
-  refine (hsub (Sum.elim E V) _ (Function.Embedding.inl) _ hExtra (isFrame_diagonal_of_isUnit hUnit)
+  refine (hsub (Sum.elim E V) _ (Function.Embedding.inl) _ hNondegenerate21 (isFrame_diagonal_of_isUnit hUnit)
       (fun q hq => by
     rcases q with ⟨β | r, j⟩
     · exact absurd ⟨β, rfl⟩ hq
@@ -253,7 +253,7 @@ theorem diagonal_combination_extend_zero (h : WittFrameBaseLaws ζ ξ) (hsub : F
     simp [L]
   have hLU : Uniform2 (fun ω β => ∑ x, (L β x : ZMod (p ^ n)) * Sum.elim E V x ω) := by
     simp only [hLE]; exact hE
-  have hPull := h.pull (Sum.elim E V) L (Matrix.diagonal d) a hExtra hLU (isFrame_diagonal_of_isUnit hd)
+  have hPull := h.pull (Sum.elim E V) L (Matrix.diagonal d) a hNondegenerate21 hLU (isFrame_diagonal_of_isUnit hd)
   simp only [hLE] at hPull
   refine (Eq.trans ?_ hPull.symm)
   congr 1
@@ -291,7 +291,7 @@ theorem add_sq_le_twice_sum_sq (x y : ℝ) : (x + y) ^ 2 ≤ 2 * (x ^ 2 + y ^ 2)
 
 theorem reduction_dist_sq_le_step_error_sum {κ : ℝ} (h : WittFrameBaseLaws ζ ξ) (hAddRelation : FrameWeightAdditivity ξ) (hSmulCompat : FrameWeightHomogeneity ξ)
     (hsub : FrameRowRestriction ξ)
-    (hEstimate2 : FrameGramFormula ξ κ) (hR : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (b : ρ × Fin n → ℝ≥0),
+    (hFamilyBound16 : FrameGramFormula ξ κ) (hR : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (b : ρ × Fin n → ℝ≥0),
         FrameLeftInvariance ζ ξ b)
     (hS : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (b : ρ × Fin n → ℝ≥0), TeichmullerShearBaseLaw ζ ξ b)
     {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0)
@@ -322,7 +322,7 @@ theorem reduction_dist_sq_le_step_error_sum {κ : ℝ} (h : WittFrameBaseLaws ζ
         · simp [extendWeightsAt, hi]
     · rintro (β | β) <;> refine diagonal_row_eq_of_entry_eq ?_ <;>
         simp [reciprocalPairEntries, Finset.prod_ite_eq, hgDef2, Function.Embedding.sumMap]
-  have imported_bound_spec : ∀ s : Finset (Fin N), ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim u g))
+  have hXiDiagonal : ∀ s : Finset (Fin N), ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim u g))
       (∑ i ∈ s, extendWeightsAt a i) =
       ξ (Sum.elim E V) 1 (∑ i ∈ s, extendWeightsAt a i) := by
     intro s
@@ -334,7 +334,7 @@ theorem reduction_dist_sq_le_step_error_sum {κ : ℝ} (h : WittFrameBaseLaws ζ
       simp only [Finset.sum_insert hi]
       exact (hAddRelation _ _ _ _ hV hUf).trans ((congrArg₂ (· ⊞₂ ·) (hXiTerm i) ih).trans
           (hAddRelation _ _ _ _ hV h1f).symm)
-  have hIntegralZero : ((N : ℝ≥0)⁻¹) • ∑ i : Fin N, extendWeightsAt a i =
+  have hAverageEq : ((N : ℝ≥0)⁻¹) • ∑ i : Fin N, extendWeightsAt a i =
       extendWeightsByZero2 a + scaledCopyWeights (B := Fin N) a (N : ℝ≥0)⁻¹ := by
     funext q
     rcases q with ⟨β | ⟨β, i'⟩, j⟩
@@ -344,8 +344,8 @@ theorem reduction_dist_sq_le_step_error_sum {κ : ℝ} (h : WittFrameBaseLaws ζ
   have heq : ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim u g))
       (extendWeightsByZero2 a + scaledCopyWeights (B := Fin N) a (N : ℝ≥0)⁻¹) =
       ξ (Sum.elim E V) 1 (extendWeightsByZero2 a + scaledCopyWeights (B := Fin N) a (N : ℝ≥0)⁻¹) := by
-    rw [← hIntegralZero]
-    exact (hSmulCompat _ _ _ _ hV hUf).trans ((congrArg _ (imported_bound_spec Finset.univ)).trans
+    rw [← hAverageEq]
+    exact (hSmulCompat _ _ _ _ hV hUf).trans ((congrArg _ (hXiDiagonal Finset.univ)).trans
         (hSmulCompat _ _ _ _ hV h1f).symm)
   have hXiAvg : ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim u g)) (extendWeightsByZero2 a) ⊞₂
         ξ (Sum.elim E V) (Matrix.diagonal (Sum.elim u g)) (scaledCopyWeights (B := Fin N) a (N : ℝ≥0)⁻¹) =
@@ -368,7 +368,7 @@ theorem reduction_dist_sq_le_step_error_sum {κ : ℝ} (h : WittFrameBaseLaws ζ
               1 / N * blockGramEnergy κ a := by
     intro w hw
     rw [← MetricCone2.inner_self]
-    refine (hEstimate2 _ _ _ _ hV hw).trans ((gram_sum_scaled_copy_weights κ a N _).trans ?_)
+    refine (hFamilyBound16 _ _ _ _ hV hw).trans ((gram_sum_scaled_copy_weights κ a N _).trans ?_)
     have hNNe : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
     push_cast
     field_simp
@@ -406,8 +406,8 @@ theorem principal_unit_diagonal_of_estimates : PrincipalUnitDiagonalReduction :=
       reduction_dist_sq_le_step_error_sum hTorsion hAdd hScale (hSub hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT)
     (hInitial hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT)
     (fun b M hM Z w hDataZ hw => hStep hNLe p W n ζ ξ κ hn hp2 hex hTorsion hT M b hM.1 hM.2 Z w hDataZ hw)
-    (fun b x y c t hxy hl E' hEPrime => hTS hNLe hStep hTU p W n ζ ξ κ hn hp2 hex hTorsion hT E' b x y c t
-        hxy hEPrime hl)
+    (fun b x y c t hxy hl E' hEAux => hTS hNLe hStep hTU p W n ζ ξ κ hn hp2 hex hTorsion hT E' b x y c t
+        hxy hEAux hl)
     E a hE (fun β => isUnit_of_p_dvd_sub_one (hu1 β)) N hN
   refine eq_of_dist_eq_zero (le_antisymm (not_lt.1 fun hpos => ?_) dist_nonneg)
   obtain ⟨N, hN⟩ := exists_nat_gt (4 * blockGramEnergy κ a / dist (ξ E (Matrix.diagonal u) a) (ζ E a) ^ 2)

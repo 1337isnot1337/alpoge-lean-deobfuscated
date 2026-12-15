@@ -26,7 +26,7 @@ private theorem lift_iterate_ninety_nine_of_jump {K G : ℕ → ℕ} (hK : Good 
   exact (hK.iterate_le_of_le_ninety_nine (by norm_num) b).trans (hG b)
 
 theorem ten_jump_conclusion_of_inputs : NineJumpHeightBounds → ArithmeticCore.V.Main7.ShiftedBoundsOfSystemReduction → TenJumpReductionConclusion := by
-  intro all coneMetricMatrix A base G' hG'
+  intro all hStep A base G' hG'
   have hK : Good (jump2^[9] A) := base.1.jump_iterate_step_bounded 9
   have transfer_of_forall : CombinedArithmeticBounds (jump2^[9] A) := all A base _ fun _ => le_rfl
   have hJumpBase : WeakArithmeticEstimates (jump2^[9] A) := holds_full_of_jump_iterate base 9 fun _ => le_rfl
@@ -41,6 +41,6 @@ theorem ten_jump_conclusion_of_inputs : NineJumpHeightBounds → ArithmeticCore.
     have h := hG' b
     rw [Function.iterate_succ_apply'] at h
     exact h
-  exact coneMetricMatrix ArithmeticCore.V.CenteredGaussianCombinations.coordinate_zero_of_missing_block _ _ lift hJumpQuot hJumpIter.slot_optional_label_card_le hJumpIter.homogenizeOn
+  exact hStep ArithmeticCore.V.CenteredGaussianCombinations.coordinate_zero_of_missing_block _ _ lift hJumpQuot hJumpIter.slot_optional_label_card_le hJumpIter.homogenizeOn
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

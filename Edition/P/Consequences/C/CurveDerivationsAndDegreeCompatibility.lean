@@ -21,23 +21,23 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     Module.finite_of_finrank_pos (h.natDegree_eq ▸ h.natDegree_pos)
   set x : Unit → K := fun _ => t with hxDef
   have hx : AlgebraicIndependent F x := algebraicIndependent_unique_type_iff.mpr h.transcendental
-  let hSigmaNonneg : MvPolynomial Unit F →ₐ[F] TrivSqZeroExt K K :=
+  let evalHom : MvPolynomial Unit F →ₐ[F] TrivSqZeroExt K K :=
     MvPolynomial.aeval fun _ => TrivSqZeroExt.inl t + TrivSqZeroExt.inr 1
-  have h0 : (TrivSqZeroExt.fstHom F K K).comp hSigmaNonneg = MvPolynomial.aeval x :=
+  have h0 : (TrivSqZeroExt.fstHom F K K).comp evalHom = MvPolynomial.aeval x :=
     MvPolynomial.algHom_ext fun i => by
-      change (hSigmaNonneg (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)
-      simp only [hSigmaNonneg, MvPolynomial.aeval_X, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl,
+      change (evalHom (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)
+      simp only [evalHom, MvPolynomial.aeval_X, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl,
         TrivSqZeroExt.fst_inr, add_zero, hxDef]
-  have hZero10 : ∀ p, (hSigmaNonneg p).fst = MvPolynomial.aeval x p := fun p => by
+  have hZero10 : ∀ p, (evalHom p).fst = MvPolynomial.aeval x p := fun p => by
     rw [← h0]; rfl
-  have hunit : ∀ q : nonZeroDivisors (MvPolynomial Unit F), IsUnit (hSigmaNonneg q) := by
+  have hunit : ∀ q : nonZeroDivisors (MvPolynomial Unit F), IsUnit (evalHom q) := by
     intro q
     rw [TrivSqZeroExt.isUnit_iff_isUnit_fst, hZero10, isUnit_iff_ne_zero]
     intro hq
     exact nonZeroDivisors.coe_ne_zero q (hx (by rw [hq, map_zero]))
   let σ1 : FractionRing (MvPolynomial Unit F) →+* TrivSqZeroExt K K :=
-    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial Unit F)) (g := hSigmaNonneg.toRingHom) hunit
-  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) = hSigmaNonneg
+    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial Unit F)) (g := evalHom.toRingHom) hunit
+  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) = evalHom
       p :=
     fun p => IsLocalization.lift_eq _ _
   let e : FractionRing (MvPolynomial Unit F) ≃+* IntermediateField.adjoin F (Set.range x) :=
@@ -58,8 +58,8 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     change (σ1 (e.symm (e a))).fst = ((e a : L) : K)
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
-  have hVal2 : ∀ (p : MvPolynomial Unit F) (z : K) (hz : z ∈ L), MvPolynomial.aeval x p = z →
-      sigmaDual ⟨z, hz⟩ = hSigmaNonneg p := by
+  have hEvalEq : ∀ (p : MvPolynomial Unit F) (z : K) (hz : z ∈ L), MvPolynomial.aeval x p = z →
+      sigmaDual ⟨z, hz⟩ = evalHom p := by
     intro p z hz hpz
     have : e.symm ⟨z, hz⟩ = algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p
         := by
@@ -67,10 +67,10 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
       exact Subtype.ext ((he p).trans hpz).symm
     change σ1 (e.symm _) = _
     rw [this, hσ1]
-  have hLogRatio : L = F⟮t⟯ := by
+  have hLEq : L = F⟮t⟯ := by
     change IntermediateField.adjoin F (Set.range x) = IntermediateField.adjoin F {t}
     rw [hxDef, Set.range_const]
-  have : FiniteDimensional L K := by rw [hLogRatio]; exact hfin
+  have : FiniteDimensional L K := by rw [hLEq]; exact hfin
   have : Algebra.IsAlgebraic L K := Algebra.IsAlgebraic.of_finite L K
   have : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have : Algebra.FormallyEtale L K := Algebra.FormallyEtale.of_isSeparable L K
@@ -91,12 +91,12 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
   have hσ : ∀ z, (σ z).fst = z := fun z => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ
       hKerNilpotent z
-  have hLAux5 : ∀ (z : K) (hz : z ∈ L), σ z = sigmaDual ⟨z, hz⟩ := fun z hz => σ.commutes ⟨z, hz⟩
+  have hSigmaEq : ∀ (z : K) (hz : z ∈ L), σ z = sigmaDual ⟨z, hz⟩ := fun z hz => σ.commutes ⟨z, hz⟩
   have hconst : ∀ c : F, σ (algebraMap F K c) = TrivSqZeroExt.inl (algebraMap F K c) := by
     intro c
-    have hcLarge : algebraMap F K c ∈ L := L.algebraMap_mem c
-    rw [hLAux5 _ hcLarge, hVal2 (MvPolynomial.C c) _ hcLarge (MvPolynomial.aeval_C _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_C]
+    have hCMem : algebraMap F K c ∈ L := L.algebraMap_mem c
+    rw [hSigmaEq _ hCMem, hEvalEq (MvPolynomial.C c) _ hCMem (MvPolynomial.aeval_C _ _)]
+    simp only [evalHom, MvPolynomial.aeval_C]
     rfl
   let f : K →ₗ[F] K :=
     { toFun := fun z => (σ z).snd
@@ -109,8 +109,8 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     ring
   · have hxL : t ∈ L := IntermediateField.subset_adjoin _ _ ⟨(), rfl⟩
     change (σ t).snd = 1
-    rw [hLAux5 t hxL, hVal2 (MvPolynomial.X ()) t hxL (MvPolynomial.aeval_X _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_X, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,
+    rw [hSigmaEq t hxL, hEvalEq (MvPolynomial.X ()) t hxL (MvPolynomial.aeval_X _ _)]
+    simp only [evalHom, MvPolynomial.aeval_X, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,
       TrivSqZeroExt.snd_inr, zero_add]
 
 
@@ -208,7 +208,7 @@ theorem exists_degree_compatible_mv_aeval {F K : Type} [Field F] [NumberField F]
   choose H₁ A₁ B₁ hB₁ hA₁ hDegreeLe8 _ _ heq using hΨ
   set c := Fintype.card ψ
   set n := (c + 1) * (D + 1) * (g + 1)
-  have hMD : ∀ m ∈ q.support, ∀ f, m f ≤ D := fun m hm f =>
+  have hDegLe : ∀ m ∈ q.support, ∀ f, m f ≤ D := fun m hm f =>
     (MvPolynomial.monomial_le_degreeOf f hm).trans
         ((MvPolynomial.degreeOf_le_totalDegree q f).trans hq)
   have hn : c * (D * g) ≤ n := by
@@ -217,8 +217,8 @@ theorem exists_degree_compatible_mv_aeval {F K : Type} [Field F] [NumberField F]
   set B : F[X] := ∏ f, B₁ f ^ D
   set A : F[X][X] := ∑ m ∈ q.support, Polynomial.C (Polynomial.C (q.coeff m)) *
     ∏ f, (A₁ f ^ m f * Polynomial.C (B₁ f) ^ (D - m f))
-  obtain ⟨H', hHReal, hHtLe4, hHeightBound32⟩ := exists_common_coeff_height_bound A B H₀
-  refine ⟨H', hHReal, A, B, ?_, ?_, ?_, hHtLe4, hHeightBound32, ?_⟩
+  obtain ⟨H', hHNonneg, hHAux, hHeightBound32⟩ := exists_common_coeff_height_bound A B H₀
+  refine ⟨H', hHNonneg, A, B, ?_, ?_, ?_, hHAux, hHeightBound32, ?_⟩
   · exact Finset.prod_ne_zero_iff.mpr fun f _ => pow_ne_zero _ (hB₁ f)
   · have hfac : ∀ m ∈ q.support, ∀ f,
         BidegreeLe (A₁ f ^ m f * Polynomial.C (B₁ f) ^ (D - m f)) (D * g) (D * g) := by
@@ -227,8 +227,8 @@ theorem exists_degree_compatible_mv_aeval {F K : Type} [Field F] [NumberField F]
       have h2 := (h1.pow (m f)).mul
           (((BidegreeLe.const (B₁ f)).mono (hDegreeLe8 f) le_rfl).pow (D - m f))
       refine h2.mono ?_ ?_
-      · rw [← add_mul, Nat.add_sub_cancel' (hMD m hm f)]
-      · nlinarith [hMD m hm f]
+      · rw [← add_mul, Nat.add_sub_cancel' (hDegLe m hm f)]
+      · nlinarith [hDegLe m hm f]
     have hsum : BidegreeLe A (c * (D * g)) (c * (D * g)) := by
       refine BidegreeLe.sum2 _ _ fun m hm => ?_
       have := ((BidegreeLe.const (Polynomial.C (q.coeff m))).mono (a' := 0) (by simp) le_rfl).mul
@@ -247,19 +247,19 @@ theorem exists_degree_compatible_mv_aeval {F K : Type} [Field F] [NumberField F]
     simp only [← heq]
     have hD : ∀ f, aeval t (B₁ f) ^ D = aeval t (B₁ f) ^ m f * aeval t (B₁ f) ^ (D - m f) := fun f
         => by
-      rw [← pow_add, Nat.add_sub_cancel' (hMD m hm f)]
+      rw [← pow_add, Nat.add_sub_cancel' (hDegLe m hm f)]
     simp only [hD, mul_pow, Finset.prod_mul_distrib]
     ring
 
 theorem exists_degree_compatible_parameter {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] (t y : K) :
     ∃ H, DegreeCompatible F t y 1 H t := by
-  have hPair2 : ∀ v : F, (v = 0 ∨ v = 1) → ht v ≤ |ht (0 : F)| + |ht (1 : F)| := by
+  have hHtZeroOne : ∀ v : F, (v = 0 ∨ v = 1) → ht v ≤ |ht (0 : F)| + |ht (1 : F)| := by
     rintro v (rfl | rfl)
     · exact (le_abs_self _).trans (le_add_of_nonneg_right (abs_nonneg _))
     · exact (le_abs_self _).trans (le_add_of_nonneg_left (abs_nonneg _))
   refine ⟨|ht (0 : F)| + |ht (1 : F)|, Polynomial.C Polynomial.X, 1, one_ne_zero,
       ⟨?_, fun i => ?_⟩, ?_,
-    fun i j => hPair2 _ ?_, fun j => hPair2 _ ?_, ?_⟩
+    fun i j => hHtZeroOne _ ?_, fun j => hHtZeroOne _ ?_, ?_⟩
   · simp
   · rw [Polynomial.coeff_C]
     split_ifs
@@ -281,10 +281,10 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 theorem degree_compatible_mono {t y f : K} {g g' : ℕ} {H H' : ℝ} (h : DegreeCompatible F t y g H f) (hg : g ≤ g')
     (hH : H ≤ H') :
     DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, ⟨h1, h2⟩, h3, h4, h5, h6⟩ := h
+  obtain ⟨A, B, hB, ⟨h1, h2⟩, h3, h4, h5, hLast⟩ := h
   exact ⟨A, B, hB, ⟨h1.trans hg, fun i => (h2 i).trans hg⟩, h3.trans hg, fun i j => (h4 i j).trans
       hH,
-    fun j => (h5 j).trans hH, h6⟩
+    fun j => (h5 j).trans hH, hLast⟩
 
 end Mono
 

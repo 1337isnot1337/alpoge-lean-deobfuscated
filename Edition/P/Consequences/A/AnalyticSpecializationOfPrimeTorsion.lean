@@ -44,14 +44,14 @@ private theorem torsion_invariant_eq_short_expr {K : Type} [Field K] {W : Weiers
     (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0) {p : ℕ} (hp : 1 ≤ p) (T : W.toAffine.Point) :
     torsionInvariant W p T = shortTorsionInvariantExpr W.a₄ W.a₆ (fun k ↦ (k • T).xRep 0) W.Δ⁻¹ p := by
   have hb₂ : W.b₂ = 0 := by simp [b₂, h₁, h₂]
-  have hB4 : W.b₄ = 2 * W.a₄ := by simp [b₄, h₁, h₃]
-  have hB6_2 : W.b₆ = 4 * W.a₆ := by simp [b₆, h₃]
+  have hB4Eq : W.b₄ = 2 * W.a₄ := by simp [b₄, h₁, h₃]
+  have hB6Eq : W.b₆ = 4 * W.a₆ := by simp [b₆, h₃]
   have hs : ∑ k ∈ Finset.Ico 1 p, (6 * (k • T).xRep 0 ^ 2 + W.b₂ * (k • T).xRep 0 + W.b₄) =
       ∑ k ∈ Finset.Ico 1 p, (6 * (k • T).xRep 0 ^ 2 + 2 * W.a₄) :=
-    Finset.sum_congr rfl fun k _ ↦ by rw [hb₂, hB4]; ring
+    Finset.sum_congr rfl fun k _ ↦ by rw [hb₂, hB4Eq]; ring
   have hq : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • T).xRep 0) =
       ∏ k ∈ Finset.Ico 1 p, (4 * ((k • T).xRep 0 ^ 3 + W.a₄ * (k • T).xRep 0 + W.a₆)) :=
-    Finset.prod_congr rfl fun k _ ↦ by simp only [importedTwoCubic, hb₂, hB4, hB6_2]; ring
+    Finset.prod_congr rfl fun k _ ↦ by simp only [importedTwoCubic, hb₂, hB4Eq, hB6Eq]; ring
   rw [torsionInvariant, normalizedTorsionProduct, hs, hq, c4_of_short_curve h₁ h₂ h₃, shortTorsionInvariantExpr, mul_div_assoc, div_div,
     ← pow_succ, Nat.sub_add_cancel hp, div_eq_mul_inv, ← inv_pow, mul_assoc]
 
@@ -100,8 +100,8 @@ private theorem double_ne_zero_and_x_relation {F : Type} [Field F] {W : Weierstr
     simp only [Affine.negY, h₁, h₃, zero_mul, sub_zero]
     intro e
     apply hy
-    have hTwo2 : 2 * y = 0 := by linear_combination e
-    exact (mul_eq_zero.1 hTwo2).resolve_left h2
+    have hTwoYZero : 2 * y = 0 := by linear_combination e
+    exact (mul_eq_zero.1 hTwoYZero).resolve_left h2
   have e := (W.toAffine.equation_iff x y).1 h.1
   simp only [h₁, h₃, h₂] at e
   have hc : 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆ = 4 * (x ^ 3 + W.a₄ * x + W.a₆) := by
@@ -143,9 +143,9 @@ private theorem multiple_x_ne_of_order_bounds {F : Type} [Field F] {W : Weierstr
     intro h0
     rw [h0, addOrderOf_zero] at hP
     omega
-  have hkLe4 : k • P ≠ 0 :=
+  have hKSmulPNeZero : k • P ≠ 0 :=
     nsmul_ne_zero_of_lt_addOrderOf (by omega) (by omega)
-  rcases (Affine.Point.xRep_eq_xRep_iff.1 (x_rep_eq_of_eval_zero_eq hkLe4 hP0 h)) with h' | h'
+  rcases (Affine.Point.xRep_eq_xRep_iff.1 (x_rep_eq_of_eval_zero_eq hKSmulPNeZero hP0 h)) with h' | h'
   · have : (k - 1) • P = 0 := by
       have : k • P = (k - 1) • P + P := by
         rw [← succ_nsmul, Nat.sub_add_cancel (by omega)]
@@ -162,7 +162,7 @@ private theorem multiple_x_ne_of_order_bounds {F : Type} [Field F] {W : Weierstr
     omega
 
 private theorem prime_order_of_x_relations {W : WeierstrassCurve ℂ} (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0)
-    (h₃ : W.a₃ = 0) {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p) (x : ℕ → ℂ) {y : ℂ}
+    (h₃ : W.a₃ = 0) {p : ℕ} (hp : p.Prime) (hFiveLeP8 : 5 ≤ p) (x : ℕ → ℂ) {y : ℂ}
     (hS : W.toAffine.Nonsingular (x 1) y) (hy : y ≠ 0)
     (hd : duplicationXRelation W.a₄ W.a₆ (x 1) (x 2) = 0)
     (hs : ∀ k ∈ Finset.Icc 2 (p - 2), additionXRelation W.a₄ W.a₆ (x k) (x 1) (x (k + 1)) (x (k - 1)) = 0)
@@ -170,18 +170,18 @@ private theorem prime_order_of_x_relations {W : WeierstrassCurve ℂ} (h₁ : W.
     addOrderOf (Affine.Point.some _ _ hS) = p ∧
       ∀ k, 0 < k → k < p → (k • Affine.Point.some _ _ hS).xRep 0 = x k := by
   have := Fact.mk hp
-  set S := Affine.Point.some _ _ hS with hS4
+  set S := Affine.Point.some _ _ hS with hSDef13
   have hS0 : S ≠ 0 := Affine.Point.some_ne_zero _
-  have hSx : S.xRep 0 = x 1 := by simp [hS4]
+  have hXRepOne : S.xRep 0 = x 1 := by simp [hSDef13]
   have key : ∀ k, 1 ≤ k → k + 1 ≤ p - 1 → (k • S ≠ 0 ∧ (k • S).xRep 0 = x k) ∧
       ((k + 1) • S ≠ 0 ∧ ((k + 1) • S).xRep 0 = x (k + 1)) := by
     intro k hk
     induction k, hk using Nat.le_induction with
     | base =>
       intro _
-      refine ⟨⟨by simpa using hS0, by simp [hSx]⟩, ?_⟩
-      obtain ⟨hTwoS, hDLe4⟩ := double_ne_zero_and_x_relation h₁ h₂ h₃ two_ne_zero hS hy
-      refine ⟨hTwoS, ?_⟩
+      refine ⟨⟨by simpa using hS0, by simp [hXRepOne]⟩, ?_⟩
+      obtain ⟨hDoubleNeZero, hXRelation⟩ := double_ne_zero_and_x_relation h₁ h₂ h₃ two_ne_zero hS hy
+      refine ⟨hDoubleNeZero, ?_⟩
       have e := (W.toAffine.equation_iff (x 1) y).1 hS.1
       simp only [h₁, h₂, h₃] at e
       have hc0 : 4 * (x 1 ^ 3 + W.a₄ * x 1 + W.a₆) ≠ 0 := by
@@ -190,41 +190,41 @@ private theorem prime_order_of_x_relations {W : WeierstrassCurve ℂ} (h₁ : W.
         apply hy
         have : y ^ 2 = 0 := by linear_combination e + h0
         exact pow_eq_zero_iff two_ne_zero |>.1 this
-      simp only [duplicationXRelation] at hd hDLe4
+      simp only [duplicationXRelation] at hd hXRelation
       have : ((2 • S).xRep 0 - x 2) * (4 * (x 1 ^ 3 + W.a₄ * x 1 + W.a₆)) = 0 := by
-        linear_combination hDLe4 - hd
+        linear_combination hXRelation - hd
       simpa [sub_eq_zero] using (mul_eq_zero.1 this).resolve_right hc0
     | succ k hk ih =>
       intro hk'
-      obtain ⟨⟨hkReal, hkx⟩, ⟨hKTen, hIndRight2⟩⟩ := ih (by omega)
+      obtain ⟨⟨hKNeZero, hkx⟩, ⟨hKTen, hIndRight2⟩⟩ := ih (by omega)
       refine ⟨⟨hKTen, hIndRight2⟩, ?_⟩
       have hmem : k + 1 ∈ Finset.Icc 2 (p - 2) := Finset.mem_Icc.2 ⟨by omega, by omega⟩
-      have hNonzero5 : ((k + 1) • S).xRep 0 ≠ S.xRep 0 := by rw [hIndRight2, hSx]; exact hNonzero _ hmem
-      obtain ⟨hSum, hsum⟩ := add_ne_zero_and_x_relation h₁ h₂ h₃ hKTen hS0 hNonzero5
-      have hAdd2 : (k + 1) • S + S = (k + 1 + 1) • S := (succ_nsmul S (k + 1)).symm
+      have hXRepNeBase : ((k + 1) • S).xRep 0 ≠ S.xRep 0 := by rw [hIndRight2, hXRepOne]; exact hNonzero _ hmem
+      obtain ⟨hAddFormula, hsum⟩ := add_ne_zero_and_x_relation h₁ h₂ h₃ hKTen hS0 hXRepNeBase
+      have hSumNeZero : (k + 1) • S + S = (k + 1 + 1) • S := (succ_nsmul S (k + 1)).symm
       have hsub : (k + 1) • S - S = k • S := by rw [succ_nsmul, add_sub_cancel_right]
-      rw [hAdd2, hsub, hIndRight2, hSx, hkx] at hsum
-      rw [hAdd2] at hSum
-      refine ⟨hSum, ?_⟩
+      rw [hSumNeZero, hsub, hIndRight2, hXRepOne, hkx] at hsum
+      rw [hSumNeZero] at hAddFormula
+      refine ⟨hAddFormula, ?_⟩
       have h' := hs _ hmem
       simp only [Nat.add_sub_cancel] at h'
       simp only [additionXRelation] at hsum h'
-      have hDistLe5 : (x (k + 1) - x 1) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.2 (hNonzero _ hmem))
+      have hSuccSmul : (x (k + 1) - x 1) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.2 (hNonzero _ hmem))
       have : (((k + 1 + 1) • S).xRep 0 - x (k + 1 + 1)) * (x (k + 1) - x 1) ^ 2 = 0 := by
         linear_combination hsum - h'
-      simpa [sub_eq_zero] using (mul_eq_zero.1 this).resolve_right hDistLe5
-  have imported_bound_spec : ∀ k, 0 < k → k < p → k • S ≠ 0 ∧ (k • S).xRep 0 = x k := by
+      simpa [sub_eq_zero] using (mul_eq_zero.1 this).resolve_right hSuccSmul
+  have hDiffSqNeZero : ∀ k, 0 < k → k < p → k • S ≠ 0 ∧ (k • S).xRep 0 = x k := by
     intro k hk hkp
-    by_cases hkBound6 : k + 1 ≤ p - 1
-    · exact (key k hk hkBound6).1
+    by_cases hKUpper7 : k + 1 ≤ p - 1
+    · exact (key k hk hKUpper7).1
     · have h := (key (p - 2) (by omega) (by omega)).2
       have hk' : p - 2 + 1 = k := by omega
       rw [hk'] at h
       exact h
-  refine ⟨?_, fun k hk hkp ↦ (imported_bound_spec k hk hkp).2⟩
-  obtain ⟨hLowerBound, hLogX⟩ := imported_bound_spec (p - 1) (by omega) (by omega)
+  refine ⟨?_, fun k hk hkp ↦ (hDiffSqNeZero k hk hkp).2⟩
+  obtain ⟨hAllMultiples, hXRepSpec⟩ := hDiffSqNeZero (p - 1) (by omega) (by omega)
   have hxr : ((p - 1) • S).xRep = S.xRep :=
-    x_rep_eq_of_eval_zero_eq hLowerBound hS0 (by rw [hLogX, hlast, hSx])
+    x_rep_eq_of_eval_zero_eq hAllMultiples hS0 (by rw [hXRepSpec, hlast, hXRepOne])
   have hsplit : (p - 1) • S = (p - 2) • S + S := by
     rw [← succ_nsmul]
     congr 1
@@ -233,7 +233,7 @@ private theorem prime_order_of_x_relations {W : WeierstrassCurve ℂ} (h₁ : W.
     rcases Affine.Point.xRep_eq_xRep_iff.1 hxr with h | h
     · exfalso
       rw [hsplit, add_eq_right] at h
-      exact (imported_bound_spec (p - 2) (by omega) (by omega)).1 h
+      exact (hDiffSqNeZero (p - 2) (by omega) (by omega)).1 h
     · have : p • S = (p - 1) • S + S := by
         rw [← succ_nsmul]
         congr 1
@@ -345,8 +345,8 @@ private theorem addition_relation_of_multiples {F : Type} [Field F] {W : Weierst
     intro h0
     rw [h0, addOrderOf_zero] at hP
     omega
-  have hkLe4 : k • P ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (by omega)
-  have h := (add_ne_zero_and_x_relation h₁ h₂ h₃ hkLe4 hP0 (multiple_x_ne_of_order_bounds hP hk hkp)).2
+  have hKSmulPNeZero : k • P ≠ 0 := nsmul_ne_zero_of_lt_addOrderOf (by omega) (by omega)
+  have h := (add_ne_zero_and_x_relation h₁ h₂ h₃ hKSmulPNeZero hP0 (multiple_x_ne_of_order_bounds hP hk hkp)).2
   have hs : k • P = (k - 1) • P + P := by rw [← succ_nsmul, Nat.sub_add_cancel (by omega)]
   rw [← succ_nsmul] at h
   rwa [show k • P - P = (k - 1) • P by rw [hs, add_sub_cancel_right]] at h
@@ -359,40 +359,40 @@ private theorem order_sub_one_multiple_x_eq {F : Type} [Field F] {W : Weierstras
   rw [eq_neg_of_add_eq_zero_left h, Affine.Point.xRep_neg]
 
 theorem specialize_analytic_prime_torsion : AnalyticTorsionFamilyExists := by
-  intro j₀ p T f hjZero hp hFifth hT hf
-  have hfa2 : ∀ k, 0 < k → k < p → AnalyticAt ℂ (f k) 0 := fun k h1 h2 ↦ (hf k h1 h2).1
-  set X := analyticMultipleX f p hfa2 with hLiftEq
+  intro j₀ p T f hTorsion hp hFiveLeP8 hT hf
+  have hAnalytic : ∀ k, 0 < k → k < p → AnalyticAt ℂ (f k) 0 := fun k h1 h2 ↦ (hf k h1 h2).1
+  set X := analyticMultipleX f p hAnalytic with hLiftEq
   set A := analyticSpecialJA4 j₀ with hADef
   set B := analyticSpecialJA6 j₀ with hBDef
   set D : analyticAtZeroRing := -16 * (4 * A ^ 3 + 27 * B ^ 2) with hDDef
   have hsL := special_j_family_short j₀ (HahnSeries.single 1 1 : LaurentSeries ℂ)
   have hs := fun t : ℂ ↦ special_j_family_short j₀ t
-  have hApprox : ∀ t, evalAt2 t A = (specialJFamily j₀ t).a₄ := eval_analytic_special_j_a4 j₀
+  have hEvalA : ∀ t, evalAt2 t A = (specialJFamily j₀ t).a₄ := eval_analytic_special_j_a4 j₀
   have hBt : ∀ t, evalAt2 t B = (specialJFamily j₀ t).a₆ := eval_analytic_special_j_a6 j₀
-  have hDNe : ∀ t, evalAt2 t D = (specialJFamily j₀ t).Δ := by
+  have hEvalD : ∀ t, evalAt2 t D = (specialJFamily j₀ t).Δ := by
     intro t
-    rw [discriminant_of_short_curve (hs t).1 (hs t).2.1 (hs t).2.2, ← hApprox, ← hBt]
+    rw [discriminant_of_short_curve (hs t).1 (hs t).2.1 (hs t).2.2, ← hEvalA, ← hBt]
     simp [hDDef, map_ofNat]
   have hD0 : evalAt2 0 D ≠ 0 := by
-    rw [hDNe, discriminant_of_short_curve (hs 0).1 (hs 0).2.1 (hs 0).2.2]
-    rcases hjZero with h | h <;> simp [h, specialJFamily]
-  set E := pointwiseInv D hD0 with hEEq
-  have hLeftAux : ∀ k, 0 < k → k < p → toLaurentSeries2 (X k) = (k • T).xRep 0 := fun k h1 h2 ↦ by
-    rw [hLiftEq, laurent_analytic_multiple_x hfa2 h1 h2, (hf k h1 h2).2]
-  have hXAux6 : ∀ k, 0 < k → k < p → ∀ t, evalAt2 t (X k) = f k t := fun k h1 h2 t ↦
-    eval_analytic_multiple_x hfa2 h1 h2 t
-  have hAL : toLaurentSeries2 A = (specialJLaurentCurve ℂ j₀).a₄ := laurent_analytic_special_j_a4 j₀
-  have hB2 : toLaurentSeries2 B = (specialJLaurentCurve ℂ j₀).a₆ := laurent_analytic_special_j_a6 j₀
+    rw [hEvalD, discriminant_of_short_curve (hs 0).1 (hs 0).2.1 (hs 0).2.2]
+    rcases hTorsion with h | h <;> simp [h, specialJFamily]
+  set E := pointwiseInv D hD0 with hEDef26
+  have hSeriesX : ∀ k, 0 < k → k < p → toLaurentSeries2 (X k) = (k • T).xRep 0 := fun k h1 h2 ↦ by
+    rw [hLiftEq, laurent_analytic_multiple_x hAnalytic h1 h2, (hf k h1 h2).2]
+  have hEvalXk : ∀ k, 0 < k → k < p → ∀ t, evalAt2 t (X k) = f k t := fun k h1 h2 t ↦
+    eval_analytic_multiple_x hAnalytic h1 h2 t
+  have hSeriesA : toLaurentSeries2 A = (specialJLaurentCurve ℂ j₀).a₄ := laurent_analytic_special_j_a4 j₀
+  have hSeriesB : toLaurentSeries2 B = (specialJLaurentCurve ℂ j₀).a₆ := laurent_analytic_special_j_a6 j₀
   have hDL : toLaurentSeries2 D = (specialJLaurentCurve ℂ j₀).Δ := by
     rw [discriminant_of_short_curve hsL.1 hsL.2.1 hsL.2.2]
-    simp [hDDef, hAL, hB2, map_ofNat]
-  have hXBound5 : toLaurentSeries2 E = (specialJLaurentCurve ℂ j₀).Δ⁻¹ := by rw [hEEq, toLaurent_pointwiseInv, hDL]
+    simp [hDDef, hSeriesA, hSeriesB, map_ofNat]
+  have hSeriesE : toLaurentSeries2 E = (specialJLaurentCurve ℂ j₀).Δ⁻¹ := by rw [hEDef26, toLaurent_pointwiseInv, hDL]
   have hp1 : 0 < 1 := one_pos
-  have hpAux7 : 1 < p := by omega
-  have hOneLeTPow : T.xRep 0 = HahnSeries.ofPowerSeries ℤ ℂ (taylorSeries2 (f 1)) := by
-    have := (hf 1 hp1 hpAux7).2
+  have hOneLtP : 1 < p := by omega
+  have hXRepSeries : T.xRep 0 = HahnSeries.ofPowerSeries ℤ ℂ (taylorSeries2 (f 1)) := by
+    have := (hf 1 hp1 hOneLtP).2
     rwa [one_nsmul] at this
-  obtain ⟨T₀, hT₀, hTZeroSpec⟩ := special_j_torsion_specialization ℂ j₀ p T (taylorSeries2 (f 1)) hp hFifth hT hOneLeTPow
+  obtain ⟨T₀, hT₀, hTZeroSpec⟩ := special_j_torsion_specialization ℂ j₀ p T (taylorSeries2 (f 1)) hp hFiveLeP8 hT hXRepSeries
   have hx0 : ∀ k, 0 < k → k < p → (k • T₀).xRep 0 = f k 0 := by
     intro k h1 h2
     obtain ⟨x, hx, hc⟩ := hTZeroSpec k h1 h2
@@ -402,35 +402,35 @@ theorem specialize_analytic_prime_torsion : AnalyticTorsionFamilyExists := by
     have h := (map_ne_zero_iff (HahnSeries.C (Γ := ℤ) (R := ℂ)) HahnSeries.C_injective).2
       (two_ne_zero : (2 : ℂ) ≠ 0)
     rwa [map_ofNat] at h
-  have hDLeG : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (duplicationXRelation A B (X 1) (X 2)) = 0 := by
+  have hRelVanish : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (duplicationXRelation A B (X 1) (X 2)) = 0 := by
     refine eventually_eval_zero_of_toLaurent_zero ?_
-    rw [map_duplication_x_relation, hAL, hB2, hLeftAux 1 hp1 hpAux7, hLeftAux 2 two_pos (by omega), one_nsmul]
+    rw [map_duplication_x_relation, hSeriesA, hSeriesB, hSeriesX 1 hp1 hOneLtP, hSeriesX 2 two_pos (by omega), one_nsmul]
     exact duplication_relation_of_order hsL.1 hsL.2.1 hsL.2.2 hL2 hT (by omega)
   have hsG : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ k ∈ Finset.Icc 2 (p - 2),
       evalAt2 t (additionXRelation A B (X k) (X 1) (X (k + 1)) (X (k - 1))) = 0 := by
     refine (Filter.eventually_all_finset _).2 fun k hk ↦ eventually_eval_zero_of_toLaurent_zero ?_
-    obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Icc.1 hk
-    rw [map_addition_x_relation, hAL, hB2, hLeftAux k (by omega) (by omega), hLeftAux 1 hp1 hpAux7,
-      hLeftAux (k + 1) (by omega) (by omega), hLeftAux (k - 1) (by omega) (by omega), one_nsmul]
-    exact addition_relation_of_multiples hsL.1 hsL.2.1 hsL.2.2 hT hkBound5 (by omega)
-  have hGScale : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (X (p - 1) - X 1) = 0 := by
+    obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Icc.1 hk
+    rw [map_addition_x_relation, hSeriesA, hSeriesB, hSeriesX k (by omega) (by omega), hSeriesX 1 hp1 hOneLtP,
+      hSeriesX (k + 1) (by omega) (by omega), hSeriesX (k - 1) (by omega) (by omega), one_nsmul]
+    exact addition_relation_of_multiples hsL.1 hsL.2.1 hsL.2.2 hT hKLower15 (by omega)
+  have hEndpointEq : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (X (p - 1) - X 1) = 0 := by
     refine eventually_eval_zero_of_toLaurent_zero ?_
-    rw [map_sub, hLeftAux (p - 1) (by omega) (by omega), hLeftAux 1 hp1 hpAux7, one_nsmul,
+    rw [map_sub, hSeriesX (p - 1) (by omega) (by omega), hSeriesX 1 hp1 hOneLtP, one_nsmul,
       order_sub_one_multiple_x_eq hT (by omega), sub_self]
-  have hApproxDist : ∀ g : analyticAtZeroRing, evalAt2 0 g ≠ 0 → ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t g ≠ 0 :=
+  have hEventuallyNonzero : ∀ g : analyticAtZeroRing, evalAt2 0 g ≠ 0 → ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t g ≠ 0 :=
     fun g hg ↦ (analyticAt_of_mem2 g).continuousAt.eventually_ne hg
-  have hVecMulNe : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ k ∈ Finset.Icc 2 (p - 2), evalAt2 t (X k - X 1) ≠ 0 := by
-    refine (Filter.eventually_all_finset _).2 fun k hk ↦ hApproxDist _ ?_
-    obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Icc.1 hk
-    rw [map_sub, hXAux6 k (by omega) (by omega), hXAux6 1 hp1 hpAux7, ← hx0 k (by omega) (by omega),
-      ← hx0 1 hp1 hpAux7, one_nsmul, sub_ne_zero]
-    exact multiple_x_ne_of_order_bounds hT₀ hkBound5 (by omega)
-  have hMonoEq : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (X 1 ^ 3 + A * X 1 + B) ≠ 0 := by
-    refine hApproxDist _ ?_
+  have hMiddleNeZero : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ k ∈ Finset.Icc 2 (p - 2), evalAt2 t (X k - X 1) ≠ 0 := by
+    refine (Filter.eventually_all_finset _).2 fun k hk ↦ hEventuallyNonzero _ ?_
+    obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Icc.1 hk
+    rw [map_sub, hEvalXk k (by omega) (by omega), hEvalXk 1 hp1 hOneLtP, ← hx0 k (by omega) (by omega),
+      ← hx0 1 hp1 hOneLtP, one_nsmul, sub_ne_zero]
+    exact multiple_x_ne_of_order_bounds hT₀ hKLower15 (by omega)
+  have hCubicNeZero : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t (X 1 ^ 3 + A * X 1 + B) ≠ 0 := by
+    refine hEventuallyNonzero _ ?_
     have hs0 := hs 0
-    simp only [map_add, map_mul, map_pow, hXAux6 1 hp1 hpAux7, hApprox, hBt, ← hx0 1 hp1 hpAux7, one_nsmul]
+    simp only [map_add, map_mul, map_pow, hEvalXk 1 hp1 hOneLtP, hEvalA, hBt, ← hx0 1 hp1 hOneLtP, one_nsmul]
     exact short_cubic_ne_zero_of_order hs0.1 hs0.2.1 hs0.2.2 hT₀ (by omega)
-  have hGEq3 : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t D ≠ 0 := hApproxDist D hD0
+  have hDeltaNeZero : ∀ᶠ t in 𝓝 (0 : ℂ), evalAt2 t D ≠ 0 := hEventuallyNonzero D hD0
   let y : ℂ → ℂ := fun t ↦ Classical.choose
     (IsAlgClosed.exists_eq_mul_self (f 1 t ^ 3 + (specialJFamily j₀ t).a₄ * f 1 t + (specialJFamily j₀ t).a₆))
   have hy : ∀ t, f 1 t ^ 3 + (specialJFamily j₀ t).a₄ * f 1 t + (specialJFamily j₀ t).a₆ = y t * y t :=
@@ -439,52 +439,52 @@ theorem specialize_analytic_prime_torsion : AnalyticTorsionFamilyExists := by
   let S : (t : ℂ) → (specialJFamily j₀ t).toAffine.Point := fun t ↦
     if h : (specialJFamily j₀ t).toAffine.Nonsingular (f 1 t) (y t) then Affine.Point.some _ _ h else 0
   set J : analyticAtZeroRing := (-48 * A) ^ 3 * E with hJDef2
-  have hIndexJ : (fun t : ℂ ↦ jInv2 (specialJFamily j₀ t)) = (J : ℂ → ℂ) := by
+  have hJFamilyEq : (fun t : ℂ ↦ jInv2 (specialJFamily j₀ t)) = (J : ℂ → ℂ) := by
     funext t
     show _ = evalAt2 t J
     rw [jInv2, c4_of_short_curve (hs t).1 (hs t).2.1 (hs t).2.2, div_eq_mul_inv, hJDef2, map_mul, map_pow,
-      map_mul, hEEq, evalAt_pointwiseInv, hDNe, hApprox]
+      map_mul, hEDef26, evalAt_pointwiseInv, hEvalD, hEvalA]
     simp [map_ofNat]
   refine ⟨(shortTorsionInvariantExpr A B X E p : analyticAtZeroRing), S, analyticAt_of_mem2 _, ?_, ?_, ?_, ?_,
     ?_⟩
   · show toLaurentSeries2 _ = _
-    rw [map_short_torsion_invariant_expr, hAL, hB2, hXBound5, torsion_invariant_eq_short_expr hsL.1 hsL.2.1 hsL.2.2 (by omega) T]
+    rw [map_short_torsion_invariant_expr, hSeriesA, hSeriesB, hSeriesE, torsion_invariant_eq_short_expr hsL.1 hsL.2.1 hsL.2.2 (by omega) T]
     refine short_torsion_invariant_expr_congr _ _ _ fun k hk ↦ ?_
-    obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Ico.1 hk
-    exact hLeftAux k (by omega) hkBound6
-  · rw [hIndexJ]
+    obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Ico.1 hk
+    exact hSeriesX k (by omega) hKUpper7
+  · rw [hJFamilyEq]
     exact analyticAt_of_mem2 J
-  · rw [hIndexJ]
+  · rw [hJFamilyEq]
     show toLaurentSeries2 J = _
-    rw [hJDef2, map_mul, map_pow, map_mul, hXBound5, hAL, jInv2, c4_of_short_curve hsL.1 hsL.2.1 hsL.2.2,
+    rw [hJDef2, map_mul, map_pow, map_mul, hSeriesE, hSeriesA, jInv2, c4_of_short_curve hsL.1 hsL.2.1 hsL.2.2,
       div_eq_mul_inv]
     simp [map_ofNat]
-  · filter_upwards [nhdsWithin_le_nhds hGEq3, self_mem_nhdsWithin] with t hΔ ht
-    rw [hDNe] at hΔ
-    have hPos12 : t ≠ 0 := ht
+  · filter_upwards [nhdsWithin_le_nhds hDeltaNeZero, self_mem_nhdsWithin] with t hΔ ht
+    rw [hEvalD] at hΔ
+    have hTNeZero : t ≠ 0 := ht
     intro h
     rw [jInv2, div_eq_iff hΔ, c4_of_short_curve (hs t).1 (hs t).2.1 (hs t).2.2,
       discriminant_of_short_curve (hs t).1 (hs t).2.1 (hs t).2.2] at h
-    rcases hjZero with hj | hj <;> simp [hj, specialJFamily] at h
-    · exact hPos12 h
-    · exact hPos12 (pow_eq_zero_iff two_ne_zero |>.1
+    rcases hTorsion with hj | hj <;> simp [hj, specialJFamily] at h
+    · exact hTNeZero h
+    · exact hTNeZero (pow_eq_zero_iff two_ne_zero |>.1
         (by linear_combination (1 / 2176782336 : ℂ) * h))
-  · filter_upwards [hDLeG, hsG, hGScale, hVecMulNe, hMonoEq, hGEq3] with t h1 h2 h3 h4 h5 h6
-    rw [map_duplication_x_relation, hApprox, hBt, hXAux6 1 hp1 hpAux7, hXAux6 2 two_pos (by omega)] at h1
+  · filter_upwards [hRelVanish, hsG, hEndpointEq, hMiddleNeZero, hCubicNeZero, hDeltaNeZero] with t h1 h2 h3 h4 h5 h6
+    rw [map_duplication_x_relation, hEvalA, hBt, hEvalXk 1 hp1 hOneLtP, hEvalXk 2 two_pos (by omega)] at h1
     have h2' : ∀ k ∈ Finset.Icc 2 (p - 2), additionXRelation (specialJFamily j₀ t).a₄ (specialJFamily j₀ t).a₆
         (f k t) (f 1 t) (f (k + 1) t) (f (k - 1) t) = 0 := fun k hk ↦ by
-      obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Icc.1 hk
+      obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Icc.1 hk
       have := h2 k hk
-      rwa [map_addition_x_relation, hApprox, hBt, hXAux6 k (by omega) (by omega), hXAux6 1 hp1 hpAux7,
-        hXAux6 (k + 1) (by omega) (by omega), hXAux6 (k - 1) (by omega) (by omega)] at this
-    rw [map_sub, hXAux6 (p - 1) (by omega) (by omega), hXAux6 1 hp1 hpAux7, sub_eq_zero] at h3
-    have hFour2 : ∀ k ∈ Finset.Icc 2 (p - 2), f k t ≠ f 1 t := fun k hk ↦ by
-      obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Icc.1 hk
+      rwa [map_addition_x_relation, hEvalA, hBt, hEvalXk k (by omega) (by omega), hEvalXk 1 hp1 hOneLtP,
+        hEvalXk (k + 1) (by omega) (by omega), hEvalXk (k - 1) (by omega) (by omega)] at this
+    rw [map_sub, hEvalXk (p - 1) (by omega) (by omega), hEvalXk 1 hp1 hOneLtP, sub_eq_zero] at h3
+    have hDistinct : ∀ k ∈ Finset.Icc 2 (p - 2), f k t ≠ f 1 t := fun k hk ↦ by
+      obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Icc.1 hk
       have := h4 k hk
-      rwa [map_sub, hXAux6 k (by omega) (by omega), hXAux6 1 hp1 hpAux7, sub_ne_zero] at this
-    rw [map_add, map_add, map_mul, map_pow, hXAux6 1 hp1 hpAux7, hApprox, hBt] at h5
-    rw [hDNe] at h6
-    have hDenom2 : y t ≠ 0 := by
+      rwa [map_sub, hEvalXk k (by omega) (by omega), hEvalXk 1 hp1 hOneLtP, sub_ne_zero] at this
+    rw [map_add, map_add, map_mul, map_pow, hEvalXk 1 hp1 hOneLtP, hEvalA, hBt] at h5
+    rw [hEvalD] at h6
+    have hYNeZero : y t ≠ 0 := by
       intro h0
       apply h5
       rw [hy t, h0, mul_zero]
@@ -494,15 +494,15 @@ theorem specialize_analytic_prime_torsion : AnalyticTorsionFamilyExists := by
       simp only [(hs t).1, (hs t).2.1, (hs t).2.2]
       linear_combination (-1 : ℂ) * hy t
     have hSt : S t = Affine.Point.some _ _ hns := by simp [S, hns]
-    obtain ⟨hValEq, hmul⟩ := prime_order_of_x_relations (hs t).1 (hs t).2.1 (hs t).2.2 hp hFifth
-      (fun k ↦ f k t) hns hDenom2 h1 h2' hFour2 h3
+    obtain ⟨hSumRel, hmul⟩ := prime_order_of_x_relations (hs t).1 (hs t).2.1 (hs t).2.2 hp hFiveLeP8
+      (fun k ↦ f k t) hns hYNeZero h1 h2' hDistinct h3
     rw [hSt]
-    refine ⟨hValEq, ?_, hmul⟩
+    refine ⟨hSumRel, ?_, hmul⟩
     show evalAt2 t (shortTorsionInvariantExpr A B X E p) = _
-    rw [map_short_torsion_invariant_expr, torsion_invariant_eq_short_expr (hs t).1 (hs t).2.1 (hs t).2.2 (by omega), hEEq,
-      evalAt_pointwiseInv, hDNe, hApprox, hBt]
+    rw [map_short_torsion_invariant_expr, torsion_invariant_eq_short_expr (hs t).1 (hs t).2.1 (hs t).2.2 (by omega), hEDef26,
+      evalAt_pointwiseInv, hEvalD, hEvalA, hBt]
     refine short_torsion_invariant_expr_congr _ _ _ fun k hk ↦ ?_
-    obtain ⟨hkBound5, hkBound6⟩ := Finset.mem_Ico.1 hk
-    rw [hXAux6 k (by omega) hkBound6, hmul k (by omega) hkBound6]
+    obtain ⟨hKLower15, hKUpper7⟩ := Finset.mem_Ico.1 hk
+    rw [hEvalXk k (by omega) hKUpper7, hmul k (by omega) hKUpper7]
 
 end ArithmeticResults

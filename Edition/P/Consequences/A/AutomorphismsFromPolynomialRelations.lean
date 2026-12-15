@@ -15,13 +15,13 @@ open ArithmeticCore.V.Vojta MvPolynomial
 
 private def aevalRangeEquivOfMutualSpecialisation {Ω ι : Type} [Field Ω] (u v : ι → Ω) (huv : Specialises2 u v) (hvu : Specialises2 v u) :
     (aeval u : MvPolynomial ι ℤ →ₐ[ℤ] Ω).range ≃ₐ[ℤ] (aeval v : MvPolynomial ι ℤ →ₐ[ℤ] Ω).range :=
-  have hKer : RingHom.ker (aeval u : MvPolynomial ι ℤ →ₐ[ℤ] Ω).rangeRestrict =
+  have hKerEq : RingHom.ker (aeval u : MvPolynomial ι ℤ →ₐ[ℤ] Ω).rangeRestrict =
       RingHom.ker (aeval v : MvPolynomial ι ℤ →ₐ[ℤ] Ω).rangeRestrict := by
     ext p
     simp only [RingHom.mem_ker, Subtype.ext_iff, AlgHom.rangeRestrict, AlgHom.coe_codRestrict, ZeroMemClass.coe_zero]
     exact ⟨huv p, hvu p⟩
   (Ideal.quotientKerAlgEquivOfSurjective (AlgHom.rangeRestrict_surjective _)).symm.trans
-    ((Ideal.quotientEquivAlgOfEq ℤ hKer).trans
+    ((Ideal.quotientEquivAlgOfEq ℤ hKerEq).trans
       (Ideal.quotientKerAlgEquivOfSurjective (AlgHom.rangeRestrict_surjective _)))
 
 private theorem range_equiv_apply_aeval {Ω ι : Type} [Field Ω] (u v : ι → Ω) (huv : Specialises2 u v)
@@ -111,7 +111,7 @@ theorem exists_restriction_to_algebraic_closure {E Ω : Type} [Field E] [CharZer
   have hmem : ∀ (t : Ω ≃+* Ω) (a : E), ∃ b, algebraMap E Ω b = t (algebraMap E Ω a) := by
     intro t a
     obtain ⟨p, hp0, hpa⟩ := Algebra.IsAlgebraic.isAlgebraic (R := ℚ) a
-    have hqPos2 : p.map (algebraMap ℚ E) ≠ 0 := Polynomial.map_ne_zero hp0
+    have hMapNe : p.map (algebraMap ℚ E) ≠ 0 := Polynomial.map_ne_zero hp0
     have hx : Polynomial.aeval (t (algebraMap E Ω a)) (p.map (algebraMap ℚ E)) = 0 := by
       have h0 : Polynomial.aeval (algebraMap E Ω a) (p.map (algebraMap ℚ E)) = 0 := by
         rw [Polynomial.aeval_algebraMap_apply, Polynomial.aeval_map_algebraMap, hpa, map_zero]
@@ -122,7 +122,7 @@ theorem exists_restriction_to_algebraic_closure {E Ω : Type} [Field E] [CharZer
       convert h1 using 2
       · exact Subsingleton.elim _ _
       · rfl
-    have hint : IsIntegral E (t (algebraMap E Ω a)) := (show IsAlgebraic E _ from ⟨_, hqPos2, hx⟩).isIntegral
+    have hint : IsIntegral E (t (algebraMap E Ω a)) := (show IsAlgebraic E _ from ⟨_, hMapNe, hx⟩).isIntegral
     exact minpoly.mem_range_of_degree_eq_one E _
       (IsAlgClosed.degree_eq_one_of_irreducible E (minpoly.irreducible hint))
   choose g hg using hmem s

@@ -36,13 +36,13 @@ private lemma exp_sum_diag_unit_pow_entry (h : ExponentialSumClosureLaws)
     (i : Fin k) (a b : Fin N) :
     IsExponentialSum fun n : Fin k → ℤ =>
       ((A ^ n i : (Matrix (Fin N) (Fin N) K)ˣ) : Matrix (Fin N) (Fin N) K) a b := by
-  obtain ⟨P, μ, hMuSpec12⟩ := hA
+  obtain ⟨P, μ, hDecomp⟩ := hA
   have hμ : ∀ t, μ t ≠ 0 := by
     intro t ht
-    have hDetAux4 := Matrix.isUnits_det_units A
-    rw [hMuSpec12, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal,
-      Finset.prod_eq_zero (Finset.mem_univ t) ht] at hDetAux4
-    simp at hDetAux4
+    have hDetIsUnit := Matrix.isUnits_det_units A
+    rw [hDecomp, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal,
+      Finset.prod_eq_zero (Finset.mem_univ t) ht] at hDetIsUnit
+    simp at hDetIsUnit
   obtain ⟨u, hu⟩ : ∃ u : Fin N → Kˣ, ∀ t, (u t : K) = μ t :=
     ⟨fun t => Units.mk0 _ (hμ t), fun _ => rfl⟩
   obtain ⟨φ, hφ⟩ : ∃ φ : (Fin N → Kˣ) →* (Matrix (Fin N) (Fin N) K)ˣ,
@@ -51,7 +51,7 @@ private lemma exp_sum_diag_unit_pow_entry (h : ExponentialSumClosureLaws)
       MulEquiv.piUnits.symm.toMonoidHom, fun _ => rfl⟩
   have hA' : A = P * φ u * P⁻¹ := by
     ext : 1
-    rw [Units.val_mul, Units.val_mul, hφ, hMuSpec12]
+    rw [Units.val_mul, Units.val_mul, hφ, hDecomp]
     congr 2
     exact Matrix.diagonal_eq_diagonal_iff.mpr fun t => (hu t).symm
   have key : ∀ n : Fin k → ℤ, ((A ^ n i : (Matrix (Fin N) (Fin N) K)ˣ) : Matrix (Fin N) (Fin N) K)

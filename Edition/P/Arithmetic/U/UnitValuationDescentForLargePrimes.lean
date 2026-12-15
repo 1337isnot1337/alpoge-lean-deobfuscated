@@ -9,7 +9,7 @@ public import P.Consequences.H.HeightInvarianceAndRootBound
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 open scoped Classical
@@ -67,11 +67,11 @@ end LargePrimeLocalBound
 
 open LargePrimeLocalBound in
 theorem large_prime_local_bound_of_inputs : LargePrimeLocalBound := by
-  intro hExpansionInput2 hOrderBound3 hZetaExists2 hAlg hWeightStep hSplitData hTAction hNO F _ _ W p hΔ hp hPhiAux2 hdeg hN
+  intro hExpansionInput2 hOrderBound hZetaExists hAlg hWeightStep hSplitData hTAction hNO F _ _ W p hΔ hp hPhiAux hMonicRel hN
   have := Fact.mk hp
-  have hPow20 : 20 ≤ p := twenty_le_of_huge_prime_threshold_le hPhiAux2
-  obtain ⟨hUpperEstimate, hDivEq2⟩ := hNO F W p hΔ hp hPow20 hN
-  rcases hTAction F W p hΔ hp hPhiAux2 hdeg hN with hUpper | hVal2
+  have hPow20 : 20 ≤ p := twenty_le_of_huge_prime_threshold_le hPhiAux
+  obtain ⟨hUpperEstimate, hLogHeight⟩ := hNO F W p hΔ hp hPow20 hN
+  rcases hTAction F W p hΔ hp hPhiAux hMonicRel hN with hUpper | hVal2
   · exact Or.inl hUpper
   right
   have hp3 : p % 3 ≠ 0 := by
@@ -79,61 +79,60 @@ theorem large_prime_local_bound_of_inputs : LargePrimeLocalBound := by
     have := (Nat.Prime.eq_one_or_self_of_dvd hp 3 (Nat.dvd_of_mod_eq_zero h0)).resolve_left (by norm_num)
     omega
   set k := if p % 3 = 2 then 2 else 10 with hk
-  have hKTen : p % 3 ≠ 2 → k = 10 := fun h => by simp [hk, h]
-  have hAlgK : k = 2 ∨ k = 10 ∧ ∀ v : HeightOneSpectrum (𝓞 F), v.valuation F ((6 * p : ℕ) : F) = 1 →
+  have hkTen : p % 3 ≠ 2 → k = 10 := fun h => by simp [hk, h]
+  have hkCases : k = 2 ∨ k = 10 ∧ ∀ v : HeightOneSpectrum (𝓞 F), v.valuation F ((6 * p : ℕ) : F) = 1 →
       0 ≤ projectiveVanishingOrder v (jInv2 W) → (3 : ℤ) ∣ projectiveVanishingOrder v W.Δ := by
     by_cases h2 : p % 3 = 2
     · exact Or.inl (by simp [hk, h2])
-    · refine Or.inr ⟨hKTen h2, fun v hWitness hj => hDivEq2 (by omega) v (by simpa using hWitness) hj⟩
-  refine hSplitData F W p k hΔ (by omega) hAlgK hUpperEstimate ?_
-  obtain ⟨L, _, _, _, y, hcyc, hy, hLow4, hInd2⟩ := hVal2
+    · refine Or.inr ⟨hkTen h2, fun v hWitness hj => hLogHeight (by omega) v (by simpa using hWitness) hj⟩
+  refine hSplitData F W p k hΔ (by omega) hkCases hUpperEstimate ?_
+  obtain ⟨L, _, _, _, y, hcyc, hy, hLowBound, hBoundedPow⟩ := hVal2
   set j := algebraMap F L (jInv2 W) with hjInvDef
   set φ := y ^ 24 / algebraMap F L W.Δ ^ (2 * k) with hPhiEq4
   have hDeltaMapNe : algebraMap F L W.Δ ≠ 0 := (map_ne_zero _).2 hΔ
   have hφ : φ ≠ 0 := div_ne_zero (pow_ne_zero _ hy) (pow_ne_zero _ hDeltaMapNe)
   have hunr : ∀ (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 L)), w.asIdeal.under (𝓞 F) = v.asIdeal →
       v.valuation F ((6 * p : ℕ) : F) = 1 → w.asIdeal.ramificationIdx (𝓞 F) = 1 :=
-    fun v w hWitness h6 => hZetaExists2 F L p hcyc v w hWitness (valuation_p_eq_one_of_six_mul v p h6)
-  have hjSpec : j = algebraMap F L W.c₄ ^ 3 / algebraMap F L W.Δ := by
+    fun v w hWitness h6 => hZetaExists F L p hcyc v w hWitness (valuation_p_eq_one_of_six_mul v p h6)
+  have hjEq : j = algebraMap F L W.c₄ ^ 3 / algebraMap F L W.Δ := by
     simp [hjInvDef, jInv2, map_div₀, map_pow]
   have hrel : 1728 * algebraMap F L W.Δ = algebraMap F L W.c₄ ^ 3 - algebraMap F L W.c₆ ^ 2 := by
     have := congrArg (algebraMap F L) W.c_relation
     simpa [map_sub, map_mul, map_pow, map_ofNat] using this
-  have hValEq : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) +
+  have hOrderIneq : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) +
       (localOrderWeight (6 * p) k j w : ℤ) ≤ projectiveVanishingOrder w φ := by
     intro w
     by_cases hg : localOrderWeight (6 * p) k j w = 0
-    · simpa [hg] using hLow4 w
+    · simpa [hg] using hLowBound w
     unfold localOrderWeight at hg ⊢
     split_ifs at hg ⊢ with hc
     · obtain ⟨hSixP, hj0⟩ := hc
-      have hAux3 : projectiveVanishingOrder w (p : L) = 0 := order_eq_zero_of_valuation_eq_one2 w _
-          (valuation_p_eq_one_of_six_mul w p hSixP)
-      have hMin2 : min 0 (projectiveVanishingOrder w j) = 0 := min_eq_left hj0
-      have hPhiNonneg : 0 ≤ projectiveVanishingOrder w φ := by simpa [hMin2, hAux3] using hLow4 w
-      have hWeightAux2 : k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder w (algebraMap F L W.Δ) := by
+      have hOrderP : projectiveVanishingOrder w (p : L) = 0 := order_eq_zero_of_valuation_eq_one2 w _ (valuation_p_eq_one_of_six_mul w p hSixP)
+      have hMinZero : min 0 (projectiveVanishingOrder w j) = 0 := min_eq_left hj0
+      have hPhiNonneg : 0 ≤ projectiveVanishingOrder w φ := by simpa [hMinZero, hOrderP] using hLowBound w
+      have hkDiv : k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder w (algebraMap F L W.Δ) := by
         by_cases h2 : p % 3 = 2
         · exact Or.inl (by simp [hk, h2])
-        refine Or.inr ⟨hKTen h2, ?_⟩
+        refine Or.inr ⟨hkTen h2, ?_⟩
         obtain ⟨v, hWitness⟩ := (hAlg F L).1 w
         have hValSixP : v.valuation F ((6 * p : ℕ) : F) = 1 := valuation_nat_unit_of_lies_over v w hWitness _ hSixP
         have he := hunr v w hWitness hValSixP
-        have hjNe : 0 ≤ projectiveVanishingOrder v (jInv2 W) := by
+        have hJNonneg : 0 ≤ projectiveVanishingOrder v (jInv2 W) := by
           have := (hAlg F L).2 v w (jInv2 W) hWitness
           rw [he, Nat.cast_one, one_mul] at this
           rw [← this]; exact hj0
-        have hValDiscNe := (hAlg F L).2 v w W.Δ hWitness
-        rw [he, Nat.cast_one, one_mul] at hValDiscNe
-        rw [hValDiscNe]
-        exact hDivEq2 (by omega) v (by simpa using hValSixP) hjNe
-      have := hOrderBound3 L w (algebraMap F L W.c₄) (algebraMap F L W.c₆) (algebraMap F L W.Δ) y k hrel hDeltaMapNe hy
-        (valuation_six_eq_one_of_six_mul w p hSixP) (hjSpec ▸ hj0) hWeightAux2 hPhiNonneg
-      rw [hMin2, hAux3, hjSpec]
+        have hDiscVal := (hAlg F L).2 v w W.Δ hWitness
+        rw [he, Nat.cast_one, one_mul] at hDiscVal
+        rw [hDiscVal]
+        exact hLogHeight (by omega) v (by simpa using hValSixP) hJNonneg
+      have := hOrderBound L w (algebraMap F L W.c₄) (algebraMap F L W.c₆) (algebraMap F L W.Δ) y k hrel hDeltaMapNe hy
+        (valuation_six_eq_one_of_six_mul w p hSixP) (hjEq ▸ hj0) hkDiv hPhiNonneg
+      rw [hMinZero, hOrderP, hjEq]
       simpa using this
     · simp at hg
-  have hDerivedEstimate := hExpansionInput2 L φ j p (localOrderWeight (6 * p) k j) hφ (by omega) hValEq hInd2
+  have hExpansion := hExpansionInput2 L φ j p (localOrderWeight (6 * p) k j) hφ (by omega) hOrderIneq hBoundedPow
   have hdesc := hWeightStep F L (jInv2 W) (6 * p) k hunr
-  rw [hjInvDef, height_algebraMap_eq] at hDerivedEstimate
-  exact le_trans hdesc hDerivedEstimate
+  rw [hjInvDef, height_algebraMap_eq] at hExpansion
+  exact le_trans hdesc hExpansion
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

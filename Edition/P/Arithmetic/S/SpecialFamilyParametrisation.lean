@@ -69,24 +69,24 @@ theorem aeval_transcendental_ne_zero {k L : Type} [Field k] [Field L] [Algebra k
 end special_family_parametrised
 
 theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
-  intro hCurveRegime hPeriod4 k _ _ _ δ β γ hδ hβ hγ
-  have hBeta : β ≠ 0 := by rintro rfl; norm_num at hβ
-  have hGamma : γ ≠ 0 := by rintro rfl; norm_num at hγ
-  have hDeltaNonneg : δ ≠ 0 := by rintro rfl; norm_num at hδ
+  intro hRoot hPeriod k _ _ _ δ β γ hδ hβ hγ
+  have hBetaNe : β ≠ 0 := by rintro rfl; norm_num at hβ
+  have hGammaNe : γ ≠ 0 := by rintro rfl; norm_num at hγ
+  have hDeltaNe : δ ≠ 0 := by rintro rfl; norm_num at hδ
   obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (γ ^ 2 / δ) two_pos
   have hs' : s ^ 2 * δ = γ ^ 2 := by rw [hs]; field_simp
   have hs0 : s ≠ 0 := by
     rintro rfl
-    apply hGamma
+    apply hGammaNe
     have h : γ ^ 2 = 0 := by rw [← hs']; ring
     simpa using h
   obtain ⟨κ, hκ⟩ : ∃ κ : k, 4 * s * κ = δ * γ := ⟨δ * γ / (4 * s), by field_simp⟩
   have hKappaNe : κ ≠ 0 := by
     rintro rfl
-    apply mul_ne_zero hDeltaNonneg hGamma
+    apply mul_ne_zero hDeltaNe hGammaNe
     rw [← hκ]; ring
-  have hCeilBound : κ ^ 2 = -δ / 8 := by
-    apply mul_left_cancel₀ (pow_ne_zero 2 hGamma)
+  have hKappaSq : κ ^ 2 = -δ / 8 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hGammaNe)
     linear_combination (-κ ^ 2) * hs' + δ / 16 * (4 * s * κ + δ * γ) * hκ
       + γ ^ 2 * δ / 16 * hδ
   obtain ⟨a, ha⟩ := IsAlgClosed.exists_pow_nat_eq (-(κ * β ^ 2) / δ) two_pos
@@ -97,17 +97,17 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
   have hr' : r ^ 2 * β ^ 2 = δ * κ := by rw [hr]; field_simp
   have ha0 : a ≠ 0 := by
     rintro rfl
-    apply mul_ne_zero hKappaNe (pow_ne_zero 2 hBeta)
+    apply mul_ne_zero hKappaNe (pow_ne_zero 2 hBetaNe)
     linear_combination ha'
   have hBNeZero : b ≠ 0 := by
     rintro rfl
-    apply pow_ne_zero 2 hBeta
+    apply pow_ne_zero 2 hBetaNe
     linear_combination -hb'
   have hab : a ^ 2 ≠ b ^ 2 := by
     intro h
     have h7 : β ^ 2 * δ * 7 / 8 = 0 := by
-      linear_combination κ * ha' - δ * hb' - δ * κ * h - β ^ 2 * hCeilBound
-    simp [hBeta, hDeltaNonneg] at h7
+      linear_combination κ * ha' - δ * hb' - δ * κ * h - β ^ 2 * hKappaSq
+    simp [hBetaNe, hDeltaNe] at h7
   have hinj : Function.Injective ![a, -a, b, -b] := by
     have h1 : a ≠ -a := fun h => ha0 (by linear_combination h / 2)
     have h2 : b ≠ -b := fun h => hBNeZero (by linear_combination h / 2)
@@ -120,27 +120,27 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
       | (exfalso; simp [h1, h2, h1.symm, h2.symm, h3, h3.symm, h4, h4.symm, h5, h5.symm] at hij)
   set f : Polynomial k := ∏ i : Fin 4, (Polynomial.X - Polynomial.C (![a, -a, b, -b] i)) with hf
   have hsq : Squarefree f := (Polynomial.separable_prod_X_sub_C_iff.2 hinj).squarefree
-  have hdeg : f.natDegree = 4 := by
+  have hDegFour : f.natDegree = 4 := by
     rw [hf, Polynomial.natDegree_finsetProd_X_sub_C_eq_card]; simp
-  obtain ⟨L, _, _, p, y, hReduction, hDouble⟩ := hPeriod4 k f hsq (by omega)
+  obtain ⟨L, _, _, p, y, hYRoot, hYEq⟩ := hPeriod k f hsq (by omega)
   have hgen : genus2 k L = 1 := by
-    rw [hCurveRegime k L f p y hsq (by omega) hDouble, hdeg]
+    rw [hRoot k L f p y hsq (by omega) hYEq, hDegFour]
   have hy : y ^ 2 = (p - algebraMap k L a) * (p + algebraMap k L a) * (p - algebraMap k L b)
       * (p + algebraMap k L b) := by
-    rw [hDouble.2.2.1, hf, map_prod]
+    rw [hYEq.2.2.1, hf, map_prod]
     simp [Fin.prod_univ_four, sub_neg_eq_add]
-  have hp : Transcendental k p := hDouble.1
+  have hp : Transcendental k p := hYEq.1
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have mδ : algebraMap k L δ ^ 2 = -2 := by rw [← map_pow, hδ, map_neg, map_ofNat]
-  have slotCell : algebraMap k L β ^ 8 = 4 := by rw [← map_pow, hβ, map_ofNat]
+  have hBeta8 : algebraMap k L β ^ 8 = 4 := by rw [← map_pow, hβ, map_ofNat]
   have mγ : algebraMap k L γ ^ 8 = 4 := by rw [← map_pow, hγ, map_ofNat]
   have ms := congrArg (algebraMap k L) hs'
-  have hKappaAux12 := congrArg (algebraMap k L) hκ
-  have realSquareMatrix := congrArg (algebraMap k L) hr'
-  have hMeasA2 := congrArg (algebraMap k L) ha'
-  have hMeasB := congrArg (algebraMap k L) hb'
-  simp only [map_mul, map_pow, map_neg, map_ofNat] at ms hKappaAux12 realSquareMatrix hMeasA2 hMeasB
-  obtain ⟨v, hNz2, hv1, hVSpec3, hVal⟩ : ∃ v : Fin 4 → L,
+  have hKappaMap := congrArg (algebraMap k L) hκ
+  have hRMap := congrArg (algebraMap k L) hr'
+  have hAMap := congrArg (algebraMap k L) ha'
+  have hBMap := congrArg (algebraMap k L) hb'
+  simp only [map_mul, map_pow, map_neg, map_ofNat] at ms hKappaMap hRMap hAMap hBMap
+  obtain ⟨v, hV0Eq, hv1, hV2Eq, hV3Eq⟩ : ∃ v : Fin 4 → L,
       v 0 = algebraMap k L s * algebraMap k L β * (p * (algebraMap k L r * y)
         + (algebraMap k L β ^ 2 - algebraMap k L κ * p ^ 2)) ∧
       v 1 = algebraMap k L β * (p * (algebraMap k L r * y)
@@ -149,19 +149,19 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
       v 3 = 2 * algebraMap k L s * algebraMap k L β * (algebraMap k L r * y) :=
     ⟨![_, _, _, _], rfl, rfl, rfl, rfl⟩
   obtain ⟨⟨e1, e2⟩, hsum⟩ :=
-    special_family_parametrised.param_satisfies_quadrics _ _ _ _ _ _ _ _ p y v mδ slotCell mγ
-    ms hKappaAux12 realSquareMatrix hMeasA2 hMeasB hy hNz2 hv1 hVSpec3 hVal
-  refine ⟨L, inferInstance, inferInstance, v, hReduction, hgen, ?_, ?_, ?_⟩
+    special_family_parametrised.param_satisfies_quadrics _ _ _ _ _ _ _ _ p y v mδ hBeta8 mγ
+    ms hKappaMap hRMap hAMap hBMap hy hV0Eq hv1 hV2Eq hV3Eq
+  refine ⟨L, inferInstance, inferInstance, v, hYRoot, hgen, ?_, ?_, ?_⟩
   · refine ⟨3, 2, fun halg => ?_⟩
-    obtain ⟨c, hc⟩ := hReduction.2 _ halg
+    obtain ⟨c, hc⟩ := hYRoot.2 _ halg
     have hp0 : p ≠ 0 := hp.ne_zero
     have hD : algebraMap k L β ^ 2 - algebraMap k L κ * p ^ 2 ≠ 0 := by
       have := special_family_parametrised.aeval_transcendental_ne_zero hp
-        (Polynomial.C (β ^ 2) - Polynomial.C κ * Polynomial.X ^ 2) (by simp [hBeta])
+        (Polynomial.C (β ^ 2) - Polynomial.C κ * Polynomial.X ^ 2) (by simp [hBetaNe])
       simpa using this
     have h2s : 2 * algebraMap k L s ≠ 0 := by simp [hs0]
-    have hSecondProduct2 : v 2 ≠ 0 := by rw [hVSpec3]; exact mul_ne_zero (mul_ne_zero h2s hD) hp0
-    rw [eq_div_iff hSecondProduct2, hVSpec3, hVal] at hc
+    have hV2Ne : v 2 ≠ 0 := by rw [hV2Eq]; exact mul_ne_zero (mul_ne_zero h2s hD) hp0
+    rw [eq_div_iff hV2Ne, hV2Eq, hV3Eq] at hc
     have heq : algebraMap k L β * (algebraMap k L r * y)
         = algebraMap k L c * ((algebraMap k L β ^ 2 - algebraMap k L κ * p ^ 2) * p) := by
       apply mul_left_cancel₀ h2s
@@ -171,9 +171,9 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
         * (Polynomial.X + Polynomial.C b)) - Polynomial.C (c ^ 2)
         * (Polynomial.C (β ^ 2) - Polynomial.C κ * Polynomial.X ^ 2) ^ 2 * Polynomial.X ^ 2
       with hP
-    apply special_family_parametrised.aeval_transcendental_ne_zero hp P (by simp [hP, ha0, hBNeZero, hDeltaNonneg, hKappaNe])
+    apply special_family_parametrised.aeval_transcendental_ne_zero hp P (by simp [hP, ha0, hBNeZero, hDeltaNe, hKappaNe])
     simp only [hP, map_sub, map_mul, map_add, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
-    linear_combination (-y ^ 2) * realSquareMatrix - algebraMap k L δ * algebraMap k L κ * hy
+    linear_combination (-y ^ 2) * hRMap - algebraMap k L δ * algebraMap k L κ * hy
       + (algebraMap k L β * (algebraMap k L r * y)
         + algebraMap k L c * ((algebraMap k L β ^ 2 - algebraMap k L κ * p ^ 2) * p)) * heq
   · simp only [SatisfiesOcticQuadrics, Algebra.smul_def, map_mul, map_pow]

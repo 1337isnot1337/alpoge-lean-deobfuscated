@@ -94,9 +94,9 @@ theorem isThetaValueTable_of_thetaNull [DecidableEq AlgebraicClosureRat] (hL : r
   obtain ⟨e, Ω, κ, hPeriod12, hNonzero55, h⟩ := h
   obtain ⟨ζ, hζ⟩ : ∃ ζ, e ζ = expPiI (1 / M ^ 2) := by
     obtain ⟨η, hη⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot AlgebraicClosureRat (2 * M ^ 2)
-    obtain ⟨e', heBound2⟩ := isPrimitiveRoot_iff_exists_embedding2.1 hη
+    obtain ⟨e', hEEq⟩ := isPrimitiveRoot_iff_exists_embedding2.1 hη
     obtain ⟨n, -, hn⟩ := (hη.map_of_injective e.injective).eq_pow_of_pow_eq_one
-      (heBound2 ▸ (hη.map_of_injective e'.injective).pow_eq_one)
+      (hEEq ▸ (hη.map_of_injective e'.injective).pow_eq_one)
     exact ⟨η ^ n, (map_pow _ _ _).trans hn⟩
   let y (r : BoundedCoordinatePair (Fin g) M) : AlgebraicClosureRat :=
     w (fun i => (r.1 i).castLE hs, fun i => (r.2 i).castLE hs) 0

@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereExponentialSumMoments
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.LevelBounds
-open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace HigherMomentBound
 
@@ -74,15 +74,14 @@ theorem sphere_card_mul_l2_norm_sq_rpow_le {K : ℝ → ℝ} (hK : ∀ ε > (0 :
 end HigherMomentBound
 
 open HigherMomentBound in
-theorem higher_moment_bound_holds (h4 : FourthMomentEnergyBound) (hS : SphereEnergyLowerBound) (hP :
-    MomentInterpolation) : HigherMomentBound := by
+theorem higher_moment_bound_holds (h4 : FourthMomentEnergyBound) (hS : SphereEnergyLowerBound) (hP : MomentInterpolation) : HigherMomentBound := by
   intro K hK hE p hp ε hε n a hn
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
   have hN : (0 : ℝ) ≤ (spherePoints 4 n).card := Nat.cast_nonneg _
   have hm : 0 ≤ sphereL2NormSq 4 n a := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hKAux11 := hK ε hε
-  have hIndexJ : 0 ≤ K ε * (n : ℝ) ^ ε * sphereL2NormSq 4 n a ^ 2 :=
-    mul_nonneg (mul_nonneg hKAux11 (Real.rpow_nonneg hnpos.le _)) (sq_nonneg _)
+  have hKEpsilon := hK ε hε
+  have hScaledSquareNonneg : 0 ≤ K ε * (n : ℝ) ^ ε * sphereL2NormSq 4 n a ^ 2 :=
+    mul_nonneg (mul_nonneg hKEpsilon (Real.rpow_nonneg hnpos.le _)) (sq_nonneg _)
   have hNRpowMul : (n : ℝ) ^ ((2 + ε) * ((p - 4) / 4)) * (n : ℝ) ^ ε =
       (n : ℝ) ^ ((p - 4) / 2 + p * ε / 4) := by
     rw [← Real.rpow_add hnpos]; congr 1; ring
@@ -97,7 +96,7 @@ theorem higher_moment_bound_holds (h4 : FourthMomentEnergyBound) (hS : SphereEne
           (Real.rpow_nonneg (mul_nonneg hN hm) _)
     _ ≤ (625 * K ε) ^ ((p - 4) / 4) * (n : ℝ) ^ ((2 + ε) * ((p - 4) / 4)) *
           sphereL2NormSq 4 n a ^ ((p - 4) / 2) * (K ε * (n : ℝ) ^ ε * sphereL2NormSq 4 n a ^ 2) :=
-        mul_le_mul_of_nonneg_right (sphere_card_mul_l2_norm_sq_rpow_le hK hE hS hp hε hn a) hIndexJ
+        mul_le_mul_of_nonneg_right (sphere_card_mul_l2_norm_sq_rpow_le hK hE hS hp hε hn a) hScaledSquareNonneg
     _ = (625 * K ε) ^ ((p - 4) / 4) * K ε *
           ((n : ℝ) ^ ((2 + ε) * ((p - 4) / 4)) * (n : ℝ) ^ ε) *
           (sphereL2NormSq 4 n a ^ ((p - 4) / 2) * sphereL2NormSq 4 n a ^ 2) := by ring

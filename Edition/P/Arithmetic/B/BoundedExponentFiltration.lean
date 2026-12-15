@@ -111,11 +111,11 @@ theorem scaled_monomial_mem_bounded_span {G : Type} (T : Fin s → R) (gen : G �
     obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 he0
     have hle : Finsupp.single x 1 ≤ e := Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hx)
     have hsplit : e - Finsupp.single x 1 + Finsupp.single x 1 = e := tsub_add_cancel_of_le hle
-    have hdeg : (e - Finsupp.single x 1).degree = n := by
+    have hDegEq : (e - Finsupp.single x 1).degree = n := by
       have h := congrArg Finsupp.degree hsplit
       rw [map_add, Finsupp.degree_single, he] at h
       omega
-    have h := scaled_gen_mul_mem_bounded_span T gen δ ω hDecomp39 x (ih _ hdeg)
+    have h := scaled_gen_mul_mem_bounded_span T gen δ ω hDecomp39 x (ih _ hDegEq)
     rw [← hsplit, monomial_add_single, pow_one, map_mul, aeval_X, Nat.mul_succ]
     convert h using 1
     ring
@@ -145,10 +145,10 @@ theorem filtered_space_exists : ∀ (K : Type) [Field K], GeneratorFiltrationBou
   intro K _ s g ρ R G _ _ T gen δ ω hω hunit hδ hg hDecomp39
   refine ⟨⟨fun D => (restrictTotalDegree G K D).map (aeval gen).toLinearMap, ?_, ?_, ?_, ?_⟩,
     fun D => rfl⟩
-  · intro D D' hDLeftInv
+  · intro D D' hLe
     refine Submodule.map_mono fun P hP => ?_
     rw [mem_restrictTotalDegree] at hP ⊢
-    exact hP.trans hDLeftInv
+    exact hP.trans hLe
   · exact ⟨1, by rw [SetLike.mem_coe, mem_restrictTotalDegree, totalDegree_one], by simp⟩
   · rintro a b _ _ ⟨P, hP, rfl⟩ ⟨Q, hQ, rfl⟩
     refine ⟨P * Q, ?_, by simp⟩

@@ -58,7 +58,7 @@ private theorem frobenius_denominator_estimate (jump_iterate_property : Quantita
   let 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)) :=
     Submodule.span K (Set.range fun f : Fin a → Fin m => T (∏ j, P (f j)))
   have hgen : ∀ f : Fin a → Fin m, T (∏ j, P (f j)) ∈ 𝒳 := fun f => Submodule.subset_span ⟨f, rfl⟩
-  have hWeightStep2 : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) =
+  have hRelCoeff : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) =
       relationSpace p K n c (rel p K n den num) := fun c => by simp only [squareThickening, relationSpace, Nat.cast_one]
   refine ⟨𝒳, ?_, ?_, ?_, h, hARel, hhom, ?_⟩
   · refine Submodule.span_le.2 ?_
@@ -84,7 +84,7 @@ private theorem frobenius_denominator_estimate (jump_iterate_property : Quantita
           push_cast at h' ⊢
           linarith [h']
       have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
-      rw [hWeightStep2] at hT
+      rw [hRelCoeff] at hT
       have hTDiff : T (∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j)) =
           T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j)) := by
         rw [map_sub, hxb, left_variable_frobenius_power_eq_pull, ← map_pow, hTAdd]
@@ -139,15 +139,15 @@ private theorem frobenius_denominator_estimate (jump_iterate_property : Quantita
       · exact_mod_cast hab (N + κ) (by omega)
       · exact_mod_cast hab (k + k) (by omega)
     have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
-    rw [hWeightStep2] at hT
-    have hDProp : (D * H) ^ a = pull p K n Sum.inl
+    rw [hRelCoeff] at hT
+    have hPowEq : (D * H) ^ a = pull p K n Sum.inl
         (((evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) *
           wittFrobeniusSubstitution p _ K (rename e h)) ^ a) := by
       rw [map_pow, map_mul, (hIterRegular Sum.inl Sum.inl_injective).2.2.2.1, rename_rename,
         ← denominator_frobenius_power_eq_pull]
       rfl
     have hTProdPow : T ((D * H) ^ a) = (D * H) ^ a * D ^ (n * 1) := by
-      conv_lhs => rw [← mul_one ((D * H) ^ a), hDProp, hTAdd, hFirst, ← hDProp]
+      conv_lhs => rw [← mul_one ((D * H) ^ a), hPowEq, hTAdd, hFirst, ← hPowEq]
     have hTY : T (Y ^ a) =
         ∑ f : Fin a → Fin m, pull p K n Sum.inl (∏ j, A (f j)) * T (∏ j, P (f j)) := by
       rw [hYPow, map_sum]
@@ -184,21 +184,21 @@ private theorem frobenius_denominator_estimate (jump_iterate_property : Quantita
 
 private theorem pow_six_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (s : ℕ) :
     (s + 2) ^ 6 ≤ G' s := by
-  obtain ⟨⟨-, hPowBound8⟩, hlift⟩ := hG
-  have auxiliaryBlockCompatibility : id ≤ G := fun x => show x ≤ G x from
-    ((Nat.le_self_pow (by omega) (x + 2)).trans' (by omega)).trans (hPowBound8 x)
-  have hStep17 : G (G s) ≤ G' s := by
+  obtain ⟨⟨-, hGGrowth⟩, hlift⟩ := hG
+  have hIdLeG : id ≤ G := fun x => show x ≤ G x from
+    ((Nat.le_self_pow (by omega) (x + 2)).trans' (by omega)).trans (hGGrowth x)
+  have hGGLe : G (G s) ≤ G' s := by
     have h : G^[99] s = G^[97] (G^[2] s) := by rw [← Function.iterate_add_apply]
-    exact (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 (G^[2] s)).trans (h ▸ hlift s)
+    exact (Function.id_le_iterate_of_id_le hIdLeG 97 (G^[2] s)).trans (h ▸ hlift s)
   have hsq : 4 ≤ G s :=
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ (s + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       _ ≤ (s + 2) ^ (s + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-      _ ≤ G s := hPowBound8 s
-  calc (s + 2) ^ 6 ≤ (G s + 2) ^ 6 := Nat.pow_le_pow_left (Nat.add_le_add_right (auxiliaryBlockCompatibility s) 2) _
+      _ ≤ G s := hGGrowth s
+  calc (s + 2) ^ 6 ≤ (G s + 2) ^ 6 := Nat.pow_le_pow_left (Nat.add_le_add_right (hIdLeG s) 2) _
     _ ≤ (G s + 2) ^ (G s + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-    _ ≤ G (G s) := hPowBound8 _
-    _ ≤ G' s := hStep17
+    _ ≤ G (G s) := hGGrowth _
+    _ ≤ G' s := hGGLe
 
 theorem quantitative_step_holds : quantitativeWittMembershipBound := by
   intro jump_iterate_property G G' hG n N hn

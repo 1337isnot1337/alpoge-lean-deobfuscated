@@ -18,9 +18,9 @@ theorem exists_common_denominator_val (f : BinaryPolynomial2) : ∃ D : ℕ, 0 <
   | C a =>
     exact ⟨a.den, a.den_pos, fun z => ⟨a.num, by simp [val, ev, Rat.num_div_den]⟩⟩
   | add p q hp hq =>
-    obtain ⟨D₁, hDBound, h₁⟩ := hp
-    obtain ⟨D₂, hNondeg3, h₂⟩ := hq
-    refine ⟨D₁ * D₂, Nat.mul_pos hDBound hNondeg3, fun z => ?_⟩
+    obtain ⟨D₁, hDOnePos, h₁⟩ := hp
+    obtain ⟨D₂, hDTwoPos, h₂⟩ := hq
+    refine ⟨D₁ * D₂, Nat.mul_pos hDOnePos hDTwoPos, fun z => ?_⟩
     obtain ⟨s₁, e₁⟩ := h₁ z
     obtain ⟨s₂, e₂⟩ := h₂ z
     refine ⟨s₁ * D₂ + s₂ * D₁, ?_⟩
@@ -57,9 +57,9 @@ theorem root_abs_le_coeff_sum_ratio {N : ℕ} (b : Fin N → ℝ) (d : Fin N) (x
     (hz : ∀ i, d < i → b i = 0) (h : ∑ i, b i * x ^ (i : ℕ) = 0) :
     |x| ≤ 1 + (∑ i, |b i|) / |b d| := by
   have hS : 0 ≤ ∑ i, |b i| := Finset.sum_nonneg fun i _ => abs_nonneg _
-  have hBounded3 : 0 < |b d| := abs_pos.2 hd
+  have hAbsBd : 0 < |b d| := abs_pos.2 hd
   rcases le_or_gt |x| 1 with hx | hx
-  · have : 0 ≤ (∑ i, |b i|) / |b d| := div_nonneg hS hBounded3.le
+  · have : 0 ≤ (∑ i, |b i|) / |b d| := div_nonneg hS hAbsBd.le
     linarith
   have hx0 : 0 < |x| := by linarith
   have hsplit := Finset.add_sum_erase Finset.univ (fun i => b i * x ^ (i : ℕ)) (Finset.mem_univ d)
@@ -89,7 +89,7 @@ theorem root_abs_le_coeff_sum_ratio {N : ℕ} (b : Fin N → ℝ) (d : Fin N) (x
     refine le_of_mul_le_mul_right ?_ hxd
     linarith [h3]
   have : |x| ≤ (∑ i, |b i|) / |b d| := by
-    rw [le_div_iff₀ hBounded3]
+    rw [le_div_iff₀ hAbsBd]
     linarith
   linarith
 
@@ -104,7 +104,7 @@ theorem eq_binary_exponent2 (s : Fin 2 →₀ ℕ) : s = monoExp3 (s 0) (s 1) :=
   ext i
   fin_cases i <;> simp
 
-theorem eq_zero_of_box_coeff_eq_zero {p : BinaryPolynomial2} {m : ℕ} (hdeg : ∀ i, p.degreeOf i ≤ m)
+theorem eq_zero_of_box_coeff_eq_zero {p : BinaryPolynomial2} {m : ℕ} (hDegreeOfLe : ∀ i, p.degreeOf i ≤ m)
     (hc : ∀ a b : Fin (m + 1), p.coeff (monoExp3 a b) = 0) : p = 0 := by
   ext s
   rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
@@ -113,7 +113,7 @@ theorem eq_zero_of_box_coeff_eq_zero {p : BinaryPolynomial2} {m : ℕ} (hdeg : �
   have h1 := le_degreeOf_of_mem_support 1 (mem_support_iff.2 hs)
   apply hs
   rw [eq_binary_exponent2 s]
-  exact hc ⟨s 0, by linarith [hdeg 0]⟩ ⟨s 1, by linarith [hdeg 1]⟩
+  exact hc ⟨s 0, by linarith [hDegreeOfLe 0]⟩ ⟨s 1, by linarith [hDegreeOfLe 1]⟩
 
 theorem degree_of_linear_combination_le {ι : Type*} [Fintype ι] (i : Fin 2) (c : ι → ℚ) (v : ι → BinaryPolynomial2)
     (B : ℕ) (hWitness : ∀ j, (v j).degreeOf i ≤ B) : (∑ j, c j • v j).degreeOf i ≤ B := by
@@ -122,13 +122,12 @@ theorem degree_of_linear_combination_le {ι : Type*} [Fintype ι] (i : Fin 2) (c
   exact (degreeOf_C_mul_le _ _ _).trans (hWitness j)
 
 theorem coeff_sum_smul_monomial2 {l : ℕ} (h : Fin (l + 1) × Fin (l + 1) → ℚ)
-    (exists_fourth_roots : Fin (l + 1) × Fin (l + 1)) :
-    (∑ ad_mul_zero, h ad_mul_zero • (monomial (monoExp3 ad_mul_zero.1 ad_mul_zero.2) 1 :
-        BinaryPolynomial2)).coeff (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2) =
-      h exists_fourth_roots := by
-  rw [coeff_sum, Finset.sum_eq_single exists_fourth_roots]
+    (target11 : Fin (l + 1) × Fin (l + 1)) :
+    (∑ pair30, h pair30 • (monomial (monoExp3 pair30.1 pair30.2) 1 : BinaryPolynomial2)).coeff (monoExp3 target11.1 target11.2) =
+      h target11 := by
+  rw [coeff_sum, Finset.sum_eq_single target11]
   · simp
-  · intro ad_mul_zero _ hNonzero
+  · intro pair30 _ hNonzero
     rw [coeff_smul, coeff_monomial]
     split_ifs with heq
     · refine absurd (Prod.ext (Fin.ext ?_) (Fin.ext ?_)) hNonzero
@@ -139,19 +138,19 @@ theorem coeff_sum_smul_monomial2 {l : ℕ} (h : Fin (l + 1) × Fin (l + 1) → �
 
 theorem exists_coordinate_relation_mod_curve (f G : BinaryPolynomial2) (hG : G ≠ 0) (k : Fin 2) :
     ∃ (n : ℕ) (c : Fin (n + 1) × Fin (n + 1) → ℚ), c ≠ 0 ∧
-      G ∣ ∑ ij, c ij • (X k ^ (ij.1 : ℕ) * f ^ (ij.2 : ℕ)) := by
+      G ∣ ∑ idx44, c idx44 • (X k ^ (idx44.1 : ℕ) * f ^ (idx44.2 : ℕ)) := by
   obtain ⟨e, he⟩ : ∃ e, e = G.degreeOf 0 + G.degreeOf 1 := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d, d = f.degreeOf 0 + f.degreeOf 1 := ⟨_, rfl⟩
   obtain ⟨n, hn⟩ : ∃ n, n = 2 * e * (d + 1) + 2 * e + 2 := ⟨_, rfl⟩
   obtain ⟨l, hl⟩ : ∃ l, l = n * (d + 1) := ⟨_, rfl⟩
   obtain ⟨m, hm⟩ : ∃ m, m = l + e := ⟨_, rfl⟩
-  let L₁ := Fintype.linearCombination ℚ (fun ij : Fin (n + 1) × Fin (n + 1) =>
-    (X k ^ (ij.1 : ℕ) * f ^ (ij.2 : ℕ) : BinaryPolynomial2))
-  let L₂ := Fintype.linearCombination ℚ (fun exists_fourth_roots : Fin (l + 1) × Fin (l + 1) =>
-    (monomial (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2) 1 : BinaryPolynomial2))
-  let intCast_mulVec_eq : BinaryPolynomial2 →ₗ[ℚ] (Fin (m + 1) × Fin (m + 1) → ℚ) :=
-    LinearMap.pi fun exists_fourth_roots => lcoeff ℚ (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2)
-  let Ψ := intCast_mulVec_eq ∘ₗ (L₁ ∘ₗ LinearMap.fst ℚ _ _ - LinearMap.mulLeft ℚ G ∘ₗ L₂ ∘ₗ LinearMap.snd ℚ _ _)
+  let L₁ := Fintype.linearCombination ℚ (fun idx44 : Fin (n + 1) × Fin (n + 1) =>
+    (X k ^ (idx44.1 : ℕ) * f ^ (idx44.2 : ℕ) : BinaryPolynomial2))
+  let L₂ := Fintype.linearCombination ℚ (fun target11 : Fin (l + 1) × Fin (l + 1) =>
+    (monomial (monoExp3 target11.1 target11.2) 1 : BinaryPolynomial2))
+  let coeffGridMap : BinaryPolynomial2 →ₗ[ℚ] (Fin (m + 1) × Fin (m + 1) → ℚ) :=
+    LinearMap.pi fun target11 => lcoeff ℚ (monoExp3 target11.1 target11.2)
+  let Ψ := coeffGridMap ∘ₗ (L₁ ∘ₗ LinearMap.fst ℚ _ _ - LinearMap.mulLeft ℚ G ∘ₗ L₂ ∘ₗ LinearMap.snd ℚ _ _)
   have hrank : Module.finrank ℚ (Fin (m + 1) × Fin (m + 1) → ℚ) <
       Module.finrank ℚ ((Fin (n + 1) × Fin (n + 1) → ℚ) × (Fin (l + 1) × Fin (l + 1) → ℚ)) := by
     simp only [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Fintype.card_prod,
@@ -160,15 +159,15 @@ theorem exists_coordinate_relation_mod_curve (f G : BinaryPolynomial2) (hG : G �
     nlinarith [Nat.zero_le (e * d), Nat.zero_le (e * e), Nat.zero_le (e * d * e)]
   obtain ⟨⟨c, h⟩, hmem, hNonzero⟩ :=
     (Submodule.ne_bot_iff _).1 (LinearMap.ker_ne_bot_of_finrank_lt (f := Ψ) hrank)
-  have hΨ : Ψ (c, h) = intCast_mulVec_eq (L₁ c - G * L₂ h) := rfl
+  have hΨ : Ψ (c, h) = coeffGridMap (L₁ c - G * L₂ h) := rfl
   rw [LinearMap.mem_ker, hΨ] at hmem
-  have hDf2 : ∀ i : Fin 2, f.degreeOf i ≤ d := by
+  have hDegreeOfFLe : ∀ i : Fin 2, f.degreeOf i ≤ d := by
     intro i
     fin_cases i <;> simp [hd]
-  have hDLeG : ∀ i : Fin 2, G.degreeOf i ≤ e := by
+  have hDegreeOfGLe : ∀ i : Fin 2, G.degreeOf i ≤ e := by
     intro i
     fin_cases i <;> simp [he]
-  have hXsAux : ∀ i : Fin 2, (X k : BinaryPolynomial2).degreeOf i ≤ 1 := by
+  have hDegreeOfXLeOne : ∀ i : Fin 2, (X k : BinaryPolynomial2).degreeOf i ≤ 1 := by
     intro i
     classical
     rw [degreeOf_X]
@@ -176,22 +175,22 @@ theorem exists_coordinate_relation_mod_curve (f G : BinaryPolynomial2) (hG : G �
   have hP : L₁ c - G * L₂ h = 0 := by
     refine eq_zero_of_box_coeff_eq_zero (m := m) (fun i => ?_) (fun a b => congrFun hmem (a, b))
     refine (degreeOf_sub_le i _ _).trans (max_le ?_ ?_)
-    · refine degree_of_linear_combination_le i c _ m fun ij => ?_
+    · refine degree_of_linear_combination_le i c _ m fun idx44 => ?_
       refine (degreeOf_mul_le i _ _).trans ?_
-      have h1 := (degreeOf_pow_le i (X k : BinaryPolynomial2) ij.1).trans (Nat.mul_le_mul_left _ (hXsAux i))
-      have h2 := (degreeOf_pow_le i f ij.2).trans (Nat.mul_le_mul_left _ (hDf2 i))
-      have h3 : (ij.2 : ℕ) * d ≤ n * d := Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 ij.2.isLt)
-      have h4 := Nat.lt_succ_iff.1 ij.1.isLt
+      have h1 := (degreeOf_pow_le i (X k : BinaryPolynomial2) idx44.1).trans (Nat.mul_le_mul_left _ (hDegreeOfXLeOne i))
+      have h2 := (degreeOf_pow_le i f idx44.2).trans (Nat.mul_le_mul_left _ (hDegreeOfFLe i))
+      have h3 : (idx44.2 : ℕ) * d ≤ n * d := Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 idx44.2.isLt)
+      have h4 := Nat.lt_succ_iff.1 idx44.1.isLt
       subst hm hl
       nlinarith
     · refine (degreeOf_mul_le i _ _).trans ?_
       have h1 : (L₂ h).degreeOf i ≤ l := by
-        refine degree_of_linear_combination_le i h _ l fun exists_fourth_roots => ?_
+        refine degree_of_linear_combination_le i h _ l fun target11 => ?_
         rw [degreeOf_monomial_eq _ _ one_ne_zero]
         fin_cases i
-        · simpa using Nat.lt_succ_iff.1 exists_fourth_roots.1.isLt
-        · simpa using Nat.lt_succ_iff.1 exists_fourth_roots.2.isLt
-      have h2 := hDLeG i
+        · simpa using Nat.lt_succ_iff.1 target11.1.isLt
+        · simpa using Nat.lt_succ_iff.1 target11.2.isLt
+      have h2 := hDegreeOfGLe i
       omega
   rw [sub_eq_zero] at hP
   refine ⟨n, c, fun hc => hNonzero ?_, L₂ h, hP⟩
@@ -199,8 +198,8 @@ theorem exists_coordinate_relation_mod_curve (f G : BinaryPolynomial2) (hG : G �
     rw [hc, map_zero, eq_comm, mul_eq_zero] at hP
     exact hP.resolve_left hG
   have hh : h = 0 := by
-    funext exists_fourth_roots
-    have := congrArg (fun p : BinaryPolynomial2 => p.coeff (monoExp3 exists_fourth_roots.1 exists_fourth_roots.2)) hL₂
+    funext target11
+    have := congrArg (fun p : BinaryPolynomial2 => p.coeff (monoExp3 target11.1 target11.2)) hL₂
     simp only [L₂, Fintype.linearCombination_apply, coeff_sum_smul_monomial2] at this
     simpa using this
   rw [hc, hh]
@@ -240,12 +239,12 @@ theorem coordinate_height_bound_off_finite_set (f G : BinaryPolynomial2) (hG : G
   obtain ⟨D, hD, hden⟩ := exists_common_denominator_val f
   have hD' : (0 : ℝ) < D := by exact_mod_cast hD
   refine ⟨(Finset.Icc (-⌈R₀ * D⌉) ⌈R₀ * D⌉).image (fun s : ℤ => (s : ℚ) / D),
-    1 + (∑ ij, |(c ij : ℝ)|) / ε, n, by positivity, fun z hz hE => ?_⟩
+    1 + (∑ idx44, |(c idx44 : ℝ)|) / ε, n, by positivity, fun z hz hE => ?_⟩
   obtain ⟨r, hr⟩ : ∃ r, r = val f z := ⟨_, rfl⟩
   obtain ⟨x, hx⟩ : ∃ x, x = ![(z.1 : ℚ), (z.2 : ℚ)] k := ⟨_, rfl⟩
   rw [← hr] at hE ⊢
   rw [← hx]
-  have hIdentity : R₀ ≤ |(r : ℝ)| := by
+  have hRZeroLeAbsR : R₀ ≤ |(r : ℝ)| := by
     by_contra hlt
     rw [not_le] at hlt
     obtain ⟨s, hs⟩ := hden z
@@ -255,8 +254,8 @@ theorem coordinate_height_bound_off_finite_set (f G : BinaryPolynomial2) (hG : G
     rw [hrs, abs_div, abs_of_pos hD', div_lt_iff₀ hD'] at hlt
     have h2 := abs_lt.1 (hlt.trans_le (Int.le_ceil _))
     exact ⟨by exact_mod_cast h2.1.le, by exact_mod_cast h2.2.le⟩
-  have h0 : ∑ ij : Fin (n + 1) × Fin (n + 1), c ij * (x ^ (ij.1 : ℕ) * r ^ (ij.2 : ℕ)) = 0 := by
-    have h1 : val (∑ ij, c ij • (X k ^ (ij.1 : ℕ) * f ^ (ij.2 : ℕ))) z = 0 := by
+  have h0 : ∑ idx44 : Fin (n + 1) × Fin (n + 1), c idx44 * (x ^ (idx44.1 : ℕ) * r ^ (idx44.2 : ℕ)) = 0 := by
+    have h1 : val (∑ idx44, c idx44 • (X k ^ (idx44.1 : ℕ) * f ^ (idx44.2 : ℕ))) z = 0 := by
       rw [hH]
       simp only [val, ev, map_mul] at hz ⊢
       rw [hz, zero_mul]
@@ -271,15 +270,15 @@ theorem coordinate_height_bound_off_finite_set (f G : BinaryPolynomial2) (hG : G
     rw [hb]
     simp only [eval_auxiliary_polynomial, Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hBounded3 : ε ≤ |b d| := hR₀ _ hIdentity
-  have hCauchy2 := root_abs_le_coeff_sum_ratio b d (x : ℝ) (fun h => by
-    rw [h, abs_zero] at hBounded3
+  have hAbsBd : ε ≤ |b d| := hR₀ _ hRZeroLeAbsR
+  have hAtX := root_abs_le_coeff_sum_ratio b d (x : ℝ) (fun h => by
+    rw [h, abs_zero] at hAbsBd
     linarith) (fun i hi => by simp [hb, hgt i hi]) hrel
   set T : ℝ := 1 + |(r : ℝ)| with hT
-  have hT1 : 1 ≤ T := by
+  have hOneLeT : 1 ≤ T := by
     have := abs_nonneg (r : ℝ)
     linarith
-  have hsum : ∑ i, |b i| ≤ (∑ ij, |(c ij : ℝ)|) * T ^ n := by
+  have hsum : ∑ i, |b i| ≤ (∑ idx44, |(c idx44 : ℝ)|) * T ^ n := by
     rw [Fintype.sum_prod_type, Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ => ?_
     simp only [hb, eval_auxiliary_polynomial, Finset.sum_mul]
@@ -289,14 +288,14 @@ theorem coordinate_height_bound_off_finite_set (f G : BinaryPolynomial2) (hG : G
     calc |(r : ℝ)| ^ (j : ℕ) ≤ T ^ (j : ℕ) := by
           gcongr
           linarith
-      _ ≤ T ^ n := pow_le_pow_right₀ hT1 (Nat.lt_succ_iff.1 j.isLt)
-  have hTPow2 : 1 ≤ T ^ n := one_le_pow₀ hT1
-  have hK : 0 ≤ ∑ ij, |(c ij : ℝ)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hq : (∑ i, |b i|) / |b d| ≤ (∑ ij, |(c ij : ℝ)|) * T ^ n / ε := by
+      _ ≤ T ^ n := pow_le_pow_right₀ hOneLeT (Nat.lt_succ_iff.1 j.isLt)
+  have hOneLeTPow : 1 ≤ T ^ n := one_le_pow₀ hOneLeT
+  have hK : 0 ≤ ∑ idx44, |(c idx44 : ℝ)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hq : (∑ i, |b i|) / |b d| ≤ (∑ idx44, |(c idx44 : ℝ)|) * T ^ n / ε := by
     calc (∑ i, |b i|) / |b d| ≤ (∑ i, |b i|) / ε :=
-          div_le_div_of_nonneg_left (Finset.sum_nonneg fun _ _ => abs_nonneg _) hε hBounded3
+          div_le_div_of_nonneg_left (Finset.sum_nonneg fun _ _ => abs_nonneg _) hε hAbsBd
       _ ≤ _ := by gcongr
-  have : (∑ ij, |(c ij : ℝ)|) * T ^ n / ε = (∑ ij, |(c ij : ℝ)|) / ε * T ^ n := by ring
+  have : (∑ idx44, |(c idx44 : ℝ)|) * T ^ n / ε = (∑ idx44, |(c idx44 : ℝ)|) / ε * T ^ n := by ring
   rw [add_mul, one_mul]
   linarith
 

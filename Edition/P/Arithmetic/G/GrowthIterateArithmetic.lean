@@ -77,18 +77,18 @@ private theorem combined_terms_le_ninth_iterate (hG : Good G) {g d b : ℕ} (hg 
     G (scaledGrowth2 G g + d) + (d * G (thirdIterate G g) + 2 * d * (G (thirdIterate G g)).factorial) ≤
       G^[9] b := by
   obtain ⟨-, h5, h6⟩ := bounds_le_iterate hG hg
-  have hdFive : d ≤ G^[5] b := hd.trans (iterate_mono_of_le5 hG b (Nat.zero_le 5))
+  have hdLeFive : d ≤ G^[5] b := hd.trans (iterate_mono_of_le5 hG b (Nat.zero_le 5))
   have hDLeIter : d ≤ G^[6] b := hd.trans (iterate_mono_of_le5 hG b (Nat.zero_le 6))
   have hf : (G (thirdIterate G g)).factorial ≤ G^[6] b :=
     (factorial_le_growth2 hG _).trans (growth_le_iterate_succ4 hG h5)
-  have hTwoPow : 2 * d ≤ G^[6] b := by
+  have hTwoDLe : 2 * d ≤ G^[6] b := by
     rw [two_mul]
-    exact add_le_iterate_succ9 hG hdFive hdFive
+    exact add_le_iterate_succ9 hG hdLeFive hdLeFive
   have hdn : d * G (thirdIterate G g) ≤ G^[7] b :=
-    (mul_le_iterate_succ9 hG hdFive h5).trans (iterate_mono_of_le5 hG b (by omega))
-  have hDf2 : 2 * d * (G (thirdIterate G g)).factorial ≤ G^[7] b := mul_le_iterate_succ9 hG hTwoPow hf
+    (mul_le_iterate_succ9 hG hdLeFive h5).trans (iterate_mono_of_le5 hG b (by omega))
+  have hProdLe : 2 * d * (G (thirdIterate G g)).factorial ≤ G^[7] b := mul_le_iterate_succ9 hG hTwoDLe hf
   have hsum : d * G (thirdIterate G g) + 2 * d * (G (thirdIterate G g)).factorial ≤ G^[8] b :=
-    add_le_iterate_succ9 hG hdn hDf2
+    add_le_iterate_succ9 hG hdn hProdLe
   have hs : G (scaledGrowth2 G g + d) ≤ G^[8] b :=
     growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG h6 hDLeIter)
   exact add_le_iterate_succ9 hG hs hsum
@@ -123,7 +123,7 @@ theorem growth_aux_bounds (hG : Good G) (e : ℕ → ℕ → ℕ) (g d : ℕ) :
     omega
 
 theorem averaged_height_bound_transfer {H X S E₀ : ℝ} {g a b d : ℕ} (hH : 0 ≤ H) (ha : 0 < a) (hab : (g + 1) * a ≤ b + 1)
-    (hHX : H ≤ a * (X + d * a)) (hS : S ≤ 1 / (b + 1) * H + E₀) : S ≤ 1 / (g + 1) * X + (E₀ + d * a) := by
+    (hHLe14 : H ≤ a * (X + d * a)) (hS : S ≤ 1 / (b + 1) * H + E₀) : S ≤ 1 / (g + 1) * X + (E₀ + d * a) := by
   have hb : (0 : ℝ) < (g + 1) * a := by positivity
   have hab' : ((g + 1 : ℕ) : ℝ) * a ≤ (b + 1 : ℕ) := by exact_mod_cast hab
   push_cast at hab'
@@ -136,7 +136,7 @@ theorem averaged_height_bound_transfer {H X S E₀ : ℝ} {g a b d : ℕ} (hH : 
     rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hb]
     have : (1 / (g + 1 : ℝ) * X + d * a / (g + 1)) * ((g + 1) * a) = a * (X + d * a) := by
       field_simp
-    rw [this]; exact hHX
+    rw [this]; exact hHLe14
   have h3 : d * a / (g + 1 : ℝ) ≤ d * a := div_le_self hda (by linarith)
   linarith
 
@@ -150,13 +150,13 @@ theorem lift_degreeAdjustedGrowth_bounds {G' : ℕ → ℕ} (h : Lift G G') (g d
   · obtain ⟨-, -, h6⟩ := bounds_le_iterate hG (Nat.le_add_right g d)
     have hDLeIter : d ≤ G^[6] (g + d) :=
       (Nat.le_add_left d g).trans (iterate_mono_of_le5 hG _ (Nat.zero_le 6))
-    have hAuxBound : G (scaledGrowth2 G g + d) ≤ G^[8] (g + d) :=
+    have hGSumLe : G (scaledGrowth2 G g + d) ≤ G^[8] (g + d) :=
       growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG h6 hDLeIter)
-    have hInvPow8 : G (scaledGrowth2 G g) ≤ G^[8] (g + d) :=
+    have hGLe : G (scaledGrowth2 G g) ≤ G^[8] (g + d) :=
       (growth_le_iterate_succ4 hG h6).trans (iterate_mono_of_le5 hG _ (by omega))
-    have hAux2 := growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG hAuxBound hInvPow8)
+    have hGStep := growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG hGSumLe hGLe)
     unfold combinedGrowth2 growthValue
-    exact hAux2.trans ((iterate_mono_of_le5 hG _ (by omega)).trans (h.2 _))
+    exact hGStep.trans ((iterate_mono_of_le5 hG _ (by omega)).trans (h.2 _))
   · have hn := (combined_terms_le_ninth_iterate hG (Nat.le_add_right g d) (Nat.le_add_left d g)).trans hb
     have hn' := (Nat.cast_le (α := ℝ)).2 hn
     have hE := log_factorial_term_le d (G (thirdIterate G g))
@@ -171,16 +171,16 @@ theorem growth_lift_bounds {G' : ℕ → ℕ} (h : Lift G G') (g d : ℕ) :
   refine ⟨?_, fun L hL => ?_⟩
   · obtain ⟨-, -, h6⟩ := bounds_le_iterate hG (le_refl g)
     have h7 : G (scaledGrowth2 G g) ≤ G^[7] g := growth_le_iterate_succ4 hG h6
-    have hGrowth := growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG h7 h7)
+    have hGStepSame := growth_le_iterate_succ4 hG (add_le_iterate_succ9 hG h7 h7)
     unfold combinedGrowth2
-    exact hGrowth.trans ((iterate_mono_of_le5 hG _ (by omega)).trans (h.2 _))
+    exact hGStepSame.trans ((iterate_mono_of_le5 hG _ (by omega)).trans (h.2 _))
   · have hb : G^[9] (g + d) ≤ G' (g + d) := (iterate_mono_of_le5 hG _ (by omega)).trans (h.2 _)
     have hn := (combined_terms_le_ninth_iterate hG (Nat.le_add_right g d) (Nat.le_add_left d g)).trans hb
     have hn' := (Nat.cast_le (α := ℝ)).2 hn
     have hE := log_factorial_term_le d (G (thirdIterate G g))
     have hLogBound28 : 0 ≤ Real.log ((G (thirdIterate G g)).factorial : ℝ) := Real.log_natCast_nonneg _
     push_cast at hn'
-    have hENonneg : (0 : ℝ) ≤
+    have hLogNonneg : (0 : ℝ) ≤
         d * G (thirdIterate G g) + 2 * d * Real.log ((G (thirdIterate G g)).factorial : ℝ) := by
       positivity
     nlinarith

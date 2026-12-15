@@ -26,8 +26,8 @@ theorem IsFractionFieldBaseChange.is_localization_of_clearing_denominators {S : 
       Subtype.ext (IsScalarTower.algebraMap_apply R F K r)
     rw [this]
     exact (IsLocalization.map_units F ⟨r, hr⟩).map _
-  · obtain ⟨r, hrZeroCond, hr⟩ := h.2 z z.2
-    exact ⟨(⟨_, hr⟩, ⟨_, r, mem_nonZeroDivisors_of_ne_zero hrZeroCond, rfl⟩), Subtype.ext (mul_comm _ _)⟩
+  · obtain ⟨r, hrNe6, hr⟩ := h.2 z z.2
+    exact ⟨(⟨_, hr⟩, ⟨_, r, mem_nonZeroDivisors_of_ne_zero hrNe6, rfl⟩), Subtype.ext (mul_comm _ _)⟩
   · have e' : (a : K) = b := congrArg (fun z : S' => (z : K)) e
     rw [Subtype.ext e']
 
@@ -49,15 +49,15 @@ theorem adjoin_generic_fiber2 (φ : K) : IsFractionFieldBaseChange (Algebra.adjo
     rw [IsScalarTower.algebraMap_apply R F K, ← map_mul, mul_comm, h, ← IsScalarTower.algebraMap_apply]
     exact Subalgebra.algebraMap_mem _ _
   | add y w _ _ hy hw =>
-    obtain ⟨r, hrZeroCond, hr⟩ := hy
+    obtain ⟨r, hrNe6, hr⟩ := hy
     obtain ⟨s, s0, hs⟩ := hw
-    refine ⟨r * s, mul_ne_zero hrZeroCond s0, ?_⟩
+    refine ⟨r * s, mul_ne_zero hrNe6 s0, ?_⟩
     convert add_mem (mul_mem (Subalgebra.algebraMap_mem _ s) hr) (mul_mem (Subalgebra.algebraMap_mem _ r) hs) using 1
     rw [map_mul]; ring
   | mul y w _ _ hy hw =>
-    obtain ⟨r, hrZeroCond, hr⟩ := hy
+    obtain ⟨r, hrNe6, hr⟩ := hy
     obtain ⟨s, s0, hs⟩ := hw
-    refine ⟨r * s, mul_ne_zero hrZeroCond s0, ?_⟩
+    refine ⟨r * s, mul_ne_zero hrNe6 s0, ?_⟩
     convert mul_mem hr hs using 1
     rw [map_mul]; ring
 
@@ -89,8 +89,8 @@ theorem is_fraction_field_base_change_sup_closure (hA : IntegralClosureOverlap) 
   refine ⟨sup_le (fun z hz => le_sup_left (a := integralClosureAdjoin F φ) ((closure_generic_fiber2 (R := R) φ).1 hz))
     fun z hz => le_sup_right (b := integralClosureAdjoin F φ⁻¹) ((closure_generic_fiber2 (R := R) φ⁻¹).1 hz), fun z hz => ?_⟩
   obtain ⟨n, hn⟩ := ((hA F K φ h0).1 z).1 hz
-  obtain ⟨r, hrZeroCond, hr⟩ := (closure_generic_fiber2 (R := R) φ).2 _ hn
-  exact ⟨r, hrZeroCond, ((hA R K φ h0).1 _).2 ⟨n, by rwa [mul_left_comm]⟩⟩
+  obtain ⟨r, hrNe6, hr⟩ := (closure_generic_fiber2 (R := R) φ).2 _ hn
+  exact ⟨r, hrNe6, ((hA R K φ h0).1 _).2 ⟨n, by rwa [mul_left_comm]⟩⟩
 
 theorem chart2 {X : Scheme.{0}} (t : X ⟶ Spec (.of R)) {φ : K} (a : Spec (.of (integralClosureAdjoin R φ)) ⟶ X)
     (ha : a ≫ t = spec (algebraMap R _)) : ∃ a' : Spec (.of (integralClosureAdjoin F φ)) ⟶ pullback t (spec (algebraMap R F)),

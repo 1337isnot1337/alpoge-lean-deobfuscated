@@ -37,18 +37,18 @@ theorem log_minor_constant_bound_holds : LogMinorConstantBound := by
     have : 1 ≤ (n + 1) ^ r * coeffBound4 n :=
       Nat.one_le_iff_ne_zero.mpr (by unfold coeffBound4; positivity)
     exact_mod_cast this
-  have hReal := log_row_support_count_le r n
-  have hLMem2 := log_coeff_factor_le r n hn hr
-  have hLogBound3 : 0 ≤ Real.log (minorSizeBound r n) := Real.log_nonneg hR
+  have hRowSupportBound := log_row_support_count_le r n
+  have hLogCoeffFactorLe := log_coeff_factor_le r n hn hr
+  have hLogRowSupportNonneg : 0 ≤ Real.log (minorSizeBound r n) := Real.log_nonneg hR
   unfold minorConstant
   rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Real.log_mul (by positivity) (by positivity),
     Real.log_pow, Real.log_pow]
   set K : ℝ := (((n + 1) ^ r * coeffBound4 n : ℕ) : ℝ)
   have h1 : (minorSizeBound r n : ℝ) * Real.log (minorSizeBound r n) ≤ minorSizeBound r n * (r * ((rowDegreeBound r n : ℝ) + 1)) :=
-    mul_le_mul_of_nonneg_left hReal (by positivity)
+    mul_le_mul_of_nonneg_left hRowSupportBound (by positivity)
   have h2 : ((r * degreeBound13 r n * minorSizeBound r n : ℕ) : ℝ) * Real.log K ≤
       ((r * degreeBound13 r n * minorSizeBound r n : ℕ) : ℝ) * (2 * n * (n + 1)) :=
-    mul_le_mul_of_nonneg_left hLMem2 (by positivity)
+    mul_le_mul_of_nonneg_left hLogCoeffFactorLe (by positivity)
   push_cast at h1 h2 ⊢
   linarith
 

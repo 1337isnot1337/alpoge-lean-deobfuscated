@@ -7,7 +7,7 @@ module
 public import P.Arithmetic.L.LevelPEisensteinQExpansion
 import Mathlib.NumberTheory.ZetaValues
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real Complex
 
@@ -69,9 +69,9 @@ private lemma summable_congruence_inv_pow (p k : ℕ) (hk : 2 ≤ k) (b : ZMod p
 public theorem congruence_zeta_bernoulli : HurwitzBernoulliValue := by
   intro p k _ b hk
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  have hkReal : k ≠ 0 := by omega
+  have hKNeZero : k ≠ 0 := by omega
   have hF0 : (if ((0 : ℤ) : ZMod p) = b then (((0 : ℤ) : ℂ) ^ k)⁻¹ else 0) = 0 := by
-    simp [zero_pow hkReal]
+    simp [zero_pow hKNeZero]
   have hFn : ∀ n : ℤ, (if (n : ZMod p) = b then ((n : ℂ) ^ k)⁻¹ else 0) = (p : ℂ)⁻¹ * ∑ s : ZMod p,
       ZMod.stdAddChar (-(b * s)) * ZMod.stdAddChar (s * (n : ZMod p)) * ((n : ℂ) ^ k)⁻¹ := by
     intro n
@@ -97,4 +97,4 @@ public theorem congruence_zeta_bernoulli : HurwitzBernoulliValue := by
     refine Finset.sum_congr rfl fun s _ => ?_
     ring
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

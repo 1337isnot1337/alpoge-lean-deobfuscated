@@ -34,18 +34,18 @@ theorem AuxiliaryData.hEquivariant (h : AuxiliaryData c m₀ N₀ t A r b β n m
     R (g₂.1.map ((↑) : ℤ → ZMod p) * ψ) τ₁ (g₂ • τ₂) = R ψ τ₁ τ₂ ∧
       R ψ (g₁ • τ₁) τ₂ = R (ψ * g₁.1.map ((↑) : ℤ → ZMod p)) τ₁ τ₂ := by
   have e : reduceMod p (1 : SL(2, ℤ)).1 = 1 := by simp
-  have h1 := h.center_equivariant ψ g₂ 1 τ₁ τ₂ hψ
-  have h2 := h.center_equivariant ψ 1 g₁ τ₁ τ₂ hψ
+  have h1 := h.transport7 ψ g₂ 1 τ₁ τ₂ hψ
+  have h2 := h.transport7 ψ 1 g₁ τ₁ τ₂ hψ
   rw [e, one_smul] at h1 h2
   exact ⟨h1, h2.symm⟩
 
 theorem IsAdmissibleData.negative_coeff_bounds (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {k : ℕ} (hk : 0 < k) (X : ModMatrix p) :
     0 ≤ c ψ (-(k : ℤ)) X ∧ c ψ (-(k : ℤ)) X ≤ 2 * N₀ * wt t.1 t.2 ψ X k := by
-  obtain ⟨-, -, -, hLow4, hcong, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hDecay, hcong, -, hQBound, -⟩ := H.2.2 ψ hψ
   have := weight_nonneg3 t.1 t.2 ψ X k
   by_cases a : k ≤ m₀ ∧ (k : ZMod p) = X.det
-  · exact ⟨Int.cast_nonneg_iff (R := ℝ).1 (le_trans (by positivity) (mem_closure_int k X hk a.1 a.2).1), (mem_closure_int k X hk a.1 a.2).2⟩
-  · rw [show c ψ (-(k : ℤ)) X = 0 from (not_and_or.1 a).elim (fun a => hLow4 _ _ (by omega))
+  · exact ⟨Int.cast_nonneg_iff (R := ℝ).1 (le_trans (by positivity) (hQBound k X hk a.1 a.2).1), (hQBound k X hk a.1 a.2).2⟩
+  · rw [show c ψ (-(k : ℤ)) X = 0 from (not_and_or.1 a).elim (fun a => hDecay _ _ (by omega))
       fun a => hcong _ _ (by simpa using a)]
     exact ⟨le_rfl, by push_cast; positivity⟩
 
@@ -84,12 +84,12 @@ theorem exists_unit_discriminant_ratio_limit (k : Fin 2) (ψ : ModMatrix p) :
         push_cast
         ring
   obtain ⟨l, hl⟩ := hD
-  have hOmega2 : ω ≠ 0 := by
+  have hOmegaNeZero : ω ≠ 0 := by
     rintro rfl
     simp [hp0.ne'] at hω
   rw [he]
   exact ⟨ω, Complex.norm_eq_one_of_pow_eq_one hω hp0.ne', by
-    simpa [div_eq_mul_inv] using (discriminant_affine_nonvanishing b ha hd hOmega2 hl).mul hΔ.inv2⟩
+    simpa [div_eq_mul_inv] using (discriminant_affine_nonvanishing b ha hd hOmegaNeZero hl).mul hΔ.inv2⟩
 
 theorem exists_bounded_scaled_product_limit (k : Fin 2) (c : CoeffFamily p) (N₀ : ℕ) (ψ : LevelSubspace p) :
     ∃ L, ‖L‖ ≤ p ^ (12 * (10 ^ 6 * N₀)) ∧ NonvanishingNearCusp p (scaledDiscriminantProduct k c ψ N₀) L := by
@@ -121,14 +121,14 @@ private theorem logTail_bounded (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ
   have l₁ : ‖qParam p τ₁‖ ≤ 1 / 2 := (le_mul_of_one_le_left (norm_nonneg _) hE).trans k₁
   have l₂ : ‖qParam p τ₂‖ ≤ 1 := by linarith [le_mul_of_one_le_left (norm_nonneg (qParam p τ₂)) hE]
   set y : ℂ := ZMod.stdAddChar x * qParam p τ₁ ^ (i + 1) * qParam p τ₂ ^ (j + 1) with hy
-  have hyAux3 : ‖y‖ = ‖qParam p τ₁‖ ^ (i + 1) * ‖qParam p τ₂‖ ^ (j + 1) := by
+  have hNormY : ‖y‖ = ‖qParam p τ₁‖ ^ (i + 1) * ‖qParam p τ₂‖ ^ (j + 1) := by
     simp [hy, ZMod.stdAddChar_apply]
-  have hUpper : ‖-y‖ ≤ 1 / 2 := by
-    rw [norm_neg, hyAux3]
+  have hNormNegY : ‖-y‖ ≤ 1 / 2 := by
+    rw [norm_neg, hNormY]
     exact (mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) l₂)).trans
       ((pow_le_of_le_one (norm_nonneg _) (by linarith) (by omega)).trans l₁)
-  have hlog := Complex.norm_log_one_add_half_le_self hUpper
-  rw [norm_neg, ← sub_eq_add_neg, hyAux3] at hlog
+  have hLogBound := Complex.norm_log_one_add_half_le_self hNormNegY
+  rw [norm_neg, ← sub_eq_add_neg, hNormY] at hLogBound
   have hsq : √((((-(((i + 1 : ℕ) : ℤ) * -(((j + 1 : ℕ) : ℤ)))) : ℤ) : ℝ)) ≤
       ((i + 1 : ℕ) : ℝ) + ((j + 1 : ℕ) : ℝ) := by
     rw [Real.sqrt_le_left (by positivity)]
@@ -223,39 +223,39 @@ private theorem sum_le_analyticOrder (h : AuxiliaryData c m₀ N₀ t A r b β n
       ((∑ x ∈ indexBox p m₀ with IsVanishingIndex τ₁ τ₂ x, tripleExponent c ψ x : ℕ) : ℕ∞) ≤
         analyticOrderAt (fun z : ℂ => R ψ τ₁ (ofComplex z)) τ₂ := by
   obtain ⟨Y₁, B, hB⟩ := logTail_bounded H hψ
-  obtain ⟨Y₂, hIndexJ⟩ := jFunction_eq_imp_translate_and_isBigO
+  obtain ⟨Y₂, hY2Spec⟩ := jFunction_eq_imp_translate_and_isBigO
   obtain ⟨C, hC⟩ := h.agree ψ hψ
   refine ⟨max (max Y₁ Y₂) (max C 1), fun τ₁ τ₂ h₁ h₂ => ?_⟩
   simp only [max_lt_iff] at h₁ h₂
-  replace hIndexJ := hIndexJ τ₁ τ₂ h₁.1.2.le h₂.1.2.le
-  have hMapAux4 : ∀ {Y : ℝ}, Y < τ₂.im → ∀ᶠ τ in 𝓝 τ₂, Y < τ.im := fun hY =>
+  replace hY2Spec := hY2Spec τ₁ τ₂ h₁.1.2.le h₂.1.2.le
+  have hImPos11 : ∀ {Y : ℝ}, Y < τ₂.im → ∀ᶠ τ in 𝓝 τ₂, Y < τ.im := fun hY =>
     continuous_im.continuousAt.eventually (lt_mem_nhds hY)
   have hNonzero : ∀ᶠ τ in 𝓝[≠] τ₂, modularJ τ₁ ≠ modularJ τ := by
     by_cases hj : modularJ τ₁ = modularJ τ₂
-    · filter_upwards [nhdsWithin_le_nhds (hIndexJ hj).2.eq_zero_imp, self_mem_nhdsWithin] with τ h1 h2 h3
+    · filter_upwards [nhdsWithin_le_nhds (hY2Spec hj).2.eq_zero_imp, self_mem_nhdsWithin] with τ h1 h2 h3
       exact h2 (UpperHalfPlane.ext (sub_eq_zero.mp (h1 (sub_eq_zero.mpr h3))))
     · exact nhdsWithin_le_nhds (continuous_jFunction.continuousAt.eventually_ne (Ne.symm hj)
         |>.mono fun _ => Ne.symm)
-  have hExp : (fun τ => Complex.exp (logTail c ψ τ₁ τ) ^ 24) =O[𝓝 τ₂] fun _ => (1 : ℂ) := by
-    refine IsBigO.of_bound (exp B ^ 24) ((hMapAux4 h₂.1.1).mono fun τ hτ => ?_)
+  have hExpBigO : (fun τ => Complex.exp (logTail c ψ τ₁ τ) ^ 24) =O[𝓝 τ₂] fun _ => (1 : ℂ) := by
+    refine IsBigO.of_bound (exp B ^ 24) ((hImPos11 h₂.1.1).mono fun τ hτ => ?_)
     rw [norm_one, mul_one, norm_pow, Complex.norm_exp]
     gcongr
     exact (Complex.re_le_norm _).trans (hB τ₁ τ h₁.1.1.le hτ.le)
   set G : ℍ → ℂ := fun τ => (p : ℂ) ^ (12 * cuspOrder 0 c ψ none) *
     (qParam p τ₁ ^ (-exponentSum2 0 c ψ m₀) * qParam p τ ^ (-exponentSum2 1 c ψ m₀)) ^ 24 *
     (scaledDiscriminantProduct 0 c ψ N₀ τ₁ * scaledDiscriminantProduct 1 c ψ N₀ τ) with hG
-  have hGAux : ContinuousAt G τ₂ :=
+  have hContAt : ContinuousAt G τ₂ :=
     (continuous_const.mul ((continuous_const.mul ((continuous_qParam.comp continuous_coe).zpow₀ _
       fun _ => Or.inl (qParam_ne_zero _))).pow _)).continuousAt.mul (continuousAt_const.mul
         ((exists_bounded_scaled_product_limit 1 c N₀ ψ).choose_spec.2.mdifferentiable2 τ₂ (by linarith [h₂.2.2])).continuousAt)
   have hP := IsBigO.finsetProd (s := indexBox p m₀) fun x _ =>
-    (normalizedQProductFactor_isBigO hIndexJ x).pow (tripleExponent c ψ x)
+    (normalizedQProductFactor_isBigO hY2Spec x).pow (tripleExponent c ψ x)
   simp only [ite_pow, one_pow, ← Finset.prod_filter, Finset.prod_pow_eq_pow_sum] at hP
   have hR : (fun τ => R ψ τ₁ τ) =O[𝓝[≠] τ₂] fun τ : ℍ =>
       ((τ : ℂ) - τ₂) ^ ∑ x ∈ indexBox p m₀ with IsVanishingIndex τ₁ τ₂ x, tripleExponent c ψ x := by
-    refine (((hGAux.tendsto.isBigO_one ℂ).mul hExp).mul hP).mono nhdsWithin_le_nhds
+    refine (((hContAt.tendsto.isBigO_one ℂ).mul hExpBigO).mul hP).mono nhdsWithin_le_nhds
       |>.congr' ?_ (by simp)
-    filter_upwards [hNonzero, nhdsWithin_le_nhds (hMapAux4 h₂.2.2)] with τ h1 h2
+    filter_upwards [hNonzero, nhdsWithin_le_nhds (hImPos11 h₂.2.2)] with τ h1 h2
     rw [hC τ₁ τ (by nlinarith [h₁.2.1, h₁.2.2]) h1, ← finiteProduct_pow_div H hψ, modularRatio, normalizedProduct]
     simp only [hG]
     ring
@@ -274,36 +274,36 @@ private theorem lattice_sum_le (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.
     ((X 0 0).toNat, (X 1 1).toNat, (X 0 1 : ZMod p)) with hι
   have key : ∀ X ∈ s, ∃ (a d : ℕ) (y : ℤ), X = !![(a : ℤ), y; 0, d] ∧ 1 ≤ a ∧ 1 ≤ d ∧
       a * (τ₁ : ℂ) + y = d * τ₂ := fun X hX => by
-    obtain ⟨⟨hDetAux4, hc⟩, hAux2, hZeroAux⟩ := hs X hX
-    rw [Matrix.det_fin_two, hAux2, mul_zero, sub_zero] at hDetAux4
-    have hEleven : 0 < X 1 1 := (mul_pos_iff_of_pos_left hZeroAux).mp hDetAux4
-    obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le hZeroAux.le
-    obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le hEleven.le
-    refine ⟨a, d, X 0 1, ?_, by omega, by omega, by simpa [ha, hd, hAux2] using hc⟩
-    rw [← ha, ← hd, ← hAux2]
+    obtain ⟨⟨hDet29, hc⟩, hEntry16, hEntryEq8⟩ := hs X hX
+    rw [Matrix.det_fin_two, hEntry16, mul_zero, sub_zero] at hDet29
+    have hEntry17 : 0 < X 1 1 := (mul_pos_iff_of_pos_left hEntryEq8).mp hDet29
+    obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le hEntryEq8.le
+    obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le hEntry17.le
+    refine ⟨a, d, X 0 1, ?_, by omega, by omega, by simpa [ha, hd, hEntry16] using hc⟩
+    rw [← ha, ← hd, ← hEntry16]
     exact Matrix.eta_fin_two X
   have hmem : ∀ X ∈ s, (24 * latticeCoeff c ψ X).toNat ≠ 0 →
       ι X ∈ (indexBox p m₀).filter (IsVanishingIndex τ₁ τ₂) ∧
         (24 * latticeCoeff c ψ X).toNat = tripleExponent c ψ (ι X) := fun X hX h0 => by
     obtain ⟨a, d, y, rfl, ha, hd, hc⟩ := key X hX
-    have hIotaAux : ι !![(a : ℤ), y; 0, d] = (a, d, (y : ZMod p)) := by simp [hι]
+    have hIotaEq : ι !![(a : ℤ), y; 0, d] = (a, d, (y : ZMod p)) := by simp [hι]
     have hL : c ψ (-(!![(a : ℤ), y; 0, d]).det) ((!![(a : ℤ), y; 0, d]).map ((↑) : ℤ → ZMod p)) =
         triangularCoeff c ψ a y d := by
       rw [triangularCoeff, Matrix.det_fin_two_of, mul_zero, sub_zero]
       congr 1
       ext i j
       fin_cases i <;> fin_cases j <;> simp [upperTriangular]
-    rw [hIotaAux]
+    rw [hIotaEq]
     unfold latticeCoeff at h0 ⊢
     split_ifs at h0 ⊢ with hm
     · simp at h0
     rw [hL] at h0 ⊢
     obtain ⟨h1, h2⟩ := (triangular_coeff_nonneg_and_support H hψ ha hd y).2 fun h => by simp [h] at h0
     refine ⟨Finset.mem_filter.mpr ⟨by simp [indexBox, *], y, rfl, hc, ?_⟩, rfl⟩
-    rintro ⟨⟨hDep2, ⟨k, hk⟩, -⟩, u, hu⟩
-    dsimp only at hDep2 hk hu
+    rintro ⟨⟨haMem, ⟨k, hk⟩, -⟩, u, hu⟩
+    dsimp only at haMem hk hu
     refine hm ⟨k, ⟨!![1, u; 0, 1], by simp⟩, ?_⟩
-    rw [← hDep2, hu, hk]
+    rw [← haMem, hu, hk]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   rw [← Finset.sum_filter_ne_zero, Finset.sum_congr rfl fun X hX =>
@@ -344,22 +344,22 @@ private theorem analyticOrder_line_of_large (h : AuxiliaryData c m₀ N₀ t A r
     rw [iteratedDeriv_fun_sum fun i _ =>
       (analyticAt_const.fun_mul (h.analyticOn_basis i _ τ₂.im_pos)).contDiffAt]
     simp only [iteratedDeriv_const_mul_field]
-  have hMapAux4 : ∀ w : ℂ, 0 < w.im → 0 < ((u : ℂ) * w + v).im := fun w hw => by
+  have hImPos11 : ∀ w : ℂ, 0 < w.im → 0 < ((u : ℂ) * w + v).im := fun w hw => by
     simpa using mul_pos hu hw
   have hA : AnalyticOnNhd ℂ Φ {z | 0 < z.im} := fun w hw => by
     have hL : AnalyticAt ℂ (fun w : ℂ => (u : ℂ) * w + v) w := by fun_prop
     simp only [hΦ, iteratedDeriv_eq_iterate]
     exact Finset.analyticAt_fun_sum _ fun i' _ => (Finset.analyticAt_fun_sum _ fun i _ =>
       analyticAt_const.mul (h.analyticOn_basis i w hw)).mul
-        (((h.analyticOn_basis i').iterated_deriv k _ (hMapAux4 w hw)).comp_of_eq hL rfl)
-  have hYNonneg : max Y 0 < (((max Y 0 + 1 : ℝ) : ℂ) * Complex.I).im := by simp
-  have hRealization : Φ =ᶠ[𝓝 (((max Y 0 + 1 : ℝ) : ℂ) * Complex.I)] 0 := by
-    filter_upwards [Complex.continuous_im.continuousAt.eventually (lt_mem_nhds hYNonneg)] with w hw
+        (((h.analyticOn_basis i').iterated_deriv k _ (hImPos11 w hw)).comp_of_eq hL rfl)
+  have hImGt : max Y 0 < (((max Y 0 + 1 : ℝ) : ℂ) * Complex.I).im := by simp
+  have hDenomEq5 : Φ =ᶠ[𝓝 (((max Y 0 + 1 : ℝ) : ℂ) * Complex.I)] 0 := by
+    filter_upwards [Complex.continuous_im.continuousAt.eventually (lt_mem_nhds hImGt)] with w hw
     have hw0 : 0 < w.im := (le_max_right _ _).trans_lt hw
-    exact (hD ⟨w, hw0⟩ ⟨_, hMapAux4 w hw0⟩ rfl).symm.trans
-      (hY ⟨w, hw0⟩ ⟨_, hMapAux4 w hw0⟩ ((le_max_left _ _).trans_lt hw) rfl k hk)
+    exact (hD ⟨w, hw0⟩ ⟨_, hImPos11 w hw0⟩ rfl).symm.trans
+      (hY ⟨w, hw0⟩ ⟨_, hImPos11 w hw0⟩ ((le_max_left _ _).trans_lt hw) rfl k hk)
   exact (hD τ₁ τ₂ hτ).trans (hA.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_halfSpace_im_gt 0).isPreconnected ((le_max_right _ _).trans_lt hYNonneg) hRealization τ₁.im_pos)
+    (convex_halfSpace_im_gt 0).isPreconnected ((le_max_right _ _).trans_lt hImGt) hDenomEq5 τ₁.im_pos)
 
 private theorem analyticOrder_ge_triangular_sum (h : AuxiliaryData c m₀ N₀ t A r b β n m R)
     (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {s : Finset (Matrix (Fin 2) (Fin 2) ℤ)}
@@ -367,10 +367,10 @@ private theorem analyticOrder_ge_triangular_sum (h : AuxiliaryData c m₀ N₀ t
     (hs : ∀ X ∈ s, 0 < X.det ∧ 0 < X 0 0 ∧ ∃ k : ℤ, D • X = k • X₀) {τ₁ τ₂ : ℍ}
     (hτ : IsMobiusTransform X₀ τ₁ τ₂) : ((∑ X ∈ s, (24 * latticeCoeff c ψ X).toNat : ℕ) : ℕ∞) ≤
       analyticOrderAt (fun z : ℂ => R ψ τ₁ (ofComplex z)) τ₂ := by
-  obtain ⟨hDetAux4, hτ⟩ := hτ
-  rw [Matrix.det_fin_two, h₀, mul_zero, sub_zero] at hDetAux4
-  have hd : (X₀ 1 1 : ℂ) ≠ 0 := by exact_mod_cast right_ne_zero_of_mul hDetAux4.ne'
-  have hu : (0 : ℝ) < X₀ 0 0 / X₀ 1 1 := div_pos_iff.mpr (by exact_mod_cast mul_pos_iff.mp hDetAux4)
+  obtain ⟨hDet29, hτ⟩ := hτ
+  rw [Matrix.det_fin_two, h₀, mul_zero, sub_zero] at hDet29
+  have hd : (X₀ 1 1 : ℂ) ≠ 0 := by exact_mod_cast right_ne_zero_of_mul hDet29.ne'
+  have hu : (0 : ℝ) < X₀ 0 0 / X₀ 1 1 := div_pos_iff.mpr (by exact_mod_cast mul_pos_iff.mp hDet29)
   obtain ⟨Y, hY⟩ := h.lattice_le_analyticOrder H hψ
   refine analyticOrder_line_of_large h hψ (v := X₀ 0 1 / X₀ 1 1) (Y := max Y (Y / (X₀ 0 0 / X₀ 1 1))) hu
     (fun σ₁ σ₂ h₁ hσ => hY σ₁ σ₂ ((le_max_left _ _).trans_lt h₁) ?_ s fun X hX => ?_) ?_
@@ -380,12 +380,12 @@ private theorem analyticOrder_ge_triangular_sum (h : AuxiliaryData c m₀ N₀ t
   · obtain ⟨h1, h2, k, hk⟩ := hs X hX
     have e := fun i j => congrFun (congrFun hk i) j
     simp only [Matrix.smul_apply, smul_eq_mul] at e
-    have hAux2 : X 1 0 = 0 := by simpa [h₀, hD] using e 1 0
-    refine ⟨⟨h1, mul_left_cancel₀ (Int.cast_ne_zero (α := ℂ).mpr hD) ?_⟩, hAux2, h2⟩
+    have hEntry16 : X 1 0 = 0 := by simpa [h₀, hD] using e 1 0
+    refine ⟨⟨h1, mul_left_cancel₀ (Int.cast_ne_zero (α := ℂ).mpr hD) ?_⟩, hEntry16, h2⟩
     have e' := fun i j => congrArg (Int.cast : ℤ → ℂ) (e i j)
     push_cast at e' hσ
     field_simp at hσ
-    rw [hAux2, Int.cast_zero]
+    rw [hEntry16, Int.cast_zero]
     linear_combination σ₁ * e' 0 0 + e' 0 1 - σ₂ * e' 1 1 - k * hσ
   · rw [h₀] at hτ
     push_cast at hτ ⊢
@@ -440,56 +440,56 @@ private theorem analyticOrder_ge_parallel_sum (hF : MatrixFourierIdentities) (h 
     simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     linear_combination a * hd - d * ha
-  have hOff2 : ∀ τ : ℍ, ((g • τ : ℍ) : ℂ) = (g 0 0 * τ + g 0 1) / (g 1 0 * τ + g 1 1) := fun τ => by
+  have hSmulCoe : ∀ τ : ℍ, ((g • τ : ℍ) : ℂ) = (g 0 0 * τ + g 0 1) / (g 1 0 * τ + g 1 1) := fun τ => by
     rw [coe_specialLinearGroup_apply]
     simp
-  have hden : (g 1 0 : ℂ) * τ₂ + g 1 1 ≠ 0 := fun h0 => (g • τ₂).ne_zero (by rw [hOff2, h0, div_zero])
-  have hDetAux4 : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, (g.1 * X).det = X.det := fun X => by
+  have hden : (g 1 0 : ℂ) * τ₂ + g 1 1 ≠ 0 := fun h0 => (g • τ₂).ne_zero (by rw [hSmulCoe, h0, div_zero])
+  have hDet29 : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, (g.1 * X).det = X.det := fun X => by
     rw [Matrix.det_mul, g.2, one_mul]
   have hψ' := hψ.left (det_reduce_sl_ne_zero g)
   set ν : Matrix (Fin 2) (Fin 2) ℤ → Matrix (Fin 2) (Fin 2) ℤ := fun X =>
     if 0 < (g.1 * X) 0 0 then g.1 * X else -(g.1 * X) with hν
-  have hNuSign2 : ∀ X, ν X = g.1 * X ∨ ν X = -(g.1 * X) := fun X => ite_eq_or_eq _ _ _
-  have hinj : Set.InjOn ν s := fun X hX X' hX' hSqLe => by
+  have hSignCases : ∀ X, ν X = g.1 * X ∨ ν X = -(g.1 * X) := fun X => ite_eq_or_eq _ _ _
+  have hinj : Set.InjOn ν s := fun X hX X' hX' hEq => by
     have hc : ∀ {X X'}, g.1 * X = g.1 * X' → X = X' := fun {X X'} h => by
       simpa [← Matrix.mul_assoc, Matrix.adjugate_mul] using congrArg ((g⁻¹).1 * ·) h
-    rcases hNuSign2 X with h1 | h1 <;> rcases hNuSign2 X' with h2 | h2 <;> rw [h1, h2] at hSqLe
-    · exact hc hSqLe
-    · exact absurd (hc (hSqLe.trans (Matrix.mul_neg _ _).symm) ▸ hX) (hs X' hX').2.1
-    · exact absurd (hc (hSqLe.symm.trans (Matrix.mul_neg _ _).symm) ▸ hX') (hs X hX).2.1
-    · exact hc (neg_injective hSqLe)
+    rcases hSignCases X with h1 | h1 <;> rcases hSignCases X' with h2 | h2 <;> rw [h1, h2] at hEq
+    · exact hc hEq
+    · exact absurd (hc (hEq.trans (Matrix.mul_neg _ _).symm) ▸ hX) (hs X' hX').2.1
+    · exact absurd (hc (hEq.symm.trans (Matrix.mul_neg _ _).symm) ▸ hX') (hs X hX).2.1
+    · exact hc (neg_injective hEq)
   have key := analyticOrder_ge_triangular_sum h H hψ' (s := s.image ν) hg hτ.1.ne' (τ₁ := τ₁) (τ₂ := g • τ₂)
-    (fun Z hDataZ => ?_) ⟨hDetAux4 X₀ ▸ hτ.1, ?_⟩
+    (fun Z hDataZ => ?_) ⟨hDet29 X₀ ▸ hτ.1, ?_⟩
   · rw [Finset.sum_image hinj] at key
-    simp only [fun X => latticeCoeff_SL2Z_invariant hF H hψ g (hNuSign2 X)] at key
+    simp only [fun X => latticeCoeff_SL2Z_invariant hF H hψ g (hSignCases X)] at key
     set μ : ℂ → ℂ := fun z => (g 0 0 * z + g 0 1) / (g 1 0 * z + g 1 1)
     have hμ : AnalyticAt ℂ μ τ₂ := AnalyticAt.div (by fun_prop) (by fun_prop) hden
-    have hRealization : (fun z : ℂ => R ψ τ₁ (ofComplex z)) =ᶠ[𝓝 (τ₂ : ℂ)]
+    have hDenomEq5 : (fun z : ℂ => R ψ τ₁ (ofComplex z)) =ᶠ[𝓝 (τ₂ : ℂ)]
         (fun z : ℂ => R (g.1.map ((↑) : ℤ → ZMod p) * ψ) τ₁ (ofComplex z)) ∘ μ := by
       filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ₂.im_pos] with z hz
-      rw [Function.comp_apply, ofComplex_apply_of_im_pos hz, show μ z = _ from (hOff2 ⟨z, hz⟩).symm,
+      rw [Function.comp_apply, ofComplex_apply_of_im_pos hz, show μ z = _ from (hSmulCoe ⟨z, hz⟩).symm,
         ofComplex_apply, (h.hEquivariant ψ 1 g τ₁ _ hψ).1]
     have hA := h.analyticOn_ratio hψ' τ₁ _ (g • τ₂).im_pos
-    rw [hOff2] at key hA
-    rw [analyticOrderAt_congr hRealization, AnalyticAt.analyticOrderAt_comp (g := μ) hA hμ]
+    rw [hSmulCoe] at key hA
+    rw [analyticOrderAt_congr hDenomEq5, AnalyticAt.analyticOrderAt_comp (g := μ) hA hμ]
     exact key.trans (le_mul_of_one_le_right' (Order.one_le_iff_ne_zero.mpr
       ((hμ.sub analyticAt_const).analyticOrderAt_ne_zero.mpr (sub_self _))))
   · obtain ⟨X, hX, rfl⟩ := Finset.mem_image.mp hDataZ
     obtain ⟨h1, -, k, hk⟩ := hs X hX
     have hk' : X₀.det • (g.1 * X) = k • (g.1 * X₀) := by
       rw [← Matrix.mul_smul, hk, Matrix.mul_smul]
-    have hAux2 : (g.1 * X) 1 0 = 0 := by
+    have hEntry16 : (g.1 * X) 1 0 = 0 := by
       simpa [hg, hτ.1.ne'] using congrFun (congrFun hk' 1) 0
-    have hZeroAux : (g.1 * X) 0 0 ≠ 0 := fun h0 => by
-      rw [← hDetAux4, Matrix.det_fin_two, h0, hAux2] at h1
+    have hEntryEq8 : (g.1 * X) 0 0 ≠ 0 := fun h0 => by
+      rw [← hDet29, Matrix.det_fin_two, h0, hEntry16] at h1
       simp at h1
     simp only [hν]
     split_ifs with h0
-    · exact ⟨hDetAux4 X ▸ h1, h0, k, hk'⟩
-    · refine ⟨by rw [Matrix.det_neg, hDetAux4]; simpa, ?_, -k, by rw [smul_neg, _root_.neg_smul, hk']⟩
+    · exact ⟨hDet29 X ▸ h1, h0, k, hk'⟩
+    · refine ⟨by rw [Matrix.det_neg, hDet29]; simpa, ?_, -k, by rw [smul_neg, _root_.neg_smul, hk']⟩
       rw [Matrix.neg_apply]
       omega
-  · rw [hOff2]
+  · rw [hSmulCoe]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     push_cast
     field_simp
@@ -509,9 +509,9 @@ theorem AuxiliaryData.analyticOrder_ge_lattice_sum (hF : MatrixFourierIdentities
   refine (Nat.cast_le.mpr hle).trans ?_
   set g : Matrix (Fin 2) (Fin 2) ℤ → ℂ → ℂ := fun X w => (X 0 0 * w + X 0 1) / (X 1 0 * w + X 1 1)
   have hden : ∀ X ∈ s, (X 1 0 : ℂ) * τ₁ + X 1 1 ≠ 0 := fun X hX h0 => by
-    have hAux2 : X 1 0 = 0 := by simpa [τ₁.im_ne_zero] using congrArg Complex.im h0
-    have hEleven : X 1 1 = 0 := by simpa [hAux2] using h0
-    simpa [Matrix.det_fin_two, hAux2, hEleven] using (hs X hX).1.1
+    have hEntry16 : X 1 0 = 0 := by simpa [τ₁.im_ne_zero] using congrArg Complex.im h0
+    have hEntry17 : X 1 1 = 0 := by simpa [hEntry16] using h0
+    simpa [Matrix.det_fin_two, hEntry16, hEntry17] using (hs X hX).1.1
   have hg : ∀ X ∈ s, Tendsto (g X) (𝓝[≠] τ₁) (𝓝 τ₂) := fun X hX => by
     rw [show (τ₂ : ℂ) = g X τ₁ from eq_div_of_mul_eq (hden X hX) (by rw [(hs X hX).1.2, mul_comm])]
     exact (ContinuousAt.div (f := fun w : ℂ => X 0 0 * w + X 0 1)
@@ -540,13 +540,13 @@ theorem AuxiliaryData.analyticOrder_ge_lattice_sum (hF : MatrixFourierIdentities
       (eventually_all_finset s).mpr fun X hX => (hg X hX).eventually (hU τ₂),
       (eventually_all_finset s).mpr fun X hX => nhdsWithin_le_nhds (ContinuousAt.eventually_ne
         (g := fun w : ℂ => (X 1 0 : ℂ) * w + X 1 1) (by fun_prop) (hden X hX))]
-      with w hNonzero hw hz hd X₀ hXZero2
-    have hUpdate2 : ∀ X ∈ s, g X w = g X₀ w → IsMobiusTransform X ⟨w, hw⟩ ⟨_, hz X₀ hXZero2⟩ := fun X hX hwX =>
-      ⟨(hs X hX).1.1, by rw [coe_mk, coe_mk, ← hwX, mul_div_cancel₀ _ (hd X hX)]⟩
+      with w hNonzero hw hz hd X₀ hXMem23
+    have hEqImp : ∀ X ∈ s, g X w = g X₀ w → IsMobiusTransform X ⟨w, hw⟩ ⟨_, hz X₀ hXMem23⟩ := fun X hX hgEq12 =>
+      ⟨(hs X hX).1.1, by rw [coe_mk, coe_mk, ← hgEq12, mul_div_cancel₀ _ (hd X hX)]⟩
     rw [ofComplex_apply_of_im_pos hw]
-    refine analyticOrder_ge_parallel_sum hF h H hψ (fun X hX => ?_) (hUpdate2 X₀ hXZero2 rfl)
-    obtain ⟨hX, hwX⟩ := Finset.mem_filter.mp hX
+    refine analyticOrder_ge_parallel_sum hF h H hψ (fun X hX => ?_) (hEqImp X₀ hXMem23 rfl)
+    obtain ⟨hX, hgEq12⟩ := Finset.mem_filter.mp hX
     exact ⟨(hs X hX).1.1, fun h => (hs X hX).2 (Finset.mem_of_mem_filter _ h),
-      exists_int_scaling_of_two_fixed_pairs (hs X hX).1 (hs X₀ hXZero2).1 (hUpdate2 X hX hwX) (hUpdate2 X₀ hXZero2 rfl) hNonzero⟩
+      exists_int_scaling_of_two_fixed_pairs (hs X hX).1 (hs X₀ hXMem23).1 (hEqImp X hX hgEq12) (hEqImp X₀ hXMem23 rfl) hNonzero⟩
 
 end LargeGaloisImages.E

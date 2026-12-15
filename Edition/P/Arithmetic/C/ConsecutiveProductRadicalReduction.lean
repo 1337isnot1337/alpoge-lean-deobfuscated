@@ -56,26 +56,26 @@ open IntervalRadicalFromPolynomial
 
 theorem interval_radical_of_poly_radical : IntervalRadicalFromPolynomial := by
   intro hCoeff R hR k hk j n hn
-  have hMemRadical := one_le_real_natural_radical (∏ m ∈ Finset.Ioc n (n + k), m)
+  have hProdBound := one_le_real_natural_radical (∏ m ∈ Finset.Ioc n (n + k), m)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   push_cast
-  rcases Nat.lt_or_ge k 2 with hkBound6 | hkBound6
-  · have hkBound5 : (k : ℝ) = 1 := by exact_mod_cast (show k = 1 by omega)
+  rcases Nat.lt_or_ge k 2 with hKCases | hKCases
+  · have hKEqOne : (k : ℝ) = 1 := by exact_mod_cast (show k = 1 by omega)
     have hle : (n : ℝ) ^ ((k : ℝ)     - 1 - 1 / ((j : ℝ) + 1)) ≤ 1 := by
       apply Real.rpow_le_one_of_one_le_of_nonpos hn1
       have : (0 : ℝ) ≤ 1 / ((j : ℝ)   + 1) := by positivity
       linarith
-    have hRBound : (0 : ℝ) ≤ R k (Nat.factorial (k + 1)) j := by positivity
+    have hRNonneg : (0 : ℝ) ≤ R k (Nat.factorial (k + 1)) j := by positivity
     refine le_trans hle ?_
     nlinarith
-  · have hnNonneg : (n : ℤ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  · have hNNeZero : (n : ℤ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
     have hpos : 0 < ∏ m ∈ Finset.Ioc  n (n + k), m :=
       Finset.prod_pos fun m hm => by have := (Finset.mem_Ioc.mp hm).1; omega
-    have hVal2 : (shiftedRisingFactorial k).eval (n : ℤ) ≠ 0 := by
+    have hEvalNeZero : (shiftedRisingFactorial k).eval (n : ℤ) ≠ 0 := by
       rw [rising_factorial_eval_eq_prod_Ioc]; exact_mod_cast hpos.ne'
-    have hdeg : 2 ≤ (shiftedRisingFactorial k).natDegree := by rw [rising_factorial_natDegree]; exact hkBound6
-    have h := hR (shiftedRisingFactorial k) (rising_factorial_separable_rat k) hdeg (Nat.factorial (k + 1))
-      (hCoeff k) j n hnNonneg hVal2
+    have hTwoLeDeg : 2 ≤ (shiftedRisingFactorial k).natDegree := by rw [rising_factorial_natDegree]; exact hKCases
+    have h := hR (shiftedRisingFactorial k) (rising_factorial_separable_rat k) hTwoLeDeg (Nat.factorial (k + 1))
+      (hCoeff k) j n hNNeZero hEvalNeZero
     rw [rising_factorial_eval_eq_prod_Ioc, Int.natAbs_natCast, rising_factorial_natDegree] at h
     have habs : |((n : ℤ) : ℝ)| = (n : ℝ) := by simp
     rw [habs] at h

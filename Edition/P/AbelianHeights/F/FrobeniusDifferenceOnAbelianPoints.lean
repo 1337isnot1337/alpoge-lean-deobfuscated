@@ -64,7 +64,7 @@ end Lang2
 
 open Lang2 in
 theorem frobenius_difference_of_generic_point : LangReduction := by
-  intro extension7 hLift2 hRepr2 k Ω _ _ _ _ _ B m P hm
+  intro hExtension hLift hRepr k Ω _ _ _ _ _ B m P hm
   let X := B.toOver.left
   have hx : X.fromSpecStalk (genericPoint X) ≫ B.toOver.hom =
       Spec.map (CommRingCat.ofHom (algebraMap k B.functionField2)) := by
@@ -77,10 +77,10 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
           ← Spec.map_comp]
         rfl
   let x : spec k B.functionField2 ⟶ B.toOver := Over.homMk (X.fromSpecStalk (genericPoint X)) hx
-  obtain ⟨j, hj⟩ := hRepr2 k B m x hm rfl
+  obtain ⟨j, hj⟩ := hRepr k B m x hm rfl
 
-  obtain ⟨x0, hAtZero3, hP⟩ : ∃ (x0 : X) (hAtZero3 : X.presheaf.stalk x0 ⟶ CommRingCat.of Ω),
-      Spec.map hAtZero3 ≫ X.fromSpecStalk x0 = P.left :=
+  obtain ⟨x0, stalkMap, hP⟩ : ∃ (x0 : X) (stalkMap : X.presheaf.stalk x0 ⟶ CommRingCat.of Ω),
+      Spec.map stalkMap ≫ X.fromSpecStalk x0 = P.left :=
     ⟨_, _, Scheme.Spec_stalkClosedPointTo_fromSpecStalk P.left⟩
   let i : X.presheaf.stalk x0 →+* B.functionField2 :=
     algebraMap (X.presheaf.stalk x0) X.functionField
@@ -88,14 +88,14 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
   have hiS : Spec.map (CommRingCat.ofHom i) ≫ X.fromSpecStalk x0 =
       X.fromSpecStalk (genericPoint X) :=
     Scheme.SpecMap_stalkSpecializes_fromSpecStalk (genericPoint_specializes x0)
-  obtain ⟨O, e, hO, he⟩ := extension7 (X.presheaf.stalk x0) B.functionField2 Ω (j.toRingHom.comp i)
-    hAtZero3.hom (j.toRingHom.injective.comp hi)
+  obtain ⟨O, e, hO, he⟩ := hExtension (X.presheaf.stalk x0) B.functionField2 Ω (j.toRingHom.comp i)
+    stalkMap.hom (j.toRingHom.injective.comp hi)
   have hk : ∀ c : k, algebraMap k B.functionField2 c ∈ O := fun c =>
     mem_of_pow_eq_self O _ (Fintype.card k) Fintype.one_lt_card
       (by rw [← map_pow, FiniteField.pow_card])
   let _ : Algebra k O := ((algebraMap k B.functionField2).codRestrict O hk).toAlgebra
   have _ : IsScalarTower k O B.functionField2 := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  obtain ⟨guardedPhi, hxt⟩ := (hLift2 k O B.functionField2 B.toOver B.proper).2 x
+  obtain ⟨liftMap, hxt⟩ := (hLift k O B.functionField2 B.toOver B.proper).2 x
   let g : X.presheaf.stalk x0 →+* O := (j.toRingHom.comp i).codRestrict O hO
   have hgi : CommRingCat.ofHom g ≫ CommRingCat.ofHom (algebraMap O B.functionField2) =
       CommRingCat.ofHom i ≫ CommRingCat.ofHom (j : B.functionField2 →+* B.functionField2) := by
@@ -118,7 +118,7 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
     congr 2
     ext a
     exact he a
-  have heBound2 : ∀ c, e (algebraMap k O c) = algebraMap k Ω c := by
+  have heOnConstants : ∀ c, e (algebraMap k O c) = algebraMap k Ω c := by
     have h1 : Spec.map (CommRingCat.ofHom e) ≫ Spec.map (CommRingCat.ofHom (algebraMap k O)) =
         Spec.map (CommRingCat.ofHom (algebraMap k Ω)) := by
       calc _ = (Spec.map (CommRingCat.ofHom e) ≫ Spec.map (CommRingCat.ofHom g) ≫
@@ -127,9 +127,9 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
     rw [← Spec.map_comp, Spec.map_inj] at h1
     intro c
     exact congr_arg (fun φ => φ.hom c) h1
-  let e' : O →ₐ[k] Ω := { e with commutes' := heBound2 }
-  have hxAux8 : specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ guardedPhi = x := hxt
-  have hKPow : specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ z = specMap2 j ≫ x := by
+  let e' : O →ₐ[k] Ω := { e with commutes' := heOnConstants }
+  have hLiftRestricts : specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ liftMap = x := hxt
+  have hzRestricts : specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ z = specMap2 j ≫ x := by
     apply Over.OverMorphism.ext
     show Spec.map (CommRingCat.ofHom (algebraMap O B.functionField2)) ≫
         Spec.map (CommRingCat.ofHom g) ≫ X.fromSpecStalk x0 =
@@ -137,12 +137,12 @@ theorem frobenius_difference_of_generic_point : LangReduction := by
         X.fromSpecStalk (genericPoint X)
     rw [← hiS, ← Spec.map_comp_assoc, ← Spec.map_comp_assoc, hgi]
   have E2 : specMap2 e' ≫ z = P := Over.OverMorphism.ext hPz
-  have GeometricPointStabilizers : specFrobeniusPow k O m ≫ guardedPhi = z * guardedPhi := by
-    apply (hLift2 k O B.functionField2 B.toOver B.proper).1
-    show specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ specFrobeniusPow k O m ≫ guardedPhi =
-      specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ (z * guardedPhi)
-    rw [← Category.assoc, ← iterate_frobenius_naturality, Category.assoc, hxAux8, hj, MonObj.comp_mul, hKPow, hxAux8]
-  refine ⟨specMap2 e' ≫ guardedPhi, ?_⟩
-  rw [← Category.assoc, iterate_frobenius_naturality, Category.assoc, GeometricPointStabilizers, MonObj.comp_mul, E2]
+  have hLiftCompat : specFrobeniusPow k O m ≫ liftMap = z * liftMap := by
+    apply (hLift k O B.functionField2 B.toOver B.proper).1
+    show specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ specFrobeniusPow k O m ≫ liftMap =
+      specMap2 (IsScalarTower.toAlgHom k O B.functionField2) ≫ (z * liftMap)
+    rw [← Category.assoc, ← iterate_frobenius_naturality, Category.assoc, hLiftRestricts, hj, MonObj.comp_mul, hzRestricts, hLiftRestricts]
+  refine ⟨specMap2 e' ≫ liftMap, ?_⟩
+  rw [← Category.assoc, iterate_frobenius_naturality, Category.assoc, hLiftCompat, MonObj.comp_mul, E2]
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

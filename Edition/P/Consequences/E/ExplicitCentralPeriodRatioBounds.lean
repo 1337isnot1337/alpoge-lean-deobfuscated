@@ -17,11 +17,11 @@ private lemma dvd_nat_abs_of_padic_val_le {n m : ℕ} {q : ℚ} {k : ℤ} (hn : 
     (hq : q ≠ 0) (hk : (m : ℚ) * q = k)
     (hWitness : ∀ p : ℕ, p.Prime → p ∣ n → (padicValNat p n : ℤ) ≤ padicValRat p q) :
     n ∣ k.natAbs := by
-  have hkReal : k ≠ 0 := by
+  have hkNeZero5 : k ≠ 0 := by
     rintro rfl
     have : (m : ℚ) * q ≠ 0 := mul_ne_zero (by exact_mod_cast hm) hq
     exact this (by exact_mod_cast hk)
-  rw [← Nat.factorization_le_iff_dvd hn (Int.natAbs_ne_zero.mpr hkReal), Finsupp.le_def]
+  rw [← Nat.factorization_le_iff_dvd hn (Int.natAbs_ne_zero.mpr hkNeZero5), Finsupp.le_def]
   intro p
   by_cases hp : p.Prime
   · rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
@@ -71,9 +71,9 @@ private lemma log_two_mul_sq_le_recip_succ_bound {M : ℝ} (hM : 1 ≤ M) (n : �
     log (2 * M) ^ 2 ≤ 32 * ((n : ℝ) + 1) ^ 2 * M ^ (1 / ((n : ℝ) + 1) / 2) := by
   set δ : ℝ := 1 / ((n : ℝ) + 1) with hδ
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  have hDeltaNonneg : 0 < δ := by positivity
+  have hDeltaPos : 0 < δ := by positivity
   have hδ1 : δ ≤ 1 := by rw [hδ, div_le_one (by positivity)]; linarith
-  have h := log_sq_le_rpow2 hM hDeltaNonneg
+  have h := log_sq_le_rpow2 hM hDeltaPos
   have h2 : (2 : ℝ) ^ (δ / 2) ≤ 2 := by
     calc (2 : ℝ) ^ (δ / 2) ≤ 2 ^ (1 : ℝ) := rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
       _ = 2 := rpow_one 2
@@ -86,9 +86,8 @@ private lemma log_two_mul_sq_le_recip_succ_bound {M : ℝ} (hM : 1 ≤ M) (n : �
   nlinarith [mul_nonneg (sub_nonneg.2 h2) (mul_nonneg hn2 hMp)]
 
 theorem explicit_central_period_ratio_bound : CentralNumeratorBoundFromInputs := by
-  intro hMem8 lc C P hIntegralScale hCoeff hIter5 hConductorBound2 hPeriodMultiplier hRestrict hInvariant
-      hSzpiro hCurveAux n W L M f G θ hW hG hθ
-    Ω hOmegaPos r hr hGOne q hq hqPos2
+  intro mConst lc C P hIntegralScale hCoeff hIter hConductorBound hPeriodMultiplier hRestrict hInvariant hSzpiro hCurveAux n W L M f G θ hW hG hθ
+    Ω hLatticeIff3 r hr hGOne q hq hqNe32
   set δ : ℝ := 1 / ((n : ℝ) + 1) with hDeltaDef
   have hδ : 0 < δ := by positivity
   have hidx : (1 : ℝ) / (((4 * n + 3 : ℕ) : ℝ) + 1) = δ / 4 := by
@@ -96,26 +95,26 @@ theorem explicit_central_period_ratio_bound : CentralNumeratorBoundFromInputs :=
     push_cast
     field_simp
     ring
-  obtain ⟨hΔ, hMin2, hL, hM, hf⟩ := hW
+  obtain ⟨hΔ, hCurve, hL, hM, hf⟩ := hW
   set a : ℕ → ℤ := ⇑(W.baseChange ℚ).LFunction with ha
-  have hE : satisfiesWeierstrassRecurrence W a := hIntegralScale W hΔ hMin2
+  have hE : satisfiesWeierstrassRecurrence W a := hIntegralScale W hΔ hCurve
   have hR : satisfiesDivisorSqrtBound a := hCoeff W a hE
-  obtain ⟨c, hc1, hConstBound2, hGenCond⟩ := hPeriodMultiplier W L M f a hΔ hL hM hE hf
-  obtain ⟨l, hLogHeight2, hLogMax, hCastNe⟩ := hInvariant M hM
-  have hNM : curveWeightedRadical W ∣ M := hConductorBound2 W M f a hΔ hE hf
-  have hNotDvdDelta : ¬ (l : ℤ) ∣ W.Δ := fun h => hLogMax (dvd_trans (prime_dvd_discr_dvd_weighted_radical hLogHeight2 hΔ h) hNM)
-  obtain ⟨γ, hγ, hGammaEq3⟩ := hRestrict W M l f a G hM hE hf hG hLogHeight2 hLogMax hNotDvdDelta
-  obtain ⟨htPos, hLe2⟩ := point_count_bounds_of_trace_sq_le hLogHeight2.two_le ((hIter5 W l hLogHeight2).1 hNotDvdDelta)
+  obtain ⟨c, hc1, hcBound, hcMul⟩ := hPeriodMultiplier W L M f a hΔ hL hM hE hf
+  obtain ⟨l, hlPrime, hlNotDvd, hCastNe⟩ := hInvariant M hM
+  have hNM : curveWeightedRadical W ∣ M := hConductorBound W M f a hΔ hE hf
+  have hNotDvdDelta : ¬ (l : ℤ) ∣ W.Δ := fun h => hlNotDvd (dvd_trans (prime_dvd_discr_dvd_weighted_radical hlPrime hΔ h) hNM)
+  obtain ⟨γ, hγ, hGammaSpec⟩ := hRestrict W M l f a G hM hE hf hG hlPrime hlNotDvd hNotDvdDelta
+  obtain ⟨tIndex, htLe2⟩ := point_count_bounds_of_trace_sq_le hlPrime.two_le ((hIter W l hlPrime).1 hNotDvdDelta)
   set t : ℤ := (l : ℤ) + 1 - primeTrace W l with ht
-  have hmem := hGenCond γ hγ I
-  rw [← hGammaEq3] at hmem
-  have hNormProd : (((c : ℝ) * t * r * Ω : ℝ) : ℂ) ∈ L.lattice := by
+  have hmem := hcMul γ hγ I
+  rw [← hGammaSpec] at hmem
+  have hLatticeMem : (((c : ℝ) * t * r * Ω : ℝ) : ℂ) ∈ L.lattice := by
     convert hmem using 1
     rw [hr]
     push_cast
     ring
-  obtain ⟨k, hk⟩ := (hOmegaPos _).mp hNormProd
-  have hOmegaNonneg : Ω ≠ 0 := by
+  obtain ⟨k, hk⟩ := (hLatticeIff3 _).mp hLatticeMem
+  have hOmegaNe : Ω ≠ 0 := by
     rintro rfl
     apply hGOne
     rw [hr]
@@ -125,102 +124,102 @@ theorem explicit_central_period_ratio_bound : CentralNumeratorBoundFromInputs :=
     apply hGOne
     rw [hr]
     simp
-  have hCast : (c : ℝ) * t * r = k := mul_right_cancel₀ hOmegaNonneg (by rw [hk])
+  have hctrEq : (c : ℝ) * t * r = k := mul_right_cancel₀ hOmegaNe (by rw [hk])
   set m : ℕ := c * t.toNat with hm
   have hmt : (m : ℤ) = c * t := by
     rw [hm]
     push_cast
-    rw [Int.toNat_of_nonneg htPos.le]
-  have hMBound2 : (m : ℝ) = c * t := by exact_mod_cast hmt
+    rw [Int.toNat_of_nonneg tIndex.le]
+  have hmEq : (m : ℝ) = c * t := by exact_mod_cast hmt
   have hm0 : m ≠ 0 := by
     rw [hm]
     exact Nat.mul_ne_zero (by omega) (by omega)
-  have hQAux4 : (m : ℚ) * r = k := by
+  have hmrEq : (m : ℚ) * r = k := by
     have : ((m : ℚ) : ℝ) * (r : ℝ) = ((k : ℚ) : ℝ) := by
       push_cast
-      rw [hMBound2]
-      exact hCast
+      rw [hmEq]
+      exact hctrEq
     exact_mod_cast this
-  have hdvd := dvd_nat_abs_of_padic_val_le hqPos2 hm0 hr0 hQAux4 hq
-  have hkReal : k ≠ 0 := by
+  have hdvd := dvd_nat_abs_of_padic_val_le hqNe32 hm0 hr0 hmrEq hq
+  have hkNeZero5 : k ≠ 0 := by
     rintro rfl
     have : (m : ℚ) * r ≠ 0 := mul_ne_zero (by exact_mod_cast hm0) hr0
-    exact this (by rw [hQAux4]; simp)
-  have hFilter : (q : ℝ) ≤ |(k : ℝ)| := by
-    have h1 := Nat.le_of_dvd (Int.natAbs_pos.mpr hkReal) hdvd
+    exact this (by rw [hmrEq]; simp)
+  have hQLeAbsK : (q : ℝ) ≤ |(k : ℝ)| := by
+    have h1 := Nat.le_of_dvd (Int.natAbs_pos.mpr hkNeZero5) hdvd
     have h2 : (q : ℤ) ≤ |k| := by
       rw [Int.abs_eq_natAbs]
       exact_mod_cast h1
     exact_mod_cast h2
-  have hGStep : ‖G 1‖ = |(r : ℝ)| * |Ω| := by
+  have hNormG : ‖G 1‖ = |(r : ℝ)| * |Ω| := by
     rw [hr, norm_mul, ← Complex.ofReal_ratCast, Complex.norm_real, Complex.norm_real,
       Real.norm_eq_abs, Real.norm_eq_abs]
-  have hAbsPos2 : 0 < |Ω| := abs_pos.mpr hOmegaNonneg
-  have hQUpper8 : (q : ℝ) ≤ m * ‖G 1‖ * |Ω|⁻¹ := by
-    have hkm2 : |(k : ℝ)| = m * |(r : ℝ)| := by
-      rw [← hCast, ← hMBound2, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-    have hAbsOmegaNeZero : |Ω| ≠ 0 := hAbsPos2.ne'
+  have hAbsOmegaPos : 0 < |Ω| := abs_pos.mpr hOmegaNe
+  have hQUpper : (q : ℝ) ≤ m * ‖G 1‖ * |Ω|⁻¹ := by
+    have hAbsK : |(k : ℝ)| = m * |(r : ℝ)| := by
+      rw [← hctrEq, ← hmEq, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
+    have hAbsOmegaNe : |Ω| ≠ 0 := hAbsOmegaPos.ne'
     have heq : (m : ℝ) * ‖G 1‖ * |Ω|⁻¹ = |(k : ℝ)| := by
-      rw [hGStep, hkm2]
+      rw [hNormG, hAbsK]
       field_simp
     rw [heq]
-    exact hFilter
+    exact hQLeAbsK
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hMBound : (0 : ℝ) < M := by linarith
-  have hmb : (m : ℝ) ≤ 3 * hMem8 * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) := by
-    have hCube2 : (t : ℝ) ≤ 3 * l := by exact_mod_cast hLe2
-    have hClosed4 : (c : ℝ) * l ≤ (hMem8 * log (2 * M)) * (lc * log (2 * M)) :=
-      mul_le_mul hConstBound2 hCastNe (Nat.cast_nonneg _)
+  have hMPos : (0 : ℝ) < M := by linarith
+  have hmb : (m : ℝ) ≤ 3 * mConst * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) := by
+    have htLe : (t : ℝ) ≤ 3 * l := by exact_mod_cast htLe2
+    have hClBound : (c : ℝ) * l ≤ (mConst * log (2 * M)) * (lc * log (2 * M)) :=
+      mul_le_mul hcBound hCastNe (Nat.cast_nonneg _)
         (mul_nonneg (Nat.cast_nonneg _) (log_nonneg (by linarith)))
-    have hlog := log_two_mul_sq_le_recip_succ_bound hM1 n
-    rw [hMBound2]
-    calc (c : ℝ) * t ≤ c * (3 * l) := mul_le_mul_of_nonneg_left hCube2 (Nat.cast_nonneg _)
+    have hAux := log_two_mul_sq_le_recip_succ_bound hM1 n
+    rw [hmEq]
+    calc (c : ℝ) * t ≤ c * (3 * l) := mul_le_mul_of_nonneg_left htLe (Nat.cast_nonneg _)
       _ = 3 * (c * l) := by ring
-      _ ≤ 3 * ((hMem8 * log (2 * M)) * (lc * log (2 * M))) := by linarith
-      _ = 3 * hMem8 * lc * log (2 * M) ^ 2 := by ring
-      _ ≤ 3 * hMem8 * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) :=
-          mul_le_mul_of_nonneg_left hlog (by positivity)
-  have hCoeffBound2 : ‖G 1‖ ≤ C 0 (4 * n + 3) * (M : ℝ) ^ (θ + δ / 4) := by
+      _ ≤ 3 * ((mConst * log (2 * M)) * (lc * log (2 * M))) := by linarith
+      _ = 3 * mConst * lc * log (2 * M) ^ 2 := by ring
+      _ ≤ 3 * mConst * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) :=
+          mul_le_mul_of_nonneg_left hAux (by positivity)
+  have hGNorm : ‖G 1‖ ≤ C 0 (4 * n + 3) * (M : ℝ) ^ (θ + δ / 4) := by
     have := hSzpiro 0 (4 * n + 3) M f a G θ hM hf hE.2.1 hR hG hθ
     rwa [iteratedDeriv_zero, hidx] at this
-  have hNLeMul : (curveWeightedRadical W : ℝ) ≤ M := by exact_mod_cast Nat.le_of_dvd hM hNM
+  have hRadLe : (curveWeightedRadical W : ℝ) ≤ M := by exact_mod_cast Nat.le_of_dvd hM hNM
   have hN1 : (1 : ℝ) ≤ curveWeightedRadical W := by
     have := Nat.pos_of_dvd_of_pos hNM hM
     exact_mod_cast this
-  have hInvOmegaBound : |Ω|⁻¹ ≤ P (4 * n + 3) * (M : ℝ) ^ (1 / 2 + δ / 4) := by
-    have hM4 : (Ω : ℂ) ∈ L.lattice := (hOmegaPos Ω).mpr ⟨1, by simp⟩
-    have h1 := (hCurveAux (4 * n + 3) W hΔ hMin2).2 L hL (Ω : ℂ) hM4 (Complex.ofReal_ne_zero.mpr hOmegaNonneg)
+  have hOmegaInv : |Ω|⁻¹ ≤ P (4 * n + 3) * (M : ℝ) ^ (1 / 2 + δ / 4) := by
+    have hOmegaMem : (Ω : ℂ) ∈ L.lattice := (hLatticeIff3 Ω).mpr ⟨1, by simp⟩
+    have h1 := (hCurveAux (4 * n + 3) W hΔ hCurve).2 L hL (Ω : ℂ) hOmegaMem (Complex.ofReal_ne_zero.mpr hOmegaNe)
     rw [Complex.norm_real, Real.norm_eq_abs, hidx] at h1
     have h2 : (M : ℝ) ^ (-(1 / 2 + δ / 4)) ≤ (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 4)) :=
-      rpow_le_rpow_of_nonpos (by linarith) hNLeMul (by linarith)
+      rpow_le_rpow_of_nonpos (by linarith) hRadLe (by linarith)
     have h3 := h2.trans h1
-    have hMAux2 : (M : ℝ) ^ (1 / 2 + δ / 4) * (M : ℝ) ^ (-(1 / 2 + δ / 4)) = 1 := by
-      rw [← rpow_add hMBound]
+    have hPowCancel : (M : ℝ) ^ (1 / 2 + δ / 4) * (M : ℝ) ^ (-(1 / 2 + δ / 4)) = 1 := by
+      rw [← rpow_add hMPos]
       simp
     calc |Ω|⁻¹ = (M : ℝ) ^ (1 / 2 + δ / 4) * (M : ℝ) ^ (-(1 / 2 + δ / 4)) * |Ω|⁻¹ := by
-          rw [hMAux2, one_mul]
+          rw [hPowCancel, one_mul]
       _ ≤ (M : ℝ) ^ (1 / 2 + δ / 4) * (P (4 * n + 3) * |Ω|) * |Ω|⁻¹ := by gcongr
       _ = P (4 * n + 3) * (M : ℝ) ^ (1 / 2 + δ / 4) := by
-          rw [mul_assoc, mul_assoc, mul_inv_cancel₀ hAbsPos2.ne', mul_one, mul_comm]
-  have hPowBound8 : (M : ℝ) ^ (1 / 2 + θ + δ) =
+          rw [mul_assoc, mul_assoc, mul_inv_cancel₀ hAbsOmegaPos.ne', mul_one, mul_comm]
+  have hPowSplit : (M : ℝ) ^ (1 / 2 + θ + δ) =
       (M : ℝ) ^ (δ / 2) * (M : ℝ) ^ (θ + δ / 4) * (M : ℝ) ^ (1 / 2 + δ / 4) := by
-    rw [← rpow_add hMBound, ← rpow_add hMBound]
+    rw [← rpow_add hMPos, ← rpow_add hMPos]
     congr 1
     ring
-  have hNonnegProd2 : (0 : ℝ) ≤ 3 * hMem8 * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) :=
+  have hBoundNonneg : (0 : ℝ) ≤ 3 * mConst * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) :=
     le_trans (Nat.cast_nonneg _) hmb
   unfold centralNumeratorConstant
   push_cast
-  calc (q : ℝ) ≤ m * ‖G 1‖ * |Ω|⁻¹ := hQUpper8
-    _ ≤ (3 * hMem8 * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2))) *
+  calc (q : ℝ) ≤ m * ‖G 1‖ * |Ω|⁻¹ := hQUpper
+    _ ≤ (3 * mConst * lc * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2))) *
           (C 0 (4 * n + 3) * (M : ℝ) ^ (θ + δ / 4)) *
           (P (4 * n + 3) * (M : ℝ) ^ (1 / 2 + δ / 4)) := by
-        apply mul_le_mul (mul_le_mul hmb hCoeffBound2 (norm_nonneg _) hNonnegProd2) hInvOmegaBound
-          (inv_nonneg.mpr hAbsPos2.le)
-        exact mul_nonneg hNonnegProd2 (le_trans (norm_nonneg _) hCoeffBound2)
-    _ = 96 * hMem8 * lc * ((n : ℝ) + 1) ^ 2 * C 0 (4 * n + 3) * P (4 * n + 3) *
+        apply mul_le_mul (mul_le_mul hmb hGNorm (norm_nonneg _) hBoundNonneg) hOmegaInv
+          (inv_nonneg.mpr hAbsOmegaPos.le)
+        exact mul_nonneg hBoundNonneg (le_trans (norm_nonneg _) hGNorm)
+    _ = 96 * mConst * lc * ((n : ℝ) + 1) ^ 2 * C 0 (4 * n + 3) * P (4 * n + 3) *
           (M : ℝ) ^ (1 / 2 + θ + δ) := by
-        rw [hPowBound8]
+        rw [hPowSplit]
         ring
 
 end ArithmeticResults

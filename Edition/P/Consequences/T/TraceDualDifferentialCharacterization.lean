@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2.IntegralBasisCharts
 
 open IsDedekindDomain WithZero Polynomial IntermediateField
-open IntermediateField.algebraAdjoinAdjoin ArithmeticResults.Curves2.IntegralBasisCharts.CorrectionSumBoundedByDisc
+open IntermediateField.algebraAdjoinAdjoin ArithmeticResults.Curves2.IntegralBasisCharts.LocalChart6
 
 section Adjoin
 
@@ -68,8 +68,8 @@ private theorem exists_monic_aeval_mem_ideal {q : k[X]} (hq : q ≠ 0)
     exact aeval_mem_adjoin_singleton k _
   let φ := (ψ.comp (IsScalarTower.toAlgHom k _ _)).codRestrict R' hmem
   have hw : IsIntegral R' (ψ w) := by
-    obtain ⟨h, hMon, hh⟩ := (w.2 : IsIntegral (Algebra.adjoin k {t}) (w : K))
-    refine ⟨h.map φ.toRingHom, hMon.map _, ?_⟩
+    obtain ⟨h, hMonic96, hh⟩ := (w.2 : IsIntegral (Algebra.adjoin k {t}) (w : K))
+    refine ⟨h.map φ.toRingHom, hMonic96.map _, ?_⟩
     rw [eval₂_map]
     have h2 : (algebraMap R' _).comp φ.toRingHom = ψ.toRingHom.comp (algebraMap _ _) := by
       ext a; rfl
@@ -83,11 +83,11 @@ private theorem exists_monic_aeval_mem_ideal {q : k[X]} (hq : q ≠ 0)
     rw [h2]
     change eval₂ (ψ.toRingHom.comp (algebraMap _ _)) (ψ.toRingHom w) h = 0
     rw [← Polynomial.hom_eval₂, h0, map_zero]
-  obtain ⟨g, hg, hMain⟩ := isIntegral_trans (R := k) _ hw
+  obtain ⟨g, hg, hgEval⟩ := isIntegral_trans (R := k) _ hw
   refine ⟨g, hg, ?_⟩
   rw [← Ideal.Quotient.eq_zero_iff_mem, ← Ideal.Quotient.mkₐ_eq_mk k,
     ← Polynomial.aeval_algHom_apply]
-  exact hMain
+  exact hgEval
 
 private theorem derivative_not_mem_prime_of_generator [CharZero k] (ht : Transcendental k t) {q : k[X]}
     (p : Ideal (Algebra.adjoin k {t})) (hp : p ≠ ⊤) (hp0 : p ≠ ⊥)
@@ -96,14 +96,14 @@ private theorem derivative_not_mem_prime_of_generator [CharZero k] (ht : Transce
   intro hmem
   rw [← hq, Ideal.mem_span_singleton'] at hmem
   obtain ⟨⟨r, hr⟩, hrq⟩ := hmem
-  obtain ⟨hrZeroCond, rfl⟩ := exists_aeval_eq_of_mem_adjoin2 hr
-  have h1 : derivative q = hrZeroCond * q := by
+  obtain ⟨logDeriv, rfl⟩ := exists_aeval_eq_of_mem_adjoin2 hr
+  have h1 : derivative q = logDeriv * q := by
     apply transcendental_iff_injective.1 ht
     have := congrArg Subtype.val hrq
     simp only [MulMemClass.coe_mul] at this
     rw [map_mul, this]
-  by_cases hqPos2 : q.natDegree = 0
-  · rw [eq_C_of_natDegree_eq_zero hqPos2] at hq
+  by_cases hqNe27 : q.natDegree = 0
+  · rw [eq_C_of_natDegree_eq_zero hqNe27] at hq
     by_cases hc : q.coeff 0 = 0
     · apply hp0
       rw [← hq, hc, map_zero, Ideal.span_singleton_eq_bot]
@@ -114,11 +114,11 @@ private theorem derivative_not_mem_prime_of_generator [CharZero k] (ht : Transce
           algebraMap k _ (q.coeff 0) := Subtype.ext (by simp)
       rw [this]
       exact (IsUnit.mk0 _ hc).map _
-  · have hqz : q ≠ 0 := fun h => hqPos2 (by simp [h])
-    have hlt := natDegree_derivative_lt hqPos2
-    by_cases hr0 : hrZeroCond = 0
+  · have hqz : q ≠ 0 := fun h => hqNe27 (by simp [h])
+    have hlt := natDegree_derivative_lt hqNe27
+    by_cases hr0 : logDeriv = 0
     · rw [hr0, zero_mul] at h1
-      exact hqPos2 (derivative_eq_zero.1 h1)
+      exact hqNe27 (derivative_eq_zero.1 h1)
     · rw [h1, natDegree_mul hr0 hqz] at hlt
       omega
 
@@ -143,7 +143,7 @@ private theorem derivation_valuation_bound_ramified [CharZero k] (ht : Transcend
     (∀ u, P.valuation K u ≤ 1 → P.valuation K (δ u) ≤ exp ((e : ℤ) - 1)) ∧
       ∃ π : K, P.valuation K π ≤ 1 ∧ P.valuation K (δ π) = exp ((e : ℤ) - 1) := by
   set v := P.valuation K
-  have hDeltaAdjoin : ∀ a : Algebra.adjoin k {t}, ∃ a' : Algebra.adjoin k {t}, δ (a : K) = a' := by
+  have hDerivStable : ∀ a : Algebra.adjoin k {t}, ∃ a' : Algebra.adjoin k {t}, δ (a : K) = a' := by
     rintro ⟨a, ha⟩
     obtain ⟨p, rfl⟩ := exists_aeval_eq_of_mem_adjoin2 ha
     exact ⟨⟨aeval t (derivative p), aeval_mem_adjoin_singleton k t⟩, by
@@ -164,7 +164,7 @@ private theorem derivation_valuation_bound_ramified [CharZero k] (ht : Transcend
     | smul a x _ hx =>
       rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, Derivation.leibniz,
         smul_eq_mul, smul_eq_mul]
-      obtain ⟨a', ha'⟩ := hDeltaAdjoin a
+      obtain ⟨a', ha'⟩ := hDerivStable a
       refine (v.map_add _ _).trans (max_le ?_ ?_)
       · rw [map_mul]; exact (mul_le_of_le_one_left' (valuation_polynomial_le_one P a)).trans hx
       · rw [map_mul]
@@ -174,7 +174,7 @@ private theorem derivation_valuation_bound_ramified [CharZero k] (ht : Transcend
         exact (valuation_polynomial_le_one P a').trans (le_max_left _ _)
   obtain ⟨M, hM⟩ := hM
   obtain ⟨q, hq⟩ := exists_aeval_eq_of_mem_adjoin2 α.2
-  have hAlphaMem8 : algebraMap _ (integralClosure (Algebra.adjoin k {t}) K) α ∈ P.asIdeal := by
+  have hAlphaMem : algebraMap _ (integralClosure (Algebra.adjoin k {t}) K) α ∈ P.asIdeal := by
     have : α ∈ P.asIdeal.comap (algebraMap _ _) := hα ▸ Ideal.mem_span_singleton_self α
     exact this
   have hαq : α = ⟨aeval t q, aeval_mem_adjoin_singleton k t⟩ := Subtype.ext hq.symm
@@ -182,15 +182,15 @@ private theorem derivation_valuation_bound_ramified [CharZero k] (ht : Transcend
     rintro rfl
     rw [map_zero, map_zero] at he
     exact exp_ne_zero he.symm
-  have hqPos2 : q ≠ 0 := by
+  have hqNe27 : q ≠ 0 := by
     rintro rfl
     exact hα0 (Subtype.ext (by rw [← hq, map_zero]; rfl))
   have hres : ∀ b, ∃ g : k[X], g ≠ 0 ∧
       v (aeval (algebraMap (integralClosure (Algebra.adjoin k {t}) K) K b) g) < 1 := by
     intro b
-    obtain ⟨g, hg, hgb⟩ := exists_monic_aeval_mem_ideal hqPos2 P.asIdeal (by
+    obtain ⟨g, hg, hgb⟩ := exists_monic_aeval_mem_ideal hqNe27 P.asIdeal (by
       rw [← algebra_map_aeval_eq_aeval q (aeval_mem_adjoin_singleton k t), ← hαq]
-      exact hAlphaMem8) b
+      exact hAlphaMem) b
     refine ⟨g, hg.ne_zero, ?_⟩
     rw [aeval_algebraMap_apply, P.valuation_of_algebraMap]
     exact (P.intValuation_lt_one_iff_mem _).2 hgb
@@ -260,14 +260,14 @@ theorem trace_dual_denominator_bounds : ArithmeticResults.Curves2.TraceDualCrite
   · intro hL P α e hα he
     obtain ⟨hbound, -⟩ := derivation_valuation_bound_ramified ht δ hDeltaT P hα he
     set v := P.valuation K
-    have hConstantsIntegral : ∀ c : k, algebraMap k K c ∈ v.valuationSubring := fun c => by
+    have hConstMem8 : ∀ c : k, algebraMap k K c ∈ v.valuationSubring := fun c => by
       rw [Valuation.mem_valuationSubring_iff,
         IsScalarTower.algebraMap_apply k (integralClosure (Algebra.adjoin k {t}) K) K]
       exact P.valuation_le_one _
-    have htMemO : t ∈ v.valuationSubring := by
+    have htMem27 : t ∈ v.valuationSubring := by
       rw [Valuation.mem_valuationSubring_iff]
       exact valuation_polynomial_le_one P ⟨t, Algebra.self_mem_adjoin_singleton k t⟩
-    have h := hL _ hConstantsIntegral htMemO
+    have h := hL _ hConstMem8 htMem27
     have key : ∀ ω ∈ Submodule.span k {r | ∃ c ∈ v.valuationSubring, ∃ u ∈ v.valuationSubring,
         r = c • KaehlerDifferential.D k K u},
         v (δ.liftKaehlerDifferential ω) ≤ exp ((e : ℤ) - 1) := by
@@ -287,8 +287,8 @@ theorem trace_dual_denominator_bounds : ArithmeticResults.Curves2.TraceDualCrite
         exact P.valuation_le_one _
     have := key _ h
     rwa [map_smul, Derivation.liftKaehlerDifferential_comp_D, hDeltaT, smul_eq_mul, mul_one] at this
-  · intro hR O hConstantsIntegral htMemO
-    have hInO : ∀ a : Algebra.adjoin k {t}, (a : K) ∈ O := by
+  · intro hR O hConstMem8 htMem27
+    have hAdjoinMem : ∀ a : Algebra.adjoin k {t}, (a : K) ∈ O := by
       rintro ⟨a, ha⟩
       obtain ⟨p, rfl⟩ := exists_aeval_eq_of_mem_adjoin2 ha
       change aeval t p ∈ O
@@ -299,31 +299,31 @@ theorem trace_dual_denominator_bounds : ArithmeticResults.Curves2.TraceDualCrite
         exact add_mem hp hq
       | monomial n c =>
         rw [aeval_monomial]
-        exact mul_mem (hConstantsIntegral c) (pow_mem htMemO n)
+        exact mul_mem (hConstMem8 c) (pow_mem htMem27 n)
     have hint : O.valuation.Integers O := ⟨Subtype.val_injective, fun x => O.valuation_le_one x,
       fun r hr => ⟨⟨r, (O.valuation_le_one_iff r).1 hr⟩, rfl⟩⟩
-    have hBSubset : ∀ b : integralClosure (Algebra.adjoin k {t}) K,
+    have hIntegralMem : ∀ b : integralClosure (Algebra.adjoin k {t}) K,
         algebraMap (integralClosure (Algebra.adjoin k {t}) K) K b ∈ O := by
       intro b
-      obtain ⟨h, hMon, hh⟩ := (b.2 : IsIntegral (Algebra.adjoin k {t}) (b : K))
+      obtain ⟨h, hMonic96, hh⟩ := (b.2 : IsIntegral (Algebra.adjoin k {t}) (b : K))
       let φ : Algebra.adjoin k {t} →+* O :=
-        { toFun := fun a => ⟨a, hInO a⟩
+        { toFun := fun a => ⟨a, hAdjoinMem a⟩
           map_one' := rfl
           map_mul' := fun _ _ => rfl
           map_zero' := rfl
           map_add' := fun _ _ => rfl }
-      have hbO : IsIntegral O (b : K) := ⟨h.map φ, hMon.map φ, by rw [eval₂_map]; exact hh⟩
+      have hbO : IsIntegral O (b : K) := ⟨h.map φ, hMonic96.map φ, by rw [eval₂_map]; exact hh⟩
       exact (O.valuation_le_one_iff _).1 (hint.mem_of_integral hbO)
-    rcases valuation_subring_top_or_contains_local O hBSubset with imported_bound_spec | ⟨P, hP⟩
-    · exact Submodule.subset_span ⟨s, imported_bound_spec s, t, htMemO, rfl⟩
+    rcases valuation_subring_top_or_contains_local O hIntegralMem with hAll | ⟨P, hP⟩
+    · exact Submodule.subset_span ⟨s, hAll s, t, htMem27, rfl⟩
     · obtain ⟨α, e, hα, he⟩ :=
         exists_comap_generator_with_valuation (A := Algebra.adjoin k {t}) (F := k⟮t⟯) (L := K) P
-      obtain ⟨-, π, hPiValue, hPiBound3⟩ := derivation_valuation_bound_ramified ht δ hDeltaT P hα he
+      obtain ⟨-, π, hPiSpec, hPiVal⟩ := derivation_valuation_bound_ramified ht δ hDeltaT P hα he
       have hs := hR P α e hα he
       have hDeltaPiNeZero : δ π ≠ 0 := by
-        intro h0; rw [h0, map_zero] at hPiBound3; exact exp_ne_zero hPiBound3.symm
-      refine Submodule.subset_span ⟨s / δ π, hP _ ?_, π, hP _ hPiValue, ?_⟩
-      · rw [map_div₀, hPiBound3]; exact (div_le_one₀ exp_pos).2 hs
+        intro h0; rw [h0, map_zero] at hPiVal; exact exp_ne_zero hPiVal.symm
+      refine Submodule.subset_span ⟨s / δ π, hP _ ?_, π, hP _ hPiSpec, ?_⟩
+      · rw [map_div₀, hPiVal]; exact (div_le_one₀ exp_pos).2 hs
       · rw [hD π, smul_smul, div_mul_cancel₀ _ hDeltaPiNeZero]
 
 end ArithmeticResults.Curves2.IntegralBasisCharts

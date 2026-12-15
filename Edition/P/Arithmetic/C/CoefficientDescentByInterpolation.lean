@@ -93,11 +93,11 @@ theorem isPreperiodic_smul (f : HomogeneousMap2 F δ) {a : F} {y : Fin 2 → F} 
     have hp := f.homogeneous e
     rw [eval_eq, eval_eq, Finset.mul_sum]
     refine Finset.sum_congr rfl fun d hd => ?_
-    have hdeg : ∑ i ∈ d.support, d i = δ := by
+    have hDegSum : ∑ i ∈ d.support, d i = δ := by
       simpa [Finsupp.weight_apply, Finsupp.sum] using hp (mem_support_iff.mp hd)
-    simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+    simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
     ring
-  have hIterate : ∀ n : ℕ, f.lift^[n] (a • y) = a ^ (δ ^ n) • f.lift^[n] y := by
+  have hLiftIter : ∀ n : ℕ, f.lift^[n] (a • y) = a ^ (δ ^ n) • f.lift^[n] y := by
     intro n
     induction n with
     | zero => simp
@@ -105,7 +105,7 @@ theorem isPreperiodic_smul (f : HomogeneousMap2 F δ) {a : F} {y : Fin 2 → F} 
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hlift, ← pow_mul, pow_succ]
   obtain ⟨hy0, i, j, hij, hb⟩ := hy
   refine ⟨smul_ne_zero ha hy0, i, j, hij, ?_⟩
-  rw [hIterate, hIterate]
+  rw [hLiftIter, hLiftIter]
   simp only [wedge3, Pi.smul_apply, smul_eq_mul] at hb ⊢
   linear_combination a ^ δ ^ i * a ^ δ ^ j * hb
 
@@ -148,11 +148,11 @@ theorem sum_interpolationEntry_mul_eq_det (s : F) (w : Fin 2 → F) (u : Fin 2 �
 
 theorem exists_injection_of_le_encard {α : Type} {s : Set α} {n : ℕ} (h : (n : ℕ∞) ≤ s.encard) :
     ∃ t : Fin n → α, Function.Injective t ∧ ∀ k, t k ∈ s := by
-  obtain ⟨T, hTs, hCountBound⟩ := Set.exists_subset_encard_eq h
-  have hfin : T.Finite := Set.finite_of_encard_eq_coe hCountBound
+  obtain ⟨T, hTs, hTCard⟩ := Set.exists_subset_encard_eq h
+  have hfin : T.Finite := Set.finite_of_encard_eq_coe hTCard
   have hcard : hfin.toFinset.card = n := by
     have := hfin.encard_eq_coe_toFinset_card
-    rw [hCountBound] at this
+    rw [hTCard] at this
     exact_mod_cast this.symm
   let e := Finset.equivFinOfCardEq hcard
   exact ⟨fun k => (e.symm k : α), Subtype.val_injective.comp e.symm.injective,
@@ -162,21 +162,21 @@ end CoefficientDescentReduction
 
 open CoefficientDescentReduction in
 theorem coefficient_descent_reduction : CoefficientDescentReduction := by
-  intro hLocal37 hLift2 hDistBound19 hCP hDerivEval F _ E δ f hE hCount
+  intro hLocal37 hLift hDistBound19 hCP hDerivEval F _ E δ f hE hCount
   have hS : ((2 * δ + 1 : ℕ) : ℕ∞) ≤ {t : F | f.isPreperiodic ![t, 1]}.encard := by
     by_contra h
     exact hCount (projective_bound_of_affine_bound F δ f _ (2 * δ + 1) subset_rfl (not_le.mp h).le)
-  obtain ⟨t, ht, hGenMem11⟩ := exists_injection_of_le_encard hS
-  have hTMem : ∀ k, t k ∈ E := fun k => hE _ (hGenMem11 k)
+  obtain ⟨t, ht, htMem⟩ := exists_injection_of_le_encard hS
+  have htInE : ∀ k, t k ∈ E := fun k => hE _ (htMem k)
   let x : Fin (2 * δ + 1) → Fin 2 → F := fun k => ![t k, 1]
   have hdist : pairwiseNonproportional x := by
     intro i j hij
     simp only [x, wedge3]
     simpa [sub_eq_zero] using ht.ne hij
-  choose w hw0 hwy using fun k => exists_subfield_representative E f hE (hLift2 F δ f _ (hGenMem11 k))
+  choose w hw0 hwy using fun k => exists_subfield_representative E f hE (hLift F δ f _ (htMem k))
   let idx : Fin 2 × Fin (δ + 1) ≃ Fin (2 * (δ + 1)) := finProdFinEquiv
   let A : Matrix (Fin (2 * δ + 1)) (Fin (2 * (δ + 1))) E := fun k j =>
-    interpolationEntry (⟨t k, hTMem k⟩ : E) (w k) (idx.symm j)
+    interpolationEntry (⟨t k, htInE k⟩ : E) (w k) (idx.symm j)
   let v : Fin (2 * (δ + 1)) → F := fun j => (f.form (idx.symm j).1).coeff (binaryExponent3 δ (idx.symm j).2)
   have hmul : ∀ (u : Fin (2 * (δ + 1)) → F) (k : Fin (2 * δ + 1)),
       (A.map (E.subtype : E →+* F)).mulVec u k =
@@ -186,28 +186,28 @@ theorem coefficient_descent_reduction : CoefficientDescentReduction := by
     simp only [Matrix.mulVec, dotProduct]
     rw [← idx.sum_comp]
     refine Finset.sum_congr rfl fun p _ => ?_
-    show E.subtype (interpolationEntry (⟨t k, hTMem k⟩ : E) (w k) (idx.symm (idx p))) * u (idx p) = _
+    show E.subtype (interpolationEntry (⟨t k, htInE k⟩ : E) (w k) (idx.symm (idx p))) * u (idx p) = _
     rw [map_interpolationEntry, Equiv.symm_apply_apply]
     rfl
   have hFormEq4 : ∀ e, (binaryForm fun i => v (idx (e, i))) = f.form e := by
     intro e
     simpa [v] using (eq_binaryForm_of_isHomogeneous (f.homogeneous e)).symm
-  have hNz2 : v ≠ 0 := by
-    intro hWitness
+  have hVNe : v ≠ 0 := by
+    intro hv
     have hz : ∀ e, f.form e = 0 := by
       intro e
       rw [← hFormEq4 e]
-      simp [hWitness, binaryForm]
+      simp [hv, binaryForm]
     exact hLocal37 F δ f ![1, 0] (by simp) (funext fun e => by simp [HomogeneousMap2.lift, hz e])
   have hAv : (A.map (E.subtype : E →+* F)).mulVec v = 0 := by
     funext k
     rw [hmul]
     simp only [hFormEq4]
     exact hwy k
-  have hSolution : ∀ u, (A.map (E.subtype : E →+* F)).mulVec u = 0 → ∃ a : F, u = a • v := by
+  have hKerSpan : ∀ u, (A.map (E.subtype : E →+* F)).mulVec u = 0 → ∃ a : F, u = a • v := by
     intro u hu
     let P : Fin 2 → MvPolynomial (Fin 2) F := fun e => binaryForm fun i => u (idx (e, i))
-    have hPy : ∀ k, wedge3 (fun e => eval (x k) (P e)) (f.lift (x k)) = 0 := by
+    have hEvalZero : ∀ k, wedge3 (fun e => eval (x k) (P e)) (f.lift (x k)) = 0 := by
       intro k
       refine det_eq_zero_of_common_direction (hw0 k) ?_ (hwy k)
       rw [← hmul, hu]
@@ -217,19 +217,19 @@ theorem coefficient_descent_reduction : CoefficientDescentReduction := by
       exact ((binaryForm_isHomogeneous _).mul (f.homogeneous 1)).sub
         ((binaryForm_isHomogeneous _).mul (f.homogeneous 0))
     have hD0 := hDistBound19 F (2 * δ) _ hD x hdist fun k => by
-      simpa [wedge3, HomogeneousMap2.lift] using hPy k
-    obtain ⟨a, ha0, hA7⟩ := hCP F δ f (P 0) (P 1) (binaryForm_isHomogeneous _) (binaryForm_isHomogeneous _)
+      simpa [wedge3, HomogeneousMap2.lift] using hEvalZero k
+    obtain ⟨a, ha0, hPair⟩ := hCP F δ f (P 0) (P 1) (binaryForm_isHomogeneous _) (binaryForm_isHomogeneous _)
       (sub_eq_zero.mp hD0)
     have hPe : ∀ e, P e = C a * f.form e := by
       intro e
       fin_cases e
       · exact ha0
-      · exact hA7
+      · exact hPair
     refine ⟨a, funext fun j => ?_⟩
     obtain ⟨⟨e, i⟩, rfl⟩ := idx.surjective j
     calc u (idx (e, i)) = (P e).coeff (binaryExponent3 δ i) := (coeff_binaryForm (fun i => u (idx (e, i))) i).symm
       _ = (a • v) (idx (e, i)) := by simp [hPe e, coeff_C_mul, v]
-  obtain ⟨c, hc0, hc⟩ := hDerivEval F E (2 * δ + 1) (2 * (δ + 1)) A v hNz2 hAv hSolution
+  obtain ⟨c, hc0, hc⟩ := hDerivEval F E (2 * δ + 1) (2 * (δ + 1)) A v hVNe hAv hKerSpan
   refine ⟨c, hc0, fun e m => ?_⟩
   by_cases hm : (f.form e).coeff m = 0
   · rw [hm, mul_zero]

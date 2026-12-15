@@ -178,9 +178,9 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
   have hom' : ∀ F : MvPolynomial (σ ⊕ ν) ℤ, F.totalDegree ≤ k → aeval ((x ∘ .inl) ∘ .inl) (hom k F) =
       x (.inl (.inl none)) ^ k * aeval (fun l => N' * x (.inl (.inl (some l)))) F :=
     fun F hF => ((hH _ k).1 F hF).2.2 _ _ _ ht
-  have hDEstimate := left h0
+  have hLeft := left h0
   refine ⟨fun l => N' * x (.inl (.inl (some l))), fun f w => n' f * x (.inr (.inl (f, w))), hN, hβ, hn,
-    right (hom' D hD ▸ hDEstimate), ht, fun f w => ⟨by rw [← mul_assoc, hn', one_mul], ?_⟩, fun f => ⟨?_, ?_⟩⟩
+    right (hom' D hD ▸ hLeft), ht, fun f w => ⟨by rw [← mul_assoc, hn', one_mul], ?_⟩, fun f => ⟨?_, ?_⟩⟩
   · have h := hr (.inl (f, w))
     simp only [gadgetRelation, map_mul, aeval_rename, o097893, aeval_X, hom' D hD, hom' _ (hb f w), Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero k (ne hN)) (mul_ne_zero (ne hβ) (ne hm))) ?_
@@ -189,12 +189,12 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
       x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) * hn' f
   · have h := hr (.inr (f, 0))
     simp only [gadgetRelation, map_mul, map_pow, aeval_rename, o097893, aeval_X, if_true, split f, Function.comp] at h
-    refine mul_left_cancel₀ (mul_ne_zero (ne hDEstimate) (ne (left (split f ▸ hm)))) ?_
+    refine mul_left_cancel₀ (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) ?_
     linear_combination h
   · have h := hr (.inr (f, 1))
     simp only [gadgetRelation, map_mul, map_pow, map_sub, map_one, aeval_rename, o097893, aeval_X, one_ne_zero, if_false, split f,
       Function.comp] at h
-    refine mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (ne hDEstimate) (ne (left (split f ▸ hm)))) (ne hβ)) ?_
+    refine mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) (ne hβ)) ?_
     linear_combination h
 
 def bound (c n k : ℕ) : ℕ := n * k * (k + 3 + 2 * c) + 2
@@ -202,22 +202,22 @@ def bound (c n k : ℕ) : ℕ := n * k * (k + 3 + 2 * c) + 2
 theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : HomogenizationProperties) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] {k : ℕ}
     (hn : 0 < n) (hk : 0 < k) (D : MvPolynomial (σ ⊕ ν) ℤ) (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
     (Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ) (R : Option φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ) (hD : D.totalDegree ≤ k)
-    (hb : ∀ f w, (b f w).totalDegree ≤ k) (hQ : Q₀ ≠ 0) (hQCondition : Q₀ ∈ weightAtMost p _ _ 1 k)
+    (hb : ∀ f w, (b f w).totalDegree ≤ k) (hQ : Q₀ ≠ 0) (hQ0Mem : Q₀ ∈ weightAtMost p _ _ 1 k)
     (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k ∧ wittCertificateIdentity p n D (b f) (bi f) Q₀ (R f)) :
     ∃ P, WittPolynomialConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p (gadgetDenominator k D bi)) (fun l => up p (gadgetRelation k (n * k) D b bi l))
         (fun s : Option σ => .inl (s.map .inl)) (fun f => .inr (.inr (f, 0))) (bound (Fintype.card φ) n k) P ∧
       ∀ (τ : GridBoundary σ ν φ ⊕ DependsOnAtMost ζ φ → ℝ) (t₀ : ℝ), τ (.inl (.inr (.inl none))) = t₀ → (∀ w, τ (.inr (.inl (none, w))) = t₀) →
         P ∈ weightAtMost p _ _ τ (t₀ * (n * k : ℕ)) := by
-  obtain ⟨-, -, -, hIterRegular, hRegularBound⟩ := hT p (PrimeCoordinates.PrimeFieldClosure p) n
+  obtain ⟨-, -, -, hDeg, hRegularBound⟩ := hT p (PrimeCoordinates.PrimeFieldClosure p) n
   choose R' hDiff12Eq01 _ hR' using fun f => hRegularBound k (R f) hn (hR f).1
-  obtain ⟨Q', hPullMem2, hQPrimePos, hQ'⟩ := hRegularBound k Q₀ hn hQCondition
+  obtain ⟨Q', hQDeg, hQBound, hQ'⟩ := hRegularBound k Q₀ hn hQ0Mem
   obtain ⟨a, ha⟩ : ∃ a, n * k = a + 1 := Nat.exists_eq_succ_of_ne_zero (Nat.mul_pos hn hk).ne'
-  have mem_periods_of_map := fun f : Option φ => hIterRegular (gadgetVarEmbedding σ ν (ζ := ζ) f) (gadgetVarEmbedding_injective f)
+  have mem_periods_of_map := fun f : Option φ => hDeg (gadgetVarEmbedding σ ν (ζ := ζ) f) (gadgetVarEmbedding_injective f)
   have inj : Function.Injective fun s : Option σ => (.inl (.inl (s.map .inl)) : GridBoundary σ ν φ ⊕ DependsOnAtMost ζ φ) := by
     rintro (_ | s) (_ | s') h <;> simp_all
   have hPullWeight2 : ∀ f, pull p _ n (gadgetVarEmbedding σ ν f) (R' f) ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (n * k : ℕ) := fun f =>
     (mem_periods_of_map f).1 1 _ _ (mem_weightAtMost_iff.2 fun c hc => (mem_exactWeight_iff.1 (hDiff12Eq01 f) c hc).le)
-  have hundred_le_lam : n * k + 2 ≤ bound (Fintype.card φ) n k := by
+  have hBoundGe : n * k + 2 ≤ bound (Fintype.card φ) n k := by
     rw [bound]
     nlinarith [Nat.zero_le (n * k * (k + 2 + 2 * Fintype.card φ))]
   have val : ∀ (S : Type) [Field S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] [CharP S p] (x : CoordinateFamily p (GridBoundary σ ν φ ⊕ DependsOnAtMost ζ φ) S),
@@ -236,20 +236,20 @@ theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : Homogeni
             x (.inl (.inr (.inr (f, 1)))) * x (.inl (.inr (.inl (some f)))) ^ (n * k) := by
     intro S _ _ _ x h0 hr
     simp only [evalWitt_up_eq_aeval] at h0 hr
-    obtain ⟨t, y, hN, hβ, hn', hDNe, ht, hy, hLinearCoeff2⟩ := trivialAbelianVariety hH hD hb x h0 hr
+    obtain ⟨t, y, hN, hβ, hn', hTSpec, ht, hy, hLinearCoeff2⟩ := trivialAbelianVariety hH hD hb x h0 hr
     refine ⟨ev _ _ (fun l => t (.inl l)) Q₀, fun f => ev _ _ (y f) (R f), pow_ne_zero _ hβ, ?_, fun f => ⟨?_, ?_⟩, hLinearCoeff2⟩
-    · rw [(hIterRegular _ inj).2.2.1]
+    · rw [(hDeg _ inj).2.2.1]
       exact hQ' S _ _ hN fun w => ht (.inl w)
     · rw [(mem_periods_of_map f).2.2.1]
       exact hR' f S _ _ (hn' f) fun w => (hy f w).1
-    · rw [(hR f).2 S t (y f) (Ne.isUnit hDNe) fun w j _ => congrArg (·.coeff j) (hy f w).2, ht, map_mul, mul_assoc]
+    · rw [(hR f).2 S t (y f) (Ne.isUnit hTSpec) fun w j _ => congrArg (·.coeff j) (hy f w).2, ht, map_mul, mul_assoc]
       rfl
   refine ⟨pull p _ n (gadgetVarEmbedding σ ν none) (R' none), ⟨mem_weightAtMost_of_le8 (hPullWeight2 none) (Nat.cast_le.2 (by omega)), fun f => ?_, ?_⟩,
     fun τ t₀ h₁ h₂ => (mem_periods_of_map none).1 τ _ _ ?_⟩
   · refine ⟨frobeniusCoord p _ n (.inl (.inr (.inr (f, 2)))) * frobeniusCoord p _ n (.inr (.inr (f, 0))) *
       pull p _ n (gadgetVarEmbedding σ ν (some f)) (R' (some f)) +
         frobeniusCoord p _ n (.inr (.inr (f, 1))) * pull p _ n (gadgetVarEmbedding σ ν none) (R' none), ?_, ?_⟩
-    · have hCardT : ((n * k : ℕ) : ℝ) + 2 ≤ bound (Fintype.card φ) n k := by exact_mod_cast hundred_le_lam
+    · have hBoundReal : ((n * k : ℕ) : ℝ) + 2 ≤ bound (Fintype.card φ) n k := by exact_mod_cast hBoundGe
       exact add_mem (mem_weightAtMost_of_le8 (mul_mem_weightAtMost (mul_mem_weightAtMost (frobeniusCoord_mem_weightAtMost hn _) (frobeniusCoord_mem_weightAtMost         hn _)) (hPullWeight2 _)) (by linarith))
         (mem_weightAtMost_of_le8 (mul_mem_weightAtMost (frobeniusCoord_mem_weightAtMost hn _) (hPullWeight2 _)) (by linarith))
     · intro S _ _ x h0 hr
@@ -270,7 +270,7 @@ theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : Homogeni
           iteratedFrobeniusConst p n S (x (.inl (.inr (.inl (some f))))) ^ (n * k) *
           iteratedFrobeniusConst p n S (x (.inl (.inr (.inl none)))) ^ (n * k)) * ((hr' (some f)).2 - (hr' none).2)
   · refine ⟨Q', (n * k : ℕ), aeval (frobeniusCoord p _ n) (denominatorCofactor k D bi) ^ (n * k) * frobeniusCoord p _ n (.inl none) ^ a *
-      frobeniusCoord p _ n (.inl (some (.inr (bi none)))), n * k, by omega, hQPrimePos hQ, hPullMem2, Nat.cast_le.2 (by omega), ?_, ?_⟩
+      frobeniusCoord p _ n (.inl (some (.inr (bi none)))), n * k, by omega, hQBound hQ, hQDeg, Nat.cast_le.2 (by omega), ?_, ?_⟩
     · refine mem_weightAtMost_of_le8 (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le (aeval_frobeniusCoord_mem_weightAtMost hn (denominatorCofactor_totalDegree_le bi ((hH _ k).1 D hD).1)) _)
         (pow_mem_weight_le (frobeniusCoord_mem_weightAtMost hn _) _)) (frobeniusCoord_mem_weightAtMost hn _)) ?_
       have : n * k * (k + 2 + 2 * Fintype.card φ) + a * 1 + 1 ≤ bound (Fintype.card φ) n k := by
@@ -287,7 +287,7 @@ theorem exists_weighted_lift_polynomial (hT : QuantitativeInputs) (hH : Homogeni
         congr 2
         funext l
         exact ev_frobeniusCoord hn _ l
-      rw [map_sub, map_mul, map_mul, map_pow, ev_denominatorFrobeniusPower hn, hq, (hr' none).1, (hIterRegular _ Sum.inl_injective).2.2.1, map_mul,
+      rw [map_sub, map_mul, map_mul, map_pow, ev_denominatorFrobeniusPower hn, hq, (hr' none).1, (hDeg _ Sum.inl_injective).2.2.1, map_mul,
         map_mul, map_pow, map_pow, hc, ev_frobeniusCoord hn, ev_frobeniusCoord hn, degreeOneDenominator_eq_cofactor_mul, map_mul, map_mul, aeval_X, mul_pow, ha]
       simp only [Function.comp]
       linear_combination (iteratedFrobeniusConst p n S (aeval (x ∘ .inl) (denominatorCofactor k D bi)) ^ (a + 1) *

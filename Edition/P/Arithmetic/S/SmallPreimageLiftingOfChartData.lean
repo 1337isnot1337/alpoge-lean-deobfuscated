@@ -116,10 +116,10 @@ theorem ChartBranchData.PolynomialSizeBound.exists_small_lifting_set {t : ChartB
   choose core hCore18 hCoordZero4 using fun l => hρ (t.core l) (Or.inl (Or.inl (Or.inl (Or.inl ⟨l, rfl⟩))))
   choose branch hBranch9 hCoordFirst using fun l => hρ (t.branch l) (Or.inl (Or.inl (Or.inl (Or.inr ⟨l, rfl⟩))))
   choose left hleft hCoordSecond using fun k a c => hρ (t.left k a c) (Or.inl (Or.inl (Or.inr ⟨⟨k, a, c⟩, rfl⟩)))
-  obtain ⟨U, hU, coordValue⟩ := hρ t.U (Or.inl (Or.inr (Or.inl rfl)))
+  obtain ⟨U, hU, hUSpec⟩ := hρ t.U (Or.inl (Or.inr (Or.inl rfl)))
   obtain ⟨invU, hUinv, hFirstCoord4⟩ := hρ t.invU (Or.inl (Or.inr (Or.inr (Or.inl rfl))))
   obtain ⟨q, hq, eq⟩ := hρ t.q (Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-  obtain ⟨scale33, hInvLe3, hSecondCoord2⟩ := hρ t.scale33 (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
+  obtain ⟨scale33, hRhoSpec, hSecondCoord2⟩ := hρ t.scale33 (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
   choose cof hCoordThird hKappaBound using fun η =>
     (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inl hx)⟩)).exists_renaming_transport hG (ht.numer3 η)
   choose den hCoordLast hden using fun η =>
@@ -128,9 +128,9 @@ theorem ChartBranchData.PolynomialSizeBound.exists_small_lifting_set {t : ChartB
     (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inr hx⟩)).exists_poly_lift_size_le_iterate hG (ht.numerator4 η)
   have h₁ : 1 ≤ G^[i + 5] b := hG.one_le_bound3 (i := i + 4)
   refine ⟨⟨core, branch, left, U, invU, q, scale33, cof, den, output, t.degree12⟩, ?_, ?_⟩
-  · simp only [ChartBranchData.filtrationRingMap, hCoordZero4, hCoordFirst, hCoordSecond, coordValue, hFirstCoord4, eq, hSecondCoord2, hCoordThird, hCoordLast, hCoordFourth]
+  · simp only [ChartBranchData.filtrationRingMap, hCoordZero4, hCoordFirst, hCoordSecond, hUSpec, hFirstCoord4, eq, hSecondCoord2, hCoordThird, hCoordLast, hCoordFourth]
   · exact ⟨fun l => (hCore18 l).trans h₁, fun l => (hBranch9 l).trans h₁, fun k a c => (hleft k a c).trans h₁,
-      hU.trans h₁, hUinv.trans h₁, hq.trans h₁, hInvLe3.trans h₁, hKappaBound, hden, hwit,
+      hU.trans h₁, hUinv.trans h₁, hq.trans h₁, hRhoSpec.trans h₁, hKappaBound, hden, hwit,
       fun η => hG.up (ht.degree12 η) (by omega)⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

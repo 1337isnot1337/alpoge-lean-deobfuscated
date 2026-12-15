@@ -57,23 +57,23 @@ theorem dehomogenize_at_first_one_map {R S : Type} [CommRing R] [CommRing S] (f 
 end WittFamilyFromSplitting
 
 theorem witt_family_from_splitting : WittFamilyFromSplitting := by
-  intro hR F _ _ p _ d q σ hσ G s₀ n₀ M Δ Target2 u w hq hG hΔ hBezout hp
+  intro hR F _ _ p _ d q σ hσ G s₀ n₀ M Δ target u w hq hG hΔ hUnitAux hp
   have hpr : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp Fact.out
   simp only [hpr.dvd_mul, not_or] at hp
   obtain ⟨⟨⟨hs, hn⟩, hM⟩, hN⟩ := hp
-  have hDeltaUnit2 : ∀ i, IsUnit (σ i Δ) := WittFamilyFromSplitting.isUnit_of_prod_eq_int_not_dvd σ (hσ Δ) hN
+  have hUnitDelta : ∀ i, IsUnit (σ i Δ) := WittFamilyFromSplitting.isUnit_of_prod_eq_int_not_dvd σ (hσ Δ) hN
   have hlead : ∀ i, IsUnit (σ i (evalBinaryForm G 0 1)) := fun i => by
-    have h := hDeltaUnit2 i
+    have h := hUnitDelta i
     rw [hΔ, map_mul] at h
     exact isUnit_of_mul_isUnit_left h
-  have hIsUnit2 : ∀ i, IsUnit (σ i Target2) := fun i => by
-    have h := hDeltaUnit2 i
+  have hUnitTarget : ∀ i, IsUnit (σ i target) := fun i => by
+    have h := hUnitDelta i
     rw [hΔ, map_mul] at h
     exact isUnit_of_mul_isUnit_right h
   have hroots := fun i => hR p q (map (σ i) G) hq (hG.map _)
-    (by rw [WittFamilyFromSplitting.eval_binary_form_map_zero_one]; exact hlead i) (σ i Target2) (u.map (σ i)) (w.map (σ i)) (hIsUnit2 i)
+    (by rw [WittFamilyFromSplitting.eval_binary_form_map_zero_one]; exact hlead i) (σ i target) (u.map (σ i)) (w.map (σ i)) (hUnitTarget i)
     (by rw [WittFamilyFromSplitting.dehomogenize_at_first_one_map, Polynomial.derivative_map, ← Polynomial.map_mul, ← Polynomial.map_mul,
-      ← Polynomial.map_add, hBezout, Polynomial.map_C])
+      ← Polynomial.map_add, hUnitAux, Polynomial.map_C])
   choose θ hθ hMapEq42 using hroots
   refine ⟨⟨fun i => σ i (evalBinaryForm G 0 1), θ, fun _ => ![(s₀ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)), n₀, M], hlead, hθ,
     ?_⟩, fun i => ?_, fun i => rfl⟩

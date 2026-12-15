@@ -40,9 +40,9 @@ theorem cast_eval_homogenize_eq_mul_eval_div {K : Type*} [Field K] {d : ℕ} {f 
   push_cast
   apply Finset.sum_congr rfl
   intro i hi
-  have hDivUpper : i ≤ d := (Polynomial.le_natDegree_of_mem_supp i hi).trans hd
+  have hILeDeg : i ≤ d := (Polynomial.le_natDegree_of_mem_supp i hi).trans hd
   have hYPowSplit : (y : K) ^ d = (y : K) ^ i * (y : K) ^ (d - i) := by
-    rw [← pow_add, Nat.add_sub_cancel' hDivUpper]
+    rw [← pow_add, Nat.add_sub_cancel' hILeDeg]
   rw [hYPowSplit, div_pow]
   simp only [eq_intCast]
   field_simp
@@ -104,7 +104,7 @@ theorem homogenize_is_homogeneous6 {d : ℕ} {f : Polynomial ℤ} (hd : f.natDeg
     (homogenize5 d f).IsHomogeneous d := by
   apply IsHomogeneous.sum
   intro i hi
-  have hDivUpper : i ≤ d := (Polynomial.le_natDegree_of_mem_supp i hi).trans hd
+  have hILeDeg : i ≤ d := (Polynomial.le_natDegree_of_mem_supp i hi).trans hd
   have h := ((isHomogeneous_C (σ := Fin 2) (f.coeff i)).mul (isHomogeneous_X_pow (R := ℤ) (0 : Fin 2) i)).mul
     (isHomogeneous_X_pow (R := ℤ) (1 : Fin 2) (d - i))
   have e : 0 + i + (d - i) = d := by omega
@@ -225,7 +225,7 @@ theorem eval_map_real_eq_sum (f : Polynomial ℤ) (z : ℝ) :
   rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum, Polynomial.sum_def]
   simp
 
-theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hf : f ≠ 0)
+theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hOneLeDeg3 : 1 ≤ d) (hf : f ≠ 0)
     (hL : 1 ≤ integerPolynomialCoeffL1 f) {α : ℝ} (hα : (f.map (Int.castRingHom ℝ)).eval α = 0) : |α| ≤ integerPolynomialCoeffL1 f := by
   by_cases h1 : |α| ≤ 1
   · linarith
@@ -252,7 +252,7 @@ theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natD
           rw [abs_mul, abs_pow]
           apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
           have hi1 : i ≠ d := Finset.ne_of_mem_erase hi
-          have hDivUpper : i ≤ d := by
+          have hILeDeg : i ≤ d := by
             have := Polynomial.le_natDegree_of_mem_supp i (Finset.mem_of_mem_erase hi)
             omega
           exact pow_le_pow_right₀ h1.le (by omega)
@@ -306,13 +306,13 @@ theorem abs_eval_sub_eval_le_mul_abs_sub {f : Polynomial ℤ} {d : ℕ} (hd : f.
         intro i hi
         rw [← mul_sub, abs_mul]
         apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-        have hDivUpper : i ≤ d := by
+        have hILeDeg : i ≤ d := by
           have := Polynomial.le_natDegree_of_mem_supp i hi
           omega
         calc |u ^ i - v ^ i| ≤ i * R ^ i * |u - v| := abs_pow_sub_pow_le_mul_abs_sub hR hu hWitness i
           _ ≤ d * R ^ d * |u - v| := by
             apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
-            exact mul_le_mul (by exact_mod_cast hDivUpper) (pow_le_pow_right₀ hR hDivUpper)
+            exact mul_le_mul (by exact_mod_cast hILeDeg) (pow_le_pow_right₀ hR hILeDeg)
               (pow_nonneg (by linarith) _) (Nat.cast_nonneg _)
     _ = d * integerPolynomialCoeffL1 f * R ^ d * |u - v| := by
         rw [← Finset.sum_mul]
@@ -382,26 +382,26 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
       (max |(x : ℝ)| |(y : ℝ)|) ^ ((d : ℝ) - Real.sqrt (2 * d) - β) :=
     Real.rpow_le_rpow hY.le hM (by linarith)
   have hCoeffNormPos : 0 < integerPolynomialCoeffL1 f := by linarith
-  have hPos2 : 0 < integerPolynomialCoeffL1 f + 1 := by linarith
-  have hKPos : 0 < (d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d := mul_pos (mul_pos hdPos hCoeffNormPos) (pow_pos hPos2 d)
+  have hNormSuccPos : 0 < integerPolynomialCoeffL1 f + 1 := by linarith
+  have hProdPos : 0 < (d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d := mul_pos (mul_pos hdPos hCoeffNormPos) (pow_pos hNormSuccPos d)
   have hLogDLeSubOne : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos hdPos
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (two_pos : (0 : ℝ) < 2)
     linarith
   have hLogNormSuccLe : Real.log (integerPolynomialCoeffL1 f + 1) ≤ 1 + Real.log (integerPolynomialCoeffL1 f) := by
     have h2 : integerPolynomialCoeffL1 f + 1 ≤ 2 * integerPolynomialCoeffL1 f := by linarith
-    have := Real.log_le_log hPos2 h2
+    have := Real.log_le_log hNormSuccPos h2
     rw [Real.log_mul two_ne_zero hCoeffNormPos.ne'] at this
     linarith
-  have hLogBound7 : Real.log ((d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d) ≤ 2 * d - 1 + (d + 1) * Real.log (integerPolynomialCoeffL1 f) := by
-    rw [Real.log_mul (mul_pos hdPos hCoeffNormPos).ne' (pow_ne_zero _ hPos2.ne'),
+  have hLogBound : Real.log ((d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d) ≤ 2 * d - 1 + (d + 1) * Real.log (integerPolynomialCoeffL1 f) := by
+    rw [Real.log_mul (mul_pos hdPos hCoeffNormPos).ne' (pow_ne_zero _ hNormSuccPos.ne'),
       Real.log_mul hdPos.ne' hCoeffNormPos.ne', Real.log_pow]
     nlinarith [mul_le_mul_of_nonneg_left hLogNormSuccLe hdPos.le]
   have hLeBetaLogY : 2 * d - 1 + (d + 1) * Real.log (integerPolynomialCoeffL1 f) ≤ β * Real.log y := by
     nlinarith [mul_le_mul_of_nonneg_left hLogYLower hβ.le, mul_nonneg (sub_nonneg.mpr hB) hLogCoeffNormNonneg,
       mul_nonneg (by linarith : (0 : ℝ) ≤ d + 1) hLogCoeffNormNonneg]
   have key : (d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d ≤ (y : ℝ) ^ β := by
-    rw [← Real.log_le_log_iff hKPos (Real.rpow_pos_of_pos hY β), Real.log_rpow hY]
+    rw [← Real.log_le_log_iff hProdPos (Real.rpow_pos_of_pos hY β), Real.log_rpow hY]
     linarith
   have hYPowProductEq : (y : ℝ) ^ (-Real.sqrt (2 * d) - 2 * β) * ((y : ℝ) ^ d * (y : ℝ) ^ β) =
       (y : ℝ) ^ ((d : ℝ) - Real.sqrt (2 * d) - β) := by

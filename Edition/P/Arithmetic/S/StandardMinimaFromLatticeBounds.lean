@@ -111,26 +111,26 @@ end StandardMinimaBoundFromLattices
 
 open StandardMinimaBoundFromLattices in
 theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices := by
-  intro hSize2 hLocalCriterion2 hRowSelection hMainApp hSubobject hErrBound F ι _ _ _ _ n M Φ S hS hU T o o' hT hI
+  intro hSize hLocalCriterion hRowSelection hMainApp hSubobject hErrBound F ι _ _ _ _ n M Φ S hS hU T o o' hT hI
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact standard_minima_bound_dim_zero M Φ T o o' hT hI
   have hinj := hS.1
-  obtain ⟨τ₀, hTauHalf⟩ := hLocalCriterion2 F ι n M hinj
+  obtain ⟨τ₀, hTauZeroSpec⟩ := hLocalCriterion F ι n M hinj
   have hTauInj : Function.Injective τ₀ := by
     intro r r' h
     by_contra hNonzero
-    exact hTauHalf (Matrix.det_zero_of_row_eq hNonzero (by funext k; simp [h]))
+    exact hTauZeroSpec (Matrix.det_zero_of_row_eq hNonzero (by funext k; simp [h]))
   have hnm : n ≤ card ι := by simpa using Fintype.card_le_of_injective τ₀ hTauInj
-  choose τ hTauMem19 _ hTauSpec18 using fun w : InfinitePlace F => hRowSelection F ι w.1 n M ⟨τ₀, hTauHalf⟩
+  choose τ hTauMem19 _ hTauSpec18 using fun w : InfinitePlace F => hRowSelection F ι w.1 n M ⟨τ₀, hTauZeroSpec⟩
   set G : InfinitePlace F → Matrix (Fin n) (Fin n) F := fun w => M.submatrix (τ w) id
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hpos : ∀ k : Fin n, 0 < archimedeanSize M (Pi.single k 1) := fun k =>
-    (hSize2 F ι n M _).2 hinj (by intro h; simpa using congr_fun h k)
+    (hSize F ι n M _).2 hinj (by intro h; simpa using congr_fun h k)
   set lam : Fin n → ℝ := fun k => archimedeanSize M (Pi.single k 1) / n with hLamLowerBound
   have hmono : Monotone lam := fun k k' h =>
     div_le_div_of_nonneg_right ((hU k).2 _ (hU k').1 (single_not_mem_span_earlier h)) hnR.le
   have hLamNonneg : ∀ k, 0 ≤ lam k := fun k => div_nonneg (archimedean_size_nonneg _ _) hnR.le
-  have hExtendBound : ∀ k, ∀ z ∈ integralLattice2 M Φ,
+  have hNotInSpan : ∀ k, ∀ z ∈ integralLattice2 M Φ,
       z ∉ Submodule.span F ((fun k' => (Pi.single k' 1 : Fin n → F)) '' {i | i < k}) →
       lam k ≤ coordWeight3 G z := fun k z hz hns => by
     have h1 := (hU k).2 z hz hns
@@ -139,15 +139,15 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
     rw [div_le_iff₀ hnR]
     linarith
   obtain ⟨L, _, _, hL, hcov⟩ := hSubobject F ι n M Φ S hS (fun k => (hU k).1) T o hT
-  have hLin2 : LinearIndependent F (fun k : Fin n => (Pi.single k 1 : Fin n → F)) := by
+  have hStdIndep : LinearIndependent F (fun k : Fin n => (Pi.single k 1 : Fin n → F)) := by
     convert (Pi.basisFun F (Fin n)).linearIndependent using 1
     funext k
     exact (Pi.basisFun_apply F (Fin n) k).symm
-  have hProduct3 := hMainApp F n (integralLattice2 M Φ) G (fun k => Pi.single k 1) lam L hn hTauMem19 hLin2
-    hmono hLamNonneg hExtendBound hL
+  have hMainResult := hMainApp F n (integralLattice2 M Φ) G (fun k => Pi.single k 1) lam L hn hTauMem19 hStdIndep
+    hmono hLamNonneg hNotInSpan hL
   set c : ℝ := 2 * n * n * 2 ^ n with hc
   have hc0 : 0 < c := by positivity
-  have hProdBound : ∏ k, lam k / (2 * n * 2 ^ n) = (∏ k, archimedeanSize M (Pi.single k 1)) / c ^ n := by
+  have hProdEq : ∏ k, lam k / (2 * n * 2 ^ n) = (∏ k, archimedeanSize M (Pi.single k 1)) / c ^ n := by
     have h : ∀ k, lam k / (2 * n * 2 ^ n) = archimedeanSize M (Pi.single k 1) / c := fun k => by
       simp only [hLamLowerBound, hc]
       rw [div_div]
@@ -155,7 +155,7 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
       ring
     simp only [h, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have hP : 0 < ∏ k, archimedeanSize M (Pi.single k 1) := Finset.prod_pos fun k _ => hpos k
-  have hDetAux4 : ∏ w : InfinitePlace F, w (G w).det ^ w.mult ≤
+  have hDetProdLe : ∏ w : InfinitePlace F, w (G w).det ^ w.mult ≤
       Real.exp (∑ w : InfinitePlace F, w.mult * o' w) := by
     rw [Real.exp_sum]
     refine Finset.prod_le_prod₀ (fun w _ => pow_nonneg (AbsoluteValue.nonneg w.1 _) _)
@@ -164,24 +164,24 @@ theorem standard_minima_bound_from_lattices : StandardMinimaBoundFromLattices :=
     exact pow_le_pow_left₀ (AbsoluteValue.nonneg w.1 _) (hI w (τ w)) _
   have hD0 : (0 : ℝ) < |(discr F : ℝ)| := by exact_mod_cast abs_pos.2 (discr_ne_zero F)
   have hD : 0 < Real.sqrt |(discr F : ℝ)| ^ n * Real.exp (∑ w ∈ T, o w) := by positivity
-  have hMainBound : ((∏ k, archimedeanSize M (Pi.single k 1)) / c ^ n) ^ finrank ℚ F ≤
+  have hPowLe : ((∏ k, archimedeanSize M (Pi.single k 1)) / c ^ n) ^ finrank ℚ F ≤
       Real.exp (∑ w : InfinitePlace F, w.mult * o' w) *
         (Real.sqrt |(discr F : ℝ)| ^ n * Real.exp (∑ w ∈ T, o w)) := by
-    rw [← hProdBound]
-    refine hProduct3.trans ?_
+    rw [← hProdEq]
+    refine hMainResult.trans ?_
     have hA : 0 ≤ ∏ w : InfinitePlace F, w (G w).det ^ w.mult :=
       Finset.prod_nonneg fun w _ => pow_nonneg (AbsoluteValue.nonneg w.1 _) _
     calc _ ≤ (∏ w : InfinitePlace F, w (G w).det ^ w.mult) *
           (Real.sqrt |(discr F : ℝ)| ^ n * Real.exp (∑ w ∈ T, o w)) :=
           mul_le_mul_of_nonneg_left hcov hA
-      _ ≤ _ := mul_le_mul_of_nonneg_right hDetAux4 hD.le
-  have hlog := Real.log_le_log (pow_pos (div_pos hP (pow_pos hc0 _)) _) hMainBound
+      _ ≤ _ := mul_le_mul_of_nonneg_right hDetProdLe hD.le
+  have hLogLe := Real.log_le_log (pow_pos (div_pos hP (pow_pos hc0 _)) _) hPowLe
   rw [Real.log_pow, Real.log_div hP.ne' (pow_pos hc0 _).ne', Real.log_pow,
     Real.log_prod (fun k _ => (hpos k).ne'), Real.log_mul (Real.exp_pos _).ne' hD.ne',
     Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp, Real.log_exp,
-    Real.log_pow, Real.log_sqrt (abs_nonneg _)] at hlog
-  have hSumLe := hErrBound F n (card ι) hn hnm
-  rw [← hc] at hSumLe
+    Real.log_pow, Real.log_sqrt (abs_nonneg _)] at hLogLe
+  have hErr := hErrBound F n (card ι) hn hnm
+  rw [← hc] at hErr
   have e1 : (finrank ℚ F : ℝ) * (∑ k, Real.log (archimedeanSize M (Pi.single k 1)) - n * Real.log c) =
       finrank ℚ F * ∑ k, Real.log (archimedeanSize M (Pi.single k 1)) -
         finrank ℚ F * n * Real.log c := by ring

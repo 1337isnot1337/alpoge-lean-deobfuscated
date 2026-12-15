@@ -1,0 +1,25 @@
+/- Reading edition
+Discharges the residue-field hypothesis to prove integral homogeneous descent
+unconditionally, then combines frame divisibility, rigidity, and auxiliary inputs to
+establish the main Frobenius reduction theorem.
+-/
+
+import P.PureShimura.F.FrobeniusChartTransportAndAssembly
+import P.PureShimura.F.FrameRigidityAndAdelicMatrixLimits
+import P.PureShimura.F.FrobeniusHodgeFrameDivisibility
+import P.PureShimura.H.HomogeneousDescentModuloResidue
+import P.PureShimura.R.ResidueFieldAlgebraicityAndDescent
+import P.PureShimura.E.EtaleChartsAndUniqueLifts
+import P.PureShimura.I.InjectiveReflectionOfWeightData
+import P.PureShimura.M.MonomialRepresentativesOfWeylElements
+import P.PureShimura.U.UnipotentOrbitCardinalityBound
+
+set_option autoImplicit false
+namespace PureShimura2.HeightCountStatement
+
+theorem integral_homogeneous_descent : integralHomogeneousDescent := integral_homogeneous_descent_of_fin fun _ _ => exists_pow_prime_pow_eq_self_residue
+theorem squareInterp (fn : GaloisTransportOfHomomorphisms) (sep : hasTranslationInvariantSize.TorsionReductionRigidity) (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) (inj : ModPFrobenius.GoodPointStatement) (model_chart_reduction_bridge_holds : Lattice3.ModelChartReductionBridge) : ∀ S, normalizationMatrix.ExistsFrobFrameOperator S :=
+  frobenius_reduction_assembly IsPrimrecBoundedIndex.etaleChartLifting_holds IsPrimrecBoundedIndex.residuePowerLifting IsPrimrecBoundedIndex.chartComparison_holds IsPrimrecBoundedIndex.evaluation_eq_and_mem_of_height_bounds IsPrimrecBoundedIndex.filteredWindow inj model_chart_reduction_bridge_holds IsRelated2.etale_chart_unique_lift IsRelated2.exists_symmetric_section (finite_growth_statement FiniteGrowthAlgebra.domain_automorphism_properties3) congruence_invariant_frame_rigidity frame_relation_congruence_invariance (relfinrank_bounds_of_orbit_card fn) (localShiftPoint sep idealUnit) integral_homogeneous_descent
+    (indicator2 FiniteGrowthAlgebra.evalSup.jordan_sl2_decomposition LatticeModel.UnipotentWeightBounds.coordStepRel_spec (LatticeModel.B.hkLe3 FiniteGrowthAlgebra.kernel_generators FiniteGrowthAlgebra.domain_automorphism_properties3))
+
+end PureShimura2.HeightCountStatement

@@ -25,16 +25,16 @@ private lemma double_root_of_disc_zero {p : ℕ} [Fact p.Prime] (a b c : ZMod p)
     intro h
     have : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 (by exact_mod_cast h)
     exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 this)
-  have hArith2 : 2 * a ≠ 0 := mul_ne_zero h2 ha
+  have hTwoANe : 2 * a ≠ 0 := mul_ne_zero h2 ha
   refine ⟨-b / (2 * a), by field_simp; ring, ?_⟩
-  have hRoot5 : 2 * a * (-b / (2 * a)) + b = 0 := by field_simp; ring
+  have hRootEq : 2 * a * (-b / (2 * a)) + b = 0 := by field_simp; ring
   have key : 4 * a * (a * (-b / (2 * a)) ^ 2 + b * (-b / (2 * a)) + c) =
       (2 * a * (-b / (2 * a)) + b) ^ 2 - (b ^ 2 - 4 * a * c) := by ring
-  rw [hRoot5, hd] at key
-  have hFactBound : 4 * a ≠ 0 := by
+  rw [hRootEq, hd] at key
+  have hFourANe : 4 * a ≠ 0 := by
     rw [show (4 : ZMod p) * a = 2 * (2 * a) by ring]
-    exact mul_ne_zero h2 hArith2
-  simpa [hFactBound] using key
+    exact mul_ne_zero h2 hTwoANe
+  simpa [hFourANe] using key
 
 theorem padic_double_root_of_disc_dvd : QuadraticRepeatedRootModP := by
   intro p _ a b c ha hd

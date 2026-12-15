@@ -1,0 +1,81 @@
+/- Reading edition
+Combines the auxiliary estimates and logarithmic Jacobian bounds to establish height,
+non-density and finiteness results over number fields and finitely generated fields.
+-/
+
+import P.Arithmetic.U.UniversalLogJacobianHeightEstimate
+import P.Arithmetic.D.DecompositionFixedLogDescentProof
+import P.Arithmetic.L.LogDifferentialsInGaloisExtensions
+import P.Arithmetic.G.GaloisDescentForLogDifferentials
+import P.Arithmetic.A.AugmentedLogDifferentialDescent
+import P.Arithmetic.S.SimpleTranscendentalRetractionProof
+import P.Arithmetic.F.FiniteLogLatticeRetractions
+import P.Arithmetic.L.LocalFramesFromLogRetractions
+import P.Arithmetic.W.WedgeIndependenceAndDeterminantEvaluation
+import P.Arithmetic.V.ValuationSpaceCompactness
+import P.Arithmetic.V.ValuationSubringFromSpecialization
+import P.Arithmetic.V.ValuativeDominationOfSpecializations
+import P.Arithmetic.D.DifferentialPairRepresentation
+import P.Arithmetic.L.LocalJacobianIntegralityAssembly
+import P.Arithmetic.H.HeightLeftTailMainAssembly
+import P.Arithmetic.S.SpecializationHeightControl
+import P.Arithmetic.S.SpecializationFromFractionRepresentations
+import P.Arithmetic.S.ScalingInvarianceOfBadPlaces
+import P.Arithmetic.N.NonDensityFromProjectiveHeightBounds
+import P.Arithmetic.D.DensityObstructionViaEmptyEquationSystem
+import P.Arithmetic.L.LocalJacobianDataFromRegularPowers
+import P.Arithmetic.C.CompactnessForJacobianHeightComparison
+import P.Arithmetic.H.HeightsOfAlgebraicSpecializations
+import P.Arithmetic.L.LocalHeightBoundAssembly
+import P.Arithmetic.P.PullbackSpecializationsToSubfields
+import P.Arithmetic.B.BoundedRationalFunctionFinitenessProof
+import P.Arithmetic.P.PrimitiveElementSpecializationValues
+import P.Arithmetic.I.IntegralRatioFinitenessAssembly
+import P.Arithmetic.N.NonDensityOfBoundedDegreePoints
+import P.Arithmetic.R.RatioFinitenessToOpenPoints
+
+namespace ArithmeticCore.ImportedLogarithmicSpecialAck
+
+theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+  initialData2 := decomposition_fixed_log_descent
+  auxiliaryData := logDeriv_mem_unitSublattice
+  uniformizer_step := algebraic_log_descent_of_galois
+  reductionData3 := augmented_descent_of_log_descent
+  retractionData := simple_transcendental_retraction
+  retraction := log_retraction_of_algebraic_and_simple
+  localFrame := local_frame_of_log_retraction
+  evaluation := wedge_independence_and_evaluation
+  compactness := valuation_cover_compactness
+  localData3 := exists_compatible_valuationSubring
+  evaluationData := specialization_bound_of_valuation_cover
+  exists_cleared_representation := pair_representation_of_frame_and_wedge
+  localEvaluation2 := local_jacobian_integrality_step
+  compactEstimate := height_left_tail_of_components
+  frameEstimate := controlled_height_assembly
+  comparisonData3 := exists_specialization_points
+  projective_height_bound := vanishing_assembly
+  exceptional_place_non_density := non_density_of_projective_height_bound
+  number_field_density_obstruction := density_obstruction_of_non_density
+
+theorem projective_height_bound : ProjectiveHeightBound := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).1
+
+theorem exceptional_place_non_density : ExceptionalPlaceNonDensity := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).2.1
+
+theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs slope_one_ingredients frames_of_log_jacobian_bounds).2.2
+
+theorem local_normal_crossing_frame : ExistsMaximalLogJacobian := local_frame_of_log_retraction (log_retraction_of_algebraic_and_simple
+  (augmented_descent_of_log_descent (algebraic_log_descent_of_galois decomposition_fixed_log_descent logDeriv_mem_unitSublattice)) simple_transcendental_retraction)
+
+theorem combined_height_bounds : FiniteIntegralRatioImage ∧ FinitelyGeneratedDensityObstruction ∧ FiniteOpenPointsOfValuativeForms :=
+  finiteness_conclusions_of_inputs frames_of_log_jacobian_bounds local_normal_crossing_frame wedge_independence_and_evaluation valuation_cover_compactness exists_compatible_valuationSubring exists_specialization_points
+    algebraic_specialization_height_bound exists_total_specialization bounded_rational_function_finiteness local_jacobian_data_of_frame_and_wedge jacobian_comparison_of_compactness
+    local_height_bound_statement primitive_specialization_assembly integral_ratio_finiteness_step non_density_assembly
+    ratio_finiteness_to_open_points_step
+
+theorem finite_integral_ratio_image : FiniteIntegralRatioImage := combined_height_bounds.1
+
+theorem fg_field_density_obstruction : FinitelyGeneratedDensityObstruction := combined_height_bounds.2.1
+
+theorem finite_points_on_open_of_forms : FiniteOpenPointsOfValuativeForms := combined_height_bounds.2.2
+
+end ArithmeticCore.ImportedLogarithmicSpecialAck

@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.DedekindDomain.Different
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 def UniformizerExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (t : K),
@@ -50,4 +50,4 @@ def RegularDifferentialTraceCriterion : Prop := ∀ (k K : Type) [Field k] [Char
 def TraceCriterionReduction : Prop := UniformizerExistence → UniformizerDifferentialGeneration → RegularDifferentialCriterion → UniformizerDerivativeBound →
   DifferentExponentLtRamification → LocalTraceDualCriterion → RegularDifferentialTraceCriterion
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

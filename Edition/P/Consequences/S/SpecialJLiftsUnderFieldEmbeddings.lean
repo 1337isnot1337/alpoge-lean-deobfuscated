@@ -261,7 +261,7 @@ theorem special_j_lift_of_embedding : AdaptedLiftFromEmbedding := by
   rcases T with _ | ⟨x, y, hxy⟩
   · exact absurd (hT.symm.trans addOrderOf_zero) hp.ne_one
   choose g hg using hSumBound.2
-  obtain ⟨K₀, hθ, hx, hy, hPointMem9, hSeriesMem, hPhiAux5, hgm, hK₀⟩ : ∃ K₀ : Subfield K, θ ∈ K₀ ∧
+  obtain ⟨K₀, hθ, hx, hy, hPointMem9, hSeriesMem, hMemK, hgm, hK₀⟩ : ∃ K₀ : Subfield K, θ ∈ K₀ ∧
       (∀ n, x.coeff n ∈ K₀) ∧ (∀ n, y.coeff n ∈ K₀) ∧ (∀ n, coeff n x₁ ∈ K₀) ∧
       (∀ n, coeff n xL ∈ K₀) ∧ (∀ n, coeff n φ ∈ K₀) ∧ (∀ μ n, coeff n (g μ) ∈ K₀) ∧
       Countable K₀ := by
@@ -282,12 +282,12 @@ theorem special_j_lift_of_embedding : AdaptedLiftFromEmbedding := by
       (max_le (Cardinal.le_aleph0_iff_set_countable.mpr hS) le_rfl)
   have : CharZero K₀ := K₀.subtype.charZero
   obtain ⟨e⟩ := hEmbedding K₀
-  obtain ⟨thetaZero, rfl⟩ : ∃ thetaZero : K₀, K₀.subtype thetaZero = θ := ⟨⟨θ, hθ⟩, rfl⟩
+  obtain ⟨thetaSub, rfl⟩ : ∃ thetaSub : K₀, K₀.subtype thetaSub = θ := ⟨⟨θ, hθ⟩, rfl⟩
   obtain ⟨x₀, rfl⟩ := exists_laurent_series_over_subfield K₀ x hx
   obtain ⟨y₀, rfl⟩ := exists_laurent_series_over_subfield K₀ y hy
   obtain ⟨xSeries, rfl⟩ := exists_power_series_over_subfield K₀ x₁ hPointMem9
   obtain ⟨mulXSeries, rfl⟩ := exists_power_series_over_subfield K₀ xL hSeriesMem
-  obtain ⟨φ₀, rfl⟩ := exists_power_series_over_subfield K₀ φ hPhiAux5
+  obtain ⟨φ₀, rfl⟩ := exists_power_series_over_subfield K₀ φ hMemK
   choose g₀ hg₀ using fun μ ↦ exists_power_series_over_subfield K₀ (g μ) (hgm μ)
   have h₀ : (specialJLaurentCurve K₀ j₀).toAffine.Nonsingular x₀ y₀ := by
     refine (Affine.map_nonsingular _ (map_laurent_series_injective K₀.subtype) x₀ y₀).mp ?_
@@ -295,36 +295,36 @@ theorem special_j_lift_of_embedding : AdaptedLiftFromEmbedding := by
     rw [← map_special_j_laurent_curve K₀.subtype j₀] at hxy'
     exact hxy'
   set T₀ : (specialJLaurentCurve K₀ j₀).toAffine.Point := Affine.Point.some x₀ y₀ h₀
-  have hTLeSq : mapSpecialJPoint K₀.subtype j₀ T₀ = Affine.Point.some _ _ hxy :=
+  have hMapPoint : mapSpecialJPoint K₀.subtype j₀ T₀ = Affine.Point.some _ _ hxy :=
     map_affine_point_to_some2 _ _ h₀ hxy
-  rw [← hTLeSq] at hT hx₁ hxMul hg
+  rw [← hMapPoint] at hT hx₁ hxMul hg
   have hT₀ : addOrderOf T₀ = p :=
     (addOrderOf_injective _ (map_affine_point_to_injective2 _ _) T₀).symm.trans hT
   have hxRepSeries : T₀.xRep 0 = HahnSeries.ofPowerSeries ℤ K₀ xSeries := map_laurent_series_injective K₀.subtype
     (by rw [map_laurent_series_of_power_series, ← hx₁, map_affine_point_to_xRep])
   have hMulXRepSeries : (l • T₀).xRep 0 = HahnSeries.ofPowerSeries ℤ K₀ mulXSeries :=
     map_laurent_series_injective K₀.subtype (by rw [map_laurent_series_of_power_series, ← hxMul, map_special_j_point_smul_xRep])
-  have hc₀ : constantCoeff mulXSeries = specialJAutomorphismX j₀ thetaZero (constantCoeff xSeries) := by
+  have hc₀ : constantCoeff mulXSeries = specialJAutomorphismX j₀ thetaSub (constantCoeff xSeries) := by
     apply K₀.subtype.injective
     rw [← special_j_automorphism_x_map, ← constantCoeff_map_series, ← constantCoeff_map_series]
     exact hc
-  have hAlongSubfield : SpecialJPrimeNormData p j₀ a b l thetaZero := (special_j_prime_norm_data_map_iff K₀.subtype p j₀ a b l thetaZero).mp hAlong
+  have hAlongSubfield : SpecialJPrimeNormData p j₀ a b l thetaSub := (special_j_prime_norm_data_map_iff K₀.subtype p j₀ a b l thetaSub).mp hAlong
   have hSeriesSubfield : isTorsionInvariantExpansion p j₀ T₀ φ₀ := by
     refine ⟨K₀.subtype.injective ?_, fun μ ↦ ⟨g₀ μ, map_laurent_series_injective K₀.subtype ?_⟩⟩
     · rw [map_zero, ← constantCoeff_map_series]
       exact hSumBound.1
     · rw [map_quotient_j_truncation_error, map_j_difference_pow_mul_series, hg₀]
       exact hg μ
-  have hCSpec2 := hC p j₀ a b l (e thetaZero) (mapSpecialJPoint e j₀ T₀) (PowerSeries.map e xSeries)
+  have hCApplied := hC p j₀ a b l (e thetaSub) (mapSpecialJPoint e j₀ T₀) (PowerSeries.map e xSeries)
     (PowerSeries.map e mulXSeries) (PowerSeries.map e φ₀) hp hFifth
-    ((special_j_prime_norm_data_map_iff e p j₀ a b l thetaZero).mpr hAlongSubfield)
+    ((special_j_prime_norm_data_map_iff e p j₀ a b l thetaSub).mpr hAlongSubfield)
     ((addOrderOf_injective _ (map_affine_point_to_injective2 _ _) T₀).trans hT₀)
     (by rw [map_affine_point_to_xRep, hxRepSeries, map_laurent_series_of_power_series])
     (by rw [map_special_j_point_smul_xRep, hMulXRepSeries, map_laurent_series_of_power_series])
     (by rw [constantCoeff_map_series, constantCoeff_map_series, hc₀, special_j_automorphism_x_map])
     (quotient_j_expansion_map e p j₀ T₀ φ₀ hSeriesSubfield)
-  rw [PowerSeries.coeff_map, ← map_intCast e j₀] at hCSpec2
+  rw [PowerSeries.coeff_map, ← map_intCast e j₀] at hCApplied
   rw [PowerSeries.coeff_map, ← map_intCast K₀.subtype j₀]
-  exact (is_adapted_lift_map_iff K₀.subtype _ _ _).mpr ((is_adapted_lift_map_iff e _ _ _).mp hCSpec2)
+  exact (is_adapted_lift_map_iff K₀.subtype _ _ _).mpr ((is_adapted_lift_map_iff e _ _ _).mp hCApplied)
 
 end ArithmeticResults

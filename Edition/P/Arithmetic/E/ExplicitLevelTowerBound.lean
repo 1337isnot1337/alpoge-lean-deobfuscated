@@ -41,71 +41,71 @@ private theorem chain_sum_le_pow_of_poly_bound {L : ℕ → ℕ} {c : ℕ} (hL :
   obtain ⟨s, hs⟩ : ∃ s, s = (n + 3) * g := ⟨_, rfl⟩
   obtain ⟨h, hh⟩ : ∃ h, h = L g * (g * g + g + 1) := ⟨_, rfl⟩
   rw [← hs, ← hh]
-  have hComponents : s + 2 ≤ (g + 2) ^ 2 := by
+  have hSLe : s + 2 ≤ (g + 2) ^ 2 := by
     have := Nat.mul_le_mul_right g (show n + 3 ≤ g + 3 by omega)
     have e : (g + 2) ^ 2 = (g + 3) * g + g + 4 := by ring
     rw [hs, e]
     omega
   have hLsBound : L s ≤ (g + 2) ^ (2 * c) :=
     calc L s ≤ (s + 2) ^ c := hL _
-      _ ≤ ((g + 2) ^ 2) ^ c := Nat.pow_le_pow_left hComponents c
+      _ ≤ ((g + 2) ^ 2) ^ c := Nat.pow_le_pow_left hSLe c
       _ = (g + 2) ^ (2 * c) := (pow_mul _ _ _).symm
   obtain ⟨X, hX⟩ : ∃ X, X = (g + 2) ^ (2 * c) := ⟨_, rfl⟩
   have hsq : (g + 2) ^ 2 ≤ X := by
     rw [hX]
     exact mono (by omega)
-  have hLCombined : L s + 4 * g + 2 ≤ (g + 2) ^ (2 * c + 1) := by
+  have hLsSumBound : L s + 4 * g + 2 ≤ (g + 2) ^ (2 * c + 1) := by
     rw [pow_succ, ← hX]
     rw [← hX] at hLsBound
     have e : X * (g + 2) = X * g + 2 * X := by ring
     have e2 : (g + 2) ^ 2 = g * g + 4 * g + 4 := by ring
     rw [e]
     omega
-  have hHeightBound4 : h ≤ (g + 2) ^ (c + 2) := by
+  have hHBound : h ≤ (g + 2) ^ (c + 2) := by
     rw [pow_add, hh]
     have e : (g + 2) ^ 2 = g * g + g + 1 + (3 * g + 3) := by ring
     exact Nat.mul_le_mul (hL g) (by rw [e]; exact Nat.le_add_right _ _)
-  have hSumBound27 : h + s + 2 ≤ (g + 2) ^ (c + 3) := by
+  have hHSBound : h + s + 2 ≤ (g + 2) ^ (c + 3) := by
     have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (c + 2) := mono (by omega)
     obtain ⟨Y, hY⟩ : ∃ Y, Y = (g + 2) ^ (c + 2) := ⟨_, rfl⟩
-    rw [← hY] at h1 hHeightBound4
+    rw [← hY] at h1 hHBound
     have e : Y * (g + 2) = Y * g + 2 * Y := by ring
     rw [pow_succ, ← hY, e]
     omega
-  have hLAddBound : L (h + s) ≤ (g + 2) ^ d :=
+  have hLHSBound : L (h + s) ≤ (g + 2) ^ d :=
     calc L (h + s) ≤ (h + s + 2) ^ c := hL _
-      _ ≤ ((g + 2) ^ (c + 3)) ^ c := Nat.pow_le_pow_left hSumBound27 c
+      _ ≤ ((g + 2) ^ (c + 3)) ^ c := Nat.pow_le_pow_left hHSBound c
       _ = (g + 2) ^ d := by rw [hd, pow_mul]
   obtain ⟨M, hM⟩ : ∃ M, M = (g + 2) ^ (d + 40 * c + 40) := ⟨_, rfl⟩
   have a1 : (L s + 4 * g + 2) ^ 20 ≤ M := by
-    have h1 := Nat.pow_le_pow_left hLCombined 20
+    have h1 := Nat.pow_le_pow_left hLsSumBound 20
     rw [← pow_mul] at h1
     refine h1.trans ?_
     rw [hM]
     exact mono (by omega)
   have a2 : L (h + s) ≤ M := by
-    refine hLAddBound.trans ?_
+    refine hLHSBound.trans ?_
     rw [hM]
     exact mono (by omega)
   have a3 : (g + 2) ^ (2 * c + 1) ≤ M := by
     rw [hM]
     exact mono (by omega)
-  have hMulLeftLe : g * L s ≤ M := by
+  have hGLsLeM : g * L s ≤ M := by
     refine le_trans ?_ a3
     rw [pow_succ, mul_comm]
     exact Nat.mul_le_mul hLsBound (by omega)
-  have hMulRightLe : g * g + 7 * g + 9 ≤ 4 * M := by
+  have hQuadLeM : g * g + 7 * g + 9 ≤ 4 * M := by
     have : (g + 2) ^ 2 ≤ M := by
       rw [hM]
       exact mono (by omega)
     have e : (g + 2) ^ 2 = g * g + 4 * g + 4 := by ring
     omega
-  have hIneq2 : 12 ≤ (g + 2) ^ 3 := by
+  have hTwelveLe : 12 ≤ (g + 2) ^ 3 := by
     have := Nat.pow_le_pow_left (show 3 ≤ g + 2 by omega) 3
     omega
   calc (L s + 4 * g + 2) ^ 20 + 4 * L (h + s) + 4 + (5 * y + 1) + g * L s + 2 * (L s + 4 * g) + g * g + 2 * g + 2
         + 2 ≤ 12 * M := by omega
-    _ ≤ (g + 2) ^ 3 * M := Nat.mul_le_mul_right M hIneq2
+    _ ≤ (g + 2) ^ 3 * M := Nat.mul_le_mul_right M hTwelveLe
     _ = (g + 2) ^ ((c + 3) * c + 40 * c + 43) := by
       rw [hM, ← pow_add, ← hd]
       congr 1

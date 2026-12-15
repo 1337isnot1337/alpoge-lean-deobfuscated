@@ -16,7 +16,7 @@ namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
 open MvPolynomial ArithmeticCore.EffectiveDerivationBounds.PolynomialBounds11 DivisorialValuationReduction
 
 theorem derive_log_derivative_escape : DivisorialValuationReduction := by
-  intro pole place comap K M ι _ _ _ _ _ _ n τ R D H ρ hτ hTauAux16 hKM hMReal hRData hDAux8 hEntropyBound2 hHNonneg hDProp hMulRho hρ
+  intro pole place comap K M ι _ _ _ _ _ _ n τ R D H ρ hτ hTauAux16 hKM hMReal hRData hDAux hEntropyBound hHNonneg hDProp hMulRho hρ
   classical
   have := Fintype.ofFinite ι
   obtain ⟨t, ht⟩ := hTauAux16
@@ -29,12 +29,12 @@ theorem derive_log_derivative_escape : DivisorialValuationReduction := by
     refine ⟨hu x (by simp [u, Finset.mem_coe.mp hx]), hu _ ?_⟩
     simp only [u, Finset.mem_union, Finset.mem_biUnion, Finset.mem_image]
     exact Or.inl (Or.inr ⟨j, Finset.mem_univ _, x, hx, rfl⟩)
-  have hgAux : ∀ x ∈ (g : Set M), x ∈ R := fun x hx => hg ▸ Algebra.subset_adjoin hx
+  have hGenMem : ∀ x ∈ (g : Set M), x ∈ R := fun x hx => hg ▸ Algebra.subset_adjoin hx
   have hRSub : R ≤ K₁.toSubalgebra := by
     rw [← hg]
     exact Algebra.adjoin_le fun x hx => hu x (by simp [u, Finset.mem_coe.mp hx])
   have hRhoMem9 : ρ ∈ K₁ := hu ρ (by simp [u])
-  have hKIncl : ∀ x : K, algebraMap K M x ∈ K₁ := by
+  have hMapMem : ∀ x : K, algebraMap K M x ∈ K₁ := by
     intro x
     have hx : x ∈ IntermediateField.adjoin ℚ (t : Set K) := ht ▸ IntermediateField.mem_top
     induction hx using IntermediateField.adjoin_induction with
@@ -44,12 +44,12 @@ theorem derive_log_derivative_escape : DivisorialValuationReduction := by
     | inv x _ hx => rw [map_inv₀]; exact inv_mem hx
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   set F := IntermediateField.adjoin ℚ (g : Set M)
-  have hRF : R ≤ F.toSubalgebra := by
+  have hRLe : R ≤ F.toSubalgebra := by
     rw [← hg]
     exact Algebra.adjoin_le (IntermediateField.subset_adjoin ℚ _)
   have hstab : ∀ j, ∀ y ∈ K₁, D j y ∈ K₁ := fun j y hy =>
     derivation_mem_of_integral (D j) F K₁ (adjoin_closed_under_derivation (D j) K₁ g (hsK j)) hy
-      (IsAlgebraic.tower_top_of_subalgebra_le hRF (hMReal y)).isIntegral
+      (IsAlgebraic.tower_top_of_subalgebra_le hRLe (hMReal y)).isIntegral
   set R₁ : Subalgebra ℚ K₁ := R.comap K₁.val with hR₁
   let d := fun j => restrictDerivation2 (D j) K₁ (hstab j)
   let φ₀ : R₁ →+* R :=
@@ -74,18 +74,18 @@ theorem derive_log_derivative_escape : DivisorialValuationReduction := by
     rw [IntermediateField.adjoin_map, IntermediateField.coe_val,
       Set.image_preimage_eq_of_subset (fun y hy => ⟨⟨y, hu y hy⟩, rfl⟩), ← AlgHom.fieldRange_eq_map,
       IntermediateField.fieldRange_val]
-  have hRFG : R₁.FG := by
+  have hR1FG : R₁.FG := by
     refine Subalgebra.fg_of_fg_map R₁ K₁.val Subtype.val_injective ?_
     rw [hR₁, Subalgebra.map_comap_eq, inf_eq_left.mpr fun r hr => ⟨⟨r, hRSub hr⟩, rfl⟩]
     exact ⟨g, hg⟩
-  have hAlgebraic6 : ∀ y : K₁, IsAlgebraic R₁ y := fun y =>
+  have hAllAlgebraic : ∀ y : K₁, IsAlgebraic R₁ y := fun y =>
     (isAlgebraic_ringHom_iff_of_comp_eq φ (K₁.val : K₁ →+* M) hinj hcomp).mp (hMReal y)
-  have hHMem3 : H ∈ K₁ := hRSub hEntropyBound2
-  have hRho6 : ¬ IsIntegral R₁ (⟨ρ, hRhoMem9⟩ : K₁) := fun h =>
+  have hHMem3 : H ∈ K₁ := hRSub hEntropyBound
+  have hRhoNotIntegral : ¬ IsIntegral R₁ (⟨ρ, hRhoMem9⟩ : K₁) := fun h =>
     hρ (by simpa using IsIntegral.map_of_comp_eq (φ : R₁ →+* R) (K₁.val : K₁ →+* M) hcomp h)
-  obtain ⟨s, T, v, hT, hvAux3, hvRho, hlog, z, hz, hEvalAux⟩ := exists_place_pole_bounded_derivations pole place R₁ d ⟨H, hHMem3⟩ ⟨ρ, hRhoMem9⟩ hTopFG
-    hAlgebraic6 hRFG (fun j r hr => hint _ (by simpa [d] using hDAux8 j _ hr)) hEntropyBound2 (fun e => hHNonneg (congrArg Subtype.val e))
-    (fun j => hint _ (by simpa [d] using hDProp j)) (hint _ (by simpa using hMulRho)) hRho6
+  obtain ⟨s, T, v, hT, hvOnR, hvRhoLt, hValuationProp, z, hz, hzEval⟩ := exists_place_pole_bounded_derivations pole place R₁ d ⟨H, hHMem3⟩ ⟨ρ, hRhoMem9⟩ hTopFG
+    hAllAlgebraic hR1FG (fun j r hr => hint _ (by simpa [d] using hDAux j _ hr)) hEntropyBound (fun e => hHNonneg (congrArg Subtype.val e))
+    (fun j => hint _ (by simpa [d] using hDProp j)) (hint _ (by simpa using hMulRho)) hRhoNotIntegral
   have : Algebra.IsAlgebraic K M := hKM
   have : Algebra.IsAlgebraic K₁ M := ⟨fun y => IsAlgebraic.tower_top_of_subalgebra_le hRSub (hMReal y)⟩
   obtain rfl := basis_size_eq_of_common_algebraic_ext (M := M) hτ hT
@@ -93,19 +93,19 @@ theorem derive_log_derivative_escape : DivisorialValuationReduction := by
   have hmem : ∀ y : K₁, (y : M) ∈ O ↔ v y ≤ 1 := fun y => by
     rw [← Valuation.mem_valuationSubring_iff, ← hO, ValuationSubring.mem_comap]
     rfl
-  have hRhoMembership : ρ ∉ O := fun h => absurd ((hmem ⟨ρ, hRhoMem9⟩).mp h) (not_le.mpr hvRho)
-  have hDivEq2 : V.SchemeSetting2.IsDivisorial2 ℚ (s + 1) O := by
-    refine ⟨fun a => (hmem (algebraMap ℚ K₁ a)).mpr (hvAux3 _ (R₁.algebraMap_mem a)),
-      fun h => hRhoMembership (h ▸ ValuationSubring.mem_top _), fun i => (z i : M), fun i => (hmem (z i)).mpr (hz i),
+  have hRhoNotMem : ρ ∉ O := fun h => absurd ((hmem ⟨ρ, hRhoMem9⟩).mp h) (not_le.mpr hvRhoLt)
+  have hOProp : V.SchemeSetting2.IsDivisorial2 ℚ (s + 1) O := by
+    refine ⟨fun a => (hmem (algebraMap ℚ K₁ a)).mpr (hvOnR _ (R₁.algebraMap_mem a)),
+      fun h => hRhoNotMem (h ▸ ValuationSubring.mem_top _), fun i => (z i : M), fun i => (hmem (z i)).mpr (hz i),
       fun P hP => ?_⟩
-    have hP1 := hEvalAux P hP
+    have hP1 := hzEval P hP
     have hy0 : aeval z P ≠ 0 := fun h => by rw [h, map_zero] at hP1; exact zero_ne_one hP1
-    have hVal2 : aeval (fun i => (z i : M)) P = ((aeval z P : K₁) : M) := (comp_aeval_apply (f := z) K₁.val P).symm
-    erw [hVal2]
+    have hAevalComp : aeval (fun i => (z i : M)) P = ((aeval z P : K₁) : M) := (comp_aeval_apply (f := z) K₁.val P).symm
+    erw [hAevalComp]
     refine valuation_eq_one_of_inv_le_one O.valuation (fun h => hy0 (Subtype.val_injective h))
       ((O.valuation_le_one_iff _).mpr ((hmem _).mpr hP1.le)) ((O.valuation_le_one_iff _).mpr ?_)
     rw [← IntermediateField.coe_inv, hmem, map_inv₀, hP1, inv_one]
-  refine ⟨O, comap K M (s + 1) O hKM hDivEq2, fun r hr => (hmem ⟨r, hRSub hr⟩).mpr (hvAux3 _ hr), hRhoMembership, fun j x => ?_⟩
-  exact (hmem (d j ⟨_, hKIncl x⟩ / ⟨_, hKIncl x⟩)).mpr (hlog j _)
+  refine ⟨O, comap K M (s + 1) O hKM hOProp, fun r hr => (hmem ⟨r, hRSub hr⟩).mpr (hvOnR _ hr), hRhoNotMem, fun j x => ?_⟩
+  exact (hmem (d j ⟨_, hMapMem x⟩ / ⟨_, hMapMem x⟩)).mpr (hValuationProp j _)
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds

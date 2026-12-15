@@ -31,15 +31,15 @@ theorem nongap_generators_independent {C : SaturatedFiltration R g} (hC : C.IsSt
   rw [Finset.sum_eq_single i ?_ (fun h => absurd hi h), hC.coeffSingle i.1 i.2 i.1 i.2] at h
   · simpa using h
   · intro j _ hji
-    have hNonzero : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
+    have hFstNe : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
     rw [hC.coeffSingle j.1 j.2 i.1 i.2]
-    simp [hNonzero]
+    simp [hFstNe]
 
 theorem top_le_span_nongap_generators {C : SaturatedFiltration R g} (hC : C.IsStandard) :
     (⊤ : Submodule R C.ring) ≤ Submodule.span R (Set.range (nongapGenerator C)) := by
   classical
   intro y _
-  let S := (LaurentFiltrations.Expansion2.BasisReduction.scaledRootExpansionStatement.finite_nonzero_nonpos_coeffs y.1).toFinset
+  let S := (LaurentFiltrations.Expansion2.BasisReduction.ScaledBasis.finite_nonzero_nonpos_coeffs y.1).toFinset
   let w : ℕ → C.ring := fun l => if h : l ∈ C.order_nonpos_and_gap_encard_eq then 0 else y.1.coeff (-(l : ℤ)) • nongapGenerator C ⟨l, h⟩
   have hw : ∀ l, w l ∈ Submodule.span R (Set.range (nongapGenerator C)) := fun l => by
     by_cases h : l ∈ C.order_nonpos_and_gap_encard_eq
@@ -50,7 +50,7 @@ theorem top_le_span_nongap_generators {C : SaturatedFiltration R g} (hC : C.IsSt
     · simp only [w, h, ↓reduceDIte, ZeroMemClass.coe_zero, hC.zero l h, smul_zero]
     · simp only [w, h, ↓reduceDIte, coe_smul_subalgebra2, nongapGenerator]
   have hy : y.1 = ∑ l ∈ S, y.1.coeff (-(l : ℤ)) • C.f l := by
-    conv_lhs => rw [(LaurentFiltrations.Expansion2.BasisReduction.scaledRootExpansionStatement.mem_ring_iff_eq_finsum_coeff_smul C hC y.1).1 y.2]
+    conv_lhs => rw [(LaurentFiltrations.Expansion2.BasisReduction.ScaledBasis.mem_ring_iff_eq_finsum_coeff_smul C hC y.1).1 y.2]
     refine finsum_eq_sum_of_support_subset _ fun l hl => ?_
     simp only [Set.Finite.coe_toFinset, Set.mem_ofPred_eq, S]
     intro h0
@@ -86,22 +86,22 @@ theorem formally_smooth_filtration_map {R : Type} [CommRing R] {g : ℕ} (C : Sa
         rw [algebraMap_eq_single_zero, ArithmeticCore.MilnorWood2.Genus2.BaseChange.map_single2, algebraMap_eq_single_zero] }
   let e₀ : L ⊗[R] C.ring →ₐ[L] (C.map ρ).ring :=
     Algebra.TensorProduct.lift (Algebra.ofId L _) φ fun _ _ => Commute.all _ _
-  let b_le_T2 := Algebra.TensorProduct.basis L (nongapBasis hC)
-  have hWitness : ∀ i, e₀ (b_le_T2 i) = ⟨(C.map ρ).f i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ := fun i => by
+  let tensorBasis := Algebra.TensorProduct.basis L (nongapBasis hC)
+  have hBasisImage : ∀ i, e₀ (tensorBasis i) = ⟨(C.map ρ).f i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ := fun i => by
     rw [Algebra.TensorProduct.basis_apply, Algebra.TensorProduct.lift_tmul, map_one, one_mul, nongap_basis_apply]
     rfl
-  have hli : LinearIndependent L fun i => e₀ (b_le_T2 i) := by
+  have hli : LinearIndependent L fun i => e₀ (tensorBasis i) := by
     have h := nongap_generators_independent (ArithmeticCore.MilnorWood2.Genus2.BaseChange.isStandard_map2 ρ hC)
-    have heq : (fun i : {l : ℕ // l ∉ C.order_nonpos_and_gap_encard_eq} => e₀ (b_le_T2 i)) = nongapGenerator (C.map ρ) :=
-      funext fun i => by rw [hWitness]; rfl
+    have heq : (fun i : {l : ℕ // l ∉ C.order_nonpos_and_gap_encard_eq} => e₀ (tensorBasis i)) = nongapGenerator (C.map ρ) :=
+      funext fun i => by rw [hBasisImage]; rfl
     rw [heq]
     exact h
   have hinj : Function.Injective e₀ := by
-    have heq : e₀.toLinearMap = (Finsupp.linearCombination L fun i => e₀ (b_le_T2 i)) ∘ₗ b_le_T2.repr.toLinearMap :=
-      b_le_T2.ext fun i => by simp
-    have h2 : Function.Injective ((Finsupp.linearCombination L fun i => e₀ (b_le_T2 i)) ∘ₗ b_le_T2.repr.toLinearMap) :=
-      (show Function.Injective (Finsupp.linearCombination L fun i => e₀ (b_le_T2 i)) from hli).comp
-        b_le_T2.repr.injective
+    have heq : e₀.toLinearMap = (Finsupp.linearCombination L fun i => e₀ (tensorBasis i)) ∘ₗ tensorBasis.repr.toLinearMap :=
+      tensorBasis.ext fun i => by simp
+    have h2 : Function.Injective ((Finsupp.linearCombination L fun i => e₀ (tensorBasis i)) ∘ₗ tensorBasis.repr.toLinearMap) :=
+      (show Function.Injective (Finsupp.linearCombination L fun i => e₀ (tensorBasis i)) from hli).comp
+        tensorBasis.repr.injective
     rw [← heq] at h2
     exact h2
   have hsurj : Function.Surjective e₀ := by

@@ -26,13 +26,13 @@ private theorem exists_half_subset_disjoint_neg (S : Finset SL(2, ℤ)) (hS : �
   let P : SL(2, ℤ) → Prop := fun g => 0 < g.1 1 0 ∨ g.1 1 0 = 0 ∧ 0 < g.1 1 1
   have hP : ∀ g, P (-g) ↔ ¬ P g := by
     intro g
-    have hDetAux4 := g.2
-    rw [Matrix.det_fin_two] at hDetAux4
-    have hNonzero : g.1 1 0 ≠ 0 ∨ g.1 1 1 ≠ 0 := by
+    have hDet29 := g.2
+    rw [Matrix.det_fin_two] at hDet29
+    have hBottomRowNeZero : g.1 1 0 ≠ 0 ∨ g.1 1 1 ≠ 0 := by
       by_contra hc
       push Not at hc
-      rw [hc.1, hc.2] at hDetAux4
-      simp at hDetAux4
+      rw [hc.1, hc.2] at hDet29
+      simp at hDet29
     simp only [P, Matrix.SpecialLinearGroup.coe_neg, Matrix.neg_apply]
     omega
   refine ⟨S.filter P, Finset.filter_subset _ _, ?_, fun g hg hng =>
@@ -63,22 +63,22 @@ private theorem exists_orbit_representatives_mod_sign (hIndexJ : jSurjectiveOrbi
     rw [hcard]
     unfold jRamificationIndex
     split_ifs <;> simp
-  have hFinite : {g : SL(2, ℤ) | g • τ = τ}.Finite := hfin
-  obtain ⟨H, hCompat3, hH, hneg⟩ := exists_half_subset_disjoint_neg hFinite.toFinset fun g hg => by
+  have hStabilizerFinite : {g : SL(2, ℤ) | g • τ = τ}.Finite := hfin
+  obtain ⟨H, hHSubset, hH, hneg⟩ := exists_half_subset_disjoint_neg hStabilizerFinite.toFinset fun g hg => by
     rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hg ⊢
     rwa [ModularGroup.SL_neg_smul]
-  have hCardCast : hFinite.toFinset.card = 2 * jRamificationIndex τ := by
-    rw [← hcard, ← Set.ncard_eq_toFinset_card _ hFinite]
+  have hStabilizerCard : hStabilizerFinite.toFinset.card = 2 * jRamificationIndex τ := by
+    rw [← hcard, ← Set.ncard_eq_toFinset_card _ hStabilizerFinite]
     rfl
   refine ⟨H.image (g₀ * ·), ?_, ?_⟩
   · intro g hg
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hg
     refine ⟨?_, fun hc => ?_⟩
-    · have : u • τ = τ := by simpa using hCompat3 hu
+    · have : u • τ = τ := by simpa using hHSubset hu
       rw [mul_smul, this, hg₀]
-    · obtain ⟨v, hWitness, hvu⟩ := Finset.mem_image.mp hc
+    · obtain ⟨v, hvMem, hvu⟩ := Finset.mem_image.mp hc
       rw [← mul_neg, mul_right_inj] at hvu
-      exact hneg u hu (hvu ▸ hWitness)
+      exact hneg u hu (hvu ▸ hvMem)
   · rw [Finset.card_image_of_injective _ (mul_right_injective g₀)]
     omega
 
@@ -88,17 +88,17 @@ private def triangularAdjugate (x : ℕ × ℕ × ℕ) : Matrix (Fin 2) (Fin 2) 
 private theorem affineCompatible_triangular_mul {τ₁ τ₂ : ℍ} {x : ℕ × ℕ × ℕ} (ha : 0 < x.1) (hd : 0 < x.2.2)
     {g : SL(2, ℤ)} (hg : g • τ₁ = ofComplex ((x.1 * (τ₂ : ℂ) + x.2.1) / x.2.2)) :
     IsMobiusTransform (triangularAdjugate x * g.1) τ₁ τ₂ := by
-  have hMapAux4 : 0 < ((x.1 * (τ₂ : ℂ) + x.2.1) / x.2.2).im := by
+  have hQuotientImPos : 0 < ((x.1 * (τ₂ : ℂ) + x.2.1) / x.2.2).im := by
     have := τ₂.im_pos
     suffices 0 < (x.1 : ℝ) * τ₂.im / x.2.2 by simpa [Complex.div_natCast_im]
     positivity
   have hw := congrArg (fun z : ℍ => (z : ℂ)) hg
-  simp only [ofComplex_apply_of_im_pos hMapAux4, coe_specialLinearGroup_apply, algebraMap_int_eq,
+  simp only [ofComplex_apply_of_im_pos hQuotientImPos, coe_specialLinearGroup_apply, algebraMap_int_eq,
     eq_intCast, Complex.ofReal_intCast] at hw
   have hden : (g.1 1 0 : ℂ) * τ₁ + g.1 1 1 ≠ 0 := by
     intro h0
-    rw [← hw, h0, div_zero, Complex.zero_im] at hMapAux4
-    exact lt_irrefl _ hMapAux4
+    rw [← hw, h0, div_zero, Complex.zero_im] at hQuotientImPos
+    exact lt_irrefl _ hQuotientImPos
   have hd' : (x.2.2 : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
   rw [div_eq_div_iff hden hd'] at hw
   refine ⟨?_, ?_⟩
@@ -118,26 +118,26 @@ private theorem triangular_mul_unique {x x' : ℕ × ℕ × ℕ} (ha : 0 < x.1) 
       Matrix.mul_one]
   rw [← mul_inv_eq_one (a := g)]
   generalize g * g'⁻¹ = u at hu
-  have hTopLeft : x.2.2 * u.1 0 0 + -(x.2.1 * u.1 1 0) = x'.2.2 := by
+  have hTopLeftEq : x.2.2 * u.1 0 0 + -(x.2.1 * u.1 1 0) = x'.2.2 := by
     simpa [triangularAdjugate, Matrix.mul_apply] using congrFun (congrFun hu 0) 0
-  have hEntry01 : x.2.2 * u.1 0 1 + -(x.2.1 * u.1 1 1) = -x'.2.1 := by
+  have hTopRightEq : x.2.2 * u.1 0 1 + -(x.2.1 * u.1 1 1) = -x'.2.1 := by
     simpa [triangularAdjugate, Matrix.mul_apply] using congrFun (congrFun hu 0) 1
-  have hEntry2 : u.1 1 0 = 0 := by
+  have hLowerLeftZero : u.1 1 0 = 0 := by
     simpa [triangularAdjugate, Matrix.mul_apply, ha.ne'] using congrFun (congrFun hu 1) 0
-  have hPowEq : x.1 * u.1 1 1 = x'.1 := by
+  have hBottomRightMul : x.1 * u.1 1 1 = x'.1 := by
     simpa [triangularAdjugate, Matrix.mul_apply] using congrFun (congrFun hu 1) 1
-  have hDetAux4 := u.2
-  rw [Matrix.det_fin_two, hEntry2, mul_zero, sub_zero] at hDetAux4
+  have hDet29 := u.2
+  rw [Matrix.det_fin_two, hLowerLeftZero, mul_zero, sub_zero] at hDet29
   have ha' : (0 : ℤ) < x.1 := by exact_mod_cast ha
-  have hz11 : u.1 1 1 = 1 := by
+  have hBottomRightOne : u.1 1 1 = 1 := by
     have h0 : (0 : ℤ) ≤ x'.1 := by positivity
-    rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDetAux4 with h1 | h1
+    rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDet29 with h1 | h1
     · exact h1.2
-    · rw [h1.2] at hPowEq
+    · rw [h1.2] at hBottomRightMul
       omega
-  rw [hz11, mul_one] at hDetAux4 hPowEq hEntry01
-  rw [hDetAux4, hEntry2] at hTopLeft
-  have hB0EqB1 : u.1 0 1 = 0 := by
+  rw [hBottomRightOne, mul_one] at hDet29 hBottomRightMul hTopRightEq
+  rw [hDet29, hLowerLeftZero] at hTopLeftEq
+  have hUpperRightZero : u.1 0 1 = 0 := by
     have h1 : (x.2.1 : ℤ) < x.2.2 := by exact_mod_cast hb
     have h2 : (x'.2.1 : ℤ) < x'.2.2 := by exact_mod_cast hb'
     have h3 : (0 : ℤ) ≤ x.2.1 := by positivity
@@ -146,10 +146,10 @@ private theorem triangular_mul_unique {x x' : ℕ × ℕ × ℕ} (ha : 0 < x.1) 
     · nlinarith
     · exact hz
     · nlinarith
-  rw [hB0EqB1] at hEntry01
+  rw [hUpperRightZero] at hTopRightEq
   refine ⟨Prod.ext (by omega) (Prod.ext (by omega) (by omega)), ?_⟩
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [hz11, hB0EqB1, hEntry2, hDetAux4]
+  fin_cases i <;> fin_cases j <;> simp [hBottomRightOne, hUpperRightZero, hLowerLeftZero, hDet29]
 
 private theorem matrix_weight_right_invariant (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     (X : Matrix (Fin 2) (Fin 2) ℤ) (g : SL(2, ℤ)) :
@@ -169,11 +169,11 @@ private theorem matrix_weight_right_invariant (H : IsAdmissibleData t N₀ m₀ 
   have h1 := hinv 1 (Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p)) g) (-X.det)
     (X.map ((↑) : ℤ → ZMod p))
   simp only [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul] at h1
-  have hMapEq12 : (X * g.1).map ((↑) : ℤ → ZMod p) =
+  have hMapMul : (X * g.1).map ((↑) : ℤ → ZMod p) =
       X.map ((↑) : ℤ → ZMod p) * g.1.map ((↑) : ℤ → ZMod p) :=
     Matrix.map_mul (f := Int.castRingHom (ZMod p))
   unfold latticeCoeff
-  rw [Matrix.det_mul, g.2, mul_one, hMapEq12]
+  rw [Matrix.det_mul, g.2, mul_one, hMapMul]
   exact if_congr hiff rfl h1
 
 private theorem sum_weights_triangular_mul (H : IsAdmissibleData t N₀ m₀ c F) (x : ℕ × ℕ × ℕ)
@@ -204,18 +204,18 @@ private theorem sum_weights_triangular_mul (H : IsAdmissibleData t N₀ m₀ c F
 private theorem matrix_weight_nonneg_and_support (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     {X : Matrix (Fin 2) (Fin 2) ℤ} (hX : 0 < X.det) :
     0 ≤ latticeCoeff c ψ X ∧ (¬ IsTraceOrthogonalOrScalarMod ψ X → latticeCoeff c ψ X = 0) := by
-  obtain ⟨-, -, -, hLow4, -, -, hw, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hPsiProperty, -, -, hw, -⟩ := H.2.2 ψ hψ
   unfold latticeCoeff
   split_ifs
   · simp
   rcases lt_or_ge (m₀ : ℤ) X.det with hm | hm
-  · simp [hLow4 _ _ (neg_lt_neg hm)]
+  · simp [hPsiProperty _ _ (neg_lt_neg hm)]
   obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le hX.le
-  have hDetAux4 : ((k : ℕ) : ZMod p) = (X.map ((↑) : ℤ → ZMod p)).det := by
+  have hDet29 : ((k : ℕ) : ZMod p) = (X.map ((↑) : ℤ → ZMod p)).det := by
     have := (Int.castRingHom (ZMod p)).map_det X
     rw [hk] at this
     simpa using this
-  obtain ⟨h1, h2⟩ := hw k _ (by omega) (by omega) hDetAux4
+  obtain ⟨h1, h2⟩ := hw k _ (by omega) (by omega) hDet29
   rw [hk]
   have h0 : 0 ≤ periodExponentialWeights ψ (X.map ((↑) : ℤ → ZMod p)) k := by
     unfold periodExponentialWeights
@@ -250,7 +250,7 @@ private theorem exists_compatible_weighted_sum (hIndexJ : jSurjectiveOrbits) (hS
     simp only [I, Finset.mem_sigma, heckeRepresentatives, Finset.mem_filter, Finset.mem_Icc] at hi
     obtain ⟨⟨hk, -⟩, ⟨-, hx, hb⟩, hg⟩ := hi
     exact ⟨Nat.pos_of_ne_zero fun h0 => by simp [h0] at hx; omega, hb, hx, hg⟩
-  have hUpdate2 : ∀ i ∈ I, IsMobiusTransform (f i) τ₁ τ₂ := fun i hi =>
+  have hFamilyOnI : ∀ i ∈ I, IsMobiusTransform (f i) τ₁ τ₂ := fun i hi =>
     affineCompatible_triangular_mul (hI i hi).1 (Nat.zero_lt_of_lt (hI i hi).2.1) (hG _ _ (hI i hi).2.2.2).1
   have hinj : Set.InjOn f I := by
     rintro ⟨k, x, g⟩ hi ⟨k', x', g'⟩ hi' h
@@ -261,7 +261,7 @@ private theorem exists_compatible_weighted_sum (hIndexJ : jSurjectiveOrbits) (hS
     rfl
   refine ⟨I.image f, fun X hX => ?_, ?_⟩
   · obtain ⟨⟨k, x, g⟩, hi, rfl⟩ := Finset.mem_image.mp hX
-    refine ⟨hUpdate2 _ hi, fun hc => ?_⟩
+    refine ⟨hFamilyOnI _ hi, fun hc => ?_⟩
     obtain ⟨⟨k', x', g'⟩, hi', h⟩ := Finset.mem_image.mp hc
     obtain ⟨-, hb, -, hg⟩ := hI _ hi
     obtain ⟨ha', hb', -, hg'⟩ := hI _ hi'
@@ -271,7 +271,7 @@ private theorem exists_compatible_weighted_sum (hIndexJ : jSurjectiveOrbits) (hS
     obtain ⟨rfl, rfl⟩ := triangular_mul_unique ha' hb' hb h'
     exact (hG _ _ hg).2 hg'
   have hpos : ∀ ψ : ModMatrix p, ψ.det = t → ∀ i ∈ I, 0 ≤ latticeCoeff c ψ (f i) := fun ψ hψ i hi =>
-    (matrix_weight_nonneg_and_support H hψ (hUpdate2 i hi).1).1
+    (matrix_weight_nonneg_and_support H hψ (hFamilyOnI i hi).1).1
   apply Nat.cast_injective (R := ℤ)
   have hR : ∀ ψ ∈ Finset.univ.filter (fun ψ : ModMatrix p => ψ.det = t),
       ((24 * ∑ X ∈ I.image f, latticeCoeff c ψ X).toNat : ℤ) =
@@ -283,7 +283,7 @@ private theorem exists_compatible_weighted_sum (hIndexJ : jSurjectiveOrbits) (hS
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Nat.cast_sum, Finset.sum_sigma]
   refine Finset.sum_congr rfl fun x hx => ?_
-  have hPointwise : ∀ g ∈ G x, ∑ ψ ∈ Finset.univ.filter (fun ψ : ModMatrix p => ψ.det = t),
+  have hDetFilterSum : ∀ g ∈ G x, ∑ ψ ∈ Finset.univ.filter (fun ψ : ModMatrix p => ψ.det = t),
       24 * latticeCoeff c ψ (f ⟨k, x, g⟩) =
         ((24 * summedCoeff c t !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat : ℤ) := by
     intro g hg
@@ -292,7 +292,7 @@ private theorem exists_compatible_weighted_sum (hIndexJ : jSurjectiveOrbits) (hS
       exact ⟨hk, hx, hg⟩
     rw [← sum_weights_triangular_mul H x g, Int.toNat_of_nonneg (mul_nonneg (by norm_num)
       (Finset.sum_nonneg fun ψ hψ => hpos ψ (Finset.mem_filter.mp hψ).2 _ hi)), Finset.mul_sum]
-  rw [Finset.sum_congr rfl hPointwise, Finset.sum_const, hcard, nsmul_eq_mul, Nat.cast_mul, mul_comm]
+  rw [Finset.sum_congr rfl hDetFilterSum, Finset.sum_const, hcard, nsmul_eq_mul, Nat.cast_mul, mul_comm]
 
 theorem AuxiliaryData.ne_zero_of_supported_compatible_matrices (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder) (hS : stabilizerCard)
     (H : IsAdmissibleData t N₀ m₀ c F) (ht : t ≠ 0)
@@ -301,21 +301,21 @@ theorem AuxiliaryData.ne_zero_of_supported_compatible_matrices (hF : MatrixFouri
     R ψ τ₁ τ₂ ≠ 0 := by
   obtain ⟨s, hs, hsum⟩ := exists_compatible_weighted_sum hIndexJ hS H τ₁ τ₂
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hProdBound := analytic_order_finset_prod (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t)
+  have hCount := analytic_order_finset_prod (Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t)
     (fun ψ (z : ℂ) => R ψ τ₁ (ofComplex z)) τ₂
     fun ψ hψ => h.analytic_at_second_variable (Finset.mem_filter.mp hψ).2 τ₁ τ₂
-  simp only [h.prod_eq hIndexJ H ht τ₁] at hProdBound
-  rw [analytic_order_hecke_product hO τ₁ τ₂ (pow_ne_zero _ hp0), hsum] at hProdBound
+  simp only [h.prod_eq hIndexJ H ht τ₁] at hCount
+  rw [analytic_order_hecke_product hO τ₁ τ₂ (pow_ne_zero _ hp0), hsum] at hCount
   have hle := term_le_of_sum_le_and_lower_bounds _ _ (fun ψ => (24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ ψ, hψ⟩)
     (fun ψ' hψ' => h.analyticOrder_ge_lattice_sum hF H (Finset.mem_filter.mp hψ').2 τ₁ τ₂ s hs)
-    hProdBound.ge
-  have hZeroTerm : ∑ X ∈ s, latticeCoeff c ψ X = 0 := by
+    hCount.ge
+  have hCoeffSumZero : ∑ X ∈ s, latticeCoeff c ψ X = 0 := by
     refine Finset.sum_eq_zero fun X hXs => ?_
     by_cases hM : IsTraceOrthogonalOrScalarMod ψ X
     · exact ite_eq_left (hX X (hs X hXs).1 hM)
     · exact (matrix_weight_nonneg_and_support H hψ (hs X hXs).1.1).2 hM
-  simp only [hZeroTerm, mul_zero, Int.toNat_zero, Nat.cast_zero, nonpos_iff_eq_zero] at hle
+  simp only [hCoeffSumZero, mul_zero, Int.toNat_zero, Nat.cast_zero, nonpos_iff_eq_zero] at hle
   simpa using ((h.analytic_at_second_variable hψ τ₁ τ₂).analyticOrderAt_eq_zero).mp hle
 
 end ArithmeticResults

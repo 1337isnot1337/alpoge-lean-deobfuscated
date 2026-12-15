@@ -63,7 +63,7 @@ theorem rat_func_X_transcendence_basis : IsTranscendenceBasis K (fun _ : Unit =>
 end cone_extension_of_dual_derivations
 
 theorem cone_extension_of_dual_derivations : ConeExtensionFromDualDerivations := by
-  intro hDLe hDE n X
+  intro hField hDE n X
   have : CharZero (RatFunc X.K) :=
     charZero_of_injective_algebraMap (algebraMap X.K (RatFunc X.K)).injective
   let T : Unit ⊕ Fin n → RatFunc X.K :=
@@ -73,7 +73,7 @@ theorem cone_extension_of_dual_derivations : ConeExtensionFromDualDerivations :=
     Algebra.IsIntegral.of_finite ℚ _
   have hT' : IsTranscendenceBasis (⊥ : IntermediateField ℚ (RatFunc X.K)) T :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).mp hT
-  obtain ⟨D', -, hDual⟩ := hDLe (RatFunc X.K) ⊥ _ T hT'
+  obtain ⟨D', -, hDPrimeSpec⟩ := hField (RatFunc X.K) ⊥ _ T hT'
   have : Algebra.IsIntegral ℚ (⊥ : IntermediateField ℚ X.K) := Algebra.IsIntegral.of_finite ℚ _
   have hτ : IsTranscendenceBasis (⊥ : IntermediateField ℚ X.K) X.τ :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).mp X.basis
@@ -86,7 +86,7 @@ theorem cone_extension_of_dual_derivations : ConeExtensionFromDualDerivations :=
     intro a
     have h := hDE X.K ⊥ (RatFunc X.K) (Fin n) X.τ hτ ((D' (Sum.inl ())).compAlgebraMap X.K)
       (hbot _) (fun i => by
-        have := hDual (Sum.inl ()) (Sum.inr i)
+        have := hDPrimeSpec (Sum.inl ()) (Sum.inr i)
         simpa [T] using this)
     have := congrArg (fun d : Derivation ℚ X.K (RatFunc X.K) => d a) h
     simpa using this
@@ -97,7 +97,7 @@ theorem cone_extension_of_dual_derivations : ConeExtensionFromDualDerivations :=
       ((D' (Sum.inr j)).compAlgebraMap X.K -
         (Algebra.linearMap X.K (RatFunc X.K)).compDer (X.D j))
       (hbot _) (fun i => by
-        have h1 := hDual (Sum.inr j) (Sum.inr i)
+        have h1 := hDPrimeSpec (Sum.inr j) (Sum.inr i)
         have h2 := X.dual j i
         simp [T] at h1
         simp [h1, h2])
@@ -107,12 +107,12 @@ theorem cone_extension_of_dual_derivations : ConeExtensionFromDualDerivations :=
     (Fin.cons ((RatFunc.X : RatFunc X.K) • D' (Sum.inl ())) (fun j => D' (Sum.inr j)))
     (RatFunc.transcendental_X (K := X.K)) (cone_extension_of_dual_derivations.adjoin_rat_func_X_eq_top X.K) ⟨?_, ?_⟩
     (fun j => ⟨?_, ?_⟩)⟩
-  · have := hDual (Sum.inl ()) (Sum.inl ())
+  · have := hDPrimeSpec (Sum.inl ()) (Sum.inl ())
     simp only [T, Sum.elim_inl] at this
     simp [this]
   · intro a
     simp only [Fin.cons_zero, Derivation.smul_apply, h0 a, smul_zero]
-  · have := hDual (Sum.inr j) (Sum.inl ())
+  · have := hDPrimeSpec (Sum.inr j) (Sum.inl ())
     simpa [T] using this
   · exact hS j
 

@@ -153,15 +153,15 @@ theorem exists_sections_for_bihomogeneous_laws {T : Over (Spec (.of k))} (π : F
   rfl
 
 theorem exists_local_subtraction_sections2 {T : Over (Spec (.of k))} (π : Fin 2 → (T ⟶ X))
-    (hJoint5 : hasMultihomogeneousLaws e (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
+    (hDiffLaw : hasMultihomogeneousLaws e (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
       fun a => x (a.1 - a.2)) (P : specOver3 e ⟶ T) :
     ∃ (V : T.left.Opens) (s : ι → Γ(T.left, V)), ⊤ ≤ P.left ⁻¹ᵁ V ∧
       ∀ Q : specOver3 e ⟶ T, ⊤ ≤ Q.left ⁻¹ᵁ V →
         c.HasProjectiveCoords (θ.symm (θ (Q ≫ π 0) - θ (Q ≫ π 1))).left fun i =>
           evalSection2 Q.left V (s i) := by
-  have phaseExponent : ∀ (Q : specOver3 e ⟶ T) (j : Fin 2),
+  have hThetaProjEq : ∀ (Q : specOver3 e ⟶ T) (j : Fin 2),
       ![θ (Q ≫ π 0), θ (Q ≫ π 1)] j = θ (Q ≫ π j) := fun Q j => by fin_cases j <;> rfl
-  obtain ⟨p, d, p1, p2, hStep16⟩ := hJoint5 (θ (P ≫ π 0), θ (P ≫ π 1))
+  obtain ⟨p, d, p1, p2, hPolySpec⟩ := hDiffLaw (θ (P ≫ π 0), θ (P ≫ π 1))
   choose l l1 _ using fun j => h₁ (P ≫ π j)
   obtain ⟨V, hV, hP⟩ : ∃ V : T.left.Opens, (∀ j, V ≤ (π j).left ⁻¹ᵁ c.U (l j)) ∧ ⊤ ≤ P.left ⁻¹ᵁ V :=
     ⟨(π 0).left ⁻¹ᵁ c.U (l 0) ⊓ (π 1).left ⁻¹ᵁ c.U (l 1), fun j => by
@@ -174,17 +174,17 @@ theorem exists_local_subtraction_sections2 {T : Over (Spec (.of k))} (π : Fin 2
   refine ⟨T.left.basicOpen (t i₀), fun i => Scheme.Hom.appLE (𝟙 T.left) V _ hle (t i),
     (basic_open_iff_section_value_is_unit hP _).2 (Ne.isUnit fun z => hi₀ ?_), fun Q hQ => ?_⟩
   · obtain ⟨u, -, hu⟩ := ht P hP
-    simp only [phaseExponent, hu, z, mul_zero, Pi.zero_apply]
+    simp only [hThetaProjEq, hu, z, mul_zero, Pi.zero_apply]
   · have hQ' : ⊤ ≤ Q.left ⁻¹ᵁ V := fun y hy => hle (hQ hy)
     obtain ⟨u, u0, hu⟩ := ht Q hQ'
-    obtain ⟨w, hw⟩ := hStep16 (θ (Q ≫ π 0), θ (Q ≫ π 1))
-    simp only [phaseExponent, hu] at hw
-    have w0 : w ≠ 0 :=
+    obtain ⟨w, hw⟩ := hPolySpec (θ (Q ≫ π 0), θ (Q ≫ π 1))
+    simp only [hThetaProjEq, hu] at hw
+    have hwNeZero : w ≠ 0 :=
       fun z => mul_ne_zero u0 ((basic_open_iff_section_value_is_unit hQ' _).1 hQ).ne_zero (by
       simpa [z] using congrFun hw i₀)
     have a := h₁ (θ.symm (θ (Q ≫ π 0) - θ (Q ≫ π 1)))
     rw [Equiv.apply_symm_apply] at a
-    refine a.coordinates_iff_unit_smul.2 ⟨Units.mk0 (w / u) (div_ne_zero w0 u0), funext fun i => ?_⟩
+    refine a.coordinates_iff_unit_smul.2 ⟨Units.mk0 (w / u) (div_ne_zero hwNeZero u0), funext fun i => ?_⟩
     rw [(preimage_and_section_value_comp hQ (𝟙 _) hle _).2, Category.comp_id]
     have := congrFun hw i
     simp only [Pi.smul_apply, smul_eq_mul, Units.smul_mk0] at this ⊢
@@ -314,18 +314,18 @@ theorem exists_affine_lift_of_sections [IsReduced T.left] {ι : Type} (c : Proje
       ⊤ ≤ P.1.left ⁻¹ᵁ W ∧ g ≫ X.hom = hW.fromSpec ≫ T.hom ∧
       ∀ (Q : S) q, q ≫ hW.fromSpec = Q.1.left → q ≫ g = (φ Q).left := by
   obtain ⟨j, -, hj, -⟩ := h₂ P h₁
-  obtain ⟨W, hW, hWidthBound, two_mul_dist_le_of_geodesics⟩ := exists_isAffineOpen_mem_and_subset
+  obtain ⟨W, hW, hxW, hWSub⟩ := exists_isAffineOpen_mem_and_subset
     (top_le_preimage_iff_point_mem.1 ((basic_open_iff_section_value_ne_zero h₁ (s j)).2 hj.ne_zero))
-  have hLocalBound8 : W ≤ T.left.basicOpen (s j) := two_mul_dist_le_of_geodesics
-  have hMul7 : W ≤ V := hLocalBound8.trans (T.left.basicOpen_le _)
-  let s' : ι → Γ(T.left, W) := fun i => T.left.presheaf.map (homOfLE hMul7).op (s i)
+  have hWLeBasic : W ≤ T.left.basicOpen (s j) := hWSub
+  have hWLeV : W ≤ V := hWLeBasic.trans (T.left.basicOpen_le _)
+  let s' : ι → Γ(T.left, W) := fun i => T.left.presheaf.map (homOfLE hWLeV).op (s i)
   obtain ⟨u, hu⟩ : IsUnit (s' j) := by
     have := (T.left.toRingedSpace.isUnit_res_basicOpen (s j)).map
-      (T.left.presheaf.map (homOfLE hLocalBound8).op).hom
+      (T.left.presheaf.map (homOfLE hWLeBasic).op).hom
     exact (congrArg (fun f => IsUnit (f.hom (s j))) (T.left.presheaf.map_comp
-      (homOfLE (T.left.basicOpen_le (s j))).op (homOfLE hLocalBound8).op)).mpr this
-  let requiredDegree := Spec.preimage (hW.fromSpec ≫ T.hom)
-  let hB10 := Spec.preimage ((c.hSegment j).fromSpec ≫ X.hom)
+      (homOfLE (T.left.basicOpen_le (s j))).op (homOfLE hWLeBasic).op)).mpr this
+  let preimageT := Spec.preimage (hW.fromSpec ≫ T.hom)
+  let preimageX := Spec.preimage ((c.hAffine6 j).fromSpec ≫ X.hom)
   have inj : ∀ {a a' : Γ(T.left, W)}, (∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W),
       sectionValueMorphism Q.1.left h a = sectionValueMorphism Q.1.left h a') → a = a' := fun H =>
     sub_eq_zero.1 (section_eq_zero_of_values_eq_zero hS (by
@@ -334,15 +334,15 @@ theorem exists_affine_lift_of_sections [IsReduced T.left] {ι : Type} (c : Proje
   have ch : ∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W), ⊤ ≤ (φ Q).left ⁻¹ᵁ c.U j ∧
       ∀ i, sectionValueMorphism Q.1.left h (s' i * u⁻¹.1) = evalSection2 (φ Q).left (c.U j)
         (c.t j i) := fun Q h => by
-    have a := (h₂ Q fun x hx => hMul7 (h hx)).chart_iff_is_unit_and_coords_eq c j
-    simp only [← section_value_restrict2 hMul7 h, section_value_eq_morphism h] at a
+    have a := (h₂ Q fun x hx => hWLeV (h hx)).chart_iff_is_unit_and_coords_eq c j
+    simp only [← section_value_restrict2 hWLeV h, section_value_eq_morphism h] at a
     have b : IsUnit (sectionValueMorphism Q.1.left h (s' j)) := hu ▸ u.isUnit.map _
     refine ⟨a.1.2 b, fun i => ?_⟩
     rw [map_mul, a.2 b i, mul_right_comm, ← map_mul, show T.left.presheaf.map _ (s j) = u.1 from
       hu.symm, u.mul_inv, map_one, one_mul]
   choose p hp using c.gen j
   have key : ∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W) b,
-      sectionValueMorphism Q.1.left h (eval₂ requiredDegree.hom (fun i =>
+      sectionValueMorphism Q.1.left h (eval₂ preimageT.hom (fun i =>
         s' i * u⁻¹.1) (p b)) = sectionValueMorphism _ (ch Q h).1 b :=
     fun Q h b => by
       rw [← section_value_eq_morphism (ch Q h).1, hp b Ω e (φ Q) (ch Q h).1, eval₂_comp_left,
@@ -350,28 +350,28 @@ theorem exists_affine_lift_of_sections [IsReduced T.left] {ι : Type} (c : Proje
         comp_section_value_morphism (Spec.map_preimage _) h (Over.w Q.1)]
       exact congrArg (fun x => eval₂ e x (p b)) (funext (ch Q h).2)
   let ψ : Γ(X.left, c.U j) ⟶ Γ(T.left, W) := CommRingCat.ofHom
-    { toFun := fun b => eval₂ requiredDegree.hom (fun i => s' i * u⁻¹.1) (p b)
+    { toFun := fun b => eval₂ preimageT.hom (fun i => s' i * u⁻¹.1) (p b)
       map_one' := inj fun Q h => by rw [key, map_one, map_one]
       map_zero' := inj fun Q h => by rw [key, map_zero, map_zero]
       map_mul' := fun a b => inj fun Q h => by rw [map_mul, key, key, key, map_mul]
       map_add' := fun a b => inj fun Q h => by rw [map_add, key, key, key, map_add] }
-  have hKey7 : ∀ (Q : S) h, ψ ≫ sectionValueMorphism Q.1.left h = sectionValueMorphism _ (ch Q h).1 :=
+  have hPsiComp : ∀ (Q : S) h, ψ ≫ sectionValueMorphism Q.1.left h = sectionValueMorphism _ (ch Q h).1 :=
     fun Q h =>
     CommRingCat.hom_ext (RingHom.ext (key Q h))
-  refine ⟨W, hW, Spec.map ψ ≫ (c.hSegment j).fromSpec, top_le_preimage_iff_point_mem.2 hWidthBound, ?_, fun Q q e' =>
+  refine ⟨W, hW, Spec.map ψ ≫ (c.hAffine6 j).fromSpec, top_le_preimage_iff_point_mem.2 hxW, ?_, fun Q q e' =>
     ?_⟩
-  · have : hB10 ≫ ψ = requiredDegree := CommRingCat.hom_ext (RingHom.ext fun a => inj fun Q h => by
-      have : (hB10 ≫ ψ) ≫ sectionValueMorphism Q.1.left h = requiredDegree ≫ sectionValueMorphism Q.1.left h := by
-        rw [Category.assoc, hKey7, comp_section_value_morphism (Spec.map_preimage _) h (Over.w Q.1),
+  · have : preimageX ≫ ψ = preimageT := CommRingCat.hom_ext (RingHom.ext fun a => inj fun Q h => by
+      have : (preimageX ≫ ψ) ≫ sectionValueMorphism Q.1.left h = preimageT ≫ sectionValueMorphism Q.1.left h := by
+        rw [Category.assoc, hPsiComp, comp_section_value_morphism (Spec.map_preimage _) h (Over.w Q.1),
           comp_section_value_morphism (Spec.map_preimage _) _ (Over.w (φ Q))]
       exact congrArg (fun f => f.hom a) this)
-    rw [Category.assoc, ← Spec.map_preimage ((c.hSegment j).fromSpec ≫ X.hom), ← Spec.map_comp, this,
+    rw [Category.assoc, ← Spec.map_preimage ((c.hAffine6 j).fromSpec ≫ X.hom), ← Spec.map_comp, this,
       Spec.map_preimage]
   · have h : ⊤ ≤ Q.1.left ⁻¹ᵁ W := fun x _ => by
       rw [← e']
       exact hW.range_fromSpec.le ⟨_, rfl⟩
     rw [(cancel_mono hW.fromSpec).1 (e'.trans (spec_section_value_from_spec hW h).symm),
-      ← Spec.map_comp_assoc, hKey7, spec_section_value_from_spec]
+      ← Spec.map_comp_assoc, hPsiComp, spec_section_value_from_spec]
 
 end
 

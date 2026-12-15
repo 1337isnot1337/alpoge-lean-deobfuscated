@@ -74,8 +74,8 @@ theorem derivation_aeval_int_polynomial {K : Type} [Field K] [CharZero K] {σ : 
 theorem false_of_derivation_unit_and_kernel {K : Type} [Field K] [CharZero K] (O : ValuationSubring K)
     (E : Derivation ℚ K K) (hE : ∀ z ∈ O, E z ∈ O) (x y : K) (hy0 : y ≠ 0)
     (hy : O.valuation y < 1) (hxy : O.valuation x ≤ O.valuation y) (hAdjoin5 : E y = 0)
-    (hExistsE : O.valuation (E x) = 1) : False := by
-  have hWitness : O.valuation y ≠ 0 := (Valuation.ne_zero_iff _).2 hy0
+    (hValOne27 : O.valuation (E x) = 1) : False := by
+  have hValYNeZero : O.valuation y ≠ 0 := (Valuation.ne_zero_iff _).2 hy0
   have hmem : x / y ∈ O := by
     apply O.mem_of_valuation_le_one
     rw [map_div₀]
@@ -87,13 +87,13 @@ theorem false_of_derivation_unit_and_kernel {K : Type} [Field K] [CharZero K] (O
   have h1 : O.valuation (E x) ≤ O.valuation y := by
     rw [h, map_mul]
     exact mul_le_of_le_one_right zero_le ((O.valuation_le_one_iff _).2 (hE _ hmem))
-  rw [hExistsE] at h1
+  rw [hValOne27] at h1
   exact absurd hy (not_lt.2 h1)
 
 theorem derive_residue_independent_subset : DeriveResidueIndepSubset := by
-  intro hSAux5 K _ _ O n u D huAux10 hDual hO hD
+  intro hSAux K _ _ O n u D huAux10 hDual hO hD
   classical
-  have hqLower : ∀ q : ℚ, q ≠ 0 → O.valuation (q : K) = 1 := by
+  have hValRatEqOne : ∀ q : ℚ, q ≠ 0 → O.valuation (q : K) = 1 := by
     intro q hq
     have h1 := (O.valuation_le_one_iff (q : K)).2 (hO.1 q)
     have h2 := (O.valuation_le_one_iff ((q⁻¹ : ℚ) : K)).2 (hO.1 q⁻¹)
@@ -109,7 +109,7 @@ theorem derive_residue_independent_subset : DeriveResidueIndepSubset := by
     intro m z c b P hb hc
     rw [← MvPolynomial.aeval_map_algebraMap ℚ z c, algebraMap_int_eq, hc, map_mul, aeval_C,
       map_mul]
-    have : O.valuation (algebraMap ℚ K (b : ℚ)) = 1 := hqLower _ (by exact_mod_cast hb)
+    have : O.valuation (algebraMap ℚ K (b : ℚ)) = 1 := hValRatEqOne _ (by exact_mod_cast hb)
     rw [this, one_mul]
   have hc0 : ∀ {m : ℕ} (c : MvPolynomial (Fin m) ℤ) (b : ℤ) (P : MvPolynomial (Fin m) ℚ),
       b ≠ 0 → MvPolynomial.map (Int.castRingHom ℚ) c = C (b : ℚ) * P → P ≠ 0 → c ≠ 0 := by
@@ -118,45 +118,45 @@ theorem derive_residue_independent_subset : DeriveResidueIndepSubset := by
     rcases hc with hc | hc
     · exact hb (by exact_mod_cast hc)
     · exact hP hc
-  by_cases imported_bound_spec : ∀ c : MvPolynomial (Fin n) ℤ, c ≠ 0 → O.valuation (aeval u c) = 1
+  by_cases hAllUnit : ∀ c : MvPolynomial (Fin n) ℤ, c ≠ 0 → O.valuation (aeval u c) = 1
   · refine ⟨Fin.castLE (Nat.sub_le n 1), fun P hP => ?_⟩
     obtain ⟨c, b, hb, hc⟩ := clear_rational_polynomial_denominators P
-    have h := imported_bound_spec (rename (Fin.castLE (Nat.sub_le n 1)) c) (by
+    have h := hAllUnit (rename (Fin.castLE (Nat.sub_le n 1)) c) (by
       rw [Ne, ← map_zero (rename (Fin.castLE (Nat.sub_le n 1)) (R := ℤ)),
         (rename_injective _ (Fin.castLE_injective _)).eq_iff]
       exact hc0 c b P hb hc hP)
     rw [aeval_rename, hconv _ c b P hb hc] at h
     exact h
-  push Not at imported_bound_spec
-  obtain ⟨c, hcNeZero, hc1⟩ := imported_bound_spec
-  have hValLtOne9 : O.valuation (aeval u c) < 1 :=
+  push Not at hAllUnit
+  obtain ⟨c, hCNeZero, hc1⟩ := hAllUnit
+  have hValEvalCLtOne : O.valuation (aeval u c) < 1 :=
     lt_of_le_of_ne ((O.valuation_le_one_iff _).2 (aeval_int_mem_valuation_subring4 O u hO.2 c)) hc1
   obtain ⟨h, hh⟩ := exists_integer_polynomial_bound c
-  obtain ⟨p, i, -, -, hp, hpi⟩ := hSAux5 K O n h u c hO hcNeZero hh hValLtOne9
+  obtain ⟨p, i, -, -, hp, hpi⟩ := hSAux K O n h u c hO hCNeZero hh hValEvalCLtOne
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
   rw [Nat.add_sub_cancel]
   refine ⟨i.succAbove, fun P hP => ?_⟩
   by_contra hNonzero
   set z : Fin m → K := u ∘ i.succAbove with hz
-  have hEvalMem3 : ContainsRationalsAndCoordinates O z := ⟨hO.1, fun j => hO.2 _⟩
+  have hOZ : ContainsRationalsAndCoordinates O z := ⟨hO.1, fun j => hO.2 _⟩
   obtain ⟨c', b', hb', hc'⟩ := clear_rational_polynomial_denominators P
   have hle : O.valuation (aeval z c') ≤ 1 :=
-    (O.valuation_le_one_iff _).2 (aeval_int_mem_valuation_subring4 O z hEvalMem3.2 c')
-  have hPStrictBound : O.valuation (aeval z c') < 1 :=
+    (O.valuation_le_one_iff _).2 (aeval_int_mem_valuation_subring4 O z hOZ.2 c')
+  have hValEvalCLtOne2 : O.valuation (aeval z c') < 1 :=
     lt_of_le_of_ne hle (by rw [hconv z c' b' P hb' hc']; exact hNonzero)
   obtain ⟨h', hh'⟩ := exists_integer_polynomial_bound c'
-  obtain ⟨q, k, -, -, hq, hFilter⟩ := hSAux5 K O m h' z c' hEvalMem3 (hc0 c' b' P hb' hc' hP) hh' hPStrictBound
-  have hDualPairing : ∀ a b, D a (u b) = if a = b then 1 else 0 := hDual
+  obtain ⟨q, k, -, -, hq, hKSpec⟩ := hSAux K O m h' z c' hOZ (hc0 c' b' P hb' hc' hP) hh' hValEvalCLtOne2
+  have hDualEq : ∀ a b, D a (u b) = if a = b then 1 else 0 := hDual
   have hDerivAeval : D i (aeval u p) = aeval u (pderiv i p) := by
     rw [derivation_aeval_int_polynomial]
-    simp [hDualPairing]
+    simp [hDualEq]
   have hDerivAevalZero : D i (aeval z q) = 0 := by
     rw [derivation_aeval_int_polynomial]
     refine Finset.sum_eq_zero fun j _ => ?_
-    simp [hz, hDualPairing, (Fin.succAbove_ne i j).symm]
+    simp [hz, hDualEq, (Fin.succAbove_ne i j).symm]
   have hDerivSuccAbove : D (i.succAbove k) (aeval z q) = aeval z (pderiv k q) := by
     rw [derivation_aeval_int_polynomial]
-    simp [hz, hDualPairing, Fin.succAbove_right_injective.eq_iff]
+    simp [hz, hDualEq, Fin.succAbove_right_injective.eq_iff]
   have hDerivAevalNeZero : D i (aeval u p) ≠ 0 := by
     intro h0
     rw [← hDerivAeval, h0, map_zero] at hpi
@@ -167,8 +167,8 @@ theorem derive_residue_independent_subset : DeriveResidueIndepSubset := by
     exact hDerivAevalNeZero rfl
   have hy0 : aeval z q ≠ 0 := by
     intro h0
-    rw [← hDerivSuccAbove, h0, map_zero, map_zero] at hFilter
-    exact zero_ne_one hFilter
+    rw [← hDerivSuccAbove, h0, map_zero, map_zero] at hKSpec
+    exact zero_ne_one hKSpec
   rcases le_total (O.valuation (aeval u p)) (O.valuation (aeval z q)) with hxy | hyx
   · exact false_of_derivation_unit_and_kernel O (D i) (hD i) _ _ hy0 hq hxy hDerivAevalZero (by rw [hDerivAeval]; exact hpi)
   · set r := D (i.succAbove k) (aeval u p) / D i (aeval u p) with hrDef
@@ -184,6 +184,6 @@ theorem derive_residue_independent_subset : DeriveResidueIndepSubset := by
       rw [hrDef, div_mul_cancel₀ _ hDerivAevalNeZero, sub_self]
     · simp only [Derivation.sub_apply, Derivation.smul_apply, smul_eq_mul]
       rw [hDerivAevalZero, mul_zero, sub_zero, hDerivSuccAbove]
-      exact hFilter
+      exact hKSpec
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

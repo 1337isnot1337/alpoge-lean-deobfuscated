@@ -19,7 +19,7 @@ open WeierstrassCurve PeriodPair Filter Topology
 
 
 private lemma exists_basis_adjoin_torsion (α β t : ℂ) (hind : LinearIndependent ℝ ![α, β]) (p a b : ℤ)
-    (hp : p ≠ 0) (hPoint4 : (p : ℂ) * t = a * α + b * β) (hb : IsCoprime b p) :
+    (hp : p ≠ 0) (hPMulMem3 : (p : ℂ) * t = a * α + b * β) (hb : IsCoprime b p) :
     ∃ γ : ℂ, LinearIndependent ℝ ![α, γ] ∧ ∀ z : ℂ,
       (∃ m n : ℤ, (m : ℂ) * α + n * γ = z) ↔
         ∃ j m n : ℤ, (m : ℂ) * α + n * β = z - j * t := by
@@ -32,7 +32,7 @@ private lemma exists_basis_adjoin_torsion (α β t : ℂ) (hind : LinearIndepend
     have h2 : (((p * s + r * u * a : ℝ)) : ℂ) * α + ((r : ℝ) : ℂ) * β = 0 := by
       have : (p : ℂ) * ((s : ℂ) * α + (r : ℂ) * (u * t + v * β)) = 0 := by rw [hsr, mul_zero]
       push_cast
-      linear_combination this + (-(r : ℂ) * u) * hPoint4 + (-(r : ℂ) * β) * huv'
+      linear_combination this + (-(r : ℂ) * u) * hPMulMem3 + (-(r : ℂ) * β) * huv'
     have h3 := hind _ _ (by simpa only [Complex.real_smul] using h2)
     have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp
     obtain ⟨h4, h5⟩ := h3
@@ -44,28 +44,28 @@ private lemma exists_basis_adjoin_torsion (α β t : ℂ) (hind : LinearIndepend
   · rintro ⟨j, m, n, h⟩
     refine ⟨m - n * u * a + j * a * v, n * p + j * b, ?_⟩
     push_cast
-    linear_combination h + (n * u - j * v) * hPoint4 + (j * t + n * β) * huv'
+    linear_combination h + (n * u - j * v) * hPMulMem3 + (j * t + n * β) * huv'
 
 private lemma exists_period_pair_adjoin_torsion (Λ : PeriodPair) (t : ℂ) (p : ℕ) (hp : p.Prime)
-    (hPoint4 : (p : ℂ) * t ∈ Λ.lattice) (ht : t ∉ Λ.lattice) :
+    (hPMulMem3 : (p : ℂ) * t ∈ Λ.lattice) (ht : t ∉ Λ.lattice) :
     ∃ Λ' : PeriodPair, ∀ z, z ∈ Λ'.lattice ↔ ∃ j : ℤ, z - j * t ∈ Λ.lattice := by
-  obtain ⟨a, b, hab⟩ := mem_lattice.mp hPoint4
+  obtain ⟨a, b, hab⟩ := mem_lattice.mp hPMulMem3
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hirr : Irreducible (p : ℤ) := (Nat.prime_iff_prime_int.mp hp).irreducible
-  have hCp : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hPoint3 : ((p : ℤ) : ℂ) * t = a * Λ.ω₁ + b * Λ.ω₂ := by push_cast; exact hab.symm
+  have hpNeZero : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hpt : ((p : ℤ) : ℂ) * t = a * Λ.ω₁ + b * Λ.ω₂ := by push_cast; exact hab.symm
   by_cases hb : (p : ℤ) ∣ b
   · have ha : ¬ (p : ℤ) ∣ a := by
       rintro ⟨a', rfl⟩
       obtain ⟨b', rfl⟩ := hb
       apply ht
       refine mem_lattice.mpr ⟨a', b', ?_⟩
-      apply mul_left_cancel₀ hCp
+      apply mul_left_cancel₀ hpNeZero
       push_cast at hab ⊢
       linear_combination hab
     have hcop : IsCoprime a (p : ℤ) := ((hirr.coprime_iff_not_dvd).mpr ha).symm
     obtain ⟨γ, hind, hγ⟩ := exists_basis_adjoin_torsion Λ.ω₂ Λ.ω₁ t
-      (LinearIndependent.pair_symm_iff.mp Λ.indep) p b a hp0 (by rw [hPoint3]; ring) hcop
+      (LinearIndependent.pair_symm_iff.mp Λ.indep) p b a hp0 (by rw [hpt]; ring) hcop
     refine ⟨⟨γ, Λ.ω₂, LinearIndependent.pair_symm_iff.mp hind⟩, fun z => ?_⟩
     rw [mem_lattice]
     simp only [mem_lattice]
@@ -77,7 +77,7 @@ private lemma exists_period_pair_adjoin_torsion (Λ : PeriodPair) (t : ℂ) (p :
       obtain ⟨m', n', h'⟩ := (hγ z).mpr ⟨j, n, m, by rw [← h]; ring⟩
       exact ⟨n', m', by rw [← h']; ring⟩
   · have hcop : IsCoprime b (p : ℤ) := ((hirr.coprime_iff_not_dvd).mpr hb).symm
-    obtain ⟨γ, hind, hγ⟩ := exists_basis_adjoin_torsion Λ.ω₁ Λ.ω₂ t Λ.indep p a b hp0 hPoint3 hcop
+    obtain ⟨γ, hind, hγ⟩ := exists_basis_adjoin_torsion Λ.ω₁ Λ.ω₂ t Λ.indep p a b hp0 hpt hcop
     refine ⟨⟨Λ.ω₁, γ, hind⟩, fun z => ?_⟩
     rw [mem_lattice]
     simp only [mem_lattice]
@@ -119,9 +119,9 @@ private lemma sumInvPow_four_six_eq (Λ : PeriodPair) (z : ℂ) (hz : z ∉ Λ.l
     · linear_combination h / 2
   have hB : ∀ w, w ∉ Λ.lattice → D w ≠ 0 → deriv (deriv D) w = 12 * P w * D w := by
     intro w hw hdAux
-    have hRealization : deriv D =ᶠ[𝓝 w] fun y => 6 * P y ^ 2 - Λ.g₂ / 2 := by
+    have hDerivD : deriv D =ᶠ[𝓝 w] fun y => 6 * P y ^ 2 - Λ.g₂ / 2 := by
       filter_upwards [hU.mem_nhds ⟨hw, hdAux⟩] with y hy using hA y hy.1 hy.2
-    rw [hRealization.deriv_eq]
+    rw [hDerivD.deriv_eq]
     refine ((((hP w hw).pow 2).const_mul 6).sub_const (Λ.g₂ / 2)).deriv.trans ?_
     push_cast
     ring
@@ -132,38 +132,38 @@ private lemma sumInvPow_four_six_eq (Λ : PeriodPair) (z : ℂ) (hz : z ∉ Λ.l
     exact (((hP z hz).const_mul 12).mul (hD z hz)).deriv
   have hE : Λ.derivWeierstrassPExcept z = D := Λ.derivWeierstrassPExcept_of_notMem z hz
   have h4 := Λ.iteratedDeriv_derivWeierstrassPExcept_self z (n := 0 + 1)
-  have h6 := Λ.iteratedDeriv_derivWeierstrassPExcept_self z (n := 0 + 1 + 1 + 1)
-  rw [hE] at h4 h6
-  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at h4 h6
-  norm_num [Nat.factorial] at h4 h6
+  have hIterDeriv := Λ.iteratedDeriv_derivWeierstrassPExcept_self z (n := 0 + 1 + 1 + 1)
+  rw [hE] at h4 hIterDeriv
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at h4 hIterDeriv
+  norm_num [Nat.factorial] at h4 hIterDeriv
   have hsq := Λ.derivWeierstrassP_sq z hz
-  have hAProp := hA z hz hd
+  have hAz := hA z hz hd
   constructor
-  · linear_combination (hAProp - h4) / 6
-  · linear_combination (hC - h6 + 12 * hsq + 12 * P z * hAProp) / 120
+  · linear_combination (hAz - h4) / 6
+  · linear_combination (hC - hIterDeriv + 12 * hsq + 12 * P z * hAz) / 120
 
 private lemma G_adjoin_eq_sum_sumInvPow (Λ Λ' : PeriodPair) (t : ℂ) (p : ℕ) (hp : 0 < p)
     (hmem : ∀ z, z ∈ Λ'.lattice ↔ ∃ j : ℤ, z - j * t ∈ Λ.lattice)
-    (hValEq : ∀ j : ℤ, (j : ℂ) * t ∈ Λ.lattice ↔ (p : ℤ) ∣ j) (r : ℕ) (hr : 2 < r) :
+    (hOrderEq22 : ∀ j : ℤ, (j : ℂ) * t ∈ Λ.lattice ↔ (p : ℤ) ∣ j) (r : ℕ) (hr : 2 < r) :
     Λ'.G r = ∑ k ∈ Finset.range p, Λ.sumInvPow (k * t) r := by
-  have hMapEq12 : ∀ x : Fin p × Λ.lattice, (x.2 : ℂ) - ((x.1 : ℕ) : ℂ) * t ∈ Λ'.lattice := by
+  have hLatticeShift : ∀ x : Fin p × Λ.lattice, (x.2 : ℂ) - ((x.1 : ℕ) : ℂ) * t ∈ Λ'.lattice := by
     intro x
     rw [hmem]
     exact ⟨-((x.1 : ℕ) : ℤ), by convert x.2.2 using 1; push_cast; ring⟩
-  let e : Fin p × Λ.lattice → Λ'.lattice := fun x => ⟨_, hMapEq12 x⟩
+  let e : Fin p × Λ.lattice → Λ'.lattice := fun x => ⟨_, hLatticeShift x⟩
   have he : Function.Bijective e := by
     constructor
     · rintro ⟨k, l⟩ ⟨k', l'⟩ h
       have h' : (l : ℂ) - ((k : ℕ) : ℂ) * t = l' - ((k' : ℕ) : ℂ) * t := congrArg Subtype.val h
-      have hWeightEq : (p : ℤ) ∣ ((k' : ℕ) : ℤ) - ((k : ℕ) : ℤ) := by
-        rw [← hValEq]
+      have hDvdSub2 : (p : ℤ) ∣ ((k' : ℕ) : ℤ) - ((k : ℕ) : ℤ) := by
+        rw [← hOrderEq22]
         have : (((((k' : ℕ) : ℤ) - ((k : ℕ) : ℤ) : ℤ)) : ℂ) * t = l' - l := by
           push_cast
           linear_combination h'
         rw [this]
         exact sub_mem l'.2 l.2
       have hk : k = k' := by
-        have h0 := Int.eq_zero_of_abs_lt_dvd hWeightEq (by
+        have h0 := Int.eq_zero_of_abs_lt_dvd hDvdSub2 (by
           have := k.isLt
           have := k'.isLt
           rw [abs_lt]
@@ -183,7 +183,7 @@ private lemma G_adjoin_eq_sum_sumInvPow (Λ Λ' : PeriodPair) (t : ℂ) (p : ℕ
         have hd : (p : ℤ) ∣ j + (-j) % (p : ℤ) := by
           rw [Int.emod_def]
           exact ⟨-((-j) / p), by ring⟩
-        have h2 := (hValEq _).mpr hd
+        have h2 := (hOrderEq22 _).mpr hd
         have h3 : z + ((((-j) % (p : ℤ)).toNat : ℕ) : ℂ) * t =
             (z - j * t) + (((j + (-j) % (p : ℤ) : ℤ)) : ℂ) * t := by
           rw [show ((((-j) % (p : ℤ)).toNat : ℕ) : ℂ) = (((-j) % (p : ℤ) : ℤ) : ℂ) by
@@ -228,54 +228,54 @@ private lemma twoCubic_xRep_ne_zero {K : Type} [Field K] (W : WeierstrassCurve K
 
 open Classical in
 private lemma exists_quotient_period_pair_invariants (W : WeierstrassCurve ℂ) (Λ : PeriodPair) (hg₂ : Λ.g₂ = W.c₄ / 12)
-    (hg₃ : Λ.g₃ = W.c₆ / 216) (φ : ℂ →+ W.toAffine.Point) (hKer : ∀ z, φ z = 0 ↔ z ∈ Λ.lattice)
+    (hg₃ : Λ.g₃ = W.c₆ / 216) (φ : ℂ →+ W.toAffine.Point) (hKernel28 : ∀ z, φ z = 0 ↔ z ∈ Λ.lattice)
     (hx : ∀ z ∉ Λ.lattice, (φ z).xRep 0 = Λ.weierstrassP z - W.b₂ / 12) (p : ℕ) (t : ℂ)
-    (hp : p.Prime) (hFifth : 5 ≤ p) (hT : addOrderOf (φ t) = p) :
+    (hp : p.Prime) (hFiveLe11 : 5 ≤ p) (hT : addOrderOf (φ t) = p) :
     ∃ Λ' : PeriodPair, (∀ z, z ∈ Λ'.lattice ↔ ∃ j : ℤ, z - j * t ∈ Λ.lattice) ∧
       Λ'.g₂ = (cyclicQuotientCurve W p (φ t)).c₄ / 12 ∧ Λ'.g₃ = (cyclicQuotientCurve W p (φ t)).c₆ / 216 := by
-  have hValEq : ∀ j : ℤ, (j : ℂ) * t ∈ Λ.lattice ↔ (p : ℤ) ∣ j := by
+  have hOrderEq22 : ∀ j : ℤ, (j : ℂ) * t ∈ Λ.lattice ↔ (p : ℤ) ∣ j := by
     intro j
-    rw [← hKer, ← zsmul_eq_mul, map_zsmul, ← addOrderOf_dvd_iff_zsmul_eq_zero, hT]
-  have hnd : ∀ k ∈ Finset.Ico 1 p, ¬ p ∣ k := fun k hk hWeightEq => by
+    rw [← hKernel28, ← zsmul_eq_mul, map_zsmul, ← addOrderOf_dvd_iff_zsmul_eq_zero, hT]
+  have hnd : ∀ k ∈ Finset.Ico 1 p, ¬ p ∣ k := fun k hk hDvdSub2 => by
     rw [Finset.mem_Ico] at hk
-    exact absurd (Nat.le_of_dvd (by omega) hWeightEq) (by omega)
-  have hkBound7 : ∀ k ∈ Finset.Ico 1 p, ((k : ℕ) : ℂ) * t ∉ Λ.lattice := fun k hk hm => by
-    have := (hValEq k).mp (by exact_mod_cast hm)
+    exact absurd (Nat.le_of_dvd (by omega) hDvdSub2) (by omega)
+  have hNotMemLattice : ∀ k ∈ Finset.Ico 1 p, ((k : ℕ) : ℂ) * t ∉ Λ.lattice := fun k hk hm => by
+    have := (hOrderEq22 k).mp (by exact_mod_cast hm)
     exact hnd k hk (by exact_mod_cast this)
   have ht : t ∉ Λ.lattice := by
-    have := hkBound7 1 (by rw [Finset.mem_Ico]; omega)
+    have := hNotMemLattice 1 (by rw [Finset.mem_Ico]; omega)
     simpa using this
-  have hPoint4 : (p : ℂ) * t ∈ Λ.lattice := by
-    have := (hValEq p).mpr dvd_rfl
+  have hPMulMem3 : (p : ℂ) * t ∈ Λ.lattice := by
+    have := (hOrderEq22 p).mpr dvd_rfl
     exact_mod_cast this
-  obtain ⟨Λ', hmem⟩ := exists_period_pair_adjoin_torsion Λ t p hp hPoint4 ht
+  obtain ⟨Λ', hmem⟩ := exists_period_pair_adjoin_torsion Λ t p hp hPMulMem3 ht
   have hxk : ∀ k ∈ Finset.Ico 1 p,
       (k • φ t).xRep 0 = Λ.weierstrassP (k * t) - W.b₂ / 12 := by
     intro k hk
     rw [← map_nsmul, nsmul_eq_mul]
-    exact hx _ (hkBound7 k hk)
-  have hApply3 : ∀ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • φ t).xRep 0) =
+    exact hx _ (hNotMemLattice k hk)
+  have hFactorEq : ∀ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • φ t).xRep 0) =
       Λ.derivWeierstrassP (k * t) ^ 2 := by
     intro k hk
-    rw [hxk k hk, Λ.derivWeierstrassP_sq _ (hkBound7 k hk), hg₂, hg₃]
+    rw [hxk k hk, Λ.derivWeierstrassP_sq _ (hNotMemLattice k hk), hg₂, hg₃]
     simp only [importedTwoCubic, c₄, c₆]
     ring
-  have hDerivative : ∀ k ∈ Finset.Ico 1 p, Λ.derivWeierstrassP (k * t) ≠ 0 := by
+  have hDerivNeZero : ∀ k ∈ Finset.Ico 1 p, Λ.derivWeierstrassP (k * t) ≠ 0 := by
     intro k hk h0
-    have hNeZero : k • φ t ≠ 0 := by
+    have hkNsmulNeZero : k • φ t ≠ 0 := by
       rw [ne_eq, ← addOrderOf_dvd_iff_nsmul_eq_zero, hT]
       exact hnd k hk
     have hne2 : 2 • k • φ t ≠ 0 := by
       rw [smul_smul, ne_eq, ← addOrderOf_dvd_iff_nsmul_eq_zero, hT]
-      intro hWeightEq
-      rcases (Nat.Prime.dvd_mul hp).mp hWeightEq with h | h
+      intro hDvdSub2
+      rcases (Nat.Prime.dvd_mul hp).mp hDvdSub2 with h | h
       · exact absurd (Nat.le_of_dvd two_pos h) (by omega)
       · exact hnd k hk h
-    exact twoCubic_xRep_ne_zero W _ hNeZero hne2 (by rw [hApply3 k hk, h0]; ring)
-  have hsum := fun k (hk : k ∈ Finset.Ico 1 p) => sumInvPow_four_six_eq Λ _ (hkBound7 k hk) (hDerivative k hk)
+    exact twoCubic_xRep_ne_zero W _ hkNsmulNeZero hne2 (by rw [hFactorEq k hk, h0]; ring)
+  have hsum := fun k (hk : k ∈ Finset.Ico 1 p) => sumInvPow_four_six_eq Λ _ (hNotMemLattice k hk) (hDerivNeZero k hk)
   have hG : ∀ r, 2 < r → Λ'.G r = Λ.G r + ∑ k ∈ Finset.Ico 1 p, Λ.sumInvPow (k * t) r := by
     intro r hr
-    rw [G_adjoin_eq_sum_sumInvPow Λ Λ' t p hp.pos hmem hValEq r hr, Finset.range_eq_Ico,
+    rw [G_adjoin_eq_sum_sumInvPow Λ Λ' t p hp.pos hmem hOrderEq22 r hr, Finset.range_eq_Ico,
       Finset.sum_eq_sum_Ico_succ_bot hp.pos]
     simp [sumInvPow_zero]
   have hτ : torsionQuadraticSum W p (φ t) = 6 * ∑ k ∈ Finset.Ico 1 p, Λ.sumInvPow (k * t) 4 := by
@@ -294,19 +294,19 @@ private lemma exists_quotient_period_pair_invariants (W : WeierstrassCurve ℂ) 
   have hc₄ : (cyclicQuotientCurve W p (φ t)).c₄ = W.c₄ + 120 * torsionQuadraticSum W p (φ t) := by
     simp only [cyclicQuotientCurve, c₄, b₂, b₄]
     ring
-  have hC6 : (cyclicQuotientCurve W p (φ t)).c₆ =
+  have hC6Eq3 : (cyclicQuotientCurve W p (φ t)).c₆ =
       W.c₆ + 252 * W.b₂ * torsionQuadraticSum W p (φ t) + 3024 * torsionCubicSum W p (φ t) := by
     simp only [cyclicQuotientCurve, c₆, b₂, b₄, b₆]
     ring
-  have hgTwo2 : Λ'.g₂ = (cyclicQuotientCurve W p (φ t)).c₄ / 12 := by
+  have hG2Eq : Λ'.g₂ = (cyclicQuotientCurve W p (φ t)).c₄ / 12 := by
     rw [PeriodPair.g₂, hG 4 (by norm_num), hc₄, hτ]
     have : 60 * Λ.G 4 = W.c₄ / 12 := hg₂
     linear_combination this
   have hgThree : Λ'.g₃ = (cyclicQuotientCurve W p (φ t)).c₆ / 216 := by
-    rw [PeriodPair.g₃, hG 6 (by norm_num), hC6]
+    rw [PeriodPair.g₃, hG 6 (by norm_num), hC6Eq3]
     have : 140 * Λ.G 6 = W.c₆ / 216 := hg₃
     linear_combination this - 14 * hω
-  exact ⟨Λ', hmem, hgTwo2, hgThree⟩
+  exact ⟨Λ', hmem, hG2Eq, hgThree⟩
 
 private lemma not_dvd_of_dvd_mul_add_one {p l : ℕ} (hp : p.Prime) (g : ℤ)
     (h : (p : ℤ) ∣ (l : ℤ) * g + 1) : ¬ p ∣ l := by
@@ -320,34 +320,34 @@ private lemma not_dvd_of_dvd_mul_add_one {p l : ℕ} (hp : p.Prime) (g : ℤ)
 
 open Classical in
 private lemma exists_lattice_of_scaled_torsion_x (hA : ComplexUniformization3) (W : WeierstrassCurve ℂ) (hb₂ : W.b₂ = 0)
-    (hΔ : W.Δ ≠ 0) (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p) (T₀ : W.toAffine.Point)
-    (hValEq : addOrderOf T₀ = p) (ζ : ℂ) (hζ : ζ ≠ 0) (h₄ : W.c₄ * ζ ^ 4 = W.c₄)
+    (hΔ : W.Δ ≠ 0) (p : ℕ) (hp : p.Prime) (hFiveLe11 : 5 ≤ p) (T₀ : W.toAffine.Point)
+    (hOrderEq22 : addOrderOf T₀ = p) (ζ : ℂ) (hζ : ζ ≠ 0) (h₄ : W.c₄ * ζ ^ 4 = W.c₄)
     (h₆ : W.c₆ * ζ ^ 6 = W.c₆) (l : ℕ) (hl : ¬ p ∣ l)
-    (hMeasure : (l • T₀).xRep 0 = (ζ ^ 2)⁻¹ * T₀.xRep 0) :
+    (hAutX2 : (l • T₀).xRep 0 = (ζ ^ 2)⁻¹ * T₀.xRep 0) :
     ∃ (L : PeriodPair) (t : ℂ), t ∉ L.lattice ∧ (p : ℂ) * t ∈ L.lattice ∧
       (∀ j : ℤ, (j : ℂ) * t ∈ L.lattice ↔ (p : ℤ) ∣ j) ∧ (∀ z ∈ L.lattice, ζ * z ∈ L.lattice) ∧
       ((l : ℂ) * t - ζ * t ∈ L.lattice ∨ (l : ℂ) * t + ζ * t ∈ L.lattice) ∧
       ∀ κ : ℂ, κ ≠ 0 → (∀ z, κ * z ∈ L.lattice ↔ ∃ j : ℤ, z - j * t ∈ L.lattice) →
         (cyclicQuotientCurve W p T₀).c₄ = κ ^ 4 * W.c₄ ∧ (cyclicQuotientCurve W p T₀).c₆ = κ ^ 6 * W.c₆ := by
   obtain ⟨L, hL⟩ := exists_complex_weierstrass_periods W hΔ
-  obtain ⟨φ, hsurj, hKer, hx⟩ := hA W L hL
+  obtain ⟨φ, hsurj, hKernel28, hx⟩ := hA W L hL
   obtain ⟨t, rfl⟩ := hsurj T₀
   have hLGTwo : L.g₂ = W.c₄ / 12 := hL.1
   have hLGThree : L.g₃ = W.c₆ / 216 := hL.2
-  obtain ⟨M, hM, hM₂, hMThree, hMScaling⟩ := exists_scaled_periodPair L ζ hζ
+  obtain ⟨M, hM, hM₂, hMRel, hMScaling⟩ := exists_scaled_periodPair L ζ hζ
   have hZetaFourthNe : ζ ^ 4 ≠ 0 := pow_ne_zero _ hζ
   have hZetaSixthNe : ζ ^ 6 ≠ 0 := pow_ne_zero _ hζ
-  have hGTwo2 : M.g₂ = L.g₂ := by
+  have hG2Eq2 : M.g₂ = L.g₂ := by
     apply mul_right_cancel₀ hZetaFourthNe
     rw [hM₂, hLGTwo]
     linear_combination (-1 / 12 : ℂ) * h₄
-  have hGThree : M.g₃ = L.g₃ := by
+  have hG3Eq : M.g₃ = L.g₃ := by
     apply mul_right_cancel₀ hZetaSixthNe
-    rw [hMThree, hLGThree]
+    rw [hMRel, hLGThree]
     linear_combination (-1 / 216 : ℂ) * h₆
-  have hML : M.lattice = L.lattice := lattice_eq_of_invariants_eq2 M L hGTwo2 hGThree
+  have hML : M.lattice = L.lattice := lattice_eq_of_invariants_eq2 M L hG2Eq2 hG3Eq
   have hWeierstrassPEq2 : M.weierstrassP = L.weierstrassP := (invariants_eq_of_lattice_eq2 M L hML).1
-  have hLAux9 : ∀ z ∈ L.lattice, ζ * z ∈ L.lattice := by
+  have hRotStable : ∀ z ∈ L.lattice, ζ * z ∈ L.lattice := by
     intro z hz
     rw [← hML, hM, inv_mul_cancel_left₀ hζ]
     exact hz
@@ -359,40 +359,40 @@ private lemma exists_lattice_of_scaled_torsion_x (hA : ComplexUniformization3) (
     intro z
     rw [← hMScaling z, hWeierstrassPEq2]
     field_simp
-  have hOrderBound4 : ∀ j : ℤ, (j : ℂ) * t ∈ L.lattice ↔ (p : ℤ) ∣ j := by
+  have hMultMem : ∀ j : ℤ, (j : ℂ) * t ∈ L.lattice ↔ (p : ℤ) ∣ j := by
     intro j
-    rw [← hKer, ← zsmul_eq_mul, map_zsmul, ← addOrderOf_dvd_iff_zsmul_eq_zero, hValEq]
+    rw [← hKernel28, ← zsmul_eq_mul, map_zsmul, ← addOrderOf_dvd_iff_zsmul_eq_zero, hOrderEq22]
   have ht : t ∉ L.lattice := by
     intro h
-    have := (hOrderBound4 1).mp (by simpa using h)
+    have := (hMultMem 1).mp (by simpa using h)
     exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) this)
-  have hPoint4 : (p : ℂ) * t ∈ L.lattice := by
-    have := (hOrderBound4 p).mpr dvd_rfl
+  have hPMulMem3 : (p : ℂ) * t ∈ L.lattice := by
+    have := (hMultMem p).mpr dvd_rfl
     exact_mod_cast this
   have hlt : (l : ℂ) * t ∉ L.lattice := by
     intro h
-    have := (hOrderBound4 l).mp (by exact_mod_cast h)
+    have := (hMultMem l).mp (by exact_mod_cast h)
     exact hl (by exact_mod_cast this)
-  have hZetaTAux : ζ * t ∉ L.lattice := fun h => ht (hRootAux11 t h)
+  have hNotMemLattice2 : ζ * t ∉ L.lattice := fun h => ht (hRootAux11 t h)
   have hxl : (l • φ t).xRep 0 = L.weierstrassP ((l : ℂ) * t) := by
     rw [← map_nsmul, nsmul_eq_mul, hx _ hlt, hb₂]
     ring
   have hx1 : (φ t).xRep 0 = L.weierstrassP t := by
     rw [hx _ ht, hb₂]
     ring
-  have hFiberSum : L.weierstrassP ((l : ℂ) * t) = L.weierstrassP (ζ * t) := by
-    rw [← hxl, hMeasure, hx1, hWeierstrassPScale]
-  refine ⟨L, t, ht, hPoint4, hOrderBound4, hLAux9, (weierstrassP_surjective_and_fibers L).2 _ hlt _ hZetaTAux hFiberSum, ?_⟩
-  intro κ hκ hLAux6
-  obtain ⟨Λ', hmem, hgTwo2, hgThree⟩ := exists_quotient_period_pair_invariants W L hLGTwo hLGThree φ hKer hx p t hp hFifth hValEq
+  have hWpEq : L.weierstrassP ((l : ℂ) * t) = L.weierstrassP (ζ * t) := by
+    rw [← hxl, hAutX2, hx1, hWeierstrassPScale]
+  refine ⟨L, t, ht, hPMulMem3, hMultMem, hRotStable, (weierstrassP_surjective_and_fibers L).2 _ hlt _ hNotMemLattice2 hWpEq, ?_⟩
+  intro κ hκ hKappaNeZero
+  obtain ⟨Λ', hmem, hG2Eq, hgThree⟩ := exists_quotient_period_pair_invariants W L hLGTwo hLGThree φ hKernel28 hx p t hp hFiveLe11 hOrderEq22
   obtain ⟨N, hN, hN₂, hN₃, -⟩ := exists_scaled_periodPair L κ⁻¹ (inv_ne_zero hκ)
-  have hNLattice : N.lattice = Λ'.lattice := by
+  have hLatticeEq : N.lattice = Λ'.lattice := by
     ext z
-    rw [hN, inv_inv, hLAux6, hmem]
-  obtain ⟨-, -, hc₂, hc₃⟩ := invariants_eq_of_lattice_eq2 N Λ' hNLattice
-  have hFourthPower3 : (κ⁻¹) ^ 4 ≠ 0 := pow_ne_zero _ (inv_ne_zero hκ)
+    rw [hN, inv_inv, hKappaNeZero, hmem]
+  obtain ⟨-, -, hc₂, hc₃⟩ := invariants_eq_of_lattice_eq2 N Λ' hLatticeEq
+  have hInvPow : (κ⁻¹) ^ 4 ≠ 0 := pow_ne_zero _ (inv_ne_zero hκ)
   constructor
-  · have e1 : (cyclicQuotientCurve W p (φ t)).c₄ = 12 * N.g₂ := by rw [hc₂, hgTwo2]; ring
+  · have e1 : (cyclicQuotientCurve W p (φ t)).c₄ = 12 * N.g₂ := by rw [hc₂, hG2Eq]; ring
     rw [e1]
     have e2 : N.g₂ * κ⁻¹ ^ 4 = W.c₄ / 12 := by rw [hN₂, hLGTwo]
     field_simp at e2 ⊢
@@ -404,12 +404,12 @@ private lemma exists_lattice_of_scaled_torsion_x (hA : ComplexUniformization3) (
     linear_combination e2
 
 private lemma ne_zero_of_quadratic_norm_prime (a b : ℤ) (p : ℕ) (hp : p.Prime) (ζ : ℂ)
-    (hCases : (ζ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
+    (hCmCase : (ζ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
       (ζ ^ 2 + ζ + 1 = 0 ∧ a ^ 2 - a * b + b ^ 2 = p)) :
     (a : ℂ) + b * ζ ≠ 0 := by
   intro h
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  rcases hCases with ⟨hζ, hab⟩ | ⟨hζ, hab⟩
+  rcases hCmCase with ⟨hζ, hab⟩ | ⟨hζ, hab⟩
   · apply hp0
     have : ((a ^ 2 + b ^ 2 : ℤ) : ℂ) = 0 := by
       push_cast
@@ -425,109 +425,109 @@ private lemma ne_zero_of_quadratic_norm_prime (a b : ℤ) (p : ℕ) (hp : p.Prim
 
 open Classical in
 private theorem special_j_quotient_invariants_complex (hA : ComplexUniformization3) (p : ℕ) (j₀ a b : ℤ) (l : ℕ) (θ : ℂ)
-    (T₀ : (specialJFamily j₀ (0 : ℂ)).toAffine.Point) (hp : p.Prime) (hFifth : 5 ≤ p)
-    (hAlong : SpecialJPrimeNormData p j₀ a b l θ) (hValEq : addOrderOf T₀ = p)
-    (hMeasure : (l • T₀).xRep 0 = specialJAutomorphismX j₀ θ (T₀.xRep 0)) :
+    (T₀ : (specialJFamily j₀ (0 : ℂ)).toAffine.Point) (hp : p.Prime) (hFiveLe11 : 5 ≤ p)
+    (hAdmissible84 : SpecialJPrimeNormData p j₀ a b l θ) (hOrderEq22 : addOrderOf T₀ = p)
+    (hAutX2 : (l • T₀).xRep 0 = specialJAutomorphismX j₀ θ (T₀.xRep 0)) :
     ∃ θ' : ℂ, (j₀ = 1728 ∧ θ' ^ 2 + 1 = 0 ∧
         (cyclicQuotientCurve (specialJFamily j₀ (0 : ℂ)) p T₀).c₄ = (a + b * θ') ^ 4 * 1296 ∧
         (cyclicQuotientCurve (specialJFamily j₀ (0 : ℂ)) p T₀).c₆ = 0) ∨
       (j₀ = 0 ∧ θ' ^ 2 + θ' + 1 = 0 ∧ (cyclicQuotientCurve (specialJFamily j₀ (0 : ℂ)) p T₀).c₄ = 0 ∧
         (cyclicQuotientCurve (specialJFamily j₀ (0 : ℂ)) p T₀).c₆ = (a + b * θ') ^ 6 * 46656) := by
-  rcases hAlong with ⟨⟨rfl, hθ, hab, hdvd⟩ | ⟨rfl, hθ, hab, hdvd⟩, hκ⟩
+  rcases hAdmissible84 with ⟨⟨rfl, hθ, hab, hdvd⟩ | ⟨rfl, hθ, hab, hdvd⟩, hκ⟩
   ·
     have hl : ¬ p ∣ l := not_dvd_of_dvd_mul_add_one hp l (by rw [← sq]; exact hdvd)
-    have hTheta : θ ≠ 0 := by
+    have hThetaNe19 : θ ≠ 0 := by
       rintro rfl
       norm_num at hθ
     have hb₂ : (specialJFamily (1728 : ℤ) (0 : ℂ)).b₂ = 0 := by simp [specialJFamily, b₂]
     have hc₄ : (specialJFamily (1728 : ℤ) (0 : ℂ)).c₄ = 1296 := by
       simp [specialJFamily, c₄, b₂, b₄]
       norm_num
-    have hC6 : (specialJFamily (1728 : ℤ) (0 : ℂ)).c₆ = 0 := by simp [specialJFamily, c₆, b₂, b₄, b₆]
+    have hC6Eq3 : (specialJFamily (1728 : ℤ) (0 : ℂ)).c₆ = 0 := by simp [specialJFamily, c₆, b₂, b₄, b₆]
     have hΔ : (specialJFamily (1728 : ℤ) (0 : ℂ)).Δ ≠ 0 := by
       simp [specialJFamily, Δ, b₂, b₄, b₆, b₈]
-    have hFourAux4 : θ ^ 4 = 1 := by linear_combination (θ ^ 2 - 1) * hθ
+    have hThetaFour : θ ^ 4 = 1 := by linear_combination (θ ^ 2 - 1) * hθ
     have hXTransform : (l • T₀).xRep 0 = (θ ^ 2)⁻¹ * T₀.xRep 0 := by
-      rw [hMeasure, show θ ^ 2 = -1 by linear_combination hθ]
+      rw [hAutX2, show θ ^ 2 = -1 by linear_combination hθ]
       simp [specialJAutomorphismX]
-    obtain ⟨L, t, ht, hPoint4, hOrderBound4, hLAux9, hSign, hfin⟩ :=
-      exists_lattice_of_scaled_torsion_x hA _ hb₂ hΔ p hp hFifth T₀ hValEq θ hTheta (by rw [hFourAux4, mul_one])
-        (by rw [hC6, zero_mul]) l hl hXTransform
-    have haLe4 : ((a + b * l : ℤ) : ℂ) * t ∈ L.lattice := (hOrderBound4 _).mpr hκ
-    rcases hSign with hs | hs
-    · have hCases : (θ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
+    obtain ⟨L, t, ht, hPMulMem3, hMultMem, hRotStable, hTorsionCase, hfin⟩ :=
+      exists_lattice_of_scaled_torsion_x hA _ hb₂ hΔ p hp hFiveLe11 T₀ hOrderEq22 θ hThetaNe19 (by rw [hThetaFour, mul_one])
+        (by rw [hC6Eq3, zero_mul]) l hl hXTransform
+    have hMemLattice5 : ((a + b * l : ℤ) : ℂ) * t ∈ L.lattice := (hMultMem _).mpr hκ
+    rcases hTorsionCase with hs | hs
+    · have hCmCase : (θ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
           (θ ^ 2 + θ + 1 = 0 ∧ a ^ 2 - a * b + b ^ 2 = p) := Or.inl ⟨hθ, hab⟩
-      have hRelation23 : ((a : ℂ) + b * θ) * t ∈ L.lattice := by
+      have hMulMem26 : ((a : ℂ) + b * θ) * t ∈ L.lattice := by
         have : ((a : ℂ) + b * θ) * t =
             ((a + b * l : ℤ) : ℂ) * t - (b : ℤ) • ((l : ℂ) * t - θ * t) := by
           rw [zsmul_eq_mul]; push_cast; ring
         rw [this]
-        exact sub_mem haLe4 (Submodule.smul_mem _ _ hs)
-      obtain ⟨hEstimate12, hSix2⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp θ hCases)
-        (prime_norm_kernel_iff_int_multiple L θ hLAux9 a b p hp hCases t ht hPoint4 hRelation23)
+        exact sub_mem hMemLattice5 (Submodule.smul_mem _ _ hs)
+      obtain ⟨hFourthCase, hSixthCase⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp θ hCmCase)
+        (prime_norm_kernel_iff_int_multiple L θ hRotStable a b p hp hCmCase t ht hPMulMem3 hMulMem26)
       refine ⟨θ, Or.inl ⟨rfl, hθ, ?_, ?_⟩⟩
-      · rw [hEstimate12, hc₄]
-      · rw [hSix2, hC6, mul_zero]
-    · have hCases : ((-θ) ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
+      · rw [hFourthCase, hc₄]
+      · rw [hSixthCase, hC6Eq3, mul_zero]
+    · have hCmCase : ((-θ) ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
           ((-θ) ^ 2 + -θ + 1 = 0 ∧ a ^ 2 - a * b + b ^ 2 = p) :=
         Or.inl ⟨by linear_combination hθ, hab⟩
       have hRootAux11 : ∀ z ∈ L.lattice, -θ * z ∈ L.lattice := fun z hz => by
-        rw [neg_mul]; exact neg_mem (hLAux9 z hz)
-      have hRelation23 : ((a : ℂ) + b * -θ) * t ∈ L.lattice := by
+        rw [neg_mul]; exact neg_mem (hRotStable z hz)
+      have hMulMem26 : ((a : ℂ) + b * -θ) * t ∈ L.lattice := by
         have : ((a : ℂ) + b * -θ) * t =
             ((a + b * l : ℤ) : ℂ) * t - (b : ℤ) • ((l : ℂ) * t + θ * t) := by
           rw [zsmul_eq_mul]; push_cast; ring
         rw [this]
-        exact sub_mem haLe4 (Submodule.smul_mem _ _ hs)
-      obtain ⟨hEstimate12, hSix2⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp (-θ) hCases)
-        (prime_norm_kernel_iff_int_multiple L (-θ) hRootAux11 a b p hp hCases t ht hPoint4 hRelation23)
+        exact sub_mem hMemLattice5 (Submodule.smul_mem _ _ hs)
+      obtain ⟨hFourthCase, hSixthCase⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp (-θ) hCmCase)
+        (prime_norm_kernel_iff_int_multiple L (-θ) hRootAux11 a b p hp hCmCase t ht hPMulMem3 hMulMem26)
       refine ⟨-θ, Or.inl ⟨rfl, by linear_combination hθ, ?_, ?_⟩⟩
-      · rw [hEstimate12, hc₄]
-      · rw [hSix2, hC6, mul_zero]
+      · rw [hFourthCase, hc₄]
+      · rw [hSixthCase, hC6Eq3, mul_zero]
   ·
     have hl : ¬ p ∣ l := not_dvd_of_dvd_mul_add_one hp (l + 1) (by convert hdvd using 1; ring)
-    have hTheta : θ ≠ 0 := by
+    have hThetaNe19 : θ ≠ 0 := by
       rintro rfl
       norm_num at hθ
-    have hThetaPow3 : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
+    have hThetaCube : θ ^ 3 = 1 := by linear_combination (θ - 1) * hθ
     have hb₂ : (specialJFamily (0 : ℤ) (0 : ℂ)).b₂ = 0 := by simp [specialJFamily, b₂]
     have hc₄ : (specialJFamily (0 : ℤ) (0 : ℂ)).c₄ = 0 := by simp [specialJFamily, c₄, b₂, b₄]
-    have hC6 : (specialJFamily (0 : ℤ) (0 : ℂ)).c₆ = 46656 := by
+    have hC6Eq3 : (specialJFamily (0 : ℤ) (0 : ℂ)).c₆ = 46656 := by
       simp [specialJFamily, c₆, b₂, b₄, b₆]
       norm_num
     have hΔ : (specialJFamily (0 : ℤ) (0 : ℂ)).Δ ≠ 0 := by
       simp [specialJFamily, Δ, b₂, b₄, b₆, b₈]
     have hXTransform : (l • T₀).xRep 0 = (θ ^ 2)⁻¹ * T₀.xRep 0 := by
-      rw [hMeasure]
+      rw [hAutX2]
       simp only [specialJAutomorphismX, show ((0 : ℤ) = 1728) ↔ False by norm_num, ite_false]
       field_simp
-      linear_combination (T₀.xRep 0) * hThetaPow3
-    obtain ⟨L, t, ht, hPoint4, hOrderBound4, hLAux9, hSign, hfin⟩ :=
-      exists_lattice_of_scaled_torsion_x hA _ hb₂ hΔ p hp hFifth T₀ hValEq θ hTheta (by rw [hc₄, zero_mul])
-        (by rw [show θ ^ 6 = (θ ^ 3) ^ 2 by ring, hThetaPow3, one_pow, mul_one]) l hl hXTransform
-    have haLe4 : ((a + b * l : ℤ) : ℂ) * t ∈ L.lattice := (hOrderBound4 _).mpr hκ
-    rcases hSign with hs | hs
-    · have hCases : (θ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
+      linear_combination (T₀.xRep 0) * hThetaCube
+    obtain ⟨L, t, ht, hPMulMem3, hMultMem, hRotStable, hTorsionCase, hfin⟩ :=
+      exists_lattice_of_scaled_torsion_x hA _ hb₂ hΔ p hp hFiveLe11 T₀ hOrderEq22 θ hThetaNe19 (by rw [hc₄, zero_mul])
+        (by rw [show θ ^ 6 = (θ ^ 3) ^ 2 by ring, hThetaCube, one_pow, mul_one]) l hl hXTransform
+    have hMemLattice5 : ((a + b * l : ℤ) : ℂ) * t ∈ L.lattice := (hMultMem _).mpr hκ
+    rcases hTorsionCase with hs | hs
+    · have hCmCase : (θ ^ 2 + 1 = 0 ∧ a ^ 2 + b ^ 2 = p) ∨
           (θ ^ 2 + θ + 1 = 0 ∧ a ^ 2 - a * b + b ^ 2 = p) := Or.inr ⟨hθ, hab⟩
-      have hRelation23 : ((a : ℂ) + b * θ) * t ∈ L.lattice := by
+      have hMulMem26 : ((a : ℂ) + b * θ) * t ∈ L.lattice := by
         have : ((a : ℂ) + b * θ) * t =
             ((a + b * l : ℤ) : ℂ) * t - (b : ℤ) • ((l : ℂ) * t - θ * t) := by
           rw [zsmul_eq_mul]; push_cast; ring
         rw [this]
-        exact sub_mem haLe4 (Submodule.smul_mem _ _ hs)
-      obtain ⟨hEstimate12, hSix2⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp θ hCases)
-        (prime_norm_kernel_iff_int_multiple L θ hLAux9 a b p hp hCases t ht hPoint4 hRelation23)
+        exact sub_mem hMemLattice5 (Submodule.smul_mem _ _ hs)
+      obtain ⟨hFourthCase, hSixthCase⟩ := hfin _ (ne_zero_of_quadratic_norm_prime a b p hp θ hCmCase)
+        (prime_norm_kernel_iff_int_multiple L θ hRotStable a b p hp hCmCase t ht hPMulMem3 hMulMem26)
       refine ⟨θ, Or.inr ⟨rfl, hθ, ?_, ?_⟩⟩
-      · rw [hEstimate12, hc₄, mul_zero]
-      · rw [hSix2, hC6]
+      · rw [hFourthCase, hc₄, mul_zero]
+      · rw [hSixthCase, hC6Eq3]
     · exfalso
       have hmem : ((l ^ 2 - l + 1 : ℤ) : ℂ) * t ∈ L.lattice := by
         have : ((l ^ 2 - l + 1 : ℤ) : ℂ) * t =
             ((l : ℤ) - 1) • ((l : ℂ) * t + θ * t) - θ * ((l : ℂ) * t + θ * t) := by
           rw [zsmul_eq_mul]; push_cast; linear_combination t * hθ
         rw [this]
-        exact sub_mem (Submodule.smul_mem _ _ hs) (hLAux9 _ hs)
-      have h1 := (hOrderBound4 _).mp hmem
+        exact sub_mem (Submodule.smul_mem _ _ hs) (hRotStable _ hs)
+      have h1 := (hMultMem _).mp hmem
       have h2 : (p : ℤ) ∣ 2 * l := by
         have := dvd_sub hdvd h1
         convert this using 1

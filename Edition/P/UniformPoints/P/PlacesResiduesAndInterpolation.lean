@@ -19,8 +19,8 @@ theorem residue_unique {v : IndexSet k E} {a : E} {x y : k} (h : v.OrderGE (a - 
 
 theorem dominates_mul_sub {v : IndexSet k E} {a b : E} {x y : k} (h : v.OrderGE (a - algebraMap k E x) 1) (h' : v.OrderGE (b - algebraMap k E y) 1) :
     v.OrderGE (a * b - algebraMap k E (x * y)) 1 := by
-  have prodB : v.OrderGE b 0 := by simpa using (h'.mono zero_le_one).add (v.ordGe_zero_algebraMap y)
-  have := (h.mul prodB).add ((v.ordGe_zero_algebraMap x).mul h')
+  have hDominates : v.OrderGE b 0 := by simpa using (h'.mono zero_le_one).add (v.ordGe_zero_algebraMap y)
+  have := (h.mul hDominates).add ((v.ordGe_zero_algebraMap x).mul h')
   rw [add_zero] at this
   convert this using 1
   rw [map_mul]; ring
@@ -76,31 +76,31 @@ theorem ratIndicator {g : ℕ} (genus_estimates_of_divisor_lower_bound : ∀ D D
     (P : IndexSet k E) (Z : Finset (IndexSet k E)) (ne : Z.Nonempty) (hP : P ∉ Z) : ∃ χ : E, Transcendental k χ ∧ indexWeight k χ ≤ g + Z.card ∧
       (∀ w : IndexSet k E, w.OrderGE (χ - algebraMap k E 0) 1 → w = P) ∧ ∀ w ∈ Z, w.OrderGE (χ - algebraMap k E 1) 1 := by
   classical
-  obtain ⟨ψ, chart_reciprocal_coord, h⟩ := genus_estimates_of_divisor_lower_bound (.single P (g + Z.card)) (∑ w ∈ Z, .single w 1) (by simp [map_sum])
-  have hDataZ (w) (hw : w ∈ Z) : w.val ψ < 1 := by
+  obtain ⟨ψ, hPsiVal, h⟩ := genus_estimates_of_divisor_lower_bound (.single P (g + Z.card)) (∑ w ∈ Z, .single w 1) (by simp [map_sum])
+  have hValLtOne (w) (hw : w ∈ Z) : w.val ψ < 1 := by
     have n : P ≠ w := fun e => hP (e ▸ hw)
     refine w.ordGe_one_iff.1 ((h w).mono ?_)
     simp [Finsupp.finsetSum_apply, Finsupp.single_apply, hw, n]
   have h0 (w) (n : w ≠ P) : w.OrderGE (1 + ψ) 0 := w.ordGe_zero_one.add ((h w).mono (by simp [Finsupp.single_apply, n.symm]; positivity))
   have h1 : P.OrderGE (1 + ψ) (-((g + Z.card : ℕ) : ℤ)) := (P.ordGe_zero_one.mono (by omega)).add ((h P).mono (by rw [Finsupp.single_eq_same]; omega))
-  have u1 (w) (hw : w ∈ Z) : w.val (1 + ψ) = 1 := w.val.map_one_add_of_lt (hDataZ w hw)
-  obtain ⟨w0, hw0⟩ := ne
-  have u0 : 1 + ψ ≠ 0 := fun e => by simpa [e] using u1 w0 hw0
+  have u1 (w) (hw : w ∈ Z) : w.val (1 + ψ) = 1 := w.val.map_one_add_of_lt (hValLtOne w hw)
+  obtain ⟨otherPlace, hw0⟩ := ne
+  have u0 : 1 + ψ ≠ 0 := fun e => by simpa [e] using u1 otherPlace hw0
   have e1 : (1 + ψ)⁻¹ - algebraMap k E 1 = -ψ * (1 + ψ)⁻¹ := by rw [map_one]; field_simp; ring
   have f1 (w) (hw : w ∈ Z) : w.OrderGE ((1 + ψ)⁻¹ - algebraMap k E 1) 1 := by
-    rw [e1, w.ordGe_one_iff, map_mul, map_inv₀, u1 w hw, Valuation.map_neg]; simpa using hDataZ w hw
-  have hAtZero3 (w : IndexSet k E) (hw : w.OrderGE (1 + ψ)⁻¹ 1) : w = P := by
+    rw [e1, w.ordGe_one_iff, map_mul, map_inv₀, u1 w hw, Valuation.map_neg]; simpa using hValLtOne w hw
+  have hUnique (w : IndexSet k E) (hw : w.OrderGE (1 + ψ)⁻¹ 1) : w = P := by
     by_contra n
     have := (h0 w n).mul hw
     rw [mul_inv_cancel₀ u0, zero_add, w.ordGe_one_iff] at this
     simp at this
-  refine ⟨(1 + ψ)⁻¹, E291425.transcendental_iff_ne_algebra_map.2 fun c e => ?_, ?_, fun w hw => hAtZero3 w (by simpa using hw), f1⟩
-  · have c1 : c = 1 := residue_unique (v := w0) (a := (1 + ψ)⁻¹) (by simp [e]) (f1 w0 hw0)
+  refine ⟨(1 + ψ)⁻¹, E291425.transcendental_iff_ne_algebra_map.2 fun c e => ?_, ?_, fun w hw => hUnique w (by simpa using hw), f1⟩
+  · have c1 : c = 1 := residue_unique (v := otherPlace) (a := (1 + ψ)⁻¹) (by simp [e]) (f1 otherPlace hw0)
     subst c1
-    exact mul_ne_zero (neg_ne_zero.2 chart_reciprocal_coord) (inv_ne_zero u0) (e1.symm.trans (by simp [e]))
+    exact mul_ne_zero (neg_ne_zero.2 hPsiVal) (inv_ne_zero u0) (e1.symm.trans (by simp [e]))
   · obtain ⟨T, t1, t2⟩ := exists_zero_places_sum_eq_degree (k := k) (1 + ψ)⁻¹
     have := (P.ordGe_iff.1 h1).resolve_left u0
-    rcases Finset.subset_singleton_iff.1 (fun w hw => Finset.mem_singleton.2 (hAtZero3 w ((w.ordGe_ord_self _).mono ((t1 w).1 hw))) : T ⊆ {P}) with e | e
+    rcases Finset.subset_singleton_iff.1 (fun w hw => Finset.mem_singleton.2 (hUnique w ((w.ordGe_ord_self _).mono ((t1 w).1 hw))) : T ⊆ {P}) with e | e
     · rw [e, Finset.sum_empty] at t2; omega
     · rw [e, Finset.sum_singleton, IndexSet.order_inv2] at t2; omega
 

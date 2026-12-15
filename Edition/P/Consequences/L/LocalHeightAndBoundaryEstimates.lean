@@ -38,28 +38,28 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
           if ∃ t, w (u (b w) t) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 := by
   have := Fintype.ofFinite η
   have : Nonempty η := ⟨i₀⟩
-  obtain ⟨T1, hT1⟩ := exists_finite_nonunit_places y
-  obtain ⟨hMulLe17, hUpperBound⟩ := exists_finite_nonunit_places j
-  obtain ⟨hBetaLe5, hTCube⟩ := exists_finite_nonunit_places fun p : B × κ => u p.1 p.2
-  set T := T1 ∪ hMulLe17 ∪ hBetaLe5 ∪ hFinite52.toFinset with hT
-  have hInvTLe2 : ∀ w ∉ T, w ∉ T1 := fun w hw h => hw (by simp [hT, h])
-  have hHundredLeTSq : ∀ w ∉ T, w ∉ hMulLe17 := fun w hw h => hw (by simp [hT, h])
-  have hOutsideT : ∀ w ∉ T, w ∉ hBetaLe5 := fun w hw h => hw (by simp [hT, h])
-  have hOneEstimate : ∀ w ∉ T, PrimeFieldClosure w = 1 := fun w hw => by
+  obtain ⟨T1, hT1Spec⟩ := exists_finite_nonunit_places y
+  obtain ⟨placesJ, hPlacesJ⟩ := exists_finite_nonunit_places j
+  obtain ⟨placesU, hPlacesU⟩ := exists_finite_nonunit_places fun p : B × κ => u p.1 p.2
+  set T := T1 ∪ placesJ ∪ placesU ∪ hFinite52.toFinset with hT
+  have hNotMemT1 : ∀ w ∉ T, w ∉ T1 := fun w hw h => hw (by simp [hT, h])
+  have hNotMemJ : ∀ w ∉ T, w ∉ placesJ := fun w hw h => hw (by simp [hT, h])
+  have hNotMemU : ∀ w ∉ T, w ∉ placesU := fun w hw h => hw (by simp [hT, h])
+  have hValEqOne : ∀ w ∉ T, PrimeFieldClosure w = 1 := fun w hw => by
     by_contra h
     exact hw (by simp [hT, h])
   set c : FinitePlace F → ℝ := fun w =>
     if ∃ t, w (u (b w) t) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 with hc
-  have hCoeffEq9 : ∀ w ∉ T, c w = 0 := fun w hw => by
+  have hCoeffZero : ∀ w ∉ T, c w = 0 := fun w hw => by
     simp only [hc]
     rw [if_neg]
     push_neg
-    exact fun t => hTCube w (hOutsideT w hw) (b w, t) (hu0 w t)
+    exact fun t => hPlacesU w (hNotMemU w hw) (b w, t) (hu0 w t)
   have hy0 : y ≠ 0 := fun h0 => hy (congrFun h0 i₀)
-  have hInfiniteSupPos : ∀ v : InfinitePlace F, 0 < ⨆ i, v (y i) := fun v =>
+  have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ i, v (y i) := fun v =>
     lt_of_lt_of_le ((InfinitePlace.pos_iff (w := v)).2 hy)
       (le_ciSup (f := fun i => v (y i)) (Finite.bddAbove_range _) i₀)
-  have hFiniteSupPos : ∀ w : FinitePlace F, 0 < ⨆ i, w (y i) := fun w =>
+  have hFinSupPos : ∀ w : FinitePlace F, 0 < ⨆ i, w (y i) := fun w =>
     lt_of_lt_of_le ((FinitePlace.pos_iff (w := w)).2 hy)
       (le_ciSup (f := fun i => w (y i)) (Finite.bddAbove_range _) i₀)
   have hinf : ∀ v : InfinitePlace F, (v.mult : ℝ) * Real.log (⨆ i, v (y i)) ≤
@@ -67,7 +67,7 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
     have hj := (InfinitePlace.pos_iff (w := v)).2 (hJInfNe v)
     have hK : 0 < infScale v := lt_of_lt_of_le zero_lt_one (hInfOneLe v)
     rw [← mul_add, ← Real.log_mul hj.ne' hK.ne']
-    refine mul_le_mul_of_nonneg_left (Real.log_le_log (hInfiniteSupPos v) ?_) (Nat.cast_nonneg _)
+    refine mul_le_mul_of_nonneg_left (Real.log_le_log (hInfSupPos v) ?_) (Nat.cast_nonneg _)
     rw [mul_comm]
     exact ciSup_le (hInfBound3 v)
   have hfin : ∀ w : FinitePlace F,
@@ -77,7 +77,7 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
     have hK : 0 < PrimeFieldClosure w := lt_of_lt_of_le zero_lt_one (hFinOneLe w)
     have : Real.log (⨆ i, w (y i)) ≤ Real.log (w (j (b w))) + Real.log (PrimeFieldClosure w) := by
       rw [← Real.log_mul hj.ne' hK.ne']
-      refine Real.log_le_log (hFiniteSupPos w) ?_
+      refine Real.log_le_log (hFinSupPos w) ?_
       rw [mul_comm]
       exact ciSup_le (hFinBound3 w)
     linarith
@@ -85,10 +85,10 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
     refine le_antisymm (ciSup_le fun i => ?_) ?_
     · by_cases hi : y i = 0
       · rw [hi, map_zero]; exact zero_le_one
-      · rw [hT1 w (hInvTLe2 w hw) i hi]
-    · rw [← hT1 w (hInvTLe2 w hw) i₀ hy]
+      · rw [hT1Spec w (hNotMemT1 w hw) i hi]
+    · rw [← hT1Spec w (hNotMemT1 w hw) i₀ hy]
       exact le_ciSup (f := fun i => w (y i)) (Finite.bddAbove_range _) i₀
-  have hValJOne : ∀ w ∉ T, w (j (b w)) = 1 := fun w hw => hUpperBound w (hHundredLeTSq w hw) _ (hJFinNe w)
+  have hValJEqOne : ∀ w ∉ T, w (j (b w)) = 1 := fun w hw => hPlacesJ w (hNotMemJ w hw) _ (hJFinNe w)
   have hH : logHeight y = ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (⨆ i, v (y i)) +
       ∑ w ∈ T, Real.log (⨆ i, w (y i)) := by
     rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hy0,
@@ -96,10 +96,10 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
         by_contra hShiftX3
         exact hw (hout w hShiftX3))]
     have h1 : 0 < ∏ v : InfinitePlace F, (⨆ i, v (y i)) ^ v.mult :=
-      Finset.prod_pos fun v _ => pow_pos (hInfiniteSupPos v) _
-    have h2 : 0 < ∏ w ∈ T, ⨆ i, w (y i) := Finset.prod_pos fun w _ => hFiniteSupPos w
-    rw [Real.log_mul h1.ne' h2.ne', Real.log_prod (fun v _ => (pow_pos (hInfiniteSupPos v) _).ne'),
-      Real.log_prod (fun w _ => (hFiniteSupPos w).ne')]
+      Finset.prod_pos fun v _ => pow_pos (hInfSupPos v) _
+    have h2 : 0 < ∏ w ∈ T, ⨆ i, w (y i) := Finset.prod_pos fun w _ => hFinSupPos w
+    rw [Real.log_mul h1.ne' h2.ne', Real.log_prod (fun v _ => (pow_pos (hInfSupPos v) _).ne'),
+      Real.log_prod (fun w _ => (hFinSupPos w).ne')]
     simp only [Real.log_pow]
   have hS : placeLogSum j u a b = ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (j (a v))) +
       ∑ w ∈ T, (Real.log (w (j (b w))) - c w) := by
@@ -108,17 +108,17 @@ theorem log_height_le_of_local_estimates {F B κ η : Type} [Field F] [NumberFie
     rw [finsum_eq_sum_of_support_subset (s := T) _ (fun w hw => by
       by_contra hShiftX3
       refine hw ?_
-      have := hCoeffEq9 w hShiftX3
+      have := hCoeffZero w hShiftX3
       simp only [hc] at this
-      simp only [hValJOne w hShiftX3, Real.log_one, this, sub_zero])]
+      simp only [hValJEqOne w hShiftX3, Real.log_one, this, sub_zero])]
   have hK : ∑ᶠ w, Real.log (PrimeFieldClosure w) = ∑ w ∈ T, Real.log (PrimeFieldClosure w) :=
     finsum_eq_sum_of_support_subset (s := T) _ (fun w hw => by
       by_contra hShiftX3
-      exact hw (by simp only [hOneEstimate w hShiftX3, Real.log_one]))
+      exact hw (by simp only [hValEqOne w hShiftX3, Real.log_one]))
   have hC : ∑ᶠ w, c w = ∑ w ∈ T, c w :=
     finsum_eq_sum_of_support_subset (s := T) _ (fun w hw => by
       by_contra hShiftX3
-      exact hw (hCoeffEq9 w hShiftX3))
+      exact hw (hCoeffZero w hShiftX3))
   have hA := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hinf v
   have hB := Finset.sum_le_sum fun w (_ : w ∈ T) => hfin w
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hB
@@ -163,10 +163,10 @@ theorem sum_log_norm_le_boundary_count (ω : importedLogForms ρ) {F : Type} [Fi
     (P : FinitePlace F → Prop) (hP : ∀ w, P w → ∀ o', ω.Λ o' = ∅ → ∃ j, w (z o') < w (z j)) :
     ∑ᶠ w : FinitePlace F, (if P w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
       ω.boundaryCount2 z := by
-  have hLogNormBound : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
+  have hLogNormNonneg : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
     fun w => Real.log_nonneg <| by
       exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w.maximalIdeal).le
-  have hPowLe : {w : FinitePlace F | ∀ o', ω.Λ o' = ∅ → ∃ j, w (z o') < w (z j)} ⊆
+  have hSetSubset : {w : FinitePlace F | ∀ o', ω.Λ o' = ∅ → ∃ j, w (z o') < w (z j)} ⊆
       ⋃ l, {w : FinitePlace F | 1 < w (z l)} := fun w hw => by
     obtain ⟨l, hl⟩ := hw o ho
     rw [hzOne2, map_one] at hl
@@ -182,21 +182,21 @@ theorem sum_log_norm_le_boundary_count (ω : importedLogForms ρ) {F : Type} [Fi
   have hFiniteSupport4 : (Function.support fun w : FinitePlace F =>
       if ∀ o', ω.Λ o' = ∅ → ∃ j, w (z o') < w (z j) then
         Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Finite :=
-    hFiniteUnion.subset fun w hw => hPowLe (by
+    hFiniteUnion.subset fun w hw => hSetSubset (by
       by_contra h
       exact hw (if_neg h))
   have hSupportBound5 : (Function.support fun w : FinitePlace F =>
       if P w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Finite :=
-    hFiniteUnion.subset fun w hw => hPowLe (by
+    hFiniteUnion.subset fun w hw => hSetSubset (by
       by_contra h
-      refine hw (if_neg fun hGeneratedAux => h (hP w hGeneratedAux)))
+      refine hw (if_neg fun hCond => h (hP w hCond)))
   rw [boundary_count_eq_sum_finite_places]
   refine finsum_le_finsum hSupportBound5 hFiniteSupport4 fun w => ?_
-  by_cases hGeneratedAux : P w
-  · rw [if_pos hGeneratedAux, if_pos (hP w hGeneratedAux)]
-  · rw [if_neg hGeneratedAux]
+  by_cases hCond : P w
+  · rw [if_pos hCond, if_pos (hP w hCond)]
+  · rw [if_neg hCond]
     split_ifs
-    · exact hLogNormBound w
+    · exact hLogNormNonneg w
     · exact le_rfl
 
 end ArithmeticResults.LogCotangent2.LocalHeightEstimates

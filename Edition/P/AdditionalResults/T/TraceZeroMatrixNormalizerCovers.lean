@@ -67,19 +67,19 @@ theorem card_le_of_pairs_pow_eq {F : Type} [Field F] (n : F) {α : Type} (s : Fi
   rw [Finset.card_product]
   exact Nat.mul_le_mul c c
 
-theorem exists_frame_nilpotent (hTwentyFour : (24 : ZMod p) ≠ 0) (n : ZMod p) : ∃ W V, hFrame10 !![0, 0; 1, 0] n W V := by
+theorem exists_frame_nilpotent (hTwentyFourNe : (24 : ZMod p) ≠ 0) (n : ZMod p) : ∃ W V, hFrame10 !![0, 0; 1, 0] n W V := by
   let s := Finset.univ.filter fun x : ZMod p × ZMod p => x.1 ^ 24 = n ∧ x.2 ^ 24 = n ∧ x.1 ≠ x.2 ∧ x.1 * x.2 ≠ 0
-  have normalize_permutation_endpoints : ∀ A : ModMatrix p, OrthogonalToSubspace (LinearMap.ker (entryLinearMap _ _ 0 1)) A → A = A 1 0 • !![0, 0; 1, 0] := fun A h => by
+  have hKerMatrixForm : ∀ A : ModMatrix p, OrthogonalToSubspace (LinearMap.ker (entryLinearMap _ _ 0 1)) A → A = A 1 0 • !![0, 0; 1, 0] := fun A h => by
     have a := h !![1, 0; 0, 0] (by simp)
     have b := h !![0, 0; 1, 0] (by simp)
     have c := h !![0, 0; 0, 1] (by simp)
     simp [trace_pairing_eq_entries] at a b c
     simp [matrix_ext_iff_entries, a, b, c]
   have pd : ∀ A : ModMatrix p, OrthogonalToSubspace (LinearMap.ker (entryLinearMap _ _ 0 1)) A → A.det = 0 := fun A h => by
-    rw [normalize_permutation_endpoints A h]; simp
+    rw [hKerMatrixForm A h]; simp
   refine ⟨{LinearMap.ker (entryLinearMap _ _ 0 1)}, s.image fun x => span _ {!![x.1, 0; 0, x.2], !![0, 0; 1, 0]},
     by simp, Finset.card_image_le.trans ((card_le_of_pairs_pow_eq n s id (Set.injOn_id _) (by simp +contextual [s])).trans (by simp)),
-    fun U hU => Finset.mem_singleton.1 hU ▸ ⟨⟨?_, .inl ⟨by simp, pd⟩⟩, fun A d h => ?_, fun _ A h => ⟨_, normalize_permutation_endpoints A h⟩⟩,
+    fun U hU => Finset.mem_singleton.1 hU ▸ ⟨⟨?_, .inl ⟨by simp, pd⟩⟩, fun A d h => ?_, fun _ A h => ⟨_, hKerMatrixForm A h⟩⟩,
     Finset.forall_mem_image.2 fun x hx => ?_, fun A d ⟨c, e⟩ => ?_⟩
   · have := LinearMap.finrank_range_add_finrank_ker (entryLinearMap (ZMod p) (ZMod p) (0 : Fin 2) (1 : Fin 2))
     rw [LinearMap.range_eq_top.2 fun a => ⟨!![0, a; 0, 0], rfl⟩, finrank_matrix] at this
@@ -91,19 +91,19 @@ theorem exists_frame_nilpotent (hTwentyFour : (24 : ZMod p) ≠ 0) (n : ZMod p) 
   · simp [s] at hx
     exact ⟨schemeClass_two_span_pair (by simp +contextual [matrix_ext_iff_entries, hx]) (by simp [hx]), by simp [mem_span_pair, matrix_ext_iff_entries]; grind⟩
   have z : A 0 1 = 0 := by simpa [mul_apply, vecMul, dotProduct] using (matrix_ext_iff_entries.1 e).1
-  refine ⟨⟨_, Finset.mem_singleton_self _, z⟩, fun q exists_bezout_on_zero_locus => ?_⟩
+  refine ⟨⟨_, Finset.mem_singleton_self _, z⟩, fun q hNotScalar => ?_⟩
   rw [det_fin_two, z, zero_mul, sub_zero] at d
   have w : ∀ k : ℕ, (A ^ k) 0 1 = 0 ∧ (A ^ k) 0 0 = A 0 0 ^ k ∧ (A ^ k) 1 1 = A 1 1 ^ k ∧
       (A 0 0 = A 1 1 → (A ^ k) 1 0 * A 0 0 = k * A 1 0 * A 0 0 ^ k) := fun k => by
     induction k with
     | zero => simp
     | succ k ih => simp only [pow_succ, mul_apply, Fin.sum_univ_two, z, Nat.cast_succ]; grind
-  obtain ⟨-, hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩ := w 24
-  rw [q] at hWidthBound two_mul_dist_le_of_geodesics hMul7
+  obtain ⟨-, hWidthBound, hPowerRelation, hPowerSpec⟩ := w 24
+  rw [q] at hWidthBound hPowerRelation hPowerSpec
   refine ⟨_, Finset.mem_image_of_mem _ (a := (A 0 0, A 1 1)) (Finset.mem_filter.2 ⟨Finset.mem_univ _,
-    by simpa using hWidthBound.symm, by simpa using two_mul_dist_le_of_geodesics.symm, fun k : A 0 0 = A 1 1 => exists_bezout_on_zero_locus (A 0 0) ?_, d⟩),
+    by simpa using hWidthBound.symm, by simpa using hPowerRelation.symm, fun k : A 0 0 = A 1 1 => hNotScalar (A 0 0) ?_, d⟩),
     mem_span_pair.2 ⟨1, A 1 0, by simp [matrix_ext_iff_entries, z]⟩⟩
-  have : A 1 0 = 0 := by simpa [hTwentyFour, left_ne_zero_of_mul d] using hMul7 k
+  have : A 1 0 = 0 := by simpa [hTwentyFourNe, left_ne_zero_of_mul d] using hPowerSpec k
   simp [matrix_ext_iff_entries, z, k, this]
 
 theorem ext_main (h2 : (2 : ZMod p) ≠ 0) (n : ZMod p) {D : ZMod p} (hD : D ≠ 0) : ∃ W V, hFrame10 !![0, D; 1, 0] n W V := by
@@ -113,7 +113,7 @@ theorem ext_main (h2 : (2 : ZMod p) ≠ 0) (n : ZMod p) {D : ZMod p} (hD : D ≠
   have c2 : IsAdmissibleSubspace 2 (span (ZMod p) {!![1, 0; 0, -1], !![0, D; -1, 0]}) := schemeClass_two_span_pair (by simp +contextual [matrix_ext_iff_entries]) (by simp)
   obtain ⟨r, hr⟩ := IsAlgClosed.exists_eq_mul_self (algebraMap _ (AlgebraicClosure (ZMod p)) D)
   set f := algebraMap (ZMod p) (AlgebraicClosure (ZMod p))
-  have norm_charpoly_root_le : ∀ r, f D = r * r → ∀ x ∈ s, (f x.1 + f x.2 * r) ^ 24 = f n := fun r hr x hx => by
+  have hLinearFormPowEq : ∀ r, f D = r * r → ∀ x ∈ s, (f x.1 + f x.2 * r) ^ 24 = f n := fun r hr x hx => by
     have w : ∀ k : ℕ, f ((!![x.1, x.2 * D; x.2, x.1] ^ k) 1 0) * r + f ((!![x.1, x.2 * D; x.2, x.1] ^ k) 1 1) =
         (f x.1 + f x.2 * r) ^ k := fun k => by
       induction k with
@@ -127,13 +127,13 @@ theorem ext_main (h2 : (2 : ZMod p) ≠ 0) (n : ZMod p) {D : ZMod p} (hD : D ≠
       (s.image fun x => span _ {!![1, 0; 0, -1], !![x.1, x.2 * D; x.2, x.1]}), Finset.card_le_two,
     (Finset.card_insert_le _ _).trans (Nat.succ_le_succ (Finset.card_image_le.trans (card_le_of_pairs_pow_eq (f n) s
       (fun x => (f x.1 + f x.2 * r, f x.1 + f x.2 * -r)) (fun x _ y _ e => ?_)
-      fun x hx => ⟨norm_charpoly_root_le r hr x hx, norm_charpoly_root_le _ (by simpa using hr) x hx⟩))), fun U hU => ?_,
+      fun x hx => ⟨hLinearFormPowEq r hr x hx, hLinearFormPowEq _ (by simpa using hr) x hx⟩))), fun U hU => ?_,
     Finset.forall_mem_insert _ _ _ |>.2 ⟨⟨c2, by simp [mem_span_pair, matrix_ext_iff_entries]; grind⟩,
-      Finset.forall_mem_image.2 fun x hx => ?_⟩, fun A d h => ⟨by simpa using (companion_planeNorm_iff_mem_spans hD d).1 h, fun q exists_bezout_on_zero_locus => ?_⟩⟩
+      Finset.forall_mem_image.2 fun x hx => ?_⟩, fun A d h => ⟨by simpa using (companion_planeNorm_iff_mem_spans hD d).1 h, fun q hNotScalar => ?_⟩⟩
   · obtain ⟨a, b⟩ := Prod.ext_iff.1 e
-    have hrZeroCond : r ≠ 0 := fun z => hD (by simpa [z] using hr)
+    have hRNeZero : r ≠ 0 := fun z => hD (by simpa [z] using hr)
     have k : x.1 = y.1 := mul_left_cancel₀ h2 (f.injective (by simp only [map_mul, map_ofNat]; linear_combination a + b))
-    exact Prod.ext k (f.injective (by simpa [k, hrZeroCond] using a))
+    exact Prod.ext k (f.injective (by simpa [k, hRNeZero] using a))
   · rw [if_neg (by simpa using hD)]
     rcases Finset.mem_insert.1 hU with rfl | k
     · refine ⟨schemeClass_two_span_pair (by simp +contextual [matrix_ext_iff_entries]) (by simp), fun A d k => (companion_planeNorm_iff_mem_spans hD d).2 (k.imp_right fun k => ?_),
@@ -154,17 +154,17 @@ theorem ext_main (h2 : (2 : ZMod p) ≠ 0) (n : ZMod p) {D : ZMod p} (hD : D ≠
   · obtain ⟨a, b, rfl⟩ := mem_span_pair.1 k
     have e : a • (1 : ModMatrix p) + b • !![0, D; 1, 0] = !![a, b * D; b, a] := by simp [matrix_ext_iff_entries]
     exact ⟨_, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (a := (a, b)) (Finset.mem_filter.2
-      ⟨Finset.mem_univ _, e ▸ q, fun z : b = 0 => exists_bezout_on_zero_locus a (by rw [z, zero_smul, add_zero])⟩)), e ▸ subset_span (by simp)⟩
+      ⟨Finset.mem_univ _, e ▸ q, fun z : b = 0 => hNotScalar a (by rw [z, zero_smul, add_zero])⟩)), e ▸ subset_span (by simp)⟩
   · exact ⟨_, Finset.mem_insert_self _ _, k⟩
 
 theorem la (hp : 37 ≤ p) (h : φ ≠ 0) (t : φ.trace = 0) (n : ZMod p) : ∃ W V, hFrame10 φ n W V := by
-  have hTwentyFour : (24 : ZMod p) ≠ 0 := fun z => absurd (Nat.le_of_dvd (by norm_num)
+  have hTwentyFourNe : (24 : ZMod p) ≠ 0 := fun z => absurd (Nat.le_of_dvd (by norm_num)
     ((ZMod.natCast_eq_zero_iff 24 p).1 (by exact_mod_cast z))) (by omega)
-  have h2 : (2 : ZMod p) ≠ 0 := fun z => hTwentyFour (by linear_combination 12 * z)
+  have h2 : (2 : ZMod p) ≠ 0 := fun z => hTwentyFourNe (by linear_combination 12 * z)
   obtain ⟨g, d, e⟩ := exists_conj_companion_of_trace_zero h2 h t
   obtain ⟨W, V, a, b, c, f, k⟩ : ∃ W V, hFrame10 !![0, -φ.det; 1, 0] n W V := by
     by_cases z : -φ.det = 0
-    exacts [z ▸ exists_frame_nilpotent hTwentyFour n, ext_main h2 n z]
+    exacts [z ▸ exists_frame_nilpotent hTwentyFourNe n, ext_main h2 n z]
   generalize !![0, -φ.det; 1, 0] = ψ at e c k
   subst e
   obtain ⟨g, rfl⟩ := (isUnit_iff_isUnit_det g).2 d.isUnit
@@ -186,7 +186,7 @@ theorem la (hp : 37 ≤ p) (h : φ ≠ 0) (t : φ.trace = 0) (n : ZMod p) : ∃ 
   · obtain ⟨A, rfl⟩ := on A
     rw [det_units_conj, nm, Units.conj_pow]
     refine fun x y => (k A x y).imp (fun ⟨U, u, v⟩ => ⟨_, Finset.mem_image_of_mem _ u, (mul_mul_mem_modularAction_iff d d').2 v⟩)
-      fun z q exists_bezout_on_zero_locus => (z ?_ fun c e => exists_bezout_on_zero_locus c (by simp [e])).elim fun U u =>
+      fun z q hNotScalar => (z ?_ fun c e => hNotScalar c (by simp [e])).elim fun U u =>
         ⟨_, Finset.mem_image_of_mem _ u.1, (mul_mul_mem_modularAction_iff d d').2 u.2⟩
     rwa [Units.mul_inv_eq_iff_eq_mul, smul_one_mul, ← mul_smul_one, Units.mul_right_inj] at q
 

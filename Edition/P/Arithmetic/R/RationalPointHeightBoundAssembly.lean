@@ -50,13 +50,13 @@ theorem parameter_bounds_of_sum_ge_sixteen {a N s : ℕ} (hs : a + N + 2 = s) (h
 
 theorem parameter_input_le_delta_pow {δ N B g : ℕ} (hδ : 2 ≤ δ) (hN : N ≤ δ) (hB : B ≤ hCompat8 (28 * δ ^ 9) N ^ g) :
     auxiliary_arithmetic_input scaledMonicPolynomial eliminationHeightConstant combinedHeightConstant degreeSixteenBound (fun _ => B) (28 * δ ^ 9) N ≤ δ ^ (14 * (59 + 8 * g)) := by
-  have hGrowth : 2 ^ 8 * δ ≤ δ ^ 9 := by rw [pow_succ δ 8]; exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hδ 8)
-  have hFour : 2 ^ 5 * δ ^ 9 ≤ δ ^ 14 := by
+  have hDeltaNine : 2 ^ 8 * δ ≤ δ ^ 9 := by rw [pow_succ δ 8]; exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hδ 8)
+  have hDeltaFourteen : 2 ^ 5 * δ ^ 9 ≤ δ ^ 14 := by
     rw [show δ ^ 14 = δ ^ 5 * δ ^ 9 by ring]; exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hδ 5)
   obtain ⟨s, hs⟩ : ∃ s, 28 * δ ^ 9 + N + 2 = s := ⟨_, rfl⟩
   have hSixteenLe : 16 ≤ s := by omega
-  obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := parameter_bounds_of_sum_ge_sixteen hs hSixteenLe
-  have widthFactor : B + 1 ≤ 2 * (s ^ 8) ^ g := by
+  obtain ⟨c1, c2, hDiscrBound, hHeightBound⟩ := parameter_bounds_of_sum_ge_sixteen hs hSixteenLe
+  have hBSuccLe : B + 1 ≤ 2 * (s ^ 8) ^ g := by
     have := hB.trans (Nat.pow_le_pow_left c1 g)
     have : 1 ≤ (s ^ 8) ^ g := Nat.one_le_pow _ _ (by positivity)
     omega
@@ -75,24 +75,24 @@ theorem height_le_pow_mul_add {x H T D t h C : ℝ} {e e' : ℕ} (hx : 2 ≤ x) 
   have a1 := pow_le_pow_left₀ (by linarith) h2 210
   have a2 := pow_le_pow_left₀ (by linarith) h2 6
   have a3 : 1 ≤ (x ^ 2) ^ 210 := one_le_pow₀ (one_le_pow₀ h1)
-  have hMulLeftLe : 1 ≤ x ^ e := one_le_pow₀ h1
-  have hMulRightLe : x ^ (e + 434) = x ^ 2 * ((x ^ 2) ^ 6 * (x ^ e * (x ^ 2) ^ 210)) := by ring
-  have hGrowth10 : 0 ≤ (x + 2) ^ 6 := by positivity
+  have hOneLePow : 1 ≤ x ^ e := one_le_pow₀ h1
+  have hPowSplit : x ^ (e + 434) = x ^ 2 * ((x ^ 2) ^ 6 * (x ^ e * (x ^ 2) ^ 210)) := by ring
+  have hSixthPowNonneg : 0 ≤ (x + 2) ^ 6 := by positivity
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1 he) (by linarith))
-  rw [hMulRightLe]
+  rw [hPowSplit]
   generalize (x ^ 2) ^ 210 = c at *
   generalize (x + 2) ^ 210 = c' at *
   generalize (x ^ 2) ^ 6 = a at *
   generalize (x + 2) ^ 6 = a' at *
   generalize x ^ e = y at *
-  have prodB : H + T ≤ c * (H + T) := le_mul_of_one_le_left (by linarith) a3
-  have b1 : D + T ≤ 2 * (c * (H + T)) := by linarith [mul_le_mul_of_nonneg_right a1 (show 0 ≤ H + T by linarith)]
-  have b2 : t ≤ y * (2 * (c * (H + T))) :=
-    ht.trans ((mul_le_mul_of_nonneg_left b1 hC₀).trans (mul_le_mul_of_nonneg_right hC (by linarith)))
-  have first_index_card_le_two_pow_T : c * (H + T) ≤ y * (c * (H + T)) := le_mul_of_one_le_left (by linarith) hMulLeftLe
-  have first_construction_cost_le_size : h ≤ a * (3 * (y * (c * (H + T)))) :=
-    hh.trans ((mul_le_mul_of_nonneg_left (by linarith) hGrowth10).trans (mul_le_mul_of_nonneg_right a2 (by linarith)))
-  have first_size_le_two_pow_T := mul_le_mul_of_nonneg_right (show 3 ≤ x ^ 2 by linarith)
+  have hSumLeScaled : H + T ≤ c * (H + T) := le_mul_of_one_le_left (by linarith) a3
+  have hDTLe : D + T ≤ 2 * (c * (H + T)) := by linarith [mul_le_mul_of_nonneg_right a1 (show 0 ≤ H + T by linarith)]
+  have htBound : t ≤ y * (2 * (c * (H + T))) :=
+    ht.trans ((mul_le_mul_of_nonneg_left hDTLe hC₀).trans (mul_le_mul_of_nonneg_right hC (by linarith)))
+  have hScaledLeY : c * (H + T) ≤ y * (c * (H + T)) := le_mul_of_one_le_left (by linarith) hOneLePow
+  have hhBound : h ≤ a * (3 * (y * (c * (H + T)))) :=
+    hh.trans ((mul_le_mul_of_nonneg_left (by linarith) hSixthPowNonneg).trans (mul_le_mul_of_nonneg_right a2 (by linarith)))
+  have hThreeMulLe := mul_le_mul_of_nonneg_right (show 3 ≤ x ^ 2 by linarith)
     (show 0 ≤ a * (y * (c * (H + T))) from mul_nonneg (by linarith) (by linarith))
   linarith
 
@@ -102,12 +102,12 @@ theorem combined_exponent_le_two_pow {g g' : ℕ} (h : 14 + g = g') : 14 * (59 +
   omega
 
 theorem all_degrees_mordell_of_witt (hC : uniformWittVanishing) : sourceMordell := by
-  intro δ K _ _ i G H hdeg hHigh hH P hP j
-  obtain ⟨N, hN, G', α, β, lam, hData4, hDerivAux, hPeriod⟩ := auxiliary_bound_of_extension_data exists_plane_model_with_height_bounds ramified_place_uniformizer_representation
+  intro δ K _ _ i G H hGRel hGSpec hH P hP j
+  obtain ⟨N, hN, G', α, β, lam, hData, hDerivAux, hPeriod⟩ := auxiliary_bound_of_extension_data exists_plane_model_with_height_bounds ramified_place_uniformizer_representation
     (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation iterated_derivative_numerator_bound) bounded_integral_generator_equation
-    exists_shift_large_norm_denominator planeModelNormBound_holds δ K i G H hdeg hHigh hH
-  obtain ⟨B, hB, hRelation⟩ := hC _ (D.five_le_curve_bound (28 * δ ^ 9) N)
-  have hδ : 2 ≤ δ := hData4.N2.trans hN
+    exists_shift_large_norm_denominator planeModelNormBound_holds δ K i G H hGRel hGSpec hH
+  obtain ⟨B, hB, hBSpec⟩ := hC _ (D.five_le_curve_bound (28 * δ ^ 9) N)
+  have hδ : 2 ≤ δ := hData.N2.trans hN
   have hx : (2 : ℝ) ≤ δ := by exact_mod_cast hδ
   have hHNonneg : 0 ≤ H := (D.TranscendenceBasisAlgSize.height_nonneg4 _).trans (hH 0)
   have hT := one_le_field_constant2.trans (field_constant_le_source_constant K)
@@ -125,6 +125,6 @@ theorem all_degrees_mordell_of_witt (hC : uniformWittVanishing) : sourceMordell 
       (by linarith) (le_trans (by linarith) (le_mul_of_one_le_left
         (by linarith [D.TranscendenceBasisAlgSize.height_nonneg4 (P j)]) (one_le_pow₀ (by linarith))))
   · exact height_le_pow_mul_add hx hHNonneg hT (Nat.cast_nonneg _) hb he (hDerivAux.trans hfe)
-      (parameter_height_le_of_reductions integral_model_reduction_holds compatible_torsion_basis_height_elimination nondegenerate_reduction_bound lift_nonvanishing_bound_pow_sixteen D.single_witt_witness (hRelation K) hData4 hst) h
+      (parameter_height_le_of_reductions integral_model_reduction_holds compatible_torsion_basis_height_elimination nondegenerate_reduction_bound lift_nonvanishing_bound_pow_sixteen D.single_witt_witness (hBSpec K) hData hst) h
 
 end ArithmeticCore.EffectiveDiophantineBounds.SourceBounds

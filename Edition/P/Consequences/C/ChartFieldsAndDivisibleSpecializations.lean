@@ -14,8 +14,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.UniformFrameExistenceStatement
 open importedLogForms
 
-theorem adjoin_eq_of_chart_representatives {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L]
-    [Algebra S.E L] {W : S.G.RationalPoint2 L}
+theorem adjoin_eq_of_chart_representatives {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] {W : S.G.RationalPoint2 L}
     {b b' : Fin (S.r + 1)} {y y' : Fin (S.r + 1) → L} (hy : W.Has2 y) (hy' : W.Has2 y') (hb : S.ω.InChart2 b y)
     (hb' : S.ω.InChart2 b' y') :
     IntermediateField.adjoin S.E (Set.range y) = IntermediateField.adjoin S.E (Set.range y') := by
@@ -37,7 +36,7 @@ theorem adjoin_eq_of_chart_representatives {S : ProductCompatibility} {L : Type}
 theorem divisible_of_specialisations_eq_group {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L]
     [IsScalarTower S.k S.E L] (δ : S.G.RationalPoint2 L) {H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.specialisations δ = H) :
     isDivisibleSubgroup H := by
-  have hClosed4 : ∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) p → p ∈ H := by
+  have hClosed : ∀ p : S.G.RationalPoint2 S.E, S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) p → p ∈ H := by
     intro p hp
     rw [← h] at hp
     have hp' : p ∈ S.specialisations δ := (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S δ p).1 hp
@@ -48,11 +47,11 @@ theorem divisible_of_specialisations_eq_group {S : ProductCompatibility} {L : Ty
   have hδ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ := by
     rw [← h]
     exact (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S δ δ).2 fun _ _ _ h0 => h0
-  refine ClosedSubgroupFiniteIndexModel.divisible_of_maximal_trdeg S H hClosed4 (d := d) ?_ hδ hy hb hd.ge H h
+  refine ClosedSubgroupFiniteIndexModel.divisible_of_maximal_trdeg S H hClosed (d := d) ?_ hδ hy hb hd.ge H h
   intro L' _ _ _ _ W hW b' y' hy' hb'
   rw [← h, ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises] at hW
-  obtain ⟨c, ξ, x, hξ, hx, hNormalizedChart, hxc, hrel⟩ := hW.local_model_log_estimate S.homogeneous
-  rw [← hd, adjoin_eq_of_chart_representatives hy' hx hb' hxc, adjoin_eq_of_chart_representatives hy hξ hb hNormalizedChart]
+  obtain ⟨c, ξ, x, hξ, hx, hxSpec, hxc, hrel⟩ := hW.local_model_log_estimate S.homogeneous
+  rw [← hd, adjoin_eq_of_chart_representatives hy' hx hb' hxc, adjoin_eq_of_chart_representatives hy hξ hb hxSpec]
   exact UsesStepsOfStabilizerClosure.trdeg_le_of_vanishing_imp ξ x hrel
 
 end ArithmeticResults.LogCotangent2.UniformFrameExistenceStatement

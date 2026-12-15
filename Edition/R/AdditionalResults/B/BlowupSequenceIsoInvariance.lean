@@ -96,15 +96,15 @@ private theorem regularParams_ringEquiv {R S : Type u} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] (e : R ≃+* S) (n : ℕ) (x : Fin n → R)
     (h : isRegularSystemOfParameters R n x) :
     isRegularSystemOfParameters S n (fun i => e (x i)) := by
-  obtain ⟨hSpan, hdim⟩ := h
+  obtain ⟨hParams, hdim⟩ := h
   have hle : Ideal.span (Set.range fun i => e (x i)) ≤ IsLocalRing.maximalIdeal S := by
     rw [Ideal.span_le]
     rintro z ⟨i, rfl⟩
     show e (x i) ∈ IsLocalRing.maximalIdeal S
     refine map_mem_maximalIdeal_of_ringEquiv e ?_
-    rw [← hSpan]
+    rw [← hParams]
     exact Ideal.subset_span ⟨i, rfl⟩
-  have hControl4 : IsLocalRing.maximalIdeal S ≤ Ideal.span (Set.range fun i => e (x i)) := by
+  have hMaxLe : IsLocalRing.maximalIdeal S ≤ Ideal.span (Set.range fun i => e (x i)) := by
     intro y hy
     have h1 : Ideal.span (Set.range x)
         ≤ Ideal.comap (e : R →+* S) (Ideal.span (Set.range fun i => e (x i))) := by
@@ -113,11 +113,11 @@ private theorem regularParams_ringEquiv {R S : Type u} [CommRing R] [CommRing S]
       simp only [SetLike.mem_coe, Ideal.mem_comap, RingHom.coe_coe]
       exact Ideal.subset_span ⟨i, rfl⟩
     have h2 : e.symm y ∈ IsLocalRing.maximalIdeal R := map_mem_maximalIdeal_of_ringEquiv e.symm hy
-    have h3 : e.symm y ∈ Ideal.span (Set.range x) := by rw [hSpan]; exact h2
+    have h3 : e.symm y ∈ Ideal.span (Set.range x) := by rw [hParams]; exact h2
     have h4 := h1 h3
     rw [Ideal.mem_comap] at h4
     simpa using h4
-  exact ⟨le_antisymm hle hControl4, hdim.trans (ringKrullDim_eq_of_ringEquiv e)⟩
+  exact ⟨le_antisymm hle hMaxLe, hdim.trans (ringKrullDim_eq_of_ringEquiv e)⟩
 
 private theorem regularParams_congr {R : Type u} [CommRing R] [IsLocalRing R]
     (n : ℕ) {x y : Fin n → R} (h : ∀ i, x i = y i) (hy : isRegularSystemOfParameters R n y) :
@@ -132,12 +132,12 @@ private theorem iso_square_inv {W Y Z T : Scheme.{u}} (a : W ≅ Y) (b : Z ≅ T
   rw [Iso.inv_comp_eq, ← Category.assoc, hw, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 private theorem eqToIso_structureMap {X : Scheme.{u}} (s : BlowupSequence2 X) {i j : ℕ}
-    (hij : i = j) : (eqToIso (congrArg s.modelOver hij)).hom ≫ s.structureMap2 j = s.structureMap2 i := by
+    (hij : i = j) : (eqToIso (congrArg s.obj2 hij)).hom ≫ s.structureMap2 j = s.structureMap2 i := by
   subst hij
   simp
 
-private theorem level_iso_comp_structure_map {X : Scheme.{u}} {B B' : BlowupSequence2 X}
-    (e : ∀ i : ℕ, i ≤ B.length → (B.modelOver i ≅ B'.modelOver i))
+private theorem stage_iso_comp_structure_map {X : Scheme.{u}} {B B' : BlowupSequence2 X}
+    (e : ∀ i : ℕ, i ≤ B.length → (B.obj2 i ≅ B'.obj2 i))
     (h0 : (e 0 (Nat.zero_le _)).hom ≫ B'.isoZero.hom = B.isoZero.hom)
     (hIndexLe9 : ∀ i : ℕ, ∀ hi : i < B.length,
         (e (i + 1) hi).hom ≫ B'.stepMap2 i = B.stepMap2 i ≫ (e i hi.le).hom) :
@@ -156,7 +156,7 @@ private theorem level_iso_comp_structure_map {X : Scheme.{u}} {B B' : BlowupSequ
       = B.stepMap2 n ≫ B.structureMap2 n
     rw [hIndexLe9 n hn, Category.assoc, ih hn.le]
 
-private theorem map_mem_support_of_mem_comap {Y Z : Scheme.{u}} (g : Y ⟶ Z)
+private theorem map_mem_support_of_mem_support_comap {Y Z : Scheme.{u}} (g : Y ⟶ Z)
     (I : Z.IdealSheafData) {x : Y} (hx : x ∈ (I.comap g).support) : g x ∈ I.support := by
   have h := Scheme.IdealSheafData.support_comap I g
   rw [h] at hx
@@ -167,7 +167,7 @@ private theorem inv_mem_support_comap {Y Z : Scheme.{u}} (g : Y ≅ Z) (I : Z.Id
   have hI : (I.comap g.hom).comap g.inv = I := by
     rw [← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id, Scheme.IdealSheafData.comap_id]
   have hx' : x ∈ ((I.comap g.hom).comap g.inv).support := by rw [hI]; exact hx
-  exact map_mem_support_of_mem_comap g.inv (I.comap g.hom) hx'
+  exact map_mem_support_of_mem_support_comap g.inv (I.comap g.hom) hx'
 
 private theorem isIso_restrict_of_eq {Y Z : Scheme.{u}} {f₁ f₂ : Y ⟶ Z} (hf : f₁ = f₂)
     (U : Z.Opens) (h : IsIso (f₁ ∣_ U)) : IsIso (f₂ ∣_ U) := by
@@ -181,12 +181,12 @@ private theorem isSnc_pullback_iso_inv {Y Y' X : Scheme.{u}} (g : Y ≅ Y') (p :
     (S : TopologicalSpace.Closeds X) (hS : hasSimpleNormalCrossings (preimageVanishingIdeal p S)) :
     hasSimpleNormalCrossings (preimageVanishingIdeal (g.inv ≫ p) S) := by
   intro y'
-  obtain ⟨hreg, U, hy, n, fs, J, hfJ, hIdealEq⟩ := hS (g.inv.base y')
+  obtain ⟨hreg, U, hy, n, fs, J, hFsSpec, hJSpec⟩ := hS (g.inv.base y')
   have hsi : IsIso (g.inv.stalkMap y') := inferInstance
   have hV : IsAffineOpen (g.inv ⁻¹ᵁ (U : Y.Opens)) := U.2.preimage_of_isIso g.inv
   have he : ∀ t, (asIso (g.inv.stalkMap y')).commRingCatIsoToRingEquiv t
       = (ConcreteCategory.hom (g.inv.stalkMap y')) t := fun _ => rfl
-  have hEstimate20 : ∀ s : Γ(Y, (U : Y.Opens)),
+  have hGermEq : ∀ s : Γ(Y, (U : Y.Opens)),
       (ConcreteCategory.hom (Y'.presheaf.germ (g.inv ⁻¹ᵁ (U : Y.Opens)) y' hy))
           ((ConcreteCategory.hom (g.inv.app (U : Y.Opens))) s)
         = (asIso (g.inv.stalkMap y')).commRingCatIsoToRingEquiv
@@ -198,11 +198,11 @@ private theorem isSnc_pullback_iso_inv {Y Y' X : Scheme.{u}} (g : Y ≅ Y') (p :
     fun i => (ConcreteCategory.hom (g.inv.app (U : Y.Opens))) (fs i), J, ?_, ?_⟩
   · have := hreg
     exact IsRegularLocalRing.of_ringEquiv (asIso (g.inv.stalkMap y')).commRingCatIsoToRingEquiv
-  · refine regularParams_congr n (fun i => hEstimate20 (fs i)) ?_
+  · refine regularParams_congr n (fun i => hGermEq (fs i)) ?_
     exact regularParams_ringEquiv
       (asIso (g.inv.stalkMap y')).commRingCatIsoToRingEquiv n
       (fun i => (ConcreteCategory.hom
-        (Y.presheaf.germ (U : Y.Opens) (g.inv.base y') hy)) (fs i)) hfJ
+        (Y.presheaf.germ (U : Y.Opens) (g.inv.base y') hy)) (fs i)) hFsSpec
   · have h1 : (preimageVanishingIdeal (g.inv ≫ p) S).ideal ⟨g.inv ⁻¹ᵁ (U : Y.Opens), hV⟩
         = PrimeSpectrum.vanishingIdeal
             (⇑hV.fromSpec ⁻¹' (⇑(g.inv ≫ p) ⁻¹' (S : Set X))) := by
@@ -213,7 +213,7 @@ private theorem isSnc_pullback_iso_inv {Y Y' X : Scheme.{u}} (g : Y ≅ Y') (p :
     have hcomp : (⇑(g.inv ≫ p) ⁻¹' (S : Set X)) = ⇑g.inv ⁻¹' (⇑p ⁻¹' (S : Set X)) := by
       ext z
       simp
-    rw [h1, hcomp, vanishingIdeal_preimage_affine_iso g.inv (⇑p ⁻¹' (S : Set X)) U hV, ← h2, hIdealEq,
+    rw [h1, hcomp, vanishingIdeal_preimage_affine_iso g.inv (⇑p ⁻¹' (S : Set X)) U hV, ← h2, hJSpec,
       Ideal.map_span]
     simp [map_prod]
 
@@ -241,49 +241,49 @@ theorem BlowupSequence2.IsSequenceIso.symm {X : Scheme.{u}} {B B' : BlowupSequen
 theorem BlowupSequence2.IsSequenceIso.trans {X : Scheme.{u}} {B B' B'' : BlowupSequence2 X}
     (h : B.IsSequenceIso B') (h' : B'.IsSequenceIso B'') : B.IsSequenceIso B'' := by
   obtain ⟨hL, e, h0, hIndexLe9, centerCompat4⟩ := h
-  obtain ⟨hL', g, hStepAux5, exists_generator_or_raising_bracket, hTailSpec2⟩ := h'
+  obtain ⟨hL', g, hgZero, hgStep, hgLast⟩ := h'
   have p1 : ((e 0 (Nat.zero_le _)).hom ≫ (g 0 (Nat.zero_le _)).hom) ≫ B''.isoZero.hom
       = B.isoZero.hom := by
-    rw [Category.assoc, hStepAux5, h0]
+    rw [Category.assoc, hgZero, h0]
   have p2 : ∀ (i : ℕ) (hi : i < B.length),
       ((e (i + 1) hi).hom ≫ (g (i + 1) (by omega)).hom) ≫ B''.stepMap2 i
         = B.stepMap2 i ≫ ((e i hi.le).hom ≫ (g i (by omega)).hom) := by
     intro i hi
     have hi' : i < B'.length := by omega
-    rw [Category.assoc, exists_generator_or_raising_bracket i hi', ← Category.assoc, hIndexLe9 i hi, Category.assoc]
+    rw [Category.assoc, hgStep i hi', ← Category.assoc, hIndexLe9 i hi, Category.assoc]
   have hCenterComap5 : ∀ (i : ℕ) (hi : i < B.length),
       (B''.center i).comap ((e i hi.le).hom ≫ (g i (by omega)).hom) = B.center i := by
     intro i hi
     have hi' : i < B'.length := by omega
-    rw [Scheme.IdealSheafData.comap_comp, hTailSpec2 i hi', centerCompat4 i hi]
+    rw [Scheme.IdealSheafData.comap_comp, hgLast i hi', centerCompat4 i hi]
   exact ⟨hL.trans hL', fun i hi => (e i hi) ≪≫ (g i (by omega)), p1, p2, hCenterComap5⟩
 
 theorem BlowupSequence2.IsSequenceIso.exists_topIso {X : Scheme.{u}} {B B' : BlowupSequence2 X}
     (h : B.IsSequenceIso B') :
     ∃ e : B.top ≅ B'.top, e.hom ≫ B'.finalMap = B.finalMap := by
   obtain ⟨hL, e, h0, hIndexLe9, _⟩ := h
-  refine ⟨e B.length le_rfl ≪≫ eqToIso (congrArg B'.modelOver hL), ?_⟩
+  refine ⟨e B.length le_rfl ≪≫ eqToIso (congrArg B'.obj2 hL), ?_⟩
   rw [BlowupSequence2.top_map_eq_stage_map_length, BlowupSequence2.top_map_eq_stage_map_length, Iso.trans_hom,
     Category.assoc, eqToIso_structureMap B' hL]
-  exact level_iso_comp_structure_map e h0 hIndexLe9 B.length le_rfl
+  exact stage_iso_comp_structure_map e h0 hIndexLe9 B.length le_rfl
 
-theorem IsResolutionSequence.of_equiv3 (k : Type u) [Field k] (X : Scheme.{u})
+theorem IsResolutionSequence.of_sequence_iso (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (CommRingCat.of k)) [AlgebraicGeometry.LocallyOfFiniteType f]
     {B B' : BlowupSequence2 X} (h : B.IsSequenceIso B') (hB : IsResolutionSequence k X f B) :
     IsResolutionSequence k X f B' := by
   obtain ⟨ε, hε⟩ := h.exists_topIso
-  obtain ⟨hs, hp, hiso, hd, hc, hCenter2⟩ := hB
-  have hMapEq12 : B'.finalMap = ε.inv ≫ B.finalMap := by
+  obtain ⟨hs, hp, hiso, hd, hc, hBSpec⟩ := hB
+  have hFinalEq : B'.finalMap = ε.inv ≫ B.finalMap := by
     rw [← hε, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  have hFirstProduct : AlgebraicGeometry.Smooth (B'.finalMap ≫ f) := by
+  have hSmoothComp : AlgebraicGeometry.Smooth (B'.finalMap ≫ f) := by
     have := hs
-    rw [hMapEq12, Category.assoc]
+    rw [hFinalEq, Category.assoc]
     infer_instance
-  have hSecondProduct : AlgebraicGeometry.IsProper B'.finalMap := by
+  have hProper : AlgebraicGeometry.IsProper B'.finalMap := by
     have := hp
-    rw [hMapEq12]
+    rw [hFinalEq]
     infer_instance
-  have hDeltaLe4 : CategoryTheory.IsIso
+  have hIsoRestrict : CategoryTheory.IsIso
       (AlgebraicGeometry.morphismRestrict B'.finalMap f.smoothLocus) := by
     have hres : IsIso (ε.hom ∣_ (B'.finalMap ⁻¹ᵁ f.smoothLocus)) := inferInstance
     have hA : IsIso (ε.hom ∣_ (B'.finalMap ⁻¹ᵁ f.smoothLocus) ≫ B'.finalMap ∣_ f.smoothLocus) := by
@@ -293,34 +293,34 @@ theorem IsResolutionSequence.of_equiv3 (k : Type u) [Field k] (X : Scheme.{u})
       exact h0
     exact IsIso.of_isIso_comp_left (ε.hom ∣_ (B'.finalMap ⁻¹ᵁ f.smoothLocus))
       (B'.finalMap ∣_ f.smoothLocus)
-  have fourCoordinateTensor : Dense (⇑B'.finalMap ⁻¹' (f.smoothLocus : Set X)) := by
+  have hDense : Dense (⇑B'.finalMap ⁻¹' (f.smoothLocus : Set X)) := by
     have hpre : ⇑B'.finalMap ⁻¹' (f.smoothLocus : Set X)
         = ⇑ε.inv ⁻¹' (⇑B.finalMap ⁻¹' (f.smoothLocus : Set X)) := by
-      rw [hMapEq12]
+      rw [hFinalEq]
       ext x
       simp
     rw [hpre]
     exact hd.preimage (isOpenMap_iso_hom ε.symm)
-  have hWidthLe : B'.centersSupportedOver ((nonSmoothLocus f : TopologicalSpace.Closeds X) : Set X) := by
+  have hBoundaryClosed : B'.centersSupportedOver ((nonSmoothLocus f : TopologicalSpace.Closeds X) : Set X) := by
     obtain ⟨hL, stageIso, h0, hIndexLe9, centerCompat4⟩ := h
     intro i hi x hx
     have hi' : i < B.length := by omega
     have hy := inv_mem_support_comap (stageIso i hi'.le) (B'.center i) hx
     rw [centerCompat4 i hi'] at hy
     have hFromSpec := hc i hi' _ hy
-    have hAux : (stageIso i hi'.le).hom ≫ B'.structureMap2 i = B.structureMap2 i :=
-      level_iso_comp_structure_map stageIso h0 hIndexLe9 i hi'.le
+    have hStructEq : (stageIso i hi'.le).hom ≫ B'.structureMap2 i = B.structureMap2 i :=
+      stage_iso_comp_structure_map stageIso h0 hIndexLe9 i hi'.le
     have hinv : (stageIso i hi'.le).inv ≫ B.structureMap2 i = B'.structureMap2 i := by
-      rw [← hAux, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-    have hVal2 : B'.structureMap2 i x = B.structureMap2 i ((stageIso i hi'.le).inv x) := by
+      rw [← hStructEq, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+    have hStructApply : B'.structureMap2 i x = B.structureMap2 i ((stageIso i hi'.le).inv x) := by
       rw [← hinv]
       simp
-    rw [hVal2]
+    rw [hStructApply]
     exact hFromSpec
-  have hDepthLe : hasSimpleNormalCrossings (preimageVanishingIdeal B'.finalMap (nonSmoothLocus f)) := by
-    rw [hMapEq12]
-    exact isSnc_pullback_iso_inv ε B.finalMap (nonSmoothLocus f) hCenter2
-  exact ⟨hFirstProduct, hSecondProduct, hDeltaLe4, fourCoordinateTensor, hWidthLe, hDepthLe⟩
+  have hImage : hasSimpleNormalCrossings (preimageVanishingIdeal B'.finalMap (nonSmoothLocus f)) := by
+    rw [hFinalEq]
+    exact isSnc_pullback_iso_inv ε B.finalMap (nonSmoothLocus f) hBSpec
+  exact ⟨hSmoothComp, hProper, hIsoRestrict, hDense, hBoundaryClosed, hImage⟩
 
 end SchemeGeometry
 

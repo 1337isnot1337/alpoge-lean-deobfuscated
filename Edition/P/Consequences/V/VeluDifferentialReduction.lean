@@ -29,38 +29,38 @@ private lemma velu_x_map_eq_linear_add_diff {L : Type} [Field L] [CharZero L] (h
 
 private lemma velu_weighted_discr_identity {L : Type} [Field L] [CharZero L]
     (hReduction31 : LinearDifferentialImageVanishing) (hSpecialization10 : WeierstrassLinearReduction) (hInput19 : VeluSummandDifferentialIdentity)
-    (hVAux : IsogenyDifferentialPullback) (A B α β α' β' : L) (p : ℕ) (hp : 1 ≤ p) (xs : ℕ → L)
+    (hStepInput10 : IsogenyDifferentialPullback) (A B α β α' β' : L) (p : ℕ) (hp : 1 ≤ p) (xs : ℕ → L)
     (hDiffAux5 : VeluDifferentialIdentity A B p xs)
-    (hBoundAux12 : ∃ h : RatFunc L, (RatFunc.C α' * veluXMap A B p xs + RatFunc.C β') /
+    (hRationalH : ∃ h : RatFunc L, (RatFunc.C α' * veluXMap A B p xs + RatFunc.C β') /
         (2 * (veluXMap A B p xs ^ 3 + RatFunc.C (veluCoeffA A p xs) * veluXMap A B p xs +
           RatFunc.C (veluCoeffB A B p xs))) =
       (RatFunc.C α * RatFunc.X + RatFunc.C β) / (2 * weierstrassCubic2 A B) + weierstrassDifferentialOperator A B h)
     (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
-    (hDeltaAux : 4 * veluCoeffA A p xs ^ 3 + 27 * veluCoeffB A B p xs ^ 2 ≠ 0)
+    (hDiscrNe3 : 4 * veluCoeffA A p xs ^ 3 + 27 * veluCoeffB A B p xs ^ 2 ≠ 0)
     (hNonzero : 2 * A * β - 3 * B * α ≠ 0) :
     (p : L) * (2 * veluCoeffA A p xs * β' - 3 * veluCoeffB A B p xs * α') * (4 * A ^ 3 + 27 * B ^ 2) =
       (2 * A * β - 3 * B * α) * (4 * veluCoeffA A p xs ^ 3 + 27 * veluCoeffB A B p xs ^ 2) := by
-  obtain ⟨h, hh⟩ := hBoundAux12
+  obtain ⟨h, hh⟩ := hRationalH
   have hDiffUnfold := hDiffAux5
   unfold VeluDifferentialIdentity at hDiffUnfold
   set I := veluXMap A B p xs with hI3
   set A' := veluCoeffA A p xs with hA'
   set B' := veluCoeffB A B p xs with hB'
   set G := I ^ 3 + RatFunc.C A' * I + RatFunc.C B' with hGEq2
-  have hfNeZero2 := weierstrass_cubic_ne_zero A B
+  have hBase := weierstrass_cubic_ne_zero A B
   obtain ⟨a, b, U, hU, hb⟩ := hSpecialization10 L A B α β hΔ
-  obtain ⟨a', b', U', hU', hb'⟩ := hSpecialization10 L A' B' α' β' hDeltaAux
+  obtain ⟨a', b', U', hU', hb'⟩ := hSpecialization10 L A' B' α' β' hDiscrNe3
   have hf : (RatFunc.C α * RatFunc.X + RatFunc.C β) / (2 * weierstrassCubic2 A B) =
       RatFunc.C a + RatFunc.C b * RatFunc.X +
         weierstrassDifferentialOperator A B (Polynomial.aeval RatFunc.X U /
           (RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B) * ratFuncDerivative3 RatFunc.X) := by
-    have hI := hVAux L A B A B RatFunc.X U (by rw [rat_func_derivative_X]; simp [weierstrassCubic2])
+    have hI := hStepInput10 L A B A B RatFunc.X U (by rw [rat_func_derivative_X]; simp [weierstrassCubic2])
       (by rw [rat_func_derivative_X]; exact one_ne_zero)
     rw [hI]
     have e := congrArg (Polynomial.aeval (RatFunc.X : RatFunc L)) hU
     simp only [map_add, map_mul, map_sub, Polynomial.aeval_C, Polynomial.aeval_X, map_pow,
       map_ofNat, RatFunc.algebraMap_eq_C] at e
-    have hf1 : RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B ≠ (0 : RatFunc L) := hfNeZero2
+    have hf1 : RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B ≠ (0 : RatFunc L) := hBase
     have hc : Polynomial.aeval RatFunc.X U * (3 * RatFunc.X ^ 2 + RatFunc.C A) /
         (2 * (RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B)) *
         (2 * (RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B)) =
@@ -84,18 +84,18 @@ private lemma velu_weighted_discr_identity {L : Type} [Field L] [CharZero L]
             simp, weierstrass_operator_const_mul]
       simp only [map_neg, map_one]
       linear_combination -hh
-    obtain ⟨_, hNonneg6⟩ := hReduction31 L A B a b _ hΔ key
+    obtain ⟨_, hRed⟩ := hReduction31 L A B a b _ hΔ key
     apply hNonzero
-    rw [hNonneg6] at hb
+    rw [hRed] at hb
     linear_combination -hb / 3
-  · have hIndexJ : ratFuncDerivative3 I ≠ 0 := by
+  · have hDerivNe : ratFuncDerivative3 I ≠ 0 := by
       intro h0
       apply hG
       rw [← hDiffUnfold, h0]
       ring
     have hg : (RatFunc.C α' * I + RatFunc.C β') / (2 * G) = RatFunc.C a' + RatFunc.C b' * I +
         weierstrassDifferentialOperator A B (Polynomial.aeval I U' / G * ratFuncDerivative3 I) := by
-      rw [hVAux L A B A' B' I U' hDiffUnfold hIndexJ]
+      rw [hStepInput10 L A B A' B' I U' hDiffUnfold hDerivNe]
       have e := congrArg (Polynomial.aeval I) hU'
       simp only [map_add, map_mul, map_sub, Polynomial.aeval_C, Polynomial.aeval_X, map_pow,
         map_ofNat, RatFunc.algebraMap_eq_C] at e
@@ -110,18 +110,18 @@ private lemma velu_weighted_discr_identity {L : Type} [Field L] [CharZero L]
     rw [← hI3] at hI
     set S := ∑ k ∈ Finset.Ico 1 p, xs k
     set H := ∑ k ∈ Finset.Ico 1 p, (-2 / (RatFunc.X - RatFunc.C (xs k)))
-    set hWLe3 := Polynomial.aeval RatFunc.X U /
+    set ratExpr := Polynomial.aeval RatFunc.X U /
       (RatFunc.X ^ 3 + RatFunc.C A * RatFunc.X + RatFunc.C B) * ratFuncDerivative3 RatFunc.X
-    set hPowDiv2 := Polynomial.aeval I U' / G * ratFuncDerivative3 I
+    set specializedExpr := Polynomial.aeval I U' / G * ratFuncDerivative3 I
     have key : RatFunc.C (a' - b' * S - a) + RatFunc.C (b' * p - b) * RatFunc.X =
-        weierstrassDifferentialOperator A B (hWLe3 + h - RatFunc.C b' * H - hPowDiv2) := by
+        weierstrassDifferentialOperator A B (ratExpr + h - RatFunc.C b' * H - specializedExpr) := by
       rw [weierstrass_operator_sub, weierstrass_operator_sub, weierstrass_operator_add, weierstrass_operator_const_mul]
       simp only [map_sub, map_mul]
       linear_combination hh - RatFunc.C b' * hI
-    obtain ⟨_, hbSq⟩ := hReduction31 L A B _ _ _ hΔ key
+    obtain ⟨_, hReduced⟩ := hReduction31 L A B _ _ _ hΔ key
     linear_combination (-((p : L) * (4 * A ^ 3 + 27 * B ^ 2)) / 3) * hb' +
       ((4 * A' ^ 3 + 27 * B' ^ 2) / 3) * hb +
-      (2 * (4 * A ^ 3 + 27 * B ^ 2) * (4 * A' ^ 3 + 27 * B' ^ 2) / 3) * hbSq
+      (2 * (4 * A ^ 3 + 27 * B ^ 2) * (4 * A' ^ 3 + 27 * B' ^ 2) / 3) * hReduced
 
 private lemma map_velu_coeff_a {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) (A : R) (p : ℕ)
     (x : ℕ → R) : φ (veluCoeffA A p x) = veluCoeffA (φ A) p (fun k => φ (x k)) := by
@@ -206,10 +206,10 @@ private lemma constant_coeff_derivative {K : Type} [CommRing K] (f : K⟦X⟧) :
 private lemma velu_power_series_differential_step {K : Type} [Field K] [CharZero K]
     (hCurve5 : TorsionQuotientDiscriminantIdentity) (hFinrank : VeluIdentityForPrimeOrderPoint) (hCoeffRelation : VeluParameterDerivativeReduction)
     (hReduction31 : LinearDifferentialImageVanishing) (hSpecialization10 : WeierstrassLinearReduction) (hInput19 : VeluSummandDifferentialIdentity)
-    (hVAux : IsogenyDifferentialPullback) (W : WeierstrassCurve (LaurentSeries K)) (A B : K⟦X⟧) (p : ℕ)
+    (hStepInput10 : IsogenyDifferentialPullback) (W : WeierstrassCurve (LaurentSeries K)) (A B : K⟦X⟧) (p : ℕ)
     (T : W.toAffine.Point) (x : ℕ → K⟦X⟧) (h1 : W.a₁ = 0) (h2 : W.a₂ = 0) (h3 : W.a₃ = 0)
     (hA : W.a₄ = HahnSeries.ofPowerSeries ℤ K A) (hB : W.a₆ = HahnSeries.ofPowerSeries ℤ K B)
-    (hp : p.Prime) (hFifth : 5 ≤ p) (hT : addOrderOf T = p)
+    (hp : p.Prime) (hFiveLe12 : 5 ≤ p) (hT : addOrderOf T = p)
     (hx : ∀ k ∈ Finset.Ico 1 p, (k • T).xRep 0 = HahnSeries.ofPowerSeries ℤ K (x k))
     (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
     (hNonzero : 2 * A * PowerSeries.derivative (R := K) B -
@@ -223,38 +223,38 @@ private lemma velu_power_series_differential_step {K : Type} [Field K] [CharZero
     charZero_of_injective_algebraMap (algebraMap K (LaurentSeries K)).injective
   have hinj : Function.Injective (HahnSeries.ofPowerSeries ℤ K) :=
     HahnSeries.ofPowerSeries_injective
-  have hSixteenLe : (-16 : K⟦X⟧) ≠ 0 := by
+  have hNeg16Ne : (-16 : K⟦X⟧) ≠ 0 := by
     intro h
     have h' := congrArg (PowerSeries.constantCoeff (R := K)) h
     rw [map_neg, map_ofNat, map_zero] at h'
     norm_num at h'
-  have hNeZero : ∀ f : K⟦X⟧, f ≠ 0 → HahnSeries.ofPowerSeries ℤ K f ≠ 0 := fun f hf h0 =>
+  have hOfPSNe : ∀ f : K⟦X⟧, f ≠ 0 → HahnSeries.ofPowerSeries ℤ K f ≠ 0 := fun f hf h0 =>
     hf (hinj (by rw [h0, map_zero]))
-  have hDiscNe5 : W.Δ ≠ 0 := by
+  have hDisc : W.Δ ≠ 0 := by
     rw [discr_eq_of_short W h1 h2 h3, hA, hB]
-    have := hNeZero _ (mul_ne_zero hSixteenLe hΔ)
+    have := hOfPSNe _ (mul_ne_zero hNeg16Ne hΔ)
     simpa [map_mul, map_add, map_pow, map_neg, map_ofNat] using this
-  have hN := hFinrank _ W p T h1 h2 h3 hDiscNe5 hp hFifth hT
+  have hN := hFinrank _ W p T h1 h2 h3 hDisc hp hFiveLe12 hT
   rw [hA, hB, velu_differential_identity_congr _ _ p hx] at hN
-  have hBoundAux12 := hCoeffRelation K A B p x hN
-  rw [map_velu_coeff_a, map_velu_coeff_b] at hBoundAux12
-  have hDeltaMapNe : 4 * HahnSeries.ofPowerSeries ℤ K A ^ 3 +
+  have hRationalH := hCoeffRelation K A B p x hN
+  rw [map_velu_coeff_a, map_velu_coeff_b] at hRationalH
+  have hDiscExpr : 4 * HahnSeries.ofPowerSeries ℤ K A ^ 3 +
       27 * HahnSeries.ofPowerSeries ℤ K B ^ 2 ≠ 0 := by
-    have := hNeZero _ hΔ
+    have := hOfPSNe _ hΔ
     simpa [map_mul, map_add, map_pow, map_ofNat] using this
-  have hDeltaAux : 4 * veluCoeffA (HahnSeries.ofPowerSeries ℤ K A) p
+  have hDiscrNe3 : 4 * veluCoeffA (HahnSeries.ofPowerSeries ℤ K A) p
         (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) ^ 3 +
       27 * veluCoeffB (HahnSeries.ofPowerSeries ℤ K A) (HahnSeries.ofPowerSeries ℤ K B) p
         (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) ^ 2 ≠ 0 := by
-    have hq := hCurve5 _ W p T hDiscNe5 hp hFifth hT
+    have hq := hCurve5 _ W p T hDisc hp hFiveLe12 hT
     have hDeltaNe7 : (cyclicQuotientCurve W p T).Δ ≠ 0 := by
       intro h0
       rw [h0, zero_mul] at hq
-      exact pow_ne_zero p hDiscNe5 hq.symm
-    have hqLower : (cyclicQuotientCurve W p T).a₁ = 0 := h1
-    have hTwoLe7 : (cyclicQuotientCurve W p T).a₂ = 0 := h2
+      exact pow_ne_zero p hDisc hq.symm
+    have hA1 : (cyclicQuotientCurve W p T).a₁ = 0 := h1
+    have hA2 : (cyclicQuotientCurve W p T).a₂ = 0 := h2
     have hq3 : (cyclicQuotientCurve W p T).a₃ = 0 := h3
-    rw [discr_eq_of_short _ hqLower hTwoLe7 hq3, quotient_a4_eq_velu_coeff_a W p T h1 h2 h3,
+    rw [discr_eq_of_short _ hA1 hA2 hq3, quotient_a4_eq_velu_coeff_a W p T h1 h2 h3,
       quotient_a6_eq_velu_coeff_b W p T h1 h2 h3, hA, hB, velu_coeff_a_congr _ p hx,
       velu_coeff_b_congr _ _ p hx] at hDeltaNe7
     intro h0
@@ -264,18 +264,18 @@ private lemma velu_power_series_differential_step {K : Type} [Field K] [CharZero
       HahnSeries.ofPowerSeries ℤ K (PowerSeries.derivative (R := K) B) -
       3 * HahnSeries.ofPowerSeries ℤ K B *
         HahnSeries.ofPowerSeries ℤ K (PowerSeries.derivative (R := K) A) ≠ 0 := by
-    have := hNeZero _ hNonzero
+    have := hOfPSNe _ hNonzero
     simpa [map_mul, map_sub, map_ofNat] using this
-  have key := velu_weighted_discr_identity hReduction31 hSpecialization10 hInput19 hVAux (HahnSeries.ofPowerSeries ℤ K A)
+  have key := velu_weighted_discr_identity hReduction31 hSpecialization10 hInput19 hStepInput10 (HahnSeries.ofPowerSeries ℤ K A)
     (HahnSeries.ofPowerSeries ℤ K B) _ _ _ _ p (by omega)
-    (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) hN hBoundAux12 hDeltaMapNe hDeltaAux hHahnProduct
+    (fun k => HahnSeries.ofPowerSeries ℤ K (x k)) hN hRationalH hDiscExpr hDiscrNe3 hHahnProduct
   rw [← map_velu_coeff_a, ← map_velu_coeff_b] at key
   apply hinj
   simp only [map_mul, map_sub, map_add, map_pow, map_natCast, map_ofNat]
   linear_combination key
 
 theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
-  intro exists_reduced_point exists_theta_reduction hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hVAux K _ _ p j₀ a b l θ T x₁ xL hp hFifth hAlong hT hx₁ hxMul
+  intro hReducedPoint hThetaReduction hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hStepInput10 K _ _ p j₀ a b l θ T x₁ xL hp hFiveLe12 hAlong hT hx₁ hxMul
     hMeasure imported_bound_spec
   have : CharZero (LaurentSeries K) :=
     charZero_of_injective_algebraMap (algebraMap K (LaurentSeries K)).injective
@@ -286,11 +286,11 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
     intro k hk
     rw [Finset.mem_Ico] at hk
     exact hx k (by omega) hk.2
-  obtain ⟨T₀, hT₀, hReductionBound⟩ := exists_reduced_point K j₀ p T x₁ hp hFifth hT hx₁
+  obtain ⟨T₀, hT₀, hT0Spec⟩ := hReducedPoint K j₀ p T x₁ hp hFiveLe12 hT hx₁
   have hc : ∀ k ∈ Finset.Ico 1 p, PowerSeries.constantCoeff (x k) = (k • T₀).xRep 0 := by
     intro k hk
     have hk' := Finset.mem_Ico.mp hk
-    obtain ⟨y, hy, hy0⟩ := hReductionBound k (by omega) hk'.2
+    obtain ⟨y, hy, hy0⟩ := hT0Spec k (by omega) hk'.2
     rw [hinj ((hx' k hk).symm.trans hy), hy0]
   have hp1 : 1 < p := hp.one_lt
   have hlMod : 0 < l % p := by
@@ -320,15 +320,15 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
     rw [← hT₀, mod_addOrderOf_nsmul] at e1
     rw [← e1, ← e2]
     exact hMeasure
-  obtain ⟨θ', hCases⟩ := exists_theta_reduction K p j₀ a b l θ T₀ hp hFifth hAlong hT₀ hl
+  obtain ⟨θ', hThetaSpec⟩ := hThetaReduction K p j₀ a b l θ T₀ hp hFiveLe12 hAlong hT₀ hl
   rcases hAlong.1 with ⟨hj, hθ, hab, _⟩ | ⟨hj, hθ, hab, _⟩
   · subst hj
     have hSpecialCases : θ' ^ 2 + 1 = 0 ∧ (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).c₄ =
         ((a : K) + b * θ') ^ 4 * 1296 ∧ (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).c₆ = 0 := by
-      rcases hCases with ⟨_, h⟩ | ⟨h, _⟩
+      rcases hThetaSpec with ⟨_, h⟩ | ⟨h, _⟩
       · exact h
       · norm_num at h
-    obtain ⟨hInt2, hcFour, hSixAux⟩ := hSpecialCases
+    obtain ⟨hJInv2, hC4Eq3, hC6Eq4⟩ := hSpecialCases
     have h1 : (specialJLaurentCurve K 1728).a₁ = 0 := by simp [specialJLaurentCurve, specialJFamily]
     have h2 : (specialJLaurentCurve K 1728).a₂ = 0 := by simp [specialJLaurentCurve, specialJFamily]
     have h3 : (specialJLaurentCurve K 1728).a₃ = 0 := by simp [specialJLaurentCurve, specialJFamily]
@@ -340,13 +340,13 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         HahnSeries.ofPowerSeries ℤ K (PowerSeries.C (-54 : K) * PowerSeries.X) := by
       rw [map_mul, HahnSeries.ofPowerSeries_X, HahnSeries.ofPowerSeries_C, map_neg, map_ofNat]
       simp [specialJLaurentCurve, specialJFamily]
-    have hdBound : PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K)) = 0 :=
+    have hDerivA : PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K)) = 0 :=
       PowerSeries.derivative_C
-    have hBBound2 : PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K) * PowerSeries.X) =
+    have hDerivB : PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K) * PowerSeries.X) =
         PowerSeries.C (-54 : K) := by
       rw [Derivation.leibniz, PowerSeries.derivative_C]
       simp [PowerSeries.derivative_X]
-    have hDeg2_2 : 4 * PowerSeries.C (-27 : K) ^ 3 + 27 * (PowerSeries.C (-54 : K) * PowerSeries.X) ^ 2
+    have hDiscr5 : 4 * PowerSeries.C (-27 : K) ^ 3 + 27 * (PowerSeries.C (-54 : K) * PowerSeries.X) ^ 2
         ≠ 0 := by
       intro h
       have h' := congrArg (PowerSeries.constantCoeff (R := K)) h
@@ -357,33 +357,33 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K) * PowerSeries.X) -
         3 * (PowerSeries.C (-54 : K) * PowerSeries.X) *
           PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K)) ≠ 0 := by
-      rw [hdBound, hBBound2]
+      rw [hDerivA, hDerivB]
       intro h
       have h' := congrArg (PowerSeries.constantCoeff (R := K)) h
       simp only [map_mul, map_sub, map_ofNat, map_zero,
         PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at h'
       norm_num at h'
-    have tailIndices := velu_power_series_differential_step hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hVAux (specialJLaurentCurve K 1728)
-      _ _ p T x h1 h2 h3 hA hB hp hFifth hT hx' hDeg2_2 hSeriesProduct
-    rw [hdBound, hBBound2] at tailIndices
-    have degreeAndJoinDefectBounds := congrArg (PowerSeries.constantCoeff (R := K)) tailIndices
+    have hDiffStep3 := velu_power_series_differential_step hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hStepInput10 (specialJLaurentCurve K 1728)
+      _ _ p T x h1 h2 h3 hA hB hp hFiveLe12 hT hx' hDiscr5 hSeriesProduct
+    rw [hDerivA, hDerivB] at hDiffStep3
+    have hConstEq5 := congrArg (PowerSeries.constantCoeff (R := K)) hDiffStep3
     simp only [map_mul, map_sub, map_add, map_pow, map_natCast, map_ofNat, map_zero,
-      constant_coeff_derivative, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at degreeAndJoinDefectBounds
-    set hMulLeftLe := PowerSeries.constantCoeff (R := K) (veluCoeffA (PowerSeries.C (-27 : K)) p x) with coeff_four_eq
-    set hFirstBound := PowerSeries.constantCoeff (R := K)
+      constant_coeff_derivative, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at hConstEq5
+    set aConst2 := PowerSeries.constantCoeff (R := K) (veluCoeffA (PowerSeries.C (-27 : K)) p x) with coeff_four_eq
+    set bConst2 := PowerSeries.constantCoeff (R := K)
       (veluCoeffB (PowerSeries.C (-27 : K)) (PowerSeries.C (-54 : K) * PowerSeries.X) p x) with coeff_six_eq
-    have hFirstProduct : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₁ = 0 := by
+    have hAOneZero : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₁ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hSecondProduct : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₂ = 0 := by
+    have hATwoZero : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₂ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hDeltaLe4 : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₃ = 0 := by
+    have hAThreeZero : (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₃ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hFourEq : hMulLeftLe = (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₄ := by
+    have hFourEq : aConst2 = (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₄ := by
       rw [coeff_four_eq, map_velu_coeff_a (PowerSeries.constantCoeff (R := K)), velu_coeff_a_congr _ p hc,
         quotient_a4_eq_velu_coeff_a _ p T₀ (by simp [specialJFamily]) (by simp [specialJFamily])
           (by simp [specialJFamily])]
       simp [specialJFamily]
-    have hSixEq : hFirstBound = (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₆ := by
+    have hSixEq : bConst2 = (cyclicQuotientCurve (specialJFamily 1728 (0 : K)) p T₀).a₆ := by
       rw [coeff_six_eq, map_velu_coeff_b (PowerSeries.constantCoeff (R := K)), velu_coeff_b_congr _ _ p hc,
         quotient_a6_eq_velu_coeff_b _ p T₀ (by simp [specialJFamily]) (by simp [specialJFamily])
           (by simp [specialJFamily])]
@@ -395,19 +395,19 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         push_cast
         have ha : (a : K) = -(b * θ') := by linear_combination h0
         rw [ha]
-        linear_combination (b : K) ^ 2 * hInt2
+        linear_combination (b : K) ^ 2 * hJInv2
       exact (Nat.cast_ne_zero.mpr hp.ne_zero) (by exact_mod_cast e)
-    have ha4 : -48 * hMulLeftLe = ((a : K) + b * θ') ^ 4 * 1296 := by
-      rw [hFourEq, ← c4_eq_of_short _ hFirstProduct hSecondProduct hDeltaLe4]
-      exact hcFour
-    have hFourNe3 : hMulLeftLe ≠ 0 := by
+    have ha4 : -48 * aConst2 = ((a : K) + b * θ') ^ 4 * 1296 := by
+      rw [hFourEq, ← c4_eq_of_short _ hAOneZero hATwoZero hAThreeZero]
+      exact hC4Eq3
+    have hFourNe3 : aConst2 ≠ 0 := by
       intro h0
       rw [h0, mul_zero] at ha4
       exact pow_ne_zero 4 hκ (by linear_combination -ha4 / 1296)
-    have hLeMul : hFirstBound = 0 := by
-      have e : -864 * hFirstBound = 0 := by rw [hSixEq, ← c6_eq_neg_864_mul_a6_of_short _ hFirstProduct hSecondProduct hDeltaLe4]; exact hSixAux
+    have hBConstEq : bConst2 = 0 := by
+      have e : -864 * bConst2 = 0 := by rw [hSixEq, ← c6_eq_neg_864_mul_a6_of_short _ hAOneZero hATwoZero hAThreeZero]; exact hC6Eq4
       linear_combination -e / 864
-    rw [hLeMul] at degreeAndJoinDefectBounds
+    rw [hBConstEq] at hConstEq5
     refine ⟨PowerSeries.C (-48 : K) * veluCoeffA (PowerSeries.C (-27 : K)) p x,
       PowerSeries.C (-864 : K) *
         veluCoeffB (PowerSeries.C (-27 : K)) (PowerSeries.C (-54 : K) * PowerSeries.X) p x,
@@ -423,14 +423,14 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
       rw [map_neg, map_ofNat]
     · rw [PowerSeries.coeff_C_mul, map_mul, PowerSeries.constantCoeff_C, ← coeff_four_eq]
       apply mul_left_cancel₀ hFourNe3
-      linear_combination 9216 * degreeAndJoinDefectBounds
+      linear_combination 9216 * hConstEq5
   · subst hj
     have hSpecialCases : θ' ^ 2 + θ' + 1 = 0 ∧ (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).c₄ = 0 ∧
         (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).c₆ = ((a : K) + b * θ') ^ 6 * 46656 := by
-      rcases hCases with ⟨h, _⟩ | ⟨_, h⟩
+      rcases hThetaSpec with ⟨h, _⟩ | ⟨_, h⟩
       · norm_num at h
       · exact h
-    obtain ⟨hInt2, hcFour, hSixAux⟩ := hSpecialCases
+    obtain ⟨hJInv2, hC4Eq3, hC6Eq4⟩ := hSpecialCases
     have h1 : (specialJLaurentCurve K 0).a₁ = 0 := by simp [specialJLaurentCurve, specialJFamily]
     have h2 : (specialJLaurentCurve K 0).a₂ = 0 := by simp [specialJLaurentCurve, specialJFamily]
     have h3 : (specialJLaurentCurve K 0).a₃ = 0 := by simp [specialJLaurentCurve, specialJFamily]
@@ -442,13 +442,13 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         HahnSeries.ofPowerSeries ℤ K (PowerSeries.C (-54 : K)) := by
       rw [HahnSeries.ofPowerSeries_C, map_neg, map_ofNat]
       simp [specialJLaurentCurve, specialJFamily]
-    have hdBound : PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K) * PowerSeries.X) =
+    have hDerivA : PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K) * PowerSeries.X) =
         PowerSeries.C (-27 : K) := by
       rw [Derivation.leibniz, PowerSeries.derivative_C]
       simp [PowerSeries.derivative_X]
-    have hBBound2 : PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K)) = 0 :=
+    have hDerivB : PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K)) = 0 :=
       PowerSeries.derivative_C
-    have hDeg2_2 : 4 * (PowerSeries.C (-27 : K) * PowerSeries.X) ^ 3 + 27 * PowerSeries.C (-54 : K) ^ 2
+    have hDiscr5 : 4 * (PowerSeries.C (-27 : K) * PowerSeries.X) ^ 3 + 27 * PowerSeries.C (-54 : K) ^ 2
         ≠ 0 := by
       intro h
       have h' := congrArg (PowerSeries.constantCoeff (R := K)) h
@@ -459,34 +459,34 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         PowerSeries.derivative (R := K) (PowerSeries.C (-54 : K)) -
         3 * PowerSeries.C (-54 : K) *
           PowerSeries.derivative (R := K) (PowerSeries.C (-27 : K) * PowerSeries.X) ≠ 0 := by
-      rw [hdBound, hBBound2]
+      rw [hDerivA, hDerivB]
       intro h
       have h' := congrArg (PowerSeries.constantCoeff (R := K)) h
       simp only [map_mul, map_sub, map_ofNat, map_zero,
         PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at h'
       norm_num at h'
-    have tailIndices := velu_power_series_differential_step hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hVAux (specialJLaurentCurve K 0)
-      _ _ p T x h1 h2 h3 hA hB hp hFifth hT hx' hDeg2_2 hSeriesProduct
-    rw [hdBound, hBBound2] at tailIndices
-    have degreeAndJoinDefectBounds := congrArg (PowerSeries.constantCoeff (R := K)) tailIndices
+    have hDiffStep3 := velu_power_series_differential_step hCurve5 hFinrank hCoeffRelation hReduction31 hSpecialization10 hInput19 hStepInput10 (specialJLaurentCurve K 0)
+      _ _ p T x h1 h2 h3 hA hB hp hFiveLe12 hT hx' hDiscr5 hSeriesProduct
+    rw [hDerivA, hDerivB] at hDiffStep3
+    have hConstEq5 := congrArg (PowerSeries.constantCoeff (R := K)) hDiffStep3
     simp only [map_mul, map_sub, map_add, map_pow, map_natCast, map_ofNat, map_zero,
-      constant_coeff_derivative, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at degreeAndJoinDefectBounds
-    set hMulLeftLe := PowerSeries.constantCoeff (R := K)
+      constant_coeff_derivative, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X] at hConstEq5
+    set aConst2 := PowerSeries.constantCoeff (R := K)
       (veluCoeffA (PowerSeries.C (-27 : K) * PowerSeries.X) p x) with coeff_four_eq
-    set hFirstBound := PowerSeries.constantCoeff (R := K)
+    set bConst2 := PowerSeries.constantCoeff (R := K)
       (veluCoeffB (PowerSeries.C (-27 : K) * PowerSeries.X) (PowerSeries.C (-54 : K)) p x) with coeff_six_eq
-    have hFirstProduct : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₁ = 0 := by
+    have hAOneZero : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₁ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hSecondProduct : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₂ = 0 := by
+    have hATwoZero : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₂ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hDeltaLe4 : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₃ = 0 := by
+    have hAThreeZero : (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₃ = 0 := by
       simp [cyclicQuotientCurve, specialJFamily]
-    have hFourEq : hMulLeftLe = (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₄ := by
+    have hFourEq : aConst2 = (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₄ := by
       rw [coeff_four_eq, map_velu_coeff_a (PowerSeries.constantCoeff (R := K)), velu_coeff_a_congr _ p hc,
         quotient_a4_eq_velu_coeff_a _ p T₀ (by simp [specialJFamily]) (by simp [specialJFamily])
           (by simp [specialJFamily])]
       simp [specialJFamily]
-    have hSixEq : hFirstBound = (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₆ := by
+    have hSixEq : bConst2 = (cyclicQuotientCurve (specialJFamily 0 (0 : K)) p T₀).a₆ := by
       rw [coeff_six_eq, map_velu_coeff_b (PowerSeries.constantCoeff (R := K)), velu_coeff_b_congr _ _ p hc,
         quotient_a6_eq_velu_coeff_b _ p T₀ (by simp [specialJFamily]) (by simp [specialJFamily])
           (by simp [specialJFamily])]
@@ -498,19 +498,19 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
         push_cast
         have ha : (a : K) = -(b * θ') := by linear_combination h0
         rw [ha]
-        linear_combination (b : K) ^ 2 * hInt2
+        linear_combination (b : K) ^ 2 * hJInv2
       exact (Nat.cast_ne_zero.mpr hp.ne_zero) (by exact_mod_cast e)
-    have hLeMul : -864 * hFirstBound = ((a : K) + b * θ') ^ 6 * 46656 := by
-      rw [hSixEq, ← c6_eq_neg_864_mul_a6_of_short _ hFirstProduct hSecondProduct hDeltaLe4]
-      exact hSixAux
-    have hSixNe : hFirstBound ≠ 0 := by
+    have hBConstEq : -864 * bConst2 = ((a : K) + b * θ') ^ 6 * 46656 := by
+      rw [hSixEq, ← c6_eq_neg_864_mul_a6_of_short _ hAOneZero hATwoZero hAThreeZero]
+      exact hC6Eq4
+    have hSixNe : bConst2 ≠ 0 := by
       intro h0
-      rw [h0, mul_zero] at hLeMul
-      exact pow_ne_zero 6 hκ (by linear_combination -hLeMul / 46656)
-    have ha4 : hMulLeftLe = 0 := by
-      have e : -48 * hMulLeftLe = 0 := by rw [hFourEq, ← c4_eq_of_short _ hFirstProduct hSecondProduct hDeltaLe4]; exact hcFour
+      rw [h0, mul_zero] at hBConstEq
+      exact pow_ne_zero 6 hκ (by linear_combination -hBConstEq / 46656)
+    have ha4 : aConst2 = 0 := by
+      have e : -48 * aConst2 = 0 := by rw [hFourEq, ← c4_eq_of_short _ hAOneZero hATwoZero hAThreeZero]; exact hC4Eq3
       linear_combination -e / 48
-    rw [ha4] at degreeAndJoinDefectBounds
+    rw [ha4] at hConstEq5
     refine ⟨PowerSeries.C (-48 : K) * veluCoeffA (PowerSeries.C (-27 : K) * PowerSeries.X) p x,
       PowerSeries.C (-864 : K) *
         veluCoeffB (PowerSeries.C (-27 : K) * PowerSeries.X) (PowerSeries.C (-54 : K)) p x,
@@ -525,7 +525,7 @@ theorem velu_differential_reduction : VeluDifferentialReductionImplication := by
       rw [map_neg, map_ofNat]
     · rw [PowerSeries.coeff_C_mul, map_mul, PowerSeries.constantCoeff_C, ← coeff_six_eq]
       apply mul_left_cancel₀ hSixNe
-      linear_combination (256 / 27) * degreeAndJoinDefectBounds
+      linear_combination (256 / 27) * hConstEq5
 
 
 end ArithmeticResults

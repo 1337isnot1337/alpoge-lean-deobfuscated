@@ -8,7 +8,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 
 @[expose] public section
 
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 theorem cases : DegenerateOrPrimitiveDominance := by
   intro d x₁ x₂ x₃ x₄ _
@@ -16,8 +16,8 @@ theorem cases : DegenerateOrPrimitiveDominance := by
   · exact Or.inl h
   right
   push Not at h
-  obtain ⟨hu, hWitness, hw⟩ := h
-  have hv' : x₁ - x₃ ≠ 0 := sub_ne_zero.mpr hWitness
+  obtain ⟨hu, hx13, hw⟩ := h
+  have hv' : x₁ - x₃ ≠ 0 := sub_ne_zero.mpr hx13
   have hw' : x₁ - x₄ ≠ 0 := sub_ne_zero.mpr hw
   rcases le_total (normSq4 (primitivePart (x₁ - x₃))) (normSq4 (primitivePart (x₁ + x₂))) with h1 | h1 <;>
   rcases le_total (normSq4 (primitivePart (x₁ - x₄))) (normSq4 (primitivePart (x₁ + x₂))) with h2 | h2 <;>
@@ -27,4 +27,4 @@ theorem cases : DegenerateOrPrimitiveDominance := by
     | exact Or.inr (Or.inl ⟨hv', hu, hw', by omega, by omega⟩)
     | exact Or.inr (Or.inr ⟨hw', hu, hv', by omega, by omega⟩)
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

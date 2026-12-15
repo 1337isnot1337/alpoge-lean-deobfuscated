@@ -26,9 +26,9 @@ private lemma natural_radical_le_self4 {n : ℕ} (hn : n ≠ 0) : abcRadical n �
   Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.prod_primeFactors_dvd n)
 
 theorem large_image_of_integral_bounds : LargeImageFromIntegralBounds := by
-  intro M hM W p hΔ hcop hN hp hComboSwap13
+  intro M hM W p hΔ hcop hN hp hpLarge
   by_contra hPowLe
-  obtain ⟨-, hDeltaM⟩ := hM W p hΔ hcop hp hComboSwap13 hPowLe
+  obtain ⟨-, hResult⟩ := hM W p hΔ hcop hp hpLarge hPowLe
   rw [radical_eq_of_coprime hcop] at hN
   have := natural_radical_le_self4 (Int.natAbs_ne_zero.mpr hΔ)
   omega

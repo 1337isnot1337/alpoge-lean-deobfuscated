@@ -52,9 +52,9 @@ private lemma exists_typed_model_by_disc_descent (hDistLe2 : TateFormOrScalable)
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro W hn hW
-  obtain ⟨W', hT, ⟨κ, hκ⟩ | hValEq⟩ := hDistLe2 p W (hW.discriminant_ne_zero2 hE)
+  obtain ⟨W', hT, ⟨κ, hκ⟩ | hNoReduction2⟩ := hDistLe2 p W (hW.discriminant_ne_zero2 hE)
   · exact ⟨W', κ, hW.of_translation hT, hκ⟩
-  obtain ⟨W₁, hW₁, hΔ⟩ := (hW.of_translation hT).exists_model_disc_scaled_by_twelfth hValEq
+  obtain ⟨W₁, hW₁, hΔ⟩ := (hW.of_translation hT).exists_model_disc_scaled_by_twelfth hNoReduction2
   have hΔ₁ : W₁.Δ ≠ 0 := hW₁.discriminant_ne_zero2 hE
   refine ih _ ?_ W₁ rfl hW₁
   rw [← hn, ← hT.discriminant_eq, hΔ, PadicInt.valuation_p_pow_mul _ _ hΔ₁]

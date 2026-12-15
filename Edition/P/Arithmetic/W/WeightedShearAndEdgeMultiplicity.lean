@@ -139,12 +139,12 @@ theorem weighted_shear_preserves_top_weight {g : BinaryPolynomial2} {n : ℕ} {�
     exact h.1 m' hm'
   · obtain ⟨m₀, hm₀, hμ⟩ := h.2
     set d := Finsupp.weight (shearWeights n) m₀
-    have hNonzero : weightedShearHom n a s (weightedHomogeneousComponent (shearWeights n) d g) ≠ 0 := by
+    have hCompNe : weightedShearHom n a s (weightedHomogeneousComponent (shearWeights n) d g) ≠ 0 := by
       intro h0
       apply component_ne_zero_of_mem_support (w := shearWeights n) hm₀
       exact (weightedShearEquiv n a s hs).injective (h0.trans (map_zero _).symm)
-    rw [weightedShearHom, ← weighted_component_aeval _ (shear_images_weighted_homogeneous n a s)] at hNonzero
-    obtain ⟨m, hm⟩ := ne_zero_iff.1 hNonzero
+    rw [weightedShearHom, ← weighted_component_aeval _ (shear_images_weighted_homogeneous n a s)] at hCompNe
+    obtain ⟨m, hm⟩ := ne_zero_iff.1 hCompNe
     rw [coeff_weightedHomogeneousComponent] at hm
     split_ifs at hm with hw
     · refine ⟨m, mem_support_iff.2 hm, ?_⟩

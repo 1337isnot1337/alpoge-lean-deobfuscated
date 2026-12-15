@@ -45,18 +45,18 @@ theorem selection_size_fourth_power_bound : SelectionSizeFourthPowerBound := by
   have hm' : specializedCertificateDepth q t ≤ 2 ^ (y + 5) := by
     rw [pow_succ] at hm
     omega
-  have hApply3 := SelectionSizeFourthPowerBound.cubic_le_two_pow2 hy
+  have hyAux := SelectionSizeFourthPowerBound.cubic_le_two_pow2 hy
   have hsq : exponentR2 q t ^ 2 + 10 ≤ y ^ 2 + 10 := by
     have := Nat.pow_le_pow_left hr 2
     omega
-  have hProdBound : (exponentR2 q t ^ 2 + 10) * (d + 1) ≤ (y ^ 2 + 10) * (y + 1) :=
+  have hMulLe : (exponentR2 q t ^ 2 + 10) * (d + 1) ≤ (y ^ 2 + 10) * (y + 1) :=
     Nat.mul_le_mul hsq (by omega)
-  have hKey6 : dualDegreeBound d q t ≤ 2 ^ (y + 6) := by
+  have hBoundPow : dualDegreeBound d q t ≤ 2 ^ (y + 6) := by
     have h5 : 2 ^ (y + 5) = 2 ^ y * 32 := by rw [pow_add]; norm_num
-    have h6 : 2 ^ (y + 6) = 2 ^ y * 64 := by rw [pow_add]; norm_num
+    have hPowSix : 2 ^ (y + 6) = 2 ^ y * 64 := by rw [pow_add]; norm_num
     simp only [dualDegreeBound]
     omega
-  calc dualDegreeBound d q t ^ 4 ≤ (2 ^ (y + 6)) ^ 4 := Nat.pow_le_pow_left hKey6 4
+  calc dualDegreeBound d q t ^ 4 ≤ (2 ^ (y + 6)) ^ 4 := Nat.pow_le_pow_left hBoundPow 4
     _ = 2 ^ (4 * y + 24) := by rw [← pow_mul]; ring_nf
     _ ≤ 2 ^ (4 * y + 40) := Nat.pow_le_pow_right (by norm_num) (by omega)
 

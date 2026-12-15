@@ -56,11 +56,11 @@ theorem factorization_above : RationalPairAbove (FactorizationLift.liftedSizeBou
     (fun G _ h => bounded_primitive_element_of_bound G h) hG
 
 theorem small_relation_nonzero_partials_above : RationalPairAbove JacobianRelations.partialsBound BoundedRelationWithNonzeroPartials := by
-  intro G hG X b s Θ 𝒟 v j hX hsb hΘ hdeg hWitness h₁ h₂
-  obtain ⟨P₀, hP₀, hs, hPApply⟩ :=
-    JacobianRelations.exists_small_relation log_house_properties2 small_poly_of_size minpoly_trace_norm_bounds v hX hsb hΘ hdeg hWitness
-  obtain ⟨P, hPs, hProductAux6, hn, hj⟩ := JacobianRelations.exists_small_relation_two_pderivs derivation_chain_rule 𝒟.D v j h₁ h₂ hX P₀ hP₀ hs hPApply
-  exact ⟨P, JacobianRelations.small_mono24 hX hPs (hG b), hProductAux6, hn, hj⟩
+  intro G hG X b s Θ 𝒟 v j hX hRankSq hΘ hRelation hv h₁ h₂
+  obtain ⟨P₀, hP₀, hs, hBaseSpec⟩ :=
+    JacobianRelations.exists_small_relation log_house_properties2 small_poly_of_size minpoly_trace_norm_bounds v hX hRankSq hΘ hRelation hv
+  obtain ⟨P, hPs, hPProp, hn, hj⟩ := JacobianRelations.exists_small_relation_two_pderivs derivation_chain_rule 𝒟.D v j h₁ h₂ hX P₀ hP₀ hs hBaseSpec
+  exact ⟨P, JacobianRelations.small_mono24 hX hPs (hG b), hPProp, hn, hj⟩
 
 theorem sharp_inequality_of_model_translation {ackermannBound2 : ℕ → ℕ} {dyadicThreshold : ℕ → ℕ → ℕ} (hV : uniformModelTranslationBound ackermannBound2 dyadicThreshold) (d n : ℕ) :
     StatementData.SharpInequalityAt2 d (1 / (n + 1)) (sharpHeightThreshold ackermannBound2 dyadicThreshold d n) :=

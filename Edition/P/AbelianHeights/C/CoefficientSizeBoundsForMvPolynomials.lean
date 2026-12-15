@@ -185,13 +185,13 @@ theorem det {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n (MvPolynomia
     (h : ∀ i j, CoeffBounded D B (M i j)) :
     CoeffBounded (Fintype.card n * D) ((Fintype.card n).factorial * B ^ Fintype.card n) M.det := by
   rw [Matrix.det_apply']
-  have hPointwise : ∀ s : Equiv.Perm n, CoeffBounded (Fintype.card n * D) (B ^ Fintype.card n)
+  have hPermBound : ∀ s : Equiv.Perm n, CoeffBounded (Fintype.card n * D) (B ^ Fintype.card n)
       (((Equiv.Perm.sign s : ℤ) : MvPolynomial σ ℤ) * ∏ i, M (s i) i) := by
     intro s
     have h1 := (intCast2 (σ := σ) 0 (Equiv.Perm.sign s : ℤ)).mul
       (abelianProd Finset.univ (fun i => M (s i) i) fun i _ => h (s i) i)
     simpa [Int.units_natAbs] using h1
-  have h2 := sum2 Finset.univ _ fun s _ => hPointwise s
+  have h2 := sum2 Finset.univ _ fun s _ => hPermBound s
   simpa [Fintype.card_perm] using h2
 
 theorem of_coeff_bounds [Fintype σ] (hD : p.totalDegree ≤ D) (hB : ∀ m, |p.coeff m| ≤ B) :

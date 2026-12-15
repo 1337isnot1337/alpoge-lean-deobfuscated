@@ -142,7 +142,7 @@ private theorem schwarzian_congr_mod_pow (A : MvPolynomial (Fin 2) K) (j₀ : K)
   set a := shiftedSeriesEval j₀ ψ (MvPolynomial.pderiv 1 A) with ha
   set p1 := shiftedSeriesEval j₀ ψ (firstDerivativeNumerator A) with hp1
   set p2 := shiftedSeriesEval j₀ ψ (secondDerivativeNumerator A) with hp2
-  set hStep16 := shiftedSeriesEval j₀ ψ (thirdDerivativeNumerator A) with hp3
+  set shiftedEval := shiftedSeriesEval j₀ ψ (thirdDerivativeNumerator A) with hp3
   have hE : (X : K⟦X⟧) ^ (M - 1) ∣ derivative (shiftedSeriesEval j₀ ψ A) := pow_pred_dvd_derivative hM
   have he1 : a ^ (0 + 1) * derivative ψ - p1 = derivative (shiftedSeriesEval j₀ ψ A) := by
     rw [derivative_shifted_series_eval, hp1, firstDerivativeNumerator, map_neg, ha]; ring
@@ -152,51 +152,51 @@ private theorem schwarzian_congr_mod_pow (A : MvPolynomial (Fin 2) K) (j₀ : K)
     rw [← ha, ← hp1] at hs
     rw [hp2, secondDerivativeNumerator, show (2 + 1 : ℕ) = 0 + 3 from rfl, hs]
     have hd := pow_pred_dvd_derivative h1
-    have hEPrime : (X : K⟦X⟧) ^ (M - 2) ∣ derivative (shiftedSeriesEval j₀ ψ A) :=
+    have hDerivDvd : (X : K⟦X⟧) ^ (M - 2) ∣ derivative (shiftedSeriesEval j₀ ψ A) :=
       (pow_dvd_pow _ (by omega)).trans hE
-    have hFirst : (X : K⟦X⟧) ^ (M - 2) ∣ a ^ (0 + 1) * derivative ψ - p1 :=
+    have hDvdFirstDiff : (X : K⟦X⟧) ^ (M - 2) ∣ a ^ (0 + 1) * derivative ψ - p1 :=
       (pow_dvd_pow _ (by omega)).trans h1
     have hd' : (X : K⟦X⟧) ^ (M - 2) ∣ derivative (a ^ (0 + 1) * derivative ψ - p1) :=
       (pow_dvd_pow _ (by omega)).trans hd
-    exact dvd_sub (dvd_sub (dvd_add (dvd_mul_of_dvd_right hd' _) (dvd_mul_of_dvd_right hEPrime _))
-      (dvd_mul_of_dvd_right hFirst _)) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hEPrime _) _)
-  have h3 : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (4 + 1) * derivative (derivative (derivative ψ)) - hStep16 := by
+    exact dvd_sub (dvd_sub (dvd_add (dvd_mul_of_dvd_right hd' _) (dvd_mul_of_dvd_right hDerivDvd _))
+      (dvd_mul_of_dvd_right hDvdFirstDiff _)) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hDerivDvd _) _)
+  have h3 : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (4 + 1) * derivative (derivative (derivative ψ)) - shiftedEval := by
     have hs := implicit_derivative_error_identity A (secondDerivativeNumerator A) j₀ ψ (derivative (derivative ψ)) 2
     rw [← ha, ← hp2] at hs
     rw [hp3, thirdDerivativeNumerator, show (4 + 1 : ℕ) = 2 + 3 from rfl, show (3 : ℕ) = 2 + 1 from rfl, hs]
     have hd := pow_pred_dvd_derivative h2
-    have hEPrime : (X : K⟦X⟧) ^ (M - 3) ∣ derivative (shiftedSeriesEval j₀ ψ A) :=
+    have hDerivDvd : (X : K⟦X⟧) ^ (M - 3) ∣ derivative (shiftedSeriesEval j₀ ψ A) :=
       (pow_dvd_pow _ (by omega)).trans hE
     have h2' : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (2 + 1) * derivative (derivative ψ) - p2 :=
       (pow_dvd_pow _ (by omega)).trans h2
     have hd' : (X : K⟦X⟧) ^ (M - 3) ∣
         derivative (a ^ (2 + 1) * derivative (derivative ψ) - p2) :=
       (pow_dvd_pow _ (by omega)).trans hd
-    exact dvd_sub (dvd_sub (dvd_add (dvd_mul_of_dvd_right hd' _) (dvd_mul_of_dvd_right hEPrime _))
-      (dvd_mul_of_dvd_right h2' _)) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hEPrime _) _)
-  have hDegreeAux17 : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (0 + 1) * derivative ψ - p1 :=
+    exact dvd_sub (dvd_sub (dvd_add (dvd_mul_of_dvd_right hd' _) (dvd_mul_of_dvd_right hDerivDvd _))
+      (dvd_mul_of_dvd_right h2' _)) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hDerivDvd _) _)
+  have hDvdSharper : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (0 + 1) * derivative ψ - p1 :=
     (pow_dvd_pow _ (by omega)).trans h1
-  have hC2Lt : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (2 + 1) * derivative (derivative ψ) - p2 :=
+  have hDvdSecondDiff : (X : K⟦X⟧) ^ (M - 3) ∣ a ^ (2 + 1) * derivative (derivative ψ) - p2 :=
     (pow_dvd_pow _ (by omega)).trans h2
   set e1 := a ^ (0 + 1) * derivative ψ - p1 with hFirstRewrite
   set e2 := a ^ (2 + 1) * derivative (derivative ψ) - p2 with hSecondRewrite
-  set e3 := a ^ (4 + 1) * derivative (derivative (derivative ψ)) - hStep16 with hThirdRewrite
+  set thirdRemainder := a ^ (4 + 1) * derivative (derivative (derivative ψ)) - shiftedEval with hThirdRewrite
   have hx : shiftedSeriesEval j₀ ψ (MvPolynomial.X 0) = C j₀ + X := by simp [shiftedSeriesEval]
   have hy : shiftedSeriesEval j₀ ψ (MvPolynomial.X 1) = C j₀ + ψ := by simp [shiftedSeriesEval]
   set x := C j₀ + (X : K⟦X⟧) with hxd
   set y := C j₀ + ψ with hyStep
   have key : a ^ 6 * schwarzianResidual j₀ ψ - shiftedSeriesEval j₀ ψ (schwarzianPolynomial A) =
-      e1 * ((x ^ 2 * (x - 1728) ^ 2 * (y ^ 2 * (y - 1728) ^ 2)) * (2 * hStep16 + 2 * e3) +
+      e1 * ((x ^ 2 * (x - 1728) ^ 2 * (y ^ 2 * (y - 1728) ^ 2)) * (2 * shiftedEval + 2 * thirdRemainder) +
           (y ^ 2 - 1968 * y + 2654208) * (x ^ 2 * (x - 1728) ^ 2) * a ^ 2 *
             (4 * p1 ^ 3 + 6 * p1 ^ 2 * e1 + 4 * p1 * e1 ^ 2 + e1 ^ 3) -
           (x ^ 2 - 1968 * x + 2654208) * (y ^ 2 * (y - 1728) ^ 2) * a ^ 4 * (2 * p1 + e1)) +
         e2 * ((x ^ 2 * (x - 1728) ^ 2 * (y ^ 2 * (y - 1728) ^ 2)) * (-3) * (2 * p2 + e2)) +
-        e3 * ((x ^ 2 * (x - 1728) ^ 2 * (y ^ 2 * (y - 1728) ^ 2)) * 2 * p1) := by
+        thirdRemainder * ((x ^ 2 * (x - 1728) ^ 2 * (y ^ 2 * (y - 1728) ^ 2)) * 2 * p1) := by
     simp only [schwarzianPolynomial, schwarzianResidual, map_add, map_sub, map_mul, map_pow, map_ofNat, hx, hy,
       ← ha, ← hp1, ← hp2, ← hp3, hFirstRewrite, hSecondRewrite, hThirdRewrite]
     ring
   rw [key]
-  exact dvd_add (dvd_add (dvd_mul_of_dvd_left hDegreeAux17 _) (dvd_mul_of_dvd_left hC2Lt _))
+  exact dvd_add (dvd_add (dvd_mul_of_dvd_left hDvdSharper _) (dvd_mul_of_dvd_left hDvdSecondDiff _))
     (dvd_mul_of_dvd_left h3 _)
 
 private theorem degree_of_numeral_eq_zero (i : Fin 2) (n : ℕ) [n.AtLeastTwo] :
@@ -276,9 +276,9 @@ private theorem degree_of_schwarzian_polynomial_le {A : MvPolynomial (Fin 2) K} 
   have h2 : (secondDerivativeNumerator A).degreeOf i ≤ 2 * δ + δ := degree_of_implicit_step_le hA i h1 1
   have h3 : (thirdDerivativeNumerator A).degreeOf i ≤ 2 * δ + (2 * δ + δ) := degree_of_implicit_step_le hA i h2 3
   have qx := degree_of_singular_quartic_le (K := K) i 0
-  have hReductionAux7 := degree_of_singular_quartic_le (K := K) i 1
-  have hStab2 := degree_of_schwarzian_quadratic_le (K := K) i 0
-  have hyPolar := degree_of_schwarzian_quadratic_le (K := K) i 1
+  have hDegreeIndexOne := degree_of_singular_quartic_le (K := K) i 1
+  have hDegreeZero := degree_of_schwarzian_quadratic_le (K := K) i 0
+  have hDegreeOne := degree_of_schwarzian_quadratic_le (K := K) i 1
   have hxy : i = 0 ∨ i = 1 := by fin_cases i <;> simp
   unfold schwarzianPolynomial
   simp only
@@ -290,27 +290,27 @@ private theorem degree_of_schwarzian_polynomial_le {A : MvPolynomial (Fin 2) K} 
           (Nat.add_le_add ((MvPolynomial.degreeOf_mul_le i 2 (firstDerivativeNumerator A)).trans
             (Nat.add_le_add (le_of_eq (degree_of_numeral_eq_zero i 2)) h1)) h3)
         omega
-      have hLeMul3 : (3 * secondDerivativeNumerator A ^ 2).degreeOf i ≤ 6 * δ := by
+      have hDegreeOfSq : (3 * secondDerivativeNumerator A ^ 2).degreeOf i ≤ 6 * δ := by
         have := (MvPolynomial.degreeOf_mul_le i 3 (secondDerivativeNumerator A ^ 2)).trans
           (Nat.add_le_add (le_of_eq (degree_of_numeral_eq_zero i 3))
             ((MvPolynomial.degreeOf_pow_le i (secondDerivativeNumerator A) 2).trans (Nat.mul_le_mul_left 2 h2)))
         omega
       have t1 := (MvPolynomial.degreeOf_sub_le i (2 * firstDerivativeNumerator A * thirdDerivativeNumerator A)
-        (3 * secondDerivativeNumerator A ^ 2)).trans (max_le u1 hLeMul3)
-      have t2 := (MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add qx hReductionAux7)
+        (3 * secondDerivativeNumerator A ^ 2)).trans (max_le u1 hDegreeOfSq)
+      have t2 := (MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add qx hDegreeIndexOne)
       rcases hxy with rfl | rfl <;> simp at t2 <;> omega
     · refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
       have t1 := (MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add
         ((MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add
           ((MvPolynomial.degreeOf_pow_le i _ 4).trans (Nat.mul_le_mul_left 4 h1))
-          ((MvPolynomial.degreeOf_pow_le i _ 2).trans (Nat.mul_le_mul_left 2 ha)))) hyPolar)
+          ((MvPolynomial.degreeOf_pow_le i _ 2).trans (Nat.mul_le_mul_left 2 ha)))) hDegreeOne)
       rcases hxy with rfl | rfl <;> simp at t1 qx <;> omega
   · refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
     have t1 := (MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add
       ((MvPolynomial.degreeOf_mul_le i _ _).trans (Nat.add_le_add
         ((MvPolynomial.degreeOf_pow_le i _ 2).trans (Nat.mul_le_mul_left 2 h1))
-        ((MvPolynomial.degreeOf_pow_le i _ 4).trans (Nat.mul_le_mul_left 4 ha)))) hStab2)
-    rcases hxy with rfl | rfl <;> simp at t1 hReductionAux7 <;> omega
+        ((MvPolynomial.degreeOf_pow_le i _ 4).trans (Nat.mul_le_mul_left 4 ha)))) hDegreeZero)
+    rcases hxy with rfl | rfl <;> simp at t1 hDegreeIndexOne <;> omega
 
 private theorem exists_improved_series_approximation (j₀ : K) (φ : K⟦X⟧) (A : MvPolynomial (Fin 2) K) {M k : ℕ}
     (hM : (X : K⟦X⟧) ^ M ∣ shiftedSeriesEval j₀ φ A) (hk : k ≤ M) {w : K⟦X⟧} (hw : IsUnit w)
@@ -321,19 +321,19 @@ private theorem exists_improved_series_approximation (j₀ : K) (φ : K⟦X⟧) 
   obtain ⟨r, hr⟩ := sq_dvd_shifted_eval_remainder j₀ φ (-(X ^ (M - k) * e * (↑(v⁻¹) : K⟦X⟧))) A
   refine ⟨φ + -(X ^ (M - k) * e * (↑(v⁻¹) : K⟦X⟧)), ⟨-(e * (↑(v⁻¹) : K⟦X⟧)), by ring⟩,
     ⟨(e * (↑(v⁻¹) : K⟦X⟧)) ^ 2 * r, ?_⟩⟩
-  have hMulEq5 : (X : K⟦X⟧) ^ M = X ^ k * X ^ (M - k) := by rw [← pow_add, Nat.add_sub_cancel' hk]
-  have hWitness : (↑v : K⟦X⟧) * (↑(v⁻¹) : K⟦X⟧) = 1 := Units.mul_inv v
-  rw [he, ha, hMulEq5] at hr
+  have hPowSplit : (X : K⟦X⟧) ^ M = X ^ k * X ^ (M - k) := by rw [← pow_add, Nat.add_sub_cancel' hk]
+  have hUnitMulInv : (↑v : K⟦X⟧) * (↑(v⁻¹) : K⟦X⟧) = 1 := Units.mul_inv v
+  rw [he, ha, hPowSplit] at hr
   have h2 : (X : K⟦X⟧) ^ (2 * (M - k)) = (X ^ (M - k)) ^ 2 := by rw [← pow_mul, mul_comm]
   rw [h2]
-  linear_combination hr - X ^ k * X ^ (M - k) * e * hWitness
+  linear_combination hr - X ^ k * X ^ (M - k) * e * hUnitMulInv
 
 theorem high_contact_implies_vanishing : AdaptedLiftContactOrderCriterion := by
-  intro K _ _ j₀ u φ A δ hjZero hu hφ hA hdeg hdvd
+  intro K _ _ j₀ u φ A δ hjZero hu hφ hA hMonicRelation hdvd
   change (X : K⟦X⟧) ^ (60 * δ ^ 2 + 1) ∣ shiftedSeriesEval (j₀ : K) φ A at hdvd
   change shiftedSeriesEval (j₀ : K) φ A = 0
-  have hOmegaPos := schwarzian_residual_of_adapted_lift hφ
-  have hMapEq11 : ∀ (ψ : K⟦X⟧) (R : Polynomial K), shiftedSeriesEval (j₀ : K) ψ
+  have hPhiAux := schwarzian_residual_of_adapted_lift hφ
+  have hEvalPoly : ∀ (ψ : K⟦X⟧) (R : Polynomial K), shiftedSeriesEval (j₀ : K) ψ
       (Polynomial.aeval (MvPolynomial.X 0) R) = Polynomial.aeval (C (j₀ : K) + X) R := by
     intro ψ R
     rw [← Polynomial.aeval_algHom_apply]
@@ -341,38 +341,38 @@ theorem high_contact_implies_vanishing : AdaptedLiftContactOrderCriterion := by
   have helim : ∀ {B : MvPolynomial (Fin 2) K} {b N : ℕ}, 0 < A.degreeOf 1 → ¬ A ∣ B →
       (∀ i, B.degreeOf i ≤ b) → (X : K⟦X⟧) ^ N ∣ shiftedSeriesEval (j₀ : K) φ A →
       (X : K⟦X⟧) ^ N ∣ shiftedSeriesEval (j₀ : K) φ B → N ≤ 2 * δ * b := by
-    intro B b N hpos hAB hb hControl hNB
-    obtain ⟨R, hRBound, hRAux, U, V, hUV⟩ := exists_nonzero_eliminant_degree_le hA hpos hAB hdeg hb
+    intro B b N hpos hAB hb hBDegree hNB
+    obtain ⟨R, hRBound, hRAux, U, V, hUV⟩ := exists_nonzero_eliminant_degree_le hA hpos hAB hMonicRelation hb
     have hN : (X : K⟦X⟧) ^ N ∣ Polynomial.aeval (C (j₀ : K) + X) R := by
-      rw [← hMapEq11 φ R, hUV, map_add, map_mul, map_mul]
-      exact dvd_add (dvd_mul_of_dvd_right hControl _) (dvd_mul_of_dvd_right hNB _)
+      rw [← hEvalPoly φ R, hUV, map_add, map_mul, map_mul]
+      exact dvd_add (dvd_mul_of_dvd_right hBDegree _) (dvd_mul_of_dvd_right hNB _)
     exact (pow_dvd_shift_le_natDegree _ hRBound hN).trans hRAux
   by_cases h1 : A.degreeOf 1 = 0
   · exfalso
-    obtain ⟨R, hDegR, rfl⟩ := exists_univariate_of_degreeOf_y_zero h1
+    obtain ⟨R, hRSpec, rfl⟩ := exists_univariate_of_degreeOf_y_zero h1
     have hR : R ≠ 0 := by
       rintro rfl
       simp at hA
-    rw [hMapEq11] at hdvd
+    rw [hEvalPoly] at hdvd
     have := pow_dvd_shift_le_natDegree _ hR hdvd
-    have := hdeg 0
+    have := hMonicRelation 0
     nlinarith
   have hpos : 0 < A.degreeOf 1 := Nat.pos_of_ne_zero h1
-  have hδ : 1 ≤ δ := hpos.trans_le (hdeg 1)
-  have hySpec2 : ¬ (X : K⟦X⟧) ^ (2 * δ * δ + 1) ∣
+  have hδ : 1 ≤ δ := hpos.trans_le (hMonicRelation 1)
+  have hNotDvdPderiv : ¬ (X : K⟦X⟧) ^ (2 * δ * δ + 1) ∣
       shiftedSeriesEval (j₀ : K) φ (MvPolynomial.pderiv 1 A) := by
     intro h
     have := helim hpos (irreducible_not_dvd_pderiv_y hA hpos)
-      (fun i => (degreeOf_pderiv_le i 1 A).trans (hdeg i))
+      (fun i => (degreeOf_pderiv_le i 1 A).trans (hMonicRelation i))
       ((pow_dvd_pow _ (by nlinarith)).trans hdvd) h
     omega
-  obtain ⟨k, hk, w, hw, ha⟩ := exists_pow_mul_unit_of_not_dvd hySpec2
+  obtain ⟨k, hk, w, hw, ha⟩ := exists_pow_mul_unit_of_not_dvd hNotDvdPderiv
   by_cases hB : A ∣ schwarzianPolynomial A
   · have step : ∀ M, 60 * δ ^ 2 + 1 ≤ M → (X : K⟦X⟧) ^ M ∣ shiftedSeriesEval (j₀ : K) φ A →
         (X : K⟦X⟧) ^ (M + 1) ∣ shiftedSeriesEval (j₀ : K) φ A := by
-      intro M hM hAddBound2
-      have hkM : 8 * k + 5 ≤ M := by nlinarith
-      obtain ⟨ψ, hψφ, hPsi9⟩ := exists_improved_series_approximation (j₀ : K) φ A hAddBound2 (by omega) hw ha
+      intro M hM hMLarge
+      have hLinearLeM : 8 * k + 5 ≤ M := by nlinarith
+      obtain ⟨ψ, hψφ, hPsiProp⟩ := exists_improved_series_approximation (j₀ : K) φ A hMLarge (by omega) hw ha
       obtain ⟨w', hw', ha'⟩ : ∃ w' : K⟦X⟧, IsUnit w' ∧
           shiftedSeriesEval (j₀ : K) ψ (MvPolynomial.pderiv 1 A) = X ^ k * w' := by
         obtain ⟨r, hr⟩ := shifted_series_eval_congr_mod_pow (j₀ : K) hψφ (MvPolynomial.pderiv 1 A)
@@ -384,44 +384,44 @@ theorem high_contact_implies_vanishing : AdaptedLiftContactOrderCriterion := by
             rw [← pow_add]; congr 1; omega
           rw [e] at hr
           linear_combination hr + ha
-      have happ := schwarzian_congr_mod_pow A (j₀ : K) ψ hPsi9
-      obtain ⟨densityProperty, hCBound3⟩ := hB
+      have happ := schwarzian_congr_mod_pow A (j₀ : K) ψ hPsiProp
+      obtain ⟨hBDvd, hBAux⟩ := hB
       have hPowDvdSchwarzian : (X : K⟦X⟧) ^ (2 * (M - k)) ∣ shiftedSeriesEval (j₀ : K) ψ (schwarzianPolynomial A) := by
-        rw [hCBound3, map_mul]
-        exact dvd_mul_of_dvd_left hPsi9 _
-      have h6 : (X : K⟦X⟧) ^ (2 * (M - k) - 3) ∣ (X ^ k * w') ^ 6 * schwarzianResidual (j₀ : K) ψ := by
+        rw [hBAux, map_mul]
+        exact dvd_mul_of_dvd_left hPsiProp _
+      have hDvdResidual : (X : K⟦X⟧) ^ (2 * (M - k) - 3) ∣ (X ^ k * w') ^ 6 * schwarzianResidual (j₀ : K) ψ := by
         rw [← ha']
         have := dvd_add happ ((pow_dvd_pow X (Nat.sub_le _ 3)).trans hPowDvdSchwarzian)
         simpa using this
       have hPowDvdSeries : (X : K⟦X⟧) ^ (2 * (M - k) - 3 - 6 * k) ∣ schwarzianResidual (j₀ : K) ψ := by
         have e1 : 2 * (M - k) - 3 = 6 * k + (2 * (M - k) - 3 - 6 * k) := by omega
-        rw [e1, pow_add, mul_pow, ← pow_mul, mul_comm k 6, mul_assoc] at h6
-        have hProduct2 := (mul_dvd_mul_iff_left (pow_ne_zero _ X_ne_zero)).mp h6
-        exact ((hw'.pow 6).dvd_mul_left).mp hProduct2
+        rw [e1, pow_add, mul_pow, ← pow_mul, mul_comm k 6, mul_assoc] at hDvdResidual
+        have hDvdCancel := (mul_dvd_mul_iff_left (pow_ne_zero _ X_ne_zero)).mp hDvdResidual
+        exact ((hw'.pow 6).dvd_mul_left).mp hDvdCancel
       have hc := PowerSeries.X_pow_dvd_iff.mp hψφ
       have h0 := hc 0 (by omega)
       have h1 := hc 1 (by omega)
       simp only [map_sub, sub_eq_zero] at h0 h1
-      have hPsiNonneg : constantCoeff ψ = 0 := by
+      have hConstCoeffZero : constantCoeff ψ = 0 := by
         rw [← coeff_zero_eq_constantCoeff_apply, h0, coeff_zero_eq_constantCoeff_apply, hφ.1]
-      have hRegular2 : coeff 1 ψ = u := by rw [h1, hφ.2.1]
-      have huniq := sub_dvd_of_residual_precision hjZero hu hφ.1 hφ.2.1 hPsiNonneg hRegular2 hOmegaPos hPowDvdSeries
+      have hCoeffOne : coeff 1 ψ = u := by rw [h1, hφ.2.1]
+      have huniq := sub_dvd_of_residual_precision hjZero hu hφ.1 hφ.2.1 hConstCoeffZero hCoeffOne hPhiAux hPowDvdSeries
       have hdiff := shifted_series_eval_congr_mod_pow (j₀ : K) huniq A
       have hfin : (X : K⟦X⟧) ^ (M + 1) ∣
           shiftedSeriesEval (j₀ : K) ψ A - (shiftedSeriesEval (j₀ : K) ψ A - shiftedSeriesEval (j₀ : K) φ A) :=
-        dvd_sub ((pow_dvd_pow X (by omega)).trans hPsi9) ((pow_dvd_pow X (by omega)).trans hdiff)
+        dvd_sub ((pow_dvd_pow X (by omega)).trans hPsiProp) ((pow_dvd_pow X (by omega)).trans hdiff)
       simpa using hfin
-    have imported_bound_spec : ∀ n, (X : K⟦X⟧) ^ (60 * δ ^ 2 + 1 + n) ∣ shiftedSeriesEval (j₀ : K) φ A := by
+    have hDvdAll : ∀ n, (X : K⟦X⟧) ^ (60 * δ ^ 2 + 1 + n) ∣ shiftedSeriesEval (j₀ : K) φ A := by
       intro n
       induction n with
       | zero => simpa using hdvd
       | succ n ih => simpa [add_assoc] using step _ (by omega) ih
     ext n
-    have := PowerSeries.X_pow_dvd_iff.mp (imported_bound_spec n)
+    have := PowerSeries.X_pow_dvd_iff.mp (hDvdAll n)
     simpa using this n (by omega)
   · have hres := schwarzian_congr_mod_pow A (j₀ : K) φ hdvd
-    rw [hOmegaPos, mul_zero, zero_sub, dvd_neg] at hres
-    have := helim hpos hB (degree_of_schwarzian_polynomial_le hdeg)
+    rw [hPhiAux, mul_zero, zero_sub, dvd_neg] at hres
+    have := helim hpos hB (degree_of_schwarzian_polynomial_le hMonicRelation)
       ((pow_dvd_pow X (Nat.sub_le _ 3)).trans hdvd) hres
     have h3 : 3 ≤ 60 * δ ^ 2 + 1 := by nlinarith
     zify [h3] at this

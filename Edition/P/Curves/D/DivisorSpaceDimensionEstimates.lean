@@ -73,7 +73,7 @@ theorem exists_power_series_correction
         finrank k (divisorSpace2 (k := k) τ m) + ∑ Q ∈ S, valuationQuotientDimension k Q (τ Q) := by
   classical
   have hS : ∀ Q ∈ S, Over k Q := hτ.1
-  have hBounds2 : ∀ Q : ValuationSubring K, Over k Q → ∀ y ∈ divisorSpace2 (k := k) τ (m + 1),
+  have hOverStep : ∀ Q : ValuationSubring K, Over k Q → ∀ y ∈ divisorSpace2 (k := k) τ (m + 1),
       τ Q ^ (m + 1) * y ∈ forall_mem_countable k Q 1 := by
     intro Q hQ y hy
     rw [hball Q hQ, map_one, Q.valuation_le_one_iff]
@@ -82,25 +82,25 @@ theorem exists_power_series_correction
     fun Q => ((forall_mem_countable k Q.1 (τ Q.1)).submoduleOf (forall_mem_countable k Q.1 1)).mkQ ∘ₗ
       LinearMap.codRestrict (forall_mem_countable k Q.1 1)
         (LinearMap.mulLeft k (τ Q.1 ^ (m + 1)) ∘ₗ (divisorSpace2 (k := k) τ (m + 1)).subtype)
-        (fun y => hBounds2 Q.1 (hS Q.1 Q.2) y.1 y.2)
+        (fun y => hOverStep Q.1 (hS Q.1 Q.2) y.1 y.2)
   let f := LinearMap.pi g
   have : ∀ Q : S, FiniteDimensional k (Quot (forall_mem_countable k Q.1 1) (forall_mem_countable k Q.1 (τ Q.1))) :=
     fun Q => hfd Q.1 (hS Q.1 Q.2) _ (hτ.2 Q.1 (hS Q.1 Q.2)).1
-  have hKer : ∀ y ∈ LinearMap.ker f, (y : K) ∈ divisorSpace2 (k := k) τ m := by
+  have hKerMem : ∀ y ∈ LinearMap.ker f, (y : K) ∈ divisorSpace2 (k := k) τ m := by
     intro y hy
     rw [mem_divisor_space_iff]
     intro Q hQ
-    by_cases hQProp : Q ∈ S
-    · have h1 : g ⟨Q, hQProp⟩ y = 0 := congrFun (LinearMap.mem_ker.1 hy) ⟨Q, hQProp⟩
+    by_cases hQNot : Q ∈ S
+    · have h1 : g ⟨Q, hQNot⟩ y = 0 := congrFun (LinearMap.mem_ker.1 hy) ⟨Q, hQNot⟩
       have h2 : τ Q ^ (m + 1) * (y : K) ∈ forall_mem_countable k Q (τ Q) := by
         simp only [g, LinearMap.comp_apply, Submodule.mkQ_apply,
           Submodule.Quotient.mk_eq_zero] at h1
         exact h1
       rw [hball Q hQ, pow_succ', mul_assoc] at h2
       exact mem_of_valuation_mul_le Q (hτ.2 Q hQ).1 h2
-    · exact scaleParameter Q m (hτ.2 Q hQ).2.1 (fun h => hQProp ((hτ.2 Q hQ).2.2.1 h)) (mem_divisor_space_iff.1 y.2 Q hQ)
+    · exact scaleParameter Q m (hτ.2 Q hQ).2.1 (fun h => hQNot ((hτ.2 Q hQ).2.2.1 h)) (mem_divisor_space_iff.1 y.2 Q hQ)
   let e : LinearMap.ker f →ₗ[k] divisorSpace2 (k := k) τ m :=
-    { toFun := fun y => ⟨y.1.1, hKer y.1 y.2⟩
+    { toFun := fun y => ⟨y.1.1, hKerMem y.1 y.2⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have he : Function.Injective e := fun a b h =>
@@ -127,9 +127,9 @@ theorem exists_power_series_correction
 end divisor_dimension_bounds
 
 theorem divisor_dimension_bounds : PoleSpaceBoundsOfKernelData := by
-  intro slot_optional_label_card_le k K _ _ _ _ hK
-  obtain ⟨-, halg, hClosed4, hW⟩ := slot_optional_label_card_le k K hK
-  have := hClosed4
+  intro hCriterion k K _ _ _ _ hK
+  obtain ⟨-, halg, hScheme, hW⟩ := hCriterion k K hK
+  have := hScheme
   refine ⟨Module.finrank k (algebraicClosure k K), fun τ S m hτ => ?_⟩
   rw [divisor_dimension_bounds.divisor_space_eq_valuation_submodule]
   have hball : ∀ W : ValuationSubring K, Over k W → ∀ t f : K,

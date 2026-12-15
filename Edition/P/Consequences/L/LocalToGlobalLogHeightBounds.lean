@@ -99,12 +99,12 @@ theorem logHeight_bound_of_local_bounds {F : Type} [Field F] [NumberField F] {β
           b * ∑ w : InfinitePlace F, (w.mult : ℝ) * logT2 w.1 := by
     simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun w _ => by ring
-  have hProdBound := sum_log_places_eq_zero6 (F := F) ht
+  have htSpec := sum_log_places_eq_zero6 (F := F) ht
   have key : a * logHeight x + a' * logHeight γ =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * (a * logMaxX w.1 + a' * logMaxGamma w.1 + b * logT2 w.1) +
         ∑ᶠ w : FinitePlace F, (a * logMaxX w.1 + a' * logMaxGamma w.1 + b * logT2 w.1) := by
     rw [logHeight_eq_sum_places3 hx, logHeight_eq_sum_places3 hγ]
-    linear_combination (-b) * hProdBound - hInfSum - hFinSum
+    linear_combination (-b) * htSpec - hInfSum - hFinSum
   rw [key]
   refine add_le_add (Finset.sum_le_sum fun w _ => ?_)
     (finsum_le_finsum hSuppAll hSuppSum fun w => hloc w.1)

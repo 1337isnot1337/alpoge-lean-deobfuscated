@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaLeadingCoefficientUnitCriteria
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix ComplexConjugate
 open scoped MatrixGroups
@@ -79,19 +79,19 @@ end WeilEntriesUnitsAwayFromPrime
 
 open WeilEntriesUnitsAwayFromPrime in
 theorem weil_entries_integral_units : WeilEntriesUnitsAwayFromPrime := by
-  intro p _ ρ L v _ hρ hWitness hζ hvAux6 g x y
+  intro p _ ρ L v _ hρ hWitness hζ hZetaPrim g x y
   have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hpL : v (p : L) = 1 := hvAux6 _ (by simp)
-  have hZetaAux11 : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ integralSubring hWitness := by
-    set zeta2 : L := ⟨_, hζ⟩ with hLAux9
-    refine ⟨zeta2, rfl, ?_⟩
-    have h : zeta2 ^ p = 1 := Subtype.ext (by simpa [hLAux9] using stdAddChar_pow_p)
+  have hpL : v (p : L) = 1 := hZetaPrim _ (by simp)
+  have hCharMem : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ integralSubring hWitness := by
+    set zetaElem : L := ⟨_, hζ⟩ with hZetaDef4
+    refine ⟨zetaElem, rfl, ?_⟩
+    have h : zetaElem ^ p = 1 := Subtype.ext (by simpa [hZetaDef4] using stdAddChar_pow_p)
     have := congrArg v h
     rw [map_pow, v.map_one] at this
     exact ((pow_eq_one_iff_of_nonneg (v.nonneg _) (Fact.out : p.Prime).ne_zero).mp this).le
   have hint : cyclotomicIntegers p ≤ integralSubring hWitness := by
     unfold cyclotomicIntegers
-    exact Subring.closure_le.mpr (Set.singleton_subset_iff.mpr hZetaAux11)
+    exact Subring.closure_le.mpr (Set.singleton_subset_iff.mpr hCharMem)
   have entry : ∀ z : ℂ, (p : ℂ) ^ 2 * z ∈ cyclotomicIntegers p → ∃ a : L, (a : ℂ) = z ∧ v a ≤ 1 := by
     intro z hz
     obtain ⟨a, ha, hva⟩ := hint hz
@@ -113,4 +113,4 @@ theorem weil_entries_integral_units : WeilEntriesUnitsAwayFromPrime := by
   rw [map_mul] at hab
   nlinarith [v.nonneg a, v.nonneg b]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

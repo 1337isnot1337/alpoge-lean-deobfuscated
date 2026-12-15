@@ -51,15 +51,15 @@ theorem product_map_injective_of_linear_independent2 {R : Type} [CommRing R] [Al
     rw [Algebra.TensorProduct.basis_apply, TensorProduct.smul_tmul', smul_eq_mul, mul_one,
       Algebra.TensorProduct.productMap_apply_tmul, Algebra.smul_def]
     rfl
-  have hZeroTerm := linearIndependent_iff'.mp hb _ (fun β => (⟨θ (B.repr t β), hF _⟩ : F))
+  have hLinComb := linearIndependent_iff'.mp hb _ (fun β => (⟨θ (B.repr t β), hF _⟩ : F))
     (himage ▸ ht)
-  have hDecomp2 : B.repr t = 0 := by
+  have hReprZero : B.repr t = 0 := by
     ext β
     by_cases hβ : β ∈ (B.repr t).support
-    · have := congrArg Subtype.val (hZeroTerm β hβ)
+    · have := congrArg Subtype.val (hLinComb β hβ)
       exact hθ (by simpa using this)
     · simpa using hβ
-  simpa using hDecomp2
+  simpa using hReprZero
 
 end Injective
 
@@ -79,7 +79,7 @@ theorem derivation_commutes_of_generators {s : Set L} (hs : adjoin k s = ⊤) (�
 
 end Derivation
 
-section QuadraticEllipseEmbedding
+section Auxiliary67
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {D : Derivation k K K} {ι ι' : Type} [DecidableEq ι]
   [DecidableEq ι'] (P : IndependentCurveCopies D ι) (P' : IndependentCurveCopies D ι') (e : ι ↪ ι')
@@ -112,7 +112,7 @@ theorem exists_embedding_of_finset_ring (S : Finset ι) : ∃ θ : ring P (S : S
   | insert i S hi ih =>
     obtain ⟨θ, hθ, hmem, hx⟩ := ih
     have hS : (S : Set ι) ⊆ {i}ᶜ := fun j hj h => hi (by rw [Set.mem_singleton_iff.mp h] at hj; exact hj)
-    have hEraseSumLe : e '' (S : Set ι) ⊆ {e i}ᶜ := by
+    have hImageSub : e '' (S : Set ι) ⊆ {e i}ᶜ := by
       rintro _ ⟨j, hj, rfl⟩ h
       exact hS hj (e.injective (Set.mem_singleton_iff.mp h))
     let μ := Algebra.TensorProduct.productMap (ring P (S : Set ι)).val (P.x i)
@@ -120,7 +120,7 @@ theorem exists_embedding_of_finset_ring (S : Finset ι) : ∃ θ : ring P (S : S
       (fun r => ring_le_adjoin P hS r.2) (P.independent i)
     let μ' := Algebra.TensorProduct.productMap θ (P'.x (e i))
     have hμ' : Function.Injective μ' := product_map_injective_of_linear_independent2 θ hθ (P'.x (e i)) (P'.sub2 {e i}ᶜ)
-      (fun r => ring_le_adjoin P' hEraseSumLe (hmem r)) (P'.independent (e i))
+      (fun r => ring_le_adjoin P' hImageSub (hmem r)) (P'.independent (e i))
     have hrange : μ.range = ring P (insert i S : Finset ι) := by
       rw [Algebra.TensorProduct.productMap_range, Subalgebra.range_val]
       unfold ring
@@ -147,7 +147,7 @@ theorem exists_embedding_of_finset_ring (S : Finset ι) : ∃ θ : ring P (S : S
       · rw [hE _ (⟨P.x j f, x_mem_ring P hj f⟩ ⊗ₜ 1) (by simp [μ])]
         simp [μ', hx j hj f]
 
-end QuadraticEllipseEmbedding
+end Auxiliary67
 
 end CurveCopiesEmbedding
 
@@ -174,13 +174,13 @@ theorem curve_copies_embedding : CurveCopiesEmbedding := by
     obtain ⟨j, f, rfl⟩ : ∃ j f, P.x j f = a := by simpa using ha
     rw [hψ, h]
   refine ⟨ψ, hψ, fun i g => hgen _ _ (fun j f => ?_) g, fun j hj g => ?_⟩
-  · rw [P.pd_apply_x, P'.pd_apply_x]
+  · rw [P.pdOnVars, P'.pdOnVars]
     by_cases h : i = j
     · subst h; simp [hψ]
     · simp [h, e.injective.ne h]
   · have := hgen 0 (P'.pd j) (fun l f => by
       have hl : j ≠ e l := fun h => hj ⟨l, h.symm⟩
-      simp [P'.pd_apply_x, hl]) g
+      simp [P'.pdOnVars, hl]) g
     simpa using this
 
 end ArithmeticResults.Curves2

@@ -108,7 +108,7 @@ private theorem CoeffBound3.pow (hWitness : IsNonarchimedean v) {r : ℝ} {W : �
 
 private theorem CoeffBound3.mul_succ_of_const_zero (hWitness : IsNonarchimedean v) {r c d : ℝ} {W : ℕ}
     {p q : PowerSeries E} (hr : 0 ≤ r) (hc : 0 ≤ c) (hd : 0 ≤ d) (hp0 : constantCoeff p = 0)
-    (hqPos2 : constantCoeff q = 0) (hp : CoeffBound3 v r c W p) (hq : CoeffBound3 v r d W q) :
+    (hqConst : constantCoeff q = 0) (hp : CoeffBound3 v r c W p) (hq : CoeffBound3 v r d W q) :
     CoeffBound3 v r (c * d) (W + 1) (p * q) := by
   refine CoeffBound3.mul_of_pair_le hWitness hr (mul_nonneg hc hd) fun i j hij => ?_
   rcases Nat.eq_zero_or_pos i with rfl | hi
@@ -116,7 +116,7 @@ private theorem CoeffBound3.mul_succ_of_const_zero (hWitness : IsNonarchimedean 
     simp only [map_zero, zero_mul]
     exact mul_nonneg hc hd
   rcases Nat.eq_zero_or_pos j with rfl | hj
-  · rw [coeff_zero_eq_constantCoeff_apply, hqPos2]
+  · rw [coeff_zero_eq_constantCoeff_apply, hqConst]
     simp only [map_zero, zero_mul, mul_zero]
     exact mul_nonneg hc hd
   exact mul_le_mul (hp i (by omega)) (hq j (by omega)) (mul_nonneg (v.nonneg _) (pow_nonneg hr j)) hc
@@ -146,7 +146,7 @@ private theorem CoeffBound3.pow_sub_one (hWitness : IsNonarchimedean v) {r c : �
     ring
 
 theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValue E ℝ) {ι : Type} (L : Finset ι) (h : ι → E) (w e f : ι → ℕ) (a b : ℕ)
-    (Y Z : PowerSeries E) (B : ℝ) (hYNonneg : PowerSeries.constantCoeff Y = 1) (hZPos : PowerSeries.constantCoeff Z = 1)
+    (Y Z : PowerSeries E) (B : ℝ) (hYConst5 : PowerSeries.constantCoeff Y = 1) (hZConst2 : PowerSeries.constantCoeff Z = 1)
     (hrel : Z ^ a - Y ^ b + ∑ i ∈ L, PowerSeries.C (h i) * PowerSeries.X ^ w i * Y ^ e i * Z ^ f i = 0)
     (hw : ∀ i ∈ L, 1 ≤ w i ∧ w i ≤ a * b) (hinj : Set.InjOn w L)
     (hB : 0 < B) (hY : ∀ k, v (PowerSeries.coeff k Y) ≤ B ^ k) (hDataZ : ∀ k ≤ a * b, v (PowerSeries.coeff k Z) ≤ B ^ k)
@@ -156,27 +156,27 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
   have hα1 : v (a : E) ≤ 1 := IsNonarchimedean.apply_natCast_le_one (by simp) (by simp) hWitness
   set α := v (a : E) with hAlphaEq2
   have hρ : 0 ≤ B⁻¹ := inv_nonneg.2 hB.le
-  have hkMul : ∀ k : ℕ, B ^ k * B⁻¹ ^ k = 1 := fun k => by
+  have hPowMulInv : ∀ k : ℕ, B ^ k * B⁻¹ ^ k = 1 := fun k => by
     rw [← mul_pow, mul_inv_cancel₀ hB.ne', one_pow]
   have hBoundY2 : ∀ W, CoeffBound3 v B⁻¹ 1 W Y := fun W k _ => by
     calc v (coeff k Y) * B⁻¹ ^ k ≤ B ^ k * B⁻¹ ^ k := mul_le_mul_of_nonneg_right (hY k) (pow_nonneg hρ k)
-      _ = 1 := hkMul k
-  have hBoundZ : CoeffBound3 v B⁻¹ 1 (a * b) Z := fun k hk => by
+      _ = 1 := hPowMulInv k
+  have hCoeffBoundZ : CoeffBound3 v B⁻¹ 1 (a * b) Z := fun k hk => by
     calc v (coeff k Z) * B⁻¹ ^ k ≤ B ^ k * B⁻¹ ^ k := mul_le_mul_of_nonneg_right (hDataZ k hk) (pow_nonneg hρ k)
-      _ = 1 := hkMul k
-  set P : ι → PowerSeries E := fun i => Y ^ e i * Z ^ f i with hPEq
-  have hP0 : ∀ i, constantCoeff (P i) = 1 := fun i => by simp [hPEq, hYNonneg, hZPos]
-  have hBoundP : ∀ i, CoeffBound3 v B⁻¹ 1 (a * b) (P i - 1) := fun i => by
-    have := ((hBoundY2 (a * b)).pow hWitness hρ (e i)).mul hWitness hρ zero_le_one zero_le_one (hBoundZ.pow hWitness hρ (f i))
+      _ = 1 := hPowMulInv k
+  set P : ι → PowerSeries E := fun i => Y ^ e i * Z ^ f i with hPDef11
+  have hP0 : ∀ i, constantCoeff (P i) = 1 := fun i => by simp [hPDef11, hYConst5, hZConst2]
+  have hCoeffBoundP : ∀ i, CoeffBound3 v B⁻¹ 1 (a * b) (P i - 1) := fun i => by
+    have := ((hBoundY2 (a * b)).pow hWitness hρ (e i)).mul hWitness hρ zero_le_one zero_le_one (hCoeffBoundZ.pow hWitness hρ (f i))
     rw [mul_one] at this
     exact this.sub2 hWitness hρ CoeffBound3.one2
-  have hBoundDiff : CoeffBound3 v B⁻¹ 1 (a * b) (Y ^ b - Z ^ a) :=
-    ((hBoundY2 (a * b)).pow hWitness hρ b).sub2 hWitness hρ (hBoundZ.pow hWitness hρ a)
+  have hCoeffBoundDiff : CoeffBound3 v B⁻¹ 1 (a * b) (Y ^ b - Z ^ a) :=
+    ((hBoundY2 (a * b)).pow hWitness hρ b).sub2 hWitness hρ (hCoeffBoundZ.pow hWitness hρ a)
   have hsplit : ∑ i ∈ L, C (h i) * X ^ w i * Y ^ e i * Z ^ f i =
       ∑ i ∈ L, C (h i) * X ^ w i + ∑ i ∈ L, C (h i) * (X ^ w i * (P i - 1)) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [hPEq]
+    simp only [hPDef11]
     ring
   have hG : Y ^ b - Z ^ a = ∑ i ∈ L, C (h i) * X ^ w i + ∑ i ∈ L, C (h i) * (X ^ w i * (P i - 1)) := by
     rw [← hsplit]
@@ -186,20 +186,20 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
       intro n
       induction n using Nat.strong_induction_on with
       | _ n ih =>
-      intro i hi hBounds2
-      have hn : n ≤ a * b := hBounds2 ▸ (hw i hi).2
+      intro i hi hwEq
+      have hn : n ≤ a * b := hwEq ▸ (hw i hi).2
       have hcoeff : coeff n (Y ^ b - Z ^ a) = h i + ∑ j ∈ L, h j * coeff n (X ^ w j * (P j - 1)) := by
         rw [hG, map_add, map_sum, map_sum]
         congr 1
         · rw [Finset.sum_eq_single i]
           · rw [coeff_C_mul_X_pow]
-            simp [hBounds2]
+            simp [hwEq]
           · intro j hj hji
-            have hNonzero : n ≠ w j := fun hnj => hji (hinj hj hi (hnj.symm.trans hBounds2.symm))
+            have hNNe : n ≠ w j := fun hnj => hji (hinj hj hi (hnj.symm.trans hwEq.symm))
             rw [coeff_C_mul_X_pow]
-            simp [hNonzero]
-          · intro hiBound
-            exact absurd hi hiBound
+            simp [hNNe]
+          · intro hContra
+            exact absurd hi hContra
         · exact Finset.sum_congr rfl fun j _ => coeff_C_mul _ _ _
       have hhi : h i = coeff n (Y ^ b - Z ^ a) - ∑ j ∈ L, h j * coeff n (X ^ w j * (P j - 1)) := by
         rw [hcoeff]
@@ -210,7 +210,7 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
         split_ifs with hjn
         · rcases lt_or_eq_of_le hjn with hlt | heq
           · have h1 := ih (w j) hlt j hj rfl
-            have h2 := hBoundP j (n - w j) (by omega)
+            have h2 := hCoeffBoundP j (n - w j) (by omega)
             have hPowSplit4 : B⁻¹ ^ n = B⁻¹ ^ w j * B⁻¹ ^ (n - w j) := by
               rw [← pow_add, Nat.add_sub_cancel' hjn]
             rw [map_mul, hPowSplit4]
@@ -221,8 +221,8 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
           · rw [heq, Nat.sub_self, coeff_zero_eq_constantCoeff_apply, map_sub, hP0, map_one, sub_self]
             simp
         · simp
-      rw [hhi, hBounds2]
-      exact abs_weighted_sub_le hWitness (pow_nonneg hρ n) (hBoundDiff n hn) hsum
+      rw [hhi, hwEq]
+      exact abs_weighted_sub_le hWitness (pow_nonneg hρ n) (hCoeffBoundDiff n hn) hsum
     exact fun i hi => key (w i) i hi rfl
   set r := α ^ 2 * B⁻¹ with hrDef2
   have hr : 0 ≤ r := by positivity
@@ -230,28 +230,28 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
   have hPowLe27 : ∀ k, 1 ≤ k → (α ^ 2) ^ k ≤ α ^ 2 := fun k hk =>
     pow_le_of_le_one (by positivity) hα2 (by omega)
   have hrk : ∀ k : ℕ, r ^ k = (α ^ 2) ^ k * B⁻¹ ^ k := fun k => by rw [hrDef2, mul_pow]
-  have hhBound2 : ∀ i ∈ L, v (h i) * r ^ w i ≤ α ^ 2 := fun i hi => by
+  have hTermBound : ∀ i ∈ L, v (h i) * r ^ w i ≤ α ^ 2 := fun i hi => by
     rw [hrk]
     calc v (h i) * ((α ^ 2) ^ w i * B⁻¹ ^ w i) = (v (h i) * B⁻¹ ^ w i) * (α ^ 2) ^ w i := by ring
       _ ≤ 1 * (α ^ 2) ^ w i := mul_le_mul_of_nonneg_right (hh i hi) (by positivity)
       _ ≤ α ^ 2 := by rw [one_mul]; exact hPowLe27 _ (hw i hi).1
-  have hYBound : ∀ W, CoeffBound3 v r (α ^ 2) W (Y - 1) := fun W k _ => by
+  have hBoundYSub : ∀ W, CoeffBound3 v r (α ^ 2) W (Y - 1) := fun W k _ => by
     rcases Nat.eq_zero_or_pos k with rfl | hk
-    · rw [coeff_zero_eq_constantCoeff_apply, map_sub, hYNonneg, map_one, sub_self]
+    · rw [coeff_zero_eq_constantCoeff_apply, map_sub, hYConst5, map_one, sub_self]
       simp only [map_zero, zero_mul]
       positivity
     · rw [map_sub, coeff_one_of_pos hk, sub_zero, hrk]
       calc v (coeff k Y) * ((α ^ 2) ^ k * B⁻¹ ^ k) = (v (coeff k Y) * B⁻¹ ^ k) * (α ^ 2) ^ k := by ring
         _ ≤ 1 * (α ^ 2) ^ k := mul_le_mul_of_nonneg_right (hBoundY2 k k le_rfl) (by positivity)
         _ ≤ α ^ 2 := by rw [one_mul]; exact hPowLe27 k hk
-  have hYBound12 : ∀ W, CoeffBound3 v r 1 W Y := fun W => by
-    have := ((hYBound W).mono hα2).add hWitness hr CoeffBound3.one2
+  have hBoundY : ∀ W, CoeffBound3 v r 1 W Y := fun W => by
+    have := ((hBoundYSub W).mono hα2).add hWitness hr CoeffBound3.one2
     simpa using this
-  have hTotalBound : ∀ W, CoeffBound3 v r (α ^ 2) W (Y ^ b - 1) := fun W =>
-    (hYBound W).pow_sub_one hWitness hr (by positivity) (hYBound12 W) b
+  have hBoundYPow : ∀ W, CoeffBound3 v r (α ^ 2) W (Y ^ b - 1) := fun W =>
+    (hBoundYSub W).pow_sub_one hWitness hr (by positivity) (hBoundY W) b
   set T := ∑ j ∈ Finset.range a, (Z ^ j - 1) with hTDef
-  have hT0 : constantCoeff T = 0 := by simp [hTDef, hZPos]
-  have auxiliaryBlockCompatibility : C (a : E) * (Z - 1) =
+  have hConstCoeffZero : constantCoeff T = 0 := by simp [hTDef, hZConst2]
+  have hZIdentity : C (a : E) * (Z - 1) =
       (Y ^ b - 1) - (Z - 1) * T - ∑ i ∈ L, C (h i) * X ^ w i * Y ^ e i * Z ^ f i := by
     have hg := geom_sum_mul Z a
     have hT : T = ∑ j ∈ Finset.range a, Z ^ j - (a : PowerSeries E) := by
@@ -265,29 +265,29 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
     | zero =>
       intro k hk
       obtain rfl : k = 0 := by omega
-      rw [coeff_zero_eq_constantCoeff_apply, map_sub, hZPos, map_one, sub_self]
+      rw [coeff_zero_eq_constantCoeff_apply, map_sub, hZConst2, map_one, sub_self]
       simp only [map_zero, zero_mul]
       positivity
     | succ W ih =>
-      have hZRight : CoeffBound3 v r 1 W Z := by
+      have hBoundZ2 : CoeffBound3 v r 1 W Z := by
         have := (ih.mono hα1).add hWitness hr CoeffBound3.one2
         simpa using this
-      have hTRpow : CoeffBound3 v r α W T :=
-        CoeffBound3.sum2 hWitness hr hα0.le _ _ fun j _ => ih.pow_sub_one hWitness hr hα0.le hZRight j
-      have hLeOneDivT : CoeffBound3 v r (α ^ 2) (W + 1) ((Z - 1) * T) :=
-        (ih.mul_succ_of_const_zero hWitness hr hα0.le hα0.le (by simp [hZPos]) hT0 hTRpow).mono (by rw [sq])
+      have hBoundT : CoeffBound3 v r α W T :=
+        CoeffBound3.sum2 hWitness hr hα0.le _ _ fun j _ => ih.pow_sub_one hWitness hr hα0.le hBoundZ2 j
+      have hBoundProd : CoeffBound3 v r (α ^ 2) (W + 1) ((Z - 1) * T) :=
+        (ih.mul_succ_of_const_zero hWitness hr hα0.le hα0.le (by simp [hZConst2]) hConstCoeffZero hBoundT).mono (by rw [sq])
       have hS : CoeffBound3 v r (α ^ 2) (W + 1) (∑ i ∈ L, C (h i) * X ^ w i * Y ^ e i * Z ^ f i) := by
         refine CoeffBound3.sum2 hWitness hr (by positivity) _ _ fun i hi => ?_
         have hP : CoeffBound3 v r 1 W (Y ^ e i * Z ^ f i) := by
-          have := ((hYBound12 W).pow hWitness hr (e i)).mul hWitness hr zero_le_one zero_le_one (hZRight.pow hWitness hr (f i))
+          have := ((hBoundY W).pow hWitness hr (e i)).mul hWitness hr zero_le_one zero_le_one (hBoundZ2.pow hWitness hr (f i))
           rwa [mul_one] at this
         have := (hP.X_pow_mul_succ2 hr zero_le_one (hw i hi).1).C_mul2 (h i)
         have heq : C (h i) * X ^ w i * Y ^ e i * Z ^ f i = C (h i) * (X ^ w i * (Y ^ e i * Z ^ f i)) := by
           ring
         rw [heq]
-        exact this.mono (by rw [mul_one]; exact hhBound2 i hi)
-      have hR := ((hTotalBound (W + 1)).sub2 hWitness hr hLeOneDivT).sub2 hWitness hr hS
-      rw [← auxiliaryBlockCompatibility] at hR
+        exact this.mono (by rw [mul_one]; exact hTermBound i hi)
+      have hR := ((hBoundYPow (W + 1)).sub2 hWitness hr hBoundProd).sub2 hWitness hr hS
+      rw [← hZIdentity] at hR
       intro k hk
       have h1 := hR k hk
       rw [coeff_C_mul, map_mul, mul_assoc] at h1
@@ -296,14 +296,14 @@ theorem nonarchimedean_series_coeff_bound {E : Type} [Field E] (v : AbsoluteValu
         exact h1
       exact le_of_mul_le_mul_left h2 hα0
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [coeff_zero_eq_constantCoeff_apply, hZPos]
+  · rw [coeff_zero_eq_constantCoeff_apply, hZConst2]
     simp
   · have h1 := hδ k k le_rfl
     rw [map_sub, coeff_one_of_pos hk, sub_zero] at h1
-    have hPowBound8 : (α ^ 2) ^ k * B⁻¹ ^ k * B ^ k = α ^ (2 * k) := by
-      rw [mul_assoc, mul_comm (B⁻¹ ^ k), hkMul, mul_one, ← pow_mul]
+    have hPowSimp : (α ^ 2) ^ k * B⁻¹ ^ k * B ^ k = α ^ (2 * k) := by
+      rw [mul_assoc, mul_comm (B⁻¹ ^ k), hPowMulInv, mul_one, ← pow_mul]
     calc v (coeff k Z) * α ^ (2 * k) = v (coeff k Z) * ((α ^ 2) ^ k * B⁻¹ ^ k) * B ^ k := by
-          rw [← hPowBound8]
+          rw [← hPowSimp]
           ring
       _ = (v (coeff k Z) * r ^ k) * B ^ k := by rw [hrk]
       _ ≤ α * B ^ k := mul_le_mul_of_nonneg_right h1 (by positivity)

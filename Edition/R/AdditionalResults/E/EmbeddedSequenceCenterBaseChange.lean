@@ -26,10 +26,10 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
   {hOrthPrime : Y' ⟶ Spec (CommRingCat.of k')} [AlgebraicGeometry.LocallyOfFiniteType hOrthPrime]
   {S : EmbeddedSequenceData k Y hDimY} {S' : EmbeddedSequenceData k' Y' hOrthPrime}
 
-private theorem map_eq_ker_subscheme_comp2 {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.IdealSheafData) :
+private theorem ideal_map_eq_ker_subscheme_comp {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.IdealSheafData) :
     I.map f = Scheme.Hom.ker (I.subschemeι ≫ f) := rfl
 
-theorem center_on_strict_eq_comap (F : EmbeddedSequenceBaseChange S S') (j : ℕ) (hj : j < S'.residueCount) :
+theorem center_on_strict_eq_comap (F : EmbeddedSequenceBaseChange S S') (j : ℕ) (hj : j < S'.length3) :
     S'.centerOnStrict j =
       (S.centerOnStrict (F.reindex j)).comap (F.strictMap j hj.le) := by
   have h1 : S'.centerAt2 j
@@ -47,11 +47,11 @@ theorem center_on_strict_eq_comap (F : EmbeddedSequenceBaseChange S S') (j : ℕ
           (F.strictMap j hj.le) := by simp [Scheme.IdealSheafData.comap_comp]
     _ = (S.centerOnStrict (F.reindex j)).comap (F.strictMap j hj.le) := rfl
 
-theorem closure_center_ideal_eq_comap (F : EmbeddedSequenceBaseChange S S') (j : ℕ) (hj : j < S'.residueCount) :
+theorem closure_center_ideal_eq_comap (F : EmbeddedSequenceBaseChange S S') (j : ℕ) (hj : j < S'.length3) :
     S'.closureCenterIdeal j =
       (S.closureCenterIdeal (F.reindex j)).comap (F.strictMap j hj.le) := by
-  have hFlat3 : AlgebraicGeometry.Flat (F.strictMap j hj.le) := F.flat_strict_map j hj.le
-  have hNoethStalk : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (F.reindex j)) :=
+  have hFlatMap : AlgebraicGeometry.Flat (F.strictMap j hj.le) := F.flat_strict_map j hj.le
+  have hNoetherianSub : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (F.reindex j)) :=
     S.strict_subscheme_noetherian_space3 (F.reindex j) (F.reindex_le_length hj.le)
   have hqc : AlgebraicGeometry.QuasiCompact (S.keptOpen (F.reindex j)).ι :=
     ⟨fun _ _ _ => TopologicalSpace.NoetherianSpace.isCompact _⟩
@@ -71,7 +71,7 @@ theorem closure_center_ideal_eq_comap (F : EmbeddedSequenceBaseChange S S') (j :
             ((F.strictMap j hj.le ⁻¹ᵁ S.keptOpen (F.reindex j)).ι) := by
     rw [htrace, ← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp, hpb.w]
   rw [S'.closureCenterIdeal_eq j, S.closureCenterIdeal_eq (F.reindex j),
-    ← map_eq_ker_subscheme_comp2 (S'.keptOpen j).ι, ← map_eq_ker_subscheme_comp2 (S.keptOpen (F.reindex j)).ι,
+    ← ideal_map_eq_ker_subscheme_comp (S'.keptOpen j).ι, ← ideal_map_eq_ker_subscheme_comp (S.keptOpen (F.reindex j)).ι,
     F.kept_open_eq_preimage j hj, key, hcomap]
 
 end EmbeddedSequenceBaseChange

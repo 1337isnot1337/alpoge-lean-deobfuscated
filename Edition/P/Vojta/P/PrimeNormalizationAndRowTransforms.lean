@@ -17,15 +17,15 @@ open NumberField Module StatementData Filter Matrix
 theorem exists_nonsingular_row_minor_of_left_inverse {L : Type} [Field L] {s s' : ℕ} (P : Matrix (Fin s') (Fin s) L)
     (Q : Matrix (Fin s) (Fin s') L) (h : Q * P = 1) : ∃ σ : Fin s → Fin s', (P.submatrix σ id).det ≠ 0 := by
   classical
-  obtain ⟨b, hbt, hSpan, hli⟩ := exists_linearIndependent L (Set.range fun k => P k)
+  obtain ⟨b, hbt, hSpanEq, hli⟩ := exists_linearIndependent L (Set.range fun k => P k)
   have htop : Submodule.span L (Set.range fun k => P k) = ⊤ := by
     refine eq_top_iff.2 fun v _ => ?_
-    have hWitness : v = Matrix.vecMul (Matrix.vecMul v Q) P := by
+    have hVecMulEq : v = Matrix.vecMul (Matrix.vecMul v Q) P := by
       rw [Matrix.vecMul_vecMul, h, Matrix.vecMul_one]
-    rw [hWitness, Matrix.vecMul_eq_sum]
+    rw [hVecMulEq, Matrix.vecMul_eq_sum]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   have hle : (⊤ : Submodule L (Fin s → L)) ≤ Submodule.span L (Set.range ((↑) : b → Fin s → L)) := by
-    rw [Subtype.range_coe, hSpan, htop]
+    rw [Subtype.range_coe, hSpanEq, htop]
   let B := Basis.mk hli hle
   let e : Fin s ≃ b := (B.indexEquiv (Pi.basisFun L (Fin s))).symm
   have hmem : ∀ k, ∃ i, P i = (e k : Fin s → L) := fun k => hbt (e k).2
@@ -143,9 +143,9 @@ theorem exists_left_inv_of_injective (ext : LogJacobianBounds.DerivationBasisExt
     rfl
   have hind : AlgebraicIndependent κ' (j ∘ T) := AlgebraicIndependent.ringHom_of_comp_eq g j hT.1 hg j.injective hcomp
   obtain ⟨t, hst, hbasis⟩ := exists_isTranscendenceBasis_superset (hind.to_subtype_range)
-  obtain ⟨Δ, hValDiscNe, hDeltaDeg⟩ := LogJacobianBounds.dual_derivations_exist K' κ' t ((↑) : t → K') hbasis
+  obtain ⟨Δ, hDeltaSpec, hDeltaApply⟩ := LogJacobianBounds.dual_derivations_exist K' κ' t ((↑) : t → K') hbasis
   let ta : Fin s → t := fun a => ⟨j (T a), hst ⟨a, rfl⟩⟩
-  have hExp : ∀ δ : Derivation ℚ K' K', (∀ x ∈ κ', δ x = 0) → ∀ x, δ x = ∑ b, δ (T' b) * D' b x := by
+  have hDerivExpand : ∀ δ : Derivation ℚ K' K', (∀ x ∈ κ', δ x = 0) → ∀ x, δ x = ∑ b, δ (T' b) * D' b x := by
     intro δ hδ x
     have hVanish56 : ∀ y ∈ κ', (δ - ∑ b, δ (T' b) • D' b) y = 0 := by
       intro y hy
@@ -160,7 +160,7 @@ theorem exists_left_inv_of_injective (ext : LogJacobianBounds.DerivationBasisExt
   ext a c
   rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [Matrix.of_apply]
-  rw [← hExp (Δ (ta a)) (hValDiscNe (ta a)) (j (T c)), show j (T c) = ((ta c : t) : K') from rfl, hDeltaDeg]
+  rw [← hDerivExpand (Δ (ta a)) (hDeltaSpec (ta a)) (j (T c)), show j (T c) = ((ta c : t) : K') from rfl, hDeltaApply]
   by_cases hac : a = c
   · subst hac
     simp
@@ -176,9 +176,9 @@ theorem log_num_mul_den_le_twice_height (x : ℚ) : Real.log ((x.num.natAbs * x.
   rw [rat_ht_eq_log_max_num_den]
   have hd : (0 : ℝ) < x.den := by exact_mod_cast x.den_pos
   rcases eq_or_ne x.num.natAbs 0 with h0 | h0
-  · have hZeroAux : Real.log ((x.num.natAbs * x.den : ℕ) : ℝ) = 0 := by
+  · have hLogHeightZero : Real.log ((x.num.natAbs * x.den : ℕ) : ℝ) = 0 := by
       rw [h0, zero_mul, Nat.cast_zero, Real.log_zero]
-    rw [hZeroAux]
+    rw [hLogHeightZero]
     have : (1 : ℝ) ≤ ((max x.num.natAbs x.den : ℕ) : ℝ) := by
       exact_mod_cast le_trans x.den_pos (le_max_right _ _)
     linarith [Real.log_nonneg this]
@@ -236,14 +236,14 @@ theorem factor_log_sum_le (N R : ℕ) :
 
 theorem eventually_val_zpow (values : Assumptions2.PlaceResidueProperties) {U : Ultrafilter ℕ} {J : ℕ → ℝ} (𝔸 : BoundedUltraproduct U J fun _ => ℚ)
     (z : 𝔸.L) (k : ℤ) : ∀ᶠ i in U, 𝔸.val i (z ^ k) = 𝔸.val i z ^ k := by
-  obtain ⟨-, -, hinv, -, -, homogeneous_eq_span_variable_pow, -⟩ := values U J (fun _ => ℚ) 𝔸
-  have hPowBound8 : ∀ n : ℕ, ∀ᶠ i in U, 𝔸.val i (z ^ n) = 𝔸.val i z ^ n := by
+  obtain ⟨-, -, hinv, -, -, hValMul, -⟩ := values U J (fun _ => ℚ) 𝔸
+  have hValPow : ∀ n : ℕ, ∀ᶠ i in U, 𝔸.val i (z ^ n) = 𝔸.val i z ^ n := by
     intro n
-    filter_upwards [homogeneous_eq_span_variable_pow ℕ (Finset.range n) fun _ => z] with i hi
+    filter_upwards [hValMul ℕ (Finset.range n) fun _ => z] with i hi
     simpa [Finset.prod_const, Finset.card_range] using hi.2
   rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
-  · simpa [zpow_natCast] using hPowBound8 n
-  · filter_upwards [hPowBound8 n, hinv (z ^ n)] with i h1 h2
+  · simpa [zpow_natCast] using hValPow n
+  · filter_upwards [hValPow n, hinv (z ^ n)] with i h1 h2
     rw [_root_.zpow_neg, _root_.zpow_neg, zpow_natCast, zpow_natCast, h2, h1]
 
 theorem rat_prod_prime_factors_ne_zero (N : ℕ) : ((∏ p ∈ N.primeFactors, p : ℕ) : ℚ) ≠ 0 := by
@@ -298,30 +298,30 @@ theorem exists_padic_normalizer_and_bad_primes {Φ : Type} [Fintype Φ] (R : ℕ
     fun hf => ?_⟩
   have hNonzero : ∀ φ, (f φ).num.natAbs * (f φ).den ≠ 0 := fun φ =>
     mul_ne_zero (by simpa using Rat.num_ne_zero.2 (hf φ)) (f φ).den_nz
-  have hNBound : N ≠ 0 := hN ▸ Finset.prod_ne_zero_iff.2 fun φ _ => hNonzero φ
+  have hNNeZero : N ≠ 0 := hN ▸ Finset.prod_ne_zero_iff.2 fun φ _ => hNonzero φ
   have hdvd : ∀ φ, (f φ).num.natAbs * (f φ).den ∣ N := fun φ => hN ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ φ)
-  have hlog : Real.log N ≤ 2 * ∑ φ, ht (f φ) := by
+  have hLogNLe : Real.log N ≤ 2 * ∑ φ, ht (f φ) := by
     rw [hN, Nat.cast_prod, Real.log_prod fun φ _ => Nat.cast_ne_zero.2 (hNonzero φ), Finset.mul_sum]
     exact Finset.sum_le_sum fun φ _ => log_num_mul_den_le_twice_height _
   refine ⟨(Real.log_le_log (Nat.cast_pos.2 hu)
-    (Nat.cast_le.2 (Nat.le_of_dvd (Nat.pos_of_ne_zero hNBound) (Nat.prod_primeFactors_dvd N)))).trans hlog, ?_,
+    (Nat.cast_le.2 (Nat.le_of_dvd (Nat.pos_of_ne_zero hNNeZero) (Nat.prod_primeFactors_dvd N)))).trans hLogNLe, ?_,
     fun q hq => ?_⟩
-  · refine le_trans (le_of_eq (congrArg ((R : ℝ) * ·) ?_)) ((factor_log_sum_le N R).trans hlog)
+  · refine le_trans (le_of_eq (congrArg ((R : ℝ) * ·) ?_)) ((factor_log_sum_le N R).trans hLogNLe)
     exact Finset.sum_subtype_of_mem (fun p : ℕ => Real.log p) fun p hp =>
       Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hp).1
   haveI : Fact (q : ℕ).Prime := ⟨q.2⟩
   have hR : padicValNat q N ≤ R := by
     by_contra h
     refine hq (Finset.mem_subtype.2 (Finset.mem_filter.2
-      ⟨Nat.mem_primeFactors.2 ⟨q.2, dvd_of_one_le_padicValNat (by omega), hNBound⟩, ?_⟩))
+      ⟨Nat.mem_primeFactors.2 ⟨q.2, dvd_of_one_le_padicValNat (by omega), hNNeZero⟩, ?_⟩))
     rw [Nat.factorization_def N q.2]
     omega
   refine ⟨fun φ => ⟨(abs_padic_val_rat_le_val_num_mul_den q (hf φ)).trans
-    (Nat.cast_le.2 ((padic_val_nat_le_of_dvd q hNBound (hdvd φ)).trans hR)), padic_norm_div_radical_zpow_eq_one q (hf φ) hNBound (hdvd φ)⟩, ?_⟩
+    (Nat.cast_le.2 ((padic_val_nat_le_of_dvd q hNNeZero (hdvd φ)).trans hR)), padic_norm_div_radical_zpow_eq_one q (hf φ) hNNeZero (hdvd φ)⟩, ?_⟩
   by_cases hmem : (q : ℕ) ∈ N.primeFactors
   · exact .inr ⟨padic_norm_one_add_radical q hmem, padic_norm_one_add_radical_div_le q hmem⟩
   · refine .inl fun φ => by_contra fun h => hmem ?_
-    exact Nat.mem_primeFactors.2 ⟨q.2, (prime_dvd_num_den_of_val_ne_zero q (hf φ) h).trans (hdvd φ), hNBound⟩
+    exact Nat.mem_primeFactors.2 ⟨q.2, (prime_dvd_num_den_of_val_ne_zero q (hf φ) h).trans (hdvd φ), hNNeZero⟩
 
 theorem rational_row_estimates_of_unit_bounds {Φ τ : Type} {E B : Finset Nat.Primes} {Λ : ℝ} {R : ℕ} {f : Φ → ℚ} {u : ℚ} {m : Φ → τ → ℚ}
     {m₁ : τ → ℚ} (arch : ∀ φ a, |(m φ a : ℝ)| ≤ Real.exp Λ)
@@ -416,8 +416,8 @@ theorem row_estimates_of_coordinate_transform : RationalRowTransformReduction :=
   obtain ⟨hq, hneg, hinv, hNonzero, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   choose C hC using fun f : Φ => 𝒮.𝔸.bounded (Y.ι f)
   obtain ⟨R, hR⟩ := exists_nat_gt (max 0 (4 * (∑ f, C f) / η))
-  have hRBound : (0 : ℝ) < R := (le_max_left _ _).trans_lt hR
-  have hEta3 : 4 * ∑ f, C f ≤ R * η := (div_le_iff₀ hη).1 ((le_max_right _ _).trans hR.le)
+  have hRPos : (0 : ℝ) < R := (le_max_left _ _).trans_lt hR
+  have hSumCLe : 4 * ∑ f, C f ≤ R * η := (div_le_iff₀ hη).1 ((le_max_right _ _).trans hR.le)
   choose u B hu hB using fun i => exists_padic_normalizer_and_bad_primes R fun f : Φ => 𝒮.𝔸.val i (Y.ι f)
   have hB' := (eventually_all.2 fun f : Φ => hNonzero _ ((map_ne_zero Y.ι).2 (hΦ f f.2))).mono hB
   have hH : ∀ᶠ i in 𝒮.U, ∑ f : Φ, ht (𝒮.𝔸.val i (Y.ι f)) ≤ (∑ f, C f) * 𝒮.J i :=
@@ -430,31 +430,31 @@ theorem row_estimates_of_coordinate_transform : RationalRowTransformReduction :=
     linarith [h₁.1])
   obtain ⟨Z, j, g', hj, hg', -⟩ := adjoin 𝒮 Y Unit fun _ => y
   obtain ⟨g, hg⟩ : ∃ g : Z.K, Z.ι g = y := ⟨_, hg' ()⟩
-  have hBase4 : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (1 + y) = 1 + u i := by
+  have hValOneAdd : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (1 + y) = 1 + u i := by
     filter_upwards [𝒮.𝔸.val_add 1 y, 𝒮.𝔸.val_one, hy] with i h₁ h₂ h₃
     rw [h₁, h₂, h₃]
-  have hZeroTerm : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := by simpa using hq 0
+  have hValZero : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := by simpa using hq 0
   have hg0 : g ≠ 0 := fun h => by
-    obtain ⟨i, h₁, h₂⟩ := (hy.and hZeroTerm).exists
+    obtain ⟨i, h₁, h₂⟩ := (hy.and hValZero).exists
     rw [← hg, h, map_zero, h₂] at h₁
     exact (hu i).ne (by exact_mod_cast h₁)
   have hg1 : 1 + g ≠ 0 := fun h => by
-    obtain ⟨i, h₁, h₂⟩ := (hBase4.and hZeroTerm).exists
+    obtain ⟨i, h₁, h₂⟩ := (hValOneAdd.and hValZero).exists
     rw [← hg, ← map_one Z.ι, ← map_add, h, map_zero, h₂] at h₁
     have : (0 : ℚ) ≤ u i := Nat.cast_nonneg _
     linarith
-  have hVarMem : ∀ f : Φ, j f ≠ 0 := fun f => (map_ne_zero j).2 (hΦ f f.2)
+  have hjNeZero : ∀ f : Φ, j f ≠ 0 := fun f => (map_ne_zero j).2 (hΦ f f.2)
   obtain ⟨S, hS₁, hS⟩ : ∃ S : Finset Z.K, 1 + g ∈ S ∧ ∀ (f : Φ), ∀ k ∈ Finset.Icc (-(R : ℤ)) R, j f / g ^ k ∈ S :=
     ⟨insert (1 + g) ((Finset.univ ×ˢ Finset.Icc (-(R : ℤ)) R).image fun x : Φ × ℤ => j x.1 / g ^ x.2),
       Finset.mem_insert_self _ _, fun f k hk => Finset.mem_insert_of_mem
         (Finset.mem_image.2 ⟨(f, k), Finset.mem_product.2 ⟨Finset.mem_univ _, hk⟩, rfl⟩)⟩
-  have hSZero : ∀ f : Φ, j f ∈ S := fun f => by simpa using hS f 0 (by simp)
+  have hjMem : ∀ f : Φ, j f ∈ S := fun f => by simpa using hS f 0 (by simp)
   obtain ⟨e', hOneLeE4, short⟩ := exists_normalized_log_deriv_transform free 𝒮 Z S (fun i => E i ∪ B i) (η + η / 2) (η / 2) (half_pos hη) (by
     filter_upwards [hE, hB', hH, 𝒮.tendsto.eventually_ge_atTop 0] with i h₁ h₂ h₃ h₄
     have h₅ := Finset.sum_union_inter (s₁ := E i) (s₂ := B i) (f := fun q : Nat.Primes => Real.log (q : ℕ))
     have h₆ : 0 ≤ ∑ q ∈ E i ∩ B i, Real.log (q : ℕ) := Finset.sum_nonneg fun q _ => Real.log_natCast_nonneg _
     have h₇ : ∑ q ∈ B i, Real.log (q : ℕ) ≤ η / 2 * 𝒮.J i :=
-      le_of_mul_le_mul_left (by nlinarith [h₂.2.1, mul_le_mul_of_nonneg_right hEta3 h₄]) hRBound
+      le_of_mul_le_mul_left (by nlinarith [h₂.2.1, mul_le_mul_of_nonneg_right hSumCLe h₄]) hRPos
     linarith)
   obtain ⟨e, σ, he, hσ⟩ := exists_invertible_row_transform_restriction ext Y Z j hj e' hOneLeE4
   obtain ⟨M, hM⟩ : ∃ M : Z.K → Fin Z.s → 𝒮.𝔸.L, ∀ f, M f = e' *ᵥ Z.logDerivVector Z.D f := ⟨_, fun _ => rfl⟩
@@ -464,13 +464,13 @@ theorem row_estimates_of_coordinate_transform : RationalRowTransformReduction :=
     have h : Z.logDerivVector Z.D (j f / g ^ k) =
         Z.logDerivVector Z.D (j f) - (((k : ℚ) : 𝒮.𝔸.L) * ((1 + y) * y⁻¹)) • Z.logDerivVector Z.D (1 + g) := by
       funext a
-      rw [Pi.sub_apply, Pi.smul_apply, ScaledEmbedding.logDerivVector, ScaledEmbedding.logDerivVector, ScaledEmbedding.logDerivVector, log_deriv_div_zpow _ (hVarMem f) hg0,
+      rw [Pi.sub_apply, Pi.smul_apply, ScaledEmbedding.logDerivVector, ScaledEmbedding.logDerivVector, ScaledEmbedding.logDerivVector, log_deriv_div_zpow _ (hjNeZero f) hg0,
         log_deriv_eq_mul_log_deriv_one_add _ hg0 hg1, map_sub, map_mul, map_mul, map_div₀ Z.ι (1 + g), map_add Z.ι, map_one, hg,
         map_intCast, Rat.cast_intCast, smul_eq_mul]
       ring
     rw [hM, hM, hM, h, Matrix.mulVec_sub, Matrix.mulVec_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  have extensionCandidates : ∀ᶠ i in 𝒮.U, ∀ f : Φ, ∀ k ∈ Finset.Icc (-(R : ℤ)) R,
+  have hValBound : ∀ᶠ i in 𝒮.U, ∀ f : Φ, ∀ k ∈ Finset.Icc (-(R : ℤ)) R,
       𝒮.𝔸.val i (Z.ι (j f / g ^ k)) = 𝒮.𝔸.val i (Y.ι f) / (u i : ℚ) ^ k ∧ ∀ b, 𝒮.𝔸.val i (M (j f / g ^ k) b) =
         𝒮.𝔸.val i (M (j f) b) - k * ((1 + (u i : ℚ)) / u i * 𝒮.𝔸.val i (M (1 + g) b)) := by
     refine eventually_all.2 fun f => (eventually_all_finset _).2 fun k _ => .and ?_ (eventually_all.2 fun b => ?_)
@@ -480,19 +480,19 @@ theorem row_estimates_of_coordinate_transform : RationalRowTransformReduction :=
     · filter_upwards [𝒮.𝔸.val_add (M (j f) b) (-(((k : ℚ) : 𝒮.𝔸.L) * ((1 + y) * y⁻¹ * M (1 + g) b))),
         hneg (((k : ℚ) : 𝒮.𝔸.L) * ((1 + y) * y⁻¹ * M (1 + g) b)),
         𝒮.𝔸.val_mul ((k : ℚ) : 𝒮.𝔸.L) ((1 + y) * y⁻¹ * M (1 + g) b), 𝒮.𝔸.val_mul ((1 + y) * y⁻¹) (M (1 + g) b),
-        𝒮.𝔸.val_mul (1 + y) y⁻¹, hinv y, hq k, hBase4, hy] with i h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉
+        𝒮.𝔸.val_mul (1 + y) y⁻¹, hinv y, hq k, hValOneAdd, hy] with i h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉
       rw [split, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, Rat.cast_id]
       ring
   refine ⟨e, he, ?_⟩
-  filter_upwards [short, extensionCandidates, hB', hBase4] with i h₁ h₂ h₃ h₄
+  filter_upwards [short, hValBound, hB', hValOneAdd] with i h₁ h₂ h₃ h₄
   simp only [hσ]
   refine rational_row_estimates_of_unit_bounds (B := B i) (R := R) (u := u i) (m₁ := fun a => 𝒮.𝔸.val i (M (1 + g) (σ a))) (fun f a => ?_)
-    (fun q h f a => (h₁ _ _ (hSZero f) (hVarMem f)).2 q (.inl (Finset.mem_union.2 h))) (fun q f k hk h a => ?_)
+    (fun q h f a => (h₁ _ _ (hjMem f) (hjNeZero f)).2 q (.inl (Finset.mem_union.2 h))) (fun q f k hk h a => ?_)
     (fun q h a => (h₁ _ _ hS₁ hg1).2 q (.inr ?_)) h₃.2.2
-  · exact (h₁ _ _ (hSZero f) (hVarMem f)).1.trans_eq (congrArg Real.exp (by ring))
+  · exact (h₁ _ _ (hjMem f) (hjNeZero f)).1.trans_eq (congrArg Real.exp (by ring))
   · have hk' := Finset.mem_Icc.2 (abs_le.1 hk)
     rw [← (h₂ f k hk').2]
-    exact (h₁ _ _ (hS f k hk') (div_ne_zero (hVarMem f) (zpow_ne_zero _ hg0))).2 q (.inr (by rw [(h₂ f k hk').1, h]))
+    exact (h₁ _ _ (hS f k hk') (div_ne_zero (hjNeZero f) (zpow_ne_zero _ hg0))).2 q (.inr (by rw [(h₂ f k hk').1, h]))
   · rw [map_add, map_one, hg, h₄, h]
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

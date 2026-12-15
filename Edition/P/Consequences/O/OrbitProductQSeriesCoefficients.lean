@@ -17,7 +17,7 @@ namespace ArithmeticResults
 
 open UpperHalfPlane
 
-section CoordinateLinearActions
+section Helpers18
 
 variable {ι R : Type} [Fintype ι] [DecidableEq ι] [CommRing R]
 
@@ -107,7 +107,7 @@ private lemma orbitProduct_coeff_smul (E : Finset (Equiv.Perm ι)) (t : R) (y : 
       · ring
     rw [hA, Finset.sum_congr rfl fun a _ => hB a, ← Finset.mul_sum, ← mul_sub]
 
-end CoordinateLinearActions
+end Helpers18
 
 section Series
 

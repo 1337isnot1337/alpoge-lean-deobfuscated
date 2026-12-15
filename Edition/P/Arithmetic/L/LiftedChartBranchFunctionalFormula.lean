@@ -100,9 +100,9 @@ theorem normalized_bound_branch_difference (i : Fin β.r) {P : Place2 k K}
     M.HasBoundedNormalizedSecondCoordinate (evaluatedSection x M.coord z) P
       (aeval M.coord (branchPolynomial y) - algebraMap (WittTwo p k) A (branchValue y i)) := by
   rw [red_aeval_branch_polynomial] at hP
-  obtain ⟨e, -, -, hFactor3, hEtaLeOne, htop, hbot⟩ := (h.branch_conditions hy).two_le_genus_of_power_relation P i hP
+  obtain ⟨e, -, -, heCond, heRel, htop, hbot⟩ := (h.branch_conditions hy).nearRoot P i hP
   obtain ⟨c, hc⟩ := h.exists_good_chart P
-  obtain ⟨κ, hκ, hWitness⟩ := h.exists_triangular_factorization c
+  obtain ⟨κ, hκ, hKappaEq⟩ := h.exists_triangular_factorization c
   have hfac : (aeval M.coord (branchPolynomial y) - algebraMap (WittTwo p k) A (branchValue y i)) *
       aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c (β.bot i e)) =
       aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c (β.top i e)) *
@@ -110,22 +110,22 @@ theorem normalized_bound_branch_difference (i : Fin β.r) {P : Place2 k K}
     obtain ⟨q, hq⟩ := hy.identities.factor i e
     have e0 := congrArg (aevalAeval M.coord z) hq
     rw [map_sub, map_mul (aevalAeval M.coord z) (baseEquation x), h.aeval_eq_zero, zero_mul, sub_eq_zero] at e0
-    simp only [map_mul, map_pow, hWitness, aevalAeval_C, map_sub, aeval_C, β.eq_zero_of_large_weight] at e0
+    simp only [map_mul, map_pow, hKappaEq, aevalAeval_C, map_sub, aeval_C, β.wtRelation] at e0
     refine (hκ.pow (σ.wt (β.bot i e))).mul_right_cancel ?_
-    rw [β.eq_zero_of_large_weight]
+    rw [β.wtRelation]
     linear_combination e0
   have hw := h.section_valuation_eq_chart_numerator hc β.eta
-  have hZPos : M.red (aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c β.eta)) ≠ 0 := by
+  have hRedNeZero : M.red (aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c β.eta)) ≠ 0 := by
     intro h0
     rw [h0, map_zero, zero_mul] at hw
-    exact hFactor3 ((Valuation.zero_iff _).1 hw)
-  have hOneLeZ : P.ord2 (M.red (aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c β.eta))) ≤ 1 := by
-    rw [P.v_eq_sum_V hFactor3, P.v_eq_sum_V hZPos, ← WithZero.exp_add] at hw
+    exact heCond ((Valuation.zero_iff _).1 hw)
+  have hValRedLe : P.ord2 (M.red (aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c β.eta))) ≤ 1 := by
+    rw [P.v_eq_sum_V heCond, P.v_eq_sum_V hRedNeZero, ← WithZero.exp_add] at hw
     have := WithZero.exp_injective hw
     simp only [Finsupp.smul_apply, smul_eq_mul] at this
     linarith
   exact WittCurveModel.normalized_bound_of_factorization hfac (hc.aeval_aeval_mem_regular_subalgebra _) ((h.valuation_eq_one_iff_attains_divisor_bound hc _).2 hbot)
-    (hc.aeval_aeval_mem_regular_subalgebra _) ((h.valuation_eq_one_iff_attains_divisor_bound hc _).2 htop) (hc.aeval_aeval_mem_regular_subalgebra _) hZPos hOneLeZ
+    (hc.aeval_aeval_mem_regular_subalgebra _) ((h.valuation_eq_one_iff_attains_divisor_bound hc _).2 htop) (hc.aeval_aeval_mem_regular_subalgebra _) hRedNeZero hValRedLe
 
 omit hy in
 theorem normalized_bound_branch_at_infinity (y : β.BranchParameterIndex → WittTwo p k) {P : Place2 k K} (hP : 1 < P.1 M.base_proof) :
@@ -150,12 +150,12 @@ theorem normalized_bound_branch_at_infinity (y : β.BranchParameterIndex → Wit
       Ring.inverse (aevalAeval (h.chart2 c).x (h.chart2 c).y (chartNumerator x c (σ.s σ.baseChart 1))))
     (by rw [mul_assoc, Ring.inverse_mul_cancel _ hN1, mul_one])
   have hrw := eq_inv_of_mul_eq_one_right (by rw [← map_mul, huw, map_one] : M.red M.coord * M.red _ = 1)
-  have hXiNeZero : M.base_proof ≠ 0 := fun e => by simp [e] at hP
+  have hBaseNe : M.base_proof ≠ 0 := fun e => by simp [e] at hP
   refine WittCurveModel.normalized_bound_monic_aeval_of_inv huw hw ?_ (WittCurveModel.normalized_bound_of_integral hw ?_ ?_) (branchPolynomial_monic y)
   · rw [hrw, map_inv₀]
     exact inv_lt_one_of_one_lt₀ hP
   · rw [hrw]
-    exact inv_ne_zero hXiNeZero
+    exact inv_ne_zero hBaseNe
   · rw [hrw, ← zpow_neg_one, P.order_zpow2]
     have := hA.degreeEq2 P
     linarith
@@ -167,7 +167,7 @@ theorem functional_eq_sum_branch_values (hk : NonzeroNatCastsThrough k (σ.chart
         (f / derivativeWrt k M.base_proof (aeval M.base_proof (branchPolynomial (firstCoeffs y))) ^ (p + 1) *
           wittShiftCorrection (branchValue y i) (aeval M.base_proof (branchPolynomial (firstCoeffs y))))) := by
   have hB := h.branch_conditions hy
-  have hdNonneg := β.d_pos
+  have hdPos := β.d_pos
   have hn := σ.eight_le_chartDegree
   have hξ : ∀ P : Place2 k K, P.1 (M.red (aeval M.coord (branchPolynomial y))) ≤ 1 → P.1 M.base_proof ≤ 1 := by
     intro P ht
@@ -182,17 +182,17 @@ theorem functional_eq_sum_branch_values (hk : NonzeroNatCastsThrough k (σ.chart
     (fun P hP => ⟨h.normalized_bound_branch_at_infinity y (lt_of_not_ge fun c => (not_le.2 hP) ?_), ?_⟩)
     (fun P h1 hP => ⟨?_, ?_⟩) hf
   · rw [red_aeval_branch_polynomial] at hP ⊢
-    obtain ⟨e, he, -⟩ := hB.two_le_genus_of_power_relation P i hP
+    obtain ⟨e, he, -⟩ := hB.nearRoot P i hP
     have := hk (e.val + 1) (Nat.succ_pos _) (by have := e.isLt; omega)
-    have heBound2 : P.ord2 (aeval M.base_proof (branchPolynomial (firstCoeffs y)) - algebraMap k K (firstCoeff (y (.value i)))) =
+    have hValDiffEq : P.ord2 (aeval M.base_proof (branchPolynomial (firstCoeffs y)) - algebraMap k K (firstCoeff (y (.value i)))) =
         e.val + 1 := he
-    rw [heBound2]
+    rw [hValDiffEq]
     exact_mod_cast this
   · rw [red_aeval_branch_polynomial]
     exact valuation_aeval_le_one2 c _
   · have hP' : ¬P.1 M.base_proof ≤ 1 := fun c => (not_le.2 hP) (by rw [red_aeval_branch_polynomial]; exact valuation_aeval_le_one2 c _)
     rw [red_aeval_branch_polynomial, (hB.infinity P hP').2]
-    have := hk β.d hdNonneg (Nat.le_mul_of_pos_left _ (by omega))
+    have := hk β.d hdPos (Nat.le_mul_of_pos_left _ (by omega))
     push_cast
     exact neg_ne_zero.2 this
   · exact Algebra.adjoin_le (Set.singleton_subset_iff.2 (h.coord_mem_regular_subalgebra (hξ P hP))) (aeval_mem_adjoin_singleton _ _)

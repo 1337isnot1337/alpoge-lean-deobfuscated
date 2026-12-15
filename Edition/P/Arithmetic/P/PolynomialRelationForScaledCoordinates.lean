@@ -16,7 +16,7 @@ open Polynomial IntermediateField
 
 namespace AlgebraicResidueAtInfinity
 
-namespace MinimalVectorConjugates
+namespace PolynomialEvaluation3
 
 theorem aevalAeval_eq_eval2 {K A : Type*} [CommRing K] [CommRing A] [Algebra K A] (t w : A)
     (R : K[X][X]) : aevalAeval t w R = R.eval₂ (aeval t).toRingHom w := by
@@ -26,7 +26,7 @@ theorem aevalAeval_eq_eval2 {K A : Type*} [CommRing K] [CommRing A] [Algebra K A
   · simp
   · simp
 
-end MinimalVectorConjugates
+end PolynomialEvaluation3
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 theorem exists_relation_inv_x_phi_div_x (f φ : BivariateRatPolynomial) (hm : f.Monic) (hd : 1 ≤ f.natDegree) :
@@ -36,9 +36,9 @@ theorem exists_relation_inv_x_phi_div_x (f φ : BivariateRatPolynomial) (hm : f.
   set t : E := (ι (C X))⁻¹ with ht
   set w : E := ι φ / ι (C X) with hw
   set K1 : IntermediateField L E := IntermediateField.adjoin L {t}
-  have weightedDegreeBudget : t ∈ K1 := IntermediateField.mem_adjoin_simple_self L t
+  have htMem : t ∈ K1 := IntermediateField.mem_adjoin_simple_self L t
   have hxK : ι (C X) ∈ K1 := by
-    have := K1.inv_mem weightedDegreeBudget
+    have := K1.inv_mem htMem
     rwa [ht, inv_inv] at this
   have hfK : ι f ∈ K1 :=
     K1.algebraMap_mem ⟨ι f, IntermediateField.mem_adjoin_simple_self ℚ (ι f)⟩
@@ -63,21 +63,21 @@ theorem exists_relation_inv_x_phi_div_x (f φ : BivariateRatPolynomial) (hm : f.
     exact adjoin_le_integralClosure hY (Polynomial.aeval_mem_adjoin_singleton K1 (ι (X : BivariateRatPolynomial)))
   have hwIntegral : IsIntegral K1 w := by
     rw [hw, div_eq_mul_inv]
-    exact hφ.mul (isIntegral_algebraMap (x := (⟨t, weightedDegreeBudget⟩ : K1)))
+    exact hφ.mul (isIntegral_algebraMap (x := (⟨t, htMem⟩ : K1)))
   set A : Subalgebra L E := Algebra.adjoin L {t} with hA
-  have hwAux5 : IsAlgebraic A w := hwIntegral.isAlgebraic.restrictScalars A
-  obtain ⟨p, hp0, hp⟩ := hwAux5
+  have hAlgebraic : IsAlgebraic A w := hwIntegral.isAlgebraic.restrictScalars A
+  obtain ⟨p, hp0, hp⟩ := hAlgebraic
   let ev : L[X] →ₐ[L] A := (aeval t).codRestrict A fun q => by
     rw [hA, Algebra.adjoin_singleton_eq_range_aeval]
     exact ⟨q, rfl⟩
-  have hRealization : Function.Surjective ev := by
+  have hSurj : Function.Surjective ev := by
     rintro ⟨a, ha⟩
     rw [hA, Algebra.adjoin_singleton_eq_range_aeval] at ha
     obtain ⟨q, rfl⟩ := ha
     exact ⟨q, rfl⟩
-  obtain ⟨R, rfl⟩ := Polynomial.map_surjective (ev : L[X] →+* A) hRealization p
+  obtain ⟨R, rfl⟩ := Polynomial.map_surjective (ev : L[X] →+* A) hSurj p
   refine ⟨R, fun h => hp0 (by simp [h]), ?_⟩
-  rw [MinimalVectorConjugates.aevalAeval_eq_eval2]
+  rw [PolynomialEvaluation3.aevalAeval_eq_eval2]
   rw [aeval_def, eval₂_map] at hp
   exact hp
 

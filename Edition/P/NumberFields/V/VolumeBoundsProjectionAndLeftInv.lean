@@ -41,8 +41,7 @@ theorem volume_bound_of_left_inv (zero : DegBotTopZero) : VolumeBoundOfLeftInv :
   intro A ι κ _ _ _ g s c q S hS hc hs hq
   have hDegreeBound := A.dg.commutant_bound_of_pow_sub g S hS (VolumeBoundOfLeftInv.mulVec_injective_of_left_inv hc hs)
   have hScaledLogBound := mul_le_mul_of_nonneg_left (MatrixAndDegreeTheory.log_entry_size_le_log_bound hq) (FiniteRankModel.dim_nonneg S)
-  rw [mapDegreeDefect3, SubmoduleModel.Sub.comap_bot_of_leftInverse (VolumeBoundOfLeftInv.scaled_left_inv_cast hc hs),
-      inf_bot_eq, (zero A).1]
+  rw [mapDegreeDefect3, SubmoduleModel.Sub.comap_bot_of_leftInverse (VolumeBoundOfLeftInv.scaled_left_inv_cast hc hs), inf_bot_eq, (zero A).1]
   linarith
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
@@ -77,8 +76,7 @@ theorem inf_ker_projLeft_eq (A : LocalExpansionData) {ι κ : Type} [Fintype ι]
     X ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (projLeft ι κ)) (⊥ : A.M.Sub ι) =
       SubmoduleModel.Sub.blockSum (⊥ : A.M.Sub ι) (X.comap2 (intMatrixCast A.F (inclRight ι κ))) := by
   ext x
-  simp only [SubmoduleModel.Sub.val_inf, Submodule.mem_inf, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_prod2,
-      SubmoduleModel.Sub.val_bot2,
+  simp only [SubmoduleModel.Sub.val_inf, Submodule.mem_inf, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.val_bot2,
     Submodule.mem_bot, action_projLeft, action_inclRight]
   have elim : ∀ h : (fun i => x (.inl i)) = 0, Sum.elim (0 : ι → A.M.W) (fun k => x (.inr k)) = x :=
       fun h => by
@@ -97,10 +95,10 @@ open VolumeProjBound in
 theorem volume_proj_bound : ∀ (_ : DegBotTopZero), VolumeProjBound := by
   intro zero A ι κ _ _ X hX
   have cut := A.dg.cut X hX
-  have hKer := A.dg.blockSum (⊥ : A.M.Sub ι) (X.comap2 (intMatrixCast A.F (inclRight ι κ))) (SubmoduleModel.Generated.bot ι)
+  have hBotComap := A.dg.blockSum (⊥ : A.M.Sub ι) (X.comap2 (intMatrixCast A.F (inclRight ι κ))) (SubmoduleModel.Generated.bot ι)
       (SubmoduleModel.Generated.comap _ hX)
-  rw [(zero A).1] at hKer
-  rw [mapDegreeDefect3, inf_ker_projLeft_eq, hKer]
+  rw [(zero A).1] at hBotComap
+  rw [mapDegreeDefect3, inf_ker_projLeft_eq, hBotComap]
   linarith
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms

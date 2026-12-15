@@ -25,8 +25,8 @@ lemma finite_type_base_change_group {R S : Type} [CommRing R] [CommRing S] (e : 
 
 lemma finite_torsion_of_base_change (bp : BaseChangePointsEquiv) {R : Type} [CommRing R] (G : GroupScheme2 R)
     (k : Type) [Field k] (e : R →+* k) (n : ℕ) (hT : HasFiniteTorsionPoints (baseChange2 e G) n)
-    (Ω : Type) [Field Ω] (liftMap : R →+* Ω) (ψ : k →+* Ω) (h : ψ.comp e = liftMap) :
-    {P : Over.mk (Spec.map (CommRingCat.ofHom liftMap)) ⟶ G.X | P ^ n = 1}.Finite := by
+    (Ω : Type) [Field Ω] (toOmega3 : R →+* Ω) (ψ : k →+* Ω) (h : ψ.comp e = toOmega3) :
+    {P : Over.mk (Spec.map (CommRingCat.ofHom toOmega3)) ⟶ G.X | P ^ n = 1}.Finite := by
   subst h
   let := ψ.toAlgebra
   obtain ⟨φ, -⟩ := bp R k e G (Spec (.of Ω)) (Spec.map (CommRingCat.ofHom ψ))
@@ -37,9 +37,9 @@ lemma finite_torsion_of_base_change (bp : BaseChangePointsEquiv) {R : Type} [Com
   simp only [Set.mem_ofPred_eq] at hP ⊢
   rw [← map_pow, hP, map_one]
 
-lemma finite_torsion_over_number_ring (bp : BaseChangePointsEquiv) (pt : TorsionFinitenessPrimeToCharacteristic) (exists_finite_type_of_affine : SemiabelianTorsionFinite) {K : Type} [Field K]
+lemma finite_torsion_over_number_ring (bp : BaseChangePointsEquiv) (pt : TorsionFinitenessPrimeToCharacteristic) (hAux74 : SemiabelianTorsionFinite) {K : Type} [Field K]
     [NumberField K] (G : GroupScheme2 (𝓞 K)) [IsCommMonObj G.X] (hG : IsFiniteTypeQuasiCompact G.X)
-    (hFiberSum : ∀ (κ : Type) [Field κ] (e : 𝓞 K →+* κ), Surjective e →
+    (hResidue20 : ∀ (κ : Type) [Field κ] (e : 𝓞 K →+* κ), Surjective e →
       HasSemiabelianComponent2 (baseChange2 e G))
     (n : ℕ) (hn : 0 < n) (Ω : Type) [Field Ω] (q : Spec (.of Ω) ⟶ Spec (.of (𝓞 K))) :
     {P : Over.mk q ⟶ G.X | P ^ n = 1}.Finite := by
@@ -56,15 +56,15 @@ lemma finite_torsion_over_number_ring (bp : BaseChangePointsEquiv) (pt : Torsion
     refine finite_torsion_of_base_change bp G (𝓞 K ⧸ RingHom.ker ψ) e n ?_ Ω ψ
       (Ideal.Quotient.lift _ ψ fun a ha => (RingHom.mem_ker).mp ha)
       (Ideal.Quotient.lift_comp_mk (RingHom.ker ψ) ψ _)
-    exact exists_finite_type_of_affine _ _ n (finite_type_base_change_group _ G hG) (hFiberSum _ e Ideal.Quotient.mk_surjective)
+    exact hAux74 _ _ n (finite_type_base_change_group _ G hG) (hResidue20 _ e Ideal.Quotient.mk_surjective)
       hn.ne'
 
 end model_torsion_of_fiberwise_finiteness
 
 open model_torsion_of_fiberwise_finiteness in
 theorem model_torsion_of_fiberwise_finiteness : SemistableBoundReduction := by
-  intro bp pt exists_finite_type_of_affine lc qp K _ _ A 𝒩 ⟨law, hDistEq, hFiberSum⟩
-  obtain ⟨hcomm, hgen⟩ := lc K (𝓞 K) A 𝒩 law (IsFractionRing.injective (𝓞 K) K) hDistEq
+  intro bp pt hAux74 lc qp K _ _ A 𝒩 ⟨law, hLaw, hResidue20⟩
+  obtain ⟨hcomm, hgen⟩ := lc K (𝓞 K) A 𝒩 law (IsFractionRing.injective (𝓞 K) K) hLaw
   have hft : IsFiniteTypeQuasiCompact (Over.mk 𝒩.hom) := by
     have := 𝒩.smooth
     have := 𝒩.algInst2
@@ -80,28 +80,28 @@ theorem model_torsion_of_fiberwise_finiteness : SemistableBoundReduction := by
     · have : LocallyOfFiniteType (f.left ≫ 𝒩.hom) := by rw [hfl]; exact hft.1
       exact locallyOfFiniteType_of_comp f.left 𝒩.hom
     intro Ω _ Q
-    have hT := finite_torsion_over_number_ring bp pt exists_finite_type_of_affine (Grp.mk (Over.mk 𝒩.hom)) hft hFiberSum n hn Ω (Q ≫ 𝒩.hom)
+    have hT := finite_torsion_over_number_ring bp pt hAux74 (Grp.mk (Over.mk 𝒩.hom)) hft hResidue20 n hn Ω (Q ≫ 𝒩.hom)
     by_cases hNonzero : {P | P ≫ f.left = Q}.Nonempty
     swap
     · rw [Set.not_nonempty_iff_eq_empty.mp hNonzero]; exact Set.finite_empty
     obtain ⟨P₀, hP₀ : P₀ ≫ f.left = Q⟩ := hNonzero
-    have hOver : ∀ P : Spec (.of Ω) ⟶ 𝒩.left, P ≫ f.left = Q → P ≫ 𝒩.hom = Q ≫ 𝒩.hom :=
+    have hFactor : ∀ P : Spec (.of Ω) ⟶ 𝒩.left, P ≫ f.left = Q → P ≫ 𝒩.hom = Q ≫ 𝒩.hom :=
       fun P hP => by rw [← hP, Category.assoc, hfl]
-    let newPoint : ∀ P : Spec (.of Ω) ⟶ 𝒩.left, P ≫ f.left = Q →
-        (Over.mk (Q ≫ 𝒩.hom) ⟶ Over.mk 𝒩.hom) := fun P hP => Over.homMk P (hOver P hP)
-    have hPowBound8 : ∀ P hP, newPoint P hP ^ n = Over.homMk Q rfl := by
+    let liftHom : ∀ P : Spec (.of Ω) ⟶ 𝒩.left, P ≫ f.left = Q →
+        (Over.mk (Q ≫ 𝒩.hom) ⟶ Over.mk 𝒩.hom) := fun P hP => Over.homMk P (hFactor P hP)
+    have hPowEq : ∀ P hP, liftHom P hP ^ n = Over.homMk Q rfl := by
       intro P hP
-      calc newPoint P hP ^ n = (newPoint P hP ≫ 𝟙 _) ^ n := by rw [Category.comp_id]
-        _ = newPoint P hP ≫ f := (MonObj.comp_pow _ _ _).symm
-        _ = Over.homMk Q rfl := by ext; simpa [newPoint] using hP
+      calc liftHom P hP ^ n = (liftHom P hP ≫ 𝟙 _) ^ n := by rw [Category.comp_id]
+        _ = liftHom P hP ≫ f := (MonObj.comp_pow _ _ _).symm
+        _ = Over.homMk Q rfl := by ext; simpa [liftHom] using hP
     have := hT.to_subtype
     refine Set.finite_coe_iff.mp (Finite.of_injective
       (fun P : {P | P ≫ f.left = Q} =>
-        (⟨newPoint P.1 P.2 / newPoint P₀ hP₀, by
-          simp only [Set.mem_ofPred_eq]; rw [div_pow, hPowBound8 P.1 P.2, hPowBound8 P₀ hP₀, div_self']⟩ :
+        (⟨liftHom P.1 P.2 / liftHom P₀ hP₀, by
+          simp only [Set.mem_ofPred_eq]; rw [div_pow, hPowEq P.1 P.2, hPowEq P₀ hP₀, div_self']⟩ :
           {R : Over.mk (Q ≫ 𝒩.hom) ⟶ (Grp.mk (Over.mk 𝒩.hom)).X | R ^ n = 1})) ?_)
     intro a b hab
-    have h := congrArg (fun R => (R.1 * newPoint P₀ hP₀).left) hab
+    have h := congrArg (fun R => (R.1 * liftHom P₀ hP₀).left) hab
     simp only [div_mul_cancel] at h
     exact Subtype.ext h
 

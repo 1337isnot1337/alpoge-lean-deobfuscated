@@ -121,10 +121,10 @@ theorem exists_theta_system_fixing_invariants (Y : AlgebraicThetaModel K e ε (F
     replace hn := smul_mem_lattice_of_dvd (dvd_mul_left n m) hn
     obtain ⟨U, act, h⟩ := law σ (mul_ne_zero m₀ n₀)
     refine ⟨2 * (m * n), by positivity, fun a' b' ha hb => ?_⟩
-    obtain ⟨ua, l, hl, rfl⟩ := h _ _ hm ha
+    obtain ⟨hUpperBound31, l, hl, rfl⟩ := h _ _ hm ha
     obtain ⟨ub, l', hl', rfl⟩ := h _ _ hn hb
     obtain ⟨x, hx⟩ := integral_pairing_of_mem_lattice hl ub
-    obtain ⟨y, hy⟩ := integral_pairing_of_mem_lattice ua hl'
+    obtain ⟨y, hy⟩ := integral_pairing_of_mem_lattice hUpperBound31 hl'
     obtain ⟨z, hz⟩ := integral_pairing_of_mem_lattice hl hl'
     rw [← Y.thetaRelation.ex, hs, (act.2 a (smul_mem_lattice_of_dvd (dvd_mul_right _ _) hm)).2 b
       (smul_mem_lattice_of_dvd (dvd_mul_right _ _) hn), Y.thetaRelation.ex]
@@ -144,8 +144,8 @@ theorem exists_theta_system_fixing_invariants (Y : AlgebraicThetaModel K e ε (F
   obtain ⟨N, N₀, hN⟩ := exists_nsmul_mem_lattice a
   obtain ⟨U, act, h⟩ := law σ N₀
   refine ⟨2 * N, by positivity, fun a' ha => ?_⟩
-  obtain ⟨ua, l, hl, rfl⟩ := h _ _ hN ha
-  obtain ⟨x, hx⟩ := integral_pairing_of_mem_lattice hl ua
+  obtain ⟨hUpperBound31, l, hl, rfl⟩ := h _ _ hN ha
+  obtain ⟨x, hx⟩ := integral_pairing_of_mem_lattice hl hUpperBound31
   rw [value, hs,
     (act.2 _ (smul_mem_lattice_of_dvd (dvd_mul_right _ _)
     (smul_comm 2 N a ▸ nsmul_mem hN 2))).1, map_nsmul, ← value,
@@ -180,32 +180,32 @@ theorem torsion_reduction_to_theta_systems : HasComputableTorsionCover := by
     Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
   obtain ⟨W, φ, l, ψ, z, lift, factor, inj⟩ := exists_eightfold_theta_embedding (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
-  obtain ⟨K₁, _, le₁, hζ, hSecondRow, -⟩ :=
+  obtain ⟨K₁, _, le₁, hζ, hK1Prop, -⟩ :=
     TorsionTower.exists_bounded_extension_root_of_unity (K := K) (ζ := ε (1 / 8)) (N := 16) (by norm_num)
     (e.injective (by
       rw [map_pow, hε, map_one, expPiI, ← Complex.exp_nat_mul]
       exact (congrArg _ (by push_cast; ring)).trans Complex.exp_two_pi_mul_I))
-  have hAuxBound : (8 : ℕ) ≠ 0 := by norm_num
+  have hEightNe : (8 : ℕ) ≠ 0 := by norm_num
   have fin := finite_geometric_torsion2 geometric_division_and_torsion
-    (Abelian2.toVariety4 A) hAuxBound
-  obtain ⟨L, _, le₂, logGap, fix⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
+    (Abelian2.toVariety4 A) hEightNe
+  obtain ⟨L, _, le₂, hLProp, fix⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
     ((DistribMulAction.toAddMonoidEnd (absoluteFixingGroup K) (AlgebraicPoints2 (Abelian2.toVariety4 A))).comp
       (transfer15 le₁)) fin
-    ((geometric_division_and_torsion _ (Abelian2.toVariety4 A) _ hAuxBound).2.le.trans
-      (Nat.pow_le_pow_right hAuxBound.bot_lt
+    ((geometric_division_and_torsion _ (Abelian2.toVariety4 A) _ hEightNe).2.le.trans
+      (Nat.pow_le_pow_right hEightNe.bot_lt
       (Nat.mul_le_mul_left 2 (le_self_add.trans ht))))
         ((exists_finite_fixer_of_finite_set fin).imp fun S k γ => k (transfer15 le₁ γ))
   obtain ⟨Y, -, hY, -⟩ :=
     z.exists_restricted_galois_action (le₁.trans le₂) fun γ => lift _ ⟨(fix (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
-  obtain ⟨Z, localShiftPoint, hDataZ⟩ := exists_theta_system_fixing_invariants Y
+  obtain ⟨Z, hZSpec, hFibreInterp⟩ := exists_theta_system_fixing_invariants Y
   choose! a ha using k.hSurj28
-  refine ⟨_, Z, fixingSubgroup_index_pos_le_finrank.1, fixingSubgroup_index_pos_le_finrank.2.trans (logGap.trans (Nat.mul_le_mul_left _ (hSecondRow.trans
+  refine ⟨_, Z, fixingSubgroup_index_pos_le_finrank.1, fixingSubgroup_index_pos_le_finrank.2.trans (hLProp.trans (Nat.mul_le_mul_left _ (hK1Prop.trans
     (Nat.mul_le_mul_right _ (le_add_self.trans ht))))), Set.encard_le_encard_of_injOn (f := fun P =>
       ψ (a P))
-      (fun P hP => hDataZ _ fun γ => hY γ _ _ fun i => ?_) fun P hP Q hQ h => ?_⟩
+      (fun P hP => hFibreInterp _ fun γ => hY γ _ _ fun i => ?_) fun P hP Q hQ h => ?_⟩
   · rcases factor i (a P) with h | h <;> rw [h]
     exacts [by rw [ha P hP.1]; exact hP.2 _, by rw [map_zero, smul_zero]]
-  rw [QuotientAddGroup.eq_iff_sub_mem, localShiftPoint, ← map_sub] at h
+  rw [QuotientAddGroup.eq_iff_sub_mem, hZSpec, ← map_sub] at h
   replace h := inj _ h
   rwa [map_sub, sub_eq_zero, ha P hP.1, ha Q hQ.1] at h
 
@@ -230,7 +230,7 @@ theorem GaloisThetaSystem.exists_galois_section_pair (X : GaloisThetaSystem g k 
         (isometry : ∀ a b, ∑ i, rationalSymplecticPairing (φ i a) (φ i b) = rationalSymplecticPairing a b)
     {L : AddSubgroup (RationalCoordinatePair (Fin h))} {l : ℕ} (l₀ : l ≠ 0) (up : ∀ a ∈ L, ∀ i,
       l • φ i a ∈ X.lattice) (σ : Γ)
-    {u : AddMonoid.End (RationalCoordinatePair (Fin h) ⧸ L)} (hAux16 : ∀ a a' : RationalCoordinatePair (Fin h), u a = a' →
+    {u : AddMonoid.End (RationalCoordinatePair (Fin h) ⧸ L)} (hCompat82 : ∀ a a' : RationalCoordinatePair (Fin h), u a = a' →
       ∀ i,
       X.action σ (l • φ i a : RationalCoordinatePair (Fin g)) = (l • φ i a' : RationalCoordinatePair (Fin g))) :
     (∀ a b, ∃ n ≠ 0, ∀ a' b', MapsDivided u n a a' → MapsDivided u n b b' →
@@ -240,7 +240,7 @@ theorem GaloisThetaSystem.exists_galois_section_pair (X : GaloisThetaSystem g k 
   have power (f : ι → ℂ) : expPiI (∑ i, f i) = ∏ i, expPiI (f i) := by
     rw [expPiI, Finset.mul_sum, Complex.exp_sum]
     rfl
-  have move_agreeOn (n : ι → ℕ) (n₀ : ∀ i, n i ≠ 0) (s : ℕ) {a a'} (m : MapsDivided u ((∏ i, n i) * l) a a')
+  have hMulStep (n : ι → ℕ) (n₀ : ∀ i, n i ≠ 0) (s : ℕ) {a a'} (m : MapsDivided u ((∏ i, n i) * l) a a')
     (i) :
       MapsDivided (X.action σ) (n i) (s • φ i a) (s • φ i a') := by
     have z := Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) => n₀ i
@@ -250,15 +250,15 @@ theorem GaloisThetaSystem.exists_galois_section_pair (X : GaloisThetaSystem g k 
       rw [smul_comm, map_smul, ← Nat.cast_smul_eq_nsmul ℚ l, smul_smul (l : ℚ), Nat.cast_mul,
         _root_.mul_inv_rev,
         mul_inv_cancel_left₀ (Nat.cast_ne_zero.2 l₀)]
-    rw [MapsDivided, e, e, QuotientAddGroup.mk_nsmul, map_nsmul, hAux16 _ _ m,
+    rw [MapsDivided, e, e, QuotientAddGroup.mk_nsmul, map_nsmul, hCompat82 _ _ m,
       QuotientAddGroup.mk_nsmul _ _ s]
   refine ⟨fun a b => ?_, ?_⟩
   · choose n n₀ hn using fun i => X.pairing σ (φ i a) (φ i b)
     refine ⟨(∏ i, n i) * l, mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => n₀ i) l₀,
       fun a' b' ha hb => ?_⟩
     rw [← isometry, ← isometry a', Rat.cast_sum, Rat.cast_sum, power, power, map_prod]
-    exact Finset.prod_congr rfl fun i _ => hn i _ _ (by simpa using move_agreeOn n n₀ 1 ha i) (by
-      simpa using move_agreeOn n n₀ 1 hb i)
+    exact Finset.prod_congr rfl fun i _ => hn i _ _ (by simpa using hMulStep n n₀ 1 ha i) (by
+      simpa using hMulStep n n₀ 1 hb i)
   obtain ⟨r, r₀, F, F₀, F', hF, hF', c⟩ := X.conjugate σ
   obtain ⟨t, ht⟩ := not_forall.1 (mt (eq_zero_of_vanishing_rational X.isPeriodMatrix hF.1) F₀)
   obtain ⟨m, m₀, hm⟩ : ∃ m : ℕ, m ≠ 0 ∧ m • t ∈ X.lattice :=
@@ -320,7 +320,7 @@ theorem GaloisThetaSystem.exists_galois_section_pair (X : GaloisThetaSystem g k 
   refine ⟨(∏ i, n i) * l, mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => n₀ i) l₀, fun a' ha =>
     ?_⟩
   simp only [map_prod, hT]
-  exact Finset.prod_congr rfl fun i _ => hn i _ (move_agreeOn n n₀ _ ha i)
+  exact Finset.prod_congr rfl fun i _ => hn i _ (hMulStep n n₀ _ ha i)
 
 end Reduction24
 
@@ -375,7 +375,7 @@ theorem exists_dimension_reduction_of_idempotent {Ω N : Matrix (Fin g) (Fin g) 
     ext a b
     simpa [mulVec, dotProduct, Pi.single_apply] using (congrFun (hm b) a).symm
   generalize (of fun a b => m b a) = e at he
-  have symUnitMatrix : E * E = E := ext_iff_mulVec.2 fun x => (sumArrowEquivRationalPair g).injective (by
+  have hIdempotent : E * E = E := ext_iff_mulVec.2 fun x => (sumArrowEquivRationalPair g).injective (by
     rw [← mulVec_mulVec, hE, hE, idempotent])
   obtain ⟨h, le, W, M, Φ, Ψ, hW, period, form, range, inv, int⟩ :=
     exists_symplectic_basis_of_idempotent (Rat.castHom ℂ)
@@ -384,7 +384,7 @@ theorem exists_dimension_reduction_of_idempotent {Ω N : Matrix (Fin g) (Fin g) 
       change (Int.castRingHom ℚ).mapMatrix _ = (Int.castRingHom ℚ).mapMatrix _
       rw [map_mul, natCast_zsmul, map_nsmul, show (Int.castRingHom ℚ).mapMatrix e = _ from he,
         Matrix.smul_mul,
-        Matrix.mul_smul, symUnitMatrix, Nat.cast_smul_eq_nsmul])) (by
+        Matrix.mul_smul, hIdempotent, Nat.cast_smul_eq_nsmul])) (by
       have : periodMatrix Ω * E.map ((↑) : ℚ → ℂ) = N * periodMatrix Ω := by
         ext a b
         have := linear (sumArrowEquivRationalPair g (Pi.single b 1))

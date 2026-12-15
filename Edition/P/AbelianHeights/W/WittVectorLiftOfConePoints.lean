@@ -46,14 +46,14 @@ private theorem aeval_partial_homogenize_of_unit {R : Type} [CommRing R] (n : ι
   rw [aeval_monomial, aeval_monomial,
     Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
     Finsupp.prod_single_index (h := fun i k => y i ^ k) (pow_zero _), hn]
-  have hProdBound : (m.prod fun i k => z i ^ k) =
+  have hProdEq : (m.prod fun i k => z i ^ k) =
       (m.prod fun i k => y i ^ k) * (↑u⁻¹ : R) ^ markedDegree T m := by
     simp only [markedDegree, Finsupp.prod, Finsupp.sum]
     rw [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i hi => ?_
     rw [hz m hm i hi]
     split_ifs <;> simp [mul_pow]
-  rw [hProdBound]
+  rw [hProdEq]
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hle
   rw [hk, Nat.add_sub_cancel_left, pow_add]
   have hu : (u : R) ^ markedDegree T m * (↑u⁻¹ : R) ^ markedDegree T m = 1 := by
@@ -100,8 +100,8 @@ private theorem eval_root_eq_remainder_sum [Nontrivial R] {c : R[X]} (hc : c.Mon
     rintro rfl
     simp at hd
     omega
-  have hdeg : (h %ₘ c).natDegree < d := hd ▸ natDegree_modByMonic_lt h hc hc1
-  rw [h1, eval_eq_sum_range' hdeg, Finset.sum_range]
+  have hModDegLt : (h %ₘ c).natDegree < d := hd ▸ natDegree_modByMonic_lt h hc hc1
+  rw [h1, eval_eq_sum_range' hModDegLt, Finset.sum_range]
   rfl
 
 private theorem isUnit_eval_of_norm_unit [Nontrivial R] {c : R[X]} (hc : c.Monic) {d : ℕ}
@@ -256,16 +256,16 @@ private theorem is_unit_witt_of_is_unit_coeff_zero {p : ℕ} [Fact p.Prime] {S :
 private theorem generators_vanish_imp_ideal_vanish (𝒞 : Cone) {R : Type} [CommRing R]
     (y : 𝒞.θ ⊕ 𝒞.η → R) (h : ∀ G ∈ 𝒞.idealGenerators, aeval y G = 0) : ∀ G ∈ 𝒞.I, aeval y G = 0 := by
   intro G hG
-  have hSpan : Submodule.span _ (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) = 𝒞.I :=
+  have hSpanEq : Submodule.span _ (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) = 𝒞.I :=
     Classical.choose_spec (IsNoetherian.noetherian 𝒞.I)
-  rw [← hSpan] at hG
+  rw [← hSpanEq] at hG
   have hle : Ideal.span (𝒞.idealGenerators : Set (MvPolynomial (𝒞.θ ⊕ 𝒞.η) ℤ)) ≤
       RingHom.ker (aeval y).toRingHom :=
     Ideal.span_le.2 fun G hG => by simpa using h G hG
   simpa using hle hG
 
 theorem witt_lift_satisfies_cone : rootGivesConePoint := by
-  intro 𝒞 d₀ d' g α p _ S _ _ x ρ hExpandEq hden hΔ hρ
+  intro 𝒞 d₀ d' g α p _ S _ _ x ρ hX hden hΔ hρ
   rcases subsingleton_or_nontrivial S with _ | _
   · have : Subsingleton (WittVector p S) :=
       ⟨fun a b => WittVector.ext fun _ => Subsingleton.elim _ _⟩
@@ -276,15 +276,15 @@ theorem witt_lift_satisfies_cone : rootGivesConePoint := by
     ⟨⟨0, 1, fun h => by simpa using congrArg (fun w : WittVector p S => w.coeff 0) h⟩⟩
   obtain ⟨u, hu⟩ := is_unit_witt_of_is_unit_coeff_zero _ hden
   have hc := generic_poly_monic_degree (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true
-  have hMapped2 : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).Monic :=
+  have hMonic : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).Monic :=
     hc.1.map _
-  have hDiff6 : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).natDegree = d' := by
+  have hNatDegree : ((extMinpoly (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true).map (evalAtPoint3 x)).natDegree = d' := by
     rw [hc.1.natDegree_map, hc.2]
   refine ⟨generators_vanish_imp_ideal_vanish 𝒞 _ fun G hG => ?_, α, ?_⟩
   · have h0 : ∀ k : Fin d', remCoeffs ((extMinpoly true).map (evalAtPoint3 x)) d'
         ((aeval (coordinatePolynomial2 (𝒞 := 𝒞) (d₀ := d₀) (d' := d') true) G).map (evalAtPoint3 x)) k = 0 := by
       intro k
-      have h1 := hExpandEq (Sum.inr (Sum.inl (⟨G, hG⟩, k)))
+      have h1 := hX (Sum.inr (Sum.inl (⟨G, hG⟩, k)))
       have h2 : copyEquation (𝒞 := 𝒞) (d₀ := d₀) (d' := d') g true
           (Sum.inr (Sum.inl (⟨G, hG⟩, k))) =
           remCoeffs (extMinpoly true) d' (aeval (coordinatePolynomial2 true) G) k := rfl
@@ -292,12 +292,12 @@ theorem witt_lift_satisfies_cone : rootGivesConePoint := by
       rw [remainder_coeff_map _ hc.1]
       exact ((u ^ _).isUnit.mul_right_eq_zero).1 (by simpa using h1)
     rw [aeval_witt_point_eq_eval]
-    exact eval_root_eq_zero_of_remainder_zero hMapped2 hDiff6 hρ _ h0
+    exact eval_root_eq_zero_of_remainder_zero hMonic hNatDegree hρ _ h0
   · have hW := is_unit_witt_of_is_unit_coeff_zero _ hΔ
     rw [aeval_homogenize_eq_den_pow_mul x u hu.symm _ (restrict_norm _)] at hW
     have hN := isUnit_of_mul_isUnit_right hW
     rw [← remainder_coeff_map2 _ hc.1] at hN
-    have h4 := isUnit_eval_of_norm_unit hMapped2 hDiff6 hρ _ hN
+    have h4 := isUnit_eval_of_norm_unit hMonic hNatDegree hρ _ hN
     rw [aeval_witt_point_eq_eval]
     exact h4.map (WittVector.constantCoeff (p := p) (R := S))
 

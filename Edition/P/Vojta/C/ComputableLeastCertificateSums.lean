@@ -20,10 +20,10 @@ private lemma computable_least_certificate (hc : CertificateCheckPrimrec) (h : C
 
 private lemma computable_sum_least_certificates (hc : CertificateCheckPrimrec) (h : CertificateSearchTotal) :
     Computable fun g : ℕ => ∑ i ∈ Finset.range g, Nat.find (h i) := by
-  have hStep17 : Computable₂ fun (_ : ℕ) (p : ℕ × ℕ) => p.2 + Nat.find (h p.1) :=
+  have hComputable : Computable₂ fun (_ : ℕ) (p : ℕ × ℕ) => p.2 + Nat.find (h p.1) :=
     (Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd)
       ((computable_least_certificate hc h).comp (Computable.fst.comp Computable.snd))).to₂
-  refine (Computable.nat_rec Computable.id (Computable.const 0) hStep17).of_eq fun g => ?_
+  refine (Computable.nat_rec Computable.id (Computable.const 0) hComputable).of_eq fun g => ?_
   induction g with
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl

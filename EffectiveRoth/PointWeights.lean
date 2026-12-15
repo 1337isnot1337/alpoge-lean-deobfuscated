@@ -12,8 +12,8 @@ For a homogeneous binary form `F` and positive coprime inputs `(x, y)`, the
 encoded point `z = (x, y, F(x, y))` annihilates `X₂ - F(X₀, X₁)`. The two-stage
 filtration uses factor polynomials evaluating to `(y, 1)` at stage 0 and `(x, y)`
 at stage 1. Under `GoodParams`, the normalized stage weights `γ₀` and `γ₁`
-remain nonnegative and clear the required weighted logarithmic height sums with
-`1 / k` slack.
+are nonnegative. At each stage, `γⱼ + 1 / k` is at most the corresponding
+weighted sum of normalized logarithmic heights.
 -/
 
 open MvPolynomial

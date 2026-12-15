@@ -94,7 +94,7 @@ private theorem differentiableAt_complex_of_I_linear {g : ComplexVec n → ℂ} 
   let L' : ComplexVec n →L[ℂ] ℂ := ∑ j, L (restrictToVar j) • ContinuousLinearMap.proj j
   have hLinearSum2 : ∀ v : ComplexVec n, L v = ∑ j, v j * L (restrictToVar j) := by
     intro v
-    have hWitness : v = ∑ j, ((v j).re • restrictToVar j + (v j).im • (I • restrictToVar j)) := by
+    have hDecomp : v = ∑ j, ((v j).re • restrictToVar j + (v j).im • (I • restrictToVar j)) := by
       ext k
       simp only [Finset.sum_apply, Pi.add_apply, Pi.smul_apply, restrictToVar]
       rw [Finset.sum_eq_single k]
@@ -102,7 +102,7 @@ private theorem differentiableAt_complex_of_I_linear {g : ComplexVec n → ℂ} 
       · intro j _ hj
         simp [Ne.symm hj]
       · simp
-    conv_lhs => rw [hWitness]
+    conv_lhs => rw [hDecomp]
     simp only [map_sum, map_add, map_smul, hL]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Complex.real_smul, Complex.real_smul]

@@ -61,7 +61,7 @@ private theorem projection_row_dot_product_self {y : ComplexVec N} (hy : y ≠ 0
 private theorem projective_form_eq_sum_sq_div_norm_sq {y : ComplexVec N} (hy : y ≠ 0) (V : ComplexVec N) :
     projectiveMetricSq y V = (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2) / normSq2 y := by
   have hm := norm_sq_pos6 hy
-  have aut_preserves_and_inverse : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hNormSqNe : (normSq2 y : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
   have key : ((∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) : ℂ) =
       (normSq2 V : ℂ) - (‖star y ⬝ᵥ V‖ ^ 2 : ℝ) / (normSq2 y : ℂ) := by
     rw [← star_dot_product_self_eq_norm_sq V]
@@ -78,26 +78,26 @@ private theorem projective_form_eq_sum_sq_div_norm_sq {y : ComplexVec N} (hy : y
           - (p / (normSq2 y : ℂ)) * (starRingEnd ℂ (V l) * y l)
           + (starRingEnd ℂ p / (normSq2 y : ℂ)) * (p / (normSq2 y : ℂ)) * (starRingEnd ℂ (y l) * y l) := fun l => by ring
     simp_rw [e1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hp, hp', hy2]
-    have hSqrtPos : ∑ l, starRingEnd ℂ (V l) * V l = star V ⬝ᵥ V := rfl
-    rw [hSqrtPos]
+    have hStarDot : ∑ l, starRingEnd ℂ (V l) * V l = star V ⬝ᵥ V := rfl
+    rw [hStarDot]
     field_simp
     ring
-  have hKey7 : (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) = normSq2 V - ‖star y ⬝ᵥ V‖ ^ 2 / normSq2 y := by
+  have hProjSum : (∑ l, ‖tangentProjection y l ⬝ᵥ V‖ ^ 2 : ℝ) = normSq2 V - ‖star y ⬝ᵥ V‖ ^ 2 / normSq2 y := by
     exact_mod_cast key
-  rw [hKey7, projectiveMetricSq]
+  rw [hProjSum, projectiveMetricSq]
   field_simp
 
 private theorem eq_sum_dual_frame_coords (idem2 : ConeGeometry3) {C : Cone N n} {X : ℂ → ComplexVec N} {B : ℂ → Fin n → ComplexVec N}
     {L : ℂ → Fin (n + 1) → ComplexVec N} (hX : C.IsDualFrameOnClosedDisk X B L) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1)
     {V : ComplexVec N} (hV : C.IsTangent2 (X z) V) :
     V = ∑ a, (L z a ⬝ᵥ V) • (Fin.cons (X z) (B z) : Fin (n + 1) → ComplexVec N) a := by
-  obtain ⟨hF, hDual⟩ := hX z hz
+  obtain ⟨hF, hFSpec⟩ := hX z hz
   have hSpan := ((idem2 N n C).2.2 (X z) hF.1).2.2.1 _ hF V hV
   obtain ⟨μ, hμ⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hSpan
   have hL : ∀ a, L z a ⬝ᵥ V = μ a := by
     intro a
     rw [← hμ, dotProduct_sum]
-    simp_rw [dotProduct_smul, hDual, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+    simp_rw [dotProduct_smul, hFSpec, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true]
   simp_rw [hL]
   exact hμ.symm
@@ -173,23 +173,23 @@ private theorem continuousAt_lossWeight (σ : Fin R → Fin N → MvPolynomial (
     (c : Fin R → Fin R → MvPolynomial (Fin N × Fin N) ℂ) {y : ComplexVec N} (hy : y ≠ 0) :
     ContinuousAt (curvatureDensity σ c) y := by
   have hm : normSq2 y ≠ 0 := (norm_sq_pos6 hy).ne'
-  have hSqAux : Continuous fun y : ComplexVec N => normSq2 y := by unfold normSq2; fun_prop
-  have hSmooth : ∀ i j, ContinuousAt (fun y : ComplexVec N => normalizedWeightMatrix c y i j) y := by
+  have hNormSqCont : Continuous fun y : ComplexVec N => normSq2 y := by unfold normSq2; fun_prop
+  have hEntryCont : ∀ i j, ContinuousAt (fun y : ComplexVec N => normalizedWeightMatrix c y i j) y := by
     intro i j
     have h := ((PolynomialWeightRegularity.contDiffOn_weight_matrix c).continuousOn.continuousAt
       (isOpen_compl_singleton.mem_nhds hy))
     exact (continuous_apply j).continuousAt.comp ((continuous_apply i).continuousAt.comp h)
-  have hRealization : ∀ i k, Continuous fun y : ComplexVec N => MvPolynomial.eval y (σ i k) :=
+  have hEvalCont : ∀ i k, Continuous fun y : ComplexVec N => MvPolynomial.eval y (σ i k) :=
     fun i k => MvPolynomial.continuous_eval _
-  have hAction4 : ∀ l k, ContinuousAt (fun y : ComplexVec N => tangentProjection y l k) y := by
+  have hProjCont : ∀ l k, ContinuousAt (fun y : ComplexVec N => tangentProjection y l k) y := by
     intro l k
     unfold tangentProjection
     have : ContinuousAt (fun y : ComplexVec N => ((normSq2 y : ℝ) : ℂ)) y :=
-      (Complex.continuous_ofReal.comp hSqAux).continuousAt
+      (Complex.continuous_ofReal.comp hNormSqCont).continuousAt
     refine continuousAt_const.sub (ContinuousAt.div (by fun_prop) this (by exact_mod_cast hm))
   unfold curvatureDensity realQuadraticForm
   simp only [dotProduct, Matrix.mulVec, Pi.star_apply]
-  refine ContinuousAt.div ?_ hSqAux.continuousAt hm
+  refine ContinuousAt.div ?_ hNormSqCont.continuousAt hm
   fun_prop (disch := assumption)
 
 theorem exists_loss_weight_bound_on_unit_sphere (idem2 : ConeGeometry3) (C : Cone N n) (σ : Fin R → Fin N → MvPolynomial (Fin N) ℂ)

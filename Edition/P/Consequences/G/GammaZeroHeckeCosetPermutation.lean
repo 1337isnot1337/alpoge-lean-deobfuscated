@@ -26,21 +26,21 @@ private lemma is_unit_int_cast_zmod_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ)
   rw [mul_comm]; exact this
 
 theorem gamma0_permutes_hecke_cosets : PrimePowerCosetPermutation := by
-  intro N p k hp hNotDvd γ hγ
+  intro N p k hp hCoprime γ hγ
   have : NeZero (p ^ k) := ⟨pow_ne_zero k hp.ne_zero⟩
   set a : ℤ := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 with ha
   set b : ℤ := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 with hb
   set c : ℤ := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 with hc
   set d : ℤ := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 with hd
-  have hDetAux4 : a * d - b * c = 1 := by
+  have hDet : a * d - b * c = 1 := by
     have := γ.2; rw [Matrix.det_fin_two] at this; exact this
-  have hContN : (N : ℤ) ∣ c := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hγ)
-  have hpc : (p : ℤ) ∣ c := (Int.natCast_dvd_natCast.mpr hNotDvd).trans hContN
+  have hNDvdC : (N : ℤ) ∣ c := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hγ)
+  have hpc : (p : ℤ) ∣ c := (Int.natCast_dvd_natCast.mpr hCoprime).trans hNDvdC
   have hpPrimeInt : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
   have hpa : ¬ (p : ℤ) ∣ a := fun h => hpPrimeInt.not_dvd_one (by
-    rw [← hDetAux4]; exact dvd_sub (dvd_mul_of_dvd_left h _) (dvd_mul_of_dvd_right hpc _))
+    rw [← hDet]; exact dvd_sub (dvd_mul_of_dvd_left h _) (dvd_mul_of_dvd_right hpc _))
   have hpd : ¬ (p : ℤ) ∣ d := fun h => hpPrimeInt.not_dvd_one (by
-    rw [← hDetAux4]; exact dvd_sub (dvd_mul_of_dvd_right h _) (dvd_mul_of_dvd_right hpc _))
+    rw [← hDet]; exact dvd_sub (dvd_mul_of_dvd_right h _) (dvd_mul_of_dvd_right hpc _))
   have hx : ∀ i : ℤ, IsUnit ((a + i * c : ℤ) : ZMod (p ^ k)) := fun i =>
     is_unit_int_cast_zmod_prime_pow hp k fun h => hpa (by
       have := dvd_sub h (dvd_mul_of_dvd_right hpc i); simpa using this)
@@ -81,10 +81,10 @@ theorem gamma0_permutes_hecke_cosets : PrimePowerCosetPermutation := by
     ⟨!![a + (i : ℕ) * c, e i; (p : ℤ) ^ k * c, d - ((r i : ℕ) : ℤ) * c], by
       rw [Matrix.det_fin_two_of]
       have := he i
-      linear_combination hDetAux4 + c * this⟩
+      linear_combination hDet + c * this⟩
   refine ⟨Equiv.ofBijective r hrInj.bijective_of_finite, δ, fun i => ⟨?_, ?_⟩⟩
   · have hc0 : (c : ZMod N) = 0 := Gamma0_mem.mp hγ
-    have hDetAux3 : (a : ZMod N) * d - b * c = 1 := by exact_mod_cast congrArg (Int.cast : ℤ → ZMod N) hDetAux4
+    have hDetMod : (a : ZMod N) * d - b * c = 1 := by exact_mod_cast congrArg (Int.cast : ℤ → ZMod N) hDet
     have hm : ((δ i * γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) =
         !![a + (i : ℕ) * c, e i; (p : ℤ) ^ k * c, d - ((r i : ℕ) : ℤ) * c] * !![d, -b; -c, a] := by
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
@@ -93,15 +93,15 @@ theorem gamma0_permutes_hecke_cosets : PrimePowerCosetPermutation := by
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
     push_cast
     refine ⟨?_, ?_, ?_⟩
-    · linear_combination hDetAux3 + (b + ((i : ℕ) : ZMod N) * d - (e i : ZMod N)) * hc0
-    · linear_combination hDetAux3 + (b - (p : ZMod N) ^ k * b - ((r i : ℕ) : ZMod N) * a) * hc0
+    · linear_combination hDetMod + (b + ((i : ℕ) : ZMod N) * d - (e i : ZMod N)) * hc0
+    · linear_combination hDetMod + (b - (p : ZMod N) ^ k * b - ((r i : ℕ) : ZMod N) * a) * hc0
     · linear_combination ((p : ZMod N) ^ k * d - d + ((r i : ℕ) : ZMod N) * c) * hc0
   · have := he i
-    have hMeas2 : (γ : Matrix (Fin 2) (Fin 2) ℤ) = !![a, b; c, d] := Matrix.eta_fin_two _
+    have hGammaEta : (γ : Matrix (Fin 2) (Fin 2) ℤ) = !![a, b; c, d] := Matrix.eta_fin_two _
     change !![1, ((i : ℕ) : ℤ); 0, (p : ℤ) ^ k] * (γ : Matrix (Fin 2) (Fin 2) ℤ) =
       !![a + (i : ℕ) * c, e i; (p : ℤ) ^ k * c, d - ((r i : ℕ) : ℤ) * c] *
         !![1, ((r i : ℕ) : ℤ); 0, (p : ℤ) ^ k]
-    rw [hMeas2, Matrix.mul_fin_two, Matrix.mul_fin_two]
+    rw [hGammaEta, Matrix.mul_fin_two, Matrix.mul_fin_two]
     ext u v
     fin_cases u <;> fin_cases v <;>
       simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,

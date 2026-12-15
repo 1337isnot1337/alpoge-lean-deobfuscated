@@ -76,31 +76,31 @@ end CoordinateValuationProps
 
 open CoordinateValuationProps in
 theorem coordinate_valuation_props : CoordinateValuationProps := by
-  intro K _ _ O n z i hZero hO
-  obtain ⟨⟨hQ, hEvalMem3⟩, hlt, -⟩ := hO 0
+  intro K _ _ O n z i hHyp hO
+  obtain ⟨⟨hQ, hzMem36⟩, hlt, -⟩ := hO 0
   refine ⟨fun a ↦ ?_, fun htop ↦ ?_, ?_⟩
   · rw [eq_ratCast]
     exact hQ a
-  · have hu : IsUnit (⟨z i, hEvalMem3 i⟩ : O) := by
+  · have hu : IsUnit (⟨z i, hzMem36 i⟩ : O) := by
       refine isUnit_iff_exists_inv.mpr ⟨⟨(z i)⁻¹, htop ▸ ValuationSubring.mem_top _⟩, ?_⟩
       ext
-      exact mul_inv_cancel₀ hZero
+      exact mul_inv_cancel₀ hHyp
     exact (ne_of_lt hlt) ((O.valuation_eq_one_iff _).mp hu)
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_succ_of_ne_zero (Fin.pos i).ne'
   let f : Fin (m + 1 - 1) → Fin (m + 1) := fun j ↦ i.succAbove (Fin.cast (Nat.add_sub_cancel m 1) j)
   have hf : Function.Injective f := (Fin.succAbove_right_injective).comp (Fin.cast_injective _)
-  refine ⟨z ∘ f, fun j ↦ hEvalMem3 (f j), fun P hP ↦ ?_⟩
+  refine ⟨z ∘ f, fun j ↦ hzMem36 (f j), fun P hP ↦ ?_⟩
   obtain ⟨d, hd, P', hP'⟩ := exists_int_clear_denominators P
-  have hPolyNeZero : P' ≠ 0 := by
+  have hPNeZero : P' ≠ 0 := by
     rintro rfl
     rw [map_zero] at hP'
     exact mul_ne_zero (by rw [Ne, C_eq_zero]; exact_mod_cast hd) hP hP'.symm
-  have hc0 : rename f P' ≠ 0 := (map_ne_zero_iff _ (rename_injective f hf)).mpr hPolyNeZero
+  have hc0 : rename f P' ≠ 0 := (map_ne_zero_iff _ (rename_injective f hf)).mpr hPNeZero
   obtain ⟨h, hb⟩ := exists_bounded5 (rename f P')
-  have hWitness := (hO h).2.2 (rename f P') hb (not_X_dvd_rename (fun j ↦ Fin.succAbove_ne i _) hc0)
+  have hORename := (hO h).2.2 (rename f P') hb (not_X_dvd_rename (fun j ↦ Fin.succAbove_ne i _) hc0)
   have key : aeval z (rename f P') = ((d : ℚ) : K) * aeval (z ∘ f) P := by
     rw [aeval_rename, ← aeval_map_algebraMap ℚ (z ∘ f) P', hP', map_mul, aeval_C, eq_ratCast]
-  rw [key, map_mul, valuation_ratCast_eq_one hQ (Int.cast_ne_zero.mpr hd), one_mul] at hWitness
-  exact hWitness
+  rw [key, map_mul, valuation_ratCast_eq_one hQ (Int.cast_ne_zero.mpr hd), one_mul] at hORename
+  exact hORename
 
 end ArithmeticCore.ProofSteps

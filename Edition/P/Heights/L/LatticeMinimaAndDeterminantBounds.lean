@@ -47,31 +47,31 @@ theorem exists_independent_norm_sq_prod_le (A : Matrix (Fin r) (Fin r) ℝ) (d :
   obtain ⟨q, hq⟩ : ∃ q : (Fin r → ℤ) → ℝ, ∀ n, q n = A *ᵥ intToRealVec n ⬝ᵥ A *ᵥ intToRealVec n := ⟨_, fun _ => rfl⟩
   have q0 : ∀ n, 0 ≤ q n := fun n => (Finset.sum_nonneg fun _ _ => mul_self_nonneg _).trans_eq (hq n).symm
   have v0 : ∀ n ≠ 0, A *ᵥ intToRealVec n ≠ 0 := fun n o z => o (funext fun i => Int.cast_eq_zero.1 (congrFun (eq_zero_of_mulVec_eq_zero d z) i))
-  obtain ⟨n, d', normExponent, m768693⟩ : ∃ n : Matrix (Fin r) (Fin r) ℤ, n.det ≠ 0 ∧ Monotone (fun j => q (n j)) ∧ ∀ m : Matrix (Fin r) (Fin r) ℤ, m.det ≠ 0 → ∑ j, q (n j) ≤ ∑ j, q (m j) := by
+  obtain ⟨n, d', hMonotone, m768693⟩ : ∃ n : Matrix (Fin r) (Fin r) ℤ, n.det ≠ 0 ∧ Monotone (fun j => q (n j)) ∧ ∀ m : Matrix (Fin r) (Fin r) ℤ, m.det ≠ 0 → ∑ j, q (n j) ≤ ∑ j, q (m j) := by
     obtain ⟨n, ⟨n0, n1⟩, h⟩ := exists_min_image {n : Matrix (Fin r) (Fin r) ℤ | n.det ≠ 0 ∧ ∑ j, q (n j) ≤ ∑ j, q ((1 : Matrix _ _ ℤ) j)} (fun n => ∑ j, q (n j))
       ((Finite.pi' fun _ => finite_int_vectors_of_mulVec_norm_sq_le A d _).subset fun n m j => (hq _).ge.trans ((Finset.single_le_sum (fun j _ => q0 (n j)) (Finset.mem_univ j)).trans m.2)) ⟨1, by simp, le_rfl⟩
     refine ⟨n.submatrix (Tuple.sort fun j => q (n j)) id, by rw [det_permute]; exact mul_ne_zero (Units.ne_zero _) n0, Tuple.monotone_sort fun j => q (n j), fun m m0 =>
       (Equiv.sum_comp _ fun j => q (n j)).trans_le ((le_total _ _).elim (fun l => h m ⟨m0, l⟩) n1.trans)⟩
   have p : ∀ j, 0 < q (n j) := fun j => (q0 _).lt_of_ne' fun z => v0 _ (fun o => d' (det_eq_zero_of_row_eq_zero j (congrFun o))) (dotProduct_self_eq_zero.1 ((hq _).symm.trans z))
   let b := InnerProductSpace.gramSchmidtOrthonormalBasis (finrank_euclideanSpace (𝕜 := ℝ) (ι := Fin r)) fun j => WithLp.toLp 2 (A *ᵥ intToRealVec (n j))
-  obtain ⟨U, u1, hLeMul3⟩ : ∃ U : Matrix (Fin r) (Fin r) ℝ, Uᵀ * U = 1 ∧ ∀ i j, i < j → (U *ᵥ A *ᵥ intToRealVec (n i)) j = 0 :=
+  obtain ⟨U, u1, hUpperTri⟩ : ∃ U : Matrix (Fin r) (Fin r) ℝ, Uᵀ * U = 1 ∧ ∀ i j, i < j → (U *ᵥ A *ᵥ intToRealVec (n i)) j = 0 :=
     ⟨of fun i => (b i).ofLp, mul_eq_one_comm.1 (Matrix.ext fun i j => (orthonormal_iff_ite.1 b.orthonormal j i).trans (by simp [one_apply, eq_comm])), fun i j l =>
       (dotProduct_comm _ _).trans (InnerProductSpace.gramSchmidtOrthonormalBasis_inv_triangular _ (fun j => WithLp.toLp 2 (A *ᵥ intToRealVec (n j))) l)⟩
   have du : U.det ^ 2 = 1 := by simpa [sq] using congrArg det u1
-  have relativeDimensionGain : (n.map (Int.cast : ℤ → ℝ)).det ≠ 0 := fun z => d' (Int.cast_eq_zero.1 (((Int.castRingHom ℝ).map_det n).trans z))
+  have hDetNeZero : (n.map (Int.cast : ℤ → ℝ)).det ≠ 0 := fun z => d' (Int.cast_eq_zero.1 (((Int.castRingHom ℝ).map_det n).trans z))
   have key : ∀ m j, (U *ᵥ A *ᵥ intToRealVec m) j ≠ 0 → q (n j) ≤ q m := fun m j h => by
     obtain ⟨c, hc⟩ : ∃ c : Fin r → ℝ, intToRealVec m = ∑ i, c i • intToRealVec (n i) :=
-      ⟨intToRealVec m ᵥ* (n.map (Int.cast : ℤ → ℝ))⁻¹, Eq.trans (by rw [vecMul_vecMul, nonsing_inv_mul _ relativeDimensionGain.isUnit, vecMul_one]) (vecMul_eq_sum _ (n.map (Int.cast : ℤ → ℝ)))⟩
+      ⟨intToRealVec m ᵥ* (n.map (Int.cast : ℤ → ℝ))⁻¹, Eq.trans (by rw [vecMul_vecMul, nonsing_inv_mul _ hDetNeZero.isUnit, vecMul_one]) (vecMul_eq_sum _ (n.map (Int.cast : ℤ → ℝ)))⟩
     rw [hc, mulVec_sum, mulVec_sum, Finset.sum_apply] at h
     obtain ⟨i, -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
     rw [mulVec_smul, mulVec_smul, Pi.smul_apply, smul_ne_zero_iff] at h
-    have := m768693 (n.updateRow i m) fun z => mul_ne_zero h.1 relativeDimensionGain (by
+    have := m768693 (n.updateRow i m) fun z => mul_ne_zero h.1 hDetNeZero (by
       have := (Int.castRingHom ℝ).map_det (n.updateRow i m)
       rw [z, map_zero, RingHom.mapMatrix_apply, map_updateRow] at this
       exact (det_updateRow_sum _ i c).symm.trans ((congrArg (fun v => (updateRow _ i v).det) hc.symm).trans this.symm))
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), ← Finset.add_sum_erase _ _ (Finset.mem_univ i), updateRow_self,
       Finset.sum_congr rfl fun l h => congrArg q (updateRow_ne (Finset.ne_of_mem_erase h))] at this
-    exact (normExponent (not_lt.1 fun l => h.2 (hLeMul3 i j l))).trans (le_of_add_le_add_right this)
+    exact (hMonotone (not_lt.1 fun l => h.2 (hUpperTri i j l))).trans (le_of_add_le_add_right this)
   have s0 : ∀ j, √(q (n j)) ≠ 0 := fun j => (Real.sqrt_pos.2 (p j)).ne'
   have f := first (diagonal (fun j => (√(q (n j)))⁻¹) * U * A) one_pos (by
     rw [det_mul, det_mul, det_diagonal]
@@ -96,24 +96,24 @@ theorem exists_gram_factor_of_posSemidef {M : Matrix (Fin r) (Fin r) ℝ} (h : M
 
 theorem min (M : Matrix (Fin r) (Fin r) ℝ) {ε : ℝ} (e0 : 0 < ε) (s : M.IsSymm) (h : ∀ n ≠ 0, ε ≤ intToRealVec n ⬝ᵥ M *ᵥ intToRealVec n) :
     ∃ n : Matrix (Fin r) (Fin r) ℤ, n.det ≠ 0 ∧ ∏ j, (intToRealVec (n j) ⬝ᵥ M *ᵥ intToRealVec (n j)) ≤ r ^ r * M.det := by
-  have hOrderAux : M.PosSemidef := .of_dotProduct_mulVec_nonneg ((conjTranspose_eq_transpose_of_trivial M).trans s) fun x => by
+  have hMPosSemidef : M.PosSemidef := .of_dotProduct_mulVec_nonneg ((conjTranspose_eq_transpose_of_trivial M).trans s) fun x => by
     refine (DenseRange.piMap fun _ : Fin r => Rat.denseRange_cast (𝕜 := ℝ)).induction_on (p := fun x => 0 ≤ x ⬝ᵥ M *ᵥ x) x (isClosed_le continuous_const (by fun_prop)) fun a => ?_
-    obtain ⟨⟨b, prodB⟩, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) a
+    obtain ⟨⟨b, hBMem⟩, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) a
     choose n hn using hb
     have e : intToRealVec n = (b : ℝ) • Pi.map (fun _ => Rat.cast) a := funext fun i => by simpa [intToRealVec] using congrArg (Rat.cast : ℚ → ℝ) (hn i)
     have : 0 ≤ intToRealVec n ⬝ᵥ M *ᵥ intToRealVec n := (em (n = 0)).elim (fun z => by simp [z, intToRealVec, dotProduct]) fun z => e0.le.trans (h n z)
     rw [e, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_smul, smul_eq_mul] at this
-    exact nonneg_of_mul_nonneg_right this (mul_self_pos.2 (Int.cast_ne_zero.2 (nonZeroDivisors.ne_zero prodB)))
+    exact nonneg_of_mul_nonneg_right this (mul_self_pos.2 (Int.cast_ne_zero.2 (nonZeroDivisors.ne_zero hBMem)))
   have l : ε ^ r ≤ r ^ r * (M + (0 : ℝ) • 1).det := by
     have c : Continuous fun δ : ℝ => (r : ℝ) ^ r * (M + δ • 1).det := by fun_prop
     refine ge_of_tendsto ((c.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))) (eventually_mem_nhdsWithin.mono fun δ (d : 0 < δ) => ?_)
-    have pd := PosDef.posSemidef_add hOrderAux (PosDef.one.smul d)
+    have pd := PosDef.posSemidef_add hMPosSemidef (PosDef.one.smul d)
     obtain ⟨A, a1, a2⟩ := exists_gram_factor_of_posSemidef pd.posSemidef
     rw [a1]
     refine first A e0 (fun z => pd.det_pos.ne' (by rw [a1, z, zero_pow two_ne_zero])) fun n o => (h n o).trans ?_
     rw [← a2, add_mulVec, dotProduct_add, smul_mulVec, one_mulVec, dotProduct_smul]
     exact le_add_of_nonneg_right (mul_nonneg (le_of_lt d) (Finset.sum_nonneg fun _ _ => mul_self_nonneg _))
-  obtain ⟨A, a1, a2⟩ := exists_gram_factor_of_posSemidef hOrderAux
+  obtain ⟨A, a1, a2⟩ := exists_gram_factor_of_posSemidef hMPosSemidef
   rw [zero_smul, add_zero, a1] at l
   simp only [a1, a2]
   exact exists_independent_norm_sq_prod_le A fun z => (pow_pos e0 r).not_ge (l.trans_eq (by rw [z, zero_pow two_ne_zero, mul_zero]))

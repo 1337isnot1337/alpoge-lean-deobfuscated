@@ -16,8 +16,8 @@ private theorem not_independent_of_exceptional {e : ℕ} {σ K : Type} [Field K]
     (h : Exceptional2 e t) : ¬ AlgebraicIndependent ℚ t := by
   obtain ⟨H, hH, -, he⟩ := h
   intro hind
-  have hDataZ : AlgebraicIndependent ℤ t := hind.restrictScalars (Int.cast_injective (α := ℚ))
-  exact hH (hDataZ (by rw [he, map_zero]))
+  have hIndepInt : AlgebraicIndependent ℤ t := hind.restrictScalars (Int.cast_injective (α := ℚ))
+  exact hH (hIndepInt (by rw [he, map_zero]))
 
 private theorem parameter_tuple_eq_reindexed (X : GaussianRayAgreement) (k : X.γ) :
     (fun o : Option (Fin X.m ⊕ Fin X.s) => o.elim (X.c k) X.y) =
@@ -31,9 +31,9 @@ theorem parameters_algebraic_over_selected : ParametersAlgebraicOverSelected := 
   by_contra hStepError
   have hy : AlgebraicIndependent ℚ X.y := hX.indep
   have hcj : AlgebraicIndependent ℚ (X.c ∘ X.j) := hy.comp Sum.inl Sum.inl_injective
-  have hGeneric : Transcendental (Algebra.adjoin ℚ (Set.range (X.c ∘ X.j))) (X.c k) :=
+  have hTranscendental : Transcendental (Algebra.adjoin ℚ (Set.range (X.c ∘ X.j))) (X.c k) :=
     Transcendental.of_tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ _) hStepError
-  have hu := (AlgebraicIndependent.option_iff (x := X.c ∘ X.j) (a := X.c k)).2 ⟨hcj, hGeneric⟩
+  have hu := (AlgebraicIndependent.option_iff (x := X.c ∘ X.j) (a := X.c k)).2 ⟨hcj, hTranscendental⟩
   have hmem : ∀ x ∈ Set.range (X.c ∘ X.j) ∪ {X.c k}, x ∈ X.κ := by
     rw [hX.base]
     rintro _ (⟨i, rfl⟩ | h)
@@ -46,11 +46,11 @@ theorem parameters_algebraic_over_selected : ParametersAlgebraicOverSelected := 
     rcases o with _ | i
     · exact Or.inr rfl
     · exact Or.inl ⟨i, rfl⟩
-  have imported_bound_spec := hu.sumElim_of_tower hrange X.basis.1
+  have hSumElim := hu.sumElim_of_tower hrange X.basis.1
   have hH : AlgOfSize2 g X.y (X.c k) := hX.size.1 k
   apply not_independent_of_exceptional hH
   rw [parameter_tuple_eq_reindexed]
-  refine imported_bound_spec.comp _ ?_
+  refine hSumElim.comp _ ?_
   rintro (_ | _ | _) (_ | _ | _) h <;> simp_all
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting

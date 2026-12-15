@@ -10,7 +10,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -43,7 +43,7 @@ private lemma sl2_cast_det_eq_one {R : Type*} [CommRing R] (g : SL(2, ℤ)) :
 private lemma mem_smul_lattice_iff (g : SL(2, ℤ)) (τ : ℍ) (x : ℂ) :
     x ∈ (periodPairOf (g • τ)).lattice ↔ automorphyFactor g τ * x ∈ (periodPairOf τ).lattice := by
   obtain ⟨key, hf⟩ := automorphy_factor_mul_smul_ne_zero g τ
-  have hDetAux4 : (g 0 0 : ℂ) * g 1 1 - g 0 1 * g 1 0 = 1 := sl2_cast_det_eq_one g
+  have hDetOne16 : (g 0 0 : ℂ) * g 1 1 - g 0 1 * g 1 0 = 1 := sl2_cast_det_eq_one g
   simp only [PeriodPair.mem_lattice]
   constructor
   · rintro ⟨m, n, rfl⟩
@@ -61,7 +61,7 @@ private lemma mem_smul_lattice_iff (g : SL(2, ℤ)) (τ : ℍ) (x : ℂ) :
     rw [← h]
     push_cast
     simp only [automorphyFactor] at key ⊢
-    linear_combination ((g 1 1 : ℂ) * n - g 1 0 * m) * key + ((m : ℂ) + n * τ) * hDetAux4
+    linear_combination ((g 1 1 : ℂ) * n - g 1 0 * m) * key + ((m : ℂ) + n * τ) * hDetOne16
 
 private lemma scaled_torsion_point_eq_add_period (p : ℕ) [Fact (1 < p)] (g : SL(2, ℤ))
     (v : Fin 2 → ZMod p) (τ : ℍ) :
@@ -74,17 +74,17 @@ private lemma scaled_torsion_point_eq_add_period (p : ℕ) [Fact (1 < p)] (g : S
     simp [hw]
   have hw1 : w 1 = (g 1 0 : ZMod p) * v 0 + (g 1 1 : ZMod p) * v 1 := by
     simp [hw]
-  have hDetAux4 : (g 0 0 : ZMod p) * g 1 1 - g 0 1 * g 1 0 = 1 := sl2_cast_det_eq_one g
+  have hDetOne16 : (g 0 0 : ZMod p) * g 1 1 - g 0 1 * g 1 0 = 1 := sl2_cast_det_eq_one g
   have e1 : (p : ℤ) ∣ ((w 0).val : ℤ) * g 1 1 - ((w 1).val : ℤ) * g 0 1 - (v 0).val := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
     simp only [ZMod.natCast_val, ZMod.cast_id', id, hw0, hw1]
-    linear_combination v 0 * hDetAux4
+    linear_combination v 0 * hDetOne16
   have e2 : (p : ℤ) ∣ ((w 0).val : ℤ) * g 1 0 - ((w 1).val : ℤ) * g 0 0 + (v 1).val := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
     simp only [ZMod.natCast_val, ZMod.cast_id', id, hw0, hw1]
-    linear_combination (-v 1) * hDetAux4
+    linear_combination (-v 1) * hDetOne16
   obtain ⟨k, hk⟩ := e1
   obtain ⟨l, hl⟩ := e2
   have hk' : ((w 0).val : ℂ) * g 1 1 - ((w 1).val : ℂ) * g 0 1 - (v 0).val = p * k := by
@@ -102,10 +102,10 @@ theorem torsion_wp_smul (p : ℕ) [Fact (1 < p)] (g : SL(2, ℤ)) (v : Fin 2 →
     torsionWeierstrassP p ((g.1.map ((↑) : ℤ → ZMod p)).mulVec v) (g • τ) =
       automorphyFactor g τ ^ 2 * torsionWeierstrassP p v τ := by
   obtain ⟨-, hf⟩ := automorphy_factor_mul_smul_ne_zero g τ
-  obtain ⟨hScale9, -, -⟩ := weierstrass_rescaling_identities (periodPairOf τ) (periodPairOf (g • τ)) _ hf
+  obtain ⟨hLatticeEq, -, -⟩ := weierstrass_rescaling_identities (periodPairOf τ) (periodPairOf (g • τ)) _ hf
     (mem_smul_lattice_iff g τ)
   obtain ⟨ℓ, hℓ, h⟩ := scaled_torsion_point_eq_add_period p g v τ
-  rw [torsionWeierstrassP, torsionWeierstrassP, hScale9, h]
+  rw [torsionWeierstrassP, torsionWeierstrassP, hLatticeEq, h]
   exact congrArg _ (PeriodPair.weierstrassP_add_coe _ _ ⟨ℓ, hℓ⟩)
 
 theorem lattice_invariants_smul (g : SL(2, ℤ)) (τ : ℍ) :
@@ -131,19 +131,19 @@ theorem fricke_invariance : frickeInvariance := by
   intro k p _ g v τ
   obtain ⟨-, hf⟩ := automorphy_factor_mul_smul_ne_zero g τ
   obtain ⟨h₄, h₆, hΔ⟩ := lattice_invariants_smul g τ
-  have hFactorPowNe : automorphyFactor g τ ^ 12 ≠ 0 := pow_ne_zero 12 hf
+  have hPowNe : automorphyFactor g τ ^ 12 ≠ 0 := pow_ne_zero 12 hf
   fin_cases k <;> simp only [frickeFunction]
   · rw [torsion_wp_smul, h₄, h₆, hΔ]
-    generalize automorphyFactor g τ = f at hFactorPowNe ⊢
+    generalize automorphyFactor g τ = f at hPowNe ⊢
     rw [show f ^ 4 * latticeC4 τ * (f ^ 6 * latticeC6 τ) * (f ^ 2 * torsionWeierstrassP p v τ) =
-        f ^ 12 * (latticeC4 τ * latticeC6 τ * torsionWeierstrassP p v τ) by ring, mul_div_mul_left _ _ hFactorPowNe]
+        f ^ 12 * (latticeC4 τ * latticeC6 τ * torsionWeierstrassP p v τ) by ring, mul_div_mul_left _ _ hPowNe]
   · rw [torsion_wp_smul, h₄, hΔ]
-    generalize automorphyFactor g τ = f at hFactorPowNe ⊢
+    generalize automorphyFactor g τ = f at hPowNe ⊢
     rw [show (f ^ 4 * latticeC4 τ) ^ 2 * (f ^ 2 * torsionWeierstrassP p v τ) ^ 2 =
-        f ^ 12 * (latticeC4 τ ^ 2 * torsionWeierstrassP p v τ ^ 2) by ring, mul_div_mul_left _ _ hFactorPowNe]
+        f ^ 12 * (latticeC4 τ ^ 2 * torsionWeierstrassP p v τ ^ 2) by ring, mul_div_mul_left _ _ hPowNe]
   · rw [torsion_wp_smul, h₆, hΔ]
-    generalize automorphyFactor g τ = f at hFactorPowNe ⊢
+    generalize automorphyFactor g τ = f at hPowNe ⊢
     rw [show f ^ 6 * latticeC6 τ * (f ^ 2 * torsionWeierstrassP p v τ) ^ 3 =
-        f ^ 12 * (latticeC6 τ * torsionWeierstrassP p v τ ^ 3) by ring, mul_div_mul_left _ _ hFactorPowNe]
+        f ^ 12 * (latticeC6 τ * torsionWeierstrassP p v τ ^ 3) by ring, mul_div_mul_left _ _ hPowNe]
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

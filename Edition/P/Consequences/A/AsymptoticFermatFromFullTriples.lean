@@ -55,12 +55,12 @@ theorem asymptotic_fermat_of_full_triple_bound : AsymptoticFermatOfFullTripleBou
     · exact (two_pow_le_abs_mul_pow hB h n).trans ((le_max_left _ _).trans (le_max_right _ _))
     · exact (two_pow_le_abs_mul_pow hC h n).trans ((le_max_right _ _).trans (le_max_right _ _))
   have hM1 : 1 ≤ M := (one_le_pow₀ (by norm_num)).trans hM
-  have hSeventhNonzero : (7 : ℝ) ≤ n := by exact_mod_cast le_of_max_le_left hn
-  have hinv : (1 : ℝ) / n ≤ 1 / 7 := one_div_le_one_div_of_le (by norm_num) hSeventhNonzero
-  have hExp : (1 : ℝ) / 2 ≤ 1 - (1 + 1 / 6) * ((1 : ℝ) / n + 1 / n + 1 / n) := by linarith
+  have hSevenLe : (7 : ℝ) ≤ n := by exact_mod_cast le_of_max_le_left hn
+  have hinv : (1 : ℝ) / n ≤ 1 / 7 := one_div_le_one_div_of_le (by norm_num) hSevenLe
+  have hHalfLe : (1 : ℝ) / 2 ≤ 1 - (1 + 1 / 6) * ((1 : ℝ) / n + 1 / n + 1 / n) := by linarith
   have hSqrtLe : √M ≤ K * |(A : ℝ) * B * C| ^ (2 + 1 / 6 : ℝ) := by
     rw [Real.sqrt_eq_rpow]
-    exact (Real.rpow_le_rpow_of_exponent_le hM1 hExp).trans hbound
+    exact (Real.rpow_le_rpow_of_exponent_le hM1 hHalfLe).trans hbound
   have hnN : (N : ℝ) ≤ n := by exact_mod_cast le_of_max_le_right hn
   have hn2 : (n : ℝ) < 2 ^ n := by exact_mod_cast Nat.lt_two_pow_self
   linarith [(Real.sqrt_le_iff.mp hSqrtLe).2]

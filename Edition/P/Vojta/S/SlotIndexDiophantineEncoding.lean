@@ -1,0 +1,85 @@
+/- Reading edition
+Characterizes the slot index predicate through an explicit per-slot condition on quotient
+tuples and proves both the condition and the slot index predicate are uniformly
+Diophantine.
+-/
+
+import P.Vojta.D.DiophantineClosureCombinators
+noncomputable section
+namespace ArithmeticCore.Vojta.SlotIndexDiophantine
+open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
+open scoped Classical
+
+def slotCondition (r m n N i j l : ℕ) (x : ℕ → ℂ) (f : ℂ) : Prop :=
+  x (2 * i) * prepend 1 x j = 0 ∨ Vojta.ApproximationCondition N (f * x (2 * l + 1) ^ (m * n + 1) / (x (2 * i) ^ (m * n) * prepend 1 x j ^ n))
+    fun u => if u % 2 = 0 then Vojta.truncateCoordinates r x u / x (2 * i) else prepend 1 (Vojta.truncateCoordinates r x) (u / 2) / prepend 1 x j
+
+theorem slot_index_iff_exists (r : ℕ) (x : ℕ → ℂ) (m n N : ℕ) :
+    Vojta.HasBoundedScaledRatios r x m n N ↔ ∃ f, f ≠ 0 ∧ ∀ i < r, ∀ j ≤ 2 * r, ∀ l < r, slotCondition r m n N i j l x f := Iff.rfl
+
+abbrev SlotParams : Type := (((ℕ × ℕ × ℕ × ℕ) × ℕ) × ℕ) × ℕ
+
+theorem slot_condition_diophantine (T : AuxiliaryInputs) : IsDecidableDiophantine fun (p : SlotParams) w =>
+    slotCondition p.1.1.1.1 p.1.1.1.2.1 p.1.1.1.2.2.1 p.1.1.1.2.2.2 p.1.1.2 p.1.2 p.2 (fun k => w (2 * k)) (w 1) := by
+  have pa : Primrec fun p : SlotParams => p.1.1.1 := Primrec.fst.comp (Primrec.fst.comp Primrec.fst)
+  have pr : Primrec fun p : SlotParams => p.1.1.1.1 := Primrec.fst.comp pa
+  have pm : Primrec fun p : SlotParams => p.1.1.1.2.1 := Primrec.fst.comp (Primrec.snd.comp pa)
+  have hProjA : Primrec fun p : SlotParams => p.1.1.1.2.2.1 := Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp pa))
+  have hProjB : Primrec fun p : SlotParams => p.1.1.1.2.2.2 := Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp pa))
+  have pi : Primrec fun p : SlotParams => p.1.1.2 := Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
+  have pj : Primrec fun p : SlotParams => p.1.2 := Primrec.snd.comp Primrec.fst
+  have pl : Primrec fun p : SlotParams => p.2 := Primrec.snd
+  have two : Primrec fun s : ℕ × ℕ => 2 * s.2 := Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd
+  have modulusPair : Primrec fun s : (SlotParams × ℕ) × ℕ => 2 * s.2 := Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd
+  have hxi : HasDefinableGraph fun (p : SlotParams) w => w (2 * (2 * p.1.1.2)) :=
+    T.term.var (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.nat_mul.comp (Primrec.const 2) pi)).to_comp
+  have hxl : HasDefinableGraph fun (p : SlotParams) w => w (2 * (2 * p.2 + 1)) :=
+    T.term.var (Primrec.nat_mul.comp (Primrec.const 2)
+      (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) pl))).to_comp
+  have hf : HasDefinableGraph fun (_ : SlotParams) w => w 1 := T.term.var (Computable.const 1)
+  have hcj : HasDefinableGraph fun (p : SlotParams) w => prepend 1 (fun k => w (2 * k)) p.1.2 :=
+    T.term.comp (term_prepend_one T) (f := fun p : SlotParams => p.1.2) (v := fun s : SlotParams × ℕ => 2 * s.2) pj.to_comp
+      (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd).to_comp
+  have hy : HasDefinableGraph fun (p : SlotParams) w => w 1 * w (2 * (2 * p.2 + 1)) ^ (p.1.1.1.2.1 * p.1.1.1.2.2.1 + 1) /
+      (w (2 * (2 * p.1.1.2)) ^ (p.1.1.1.2.1 * p.1.1.1.2.2.1) * prepend 1 (fun k => w (2 * k)) p.1.2 ^ p.1.1.1.2.2.1) :=
+    T.term.div (T.term.mul hf (T.term.pow hxl (Primrec.succ.comp (Primrec.nat_mul.comp pm hProjA)).to_comp))
+      (T.term.mul (T.term.pow hxi (Primrec.nat_mul.comp pm hProjA).to_comp) (T.term.pow hcj hProjA.to_comp))
+  have hEvenPart : HasDefinableGraph fun (q : SlotParams × ℕ) w => Vojta.truncateCoordinates q.1.1.1.1.1 (fun k => w (2 * k)) q.2 :=
+    T.term.comp (term_cutOut T) (f := fun q : SlotParams × ℕ => (q.1.1.1.1.1, q.2)) (v := fun s : (SlotParams × ℕ) × ℕ => 2 * s.2)
+      (Primrec.pair (pr.comp Primrec.fst) Primrec.snd).to_comp modulusPair.to_comp
+  have hcc : HasDefinableGraph fun (q : SlotParams × ℕ) w => prepend 1 (Vojta.truncateCoordinates q.1.1.1.1.1 fun k => w (2 * k)) (q.2 / 2) :=
+    T.term.comp (term_prepend_cutOut T) (f := fun q : SlotParams × ℕ => (q.1.1.1.1.1, q.2 / 2))
+      (v := fun s : (SlotParams × ℕ) × ℕ => 2 * s.2)
+      (Primrec.pair (pr.comp Primrec.fst) (Primrec.nat_div.comp Primrec.snd (Primrec.const 2))).to_comp modulusPair.to_comp
+  have hIndexEval : HasDefinableGraph fun (q : SlotParams × ℕ) w => w (2 * (2 * q.1.1.1.2)) :=
+    T.term.var (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.nat_mul.comp (Primrec.const 2)
+      (pi.comp Primrec.fst))).to_comp
+  have hPrependTree : HasDefinableGraph fun (q : SlotParams × ℕ) w => prepend 1 (fun k => w (2 * k)) q.1.1.2 :=
+    T.term.comp (term_prepend_one T) (f := fun q : SlotParams × ℕ => q.1.1.2) (v := fun s : (SlotParams × ℕ) × ℕ => 2 * s.2)
+      (pj.comp Primrec.fst).to_comp modulusPair.to_comp
+  have hz : HasDefinableGraph fun (q : SlotParams × ℕ) w => if q.2 % 2 = 0 then Vojta.truncateCoordinates q.1.1.1.1.1 (fun k => w (2 * k)) q.2 /
+      w (2 * (2 * q.1.1.1.2)) else prepend 1 (Vojta.truncateCoordinates q.1.1.1.1.1 fun k => w (2 * k)) (q.2 / 2) /
+        prepend 1 (fun k => w (2 * k)) q.1.1.2 :=
+    T.term.ite (b := fun q : SlotParams × ℕ => q.2 % 2 = 0)
+      (Primrec.eq.comp (Primrec.nat_mod.comp Primrec.snd (Primrec.const 2)) (Primrec.const 0)).computablePred
+      (T.term.div hEvenPart hIndexEval) (T.term.div hcc hPrependTree)
+  have h0 := decidable_eq_zero2 T (T.term.mul hxi hcj)
+  have hc := decidable_growthParameters T (N := fun p : SlotParams => p.1.1.1.2.2.2) hProjB.to_comp hy hz
+  exact definable_predicate_congr (T.term.or h0 hc) fun p w => Iff.rfl
+
+theorem slot_index_diophantine (T : AuxiliaryInputs) : IsDiophantineRel fun (a : ℕ × ℕ × ℕ × ℕ) x => Vojta.HasBoundedScaledRatios a.1 x a.2.1 a.2.2.1 a.2.2.2 := by
+  have h2 := (T.term.below (slot_condition_diophantine T) (n := fun q : ((ℕ × ℕ × ℕ × ℕ) × ℕ) × ℕ => q.1.1.1)
+    (Primrec.fst.comp (Primrec.fst.comp Primrec.fst)).to_comp).1
+  have h1 := definable_forall_le T h2 (n := fun s : (ℕ × ℕ × ℕ × ℕ) × ℕ => 2 * s.1.1)
+    (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.fst.comp Primrec.fst)).to_comp
+  have h0 := (T.term.below h1 (n := fun a : ℕ × ℕ × ℕ × ℕ => a.1) Computable.fst).1
+  have hf := decidable_ne T (T.term.var (f := fun _ : ℕ × ℕ × ℕ × ℕ => 1) (Computable.const 1)) (interp_tree_zero T)
+  refine diophantine_congr2 (diophantine_exists_interleave T (T.term.and hf h0).1) fun a x => ?_
+  simp only [mix_rows_one3, mix_rows_even4, slot_index_iff_exists]
+  constructor
+  · rintro ⟨f, hf, h⟩
+    exact ⟨fun _ => f, hf, h⟩
+  · rintro ⟨y, hy, h⟩
+    exact ⟨y 0, hy, h⟩
+
+end ArithmeticCore.Vojta.SlotIndexDiophantine

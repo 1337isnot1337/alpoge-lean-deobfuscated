@@ -49,16 +49,16 @@ theorem exists_finite_subring_data : ∃ Z : Set R, Z.Finite ∧ ∀ A : Subring
       (bivariate_coeff_set_finite _)).union (coeff_set_finite _)).union (coeff_set_finite _)).union (coeff_set_finite _)).union
         (bivariate_coeff_set_finite _)).union (Set.finite_singleton _)
   simp only [Set.union_subset_iff, Set.singleton_subset_iff] at hA
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, hAuxBound⟩, hGrowth⟩ := hA
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, hStep⟩, h7⟩, hAuxBound⟩, hGrowth⟩ := hA
   obtain ⟨num, hnum⟩ := exists_bivariate_lift_of_coeff_subset h1
   obtain ⟨den, hden⟩ := exists_bivariate_lift_of_coeff_subset h2
   obtain ⟨pc, hpc⟩ := exists_bivariate_lift_of_coeff_subset h3
-  obtain ⟨weight_const_eq_mul_sum, hwc⟩ := exists_bivariate_lift_of_coeff_subset h4
+  obtain ⟨witnessW, hwc⟩ := exists_bivariate_lift_of_coeff_subset h4
   obtain ⟨n, hn⟩ := exists_lift_of_coeffs_subset2 h5
-  obtain ⟨w, hw⟩ := exists_lift_of_coeffs_subset2 h6
+  obtain ⟨w, hw⟩ := exists_lift_of_coeffs_subset2 hStep
   obtain ⟨a, ha⟩ := exists_lift_of_coeffs_subset2 h7
   obtain ⟨χ, hχ⟩ := exists_bivariate_lift_of_coeff_subset hAuxBound
-  refine ⟨⟨num, den, pc, weight_const_eq_mul_sum, n, w, P.degree12, a, χ, ⟨P.lcInv, hGrowth⟩⟩, ?_⟩
+  refine ⟨⟨num, den, pc, witnessW, n, w, P.degree12, a, χ, ⟨P.lcInv, hGrowth⟩⟩, ?_⟩
   simp only [RationalEquationData.filtrationRingMap, hnum, hden, hpc, hwc, hn, hw, ha, hχ, Subring.coe_subtype]
 
 variable {P b A B e}

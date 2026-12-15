@@ -89,14 +89,14 @@ lemma poleOrderLe_of_monic_root {P : ℚ[X][X]} {x y : K} {n : ℕ} (hP : P.Moni
     (hy : P.eval₂ (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom y = 0) : poleOrderLe x n y := by
   intro O hO
   set p : K[X] := P.map (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom with hp
-  have hpPow : p.Monic := hP.map _
+  have hpMonic : p.Monic := hP.map _
   have hpy : p.eval y = 0 := by rw [hp, eval_map]; exact hy
   have hcoeff : ∀ i, p.coeff i = aeval x (P.coeff i) := fun i => by simp [hp, coeff_map]
-  refine ⟨fun hx => mem_of_monic_root hpPow (fun i => hcoeff i ▸ aeval_mem_of_mem2 hO hx _) hpy, fun hx => ?_⟩
+  refine ⟨fun hx => mem_of_monic_root hpMonic (fun i => hcoeff i ▸ aeval_mem_of_mem2 hO hx _) hpy, fun hx => ?_⟩
   have hx0 := ne_zero_of_not_mem hx
   have hi := inv_mem_of_not_mem hx
   rw [div_eq_inv_mul, ← inv_pow]
-  refine mem_of_monic_root ((monic_scaleRoots_iff _).2 hpPow) (fun i => ?_) (by rw [scaleRoots_eval_mul, hpy, mul_zero])
+  refine mem_of_monic_root ((monic_scaleRoots_iff _).2 hpMonic) (fun i => ?_) (by rw [scaleRoots_eval_mul, hpy, mul_zero])
   rw [coeff_scaleRoots]
   rcases lt_or_ge i p.natDegree with h | h
   · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt h
@@ -106,15 +106,15 @@ lemma poleOrderLe_of_monic_root {P : ℚ[X][X]} {x y : K} {n : ℕ} (hP : P.Moni
   · rw [Nat.sub_eq_zero_of_le h, pow_zero, mul_one]
     rcases h.lt_or_eq with h | h
     · rw [coeff_eq_zero_of_natDegree_lt h]; exact O.zero_mem
-    · rw [← h, ← leadingCoeff, hpPow.leadingCoeff]; exact O.one_mem
+    · rw [← h, ← leadingCoeff, hpMonic.leadingCoeff]; exact O.one_mem
 
 
 private lemma isIntegral_of_forall_valuationSubring2 {A : Subalgebra ℚ K} {g : K}
     (h : ∀ O : ValuationSubring K, (∀ a ∈ A, a ∈ O) → g ∈ O) : IsIntegral A g := by
   by_contra hg
   have hg' : g ∉ (integralClosure A K).toSubring := hg
-  obtain ⟨V, hSubset2, hgV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hg'
-  exact hgV (h V fun a ha => hSubset2 (isIntegral_algebraMap (x := (⟨a, ha⟩ : A))))
+  obtain ⟨V, hVInt, hgV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hg'
+  exact hgV (h V fun a ha => hVInt (isIntegral_algebraMap (x := (⟨a, ha⟩ : A))))
 
 private lemma isIntegral_of_poleOrderLe {x g : K} {N : ℕ} (h : poleOrderLe x N g) : IsIntegral (Algebra.adjoin ℚ {x}) g :=
   isIntegral_of_forall_valuationSubring2 fun O hO => (h O fun c => hO _ (Subalgebra.algebraMap_mem _ c)).1
@@ -132,13 +132,13 @@ private lemma isIntegral_inv_of_poleOrderLe {x g : K} {N : ℕ} (h : poleOrderLe
 
 private lemma natDegree_le_of_transcendental_eq {t : K} (ht : Transcendental ℚ t) {p q : ℚ[X]} {M e : ℕ}
     (h : aeval t p = t ^ M * aeval t⁻¹ q / t ^ e) : p.natDegree ≤ M := by
-  have hPos12 : t ≠ 0 := fun h0 => ht (h0 ▸ isAlgebraic_zero)
-  let := invertibleOfNonzero (inv_ne_zero hPos12)
+  have htNeZero19 : t ≠ 0 := fun h0 => ht (h0 ▸ isAlgebraic_zero)
+  let := invertibleOfNonzero (inv_ne_zero htNeZero19)
   set r := q.natDegree
   have hr := eval₂_reflect_mul_pow (algebraMap ℚ K) t⁻¹ r q le_rfl
   rw [invOf_eq_inv, inv_inv] at hr
   have hr' : aeval t⁻¹ q * t ^ r = aeval t (reflect r q) := by
-    rw [aeval_def, aeval_def, ← hr, mul_assoc, ← mul_pow, inv_mul_cancel₀ hPos12, one_pow, mul_one]
+    rw [aeval_def, aeval_def, ← hr, mul_assoc, ← mul_pow, inv_mul_cancel₀ htNeZero19, one_pow, mul_one]
   have key : aeval t (p * X ^ (e + r)) = aeval t (X ^ M * reflect r q) := by
     rw [map_mul, map_mul, map_pow, map_pow, aeval_X, h, ← hr', pow_add]
     field_simp
@@ -172,7 +172,7 @@ private lemma mem_span_of_poleOrderLe (𝓑 : IntegralBasisData ℚ K)
     g ∈ Submodule.span ℚ (Set.range fun p : Fin (𝓑.m + 1) × Fin (M + 1) => 𝓑.t ^ (p.2 : ℕ) * 𝓑.ω p.1) := by
   obtain ⟨c, hc⟩ := h1 g (isIntegral_of_poleOrderLe hg)
   obtain ⟨c', hc'⟩ := h2 (g / 𝓑.t ^ M) (isIntegral_inv_of_poleOrderLe hg)
-  have hPos12 : 𝓑.t ≠ 0 := fun h0 => 𝓑.transcendental (h0 ▸ isAlgebraic_zero)
+  have htNeZero19 : 𝓑.t ≠ 0 := fun h0 => 𝓑.transcendental (h0 ▸ isAlgebraic_zero)
   have hmem : 𝓑.t ∈ ℚ⟮𝓑.t⟯ := mem_adjoin_simple_self ℚ 𝓑.t
   have hg' : g = ∑ l, (𝓑.t ^ M * aeval 𝓑.t⁻¹ (c' l) / 𝓑.t ^ 𝓑.d l) * 𝓑.ω l := by
     have : g = 𝓑.t ^ M * (g / 𝓑.t ^ M) := by field_simp
@@ -243,7 +243,7 @@ theorem fraction_representation_of_reduced (reduced : TwoChartIntegralBasisExist
     Sum.elim (fun p => 𝓑.t ^ (p.1 : ℕ) * y ^ (p.2 : ℕ)) (fun i => 𝓑.t ^ (i : ℕ) * f)
   have hy := poleOrderLe_of_monic_root hP hn hM.root
   have hx := poleOrderLe_self 𝓑.t
-  have hWitness : ∀ i, v i ∈ Submodule.span ℚ
+  have hSpan : ∀ i, v i ∈ Submodule.span ℚ
       (Set.range fun p : Fin (𝓑.m + 1) × Fin (D + n * n + 3 + 1) => 𝓑.t ^ (p.2 : ℕ) * 𝓑.ω p.1) := by
     rintro (⟨i, j⟩ | i)
     · refine mem_span_of_poleOrderLe 𝓑 h1 h2 (((hx.pow i).mul (hy.pow j)).mono ?_)
@@ -251,21 +251,21 @@ theorem fraction_representation_of_reduced (reduced : TwoChartIntegralBasisExist
       have hi : (i : ℕ) ≤ D := Nat.le_of_lt_succ i.2
       linarith
     · exact mem_span_of_poleOrderLe 𝓑 h1 h2 (((hx.pow i).mul (poleOrderLe_three_of_cases hf)).mono (by have := i.2; omega))
-  have hOneLe : ¬ LinearIndependent ℚ v := by
+  have hNotIndep : ¬ LinearIndependent ℚ v := by
     intro hli
     have := FiniteDimensional.span_of_finite ℚ
       (Set.finite_range fun p : Fin (𝓑.m + 1) × Fin (D + n * n + 3 + 1) => 𝓑.t ^ (p.2 : ℕ) * 𝓑.ω p.1)
     have hle := (LinearIndependent.of_comp (Submodule.subtype _)
-      (v := fun i => (⟨v i, hWitness i⟩ : Submodule.span ℚ _)) hli).fintype_card_le_finrank
+      (v := fun i => (⟨v i, hSpan i⟩ : Submodule.span ℚ _)) hli).fintype_card_le_finrank
     have hS := finrank_range_le_card (R := ℚ)
       fun p : Fin (𝓑.m + 1) × Fin (D + n * n + 3 + 1) => 𝓑.t ^ (p.2 : ℕ) * 𝓑.ω p.1
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at hle hS
     have hS' : (𝓑.m + 1) * (D + n * n + 3 + 1) = d * (D + n * n + 3 + 1) := by rw [hcard]
-    have imported_bound_spec : (D + 1) * d + (D + 1) ≤ d * (D + n * n + 3 + 1) := hle.trans (hS.trans hS'.le)
+    have hDimLe : (D + 1) * d + (D + 1) ≤ d * (D + n * n + 3 + 1) := hle.trans (hS.trans hS'.le)
     have h3 : d * (n * n + 3) ≤ n * (n * n + 3) := Nat.mul_le_mul_right _ hdn
     have h4 : n * (n * n + 3) < D + 1 := by rw [hD]; nlinarith
-    nlinarith [imported_bound_spec, h3, h4]
-  obtain ⟨g, hg, i₀, hi₀⟩ := Fintype.not_linearIndependent_iff.1 hOneLe
+    nlinarith [hDimLe, h3, h4]
+  obtain ⟨g, hg, i₀, hi₀⟩ := Fintype.not_linearIndependent_iff.1 hNotIndep
   rw [Fintype.sum_sum_type] at hg
   simp only [v, Sum.elim_inl, Sum.elim_inr] at hg
   refine ⟨∑ p : Fin (D + 1) × Fin d, C (C (-g (.inl p)) * X ^ (p.1 : ℕ)) * X ^ (p.2 : ℕ),

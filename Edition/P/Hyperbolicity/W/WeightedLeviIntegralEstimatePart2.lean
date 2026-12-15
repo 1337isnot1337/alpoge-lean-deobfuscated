@@ -66,10 +66,10 @@ private theorem weighted_partial_pairing_identity2 {φ : ComplexVec n → ℝ} {
   have hG : ContDiff ℝ ∞ (fun z => exists_conjugating B z v - exists_conjugating (fun x => (φ x : ℂ)) z v * B z) :=
     (contDiff_partial hB v).sub ((contDiff_partial hφc v).mul hB)
   have hC := contDiff_dbar hB u
-  have hNonneg := hA.continuous
+  have hAContinuous := hA.continuous
   have hB0 := hB.continuous
-  have hCNonneg := hC.continuous
-  have hOneLe2 := (contDiff_partial hC v).continuous
+  have hCContinuous := hC.continuous
+  have hPartialCont := (contDiff_partial hC v).continuous
   have hQ := (contDiff_dbar (contDiff_partial hφc v) u).continuous
   have hP := (contDiff_partial hφc v).continuous
   have hD := (contDiff_dbar hA v).continuous
@@ -137,17 +137,17 @@ theorem weighted_levi_integral_estimate : hormanderBasicEstimate := by
     fun y hy j h => hy (Set.mem_iUnion.2 ⟨j, h⟩)
   have z0 : ∀ y ∉ ⋃ j, tsupport (α j), ∀ j, α j y = 0 :=
     fun y hy j => image_eq_zero_of_notMem_tsupport (h0 y hy j)
-  have hOneLeZ2 : ∀ y ∉ ⋃ j, tsupport (α j), ∀ j u, exists_conjugating (α j) y u = 0 := fun y hy j => partial_eq_zero_of_notMem_tsupport (h0 y hy j)
-  have topGram : ∀ y ∉ ⋃ j, tsupport (α j), ∀ j u, wirtingerDbar (α j) y u = 0 := fun y hy j => dbar_eq_zero_of_notMem_tsupport (h0 y hy j)
+  have hDzVanish : ∀ y ∉ ⋃ j, tsupport (α j), ∀ j u, exists_conjugating (α j) y u = 0 := fun y hy j => partial_eq_zero_of_notMem_tsupport (h0 y hy j)
+  have hDbarVanish : ∀ y ∉ ⋃ j, tsupport (α j), ∀ j u, wirtingerDbar (α j) y u = 0 := fun y hy j => dbar_eq_zero_of_notMem_tsupport (h0 y hy j)
   have cα : ∀ j, Continuous (α j) := fun j => (hs j).continuous
   have c1 : ∀ j u, Continuous fun y => exists_conjugating (α j) y u := fun j u => (contDiff_partial (hs j) u).continuous
   have c2 : ∀ j u, Continuous fun y => wirtingerDbar (α j) y u := fun j u => (contDiff_dbar (hs j) u).continuous
-  have finiteness_branch_of_auxiliary_results : ∀ u, Continuous fun y => exists_conjugating (fun z => (φ z : ℂ)) y u := fun u => (contDiff_partial hφc u).continuous
-  have slotLabels : ∀ u v, Continuous fun y => wirtingerDbar (fun z => exists_conjugating (fun x => (φ x : ℂ)) z u) y v :=
+  have hDzPhiCont : ∀ u, Continuous fun y => exists_conjugating (fun z => (φ z : ℂ)) y u := fun u => (contDiff_partial hφc u).continuous
+  have hDbarDzPhiCont : ∀ u v, Continuous fun y => wirtingerDbar (fun z => exists_conjugating (fun x => (φ x : ℂ)) z u) y v :=
     fun u v => (contDiff_dbar (contDiff_partial hφc u) v).continuous
-  have hEq7 : Continuous fun y => (Real.exp (-φ y) : ℂ) :=
+  have hExpNegPhiCont : Continuous fun y => (Real.exp (-φ y) : ℂ) :=
     continuous_ofReal.comp (Real.continuous_exp.comp hφ.continuous.neg)
-  have integrableOn_sum_div_prod_erase : ∀ f : ComplexVec n → ℂ, Continuous f → (∀ y ∉ ⋃ j, tsupport (α j), f y = 0) → Integrable f :=
+  have hIntegrableOfSupp : ∀ f : ComplexVec n → ℂ, Continuous f → (∀ y ∉ ⋃ j, tsupport (α j), f y = 0) → Integrable f :=
     fun f hf h => integrable_of_zero_outside_compact hK hf h
   have hN : 0 ≤ ∫ y, (∑ j, ∑ k, ‖wirtingerDbar (α j) y (restrictToVar k)‖ ^ 2) * Real.exp (-φ y) :=
     integral_nonneg fun y => mul_nonneg (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ =>
@@ -170,33 +170,33 @@ theorem weighted_levi_integral_estimate : hormanderBasicEstimate := by
     have e := half_sum_sq_antisymm_eq (fun j k => wirtingerDbar (α j) y (restrictToVar k))
     rw [ofReal_mul, ofReal_add, e, ofReal_pow, ← mul_conj']
     ring
-  have shiftedPoint : ∀ y, (((∑ j, ∑ k, ‖wirtingerDbar (α j) y (restrictToVar k)‖ ^ 2) * Real.exp (-φ y) : ℝ) : ℂ) =
+  have hDbarSumCast : ∀ y, (((∑ j, ∑ k, ‖wirtingerDbar (α j) y (restrictToVar k)‖ ^ 2) * Real.exp (-φ y) : ℝ) : ℂ) =
       (∑ j, ∑ k, wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α j) y (restrictToVar k))) * (Real.exp (-φ y) : ℂ) := by
     intro y
     simp only [ofReal_mul, ofReal_sum, ofReal_pow, mul_conj']
-  have hPlaceLPos : ∀ y, ((leviForm2 φ y (fun j => α j y) * Real.exp (-φ y) : ℝ) : ℂ) =
+  have hWeightCast : ∀ y, ((leviForm2 φ y (fun j => α j y) * Real.exp (-φ y) : ℝ) : ℂ) =
       ∑ j, ∑ k, α j y * conj (α k y) *
         conj (wirtingerDbar (fun z => exists_conjugating (fun x => (φ x : ℂ)) z (restrictToVar k)) y (restrictToVar j)) * (Real.exp (-φ y) : ℂ) := by
     intro y
     rw [ofReal_mul, levi_eq_sum_mixed_partials hφ]
     simp only [Finset.sum_mul]
-  simp_rw [pt, shiftedPoint, hPlaceLPos]
-  have hTerm2 : Integrable fun y => (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * conj (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * (Real.exp (-φ y) : ℂ) :=
-    integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [z0 y hy, hOneLeZ2 y hy]
+  simp_rw [pt, hDbarSumCast, hWeightCast]
+  have hSumSqIntegrable2 : Integrable fun y => (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * conj (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * (Real.exp (-φ y) : ℂ) :=
+    hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [z0 y hy, hDzVanish y hy]
   have iN : Integrable fun y => (∑ j, ∑ k, wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α j) y (restrictToVar k))) * (Real.exp (-φ y) : ℂ) :=
-    integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [topGram y hy]
+    hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [hDbarVanish y hy]
   have iM : Integrable fun y => (∑ j, ∑ k, wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α k) y (restrictToVar j))) * (Real.exp (-φ y) : ℂ) :=
-    integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [topGram y hy]
-  have hIntegrableSq : Integrable fun y => (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * conj (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * (Real.exp (-φ y) : ℂ) +
-      (∑ j, ∑ k, wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α j) y (restrictToVar k))) * (Real.exp (-φ y) : ℂ) := hTerm2.add iN
-  rw [integral_sub hIntegrableSq iM, integral_add hTerm2 iN]
-  have totalDepth : ∀ j k, Integrable fun y => (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y) * conj (exists_conjugating (α k) y (restrictToVar k) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar k) * α k y) * (Real.exp (-φ y) : ℂ) :=
-    fun j k => integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [z0 y hy, hOneLeZ2 y hy]
+    hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [hDbarVanish y hy]
+  have hSumSqIntegrable : Integrable fun y => (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * conj (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * (Real.exp (-φ y) : ℂ) +
+      (∑ j, ∑ k, wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α j) y (restrictToVar k))) * (Real.exp (-φ y) : ℂ) := hSumSqIntegrable2.add iN
+  rw [integral_sub hSumSqIntegrable iM, integral_add hSumSqIntegrable2 iN]
+  have hCrossIntegrable : ∀ j k, Integrable fun y => (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y) * conj (exists_conjugating (α k) y (restrictToVar k) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar k) * α k y) * (Real.exp (-φ y) : ℂ) :=
+    fun j k => hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [z0 y hy, hDzVanish y hy]
   have one_le_I_two : ∀ j k, Integrable fun y => α j y * conj (α k y) *
       conj (wirtingerDbar (fun z => exists_conjugating (fun x => (φ x : ℂ)) z (restrictToVar k)) y (restrictToVar j)) * (Real.exp (-φ y) : ℂ) :=
-    fun j k => integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [z0 y hy]
+    fun j k => hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [z0 y hy]
   have alpha_add_three_le_two_pow_I_two : ∀ j k, Integrable fun y => wirtingerDbar (α j) y (restrictToVar k) * conj (wirtingerDbar (α k) y (restrictToVar j)) * (Real.exp (-φ y) : ℂ) :=
-    fun j k => integrableOn_sum_div_prod_erase _ (by fun_prop) fun y hy => by simp [topGram y hy]
+    fun j k => hIntegrableOfSupp _ (by fun_prop) fun y hy => by simp [hDbarVanish y hy]
   have e1 : ∀ y, (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * conj (∑ j, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y)) * (Real.exp (-φ y) : ℂ) = ∑ j, ∑ k, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y) * conj (exists_conjugating (α k) y (restrictToVar k) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar k) * α k y) * (Real.exp (-φ y) : ℂ) := by
     intro y
     rw [map_sum, Finset.sum_mul_sum, Finset.sum_mul]
@@ -206,7 +206,7 @@ theorem weighted_levi_integral_estimate : hormanderBasicEstimate := by
     intro y
     simp_rw [Finset.sum_mul]
   simp_rw [e1, e2]
-  rw [integral_double_sum totalDepth, integral_double_sum one_le_I_two, integral_double_sum alpha_add_three_le_two_pow_I_two]
+  rw [integral_double_sum hCrossIntegrable, integral_double_sum one_le_I_two, integral_double_sum alpha_add_three_le_two_pow_I_two]
   have hp : ∀ j k, ∫ y, (exists_conjugating (α j) y (restrictToVar j) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar j) * α j y) * conj (exists_conjugating (α k) y (restrictToVar k) - exists_conjugating (fun z => (φ z : ℂ)) y (restrictToVar k) * α k y) * (Real.exp (-φ y) : ℂ) =
       (∫ y, α j y * conj (α k y) *
         conj (wirtingerDbar (fun z => exists_conjugating (fun x => (φ x : ℂ)) z (restrictToVar k)) y (restrictToVar j)) * (Real.exp (-φ y) : ℂ)) +

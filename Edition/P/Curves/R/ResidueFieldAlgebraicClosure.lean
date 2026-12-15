@@ -26,13 +26,13 @@ theorem dvd_of_eval_root_zero {V K K' : Type} [CommRing V] [IsDomain V] [Field K
     rw [← AdjoinRoot.aeval_eq, Polynomial.aeval_def, Polynomial.eval₂_map]
     exact (Polynomial.hom_eval₂ r ((algebraMap K (AdjoinRoot hK)).comp s)
       (i : AdjoinRoot hK →+* K') (AdjoinRoot.root hK)).symm
-  have hGrowthLe3 : i (AdjoinRoot.mk hK (hV.map s)) = 0 := by
+  have hMapZero : i (AdjoinRoot.mk hK (hV.map s)) = 0 := by
     rw [hMapEq62, AdjoinRoot.mk_self, map_zero]
   have hr : i (AdjoinRoot.mk hK ((g %ₘ hV).map s)) = 0 := by
     rw [← key]
     have h2 := Polynomial.modByMonic_add_div g hV
     have h3 : g %ₘ hV = g - hV * (g /ₘ hV) := eq_sub_of_add_eq h2
-    rw [h3, Polynomial.eval₂_sub, Polynomial.eval₂_mul, hg, key hV, hGrowthLe3, zero_mul, sub_zero]
+    rw [h3, Polynomial.eval₂_sub, Polynomial.eval₂_mul, hg, key hV, hMapZero, zero_mul, sub_zero]
   have hdvd : hK ∣ (g %ₘ hV).map s := by
     rw [← AdjoinRoot.mk_eq_zero]
     exact (map_eq_zero_iff i i.injective).mp hr
@@ -50,87 +50,87 @@ theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveCo
   simp only [not_exists] at hNonzero
   have hint : IsIntegral M.residueField4 x := hx.isIntegral
   have hirr : Irreducible (minpoly M.residueField4 x) := minpoly.irreducible hint
-  have hMon : (minpoly M.residueField4 x).Monic := minpoly.monic hint
+  have hMinpolyMonic : (minpoly M.residueField4 x).Monic := minpoly.monic hint
   have hsep : (minpoly M.residueField4 x).Separable := PerfectField.separable_of_irreducible hirr
-  have hdeg : 2 ≤ (minpoly M.residueField4 x).natDegree := by
+  have hDegTwoLe : 2 ≤ (minpoly M.residueField4 x).natDegree := by
     have h1 : (minpoly M.residueField4 x).natDegree ≠ 1 := fun h => by
       obtain ⟨c, hc⟩ := minpoly.natDegree_eq_one_iff.mp h
       exact hNonzero c hc
     have h0 : 0 < (minpoly M.residueField4 x).natDegree := minpoly.natDegree_pos hint
     omega
-  obtain ⟨h, hh, -, hhProp⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
+  obtain ⟨h, hh, -, hhMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
     ((Polynomial.mem_lifts _).2
-      (Polynomial.map_surjective _ IsLocalRing.residue_surjective (minpoly M.residueField4 x))) hMon
-  obtain ⟨K', _, i, huniq⟩ := hE M Γ h hhProp (by rw [hh]; exact hirr)
+      (Polynomial.map_surjective _ IsLocalRing.residue_surjective (minpoly M.residueField4 x))) hMinpolyMonic
+  obtain ⟨K', _, i, huniq⟩ := hE M Γ h hhMonic (by rw [hh]; exact hirr)
   have hcomp := (hC M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1
   let s : Γ.V →+* M.K := Γ.V.subtype
   let β : M.O →+* Γ.V := (algebraMap M.O M.K).codRestrict Γ.V Γ.base
-  have hBetaSpec : s.comp β = algebraMap M.O M.K := RingHom.ext fun _ => rfl
-  have hResidueComp : Γ.ρ.comp β = (algebraMap M.residueField4 Γ.L).comp (IsLocalRing.residue M.O) :=
+  have hCompEq : s.comp β = algebraMap M.O M.K := RingHom.ext fun _ => rfl
+  have hRhoComp : Γ.ρ.comp β = (algebraMap M.residueField4 Γ.L).comp (IsLocalRing.residue M.O) :=
     RingHom.ext fun a => Γ.const a
-  have hVAux7 : (h.map β).Monic := hhProp.map β
-  have hMapEq62 : (h.map β).map s = h.map (algebraMap M.O M.K) := by rw [Polynomial.map_map, hBetaSpec]
-  have hAreaAux : (h.map β).map Γ.ρ = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) := by
-    rw [Polynomial.map_map, hResidueComp, ← Polynomial.map_map, hh]
+  have hMapMonic : (h.map β).Monic := hhMonic.map β
+  have hMapEq62 : (h.map β).map s = h.map (algebraMap M.O M.K) := by rw [Polynomial.map_map, hCompEq]
+  have hMapEq : (h.map β).map Γ.ρ = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) := by
+    rw [Polynomial.map_map, hRhoComp, ← Polynomial.map_map, hh]
   let ev : Γ.V[X] →+* K' := Polynomial.eval₂RingHom
     ((i : AdjoinRoot (h.map (algebraMap M.O M.K)) →+* K').comp ((AdjoinRoot.of _).comp s))
     (i (AdjoinRoot.root _))
   have hDvdKer : ∀ g ∈ RingHom.ker ev, h.map β ∣ g := fun g hg =>
-    dvd_of_eval_root_zero s Subtype.val_injective _ hVAux7 _ hMapEq62 i g hg
-  have hRealization : ∀ v : Γ.V, ev (C v) = i (AdjoinRoot.of _ v.1) := fun v => by
+    dvd_of_eval_root_zero s Subtype.val_injective _ hMapMonic _ hMapEq62 i g hg
+  have hEvC : ∀ v : Γ.V, ev (C v) = i (AdjoinRoot.of _ v.1) := fun v => by
     show Polynomial.eval₂ _ _ (C v) = _
     rw [Polynomial.eval₂_C]
     rfl
-  have hRoot5 : ((minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L)).IsRoot x := by
+  have hIsRoot : ((minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L)).IsRoot x := by
     rw [Polynomial.IsRoot, Polynomial.eval_map, ← Polynomial.aeval_def, minpoly.aeval]
   obtain ⟨q, hq⟩ : ∃ q,
       q = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) /ₘ (Polynomial.X - Polynomial.C x) :=
     ⟨_, rfl⟩
   have hpq : (Polynomial.X - Polynomial.C x) * q = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) := by
-    rw [hq]; exact Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hRoot5
-  have hEvalQ2 : q.eval x ≠ 0 := by
+    rw [hq]; exact Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hIsRoot
+  have hqEvalNe : q.eval x ≠ 0 := by
     have h0 : Polynomial.eval₂ (algebraMap M.residueField4 Γ.L) x (minpoly M.residueField4 x) = 0 := by
       rw [← Polynomial.aeval_def]; exact minpoly.aeval M.residueField4 x
     have h1 := hsep.eval₂_derivative_ne_zero (algebraMap M.residueField4 Γ.L) h0
     rw [← Polynomial.eval_map, ← Polynomial.derivative_map, ← hpq] at h1
     simpa [Polynomial.derivative_mul] using h1
-  have hqDeg : 1 ≤ q.natDegree := by
+  have hqDegPos : 1 ≤ q.natDegree := by
     rw [hq, Polynomial.natDegree_divByMonic _ (Polynomial.monic_X_sub_C x),
       Polynomial.natDegree_map, Polynomial.natDegree_X_sub_C]
     omega
   let φ : Γ.V[X] →+* Γ.L[X] := Polynomial.mapRingHom Γ.ρ
-  have hPhiC : ∀ v : Γ.V, Γ.ρ v = 0 → φ (C v) = 0 := fun v hWitness => by
+  have hKerSub : ∀ v : Γ.V, Γ.ρ v = 0 → φ (C v) = 0 := fun v hWitness => by
     simp [φ, hWitness]
   have hMinpolyDvd2 : ∀ g ∈ RingHom.ker ev, ∃ t, φ g = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) * t :=
     fun g hg => by
       obtain ⟨t, rfl⟩ := hDvdKer g hg
-      exact ⟨φ t, by rw [map_mul]; exact congrArg (· * φ t) hAreaAux⟩
+      exact ⟨φ t, by rw [map_mul]; exact congrArg (· * φ t) hMapEq⟩
   let J₁ : Ideal Γ.V[X] := RingHom.ker ((Polynomial.evalRingHom x).comp φ)
   let J₂ : Ideal Γ.V[X] := Ideal.comap φ (Ideal.span {q})
   have hW : ∀ J : Ideal Γ.V[X], RingHom.ker ev ≤ J → (1 : Γ.V[X]) ∉ J →
       (∀ v : Γ.V, Γ.ρ v = 0 → C v ∈ J) → ∃ W : ValuationSubring K',
         (∀ f, i (AdjoinRoot.of _ f) ∈ W ↔ f ∈ Γ.V) ∧ ∀ g ∈ J, ev g ∈ W.nonunits := by
-    intro J hIndexJ h1 hMulBound
+    intro J hJProp h1 hJSpec
     have hI : Ideal.map ev.rangeRestrict J ≠ ⊤ := by
       intro htop
       apply h1
       have hc := Ideal.comap_map_of_surjective' ev.rangeRestrict ev.rangeRestrict_surjective J
-      rw [htop, Ideal.comap_top, RingHom.ker_rangeRestrict, sup_eq_left.mpr hIndexJ] at hc
+      rw [htop, Ideal.comap_top, RingHom.ker_rangeRestrict, sup_eq_left.mpr hJProp] at hc
       rw [← hc]
       exact Submodule.mem_top
-    obtain ⟨W, hSpanAux2, hWAux3⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+    obtain ⟨W, hWSub, hWSpec⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
     have hmem : ∀ g ∈ J, ev g ∈ W.nonunits := fun g hg =>
-      hWAux3 ⟨ev.rangeRestrict g, Ideal.mem_map_of_mem _ hg, rfl⟩
+      hWSpec ⟨ev.rangeRestrict g, Ideal.mem_map_of_mem _ hg, rfl⟩
     refine ⟨W, fun f => ⟨fun hf => ?_, fun hf => ?_⟩, hmem⟩
     · by_contra hfNotMem2
       have hn : f⁻¹ ∈ Γ.V.nonunits := Γ.V.inv_mem_nonunits_iff.mpr (Or.inr hfNotMem2)
       have hinv : f⁻¹ ∈ Γ.V := Γ.V.mem_of_valuation_le_one _ (Γ.V.mem_nonunits_iff.mp hn).le
-      have hRhoPos : Γ.ρ ⟨f⁻¹, hinv⟩ = 0 := (hcomp _).mpr (Γ.V.mem_nonunits_iff.mp hn)
-      have h2 := hmem _ (hMulBound _ hRhoPos)
-      rw [hRealization] at h2
-      have hfNeZero2 : f ≠ 0 := fun h0 => hfNotMem2 (h0 ▸ Γ.V.zero_mem)
+      have hRhoInv : Γ.ρ ⟨f⁻¹, hinv⟩ = 0 := (hcomp _).mpr (Γ.V.mem_nonunits_iff.mp hn)
+      have h2 := hmem _ (hJSpec _ hRhoInv)
+      rw [hEvC] at h2
+      have hfNe : f ≠ 0 := fun h0 => hfNotMem2 (h0 ▸ Γ.V.zero_mem)
       have hmul : i (AdjoinRoot.of _ f) * i (AdjoinRoot.of _ f⁻¹) = 1 := by
-        rw [← map_mul, ← map_mul, mul_inv_cancel₀ hfNeZero2, map_one, map_one]
+        rw [← map_mul, ← map_mul, mul_inv_cancel₀ hfNe, map_one, map_one]
       have hinv' : i (AdjoinRoot.of _ f⁻¹) = (i (AdjoinRoot.of _ f))⁻¹ :=
         eq_inv_of_mul_eq_one_right hmul
       rw [hinv', W.inv_mem_nonunits_iff] at h2
@@ -138,13 +138,13 @@ theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveCo
       · rw [h2, zero_mul] at hmul
         exact zero_ne_one hmul
       · exact h2 hf
-    · have h3 : ev (C ⟨f, hf⟩) ∈ W := hSpanAux2 ⟨C ⟨f, hf⟩, rfl⟩
-      rwa [hRealization] at h3
+    · have h3 : ev (C ⟨f, hf⟩) ∈ W := hWSub ⟨C ⟨f, hf⟩, rfl⟩
+      rwa [hEvC] at h3
   have hJ₁ : RingHom.ker ev ≤ J₁ := fun g hg => by
     obtain ⟨t, ht⟩ := hMinpolyDvd2 g hg
     show Polynomial.eval x (φ g) = 0
-    rw [ht, Polynomial.eval_mul, hRoot5.eq_zero, zero_mul]
-  have hNonempty : RingHom.ker ev ≤ J₂ := fun g hg => by
+    rw [ht, Polynomial.eval_mul, hIsRoot.eq_zero, zero_mul]
+  have hKerLe : RingHom.ker ev ≤ J₂ := fun g hg => by
     obtain ⟨t, ht⟩ := hMinpolyDvd2 g hg
     show φ g ∈ Ideal.span {q}
     rw [ht, Ideal.mem_span_singleton, ← hpq]
@@ -159,21 +159,21 @@ theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveCo
     rw [map_sub, map_one]
     show Polynomial.eval x (1 - b.map Γ.ρ) = 0
     rw [hb, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul, Polynomial.eval_C,
-      inv_mul_cancel₀ hEvalQ2, sub_self]
+      inv_mul_cancel₀ hqEvalNe, sub_self]
   obtain ⟨W₁, hW₁, hn₁⟩ := hW J₁ hJ₁ (by
     show Polynomial.eval x (φ 1) ≠ 0
     rw [map_one, Polynomial.eval_one]
     exact one_ne_zero) (fun v hWitness => by
       show Polynomial.eval x (φ (C v)) = 0
-      rw [hPhiC v hWitness, Polynomial.eval_zero])
-  obtain ⟨W₂, hW₂, hn₂⟩ := hW J₂ hNonempty (by
+      rw [hKerSub v hWitness, Polynomial.eval_zero])
+  obtain ⟨W₂, hW₂, hn₂⟩ := hW J₂ hKerLe (by
     show φ 1 ∉ Ideal.span {q}
     rw [map_one, Ideal.mem_span_singleton]
     intro hu
     have := Polynomial.natDegree_eq_zero_of_isUnit (isUnit_of_dvd_one hu)
     omega) (fun v hWitness => by
       show φ (C v) ∈ Ideal.span {q}
-      rw [hPhiC v hWitness]
+      rw [hKerSub v hWitness]
       exact Ideal.zero_mem _)
   obtain rfl := huniq W₁ W₂ hW₁ hW₂
   have hsum := W₁.nonunits.add_mem (hn₁ _ hb₁) (hn₂ _ hb₂)

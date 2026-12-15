@@ -48,11 +48,11 @@ theorem exists_relation_without_var_valuation_le [Finite σ] {ι : Type} [Fintyp
   · refine ⟨R, r, ?_⟩
     rw [eq_neg_of_add_eq_zero_right s, Valuation.map_neg, map_mul]
     exact mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (sum_mem fun j _ => mul_mem (aeval_mem o m _) (hx j)))
-  · have hrZeroCond : ∀ j, R j = 0 := fun j => not_not.1 fun n => r ⟨j, n⟩
-    have e' : p = Q j₀ * X i := by rw [← e, hP j₀, hrZeroCond, map_zero, add_zero, mul_comm]
+  · have hRZero2 : ∀ j, R j = 0 := fun j => not_not.1 fun n => r ⟨j, n⟩
+    have e' : p = Q j₀ * X i := by rw [← e, hP j₀, hRZero2, map_zero, add_zero, mul_comm]
     have q0 : Q j₀ ≠ 0 := fun n => p0 (by rw [e', n, zero_mul])
     refine ih (Q j₀) ⟨q0, X i, fun n => (n.map constantCoeff).ne_zero (constantCoeff_X k i), e'⟩ Q rfl q0 ?_
-    simpa [hrZeroCond, z] using s
+    simpa [hRZero2, z] using s
 
 theorem algebraicIndependent_of_valuation_lt_one [Finite σ] (o : ∀ c, algebraMap k K c ∈ O) (m : ∀ j, u j ∈ O) (z : u i ≠ 0) (p : O.valuation (u i) < 1)
     (q : ∀ P : MvPolynomial {j // j ≠ i} k, P ≠ 0 → O.valuation (aeval (fun j => u j.1) P) = 1) :
@@ -74,10 +74,10 @@ theorem dim [Finite σ] (fg : (⊤ : IntermediateField k K).FG) (tb : IsTranscen
   have n : ¬ LinearIndependent (Algebra.adjoin k (range u)) x := fun l => by
     have := ((LinearIndependent.iff_fractionRing _ (adjoin k (range u))).1 l).fintype_card_le_finrank
     simp at this
-  obtain ⟨g, s, j, hStepAux5⟩ := Fintype.not_linearIndependent_iff.1 n
+  obtain ⟨g, s, j, hgNe⟩ := Fintype.not_linearIndependent_iff.1 n
   have : ∀ a, ∃ P : MvPolynomial σ k, aeval u P = g a := fun a => (Algebra.adjoin_range_eq_range_aeval k u).le (g a).2
   choose P hP using this
-  refine exists_relation_without_var_valuation_le o m (tb.1.ne_zero i) hx j _ P rfl (fun e => hStepAux5 (Subtype.ext ?_)) ?_
+  refine exists_relation_without_var_valuation_le o m (tb.1.ne_zero i) hx j _ P rfl (fun e => hgNe (Subtype.ext ?_)) ?_
   · rw [← hP, e, map_zero]
     rfl
   · simp only [hP]
@@ -143,8 +143,8 @@ theorem residue_fg_and_isTranscendenceBasis {τ S : Type} [Finite τ] [Field S] 
     | C a => exact ⟨_, (aeval_C _ _).symm, (c a).2.trans (aeval_C _ _).symm⟩
     | add p q hp hq =>
       obtain ⟨a, a1, a2⟩ := hp
-      obtain ⟨b, b1, b2⟩ := hq
-      exact ⟨a + b, by rw [map_add, ← a1, ← b1]; rfl, by rw [map_add, map_add, a2, b2]⟩
+      obtain ⟨b, hbFst, hbSnd⟩ := hq
+      exact ⟨a + b, by rw [map_add, ← a1, ← hbFst]; rfl, by rw [map_add, map_add, a2, hbSnd]⟩
     | mul_X p j hp =>
       obtain ⟨a, a1, a2⟩ := hp
       obtain ⟨m, e⟩ := hw j
@@ -153,7 +153,7 @@ theorem residue_fg_and_isTranscendenceBasis {τ S : Type} [Finite τ] [Field S] 
   have nz : ∀ P : MvPolynomial τ k, P ≠ 0 → aeval w P ≠ 0 := fun P n => by
     rw [← a2]
     exact (((O.valuation_eq_one_iff _).2 (by rw [a1, q P n])).map φ).ne_zero
-  have hActive : AlgebraicIndependent k w := algebraicIndependent_iff.2 fun P e => by_contra fun n => nz P n e
+  have hAlgIndep : AlgebraicIndependent k w := algebraicIndependent_iff.2 fun P e => by_contra fun n => nz P n e
   have : Module.Finite (adjoin k (range w)) S := by
     rw [← Module.rank_lt_aleph0_iff]
     refine lt_trans (not_le.1 fun le => ?_) (Cardinal.natCast_lt_aleph0 (n := n))
@@ -169,6 +169,6 @@ theorem residue_fg_and_isTranscendenceBasis {τ S : Type} [Finite τ] [Field S] 
       algebra_adjoin_le_adjoin k _ ((Algebra.adjoin_range_eq_range_aeval k w).ge ⟨_, rfl⟩)⟩) z j))
   have : Algebra.EssFiniteType k (adjoin k (range w)) := essFiniteType_iff.2 (fg_adjoin_of_finite (finite_range w))
   exact ⟨fg_top_iff.2 (Algebra.EssFiniteType.comp k (adjoin k (range w)) S),
-    hActive.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 inferInstance)⟩
+    hAlgIndep.isTranscendenceBasis_iff_isAlgebraic.2 (isAlgebraic_adjoin_iff_top.1 inferInstance)⟩
 
 end UniformBounds2.AdaptedBasisBounds

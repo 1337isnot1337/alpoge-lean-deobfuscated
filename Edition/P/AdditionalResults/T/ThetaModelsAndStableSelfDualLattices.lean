@@ -22,8 +22,8 @@ structure Ab (M : ComplexSubfield) (e : AlgNumbers →+* ℂ) (ε : ℚ → AlgN
   Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)
   Ω : Matrix n n ℂ
   c : ℂ
-  mollify : AlgebraicAbsoluteValue ε θ Φ
-  hFinMod : termModel e Ω c ε θ
+  mollify : ThetaGaloisData ε θ Φ
+  hFinMod : ArithmeticThetaValues e Ω c ε θ
 
 omit [Fintype n] [DecidableEq n] in
 theorem with_tensor_rat_smul (t : ℚ) (a : RatCharSpace n) : withTensor (t • a) = (t : ℝ) • withTensor a := by ext <;> simp [withTensor]

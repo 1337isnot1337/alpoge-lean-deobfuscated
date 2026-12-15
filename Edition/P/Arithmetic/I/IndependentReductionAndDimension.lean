@@ -25,9 +25,9 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K
 theorem mul_mem_and_reduce_base_smul {c : F} {u : L} (hc : R.valuation4 (algebraMap F L c) ≤ 1) (hu : u ∈ R.W) :
     algebraMap F L c * u ∈ R.W ∧
       R.residueMap8 (algebraMap F L c * u) = R.reduceBase (algebraMap F k c) • R.residueMap8 u := by
-  have hCoeff4 : algebraMap F L c ∈ R.W := mem_iff_valuation_le_one.mpr hc
-  refine ⟨mul_mem hCoeff4 hu, ?_⟩
-  rw [reduce_mul3 hCoeff4 hu, IsScalarTower.algebraMap_apply F k L, reduce_algebraMap, Algebra.smul_def]
+  have hcMem : algebraMap F L c ∈ R.W := mem_iff_valuation_le_one.mpr hc
+  refine ⟨mul_mem hcMem hu, ?_⟩
+  rw [reduce_mul3 hcMem hu, IsScalarTower.algebraMap_apply F k L, reduce_algebraMap, Algebra.smul_def]
 
 omit [Algebra F L] [IsScalarTower F k L] in
 private theorem reduce_base_one : R.reduceBase 1 = 1 := by
@@ -49,24 +49,24 @@ theorem independent_reduction_of_pivots {κ Q : Type} [Fintype κ] [DecidableEq 
     intro h0
     rw [h0, map_zero] at hB0
     exact zero_ne_one hB0
-  have hPointwise : ∀ a q, algebraMap F L (w a q) * u q ∈ R.W := fun a q =>
+  have hMulMem : ∀ a q, algebraMap F L (w a q) * u q ∈ R.W := fun a q =>
     (mul_mem_and_reduce_base_smul (hWitness a q) (hu.mem q)).1
   have hMulMemW : ∀ a, importedConstantZero * g a ∈ R.W := fun a => by
     rw [hg a]
-    exact R.W.sum_mem fun q _ => hPointwise a q
-  have hMemW : ∀ a, g a ∈ R.W := fun a => by
+    exact R.W.sum_mem fun q _ => hMulMem a q
+  have hgMem : ∀ a, g a ∈ R.W := fun a => by
     have := (div_mem_and_reduce_div (hMulMemW a) hB0).1
     rwa [mul_div_cancel_left₀ _ hConstantNe] at this
-  refine ⟨hMemW, Fintype.linearIndependent_iff.mpr fun l hl b => ?_⟩
+  refine ⟨hgMem, Fintype.linearIndependent_iff.mpr fun l hl b => ?_⟩
   have hres : ∀ a, R.residueMap8 (importedConstantZero * g a) =
       ∑ q, R.reduceBase (algebraMap F k (w a q)) • R.residueMap8 (u q) := fun a => by
-    rw [hg a, reduce_sum2 fun q _ => hPointwise a q]
+    rw [hg a, reduce_sum2 fun q _ => hMulMem a q]
     exact Finset.sum_congr rfl fun q _ => (mul_mem_and_reduce_base_smul (hWitness a q) (hu.mem q)).2
   have hsum : ∑ q, (∑ a, l a * R.reduceBase (algebraMap F k (w a q))) • R.residueMap8 (u q) = 0 := by
     have h1 : ∑ a, l a • R.residueMap8 (importedConstantZero * g a) = R.residueMap8 importedConstantZero * ∑ a, l a • R.residueMap8 (g a) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      rw [reduce_mul3 hConstantMemW (hMemW a), mul_smul_comm]
+      rw [reduce_mul3 hConstantMemW (hgMem a), mul_smul_comm]
     rw [hl, mul_zero] at h1
     rw [← h1]
     simp_rw [hres, Finset.smul_sum, smul_smul, Finset.sum_smul]
@@ -124,14 +124,14 @@ theorem IsFrame2.exists_basis_independent_reduction [hasGraphSizeBound k L] {ι 
     ∃ e : Basis (Fin (finrank F E)) F E, R.HasIndependentReductions fun a => algebraMap K L (e a) := by
   classical
   let b := Module.finBasis F E
-  obtain ⟨B, c, hB0, hMatVec, hc⟩ := h.exists_unit_common_denominator (F := F) fun a => (b a : K)
+  obtain ⟨B, c, hB0, hcSpec, hc⟩ := h.exists_unit_common_denominator (F := F) fun a => (b a : K)
   let N := (Finset.univ.sup fun q : Fin (finrank F E) × ι => (c q.1 q.2).natDegree) + 1
   have hN : ∀ a j, (c a j).natDegree < N := fun a j =>
     Nat.lt_succ_of_le (Finset.le_sup (f := fun q : Fin (finrank F E) × ι => (c q.1 q.2).natDegree)
       (Finset.mem_univ (a, j)))
   let φ : E →ₗ[F] (Fin N × ι → F) := b.constr F fun a q => (c a q.2).coeff q.1
   have key : ∀ f : E, aeval x B * (f : K) = ∑ q : Fin N × ι, φ f q • (x ^ (q.1 : ℕ) * y q.2) := by
-    have hMapEq12 : (LinearMap.mulLeft F (aeval x B)).comp E.subtype =
+    have hCompEq : (LinearMap.mulLeft F (aeval x B)).comp E.subtype =
         ∑ q : Fin N × ι, ((LinearMap.proj q : (Fin N × ι → F) →ₗ[F] F).comp φ).smulRight
           (x ^ (q.1 : ℕ) * y q.2) := by
       refine b.ext fun a => ?_
@@ -143,7 +143,7 @@ theorem IsFrame2.exists_basis_independent_reduction [hasGraphSizeBound k L] {ι 
       rw [aeval_eq_sum_fin_of_nat_degree_lt (hN a j), Finset.sum_mul]
       exact Finset.sum_congr rfl fun i _ => smul_mul_assoc _ _ _
     intro f
-    have := LinearMap.congr_fun hMapEq12 f
+    have := LinearMap.congr_fun hCompEq f
     simpa using this
   have hinj : Function.Injective φ := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -163,13 +163,13 @@ theorem IsFrame2.exists_basis_independent_reduction [hasGraphSizeBound k L] {ι 
     h.residueIndep_monomials.comp (e := fun q : Fin N × ι => ((q.1 : ℕ), q.2)) fun q q' hq => by
       simp only [Prod.mk.injEq] at hq
       exact Prod.ext (Fin.ext hq.1) hq.2
-  have hPairing : R.HasIndependentReductions fun a => algebraMap K L (ψ.symm (e' a)) := by
-    refine independent_reduction_of_pivots hu hMatVec (w := fun a => (e' a : Fin N × ι → F)) (fun a => ?_) (fun a q => hWitness a q)
+  have hBasis : R.HasIndependentReductions fun a => algebraMap K L (ψ.symm (e' a)) := by
+    refine independent_reduction_of_pivots hu hcSpec (w := fun a => (e' a : Fin N × ι → F)) (fun a => ?_) (fun a q => hWitness a q)
       (J := J) (fun a b => hIndexJ a b)
     rw [← map_mul, key, ← hψ, map_sum]
     refine Finset.sum_congr rfl fun q _ => ?_
     rw [Algebra.smul_def, map_mul, map_mul, map_pow, ← IsScalarTower.algebraMap_apply]
-  convert hPairing.comp (finCongr hfin).symm.injective using 1
+  convert hBasis.comp (finCongr hfin).symm.injective using 1
   funext a
   simp [e, Basis.reindex_apply, Basis.map_apply]
 
@@ -185,18 +185,18 @@ theorem IsGoodReductionParameter.finite_and_finrank_reduced_submodule [hasGraphS
   obtain ⟨n, y, hy⟩ := h.exists_frame2
   have hy' : R.IsFrame2 (algebraMap L L t) fun j => algebraMap L L (y j) := by simpa using hy
   obtain ⟨e, he⟩ := IsFrame2.exists_basis_independent_reduction (F := k) hy' E
-  have heBound2 : R.HasIndependentReductions fun a => (e a : L) := by simpa using he
-  have hSpan : Submodule.span k (Set.range fun a => (e a : L)) = E := by
+  have hBasisE : R.HasIndependentReductions fun a => (e a : L) := by simpa using he
+  have hSpanEq : Submodule.span k (Set.range fun a => (e a : L)) = E := by
     have hr : (Set.range fun a => (e a : L)) = E.subtype '' Set.range e := by
       rw [← Set.range_comp]
       rfl
     rw [hr, Submodule.span_image, e.span_eq, Submodule.map_top, Submodule.range_subtype]
   have hres : R.reducedSubmodule E = Submodule.span residueField6 (Set.range fun a => R.residueMap8 (e a : L)) :=
-    (congrArg R.reducedSubmodule hSpan).symm.trans heBound2.residue_span_eq
+    (congrArg R.reducedSubmodule hSpanEq).symm.trans hBasisE.residue_span_eq
   refine ⟨?_, ?_⟩
   · rw [hres]
     exact FiniteDimensional.span_of_finite residueField6 (Set.finite_range _)
-  · rw [hres, finrank_span_eq_card heBound2.linearIndependent, Fintype.card_fin]
+  · rw [hres, finrank_span_eq_card hBasisE.linearIndependent, Fintype.card_fin]
 
 theorem IsGoodReductionParameter.finrank_le_of_reductions_mem [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] {t : L} (h : R.IsGoodReductionParameter t)
     {E : Submodule k L} [FiniteDimensional k E] {E' : Submodule residueField6 boundedField} [FiniteDimensional residueField6 E']

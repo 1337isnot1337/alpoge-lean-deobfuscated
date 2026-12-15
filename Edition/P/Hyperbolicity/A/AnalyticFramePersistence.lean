@@ -25,7 +25,7 @@ private lemma frequently_mem_closedBall_punctured {z : ℂ} (hz : z ∈ closedBa
     · exact ⟨0, by simp, Ne.symm h⟩
   let f : ℝ → ℂ := fun s => (1 - s) • z + s • w
   have hf : Continuous f := by fun_prop
-  have hfNeZero2 : f 0 = z := by simp [f]
+  have hPathStart : f 0 = z := by simp [f]
   have hmem : ∀ s ∈ Ioo (0 : ℝ) 1, f s ∈ closedBall (0 : ℂ) 1 ∧ f s ≠ z := by
     intro s hs
     refine ⟨(convex_closedBall (0 : ℂ) 1) hz hw (by linarith [hs.2]) hs.1.le (by ring), fun h => ?_⟩
@@ -35,12 +35,12 @@ private lemma frequently_mem_closedBall_punctured {z : ℂ} (hz : z ∈ closedBa
     rcases smul_eq_zero.1 this with h1 | h1
     · exact hs.1.ne' h1
     · exact hwz (sub_eq_zero.1 h1)
-  have hRealization : ∀ᶠ s in 𝓝[>] (0 : ℝ), s ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT one_pos
+  have hEventuallyIoo : ∀ᶠ s in 𝓝[>] (0 : ℝ), s ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT one_pos
   have ht : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝[≠] z) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, hRealization.mono fun s hs => (hmem s hs).2⟩
-    rw [← hfNeZero2]
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, hEventuallyIoo.mono fun s hs => (hmem s hs).2⟩
+    rw [← hPathStart]
     exact hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  exact ht.frequently (hRealization.mono fun s hs => (hmem s hs).1).frequently
+  exact ht.frequently (hEventuallyIoo.mono fun s hs => (hmem s hs).1).frequently
 
 private lemma continuous_blockMinGram3 {k : ℕ} : Continuous fun B : Fin k → ComplexVec N => blockMinGram B := by
   unfold blockMinGram
@@ -53,30 +53,30 @@ theorem eventually_isFrame (hCone8 : GramExistenceAndDeterminantChange) (C : Con
     (hX : AnalyticOnNhd ℂ X (closedBall 0 1)) (hB : AnalyticOnNhd ℂ B (closedBall 0 1))
     (hF : ∀ z ∈ closedBall (0 : ℂ) 1, C.IsFrame2 (X z) (B z)) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1) :
     ∀ᶠ t in 𝓝 z, C.IsFrame2 (X t) (B t) := by
-  have hEvalZero : ∀ f : ℂ → ℂ, AnalyticAt ℂ f z → (∀ t ∈ closedBall (0 : ℂ) 1, f t = 0) → ∀ᶠ t in 𝓝 z, f t = 0 :=
+  have hIdentityPrinciple : ∀ f : ℂ → ℂ, AnalyticAt ℂ f z → (∀ t ∈ closedBall (0 : ℂ) 1, f t = 0) → ∀ᶠ t in 𝓝 z, f t = 0 :=
     fun f hf h0 => hf.frequently_zero_iff_eventually_zero.1
       ((frequently_mem_closedBall_punctured hz).mono fun t ht => h0 t ht)
-  have hXCoordNondeg : ∀ i, AnalyticAt ℂ (fun t => X t i) z := analyticAt_pi_iff.1 (hX z hz)
-  have haBound3 : ∀ a l, AnalyticAt ℂ (fun t => B t a l) z := fun a =>
+  have hCoordAnalytic : ∀ i, AnalyticAt ℂ (fun t => X t i) z := analyticAt_pi_iff.1 (hX z hz)
+  have hEntryAnalytic : ∀ a l, AnalyticAt ℂ (fun t => B t a l) z := fun a =>
     analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (hB z hz) a)
-  have hPolyBound4 : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (X t) p) z := fun p => by
-    simpa [MvPolynomial.coe_aeval_eq_eval] using AnalyticAt.aeval_mvPolynomial (A := ℂ) hXCoordNondeg p
+  have hPolyEvalAnalytic : ∀ p : MvPolynomial (Fin N) ℂ, AnalyticAt ℂ (fun t => MvPolynomial.eval (X t) p) z := fun p => by
+    simpa [MvPolynomial.coe_aeval_eq_eval] using AnalyticAt.aeval_mvPolynomial (A := ℂ) hCoordAnalytic p
   have heq : ∀ j, ∀ᶠ t in 𝓝 z, MvPolynomial.eval (X t) (C.eqn j) = 0 := fun j =>
-    hEvalZero _ (hPolyBound4 _) fun t ht => (hF t ht).1.2 j
+    hIdentityPrinciple _ (hPolyEvalAnalytic _) fun t ht => (hF t ht).1.2 j
   have htan : ∀ a j, ∀ᶠ t in 𝓝 z, evalGradient (C.eqn j) (X t) ⬝ᵥ B t a = 0 := fun a j => by
-    refine hEvalZero _ ?_ fun t ht => (hF t ht).2.1 a j
+    refine hIdentityPrinciple _ ?_ fun t ht => (hF t ht).2.1 a j
     simp only [dotProduct, evalGradient]
-    convert Finset.analyticAt_sum Finset.univ fun i _ => (hPolyBound4 (MvPolynomial.pderiv i (C.eqn j))).mul (haBound3 a i)
+    convert Finset.analyticAt_sum Finset.univ fun i _ => (hPolyEvalAnalytic (MvPolynomial.pderiv i (C.eqn j))).mul (hEntryAnalytic a i)
       using 1
     ext t
     simp [Finset.sum_apply]
-  have hNonzero : ∀ᶠ t in 𝓝 z, X t ≠ 0 := (hX z hz).continuousAt.eventually_ne (hF z hz).1.1
-  have hEstimate2 : ∀ᶠ t in 𝓝 z, 0 < blockMinGram (B t) :=
+  have hEventuallyNeZero : ∀ᶠ t in 𝓝 z, X t ≠ 0 := (hX z hz).continuousAt.eventually_ne (hF z hz).1.1
+  have hEventuallyGramPos : ∀ᶠ t in 𝓝 z, 0 < blockMinGram (B t) :=
     continuousAt_const.eventually_lt (continuous_blockMinGram3.continuousAt.comp (hB z hz).continuousAt)
       (((hCone8 N (n + 1)).1 (B z)).2.1.2 (hF z hz).2.2)
   have heq' := Filter.eventually_all.2 heq
-  have hTangent3 := Filter.eventually_all.2 fun a => Filter.eventually_all.2 (htan a)
-  filter_upwards [heq', hTangent3, hNonzero, hEstimate2] with t h1 h2 h3 h4
+  have hTanEventually := Filter.eventually_all.2 fun a => Filter.eventually_all.2 (htan a)
+  filter_upwards [heq', hTanEventually, hEventuallyNeZero, hEventuallyGramPos] with t h1 h2 h3 h4
   exact ⟨⟨h3, h1⟩, h2, ((hCone8 N (n + 1)).1 (B t)).2.1.1 h4⟩
 
 end ArithmeticCore.Hyperbolic2.AnalyticFramePersistence

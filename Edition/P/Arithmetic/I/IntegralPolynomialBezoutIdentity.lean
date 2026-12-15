@@ -16,9 +16,9 @@ namespace IntegralBezoutWithDerivative
 
 theorem exists_int_scale_map_eq (p : ℚ[X]) :
     ∃ (N : ℤ) (q : ℤ[X]), N ≠ 0 ∧ q.map (Int.castRingHom ℚ) = C (N : ℚ) * p := by
-  obtain ⟨b, hb3, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) p
+  obtain ⟨b, hbMem, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) p
   refine ⟨b, IsLocalization.integerNormalization (nonZeroDivisors ℤ) p,
-    mem_nonZeroDivisors_iff_ne_zero.mp hb3, ?_⟩
+    mem_nonZeroDivisors_iff_ne_zero.mp hbMem, ?_⟩
   rw [← algebraMap_int_eq, hb, zsmul_eq_mul, ← C_eq_intCast]
 
 end IntegralBezoutWithDerivative

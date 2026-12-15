@@ -149,10 +149,10 @@ lemma sq_prod_pairs_le_pow :
     have h1 : ∏ j : Fin m, y 0 j.succ ≤ T ^ m := by
       calc _ ≤ ∏ _j : Fin m, T := prod_le_prod₀ (fun _ _ => h0 _ _) fun _ _ => hy _ _
         _ = T ^ m := by simp
-    have hFirst : (∏ j : Fin m, y 0 j.succ) ^ 2 ≤ (T ^ m) ^ 2 :=
+    have hProdSqLe : (∏ j : Fin m, y 0 j.succ) ^ 2 ≤ (T ^ m) ^ 2 :=
       pow_le_pow_left₀ (prod_nonneg fun _ _ => h0 _ _) h1 2
     rw [mul_pow]
-    calc _ ≤ (T ^ m) ^ 2 * T ^ (m * (m - 1)) := mul_le_mul hFirst ih (by positivity) (by positivity)
+    calc _ ≤ (T ^ m) ^ 2 * T ^ (m * (m - 1)) := mul_le_mul hProdSqLe ih (by positivity) (by positivity)
       _ = T ^ ((m + 1) * (m + 1 - 1)) := by
         rw [← pow_mul, ← pow_add]
         congr 1
@@ -168,15 +168,15 @@ lemma discr_bound_of_small_roots (hw : IsNonarchimedean w) (n : ℕ) (α : Fin (
   set M : Fin (n + 2) → ℝ := fun i => max 1 (w (α i)) with hM
   have hM1 : ∀ i, 1 ≤ M i := fun i => le_max_left _ _
   have hNonneg24 : ∀ i, 0 ≤ M i := fun i => zero_le_one.trans (hM1 i)
-  have hT0 : 0 ≤ T := (w.nonneg _).trans (hT 0 0)
-  have hNondeg : ∀ i j, w (α i - α j) ≤ M i * M j := fun i j =>
+  have hTNonneg20 : 0 ≤ T := (w.nonneg _).trans (hT 0 0)
+  have hSubLeMul : ∀ i j, w (α i - α j) ≤ M i * M j := fun i j =>
     (sub_le_max hw _ _).trans (max_le
       ((le_max_right _ _).trans (le_mul_of_one_le_right (hNonneg24 i) (hM1 j)))
       ((le_max_right _ _).trans (le_mul_of_one_le_left (hNonneg24 j) (hM1 i))))
-  have hZeroTerm : ∀ j, w (α 0 - α j) ≤ M 0 := fun j =>
+  have hSubZeroLe : ∀ j, w (α 0 - α j) ≤ M 0 := fun j =>
     (sub_le_max hw _ _).trans
       (max_le (le_max_right _ _) ((le_max_right _ _).trans (hmax j)))
-  have hNonneg11 : 0 ≤ ∏ i, ∏ j ∈ Ioi i, w (α i - α j) :=
+  have hProdDiffNonneg : 0 ≤ ∏ i, ∏ j ∈ Ioi i, w (α i - α j) :=
     prod_nonneg fun _ _ => prod_nonneg fun _ _ => w.nonneg _
   have hP : ∏ i, ∏ j ∈ Ioi i, w (α i - α j) ≤ T * (∏ i, M i) ^ n := by
     rw [Fin.prod_univ_succ (fun i => ∏ j ∈ Ioi i, w (α i - α j)), Fin.prod_univ_succ M,
@@ -184,28 +184,28 @@ lemma discr_bound_of_small_roots (hw : IsNonarchimedean w) (n : ℕ) (α : Fin (
     simp_rw [Fin.prod_Ioi_succ]
     have h2 := prod_pairs_le_prod_pow (n + 1) (fun i j => w (α i.succ - α j.succ))
       (fun i => M i.succ)
-      (fun _ _ => w.nonneg _) (fun _ => hM1 _) (fun _ _ => hNondeg _ _)
+      (fun _ _ => w.nonneg _) (fun _ => hM1 _) (fun _ _ => hSubLeMul _ _)
     simp only [Nat.add_sub_cancel] at h2
     have h1 : ∏ j : Fin (n + 1), w (α 0 - α j.succ) ≤ T * M 0 ^ n := by
       rw [Fin.prod_univ_succ]
-      refine mul_le_mul (hT _ _) ?_ (prod_nonneg fun _ _ => w.nonneg _) hT0
-      calc _ ≤ ∏ _j : Fin n, M 0 := prod_le_prod₀ (fun _ _ => w.nonneg _) fun _ _ => hZeroTerm _
+      refine mul_le_mul (hT _ _) ?_ (prod_nonneg fun _ _ => w.nonneg _) hTNonneg20
+      calc _ ≤ ∏ _j : Fin n, M 0 := prod_le_prod₀ (fun _ _ => w.nonneg _) fun _ _ => hSubZeroLe _
         _ = M 0 ^ n := by simp
     calc _ ≤ (T * M 0 ^ n) * (∏ i : Fin (n + 1), M i.succ) ^ n :=
           mul_le_mul h1 h2 (prod_nonneg fun _ _ => prod_nonneg fun _ _ => w.nonneg _)
-            (mul_nonneg hT0 (pow_nonneg (hNonneg24 0) n))
+            (mul_nonneg hTNonneg20 (pow_nonneg (hNonneg24 0) n))
       _ = T * (M 0 * ∏ i : Fin (n + 1), M i.succ) ^ n := by ring
-  have hAux8 : 0 ≤ ∏ i, M i := prod_nonneg fun _ _ => hNonneg24 _
+  have hProdMNonneg : 0 ≤ ∏ i, M i := prod_nonneg fun _ _ => hNonneg24 _
   rw [show 2 * (n + 2) - 2 = 2 + 2 * n by omega]
   calc _ ≤ a ^ (2 + 2 * n) * (T * (∏ i, M i) ^ n) ^ 2 :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hNonneg11 hP 2) (by positivity)
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hProdDiffNonneg hP 2) (by positivity)
     _ = (a * T) ^ 2 * (a * ∏ i, M i) ^ (2 * n) := by ring
     _ ≤ (a * T) ^ 2 * 1 :=
-        mul_le_mul_of_nonneg_left (pow_le_one₀ (mul_nonneg ha hAux8) hg) (by positivity)
+        mul_le_mul_of_nonneg_left (pow_le_one₀ (mul_nonneg ha hProdMNonneg) hg) (by positivity)
     _ = _ := mul_one _
 
 lemma prod_coeff_bound_small (hw : IsNonarchimedean w) {ι : Type*} (γ : ι → K) {T : ℝ}
-    (hT1 : T ≤ 1) (hγ : ∀ i, w (γ i) ≤ T) (s : Finset ι) :
+    (hTBound11 : T ≤ 1) (hγ : ∀ i, w (γ i) ≤ T) (s : Finset ι) :
     ∀ k, w ((∏ i ∈ s, (X - C (γ i))).coeff k) ≤ 1 ∧
       (k < s.card → w ((∏ i ∈ s, (X - C (γ i))).coeff k) ≤ T) := by
   classical
@@ -224,10 +224,10 @@ lemma prod_coeff_bound_small (hw : IsNonarchimedean w) {ι : Type*} (γ : ι →
     rcases k with _ | k
     · have e : ((X - C (γ a)) * Q).coeff 0 = -(γ a * Q.coeff 0) := by simp [mul_coeff_zero]
       rw [e, AbsoluteValue.map_neg]
-      exact ⟨(hb 0).trans hT1, fun _ => hb 0⟩
+      exact ⟨(hb 0).trans hTBound11, fun _ => hb 0⟩
     · rw [coeff_X_sub_C_mul]
       have h1 := sub_le_max hw (Q.coeff k) (γ a * Q.coeff (k + 1))
-      exact ⟨h1.trans (max_le (ih k).1 ((hb _).trans hT1)),
+      exact ⟨h1.trans (max_le (ih k).1 ((hb _).trans hTBound11)),
         fun hk => h1.trans (max_le ((ih k).2 (by omega)) (hb _))⟩
 
 lemma scaleRoots_prod_X_sub_C2 {ι : Type*} (α : ι → K) (r : K) (s : Finset ι) :
@@ -243,26 +243,26 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
     (α : Fin d → K)
     (hroots : f.map (Int.castRingHom K) = C (f.leadingCoeff : K) * ∏ i, (X - C (α i)))
     {l : ℕ} (hl : l.Prime) (hwl : w (l : K) < 1) (hA : w (f.leadingCoeff : K) = 1)
-    (hdAux2 : w (d : K) = 1) {T : ℝ} (hT : ∀ i j, w (α i - α j) ≤ T) (hT1 : T < 1) :
+    (hdLeOne : w (d : K) = 1) {T : ℝ} (hT : ∀ i j, w (α i - α j) ≤ T) (hTBound11 : T < 1) :
     ∀ i j, w (α i - α j) ^ d ≤ w (l : K) := by
   set A : ℤ := f.leadingCoeff with hADef
-  have hNonneg : (A : K) ≠ 0 := fun h => by rw [h, map_zero] at hA; exact zero_ne_one hA
-  have hT0 : 0 ≤ T := (w.nonneg _).trans (hT ⟨0, hd⟩ ⟨0, hd⟩)
+  have hANeZero : (A : K) ≠ 0 := fun h => by rw [h, map_zero] at hA; exact zero_ne_one hA
+  have hTNonneg20 : 0 ≤ T := (w.nonneg _).trans (hT ⟨0, hd⟩ ⟨0, hd⟩)
   set s : ℤ := d * A with hDiscrEq4
-  have hDivEq2 : C A ∣ f.scaleRoots s := (C_dvd_iff_dvd_coeff _ _).mpr fun i => by
+  have hDvdScaleRoots : C A ∣ f.scaleRoots s := (C_dvd_iff_dvd_coeff _ _).mpr fun i => by
     rw [coeff_scaleRoots]
     rcases lt_trichotomy i f.natDegree with hi | hi | hi
     · exact Dvd.dvd.mul_left (dvd_pow (dvd_mul_left A (d : ℤ)) (by omega)) _
     · rw [hi, Nat.sub_self, pow_zero, mul_one]; exact dvd_rfl
     · rw [coeff_eq_zero_of_natDegree_lt hi, zero_mul]; exact dvd_zero _
-  obtain ⟨h', hh'⟩ := hDivEq2
-  have hMapEq12 : h'.map (Int.castRingHom K) = ∏ i, (X - C (α i * (s : K))) := by
+  obtain ⟨h', hh'⟩ := hDvdScaleRoots
+  have hMapEqProd : h'.map (Int.castRingHom K) = ∏ i, (X - C (α i * (s : K))) := by
     have e := congrArg (Polynomial.map (Int.castRingHom K)) hh'
-    rw [map_scaleRoots _ _ _ (by rw [eq_intCast]; exact hNonneg), hroots,
+    rw [map_scaleRoots _ _ _ (by rw [eq_intCast]; exact hANeZero), hroots,
       mul_scaleRoots_of_noZeroDivisors,
       scaleRoots_C, scaleRoots_prod_X_sub_C2, Polynomial.map_mul, map_C] at e
     simp only [eq_intCast] at e
-    exact (mul_left_cancel₀ (C_ne_zero.mpr hNonneg) e).symm
+    exact (mul_left_cancel₀ (C_ne_zero.mpr hANeZero) e).symm
   set c : ℤ := f.coeff (d - 1) with hcEq
   set γ : Fin d → K := fun i => α i * (s : K) + c with hGammaDef2
   have hnd : (∏ i : Fin d, (X - C (α i))).natDegree = d := by simp
@@ -272,56 +272,56 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
     have e := congrArg (fun p => p.coeff (d - 1)) hroots
     simp only [coeff_map, coeff_C_mul, hnext, eq_intCast] at e
     rw [e]; ring
-  have hGammaBound18 : ∀ i, w (γ i) ≤ T := fun i => by
+  have hwGammaLe : ∀ i, w (γ i) ≤ T := fun i => by
     have e : γ i = (A : K) * ∑ j, (α i - α j) := by
       simp only [hGammaDef2, hc, hDiscrEq4, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin,
         nsmul_eq_mul]
       push_cast; ring
     rw [e, map_mul, hA, one_mul]
-    exact sum_le_of_le hw _ _ hT0 fun j _ => hT i j
+    exact sum_le_of_le hw _ _ hTNonneg20 fun j _ => hT i j
   set P : K[X] := ∏ i, (X - C (γ i)) with hMonic71
-  have hgAux2 : (h'.comp (X - C c)).map (Int.castRingHom K) = P := by
-    rw [Polynomial.map_comp, hMapEq12, Polynomial.prod_comp]
+  have hCompMapEq : (h'.comp (X - C c)).map (Int.castRingHom K) = P := by
+    rw [Polynomial.map_comp, hMapEqProd, Polynomial.prod_comp]
     simp only [Polynomial.map_sub, map_X, eq_intCast, sub_comp, X_comp, C_comp, hMonic71,
       hGammaDef2, C_add]
     exact prod_congr rfl fun i _ => by
       rw [Polynomial.map_intCast, ← map_intCast (C : K →+* K[X]) c]; ring
-  have hCoeffEq26 : ∀ k, P.coeff k = ((h'.comp (X - C c)).coeff k : K) := fun k => by
-    rw [← hgAux2, coeff_map, eq_intCast]
+  have hPCoeffEq : ∀ k, P.coeff k = ((h'.comp (X - C c)).coeff k : K) := fun k => by
+    rw [← hCompMapEq, coeff_map, eq_intCast]
   have hNatDeg7 : P.natDegree = d := by simp [hMonic71]
-  have hMonic2 : P.coeff d = 1 := by
+  have hPCoeffDEqOne : P.coeff d = 1 := by
     have := (monic_prod_X_sub_C γ univ).coeff_natDegree
     change P.coeff P.natDegree = 1 at this
     rwa [hNatDeg7] at this
-  have hLow4 : ∀ k < d, w (P.coeff k) ≤ w (l : K) := fun k hk => by
-    have hb := (prod_coeff_bound_small hw γ hT1.le hGammaBound18 univ k).2 (by simpa using hk)
+  have hwPCoeffLe : ∀ k < d, w (P.coeff k) ≤ w (l : K) := fun k hk => by
+    have hb := (prod_coeff_bound_small hw γ hTBound11.le hwGammaLe univ k).2 (by simpa using hk)
     change w (P.coeff k) ≤ T at hb
-    rw [hCoeffEq26] at hb ⊢
-    exact le_of_int_dvd hw (prime_dvd_of_lt_one hw hl hwl (hb.trans_lt hT1))
-  have hGammaVal2 : ∀ i, w (γ i) ^ d ≤ w (l : K) := fun i => by
-    have hRealization : P.eval (γ i) = 0 := by
+    rw [hPCoeffEq] at hb ⊢
+    exact le_of_int_dvd hw (prime_dvd_of_lt_one hw hl hwl (hb.trans_lt hTBound11))
+  have hwGammaPowLe : ∀ i, w (γ i) ^ d ≤ w (l : K) := fun i => by
+    have hPEvalZero : P.eval (γ i) = 0 := by
       rw [hMonic71, eval_prod]; exact prod_eq_zero (mem_univ i) (by simp)
-    rw [eval_eq_sum_range, hNatDeg7, sum_range_succ, hMonic2, one_mul] at hRealization
-    rw [← map_pow, eq_neg_of_add_eq_zero_right hRealization, AbsoluteValue.map_neg]
+    rw [eval_eq_sum_range, hNatDeg7, sum_range_succ, hPCoeffDEqOne, one_mul] at hPEvalZero
+    rw [← map_pow, eq_neg_of_add_eq_zero_right hPEvalZero, AbsoluteValue.map_neg]
     refine sum_le_of_le hw _ _ (w.nonneg _) fun k hk => ?_
     rw [map_mul, map_pow]
     exact (mul_le_of_le_one_right (w.nonneg _)
-      (pow_le_one₀ (w.nonneg _) ((hGammaBound18 i).trans hT1.le))).trans (hLow4 k (mem_range.mp hk))
+      (pow_le_one₀ (w.nonneg _) ((hwGammaLe i).trans hTBound11.le))).trans (hwPCoeffLe k (mem_range.mp hk))
   intro i j
-  have hs1 : w (s : K) = 1 := by rw [hDiscrEq4]; push_cast; rw [map_mul, hdAux2, hA, one_mul]
+  have hs1 : w (s : K) = 1 := by rw [hDiscrEq4]; push_cast; rw [map_mul, hdLeOne, hA, one_mul]
   have e : γ i - γ j = (α i - α j) * (s : K) := by simp only [hGammaDef2]; ring
-  have hValEq21 : w (α i - α j) = w (γ i - γ j) := by rw [e, map_mul, hs1, mul_one]
-  rw [hValEq21]
+  have hwSubEq : w (α i - α j) = w (γ i - γ j) := by rw [e, map_mul, hs1, mul_one]
+  rw [hwSubEq]
   calc w (γ i - γ j) ^ d ≤ (max (w (γ i)) (w (γ j))) ^ d :=
         pow_le_pow_left₀ (w.nonneg _) (sub_le_max hw _ _) d
     _ ≤ w (l : K) := by
-        rcases max_cases (w (γ i)) (w (γ j)) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact hGammaVal2 _
+        rcases max_cases (w (γ i)) (w (γ j)) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact hwGammaPowLe _
 
 end RootSeparation
 
 theorem nonarch_bound_reduction : NonarchBoundReduction := by
   intro discr K _ _ w f d α hw hd hf hroots
-  obtain ⟨hdeg, hD⟩ := discr ℤ K f d α hf hroots
+  obtain ⟨discrVal, hD⟩ := discr ℤ K f d α hf hroots
   have hRoots9 := hroots
   unfold IsRootFactorization at hRoots9
   simp only [algebraMap_int_eq, eq_intCast] at hRoots9 hD
@@ -329,25 +329,25 @@ theorem nonarch_bound_reduction : NonarchBoundReduction := by
   have hT : ∀ i j, w (α i - α j) ≤ T := fun i j =>
     le_ciSup (f := fun p : Fin d × Fin d => w (α p.1 - α p.2)) (Finite.bddAbove_range _) (i, j)
   have hA1 : w (f.leadingCoeff : K) ≤ 1 := intCast_le_one2 hw _
-  have hwMem : ∀ (β : Fin d → K), (f.discr : K) = (f.leadingCoeff : K) ^ (2 * d - 2) *
+  have hDiscrEq : ∀ (β : Fin d → K), (f.discr : K) = (f.leadingCoeff : K) ^ (2 * d - 2) *
       ∏ i, ∏ j ∈ Finset.Ioi i, (β i - β j) ^ 2 → w (f.discr : K) =
       w (f.leadingCoeff : K) ^ (2 * d - 2) * (∏ i, ∏ j ∈ Finset.Ioi i, w (β i - β j)) ^ 2 := by
     intro β h
     rw [h, map_mul, map_pow, map_prod]
     simp only [map_prod, map_pow, ← Finset.prod_pow]
-  have hTransport : w (f.leadingCoeff : K) * ∏ i, max 1 (w (α i)) ≤ 1 := by
+  have hLeadMulProdLe : w (f.leadingCoeff : K) * ∏ i, max 1 (w (α i)) ≤ 1 := by
     have := coeff_mul_prod_max_le hw α Finset.univ (C (f.leadingCoeff : K)) zero_le_one
       (fun k => by
         rw [← hRoots9, coeff_map, eq_intCast]; exact intCast_le_one2 hw _) 0
     simpa using this
   refine ⟨?_, ?_, ?_⟩
-  · rw [hwMem α hD]
+  · rw [hDiscrEq α hD]
     calc _ ≤ 1 * T ^ (d * (d - 1)) := mul_le_mul (pow_le_one₀ (w.nonneg _) hA1)
           (sq_prod_pairs_le_pow d _ T (fun _ _ => w.nonneg _) hT) (by positivity)
           zero_le_one
       _ = _ := one_mul _
   · obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
-    obtain ⟨i0, -, hiBound3⟩ := Finset.exists_max_image Finset.univ (fun i => max 1 (w (α i)))
+    obtain ⟨i0, -, hMax⟩ := Finset.exists_max_image Finset.univ (fun i => max 1 (w (α i)))
       Finset.univ_nonempty
     set σ := Equiv.swap 0 i0 with hσ
     have hr : IsRootFactorization f (fun i => α (σ i)) := by
@@ -355,22 +355,22 @@ theorem nonarch_bound_reduction : NonarchBoundReduction := by
       rw [hroots, Equiv.prod_comp σ (fun i => X - C (α i))]
     obtain ⟨-, hD'⟩ := discr ℤ K f (n + 2) _ hf hr
     simp only [algebraMap_int_eq, eq_intCast] at hD'
-    rw [hwMem (fun i => α (σ i)) hD']
+    rw [hDiscrEq (fun i => α (σ i)) hD']
     refine discr_bound_of_small_roots hw n (fun i => α (σ i)) _ T (w.nonneg _) ?_ ?_
       fun i j => hT _ _
-    · rw [Equiv.prod_comp σ (fun i => max 1 (w (α i)))]; exact hTransport
+    · rw [Equiv.prod_comp σ (fun i => max 1 (w (α i)))]; exact hLeadMulProdLe
     · intro i
       rw [show σ 0 = i0 from Equiv.swap_apply_left 0 i0]
-      exact hiBound3 _ (Finset.mem_univ _)
-  · intro l hl hwl hdBound hT1
-    have hdAux2 : w (d : K) ≤ 1 := by exact_mod_cast intCast_le_one2 hw (d : ℤ)
-    rw [map_mul] at hdBound
-    have h1 := mul_le_mul_of_nonneg_right hdAux2 (w.nonneg (f.leadingCoeff : K))
+      exact hMax _ (Finset.mem_univ _)
+  · intro l hl hwl hwdGeOne hTBound11
+    have hdLeOne : w (d : K) ≤ 1 := by exact_mod_cast intCast_le_one2 hw (d : ℤ)
+    rw [map_mul] at hwdGeOne
+    have h1 := mul_le_mul_of_nonneg_right hdLeOne (w.nonneg (f.leadingCoeff : K))
     have h2 := mul_le_mul_of_nonneg_left hA1 (w.nonneg (d : K))
     have hA : w (f.leadingCoeff : K) = 1 := by linarith
-    have hBasicBound : w (d : K) = 1 := by linarith
-    have key := root_diff_pow_le_prime hw (by omega) f α hRoots9 hl hwl hA hBasicBound hT hT1
-    rw [hwMem α hD, hA, one_pow, one_mul]
+    have hwdEqOne : w (d : K) = 1 := by linarith
+    have key := root_diff_pow_le_prime hw (by omega) f α hRoots9 hl hwl hA hwdEqOne hT hTBound11
+    rw [hDiscrEq α hD, hA, one_pow, one_mul]
     have h := sq_prod_pairs_le_pow d (fun i j => w (α i - α j) ^ d) (w (l : K))
       (fun _ _ => pow_nonneg (w.nonneg _) _) key
     simp only [Finset.prod_pow] at h

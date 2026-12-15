@@ -136,15 +136,15 @@ theorem exists_adjoin_coeffs_generator_combination (hC : AffineValuationCenter) 
   by_contra hnot
   have htop : N.colon {h' j} ≠ ⊤ := fun htop =>
     hnot (by simpa using Submodule.mem_colon_singleton.1 (htop ▸ Submodule.mem_top : (1 : R) ∈ _))
-  obtain ⟨B, hRRestrict, hCB⟩ := Ideal.image_subset_nonunits_valuationSubring _ htop
-  obtain ⟨x, hx, hx', hxB⟩ := exists_common_center_of_adjoin_le hC hU ht ht' hNonzero hne' B hRRestrict
+  obtain ⟨B, hBSpec, hCB⟩ := Ideal.image_subset_nonunits_valuationSubring _ htop
+  obtain ⟨x, hx, hx', hxB⟩ := exists_common_center_of_adjoin_le hC hU ht ht' hNonzero hne' B hBSpec
   obtain ⟨c, hc, hfc⟩ := (hh x hx (h' j)).1 (generator_mem_ideal_germs hh' hx' j)
   choose a b hab hb hba using fun l => hS k V U x (c l) hx (hc l)
   have hR : ∀ f, (∀ y ∈ U.1, IsRegularAt2 y f) → f ∈ R := fun f hf =>
     Algebra.adjoin_mono (by rintro _ ⟨i, rfl⟩; exact ⟨Sum.inl i, rfl⟩) ((ht f).1 hf)
   have hβ : IsUnitAt2 x (∏ l, b l) := is_unit_at_finset_prod _ _ fun l _ => hb l
-  have hBetaMulBound : (∏ l, b l) ∈ R := R.prod_mem fun l _ => hR _ fun y hy => (hab l y hy).2
-  have hBetaBound7 : (⟨_, hBetaMulBound⟩ : R) ∈ N.colon {h' j} := by
+  have hProdMem : (∏ l, b l) ∈ R := R.prod_mem fun l _ => hR _ fun y hy => (hab l y hy).2
+  have hColonMem : (⟨_, hProdMem⟩ : R) ∈ N.colon {h' j} := by
     refine Submodule.mem_colon_singleton.2 ?_
     have : (∏ l, b l) * h' j = ∑ l, ((∏ m ∈ univ.erase l, b m) * a l) * h l := by
       rw [hfc, mul_sum]
@@ -154,10 +154,10 @@ theorem exists_adjoin_coeffs_generator_combination (hC : AffineValuationCenter) 
     change (∏ l, b l) * h' j ∈ N
     rw [this]
     refine N.sum_mem fun l _ => ?_
-    have hCoeffBound : (∏ m ∈ univ.erase l, b m) * a l ∈ R :=
+    have hMulProdMem : (∏ m ∈ univ.erase l, b m) * a l ∈ R :=
       R.mul_mem (R.prod_mem fun m _ => hR _ fun y hy => (hab m y hy).2) (hR _ fun y hy => (hab l y hy).1)
-    exact N.smul_mem (⟨_, hCoeffBound⟩ : R) (Submodule.subset_span ⟨l, rfl⟩)
-  have hnon := hCB ⟨_, hBetaBound7, rfl⟩
+    exact N.smul_mem (⟨_, hMulProdMem⟩ : R) (Submodule.subset_span ⟨l, rfl⟩)
+  have hnon := hCB ⟨_, hColonMem, rfl⟩
   rcases (ValuationSubring.mem_nonunits_iff_or B).1 hnon with h0 | hinv
   · exact hβ.1 h0
   · exact hinv (hxB _ hβ.2.2)
@@ -223,16 +223,16 @@ end finiteWeilFromAtlas
 
 open finiteWeilFromAtlas in
 theorem weil_function_exists_reduction : finiteWeilFromAtlas := by
-  intro hL hApprox hRegularLift2 hRepr2 k _ _ V Y
+  intro hL hApprox hRegularLift2 hRepr k _ _ V Y
   obtain ⟨q, s, 𝒜, hNonzero, -⟩ := hApprox k V Empty Empty.elim
-  choose n₀ g hg₀ hgen using fun i => (hRepr2 k V Y).2 (𝒜.U i)
+  choose n₀ g hg₀ hgen using fun i => (hRepr k V Y).2 (𝒜.U i)
   clear hg₀
   let H : Fin (q + 1) → Fin (∑ i, n₀ i) → V.K := fun i l => g i l
   have hH : ∀ i, GeneratesIdealOn Y (𝒜.U i) (H i) := fun i =>
     hgen i _ (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i))
-  have hLocal3 := fun (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F) =>
+  have localBound := fun (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F) =>
     AtlasMainInequalityReduction.exists_isMaximizingPair2 𝒜 P (𝒜.covers P.pt) w
-  refine ⟨fun F _ _ _ P w => -Real.log (⨆ l, w.norm (P.value2 (H (hLocal3 F P w).choose l))),
+  refine ⟨fun F _ _ _ P w => -Real.log (⨆ l, w.norm (P.value2 (H (localBound F P w).choose l))),
     fun x => ?_⟩
   obtain ⟨i₀, hx⟩ := 𝒜.covers x
   refine ⟨𝒜.U i₀, _, H i₀, s, 𝒜.t i₀, hx, hH i₀, 𝒜.embedCoordVars i₀, fun N => ?_⟩
@@ -241,8 +241,8 @@ theorem weil_function_exists_reduction : finiteWeilFromAtlas := by
   choose M' hM' using fun i => generator_sup_bound_on_overlap hL hRegularLift2 affine_valuation_center valuative_center_unique
     regular_fraction_on_affine (𝒜.embedCoordVars i) (𝒜.embedCoordVars i₀) (hNonzero i) (hNonzero i₀) (hH i) (hH i₀) N
   refine ⟨∏ i, M i * M' i, fun F _ _ _ P w hP _ hNormLe50 => ?_⟩
-  obtain ⟨hc, hLocalSpec11⟩ := (hLocal3 F P w).choose_spec
-  set c := (hLocal3 F P w).choose
+  obtain ⟨hc, hLocalSpec11⟩ := (localBound F P w).choose_spec
+  set c := (localBound F P w).choose
   have hNormBound19 : ∀ j, w.norm (P.value2 (𝒜.t c j)) ≤ w.bound N :=
     hLocalSpec11 i₀ hP _ ((hL F).2.1 w N 1).1 hNormLe50
   have hLocalBound34 := (hL F).1 w

@@ -1,0 +1,20 @@
+/- Reading edition
+Combines division-point theta estimates, simultaneous torsion nonvanishing and quartic
+descent to derive theta height bounds with conditional computability guarantees.
+-/
+
+import P.Periods.Q.QuantitativeThetaMatrixDescent
+import P.Periods.S.SmallHeightThetaRelations
+import P.Periods.C.ComputableThetaHeightComparisonLevels
+import P.Periods.I.IntegralThueCorollaryAssembly
+import P.Periods.S.SimultaneousThetaTorsionNonvanishing
+import P.Periods.T.ThetaRelationsAnnihilateJets
+import P.Periods.T.ThetaHeightAtDivisionPoints
+
+namespace PeriodLatticeRealization
+
+theorem integral_thue_of_pipeline : IntegralAndThueCorollaries :=
+  mainTheorem_of_components computable_projectionBound exists_computable_height_comparison relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing
+    (projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing) computable_height_bound_exists
+
+end PeriodLatticeRealization

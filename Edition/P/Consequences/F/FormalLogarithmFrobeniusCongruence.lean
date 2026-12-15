@@ -31,14 +31,14 @@ private lemma collinear_map (f : A →+* B) {W : WeierstrassCurve A}
     {P Q S : A⟦X⟧ × A⟦X⟧} (h : IsFormalChordTriple W P Q S) :
     IsFormalChordTriple (W.map f) (P.1.map f, P.2.map f) (Q.1.map f, Q.2.map f)
       (S.1.map f, S.2.map f) := by
-  obtain ⟨l, n, hl, h1, h2, h3, h4, h5, h6⟩ := h
+  obtain ⟨l, n, hl, h1, h2, h3, h4, h5, hCond⟩ := h
   refine ⟨l.map f, n.map f, by simp [constantCoeff_map2, hl], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [map_ofNat] using congrArg (PowerSeries.map f) h1
   · simpa [map_ofNat] using congrArg (PowerSeries.map f) h2
   · simpa [map_ofNat] using congrArg (PowerSeries.map f) h3
   · simpa [map_ofNat] using congrArg (PowerSeries.map f) h4
   · simpa [map_ofNat] using congrArg (PowerSeries.map f) h5
-  · simpa [map_ofNat] using congrArg (PowerSeries.map f) h6
+  · simpa [map_ofNat] using congrArg (PowerSeries.map f) hCond
 
 private lemma formalPoint_expand (q : ℕ) (hq : q ≠ 0) {W : WeierstrassCurve A}
     {P : A⟦X⟧ × A⟦X⟧} (h : IsFormalWeierstrassPoint W P) :
@@ -90,17 +90,17 @@ private lemma ReducesToPoint.hEps3 (hT : FormalThirdIntersectionExists) (hL : Fo
   obtain ⟨P, ⟨hP, hφ⟩, hPR⟩ := h₁
   obtain ⟨Q, ⟨hQ, hψ⟩, hQProp⟩ := h₂
   obtain ⟨T, hT', hcol⟩ := hT ℤ W P Q hP hQ
-  have hScaleLower6 := formalPoint_map (Int.castRingHom ℚ) hT'
-  have hlog := hL ℚ _ _ _ _ φ ψ (formalPoint_map _ hP) (formalPoint_map _ hQ) hScaleLower6
+  have hMapQ := formalPoint_map (Int.castRingHom ℚ) hT'
+  have hLQ := hL ℚ _ _ _ _ φ ψ (formalPoint_map _ hP) (formalPoint_map _ hQ) hMapQ
     (collinear_map _ hcol) hφ hψ
-  have hT2 := formalPoint_map (Int.castRingHom (ZMod p)) hT'
-  obtain ⟨U, hU, -⟩ := (hE (ZMod p) K _ ι hι _ hT2).1
+  have hMapZModT := formalPoint_map (Int.castRingHom (ZMod p)) hT'
+  obtain ⟨U, hU, -⟩ := (hE (ZMod p) K _ ι hι _ hMapZModT).1
   have hsum := hC (ZMod p) K _ ι hι _ _ _ R S U (formalPoint_map _ hP) (formalPoint_map _ hQ)
-    hT2 (collinear_map _ hcol) hPR hQProp hU
+    hMapZModT (collinear_map _ hcol) hPR hQProp hU
   have hU' : U = -R - S := by
     rw [← sub_eq_zero, ← hsum]
     abel
-  exact ⟨T, ⟨hT', hlog⟩, hU' ▸ hU⟩
+  exact ⟨T, ⟨hT', hLQ⟩, hU' ▸ hU⟩
 
 private lemma ReducesToPoint.neg2 (hT : FormalThirdIntersectionExists) (hL : FormalChordLogRelation) (hE : FormalPointEvaluationAndTranscendence)
     (hC : EvaluatedChordTripleSumZero) (hι : Function.Injective ι) {φ : ℚ⟦X⟧}
@@ -167,8 +167,8 @@ private lemma frobenius_combination_den_coprime (hT : FormalThirdIntersectionExi
       (-primeTrace W p) • PowerSeries.expand p (Fact.out : p.Prime).ne_zero φ +
       goodReductionIndicator W p • PowerSeries.expand p (Fact.out : p.Prime).ne_zero
         (PowerSeries.expand p (Fact.out : p.Prime).ne_zero φ)) / p : ℚ).den := by
-  have hPBound4 := formalPoint_map (Int.castRingHom (ZMod p)) hP.1
-  obtain ⟨R, hR, -⟩ := (hE (ZMod p) K _ ι hι _ hPBound4).1
+  have hMapZModP := formalPoint_map (Int.castRingHom (ZMod p)) hP.1
+  obtain ⟨R, hR, -⟩ := (hE (ZMod p) K _ ι hι _ hMapZModP).1
   have h0 : ReducesToPoint W p ι φ R := ⟨P, hP, hR⟩
   have h1 := h0.expand_frobenius F hF
   have h2 := h1.expand_frobenius F hF
@@ -179,14 +179,14 @@ private lemma frobenius_combination_den_coprime (hT : FormalThirdIntersectionExi
       (h2.zsmul2 hT hL hE hC hι (goodReductionIndicator W p))
   have hz : frobeniusQuadraticAction (W.map (Int.castRingHom (ZMod p))) F p (-primeTrace W p)
       (goodReductionIndicator W p) R = 0 := by
-    by_cases hBadCard : (p : ℤ) ∣ W.Δ
-    · simpa [goodReductionIndicator, hBadCard] using (hB W p hBadCard).2 K F hF R
-    · have hε : goodReductionIndicator W p = 1 := by simp [goodReductionIndicator, hBadCard]
+    by_cases hSplit33 : (p : ℤ) ∣ W.Δ
+    · simpa [goodReductionIndicator, hSplit33] using (hB W p hSplit33).2 K F hF R
+    · have hε : goodReductionIndicator W p = 1 := by simp [goodReductionIndicator, hSplit33]
       rw [hε] at hc ⊢
       rcases hR with ⟨-, rfl⟩ | ⟨x, y, hxy, rfl, hx⟩
       · simp [frobeniusQuadraticAction]
-      have hStepError := (hE (ZMod p) K _ ι hι _ hPBound4).2 x y hxy (Or.inr ⟨x, y, hxy, rfl, hx⟩)
-      have halg := (hG W p hBadCard).2 K F hF x y hxy hStepError
+      have hEq := (hE (ZMod p) K _ ι hι _ hMapZModP).2 x y hxy (Or.inr ⟨x, y, hxy, rfl, hx⟩)
+      have halg := (hG W p hSplit33).2 K F hF x y hxy hEq
       obtain ⟨Q, hQ, hQR⟩ := hc
       revert halg hQR
       generalize frobeniusQuadraticAction _ F p (-primeTrace W p) 1 (.some x y hxy) = S

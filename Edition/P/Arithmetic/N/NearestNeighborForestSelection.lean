@@ -17,26 +17,26 @@ theorem injOn_and_paired_subset_of_card_le {α β γ : Type} (S : Finset α) (A 
   set M := S.filter fun b => ∃ Q ∈ A, q Q = p b with hM
   set N := S.filter fun b => ¬ ∃ Q ∈ A, q Q = p b with hN
   have pair : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ p b' = p b := fun b hb => by
-    obtain ⟨b1, b2⟩ := mem_filter.1 hb
-    obtain ⟨b', c1, c2, hValLt3⟩ := (hS b b1).resolve_right b2
-    exact ⟨b', mem_filter.2 ⟨c1, hValLt3 ▸ b2⟩, c2, hValLt3⟩
+    obtain ⟨hMem176, hNotMem72⟩ := mem_filter.1 hb
+    obtain ⟨b', c1, c2, hValLt3⟩ := (hS b hMem176).resolve_right hNotMem72
+    exact ⟨b', mem_filter.2 ⟨c1, hValLt3 ▸ hNotMem72⟩, c2, hValLt3⟩
   have e1 : M.card + N.card = S.card := card_filter_add_card_filter_not _
   have e2 : M.image p = A.image q := by
     ext z
     simp only [mem_image, hM, mem_filter]
     refine ⟨fun ⟨b, ⟨_, Q, a, c⟩, d⟩ => ⟨Q, a, c.trans d⟩, fun ⟨Q, a, c⟩ => ?_⟩
-    obtain ⟨b, b1, b2⟩ := hA Q a
-    exact ⟨b, ⟨b1, Q, a, b2.symm⟩, b2.trans c⟩
-  have e3 : (S.image p).card ≤ (M.image p).card + (N.image p).card := by
+    obtain ⟨b, hMem176, hNotMem72⟩ := hA Q a
+    exact ⟨b, ⟨hMem176, Q, a, hNotMem72.symm⟩, hNotMem72.trans c⟩
+  have hCardImageUnion : (S.image p).card ≤ (M.image p).card + (N.image p).card := by
     refine le_trans (le_of_eq ?_) (card_union_le _ _)
     rw [← image_union, hM, hN, filter_union_filter_not_eq]
-  have hEstimate12 : 2 * (N.image p).card ≤ N.card := mul_card_image_le_card _ _ fun z hz => by
-    obtain ⟨b, b1, rfl⟩ := mem_image.1 hz
-    obtain ⟨b', c1, c2, hValLt3⟩ := pair b b1
-    exact one_lt_card.2 ⟨b', mem_filter.2 ⟨c1, hValLt3⟩, b, mem_filter.2 ⟨b1, rfl⟩, c2⟩
-  have hRelBound : (M.image p).card ≤ M.card := card_image_le
-  have hSix2 : (A.image q).card ≤ A.card := card_image_le
-  rw [e2] at e3 hRelBound
+  have hTwoCardImageLe : 2 * (N.image p).card ≤ N.card := mul_card_image_le_card _ _ fun z hz => by
+    obtain ⟨b, hMem176, rfl⟩ := mem_image.1 hz
+    obtain ⟨b', c1, c2, hValLt3⟩ := pair b hMem176
+    exact one_lt_card.2 ⟨b', mem_filter.2 ⟨c1, hValLt3⟩, b, mem_filter.2 ⟨hMem176, rfl⟩, c2⟩
+  have hCardImageM : (M.image p).card ≤ M.card := card_image_le
+  have hCardImageA : (A.image q).card ≤ A.card := card_image_le
+  rw [e2] at hCardImageUnion hCardImageM
   exact ⟨card_image_iff.1 (by omega), N, filter_subset _ _, by omega, pair,
     fun b hb Q a c => (mem_filter.1 hb).2 ⟨Q, a, c⟩⟩
 

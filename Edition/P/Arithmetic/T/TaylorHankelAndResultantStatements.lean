@@ -13,7 +13,7 @@ public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 def HankelDetShiftMatrixIdentity : Prop := ∀ (R : Type) [CommRing R] (D : ℕ) (f : PowerSeries R) (P Q : R[X]), Q.coeff 0 = 1 →
@@ -47,8 +47,7 @@ def DerivationVanishingAtInfinity : Prop := ∀ (Ω L : Type) [Field Ω] [CharZe
       O.valuation (algebraMap (RatFunc Ω) L RatFunc.X)⁻¹ < 1 → ∀ f ∈ O, O.valuation (δ f) < 1
 
 def LogDerivativeIntegrality2 : Prop :=
-  ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl →
-      ArithmeticCore.V.TensorValuationExtension.DerivationStatement → DerivationVanishingAtInfinity
+  ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl → ArithmeticCore.V.TensorValuationExtension.DerivationStatement → DerivationVanishingAtInfinity
 
 def DirectionalResultantHomogeneity : Prop := ∀ (k : Type) [Field k] (g n : ℕ) (v : Fin g → k) (H₁ H₂ : MvPolynomial (Fin g) k),
   H₁.IsHomogeneous n → H₂.IsHomogeneous n → (directionalResultant n v H₁ H₂).IsHomogeneous (n * n)
@@ -73,4 +72,4 @@ def HyperplaneLinearFormPowerCriterion : Prop := ∀ (k Ω : Type) [Field k] [Ch
       y ∈ scalarExtensionSubspace Ω (Submodule.span k {w : Fin g → k | ∑ i, l i * w i = 0})) →
     ∃ c : k, c ≠ 0 ∧ R = MvPolynomial.C c * (∑ i, MvPolynomial.C (l i) * MvPolynomial.X i) ^ N
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

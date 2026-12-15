@@ -82,7 +82,7 @@ private theorem min_kernel_quadratic_expansion (a b : ℕ → ℝ) (n m : ℕ) (
   ring
 
 private theorem centered_min_sum_le_mul (a b : ℕ → ℝ) (n m : ℕ) (ha0 : ∀ j, 0 ≤ a j) (ha : ∀ j, a j ≤ 1)
-    (hNonneg6 : ∀ i, 0 ≤ b i)
+    (hbNonneg10 : ∀ i, 0 ≤ b i)
     (hb : ∀ i, b i ≤ 1) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hvx : x ^ 2 = ∑ j ∈ Finset.range n, ∑ j' ∈ Finset.range n,
         min (a j) (a j') - (∑ j ∈ Finset.range n, a j) ^ 2)
@@ -96,7 +96,7 @@ private theorem centered_min_sum_le_mul (a b : ℕ → ℝ) (n m : ℕ) (ha0 : �
     have h := min_kernel_quadratic_nonneg ((Finset.range n).disjSum (Finset.range m)).insertNone
       (fun k => k.elim (-(∑ j ∈ Finset.range n, a j + t * ∑ i ∈ Finset.range m, b i))
         (Sum.elim (fun _ => 1) fun _ => t)) (fun k => k.elim 1 (Sum.elim a b))
-      (fun k => by rcases k with _ | k | k <;> simp [ha0, hNonneg6])
+      (fun k => by rcases k with _ | k | k <;> simp [ha0, hbNonneg10])
     rw [min_kernel_quadratic_expansion a b n m ha hb t, ← hvx, ← hvy] at h
     linarith
   have d := discrim_le_zero hQuadNonneg
@@ -168,7 +168,7 @@ theorem step_dim_positive_part_sum_lower_bound : StepDimDifferenceLowerBound := 
   have my := hy.state_comparison_of_same_subset
   have hZAux := hz.state_comparison_of_same_subset
   rw [A.mass2, mul_one] at my hZAux
-  have cast_val_of_dvd := centered_min_sum_le_mul (fun j => FiniteRankModel.size2 (y.step ((R' : ℝ) - j)))
+  have hStepDim := centered_min_sum_le_mul (fun j => FiniteRankModel.size2 (y.step ((R' : ℝ) - j)))
       (fun i => FiniteRankModel.size2 (z.step ((R : ℝ) - i)))
     (2 * R') (2 * R) (fun j => (step_dim_mem_unit_interval y _).1) (fun j => (step_dim_mem_unit_interval y _).2)
         (fun i => (step_dim_mem_unit_interval z _).1)
@@ -176,10 +176,10 @@ theorem step_dim_positive_part_sum_lower_bound : StepDimDifferenceLowerBound := 
         (centered_norm_sq_eq_min_sum hz)
   simp only [max_sub_zero_eq_sub_min, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul]
-  rw [← my, ← hZAux] at cast_val_of_dvd
+  rw [← my, ← hZAux] at hStepDim
   rw [← Finset.mul_sum, ← my]
   push_cast
-  linarith [cast_val_of_dvd]
+  linarith [hStepDim]
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -276,12 +276,12 @@ private theorem rel_add_eq_rel_inf_of_coprime (A : LocalExpansionData) (ℓ : Na
     (hDataZ : A.B.op ℓ (singletonMatrix β) (A.bracket2 ℓ).T.o ≤ Z) (U : A.M.Sub Unit) :
     (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) Y + (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) Z =
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (Y ⊓ Z) := by
-  have val_sup_add_val_inf2 := (A.bracket2 ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (A := A.B.placeImage ℓ U) (B := A.B.placeImage ℓ U)
+  have hSelfComparison := (A.bracket2 ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (A := A.B.placeImage ℓ U) (B := A.B.placeImage ℓ U)
       (a := A.B.placeImage ℓ U ⊓ Y)
     (b := A.B.placeImage ℓ U ⊓ Z) inf_le_left inf_le_left
   rw [(A.bracket2 ℓ).T.rel_refl, (A.bracket2 ℓ).T.rel_refl, sup_idem, inf_idem,
-    (A.bracket2 ℓ).T.rel_eq_zero_of_le (lift_le_sup_inf_of_coprime A ℓ α β hαβ Y Z hY hDataZ U), zero_add] at val_sup_add_val_inf2
-  rw [val_sup_add_val_inf2, ← (A.bracket2 ℓ).T.rel_refl (A.B.placeImage ℓ U) (Y ⊓ Z)]
+    (A.bracket2 ℓ).T.rel_eq_zero_of_le (lift_le_sup_inf_of_coprime A ℓ α β hαβ Y Z hY hDataZ U), zero_add] at hSelfComparison
+  rw [hSelfComparison, ← (A.bracket2 ℓ).T.rel_refl (A.B.placeImage ℓ U) (Y ⊓ Z)]
   congr 1
   rw [inf_inf_inf_comm, inf_idem]
 

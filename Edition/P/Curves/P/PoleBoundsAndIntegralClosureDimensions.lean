@@ -47,17 +47,17 @@ variable [PerfectField k]
 
 theorem closure_dedekind_finite_type (E : FieldArithmeticInputs) {t : K} (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K] :
     IsAffineDedekindModel (integralClosureAdjoin k t) := by
-  obtain ⟨hfin, hClosure19, hRatioBound, -, -⟩ := E.closure k K t ht inferInstance
+  obtain ⟨hfin, hClosureProp, hClosureProp2, -, -⟩ := E.closure k K t ht inferInstance
   have : Algebra.FiniteType k (Algebra.adjoin k {t}) :=
     (Subalgebra.fg_iff_finiteType _).mp ⟨{t}, by simp⟩
-  refine ⟨?_, hClosure19, ?_⟩
+  refine ⟨?_, hClosureProp, ?_⟩
   · have h1 : Algebra.FiniteType k (Algebra.adjoin k {t}) := this
     have h2 : Algebra.FiniteType (Algebra.adjoin k {t})
         (integralClosure (Algebra.adjoin k {t}) K) := inferInstance
     show Algebra.FiniteType k (integralClosure (Algebra.adjoin k {t}) K)
     exact Algebra.FiniteType.trans (S := Algebra.adjoin k {t}) h1 h2
   · refine IsFractionRing.of_field _ _ fun z => ?_
-    obtain ⟨c, hc, hc0, hcz⟩ := hRatioBound z
+    obtain ⟨c, hc, hc0, hcz⟩ := hClosureProp2 z
     have hc' : c ∈ integralClosureAdjoin k t := isIntegral_algebraMap (R := Algebra.adjoin k {t}) (x := ⟨c, hc⟩)
     refine ⟨⟨c * z, hcz⟩, ⟨c, hc'⟩, ?_⟩
     change z = c * z / c
@@ -66,7 +66,7 @@ theorem closure_dedekind_finite_type (E : FieldArithmeticInputs) {t : K} (ht : T
 theorem mem_closure_iff_forall_valuationSubring (E : FieldArithmeticInputs) (O : DedekindOverringProperties) {t : K} (ht : Transcendental k t)
     [FiniteDimensional k⟮t⟯ K] (f : K) :
     f ∈ integralClosureAdjoin k t ↔ ∀ W : ValuationSubring K, Over k W → t ∈ W → f ∈ W := by
-  refine ⟨fun hf W hW htMemW => mem_valuation_of_integral_adjoin hW htMemW hf, fun h => ?_⟩
+  refine ⟨fun hf W hW htMem20 => mem_valuation_of_integral_adjoin hW htMem20 hf, fun h => ?_⟩
   have hA := closure_dedekind_finite_type E ht
   have := hA.isDedekind
   have := hA.fraction
@@ -83,7 +83,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] [PerfectField k]
 theorem mem_sup_closures_iff_pow_mul_mem (E : FieldArithmeticInputs) (hfin : ∀ φ : K, Transcendental k φ → FiniteDimensional k⟮φ⟯ K)
     {t : K} (ht : Transcendental k t) (f : K) :
     f ∈ integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹ ↔ ∃ n : ℕ, t ^ n * f ∈ integralClosureAdjoin k t := by
-  have hPos12 : t ≠ 0 := by rintro rfl; exact ht isAlgebraic_zero
+  have htNeZero12 : t ≠ 0 := by rintro rfl; exact ht isAlgebraic_zero
   constructor
   · intro hf
     let S' : Subalgebra k K :=
@@ -116,7 +116,7 @@ theorem mem_sup_closures_iff_pow_mul_mem (E : FieldArithmeticInputs) (hfin : ∀
     exact sup_le hA hB hf
   · rintro ⟨n, h⟩
     have : f = t ^ n * f * t⁻¹ ^ n := by
-      rw [mul_comm (t ^ n) f, mul_assoc, ← mul_pow, mul_inv_cancel₀ hPos12, one_pow, mul_one]
+      rw [mul_comm (t ^ n) f, mul_assoc, ← mul_pow, mul_inv_cancel₀ htNeZero12, one_pow, mul_one]
     rw [this]
     exact mul_mem (Algebra.mem_sup_left h)
       (pow_mem (Algebra.mem_sup_right (self_mem_closure7 t⁻¹)) n)
@@ -125,7 +125,7 @@ theorem mem_poleBoundedSpace_iff_valuation_le (E : FieldArithmeticInputs) (O : D
     (hfin : ∀ φ : K, Transcendental k φ → FiniteDimensional k⟮φ⟯ K) {t : K}
     (ht : Transcendental k t) (m : ℕ) (f : K) : f ∈ MilnorWood2.polePowerSpace k t m ↔
       ∀ W : ValuationSubring K, Over k W → W.valuation f ≤ max 1 (W.valuation t) ^ m := by
-  have hPos12 : t ≠ 0 := by rintro rfl; exact ht isAlgebraic_zero
+  have htNeZero12 : t ≠ 0 := by rintro rfl; exact ht isAlgebraic_zero
   have hti := transcendental_inv ht
   have := hfin t ht
   have := hfin t⁻¹ hti
@@ -135,10 +135,10 @@ theorem mem_poleBoundedSpace_iff_valuation_le (E : FieldArithmeticInputs) (O : D
   rw [mem_closure_iff_forall_valuationSubring E O ht, mem_closure_iff_forall_valuationSubring E O hti]
   constructor
   · rintro ⟨h1, h2⟩ W hW
-    rcases W.mem_or_inv_mem t with htMemW | htMemW
-    · exact ((W.valuation_le_one_iff f).mpr (h1 W hW htMemW)).trans (one_le_pow₀ (le_max_left _ _))
-    · have h := (W.valuation_le_one_iff _).mpr (h2 W hW htMemW)
-      have hf : f = f / t ^ m * t ^ m := (div_mul_cancel₀ f (pow_ne_zero m hPos12)).symm
+    rcases W.mem_or_inv_mem t with htMem20 | htMem20
+    · exact ((W.valuation_le_one_iff f).mpr (h1 W hW htMem20)).trans (one_le_pow₀ (le_max_left _ _))
+    · have h := (W.valuation_le_one_iff _).mpr (h2 W hW htMem20)
+      have hf : f = f / t ^ m * t ^ m := (div_mul_cancel₀ f (pow_ne_zero m htNeZero12)).symm
       rw [hf, map_mul]
       calc W.valuation (f / t ^ m) * W.valuation (t ^ m) ≤ 1 * W.valuation (t ^ m) :=
             mul_le_mul_left h _
@@ -146,23 +146,23 @@ theorem mem_poleBoundedSpace_iff_valuation_le (E : FieldArithmeticInputs) (O : D
         _ ≤ max 1 (W.valuation t) ^ m := pow_le_pow_left₀ zero_le (le_max_right _ _) m
   · intro h
     constructor
-    · intro W hW htMemW
+    · intro W hW htMem20
       have := h W hW
-      rw [max_eq_left ((W.valuation_le_one_iff t).mpr htMemW), one_pow] at this
+      rw [max_eq_left ((W.valuation_le_one_iff t).mpr htMem20), one_pow] at this
       exact (W.valuation_le_one_iff f).mp this
-    · intro W hW htMemW
-      have hNz2 : W.valuation t ≠ 0 := (Valuation.ne_zero_iff _).mpr hPos12
+    · intro W hW htMem20
+      have hValNeZero : W.valuation t ≠ 0 := (Valuation.ne_zero_iff _).mpr htNeZero12
       have h1 : 1 ≤ W.valuation t := by
-        have := (W.valuation_le_one_iff _).mpr htMemW
+        have := (W.valuation_le_one_iff _).mpr htMem20
         rw [map_inv₀] at this
-        exact (inv_le_one₀ (zero_lt_iff.mpr hNz2)).mp this
+        exact (inv_le_one₀ (zero_lt_iff.mpr hValNeZero)).mp this
       have h2 := h W hW
       rw [max_eq_right h1] at h2
       apply (W.valuation_le_one_iff _).mp
       rw [div_eq_mul_inv, map_mul, map_inv₀, map_pow]
       calc W.valuation f * (W.valuation t ^ m)⁻¹ ≤ W.valuation t ^ m * (W.valuation t ^ m)⁻¹ :=
             mul_le_mul_left h2 _
-        _ = 1 := mul_inv_cancel₀ (pow_ne_zero _ hNz2)
+        _ = 1 := mul_inv_cancel₀ (pow_ne_zero _ hValNeZero)
 
 end closure_and_pole_space_properties
 
@@ -190,17 +190,17 @@ theorem finrank_closure_mod_parameter (E : FieldArithmeticInputs) {t : K} (ht : 
     finrank k (Quot (integralClosureAdjoin k t).toSubmodule
       ((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t))) =
       finrank k⟮t⟯ K := by
-  obtain ⟨hfin, hClosure19, -, -, -⟩ := E.closure k K t ht inferInstance
+  obtain ⟨hfin, hClosureProp, -, -, -⟩ := E.closure k K t ht inferInstance
   have hfr : IsFractionRing (integralClosure (Algebra.adjoin k {t}) K) K :=
     (closure_dedekind_finite_type E ht).fraction
   let e : k[X] ≃ₐ[k] Algebra.adjoin k {t} := Polynomial.algEquivOfTranscendental k t ht
   have : IsPrincipalIdealRing (Algebra.adjoin k {t}) :=
     IsPrincipalIdealRing.of_surjective e.toRingHom e.surjective
-  let transfer_monomial_sum_mul_eq : Algebra.adjoin k {t} := ⟨t, Algebra.self_mem_adjoin_singleton k t⟩
-  have heX : e Polynomial.X = transfer_monomial_sum_mul_eq := by
+  let tAdjoin : Algebra.adjoin k {t} := ⟨t, Algebra.self_mem_adjoin_singleton k t⟩
+  have heX : e Polynomial.X = tAdjoin := by
     apply Subtype.ext
-    simp [e, transfer_monomial_sum_mul_eq]
-  let p : Ideal (Algebra.adjoin k {t}) := Ideal.span {transfer_monomial_sum_mul_eq}
+    simp [e, tAdjoin]
+  let p : Ideal (Algebra.adjoin k {t}) := Ideal.span {tAdjoin}
   have hq : Ideal.span {(Polynomial.X - Polynomial.C 0 : k[X])} =
       p.map (e.symm : Algebra.adjoin k {t} →+* k[X]) := by
     rw [Ideal.map_span, Set.image_singleton, ← heX]
@@ -213,17 +213,17 @@ theorem finrank_closure_mod_parameter (E : FieldArithmeticInputs) {t : K} (ht : 
     (S := integralClosure (Algebra.adjoin k {t}) K) p k⟮t⟯ K
   have hk : finrank k (Algebra.adjoin k {t} ⧸ p) = 1 := by
     rw [q.toLinearEquiv.finrank_eq, finrank_self]
-  have hFinrank2 := finrank_quotient_of_residue_degree_one (S := integralClosure (Algebra.adjoin k {t}) K) p hk
-  rw [key] at hFinrank2
+  have hIntClosure := finrank_quotient_of_residue_degree_one (S := integralClosure (Algebra.adjoin k {t}) K) p hk
+  rw [key] at hIntClosure
   let S := integralClosure (Algebra.adjoin k {t}) K
   let I : Ideal S := p.map (algebraMap (Algebra.adjoin k {t}) S)
   let f : (integralClosureAdjoin k t).toSubmodule ≃ₗ[k] S :=
     { toFun := fun x => ⟨x.1, x.2⟩, invFun := fun x => ⟨x.1, x.2⟩, map_add' := fun _ _ => rfl,
       map_smul' := fun _ _ => rfl, left_inv := fun _ => rfl, right_inv := fun _ => rfl }
-  have hMapEq12 : (((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t)).submoduleOf
+  have hSubmoduleOf : (((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t)).submoduleOf
       (integralClosureAdjoin k t).toSubmodule).map (f : (integralClosureAdjoin k t).toSubmodule →ₗ[k] S) =
         I.restrictScalars k := by
-    have hI : I = Ideal.span {algebraMap (Algebra.adjoin k {t}) S transfer_monomial_sum_mul_eq} := by
+    have hI : I = Ideal.span {algebraMap (Algebra.adjoin k {t}) S tAdjoin} := by
       simp only [I, p, Ideal.map_span, Set.image_singleton]
     ext x
     rw [Submodule.restrictScalars_mem, hI, Ideal.mem_span_singleton']
@@ -231,15 +231,15 @@ theorem finrank_closure_mod_parameter (E : FieldArithmeticInputs) {t : K} (ht : 
     · rintro ⟨y, ⟨a, ha, hay⟩, rfl⟩
       refine ⟨⟨a, ha⟩, Subtype.ext ?_⟩
       simp only [LinearMap.mulLeft_apply] at hay
-      simp [f, transfer_monomial_sum_mul_eq, mul_comm]
+      simp [f, tAdjoin, mul_comm]
       exact hay
     · rintro ⟨z, rfl⟩
-      refine ⟨⟨(z * algebraMap (Algebra.adjoin k {t}) S transfer_monomial_sum_mul_eq : S), (z * algebraMap _ S transfer_monomial_sum_mul_eq).2⟩,
+      refine ⟨⟨(z * algebraMap (Algebra.adjoin k {t}) S tAdjoin : S), (z * algebraMap _ S tAdjoin).2⟩,
         ?_, rfl⟩
-      exact ⟨z, z.2, by simp [transfer_monomial_sum_mul_eq, mul_comm]; rfl⟩
-  rw [((Submodule.Quotient.equiv _ _ f hMapEq12).trans
+      exact ⟨z, z.2, by simp [tAdjoin, mul_comm]; rfl⟩
+  rw [((Submodule.Quotient.equiv _ _ f hSubmoduleOf).trans
     (Submodule.Quotient.restrictScalarsEquiv k I)).finrank_eq]
-  exact hFinrank2
+  exact hIntClosure
 
 end closure_and_pole_space_properties
 

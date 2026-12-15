@@ -42,7 +42,7 @@ theorem exists_rational_pair_preserving_lt_one (U₀ : ValuationSubring L) (h : 
       smul_mem' := fun ⟨_, a, ha, hx⟩ _ ⟨b, hb, hy⟩ => ⟨a * b, by
         rw [map_mul]; exact (mul_le_of_le_one_left' ((W.valuation_le_one_iff _).2 ha)).trans_lt hb,
         mul ha ((W.valuation_le_one_iff _).1 hb.le) hx hy⟩ }
-  have hIndexJ : J ≠ ⊤ := by
+  have hJNeTop : J ≠ ⊤ := by
     rw [Ideal.ne_top_iff_one]
     rintro ⟨b, hb, hx⟩
     have e : W.valuation (1 - b) = 1 := Valuation.map_one_sub_of_lt _ hb
@@ -52,7 +52,7 @@ theorem exists_rational_pair_preserving_lt_one (U₀ : ValuationSubring L) (h : 
     have := (mul_le_of_le_one_left' this).trans_lt hx'
     rw [← map_mul, ← map_mul, inv_mul_cancel₀ e0] at this
     simp at this
-  obtain ⟨U, hA, hU⟩ := J.image_subset_nonunits_valuationSubring hIndexJ
+  obtain ⟨U, hA, hU⟩ := J.image_subset_nonunits_valuationSubring hJNeTop
   have key : ∀ x a, W.valuation a < 1 → U₀.valuation (x - algebraMap K L a) < 1 → U.valuation x < 1 :=
     fun x a ha hx => U.mem_nonunits_iff.1 (hU ⟨⟨x, a, (W.valuation_le_one_iff _).1 ha.le, hx⟩, ⟨a, ha, hx⟩, rfl⟩)
   refine ⟨U, fun a => ⟨fun c => ?_, fun c => hA ⟨a, c, by simp⟩⟩, fun x hx => key x 0 (by simp) (by simpa using hx)⟩
@@ -84,12 +84,12 @@ theorem exists_det_ne_zero_of_trivial_annihilator {k ι : Type} [Field k] {n : �
     ∃ σ : Fin n → ι, (Matrix.of fun a a' => v (σ a') a).det ≠ 0 := by
   have top : Submodule.span k (Set.range v) = ⊤ := by
     by_contra c
-    obtain ⟨l, relativeMass, hl⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
+    obtain ⟨l, hlNe, hl⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
     have := h (fun a => l fun j => if a = j then 1 else 0) fun i => by
       have : l (v i) = 0 := hl (Submodule.subset_span ⟨i, rfl⟩)
       rw [l.pi_apply_eq_sum_univ (v i)] at this
       simpa only [smul_eq_mul, mul_comm] using this
-    refine relativeMass (LinearMap.ext fun x => ?_)
+    refine hlNe (LinearMap.ext fun x => ?_)
     rw [l.pi_apply_eq_sum_univ]
     exact Finset.sum_eq_zero fun a _ => by rw [congrFun this a]; simp
   obtain ⟨f, hf, -, hi⟩ := Submodule.exists_fun_fin_finrank_span_eq k (Set.range v)

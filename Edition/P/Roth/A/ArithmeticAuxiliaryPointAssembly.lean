@@ -10,7 +10,7 @@ public import P.Roth.S.SpecializedRelationCoefficientBounds
 
 noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
-open NumberField ArithmeticCore MvPolynomial WeightBudget
+open NumberField ArithmeticCore MvPolynomial HouseBound
 
 section Field
 variable {F : Type} [Field F] [NumberField F]
@@ -39,11 +39,11 @@ private theorem pulledBackWeights_eq_zero_of_not_mem_range {d N : ℕ} {num : In
   rw [if_neg hρ]
 
 private theorem pulledBackWeights_mem_bounds {d N : ℕ} (num : InfinitePlace F → Fin d) {c : InfinitePlace F → Fin N → ℝ}
-    (hc1 : ∀ w i, c w i ≤ 1) (hcBound3 : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
+    (hc1 : ∀ w i, c w i ≤ 1) (hcLower6 : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
     -(2 * d * N : ℝ) ≤ pulledBackWeights num c ρ i ∧ pulledBackWeights num c ρ i ≤ 1 := by
   unfold pulledBackWeights
   split_ifs
-  · exact ⟨hcBound3 _ _, hc1 _ _⟩
+  · exact ⟨hcLower6 _ _, hc1 _ _⟩
   · exact ⟨neg_nonpos.2 (by positivity), zero_le_one⟩
 
 private def specializationPoint {N q d t : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
@@ -161,19 +161,19 @@ private theorem variableCount_le_maxExponent {N q t : ℕ} (hN : 1 ≤ N) : N * 
     _ ≤ (16 * (t + 1)) * (N * N * (logOffset2 N q * rankBound2 N t)) := Nat.mul_le_mul_right _        (by omega)
     _ = 16 * N * logOffset2 N q * (t + 1) * N * rankBound2 N t := by ring
 
-private theorem linear_height_sum_le (cI2 cN cP2 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {N q d t u : ℕ} (hN : 1 ≤ N) {L hh x₀ x₁ : ℝ}
-    (hOneLeHeight2 : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ cP2 N q d t u * hh) :
+private theorem linear_height_sum_le (cLead cN cTail : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {N q d t u : ℕ} (hN : 1 ≤ N) {L hh x₀ x₁ : ℝ}
+    (hOneLeHeight2 : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ cTail N q d t u * hh) :
     1 + (N : ℝ) * N + ((approxDenominator N q d t + 1 : ℕ) : ℝ) * d + (((logSizeBound3 N q : ℕ) : ℝ) * 1 + (N : ℝ) * rankBound2 N t) + L +
-      ((rankBound2 N t + maxExponent2 N q t : ℕ) : ℝ) * x₀ + x₁ ≤ kappa23_2 cI2 cN cP2 N q d t u * hh := by
+      ((rankBound2 N t + maxExponent2 N q t : ℕ) : ℝ) * x₀ + x₁ ≤ kappa23_2 cLead cN cTail N q d t u * hh := by
   have hg := variableCount_le_maxExponent (q := q) (t := t) hN
   have hKappaSumBound : N * N + (approxDenominator N q d t + 1) * d + logSizeBound3 N q + N * rankBound2 N t + 1 +
-      (rankBound2 N t + maxExponent2 N q t) * cN N q d t u + cP2 N q d t u ≤ kappa23_2 cI2 cN cP2 N q d t u := by
+      (rankBound2 N t + maxExponent2 N q t) * cN N q d t u + cTail N q d t u ≤ kappa23_2 cLead cN cTail N q d t u := by
     unfold kappa23_2
     nlinarith [Nat.zero_le (approxDenominator N q d t * d * cN N q d t u), Nat.zero_le (d * cN N q d t u),
-      Nat.zero_le ((maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d) * cP2 N q d t u),
-      Nat.zero_le ((maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d + 4) * cI2 N q d t u)]
+      Nat.zero_le ((maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d) * cTail N q d t u),
+      Nat.zero_le ((maxExponent2 N q t + rankBound2 N t + approxDenominator N q d t * d + d + 4) * cLead N q d t u)]
   have hGroupedKappaBound : ((N * N + (approxDenominator N q d t + 1) * d + logSizeBound3 N q + N * rankBound2 N t + 1 +
-      (rankBound2 N t + maxExponent2 N q t) * cN N q d t u + cP2 N q d t u : ℕ) : ℝ) ≤ kappa23_2 cI2 cN cP2 N q d t u := by
+      (rankBound2 N t + maxExponent2 N q t) * cN N q d t u + cTail N q d t u : ℕ) : ℝ) ≤ kappa23_2 cLead cN cTail N q d t u := by
     exact_mod_cast hKappaSumBound
   push_cast at hGroupedKappaBound ⊢
   have hC : (0 : ℝ) ≤ (N : ℝ) * N + ((approxDenominator N q d t : ℝ) + 1) * d + logSizeBound3 N q + N * rankBound2 N t := by positivity
@@ -216,8 +216,8 @@ private theorem variableWeightBound_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
       linarith
     have hl : (0 : ℝ) ≤ exponentScale N q t := Nat.cast_nonneg _
-    have hlAux : ((2 * d * N ^ 2 * exponentScale N q t : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast two_mul_sq_mul_le_heightParam N q d t
-    push_cast at hlAux
+    have hQuadraticTermBound : ((2 * d * N ^ 2 * exponentScale N q t : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast two_mul_sq_mul_le_heightParam N q d t
+    push_cast at hQuadraticTermBound
     have hMulBound21 := mul_le_mul_of_nonneg_left hs hl
     have hNKappaEightNonneg : (0 : ℝ) ≤ (N : ℝ) * logOffset2 N q := by positivity
     nlinarith
@@ -321,13 +321,13 @@ private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N)
     HeightElimination.logHouse (specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
       variableWeightBound N q d t (pulledBackWeights num c) h' l * J := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hEighthPower : ((8 * d * N + 8 : ℕ) : ℝ) ≤ heightCap N q d t := by exact_mod_cast eight_mul_add_eight_le_heightCap (q := q) (t := t) (by omega)
-  push_cast at hEighthPower
+  have hLinearTermBound : ((8 * d * N + 8 : ℕ) : ℝ) ≤ heightCap N q d t := by exact_mod_cast eight_mul_add_eight_le_heightCap (q := q) (t := t) (by omega)
+  push_cast at hLinearTermBound
   rcases l with ⟨b, i⟩ | ρ | ⟨ρ, i, b⟩ | ρ | g | x | g | k
   · show HeightElimination.logHouse (y b i) ≤ 2 * J
     have hInvEightNLeOne : 1 / (8 * (N : ℝ)) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
-    nlinarith [hI.hYHeight b i]
-  · exact hI.hEpsHeight ρ
+    nlinarith [hI.hHouseYLe b i]
+  · exact hI.hHouseEpsLe ρ
   · show HeightElimination.logHouse (ε ρ * ∑ j, B (slotMatrixIndex num archIndex ρ) i j * y b j) ≤
       (2 * heightParam2 N q d t + pulledBackWeights num c ρ i + 1 / (2 * approxDenominator N q d t)) * J
     by_cases hρ : ρ ∈ Set.range num
@@ -341,7 +341,7 @@ private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N)
     by_cases hρ : ρ ∈ Set.range num
     · obtain ⟨w, rfl⟩ := hρ
       simp only [pulledBackWeights_apply hI.inj]
-      exact hI.hEpsilonThetaHeight w
+      exact hI.hHouseNumLe w
     · rw [hI.zero ρ hρ, zero_mul, log_house_zero]
       simp only [pulledBackWeights_eq_zero_of_not_mem_range c hρ, Finset.sum_const_zero, mul_zero, zero_add]
       have hA : ((N * logOffset2 N q : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast mul_logOffset_le_heightParam (t := t) hOneLeD6
@@ -350,13 +350,13 @@ private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N)
       have hKappaElevenNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
       exact mul_nonneg (by nlinarith) hIndexJ
   · show HeightElimination.logHouse (upperUnit g) ≤ (heightCap N q d t : ℝ) * J
-    exact (hF.uHeightLe g).trans (mul_le_mul_of_nonneg_right hEighthPower hIndexJ)
-  · exact hF.yHeightLe x
-  · exact hF.aHeightLe g
+    exact (hF.hUHeight3 g).trans (mul_le_mul_of_nonneg_right hLinearTermBound hIndexJ)
+  · exact hF.hYHeight4 x
+  · exact hF.hAHeight2 g
   · fin_cases k
     · exact hI.hThetaHeight
-    · exact hI.hSumPowHeight
-    · exact logHouse_mul_prod_pow_le (by omega) hIndexJ hI.hSumPowHeight hF.uHeightLe
+    · exact hI.hHouseProdLe
+    · exact logHouse_mul_prod_pow_le (by omega) hIndexJ hI.hHouseProdLe hF.hUHeight3
     · exact hP.haHeight
     · exact hP.ccHeightLe
     · exact hP.hgHeight
@@ -377,7 +377,7 @@ private theorem logHouse_det_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N
 end Field
 
 theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
-  intro cI2 cN cP2 supportFiberLimit truncatedSupportFiber hPairing2 hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetAux4 T archIndex fF2 y hli c a J hc1 hcBound3
+  intro cLead cN cTail supportFiberLimit truncatedSupportFiber hPairing hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetIntegralSizeLe T archIndex fF y hli c a J hc1 hcLower6
     hAction4 hUpperBound hLogTBound hValEq hinf hfin hvol hIndexJ ξ hξ hXiYRel hXiYProp
   have hOneLeD6 : 1 ≤ d := hd ▸ Module.finrank_pos
   have hdisc : 0 ≤ Real.log |(discr F : ℝ)| :=
@@ -385,22 +385,22 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
   have hlH : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg (one_le_matrixFamilyHouse2 B)
   have hOneLeHeight2 : 1 ≤ matrixDiscriminantHeight B := by unfold matrixDiscriminantHeight; linarith
   have hLogBLeSubOne : Real.log (matrixFamilyHouse B) ≤ matrixDiscriminantHeight B - 1 := by unfold matrixDiscriminantHeight; linarith
-  have hY : cI2 N q d t u + cN N q d t u + cP2 N q d t u + 1 ≤ kappa23_2 cI2 cN cP2 N q d t u := by
+  have hY : cLead N q d t u + cN N q d t u + cTail N q d t u + 1 ≤ kappa23_2 cLead cN cTail N q d t u := by
     unfold kappa23_2; exact Nat.le_mul_of_pos_left _ (by positivity)
-  have hFourLeKappaTwentyThree : 4 ≤ kappa23_2 cI2 cN cP2 N q d t u := by
+  have hFourLeKappaTwentyThree : 4 ≤ kappa23_2 cLead cN cTail N q d t u := by
     unfold kappa23_2
     exact le_trans (by omega : 4 ≤ 4 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  have hcF : ∀ k : ℕ, k ≤ kappa23_2 cI2 cN cP2 N q d t u → (k : ℝ) * matrixDiscriminantHeight B ≤ J := fun k hk =>
+  have hcF : ∀ k : ℕ, k ≤ kappa23_2 cLead cN cTail N q d t u → (k : ℝ) * matrixDiscriminantHeight B ≤ J := fun k hk =>
     le_trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (by linarith)) hIndexJ
   have hFourLeJ : 4 ≤ J := by
-    have hFourLeKappaCast : (4 : ℝ) ≤ kappa23_2 cI2 cN cP2 N q d t u := by exact_mod_cast hFourLeKappaTwentyThree
+    have hFourLeKappaCast : (4 : ℝ) ≤ kappa23_2 cLead cN cTail N q d t u := by exact_mod_cast hFourLeKappaTwentyThree
     nlinarith
   have hJNonneg : 0 ≤ J := by linarith
-  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetAux4 archIndex y hli c J hc1 hcBound3 hinf (hcF _ (by omega))
+  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetIntegralSizeLe archIndex y hli c J hc1 hcLower6 hinf (hcF _ (by omega))
   obtain ⟨upperUnit, y', A, M, hF⟩ :=
-    truncatedSupportFiber N q d t u hN F hd B hDetAux4 T fF2 y hli a J hAction4 hUpperBound hLogTBound hValEq hfin hI.hYHeight (hcF _ (by omega))
+    truncatedSupportFiber N q d t u hN F hd B hDetIntegralSizeLe T fF y hli a J hAction4 hUpperBound hLogTBound hValEq hfin hI.hHouseYLe (hcF _ (by omega))
   obtain ⟨j₁, j₂, shiftCoeff2, M₀, a', cc, gg, s₀, t₀, h', hP⟩ :=
-    hPairing2 N q d t u hN F hd B y hli J hI.hYHeight (hcF _ (by omega)) ξ hξ hXiYRel hXiYProp
+    hPairing N q d t u hN F hd B y hli J hI.hHouseYLe (hcF _ (by omega)) ξ hξ hXiYRel hXiYProp
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hDenomPos : 0 < ((u : ℝ) + 1) * ((N : ℝ) - 1) := mul_pos (by positivity) (by linarith)
   have hhNonneg : 0 ≤ h' := by
@@ -408,8 +408,8 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     push_neg at hneg
     have := mul_nonpos_of_nonneg_of_nonpos hDenomPos.le hneg.le
     linarith [hP.h_pos]
-  have hLeading : integerLogHeight M ≤ J := hF.heightLe.trans (hcF _ (by omega))
-  have hGenCond : integerLogHeight M₀ ≤ J := hP.hMHeight.trans (hcF _ (by omega))
+  have hLogHeightMLe : integerLogHeight M ≤ J := hF.hMHeight3.trans (hcF _ (by omega))
+  have hLogHeightBaseLe : integerLogHeight M₀ ≤ J := hP.hMHeight.trans (hcF _ (by omega))
   have hsize := logHouse_specializationPoint_le hN hOneLeD6 hJNonneg hI hF hP
   refine ⟨specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀, slotMatrixIndex num archIndex, M, M₀, shiftCoeff2, j₁, j₂,
     pulledBackWeights num c, h', ?_⟩
@@ -418,21 +418,21 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
       coeff := ?_
       size := hsize
       weight := ?_
-      finalCost := pulledBackWeights_mem_bounds num hc1 hcBound3
+      hcRange := pulledBackWeights_mem_bounds num hc1 hcLower6
       hb := hhNonneg
-      hDegreeLe5 := hP.hDegreeLe5
-      derivation_det_ne_zero := hP.derivation_det_ne_zero
+      hCountLe5 := hP.hCountLe5
+      hjNe6 := hP.hjNe6
       sum_product_of_injective_placement := ?_
       ne := ?_
       small := ?_ }
-  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff2 j₁ j₂ hF.relation2 hF.sumIdentity
+  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff2 j₁ j₂ hF.hRelation53 hF.hSumEq61
       hP.hFirstEq3 hP.hCombEq hP.bezoutIdentity
   · intro x m
     refine log_house_le_of_house_le_exp5 _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) ?_
-    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num archIndex) M M₀ shiftCoeff2 hP.hDegreeLe5 j₁ j₂ x).trans
+    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num archIndex) M M₀ shiftCoeff2 hP.hCountLe5 j₁ j₂ x).trans
       ((matrix_expression_exp_bound (by omega) B M M₀).trans (Real.exp_le_exp.2
-        (linear_height_sum_le cI2 cN cP2 (by omega) hOneLeHeight2 hLogBLeSubOne hF.heightLe hP.hMHeight))))
-  · exact variableWeightBound_le_totalSize hN hOneLeD6 (pulledBackWeights_mem_bounds num hc1 hcBound3) hhNonneg hP.h_le
+        (linear_height_sum_le cLead cN cTail (by omega) hOneLeHeight2 hLogBLeSubOne hF.hMHeight3 hP.hMHeight))))
+  · exact variableWeightBound_le_totalSize hN hOneLeD6 (pulledBackWeights_mem_bounds num hc1 hcLower6) hhNonneg hP.h_le
   · have hKappaUpperBound : ∀ n : ℕ, n ≤ totalSize N q d t u → (n : ℝ) * J ≤ totalSize N q d t u * J := fun n hn =>
       mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hJNonneg
     obtain ⟨hNB, -, hParameterBound, -, -, hwB, hPowerLowerBound⟩ := parameters_le_common_bound N q d t u
@@ -457,8 +457,8 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
       rw [hz]
       have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g) ≤ (heightCap N q d t : ℝ) * J :=
         hsize (VariableIndex2.squareInterp)
-      have hPsiNonneg : Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) ≠ 0 := Algebra.norm_ne_zero_iff.2 hI.hNonvanish2
-      have hu0 : ∀ g, Algebra.norm ℤ (upperUnit g) ≠ 0 := fun g => Algebra.norm_ne_zero_iff.2 (hF.huNonzero g)
+      have hNormProductNeZero : Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) ≠ 0 := Algebra.norm_ne_zero_iff.2 hI.hProdNeZero10
+      have hu0 : ∀ g, Algebra.norm ℤ (upperUnit g) ≠ 0 := fun g => Algebra.norm_ne_zero_iff.2 (hF.hUnitNe3 g)
       have hnorm : (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g) : ℝ) =
           (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) : ℝ) *
             ∏ g, ((Algebra.norm ℤ (upperUnit g) : ℤ) : ℝ) ^ controlExponent N q t g := by
@@ -471,11 +471,11 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
         refine le_trans (le_of_eq ?_) (log_abs_le_integerLogHeight _)
         rw [hnorm]
         simp only [Real.log_abs]
-        rw [Real.log_mul (by exact_mod_cast hPsiNonneg)
+        rw [Real.log_mul (by exact_mod_cast hNormProductNeZero)
           (Finset.prod_ne_zero_iff.2 fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g)),
           Real.log_prod (fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g))]
         simp only [Real.log_pow]
-      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD6 (by linarith) hvol hI.hExponentBound hF.auxiliary_structure_of_components hsum⟩
+      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD6 (by linarith) hvol hI.hDimBound11 hF.auxiliary_structure_of_components hsum⟩
       calc integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g))
           ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g) := (hIndexBound d F hd _).1
         _ ≤ d * ((heightCap N q d t : ℝ) * J) := mul_le_mul_of_nonneg_left hφ (Nat.cast_nonneg _)
@@ -497,11 +497,11 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
         _ ≤ _ := hKappaUpperBound _ hTwoDNLeKappaTwentyTwo
   · show Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ cc * M * M₀ *
       ∏ f, Algebra.norm ℤ (B f).det ≠ 0
-    refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) hF.hMNeZero) hP.hMNe) ?_
-    · exact Algebra.norm_ne_zero_iff.2 hI.hNonvanish2
+    refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) hF.hMNe7) hP.hMNe) ?_
+    · exact Algebra.norm_ne_zero_iff.2 hI.hProdNeZero10
     · exact Algebra.norm_ne_zero_iff.2 hP.hgNeZero2
     · exact Algebra.norm_ne_zero_iff.2 hP.ccNeZero
-    · exact Finset.prod_ne_zero_iff.2 fun f _ => Algebra.norm_ne_zero_iff.2 (hDetAux4 f)
+    · exact Finset.prod_ne_zero_iff.2 fun f _ => Algebra.norm_ne_zero_iff.2 (hDetIntegralSizeLe f)
   · show integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ cc * M * M₀ *
       ∏ f, Algebra.norm ℤ (B f).det) ≤ totalSize N q d t u * J
     have h1 := integer_log_height_mul_le5 (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) * Algebra.norm ℤ gg *
@@ -516,22 +516,22 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD6
     obtain ⟨-, -, t2⟩ := inv_two_mul_mem_unit_interval N q d t
-    have b1 : integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ)) ≤
+    have hNormProductHeightLe : integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ)) ≤
         d * ((2 * heightParam2 N q d t * approxDenominator N q d t + 1 + 2 * heightParam2 N q d t) * J) := by
-      refine (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left (hI.hSumPowHeight.trans ?_) hdNonneg)
+      refine (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left (hI.hHouseProdLe.trans ?_) hdNonneg)
       refine mul_le_mul_of_nonneg_right ?_ hJNonneg
       nlinarith
-    have b2 : integerLogHeight (Algebra.norm ℤ gg) ≤ d * (N * J) :=
+    have hNormGgHeightLe : integerLogHeight (Algebra.norm ℤ gg) ≤ d * (N * J) :=
       (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left hP.hgHeight hdNonneg)
     have hq4 : 1 / (4 * (d : ℝ)) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
-    have first_index_card_le_two_pow_T : integerLogHeight (Algebra.norm ℤ cc) ≤ d * (2 * N * J) :=
+    have hNormCcHeightLe : integerLogHeight (Algebra.norm ℤ cc) ≤ d * (2 * N * J) :=
       (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left (hP.ccHeightLe.trans
         (mul_le_mul_of_nonneg_right (by nlinarith [hP.h_le]) hJNonneg)) hdNonneg)
     have hLogBLeJ : Real.log (matrixFamilyHouse B) ≤ J := by
       have := hcF 1 (by omega)
       push_cast at this
       linarith
-    have hFirstBound : ∑ f, integerLogHeight (Algebra.norm ℤ (B f).det) ≤ q * (d * ((N : ℝ) * N + N * J)) := by
+    have hSumDetNormHeightLe : ∑ f, integerLogHeight (Algebra.norm ℤ (B f).det) ≤ q * (d * ((N : ℝ) * N + N * J)) := by
       calc ∑ f, integerLogHeight (Algebra.norm ℤ (B f).det) ≤ ∑ _f : Fin q, d * ((N : ℝ) * N + N * J) :=
             Finset.sum_le_sum fun f _ => (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left
               ((logHouse_det_le B f).trans (by
@@ -554,6 +554,6 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
       have h' := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ q * d)
       linarith only [h']
     have e2 := mul_le_mul_of_nonneg_right hTotalHeightBound hJNonneg
-    linarith only [h1, h2, h3, h4, h5, hDetNormFamily, b1, b2, first_index_card_le_two_pow_T, hFirstBound, hLeading, hGenCond, e1, e2]
+    linarith only [h1, h2, h3, h4, h5, hDetNormFamily, hNormProductHeightLe, hNormGgHeightLe, hNormCcHeightLe, hSumDetNormHeightLe, hLogHeightMLe, hLogHeightBaseLe, e1, e2]
 
 end ArithmeticCore.Roth2.Subspace2

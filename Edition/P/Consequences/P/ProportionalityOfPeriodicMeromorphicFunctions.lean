@@ -23,11 +23,11 @@ private lemma with_top_sub_nonneg_of_le {a b : WithTop ℤ} (hb : b ≠ ⊤) (ha
     omega
 
 theorem periodic_meromorphic_proportionality : PeriodicMeromorphicProportionality := by
-  intro L f g hf hg hfAux2 hgSpec hgt hle
+  intro L f g hf hg hFCondition hGCondition hgt hle
   set q : ℂ → ℂ := f / g with hqDef
   have hq : MeromorphicOn q Set.univ := fun z _ ↦ (hf z).div (hg z)
   set h := toMeromorphicNFOn q Set.univ
-  have hSumLeHalf (z : ℂ) : h =ᶠ[𝓝[≠] z] q := hq.toMeromorphicNFOn_eq_self_on_nhdsNE (Set.mem_univ z)
+  have hEventuallyEqQ (z : ℂ) : h =ᶠ[𝓝[≠] z] q := hq.toMeromorphicNFOn_eq_self_on_nhdsNE (Set.mem_univ z)
   have hdiff : Differentiable ℂ h := fun z ↦ by
     refine ((meromorphicNFOn_toMeromorphicNFOn q Set.univ (Set.mem_univ z)
       ).meromorphicOrderAt_nonneg_iff_analyticAt.1 ?_).differentiableAt
@@ -41,16 +41,16 @@ theorem periodic_meromorphic_proportionality : PeriodicMeromorphicProportionalit
       tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hcont
         (eventually_nhdsWithin_of_forall fun u hu ↦ by simpa using hu)
     have heq : (fun u ↦ h (u + w)) =ᶠ[𝓝[≠] z] h := by
-      filter_upwards [hshift.eventually (hSumLeHalf (z + w)), hSumLeHalf z] with u hu hu'
+      filter_upwards [hshift.eventually (hEventuallyEqQ (z + w)), hEventuallyEqQ z] with u hu hu'
       rw [hu, hu']
-      simp [hqDef, hfAux2 w hw, hgSpec w hw]
+      simp [hqDef, hFCondition w hw, hGCondition w hw]
     exact tendsto_nhds_unique
       ((hdiff.continuous.tendsto (z + w)).comp hcont |>.congr' heq)
       (hdiff.continuous.continuousAt.mono_left nhdsWithin_le_nhds)
   have hbdd := (IsZLattice.isCompact_range_of_periodic L.lattice h hdiff.continuous
     fun z w hw ↦ hper z w hw).isBounded
   refine ⟨h 0, fun z ↦ ?_⟩
-  filter_upwards [hSumLeHalf z, (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hg z)).1 (hgt z)]
+  filter_upwards [hEventuallyEqQ z, (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hg z)).1 (hgt z)]
     with u hu hgu
   rw [hdiff.apply_eq_apply_of_bounded hbdd 0 u, hu, hqDef, Pi.div_apply, div_mul_cancel₀ _ hgu]
 

@@ -32,52 +32,52 @@ private theorem three_pow_double_iterate_add_one_le_lift {G G' : ℕ → ℕ} (h
 theorem rational_distance_config_bound : NormalizedComplexDistanceReduction := by
   intro G G' hL hD hC hQ hF g S p hS hp hp0 hp1 hp2
   obtain ⟨hinj, hpS, hpd⟩ := hp
-  have hdNonneg : ∀ i, BoundedRationalDistance g (p i) 0 := fun i => by rw [← hp0]; exact hpd i 0
-  have hBasicBound : ∀ i, BoundedRationalDistance g (p i) 1 := fun i => by rw [← hp1]; exact hpd i 1
+  have hDistZero : ∀ i, BoundedRationalDistance g (p i) 0 := fun i => by rw [← hp0]; exact hpd i 0
+  have hDistOne : ∀ i, BoundedRationalDistance g (p i) 1 := fun i => by rw [← hp1]; exact hpd i 1
   have hZeroMem : (0 : ℂ) ∈ S := by rw [← hp0]; exact hpS 0
-  have hOneMem2 : (1 : ℂ) ∈ S := by rw [← hp1]; exact hpS 1
-  obtain ⟨F, _, _, τ, φ, hF2, hPhiEq14, hSubsetRange3, hHeight⟩ :=
-    hQ g S (p 2) hS hZeroMem hOneMem2 (hpS 2) hp2 (hdNonneg 2) (hBasicBound 2)
+  have hOneMem : (1 : ℂ) ∈ S := by rw [← hp1]; exact hpS 1
+  obtain ⟨F, _, _, τ, φ, hFieldProp, hTauProp, hSubsetRange3, hHeight⟩ :=
+    hQ g S (p 2) hS hZeroMem hOneMem (hpS 2) hp2 (hDistZero 2) (hDistOne 2)
   choose q hq using fun i => Set.mem_range.mp (hSubsetRange3 (hpS i))
   have hT : HasRationalSquareNormDifferences τ (φ ⁻¹' S) := by
     intro x hx y hy
     obtain ⟨t, hdist⟩ := hS _ hx _ hy
     refine ⟨t, φ.injective ?_⟩
-    rw [map_mul, hPhiEq14, map_sub, Complex.mul_conj, Complex.normSq_eq_norm_sq, hdist]
+    rw [map_mul, hTauProp, map_sub, Complex.mul_conj, Complex.normSq_eq_norm_sq, hdist]
     simp
-  have hQLeT : ∀ i, q i ∈ φ ⁻¹' S := fun i => by
+  have hqMem : ∀ i, q i ∈ φ ⁻¹' S := fun i => by
     rw [Set.mem_preimage, hq]
     exact hpS i
-  have hQInj : Function.Injective q := fun i j h => hinj (by rw [← hq, ← hq, h])
-  have hSumLeHalf : ∀ i, ht (q i) ≤ G g := fun i =>
-    hHeight _ (by rw [hq]; exact hdNonneg i) (by rw [hq]; exact hBasicBound i)
-  have hApproxDist : ∀ x ∈ φ ⁻¹' S, ht x ≤ G (G g) → ∀ i, BoundedRationalDistance (G' g) (φ x) (p i) := by
+  have hqInj : Function.Injective q := fun i j h => hinj (by rw [← hq, ← hq, h])
+  have hqHeight : ∀ i, ht (q i) ≤ G g := fun i =>
+    hHeight _ (by rw [hq]; exact hDistZero i) (by rw [hq]; exact hDistOne i)
+  have hDistBound : ∀ x ∈ φ ⁻¹' S, ht x ≤ G (G g) → ∀ i, BoundedRationalDistance (G' g) (φ x) (p i) := by
     intro x hx hxh i
     have hb : (G g : ℝ) ≤ G (G g) := by exact_mod_cast (hL.1.lowerTail _).le
     obtain ⟨t, hdist⟩ := hS _ hx _ (hpS i)
     rw [← hq i]
-    refine (hD F τ φ hPhiEq14 _ x (q i) hxh ((hSumLeHalf i).trans hb) ⟨t, ?_⟩).mono (three_pow_double_iterate_add_one_le_lift hL g)
+    refine (hD F τ φ hTauProp _ x (q i) hxh ((hqHeight i).trans hb) ⟨t, ?_⟩).mono (three_pow_double_iterate_add_one_le_lift hL g)
     rw [Complex.dist_eq, hq, hdist]
-  rcases hF (G g) F τ (φ ⁻¹' S) q hF2 hT hQInj hQLeT hSumLeHalf with
+  rcases hF (G g) F τ (φ ⁻¹' S) q hFieldProp hT hqInj hqMem hqHeight with
     imported_bound_spec | ⟨α, β, γ, δ, hNonzero, ⟨e, he⟩, hoff⟩
   · left
     intro z hz i
     obtain ⟨x, rfl⟩ := hSubsetRange3 hz
-    exact hApproxDist x hz (imported_bound_spec x hz) i
+    exact hDistBound x hz (imported_bound_spec x hz) i
   right
-  have hSolution : ∀ x, bilinearFormValue α β γ δ x (τ x) = 0 →
+  have hMapFormZero : ∀ x, bilinearFormValue α β γ δ x (τ x) = 0 →
       bilinearFormValue (φ α) (φ β) (φ γ) (φ δ) (φ x) (starRingEnd ℂ (φ x)) = 0 := fun x h => by
-    rw [← hPhiEq14, ← map_bilinearExpr, h, map_zero]
+    rw [← hTauProp, ← map_bilinearExpr, h, map_zero]
   have hne' : φ α ≠ 0 ∨ φ β ≠ 0 ∨ φ γ ≠ 0 ∨ φ δ ≠ 0 := by
     simpa only [map_ne_zero] using hNonzero
-  have hPair2 : φ (q (e 0)) ≠ φ (q (e 1)) := fun h => by
-    simpa using e.injective (hQInj (φ.injective h))
-  obtain ⟨Γ, hΓ, hon⟩ := hC _ _ _ _ _ _ hne' hPair2 (hSolution _ (he 0)) (hSolution _ (he 1))
+  have hImagesNe : φ (q (e 0)) ≠ φ (q (e 1)) := fun h => by
+    simpa using e.injective (hqInj (φ.injective h))
+  obtain ⟨Γ, hΓ, hon⟩ := hC _ _ _ _ _ _ hne' hImagesNe (hMapFormZero _ (he 0)) (hMapFormZero _ (he 1))
   refine ⟨Γ, hΓ, ⟨e, fun k => ?_⟩, ?_⟩
   · rw [← hq]
-    exact hon _ (hSolution _ (he k))
-  · rintro z ⟨hz, hZSpec13⟩ i
+    exact hon _ (hMapFormZero _ (he k))
+  · rintro z ⟨hz, hzProp⟩ i
     obtain ⟨x, rfl⟩ := hSubsetRange3 hz
-    exact hApproxDist x hz (hoff x hz fun h => hZSpec13 (hon _ (hSolution x h))) i
+    exact hDistBound x hz (hoff x hz fun h => hzProp (hon _ (hMapFormZero x h))) i
 
 end ArithmeticResults.HomogeneousMap

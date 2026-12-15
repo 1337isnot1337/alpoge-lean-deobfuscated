@@ -49,24 +49,24 @@ end DerivativeClearsIntegralElements
 open DerivativeClearsIntegralElements in
 public theorem integral_closure_adjoin : DerivativeClearsIntegralElements := by
   intro K _ _ n z y W hz hW b hb
-  obtain ⟨hMon, hRoot5, -, hgen⟩ := hW
+  obtain ⟨hyIntegral, hAlgebraic, -, hgen⟩ := hW
   haveI := isIntegrallyClosed_ring hz
   have hyA : IsIntegral (ring z) y :=
-    ⟨W.map (evalToRing z), hMon.map _, by rw [← aeval_def, aeval_map_evalToRing, hRoot5]⟩
-  have point_count_hypotheses_is_formula : IsIntegral (gen z) y := hyA.tower_top
-  have hLevelSet : Set.range (fun o : Option (Fin n) => o.elim y z) = Set.range z ∪ {y} := by
+    ⟨W.map (evalToRing z), hyIntegral.map _, by rw [← aeval_def, aeval_map_evalToRing, hAlgebraic]⟩
+  have hyIntGen : IsIntegral (gen z) y := hyA.tower_top
+  have hRangeEq : Set.range (fun o : Option (Fin n) => o.elim y z) = Set.range z ∪ {y} := by
     ext x
     simp only [Set.mem_range, Option.exists, Option.elim, Set.mem_union, Set.mem_singleton_iff]
     tauto
   have htop : IntermediateField.adjoin (gen z) {y} = ⊤ := by
     apply IntermediateField.restrictScalars_injective ℚ
-    rw [IntermediateField.adjoin_adjoin_left, IntermediateField.restrictScalars_top, ← hLevelSet]
+    rw [IntermediateField.adjoin_adjoin_left, IntermediateField.restrictScalars_top, ← hRangeEq]
     exact hgen
   have halg : Algebra.adjoin (gen z) {y} = ⊤ := by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic point_count_hypotheses_is_formula.isAlgebraic, htop,
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hyIntGen.isAlgebraic, htop,
       IntermediateField.top_toSubalgebra]
   haveI : FiniteDimensional (gen z) K :=
-    ⟨by rw [← Algebra.top_toSubmodule, ← halg]; exact point_count_hypotheses_is_formula.fg_adjoin_singleton⟩
+    ⟨by rw [← Algebra.top_toSubmodule, ← halg]; exact hyIntGen.fg_adjoin_singleton⟩
   have hDual := traceForm_dualSubmodule_adjoin (ring z) (gen z) halg hyA
   have hb' : b ∈ (Algebra.traceForm (gen z) K).dualSubmodule
       (Subalgebra.toSubmodule (Algebra.adjoin (ring z) {y})) := by
@@ -83,8 +83,8 @@ public theorem integral_closure_adjoin : DerivativeClearsIntegralElements := by
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' (gen z) hyA, derivative_map,
     aeval_map_algebraMap]
   obtain ⟨ν, hν⟩ := minpoly.isIntegrallyClosed_dvd hyA
-    (p := W.map (evalToRing z)) (by rw [aeval_map_evalToRing]; exact hRoot5)
-  have hDerivative : evalRelation z y W.derivative =
+    (p := W.map (evalToRing z)) (by rw [aeval_map_evalToRing]; exact hAlgebraic)
+  have hDerivEq : evalRelation z y W.derivative =
       aeval y (derivative (minpoly (ring z) y)) * aeval y ν := by
     rw [← aeval_map_evalToRing, ← derivative_map, hν, derivative_mul, map_add, map_mul, map_mul,
       minpoly.aeval, zero_mul, add_zero]
@@ -93,7 +93,7 @@ public theorem integral_closure_adjoin : DerivativeClearsIntegralElements := by
     by_cases hc : c = 0
     · rw [hc, zero_mul]; exact zero_mem _
     · rwa [smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hc, one_mul]
-  rw [hDerivative, mul_comm c, mul_assoc]
+  rw [hDerivEq, mul_comm c, mul_assoc]
   exact mem_adjoin_rat_of_mem_adjoin_ring (mul_mem (aeval_mem_adjoin_singleton _ _) hca)
 
 end ArithmeticCore.ProofSteps

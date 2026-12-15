@@ -33,7 +33,7 @@ private theorem geom_sum_and_pow_mod_two2 {R : Type} [Ring R] (S : R) (k : ℕ) 
     · rw [pow_succ, b]
       noncomm_ring
 
-theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hK6 : k ≠ 0) :
+theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hkNe3 : k ≠ 0) :
     ∃ v : ℕ, ∀ S : R, ∃ U : R,
     ∑ i ∈ Finset.range k, (1 + 4 * S) ^ i = 2 ^ v • (1 + 2 * U) := by
   induction k using Nat.strong_induction_on with
@@ -55,15 +55,15 @@ theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hK6 : k ≠ 0) 
       noncomm_ring
 
 theorem periodic_orbit_first_step_eq {Λ : Type} [AddCommGroup Λ] [Module.Free ℤ Λ] (B : ℕ →
-    Λ) {k : ℕ} (hK6 : k ≠ 0)
+    Λ) {k : ℕ} (hkNe3 : k ≠ 0)
     (h : B k = B 0) (T : ∀ j : ℕ, ∃ S : Λ →+ Λ, ∀ i < k, ∃ z,
       B (i + 1) = B i + 4 • S (B i) + 2 ^ j • z) :
     B 1 = B 0 := by
-  obtain ⟨v, hWitness⟩ := geom_sum_two_power_factor (R := Module.End ℤ Λ) hK6
+  obtain ⟨v, hv⟩ := geom_sum_two_power_factor (R := Module.End ℤ Λ) hkNe3
   have c {a b : Λ} {m : ℕ} (e : 2 ^ m • a = 2 ^ m • b) : a = b :=
     smul_right_injective Λ (pow_ne_zero m (two_ne_zero' ℤ)) (by
       simpa only [← natCast_zsmul, Nat.cast_pow, Nat.cast_ofNat] using e)
-  have coordWeight (U : Module.End ℤ Λ) (m : ℕ) :
+  have hDivPow (U : Module.End ℤ Λ) (m : ℕ) :
     ∀ D z : Λ, D + 2 • U D = 2 ^ m • z → ∃ w, D = 2 ^ m • w := by
     induction m with
     | zero => exact fun D _ _ => ⟨D, by simp⟩
@@ -76,7 +76,7 @@ theorem periodic_orbit_first_step_eq {Λ : Type} [AddCommGroup Λ] [Module.Free 
       exact ⟨w, by rw [← mul_smul, ← pow_succ']⟩
   have key (m : ℕ) : ∃ w, B 1 - B 0 = 2 ^ m • w := by
     obtain ⟨S, hS⟩ := T (v + m)
-    obtain ⟨U, hU⟩ := hWitness S.toIntLinearMap
+    obtain ⟨U, hU⟩ := hv S.toIntLinearMap
     set A : Module.End ℤ Λ := 1 + 4 * S.toIntLinearMap with hA
     have a (x) : A x = x + 4 • S x := by simp [hA]
     have d (i) (l : i < k) : ∃ z, B (i + 1) - B i = (A ^ i) (B 1 - B 0) + 2 ^ (v + m) • z := by
@@ -85,18 +85,18 @@ theorem periodic_orbit_first_step_eq {Λ : Type} [AddCommGroup Λ] [Module.Free 
       | succ i ih =>
         obtain ⟨z, e⟩ := ih (by omega)
         obtain ⟨x, ex⟩ := hS i (by omega)
-        obtain ⟨y, hScale8⟩ := hS (i + 1) l
-        rw [← a] at ex hScale8
+        obtain ⟨y, hySpec⟩ := hS (i + 1) l
+        rw [← a] at ex hySpec
         refine ⟨A z + y - x, ?_⟩
         rw [pow_succ', Module.End.mul_apply, smul_sub, smul_add, ← map_nsmul, add_sub, ← add_assoc,
-          ← map_add, ← e, map_sub, hScale8]
+          ← map_add, ← e, map_sub, hySpec]
         nth_rw 2 [ex]
         abel
     choose! z hz using d
     have s := Finset.sum_range_sub B k
     rw [Finset.sum_congr rfl fun i l => hz i (Finset.mem_range.1 l), Finset.sum_add_distrib,
       ← LinearMap.sum_apply, hU, ← Finset.smul_sum, h, sub_self, pow_add, mul_smul] at s
-    refine coordWeight U m _ (-∑ i ∈ Finset.range k, z i) (c (m := v) ?_)
+    refine hDivPow U m _ (-∑ i ∈ Finset.range k, z i) (c (m := v) ?_)
     rw [smul_neg, smul_neg, eq_neg_iff_add_eq_zero, ← s, LinearMap.smul_apply]
     simp
   let b := Free.chooseBasis ℤ Λ
@@ -302,15 +302,15 @@ theorem StandardEtaleChart.exists_section_derivative_matrix {I : Type} [Fintype 
   choose c hc using fun i => section_fderiv_linear_combination (fun a =>
     etale_differential_expansion (n := n) C.o.toRingHom a 0) _ h0 (t i)
   refine ⟨of c, fun σ E _ _ u h => ?_⟩
-  obtain ⟨Z, z0, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero h
+  obtain ⟨Z, z0, hInCone4, hMulVec8, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero h
   refine ⟨_, _, hasFDerivAt_pi.2 fun l => ((hMulVec8 (C.coordinate10 l)).hasFDerivAt).congr_of_eventuallyEq
-    (three_term_ratio_bound.mono fun x hx => by simp only [hx, StandardEtaleChart.coordinate_section_value]), hasFDerivAt_pi.2 fun i =>
+    (hZProps.mono fun x hx => by simp only [hx, StandardEtaleChart.coordinate_section_value]), hasFDerivAt_pi.2 fun i =>
     ((section_value_differentiableAt_zero _ hMulVec8 (by
       simpa only [z0, Affine.spec_map_comp,
         Category.assoc] using (section_value_comp_specMap h0 σ).1)
-      (t i)).2.hasFDerivAt).congr_of_eventuallyEq (three_term_ratio_bound.mono fun x hx => by simp only [hx]),
+      (t i)).2.hasFDerivAt).congr_of_eventuallyEq (hZProps.mono fun x hx => by simp only [hx]),
     fun v => funext fun i => ?_⟩
-  simp [hc i σ E Z z0 hOneLeZ2 hMulVec8, mulVec, dotProduct, StandardEtaleChart.coordinate10]
+  simp [hc i σ E Z z0 hInCone4 hMulVec8, mulVec, dotProduct, StandardEtaleChart.coordinate10]
 
 theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
     ∃ u : (Fin n → ℂ) →+ Points2 A σ, IsNormalizedComplexUniformization C.coordinateSection u ∧
@@ -321,36 +321,36 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
         evalSection2 (w z).toSchemeHom C.U (C.coordinateSection l)) L 0 →
       ∀ v, w v = u (L v) := by
   let _ := σ.toAlgebra
-  obtain ⟨o, hPt⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
-  have ho : 1 = Complex.specOverMap2 o ≫ C.θ := hPt ▸ C.one_eq_origin_comp_chart
+  obtain ⟨o, hoEq⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
+  have ho : 1 = Complex.specOverMap2 o ≫ C.θ := hoEq ▸ C.one_eq_origin_comp_chart
   obtain ⟨e₀, a1, a2, a3⟩ := exists_etale_coordinate_chart (n := n) o
-  have prodB : e₀ o = 0 := funext fun l => (a2 o l).trans (sub_self _)
-  have b1 : e₀.symm 0 = o := by rw [← prodB, e₀.left_inv a1]
-  obtain ⟨e, e1, e2, e3⟩ : ∃ e : OpenPartialHomeomorph (Complex.specOverField F ℂ ⟶ A.X) (Fin n → ℂ),
+  have hE0Zero : e₀ o = 0 := funext fun l => (a2 o l).trans (sub_self _)
+  have hSymmZero : e₀.symm 0 = o := by rw [← hE0Zero, e₀.left_inv a1]
+  obtain ⟨e, e1, e2, hChartProp⟩ : ∃ e : OpenPartialHomeomorph (Complex.specOverField F ℂ ⟶ A.X) (Fin n → ℂ),
     1 ∈ e.source ∧
       (∀ w, e (Complex.specOverMap2 w ≫ C.θ) = e₀ w) ∧ ∀ x,
         e.symm x = Complex.specOverMap2 (e₀.symm x) ≫ C.θ :=
     ⟨e₀.lift_openEmbedding (Complex.is_open_embedding_affine_chart C.θ), ⟨o, a1, ho.symm⟩,
       fun _ => e₀.lift_openEmbedding_apply (Complex.is_open_embedding_affine_chart C.θ), fun _ =>
         rfl⟩
-  have hAnalytic2 : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
+  have hGeneral : ∀ {V T : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]
       (h : Complex.specOverField F T ⟶ A.X) (Z : V → T →ₐ[F] ℂ), (∀ s, AnalyticAt ℂ (fun x => Z x s) 0) →
       Complex.specOverMap2 (Z 0) ≫ h = 1 → AnalyticAt ℂ (fun x =>
         e (Complex.specOverMap2 (Z x) ≫ h)) 0 := by
-    intro V T _ _ _ _ h Z hDataZ h1
+    intro V T _ _ _ _ h Z hZ h1
     obtain ⟨f, g, k, h0, -, h2⟩ :=
       Complex.local_chart_fraction_formula C.θ h (congrArg Complex.underlyingSchemeHom (h1.trans ho))
     refine analyticAt_pi_iff.2 fun l =>
-      ((((hDataZ (g (C.coordinate10 l))).div ((hDataZ f).pow (k (C.coordinate10 l)))
+      ((((hZ (g (C.coordinate10 l))).div ((hZ f).pow (k (C.coordinate10 l)))
       (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (C.coordinate10 l)))).congr ?_
-    filter_upwards [(hDataZ f).continuousAt.eventually_ne h0] with x hx
+    filter_upwards [(hZ f).continuousAt.eventually_ne h0] with x hx
     obtain ⟨w, h3, h4⟩ := h2 _ hx
     rw [h3, e2, a2, h4]; rfl
-  have hc : IsAnalyticGroupChart e := ⟨e1, by rw [ho, e2, prodB], by
-    simp only [e3, Complex.mul_eq_product_map_comp]
-    refine hAnalytic2 _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
+  have hc : IsAnalyticGroupChart e := ⟨e1, by rw [ho, e2, hE0Zero], by
+    simp only [hChartProp, Complex.mul_eq_product_map_comp]
+    refine hGeneral _ (fun x : (Fin n → ℂ) × (Fin n → ℂ) => productMap (e₀.symm x.1) (e₀.symm x.2))
       (fun s => ?_) (by
-        rw [← Complex.mul_eq_product_map_comp, Prod.fst_zero, Prod.snd_zero, b1, ← ho, _root_.mul_one])
+        rw [← Complex.mul_eq_product_map_comp, Prod.fst_zero, Prod.snd_zero, hSymmZero, ← ho, _root_.mul_one])
     induction s using TensorProduct.induction_on with
     | zero => simpa using analyticAt_const
     | tmul a b =>
@@ -358,67 +358,67 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
     | add a b h k => exact (h.add k).congr (.of_forall fun x => (map_add _ _ _).symm)⟩
   have := Complex.compact_space_of_proper2 (X := A.X)
   obtain ⟨-, -, -, hd, -⟩ := Complex.exists_analytic_abelian_variety_chart A
-  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, k1_2, hApplied8, hLower8⟩, u4⟩ := exists_exponential_with_lattice hc hd
-  have chainDim : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
+  obtain ⟨u, u1, huSecond, huThird, ⟨k, hkSpec, hApplied8, hCompat84⟩, u4⟩ := exists_exponential_with_lattice hc hd
+  have hDiffAt : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
     DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [hApplied8]; exact (a3 a).differentiableAt)
-      hLower8.differentiableAt
+      hCompat84.differentiableAt
   have key : ∀ (z : Fin n → ℂ) (W : A.X.left.Opens) (s : Γ(A.X.left, W)),
       ⊤ ≤ Complex.underlyingSchemeHom (u z).toMul ⁻¹ᵁ W →
         (∀ᶠ x in 𝓝 z, ⊤ ≤ Complex.underlyingSchemeHom (u x).toMul ⁻¹ᵁ W) ∧
         DifferentiableAt ℂ (fun x => evalSection2 (Complex.underlyingSchemeHom (u x).toMul) W s) z :=
           fun z W s hz => by
     obtain ⟨R, _, _, κ, _, w, hw⟩ := Complex.exists_affine_chart_at_field_point (u z).toMul
-    have ev_one_of_mem_open : ∀ᶠ x in 𝓝 0, Complex.underlyingSchemeHom (u (z + x)).toMul = Affine.specMap5
+    have hEvExpEq : ∀ᶠ x in 𝓝 0, Complex.underlyingSchemeHom (u (z + x)).toMul = Affine.specMap5
       (productMap w (e₀.symm (k x))).toRingHom ≫
         Complex.underlyingSchemeHom ((Complex.specOverMap2 includeLeft ≫ κ) *
-          (Complex.specOverMap2 includeRight ≫ C.θ)) := k1_2.mono fun x hx => by
-      rw [map_add, toMul_add, hx, hw, e3, Complex.mul_eq_product_map_comp]; rfl
-    obtain ⟨hFirstProduct, hSecondProduct⟩ :=
+          (Complex.specOverMap2 includeRight ≫ C.θ)) := hkSpec.mono fun x hx => by
+      rw [map_add, toMul_add, hx, hw, hChartProp, Complex.mul_eq_product_map_comp]; rfl
+    obtain ⟨hDiff, hDerivEq⟩ :=
       section_value_differentiableAt_zero (V := W) (Z := fun x =>
       (productMap w (e₀.symm (k x))).toRingHom) _
       (fun a => by
         induction a using TensorProduct.induction_on with
         | zero => simp
-        | tmul a b => exact (chainDim b).const_mul _
+        | tmul a b => exact (hDiffAt b).const_mul _
         | add a b h k => simpa only [map_add] using h.fun_add k)
-      (by rw [← ev_one_of_mem_open.self_of_nhds, add_zero]; exact hz) s
-    have tendsto_complex_line_zero : Tendsto (fun x => x - z) (𝓝 z) (𝓝 0) :=
+      (by rw [← hEvExpEq.self_of_nhds, add_zero]; exact hz) s
+    have hTendsto : Tendsto (fun x => x - z) (𝓝 z) (𝓝 0) :=
       (continuous_sub_right z).tendsto' z 0 (sub_self z)
-    refine ⟨(tendsto_complex_line_zero.eventually (ev_one_of_mem_open.and hFirstProduct)).mono fun x hx => by
+    refine ⟨(hTendsto.eventually (hEvExpEq.and hDiff)).mono fun x hx => by
       have := hx.1 ▸ hx.2
       rwa [add_sub_cancel] at this, ?_⟩
-    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hSecondProduct)
+    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hDerivEq)
       (differentiableAt_id.sub_const z)).congr_of_eventuallyEq
-      ((tendsto_complex_line_zero.eventually ev_one_of_mem_open).mono fun x hx => ?_)
+      ((hTendsto.eventually hEvExpEq).mono fun x hx => ?_)
     rw [add_sub_cancel] at hx
     exact congrArg (evalSection2 · W s) hx
   refine ⟨u, ⟨u1, fun W s => ⟨isOpen_iff_mem_nhds.2 fun z hz => (key z W s hz).1,
-    fun z hz => (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, hLeMul3, hLeU,
+    fun z hz => (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, huSecond, huThird,
     fun E _ _ w L hw hL => ?_⟩
   · exact (congrArg (fun P : Points2 A σ => ⊤ ≤ P.toSchemeHom ⁻¹ᵁ C.U) u.map_zero).mpr
       (C.zero_point_eq_origin_comp_chart σ ▸ (section_value_comp_specMap C.le _).1)
-  · refine (hLower8.add_const fun l => o (C.coordinate10 l)).congr_of_eventuallyEq ?_
-    filter_upwards [k1_2, (hApplied8 ▸ hLower8.continuousAt.tendsto :).eventually
-      (prodB ▸ e₀.eventually_right_inverse' a1)] with x h1 h2
+  · refine (hCompat84.add_const fun l => o (C.coordinate10 l)).congr_of_eventuallyEq ?_
+    filter_upwards [hkSpec, (hApplied8 ▸ hCompat84.continuousAt.tendsto :).eventually
+      (hE0Zero ▸ e₀.eventually_right_inverse' a1)] with x h1 h2
     funext l
-    rw [e3] at h1
+    rw [hChartProp] at h1
     refine (congrArg (fun P => evalSection2 (Complex.underlyingSchemeHom P) C.U (C.coordinateSection l))
       h1).trans ((C.coordinate_section_value _ l).trans ?_)
     rw [Pi.add_apply, ← congrFun h2 l, a2]
     exact (sub_add_cancel _ _).symm
-  · obtain ⟨Z, z0, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero hw
-    let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hOneLeZ2 x⟩
-    have derivativeFourthPowerValue : ∀ᶠ x in 𝓝 0, (w x).toOverHom = Complex.specOverMap2 (Z' x) ≫ C.θ :=
-      three_term_ratio_bound.mono fun x hx => Over.OverMorphism.ext hx
-    have hZAux3 : Z' 0 = o := hPt ▸ AlgHom.coe_ringHom_injective z0
+  · obtain ⟨Z, z0, hInCone4, hMulVec8, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero hw
+    let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hInCone4 x⟩
+    have hEvCompEq : ∀ᶠ x in 𝓝 0, (w x).toOverHom = Complex.specOverMap2 (Z' x) ≫ C.θ :=
+      hZProps.mono fun x hx => Over.OverMorphism.ext hx
+    have hZ0Eq : Z' 0 = o := hoEq ▸ AlgHom.coe_ringHom_injective z0
     let _ := NormedSpace.complexToReal (E := E)
     refine u4 E w (L.restrictScalars ℝ) ?_ ?_
-    · refine Tendsto.congr' (derivativeFourthPowerValue.mono fun x hx => hx.symm) ?_
-      rw [ho, ← hZAux3]
+    · refine Tendsto.congr' (hEvCompEq.mono fun x hx => hx.symm) ?_
+      rw [ho, ← hZ0Eq]
       exact ((Complex.continuous_affine_point_map2 C.θ).tendsto _).comp
         (Complex.tendsto_alg_hom_iff.2 fun a => (hMulVec8 a).continuousAt)
     · refine ((hL.sub_const fun l => o (C.coordinate10 l)).restrictScalars ℝ).congr_of_eventuallyEq ?_
-      filter_upwards [three_term_ratio_bound, derivativeFourthPowerValue] with x h1 h2
+      filter_upwards [hZProps, hEvCompEq] with x h1 h2
       funext l
       refine (congrFun ((congrArg e h2).trans (e2 _)) l).trans ((a2 _ l).trans ?_)
       rw [Pi.sub_apply, h1, StandardEtaleChart.coordinate_section_value]
@@ -449,41 +449,41 @@ theorem normalized_uniformization_properties {t : Fin (dimension2 A) →
   obtain ⟨C⟩ := exists_jacobian_chart_of_dimension A
   have h0 := C.zero_mem_iff_chart_origin_mem2.1 (u.map_zero ▸ h.mem)
   obtain ⟨c, hc⟩ := C.exists_section_derivative_matrix h0 t
-  obtain ⟨L, M, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := hc σ _ u (normalized_holomorphic_at_origin h)
-  obtain rfl := h.deriv.unique routing_lower_bound
-  obtain ⟨c1, c2⟩ := det_unit_and_inverse_of_right_inverse routing_index_count_le_two_pow_T
-  obtain ⟨u₀, -, hApplied8, hLower8, hFirstTerm⟩ := C.exists_uniformization σ
-  have e := hFirstTerm _ u L (normalized_holomorphic_at_origin h) l1
+  obtain ⟨L, M, l1, hlSecond, hlThird⟩ := hc σ _ u (normalized_holomorphic_at_origin h)
+  obtain rfl := h.deriv.unique hlSecond
+  obtain ⟨c1, c2⟩ := det_unit_and_inverse_of_right_inverse hlThird
+  obtain ⟨u₀, -, hApplied8, hCompat84, hu0Spec⟩ := C.exists_uniformization σ
+  have e := hu0Spec _ u L (normalized_holomorphic_at_origin h) l1
   have inv : ∀ (τ : F →+* ℂ) v, c⁻¹.map τ *ᵥ c.map τ *ᵥ v = v ∧ c.map τ *ᵥ c⁻¹.map τ *ᵥ v = v :=
     fun τ v => by
       simp [mulVec_mulVec, ← Matrix.map_mul, nonsing_inv_mul _ c1, mul_nonsing_inv _ c1]
   refine ⟨⟨?_, ?_⟩, fun τ => ?_, fun E _ _ w M hw hM z => ?_⟩
   · exact DiscreteTopology.of_continuous_injective (β := u₀.ker)
       (f := fun x => ⟨L x.1, (e x.1).symm.trans x.2⟩) (by fun_prop)
-      fun x y h => Subtype.ext ((routing_index_count_le_two_pow_T _).trans ((congrArg (c.map σ *ᵥ ·)
-        (congrArg Subtype.val h)).trans (routing_index_count_le_two_pow_T _).symm))
+      fun x y h => Subtype.ext ((hlThird _).trans ((congrArg (c.map σ *ᵥ ·)
+        (congrArg Subtype.val h)).trans (hlThird _).symm))
   · refine eq_top_iff.2 fun v _ => ?_
     have := Submodule.mem_map_of_mem (f := ((c.map σ).mulVecLin).restrictScalars ℝ)
-      (hLower8.ge (Submodule.mem_top (x := L v)))
+      (hCompat84.ge (Submodule.mem_top (x := L v)))
     rw [Submodule.map_span] at this
-    refine Submodule.span_mono ?_ ((congrArg (· ∈ _) (routing_index_count_le_two_pow_T v)).mpr this)
+    refine Submodule.span_mono ?_ ((congrArg (· ∈ _) (hlThird v)).mpr this)
     rintro _ ⟨x, hx, rfl⟩
     exact (e _).trans ((congrArg u₀ ((c2 _).trans (inv σ x).1)).trans hx)
   · obtain ⟨v, v1, -⟩ := C.exists_uniformization τ
     let N := LinearMap.toContinuousLinearMap (c⁻¹.map τ).mulVecLin
-    obtain ⟨L', M', m1, rho_inv_mul_rho, hBound2_2⟩ := hc τ _ _ ((normalized_holomorphic_at_origin v1).comp N)
+    obtain ⟨L', M', m1, hDeriv39, hDerivEq34⟩ := hc τ _ _ ((normalized_holomorphic_at_origin v1).comp N)
     have := m1.unique (HasFDerivAt.comp (g := fun z l =>
       evalSection2 (v z).toSchemeHom C.U (C.coordinateSection l)) 0
       (N.map_zero ▸ v1.deriv) N.hasFDerivAt)
     refine ⟨v.comp N.toLinearMap.toAddMonoidHom,
       v1.surj.comp fun x => ⟨_, (inv τ x).1⟩, fun W s => ⟨(v1.hTranslate6 W s).1.preimage N.continuous,
         (v1.hTranslate6 W s).2.comp N.differentiable.differentiableOn fun _ hx => hx⟩,
-      by rw [map_zero]; exact C.zero_mem_iff_chart_origin_mem2.2 h0, rho_inv_mul_rho.congr_fderiv (ContinuousLinearMap.ext
+      by rw [map_zero]; exact C.zero_mem_iff_chart_origin_mem2.2 h0, hDeriv39.congr_fderiv (ContinuousLinearMap.ext
         fun x => ?_)⟩
-    rw [hBound2_2, this]
+    rw [hDerivEq34, this]
     exact (inv τ x).2
-  · obtain ⟨L', M', m1, rho_inv_mul_rho, hBound2_2⟩ := hc σ _ w hw
-    rw [hFirstTerm E w L' hw m1, e, hM.unique rho_inv_mul_rho, c2, hBound2_2, (inv σ _).1]
+  · obtain ⟨L', M', m1, hDeriv39, hDerivEq34⟩ := hc σ _ w hw
+    rw [hu0Spec E w L' hw m1, e, hM.unique hDeriv39, c2, hDerivEq34, (inv σ _).1]
 
 end ArithBounds.AbelianVariety2
 

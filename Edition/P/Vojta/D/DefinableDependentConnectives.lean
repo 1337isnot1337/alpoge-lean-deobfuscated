@@ -21,7 +21,7 @@ theorem definable_subst (hG : ShiftChainCondition G) (L : DefinabilityClosure G)
   have hb : ShiftChainCondition fun π => max (max (G 0) (d' π)) (c π) := ((ShiftChainCondition.const _).max hd').max hc
   refine ⟨fun π => G (G (max (G (max (max (G 0) (d' π)) (c π))) (c π) + 2)),
     hG.comp (hG.comp (((hG.comp hb).max hc).add (.const 2))), fun π => ?_⟩
-  obtain ⟨hSizeBound8, ⟨E, v, hE, hR1⟩, e1⟩ := h π
+  obtain ⟨witnessA, ⟨E, v, hE, hR1⟩, e1⟩ := h π
   choose T hTMem18 eT using fun j : W π => ha ⟨π, j⟩
   have hQ : IsBoundedDiophantine (G (max (max (G 0) (d' π)) (c π))) fun y : Γ.V π ⊕ Fin (c π) → ℂ => ∀ i, slotConstraint v T i y :=
     L.all _ _ _ _ (by simp) fun i => boundedDiophantine_slotConstraint L (fun j => bounded_definability_mono (hTMem18 j)

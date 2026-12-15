@@ -72,13 +72,13 @@ private lemma sum_log_diag_tail_eq_log_lead_sub {L : Type} [Field L] (w : Absolu
     have e2 : (⟨min i n, by omega⟩ : Fin (n + 1)) = i.castSucc := Fin.ext (by simp)
     simp only [hf, e1, e2, h1, map_div₀]
     exact Real.log_div (w.pos (hl _)).ne' (w.pos (hl _)).ne'
-  have e3 : f n = Real.log (w (lead M τ (Fin.last n))) := by
+  have hFLast : f n = Real.log (w (lead M τ (Fin.last n))) := by
     have h3 : (⟨min n n, by omega⟩ : Fin (n + 1)) = Fin.last n := Fin.ext (min_self n)
     rw [hf]; dsimp only; rw [h3]
-  have hEstimate12 : f j = Real.log (w (lead M τ ⟨j, by omega⟩)) := by
+  have hFj : f j = Real.log (w (lead M τ ⟨j, by omega⟩)) := by
     have h4 : (⟨min j n, by omega⟩ : Fin (n + 1)) = ⟨j, by omega⟩ := Fin.ext (min_eq_left hj)
     rw [hf]; dsimp only; rw [h4]
-  rw [← e3, ← hEstimate12, Finset.sum_filter]
+  rw [← hFLast, ← hFj, Finset.sum_filter]
   calc ∑ i : Fin n, (if j ≤ (i : ℕ) then Real.log (w (B i i)) else 0)
       = ∑ i : Fin n, (f (max ((i : ℕ) + 1) j) - f (max (i : ℕ) j)) := by
         refine Finset.sum_congr rfl fun i _ => ?_
@@ -135,8 +135,8 @@ private lemma det_scaled_stage_matrix (ch : StageChoices s r φ) (κ : Rectangle
 private lemma mul_stage_initial_columns_eq (ch : StageChoices s r φ) (Φ : Matrix (Fin s ⊕ Fin r) (Fin s ⊕ Fin r) F)
     (j : ℕ) (hjs : j ≤ s) (l : Fin s ⊕ Fin r) (k : Fin (s + r)) (hk : (k : ℕ) < j) :
     (Φ * d.eventual_base_mem (ch.π j) j) l k = (Φ * d.ν) l ⟨k, by omega⟩ := by
-  have hEqOn : (k : ℕ) < s := by omega
-  simp [Matrix.mul_apply, HeightSetup.eventual_base_mem, hk, hEqOn]
+  have hKLt : (k : ℕ) < s := by omega
+  simp [Matrix.mul_apply, HeightSetup.eventual_base_mem, hk, hKLt]
 
 private lemma log_abs_lead_scaled_stage_matrix (ch : StageChoices s r φ) (w : AbsoluteValue F ℝ)
     (κ : RectangleRepresentation (Fin s ⊕ Fin r)) (j : ℕ) (τ : Fin (s + r) ≃ Fin s ⊕ Fin r)
@@ -165,29 +165,29 @@ private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBou
       (d.stageFactorization ch (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j)) j).1
       (d.stageFactorization ch (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j)) j).2 := by
   set M := d.scaledStageMatrix ch κ j with hM
-  have hDetAux4 : lead M finSumFinEquiv.symm (Fin.last _) ≠ 0 := by
+  have hLeadNe : lead M finSumFinEquiv.symm (Fin.last _) ≠ 0 := by
     change (M.submatrix finSumFinEquiv.symm id).det ≠ 0
     rw [hM, det_scaled_stage_matrix]
     exact mul_ne_zero (mul_ne_zero (det_rectangle_place_matrix_ne_zero hκ hu) (hC.2.2.1 j))
       (Finset.prod_ne_zero_iff.mpr fun k _ => pow_ne_zero _ (scale_ne_zero3 d _))
-  obtain ⟨τ, hτ, hTau3⟩ := hMinorBound2 F _ w _ M _ hDetAux4
+  obtain ⟨τ, hτ, hTauSpec⟩ := hMinorBound2 F _ w _ M _ hLeadNe
   have hspec : (∀ i, lead M (choosePivotOrder w M) i ≠ 0) ∧
       ∀ i l, w (ArithmeticCore.One.minor3 M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
     Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
       (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (ArithmeticCore.One.minor3 M τ i l) ≤ w (lead M τ i.succ))
-      ⟨τ, hτ, fun i l => (hTau3 i).1 l⟩
+      ⟨τ, hτ, fun i l => (hTauSpec i).1 l⟩
   refine ⟨hspec.1, hspec.2, ?_⟩
-  have hValEq : ch.order (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j))
+  have hOrderEq : ch.order (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j))
       (Fin.ofNat _ (j : ℕ)) = choosePivotOrder w M := by
     rw [(hC.2.1 κ hκ _).2]
     simp [hM]
   unfold HeightSetup.stageFactorization
-  rw [(hC.2.1 κ hκ _).1, hValEq, ← hM]
+  rw [(hC.2.1 κ hκ _).1, hOrderEq, ← hM]
   unfold reductionPair
   rw [ite_eq_left_of_eq_true _ _ (eq_true hspec.1)]
-  obtain ⟨Y, B, hYBound3⟩ := hPivotFactor F _ _ M _ hspec.1
+  obtain ⟨Y, B, hYBSpec⟩ := hPivotFactor F _ _ M _ hspec.1
   exact Classical.epsilon_spec (p := fun p : _ × _ => PivotedFactorizationConditions M (choosePivotOrder w M) p.1 p.2)
-    ⟨(Y, B), hYBound3⟩
+    ⟨(Y, B), hYBSpec⟩
 
 private lemma sum_log_places_eq_zero5 {x : F} (hx : x ≠ 0) (T : Finset (FinitePlace F))
     (hT : ∀ w ∉ T, w x = 1) :
@@ -208,11 +208,11 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
   classical
   intro hMinorBound2 hPivotFactor F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC j
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK, hMin, -, -⟩ := hP
-  obtain ⟨hu, hKappa3, hκ₁, -⟩ := hK
+  obtain ⟨hu, hKappa, hκ₁, -⟩ := hK
   have hjn : (j : ℕ) ≤ s + r := by omega
   have hjs : (j : ℕ) ≤ s := by omega
   have hδ := hC.2.2.1 j
-  have hI := fun w : InfinitePlace F => scaled_stage_pivot_properties d hMinorBound2 hPivotFactor hC w.1 (hKappa3 w).1 (hu _).1 j
+  have hI := fun w : InfinitePlace F => scaled_stage_pivot_properties d hMinorBound2 hPivotFactor hC w.1 (hKappa w).1 (hu _).1 j
   have hF := fun w : FinitePlace F => scaled_stage_pivot_properties d hMinorBound2 hPivotFactor hC w.1 (hκ₁ w).1 (hu _).1 j
   obtain ⟨T, hST, hT⟩ : ∃ T : Finset (FinitePlace F), S ⊆ T ∧ ∀ w ∉ T,
       ∀ τ i, lead (d.eventual_base_mem (ch.π j) j) τ i ≠ 0 → w (lead (d.eventual_base_mem (ch.π j) j) τ i) = 1 := by
@@ -223,73 +223,73 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
       by_cases h : lead (d.eventual_base_mem (ch.π j) j) p.1 p.2 = 0
       · simp [h]
       · exact (FinitePlace.hasFiniteMulSupport h).subset fun w hw => hw.2
-    refine ⟨S ∪ hX.toFinset, Finset.subset_union_left, fun w hw τ i hNonzero => ?_⟩
+    refine ⟨S ∪ hX.toFinset, Finset.subset_union_left, fun w hw τ i hNotMem => ?_⟩
     by_contra h
     exact hw (Finset.mem_union_right _
-      (hX.mem_toFinset.mpr (Set.mem_iUnion.mpr ⟨(τ, i), hNonzero, h⟩)))
-  have hMFBound : ∀ w : FinitePlace F, d.scaledStageMatrix ch (d.κ₁ w) j =
+      (hX.mem_toFinset.mpr (Set.mem_iUnion.mpr ⟨(τ, i), hNotMem, h⟩)))
+  have hStageEq : ∀ w : FinitePlace F, d.scaledStageMatrix ch (d.κ₁ w) j =
       rectanglePlaceMatrix (d.κ₁ w) (d.u false) * d.eventual_base_mem (ch.π j) j := by
     intro w; simp [HeightSetup.scaledStageMatrix, HeightSetup.inverseScale2, (hκ₁ w).2.1]
-  have hMLe4 : ∀ w : FinitePlace F, w ∉ S → d.scaledStageMatrix ch (d.κ₁ w) j = d.eventual_base_mem (ch.π j) j := by
+  have hStageEqOut : ∀ w : FinitePlace F, w ∉ S → d.scaledStageMatrix ch (d.κ₁ w) j = d.eventual_base_mem (ch.π j) j := by
     intro w hw
     have h0 : (d.κ₁ w).kind ≠ 1 := by rw [(hκ₁ w).2.2.1 hw]; decide
-    rw [hMFBound, rectanglePlaceMatrix]; simp [h0]
+    rw [hStageEq, rectanglePlaceMatrix]; simp [h0]
   have hMI : ∀ w : InfinitePlace F, d.scaledStageMatrix ch (d.integerShift w) j =
       (1 : Matrix (Fin s ⊕ Fin r) (Fin s ⊕ Fin r) F) * d.eventual_base_mem (ch.π j) j * Matrix.diagonal fun k =>
           ((d.scale_transfer_props : F)⁻¹) ^ d.size j k := by
     intro w
-    have h2 : (d.integerShift w).kind ≠ 1 := by rw [(hKappa3 w).2.2.1]; decide
-    simp [HeightSetup.scaledStageMatrix, rectanglePlaceMatrix, h2, HeightSetup.inverseScale2, (hKappa3 w).2.1]
-  obtain ⟨pairedTerm2, hlMem4⟩ : ∃ f : InfinitePlace F → ℝ, f = fun w => Real.log (w (lead
+    have h2 : (d.integerShift w).kind ≠ 1 := by rw [(hKappa w).2.2.1]; decide
+    simp [HeightSetup.scaledStageMatrix, rectanglePlaceMatrix, h2, HeightSetup.inverseScale2, (hKappa w).2.1]
+  obtain ⟨logInf, hLogInfDef⟩ : ∃ f : InfinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.integerShift w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.integerShift w) j))
       ⟨j, by omega⟩)) := ⟨_, rfl⟩
-  obtain ⟨negI_mul_negI, hnI⟩ : ∃ f : InfinitePlace F → ℝ, f = fun w => Real.log (w (lead
+  obtain ⟨logInfAlt, hnI⟩ : ∃ f : InfinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.integerShift w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.integerShift w) j))
       (Fin.last _))) := ⟨_, rfl⟩
-  obtain ⟨lF, hlCast⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
+  obtain ⟨lF, hLogFinDef⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.κ₁ w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j))
       ⟨j, by omega⟩)) := ⟨_, rfl⟩
-  obtain ⟨hSplit, hNormBound2⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
+  obtain ⟨logFin, hLogFinSpec⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.κ₁ w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j))
       (Fin.last _))) := ⟨_, rfl⟩
-  have hAux5 : d.auxiliary_structure_of_components ch j =
-      -(∑ w : InfinitePlace F, (w.mult : ℝ) * (negI_mul_negI w - pairedTerm2 w) + ∑ w ∈ T, (hSplit w - lF w)) := by
-    have hgAux3 : ∀ w : InfinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
-        Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) = negI_mul_negI w - pairedTerm2 w := by
-      intro w; rw [hnI, hlMem4]; exact sum_log_diag_tail_eq_log_lead_sub w.1 (hI w).2.2 (hI w).1 j hjn
-    have importedConstantH : ∀ w : FinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
-        Real.log (w ((d.stageFactorization ch (d.finitePlaceClass ch w) j).2 i i)) = hSplit w - lF w := by
-      intro w; rw [hNormBound2, hlCast]; exact sum_log_diag_tail_eq_log_lead_sub w.1 (hF w).2.2 (hF w).1 j hjn
-    have hsupp : ∀ w ∉ T, hSplit w - lF w = 0 := by
+  have hSizeEq : d.auxiliary_structure_of_components ch j =
+      -(∑ w : InfinitePlace F, (w.mult : ℝ) * (logInfAlt w - logInf w) + ∑ w ∈ T, (logFin w - lF w)) := by
+    have hInfSum : ∀ w : InfinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
+        Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) = logInfAlt w - logInf w := by
+      intro w; rw [hnI, hLogInfDef]; exact sum_log_diag_tail_eq_log_lead_sub w.1 (hI w).2.2 (hI w).1 j hjn
+    have hFinSum : ∀ w : FinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
+        Real.log (w ((d.stageFactorization ch (d.finitePlaceClass ch w) j).2 i i)) = logFin w - lF w := by
+      intro w; rw [hLogFinSpec, hLogFinDef]; exact sum_log_diag_tail_eq_log_lead_sub w.1 (hF w).2.2 (hF w).1 j hjn
+    have hsupp : ∀ w ∉ T, logFin w - lF w = 0 := by
       intro w hw
       have hl := (hF w).1
-      rw [hMLe4 w fun h => hw (hST h)] at hl
-      rw [hNormBound2, hlCast]; dsimp only
-      rw [hMLe4 w fun h => hw (hST h), hT w hw _ _ (hl _), hT w hw _ _ (hl _), Real.log_one,
+      rw [hStageEqOut w fun h => hw (hST h)] at hl
+      rw [hLogFinSpec, hLogFinDef]; dsimp only
+      rw [hStageEqOut w fun h => hw (hST h), hT w hw _ _ (hl _), hT w hw _ _ (hl _), Real.log_one,
         sub_self]
     unfold HeightSetup.auxiliary_structure_of_components
-    simp_rw [hgAux3, importedConstantH]
+    simp_rw [hInfSum, hFinSum]
     rw [finsum_eq_sum_of_support_subset (s := T) _ fun w hw => ?_]
     by_contra h; exact hw (hsupp w h)
   obtain ⟨δ, hDeltaDef⟩ : ∃ x : F, x = ((d.eventual_base_mem (ch.π j) j).submatrix finSumFinEquiv.symm id).det :=
     ⟨_, rfl⟩
   have hm : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hNNotMem : ∀ w : InfinitePlace F,
-      negI_mul_negI w = Real.log (w δ) - ∑ k, (d.size j k : ℝ) * d.logScale5 := by
+  have hInfLog : ∀ w : InfinitePlace F,
+      logInfAlt w = Real.log (w δ) - ∑ k, (d.size j k : ℝ) * d.logScale5 := by
     intro w
-    have h2 : (d.integerShift w).kind ≠ 1 := by rw [(hKappa3 w).2.2.1]; decide
+    have h2 : (d.integerShift w).kind ≠ 1 := by rw [(hKappa w).2.2.1]; decide
     have hs : w.1 (d.inverseScale2 true) = (d.scale_transfer_props : ℝ)⁻¹ := by
       simp only [HeightSetup.inverseScale2, ↓reduceIte, map_inv₀]; exact congrArg _ (w.map_natCast _)
     rw [hnI, hDeltaDef]; dsimp only
-    refine (log_abs_lead_scaled_stage_matrix d ch w.1 _ _ _ (det_rectangle_place_matrix_ne_zero (hKappa3 w).1 (hu _).1) hδ).trans ?_
-    rw [det_rectangle_place_matrix, (hKappa3 w).2.1, hs]
+    refine (log_abs_lead_scaled_stage_matrix d ch w.1 _ _ _ (det_rectangle_place_matrix_ne_zero (hKappa w).1 (hu _).1) hδ).trans ?_
+    rw [det_rectangle_place_matrix, (hKappa w).2.1, hs]
     simp [h2, Real.log_inv, HeightSetup.logScale5]
     rfl
-  have hPartitionNormBound : ∀ w : FinitePlace F, hSplit w =
+  have hFinLog : ∀ w : FinitePlace F, logFin w =
       (if (d.κ₁ w).kind = 1 then Real.log (w (d.u false)) else 0) + Real.log (w δ) := by
     intro w
-    rw [hNormBound2, hDeltaDef]; dsimp only
+    rw [hLogFinSpec, hDeltaDef]; dsimp only
     refine (log_abs_lead_scaled_stage_matrix d ch w.1 _ _ _ (det_rectangle_place_matrix_ne_zero (hκ₁ w).1 (hu _).1) hδ).trans ?_
     rw [det_rectangle_place_matrix, (hκ₁ w).2.1]
     simp only [HeightSetup.inverseScale2, Bool.false_eq_true, ite_false, map_one, Real.log_one,
@@ -300,18 +300,18 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
       show Real.log (w.1 _) = Real.log (w.1 _)
       rw [map_inv₀, map_div₀, he, one_div, inv_inv]
     · simp
-  have hProdBound := sum_log_places_eq_zero5 (hDeltaDef ▸ hδ) T fun w hw => by
+  have hProdFormula := sum_log_places_eq_zero5 (hDeltaDef ▸ hδ) T fun w hw => by
     rw [hDeltaDef]; exact hT w hw finSumFinEquiv.symm (Fin.last _) hδ
-  have hMemRadical : ∑ w ∈ T, (if (d.κ₁ w).kind = 1 then Real.log (w (d.u false)) else 0) =
+  have hKindSum : ∑ w ∈ T, (if (d.κ₁ w).kind = 1 then Real.log (w (d.u false)) else 0) =
       -finiteKindOneLogSum d S := by
     unfold finiteKindOneLogSum
     rw [neg_neg, Finset.sum_filter]
     refine (Finset.sum_subset hST fun w _ hw => ?_).symm
     have h0 : (d.κ₁ w).kind ≠ 1 := by rw [(hκ₁ w).2.2.1 hw]; decide
     simp [h0]
-  have hN : ∑ w : InfinitePlace F, (w.mult : ℝ) * negI_mul_negI w + ∑ w ∈ T, hSplit w =
+  have hN : ∑ w : InfinitePlace F, (w.mult : ℝ) * logInfAlt w + ∑ w ∈ T, logFin w =
       -(finrank ℚ F * ∑ k, (d.size j k : ℝ) * d.logScale5) - finiteKindOneLogSum d S := by
-    simp only [hNNotMem, hPartitionNormBound, mul_sub, Finset.sum_sub_distrib, Finset.sum_add_distrib, hMemRadical]
+    simp only [hInfLog, hFinLog, mul_sub, Finset.sum_sub_distrib, Finset.sum_add_distrib, hKindSum]
     rw [← Finset.sum_mul, hm]
     linarith
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = ∑ k : Fin j, (d.size j (Fin.castLE hjn k) : ℝ) := ⟨_, rfl⟩
@@ -320,16 +320,16 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
     intro w _ τ
     have hcol : ∀ l (k : Fin (s + r)) (hk : (k : ℕ) < j), d.scaledStageMatrix ch (d.κ₁ w) j l k =
         (rectanglePlaceMatrix (d.κ₁ w) (d.u false) * d.ν) l ⟨k, by omega⟩ := by
-      intro l k hk; rw [hMFBound]; exact mul_stage_initial_columns_eq d ch _ j hjs l k hk
+      intro l k hk; rw [hStageEq]; exact mul_stage_initial_columns_eq d ch _ j hjs l k hk
     have hle := ((hF w).2.2.2.2.2.2.2 w.1 (hF w).2.1 1
       (Or.inr ⟨le_rfl, fun a b => map_add_le_max w a b⟩)).2.2
       (fun i : Fin (s + r) => if h : (i : ℕ) < s then τ ⟨i, h⟩ else
         choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j) i) ⟨j, by omega⟩
     rw [lead_eq_of_initial_columns_eq _ _ (Nat.le_add_right s r) j hcol, restrict_extended_row_order, one_mul] at hle
-    rw [hlCast]; dsimp only
+    rw [hLogFinDef]; dsimp only
     exact hle.trans_eq (Real.exp_log (w.1.pos ((hF w).1 _))).symm
   have hinf : ∀ (w : InfinitePlace F) (τ : Fin s → Fin s ⊕ Fin r), w (lead d.ν τ j) ≤
-      Real.exp ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 + pairedTerm2 w + Q * d.logScale5) := by
+      Real.exp ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 + logInf w + Q * d.logScale5) := by
     intro w τ
     have hcol : ∀ l (k : Fin (s + r)) (hk : (k : ℕ) < j),
         ((1 : Matrix (Fin s ⊕ Fin r) (Fin s ⊕ Fin r) F) * d.eventual_base_mem (ch.π j) j) l k =
@@ -345,7 +345,7 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
         lead d.ν τ j * ∏ k : Fin j, ((d.scale_transfer_props : F)⁻¹) ^ d.size j (Fin.castLE hjn k) := by
       rw [hMI w, lead_mul_diagonal, lead_eq_of_initial_columns_eq _ _ (Nat.le_add_right s r) j hcol,
         restrict_extended_row_order]
-    have hScale9 : (0 : ℝ) < d.scale_transfer_props := Nat.cast_pos.mpr (scale_pos3 d)
+    have hScalePos : (0 : ℝ) < d.scale_transfer_props := Nat.cast_pos.mpr (scale_pos3 d)
     have hP : w.1 (∏ k : Fin j, ((d.scale_transfer_props : F)⁻¹) ^ d.size j (Fin.castLE hjn k)) =
         Real.exp (-(Q * d.logScale5)) := by
       have hs : w.1 ((d.scale_transfer_props : F)⁻¹) = (d.scale_transfer_props : ℝ)⁻¹ := by
@@ -353,11 +353,11 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
       rw [map_prod, hQ, Finset.sum_mul, ← Finset.sum_neg_distrib, Real.exp_sum]
       refine Finset.prod_congr rfl fun k _ => ?_
       rw [map_pow, hs, HeightSetup.logScale5, ← mul_neg, ← Real.log_inv, Real.exp_nat_mul,
-        Real.exp_log (inv_pos.mpr hScale9)]
+        Real.exp_log (inv_pos.mpr hScalePos)]
     rw [hlead, map_mul, hP] at hle
-    have hb : Real.exp (pairedTerm2 w) = w.1 (lead (d.scaledStageMatrix ch (d.integerShift w) j)
+    have hb : Real.exp (logInf w) = w.1 (lead (d.scaledStageMatrix ch (d.integerShift w) j)
         (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.integerShift w) j)) ⟨j, by omega⟩) := by
-      rw [hlMem4]; exact Real.exp_log (w.1.pos ((hI w).1 _))
+      rw [hLogInfDef]; exact Real.exp_log (w.1.pos ((hI w).1 _))
     have h2 : Real.exp ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2) = 2 ^ (s + r) ^ 2 := by
       rw [Real.exp_nat_mul, Real.exp_log two_pos]
     rw [Real.exp_add, Real.exp_add, h2, hb]
@@ -365,11 +365,11 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
         = w.1 (lead d.ν τ j) * Real.exp (-(Q * d.logScale5)) * Real.exp (Q * d.logScale5) := by
           rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]; rfl
       _ ≤ _ := mul_le_mul_of_nonneg_right hle (Real.exp_pos _).le
-  have hProdBound9 := hMin.2.2.2.2 j T lF _ hfin hinf
-  simp only [Fintype.card_sum, Fintype.card_fin, Nat.cast_add] at hProdBound9
-  have hExp : ∑ w : InfinitePlace F, (w.mult : ℝ) *
-      ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 + pairedTerm2 w + Q * d.logScale5) =
-      ∑ w : InfinitePlace F, (w.mult : ℝ) * pairedTerm2 w +
+  have hMinSpec := hMin.2.2.2.2 j T lF _ hfin hinf
+  simp only [Fintype.card_sum, Fintype.card_fin, Nat.cast_add] at hMinSpec
+  have hInfSumEq : ∑ w : InfinitePlace F, (w.mult : ℝ) *
+      ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 + logInf w + Q * d.logScale5) =
+      ∑ w : InfinitePlace F, (w.mult : ℝ) * logInf w +
         finrank ℚ F * ((((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 + Q * d.logScale5) := by
     rw [← hm, Finset.sum_mul, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun w _ => by ring
@@ -377,9 +377,9 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
   have hQs : ∑ k : Fin j, (d.size j (Fin.castLE hjn k) : ℝ) * d.logScale5 = Q * d.logScale5 := by
     rw [hQ, Finset.sum_mul]
   rw [hQs] at hsplit
-  rw [hAux5]
+  rw [hSizeEq]
   simp only [mul_sub, Finset.sum_sub_distrib]
-  rw [hExp] at hProdBound9
+  rw [hInfSumEq] at hMinSpec
   rw [hsplit] at hN
   linarith
 
@@ -438,10 +438,10 @@ theorem neg_log_le_abs_log_of_zpow_ratio (w : FinitePlace F) {y u : F} (hy : y �
   have l₂ := Real.log_le_log (by positivity) h₂
   rw [Real.log_one, Real.log_mul hy'.ne' (zpow_pos hu' _).ne', Real.log_zpow] at l₁
   rw [Real.log_one, Real.log_div (zpow_pos hu' _).ne' hy'.ne', Real.log_zpow] at l₂
-  have hlog : Real.log (w y) = e * Real.log (w u) := by push_cast at l₁; linarith
+  have hLogEq : Real.log (w y) = e * Real.log (w u) := by push_cast at l₁; linarith
   have hE : (1 : ℝ) ≤ |(e : ℝ)| := by
     rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs he
-  rw [hlog, abs_mul]
+  rw [hLogEq, abs_mul]
   calc -Real.log (w u) ≤ |Real.log (w u)| := neg_le_abs _
     _ = 1 * |Real.log (w u)| := (one_mul _).symm
     _ ≤ |(e : ℝ)| * |Real.log (w u)| := mul_le_mul_of_nonneg_right hE (abs_nonneg _)
@@ -456,10 +456,10 @@ theorem finite_scale_log_sum_bound : FiniteScaleLogSumBound := by
       -Real.log (w (u false)) ≤ ∑ l, |Real.log (w (x l))| := by
     intro w hw
     have hk := (Finset.mem_filter.mp hw).2
-    obtain ⟨⟨-, -, hPointwise2⟩, -, -, -, hb, -⟩ := h1 w
+    obtain ⟨⟨-, -, hWThird⟩, -, -, -, hb, -⟩ := h1 w
     obtain ⟨b₁, b₂⟩ := hb (κ₁ w).i₀
     calc -Real.log (w (u false)) ≤ |Real.log (w (x (κ₁ w).i₀))| :=
-          neg_log_le_abs_log_of_zpow_ratio w (hx _) (hu false).1 (hPointwise2 hk) b₁ (by simpa [hk] using b₂)
+          neg_log_le_abs_log_of_zpow_ratio w (hx _) (hu false).1 (hWThird hk) b₁ (by simpa [hk] using b₂)
       _ ≤ ∑ l, |Real.log (w (x l))| :=
           Finset.single_le_sum (f := fun l => |Real.log (w (x l))|)
             (fun _ _ => abs_nonneg _) (Finset.mem_univ _)

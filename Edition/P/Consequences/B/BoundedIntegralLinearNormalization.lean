@@ -39,23 +39,22 @@ theorem natAbs_coeff_le_of_bounded {σ : Type} {h : ℕ} {P : MvPolynomial σ �
   · rw [notMem_support_iff.mp hm]
     simp
 
-theorem exists_bounded_rat_num_denom {G : ℕ → ℕ} (hQ : Size2.Quot G) (E : IndependentParameterField) {h :
-    ℕ} (hy : E.StructuralData h E.y) (q : ℚ)
+theorem exists_bounded_rat_num_denom {G : ℕ → ℕ} (hQ : Size2.Quot G) (E : IndependentParameterField) {h : ℕ} (hy : E.StructuralData h E.y) (q : ℚ)
     (hq : AlgOfSize2 h E.y (q : E.K)) :
     ∃ n d : ℤ, d ≠ 0 ∧ n.natAbs ≤ 2 ^ G h ∧ d.natAbs ≤ 2 ^ G h ∧ (d : ℚ) * q = n := by
   classical
-  obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := hQ E h E.τ E.y (q : E.K) hy hq
+  obtain ⟨a, b, ha, hb, hABRel, hab⟩ := hQ E h E.τ E.y (q : E.K) hy hq
     (IntermediateField.algebraMap_mem (gen E.y) q)
   have hinj := algebraicIndependent_iff_injective_aeval.1 E.indep
-  have hPolyBound4 : C q * b.map (Int.castRingHom ℚ) = a.map (Int.castRingHom ℚ) := by
+  have hScaledMapEq : C q * b.map (Int.castRingHom ℚ) = a.map (Int.castRingHom ℚ) := by
     apply hinj
     simp only [AlgHom.coe_toRingHom, map_mul, aeval_C]
     rw [← algebraMap_int_eq, aeval_map_algebraMap, aeval_map_algebraMap, ← hab, mul_comm]
     simp
   obtain ⟨m, hm⟩ : ∃ m, b.coeff m ≠ 0 := by
     by_contra! h0
-    exact hNonneg6 (by rw [show b = 0 from MvPolynomial.ext _ _ fun m => by simpa using h0 m]; simp)
-  have hc := congrArg (fun p : MvPolynomial E.τ ℚ => p.coeff m) hPolyBound4
+    exact hABRel (by rw [show b = 0 from MvPolynomial.ext _ _ fun m => by simpa using h0 m]; simp)
+  have hc := congrArg (fun p : MvPolynomial E.τ ℚ => p.coeff m) hScaledMapEq
   rw [coeff_C_mul, coeff_map, coeff_map] at hc
   refine ⟨a.coeff m, b.coeff m, hm, natAbs_coeff_le_of_bounded ha m, natAbs_coeff_le_of_bounded hb m, ?_⟩
   simpa [mul_comm] using hc
@@ -82,8 +81,8 @@ theorem integral_over_rat_of_gen_empty {K ν : Type} [Field K] [CharZero K] (z :
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
-  obtain ⟨p, hMon, hp⟩ := hx
-  refine ⟨p.map f, hMon.map f, ?_⟩
+  obtain ⟨p, hpMonic, hp⟩ := hx
+  refine ⟨p.map f, hpMonic.map f, ?_⟩
   rw [Polynomial.eval₂_map]
   exact hp
 
@@ -113,11 +112,11 @@ theorem exists_bounded_int_normalization {G : ℕ → ℕ} (hG : Good G) (hL : S
       AlgebraicIndependent ℚ (fun k => ∑ i, (ℓ k i : E.K) * w i) ∧
       ∀ i, IsIntegral (Algebra.adjoin ℚ (Set.range fun k => ∑ i, (ℓ k i : E.K) * w i)) (w i) := by
   classical
-  obtain ⟨hMAux8, -, -, -, hQ, hSpan4, -⟩ := hL
+  obtain ⟨hMAux, -, -, -, hQ, hLField, -⟩ := hL
   let c : Empty → E.K := Empty.elim
   have hcf : ∀ h, Fintype.card E.τ ≤ h → E.StructuralData h c := fun h hh => ⟨hh, by simp, fun j => j.elim⟩
-  obtain ⟨r, hPower2, hyf, hind, hint⟩ := hN E g Empty ι c w (hcf g hw.1) hw
-  set y : Fin r → E.K := fun k => ∑ i, (hPower2 k i : E.K) * w i with hyDef
+  obtain ⟨r, hrSpec, hyf, hind, hint⟩ := hN E g Empty ι c w (hcf g hw.1) hw
+  set y : Fin r → E.K := fun k => ∑ i, (hrSpec k i : E.K) * w i with hyDef
   have h1 : g ≤ G g := le_self_of_isGrowthFunction hG g
   have hmem : ∀ k, y k ∈ Submodule.span (gen c) (Set.range w) := fun k =>
     Submodule.sum_mem _ fun i _ => by
@@ -125,7 +124,7 @@ theorem exists_bounded_int_normalization {G : ℕ → ℕ} (hG : Good G) (hL : S
       exact zsmul_mem (Submodule.subset_span (Set.mem_range_self i)) _
   have hwG : E.StructuralData (G g) w := ⟨hw.1.trans h1, hw.2.1.trans h1, fun i => algOfSize_mono3 h1 (hw.2.2 i)⟩
   choose a ha hya using fun k =>
-    hSpan4 E (G g) Empty ι c w (y k) (hcf _ (hw.1.trans h1)) hwG (hyf.2.2 k) (hmem k)
+    hLField E (G g) Empty ι c w (y k) (hcf _ (hw.1.trans h1)) hwG (hyf.2.2 k) (hmem k)
   have hbot : gen c = ⊥ := by simp [gen, c, Set.range_eq_empty]
   have hq : ∀ k j, ∃ q : ℚ, (q : E.K) = a k j := fun k j => by
     have hkj := (ha k j).1
@@ -138,8 +137,8 @@ theorem exists_bounded_int_normalization {G : ℕ → ℕ} (hG : Good G) (hL : S
     intro k j
     have hs : AlgOfSize2 (G^[2] g) E.y ((q k j : ℚ) : E.K) := by rw [hq]; exact (ha k j).2
     have h3 : g ≤ G^[3] g := le_growth_iterate2 hG 3 g
-    have hFrameCond : E.StructuralData (G^[3] g) E.y := ⟨hw.1.trans h3, hw.1.trans h3, fun i => (hMAux8 E _ _ _ hs hs).2.2.2.2.1 i⟩
-    exact exists_bounded_rat_num_denom hQ E hFrameCond _ (algOfSize_mono3 (growth_iterate_mono hG (by norm_num) g) hs)
+    have hIterThree : E.StructuralData (G^[3] g) E.y := ⟨hw.1.trans h3, hw.1.trans h3, fun i => (hMAux E _ _ _ hs hs).2.2.2.2.1 i⟩
+    exact exists_bounded_rat_num_denom hQ E hIterThree _ (algOfSize_mono3 (growth_iterate_mono hG (by norm_num) g) hs)
   choose n d hd hn hdb hnd using hnd
   let ℓ : Fin r → ι → ℤ := fun k i => n k i * ∏ j ∈ Finset.univ.erase i, d k j
   let D : Fin r → ℚ := fun k => ∏ j, (d k j : ℚ)

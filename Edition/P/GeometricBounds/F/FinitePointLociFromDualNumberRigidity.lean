@@ -13,7 +13,7 @@ namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations
 
 private theorem eval_ker_le_sup_sq_of_rigidity {K σ : Type} [Field K] (J : Ideal (MvPolynomial σ K)) (z : σ → K)
     (hIndexJ : J ≤ RingHom.ker (eval z))
-    (hGenAux : ∀ b : σ → DualNumber K, (∀ i, (b i).fst = z i) → (∀ p ∈ J, aeval b p = 0) →
+    (hExt9 : ∀ b : σ → DualNumber K, (∀ i, (b i).fst = z i) → (∀ p ∈ J, aeval b p = 0) →
       ∀ i, (b i).snd = 0) :
     RingHom.ker (eval z) ≤ J ⊔ RingHom.ker (eval z) ^ 2 := by
   set M := RingHom.ker (eval z)
@@ -21,16 +21,16 @@ private theorem eval_ker_le_sup_sq_of_rigidity {K σ : Type} [Field K] (J : Idea
   have hI : ∀ a ∈ I, aeval z a = 0 := fun a ha => by
     simpa [M] using (sup_le hIndexJ (Ideal.pow_le_self two_ne_zero) : I ≤ M) ha
   set ev : (MvPolynomial σ K ⧸ I) →ₐ[K] K := Ideal.Quotient.liftₐ I (aeval z) hI
-  have hRealization : ∀ f, ev (Ideal.Quotient.mk I f) = eval z f := fun f => by
+  have hEval75 : ∀ f, ev (Ideal.Quotient.mk I f) = eval z f := fun f => by
     change aeval z f = eval z f
     simp
   have hsq : ∀ u v, ev u = 0 → ev v = 0 → u * v = 0 := by
-    intro u v hu hWitness
+    intro u v hu hv
     obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective u
     obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective v
-    rw [hRealization] at hu hWitness
+    rw [hEval75] at hu hv
     rw [← map_mul, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.mem_sup_right (pow_two M ▸ Ideal.mul_mem_mul (RingHom.mem_ker.2 hu) (RingHom.mem_ker.2 hWitness))
+    exact Ideal.mem_sup_right (pow_two M ▸ Ideal.mul_mem_mul (RingHom.mem_ker.2 hu) (RingHom.mem_ker.2 hv))
   intro f hf
   by_contra hfI
   set x := Ideal.Quotient.mk I f
@@ -39,14 +39,14 @@ private theorem eval_ker_le_sup_sq_of_rigidity {K σ : Type} [Field K] (J : Idea
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h
     have hc0 : c = 0 := by
       have := congrArg ev hc
-      rwa [map_smul, map_one, smul_eq_mul, mul_one, hRealization, RingHom.mem_ker.1 hf] at this
+      rwa [map_smul, map_one, smul_eq_mul, mul_one, hEval75, RingHom.mem_ker.1 hf] at this
     exact hfI (Ideal.Quotient.eq_zero_iff_mem.1 (by show x = 0; rw [← hc, hc0, zero_smul]))
-  obtain ⟨φ, hPhi3, hφ1⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
+  obtain ⟨φ, hPhiX, hφ1⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
   have hPhiOne2 : φ 1 = 0 := by
     have : φ 1 ∈ (K ∙ (1 : MvPolynomial σ K ⧸ I)).map φ :=
       Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self 1)
     simpa [hφ1] using this
-  have hLeibniz4 : ∀ u v, φ (u * v) = ev u * φ v + ev v * φ u := by
+  have hLeibniz : ∀ u v, φ (u * v) = ev u * φ v + ev v * φ u := by
     intro u v
     have h0 := hsq (u - algebraMap K _ (ev u)) (v - algebraMap K _ (ev v)) (by simp) (by simp)
     have key : u * v = algebraMap K _ (ev u) * v + algebraMap K _ (ev v) * u -
@@ -59,18 +59,18 @@ private theorem eval_ker_le_sup_sq_of_rigidity {K σ : Type} [Field K] (J : Idea
   have hl : ∀ u, (l u).fst = ev u ∧ (l u).snd = φ u := fun u => by simp [l]
   let ψ : (MvPolynomial σ K ⧸ I) →ₐ[K] DualNumber K := AlgHom.ofLinearMap l
     (TrivSqZeroExt.ext (by simp [hl]) (by simp [hl, hPhiOne2]))
-    (fun u v => TrivSqZeroExt.ext (by simp [hl]) (by simp [hl, hLeibniz4, TrivSqZeroExt.snd_mul]; ring))
+    (fun u v => TrivSqZeroExt.ext (by simp [hl]) (by simp [hl, hLeibniz, TrivSqZeroExt.snd_mul]; ring))
   set ψ' := ψ.comp (Ideal.Quotient.mkₐ K I)
-  have hsnd := hGenAux (fun i => ψ' (X i)) (fun i => by simp [ψ', ψ, hl, hRealization])
+  have hsnd := hExt9 (fun i => ψ' (X i)) (fun i => by simp [ψ', ψ, hl, hEval75])
     (fun p hp => by
       rw [show (aeval fun i => ψ' (X i)) = ψ' from (aeval_unique ψ').symm]
       simp only [ψ', AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
       rw [Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_sup_left hp), map_zero])
   have hψ : ψ' = (TrivSqZeroExt.inlAlgHom K K K).comp (aeval z) := by
     refine MvPolynomial.algHom_ext fun i => TrivSqZeroExt.ext ?_ ?_
-    · simp [ψ', ψ, hl, hRealization]
+    · simp [ψ', ψ, hl, hEval75]
     · simpa using hsnd i
-  apply hPhi3
+  apply hPhiX
   have := congrArg (fun t => (t f).snd) hψ
   simpa [ψ', ψ, hl, x] using this
 
@@ -78,37 +78,37 @@ private theorem minimal_prime_of_le_sup_sq {A : Type} [CommRing A] [IsNoetherian
     {J M : Ideal A} [hM : M.IsMaximal] (hIndexJ : J ≤ M) (h : M ≤ J ⊔ M ^ 2) : M ∈ J.minimalPrimes := by
   set f := Ideal.Quotient.mk J
   have hfg : (M.map f).FG := IsNoetherian.noetherian _
-  have hIdempotent : IsIdempotentElem (M.map f) := by
+  have hIdem : IsIdempotentElem (M.map f) := by
     refine le_antisymm Ideal.mul_le_right ?_
     calc M.map f ≤ (J ⊔ M ^ 2).map f := Ideal.map_mono h
       _ = M.map f * M.map f := by
         rw [Ideal.map_sup, Ideal.map_quotient_self, bot_sup_eq, pow_two, Ideal.map_mul]
-  obtain ⟨e, he, hMAux2⟩ := (Ideal.isIdempotentElem_iff_of_fg _ hfg).1 hIdempotent
-  have hSmallBound3 : e ∈ M.map f := hMAux2 ▸ Submodule.mem_span_singleton_self e
-  obtain ⟨a, haM, rfl⟩ := (Ideal.mem_map_iff_of_surjective f Ideal.Quotient.mk_surjective).1 hSmallBound3
-  refine ⟨⟨hM.isPrime, hIndexJ⟩, fun Q ⟨hQ, hJQ⟩ hImage => ?_⟩
-  have h1 : a * (1 - a) ∈ Q := hJQ <| Ideal.Quotient.eq_zero_iff_mem.1 <| by
+  obtain ⟨e, he, hSpanEq⟩ := (Ideal.isIdempotentElem_iff_of_fg _ hfg).1 hIdem
+  have heMem : e ∈ M.map f := hSpanEq ▸ Submodule.mem_span_singleton_self e
+  obtain ⟨a, haM, rfl⟩ := (Ideal.mem_map_iff_of_surjective f Ideal.Quotient.mk_surjective).1 heMem
+  refine ⟨⟨hM.isPrime, hIndexJ⟩, fun Q ⟨hQ, hQLe⟩ hQLeM => ?_⟩
+  have h1 : a * (1 - a) ∈ Q := hQLe <| Ideal.Quotient.eq_zero_iff_mem.1 <| by
     rw [map_mul, map_sub, map_one, mul_sub, mul_one, he.eq, sub_self]
   have h2 : 1 - a ∉ Q := fun h => hM.ne_top <| (Ideal.eq_top_iff_one _).2 <| by
-    simpa using M.add_mem haM (hImage h)
-  have hQEstimate : a ∈ Q := (hQ.mem_or_mem h1).resolve_right h2
+    simpa using M.add_mem haM (hQLeM h)
+  have haMem : a ∈ Q := (hQ.mem_or_mem h1).resolve_right h2
   intro x hx
   have hx' : f x ∈ Ideal.span {f a} := by
     have := Ideal.mem_map_of_mem f hx
-    rwa [hMAux2] at this
+    rwa [hSpanEq] at this
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.1 hx'
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective c
   have hJ' : c * a - x ∈ J := Ideal.Quotient.eq.1 (by rw [map_mul]; exact hc)
-  simpa using Q.sub_mem (Q.mul_mem_left c hQEstimate) (hJQ hJ')
+  simpa using Q.sub_mem (Q.mul_mem_left c haMem) (hQLe hJ')
 
 private theorem finite_locus_of_dual_number_rigidity {R K σ τ : Type} [CommRing R] [Field K] [Algebra R K] [Finite σ]
     (P : τ → MvPolynomial σ R) (m : MvPolynomial σ R)
-    (hGenAux : ∀ b b' : σ → DualNumber K, (∀ i, (b i).fst = (b' i).fst) → IsUnit (aeval b m) →
+    (hExt9 : ∀ b b' : σ → DualNumber K, (∀ i, (b i).fst = (b' i).fst) → IsUnit (aeval b m) →
       (∀ i, aeval b (P i) = 0 ∧ aeval b' (P i) = 0) → b = b') :
     {b : σ → K | aeval b m ≠ 0 ∧ ∀ i, aeval b (P i) = 0}.Finite := by
   set S := {b : σ → K | aeval b m ≠ 0 ∧ ∀ i, aeval b (P i) = 0}
   set J : Ideal (MvPolynomial σ K) := Ideal.span (Set.range fun i => map (algebraMap R K) (P i))
-  have hJ7 : ∀ z ∈ S, J ≤ RingHom.ker (eval z) := fun z hz => Ideal.span_le.2 <| by
+  have hJLeKer : ∀ z ∈ S, J ≤ RingHom.ker (eval z) := fun z hz => Ideal.span_le.2 <| by
     rintro _ ⟨i, rfl⟩
     simpa [RingHom.mem_ker, eval_map, ← aeval_def] using hz.2 i
   have hinl : ∀ (z : σ → K) (p : MvPolynomial σ R),
@@ -118,17 +118,17 @@ private theorem finite_locus_of_dual_number_rigidity {R K σ τ : Type} [CommRin
     | C r => simp only [aeval_C]; rfl
     | add p q hp hq => simp [hp, hq, TrivSqZeroExt.inl_add]
     | mul_X p i hp => simp [hp, TrivSqZeroExt.inl_mul]
-  have hMin2 : ∀ z ∈ S, RingHom.ker (eval z) ∈ J.minimalPrimes := by
+  have hKerMinimal : ∀ z ∈ S, RingHom.ker (eval z) ∈ J.minimalPrimes := by
     intro z hz
     have : (RingHom.ker (eval z : MvPolynomial σ K →+* K)).IsMaximal :=
       RingHom.ker_isMaximal_of_surjective _ fun c => ⟨C c, eval_C c⟩
-    refine minimal_prime_of_le_sup_sq (hJ7 z hz) (eval_ker_le_sup_sq_of_rigidity J z (hJ7 z hz) ?_)
-    intro b hb hNotMem2 i
-    have h := hGenAux (fun i => TrivSqZeroExt.inl (z i)) b (fun i => by simp [hb i])
+    refine minimal_prime_of_le_sup_sq (hJLeKer z hz) (eval_ker_le_sup_sq_of_rigidity J z (hJLeKer z hz) ?_)
+    intro b hb hbVal i
+    have h := hExt9 (fun i => TrivSqZeroExt.inl (z i)) b (fun i => by simp [hb i])
       (by rw [hinl, TrivSqZeroExt.isUnit_iff_isUnit_fst, TrivSqZeroExt.fst_inl]
           exact isUnit_iff_ne_zero.2 hz.1)
       (fun i => ⟨by rw [hinl, hz.2 i, TrivSqZeroExt.inl_zero],
-        by rw [← aeval_map_algebraMap K]; exact hNotMem2 _ (Ideal.subset_span ⟨i, rfl⟩)⟩)
+        by rw [← aeval_map_algebraMap K]; exact hbVal _ (Ideal.subset_span ⟨i, rfl⟩)⟩)
     rw [← h]
     simp
   have hinj : Set.InjOn (fun z : σ → K => RingHom.ker (eval z)) S := by
@@ -139,7 +139,7 @@ private theorem finite_locus_of_dual_number_rigidity {R K σ τ : Type} [CommRin
       simp [RingHom.mem_ker]
     simpa [RingHom.mem_ker, sub_eq_zero, eq_comm] using hi
   exact Set.Finite.of_finite_image ((Ideal.finite_minimalPrimes_of_isNoetherianRing _ J).subset
-    (by rintro _ ⟨z, hz, rfl⟩; exact hMin2 z hz)) hinj
+    (by rintro _ ⟨z, hz, rfl⟩; exact hKerMinimal z hz)) hinj
 
 private theorem exists_finite_specialization_data {R K σ τ : Type} [CommRing R] [Field K] [IsAlgClosed K]
     [Algebra R K] [Finite σ] (P : τ → MvPolynomial σ R) (m : MvPolynomial σ R) (Z : Finset (σ → K))
@@ -164,8 +164,8 @@ private theorem exists_finite_specialization_data {R K σ τ : Type} [CommRing R
       rw [map_mul]
       by_cases hm : aeval x m = 0
       · rw [aeval_map_algebraMap, hm, zero_mul]
-      · have hXBound4 : x ∈ Z := (hDataZ x).2 ⟨hm, hP⟩
-        rw [map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨x, hXBound4⟩) (by simp), mul_zero]
+      · have hxZ : x ∈ Z := (hDataZ x).2 ⟨hm, hP⟩
+        rw [map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨x, hxZ⟩) (by simp), mul_zero]
     obtain ⟨N, hN⟩ := hmem
     obtain ⟨q, hq⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 hN
     exact ⟨N, q, by rw [← hq]; rfl⟩
@@ -179,9 +179,9 @@ private theorem exists_finite_specialization_data {R K σ τ : Type} [CommRing R
   refine ⟨hT.toFinset, ?_⟩
   intro R' hR' L _ ρ b hm hP
   rw [Set.Finite.coe_toFinset] at hR'
-  have hCoord : ∀ z ∈ Z, ∀ j, z j ∈ R' := fun z hz j =>
+  have hCoordMem : ∀ z ∈ Z, ∀ j, z j ∈ R' := fun z hz j =>
     hR' (Or.inl (Set.mem_biUnion (Finset.mem_coe.2 hz) ⟨j, rfl⟩))
-  let pt : Z → σ → R' := fun z j => ⟨(z : σ → K) j, hCoord z z.2 j⟩
+  let pt : Z → σ → R' := fun z j => ⟨(z : σ → K) j, hCoordMem z z.2 j⟩
   by_contra hNonzero
   have hne' : ∀ z : Z, ∃ j, b j ≠ ρ (pt z j) := by
     intro z
@@ -202,26 +202,26 @@ private theorem exists_finite_specialization_data {R K σ τ : Type} [CommRing R
   choose Q hQ using hlift
   have hRK : (algebraMap R' K).comp (algebraMap R R') = algebraMap R K :=
     (IsScalarTower.algebraMap_eq R R' K).symm
-  have auxiliaryBlockCompatibility : (map (algebraMap R R') m * ∏ z : Z, (X (c z) - C (pt z (c z)))) ^ N c =
+  have hPowEq : (map (algebraMap R R') m * ∏ z : Z, (X (c z) - C (pt z (c z)))) ^ N c =
       ∑ i ∈ (q c).support, Q i * map (algebraMap R R') (P i) := by
     apply map_injective (algebraMap R' K) Subtype.val_injective
-    have hProdBound : ∏ z : Z, map (algebraMap R' K) (X (c z) - C (pt z (c z))) =
+    have hProdMap : ∏ z : Z, map (algebraMap R' K) (X (c z) - C (pt z (c z))) =
         ∏ z : Z, (X (c z) - C ((z : σ → K) (c z))) :=
       Finset.prod_congr rfl fun z _ => by simp [pt]
-    rw [map_pow, map_mul, map_prod, map_sum, map_map, hRK, hProdBound, hq c, Finsupp.sum]
+    rw [map_pow, map_mul, map_prod, map_sum, map_map, hRK, hProdMap, hq c, Finsupp.sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, hQ, map_map, hRK]
-  have hRealization := congrArg (eval₂Hom ρ b) auxiliaryBlockCompatibility
+  have hEval75 := congrArg (eval₂Hom ρ b) hPowEq
   simp only [map_pow, map_mul, map_prod, map_sum, map_sub, coe_eval₂Hom, eval₂_map, eval₂_X,
-    eval₂_C, hP, mul_zero, Finset.sum_const_zero] at hRealization
-  rcases mul_eq_zero.1 (pow_eq_zero_iff'.1 hRealization).1 with h | h
+    eval₂_C, hP, mul_zero, Finset.sum_const_zero] at hEval75
+  rcases mul_eq_zero.1 (pow_eq_zero_iff'.1 hEval75).1 with h | h
   · exact hm h
   · obtain ⟨z, -, hz⟩ := Finset.prod_eq_zero_iff.1 h
     exact hc z (sub_eq_zero.1 hz)
 
 theorem base_locus_finite_step : DualNumberLifting := by
-  intro R K σ τ _ _ _ _ _ _ P m hGenAux
-  have hfin := finite_locus_of_dual_number_rigidity P m hGenAux
+  intro R K σ τ _ _ _ _ _ _ P m hExt9
+  have hfin := finite_locus_of_dual_number_rigidity P m hExt9
   have hDataZ : ∀ b, b ∈ hfin.toFinset ↔ aeval b m ≠ 0 ∧ ∀ i, aeval b (P i) = 0 := fun b => by simp
   obtain ⟨T, hT⟩ := exists_finite_specialization_data P m hfin.toFinset hDataZ
   exact ⟨hfin.toFinset, T, hDataZ, hT⟩

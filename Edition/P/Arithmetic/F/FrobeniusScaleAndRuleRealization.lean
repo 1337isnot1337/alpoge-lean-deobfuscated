@@ -15,25 +15,25 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 theorem exists_edge_slope_lower_bound {Q J : ℝ} {K : ℕ} (hQ : 2 ≤ Q) (hK : 0 < K) (hProdLe4 : K ≤ Q ^ 6) (hIndexJ : Q ^ (200 * K) ≤ J) :
     ∃ t : ℝ, Q ^ 200 ≤ t ∧ t ^ K ≤ J ∧ Real.log J ≤ t := by
-  have hQZero2 : 0 < Q := by linarith
-  have hJ8 : 0 < J := (pow_pos hQZero2 _).trans_le hIndexJ
+  have hQPos : 0 < Q := by linarith
+  have hJPos2 : 0 < J := (pow_pos hQPos _).trans_le hIndexJ
   have K0 : (0 : ℝ) < K := Nat.cast_pos.2 hK
   have hL : 200 * (K : ℝ) * Real.log Q ≤ Real.log J := by
-    have := Real.log_le_log (pow_pos hQZero2 _) hIndexJ
+    have := Real.log_le_log (pow_pos hQPos _) hIndexJ
     rw [Real.log_pow] at this
     exact_mod_cast this
   obtain ⟨x, hx⟩ : ∃ x, Real.log J = K * (x + x) := ⟨Real.log J / K / 2, by field_simp; ring⟩
   have hQx : Q ^ 100 ≤ Real.exp x := by
-    rw [← Real.exp_log (pow_pos hQZero2 100), Real.exp_le_exp, Real.log_pow]
+    rw [← Real.exp_log (pow_pos hQPos 100), Real.exp_le_exp, Real.log_pow]
     push_cast
     refine le_of_mul_le_mul_left ?_ K0
     linarith
   refine ⟨Real.exp (x + x), ?_, ?_, ?_⟩
   · rw [Real.exp_add, show 200 = 100 + 100 from rfl, pow_add]
-    exact mul_le_mul hQx hQx (pow_pos hQZero2 _).le (Real.exp_pos _).le
-  · rw [← Real.exp_nat_mul, ← hx, Real.exp_log hJ8]
+    exact mul_le_mul hQx hQx (pow_pos hQPos _).le (Real.exp_pos _).le
+  · rw [← Real.exp_nat_mul, ← hx, Real.exp_log hJPos2]
   · have h₁ : 2 * (K : ℝ) ≤ Real.exp x :=
-      calc 2 * (K : ℝ) ≤ Q * Q ^ 6 := mul_le_mul hQ hProdLe4 K0.le hQZero2.le
+      calc 2 * (K : ℝ) ≤ Q * Q ^ 6 := mul_le_mul hQ hProdLe4 K0.le hQPos.le
         _ = Q ^ 7 := by ring
         _ ≤ Q ^ 100 := pow_le_pow_right₀ (by linarith) (by norm_num)
         _ ≤ _ := hQx
@@ -69,30 +69,30 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
   obtain ⟨A⟩ := cone_input_of_imported_model witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
-  obtain ⟨-, n0, hQ, hNormEq2⟩ := stageHypotheses_bounds hyp
+  obtain ⟨-, n0, hQ, hHypTail⟩ := stageHypotheses_bounds hyp
   have mono := scale_exponent_mono hn
-  have k1_2 : 0 < combinedLiftExponent T.n := by unfold combinedLiftExponent; omega
+  have hLiftExpPos : 0 < combinedLiftExponent T.n := by unfold combinedLiftExponent; omega
   have low : (100 * m ^ 3) ^ (200 * combinedLiftExponent T.n) ≤ poweredCubicBound a m := Nat.pow_le_pow_right (by omega) (by omega)
-  have ResidueVector : 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
-    generalize 100 * m ^ 3 = Q at hQ hNormEq2
+  have hConstLe : 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
+    generalize 100 * m ^ 3 = Q at hQ hHypTail
     have h₁ : hWMeasurable 2000 T.n + 1 ≤ Q * Q := le_trans (by unfold hWMeasurable; omega) (Nat.mul_le_mul_right Q hQ)
     calc 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ Q ^ 3 * (Q * Q) ^ 3 :=
           Nat.mul_le_mul (le_trans (by norm_num) (Nat.pow_le_pow_left hQ 3)) (Nat.pow_le_pow_left h₁ 3)
       _ = Q ^ 9 := by ring
       _ ≤ Q ^ 200 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  obtain ⟨t, hQLe2, hK, hlog⟩ := exists_edge_slope_lower_bound (Q := ((100 * m ^ 3 : ℕ) : ℝ)) (J := J)
-    (by exact_mod_cast le_trans (by norm_num) hQ) k1_2
-    ((Nat.cast_le.2 (scale_exponent_le_pow_six hQ hNormEq2)).trans_eq (Nat.cast_pow _ _))
+  obtain ⟨t, hTSpec, hK, hHolomorphicLog⟩ := exists_edge_slope_lower_bound (Q := ((100 * m ^ 3 : ℕ) : ℝ)) (J := J)
+    (by exact_mod_cast le_trans (by norm_num) hQ) hLiftExpPos
+    ((Nat.cast_le.2 (scale_exponent_le_pow_six hQ hHypTail)).trans_eq (Nat.cast_pow _ _))
     ((Nat.cast_pow _ _).symm.trans_le ((Nat.cast_le.2 low).trans hIndexJ))
   have hT : 10 ^ 6 * ((hWMeasurable 2000 T.n : ℝ) + 1) ^ 3 ≤ t := by
-    refine le_trans ?_ hQLe2
+    refine le_trans ?_ hTSpec
     rw [← Nat.cast_pow (100 * m ^ 3)]
-    refine le_trans (le_of_eq ?_) (Nat.cast_le.2 ResidueVector)
+    refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hlog) hQ hNormEq2 hQLe2
-  obtain ⟨S, num, hundred_le_lam, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK hlog s₁ s₂
-  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws slope_one_ingredients ⟨num, hundred_le_lam, hQ, n0, hNormEq2, hQLe2, sizes⟩ hyp
+  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hHolomorphicLog) hQ hHypTail hTSpec
+  obtain ⟨S, num, hNumSpec, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK hHolomorphicLog s₁ s₂
+  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws slope_one_ingredients ⟨num, hNumSpec, hQ, n0, hHypTail, hTSpec, sizes⟩ hyp
     (Nat.pow_le_pow_right (by omega) (by omega))
 
 open LiftedConstraints in

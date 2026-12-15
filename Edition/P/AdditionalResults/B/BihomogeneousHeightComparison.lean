@@ -21,10 +21,10 @@ structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) wh
   isPreconnected : IsPreconnected domain
   hSiegel4 : reduced ⊆ domain
   stageCompat : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
-  baseBound4 : ∀ s a, ∃ B, HasBoundedFourierExpansion domain B fun ξ => base s ξ a
-  unitBound2 :
+  hBaseExp : ∀ s a, ∃ B, HasBoundedFourierExpansion domain B fun ξ => base s ξ a
+  hFibreExp :
     ∀ s b, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ * fibre s ξ b
-  bounded_fourier_scaled_frame_form :
+  hFormExp :
     ∀ s j, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ ^ m * form s ξ j
   conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ hsMem20 ∈ domain, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
     base s ξ = c • base s' hsMem20 ∧
@@ -37,7 +37,7 @@ structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) wh
     ∀ s, ∀ ξ ∈ U, (∀ a, ‖base s ξ a‖ ≤ C) ∧ (∀ b, ‖fibre s ξ b‖ ≤ C) ∧ ∀ j, ‖form s ξ j‖ ≤ C
   lower : ∀ s, ∀ ξ ∈ reduced, (∃ a, 1 / 2 ≤ ‖base s ξ a‖) ∧ ∃ b, 1 / 2 ≤ ‖fibre s ξ b‖
   compact : ∀ r : ℝ, ∃ K, IsCompact K ∧ K ⊆ domain ∧ ∀ ξ ∈ reduced, size ξ ≤ r → ξ ∈ K
-  coordBound : ∀ s, ∀ ξ ∈ reduced, ∀ (c d : ℂ) (v : σ → ℂ),
+  hDerivEq29 : ∀ s, ∀ ξ ∈ reduced, ∀ (c d : ℂ) (v : σ → ℂ),
     (∀ a, HasDerivAt (fun t : ℂ => base s (ξ + t • v) a) (c * base s ξ a) 0) →
     (∀ b, HasDerivAt (fun t : ℂ => fibre s (ξ + t • v) b) (d * fibre s ξ b) 0) → v = 0
 
@@ -93,7 +93,7 @@ private theorem differentiable_at_zero_along_line2 {H : Set (σ → ℂ)} {F : (
     simpa using (ha.analytic_on_nhd hH ξ hξ).differentiableAt) (by fun_prop)
 
 private theorem has_deriv_at_of_mul_eq_scaled {G f : ℂ → ℂ} {c : ℂ} (hG : DifferentiableAt ℂ G 0)
-    (hG7 : G 0 ≠ 0)
+    (hG0Ne : G 0 ≠ 0)
     (hf : DifferentiableAt ℂ f 0) (h : HasDerivAt (fun t => G t * f t) (c * (G 0 * f 0)) 0) :
     HasDerivAt f ((c - deriv G 0 / G 0) * f 0) 0 := by
   have e := (hG.hasDerivAt.fun_mul hf.hasDerivAt).unique h
@@ -106,9 +106,9 @@ private theorem BihomogeneousSystem.form_block_norm_lower_bound (hl : X.HasExpon
     ∃ c > (0 : ℝ), ∀ s, ∀ ξ ∈ X.reduced,
     ‖fourierMonomial X.denominator ξ‖ ^ (m * e + 1) * (c * Real.exp (-(e * r * X.size ξ))) ≤
       ‖X.abelian_unit_and_product_data χ e n s ξ ∘ Prod.map .inr id‖ := by
-  obtain ⟨c, hc, exists_cubic_dominant⟩ := hl
+  obtain ⟨c, hc, hBoundLe16⟩ := hl
   refine ⟨c ^ e / 4, by positivity, fun s ξ hξ => ?_⟩
-  obtain ⟨j, hj⟩ := exists_cubic_dominant s ξ hξ
+  obtain ⟨j, hj⟩ := hBoundLe16 s ξ hξ
   obtain ⟨⟨a, ha⟩, b, hb⟩ := X.lower s ξ hξ
   refine le_trans ?_ (norm_le_pi_norm _ (j, a, b))
   simp only [Function.comp, Prod.map, id, BihomogeneousSystem.abelian_unit_and_product_data, Sum.elim_inr, norm_mul, norm_pow]
@@ -138,7 +138,7 @@ private theorem BihomogeneousSystem.selected_product_norm_upper_bound (hχ : X.H
     exact pow_le_pow_right₀ (le_max_right _ _) (Finset.card_le_univ _)
   have h4 := h1 u.1
   have h5 := h2 u.2
-  have h6 := (norm_nonneg _).trans hc
+  have hcNonneg := (norm_nonneg _).trans hc
   have h7 := (norm_nonneg _).trans h4
   simp only [BihomogeneousSystem.abelian_unit_and_product_data, Sum.elim_inl, Bool.cond_true]
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ c)]
@@ -154,39 +154,39 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
   intro s ξ hξ c v h
   rw [hr] at hξ
   rw [hWitness] at h
-  obtain ⟨c₀, hc₀, exists_cubic_dominant⟩ := hl
-  obtain ⟨j, hj⟩ := exists_cubic_dominant s ξ hξ
+  obtain ⟨c₀, hc₀, hBoundLe16⟩ := hl
+  obtain ⟨j, hj⟩ := hBoundLe16 s ξ hξ
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
   have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
-  have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
-  have hInvJNonneg : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
+  have hFibreNeZero : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
+  have hFormNe : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
   have ne := fourier_monomial_ne_zero2 X.denominator
-  have standardPencil : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
+  have hDenomDiff : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
     unfold fourierMonomial
     fun_prop
   have dA (a) : DifferentiableAt ℂ (fun t : ℂ => X.base s (ξ + t • v) a) 0 :=
-    differentiable_at_zero_along_line2 (X.baseBound4 s a) X.isOpen mem v
-  have hMAux (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
+    differentiable_at_zero_along_line2 (X.hBaseExp s a) X.isOpen mem v
+  have hFibreDiff (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
     simpa only [mul_div_cancel_left₀ _ (ne _)] using
-      (differentiable_at_zero_along_line2 (X.unitBound2 s b) X.isOpen mem v).fun_div standardPencil (ne _)
-  have hSplitBound : DifferentiableAt ℂ (fun t : ℂ => X.form s (ξ + t • v) j) 0 := by
+      (differentiable_at_zero_along_line2 (X.hFibreExp s b) X.isOpen mem v).fun_div hDenomDiff (ne _)
+  have hDiff : DifferentiableAt ℂ (fun t : ℂ => X.form s (ξ + t • v) j) 0 := by
     simpa only [mul_div_cancel_left₀ _ (pow_ne_zero m (ne _))] using
-      (differentiable_at_zero_along_line2 (X.bounded_fourier_scaled_frame_form s j) X.isOpen mem v).fun_div (standardPencil.fun_pow m)
+      (differentiable_at_zero_along_line2 (X.hFormExp s j) X.isOpen mem v).fun_div (hDenomDiff.fun_pow m)
         (pow_ne_zero m (ne _))
-  have hApprox12 := (standardPencil.fun_pow (m * e + 1)).fun_mul (hSplitBound.fun_pow e)
-  have hA (a) := has_deriv_at_of_mul_eq_scaled (c := c) (hApprox12.fun_mul (hMAux b₀)) (by
-    simp [ne, hInvJNonneg, prodB]) (dA a) (by
+  have hPowMul := (hDenomDiff.fun_pow (m * e + 1)).fun_mul (hDiff.fun_pow e)
+  have hA (a) := has_deriv_at_of_mul_eq_scaled (c := c) (hPowMul.fun_mul (hFibreDiff b₀)) (by
+    simp [ne, hFormNe, hFibreNeZero]) (dA a) (by
     convert h (j, a, b₀) using 2 <;>
     · simp [BihomogeneousSystem.abelian_unit_and_product_data]
       ring)
-  have hB (b) := has_deriv_at_of_mul_eq_scaled (c := c) (hApprox12.fun_mul (dA a₀)) (by
-    simp [ne, hInvJNonneg, a0]) (hMAux b) (by
+  have hB (b) := has_deriv_at_of_mul_eq_scaled (c := c) (hPowMul.fun_mul (dA a₀)) (by
+    simp [ne, hFormNe, a0]) (hFibreDiff b) (by
     convert h (j, a₀, b) using 2 <;>
     · simp [BihomogeneousSystem.abelian_unit_and_product_data]
       ring)
   simp only [zero_smul, add_zero] at hA hB
-  exact X.coordBound s ξ hξ _ _ v hA hB
+  exact X.hDerivEq29 s ξ hξ _ _ v hA hB
 
 theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBaseDecay χ t) (hl : X.HasExponentialFormLowerBound r) (he : e * r < t)
     {B : ℕ}
@@ -200,8 +200,8 @@ theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBa
   have pos (ξ) : 0 < ‖fourierMonomial X.denominator ξ‖ ^ (m * e + 1) :=
     pow_pos (norm_pos_iff.2 (fourier_monomial_ne_zero2 _ _)) _
   refine ⟨K, hK, hd ▸ sub, fun ξ hξ h0 => ?_, fun ξ hξ h => ?_⟩
-  · obtain ⟨s', hsMem20, hXi, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
-    have h1 := low s' hsMem20 (hr ▸ hXi)
+  · obtain ⟨s', hsMem20, hReduced25, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
+    have h1 := low s' hsMem20 (hr ▸ hReduced25)
     have h2 : Y.value s' hsMem20 ∘ Prod.map Sum.inr id = 0 := by
       rw [h] at h0
       exact (smul_eq_zero_iff_right ha).1 h0
@@ -353,7 +353,7 @@ private theorem BihomogeneousSystem.denominator_pow_le_combined_norm (χ : γ �
 theorem BihomogeneousSystem.exists_system_of_product_data {A : ℕ} (hA : X.Sized2 A) (hn : Fintype.card γ + n = k * e) :
     ∃ Y : System σ _ S (combinedSystemBound A k m e),
       Y.domain = X.domain ∧ Y.reduced = X.reduced ∧ Y.value = X.abelian_unit_and_product_data χ e n := by
-  have exists_cubic_dominant : A + 1 ≤ combinedSystemBound A k m e :=
+  have hBoundLe16 : A + 1 ≤ combinedSystemBound A k m e :=
     (Nat.le_mul_of_pos_right _ (by omega)).trans (linear_bound_le_combined_system_bound A k m e)
   have hσ := hA.card.1
   have hS := hA.card.2.2.2.2
@@ -442,8 +442,8 @@ theorem BihomogeneousSystem.base_fibre_log_height_le_form {A : ℕ} (hA : X.Size
     rw [Fintype.card_prod]
     exact Nat.mul_le_mul (by omega) c₂
   obtain ⟨y₀, x₀⟩ : X.base s ξ ≠ 0 ∧ X.fibre s ξ ≠ 0 := by
-    obtain ⟨s', hsMem20, hXi, c', d', c₀, d₀, e₁, e₂, -⟩ := X.reduce s ξ hξ
-    obtain ⟨⟨a', h₁⟩, b', h₂⟩ := X.lower s' hsMem20 hXi
+    obtain ⟨s', hsMem20, hReduced25, c', d', c₀, d₀, e₁, e₂, -⟩ := X.reduce s ξ hξ
+    obtain ⟨⟨a', h₁⟩, b', h₂⟩ := X.lower s' hsMem20 hReduced25
     rw [e₁, e₂]
     refine ⟨smul_ne_zero c₀ fun z => ?_, smul_ne_zero d₀ fun z => ?_⟩
     · norm_num [z] at h₁

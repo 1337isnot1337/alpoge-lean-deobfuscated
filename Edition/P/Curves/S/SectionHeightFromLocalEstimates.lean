@@ -33,21 +33,21 @@ theorem log_scaled_prod_rpow_inv {ι : Type} (Z : Finset ι) (x : ι → ℝ) (c
 
 theorem height_bound_of_section_data : SectionHeightStep := by
   intro G gauge mass logDerivPairing compare param scale m k M N δ hm hδ
-  obtain ⟨δ', hDeltaDef5⟩ : ∃ δ' : ℝ, δ' = δ / (k * m * M + 1) := ⟨_, rfl⟩
-  have hkm2 : (0 : ℝ) ≤ k * m * M := by positivity
-  have hDeltaPos : 0 < δ' := hDeltaDef5 ▸ div_pos hδ (by linarith)
-  have hDelta15 : (k * m * M : ℝ) * δ' ≤ δ := by
-    rw [hDeltaDef5, ← mul_div_assoc, div_le_iff₀ (by linarith)]
+  obtain ⟨δ', hDeltaDef⟩ : ∃ δ' : ℝ, δ' = δ / (k * m * M + 1) := ⟨_, rfl⟩
+  have hProdNonneg : (0 : ℝ) ≤ k * m * M := by positivity
+  have hDeltaPos : 0 < δ' := hDeltaDef ▸ div_pos hδ (by linarith)
+  have hScaleLe : (k * m * M : ℝ) * δ' ≤ δ := by
+    rw [hDeltaDef, ← mul_div_assoc, div_le_iff₀ (by linarith)]
     nlinarith
-  obtain ⟨c₀, hc₀, hMass⟩ := mass m M N δ' hm hDeltaPos
+  obtain ⟨c₀, hc₀, hC0Bound⟩ := mass m M N δ' hm hDeltaPos
   refine ⟨k * m * (Real.log 2 + Real.log c₀) + (k + 2) * Real.log ((N : ℕ) : ℝ), ?_⟩
   intro E _ _ C x n n' a b H h ha hb hH hVariation hcan
-  obtain ⟨τ, l, Y, Z, hτ, hl, hY, hYAux6, hDataZ, hZc, hMemAll⟩ := hVariation
-  have hF3 : IsFunctionField2 E C.field := (G.words' E C).1
-  have hStepError : Transcendental E τ := (param E C x τ hτ).1
-  choose y hMemFilter hyAux6 bounded_cover using fun v : InfinitePlace E =>
+  obtain ⟨τ, l, Y, Z, hτ, hl, hY, hYAux, hFibreInterp, hZc, hMemAll⟩ := hVariation
+  have hWords : IsFunctionField2 E C.field := (G.words' E C).1
+  have hTransc : Transcendental E τ := (param E C x τ hτ).1
+  choose y hyMem44 hyCoord bounded_cover using fun v : InfinitePlace E =>
     hMemAll (fun N' => {e : E | ‖v.embedding e‖ ≤ ((N' : ℕ) : ℝ)}) ((gauge E).2.1 v.embedding)
-  choose y' hMemY hPlaceBound7 exists_of_cover using fun v : FinitePlace E =>
+  choose y' hyGauge hyBound14 hGaugeLift using fun v : FinitePlace E =>
     hMemAll (fun N' => {e : E | v (((N' : ℕ) : E) * e) ≤ 1}) ((gauge E).2.2 v)
   obtain ⟨A, hA⟩ : ∃ A : InfinitePlace E → ℝ, ∀ v, A v = c₀ * ∏ z ∈ Z, (max 1 (v z.2.2)⁻¹) ^ δ' :=
     ⟨_, fun _ => rfl⟩
@@ -56,35 +56,35 @@ theorem height_bound_of_section_data : SectionHeightStep := by
     exact one_le_mul_of_one_le_of_one_le hc₀
       (Finset.one_le_prod₀ fun z _ => Real.one_le_rpow (le_max_left _ _) hDeltaPos.le)
   have hfin : (Set.range fun v : FinitePlace E => (y' v).2).Finite :=
-    (hY.image Prod.snd).subset (Set.range_subset_iff.2 fun v => ⟨y' v, hMemY v, rfl⟩)
-  have hPlaceEmbedding : ∀ v : InfinitePlace E, ∀ σ, InfinitePlace.mk σ = v →
+    (hY.image Prod.snd).subset (Set.range_subset_iff.2 fun v => ⟨y' v, hyGauge v, rfl⟩)
+  have hEmbed : ∀ v : InfinitePlace E, ∀ σ, InfinitePlace.mk σ = v →
       embeddingMass σ m (y v).1 τ ≤ ENNReal.ofReal (A v) := by
     intro v σ hσ
-    have key := hMass E C.field hF3 σ τ (y v).1 H Z hStepError hDataZ hZc fun χ =>
+    have key := hC0Bound E C.field hWords σ τ (y v).1 H Z hTransc hFibreInterp hZc fun χ =>
       bounded_cover v (fun N' => {e | ‖χ.1 e‖ ≤ ((N' : ℕ) : ℝ)}) ((gauge C.field).2.1 χ.1) fun M' e he => by
-        have heBound2 : ‖v.embedding e‖ ≤ ((M' : ℕ) : ℝ) := he
+        have hNormLe : ‖v.embedding e‖ ≤ ((M' : ℕ) : ℝ) := he
         show ‖χ.1 (algebraMap E C.field e)‖ ≤ ((M' : ℕ) : ℝ)
         rw [← RingHom.comp_apply, χ.2, ← InfinitePlace.apply, hσ, ← InfinitePlace.norm_embedding_eq]
-        exact heBound2
+        exact hNormLe
     subst hσ
     rw [hA]
     simpa only [InfinitePlace.apply] using key
-  have hFourK := scale E C x ∅ m N h τ (fun v => (y v).1) (fun v => (y v).2) (fun v => (y' v).1)
-    (fun v => (y' v).2) A hm N.pos hcan hτ hfin (fun v => ⟨hYAux6 _ (hMemFilter v), hA1 v, hPlaceEmbedding v⟩)
-    fun v => ⟨hYAux6 _ (hMemY v), logDerivPairing E C.field hF3 v.1 m M N τ (y' v).1 H hStepError fun W hW => by
-      obtain ⟨z, hz, hfz⟩ := exists_of_cover v (fun M' => {e | ((M' : ℕ) : C.field) * e ∈ W})
+  have hScale := scale E C x ∅ m N h τ (fun v => (y v).1) (fun v => (y v).2) (fun v => (y' v).1)
+    (fun v => (y' v).2) A hm N.pos hcan hτ hfin (fun v => ⟨hYAux _ (hyMem44 v), hA1 v, hEmbed v⟩)
+    fun v => ⟨hYAux _ (hyGauge v), logDerivPairing E C.field hWords v.1 m M N τ (y' v).1 H hTransc fun W hW => by
+      obtain ⟨z, hz, hfz⟩ := hGaugeLift v (fun M' => {e | ((M' : ℕ) : C.field) * e ∈ W})
         ((gauge C.field).1 W) fun M' e he => by
           have := (hW (((M' : ℕ) : E) * e)).2 he
           show ((M' : ℕ) : C.field) * algebraMap E C.field e ∈ W
           simpa only [map_mul, map_natCast] using this
       exact ⟨z, hZc z hz, hfz⟩⟩
   have hcmp := compare E n n' m k N a b l (fun v => (y v).2) (fun v => (y' v).2) hm N.pos ha hb hl
-    hfin (fun v => ⟨(hYAux6 _ (hMemFilter v)).2.2, by
-      obtain ⟨j, hj⟩ := hyAux6 v
+    hfin (fun v => ⟨(hYAux _ (hyMem44 v)).2.2, by
+      obtain ⟨j, hj⟩ := hyCoord v
       exact ⟨j, fun i => by
         obtain ⟨g, hg, e⟩ := hj i
         exact ⟨g, by rw [← InfinitePlace.norm_embedding_eq]; exact hg, e⟩⟩⟩)
-    fun v => ⟨(hYAux6 _ (hMemY v)).2.2, hPlaceBound7 v⟩
+    fun v => ⟨(hYAux _ (hyGauge v)).2.2, hyBound14 v⟩
   have hT : ∑ v : InfinitePlace E, (v.mult : ℝ) * Real.log (2 * A v) ≤
       finrank ℚ E * (Real.log 2 + Real.log c₀) + δ' * (M * H) := by
     have e1 : ∀ v : InfinitePlace E, (v.mult : ℝ) * Real.log (2 * A v) = v.mult *
@@ -94,18 +94,18 @@ theorem height_bound_of_section_data : SectionHeightStep := by
       simp only [mul_add, Finset.mul_sum]
       congr 1
       exact Finset.sum_congr rfl fun _ _ => by ring
-    have hOff2 : ∑ v : InfinitePlace E, (v.mult : ℝ) = finrank ℚ E := by
+    have hMultSum : ∑ v : InfinitePlace E, (v.mult : ℝ) = finrank ℚ E := by
       exact_mod_cast InfinitePlace.sum_mult_eq
-    rw [Finset.sum_congr rfl fun v _ => e1 v, Finset.sum_add_distrib, ← Finset.sum_mul, hOff2,
+    rw [Finset.sum_congr rfl fun v _ => e1 v, Finset.sum_add_distrib, ← Finset.sum_mul, hMultSum,
       ← Finset.mul_sum, Finset.sum_comm]
     refine add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ hDeltaPos.le)
     calc ∑ z ∈ Z, ∑ v : InfinitePlace E, (v.mult : ℝ) * Real.log (max 1 (v z.2.2)⁻¹)
         ≤ ∑ _z ∈ Z, H := Finset.sum_le_sum fun z hz => (sum_infinite_log_inv_le_log_height z.2.2).trans (hZc z hz).2.2.2.2
       _ = Z.card * H := by simp
       _ ≤ M * H := by gcongr
-  have s1 := mul_le_mul_of_nonneg_left hFourK (Nat.cast_nonneg k : (0 : ℝ) ≤ k)
+  have s1 := mul_le_mul_of_nonneg_left hScale (Nat.cast_nonneg k : (0 : ℝ) ≤ k)
   have s2 := mul_le_mul_of_nonneg_left hT (by positivity : (0 : ℝ) ≤ k * m)
-  have hSumEstimate3 := mul_le_mul_of_nonneg_right hDelta15 hH
+  have hMulLe := mul_le_mul_of_nonneg_right hScaleLe hH
   nlinarith
 
 end HeightBoundOfSectionData

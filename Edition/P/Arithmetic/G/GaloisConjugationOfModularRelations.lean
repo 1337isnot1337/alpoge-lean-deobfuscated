@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedModularAlgebraGaloisCriteria
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults StatementData UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm Classical
@@ -37,7 +37,7 @@ theorem aeval_galoisTwisted {ι : Type} (k : ι → ℕ) (g : ι → ℍ → ℂ
       simp [galoisTwistedGenerators]
   exact congrArg (fun F : MvPolynomial (ι ⊕ Fin 2) ℂ →+* ℂ => F P) key
 
-theorem aeval_galoisTwisted_eq_zero (hMulTZeroEqHalf : GaloisConjugateRelations) {N : ℕ} {ι : Type} [Fintype ι] {k : ι → ℕ}
+theorem aeval_galoisTwisted_eq_zero (hConjugation2 : GaloisConjugateRelations) {N : ℕ} {ι : Type} [Fintype ι] {k : ι → ℕ}
     {g : ∀ i, ModularForm (Gamma N) (k i)} {σ : ℂ ≃+* ℂ} {u : Equiv.Perm ι} (x : ℍ × ℂ) (hN : 1 ≤ N)
     (hk : ∀ i, k (u i) = k i)
     (hcoeff : ∀ i m, σ ((qExpansion N (g i)).coeff m) = (qExpansion N (g (u i))).coeff m)
@@ -48,11 +48,11 @@ theorem aeval_galoisTwisted_eq_zero (hMulTZeroEqHalf : GaloisConjugateRelations)
   have hg : ∀ a b, a = b → ∀ m, (qExpansion N (g a)).coeff m = (qExpansion N (g b)).coeff m := by
     rintro a b rfl m
     rfl
-  have hCoeffEq5 : ∀ i m, σ.symm ((qExpansion N (g i)).coeff m) = (qExpansion N (g (u⁻¹ i))).coeff m := by
+  have hCoeffConj : ∀ i m, σ.symm ((qExpansion N (g i)).coeff m) = (qExpansion N (g (u⁻¹ i))).coeff m := by
     intro i m
     rw [RingEquiv.symm_apply_eq, hcoeff]
     exact hg _ _ (by simp) m
-  have h := hMulTZeroEqHalf N ι k g σ.symm u⁻¹ hN hk' hCoeffEq5 P hP
+  have h := hConjugation2 N ι k g σ.symm u⁻¹ hN hk' hCoeffConj P hP
   rw [aeval_galoisTwisted]
   rw [h]
   simp
@@ -61,30 +61,30 @@ end GaloisRelationsTransfer
 
 open GaloisRelationsTransfer in
 theorem galois_conjugate_relations : GaloisRelationsTransfer := by
-  intro hMulTZeroEqHalf N ι _ k g σ u τ μ hN hk hcoeff
-  set coneGenerators := weightedGenerators k fun i => g i
+  intro hConjugation2 N ι _ k g σ u τ μ hN hk hcoeff
+  set polyMap := weightedGenerators k fun i => g i
   let Φ : MvPolynomial (ι ⊕ Fin 2) ℂ →ₐ[ℂ] ℂ := MvPolynomial.aeval (galoisTwistedGenerators k (fun i => g i) σ u (τ, μ))
-  have hA : weightedModularAlgebra k (fun i => g i) = (MvPolynomial.aeval coneGenerators).range :=
-    Algebra.adjoin_range_eq_range_aeval ℂ coneGenerators
+  have hA : weightedModularAlgebra k (fun i => g i) = (MvPolynomial.aeval polyMap).range :=
+    Algebra.adjoin_range_eq_range_aeval ℂ polyMap
   let f : MvPolynomial (ι ⊕ Fin 2) ℂ →ₐ[ℂ] weightedModularAlgebra k (fun i => g i) :=
-    (Subalgebra.equivOfEq _ _ hA).symm.toAlgHom.comp (MvPolynomial.aeval coneGenerators).rangeRestrict
+    (Subalgebra.equivOfEq _ _ hA).symm.toAlgHom.comp (MvPolynomial.aeval polyMap).rangeRestrict
   have hf : Function.Surjective f :=
-    (Subalgebra.equivOfEq _ _ hA).symm.surjective.comp (MvPolynomial.aeval coneGenerators).rangeRestrict_surjective
-  have hVal2 : ∀ P, (f P : ℍ × ℂ → ℂ) = MvPolynomial.aeval coneGenerators P := fun P => rfl
-  have hKer : RingHom.ker f.toRingHom ≤ RingHom.ker Φ.toRingHom := by
+    (Subalgebra.equivOfEq _ _ hA).symm.surjective.comp (MvPolynomial.aeval polyMap).rangeRestrict_surjective
+  have hfEval : ∀ P, (f P : ℍ × ℂ → ℂ) = MvPolynomial.aeval polyMap P := fun P => rfl
+  have hKerLe : RingHom.ker f.toRingHom ≤ RingHom.ker Φ.toRingHom := by
     intro P hP
     rw [RingHom.mem_ker] at hP ⊢
-    have h0 : MvPolynomial.aeval coneGenerators P = 0 := by
-      rw [← hVal2]
+    have h0 : MvPolynomial.aeval polyMap P = 0 := by
+      rw [← hfEval]
       exact congrArg Subtype.val hP
-    exact aeval_galoisTwisted_eq_zero hMulTZeroEqHalf (τ, μ) hN hk hcoeff h0
-  let ψ := AlgHom.liftOfSurjective f hf Φ hKer
+    exact aeval_galoisTwisted_eq_zero hConjugation2 (τ, μ) hN hk hcoeff h0
+  let ψ := AlgHom.liftOfSurjective f hf Φ hKerLe
   have hgen : ∀ j, ψ (weightedGenerator k (fun i => g i) j) = galoisTwistedGenerators k (fun i => g i) σ u (τ, μ) j := by
     intro j
     have he : weightedGenerator k (fun i => g i) j = f (MvPolynomial.X j) := by
       apply Subtype.ext
-      rw [hVal2]
-      simp [weightedGenerator, coneGenerators]
+      rw [hfEval]
+      simp [weightedGenerator, polyMap]
     rw [he, AlgHom.liftOfSurjective_apply]
     simp [Φ]
   refine ⟨ψ, fun i => ?_, ?_, ?_⟩
@@ -92,4 +92,4 @@ theorem galois_conjugate_relations : GaloisRelationsTransfer := by
   · rw [hgen]; simp [galoisTwistedGenerators, weightedGenerators, weightLift2]
   · rw [hgen]; simp [galoisTwistedGenerators, weightedGenerators, weightLift2]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

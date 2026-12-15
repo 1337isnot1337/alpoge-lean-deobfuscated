@@ -43,11 +43,11 @@ private lemma ht_div_of_coprime2 {a b : ℤ} (hab : IsCoprime a b) (hb : b ≠ 0
       field_simp
     exact_mod_cast h
   have hr : IsCoprime x.num (x.den : ℤ) := Int.isCoprime_iff_gcd_eq_one.2 x.reduced
-  have hA7 : a ∣ x.num := hab.dvd_of_dvd_mul_right ⟨(x.den : ℤ), by linear_combination -e⟩
-  have haAux6 : x.num ∣ a := hr.dvd_of_dvd_mul_right ⟨b, by linear_combination e⟩
+  have haDvdNum : a ∣ x.num := hab.dvd_of_dvd_mul_right ⟨(x.den : ℤ), by linear_combination -e⟩
+  have hNumDvdA : x.num ∣ a := hr.dvd_of_dvd_mul_right ⟨b, by linear_combination e⟩
   have hb1 : b ∣ (x.den : ℤ) := hab.symm.dvd_of_dvd_mul_left ⟨x.num, by linear_combination e⟩
   have hb2 : (x.den : ℤ) ∣ b := hr.symm.dvd_of_dvd_mul_left ⟨a, by linear_combination -e⟩
-  have hnum : x.num.natAbs = a.natAbs := Int.natAbs_eq_of_dvd_dvd haAux6 hA7
+  have hnum : x.num.natAbs = a.natAbs := Int.natAbs_eq_of_dvd_dvd hNumDvdA haDvdNum
   have hden : x.den = b.natAbs := by
     have := Int.natAbs_eq_of_dvd_dvd hb2 hb1
     simpa using this
@@ -83,19 +83,19 @@ private lemma binary_radical_bound_of_height {f : ℤ[X]} {ε A : ℝ} (hQ : Pol
     {a b : ℤ} (hab : IsCoprime a b) (hbF : b * homogenizedEval2 f a b ≠ 0) :
     max |(a : ℝ)| |(b : ℝ)| ^ ((f.natDegree : ℝ) - 1 - ε) ≤ exp A * (abcRadical (b * homogenizedEval2 f a b).natAbs : ℝ) := by
   set g : ℚ[X] := f.map (Int.castRingHom ℚ) with hg
-  have hdeg : g.natDegree = f.natDegree := natDegree_map_eq_of_injective (RingHom.injective_int _) f
+  have hDegEq : g.natDegree = f.natDegree := natDegree_map_eq_of_injective (RingHom.injective_int _) f
   have hb : b ≠ 0 := left_ne_zero_of_mul hbF
   have hF : homogenizedEval2 f a b ≠ 0 := right_ne_zero_of_mul hbF
   set x : ℚ := (a : ℚ) / b with hx
-  have hRealization := homogenized_cast_eq_eval_div f a hb
+  have hfBound := homogenized_cast_eq_eval_div f a hb
   have hgx : aeval x g ≠ 0 := by
     rw [coe_aeval_eq_eval]
     intro h
     apply hF
-    have h0 : (homogenizedEval2 f a b : ℚ) = 0 := by rw [hRealization, ← hx, ← hg, h, mul_zero]
+    have h0 : (homogenizedEval2 f a b : ℚ) = 0 := by rw [hfBound, ← hx, ← hg, h, mul_zero]
     exact_mod_cast h0
   set N : ℕ := abcRadical (b * homogenizedEval2 f a b).natAbs with hN
-  have hNBound : N ≠ 0 := (Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos).ne'
+  have hNNe : N ≠ 0 := (Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos).ne'
   have hmem : ∀ v : HeightOneSpectrum (𝓞 ℚ), 1 < v.valuation ℚ x ∨ v.valuation ℚ (aeval x g) < 1 →
       (N : 𝓞 ℚ) ∈ v.asIdeal ∨ False := by
     intro v hWitness
@@ -104,26 +104,26 @@ private lemma binary_radical_bound_of_height {f : ℤ[X]} {ε A : ℝ} (hQ : Pol
     rw [Int.cast_mul]
     by_cases hvb : v.valuation ℚ (b : ℚ) < 1
     · exact v.asIdeal.mul_mem_right _ ((valuation_int_lt_one_iff_mem v b).1 hvb)
-    have hValB : v.valuation ℚ (b : ℚ) = 1 := le_antisymm (valuation_int_cast_le_one v b) (not_lt.1 hvb)
+    have hValOne : v.valuation ℚ (b : ℚ) = 1 := le_antisymm (valuation_int_cast_le_one v b) (not_lt.1 hvb)
     refine v.asIdeal.mul_mem_left _ ((valuation_int_lt_one_iff_mem v _).1 ?_)
     rcases hWitness with hWitness | hWitness
-    · rw [hx, map_div₀, hValB, div_one] at hWitness
+    · rw [hx, map_div₀, hValOne, div_one] at hWitness
       exact absurd (valuation_int_cast_le_one v a) (not_le.2 hWitness)
-    · rw [hRealization, map_mul, map_pow, hValB, one_pow, one_mul, ← hx, ← hg, ← coe_aeval_eq_eval]
+    · rw [hfBound, map_mul, map_pow, hValOne, one_pow, one_mul, ← hx, ← hg, ← coe_aeval_eq_eval]
       exact hWitness
   have htc : truncCount2 g x ≤ log N := by
-    have h1 := log_norm_sum_le_of_cover (finite_primes_containing_nat (F := ℚ) hNBound)
+    have h1 := log_norm_sum_le_of_cover (finite_primes_containing_nat (F := ℚ) hNNe)
       (by simp : {v : HeightOneSpectrum (𝓞 ℚ) | False}.Finite) hmem
-    have h2 := integer_support_log_bound ℚ N hNBound
+    have h2 := integer_support_log_bound ℚ N hNNe
     simp only [Module.finrank_self, Nat.cast_one, div_one] at h2
     simp only [finsum_false, finsum_zero, add_zero] at h1
     rw [truncCount2, Module.finrank_self, Nat.cast_one, div_one]
     exact h1.trans h2
   have key := hQ x hgx
-  rw [hdeg, hx, ht_div_of_coprime2 hab hb, ← hx] at key
+  rw [hDegEq, hx, ht_div_of_coprime2 hab hb, ← hx] at key
   have hH : 0 < max |(a : ℝ)| |(b : ℝ)| :=
     lt_of_lt_of_le (abs_pos.2 (Int.cast_ne_zero.2 hb)) (le_max_right _ _)
-  have hNPos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hNBound
+  have hNPos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hNNe
   calc max |(a : ℝ)| |(b : ℝ)| ^ ((f.natDegree : ℝ) - 1 - ε)
       = exp (((f.natDegree : ℝ) - 1 - ε) * log (max |(a : ℝ)| |(b : ℝ)|)) := by
         rw [rpow_def_of_pos hH, mul_comm (log _)]

@@ -1,0 +1,22 @@
+/- Reading edition
+Combines shear and Witt translation estimates with embedded coordinate compatibility, last
+digit agreement and uniform model bounds to derive block torus approximation from level
+compatibility.
+-/
+
+import P.NumberFields.B.BlockTorusReductionToWittTranslationPart3
+import P.NumberFields.A.AffineTorusApproximationViaShearsPart3
+import P.NumberFields.O.OddPrimeTorusPairApproximationPart3
+import P.NumberFields.W.WittTranslationByTorusProductsPart3
+import P.NumberFields.E.EmbeddedCoordinatePairTorusCompatibilityPart3
+import P.NumberFields.E.EmbeddedPairLastDigitFiltrationPart3
+import P.NumberFields.D.DisjointCoordinateBlockTorusConstructionPart3
+
+namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
+open ArithmeticCore.NumberFields
+
+theorem block_torus_of_level_compatibility : BlockTorusOfLevelCompatibility :=
+  block_torus_of_translation_estimates affine_torus_approx_of_column_compat torus_pair_approximation_of_shears witt_translation_approximation embedded_coord_pair_compatibility embedded_pair_last_digit_agreement
+    block_torus_of_uniform_models
+
+end ArithmeticCore.NumberFields.AuxiliaryEstimates

@@ -28,9 +28,9 @@ private lemma congruent_pair_count_eq_fiber_sum {σ : ℤ} {V Z : ℝ} (hDataZ :
           A ≡ a [ZMOD m],
         {B : ℤ | B ≡ b [ZMOD m] ∧ 0 < σ * discriminantForm A B ∧
           ((σ * discriminantForm A B : ℤ) : ℝ) ≤ V}.ncard := by
-  have hFinite : {q : ℤ × ℤ | q ∈ truncatedDiscriminantLattice σ V Z ∧ q.1 ≡ a [ZMOD m] ∧
+  have hSetEq : {q : ℤ × ℤ | q ∈ truncatedDiscriminantLattice σ V Z ∧ q.1 ≡ a [ZMOD m] ∧
       q.2 ≡ b [ZMOD m]}.Finite := hfin.subset fun q hq => hq.1
-  rw [Set.ncard_eq_toFinset_card _ hFinite, Finset.card_eq_sum_card_fiberwise (f := Prod.fst)]
+  rw [Set.ncard_eq_toFinset_card _ hSetEq, Finset.card_eq_sum_card_fiberwise (f := Prod.fst)]
   · refine Finset.sum_congr rfl fun A hA => ?_
     obtain ⟨hA, hAa⟩ := Finset.mem_filter.mp hA
     rw [← Set.ncard_coe_finset]
@@ -45,30 +45,30 @@ private lemma congruent_pair_count_eq_fiber_sum {σ : ℤ} {V Z : ℝ} (hDataZ :
     · rintro ⟨y, ⟨h₃, h₁, h₂⟩, rfl, rfl⟩
       exact ⟨⟨⟨h₁, h₂, (abs_cube_le_iff_mem_root_interval hDataZ _).2 hA⟩, hAa, h₃⟩, rfl⟩
   · intro q hq
-    obtain ⟨⟨-, -, h⟩, ha, -⟩ := hFinite.mem_toFinset.1 hq
+    obtain ⟨⟨-, -, h⟩, ha, -⟩ := hSetEq.mem_toFinset.1 hq
     exact Finset.mem_filter.mpr ⟨(abs_cube_le_iff_mem_root_interval hDataZ q.1).1 h, ha⟩
 
-private lemma truncated_signed_volume_error (hScale9 : DiscriminantVolumeScaling) (htail : DiscriminantVolumeTailBound)
-    {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) {V Z : ℝ} (hV : 0 < V) (hValBound2 : V ≤ Z) :
+private lemma truncated_signed_volume_error (hVolumeScaling2 : DiscriminantVolumeScaling) (htail : DiscriminantVolumeTailBound)
+    {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) {V Z : ℝ} (hV : 0 < V) (hVLeZ : V ≤ Z) :
     |(volume (truncatedDiscriminantRegion σ V Z)).toReal - unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6)| ≤
       V * Z ^ (-(1 : ℝ) / 6) := by
-  obtain ⟨-, hpos, -, hSigmaSpec18⟩ := hScale9 σ hσ
+  obtain ⟨-, hpos, -, hSigmaSpec18⟩ := hVolumeScaling2 σ hσ
   have hScaledVNonneg : 0 ≤ V * Z ^ (-(1 : ℝ) / 6) :=
-    mul_nonneg hV.le (Real.rpow_nonneg (hV.le.trans hValBound2) _)
-  have hCovolumePos2 := hSigmaSpec18 V hV
+    mul_nonneg hV.le (Real.rpow_nonneg (hV.le.trans hVLeZ) _)
+  have hMeasurable := hSigmaSpec18 V hV
   have hfin : volume (signedDiscriminantRegion σ V) ≠ ⊤ := by
     intro h
-    rw [h, ENNReal.toReal_top] at hCovolumePos2
+    rw [h, ENNReal.toReal_top] at hMeasurable
     have : 0 < unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) := by positivity
     linarith
-  have hEstimate : truncatedDiscriminantRegion σ V Z ⊆ signedDiscriminantRegion σ V := fun p hp => hp.1
-  have hVolumeFinite2 : volume (truncatedDiscriminantRegion σ V Z) ≠ ⊤ := ne_top_of_le_ne_top hfin (measure_mono hEstimate)
-  have hGramUpper : (volume (truncatedDiscriminantRegion σ V Z)).toReal ≤ unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) := by
-    rw [← hCovolumePos2]
-    exact ENNReal.toReal_mono hfin (measure_mono hEstimate)
-  have hGramLower2 : unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) ≤
+  have hSubset : truncatedDiscriminantRegion σ V Z ⊆ signedDiscriminantRegion σ V := fun p hp => hp.1
+  have hVolFinite : volume (truncatedDiscriminantRegion σ V Z) ≠ ⊤ := ne_top_of_le_ne_top hfin (measure_mono hSubset)
+  have hVolLe : (volume (truncatedDiscriminantRegion σ V Z)).toReal ≤ unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) := by
+    rw [← hMeasurable]
+    exact ENNReal.toReal_mono hfin (measure_mono hSubset)
+  have hVolGe : unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) ≤
       (volume (truncatedDiscriminantRegion σ V Z)).toReal + V * Z ^ (-(1 : ℝ) / 6) := by
-    rw [← hCovolumePos2]
+    rw [← hMeasurable]
     refine ENNReal.toReal_le_of_le_ofReal (add_nonneg ENNReal.toReal_nonneg hScaledVNonneg) ?_
     calc volume (signedDiscriminantRegion σ V)
         ≤ volume (truncatedDiscriminantRegion σ V Z ∪ {p : ℝ × ℝ | p ∈ signedDiscriminantRegion σ V ∧ Z < |p.1| ^ 3}) := by
@@ -80,16 +80,16 @@ private lemma truncated_signed_volume_error (hScale9 : DiscriminantVolumeScaling
           measure_union_le _ _
       _ ≤ ENNReal.ofReal (volume (truncatedDiscriminantRegion σ V Z)).toReal +
             ENNReal.ofReal (V * Z ^ (-(1 : ℝ) / 6)) := by
-          rw [ENNReal.ofReal_toReal hVolumeFinite2]
-          exact add_le_add le_rfl (htail σ hσ V Z hV hValBound2)
+          rw [ENNReal.ofReal_toReal hVolFinite]
+          exact add_le_add le_rfl (htail σ hσ V Z hV hVLeZ)
       _ = ENNReal.ofReal ((volume (truncatedDiscriminantRegion σ V Z)).toReal + V * Z ^ (-(1 : ℝ) / 6)) :=
           (ENNReal.ofReal_add ENNReal.toReal_nonneg hScaledVNonneg).symm
   rw [abs_le]
   constructor <;> linarith
 
 theorem signed_lattice_estimate_of_slices : SignedCountFromSliceEstimates := by
-  intro hVectorCard cardinality_bounds hGroundAll hSumAux hScale2 hTailContraction truncatedSupportFiber σ hσ V Z hV hValBound2 m hm a b
-  have hDataZ : 1 ≤ Z := hV.trans hValBound2
+  intro hVectorCard hCardBounds hGroundAll hSumAux hScale hTailContraction hFiberSum σ hσ V Z hV hVLeZ m hm a b
+  have hDataZ : 1 ≤ Z := hV.trans hVLeZ
   set R := ⌊Z ^ ((1 : ℝ) / 3)⌋₊ with hRDef
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hm0 : (0 : ℝ) < m := by linarith
@@ -97,7 +97,7 @@ theorem signed_lattice_estimate_of_slices : SignedCountFromSliceEstimates := by
   set T := ∑ A ∈ Finset.Icc (-(R : ℤ)) R with A ≡ a [ZMOD m], verticalSliceLength σ V A with hTDef
   set C := (volume (truncatedDiscriminantRegion σ V Z)).toReal with hCEq
   set D := unitDiscriminantVolume σ * V ^ ((5 : ℝ) / 6) with hDDef
-  have hEBound : |∑ A ∈ Finset.Icc (-(R : ℤ)) R with A ≡ a [ZMOD m],
+  have hResidueSum : |∑ A ∈ Finset.Icc (-(R : ℤ)) R with A ≡ a [ZMOD m],
       (({B : ℤ | B ≡ b [ZMOD m] ∧ 0 < σ * discriminantForm A B ∧
         ((σ * discriminantForm A B : ℤ) : ℝ) ≤ V}.ncard : ℕ) : ℝ) - T / m| ≤ 2 * (2 * R + 1) := by
     rw [hTDef, Finset.sum_div, ← Finset.sum_sub_distrib]
@@ -111,29 +111,29 @@ theorem signed_lattice_estimate_of_slices : SignedCountFromSliceEstimates := by
     have hle : ((({A ∈ Finset.Icc (-(R : ℤ)) R | A ≡ a [ZMOD m]}).card : ℕ) : ℝ) ≤ 2 * R + 1 :=
       hcard ▸ Nat.cast_le.mpr (Finset.card_filter_le _ _)
     linarith
-  obtain ⟨hbound, c, hmono, hanti⟩ := cardinality_bounds σ hσ V (by linarith)
-  have hTwoLeE : |T - S / m| ≤ 4 * V ^ ((1 : ℝ) / 2) :=
+  obtain ⟨hbound, c, hmono, hanti⟩ := hCardBounds σ hσ V (by linarith)
+  have hTSDiff : |T - S / m| ≤ 4 * V ^ ((1 : ℝ) / 2) :=
     hGroundAll (verticalSliceLength σ V) _ c hbound hmono hanti m hm a _ _
-  have hEThree : |S - C| ≤ 4 * V ^ ((1 : ℝ) / 2) := hSumAux σ hσ V Z hV hDataZ
-  have hEAux2 : |C - D| ≤ V * Z ^ (-(1 : ℝ) / 6) :=
-    truncated_signed_volume_error hScale2 hTailContraction hσ (by linarith) hValBound2
-  have hDivEq2 : ∀ x : ℝ, |x / m| ≤ |x| := fun x => by
+  have hSCDiff : |S - C| ≤ 4 * V ^ ((1 : ℝ) / 2) := hSumAux σ hσ V Z hV hDataZ
+  have hCDDiff : |C - D| ≤ V * Z ^ (-(1 : ℝ) / 6) :=
+    truncated_signed_volume_error hScale hTailContraction hσ (by linarith) hVLeZ
+  have hDivLe : ∀ x : ℝ, |x / m| ≤ |x| := fun x => by
     rw [abs_div, abs_of_pos hm0]
     exact div_le_self (abs_nonneg x) hm'
-  have hMainBound : |T / m - D / (m : ℝ) ^ 2| ≤
+  have hTotalDiff : |T / m - D / (m : ℝ) ^ 2| ≤
       4 * V ^ ((1 : ℝ) / 2) + 4 * V ^ ((1 : ℝ) / 2) + V * Z ^ (-(1 : ℝ) / 6) := by
     have e : T / m - D / (m : ℝ) ^ 2 = (T - S / m + (S - C) / m + (C - D) / m) / m := by
       field_simp
       ring
     rw [e]
-    refine (hDivEq2 _).trans ((abs_add_three _ _ _).trans ?_)
-    linarith [hDivEq2 (S - C), hDivEq2 (C - D)]
+    refine (hDivLe _).trans ((abs_add_three _ _ _).trans ?_)
+    linarith [hDivLe (S - C), hDivLe (C - D)]
   have hR : (R : ℝ) ≤ Z ^ ((1 : ℝ) / 3) := Nat.floor_le (by positivity)
-  have hFirst2 : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
-  have hVAux3 : 0 ≤ V ^ ((1 : ℝ) / 2) := by positivity
+  have hZRootOne : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
+  have hSqrtNonneg : 0 ≤ V ^ ((1 : ℝ) / 2) := by positivity
   have hT₀ : 0 ≤ V * Z ^ (-(1 : ℝ) / 6) :=
     mul_nonneg (by linarith) (Real.rpow_nonneg (by linarith) _)
-  rw [congruent_pair_count_eq_fiber_sum (by linarith) (truncatedSupportFiber σ V Z), Nat.cast_sum]
+  rw [congruent_pair_count_eq_fiber_sum (by linarith) (hFiberSum σ V Z), Nat.cast_sum]
   refine (abs_sub_le _ (T / m) _).trans ?_
   linarith
 

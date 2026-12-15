@@ -70,24 +70,24 @@ private theorem eval_natCast_add_wittVariables {R ι : Type} [CommRing R] (p m :
   rfl
 
 theorem all_coeff_mem_of_translation_bounds : TranslatedWittSubmoduleReduction := by
-  intro hPeriodInput3 hGridPoint p _ m B d K A ι _ _ _ _ _ Z G hB hd hLow4 hInitialBound γ
+  intro hPeriodInput hGridPoint p _ m B d K A ι _ _ _ _ _ Z G hB hd hLow hInitialBound γ
   by_contra hγ
-  obtain ⟨L, hL, hDataZ⟩ := Z.exists_dual_map_eq_bot_of_notMem hγ inferInstance
-  have hLocMap2 : ∀ z ∈ Z, L z = 0 := fun z hz => by
+  obtain ⟨L, hL, hLMapBot⟩ := Z.exists_dual_map_eq_bot_of_notMem hγ inferInstance
+  have hLVanish : ∀ z ∈ Z, L z = 0 := fun z hz => by
     have : L z ∈ Z.map L := Submodule.mem_map_of_mem hz
-    rwa [hDataZ, Submodule.mem_bot] at this
+    rwa [hLMapBot, Submodule.mem_bot] at this
   let f : CoordPolynomial K fun _ : ι => m + 1 := mapCoeffsLinear2 L G
   have hcoeff : ∀ b, f.coeff b = L (G.coeff b) := coeff_map_coeffs2 L G
-  have key := hPeriodInput3 hGridPoint p m B d K ι f hB hd ?_ ?_
+  have key := hPeriodInput hGridPoint p m B d K ι f hB hd ?_ ?_
   · exact hL (by rw [← hcoeff, key]; simp)
   · intro b hb
-    apply hLow4
-    intro hbAux11
-    exact (mem_support_iff.mp hb) (by rw [hcoeff, hLocMap2 _ hbAux11])
+    apply hLow
+    intro hbAux
+    exact (mem_support_iff.mp hb) (by rw [hcoeff, hLVanish _ hbAux])
   · intro a ha c hc
     apply hInitialBound a ha c
-    intro hCardAux8
+    intro hcCond
     rw [mem_support_iff, eval_natCast_add_wittVariables, coeff_aeval_map_coeffs, ← eval_natCast_add_wittVariables] at hc
-    exact hc (hLocMap2 _ hCardAux8)
+    exact hc (hLVanish _ hcCond)
 
 end ArithmeticCore.FixedDegree2

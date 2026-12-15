@@ -57,7 +57,7 @@ theorem ceil_window_bounds {a τ : ℝ} {m E : ℕ} (ha : 1 ≤ a) (hTauPos2 : 0
   have h1 : (m : ℝ) * a ≤ ⌈(m : ℝ) * a⌉₊ := Nat.le_ceil _
   have h2 : (⌈(m : ℝ) * (a + τ)⌉₊ : ℝ) < m * (a + τ) + 1 := Nat.ceil_lt_add_one (by positivity)
   have h3 : (⌈(m : ℝ) * a⌉₊ : ℝ) < m * a + 1 := Nat.ceil_lt_add_one hpos.le
-  have hExp : (m : ℝ) * (a + τ) = m * a + m * τ := by ring
+  have hMulAdd : (m : ℝ) * (a + τ) = m * a + m * τ := by ring
   refine ⟨hle, ?_, ?_, ?_⟩
   · rw [Nat.cast_sub hle, Nat.cast_sub hc1]
     push_cast
@@ -72,60 +72,60 @@ end SectionRatios
 
 open SectionRatios in
 theorem valuative_forms_of_local_disc_bounds : ValuativeFormsOfLocalDiscBoundsStep := by
-  intro hNoCurve hG4 hSC hKSpec3 hAAux6 hScoreEq hPBound2 hMLe4 k K _ _ _ _ n Y C h hn hStepError hcone hh hbound
+  intro hNoCurve hG hSC hKSpec hAAux hScoreEq hPBound hMLe k K _ _ _ _ n Y C h hn hStepError hcone hh hbound
   have : CharZero k := (algebraMap k ℂ).charZero
   obtain ⟨ξ, D, l, ζ, hN⟩ := hNoCurve k K n Y hStepError
-  obtain ⟨t, Δ, Z, u, hExistsX, hPoint4⟩ := hKSpec3 k K n Y C ξ D l ζ h hcone hN hh
+  obtain ⟨t, Δ, Z, u, huSpec, huAux⟩ := hKSpec k K n Y C ξ D l ζ h hcone hN hh
   by_contra hnot
   have hno : ∀ (m j : ℕ) (s : K), j < m → s ≠ 0 → ¬ CoordinateDomination k Y.x ξ ((n + 2) * m) j s :=
-    fun m j s hjm hs hSpec66 => hnot (hG4 k K n Y ξ D l ζ hN m j s hjm hs hSpec66)
+    fun m j s hjm hs hSpec66 => hnot (hG k K n Y ξ D l ζ hN m j s hjm hs hSpec66)
   obtain ⟨hex, C', hC'⟩ := hSC k K n Y ξ hn hN.1
-  have hNonzero : (admissibleRatios k Y.x ξ).Nonempty := by
+  have hNonempty : (admissibleRatios k Y.x ξ).Nonempty := by
     obtain ⟨j, s, hs, hSpec66⟩ := hex ((n + 2) * 1)
     exact ⟨_, 1, j, s, one_pos, hs, hSpec66, rfl⟩
   set a := sInf (admissibleRatios k Y.x ξ)
-  have hOneLeA : 1 ≤ a := le_csInf hNonzero fun q hq => one_le_admissible_ratio hno hq
+  have hOneLeA : 1 ≤ a := le_csInf hNonempty fun q hq => one_le_admissible_ratio hno hq
   have hExistsPoly : ∀ δ' > a - 1, ∃ g : MvPolynomial (Fin n) ℂ, g ≠ 0 ∧
       ∀ p ∈ Z.periodPoints2, MvPolynomial.eval p.1 g ≠ 0 → C.LowerBoundCondition δ' (u.trivialAbelianVariety p) := by
     intro δ' hDelta
     obtain ⟨q, ⟨m, j, s, hm, hs, hSpec66, rfl⟩, hq⟩ :=
-      exists_lt_of_csInf_lt hNonzero (show a < 1 + δ' by linarith)
+      exists_lt_of_csInf_lt hNonempty (show a < 1 + δ' by linarith)
     have hm' : (0 : ℝ) < m := by exact_mod_cast hm
     have hj : (j : ℝ) ≤ (1 + δ') * m := by
       rw [div_lt_iff₀ hm'] at hq
       exact hq.le
-    exact hAAux6 k K n Y C ξ t Δ Z u m j s δ' hcone hExistsX hm hj hs hSpec66
+    exact hAAux k K n Y C ξ t Δ Z u m j s δ' hcone huSpec hm hj hs hSpec66
   have hderiv : ∀ p ∈ Z.periodPoints2, ∃ D, ∀ᶠ x in 𝓝 (u.trivialAbelianVariety p), C.hasTangentGrowthBound x D :=
-    fun p hp => hbound _ (u.frame p hp).1 (hPoint4 p hp)
-  obtain ⟨w, A, hw, hwBound⟩ := hPBound2 Y.M n C Z u (a - 1) hn (by linarith) hderiv hExistsPoly
+    fun p hp => hbound _ (u.frame p hp).1 (huAux p hp)
+  obtain ⟨w, A, hw, hwBound⟩ := hPBound Y.M n C Z u (a - 1) hn (by linarith) hderiv hExistsPoly
   have hWeightBound : ∀ p ∈ Z.periodPoints2, w p ≤ A + a * Real.log (1 + normSq2 p.1) -
       ((n + 2 : ℕ) : ℝ) * Real.log (normSq2 (Z.ratio_const_of_sq_eq (u.num 0) u.e p)) := fun p hp => by
     have hp' := hwBound p hp
     rwa [show 1 + (a - 1) = a by ring] at hp'
   have hCoeffNonneg : (0 : ℝ) ≤ 2 * C' * (a + 2) ^ (n - 1) + 1 := by positivity
-  obtain ⟨τ, ⟨hTauPos2, hτ1⟩, E, hRealization⟩ := hMLe4 n Y.M u.e (n + 2) Z (u.num 0) w a A hn (by linarith)
+  obtain ⟨τ, ⟨hTauPos2, hτ1⟩, E, hESpec⟩ := hMLe n Y.M u.e (n + 2) Z (u.num 0) w a A hn (by linarith)
     u.num_zero hw hWeightBound (2 * C' * (a + 2) ^ (n - 1) + 1).toNNReal
   obtain ⟨m, ⟨r, S, hr, hS, hmProp⟩, hmN⟩ :=
-    (hRealization.and (eventually_ge_atTop ⌈((E : ℝ) + 2) / τ⌉₊)).exists
+    (hESpec.and (eventually_ge_atTop ⌈((E : ℝ) + 2) / τ⌉₊)).exists
   have hTauAux6 : ((E : ℝ) + 2) ≤ m * τ := by
     have hCeil := Nat.ceil_le.1 hmN
     rwa [div_le_iff₀ hTauPos2] at hCeil
   have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 => by
     rw [h0, Nat.cast_zero, zero_mul] at hTauAux6
     linarith [(Nat.cast_nonneg E : (0 : ℝ) ≤ E)]
-  obtain ⟨s, hBasisIndep, hBasisSpec3⟩ := hScoreEq k K n Y.M Y.x C ξ t Δ Z u ((n + 2) * m)
-    (⌈(m : ℝ) * (a + τ)⌉₊ + E) r S hExistsX hS hmProp
+  obtain ⟨s, hsMem, hsScore⟩ := hScoreEq k K n Y.M Y.x C ξ t Δ Z u ((n + 2) * m)
+    (⌈(m : ℝ) * (a + τ)⌉₊ + E) r S huSpec hS hmProp
   obtain ⟨hle, hi, hj1, hj0⟩ := ceil_window_bounds hOneLeA hTauPos2 hτ1 hTauAux6
-  have hZeroTerm : ∀ t', CoordinateDomination k Y.x ξ ((n + 2) * m) (⌈(m : ℝ) * a⌉₊ - 1) t' → t' = 0 := by
+  have hOnlyZero : ∀ t', CoordinateDomination k Y.x ξ ((n + 2) * m) (⌈(m : ℝ) * a⌉₊ - 1) t' → t' = 0 := by
     intro t' ht'
     by_contra hPos12
     exact no_witness_below_ratio_infimum hm0 hj0 hPos12 ht'
-  have hCount := hC' ((n + 2) * m) (⌈(m : ℝ) * a⌉₊ - 1)
-    (⌈(m : ℝ) * (a + τ)⌉₊ + E - (⌈(m : ℝ) * a⌉₊ - 1)) r s hZeroTerm hBasisIndep
-    (by rw [Nat.add_sub_of_le hle]; exact hBasisSpec3)
-  rw [Nat.add_sub_of_le hle] at hCount
+  have hCApplied := hC' ((n + 2) * m) (⌈(m : ℝ) * a⌉₊ - 1)
+    (⌈(m : ℝ) * (a + τ)⌉₊ + E - (⌈(m : ℝ) * a⌉₊ - 1)) r s hOnlyZero hsMem
+    (by rw [Nat.add_sub_of_le hle]; exact hsScore)
+  rw [Nat.add_sub_of_le hle] at hCApplied
   have h1 : (r : ℝ) ≤ (C' : ℝ) * ((⌈(m : ℝ) * (a + τ)⌉₊ + E - (⌈(m : ℝ) * a⌉₊ - 1) : ℕ) : ℝ) *
-      ((⌈(m : ℝ) * (a + τ)⌉₊ + E + 1 : ℕ) : ℝ) ^ (n - 1) := by exact_mod_cast hCount
+      ((⌈(m : ℝ) * (a + τ)⌉₊ + E + 1 : ℕ) : ℝ) ^ (n - 1) := by exact_mod_cast hCApplied
   have h2 : (r : ℝ) ≤ C' * (2 * m * τ) * (m * (a + 2)) ^ (n - 1) :=
     h1.trans (by gcongr)
   have hmn : (m : ℝ) ^ n = m * m ^ (n - 1) := by

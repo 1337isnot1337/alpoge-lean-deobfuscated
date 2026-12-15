@@ -81,28 +81,28 @@ private theorem norm_aeval_unit_torus_le_coeff_sum {σ : Type} [Finite σ] (P : 
 private theorem primitive_root_sum_orthogonality {N : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ N) {m j : ℕ}
     (hm : m < N) (hj : j < N) :
     ∑ a ∈ range N, (ζ ^ m * ζ ^ (N - j)) ^ a = if m = j then (N : ℂ) else 0 := by
-  have hJMem : ζ ^ j * ζ ^ (N - j) = 1 := by
+  have hRootMul : ζ ^ j * ζ ^ (N - j) = 1 := by
     rw [← pow_add, Nat.add_sub_cancel' hj.le, hζ.pow_eq_one]
   split_ifs with h
   · subst h
-    simp [hJMem]
-  · have hNonzero : ζ ^ m * ζ ^ (N - j) ≠ 1 := by
+    simp [hRootMul]
+  · have hNeOne : ζ ^ m * ζ ^ (N - j) ≠ 1 := by
       intro h1
       exact h (hζ.pow_inj hm hj
-        (mul_right_cancel₀ (pow_ne_zero _ (hζ.ne_zero (by omega))) (h1.trans hJMem.symm)))
+        (mul_right_cancel₀ (pow_ne_zero _ (hζ.ne_zero (by omega))) (h1.trans hRootMul.symm)))
     have hPow11 : (ζ ^ m * ζ ^ (N - j)) ^ N = 1 := by
       rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm m, mul_comm (N - j), pow_mul, pow_mul,
         hζ.pow_eq_one, one_pow, one_pow, one_mul]
-    rw [geom_sum_eq hNonzero, hPow11, sub_self, zero_div]
+    rw [geom_sum_eq hNeOne, hPow11, sub_self, zero_div]
 
 private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q : MvPolynomial σ ℤ) {N : ℕ}
     (hN : q.totalDegree < N) {B : ℝ} (hB : ∀ z : σ → ℂ, (∀ l, ‖z l‖ = 1) → ‖aeval z q‖ ≤ B)
     (j : σ →₀ ℕ) : ((q.coeff j).natAbs : ℝ) ≤ B := by
   classical
   cases nonempty_fintype σ
-  have hNBound : N ≠ 0 := by omega
-  obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ N := ⟨_, Complex.isPrimitiveRoot_exp N hNBound⟩
-  have hζ1 : ‖ζ‖ = 1 := hζ.norm'_eq_one hNBound
+  have hNNe : N ≠ 0 := by omega
+  obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ N := ⟨_, Complex.isPrimitiveRoot_exp N hNNe⟩
+  have hζ1 : ‖ζ‖ = 1 := hζ.norm'_eq_one hNNe
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB (fun _ => 1) (by simp))
   by_cases hj : j ∈ q.support
   swap
@@ -111,21 +111,21 @@ private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q 
   have hlt : ∀ m ∈ q.support, ∀ l, m l < N := fun m hm l =>
     ((monomial_le_degreeOf l hm).trans (degreeOf_le_totalDegree q l)).trans_lt hN
   let t : σ → Finset ℕ := fun _ => range N
-  have hPointwise : ∀ m ∈ q.support, ∑ i ∈ Fintype.piFinset t,
+  have hSumSupport : ∀ m ∈ q.support, ∑ i ∈ Fintype.piFinset t,
       algebraMap ℤ ℂ (q.coeff m) * (∏ l, (ζ ^ i l) ^ m l) * ∏ l, (ζ ^ i l) ^ (N - j l) =
       if m = j then (q.coeff m : ℂ) * (N : ℂ) ^ Fintype.card σ else 0 := by
     intro m hm
-    have hProdBound : ∀ i : σ → ℕ, (∏ l, (ζ ^ i l) ^ m l) * ∏ l, (ζ ^ i l) ^ (N - j l) =
+    have hProdEq : ∀ i : σ → ℕ, (∏ l, (ζ ^ i l) ^ m l) * ∏ l, (ζ ^ i l) ^ (N - j l) =
         ∏ l, (ζ ^ m l * ζ ^ (N - j l)) ^ i l := by
       intro i
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun l _ => ?_
       rw [mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm (i l), mul_comm (i l)]
-    have hPairing : ∀ l, ∑ a ∈ range N, (ζ ^ m l * ζ ^ (N - j l)) ^ a =
+    have hGeomSum : ∀ l, ∑ a ∈ range N, (ζ ^ m l * ζ ^ (N - j l)) ^ a =
         if m l = j l then (N : ℂ) else 0 := fun l => primitive_root_sum_orthogonality hζ (hlt m hm l) (hlt j hj l)
-    simp_rw [mul_assoc, hProdBound, ← Finset.mul_sum]
+    simp_rw [mul_assoc, hProdEq, ← Finset.mul_sum]
     rw [← Finset.prod_univ_sum t (fun l a => (ζ ^ m l * ζ ^ (N - j l)) ^ a)]
-    simp_rw [t, hPairing, Finset.prod_ite_zero, Finset.prod_const, Finset.card_univ]
+    simp_rw [t, hGeomSum, Finset.prod_ite_zero, Finset.prod_const, Finset.card_univ]
     by_cases hMEq12 : m = j
     · subst hMEq12
       simp
@@ -135,7 +135,7 @@ private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q 
   let S := ∑ i ∈ Fintype.piFinset t, aeval (fun l => ζ ^ i l) q * ∏ l, (ζ ^ i l) ^ (N - j l)
   have hS : S = (q.coeff j : ℂ) * (N : ℂ) ^ Fintype.card σ := by
     simp only [S, aeval_def, eval₂_eq', Finset.sum_mul]
-    rw [Finset.sum_comm, Finset.sum_congr rfl hPointwise, Finset.sum_ite_eq', ite_eq_left hj]
+    rw [Finset.sum_comm, Finset.sum_congr rfl hSumSupport, Finset.sum_ite_eq', ite_eq_left hj]
   have hnorm : ‖S‖ ≤ (N : ℝ) ^ Fintype.card σ * B := by
     refine (norm_sum_le _ _).trans ?_
     have hle : ∀ i ∈ Fintype.piFinset t,
@@ -152,16 +152,16 @@ private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q 
   nlinarith
 
 theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
-  intro G G' hL g τ _ W q hτ hW hFrame hq
+  intro G G' hL g τ _ W q hτ hW hqSpec hq
   classical
   obtain ⟨⟨-, hG⟩, hG'⟩ := hL
-  have hdeg : q.totalDegree ≤ g := total_degree_monic_root_le hW (fun k => (hFrame.2 k).1) hq
-  have hVal2 : ∀ z : τ → ℂ, (∀ l, ‖z l‖ = 1) → ‖aeval z q‖ ≤ (4 : ℝ) ^ g := by
+  have hTotalDeg : q.totalDegree ≤ g := total_degree_monic_root_le hW (fun k => (hqSpec.2 k).1) hq
+  have hNormBound : ∀ z : τ → ℂ, (∀ l, ‖z l‖ = 1) → ‖aeval z q‖ ≤ (4 : ℝ) ^ g := by
     intro z hz
     let φ : MvPolynomial τ ℤ →+* ℂ := (aeval z).toRingHom
-    have hRoot5 : (W.map φ).eval (φ q) = 0 := by
+    have hEvalZero : (W.map φ).eval (φ q) = 0 := by
       rw [Polynomial.eval_map, Polynomial.eval₂_hom, hq, map_zero]
-    refine (norm_root_le_max_one_sum_norm_coeff (hW.map φ) hRoot5).trans
+    refine (norm_root_le_max_one_sum_norm_coeff (hW.map φ) hEvalZero).trans
       (max_le (one_le_pow₀ (by norm_num)) ?_)
     rw [hW.natDegree_map]
     calc ∑ k ∈ range W.natDegree, ‖(W.map φ).coeff k‖
@@ -169,39 +169,39 @@ theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
           refine Finset.sum_le_sum fun k _ => ?_
           rw [Polynomial.coeff_map]
           refine (norm_aeval_unit_torus_le_coeff_sum _ hz).trans ?_
-          exact_mod_cast (hFrame.2 k).2
+          exact_mod_cast (hqSpec.2 k).2
       _ ≤ 2 ^ g * 2 ^ g := by
           rw [Finset.sum_const, card_range, nsmul_eq_mul]
           gcongr
-          exact_mod_cast hFrame.1.trans Nat.lt_two_pow_self.le
+          exact_mod_cast hqSpec.1.trans Nat.lt_two_pow_self.le
       _ = 4 ^ g := by rw [← mul_pow]; norm_num
   have hcoeff : ∀ a, (q.coeff a).natAbs ≤ 4 ^ g := fun a => by
-    exact_mod_cast nat_abs_coeff_le_of_unit_torus_bound q (Nat.lt_succ_of_le hdeg) hVal2 a
+    exact_mod_cast nat_abs_coeff_le_of_unit_torus_bound q (Nat.lt_succ_of_le hTotalDeg) hNormBound a
   have hsupp : q.support.card ≤ (g + 1) ^ g := by
     have hmaps : ∀ m ∈ q.support, (⇑m : τ → ℕ) ∈ Fintype.piFinset fun _ : τ => range (g + 1) :=
       fun m hm => Fintype.mem_piFinset.2 fun l => mem_range.2 (Nat.lt_succ_of_le
-        (((monomial_le_degreeOf l hm).trans (degreeOf_le_totalDegree q l)).trans hdeg))
+        (((monomial_le_degreeOf l hm).trans (degreeOf_le_totalDegree q l)).trans hTotalDeg))
     refine (card_le_card_of_injOn _ hmaps DFunLike.coe_injective.injOn).trans ?_
     rw [Fintype.card_piFinset]
     simp only [card_range, prod_const, card_univ]
     exact Nat.pow_le_pow_right (Nat.succ_pos g) hτ
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hIdLe : id ≤ G := fun b =>
     (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hG b))
-  have hPowLe : (g + 2) ^ (g + 2) ≤ G' g :=
+  have hPowLeG : (g + 2) ^ (g + 2) ≤ G' g :=
     calc (g + 2) ^ (g + 2) ≤ G g := hG g
-      _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
+      _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le hIdLe 98 (G g)
       _ = G^[99] g := (Function.iterate_succ_apply G 98 g).symm
       _ ≤ G' g := hG' g
-  have hExp : g * g + 2 * g ≤ (g + 2) ^ (g + 2) :=
+  have hSqLePow : g * g + 2 * g ≤ (g + 2) ^ (g + 2) :=
     calc g * g + 2 * g ≤ (g + 2) ^ 2 := by nlinarith
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  refine ⟨hdeg.trans (le_trans (by nlinarith) (hExp.trans hPowLe)), ?_⟩
+  refine ⟨hTotalDeg.trans (le_trans (by nlinarith) (hSqLePow.trans hPowLeG)), ?_⟩
   calc ∑ a ∈ q.support, (q.coeff a).natAbs ≤ ∑ _a ∈ q.support, 4 ^ g :=
         sum_le_sum fun a _ => hcoeff a
     _ = q.support.card * 4 ^ g := by rw [sum_const, smul_eq_mul]
     _ ≤ (2 ^ g) ^ g * 2 ^ (2 * g) := Nat.mul_le_mul
         (hsupp.trans (Nat.pow_le_pow_left Nat.lt_two_pow_self g)) (by rw [pow_mul]; norm_num)
     _ = 2 ^ (g * g + 2 * g) := by rw [← pow_mul, ← pow_add]
-    _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) (hExp.trans hPowLe)
+    _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) (hSqLePow.trans hPowLeG)
 
 end ArithmeticCore.V.Vojta.Size2

@@ -12,7 +12,7 @@ public import P.Consequences.H.HeightAndPrimeBoundsFromRadicalAlternative
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults UpperHalfPlane CongruenceSubgroup Matrix
 open scoped MatrixGroups ModularForm
@@ -95,19 +95,19 @@ theorem conjugate_mem_cartan_normalizer {J : Matrix (Fin 2) (Fin 2) (ZMod p)} {g
     (h : SL(2, ZMod p)) (hg : g ∈ cartanNormalizer J) :
     h⁻¹ * g * h ∈ cartanNormalizer (conjugateMatrix J h) := by
   simp only [cartanNormalizer, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
-  have k1_2 : (h⁻¹ * g * h).1 * conjugateMatrix J h = (h⁻¹).1 * (g.1 * J) * h.1 := by
+  have hConjMulLeft : (h⁻¹ * g * h).1 * conjugateMatrix J h = (h⁻¹).1 * (g.1 * J) * h.1 := by
     change (h⁻¹).1 * g.1 * h.1 * ((h⁻¹).1 * J * h.1) = _
     calc (h⁻¹).1 * g.1 * h.1 * ((h⁻¹).1 * J * h.1)
         = (h⁻¹).1 * g.1 * (h.1 * (h⁻¹).1) * J * h.1 := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [val_mul_inv_val, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-  have k2 : conjugateMatrix J h * (h⁻¹ * g * h).1 = (h⁻¹).1 * (J * g.1) * h.1 := by
+  have hConjMulRight : conjugateMatrix J h * (h⁻¹ * g * h).1 = (h⁻¹).1 * (J * g.1) * h.1 := by
     change (h⁻¹).1 * J * h.1 * ((h⁻¹).1 * g.1 * h.1) = _
     calc (h⁻¹).1 * J * h.1 * ((h⁻¹).1 * g.1 * h.1)
         = (h⁻¹).1 * J * (h.1 * (h⁻¹).1) * g.1 * h.1 := by simp only [Matrix.mul_assoc]
       _ = _ := by rw [val_mul_inv_val, Matrix.mul_one]; simp only [Matrix.mul_assoc]
   rcases hg with hg | hg
-  · exact Or.inl (by rw [k1_2, k2, hg])
-  · exact Or.inr (by rw [k1_2, k2, hg, Matrix.mul_neg, Matrix.neg_mul])
+  · exact Or.inl (by rw [hConjMulLeft, hConjMulRight, hg])
+  · exact Or.inr (by rw [hConjMulLeft, hConjMulRight, hg, Matrix.mul_neg, Matrix.neg_mul])
 
 theorem neg_mem_cartan_normalizer2 {J : Matrix (Fin 2) (Fin 2) (ZMod p)} {g : SL(2, ZMod p)}
     (hg : g ∈ cartanNormalizer J) : -g ∈ cartanNormalizer J := by
@@ -151,11 +151,11 @@ theorem ne_neg_of_two_lt_prime (hp : 2 < p) (g : SL(2, ZMod p)) : g ≠ -g := by
     calc (1 : SL(2, ZMod p)) = g⁻¹ * g := (inv_mul_cancel g).symm
       _ = g⁻¹ * -g := by rw [← hg]
       _ = -1 := by rw [mul_neg, inv_mul_cancel]
-  have hZeroAux := congrArg (fun x : SL(2, ZMod p) => x.1 0 0) h1
+  have hEntry00 := congrArg (fun x : SL(2, ZMod p) => x.1 0 0) h1
   change (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0 = -((1 : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0)
-    at hZeroAux
-  simp only [Matrix.one_apply_eq] at hZeroAux
-  have h2 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination hZeroAux
+    at hEntry00
+  simp only [Matrix.one_apply_eq] at hEntry00
+  have h2 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination hEntry00
   rw [ZMod.natCast_eq_zero_iff] at h2
   exact absurd (Nat.le_of_dvd two_pos h2) (by omega)
 theorem exists_normalizer_sign_transversal (hp : 2 < p) (J : Matrix (Fin 2) (Fin 2) (ZMod p)) :
@@ -213,20 +213,20 @@ variable {L : Subfield ℂ} {v : AbsoluteValue L ℝ} (hWitness : IsNonarchimede
 theorem std_add_char_one_mem_valuation_ring (hζ : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ L) :
     (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ ModularValueBoundOfExpansion.embeddedValuationRing hWitness := by
   refine ⟨⟨_, hζ⟩, rfl, le_of_eq ?_⟩
-  have hPowBound8 : ((ZMod.stdAddChar (1 : ZMod p) : ℂ)) ^ p = 1 := by
+  have hCharPow : ((ZMod.stdAddChar (1 : ZMod p) : ℂ)) ^ p = 1 := by
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self, AddChar.map_zero_eq_one]
-  have hL : (⟨_, hζ⟩ : L) ^ p = 1 := Subtype.ext (by simpa using hPowBound8)
+  have hL : (⟨_, hζ⟩ : L) ^ p = 1 := Subtype.ext (by simpa using hCharPow)
   have hv1 : v ⟨_, hζ⟩ ^ p = 1 := by rw [← map_pow, hL, map_one]
   exact (pow_eq_one_iff_of_nonneg (v.nonneg _) (Fact.out : p.Prime).ne_zero).1 hv1
 
 theorem weil_entry_mem_valuation_ring (hW : IsWeilRepresentation ρ) (hζ : (ZMod.stdAddChar (1 : ZMod p) : ℂ) ∈ L)
-    (hvAux6 : ∀ a : L, (a : ℂ) = p → v a = 1) (g : SL(2, ZMod p)) (x y : ZMod p) :
+    (hvP : ∀ a : L, (a : ℂ) = p → v a = 1) (g : SL(2, ZMod p)) (x y : ZMod p) :
     ρ g x y ∈ ModularValueBoundOfExpansion.embeddedValuationRing hWitness := by
   have hc : cyclotomicIntegers p ≤ ModularValueBoundOfExpansion.embeddedValuationRing hWitness :=
     Subring.closure_le.2 (Set.singleton_subset_iff.2 (std_add_char_one_mem_valuation_ring hWitness hζ))
   obtain ⟨a, ha, hav⟩ := hc (hW.2.1 g x y)
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hp1 : v (p : L) = 1 := hvAux6 _ (by simp)
+  have hp1 : v (p : L) = 1 := hvP _ (by simp)
   refine ⟨a / (p : L) ^ 2, ?_, ?_⟩
   · push_cast
     rw [ha]
@@ -314,11 +314,11 @@ end NormalizerModularFormConstruction
 
 open NormalizerModularFormConstruction in
 theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction := by
-  intro hTLower hAuxThm hLocalIdeal hInput25 hA3 hSeparate p n s k _ κ ρ J F _ _ φ j τ w hp hT hS hW hIndexJ hj hw hwp hsum
+  intro hTLower hAuxThm hLocalIdeal hInput25 hA hSeparate p n s k _ κ ρ J F _ _ φ j τ w hp hT hS hW hIndexJ hj hw hwp hsum
   have hp20 : 20 ≤ p := by
     have h := ArithmeticResults.ConsequencesOfRadicalAlternative.two_pow_two_hundred_le_of_huge hp
-    have hPow20 : (20 : ℝ) ≤ p := le_trans (by norm_num) h
-    exact_mod_cast hPow20
+    have hp20Real : (20 : ℝ) ≤ p := le_trans (by norm_num) h
+    exact_mod_cast hp20Real
   have hp2 : 2 < p := by omega
   obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := by
     rcases hT.2.2 with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
@@ -329,13 +329,13 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
     funext x
     have h := hTLowerApp.1 (-1 : SL(2, ℤ)) τ' x
     rw [slash_neg_one_of_even _ ⟨(m : ℤ), by push_cast; ring⟩] at h
-    have hMapEq12 : SpecialLinearGroup.map (Int.castRingHom (ZMod p)) (-1 : SL(2, ℤ)) = -1 := by
+    have hMapNegOne : SpecialLinearGroup.map (Int.castRingHom (ZMod p)) (-1 : SL(2, ℤ)) = -1 := by
       ext i j
       simp
-    rw [hMapEq12] at h
+    rw [hMapNegOne] at h
     exact h.symm
   obtain ⟨R, hR⟩ := exists_normalizer_sign_transversal hp2 J
-  have hHalf2 : ∀ x, sumOverRepresentatives ρ R (etaTwist κ s τ) x = 0 := by
+  have hVanish : ∀ x, sumOverRepresentatives ρ R (etaTwist κ s τ) x = 0 := by
     intro x
     have h1 := congrFun (normalizer_sum_eq_twice_rep_sum ρ hR _ (hfix τ)) x
     have h2 : averageOverNormalizer ρ J (etaTwist κ s τ) x = 0 := by
@@ -346,14 +346,14 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
       simp only [tensor_action_mul_const, ← Finset.sum_mul, h3, zero_mul]
     rw [h2, Pi.add_apply] at h1
     linear_combination -h1 / 2
-  obtain ⟨L, v, hWitness, hInjective5, hζ, hjNe, hvAux6, S, hCardS, hSSpec10⟩ := hA3 F φ j w p (p ^ 7) hwp hw
-  have hLiftMap2 := weil_entry_mem_valuation_ring ρ hWitness hW hζ hvAux6
-  have hLocV := fun h : SL(2, ZMod p) =>
+  obtain ⟨L, v, hWitness, hInjective, hζ, hjNe, hvP, S, hCardS, hSSpec10⟩ := hA F φ j w p (p ^ 7) hwp hw
+  have hRestrictAux := weil_entry_mem_valuation_ring ρ hWitness hW hζ hvP
+  have hConjInput := fun h : SL(2, ZMod p) =>
     hInput25 p n s (2 * m) κ ρ (conjugateMatrix J h) (R.image fun g => h⁻¹ * g * h) h L v hp hT hS hW
       (anisotropic_traceless_conjugate hIndexJ h).1 (det_ne_zero_and_lower_entry_ne_zero (anisotropic_traceless_conjugate hIndexJ h)).1
       (det_ne_zero_and_lower_entry_ne_zero (anisotropic_traceless_conjugate hIndexJ h)).2
-      (sign_transversal_conjugate hR h) hWitness hζ hvAux6
-  choose hLAux hLogLeL using fun h x => (hLocV h).1 x
+      (sign_transversal_conjugate hR h) hWitness hζ hvP
+  choose coeffFn hLogLeL using fun h x => (hConjInput h).1 x
   have hCardSL : Fintype.card SL(2, ZMod p) ≤ p ^ 4 := by
     calc Fintype.card SL(2, ZMod p) ≤ Fintype.card (Matrix (Fin 2) (Fin 2) (ZMod p)) :=
           Fintype.card_le_of_injective _ Subtype.val_injective
@@ -361,31 +361,31 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
           change Fintype.card (Fin 2 → Fin 2 → ZMod p) = p ^ 4
           simp only [Fintype.card_fun, ZMod.card, Fintype.card_fin]
           ring
-  obtain ⟨l, hLamBound2, hDimComparison⟩ := hSeparate L v (Fin 3 → ZMod p) (Finset.univ.image hLAux) hWitness
+  obtain ⟨l, hLamBound, hDimComparison⟩ := hSeparate L v (Fin 3 → ZMod p) (Finset.univ.image coeffFn) hWitness
     (fun u hu x => by
       obtain ⟨h, -, rfl⟩ := Finset.mem_image.1 hu
       exact (hLogLeL h x).2)
     (fun u hu => by
       obtain ⟨h, -, rfl⟩ := Finset.mem_image.1 hu
-      obtain ⟨x, a, ha, hva⟩ := (hLocV h).2
-      exact ⟨x, by rwa [show hLAux h x = a from Subtype.ext ((hLogLeL h x).1.trans ha.symm)]⟩)
+      obtain ⟨x, a, ha, hva⟩ := (hConjInput h).2
+      exact ⟨x, by rwa [show coeffFn h x = a from Subtype.ext ((hLogLeL h x).1.trans ha.symm)]⟩)
     ⟨S, lt_of_le_of_lt (by
-      calc (Finset.univ.image hLAux).card * Fintype.card (Fin 3 → ZMod p)
+      calc (Finset.univ.image coeffFn).card * Fintype.card (Fin 3 → ZMod p)
           ≤ p ^ 4 * p ^ 3 := Nat.mul_le_mul (Finset.card_image_le.trans hCardSL) (by simp [ZMod.card])
         _ = p ^ 7 := by ring) hCardS, hSSpec10⟩
   choose f hf1 hf2 hDerivEq9 hDecomp11 using hAuxThm p n s (2 * m) κ ρ hp20 hT hS hW
-  set hDC : (Fin 3 → ZMod p) → ℂ := fun x => (l x : ℂ) with hCastNe
-  have hlAux : ∀ x, hDC x ∈ ModularValueBoundOfExpansion.embeddedValuationRing hWitness := fun x => ⟨l x, rfl, hLamBound2 x⟩
+  set coeffVec : (Fin 3 → ZMod p) → ℂ := fun x => (l x : ℂ) with hCastNe
+  have hDCMem : ∀ x, coeffVec x ∈ ModularValueBoundOfExpansion.embeddedValuationRing hWitness := fun x => ⟨l x, rfl, hLamBound x⟩
   let V : SL(2, ZMod p) → ModularForm (Gamma p) ((2 * m : ℕ) : ℤ) :=
-    fun h => ∑ z, weightedTensorCoeff ρ hDC R h z • f z
-  have hVEq4 : ∀ h τ', V h τ' = weightedTensorFunctional ρ hDC R h (etaTwist κ s τ') := by
+    fun h => ∑ z, weightedTensorCoeff ρ coeffVec R h z • f z
+  have hVEq4 : ∀ h τ', V h τ' = weightedTensorFunctional ρ coeffVec R h (etaTwist κ s τ') := by
     intro h τ'
     rw [weighted_tensor_functional_eq_sum]
     simp [V, hf1]
-  have hSlash2 : ∀ γ : SL(2, ℤ), ⇑(V 1) ∣[((2 * m : ℕ) : ℤ)] γ =
+  have hSlash : ∀ γ : SL(2, ℤ), ⇑(V 1) ∣[((2 * m : ℕ) : ℤ)] γ =
       ⇑(V (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)) := by
     intro γ
-    have e1 : ⇑(V 1) = fun τ' => ∑ z, weightedTensorCoeff ρ hDC R 1 z * (fun τ'' => etaTwist κ s τ'' z) τ' := by
+    have e1 : ⇑(V 1) = fun τ' => ∑ z, weightedTensorCoeff ρ coeffVec R 1 z * (fun τ'' => etaTwist κ s τ'' z) τ' := by
       funext τ'
       simp [V, hf1]
     rw [e1, slash_weighted_sum]
@@ -394,15 +394,15 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
     simp only [hTLowerApp.1 γ τ']
     rw [← weighted_tensor_functional_eq_sum, weighted_functional_one_tensor_action]
   have hh : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hOrderWSixP : ((6 : ℕ) : ℤ) * ((2 * m : ℕ) : ℤ) = ((12 * m : ℕ) : ℤ) := by push_cast; ring
-  let G : ModularForm (Gamma p) ((12 * m : ℕ) : ℤ) := ModularForm.mcast hOrderWSixP ((V 1).pow 6)
-  have hGEq : ⇑G = ⇑(V 1) ^ 6 := ModularForm.coe_pow (V 1) 6
+  have hWeightEq : ((6 : ℕ) : ℤ) * ((2 * m : ℕ) : ℤ) = ((12 * m : ℕ) : ℤ) := by push_cast; ring
+  let G : ModularForm (Gamma p) ((12 * m : ℕ) : ℤ) := ModularForm.mcast hWeightEq ((V 1).pow 6)
+  have hGPow : ⇑G = ⇑(V 1) ^ 6 := ModularForm.coe_pow (V 1) 6
   have hG : ∀ γ : SL(2, ℤ), ⇑G ∣[((12 * m : ℕ) : ℤ)] γ =
       ⇑((V (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)).pow 6) := by
     intro γ
-    rw [hGEq, ← hOrderWSixP, slash_pow_mul_weight, hSlash2, ModularForm.coe_pow]
-  have hQBound26 : ∀ γ : SL(2, ℤ), qExpansion p (⇑G ∣[((12 * m : ℕ) : ℤ)] γ) =
-      (∑ z, weightedTensorCoeff ρ hDC R (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) z •
+    rw [hGPow, ← hWeightEq, slash_pow_mul_weight, hSlash, ModularForm.coe_pow]
+  have hQExpSlash : ∀ γ : SL(2, ℤ), qExpansion p (⇑G ∣[((12 * m : ℕ) : ℤ)] γ) =
+      (∑ z, weightedTensorCoeff ρ coeffVec R (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) z •
         qExpansion p (f z)) ^ 6 := by
     intro γ
     rw [hG, ModularForm.qExpansion_pow hh level_mem_strict_periods_gamma, qExpansion_weighted_sum]
@@ -414,37 +414,37 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
   have hint : ∀ (γ : SL(2, ℤ)) (i : ℕ), ∃ a : L,
       (qExpansion p (⇑G ∣[((12 * m : ℕ) : ℤ)] γ)).coeff i = a ∧ v a ≤ 1 := by
     intro γ i
-    rw [hQBound26]
+    rw [hQExpSlash]
     obtain ⟨a, ha, hva⟩ := coeff_pow_weighted_sum_mem _ _ _
-      (weighted_tensor_coeff_mem ρ _ hDC R _ hlAux hLiftMap2) hfA 6 i
+      (weighted_tensor_coeff_mem ρ _ coeffVec R _ hDCMem hRestrictAux) hfA 6 i
     exact ⟨a, ha.symm, hva⟩
   have hlead : ∀ γ : SL(2, ℤ), ∃ (r : ℕ) (a : L), v a = 1 ∧
       (qExpansion p (⇑G ∣[((12 * m : ℕ) : ℤ)] γ)).coeff r = a ∧
       ∀ i < r, (qExpansion p (⇑G ∣[((12 * m : ℕ) : ℤ)] γ)).coeff i = 0 := by
     intro γ
-    rw [hQBound26]
+    rw [hQExpSlash]
     set h := SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ
-    set P := ∑ z, weightedTensorCoeff ρ hDC R h z • qExpansion p (f z) with hP
-    have hCoeffEq33 : ∀ i, P.coeff i = ∑ z, weightedTensorCoeff ρ hDC R h z * (qExpansion p (f z)).coeff i := by
+    set P := ∑ z, weightedTensorCoeff ρ coeffVec R h z • qExpansion p (f z) with hP
+    have hCoeff : ∀ i, P.coeff i = ∑ z, weightedTensorCoeff ρ coeffVec R h z * (qExpansion p (f z)).coeff i := by
       intro i
       simp [P, map_sum]
     have hP0 : ∀ i < (n + s * p) / 24, P.coeff i = 0 := fun i hi => by
-      rw [hCoeffEq33]
+      rw [hCoeff]
       simp [hDerivEq9 _ _ hi]
-    have hPBound : P.coeff ((n + s * p) / 24) = ((∑ x, l x * hLAux h x : L) : ℂ) := by
-      rw [hCoeffEq33]
+    have hCoeffEval : P.coeff ((n + s * p) / 24) = ((∑ x, l x * coeffFn h x : L) : ℂ) := by
+      rw [hCoeff]
       simp only [hDecomp11]
-      change ∑ z, weightedTensorCoeff ρ hDC R h z * thetaShellSum n κ z = _
+      change ∑ z, weightedTensorCoeff ρ coeffVec R h z * thetaShellSum n κ z = _
       rw [← weighted_tensor_functional_eq_sum]
       simp only [weightedTensorFunctional, LinearMap.coe_mk, AddHom.coe_mk, rep_sum_tensor_action_conjugate]
       push_cast
       refine Finset.sum_congr rfl fun x _ => ?_
       rw [(hLogLeL h x).1]
-    obtain ⟨h6, hLow4⟩ := coeff_pow_at_mul_and_below P _ 6 hP0
-    have hunit : v (∑ x, l x * hLAux h x) = 1 := hDimComparison _ (Finset.mem_image_of_mem _ (Finset.mem_univ h))
-    refine ⟨6 * ((n + s * p) / 24), (∑ x, l x * hLAux h x) ^ 6, by rw [map_pow, hunit, one_pow],
-      ?_, hLow4⟩
-    rw [h6, hPBound]
+    obtain ⟨hCoeffAt, hCoeffBelow⟩ := coeff_pow_at_mul_and_below P _ 6 hP0
+    have hunit : v (∑ x, l x * coeffFn h x) = 1 := hDimComparison _ (Finset.mem_image_of_mem _ (Finset.mem_univ h))
+    refine ⟨6 * ((n + s * p) / 24), (∑ x, l x * coeffFn h x) ^ 6, by rw [map_pow, hunit, one_pow],
+      ?_, hCoeffBelow⟩
+    rw [hCoeffAt, hCoeffEval]
     push_cast
     rfl
   obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (ModularForm.discriminant τ)⁻¹ (by norm_num : 0 < 12)
@@ -453,7 +453,7 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
     rintro rfl
     rw [zero_pow (by norm_num)] at hμ
     exact hΔ (inv_eq_zero.1 hμ.symm)
-  have hNonzero := (hLocalIdeal p m G L v τ μ ⟨φ j, hInjective5 j⟩ 1 (by omega) hWitness hμ0 (by
+  have hNonzero := (hLocalIdeal p m G L v τ μ ⟨φ j, hInjective j⟩ 1 (by omega) hWitness hμ0 (by
       change φ j = μ ^ 12 * ModularForm.E₄ τ ^ 3
       rw [hμ, ← hj]
       field_simp) (by
@@ -463,9 +463,9 @@ theorem normalizer_modular_form_of_inputs : NormalizerModularFormConstruction :=
       exact hjNe _ rfl) hlead
   apply hNonzero
   have e1 : G τ = (V 1 τ) ^ 6 := by
-    rw [hGEq]
+    rw [hGPow]
     rfl
   rw [e1, hVEq4]
-  simp [weightedTensorFunctional, tensor_action_one2, hHalf2]
+  simp [weightedTensorFunctional, tensor_action_one2, hVanish]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

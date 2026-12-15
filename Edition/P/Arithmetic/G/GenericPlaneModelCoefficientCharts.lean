@@ -10,7 +10,7 @@ public import P.Consequences.C.CurvePointCountingCorollaries
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial
 
 abbrev CoefficientRing (n : ℕ) : Type := MvPolynomial (Fin (n + 1) × Fin (n + 1)) ℚ
@@ -29,4 +29,4 @@ def genericModelPolynomial {n : ℕ} (℘ : Ideal (CoefficientRing n)) [℘.IsPr
     C (C (algebraMap (CoefficientRing n ⧸ ℘) (residueFractionField ℘) (Ideal.Quotient.mk ℘ (MvPolynomial.X p)))) *
       C (X ^ (p.1 : ℕ)) * X ^ (p.2 : ℕ)
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

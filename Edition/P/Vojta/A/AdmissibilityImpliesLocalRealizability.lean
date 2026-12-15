@@ -67,7 +67,7 @@ theorem polynomial_bound_of_small_pow {σ : Type} {X e b S m : ℕ} {J : ℝ} (h
     (hIndexJ : (((m + 2) ^ S : ℕ) : ℝ) * Real.log X ≤ J) (hb : b ≤ S) (hm : m * (b * e) ≤ (m + 2) ^ S)
     {H : MvPolynomial σ ℤ} (hH : Small2 (X ^ e) b H) : ArithmeticCore.SmallHeight S m J H := by
   refine ⟨hH.1.trans hb, fun d => ?_⟩
-  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast hX)
+  have hLogNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast hX)
   have h1 := integer_log_height_coeff_le_of_norm_le_pow (Nat.one_le_pow _ _ hX) hH.2 d
   have h2 : ((m * (b * e) : ℕ) : ℝ) ≤ (((m + 2) ^ S : ℕ) : ℝ) := by exact_mod_cast hm
   calc (m : ℝ) * ArithmeticCore.integerLogHeight (H.coeff d) ≤ m * (b * Real.log ((X ^ e : ℕ) : ℝ)) :=
@@ -76,7 +76,7 @@ theorem polynomial_bound_of_small_pow {σ : Type} {X e b S m : ℕ} {J : ℝ} (h
         push_cast
         rw [Real.log_pow]
         ring
-    _ ≤ (((m + 2) ^ S : ℕ) : ℝ) * Real.log X := mul_le_mul_of_nonneg_right h2 hlog
+    _ ≤ (((m + 2) ^ S : ℕ) : ℝ) * Real.log X := mul_le_mul_of_nonneg_right h2 hLogNonneg
     _ ≤ J := hIndexJ
 
 end LocalRealizabilityFromAdmissibility

@@ -29,8 +29,8 @@ noncomputable def leviForm (f : (Fin g → ℂ) → ℝ) (x v w : Fin g → ℂ)
 
 theorem analyticAt_of_eventually_diff {F : (Fin g → ℂ) → ℂ} (h : ∀ᶠ y in 𝓝 x,
     DifferentiableAt ℂ F y) : AnalyticAt ℂ F x := by
-  obtain ⟨U, u1, hLeMul3, hLeU⟩ := _root_.eventually_nhds_iff.1 h
-  exact analytic_on_nhd_of_differentiable_on hLeMul3 (fun y hy => (u1 y hy).differentiableWithinAt) x hLeU
+  obtain ⟨U, u1, hDecomp53, hChart24⟩ := _root_.eventually_nhds_iff.1 h
+  exact analytic_on_nhd_of_differentiable_on hDecomp53 (fun y hy => (u1 y hy).differentiableWithinAt) x hChart24
 
 theorem IsPluriharmonicAt.contDiffAt2 (h : IsPluriharmonicAt f x) : ContDiffAt ℝ (⊤ : ℕ∞) f x := by
   obtain ⟨F, h⟩ := h
@@ -63,29 +63,29 @@ theorem exists_continuous_compact_extension {a b : ℝ} (ha : 0 < a) (hb : a < b
 
 theorem IsMollifier2.convolution_eq_of_pluriharmonic (h : IsMollifier2 ρ r) (hr : 0 < r)
     (k : ∀ y ∈ ball x (2 * r), IsPluriharmonicAt f y) : convolution2 ρ f x = f x := by
-  obtain ⟨u, u1, hLeMul3, hLeU⟩ := exists_contDiff_compact_extension le_rfl hr (by
+  obtain ⟨u, u1, hDecomp53, hChart24⟩ := exists_contDiff_compact_extension le_rfl hr (by
     linarith : r < 2 * r) fun y hy => (k y hy).contDiffAt2
-  have hHeight5 := u1.continuous
+  have huCont := u1.continuous
   have mem : ∀ t : Fin g → ℂ, ‖t‖ < r → ∀ c : ℂ, ‖c‖ ≤ 1 → x - c • t ∈ ball x r :=
     fun t ht c hc => by
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul]
     exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt ht
-  have liftArgumentPerm : ∀ c : ℂ, ‖c‖ = 1 → ∫ t, ρ t * u (x - c • t) = convolution2 ρ u x := fun c hc => by
+  have hRotInv : ∀ c : ℂ, ‖c‖ = 1 → ∫ t, ρ t * u (x - c • t) = convolution2 ρ u x := fun c hc => by
     let e := rotation ⟨c, mem_sphere_zero_iff_norm.2 hc⟩
     have m := measurePreserving_pi (fun _ : Fin g => (volume : Measure ℂ)) (fun _ => volume)
       fun _ => e.measurePreserving
     have := m.integral_comp (Homeomorph.piCongrRight fun _ => e.toHomeomorph).measurableEmbedding
       fun t => ρ t * u (x - t)
     refine Eq.trans (congrArg (integral _) (funext fun t => ?_)) this
-    rw [← h.liftArgumentPerm c t hc]
+    rw [← h.hRotInv c t hc]
     rfl
-  obtain ⟨C, hC⟩ := hHeight5.bounded_above_of_compact_support hLeMul3
+  obtain ⟨C, hC⟩ := huCont.bounded_above_of_compact_support hDecomp53
   have : IsFiniteMeasure ((volume : Measure ℝ).restrict (Set.uIoc 0 (2 * Real.pi))) :=
     by unfold Set.uIoc; infer_instance
-  have swapLabel := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
+  have hSwap := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
     (f := fun θ t => ρ t * u (x - circleMap 0 1 θ • t))
     (((h.integrable_mul_of_continuous (f := fun _ => C) continuous_const).comp_snd _).mono'
-      (by have := h.scaleChain.continuous
+      (by have := h.hSmooth49.continuous
           exact Continuous.aestronglyMeasurable (by unfold Function.uncurry; fun_prop))
       (.of_forall fun p => by
         rw [Function.uncurry, norm_mul, Real.norm_of_nonneg (h.nn _)]
@@ -104,15 +104,15 @@ theorem IsMollifier2.convolution_eq_of_pluriharmonic (h : IsMollifier2 ρ r) (hr
             k.1)).fun_comp_of_eq a rfl).harmonicAt_re
         filter_upwards [a.continuousAt.eventually hF,
           a.continuousAt.eventually (isOpen_ball.mem_nhds m)] with z a b
-        rw [hLeU _ b, a.2]
+        rw [hChart24 _ b, a.2]
     have := this.circleAverage_eq
-    rw [Real.circleAverage, zero_smul, sub_zero, hLeU x (mem_ball_self hr), smul_eq_mul,
+    rw [Real.circleAverage, zero_smul, sub_zero, hChart24 x (mem_ball_self hr), smul_eq_mul,
       inv_mul_eq_iff_eq_mul₀ Real.two_pi_pos.ne'] at this
     rw [intervalIntegral.integral_const_mul, this]
-  simp only [ci, liftArgumentPerm _ (by simp : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,
-    integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at swapLabel
-  rw [← mul_left_cancel₀ Real.two_pi_pos.ne' swapLabel]
-  exact h.convolution_eq_of_local_eq fun t ht => (hLeU _ (by simpa using mem t ht 1 (by simp))).symm
+  simp only [ci, hRotInv _ (by simp : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,
+    integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at hSwap
+  rw [← mul_left_cancel₀ Real.two_pi_pos.ne' hSwap]
+  exact h.convolution_eq_of_local_eq fun t ht => (hChart24 _ (by simpa using mem t ht 1 (by simp))).symm
 
 theorem second_deriv_eq_fderiv_fderiv (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (v w) :
     secondDirectionalDeriv f x v w = fderiv ℝ (fderiv ℝ f) x v w := by
@@ -178,8 +178,8 @@ theorem IsMollifier2.leviForm_convolution (h : IsMollifier2 ρ r) (hf : ContDiff
   have d : ∀ {f : (Fin g → ℂ) → ℝ}, ContDiff ℝ 1 f → HasCompactSupport f → ∀ x w,
       fderiv ℝ (convolution2 ρ f) x w = convolution2 ρ (fun y => fderiv ℝ f y w) x := fun hf hc x w =>
     (congrArg (· w) (hc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℝ)
-      h.scaleChain.continuous.locallyIntegrable hf x).fderiv).trans
-      (convolution_precompR_apply _ h.scaleChain.continuous.locallyIntegrable (hc.fderiv ℝ)
+      h.hSmooth49.continuous.locallyIntegrable hf x).fderiv).trans
+      (convolution_precompR_apply _ h.hSmooth49.continuous.locallyIntegrable (hc.fderiv ℝ)
         (hf.continuous_fderiv one_ne_zero) x w)
   have c : ∀ w, ContDiff ℝ 1 fun y => fderiv ℝ f y w := fun w =>
     (hf.fderiv_right (m := 1) (by norm_cast)).clm_apply contDiff_const
@@ -236,11 +236,11 @@ theorem exists_hermitian_neg_leviForm (B : (Fin g → ℂ) →L[ℝ] (Fin g → 
   let H : Matrix (Fin g) (Fin g) ℂ := .of fun j k =>
     (2 * Real.pi : ℝ)⁻¹ • ((B (e k) (e j) : ℂ) + Complex.I * B (e k) (Complex.I • e j))
   have k : ∀ z, -(Real.pi / 2 * (hermitianPairing H z z).re) = -(1 / 4) * B z z := fun z => by
-    have hSplit5 : z = ∑ i, ((z i).re • e i + (z i).im • Complex.I • e i) := by
+    have hDecomp : z = ∑ i, ((z i).re • e i + (z i).im • Complex.I • e i) := by
       funext j
       simp [e, Pi.single_apply, Finset.sum_add_distrib]
     have : (hermitianPairing H z z).re = (2 * Real.pi)⁻¹ * B z z := by
-      conv_rhs => rw [hSplit5]
+      conv_rhs => rw [hDecomp]
       simp only [hermitianPairing, dotProduct, mulVec, map_sum, _root_.sum_apply, Finset.mul_sum,
         re_sum,
         map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul, h₂, h₃ (e _) (e _)]
@@ -311,8 +311,8 @@ theorem exists_lattice_covering_radius (k : IsFullLattice Λ) : ∃ D : ℝ, ∀
         ⟨fun ⟨a, ha, e⟩ => e ▸ add_mem ha hw, fun hy => ⟨y - w, sub_mem hy hw, sub_add_cancel _ _⟩⟩]
         at this).bddAbove
   refine ⟨D + 1, fun x => ?_⟩
-  obtain ⟨l, l1, routing_lower_bound⟩ := (infDist_lt_iff ⟨0, Λ.zero_mem⟩).1 ((hD ⟨x, rfl⟩).trans_lt (lt_add_one D))
-  exact ⟨l, l1, (dist_eq_norm x l ▸ routing_lower_bound).le⟩
+  obtain ⟨l, l1, hEval66⟩ := (infDist_lt_iff ⟨0, Λ.zero_mem⟩).1 ((hD ⟨x, rfl⟩).trans_lt (lt_add_one D))
+  exact ⟨l, l1, (dist_eq_norm x l ▸ hEval66).le⟩
 
 theorem pluriharmonic_weight_difference {φ} (h : IsPeriodicChartSystem Λ R) (m : IsCompatibleWeight Λ R φ)
     {W q W' q' l z} (a : R W q) (a' : R W' q')
@@ -377,11 +377,11 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
         (by rw [mem_ball, dist_add_right]; linarith [mem_ball.1 hz])
       have e2 := h.convolution_add (f := fun z => Ψ (y + l) (z + l) - Ψ x z) (by
         have := hc; fun_prop) (hc x) y
-      have e3 : convolution2 ρ (Ψ (y + l)) (y + l) = _ := (h.convolution_eq_of_local_eq fun t _ => by
+      have hShiftEq : convolution2 ρ (Ψ (y + l)) (y + l) = _ := (h.convolution_eq_of_local_eq fun t _ => by
         rw [sub_add_cancel, sub_add_eq_add_sub]).trans e2
       simp only [G]
       linarith
-  obtain ⟨u, m, u1, hLeMul3, hLeU⟩ := s1 G (continuous_iff_continuousAt.2 fun x =>
+  obtain ⟨u, m, u1, hDecomp53, hChart24⟩ := s1 G (continuous_iff_continuousAt.2 fun x =>
     ((h.contDiff_convolution (hc x)).continuous.sub (hc x)).continuousAt.congr ((nb x (a := 8) (by
       norm_num)).mono
       fun y hy => by simpa using (g1 x 0 Λ.zero_mem y hy).symm))
@@ -391,7 +391,7 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
   have p1 : ∀ x, ∀ y ∈ ball x (8 * r), convolution2 ρ (P x) y = P x y + m := fun x y hy => by
     have := g1 x 0 Λ.zero_mem y hy
     rw [add_zero] at this
-    rw [h.convolution_add (hc x) u1, hLeU, this]
+    rw [h.convolution_add (hc x) u1, hChart24, this]
     ring
   have p2 : ∀ x, ∀ y ∈ ball x (8 * r), ContDiffAt ℝ (⊤ : ℕ∞) (P x) y := fun x y hy =>
     ((h.contDiff_convolution (pc x)).sub (contDiff_const (c := m))).contDiffAt.congr_of_eventuallyEq
@@ -404,21 +404,21 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
     rw [leviForm_translate_congr2 (f' :=
       fun z => P x z + (Ψ (y + l) (z + l) - Ψ x z)) (.of_forall fun z => by
       simp only [P,
-        hLeMul3 l hl]; ring), leviForm_add (p2 x y hy) a.contDiffAt2, a.leviForm_eq_zero, add_zero]
-  have routing_lower_bound : ∀ v w x, leviForm (P x) x v w = leviForm (P 0) 0 v w := fun v w => by
-    choose Q hHomogeneous15 hSecondProduct hDeltaLe4 using fun x => exists_contDiff_compact_extension le_rfl (by
+        hDecomp53 l hl]; ring), leviForm_add (p2 x y hy) a.contDiffAt2, a.leviForm_eq_zero, add_zero]
+  have hEval66 : ∀ v w x, leviForm (P x) x v w = leviForm (P 0) 0 v w := fun v w => by
+    choose Q hHomogeneous15 hqSpec12 hNormEq37 using fun x => exists_contDiff_compact_extension le_rfl (by
       positivity : 0 < 4 * r) (by linarith) (p2 x)
-    have fourCoordinateTensor : ∀ x, ∀ y ∈ ball x (4 * r), leviForm (P y) y v w = leviForm (Q x) y v w :=
+    have hEqOnBall : ∀ x, ∀ y ∈ ball x (4 * r), leviForm (P y) y v w = leviForm (Q x) y v w :=
       fun x y hy => by
       have a := l1 v w x 0 Λ.zero_mem y (ball_subset_ball (by linarith) hy)
       have b := leviForm_translate_congr2 (f := P x) (f' := Q x) (x := y) (l := 0)
         (Filter.mem_of_superset (isOpen_ball.mem_nhds hy) fun z hz => by
-          simpa using (hDeltaLe4 x z hz).symm) v w
+          simpa using (hNormEq37 x z hz).symm) v w
       rw [add_zero] at a b
       exact a.trans b
     refine s2 (fun x => leviForm (P x) x v w) (continuous_iff_continuousAt.2 fun x =>
       (continuous_leviForm2 (hHomogeneous15 x) v w).continuousAt.congr ((nb x (by norm_num)).mono
-        fun y hy => (fourCoordinateTensor x y hy).symm)) (fun l hl x => l1 v w x l hl x (mem_ball_self (by
+        fun y hy => (hEqOnBall x y hy).symm)) (fun l hl x => l1 v w x l hl x (mem_ball_self (by
           positivity)))
       fun x => ?_
     have a : IsPluriharmonicAt (fun _ => m) x :=
@@ -427,16 +427,16 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
       fun z => P x z + m) (x := x) (l := 0)
       ((nb x one_pos).mono fun z hz => by
         rw [add_zero, ← p1 x z (ball_subset_ball (by linarith) hz)]
-        refine h.convolution_eq_of_local_eq fun t ht => hDeltaLe4 x _ ?_
+        refine h.convolution_eq_of_local_eq fun t ht => hNormEq37 x _ ?_
         have := dist_triangle (z - t) z x
         rw [dist_eq_norm (z - t) z, sub_sub_cancel_left, norm_neg] at this
         rw [mem_ball] at hz ⊢
         linarith) v w
-    rw [add_zero, h.leviForm_convolution (hHomogeneous15 x) (hSecondProduct x), leviForm_add (p2 x x (mem_ball_self (by
+    rw [add_zero, h.leviForm_convolution (hHomogeneous15 x) (hqSpec12 x), leviForm_add (p2 x x (mem_ball_self (by
       positivity))) a.contDiffAt2,
       a.leviForm_eq_zero, add_zero] at b
     rw [← b]
-    refine h.convolution_eq_of_local_eq fun t ht => fourCoordinateTensor x _ ?_
+    refine h.convolution_eq_of_local_eq fun t ht => hEqOnBall x _ ?_
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg]
     linarith
   have p0 := p2 0 0 (mem_ball_self (by positivity))
@@ -445,10 +445,10 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
   obtain ⟨H, h1, h2, h3⟩ := exists_hermitian_neg_leviForm (B + B.bilinearComp J J)
     (fun v w => by simp [B, J, fderiv_fderiv_symm p0 v, fderiv_fderiv_symm p0 (Complex.I • v)])
     fun v w => by simp [J, smul_smul, add_comm]
-  refine ⟨u, H, u1, hLeMul3, h1, fun x => pluriharmonicAt_of_leviForm_zero (by positivity : 0 < 8 * r)
+  refine ⟨u, H, u1, hDecomp53, h1, fun x => pluriharmonicAt_of_leviForm_zero (by positivity : 0 < 8 * r)
     (fun y hy => (p2 x y hy).add h2.contDiffAt) fun y hy v w => ?_⟩
   have a := l1 v w x 0 Λ.zero_mem y hy
-  rw [add_zero, routing_lower_bound] at a
+  rw [add_zero, hEval66] at a
   rw [leviForm_add (p2 x y hy) h2.contDiffAt, ← a, h3, leviForm,
     second_deriv_eq_fderiv_fderiv p0, second_deriv_eq_fderiv_fderiv p0]
   simp [B, J]
@@ -468,8 +468,8 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
     obtain ⟨δ, δ0, hδ⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall 0 D)
       (fun x => (h.hTranslate6 _ _ (b x)).1) fun x _ => Set.mem_iUnion.2 ⟨x, a x⟩
     refine ⟨δ, δ0, fun x => ?_⟩
-    obtain ⟨l, l1, routing_lower_bound⟩ := hD x
-    obtain ⟨i, hi⟩ := hδ _ (mem_closedBall_zero_iff.2 routing_lower_bound)
+    obtain ⟨l, l1, hEval66⟩ := hD x
+    obtain ⟨i, hi⟩ := hδ _ (mem_closedBall_zero_iff.2 hEval66)
     exact ⟨_, _, h.hPeriodic18 _ (neg_mem l1) _ _ (b i), fun y hy => hi (by
       rwa [mem_ball, sub_eq_add_neg, dist_add_right])⟩
   choose W q a b using hδ
@@ -477,7 +477,7 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
   choose Ψ p1 _ hDecomp44 using fun x => exists_continuous_compact_extension (by
     positivity) lt ((m.cont _ _ (a x)).mono (b x))
   have b' := fun x => (ball_subset_ball lt.le).trans (b x)
-  obtain ⟨u, H, u1, hLeMul3, h1, h2⟩ := exists_periodic_hermitian_correction (r := δ / 20) (by
+  obtain ⟨u, H, u1, hDecomp53, h1, h2⟩ := exists_periodic_hermitian_correction (r := δ / 20) (by
     positivity) hD Ψ p1 fun x x' l hl y hy hy' => by
     refine (pluriharmonic_weight_difference h m (a x) (a x') hl (b' x hy) (b' x' hy')).congr ?_
     filter_upwards [isOpen_ball.mem_nhds hy, (continuous_add_const l).continuousAt.eventually
@@ -485,7 +485,7 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
     rw [hDecomp44 _ _ c, hDecomp44 _ _ d]
   refine ⟨fun W q z => φ W q z + u z, H, ⟨fun W q c => (m.cont W q c).add u1.continuousOn,
     fun W q W' q' c c' l hl z hz hz' => ?_⟩, h1, fun W' q' c x hx => ?_⟩
-  · rw [hLeMul3 l hl, Real.exp_add, Real.exp_add, mul_right_comm, m.rel _ _ _ _ c c' l hl z hz hz',
+  · rw [hDecomp53 l hl, Real.exp_add, Real.exp_add, mul_right_comm, m.rel _ _ _ _ c c' l hl z hz hz',
       mul_right_comm]
   · obtain ⟨f, hf⟩ :=
       (h2 x).add (pluriharmonic_weight_difference h m (a x) c Λ.zero_mem (b x (mem_ball_self δ0))

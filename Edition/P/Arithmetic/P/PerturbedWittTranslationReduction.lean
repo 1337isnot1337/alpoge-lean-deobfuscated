@@ -72,25 +72,25 @@ private theorem eval_natCast_add_wittVariables {R ι : Type} [CommRing R] (p m :
   rfl
 
 theorem all_coeff_mem_of_translation_bounds : TranslatedWittSubmoduleReduction := by
-  intro hPeriodInput3 hGridPoint p _ m B d K A ι _ _ _ _ _ Z G hB hd hLow4 hInitialBound γ
+  intro hPeriodInput hGridPoint p _ m B d K A ι _ _ _ _ _ Z G hB hd hLow hInitialBound γ
   by_contra hγ
-  obtain ⟨L, hL, hDataZ⟩ := Z.exists_dual_map_eq_bot_of_notMem hγ inferInstance
-  have hLocMap2 : ∀ z ∈ Z, L z = 0 := fun z hz => by
+  obtain ⟨L, hL, hLMapBot⟩ := Z.exists_dual_map_eq_bot_of_notMem hγ inferInstance
+  have hLVanish : ∀ z ∈ Z, L z = 0 := fun z hz => by
     have : L z ∈ Z.map L := Submodule.mem_map_of_mem hz
-    rwa [hDataZ, Submodule.mem_bot] at this
+    rwa [hLMapBot, Submodule.mem_bot] at this
   let f : CoordPolynomial K fun _ : ι => m + 1 := mapCoeffsLinear2 L G
   have hcoeff : ∀ b, f.coeff b = L (G.coeff b) := coeff_map_coeffs2 L G
-  have key := hPeriodInput3 hGridPoint p m B d K ι f hB hd ?_ ?_
+  have key := hPeriodInput hGridPoint p m B d K ι f hB hd ?_ ?_
   · exact hL (by rw [← hcoeff, key]; simp)
   · intro b hb
-    apply hLow4
-    intro hbAux11
-    exact (mem_support_iff.mp hb) (by rw [hcoeff, hLocMap2 _ hbAux11])
+    apply hLow
+    intro hbAux
+    exact (mem_support_iff.mp hb) (by rw [hcoeff, hLVanish _ hbAux])
   · intro a ha c hc
     apply hInitialBound a ha c
-    intro hCardAux8
+    intro hcCond
     rw [mem_support_iff, eval_natCast_add_wittVariables, coeff_aeval_map_coeffs, ← eval_natCast_add_wittVariables] at hc
-    exact hc (hLocMap2 _ hCardAux8)
+    exact hc (hLVanish _ hcCond)
 
 end ArithmeticCore.FixedDegree2
 
@@ -123,7 +123,7 @@ private lemma ev_eq_sum_support {p : ℕ} {m : ℕ} {S η : Type} [CommRing S]
   rfl
 
 theorem column_evaluation_filtration_bound : ColumnEvaluationFiltrationBound := by
-  intro hL p _ m c d K S ι κ η _ _ _ _ ν w 𝔅 k G hν hG hdeg
+  intro hL p _ m c d K S ι κ η _ _ _ _ ν w 𝔅 k G hν hG hBound
   obtain ⟨hmono, -, hmul, -, -, -, -, hsub⟩ := hL p K (m + 1) η S w
   set y : ι × κ → WittVector p S := fun q => ν q.1 q.2
   set z : ι → WittVector p S := fun l => ν l k
@@ -133,13 +133,13 @@ theorem column_evaluation_filtration_bound : ColumnEvaluationFiltrationBound := 
   change ev S _ y (G.coeff γ) * _ ∈ _
   rw [ev_eq_sum_support, Finset.sum_mul]
   refine Submodule.sum_mem _ fun b hb => ?_
-  have hNonneg6 : (G.coeff γ).coeff b ≠ 0 := mem_support_iff.mp hb
+  have hCoeffNe : (G.coeff γ).coeff b ≠ 0 := mem_support_iff.mp hb
   have hB : (G.coeff γ).coeff b ∈ 𝔅 := hG γ b
   have h1 := hsub (ι × κ) y c _ (fun q => hν q.1 q.2) (prod_mem_filtration3 (K := K) y b)
   have h2 := hsub ι z c _ (fun l => hν l k) (prod_mem_filtration3 (K := K) z γ)
   have h3 := hmul _ _ _ _ h1 h2
   have hle : (c : ℝ) * indexWeight p (1 : ι × κ → ℝ) b + c * indexWeight p (1 : ι → ℝ) γ ≤ ((c * d : ℕ) : ℝ) := by
-    have := hdeg γ b hNonneg6
+    have := hBound γ b hCoeffNe
     rw [← mul_add]
     push_cast
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg c)
@@ -159,26 +159,26 @@ open Fintype (card)
 
 theorem tangent_substitution_filtration : BoundedWittTranslationInverse → ActiveKeySubstitutionBound → PerturbedWittJetBound →
     DirectionalSegmentCoeffBound → JacobianThickeningVanishing → TangentSubstitutionFiltration := by
-  intro hC hL hO hR hAvoid3 p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x v A w 𝔅 I hΓ hk hρ hQ
-    hSmall36 hxv hu hSetAux hI hA
+  intro hC hL hO hR hAux p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x v A w 𝔅 I hΓ hk hρ hQ
+    hSmall36 hxv hu hCells6 hI hA
   by_cases hkLt5 : k < t
   · obtain ⟨a', ha', -⟩ := hu.2
-    have hQNonneg := hAvoid3 p m t k K S σ ν ρ Q x hkLt5 hSmall36 (IsUnit.of_mul_eq_one _ ha')
-    subst hQNonneg
+    have hApplied := hAux p m t k K S σ ν ρ Q x hkLt5 hSmall36 (IsUnit.of_mul_eq_one _ ha')
+    subst hApplied
     have h0 : segmentPoint p m x v (0 : JetCoeffIndex K (m + 1) (σ ⊕ ν)) = 0 := by simp [segmentPoint]
     rw [h0, MvPolynomial.coeff_zero]
     exact Submodule.zero_mem _
-  · have hTransc3 : t ≤ k := Nat.le_of_not_lt hkLt5
+  · have hTLeK : t ≤ k := Nat.le_of_not_lt hkLt5
     have hcard : card (σ ⊕ ν) ≤ k := by omega
     have hk' : m + Γ + card (σ ⊕ ν) ≤ k := by omega
     have hT : (θ + k + 1) * p ^ m ≤ 2 * k * p ^ m := Nat.mul_le_mul_right _ (by omega)
     obtain ⟨g, hg⟩ := hC p m c k ((θ + k + 1) * p ^ m) K S σ ν η ρ x w hcard hρ
       (fun l => (hxv l).1) hu
-    refine hR p m Γ θ t k c K S σ ν κ η ρ Q x g v A w 𝔅 I hΓ hk hTransc3 hρ hQ hxv hg
+    refine hR p m Γ θ t k c K S σ ν κ η ρ Q x g v A w 𝔅 I hΓ hk hTLeK hρ hQ hxv hg
       (fun I' hI' => hL p m Γ θ c k _ K S σ ν η ρ Q x g w 𝔅 I' hΓ hk hQ (fun l => (hxv l).1) hg
-        hSetAux hI')
-      (fun I' hI' hSlotAdd => hO p m Γ t c k _ K S σ ν η ρ Q x g w I' hΓ hk' hT hρ hQ hSmall36
-        (fun l => (hxv l).1) hu hg hI' hSlotAdd) hI hA
+        hCells6 hI')
+      (fun I' hI' hISub => hO p m Γ t c k _ K S σ ν η ρ Q x g w I' hΓ hk' hT hρ hQ hSmall36
+        (fun l => (hxv l).1) hu hg hI' hISub) hI hA
 
 end ArithmeticCore.FixedDegree2
 
@@ -276,17 +276,17 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
     intro a b
     simp only [hΦ]
     split_ifs with ha hb hab <;> simp_all <;> omega
-  obtain ⟨hAdd2, hProdBound, -⟩ := hSub p m K S κ Φ ω hmono h1 hmul
-  let hNLeMul3 : ℤ → WittVector p (CoordPolynomial S fun _ : κ => m + 1) → Prop := fun γ a => ∀ j ≤ m, ∀ I,
+  obtain ⟨hSubFirst, hSubSecond, -⟩ := hSub p m K S κ Φ ω hmono h1 hmul
+  let hasNoNegCoeffs : ℤ → WittVector p (CoordPolynomial S fun _ : κ => m + 1) → Prop := fun γ a => ∀ j ≤ m, ∀ I,
     (a.coeff j).coeff I ∈ Φ (Finsupp.weight ω I - p ^ j * (γ - 2 * j))
   have hmem : ∀ {n : ℤ} {s : S}, 0 ≤ n → s ∈ Φ n := fun hn => by simp [hΦ, hn]
-  have hGammaMono : ∀ γ γ' a, γ' ≤ γ → hNLeMul3 γ a → hNLeMul3 γ' a := by
+  have hMono : ∀ γ γ' a, γ' ≤ γ → hasNoNegCoeffs γ a → hasNoNegCoeffs γ' a := by
     intro γ γ' a h ha j hj I
     refine hmono ?_ (ha j hj I)
     have hp : (0 : ℤ) ≤ (p : ℤ) ^ j := by positivity
     have := mul_le_mul_of_nonneg_left (show γ' - 2 * (j : ℤ) ≤ γ - 2 * j by linarith) hp
     linarith
-  have hC : ∀ c : WittVector p S, hNLeMul3 0 (WittVector.map C c) := by
+  have hC : ∀ c : WittVector p S, hasNoNegCoeffs 0 (WittVector.map C c) := by
     intro c j hj I
     rw [WittVector.map_coeff, coeff_C]
     split_ifs with h
@@ -297,7 +297,7 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
       rw [map_zero]
       nlinarith
     · exact Submodule.zero_mem _
-  have hU : ∀ l, hNLeMul3 Γ (wittVariables p (fun _ : κ => m + 1) S l) := by
+  have hU : ∀ l, hasNoNegCoeffs Γ (wittVariables p (fun _ : κ => m + 1) S l) := by
     intro l j hj I
     simp only [wittVariables, WittVector.coeff_mk]
     split_ifs with hjm
@@ -311,7 +311,7 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
         erw [h0]
         exact Submodule.zero_mem _
     · simp
-  have hPowBound8 : ∀ γ a (n : ℕ), hNLeMul3 γ a → hNLeMul3 ((n : ℤ) * γ) (a ^ n) := by
+  have hPow : ∀ γ a (n : ℕ), hasNoNegCoeffs γ a → hasNoNegCoeffs ((n : ℤ) * γ) (a ^ n) := by
     intro γ a n ha
     induction n with
     | zero => simpa using hC 1
@@ -319,12 +319,12 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
       rw [pow_succ]
       have e : ((n + 1 : ℕ) : ℤ) * γ = (n : ℤ) * γ + γ := by push_cast; ring
       rw [e]
-      exact hProdBound _ _ _ _ ih ha
-  have hMon : ∀ (a : κ →₀ ℕ) (s : WittVector p S), hNLeMul3 ((a.degree : ℤ) * Γ)
+      exact hSubSecond _ _ _ _ ih ha
+  have hMonomial : ∀ (a : κ →₀ ℕ) (s : WittVector p S), hasNoNegCoeffs ((a.degree : ℤ) * Γ)
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : κ => m + 1) S) (monomial a s)) := by
     intro a s
     rw [coe_eval₂Hom, eval₂_monomial]
-    have hSumGamma : ∀ t : Finset κ, hNLeMul3 (((∑ l ∈ t, a l : ℕ) : ℤ) * Γ)
+    have hFinsetSum : ∀ t : Finset κ, hasNoNegCoeffs (((∑ l ∈ t, a l : ℕ) : ℤ) * Γ)
         (∏ l ∈ t, wittVariables p (fun _ : κ => m + 1) S l ^ a l) := by
       intro t
       induction t using Finset.induction_on with
@@ -334,43 +334,43 @@ private theorem eval_has_high_index_of_high_degree (hSub : WittFiltrationCriteri
         have e : (((a l + ∑ i ∈ t, a i : ℕ) : ℤ) * Γ) =
             (a l : ℤ) * Γ + ((∑ i ∈ t, a i : ℕ) : ℤ) * Γ := by push_cast; ring
         rw [e]
-        exact hProdBound _ _ _ _ (hPowBound8 _ _ (a l) (hU l)) ih
-    have := hProdBound _ _ _ _ (hC s) (hSumGamma a.support)
+        exact hSubSecond _ _ _ _ (hPow _ _ (a l) (hU l)) ih
+    have := hSubSecond _ _ _ _ (hC s) (hFinsetSum a.support)
     rw [zero_add] at this
     exact this
-  have imported_bound_spec : hNLeMul3 (((T + 1 : ℕ) : ℤ) * Γ)
+  have hEval : hasNoNegCoeffs (((T + 1 : ℕ) : ℤ) * Γ)
       (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : κ => m + 1) S) D) := by
     rw [D.as_sum, map_sum]
-    refine Finset.sum_induction _ (hNLeMul3 (((T + 1 : ℕ) : ℤ) * Γ))
-        (fun a b ha hb => (hAdd2 _ _ _ ha hb).1)
+    refine Finset.sum_induction _ (hasNoNegCoeffs (((T + 1 : ℕ) : ℤ) * Γ))
+        (fun a b ha hb => (hSubFirst _ _ _ ha hb).1)
       ?_ ?_
     · intro j hj I
       simp
     · intro a ha
-      refine hGammaMono _ _ _ ?_ (hMon a _)
+      refine hMono _ _ _ ?_ (hMonomial a _)
       have := hD a ha
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast this) (by positivity)
   intro j hj I hI
-  have hMemIdeal := imported_bound_spec j hj I
-  have hNonzero := mem_support_iff.mp hI
+  have hImported := hEval j hj I
+  have hCoeffNe2 := mem_support_iff.mp hI
   have hnn : 0 ≤ Finsupp.weight ω I - p ^ j * (((T + 1 : ℕ) : ℤ) * Γ - 2 * j) := by
     by_contra hneg
     have hbot : Φ (Finsupp.weight ω I - p ^ j * (((T + 1 : ℕ) : ℤ) * Γ - 2 * j)) = ⊥ := by
       simp only [hΦ, hneg, ite_false]
-    rw [hbot, Submodule.mem_bot] at hMemIdeal
-    exact hNonzero hMemIdeal
+    rw [hbot, Submodule.mem_bot] at hImported
+    exact hCoeffNe2 hImported
   have hidx : ((index p m Γ I : ℕ) : ℤ) = Finsupp.weight ω I := by
     simp only [index, Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, smul_eq_mul, Nat.cast_mul,
       Nat.cast_pow, hω]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hWitness : v.1.2 < m + 1 := v.2
+    have hVLt : v.1.2 < m + 1 := v.2
     rw [Nat.cast_sub (by omega)]
     push_cast; ring
   have hpj : (1 : ℤ) ≤ (p : ℤ) ^ j :=
     one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
-  have hGammaBound9 : (2 * m + 2 : ℤ) ≤ Γ := by exact_mod_cast hΓ
+  have hGammaGe : (2 * m + 2 : ℤ) ≤ Γ := by exact_mod_cast hΓ
   have hj' : (j : ℤ) ≤ m := by exact_mod_cast hj
-  have hT0 : (0 : ℤ) ≤ T := by positivity
+  have hTNonneg : (0 : ℤ) ≤ T := by positivity
   have hX : (T : ℤ) + 1 ≤ ((T + 1 : ℕ) : ℤ) * Γ - 2 * j := by push_cast; nlinarith
   have hpX := mul_le_mul_of_nonneg_right hpj
       (show (0 : ℤ) ≤ ((T + 1 : ℕ) : ℤ) * Γ - 2 * j by linarith)
@@ -382,7 +382,7 @@ private theorem add_coeff_sub_mem_high_index_ideal {Γ T : ℕ} {κ S : Type} [C
     (hj : j ≤ m) : (a + b).coeff j - a.coeff j ∈ highIndexIdeal2 p m Γ T κ S := by
   set b' : WittVector p (CoordPolynomial S fun _ : κ => m + 1) :=
     WittVector.mk p fun i => if i ≤ m then b.coeff i else 0 with hb'
-  have hStepError : (a + b).coeff j = (a + b').coeff j := by
+  have hCoeffEq : (a + b).coeff j = (a + b').coeff j := by
     have h1 : WittVector.truncate (j + 1) b = WittVector.truncate (j + 1) b' := by
       refine TruncatedWittVector.ext fun i => ?_
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate, hb', WittVector.coeff_mk]
@@ -392,7 +392,7 @@ private theorem add_coeff_sub_mem_high_index_ideal {Γ T : ℕ} {κ S : Type} [C
     have := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1))) h2
     simpa only [WittVector.coeff_truncate] using this
   have h0 : a.coeff j = (a + 0).coeff j := by rw [add_zero]
-  rw [hStepError, h0, WittVector.add_coeff, WittVector.add_coeff]
+  rw [hCoeffEq, h0, WittVector.add_coeff, WittVector.add_coeff]
   have hf : Function.uncurry ![a.coeff, b'.coeff] =
       Function.uncurry ![a.coeff, (0 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)).coeff] +
         fun q : Fin 2 × ℕ => if q.1 = 1 then b'.coeff q.2 else 0 := by

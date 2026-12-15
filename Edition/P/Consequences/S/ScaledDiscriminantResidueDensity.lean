@@ -51,11 +51,11 @@ private theorem unit_disc_indicator_periodic (p : ℕ) {n : ℕ} (hn : 1 ≤ n) 
   simp only [HasUnitAAndDiscriminantDivisibility, Int.dvd_iff_emod_eq_zero, hA', hD]
 
 theorem scaled_disc_density_of_unit_density : ScaledDensityFromUnitADensity := by
-  intro hsum hNodal2 p hp hFifth n M hn hM
+  intro hsum hBound p hp hpFive n M hn hM
   obtain ⟨k, rfl⟩ : ∃ k, M = n + 6 + k := ⟨M - (n + 6), by omega⟩
   have hp0 : 0 < p := hp.pos
   set φ : ℤ → ℤ → ℝ := fun A B => realIndicator (HasUnitAAndDiscriminantDivisibility p n A B) with hφ
-  have hStarEq : ∑ a ∈ range (p ^ (n + 6 + k)), ∑ b ∈ range (p ^ (n + 6 + k)),
+  have hDoubleSum : ∑ a ∈ range (p ^ (n + 6 + k)), ∑ b ∈ range (p ^ (n + 6 + k)),
       realIndicator (HasScaledDiscriminantDivisibility p n a b) =
       ∑ a ∈ range (p ^ n * p ^ (k + 4)), ∑ b ∈ range (p ^ n * p ^ (k + 3)), φ a b := by
     rw [show p ^ (n + 6 + k) = p ^ 2 * (p ^ n * p ^ (k + 4)) by ring,
@@ -76,11 +76,11 @@ theorem scaled_disc_density_of_unit_density : ScaledDensityFromUnitADensity := b
       rintro ⟨h, -⟩
       exact ha (by exact_mod_cast h)
   have hper := hsum (p ^ n) (p ^ (k + 4)) (p ^ (k + 3)) φ (unit_disc_indicator_periodic p hn)
-  have hbase := hNodal2 p hp hFifth n n hn le_rfl
+  have hbase := hBound p hp hpFive n n hn le_rfl
   rw [residuePairAverage] at hbase ⊢
-  rw [hStarEq, hper]
+  rw [hDoubleSum, hper]
   simp only [hφ]
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp0
+  have hpPos : (0 : ℝ) < p := by exact_mod_cast hp0
   rw [div_eq_div_iff (by positivity) (by positivity)] at hbase
   rw [div_eq_div_iff (by positivity) (by positivity)]
   push_cast at hbase ⊢

@@ -51,7 +51,7 @@ theorem tangent_apply_coord (t : S.GridBoundary lead) (s : S.σ) : hc.normalized
   · simp [h, Ne.symm h]
 
 theorem derivation_eq_zero_of_vanishes_on_free (E : Derivation ℚ K K) (hE : ∀ s, E (f (X (.inl s))) = 0) : E = 0 := by
-  have hWitness : Matrix.mulVec (f.mapMatrix (jacobianMatrix3 S)) (fun j => E (f (X (.inr j)))) = 0 := by
+  have hMulVecZero : Matrix.mulVec (f.mapMatrix (jacobianMatrix3 S)) (fun j => E (f (X (.inr j)))) = 0 := by
     ext i
     have h0 := congrArg E (hc.map_relation_eq_zero i)
     rw [map_zero, ring_hom_eq_aeval_images f ((ratRelation S) i), derivation_aeval_eq_sum_pderiv6, Fintype.sum_sum_type] at h0
@@ -60,15 +60,15 @@ theorem derivation_eq_zero_of_vanishes_on_free (E : Derivation ℚ K K) (hE : �
     rw [← h0]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [jacobianMatrix3, Matrix.of_apply, ring_hom_eq_aeval_images f]
-  have hDetAux4 : (f.mapMatrix (jacobianMatrix3 S)).det ≠ 0 := by
+  have hDetNe : (f.mapMatrix (jacobianMatrix3 S)).det ≠ 0 := by
     rw [← RingHom.map_det]; exact hc.map_jacobian_det_ne_zero
-  have imported_bound_spec : ∀ l, E (f (X l)) = 0 := by
+  have hEvalZero : ∀ l, E (f (X l)) = 0 := by
     rintro (s | j)
     · exact hE s
-    · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hWitness) j
+    · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetNe hMulVecZero) j
   refine derivation_eq_zero_of_vanish_on_image hc.decomposes E fun r => ?_
   rw [ring_hom_eq_aeval_images f r, derivation_aeval_eq_sum_pderiv6]
-  simp [imported_bound_spec]
+  simp [hEvalZero]
 
 omit hc in
 abbrev finEquivGridBoundary (S : System) (lead : S.B → S.σ) : Fin (Fintype.card (S.GridBoundary lead)) ≃ S.GridBoundary lead :=
@@ -207,7 +207,7 @@ theorem exists_specialization_of_le_ker {F : Type} [Field F] [CharZero F] (x : S
       ∀ l, φ ⟨f (X l), Algebra.subset_adjoin (Set.mem_range_self l)⟩ = x l := by
   let g : MvPolynomial (S.σ ⊕ S.ν) ℚ →ₐ[ℚ] K := aeval fun l => f (X l)
   have hg : ∀ r, g r = f r := fun r => (ring_hom_eq_aeval_images f r).symm
-  have hKer : ∀ a ∈ RingHom.ker g, aeval x a = 0 := by
+  have hKerEval : ∀ a ∈ RingHom.ker g, aeval x a = 0 := by
     intro r hr
     apply hx
     rw [RingHom.mem_ker, hg] at hr
@@ -216,14 +216,14 @@ theorem exists_specialization_of_le_ker {F : Type} [Field F] [CharZero F] (x : S
   let e₁ : Algebra.adjoin ℚ (Set.range fun l => f (X l)) ≃ₐ[ℚ] g.range :=
     Subalgebra.equivOfEq (Algebra.adjoin ℚ (Set.range fun l => f (X l))) g.range hadj
   let e₂ : (MvPolynomial (S.σ ⊕ S.ν) ℚ ⧸ RingHom.ker g) ≃ₐ[ℚ] g.range := Ideal.quotientKerEquivRange g
-  refine ⟨(Ideal.Quotient.liftₐ (RingHom.ker g) (aeval x) hKer).comp (e₂.symm.toAlgHom.comp e₁.toAlgHom),
+  refine ⟨(Ideal.Quotient.liftₐ (RingHom.ker g) (aeval x) hKerEval).comp (e₂.symm.toAlgHom.comp e₁.toAlgHom),
     fun l => ?_⟩
   have h1 : e₁ ⟨f (X l), Algebra.subset_adjoin (Set.mem_range_self l)⟩ = e₂ (Ideal.Quotient.mk _ (X l)) := by
     apply Subtype.ext
     simp [e₁, e₂, Ideal.quotientKerEquivRange, g]
-  show Ideal.Quotient.liftₐ (RingHom.ker g) (aeval x) hKer (e₂.symm (e₁ _)) = x l
+  show Ideal.Quotient.liftₐ (RingHom.ker g) (aeval x) hKerEval (e₂.symm (e₁ _)) = x l
   rw [h1, AlgEquiv.symm_apply_apply, Ideal.Quotient.liftₐ_apply]
-  exact (Ideal.Quotient.lift_mk (RingHom.ker g) _ hKer).trans (by simp)
+  exact (Ideal.Quotient.lift_mk (RingHom.ker g) _ hKerEval).trans (by simp)
 
 end GenericPointData
 

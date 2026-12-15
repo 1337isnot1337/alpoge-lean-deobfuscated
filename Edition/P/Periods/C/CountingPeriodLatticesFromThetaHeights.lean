@@ -51,10 +51,10 @@ theorem exists_finite_period_representatives (M₀ : M ≠ 0) (hNormOne10 : 8 �
   · simpa using Nat.pow_le_pow_left c _
   have h : ∃ Ω, code Ω = code ⟨_, z.siegelProof⟩ := ⟨_, rfl⟩
   refine ⟨h.choose.1, Finset.mem_image.2 ⟨_, Fintype.mem_piFinset.2 fun b => ?_, dif_pos h⟩, ?_⟩
-  · obtain ⟨κ, kappa, e⟩ := z.hMatchesClass
+  · obtain ⟨κ, hKappa, e⟩ := z.hMatchesClass
     obtain ⟨l, a, o, r⟩ := exists_bounded_annihilating_list z.i hd ((mul_height_ratio_le z.y b.1 b.2).trans hy)
     refine m _ l a o ?_
-    simpa only [code, e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa, Function.comp_apply] using r
+    simpa only [code, e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hKappa, Function.comp_apply] using r
   obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero z.siegelProof (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) M₀ 0)
   replace hb : thetaNullValue M z.Ω b ≠ 0 := fun q => hb (by
     rw [theta_const_eq_translate z.siegelProof, translateWitt, zero_add, show thetaChar _ _ = 0 from q, mul_zero, Pi.zero_apply])
@@ -70,14 +70,14 @@ theorem exists_finite_sublattice_cover (k₀ : k ≠ 0) (Ω : Matrix (Fin g) (Fi
   rw [hφ]
   let r (m : Fin g ⊕ Fin g → ℤ) (j) : ZMod k := m j
   refine ⟨Finset.univ.image fun T : Set _ => .closure (φ '' (r ⁻¹' T)), Finset.card_image_le.trans (by simp),
-    fun Λ le h => Finset.mem_image.2 ⟨r '' (φ ⁻¹' Λ), Finset.mem_univ _, le_antisymm ?_ fun v hWitness => ?_⟩⟩
+    fun Λ le h => Finset.mem_image.2 ⟨r '' (φ ⁻¹' Λ), Finset.mem_univ _, le_antisymm ?_ fun v hvMem => ?_⟩⟩
   · rw [AddSubgroup.closure_le]
     rintro _ ⟨m, ⟨m', a, e⟩, rfl⟩
     choose q hq using fun j => (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun e j)
     rw [show m = m' + k • q from funext fun j => by simp [← hq], map_add, map_nsmul]
     exact add_mem a (h _ ⟨q, rfl⟩)
-  · obtain ⟨m, rfl⟩ := le hWitness
-    exact AddSubgroup.subset_closure ⟨m, ⟨m, hWitness, rfl⟩, rfl⟩
+  · obtain ⟨m, rfl⟩ := le hvMem
+    exact AddSubgroup.subset_closure ⟨m, ⟨m, hvMem, rfl⟩, rfl⟩
 
 theorem chart_counting_of_fixed_transfer {M : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (p : EffectiveFixedPeriodTransfer) (hM : Computable M) (hC : Computable₂ C)
     (h : UniformThetaHeightBound M C) (level : ∀ g, twiceFactorialPeriodBound g ∣ M g) : HasComputableLatticeCount := by

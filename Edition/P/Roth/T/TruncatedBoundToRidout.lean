@@ -22,10 +22,10 @@ theorem rpow_lt_of_log_mul_lt2 {y e B : ℝ} (hy : 0 < y) (hB : 0 < B) (h : Real
   rw [Real.rpow_def_of_pos hy, ← Real.exp_log hB]
   exact Real.exp_lt_exp.mpr h
 
-theorem exponent_inequality_assembly {d ε a h lx lF lA2 linearTerm off σ K N : ℝ} (hd : 2 ≤ d) (hLeOne : ε ≤ 1) (hDegAux : a ≤ h)
+theorem exponent_inequality_assembly {d ε a h lx lF logTermA logTermB off σ K N : ℝ} (hd : 2 ≤ d) (hEpsLe16 : ε ≤ 1) (hLogLe70 : a ≤ h)
     (hxh : lx ≤ h) (hSB : (d + 2 - (2 + 2 / 3 * ε) - 2 * (ε / 12)) * h < off + N * σ)
-    (hoff : off ≤ lF + lx + a + linearTerm) (hF : lF ≤ d * a + K + lA2) (hK : K + N * σ ≤ ε * a / 6) :
-    a * (-2 - ε) < lA2 + linearTerm := by
+    (hoff : off ≤ lF + lx + a + logTermB) (hF : lF ≤ d * a + K + logTermA) (hK : K + N * σ ≤ ε * a / 6) :
+    a * (-2 - ε) < logTermA + logTermB := by
   have h5 : 0 ≤ (d - 1 - 5 / 6 * ε) * (h - a) := mul_nonneg (by linarith) (by linarith)
   linarith
 
@@ -133,7 +133,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
   have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   set ε : ℝ := 1 / ((t : ℝ) + 1) with hε
   have hε0 : 0 < ε := by rw [hε]; positivity
-  have hLeOne : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
+  have hEpsLe16 : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
   have hEpsMul : ε * ((t : ℝ) + 1) = 1 := by rw [hε]; field_simp
   have hκ : (2 : ℝ) / (3 * ((t : ℝ) + 1)) = 2 / 3 * ε := by rw [hε]; field_simp
   have hβ : 1 / (((chernoffStepParameter t : ℕ) : ℝ) + 1) = ε / 12 := by
@@ -189,7 +189,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
   rw [Real.log_mul hDistPos.ne' hNormProdPos.ne']
   by_cases h1 : |α - x / y| ≤ 1
   ·
-    have hDegAux : Real.log y ≤ Real.log (pairHeight x y) :=
+    have hLogLe70 : Real.log y ≤ Real.log (pairHeight x y) :=
       Real.log_le_log hY (le_max_of_le_right (le_abs_self _))
     have hxh : Real.log |(x : ℝ)| ≤ Real.log (pairHeight x y) := Real.log_le_log hX (le_max_left _ _)
     have hRidoutBound : (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) * (1 + Real.log (binaryCoeffNorm (augmentedHomogenization d f))) ≤
@@ -198,7 +198,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
       calc _ ≤ (ridoutHeightBound C d t : ℝ) * (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S) :=
             mul_le_mul hConstLe hLogLeLogSum (by linarith) (by linarith)
         _ ≤ Real.log y := hApprox
-        _ ≤ _ := hDegAux
+        _ ≤ _ := hLogLe70
     have hFormNe : evalBinary (augmentedHomogenization d f) x y ≠ 0 := by
       rw [eval_form_eq_mul_xy]; exact mul_ne_zero (mul_ne_zero hF0 hx) hy.ne'
     have h2n : 2 ≤ chernoffDimensionParameter (d + 2) t := Nat.le_add_left 2 _
@@ -248,7 +248,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
       have hMulLe := mul_le_mul_of_nonneg_right hN hσ
       linarith
     rw [abs_of_pos hY] at hoff
-    exact exponent_inequality_assembly hTwoLeD hLeOne hDegAux hxh hSB hoff hLogFormUpper hLogTermsBound
+    exact exponent_inequality_assembly hTwoLeD hEpsLe16 hLogLe70 hxh hSB hoff hLogFormUpper hLogTermsBound
   ·
     push_neg at h1
     have hLogDistPos : 0 < Real.log |α - x / y| := Real.log_pos h1

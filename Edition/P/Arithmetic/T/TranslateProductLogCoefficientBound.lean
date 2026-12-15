@@ -146,13 +146,13 @@ theorem translate_product_log_coeff_bound : TranslateProductLogCoeffBound := by
   set B := max 1 (∑ i ∈ Finset.range (f.natDegree + 1), |f.coeff i|)
   have hk := abs_coeff_shiftedProduct_le f hIndexJ hS k
   have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast le_max_left _ _
-  have hBTau : (B : ℝ) ≤ (((f.natDegree + 1) * (H + 1) : ℕ) : ℝ) := by
+  have hBLe : (B : ℝ) ≤ (((f.natDegree + 1) * (H + 1) : ℕ) : ℝ) := by
     exact_mod_cast max_one_coeff_sum_le hf
   have hW : (1 : ℝ) ≤ 1 + W := by simp
-  have hPowBound8 : (1 : ℝ) ≤ ((B : ℝ) * (1 + W) ^ f.natDegree) ^ J :=
+  have hOneLe : (1 : ℝ) ≤ ((B : ℝ) * (1 + W) ^ f.natDegree) ^ J :=
     one_le_pow₀ (one_le_mul_of_one_le_of_one_le hB1 (one_le_pow₀ hW))
   have hmax : max 1 |((shiftedProduct f S).coeff k : ℝ)| ≤ ((B : ℝ) * (1 + W) ^ f.natDegree) ^ J := by
-    refine max_le hPowBound8 ?_
+    refine max_le hOneLe ?_
     rw [← Int.cast_abs]
     exact_mod_cast hk
   calc Real.log (max 1 |((shiftedProduct f S).coeff k : ℝ)|)

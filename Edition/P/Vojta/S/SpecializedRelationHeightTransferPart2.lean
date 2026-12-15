@@ -91,43 +91,43 @@ theorem mul_log_height_le_of_max_pow {m S X N a n k : ℕ} {J : ℝ} {c : ℤ} (
     (m : ℝ) * ArithmeticCore.integerLogHeight c ≤ J := by
   push_cast at hN hIndexJ
   have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
-  have hLogXLe : 0 ≤ Real.log X := Real.log_nonneg hX1
+  have hLogNonneg : 0 ≤ Real.log X := Real.log_nonneg hX1
   have hm0 : (0 : ℝ) ≤ m := by positivity
   have hJNonneg : 0 ≤ J := by
     have : 0 ≤ (m : ℝ) * S * (Real.log X + a * 2 ^ (n + 1)) := by positivity
     linarith
   set t : ℝ := J / (2 * (m + 1) * S) with ht
-  have hPos12 : 0 ≤ t := by positivity
+  have hTNonneg : 0 ≤ t := by positivity
   set B : ℝ := ((size n : ℝ) + 1) ^ k * Real.exp t with hB
   have hB1 : 1 ≤ B := one_le_mul_of_one_le_of_one_le
-    (one_le_pow₀ (by linarith [(by positivity : (0 : ℝ) ≤ size n)])) (Real.one_le_exp hPos12)
-  have hSizeBound2 : ((max X N : ℕ) : ℝ) ≤ X * B := by
+    (one_le_pow₀ (by linarith [(by positivity : (0 : ℝ) ≤ size n)])) (Real.one_le_exp hTNonneg)
+  have hMaxLe : ((max X N : ℕ) : ℝ) ≤ X * B := by
     rw [Nat.cast_max]
     apply max_le <;> nlinarith
-  have hLogX3 : Real.log (max X N : ℕ) ≤ Real.log X + a * 2 ^ (n + 1) + t := by
-    have hPos3 : (0 : ℝ) < X := by linarith
+  have hLogMaxLe : Real.log (max X N : ℕ) ≤ Real.log X + a * 2 ^ (n + 1) + t := by
+    have hXPos : (0 : ℝ) < X := by linarith
     have h3 : 0 ≤ Real.log ((size n : ℝ) + 1) :=
       Real.log_nonneg (by linarith [(by positivity : (0 : ℝ) ≤ size n)])
     have h1 := log_size_add_one_le_two_pow n
     have h2 : (k : ℝ) ≤ a := by exact_mod_cast hk
     calc Real.log (max X N : ℕ) ≤ Real.log (X * B) :=
-          Real.log_le_log (by exact_mod_cast (by omega : 0 < max X N)) hSizeBound2
+          Real.log_le_log (by exact_mod_cast (by omega : 0 < max X N)) hMaxLe
       _ = Real.log X + k * Real.log ((size n : ℝ) + 1) + t := by
-          rw [hB, Real.log_mul hPos3.ne' (by positivity), Real.log_mul (by positivity)
+          rw [hB, Real.log_mul hXPos.ne' (by positivity), Real.log_mul (by positivity)
             (Real.exp_pos _).ne', Real.log_exp, Real.log_pow]
           ring
       _ ≤ Real.log X + a * 2 ^ (n + 1) + t := by
           have : (k : ℝ) * Real.log ((size n : ℝ) + 1) ≤ a * 2 ^ (n + 1) :=
             mul_le_mul h2 h1 h3 (by positivity)
           linarith
-  have hLogHeight2 := integer_log_height_le_of_nat_abs_le_pow (by omega : 1 ≤ max X N) hc
+  have hHeight := integer_log_height_le_of_nat_abs_le_pow (by omega : 1 ≤ max X N) hc
   have hmStLe : (m : ℝ) * S * t ≤ J / 2 := by
     rw [ht, show (m : ℝ) * S * (J / (2 * (m + 1) * S)) = m * J / (2 * (m + 1)) by
       field_simp]
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
   calc (m : ℝ) * ArithmeticCore.integerLogHeight c ≤ m * (S * Real.log (max X N : ℕ)) :=
-        mul_le_mul_of_nonneg_left hLogHeight2 hm0
+        mul_le_mul_of_nonneg_left hHeight hm0
     _ ≤ m * (S * (Real.log X + a * 2 ^ (n + 1) + t)) := by gcongr
     _ = m * S * (Real.log X + a * 2 ^ (n + 1)) + m * S * t := by ring
     _ ≤ J / 2 + J / 2 := add_le_add hIndexJ hmStLe
@@ -137,30 +137,30 @@ end SpecializedRelationTransfer2
 
 open SpecializedRelationTransfer2 in
 theorem transfer_specialized_relation : SpecializedRelationTransfer2 := by
-  intro hR hL4 𝒢 a X L n L' m J β _ y H hs hβ hLimitEq hLogN hn hX hy hind hH hPolyBound hVal2 hIndexJ
+  intro hR hL 𝒢 a X L n L' m J β _ y H hs hβ hLimitEq hLogN hn hX hy hind hH hPolyBound hBitBound hIndexJ
   classical
   obtain ⟨S, hS⟩ : ∃ S, S = size (n + endpointCutWeight a 1) := ⟨_, rfl⟩
   rw [← hS] at hPolyBound hIndexJ
   set X' := max X (coeffNatAbsSum5 H) with hX'
   have hXPrime4 : 2 ≤ X' := le_max_of_le_left hX
-  have hUpper : Small2 X' (size n) H :=
+  have hPolyBoundX : Small2 X' (size n) H :=
     ⟨hPolyBound.1, (le_max_right _ _).trans (Nat.le_self_pow (size_pos n).ne' _)⟩
-  have hyAux3 : ∀ b, 𝒢.weightedSimplex X' n (y b) := fun b =>
+  have hYGood : ∀ b, 𝒢.weightedSimplex X' n (y b) := fun b =>
     𝒢.weightedSimplex_mono2 (by omega) (le_max_left _ _) hLogN (hy b)
   have hg : 𝒢.weightedSimplex X' (n + endpointCutWeight a 1) (aeval y H) :=
-    (hR ℚ 𝒢 a X' n).2.2.2.1 β y H hs (hLimitEq.trans hLogN) hXPrime4 (le_two_pow_of_le2 hβ) hyAux3 hUpper
+    (hR ℚ 𝒢 a X' n).2.2.2.1 β y H hs (hLimitEq.trans hLogN) hXPrime4 (le_two_pow_of_le2 hβ) hYGood hPolyBoundX
   have hg0 : aeval y H ≠ 0 := by
     intro h0
-    have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 := by
+    have hMapZero : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 := by
       apply hind
       rw [map_zero, MvPolynomial.aeval_map_algebraMap]
       exact h0
-    exact hH (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by rw [hMapEq12, map_zero]))
-  obtain ⟨hgA, hgEq⟩ := aeval_mem_and_val_aeval12 𝒢.z y (fun b => (hy b).1) H
-  obtain ⟨p, hp0, hpdeg, hpc, hvAux6⟩ :=
-    hL4 ℚ 𝒢 X' (n + endpointCutWeight a 1) (aeval y H) hgA hg0 (hgEq.trans hVal2) hg.2
+    exact hH (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by rw [hMapZero, map_zero]))
+  obtain ⟨hgA, hg2⟩ := aeval_mem_and_val_aeval12 𝒢.z y (fun b => (hy b).1) H
+  obtain ⟨p, hp0, hpdeg, hpc, hpEval⟩ :=
+    hL ℚ 𝒢 X' (n + endpointCutWeight a 1) (aeval y H) hgA hg0 (hg2.trans hBitBound) hg.2
   rw [← hS] at hpdeg hpc
-  refine ⟨p, hp0, ⟨hpdeg.trans (by rw [hS]; exact size_mono10 hn), fun e => ?_⟩, hvAux6⟩
+  refine ⟨p, hp0, ⟨hpdeg.trans (by rw [hS]; exact size_mono10 hn), fun e => ?_⟩, hpEval⟩
   have hSPos : (0 : ℝ) < S := by rw [hS]; exact_mod_cast size_pos _
   have hQ : 0 < 2 * (m + 1) * S := by rw [hS]; exact Nat.mul_pos (by omega) (size_pos _)
   exact mul_log_height_le_of_max_pow hX hSPos hβ (hpc e)

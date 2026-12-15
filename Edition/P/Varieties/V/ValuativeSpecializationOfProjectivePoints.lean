@@ -41,11 +41,11 @@ theorem small {f : A →+* L} {O : ValuationSubring L} (hf : ∀ a, f a ∈ O) {
 
 theorem den {A' : Type} [CommRing A'] [IsDomain A] [Algebra A L] [IsFractionRing A L] [Finite J] {j : A →+* A'} {e : A' →+* L} (i : Function.Injective e)
     (h : ∀ a, e (j a) = algebraMap A L a) (γ : J → MvPolynomial σ A') : ∃ v ≠ (0 : A), ∃ γ₀ : J → MvPolynomial σ A, ∀ t, map j (γ₀ t) = C (j v) * γ t := by
-  obtain ⟨v, hWitness⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors A) fun q : Σ t, (γ t).support => e ((γ q.1).coeff q.2)
+  obtain ⟨v, hIntegral⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors A) fun q : Σ t, (γ t).support => e ((γ q.1).coeff q.2)
   refine ⟨v, nonZeroDivisors.coe_ne_zero v, Classical.skolem.1 fun t => mem_range_map_iff_coeffs_subset.2 fun c m => ?_⟩
   obtain ⟨α, m', rfl⟩ := mem_coeffs_iff.1 m
   rw [mem_support_iff, coeff_C_mul] at m'
-  obtain ⟨a, ha⟩ := hWitness ⟨t, α, mem_support_iff.2 (right_ne_zero_of_mul m')⟩
+  obtain ⟨a, ha⟩ := hIntegral ⟨t, α, mem_support_iff.2 (right_ne_zero_of_mul m')⟩
   exact ⟨a, i (by rw [h, ha, coeff_C_mul, map_mul, h, Algebra.smul_def])⟩
 
 theorem aeval_mul_of_isHomogeneous8 [Fintype σ] [Algebra A L] {d : ℕ} {p : MvPolynomial σ A} (h : p.IsHomogeneous d) (c : L) (x : σ → L) :
@@ -79,10 +79,10 @@ theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebr
     (Finset.univ.image fun q : Σ i, Fin (n i) × Option (Fin N) => q.2.2.elim (c q.1 q.2.1) (P q.1 q.2.1).1)
   obtain ⟨z, hz⟩ : ∃ z : ∀ i, Fin (n i) → Option (Fin N) → integralClosure A Ω, ∀ i a o, (z i a o).1 = algebraMap A Ω t * o.elim (c i a) (P i a).1 :=
     ⟨fun i a o => ⟨_, ht _ (Finset.mem_image_of_mem _ (Finset.mem_univ ⟨i, a, o⟩))⟩, fun _ _ _ => Algebra.smul_def _ _⟩
-  have hOneLeZ2 : ∀ i a j, aeval (fun m => z i a (some m)) (G j) = 0 := fun i a j => Subtype.ext
+  have hEqnVanish : ∀ i a j, aeval (fun m => z i a (some m)) (G j) = 0 := fun i a j => Subtype.ext
     ((comp_aeval_apply _ (integralClosure A Ω).val _).trans ((congrArg (aeval · (G j)) (funext fun m => hz i a (some m))).trans
       ((aeval_mul_of_isHomogeneous8 (hG j) _ (P i a).1).trans (mul_eq_zero_of_right _ ((P i a).2 j)))))
-  have topGram : ∀ i m, ∑ a, z i a none * z i a (some m) = if i = m then algebraMap A _ (t * t) else 0 := fun i m => Subtype.ext (by
+  have hOrthogonal : ∀ i m, ∑ a, z i a none * z i a (some m) = if i = m then algebraMap A _ (t * t) else 0 := fun i m => Subtype.ext (by
     have := congrFun (e i) m
     rw [Finset.sum_apply] at this
     have q : ∑ a, (z i a none).1 * (z i a (some m)).1 = algebraMap A Ω (t * t) * if i = m then 1 else 0 := by
@@ -103,18 +103,18 @@ theorem periodPoints2 {Ω : Type} [Field Ω] [IsDomain A] [Algebra A Ω] [Algebr
   have v0 : O'.valuation (χ (φ (t * t))) ≠ 0 := (map_ne_zero _).2 ((map_ne_zero χ).2 h0)
   obtain ⟨a, ha⟩ : ∃ a, O'.valuation (χ (φ (t * t))) ≤ O'.valuation (∑ m, χ (l m) * ρ (z i a (some m))) := by
     by_contra! h
-    have relativeMass : l i ≠ 0 := fun z => zero_ne_one ((map_zero _).symm.trans (z ▸ li))
+    have hlNe : l i ≠ 0 := fun z => zero_ne_one ((map_zero _).symm.trans (z ▸ li))
     have q : ∑ a, (∑ m, χ (l m) * ρ (z i a (some m))) * ρ (z i a none) = χ (l i) * χ (φ (t * t)) := by
       simp only [Finset.sum_mul, mul_assoc (χ _), ← map_mul ρ, mul_comm _ (z i _ none)]
       rw [Finset.sum_comm]
-      simp only [← Finset.mul_sum, ← map_sum ρ, topGram, apply_ite ρ, map_zero, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+      simp only [← Finset.mul_sum, ← map_sum ρ, hOrthogonal, apply_ite ρ, map_zero, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       exact congrArg _ (RingHom.congr_fun hρ _)
     refine (Valuation.map_sum_lt _ v0 fun a (_ : a ∈ Finset.univ) => (valuation_le_of_eq_mul_mem2 O' rfl (hm (z i a none))).trans_lt (h a)).not_ge
       (valuation_le_of_eq_mul_mem2 O' (z := χ (l i)⁻¹) ?_ (((O'.comap χ).valuation_le_one_iff _).1 (by rw [map_inv₀, li, inv_one])))
-    rw [q, mul_right_comm, ← map_mul, mul_inv_cancel₀ relativeMass, map_one, one_mul]
+    rw [q, mul_right_comm, ← map_mul, mul_inv_cancel₀ hlNe, map_one, one_mul]
   refine ⟨L', inferInstance, χ, O', _, rfl, fun z => v0 (le_zero_iff.1 (ha.trans_eq ?_)), fun j => ?_, fun m => hm _, ha⟩
   · rw [Finset.sum_eq_zero fun m _ => mul_eq_zero_of_right _ (congrFun z m), map_zero]
   · rw [← hρ]
-    exact (eval₂_comp_left ρ _ _ _).symm.trans ((congrArg ρ (hOneLeZ2 i a j)).trans (map_zero ρ))
+    exact (eval₂_comp_left ρ _ _ _).symm.trans ((congrArg ρ (hEqnVanish i a j)).trans (map_zero ρ))
 
 end ProjectiveVarieties2.ValuativeSpecialization

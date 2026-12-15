@@ -84,9 +84,9 @@ theorem not_mem_local_span_of_ideal_smul (P : HeightOneSpectrum (𝓞 E)) (M0 : 
     | mem x hx => exact ⟨1, hOneNotMem, by simpa using hx⟩
     | zero => exact ⟨1, hOneNotMem, by simp⟩
     | add x y _ _ hx hy =>
-      obtain ⟨d1, hBasicBound, h1⟩ := hx
-      obtain ⟨d2, hDistLe5, h2⟩ := hy
-      refine ⟨d1 * d2, fun h => (P.isPrime.mem_or_mem h).elim hBasicBound hDistLe5, ?_⟩
+      obtain ⟨d1, hd1NotMem, h1⟩ := hx
+      obtain ⟨d2, hd2NotMem, h2⟩ := hy
+      refine ⟨d1 * d2, fun h => (P.isPrime.mem_or_mem h).elim hd1NotMem hd2NotMem, ?_⟩
       have e : (d1 * d2) • (x + y) = d2 • (d1 • x) + d1 • (d2 • y) := by
         rw [smul_add, mul_smul, mul_smul, smul_comm d1 d2 x]
       rw [e]; exact M0.add_mem (M0.smul_mem d2 h1) (M0.smul_mem d1 h2)
@@ -112,7 +112,7 @@ theorem local_span_sup_eq_of_other_prime (v : FinitePlace E) (P : HeightOneSpect
     (M0 : Submodule (𝓞 E) K) (m : K) (hP : ∀ a ∈ P.asIdeal, a • m ∈ M0) :
     Submodule.span (forall_mem_countable v) ((M0 ⊔ Submodule.span (𝓞 E) {m} : Submodule (𝓞 E) K) : Set K) =
       Submodule.span (forall_mem_countable v) (M0 : Set K) := by
-  obtain ⟨a, haAux4, hav⟩ : ∃ a ∈ P.asIdeal, a ∉ v.maximalIdeal.asIdeal := by
+  obtain ⟨a, haMem, hav⟩ : ∃ a ∈ P.asIdeal, a ∉ v.maximalIdeal.asIdeal := by
     by_contra h
     have hle : P.asIdeal ≤ v.maximalIdeal.asIdeal := fun a ha => by
       by_contra hn
@@ -122,7 +122,7 @@ theorem local_span_sup_eq_of_other_prime (v : FinitePlace E) (P : HeightOneSpect
   have ha0 : algebraMap (𝓞 E) E a ≠ 0 := fun h => by simp [h] at h1
   have hm : m ∈ Submodule.span (forall_mem_countable v) (M0 : Set K) := by
     have h2 : algebraMap (𝓞 E) E a • m ∈ Submodule.span (forall_mem_countable v) (M0 : Set K) := by
-      rw [← integers_smul_eq_algebraMap_smul]; exact Submodule.subset_span (hP a haAux4)
+      rw [← integers_smul_eq_algebraMap_smul]; exact Submodule.subset_span (hP a haMem)
     have h3 := smul_mem_of_mem_valuation_subring (inv_mem_valSubring_of_eq_one h1) h2
     rwa [smul_smul, inv_mul_cancel₀ ha0, one_smul] at h3
   apply le_antisymm

@@ -185,12 +185,12 @@ theorem sheared_coordinate_cancellation : CrossLevelSumCancellation := by
     ⟨LevelFunctionOrder.inFixedPolar_box_of_nondegenerate (S.co_symmetric hγ lam (o + 1)) (S.co_symmetric hγ lam (m + 1))
         (nondegenerate_pair_iff.2 ⟨hV, hE, hIndepVE⟩),
       (supported_on_closed_subcone _).1.box _ (hCoeffV.2.supported_on_of_depends_on (hVDepends.mono hLeftSubsetUnion)) _ (hCoeffE.2.supported_on_of_depends_on (hEDepends.mono hRightSubsetUnion))⟩
-  obtain ⟨-, -, -, eval_pairing_cancels⟩ := opposite_of_add_eq_smul_top (B := SignedDigitExpansion.copySupport (I₀ ∪ I₁)) ⟨hxc.1, copySupport_on_iff2.2 hxc.2⟩
+  obtain ⟨-, -, -, hUnionSpec⟩ := opposite_of_add_eq_smul_top (B := SignedDigitExpansion.copySupport (I₀ ∪ I₁)) ⟨hxc.1, copySupport_on_iff2.2 hxc.2⟩
       (copySupport_on_iff2.2 hx)
     (by rw [copySupport_top]; exact top)
   rw [hNPrimeUp, hNUp, down2, ← copySupport_neg2]
   have hConeMem := (cone_generators_stepLevel S hγ hReducedYProp).2
-  refine eval_pairing_cancels _ (copySupport_on_iff2.2 (hConeMem.supported_on_of_depends_on fun ω ω' h => ?_)) ?_
+  refine hUnionSpec _ (copySupport_on_iff2.2 (hConeMem.supported_on_of_depends_on fun ω ω' h => ?_)) ?_
   · rw [split, split, hVDepends fun n hn => h n (hLeftSubsetUnion hn), hEDepends fun n hn => h n (hRightSubsetUnion hn)]
   have mass : MetricCone.pairing2 (S.G (indicatorWeight U) (o + 1) (o + 1) reducedY) (partitionValue W (restrictTo (I₀ ∪ I₁))) =
       ((o + 1 : ℕ) : ℝ) * logIntegral p (indicatorWeight U) := by

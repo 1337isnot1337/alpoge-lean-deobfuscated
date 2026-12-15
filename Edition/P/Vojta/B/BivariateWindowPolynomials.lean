@@ -151,12 +151,12 @@ theorem irreducible_iff_no_bounded_eval_factorization {D : ℕ} {p : MvPolynomia
   constructor
   · intro hi
     refine ⟨(nonconstant_iff p).2 ⟨hi.ne_zero, hi.not_isUnit⟩, ?_⟩
-    rintro ⟨u, v, hu, hWitness, he⟩
+    rintro ⟨u, v, hu, hv, he⟩
     have hm : p = coordinateForm D (ext D u) * coordinateForm D (ext D v) := MvPolynomial.funext fun t => by
       rw [he t, map_mul]
     rcases hi.isUnit_or_isUnit hm with h | h
     · exact ((nonconstant_iff _).1 hu).2 h
-    · exact ((nonconstant_iff _).1 hWitness).2 h
+    · exact ((nonconstant_iff _).1 hv).2 h
   · rintro ⟨hc, hn⟩
     obtain ⟨h0, hu⟩ := (nonconstant_iff p).1 hc
     refine ⟨hu, fun a b hab => ?_⟩
@@ -164,14 +164,14 @@ theorem irreducible_iff_no_bounded_eval_factorization {D : ℕ} {p : MvPolynomia
     push Not at hab'
     obtain ⟨ha, hb⟩ := hab'
     have ha0 : a ≠ 0 := fun h => h0 (by rw [hab, h, zero_mul])
-    have hNonneg6 : b ≠ 0 := fun h => h0 (by rw [hab, h, mul_zero])
+    have hbNe : b ≠ 0 := fun h => h0 (by rw [hab, h, mul_zero])
     have hda : a.totalDegree ≤ D :=
       (totalDegree_le_of_dvd_of_isDomain (Dvd.intro b hab.symm) h0).trans hp
     have hdb : b.totalDegree ≤ D :=
       (totalDegree_le_of_dvd_of_isDomain (Dvd.intro_left a hab.symm) h0).trans hp
     obtain ⟨u, rfl⟩ := exists_window_of_totalDegree_le hda
     obtain ⟨v, rfl⟩ := exists_window_of_totalDegree_le hdb
-    exact hn ⟨u, v, (nonconstant_iff _).2 ⟨ha0, ha⟩, (nonconstant_iff _).2 ⟨hNonneg6, hb⟩,
+    exact hn ⟨u, v, (nonconstant_iff _).2 ⟨ha0, ha⟩, (nonconstant_iff _).2 ⟨hbNe, hb⟩,
       fun t => by rw [hab, map_mul]⟩
 
 end ArithmeticCore.Vojta.PlaneCurve

@@ -46,8 +46,8 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
   set a := g 0
   set δ := ‖a‖ / 2
   have hδ : 0 < δ := by positivity
-  obtain ⟨ρ₁, hRho6, hSizeBound6⟩ := Metric.continuousAt_iff.1 hg (δ / 2) (by positivity)
-  obtain ⟨ρ₂, hRhoSecond, hValInv⟩ := Metric.continuousAt_iff.1 hWitness 1 one_pos
+  obtain ⟨ρ₁, hRhoOnePos, hgClose⟩ := Metric.continuousAt_iff.1 hg (δ / 2) (by positivity)
+  obtain ⟨ρ₂, hRhoTwoPos, hvClose⟩ := Metric.continuousAt_iff.1 hWitness 1 one_pos
   set V := volume.real (ball (0 : ComplexVec n) 1)
   have hV : 0 < V := by
     simp only [V, Measure.real]
@@ -58,34 +58,34 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
   have hQ : 0 < Q := by positivity
   set ε := min (min 1 (min ρ₁ ρ₂)) (δ ^ 2 * V / (2 * Q))
   have hε0 : 0 < ε := by positivity
-  have hLeOne : ε ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
+  have hEpsLeOne : ε ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
   have hEpsLeRhoOne : ε ≤ ρ₁ := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hEpsLeRhoTwo : ε ≤ ρ₂ := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hEpsIdem : ε ≤ δ ^ 2 * V / (2 * Q) := min_le_right _ _
-  obtain ⟨h, hh, hMass⟩ := hex ε ⟨hε0, hLeOne⟩
-  refine ⟨ε, ⟨hε0, hLeOne⟩, h, hh, hMass, ?_⟩
+  have hEpsLe : ε ≤ δ ^ 2 * V / (2 * Q) := min_le_right _ _
+  obtain ⟨h, hh, hhBound⟩ := hex ε ⟨hε0, hEpsLeOne⟩
+  refine ⟨ε, ⟨hε0, hEpsLeOne⟩, h, hh, hhBound, ?_⟩
   set w : ComplexVec n → ℝ := fun y => v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2)
   set B := Real.exp (v 0 + 1) * (((n : ℝ) + 1) * ε ^ 2) ^ k
   have hB : 0 ≤ B := by positivity
-  have hPoint4 : ∀ z ∈ ball (0 : ComplexVec n) ε, ENNReal.ofReal (‖h z - a‖ ^ 2) ≤
+  have hPointwise : ∀ z ∈ ball (0 : ComplexVec n) ε, ENNReal.ofReal (‖h z - a‖ ^ 2) ≤
       ENNReal.ofReal (2 * B) * ENNReal.ofReal (‖g z - h z‖ ^ 2 * Real.exp (-w z)) +
         ENNReal.ofReal (δ ^ 2 / 2) := by
     intro z hz
     have hz' : ‖z‖ < ε := mem_ball_zero_iff.1 hz
-    have hzSpec3 : ‖g z - a‖ < δ / 2 := by
-      have := hSizeBound6 (show dist z 0 < ρ₁ by rw [dist_zero_right]; linarith)
+    have hgz : ‖g z - a‖ < δ / 2 := by
+      have := hgClose (show dist z 0 < ρ₁ by rw [dist_zero_right]; linarith)
       rwa [dist_eq_norm] at this
-    have hzAux2 : v z ≤ v 0 + 1 := by
-      have := hValInv (show dist z 0 < ρ₂ by rw [dist_zero_right]; linarith)
+    have hvz : v z ≤ v 0 + 1 := by
+      have := hvClose (show dist z 0 < ρ₂ by rw [dist_zero_right]; linarith)
       rw [Real.dist_eq] at this
       linarith [(abs_lt.1 this).2]
     have hN := sum_norm_sq_nonneg22 z
-    have hNz : normSq2 z + ε ^ 2 ≤ ((n : ℝ) + 1) * ε ^ 2 := by
+    have hNormSq : normSq2 z + ε ^ 2 ≤ ((n : ℝ) + 1) * ε ^ 2 := by
       have h1 := sum_norm_sq_le_dim_mul_norm_sq z
       have h2 : ‖z‖ ^ 2 ≤ ε ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hz'.le 2
       nlinarith [mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) n)]
     have hpos : 0 < normSq2 z + ε ^ 2 := by positivity
-    have hwEq : Real.exp (w z) ≤ B := by
+    have hExpLe : Real.exp (w z) ≤ B := by
       have : Real.exp (w z) = Real.exp (v z) * Real.exp (-(l / 4 * normSq2 z)) * (normSq2 z + ε ^ 2) ^ k := by
         simp only [w]
         rw [Real.rpow_def_of_pos hpos, ← Real.exp_add, ← Real.exp_add]
@@ -94,7 +94,7 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
       rw [this]
       have h1 : Real.exp (-(l / 4 * normSq2 z)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
       have h2 : (normSq2 z + ε ^ 2) ^ k ≤ (((n : ℝ) + 1) * ε ^ 2) ^ k :=
-        Real.rpow_le_rpow hpos.le hNz (by positivity)
+        Real.rpow_le_rpow hpos.le hNormSq (by positivity)
       calc Real.exp (v z) * Real.exp (-(l / 4 * normSq2 z)) * (normSq2 z + ε ^ 2) ^ k
           ≤ Real.exp (v 0 + 1) * 1 * (((n : ℝ) + 1) * ε ^ 2) ^ k := by
             gcongr
@@ -110,7 +110,7 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
       have e : ‖g z - h z‖ ^ 2 = Real.exp (w z) * (‖g z - h z‖ ^ 2 * Real.exp (-w z)) := by
         rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
       rw [e]
-      refine mul_le_mul_of_nonneg_right hwEq (by positivity) |>.trans (le_of_eq ?_)
+      refine mul_le_mul_of_nonneg_right hExpLe (by positivity) |>.trans (le_of_eq ?_)
       rw [← e]
     have hfin : ‖h z - a‖ ^ 2 ≤ 2 * B * (‖g z - h z‖ ^ 2 * Real.exp (-w z)) + δ ^ 2 / 2 := by
       nlinarith [norm_nonneg (g z - a)]
@@ -119,14 +119,14 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
       _ ≤ ENNReal.ofReal (2 * B * (‖g z - h z‖ ^ 2 * Real.exp (-w z))) + ENNReal.ofReal (δ ^ 2 / 2) :=
           ENNReal.ofReal_add_le
       _ = _ := by rw [ENNReal.ofReal_mul (by positivity)]
-  have hMapEq := ((hH n (ball 0 R) isOpen_ball).1 (fun z => h z - a) (hh.sub_const a)).2 0 ε hε0
+  have hMeanValue := ((hH n (ball 0 R) isOpen_ball).1 (fun z => h z - a) (hh.sub_const a)).2 0 ε hε0
     (ball_subset_ball (by linarith))
   have hint : ∫⁻ z in ball (0 : ComplexVec n) ε, ENNReal.ofReal (‖h z - a‖ ^ 2) ≤
       ENNReal.ofReal (2 * B) * M + ENNReal.ofReal (δ ^ 2 / 2) * volume (ball (0 : ComplexVec n) ε) := by
     calc ∫⁻ z in ball (0 : ComplexVec n) ε, ENNReal.ofReal (‖h z - a‖ ^ 2)
         ≤ ∫⁻ z in ball (0 : ComplexVec n) ε, (ENNReal.ofReal (2 * B) *
             ENNReal.ofReal (‖g z - h z‖ ^ 2 * Real.exp (-w z)) + ENNReal.ofReal (δ ^ 2 / 2)) :=
-          setLIntegral_mono' measurableSet_ball hPoint4
+          setLIntegral_mono' measurableSet_ball hPointwise
       _ = ENNReal.ofReal (2 * B) * (∫⁻ z in ball (0 : ComplexVec n) ε,
             ENNReal.ofReal (‖g z - h z‖ ^ 2 * Real.exp (-w z))) +
             ENNReal.ofReal (δ ^ 2 / 2) * volume (ball (0 : ComplexVec n) ε) := by
@@ -134,30 +134,30 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
             setLIntegral_const]
       _ ≤ ENNReal.ofReal (2 * B) * M + ENNReal.ofReal (δ ^ 2 / 2) * volume (ball (0 : ComplexVec n) ε) := by
           gcongr
-          exact (lintegral_mono_set (ball_subset_ball (by linarith))).trans hMass
+          exact (lintegral_mono_set (ball_subset_ball (by linarith))).trans hhBound
   have hBallVolume : volume (ball (0 : ComplexVec n) ε) = ENNReal.ofReal (ε ^ (2 * n) * V) := by
     rw [Measure.addHaar_ball _ _ hε0.le, real_finrank_complex_space, ENNReal.ofReal_mul (by positivity)]
     congr 1
     simp only [V, Measure.real]
     rw [ENNReal.ofReal_toReal measure_ball_lt_top.ne]
   have hM' : M = ENNReal.ofReal T := (ENNReal.ofReal_toReal hM).symm
-  have hComboNe := hMapEq.trans hint
+  have hIntLe := hMeanValue.trans hint
   rw [hBallVolume, hM', ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hComboNe
-  have hBEq3 : B = Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * (ε ^ (2 * n) * ε) := by
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hIntLe
+  have hBEq : B = Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * (ε ^ (2 * n) * ε) := by
     simp only [B]
     rw [rpow_nat_add_half_eq_pow_mul_sqrt (by positivity), mul_pow, Real.sqrt_mul (by positivity), Real.sqrt_sq hε0.le, ← pow_mul]
     ring
   have hT : 0 ≤ T := ENNReal.toReal_nonneg
-  have hErrorTerm : 0 < ε ^ (2 * n) * V := by positivity
-  have hAux : 2 * B * T ≤ δ ^ 2 / 2 * (ε ^ (2 * n) * V) := by
-    rw [hBEq3]
+  have hVolPos : 0 < ε ^ (2 * n) * V := by positivity
+  have hBTLe : 2 * B * T ≤ δ ^ 2 / 2 * (ε ^ (2 * n) * V) := by
+    rw [hBEq]
     have hEpsMulBound2 : ε * (2 * Q) ≤ δ ^ 2 * V := by
-      rw [le_div_iff₀ (by positivity)] at hEpsIdem
+      rw [le_div_iff₀ (by positivity)] at hEpsLe
       linarith
     have : 2 * (Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * ε) * T ≤ δ ^ 2 / 2 * V := by
-      have hT1 : T ≤ T + 1 := by linarith
+      have hTLe : T ≤ T + 1 := by linarith
       have hP : 0 ≤ Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * ε := by positivity
       calc 2 * (Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * ε) * T
           ≤ 2 * (Real.exp (v 0 + 1) * (((n : ℝ) + 1) ^ n * Real.sqrt ((n : ℝ) + 1)) * ε) * (T + 1) := by gcongr
@@ -166,15 +166,15 @@ theorem exists_approx_with_origin_lower_bound (hH : holomorphicMeanValueAndMonte
         _ = δ ^ 2 / 2 * V := by ring
     have hε2 : 0 ≤ ε ^ (2 * n) := by positivity
     nlinarith [mul_le_mul_of_nonneg_left this hε2]
-  have hHNonneg : ‖h 0 - a‖ ^ 2 ≤ δ ^ 2 := by
+  have hSqLe : ‖h 0 - a‖ ^ 2 ≤ δ ^ 2 := by
     have h1 : ‖h 0 - a‖ ^ 2 * (ε ^ (2 * n) * V) ≤ δ ^ 2 * (ε ^ (2 * n) * V) := by nlinarith
-    exact le_of_mul_le_mul_right h1 hErrorTerm
-  have hZeroBound3 : ‖h 0 - a‖ ≤ δ := by
+    exact le_of_mul_le_mul_right h1 hVolPos
+  have hDistLe : ‖h 0 - a‖ ≤ δ := by
     nlinarith [norm_nonneg (h 0 - a)]
   have : ‖a‖ ≤ ‖h 0‖ + ‖h 0 - a‖ := by
     calc ‖a‖ = ‖h 0 - (h 0 - a)‖ := by congr 1; ring
       _ ≤ ‖h 0‖ + ‖h 0 - a‖ := norm_sub_le _ _
-  simp only [δ] at hZeroBound3
+  simp only [δ] at hDistLe
   linarith
 
 end ArithmeticCore.Hyperbolic2.Subharmonic.CombinedIntermediateConditionStep.WeightedApproximationAtOrigin

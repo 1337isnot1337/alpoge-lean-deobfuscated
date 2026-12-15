@@ -24,17 +24,17 @@ theorem one_le_absNorm_maximalIdeal (w : FinitePlace F) : (1 : ℝ) ≤ (absNorm
 theorem log_norm_pow_multiplicity_le_neg_log_place (w : FinitePlace F) {I : Ideal (𝓞 F)} {y : 𝓞 F} (hy : y ∈ I) (hy0 : y ≠ 0) :
     Real.log ((absNorm w.maximalIdeal.asIdeal : ℝ) ^ multiplicity w.maximalIdeal.asIdeal I) ≤
       -Real.log (w (y : F)) := by
-  have hSpan : span {y} ≠ ⊥ := mt Submodule.span_singleton_eq_bot.mp hy0
-  have hBase4 := FinitePlace.apply_mul_absNorm_pow_eq_one w hy0
+  have hSpanNeBot : span {y} ≠ ⊥ := mt Submodule.span_singleton_eq_bot.mp hy0
+  have hProdFormula := FinitePlace.apply_mul_absNorm_pow_eq_one w hy0
   have hN := one_le_absNorm_maximalIdeal w
   have hmul : multiplicity w.maximalIdeal.asIdeal I ≤ multiplicity w.maximalIdeal.asIdeal (span {y}) := by
     have hfin : FiniteMultiplicity w.maximalIdeal.asIdeal (span {y}) :=
-      FiniteMultiplicity.of_prime_left w.maximalIdeal.prime hSpan
+      FiniteMultiplicity.of_prime_left w.maximalIdeal.prime hSpanNeBot
     refine hfin.le_multiplicity_of_pow_dvd ((pow_multiplicity_dvd _ _).trans ?_)
     exact Ideal.dvd_iff_le.mpr ((span_singleton_le_iff_mem _).mpr hy)
   have hneg : -Real.log (w (y : F)) =
       Real.log ((absNorm w.maximalIdeal.asIdeal : ℝ) ^ multiplicity w.maximalIdeal.asIdeal (span {y})) := by
-    rw [← Real.log_inv, eq_inv_of_mul_eq_one_right hBase4]
+    rw [← Real.log_inv, eq_inv_of_mul_eq_one_right hProdFormula]
   rw [hneg]
   exact Real.log_le_log (pow_pos (lt_of_lt_of_le one_pos hN) _) (pow_le_pow_right₀ hN hmul)
 

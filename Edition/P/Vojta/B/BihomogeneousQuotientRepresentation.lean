@@ -56,13 +56,13 @@ theorem eval_homogenize_with {γ ι φ R : Type} [CommRing R] {K : ℕ} (P : MvP
   refine Finset.sum_congr rfl fun s hs => ?_
   have hd := parameter_add_variable_degree s
   have hs' := (le_totalDegree hs).trans hK
-  have hFun : (Sum.elim c' x ∘ leftCoordinateMap γ ι φ) = Sum.elim (fun g => c' none * c g) fun l => x (.inl none) * t l := by
+  have hCompEq : (Sum.elim c' x ∘ leftCoordinateMap γ ι φ) = Sum.elim (fun g => c' none * c g) fun l => x (.inl none) * t l := by
     funext v
     cases v <;> simp [leftCoordinateMap, hc, hx]
   have h1 : c' none ^ K = c' none ^ parameterDegree2 s * c' none ^ (K - parameterDegree2 s) := by rw [← pow_add]; congr 1; omega
   have h2 : x (.inl none) ^ K = x (.inl none) ^ variableDegree2 s * x (.inl none) ^ (K - variableDegree2 s) := by
     rw [← pow_add]; congr 1; omega
-  simp only [evaluationHom2, map_mul, map_pow, coe_eval₂Hom, eval₂_C, eval₂_X, eval₂_rename, hFun, eval₂_monomial,
+  simp only [evaluationHom2, map_mul, map_pow, coe_eval₂Hom, eval₂_C, eval₂_X, eval₂_rename, hCompEq, eval₂_monomial,
     monomial_eval_scale_blocks, Sum.elim_inl, Sum.elim_inr, mul_pow, h1, h2, map_one]
   ring
 
@@ -86,14 +86,14 @@ theorem bounded_homogenize_with {γ ι : Type} (φ : Type) {b K : ℕ} {P : MvPo
     rw [totalDegree_monomial _ one_ne_zero] at hr
     omega
   · calc _ ≤ ∑ s ∈ P.support, (P.coeff s).natAbs := Finset.sum_le_sum fun s _ => by
-          have hXsAux : ∀ (v : Option γ ⊕ GridBoundary ι φ) (k : ℕ), coeffNatAbsSum5 (X v ^ k : MvPolynomial _ ℤ) = 1 := by
+          have hWeightOne : ∀ (v : Option γ ⊕ GridBoundary ι φ) (k : ℕ), coeffNatAbsSum5 (X v ^ k : MvPolynomial _ ℤ) = 1 := by
             intro v k
             rw [X_pow_eq_monomial, coeff_l1_norm_monomial]
             rfl
           refine (coeff_l1_norm_mul_le _ _).trans ?_
-          rw [hXsAux, mul_one]
+          rw [hWeightOne, mul_one]
           refine (coeff_l1_norm_mul_le _ _).trans ?_
-          rw [hXsAux, mul_one]
+          rw [hWeightOne, mul_one]
           refine (coeff_l1_norm_mul_le _ _).trans ?_
           rw [C_apply, coeff_l1_norm_monomial, rename_monomial, coeff_l1_norm_monomial]
           simp
@@ -155,60 +155,60 @@ theorem bounded_eval_of_univariate_bound {σ : Type} {g : ℕ} {q : Polynomial (
 
 variable {γ ι ζ φ : Type} [Fintype φ]
 
-def quotientDenominator (A K : ℕ) (denomPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
+def quotientDenominator (A K : ℕ) (firstPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (numerators3 denominators3 : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
     MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
   (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-    (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
+    (X (.inr (.inl none)) ^ A * firstPoly * (∏ f, numerators3 f) *
       (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
       X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-      ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f)
+      ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * denominators3 f)
 
-def quotientDistinguishedNumerator (e K : ℕ) (denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
+def quotientDistinguishedNumerator (e K : ℕ) (firstPoly secondPoly3 : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (numerators3 : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) :
     MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
-  X (.inl none) * X (.inr (.inl none)) * IsLocallyRealPartHolomorphic * denomPoly * (∏ f, auxValue f) *
+  X (.inl none) * X (.inr (.inl none)) * secondPoly3 * firstPoly * (∏ f, numerators3 f) *
     (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
     X (.inr (.inr (.inr 0))) * (X (.inl none) * X (.inr (.inl none))) ^ K * X (.inr (.inl none)) ^ e
 
-def quotientCoordinateNumerator (A K : ℕ) (denomPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+def quotientCoordinateNumerator (A K : ℕ) (firstPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (numerators3 denominators3 : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : HasTranscendenceBound ζ φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
   fun l => Option.elim l
     ((X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-      (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
+      (X (.inr (.inl none)) ^ A * firstPoly * (∏ f, numerators3 f) *
         (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
         X (.inr (.inr (.inr 1)))) *
       (X (.inr (.inr (.inr 1))) *
-          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f -
+          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * denominators3 f -
         X (.inr (.inr (.inr 0))) *
-          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)) ^ A * hSmulMem f))
+          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)) ^ A * denominators3 f))
     fun rest => (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
-      (X (.inr (.inl none)) ^ A * (∏ f, auxValue f) *
+      (X (.inr (.inl none)) ^ A * (∏ f, numerators3 f) *
         (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f) *
+        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * denominators3 f) *
       (X (.inr (GridBoundary.exists_shift_large_norm_denominator rest.1 rest.2.1)) * pairPolys (rest.1, rest.2.2))
 
 open ArithmeticCore.V.QuotientClosure.Auxiliary42 Classical in
 theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι ζ φ) (A e K : ℕ) (hW : 𝒜.W.natDegree = 1)
-    (denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (firstPoly secondPoly3 : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (numerators3 denominators3 : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (hD : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        evaluationHom2 c' x denomPoly = (c' none * x (.inl none)) ^ K * evaluationHom2 c t 𝒜.D)
+        evaluationHom2 c' x firstPoly = (c' none * x (.inl none)) ^ K * evaluationHom2 c t 𝒜.D)
     (hP : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        evaluationHom2 c' x IsLocallyRealPartHolomorphic = (c' none * x (.inl none)) ^ K * evaluationHom2 c t (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)))
+        evaluationHom2 c' x secondPoly3 = (c' none * x (.inl none)) ^ K * evaluationHom2 c t (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)))
     (hB : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ f, evaluationHom2 c' x (auxValue f) = (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0)))
+        ∀ f, evaluationHom2 c' x (numerators3 f) = (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0)))
     (hDataZ : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ bounds_pull : φ × ζ, evaluationHom2 c' x (pairPolys bounds_pull) =
-          (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.z bounds_pull.1 bounds_pull.2).eval (-𝒜.W.coeff 0)))
+        ∀ pair16 : φ × ζ, evaluationHom2 c' x (pairPolys pair16) =
+          (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.z pair16.1 pair16.2).eval (-𝒜.W.coeff 0)))
     (hE : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ f, evaluationHom2 c' x (hSmulMem f) = (c' none * x (.inl none)) ^ K *
+        ∀ f, evaluationHom2 c' x (denominators3 f) = (c' none * x (.inl none)) ^ K *
           evaluationHom2 c t (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0))) :
-    QuotientRepresentation 𝒜 A e (quotientDenominator A K denomPoly auxValue hSmulMem) (quotientDistinguishedNumerator e K denomPoly IsLocallyRealPartHolomorphic auxValue) (quotientCoordinateNumerator A K denomPoly auxValue hSmulMem pairPolys) := by
+    QuotientRepresentation 𝒜 A e (quotientDenominator A K firstPoly numerators3 denominators3) (quotientDistinguishedNumerator e K firstPoly secondPoly3 numerators3) (quotientCoordinateNumerator A K firstPoly numerators3 denominators3 pairPolys) := by
   unfold quotientDenominator quotientDistinguishedNumerator quotientCoordinateNumerator
   refine fun R _ c' x => ⟨fun hu => ?_, fun c t Θ hc hx hΘ => ?_⟩
   · simp only [map_mul, map_pow, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr] at hu
@@ -216,7 +216,7 @@ theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι
     rw [isUnit_pow_succ_iff, IsUnit.mul_iff] at h
     exact h
   · have hThetaInput := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
-    have hSumEval : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * hSmulMem f) =
+    have hSumEval : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * denominators3 f) =
         (c' none * x (.inl none)) ^ K *
           gridCofactorSum A x (evaluationHom2 c t 𝒜.D) (fun f => evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0))) j s := by
       intro j s
@@ -277,16 +277,16 @@ theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι
 
 theorem twenty_mul_cubic_sq_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     20 * ((2 * (g + 1) ^ 3 + 2) * (2 * (g + 1) ^ 3 + 2)) ≤ G' g := by
-  have hThousand : 1000 ≤ G^[2] g := hG.1.thousand_le_iterate g
+  have hTwoIter : 1000 ≤ G^[2] g := hG.1.thousand_le_iterate g
   have a1 : g + 1 ≤ G^[1] g := hG.1.lowerTail g
   have a2 : g + 1 ≤ G^[2] g := hG.1.up a1 (by norm_num)
-  have a3 : (g + 1) ^ 3 ≤ G^[3] g := hG.1.twice_pow_le a2 ((by norm_num : 3 ≤ 1000).trans hThousand)
-  have first_index_card_le_two_pow_T : 2 ≤ G^[3] g := hG.1.up ((by norm_num : 2 ≤ 1000).trans hThousand) (by norm_num)
-  have hMulLeftLe : 2 * (g + 1) ^ 3 ≤ G^[4] g := hG.1.val_prod_le_add first_index_card_le_two_pow_T a3
-  have hMulRightLe : 2 * (g + 1) ^ 3 + 2 ≤ G^[5] g := hG.1.val_add_le hMulLeftLe (hG.1.up first_index_card_le_two_pow_T (by norm_num))
-  have hGrowth10 := hG.1.val_prod_le_add hMulRightLe hMulRightLe
+  have a3 : (g + 1) ^ 3 ≤ G^[3] g := hG.1.twice_pow_le a2 ((by norm_num : 3 ≤ 1000).trans hTwoIter)
+  have hThreeIter : 2 ≤ G^[3] g := hG.1.up ((by norm_num : 2 ≤ 1000).trans hTwoIter) (by norm_num)
+  have hFourIter : 2 * (g + 1) ^ 3 ≤ G^[4] g := hG.1.val_prod_le_add hThreeIter a3
+  have hFiveIter : 2 * (g + 1) ^ 3 + 2 ≤ G^[5] g := hG.1.val_add_le hFourIter (hG.1.up hThreeIter (by norm_num))
+  have hSixIter := hG.1.val_prod_le_add hFiveIter hFiveIter
   have a7 : 20 * ((2 * (g + 1) ^ 3 + 2) * (2 * (g + 1) ^ 3 + 2)) ≤ G^[7] g :=
-    hG.1.val_prod_le_add (hG.1.up ((by norm_num : 20 ≤ 1000).trans hThousand) (by norm_num)) hGrowth10
+    hG.1.val_prod_le_add (hG.1.up ((by norm_num : 20 ≤ 1000).trans hTwoIter) (by norm_num)) hSixIter
   exact hG.le a7 (by norm_num)
 
 end DegreeOneQuotientStep
@@ -295,24 +295,24 @@ open DegreeOneQuotientStep in
 theorem bounded_quotient_of_degree_one : DegreeOneQuotientStep := by
   intro G G' hG γ ι ζ φ _ _ 𝒜 A e g hW hg hS
   classical
-  obtain ⟨hDBound6, hFrame, hzb, hBetaBound⟩ := hS
+  obtain ⟨hDBound, hFrame, hzb, hRest⟩ := hS
   have hw := bounded_neg2 (hFrame.2 0)
   have hφ : card φ ≤ g := by omega
   have h2 : (g + 1) ^ 2 ≤ (g + 1) ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
-  have hKAux6 : g ≤ (g + 1) ^ 3 := by nlinarith
-  have hProdBound : ∀ s : Finset φ, s.card ≤ g → g + s.card * (g + 1) ^ 2 ≤ (g + 1) ^ 3 := fun s hs => by
+  have hgLeCube : g ≤ (g + 1) ^ 3 := by nlinarith
+  have hCardStep : ∀ s : Finset φ, s.card ≤ g → g + s.card * (g + 1) ^ 2 ≤ (g + 1) ^ 3 := fun s hs => by
     have := Nat.mul_le_mul_right ((g + 1) ^ 2) hs
     nlinarith
-  have hβ' := fun f => bounded_eval_of_univariate_bound (hBetaBound f) hw
-  have totalDepth : Bounded2 ((g + 1) ^ 3) 𝒜.D := bounded_mono102 hKAux6 hDBound6
-  have hBIndepPair : ∀ f, Bounded2 ((g + 1) ^ 3) ((𝒜.β f).eval (-𝒜.W.coeff 0)) := fun f => bounded_mono102 h2 (hβ' f)
-  have iZ : ∀ bounds_pull : φ × ζ, Bounded2 ((g + 1) ^ 3) ((𝒜.z bounds_pull.1 bounds_pull.2).eval (-𝒜.W.coeff 0)) := fun bounds_pull =>
-    bounded_mono102 h2 (bounded_eval_of_univariate_bound (hzb bounds_pull.1 bounds_pull.2) hw)
-  have hLocal2 : Bounded2 ((g + 1) ^ 3) (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)) :=
-    bounded_mono102 ((Nat.le_add_left _ g).trans (hProdBound _ (by simpa using hφ))) (bounded_prod15 _ _ fun f _ => hβ' f)
-  have algE : ∀ f, Bounded2 ((g + 1) ^ 3) (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0)) := fun f =>
-    bounded_mono102 (hProdBound _ (Finset.card_erase_le.trans (by simpa using hφ)))
-      (bounded_mul30 hDBound6 (bounded_prod15 _ _ fun f _ => hβ' f))
+  have hβ' := fun f => bounded_eval_of_univariate_bound (hRest f) hw
+  have hDBounded : Bounded2 ((g + 1) ^ 3) 𝒜.D := bounded_mono102 hgLeCube hDBound
+  have hBetaBounded : ∀ f, Bounded2 ((g + 1) ^ 3) ((𝒜.β f).eval (-𝒜.W.coeff 0)) := fun f => bounded_mono102 h2 (hβ' f)
+  have iZ : ∀ pair16 : φ × ζ, Bounded2 ((g + 1) ^ 3) ((𝒜.z pair16.1 pair16.2).eval (-𝒜.W.coeff 0)) := fun pair16 =>
+    bounded_mono102 h2 (bounded_eval_of_univariate_bound (hzb pair16.1 pair16.2) hw)
+  have hProdBounded : Bounded2 ((g + 1) ^ 3) (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)) :=
+    bounded_mono102 ((Nat.le_add_left _ g).trans (hCardStep _ (by simpa using hφ))) (bounded_prod15 _ _ fun f _ => hβ' f)
+  have hPartialProd : ∀ f, Bounded2 ((g + 1) ^ 3) (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0)) := fun f =>
+    bounded_mono102 (hCardStep _ (Finset.card_erase_le.trans (by simpa using hφ)))
+      (bounded_mul30 hDBound (bounded_prod15 _ _ fun f _ => hβ' f))
   set K := (g + 1) ^ 3 with hK
   set M := 2 * K + 2 with hM
   have hX : ∀ v : Option γ ⊕ GridBoundary ι φ, Bounded2 M (X v) := fun v => bounded_mono102 (by omega) (bounded_X v)
@@ -331,38 +331,38 @@ theorem bounded_quotient_of_degree_one : DegreeOneQuotientStep := by
       (fun f => bihomogenize2 φ K ((𝒜.β f).eval (-𝒜.W.coeff 0))),
     quotientCoordinateNumerator A K (bihomogenize2 φ K 𝒜.D) (fun f => bihomogenize2 φ K ((𝒜.β f).eval (-𝒜.W.coeff 0)))
       (fun f => bihomogenize2 φ K (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0)))
-      (fun bounds_pull => bihomogenize2 φ K ((𝒜.z bounds_pull.1 bounds_pull.2).eval (-𝒜.W.coeff 0))), ?_, ?_, ?_,
+      (fun pair16 => bihomogenize2 φ K ((𝒜.z pair16.1 pair16.2).eval (-𝒜.W.coeff 0))), ?_, ?_, ?_,
     quotient_representation_of_degree_one 𝒜 A e K hW _ _ _ _ _
-      (fun R _ c' x c t hc hx => eval_homogenize_with _ totalDepth.1 c' x c t hc hx)
-      (fun R _ c' x c t hc hx => eval_homogenize_with _ hLocal2.1 c' x c t hc hx)
-      (fun R _ c' x c t hc hx f => eval_homogenize_with _ (hBIndepPair f).1 c' x c t hc hx)
-      (fun R _ c' x c t hc hx bounds_pull => eval_homogenize_with _ (iZ bounds_pull).1 c' x c t hc hx)
-      (fun R _ c' x c t hc hx f => eval_homogenize_with _ (algE f).1 c' x c t hc hx)⟩
+      (fun R _ c' x c t hc hx => eval_homogenize_with _ hDBounded.1 c' x c t hc hx)
+      (fun R _ c' x c t hc hx => eval_homogenize_with _ hProdBounded.1 c' x c t hc hx)
+      (fun R _ c' x c t hc hx f => eval_homogenize_with _ (hBetaBounded f).1 c' x c t hc hx)
+      (fun R _ c' x c t hc hx pair16 => eval_homogenize_with _ (iZ pair16).1 c' x c t hc hx)
+      (fun R _ c' x c t hc hx f => eval_homogenize_with _ (hPartialProd f).1 c' x c t hc hx)⟩
   · unfold quotientDenominator
     refine bounded_mono102 (le_trans ?_ hfin) (bounded_mul30 (bounded_pow (bounded_mul30 (hX _) (hX _)) _)
-      (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_pow (hX _) _) (hH totalDepth))
-        (bounded_prod15 _ _ fun f _ => hH (hBIndepPair f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _)) (hX _))
-        (bounded_sum13 _ _ fun f _ => bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (algE f)))))
+      (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_pow (hX _) _) (hH hDBounded))
+        (bounded_prod15 _ _ fun f _ => hH (hBetaBounded f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _)) (hX _))
+        (bounded_sum13 _ _ fun f _ => bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (hPartialProd f)))))
     nlinarith [Nat.mul_le_mul_right M hK1, Nat.mul_le_mul_right M hA, Nat.mul_le_mul_right M hc]
   · unfold quotientDistinguishedNumerator
     refine bounded_mono102 (le_trans ?_ hfin) (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30
-      (bounded_mul30 (bounded_mul30 (bounded_mul30 (hX _) (hX _)) (hH hLocal2)) (hH totalDepth)) (bounded_prod15 _ _ fun f _ => hH (hBIndepPair f)))
+      (bounded_mul30 (bounded_mul30 (bounded_mul30 (hX _) (hX _)) (hH hProdBounded)) (hH hDBounded)) (bounded_prod15 _ _ fun f _ => hH (hBetaBounded f)))
       (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _)) (bounded_pow (bounded_mul30 (hX _) (hX _)) _))
       (bounded_pow (hX _) _))
     nlinarith [Nat.mul_le_mul_right M hK1, Nat.mul_le_mul_right M he, Nat.mul_le_mul_right M hc]
   · rintro (_ | rest)
     · refine bounded_mono102 (le_trans ?_ hfin) (bounded_mul30 (bounded_mul30 (bounded_pow (bounded_mul30 (hX _) (hX _)) _)
-        (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_pow (hX _) _) (hH totalDepth))
-          (bounded_prod15 _ _ fun f _ => hH (hBIndepPair f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _)))
+        (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_pow (hX _) _) (hH hDBounded))
+          (bounded_prod15 _ _ fun f _ => hH (hBetaBounded f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _)))
         (bounded_sub (bounded_mul30 (hX _) (bounded_sum13 _ _ fun f _ =>
-            bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (algE f))))
+            bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (hPartialProd f))))
           (bounded_mul30 (hX _) (bounded_sum13 _ _ fun f _ =>
-            bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (algE f))))))
+            bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (hPartialProd f))))))
       nlinarith [Nat.mul_le_mul_right M hK1, Nat.mul_le_mul_right M hA, Nat.mul_le_mul_right M hc]
     · refine bounded_mono102 (le_trans ?_ hfin) (bounded_mul30 (bounded_mul30 (bounded_pow (bounded_mul30 (hX _) (hX _)) _)
         (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_mul30 (bounded_pow (hX _) _)
-          (bounded_prod15 _ _ fun f _ => hH (hBIndepPair f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _))
-          (hX _)) (bounded_sum13 _ _ fun f _ => bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (algE f)))))
+          (bounded_prod15 _ _ fun f _ => hH (hBetaBounded f))) (bounded_prod15 _ _ fun f _ => bounded_mul30 (hX _) (hX _))) (hX _))
+          (hX _)) (bounded_sum13 _ _ fun f _ => bounded_mul30 (bounded_mul30 (hX _) (bounded_pow (hX _) _)) (hH (hPartialProd f)))))
         (bounded_mul30 (hX _) (hH (iZ _))))
       nlinarith [Nat.mul_le_mul_right M hK1, Nat.mul_le_mul_right M hA, Nat.mul_le_mul_right M hc]
 end ArithmeticCore.V.Vojta.TransferCertificate

@@ -50,23 +50,23 @@ theorem isAdapted.one2 : isAdapted O z D i 1 := by
 
 theorem isAdapted.mul (hz : z i ≠ 0) {g h : K} (hg : isAdapted O z D i g) (hh : isAdapted O z D i h) :
     isAdapted O z D i (g * h) := by
-  obtain ⟨hg0, ⟨k, hk, hk'⟩, hGMul⟩ := hg
-  obtain ⟨hhNonneg2, ⟨l, hl, hl'⟩, hCoeffSucc⟩ := hh
+  obtain ⟨hg0, ⟨k, hk, hk'⟩, hTail27⟩ := hg
+  obtain ⟨hHFirst, ⟨l, hl, hl'⟩, hHLast⟩ := hh
   have hWitness : O.valuation (z i) ≠ 0 := (Valuation.ne_zero_iff _).2 hz
-  refine ⟨mul_ne_zero hg0 hhNonneg2, ⟨k + l, ?_, ?_⟩, fun j hj => ?_⟩
+  refine ⟨mul_ne_zero hg0 hHFirst, ⟨k + l, ?_, ?_⟩, fun j hj => ?_⟩
   · rw [map_mul, hk, hl, zpow_add₀ hWitness]
   · have e : z i * D i (g * h) / (g * h) - ((k + l : ℤ) : K) =
         (z i * D i g / g - k) + (z i * D i h / h - l) := by
-      rw [mul_div_assoc, log_deriv_mul _ hg0 hhNonneg2]
+      rw [mul_div_assoc, log_deriv_mul _ hg0 hHFirst]
       push_cast
       ring
     rw [e]
     exact Valuation.map_add_lt _ hk' hl'
-  · rw [log_deriv_mul _ hg0 hhNonneg2]
-    exact Valuation.map_add_le _ (hGMul j hj) (hCoeffSucc j hj)
+  · rw [log_deriv_mul _ hg0 hHFirst]
+    exact Valuation.map_add_le _ (hTail27 j hj) (hHLast j hj)
 
 theorem isAdapted.inv2 {g : K} (hg : isAdapted O z D i g) : isAdapted O z D i g⁻¹ := by
-  obtain ⟨hg0, ⟨k, hk, hk'⟩, hGMul⟩ := hg
+  obtain ⟨hg0, ⟨k, hk, hk'⟩, hTail27⟩ := hg
   refine ⟨inv_ne_zero hg0, ⟨-k, ?_, ?_⟩, fun j hj => ?_⟩
   · rw [map_inv₀, hk, zpow_neg]
   · have e : z i * D i g⁻¹ / g⁻¹ - ((-k : ℤ) : K) = -(z i * D i g / g - k) := by
@@ -76,7 +76,7 @@ theorem isAdapted.inv2 {g : K} (hg : isAdapted O z D i g) : isAdapted O z D i g�
     rw [e, Valuation.map_neg]
     exact hk'
   · rw [log_deriv_inv _ hg0, Valuation.map_neg]
-    exact hGMul j hj
+    exact hTail27 j hj
 
 theorem isAdapted.pow (hz : z i ≠ 0) {g : K} (hg : isAdapted O z D i g) (m : ℕ) :
     isAdapted O z D i (g ^ m) := by
@@ -123,17 +123,16 @@ theorem exists_bounded4 (q : MvPolynomial (Fin n) ℤ) : ∃ h, Bounded2 h q := 
   refine ⟨q.totalDegree + ∑ a ∈ q.support, (q.coeff a).natAbs, by omega, ?_⟩
   exact (Nat.le_add_left _ _).trans Nat.lt_two_pow_self.le
 
-theorem adapted_aeval_of_not_dvd (hD : isDualDerivationBasis D z) (hLocalCondition5 : isCoordinateDivisorial O z i)
-    {q : MvPolynomial (Fin n) ℤ}
+theorem adapted_aeval_of_not_dvd (hD : isDualDerivationBasis D z) (hDivisorial3 : isCoordinateDivisorial O z i) {q : MvPolynomial (Fin n) ℤ}
     (hq : ¬ X i ∣ q) : isAdapted O z D i (aeval z q) := by
   obtain ⟨h, hb⟩ := exists_bounded4 q
-  obtain ⟨hc, hzAux2, hunit⟩ := hLocalCondition5 h
+  obtain ⟨hc, hCoordProp2, hunit⟩ := hDivisorial3 h
   have hu : O.valuation (aeval z q) = 1 := hunit q hb hq
   have hu0 : aeval z q ≠ 0 := fun h0 => by simp [h0] at hu
   have hmem := aeval_mem hD hc q
   refine ⟨hu0, ⟨0, by simp [hu], ?_⟩, fun j _ => ?_⟩
   · rw [Int.cast_zero, sub_zero, map_div₀, map_mul, hu, div_one]
-    exact mul_lt_of_lt_of_le_one hzAux2 ((O.valuation_le_one_iff _).2 (hmem.2 i))
+    exact mul_lt_of_lt_of_le_one hCoordProp2 ((O.valuation_le_one_iff _).2 (hmem.2 i))
   · rw [map_div₀, hu, div_one]
     exact (O.valuation_le_one_iff _).2 (hmem.2 j)
 
@@ -174,57 +173,54 @@ theorem exists_clear_denominators3 (p : MvPolynomial (Fin n) ℚ) :
     obtain ⟨N, hN, p', h⟩ := hp
     exact ⟨N, hN, p' * X k, by rw [map_mul, map_X, h, mul_assoc]⟩
 
-theorem adapted_aeval_rat (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 :
-    isCoordinateDivisorial O z i)
+theorem adapted_aeval_rat (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hDivisorial3 : isCoordinateDivisorial O z i)
     {r : MvPolynomial (Fin n) ℚ} (hr : aeval z r ≠ 0) : isAdapted O z D i (aeval z r) := by
-  have hc := (hLocalCondition5 0).1
+  have hc := (hDivisorial3 0).1
   have hzi : z i ≠ 0 := hz.1.ne_zero i
   obtain ⟨N, hN, p, hp⟩ := exists_clear_denominators3 r
-  have hVal2 : aeval z p = (N : K) * aeval z r := by
+  have hAevalEq : aeval z p = (N : K) * aeval z r := by
     rw [← aeval_map_algebraMap ℚ, algebraMap_int_eq, hp, map_mul, aeval_C, map_natCast]
   have hN' : (N : K) ≠ 0 := Nat.cast_ne_zero.2 hN
   have hp0 : p ≠ 0 := by
     rintro rfl
-    rw [map_zero] at hVal2
-    exact mul_ne_zero hN' hr hVal2.symm
+    rw [map_zero] at hAevalEq
+    exact mul_ne_zero hN' hr hAevalEq.symm
   obtain ⟨a, q, rfl, hq⟩ := exists_factor_pow_X i _ p hp0 le_rfl
   have e : aeval z r = ((N : ℚ) : K)⁻¹ * (z i ^ a * aeval z q) := by
-    rw [map_mul, map_pow, aeval_X] at hVal2
-    rw [Rat.cast_natCast, hVal2]
+    rw [map_mul, map_pow, aeval_X] at hAevalEq
+    rw [Rat.cast_natCast, hAevalEq]
     field_simp
   rw [e]
   exact (adapted_rat_cast hc.1 (Nat.cast_ne_zero.2 hN)).inv2.mul hzi
-    (((adapted_coordinate hD hzi).pow hzi a).mul hzi (adapted_aeval_of_not_dvd hD hLocalCondition5 hq))
+    (((adapted_coordinate hD hzi).pow hzi a).mul hzi (adapted_aeval_of_not_dvd hD hDivisorial3 hq))
 
-theorem extends_on_generated (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 :
-    isCoordinateDivisorial O z i) {g : K}
+theorem extends_on_generated (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hDivisorial3 : isCoordinateDivisorial O z i) {g : K}
     (hg : g ∈ gen z) :
-    TensorValuationExtension.LogDerivBounded O True (z i • D i) g ∧ ∀ j, j ≠ i →
-        TensorValuationExtension.LogDerivBounded O False (D j) g := by
+    TensorValuationExtension.LogDerivBounded O True (z i • D i) g ∧ ∀ j, j ≠ i → TensorValuationExtension.LogDerivBounded O False (D j) g := by
   by_cases hg0 : g = 0
   · subst hg0
     simp [TensorValuationExtension.LogDerivBounded]
   obtain ⟨r, s, rfl⟩ := (IntermediateField.mem_adjoin_range_iff ℚ z g).1 hg
   have hr : aeval z r ≠ 0 := fun h => hg0 (by rw [h, zero_div])
   have hs : aeval z s ≠ 0 := fun h => hg0 (by rw [h, div_zero])
-  have hc := (hLocalCondition5 0).1
-  have hzAux2 := (hLocalCondition5 0).2.1
+  have hc := (hDivisorial3 0).1
+  have hCoordProp2 := (hDivisorial3 0).2.1
   have hzi : z i ≠ 0 := hz.1.ne_zero i
   obtain ⟨-, ⟨k, hk, hk'⟩, hj⟩ : isAdapted O z D i (aeval z r / aeval z s) := by
     rw [div_eq_mul_inv]
-    exact (adapted_aeval_rat hz hD hLocalCondition5 hr).mul hzi (adapted_aeval_rat hz hD hLocalCondition5 hs).inv2
+    exact (adapted_aeval_rat hz hD hDivisorial3 hr).mul hzi (adapted_aeval_rat hz hD hDivisorial3 hs).inv2
   set g := aeval z r / aeval z s
-  have hConstantsIntegral : O.valuation (k : K) ≤ 1 := (O.valuation_le_one_iff _).2 (by simpa using hc.1 k)
+  have hkValLe : O.valuation (k : K) ≤ 1 := (O.valuation_le_one_iff _).2 (by simpa using hc.1 k)
   have e : (z i • D i) g / g = (z i * D i g / g - k) + k := by
     rw [Derivation.smul_apply, smul_eq_mul]
     ring
   refine ⟨⟨?_, fun _ h1 => ?_⟩, fun j hji => ⟨hj j hji, fun h => h.elim⟩⟩
   · rw [e]
-    exact Valuation.map_add_le _ hk'.le hConstantsIntegral
+    exact Valuation.map_add_le _ hk'.le hkValLe
   · rw [h1] at hk
     have h0 : 0 < O.valuation (z i) := zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hzi)
-    have hkReal := zpow_eq_one_of_lt_one h0 hzAux2 hk.symm
-    subst hkReal
+    have hkEq := zpow_eq_one_of_lt_one h0 hCoordProp2 hk.symm
+    subst hkEq
     rw [e]
     simpa using hk'
 
@@ -249,13 +245,13 @@ end LogDerivativeExtension
 
 open LogDerivativeExtension in
 theorem log_derivative_extension : LogDerivativeExtension := by
-  intro halg hlift K _ _ O n z D i hz hD hLocalCondition5 x
-  have hc : ContainsCoords O z := (hLocalCondition5 0).1
-  obtain ⟨O', hOAux⟩ := EffectiveDerivationBounds.HasBoundedGaussianWitness.exists_extension_valuationSubring O
+  intro halg hlift K _ _ O n z D i hz hD hDivisorial3 x
+  have hc : ContainsCoords O z := (hDivisorial3 0).1
+  obtain ⟨O', hOExt⟩ := EffectiveDerivationBounds.HasBoundedGaussianWitness.exists_extension_valuationSubring O
   let φ := IsScalarTower.toAlgHom ℚ K (AlgebraicClosure K)
   let K₀ := (gen z).map φ
   have hQ : ∀ q : ℚ, (q : AlgebraicClosure K) ∈ O' := fun q => by
-    rw [← map_ratCast (algebraMap K (AlgebraicClosure K)) q, hOAux]
+    rw [← map_ratCast (algebraMap K (AlgebraicClosure K)) q, hOExt]
     exact hc.1 q
   have hx : IsAlgebraic K₀ (algebraMap K (AlgebraicClosure K) x) := by
     have : Algebra.IsAlgebraic (gen z) K := hz.isAlgebraic_field
@@ -267,13 +263,13 @@ theorem log_derivative_extension : LogDerivativeExtension := by
   have key : ∀ (s : Prop) (δ : Derivation ℚ K K), (∀ a ∈ gen z, TensorValuationExtension.LogDerivBounded O s δ a) →
       TensorValuationExtension.LogDerivBounded O s δ x := by
     intro s δ hδ
-    obtain ⟨δ', hDeltaPos⟩ := hlift K δ
+    obtain ⟨δ', hDeltaLift⟩ := hlift K δ
     obtain ⟨Ξ, hXiSpec, hbound⟩ := halg (AlgebraicClosure K) O' hQ K₀ _ hx
-    rw [← extend_iff_algebraic_closure hOAux hDeltaPos]
+    rw [← extend_iff_algebraic_closure hOExt hDeltaLift]
     refine hbound s δ' fun g hg => ?_
     obtain ⟨a, ha, rfl⟩ := (IntermediateField.mem_map _).1 (hXiSpec g hg)
-    exact (extend_iff_algebraic_closure hOAux hDeltaPos s a).2 (hδ a ha)
-  exact ⟨key True _ fun a ha => (extends_on_generated hz hD hLocalCondition5 ha).1,
-    fun j hj => key False _ fun a ha => (extends_on_generated hz hD hLocalCondition5 ha).2 j hj⟩
+    exact (extend_iff_algebraic_closure hOExt hDeltaLift s a).2 (hδ a ha)
+  exact ⟨key True _ fun a ha => (extends_on_generated hz hD hDivisorial3 ha).1,
+    fun j hj => key False _ fun a ha => (extends_on_generated hz hD hDivisorial3 ha).2 j hj⟩
 
 end ArithmeticCore.ProofSteps

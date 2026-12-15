@@ -12,10 +12,10 @@ public section
 noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 
-theorem positivity_of_finite_criterion (hEffective3 : ComputableNonnegativityBounds) (hInput15 : positivityDecisionFromFiniteBound) :
+theorem positivity_of_finite_criterion (hEffective3 : ComputableNonnegativityBounds) (hBridge6 : positivityDecisionFromFiniteBound) :
     positivityDecisionFromConstant := by
-  intro hA C hCAux hC
-  obtain ⟨_, N', _, hN', _, hfin⟩ := hEffective3 hA C hCAux hC
-  exact hInput15 N' hN' hfin
+  intro hA C hCParam hC
+  obtain ⟨_, N', _, hN', _, hfin⟩ := hEffective3 hA C hCParam hC
+  exact hBridge6 N' hN' hfin
 
 end ArithmeticCore.Roth2.Subspace2

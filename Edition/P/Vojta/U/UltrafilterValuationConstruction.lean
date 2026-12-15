@@ -147,9 +147,9 @@ theorem exists_valuation_extension_algClosure {K : Type} [Field K] (valuationRin
   have h₁ : f g⁻¹ * (y : AlgebraicClosure K) = 1 := congrArg Subtype.val hy
   have h₂ : (y : AlgebraicClosure K) = f g := by
     rw [eq_inv_of_mul_eq_one_right h₁, map_inv₀, inv_inv]
-  obtain ⟨z, hz, hGoodAll⟩ := Subring.mem_map.1 y.2
-  rw [h₂] at hGoodAll
-  exact hg₀ (f.injective hGoodAll ▸ hz)
+  obtain ⟨z, hz, hzEq⟩ := Subring.mem_map.1 y.2
+  rw [h₂] at hzEq
+  exact hg₀ (f.injective hzEq ▸ hz)
 
 theorem ultrafilter_valuation_limit : UltrafilterValuationLimit := by
   intro K hK ι U σ hA

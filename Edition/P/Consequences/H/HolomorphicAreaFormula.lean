@@ -57,35 +57,35 @@ private lemma countable_injective_cover {g : ℂ → ℂ} {U : Set ℂ} (hU : Is
   refine ⟨fun n => V (f n), fun n => hV _, fun n => hi _, ?_⟩
   rintro z ⟨hzMem, hzDist⟩
   have : z ∈ ⋃ i ∈ T, V i := hTU ▸ mem_iUnion.2 ⟨z, hz z hzMem hzDist⟩
-  obtain ⟨i, hiAux2, hzi⟩ := mem_iUnion₂.1 this
-  obtain ⟨n, rfl⟩ := hf hiAux2
+  obtain ⟨i, hiMem, hzi⟩ := mem_iUnion₂.1 this
+  obtain ⟨n, rfl⟩ := hf hiMem
   exact mem_iUnion.2 ⟨n, hzi⟩
 
 theorem area_formula_holomorphic : HolomorphicFiberAreaFormula := by
   intro g U s hU hg hsU hs hC
   classical
   set C := {z ∈ U | deriv g z = 0} with hCEq
-  obtain ⟨W, hOpenW, hIndepW, hValid3⟩ := countable_injective_cover hU hg
+  obtain ⟨W, hOpenW, hIndepW, hValid⟩ := countable_injective_cover hU hg
   set E := disjointed (fun n => (s \ C) ∩ W n) with hE
-  have hCBound2 : MeasurableSet C := hC.measurableSet
-  have hEStep : ∀ n, MeasurableSet (E n) :=
-    MeasurableSet.disjointed fun n => (hs.diff hCBound2).inter (hOpenW n).measurableSet
+  have hCMeas : MeasurableSet C := hC.measurableSet
+  have hEMeas : ∀ n, MeasurableSet (E n) :=
+    MeasurableSet.disjointed fun n => (hs.diff hCMeas).inter (hOpenW n).measurableSet
   have hESubset : ∀ n, E n ⊆ (s \ C) ∩ W n := disjointed_subset _
   have hEDisjoint : Pairwise (Function.onFun Disjoint E) := disjoint_disjointed _
   have hEUnion : ⋃ n, E n = s \ C := by
     rw [hE, iUnion_disjointed, ← inter_iUnion]
-    exact inter_eq_left.2 fun z hz => hValid3 ⟨hsU hz.1, fun h => hz.2 ⟨hsU hz.1, h⟩⟩
-  have hEIndep : ∀ n, InjOn g (E n) := fun n => (hIndepW n).mono fun z hz => (hESubset n hz).2
+    exact inter_eq_left.2 fun z hz => hValid ⟨hsU hz.1, fun h => hz.2 ⟨hsU hz.1, h⟩⟩
+  have hEInj : ∀ n, InjOn g (E n) := fun n => (hIndepW n).mono fun z hz => (hESubset n hz).2
   have hderiv : ∀ n, ∀ z ∈ E n, HasFDerivWithinAt g (complexMulRealMap (deriv g z)) (E n) z :=
     fun n z hz => (hasFDerivAt_complexMul_deriv
       (hg.differentiableAt (hU.mem_nhds (hsU (hESubset n hz).1.1)))).hasFDerivWithinAt
   have hImageMeasurable : ∀ n, MeasurableSet (g '' E n) :=
-    fun n => measurable_image_of_fderivWithin (hEStep n) (hderiv n) (hEIndep n)
+    fun n => measurable_image_of_fderivWithin (hEMeas n) (hderiv n) (hEInj n)
   set N : ℂ → ℝ≥0∞ := fun w => ∑' n, (g '' E n).indicator 1 w with hN
-  have hWeightBound : Measurable N := Measurable.tsum fun n => measurable_one.indicator (hImageMeasurable n)
-  have hMeasureZero : volume (g '' (s ∩ C)) = 0 :=
+  have hNMeas : Measurable N := Measurable.tsum fun n => measurable_one.indicator (hImageMeasurable n)
+  have hNullImage : volume (g '' (s ∩ C)) = 0 :=
     ((hC.mono inter_subset_right).image g).measure_zero _
-  have hCount : ∀ w, w ∉ g '' (s ∩ C) → ((s ∩ g ⁻¹' {w}).encard : ℝ≥0∞) = N w := by
+  have hEncard : ∀ w, w ∉ g '' (s ∩ C) → ((s ∩ g ⁻¹' {w}).encard : ℝ≥0∞) = N w := by
     intro w hw
     have hA : s ∩ g ⁻¹' {w} = ⋃ n, E n ∩ g ⁻¹' {w} := by
       rw [← iUnion_inter, hEUnion]
@@ -97,7 +97,7 @@ theorem area_formula_holomorphic : HolomorphicFiberAreaFormula := by
       · rintro ⟨⟨hzs, _⟩, hzw⟩
         exact ⟨hzs, hzw⟩
     have hsub : ∀ n, (E n ∩ g ⁻¹' {w}).Subsingleton := fun n x hx y hy =>
-      hEIndep n hx.1 hy.1 (by rw [show g x = w from hx.2, show g y = w from hy.2])
+      hEInj n hx.1 hy.1 (by rw [show g x = w from hx.2, show g y = w from hy.2])
     have hmeas : ∀ n, MeasurableSet (E n ∩ g ⁻¹' {w}) := fun n => (hsub n).finite.measurableSet
     rw [hA, ← Measure.count_apply (MeasurableSet.iUnion hmeas),
       measure_iUnion (fun i j hij => (hEDisjoint hij).mono inter_subset_left inter_subset_left) hmeas]
@@ -112,15 +112,15 @@ theorem area_formula_holomorphic : HolomorphicFiberAreaFormula := by
       have : E n ∩ g ⁻¹' {w} = ∅ := eq_empty_iff_forall_notMem.2 fun z hz => hwn ⟨z, hz.1, hz.2⟩
       simp [this]
   have hae : (fun w => ((s ∩ g ⁻¹' {w}).encard : ℝ≥0∞)) =ᵐ[volume] N := by
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 hMeasureZero] with w hw using hCount w hw
-  refine ⟨hWeightBound.aemeasurable.congr hae.symm, ?_⟩
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 hNullImage] with w hw using hEncard w hw
+  refine ⟨hNMeas.aemeasurable.congr hae.symm, ?_⟩
   rw [lintegral_congr_ae hae, lintegral_tsum fun n => (measurable_one.indicator (hImageMeasurable n)).aemeasurable]
   simp_rw [lintegral_indicator_one (hImageMeasurable _)]
   have hs' : ∫⁻ z in s, ‖deriv g z‖ₑ ^ 2 = ∫⁻ z in s \ C, ‖deriv g z‖ₑ ^ 2 :=
     setLIntegral_congr (sdiff_ae_eq_self.2 ((hC.mono inter_subset_right).measure_zero _)).symm
-  rw [hs', ← hEUnion, lintegral_iUnion hEStep hEDisjoint]
+  rw [hs', ← hEUnion, lintegral_iUnion hEMeas hEDisjoint]
   refine tsum_congr fun n => ?_
-  rw [← lintegral_abs_det_fderiv_eq_addHaar_image volume (hEStep n) (hderiv n) (hEIndep n)]
+  rw [← lintegral_abs_det_fderiv_eq_addHaar_image volume (hEMeas n) (hderiv n) (hEInj n)]
   simp_rw [ennreal_abs_det_complexMul]
 
 end ArithmeticResults

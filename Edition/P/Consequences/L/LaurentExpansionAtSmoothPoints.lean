@@ -47,7 +47,7 @@ private lemma aeval_shift_injective (a : k) :
   exact taylor_injective a (algebraMap_hahnSeries_injective ℤ h)
 
 theorem laurent_embedding_at_smooth_point : LaurentEmbeddingFromHensel := by
-  intro exists_twisted_conj k K _ _ _ G t y a b hG hab hDerivative
+  intro exists_twisted_conj k K _ _ _ G t y a b hG hab hPointAux
   set ψ := (aeval (PowerSeries.C a + PowerSeries.X) : k[X] →ₐ[k] PowerSeries k).toRingHom
   obtain ⟨s, hs0, hs⟩ := exists_twisted_conj k (G.map ψ) b
     (by rwa [constantCoeff_eval_shift, PowerSeries.constantCoeff_C])
@@ -79,31 +79,31 @@ theorem laurent_embedding_at_smooth_point : LaurentEmbeddingFromHensel := by
     ext p
     simp
   set baseForm := G.map (aeval (R := k) (AdjoinSimple.gen k t)).toRingHom
-  have hGAux4 : aeval y baseForm = 0 := by
+  have hBaseFormAevalZero : aeval y baseForm = 0 := by
     rw [aeval_def, eval₂_map]
     convert hG.root using 2
     ext <;> simp
-  obtain ⟨q, hq⟩ := minpoly.dvd k⟮t⟯ y hGAux4
-  have hGAux17 : baseForm ≠ 0 :=
+  obtain ⟨q, hq⟩ := minpoly.dvd k⟮t⟯ y hBaseFormAevalZero
+  have hBaseFormNeZero : baseForm ≠ 0 :=
     (Polynomial.map_ne_zero_iff hinj).mpr (ne_zero_of_natDegree_gt hG.natDegree_pos)
-  have hqPos2 : q ≠ 0 := by rintro rfl; simp_all
-  have hdeg : q.natDegree = 0 := by
+  have hqNeZero : q ≠ 0 := by rintro rfl; simp_all
+  have hqDegZero : q.natDegree = 0 := by
     have h1 := congrArg natDegree hq
-    rw [natDegree_mul (minpoly.ne_zero hint) hqPos2, natDegree_map_eq_of_injective hinj,
+    rw [natDegree_mul (minpoly.ne_zero hint) hqNeZero, natDegree_map_eq_of_injective hinj,
       hG.natDegree_eq, pb.finrank, PowerBasis.ofAdjoinEqTop_dim] at h1
     omega
-  have hRoot5 : aeval (s : LaurentSeries k) (minpoly k⟮t⟯ pb.gen) = 0 := by
+  have hMinpolyAevalZero : aeval (s : LaurentSeries k) (minpoly k⟮t⟯ pb.gen) = 0 := by
     have h2 : aeval (s : LaurentSeries k) baseForm = 0 := by
       rw [aeval_def, eval₂_map]
       change eval₂ (φ₀.comp (aeval (AdjoinSimple.gen k t))).toRingHom _ _ = 0
       rw [hρ, ← hψ, ← hom_eval₂, ← eval_map, hs, map_zero]
-    rw [hq, eq_C_of_natDegree_eq_zero hdeg, map_mul, aeval_C, mul_eq_zero] at h2
+    rw [hq, eq_C_of_natDegree_eq_zero hqDegZero, map_mul, aeval_C, mul_eq_zero] at h2
     refine h2.resolve_right ?_
     rw [RingHom.algebraMap_toAlgebra]
-    refine (_root_.map_ne_zero _).mpr fun h => hqPos2 ?_
-    rw [eq_C_of_natDegree_eq_zero hdeg, h, map_zero]
-  let ψ₁ := pb.lift (s : LaurentSeries k) hRoot5
-  refine ⟨{ ψ₁.toRingHom with commutes' c := ?_ }, s, hs0, pb.lift_gen _ hRoot5, ?_⟩
+    refine (_root_.map_ne_zero _).mpr fun h => hqNeZero ?_
+    rw [eq_C_of_natDegree_eq_zero hqDegZero, h, map_zero]
+  let ψ₁ := pb.lift (s : LaurentSeries k) hMinpolyAevalZero
+  refine ⟨{ ψ₁.toRingHom with commutes' c := ?_ }, s, hs0, pb.lift_gen _ hMinpolyAevalZero, ?_⟩
   · change ψ₁ (algebraMap k K c) = _
     rw [IsScalarTower.algebraMap_apply k k⟮t⟯ K, AlgHom.commutes, RingHom.algebraMap_toAlgebra]
     exact φ₀.commutes c

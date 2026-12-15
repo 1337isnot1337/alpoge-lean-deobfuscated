@@ -15,7 +15,7 @@ namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
-open ArithmeticCore.V.WittConstruction (IsPoint2)
+open ArithmeticCore.V.Lifts3 (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open StatementData (ht)
 open Fintype (card)
@@ -48,7 +48,7 @@ structure FieldInequalityAt (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin 
     Prop where
   ne_zero : ∀ l, x l ≠ 0
   zero : ∀ i, evalParamsVars c x (𝓛.ρ i) = 0
-  hRoots : aeval x (jacobianDet9 fun i => subst c (𝓛.ρ i)) ≠ 0
+  hJacobianNe2 : aeval x (jacobianDet9 fun i => subst c (𝓛.ρ i)) ≠ 0
   etale : IsRegularSystemAt (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) (x ∘ .inl)
   dual : ∀ i j, V i (.inl j) = if i = j then 1 else 0
   tangent : ∀ i, IsTangentVectorAt2 𝓛 c x (V i)
@@ -339,8 +339,8 @@ def PowerSeriesLifting : Prop := ∀ (k ι : Type) [Field k] [Fintype ι] (T : F
 def RegularStateReduction : Prop := ∀ (k : Type) [Field k] [NumberField k] (d g : ℕ) (𝓛 : RationalPolynomialData (Fin d) 0)
     (c : 𝓛.γ → k) (a : Fin d → k)
   (h : ℝ), 𝓛.Size2 g → isRegularAtPoint 𝓛 c a → HasBoundedRelation g h (a ∘ 𝓛.e) →
-      ∃ (extendedSystem : RationalPolynomialData (Fin d) 0) (c' : extendedSystem.γ → k),
-    extendedSystem.Size2 ((g + 2) ^ (d + 3)) ∧ isRegularAtPoint extendedSystem c' a ∧ extendedSystem.s + 1 = 𝓛.s ∧ parameterHeight c' ≤
+      ∃ (subSystem2 : RationalPolynomialData (Fin d) 0) (c' : subSystem2.γ → k),
+    subSystem2.Size2 ((g + 2) ^ (d + 3)) ∧ isRegularAtPoint subSystem2 c' a ∧ subSystem2.s + 1 = 𝓛.s ∧ parameterHeight c' ≤
         parameterHeight c + (g + 1) ^ d * h
 
 variable (b : ℕ) (G : ℕ → ℕ)
@@ -361,10 +361,10 @@ def BoundedTangentCoordinateExtension2 : Prop := ∀ (k : Type) [Field k] [Numbe
   (a : Fin d → k) (v : Matrix (Fin 𝓛.s) (Fin d) k) (ξ : Fin N → MvPolynomial (Fin d) ℤ), 0 < e → e ≤
       g → 𝓛.Size2 g →
   isRegularAtPoint 𝓛 c a → IsCompatible4 𝓛 c a v → (∀ i, Bounded2 e (ξ i)) → (∀ i, a (𝓛.e i) ≠ 0) →
-  ∃ (r : ℕ) (extendedSystem : RationalPolynomialData (Fin 𝓛.s) r) (c' : extendedSystem.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
-    (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ extendedSystem.s = 𝓛.s ∧
-        extendedSystem.Size2 (2 * g + 1) ∧
-    parameterHeight c' = parameterHeight c ∧ FieldInequalityAt extendedSystem c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
+  ∃ (r : ℕ) (subSystem2 : RationalPolynomialData (Fin 𝓛.s) r) (c' : subSystem2.γ → k) (x : Fin 𝓛.s ⊕ Fin r → k) (V : _) (A : _)
+    (f : {i // aeval a (ξ i) ≠ 0} → Fin 𝓛.s ⊕ Fin r), 0 < r ∧ 𝓛.s + r ≤ d + N + 1 ∧ subSystem2.s = 𝓛.s ∧
+        subSystem2.Size2 (2 * g + 1) ∧
+    parameterHeight c' = parameterHeight c ∧ FieldInequalityAt subSystem2 c' x V A ∧ x ∘ .inl = a ∘ 𝓛.e ∧
     (∀ i, x (f i) = aeval a (ξ i) ∧ ∀ j, V j (f i) = ∑ l, aeval a (pderiv l (ξ i)) * v j l) ∧
     ∀ l, ∃ P : MvPolynomial (Fin d) ℤ, Bounded2 e P ∧ x l = aeval a P
 
@@ -394,8 +394,8 @@ def descend_point_through_preimmersion (d n : ℕ) : ℕ → ℕ → ℕ
 def descentHeightConstant (d n : ℕ) : ℕ := 2 * descend_point_through_preimmersion d n d (d + n + 2)
 def descentLevelConstant (d n : ℕ) : ℕ := 2 ^ 2 ^ (fun L => factorialTowerBound d n L + d + 3)^[d] (d + n + 2)
 
-def StateReductionOfLift : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → RegularStateReduction
-def ZeroDimensionalHeightBound : Prop := ∀ b G G', FourPointHypotheses.ForwardStep b G G' → Lang2.ImplicitDerivativeHeightBound G → boundedAlgebraicRelation b G →
+def StateReductionOfLift : Prop := Growth5.CutOutInWeight2 → RegularStateReduction
+def ZeroDimensionalHeightBound : Prop := ∀ b G G', FourPointHypotheses.ForwardStep b G G' → Implicit.ImplicitDerivativeHeightBound G → boundedAlgebraicRelation b G →
     zeroDimHeightBound b G'
 def TangentRelation : Prop := PowerSeriesLifting → ∀ b G G', FourPointHypotheses.ForwardStep b G G' → QuotientHeightBound G →
     boundedAlgebraicRelation b G →

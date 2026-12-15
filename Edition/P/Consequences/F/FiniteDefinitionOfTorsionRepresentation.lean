@@ -45,9 +45,9 @@ theorem exists_finite_field_fixing_ker {F : Type} [Field F] {p : ℕ} [Fact p.Pr
   intro σ hσ
   have hfix : ∀ x ∈ S, σ x = x := fun x hx =>
     (IntermediateField.mem_fixingSubgroup_iff _ _).1 hσ x (IntermediateField.subset_adjoin F S hx)
-  have hPoint4 : ∀ v, galoisAction W σ (e v) = e v := fun v =>
+  have hFixBasis : ∀ v, galoisAction W σ (e v) = e v := fun v =>
     galoisAction_fix_of_coords_fixed σ (e v) (hfix _ (Or.inl ⟨v, rfl⟩)) (hfix _ (Or.inr ⟨v, rfl⟩))
-  have h1 : galoisRepresentation he σ = 1 := galoisRepresentation_eq_of_action he fun v => by simpa using hPoint4 v
+  have h1 : galoisRepresentation he σ = 1 := galoisRepresentation_eq_of_action he fun v => by simpa using hFixBasis v
   exact h1
 
 end ArithmeticResults.DegreeTheory

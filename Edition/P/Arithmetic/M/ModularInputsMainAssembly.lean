@@ -9,33 +9,26 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
-theorem main_bounds_of_modular_inputs (hThreshold6 : ThetaWeightExists) (hWeil : FiniteWeilRepresentation) (hMod :
-    ThetaEtaTransformationAndExpansion)
-    (hLevel4 : LevelOneDiscriminantExpansion) (hLargePrime : ModularValueBoundOfExpansion) (hGaloisCompat :
-        ModularValueGaloisCompatibility) (hCompat28 : EisensteinFormsWithGaloisAction)
-    (hThetaInput : BoundedFundamentalDomainModulus) (hImported5 : ThetaRealizationOfModularData) (hIndependence2 :
-        SparseQuadraticCharacterIndependence)
-    (hFinalInput2 : SumNonvanishingOfIndependence) (hSupport26 : JPoleNonvanishingOfModularBounds) (hSum2 :
-        JPoleBoundOfTorsionData) (hMainApp : AnisotropicQuadraticBoxCount)
-    (hAmbiguity : MatrixCoefficientAmbiguityBound) (hConcentration : UnaryThetaConcentrationBounds) (hCuspNonvanishing :
-        CuspNonvanishingOfThetaEstimates)
+theorem main_bounds_of_modular_inputs (hThetaWeight : ThetaWeightExists) (hWeilRepresentation : FiniteWeilRepresentation) (hMod : ThetaEtaTransformationAndExpansion)
+    (hDiscExpansion : LevelOneDiscriminantExpansion) (hModularValueBound : ModularValueBoundOfExpansion) (hModularValueGalois : ModularValueGaloisCompatibility) (hEisensteinGalois : EisensteinFormsWithGaloisAction)
+    (hThetaInput : BoundedFundamentalDomainModulus) (hThetaRealization : ThetaRealizationOfModularData) (hIndependence2 : SparseQuadraticCharacterIndependence)
+    (hSumNonvanishing2 : SumNonvanishingOfIndependence) (hSupport26 : JPoleNonvanishingOfModularBounds) (hJPoleBound : JPoleBoundOfTorsionData) (hQuadraticBoxCount : AnisotropicQuadraticBoxCount)
+    (hAmbiguity : MatrixCoefficientAmbiguityBound) (hConcentration : UnaryThetaConcentrationBounds) (hCuspNonvanishing : CuspNonvanishingOfThetaEstimates)
     (hTheta18 : CyclotomicAlternativeOfThetaData) (hOrder2 : LocalBoundsOfTorsionRealization) (hSplit14 : RadicalAlternativeOfLocalBounds)
-    (hEffectiveHeight : ConsequencesOfRadicalAlternative) (hReduce9 : TruncatedXAdditionLaw) (hLocal8 :
-        TorsionProductValuationBounds) (hTorsionProd : GeometricTorsionProductIdentity)
-    (hUniformization4 : ComplexUniformization3) (hFinal19 : VariableChangePointEquivalence) :
+    (hOfSplitData : ConsequencesOfRadicalAlternative) (hTruncatedXAddition : TruncatedXAdditionLaw) (hTorsionValuationBounds : TorsionProductValuationBounds) (hTorsionProduct8 : GeometricTorsionProductIdentity)
+    (hUniformization4 : ComplexUniformization3) (hVariableChange : VariableChangePointEquivalence) :
     heightOrRadicalBound ∧ heightBoundStatement ∧ uniformPrimeBound := by
-  have hIntegral49 := hLargePrime hLevel4
-  have hTransformData := hImported5 hGaloisCompat hCompat28 hMod hUniformization4 hTorsionProd
-  have truncatedSupportFiber := hSupport26 (hFinalInput2 hIndependence2) hMod hIntegral49
-  have hAuxBound17 := hSum2 hReduce9 hFinal19 hTorsionProd hTransformData hThreshold6 hWeil hThetaInput
-  have hCx := hCuspNonvanishing hMainApp hAmbiguity hConcentration
-  have hThetaData2 := hTheta18 hThreshold6 hWeil hMod hIntegral49 hGaloisCompat hThetaInput hTransformData
-      truncatedSupportFiber hAuxBound17 hCx
-  have hSplitData := hSplit14 hThetaData2 (hOrder2 hLocal8 hTorsionProd hFinal19 hTransformData hThreshold6 hWeil hThetaInput)
-  exact ⟨hSplitData, hEffectiveHeight hSplitData⟩
+  have hGaloisCompat2 := hModularValueBound hDiscExpansion
+  have hTransformData := hThetaRealization hModularValueGalois hEisensteinGalois hMod hUniformization4 hTorsionProduct8
+  have hIntegral := hSupport26 (hSumNonvanishing2 hIndependence2) hMod hGaloisCompat2
+  have hAuxBound := hJPoleBound hTruncatedXAddition hVariableChange hTorsionProduct8 hTransformData hThetaWeight hWeilRepresentation hThetaInput
+  have hThetaAux := hCuspNonvanishing hQuadraticBoxCount hAmbiguity hConcentration
+  have hThetaData2 := hTheta18 hThetaWeight hWeilRepresentation hMod hGaloisCompat2 hModularValueGalois hThetaInput hTransformData hIntegral hAuxBound hThetaAux
+  have hFinal := hSplit14 hThetaData2 (hOrder2 hTorsionValuationBounds hTorsionProduct8 hVariableChange hTransformData hThetaWeight hWeilRepresentation hThetaInput)
+  exact ⟨hFinal, hOfSplitData hFinal⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -43,9 +43,9 @@ theorem complex_root_norm_le_height_add_one : ComplexRootHeightBound := by
   intro f H hf hH z hz
   have hinj : Function.Injective (Int.castRingHom ℂ) := RingHom.injective_int _
   have hp : f.map (Int.castRingHom ℂ) ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr hf
-  have hRoot5 : (f.map (Int.castRingHom ℂ)).IsRoot z := by
+  have hzRoot : (f.map (Int.castRingHom ℂ)).IsRoot z := by
     rwa [IsRoot.def, ← eval₂_eq_eval_map, ← algebraMap_int_eq, ← aeval_def]
-  have hlt := hRoot5.norm_lt_cauchyBound hp
+  have hlt := hzRoot.norm_lt_cauchyBound hp
   have hle := ComplexRootHeightBound.cauchyBound_le_height_add_one hf hH
   have h : ‖z‖₊ ≤ (H : ℝ≥0) + 1 := hlt.le.trans hle
   have h' := NNReal.coe_le_coe.mpr h

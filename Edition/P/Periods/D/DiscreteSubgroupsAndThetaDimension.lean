@@ -34,16 +34,16 @@ theorem finite_inter_compact_of_no_lines {E : Type} [NormedAddCommGroup E] [Norm
   have sphere (k : ℕ) : ‖x k‖⁻¹ • x k ∈ Metric.sphere (0 : E) 1 := by
     simp [norm_smul, (pos k).ne']
   have : ProperSpace E := FiniteDimensional.proper_real E
-  obtain ⟨v, hWitness, φ, hφ, lim⟩ := (isCompact_sphere (0 : E) 1).tendsto_subseq sphere
-  have hNormSubseqTendsto : Filter.Tendsto (fun k => ‖x (φ k)‖) Filter.atTop (nhds 0) :=
+  obtain ⟨v, hvSphere, φ, hφ, lim⟩ := (isCompact_sphere (0 : E) 1).tendsto_subseq sphere
+  have hNormTendsZero : Filter.Tendsto (fun k => ‖x (φ k)‖) Filter.atTop (nhds 0) :=
     (squeeze_zero (fun k => (pos k).le) (fun k => (xlt k).le)
       tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
   have zero : v = 0 := by
     refine line v fun t => ?_
-    have fourierCoeff :
+    have hFloorTends :
       Filter.Tendsto (fun k => (⌊t / ‖x (φ k)‖⌋ : ℝ) * ‖x (φ k)‖) Filter.atTop (nhds t) := by
       have lower : Filter.Tendsto (fun k => t - ‖x (φ k)‖) Filter.atTop (nhds t) := by
-        simpa using hNormSubseqTendsto.const_sub t
+        simpa using hNormTendsZero.const_sub t
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le lower tendsto_const_nhds (fun k =>
         ?_) fun k => ?_
       · have h := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (t / ‖x (φ k)‖)).le
@@ -51,24 +51,24 @@ theorem finite_inter_compact_of_no_lines {E : Type} [NormedAddCommGroup E] [Norm
         rwa [sub_mul, div_mul_cancel₀ _ (pos _).ne', one_mul] at h
       · have h := mul_le_mul_of_nonneg_right (Int.floor_le (t / ‖x (φ k)‖)) (pos (φ k)).le
         rwa [div_mul_cancel₀ _ (pos _).ne'] at h
-    refine closed.mem_of_tendsto (fourierCoeff.smul lim) (Filter.Eventually.of_forall fun k => ?_)
+    refine closed.mem_of_tendsto (hFloorTends.smul lim) (Filter.Eventually.of_forall fun k => ?_)
     have h := H.zsmul_mem (xH (φ k)) ⌊t / ‖x (φ k)‖⌋
     rw [← Int.cast_smul_eq_zsmul ℝ] at h
     simpa [smul_smul, mul_assoc, (pos _).ne'] using h
-  simp [zero] at hWitness
+  simp [zero] at hvSphere
 
 theorem rel_index_ne_zero_of_lattice_multiple {g n : ℕ} (n₀ : n ≠ 0) {H Λ : AddSubgroup (RealCoordinatePair (Fin g))}
     (closed : IsClosed (H : Set (RealCoordinatePair (Fin g)))) (line : ∀ v, (∀ t : ℝ, t • v ∈ H) →
       v = 0) (le : Λ ≤ H)
     (lattice : ∀ l, n • integerToRealPair l ∈ Λ) : Λ.relIndex H ≠ 0 := by
-  have pos_self_pairing : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero n₀)
+  have hNPos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero n₀)
   have := (finite_inter_compact_of_no_lines closed line (isCompact_closedBall
     (0 : RealCoordinatePair (Fin g)) n)).to_subtype
   have bound (a : ℝ) : |a - n * (⌊a / n⌋ : ℝ)| ≤ n := by
-    have h₁ := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (a / n)).le pos_self_pairing.le
-    have h₂ := mul_le_mul_of_nonneg_right (Int.floor_le (a / n)) pos_self_pairing.le
-    rw [sub_mul, div_mul_cancel₀ _ pos_self_pairing.ne', one_mul] at h₁
-    rw [div_mul_cancel₀ _ pos_self_pairing.ne'] at h₂
+    have h₁ := mul_le_mul_of_nonneg_right (Int.sub_one_lt_floor (a / n)).le hNPos.le
+    have h₂ := mul_le_mul_of_nonneg_right (Int.floor_le (a / n)) hNPos.le
+    rw [sub_mul, div_mul_cancel₀ _ hNPos.ne', one_mul] at h₁
+    rw [div_mul_cancel₀ _ hNPos.ne'] at h₂
     rw [abs_le]
     constructor <;> linarith
   have : Finite (H ⧸ Λ.addSubgroupOf H) := by
@@ -79,8 +79,8 @@ theorem rel_index_ne_zero_of_lattice_multiple {g n : ℕ} (n₀ : n ≠ 0) {H Λ
     let l : (Fin g → ℤ) × (Fin g → ℤ) := (fun i => ⌊x.1.1 i / n⌋, fun i => ⌊x.1.2 i / n⌋)
     refine ⟨⟨x.1 - n • integerToRealPair l, H.sub_mem x.2 (le (lattice l)), ?_⟩, ?_⟩
     · rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff]
-      refine ⟨(pi_norm_le_iff_of_nonneg pos_self_pairing.le).mpr fun i => ?_,
-        (pi_norm_le_iff_of_nonneg pos_self_pairing.le).mpr fun i => ?_⟩
+      refine ⟨(pi_norm_le_iff_of_nonneg hNPos.le).mpr fun i => ?_,
+        (pi_norm_le_iff_of_nonneg hNPos.le).mpr fun i => ?_⟩
       · simpa [integerToRealPair, l] using bound (x.1.1 i)
       · simpa [integerToRealPair, l] using bound (x.1.2 i)
     · rw [QuotientAddGroup.eq, AddSubgroup.mem_addSubgroupOf]
@@ -177,7 +177,7 @@ theorem card_le_of_linearIndependent_thetaForms (h : IsPeriodMatrix Ω) (hN : Ev
   let y : _ ⧸ D → RealCoordinatePair (Fin g) := fun x => scaledIntegerToReal g δ x.out
   let G : (_ ⧸ D) × α → RealCoordinatePair (Fin g) → ℂ :=
     fun p => twisted_translate q ((q * N : ℝ)⁻¹ • y p.1) (F p.2)
-  have basic_orbit_sum_eigenidentity : ∀ p, ∀ l ∈ Λ, twisted_translate q ((N : ℝ) • l) (G p) = expPiI
+  have hLatticeEq : ∀ p, ∀ l ∈ Λ, twisted_translate q ((N : ℝ) • l) (G p) = expPiI
     (2 * symplecticPairing3 (y p.1) l) • G p := fun p l hl => by
     simp only [G]
     conv_rhs => rw [← period p.2 l hl]
@@ -189,7 +189,7 @@ theorem card_le_of_linearIndependent_thetaForms (h : IsPeriodMatrix Ω) (hN : Ev
     field_simp
     ring
   have sec : ∀ p, PeriodicThetaForm (N * δ) Ω q (G p) := fun p => ⟨(hTranslate6 p.2).twisted_translate h _, fun l => by
-    rw [Nat.cast_mul, mul_smul, Nat.cast_smul_eq_nsmul ℝ δ, basic_orbit_sum_eigenidentity p _ (exponent l),
+    rw [Nat.cast_mul, mul_smul, Nat.cast_smul_eq_nsmul ℝ δ, hLatticeEq p _ (exponent l),
       ← Nat.cast_smul_eq_nsmul ℝ δ,
       show y p.1 = (δ : ℝ)⁻¹ • integerToRealPair p.1.out from rfl, symplectic_smul_left,
         symplectic_smul_right, inv_mul_cancel_left₀ δ₁,
@@ -205,7 +205,7 @@ theorem card_le_of_linearIndependent_thetaForms (h : IsPeriodMatrix Ω) (hN : Ev
         (congrFun hc (a + (N : ℝ) • l.1))
       have e' : ∀ p, expPiI (q * symplecticPairing3 ((N : ℝ) • l.1) a) * G p
         (a + (N : ℝ) • l.1) = expPiI (2 * symplecticPairing3 (y p.1) l) * G p a :=
-        fun p => congrFun (basic_orbit_sum_eigenidentity p l l.2) a
+        fun p => congrFun (hLatticeEq p l l.2) a
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
         mul_left_comm (expPiI _), e',
         Fintype.sum_prod_type, Pi.zero_apply, mul_zero] at e

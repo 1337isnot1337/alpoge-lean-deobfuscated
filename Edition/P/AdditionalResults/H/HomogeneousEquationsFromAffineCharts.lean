@@ -19,9 +19,9 @@ theorem exists_pow_mul_vanish_on_chart (c : A.importedCharts m) {k : Fin m} {g p
     (hg : c.chartEvalHom3 k g = 0) (j : Fin m) : ∃ N, c.chartEvalHom3 j (X k ^ N * p) = 0 := by
   let f := c.ratio j k
   let φ := algebraMap Γ(A.X.left, c.domain j) (Localization.Away f)
-  obtain ⟨P, hP, hWitness⟩ := c.exists_point_of_bounded (e := φ.comp (c.const j)) φ rfl
+  obtain ⟨P, hP, hPEq⟩ := c.exists_point_of_bounded (e := φ.comp (c.const j)) φ rfl
   have hk : ⊤ ≤ P.left ⁻¹ᵁ c.domain k := by
-    rw [c.mem_chart_iff_is_unit_ratio hP k, hWitness]
+    rw [c.mem_chart_iff_is_unit_ratio hP k, hPEq]
     exact IsLocalization.Away.algebraMap_isUnit f
   let y : Fin m → Localization.Away f := fun i => value2 P.left _ (c.ratio k i)
   have hy : (fun i => value2 P.left _ (c.ratio j i)) = fun i => value2 P.left _ (c.ratio j k) * y i :=
@@ -31,7 +31,7 @@ theorem exists_pow_mul_vanish_on_chart (c : A.importedCharts m) {k : Fin m} {g p
     have hyk : y k = 1 := c.value_ratio_self hk
     have hg0 : eval₂ (φ.comp (c.const j)) y g = 0 := by
       rw [← c.value_residue_alg_hom P hk, hg, value_eq_section_eval hk, map_zero]
-    rw [← hWitness, c.value_residue_alg_hom P hP, hy, eval_smul_of_isHomogeneous16 _ hp]
+    rw [← hPEq, c.value_residue_alg_hom P hP, hy, eval_smul_of_isHomogeneous16 _ hp]
     change _ * aeval y p = 0
     rw [hpg _ y hyk, aeval_def]
     exact mul_eq_zero_of_right _ hg0
@@ -59,13 +59,13 @@ theorem exists_dual_of_linearIndependent (c : A.importedCharts (r + 1)) :
   classical
   choose s hs using fun k => IsNoetherian.noetherian (RingHom.ker (c.chartEvalHom3 k))
   let S := (Finset.univ : Finset (Fin (r + 1))).sigma s
-  have hKer : ∀ a ∈ S, c.chartEvalHom3 a.1 a.2 = 0 := fun a ha => by
+  have hVanish : ∀ a ∈ S, c.chartEvalHom3 a.1 a.2 = 0 := fun a ha => by
     rw [← RingHom.mem_ker, ← hs a.1]
     exact Submodule.subset_span (Finset.mem_sigma.1 ha).2
   choose hom hhom using fun a : (Σ _ : Fin (r + 1), MvPolynomial (Fin (r + 1)) K) =>
     exists_homogeneous_chart_extension a.2 a.1 a.2.totalDegree le_rfl
   have hN : ∀ a : S, ∃ N, ∀ j, c.chartEvalHom3 j (X a.1.1 ^ N * hom a.1) = 0 := fun a =>
-    exists_pow_mul_vanish_all_charts c (hhom a.1).1 (hhom a.1).2 (hKer a.1 a.2)
+    exists_pow_mul_vanish_all_charts c (hhom a.1).1 (hhom a.1).2 (hVanish a.1 a.2)
   choose N hN using hN
   let e := S.equivFin
   refine ⟨S.card, fun i => X (e.symm i).1.1 ^ N (e.symm i) * hom (e.symm i).1,

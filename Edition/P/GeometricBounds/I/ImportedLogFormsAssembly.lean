@@ -1,0 +1,47 @@
+/- Reading edition
+Assembles the imported logarithmic forms result from box estimates, a generic
+specialization extension and positivity, by chaining many previously established reduction
+lemmas.
+-/
+
+import P.GeometricBounds.A.AlgebraicInputAssembly
+import P.GeometricBounds.C.ConcreteEstimatesAssembly
+import P.GeometricBounds.T.TranscendenceBasesAndDerivationDeterminants
+import P.GeometricBounds.I.IntegralModelByProductCoordinates
+import P.GeometricBounds.P.PrincipalLocalizationAndDifferentials
+import P.GeometricBounds.L.LocalChartTransferByCommonDenominators
+import P.GeometricBounds.H.HomogeneousPrincipalChartRefinement
+import P.GeometricBounds.A.AtlasExistenceFromLocalChartData
+import P.GeometricBounds.O.OrdinaryAndLogarithmicJacobianRatios
+import P.GeometricBounds.F.FractionFieldsOfAtlasRatioAlgebras
+import P.GeometricBounds.C.CotangentRelationsFromSmoothPresentations
+import P.GeometricBounds.V.ValuationBoundsForAlgebraicGenerators
+import P.GeometricBounds.V.ValuationUnitsAndLogarithmicVolume
+import P.GeometricBounds.L.LocalizedPolynomialChartPoints
+import P.GeometricBounds.P.PolynomialCoverAndRegularGrowth
+import P.GeometricBounds.D.DerivationsAlongPolynomialSections
+import P.GeometricBounds.A.AffinePointBoundsByCommonScaling
+import P.GeometricBounds.A.AffineCoverFromPolynomialRelations
+import P.GeometricBounds.A.AffineCoverRestrictionToComponents
+import P.GeometricBounds.A.AffinePointsAsPolynomialZeroLocus
+import P.GeometricBounds.A.AffineCoordinatesAsLocalHomeomorphisms
+import P.GeometricBounds.F.FiniteInverseChartsOnCompactSets
+import P.GeometricBounds.G.GenericExtensionOfAffinePoints
+import P.GeometricBounds.P.ProjectionChangeByJacobian
+import P.GeometricBounds.F.FiniteAdaptedChartCover
+import P.GeometricBounds.A.AnalyticEstimatesFromCompatibleAtlas
+import P.GeometricBounds.R.RegularGrowthAndHomogeneousRepresentation
+import P.GeometricBounds.L.LogFormBoundsFromAtlasData
+
+namespace ArithmeticCore.MilnorWood2.ArithmeticModel
+
+theorem imported_log_forms (additionLawsExistIff : BoxEstimates) (point : PointwiseL2Interpolation) (positive : EnergyCorrectionEffective) : DerivationValuationBound :=
+  log_forms_of_algebraic_inputs cone_reduction_inputs
+    bounded_derivation_facts2 integral_model_reduction principal_localization_facts monomial_chart_localization_of_fg exists_homogeneous_chart_refinement monomial_chart_model_of_local_data
+    chart_jacobian_ratio_facts compatible_section_of_derivation_facts cotangent_realization_of_derivations contains_special_linear exists_coords_with_log_volume_value localized_chart_point_facts finite_cover_and_regular_evaluations
+    derivation_compatibility_of_cover affine_point_bounds_reduction affine_cover_condition_reduction realization_from_affine_cover closed_embedding_and_range_of_adjoin coordinate_local_homeomorph_reduction
+    exists_finite_inverse_ball_charts exists_generic_point_extension projection_lift_of_jacobian exists_finite_adapted_chart_cover analytic_conditions_of_atlas lower_bound_of_admissible_scale
+    log_forms_reduction polynomial_complement_facts (common_chart_domain_reduction additionLawsExistIff) (combined_weight_properties additionLawsExistIff) (concrete_estimates additionLawsExistIff point) additionLawsExistIff
+    positive
+
+end ArithmeticCore.MilnorWood2.ArithmeticModel

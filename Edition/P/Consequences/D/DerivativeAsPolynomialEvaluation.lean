@@ -23,11 +23,11 @@ private lemma aeval_rename_weierstrassVarMap (Λ : PeriodPair) (h : Fin 2 → ZM
     aeval (torsionValueEval Λ) (rename (weierstrassVarMap h a) P) =
       aeval ![Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a), Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a),
         Λ.g₂ / 2] P := by
-  have hWitness : torsionValueEval Λ ∘ weierstrassVarMap h a = ![Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a),
+  have hCoords : torsionValueEval Λ ∘ weierstrassVarMap h a = ![Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a),
       Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a), Λ.g₂ / 2] := by
     funext i
     fin_cases i <;> rfl
-  rw [aeval_rename, hWitness]
+  rw [aeval_rename, hCoords]
 
 private lemma aeval_second_deriv_sum_poly [NeZero p] (Λ : PeriodPair) {N : ℕ}
     (S : Fin N → Matrix (Fin 2) (Fin 2) (ZMod p) → Finset (Fin 2 → ZMod p)) (b : Fin N → ℤ)
@@ -38,15 +38,15 @@ private lemma aeval_second_deriv_sum_poly [NeZero p] (Λ : PeriodPair) {N : ℕ}
   simp [torsionSecondDerivativeSum, torsionValueEval, halfPeriodAddTorsionLift, torsionPoint_zero]
 
 theorem polynomial_value_step_holds : PolynomialValueStep := by
-  intro hDepth hComp9 p _ Λ Q N S b a k hp hQ
-  rw [hComp9 p Λ _ _ k hp, derivativePolynomial, map_sum]
+  intro hDeriv hComp p _ Λ Q N S b a k hp hQ
+  rw [hComp p Λ _ _ k hp, derivativePolynomial, map_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [map_mul, aeval_second_deriv_sum_poly, map_sum]
   congr 1
   · simp [Finset.sum_apply]
   · refine Finset.sum_congr rfl fun r _ => ?_
     rw [map_mul, map_mul, aeval_rename_weierstrassVarMap, aeval_rename_weierstrassVarMap,
-      ← hQ _ _ (hDepth p Λ (m 0) hp).1, ← hQ _ _ (hDepth p Λ (m 1) hp).2]
+      ← hQ _ _ (hDeriv p Λ (m 0) hp).1, ← hQ _ _ (hDeriv p Λ (m 1) hp).2]
     simp [mul_assoc]
 
 end ArithmeticResults.EllipticTorsionTheory.AuxiliaryLowerBoundProof

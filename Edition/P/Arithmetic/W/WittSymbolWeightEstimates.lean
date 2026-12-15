@@ -25,7 +25,7 @@ theorem aeval_mem_weightAtMost_totalDegree {σ : Type} {ω : ι → ℝ} {c : �
     rw [mem_weightAtMost_iff]; intro a ha
     rw [← C_1, C_apply] at ha
     rw [Finset.mem_singleton.1 (support_monomial_subset ha)]; simp [indexWeight]
-  have hProdBound : ∀ (d : σ →₀ ℕ) (s : Finset σ), ∏ i ∈ s, x i ^ d i ∈ weightAtMost p _ (PrimeFieldClosure p) ω (∑ i ∈ s, (d i : ℝ) * c) := by
+  have hMonomialMem : ∀ (d : σ →₀ ℕ) (s : Finset σ), ∏ i ∈ s, x i ^ d i ∈ weightAtMost p _ (PrimeFieldClosure p) ω (∑ i ∈ s, (d i : ℝ) * c) := by
     classical
     intro d s
     induction s using Finset.induction_on with
@@ -39,7 +39,7 @@ theorem aeval_mem_weightAtMost_totalDegree {σ : Type} {ω : ι → ℝ} {c : �
   rw [hsum]
   refine Submodule.sum_mem _ fun d hd => ?_
   rw [aeval_monomial, ← Algebra.smul_def]
-  refine Submodule.smul_mem _ _ (weight_at_most_mono14 ?_ (hProdBound d d.support))
+  refine Submodule.smul_mem _ _ (weight_at_most_mono14 ?_ (hMonomialMem d d.support))
   rw [← Finset.sum_mul]
   refine mul_le_mul_of_nonneg_right ?_ hc
   have := le_totalDegree hd
@@ -159,7 +159,7 @@ theorem lead_mul_auxiliary_weight_bound (hs : SecondWittCoordinateFormulas) (hp 
     rcases f with x | x
     · simp only [RelationIndex3.e, Sum.elim_inl]; have := x.2.2.1.isLt; omega
     · simp [RelationIndex3.e]
-  have hStep17 : 3 * f.e + 3 ≤ degreeBound14 r := by
+  have hDegBound : 3 * f.e + 3 ≤ degreeBound14 r := by
     have h3 : 3 * (r ^ 2 + 1) + 3 ≤ 8 * (r + 1) ^ 3 := by
       ring_nf; nlinarith [Nat.zero_le (r ^ 3), Nat.zero_le r, Nat.zero_le (r ^ 2)]
     simp only [degreeBound14]; omega

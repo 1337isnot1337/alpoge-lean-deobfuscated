@@ -29,11 +29,11 @@ private lemma natDegree_pos_of_root2 {F : Type*} [Field F] {p : Polynomial F} (h
 private lemma abs_leading_mul_root_le_coeff_sum2 {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
     {p : Polynomial F} (hp : p ≠ 0) {a : F} (ha : p.eval a = 0) :
     v (p.leadingCoeff * a) ≤ ∑ k ∈ Finset.range (p.natDegree + 1), v (p.coeff k) := by
-  have hLow4 : 0 ≤ ∑ k ∈ Finset.range p.natDegree, v (p.coeff k) :=
+  have hValSumNonneg : 0 ≤ ∑ k ∈ Finset.range p.natDegree, v (p.coeff k) :=
     Finset.sum_nonneg fun k _ ↦ v.nonneg _
   rw [Finset.sum_range_succ, Polynomial.coeff_natDegree, map_mul]
   have hc := v.nonneg p.leadingCoeff
-  rcases le_or_gt (v a) 1 with hA7 | hA7
+  rcases le_or_gt (v a) 1 with hvLeOne | hvLeOne
   · nlinarith [v.nonneg a]
   have hd := natDegree_pos_of_root2 hp ha
   have hsum : v p.leadingCoeff * v a ^ p.natDegree ≤
@@ -47,11 +47,11 @@ private lemma abs_leading_mul_root_le_coeff_sum2 {F : Type*} [Field F] (v : Abso
           Finset.sum_le_sum fun k hk ↦ by
             rw [map_mul, map_pow]
             exact mul_le_mul_of_nonneg_left
-              (pow_le_pow_right₀ hA7.le (by have := Finset.mem_range.mp hk; omega)) (v.nonneg _)
+              (pow_le_pow_right₀ hvLeOne.le (by have := Finset.mem_range.mp hk; omega)) (v.nonneg _)
       _ = _ := (Finset.sum_mul ..).symm
-  have hPowBound8 : v a ^ p.natDegree = v a * v a ^ (p.natDegree - 1) := by
+  have hPowSplit12 : v a ^ p.natDegree = v a * v a ^ (p.natDegree - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel hd]
-  rw [hPowBound8, ← mul_assoc] at hsum
+  rw [hPowSplit12, ← mul_assoc] at hsum
   have := le_of_mul_le_mul_right hsum (by positivity)
   linarith
 
@@ -62,7 +62,7 @@ private lemma abs_leading_coeff_mul_root_le_one {F : Type*} [Field F] {v : Absol
   have hc1 : v p.leadingCoeff ≤ 1 := by simpa [Polynomial.coeff_natDegree] using hcoeff p.natDegree
   have hc := v.nonneg p.leadingCoeff
   rw [map_mul]
-  rcases le_or_gt (v a) 1 with hA7 | hA7
+  rcases le_or_gt (v a) 1 with hvLeOne | hvLeOne
   · nlinarith [v.nonneg a]
   have hd := natDegree_pos_of_root2 hp ha
   have hsum : v p.leadingCoeff * v a ^ p.natDegree ≤ v a ^ (p.natDegree - 1) := by
@@ -77,12 +77,12 @@ private lemma abs_leading_coeff_mul_root_le_one {F : Type*} [Field F] {v : Absol
           have hk := Finset.mem_range.mp k.2
           rw [map_mul, map_pow]
           calc v (p.coeff k) * v a ^ (k : ℕ) ≤ 1 * v a ^ (p.natDegree - 1) :=
-                mul_le_mul (hcoeff k) (pow_le_pow_right₀ hA7.le (by omega)) (by positivity)
+                mul_le_mul (hcoeff k) (pow_le_pow_right₀ hvLeOne.le (by omega)) (by positivity)
                   zero_le_one
             _ = _ := one_mul _
-  have hPowBound8 : v a ^ p.natDegree = v a * v a ^ (p.natDegree - 1) := by
+  have hPowSplit12 : v a ^ p.natDegree = v a * v a ^ (p.natDegree - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel hd]
-  rw [hPowBound8, ← mul_assoc] at hsum
+  rw [hPowSplit12, ← mul_assoc] at hsum
   exact le_of_mul_le_mul_right (by simpa using hsum) (by positivity)
 
 private lemma exists_annihilator_of_exceptional_empty {σ F : Type} [IsEmpty σ] [Field F] {g : ℕ} {a : F}
@@ -90,7 +90,7 @@ private lemma exists_annihilator_of_exceptional_empty {σ F : Type} [IsEmpty σ]
     ∃ q : Polynomial ℤ, q ≠ 0 ∧ Polynomial.aeval a q = 0 ∧
       ∑ k ∈ Finset.range (q.natDegree + 1), (q.coeff k).natAbs ≤ 2 ^ g := by
   classical
-  obtain ⟨H, hH, ⟨-, hLin⟩, hHLocal⟩ := h
+  obtain ⟨H, hH, ⟨-, hHProp⟩, hHAux⟩ := h
   let f : Option σ → Unit := fun _ ↦ ()
   have hf : Function.Injective f := by
     intro o o' _
@@ -104,13 +104,13 @@ private lemma exists_annihilator_of_exceptional_empty {σ F : Type} [IsEmpty σ]
       ((map_ne_zero_iff _ (rename_injective f hf)).mpr hH)
   · rw [Polynomial.aeval_def, eval₂_uniqueAlgEquiv (a := fun _ ↦ a), ← MvPolynomial.aeval_def,
       aeval_rename]
-    have hFun : ((fun _ ↦ a) ∘ f) = fun o : Option σ ↦ o.elim a y := by
+    have hCompEq : ((fun _ ↦ a) ∘ f) = fun o : Option σ ↦ o.elim a y := by
       funext o
       rcases o with _ | s
       · rfl
       · exact isEmptyElim s
-    rw [hFun]
-    exact hHLocal
+    rw [hCompEq]
+    exact hHAux
   · calc ∑ k ∈ Finset.range _, ((uniqueAlgEquiv ℤ Unit (rename f H)).coeff k).natAbs
           = ∑ s ∈ (Finset.range _).image (Finsupp.single ()), ((rename f H).coeff s).natAbs := by
             rw [Finset.sum_image fun k _ k' _ hk ↦ Finsupp.single_injective () hk]
@@ -118,7 +118,7 @@ private lemma exists_annihilator_of_exceptional_empty {σ F : Type} [IsEmpty σ]
       _ ≤ ∑ s ∈ (rename f H).support, ((rename f H).coeff s).natAbs :=
             Finset.sum_le_sum_of_ne_zero fun s _ hs ↦
               mem_support_iff.mpr fun h0 ↦ hs (by rw [h0, Int.natAbs_zero])
-      _ ≤ 2 ^ g := (coeff_l1_norm_rename_le2 f H).trans hLin
+      _ ≤ 2 ^ g := (coeff_l1_norm_rename_le2 f H).trans hHProp
 
 private lemma abs_leading_coeff_and_root_product_bounds {F : Type*} [Field F] [CharZero F] {q : Polynomial ℤ}
     (hq : q ≠ 0) {a : F} (ha : Polynomial.aeval a q = 0) {B : ℝ}
@@ -126,16 +126,16 @@ private lemma abs_leading_coeff_and_root_product_bounds {F : Type*} [Field F] [C
     (v : AbsoluteValue F ℝ) :
     (v ((q.leadingCoeff : F) * a) ≤ B ∧ v (q.leadingCoeff : F) ≤ B) ∧
       (IsNonarchimedean v → v ((q.leadingCoeff : F) * a) ≤ 1 ∧ v (q.leadingCoeff : F) ≤ 1) := by
-  set p := q.map (algebraMap ℤ F) with hpDef
+  set p := q.map (algebraMap ℤ F) with hpMap
   have hinj : Function.Injective (algebraMap ℤ F) := RingHom.injective_int _
   have hp : p ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr hq
-  have hpa : p.eval a = 0 := by rw [hpDef, Polynomial.eval_map_algebraMap, ha]
-  have hdeg : p.natDegree = q.natDegree := Polynomial.natDegree_map_eq_of_injective hinj q
-  have hcoeff : ∀ k, p.coeff k = (q.coeff k : F) := fun k ↦ by simp [hpDef]
+  have hpa : p.eval a = 0 := by rw [hpMap, Polynomial.eval_map_algebraMap, ha]
+  have hNatDegEq : p.natDegree = q.natDegree := Polynomial.natDegree_map_eq_of_injective hinj q
+  have hcoeff : ∀ k, p.coeff k = (q.coeff k : F) := fun k ↦ by simp [hpMap]
   have hlc : p.leadingCoeff = (q.leadingCoeff : F) := by
-    rw [Polynomial.leadingCoeff, Polynomial.leadingCoeff, hdeg, hcoeff]
+    rw [Polynomial.leadingCoeff, Polynomial.leadingCoeff, hNatDegEq, hcoeff]
   have hsum : ∑ k ∈ Finset.range (p.natDegree + 1), v (p.coeff k) ≤ B := by
-    rw [hdeg]
+    rw [hNatDegEq]
     refine (Finset.sum_le_sum fun k _ ↦ ?_).trans hB
     rw [hcoeff, ← v.apply_natAbs_eq]
     exact v.apply_nat_le_self _
@@ -145,13 +145,13 @@ private lemma abs_leading_coeff_and_root_product_bounds {F : Type*} [Field F] [C
     linarith
   rw [← hlc]
   refine ⟨⟨(abs_leading_mul_root_le_coeff_sum2 v hp hpa).trans hsum, hc.trans hsum⟩, fun hWitness ↦ ?_⟩
-  have hCoeff12 : ∀ k, v (p.coeff k) ≤ 1 := fun k ↦ by
+  have hCoeffLe : ∀ k, v (p.coeff k) ≤ 1 := fun k ↦ by
     rw [hcoeff]
     exact hWitness.apply_intCast_le_one (by simp) v.map_one (fun b ↦ v.map_neg b)
-  exact ⟨abs_leading_coeff_mul_root_le_one hWitness hp hpa hCoeff12,
-    by simpa [Polynomial.coeff_natDegree] using hCoeff12 p.natDegree⟩
+  exact ⟨abs_leading_coeff_mul_root_le_one hWitness hp hpa hCoeffLe,
+    by simpa [Polynomial.coeff_natDegree] using hCoeffLe p.natDegree⟩
 
-theorem logHeight_le_of_regular_system_empty {G : ℕ → ℕ} (hRegular5 : Size2.Unramified2 G) {ι F : Type}
+theorem logHeight_le_of_regular_system_empty {G : ℕ → ℕ} (hSize31 : Size2.Unramified2 G) {ι F : Type}
     [Fintype ι] [Field F] [NumberField F] {ρ : ι → MvPolynomial ι ℤ} {x : ι → F}
     {m : ℕ} (hx : IsRegularSystemAt ∅ ρ x) (hρ : ∀ i, Bounded2 m (ρ i)) (hcard : Fintype.card ι ≤ m) :
     logHeight x ≤ (Fintype.card ι * G m : ℕ) * Module.finrank ℚ F := by
@@ -162,45 +162,45 @@ theorem logHeight_le_of_regular_system_empty {G : ℕ → ℕ} (hRegular5 : Size
   obtain ⟨i₀, -⟩ := Function.ne_iff.mp hx0
   have : Nonempty ι := ⟨i₀⟩
   have : IsEmpty (∅ : Finset ι) := ⟨fun t ↦ Finset.notMem_empty _ t.2⟩
-  have hRoot5 : ∀ l, ∃ q : Polynomial ℤ, q ≠ 0 ∧ Polynomial.aeval (x l) q = 0 ∧
+  have hExistsMinPoly : ∀ l, ∃ q : Polynomial ℤ, q ≠ 0 ∧ Polynomial.aeval (x l) q = 0 ∧
       ∑ k ∈ Finset.range (q.natDegree + 1), (q.coeff k).natAbs ≤ 2 ^ G m := fun l ↦
-    exists_annihilator_of_exceptional_empty (hRegular5 m ι F ∅ ρ x hcard (fun i _ ↦ hρ i) hx l)
-  choose q hq hEvalQ2 hSumLeOne using hRoot5
+    exists_annihilator_of_exceptional_empty (hSize31 m ι F ∅ ρ x hcard (fun i _ ↦ hρ i) hx l)
+  choose q hq hBound114 hSumLeOne using hExistsMinPoly
   set B : ℝ := 2 ^ G m with hB
   have hB1 : 1 ≤ B := one_le_pow₀ (by norm_num)
   let c : ι → F := fun l ↦ ((q l).leadingCoeff : F)
   have hc : ∀ l, c l ≠ 0 := fun l ↦
     Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr (hq l))
-  have hBounded3 := fun l ↦
-    abs_leading_coeff_and_root_product_bounds (hq l) (hEvalQ2 l) (B := B) (by rw [hB]; exact_mod_cast hSumLeOne l)
+  have hHeightBound := fun l ↦
+    abs_leading_coeff_and_root_product_bounds (hq l) (hBound114 l) (B := B) (by rw [hB]; exact_mod_cast hSumLeOne l)
   set C := ∏ l, c l
   have hC : C ≠ 0 := Finset.prod_ne_zero_iff.mpr fun l _ ↦ hc l
   have hsplit : ∀ (v : AbsoluteValue F ℝ) i,
       v ((C • x) i) = v (c i * x i) * ∏ l ∈ Finset.univ.erase i, v (c l) := by
     intro v i
-    have hConst2 : C = c i * ∏ l ∈ Finset.univ.erase i, c l :=
+    have hProdSplit : C = c i * ∏ l ∈ Finset.univ.erase i, c l :=
       (Finset.mul_prod_erase Finset.univ c (Finset.mem_univ i)).symm
-    rw [Pi.smul_apply, smul_eq_mul, hConst2, ← map_prod, ← map_mul]
+    rw [Pi.smul_apply, smul_eq_mul, hProdSplit, ← map_prod, ← map_mul]
     congr 1
     ring
-  have hSup4 : ∀ v : AbsoluteValue F ℝ, ⨆ i, v ((C • x) i) ≤ B ^ Fintype.card ι := by
+  have hSupLe6 : ∀ v : AbsoluteValue F ℝ, ⨆ i, v ((C • x) i) ≤ B ^ Fintype.card ι := by
     intro v
     refine ciSup_le fun i ↦ ?_
     rw [hsplit]
     calc _ ≤ B * ∏ l ∈ Finset.univ.erase i, B :=
-          mul_le_mul (hBounded3 i v).1.1
-            (Finset.prod_le_prod₀ (fun l _ ↦ v.nonneg _) fun l _ ↦ (hBounded3 l v).1.2)
+          mul_le_mul (hHeightBound i v).1.1
+            (Finset.prod_le_prod₀ (fun l _ ↦ v.nonneg _) fun l _ ↦ (hHeightBound l v).1.2)
             (Finset.prod_nonneg fun l _ ↦ v.nonneg _) (by positivity)
       _ = B ^ Fintype.card ι := by
           rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
             ← pow_succ', Nat.sub_add_cancel Fintype.card_pos]
   have hSupCoeffLe : ∀ v ∈ nonarchAbsVal (K := F), ⨆ i, v ((C • x) i) ≤ 1 := by
     intro v hWitness
-    have hvSpec := isNonarchimedean v hWitness
+    have hNonarch := isNonarchimedean v hWitness
     refine ciSup_le fun i ↦ ?_
     rw [hsplit]
-    exact (mul_le_mul ((hBounded3 i v).2 hvSpec).1
-      (Finset.prod_le_one₀ (fun l _ ↦ v.nonneg _) fun l _ ↦ ((hBounded3 l v).2 hvSpec).2)
+    exact (mul_le_mul ((hHeightBound i v).2 hNonarch).1
+      (Finset.prod_le_one₀ (fun l _ ↦ v.nonneg _) fun l _ ↦ ((hHeightBound l v).2 hNonarch).2)
       (Finset.prod_nonneg fun l _ ↦ v.nonneg _) zero_le_one).trans_eq (one_mul 1)
   have hfin : ∏ᶠ v : nonarchAbsVal (K := F), ⨆ i, v.val ((C • x) i) ≤ 1 := by
     by_cases hf :
@@ -214,17 +214,17 @@ theorem logHeight_le_of_regular_system_empty {G : ℕ → ℕ} (hRegular5 : Size
     calc _ ≤ (archAbsVal.map fun _ ↦ B ^ Fintype.card ι).prod * 1 :=
           mul_le_mul
             (Multiset.prod_map_le_prod_map₀ _ _
-              (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) fun v _ ↦ hSup4 v)
+              (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) fun v _ ↦ hSupLe6 v)
             hfin (finprod_nonneg fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
             (Multiset.prod_map_nonneg fun v _ ↦ by positivity)
       _ = _ := by rw [mul_one, Multiset.map_const', Multiset.prod_replicate, totalWeight]
-  have hlog := Real.log_le_log (mulHeight_pos x) hmul
-  rw [hB, Real.log_pow, Real.log_pow, Real.log_pow, totalWeight_eq_finrank] at hlog
+  have hLogLe := Real.log_le_log (mulHeight_pos x) hmul
+  rw [hB, Real.log_pow, Real.log_pow, Real.log_pow, totalWeight_eq_finrank] at hLogLe
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
   rw [logHeight_eq_log_mulHeight]
-  refine hlog.trans ?_
+  refine hLogLe.trans ?_
   calc _ = ((Module.finrank ℚ F : ℝ) * Fintype.card ι * G m) * Real.log 2 := by ring
     _ ≤ ((Module.finrank ℚ F : ℝ) * Fintype.card ι * G m) * 1 :=
         mul_le_mul_of_nonneg_left hLogTwoLeOne (by positivity)

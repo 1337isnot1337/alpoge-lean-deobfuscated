@@ -15,8 +15,7 @@ open scoped Polynomial
 
 namespace EdgeLowerBounds
 
-theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) :
-    edgePolynomial f lam μ ≠ 0 := by
+theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) : edgePolynomial f lam μ ≠ 0 := by
   obtain ⟨m, hm, hw⟩ := h.2
   intro h0
   have hc : (edgePolynomial f lam μ).coeff (m 0) = f.coeff m := by
@@ -25,16 +24,16 @@ theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : 
     · simp
     · intro m' hm' hNonzero
       rw [Polynomial.coeff_monomial, ite_eq_right_iff]
-      intro hAtZero
+      intro hContra
       refine absurd ?_ hNonzero
       have h1 : m' 1 = m 1 := by
         have hw' := (Finset.mem_filter.1 hm').2.trans hw.symm
         unfold wt at hw'
-        rw [hAtZero] at hw'
+        rw [hContra] at hw'
         exact_mod_cast add_left_cancel hw'
       ext i
       fin_cases i
-      · exact hAtZero
+      · exact hContra
       · exact h1
     · intro hnot
       exact absurd (Finset.mem_filter.2 ⟨hm, hw⟩) hnot
@@ -56,10 +55,10 @@ theorem eval_lower_bound_away_from_roots (E : ℚ[X]) (hE : E ≠ 0) (κ A : ℝ
         e ≤ |Polynomial.aeval w E| := by
   set T : Set ℝ := ⋂ a : ℝ, ⋂ (_ : 0 < a),
     ⋂ (_ : 0 < (E.map (algebraMap ℚ ℝ)).rootMultiplicity a), {w | κ ≤ |w - a|} with hT
-  have hCountBound : IsClosed T :=
+  have hTClosed : IsClosed T :=
     isClosed_iInter fun a => isClosed_iInter fun _ => isClosed_iInter fun _ =>
       isClosed_le continuous_const (continuous_id.sub continuous_const).abs
-  have hK : IsCompact (Set.Icc κ A ∩ T) := isCompact_Icc.inter_right hCountBound
+  have hK : IsCompact (Set.Icc κ A ∩ T) := isCompact_Icc.inter_right hTClosed
   have hmem : ∀ w : ℝ, κ ≤ w → w ≤ A →
       (∀ a : ℝ, 0 < a → 0 < (E.map (algebraMap ℚ ℝ)).rootMultiplicity a → κ ≤ |w - a|) →
         w ∈ Set.Icc κ A ∩ T := fun w h1 h2 h3 =>
@@ -67,11 +66,11 @@ theorem eval_lower_bound_away_from_roots (E : ℚ[X]) (hE : E ≠ 0) (κ A : ℝ
       h3 a ha hm⟩
   have hNonzero : ∀ w ∈ Set.Icc κ A ∩ T, Polynomial.aeval w E ≠ 0 := by
     intro w hw h0
-    have hRoot5 : (E.map (algebraMap ℚ ℝ)).IsRoot w := by
+    have hRootReal : (E.map (algebraMap ℚ ℝ)).IsRoot w := by
       rw [Polynomial.IsRoot, Polynomial.eval_map_algebraMap]
       exact h0
     have hpos : 0 < (E.map (algebraMap ℚ ℝ)).rootMultiplicity w :=
-      (Polynomial.rootMultiplicity_pos (Polynomial.map_ne_zero hE)).2 hRoot5
+      (Polynomial.rootMultiplicity_pos (Polynomial.map_ne_zero hE)).2 hRootReal
     have hd := Set.mem_iInter.1 (Set.mem_iInter.1 (Set.mem_iInter.1 hw.2 w)
       (hκ.trans_le hw.1.1)) hpos
     simp only [sub_self, abs_zero, Set.mem_ofPred_eq] at hd
@@ -83,20 +82,20 @@ theorem eval_lower_bound_away_from_roots (E : ℚ[X]) (hE : E ≠ 0) (κ A : ℝ
     exact absurd this (Set.notMem_empty w)
   · have hcont : Continuous fun w : ℝ => |Polynomial.aeval w E| :=
       (Polynomial.continuous_aeval E).abs
-    obtain ⟨w₀, hw₀, hMin2⟩ := hK.exists_isMinOn h hcont.continuousOn
+    obtain ⟨w₀, hw₀, hMinOn⟩ := hK.exists_isMinOn h hcont.continuousOn
     refine ⟨|Polynomial.aeval w₀ E|, abs_pos.2 (hNonzero w₀ hw₀), fun w h1 h2 h3 => ?_⟩
-    exact isMinOn_iff.1 hMin2 w (hmem w h1 h2 h3)
+    exact isMinOn_iff.1 hMinOn w (hmem w h1 h2 h3)
 
 theorem monomial_le_of_weight_le {lam μ A u v : ℝ} {i j : ℕ} (hw : i * lam + j ≤ μ) (hWitness : 1 ≤ v) (hu0 : 0 ≤ u)
     (hu : u ≤ A * v ^ lam) : u ^ i * v ^ j ≤ max 1 A ^ i * v ^ μ := by
-  have hNz2 : 0 < v := one_pos.trans_le hWitness
-  have hEvalEq : 0 ≤ v ^ lam := Real.rpow_nonneg hNz2.le _
-  have hu' : u ≤ max 1 A * v ^ lam := hu.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hEvalEq)
+  have hvPos : 0 < v := one_pos.trans_le hWitness
+  have hvPowNonneg : 0 ≤ v ^ lam := Real.rpow_nonneg hvPos.le _
+  have hu' : u ≤ max 1 A * v ^ lam := hu.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hvPowNonneg)
   have hM : 0 ≤ max 1 A ^ i := pow_nonneg (zero_le_one.trans (le_max_left _ _)) _
   calc u ^ i * v ^ j ≤ (max 1 A * v ^ lam) ^ i * v ^ j :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hu0 hu' i) (pow_nonneg hNz2.le _)
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hu0 hu' i) (pow_nonneg hvPos.le _)
     _ = max 1 A ^ i * v ^ (lam * i + j) := by
-        rw [mul_pow, ← Real.rpow_mul_natCast hNz2.le, Real.rpow_add hNz2, Real.rpow_natCast]
+        rw [mul_pow, ← Real.rpow_mul_natCast hvPos.le, Real.rpow_add hvPos, Real.rpow_natCast]
         ring
     _ ≤ max 1 A ^ i * v ^ μ :=
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hWitness (by linarith)) hM
@@ -105,20 +104,20 @@ end EdgeLowerBounds
 
 open EdgeLowerBounds in
 theorem away_root_bound_of_edge_approx : ApproxImpliesOffRoot := by
-  intro hDominates3 f lam μ κ A htop hLamBound hκ
+  intro hTail f lam μ κ A htop hTopDegree hκ
   obtain ⟨e, he, hE⟩ := eval_lower_bound_away_from_roots (edgePolynomial f lam μ) (edge_polynomial_ne_zero_of_max_weight htop) κ A hκ
-  obtain ⟨c, hc1, hc⟩ := hDominates3 f lam μ A (e / 2) htop.1 (by positivity)
+  obtain ⟨c, hc1, hc⟩ := hTail f lam μ A (e / 2) htop.1 (by positivity)
   set M : ℝ := max 1 A ^ f.degreeOf 0 with hM
   have hM1 : 1 ≤ M := one_le_pow₀ (le_max_left _ _)
-  obtain ⟨q, hqPos2, hq⟩ := exists_rat_btwn (show (0 : ℝ) < e / (2 * M) by positivity)
-  refine ⟨c, by linarith, q, by exact_mod_cast hqPos2, ?_⟩
+  obtain ⟨q, hqPos, hq⟩ := exists_rat_btwn (show (0 : ℝ) < e / (2 * M) by positivity)
+  refine ⟨c, by linarith, q, by exact_mod_cast hqPos, ?_⟩
   intro z hz m hm
   suffices h : (q : ℝ) * (|(z.1 : ℝ)| ^ m 0 * |(z.2 : ℝ)| ^ m 1) ≤ |((ev f z : ℚ) : ℝ)| by
     exact_mod_cast h
-  obtain ⟨⟨hu0, hUAux, hcSpec⟩, hnot⟩ := hz
+  obtain ⟨⟨hu0, huBound, hcSpec⟩, hnot⟩ := hz
   set U : ℝ := (z.1 : ℝ) with hU
   set V : ℝ := (z.2 : ℝ) with hV
-  have hU3 : 0 < U := by rw [hU]; exact_mod_cast hu0
+  have hUPos : 0 < U := by rw [hU]; exact_mod_cast hu0
   have hV1 : 1 ≤ V := by linarith
   have hV0 : 0 < V := by linarith
   have hVl : 0 < V ^ (lam : ℝ) := Real.rpow_pos_of_pos hV0 _
@@ -126,28 +125,28 @@ theorem away_root_bound_of_edge_approx : ApproxImpliesOffRoot := by
   have hULower6 : κ * V ^ (lam : ℝ) < U := by
     by_contra h
     exact hnot (Or.inl ⟨hu0, not_lt.1 h, hcSpec⟩)
-  have hUApprox : ∀ a : ℝ, 0 < a → 0 < edgeRootMultiplicity f lam μ a →
+  have hRootGap : ∀ a : ℝ, 0 < a → 0 < edgeRootMultiplicity f lam μ a →
       κ * V ^ (lam : ℝ) < |U - a * V ^ (lam : ℝ)| := by
     intro a ha hLe4
     by_contra h
     exact hnot (Or.inr ⟨a, ha, hLe4, not_lt.1 h, hcSpec⟩)
   set w : ℝ := U / V ^ (lam : ℝ) with hw
   have hw1 : κ ≤ w := (le_div_iff₀ hVl).2 hULower6.le
-  have hWeightAux4 : w ≤ A := (div_le_iff₀ hVl).2 hUAux
-  have hPowBound : ∀ a : ℝ, 0 < a →
+  have hwLeA : w ≤ A := (div_le_iff₀ hVl).2 huBound
+  have hRootFar : ∀ a : ℝ, 0 < a →
       0 < ((edgePolynomial f lam μ).map (algebraMap ℚ ℝ)).rootMultiplicity a → κ ≤ |w - a| := by
     intro a ha hLe4
     have heq : w - a = (U - a * V ^ (lam : ℝ)) / V ^ (lam : ℝ) := by
       rw [hw]
       field_simp
     rw [heq, abs_div, abs_of_pos hVl, le_div_iff₀ hVl]
-    exact (hUApprox a ha hLe4).le
-  have hESpec2 := hE w hw1 hWeightAux4 hPowBound
-  have happ := hc U V (by rw [abs_of_pos hU3]; exact hUAux) hcSpec
-  have hLow4 : e / 2 * V ^ (μ : ℝ) ≤ |aeval ![U, V] f| := by
+    exact (hRootGap a ha hLe4).le
+  have hEvalLower := hE w hw1 hwLeA hRootFar
+  have happ := hc U V (by rw [abs_of_pos hUPos]; exact huBound) hcSpec
+  have hEvalLowerHalf : e / 2 * V ^ (μ : ℝ) ≤ |aeval ![U, V] f| := by
     have h1 : V ^ (μ : ℝ) * e ≤ |V ^ (μ : ℝ) * Polynomial.aeval w (edgePolynomial f lam μ)| := by
       rw [abs_mul, abs_of_pos hVMuPos]
-      exact mul_le_mul_of_nonneg_left hESpec2 hVMuPos.le
+      exact mul_le_mul_of_nonneg_left hEvalLower hVMuPos.le
     have h2 := abs_sub_abs_le_abs_sub (V ^ (μ : ℝ) * Polynomial.aeval w (edgePolynomial f lam μ))
       (aeval ![U, V] f)
     rw [abs_sub_comm] at h2
@@ -156,17 +155,17 @@ theorem away_root_bound_of_edge_approx : ApproxImpliesOffRoot := by
     have h := (Rat.cast_le (K := ℝ)).2 (htop.1 m hm)
     push_cast [wt] at h
     exact h
-  have hMon : U ^ m 0 * V ^ m 1 ≤ M * V ^ (μ : ℝ) :=
-    (monomial_le_of_weight_le hwt hV1 hU3.le hUAux).trans (mul_le_mul_of_nonneg_right
+  have hMonomialBound : U ^ m 0 * V ^ m 1 ≤ M * V ^ (μ : ℝ) :=
+    (monomial_le_of_weight_le hwt hV1 hUPos.le huBound).trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ (le_max_left _ _) (monomial_le_degreeOf 0 hm)) hVMuPos.le)
   have hq' : (q : ℝ) * M ≤ e / 2 := by
     have := mul_le_mul_of_nonneg_right hq.le (zero_le_one.trans hM1)
     rwa [div_mul_eq_mul_div, mul_div_mul_right _ _ (by positivity : M ≠ 0)] at this
-  rw [cast_ev_eq_aeval, abs_of_pos hU3, abs_of_pos hV0]
+  rw [cast_ev_eq_aeval, abs_of_pos hUPos, abs_of_pos hV0]
   calc (q : ℝ) * (U ^ m 0 * V ^ m 1) ≤ q * (M * V ^ (μ : ℝ)) :=
-        mul_le_mul_of_nonneg_left hMon (by exact_mod_cast hqPos2.le)
+        mul_le_mul_of_nonneg_left hMonomialBound (by exact_mod_cast hqPos.le)
     _ = (q * M) * V ^ (μ : ℝ) := by ring
     _ ≤ e / 2 * V ^ (μ : ℝ) := mul_le_mul_of_nonneg_right hq' hVMuPos.le
-    _ ≤ |aeval ![U, V] f| := hLow4
+    _ ≤ |aeval ![U, V] f| := hEvalLowerHalf
 
 end ArithmeticCore.Deduction2.BinaryValues2

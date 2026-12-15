@@ -12,8 +12,7 @@ public section
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereCaps
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
-    ArithmeticCore.IntegralPointCounting2.Frames2 ArithmeticCore.IntegralPointCounting2.CellDecomposition
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticCore.IntegralPointCounting2.Frames2 ArithmeticCore.IntegralPointCounting2.CellDecomposition
 
 namespace PrimitiveCapAssembly
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
@@ -91,20 +90,20 @@ theorem sum_log_height_cap_parameters_le {m : ℕ} (hm : 1 ≤ m) {x₀ : Fin 3 
   have h3 := log_height_int_cast_le_log4 hs (h 2)
   linarith
 
-theorem exponent_inequality_large_genus {δ L H hXLoc g A : ℝ} (hδ : 0 < δ) (hDeltaFour : δ ≤ 1 / 4) (hA : 0 ≤ A) (hL : 4 + 4 * A ≤ δ * L)
-    (hg : 40 ≤ (g + 1) * δ) (hHNonneg : 0 ≤ H) (hH : H ≤ 5 / 2 * L) (hXZero : 0 ≤ hXLoc) (hX : hXLoc ≤ L / 2 + 3 / 4) :
-    1 / (g + 1) * (H + 12 * hXLoc) + A < L / 2 - 2 * ((1 / 4 - δ) * L) - 1 := by
+theorem exponent_inequality_large_genus {δ L H logTerm10 g A : ℝ} (hδ : 0 < δ) (hDeltaFour : δ ≤ 1 / 4) (hA : 0 ≤ A) (hL : 4 + 4 * A ≤ δ * L)
+    (hg : 40 ≤ (g + 1) * δ) (hHNonneg : 0 ≤ H) (hH : H ≤ 5 / 2 * L) (hLogNonneg78 : 0 ≤ logTerm10) (hX : logTerm10 ≤ L / 2 + 3 / 4) :
+    1 / (g + 1) * (H + 12 * logTerm10) + A < L / 2 - 2 * ((1 / 4 - δ) * L) - 1 := by
   have hg1 : 0 < g + 1 := by
     by_contra h; push Not at h; nlinarith
-  have hDivEq2 : 1 / (g + 1) ≤ δ / 40 := by
+  have hInvLe : 1 / (g + 1) ≤ δ / 40 := by
     rw [div_le_div_iff₀ hg1 (by norm_num)]; linarith
-  have hB : 0 ≤ H + 12 * hXLoc := by positivity
-  have hLBound : 0 ≤ L := by
+  have hB : 0 ≤ H + 12 * logTerm10 := by positivity
+  have hLNonneg : 0 ≤ L := by
     by_contra h; push Not at h; nlinarith
-  calc 1 / (g + 1) * (H + 12 * hXLoc) + A ≤ δ / 40 * (H + 12 * hXLoc) + A := by
+  calc 1 / (g + 1) * (H + 12 * logTerm10) + A ≤ δ / 40 * (H + 12 * logTerm10) + A := by
         gcongr
     _ ≤ δ / 40 * (17 / 2 * L + 9) + A := by
-        have : H + 12 * hXLoc ≤ 17 / 2 * L + 9 := by linarith
+        have : H + 12 * logTerm10 ≤ 17 / 2 * L + 9 := by linarith
         have := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ δ / 40)
         linarith
     _ < L / 2 - 2 * ((1 / 4 - δ) * L) - 1 := by nlinarith
@@ -142,9 +141,9 @@ theorem rpow_inv_sqrt_add_one_le {m : ℕ} (hm : 1 ≤ m) {δ N : ℝ} (hN1 : 1 
     (√(m : ℝ) + 1) ^ (1 / N) ≤ 2 * (m : ℝ) ^ (δ / 2) := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hs : 1 ≤ √(m : ℝ) := Real.one_le_sqrt.2 hm'
-  have hNBound : 0 ≤ 1 / N := by positivity
+  have hExpNonneg : 0 ≤ 1 / N := by positivity
   calc (√(m : ℝ) + 1) ^ (1 / N) ≤ (2 * √(m : ℝ)) ^ (1 / N) :=
-        Real.rpow_le_rpow (by positivity) (by linarith) hNBound
+        Real.rpow_le_rpow (by positivity) (by linarith) hExpNonneg
     _ = 2 ^ (1 / N) * √(m : ℝ) ^ (1 / N) := Real.mul_rpow (by norm_num) (by positivity)
     _ ≤ 2 ^ (1 : ℝ) * √(m : ℝ) ^ δ :=
         mul_le_mul (Real.rpow_le_rpow_of_exponent_le (by norm_num) ((div_le_one (by linarith)).2 hN1))
@@ -169,8 +168,8 @@ theorem coords_injective (c : Fin 3) (x₀ : Fin 3 → ℤ) : Function.Injective
   funext i
   have h4 := congrFun h (.inr 4)
   have h5 := congrFun h (.inr 5)
-  have h6 := congrFun h (.inr 6)
-  simp only [liftedCoords4, Sum.elim_inr, Matrix.cons_val] at h4 h5 h6
+  have hCoord6 := congrFun h (.inr 6)
+  simp only [liftedCoords4, Sum.elim_inr, Matrix.cons_val] at h4 h5 hCoord6
   fin_cases i <;> simp <;> omega
 
 theorem abs_coords_le_add_one {c : Fin 3} {x x₀ : Fin 3 → ℤ} {B : ℝ} (hx : ∀ i, |(x i : ℝ)| ≤ B)
@@ -191,10 +190,8 @@ theorem div_le_genusParam {δ : ℝ} (hDeltaFour : δ ≤ 1 / 4) : 40 / δ ≤ (
   push_cast
   linarith [Nat.le_ceil (40 / δ)]
 
-theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) (saturated_of_lift_base :
-    IntegralPointBound G) (count : CellRestrictionPointBound)
-    (vertical : TangentVectorsExist) (score : HeightScoreLowerBound) (assembled_and_closing_hold :
-        NoPolynomialCurveOnFibre) (pow_mem_sup_span_of_approx : FibreDimLeOne)
+theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) (saturated_of_lift_base : IntegralPointBound G) (count : CellRestrictionPointBound)
+    (vertical : TangentVectorsExist) (score : HeightScoreLowerBound) (noPolynomialCurve : NoPolynomialCurveOnFibre) (fibreDim : FibreDimLeOne)
     {δ : ℝ} (hδ : 0 < δ) (hDeltaFour : δ ≤ 1 / 4) {m : ℕ} (hm : 1 ≤ m)
     (hLogBound28 : (4 + 4 * (G (genusParam δ + 1) : ℝ)) / δ ≤ Real.log m) {S : Finset (Fin 3 → ℤ)}
     (hS : ∀ x ∈ S, normSq4 x = m ∧ content2 x = 1) {x₀ : Fin 3 → ℤ} (hx₀ : x₀ ∈ S)
@@ -202,18 +199,18 @@ theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeight
     ((S.filter fun x => ∀ i, |x i| ≤ |x c|).card : ℝ) ≤
       2 * G (G (genusParam δ) + genusParam δ) * (m : ℝ) ^ (δ / 2) := by
   set g := genusParam δ with hgDef2
-  have hgLower2 : 40 ≤ g := by rw [hgDef2]; unfold genusParam; omega
+  have hgGe40 : 40 ≤ g := by rw [hgDef2]; unfold genusParam; omega
   have hg : 40 / δ ≤ (g : ℝ) := div_le_genusParam hDeltaFour
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hm0 : (0 : ℝ) < m := by linarith
   have hs : 1 ≤ √(m : ℝ) := Real.one_le_sqrt.2 hm'
-  have hRhoIneq : 1 ≤ (m : ℝ) ^ (1 / 4 - δ) := Real.one_le_rpow hm' (by linarith)
-  have hRhoAux5 : (m : ℝ) ^ (1 / 4 - δ) ≤ √(m : ℝ) := by
+  have hOneLePow : 1 ≤ (m : ℝ) ^ (1 / 4 - δ) := Real.one_le_rpow hm' (by linarith)
+  have hPowLeSqrt : (m : ℝ) ^ (1 / 4 - δ) ≤ √(m : ℝ) := by
     rw [Real.sqrt_eq_rpow]; exact Real.rpow_le_rpow_of_exponent_le hm' (by linarith)
   have hT := count G G fibre saturated_of_lift_base g 2 10 (Fin 4) (sphereSystem c) (paramPoint m x₀) (√(m : ℝ) + 1)
     ((S.filter fun x => ∀ i, |x i| ≤ |x c|).image fun x => liftedCoords4 c x x₀) (by simp; omega)
     (fun i => polynomial_bound_mono (by omega) (bounded_sphere_system c i)) (by linarith) ?coords ?vert ?frames
-    (fun H hH _ => ⟨pow_mem_sup_span_of_approx c m x₀ H hH, fun _ _ _ => assembled_and_closing_hold c m x₀ H _⟩)
+    (fun H hH _ => ⟨fibreDim c m x₀ H hH, fun _ _ _ => noPolynomialCurve c m x₀ H _⟩)
   case coords =>
     simp only [Finset.forall_mem_image, Finset.mem_filter]
     intro x hx l
@@ -235,28 +232,28 @@ theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeight
     omega
   case frames =>
     simp only [Finset.forall_mem_image, Finset.mem_filter]
-    intro x hx v hWitness
-    obtain ⟨I, b, h1, h2, h3⟩ := score c m x x₀ _ (by omega) hRhoIneq (hS x hx.1).1 (hS x hx.1).2 hx.2
-      (hdiff x hx.1) v hWitness
+    intro x hx v hvMem
+    obtain ⟨I, b, h1, h2, h3⟩ := score c m x x₀ _ (by omega) hOneLePow (hS x hx.1).1 (hS x hx.1).2 hx.2
+      (hdiff x hx.1) v hvMem
     refine ⟨I, b, h1, h2, lt_of_lt_of_le ?_ h3⟩
     rw [Real.log_rpow hm0]
     unfold cellHeightThreshold
     have hH := sum_log_height_cap_parameters_le hm fun i => abs_coord_le_sqrt_norm (hS x₀ hx₀).1 i
     have hHNonneg : 0 ≤ ∑ j, Height.logHeight₁ (paramPoint m x₀ j) :=
       Finset.sum_nonneg fun j _ => Height.zero_le_logHeight₁ _
-    have hXZero : 0 ≤ Real.log (√(m : ℝ) + 1) := Real.log_nonneg (by linarith)
+    have hLogNonneg78 : 0 ≤ Real.log (√(m : ℝ) + 1) := Real.log_nonneg (by linarith)
     have hX : Real.log (√(m : ℝ) + 1) ≤ Real.log m / 2 + 3 / 4 := by
       calc Real.log (√(m : ℝ) + 1) ≤ Real.log (2 * √(m : ℝ)) := Real.log_le_log (by positivity) (by linarith)
         _ = Real.log 2 + Real.log m / 2 := by
           rw [Real.log_mul (by norm_num) (by positivity), Real.log_sqrt hm0.le]
         _ ≤ Real.log m / 2 + 3 / 4 := by linarith [Real.log_two_lt_d9]
-    have hgMulLower : 40 ≤ ((g : ℝ) + 1) * δ := by
+    have hFortyLe : 40 ≤ ((g : ℝ) + 1) * δ := by
       have := (div_le_iff₀ hδ).1 hg
       nlinarith
     have hL : 4 + 4 * (G (g + 1) : ℝ) ≤ δ * Real.log m := by
       have := (div_le_iff₀ hδ).1 hLogBound28
       linarith
-    have := exponent_inequality_large_genus hδ hDeltaFour (Nat.cast_nonneg _) hL hgMulLower hHNonneg hH hXZero hX
+    have := exponent_inequality_large_genus hδ hDeltaFour (Nat.cast_nonneg _) hL hFortyLe hHNonneg hH hLogNonneg78 hX
     push_cast
     norm_num at this ⊢
     linarith
@@ -278,9 +275,9 @@ end PrimitiveCapAssembly
 
 open PrimitiveCapAssembly in
 theorem primitive_cap_threshold_holds : PrimitiveCapAssembly := by
-  intro G _ fibre saturated_of_lift_base count vertical score assembled_and_closing_hold pow_mem_sup_span_of_approx δ hδ m hm S hS hdiff
+  intro G _ fibre saturated_of_lift_base count vertical score noPolynomialCurve fibreDim δ hδ m hm S hS hdiff
   set a := (4 + 4 * (G (genusParam δ + 1) : ℝ)) / min δ (1 / 4) with ha
-  have hMin2 : 0 < min δ (1 / 4) := lt_min hδ (by norm_num)
+  have hMinPos : 0 < min δ (1 / 4) := lt_min hδ (by norm_num)
   have ha0 : 0 < a := by positivity
   have hcast : Real.exp a + ((6 * G (G (genusParam δ) + genusParam δ) + 6 : ℕ) : ℝ) ^ (2 / δ) ≤ m := by
     have h := (Nat.cast_le (α := ℝ)).2 hm
@@ -290,14 +287,14 @@ theorem primitive_cap_threshold_holds : PrimitiveCapAssembly := by
     have h2 := Nat.le_ceil (((6 * G (G (genusParam δ) + genusParam δ) + 6 : ℕ) : ℝ) ^ (2 / δ))
     push_cast at h1 h2 ⊢
     linarith
-  have hPowNonneg9 : 0 ≤ ((6 * G (G (genusParam δ) + genusParam δ) + 6 : ℕ) : ℝ) ^ (2 / δ) := by positivity
-  have hExp : Real.exp a ≤ m := by linarith
-  have hm1 : (1 : ℝ) < m := lt_of_lt_of_le (Real.one_lt_exp_iff.2 ha0) hExp
+  have hPowNonneg : 0 ≤ ((6 * G (G (genusParam δ) + genusParam δ) + 6 : ℕ) : ℝ) ^ (2 / δ) := by positivity
+  have hExpLe : Real.exp a ≤ m := by linarith
+  have hm1 : (1 : ℝ) < m := lt_of_lt_of_le (Real.one_lt_exp_iff.2 ha0) hExpLe
   have hm0 : 0 < (m : ℝ) := by linarith
   by_cases hDeltaFour : δ ≤ 1 / 4
   · rw [min_eq_left hDeltaFour] at ha
     have hLogBound28 : a ≤ Real.log m := by
-      rw [← Real.log_exp a]; exact Real.log_le_log (Real.exp_pos a) hExp
+      rw [← Real.log_exp a]; exact Real.log_le_log (Real.exp_pos a) hExpLe
     rcases S.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
     · simp; positivity
     have hd : ∀ x ∈ S, ∀ i, |((x i - x₀ i : ℤ) : ℝ)| ≤ (m : ℝ) ^ (1 / 4 - δ) := fun x hx i =>
@@ -313,18 +310,17 @@ theorem primitive_cap_threshold_holds : PrimitiveCapAssembly := by
       (by push_cast at hcast ⊢; linarith [Real.exp_pos a])
     calc (S.card : ℝ) ≤ ∑ c : Fin 3, ((S.filter fun x => ∀ i, |x i| ≤ |x c|).card : ℝ) := hcard
       _ ≤ ∑ _c : Fin 3, 2 * (G (G (genusParam δ) + genusParam δ) : ℝ) * (m : ℝ) ^ (δ / 2) :=
-          Finset.sum_le_sum fun c _ => card_max_coord_cap_le fibre saturated_of_lift_base count vertical score
-              assembled_and_closing_hold pow_mem_sup_span_of_approx hδ hDeltaFour
+          Finset.sum_le_sum fun c _ => card_max_coord_cap_le fibre saturated_of_lift_base count vertical score noPolynomialCurve fibreDim hδ hDeltaFour
             (by exact_mod_cast hm1.le) (by rw [← ha]; exact hLogBound28) hS hx₀ hd c
       _ = 6 * (G (G (genusParam δ) + genusParam δ) : ℝ) * (m : ℝ) ^ (δ / 2) := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
       _ ≤ (m : ℝ) ^ δ := hK
   · push Not at hDeltaFour
-    have hBase4 : S.card ≤ 1 := by
+    have hCardLeOne : S.card ≤ 1 := by
       refine Finset.card_le_one.2 fun x hx y hy => funext fun i => ?_
       have h0 : x i - y i = 0 := eq_zero_of_fourth_pow_le hm1 hDeltaFour (hdiff x hx y hy i)
       omega
-    calc (S.card : ℝ) ≤ 1 := by exact_mod_cast hBase4
+    calc (S.card : ℝ) ≤ 1 := by exact_mod_cast hCardLeOne
       _ ≤ (m : ℝ) ^ δ := Real.one_le_rpow hm1.le hδ.le
 
 end ArithmeticCore.IntegralPointCounting2.SphereCaps

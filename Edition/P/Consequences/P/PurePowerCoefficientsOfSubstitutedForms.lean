@@ -25,13 +25,13 @@ private lemma coeff_single_aeval_zero_others {R J : Type} [CommRing R] [Decidabl
     · obtain ⟨m, hm, hβ⟩ := h
       have hz : β.prod (fun a k => (if a = i then (X i : MvPolynomial J R) else 0) ^ k) = 0 :=
         Finset.prod_eq_zero (Finsupp.mem_support_iff.2 hβ) (by simp [hm, zero_pow hβ])
-      have hNonzero : β ≠ Finsupp.single i n := by
+      have hBetaNe : β ≠ Finsupp.single i n := by
         intro heq
         apply hβ
         rw [heq, Finsupp.single_apply]
         simp [Ne.symm hm]
       rw [hz, mul_zero]
-      simp [hNonzero]
+      simp [hBetaNe]
     · push Not at h
       have hβ : β = Finsupp.single i (β i) := by
         ext m
@@ -101,10 +101,10 @@ private lemma basisGenerator_mem {F K : Type} [Field F] [NumberField F] [Field K
     (hO.2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
 
 theorem substitution_of_specialized_forms : NonvanishingReduction := by
-  intro _ hTLe4 hExpMul hDetermined2 hPointCompat hSpecialization14 G hNF F K _ _ _ _ 𝓑 P₀ y g D₀ H q M _ _ P i hS hq hN hI _
+  intro _ hTLe hExpMul hDetermined hPointCompat hSpecialization14 G hNF F K _ _ _ _ 𝓑 P₀ y g D₀ H q M _ _ P i hS hq hN hI _
   by_contra hcon
   push Not at hcon
-  obtain ⟨P'⟩ := hDetermined2 F K hS.saturated_of_lift_base 𝓑.D (𝓑.Index2 ⊕ Empty)
+  obtain ⟨P'⟩ := hDetermined F K hS.saturated_of_lift_base 𝓑.D (𝓑.Index2 ⊕ Empty)
   have hstab : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1 := fun j => (hq j).1
   obtain ⟨z₀, hz₀⟩ := hExpMul F K 𝓑.D (𝓑.Index2 ⊕ Empty) P' (Sum.elim q Empty.elim)
     (by rintro (j | e); exacts [hstab j, e.elim])
@@ -112,21 +112,21 @@ theorem substitution_of_specialized_forms : NonvanishingReduction := by
   obtain ⟨z', hz'⟩ := hExpMul F K 𝓑.D (𝓑.Index2 ⊕ M) P (Sum.elim q fun _ => q j₀)
     (by rintro (j | m); exacts [hstab j, hstab j₀])
   have hsq : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => basisGenerator_mem (hq j) b
-  have hZeroTerm : ∀ e ≤ Fintype.card 𝓑.Index2, ∀ D, D₀ ≤ D → D ≤ G (g + D₀) →
+  have hStageBound : ∀ e ≤ Fintype.card 𝓑.Index2, ∀ D, D₀ ≤ D → D ≤ G (g + D₀) →
       aeval (fun a => residueValue (q j₀) (𝓑.s a)) (projectiveForm2 z₀ (taylorHankelDet P' e D)) = 0 := by
     intro e he D hD hD'
-    have hVal2 := (hSpecialization14 F K 𝓑 q M (fun _ => q j₀) P' z₀ P z' hPointCompat hstab hN hsq
+    have hSpec := (hSpecialization14 F K 𝓑 q M (fun _ => q j₀) P' z₀ P z' hPointCompat hstab hN hsq
       (fun _ => hsq j₀) hz₀ hz' e D (Finsupp.single i (D ^ 2))).2
-    rw [coeff_single_segmentPoint _ i ((hTLe4 F K 𝓑 M P).2 e D).1, hcon e he D hD hD', val_zero6,
-      coeff_single_segmentPoint _ i (projectiveForm_isHomogeneous z₀ ((hTLe4 F K 𝓑 Empty P').2 e D).1)] at hVal2
-    exact hVal2.symm
-  have hWitness := hNF F K 𝓑 P₀ y g D₀ H q P' z₀ hS hq hN hz₀
+    rw [coeff_single_segmentPoint _ i ((hTLe F K 𝓑 M P).2 e D).1, hcon e he D hD hD', val_zero6,
+      coeff_single_segmentPoint _ i (projectiveForm_isHomogeneous z₀ ((hTLe F K 𝓑 Empty P').2 e D).1)] at hSpec
+    exact hSpec.symm
+  have hNormalForm := hNF F K 𝓑 P₀ y g D₀ H q P' z₀ hS hq hN hz₀
     (algebraMap F (AlgebraicClosure F) ∘ fun a => residueValue (q j₀) (𝓑.s a)) (by
       intro e he D hD hD'
-      rw [MvPolynomial.aeval_algebraMap_apply, hZeroTerm e he D hD hD', map_zero])
+      rw [MvPolynomial.aeval_algebraMap_apply, hStageBound e he D hD hD', map_zero])
   apply hN.2.2
   refine Matrix.det_eq_zero_of_row_eq_zero j₀ fun b => ?_
-  have := congrFun hWitness b
+  have := congrFun hNormalForm b
   simpa using this
 
 end ArithmeticResults.Curves2

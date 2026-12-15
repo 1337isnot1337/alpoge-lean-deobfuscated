@@ -46,7 +46,7 @@ private lemma bounded_pderiv_two_mul {σ : Type} {g : ℕ} {P : MvPolynomial σ 
   have hmem : ∀ m ∈ (pderiv i P).support, m + Finsupp.single i 1 ∈ P.support := fun m hm ↦ by
     rw [MvPolynomial.mem_support_iff, coeff_pderiv] at hm
     exact MvPolynomial.mem_support_iff.2 (left_ne_zero_of_mul hm)
-  have hdeg : ∀ m ∈ (pderiv i P).support, m i + 1 ≤ g := fun m hm ↦ by
+  have hDegLe : ∀ m ∈ (pderiv i P).support, m i + 1 ≤ g := fun m hm ↦ by
     have h := (monomial_le_degreeOf i (hmem m hm)).trans
       ((degreeOf_le_totalDegree P i).trans hP.1)
     simpa using h
@@ -61,7 +61,7 @@ private lemma bounded_pderiv_two_mul {σ : Type} {g : ℕ} {P : MvPolynomial σ 
           refine Finset.sum_le_sum fun m hm ↦ ?_
           have hc : ((m i : ℤ) + 1).natAbs = m i + 1 := by omega
           rw [coeff_pderiv, Int.natAbs_mul, hc, mul_comm]
-          exact Nat.mul_le_mul_right _ (hdeg m hm)
+          exact Nat.mul_le_mul_right _ (hDegLe m hm)
       _ = g * ∑ m ∈ (pderiv i P).support.image (· + Finsupp.single i 1), (P.coeff m).natAbs := by
           rw [Finset.mul_sum, Finset.sum_image fun a _ b _ h ↦ add_right_cancel h]
       _ ≤ g * 2 ^ g := by
@@ -184,18 +184,18 @@ private lemma derivation_aeval_eq_sum_pderiv20 {K ι : Type} [Field K] [CharZero
 
 private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLift : ℕ → ℕ → ℕ} (hF : TangentMinorHeightBound e constantLift) (P : Pair)
     (T : Fin P.n → Fin (P.M + 1)) (hD : IsAdmissiblePair2 P T) {B : Type} [Fintype B]
-    (u : B → Fin P.n → P.K) (ArithmeticCompatibleForms : B × Fin P.n → MvPolynomial (Option (Fin P.n)) ℤ) (equalityExponent : ℕ)
-    (hcard : P.n + card B * P.n ≤ equalityExponent) (hb : ∀ p, Bounded2 equalityExponent (ArithmeticCompatibleForms p))
-    (h0 : ∀ p, aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (ArithmeticCompatibleForms p) = 0)
+    (u : B → Fin P.n → P.K) (relPoly3 : B × Fin P.n → MvPolynomial (Option (Fin P.n)) ℤ) (rankParam : ℕ)
+    (hcard : P.n + card B * P.n ≤ rankParam) (hb : ∀ p, Bounded2 rankParam (relPoly3 p))
+    (h0 : ∀ p, aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (relPoly3 p) = 0)
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 P.K F) (hxA : ∀ t, P.x (T t) ∈ z.A)
-    (hUAux : ∀ β i, u β i ∈ z.A) (hInvUMem : ∀ β i, (u β i)⁻¹ ∈ z.A)
-    (hdBound : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A) (hIndexJ : ∀ β, z.val (P.logJacobian2 (u β)) ≠ 0)
-    (hq : ∀ p, z.val (aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (ArithmeticCompatibleForms p))) ≠ 0) :
-    Exceptional2 (e equalityExponent) (fun i ↦ z.val (P.x (T i))) ∨ ∀ a b,
+    (huMem19 : ∀ β i, u β i ∈ z.A) (hInvUMem : ∀ β i, (u β i)⁻¹ ∈ z.A)
+    (hShiftMem8 : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A) (hIndexJ : ∀ β, z.val (P.logJacobian2 (u β)) ≠ 0)
+    (hq : ∀ p, z.val (aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p))) ≠ 0) :
+    Exceptional2 (e rankParam) (fun i ↦ z.val (P.x (T i))) ∨ ∀ a b,
       placeLogSum (fun β ↦ z.val (P.logJacobian2 (u β))) (fun β i ↦ z.val (u β i)) a b ≤
-        (1 / (equalityExponent + 1) : ℝ) * (∑ t, logHeight₁ (z.val (P.x (T t))) +
+        (1 / (rankParam + 1) : ℝ) * (∑ t, logHeight₁ (z.val (P.x (T t))) +
           ∑ p : B × Fin P.n, logHeight₁ (z.val (u p.1 p.2))) +
-        constantLift equalityExponent (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
+        constantLift rankParam (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
   have hu0 : ∀ β i, u β i ≠ 0 := fun β i h ↦ hIndexJ β (by
     have h' : P.logJacobian2 (u β) = 0 := Matrix.det_eq_zero_of_row_eq_zero i fun j ↦ by simp [h]
@@ -204,7 +204,7 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
   have hYMem : ∀ l, Y l ∈ z.A := fun l ↦ by
     cases l with
     | inl t => exact hxA _
-    | inr p => exact hUAux _ _
+    | inr p => exact huMem19 _ _
   have hShiftYMem : ∀ s l, P.shiftDerivation s (Y l) ∈ z.A := fun s l ↦ by
     cases l with
     | inl t =>
@@ -212,40 +212,40 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
       rw [hD t s]
       split_ifs
       exacts [one_mem _, zero_mem _]
-    | inr p => exact hdBound s p.1 p.2
+    | inr p => exact hShiftMem8 s p.1 p.2
   let emb : B × Fin P.n → Option (Fin P.n) → Fin P.n ⊕ B × Fin P.n := fun p o ↦
     o.elim (.inr p) .inl
-  have hEmbedding : ∀ p, Function.Injective (emb p) := by
+  have hEmbInj : ∀ p, Function.Injective (emb p) := by
     intro p a b h
     cases a <;> cases b <;> simp_all [emb]
-  have hAction2 : ∀ p, Y ∘ emb p = fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T) := fun p ↦
+  have hYComp : ∀ p, Y ∘ emb p = fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T) := fun p ↦
     funext fun o ↦ by cases o <;> rfl
-  let ρ : B × Fin P.n → MvPolynomial (Fin P.n ⊕ B × Fin P.n) ℤ := fun p ↦ rename (emb p) (ArithmeticCompatibleForms p)
-  have hRhoPos : ∀ p, aeval Y (ρ p) = 0 := fun p ↦ by
-    change aeval Y (rename (emb p) (ArithmeticCompatibleForms p)) = 0
-    rw [aeval_rename, hAction2]
+  let ρ : B × Fin P.n → MvPolynomial (Fin P.n ⊕ B × Fin P.n) ℤ := fun p ↦ rename (emb p) (relPoly3 p)
+  have hRhoRoot : ∀ p, aeval Y (ρ p) = 0 := fun p ↦ by
+    change aeval Y (rename (emb p) (relPoly3 p)) = 0
+    rw [aeval_rename, hYComp]
     exact h0 p
   let X : Fin P.n ⊕ B × Fin P.n → F := fun l ↦ z.val (Y l)
   let v : Fin P.n → Fin P.n ⊕ B × Fin P.n → F := fun s l ↦ z.val (P.shiftDerivation s (Y l))
   have htan : IsTangentData ρ X v := by
     refine ⟨fun p ↦ ?_, ?_, fun s t ↦ ?_, fun s p ↦ ?_⟩
-    · exact (aeval_mem_and_val_aeval23 z Y hYMem (ρ p)).2.symm.trans (by rw [hRhoPos, val_zero2])
+    · exact (aeval_mem_and_val_aeval23 z Y hYMem (ρ p)).2.symm.trans (by rw [hRhoRoot, val_zero2])
     · have hdiag : (Matrix.of fun p p' ↦ aeval X (pderiv (Sum.inr p') (ρ p))) =
           Matrix.diagonal fun p ↦
-            z.val (aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (ArithmeticCompatibleForms p))) := by
+            z.val (aeval (fun o ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p))) := by
         ext p p'
         rw [Matrix.of_apply, Matrix.diagonal_apply]
         split_ifs with h
         · subst h
-          change aeval X (pderiv (emb p none) (rename (emb p) (ArithmeticCompatibleForms p))) = _
-          rw [pderiv_rename (hEmbedding p)]
-          exact (aeval_mem_and_val_aeval23 z Y hYMem _).2.symm.trans (congrArg z.val (by rw [aeval_rename, hAction2]))
-        · have h' : Sum.inr p' ∉ (rename (emb p) (ArithmeticCompatibleForms p)).vars := fun hWitness ↦ by
-            obtain ⟨o, -, ho⟩ := Finset.mem_image.1 (vars_rename _ _ hWitness)
+          change aeval X (pderiv (emb p none) (rename (emb p) (relPoly3 p))) = _
+          rw [pderiv_rename (hEmbInj p)]
+          exact (aeval_mem_and_val_aeval23 z Y hYMem _).2.symm.trans (congrArg z.val (by rw [aeval_rename, hYComp]))
+        · have h' : Sum.inr p' ∉ (rename (emb p) (relPoly3 p)).vars := fun hMemVars ↦ by
+            obtain ⟨o, -, ho⟩ := Finset.mem_image.1 (vars_rename _ _ hMemVars)
             cases o with
             | none => exact h (Sum.inr_injective ho)
             | some t => exact Sum.inl_ne_inr ho
-          change aeval X (pderiv (Sum.inr p') (rename (emb p) (ArithmeticCompatibleForms p))) = 0
+          change aeval X (pderiv (Sum.inr p') (rename (emb p) (relPoly3 p))) = 0
           rw [pderiv_eq_zero_of_notMem_vars h', map_zero]
       rw [hdiag, Matrix.det_diagonal]
       exact Finset.prod_ne_zero_iff.2 fun p _ ↦ hq p
@@ -256,12 +256,12 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
         simp [val_one2]
       · simp [h, Ne.symm h, val_zero2]
     · have hch := derivation_aeval_eq_sum_pderiv20 (P.shiftDerivation s) Y (ρ p)
-      rw [hRhoPos, map_zero] at hch
+      rw [hRhoRoot, map_zero] at hch
       rw [← val_zero2 z, hch, val_sum_of_mem5 z _ fun l ↦ mul_mem (aeval_mem_and_val_aeval23 z Y hYMem _).1 (hShiftYMem s l)]
       refine Finset.sum_congr rfl fun l _ ↦ ?_
       rw [val_mul_of_mem4 z (aeval_mem_and_val_aeval23 z Y hYMem _).1 (hShiftYMem s l), (aeval_mem_and_val_aeval23 z Y hYMem _).2]
       exact mul_comm _ _
-  have hJac : ∀ β, tangentLogMinor X v (fun s ↦ Sum.inr (β, s)) = z.val (P.logJacobian2 (u β)) := by
+  have hValEq : ∀ β, tangentLogMinor X v (fun s ↦ Sum.inr (β, s)) = z.val (P.logJacobian2 (u β)) := by
     intro β
     change (Matrix.of fun s t ↦ z.val (P.shiftDerivation s (u β t)) / z.val (u β t)).det = _
     rw [Pair.logJacobian2, val_det_of_mem2 z _ fun i j ↦ ?_]
@@ -269,31 +269,31 @@ private lemma frame_bound_of_specialised_relations {e : ℕ → ℕ} {constantLi
       congr 1
       ext s t
       simp only [Matrix.transpose_apply, Matrix.map_apply, Matrix.of_apply]
-      rw [div_eq_mul_inv, div_eq_mul_inv, val_mul_of_mem4 z (hdBound s β t) (hInvUMem β t),
-        (val_ne_zero_and_val_inv_of_mem z (hUAux β t) (hInvUMem β t) (hu0 β t)).2]
+      rw [div_eq_mul_inv, div_eq_mul_inv, val_mul_of_mem4 z (hShiftMem8 s β t) (hInvUMem β t),
+        (val_ne_zero_and_val_inv_of_mem z (huMem19 β t) (hInvUMem β t) (hu0 β t)).2]
     · rw [Matrix.of_apply, div_eq_mul_inv]
-      exact mul_mem (hdBound j β i) (hInvUMem β i)
+      exact mul_mem (hShiftMem8 j β i) (hInvUMem β i)
   have hsum : ∑ l, logHeight₁ (X l) = ∑ t, logHeight₁ (z.val (P.x (T t))) +
       ∑ p : B × Fin P.n, logHeight₁ (z.val (u p.1 p.2)) := Fintype.sum_sum_type _
-  rcases hF equalityExponent (Fin P.n) (B × Fin P.n) ρ (by simpa using hcard)
-    (fun p ↦ bounded_rename_of_injective17 (hEmbedding p) (hb p)) F X v htan with hex | hBounds2
+  rcases hF rankParam (Fin P.n) (B × Fin P.n) ρ (by simpa using hcard)
+    (fun p ↦ bounded_rename_of_injective17 (hEmbInj p) (hb p)) F X v htan with hex | hBoundCase
   · exact Or.inl hex
   · refine Or.inr fun a b ↦ ?_
-    have h := hBounds2 (fun w s ↦ Sum.inr (a w, s)) (fun w s ↦ Sum.inr (b w, s))
-      (fun w ↦ by rw [hJac]; exact hIndexJ _) (fun w ↦ by rw [hJac]; exact hIndexJ _)
-    have hFrameEstimate : placeLogSum (tangentLogMinor X v) (fun I s ↦ X (I s)) (fun w s ↦ Sum.inr (a w, s))
+    have h := hBoundCase (fun w s ↦ Sum.inr (a w, s)) (fun w s ↦ Sum.inr (b w, s))
+      (fun w ↦ by rw [hValEq]; exact hIndexJ _) (fun w ↦ by rw [hValEq]; exact hIndexJ _)
+    have hSubst : placeLogSum (tangentLogMinor X v) (fun I s ↦ X (I s)) (fun w s ↦ Sum.inr (a w, s))
         (fun w s ↦ Sum.inr (b w, s)) =
         placeLogSum (fun β ↦ z.val (P.logJacobian2 (u β))) (fun β i ↦ z.val (u β i)) a b := by
-      simp only [placeLogSum, hJac]
+      simp only [placeLogSum, hValEq]
       rfl
-    rw [← hFrameEstimate, ← hsum]
+    rw [← hSubst, ← hsum]
     exact h
 
 private lemma scaled_sum_add_error_le {σ ι : Type} [Fintype σ] [Fintype ι] (a : σ → ℝ) (b : ι → ℝ)
-    {H d c m L C D : ℝ} {g equalityExponent : ℕ} (ha : ∀ t, a t ≤ H) (hb : ∀ p, b p ≤ c * (d + m * H))
+    {H d c m L C D : ℝ} {g rankParam : ℕ} (ha : ∀ t, a t ≤ H) (hb : ∀ p, b p ≤ c * (d + m * H))
     (hH : 0 ≤ H) (hd : 0 ≤ d) (hc : 0 ≤ c) (hm : 1 ≤ m) (hL : 0 ≤ L)
-    (hK : (card σ + card ι * c * m) * (g + 1) ≤ equalityExponent + 1) (hC : d + C ≤ D) :
-    (1 / (equalityExponent + 1) : ℝ) * (∑ t, a t + ∑ p, b p) + C * (1 + L) ≤
+    (hK : (card σ + card ι * c * m) * (g + 1) ≤ rankParam + 1) (hC : d + C ≤ D) :
+    (1 / (rankParam + 1) : ℝ) * (∑ t, a t + ∑ p, b p) + C * (1 + L) ≤
       (1 / (g + 1) : ℝ) * H + D * (1 + L) := by
   have h1 : ∑ t, a t ≤ card σ * H := by
     calc ∑ t, a t ≤ ∑ _t : σ, H := Finset.sum_le_sum fun t _ ↦ ha t
@@ -308,11 +308,11 @@ private lemma scaled_sum_add_error_le {σ ι : Type} [Fintype σ] [Fintype ι] (
       mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
     nlinarith
   have hg : (0 : ℝ) < g + 1 := by positivity
-  have hgs : (0 : ℝ) < equalityExponent + 1 := by positivity
-  have h3 : (1 / (equalityExponent + 1) : ℝ) * (∑ t, a t + ∑ p, b p) ≤ (1 / (g + 1) : ℝ) * (d + H) := by
+  have hgs : (0 : ℝ) < rankParam + 1 := by positivity
+  have h3 : (1 / (rankParam + 1) : ℝ) * (∑ t, a t + ∑ p, b p) ≤ (1 / (g + 1) : ℝ) * (d + H) := by
     rw [one_div_mul_eq_div, one_div_mul_eq_div, div_le_div_iff₀ hgs hg]
-    have hHLe : 0 ≤ d + H := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left hK hHLe]
+    have hdHNonneg : 0 ≤ d + H := by linarith
+    nlinarith [mul_le_mul_of_nonneg_left hK hdHNonneg]
   have h4 : (1 / (g + 1) : ℝ) * d ≤ d * (1 + L) := by
     rw [one_div_mul_eq_div]
     exact (div_le_self hd (by linarith)).trans (by nlinarith)
@@ -322,12 +322,12 @@ private lemma scaled_sum_add_error_le {σ ι : Type} [Fintype σ] [Fintype ι] (
 theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound := by
   classical
   intro G G' hL hS hR hF g P T B _ u hP hD hB hu hIndexJ
-  obtain ⟨hMAux8, hBallMem, -, -, -, -, hInvLe, hScoreEq, -⟩ := hS
+  obtain ⟨hMAux, hBallMem, -, -, -, -, hInvLe, hScoreEq, -⟩ := hS
   have hG := hL.1
   let E : IndependentParameterField := { K := P.K, τ := Fin P.n, y := P.x ∘ T, indep := hP.2.1 }
   have hn : P.n ≤ P.M + 1 := by
     simpa using Fintype.card_le_of_injective T hP.2.1.injective.of_comp
-  have hgLe : g + 1 ≤ G g := by
+  have hGrowth : g + 1 ≤ G g := by
     have h1 : (g + 2) ^ 1 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have := hG.2 g
     simp only [pow_one] at h1
@@ -335,34 +335,34 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
   have hM : P.M + 1 ≤ G^[1] g := by have := hP.1; change _ ≤ G g; omega
   have hn1 : P.n ≤ G^[1] g := hn.trans hM
   have hB1 : card B ≤ G^[1] g := hB.trans (le_growth12 hG g)
-  have hg1 : g + 1 ≤ G^[1] g := hgLe
+  have hg1 : g + 1 ≤ G^[1] g := hGrowth
   have lv : ∀ {i j : ℕ}, i ≤ j → G^[i] g ≤ G^[j] g := fun h ↦ growth_iterate_mono12 hG h le_rfl
   have hx : ∀ b, AlgOfSize2 g E.y (P.x b) := hP.2.2.1
-  obtain ⟨-, -, -, -, -, hcBound⟩ := hMAux8 E g (P.x 0) (P.x 0) (hx 0) (hx 0)
+  obtain ⟨-, -, -, -, -, hMLast⟩ := hMAux E g (P.x 0) (P.x 0) (hx 0) (hx 0)
   have hu1 : ∀ β i, AlgOfSize2 (G g) E.y (u β i) := fun β i ↦
     (hBallMem E g (Fin (P.M + 1))).1 P.x (u β i) hx (hu β i)
   have hdy : ∀ s t, AlgOfSize2 (G g) E.y (P.shiftDerivation s (E.y t)) := fun s t ↦ by
     change AlgOfSize2 (G g) E.y (P.shiftDerivation s (P.x (T t)))
     rw [hD t s]
     split_ifs
-    · simpa using hcBound 1 (by simpa using Nat.one_le_two_pow)
-    · simpa using hcBound 0 (by simp)
+    · simpa using hMLast 1 (by simpa using Nat.one_le_two_pow)
+    · simpa using hMLast 0 (by simp)
   have hdu : ∀ s β i, AlgOfSize2 (G (G g)) E.y (P.shiftDerivation s (u β i)) := fun s β i ↦
     hScoreEq E (G g) (P.shiftDerivation s) (u β i) ⟨by change card (Fin P.n) ≤ G g; simpa using hn1,
       by change card (Fin P.n) ≤ G g; simpa using hn1, hdy s⟩ (hu1 β i)
   have hui : ∀ β i, AlgOfSize2 (G (G g)) E.y (u β i)⁻¹ := fun β i ↦
-    (hMAux8 E (G g) _ _ (hu1 β i) (hu1 β i)).2.2.2.1
-  have hEntryBound : ∀ β i s, AlgOfSize2 (G (G (G g))) E.y (P.shiftDerivation s (u β i) / u β i) := fun β i s ↦ by
+    (hMAux E (G g) _ _ (hu1 β i) (hu1 β i)).2.2.2.1
+  have hShiftBound6 : ∀ β i s, AlgOfSize2 (G (G (G g))) E.y (P.shiftDerivation s (u β i) / u β i) := fun β i s ↦ by
     rw [div_eq_mul_inv]
-    exact (hMAux8 E (G (G g)) _ _ (hdu s β i) (hui β i)).2.1
+    exact (hMAux E (G (G g)) _ _ (hdu s β i) (hui β i)).2.1
   have hJs : ∀ β, AlgOfSize2 (G (G (G (G g)))) E.y (P.logJacobian2 (u β)) := fun β ↦
     (hBallMem E (G (G (G g))) (Fin P.n)).2 _ (by simpa using hn1.trans (lv (by norm_num : 1 ≤ 3)))
-      fun i s ↦ hEntryBound β i s
+      fun i s ↦ hShiftBound6 β i s
   have hJi : ∀ β, AlgOfSize2 (G (G (G (G (G g))))) E.y (P.logJacobian2 (u β))⁻¹ := fun β ↦
-    (hMAux8 E _ _ _ (hJs β) (hJs β)).2.2.2.1
-  choose ArithmeticCompatibleForms hPb hP0 hPrimeBound using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
+    (hMAux E _ _ _ (hJs β) (hJs β)).2.2.2.1
+  choose relPoly3 hPb hP0 hPolySpec11 using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
   set q : B × Fin P.n → P.K := fun p ↦
-    aeval (fun o : Option (Fin P.n) ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (ArithmeticCompatibleForms p)) with hq
+    aeval (fun o : Option (Fin P.n) ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p)) with hq
   have hqs : ∀ p, AlgOfSize2 (G (G (G (G g)))) E.y (q p) := by
     intro p
     have hw : ∀ o : Option (Fin P.n),
@@ -372,26 +372,26 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       cases o with
       | none => exact alg_of_size_mono2 h13 (hu1 p.1 p.2)
       | some t =>
-        exact alg_of_size_mono2 h13 ((hMAux8 E g (P.x 0) (P.x 0) (hx 0) (hx 0)).2.2.2.2.1 t)
-    refine (hBallMem E _ (Option (Fin P.n))).1 _ (q p) hw ⟨pderiv none (ArithmeticCompatibleForms p), 1, ?_, bounded_one _,
+        exact alg_of_size_mono2 h13 ((hMAux E g (P.x 0) (P.x 0) (hx 0) (hx 0)).2.2.2.2.1 t)
+    refine (hBallMem E _ (Option (Fin P.n))).1 _ (q p) hw ⟨pderiv none (relPoly3 p), 1, ?_, bounded_one _,
       by simp, by simp [hq]⟩
     refine bounded_mono112 ?_ (bounded_pderiv_two_mul none (hPb p))
     have h := (add_mul_le_later_iterate hG (i := 2) (j := 3) (b := g) (by norm_num) le_rfl le_rfl).1
     change 2 * G^[2] g ≤ G^[3] g
     omega
-  have hq5 : ∀ p, AlgOfSize2 (G (G (G (G (G g))))) E.y (q p)⁻¹ := fun p ↦
-    (hMAux8 E _ _ _ (hqs p) (hqs p)).2.2.2.1
-  have hB3 : card B * P.n ≤ G^[1] g := by
+  have hQInvGood : ∀ p, AlgOfSize2 (G (G (G (G (G g))))) E.y (q p)⁻¹ := fun p ↦
+    (hMAux E _ _ _ (hqs p) (hqs p)).2.2.2.1
+  have hCardMulLe : card B * P.n ≤ G^[1] g := by
     change _ ≤ G g
     have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 := hG.2 g
     have h3 := Nat.mul_le_mul hB (hn.trans (show P.M + 1 ≤ g + 1 by have := hP.1; omega))
     nlinarith
-  obtain ⟨mappedFamily, hMappedMem, hH⟩ := hR E (G g) (Fin (P.M + 1)) P.x
+  obtain ⟨hRFirst, hRSecond, hH⟩ := hR E (G g) (Fin (P.M + 1)) P.x
     (Finset.univ.image fun p : B × Fin P.n ↦ u p.1 p.2)
     ⟨by change card (Fin P.n) ≤ G g; simpa using hn1, by simpa using hM,
       fun l ↦ alg_of_size_mono2 (le_growth12 hG g) (hx l)⟩
-    (few_optimal_image_of_alg_of_size _ (fun p ↦ hu1 p.1 p.2) (by simpa using hB3))
+    (few_optimal_image_of_alg_of_size _ (fun p ↦ hu1 p.1 p.2) (by simpa using hCardMulLe))
     (fun f _ ↦ by rw [show gen P.x = ⊤ from P.auxProof]; exact IntermediateField.mem_top)
   let extra : Fin (P.M + 1) ⊕ (B × Fin P.n) ⊕ (B × Fin P.n) ⊕ (Fin P.n × B × Fin P.n) ⊕ B ⊕ B ⊕
       (B × Fin P.n) ⊕ (B × Fin P.n) → P.K :=
@@ -399,7 +399,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       Sum.elim (fun p ↦ P.shiftDerivation p.1 (u p.2.1 p.2.2)) <| Sum.elim (fun β ↦ P.logJacobian2 (u β)) <|
       Sum.elim (fun β ↦ (P.logJacobian2 (u β))⁻¹) <| Sum.elim q fun p ↦ (q p)⁻¹
   have hN : ∀ k ≤ 5, G^[k] g ≤ G^[5] g := fun k hk ↦ lv hk
-  have hLimit4 : ∀ k, AlgOfSize2 (G^[5] g) E.y (extra k) := by
+  have hExtraGood : ∀ k, AlgOfSize2 (G^[5] g) E.y (extra k) := by
     rintro (b | p | p | p | β | β | p | p)
     · exact alg_of_size_mono2 ((le_growth12 hG g).trans (hN 1 (by norm_num))) (hx b)
     · exact alg_of_size_mono2 (hN 1 (by norm_num)) (hu1 p.1 p.2)
@@ -408,35 +408,35 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     · exact alg_of_size_mono2 (hN 4 (by norm_num)) (hJs β)
     · exact hJi β
     · exact alg_of_size_mono2 (hN 4 (by norm_num)) (hqs p)
-    · exact hq5 p
+    · exact hQInvGood p
   have hcard : card (Fin (P.M + 1) ⊕ (B × Fin P.n) ⊕ (B × Fin P.n) ⊕ (Fin P.n × B × Fin P.n) ⊕ B ⊕
       B ⊕ (B × Fin P.n) ⊕ (B × Fin P.n)) ≤ G^[5] g := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    have hAuxBound : 8 ≤ G^[2] g := by
+    have hEightLe : 8 ≤ G^[2] g := by
       have h1 : (G g + 2) ^ 2 ≤ (G g + 2) ^ (G g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       have h2 := hG.2 (G g)
       change 8 ≤ G (G g)
       nlinarith
-    have h2 : card B * P.n ≤ G^[2] g := hB3.trans (lv (i := 1) (j := 2) (by norm_num))
+    have h2 : card B * P.n ≤ G^[2] g := hCardMulLe.trans (lv (i := 1) (j := 2) (by norm_num))
     have h3 : P.n * (card B * P.n) ≤ G^[2] g :=
-      (add_mul_le_later_iterate hG (i := 1) (j := 2) (by norm_num) hn1 hB3).2
-    have h4 := (add_mul_le_later_iterate hG (i := 2) (j := 3) (by norm_num) hAuxBound (le_refl (G^[2] g))).2
+      (add_mul_le_later_iterate hG (i := 1) (j := 2) (by norm_num) hn1 hCardMulLe).2
+    have h4 := (add_mul_le_later_iterate hG (i := 2) (j := 3) (by norm_num) hEightLe (le_refl (G^[2] g))).2
     have h5 : P.M + 1 ≤ G^[2] g := hM.trans (lv (by norm_num))
-    have h6 : card B ≤ G^[2] g := hB1.trans (lv (by norm_num))
+    have hCardLe : card B ≤ G^[2] g := hB1.trans (lv (by norm_num))
     have h7 := hN 3 (by norm_num)
     omega
-  refine ⟨mappedFamily ∪ Finset.univ.image extra, few_optimal_mono ?_ (few_optimal_union (few_optimal_mono (hN 2 (by norm_num)) hMappedMem)
-    (few_optimal_image_of_alg_of_size extra hLimit4 hcard)), ?_⟩
+  refine ⟨hRFirst ∪ Finset.univ.image extra, few_optimal_mono ?_ (few_optimal_union (few_optimal_mono (hN 2 (by norm_num)) hRSecond)
+    (few_optimal_image_of_alg_of_size extra hExtraGood hcard)), ?_⟩
   · exact (add_mul_le_later_iterate hG (i := 5) (j := 6) (by norm_num) le_rfl le_rfl).1.trans
       ((lv (by norm_num : 6 ≤ 99)).trans (hL.2 g))
   intro F _ _ z hz
   have hE : ∀ k, extra k ∈ z.A := fun k ↦
     hz _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ k)))
   have hxA : ∀ b, P.x b ∈ z.A := fun b ↦ hE (.inl b)
-  have hExists5 : ∀ β, P.logJacobian2 (u β) ∈ z.A := fun β ↦ hE (.inr (.inr (.inr (.inr (.inl β)))))
+  have hUMem : ∀ β, P.logJacobian2 (u β) ∈ z.A := fun β ↦ hE (.inr (.inr (.inr (.inr (.inl β)))))
   have hJacobianInvMem2 : ∀ β, (P.logJacobian2 (u β))⁻¹ ∈ z.A := fun β ↦
     hE (.inr (.inr (.inr (.inr (.inr (.inl β))))))
-  have hProduct : ∀ p, q p ∈ z.A := fun p ↦ hE (.inr (.inr (.inr (.inr (.inr (.inr (.inl p)))))))
+  have hQMem : ∀ p, q p ∈ z.A := fun p ↦ hE (.inr (.inr (.inr (.inr (.inr (.inr (.inl p)))))))
   have hQInvMem : ∀ p, (q p)⁻¹ ∈ z.A := fun p ↦
     hE (.inr (.inr (.inr (.inr (.inr (.inr (.inr p)))))))
   have hx1 : ∀ b, logHeight₁ (z.val (P.x b)) ≤ logHeight fun i ↦ z.val (P.x i) := by
@@ -469,12 +469,12 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
           mul_le_mul_of_nonneg_right (h.trans (mul_le_mul_of_nonneg_left (by linarith)
             (Nat.cast_nonneg _))) hd.le
       _ = _ := by field_simp
-  have hLBound : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg (by
+  have hLogDiscNonneg : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg (by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F))
   have hK : (P.n + card B * P.n * G (G g) * (P.M + 1)) * (g + 1) ≤ G^[6] g := by
     have h1 := (add_mul_le_later_iterate hG (i := 2) (j := 3) (by norm_num)
-      (hB3.trans (lv (by norm_num : 1 ≤ 2))) (le_refl (G^[2] g))).2
+      (hCardMulLe.trans (lv (by norm_num : 1 ≤ 2))) (le_refl (G^[2] g))).2
     have h2 := (add_mul_le_later_iterate hG (i := 3) (j := 4) (by norm_num) h1
       (hM.trans (lv (by norm_num : 1 ≤ 3)))).2
     have h3 := (add_mul_le_later_iterate hG (i := 4) (j := 5) (by norm_num)
@@ -483,7 +483,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       (hg1.trans (lv (by norm_num : 1 ≤ 5)))).2
     exact h4
   have hcs : P.n + card B * P.n ≤ G^[6] g := by
-    have := (add_mul_le_later_iterate hG (i := 1) (j := 6) (by norm_num) hn1 hB3).1
+    have := (add_mul_le_later_iterate hG (i := 1) (j := 6) (by norm_num) hn1 hCardMulLe).1
     exact this
   have hC : ∀ d, d + growthValue G (G^[6] g) d ≤ G' (g + d) := by
     intro d
@@ -495,18 +495,18 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     have h3 := (add_mul_le_later_iterate hG (i := 8) (j := 9) (by norm_num)
       (growth_iterate_mono12 hG (a := d) (Nat.zero_le 8) (by omega)) h2).1
     exact h3.trans ((growth_iterate_mono12 hG (by norm_num : 9 ≤ 99) le_rfl).trans (hL.2 _))
-  rcases frame_bound_of_specialised_relations hF P T hD u ArithmeticCompatibleForms (G^[6] g) hcs
+  rcases frame_bound_of_specialised_relations hF P T hD u relPoly3 (G^[6] g) hcs
     (fun p ↦ bounded_mono112 (lv (by norm_num : 2 ≤ 6)) (hPb p)) hP0 z (fun t ↦ hxA _)
     (fun β i ↦ hE (.inr (.inl (β, i)))) (fun β i ↦ hE (.inr (.inr (.inl (β, i)))))
     (fun s β i ↦ hE (.inr (.inr (.inr (.inl (s, β, i))))))
-    (fun β ↦ (val_ne_zero_and_val_inv_of_mem z (hExists5 β) (hJacobianInvMem2 β) (hIndexJ β)).1)
-    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hProduct p) (hQInvMem p) (hPrimeBound p)).1) with hex | hBounds2
+    (fun β ↦ (val_ne_zero_and_val_inv_of_mem z (hUMem β) (hJacobianInvMem2 β) (hIndexJ β)).1)
+    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hQMem p) (hQInvMem p) (hPolySpec11 p)).1) with hex | hBoundCase
   · refine Or.inl (exceptional_mono ?_ hex)
     rw [← Function.iterate_succ_apply' G 6 g]
     exact (lv (by norm_num : 7 ≤ 99)).trans (hL.2 g)
-  · refine Or.inr fun a b ↦ (hBounds2 a b).trans ?_
+  · refine Or.inr fun a b ↦ (hBoundCase a b).trans ?_
     refine scaled_sum_add_error_le _ _ (fun t ↦ hx1 _) hu2 (logHeight_nonneg _) hd.le (Nat.cast_nonneg _)
-      (by norm_num) hLBound ?_ (by exact_mod_cast hC (finrank ℚ F))
+      (by norm_num) hLogDiscNonneg ?_ (by exact_mod_cast hC (finrank ℚ F))
     simp only [Fintype.card_fin, Fintype.card_prod]
     exact_mod_cast hK.trans (Nat.le_succ _)
 

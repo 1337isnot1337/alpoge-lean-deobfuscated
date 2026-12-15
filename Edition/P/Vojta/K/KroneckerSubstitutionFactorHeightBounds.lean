@@ -21,7 +21,7 @@ private lemma logHeight_algebraMap (F L : Type) [Field F] [NumberField F] [Field
     fin_cases k <;> simp
   have hmul : mulHeight₁ (algebraMap F L x) = mulHeight₁ x ^ finrank F L := by
     rw [mulHeight₁_eq_mulHeight, mulHeight₁_eq_mulHeight, ← hMapPair,
-      ArithmeticCore.Roth2.Subspace2.mul_height_algebra_map2]
+      ArithmeticCore.Geometry3.Minkowski.mul_height_algebra_map2]
   rw [logHeight₁_eq_log_mulHeight₁, logHeight₁_eq_log_mulHeight₁, hmul, Real.log_pow]
 
 private lemma height_algebraMap (F L : Type) [Field F] [NumberField F] [Field L] [NumberField L]
@@ -194,7 +194,7 @@ private lemma univariate_bound_generic {D : ℕ} (hD : 1 ≤ D) : UnivariateCoef
     · exact bounded_X hD _
     · exact ⟨by simp, by simp⟩
 
-private lemma root_height_le {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {D : ℕ} (hD : 1 ≤ D) {L : Type}
+private lemma root_height_le {G : ℕ → ℕ} (hR : Implicit.ImplicitDerivativeHeightBound G) {D : ℕ} (hD : 1 ≤ D) {L : Type}
     [Field L]
     [NumberField L] (q : Polynomial L) (hq : q ≠ 0) (hIndexWeightEq : q.natDegree ≤ D) {x : L}
         (hx : q.IsRoot x) :
@@ -281,7 +281,7 @@ private lemma ne_zero_and_mul_eq_of_inverse {L : Type} [Field L] {c b a x : L} (
     exact one_ne_zero h1
   · rw [hx, ← mul_assoc, mul_comm b c, ← h1, one_mul]
 
-private lemma divisor_coeff_height_bound {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) (hQ : QuotientHeightBound G) {D : ℕ}
+private lemma divisor_coeff_height_bound {G : ℕ → ℕ} (hR : Implicit.ImplicitDerivativeHeightBound G) (hQ : QuotientHeightBound G) {D : ℕ}
     (hD : 1 ≤ D)
     {F : Type} [Field F] [NumberField F] (p w : Polynomial F) {h : ℝ} (hp : p ≠ 0)
     (hIndexWeightEq : p.natDegree ≤ D)

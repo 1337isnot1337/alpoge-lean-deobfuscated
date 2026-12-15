@@ -8,7 +8,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults UpperHalfPlane CongruenceSubgroup
 open scoped MatrixGroups ModularForm
@@ -28,4 +28,4 @@ def ThetaEtaModularFormWithExpansion : Prop :=
 
 def ThetaEtaConstructionOfTransformation : Prop := ThetaEtaTransformationAndExpansion → ThetaEtaModularFormWithExpansion
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

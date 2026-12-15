@@ -32,13 +32,13 @@ theorem kernel_eq_sum_dual_smul {K T : Type} [Field K] [Fintype T] {c d : ℕ}
     rw [← Equiv.sum_comp C, Fintype.sum_sum_type]
     simp [hM]
     rfl
-  have hKer : Module.finrank K (LinearMap.ker (mulVecLin A)) = d := by
+  have hKerFinrank : Module.finrank K (LinearMap.ker (mulVecLin A)) = d := by
     have := LinearMap.finrank_range_add_finrank_ker (mulVecLin A)
     rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_fintype_fun_eq_card,
       Module.finrank_fintype_fun_eq_card, Fintype.card_fin, ← Fintype.card_congr C,
       Fintype.card_sum, Fintype.card_fin, Fintype.card_fin] at this
     omega
-  have hBSum : ∀ a : Fin d → K, B *ᵥ (∑ j, a j • u j) = a := by
+  have hBLeftInv : ∀ a : Fin d → K, B *ᵥ (∑ j, a j • u j) = a := by
     intro a
     funext i
     rw [mulVec_sum]
@@ -47,17 +47,17 @@ theorem kernel_eq_sum_dual_smul {K T : Type} [Field K] [Fintype T] {c d : ℕ}
   have hli : LinearIndependent K u := by
     rw [Fintype.linearIndependent_iff]
     intro a ha j
-    have h := hBSum a
+    have h := hBLeftInv a
     rw [ha, mulVec_zero] at h
     exact (congrFun h j).symm
-  have hSpan : Submodule.span K (Set.range u) = LinearMap.ker (mulVecLin A) := by
+  have hSpanKer : Submodule.span K (Set.range u) = LinearMap.ker (mulVecLin A) := by
     refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
     · rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
       exact hu j
-    · rw [finrank_span_eq_card hli, Fintype.card_fin, hKer]
-  have hyPreimage : y ∈ Submodule.span K (Set.range u) := hSpan ▸ hy
-  obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hyPreimage
-  rw [hBSum]
+    · rw [finrank_span_eq_card hli, Fintype.card_fin, hKerFinrank]
+  have hySpan : y ∈ Submodule.span K (Set.range u) := hSpanKer ▸ hy
+  obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hySpan
+  rw [hBLeftInv]
 
 end ArithmeticResults.GeneratedCotangent2

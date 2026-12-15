@@ -25,8 +25,7 @@ theorem exists_weight_remainder (hG : RectangleRepresentation a N G) {i j : ℕ}
   rw [Nat.mul_sub] at h
   exact ⟨a * N - a * i - j, by omega⟩
 
-theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : rho2 a N G m0 0 =
-    ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (G.coeff i).support,
+theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : rho2 a N G m0 0 = ∑ i ∈ Finset.range (N + 1), ∑ j ∈ (G.coeff i).support,
     MvPolynomial.C ((G.coeff i).coeff j) * MvPolynomial.X 0 ^ j * MvPolynomial.X 1 ^ i *
       MvPolynomial.X 2 ^ (2 * N * (a * N - a * i - j)) := by
   show MvPolynomial.rename _ (weightedHomogenize a N G) = _
@@ -34,15 +33,13 @@ theorem rho_zero_eq_double_sum (hG : RectangleRepresentation a N G) (m0 : R) : r
   simp [sum_def]
 
 theorem eval_rho_zero_eq_sum (hG : RectangleRepresentation a N G) (m0 x y w u1 hTransBound : R) :
-    MvPolynomial.eval ![x, y, w, u1, hTransBound] (rho2 a N G m0 0) = ∑ i ∈ Finset.range (N + 1),
-        coordinateSubmodule a N G x w i * y ^ i := by
+    MvPolynomial.eval ![x, y, w, u1, hTransBound] (rho2 a N G m0 0) = ∑ i ∈ Finset.range (N + 1), coordinateSubmodule a N G x w i * y ^ i := by
   rw [rho_zero_eq_double_sum hG]
   simp only [coordinateSubmodule, map_sum, map_mul, map_pow, MvPolynomial.eval_C, MvPolynomial.eval_X, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp [mul_right_comm]
 
-theorem homogenized_leading_coeff_eq_one [Nontrivial R] (hG : RectangleRepresentation a N G) (x w : R) :
-    coordinateSubmodule a N G x w N = 1 := by
+theorem homogenized_leading_coeff_eq_one [Nontrivial R] (hG : RectangleRepresentation a N G) (x w : R) : coordinateSubmodule a N G x w N = 1 := by
   have h : G.coeff N = C 1 := hG.deg ▸ hG.monic.coeff_natDegree
   rw [coordinateSubmodule, h, support_C one_ne_zero]
   simp
@@ -55,8 +52,7 @@ end
 
 variable {F : Type} [Field F] [NumberField F] {a N : ℕ} {G : (𝓞 F)[X][X]}
 
-theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x w : 𝓞 F} (h :
-    D.evalBivariate8 (up G) t s = 0) (hx : (x : F) = t * (w : F) ^ (2 * N)) :
+theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x w : 𝓞 F} (h : D.evalBivariate8 (up G) t s = 0) (hx : (x : F) = t * (w : F) ^ (2 * N)) :
     ∑ i ∈ Finset.range (N + 1), algebraMap (𝓞 F) F (coordinateSubmodule a N G x w i) * (s * (w : F) ^ (2 * N * a)) ^ i = 0 := by
   rw [D.evalBivariate8, eval_map, eval₂_eq_sum_range, hG.deg, eval_finset_sum] at h
   rw [← mul_zero ((w : F) ^ (2 * N * (a * N))), ← h, Finset.mul_sum]
@@ -69,8 +65,7 @@ theorem exists_root_of_pow_eq (hG : RectangleRepresentation a N G) {s t : F} {x 
     show algebraMap (𝓞 F) F x = _ from hx, show algebraMap (𝓞 F) F w = (w : F) from rfl]
   ring
 
-theorem house_homogenized_coeff_le (hG : RectangleRepresentation a N G) {Λ L : ℝ} (hB : Control G Λ) {x w :
-    𝓞 F} (hx : logHouse x ≤ L) (hw : 2 * N * logHouse w ≤ L)
+theorem house_homogenized_coeff_le (hG : RectangleRepresentation a N G) {Λ L : ℝ} (hB : Control G Λ) {x w : 𝓞 F} (hx : logHouse x ≤ L) (hw : 2 * N * logHouse w ≤ L)
     {i : ℕ} (hi : i ≤ N) :
     house ((coordinateSubmodule a N G x w i : 𝓞 F) : F) ≤ (a * N + 1) * (Real.exp Λ * (Real.exp L ^ a) ^ (N - i)) := by
   refine (house_integral_sum_le _ _ fun j hj => ?_).trans (mul_le_mul_of_nonneg_right (card_support_coeff_le hG i) (by positivity))
@@ -101,8 +96,8 @@ end boundedIntegralHomogenizedPoint
 
 open boundedIntegralHomogenizedPoint in
 theorem bounded_integral_homogenized_point : boundedIntegralHomogenizedPoint := by
-  intro a N F _ _ G s t x w u1 hTransBound m0 Λ L ha hN hG hB hPoint4 hx hm hxL hFieldL hMem20
-  have hΛ : 0 ≤ Λ := le_trans (Real.log_nonneg (le_max_left 1 _)) hMem20
+  intro a N F _ _ G s t x w u1 hTransBound m0 Λ L ha hN hG hB hPoint hx hm hxL hBoundX hNormBound
+  have hΛ : 0 ≤ Λ := le_trans (Real.log_nonneg (le_max_left 1 _)) hNormBound
   have hL : 0 ≤ L := le_trans (Real.log_nonneg (le_max_left 1 _)) hxL
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -113,23 +108,22 @@ theorem bounded_integral_homogenized_point : boundedIntegralHomogenizedPoint := 
     rw [Real.exp_add]
     exact mul_le_mul (Real.add_one_le_exp _) (Real.add_one_le_exp _) (by positivity) (by positivity)
   have hE := Real.one_le_exp hΛ
-  have hRoot5 := exists_root_of_pow_eq hG hPoint4 hx
-  have hRootMem4 := hRoot5
-  rw [Finset.sum_range_succ, homogenized_leading_coeff_eq_one hG, map_one, one_mul, add_comm] at hRootMem4
+  have hRootExists := exists_root_of_pow_eq hG hPoint hx
+  have hSumEq := hRootExists
+  rw [Finset.sum_range_succ, homogenized_leading_coeff_eq_one hG, map_one, one_mul, add_comm] at hSumEq
   have hint : IsIntegral (𝓞 F) (s * (w : F) ^ (2 * N * a)) := by
     refine ⟨X ^ N + ∑ i : Fin N, C (coordinateSubmodule a N G x w i) * X ^ (i : ℕ), monic_X_pow_add (degree_sum_fin_lt _), ?_⟩
-    rw [Finset.sum_range] at hRootMem4
-    simpa [eval₂_finset_sum] using hRootMem4
+    rw [Finset.sum_range] at hSumEq
+    simpa [eval₂_finset_sum] using hSumEq
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
-  rw [← hy] at hRoot5 hRootMem4
+  rw [← hy] at hRootExists hSumEq
   refine ⟨y, log_house_le_of_house_le_exp3 _ (by nlinarith) ?_, Fin.forall_fin_two.2 ⟨⟨?_, fun μ => ?_, ?_⟩, ?_, fun μ => ?_, ?_⟩⟩
   · refine ArithmeticCore.F.LogHouse.house_le_of_embeddings_le _ (by positivity) fun φ => ?_
-    have hφ := congrArg φ hRootMem4
+    have hφ := congrArg φ hSumEq
     simp only [map_add, map_sum, map_zero, map_mul, map_pow] at hφ
     refine (norm_monic_root_le (μ := (a * N + 1) * Real.exp Λ * Real.exp L ^ a) (by omega) (by positivity) _ _
       (fun i hi => ?_) hφ).trans ?_
-    · refine (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans ((house_homogenized_coeff_le hG
-        hB hxL hFieldL hi.le).trans ?_)
+    · refine (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans ((house_homogenized_coeff_le hG hB hxL hBoundX hi.le).trans ?_)
       rw [mul_pow _ (_ ^ a), ← mul_assoc]
       exact mul_le_mul_of_nonneg_right (le_self_pow₀ (by nlinarith) (by omega)) (by positivity)
     · rw [Real.exp_add, Real.exp_add, Real.exp_nat_mul]
@@ -154,7 +148,7 @@ theorem bounded_integral_homogenized_point : boundedIntegralHomogenizedPoint := 
       push_cast
       nlinarith
   · apply IsFractionRing.injective (𝓞 F) F
-    rw [eval_rho_zero_eq_sum hG, map_zero, ← hRoot5]
+    rw [eval_rho_zero_eq_sum hG, map_zero, ← hRootExists]
     simp only [map_sum, map_mul, map_pow]
   · have h2 : 2 ≤ 2 * a * N ^ 2 := by nlinarith [Nat.mul_le_mul ha (Nat.one_le_pow 2 N (by omega))]
     refine (MvPolynomial.totalDegree_sub _ _).trans (max_le ((MvPolynomial.totalDegree_sub _ _).trans
@@ -163,20 +157,20 @@ theorem bounded_integral_homogenized_point : boundedIntegralHomogenizedPoint := 
     all_goals
       refine (MvPolynomial.totalDegree_mul _ _).trans ?_
       rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_X]; omega
-  · have hHouseOne3 : house ((1 : 𝓞 F) : F) = 1 := by simpa using house_intCast (K := F) 1
-    have hSqLe : ∀ i j : Fin 5,
+  · have hHouseOne : house ((1 : 𝓞 F) : F) = 1 := by simpa using house_intCast (K := F) 1
+    have hHouseXXLe : ∀ i j : Fin 5,
         house ((((MvPolynomial.X i * MvPolynomial.X j : MvPolynomial (Fin 5) (𝓞 F)).coeff μ : 𝓞 F)) : F) ≤ 1 := by
       intro i j
       rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul, mul_one]
-      exact (house_monomial_coeff_le _ _ _).trans hHouseOne3.le
-    have hC := (house_monomial_coeff_le m0 0 μ).trans ((house_le_exp_log_house _).trans (Real.exp_le_exp.2 hMem20))
+      exact (house_monomial_coeff_le _ _ _).trans hHouseOne.le
+    have hC := (house_monomial_coeff_le m0 0 μ).trans ((house_le_exp_log_house _).trans (Real.exp_le_exp.2 hNormBound))
     refine log_house_le_of_house_le_exp3 _ (by linarith) ?_
     show house (((MvPolynomial.monomial 0 m0 - MvPolynomial.X 3 * MvPolynomial.X 0 -
       MvPolynomial.X 4 * MvPolynomial.X 2 : MvPolynomial (Fin 5) (𝓞 F)).coeff μ : 𝓞 F) : F) ≤ _
     rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_sub, Real.exp_add]
     push_cast
-    refine ((house_sub_le _ _).trans (add_le_add ((house_sub_le _ _).trans (add_le_add hC (hSqLe 3 0)))
-      (hSqLe 4 2))).trans ?_
+    refine ((house_sub_le _ _).trans (add_le_add ((house_sub_le _ _).trans (add_le_add hC (hHouseXXLe 3 0)))
+      (hHouseXXLe 4 2))).trans ?_
     have : 3 ≤ Real.exp (base_proof a N 1) := by linarith [Real.add_one_le_exp (base_proof a N 1)]
     nlinarith
   · simp [rho2, hm]

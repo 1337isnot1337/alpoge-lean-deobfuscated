@@ -13,11 +13,10 @@ namespace ArithmeticCore.Effective.NaturalLimit
 
 open StatementData ArithmeticResults.EffectiveArithmeticCorollaries
 
-theorem limit_of_natural_inequalities {K : ℕ → ℕ} (hK : ∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) :
-    EffectiveArithmeticBounds K :=
+theorem limit_of_natural_inequalities {K : ℕ → ℕ} (hK : ∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) : EffectiveArithmeticBounds K :=
   effective_bounds_of_natural_abc factorial_growth_bound fibonacci_simple_prime_reduction divisor_count_power_bound3 hK
 
-theorem limit_imported_constant : EffectiveArithmeticBounds ExplicitConstantsForm2.importedIntegerConstant :=
-  limit_of_natural_inequalities ExplicitConstantsForm2.natural_inequality_holds
+theorem limit_imported_constant : EffectiveArithmeticBounds ImportedConstants.importedIntegerConstant :=
+  limit_of_natural_inequalities ImportedConstants.natural_inequality_holds
 
 end ArithmeticCore.Effective.NaturalLimit

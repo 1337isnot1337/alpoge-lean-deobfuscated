@@ -64,18 +64,18 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
     (h : CellAssignment Ω') {κ : ℂ} (k : thetaNullValue M z.Ω = κ • thetaNullValue M Ω') :
     ∃ T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ), (∀ v, T v ∈ periodLattice3 Ω' ↔ v ∈ periodLattice3 z.Ω) ∧
       ∀ w, ∃ a : ℂ, thetaLevel 2 z.Ω w = a • thetaLevel 2 Ω' (T w) := by
-  have hOmegaPos := z.siegelProof
+  have hZ := z.siegelProof
   have level {n : ℕ} (hn : n ≤ (4 ^ g + 1) * projectionBoundConstant g 2) : 2 * n.factorial ∣ M :=
     (mul_dvd_mul_left 2 (Nat.factorial_dvd_factorial hn)).trans hM
-  have target_matches := thetaValue_torsion_eq_smul_of_thetaNull_eq hOmegaPos h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) k
-  have kappa : κ ≠ 0 := fun q => trivialAbelianVariety_ne_zero hOmegaPos even_two two_ne_zero _ (by rw [target_matches 0, q, zero_smul])
-  have cellsFromWires (l) : ∃ a, (2 : ℝ) • a = torsion_of_smooth_case M l ∧ ∃ c : ℂ, thetaLevel 2 z.Ω (remaining_condition z.Ω a) = c • thetaLevel 2 Ω' (remaining_condition Ω' a) ∧
+  have hDiv := thetaValue_torsion_eq_smul_of_thetaNull_eq hZ h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) k
+  have hKappaNe : κ ≠ 0 := fun q => trivialAbelianVariety_ne_zero hZ even_two two_ne_zero _ (by rw [hDiv 0, q, zero_smul])
+  have hHalf (l) : ∃ a, (2 : ℝ) • a = torsion_of_smooth_case M l ∧ ∃ c : ℂ, thetaLevel 2 z.Ω (remaining_condition z.Ω a) = c • thetaLevel 2 Ω' (remaining_condition Ω' a) ∧
       (l = 0 → a = 0) := by
-    obtain ⟨c, c₀, hc⟩ := exists_scale_theta_level_two hOmegaPos ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
+    obtain ⟨c, c₀, hc⟩ := exists_scale_theta_level_two hZ ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
     obtain ⟨c', -, hc'⟩ := exists_scale_theta_level_two h ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
     rw [smul_inv_smul₀ two_ne_zero] at hc hc'
     refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by simp [q, torsion_of_smooth_case, hBetaLe5.latticePoint_zero]⟩
-    rw [mul_smul, mul_smul, ← hc', ← target_matches, hc, inv_smul_smul₀ c₀]
+    rw [mul_smul, mul_smul, ← hc', ← hDiv, hc, inv_smul_smul₀ c₀]
   obtain ⟨e, d, ρ, hd, free, -, hρ⟩ := projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing g 2 M L z even_two
     (level_two_tangent_criterion g) M₀ (level (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
   have he : Function.Injective e := fun s t q => X_injective (R := ℂ) (sub_eq_zero.1
@@ -84,13 +84,13 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
   have hom (b) : (Q b).IsHomogeneous d := IsHomogeneous.sum _ _ _ fun m _ => IsHomogeneous.C_mul (by
     simpa using IsHomogeneous.prod Finset.univ _ (fun _ => 1) fun j _ => isHomogeneous_X ℂ ((m j).elim b e)) _
   classical
-  obtain ⟨l, hl⟩ := exists_torsion_point_nonvanishing (n := d - 1) hOmegaPos even_two M₀ {b | b ∉ Set.range e}
+  obtain ⟨l, hl⟩ := exists_torsion_point_nonvanishing (n := d - 1) hZ even_two M₀ {b | b ∉ Set.range e}
     (level (Nat.mul_le_mul ((Finset.card_le_univ _).trans (by simp [← mul_pow])) (d.sub_le 1 |>.trans hd)))
     (P := fun b => pderiv b (Q b)) fun b hb => ⟨(hom b).pderiv, (hρ b (Finset.mem_filter.1 hb).2).2⟩
-  obtain ⟨a, ha, c, hc, -⟩ := cellsFromWires l
-  obtain ⟨a₀, -, c₀, hc₀, zero⟩ := cellsFromWires 0
-  have controlled_approx_of_same_point := (theta_level_two_lattice_property hOmegaPos).eventually_proportional_of_relations (theta_level_two_lattice_property h) he (d := d) (Q := Q) hc fun b hb => by
-    refine ⟨hom b, fun i hi => ?_, eval_theta_level_two_eq_zero hOmegaPos (hom b) (hρ b hb).1, eval_theta_level_two_eq_zero h (hom b) fun a => ?_, ?_⟩
+  obtain ⟨a, ha, c, hc, -⟩ := hHalf l
+  obtain ⟨a₀, -, c₀, hc₀, zero⟩ := hHalf 0
+  have hEq := (theta_level_two_lattice_property hZ).eventually_proportional_of_relations (theta_level_two_lattice_property h) he (d := d) (Q := Q) hc fun b hb => by
+    refine ⟨hom b, fun i hi => ?_, eval_theta_level_two_eq_zero hZ (hom b) (hρ b hb).1, eval_theta_level_two_eq_zero h (hom b) fun a => ?_, ?_⟩
     · rw [show Q b = rename (·.elim b e) (∑ m, C (z.i (ρ b m)) * ∏ j, X (m j)) by simp [Q]] at hi
       obtain ⟨_ | o, -, rfl⟩ := mem_vars_rename _ _ hi
       exacts [Or.inl rfl, Or.inr ⟨o, rfl⟩]
@@ -98,15 +98,15 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
         (level (hd.trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))) (fun o => o.elim b e) (fun m => z.i (ρ b m))
         (fun l => by
           have q : eval _ (Q b) = 0 := (hρ b hb).1 (torsion_of_smooth_case M l)
-          rw [target_matches, eval_smul_of_isHomogeneous (hom b), mul_eq_zero_iff_left (pow_ne_zero _ kappa)] at q
+          rw [hDiv, eval_smul_of_isHomogeneous (hom b), mul_eq_zero_iff_left (pow_ne_zero _ hKappaNe)] at q
           simpa [Q] using q) a
       simpa [Q] using this
-    · obtain ⟨t, -, ht⟩ := exists_scale_theta_level_two hOmegaPos a
+    · obtain ⟨t, -, ht⟩ := exists_scale_theta_level_two hZ a
       have := hl b (Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩)
       rw [← ha, ht, eval_smul_of_isHomogeneous (hom b).pderiv] at this
       exact right_ne_zero_of_mul this
-  exact (theta_level_two_lattice_property hOmegaPos).exists_linear_period_map (theta_level_two_lattice_property h)
-    ((theta_level_two_lattice_property hOmegaPos).proportional_of_eventually_proportional (theta_level_two_lattice_property h) controlled_approx_of_same_point) ⟨c₀, by
+  exact (theta_level_two_lattice_property hZ).exists_linear_period_map (theta_level_two_lattice_property h)
+    ((theta_level_two_lattice_property hZ).proportional_of_eventually_proportional (theta_level_two_lattice_property h) hEq) ⟨c₀, by
       have origin (W : Matrix (Fin g) (Fin g) ℂ) : remaining_condition W 0 = 0 := by
         funext i
         simp [remaining_condition, hcLe2, mulVec, dotProduct]

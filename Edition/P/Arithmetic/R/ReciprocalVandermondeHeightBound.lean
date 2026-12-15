@@ -45,12 +45,12 @@ private lemma card_increasing_pairs (n : ℕ) : (increasingPairs n).card = n.cho
     omega
   rw [Nat.choose_two_right, ← h2, Nat.mul_div_cancel _ two_pos]
 
-section IsLocallyApproximable
+section AuxLemmas25
 
 variable {L : Type} [Field L] {n : ℕ}
 
 private lemma abs_vandermonde_product_le (v : AbsoluteValue L ℝ) {c : ℝ} (hc : 0 ≤ c)
-    (hWitness : ∀ s t : L, v (s - t) ≤ c * max (v s) (v t)) (β : Fin n → L) {M : ℝ} (hMBound : 0 ≤ M)
+    (hWitness : ∀ s t : L, v (s - t) ≤ c * max (v s) (v t)) (β : Fin n → L) {M : ℝ} (hMNonneg36 : 0 ≤ M)
     (hM : ∀ a, v (β a) ≤ M) :
     v ((∏ a, β a) * ∏ p ∈ increasingPairs n, (β p.1 - β p.2)) ≤
       c ^ (increasingPairs n).card * M ^ (n + (increasingPairs n).card) := by
@@ -75,7 +75,7 @@ private lemma sup_scaled_pow_eq_at_max (v : AbsoluteValue L ℝ) (β : Fin n →
     exact h₀ a
   · exact le_ciSup_of_le (Finite.bddAbove_range _) a₀ (by simp)
 
-end IsLocallyApproximable
+end AuxLemmas25
 
 section PrimeUnder
 
@@ -125,7 +125,7 @@ section Local
 variable {L : Type} [Field L] [NumberField L] {n : ℕ}
 
 private lemma finite_place_scaled_log_formula [Nonempty (Fin n)] (β : Fin n → L) (hβ : ∀ a, β a ≠ 0) {Q : L} (hQ : Q ≠ 0)
-    (hIdealEq2 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs n, (β p.1 - β p.2)) {E : ℕ}
+    (hQEq17 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs n, (β p.1 - β p.2)) {E : ℕ}
     (hE : E = n + (increasingPairs n).card) (v : HeightOneSpectrum (𝓞 L)) :
     ∃ a₀, (∀ a, projectiveVanishingOrder v (β a₀) ≤ projectiveVanishingOrder v (β a)) ∧
       log (⨆ a, FinitePlace.mk v ((Q⁻¹ • β ^ E) a)) =
@@ -144,8 +144,7 @@ private lemma finite_place_scaled_log_formula [Nonempty (Fin n)] (β : Fin n →
     exact_mod_cast h'
   · rw [hsup]
     change log (FinitePlace.mk v (Q⁻¹ * β a₀ ^ E)) = _
-    rw [log_finite_place_eq_neg_order_mul_log_norm3 v hy, projective_vanishing_order_mul L v _ _ (inv_ne_zero hQ)
-        (pow_ne_zero _ (hβ a₀)), projective_vanishing_order_inv L v Q,
+    rw [log_finite_place_eq_neg_order_mul_log_norm3 v hy, projective_vanishing_order_mul L v _ _ (inv_ne_zero hQ) (pow_ne_zero _ (hβ a₀)), projective_vanishing_order_inv L v Q,
       projective_vanishing_order_pow6 v (hβ a₀)]
     push_cast
     ring
@@ -154,16 +153,16 @@ private lemma finite_place_scaled_log_formula [Nonempty (Fin n)] (β : Fin n →
       rw [one_mul, sub_eq_add_neg]
       have h := FinitePlace.add_le (FinitePlace.mk v) s (-t)
       simpa only [FinitePlace.coe_apply, map_neg_eq_map] using h
-    have hQBound3 := abs_vandermonde_product_le V zero_le_one hWitness β (V.nonneg _) ha₀
-    rw [← hIdealEq2, one_pow, one_mul, ← hE] at hQBound3
-    have hQPos : 0 < V Q := V.pos hQ
+    have hVandermonde := abs_vandermonde_product_le V zero_le_one hWitness β (V.nonneg _) ha₀
+    rw [← hQEq17, one_pow, one_mul, ← hE] at hVandermonde
+    have hVPos5 : 0 < V Q := V.pos hQ
     apply Real.log_nonneg
-    rw [map_mul, map_inv₀, map_pow, inv_mul_eq_div, le_div_iff₀ hQPos, one_mul]
-    exact hQBound3
+    rw [map_mul, map_inv₀, map_pow, inv_mul_eq_div, le_div_iff₀ hVPos5, one_mul]
+    exact hVandermonde
 
 omit [NumberField L] in
 private lemma infinite_place_scaled_log_lower [Nonempty (Fin n)] (β : Fin n → L) (hβ : ∀ a, β a ≠ 0) {Q : L} (hQ : Q ≠ 0)
-    (hIdealEq2 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs n, (β p.1 - β p.2)) {E : ℕ}
+    (hQEq17 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs n, (β p.1 - β p.2)) {E : ℕ}
     (hE : E = n + (increasingPairs n).card) (w : InfinitePlace L) :
     -((increasingPairs n).card * log 2) ≤ log (⨆ a, w ((Q⁻¹ • β ^ E) a)) := by
   set V := w.val
@@ -174,12 +173,12 @@ private lemma infinite_place_scaled_log_lower [Nonempty (Fin n)] (β : Fin n →
     have h := V.add_le s (-t)
     rw [V.map_neg] at h
     linarith [le_max_left (V s) (V t), le_max_right (V s) (V t)]
-  have hQBound3 := abs_vandermonde_product_le V zero_le_two hWitness β (V.nonneg _) ha₀
-  rw [← hIdealEq2, ← hE] at hQBound3
-  have hQPos : 0 < V Q := V.pos hQ
+  have hVandermonde := abs_vandermonde_product_le V zero_le_two hWitness β (V.nonneg _) ha₀
+  rw [← hQEq17, ← hE] at hVandermonde
+  have hVPos5 : 0 < V Q := V.pos hQ
   have hM : 0 < V (β a₀) := V.pos (hβ a₀)
-  have hlog := Real.log_le_log hQPos hQBound3
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hlog
+  have hLogLe := Real.log_le_log hVPos5 hVandermonde
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at hLogLe
   rw [hsup, map_mul, map_inv₀, map_pow, Real.log_mul (by positivity) (by positivity), Real.log_inv,
     Real.log_pow]
   linarith
@@ -188,8 +187,7 @@ end Local
 
 private lemma reciprocal_vandermonde_eq_prod {L : Type} [Field L] {k : ℕ} (ρ : Fin (k + 1) → L) (x : L) :
     reciprocalVandermondeProduct ρ x = (∏ a, (x - exists_fourth_root_of_vanishing ρ a)⁻¹) *
-      ∏ p ∈ increasingPairs (k + 2), ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x -
-          exists_fourth_root_of_vanishing ρ p.2)⁻¹) := rfl
+      ∏ p ∈ increasingPairs (k + 2), ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹) := rfl
 
 private lemma vandermonde_degree_eq_choose (k : ℕ) : k + 2 + (increasingPairs (k + 2)).card = (k + 3).choose 2 := by
   rw [card_increasing_pairs, Nat.choose_succ_succ (k + 2) 1, Nat.choose_one_right]
@@ -198,13 +196,13 @@ theorem weighted_prime_log_sum_le : WeightedPrimeLogBound := by
   intro L _ _ k ρ x T w hρ hx hw
   set β : Fin (k + 2) → L := fun a => (x - exists_fourth_root_of_vanishing ρ a)⁻¹
   set Q := reciprocalVandermondeProduct ρ x
-  set P := (increasingPairs (k + 2)).card with hPEq
+  set P := (increasingPairs (k + 2)).card with hPDef18
   set E := k + 2 + P
   have hβ : ∀ a, β a ≠ 0 := fun a =>
     inv_ne_zero fun h => hx (Finset.prod_eq_zero (Finset.mem_univ a) h)
-  have hIdealEq2 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs (k + 2), (β p.1 - β p.2) := reciprocal_vandermonde_eq_prod ρ x
+  have hQEq17 : Q = (∏ a, β a) * ∏ p ∈ increasingPairs (k + 2), (β p.1 - β p.2) := reciprocal_vandermonde_eq_prod ρ x
   have hQ : Q ≠ 0 := by
-    rw [hIdealEq2]
+    rw [hQEq17]
     refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun a _ => hβ a)
       (Finset.prod_ne_zero_iff.2 fun p hp => sub_ne_zero.2 fun h => ?_)
     exact (Finset.mem_filter.1 hp).2.ne (hρ.2 (sub_right_injective (inv_injective h)))
@@ -221,49 +219,49 @@ theorem weighted_prime_log_sum_le : WeightedPrimeLogBound := by
     congr 1
     exact (finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm
       (f := fun v : FinitePlace L => log (⨆ a, v (y a)))).symm
-  have hSup4 : -(P * log 2) * finrank ℚ L ≤
+  have hInfiniteSumLower : -(P * log 2) * finrank ℚ L ≤
       ∑ v : InfinitePlace L, (v.mult : ℝ) * log (⨆ a, v (y a)) := by
     rw [← InfinitePlace.sum_mult_eq, Nat.cast_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun v _ => ?_
     rw [mul_comm]
-    exact mul_le_mul_of_nonneg_left (infinite_place_scaled_log_lower β hβ hQ hIdealEq2 rfl v) (Nat.cast_nonneg _)
-  have hloc := fun v => finite_place_scaled_log_formula β hβ hQ hIdealEq2 (E := E) rfl v
+    exact mul_le_mul_of_nonneg_left (infinite_place_scaled_log_lower β hβ hQ hQEq17 rfl v) (Nat.cast_nonneg _)
+  have hloc := fun v => finite_place_scaled_log_formula β hβ hQ hQEq17 (E := E) rfl v
   have hD0 : ∀ v, 0 ≤ D v := fun v => (hloc v).choose_spec.2.2
-  have hDiffAux : ∀ v ∈ T, (w v : ℝ) * logNorm2 v ≤ D v := by
+  have hWeightedOrderLe : ∀ v ∈ T, (w v : ℝ) * logNorm2 v ≤ D v := by
     intro v hWitness
-    obtain ⟨a₀, hMin2, hVal2, -⟩ := hloc v
-    have hwv := hw v hWitness (projectiveVanishingOrder v (β a₀)) hMin2
+    obtain ⟨a₀, hOrderCondition, hValNe24, -⟩ := hloc v
+    have hwv := hw v hWitness (projectiveVanishingOrder v (β a₀)) hOrderCondition
     rw [← vandermonde_degree_eq_choose k] at hwv
     change log (⨆ a, FinitePlace.mk v (y a)) ≥ _
-    rw [hVal2]
+    rw [hValNe24]
     refine mul_le_mul_of_nonneg_right ?_ (log_norm_pos v).le
     exact_mod_cast hwv
-  have hLocalAux18 : (Function.support D).Finite := by
+  have hSupportFinite : (Function.support D).Finite := by
     refine ((finite_vanishing_order_support L Q hQ).union
       (Set.finite_iUnion fun a => finite_vanishing_order_support L (β a) (hβ a))).subset fun v hWitness => ?_
-    obtain ⟨a₀, -, hVal2, -⟩ := hloc v
+    obtain ⟨a₀, -, hValNe24, -⟩ := hloc v
     by_contra hnot
     simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_iUnion, not_or, not_exists, not_not] at hnot
     apply hWitness
     change log (⨆ a, FinitePlace.mk v (y a)) = 0
-    rw [hVal2, hnot.1, hnot.2 a₀]
+    rw [hValNe24, hnot.1, hnot.2 a₀]
     simp
   have hT : ∑ᶠ v ∈ T, (w v : ℝ) * logNorm2 v ≤ ∑ᶠ v, D v := by
     rw [finsum_mem_def]
-    refine finsum_le_finsum (hLocalAux18.subset fun v hWitness => ?_) hLocalAux18 fun v => ?_
-    · by_cases hVZero : v ∈ T
-      · rw [Function.mem_support, Set.indicator_of_mem hVZero] at hWitness
+    refine finsum_le_finsum (hSupportFinite.subset fun v hWitness => ?_) hSupportFinite fun v => ?_
+    · by_cases hvMem25 : v ∈ T
+      · rw [Function.mem_support, Set.indicator_of_mem hvMem25] at hWitness
         have h0 : 0 ≤ (w v : ℝ) * logNorm2 v := mul_nonneg (Nat.cast_nonneg _) (log_norm_pos v).le
-        exact ((lt_of_le_of_ne h0 (Ne.symm hWitness)).trans_le (hDiffAux v hVZero)).ne'
-      · exact absurd (Set.indicator_of_notMem hVZero _) hWitness
-    · by_cases hVZero : v ∈ T
-      · rw [Set.indicator_of_mem hVZero]
-        exact hDiffAux v hVZero
-      · rw [Set.indicator_of_notMem hVZero]
+        exact ((lt_of_le_of_ne h0 (Ne.symm hWitness)).trans_le (hWeightedOrderLe v hvMem25)).ne'
+      · exact absurd (Set.indicator_of_notMem hvMem25 _) hWitness
+    · by_cases hvMem25 : v ∈ T
+      · rw [Set.indicator_of_mem hvMem25]
+        exact hWeightedOrderLe v hvMem25
+      · rw [Set.indicator_of_notMem hvMem25]
         exact hD0 v
-  have hdeg : ((k + 3).choose 2 : ℝ) = E := by rw [← vandermonde_degree_eq_choose k]
-  have hP : ((k + 2).choose 2 : ℝ) = P := by rw [hPEq, card_increasing_pairs]
-  rw [hdeg, hP]
+  have hChooseEqE : ((k + 3).choose 2 : ℝ) = E := by rw [← vandermonde_degree_eq_choose k]
+  have hP : ((k + 2).choose 2 : ℝ) = P := by rw [hPDef18, card_increasing_pairs]
+  rw [hChooseEqE, hP]
   linarith
 
 end ArithmeticCore.ReciprocalDifferenceHeights

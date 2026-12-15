@@ -90,16 +90,16 @@ theorem exists_normalized_automorphism (cells : CellDecomposition) {F E : Type} 
     ∃ Φ : E⸨X⸩ ≃ₐ[E] E⸨X⸩, IsLeadingScaledAuto μ Φ ∧ (∀ a : A, Φ (a.1.map (algebraMap F E)) = ι a) ∧
       ∃ C : SaturatedFiltration E g, C.IsStandard ∧ C.ring = Algebra.adjoin E (Set.range ι) := by
   classical
-  obtain ⟨C, hC, hWeightMul, hCA⟩ := (cells.polynomial_action.hMinimalVectors F g A).1 hA.1 hA.2
-  have hbl := cells.polynomial_action.hReduce F g C hC
-  obtain ⟨hMoveAux, -, -, hUnitStalk, -⟩ := hbl.2.2.2.2.2.1 E (algebraMap F E)
-  have hCoeffAux15 := cells.polynomial_action.hReduce E g (C.map (algebraMap F E)) hMoveAux
+  obtain ⟨C, hC, hCellMem, hCA⟩ := (cells.order_zero_constant_coeff.hMinimalVectors F g A).1 hA.1 hA.2
+  have hbl := cells.order_zero_constant_coeff.hReduce F g C hC
+  obtain ⟨hMoveAux, -, -, hReduceAux, -⟩ := hbl.2.2.2.2.2.1 E (algebraMap F E)
+  have hReduceMap := cells.order_zero_constant_coeff.hReduce E g (C.map (algebraMap F E)) hMoveAux
   have hfA : ∀ l, C.f l ∈ A := fun l => by rw [← hCA]; exact Algebra.subset_adjoin ⟨l, rfl⟩
   set ρ := algebraMap F E with hρ
   set b : ℕ → A := fun l => ⟨C.f l, hfA l⟩ with hb
   set u : ℕ → E⸨X⸩ := fun l => ι (b l) with hu
   have hCoeffBelow : ∀ l : ℕ, ∀ n < -(l : ℤ), (C.f l).coeff n = 0 := fun l n hn => by
-    have := hWeightMul l (n + l) (by omega)
+    have := hCellMem l (n + l) (by omega)
     simpa [SaturatedFiltration.c] using this
   have hf_top : ∀ l ∉ C.order_nonpos_and_gap_encard_eq, (C.f l).coeff (-(l : ℤ)) = 1 := fun l hl => by
     simpa using hC.coeffSingle l hl l hl
@@ -144,18 +144,18 @@ theorem exists_normalized_automorphism (cells : CellDecomposition) {F E : Type} 
     rw [show a.1.coeff (-(l : ℤ)) • b l = algebraMap F A (a.1.coeff (-(l : ℤ))) * b l from Algebra.smul_def _ _,
       map_mul, AlgHom.commutes, HahnSeries.map_coeff, smul_eq_algebraMap_mul, halg]
   set C' := C.map ρ with hC'
-  have hfMap : ∀ l, C'.f l = (C.f l).map ρ := fun l => rfl
+  have hMapCoords : ∀ l, C'.f l = (C.f l).map ρ := fun l => rfl
   have hEvalBasis : ∀ l, principalPartEval u (C'.f l) = u l := fun l => hEvalMap5 (b l)
-  have hSpan : ∀ y ∈ C'.ring, y ∈ Submodule.span E (Set.range C'.f) := by
+  have hRingSubSpan : ∀ y ∈ C'.ring, y ∈ Submodule.span E (Set.range C'.f) := by
     intro y hy
-    have h := (hCoeffAux15.1 y).1 hy
+    have h := (hReduceMap.1 y).1 hy
     rw [finsum_eq_sum_range _ ((-y.order).toNat + 1)
       fun l hl => by rw [coeff_eq_zero_beyond_order y l (by omega), zero_smul]] at h
     rw [h]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
   have hMulBasis2 : ∀ l m, principalPartEval u (C'.f l * C'.f m) = principalPartEval u (C'.f l) * principalPartEval u (C'.f m) := by
     intro l m
-    rw [hEvalBasis, hEvalBasis, hfMap, hfMap, ← map_mul_algebraMap]
+    rw [hEvalBasis, hEvalBasis, hMapCoords, hMapCoords, ← map_mul_algebraMap]
     exact (hEvalMap5 (b l * b m)).trans (map_mul ι (b l) (b m))
   have hMulSpan : ∀ y ∈ Submodule.span E (Set.range C'.f), ∀ y' ∈ Submodule.span E (Set.range C'.f),
       principalPartEval u (y * y') = principalPartEval u y * principalPartEval u y' := by
@@ -181,22 +181,22 @@ theorem exists_normalized_automorphism (cells : CellDecomposition) {F E : Type} 
       intro y' hy'
       rw [smul_eq_algebraMap_mul, mul_assoc, ← smul_eq_algebraMap_mul, ← smul_eq_algebraMap_mul, principalPartEval_smul, principalPartEval_smul,
         h y' hy', smul_eq_algebraMap_mul, smul_eq_algebraMap_mul, mul_assoc]
-  have hMapBound2 : (1 : F⸨X⸩).map ρ = 1 := by ext n; simp [HahnSeries.coeff_one]
+  have hMapOne : (1 : F⸨X⸩).map ρ = 1 := by ext n; simp [HahnSeries.coeff_one]
   have hEvalOne3 : principalPartEval u 1 = 1 := by
     have h1 := hEvalMap5 1
-    rw [OneMemClass.coe_one, hMapBound2, map_one] at h1
+    rw [OneMemClass.coe_one, hMapOne, map_one] at h1
     exact h1
   let ι' : C'.ring →ₐ[E] E⸨X⸩ :=
     { toFun := fun y => principalPartEval u y.1
       map_one' := hEvalOne3
-      map_mul' := fun y y' => hMulSpan y.1 (hSpan y.1 y.2) y'.1 (hSpan y'.1 y'.2)
+      map_mul' := fun y y' => hMulSpan y.1 (hRingSubSpan y.1 y.2) y'.1 (hRingSubSpan y'.1 y'.2)
       map_zero' := principalPartEval_zero u
       map_add' := fun y y' => principalPartEval_add u y.1 y'.1
       commutes' := fun c => by
         show principalPartEval u (algebraMap E E⸨X⸩ c) = algebraMap E E⸨X⸩ c
         rw [← mul_one (algebraMap E E⸨X⸩ c), ← smul_eq_algebraMap_mul, principalPartEval_smul, hEvalOne3] }
   have hMappedCoeffBelow : ∀ l : ℕ, ∀ n < -(l : ℤ), (C'.f l).coeff n = 0 := fun l n hn => by
-    rw [hfMap, HahnSeries.map_coeff, hCoeffBelow l n hn, map_zero]
+    rw [hMapCoords, HahnSeries.map_coeff, hCoeffBelow l n hn, map_zero]
   have horder : ∀ y : C'.ring, (ι' y).order = y.1.order ∧
       (ι' y).leadingCoeff = (μ : E) ^ y.1.order * y.1.leadingCoeff := by
     rintro ⟨y, hy⟩
@@ -204,8 +204,8 @@ theorem exists_normalized_automorphism (cells : CellDecomposition) {F E : Type} 
     by_cases hy0 : y = 0
     · subst hy0
       simp [principalPartEval_zero]
-    have hrep : principalPartEval C'.f y = y := ((hCoeffAux15.1 y).1 hy).symm
-    have hValEq : y.order ≤ 0 := by
+    have hrep : principalPartEval C'.f y = y := ((hReduceMap.1 y).1 hy).symm
+    have hOrderNonpos : y.order ≤ 0 := by
       by_contra hpos
       replace hpos := not_le.mp hpos
       apply hy0
@@ -213,41 +213,41 @@ theorem exists_normalized_automorphism (cells : CellDecomposition) {F E : Type} 
       refine finsum_eq_zero_of_forall_eq_zero fun l => ?_
       rw [HahnSeries.coeff_eq_zero_of_lt_order (by omega), zero_smul]
     set L := (-y.order).toNat with hLDef
-    have hPointwise3 : y.order = -(L : ℤ) := by omega
+    have hOrderEqNegL : y.order = -(L : ℤ) := by omega
     have hL : ∀ l, L < l → y.coeff (-(l : ℤ)) = 0 := fun l hl => coeff_eq_zero_beyond_order y l hl
     have hyL : y.coeff (-(L : ℤ)) ≠ 0 := by
-      rw [← hPointwise3, ← HahnSeries.leadingCoeff_eq]
+      rw [← hOrderEqNegL, ← HahnSeries.leadingCoeff_eq]
       exact mt HahnSeries.leadingCoeff_eq_zero.mp hy0
-    have hGapLe : L ∉ C.order_nonpos_and_gap_encard_eq := by
+    have hLNotCorner : L ∉ C.order_nonpos_and_gap_encard_eq := by
       intro hg
       obtain ⟨-, hyc⟩ := weightedSum_leading_coeff C'.f hMappedCoeffBelow y L hL
-      rw [hrep, hfMap, hC.zero L hg, HahnSeries.map_coeff, HahnSeries.coeff_zero, map_zero, mul_zero] at hyc
+      rw [hrep, hMapCoords, hC.zero L hg, HahnSeries.map_coeff, HahnSeries.coeff_zero, map_zero, mul_zero] at hyc
       exact hyL hyc
-    obtain ⟨hLow4, htop⟩ := weightedSum_leading_coeff u huCoeffBelow y L hL
-    rw [huLeadCoeff L hGapLe] at htop
+    obtain ⟨hTopBase, htop⟩ := weightedSum_leading_coeff u huCoeffBelow y L hL
+    rw [huLeadCoeff L hLNotCorner] at htop
     have hNonzero : (principalPartEval u y).coeff (-(L : ℤ)) ≠ 0 := by
       rw [htop]
       exact mul_ne_zero hyL (zpow_ne_zero _ μ.ne_zero)
-    have hBaseGe := order_eq_of_first_nonzero2 hNonzero hLow4
-    refine ⟨hBaseGe.trans hPointwise3.symm, ?_⟩
-    rw [HahnSeries.leadingCoeff_eq, hBaseGe, htop, HahnSeries.leadingCoeff_eq, hPointwise3, mul_comm]
-  obtain ⟨-, hIsIso, hLiftExists2⟩ := cells.hNormalFormData E g C' μ hMoveAux
-  obtain ⟨Φ, hΦ, hPhiSpec15⟩ := hLiftExists2 ι' horder
-  have hPhiMem11 : ∀ a : A, Φ (a.1.map ρ) = ι a := by
+    have hCompEq := order_eq_of_first_nonzero2 hNonzero hTopBase
+    refine ⟨hCompEq.trans hOrderEqNegL.symm, ?_⟩
+    rw [HahnSeries.leadingCoeff_eq, hCompEq, htop, HahnSeries.leadingCoeff_eq, hOrderEqNegL, mul_comm]
+  obtain ⟨-, hLiftStep, hLiftExists2⟩ := cells.hNormalFormData E g C' μ hMoveAux
+  obtain ⟨Φ, hΦ, hPhiProp⟩ := hLiftExists2 ι' horder
+  have hPhiComm : ∀ a : A, Φ (a.1.map ρ) = ι a := by
     intro a
-    have := hPhiSpec15 ⟨a.1.map ρ, hUnitStalk a.1 (by rw [hCA]; exact a.2)⟩
+    have := hPhiProp ⟨a.1.map ρ, hReduceAux a.1 (by rw [hCA]; exact a.2)⟩
     rw [← hEvalMap5 a]
     exact this.symm
-  obtain ⟨C'', hOtherStandard, -, hiso⟩ := hIsIso Φ hΦ
-  refine ⟨Φ, hΦ, hPhiMem11, C'', hOtherStandard, ?_⟩
+  obtain ⟨C'', hIsoWitness, -, hiso⟩ := hLiftStep Φ hΦ
+  refine ⟨Φ, hΦ, hPhiComm, C'', hIsoWitness, ?_⟩
   rw [← hiso.2]
   apply le_antisymm
   · show (Algebra.adjoin E (Set.range C'.f)).map (Φ : E⸨X⸩ →ₐ[E] E⸨X⸩) ≤ _
     rw [AlgHom.map_adjoin, Algebra.adjoin_le_iff]
     rintro _ ⟨_, ⟨l, rfl⟩, rfl⟩
-    exact Algebra.subset_adjoin ⟨b l, (hPhiMem11 (b l)).symm⟩
+    exact Algebra.subset_adjoin ⟨b l, (hPhiComm (b l)).symm⟩
   · rw [Algebra.adjoin_le_iff]
     rintro _ ⟨a, rfl⟩
-    exact Subalgebra.mem_map.mpr ⟨a.1.map ρ, hUnitStalk a.1 (by rw [hCA]; exact a.2), hPhiMem11 a⟩
+    exact Subalgebra.mem_map.mpr ⟨a.1.map ρ, hReduceAux a.1 (by rw [hCA]; exact a.2), hPhiComm a⟩
 
 end ArithmeticCore.MilnorWood2.Approximation3.AuxiliaryBounds3.NormalizedAutomorphism

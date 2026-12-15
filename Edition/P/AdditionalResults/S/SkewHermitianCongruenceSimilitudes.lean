@@ -79,8 +79,8 @@ theorem GoodReductionFinitenessBound.exists_graph_congruence_similitude [IsAddTo
     (hd : ∀ k, d k = 4 * b k ^ 2 + 1) {σ : Matrix ι ι R} (hσ : σᴴ = -σ) :
     ∃ a a', a ≠ a' ∧ ∃ u, IsGraphCongruenceSimilitude σ (d a) (d a') u := by
   choose γ g s s' h₁ h₂ h₃ h₄ k k' hk hγ using fun a => exists_skew_hermitian_block_factors (hd a) hσ
-  obtain ⟨a, a', ha, v, hWitness⟩ := h.exists_similitude_of_scaled_grams (fun a => by rw [hd]; omega) h₁ h₂ h₃ h₄
-  refine ⟨a, a', ha, _, hWitness, k a, k' a, v.toRows₂, hk a, ?_⟩
+  obtain ⟨a, a', ha, v, hvSpec⟩ := h.exists_similitude_of_scaled_grams (fun a => by rw [hd]; omega) h₁ h₂ h₃ h₄
+  refine ⟨a, a', ha, _, hvSpec, k a, k' a, v.toRows₂, hk a, ?_⟩
   rw [← Matrix.mul_assoc, hγ, ← fromRows_toRows v, fromBlocks_mul_fromRows]
   simp only [toRows₁_fromRows, toRows₂_fromRows, Matrix.one_mul, Matrix.zero_mul, add_zero, Matrix.smul_mul]
 

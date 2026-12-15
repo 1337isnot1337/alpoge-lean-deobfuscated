@@ -30,7 +30,7 @@ def ChartPairPattern.HasNondegenerateShiftChains (τ : ChartPairPattern s R) (ro
 def ChartPairPattern.toSelection (τ : ChartPairPattern s R) (A : ℕ) (root : Fin s.β.r) (h : τ.HasNondegenerateShiftChains root) : ChartPairSelection s τ.2.1 τ.2.2 where
   lines f := ChartFrameData.selectedBranchLines f.1.2.1
   ε f := if f.1.1 then 1 else 0
-  epsilon_le_one_hundredth f := by split_ifs <;> simp
+  hBoundOne6 f := by split_ifs <;> simp
   A := A
   pivot := τ.1
   first p := p.1.1
@@ -57,23 +57,23 @@ theorem ChartFrameData.ScaleParameterBounds.exists_shift_chain_witness (hT : Cha
   have hfin : ∀ l ∈ X.S, ∃ m n : Fin s.β.r → Fin s.β.r → Fin (R + 1),
       ScaledDifferenceBounds (FinitePlace.mk l).1 (U : X.F) C.a (fun i j => m i j) fun i j => n i j := by
     intro l hl
-    have hU3 : (U : X.F) ≠ 0 := Nat.cast_ne_zero.2 (by have := h.hUGe3; omega)
-    exact scaled_difference_bounds_of_log_bound hT _ hU3 (h.small l hl).1 C.injective (h.small l hl).2
+    have hUNe2 : (U : X.F) ≠ 0 := Nat.cast_ne_zero.2 (by have := h.hUGe3; omega)
+    exact scaled_difference_bounds_of_log_bound hT _ hUNe2 (h.small l hl).1 C.injective (h.small l hl).2
   have hinf : ∀ v : InfinitePlace X.F, ∃ m n : Fin s.β.r → Fin s.β.r → Fin (R + 1),
       ScaledDifferenceBounds v.1 (U : X.F)⁻¹ C.a (fun i j => m i j) fun i j => n i j := by
     intro v
     have hU : (2 : ℝ) ≤ U := by exact_mod_cast h.hUGe3
     have hvU : v.1 (U : X.F) = U := InfinitePlace.map_natCast v U
     have hw : v.1 (U : X.F)⁻¹ = (U : ℝ)⁻¹ := by rw [map_inv₀, hvU]
-    have hU3 : (U : X.F)⁻¹ ≠ 0 := inv_ne_zero (Nat.cast_ne_zero.2 (by have := h.hUGe3; omega))
-    refine scaled_difference_bounds_of_log_bound hT _ hU3 ?_ C.injective fun i j hij => ?_
+    have hUNe2 : (U : X.F)⁻¹ ≠ 0 := inv_ne_zero (Nat.cast_ne_zero.2 (by have := h.hUGe3; omega))
+    refine scaled_difference_bounds_of_log_bound hT _ hUNe2 ?_ C.injective fun i j hij => ?_
     · rw [hw]
       exact inv_lt_one_of_one_lt₀ (by linarith)
     · rw [hw, Real.log_inv, abs_neg, abs_of_nonneg (Real.log_nonneg (by linarith : (1 : ℝ) ≤ U))]
       exact h.injective10 v i j hij
-  choose nf binaryEquiv hmf using hfin
+  choose finChoice2 binaryEquiv hmf using hfin
   choose m768693 hInfDist hmi using hinf
-  let finiteData : ∀ l, l ∈ X.S → BranchClassPattern s.β.r R := fun l hl => (false, C.finitePlaceQuadruples l, nf l hl, binaryEquiv l hl)
+  let finiteData : ∀ l, l ∈ X.S → BranchClassPattern s.β.r R := fun l hl => (false, C.finitePlaceQuadruples l, finChoice2 l hl, binaryEquiv l hl)
   let infiniteData : InfinitePlace X.F → BranchClassPattern s.β.r R := fun v => (true, C.infinitePlaceQuadruples v, m768693 v, hInfDist v)
   let τ : ChartPairPattern s R := (a, {p | ∃ l ∉ X.S, C.pair l = p},
     {f | (∃ l, ∃ hl : l ∈ X.S, finiteData l hl = f) ∨ ∃ v, infiniteData v = f})

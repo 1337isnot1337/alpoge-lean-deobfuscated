@@ -289,7 +289,7 @@ private theorem change_support_weight_bound (hS : WittFiltrationCriterion) {K κ
     (fun v : CoordIndex (fun _ : μ => m + 1) => (p : ℤ) ^ v.1.2 * (((Γ : ℤ) - 2 * v.1.2) + c v.1.1))
     (weighted_support_mono _) (one_mem_weighted_support _) (weighted_support_mul_le _)
   dsimp only at h
-  obtain ⟨hAddRelation, hmul, hRealization⟩ := h
+  obtain ⟨hAddRelation, hmul, hBound⟩ := h
   have hη : ∀ i, WeightedCoeffCondition (p := p) (m := m)
       (weightedSupport (K := K) fun v : CoordIndex (fun _ : κ × μ => m + 1) =>
         (p : ℤ) ^ v.1.2 * (2 * (v.1.2 : ℤ) + (r v.1.1.1 + c v.1.1.2)))
@@ -318,19 +318,19 @@ private theorem change_support_weight_bound (hS : WittFiltrationCriterion) {K κ
         convert one_mem_weighted_support (K := K) _ using 2
         ring
       · exact Submodule.zero_mem _
-  have hmem := hRealization κ (fun i => (Γ : ℤ) - r i) _ hη I' I
+  have hmem := hBound κ (fun i => (Γ : ℤ) - r i) _ hη I' I
   have hbw := (mem_restrictSupport_iff _).1 hmem hb
   simp only [Set.mem_ofPred_eq] at hbw
   have e1 := weight_add_slot_offsets (p := p) (m := m) (fun j => 2 * (j : ℤ))
     (fun q : κ × μ => r q.1 + c q.2) b
   have e2 := weight_add_slot_offsets (p := p) (m := m) (fun j => (Γ : ℤ) - 2 * j) c I
-  have e3 := weight_add_slot_offsets (p := p) (m := m) (fun j => (Γ : ℤ) - 2 * j) (fun i => -r i) I'
-  have hEstimate12 : (fun v : CoordIndex (fun _ : κ => m + 1) =>
+  have hSum := weight_add_slot_offsets (p := p) (m := m) (fun j => (Γ : ℤ) - 2 * j) (fun i => -r i) I'
+  have hFunEq : (fun v : CoordIndex (fun _ : κ => m + 1) =>
         (p : ℤ) ^ v.1.2 * ((Γ - r v.1.1) - 2 * (v.1.2 : ℤ))) =
       fun v => (p : ℤ) ^ v.1.2 * (((Γ : ℤ) - 2 * v.1.2) + -r v.1.1) := funext fun v => by ring
-  dsimp only at e1 e2 e3
-  rw [hEstimate12] at hbw
-  rw [e1, e2, e3, ← index_cast_eq_weight hΓ, ← index_cast_eq_weight hΓ, ← twice_weight_eq_weight_twice] at hbw
+  dsimp only at e1 e2 hSum
+  rw [hFunEq] at hbw
+  rw [e1, e2, hSum, ← index_cast_eq_weight hΓ, ← index_cast_eq_weight hΓ, ← twice_weight_eq_weight_twice] at hbw
   rw [Fintype.sum_prod_type] at hbw
   simp only [add_mul, Finset.sum_add_distrib, neg_mul, Finset.sum_neg_distrib] at hbw
   simp only [mul_sub, Finset.sum_sub_distrib, Nat.cast_sum, Finset.mul_sum]
@@ -352,7 +352,7 @@ theorem linear_component : LinearChangeOfVariables := by
     have hw : (0 : ℤ) ≤
         (Finsupp.weight (fun v : CoordIndex (fun _ : κ × μ => m + 1) => v.1.2 * p ^ v.1.2) b : ℕ) :=
       Nat.cast_nonneg _
-    refine ⟨fun i0 => ?_, fun hK6 => ?_, by omega⟩
+    refine ⟨fun i0 => ?_, fun hIdx => ?_, by omega⟩
     · have hp := change_support_weight_bound hS hΓ (fun i => if i = i0 then (index p m Γ I : ℤ) + 1 else 0) 0 I' I hb
       have hm := change_support_weight_bound hS hΓ (fun i => if i = i0 then -((index p m Γ I : ℤ) + 1) else 0) 0 I' I hb
       simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Pi.zero_apply,
@@ -361,11 +361,11 @@ theorem linear_component : LinearChangeOfVariables := by
         by_contra hNonzero
         rcases lt_or_gt_of_ne hNonzero with h | h <;> nlinarith
       exact_mod_cast this
-    · have hp := change_support_weight_bound hS hΓ 0 (fun k => if k = hK6 then (index p m Γ I : ℤ) + 1 else 0) I' I hb
-      have hm := change_support_weight_bound hS hΓ 0 (fun k => if k = hK6 then -((index p m Γ I : ℤ) + 1) else 0) I' I hb
+    · have hp := change_support_weight_bound hS hΓ 0 (fun k => if k = hIdx then (index p m Γ I : ℤ) + 1 else 0) I' I hb
+      have hm := change_support_weight_bound hS hΓ 0 (fun k => if k = hIdx then -((index p m Γ I : ℤ) + 1) else 0) I' I hb
       simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Pi.zero_apply,
         Finset.sum_const_zero, add_zero] at hp hm
-      have : ((∑ i, slotDegree p b (i, hK6) : ℕ) : ℤ) = slotDegree p I hK6 := by
+      have : ((∑ i, slotDegree p b (i, hIdx) : ℕ) : ℤ) = slotDegree p I hIdx := by
         by_contra hNonzero
         rcases lt_or_gt_of_ne hNonzero with h | h <;> nlinarith
       exact_mod_cast this

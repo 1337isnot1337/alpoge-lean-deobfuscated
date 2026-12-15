@@ -89,7 +89,7 @@ theorem exists_fourfold_level_extension {K M : AlgebraicIntermediateField} [Numb
     rationalBlockProjection k (reindexRatPair q.symm a) ∈ integerLattice2 _ :=
     fun a o => mem_lattice_iff_blocks.1 (reindex_rat_pair_mem_lattice q.symm o)
   refine ⟨fun x => φ x.2 ∘ₗ rationalBlockProjection x.1 ∘ₗ reindexRatPair q.symm,
-    ⟨z.exists_model_with_given_periods, siegel_reindex2 q (siegel_block_diagonal fun _ => z.sg),
+    ⟨z.proj_compat, siegel_reindex2 q (siegel_block_diagonal fun _ => z.sg),
     ⟨fun x => period_compatible_comp2
     (period_compatible_comp2 l₁ (period_compatible_block_projection x.1)) (z.iso.lin x.2), fun a b => ?_,
       z.iso.3, fun x a o => z.iso.4 _ _ (mem a o _)⟩,
@@ -104,14 +104,14 @@ theorem exists_fourfold_level_extension {K M : AlgebraicIntermediateField} [Numb
   · simpa only [reindex_rat_pair_symm] using reindex_rat_pair_mem_lattice q
       (mem_lattice_iff_blocks.2 fun k =>
       z.low (rationalBlockProjection k (reindexRatPair q.symm a)) fun i => o (k, i))
-  obtain ⟨U', u₁, secondVolume⟩ := k N U d u
+  obtain ⟨U', u₁, hUSpec⟩ := k N U d u
   refine ⟨reindexRatPair q ∘ₗ blockDiagonalMap (fun _ => U') ∘ₗ reindexRatPair q.symm, fun x a => ?_,
     fun a o => ?_⟩
   · simp only [LinearMap.comp_apply, rr, block_projection_diagonal_map, u₁]
   · have := reindex_rat_pair_mem_lattice q ((mem_lattice_iff_blocks (a := blockDiagonalMap (fun _ =>
       U') (reindexRatPair q.symm a) - reindexRatPair q.symm a)).2 fun k => by
       rw [map_sub, block_projection_diagonal_map]
-      exact secondVolume _ (by simpa only [map_nsmul] using mem _ o k))
+      exact hUSpec _ (by simpa only [map_nsmul] using mem _ o k))
     rwa [map_sub, reindex_rat_pair_symm] at this
 
 theorem natAbs_le_three_pow_of_log_bound {a b : ℤ} {d n τ : ℕ} {s : ℝ} (h : d ≤ n ∧

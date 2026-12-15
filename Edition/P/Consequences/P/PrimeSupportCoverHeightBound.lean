@@ -20,18 +20,18 @@ private lemma log_norm_le_posLog_of_one_lt {v : HeightOneSpectrum (𝓞 F)} {z :
   have hN : (1 : NNReal) < Ideal.absNorm v.asIdeal :=
     NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v
   have h0 : v.valuation F z ≠ 0 := (zero_lt_one.trans h).ne'
-  have hVal2 : FinitePlace.mk v z =
+  have hPlaceEq : FinitePlace.mk v z =
       ((Ideal.absNorm v.asIdeal : NNReal) ^ (WithZero.unzero h0).toAdd : NNReal) := by
     rw [FinitePlace.mk_apply, FinitePlace.norm_embedding', toNNReal_neg_apply _ h0]
-  have hkBound5 : 1 < (Ideal.absNorm v.asIdeal : NNReal) ^ (WithZero.unzero h0).toAdd := by
+  have hOneLt : 1 < (Ideal.absNorm v.asIdeal : NNReal) ^ (WithZero.unzero h0).toAdd := by
     have := toNNReal_strictMono hN h
     rwa [map_one, toNNReal_neg_apply _ h0] at this
-  have hk : 1 ≤ (WithZero.unzero h0).toAdd := (one_lt_zpow_iff_right₀ hN).1 hkBound5
+  have hk : 1 ≤ (WithZero.unzero h0).toAdd := (one_lt_zpow_iff_right₀ hN).1 hOneLt
   have hle : (Ideal.absNorm v.asIdeal : NNReal) ≤
       (Ideal.absNorm v.asIdeal : NNReal) ^ (WithZero.unzero h0).toAdd := by
     simpa using zpow_le_zpow_right₀ hN.le hk
   have hle' : (Ideal.absNorm v.asIdeal : ℝ) ≤ FinitePlace.mk v z := by
-    rw [hVal2]; exact_mod_cast hle
+    rw [hPlaceEq]; exact_mod_cast hle
   have hpos : (0 : ℝ) < Ideal.absNorm v.asIdeal := by
     have : (1 : ℝ) < Ideal.absNorm v.asIdeal := by exact_mod_cast hN
     linarith
@@ -55,9 +55,9 @@ private lemma sum_posLog_le_logHeight {z : F} (S : Finset (HeightOneSpectrum (�
     intro v hWitness
     simp only [Finset.coe_union, Set.Finite.coe_toFinset]
     right
-    by_contra hzAux2
+    by_contra hNotLt9
     apply hWitness
-    have hle : v.valuation F z ≤ 1 := not_lt.1 hzAux2
+    have hle : v.valuation F z ≤ 1 := not_lt.1 hNotLt9
     have hN : (1 : NNReal) < Ideal.absNorm v.asIdeal :=
       NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v
     have h1 : toNNReal hN.ne_zero (v.valuation F z) ≤ 1 := (toNNReal_le_one_iff hN).2 hle
@@ -117,7 +117,7 @@ private lemma sum_biUnion_le_sum_of_nonneg {ι α : Type*} [DecidableEq α] (s :
 theorem prime_support_cover_height_bound : RadicalHeightSupportBound := by
   intro F _ _ s x hs _ _ hcover
   classical
-  have hlog : ∀ v : HeightOneSpectrum (𝓞 F), 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) := by
+  have hLogNonneg : ∀ v : HeightOneSpectrum (𝓞 F), 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) := by
     intro v
     apply log_nonneg
     exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).le
@@ -129,9 +129,9 @@ theorem prime_support_cover_height_bound : RadicalHeightSupportBound := by
     apply hWitness
     have hP : ¬ (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) := by
       intro hP
-      obtain ⟨z, hz, hzAux2⟩ := hcover v hP
+      obtain ⟨z, hz, hNotLt9⟩ := hcover v hP
       exact hvU (Finset.mem_coe.2 (Finset.mem_biUnion.2
-        ⟨z, hz, mem_primeSupport_of_valuation_ne_one (hs z hz) hzAux2⟩))
+        ⟨z, hz, mem_primeSupport_of_valuation_ne_one (hs z hz) hNotLt9⟩))
     beta_reduce
     rw [finsum_eq_if]
     exact ite_eq_right_iff.2 fun h ↦ absurd h hP
@@ -143,14 +143,14 @@ theorem prime_support_cover_height_bound : RadicalHeightSupportBound := by
     rw [finsum_eq_if]
     split_ifs
     · exact le_rfl
-    · exact hlog v
-  have h2 := sum_biUnion_le_sum_of_nonneg s primeSupportWithInverse hlog
+    · exact hLogNonneg v
+  have h2 := sum_biUnion_le_sum_of_nonneg s primeSupportWithInverse hLogNonneg
   have h3 : ∑ z ∈ s, ∑ v ∈ primeSupportWithInverse z, log (Ideal.absNorm v.asIdeal : ℝ) ≤
       ∑ z ∈ s, 2 * logHeight₁ z := Finset.sum_le_sum fun z _ ↦ sum_log_absNorm_le_two_logHeight z
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
-  have hHeight : ∑ z ∈ s, ht z = (∑ z ∈ s, logHeight₁ z) / finrank ℚ F := by
+  have hSumEq : ∑ z ∈ s, ht z = (∑ z ∈ s, logHeight₁ z) / finrank ℚ F := by
     simp only [ht, Finset.sum_div]
-  rw [logarithmicRadical2, hHeight, div_le_iff₀ hd, mul_assoc, div_mul_cancel₀ _ hd.ne', Finset.mul_sum]
+  rw [logarithmicRadical2, hSumEq, div_le_iff₀ hd, mul_assoc, div_mul_cancel₀ _ hd.ne', Finset.mul_sum]
   exact h1.trans (h2.trans h3)
 
 end ArithmeticResults

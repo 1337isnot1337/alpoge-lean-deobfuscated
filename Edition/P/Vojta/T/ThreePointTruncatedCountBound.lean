@@ -58,14 +58,14 @@ private lemma finsum_le_of_predicate_imp2 {α : Type*} {p q : α → Prop} {f : 
 theorem count_bound_of_stalk_vanishing : CountBoundOfStalkVanishing := by
   classical
   intro hWitness F _ _ inst x hx0 hx1
-  have hxLower : x - 1 ≠ 0 := sub_ne_zero.2 hx1
+  have hxSubOneNeZero : x - 1 ≠ 0 := sub_ne_zero.2 hx1
   have hS : {v : HeightOneSpectrum (𝓞 F) |
       v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1}.Finite := by
     refine (ArithmeticResults.valuationSupport x ∪ ArithmeticResults.valuationSupport (x - 1)).finite_toSet.subset ?_
     intro v hv'
     rcases hv' with h | h
     · exact Finset.mem_union_left _ ((ArithmeticResults.mem_valuationSupport_iff hx0).2 h)
-    · exact Finset.mem_union_right _ ((ArithmeticResults.mem_valuationSupport_iff hxLower).2 h)
+    · exact Finset.mem_union_right _ ((ArithmeticResults.mem_valuationSupport_iff hxSubOneNeZero).2 h)
   have hsum := finsum_le_of_predicate_imp2 (f := fun v : HeightOneSpectrum (𝓞 F) =>
       Real.log (Ideal.absNorm v.asIdeal : ℝ)) (fun _ => Real.log_natCast_nonneg _) hS
       (p := fun w => projectiveLineModel.IsBadPlace boundaryIdeal ![1, x] w)

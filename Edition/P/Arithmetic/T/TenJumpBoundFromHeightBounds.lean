@@ -27,8 +27,8 @@ end TenJumpHeightConsequence
 open TenJumpHeightConsequence in
 theorem ten_jump_bound_of_height_bounds (all : NineJumpHeightBounds) : TenJumpHeightConsequence := by
   intro A hA G' hG'
-  have hLoc : Local2 (jump2^[9] A) := hA.2.2.1 _ fun b => by simpa using hA.1.jump_iterate_mono 0 9 b
-  exact Compatibility.pair_place_sum_of_tangent_sum _ _ (lift_iterate_jump_of_succ_le hA.1 9 hG') hLoc.1.1 hLoc.1.2.2.2.2.2.2.2.2.1
+  have hJumpIter : Local2 (jump2^[9] A) := hA.2.2.1 _ fun b => by simpa using hA.1.jump_iterate_mono 0 9 b
+  exact Compatibility.pair_place_sum_of_tangent_sum _ _ (lift_iterate_jump_of_succ_le hA.1 9 hG') hJumpIter.1.1 hJumpIter.1.2.2.2.2.2.2.2.2.1
     (all A hA _ fun _ => le_rfl).1
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

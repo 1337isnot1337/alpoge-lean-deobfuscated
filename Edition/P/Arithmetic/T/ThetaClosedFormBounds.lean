@@ -12,7 +12,7 @@ namespace ArithmeticCore.ConstantTuple2
 
 theorem theta_eq_inv_nat (k s : ℕ) (hk : 1 ≤ k) :
     errorThreshold2 k s = 1 / ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) := by
-  have hkReal : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+  have hkPos24 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
   have hr : hEvalAux7 k / (k : ℝ) ^ 2 = 1 / (12 * (k : ℝ) ^ 4) := by unfold hEvalAux7; field_simp
   unfold errorThreshold2 growthScale quadraticFactor
   rw [if_neg one_ne_zero, hr, div_pow, one_pow]
@@ -36,7 +36,7 @@ theorem auxScale_eq_mul_thetaDenom (k s : ℕ) (hk : 1 ≤ k) :
 
 theorem tailThreshold_zero_lt_one (k s : ℕ) (hk : 1 ≤ k) (hs : s ≤ k) : tailOffsetBound k s 0 < 1 := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hkReal : (0 : ℝ) < k := by linarith
+  have hkPos24 : (0 : ℝ) < k := by linarith
   have hq : 0 < quadraticFactor k := by unfold quadraticFactor; positivity
   have hDivKSqEq : hEvalAux7 k / (k : ℝ) ^ 2 = 1 / (12 * (k : ℝ) ^ 4) := by unfold hEvalAux7; field_simp
   have hr0 : 0 ≤ hEvalAux7 k / (k : ℝ) ^ 2 := by rw [hDivKSqEq]; positivity
@@ -68,7 +68,7 @@ theorem tailThreshold_zero_lt_one (k s : ℕ) (hk : 1 ≤ k) (hs : s ≤ k) : ta
     rw [nsmul_eq_mul]
     have := mul_le_mul_of_nonneg_right hs' hr0
     split_ifs <;> linarith
-  have hProd : errorThreshold2 k s ≤ 1 / 2 := by
+  have hLeHalf : errorThreshold2 k s ≤ 1 / 2 := by
     rw [theta_eq_inv_nat k s hk]
     apply one_div_le_one_div_of_le (by norm_num)
     exact_mod_cast two_le_thetaDenom k s hk

@@ -15,7 +15,7 @@ theorem divisible_expansion_zero_of_admissible : DivisibleExpansionOrderZero := 
   intro p _ a b h om Q hom
   obtain ⟨u, v, g, w, rfl, hu, hrel, -⟩ := hom
   classical
-  have hPowBound8 : ∀ n : ℕ, (u ^ n).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (w * n) := by
+  have hPowHomog : ∀ n : ℕ, (u ^ n).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (w * n) := by
     intro n
     induction n with
     | zero => simpa using isWeightedHomogeneous_one (σ := Fin 2) (R := ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b)
@@ -35,7 +35,7 @@ theorem divisible_expansion_zero_of_admissible : DivisibleExpansionOrderZero := 
     simp only [map_mul, map_pow, mul_pow]
     rw [← pow_sub_mul_pow (Polynomial.C u) hi']
     ring
-  refine ⟨u ^ N, w * N, Q'.natDegree, fun j => Q'.coeff j, hPowBound8 N, hrel.pow_left, fun j => by simp, ?_⟩
+  refine ⟨u ^ N, w * N, Q'.natDegree, fun j => Q'.coeff j, hPowHomog N, hrel.pow_left, fun j => by simp, ?_⟩
   rw [← key, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_eq_sum_range]
 
 end ArithmeticCore.Roth2.MonicPolynomialData

@@ -38,17 +38,17 @@ private theorem value_frame_eq_localized (hIndexJ : SmoothPDerivationLift) (hP :
   have := (𝒜.loc a).smoothOverBase
   have hyx : y.comp ((𝒜.loc a).coord : 𝒮.Red →+* 𝒜.Loc a) =
       (algebraMap A (Localization.Away c)).comp x := RingHom.ext hy
-  obtain ⟨δ', hDeltaPos, hLimit4⟩ := hIndexJ p 𝒮.Base (𝒜.loc a).Red2 (Localization.Away c)
+  obtain ⟨δ', hDeltaSpec, hDeltaAux⟩ := hIndexJ p 𝒮.Base (𝒜.loc a).Red2 (Localization.Away c)
     (y.comp (𝒜.loc a).dualNumberDatum.base) 1 (fun t => algebraMap A _ (δ t)) <| by
       convert hδ.map (algebraMap A (Localization.Away c)) using 2
       · ext t; simp [(𝒜.loc a).hBaseCoord, hy]
       · exact (map_one _).symm
-  obtain ⟨δ₀, hDeltaMem2, ϖ, hδ₀, hF, hValuationAux12⟩ := hD.2 a
+  obtain ⟨δ₀, hDelta0Pos, ϖ, hδ₀, hF, hPiSpec⟩ := hD.2 a
   have key := hP p _ _ _ _ _ _ _ _ _ _ _ _ _ (𝒜.loc a).dualNumberDatum (𝒜.loc a).dualFormData _ _ _ _
-    ((𝒜.loc a).polynomialJacobianCoords f) ((𝒜.loc a).polynomialJacobianCoords f') δ₀ (hDeltaMem2 f) (hDeltaMem2 f') (ϖ f) (ϖ f') y δ' l.1 l.2
-    (𝒜.loc a).dual_form_orthonormal hδ₀ (hF f) (hF f') hDeltaPos
-  rw [← hValuationAux12, ← hValuationAux12, eval₂_map, eval₂_map, hyx] at key
-  simp only [(𝒜.loc a).hBaseCoord, hy, hLimit4] at key
+    ((𝒜.loc a).polynomialJacobianCoords f) ((𝒜.loc a).polynomialJacobianCoords f') δ₀ (hDelta0Pos f) (hDelta0Pos f') (ϖ f) (ϖ f') y δ' l.1 l.2
+    (𝒜.loc a).dual_form_orthonormal hδ₀ (hF f) (hF f') hDeltaSpec
+  rw [← hPiSpec, ← hPiSpec, eval₂_map, eval₂_map, hyx] at key
+  simp only [(𝒜.loc a).hBaseCoord, hy, hDeltaAux] at key
   simpa only [map_mul, map_pow, ProductCompatibility.value2, eval₂_comp_left, Function.comp_def] using key
 
 theorem value_frame_independence : FrameCrossAgreementReduction := by

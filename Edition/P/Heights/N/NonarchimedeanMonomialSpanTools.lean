@@ -80,10 +80,10 @@ theorem nz [IsAlgClosed K] (hNonarch7 : IsNonarchimedean v) (V : Submodule K (Z 
     induction s using Finset.induction_on with
     | empty => exact ⟨0, V.zero_mem, fun _ m => absurd m (Finset.notMem_empty _)⟩
     | insert j s _ ih =>
-      obtain ⟨f, coordForm, hf⟩ := ih
-      obtain ⟨g, hgZero2, hg⟩ := h (pt j)
+      obtain ⟨f, hfMem, hf⟩ := ih
+      obtain ⟨g, hgMem, hg⟩ := h (pt j)
       obtain ⟨c, hc⟩ := gen hNonarch7 (fun i => f (pt i)) fun i => g (pt i)
-      refine ⟨f + c • g, V.add_mem coordForm (V.smul_mem c hgZero2), fun i m => v.pos_iff.1 (lt_of_lt_of_eq ?_ (hc i).symm)⟩
+      refine ⟨f + c • g, V.add_mem hfMem (V.smul_mem c hgMem), fun i m => v.pos_iff.1 (lt_of_lt_of_eq ?_ (hc i).symm)⟩
       rcases Finset.mem_insert.1 m with rfl | m
       · exact lt_max_of_lt_right (v.pos hg)
       · exact lt_max_of_lt_left (v.pos (hf i m))
@@ -108,7 +108,7 @@ theorem hLim2 [IsAlgClosed K] (hNonarch7 : IsNonarchimedean v) (V : Submodule K 
         (D ≤ v ϖ * N → v (ξ (pt i) / θ (pt i)) ≤ v ϖ) ∧ (0 < N → N ≤ D → 1 ≤ v (ξ (pt i) / θ (pt i))) := by
   obtain ⟨c, hc⟩ := gen hNonarch7 (fun i => P (pt i) 0) fun i => P (pt i) 1
   obtain ⟨c', hc'⟩ := gen hNonarch7 (fun i => P' (pt i) 0) fun i => P' (pt i) 1
-  obtain ⟨thetaZero, m0, e0⟩ : ∃ thetaZero ∈ V, ∀ i, v (thetaZero (pt i)) = (⨆ j, v (P (pt i) j)) * ⨆ j, v (P' (pt i) j) :=
+  obtain ⟨prodFun, m0, e0⟩ : ∃ prodFun ∈ V, ∀ i, v (prodFun (pt i)) = (⨆ j, v (P (pt i) j)) * ⨆ j, v (P' (pt i) j) :=
     ⟨_, V.add_mem (V.add_mem (hP 0 0) (V.smul_mem c' (hP 0 1))) (V.smul_mem c (V.add_mem (hP 1 0) (V.smul_mem c' (hP 1 1)))),
       fun i => by
         rw [hFirstBound4, hFirstBound4, ← hc, ← hc', ← map_mul]
@@ -116,24 +116,24 @@ theorem hLim2 [IsAlgClosed K] (hNonarch7 : IsNonarchimedean v) (V : Submodule K 
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         ring⟩
   obtain ⟨η, m1, e1⟩ := nz hNonarch7 V pt h
-  obtain ⟨ε, ε0, e2⟩ := hSucc2 h0 h1 (fun i => thetaZero (pt i)) fun i => η (pt i)
-  obtain ⟨θ, hBound2_2, e3⟩ : ∃ θ ∈ V, ∀ i, v (θ (pt i)) = max (v (thetaZero (pt i))) (v (ε * η (pt i))) := by
-    obtain ⟨b, hb⟩ := gen hNonarch7 (fun i => thetaZero (pt i)) fun i => ε * η (pt i)
+  obtain ⟨ε, ε0, e2⟩ := hSucc2 h0 h1 (fun i => prodFun (pt i)) fun i => η (pt i)
+  obtain ⟨θ, hThetaMem, hThetaVal⟩ : ∃ θ ∈ V, ∀ i, v (θ (pt i)) = max (v (prodFun (pt i))) (v (ε * η (pt i))) := by
+    obtain ⟨b, hb⟩ := gen hNonarch7 (fun i => prodFun (pt i)) fun i => ε * η (pt i)
     exact ⟨_, V.add_mem m0 (V.smul_mem b (V.smul_mem ε m1)), hb⟩
-  obtain ⟨ξ, hMul2, hEstimate12⟩ : ∃ ξ ∈ V, ∀ i, v (ξ (pt i)) =
+  obtain ⟨ξ, hXiMem, hXiVal⟩ : ∃ ξ ∈ V, ∀ i, v (ξ (pt i)) =
       max (v (P (pt i) 0 * P' (pt i) 1 - P (pt i) 1 * P' (pt i) 0)) (v (ϖ * θ (pt i))) := by
     obtain ⟨b, hb⟩ := gen hNonarch7 (fun i => P (pt i) 0 * P' (pt i) 1 - P (pt i) 1 * P' (pt i) 0) fun i => ϖ * θ (pt i)
-    exact ⟨_, V.add_mem (V.sub_mem (hP 0 1) (hP 1 0)) (V.smul_mem b (V.smul_mem ϖ hBound2_2)), hb⟩
-  refine ⟨θ, hBound2_2, ξ, hMul2, fun i N D hN hD => ?_⟩
-  have t0 : 0 < v (θ (pt i)) := lt_of_lt_of_eq (lt_max_of_lt_right (v.pos (mul_ne_zero ε0 (e1 i)))) (e3 i).symm
-  have t1 : v (thetaZero (pt i)) = N := (e0 i).trans hN.symm
+    exact ⟨_, V.add_mem (V.sub_mem (hP 0 1) (hP 1 0)) (V.smul_mem b (V.smul_mem ϖ hThetaMem)), hb⟩
+  refine ⟨θ, hThetaMem, ξ, hXiMem, fun i N D hN hD => ?_⟩
+  have t0 : 0 < v (θ (pt i)) := lt_of_lt_of_eq (lt_max_of_lt_right (v.pos (mul_ne_zero ε0 (e1 i)))) (hThetaVal i).symm
+  have t1 : v (prodFun (pt i)) = N := (e0 i).trans hN.symm
   have t2 : N ≤ v (θ (pt i)) := by
-    rw [e3, t1]
+    rw [hThetaVal, t1]
     exact le_max_left _ _
-  rw [map_div₀, le_div_iff₀ t0, le_div_iff₀ t0, div_le_iff₀ t0, hEstimate12, ← hD, map_mul, one_mul]
+  rw [map_div₀, le_div_iff₀ t0, le_div_iff₀ t0, div_le_iff₀ t0, hXiVal, ← hD, map_mul, one_mul]
   refine ⟨v.pos_iff.1 t0, le_max_right _ _, fun l => max_le (l.trans (mul_le_mul_of_nonneg_left t2 (v.nonneg _))) le_rfl,
     fun hNPos33 l => le_max_of_le_left (le_trans ?_ l)⟩
-  rw [e3, max_eq_left (e2 i (v.pos_iff.1 (hNPos33.trans_eq t1.symm))), t1]
+  rw [hThetaVal, max_eq_left (e2 i (v.pos_iff.1 (hNPos33.trans_eq t1.symm))), t1]
 
 def monomialSpan2 (e : ℕ) (y : Z → ι → K) : Submodule K (Z → K) := .span K (Set.range fun (w : Fin e → ι) z => ∏ s, y z (w s))
 
@@ -187,13 +187,13 @@ theorem exists_diagonal_twisted_factorization [Fintype ι] {y : Z → ι → K} 
     ∃ M T : Matrix (Fin r) (Fin (Module.finrank K (monomialSpan2 k fun z : S => y z))) K, Function.Injective T.mulVec ∧
       ∀ u : Fin r → Z, (∀ i, u i ∈ S ∧ θ (u i) ≠ 0) →
         (of fun i l => g l (u i)) * M = diagonal (fun i => ξ (u i) / θ (u i)) * (of fun i l => g l (u i)) * T := by
-  obtain ⟨H, harm, approxShiftWithLevel⟩ := exists_independent_restriction_lifts k y S
-  choose M hM using fun j => sp _ (mul_mem_monomial_span (harm j) hξ)
-  choose T hT using fun j => sp _ (mul_mem_monomial_span (harm j) hθ)
+  obtain ⟨H, hHomog, hHSpec⟩ := exists_independent_restriction_lifts k y S
+  choose M hM using fun j => sp _ (mul_mem_monomial_span (hHomog j) hξ)
+  choose T hT using fun j => sp _ (mul_mem_monomial_span (hHomog j) hθ)
   refine ⟨of fun l j => M j l, of fun l j => T j l, (injective_iff_map_eq_zero (of fun l j => T j l).mulVecLin).2 fun c hc =>
-    approxShiftWithLevel c fun w hw => ?_, fun u hu => Matrix.ext fun i j => ?_⟩
+    hHSpec c fun w hw => ?_, fun u hu => Matrix.ext fun i j => ?_⟩
   · have c0 : ∀ l, ∑ j, T j l * c j = 0 := congrFun hc
-    have hG7 : ∀ i, (∑ j, c j • H j) (z i) = 0 := fun i => (mul_eq_zero.1 (by
+    have hSumZero : ∀ i, (∑ j, c j • H j) (z i) = 0 := fun i => (mul_eq_zero.1 (by
       have t : ∀ j, c j * H j (z i) * θ (z i) = ∑ l, T j l * c j * g l (z i) := fun j => by
         have s : H j (z i) * θ (z i) = _ := hT j _ (hz i).1
         rw [mul_assoc, s, Finset.mul_sum]
@@ -201,13 +201,13 @@ theorem exists_diagonal_twisted_factorization [Fintype ι] {y : Z → ι → K} 
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, t]
       rw [Finset.sum_comm]
       simp only [← Finset.sum_mul, c0, zero_mul, Finset.sum_const_zero])).resolve_right (hz i).2
-    have ControlAssignment : (∑ j, c j • H j) ∈ monomialSpan2 k y := Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (harm j)
-    generalize (∑ j, c j • H j) = G at hG7 ControlAssignment
+    have hSumMem : (∑ j, c j • H j) ∈ monomialSpan2 k y := Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hHomog j)
+    generalize (∑ j, c j • H j) = G at hSumZero hSumMem
     obtain ⟨m, mm, m0⟩ := exists_monomial_ne_zero hyNeZero4 e w
-    obtain ⟨b, hb⟩ := sp _ (mul_mem_monomial_span ControlAssignment mm)
+    obtain ⟨b, hb⟩ := sp _ (mul_mem_monomial_span hSumMem mm)
     have hBetaNonneg8 : b = 0 := Matrix.eq_zero_of_mulVec_eq_zero d (funext fun i => by
       have s : G (z i) * m (z i) = _ := hb _ (hz i).1
-      rw [hG7, zero_mul] at s
+      rw [hSumZero, zero_mul] at s
       exact (Finset.sum_congr rfl fun l _ => mul_comm _ _).trans s.symm)
     have s : G w * m w = _ := hb w hw
     simp only [hBetaNonneg8, Pi.zero_apply, zero_mul, Finset.sum_const_zero] at s

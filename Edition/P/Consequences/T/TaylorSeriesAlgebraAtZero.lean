@@ -95,12 +95,12 @@ private theorem eventually_zero_of_taylor_series_eq_zero {f : ℂ → ℂ} (hf :
   simp [hz]
 
 theorem taylor_series_solves_local_relation {j₀ u : ℂ} {ψ : ℂ → ℂ} (hψ : AnalyticAt ℂ ψ 0) (h0 : ψ 0 = 0)
-    (h1 : deriv ψ 0 = u) (hOrdAux : ∀ᶠ s in 𝓝 0, adaptedLiftDifferentialResidual j₀ ψ s = 0) :
+    (h1 : deriv ψ 0 = u) (hEventuallyZero7 : ∀ᶠ s in 𝓝 0, adaptedLiftDifferentialResidual j₀ ψ s = 0) :
     IsNormalizedSchwarzianSolution j₀ u (taylorSeries2 ψ) := by
   have d1 : AnalyticAt ℂ (deriv ψ) 0 := hψ.deriv
   have d2 : AnalyticAt ℂ (deriv (deriv ψ)) 0 := d1.deriv
   have d3 : AnalyticAt ℂ (deriv (deriv (deriv ψ))) 0 := d2.deriv
-  have hT : taylorSeries2 (adaptedLiftDifferentialResidual j₀ ψ) = 0 := taylor_series_eq_zero_of_eventually_zero hOrdAux
+  have hT : taylorSeries2 (adaptedLiftDifferentialResidual j₀ ψ) = 0 := taylor_series_eq_zero_of_eventually_zero hEventuallyZero7
   refine ⟨?_, ?_, ?_⟩
   · rw [← coeff_zero_eq_constantCoeff_apply, coeff_taylorSeries]
     simp [h0]

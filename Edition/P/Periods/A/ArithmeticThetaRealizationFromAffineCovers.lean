@@ -17,7 +17,7 @@ variable {g k : ℕ} {C : Type} [AddCommGroup C] {Γ : Subgroup (RingAut ℂ)} (
 
 private theorem isLatticeSection_of_theta2 {F : RealCoordinatePair (Fin g) → ℂ} (h : X.IsThetaForm3 F) :
     IsPeriodicThetaForm X.Ω (X.map.comp (ratPairToRealHom g)).ker (16 ^ 2) fun a => F (16 • a) := by
-  obtain ⟨⟨f, hf, e⟩, remaining_condition⟩ := h
+  obtain ⟨⟨f, hf, e⟩, hSecond⟩ := h
   refine ⟨⟨fun z => f ((16 : ℂ) • z), by fun_prop, fun a => ?_⟩, fun l hl =>
     funext fun a => ?_⟩
   · simp only [e, ← Nat.cast_smul_eq_nsmul ℝ, Prod.smul_fst, complexify_vector_smul, period_map_smul,
@@ -26,7 +26,7 @@ private theorem isLatticeSection_of_theta2 {F : RealCoordinatePair (Fin g) → �
     congr 2
     push_cast
     ring
-  rw [← congrFun (remaining_condition _ hl) (16 • a), twisted_translate, twisted_translate, smul_add,
+  rw [← congrFun (hSecond _ hl) (16 • a), twisted_translate, twisted_translate, smul_add,
     symplectic_pairing_nsmul_left, symplectic_pairing_nsmul_right]
   congr 2
   push_cast
@@ -76,7 +76,7 @@ theorem exists_compatible_system : ∃ Y, X.IsRefinement Y := by
     have := QuotientAddGroup.eq_iff_sub_mem.1 ((hΦ σ _ _ fun _ => hb).symm.trans h)
     rw [AddMonoidHom.mem_ker, map_sub, sub_eq_zero] at this
     exact hb.trans this
-  have move_agreeOn {σ n a a'} (h : MapsDivided (Φ σ) n a a') :
+  have hActionMap {σ n a a'} (h : MapsDivided (Φ σ) n a a') :
       X.action σ (X.map ((n : ℝ)⁻¹ • rationalToRealPair a)) = X.map ((n : ℝ)⁻¹ • rationalToRealPair a') := by
     simpa [π, ratPairToRealHom, rat_to_real_smul] using (action _ _ _).1 h
   refine ⟨⟨X.Ω, π.ker, Φ, X.isPeriodMatrix, X.ne_zero, fun a h =>
@@ -87,8 +87,8 @@ theorem exists_compatible_system : ∃ Y, X.IsRefinement Y := by
     refine ⟨8 * N, n₀, fun a' b' h h' => ?_⟩
     obtain ⟨F, -, -, law⟩ := X.conjugate σ
     obtain ⟨U, d, hU⟩ := law (N * (8 * N)) (by positivity)
-    replace h := move_agreeOn h
-    replace h' := move_agreeOn h'
+    replace h := hActionMap h
+    replace h' := hActionMap h'
     rw [← nsmul_inv_smul2 n₀ (rationalToRealPair a), ← mul_smul] at ha
     rw [← nsmul_inv_smul2 n₀ (rationalToRealPair b), ← mul_smul] at hb
     rw [← Complex.ofReal_ratCast, ← Complex.ofReal_ratCast, ← symplectic_real_pair_cast,
@@ -104,16 +104,16 @@ theorem exists_compatible_system : ∃ Y, X.IsRefinement Y := by
     obtain ⟨u, hu⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel (show X.map (U x - x') = 0 by
       rw [map_sub, ← (hU x ha).1, h, sub_self])
       ((torsion_iff_of_action (hU y hb).1 _).2 hb)
-    obtain ⟨v, hWitness⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel ((torsion_iff_of_action h _).2 ha)
+    obtain ⟨v, hvEq⟩ := GaloisThetaSystem2.pairing_integral_of_mem_kernel ((torsion_iff_of_action h _).2 ha)
       (show X.map (U y - y') = 0 by rw [map_sub, ← (hU y hb).1, h', sub_self])
     rw [map_nsmul, map_nsmul, ← add_sub_cancel x' (U x), smul_add, symplectic_add_left] at e
     nth_rewrite 1 [← add_sub_cancel y' (U y)] at e
     simp only [smul_add, symplectic_add_right, symplectic_pairing_nsmul_left,
-      symplectic_pairing_nsmul_right] at e hu hWitness ⊢
+      symplectic_pairing_nsmul_right] at e hu hvEq ⊢
     refine ((congrArg (fun t => σ.1 (expPiI t)) (by
       push_cast; ring)).trans e).trans (exp_pi_i_eq_of_add_two_int (4 * (u + v)) ?_)
     rw [Int.cast_mul, Int.cast_add, ← Complex.ofReal_intCast u, ← Complex.ofReal_intCast v, ← hu,
-      ← hWitness]
+      ← hvEq]
     push_cast
     ring
   · have : NeZero (16 * k) := ⟨mul_ne_zero (by norm_num) X.ne_zero⟩
@@ -134,7 +134,7 @@ theorem exists_compatible_system : ∃ Y, X.IsRefinement Y := by
     obtain ⟨N, N₀, ha, -⟩ := order a a
     refine ⟨N, N₀, fun a' h => ?_⟩
     simpa only [mul_smul, nsmul_inv_smul2 N₀] using c N _ _ N₀ (by
-      rwa [sq, mul_smul, nsmul_inv_smul2 N₀]) (move_agreeOn h)
+      rwa [sq, mul_smul, nsmul_inv_smul2 N₀]) (hActionMap h)
 
 noncomputable def scale_transfer_props {t : ℕ} (t₀ : t ≠ 0) : GaloisThetaSystem2 g (t * k) C Γ where
   Ω := X.Ω
@@ -288,7 +288,7 @@ theorem AnalyticUniformization2.CoversSystem.exists_abelianVariety_realization [
     obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP]
     exact ⟨a, (hN a).symm, (hT _).trans (congrArg u (by simp))⟩
-  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, ⟨c.U, c.t, c.hSegment, c.cover, c.one, c.inf, c.mul,
+  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, ⟨c.U, c.t, c.hAffine6, c.cover, c.one, c.inf, c.mul,
     c.gen⟩,
     u.comp P.toLinearEquiv.toAddMonoidHom,
       galois_descent_of_period_matrices.isomorphic_of_equivariant_period_equiv F F' (L.symm.trans T.symm.toLinearEquiv) (fun z => ?_)

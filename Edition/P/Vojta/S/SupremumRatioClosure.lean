@@ -31,10 +31,10 @@ theorem iSup_of_fewOptimal (ha : AlgebraicClosureRules) {I : P → Type} {F : �
   refine supRatio_of_div hN' hD (fun π τ => (Finset.prod_pos fun j _ => hb ⟨π, j⟩ τ).ne') fun π τ => ?_
   have hB : 0 < ∏ j, b ⟨π, j⟩ τ := Finset.prod_pos fun j _ => hb ⟨π, j⟩ τ
   have key : ∀ i, (∏ j, if i = j then a ⟨π, i⟩ τ else b ⟨π, j⟩ τ) = F π τ i * ∏ j, b ⟨π, j⟩ τ := fun i => by
-    have chartData4 : F π τ i = a ⟨π, i⟩ τ / b ⟨π, i⟩ τ := e ⟨π, i⟩ τ
+    have hFEq : F π τ i = a ⟨π, i⟩ τ / b ⟨π, i⟩ τ := e ⟨π, i⟩ τ
     rw [← Finset.mul_prod_erase Finset.univ (fun j => if i = j then a ⟨π, i⟩ τ else b ⟨π, j⟩ τ)
         (Finset.mem_univ i),
-      ← Finset.mul_prod_erase Finset.univ (fun j => b ⟨π, j⟩ τ) (Finset.mem_univ i), chartData4, if_pos rfl,
+      ← Finset.mul_prod_erase Finset.univ (fun j => b ⟨π, j⟩ τ) (Finset.mem_univ i), hFEq, if_pos rfl,
       Finset.prod_congr (f := fun j => if i = j then a ⟨π, i⟩ τ else b ⟨π, j⟩ τ) (g := fun j => b ⟨π, j⟩ τ) rfl
         fun j hj => if_neg (Finset.ne_of_mem_erase hj).symm,
       ← mul_assoc, div_mul_cancel₀ _ (hb ⟨π, i⟩ τ).ne']
@@ -95,11 +95,11 @@ theorem ratio_rules_statement_holds : ratioRulesStatement := by
       (supRatio_pull ha hf (ShiftChainCondition.sigma2 .id')) fun _ => Finset.univ) fun π τ => ?_
     show _ = ∏ _i : Fin (n π), f π τ
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · intro P _ V I J f j hI hIndexJ
+  · intro P _ V I J f j hI hJ
     refine cases_of_predicate ha (fun π => ∃ a, j π = .inl a) ?_ ?_
     · refine supRatio_congr (hI _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose π.2) fun π τ => ?_
       exact congrArg (f π.1 τ) (Classical.choose_spec π.2)
-    · refine supRatio_congr (hIndexJ _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose (exists_inr_of_not_exists_inl _ π.2))
+    · refine supRatio_congr (hJ _ Subtype.val (ShiftChainCondition.val .id') fun π => Classical.choose (exists_inr_of_not_exists_inl _ π.2))
         fun π τ => ?_
       exact congrArg (f π.1 τ) (Classical.choose_spec (exists_inr_of_not_exists_inl _ π.2))
   · intro P _ V I f hI hf

@@ -1,0 +1,35 @@
+/- Reading edition
+Obtains the frame gradings of orbit lines statement by feeding all previously proved
+ingredient lemmas into the main assembly theorem.
+-/
+
+module
+
+public import P.Zeta.F.FrameGradingsFromOrbitLineLaws
+public import P.Zeta.C.CoordinateFiltrationRenamingProof
+public import P.Zeta.C.ColumnTorusRenamingProof
+public import P.Zeta.O.OrbitLineRealizationExistenceProof
+public import P.Zeta.T.TaggedCoordinateRenamingProof
+public import P.Zeta.R.RealizedLineRenamingReduction
+public import P.Zeta.T.TaggedBasisTransport
+public import P.Zeta.D.DigitShearCompatibility
+public import P.Zeta.O.OrbitFrameBaseLawProof
+public import P.Zeta.F.FrameCombinationCongruenceProof
+public import P.Zeta.F.FrameCombinationRenaming
+public import P.Zeta.O.OrbitFramePullbackLaw
+public import P.Zeta.T.TaggedGradingCancellationProof
+public import P.Zeta.T.TransportedColumnApproximationProof
+public import P.Zeta.C.CommonCompatibleColumnExtensionProof
+public import P.Zeta.W.WeightedBasisLineGradingProof
+
+@[expose] public section
+
+noncomputable section
+namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
+open ZetaTheory.WittFrameConstruction
+
+theorem scheme_combination_exists_of_orbit_lines : SchemeCombinationExistenceOfOrbitLines :=
+  scheme_combination_exists_of_realization_laws exists_realization_of_orbit_lines coordinate_renaming_spec realized_line_compatibility_of_renaming realized_combination_identity realized_combination_congr realized_combination_rename exists_integral_matrix_basis_realization realized_combination_integral_pullback transported_grading_cancels_on_steps
+    transported_grading_torus_limit exists_common_grading_for_extended_families scheme_shear_invariance exists_compatible_grading_for_linear_combo coordinate_hyperplane_value_and_support compatible_coordinate_grading_rename
+
+end ZetaTheory.WittFrameConstruction.WittCoordinates2

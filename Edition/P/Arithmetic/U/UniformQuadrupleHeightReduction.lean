@@ -11,7 +11,7 @@ namespace ArithmeticCore.DiophantineExamples.Field
 open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
-section Inputs
+section Auxiliary69
 def TupleHeightConductorBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :=
   ∀ g n : ℕ, n ≤ g → ∀ (F : Type) [Field F] [NumberField F] (x : Fin n → F),
     (∃ H : MvPolynomial (Fin n) ℤ, H ≠ 0 ∧ Bounded2 (e g) H ∧ aeval x H = 0) ∨
@@ -34,7 +34,7 @@ def HeightInvariantUnderEmbedding2 : Prop := ∀ (F M : Type) [Field F] [NumberF
 def BoundedCommonExtension (G : ℕ → ℕ) : Prop := ∀ (m : ℕ) (F E : Type) [Field F] [NumberField F] [Field E] [NumberField E],
   finrank ℚ F * finrank ℚ E ≤ m → ∃ (M : Type) (_ : Field M) (_ : NumberField M) (_ : F →+* M) (_ : E →+* M),
     DegreeDiscriminantBounded m (G m * (1 + Real.log |(discr F : ℝ)| + Real.log |(discr E : ℝ)|)) M
-end Inputs
+end Auxiliary69
 
 def smallOrderCount {F : Type} [Field F] [NumberField F] (s : Fin 4 → F) : ℝ := primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
   ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧ v.valuation F (s i / s j) < 1 ∧
@@ -51,20 +51,20 @@ section
 variable (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ) {k : Type} [Field k]
 structure Frame (s : Fin 4 → k) (b x y : k) : Prop where
   size : Bounded2 n Ψ ∧ ∀ i j, (c i j).natAbs ≤ 2 ^ n
-  exists_torsion_mul_eval_ne_zero : Irreducible (map (Int.castRingHom ℚ) Ψ)
+  irred2 : Irreducible (map (Int.castRingHom ℚ) Ψ)
   inf : (top Ψ).natDegree = Ψ.totalDegree ∧ (top Ψ).Separable ∧ ∀ i, IsCoprime (top Ψ) (ratio_scalar_descends c 0 1 Polynomial.X i)
   sum : ∀ j, ∑ i, c i j = 0
-  jet_block_map_eq_top : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
   point : NondegenerateZeroSum s ∧ (∀ i, s i = b * ratio_scalar_descends c 1 x y i) ∧ aeval ![x, y] Ψ = 0
 def IsBoundedSeparablePolynomial : Prop := (f.map (Int.castRingHom ℚ)).Separable ∧ f.natDegree ≤ 6 * n ^ 2 ∧ ∀ i, |f.coeff i| ≤ coeffHeightBound2 n
 variable (Φ : MvPolynomial (Fin 2) k) (Q : k → Prop)
 def SingularRootsCondition : Prop := ∀ x y : k, eval ![x, y] Φ = 0 → (eval ![x, y] (pderiv 1 Φ) = 0 ∨ ∃ i, ratio_scalar_descends c 1 x y i = 0) →
   Polynomial.aeval x f = 0
 structure IsPlaneCurveModel (L : Type) [Field L] [Algebra k L] (x y : L) : Prop where
-  exists_torsion_mul_eval_ne_zero : Irreducible Φ ∧ Φ.totalDegree ≤ n
+  irred2 : Irreducible Φ ∧ Φ.totalDegree ≤ n
   inf : ∀ t : Polynomial k, t = aeval ![1, Polynomial.X] (homogeneousComponent Φ.totalDegree Φ) →
     t.natDegree = Φ.totalDegree ∧ t.Separable ∧ ∀ i, IsCoprime t (ratio_scalar_descends c 0 1 Polynomial.X i)
-  jet_block_map_eq_top : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
+  compat17 : ∀ v : Fin 4 → ℤ, ∑ i, v i = 0 → ∃ z x y, v = ratio_scalar_descends c z x y
   cover : IsBoundedSeparablePolynomial n f ∧ SingularRootsCondition c f Φ
   field : IsCurveFunctionField k L ∧ Transcendental k x ∧ k⟮x, y⟯ = ⊤ ∧ aeval ![x, y] Φ = 0 ∧ NondegenerateZeroSum (ratio_scalar_descends c 1 x y)
 def PlaceCountInequality {L : Type} [Field L] [Algebra k L] (x y : L) : Prop := ∃ (T : Finset (Valuation L Γ))

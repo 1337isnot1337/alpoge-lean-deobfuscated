@@ -16,7 +16,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open NumberField Module MvPolynomial SquarefreeHomogeneousForm SquarefreeHomogeneousForm.GrowthParameters
+open NumberField Module MvPolynomial Poly3 Poly3.params5
 
 private lemma cubic_eq_sub_monomials (R : Type) [CommRing R] :
     (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) R) =
@@ -117,7 +117,7 @@ theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [Nu
     _ = 9 * B * e₀.factorial * (1 + L) := by ring
 
 theorem projective_exponent_pos {n : ℕ} (hn : 0 < n) : 1 ≤ projectiveExponent n :=
-  Nat.mul_pos (by omega) (pow_pos (by unfold E.PrimeLifting.levelParameter2; omega) 2)
+  Nat.mul_pos (by omega) (pow_pos (by unfold E.Lifting6.levelParameter2; omega) 2)
 
 variable (slope : LatticeRealizationOfStageHypotheses)
 include slope
@@ -152,7 +152,7 @@ end
 end
 
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open E E.TowerArith HeightElimination SquarefreeHomogeneousForm SquarefreeHomogeneousForm.GrowthParameters NumberField
+open E E.TowerArith HeightElimination Poly3 Poly3.params5 NumberField
 open StatementData (expTower)
 
 open HasUniformCoordinateApproximation (below_absorb_offset imported_below_of_le_two_pow_of_le)

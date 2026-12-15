@@ -56,11 +56,11 @@ theorem deriv_order_of_order_one {z : L} (hz : IsSeparatingElement k z) {P : Pla
   have hfNe15 : f ≠ 0 := by
     rintro rfl
     simp [Place2.ord2] at hf
-  obtain ⟨hNonzero, hValEq⟩ := valuation_derivative_eq_sub_one P hfNe15 (by rw [hf]; simp)
+  obtain ⟨hOrderEq, hValEq⟩ := valuation_derivative_eq_sub_one P hfNe15 (by rw [hf]; simp)
   have hu0 : derivativeWrt k z P.u ≠ 0 := left_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hz P)
   rw [derivative_chain_rule2 hz (uniformizer_isSeparating P) f]
-  refine ⟨mul_ne_zero hu0 hNonzero, ?_⟩
-  rw [P.order_mul3 hu0 hNonzero, hValEq, hf, sub_self, add_zero, Place2.ord2, valuation_deriv_uniformizer hz P,
+  refine ⟨mul_ne_zero hu0 hOrderEq, ?_⟩
+  rw [P.order_mul3 hu0 hOrderEq, hValEq, hf, sub_self, add_zero, Place2.ord2, valuation_deriv_uniformizer hz P,
     WithZero.log_exp]
 
 theorem pluricanonical_change_parameter {x z : L} (hx : IsSeparatingElement k x) (hz : IsSeparatingElement k z) (n : ℕ) (h : L) :
@@ -70,10 +70,10 @@ theorem pluricanonical_change_parameter {x z : L} (hx : IsSeparatingElement k x)
   · simp
   have hn : (derivativeWrt k x z ^ n)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ hw)
   have hq : h / derivativeWrt k x z ^ n ≠ 0 := div_ne_zero hh (pow_ne_zero _ hw)
-  have hWeightEq : principalDivisorOfFunction k (h / derivativeWrt k x z ^ n) = principalDivisorOfFunction k h - (n : ℤ) • principalDivisorOfFunction k (derivativeWrt k x z) := by
+  have hWeightQuot : principalDivisorOfFunction k (h / derivativeWrt k x z ^ n) = principalDivisorOfFunction k h - (n : ℤ) • principalDivisorOfFunction k (derivativeWrt k x z) := by
     rw [div_eq_mul_inv, principal_divisor_mul hh hn, ← zpow_natCast, ← zpow_neg, principal_divisor_zpow, neg_smul,
       ← sub_eq_add_neg]
-  rw [pluricanonicalSpace, pluricanonicalSpace, mem_riemann_roch_iff_effective hh, mem_riemann_roch_iff_effective hq, differentialDivisor_change hx hz, hWeightEq, smul_add]
+  rw [pluricanonicalSpace, pluricanonicalSpace, mem_riemann_roch_iff_effective hh, mem_riemann_roch_iff_effective hq, differentialDivisor_change hx hz, hWeightQuot, smul_add]
   have e : principalDivisorOfFunction k h - (n : ℤ) • principalDivisorOfFunction k (derivativeWrt k x z) + ((n : ℤ) • differentialDivisor k x + (n : ℤ) • principalDivisorOfFunction k (derivativeWrt k x z)) =
       principalDivisorOfFunction k h + (n : ℤ) • differentialDivisor k x := by abel
   rw [e]

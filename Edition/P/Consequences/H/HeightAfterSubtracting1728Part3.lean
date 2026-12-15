@@ -21,10 +21,10 @@ theorem height_sub_1728_le {K : Type} [Field K] [NumberField K] (x : K) : ht (x 
     have hc : (1728 : K) = ((1728 : ℤ) : K) := by norm_num
     rw [hc, ht_intCast2]
     norm_num
-  have hlog : Real.log 1728 + Real.log 2 = Real.log 3456 := by
+  have hLogSum : Real.log 1728 + Real.log 2 = Real.log 3456 := by
     rw [← Real.log_mul (by norm_num) (by norm_num)]
     norm_num
   calc ht (x - 1728) ≤ ht x + ht (1728 : K) + Real.log 2 := ht_sub_le x 1728
-    _ = ht x + Real.log 3456 := by rw [h1728, add_assoc, hlog]
+    _ = ht x + Real.log 3456 := by rw [h1728, add_assoc, hLogSum]
 
 end ArithmeticResults

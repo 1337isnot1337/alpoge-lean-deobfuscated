@@ -99,7 +99,7 @@ theorem exists_reduction_of_fraction_reps (V : ValuationSubring k) (r : V →+* 
     ∃ R : FrobeniusPointReduction k L residueField6 boundedField, R.baseValuationSubring = V ∧ (∀ a : V, R.reduceBase a = r a) ∧
       ∀ a : A, (a : L) ∈ R.W ∧ R.residueMap8 a = ρ a := by
   classical
-  have hNE : ∀ {b : A}, ρ b ≠ 0 → (b : L) ≠ 0 := fun {b} hb h => hb (by
+  have hCoeNe : ∀ {b : A}, ρ b ≠ 0 → (b : L) ≠ 0 := fun {b} hb h => hb (by
     rw [show b = 0 from Subtype.ext h, map_zero])
   let W : ValuationSubring L :=
     { toSubring := localizationAtKernel ρ
@@ -115,20 +115,20 @@ theorem exists_reduction_of_fraction_reps (V : ValuationSubring k) (r : V →+* 
         · left
           refine ⟨b, hb, ?_⟩
           have e : algebraMap k L c * a / b * b = algebraMap k L ((⟨c, hc⟩ : V) : k) * a := by
-            rw [div_mul_cancel₀ _ (hNE hb)]
+            rw [div_mul_cancel₀ _ (hCoeNe hb)]
           rw [e]
           exact mul_mem (hBaseMem14 _) a.2
         · right
           refine ⟨a, ha, ?_⟩
           have e : (algebraMap k L c * a / b)⁻¹ * a = algebraMap k L ((⟨c⁻¹, hc⟩ : V) : k) * b := by
-            have := hNE ha
+            have := hCoeNe ha
             have : algebraMap k L c ≠ 0 := (_root_.map_ne_zero _).2 hc0
             simp only [map_inv₀]
             field_simp
           rw [e]
           exact mul_mem (hBaseMem14 _) b.2 }
-  have hMemW7 : ∀ {f : L}, f ∈ W ↔ ∃ b : A, ρ b ≠ 0 ∧ f * b ∈ A := Iff.rfl
-  have hRadical : W.comap (algebraMap k L) = V := by
+  have hMemW : ∀ {f : L}, f ∈ W ↔ ∃ b : A, ρ b ≠ 0 ∧ f * b ∈ A := Iff.rfl
+  have hComap : W.comap (algebraMap k L) = V := by
     ext c
     rw [ValuationSubring.mem_comap]
     constructor
@@ -146,7 +146,7 @@ theorem exists_reduction_of_fraction_reps (V : ValuationSubring k) (r : V →+* 
       rw [e, map_mul, hρ, hr0, map_zero, zero_mul]
     · intro hc
       exact ⟨1, by simp, by simpa using hBaseMem14 ⟨c, hc⟩⟩
-  have hMapEq22 : ∀ (a : A) (h : (a : L) ∈ W), localizedHom ρ ⟨a, h⟩ = ρ a := by
+  have hRhoExt : ∀ (a : A) (h : (a : L) ∈ W), localizedHom ρ ⟨a, h⟩ = ρ a := by
     intro a h
     change localizedValue ρ ⟨a, h⟩ = ρ a
     rw [localized_value_eq_div ρ _ 1 (by simp) (by simp), map_one, div_one]
@@ -155,16 +155,16 @@ theorem exists_reduction_of_fraction_reps (V : ValuationSubring k) (r : V →+* 
   let R : FrobeniusPointReduction k L residueField6 boundedField :=
     { W := W
       residueMap10 := localizedHom ρ
-      baseMap9 := r.comp (ValuationSubring.inclusion _ _ hRadical.le)
+      baseMap9 := r.comp (ValuationSubring.inclusion _ _ hComap.le)
       residue_surjective2 := by
         intro g
         obtain ⟨a, b, hb, rfl⟩ := hFrac2 g
-        have hm : (a : L) / b * b ∈ A := by rw [div_mul_cancel₀ _ (hNE hb)]; exact a.2
+        have hm : (a : L) / b * b ∈ A := by rw [div_mul_cancel₀ _ (hCoeNe hb)]; exact a.2
         refine ⟨⟨(a : L) / b, b, hb, hm⟩, ?_⟩
         change localizedValue ρ ⟨(a : L) / b, b, hb, hm⟩ = _
         rw [localized_value_eq_div ρ _ b hb hm]
         congr 2
-        exact Subtype.ext (div_mul_cancel₀ _ (hNE hb))
+        exact Subtype.ext (div_mul_cancel₀ _ (hCoeNe hb))
       redEqZeroIff := by
         intro f
         rw [← ValuationSubring.valuation_lt_one_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
@@ -173,32 +173,32 @@ theorem exists_reduction_of_fraction_reps (V : ValuationSubring k) (r : V →+* 
           exact (hu.map (localizedHom ρ)).ne_zero h
         · intro hu
           by_contra h
-          obtain ⟨b, hb, hfb⟩ := (hMemW7).1 f.2
+          obtain ⟨b, hb, hfb⟩ := (hMemW).1 f.2
           change localizedValue ρ f ≠ 0 at h
           rw [localized_value_eq_div ρ f b hb hfb] at h
           have ha : ρ ⟨_, hfb⟩ ≠ 0 := fun h' => h (by rw [h', zero_div])
-          have hfNeZero2 : (f : L) ≠ 0 := fun h' => ha (by
+          have hfNe : (f : L) ≠ 0 := fun h' => ha (by
             rw [show (⟨_, hfb⟩ : A) = 0 from Subtype.ext (by simp [h']), map_zero])
           have hinv : (f : L)⁻¹ ∈ W := ⟨⟨_, hfb⟩, ha, by
             rw [show (f : L)⁻¹ * (((⟨_, hfb⟩ : A)) : L) = b by
-              simp only; rw [← mul_assoc, inv_mul_cancel₀ hfNeZero2, one_mul]]
+              simp only; rw [← mul_assoc, inv_mul_cancel₀ hfNe, one_mul]]
             exact b.2⟩
-          exact hu (isUnit_iff_exists_inv.2 ⟨⟨_, hinv⟩, Subtype.ext (mul_inv_cancel₀ hfNeZero2)⟩)
+          exact hu (isUnit_iff_exists_inv.2 ⟨⟨_, hinv⟩, Subtype.ext (mul_inv_cancel₀ hfNe)⟩)
       baseRedSurjective := by
         intro y
         obtain ⟨x, rfl⟩ := hr y
-        exact ⟨⟨x, hRadical.ge x.2⟩, rfl⟩
+        exact ⟨⟨x, hComap.ge x.2⟩, rfl⟩
       redAlgebraMap := by
         intro a
         change localizedHom ρ ⟨_, _⟩ = algebraMap residueField6 boundedField (r ⟨a, _⟩)
-        rw [← hρ ⟨a, hRadical.le a.2⟩]
-        exact hMapEq22 ⟨_, hBaseMem14 ⟨a, hRadical.le a.2⟩⟩ _ }
-  refine ⟨R, hRadical, fun a => ?_, fun a => ?_⟩
-  · have h : (a : k) ∈ R.baseValuationSubring := hRadical.ge a.2
+        rw [← hρ ⟨a, hComap.le a.2⟩]
+        exact hRhoExt ⟨_, hBaseMem14 ⟨a, hComap.le a.2⟩⟩ _ }
+  refine ⟨R, hComap, fun a => ?_, fun a => ?_⟩
+  · have h : (a : k) ∈ R.baseValuationSubring := hComap.ge a.2
     exact FrobeniusPointReduction.reduceBase_coe (R := R) ⟨(a : k), h⟩
   · have h : (a : L) ∈ R.W := ⟨1, by simp, by simp⟩
     refine ⟨h, ?_⟩
     rw [show (a : L) = ((⟨a, h⟩ : R.W) : L) from rfl, FrobeniusPointReduction.reduce_coe]
-    exact hMapEq22 a h
+    exact hRhoExt a h
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

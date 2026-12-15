@@ -19,17 +19,16 @@ theorem wronskPair_div_last (a : Fin 4 → F) (h : a 3 ≠ 0) (i j : Fin 4) :
   field_simp
   ring
 
-theorem matched_div_last {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
-    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (fun k => a k / a 3) := by
+theorem matched_div_last {a : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D a) : OcticBounds.NondegenerateSolution D (fun k => a k / a 3) := by
   have h3 := s.ne 3
   refine ⟨?_, fun i => div_ne_zero (s.ne i) h3, ?_, fun i j hij => ?_⟩
   · simp only [div_pow]
     rw [← add_div, ← add_div, s.eq]
-  · obtain ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩ := s.off
+  · obtain ⟨hOneLeI, hThreeLe, hOffRest⟩ := s.off
     refine ⟨?_, ?_, ?_⟩
-    · simp only [div_pow]; intro e; exact one_le_I_one (by field_simp at e; linear_combination e)
-    · simp only [div_pow]; intro e; exact three_le_two_pow_I_one (by field_simp at e; linear_combination e)
-    · simp only [div_pow]; rw [← add_div]; exact div_ne_zero one_le_Co (pow_ne_zero _ h3)
+    · simp only [div_pow]; intro e; exact hOneLeI (by field_simp at e; linear_combination e)
+    · simp only [div_pow]; intro e; exact hThreeLe (by field_simp at e; linear_combination e)
+    · simp only [div_pow]; rw [← add_div]; exact div_ne_zero hOffRest (pow_ne_zero _ h3)
   · rw [wronskPair_div_last a h3]; exact div_ne_zero (s.exists_nondegenerate_index i j hij) (pow_ne_zero _ h3)
 
 theorem wronskPair_const_scale (a : Fin 4 → F) (z : K) (c : Fin 4 → K) (i j : Fin 4) :

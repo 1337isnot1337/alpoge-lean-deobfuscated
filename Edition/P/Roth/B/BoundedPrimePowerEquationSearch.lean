@@ -100,12 +100,12 @@ section Search
 variable {α : Type} [Primcodable α]
 
 private theorem primrec_fin_sum {M : Type} [AddCommMonoid M] [Primcodable M]
-    (hAdd2 : Primrec fun p : M × M => p.1 + p.2) :
+    (hAddPrimrec : Primrec fun p : M × M => p.1 + p.2) :
     ∀ {n : ℕ} {f : α → Fin n → M}, (∀ i, Primrec fun a => f a i) → Primrec fun a => ∑ i, f a i
   | 0, f, _ => by simpa using (Primrec.const (0 : M) : Primrec fun _ : α => (0 : M))
   | n + 1, f, hf => by
     simp only [Fin.sum_univ_succ]
-    exact hAdd2.comp ((hf 0).pair (primrec_fin_sum hAdd2 fun i => hf i.succ))
+    exact hAddPrimrec.comp ((hf 0).pair (primrec_fin_sum hAddPrimrec fun i => hf i.succ))
 
 private theorem primrec_forall_fin :
     ∀ {n : ℕ} {P : α → Fin n → Prop}, (∀ i, PrimrecPred fun a => P a i) →
@@ -184,23 +184,23 @@ private theorem primrec_decoded_system_relation :
     Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp hx))
   have hb : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => p.2.1.1.2.2.2 :=
     Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp hx))
-  have hPowBound8 : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
+  have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hbase : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => p.2.1.2 + 1 :=
     Primrec.nat_add.comp hN (Primrec.const 1)
   have hOddPrimrec : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => 2 * p.2.1.2 + 1 :=
     Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2) hN) (Primrec.const 1)
   have he : ∀ i : Fin s, Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       decodeBoundedExponents (s := s) p.2.1.2 p.2.2 i := fun i =>
-    Primrec.nat_mod.comp (Primrec.nat_div.comp hk (hPowBound8.comp hbase (Primrec.const (i : ℕ))))
+    Primrec.nat_mod.comp (Primrec.nat_div.comp hk (hPowPrimrec.comp hbase (Primrec.const (i : ℕ))))
       hbase
   have hw : ∀ d : Fin D, Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       decodeBoundedIntegers (D := D) p.2.1.2 p.1 d := fun d =>
     primrec_natCast_sub (Primrec.nat_mod.comp (Primrec.nat_div.comp Primrec.fst
-      (hPowBound8.comp hOddPrimrec (Primrec.const (d : ℕ)))) hOddPrimrec) hN
+      (hPowPrimrec.comp hOddPrimrec (Primrec.const (d : ℕ)))) hOddPrimrec) hN
   have ht : ∀ (r : Fin L) (i : Fin s), Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       p.2.1.1.2.1 r i * (p.2.1.1.1 i : ℤ) ^ decodeBoundedExponents (s := s) p.2.1.2 p.2.2 i := fun r i =>
     (primrec_int_mul (primrec_fin_eval (primrec_fin_eval hC r) i)
-      (primrec_nat_cast_int (hPowBound8.comp (primrec_fin_eval hq i) (he i)))).of_eq fun _ => by
+      (primrec_nat_cast_int (hPowPrimrec.comp (primrec_fin_eval hq i) (he i)))).of_eq fun _ => by
         rw [Nat.cast_pow]
   have ht' : ∀ (r : Fin L) (d : Fin D), Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       p.2.1.1.2.2.1 r d * decodeBoundedIntegers (D := D) p.2.1.2 p.1 d := fun r d =>
@@ -214,19 +214,19 @@ private theorem primrec_decoded_system_relation :
 
 private theorem primrec_bounded_prime_power_search :
     PrimrecPred (BoundedPrimePowerSearch (s := s) (L := L) (D := D)) := by
-  have hPowBound8 : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
+  have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have h1 : PrimrecPred fun y : (PrimePowerSystemInput s L D × ℕ) × ℕ =>
       ∃ k' ∈ List.range ((2 * y.1.2 + 1) ^ D),
         SatisfiesMixedSystem y.1.1.1 y.1.1.2.1 y.1.1.2.2.1 y.1.1.2.2.2 (decodeBoundedExponents y.1.2 y.2)
           (decodeBoundedIntegers y.1.2 k') :=
-    primrec_decoded_system_relation.exists_mem_list.comp (Primrec.list_range.comp (hPowBound8.comp
+    primrec_decoded_system_relation.exists_mem_list.comp (Primrec.list_range.comp (hPowPrimrec.comp
       (Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2)
         (Primrec.snd.comp Primrec.fst)) (Primrec.const 1)) (Primrec.const D))) Primrec.id
   have h2 : PrimrecRel fun (k : ℕ) (y : PrimePowerSystemInput s L D × ℕ) =>
       ∃ k' ∈ List.range ((2 * y.2 + 1) ^ D),
         SatisfiesMixedSystem y.1.1 y.1.2.1 y.1.2.2.1 y.1.2.2.2 (decodeBoundedExponents y.2 k) (decodeBoundedIntegers y.2 k') :=
     h1.comp (Primrec.snd.pair Primrec.fst)
-  have h3 := h2.exists_mem_list.comp (Primrec.list_range.comp (hPowBound8.comp
+  have h3 := h2.exists_mem_list.comp (Primrec.list_range.comp (hPowPrimrec.comp
     (Primrec.nat_add.comp Primrec.snd (Primrec.const 1)) (Primrec.const s))) Primrec.id
   have h4 : PrimrecPred fun y : PrimePowerSystemInput s L D × ℕ => ∀ i, (y.1.1 i).Prime :=
     primrec_forall_fin fun i =>

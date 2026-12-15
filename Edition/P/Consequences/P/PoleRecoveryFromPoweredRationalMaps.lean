@@ -54,7 +54,7 @@ private theorem pole_pow_dvd_erase_of_ne {ι k : Type*} [Field k] {a : ι → k}
 
 private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι → k} {s : Finset ι}
     {t : ι} (ht : t ∈ s)
-    (hUpperEstimate : (∑ u ∈ s.filter (fun u ↦ a u = a t), c u) ≠ 0 ∨
+    (hNonzeroCoeff : (∑ u ∈ s.filter (fun u ↦ a u = a t), c u) ≠ 0 ∨
       (∑ u ∈ s.filter (fun u ↦ a u = a t), d u) ≠ 0) :
     ¬ (X - C (a t)) ^ (2 * (s.filter (fun u ↦ a u = a t)).card) ∣ partialFractionNumerator a c d s := by
   set r := a t with hr
@@ -62,8 +62,8 @@ private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι �
   set G := partialFractionDenominator a (s.filter (fun u ↦ ¬ a u = r)) with hG
   set Y : k[X] := X - C r with hY
   have hn : 1 ≤ F.card := Finset.card_pos.2 ⟨t, Finset.mem_filter.2 ⟨ht, rfl⟩⟩
-  have hY7 : ¬ Y ∣ G := linear_not_dvd_den_of_absent fun u hu ↦ (Finset.mem_filter.1 hu).2
-  have hFiberSum : ∑ u ∈ F, (C (c u) + C (d u) * (X - C (a u))) * ∏ v ∈ s.erase u, (X - C (a v)) ^ 2 =
+  have hNotDvd : ¬ Y ∣ G := linear_not_dvd_den_of_absent fun u hu ↦ (Finset.mem_filter.1 hu).2
+  have hSumExpand : ∑ u ∈ F, (C (c u) + C (d u) * (X - C (a u))) * ∏ v ∈ s.erase u, (X - C (a v)) ^ 2 =
       Y ^ (2 * F.card - 2) * ((C (∑ u ∈ F, c u) + C (∑ u ∈ F, d u) * Y) * G) := by
     rw [Finset.sum_congr rfl (g := fun u ↦ Y ^ (2 * F.card - 2) * ((C (c u) + C (d u) * Y) * G))
       (fun u hu ↦ by
@@ -71,7 +71,7 @@ private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι �
         rw [erase_product_factor_at_pole hus hau, hau]
         ring),
       ← Finset.mul_sum, ← Finset.sum_mul, Finset.sum_add_distrib, ← Finset.sum_mul, map_sum, map_sum]
-  have hRest : Y ^ (2 * F.card) ∣ X * partialFractionDenominator a s + ∑ u ∈ s.filter (fun u ↦ ¬ a u = r),
+  have hDvdSum : Y ^ (2 * F.card) ∣ X * partialFractionDenominator a s + ∑ u ∈ s.filter (fun u ↦ ¬ a u = r),
       (C (c u) + C (d u) * (X - C (a u))) * ∏ v ∈ s.erase u, (X - C (a v)) ^ 2 := by
     refine dvd_add ?_ (Finset.dvd_sum fun u hu ↦ ?_)
     · rw [den_factor_at_pole a s r]
@@ -79,13 +79,13 @@ private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι �
     · obtain ⟨hus, hau⟩ := Finset.mem_filter.1 hu
       exact Dvd.dvd.mul_left (pole_pow_dvd_erase_of_ne hus hau) _
   intro hN
-  rw [partialFractionNumerator, ← Finset.sum_filter_add_sum_filter_not s (fun u ↦ a u = r), ← hF, hFiberSum,
+  rw [partialFractionNumerator, ← Finset.sum_filter_add_sum_filter_not s (fun u ↦ a u = r), ← hF, hSumExpand,
     ← add_assoc, add_right_comm] at hN
-  replace hN := (dvd_add_right hRest).1 hN
+  replace hN := (dvd_add_right hDvdSum).1 hN
   have hsplit : Y ^ (2 * F.card) = Y ^ (2 * F.card - 2) * Y ^ 2 := by
     rw [← pow_add, Nat.sub_add_cancel (by omega)]
   rw [hsplit, mul_dvd_mul_iff_left (pow_ne_zero _ (X_sub_C_ne_zero r))] at hN
-  have h2 := (prime_X_sub_C r).pow_dvd_of_dvd_mul_right 2 hY7 hN
+  have h2 := (prime_X_sub_C r).pow_dvd_of_dvd_mul_right 2 hNotDvd hN
   have hc : ∑ u ∈ F, c u = 0 := by
     have h1 := (dvd_iff_isRoot.1 ((dvd_pow_self Y two_ne_zero).trans h2))
     simpa [IsRoot, hY, eval_finsetSum] using h1
@@ -93,13 +93,12 @@ private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι �
   have hd : ∑ u ∈ F, d u = 0 := by
     have h1 := dvd_iff_isRoot.1 ((mul_dvd_mul_iff_left (X_sub_C_ne_zero r)).1 h2)
     simpa [IsRoot, eval_finsetSum] using h1
-  exact hUpperEstimate.elim (· hc) (· hd)
+  exact hNonzeroCoeff.elim (· hc) (· hd)
 
 theorem pole_inclusion_of_power_identity {ι k : Type*} [Field k] {a c d : ι → k}
     {s₁ s₂ : Finset ι} {e : ℕ} (he : 0 < e) {l m : k} (hl : l ≠ 0)
-    (h : C l * partialFractionNumerator a c d s₁ ^ e * partialFractionDenominator a s₂ ^ e =
-        C m * partialFractionNumerator a c d s₂ ^ e * partialFractionDenominator a s₁ ^ e)
-    (hUpperEstimate : ∀ t ∈ s₁, (∑ u ∈ s₁.filter (fun u ↦ a u = a t), c u) ≠ 0 ∨
+    (h : C l * partialFractionNumerator a c d s₁ ^ e * partialFractionDenominator a s₂ ^ e = C m * partialFractionNumerator a c d s₂ ^ e * partialFractionDenominator a s₁ ^ e)
+    (hNonzeroCoeff : ∀ t ∈ s₁, (∑ u ∈ s₁.filter (fun u ↦ a u = a t), c u) ≠ 0 ∨
       (∑ u ∈ s₁.filter (fun u ↦ a u = a t), d u) ≠ 0) :
     ∀ t ∈ s₁, ∃ u ∈ s₂, a u = a t := by
   intro t ht
@@ -107,20 +106,20 @@ theorem pole_inclusion_of_power_identity {ι k : Type*} [Field k] {a c d : ι �
   push Not at hno
   have hp := prime_X_sub_C (a t)
   set n := (s₁.filter (fun u ↦ a u = a t)).card
-  have hDBound : ((X - C (a t)) ^ (2 * n)) ^ e ∣ partialFractionDenominator a s₁ ^ e := by
+  have hPowDvd : ((X - C (a t)) ^ (2 * n)) ^ e ∣ partialFractionDenominator a s₁ ^ e := by
     rw [den_factor_at_pole a s₁ (a t)]
     exact pow_dvd_pow_of_dvd (dvd_mul_right _ _) e
   have hL : ((X - C (a t)) ^ (2 * n)) ^ e ∣ C l * partialFractionNumerator a c d s₁ ^ e * partialFractionDenominator a s₂ ^ e := by
     rw [h]
-    exact hDBound.mul_left _
+    exact hPowDvd.mul_left _
   rw [← pow_mul] at hL
   have hL' := hp.pow_dvd_of_dvd_mul_right _
     (fun h' ↦ linear_not_dvd_den_of_absent hno (hp.dvd_of_dvd_pow h')) hL
-  have hKeyIneq : ¬ (X - C (a t)) ∣ C l := by
+  have hNotDvdC : ¬ (X - C (a t)) ∣ C l := by
     rw [dvd_iff_isRoot, IsRoot, eval_C]
     exact hl
-  have hN := hp.pow_dvd_of_dvd_mul_left _ hKeyIneq hL'
+  have hN := hp.pow_dvd_of_dvd_mul_left _ hNotDvdC hL'
   rw [pow_mul] at hN
-  exact full_pole_pow_not_dvd_num ht (hUpperEstimate t ht) ((UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd he.ne').1 hN)
+  exact full_pole_pow_not_dvd_num ht (hNonzeroCoeff t ht) ((UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd he.ne').1 hN)
 
 end ArithmeticResults.DegreeTheory

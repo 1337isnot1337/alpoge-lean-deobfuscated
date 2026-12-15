@@ -30,13 +30,13 @@ private theorem isAlgClosed_of_range_algebraic {Ω C ι : Type} [Field Ω] [Char
     exact ⟨c, Subtype.ext hc⟩
   exact IsAlgClosed.of_ringEquiv A C (RingEquiv.ofBijective e hbij).symm
 
-private theorem exists_lin_comb_of_kernel {E : Type} [Field E] {p g : ℕ} (lam : Fin p → Fin g → E) (alpha2 : Fin g → E)
-    (h : ∀ v : Fin g → E, (∀ i, ∑ b, lam i b * v b = 0) → ∑ b, alpha2 b * v b = 0) :
-    ∃ c : Fin p → E, ∀ b, alpha2 b = ∑ i, c i * lam i b := by
+private theorem exists_lin_comb_of_kernel {E : Type} [Field E] {p g : ℕ} (lam : Fin p → Fin g → E) (coeffs29 : Fin g → E)
+    (h : ∀ v : Fin g → E, (∀ i, ∑ b, lam i b * v b = 0) → ∑ b, coeffs29 b * v b = 0) :
+    ∃ c : Fin p → E, ∀ b, coeffs29 b = ∑ i, c i * lam i b := by
   let L : Fin p → (Fin g → E) →ₗ[E] E := fun i => ∑ b, lam i b • LinearMap.proj b
-  let K : (Fin g → E) →ₗ[E] E := ∑ b, alpha2 b • LinearMap.proj b
+  let K : (Fin g → E) →ₗ[E] E := ∑ b, coeffs29 b • LinearMap.proj b
   have hL : ∀ i v, L i v = ∑ b, lam i b * v b := fun i v => by simp [L]
-  have hK : ∀ v, K v = ∑ b, alpha2 b * v b := fun v => by simp [K]
+  have hK : ∀ v, K v = ∑ b, coeffs29 b * v b := fun v => by simp [K]
   have hLK : ⨅ i, LinearMap.ker (L i) ≤ LinearMap.ker K := fun v hWitness => by
     simp only [Submodule.mem_iInf, LinearMap.mem_ker, hL] at hWitness
     rw [LinearMap.mem_ker, hK]
@@ -59,9 +59,9 @@ private theorem log_derivative_sub (D : Derivation S.E K K) (A B : S.G.RationalP
 private theorem usesStepsOf_of_relations {p : ℕ} {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 L} (lam : Fin p → Fin S.ω.g → S.E)
     (hc : ∀ v : Fin S.ω.g → S.E, (∀ i, ∑ b, lam i b * v b = 0) ↔ ∃ D, S.logDerivative D P = fun b => algebraMap S.E K (v b))
     (h : ∀ (D : Derivation S.E L L) i, ∑ b, lam i b • S.logDerivative D δ b = 0) : S.UsesStepsOf P δ := by
-  intro alpha2 hLamEq D
-  obtain ⟨c, hcb⟩ := exists_lin_comb_of_kernel lam alpha2 fun v hWitness => hLamEq v ((hc v).1 hWitness)
-  calc ∑ b, alpha2 b • S.logDerivative D δ b = ∑ b, ∑ i, c i • (lam i b • S.logDerivative D δ b) := by
+  intro coeffs29 hKernel22 D
+  obtain ⟨c, hcb⟩ := exists_lin_comb_of_kernel lam coeffs29 fun v hWitness => hKernel22 v ((hc v).1 hWitness)
+  calc ∑ b, coeffs29 b • S.logDerivative D δ b = ∑ b, ∑ i, c i • (lam i b • S.logDerivative D δ b) := by
         simp [hcb, Finset.sum_smul, mul_smul]
     _ = ∑ i, c i • ∑ b, lam i b • S.logDerivative D δ b := by
         rw [Finset.sum_comm]
@@ -127,15 +127,15 @@ private theorem logForm_relation_map {K₂ : Type} [Field K₂] [Algebra S.k K�
   letI : Algebra K K₂ := f.toRingHom.toAlgebra
   haveI : IsScalarTower S.E K K₂ := .of_algebraMap_eq fun z => (f.commutes z).symm
   let D'' : Derivation S.E K K₂ := D'.compAlgebraMap K
-  have hSpecAux : ∀ z, D'' z = D' (f z) := fun z => rfl
+  have hDEq : ∀ z, D'' z = D' (f z) := fun z => rfl
   have h0 := congrArg D''.liftKaehlerDifferential hw
   simp only [w, d, map_sub, map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, map_zero,
-    Algebra.smul_def, hSpecAux, RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe,
+    Algebra.smul_def, hDEq, RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, AlgHom.commutes] at h0
   simp only [hv', Algebra.smul_def]
   linear_combination h0
 
-theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabilizerOfSteps) (haLe4 : UsesStepsOfStabilizerClosure) {g : ℕ} {θ : S.k} {Ω C : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabilizerOfSteps) (hDelta31 : UsesStepsOfStabilizerClosure) {g : ℕ} {θ : S.k} {Ω C : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C]
     [Algebra C Ω] [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)}
     {ξ : Fin (S.r + 1) → Ω}
@@ -147,20 +147,20 @@ theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabili
     ∃ H : AddSubgroup (S.G.RationalPoint2 S.E),
       S.specialisations (P - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) Q) = H ∧ H ≤ S.specialisationStabilizer P := by
   classical
-  set qMap := S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) Q
-  set δ := P - qMap with hδ
+  set mappedG := S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) Q
+  set δ := P - mappedG with hδ
   haveI : IsAlgClosed C := isAlgClosed_of_range_algebraic _ Γ.closure
   obtain ⟨K₀, P₀, hgen, hP₀⟩ := S.exists_generating_model P
   have hstab : S.specialisationStabilizer P = S.specialisationStabilizer P₀ := by rw [← hP₀]; exact S.stabilizer_map_eq _ _
-  have hTarget5 : ∀ {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
+  have hUniv : ∀ {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
       (δ' : S.G.RationalPoint2 L), S.UsesStepsOf P δ' ↔ S.UsesStepsOf P₀ δ' := fun δ' => by
     rw [← hP₀]; exact S.usesStepsOf_map_iff _ _ _
-  have hPQ : P.Specialises2 C qMap := by
+  have hPQ : P.Specialises2 C mappedG := by
     refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval Γ.has_transfer (S.G.map_has_coords S.homogeneous _ hQ) Γ.inChart.2.1
       (show algebraMap C Ω (η o) = 1 by rw [hη.2.1, map_one])).2 fun q hq => ?_
     change aeval (algebraMap C Ω ∘ η) q = 0
     rw [MvPolynomial.aeval_algebraMap_apply, hspec q hq, map_zero]
-  have hP4 : P.Specialises2 C P := fun _ _ _ h => h
+  have hSpecSelf : P.Specialises2 C P := fun _ _ _ h => h
   obtain ⟨K₂, _, _, _, _, i, i', hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective S.E C Ω Ω
   letI : Algebra S.k K₂ := ((algebraMap S.E K₂).comp (algebraMap S.k S.E)).toAlgebra
   haveI : IsScalarTower S.k S.E K₂ := .of_algebraMap_eq fun _ => rfl
@@ -180,18 +180,18 @@ theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabili
     simp only [Pi.sub_apply, smul_sub, Finset.sum_sub_distrib]
     erw [e1, e2]
     exact sub_self _
-  have hDeltaPrimeNonneg : (0 : S.G.RationalPoint2 S.E) ∈ S.specialisations δ' := by
-    have := S.G.specialises_sub_map S.homogeneous i i' hi hP4 hP4
+  have hZeroMem : (0 : S.G.RationalPoint2 S.E) ∈ S.specialisations δ' := by
+    have := S.G.specialises_sub_map S.homogeneous i i' hi hSpecSelf hSpecSelf
     rw [sub_self] at this
     exact S.zero_mem_locus_of_specialises_zero (S.specialises_restrict_scalars this)
-  have hRhoControl : δ'.Specialises2 S.E δ := S.specialises_restrict_scalars (S.G.specialises_sub_map S.homogeneous i i' hi hP4 hPQ)
-  have hLocalMax : S.specialisations δ' ⊆ S.specialisationStabilizer P := fun c hc => by
-    have := hsub S K₀ K₂ P₀ δ' hgen ((hTarget5 δ').1 hUsesStepsPrime) c hc 0 hDeltaPrimeNonneg
+  have hSpec : δ'.Specialises2 S.E δ := S.specialises_restrict_scalars (S.G.specialises_sub_map S.homogeneous i i' hi hSpecSelf hPQ)
+  have hSubset : S.specialisations δ' ⊆ S.specialisationStabilizer P := fun c hc => by
+    have := hsub S K₀ K₂ P₀ δ' hgen ((hUniv δ').1 hUsesStepsPrime) c hc 0 hZeroMem
     rwa [sub_zero, ← hstab] at this
-  have hClosed4 : S.zariskiDominated (S.specialisationStabilizer P) δ := by
-    have := (S.locus_vanishing_iff_specialises δ' δ).2 hRhoControl
-    exact fun q e hq h0 => this q e hq fun p hp => h0 p (hLocalMax hp)
-  have hUsesSteps2 : S.UsesStepsOf P δ := (hTarget5 δ).2 (haLe4 S K₀ Ω P₀ δ hgen (hstab ▸ hClosed4))
+  have hStab : S.zariskiDominated (S.specialisationStabilizer P) δ := by
+    have := (S.locus_vanishing_iff_specialises δ' δ).2 hSpec
+    exact fun q e hq h0 => this q e hq fun p hp => h0 p (hSubset hp)
+  have hUsesSteps2 : S.UsesStepsOf P δ := (hUniv δ).2 (hDelta31 S K₀ Ω P₀ δ hgen (hstab ▸ hStab))
   have hZeroMemFamily : (0 : S.G.RationalPoint2 S.E) ∈ S.specialisations δ := by
     have hinj : Function.Injective (Algebra.TensorProduct.productMap (AlgHom.id C Ω) (Algebra.ofId C Ω)) := by
       have : Algebra.TensorProduct.productMap (AlgHom.id C Ω) (Algebra.ofId C Ω) =
@@ -199,46 +199,46 @@ theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabili
         Algebra.TensorProduct.ext' fun a b => by simp [Algebra.smul_def, mul_comm]
       rw [this]
       exact (Algebra.TensorProduct.rid C C Ω).injective
-    have hQLe3 : Q.Specialises2 C qMap := DifferencesInStabilizerOfSteps.specialises_map_base_change S.G S.homogeneous (fun _ _ _ h => h)
-    have := S.G.specialises_sub_map S.homogeneous (AlgHom.id C Ω) (Algebra.ofId C Ω) hinj hPQ hQLe3
+    have hQSpec : Q.Specialises2 C mappedG := DifferencesInStabilizerOfSteps.specialises_map_base_change S.G S.homogeneous (fun _ _ _ h => h)
+    have := S.G.specialises_sub_map S.homogeneous (AlgHom.id C Ω) (Algebra.ofId C Ω) hinj hPQ hQSpec
     have e1 : S.G.map S.homogeneous ((AlgHom.id C Ω).restrictScalars S.k) P = P :=
       importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ (importedLogForms.RationalPoint2.has_rep P)) (importedLogForms.RationalPoint2.has_rep P)
-    have e2 : S.G.map S.homogeneous ((Algebra.ofId C Ω).restrictScalars S.k) Q = qMap := rfl
+    have e2 : S.G.map S.homogeneous ((Algebra.ofId C Ω).restrictScalars S.k) Q = mappedG := rfl
     rw [e1, e2, sub_self] at this
     exact S.zero_mem_locus_of_specialises_zero (S.specialises_restrict_scalars this)
   have hFamilySubsetStabilizer : S.specialisations δ ⊆ S.specialisationStabilizer P := fun c hc => by
-    have := hsub S K₀ Ω P₀ δ hgen ((hTarget5 δ).1 hUsesSteps2) c hc 0 hZeroMemFamily
+    have := hsub S K₀ Ω P₀ δ hgen ((hUniv δ).1 hUsesSteps2) c hc 0 hZeroMemFamily
     rwa [sub_zero, ← hstab] at this
   have hUsesStepsSelf : S.UsesStepsOf δ δ := by
-    intro alpha2 hLamEq D
-    refine hUsesSteps2 alpha2 (fun v hWitness => hLamEq v ?_) D
-    obtain ⟨D₀, hDAux⟩ := hWitness
+    intro coeffs29 hKernel22 D
+    refine hUsesSteps2 coeffs29 (fun v hWitness => hKernel22 v ?_) D
+    obtain ⟨D₀, hD0Spec⟩ := hWitness
     have hu : ∀ j, D₀ (algebraMap C Ω (Γ.u j)) = 0 := (Γ.kernel D₀).2 fun i => by
-      rw [hDAux]
-      have := ((Γ.constant v).2 ⟨D₀, hDAux⟩) i
+      rw [hD0Spec]
+      have := ((Γ.constant v).2 ⟨D₀, hD0Spec⟩) i
       simp only [Algebra.smul_def, ← map_mul, ← map_sum, this, map_zero]
     have hC : ∀ x : C, D₀ (algebraMap C Ω x) = 0 := fun x =>
       FieldDerivations.derivation_zero_of_algebraic_adjoin (D₀.restrictScalars ℚ)
         (by rintro _ ⟨j, rfl⟩; exact hu j) ((Γ.closure _).1 ⟨x, rfl⟩)
-    have hQNonneg : S.logDerivative D₀ qMap = 0 := by
+    have hZero : S.logDerivative D₀ mappedG = 0 := by
       funext a
       have := S.G.invariant_form_map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) a
         (((0 : Derivation S.E C C)).restrictScalars S.k) (D₀.restrictScalars S.k) (fun x => by simpa using hC x) Q
       simp only [ProductCompatibility.logDerivative, Pi.zero_apply]
       rw [this]
-      have hZeroAux := congrFun (UsesStepsOfStabilizerClosure.log_derivative_zero_derivation S Q) a
-      simp only [ProductCompatibility.logDerivative, Pi.zero_apply] at hZeroAux
-      rw [hZeroAux, map_zero]
+      have hCongr := congrFun (UsesStepsOfStabilizerClosure.log_derivative_zero_derivation S Q) a
+      simp only [ProductCompatibility.logDerivative, Pi.zero_apply] at hCongr
+      rw [hCongr, map_zero]
     refine ⟨D₀, ?_⟩
-    rw [hδ, log_derivative_sub, hDAux, hQNonneg, sub_zero]
-  obtain ⟨K₁, δ₀, hGenusB, hδ₀⟩ := S.exists_generating_model δ
-  have hSubset22 : ∀ c ∈ S.specialisations δ, c ∈ S.specialisationStabilizer δ := fun c hc => by
+    rw [hδ, log_derivative_sub, hD0Spec, hZero, sub_zero]
+  obtain ⟨K₁, δ₀, hDeltaZeroSpec, hδ₀⟩ := S.exists_generating_model δ
+  have hSubset2 : ∀ c ∈ S.specialisations δ, c ∈ S.specialisationStabilizer δ := fun c hc => by
     have hA : S.UsesStepsOf δ₀ δ := (S.usesStepsOf_map_iff K₁.val δ₀ δ).1 (by rw [hδ₀]; exact hUsesStepsSelf)
-    have := hsub S K₁ Ω δ₀ δ hGenusB hA c hc 0 hZeroMemFamily
+    have := hsub S K₁ Ω δ₀ δ hDeltaZeroSpec hA c hc 0 hZeroMemFamily
     rwa [sub_zero, ← S.stabilizer_map_eq K₁.val δ₀, hδ₀] at this
   have hmem : ∀ c, c ∈ S.specialisationStabilizer δ → c ∈ S.specialisations δ := fun c hc => by
     have := (S.mem_stabilizer_iff2 δ c).1 hc 0 hZeroMemFamily
     rwa [zero_add] at this
-  exact ⟨S.specialisationStabilizer δ, Set.ext fun c => ⟨hSubset22 c, hmem c⟩, fun c hc => hFamilySubsetStabilizer (hmem c hc)⟩
+  exact ⟨S.specialisationStabilizer δ, Set.ext fun c => ⟨hSubset2 c, hmem c⟩, fun c hc => hFamilySubsetStabilizer (hmem c hc)⟩
 
 end ArithmeticResults.LogCotangent2.ProductCompatibility

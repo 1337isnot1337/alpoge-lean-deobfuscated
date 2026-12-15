@@ -15,7 +15,7 @@ namespace ArithmeticCore.One
 open MvPolynomial NumberField AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
-open ArithmeticCore.V.WittConstruction (IsPoint2)
+open ArithmeticCore.V.Lifts3 (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
 section MatrixSection

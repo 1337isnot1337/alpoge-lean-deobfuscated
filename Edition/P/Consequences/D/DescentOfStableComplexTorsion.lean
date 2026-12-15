@@ -34,7 +34,7 @@ private theorem map_geometric_point_galois {E : Type} [Field E] (W₁ : Weierstr
     {W' : WeierstrassCurve ℂ} (ι : AlgebraicClosure E →+* ℂ)
     (hι : (W₁.baseChange (AlgebraicClosure E)).map ι = W')
     (g : AlgebraicClosure E ≃ₐ[E] AlgebraicClosure E) (τ : ℂ →+* ℂ) (hτ : W'.map τ = W')
-    (hTauCommutes : ∀ x, τ (ι x) = ι (g x)) (P : GeometricPoints W₁) :
+    (hMapEqBasis : ∀ x, τ (ι x) = ι (g x)) (P : GeometricPoints W₁) :
     mapAffinePointTo τ hτ (mapAffinePointTo ι hι P) = mapAffinePointTo ι hι (galoisAction W₁ g P) := by
   rcases P with _ | ⟨x, y, hxy⟩
   · exact (congrArg _ (map_zero _)).trans ((map_zero _).trans
@@ -45,7 +45,7 @@ private theorem map_geometric_point_galois {E : Type} [Field E] (W₁ : Weierstr
     obtain ⟨h₄, e₄⟩ := map_affine_point_to_some ι hι h₃
     rw [e₁, e₂, hg, e₄]
     simp only [WeierstrassCurve.Affine.Point.some.injEq]
-    exact ⟨hTauCommutes x, hTauCommutes y⟩
+    exact ⟨hMapEqBasis x, hMapEqBasis y⟩
 
 theorem exists_stable_geometric_torsion (hΔ : W.Δ ≠ 0) (σ : F →+* ℂ) (f : F →+* K) (κ : K →+* ℂ)
     (hf : κ.comp f = σ) (P : (W.map σ).toAffine.Point) (hP : 0 < addOrderOf P)
@@ -56,11 +56,11 @@ theorem exists_stable_geometric_torsion (hΔ : W.Δ ≠ 0) (σ : F →+* ℂ) (f
   let L := AlgebraicClosure K
   let _ : Algebra K ℂ := κ.toAlgebra
   let ι : L →+* ℂ := (IsAlgClosed.lift (R := K) (S := L) (M := ℂ)).toRingHom
-  have hMapKappaNeZero : ι.comp (algebraMap K L) = κ := by
+  have hIotaComp : ι.comp (algebraMap K L) = κ := by
     ext a
     exact (IsAlgClosed.lift (R := K) (S := L) (M := ℂ)).commutes a
   have hρ : ((W.map f).baseChange L).map ι = W.map σ := by
-    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hMapKappaNeZero, WeierstrassCurve.map_map, hf]
+    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hIotaComp, WeierstrassCurve.map_map, hf]
   have : CharZero L := ι.charZero
   have : Algebra.IsAlgebraic ℚ L := Algebra.IsAlgebraic.trans ℚ K L
   obtain ⟨T, hT⟩ : ∃ T, mapAffinePointTo ι hρ T = P := by
@@ -72,33 +72,32 @@ theorem exists_stable_geometric_torsion (hΔ : W.Δ ≠ 0) (σ : F →+* ℂ) (f
   subst hT
   refine ⟨T, addOrderOf_injective _ (map_affine_point_to_injective ι hρ) T |>.symm, fun g => ?_⟩
   obtain ⟨τ, hτ⟩ := complex_embeddings_conjugate ι (ι.comp (g : L →+* L))
-  have hKappaAction : ∀ x, τ (κ x) = κ x := fun x => by
-    rw [← hMapKappaNeZero]
+  have hTauFix : ∀ x, τ (κ x) = κ x := fun x => by
+    rw [← hIotaComp]
     simp only [RingHom.comp_apply, hτ]
     exact congrArg ι (g.commutes x)
   have hW : (W.map σ).map (τ : ℂ →+* ℂ) = W.map σ := by
     rw [WeierstrassCurve.map_map, ← hf, ← RingHom.comp_assoc]
     congr 1
     ext x
-    exact hKappaAction (f x)
-  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (hstab τ hW hKappaAction)
+    exact hTauFix (f x)
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (hstab τ hW hTauFix)
   refine AddSubgroup.mem_zmultiples_iff.2 ⟨k, map_affine_point_to_injective ι hρ ?_⟩
   rw [map_zsmul, hk, map_geometric_point_galois (W.map f) ι hρ g (τ : ℂ →+* ℂ) hW
     (fun x => hτ x)]
 
-theorem stable_complex_torsion_order_le {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (hΔ : W.Δ ≠ 0) (hExpFactor :
-    NoComplexMultiplication W)
+theorem stable_complex_torsion_order_le {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (hΔ : W.Δ ≠ 0) (hNoCM2 : NoComplexMultiplication W)
     (σ : F →+* ℂ) (f : F →+* K) (κ : K →+* ℂ) (hf : κ.comp f = σ) {m : ℕ} (hm : finrank ℚ K ≤ m)
     (P : (W.map σ).toAffine.Point) (hP : 0 < addOrderOf P)
     (hstab : ∀ (τ : ℂ ≃+* ℂ) (h : (W.map σ).map (τ : ℂ →+* ℂ) = W.map σ), (∀ x, τ (κ x) = κ x) →
       mapAffinePointTo (τ : ℂ →+* ℂ) h P ∈ AddSubgroup.zmultiples P) :
     addOrderOf P ≤ B m := by
   obtain ⟨T, hT, hTs⟩ := exists_stable_geometric_torsion hΔ σ f κ hf P hP hstab
-  have hDeltaMap : (W.map f).Δ ≠ 0 := by
+  have hDiscNeZero : (W.map f).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero f).2 hΔ
   have hMapNoCM : NoComplexMultiplication (W.map f) := fun σ' L hL α hα =>
-    hExpFactor (σ'.comp f) L (by rwa [WeierstrassCurve.map_map] at hL) α hα
-  exact hT ▸ hB K (W.map f) T m hDeltaMap hMapNoCM hm hTs
+    hNoCM2 (σ'.comp f) L (by rwa [WeierstrassCurve.map_map] at hL) α hα
+  exact hT ▸ hB K (W.map f) T m hDiscNeZero hMapNoCM hm hTs
 
 end ArithmeticResults.DegreeTheory

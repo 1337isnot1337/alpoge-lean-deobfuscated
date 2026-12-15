@@ -36,11 +36,11 @@ private theorem fin_independent_evaluation_det_ne_zero (P : IndependentCurveCopi
       exact fin_independent_evaluation_det_ne_zero P n ((Fin.succEmb n).trans e) (f ∘ b.succAbove)
         (hf.comp _ Fin.succAbove_right_injective) h'
     have hind := Fintype.linearIndependent_iff.mp (P.independent (e 0) (n + 1) f hf)
-    intro hDetAux4
-    rw [Matrix.det_succ_row _ 0] at hDetAux4
+    intro hDet
+    rw [Matrix.det_succ_row _ 0] at hDet
     have key := hind (fun b => (-1) ^ (b : ℕ) * (N b).det) ?_ 0
     · simp [hDetNeZero13 0] at key
-    · rw [← hDetAux4]
+    · rw [← hDet]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [Algebra.smul_def]
       simp only [Function.comp_apply, map_mul, map_pow, map_neg, map_one]

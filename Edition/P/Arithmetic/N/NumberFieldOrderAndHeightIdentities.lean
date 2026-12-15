@@ -25,8 +25,7 @@ theorem mem_ideal_pow_iff_le_prime_multiplicity (v : HeightOneSpectrum (𝓞 F))
 theorem min_prime_multiplicity_le_add (v : HeightOneSpectrum (𝓞 F)) {x y : 𝓞 F} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x + y ≠ 0) :
     min (primeMultiplicity2 v x) (primeMultiplicity2 v y) ≤ primeMultiplicity2 v (x + y) := by
   rw [← mem_ideal_pow_iff_le_prime_multiplicity v hxy]
-  exact Ideal.add_mem _ ((mem_ideal_pow_iff_le_prime_multiplicity v hx _).2 (min_le_left _ _))
-      ((mem_ideal_pow_iff_le_prime_multiplicity v hy _).2 (min_le_right _ _))
+  exact Ideal.add_mem _ ((mem_ideal_pow_iff_le_prime_multiplicity v hx _).2 (min_le_left _ _)) ((mem_ideal_pow_iff_le_prime_multiplicity v hy _).2 (min_le_right _ _))
 
 theorem prime_multiplicity_neg (v : HeightOneSpectrum (𝓞 F)) (z : 𝓞 F) : primeMultiplicity2 v (-z) = primeMultiplicity2 v z := by
   unfold primeMultiplicity2
@@ -91,8 +90,8 @@ theorem infinite_place_sub_le3 (w : InfinitePlace F) (x y : F) : w (x - y) ≤ w
   exact norm_sub_le _ _
 
 theorem log_triangle_triple_bounds {X Y Z M θ : ℝ} (hX : 0 < X) (hY : 0 < Y) (hDataZ : 0 < Z) (hAddTriangle : Z ≤ X + Y)
-    (hRightTriangle : Y ≤ Z + X) (hProductAux14 : X ≤ Z + Y) (hLogXLe3 : Real.log X ≤ θ) (hLogYLe4 : Real.log Y ≤ θ)
-    (hZTheta : Real.log Z ≤ θ) (hM : M = X ∨ M = Y ∨ M = Z) (hMatchesTorsion : M ≤ X) (hSmallProd : M ≤ Y) (hMBound4 : M ≤ Z)
+    (hRightTriangle : Y ≤ Z + X) (hProductAux14 : X ≤ Z + Y) (hLogX5 : Real.log X ≤ θ) (hLogYLe4 : Real.log Y ≤ θ)
+    (hZTheta : Real.log Z ≤ θ) (hM : M = X ∨ M = Y ∨ M = Z) (hMLeX4 : M ≤ X) (hSmallProd : M ≤ Y) (hMLeZ4 : M ≤ Z)
     (hNegOne2 : θ - 3 ≤ Real.log (max X Y)) :
     θ - 4 ≤ Real.log (max X Z) ∧
     3 * Real.log (max X Z) - 8 ≤ Real.log X + Real.log Y + Real.log Z + (θ - Real.log M) ∧
@@ -112,7 +111,7 @@ theorem log_triangle_triple_bounds {X Y Z M θ : ℝ} (hX : 0 < X) (hY : 0 < Y) 
   · rcases hM with rfl | rfl | rfl
     · have hZ2 : Z ≤ 2 * Y := by linarith
       have := hl hDataZ hY hZ2
-      rw [max_eq_right hMBound4]
+      rw [max_eq_right hMLeZ4]
       linarith
     · have hX2 : X ≤ 2 * Z := by linarith
       have hZ2 : Z ≤ 2 * X := by linarith
@@ -123,13 +122,13 @@ theorem log_triangle_triple_bounds {X Y Z M θ : ℝ} (hX : 0 < X) (hY : 0 < Y) 
       · rw [max_eq_left h]; linarith
     · have hX2 : X ≤ 2 * Y := by linarith
       have := hl hX hY hX2
-      rw [max_eq_left hMatchesTorsion]
+      rw [max_eq_left hMLeX4]
       linarith
   · rcases hM with rfl | rfl | rfl <;> linarith
 
 theorem order_triple_gap_bounds {A B C o p m : ℕ} (k : Fin 3) (ho : ![A, B, C] k = o) (hp : ![B, A, A] k = p)
-    (hA : A ≤ o) (hB : B ≤ o) (hC : C ≤ o) (he : o = p + m) (u1 : min A B ≤ C) (hLeMul3 : min C A ≤ B)
-    (hLeU : min C B ≤ A) :
+    (hA : A ≤ o) (hB : B ≤ o) (hC : C ≤ o) (he : o = p + m) (u1 : min A B ≤ C) (hMinCA : min C A ≤ B)
+    (hMinCB : min C B ≤ A) :
     A + B + C ≤ m + 3 * min A C ∧ min A C ≤ p ∧ (A = C → B = C → m = 0) := by
   fin_cases k <;> simp at ho hp <;> omega
 
@@ -160,22 +159,22 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
   have hx : x = (a : F) / ((a + b : 𝓞 F) : F) := eq_div_of_mul_eq hcF hxe
   subst hx
   set d : ℝ := (finrank ℚ F : ℝ) with hd
-  have hdPos : 0 < d := Nat.cast_pos.mpr Module.finrank_pos
+  have hDPos : 0 < d := Nat.cast_pos.mpr Module.finrank_pos
   have hsum : ∑ w : InfinitePlace F, (w.mult : ℝ) = d := by
     rw [hd, ← InfinitePlace.sum_mult_eq, Nat.cast_sum]
   have hmn : ∀ w : InfinitePlace F, (0 : ℝ) ≤ w.mult := fun w => Nat.cast_nonneg _
-  have hSBound3 : ∀ v : HeightOneSpectrum (𝓞 F), a ∈ v.asIdeal → v ∈ S := fun v h =>
+  have hSa : ∀ v : HeightOneSpectrum (𝓞 F), a ∈ v.asIdeal → v ∈ S := fun v h =>
     (hS v).2 (Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _ h))
-  have hSAux2 : ∀ v : HeightOneSpectrum (𝓞 F), b ∈ v.asIdeal → v ∈ S := fun v h =>
+  have hSb : ∀ v : HeightOneSpectrum (𝓞 F), b ∈ v.asIdeal → v ∈ S := fun v h =>
     (hS v).2 (Ideal.mul_mem_right _ _ (Ideal.mul_mem_left _ _ h))
   have hSc : ∀ v : HeightOneSpectrum (𝓞 F), a + b ∈ v.asIdeal → v ∈ S := fun v h =>
     (hS v).2 (Ideal.mul_mem_left _ _ h)
-  have haAux3 := sum_order_mass_eq_log_abs_norm ha S hSBound3
-  rw [log_abs_norm_eq_sum_mult_mul_log ha] at haAux3
-  have hNAux := sum_order_mass_eq_log_abs_norm hb S hSAux2
-  rw [log_abs_norm_eq_sum_mult_mul_log hb] at hNAux
-  have hContN := sum_order_mass_eq_log_abs_norm hc S hSc
-  rw [log_abs_norm_eq_sum_mult_mul_log hc] at hContN
+  have hOrderMassA := sum_order_mass_eq_log_abs_norm ha S hSa
+  rw [log_abs_norm_eq_sum_mult_mul_log ha] at hOrderMassA
+  have hOrderMassB := sum_order_mass_eq_log_abs_norm hb S hSb
+  rw [log_abs_norm_eq_sum_mult_mul_log hb] at hOrderMassB
+  have hOrderMassC := sum_order_mass_eq_log_abs_norm hc S hSc
+  rw [log_abs_norm_eq_sum_mult_mul_log hc] at hOrderMassC
   have hSetAux7 := sum_order_mass_eq_log_abs_norm hNonzero S (fun v h => (hS v).2 h)
   rw [log_abs_norm_eq_sum_mult_mul_log hNonzero] at hSetAux7
   have hpa : ∀ w : InfinitePlace F, 0 < w (a : F) := fun w => w.pos_iff.mpr haF
@@ -191,9 +190,9 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     rw [e, map_mul, map_mul, Real.log_mul (mul_pos (hpa w) (hpb w)).ne' (hpc w).ne',
       Real.log_mul (hpa w).ne' (hpb w).ne']
     ring
-  have hDivAux := ArithmeticCore.F.height_norm_formula F a (a + b) hc
-  unfold ArithmeticCore.F.logNorm2 at hDivAux
-  rw [log_abs_norm_eq_sum_mult_mul_log hc] at hDivAux
+  have hRatioHeight := ArithmeticCore.F.height_norm_formula F a (a + b) hc
+  unfold ArithmeticCore.F.logNorm2 at hRatioHeight
+  rw [log_abs_norm_eq_sum_mult_mul_log hc] at hRatioHeight
   have hmax : ∀ w : InfinitePlace F, Real.log (w ((a + b : 𝓞 F) : F)) +
       Real.log (max 1 (w ((a : F) / ((a + b : 𝓞 F) : F)))) =
       Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) := by
@@ -203,43 +202,41 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       rw [map_div₀, ← max_div_div_right (hpc w).le, div_self (hpc w).ne', max_comm]
     rw [e, Real.log_div (lt_max_of_lt_left (hpa w)).ne' (hpc w).ne']
     ring
-  have hLocAux : d * StatementData.ht ((a : F) / ((a + b : 𝓞 F) : F)) + Real.log (Ideal.absNorm (Ideal.span {a, a + b})) =
+  have hHeightAddLogNorm : d * StatementData.ht ((a : F) / ((a + b : 𝓞 F) : F)) + Real.log (Ideal.absNorm (Ideal.span {a, a + b})) =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) := by
-    rw [hDivAux, ← Finset.sum_add_distrib]
+    rw [hRatioHeight, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun w _ => ?_
     rw [← mul_add, hmax w]
-  have hSpan : Ideal.span {a, a + b} ≠ ⊥ := by
+  have hSpanNeBot : Ideal.span {a, a + b} ≠ ⊥ := by
     intro h
     have hm : a + b ∈ Ideal.span {a, a + b} := Ideal.subset_span (by simp)
     rw [h, Ideal.mem_bot] at hm
     exact hc hm
-  have hG := sum_multiplicity_mass_eq_log_absNorm hSpan S
+  have hG := sum_multiplicity_mass_eq_log_absNorm hSpanNeBot S
     (fun v hWitness => hSc v ((Ideal.dvd_iff_le.mp hWitness) (Ideal.subset_span (by simp))))
-  have hMult : ∀ v : HeightOneSpectrum (𝓞 F),
+  have hMultiplicityEqMin : ∀ v : HeightOneSpectrum (𝓞 F),
       multiplicity v.asIdeal (Ideal.span {a, a + b}) = min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) := by
     intro v
     have h1 : Ideal.span {a} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
     have h2 : Ideal.span {a + b} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
     rw [Ideal.span_insert, HeightOneSpectrum.multiplicity_sup v h1 h2]
     rfl
-  simp only [hMult] at hG
-  have hAux : ∀ v ∈ S, (primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) ≤ m v +
-      3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b))) ∧
+  simp only [hMultiplicityEqMin] at hG
+  have hLocalOrderBounds : ∀ v ∈ S, (primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) ≤ m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b))) ∧
       min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) ≤ primeMultiplicity2 v (![b, a, a] (j v)) ∧
       (primeMultiplicity2 v a = primeMultiplicity2 v (a + b) → primeMultiplicity2 v b = primeMultiplicity2 v (a + b) → m v = 0) := by
     intro v hWitness
     obtain ⟨h1, h2⟩ := hj v hWitness
     have u1 := min_prime_multiplicity_le_add v ha hb hc
-    have hLeMul3 : min (primeMultiplicity2 v (a + b)) (primeMultiplicity2 v a) ≤ primeMultiplicity2 v b := by
+    have hMinCA : min (primeMultiplicity2 v (a + b)) (primeMultiplicity2 v a) ≤ primeMultiplicity2 v b := by
       have h := min_prime_multiplicity_le_add v hc (neg_ne_zero.mpr ha) (by rw [show a + b + -a = b by ring]; exact hb)
       rwa [prime_multiplicity_neg, show a + b + -a = b by ring] at h
-    have hLeU : min (primeMultiplicity2 v (a + b)) (primeMultiplicity2 v b) ≤ primeMultiplicity2 v a := by
+    have hMinCB : min (primeMultiplicity2 v (a + b)) (primeMultiplicity2 v b) ≤ primeMultiplicity2 v a := by
       have h := min_prime_multiplicity_le_add v hc (neg_ne_zero.mpr hb) (by rw [show a + b + -b = a by ring]; exact ha)
       rwa [prime_multiplicity_neg, show a + b + -b = a by ring] at h
-    exact order_triple_gap_bounds (j v) (valuation_order_triple_apply v a b (a + b) (j v)).symm
-        (valuation_order_triple_apply v b a a (j v)).symm
-      (h1 0) (h1 1) (h1 2) h2 u1 hLeMul3 hLeU
-  have hKey2 : ∀ w : InfinitePlace F,
+    exact order_triple_gap_bounds (j v) (valuation_order_triple_apply v a b (a + b) (j v)).symm (valuation_order_triple_apply v b a a (j v)).symm
+      (h1 0) (h1 1) (h1 2) h2 u1 hMinCA hMinCB
+  have hLogMaxBounds : ∀ w : InfinitePlace F,
       θ - 4 ≤ Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) ∧
       3 * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) - 8 ≤
         Real.log (w (a : F)) + Real.log (w (b : F)) + Real.log (w ((a + b : 𝓞 F) : F)) +
@@ -266,11 +263,11 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       rwa [Real.log_exp] at h
     exact log_triangle_triple_bounds (hpa w) (hpb w) (hpc w) hAddTriangle hRightTriangle hProductAux14 (hθ a (hpa w) hB.le.1)
       (hθ b (hpb w) hB.le.2.1) (hθ (a + b) (hpc w) hB.le.2.2.1) hM (hj' w 0) (hj' w 1) (hj' w 2) hNegOne2
-  have degreeAndJoinDefectBounds : d * (θ - 4) ≤
+  have hLogMaxSumLower : d * (θ - 4) ≤
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) := by
     rw [← hsum, Finset.sum_mul]
-    exact Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hKey2 w).1 (hmn w)
-  have two_mul_I_ne_zero : 3 * ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) -
+    exact Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hLogMaxBounds w).1 (hmn w)
+  have hTripleLogMaxDiff : 3 * ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) -
       d * 8 ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (a : F)) +
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (b : F)) +
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w ((a + b : 𝓞 F) : F)) +
@@ -278,18 +275,18 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     rw [← hsum, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
       ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun w _ => ?_
-    have h := mul_le_mul_of_nonneg_left (hKey2 w).2.1 (hmn w)
+    have h := mul_le_mul_of_nonneg_left (hLogMaxBounds w).2.1 (hmn w)
     calc _ = (w.mult : ℝ) * (3 * Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) - 8) := by ring
       _ ≤ _ := h
       _ = _ := by ring
-  have lowWeightIndices : ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (a : F)) +
+  have hLogSumBound : ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (a : F)) +
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (b : F)) +
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w ((a + b : 𝓞 F) : F)) +
       ∑ w : InfinitePlace F, (w.mult : ℝ) * (θ - Real.log (w ((![a, b, a + b] (j' w) : 𝓞 F) : F))) ≤
       d * (3 * θ) := by
     rw [← hsum, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun w _ => ?_
-    have h := mul_le_mul_of_nonneg_left (hKey2 w).2.2 (hmn w)
+    have h := mul_le_mul_of_nonneg_left (hLogMaxBounds w).2.2 (hmn w)
     calc _ = (w.mult : ℝ) * (Real.log (w (a : F)) + Real.log (w (b : F)) + Real.log (w ((a + b : 𝓞 F) : F)) +
           (θ - Real.log (w ((![a, b, a + b] (j' w) : 𝓞 F) : F)))) := by ring
       _ ≤ _ := h
@@ -297,15 +294,14 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
   have K1 : ∑ v ∈ S, ((min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) * mass2 v ≤
       ∑ v ∈ S, (primeMultiplicity2 v (![b, a, a] (j v)) : ℝ) * mass2 v := by
     refine Finset.sum_le_sum fun v hWitness => mul_le_mul_of_nonneg_right ?_ (total_nonneg v)
-    exact_mod_cast (hAux v hWitness).2.1
+    exact_mod_cast (hLocalOrderBounds v hWitness).2.1
   have K2 : ∑ v ∈ S, (primeMultiplicity2 v a : ℝ) * mass2 v + ∑ v ∈ S, (primeMultiplicity2 v b : ℝ) * mass2 v +
       ∑ v ∈ S, (primeMultiplicity2 v (a + b) : ℝ) * mass2 v ≤
       ∑ v ∈ S, (m v : ℝ) * mass2 v + 3 * ∑ v ∈ S, ((min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) * mass2 v := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun v hWitness => ?_
-    have h : ((primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) : ℕ) :
-        ℝ) ≤ ((m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) := by
-      exact_mod_cast (hAux v hWitness).1
+    have h : ((primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) : ℕ) : ℝ) ≤ ((m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) := by
+      exact_mod_cast (hLocalOrderBounds v hWitness).1
     have h' := mul_le_mul_of_nonneg_right h (total_nonneg v)
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at h'
     calc _ = ((primeMultiplicity2 v a : ℝ) + primeMultiplicity2 v b + primeMultiplicity2 v (a + b)) * mass2 v := by ring
@@ -329,11 +325,11 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       rw [e, map_div₀, map_div₀]
       refine ⟨?_, ?_⟩ <;>
         simp only [RingOfIntegers.coe_eq_algebraMap, HeightOneSpectrum.valuation_of_algebraMap, Valuation.map_neg]
-    have hNLe2 : ∀ v : HeightOneSpectrum (𝓞 F), (v.valuation F ((a : F) / ((a + b : 𝓞 F) : F)) ≠ 1 ∨
+    have hRatioValuation : ∀ v : HeightOneSpectrum (𝓞 F), (v.valuation F ((a : F) / ((a + b : 𝓞 F) : F)) ≠ 1 ∨
         v.valuation F ((a : F) / ((a + b : 𝓞 F) : F) - 1) ≠ 1) → v ∈ S := by
       intro v hWitness
-      by_contra hMem
-      have h := mt (hS v).2 hMem
+      by_contra hvMem16
+      have h := mt (hS v).2 hvMem16
       have h3 : a + b ∉ v.asIdeal := fun h' => h (Ideal.mul_mem_left _ _ h')
       have h2 : b ∉ v.asIdeal := fun h' => h (Ideal.mul_mem_right _ _ (Ideal.mul_mem_left _ _ h'))
       have h1 : a ∉ v.asIdeal := fun h' => h (Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _ h'))
@@ -348,23 +344,23 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       push_neg at hcon
       obtain ⟨h1, h2⟩ := hcon
       obtain ⟨e1, e2⟩ := hvx v
-      have hcSpec : v.intValuation (a + b) ≠ 0 := v.intValuation_ne_zero _ hc
-      rw [e1, div_eq_one_iff_eq hcSpec, v.intValuation_eq_exp_neg_multiplicity ha,
+      have hSumValNeZero : v.intValuation (a + b) ≠ 0 := v.intValuation_ne_zero _ hc
+      rw [e1, div_eq_one_iff_eq hSumValNeZero, v.intValuation_eq_exp_neg_multiplicity ha,
         v.intValuation_eq_exp_neg_multiplicity hc, WithZero.exp_inj] at h1
-      rw [e2, div_eq_one_iff_eq hcSpec, v.intValuation_eq_exp_neg_multiplicity hb,
+      rw [e2, div_eq_one_iff_eq hSumValNeZero, v.intValuation_eq_exp_neg_multiplicity hb,
         v.intValuation_eq_exp_neg_multiplicity hc, WithZero.exp_inj] at h2
-      have := (hAux v hWitness).2.2 (by unfold primeMultiplicity2; omega) (by unfold primeMultiplicity2; omega)
+      have := (hLocalOrderBounds v hWitness).2.2 (by unfold primeMultiplicity2; omega) (by unfold primeMultiplicity2; omega)
       omega
     have hfin : {v : HeightOneSpectrum (𝓞 F) | v.valuation F ((a : F) / ((a + b : 𝓞 F) : F)) ≠ 1 ∨
         v.valuation F ((a : F) / ((a + b : 𝓞 F) : F) - 1) ≠ 1}.Finite :=
-      S.finite_toSet.subset fun v hWitness => hNLe2 v hWitness
-    have hRadicalLe2 : d * StatementData.logarithmicRadical2 ((a : F) / ((a + b : 𝓞 F) : F)) =
+      S.finite_toSet.subset fun v hWitness => hRatioValuation v hWitness
+    have hScaledRatioEq : d * StatementData.logarithmicRadical2 ((a : F) / ((a + b : 𝓞 F) : F)) =
         ∑ᶠ v ∈ {v : HeightOneSpectrum (𝓞 F) | v.valuation F ((a : F) / ((a + b : 𝓞 F) : F)) ≠ 1 ∨
           v.valuation F ((a : F) / ((a + b : 𝓞 F) : F) - 1) ≠ 1}, Real.log (Ideal.absNorm v.asIdeal) := by
       unfold StatementData.logarithmicRadical2
-      rw [← hd, mul_comm, div_mul_cancel₀ _ hdPos.ne']
+      rw [← hd, mul_comm, div_mul_cancel₀ _ hDPos.ne']
       rfl
-    rw [hRadicalLe2, finsum_mem_eq_finite_toFinset_sum _ hfin]
+    rw [hScaledRatioEq, finsum_mem_eq_finite_toFinset_sum _ hfin]
     calc ∑ v ∈ S, ((min (m v) 1 : ℕ) : ℝ) * mass2 v ≤ ∑ v ∈ S.filter (fun v => 1 ≤ m v), mass2 v := by
           rw [Finset.sum_filter]
           refine Finset.sum_le_sum fun v _ => ?_
@@ -384,15 +380,15 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       rw [h, Ideal.absNorm_bot] at hN
       exact NumberField.discr_ne_zero F (Int.natAbs_eq_zero.mp hN.symm)
     have hT := Ideal.finite_factors (I := differentIdeal ℤ (𝓞 F)) hD
-    have hSumD := sum_multiplicity_mass_eq_log_absNorm hD (S ∪ hT.toFinset)
+    have hUnionBound := sum_multiplicity_mass_eq_log_absNorm hD (S ∪ hT.toFinset)
       (fun v hWitness => Finset.mem_union_right _ (by rw [Set.Finite.mem_toFinset]; exact hWitness))
     calc ∑ v ∈ S, (differentOrder v : ℝ) * mass2 v ≤ ∑ v ∈ S ∪ hT.toFinset, (differentOrder v : ℝ) * mass2 v :=
           Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
             (fun v _ _ => mul_nonneg (Nat.cast_nonneg _) (total_nonneg v))
-      _ = Real.log (Ideal.absNorm (differentIdeal ℤ (𝓞 F))) := hSumD
+      _ = Real.log (Ideal.absNorm (differentIdeal ℤ (𝓞 F))) := hUnionBound
       _ = d * logRootDiscriminant F := by
           rw [NumberField.absNorm_differentIdeal F (𝓞 F), Nat.cast_natAbs, Int.cast_abs]
           unfold logRootDiscriminant
-          rw [← hd, mul_comm, div_mul_cancel₀ _ hdPos.ne']
+          rw [← hd, mul_comm, div_mul_cancel₀ _ hDPos.ne']
 
 end ArithmeticCore.Flat.ExplicitAbc

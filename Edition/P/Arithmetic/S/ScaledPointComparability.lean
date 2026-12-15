@@ -45,13 +45,13 @@ theorem scaled_points_comparable : CofiniteAndStep := by
   intro c hL hR hU L Ω _ _ _ t hb p q ⟨a₁, ha₁, hp⟩ ⟨a₂, ha₂, hq⟩
   classical
   obtain ⟨N, -, hs, -⟩ := hL L Ω t hb FiniteIntermediateField.baseField9 {a₁, a₂}
-  obtain ⟨hApproxCtl, π, -, -, hValEq⟩ := hR L Ω t hb N
+  obtain ⟨baseSet, π, -, -, hValEq⟩ := hR L Ω t hb N
   let x₁ : N.1 := ⟨a₁, hs a₁ (by simp)⟩
   let x₂ : N.1 := ⟨a₂, hs a₂ (by simp)⟩
   have hx₁ : x₁ ≠ 0 := fun h => ha₁ (congrArg Subtype.val h)
   have hx₂ : x₂ ≠ 0 := fun h => ha₂ (congrArg Subtype.val h)
-  have hDataZ := (c.finiteSupport2 L N.1 x₁ hx₁).union (c.finiteSupport2 L N.1 x₂ hx₂)
-  obtain ⟨n, hn⟩ := ScaledPointLemmas.exists_nat_add_mul_ne_zero hDataZ.toFinset (fun P => P.order3 x₁) (fun P => P.order3 x₂)
+  have hFiniteUnion := (c.finiteSupport2 L N.1 x₁ hx₁).union (c.finiteSupport2 L N.1 x₂ hx₂)
+  obtain ⟨n, hn⟩ := ScaledPointLemmas.exists_nat_add_mul_ne_zero hFiniteUnion.toFinset (fun P => P.order3 x₁) (fun P => P.order3 x₂)
     fun P hP => by simpa using hP
   refine ⟨a₁ * a₂ ^ n, mul_ne_zero ha₁ (pow_ne_zero _ ha₂), fun b hb1 => ?_⟩
   have hu : 0 < b.positiveOrderInf N := (hU L Ω t hb N b).1
@@ -67,7 +67,7 @@ theorem scaled_points_comparable : CofiniteAndStep := by
     linear_combination -e
   have hsum : (π b).order3 x₁ + n * (π b).order3 x₂ = 0 := by
     exact_mod_cast (mul_eq_zero.mp hr).resolve_right hu.ne'
-  have hP : π b ∉ hDataZ.toFinset := fun hP => hn _ hP hsum
+  have hP : π b ∉ hFiniteUnion.toFinset := fun hP => hn _ hP hsum
   simp only [Set.Finite.mem_toFinset, Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hP
   have l₁ : size2 (b.1 a₁) = 0 := by rw [e₁, hP.1]; simp
   have l₂ : size2 (b.1 a₂) = 0 := by rw [e₂, hP.2]; simp

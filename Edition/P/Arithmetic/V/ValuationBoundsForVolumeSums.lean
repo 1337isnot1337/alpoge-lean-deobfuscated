@@ -54,23 +54,23 @@ theorem finite_bddAbove (O : ValuationSubring X.K) {t m : ℕ} (c : Fin t → X.
       simp
 
 theorem volume_bound_of_log_form_input : VolumeControlFromPluriForms := by
-  intro hF M r N s d X B k _ _ _ g x _ hlog hoff
-  obtain ⟨-, m, ω, ⟨hOmega2, h, hh, hSizeUpper2⟩, hω⟩ := hlog
-  obtain ⟨ev, hinj, hRealization⟩ := hF k X.K X.n m X.D
-  have h0 : ev (ω 0) ≠ 0 := fun h0 => hOmega2 (hinj (h0.trans (map_zero ev).symm))
+  intro hF M r N s d X B k _ _ _ g x _ hOmegaWitness hoff
+  obtain ⟨-, m, ω, ⟨hOmegaZeroNeZero, h, hh, hOmegaCondition⟩, hω⟩ := hOmegaWitness
+  obtain ⟨ev, hinj, hEvalProperty⟩ := hF k X.K X.n m X.D
+  have h0 : ev (ω 0) ≠ 0 := fun h0 => hOmegaZeroNeZero (hinj (h0.trans (map_zero ev).symm))
   refine ⟨m, fun i => ev (ω i), ?_, fun i O b hb => ?_⟩
-  · have hDivBound : (fun i : Fin X.n => ev (ω i.succ) / ev (ω 0)) = h := by
+  · have hEvalRatiosEq : (fun i : Fin X.n => ev (ω i.succ) / ev (ω 0)) = h := by
       funext i
-      rw [hSizeUpper2, map_smul, smul_eq_mul, mul_div_assoc, div_self h0, mul_one]
-    rw [hDivBound]
+      rw [hOmegaCondition, map_smul, smul_eq_mul, mul_div_assoc, div_self h0, mul_one]
+    rw [hEvalRatiosEq]
     exact hh.restrictScalars (algebraMap ℚ k).injective
   · have hk : ∀ a : k, algebraMap k X.K a ∈ O := fun a => mem_valuationSubring_of_isAlgebraic X hb.1
       (by simpa using ((Algebra.IsIntegral.isIntegral (R := ℚ) a).map (IsScalarTower.toAlgHom ℚ k X.K)).isAlgebraic)
-    obtain ⟨t, c, z, hc, hz, hRepr5⟩ := hω i O hk
-    have hVal2 : ev (ω i) = ∑ a, c a * ∏ e, X.determinantValue (z a e) := by
-      rw [hRepr5, map_sum]
+    obtain ⟨t, c, z, hc, hz, hOmegaExpansion⟩ := hω i O hk
+    have hEvalOmegaSum : ev (ω i) = ∑ a, c a * ∏ e, X.determinantValue (z a e) := by
+      rw [hOmegaExpansion, map_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      rw [map_smul, hRealization, smul_eq_mul]
+      rw [map_smul, hEvalProperty, smul_eq_mul]
       simp only [volume_eq_det_mul_inv_prod, Finset.prod_mul_distrib, Finset.prod_inv_distrib, div_eq_mul_inv]
       ring
     obtain ⟨u, ⟨hu0, hU⟩, hle⟩ := finite_bddAbove X O c hc z
@@ -79,7 +79,7 @@ theorem volume_bound_of_log_form_input : VolumeControlFromPluriForms := by
       (fun a e => ⟨fun l => (hz a e l).1, fun ho l => (hz a e l).2 (hoff O b hb ho)⟩)
     refine ⟨u, hu0, ?_, hU⟩
     change O.valuation (ev (ω i)) ≤ _
-    rw [hVal2]
+    rw [hEvalOmegaSum]
     exact hle
 
 end ArithmeticCore.DoubleExpInput

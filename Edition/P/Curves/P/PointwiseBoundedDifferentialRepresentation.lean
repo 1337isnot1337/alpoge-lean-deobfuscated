@@ -82,9 +82,9 @@ end
 
 theorem exists_nonzero_differential (G : BaseIngredients) {E : Type} [Field E] [CharZero E] (C : SmoothCurveData E) :
     ∃ x : C.field, D E C.field x ≠ 0 := by
-  have hWitness := (G.words' E C).1.1
-  obtain ⟨τ, hτ⟩ := (G.hExtension12 E C.field hWitness).2.1
-  have hb := (G.hExtension12 E C.field hWitness).2.2 τ hτ
+  have hWords := (G.words' E C).1.1
+  obtain ⟨τ, hτ⟩ := (G.hExtension12 E C.field hWords).2.1
+  have hb := (G.hExtension12 E C.field hWords).2.2 τ hτ
   refine ⟨τ, fun h0 => one_ne_zero (hb.1 ?_ : (1 : C.field) = 0)⟩
   change (1 : C.field) • D E C.field τ = (0 : C.field) • D E C.field τ
   rw [h0, smul_zero, smul_zero]
@@ -92,40 +92,40 @@ theorem exists_nonzero_differential (G : BaseIngredients) {E : Type} [Field E] [
 end ExistsFormOnSmoothFibers
 
 theorem pointwise_bounded_representation : BoundedRepresentationStep := by
-  intro G hCAux2 hU5 hVLoc hFirstStep hSL hCS hFBound hNLe2 Φ E _ _ φ
+  intro G hCAux hU2 hVLoc hFirstStep hSL hCS hFBound hNLe Φ E _ _ φ
   obtain ⟨χ, hyU⟩ := Φ.exists_chart_containing (pointImage φ.q)
   obtain ⟨t, ρ, hR⟩ := (hFBound Φ E φ χ.toAffineChartData).1 hyU
-  have hRepr2 := ((hFBound Φ E φ χ.toAffineChartData).2 t ρ hR).1
+  have hRho := ((hFBound Φ E φ χ.toAffineChartData).2 t ρ hR).1
   have hy : pointImage φ.q = φ.i (genericPoint φ.C.X) := (hFirstStep φ.C.X Φ.X φ.i).1
-  have hOff2 : Φ.IsSmoothAt2 (pointImage φ.q) := hy ▸ (hNLe2 Φ E φ).1 _
-  obtain ⟨a₀, ha₀⟩ := ((hCS Φ).2.2 χ _ hyU).1 hOff2
-  obtain ⟨ψ, hψ, hPsiNonneg⟩ := (hVLoc Φ.X φ.C.field φ.q).1
-  have hVal2 : ∀ f z, HasValueAt φ.q f z → ∃ h, ψ ⟨f, h⟩ = z := fun f z => (hψ f z).1
-  have hρ : ∀ b, ∃ h, ψ ⟨χ.ι b, h⟩ = ρ b := fun b => hVal2 _ _ (hR.2.2 b)
+  have hLocal : Φ.IsSmoothAt2 (pointImage φ.q) := hy ▸ (hNLe Φ E φ).1 _
+  obtain ⟨a₀, ha₀⟩ := ((hCS Φ).2.2 χ _ hyU).1 hLocal
+  obtain ⟨ψ, hψ, hPsi⟩ := (hVLoc Φ.X φ.C.field φ.q).1
+  have hPsiSurj : ∀ f z, HasValueAt φ.q f z → ∃ h, ψ ⟨f, h⟩ = z := fun f z => (hψ f z).1
+  have hρ : ∀ b, ∃ h, ψ ⟨χ.ι b, h⟩ = ρ b := fun b => hPsiSurj _ _ (hR.2.2 b)
   have hu := χ.unit _ hyU
-  have hu' : ψ ⟨χ.e / Φ.c (pointImage φ.q), hu.2.1⟩ ≠ 0 := (hPsiNonneg _).2 hu
+  have hu' : ψ ⟨χ.e / Φ.c (pointImage φ.q), hu.2.1⟩ ≠ 0 := (hPsi _).2 hu
   have hc : Φ.c (pointImage φ.q) ≠ 0 := (hSL Φ _).1
   have hδ₀ : ρ (χ.δ a₀) ≠ 0 := by
     obtain ⟨h, e⟩ := hρ (χ.δ a₀)
     rw [← e]
-    exact (hPsiNonneg _).2 (((hU5 Φ.X).2.2 χ.U χ.mem (χ.δ a₀) _ hyU).2.2 ha₀)
+    exact (hPsi _).2 (((hU2 Φ.X).2.2 χ.U χ.mem (χ.δ a₀) _ hyU).2.2 ha₀)
   set ω := (ρ (χ.δ a₀))⁻¹ • KaehlerDifferential.D E φ.C.field (ρ a₀) with hω
   have hD : ∀ b, KaehlerDifferential.D E φ.C.field (ρ b) = ρ (χ.δ b) • ω := fun b => by
-    rw [hω, smul_comm, ← ExistsFormOnSmoothFibers.dualising_derivation_cross_mul hCAux2 t ρ hRepr2.1 χ.dualising a₀ b, smul_smul,
+    rw [hω, smul_comm, ← ExistsFormOnSmoothFibers.dualising_derivation_cross_mul hCAux t ρ hRho.1 χ.dualising a₀ b, smul_smul,
       inv_mul_cancel₀ hδ₀, one_smul]
-  have hOmega2 : ω ≠ 0 := by
+  have hOmegaNeZero : ω ≠ 0 := by
     intro h0
     obtain ⟨x, hx⟩ := ExistsFormOnSmoothFibers.exists_nonzero_differential G φ.C
-    exact hx (ExistsFormOnSmoothFibers.vanishing_of_vanishing_on_generators ρ hRepr2.2 (fun b => by rw [hD, h0, smul_zero]) x)
+    exact hx (ExistsFormOnSmoothFibers.vanishing_of_vanishing_on_generators ρ hRho.2 (fun b => by rw [hD, h0, smul_zero]) x)
   set u' := ψ ⟨χ.e / Φ.c (pointImage φ.q), hu.2.1⟩ with hRhoEq5
-  refine ⟨u'⁻¹ • ω, smul_ne_zero (inv_ne_zero hu') hOmega2, ?_⟩
+  refine ⟨u'⁻¹ • ω, smul_ne_zero (inv_ne_zero hu') hOmegaNeZero, ?_⟩
   intro f e f' e' hS hf he
-  obtain ⟨hfm, hScaleAux25⟩ := hVal2 f f' hf
-  obtain ⟨hem, hPsiAlg⟩ := hVal2 e e' he
+  obtain ⟨hfm, hSign⟩ := hPsiSurj f f' hf
+  obtain ⟨hem, hSignE⟩ := hPsiSurj e e' he
   obtain ⟨a, ha, -⟩ := hf
   obtain ⟨b₁, b₂, hb₂, hab⟩ := ExistsFormOnSmoothFibers.exists_germ_fraction_of_affine_open χ.affine hyU a
   have : Nonempty χ.U := ⟨⟨_, hyU⟩⟩
-  have hRatioBound : f * χ.ι b₂ = χ.ι b₁ := by
+  have hRatio : f * χ.ι b₂ = χ.ι b₁ := by
     have h1 := congrArg (algebraMap (Φ.X.presheaf.stalk (pointImage φ.q)) Φ.X.functionField) hab
     rw [map_mul, ha, AlgebraicGeometry.Scheme.algebraMap_germ_eq_germToFunctionField,
       AlgebraicGeometry.Scheme.algebraMap_germ_eq_germToFunctionField] at h1
@@ -137,35 +137,35 @@ theorem pointwise_bounded_representation : BoundedRepresentationStep := by
   obtain ⟨h₂, hψ₂⟩ := hρ b₂
   obtain ⟨h₁', hDeltaFirst⟩ := hρ (χ.δ b₁)
   obtain ⟨h₂', hDeltaSecond⟩ := hρ (χ.δ b₂)
-  have hRhoSecond : ρ b₂ ≠ 0 := by
+  have hRhoNeZero : ρ b₂ ≠ 0 := by
     rw [← hψ₂]
-    exact (hPsiNonneg _).2 hu₂
+    exact (hPsi _).2 hu₂
   have hS' : KaehlerDifferential.D (Base Φ.π) Φ.K f = (e * Φ.c (pointImage φ.q)) • Φ.θ := hS
   have hs : ∀ b, KaehlerDifferential.D (Base Φ.π) Φ.K (χ.ι b) = (χ.ι (χ.δ b) * χ.e) • Φ.θ :=
     fun b => χ.slope b
   have hK : f * χ.ι (χ.δ b₂) * (χ.e / Φ.c (pointImage φ.q)) + χ.ι b₂ * e =
       χ.ι (χ.δ b₁) * (χ.e / Φ.c (pointImage φ.q)) := by
-    have h1 := congrArg (KaehlerDifferential.D (Base Φ.π) Φ.K) hRatioBound
+    have h1 := congrArg (KaehlerDifferential.D (Base Φ.π) Φ.K) hRatio
     rw [Derivation.leibniz, hS', hs b₂, hs b₁, smul_smul, smul_smul, ← add_smul, ← sub_eq_zero,
       ← sub_smul] at h1
     have h2 := (smul_eq_zero.1 h1).resolve_right Φ.ne
     have h3 : χ.e / Φ.c (pointImage φ.q) * Φ.c (pointImage φ.q) = χ.e := div_mul_cancel₀ _ hc
     apply mul_right_cancel₀ hc
     linear_combination h2 + (f * χ.ι (χ.δ b₂) - χ.ι (χ.δ b₁)) * h3
-  have hLBound2 : f' * ρ (χ.δ b₂) * u' + ρ b₂ * e' = ρ (χ.δ b₁) * u' := by
+  have hRelation : f' * ρ (χ.δ b₂) * u' + ρ b₂ * e' = ρ (χ.δ b₁) * u' := by
     have h1 := congrArg ψ (Subtype.ext hK : (⟨f, hfm⟩ * ⟨_, h₂'⟩ * ⟨_, hu.2.1⟩ +
       ⟨_, h₂⟩ * ⟨e, hem⟩ : localRing2 (pointImage φ.q)) = ⟨_, h₁'⟩ * ⟨_, hu.2.1⟩)
-    simpa only [map_add, map_mul, hScaleAux25, hPsiAlg, hψ₁, hψ₂, hDeltaFirst, hDeltaSecond, ← hRhoEq5] using h1
+    simpa only [map_add, map_mul, hSign, hSignE, hψ₁, hψ₂, hDeltaFirst, hDeltaSecond, ← hRhoEq5] using h1
   have hL2 : f' * ρ b₂ = ρ b₁ := by
     have h1 := congrArg ψ
-      (Subtype.ext hRatioBound : (⟨f, hfm⟩ * ⟨_, h₂⟩ : localRing2 (pointImage φ.q)) = ⟨_, h₁⟩)
-    simpa only [map_mul, hScaleAux25, hψ₁, hψ₂] using h1
+      (Subtype.ext hRatio : (⟨f, hfm⟩ * ⟨_, h₂⟩ : localRing2 (pointImage φ.q)) = ⟨_, h₁⟩)
+    simpa only [map_mul, hSign, hψ₁, hψ₂] using h1
   have h3 := congrArg (KaehlerDifferential.D E φ.C.field) hL2
   rw [Derivation.leibniz, hD b₂, hD b₁] at h3
   have hc' : ρ (χ.δ b₁) - f' * ρ (χ.δ b₂) = ρ b₂ * e' * u'⁻¹ := by
     rw [eq_mul_inv_iff_mul_eq₀ hu']
-    linear_combination -hLBound2
-  apply smul_right_injective _ hRhoSecond
+    linear_combination -hRelation
+  apply smul_right_injective _ hRhoNeZero
   change ρ b₂ • _ = ρ b₂ • _
   rw [smul_smul, smul_smul, ← hc', sub_smul, ← h3, mul_smul]
   abel

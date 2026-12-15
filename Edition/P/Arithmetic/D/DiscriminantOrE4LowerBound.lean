@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 import Mathlib.NumberTheory.ModularForms.Discriminant
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Complex ModularForm
 open UpperHalfPlane hiding I
@@ -37,14 +37,14 @@ private lemma exp_six_bounds : (300 : ℝ) ≤ Real.exp 6 ∧ Real.exp 6 ≤ 404
 
 private lemma eta_product_norm_lower {q : ℂ} (hq : ‖q‖ ≤ 1 / 100) :
     97 / 98 ≤ ‖∏' n : ℕ, (1 - q ^ (n + 1))‖ := by
-  have hqLower : ‖q‖ < 1 := by linarith
-  have hP := (multipliable_one_sub_pow hqLower).hasProd
+  have hqNormLt : ‖q‖ < 1 := by linarith
+  have hP := (multipliable_one_sub_pow hqNormLt).hasProd
   have hS : HasSum (fun n : ℕ => ‖q‖ * ‖q‖ ^ n) (‖q‖ * (1 - ‖q‖)⁻¹) :=
-    (hasSum_geometric_of_lt_one (norm_nonneg q) hqLower).mul_left ‖q‖
-  have hSumBound2 : ‖q‖ * (1 - ‖q‖)⁻¹ ≤ 1 / 99 := by
+    (hasSum_geometric_of_lt_one (norm_nonneg q) hqNormLt).mul_left ‖q‖
+  have hNormRatioLe : ‖q‖ * (1 - ‖q‖)⁻¹ ≤ 1 / 99 := by
     rw [mul_inv_le_iff₀ (by linarith)]
     linarith
-  have hExp : Real.exp (1 / 99) ≤ 99 / 98 := by
+  have hExpLe : Real.exp (1 / 99) ≤ 99 / 98 := by
     have := Real.exp_bound_div_one_sub_of_interval (x := 1 / 99) (by norm_num) (by norm_num)
     norm_num at this ⊢
     linarith
@@ -55,37 +55,37 @@ private lemma eta_product_norm_lower {q : ℂ} (hq : ‖q‖ ≤ 1 / 100) :
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [norm_neg, norm_pow, pow_succ']
   have h3 : Real.exp (∑ i ∈ s, ‖-q ^ (i + 1)‖) ≤ 99 / 98 :=
-    (Real.exp_le_exp.2 (h2.trans hSumBound2)).trans hExp
+    (Real.exp_le_exp.2 (h2.trans hNormRatioLe)).trans hExpLe
   have h4 := norm_sub_norm_le (1 : ℂ) (∏ i ∈ s, (1 + -q ^ (i + 1)))
   simp only [Function.comp_apply, ← sub_eq_add_neg] at h1 h4 ⊢
   rw [norm_sub_rev, norm_one] at h4
   linarith
 
 private lemma discriminant_norm_lower_bound_on_strip (τ : ℍ) (h5 : 5 ≤ 2 * Real.pi * τ.im)
-    (h6 : 2 * Real.pi * τ.im ≤ 6) : 1 / 1000 ≤ ‖ModularForm.discriminant τ‖ := by
+    (hImSmall : 2 * Real.pi * τ.im ≤ 6) : 1 / 1000 ≤ ‖ModularForm.discriminant τ‖ := by
   set q : ℂ := Function.Periodic.qParam 1 τ with hqDef2
-  have hqBound2 : q = cexp (2 * Real.pi * I * τ) := by simp [hqDef2, Function.Periodic.qParam]
-  have hq : ‖q‖ = Real.exp (-2 * Real.pi * τ.im) := by rw [hqBound2, norm_q_eq_exp]
-  have hqBound10 : ‖q‖ ≤ 1 / 100 := by
+  have hQEqExp : q = cexp (2 * Real.pi * I * τ) := by simp [hqDef2, Function.Periodic.qParam]
+  have hq : ‖q‖ = Real.exp (-2 * Real.pi * τ.im) := by rw [hQEqExp, norm_q_eq_exp]
+  have hNormQUpper : ‖q‖ ≤ 1 / 100 := by
     rw [hq]
     calc Real.exp (-2 * Real.pi * τ.im) ≤ Real.exp (-5) := Real.exp_le_exp.2 (by linarith)
       _ = (Real.exp 5)⁻¹ := Real.exp_neg 5
       _ ≤ 1 / 100 := by rw [one_div]; exact inv_anti₀ (by norm_num) hundred_le_exp_five
-  have hCoeffWeight : 1 / 404 ≤ ‖q‖ := by
+  have hNormQLower : 1 / 404 ≤ ‖q‖ := by
     rw [hq]
     calc (1 : ℝ) / 404 ≤ (Real.exp 6)⁻¹ := by rw [one_div]; exact inv_anti₀ (Real.exp_pos 6) exp_six_bounds.2
       _ = Real.exp (-6) := (Real.exp_neg 6).symm
       _ ≤ Real.exp (-2 * Real.pi * τ.im) := Real.exp_le_exp.2 (by linarith)
-  have hqLower : ‖q‖ < 1 := by linarith
-  have hP := eta_product_norm_lower hqBound10
+  have hqNormLt : ‖q‖ < 1 := by linarith
+  have hP := eta_product_norm_lower hNormQUpper
   rw [discriminant_eq_q_prod]
   show 1 / 1000 ≤ ‖q * ∏' n : ℕ, (1 - q ^ (n + 1)) ^ 24‖
-  rw [(multipliable_one_sub_pow hqLower).tprod_pow, norm_mul, norm_pow]
-  have hTwentyFour : (97 / 98 : ℝ) ^ 24 ≤ ‖∏' n : ℕ, (1 - q ^ (n + 1))‖ ^ 24 :=
+  rw [(multipliable_one_sub_pow hqNormLt).tprod_pow, norm_mul, norm_pow]
+  have hEulerProdPowLower : (97 / 98 : ℝ) ^ 24 ≤ ‖∏' n : ℕ, (1 - q ^ (n + 1))‖ ^ 24 :=
     pow_le_pow_left₀ (by norm_num) hP 24
   calc (1 : ℝ) / 1000 ≤ 1 / 404 * (97 / 98) ^ 24 := by norm_num
     _ ≤ ‖q‖ * ‖∏' n : ℕ, (1 - q ^ (n + 1))‖ ^ 24 :=
-        mul_le_mul hCoeffWeight hTwentyFour (by positivity) (norm_nonneg _)
+        mul_le_mul hNormQLower hEulerProdPowLower (by positivity) (norm_nonneg _)
 
 private lemma sigma_three_le_pow (n : ℕ) : (ArithmeticFunction.sigma 3 (n + 1) : ℝ) ≤ 16 ^ n := by
   have ha := ArithmeticFunction.sigma_le_pow_succ 3 (n + 1)
@@ -114,11 +114,11 @@ private lemma tenth_le_norm_E4 (τ : ℍ) (hw : ‖cexp (2 * Real.pi * I * τ)�
   have hbound : ‖w‖ * (1 - 16 * ‖w‖)⁻¹ ≤ 1 / 284 := by
     rw [mul_inv_le_iff₀ (by linarith)]
     linarith
-  have hEPrime : ModularForm.E₄ τ = 1 + 240 *
+  have hEFourExpansion : ModularForm.E₄ τ = 1 + 240 *
       ∑' n : ℕ+, (ArithmeticFunction.sigma 3 n : ℂ) * w ^ ((n : ℕ) : ℤ) := by
     rw [show ModularForm.E₄ τ = E (by norm_num : 3 ≤ 4) τ from rfl, hE, hB]
     norm_num
-  rw [hEPrime]
+  rw [hEFourExpansion]
   have h1 := norm_sub_norm_le (1 : ℂ) (-(240 *
       ∑' n : ℕ+, (ArithmeticFunction.sigma 3 n : ℂ) * w ^ ((n : ℕ) : ℤ)))
   have hNorm240 : ‖(240 : ℂ)‖ = 240 := by norm_num
@@ -128,11 +128,11 @@ private lemma tenth_le_norm_E4 (τ : ℍ) (hw : ‖cexp (2 * Real.pi * I * τ)�
 public theorem discriminant_or_E4_lower : DiscriminantOrE4Lower := by
   intro τ hτ
   have hy := ModularGroup.three_le_four_mul_im_sq_of_mem_fd hτ
-  have hMapAux4 := τ.im_pos
+  have hImPos := τ.im_pos
   have hpi := Real.pi_gt_three
-  by_cases h6 : 2 * Real.pi * τ.im ≤ 6
+  by_cases hImSmall : 2 * Real.pi * τ.im ≤ 6
   · have h5 : 5 ≤ 2 * Real.pi * τ.im := by nlinarith
-    exact (discriminant_norm_lower_bound_on_strip τ h5 h6).trans      (le_max_left _ _)
+    exact (discriminant_norm_lower_bound_on_strip τ h5 hImSmall).trans      (le_max_left _ _)
   · have hw : ‖cexp (2 * Real.pi * I * τ)‖ ≤ 1 / 300 := by
       rw [norm_q_eq_exp]
       calc Real.exp (-2 * Real.pi * τ.im) ≤ Real.exp (-6) := Real.exp_le_exp.2 (by linarith)
@@ -144,4 +144,4 @@ public theorem discriminant_or_E4_lower : DiscriminantOrE4Lower := by
     norm_num at h3 ⊢
     exact h3
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

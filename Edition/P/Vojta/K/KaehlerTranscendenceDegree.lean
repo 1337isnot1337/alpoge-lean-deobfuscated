@@ -73,14 +73,14 @@ theorem card_le_finrank_derivation [Algebra.EssFiniteType ℚ K] [Module.Finite 
     [Fintype ι] {s : ι → K} (hs : AlgebraicIndependent ℚ s) :
     Fintype.card ι ≤ Module.finrank K (Derivation ℚ K K) := by
   classical
-  have hWitness := linearIndependent_D_of_algebraicIndependent hs
+  have hIndep := linearIndependent_D_of_algebraicIndependent hs
   have hf : ∀ j, ∃ f : Ω[K⁄ℚ] →ₗ[K] K, ∀ i, f (D ℚ K (s i)) = if i = j then 1 else 0 := by
     intro j
-    obtain ⟨g, hg⟩ := LinearMap.exists_extend ((Finsupp.lapply j) ∘ₗ hWitness.repr)
+    obtain ⟨g, hg⟩ := LinearMap.exists_extend ((Finsupp.lapply j) ∘ₗ hIndep.repr)
     refine ⟨g, fun i => ?_⟩
     have h := LinearMap.congr_fun hg ⟨D ℚ K (s i), Submodule.subset_span (Set.mem_range_self i)⟩
     rw [LinearMap.comp_apply, Submodule.subtype_apply] at h
-    rw [h, LinearMap.comp_apply, hWitness.repr_eq_single i _ rfl, Finsupp.lapply_apply]
+    rw [h, LinearMap.comp_apply, hIndep.repr_eq_single i _ rfl, Finsupp.lapply_apply]
     by_cases hij : i = j
     · subst hij; simp
     · simp [hij, Ne.symm hij]

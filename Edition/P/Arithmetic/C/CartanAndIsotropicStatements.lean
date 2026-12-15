@@ -8,7 +8,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -27,9 +27,9 @@ def IsotropicVectorFamily : Prop :=
     (∀ t, ν t ≠ 0 ∧ ν t ⬝ᵥ ν t = 0) ∧ ∀ t t' (a : ZMod p), t ≠ t' → ν t' ≠ a • ν t
 
 def IsotropicNotInSpan : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ u₁ secondVolume u₃ : Fin 3 → ZMod p, u₁ ⬝ᵥ u₁ = 0 → secondVolume ⬝ᵥ secondVolume = 0 →
-    u₃ ⬝ᵥ u₃ = 0 → (∀ a : ZMod p, secondVolume ≠ a • u₁) → (∀ a : ZMod p, u₃ ≠ a • u₁) →
-      (∀ a : ZMod p, u₃ ≠ a • secondVolume) → ∀ a b : ZMod p, u₃ ≠ a • u₁ + b • secondVolume
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ u₁ uSnd2 u₃ : Fin 3 → ZMod p, u₁ ⬝ᵥ u₁ = 0 → uSnd2 ⬝ᵥ uSnd2 = 0 →
+    u₃ ⬝ᵥ u₃ = 0 → (∀ a : ZMod p, uSnd2 ≠ a • u₁) → (∀ a : ZMod p, u₃ ≠ a • u₁) →
+      (∀ a : ZMod p, u₃ ≠ a • uSnd2) → ∀ a b : ZMod p, u₃ ≠ a • u₁ + b • uSnd2
 
 def ExistsIsotropicAvoidingSpans : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], 10 ^ 4 ≤ p → ∀ V : Finset (Fin 3 → ZMod p), V.card ≤ 36 →
@@ -68,4 +68,4 @@ def ExistsNonvanishingPhaseSum : Prop :=
 def PhaseSumNonvanishingAssembly : Prop :=
   CartanNormalizerLineFiberBound → ExistsIsotropicAvoidingSpans → CartanScaledVectorInjective → PhaseSumLinearIndependence → ExistsNonvanishingPhaseSum
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

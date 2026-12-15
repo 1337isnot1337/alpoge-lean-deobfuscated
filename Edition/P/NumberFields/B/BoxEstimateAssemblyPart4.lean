@@ -1,0 +1,54 @@
+/- Reading edition
+Combines component box defect estimates with local Lipschitz bounds and related inputs to
+establish the box estimate and then the combined bound with constant 2000.
+-/
+
+import P.NumberFields.B.BoxEstimatesFromComponentBoundsPart3
+import P.NumberFields.I.IntegerStepIndexWeightBoundPart3
+import P.NumberFields.F.FiltrationExtensionPreservesDegreePart3
+import P.NumberFields.R.RenamingInvarianceOfLocalValuesPart3
+import P.NumberFields.S.ScaledIndicatorLocalValueFormulaPart3
+import P.NumberFields.R.RelativeHeightAwayTriangleInequalityPart3
+import P.NumberFields.B.BoxDefectBoundAssemblyPart4
+import P.NumberFields.W.WeightedMapVectorSumBoundPart4
+import P.NumberFields.I.IntegerStepMapVectorFormulaPart4
+import P.NumberFields.C.ConvolutionStepDefectSummabilityPart4
+import P.NumberFields.R.ReductionConvolutionStepBoundPart4
+import P.NumberFields.R.ReductionConvolutionIntegralBoundPart4
+import P.NumberFields.R.ReductionDistanceAndGramEstimatesPart4
+import P.NumberFields.J.JoinMeetReductionDistanceBoundsPart3
+import P.NumberFields.J.JoinDefectAndIndexWeightAssemblyPart3
+import P.NumberFields.A.AdjustedDegreeAndIntervalRemovalResultsPart4
+import P.NumberFields.L.LocalLipschitzBoundsProofPart3
+import P.NumberFields.J.JoinMeetIndexWeightViaShearPart3
+import P.NumberFields.W.WeightedJoinDefectSummabilityPart4
+import P.NumberFields.L.LocalBoxDefectConsequencesPart4
+import P.NumberFields.B.BusemannBoxSumLowerEstimatePart3
+import P.NumberFields.W.WeightedGridConvolutionEstimatePart4
+import P.NumberFields.D.DyadicLiftedConvolutionEstimatePart4
+import P.NumberFields.G.GrowthFunctionLatticeIdentitiesPart4
+import P.NumberFields.G.GridFormulaForLiftedConvolutionPart4
+import P.NumberFields.R.RelativeHeightFinalTheoremsPart3
+import P.NumberFields.A.ArithmeticSupportEstimateAssemblyPart4
+import P.NumberFields.E.EvaluationDefectAndFiberBoundAssemblyPart4
+
+namespace ArithmeticCore.NumberFields.BoxEstimates
+open ArithmeticCore.NumberFields.SlopeEstimates
+
+theorem box_estimate_of_components : BoxDefectLowerBound :=
+  Box.box_defect_bound_of_sum_and_reduction
+    (Box.map_vector_sum_bound_of_merge
+      (BoxBounds.grid_bound_of_dyadic_and_grid_sum BoxBounds.growth_function_lattice_laws (BoxBounds.dyadic_bound_of_growth_laws BoxBounds.growth_function_lattice_laws) BoxBounds.map_vector_grid_sum_formula)
+      JoinMeetEstimates.index_weight_join_meet_lower_bound (Box.map_vector_step_sum_of_grid_formula BoxBounds.map_vector_grid_sum_formula) (Box.step_defect_summable_of_growth_laws BoxBounds.growth_function_lattice_laws))
+    (Box.reduction_bounds_of_l1_bound
+      (Box.reduction_l1_bound_of_step_bound (Box.reduction_step_bound_of_finiteness (Box.step_defect_summable_of_growth_laws BoxBounds.growth_function_lattice_laws))
+        (Box.map_vector_step_sum_of_grid_formula BoxBounds.map_vector_grid_sum_formula)))
+
+theorem combined_bound_of_box_estimate : allDataBoxEstimates :=
+  box_estimates_of_components box_estimate_of_components (join_meet_bounds_of_parts ⟨JoinMeetEstimates.index_weight_join_meet_lower_bound, JoinMeetEstimates.summable_log_mul_local_join_defect, Box.join_meet_reduction_distance_bounds⟩) neg_step_index_weight_le_degree
+    extension_labeled_graded_family local_value_invariance local_continuity_bounds local_value_smul_indicator (BoxBounds.box_sum_upper_bound_of_box_defect box_estimate_of_components)
+    JoinMeetEstimates.adjusted_degree_join_meet_bound JoinMeetEstimates.interval_removal_bounds3 busemann_box_sum_lower_bound2 BoxBounds.scaled_local_bound_of_box_sum StrictMeasuredSystem.strict_measured_system_holds relative_height_away_triangle
+    StrictMeasuredSystem.rel_height_triangle_bounds Lengths.exists_saturated_filtration Lengths.generic_fiber_degree_bound Lengths.weighted_fiber_reduction_error_bound Inputs3.generic_fiber_degree_upper_bound
+    Inputs3.prime_power_fiber_bound Inputs3.shifted_fiber_comparison_bound
+
+end ArithmeticCore.NumberFields.BoxEstimates

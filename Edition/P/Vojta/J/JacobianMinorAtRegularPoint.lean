@@ -35,14 +35,14 @@ private theorem exists_nonzero_minor4 {F : Type} [Field F] {N r : ℕ}
     rw [← finrank_span_eq_card hli, hSpan, htop, finrank_top, Module.finrank_fin_fun]
   let σ : Fin r ≃ κ := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨⟨c ∘ σ, hc.comp σ.injective⟩, fun h ↦ ?_⟩
-  have hLinIndep : LinearIndependent F (Matrix.transpose (Matrix.of fun i j ↦ u i (c (σ j)))).row := by
+  have hRowIndep : LinearIndependent F (Matrix.transpose (Matrix.of fun i j ↦ u i (c (σ j)))).row := by
     have : (Matrix.transpose (Matrix.of fun i j ↦ u i (c (σ j)))).row = (M.col ∘ c) ∘ σ := by
       funext j i
       rfl
     rw [this]
     exact hli.comp σ σ.injective
   have hunit :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hLinIndep)
+    (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hRowIndep)
   rw [Matrix.det_transpose] at hunit
   exact hunit.ne_zero h
 
@@ -105,31 +105,31 @@ private theorem residueGradient_of_mem_sq {h : MvPolynomial (Fin N) k}
   · rw [residueGradient_add, hx, hy, add_zero]
 
 private theorem residueGradient_mem_span_kernel (ha : Algebra.adjoin k (Set.range a) = ⊤)
-    {f : MvPolynomial (Fin N) k} (hfNeZero2 : residueEval2 a m f = 0)
+    {f : MvPolynomial (Fin N) k} (hEvalZero94 : residueEval2 a m f = 0)
     (h2 : algebraMap A (Localization.AtPrime m) (aeval a f) ∈
       maximalIdeal (Localization.AtPrime m) ^ 2) :
     residueGradient a m f ∈ Submodule.span m.ResidueField
       (residueGradient a m '' (RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) : Set _)) := by
   have hsurj := aeval_surjective_of_adjoin a ha
   rw [← Localization.AtPrime.map_eq_maximalIdeal, ← Ideal.map_pow] at h2
-  obtain ⟨⟨⟨y, hy⟩, ⟨s, hs⟩⟩, hBoundE2⟩ :=
+  obtain ⟨⟨⟨y, hy⟩, ⟨s, hs⟩⟩, hEq⟩ :=
     (IsLocalization.mem_map_algebraMap_iff m.primeCompl (Localization.AtPrime m)).mp h2
-  simp only at hBoundE2
-  rw [← map_mul] at hBoundE2
-  have hInjLoc := IsLocalization.injective (Localization.AtPrime m)
-    (Ideal.primeCompl_le_nonZeroDivisors m) hBoundE2
+  simp only at hEq
+  rw [← map_mul] at hEq
+  have hLocInj := IsLocalization.injective (Localization.AtPrime m)
+    (Ideal.primeCompl_le_nonZeroDivisors m) hEq
   obtain ⟨S, rfl⟩ := hsurj s
-  have hMapEq12 : m ^ 2 = (Ideal.comap (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) m ^ 2).map
+  have hSqMap : m ^ 2 = (Ideal.comap (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) m ^ 2).map
       (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) := by
     rw [Ideal.map_pow, Ideal.map_comap_of_surjective _ hsurj]
-  rw [hMapEq12] at hy
+  rw [hSqMap] at hy
   obtain ⟨h, hh, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp hy
   have hI : f * S - h ∈ RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) := by
-    rw [RingHom.mem_ker, map_sub, map_mul, hInjLoc, sub_self]
+    rw [RingHom.mem_ker, map_sub, map_mul, hLocInj, sub_self]
   have hmem : residueGradient a m (f * S - h) ∈ Submodule.span m.ResidueField
       (residueGradient a m '' (RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) : Set _)) :=
     Submodule.subset_span ⟨_, hI, rfl⟩
-  rw [residueGradient_sub, residueGradient_mul, residueGradient_of_mem_sq a m hh, hfNeZero2, zero_smul,
+  rw [residueGradient_sub, residueGradient_mul, residueGradient_of_mem_sq a m hh, hEvalZero94, zero_smul,
     zero_add, sub_zero] at hmem
   have hS : residueEval2 a m S ≠ 0 := fun e ↦ hs ((residueEval_eq_zero_iff a m).mp e)
   exact (Submodule.smul_mem_iff _ hS).mp hmem
@@ -182,13 +182,13 @@ private theorem card_le_jacobian_rank_add_cotangent (ha : Algebra.adjoin k (Set.
   generalize hr : Module.finrank m.ResidueField E = r at hdim
   let b : Module.Basis (Fin r) m.ResidueField E :=
     (Module.finBasis m.ResidueField E).reindex (finCongr hr)
-  choose f hfNeZero2 hf using fun i ↦ exists_residueGradient_eq a m ha (b i : Fin N → m.ResidueField)
+  choose f hEvalZero94 hf using fun i ↦ exists_residueGradient_eq a m ha (b i : Fin N → m.ResidueField)
   have hmax : ∀ g : MvPolynomial (Fin N) k, residueEval2 a m g = 0 →
       algebraMap A (Localization.AtPrime m) (aeval a g) ∈ maximalIdeal (Localization.AtPrime m) :=
     fun g hg ↦ (IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime m) m _).mpr
       ((residueEval_eq_zero_iff a m).mp hg)
   let w : _ → CotangentSpace (Localization.AtPrime m) := fun i ↦
-    (maximalIdeal (Localization.AtPrime m)).toCotangent ⟨_, hmax (f i) (hfNeZero2 i)⟩
+    (maximalIdeal (Localization.AtPrime m)).toCotangent ⟨_, hmax (f i) (hEvalZero94 i)⟩
   have hinj : Function.Injective (Fintype.linearCombination m.ResidueField w) := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro c hc
@@ -197,11 +197,11 @@ private theorem card_le_jacobian_rank_add_cotangent (ha : Algebra.adjoin k (Set.
     obtain ⟨g, hg⟩ : ∃ g, g = ∑ i, C i * f i := ⟨_, rfl⟩
     have hg0 : residueEval2 a m g = 0 := by
       rw [hg, map_sum]
-      exact Finset.sum_eq_zero fun i _ ↦ by rw [map_mul, hfNeZero2, mul_zero]
+      exact Finset.sum_eq_zero fun i _ ↦ by rw [map_mul, hEvalZero94, mul_zero]
     have hw : (maximalIdeal (Localization.AtPrime m)).toCotangent ⟨_, hmax g hg0⟩ =
         ∑ i, c i • w i := by
       have : (⟨_, hmax g hg0⟩ : maximalIdeal (Localization.AtPrime m)) =
-          ∑ i, algebraMap A (Localization.AtPrime m) (aeval a (C i)) • ⟨_, hmax (f i) (hfNeZero2 i)⟩ := by
+          ∑ i, algebraMap A (Localization.AtPrime m) (aeval a (C i)) • ⟨_, hmax (f i) (hEvalZero94 i)⟩ := by
         ext
         simp [hg, map_sum, map_mul]
       rw [this, map_sum]
@@ -211,17 +211,17 @@ private theorem card_le_jacobian_rank_add_cotangent (ha : Algebra.adjoin k (Set.
     have hsq : algebraMap A (Localization.AtPrime m) (aeval a g) ∈
         maximalIdeal (Localization.AtPrime m) ^ 2 :=
       (Ideal.toCotangent_eq_zero (maximalIdeal _) ⟨_, hmax g hg0⟩).mp (by rw [hw]; exact hc)
-    have hKey := residueGradient_mem_span_kernel a m ha hg0 hsq
+    have hResidue := residueGradient_mem_span_kernel a m ha hg0 hsq
     have hsum : residueGradient a m g = ((∑ i, c i • b i : E) : Fin N → m.ResidueField) := by
       rw [hg, residueGradient_sum, Submodule.coe_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Submodule.coe_smul, ← hf i, ← hC i]
-      exact residueGradient_mul_of_eval_zero a m (hfNeZero2 i) (C i)
+      exact residueGradient_mul_of_eval_zero a m (hEvalZero94 i) (C i)
     have h0 : (∑ i, c i • b i : E) = 0 := by
-      have hSumMem11 : ((∑ i, c i • b i : E) : Fin N → m.ResidueField) ∈ D := by
+      have hSumMem : ((∑ i, c i • b i : E) : Fin N → m.ResidueField) ∈ D := by
         rw [← hsum, ← hD]
-        exact hKey
-      exact Subtype.ext (Submodule.disjoint_def.mp hE.disjoint _ hSumMem11 (∑ i, c i • b i : E).2)
+        exact hResidue
+      exact Subtype.ext (Submodule.disjoint_def.mp hE.disjoint _ hSumMem (∑ i, c i • b i : E).2)
     funext i
     exact Fintype.linearIndependent_iff.mp b.linearIndependent c h0 i
   have := LinearMap.finrank_le_finrank_of_injective hinj
@@ -249,27 +249,27 @@ private theorem fg_of_adjoin_eq_top {k K : Type} [Field k] [Field K] [Algebra k 
   exact Subalgebra.fg_iff_finiteType A |>.mpr this
 
 theorem jacobian_minor_nonvanishing : JacobianMinorOfDimensionBound := by
-  intro hK k K _ _ _ _ n N A a ha hStepError _ m _ hreg
+  intro hK k K _ _ _ _ n N A a ha hFin _ m _ hreg
   classical
-  have hdim := cotangent_finrank_le (hK k K n A (fg_of_adjoin_eq_top a ha) hStepError) m hreg
+  have hdim := cotangent_finrank_le (hK k K n A (fg_of_adjoin_eq_top a ha) hFin) m hreg
   have : IsNoetherianRing (Localization.AtPrime m) := hreg.toIsNoetherian
   have hQ := card_le_jacobian_rank_add_cotangent a m ha
   set D := Submodule.span m.ResidueField
     (residueGradient a m '' (RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) : Set _)) with hD
-  obtain ⟨T, hNotMem22, hSpan6, hLinearIndependent⟩ := exists_linearIndependent m.ResidueField
+  obtain ⟨T, hBasis37, hSpan2, hTIndep⟩ := exists_linearIndependent m.ResidueField
     (residueGradient a m '' (RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A) : Set _))
-  have : Fintype T := hLinearIndependent.setFinite.fintype
+  have : Fintype T := hTIndep.setFinite.fintype
   have hcard : Module.finrank m.ResidueField D = Fintype.card T := by
-    rw [hD, ← hSpan6, finrank_span_set_eq_card hLinearIndependent, Set.toFinset_card]
+    rw [hD, ← hSpan2, finrank_span_set_eq_card hTIndep, Set.toFinset_card]
   let ι : Fin (N - n) ↪ T :=
     (Fin.castLEEmb (by omega : N - n ≤ Fintype.card T)).trans (Fintype.equivFin T).symm.toEmbedding
-  have hAction4 : ∀ i, ∃ g ∈ RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A),
-      residueGradient a m g = (ι i : Fin N → m.ResidueField) := fun i ↦ hNotMem22 (ι i).2
-  choose g hgAux3 hg using hAction4
+  have hKerExists : ∀ i, ∃ g ∈ RingHom.ker (aeval a : MvPolynomial (Fin N) k →ₐ[k] A),
+      residueGradient a m g = (ι i : Fin N → m.ResidueField) := fun i ↦ hBasis37 (ι i).2
+  choose g hg5 hg using hKerExists
   obtain ⟨e, he⟩ := exists_nonzero_minor4
-    (fun i ↦ ((ι i : T) : Fin N → m.ResidueField)) (hLinearIndependent.comp ι ι.injective)
-  refine ⟨g, e, fun i ↦ hgAux3 i, fun hDetAux4 ↦ he ?_⟩
-  have h0 := (residueEval_eq_zero_iff a m).mpr hDetAux4
+    (fun i ↦ ((ι i : T) : Fin N → m.ResidueField)) (hTIndep.comp ι ι.injective)
+  refine ⟨g, e, fun i ↦ hg5 i, fun hZero ↦ he ?_⟩
+  have h0 := (residueEval_eq_zero_iff a m).mpr hZero
   rw [AlgHom.map_det] at h0
   convert h0 using 2
   ext i j

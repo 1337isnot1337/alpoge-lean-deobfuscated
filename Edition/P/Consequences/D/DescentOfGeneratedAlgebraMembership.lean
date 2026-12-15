@@ -19,13 +19,13 @@ open Polynomial
 private theorem eq_zero_of_eval_zero_deg_lt_minpoly {k E K Ω : Type} [Field k] [Field E] [Algebra k E] [Field K] [Algebra k K]
     [Field Ω] [Algebra k Ω] [Algebra E Ω] [IsScalarTower k E Ω] (ι : K →ₐ[k] Ω)
     (halg : ∀ c : K, IsAlgebraic k c → c ∈ Set.range (algebraMap k K)) {θ : E} (hθ : IsIntegral k θ)
-    {h : K[X]} (hdeg : h.degree < (minpoly k θ).natDegree)
+    {h : K[X]} (hDegreeLt2 : h.degree < (minpoly k θ).natDegree)
     (h0 : h.eval₂ (ι : K →+* Ω) (algebraMap E Ω θ) = 0) : h = 0 := by
   classical
   by_contra hNonzero
   have hμm : (minpoly k θ).Monic := minpoly.monic hθ
   have hMinpolyMapNe : (minpoly k θ).map (algebraMap k K) ≠ 0 := (hμm.map _).ne_zero
-  have hEvalAux16 : ((minpoly k θ).map (algebraMap k K)).eval₂ (ι : K →+* Ω) (algebraMap E Ω θ) = 0 := by
+  have hMinpolyEval : ((minpoly k θ).map (algebraMap k K)).eval₂ (ι : K →+* Ω) (algebraMap E Ω θ) = 0 := by
     rw [eval₂_map, AlgHom.comp_algebraMap, ← aeval_def, aeval_algebraMap_apply, minpoly.aeval, map_zero]
   set g := gcd h ((minpoly k θ).map (algebraMap k K))
   have hg0 : g ≠ 0 := gcd_ne_zero_of_right hMinpolyMapNe
@@ -36,24 +36,24 @@ private theorem eq_zero_of_eval_zero_deg_lt_minpoly {k E K Ω : Type} [Field k] 
     intro hu
     obtain ⟨a, b, hab⟩ := isRelPrime_iff_isCoprime.1 (gcd_isUnit_iff_isRelPrime.1 hu)
     have := congrArg (eval₂RingHom (ι : K →+* Ω) (algebraMap E Ω θ)) hab
-    simp only [map_add, map_mul, coe_eval₂RingHom, h0, hEvalAux16, mul_zero, add_zero, map_one] at this
+    simp only [map_add, map_mul, coe_eval₂RingHom, h0, hMinpolyEval, mul_zero, add_zero, map_one] at this
     exact zero_ne_one this
   have hgd : g ∣ (minpoly k θ).map (algebraMap k K) := gcd_dvd_right _ _
   have hlift : g ∈ lifts (algebraMap k K) := (lifts_iff_coeff_lifts g).2 fun i =>
     halg _ (isIntegral_coeff_of_dvd (minpoly k θ) g hμm hgm hgd i).isAlgebraic
-  obtain ⟨g₀, hg₀, -, hLiftMonic2⟩ := lifts_and_natDegree_eq_and_monic hlift hgm
+  obtain ⟨g₀, hg₀, -, hg0Monic⟩ := lifts_and_natDegree_eq_and_monic hlift hgm
   have hdvd : g₀ ∣ minpoly k θ :=
-    (map_dvd_map (algebraMap k K) (algebraMap k K).injective hLiftMonic2).1 (hg₀ ▸ hgd)
+    (map_dvd_map (algebraMap k K) (algebraMap k K).injective hg0Monic).1 (hg₀ ▸ hgd)
   obtain ⟨q, hq⟩ := hdvd
   rcases (minpoly.irreducible hθ).isUnit_or_isUnit hq with hu | hu
   · exact hgu (hg₀ ▸ hu.map (mapRingHom (algebraMap k K)))
-  · have third_joint_of_generation_and_bounds : g.degree ≤ h.degree := degree_le_of_dvd (gcd_dvd_left _ _) hNonzero
-    have hBasicBound : (minpoly k θ).degree = g₀.degree := by
+  · have hDegLe : g.degree ≤ h.degree := degree_le_of_dvd (gcd_dvd_left _ _) hNonzero
+    have hMinpolyDeg : (minpoly k θ).degree = g₀.degree := by
       rw [hq, degree_mul, degree_eq_zero_of_isUnit hu, add_zero]
-    have hDistLe5 : g.degree = g₀.degree := by
+    have hDegEq : g.degree = g₀.degree := by
       rw [← hg₀, degree_map]
-    rw [← degree_eq_natDegree (minpoly.ne_zero hθ), hBasicBound, ← hDistLe5] at hdeg
-    exact absurd (third_joint_of_generation_and_bounds.trans_lt hdeg) (lt_irrefl _)
+    rw [← degree_eq_natDegree (minpoly.ne_zero hθ), hMinpolyDeg, ← hDegEq] at hDegreeLt2
+    exact absurd (hDegLe.trans_lt hDegreeLt2) (lt_irrefl _)
 
 theorem mem_adjoin_of_mem_alg_closure_adjoin {k E K Ω : Type} [Field k] [CharZero k] [Field E] [Algebra k E] [IsAlgClosure k E]
     [Field K] [Algebra k K] [Field Ω] [Algebra k Ω] [Algebra E Ω] [IsScalarTower k E Ω] (ι : K →ₐ[k] Ω)
@@ -91,7 +91,7 @@ theorem mem_adjoin_of_mem_alg_closure_adjoin {k E K Ω : Type} [Field k] [CharZe
   let mon : (n →₀ ℕ) → K := fun m => ∏ i ∈ m.support, y i ^ m i
   let h : K[X] := ∑ m ∈ p.support, C (mon m) * (q m).map (algebraMap k K) - C f
   have hd : 0 < (minpoly k (α : E)).natDegree := minpoly.natDegree_pos hθ
-  have hdeg : h.degree < (minpoly k (α : E)).natDegree := by
+  have hDegreeLt2 : h.degree < (minpoly k (α : E)).natDegree := by
     rw [← mem_degreeLT]
     refine Submodule.sub_mem _ (Submodule.sum_mem _ fun m _ => ?_) ?_
     · rw [← smul_eq_C_mul]
@@ -100,14 +100,14 @@ theorem mem_adjoin_of_mem_alg_closure_adjoin {k E K Ω : Type} [Field k] [CharZe
       exact (degree_map_le).trans_lt (hqDeg m)
     · rw [mem_degreeLT]
       exact (degree_C_le).trans_lt (by exact_mod_cast hd)
-  have hRealization : h.eval₂ (ι : K →+* Ω) (algebraMap E Ω (α : E)) = 0 := by
+  have hEvalZero : h.eval₂ (ι : K →+* Ω) (algebraMap E Ω (α : E)) = 0 := by
     have hp' : MvPolynomial.aeval (fun j => ι (y j)) p = ι f := hp
     rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq] at hp'
     simp only [h, mon, eval₂_sub, eval₂_finset_sum, eval₂_mul, eval₂_C, eval₂_finset_prod, eval₂_pow, eval₂_map, AlgHom.comp_algebraMap,
       ← aeval_def, aeval_algebraMap_apply, hq, map_prod, map_pow, AlgHom.coe_toRingHom]
     rw [← hp', sub_eq_zero]
     exact Finset.sum_congr rfl fun m _ => mul_comm _ _
-  have h0 := eq_zero_of_eval_zero_deg_lt_minpoly ι halg hθ hdeg hRealization
+  have h0 := eq_zero_of_eval_zero_deg_lt_minpoly ι halg hθ hDegreeLt2 hEvalZero
   have hc := congrArg (fun r : K[X] => r.coeff 0) h0
   simp only [h, coeff_sub, finset_sum_coeff, coeff_C_mul, coeff_map, coeff_C_zero, coeff_zero, sub_eq_zero] at hc
   rw [← hc]

@@ -24,10 +24,10 @@ theorem aeval_smul_of_is_homogeneous4 {R T σ : Type} [CommSemiring R] [CommSemi
   have := Fintype.ofFinite σ
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 theorem eval_bind1_of_homogeneous {w : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E} {x y : Fin (S.r + 1) → S.E}
@@ -47,11 +47,10 @@ theorem aeval_substitute_right_constants2 {κ : Type} (c : κ → S.E) (P : MvPo
   rcases s with i | i <;> simp
 
 variable (S) in
-theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.E] L) {X : S.G.RationalPoint2 K}
-    (h : S.zariskiDominated H X) :
+theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.E] L) {X : S.G.RationalPoint2 K} (h : S.zariskiDominated H X) :
     S.zariskiDominated H (S.G.map S.homogeneous (f.restrictScalars S.k) X) := by
-  intro q e hq hEvalZero
-  have h1 := h q e hq hEvalZero
+  intro q e hq hAll11
+  have h1 := h q e hq hAll11
   obtain ⟨u, hu, hrep⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul
     (S.G.map_has_coords S.homogeneous (f.restrictScalars S.k) (importedLogForms.RationalPoint2.has_rep X))
     (importedLogForms.RationalPoint2.has_rep (S.G.map S.homogeneous (f.restrictScalars S.k) X))
@@ -62,9 +61,8 @@ theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.
   rw [h2, h1, map_zero, mul_zero]
 
 variable (S) in
-theorem zariskiDominated_const (H : Set (S.G.RationalPoint2 S.E)) {s : S.G.RationalPoint2 S.E} (hs : s ∈ H) :
-    S.zariskiDominated H (S.const K s) := by
-  have h0 : S.zariskiDominated H s := fun q e hq hEvalZero => hEvalZero s hs
+theorem zariskiDominated_const (H : Set (S.G.RationalPoint2 S.E)) {s : S.G.RationalPoint2 S.E} (hs : s ∈ H) : S.zariskiDominated H (S.const K s) := by
+  have h0 : S.zariskiDominated H s := fun q e hq hAll11 => hAll11 s hs
   have h1 := zariskiDominated_map S H (Algebra.ofId S.E K) h0
   have h2 : (Algebra.ofId S.E K).restrictScalars S.k = IsScalarTower.toAlgHom S.k S.E K := AlgHom.ext fun _ => rfl
   rwa [h2] at h1
@@ -73,7 +71,7 @@ omit [IsScalarTower S.k S.E K] in
 theorem mem_subgroup_of_dominated_specializes {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M]
     {δ : S.G.RationalPoint2 M} {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH : S.specialisations δ = H) {X : S.G.RationalPoint2 K}
     (hX : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) X) {p : S.G.RationalPoint2 S.E} (hp : X.Specialises2 S.E p) : p ∈ H := by
-  have h : S.zariskiDominated (S.specialisations δ) p := fun q e hq hEvalZero => hp q e hq (hX q e hq (by rwa [← hH]))
+  have h : S.zariskiDominated (S.specialisations δ) p := fun q e hq hAll11 => hp q e hq (hX q e hq (by rwa [← hH]))
   have h' : p ∈ S.specialisations δ := (S.locus_vanishing_iff_specialises δ p).1 h
   rwa [hH] at h'
 
@@ -88,9 +86,9 @@ theorem const_pair_mem
   have hc : (S.const K c).Has2 fun l => aeval ζ (C (c.1.rep l)) := by
     simp only [aeval_C]
     exact S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) (importedLogForms.RationalPoint2.has_rep c)
-  obtain ⟨q, hq, hSpanLe⟩ := hIndexJ _ _ hc b hb (by simpa using hcb)
+  obtain ⟨q, hq, hqEval5⟩ := hIndexJ _ _ hc b hb (by simpa using hcb)
   have hq' : q.Has2 c.1.rep := by simpa using hq
-  rwa [importedLogForms.RationalPoint2.Has2.ext hq' (importedLogForms.RationalPoint2.has_rep c)] at hSpanLe
+  rwa [importedLogForms.RationalPoint2.Has2.ext hq' (importedLogForms.RationalPoint2.has_rep c)] at hqEval5
 
 omit [IsScalarTower S.k S.E K] in
 theorem pair_mem_of_closed
@@ -99,8 +97,8 @@ theorem pair_mem_of_closed
         ∃ q : S.G.RationalPoint2 S.E, q.Has2 (fun l => eval x (a l)) ∧ (Q, q) ∈ J)
     {Z : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 S.E} (hDataZ : Z.Has2 ζ) (hp : p.Has2 x) {o : Fin (S.r + 1)} (hΛ : S.ω.Λ o = ∅)
     (hxo : x o = 1) : (Z, p) ∈ J := by
-  obtain ⟨q, hq, hSpanLe⟩ := hIndexJ Z (fun l => X l) (by simpa using hDataZ) o hΛ (by simp [hxo])
+  obtain ⟨q, hq, hqEval5⟩ := hIndexJ Z (fun l => X l) (by simpa using hDataZ) o hΛ (by simp [hxo])
   have hq' : q.Has2 x := by simpa using hq
-  rwa [importedLogForms.RationalPoint2.Has2.ext hq' hp] at hSpanLe
+  rwa [importedLogForms.RationalPoint2.Has2.ext hq' hp] at hqEval5
 
 end ArithmeticResults.LogCotangent2.PolynomialQuotientMapStatement

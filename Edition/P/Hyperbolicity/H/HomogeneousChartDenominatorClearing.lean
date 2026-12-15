@@ -105,14 +105,14 @@ theorem eventual_homogeneous_representation : EventualHomogeneousSpanExpansion :
         rw [eq_div_iff (pow_ne_zero _ hx)]
         apply mul_left_cancel₀ (pow_ne_zero d hx)
         linear_combination h2
-      have hPointwise : ∀ l, aeval Y.x (P l * X b ^ (e + t - N l)) * g l =
+      have hAevalEq : ∀ l, aeval Y.x (P l * X b ^ (e + t - N l)) * g l =
           Y.x b ^ (e + t) * ((c l : K) * g l) := by
         intro l
         have hp : Y.x b ^ (e + t) = Y.x b ^ N l * Y.x b ^ (e + t - N l) := by
           rw [← pow_add, Nat.add_sub_cancel' (by have := hN l; omega)]
         rw [map_mul, map_pow, aeval_X, hPx, hp]
         ring
-      simp only [hPointwise, ← Finset.mul_sum, hsum]
+      simp only [hAevalEq, ← Finset.mul_sum, hsum]
       field_simp
       ring
   choose N hN using hb

@@ -56,7 +56,7 @@ private lemma bounded_relation_of_powers_in_span {T : Finset (PowerSeries L)} {D
     have := p.1.2
     simpa only [v, mul_left_comm] using X_pow_mul_mem_tensor_span (D' := N + D) (p.1 : ℕ) (by omega)
       (h p.2 (Nat.lt_succ_iff.mp p.2.2))
-  have hNotIndep : ¬ LinearIndependent L v := by
+  have hNotLinearIndependent : ¬ LinearIndependent L v := by
     intro hli
     have : FiniteDimensional L (shiftedSpan T (N + D)) := by
       unfold shiftedSpan
@@ -70,7 +70,7 @@ private lemma bounded_relation_of_powers_in_span {T : Finset (PowerSeries L)} {D
       simp only [N]
       nlinarith
     omega
-  obtain ⟨c, hc, p₀, hp₀⟩ := Fintype.not_linearIndependent_iff.mp hNotIndep
+  obtain ⟨c, hc, p₀, hp₀⟩ := Fintype.not_linearIndependent_iff.mp hNotLinearIndependent
   refine ⟨∑ p, C (C (c p) * X ^ (p.1 : ℕ)) * X ^ (p.2 : ℕ), fun hW => hp₀ ?_, ⟨?_, fun j => ?_⟩, ?_⟩
   · have h0 := congrArg (fun W : L[X][X] => (W.coeff (p₀.2 : ℕ)).coeff (p₀.1 : ℕ)) hW
     simp only [finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at h0
@@ -131,27 +131,27 @@ private lemma polynomial_mul_mem_tensor_span {T : Finset (PowerSeries L)} {D : �
   rw [Polynomial.coeToPowerSeries.ringHom_apply, ← Polynomial.C_mul_X_pow_eq_monomial, heq]
   exact Submodule.smul_mem _ _ hmem
 private lemma reduce_powers_in_filtration {K : Type} [CommRing K] [Algebra L K] (F : ℕ → Submodule L K)
-    (hBase4 : (1 : K) ∈ F 0) (hmul : ∀ i j x y, x ∈ F i → y ∈ F j → x * y ∈ F (i + j))
+    (hOneMem14 : (1 : K) ∈ F 0) (hmul : ∀ i j x y, x ∈ F i → y ∈ F j → x * y ∈ F (i + j))
     {v y : K} {d : ℕ} (hd : 0 < d) (c : ℕ → K) (hWitness : v ∈ F 1) (hc : ∀ r, c r ∈ F 1)
     (hrel : v * y ^ d = ∑ r ∈ Finset.range d, c r * y ^ r) :
     ∀ J m, m ≤ J → ∃ c' : ℕ → K, (∀ r, c' r ∈ F J) ∧
       v ^ J * y ^ m = ∑ r ∈ Finset.range d, c' r * y ^ r := by
-  have hPowBound8 : ∀ k, v ^ k ∈ F k := fun k => by
+  have hPowMem : ∀ k, v ^ k ∈ F k := fun k => by
     induction k with
-    | zero => simpa using hBase4
+    | zero => simpa using hOneMem14
     | succ k ih => rw [pow_succ]; exact hmul k 1 _ _ ih hWitness
-  have hUpper : ∀ J m, m < d → ∃ c' : ℕ → K, (∀ r, c' r ∈ F J) ∧
-      v ^ J * y ^ m = ∑ r ∈ Finset.range d, c' r * y ^ r := fun J m hMulLe =>
+  have hPowReduction : ∀ J m, m < d → ∃ c' : ℕ → K, (∀ r, c' r ∈ F J) ∧
+      v ^ J * y ^ m = ∑ r ∈ Finset.range d, c' r * y ^ r := fun J m hmLtD =>
     ⟨fun r => if r = m then v ^ J else 0, fun r => by
-      dsimp only; split_ifs; exacts [hPowBound8 J, zero_mem _],
-      by simp [ite_mul, Finset.sum_ite_eq', hMulLe]⟩
+      dsimp only; split_ifs; exacts [hPowMem J, zero_mem _],
+      by simp [ite_mul, Finset.sum_ite_eq', hmLtD]⟩
   intro J
   induction J with
-  | zero => exact fun m hm => hUpper 0 m (by omega)
+  | zero => exact fun m hm => hPowReduction 0 m (by omega)
   | succ J ih =>
     intro m hm
-    by_cases hMulLe : m < d
-    · exact hUpper _ m hMulLe
+    by_cases hmLtD : m < d
+    · exact hPowReduction _ m hmLtD
     obtain ⟨k, rfl⟩ : ∃ k, m = k + d := ⟨m - d, by omega⟩
     choose C hC hE using fun r => ih (k + min r (d - 1)) (by omega)
     refine ⟨fun s => ∑ r ∈ Finset.range d, c r * C r s,
@@ -177,15 +177,15 @@ private def powerSetUpTo (a : PowerSeries L) (g : ℕ) : Finset (PowerSeries L) 
 private lemma exists_denominator_for_powers {g : ℕ} {a : PowerSeries L} (h : HasBoundedRelation2 g a) :
     ∃ ℓ : L[X], ℓ ≠ 0 ∧ ∀ e m, m ≤ e →
       (ℓ : PowerSeries L) ^ e * a ^ m ∈ shiftedSpan (powerSetUpTo a g) (g * e) := by
-  obtain ⟨W, hW, ⟨hd, hc⟩, hRealization⟩ := h
-  have hdNonneg : 0 < W.natDegree := Nat.pos_of_ne_zero fun h0 => hW <| by
+  obtain ⟨W, hW, ⟨hd, hc⟩, hWRelation⟩ := h
+  have hWDegPos : 0 < W.natDegree := Nat.pos_of_ne_zero fun h0 => hW <| by
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval₂_C,
-      Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_eq_zero_iff] at hRealization
-    rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hRealization, map_zero]
+      Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_eq_zero_iff] at hWRelation
+    rw [Polynomial.eq_C_of_natDegree_eq_zero h0, hWRelation, map_zero]
   have hz : ∀ {T : Finset (PowerSeries L)} {t}, t ∈ T → t ∈ shiftedSpan T 0 := fun ht =>
     Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_image.2
       ⟨(0, _), Finset.mem_product.2 ⟨by simp, ht⟩, by simp⟩))
-  have hBase4 : (1 : PowerSeries L) ∈ shiftedSpan {1} (g * 0) := by
+  have hOneMem14 : (1 : PowerSeries L) ∈ shiftedSpan {1} (g * 0) := by
     simpa using hz (Finset.mem_singleton_self (1 : PowerSeries L))
   have hmul : ∀ i j (x y : PowerSeries L), x ∈ shiftedSpan {1} (g * i) → y ∈ shiftedSpan {1} (g * j) →
       x * y ∈ shiftedSpan {1} (g * (i + j)) := fun i j x y hx hy => by
@@ -194,12 +194,12 @@ private lemma exists_denominator_for_powers {g : ℕ} {a : PowerSeries L} (h : H
     fun p hp => by simpa using polynomial_mul_mem_tensor_span hp (Finset.mem_singleton_self (1 : PowerSeries L))
   have hrel : (W.leadingCoeff : PowerSeries L) * a ^ W.natDegree =
       ∑ r ∈ Finset.range W.natDegree, (-(W.coeff r : PowerSeries L)) * a ^ r := by
-    rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ] at hRealization
-    simp only [Polynomial.coeToPowerSeries.ringHom_apply] at hRealization
+    rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ] at hWRelation
+    simp only [Polynomial.coeToPowerSeries.ringHom_apply] at hWRelation
     simp only [neg_mul, Finset.sum_neg_distrib, Polynomial.leadingCoeff]
-    linear_combination hRealization
+    linear_combination hWRelation
   refine ⟨W.leadingCoeff, leadingCoeff_ne_zero.mpr hW, fun e m hm => ?_⟩
-  obtain ⟨c', hc', heq⟩ := reduce_powers_in_filtration (fun i => shiftedSpan {1} (g * i)) hBase4 hmul hdNonneg
+  obtain ⟨c', hc', heq⟩ := reduce_powers_in_filtration (fun i => shiftedSpan {1} (g * i)) hOneMem14 hmul hWDegPos
     (fun r => -(W.coeff r : PowerSeries L)) (hcoe _ (hc _)) (fun r => neg_mem (hcoe _ (hc r)))
     hrel e m hm
   rw [heq]
@@ -255,23 +255,23 @@ private lemma denominator_mul_aeval_mem_span {n g : ℕ} (a : Fin n → PowerSer
 
 private lemma bounded_relation_of_algebraic_coeffs {n g e : ℕ} (a : Fin n → PowerSeries L)
     (ha : ∀ i, HasBoundedRelation2 g (a i)) (W : Polynomial (MvPolynomial (Fin n) L)) (f : PowerSeries L)
-    (hDense : W.natDegree ≤ e) (hValid3 : ∀ j, (W.coeff j).totalDegree ≤ e)
+    (hDegLe102 : W.natDegree ≤ e) (hCoeffDegLe4 : ∀ j, (W.coeff j).totalDegree ≤ e)
     (hNonzero : W.map (MvPolynomial.aeval (R := L) a).toRingHom ≠ 0)
     (hf : W.eval₂ (MvPolynomial.aeval (R := L) a).toRingHom f = 0) :
     HasBoundedRelation2 (eliminationBound2 n g e) f := by
   set V := W.map (MvPolynomial.aeval (R := L) a).toRingHom with hV
-  have hStructure : V.eval f = 0 := by rw [hV, Polynomial.eval_map]; exact hf
-  have hImage10 : V.natDegree ≤ e := Polynomial.natDegree_map_le.trans hDense
+  have hVEvalZero : V.eval f = 0 := by rw [hV, Polynomial.eval_map]; exact hf
+  have hVDegLe : V.natDegree ≤ e := Polynomial.natDegree_map_le.trans hDegLe102
   have hWitness : V.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hNonzero
   have hd : 0 < V.natDegree := Nat.pos_of_ne_zero fun h0 => hWitness (by
-    rwa [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval_C, ← h0] at hStructure)
+    rwa [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval_C, ← h0] at hVEvalZero)
   have hrel : V.leadingCoeff * f ^ V.natDegree =
       ∑ r ∈ Finset.range V.natDegree, (-V.coeff r) * f ^ r := by
-    rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ] at hStructure
+    rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ] at hVEvalZero
     simp only [neg_mul, Finset.sum_neg_distrib, Polynomial.leadingCoeff]
-    linear_combination hStructure
+    linear_combination hVEvalZero
   have hcoeff : ∀ r, V.coeff r ∈ boundedEvalSpan a (e * 1) := fun r =>
-    mem_bounded_eval_span_iff.2 ⟨W.coeff r, by simpa using hValid3 r, by rw [hV, Polynomial.coeff_map]; rfl⟩
+    mem_bounded_eval_span_iff.2 ⟨W.coeff r, by simpa using hCoeffDegLe4 r, by rw [hV, Polynomial.coeff_map]; rfl⟩
   have hmul : ∀ i j x y, x ∈ boundedEvalSpan a (e * i) → y ∈ boundedEvalSpan a (e * j) →
       x * y ∈ boundedEvalSpan a (e * (i + j)) := by
     intro i j x y hx hy
@@ -287,11 +287,11 @@ private lemma bounded_relation_of_algebraic_coeffs {n g e : ℕ} (a : Fin n → 
       (by rw [Ne, Polynomial.coe_eq_zero_iff]; exact hEllNonneg k)) (pow_ne_zero _ hWitness)
   have key : ∀ j ≤ M, (∏ k, (ℓ k : PowerSeries L) ^ (e * M)) * V.leadingCoeff ^ M * f ^ j ∈
       shiftedSpan T (n * (g * (e * M))) := fun j hj => by
-    obtain ⟨c', hc', hExpandEq⟩ := red M j hj
-    rw [mul_assoc, Polynomial.leadingCoeff, hExpandEq, Finset.mul_sum]
+    obtain ⟨c', hc', hReductionEq⟩ := red M j hj
+    rw [mul_assoc, Polynomial.leadingCoeff, hReductionEq, Finset.mul_sum]
     refine Submodule.sum_mem _ fun r hr => ?_
-    obtain ⟨Q, hQ, hDenPos⟩ := mem_bounded_eval_span_iff.1 (hc' r)
-    have h1 := hDenPos ▸ denominator_mul_aeval_mem_span a ℓ hℓ (e * M) Q hQ
+    obtain ⟨Q, hQ, hCoeffRepr⟩ := mem_bounded_eval_span_iff.1 (hc' r)
+    have h1 := hCoeffRepr ▸ denominator_mul_aeval_mem_span a ℓ hℓ (e * M) Q hQ
     have h2 : f ^ r ∈ shiftedSpan (powerSetUpTo f e) 0 := Submodule.subset_span <| Finset.mem_coe.2 <|
       Finset.mem_image.2 ⟨(0, f ^ r), Finset.mem_product.2 ⟨by simp, Finset.mem_image_of_mem _
         (Finset.mem_range.2 (by have := Finset.mem_range.1 hr; omega))⟩, by simp⟩
@@ -299,11 +299,11 @@ private lemma bounded_relation_of_algebraic_coeffs {n g e : ℕ} (a : Fin n → 
   refine (bounded_relation_of_powers_in_span hδ key).mono ?_
   have hc : ∀ (b : PowerSeries L) m, (powerSetUpTo b m).card ≤ m + 1 :=
     fun b m => Finset.card_image_le.trans (Finset.card_range _).le
-  have hDetProd : M ≤ (g + 1) ^ n * (e + 1) := Finset.card_mul_le.trans (Nat.mul_le_mul
+  have hMCardBound : M ≤ (g + 1) ^ n * (e + 1) := Finset.card_mul_le.trans (Nat.mul_le_mul
     ((card_prod_finsets_le _ _).trans ((Finset.prod_le_pow_card _ _ _ fun k _ => hc _ _).trans (by simp)))
     (hc f e))
   rw [show M * (n * (g * (e * M))) = M ^ 2 * (n * g * e) by ring, eliminationBound2]
-  exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hDetProd 2)) hDetProd
+  exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hMCardBound 2)) hMCardBound
 private lemma polynomial_eq_zero_of_X_pow_dvd {g : ℕ} {p : L[X]} (hp : p.natDegree ≤ g)
     (hX : PowerSeries.X ^ (g + 1) ∣ (p : PowerSeries L)) : p = 0 := by
   rw [PowerSeries.X_pow_dvd_iff] at hX
@@ -315,17 +315,17 @@ private lemma polynomial_eq_zero_of_X_pow_dvd {g : ℕ} {p : L[X]} (hp : p.natDe
 private lemma eq_zero_of_X_pow_dvd {g : ℕ} {f : PowerSeries L} (h : HasBoundedRelation2 g f)
     (hX : PowerSeries.X ^ (g + 1) ∣ f) : f = 0 := by
   obtain ⟨W, hW, ⟨-, hc⟩, hf⟩ := h
-  by_contra hfNeZero2
+  by_contra hNeZero94
   obtain ⟨Q, hQ⟩ : X ^ W.natTrailingDegree ∣ W :=
     X_pow_dvd_iff.2 fun d hd => coeff_eq_zero_of_lt_natTrailingDegree hd
-  have hqPos2 : Q.coeff 0 = W.coeff W.natTrailingDegree := by
+  have hConstEqTrailingCoeff : Q.coeff 0 = W.coeff W.natTrailingDegree := by
     rw [← coeff_X_pow_mul Q W.natTrailingDegree 0, zero_add, ← hQ]
   have hk : W.coeff W.natTrailingDegree ≠ 0 := mt trailingCoeff_eq_zero.1 hW
   rw [hQ, eval₂_mul, eval₂_X_pow] at hf
-  have hQf := (mul_eq_zero.1 hf).resolve_left (pow_ne_zero _ hfNeZero2)
+  have hQf := (mul_eq_zero.1 hf).resolve_left (pow_ne_zero _ hNeZero94)
   rw [← divX_mul_X_add Q, eval₂_add, eval₂_mul, eval₂_X, eval₂_C,
     coeToPowerSeries.ringHom_apply] at hQf
-  exact hk (hqPos2 ▸ polynomial_eq_zero_of_X_pow_dvd (hqPos2 ▸ hc _) (by
+  exact hk (hConstEqTrailingCoeff ▸ polynomial_eq_zero_of_X_pow_dvd (hConstEqTrailingCoeff ▸ hc _) (by
     rw [eq_neg_of_add_eq_zero_right hQf]; exact (hX.mul_left _).neg_right))
 
 private def toBivariate2 (W : L[X][X]) : MvPolynomial (Fin 2) L :=
@@ -395,35 +395,35 @@ private lemma bounded_relation_derivative {g : ℕ} {f : PowerSeries L} (h : Has
   have hex : ∃ k, ∃ W : L[X][X], W ≠ 0 ∧ DegreeLe2 W g ∧
       W.eval₂ coeToPowerSeries.ringHom f = 0 ∧ W.natDegree = k := by
     obtain ⟨W, h1, h2, h3⟩ := h; exact ⟨_, W, h1, h2, h3, rfl⟩
-  obtain ⟨W, hWNeZero, hDense, hWAux8, hRadical⟩ := Nat.find_spec hex
-  have hdeg : W.natDegree ≠ 0 := by
+  obtain ⟨W, hWNeZero, hDegLe102, hWAux, hRadical⟩ := Nat.find_spec hex
+  have hWDegNeZero : W.natDegree ≠ 0 := by
     intro h0
     rw [eq_C_of_natDegree_eq_zero h0, eval₂_C, coeToPowerSeries.ringHom_apply,
-      coe_eq_zero_iff] at hWAux8
-    exact hWNeZero (by rw [eq_C_of_natDegree_eq_zero h0, hWAux8, map_zero])
+      coe_eq_zero_iff] at hWAux
+    exact hWNeZero (by rw [eq_C_of_natDegree_eq_zero h0, hWAux, map_zero])
   have hDerivDegree : DegreeLe2 (derivative W) g := by
-    refine ⟨(natDegree_derivative_le W).trans ((Nat.sub_le _ _).trans hDense.1), fun j => ?_⟩
+    refine ⟨(natDegree_derivative_le W).trans ((Nat.sub_le _ _).trans hDegLe102.1), fun j => ?_⟩
     rw [coeff_derivative]
     refine natDegree_mul_le.trans ?_
     rw [← Nat.cast_succ, natDegree_natCast, add_zero]
-    exact hDense.2 _
+    exact hDegLe102.2 _
   have hDerivSeriesNe : (derivative W).eval₂ coeToPowerSeries.ringHom f ≠ 0 := fun h0 => by
-    have := Nat.find_min' hex ⟨_, derivative_ne_zero.2 hdeg, hDerivDegree, h0, rfl⟩
-    exact absurd (hRadical ▸ this) (not_le.2 (natDegree_derivative_lt hdeg))
-  have auxiliaryBlockCompatibility := derivative_eval_power_series W f (N := g) (hDense.1.trans (Nat.le_succ g))
-  rw [hWAux8, map_zero] at auxiliaryBlockCompatibility
-  set LaurentPoly : L[X][X] := ∑ j ∈ Finset.range (g + 2), C (derivative (W.coeff j)) * X ^ j with hWAux2
-  have hPolyDegree3 : LaurentPoly.natDegree ≤ g + 1 := natDegree_sum_le_of_forall_le _ _ fun j hj =>
+    have := Nat.find_min' hex ⟨_, derivative_ne_zero.2 hWDegNeZero, hDerivDegree, h0, rfl⟩
+    exact absurd (hRadical ▸ this) (not_le.2 (natDegree_derivative_lt hWDegNeZero))
+  have hIdLeG := derivative_eval_power_series W f (N := g) (hDegLe102.1.trans (Nat.le_succ g))
+  rw [hWAux, map_zero] at hIdLeG
+  set coeffDerivative : L[X][X] := ∑ j ∈ Finset.range (g + 2), C (derivative (W.coeff j)) * X ^ j with hWAux2
+  have hPolyDegree3 : coeffDerivative.natDegree ≤ g + 1 := natDegree_sum_le_of_forall_le _ _ fun j hj =>
     (natDegree_C_mul_le _ _).trans
       ((natDegree_X_pow_le j).trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)))
-  have hCoeffDegree4 : ∀ j, (LaurentPoly.coeff j).natDegree ≤ g := fun j => by
+  have hCoeffDegree4 : ∀ j, (coeffDerivative.coeff j).natDegree ≤ g := fun j => by
     rw [hWAux2, finsetSum_coeff]
     simp only [coeff_C_mul_X_pow, Finset.sum_ite_eq]
     split_ifs
-    · exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hDense.2 j))
+    · exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hDegLe102.2 j))
     · simp
   refine bounded_relation_of_algebraic_coeffs ![PowerSeries.X, f] ?_
-    (C (toBivariate2 (derivative W)) * X + C (toBivariate2 LaurentPoly)) _ ?_ ?_ ?_ ?_
+    (C (toBivariate2 (derivative W)) * X + C (toBivariate2 coeffDerivative)) _ ?_ ?_ ?_ ?_
   · exact Fin.forall_fin_two.2 ⟨bounded_relation_X.mono (by omega), h.mono (by omega)⟩
   · exact (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le _ _).trans
       (natDegree_X_le.trans (by omega))) (by rw [natDegree_C]; omega))
@@ -439,7 +439,7 @@ private lemma bounded_relation_derivative {g : ℕ} {f : PowerSeries L} (h : Has
     exact hDerivSeriesNe (by rw [← aeval_to_bivariate]; exact h1)
   · simp only [eval₂_add, eval₂_mul, eval₂_C, eval₂_X, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       aeval_to_bivariate]
-    rw [auxiliaryBlockCompatibility]
+    rw [hIdLeG]
     ring
 omit [CharZero L] in
 private lemma self_pow_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ^ b ≤ G b :=
@@ -451,14 +451,14 @@ private lemma le_lift_of_le_pow {G G' : ℕ → ℕ} (hG : Lift G G') {g B : ℕ
     (hB : B ≤ G g ^ 18) : B ≤ G' g := by
   have hy : G g ^ 6 ≤ G (G g) := ((Nat.pow_le_pow_right (by omega) (by omega)).trans
     (Nat.pow_le_pow_left (Nat.le_add_right _ 2) _)).trans (hG.1.2 (G g))
-  have hFourth : 4 ≤ G (G g) := le_trans (by nlinarith [Nat.pow_le_pow_left hx 6]) hy
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hFourLeIterate : 4 ≤ G (G g) := le_trans (by nlinarith [Nat.pow_le_pow_left hx 6]) hy
+  have hIdLeG : id ≤ G := fun b =>
     (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.1.2 b))
   calc B ≤ (G g ^ 6) ^ 3 := by rw [← pow_mul]; exact hB
     _ ≤ G (G g) ^ 3 := Nat.pow_le_pow_left hy 3
     _ ≤ G (G g) ^ G (G g) := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G^[3] g := self_pow_le_growth      hG.1 _
-    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num) g
+    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLeG (by norm_num) g
     _ ≤ G' g := hG.2 g
 
 omit [CharZero L] in
@@ -496,7 +496,7 @@ private lemma elimination_bounds_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') {
 theorem power_series_bounds_of_lift : AlgebraicPowerSeriesAssembly := by
   intro G G' hG L _ _ g
   refine ⟨fun f hf hX => eq_zero_of_X_pow_dvd hf hX, fun f hf => (bounded_relation_derivative hf).mono
-    (elimination_bounds_le_lift hG le_rfl).2, fun n a W f hn ha hDense hValid3 hNonzero hf =>
-    (bounded_relation_of_algebraic_coeffs a ha W f hDense hValid3 hNonzero hf).mono (elimination_bounds_le_lift hG hn).1⟩
+    (elimination_bounds_le_lift hG le_rfl).2, fun n a W f hn ha hDegLe102 hCoeffDegLe4 hNonzero hf =>
+    (bounded_relation_of_algebraic_coeffs a ha W f hDegLe102 hCoeffDegLe4 hNonzero hf).mono (elimination_bounds_le_lift hG hn).1⟩
 
 end ArithmeticResults.Curves2

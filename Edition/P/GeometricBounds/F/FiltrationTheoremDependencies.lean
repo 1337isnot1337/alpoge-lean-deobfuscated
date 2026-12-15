@@ -20,7 +20,7 @@ structure FiltrationProperties : Prop where
   hRelationData : StandardCoeffAbsBounds
 
 structure CellDecomposition : Prop where
-  polynomial_action : FiltrationProperties
+  order_zero_constant_coeff : FiltrationProperties
   hSeriesAux2 : NormalizedBasisChangeProperties
   hSeriesEstimates : BasisChangePolynomialCriterion
   normalization3 : FirstOrderNormalizationLift
@@ -137,35 +137,35 @@ theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) : Cell
   have hPairInput4 : PairRelationCoeffBounds := s.hPairInput4
   have generate : Generate2 := s.generate hReduce relation pair
   have hRelationData : StandardCoeffAbsBounds := s.hRelationData hReduce relation hPairInput4
-  have polynomial_action : FiltrationProperties :=
+  have order_zero_constant_coeff : FiltrationProperties :=
     ⟨hBaseInput8, base2, root, hReduce, move, hMinimalVectors, relation, pair, generate, hRelationData⟩
-  have hSeriesAux2 : NormalizedBasisChangeProperties := s.hSeriesAux2 polynomial_action
-  have hSeriesEstimates : BasisChangePolynomialCriterion := s.hSeriesEstimates polynomial_action hSeriesAux2
-  have normalization3 : FirstOrderNormalizationLift := s.normalization3 polynomial_action
-  have pullback_unique : DirectionalRigidity := s.pullback_unique polynomial_action hSeriesAux2 normalization3
-  have normalForm : UniqueNormalization := s.normalForm polynomial_action hSeriesAux2
-  have hNormalFormData : FieldBasisChangeAndExtension := s.hNormalFormData polynomial_action normalForm
+  have hSeriesAux2 : NormalizedBasisChangeProperties := s.hSeriesAux2 order_zero_constant_coeff
+  have hSeriesEstimates : BasisChangePolynomialCriterion := s.hSeriesEstimates order_zero_constant_coeff hSeriesAux2
+  have normalization3 : FirstOrderNormalizationLift := s.normalization3 order_zero_constant_coeff
+  have pullback_unique : DirectionalRigidity := s.pullback_unique order_zero_constant_coeff hSeriesAux2 normalization3
+  have normalForm : UniqueNormalization := s.normalForm order_zero_constant_coeff hSeriesAux2
+  have hNormalFormData : FieldBasisChangeAndExtension := s.hNormalFormData order_zero_constant_coeff normalForm
   have normal_form_step : PolynomialBounds2 := s.normal_form_step
-    polynomial_action hSeriesAux2 hSeriesEstimates normalization3 normalForm
+    order_zero_constant_coeff hSeriesAux2 hSeriesEstimates normalization3 normalForm
   have base_locus : DualNumberLifting := s.base_locus
   have hExtensionData : FiniteNormalizedFamilyAfterExtension := s.hExtensionData
-    polynomial_action hSeriesAux2 hSeriesEstimates pullback_unique base_locus
+    order_zero_constant_coeff hSeriesAux2 hSeriesEstimates pullback_unique base_locus
   have extensions : DVRCompletionAndRamification := s.extensions
-  have model : ImportedModel := s.model polynomial_action
+  have model : ImportedModel := s.model order_zero_constant_coeff
   have exists_dominated_localRing : SemistableReduction := s.exists_dominated_localRing
-    polynomial_action hSeriesAux2 hNormalFormData normal_form_step extensions model
-  have exists_dualising_not_nodal : MonomialLiftOfResiduePowers := s.exists_dualising_not_nodal polynomial_action
+    order_zero_constant_coeff hSeriesAux2 hNormalFormData normal_form_step extensions model
+  have exists_dualising_not_nodal : MonomialLiftOfResiduePowers := s.exists_dualising_not_nodal order_zero_constant_coeff
   have hWeightRelation2 : MainBounds := s.hWeightRelation2
-    polynomial_action hSeriesAux2 hNormalFormData extensions model exists_dominated_localRing exists_dualising_not_nodal
-  have hBoxAux4 : PowerConditionProperties := s.hBoxAux4 polynomial_action
-  have reduction_step4 : SmoothPointCriterion := s.reduction_step4 polynomial_action
-  have hModelInput5 : IntegralClosureAndPointCriteria := s.hModelInput5 polynomial_action
-  have hModelEstimates : FiniteDiscriminantExistence := s.hModelEstimates polynomial_action reduction_step4 hModelInput5
+    order_zero_constant_coeff hSeriesAux2 hNormalFormData extensions model exists_dominated_localRing exists_dualising_not_nodal
+  have hBoxAux4 : PowerConditionProperties := s.hBoxAux4 order_zero_constant_coeff
+  have reduction_step4 : SmoothPointCriterion := s.reduction_step4 order_zero_constant_coeff
+  have hModelInput5 : IntegralClosureAndPointCriteria := s.hModelInput5 order_zero_constant_coeff
+  have hModelEstimates : FiniteDiscriminantExistence := s.hModelEstimates order_zero_constant_coeff reduction_step4 hModelInput5
   have hModelReduction : PointedCurveFiltrationModels := s.hModelReduction
-    polynomial_action normalForm hNormalFormData model hModelInput5
-  have hCellInput2 : SmoothDiskFromScaledCoefficients := s.hCellInput2 polynomial_action
+    order_zero_constant_coeff normalForm hNormalFormData model hModelInput5
+  have hCellInput2 : SmoothDiskFromScaledCoefficients := s.hCellInput2 order_zero_constant_coeff
   have cells : CellDecomposition :=
-    ⟨polynomial_action, hSeriesAux2, hSeriesEstimates, normalization3, pullback_unique, normalForm, hNormalFormData, normal_form_step, hExtensionData, extensions,
+    ⟨order_zero_constant_coeff, hSeriesAux2, hSeriesEstimates, normalization3, pullback_unique, normalForm, hNormalFormData, normal_form_step, hExtensionData, extensions,
       model, exists_dominated_localRing, hWeightRelation2, hBoxAux4, reduction_step4, hModelInput5, hModelEstimates, hModelReduction, hCellInput2⟩
   exact cells
 

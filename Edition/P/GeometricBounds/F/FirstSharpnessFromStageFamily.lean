@@ -28,36 +28,36 @@ theorem exists_pos_bounded_pow_difference_factor (n c : ℕ) : ∃ s : ℕ, 0 < 
 end RootsHeightSharp
 
 theorem roots_height_sharp_of_prime_selection_bounds : RootsHeightSharpOfPrimeSelectionBounds := by
-  intro discr height primeDivisors d hd
+  intro discr height hAux d hd
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
   have hn : 2 ≤ n := by omega
-  obtain ⟨B, hB, hHeightBound4⟩ := height n hn
+  obtain ⟨B, hB, hHeightBound⟩ := height n hn
   refine ⟨B + Real.log (2 * (n * (n + 1))), fun M => ?_⟩
   obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (max B (Real.exp (M + B))) (one_lt_two : (1 : ℝ) < 2)
-  obtain ⟨s, hs, hsle, hsu⟩ := RootsHeightSharp.exists_pos_bounded_pow_difference_factor n (2 ^ j)
+  obtain ⟨s, hs, hsle, hsSpec⟩ := RootsHeightSharp.exists_pos_bounded_pow_difference_factor n (2 ^ j)
   set u : ℕ := 2 ^ j + (n + 1) with hu
-  have hUnitAux : (2 : ℝ) ^ j ≤ u := by exact_mod_cast Nat.le_add_right _ _
-  have hBAux3 : B ≤ u := ((le_max_left _ _).trans hj.le).trans hUnitAux
+  have hTwoPowLeU : (2 : ℝ) ^ j ≤ u := by exact_mod_cast Nat.le_add_right _ _
+  have hBLeU : B ≤ u := ((le_max_left _ _).trans hj.le).trans hTwoPowLeU
   have hu0 : (0 : ℝ) < u := by linarith
-  have hlog : M + B ≤ Real.log u := (Real.le_log_iff_exp_le hu0).mpr (((le_max_right _ _).trans hj.le).trans hUnitAux)
-  have hLogNonneg : 0 ≤ Real.log u := Real.log_natCast_nonneg u
+  have hMBLeLogU : M + B ≤ Real.log u := (Real.le_log_iff_exp_le hu0).mpr (((le_max_right _ _).trans hj.le).trans hTwoPowLeU)
+  have hLogUNonneg : 0 ≤ Real.log u := Real.log_natCast_nonneg u
   have hdiff : (u : ℚ) ^ (n + 1) - (n + 1) ^ (n + 1) = s * 2 ^ j := by
     rw [sub_eq_iff_eq_add]
-    exact_mod_cast hsu.symm
-  obtain ⟨E, _, _, inst, α, hα, hProdBound⟩ := (discr n ℚ u (by omega)).2.2.2 (by
+    exact_mod_cast hsSpec.symm
+  obtain ⟨E, _, _, inst, α, hα, hAlphaSpec⟩ := (discr n ℚ u (by omega)).2.2.2 (by
     rw [← sub_ne_zero, hdiff]
     positivity)
-  rw [map_natCast] at hProdBound
+  rw [map_natCast] at hAlphaSpec
   clear inst
-  obtain ⟨hfin, hsum⟩ := primeDivisors n ℚ u (2 * (n * s)) (by omega) (by positivity) (isIntegral_natCast u) fun w hw => by
+  obtain ⟨hfin, hsum⟩ := hAux n ℚ u (2 * (n * s)) (by omega) (by positivity) (isIntegral_natCast u) fun w hw => by
     rw [hdiff, ← mul_assoc, ← Nat.cast_mul]
     exact place_eq_one_mul_two_pow w _ j hw
   have hr : (0 : ℝ) < finrank ℚ E := by exact_mod_cast finrank_pos
   have hH : n * Real.log u - B ≤ diffHeight2 α / finrank ℚ E := by
     rw [le_div_iff₀' hr]
-    exact hHeightBound4 E u α u (isIntegral_natCast u) hProdBound hBAux3 fun v => by simp
+    exact hHeightBound E u α u (isIntegral_natCast u) hAlphaSpec hBLeU fun v => by simp
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  refine ⟨E, inferInstance, inferInstance, stageSlot n u, α, hα, by rw [map_stage_slot, map_natCast, hProdBound], hfin,
+  refine ⟨E, inferInstance, inferInstance, stageSlot n u, α, hα, by rw [map_stage_slot, map_natCast, hAlphaSpec], hfin,
     by nlinarith, hsum.trans ?_⟩
   have hm : Real.log (2 * (n * s) : ℕ) ≤ Real.log (2 * (n * (n + 1))) + n * Real.log u := by
     rw [← Real.log_pow, ← Real.log_mul (by positivity) (by positivity)]

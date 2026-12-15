@@ -113,16 +113,16 @@ theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r
   let J : Ideal (MvPolynomial (Fin (r + 1)) k) := Ideal.span (insert (X b - 1) (Set.range ρ))
   let A := MvPolynomial (Fin (r + 1)) k ⧸ J
   let u : Fin (r + 1) → A := fun l => Ideal.Quotient.mk J (X l)
-  have hAuxBound6 : ∀ p, aeval u p = Ideal.Quotient.mk J p := fun p => by
+  have hAevalEq : ∀ p, aeval u p = Ideal.Quotient.mk J p := fun p => by
     have h := aeval_map_coords2 (Ideal.Quotient.mkₐ k J) X p
     rw [aeval_X_left_apply] at h
     exact h
-  have hUpperBound7 : u b = 1 := by
+  have hub : u b = 1 := by
     show Ideal.Quotient.mk J (X b) = 1
     rw [← map_one (Ideal.Quotient.mk J), Ideal.Quotient.eq]
     exact Ideal.subset_span (Set.mem_insert _ _)
-  have huProp : ∀ i, aeval u (ρ i) = 0 := fun i => by
-    rw [hAuxBound6, Ideal.Quotient.eq_zero_iff_mem]; exact Ideal.subset_span (Set.mem_insert_of_mem _ ⟨i, rfl⟩)
+  have hRhoZero : ∀ i, aeval u (ρ i) = 0 := fun i => by
+    rw [hAevalEq, Ideal.Quotient.eq_zero_iff_mem]; exact Ideal.subset_span (Set.mem_insert_of_mem _ ⟨i, rfl⟩)
   have hadj : ∀ t : A, t ∈ Algebra.adjoin k (Set.range u) := by
     intro t
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective t
@@ -130,19 +130,19 @@ theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r
     | C c => exact Subalgebra.algebraMap_mem _ c
     | add p q hp hq => rw [map_add]; exact add_mem hp hq
     | mul_X p i hp => rw [map_mul]; exact mul_mem hp (Algebra.subset_adjoin ⟨i, rfl⟩)
-  obtain ⟨EmbeddingCompatibility, hPEq2⟩ := T.exists_point_of_chart_solution hb hUpperBound7 huProp
-  let Z := T.map universalDifferentialHom EmbeddingCompatibility - T.map (inlAlgHom k A Ω[A⁄k]) EmbeddingCompatibility
-  have hZPos : T.map (fstHom k A Ω[A⁄k]) Z = 0 := by
+  obtain ⟨hCompat, hCompatSpec⟩ := T.exists_point_of_chart_solution hb hub hRhoZero
+  let Z := T.map universalDifferentialHom hCompat - T.map (inlAlgHom k A Ω[A⁄k]) hCompat
+  have hFstZero : T.map (fstHom k A Ω[A⁄k]) Z = 0 := by
     rw [map_sub, map_map_of_comp_eq T _ _ (AlgHom.id k A) (fun t => by simp [universal_differential_hom_apply]),
       map_map_of_comp_eq T _ _ (AlgHom.id k A) (fun t => rfl), sub_self]
   obtain ⟨z, hz⟩ := exists_chart_lift_of_nil_kernel T (fstHom k A Ω[A⁄k]) (fun t => ⟨inl t, rfl⟩)
-    (fun s hs => is_nilpotent_of_fst_eq_zero hs) Z ⟨_, by rw [hZPos]; exact zero_chart_base_change T h0 A⟩
+    (fun s hs => is_nilpotent_of_fst_eq_zero hs) Z ⟨_, by rw [hFstZero]; exact zero_chart_base_change T h0 A⟩
   have hzFst : ∀ a, (z a).fst = algebraMap k A (e a) := fun a =>
-    congrFun (chart_coords_unique T (T.mapsTo3 _ hz) (by rw [hZPos]; exact zero_chart_base_change T h0 A)) a
+    congrFun (chart_coords_unique T (T.mapsTo3 _ hz) (by rw [hFstZero]; exact zero_chart_base_change T h0 A)) a
   choose c' hc' using fun a => (Submodule.mem_span_range_iff_exists_fun A).1 (mem_span_differentials_of_generators u hadj (z a).snd)
   choose c hc using fun a l => Ideal.Quotient.mk_surjective (c' a l)
   refine ⟨c, fun R _ _ x y P Q hP hQ => ?_⟩
-  have hKer : J ≤ RingHom.ker (aeval fun l => inl (x l) + inr (y l) : MvPolynomial (Fin (r + 1)) k →ₐ[k] _) := by
+  have hKerLe : J ≤ RingHom.ker (aeval fun l => inl (x l) + inr (y l) : MvPolynomial (Fin (r + 1)) k →ₐ[k] _) := by
     rw [Ideal.span_le]
     rintro p (rfl | ⟨i, rfl⟩)
     · have h1 := (T.pointLift hP).1
@@ -150,22 +150,22 @@ theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r
       rw [h1, sub_self]
     · exact (T.pointLift hP).2 i
   let φ : A →ₐ[k] DualNumber R :=
-    Ideal.Quotient.liftₐ J (aeval fun l => inl (x l) + inr (y l)) fun p hp => hKer hp
+    Ideal.Quotient.liftₐ J (aeval fun l => inl (x l) + inr (y l)) fun p hp => hKerLe hp
   have hφ : ∀ p, φ (Ideal.Quotient.mk J p) = aeval (fun l => inl (x l) + inr (y l)) p := fun p => rfl
   have hfst : ∀ p, (aeval (fun l => (inl (x l) + inr (y l) : DualNumber R)) p).fst = aeval x p := fun p => by
     have h := aeval_map_coords2 (fstHom k R R) (fun l => inl (x l) + inr (y l)) p
     have hx : (fun l => fstHom k R R (inl (x l) + inr (y l))) = x := funext fun l => by simp
     rw [hx] at h
     exact h.symm
-  have hCompAux3 : T.map φ EmbeddingCompatibility = P :=
-    eq_of_chart_coords_eq T (T.mapsTo3 φ hPEq2) hP (funext fun l => by show φ (Ideal.Quotient.mk J (X l)) = _; rw [hφ, aeval_X])
-  have hMapProp : T.map ((inlAlgHom k R R).comp ((fstHom k R R).comp φ)) EmbeddingCompatibility = Q :=
-    eq_of_chart_coords_eq T (T.mapsTo3 _ hPEq2) hQ (funext fun l => by
+  have hMapEq : T.map φ hCompat = P :=
+    eq_of_chart_coords_eq T (T.mapsTo3 φ hCompatSpec) hP (funext fun l => by show φ (Ideal.Quotient.mk J (X l)) = _; rw [hφ, aeval_X])
+  have hMapComp : T.map ((inlAlgHom k R R).comp ((fstHom k R R).comp φ)) hCompat = Q :=
+    eq_of_chart_coords_eq T (T.mapsTo3 _ hCompatSpec) hQ (funext fun l => by
       show inl (φ (Ideal.Quotient.mk J (X l))).fst = _; rw [hφ, aeval_X]; simp)
   have hPQ : T.map (differentialExtensionHom φ) Z = P - Q := by
     rw [map_sub, map_map_of_comp_eq T _ _ φ (extension_hom_universal_apply φ),
       map_map_of_comp_eq T _ _ ((inlAlgHom k R R).comp ((fstHom k R R).comp φ)) (fun t => extension_hom_inl φ t),
-      hCompAux3, hMapProp]
+      hMapEq, hMapComp]
   refine hPQ ▸ chart_coords_congr T (T.mapsTo3 _ hz) (funext fun a => ?_)
   have hza : z a = inl (algebraMap k A (e a)) + inr (∑ l, c' a l • KaehlerDifferential.D k A (u l)) := by
     ext

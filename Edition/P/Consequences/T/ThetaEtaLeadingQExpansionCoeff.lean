@@ -20,7 +20,7 @@ private lemma tendsto_qSeries_atImInfty (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ)
   set r := ‖Periodic.qParam h (UpperHalfPlane.I : ℂ)‖ with hr
   have hr0 : 0 < r := norm_pos_iff.mpr (Periodic.qParam_ne_zero _)
   obtain ⟨C, hC⟩ := ((ha UpperHalfPlane.I).tendsto_atTop_zero.norm).bddAbove_range
-  have hCBound2 : ∀ m, ‖a m‖ * r ^ m ≤ C := fun m ↦ by
+  have hCoeffBound2 : ∀ m, ‖a m‖ * r ^ m ≤ C := fun m ↦ by
     have := hC ⟨m, rfl⟩
     simpa [norm_mul, norm_pow, hr] using this
   have hlim : ∑' m, a m * (0 : ℂ) ^ m = a 0 := by
@@ -41,7 +41,7 @@ private lemma tendsto_qSeries_atImInfty (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ)
     rw [norm_mul, norm_pow]
     calc ‖a m‖ * ‖Periodic.qParam h τ‖ ^ m ≤ ‖a m‖ * (r / 2) ^ m := by gcongr
       _ = ‖a m‖ * r ^ m * (1 / 2) ^ m := by rw [div_eq_mul_one_div r, mul_pow]; ring
-      _ ≤ C * (1 / 2) ^ m := by gcongr; exact hCBound2 m
+      _ ≤ C * (1 / 2) ^ m := by gcongr; exact hCoeffBound2 m
 
 private lemma tendsto_qSeries_div_qParam_pow (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ) (F : ℍ → ℂ) (j : ℕ)
     (hF : ∀ τ : ℍ, HasSum (fun m ↦ a m * Periodic.qParam h τ ^ m) (F τ))
@@ -66,7 +66,7 @@ private lemma qSeries_vanish_and_leading_coeff (h : ℝ) (hh : 0 < h) (a : ℕ �
     (hF : ∀ τ : ℍ, HasSum (fun m ↦ a m * Periodic.qParam h τ ^ m) (F τ))
     (hL : Tendsto (fun τ : ℍ ↦ F τ / Periodic.qParam h τ ^ t) atImInfty (𝓝 L)) :
     (∀ m < t, a m = 0) ∧ a t = L := by
-  have hLow4 : ∀ m < t, a m = 0 := by
+  have hLowCoeffZero : ∀ m < t, a m = 0 := by
     intro m
     induction m using Nat.strong_induction_on with
     | _ m ih =>
@@ -83,11 +83,11 @@ private lemma qSeries_vanish_and_leading_coeff (h : ℝ) (hh : 0 < h) (a : ℕ �
         rw [← pow_add, Nat.sub_add_cancel hm.le]
       rw [e]
       field_simp
-  exact ⟨hLow4, tendsto_nhds_unique (tendsto_qSeries_div_qParam_pow h hh a F t hF hLow4) hL⟩
+  exact ⟨hLowCoeffZero, tendsto_nhds_unique (tendsto_qSeries_div_qParam_pow h hh a F t hF hLowCoeffZero) hL⟩
 
 private lemma tendsto_eta_product_atImInfty :
     Tendsto (fun τ : ℍ ↦ ∏' n : ℕ, (1 - ModularForm.eta_q n τ)) atImInfty (𝓝 1) := by
-  have hProd8 : Tendsto (fun q : ℂ ↦ ∏' (n : ℕ), (1 - q ^ (n + 1))) (𝓝 0) (𝓝 1) := by
+  have hProdTendsto : Tendsto (fun q : ℂ ↦ ∏' (n : ℕ), (1 - q ^ (n + 1))) (𝓝 0) (𝓝 1) := by
     have := tendsto_tprod_one_add_of_dominated_convergence (𝓕 := 𝓝 0) (g := 0)
       (f := fun (q : ℂ) (n : ℕ) ↦ -q ^ (n + 1)) (bound := fun n ↦ (1 / 2 : ℝ) ^ (n + 1))
     simp only [Pi.zero_apply, norm_neg, norm_pow, add_zero, tprod_one] at this
@@ -97,7 +97,7 @@ private lemma tendsto_eta_product_atImInfty :
       (fun k ↦ by simpa using ((continuous_pow (M := ℂ) (k + 1)).tendsto 0).neg) ?_
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)] with q hq k
     exact pow_le_pow_left₀ (norm_nonneg _) (mem_ball_zero_iff.mp hq).le _
-  exact hProd8.comp (qParam_tendsto_atImInfty zero_lt_one)
+  exact hProdTendsto.comp (qParam_tendsto_atImInfty zero_lt_one)
 
 private lemma qParam_mul_eq_qParam_pow (p n s t : ℕ) (hp : p ≠ 0) (ht : n + p * s = 24 * t) (τ : ℂ) :
     Periodic.qParam (24 * p) τ ^ n * Periodic.qParam 24 τ ^ s = Periodic.qParam p τ ^ t := by
@@ -110,33 +110,33 @@ private lemma qParam_mul_eq_qParam_pow (p n s t : ℕ) (hp : p ≠ 0) (ht : n + 
   linear_combination τ * hc
 
 theorem theta_eta_leading_qExpansion_coeff : ThetaKernelQExpansionData := by
-  intro p n s k _ κ ρ S γ hCongr3 hp hIter hSign hIntegral51
+  intro p n s k _ κ ρ S γ hGammaSpec hp hParams hSign hIntegral51
   have hpp : p.Prime := Fact.out
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hpp.pos
-  have hTwentyFour : 24 ∣ n + p * s := by
-    obtain ⟨hn, hAuxBound, hs⟩ := hIter
+  have hDvd24 : 24 ∣ n + p * s := by
+    obtain ⟨hn, hPCond, hs⟩ := hParams
     rcases hs with ⟨h3, rfl, rfl⟩ | ⟨h3, rfl, rfl⟩ <;> omega
-  obtain ⟨t, ht⟩ := hTwentyFour
+  obtain ⟨t, ht⟩ := hDvd24
   have hQuotientT : (n + p * s) / 24 = t := by omega
   rw [hQuotientT]
-  choose a b hab hNonneg6 using (hCongr3 p n s k κ ρ hp hIter hSign hIntegral51).2
-  have hCoeffBound : ∀ y, (∀ m < t, (a y m : ℂ) = 0) ∧ (a y t : ℂ) = thetaShellSum n κ y := by
+  choose a b hab hNonneg6 using (hGammaSpec p n s k κ ρ hp hParams hSign hIntegral51).2
+  have hCoeffSpec : ∀ y, (∀ m < t, (a y m : ℂ) = 0) ∧ (a y t : ℂ) = thetaShellSum n κ y := by
     intro y
-    refine qSeries_vanish_and_leading_coeff p hp0 (fun m ↦ (a y m : ℂ)) (fun τ ↦ dual_span_cover κ s τ y) t _
+    refine qSeries_vanish_and_leading_coeff p hp0 (fun m ↦ (a y m : ℂ)) (fun τ ↦ thetaFun κ s τ y) t _
       (fun τ ↦ (hab y τ).1) ?_
     have hb := tendsto_qSeries_div_qParam_pow p hp0 (fun m ↦ (b y m : ℂ))
       (fun τ ↦ thetaComponent κ τ y / Periodic.qParam (24 * p) τ ^ n) 0 (fun τ ↦ (hab y τ).2)
       (fun m hm ↦ absurd hm (Nat.not_lt_zero m))
     simp only [pow_zero, div_one] at hb
     have hlim := hb.mul (tendsto_eta_product_atImInfty.pow s)
-    have hVal2 : ((b y 0 : ℤ) : ℂ) * 1 ^ s = ((thetaShellSum n κ y : ℤ) : ℂ) := by
+    have hLeadCoeff : ((b y 0 : ℤ) : ℂ) * 1 ^ s = ((thetaShellSum n κ y : ℤ) : ℂ) := by
       rw [one_pow, mul_one, hNonneg6 y]
       rfl
-    rw [hVal2] at hlim
+    rw [hLeadCoeff] at hlim
     refine hlim.congr fun τ ↦ ?_
     have hq := Periodic.qParam_ne_zero (h := (24 * p : ℝ)) (τ : ℂ)
     have hq' := Periodic.qParam_ne_zero (h := (24 : ℝ)) (τ : ℂ)
-    rw [dual_span_cover, ModularForm.eta, ← qParam_mul_eq_qParam_pow p n s t hpp.ne_zero ht, mul_pow]
+    rw [thetaFun, ModularForm.eta, ← qParam_mul_eq_qParam_pow p n s t hpp.ne_zero ht, mul_pow]
     field_simp
   refine ⟨fun m x ↦ ∑ h ∈ S, ∑ y, (∏ i, ρ (h * γ) (x i) (y i)) * (a y m : ℂ), ?_, ?_, ?_, ?_⟩
   · intro τ x
@@ -160,8 +160,8 @@ theorem theta_eta_leading_qExpansion_coeff : ThetaKernelQExpansionData := by
       (intCast_mem _ _)
   · intro m x hm
     exact Finset.sum_eq_zero fun h _ ↦ Finset.sum_eq_zero fun y _ ↦ by
-      rw [(hCoeffBound y).1 m hm, mul_zero]
+      rw [(hCoeffSpec y).1 m hm, mul_zero]
   · intro x
-    exact Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr rfl fun y _ ↦ by rw [(hCoeffBound y).2]
+    exact Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr rfl fun y _ ↦ by rw [(hCoeffSpec y).2]
 
 end ArithmeticResults

@@ -262,12 +262,12 @@ private lemma torsion_factor_variable_change {E : WeierstrassCurve F} (h : C •
       ((C.u⁻¹ : Fˣ) : F) ^ 6 * importedTwoCubic W ((k • T).xRep 0) := by
     intro k hk
     rw [Finset.mem_Ico] at hk
-    have hNonzero : k • T ≠ 0 := fun h0 ↦ by
+    have hkNe : k • T ≠ 0 := fun h0 ↦ by
       have := addOrderOf_le_of_nsmul_eq_zero (by omega) h0
       omega
     have hmul : k • variableChangePoint h T = variableChangePoint h (k • T) :=
       (map_nsmul (changePointEquiv h) k T).symm
-    rw [hmul, changePointTo_xRep h _ hNonzero, two_cubic_variable_change h]
+    rw [hmul, changePointTo_xRep h _ hkNe, two_cubic_variable_change h]
   unfold normalizedTorsionProduct
   rw [Finset.prod_congr rfl hk, Finset.prod_mul_distrib, Finset.prod_const, Nat.card_Ico,
     discriminant_variable_change h, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
@@ -278,32 +278,32 @@ private lemma torsion_factor_variable_change {E : WeierstrassCurve F} (h : C •
 
 private lemma changePointTo_eq_or_neg {E : WeierstrassCurve F} {C' : VariableChange F}
     (h : C • W = E) (h' : C' • W = E) (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
-    (hc₄ : W.c₄ ≠ 0) (hC6 : W.c₆ ≠ 0) :
+    (hc₄ : W.c₄ ≠ 0) (hC6Ne5 : W.c₆ ≠ 0) :
     (∀ P, variableChangePoint h' P = variableChangePoint h P) ∨ ∀ P, variableChangePoint h' P = -variableChangePoint h P := by
   subst h
   have hWitness : ((C.u⁻¹ : Fˣ) : F) ≠ 0 := Units.ne_zero _
-  have hEstimate12 := congrArg WeierstrassCurve.c₄ h'
-  have hSix2 := congrArg WeierstrassCurve.c₆ h'
+  have hC4 := congrArg WeierstrassCurve.c₄ h'
+  have hC6_2 := congrArg WeierstrassCurve.c₆ h'
   have e1 := congrArg WeierstrassCurve.a₁ h'
   have e2 := congrArg WeierstrassCurve.a₂ h'
-  have e3 := congrArg WeierstrassCurve.a₃ h'
-  rw [variableChange_c₄, variableChange_c₄] at hEstimate12
-  rw [variableChange_c₆, variableChange_c₆] at hSix2
+  have hA3 := congrArg WeierstrassCurve.a₃ h'
+  rw [variableChange_c₄, variableChange_c₄] at hC4
+  rw [variableChange_c₆, variableChange_c₆] at hC6_2
   rw [variableChange_a₁, variableChange_a₁] at e1
   rw [variableChange_a₂, variableChange_a₂] at e2
-  rw [variableChange_a₃, variableChange_a₃] at e3
-  have hConstraint := mul_right_cancel₀ hc₄ hEstimate12
-  have hWeight4 := mul_right_cancel₀ hC6 hSix2
+  rw [variableChange_a₃, variableChange_a₃] at hA3
+  have hu4 := mul_right_cancel₀ hc₄ hC4
+  have hu6 := mul_right_cancel₀ hC6Ne5 hC6_2
   have f2 : ((C.u⁻¹ : Fˣ) : F) ^ 4 *
       (((C'.u⁻¹ : Fˣ) : F) ^ 2 - ((C.u⁻¹ : Fˣ) : F) ^ 2) = 0 := by
-    linear_combination hWeight4 - ((C'.u⁻¹ : Fˣ) : F) ^ 2 * hConstraint
+    linear_combination hu6 - ((C'.u⁻¹ : Fˣ) : F) ^ 2 * hu4
   have hsq : (((C'.u⁻¹ : Fˣ) : F) - ((C.u⁻¹ : Fˣ) : F)) *
       (((C'.u⁻¹ : Fˣ) : F) + ((C.u⁻¹ : Fˣ) : F)) = 0 := by
     linear_combination (mul_eq_zero.mp f2).resolve_left (pow_ne_zero 4 hWitness)
   rcases mul_eq_zero.mp hsq with hm | hp
   · left
-    have hVEq : ((C'.u⁻¹ : Fˣ) : F) = ((C.u⁻¹ : Fˣ) : F) := sub_eq_zero.mp hm
-    rw [hVEq] at e1 e2 e3
+    have hInvEq : ((C'.u⁻¹ : Fˣ) : F) = ((C.u⁻¹ : Fˣ) : F) := sub_eq_zero.mp hm
+    rw [hInvEq] at e1 e2 hA3
     have hs : C'.s = C.s := by
       have : ((C.u⁻¹ : Fˣ) : F) * (2 * (C'.s - C.s)) = 0 := by linear_combination e1
       simpa [hWitness, h2, sub_eq_zero] using this
@@ -311,9 +311,9 @@ private lemma changePointTo_eq_or_neg {E : WeierstrassCurve F} {C' : VariableCha
     have hr : C'.r = C.r := by
       have : ((C.u⁻¹ : Fˣ) : F) ^ 2 * (3 * (C'.r - C.r)) = 0 := by linear_combination e2
       simpa [hWitness, h3, sub_eq_zero] using this
-    rw [hr] at e3
+    rw [hr] at hA3
     have ht : C'.t = C.t := by
-      have : ((C.u⁻¹ : Fˣ) : F) ^ 3 * (2 * (C'.t - C.t)) = 0 := by linear_combination e3
+      have : ((C.u⁻¹ : Fˣ) : F) ^ 3 * (2 * (C'.t - C.t)) = 0 := by linear_combination hA3
       simpa [hWitness, h2, sub_eq_zero] using this
     intro P
     cases P with
@@ -322,11 +322,11 @@ private lemma changePointTo_eq_or_neg {E : WeierstrassCurve F} {C' : VariableCha
       change Affine.Point.some _ _ _ = Affine.Point.some _ _ _
       rw [Affine.Point.some.injEq]
       simp only [changeX, changeY]
-      rw [hVEq, hs, hr, ht]
+      rw [hInvEq, hs, hr, ht]
       exact ⟨rfl, rfl⟩
   · right
-    have hvSpec : ((C'.u⁻¹ : Fˣ) : F) = -((C.u⁻¹ : Fˣ) : F) := eq_neg_of_add_eq_zero_left hp
-    rw [hvSpec] at e1 e2 e3
+    have hInvNeg : ((C'.u⁻¹ : Fˣ) : F) = -((C.u⁻¹ : Fˣ) : F) := eq_neg_of_add_eq_zero_left hp
+    rw [hInvNeg] at e1 e2 hA3
     have hs : C'.s + C.s + W.a₁ = 0 := by
       have : ((C.u⁻¹ : Fˣ) : F) * (2 * (C'.s + C.s + W.a₁)) = 0 := by linear_combination -e1
       simpa [hWitness, h2] using this
@@ -334,10 +334,10 @@ private lemma changePointTo_eq_or_neg {E : WeierstrassCurve F} {C' : VariableCha
       have : ((C.u⁻¹ : Fˣ) : F) ^ 2 * (3 * (C'.r - C.r)) = 0 := by
         linear_combination e2 + ((C.u⁻¹ : Fˣ) : F) ^ 2 * (C'.s - C.s) * hs
       simpa [hWitness, h3, sub_eq_zero] using this
-    rw [hr] at e3
+    rw [hr] at hA3
     have ht : C'.t + C.t + W.a₃ + C.r * W.a₁ = 0 := by
       have : ((C.u⁻¹ : Fˣ) : F) ^ 3 * (2 * (C'.t + C.t + W.a₃ + C.r * W.a₁)) = 0 := by
-        linear_combination -e3
+        linear_combination -hA3
       simpa [hWitness, h2] using this
     intro P
     cases P with
@@ -346,7 +346,7 @@ private lemma changePointTo_eq_or_neg {E : WeierstrassCurve F} {C' : VariableCha
       change Affine.Point.some _ _ _ = -Affine.Point.some _ _ _
       rw [Affine.Point.neg_some, Affine.Point.some.injEq, negY_variable_change]
       simp only [changeX, changeY, Affine.negY]
-      rw [hvSpec, hr]
+      rw [hInvNeg, hr]
       constructor
       · ring
       · linear_combination ((C.u⁻¹ : Fˣ) : F) ^ 3 * (x - C.r) * hs +
@@ -401,18 +401,18 @@ theorem generic_j_model_point_equivalence : TwistToJModelEquivalence := by
   classical
   intro F _ _ W hΔ hj0 hj1
   have hd : jInv2 W - 1728 ≠ 0 := sub_ne_zero.mpr hj1
-  have hDeltaAux5 : (curveWithJInvariant2 (jInv2 W)).Δ ≠ 0 := by
+  have hDiscNe : (curveWithJInvariant2 (jInv2 W)).Δ ≠ 0 := by
     rw [standard_j_model_discriminant _ hd]
     exact div_ne_zero (pow_ne_zero 2 hj0) (pow_ne_zero 3 hd)
-  have hIndexBound17 : jInv2 (curveWithJInvariant2 (jInv2 W)) = jInv2 W := by
+  have hJEq : jInv2 (curveWithJInvariant2 (jInv2 W)) = jInv2 W := by
     change (curveWithJInvariant2 (jInv2 W)).c₄ ^ 3 / (curveWithJInvariant2 (jInv2 W)).Δ = jInv2 W
     rw [standard_j_model_c4 _ hd, standard_j_model_discriminant _ hd]
     field_simp
-  refine ⟨hDeltaAux5, hIndexBound17, ?_⟩
+  refine ⟨hDiscNe, hJEq, ?_⟩
   have : CharZero (AlgebraicClosure F) :=
     charZero_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective
-  have hcFour : W.c₄ ≠ 0 := fun h ↦ hj0 (by simp [jInv2, h])
-  have hSixAux : W.c₆ ≠ 0 := fun h ↦ hj1 (by
+  have hc4Ne : W.c₄ ≠ 0 := fun h ↦ hj0 (by simp [jInv2, h])
+  have hc6Ne : W.c₆ ≠ 0 := fun h ↦ hj1 (by
     have hr := W.c_relation
     rw [h] at hr
     unfold jInv2
@@ -421,20 +421,20 @@ theorem generic_j_model_point_equivalence : TwistToJModelEquivalence := by
   have : (W.baseChange (AlgebraicClosure F)).IsElliptic :=
     ⟨by rw [base_change_algClosure_eq_map, map_Δ]; exact ((map_ne_zero _).mpr hΔ).isUnit⟩
   have : ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)).IsElliptic :=
-    ⟨by rw [base_change_algClosure_eq_map, map_Δ]; exact ((map_ne_zero _).mpr hDeltaAux5).isUnit⟩
-  have hjRange : (W.baseChange (AlgebraicClosure F)).j =
+    ⟨by rw [base_change_algClosure_eq_map, map_Δ]; exact ((map_ne_zero _).mpr hDiscNe).isUnit⟩
+  have hBaseChangeJEq : (W.baseChange (AlgebraicClosure F)).j =
       ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)).j := by
     have key : ∀ V : WeierstrassCurve F, ∀ _ : (V.baseChange (AlgebraicClosure F)).IsElliptic,
         (V.baseChange (AlgebraicClosure F)).j = algebraMap F (AlgebraicClosure F) (jInv2 V) := by
       intro V _
       simp only [WeierstrassCurve.j, Units.val_inv_eq_inv_val, coe_Δ']
       rw [base_change_algClosure_eq_map, map_Δ, map_c₄, jInv2, div_eq_inv_mul, map_mul, map_inv₀, map_pow]
-    rw [key W inferInstance, key _ inferInstance, hIndexBound17]
-  obtain ⟨C, hC⟩ := exists_variableChange_of_j_eq _ _ hjRange
+    rw [key W inferInstance, key _ inferInstance, hJEq]
+  obtain ⟨C, hC⟩ := exists_variableChange_of_j_eq _ _ hBaseChangeJEq
   have hcFourBaseNe : (W.baseChange (AlgebraicClosure F)).c₄ ≠ 0 := by
-    rw [base_change_algClosure_eq_map, map_c₄]; exact (map_ne_zero _).mpr hcFour
+    rw [base_change_algClosure_eq_map, map_c₄]; exact (map_ne_zero _).mpr hc4Ne
   have hcSixBaseNe : (W.baseChange (AlgebraicClosure F)).c₆ ≠ 0 := by
-    rw [base_change_algClosure_eq_map, map_c₆]; exact (map_ne_zero _).mpr hSixAux
+    rw [base_change_algClosure_eq_map, map_c₆]; exact (map_ne_zero _).mpr hc6Ne
   refine ⟨changePointEquiv hC, fun σ ↦ ?_, fun p T hT ↦ (torsion_factor_variable_change hC p T hT).symm⟩
   rcases changePointTo_eq_or_neg hC (galois_variable_change_eq hC σ) two_ne_zero three_ne_zero hcFourBaseNe hcSixBaseNe
     with hs | hs

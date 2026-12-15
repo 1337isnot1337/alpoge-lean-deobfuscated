@@ -13,17 +13,16 @@ import P.Consequences.M.Mod24ThetaWeightEigenfunction
 import P.Consequences.E.ExplicitFiniteWeilRepresentation
 import P.Consequences.F.FundamentalDomainUniformizationBound
 
-namespace ArithmeticCore.EllipticCurves.UniformityBounds
+namespace ArithmeticCore.Numerics.UniformityBounds
 
-open ArithmeticResults ArithmeticCore.ExtendedVars.RationalPlaces
+open ArithmeticResults ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 theorem sl_containment_implies_full_image : SLContainmentImpliesFullImage :=
   galois_torsion_reduction
-    (theta_realization_of_modular_data modular_value_galois_compatibility eisenstein_forms_galois_action
-        theta_eta_transformation_expansion uniformization_group_hom geometric_torsion_product_identity)
+    (theta_realization_of_modular_data modular_value_galois_compatibility eisenstein_forms_galois_action theta_eta_transformation_expansion uniformization_group_hom geometric_torsion_product_identity)
     theta_weight_exists exists_weil_representation bounded_fundamental_domain_modulus
 
 theorem full_image_discriminant_bound : NumberFieldFullImageBound discriminantBound :=
   full_image_of_discriminant_bound large_prime_reduction_property sl_containment_implies_full_image
 
-end ArithmeticCore.EllipticCurves.UniformityBounds
+end ArithmeticCore.Numerics.UniformityBounds

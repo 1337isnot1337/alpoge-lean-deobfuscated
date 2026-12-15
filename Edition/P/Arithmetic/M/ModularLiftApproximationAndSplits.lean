@@ -13,7 +13,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n j Q : ℕ} [NeZero Q] {J m e : ℝ}
@@ -61,18 +61,18 @@ private theorem exists_eigen_shift_approximation {Γ : Type} {T : SampleDomain �
     have : 0 ≤ J⁻¹ ^ 5 := pow_nonneg (inv_nonneg.2 (by linarith)) 5
     linarith
   have hRenamedIndep : Indep (rename2 g E₀) T := hTFixed ▸ hEIndep2.rename2 g
-  obtain ⟨hWithin, hWithinSpec⟩ := TowerApproximation.nondegenerate_indep_sub (f := fun ω => ((S (T ω) : ℤ) : ZMod (p ^ n)))
+  obtain ⟨hFirstLevel, hTowerApprox⟩ := TowerApproximation.nondegenerate_indep_sub (f := fun ω => ((S (T ω) : ℤ) : ZMod (p ^ n)))
       (hNondegenerate10.rename2 g) hRenamedIndep
     (fun ω ω' h => by simp only [h])
-  refine ⟨g, ⟨hTFixed, ?_⟩, _, hWithin, hWithinSpec, controlled_approx_of_same_point _ hWithin ?_, ?_⟩
+  refine ⟨g, ⟨hTFixed, ?_⟩, _, hFirstLevel, hTowerApprox, controlled_approx_of_same_point _ hFirstLevel ?_, ?_⟩
   · rw [TowerApproximation.prob_eq_zero_of_impossible fun ω h => h (congrFun hXAction ω)]
     positivity
   · have hloc : Loc fun ω => E₀ ω ≠ project2 _ (lift2 X) ω :=
       FiniteProbability.loc_comp_binary hNondegenerate10.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
-    have maskedPushforward := prob_rename g hloc
+    have hShift38 := prob_rename g hloc
     have wrap := shift_wraparound_prob_le (V := fun ω => S (T ω)) hX
       (TowerApproximation.indep_of_determined_right hTSymm fun ω ω' h => by simp only [h]) hS
-    refine (TowerApproximation.event_measure_le_add_of_imp_or (maskedPushforward.trans_le hMismatchBound4)
+    refine (TowerApproximation.event_measure_le_add_of_imp_or (hShift38.trans_le hMismatchBound4)
       (wrap.trans (ratio_le_inv_pow_five (by linarith) hQ))
       fun ω h₁ h₂ => ?_).trans (twice_inv_fifth_le_half_inv_fourth hIndexJ)
     simp only [not_not, rename2, Function.comp_apply] at h₁ h₂ ⊢
@@ -138,13 +138,13 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
       dist a (y.up n E) ≤ e) {r : LevelFunction W j} {c : ℝ} (hr : Eqv r) (hLevelLe : Le r fun E => l • partitionValue W E)
     (hc : ApproxLe c r fun E => ρ • y E) : Lower X id (ρ • a) r (c + 2 * ρ * e + 1) := by
   intro E hE hDetermined
-  obtain ⟨E₁, hWithin, -, hApproxBound⟩ := exists_indep_prime_power_approx hX hDetermined.symm (by linarith) hm hQ
-  obtain ⟨h, hRenameSpec, hind⟩ := hIndependentExtension2 (T := X) (Z := E) (E := E₁) hDetermined.symm hWithin.1
+  obtain ⟨E₁, hFirstLevel, -, hApproxBound⟩ := exists_indep_prime_power_approx hX hDetermined.symm (by linarith) hm hQ
+  obtain ⟨h, hRenameSpec, hind⟩ := hIndependentExtension2 (T := X) (Z := E) (E := E₁) hDetermined.symm hFirstLevel.1
   set E₀ := rename2 h E₁ with hShiftEq2
-  have hNondegenerate10 : Uniform2 E₀ := hWithin.rename2 h
+  have hNondegenerate10 : Uniform2 E₀ := hFirstLevel.rename2 h
   have hMismatchBound4 : prob (fun ω => E₀ ω ≠ project2 _ (lift2 X) ω) ≤ J⁻¹ ^ 5 := by
     have hloc : Loc fun ω => E₁ ω ≠ project2 _ (lift2 X) ω :=
-      FiniteProbability.loc_comp_binary hWithin.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
+      FiniteProbability.loc_comp_binary hFirstLevel.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
     refine le_trans (le_of_eq ?_) ((prob_rename h hloc).trans_le hApproxBound)
     refine TowerApproximation.prob_congr fun ω => ?_
     have hx : X (h.1.symm ω) = X ω := congrFun hRenameSpec ω
@@ -158,7 +158,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
   have hIndepPair17 : Indep E (pair2 E₀ X) := hind.symm
   have hShiftByX := TowerApproximation.shift (f := fun ω => (((id (X ω)).val : ZMod (p ^ j)))) hE hIndepPair17
     fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [h.2]
-  have hD3 := TowerApproximation.shift (f := D) hE hIndepPair17 fun ω ω' h => by
+  have hTowerShift := TowerApproximation.shift (f := D) hE hIndepPair17 fun ω ω' h => by
     simp only [Prod.mk.injEq] at h; simp [D, h.1]
   have hPairValid : Uniform2 (pair2 E D) :=
     TowerApproximation.nondegenerate_pair_linear_forms hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
@@ -178,7 +178,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
     refine ⟨hτ, ?_⟩
     have : 0 ≤ 2 * J⁻¹ ^ 3 := by positivity
     gcongr
-  have hAgree : prob (fun ω => E ω + (((id (X ω)).val : ZMod (p ^ j))) ≠ E ω + D ω) ≤
+  have hMismatchBound : prob (fun ω => E ω + (((id (X ω)).val : ZMod (p ^ j))) ≠ E ω + D ω) ≤
       2 * J⁻¹ ^ 3 := by
     have pt : ∀ ω, E ω + (((id (X ω)).val : ZMod (p ^ j))) ≠ E ω + D ω → E₀ ω ≠ project2 _ (lift2 X) ω := by
       intro ω hShiftNe heq
@@ -191,7 +191,7 @@ private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 :
       have h0 : 0 ≤ J⁻¹ := inv_nonneg.2 (by linarith)
       have : J⁻¹ ^ 5 = J⁻¹ ^ 3 * (J⁻¹ * J⁻¹) := by ring
       nlinarith [pow_nonneg h0 3, mul_nonneg h0 h0]
-  have hF := hContinuityBound.dist_le_of_le hr hLevelLe hShiftByX.1 hD3.1 hAgree
+  have hF := hContinuityBound.dist_le_of_le hr hLevelLe hShiftByX.1 hTowerShift.1 hMismatchBound
   have hl : (l : ℝ) * (4 * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)) ≤ 1 := by
     have := hN.conditionalEntropy_le_error_bound
     have : 0 ≤ (l : ℝ) * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) := by positivity
@@ -228,7 +228,7 @@ theorem scaled_model_estimates (hIndependentExtension2 : IndependentExtension) :
       scaled_comparison_of_controlled_approx hIndependentExtension2 hN hX hjn hIndexJ hApprox hQ controlled_approx_of_same_point hr hLevelLe hc,
     fun q b hq => upper_of_level_approximation ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point hq⟩
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -238,7 +238,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace InitialChainTransfer
@@ -266,7 +266,7 @@ theorem scaled_level_sum_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) 
     Locality.nondegenerate_comp_equiv hE (Equiv.arrowProdEquivProdArrow _ _ _).symm
   obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := (nondegenerate_family_iff (E := fun i ω => (E ω i, E' ω i))).1 hIndep
   have one := fun i => nondegenerate_pair_iff.1 (exists_uniform_multiplier_of_lifts i)
-  have maskedPushforward := fun i => TowerApproximation.shift (one i).1 (one i).2.2
+  have hShift38 := fun i => TowerApproximation.shift (one i).1 (one i).2.2
       (TowerApproximation.factors_through_self (fun ω => E' ω i))
   beta_reduce
   rw [partitionElement_eq_boxSum (W := W) (e := fun i ω => E' ω i) (nondegenerate_pair_iff.1 hE).2.1 Finset.univ (Z := E')
@@ -284,7 +284,7 @@ theorem scaled_level_sum_le_partition (h : PrimeCoordinates.Orthogonal2 p η l) 
       (fun i => ⟨polar_partitionElement (one i).2.1.1, (hV i).mono (TowerApproximation.snd_factors_through_pair _ _)⟩) (fun i => ?_) _
     exact (invariantPart_and_polar_box_of_indep (hA i).2.1 ((scaled_level_polar_and_le_partition h L i).1.outputNode _ (hA i).1) (hx i) (hV i)).2
         (polar_partitionElement (one i).2.1.1)
-  rw [split (fun ω => E ω + E' ω) fun i => ⟨(maskedPushforward i).1, (maskedPushforward i).2, fun _ _ e => by
+  rw [split (fun ω => E ω + E' ω) fun i => ⟨(hShift38 i).1, (hShift38 i).2, fun _ _ e => by
       simp only [Prod.mk.injEq] at e; simp only [Pi.add_apply, e.1, e.2]⟩,
     split E fun i => ⟨(one i).1, (one i).2.2, TowerApproximation.fst_factors_through_pair _ _⟩]
   exact finsetBoxSum_congr fun i _ => shift_eq_of_le_partition (scaled_level_polar_and_le_partition h L i).1.eqv (scaled_level_polar_and_le_partition h L i).2 (one i).1
@@ -303,7 +303,7 @@ theorem initialize_box : InitialChainTransfer := by
       (hind.mono (TowerApproximation.factors_through_self E) names)
     fun z i => (((z i).val : ℤ) : ZMod (p ^ n))
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -313,7 +313,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 theorem split_independent_sum : IndependentSumSplit := by
@@ -321,7 +321,7 @@ theorem split_independent_sum : IndependentSumSplit := by
   obtain ⟨𝒦, hFamilySpec, hmem, -⟩ := exists_flatSubcone_of_indep hZ2 hx
   rw [← finset_box_sum_insert_of_flat hFamilySpec (s.notMem_erase i) fun j _ => hmem j, Finset.insert_erase hi]
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -331,7 +331,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 theorem extract_constant_term : InterpolationConstantSplit := by
@@ -352,7 +352,7 @@ theorem extract_constant_term : InterpolationConstantSplit := by
   simp only [LevelFunction.up, box_comm (α • _), box_comm (((k : ℝ≥0) * α) • _)]
   exact keep
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 
@@ -362,7 +362,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility AuxiliaryTheory.PrimeCoordinates.RowInterpolation MetricCone
 
 theorem line_average_distance : InterpolationLineSplit := by
@@ -412,7 +412,7 @@ theorem line_average_distance : InterpolationLineSplit := by
     rw [card_prime_projective_line hc] at hGPrimeBound
     exact hGPrimeBound
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9
 
 end
 

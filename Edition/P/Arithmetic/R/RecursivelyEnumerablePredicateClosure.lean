@@ -34,9 +34,9 @@ theorem exists_monotone_bool_search {P : α → Prop} (hP : REPred P) : ∃ f : 
   refine ⟨fun p => (Code.evaln p.2 c (encode p.1)).isSome, ?_, ?_, ?_⟩
   · exact Primrec.option_isSome.to_comp.comp (Code.primrec_evaln.to_comp.comp
       (Computable.pair (Computable.pair .snd (.const c)) (Computable.encode.comp .fst)))
-  · intro a k l hCeil h
+  · intro a k l hk2 h
     obtain ⟨x, hx⟩ := Option.isSome_iff_exists.1 h
-    exact Option.isSome_iff_exists.2 ⟨x, Code.evaln_mono hCeil hx⟩
+    exact Option.isSome_iff_exists.2 ⟨x, Code.evaln_mono hk2 hx⟩
   · intro a
     have e : Code.eval c (encode a) = (Part.assert (P a) fun _ => Part.some ()).map encode := by
       rw [hc]; simp [encodek]
@@ -90,12 +90,12 @@ theorem rePred_comp {P : β → Prop} {f : α → β} (hP : REPred P) (hf : Comp
 
 theorem rePred_and {P Q : α → Prop} (hP : REPred P) (hQ : REPred Q) : REPred fun a => P a ∧ Q a := by
   obtain ⟨f, hf, -, HP⟩ := exists_monotone_bool_search hP
-  obtain ⟨g, hg, -, TransformDegreeHeightBound⟩ := exists_monotone_bool_search hQ
+  obtain ⟨g, hg, -, hgSpec16⟩ := exists_monotone_bool_search hQ
   refine rePred_of_bool_search (f := fun p => f (p.1, p.2.unpair.1) && g (p.1, p.2.unpair.2))
     (Primrec.and.to_comp.comp (hf.comp (Computable.pair .fst (Computable.fst.comp
       (Computable.unpair.comp .snd)))) (hg.comp (Computable.pair .fst (Computable.snd.comp
       (Computable.unpair.comp .snd))))) fun a => ?_
-  rw [HP, TransformDegreeHeightBound]
+  rw [HP, hgSpec16]
   constructor
   · rintro ⟨⟨k, hk⟩, ⟨l, hl⟩⟩
     exact ⟨Nat.pair k l, by simp [Nat.unpair_pair, hk, hl]⟩
@@ -105,9 +105,9 @@ theorem rePred_and {P Q : α → Prop} (hP : REPred P) (hQ : REPred Q) : REPred 
 
 theorem rePred_or {P Q : α → Prop} (hP : REPred P) (hQ : REPred Q) : REPred fun a => P a ∨ Q a := by
   obtain ⟨f, hf, -, HP⟩ := exists_monotone_bool_search hP
-  obtain ⟨g, hg, -, TransformDegreeHeightBound⟩ := exists_monotone_bool_search hQ
+  obtain ⟨g, hg, -, hgSpec16⟩ := exists_monotone_bool_search hQ
   refine rePred_of_bool_search (f := fun p => f p || g p) (Primrec.or.to_comp.comp hf hg) fun a => ?_
-  rw [HP, TransformDegreeHeightBound]
+  rw [HP, hgSpec16]
   simp only [Bool.or_eq_true, exists_or]
 
 theorem rePred_exists {P : α × β → Prop} (hP : REPred P) : REPred fun a => ∃ b, P (a, b) := by

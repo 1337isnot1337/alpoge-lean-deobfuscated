@@ -97,15 +97,14 @@ private theorem nested_growth_sum_le_iterate {G : ℕ → ℕ} (hG : Good G) {n 
   have h3 : 2 * G n ≤ G^[3] b := by rw [two_mul]; exact add_le_iterate_succ6 hG h2 h2
   have h4 : n + 2 * G n ≤ G^[4] b := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h1 (by norm_num)) h3
   have h5 : G (n + 2 * G n) ≤ G^[5] b := growth_le_next_iterate hG h4
-  have h6 : G (G (n + 2 * G n)) ≤ G^[6] b := growth_le_next_iterate hG h5
+  have hIterSix3 : G (G (n + 2 * G n)) ≤ G^[6] b := growth_le_next_iterate hG h5
   have h7 : n + 2 * G n + G (G (n + 2 * G n)) ≤ G^[7] b :=
-    add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h4 (by norm_num)) h6
-  have hAuxBound : G (n + 2 * G n + G (G (n + 2 * G n))) ≤ G^[8] b := growth_le_next_iterate hG h7
-  have hTLe : G (G n) ≤ G^[3] b := growth_le_next_iterate hG h2
-  have hFour2 : n + G (G n) ≤ G^[4] b := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h1 (by norm_num)) hTLe
-  have hFiveBound : G (n + G (G n)) ≤ G^[5] b := growth_le_next_iterate hG hFour2
-  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hFiveBound
-      (by norm_num)) hAuxBound) (by norm_num)
+    add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h4 (by norm_num)) hIterSix3
+  have hIterEight : G (n + 2 * G n + G (G (n + 2 * G n))) ≤ G^[8] b := growth_le_next_iterate hG h7
+  have hIterThree : G (G n) ≤ G^[3] b := growth_le_next_iterate hG h2
+  have hIterFour : n + G (G n) ≤ G^[4] b := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h1 (by norm_num)) hIterThree
+  have hIterFive : G (n + G (G n)) ≤ G^[5] b := growth_le_next_iterate hG hIterFour
+  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hIterFive (by norm_num)) hIterEight) (by norm_num)
 
 private theorem nested_growth_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) {n b d : ℕ} (hn : n ≤ G b) (hd : d ≤ b)
     (hb : 2 ≤ b) :
@@ -117,48 +116,48 @@ private theorem nested_growth_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) {
   have h3 : 2 * G n ≤ G^[3] b := by rw [two_mul]; exact add_le_iterate_succ6 hG h2 h2
   have h4 : n + 2 * G n ≤ G^[4] b := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h1 (by norm_num)) h3
   have h5 : G (n + 2 * G n) ≤ G^[5] b := growth_le_next_iterate hG h4
-  have h6 : G (n + 2 * G n) + d ≤ G^[6] b :=
+  have hIterSix3 : G (n + 2 * G n) + d ≤ G^[6] b :=
     add_le_iterate_succ6 hG h5 (le_iterate_of_le_iterate2 hG h0 (by norm_num))
-  have h7 : G (G (n + 2 * G n) + d) ≤ G^[7] b := growth_le_next_iterate hG h6
-  have hAuxBound : G n * G (G (n + 2 * G n) + d) ≤ G^[8] b :=
+  have h7 : G (G (n + 2 * G n) + d) ≤ G^[7] b := growth_le_next_iterate hG hIterSix3
+  have hIterEight : G n * G (G (n + 2 * G n) + d) ≤ G^[8] b :=
     mul_le_next_iterate hG (le_iterate_of_le_iterate2 hG h2 (by norm_num)) h7
-  have hGrowth : 2 * (G n * G (G (n + 2 * G n) + d)) ≤ G^[9] b := by
-    rw [two_mul]; exact add_le_iterate_succ6 hG hAuxBound hAuxBound
-  have hTLe : G n + d ≤ G^[3] b := add_le_iterate_succ6 hG h2 (le_iterate_of_le_iterate2 hG h0 (by norm_num))
-  have hFour2 : G (G n + d) ≤ G^[4] b := growth_le_next_iterate hG hTLe
-  have hFiveBound : 2 + G (G n + d) ≤ G^[5] b :=
-    add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG (show 2 ≤ G^[0] b from hb) (by norm_num)) hFour2
-  have hProduct2 : 2 * G (n + 2 * G n) ≤ G^[6] b := by rw [two_mul]; exact add_le_iterate_succ6 hG h5 h5
-  have hAux2 := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hFiveBound (by norm_num)) hGrowth
-  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG hAux2 (le_iterate_of_le_iterate2 hG hProduct2 (by norm_num))) (by norm_num)
+  have hProductLeIterateNine : 2 * (G n * G (G (n + 2 * G n) + d)) ≤ G^[9] b := by
+    rw [two_mul]; exact add_le_iterate_succ6 hG hIterEight hIterEight
+  have hIterThree : G n + d ≤ G^[3] b := add_le_iterate_succ6 hG h2 (le_iterate_of_le_iterate2 hG h0 (by norm_num))
+  have hIterFour : G (G n + d) ≤ G^[4] b := growth_le_next_iterate hG hIterThree
+  have hIterFive : 2 + G (G n + d) ≤ G^[5] b :=
+    add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG (show 2 ≤ G^[0] b from hb) (by norm_num)) hIterFour
+  have hDoubleLeIterateSix : 2 * G (n + 2 * G n) ≤ G^[6] b := by rw [two_mul]; exact add_le_iterate_succ6 hG h5 h5
+  have hSumBound := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hIterFive (by norm_num)) hProductLeIterateNine
+  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG hSumBound (le_iterate_of_le_iterate2 hG hDoubleLeIterateSix (by norm_num))) (by norm_num)
 
 end ModelHeightBounds
 
 open ModelHeightBounds in
 theorem assemble_model_height_bounds : ModelHeightBounds := by
-  intro hExtension3 G G' hLift2 hL hK hF F _ _ K _ _ hReduction hg2 hN
-  obtain ⟨hG, hGG'⟩ := hLift2
-  have hLBound := log_abs_discr_nonneg19 F
-  obtain ⟨P₁, t₁, y₁, hm₁, hd₁⟩ := hExtension3 F K hReduction hg2
-  obtain ⟨P, t, y, hm, hdP, hMin2⟩ := exists_model_height_near_inf (K := K) _ ⟨P₁, t₁, y₁, hm₁, hd₁⟩
+  intro hInitialBound G G' hLift hL hK hF F _ _ K _ _ hReduction hg2 hN
+  obtain ⟨hG, hGG'⟩ := hLift
+  have hFieldAux := log_abs_discr_nonneg19 F
+  obtain ⟨P₁, t₁, y₁, hm₁, hd₁⟩ := hInitialBound F K hReduction hg2
+  obtain ⟨P, t, y, hm, hdP, hModelAux⟩ := exists_model_height_near_inf (K := K) _ ⟨P₁, t₁, y₁, hm₁, hd₁⟩
   have hP0 := height_nonneg17 P
   set n := modelDegreeBound (genus2 F K) with hn
   set d := finrank ℚ F with hd
   set L := Real.log |(discr F : ℝ)| with hLDef
   set e₁ : ℝ := max 0 ((G (G n + d) : ℝ) * (1 + L)) with he₁
-  have hBadCard := hL G (fun _ _ => True) (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n
+  have hLBound2 := hL G (fun _ _ => True) (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n
     (G n) hReduction hg2 hm hdP le_rfl trivial
-  set AbsoluteProjectiveHeight : ℝ := (G n : ℝ) * (1 + height2 P + e₁) with hkPowLeTwoH
-  set T : Set (points2 F K) := {O | ht (residueValue O t) ≤ AbsoluteProjectiveHeight} with hT
-  have hCount2 : G (n + G (G n)) + G (n + 2 * G n + G (G (n + 2 * G n))) ≤ G' (genus2 F K) :=
+  set heightBudget : ℝ := (G n : ℝ) * (1 + height2 P + e₁) with hBoundDef3
+  set T : Set (points2 F K) := {O | ht (residueValue O t) ≤ heightBudget} with hT
+  have hGrowthSumLe : G (n + G (G n)) + G (n + 2 * G n + G (G (n + 2 * G n))) ≤ G' (genus2 F K) :=
     (nested_growth_sum_le_iterate hG (twelve_mul_cube_le_growth hG hg2)).trans (hGG' _)
-  have hCount : ((G (n + 2 * G n + G (G (n + 2 * G n))) : ℕ) : ℕ∞) < T.encard := by
+  have hGrowthLtEncard : ((G (n + 2 * G n + G (G (n + 2 * G n))) : ℕ) : ℕ∞) < T.encard := by
     by_contra hle
     rw [not_lt] at hle
     have hsub : (Set.univ : Set (points2 F K)) ⊆
         T ∪ {O | (G n : ℝ) * (1 + height2 P + e₁) < ht (residueValue O t) + ht (residueValue O y)} := by
       intro O _
-      by_cases hO : ht (residueValue O t) ≤ AbsoluteProjectiveHeight
+      by_cases hO : ht (residueValue O t) ≤ heightBudget
       · exact Or.inl hO
       · right
         have := ht_nonneg (residueValue O y)
@@ -173,50 +172,50 @@ theorem assemble_model_height_bounds : ModelHeightBounds := by
     have hle' : (points2 F K).encard ≤ (G' (genus2 F K) : ℕ∞) := by
       calc (points2 F K).encard ≤ _ := h1
         _ ≤ ((G (n + 2 * G n + G (G (n + 2 * G n))) : ℕ) : ℕ∞) + ((G (n + G (G n)) : ℕ) : ℕ∞) :=
-          add_le_add hle hBadCard
+          add_le_add hle hLBound2
         _ ≤ (G' (genus2 F K) : ℕ∞) := by
           have hsum : G (n + 2 * G n + G (G (n + 2 * G n))) + G (n + G (G n)) ≤
               G' (genus2 F K) := by omega
           exact_mod_cast hsum
     exact absurd hN (not_lt.mpr hle')
-  have hGStep : (1 : ℝ) ≤ G n := by
+  have hOneLeGn : (1 : ℝ) ≤ G n := by
     have := lt_growth_function3 hG n
     exact_mod_cast (show 1 ≤ G n by omega)
-  have hErrNonneg1 : 0 ≤ e₁ := le_max_left _ _
-  have hHeightLe29 : height2 P ≤ AbsoluteProjectiveHeight := by rw [hkPowLeTwoH]; nlinarith
+  have hErrorNonneg : 0 ≤ e₁ := le_max_left _ _
+  have hHeightLeBudget : height2 P ≤ heightBudget := by rw [hBoundDef3]; nlinarith
   obtain ⟨⟨P', t', y', hm', hd', hh'⟩, -⟩ := hK G (fun _ _ => True)
-    (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n (2 * G n) (G (n + 2 * G n)) AbsoluteProjectiveHeight _ T
-    hReduction hg2 hm hdP hHeightLe29 (fun O hO => hO) le_rfl trivial hCount le_rfl
-  have hPolyNeZero := height_nonneg17 P'
+    (fun g d L => (G (g + d) : ℝ) * (1 + L)) hF F K P t y n (2 * G n) (G (n + 2 * G n)) heightBudget _ T
+    hReduction hg2 hm hdP hHeightLeBudget (fun O hO => hO) le_rfl trivial hGrowthLtEncard le_rfl
+  have hHeightPrimeNonneg := height_nonneg17 P'
   have hmn : height2 P ≤ height2 P' + 1 :=
-    (hMin2 P' t' y' hm' hd').trans (max_le (by linarith) le_rfl)
+    (hModelAux P' t' y' hm' hd').trans (max_le (by linarith) le_rfl)
   have hnLeGrowth : n ≤ G' (genus2 F K) :=
     (twelve_mul_cube_le_growth hG hg2).trans ((iterate_mono_of_le2 hG (b := genus2 F K) (i := 1) (j := 99)
       (by norm_num)).trans (hGG' _))
   have hC := (nested_growth_bound_le_iterate hG ((twelve_mul_cube_le_growth hG hg2).trans (hG.1 (Nat.le_add_right _ d)))
     (Nat.le_add_left d (genus2 F K)) (by omega)).trans (hGG' _)
-  have hCAux2 : (2 : ℝ) + G (G n + d) + 2 * ((G n : ℝ) * G (G (n + 2 * G n) + d)) +
+  have hGrowthExprBound : (2 : ℝ) + G (G n + d) + 2 * ((G n : ℝ) * G (G (n + 2 * G n) + d)) +
       2 * (G (n + 2 * G n) : ℝ) ≤ G' (genus2 F K + d) := by exact_mod_cast hC
-  obtain ⟨hdPrimeBound2, hCoeffBounds3⟩ := hd'
-  refine ⟨P', t', y', hm', ⟨hdPrimeBound2.trans hnLeGrowth, fun i => (hCoeffBounds3 i).trans hnLeGrowth⟩, ?_⟩
+  obtain ⟨hdPrimeBound, hCoeffBounds⟩ := hd'
+  refine ⟨P', t', y', hm', ⟨hdPrimeBound.trans hnLeGrowth, fun i => (hCoeffBounds i).trans hnLeGrowth⟩, ?_⟩
   have hB : (0 : ℝ) ≤ G (G (n + 2 * G n) + d) := Nat.cast_nonneg _
   have hg₂ : (0 : ℝ) ≤ G (n + 2 * G n) := Nat.cast_nonneg _
-  have heOneEq : e₁ = (G (G n + d) : ℝ) * (1 + L) := max_eq_right (by positivity)
+  have hErrorEq : e₁ = (G (G n + d) : ℝ) * (1 + L) := max_eq_right (by positivity)
   have he₂ : max 0 ((G (G (n + 2 * G n) + d) : ℝ) * (1 + L)) =
       (G (G (n + 2 * G n) + d) : ℝ) * (1 + L) := max_eq_right (by positivity)
   rw [he₂] at hh'
-  have hDivEq2 : AbsoluteProjectiveHeight / (((2 * G n : ℕ) : ℝ) + 1) ≤ (1 + height2 P + e₁) / 2 := by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num), hkPowLeTwoH]
+  have hBudgetDivLeHalf : heightBudget / (((2 * G n : ℕ) : ℝ) + 1) ≤ (1 + height2 P + e₁) / 2 := by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num), hBoundDef3]
     push_cast
     nlinarith
-  have hAux : height2 P' ≤ 2 + (G (G n + d) : ℝ) * (1 + L) +
+  have hHeightPrimeBound : height2 P' ≤ 2 + (G (G n + d) : ℝ) * (1 + L) +
       2 * ((G n : ℝ) * ((G (G (n + 2 * G n) + d) : ℝ) * (1 + L))) +
       2 * (G (n + 2 * G n) : ℝ) := by
-    rw [heOneEq] at hDivEq2
+    rw [hErrorEq] at hBudgetDivLeHalf
     linarith
   calc height2 P' ≤ ((2 : ℝ) + G (G n + d) + 2 * ((G n : ℝ) * G (G (n + 2 * G n) + d)) +
         2 * (G (n + 2 * G n) : ℝ)) * (1 + L) := by
-        nlinarith [mul_nonneg hg₂ hLBound, mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ G n) hB) hLBound]
-    _ ≤ G' (genus2 F K + d) * (1 + L) := mul_le_mul_of_nonneg_right hCAux2 (by linarith)
+        nlinarith [mul_nonneg hg₂ hFieldAux, mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ G n) hB) hFieldAux]
+    _ ≤ G' (genus2 F K + d) * (1 + L) := mul_le_mul_of_nonneg_right hGrowthExprBound (by linarith)
 
 end ArithmeticResults.Curves2

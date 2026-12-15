@@ -57,7 +57,7 @@ def NumberFieldTupleRuleTransfer : Prop := ConstantTaylorJetClosure → LogHouse
 
 open RuleCoordinateAdmissibility in
 theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
-  intro flat hStep4 F _ _ ι κ _ _ n s k c1 c2 finiteness_branch_of_auxiliary_results slotLabels hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hyEq2 hρ hRepCondition hA hF hy hint
+  intro flat hStep F _ _ ι κ _ _ n s k c1 c2 hFinBranch slotLabels hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw hyEq hρ hRepCondition hA hF hy hint
   have hk : 1 ≤ k := by omega
   obtain ⟨lowerConstant, upperConstant, hConstantSpec, hL⟩ := size_and_grid_log_bounds hLocalBound hk
   have hSizePos : (0:ℝ) < Size2.sz k := by linarith
@@ -88,7 +88,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
   have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hLogHouseLe : ∀ l, (Q:ℝ) * (logHouse (y l) - e l * Real.log q) ≤ J := fun l =>
-    mul_le_of_left_le_of_nonneg_bound hQNonneg hQQ' hJNonneg (hyEq2 l).2
+    mul_le_of_left_le_of_nonneg_bound hQNonneg hQQ' hJNonneg (hyEq l).2
   have hZeroLe : ∀ l : AuxiliaryBounds ι κ Unit s, ((0:ℕ):ℝ) * Real.log q ≤ ((baseWeight3 (κ := κ) x l : ℝ) - 1 / (Size2.sz k : ℝ)) * J :=
     fun l => by rw [Nat.cast_zero, zero_mul]; exact mul_nonneg (by linarith [htT l]) hJNonneg
   have hs0 : ∀ a : 𝓞 F, (Q:ℝ) * logHouse a ≤ J → (Q:ℝ) * (logHouse a - ((0:ℕ):ℝ) * Real.log q) ≤ J := fun a h => by
@@ -97,10 +97,10 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
   have hLogHouseNat : ∀ a : ℕ, a ≤ hRename2 (Fintype.card ι) n k s → (Q:ℝ) * logHouse (a : 𝓞 F) ≤ J := fun a ha =>
     shiftedCentralBlock hQNonneg (logHouse_natCast_le_of_le k ha) hL hConstantSpec hSizePos hJ'
   have hExpLogLe : ∀ j, (e (pl j) : ℝ) * Real.log q ≤ J / 4 := fun j => by
-    have h1 := (hyEq2 (pl j)).1
+    have h1 := (hyEq (pl j)).1
     have h2 := mul_le_mul_of_nonneg_right (hτ (pl j)).2 hJNonneg
     linarith
-  have hUpper : ∀ v, (∀ i, v ≠ .inr (.inl i)) → ∀ l, ∃ c : ℤ, integralInputTuple (s := s) (k := k) n y ρ pl v l = c := by
+  have hIntegerVal : ∀ v, (∀ i, v ≠ .inr (.inl i)) → ∀ l, ∃ c : ℤ, integralInputTuple (s := s) (k := k) n y ρ pl v l = c := by
     intro v hWitness l
     rcases v with _ | i | ⟨i, gp⟩
     · exact ⟨0, Int.cast_zero.symm⟩
@@ -117,7 +117,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
         · exact ⟨(gp m : ℕ), (ite_eq_left hji).trans (Int.cast_natCast _).symm⟩
         · exact ⟨0, (ite_eq_right hji).trans Int.cast_zero.symm⟩
       · exact ⟨0, Int.cast_zero.symm⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, hF, fun l => ?_, fun v l => ?_, hUpper⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, hF, fun l => ?_, fun v l => ?_, hIntegerVal⟩
   · funext l; rfl
   · intro v l
     change ((inputDenominatorExp (κ := κ) (s := s) (k := k) n e pl v l : ℕ) : ℝ) * Real.log q ≤
@@ -130,7 +130,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
-    · exact ⟨leading_block_matrix_bound hJNonneg (hyEq2 m).1 (hA2 m).1 he1, hLogHouseLe m⟩
+    · exact ⟨leading_block_matrix_bound hJNonneg (hyEq m).1 (hA2 m).1 he1, hLogHouseLe m⟩
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨alpha_vanishes_on_grade_two NNReal.coe_one hJNonneg (hExpLogLe j) lowerConstant, hLogHouseLe (pl j)⟩
     · by_cases hji : j ≤ i
@@ -138,7 +138,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
           ite_eq_left hji
         have homogeneousEvaluation : inputDenominatorExp (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) =
             e m := ite_eq_left hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨leading_block_matrix_bound hJNonneg (hyEq2 m).1 (hA2 m).1 he1, hLogHouseLe m⟩
+        rw [hWitness, homogeneousEvaluation]; exact ⟨leading_block_matrix_bound hJNonneg (hyEq m).1 (hA2 m).1 he1, hLogHouseLe m⟩
       · have hWitness : integralInputTuple (s := s) (k := k) n y ρ pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) = 0 :=
           ite_eq_right hji
         have homogeneousEvaluation : inputDenominatorExp (κ := κ) (s := s) (k := k) n e pl (.inr (.inl i)) (.inr (.inr (.inr (.inl (j, m))))) =
@@ -146,7 +146,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
         rw [hWitness, homogeneousEvaluation]; exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨hZeroLe _, hs0 _ hLogHouseZero⟩
     · exact ⟨hZeroLe _, hs0 _ (hLogHouseNat _ (hgp gp m))⟩
-    · exact ⟨hZeroLe _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep4 F ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c) (fun m => (gp m : ℕ)) c1
+    · exact ⟨hZeroLe _, hs0 _ (ad_period_on_grade_two hQNonneg (hStep F ι k _ (hRename2 (Fintype.card ι) n k s) J (ρ c) (fun m => (gp m : ℕ)) c1
         hMulSizePos (hgp gp) (hρ c)) hMulSizeCastLe lowerConstant hL hConstantSpec hJ')⟩
     · exact ⟨hZeroLe _, hs0 _ (hLogHouseNat _ (hgp gp _))⟩
     · by_cases hji : j ≤ i
@@ -191,7 +191,7 @@ theorem number_field_tuple_rule_transfer : NumberFieldTupleRuleTransfer := by
     exacts [main m, one, one, main m, one]
   · have zero : HasConstantTaylorJet n (0 : 𝓞 F) := Int.cast_zero (R := 𝓞 F) ▸ (flat (𝓞 F) n).1 0
     by_cases hWitness : ∀ i, v ≠ .inr (.inl i)
-    · obtain ⟨c, hc⟩ := hUpper v hWitness l
+    · obtain ⟨c, hc⟩ := hIntegerVal v hWitness l
       exact hc ▸ (flat (𝓞 F) n).1 c
     · obtain ⟨i, rfl⟩ : ∃ i, v = .inr (.inl i) := by simpa using hWitness
       rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | _

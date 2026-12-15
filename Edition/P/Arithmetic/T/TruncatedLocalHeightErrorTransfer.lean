@@ -25,7 +25,7 @@ theorem truncated_height_sum_le (hL : ProductFormulaProperties) {F : Type} [Fiel
   set L : ℝ := Real.log (N : ℕ) with hLDef
   set L'' : ℝ := Real.log (N'' : ℕ) with hLogDef2
   set S : ℝ := ∑ᶠ w, lAErr w with hS
-  have hLBound : 0 ≤ L := Real.log_natCast_nonneg _
+  have hLNonneg : 0 ≤ L := Real.log_natCast_nonneg _
   have hLogNonneg31 : 0 ≤ L'' := Real.log_natCast_nonneg _
   have hdNonneg : 0 ≤ d := Nat.cast_nonneg _
   have hg : (0 : ℝ) < (g : ℝ) + 1 := by positivity
@@ -38,16 +38,16 @@ theorem truncated_height_sum_le (hL : ProductFormulaProperties) {F : Type} [Fiel
       Finset.sum_le_sum fun w hw => by linarith [hD w hw]
     rw [Finset.sum_add_distrib] at h1
     linarith [sum_log_bound_le hL N T]
-  have hSAux6 : 1 / ((g : ℝ) + 1) * S ≤ ε * S + 2 * ε * d * L'' := by
+  have hBound : 1 / ((g : ℝ) + 1) * S ≤ ε * S + 2 * ε * d * L'' := by
     rcases le_or_gt 0 S with h0 | h0
     · have : 0 ≤ 2 * ε * d * L'' := by positivity
       nlinarith [mul_le_mul_of_nonneg_right hε h0]
     · have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
-      have hPowLeS : (m : ℝ) * S ≤ S := by nlinarith
+      have hmSLe : (m : ℝ) * S ≤ S := by nlinarith
       have hneg : 1 / ((g : ℝ) + 1) * S < 0 := mul_neg_of_pos_of_neg (by positivity) h0
-      have : -(2 * d * L'') ≤ S := le_trans hLowerBound41 hPowLeS
+      have : -(2 * d * L'') ≤ S := le_trans hLowerBound41 hmSLe
       nlinarith [mul_le_mul_of_nonneg_left this hε0.le]
-  have hSumBound17 : ε * S ≤ ε * ∑ᶠ w, hLocPair8 w + 2 * ε * d * L := by
+  have hEpsBound : ε * S ≤ ε * ∑ᶠ w, hLocPair8 w + 2 * ε * d * L := by
     nlinarith [mul_le_mul_of_nonneg_left (show S ≤ ∑ᶠ w, hLocPair8 w + 2 * d * L by linarith) hε0.le]
   nlinarith
 

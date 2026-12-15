@@ -55,8 +55,8 @@ lemma exists_encode_vars_bounded (f : MvPolynomial ℕ ℤ) (B : ℕ) (L : List 
   refine ⟨r, hr, ?_⟩
   simp only [SearchProcedure2.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     List.contains_iff_mem]
-  intro m hOneLe3 i hi
-  refine hf i ((mem_vars_iff_mem_support i).2 ⟨_, hm m hOneLe3, ?_⟩)
+  intro m hmSupp i hi
+  refine hf i ((mem_vars_iff_mem_support i).2 ⟨_, hm m hmSupp, ?_⟩)
   simpa [Multiset.toFinsupp_support] using hi
 
 end Laws
@@ -69,7 +69,7 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
     (hDXi : ∀ d, aeval ξ (D d) ≠ 0) (hW : aeval ξ W = 0)
     (hξ : ∀ d : Fin L, aeval ξ (D d) * ξ (N + 1 + d) = aeval ξ (p d))
     (hKernelEq : ∀ f ∈ supported ℤ (Set.Iio (N + 1)), aeval ξ f = 0 → W ∣ f)
-    (q : MvPolynomial ℕ ℤ) (hq : q ∈ supported ℤ (Set.Iio (N + 1 + L))) (hqPos2 : aeval ξ q = 0) :
+    (q : MvPolynomial ℕ ℤ) (hq : q ∈ supported ℤ (Set.Iio (N + 1 + L))) (hEvalZero93 : aeval ξ q = 0) :
     ∃ E : MvPolynomial ℕ ℤ, E ∈ supported ℤ (Set.Iio N) ∧ aeval ξ E ≠ 0 ∧
       E * q ∈ Ideal.span (Set.range
         (Fin.cons W fun d : Fin L => D d * X (N + 1 + d) - p d :
@@ -80,10 +80,10 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
   set Δ := ∏ d, D d with hΔ
   have hmem : ∀ d : Fin L, D d * X (N + 1 + d) - p d ∈ I := fun d =>
     Ideal.subset_span ⟨d.succ, by simp⟩
-  have hVanish3 : W ∈ I := Ideal.subset_span ⟨0, by simp⟩
+  have hWMem : W ∈ I := Ideal.subset_span ⟨0, by simp⟩
   have hsub : supported ℤ (Set.Iio N) ≤ supported ℤ (Set.Iio (N + 1)) :=
     supported_mono (Set.Iio_subset_Iio (Nat.le_succ N))
-  have hDeg2_2 : Δ ∈ supported ℤ (Set.Iio N) := Subalgebra.prod_mem _ fun d _ => hD d
+  have hDeltaSupp : Δ ∈ supported ℤ (Set.Iio N) := Subalgebra.prod_mem _ fun d _ => hD d
   have key : ∀ q ∈ supported ℤ (Set.Iio (N + 1 + L)), ∃ k : ℕ,
       ∃ r ∈ supported ℤ (Set.Iio (N + 1)), Δ ^ k * q - r ∈ I := by
     intro q hq
@@ -91,8 +91,8 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
     induction hq using Algebra.adjoin_induction with
     | mem x hx =>
       obtain ⟨t, ht, rfl⟩ := hx
-      by_cases htReal2 : t < N + 1
-      · exact ⟨0, X t, X_mem_supported.2 htReal2, by simp⟩
+      by_cases hLt32 : t < N + 1
+      · exact ⟨0, X t, X_mem_supported.2 hLt32, by simp⟩
       · have ht' : t - (N + 1) < L := by simp only [Set.mem_Iio] at ht; omega
         set d : Fin L := ⟨t - (N + 1), ht'⟩
         have htd : N + 1 + (d : ℕ) = t := by simp [d]; omega
@@ -106,42 +106,42 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
         exact I.mul_mem_left _ (hmem d)
     | algebraMap z => exact ⟨0, algebraMap ℤ _ z, Subalgebra.algebraMap_mem _ z, by simp⟩
     | add x y _ _ hx hy =>
-      obtain ⟨k1_2, r1, hr1, h1⟩ := hx
-      obtain ⟨k2, r2, hR5, h2⟩ := hy
-      refine ⟨k1_2 + k2, Δ ^ k2 * r1 + Δ ^ k1_2 * r2, Subalgebra.add_mem _
-        (Subalgebra.mul_mem _ (Subalgebra.pow_mem _ (hsub hDeg2_2) _) hr1)
-        (Subalgebra.mul_mem _ (Subalgebra.pow_mem _ (hsub hDeg2_2) _) hR5), ?_⟩
-      have : Δ ^ (k1_2 + k2) * (x + y) - (Δ ^ k2 * r1 + Δ ^ k1_2 * r2) =
-          Δ ^ k2 * (Δ ^ k1_2 * x - r1) + Δ ^ k1_2 * (Δ ^ k2 * y - r2) := by ring
+      obtain ⟨expX, r1, hr1, h1⟩ := hx
+      obtain ⟨expY, r2, hR5, h2⟩ := hy
+      refine ⟨expX + expY, Δ ^ expY * r1 + Δ ^ expX * r2, Subalgebra.add_mem _
+        (Subalgebra.mul_mem _ (Subalgebra.pow_mem _ (hsub hDeltaSupp) _) hr1)
+        (Subalgebra.mul_mem _ (Subalgebra.pow_mem _ (hsub hDeltaSupp) _) hR5), ?_⟩
+      have : Δ ^ (expX + expY) * (x + y) - (Δ ^ expY * r1 + Δ ^ expX * r2) =
+          Δ ^ expY * (Δ ^ expX * x - r1) + Δ ^ expX * (Δ ^ expY * y - r2) := by ring
       rw [this]
       exact I.add_mem (I.mul_mem_left _ h1) (I.mul_mem_left _ h2)
     | mul x y _ _ hx hy =>
-      obtain ⟨k1_2, r1, hr1, h1⟩ := hx
-      obtain ⟨k2, r2, hR5, h2⟩ := hy
-      refine ⟨k1_2 + k2, r1 * r2, Subalgebra.mul_mem _ hr1 hR5, ?_⟩
-      have : Δ ^ (k1_2 + k2) * (x * y) - r1 * r2 =
-          (Δ ^ k2 * y) * (Δ ^ k1_2 * x - r1) + r1 * (Δ ^ k2 * y - r2) := by ring
+      obtain ⟨expX, r1, hr1, h1⟩ := hx
+      obtain ⟨expY, r2, hR5, h2⟩ := hy
+      refine ⟨expX + expY, r1 * r2, Subalgebra.mul_mem _ hr1 hR5, ?_⟩
+      have : Δ ^ (expX + expY) * (x * y) - r1 * r2 =
+          (Δ ^ expY * y) * (Δ ^ expX * x - r1) + r1 * (Δ ^ expY * y - r2) := by ring
       rw [this]
       exact I.add_mem (I.mul_mem_left _ h1) (I.mul_mem_left _ h2)
-  have hKerEq : I ≤ RingHom.ker (aeval ξ : MvPolynomial ℕ ℤ →ₐ[ℤ] K).toRingHom := by
+  have hIdealLeKer : I ≤ RingHom.ker (aeval ξ : MvPolynomial ℕ ℤ →ₐ[ℤ] K).toRingHom := by
     refine Ideal.span_le.2 ?_
     rintro _ ⟨i, rfl⟩
     refine Fin.cases ?_ (fun d => ?_) i
     · simpa using hW
     · simp [hξ d]
-  obtain ⟨k, r, hr, hkBound⟩ := key q hq
+  obtain ⟨k, r, hr, hDecomp⟩ := key q hq
   have hr0 : aeval ξ r = 0 := by
-    have h1 := hKerEq hkBound
+    have h1 := hIdealLeKer hDecomp
     simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_sub, map_mul,
-      map_pow, hqPos2, mul_zero, zero_sub, neg_eq_zero] at h1
+      map_pow, hEvalZero93, mul_zero, zero_sub, neg_eq_zero] at h1
     exact h1
   obtain ⟨g, hg⟩ := hKernelEq r hr hr0
-  refine ⟨Δ ^ k, Subalgebra.pow_mem _ hDeg2_2 k, ?_, ?_⟩
+  refine ⟨Δ ^ k, Subalgebra.pow_mem _ hDeltaSupp k, ?_, ?_⟩
   · rw [map_pow, hΔ, map_prod]
     exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun d _ => hDXi d)
   · have : Δ ^ k * q = (Δ ^ k * q - r) + W * g := by rw [← hg]; ring
     rw [this]
-    exact I.add_mem hkBound (I.mul_mem_right _ hVanish3)
+    exact I.add_mem hDecomp (I.mul_mem_right _ hWMem)
 
 end Reduction
 
@@ -163,14 +163,14 @@ lemma exists_int_matrix_multiple {ι : Type} (w : ι → K) {c : K} (hc : c ∈ 
     field_simp
   | add x y _ _ hx hy =>
     obtain ⟨s1, r1, hs1, h1⟩ := hx
-    obtain ⟨s2, r2, hSqrtLe4, h2⟩ := hy
-    refine ⟨s1 * s2, s2 * r1 + s1 * r2, by simp [hs1, hSqrtLe4], ?_⟩
+    obtain ⟨s2, r2, hS7, h2⟩ := hy
+    refine ⟨s1 * s2, s2 * r1 + s1 * r2, by simp [hs1, hS7], ?_⟩
     simp only [map_mul, map_add, ← h1, ← h2]
     ring
   | mul x y _ _ hx hy =>
     obtain ⟨s1, r1, hs1, h1⟩ := hx
-    obtain ⟨s2, r2, hSqrtLe4, h2⟩ := hy
-    refine ⟨s1 * s2, r1 * r2, by simp [hs1, hSqrtLe4], ?_⟩
+    obtain ⟨s2, r2, hS7, h2⟩ := hy
+    refine ⟨s1 * s2, r1 * r2, by simp [hs1, hS7], ?_⟩
     simp only [map_mul, ← h1, ← h2]
     ring
   | inv x _ hx =>
@@ -191,10 +191,10 @@ lemma exists_common_denominator_of_mem_gen {ι : Type} (w : ι → K) (S : Finse
   | insert c S hSRel ih =>
     obtain ⟨s, hs, h⟩ := ih fun c' hc' => hS c' (Finset.mem_insert_of_mem hc')
     obtain ⟨s', r', hs', h'⟩ := exists_int_matrix_multiple w (hS c (Finset.mem_insert_self c S))
-    refine ⟨s * s', by simp [hs, hs'], fun c'' hcAux2 => ?_⟩
-    rcases Finset.mem_insert.1 hcAux2 with rfl | hcAux2
+    refine ⟨s * s', by simp [hs, hs'], fun c'' hcMem => ?_⟩
+    rcases Finset.mem_insert.1 hcMem with rfl | hcMem
     · exact ⟨s * r', by simp only [map_mul, ← h']; ring⟩
-    · obtain ⟨r, hr⟩ := h c'' hcAux2
+    · obtain ⟨r, hr⟩ := h c'' hcMem
       exact ⟨s' * r, by simp only [map_mul, ← hr]; ring⟩
 
 lemma exists_integer_polynomial_of_clear_coeff {a : ℕ} {σ : Type} (y : Fin a → K) (z : σ → K)
@@ -218,24 +218,24 @@ lemma exists_valuation_cover_relation {a J : ℕ} (y : Fin a → K) (x z : Fin J
       g ∈ Ideal.span (X '' Set.range Sum.inr) ∧ aeval (Sum.elim y z) g = aeval y e := by
   classical
   set A : Subalgebra (gen y) K := Algebra.adjoin (gen y) (Set.range z)
-  let weightedProjectiveTriple : Fin J → A.toSubring := fun j => ⟨z j, Algebra.subset_adjoin ⟨j, rfl⟩⟩
-  have htop : Ideal.span (Set.range weightedProjectiveTriple) = ⊤ := by
+  let zSub : Fin J → A.toSubring := fun j => ⟨z j, Algebra.subset_adjoin ⟨j, rfl⟩⟩
+  have htop : Ideal.span (Set.range zSub) = ⊤ := by
     by_contra hNonzero
-    obtain ⟨O, hInO, hn⟩ := Ideal.image_subset_nonunits_valuationSubring _ hNonzero
-    obtain ⟨j, hj⟩ := hcov O fun c hc => hInO (A.algebraMap_mem ⟨c, hc⟩)
-    have hEvalMem3 : z j ∈ O.nonunits := hn ⟨weightedProjectiveTriple j, Ideal.subset_span ⟨j, rfl⟩, rfl⟩
-    rw [ValuationSubring.mem_nonunits_iff] at hEvalMem3
-    have hXIntegral : O.valuation (x j) ≤ 1 := (O.valuation_le_one_iff _).2 hj
+    obtain ⟨O, hSubringLe, hn⟩ := Ideal.image_subset_nonunits_valuationSubring _ hNonzero
+    obtain ⟨j, hj⟩ := hcov O fun c hc => hSubringLe (A.algebraMap_mem ⟨c, hc⟩)
+    have hzNonunit : z j ∈ O.nonunits := hn ⟨zSub j, Ideal.subset_span ⟨j, rfl⟩, rfl⟩
+    rw [ValuationSubring.mem_nonunits_iff] at hzNonunit
+    have hValLeOne : O.valuation (x j) ≤ 1 := (O.valuation_le_one_iff _).2 hj
     have h1 : O.valuation (x j * z j) = 1 := by rw [hxz j, map_one]
     rw [map_mul] at h1
     have : O.valuation (x j) * O.valuation (z j) < 1 :=
-      lt_of_le_of_lt (mul_le_of_le_one_left' hXIntegral) hEvalMem3
+      lt_of_le_of_lt (mul_le_of_le_one_left' hValLeOne) hzNonunit
     exact absurd h1 this.ne
   obtain ⟨c, hc⟩ := (Ideal.mem_span_range_iff_exists_fun).1
     ((Ideal.eq_top_iff_one _).1 htop)
-  have hCastC : ∑ j, (c j : K) * z j = 1 := by
+  have hSumEqOne : ∑ j, (c j : K) * z j = 1 := by
     have := congrArg Subtype.val hc
-    simpa [weightedProjectiveTriple] using this
+    simpa [zSub] using this
   have hF : ∀ j, ∃ F : MvPolynomial (Fin J) (gen y), aeval z F = (c j : K) := by
     intro j
     have : (c j : K) ∈ Algebra.adjoin (gen y) (Set.range z) := (c j).2
@@ -263,7 +263,7 @@ lemma exists_valuation_cover_relation {a J : ℕ} (y : Fin a → K) (x z : Fin J
   · simp only [map_sum, map_mul, aeval_X, Sum.elim_inr, hG, hF]
     calc ∑ j, z j * (aeval y s * (c j : K)) = aeval y s * ∑ j, (c j : K) * z j := by
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
-      _ = aeval y s := by rw [hCastC, mul_one]
+      _ = aeval y s := by rw [hSumEqOne, mul_one]
 
 end LocalLemmas2
 

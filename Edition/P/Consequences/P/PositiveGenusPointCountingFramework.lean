@@ -57,13 +57,13 @@ structure AuxiliaryParameterEstimates : Prop where
     PointBoundWithCondition Monic G'
   shearMatrix : ∀ G G', Lift G G' → PointBoundWithCondition Monic G → PositiveGenusPointBound G'
 
-theorem AuxiliaryParameterEstimates.positive_genus_bound_after_three_jumps (s : AuxiliaryParameterEstimates) (pairing_curve_input : PoleSpaceDimensionFormula) (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
+theorem AuxiliaryParameterEstimates.positive_genus_bound_after_three_jumps (s : AuxiliaryParameterEstimates) (hPoleDim : PoleSpaceDimensionFormula) (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound)
     (hHeight12 : RationalOrCubicModel) (fraction : BoundedFractionRepresentation) (meet : NewPrimeLogBound) {G : ℕ → ℕ} (h : Good G) (zero : BoundedNumberFieldZero G)
     (count : PrimeSupportCountingBound G) (high : HoldsAbove G UniformAffineZeroCountBound) : HoldsAbove (jump2^[3] G) PositiveGenusPointBound := by
   have up : ∀ i {G'}, (∀ b, jump2^[i + 1] G b ≤ G' b) → Lift (jump2^[i] G) G' := fun i _ hG => IteratedLift.lift (i := 0)
     ⟨h.jump_iterate_step_bounded i, fun b => by rw [Function.iterate_one, ← Function.iterate_succ_apply' jump2]; exact hG b⟩
   have u₁ := up 0 (h.jump_iterate_mono 1 0)
-  exact fun _ hG => s.shearMatrix _ _ (up 2 hG) (s.monic (s.model branch poleSubmodule hHeight12 fraction (s.line pairing_curve_input))
+  exact fun _ hG => s.shearMatrix _ _ (up 2 hG) (s.monic (s.model branch poleSubmodule hHeight12 fraction (s.line hPoleDim))
     s.common _ _ (up 1 (h.jump_iterate_mono 2 0)) (high _ (h.jump_iterate_mono 0 1)) (s.scaled _ _ u₁ zero)
       (s.cubic_point_bound_of_line s.common meet _ _ u₁ count))
 

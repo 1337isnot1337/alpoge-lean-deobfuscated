@@ -38,17 +38,17 @@ private lemma logHeight_det_pair_le {K : Type} [Field K] [AdmissibleAbsValues K]
   let x : Equiv.Perm (Fin s) × Fin 2 → K := fun p => T (cs p.2 ∘ p.1)
   let A : Fin 2 × (Equiv.Perm (Fin s) × Fin 2) → K :=
     fun q => if q.1 = q.2.2 then ((Equiv.Perm.sign q.2.1 : ℤ) : K) else 0
-  have hDetAux4 : ∀ j, (Matrix.of fun i k => r i (cs j k)).det = ∑ p, A (j, p) * x p := by
+  have hDetEq26 : ∀ j, (Matrix.of fun i k => r i (cs j k)).det = ∑ p, A (j, p) * x p := by
     intro j
     rw [← Matrix.det_transpose, Matrix.det_apply', Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun σ _ => ?_
     simp [A, x, T, ite_mul]
-  have thetaLevel : ![(Matrix.of fun i k => r i (c₀ k)).det, (Matrix.of fun i k => r i (c₁ k)).det] =
+  have hDetVec : ![(Matrix.of fun i k => r i (c₀ k)).det, (Matrix.of fun i k => r i (c₁ k)).det] =
       fun j => ∑ p, A (j, p) * x p := by
     funext j
     fin_cases j
-    · simpa [cs] using hDetAux4 0
-    · simpa [cs] using hDetAux4 1
+    · simpa [cs] using hDetEq26 0
+    · simpa [cs] using hDetEq26 1
   have hA : logHeight A = 0 := by
     refine logHeight_eq_zero_of_cube_eq A (funext fun q => ?_)
     simp only [Pi.pow_apply, A]
@@ -61,7 +61,7 @@ private lemma logHeight_det_pair_le {K : Type} [Field K] [AdmissibleAbsValues K]
     linarith
   have hcard : Nat.card (Equiv.Perm (Fin s) × Fin 2) = s.factorial * 2 := by
     simp [Nat.card_eq_fintype_card, Fintype.card_perm]
-  rw [thetaLevel]
+  rw [hDetVec]
   have := logHeight_linearMap_apply_le A x
   rw [hcard, hA] at this
   push_cast at this
@@ -93,9 +93,9 @@ private lemma exists_nonzero_minor_of_linearIndep {L β : Type} [Field L] [Finty
   have htop : Submodule.span L (Set.range A.col) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     rw [← Matrix.rank_eq_finrank_span_cols, hrank, Module.finrank_fin_fun]
-  obtain ⟨κ, a, ha, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' L A.col
-  rw [htop] at homogeneous_eq_span_variable_pow
-  let bs : Basis κ L (Fin s → L) := Basis.mk hli (by rw [homogeneous_eq_span_variable_pow])
+  obtain ⟨κ, a, ha, hSpanEq49, hli⟩ := exists_linearIndependent' L A.col
+  rw [htop] at hSpanEq49
+  let bs : Basis κ L (Fin s → L) := Basis.mk hli (by rw [hSpanEq49])
   let e : κ ≃ Fin s := bs.indexEquiv (Pi.basisFun L (Fin s))
   refine ⟨a ∘ e.symm, ha.comp e.symm.injective, ?_⟩
   have hcol : LinearIndependent L (Matrix.of fun i k => r i ((a ∘ e.symm) k)).col := by
@@ -182,69 +182,69 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
         (∑ j, coeffHeight2 (f j) + finrank ℚ F) := by
   classical
   set S : ℝ := ∑ j, coeffHeight2 (f j) with hS4
-  set hSplitBound : ℝ := (finrank ℚ F : ℝ) with hDetNe6
+  set fieldDegree : ℝ := (finrank ℚ F : ℝ) with hDetNe6
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
-  have hBaseNonneg4 : 0 ≤ hSplitBound := Nat.cast_nonneg _
-  let isBoundedDatum : Finset (ι →₀ ℕ) := Finset.finsuppAntidiag Finset.univ (N - m)
-  let kernelApprox : Finset (ι →₀ ℕ) := Finset.finsuppAntidiag Finset.univ N
-  have hLowerDegreeMem : ∀ ν : ι →₀ ℕ, ν.degree = N - m → ν ∈ isBoundedDatum := fun ν h =>
+  have hDegreeNonneg : 0 ≤ fieldDegree := Nat.cast_nonneg _
+  let lowerMonomials : Finset (ι →₀ ℕ) := Finset.finsuppAntidiag Finset.univ (N - m)
+  let topMonomials : Finset (ι →₀ ℕ) := Finset.finsuppAntidiag Finset.univ N
+  have hLowerDegreeMem : ∀ ν : ι →₀ ℕ, ν.degree = N - m → ν ∈ lowerMonomials := fun ν h =>
     Finset.mem_finsuppAntidiag.2 ⟨(Finsupp.degree_eq_sum ν).symm.trans h, Finset.subset_univ _⟩
-  have hDegreeNMem : ∀ ν : ι →₀ ℕ, ν.degree = N → ν ∈ kernelApprox := fun ν h =>
+  have hDegreeNMem : ∀ ν : ι →₀ ℕ, ν.degree = N → ν ∈ topMonomials := fun ν h =>
     Finset.mem_finsuppAntidiag.2 ⟨(Finsupp.degree_eq_sum ν).symm.trans h, Finset.subset_univ _⟩
-  have hMemLowerDegree : ∀ ν ∈ isBoundedDatum, ν.degree = N - m := fun ν h =>
+  have hMemLowerDegree : ∀ ν ∈ lowerMonomials, ν.degree = N - m := fun ν h =>
     (Finsupp.degree_eq_sum ν).trans (Finset.mem_finsuppAntidiag.1 h).1
-  let col : κ × isBoundedDatum → MvPolynomial ι F := fun j => monomial (j.2 : ι →₀ ℕ) 1 * f j.1
+  let col : κ × lowerMonomials → MvPolynomial ι F := fun j => monomial (j.2 : ι →₀ ℕ) 1 * f j.1
   have hColHomogeneous : ∀ j, (col j).IsHomogeneous N := fun j => by
     have := (isHomogeneous_monomial (1 : F) (hMemLowerDegree _ j.2.2)).mul (hf j.1)
     rwa [Nat.sub_add_cancel hmN] at this
-  have hCAgreement : (X b ^ N : MvPolynomial ι F).IsHomogeneous N := by
+  have hXPowHomog : (X b ^ N : MvPolynomial ι F).IsHomogeneous N := by
     simpa using (isHomogeneous_X F b).pow N
-  have hSpan : (X b ^ N : MvPolynomial ι F) ∈ Submodule.span F (Set.range col) := by
+  have hXPowSpan : (X b ^ N : MvPolynomial ι F) ∈ Submodule.span F (Set.range col) := by
     obtain ⟨a, ha⟩ := (Ideal.mem_span_range_iff_exists_fun).1 hmem
     have h1 : (X b ^ N : MvPolynomial ι F) = ∑ k, homogeneousComponent (N - m) (a k) * f k := by
       rw [← ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.polynomialFamilyBounds.homogeneousComponent_sum_mul a f hf hmN, ha,
-        homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).2 hCAgreement), if_pos rfl]
+        homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).2 hXPowHomog), if_pos rfl]
     rw [h1]
     refine Submodule.sum_mem _ fun k _ => ?_
     rw [(homogeneousComponent (N - m) (a k)).as_sum, Finset.sum_mul]
     refine Submodule.sum_mem _ fun ν hν => ?_
-    have hNuBound5 : ν.degree = N - m := by
+    have hNuDegree : ν.degree = N - m := by
       by_contra h
       exact (mem_support_iff.1 hν) ((homogeneousComponent_isHomogeneous (N - m) (a k)).coeff_eq_zero h)
     have heq : monomial ν ((homogeneousComponent (N - m) (a k)).coeff ν) * f k =
-        (homogeneousComponent (N - m) (a k)).coeff ν • col (k, ⟨ν, hLowerDegreeMem ν hNuBound5⟩) := by
+        (homogeneousComponent (N - m) (a k)).coeff ν • col (k, ⟨ν, hLowerDegreeMem ν hNuDegree⟩) := by
       simp only [col, ← smul_mul_assoc, smul_monomial, smul_eq_mul, mul_one]
     rw [heq]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
-  let π : MvPolynomial ι F →ₗ[F] (kernelApprox → F) := LinearMap.pi fun μ => lcoeff (R := F) (μ : ι →₀ ℕ)
-  have hπ : ∀ p (μ : kernelApprox), π p μ = p.coeff (μ : ι →₀ ℕ) := fun _ _ => rfl
-  let c : κ × isBoundedDatum → kernelApprox → F := fun j => π (col j)
-  let e : kernelApprox → F := π (X b ^ N)
+  let π : MvPolynomial ι F →ₗ[F] (topMonomials → F) := LinearMap.pi fun μ => lcoeff (R := F) (μ : ι →₀ ℕ)
+  have hπ : ∀ p (μ : topMonomials), π p μ = p.coeff (μ : ι →₀ ℕ) := fun _ _ => rfl
+  let c : κ × lowerMonomials → topMonomials → F := fun j => π (col j)
+  let e : topMonomials → F := π (X b ^ N)
   have he : e ∈ Submodule.span F (Set.range c) := by
-    have := Submodule.mem_map_of_mem (f := π) hSpan
+    have := Submodule.mem_map_of_mem (f := π) hXPowSpan
     rwa [Submodule.map_span, ← Set.range_comp] at this
-  obtain ⟨κ', a', ha', homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' F c
+  obtain ⟨κ', a', ha', hSpanEq49, hli⟩ := exists_linearIndependent' F c
   haveI : Finite κ' := Finite.of_injective a' ha'
   set s := Nat.card κ' with hs
   let eq' : κ' ≃ Fin s := Finite.equivFin κ'
-  let J : Fin s → κ × isBoundedDatum := a' ∘ eq'.symm
-  have hIndexJ : Function.Injective J := ha'.comp eq'.symm.injective
-  let r : Fin s → kernelApprox → F := fun i => c (J i)
-  have hrIndependent : LinearIndependent F r := hli.comp eq'.symm eq'.symm.injective
-  have hrSpan : Submodule.span F (Set.range r) = Submodule.span F (Set.range c) := by
-    rw [← homogeneous_eq_span_variable_pow]
+  let J : Fin s → κ × lowerMonomials := a' ∘ eq'.symm
+  have hJInj : Function.Injective J := ha'.comp eq'.symm.injective
+  let r : Fin s → topMonomials → F := fun i => c (J i)
+  have hrIndep : LinearIndependent F r := hli.comp eq'.symm eq'.symm.injective
+  have hSpanEq : Submodule.span F (Set.range r) = Submodule.span F (Set.range c) := by
+    rw [← hSpanEq49]
     congr 1
     ext y
     simp only [Set.mem_range, Function.comp_apply, r, J]
     exact ⟨fun ⟨i, hi⟩ => ⟨eq'.symm i, hi⟩, fun ⟨k, hk⟩ => ⟨eq' k, by simpa using hk⟩⟩
-  obtain ⟨ρ, -, hDetAux4⟩ := exists_nonzero_minor_of_linearIndep r hrIndependent
-  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 (hrSpan ▸ he)
+  obtain ⟨ρ, -, hDetEq26⟩ := exists_nonzero_minor_of_linearIndep r hrIndep
+  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 (hSpanEq ▸ he)
   let A : Matrix (Fin s) (Fin s) F := Matrix.of fun k i => r i (ρ k)
   have hA : A.det ≠ 0 := by
-    have h := hDetAux4
+    have h := hDetEq26
     rw [← Matrix.det_transpose] at h
     exact h
-  have hAAux2 : A *ᵥ u = fun k => e (ρ k) := by
+  have hMulVec : A *ᵥ u = fun k => e (ρ k) := by
     funext k
     have := congrFun hu (ρ k)
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
@@ -260,83 +260,83 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
   have hCramer3 : ∀ i, u i = (A.updateCol i fun k => e (ρ k)).det / A.det := by
     have hu' : u = A.det⁻¹ • Matrix.cramer A (fun k => e (ρ k)) := by
       apply hinj
-      rw [hAAux2, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hA, one_smul]
+      rw [hMulVec, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hA, one_smul]
     intro i
     rw [hu', Pi.smul_apply, smul_eq_mul, Matrix.cramer_apply, div_eq_inv_mul]
   have hP : ∑ i, u i • col (J i) = X b ^ N := by
-    have hPSpec : (∑ i, u i • col (J i)) ∈ homogeneousSubmodule ι F N :=
+    have hSumHomog : (∑ i, u i • col (J i)) ∈ homogeneousSubmodule ι F N :=
       Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ((mem_homogeneousSubmodule _ _).2 (hColHomogeneous _))
-    have hImageSpec2 : π (∑ i, u i • col (J i)) = e := by
+    have hProjSum : π (∑ i, u i • col (J i)) = e := by
       rw [map_sum]
       simp only [map_smul]
       exact hu
     ext μ
     by_cases hμ : μ.degree = N
-    · exact congrFun hImageSpec2 ⟨μ, hDegreeNMem μ hμ⟩
-    · rw [((mem_homogeneousSubmodule _ _).1 hPSpec).coeff_eq_zero hμ, hCAgreement.coeff_eq_zero hμ]
-  have hAction4 : ∀ levelStepCount : Fin s, ∑ i, logHeight₁ (r i (ρ levelStepCount)) ≤ S := by
-    intro levelStepCount
+    · exact congrFun hProjSum ⟨μ, hDegreeNMem μ hμ⟩
+    · rw [((mem_homogeneousSubmodule _ _).1 hSumHomog).coeff_eq_zero hμ, hXPowHomog.coeff_eq_zero hμ]
+  have hRowHeight : ∀ idx38 : Fin s, ∑ i, logHeight₁ (r i (ρ idx38)) ≤ S := by
+    intro idx38
     have hg : Function.Injective fun i => ((J i).1, ((J i).2 : ι →₀ ℕ)) := by
       intro i j h
       simp only [Prod.mk.injEq] at h
-      exact hIndexJ (Prod.ext h.1 (Subtype.ext h.2))
-    refine (Finset.sum_congr rfl fun i _ => ?_).trans_le (sum_shifted_coeff_logHeight_le _ hg f (ρ levelStepCount : ι →₀ ℕ))
+      exact hJInj (Prod.ext h.1 (Subtype.ext h.2))
+    refine (Finset.sum_congr rfl fun i _ => ?_).trans_le (sum_shifted_coeff_logHeight_le _ hg f (ρ idx38 : ι →₀ ℕ))
     simp only [r, c, hπ, col, coeff_monomial_mul', one_mul]
-  let w : Fin s → Option (Fin s) → F := fun levelStepCount o => o.elim (e (ρ levelStepCount)) fun i => r i (ρ levelStepCount)
-  have hw0 : ∀ levelStepCount, w levelStepCount ≠ 0 := by
-    intro levelStepCount hKLe
+  let w : Fin s → Option (Fin s) → F := fun idx38 o => o.elim (e (ρ idx38)) fun i => r i (ρ idx38)
+  have hw0 : ∀ idx38, w idx38 ≠ 0 := by
+    intro idx38 hRowMem
     apply hA
-    exact Matrix.det_eq_zero_of_row_eq_zero levelStepCount fun i => congrFun hKLe (some i)
-  have hHtBound : ∀ levelStepCount, logHeight (w levelStepCount) ≤ S := by
-    intro levelStepCount
-    rw [← logHeight_comp_equiv (finSuccEquiv s) (w levelStepCount)]
+    exact Matrix.det_eq_zero_of_row_eq_zero idx38 fun i => congrFun hRowMem (some i)
+  have hwHeight : ∀ idx38, logHeight (w idx38) ≤ S := by
+    intro idx38
+    rw [← logHeight_comp_equiv (finSuccEquiv s) (w idx38)]
     refine (ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 _).trans ?_
     simp only [Function.comp_apply]
-    rw [Equiv.sum_comp (finSuccEquiv s) (fun o => logHeight₁ (w levelStepCount o)), Fintype.sum_option]
-    have he0 : logHeight₁ (w levelStepCount none) = 0 := by
+    rw [Equiv.sum_comp (finSuccEquiv s) (fun o => logHeight₁ (w idx38 o)), Fintype.sum_option]
+    have he0 : logHeight₁ (w idx38 none) = 0 := by
       simp only [w, Option.elim, e, hπ, X_pow_eq_monomial, coeff_monomial]
       split_ifs <;> simp [logHeight₁_one, logHeight₁_zero]
     rw [he0, zero_add]
-    exact hAction4 levelStepCount
-  have hLogBoundNonneg2 : ∀ t : ℕ, 0 ≤ hSplitBound * (t : ℝ) ^ 2 + t * S := fun t =>
-    add_nonneg (mul_nonneg hBaseNonneg4 (by positivity)) (mul_nonneg (Nat.cast_nonneg _) hS0)
-  have hUpperBound7 : ∀ i, logHeight₁ (u i) ≤ hSplitBound * (s : ℝ) ^ 2 + s * S := by
+    exact hRowHeight idx38
+  have hBoundNonneg : ∀ t : ℕ, 0 ≤ fieldDegree * (t : ℝ) ^ 2 + t * S := fun t =>
+    add_nonneg (mul_nonneg hDegreeNonneg (by positivity)) (mul_nonneg (Nat.cast_nonneg _) hS0)
+  have huHeight : ∀ i, logHeight₁ (u i) ≤ fieldDegree * (s : ℝ) ^ 2 + s * S := by
     intro i
     have hs1 : 1 ≤ s := Fin.pos i
     have hA' : (A.updateCol i fun k => e (ρ k)) =
-        Matrix.of fun levelStepCount i' => w levelStepCount (Function.update (some : Fin s → Option (Fin s)) i none i') := by
-      ext levelStepCount i'
+        Matrix.of fun idx38 i' => w idx38 (Function.update (some : Fin s → Option (Fin s)) i none i') := by
+      ext idx38 i'
       simp only [Matrix.updateCol_apply, Matrix.of_apply, Function.update_apply, A, w]
       split_ifs <;> rfl
-    have hNonneg : A = Matrix.of fun levelStepCount i' => w levelStepCount (some i') := Matrix.ext fun _ _ => rfl
-    rw [hCramer3 i, logHeight₁_div_eq_logHeight, hA', hNonneg]
+    have hAEq : A = Matrix.of fun idx38 i' => w idx38 (some i') := Matrix.ext fun _ _ => rfl
+    rw [hCramer3 i, logHeight₁_div_eq_logHeight, hA', hAEq]
     refine (logHeight_det_pair_le w hw0 _ _).trans ?_
-    have hsum : ∑ levelStepCount, logHeight (w levelStepCount) ≤ s * S := by
-      calc ∑ levelStepCount, logHeight (w levelStepCount) ≤ ∑ idx17 : Fin s, S := Finset.sum_le_sum fun levelStepCount _ => hHtBound levelStepCount
+    have hsum : ∑ idx38, logHeight (w idx38) ≤ s * S := by
+      calc ∑ idx38, logHeight (w idx38) ≤ ∑ hIdx10 : Fin s, S := Finset.sum_le_sum fun idx38 _ => hwHeight idx38
         _ = s * S := by simp
-    have hlog := log_factorial_mul_two_le_sq hs1
+    have hWeight := log_factorial_mul_two_le_sq hs1
     rw [totalWeight_eq_finrank]
     have : (finrank ℚ F : ℝ) * Real.log (s.factorial * 2) ≤ finrank ℚ F * s ^ 2 :=
-      mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hWeight (Nat.cast_nonneg _)
     linarith
   let a : κ → MvPolynomial ι F := fun k =>
     ∑ i, if (J i).1 = k then monomial ((J i).2 : ι →₀ ℕ) (u i) else 0
-  have hHomogeneous3 : ∀ k, (a k).IsHomogeneous (N - m) := fun k => by
+  have haHomog : ∀ k, (a k).IsHomogeneous (N - m) := fun k => by
     refine (mem_homogeneousSubmodule _ _).1 (Submodule.sum_mem _ fun i _ => ?_)
     split_ifs
     · exact (mem_homogeneousSubmodule _ _).2 (isHomogeneous_monomial _ (hMemLowerDegree _ (J i).2.2))
     · exact Submodule.zero_mem _
-  have hsS : s ≤ Fintype.card κ * isBoundedDatum.card := by
+  have hsS : s ≤ Fintype.card κ * lowerMonomials.card := by
     have := Nat.card_le_card_of_injective a' ha'
     simpa [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_coe] using this
-  refine ⟨a, ?_, fun k => ⟨hHomogeneous3 k, ?_⟩⟩
+  refine ⟨a, ?_, fun k => ⟨haHomog k, ?_⟩⟩
   · rw [← hP]
     simp only [a, Finset.sum_mul, ite_mul, zero_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [col, Finset.sum_ite_eq, Finset.sum_ite_eq', ← smul_mul_assoc, smul_monomial, smul_eq_mul, mul_one]
   ·
-    have hCoeffBound : ∀ α, logHeight₁ ((a k).coeff α) ≤ hSplitBound * (s : ℝ) ^ 2 + s * S := by
+    have hCoeffHeight : ∀ α, logHeight₁ ((a k).coeff α) ≤ fieldDegree * (s : ℝ) ^ 2 + s * S := by
       intro α
       have hc : (a k).coeff α =
           ∑ i ∈ Finset.univ.filter (fun i => (J i).1 = k ∧ ((J i).2 : ι →₀ ℕ) = α), u i := by
@@ -348,40 +348,40 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
       rcases (Finset.univ.filter (fun i => (J i).1 = k ∧ ((J i).2 : ι →₀ ℕ) = α)).eq_empty_or_nonempty with
         hT | ⟨i₀, hi₀⟩
       · rw [hT, Finset.sum_empty, logHeight₁_zero]
-        exact hLogBoundNonneg2 s
+        exact hBoundNonneg s
       · have hT : Finset.univ.filter (fun i => (J i).1 = k ∧ ((J i).2 : ι →₀ ℕ) = α) = {i₀} := by
           refine Finset.eq_singleton_iff_unique_mem.2 ⟨hi₀, fun j hj => ?_⟩
           have h1 := (Finset.mem_filter.1 hj).2
           have h2 := (Finset.mem_filter.1 hi₀).2
-          exact hIndexJ (Prod.ext (h1.1.trans h2.1.symm) (Subtype.ext (h1.2.trans h2.2.symm)))
+          exact hJInj (Prod.ext (h1.1.trans h2.1.symm) (Subtype.ext (h1.2.trans h2.2.symm)))
         rw [hT, Finset.sum_singleton]
-        exact hUpperBound7 i₀
-    have hsupp : (a k).support ⊆ isBoundedDatum := fun α hα => hLowerDegreeMem α (by
+        exact huHeight i₀
+    have hsupp : (a k).support ⊆ lowerMonomials := fun α hα => hLowerDegreeMem α (by
       by_contra h
-      exact (mem_support_iff.1 hα) ((hHomogeneous3 k).coeff_eq_zero h))
+      exact (mem_support_iff.1 hα) ((haHomog k).coeff_eq_zero h))
     have hcard := card_finsuppAntidiag_le (ι := ι) (N - m)
     have hκ : 0 < Fintype.card κ := Fintype.card_pos_iff.2 ⟨k⟩
     set Q : ℕ := Fintype.card κ * (N + 1) ^ Fintype.card ι with hQ
     have hP1 : (N - m + 1) ^ Fintype.card ι ≤ (N + 1) ^ Fintype.card ι := Nat.pow_le_pow_left (by omega) _
-    have hCardLeQ : isBoundedDatum.card ≤ Q := hcard.trans (hP1.trans (Nat.le_mul_of_pos_left _ hκ))
-    have hsAux4 : s ≤ Q := hsS.trans (Nat.mul_le_mul_left _ (hcard.trans hP1))
-    have h1 : coeffHeight2 (a k) ≤ (a k).support.card * (hSplitBound * (s : ℝ) ^ 2 + s * S) := by
+    have hCardLeQ : lowerMonomials.card ≤ Q := hcard.trans (hP1.trans (Nat.le_mul_of_pos_left _ hκ))
+    have hsLeQ : s ≤ Q := hsS.trans (Nat.mul_le_mul_left _ (hcard.trans hP1))
+    have h1 : coeffHeight2 (a k) ≤ (a k).support.card * (fieldDegree * (s : ℝ) ^ 2 + s * S) := by
       unfold coeffHeight2
-      have := Finset.sum_le_card_nsmul (a k).support _ _ fun α _ => hCoeffBound α
+      have := Finset.sum_le_card_nsmul (a k).support _ _ fun α _ => hCoeffHeight α
       rw [nsmul_eq_mul] at this
       exact this
     have hSupportCardLeQ : ((a k).support.card : ℝ) ≤ Q := by exact_mod_cast (Finset.card_le_card hsupp).trans hCardLeQ
-    have hsRealLeQ : (s : ℝ) ≤ Q := by exact_mod_cast hsAux4
+    have hsRealLeQ : (s : ℝ) ≤ Q := by exact_mod_cast hsLeQ
     have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
-    have hSqrtLe4 : (s : ℝ) ^ 2 ≤ (Q : ℝ) ^ 2 := by gcongr
-    have h2 : hSplitBound * (s : ℝ) ^ 2 + s * S ≤ hSplitBound * (Q : ℝ) ^ 2 + Q * S := by
-      nlinarith [mul_le_mul_of_nonneg_left hSqrtLe4 hBaseNonneg4, mul_le_mul_of_nonneg_right hsRealLeQ hS0]
-    have h3 : ((a k).support.card : ℝ) * (hSplitBound * (s : ℝ) ^ 2 + s * S) ≤ Q * (hSplitBound * (Q : ℝ) ^ 2 + Q * S) :=
-      mul_le_mul hSupportCardLeQ h2 (hLogBoundNonneg2 s) hQNonneg
-    have h4 : (Q : ℝ) * (hSplitBound * (Q : ℝ) ^ 2 + Q * S) ≤ ((Q : ℝ) + 1) ^ 3 * (S + hSplitBound) := by
+    have hSqLe : (s : ℝ) ^ 2 ≤ (Q : ℝ) ^ 2 := by gcongr
+    have h2 : fieldDegree * (s : ℝ) ^ 2 + s * S ≤ fieldDegree * (Q : ℝ) ^ 2 + Q * S := by
+      nlinarith [mul_le_mul_of_nonneg_left hSqLe hDegreeNonneg, mul_le_mul_of_nonneg_right hsRealLeQ hS0]
+    have h3 : ((a k).support.card : ℝ) * (fieldDegree * (s : ℝ) ^ 2 + s * S) ≤ Q * (fieldDegree * (Q : ℝ) ^ 2 + Q * S) :=
+      mul_le_mul hSupportCardLeQ h2 (hBoundNonneg s) hQNonneg
+    have h4 : (Q : ℝ) * (fieldDegree * (Q : ℝ) ^ 2 + Q * S) ≤ ((Q : ℝ) + 1) ^ 3 * (S + fieldDegree) := by
       have hq3 : (Q : ℝ) ^ 3 ≤ ((Q : ℝ) + 1) ^ 3 := by gcongr; linarith
-      have hTwoLe7 : (Q : ℝ) ^ 2 ≤ ((Q : ℝ) + 1) ^ 3 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_right hq3 hBaseNonneg4, mul_le_mul_of_nonneg_right hTwoLe7 hS0]
+      have hSqLeCube : (Q : ℝ) ^ 2 ≤ ((Q : ℝ) + 1) ^ 3 := by nlinarith
+      nlinarith [mul_le_mul_of_nonneg_right hq3 hDegreeNonneg, mul_le_mul_of_nonneg_right hSqLeCube hS0]
     calc coeffHeight2 (a k) ≤ _ := h1
       _ ≤ _ := h3
       _ ≤ _ := h4

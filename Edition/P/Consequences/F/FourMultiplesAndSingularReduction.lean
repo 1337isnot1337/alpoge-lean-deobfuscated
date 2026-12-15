@@ -64,37 +64,37 @@ private lemma ValuationStep.valuation_le_pow_succ_of_pow_le (hγ : ValuationStep
   rw [← pow_mul, ← map_pow, mul_comm] at h1
   exact absurd (h1.trans ha) (not_le.mpr (hγ.pow_lt_pow_of_lt hm))
 
-private lemma valuation_le_pow_of_sum_and_sub (hVSpec3 : v 2 = 1) {y y' : K} {k : ℕ} (h₁ : v (y' + y) ≤ γ ^ k)
+private lemma valuation_le_pow_of_sum_and_sub (hValTwoOne : v 2 = 1) {y y' : K} {k : ℕ} (h₁ : v (y' + y) ≤ γ ^ k)
     (h₂ : v (y' - y) ≤ γ ^ k) : v y ≤ γ ^ k := by
   have h := v.map_sub_le h₁ h₂
-  rwa [show y' + y - (y' - y) = 2 * y by ring, map_mul, hVSpec3, one_mul] at h
+  rwa [show y' + y - (y' - y) = 2 * y by ring, map_mul, hValTwoOne, one_mul] at h
 
 private lemma exists_negative_exp_valuation_step (v : Valuation K ℤᵐ⁰) {z₀ : K} (hz₀ : z₀ ≠ 0) (hWitness : v z₀ < 1) :
     ∃ n : ℤ, n < 0 ∧ ValuationStep v (WithZero.exp n) := by
   have hNonzero : v z₀ ≠ 0 := (Valuation.ne_zero_iff v).mpr hz₀
-  have hlog : WithZero.log (v z₀) < 0 := by
+  have hLogNeg : WithZero.log (v z₀) < 0 := by
     rw [← WithZero.exp_lt_exp, WithZero.exp_log hNonzero, WithZero.exp_zero]
     exact hWitness
-  obtain ⟨n, ⟨π, hPiNeZero, hπ, hn⟩, hmax⟩ := Int.exists_greatest_of_bdd
+  obtain ⟨n, ⟨π, hPiNe, hπ, hn⟩, hmax⟩ := Int.exists_greatest_of_bdd
     (P := fun n : ℤ => ∃ z : K, z ≠ 0 ∧ v z = WithZero.exp n ∧ n < 0)
     ⟨0, fun _ ⟨_, _, _, h⟩ => h.le⟩
-    ⟨WithZero.log (v z₀), z₀, hz₀, (WithZero.exp_log hNonzero).symm, hlog⟩
+    ⟨WithZero.log (v z₀), z₀, hz₀, (WithZero.exp_log hNonzero).symm, hLogNeg⟩
   refine ⟨n, hn, WithZero.exp_ne_zero, ?_, ?_⟩
   · rw [← WithZero.exp_zero]
     exact WithZero.exp_lt_exp.mpr hn
   intro z k hz
-  by_cases hZero : z = 0
-  · simp [hZero]
+  by_cases hzZero13 : z = 0
+  · simp [hzZero13]
   set w := z / π ^ k with hw
-  have hw0 : w ≠ 0 := div_ne_zero hZero (pow_ne_zero _ hPiNeZero)
+  have hw0 : w ≠ 0 := div_ne_zero hzZero13 (pow_ne_zero _ hPiNe)
   have hvw : v w = WithZero.exp (WithZero.log (v w)) :=
     (WithZero.exp_log ((Valuation.ne_zero_iff v).mpr hw0)).symm
-  have hzAux2 : v z = WithZero.exp (WithZero.log (v w) + k • n) := by
-    rw [show z = w * π ^ k by rw [hw, div_mul_cancel₀ _ (pow_ne_zero _ hPiNeZero)], map_mul, map_pow,
+  have hVZ : v z = WithZero.exp (WithZero.log (v w) + k • n) := by
+    rw [show z = w * π ^ k by rw [hw, div_mul_cancel₀ _ (pow_ne_zero _ hPiNe)], map_mul, map_pow,
       hvw, hπ]
     simp
-  rw [hzAux2, ← WithZero.exp_nsmul] at hz
-  rw [hzAux2, ← WithZero.exp_nsmul]
+  rw [hVZ, ← WithZero.exp_nsmul] at hz
+  rw [hVZ, ← WithZero.exp_nsmul]
   have hm : WithZero.log (v w) < 0 := by
     have := WithZero.exp_lt_exp.mp hz
     omega
@@ -148,35 +148,35 @@ private lemma exists_slope_of_three_points_sum_zero [DecidableEq K] {x₁ y₁ x
     linear_combination (3 * x₁ ^ 2 + A) * inv_mul_cancel₀ htwo
 
 private lemma singular_reduction_coordinates [DecidableEq K] {v : Valuation K ℤᵐ⁰} {γ : ℤᵐ⁰}
-    (hγ : ValuationStep v γ) (hVal : v 3 = 1) (hA : v A < 1) {P : (shortWeierstrassCurve2 A B).toAffine.Point}
+    (hγ : ValuationStep v γ) (hValThreeOne : v 3 = 1) (hA : v A < 1) {P : (shortWeierstrassCurve2 A B).toAffine.Point}
     (hP : HasSingularReduction2 v P) :
     ∃ x y : K, ∃ h : (shortWeierstrassCurve2 A B).toAffine.Nonsingular x y, P = .some x y h ∧
       v x ≤ γ ^ 1 ∧ v y ≤ γ ^ 1 ∧ y ^ 2 = x ^ 3 + A * x + B := by
   rcases P with _ | ⟨x, y, h⟩
   · exact hP.elim
   obtain ⟨-, hy, hb⟩ := hP
-  have hLogBound33 : v (3 * x ^ 2) < 1 := by
+  have hValLt : v (3 * x ^ 2) < 1 := by
     have := Valuation.map_sub v (3 * x ^ 2 + A) A
     rw [add_sub_cancel_right] at this
     exact this.trans_lt (max_lt hb hA)
   have hx : v x < 1 := by
-    rw [map_mul, hVal, one_mul, map_pow] at hLogBound33
+    rw [map_mul, hValThreeOne, one_mul, map_pow] at hValLt
     by_contra hx
-    exact absurd hLogBound33 (not_lt.mpr (one_le_pow₀ (not_lt.mp hx)))
+    exact absurd hValLt (not_lt.mpr (one_le_pow₀ (not_lt.mp hx)))
   refine ⟨x, y, h, rfl, hγ.step x 0 (by simpa using hx), hγ.step y 0 (by simpa using hy), ?_⟩
   have he := (equation_iff x y).mp h.1
   simp only [shortWeierstrassCurve2] at he
   linear_combination he
 
 private lemma not_all_four_multiples_singular [DecidableEq K] {v : Valuation K ℤᵐ⁰} {γ : ℤᵐ⁰}
-    (hγ : ValuationStep v γ) (hVSpec3 : v 2 = 1) (hVal : v 3 = 1) (hA : v A < 1)
-    (hReductionBound : ¬ (v A ≤ γ ^ 4 ∧ v B ≤ γ ^ 6)) (P : (shortWeierstrassCurve2 A B).toAffine.Point)
+    (hγ : ValuationStep v γ) (hValTwoOne : v 2 = 1) (hValThreeOne : v 3 = 1) (hA : v A < 1)
+    (hNotBothSmall : ¬ (v A ≤ γ ^ 4 ∧ v B ≤ γ ^ 6)) (P : (shortWeierstrassCurve2 A B).toAffine.Point)
     (h₁ : HasSingularReduction2 v P) (h₂ : HasSingularReduction2 v (2 • P))
     (h₃ : HasSingularReduction2 v (3 • P)) (h₄ : HasSingularReduction2 v (4 • P)) : False := by
-  obtain ⟨x₁, y₁, n₁, e₁, hx₁, hy₁, c₁⟩ := singular_reduction_coordinates hγ hVal hA h₁
-  obtain ⟨x₂, y₂, n₂, e₂, hx₂, hy₂, c₂⟩ := singular_reduction_coordinates hγ hVal hA h₂
-  obtain ⟨x₃, y₃, n₃, e₃, hx₃, -, -⟩ := singular_reduction_coordinates hγ hVal hA h₃
-  obtain ⟨x₄, y₄, n₄, e₄, hxFour, -, -⟩ := singular_reduction_coordinates hγ hVal hA h₄
+  obtain ⟨x₁, y₁, n₁, e₁, hx₁, hy₁, c₁⟩ := singular_reduction_coordinates hγ hValThreeOne hA h₁
+  obtain ⟨x₂, y₂, n₂, e₂, hx₂, hy₂, c₂⟩ := singular_reduction_coordinates hγ hValThreeOne hA h₂
+  obtain ⟨x₃, y₃, n₃, e₃, hx₃, -, -⟩ := singular_reduction_coordinates hγ hValThreeOne hA h₃
+  obtain ⟨x₄, y₄, n₄, e₄, hVx4, -, -⟩ := singular_reduction_coordinates hγ hValThreeOne hA h₄
   have k₁ : P + P + -(2 • P) = 0 := by abel
   have k₂ : P + 2 • P + -(3 • P) = 0 := by abel
   have k₃ : 2 • P + 2 • P + -(4 • P) = 0 := by abel
@@ -185,152 +185,152 @@ private lemma not_all_four_multiples_singular [DecidableEq K] {v : Valuation K �
   rw [e₄, e₂, Point.neg_some] at k₃
   obtain ⟨ellFirst, s₁, -, l₁, t₁⟩ := exists_slope_of_three_points_sum_zero k₁
   obtain ⟨ellSecond, s₂, l₂, -, -⟩ := exists_slope_of_three_points_sum_zero k₂
-  obtain ⟨ellSecond2, s₃, -, -, t₃⟩ := exists_slope_of_three_points_sum_zero k₃
+  obtain ⟨ellThird, s₃, -, -, t₃⟩ := exists_slope_of_three_points_sum_zero k₃
   rw [short_curve_neg_y] at l₁
   have t₁' := t₁ rfl rfl
-  have hDist17 := t₃ rfl rfl
+  have hTangent := t₃ rfl rfl
   have hℓ₁ : v ellFirst ≤ γ ^ 1 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 1) (k := 0)
     (by rw [← s₁]; exact hγ.mono (hγ.add (hγ.add hx₁ hx₁) hx₂) (by norm_num)) (by norm_num)
   have hℓ₂ : v ellSecond ≤ γ ^ 1 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 1) (k := 0)
     (by rw [← s₂]; exact hγ.mono (hγ.add (hγ.add hx₁ hx₂) hx₃) (by norm_num)) (by norm_num)
-  have hEllSecond : v ellSecond2 ≤ γ ^ 1 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 1) (k := 0)
-    (by rw [← s₃]; exact hγ.mono (hγ.add (hγ.add hx₂ hx₂) hxFour) (by norm_num)) (by norm_num)
+  have hEllBound : v ellThird ≤ γ ^ 1 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 1) (k := 0)
+    (by rw [← s₃]; exact hγ.mono (hγ.add (hγ.add hx₂ hx₂) hVx4) (by norm_num)) (by norm_num)
   have eA : A = 2 * ellFirst * y₁ - 3 * x₁ ^ 2 := by linear_combination -t₁'
   have eB : B = y₁ ^ 2 - x₁ ^ 3 - A * x₁ := by linear_combination -c₁
-  have hEqS : y₂ + y₁ = -(ellFirst * (x₂ - x₁)) := by linear_combination -l₁
+  have hYSum : y₂ + y₁ = -(ellFirst * (x₂ - x₁)) := by linear_combination -l₁
   have hA2 : v A ≤ γ ^ 2 := by
     rw [eA]
-    exact hγ.mono (hγ.sub2 (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hVSpec3.le hℓ₁) hy₁)
-      (valuation_mul_le_pow_of_le_one hVal.le (valuation_pow_le_pow_mul hx₁ 2))) (by norm_num)
-  have hTwoLe : v B ≤ γ ^ 2 := by
+    exact hγ.mono (hγ.sub2 (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hValTwoOne.le hℓ₁) hy₁)
+      (valuation_mul_le_pow_of_le_one hValThreeOne.le (valuation_pow_le_pow_mul hx₁ 2))) (by norm_num)
+  have hVB2 : v B ≤ γ ^ 2 := by
     rw [eB]
     exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy₁ 2) (valuation_pow_le_pow_mul hx₁ 3)) (valuation_mul_le_pow_add hA2 hx₁))
       (by norm_num)
-  have hProbBound : v B ≤ γ ^ 3 := by
-    by_contra hProbBound
+  have hVB3 : v B ≤ γ ^ 3 := by
+    by_contra hVB3
     have hp : v (y₂ + y₁) ≤ γ ^ 2 := by
-      rw [hEqS, Valuation.map_neg]
+      rw [hYSum, Valuation.map_neg]
       exact hγ.mono (valuation_mul_le_pow_add hℓ₁ (hγ.sub2 hx₂ hx₁)) (by norm_num)
     have hm : v (y₂ - y₁) ≤ γ ^ 2 := by
       rw [l₂]
       exact hγ.mono (valuation_mul_le_pow_add hℓ₂ (hγ.sub2 hx₂ hx₁)) (by norm_num)
-    have hy : v y₁ ≤ γ ^ 2 := valuation_le_pow_of_sum_and_sub hVSpec3 hp hm
-    exact hProbBound (by
+    have hy : v y₁ ≤ γ ^ 2 := valuation_le_pow_of_sum_and_sub hValTwoOne hp hm
+    exact hVB3 (by
       rw [eB]
       exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy 2) (valuation_pow_le_pow_mul hx₁ 3)) (valuation_mul_le_pow_add hA2 hx₁))
         (by norm_num))
-  have hy1Le : v y₁ ≤ γ ^ 2 := by
+  have hVy1 : v y₁ ≤ γ ^ 2 := by
     refine hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 3) (k := 1) ?_ (by norm_num)
     rw [c₁]
-    exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hx₁ 3) (valuation_mul_le_pow_add hA2 hx₁)) hProbBound) (by norm_num)
-  have hy2Le : v y₂ ≤ γ ^ 2 := by
+    exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hx₁ 3) (valuation_mul_le_pow_add hA2 hx₁)) hVB3) (by norm_num)
+  have hVy2 : v y₂ ≤ γ ^ 2 := by
     refine hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 3) (k := 1) ?_ (by norm_num)
     rw [c₂]
-    exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hx₂ 3) (valuation_mul_le_pow_add hA2 hx₂)) hProbBound) (by norm_num)
+    exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hx₂ 3) (valuation_mul_le_pow_add hA2 hx₂)) hVB3) (by norm_num)
   by_cases hT : v A ≤ γ ^ 3 ∧ v B ≤ γ ^ 4
-  · obtain ⟨hAuxBound3, hBSq⟩ := hT
-    have hx1Le : v x₁ ≤ γ ^ 2 := by
+  · obtain ⟨hValALeCube, hTSpec⟩ := hT
+    have hValXFirstLeSq : v x₁ ≤ γ ^ 2 := by
       refine hγ.valuation_le_pow_succ_of_pow_le (n := 3) (m := 4) (k := 1) ?_ (by norm_num)
       rw [show x₁ ^ 3 = y₁ ^ 2 - A * x₁ - B by linear_combination -c₁]
-      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy1Le 2) (valuation_mul_le_pow_add hAuxBound3 hx₁)) hBSq) (by norm_num)
+      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hVy1 2) (valuation_mul_le_pow_add hValALeCube hx₁)) hTSpec) (by norm_num)
     have hx₂' : v x₂ ≤ γ ^ 2 := by
       refine hγ.valuation_le_pow_succ_of_pow_le (n := 3) (m := 4) (k := 1) ?_ (by norm_num)
       rw [show x₂ ^ 3 = y₂ ^ 2 - A * x₂ - B by linear_combination -c₂]
-      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy2Le 2) (valuation_mul_le_pow_add hAuxBound3 hx₂)) hBSq) (by norm_num)
-    by_cases hBBound7 : v B ≤ γ ^ 5
+      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hVy2 2) (valuation_mul_le_pow_add hValALeCube hx₂)) hTSpec) (by norm_num)
+    by_cases hValBLeFifth : v B ≤ γ ^ 5
     ·
       have hy : v y₁ ≤ γ ^ 3 := by
         refine hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 5) (k := 2) ?_ (by norm_num)
         rw [c₁]
-        exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hx1Le 3) (valuation_mul_le_pow_add hAuxBound3 hx1Le)) hBBound7) (by norm_num)
-      have hAFour : v A ≤ γ ^ 4 := by
+        exact hγ.mono (hγ.add (hγ.add (valuation_pow_le_pow_mul hValXFirstLeSq 3) (valuation_mul_le_pow_add hValALeCube hValXFirstLeSq)) hValBLeFifth) (by norm_num)
+      have hVA4 : v A ≤ γ ^ 4 := by
         rw [eA]
-        exact hγ.mono (hγ.sub2 (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hVSpec3.le hℓ₁) hy)
-          (valuation_mul_le_pow_of_le_one hVal.le (valuation_pow_le_pow_mul hx1Le 2))) (by norm_num)
-      refine hReductionBound ⟨hAFour, ?_⟩
+        exact hγ.mono (hγ.sub2 (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hValTwoOne.le hℓ₁) hy)
+          (valuation_mul_le_pow_of_le_one hValThreeOne.le (valuation_pow_le_pow_mul hValXFirstLeSq 2))) (by norm_num)
+      refine hNotBothSmall ⟨hVA4, ?_⟩
       rw [eB]
-      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy 2) (valuation_pow_le_pow_mul hx1Le 3)) (valuation_mul_le_pow_add hAFour hx1Le))
+      exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy 2) (valuation_pow_le_pow_mul hValXFirstLeSq 3)) (valuation_mul_le_pow_add hVA4 hValXFirstLeSq))
         (by norm_num)
     ·
       have hp : v (y₂ + y₁) ≤ γ ^ 3 := by
-        rw [hEqS, Valuation.map_neg]
-        exact hγ.mono (valuation_mul_le_pow_add hℓ₁ (hγ.sub2 hx₂' hx1Le)) (by norm_num)
+        rw [hYSum, Valuation.map_neg]
+        exact hγ.mono (valuation_mul_le_pow_add hℓ₁ (hγ.sub2 hx₂' hValXFirstLeSq)) (by norm_num)
       have hm : v (y₂ - y₁) ≤ γ ^ 3 := by
         rw [l₂]
-        exact hγ.mono (valuation_mul_le_pow_add hℓ₂ (hγ.sub2 hx₂' hx1Le)) (by norm_num)
-      have hy : v y₁ ≤ γ ^ 3 := valuation_le_pow_of_sum_and_sub hVSpec3 hp hm
-      exact hBBound7 (by
+        exact hγ.mono (valuation_mul_le_pow_add hℓ₂ (hγ.sub2 hx₂' hValXFirstLeSq)) (by norm_num)
+      have hy : v y₁ ≤ γ ^ 3 := valuation_le_pow_of_sum_and_sub hValTwoOne hp hm
+      exact hValBLeFifth (by
         rw [eB]
-        exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy 2) (valuation_pow_le_pow_mul hx1Le 3)) (valuation_mul_le_pow_add hAuxBound3 hx1Le))
+        exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy 2) (valuation_pow_le_pow_mul hValXFirstLeSq 3)) (valuation_mul_le_pow_add hValALeCube hValXFirstLeSq))
           (by norm_num))
   ·
     apply hT
     have u₁ : v (3 * x₁ ^ 2 + A) ≤ γ ^ 3 := by
       rw [← t₁']
-      exact hγ.mono (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hVSpec3.le hℓ₁) hy1Le) (by norm_num)
-    have secondVolume : v (3 * x₂ ^ 2 + A) ≤ γ ^ 3 := by
-      rw [← hDist17]
-      exact hγ.mono (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hVSpec3.le hEllSecond) hy2Le) (by norm_num)
-    have exists_prod : x₂ = ellFirst ^ 2 - 2 * x₁ := by linear_combination s₁
-    have hScaleEstimate2 : 3 * (3 * x₁ ^ 2) = (3 * x₂ ^ 2 + A) - (3 * x₁ ^ 2 + A) - 3 * ellFirst ^ 4
+      exact hγ.mono (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hValTwoOne.le hℓ₁) hVy1) (by norm_num)
+    have hValDeriv : v (3 * x₂ ^ 2 + A) ≤ γ ^ 3 := by
+      rw [← hTangent]
+      exact hγ.mono (valuation_mul_le_pow_add (valuation_mul_le_pow_of_le_one hValTwoOne.le hEllBound) hVy2) (by norm_num)
+    have hX2Eq : x₂ = ellFirst ^ 2 - 2 * x₁ := by linear_combination s₁
+    have hKeyIdentity : 3 * (3 * x₁ ^ 2) = (3 * x₂ ^ 2 + A) - (3 * x₁ ^ 2 + A) - 3 * ellFirst ^ 4
         + 2 * (2 * (3 * (ellFirst ^ 2 * x₁))) := by
-      linear_combination (-3 * (x₂ + ellFirst ^ 2 - 2 * x₁)) * exists_prod
-    have hGrowth : v (x₁ ^ 2) ≤ γ ^ 3 := by
-      have := hγ.add (hγ.sub2 (hγ.sub2 secondVolume u₁) (valuation_mul_le_pow_of_le_one hVal.le (valuation_pow_le_pow_mul hℓ₁ 4)))
-        (valuation_mul_le_pow_of_le_one hVSpec3.le (valuation_mul_le_pow_of_le_one hVSpec3.le (valuation_mul_le_pow_of_le_one hVal.le
+      linear_combination (-3 * (x₂ + ellFirst ^ 2 - 2 * x₁)) * hX2Eq
+    have hVx1Sq : v (x₁ ^ 2) ≤ γ ^ 3 := by
+      have := hγ.add (hγ.sub2 (hγ.sub2 hValDeriv u₁) (valuation_mul_le_pow_of_le_one hValThreeOne.le (valuation_pow_le_pow_mul hℓ₁ 4)))
+        (valuation_mul_le_pow_of_le_one hValTwoOne.le (valuation_mul_le_pow_of_le_one hValTwoOne.le (valuation_mul_le_pow_of_le_one hValThreeOne.le
           (valuation_mul_le_pow_add (valuation_pow_le_pow_mul hℓ₁ 2) hx₁))))
-      rw [← hScaleEstimate2, map_mul, hVal, one_mul, map_mul, hVal, one_mul] at this
+      rw [← hKeyIdentity, map_mul, hValThreeOne, one_mul, map_mul, hValThreeOne, one_mul] at this
       exact hγ.mono this (by norm_num)
-    have hx1Le : v x₁ ≤ γ ^ 2 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 3) (k := 1) hGrowth (by norm_num)
-    have hAuxBound3 : v A ≤ γ ^ 3 := by
+    have hValXFirstLeSq : v x₁ ≤ γ ^ 2 := hγ.valuation_le_pow_succ_of_pow_le (n := 2) (m := 3) (k := 1) hVx1Sq (by norm_num)
+    have hValALeCube : v A ≤ γ ^ 3 := by
       rw [show A = (3 * x₁ ^ 2 + A) - 3 * x₁ ^ 2 by ring]
-      exact hγ.mono (hγ.sub2 u₁ (valuation_mul_le_pow_of_le_one hVal.le (valuation_pow_le_pow_mul hx1Le 2))) (by norm_num)
-    refine ⟨hAuxBound3, ?_⟩
+      exact hγ.mono (hγ.sub2 u₁ (valuation_mul_le_pow_of_le_one hValThreeOne.le (valuation_pow_le_pow_mul hValXFirstLeSq 2))) (by norm_num)
+    refine ⟨hValALeCube, ?_⟩
     rw [eB]
-    exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy1Le 2) (valuation_pow_le_pow_mul hx1Le 3)) (valuation_mul_le_pow_add hAuxBound3 hx1Le))
+    exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hVy1 2) (valuation_pow_le_pow_mul hValXFirstLeSq 3)) (valuation_mul_le_pow_add hValALeCube hValXFirstLeSq))
       (by norm_num)
 
 end CurveCells
 
 theorem four_multiples_of_subgroup_condition : ShortTwelveOfSubClosure := by
-  intro hsub K _ _ v A B hVSpec3 hVal hA hB hReductionBound P
-  have hZeroTerm : ¬ HasSingularReduction2 v (0 : (shortWeierstrassCurve2 A B).toAffine.Point) := fun h => h
+  intro hsub K _ _ v A B hValTwoOne hValThreeOne hA hB hNotBothSmall P
+  have hZeroNotSing : ¬ HasSingularReduction2 v (0 : (shortWeierstrassCurve2 A B).toAffine.Point) := fun h => h
   have hneg : ∀ Q : (shortWeierstrassCurve2 A B).toAffine.Point,
       ¬ HasSingularReduction2 v Q → ¬ HasSingularReduction2 v (-Q) := fun Q hQ => by
-    simpa using hsub K v A B hVSpec3 hVal hA.le hB.le 0 Q hZeroTerm hQ
-  have hAdd2 : ∀ Q R : (shortWeierstrassCurve2 A B).toAffine.Point, ¬ HasSingularReduction2 v Q →
+    simpa using hsub K v A B hValTwoOne hValThreeOne hA.le hB.le 0 Q hZeroNotSing hQ
+  have hAddClosed : ∀ Q R : (shortWeierstrassCurve2 A B).toAffine.Point, ¬ HasSingularReduction2 v Q →
       ¬ HasSingularReduction2 v R → ¬ HasSingularReduction2 v (Q + R) := fun Q R hQ hR => by
-    simpa using hsub K v A B hVSpec3 hVal hA.le hB.le Q (-R) hQ (hneg R hR)
-  have hSmulCompat : ∀ (n : ℕ) (Q : (shortWeierstrassCurve2 A B).toAffine.Point),
+    simpa using hsub K v A B hValTwoOne hValThreeOne hA.le hB.le Q (-R) hQ (hneg R hR)
+  have hSmulClosed : ∀ (n : ℕ) (Q : (shortWeierstrassCurve2 A B).toAffine.Point),
       ¬ HasSingularReduction2 v Q → ¬ HasSingularReduction2 v (n • Q) := by
     intro n Q hQ
     induction n with
-    | zero => simpa using hZeroTerm
-    | succ n ih => rw [succ_nsmul]; exact hAdd2 _ _ ih hQ
+    | zero => simpa using hZeroNotSing
+    | succ n ih => rw [succ_nsmul]; exact hAddClosed _ _ ih hQ
   intro h12
-  have key : ∀ k m : ℕ, k * m = 12 → HasSingularReduction2 v (k • P) := fun k m hkm2 => by
+  have key : ∀ k m : ℕ, k * m = 12 → HasSingularReduction2 v (k • P) := fun k m hKM => by
     by_contra h
-    have := hSmulCompat m _ h
-    rw [smul_smul, (mul_comm m k).trans hkm2] at this
+    have := hSmulClosed m _ h
+    rw [smul_smul, (mul_comm m k).trans hKM] at this
     exact this h12
   have hAB : A ≠ 0 ∨ B ≠ 0 := by
     by_contra h
     push Not at h
     obtain ⟨rfl, rfl⟩ := h
-    exact hReductionBound ⟨by simp, by simp⟩
-  obtain ⟨z₀, hz₀, hzSmall⟩ : ∃ z : K, z ≠ 0 ∧ v z < 1 := by
+    exact hNotBothSmall ⟨by simp, by simp⟩
+  obtain ⟨z₀, hz₀, hz0Lt⟩ : ∃ z : K, z ≠ 0 ∧ v z < 1 := by
     rcases hAB with h | h
     · exact ⟨A, h, hA⟩
     · exact ⟨B, h, hB⟩
-  obtain ⟨n, hn, hγ⟩ := exists_negative_exp_valuation_step v hz₀ hzSmall
-  have hReduction26 : ¬ (v A ≤ WithZero.exp n ^ 4 ∧ v B ≤ WithZero.exp n ^ 6) := by
-    rintro ⟨h4, h6⟩
-    refine hReductionBound ⟨h4.trans ?_, h6.trans ?_⟩
+  obtain ⟨n, hn, hγ⟩ := exists_negative_exp_valuation_step v hz₀ hz0Lt
+  have hNotBoth : ¬ (v A ≤ WithZero.exp n ^ 4 ∧ v B ≤ WithZero.exp n ^ 6) := by
+    rintro ⟨h4, hB6⟩
+    refine hNotBothSmall ⟨h4.trans ?_, hB6.trans ?_⟩
     · rw [← WithZero.exp_nsmul, WithZero.exp_le_exp, nsmul_eq_mul]
       omega
     · rw [← WithZero.exp_nsmul, WithZero.exp_le_exp, nsmul_eq_mul]
       omega
-  exact not_all_four_multiples_singular hγ hVSpec3 hVal hA hReduction26 P (by simpa using key 1 12 rfl)
+  exact not_all_four_multiples_singular hγ hValTwoOne hValThreeOne hA hNotBoth P (by simpa using key 1 12 rfl)
     (key 2 6 rfl) (key 3 4 rfl) (key 4 3 rfl)
 
 end ArithmeticResults

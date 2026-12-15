@@ -49,19 +49,19 @@ theorem family_bound_of_taylor_elimination : derivativeShiftCoordStep := by
   intro G G' hL taylor elim γ Φ B _ _ _ s 𝓜 I g hM hC hB n hn
   have hG : Good G := hL.1
   have hs : s ≤ g := by have := hB.1; omega
-  obtain ⟨D', hOrdLe, hD'⟩ := taylor γ Φ B s 𝓜 I g hM hC hB n (2 * (s + 1) * n) hn
-  have hPowLe16 : D' ≤ G^[4] (g + n) := by
+  obtain ⟨D', hDBound, hD'⟩ := taylor γ Φ B s 𝓜 I g hM hC hB n (2 * (s + 1) * n) hn
+  have hDLe : D' ≤ G^[4] (g + n) := by
     have := hG.growth_le_step (derivativeShift_bound_le_iterate_three hG (n := n) hs)
-    exact hOrdLe.trans (by simpa [Function.iterate_succ_apply'] using this)
-  refine ⟨D', hL.le hPowLe16 (by norm_num), fun k a => ?_⟩
-  obtain ⟨e₀, hE0Mem, he₀⟩ := elim s n (a * k) hn
-  have hE0Le : e₀ ≤ G^[3] (g + n + k + a) := by
+    exact hDBound.trans (by simpa [Function.iterate_succ_apply'] using this)
+  refine ⟨D', hL.le hDLe (by norm_num), fun k a => ?_⟩
+  obtain ⟨e₀, he0Size, he₀⟩ := elim s n (a * k) hn
+  have he0Le : e₀ ≤ G^[3] (g + n + k + a) := by
     have := hG.growth_le_step (sum_add_product_le_second_iterate hG (n := n) (k := k) (a := a) hs)
-    exact hE0Mem.trans (by simpa [Function.iterate_succ_apply'] using this)
-  refine ⟨max e₀ (a * k + D'), hL.le (max_le (hG.up hE0Le (by norm_num)) (degree_factor_le_exp_log_sq hG hPowLe16)) (by norm_num),
-    fun p _ hp c hc Q₀ hQ3 hk => ?_⟩
+    exact he0Size.trans (by simpa [Function.iterate_succ_apply'] using this)
+  refine ⟨max e₀ (a * k + D'), hL.le (max_le (hG.up he0Le (by norm_num)) (degree_factor_le_exp_log_sq hG hDLe)) (by norm_num),
+    fun p _ hp c hc Q₀ hQ0 hk => ?_⟩
   obtain ⟨m, J, A, h, hh, hMonicRel, hFrob, hExists⟩ := he₀ p (lt_of_le_of_lt (le_max_left _ _) hp) (PrimeCoordinates.PrimeFieldClosure p)
-    (Q₀ ^ a) (pow_ne_zero a hQ3) (pow_mem_weightAtMost3 hk a)
+    (Q₀ ^ a) (pow_ne_zero a hQ0) (pow_mem_weightAtMost3 hk a)
   refine ⟨m, fun i => D p _ (J i) (Q₀ ^ a), A, h, hh, hMonicRel.trans (le_max_left _ _), hFrob, fun i =>
     ⟨mem_weightAtMost_of_le (hExists i).2 (by exact_mod_cast le_max_left _ _), ?_⟩⟩
   intro κ l E R₀ hR₀ hF

@@ -24,8 +24,7 @@ theorem sliceEdge_eq_sum_superset (g : BinaryPolynomial2) (lam ν : ℚ) (s : Fi
   rw [notMem_support_iff.mp hm]
   simp
 
-theorem sliceEdge_add (g h : BinaryPolynomial2) (lam ν : ℚ) : edgePolynomial (g + h) lam ν =
-    edgePolynomial g lam ν + edgePolynomial h lam ν := by
+theorem sliceEdge_add (g h : BinaryPolynomial2) (lam ν : ℚ) : edgePolynomial (g + h) lam ν = edgePolynomial g lam ν + edgePolynomial h lam ν := by
   classical
   rw [sliceEdge_eq_sum_superset (g + h) lam ν _ support_add, sliceEdge_eq_sum_superset g lam ν _ Finset.subset_union_left,
     sliceEdge_eq_sum_superset h lam ν _ Finset.subset_union_right, ← Finset.sum_add_distrib]
@@ -47,12 +46,12 @@ theorem sliceEdge_ne_zero (f : BinaryPolynomial2) (lam ν : ℚ) (h : ∃ m ∈ 
     Finset.sum_eq_single m] at hc
   · simp only [hw, ↓reduceIte, Polynomial.coeff_monomial_same] at hc
     exact (mem_support_iff.mp hm) hc
-  · intro m' _ hNonzero
+  · intro m' _ hmNe
     split_ifs with hw'
     · rw [Polynomial.coeff_monomial, ite_eq_right_iff]
       intro h0
       exfalso
-      apply hNonzero
+      apply hmNe
       have h1 : (m' 1 : ℚ) = m 1 := by
         unfold wt at hw hw'
         rw [h0] at hw'
@@ -74,8 +73,8 @@ theorem support_pderiv (i : Fin 2) (g : BinaryPolynomial2) (m : Fin 2 →₀ ℕ
   split_ifs at hmn with h0
   · simp at hmn
   · refine ⟨n, hn, ?_, Finset.mem_singleton.mp hmn⟩
-    have hAtZero := mul_ne_zero_iff.mp h0
-    exact Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast hAtZero.2)
+    have hNeZero := mul_ne_zero_iff.mp h0
+    exact Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast hNeZero.2)
 
 theorem wt_sub_single_zero (lam : ℚ) (n : Fin 2 →₀ ℕ) (h : 1 ≤ n 0) :
     wt lam (n - Finsupp.single 0 1) = wt lam n - lam := by
@@ -193,7 +192,7 @@ theorem root_mult_iter_pderiv_zero (f : BinaryPolynomial2) (lam μ : ℚ) (a : �
       push_cast; ring, sliceEdge_pderiv_zero, ← Polynomial.derivative_map, h1, hki, ← h3]
     simp
 
-theorem root_mult_iter_pderiv_one (f : BinaryPolynomial2) (lam μ : ℚ) (a : ℝ) (hLamBound : 0 < lam) (ha : 0 < a) (k : ℕ) (G : ℝ[X])
+theorem root_mult_iter_pderiv_one (f : BinaryPolynomial2) (lam μ : ℚ) (a : ℝ) (hLamPos19 : 0 < lam) (ha : 0 < a) (k : ℕ) (G : ℝ[X])
     (hE : (edgePolynomial f lam μ).map (algebraMap ℚ ℝ) = (Polynomial.X - Polynomial.C a) ^ k * G)
     (hG : G.eval a ≠ 0) (i : ℕ) (hi : i ≤ k) :
     ∃ G' : ℝ[X], (edgePolynomial ((pderiv 1)^[i] f) lam (μ - i)).map (algebraMap ℚ ℝ) =
@@ -204,7 +203,7 @@ theorem root_mult_iter_pderiv_one (f : BinaryPolynomial2) (lam μ : ℚ) (a : �
     obtain ⟨G', h1, h2⟩ := ih (by omega)
     have hki : k - i = (k - (i + 1)) + 1 := by omega
     have hβ : (-(Polynomial.C (algebraMap ℚ ℝ lam) * Polynomial.X)).eval a ≠ 0 := by
-      have : (algebraMap ℚ ℝ lam) ≠ 0 := by simpa using hLamBound.ne'
+      have : (algebraMap ℚ ℝ lam) ≠ 0 := by simpa using hLamPos19.ne'
       simpa using mul_ne_zero this ha.ne'
     obtain ⟨G'', h3, h4⟩ := exists_root_order_of_add_mul_deriv a (algebraMap ℚ ℝ (μ - i)) _ G' (k - (i + 1)) hβ h2
     refine ⟨G'', ?_, h4⟩
@@ -214,8 +213,7 @@ theorem root_mult_iter_pderiv_one (f : BinaryPolynomial2) (lam μ : ℚ) (a : �
       Polynomial.derivative_map]
     ring
 
-theorem exists_value_lower_bound_near_curve (iteratedExponentialAckBound : WeightedLeadingApprox) (g :
-    BinaryPolynomial2) (lam ν : ℚ) (a : ℝ) (ha : 0 < a)
+theorem exists_value_lower_bound_near_curve (hLeadingApprox : WeightedLeadingApprox) (g : BinaryPolynomial2) (lam ν : ℚ) (a : ℝ) (ha : 0 < a)
     (hw : ∀ m ∈ g.support, wt lam m ≤ ν)
     (hP : ((edgePolynomial g lam ν).map (algebraMap ℚ ℝ)).eval a ≠ 0) :
     ∃ κ c e : ℝ, 0 < κ ∧ κ < a / 2 ∧ 1 ≤ c ∧ 0 < e ∧ ∀ u v : ℝ,
@@ -223,16 +221,16 @@ theorem exists_value_lower_bound_near_curve (iteratedExponentialAckBound : Weigh
         e * v ^ (ν : ℝ) ≤ |aeval ![u, v] g| := by
   set P := (edgePolynomial g lam ν).map (algebraMap ℚ ℝ)
   have hPa : 0 < |P.eval a| := abs_pos.mpr hP
-  obtain ⟨δ, hδ, hDeltaInv⟩ := Metric.continuous_iff.mp P.continuous a (|P.eval a| / 2) (by linarith)
+  obtain ⟨δ, hδ, hDelta⟩ := Metric.continuous_iff.mp P.continuous a (|P.eval a| / 2) (by linarith)
   set κ := min (δ / 2) (a / 4)
   have hKappaPos : 0 < κ := lt_min (by linarith) (by linarith)
-  have hKappaDelta : κ < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
-  have hKappaAtA : κ < a / 2 := lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  obtain ⟨c, hc1, hc⟩ := iteratedExponentialAckBound g lam ν (a + κ) (|P.eval a| / 4) hw (by linarith)
-  refine ⟨κ, c, |P.eval a| / 4, hKappaPos, hKappaAtA, hc1, by linarith, fun u v huv hWitness => ?_⟩
-  have hNz2 : 0 < v := by linarith
-  have hs : 0 < v ^ (lam : ℝ) := Real.rpow_pos_of_pos hNz2 _
-  have hV : 0 < v ^ (ν : ℝ) := Real.rpow_pos_of_pos hNz2 _
+  have hKappaLtDelta : κ < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  have hKappaLtHalf : κ < a / 2 := lt_of_le_of_lt (min_le_right _ _) (by linarith)
+  obtain ⟨c, hc1, hc⟩ := hLeadingApprox g lam ν (a + κ) (|P.eval a| / 4) hw (by linarith)
+  refine ⟨κ, c, |P.eval a| / 4, hKappaPos, hKappaLtHalf, hc1, by linarith, fun u v huv hWitness => ?_⟩
+  have hvPos4 : 0 < v := by linarith
+  have hs : 0 < v ^ (lam : ℝ) := Real.rpow_pos_of_pos hvPos4 _
+  have hV : 0 < v ^ (ν : ℝ) := Real.rpow_pos_of_pos hvPos4 _
   have hu : |u| ≤ (a + κ) * v ^ (lam : ℝ) := by
     have := abs_sub_abs_le_abs_sub u (a * v ^ (lam : ℝ))
     rw [abs_of_pos (mul_pos ha hs)] at this
@@ -244,15 +242,15 @@ theorem exists_value_lower_bound_near_curve (iteratedExponentialAckBound : Weigh
       field_simp
     rw [this, abs_div, abs_of_pos hs, div_lt_iff₀ hs]
     nlinarith
-  have hGeneratedAux := hDeltaInv _ hwa
-  rw [Real.dist_eq] at hGeneratedAux
+  have hDist := hDelta _ hwa
+  rw [Real.dist_eq] at hDist
   have hEvalLower : |P.eval a| / 2 ≤ |P.eval (u / v ^ (lam : ℝ))| := by
     have := abs_sub_abs_le_abs_sub (P.eval a) (P.eval (u / v ^ (lam : ℝ)))
-    rw [abs_sub_comm] at hGeneratedAux
+    rw [abs_sub_comm] at hDist
     linarith
-  have haevalEq : Polynomial.aeval (u / v ^ (lam : ℝ)) (edgePolynomial g lam ν) = P.eval (u / v ^ (lam : ℝ)) := by
+  have hAevalEq : Polynomial.aeval (u / v ^ (lam : ℝ)) (edgePolynomial g lam ν) = P.eval (u / v ^ (lam : ℝ)) := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
-  rw [haevalEq] at key
+  rw [hAevalEq] at key
   have h1 := abs_sub_abs_le_abs_sub (v ^ (ν : ℝ) * P.eval (u / v ^ (lam : ℝ))) (aeval ![u, v] g)
   have h2 : |v ^ (ν : ℝ) * P.eval (u / v ^ (lam : ℝ)) - aeval ![u, v] g| =
       |aeval ![u, v] g - v ^ (ν : ℝ) * P.eval (u / v ^ (lam : ℝ))| := abs_sub_comm _ _
@@ -263,38 +261,36 @@ end RootDerivBound
 
 open RootDerivBound in
 theorem root_deriv_lower_bound : ApproxImpliesDerivBound := by
-  intro iteratedExponentialAckBound f lam μ a hTop hLamBound ha
+  intro hLeadingApprox f lam μ a hTop hLamPos19 ha
   set k := edgeRootMultiplicity f lam μ a
   have hE : (edgePolynomial f lam μ).map (algebraMap ℚ ℝ) ≠ 0 :=
     Polynomial.map_ne_zero (sliceEdge_ne_zero f lam μ hTop.2)
-  obtain ⟨G, hG, hNotDvd2⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ hE a
-  have hAux7 : G.eval a ≠ 0 := fun h => hNotDvd2 (Polynomial.dvd_iff_isRoot.mpr h)
-  obtain ⟨hG7, hGNonneg, hGBound9⟩ := root_mult_iter_pderiv_zero f lam μ a k G hG hAux7 k le_rfl
-  obtain ⟨hOneLe11, hGOne, hGSpec4⟩ := root_mult_iter_pderiv_one f lam μ a hLamBound ha k G hG hAux7 k le_rfl
-  rw [Nat.sub_self, pow_zero, one_mul] at hGNonneg hGOne
-  obtain ⟨hKappa, c0, e0, hKappaPos, hKappaUpper, hc0, he0, h0⟩ :=
-    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k)
-        (by rw [hGNonneg]; exact hGBound9)
-  obtain ⟨hKappa2, c1, e1, hKappaLe, -, -, he1, h1⟩ :=
-    exists_value_lower_bound_near_curve iteratedExponentialAckBound _ lam _ a ha (wt_iter_pderiv_one_le f lam μ hTop.1 k)
-        (by rw [hGOne]; exact hGSpec4)
-  refine ⟨min hKappa hKappa2, max c0 c1, min e0 e1, lt_min hKappaPos hKappaLe, lt_of_le_of_lt (min_le_left _ _) hKappaUpper,
+  obtain ⟨G, hG, hNotDvd⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ hE a
+  have hGEvalNe : G.eval a ≠ 0 := fun h => hNotDvd (Polynomial.dvd_iff_isRoot.mpr h)
+  obtain ⟨hGEq, hGSpec2, hGBound9⟩ := root_mult_iter_pderiv_zero f lam μ a k G hG hGEvalNe k le_rfl
+  obtain ⟨hGForm, hGOne, hGSpec⟩ := root_mult_iter_pderiv_one f lam μ a hLamPos19 ha k G hG hGEvalNe k le_rfl
+  rw [Nat.sub_self, pow_zero, one_mul] at hGSpec2 hGOne
+  obtain ⟨baseConst, c0, e0, hKappaPos, hKappaUpper, hc0, he0, h0⟩ :=
+    exists_value_lower_bound_near_curve hLeadingApprox _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k) (by rw [hGSpec2]; exact hGBound9)
+  obtain ⟨modelConst, c1, e1, hModelPos, -, -, he1, h1⟩ :=
+    exists_value_lower_bound_near_curve hLeadingApprox _ lam _ a ha (wt_iter_pderiv_one_le f lam μ hTop.1 k) (by rw [hGOne]; exact hGSpec)
+  refine ⟨min baseConst modelConst, max c0 c1, min e0 e1, lt_min hKappaPos hModelPos, lt_of_le_of_lt (min_le_left _ _) hKappaUpper,
     le_max_of_le_left hc0, lt_min he0 he1, fun u v huv hWitness => ⟨?_, ?_⟩⟩
-  · have hNz2 : 0 < v := by linarith [le_max_left c0 c1]
-    have hs := Real.rpow_pos_of_pos hNz2 (lam : ℝ)
+  · have hvPos4 : 0 < v := by linarith [le_max_left c0 c1]
+    have hs := Real.rpow_pos_of_pos hvPos4 (lam : ℝ)
     have := h0 u v (huv.trans   (mul_le_mul_of_nonneg_right (min_le_left _ _) hs.le))
       (lt_of_le_of_lt (le_max_left _ _) hWitness)
     have hcast : (((μ - k *     lam : ℚ)) : ℝ) = (μ : ℝ) - k * lam := by push_cast; ring
     rw [hcast] at this
     exact le_trans
-      (mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.rpow_pos_of_pos hNz2 _).le) this
-  · have hNz2 : 0 < v := by linarith [le_max_left c0 c1]
-    have hs := Real.rpow_pos_of_pos hNz2 (lam : ℝ)
+      (mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.rpow_pos_of_pos hvPos4 _).le) this
+  · have hvPos4 : 0 < v := by linarith [le_max_left c0 c1]
+    have hs := Real.rpow_pos_of_pos hvPos4 (lam : ℝ)
     have := h1 u v (huv.trans   (mul_le_mul_of_nonneg_right (min_le_right _ _) hs.le))
       (lt_of_le_of_lt (le_max_right _ _) hWitness)
     have hcast : (((μ - k :     ℚ)) : ℝ) = (μ : ℝ) - k := by push_cast; ring
     rw [hcast] at this
     exact le_trans
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.rpow_pos_of_pos hNz2 _).le) this
+      (mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.rpow_pos_of_pos hvPos4 _).le) this
 
 end ArithmeticCore.Deduction2.BinaryValues2

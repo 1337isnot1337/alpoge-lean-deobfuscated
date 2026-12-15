@@ -7,7 +7,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatementsPart3
 
 open scoped ENNReal
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 private theorem frobeniusLift_inf (A : LocalExpansionData) (q : Nat.Primes) (S S' : A.M.Sub Unit) :
@@ -39,4 +39,4 @@ theorem local_height_join_meet_bound : LocalHeightJoinMeetBound := by
   exact Closed2.heightAt_submodular (A.B.pure2 q S).1 (A.B.pure2 q S').1 (A.B.pure2 q _).1
     ((A.B.placeImage q).mono.le_map_sup S S') (rel_frobeniusLift_sup_ne_top_of_generated A q hS hS') n.pt.2
 
-end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Splitting4

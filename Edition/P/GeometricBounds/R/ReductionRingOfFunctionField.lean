@@ -61,8 +61,8 @@ theorem exists_div_of_mem_ring (cl : IntegralClosureProperties) (hRegular51 : Lo
     exact (D.V.valuation_le_one_iff _).2 (D.const p).2
   obtain ⟨c, hc, h0, hy⟩ := (cl F K _ D.phi_transcendental_and_finite.1 D.phi_transcendental_and_finite.2).2.2.1 y
   obtain ⟨d, hd, hdc⟩ := clear (isIntegral_algebraMap (x := (⟨c, hc⟩ : Algebra.adjoin F {D.φ.1})))
-  obtain ⟨e, he, hLoc5⟩ := clear hy
-  refine ⟨_, mul_mem ((D.mem_ring_generator_and_constants _).2 d) hLoc5, _, mul_mem ((D.mem_ring_generator_and_constants _).2 e) hdc,
+  obtain ⟨e, he, hClear⟩ := clear hy
+  refine ⟨_, mul_mem ((D.mem_ring_generator_and_constants _).2 d) hClear, _, mul_mem ((D.mem_ring_generator_and_constants _).2 e) hdc,
     mul_ne_zero he (mul_ne_zero hd h0), ?_⟩
   change y = _ / (_ * (_ * c))
   field_simp
@@ -93,8 +93,8 @@ theorem ker_reduction_eq_span_uniformizer (hRegular51 : LocalAlgebraProperties) 
   have hf := (h1 (D.genericFiberProjection f)).1 hf
   obtain ⟨a, ha⟩ := h2 f
   rw [generic_fiber_projection_coe, ha] at hf
-  have haMemO := (D.algebra_map_mem_iff2 a).1 ((D.V.valuation_le_one_iff _).1 hf.le)
-  obtain ⟨b, hb⟩ := (hk ⟨a, haMemO⟩).1 ((h1 _).2 hf)
+  have hValuation := (D.algebra_map_mem_iff2 a).1 ((D.V.valuation_le_one_iff _).1 hf.le)
+  obtain ⟨b, hb⟩ := (hk ⟨a, hValuation⟩).1 ((h1 _).2 hf)
   obtain rfl : a = π * b := congrArg Subtype.val hb
   have h0 : (π : F) ≠ 0 := by simpa using hπ.ne_zero
   refine Ideal.mem_span_singleton'.2 ⟨⟨f * algebraMap F K (π : F)⁻¹, (h3 _).2 ⟨(D.V.valuation_le_one_iff _).1 ?_,

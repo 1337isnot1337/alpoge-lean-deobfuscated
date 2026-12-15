@@ -51,12 +51,12 @@ theorem algebraicIndependent_of_derivations [PerfectField k] [Fintype σ] (D : �
   by_contra n
   rw [algebraicIndependent_iff] at n
   push Not at n
-  obtain ⟨F, ⟨pairedRowProduct, hFirstFamily⟩, m⟩ := exists_minimalFor_of_wellFoundedLT (fun F : MvPolynomial σ k => aeval z F = 0 ∧ F ≠ 0) totalDegree n
+  obtain ⟨F, ⟨hFRoot, hFNe⟩, m⟩ := exists_minimalFor_of_wellFoundedLT (fun F : MvPolynomial σ k => aeval z F = 0 ∧ F ≠ 0) totalDegree n
   have HF : ∀ F' : MvPolynomial σ k, F' ≠ 0 → aeval z F' = 0 → F.totalDegree ≤ F'.totalDegree := fun F' a b =>
     (le_total _ _).elim id (m ⟨b, a⟩)
   have d : ∀ j, pderiv j F = 0 := fun j => by_contra fun u => by
     have a := HF _ u (Fintype.linearIndependent_iff.1 h (fun j => aeval z (pderiv j F)) (funext fun i => by
-      simpa [pairedRowProduct] using (shiftDerivation (D i) z F).symm) j)
+      simpa [hFRoot] using (shiftDerivation (D i) z F).symm) j)
     obtain ⟨α, p, q⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.2 u) fun s => s.sum fun _ e => e
     have b := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul (coeff_pderiv F α ▸ mem_support_iff.1 p)))
     rw [Finsupp.sum_add_index' (fun _ => rfl) fun _ _ _ => rfl, Finsupp.sum_single_index rfl] at b
@@ -70,9 +70,9 @@ theorem algebraicIndependent_of_derivations [PerfectField k] [Fintype σ] (D : �
     exact mul_ne_zero (mem_support_iff.1 p) u this.symm
   obtain _ | ⟨p, hp, _⟩ := CharP.exists' k
   · have e := totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_eq_zero_iff σ F).2 fun α p j => Nat.cast_eq_zero.1 (c j α p))
-    rw [e, aeval_C, map_eq_zero] at pairedRowProduct
-    exact hFirstFamily (by rw [e, pairedRowProduct, C_0])
-  obtain ⟨j, α, a, b⟩ := exists_mem_support_not_dvd_of_forall_totalDegree_le p hp.out (linearIndepOn_frobenius p) HF hFirstFamily pairedRowProduct
+    rw [e, aeval_C, map_eq_zero] at hFRoot
+    exact hFNe (by rw [e, hFRoot, C_0])
+  obtain ⟨j, α, a, b⟩ := exists_mem_support_not_dvd_of_forall_totalDegree_le p hp.out (linearIndepOn_frobenius p) HF hFNe hFRoot
   exact b ((CharP.cast_eq_zero_iff k p _).1 (c j α a))
 
 theorem up [Finite σ] [Fintype ι] {y : σ → K} (top : IntermediateField.adjoin k (range y) = ⊤) (w : ι → σ → K)
@@ -126,12 +126,12 @@ theorem inj {B : Type} [CommRing B] [IsDomain B] [Algebra k B] [Fintype ι] (ψ 
     (u : AlgebraicIndependent k (ψ ∘ b)) (t : Algebra.trdeg k B ≤ Fintype.card ι) (s : B) (h : ψ s = 0) : s = 0 := by
   have v := (AlgebraicIndependent.of_comp ψ u).isTranscendenceBasis_of_trdeg_le_of_finite (by rwa [Cardinal.mk_fintype])
   by_contra m
-  obtain ⟨⟨r, p⟩, hrZeroCond, d⟩ := (v.isAlgebraic.1 s).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero m)
+  obtain ⟨⟨r, p⟩, hNonzero, d⟩ := (v.isAlgebraic.1 s).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero m)
   obtain ⟨Q, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval k _).le p
   have d := map_dvd ψ d
   rw [h, zero_dvd_iff] at d
   have q : Q = 0 := algebraicIndependent_iff.1 u Q ((comp_aeval_apply _ ψ Q).symm.trans d)
-  exact hrZeroCond (Subtype.ext (by simp [q]))
+  exact hNonzero (Subtype.ext (by simp [q]))
 
 theorem mem_prime_of_tangent_independent [PerfectField k] [Fintype σ] [Fintype ι] [Nonempty ι] (P : Ideal (MvPolynomial σ k)) [P.IsPrime] (x : σ → K)
     (D : ι → Derivation k K K) (h : ∀ (K : Type) [Field K] [Algebra k K] (y : σ → K), y ≠ 0 → (∀ f ∈ P, aeval y f = 0) →

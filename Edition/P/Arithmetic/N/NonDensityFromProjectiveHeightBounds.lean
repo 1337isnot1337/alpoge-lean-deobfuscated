@@ -79,9 +79,9 @@ theorem aeval_homogeneous_substitution2 {n : ℕ} {A : Type} [Field A] [Algebra 
   simp only [homogeneousSubstitution6, map_sum, map_mul, map_pow, aeval_C]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi : i ≤ μ.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hPowBound8 : aeval z V ^ μ.natDegree = aeval z V ^ (μ.natDegree - i) * aeval z V ^ i := by
+  have hPowSplit : aeval z V ^ μ.natDegree = aeval z V ^ (μ.natDegree - i) * aeval z V ^ i := by
     rw [← pow_add, Nat.sub_add_cancel hi]
-  rw [hPowBound8, Algebra.smul_def, div_pow]
+  rw [hPowSplit, Algebra.smul_def, div_pow]
   field_simp
 
 theorem exceptional_log_sum_le_finset_sum {Y : ImportedModel k K} (Δ : WeightedEquationSystem Y) {F : Type} [Field F] [NumberField F] [Algebra k F]
@@ -101,64 +101,64 @@ namespace ArithmeticCore.ImportedLogarithmicSpecialAck
 open HeightToNonDensity
 
 theorem non_density_of_projective_height_bound : HeightToNonDensityStep := by
-  intro hFiniteFibre k K _ _ _ _ Y Δ p m τ f hf F _ _ _ S
-  obtain ⟨hp, ⟨hOmega2, g, hg, hGenusLe⟩, -⟩ := id hf
+  intro hSetup k K _ _ _ _ Y Δ p m τ f hf F _ _ _ S
+  obtain ⟨hp, ⟨hfData, g, hg, hfRatio⟩, -⟩ := id hf
   let i₀ : Fin p := ⟨0, hp⟩
   let j : Fin (p + 1) := i₀.succ
-  have hfNeZero2 : f 0 ≠ 0 := by
+  have hf0NeZero : f 0 ≠ 0 := by
     rintro h
-    apply hOmega2
+    apply hfData
     simp [power2, h]
   have hT : (PiTensorProduct.tprod K fun _ => wedgeD2 k p τ : PluriForm2 k K p m) ≠ 0 := by
     rintro h
-    apply hOmega2
+    apply hfData
     simp [power2, h]
-  have hfEq : f j = g i₀ * f 0 := by
-    have h := hGenusLe i₀
+  have hfjEq : f j = g i₀ * f 0 := by
+    have h := hfRatio i₀
     simp only [power2, smul_smul] at h
     exact smul_left_injective K hT h
   obtain ⟨e, q, c, hc, hq⟩ := exists_dual_of_linearIndependent Y f
-  obtain ⟨G, hRelation3, hG, hGAtX, hC⟩ := hFiniteFibre k K Y Δ p m e τ f q c hf hq 1 one_pos
+  obtain ⟨G, hWeighted, hG, hG2, hC⟩ := hSetup k K Y Δ p m e τ f q c hf hq 1 one_pos
   obtain ⟨C, hC⟩ := hC (finrank ℚ F)
   let B : ℝ := (1 + 1) * m * ∑ w ∈ S, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) +
     C * (1 + Real.log |(discr F : ℝ)|)
   let T := (finite_setOfPred_logHeight₁_le F B).toFinset
   refine ⟨G * q 0 * ∏ a ∈ T, homogeneousSubstitution6 (minpoly k a) (q j) (q 0),
-    hRelation3 + e + ∑ a ∈ T, e * (minpoly k a).natDegree, ?_, ?_, ?_⟩
+    hWeighted + e + ∑ a ∈ T, e * (minpoly k a).natDegree, ?_, ?_, ?_⟩
   · exact (hG.mul (hq 0).1).mul (IsHomogeneous.prod _ _ _ fun a _ => homogeneous_substitution_is_homogeneous _ (hq j).1 (hq 0).1)
   · have h0 : aeval Y.x (q 0) ≠ 0 := by
       rw [(hq 0).2]
-      exact mul_ne_zero hc hfNeZero2
+      exact mul_ne_zero hc hf0NeZero
     simp only [map_mul, map_prod]
-    refine mul_ne_zero (mul_ne_zero hGAtX h0) (Finset.prod_ne_zero_iff.mpr fun a _ => ?_)
+    refine mul_ne_zero (mul_ne_zero hG2 h0) (Finset.prod_ne_zero_iff.mpr fun a _ => ?_)
     rw [aeval_homogeneous_substitution2 Y.x _ _ _ h0]
     refine mul_ne_zero (pow_ne_zero _ h0) fun h => ?_
     have ha : IsIntegral k a := (Algebra.IsIntegral.isIntegral (R := ℚ) a).tower_top
-    have hDivBound : aeval Y.x (q j) / aeval Y.x (q 0) = g i₀ := by
-      rw [(hq j).2, (hq 0).2, hfEq]
+    have hRatioEq : aeval Y.x (q j) / aeval Y.x (q 0) = g i₀ := by
+      rw [(hq j).2, (hq 0).2, hfjEq]
       field_simp
-    rw [hDivBound] at h
+    rw [hRatioEq] at h
     exact hg.transcendental i₀ ⟨minpoly k a, minpoly.ne_zero ha, h⟩
-  · intro y hy hBadCard
+  · intro y hy hNe
     by_contra hNonzero
     simp only [map_mul, map_prod] at hNonzero
-    have hyEq3 : aeval y G ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hNonzero)
+    have hGyNeZero : aeval y G ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hNonzero)
     have h0 : aeval y (q 0) ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hNonzero)
-    have hProdBound := right_ne_zero_of_mul hNonzero
+    have hRightNe := right_ne_zero_of_mul hNonzero
     let a := aeval y (q j) / aeval y (q 0)
-    have hHeightBound4 : Height.logHeight₁ a ≤ B := by
+    have hHeightLe : Height.logHeight₁ a ≤ B := by
       have hsub : (fun i => aeval y (q i)) ∘ ![j, 0] = ![aeval y (q j), aeval y (q 0)] := by
         ext i
         fin_cases i <;> rfl
       have h1 := Height.logHeight_comp_le ![j, 0] fun i => aeval y (q i)
       rw [hsub, ← Height.logHeight₁_div_eq_logHeight] at h1
-      have h2 := hC F rfl y hy hyEq3
-      have h3 := exceptional_log_sum_le_finset_sum Δ y S hBadCard
+      have h2 := hC F rfl y hy hGyNeZero
+      have h3 := exceptional_log_sum_le_finset_sum Δ y S hNe
       have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ (1 + 1) * m)
       simp only [B]
       linarith
-    have ha : a ∈ T := (Set.Finite.mem_toFinset _).mpr hHeightBound4
-    apply Finset.prod_ne_zero_iff.mp hProdBound a ha
+    have ha : a ∈ T := (Set.Finite.mem_toFinset _).mpr hHeightLe
+    apply Finset.prod_ne_zero_iff.mp hRightNe a ha
     rw [aeval_homogeneous_substitution2 y _ _ _ h0, minpoly.aeval, mul_zero]
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck

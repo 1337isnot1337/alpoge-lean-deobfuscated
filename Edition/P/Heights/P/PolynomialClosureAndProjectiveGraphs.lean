@@ -84,16 +84,16 @@ theorem elim [Fintype τ] [IsAlgClosed k] {A : Type} {u : A → σ → k} {v : A
   classical
   by_contra no
   let J : Ideal (MvPolynomial τ (MvPolynomial σ k)) := ⨅ p : A × kˣ, RingHom.ker ((eval (p.2.1 • v p.1)).comp (map (eval (u p.1))))
-  have hYMem2 : ∀ F, F ∈ J ↔ ∀ p : A × kˣ, eval (p.2.1 • v p.1) (map (eval (u p.1)) F) = 0 := fun F => Ideal.mem_iInf
-  have intCast_mulVec_eq : ∀ (P : MvPolynomial (σ ⊕ τ) k) (a : σ → k) (b : τ → k), eval b (map (eval a) (eval₂Hom (C.comp C) (Sum.elim (fun i => C (X i)) X) P)) = eval (Sum.elim a b) P :=
+  have hMemJ : ∀ F, F ∈ J ↔ ∀ p : A × kˣ, eval (p.2.1 • v p.1) (map (eval (u p.1)) F) = 0 := fun F => Ideal.mem_iInf
+  have hEvalElim : ∀ (P : MvPolynomial (σ ⊕ τ) k) (a : σ → k) (b : τ → k), eval b (map (eval a) (eval₂Hom (C.comp C) (Sum.elim (fun i => C (X i)) X) P)) = eval (Sum.elim a b) P :=
     fun P a b => DFunLike.congr_fun (ringHom_ext (f := ((eval b).comp (map (eval a))).comp (eval₂Hom (C.comp C) (Sum.elim (fun i => C (X i)) X))) (g := eval (Sum.elim a b))
       (fun c => by simp) fun i => by cases i <;> simp) P
   have r : Ideal.span (range (X : τ → MvPolynomial τ k)) ≤ (J.map (map (eval x))).radical := by
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := k), Ideal.span_le]
     rintro _ ⟨j, rfl⟩ η m
     by_contra n
-    refine no ⟨η, fun o => n (by rw [aeval_X, o]; rfl), fun P z => (intCast_mulVec_eq P x η).symm.trans (m _ (Ideal.mem_map_of_mem _ ((hYMem2 _).2 fun p => ?_)))⟩
-    exact (intCast_mulVec_eq P _ _).trans (z _ ⟨p, rfl⟩)
+    refine no ⟨η, fun o => n (by rw [aeval_X, o]; rfl), fun P z => (hEvalElim P x η).symm.trans (m _ (Ideal.mem_map_of_mem _ ((hMemJ _).2 fun p => ?_)))⟩
+    exact (hEvalElim P _ _).trans (z _ ⟨p, rfl⟩)
   obtain ⟨e, he⟩ := Ideal.exists_pow_le_of_le_radical_of_fg r (Submodule.fg_span (finite_range _))
   rw [Ideal.span, Submodule.span_pow] at he
   have hc : ∀ (φ : MvPolynomial σ k →+* k) F, map φ (homogeneousComponent e F) = homogeneousComponent (σ := τ) e (map φ F) := fun φ F => MvPolynomial.ext _ _ fun d => by
@@ -103,11 +103,11 @@ theorem elim [Fintype τ] [IsAlgClosed k] {A : Type} {u : A → σ → k} {v : A
       have m' : IsHomogeneous H e := m
       obtain ⟨F, f1, f2⟩ := (Ideal.mem_map_iff_of_surjective _ (map_surjective (eval x) fun c => ⟨C c, eval_C c⟩)).1
         (he (Submodule.span_subset_span k _ _ ((homogeneous_eq_span_variable_pow k e).le (m'.map (eval x)))))
-      refine Submodule.mem_sup.2 ⟨homogeneousComponent e F, (hYMem2 _).2 fun p => ?_, homogeneousComponent e (H - F), ?_, ?_⟩
+      refine Submodule.mem_sup.2 ⟨homogeneousComponent e F, (hMemJ _).2 fun p => ?_, homogeneousComponent e (H - F), ?_, ?_⟩
       · rw [hc]
         exact eval_homogeneous_component_of_eval_smul (fun c c0 => by
           rw [smul_smul]
-          exact (hYMem2 F).1 f1 (p.1, Units.mk0 c c0 * p.2)) e
+          exact (hMemJ F).1 f1 (p.1, Units.mk0 c c0 * p.2)) e
       · rw [homogeneousComponent_apply]
         refine sum_mem fun d o => ?_
         rw [← mul_one ((H - F).coeff d), ← smul_eq_mul, ← smul_monomial]
@@ -119,7 +119,7 @@ theorem elim [Fintype τ] [IsAlgClosed k] {A : Type} {u : A → σ → k} {v : A
   · exact one_ne_zero r1
   rintro _ ⟨a, rfl⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (v0 a)
-  have t := (hYMem2 _).1 (r2 (Submodule.smul_mem_pointwise_smul (X j ^ e) ρ _ (isHomogeneous_X_pow j e))) (a, 1)
+  have t := (hMemJ _).1 (r2 (Submodule.smul_mem_pointwise_smul (X j ^ e) ρ _ (isHomogeneous_X_pow j e))) (a, 1)
   rw [smul_eq_C_mul, map_mul, map_mul, map_C, eval_C, map_pow, map_pow, map_X, eval_X, Units.val_one, one_smul] at t
   exact (mul_eq_zero.1 t).resolve_right (pow_ne_zero _ hj)
 
@@ -138,8 +138,8 @@ theorem symm_comp_smul_comp (s : k ≃+* k) (c : k) (x : σ → k) : s.symm ∘ 
 theorem GroundRelation.slotDegree (h : GroundRelation y z) (s : k ≃+* k) : GroundRelation (fun a => s ∘ y a) fun a => s ∘ z a := fun b c η c0 hEtaNeZero2 m => by
   dsimp only at m
   have t := transport2.slotDegree (T := scaledGraph y z) m s.symm (by
-    rintro _ ⟨a, d, d', d0, hDetPos2, rfl⟩
-    exact ⟨a, _, _, (map_ne_zero s.symm).2 d0, (map_ne_zero s.symm).2 hDetPos2, by rw [Sum.comp_elim, symm_comp_smul_comp, symm_comp_smul_comp]⟩)
+    rintro _ ⟨a, d, d', d0, hdPrimeNe, rfl⟩
+    exact ⟨a, _, _, (map_ne_zero s.symm).2 d0, (map_ne_zero s.symm).2 hdPrimeNe, by rw [Sum.comp_elim, symm_comp_smul_comp, symm_comp_smul_comp]⟩)
   rw [Sum.comp_elim, symm_comp_smul_comp] at t
   obtain ⟨c', e⟩ := h b _ _ ((map_ne_zero s.symm).2 c0) (fun o => hEtaNeZero2 (funext fun i => (map_eq_zero s.symm).1 (congrFun o i))) t
   exact ⟨s c', funext fun i => (s.symm_apply_eq.1 (congrFun e i)).trans (map_mul s _ _)⟩
@@ -150,9 +150,9 @@ theorem GroundRelation.comp_of_proportional (h : GroundRelation y z) (ρ : G →
   obtain ⟨d, d0, r⟩ := q b c c0
   rw [r] at m
   refine h (ρ b) d η d0 hEtaNeZero2 (transport2.mem_of_comp m id ?_)
-  rintro _ ⟨a, f, f', hAtZero3, hEvalNeZero6, rfl⟩
-  obtain ⟨d, d0, r⟩ := q a f hAtZero3
-  exact ⟨ρ a, d, f', d0, hEvalNeZero6, by rw [r]; rfl⟩
+  rintro _ ⟨a, f, f', hfCond, hfPrimeCond, rfl⟩
+  obtain ⟨d, d0, r⟩ := q a f hfCond
+  exact ⟨ρ a, d, f', d0, hfPrimeCond, by rw [r]; rfl⟩
 
 theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClosed k] (g : GroundRelation y z) (g' : GroundRelation y z') (z0 : ∀ a, z a ≠ 0) (hZAux10 : ∀ a, z' a ≠ 0)
     (h : y b ∈ transport2 {w | ∃ a ∈ S, ∃ c : k, c ≠ 0 ∧ w = c • y a}) :
@@ -161,11 +161,11 @@ theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClos
   obtain ⟨η, hEtaNeZero2, m⟩ := elim (u := fun p : S × kˣ => p.2.1 • y p.1) (v := fun p => z p.1) (fun p => z0 _) (x := y b) (transport2.mem_of_comp h id (by
     rintro _ ⟨a, o, c, c0, rfl⟩
     exact ⟨(⟨a, o⟩, Units.mk0 c c0), rfl⟩))
-  obtain ⟨η', hEtaSpec3, m'⟩ := elim (v := fun p : (S × kˣ) × kˣ => z' p.1.1) (fun p => hZAux10 _) m
+  obtain ⟨η', hEta, m'⟩ := elim (v := fun p : (S × kˣ) × kˣ => z' p.1.1) (fun p => hZAux10 _) m
   obtain ⟨c, rfl⟩ := g b 1 η one_ne_zero hEtaNeZero2 (by
     rw [one_smul]
     exact transport2.mem_of_comp m id (by rintro _ ⟨p, rfl⟩; exact ⟨p.1.1, _, _, p.1.2.ne_zero, p.2.ne_zero, rfl⟩))
-  obtain ⟨c', rfl⟩ := g' b 1 η' one_ne_zero hEtaSpec3 (by
+  obtain ⟨c', rfl⟩ := g' b 1 η' one_ne_zero hEta (by
     have t := transport2.mem_of_comp (T := scaledGraph y z') m' (Sum.elim (Sum.inl ∘ Sum.inl) Sum.inr) (by
       rintro _ ⟨p, rfl⟩
       exact ⟨p.1.1.1, _, _, p.1.1.2.ne_zero, p.2.ne_zero, Sum.comp_elim _ _ _⟩)
@@ -173,7 +173,7 @@ theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClos
     rw [one_smul]
     exact t)
   have c0 : c ≠ 0 := left_ne_zero_of_smul hEtaNeZero2
-  have hCNeZero : c' ≠ 0 := left_ne_zero_of_smul hEtaSpec3
+  have hcPrimeNe : c' ≠ 0 := left_ne_zero_of_smul hEta
   refine ⟨fun e p o => ?_, fun e p o => ?_⟩
   · obtain ⟨P, hP⟩ := right_base_of_compatible_forms (σ := σ ⊕ τ) p fun i => X (.inr i)
     simp only [eval_X] at hP
@@ -184,7 +184,7 @@ theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClos
     have t : ∀ (x : σ → k) (d d' : k) a, eval (Sum.elim (Sum.elim x (d • z a)) (d' • z' a)) P = (d * d') ^ e * p ⬝ᵥ fun w => ∏ s, z a (w s).1 * z' a (w s).2 := fun x d d' a => by
       rw [hP, ← homogeneous_dot_smul p (d * d') fun i => z a i.1 * z' a i.2]
       simp only [map_mul, eval_X, Sum.elim_inl, Sum.elim_inr, Pi.smul_apply, smul_eq_mul, mul_mul_mul_comm d _ d']
-    refine (mul_eq_zero.1 ((t _ c c' b).symm.trans (m' P ?_))).resolve_left (pow_ne_zero _ (mul_ne_zero c0 hCNeZero))
+    refine (mul_eq_zero.1 ((t _ c c' b).symm.trans (m' P ?_))).resolve_left (pow_ne_zero _ (mul_ne_zero c0 hcPrimeNe))
     rintro _ ⟨q, rfl⟩
     exact (t _ _ _ _).trans (mul_eq_zero_of_right _ (o _ q.1.1.1.2))
 

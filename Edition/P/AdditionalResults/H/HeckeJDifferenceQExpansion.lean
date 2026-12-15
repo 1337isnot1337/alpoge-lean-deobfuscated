@@ -38,10 +38,10 @@ private lemma exists_q_mul_j_holomorphic : ∃ J : ℂ → ℂ, DifferentiableOn
     have hy0 : 0 < y := hy ▸ div_pos (neg_pos.2 (Real.log_neg hrPos hr1)) (by positivity)
     let τ : ℍ := ⟨(y : ℂ) * Complex.I, by rw [Complex.mul_I_im, Complex.ofReal_re]; exact hy0⟩
     have hq : ‖qParam 1 (τ : ℂ)‖ = r := by
-      have hMapAux4 : (τ : ℂ).im = y := by
+      have hTauIm : (τ : ℂ).im = y := by
         change ((y : ℂ) * Complex.I).im = y
         rw [Complex.mul_I_im, Complex.ofReal_re]
-      rw [norm_qParam, hMapAux4, hy]
+      rw [norm_qParam, hTauIm, hy]
       have : -2 * π * (-Real.log r / (2 * π)) / 1 = Real.log r := by
         field_simp
       rw [this, Real.exp_log hrPos]
@@ -82,16 +82,16 @@ private lemma qParam_one_eq_pow {m : ℕ} (hm : 0 < m) (τ : ℍ) :
 
 private lemma qParam_heckeAct_eq {m : ℕ} {x : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m) (τ : ℍ) :
     qParam 1 (heckeAct x τ : ℂ) = rootOfUnityFactor x * qParam m τ ^ (x.1 ^ 2) := by
-  obtain ⟨hDep2, hm0, -⟩ := mem_heckeReps_iff.1 hx
+  obtain ⟨hDet34, hm0, -⟩ := mem_heckeReps_iff.1 hx
   have ha : (x.1 : ℂ) ≠ 0 := by
     rintro h
-    exact hm0 (by rw [← hDep2, Nat.cast_eq_zero.1 h, zero_mul])
+    exact hm0 (by rw [← hDet34, Nat.cast_eq_zero.1 h, zero_mul])
   have hd : (x.2.2 : ℂ) ≠ 0 := by
     rintro h
-    exact hm0 (by rw [← hDep2, Nat.cast_eq_zero.1 h, mul_zero])
+    exact hm0 (by rw [← hDet34, Nat.cast_eq_zero.1 h, mul_zero])
   rw [coe_heckeAct hx, rootOfUnityFactor, qParam, qParam, ← Complex.exp_nat_mul, ← Complex.exp_add]
   congr 1
-  rw [← hDep2]
+  rw [← hDet34]
   push_cast
   field_simp
   ring
@@ -117,8 +117,8 @@ private lemma auxDiff_qParam_eq {J : ℂ → ℂ} (hIndexJ : ∀ τ : ℍ, qPara
 private lemma auxDiff_differentiableOn {J : ℂ → ℂ} (hIndexJ : DifferentiableOn ℂ J (ball 0 1))
     {m : ℕ} (hm : 0 < m) {x : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m) :
     DifferentiableOn ℂ (auxDifference J m x) (ball 0 1) := by
-  obtain ⟨hDep2, hm0, -⟩ := mem_heckeReps_iff.1 hx
-  have ha : x.1 ^ 2 ≠ 0 := pow_ne_zero _ fun h ↦ hm0 (by rw [← hDep2, h, zero_mul])
+  obtain ⟨hDet34, hm0, -⟩ := mem_heckeReps_iff.1 hx
+  have ha : x.1 ^ 2 ≠ 0 := pow_ne_zero _ fun h ↦ hm0 (by rw [← hDet34, h, zero_mul])
   have h1 : Set.MapsTo (fun t : ℂ ↦ t ^ m) (ball 0 1) (ball 0 1) := fun t ht ↦ by
     simp only [mem_ball, dist_zero_right, norm_pow] at ht ⊢
     exact pow_lt_one₀ (norm_nonneg _) ht hm.ne'
@@ -132,22 +132,22 @@ private lemma auxDiff_differentiableOn {J : ℂ → ℂ} (hIndexJ : Differentiab
     (((differentiableOn_const _).mul (hp _)).mul
       (hIndexJ.comp ((differentiableOn_const _).mul (hp _)) h2))
 
-private lemma norm_auxDiff_zero_of_not_square {J : ℂ → ℂ} (hJNonneg : J 0 = 1) {m : ℕ} (hsq : ¬IsSquare m)
+private lemma norm_auxDiff_zero_of_not_square {J : ℂ → ℂ} (hJZero4 : J 0 = 1) {m : ℕ} (hsq : ¬IsSquare m)
     {x : ℕ × ℕ × ℕ} (hx : x ∈ heckeReps m) : ‖auxDifference J m x 0‖ = 1 := by
-  obtain ⟨hDep2, hm0, -⟩ := mem_heckeReps_iff.1 hx
-  have ha : x.1 ^ 2 ≠ 0 := pow_ne_zero _ fun h ↦ hm0 (by rw [← hDep2, h, zero_mul])
+  obtain ⟨hDet34, hm0, -⟩ := mem_heckeReps_iff.1 hx
+  have ha : x.1 ^ 2 ≠ 0 := pow_ne_zero _ fun h ↦ hm0 (by rw [← hDet34, h, zero_mul])
   have hNonzero : x.1 ^ 2 ≠ m := fun h ↦ hsq ⟨x.1, by rw [← h, sq]⟩
   rcases lt_or_gt_of_ne hNonzero with h | h
   · have he : maxDegree m x = m := max_eq_left h.le
-    simp [auxDifference, he, hJNonneg, zero_pow (Nat.sub_ne_zero_of_lt h), zero_pow ha, zero_pow hm0]
+    simp [auxDifference, he, hJZero4, zero_pow (Nat.sub_ne_zero_of_lt h), zero_pow ha, zero_pow hm0]
   · have he : maxDegree m x = x.1 ^ 2 := max_eq_right h.le
-    simp [auxDifference, he, hJNonneg, zero_pow (Nat.sub_ne_zero_of_lt h), zero_pow ha, zero_pow hm0,
+    simp [auxDifference, he, hJZero4, zero_pow (Nat.sub_ne_zero_of_lt h), zero_pow ha, zero_pow hm0,
       norm_rootOfUnityFactor]
 
 private lemma dvd_sum_maxExponent (m : ℕ) : m ∣ ∑ x ∈ heckeReps m, maxDegree m x := by
   have hdisj : (m.divisorsAntidiagonal : Set (ℕ × ℕ)).PairwiseDisjoint
       fun ad ↦ (Finset.range ad.2).image fun b ↦ (ad.1, b, ad.2) := by
-    intro ad _ weights_div _ hNonzero
+    intro ad _ hIndexMem _ hNonzero
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
     obtain ⟨b, -, rfl⟩ := Finset.mem_image.1 hx
@@ -155,10 +155,10 @@ private lemma dvd_sum_maxExponent (m : ℕ) : m ∣ ∑ x ∈ heckeReps m, maxDe
     simp only [Prod.mk.injEq] at h
     exact hNonzero (Prod.ext h.1 h.2.2).symm
   rw [heckeReps, Finset.sum_biUnion hdisj]
-  refine Finset.dvd_sum fun ad hDep2 ↦ ?_
+  refine Finset.dvd_sum fun ad hDet34 ↦ ?_
   rw [Finset.sum_image fun b _ c _ h ↦ by simpa using h]
   simp only [maxDegree, Finset.sum_const, Finset.card_range, smul_eq_mul]
-  obtain ⟨hmul, -⟩ := Nat.mem_divisorsAntidiagonal.1 hDep2
+  obtain ⟨hmul, -⟩ := Nat.mem_divisorsAntidiagonal.1 hDet34
   rcases le_total m (ad.1 ^ 2) with h | h
   · rw [max_eq_right h]
     exact ⟨ad.1, by rw [← hmul]; ring⟩
@@ -168,25 +168,25 @@ private lemma dvd_sum_maxExponent (m : ℕ) : m ∣ ∑ x ∈ heckeReps m, maxDe
 theorem exists_qExpansion_prod_j_diff {m : ℕ} (hm : 0 < m) (hsq : ¬IsSquare m) :
     ∃ a : ℕ, ∃ c : ℕ → ℂ, ‖c 0‖ = 1 ∧ HasQExpansionWithPole 1 a c
       fun τ ↦ ∏ x ∈ heckeReps m, (jInvariant τ - jInvariant (heckeAct x τ)) := by
-  obtain ⟨J, hJAux2, hJNonneg, hIndexJ⟩ := exists_q_mul_j_holomorphic
+  obtain ⟨J, hJDiff, hJZero4, hIndexJ⟩ := exists_q_mul_j_holomorphic
   have : NeZero m := ⟨hm.ne'⟩
   set f : ℍ → ℂ := fun τ ↦ ∏ x ∈ heckeReps m, (jInvariant τ - jInvariant (heckeAct x τ))
     with hf
   let G : ℂ → ℂ := fun t ↦ ∏ x ∈ heckeReps m, auxDifference J m x t
   let E := ∑ x ∈ heckeReps m, maxDegree m x
-  have hG2 : DifferentiableOn ℂ G (ball 0 1) :=
-    DifferentiableOn.fun_finsetProd fun x hx ↦ auxDiff_differentiableOn hJAux2 hm hx
+  have hGDiff : DifferentiableOn ℂ G (ball 0 1) :=
+    DifferentiableOn.fun_finsetProd fun x hx ↦ auxDiff_differentiableOn hJDiff hm hx
   have hGf : ∀ τ : ℍ, G (qParam m τ) = qParam m τ ^ E * f τ := by
     intro τ
     simp only [G, f, E, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun x hx ↦ auxDiff_qParam_eq hIndexJ hm hx τ
   let e : ℕ → ℂ := fun n ↦ (n ! : ℂ)⁻¹ * iteratedDeriv n G 0
-  have hExp : HasQExpansionWithPole m E e f := by
+  have hEtaProp : HasQExpansionWithPole m E e f := by
     intro τ
     have hT : qParam m τ ∈ ball (0 : ℂ) 1 := by
       simpa using UpperHalfPlane.norm_qParam_lt_one m τ
     rw [← hGf]
-    convert Complex.hasSum_taylorSeries_on_ball hG2 hT using 1
+    convert Complex.hasSum_taylorSeries_on_ball hGDiff hT using 1
     ext n
     simp only [e, sub_zero, smul_eq_mul, Algebra.algebraMap_self, RingHom.id_apply]
     ring
@@ -196,9 +196,9 @@ theorem exists_qExpansion_prod_j_diff {m : ℕ} (hm : 0 < m) (hsq : ¬IsSquare m
     intro τ
     rw [h, h, modularPoly_smul_invariant, jInvariant_smul]
   have hE : E % m = 0 := Nat.mod_eq_zero_of_dvd (dvd_sum_maxExponent m)
-  refine ⟨E / m, fun n ↦ e (m * n + E % m), ?_, hExp.level_one_of_translation_invariant2 hm hper⟩
+  refine ⟨E / m, fun n ↦ e (m * n + E % m), ?_, hEtaProp.level_one_of_translation_invariant2 hm hper⟩
   simp only [hE, mul_zero, add_zero, e, Nat.factorial_zero, Nat.cast_one, inv_one, one_mul,
     iteratedDeriv_zero, G, norm_prod]
-  exact Finset.prod_eq_one fun x hx ↦ norm_auxDiff_zero_of_not_square hJNonneg hsq hx
+  exact Finset.prod_eq_one fun x hx ↦ norm_auxDiff_zero_of_not_square hJZero4 hsq hx
 
 end ModularInvariant

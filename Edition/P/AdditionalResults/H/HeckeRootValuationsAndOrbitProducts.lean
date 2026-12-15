@@ -24,12 +24,12 @@ theorem valuation_correction_term_lt (d1 : ∀ k, Ψ.degreeOf k ≤ p) (d2 : Ψ.
       O.valuation x ^ p * max (O.valuation z ^ p) (O.valuation x) := by
   set A := O.valuation x
   set B := O.valuation z
-  have hEstimate14 : 0 < A := zero_lt_one.trans hx
+  have hAPos15 : 0 < A := zero_lt_one.trans hx
   have hp : O.valuation (p : ℂ) ≤ 1 := by simp
   rw [map_mul]
   refine (mul_le_of_le_one_left' hp).trans_lt ?_
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
-  refine O.valuation.map_sum_lt (mul_pos (pow_pos hEstimate14 _) (lt_max_of_lt_right hEstimate14)).ne' fun m hm ↦ ?_
+  refine O.valuation.map_sum_lt (mul_pos (pow_pos hAPos15 _) (lt_max_of_lt_right hAPos15)).ne' fun m hm ↦ ?_
   have a := MvPolynomial.degreeOf_le_iff.1 (d1 0) m hm
   have b := MvPolynomial.degreeOf_le_iff.1 (d1 1) m hm
   have c := (MvPolynomial.le_totalDegree hm).trans_lt d2
@@ -41,13 +41,13 @@ theorem valuation_correction_term_lt (d1 : ∀ k, Ψ.degreeOf k ≤ p) (d2 : Ψ.
   have h1 : A ^ m 0 ≤ A ^ p := pow_le_pow_right₀ hx.le a
   rcases le_or_gt B 1 with hB | hB
   · exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos h1
-      (((pow_le_one₀ zero_le hB).trans_lt hx).trans_le (le_max_right _ _)) zero_le (pow_pos hEstimate14 _)
+      (((pow_le_one₀ zero_le hB).trans_lt hx).trans_le (le_max_right _ _)) zero_le (pow_pos hAPos15 _)
   rcases b.lt_or_eq with b | b
   · exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos h1
-      ((pow_lt_pow_right₀ hB b).trans_le (le_max_left _ _)) zero_le (pow_pos hEstimate14 _)
+      ((pow_lt_pow_right₀ hB b).trans_le (le_max_left _ _)) zero_le (pow_pos hAPos15 _)
   · rw [b]
     exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (pow_lt_pow_right₀ hx (by omega)) (le_max_left _ _) zero_le
-      (lt_max_of_lt_right hEstimate14)
+      (lt_max_of_lt_right hAPos15)
 
 theorem root_valuation_dichotomy (d1 : ∀ k, Ψ.degreeOf k ≤ p) (d2 : Ψ.totalDegree < 2 * p) (hx : 1 < O.valuation x)
     (h : (z - x ^ p) * (z ^ p - x) + p * MvPolynomial.aeval ![x, z] Ψ = 0) :
@@ -81,17 +81,17 @@ theorem valuation_inv_sum_mixed_roots (hp : 1 < p) (hx : 1 < O.valuation x) (h :
 theorem valuation_inv_sum_small_roots (hp : Odd p) (hx : 1 < O.valuation x) (h2 : O.valuation 2 = 1)
     (h : O.valuation (z ^ p - x) < O.valuation x) (h' : O.valuation (z' ^ p - x) < O.valuation x) :
     O.valuation (z⁻¹ + z'⁻¹) ^ p * O.valuation x = 1 := by
-  have hEstimate14 := zero_lt_one.trans hx
+  have hAPos15 := zero_lt_one.trans hx
   have a := small h
   have b := small h'
   have e : O.valuation z = O.valuation z' := (pow_left_inj₀ zero_le zero_le hp.pos.ne').1 (a.trans b.symm)
   have z0 : z ≠ 0 := by
     rintro rfl
-    simp [← a, hp.pos.ne'] at hEstimate14
-  have hOneLeZ2 : z' ≠ 0 := by
+    simp [← a, hp.pos.ne'] at hAPos15
+  have hzNeZero : z' ≠ 0 := by
     rintro rfl
-    simp [← b, hp.pos.ne'] at hEstimate14
-  have r : z / z' ∈ O := (O.valuation_le_one_iff _).1 (by simp [e, hOneLeZ2])
+    simp [← b, hp.pos.ne'] at hAPos15
+  have r : z / z' ∈ O := (O.valuation_le_one_iff _).1 (by simp [e, hzNeZero])
   have c : O.valuation (z / z' + 1) = 1 := by
     refine ((O.valuation_le_one_iff _).2 (add_mem r (one_mem O))).eq_of_not_lt fun c ↦ ?_
     obtain ⟨s, hs⟩ := hp.add_dvd_pow_add_pow (⟨_, r⟩ : O) 1
@@ -99,18 +99,18 @@ theorem valuation_inv_sum_small_roots (hp : Odd p) (hx : 1 < O.valuation x) (h2 
     have d : O.valuation (z ^ p + z' ^ p) < O.valuation x := by
       rw [show z ^ p + z' ^ p = z' ^ p * ((z / z') ^ p + 1) by rw [div_pow]; field_simp, hs', map_mul, map_mul,
         map_pow, b]
-      exact mul_lt_of_lt_one_right hEstimate14 ((mul_le_of_le_one_right' (O.valuation_le_one s)).trans_lt c)
+      exact mul_lt_of_lt_one_right hAPos15 ((mul_le_of_le_one_right' (O.valuation_le_one s)).trans_lt c)
     have := O.valuation.map_sub_lt (O.valuation.map_sub_lt d h) h'
     rw [show z ^ p + z' ^ p - (z ^ p - x) - (z' ^ p - x) = 2 * x by ring, map_mul, h2, one_mul] at this
     exact this.false
   rw [show z⁻¹ + z'⁻¹ = z⁻¹ * (z / z' + 1) by field_simp; ring, map_mul, c, mul_one, map_inv₀, inv_pow, a,
-    inv_mul_cancel₀ hEstimate14.ne']
+    inv_mul_cancel₀ hAPos15.ne']
 
 theorem exists_distinct_and_inv_sum_valuation (hp : Odd p) (p1 : 1 < p) (d1 : ∀ k, Ψ.degreeOf k ≤ p) (d2 : Ψ.totalDegree < 2 * p)
     (hx : 1 < O.valuation x) (h2 : O.valuation 2 = 1) {r : Option (Fin p) → ℂ}
     (h : ∀ z, ∏ B, (z - r B) = (z - x ^ p) * (z ^ p - x) + p * MvPolynomial.aeval ![x, z] Ψ) :
     (∃ B, r B ≠ r none) ∧ ∀ B B', B ≠ B' → O.valuation ((r B)⁻¹ + (r B')⁻¹) ^ p * O.valuation x = 1 := by
-  have hEstimate14 := zero_lt_one.trans hx
+  have hAPos15 := zero_lt_one.trans hx
   have hr (B) := root_valuation_dichotomy d1 d2 hx ((h (r B)).symm.trans (Finset.prod_eq_zero (Finset.mem_univ B) (sub_self _)))
   have h0 : ∏ B, O.valuation (r B) = O.valuation x ^ (p + 1) := by
     have a := valuation_correction_term_lt d1 d2 hx 0
@@ -139,9 +139,8 @@ theorem exists_distinct_and_inv_sum_valuation (hp : Odd p) (p1 : 1 < p) (d1 : �
   · exact valuation_inv_sum_mixed_roots p1 hx (small a) b
   · exact valuation_inv_sum_small_roots hp hx h2 a b
 
-theorem exists_invariant_valuation_one (hp : p.Prime) (Γ : Subgroup (RingAut ℂ)) {R : Set ℂ} (f : R.Finite) (hR :
-    ∀ σ ∈ Γ, ∀ z ∈ R, σ z ∈ R)
-    {N : ℕ} (hN : ∀ σ ∈ Γ, ∀ z ∈ R, (σ ^ N) z = z) (shiftedPoint : ¬p ∣ N) (hz : z ∈ R) (hz' : z' ∈ R) (n : z ≠ z')
+theorem exists_invariant_valuation_one (hp : p.Prime) (Γ : Subgroup (RingAut ℂ)) {R : Set ℂ} (f : R.Finite) (hR : ∀ σ ∈ Γ, ∀ z ∈ R, σ z ∈ R)
+    {N : ℕ} (hN : ∀ σ ∈ Γ, ∀ z ∈ R, (σ ^ N) z = z) (hNotDvd31 : ¬p ∣ N) (hz : z ∈ R) (hz' : z' ∈ R) (n : z ≠ z')
     (hWitness : ∀ a ∈ R, ∀ b ∈ R, a ≠ b → O.valuation (a⁻¹ + b⁻¹) ^ p * O.valuation x = 1) :
     ∃ F m, ¬p ∣ m ∧ (∀ σ ∈ Γ, σ F = F) ∧ O.valuation (F ^ p * x ^ m) = 1 := by
   classical
@@ -154,7 +153,7 @@ theorem exists_invariant_valuation_one (hp : p.Prime) (Γ : Subgroup (RingAut �
   let b : S := ⟨z', hz'⟩
   refine ⟨∏ q : ρ.range, ((q.1 a : ℂ)⁻¹ + (q.1 b : ℂ)⁻¹), Fintype.card ρ.range, fun h ↦ ?_, fun σ hσ ↦ ?_, ?_⟩
   · obtain ⟨⟨_, σ, rfl⟩, hq⟩ := exists_prime_orderOf_dvd_card p h
-    refine shiftedPoint (hq ▸ orderOf_dvd_of_pow_eq_one (Subtype.ext ?_))
+    refine hNotDvd31 (hq ▸ orderOf_dvd_of_pow_eq_one (Subtype.ext ?_))
     change ρ σ ^ N = 1
     rw [← map_pow]
     ext c
@@ -206,14 +205,14 @@ theorem pow_eq_one_of_projective_commute {p : ℕ} [Fact p.Prime] (hp : Odd p) {
       rw [hk, Nat.add_sub_cancel]; ring
     rw [this, pow_succ, pow_mul, h3, smul_pow, pow_mul, ZMod.pow_card_sub_one_eq_one (neg_ne_zero.2 hd)]
     simp
-  have h6 : N ^ p ^ 2 = N := by
+  have hNPowEq : N ^ p ^ 2 = N := by
     generalize N.trace / 2 = a, -(N * φ).trace / (2 * φ.det) = b at h4
     rw [h4, add_pow_char_pow_of_commute _ _ ((Commute.one_left _).smul_left _), smul_pow, smul_pow, h5,
       ZMod.pow_card_pow, ZMod.pow_card_pow, one_pow]
   have u : IsUnit N := ((isUnit_iff_isUnit_det M).2 hM).pow 2
   rw [pow_mul]
   refine u.mul_right_cancel ?_
-  rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_pow _ _ (Fact.out : p.Prime).pos), h6, one_mul]
+  rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_pow _ _ (Fact.out : p.Prime).pos), hNPowEq, one_mul]
 
 end
 end LargeGaloisImages.G

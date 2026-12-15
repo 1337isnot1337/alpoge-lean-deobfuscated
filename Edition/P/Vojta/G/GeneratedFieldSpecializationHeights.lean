@@ -124,8 +124,8 @@ private lemma val_ratCast [CharZero K] [CharZero F] (z : RationalPoint2 K F) (r 
     rw [Rat.cast_def, div_mul_cancel₀]
     exact_mod_cast r.den_nz
   rw [e2, val_intCast2, val_natCast2] at e1
-  have e3 : (r : F) = r.num / r.den := Rat.cast_def r
-  rw [e3, eq_div_iff (by exact_mod_cast r.den_nz)]
+  have hRatCast : (r : F) = r.num / r.den := Rat.cast_def r
+  rw [hRatCast, eq_div_iff (by exact_mod_cast r.den_nz)]
   exact e1.symm
 
 end Value

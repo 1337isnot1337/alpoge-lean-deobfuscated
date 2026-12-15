@@ -49,17 +49,17 @@ theorem dehomogenized_height_le [NumberField K] {F : BinaryPolynomial K} {n : �
     · show m 0 = m' 0
       omega
     · exact h3
-  have hSelection : ∀ j, (dehomogenize2 F).coeff j = ∑ m ∈ F.support, if j = m 1 then F.coeff m else 0 := fun j => by
+  have hCoeffEq : ∀ j, (dehomogenize2 F).coeff j = ∑ m ∈ F.support, if j = m 1 then F.coeff m else 0 := fun j => by
     rw [D.dehomogenize_eq_sum, finset_sum_coeff]
     simp only [coeff_C_mul_X_pow]
   have hsub : (dehomogenize2 F).support ⊆ F.support.image fun m => m 1 := fun j hj => by
-    rw [Polynomial.mem_support_iff, hSelection] at hj
+    rw [Polynomial.mem_support_iff, hCoeffEq] at hj
     obtain ⟨m, hm, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero hj
     exact Finset.mem_image.2 ⟨m, hm, (ite_ne_right_iff.1 h).1.symm⟩
   refine (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => D.TranscendenceBasisAlgSize.height_nonneg4 _).trans ?_
   rw [Finset.sum_image hinj]
   refine le_of_eq (Finset.sum_congr rfl fun m hm => ?_)
-  rw [hSelection, Finset.sum_eq_single_of_mem m hm fun m' hm' hNonzero => if_neg fun h => hNonzero (hinj hm' hm h.symm), if_pos rfl]
+  rw [hCoeffEq, Finset.sum_eq_single_of_mem m hm fun m' hm' hMNe => if_neg fun h => hMNe (hinj hm' hm h.symm), if_pos rfl]
 
 theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algebra.IsAlgebraic K (AlgebraicClosure K)] (C : SaturatedFiltration Ω) (s : Ω) (l : ℕ) {G : K[X][X]}
     (hm : G.Monic) (hIndexWeightEq : G.natDegree = C.coveringDegree) (h2 : 2 ≤ C.coveringDegree) (htSpec : AlgNumbers⟮C.t, s⟯ = ⊤)
@@ -70,16 +70,16 @@ theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algeb
       h ∣ norm2 G ((l : K[X][X]) * derivative G - coeffwiseDerivative2 G) → h.natDegree + C.coveringDegree < (norm2 G (derivative G)).natDegree) ∧
       Irreducible (G.map (mapRingHom (algebraMap K (AlgebraicClosure K)))) := by
   have : FiniteDimensional AlgNumbers⟮C.t⟯ Ω := C.finite
-  let baseHom : K[X] →+* AlgNumbers⟮C.t⟯ := eval₂RingHom ((algebraMap AlgNumbers AlgNumbers⟮C.t⟯).comp i) (AdjoinSimple.gen AlgNumbers C.t)
+  let evalHom : K[X] →+* AlgNumbers⟮C.t⟯ := eval₂RingHom ((algebraMap AlgNumbers AlgNumbers⟮C.t⟯).comp i) (AdjoinSimple.gen AlgNumbers C.t)
   set ψ : K[X] →+* Ω := eval₂RingHom ((algebraMap AlgNumbers Ω).comp i) C.t with hPsiEq
-  have hψ : (algebraMap AlgNumbers⟮C.t⟯ Ω).comp baseHom = ψ := Polynomial.ringHom_ext (fun r => by simp [baseHom, ψ]) (by simp [baseHom, ψ])
-  have hRealization : ∀ P : K[X][X], aeval s (P.map baseHom) = P.eval₂ ψ s := fun P => by rw [aeval_def, eval₂_map, hψ]
+  have hψ : (algebraMap AlgNumbers⟮C.t⟯ Ω).comp evalHom = ψ := Polynomial.ringHom_ext (fun r => by simp [evalHom, ψ]) (by simp [evalHom, ψ])
+  have hAevalMap : ∀ P : K[X][X], aeval s (P.map evalHom) = P.eval₂ ψ s := fun P => by rw [aeval_def, eval₂_map, hψ]
   have htop : AlgNumbers⟮C.t⟯⟮s⟯ = ⊤ :=
     restrictScalars_eq_top_iff.1 (by rw [adjoin_adjoin_left, Set.singleton_union]; exact htSpec)
   have hsi : IsIntegral AlgNumbers⟮C.t⟯ s := .of_finite _ s
-  have hMapEqMinpoly : G.map baseHom = minpoly AlgNumbers⟮C.t⟯ s := by
-    refine eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hsi) (hm.map baseHom)
-      (minpoly.dvd _ s (by rw [hRealization]; exact hs)) ?_
+  have hMapEqMinpoly : G.map evalHom = minpoly AlgNumbers⟮C.t⟯ s := by
+    refine eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hsi) (hm.map evalHom)
+      (minpoly.dvd _ s (by rw [hAevalMap]; exact hs)) ?_
     have := IntermediateField.adjoin.finrank hsi
     rw [htop, IntermediateField.finrank_top'] at this
     rw [hm.natDegree_map, hIndexWeightEq, ← this]
@@ -94,20 +94,20 @@ theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algeb
       congr 1
       simp [e, adjoinRootEquivAdjoin_apply_root]
     rw [← he, Algebra.norm_eq_of_algEquiv]
-  have hres : ∀ H : K[X][X], baseHom (norm2 G H) = Algebra.norm AlgNumbers⟮C.t⟯ (H.eval₂ ψ s) := fun H => by
-    rw [norm2, D.map_adjoin_root_norm_mk baseHom hm, hMapEqMinpoly, hnorm, hRealization]
+  have hres : ∀ H : K[X][X], evalHom (norm2 G H) = Algebra.norm AlgNumbers⟮C.t⟯ (H.eval₂ ψ s) := fun H => by
+    rw [norm2, D.map_adjoin_root_norm_mk evalHom hm, hMapEqMinpoly, hnorm, hAevalMap]
   have hd := derivation_eval_bivariate2 C i s G
   rw [← hPsiEq, hs, map_zero] at hd
   have hf : ((l : K[X][X]) * derivative G - coeffwiseDerivative2 G).eval₂ ψ s = (derivative G).eval₂ ψ s * ((l : Ω) + C.d s) := by
     rw [eval₂_sub, eval₂_mul, eval₂_natCast]
     linear_combination hd
   have hG' : (derivative G).eval₂ ψ s ≠ 0 := by
-    rw [← hRealization, ← derivative_map, hMapEqMinpoly]
+    rw [← hAevalMap, ← derivative_map, hMapEqMinpoly]
     exact (Algebra.IsSeparable.isSeparable _ s).aeval_derivative_ne_zero (minpoly.aeval _ s)
-  have hΔ : baseHom (norm2 G (derivative G)) ≠ 0 := by
+  have hΔ : evalHom (norm2 G (derivative G)) ≠ 0 := by
     rw [hres]
     exact Algebra.norm_ne_zero_iff.2 hG'
-  have hρ : ∀ P, ((baseHom P : AlgNumbers⟮C.t⟯) : Ω) = aeval C.t (P.map i) := fun P => by
+  have hρ : ∀ P, ((evalHom P : AlgNumbers⟮C.t⟯) : Ω) = aeval C.t (P.map i) := fun P => by
     rw [aeval_def, eval₂_map]
     exact congrArg (fun f => f P) hψ
   refine ⟨fun h => hΔ (by rw [h, map_zero]), ?_, ?_⟩
@@ -115,20 +115,20 @@ theorem degree_bound_and_absolute_irreducibility (i : K →+* AlgNumbers) [Algeb
     have hΦ := hres ((l : K[X][X]) * derivative G - coeffwiseDerivative2 G)
     rw [hf, map_mul, ← hres, hk, hm', map_mul, map_mul, mul_assoc] at hΦ
     rw [hk, map_mul] at hΔ
-    have hAuxBound6 := mul_left_cancel₀ (left_ne_zero_of_mul hΔ) hΦ
-    have hhNonneg2 : h ≠ 0 := fun h0 => left_ne_zero_of_mul hΔ (by rw [h0, map_zero])
-    have hkReal : k ≠ 0 := fun h0 => right_ne_zero_of_mul hΔ (by rw [h0, map_zero])
-    have hN := hR (m.map i) (k.map i) (Polynomial.map_ne_zero hkReal) (by rw [← hρ, ← hρ, hAuxBound6]; push_cast; ring)
+    have hCancel := mul_left_cancel₀ (left_ne_zero_of_mul hΔ) hΦ
+    have hHNeZero : h ≠ 0 := fun h0 => left_ne_zero_of_mul hΔ (by rw [h0, map_zero])
+    have hKNeZero : k ≠ 0 := fun h0 => right_ne_zero_of_mul hΔ (by rw [h0, map_zero])
+    have hN := hR (m.map i) (k.map i) (Polynomial.map_ne_zero hKNeZero) (by rw [← hρ, ← hρ, hCancel]; push_cast; ring)
     rw [natDegree_map] at hN
-    rw [hk, natDegree_mul hhNonneg2 hkReal]
+    rw [hk, natDegree_mul hHNeZero hKNeZero]
     omega
   · let _ : Algebra K AlgNumbers := i.toAlgebra
     let j : AlgebraicClosure K →ₐ[K] AlgNumbers := IsAlgClosed.lift
     let closureEval : (AlgebraicClosure K)[X] →+* AlgNumbers⟮C.t⟯ :=
       eval₂RingHom ((algebraMap AlgNumbers AlgNumbers⟮C.t⟯).comp j.toRingHom) (AdjoinSimple.gen AlgNumbers C.t)
-    have hcomp : closureEval.comp (mapRingHom (algebraMap K (AlgebraicClosure K))) = baseHom := by
-      refine Polynomial.ringHom_ext (fun r => ?_) (by simp [closureEval, baseHom])
-      simp only [closureEval, baseHom, RingHom.comp_apply, coe_mapRingHom, map_C, coe_eval₂RingHom, eval₂_C,
+    have hcomp : closureEval.comp (mapRingHom (algebraMap K (AlgebraicClosure K))) = evalHom := by
+      refine Polynomial.ringHom_ext (fun r => ?_) (by simp [closureEval, evalHom])
+      simp only [closureEval, evalHom, RingHom.comp_apply, coe_mapRingHom, map_C, coe_eval₂RingHom, eval₂_C,
         AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.commutes]
       rfl
     refine Monic.irreducible_of_irreducible_map closureEval _ (hm.map _) ?_

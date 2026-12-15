@@ -178,22 +178,22 @@ private theorem weighted_degeneration_twistedCoeffPoly {p : ℕ} {K : Type} [Fie
   exact Nat.add_le_add (twistExponent_le _ (hsupp a ha i)) (hsupp a ha i)
 
 private def twistedLift (K : Type) [Field K] {ι : Type} {n : ℕ} (m P N₀ : ℕ) (e : ι ≃ Fin n)
-    (c : Fin n → ℤ) (liftedSum : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K)) :
+    (c : Fin n → ℤ) (coeffPoly6 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K)) :
     CoordPolynomial K (liftedLevels ι m) :=
-  X (baseCoord3 m none) ^ N₀ * ∑ b ∈ liftedSum.support, twistedCoeffPoly K m P e c (liftedSum.coeff b) *
+  X (baseCoord3 m none) ^ N₀ * ∑ b ∈ coeffPoly6.support, twistedCoeffPoly K m P e c (coeffPoly6.coeff b) *
     ∏ v ∈ b.support, X (liftedCoord3 e v) ^ b v
 
 private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι A : Type}
     [CommRing A] [Algebra K A] {n m : ℕ} (N₀ : ℕ) (e : ι ≃ Fin n) (c : Fin n → ℤ)
-    (liftedSum : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hCoeffMem37 : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m)
+    (coeffPoly6 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
+    (hCoeffMem37 : ∀ b, coeffPoly6.coeff b ∈ wittCoeffSpace p K n m)
     (u : WittVector p A) (u' : ι → WittVector p A) (t : ι → A) (x : Fin n → A)
     (h : ∀ i, x i * u.coeff 0 ^ (-c i).toNat = u.coeff 0 ^ (c i).toNat * (u' (e.symm i)).coeff 0) :
     ev K (liftedLevels ι m)
         (Sum.elim (fun o : Option ι => o.elim u u') fun l => WittVector.teichmuller p (t l))
-      (twistedLift K m (p ^ m) N₀ e c liftedSum) = u.coeff 0 ^ (N₀ + p ^ m * ∑ i, (c i).natAbs) *
+      (twistedLift K m (p ^ m) N₀ e c coeffPoly6) = u.coeff 0 ^ (N₀ + p ^ m * ∑ i, (c i).natAbs) *
         eval₂ (aeval x).toRingHom
-          (wittVarEval p u (fun i => u' (e.symm i)) fun i => t (e.symm i)) liftedSum := by
+          (wittVarEval p u (fun i => u' (e.symm i)) fun i => t (e.symm i)) coeffPoly6 := by
   rw [twistedLift, map_mul, map_pow, ev_X, map_sum, eval₂_eq, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [map_mul, eval_twistedCoeffPoly m e c _ (hCoeffMem37 b) u u' t x h, map_prod]
@@ -202,10 +202,10 @@ private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] 
   ring
 
 private theorem weighted_degeneration_twistedLift {p : ℕ} {K : Type} [Field K] {ι : Type} {n m : ℕ} (N₀ κ : ℕ)
-    (e : ι ≃ Fin n) (c : Fin n → ℤ) (liftedSum : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hCoeffMem37 : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ liftedSum) :
+    (e : ι ≃ Fin n) (c : Fin n → ℤ) (coeffPoly6 : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
+    (hCoeffMem37 : ∀ b, coeffPoly6.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ coeffPoly6) :
     WeightedDegeneration (frobeniusWeight p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
-      (twistedLift K m (p ^ m) N₀ e c liftedSum) := by
+      (twistedLift K m (p ^ m) N₀ e c coeffPoly6) := by
   refine weighted_degeneration_mul (weighted_degeneration_mono (weighted_degeneration_pow2 (weighted_degeneration_X _ _) N₀) (by simp [frobeniusWeight, baseCoord3])) ?_
   refine WeightedDegeneration.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hCoeffMem37 b)) ?_
   refine weighted_degeneration_mono (weighted_degeneration_prod fun v _ => weighted_degeneration_pow2 (weighted_degeneration_X _ _) (b v)) ?_
@@ -254,11 +254,11 @@ private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [F
     (hN : N * p ^ m = N₀ + p ^ m * ∑ l, (c l).natAbs + N')
     (hk : κ + N₀ + 2 * (p ^ m * ∑ l, (c l).natAbs) + card ι * p ^ m ≤ k * p ^ m) :
     HasWeightedRescaling p m K (homogenizedWittLift p K e m D q) D k c ε N := by
-  obtain ⟨liftedSum, hCoeffBound, hCoeffSum, hCoeffMem37⟩ := hC
+  obtain ⟨coeffPoly6, hCoeffBound, hCoeffSum, hCoeffMem37⟩ := hC
   have hsum : ∑ i, (c (e.symm i)).natAbs = ∑ l, (c l).natAbs :=
     e.symm.sum_comp fun l => (c l).natAbs
-  refine ⟨twistedLift K m (p ^ m) N₀ e (fun i => c (e.symm i)) liftedSum, ?_, ?_⟩
-  · have hW := weighted_degeneration_twistedLift N₀ κ e (fun i => c (e.symm i)) liftedSum hCoeffBound hCoeffSum
+  refine ⟨twistedLift K m (p ^ m) N₀ e (fun i => c (e.symm i)) coeffPoly6, ?_, ?_⟩
+  · have hW := weighted_degeneration_twistedLift N₀ κ e (fun i => c (e.symm i)) coeffPoly6 hCoeffBound hCoeffSum
     rw [hsum] at hW
     intro a ha
     have hp : (0 : ℝ) < (p : ℝ) ^ m := by
@@ -280,7 +280,7 @@ private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [F
       (fun i => u' (e.symm i)) u (fun i => ↑(hx (e.symm i)).unit⁻¹) (fun i => t (e.symm i)) hx' hu
       (fun i => ht (e.symm i)) (fun i j hj => hxu (e.symm i) j (Nat.lt_succ_of_le hj))
     rw [eval_weighted_witt_expansion e m D q hD x _ hx',
-      eval_twisted_lift N₀ e (fun i => c (e.symm i)) liftedSum hCoeffBound u u' t _ (fun i => hCoeffZero (e.symm i)),
+      eval_twisted_lift N₀ e (fun i => c (e.symm i)) coeffPoly6 hCoeffBound u u' t _ (fun i => hCoeffZero (e.symm i)),
       ← hApplied, hsum, hN]
     ring
 

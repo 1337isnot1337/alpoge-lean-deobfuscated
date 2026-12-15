@@ -106,19 +106,19 @@ private theorem transition_factor_ne_zero2 (h : IsPeriodicChartSystem Λ R) {W W
   obtain ⟨d, d1, d2⟩ := h.rel _ _ _ _ b a
   rw [Set.inter_comm] at d1 d2
   have o := ((h.hTranslate6 _ _ a).1.inter (h.hTranslate6 _ _ b).1).mem_nhds hz
-  have height_bound_of_offdiag := (d1.continuousOn.continuousAt o).mul (c1.continuousOn.continuousAt o)
-  obtain ⟨y, one_le_y, y2, hyEventually⟩ := (((h.hTranslate6 _ _ a).2.2 z hz.1).and_eventually
-    ((height_bound_of_offdiag.eventually_ne (y := 1) (by simp [c0])).and o)).exists
+  have hCont21 := (d1.continuousOn.continuousAt o).mul (c1.continuousOn.continuousAt o)
+  obtain ⟨y, hyNonzero, y2, hyEventually⟩ := (((h.hTranslate6 _ _ a).2.2 z hz.1).and_eventually
+    ((hCont21.eventually_ne (y := 1) (by simp [c0])).and o)).exists
   have := d2 y hyEventually
   rw [c2 y hyEventually, smul_smul] at this
-  exact y2 (smul_left_injective ℂ one_le_y (this.symm.trans (one_smul _ _).symm))
+  exact y2 (smul_left_injective ℂ hyNonzero (this.symm.trans (one_smul _ _).symm))
 
 theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSystem Λ R) (k : IsFullLattice Λ) :
     ∃ φ, IsCompatibleWeight Λ R φ := by
   classical
-  choose W₀ q₀ hWidthBound hNotMemRange using h.ex
+  choose W₀ q₀ hWSpec19 hNotMemRange using h.ex
   choose ρ hRhoPos23 hρ using fun x => Metric.nhds_basis_closedBall.mem_iff.1
-    ((h.hTranslate6 _ _ (hNotMemRange x)).1.mem_nhds (hWidthBound x))
+    ((h.hTranslate6 _ _ (hNotMemRange x)).1.mem_nhds (hWSpec19 x))
   obtain ⟨r, hr⟩ := exists_bounded_lattice_translates k
   obtain ⟨T, -, hT⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).elim_nhds_subcover
     (fun x => Metric.ball x (ρ x)) fun x _ => Metric.ball_mem_nhds x (hRhoPos23 x)
@@ -131,9 +131,9 @@ theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSyst
   have hLocFin : LocallyFinite fun i => Function.support (χ i) := fun z => by
     refine ⟨_, Metric.ball_mem_nhds z one_pos, (Set.finite_iUnion fun x : T =>
       (finite_lattice_closed_ball k (ρ x + ‖x.1‖ + ‖z‖ + 1)).image fun l => (x, l)).subset ?_⟩
-    rintro ⟨x, l⟩ ⟨y, one_le_y, y2⟩
+    rintro ⟨x, l⟩ ⟨y, hyNonzero, y2⟩
     refine Set.mem_iUnion.2 ⟨x, l, ?_, rfl⟩
-    have a1 := hChiSupport _ _ one_le_y
+    have a1 := hChiSupport _ _ hyNonzero
     rw [mem_ball_iff_norm] at a1 y2
     have : l.1 = (y + l.1 - x.1) + x.1 - (y - z) - z := by abel
     change ‖l.1‖ ≤ _
@@ -147,8 +147,8 @@ theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSyst
   have pos : ∀ W q, R W q → ∀ z ∈ W, 0 < ∑ᶠ i, F W q i z := fun W q a z hz => by
     refine finsum_pos (fun i => mul_nonneg (le_max_left _ _) (norm_nonneg _)) ?_
       ((hLocFin.subset (sub W q)).point_finite z)
-    obtain ⟨l, l1, routing_lower_bound⟩ := hr z
-    obtain ⟨x, x1, hxMem⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
+    obtain ⟨l, l1, hEval66⟩ := hr z
+    obtain ⟨x, x1, hxMem⟩ := Set.mem_iUnion₂.1 (hT hEval66)
     refine ⟨(⟨x, x1⟩, ⟨l, l1⟩), mul_pos (lt_max_of_lt_right (sub_pos.2 hxMem)) (norm_pos_iff.2 ?_)⟩
     exact transition_factor_ne_zero2 h (h.hPeriodic18 l l1 _ _ (hNotMemRange x)) a (c1 (⟨x, x1⟩, ⟨l, l1⟩) W q a) (c2 (⟨x, x1⟩,
       ⟨l, l1⟩) W q a)
@@ -207,15 +207,15 @@ private theorem theta_norm_le_exp {ϑ : (Fin g → ℂ) → I → ℂ} (h : IsTh
     (k : IsFullLattice Λ) :
     ∃ C, ∀ z, ‖ϑ z‖ ≤ C * Real.exp (Real.pi / 2 * (hermitianPairing H z z).re) := by
   obtain ⟨r, hr⟩ := exists_bounded_lattice_translates k
-  have height_bound_of_offdiag : Continuous fun z => ‖ϑ z‖ * Real.exp (-(Real.pi / 2 * (hermitianPairing H z z).re)) := by
+  have hCont21 : Continuous fun z => ‖ϑ z‖ * Real.exp (-(Real.pi / 2 * (hermitianPairing H z z).re)) := by
     have := h.diff.continuous
     simp only [hermitianPairing]
     fun_prop
-  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).bddAbove_image height_bound_of_offdiag.continuousOn
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).bddAbove_image hCont21.continuousOn
   refine ⟨C, fun z => ?_⟩
-  obtain ⟨l, l1, routing_lower_bound⟩ := hr z
+  obtain ⟨l, l1, hEval66⟩ := hr z
   obtain ⟨χ, c1, c2⟩ := h.hPeriodic18 l l1
-  have := hC ⟨_, routing_lower_bound, rfl⟩
+  have := hC ⟨_, hEval66, rfl⟩
   simp only [c2, norm_smul, norm_mul, c1, one_mul, Complex.norm_exp,
     re_pairing_add_self h.hermitian2] at this
   rw [mul_right_comm, ← Real.exp_add] at this
@@ -380,7 +380,7 @@ theorem multiplier_and_pairing_on_multiples {ρ : G → G → ℂ} {L : AddSubgr
     | succ k ih => rw [succ_nsmul, r₁, ih, pow_succ]
   have p2 : ∀ (k : ℕ) a b, ρ a (k • b) = ρ a b ^ k := fun k a b => by
     rw [eq_inv_of_mul_eq_one_left (r₂ a _), p1, eq_inv_of_mul_eq_one_left (r₂ a b), inv_pow]
-  have hFailure : ∀ a b, ρ a (-b) = ρ b a := fun a b => by
+  have hRhoNegSwap : ∀ a b, ρ a (-b) = ρ b a := fun a b => by
     rw [eq_inv_of_mul_eq_one_left (r₂ a _), inv_eq_iff_eq_inv]
     exact eq_inv_of_mul_eq_one_left (by rw [← r₁, neg_add_cancel, z])
   generalize hK : n * (4 * n) = K at ha hb
@@ -396,17 +396,17 @@ theorem multiplier_and_pairing_on_multiples {ρ : G → G → ℂ} {L : AddSubgr
   · have k : ∀ a b, K • b ∈ L → ρ a b ^ K = (c (a + b) / c (a - b)) ^ K * ρ b a ^ K :=
       fun a b hb => by
         have e := shift_ratio_pow c0 q a b K
-        rw [hPeriodic18 a _ hb, sub_eq_add_neg a (K • b), hPeriodic18 a _ (neg_mem hb), hFailure, p1, p2,
+        rw [hPeriodic18 a _ hb, sub_eq_add_neg a (K • b), hPeriodic18 a _ (neg_mem hb), hRhoNegSwap, p1, p2,
           ← mul_assoc] at e
         exact mul_right_cancel₀ (c0 a) e
     have e1 := k a b hb
     have e2 := k b a ha
     rw [add_comm b, ← neg_sub a, quadratic_multiplier_neg c0 q] at e2
-    have e3 : ρ a b ^ K * ρ b a ^ K = 1 := by rw [← mul_pow, r₂, one_pow]
+    have hApplied9 : ρ a b ^ K * ρ b a ^ K = 1 := by rw [← mul_pow, r₂, one_pow]
     rw [p1, p2, ← pow_mul, show 4 * n * (4 * n) = K * 4 by rw [← hK]; ring, pow_mul]
     generalize ρ a b ^ K = x, ρ b a ^ K = y, (c (a + b) / c (a - b)) ^ K = t at *
-    have hEstimate12 : x * x = y * y := by linear_combination x * e1 - y * e2
-    linear_combination x ^ 2 * hEstimate12 + (x * y + 1) * e3
+    have hSqEq : x * x = y * y := by linear_combination x * e1 - y * e2
+    linear_combination x ^ 2 * hSqEq + (x * y + 1) * hApplied9
 
 end
 
@@ -506,14 +506,14 @@ theorem exists_holomorphic_quadratic_correction (hPeriod12 : IsPeriodMatrix Ω) 
   have e : ∀ a b, v (P b) ⬝ᵥ P a = hermitianPairing H (P a) (P b) + 32 * Complex.I *
     (complexifyVector b.1 ⬝ᵥ P a) :=
     fun a b => by simp [v, hermitianPairing, dotProduct_mulVec]
-  have hyPolar : ∀ y z, v y ⬝ᵥ z = v z ⬝ᵥ y := fun y z => by
+  have hDotSymm : ∀ y z, v y ⬝ᵥ z = v z ⬝ᵥ y := fun y z => by
     obtain ⟨b, rfl⟩ := P.surjective y
     obtain ⟨a, rfl⟩ := P.surjective z
     have e1 := Complex.sub_conj (hermitianPairing H (P a) (P b))
     have e2 : complexifyVector b.1 ⬝ᵥ Ω *ᵥ complexifyVector a.1 = complexifyVector a.1 ⬝ᵥ Ω *ᵥ complexifyVector
       b.1 := by
       rw [dotProduct_mulVec, ← mulVec_transpose, hPeriod12.1.eq, dotProduct_comm]
-    have e3 : ((symplecticPairing3 a b : ℝ) : ℂ) = complexifyVector a.1 ⬝ᵥ complexifyVector b.2 -
+    have hApplied9 : ((symplecticPairing3 a b : ℝ) : ℂ) = complexifyVector a.1 ⬝ᵥ complexifyVector b.2 -
       complexifyVector b.1 ⬝ᵥ complexifyVector a.2 := by
       simp [symplecticPairing3, complexifyVector, dotProduct, mul_comm]
     rw [e, e, pairing_swap_eq_conj h (P a)]
@@ -521,12 +521,12 @@ theorem exists_holomorphic_quadratic_correction (hPeriod12 : IsPeriodMatrix Ω) 
     rw [k] at e1
     push_cast at e1
     simp only [periodMap, dotProduct_add] at e1 ⊢
-    linear_combination e1 + 32 * Complex.I * e2 + 32 * Complex.I * e3
+    linear_combination e1 + 32 * Complex.I * e2 + 32 * Complex.I * hApplied9
   refine ⟨fun z => ∑ i, z i * (v (Pi.single i 1) ⬝ᵥ z), ?_, fun a => ?_⟩
   · simp only [dotProduct]
     fun_prop
   · rw [← hP, ← e]
-    simp only [hyPolar (Pi.single _ 1), dotProduct_single, mul_one]
+    simp only [hDotSymm (Pi.single _ 1), dotProduct_single, mul_one]
     exact dotProduct_comm _ _
 
 end

@@ -258,9 +258,9 @@ private theorem twice_degree_add_growth_le_lift {G G' : ℕ → ℕ} (hL : Lift 
   have hsq : (g + 2) ^ 2 ≤ G g :=
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
   have hb2 : G ((g + 2) ^ 2) ≤ G (G g) := hG.1 hsq
-  have hBBound : d * (n + 1) ≤ G (G g) :=
+  have hDegLeGG : d * (n + 1) ≤ G (G g) :=
     le_trans (by nlinarith) (hsq.trans (le_growth9 hG _))
-  have hProductEstimate : 4 * G (G g) ≤ G (G (G g)) := by
+  have hFourGGLe : 4 * G (G g) ≤ G (G (G g)) := by
     set c := G (G g)
     have : (c + 2) ^ 2 ≤ (c + 2) ^ (c + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     exact le_trans (by nlinarith) (this.trans (hG.2 c))
@@ -278,9 +278,9 @@ private theorem log_height_coord_le_log_height_cons_one {F : Type} [Field F] [Nu
   exact logHeight_comp_le _ _
 
 theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := by
-  intro G G' hL hQ g n hn F _ _ hDetNe6 x
+  intro G G' hL hQ g n hn F _ _ hFAssump x
   have hG := hL.1
-  have hgLe : g + 2 ≤ G' g := by
+  have hGPrimeGe : g + 2 ≤ G' g := by
     have h1 : g + 2 ≤ G g := (Nat.le_self_pow (by omega) _).trans (hG.2 g)
     exact h1.trans ((growth_iterate_mono hG (by norm_num : 1 ≤ 99) g).trans (hL.2 g))
   by_cases hz : ∃ k, prependOneAddSum x k = 0
@@ -300,7 +300,7 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
       cases k with
       | none => exact ⟨bounded_one_add_sum_X (by nlinarith) _, bounded_one _⟩
       | some i => exact ⟨bounded_X (by nlinarith) _, bounded_one _⟩)
-    F (hDetNe6.trans (by nlinarith)) (Sum.elim x fun e => e.elim) (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim)
+    F (hFAssump.trans (by nlinarith)) (Sum.elim x fun e => e.elim) (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim)
     (prependOneAddSum x) augmentedIdentityEntry
     ⟨fun e => e.elim, by rw [Matrix.det_isEmpty]; exact one_ne_zero, fun s t => rfl, fun s e => e.elim⟩
     (fun k => by cases k <;> simp [prependOneAddSum])
@@ -313,7 +313,7 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
     obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hE
     exact ⟨H, hHNonneg, bounded_mono53 hErrorBound (apply_sq_le_lift hL g), hHx⟩
   right
-  obtain ⟨a, b, ha, hb, hLow4⟩ := exists_charts_logNorm_le x hz
+  obtain ⟨a, b, ha, hb, hDecomp⟩ := exists_charts_logNorm_le x hz
   have hSumEq := imported_bound_spec a b ha hb
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
@@ -322,14 +322,14 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
   set L := Real.log |(discr F : ℝ)|
   have hY : 0 ≤ Y := logHeight_nonneg _
   have hN : 0 ≤ N := finsum_nonneg fun w => finsum_nonneg fun _ => log_norm_nonneg w
-  have hLBound : 0 ≤ L := Real.log_nonneg (by
+  have hLNonneg : 0 ≤ L := Real.log_nonneg (by
     have := discr_ne_zero F
     exact_mod_cast Int.one_le_abs this)
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * Y := by
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => log_height_coord_le_log_height_cons_one x i
   have hc := log_height_cons_one_le x
   have hLogLeSucc : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
-  have hC := twice_degree_add_growth_le_lift hL hn hDetNe6
+  have hC := twice_degree_add_growth_le_lift hL hn hFAssump
   set C0 : ℝ := (G ((g + 2) ^ 2) : ℝ) with hCNonneg
   set α : ℝ := 1 / ((((g + 2) ^ 2 : ℕ) : ℝ) + 1) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
@@ -344,17 +344,17 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
   set K : ℝ := d * Real.log (n + 1) + C0 with hKEq
   have hLogNonneg : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
   have hK0 : 0 ≤ K := by positivity
-  have hYLe4 : Y - 1 / (g + 2) * Y ≤ (N + L) + K := by
+  have hYBound : Y - 1 / (g + 2) * Y ≤ (N + L) + K := by
     have := hc
     linarith
-  have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
+  have hYLe : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
     have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
     rw [hYEq]
-    exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
-  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
-  have hCAux2 : 2 * ((d : ℝ) * (n + 1) + C0) ≤ (G' g : ℝ) := by
+    exact mul_le_mul_of_nonneg_left hYBound (by positivity)
+  have hLogLe : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
+  have hTwiceLeGPrime : 2 * ((d : ℝ) * (n + 1) + C0) ≤ (G' g : ℝ) := by
     rw [hCNonneg]
     exact_mod_cast hC
   have h2 : (1 + 1 / (g + 1 : ℝ)) * K ≤ G' g := by
@@ -363,9 +363,9 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
       linarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
     calc (1 + 1 / (g + 1 : ℝ)) * K ≤ 2 * K := mul_le_mul_of_nonneg_right (by linarith) hK0
       _ ≤ 2 * ((d : ℝ) * (n + 1) + C0) := by rw [hKEq]; linarith
-      _ ≤ G' g := hCAux2
+      _ ≤ G' g := hTwiceLeGPrime
   show Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + L) + (G' g : ℝ)
-  rw [mul_add] at hYAux
+  rw [mul_add] at hYLe
   linarith
 
 end ArithmeticCore.V.Main7.Compatibility

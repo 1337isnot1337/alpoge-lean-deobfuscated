@@ -33,6 +33,6 @@ def EffectiveBoundedness : Prop := ∃ G : ℕ → ℕ, Computable G ∧ ∀ (σ
 def EffectiveReversorOrBoundedPeriod : Prop := ∃ G : ℕ → ℕ, Computable G ∧ ∀ (σ : ℕ) (f : logHouseBound.PolynomialRingAut Qbar) (P : logHouseBound.Place2 Qbar), (∀ i, isBoundedPoly σ (f (X i))) → isBoundedPoly σ P →
   logHouseBound.HasUnboundedDegreeGrowth f → Irreducible P →
     (∃ (s : logHouseBound.PolynomialRingAut Qbar) (l : ℕ), 0 < l ∧ l ≤ G σ ∧ logHouseBound.indexWeight s ≤ G σ ∧ s * s = 1 ∧ s * f ^ l * s = (f ^ l)⁻¹ ∧
-      Function.fixedPoints (logHouseBound.act2 s) = logHouseBound.EightfoldSymplecticData P) ∨
-    ∀ x ∈ logHouseBound.small f (1 / (G σ + 1)) ∩ logHouseBound.EightfoldSymplecticData P, ∃ n, 0 < n ∧ n ≤ G σ ∧ (logHouseBound.act2 f)^[n] x = x
+      Function.fixedPoints (logHouseBound.act2 s) = logHouseBound.polynomialZeroLocus P) ∨
+    ∀ x ∈ logHouseBound.small f (1 / (G σ + 1)) ∩ logHouseBound.polynomialZeroLocus P, ∃ n, 0 < n ∧ n ≤ G σ ∧ (logHouseBound.act2 f)^[n] x = x
 end Complexes

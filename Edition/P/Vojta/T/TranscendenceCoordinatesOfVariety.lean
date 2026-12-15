@@ -114,50 +114,49 @@ theorem exists_transcendence_coords_spanning (hK : DifferentialRankEqDim) {k : T
     have hx : x ∈ IntermediateField.adjoin k S := hgen ▸ IntermediateField.mem_top
     exact IntermediateField.isAlgebraic_adjoin_iff.1
       (isAlgebraic_algebraMap (⟨x, hx⟩ : IntermediateField.adjoin k S))
-  obtain ⟨t, htS, htBound5⟩ := exists_isTranscendenceBasis_subset (R := k) S
+  obtain ⟨t, htS, htBasis⟩ := exists_isTranscendenceBasis_subset (R := k) S
   have htf : t.Finite := (Set.finite_range _).subset htS
   have := htf.fintype
   set g := Fintype.card t
   let e : t ≃ Fin g := Fintype.equivFin t
   let x : Fin g → V.K := fun j => (e.symm j : V.K)
   have hxb : IsTranscendenceBasis k x :=
-    isTranscendenceBasis_comp_bijective htBound5 e.symm e.symm.bijective rfl
+    isTranscendenceBasis_comp_bijective htBasis e.symm e.symm.bijective rfl
   have hsep : ArithmeticCore.AbelianHeights2.IsSeparatingTranscendenceBasis k x := by
     refine ⟨hxb, ?_⟩
     have := hxb.isAlgebraic_field
     exact Algebra.IsAlgebraic.isSeparable_of_perfectField
-  obtain ⟨hli, homogeneous_eq_span_variable_pow⟩ := ArithmeticCore.AbelianHeights2.deriv_basis_of_separating_basis
-      ArithmeticCore.AbelianHeights2.deriv_independent_and_spanning
+  obtain ⟨hli, hSpec⟩ := ArithmeticCore.AbelianHeights2.deriv_basis_of_separating_basis ArithmeticCore.AbelianHeights2.deriv_independent_and_spanning
     ArithmeticCore.AbelianHeights2.deriv_basis_of_separable_extension k V.K g x hsep
   have hg : g = V.dim := by
-    have h1 := rank_eq_card_basis (Basis.mk hli homogeneous_eq_span_variable_pow.ge)
+    have h1 := rank_eq_card_basis (Basis.mk hli hSpec.ge)
     rw [hK k V, Fintype.card_fin] at h1
     exact_mod_cast h1.symm
-  choose ten_pow_eight_le_T hSizeNonneg2 using fun j => htS (e.symm j).2
-  have hy : (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (ten_pow_eight_le_T (Fin.cast hg.symm l)))) =
+  choose reindex11 hSizeNonneg2 using fun j => htS (e.symm j).2
+  have hy : (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (reindex11 (Fin.cast hg.symm l)))) =
       x ∘ Fin.cast hg.symm := by
     funext l
     rw [cone_even_coord_eq_div2]
     exact hSizeNonneg2 _
   have hyb : IsTranscendenceBasis k
-      (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (ten_pow_eight_le_T (Fin.cast hg.symm l)))) :=
+      (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (reindex11 (Fin.cast hg.symm l)))) :=
     isTranscendenceBasis_comp_bijective hxb _ (finCongr hg.symm).bijective hy
-  have hQAux24 := (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).2 hyb
-  refine ⟨fun l => ten_pow_eight_le_T (Fin.cast hg.symm l), hQAux24.1, ?_, ?_⟩
+  have hTranscBasis := (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).2 hyb
+  refine ⟨fun l => reindex11 (Fin.cast hg.symm l), hTranscBasis.1, ?_, ?_⟩
   · intro b
     have hnot : ¬ AlgebraicIndependent ℤ (fun o : Option (Fin V.dim) => o.elim (V.thetaInterleavedCoords θ b)
-        (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (ten_pow_eight_le_T (Fin.cast hg.symm l))))) := by
+        (fun l => V.thetaInterleavedCoords θ (evenCoordIndex (reindex11 (Fin.cast hg.symm l))))) := by
       intro h
       have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
       exact (AlgebraicIndependent.option_iff.1 (h.extendScalars ℚ)).2
-        (hQAux24.isAlgebraic.isAlgebraic _)
+        (hTranscBasis.isAlgebraic.isAlgebraic _)
     rw [AlgebraicIndependent, injective_iff_map_eq_zero] at hnot
     push Not at hnot
-    obtain ⟨H, hHNonneg, hNonzero16⟩ := hnot
+    obtain ⟨H, hHLeft, hHRight⟩ := hnot
     obtain ⟨g', hg'⟩ := exists_bounded H
-    exact ⟨g', H, hNonzero16, hg', hHNonneg⟩
+    exact ⟨g', H, hHRight, hg', hHLeft⟩
   · have hr : (Set.range fun l =>
-        KaehlerDifferential.D k V.K (V.coord (ten_pow_eight_le_T (Fin.cast hg.symm l)) / V.coord 0)) =
+        KaehlerDifferential.D k V.K (V.coord (reindex11 (Fin.cast hg.symm l)) / V.coord 0)) =
         Set.range fun j => KaehlerDifferential.D k V.K (x j) := by
       rw [← ((finCongr hg.symm).bijective).surjective.range_comp
         (fun j => KaehlerDifferential.D k V.K (x j))]
@@ -165,6 +164,6 @@ theorem exists_transcendence_coords_spanning (hK : DifferentialRankEqDim) {k : T
       funext l
       exact congrArg _ (hSizeNonneg2 _)
     rw [hr]
-    exact homogeneous_eq_span_variable_pow
+    exact hSpec
 
 end ArithmeticCore.V.SchemeSetting2

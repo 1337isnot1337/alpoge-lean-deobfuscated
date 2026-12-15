@@ -128,7 +128,7 @@ theorem scaled_bound_charpoly_coeff {n D y s : ℕ} (A : Matrix (Fin n) (Fin n) 
     (hs : ∀ i j, ArithmeticCore.V.Vojta.Bounded2 s (integralMatrix2 i j)) (k : ℕ) :
     ScaledBounded D (n * y) (D * y * n + n * (s + 2 + n)) (A.charpoly.coeff k) := by
   by_cases hk : n < k
-  · rw [coeff_eq_zero_of_natDegree_lt ((InvariantDegreeBounds.nat_degree_charpoly_le A).trans_lt hk)]
+  · rw [coeff_eq_zero_of_natDegree_lt ((Bounds28.nat_degree_charpoly_le A).trans_lt hk)]
     exact scaled_bounded_zero _ _ _
   push Not at hk
   refine ⟨MvPolynomial.C ((D : ℤ) ^ (y * k)) * integralMatrix2.charpoly.coeff k, ?_,
@@ -315,7 +315,7 @@ theorem exists_scaled_bound_of_mem_recursive_coeffs {D : ℕ} (hD0 : 0 < D) : �
       have hSuccLeD : n + 1 ≤ D := Nat.le_of_dvd hD0 hdvd
       obtain ⟨x', hx', h'⟩ := exists_scaled_bound_of_mem_recursive_coeffs hD0 n (n * (x + (n + 1) * (x + 1)))
         (12 * n * (n + 1) * (s + D)) (hasseDerivativeCompanionCharpoly n k g) hFactorialDvdD
-            (InvariantDegreeBounds.nat_degree_charpoly_le _)
+            (Bounds28.nat_degree_charpoly_le _)
         (by
           have h3 : (n + 1) * (D * x) ≤ (n + 1) * s := Nat.mul_le_mul_left _ hxs
           have key : D * (x + (n + 1) * (x + 1)) ≤ 12 * (n + 1) * (s + D) := by nlinarith

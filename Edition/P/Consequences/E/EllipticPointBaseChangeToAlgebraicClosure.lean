@@ -15,10 +15,10 @@ open WeierstrassCurve
 
 theorem point_result_of_algebraic_base_change : GeometricImpliesTorsionBounds := by
   classical
-  intro hEval3 hValuationPower L _ _ W p T hΔ hp hp3 hT
+  intro hTorsionHyp hPointHyp L _ _ W p T hΔ hp hp3 hT
   let f := Algebra.ofId L (AlgebraicClosure L)
   have hT' : addOrderOf (Affine.Point.map (W' := W) f T) = p :=
     (addOrderOf_injective _ (Affine.Point.map_injective (W' := W) f) T).trans hT
-  exact hValuationPower L W p _ (normalizedTorsionProduct W p T) hΔ hp hp3 hT' (hEval3 L L _ W f p T).symm
+  exact hPointHyp L W p _ (normalizedTorsionProduct W p T) hΔ hp hp3 hT' (hTorsionHyp L L _ W f p T).symm
 
 end ArithmeticResults

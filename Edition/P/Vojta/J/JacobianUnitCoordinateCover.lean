@@ -20,26 +20,26 @@ theorem is_algebraic_adjoin_of_alg_of_size5 {K : Type} [Field K] [CharZero K] {n
     {t : Fin n → K} {x : K} (ht : AlgebraicIndependent ℚ t) (hx : AlgOfSize2 g t x) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range t)) x := by
   by_contra hnot
-  obtain ⟨H, hH, -, hVal2⟩ := hx
+  obtain ⟨H, hH, -, hHSpec⟩ := hx
   have hind : AlgebraicIndependent ℚ fun o : Option (Fin n) => o.elim x t :=
     AlgebraicIndependent.option_iff.2 ⟨ht, hnot⟩
   apply hH
   apply MvPolynomial.map_injective (algebraMap ℤ ℚ) (RingHom.injective_int _)
   apply algebraicIndependent_iff_injective_aeval.1 hind
-  rw [MvPolynomial.aeval_map_algebraMap, map_zero, map_zero, hVal2]
+  rw [MvPolynomial.aeval_map_algebraMap, map_zero, map_zero, hHSpec]
 
 theorem hasTrdeg_of_algebraic_generators {k K : Type} [Field k] [NumberField k] [Field K]
     [CharZero K] [Algebra k K] {n g : ℕ} {ι : Type} (t : Fin n → K) (w : ι → K)
     (ht : AlgebraicIndependent ℚ t) (hw : ∀ o, AlgOfSize2 g t (w o)) (hgen : gen w = ⊤) :
     HasTrdeg2 k K n := by
   set L := IntermediateField.adjoin ℚ (Set.range t)
-  have hFieldL : ∀ o, IsIntegral L (w o) := fun o =>
+  have hIntegral89 : ∀ o, IsIntegral L (w o) := fun o =>
     (IntermediateField.isAlgebraic_adjoin_iff.2 (is_algebraic_adjoin_of_alg_of_size5 ht (hw o))).isIntegral
   have hle : IntermediateField.adjoin ℚ (Set.range w) ≤
       (IntermediateField.adjoin L (Set.range w)).restrictScalars ℚ :=
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin L _)
   have halg : Algebra.IsAlgebraic L (IntermediateField.adjoin L (Set.range w)) :=
-    IntermediateField.isAlgebraic_adjoin fun _ ⟨o, ho⟩ => ho ▸ hFieldL o
+    IntermediateField.isAlgebraic_adjoin fun _ ⟨o, ho⟩ => ho ▸ hIntegral89 o
   have hL : Algebra.IsAlgebraic L K := by
     refine ⟨fun z => ?_⟩
     have hz : z ∈ IntermediateField.adjoin L (Set.range w) := by
@@ -47,9 +47,9 @@ theorem hasTrdeg_of_algebraic_generators {k K : Type} [Field k] [NumberField k] 
       exact hle this
     exact (IntermediateField.isAlgebraic_iff
       (x := (⟨z, hz⟩ : IntermediateField.adjoin L (Set.range w)))).1 (halg.isAlgebraic _)
-  have hwAux7 : IsTranscendenceBasis ℚ t :=
+  have hTranscBasis : IsTranscendenceBasis ℚ t :=
     ht.isTranscendenceBasis_iff_isAlgebraic.2 (IntermediateField.isAlgebraic_adjoin_iff_top.1 hL)
-  exact ⟨t, (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).1 hwAux7⟩
+  exact ⟨t, (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).1 hTranscBasis⟩
 
 theorem algebra_map_mem_valuation_subring {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (O : ValuationSubring K) (hO : ∀ q : ℚ, (q : K) ∈ O) (a : k) :
@@ -62,10 +62,10 @@ theorem algebra_map_mem_valuation_subring {k K : Type} [Field k] [NumberField k]
   have hφ : (algebraMap O K).comp φ = algebraMap ℚ K := by
     ext q
     rfl
-  have hXIntegral : IsIntegral O x := by
+  have hIntegralX : IsIntegral O x := by
     refine ⟨(minpoly ℚ x).map φ, (minpoly.monic hx).map φ, ?_⟩
     rw [Polynomial.eval₂_map, hφ, ← Polynomial.aeval_def, minpoly.aeval]
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hXIntegral
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hIntegralX
   rw [← hy]
   exact y.2
 
@@ -84,8 +84,8 @@ theorem exists_integral_chart_rescaling {k K : Type} [Field k] [NumberField k] [
     ∃ h ∈ O, (f i • (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m)) =
       h • (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n fun l => A.x (.inl l)) := by
   set B : Subalgebra k K := Algebra.adjoin k (Set.range A.x) with hB
-  obtain ⟨hOff2, hdiff⟩ := hS k K n y A hn
-  have hBSubset : ∀ z ∈ B, z ∈ O := by
+  obtain ⟨baseB, hdiff⟩ := hS k K n y A hn
+  have hBSubO : ∀ z ∈ B, z ∈ O := by
     intro z hz
     induction hz using Algebra.adjoin_induction with
     | mem z hz =>
@@ -95,14 +95,14 @@ theorem exists_integral_chart_rescaling {k K : Type} [Field k] [NumberField k] [
     | add a b _ _ ha hb => exact O.add_mem _ _ ha hb
     | mul a b _ _ ha hb => exact O.mul_mem _ _ ha hb
   let ι : B →+* O :=
-    { toFun := fun z => ⟨z, hBSubset z z.2⟩
+    { toFun := fun z => ⟨z, hBSubO z z.2⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   let q : PrimeSpectrum B := ⟨(IsLocalRing.maximalIdeal O).comap ι, inferInstance⟩
   have hloc : ∀ z ∈ localizationSet B q, z ∈ O := by
-    rintro z ⟨s, hs, hAtomCount2⟩
+    rintro z ⟨s, hs, hzEq⟩
     have hunit : IsUnit (ι s) := by
       by_contra hUnit
       exact hs ((IsLocalRing.mem_maximalIdeal _).2 hUnit)
@@ -113,15 +113,15 @@ theorem exists_integral_chart_rescaling {k K : Type} [Field k] [NumberField k] [
     have hz : z = (v : K) * ((s : K) * z) := by
       rw [← mul_assoc, hv', one_mul]
     rw [hz]
-    exact O.mul_mem _ _ v.2 (hBSubset _ hAtomCount2)
-  have hIdealMem7 : ∀ l, A.x (.inl l) ∈ localizationSet B q := by
+    exact O.mul_mem _ _ v.2 (hBSubO _ hzEq)
+  have hInlMem : ∀ l, A.x (.inl l) ∈ localizationSet B q := by
     intro l
     refine ⟨1, ?_, ?_⟩
     · exact q.2.ne_top' ∘ fun h => (Ideal.eq_top_iff_one _).2 h
     · rw [OneMemClass.coe_one, one_mul]
       exact Algebra.subset_adjoin (Set.mem_range_self _)
-  have hreg := hR k K n m B hOff2 hn _ (hf.2 i) q
-  obtain ⟨h, hh, he⟩ := hF k K n m B q (fun l => A.x (.inl l)) hIdealMem7 (hdiff q) q le_rfl _ hreg
+  have hreg := hR k K n m B baseB hn _ (hf.2 i) q
+  obtain ⟨h, hh, he⟩ := hF k K n m B q (fun l => A.x (.inl l)) hInlMem (hdiff q) q le_rfl _ hreg
   exact ⟨h, hloc h hh, he⟩
 
 def jacobianDet3 {K : Type} [Field K] [CharZero K] {n : ℕ} (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K))
@@ -206,21 +206,21 @@ theorem derivation_eq_zero_of_kills_basis {K : Type} [Field K] [CharZero K]
   have hz := (derivationOverIntermediateField L D hL).map_aeval (minpoly L z) z
   rw [minpoly.aeval, map_zero] at hz
   have hNonzero := hsep.aeval_derivative_ne_zero (minpoly.aeval L z)
-  have hProdBound : Polynomial.aeval z (Polynomial.derivative (minpoly L z)) * D z = 0 := by
+  have hDerivZero13 : Polynomial.aeval z (Polynomial.derivative (minpoly L z)) * D z = 0 := by
     rw [hz]; rfl
-  simpa [hNonzero] using hProdBound
+  simpa [hNonzero] using hDerivZero13
 
 theorem isTranscendenceBasis_of_algebraic_generators {K : Type} [Field K] [CharZero K] {n g : ℕ}
     {ι : Type} (t : Fin n → K) (w : ι → K) (ht : AlgebraicIndependent ℚ t)
     (hw : ∀ o, AlgOfSize2 g t (w o)) (hgen : gen w = ⊤) : IsTranscendenceBasis ℚ t := by
   set L := IntermediateField.adjoin ℚ (Set.range t)
-  have hFieldL : ∀ o, IsIntegral L (w o) := fun o =>
+  have hIntegral89 : ∀ o, IsIntegral L (w o) := fun o =>
     (IntermediateField.isAlgebraic_adjoin_iff.2 (is_algebraic_adjoin_of_alg_of_size5 ht (hw o))).isIntegral
   have hle : IntermediateField.adjoin ℚ (Set.range w) ≤
       (IntermediateField.adjoin L (Set.range w)).restrictScalars ℚ :=
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin L _)
   have halg : Algebra.IsAlgebraic L (IntermediateField.adjoin L (Set.range w)) :=
-    IntermediateField.isAlgebraic_adjoin fun _ ⟨o, ho⟩ => ho ▸ hFieldL o
+    IntermediateField.isAlgebraic_adjoin fun _ ⟨o, ho⟩ => ho ▸ hIntegral89 o
   have hL : Algebra.IsAlgebraic L K := by
     refine ⟨fun z => ?_⟩
     have hz : z ∈ IntermediateField.adjoin L (Set.range w) := by
@@ -234,12 +234,12 @@ theorem jacobian_ne_zero_of_transcendence_basis {K : Type} [Field K] [CharZero K
     (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (ht : IsTranscendenceBasis ℚ t) :
     jacobianDet3 shiftDerivation t ≠ 0 := by
   intro h
-  obtain ⟨v, hWitness, hMove⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
+  obtain ⟨v, hWitness, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
   apply hWitness
   have hD : ∑ j, v j • shiftDerivation j = 0 := by
     apply derivation_eq_zero_of_kills_basis ht
     intro i
-    have := congrFun hMove i
+    have := congrFun hMulVecZero i
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply] at this
     have hsum : (∑ j, v j • shiftDerivation j : Derivation ℚ K K) (t i) = ∑ j, v j • shiftDerivation j (t i) := by
       rw [← Derivation.coeFn_coe, Derivation.coe_sum_linearMap, LinearMap.sum_apply]
@@ -297,14 +297,13 @@ def eventual_base_mem {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y : Fin a
 theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
     (hF : LocalFormGenerator) {n m J : ℕ} (hn : HasTrdeg2 k K n)
-    (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (htBound5 : IsTranscendenceBasis ℚ t)
+    (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (hTrBasis4 : IsTranscendenceBasis ℚ t)
     (f : Fin (n + 1) → K) (hf : BigDivisorial2 k m t f) (y : Fin 0 → K)
     (A : Fin J → JacobianChart y n) (hA : CoversValuations A) (O : ValuationSubring K)
     (hO : ∀ q : ℚ, (q : K) ∈ O) :
     ∃ I : Fin n → (Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3), jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) ≠ 0 ∧
       (∀ l, O.valuation (eventual_base_mem A t (I l)) = 1) ∧
-      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) / ∏ l,
-          eventual_base_mem A t (I l)) ^ m ∈ O := by
+      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) / ∏ l, eventual_base_mem A t (I l)) ^ m ∈ O := by
   classical
   have hk := algebra_map_mem_valuation_subring (k := k) O hO
   have hgy : ∀ c ∈ gen y, c ∈ O := by
@@ -315,8 +314,8 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
     obtain ⟨q, rfl⟩ := hc
     simpa [eq_ratCast] using hO q
   obtain ⟨j, hj⟩ := hA O hgy
-  have hOmega2 := hf.1.1
-  have hjAux : jacobianDet3 shiftDerivation t ≠ 0 := jacobian_ne_zero_of_transcendence_basis shiftDerivation t htBound5
+  have hfNe17 := hf.1.1
+  have hDerivTNeZero : jacobianDet3 shiftDerivation t ≠ 0 := jacobian_ne_zero_of_transcendence_basis shiftDerivation t hTrBasis4
   have hNonzero : ∀ z : K, O.valuation z = 1 → z ≠ 0 := fun z hz h => by
     rw [h, map_zero] at hz; exact zero_ne_one hz
   rcases Nat.eq_zero_or_pos m with hm | hm
@@ -325,19 +324,19 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
       exists_unitTriple_valuation_one O (t l)
     choose c hc using hc
     refine ⟨fun l => .inr (l, c l), ?_, fun l => hc l, fun i => ?_⟩
-    · exact jacobian_unitTriple_ne_zero shiftDerivation t (fun l => htBound5.1.ne_zero l) c hjAux
+    · exact jacobian_unitTriple_ne_zero shiftDerivation t (fun l => hTrBasis4.1.ne_zero l) c hDerivTNeZero
     · simp only [pow_zero, div_one, mul_one]
-      obtain ⟨h, hValuesMem, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
+      obtain ⟨h, hhSpec2, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
       have hW : (PiTensorProduct.tprod K fun _ : Fin 0 => wedgeD2 k n t : PluriForm2 k K n 0) =
           PiTensorProduct.tprod K fun _ : Fin 0 => wedgeD2 k n fun l => (A j).x (.inl l) :=
         congrArg _ (Subsingleton.elim _ _)
       rw [← hW] at he
-      have hWNeZero : (PiTensorProduct.tprod K fun _ : Fin 0 => wedgeD2 k n t : PluriForm2 k K n 0) ≠ 0 :=
-        fun h0 => hOmega2 (by simp only [h0, smul_zero])
+      have hTprodNe : (PiTensorProduct.tprod K fun _ : Fin 0 => wedgeD2 k n t : PluriForm2 k K n 0) ≠ 0 :=
+        fun h0 => hfNe17 (by simp only [h0, smul_zero])
       have hfi : f i = h := by
         rw [← sub_eq_zero, ← sub_smul, smul_eq_zero] at he
-        exact sub_eq_zero.1 (he.resolve_right hWNeZero)
-      rw [hfi]; exact hValuesMem
+        exact sub_eq_zero.1 (he.resolve_right hTprodNe)
+      rw [hfi]; exact hhSpec2
   · set u : Fin n → K := fun l => (A j).x (.inl l) with hu
     set c : Fin n → Bool := fun l => decide (O.valuation (u l) ≠ 1) with hc
     have hcu : ∀ l, O.valuation (if c l then 1 + u l else u l) = 1 := by
@@ -348,27 +347,24 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
     have hframe : eventual_base_mem A t ∘ (fun l => .inl (j, l, c l)) = fun l => if c l then 1 + u l else u l := by
       funext l; simp [eventual_base_mem, hu]
     obtain ⟨h0, -, he0⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj 0
-    have hUnitAux : jacobianDet3 shiftDerivation u ≠ 0 := jacobian_ne_zero_of_form_ne_zero hE hm shiftDerivation
-        (by rw [← he0]; exact hOmega2)
+    have hDerivUNeZero : jacobianDet3 shiftDerivation u ≠ 0 := jacobian_ne_zero_of_form_ne_zero hE hm shiftDerivation (by rw [← he0]; exact hfNe17)
     refine ⟨fun l => .inl (j, l, c l), ?_, fun l => ?_, fun i => ?_⟩
-    · rw [hframe, jacobian_shift_one_invariant]; exact hUnitAux
+    · rw [hframe, jacobian_shift_one_invariant]; exact hDerivUNeZero
     · have := congrFun hframe l
       simp only [Function.comp_apply] at this
       rw [this]; exact hcu l
-    · obtain ⟨h, hValuesMem, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
-      have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m :=
-          jacobian_pow_eq_of_form_eq hE shiftDerivation he
+    · obtain ⟨h, hhSpec2, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
+      have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m := jacobian_pow_eq_of_form_eq hE shiftDerivation he
       have hz : ∀ l, eventual_base_mem A t (.inl (j, l, c l)) = if c l then 1 + u l else u l := fun l =>
         congrFun hframe l
-      have hProdBound : ∏ l, eventual_base_mem A t (.inl (j, l, c l)) ≠ 0 :=
+      have hDerivZero13 : ∏ l, eventual_base_mem A t (.inl (j, l, c l)) ≠ 0 :=
         Finset.prod_ne_zero_iff.2 fun l _ => by rw [hz]; exact hNonzero _ (hcu l)
-      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘
-          fun l => .inl (j, l, c l)) /
+      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ fun l => .inl (j, l, c l)) /
           ∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m = h * (∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m := by
         rw [hframe, jacobian_shift_one_invariant, key, div_pow, div_div_eq_mul_div, mul_right_comm,
-          mul_div_cancel_right₀ _ (pow_ne_zero _ hUnitAux)]
+          mul_div_cancel_right₀ _ (pow_ne_zero _ hDerivUNeZero)]
       rw [heq]
-      refine mul_mem hValuesMem (pow_mem (prod_mem fun l _ => ?_) _)
+      refine mul_mem hhSpec2 (pow_mem (prod_mem fun l _ => ?_) _)
       rw [hz]
       split_ifs
       · exact add_mem (one_mem _) (hj (.inl l))
@@ -377,19 +373,19 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
 theorem algebraicIndependent_ratios_of_big_divisorial {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] {n m : ℕ} {t : Fin n → K} {f : Fin (n + 1) → K} (hf : BigDivisorial2 k m t f)
     {c : K} (hc : c ≠ 0) : AlgebraicIndependent ℚ fun i : Fin n => f i.succ * c / (f 0 * c) := by
-  obtain ⟨⟨hOmega2, gg, hgi, hgr⟩, -⟩ := hf
-  have hWNeZero : (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m) ≠ 0 :=
-    fun h0 => hOmega2 (by simp only [h0, smul_zero])
-  have hfNeZero2 : f 0 ≠ 0 := fun h0 => hOmega2 (by simp only [h0, zero_smul])
-  have hFrameEstimate : ∀ i, f i.succ = gg i * f 0 := by
+  obtain ⟨⟨hfNe17, gg, hgi, hgr⟩, -⟩ := hf
+  have hTprodNe : (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m) ≠ 0 :=
+    fun h0 => hfNe17 (by simp only [h0, smul_zero])
+  have hfZeroNeZero : f 0 ≠ 0 := fun h0 => hfNe17 (by simp only [h0, zero_smul])
+  have hfSuccEq : ∀ i, f i.succ = gg i * f 0 := by
     intro i
     have h := hgr i
     simp only [smul_smul] at h
     rw [← sub_eq_zero, ← sub_smul, smul_eq_zero] at h
-    exact sub_eq_zero.1 (h.resolve_right hWNeZero)
-  have hFun : (fun i : Fin n => f i.succ * c / (f 0 * c)) = gg := by
-    funext i; rw [hFrameEstimate]; field_simp
-  rw [hFun]
+    exact sub_eq_zero.1 (h.resolve_right hTprodNe)
+  have hRatioEq : (fun i : Fin n => f i.succ * c / (f 0 * c)) = gg := by
+    funext i; rw [hfSuccEq]; field_simp
+  rw [hRatioEq]
   exact hgi.restrictScalars (algebraMap ℚ k).injective
 
 theorem exceptional_congr {e : ℕ} {σ F : Type} [CommRing F] {t t' : σ → F}
@@ -409,7 +405,7 @@ def candidateCoords {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y : Fin a �
 theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
     (hF : LocalFormGenerator) {n m J : ℕ} (hn : HasTrdeg2 k K n)
-    (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (htBound5 : IsTranscendenceBasis ℚ t)
+    (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (hTrBasis4 : IsTranscendenceBasis ℚ t)
     (f : Fin (n + 1) → K) (hf : BigDivisorial2 k m t f) (y : Fin 0 → K)
     (A : Fin J → JacobianChart y n) (hA : CoversValuations A) (O : ValuationSubring K)
     (hO : ∀ q : ℚ, (q : K) ∈ O) :
@@ -418,28 +414,27 @@ theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k]
       (∀ l, O.valuation (candidateCoords A t (I l)) = 1) ∧
       ∀ i, f i * jacobianDet3 shiftDerivation t ^ m /
         (jacobianDet3 shiftDerivation (fun l => candidateCoords A t (I l)) / ∏ l, candidateCoords A t (I l)) ^ m ∈ O := by
-  obtain ⟨I, hLeJacobson, hIndicator, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation
-      t htBound5 f hf y A hA O hO
+  obtain ⟨I, hIProp, hIAux, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
   have hc : (fun l => candidateCoords A t (Fintype.equivFin _ (I l))) = fun l => eventual_base_mem A t (I l) := by
     funext l; simp [candidateCoords]
-  have hNonzero : ∀ l, eventual_base_mem A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIndicator l)
+  have hNonzero : ∀ l, eventual_base_mem A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIAux l)
   refine ⟨fun l => Fintype.equivFin _ (I l), ?_, fun l => ?_, fun i => ?_⟩
   · rw [hc]
-    exact div_ne_zero hLeJacobson (Finset.prod_ne_zero_iff.2 fun l _ => hNonzero l)
+    exact div_ne_zero hIProp (Finset.prod_ne_zero_iff.2 fun l _ => hNonzero l)
   · have := congrFun hc l
-    rw [this]; exact hIndicator l
+    rw [this]; exact hIAux l
   · rw [hc]; exact hIm i
 
 theorem gaussian_witness_of_chart_cover {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
     (hF : LocalFormGenerator) {ι : Type} [Fintype ι] (w : ι → K) (hw : gen w = ⊤) {n m J : ℕ}
     (hn : HasTrdeg2 k K n) (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K)
-    (htBound5 : IsTranscendenceBasis ℚ t) (f : Fin (n + 1) → K) (hf : BigDivisorial2 k m t f)
+    (hTrBasis4 : IsTranscendenceBasis ℚ t) (f : Fin (n + 1) → K) (hf : BigDivisorial2 k m t f)
     (y : Fin 0 → K) (A : Fin J → JacobianChart y n) (hA : CoversValuations A) :
     EffectiveHeights.IsGaussianWitness (chartPairOfGenerators w hw shiftDerivation) m 0 (candidateCoords A t : _ → K)
       (fun i => f i * jacobianDet3 shiftDerivation t ^ m) := by
   intro O b' hO _
-  obtain ⟨I, h1, h2, h3⟩ := exists_unit_coords_integral_ratio hE hS hR hF hn shiftDerivation t htBound5 f hf y A hA O hO
+  obtain ⟨I, h1, h2, h3⟩ := exists_unit_coords_integral_ratio hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
   refine ⟨I, ?_, fun i => ?_, fun _ l => h2 l⟩
   · rw [log_jacobian_eq_det_div_prod2]; exact h1
   · rw [log_jacobian_eq_det_div_prod2, pow_zero, one_mul]; exact h3 i

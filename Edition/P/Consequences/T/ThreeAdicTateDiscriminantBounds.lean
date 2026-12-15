@@ -77,47 +77,47 @@ private lemma type_iv_factor_not_dvd_by_three_cubed {β g δ : ℤ_[3]} (hδ : �
 private lemma type_ii_three_pow_six_not_dvd_delta : TateDiscriminantOrderLt 3 .importedTypeII 6 := by
   intro W hW
   simp only [IsTateForm2, HasCuspAtOrigin2, Nat.cast_ofNat] at hW ⊢
-  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, ⟨x₆, h₆⟩, ⟨β, h₂⟩⟩, haSix⟩ := hW
+  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, ⟨x₆, h₆⟩, ⟨β, h₂⟩⟩, hTail⟩ := hW
   have hδ : ¬ (3 : ℤ_[3]) ∣ 3 * x₃ ^ 2 + 4 * x₆ := by
     rintro ⟨k, hk⟩
     obtain ⟨m, rfl⟩ := three_dvd_of_dvd_mul_of_not_dvd (c := 4) (x := x₆) (by norm_num)
       ⟨k - x₃ ^ 2, by push_cast; linear_combination hk⟩
-    exact haSix ⟨m, by rw [h₆]; ring⟩
+    exact hTail ⟨m, by rw [h₆]; ring⟩
   exact fun hΔ => type_ii_factor_not_dvd_by_three_cubed (β := β) (γ := 2 * x₄ + W.a₁ * x₃) hδ
     (three_pow_dvd_of_four_delta_eq (k := 3) (by rw [four_delta_eq_b_invariants, b₄, b₆, h₂, h₃, h₄, h₆]; ring) hΔ)
 
 private lemma type_iii_three_pow_seven_not_dvd_delta : TateDiscriminantOrderLt 3 .importedTypeIII 7 := by
   intro W hW
   simp only [IsTateForm2, HasCuspAtOrigin2, Nat.cast_ofNat] at hW ⊢
-  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, hbEight⟩ := hW
+  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, hDiscRest⟩ := hW
   have hγ : ¬ (3 : ℤ_[3]) ∣ 2 * x₄ + W.a₁ * x₃ := by
     rintro ⟨g, hg⟩
     have h₈ : 4 * W.b₈ = 3 ^ 3 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) := by
       rw [b_relation, b₄, b₆, h₂, h₃, h₄, h₆]
       linear_combination (-9 * (2 * x₄ + W.a₁ * x₃ + 3 * g)) * hg
-    exact hbEight ⟨7 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) - W.b₈, by linear_combination 7 * h₈⟩
+    exact hDiscRest ⟨7 * (β * (x₃ ^ 2 + 4 * y₆) - 3 * g ^ 2) - W.b₈, by linear_combination 7 * h₈⟩
   exact fun hΔ => type_iii_factor_not_dvd_by_three_four (β := β) (δ := x₃ ^ 2 + 4 * y₆) hγ
     (three_pow_dvd_of_four_delta_eq (k := 3) (by rw [four_delta_eq_b_invariants, b₄, b₆, h₂, h₃, h₄, h₆]; ring) hΔ)
 
 private lemma type_iv_three_pow_eight_not_dvd_delta : TateDiscriminantOrderLt 3 .importedTypeIV 8 := by
   intro W hW
   simp only [IsTateForm2, HasCuspAtOrigin2, Nat.cast_ofNat] at hW ⊢
-  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, ⟨z, h₈⟩, hB6_2⟩ := hW
-  have hbSix : W.b₆ = 9 * (x₃ ^ 2 + 4 * y₆) := by
+  obtain ⟨⟨⟨x₃, h₃⟩, ⟨x₄, h₄⟩, -, ⟨β, h₂⟩⟩, ⟨y₆, h₆⟩, ⟨z, h₈⟩, hRest⟩ := hW
+  have hB6Eq : W.b₆ = 9 * (x₃ ^ 2 + 4 * y₆) := by
     rw [b₆, h₃, h₆]
     ring
   have hδ : ¬ (3 : ℤ_[3]) ∣ x₃ ^ 2 + 4 * y₆ := fun ⟨m, hm⟩ =>
-    hB6_2 ⟨m, by rw [hbSix]; linear_combination 9 * hm⟩
+    hRest ⟨m, by rw [hB6Eq]; linear_combination 9 * hm⟩
   obtain ⟨g, hg⟩ : (3 : ℤ_[3]) ∣ 2 * x₄ + W.a₁ * x₃ := by
     refine prime_three_padic_int.dvd_of_dvd_pow (n := 2) ⟨β * (x₃ ^ 2 + 4 * y₆) - 4 * z, ?_⟩
     have := W.b_relation
-    rw [b₄, hbSix, h₂, h₃, h₄, h₈] at this
+    rw [b₄, hB6Eq, h₂, h₃, h₄, h₈] at this
     exact mul_left_cancel₀ (by norm_num : (9 : ℤ_[3]) ≠ 0) (by linear_combination this)
-  have hB4 : W.b₄ = 9 * g := by
+  have hB4Eq : W.b₄ = 9 * g := by
     rw [b₄, h₃, h₄]
     linear_combination 3 * hg
   exact fun hΔ => type_iv_factor_not_dvd_by_three_cubed (β := β) (g := g) hδ
-    (three_pow_dvd_of_four_delta_eq (k := 5) (by rw [four_delta_eq_b_invariants, hB4, hbSix, h₂]; ring) hΔ)
+    (three_pow_dvd_of_four_delta_eq (k := 5) (by rw [four_delta_eq_b_invariants, hB4Eq, hB6Eq, h₂]; ring) hΔ)
 
 theorem three_adic_tate_discriminant_bounds : ThreeUnstarredDiscriminantBounds :=
   ⟨type_ii_three_pow_six_not_dvd_delta, type_iii_three_pow_seven_not_dvd_delta, type_iv_three_pow_eight_not_dvd_delta⟩

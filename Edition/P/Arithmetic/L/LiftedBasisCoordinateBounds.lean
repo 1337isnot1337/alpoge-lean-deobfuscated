@@ -37,7 +37,7 @@ private lemma toFun_sum_le (N : PlaceNorm K E) (w : InfinitePlace K) {α : Type*
 end PlaceNorm
 
 theorem lifted_coordinate_bounds : liftedCoordinateBound := by
-  intro K _ _ E _ _ N ι _ b N' b' alpha2 lam δ C' C'' hN' hb' hLamEq hLamBound hC' hC'' hDual hδ hsize
+  intro K _ _ E _ _ N ι _ b N' b' alpha lam δ C' C'' hN' hb' hLamEq hLamBound hC' hC'' hDual hδ hsize
     w s
   have hq : (Submodule.span K {b none}).mkQ s = ∑ a, b.repr s (some a) • b' a := by
     conv_lhs => rw [← b.sum_repr s]
@@ -45,25 +45,25 @@ theorem lifted_coordinate_bounds : liftedCoordinateBound := by
       (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_span_singleton_self _), smul_zero,
       zero_add]
     simp only [map_smul, hb']
-  have hCoord : ∀ a, w (b.repr s (some a)) ≤ C' * N.toFun w s / alpha2 a := by
+  have hReprBound : ∀ a, w (b.repr s (some a)) ≤ C' * N.toFun w s / alpha a := by
     intro a
     have h := b'.repr_sum_self (fun a => b.repr s (some a))
     rw [← hq] at h
     rw [← congrFun h a]
     exact (hDual a w _).trans
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hN' w s) hC') (hLamEq a).le)
-  refine ⟨?_, hCoord⟩
+  refine ⟨?_, hReprBound⟩
   have hc : b.repr s none • b none = s - ∑ a, b.repr s (some a) • b (some a) := by
     rw [eq_sub_iff_add_eq, ← Fintype.sum_option (fun o => b.repr s o • b o), b.sum_repr]
-  have hPointwise : ∀ a, N.toFun w (b.repr s (some a) • b (some a)) ≤ C' * C'' * N.toFun w s := by
+  have hTermBound : ∀ a, N.toFun w (b.repr s (some a) • b (some a)) ≤ C' * C'' * N.toFun w s := by
     intro a
     rw [N.smul]
     calc w (b.repr s (some a)) * N.toFun w (b (some a))
-        ≤ C' * N.toFun w s / alpha2 a * (C'' * alpha2 a) :=
-          mul_le_mul (hCoord a) (hsize a w) (N.apply_nonneg3 w _)
+        ≤ C' * N.toFun w s / alpha a * (C'' * alpha a) :=
+          mul_le_mul (hReprBound a) (hsize a w) (N.apply_nonneg3 w _)
             (div_nonneg (mul_nonneg hC' (N.apply_nonneg3 w s)) (hLamEq a).le)
       _ = C' * C'' * N.toFun w s := by field_simp [(hLamEq a).ne']
-  have hAux : w (b.repr s none) * N.toFun w (b none) ≤
+  have hNoneBound : w (b.repr s none) * N.toFun w (b none) ≤
       (1 + Fintype.card ι * C' * C'') * N.toFun w s := by
     rw [← N.smul, hc, sub_eq_add_neg]
     calc N.toFun w (s + -∑ a, b.repr s (some a) • b (some a))
@@ -74,21 +74,21 @@ theorem lifted_coordinate_bounds : liftedCoordinateBound := by
           exact N.toFun_sum_le w _ _
       _ ≤ N.toFun w s + ∑ _a : ι, C' * C'' * N.toFun w s := by
           gcongr with a
-          exact hPointwise a
+          exact hTermBound a
       _ = (1 + Fintype.card ι * C' * C'') * N.toFun w s := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
           ring
-  have hNonneg6 := N.apply_nonneg3 w (b none)
+  have hNormNone := N.apply_nonneg3 w (b none)
   have hDeltaPos : 0 < δ := by
     by_contra h
-    have : δ * N.toFun w (b none) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hNonneg6
+    have : δ * N.toFun w (b none) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hNormNone
     linarith [hδ w]
   rw [le_div_iff₀ hLamBound]
   calc w (b.repr s none) * lam ≤ w (b.repr s none) * (δ * N.toFun w (b none)) :=
         mul_le_mul_of_nonneg_left (hδ w) (by positivity)
     _ = δ * (w (b.repr s none) * N.toFun w (b none)) := by ring
     _ ≤ δ * ((1 + Fintype.card ι * C' * C'') * N.toFun w s) :=
-        mul_le_mul_of_nonneg_left hAux hDeltaPos.le
+        mul_le_mul_of_nonneg_left hNoneBound hDeltaPos.le
     _ = δ * (1 + Fintype.card ι * C' * C'') * N.toFun w s := by ring
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.ReducedBasisEstimates

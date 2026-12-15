@@ -43,7 +43,7 @@ theorem exists_root_difference_abs_ge {E : Type} [Field E] {n : ℕ} (hn : 0 < n
   obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (fun i => v (α i - α j)) Finset.univ_nonempty
   have ha : (1 : ℝ) ≤ (n : ℝ) ^ n := one_le_pow₀ (Nat.one_le_cast.mpr hn)
   have hnNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
-  have htLower : 1 ≤ t := by nlinarith
+  have htOne4 : 1 ≤ t := by nlinarith
   have h₁ : t ^ n ≤ (n + 1) * (v (α i - α j) + (n : ℝ) ^ n) :=
     calc t ^ n ≤ v u ^ n := pow_le_pow_left₀ (by linarith) htu n
       _ = v (∑ k, α k) := by rw [sum_roots_eq_neg_pow h, v.map_neg, map_pow]
@@ -53,7 +53,7 @@ theorem exists_root_difference_abs_ge {E : Type} [Field E] {n : ℕ} (hn : 0 < n
           rw [sub_add_cancel] at this
           linarith [hi k hk]
       _ = _ := by simp [mul_add]
-  have h₂ : t ≤ t ^ n := le_self_pow₀ htLower hn.ne'
+  have h₂ : t ≤ t ^ n := le_self_pow₀ htOne4 hn.ne'
   refine ⟨(i, j), ?_⟩
   rw [div_le_iff₀ (by positivity)]
   linarith
@@ -61,13 +61,13 @@ theorem exists_root_difference_abs_ge {E : Type} [Field E] {n : ℕ} (hn : 0 < n
 theorem mulHeight_lower_bound_of_place_bounds {E ι : Type} [Field E] [NumberField E] [Finite ι] (x : ι → E) {K : ℕ} (hK : 0 < K) {c : ℝ}
     (hc : 0 < c) (hinf : ∀ v : InfinitePlace E, ∃ p, c ≤ v (x p)) (hfin : ∀ w : FinitePlace E, ∃ p, w K ≤ w (x p)) :
     (c / K) ^ finrank ℚ E ≤ mulHeight x := by
-  have hKAux4 : (K : E) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
+  have hKNe : (K : E) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
   have hy : (K : E)⁻¹ • x ≠ 0 := by
     obtain ⟨p, hp⟩ := hinf (Classical.arbitrary _)
-    refine smul_ne_zero (inv_ne_zero hKAux4) fun h0 => ?_
+    refine smul_ne_zero (inv_ne_zero hKNe) fun h0 => ?_
     rw [h0, Pi.zero_apply, map_zero] at hp
     exact hc.not_ge hp
-  rw [← mulHeight_smul_eq_mulHeight x (inv_ne_zero hKAux4), NumberField.mulHeight_eq hy]
+  rw [← mulHeight_smul_eq_mulHeight x (inv_ne_zero hKNe), NumberField.mulHeight_eq hy]
   refine le_trans ?_ (le_mul_of_one_le_right ?_ (one_le_finprod fun w => ?_))
   · rw [← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
     refine Finset.prod_le_prod₀ (fun v _ => by positivity) fun v _ => pow_le_pow_left₀ (by positivity) ?_ _
@@ -78,28 +78,28 @@ theorem mulHeight_lower_bound_of_place_bounds {E ι : Type} [Field E] [NumberFie
   · exact Finset.prod_nonneg fun v _ => pow_nonneg (Real.iSup_nonneg fun p => by positivity) _
   · obtain ⟨p, hp⟩ := hfin w
     refine le_trans ?_ (le_ciSup (Finite.bddAbove_range _) p)
-    rwa [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀, le_inv_mul_iff₀ (FinitePlace.pos_iff.mpr hKAux4), mul_one]
+    rwa [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀, le_inv_mul_iff₀ (FinitePlace.pos_iff.mpr hKNe), mul_one]
 
 end RootHeightLowerBound
 
 theorem root_height_bound_of_finite_places : HeightStep := by
   intro hw n hn
-  obtain ⟨K, hK, hExpLe⟩ := hw n hn
+  obtain ⟨K, hK, hKSpec⟩ := hw n hn
   have hnNonneg : 0 < n := by omega
   refine ⟨max 1 (max (2 * (n + 1) * (n : ℝ) ^ n) (Real.log (2 * (n + 1) * K))), le_max_left _ _, ?_⟩
   intro E _ _ u α t hu h ht htu
-  obtain ⟨htLower, hSq, -⟩ : 1 ≤ t ∧ 2 * (n + 1) * (n : ℝ) ^ n ≤ t ∧ _ := by simpa only [max_le_iff] using ht
+  obtain ⟨htOne4, hTLower, -⟩ : 1 ≤ t ∧ 2 * (n + 1) * (n : ℝ) ^ n ≤ t ∧ _ := by simpa only [max_le_iff] using ht
   have hbound := RootHeightLowerBound.mulHeight_lower_bound_of_place_bounds (fun p : Fin (n + 1) × Fin (n + 1) => α p.1 - α p.2) hK
     (c := t ^ n / (2 * (n + 1))) (by positivity)
-    (fun v => RootHeightLowerBound.exists_root_difference_abs_ge hnNonneg h v.1 (v.map_natCast n) hSq (htu v)) fun w => by
+    (fun v => RootHeightLowerBound.exists_root_difference_abs_ge hnNonneg h v.1 (v.map_natCast n) hTLower (htu v)) fun w => by
       have hwu : w u ≤ 1 := by
         rw [← w.norm_embedding_eq]
         exact FinitePlace.norm_le_one E w.maximalIdeal (⟨u, hu⟩ : 𝓞 E)
       obtain ⟨p, hp⟩ := exists_eq_ciSup_of_finite (f := fun p : Fin (n + 1) × Fin (n + 1) => w.1 (α p.1 - α p.2))
-      exact ⟨p, (hExpLe E u α w hwu h).trans hp.ge⟩
-  have hlog := Real.log_le_log (by positivity) hbound
-  rw [Real.log_pow, div_div, Real.log_div (by positivity) (by positivity), Real.log_pow] at hlog
-  refine le_trans (mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _) (Nat.cast_nonneg _)) hlog
+      exact ⟨p, (hKSpec E u α w hwu h).trans hp.ge⟩
+  have hLogLe := Real.log_le_log (by positivity) hbound
+  rw [Real.log_pow, div_div, Real.log_div (by positivity) (by positivity), Real.log_pow] at hLogLe
+  refine le_trans (mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ _) (Nat.cast_nonneg _)) hLogLe
   exact le_max_of_le_right (le_max_right _ _)
 
 end ArithmeticCore.MilnorWood2.AbcCriteria

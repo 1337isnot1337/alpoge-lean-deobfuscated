@@ -113,8 +113,8 @@ theorem bounded_scaledMonicPoly_coeff {D N b : ℕ} {A : Fin D → MvPolynomial 
   by_cases hk : k < D
   · rw [Finset.sum_eq_single ⟨k, hk⟩ (fun j _ hj => by simp only [ite_eq_right_iff]; intro h; exact absurd (Fin.ext h.symm) hj)
       (by simp)]
-    have hFactorD : k ≠ D := by omega
-    simp only [hFactorD, ↓reduceIte, zero_sub]
+    have hKNeD : k ≠ D := by omega
+    simp only [hKNeD, ↓reduceIte, zero_sub]
     exact bounded_neg2 (hA ⟨k, hk⟩)
   · rw [Finset.sum_eq_zero (fun j _ => by simp only [ite_eq_right_iff]; intro h; omega), sub_zero]
     split_ifs
@@ -127,7 +127,7 @@ theorem scaledMonicPoly_eval_scaled_root {K : Type} [CommRing K] (φ : MvPolynom
   have hC : ∀ e : ℕ, φ (C ((N : ℤ) ^ e)) = (N : K) ^ e := by
     intro e
     rw [map_pow C, map_pow φ, map_natCast C, map_natCast φ]
-  have hPointwise : ∀ i : Fin D, φ (C ((N : ℤ) ^ (D - 1 - (i : ℕ))) * A i) * ((N : K) * p) ^ (i : ℕ) =
+  have hScaleIdentity : ∀ i : Fin D, φ (C ((N : ℤ) ^ (D - 1 - (i : ℕ))) * A i) * ((N : K) * p) ^ (i : ℕ) =
       (N : K) ^ D * (a i * p ^ (i : ℕ)) := by
     intro i
     rw [map_mul, hC, ← hA, mul_pow]
@@ -139,7 +139,7 @@ theorem scaledMonicPoly_eval_scaled_root {K : Type} [CommRing K] (φ : MvPolynom
     ring
   rw [scaledMonicPoly, Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum]
   simp only [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
-  rw [Finset.sum_congr rfl fun i _ => hPointwise i, ← Finset.mul_sum, ← hp, mul_pow, sub_self]
+  rw [Finset.sum_congr rfl fun i _ => hScaleIdentity i, ← Finset.mul_sum, ← hp, mul_pow, sub_self]
 
 def homogenizeScale (e N : ℕ) (q : Polynomial (MvPolynomial σ ℤ)) : Polynomial (MvPolynomial σ ℤ) :=
   ∑ i ∈ Finset.range (e + 1), Polynomial.C (C ((N : ℤ) ^ (e - i)) * q.coeff i) * Polynomial.X ^ i
@@ -175,7 +175,7 @@ theorem exists_bounded_specializing_minpoly (G : ℕ → ℕ) (hG : Good G) (hS 
         (num l).eval₂ (aeval fun j => aeval w (M.base j)).toRingHom ((N : E.K) * aeval w M.prim) := by
   classical
   obtain ⟨hτ, -, hwl⟩ := hw
-  obtain ⟨hdim, -, hbase, hprim, hnum, hMin2, hden⟩ := M.size
+  obtain ⟨hdim, -, hbase, hprim, hnum, hNumSize, hden⟩ := M.size
   have hg1 : g ≤ G g := (hG.lowerTail g).le
   have hw1 : ∀ l, AlgOfSize2 (G g) E.y (w l) := fun l => alg_of_size_mono hg1 (hwl l)
   set t : Fin M.dim → E.K := fun j => aeval w (M.base j) with ht
@@ -185,48 +185,48 @@ theorem exists_bounded_specializing_minpoly (G : ℕ → ℕ) (hG : Good G) (hS 
     have h := (M.minimal_dvd M.minimal).2 dvd_rfl
     rw [RingHom.mem_ker, aeval_eval2_comp] at h
     exact h
-  obtain ⟨D, β, hD0, hDBound2, hβ, hSliceSumEq, hind⟩ := exists_minimal_relation_over_adjoin hζ M.indep M.minimal M.minimal_monic hqp
-  have hGEq3 : D ≤ G g := hDBound2.trans hMin2.1
+  obtain ⟨D, β, hD0, hDLe, hβ, hBetaBound, hind⟩ := exists_minimal_relation_over_adjoin hζ M.indep M.minimal M.minimal_monic hqp
+  have hDLeG : D ≤ G g := hDLe.trans hNumSize.1
   have hβ' : ∀ i, β i ∈ gen (fun o : Option (Fin M.dim) => o.elim ζ t) :=
     fun i => IntermediateField.algebra_adjoin_le_adjoin ℚ _ (hβ i)
-  have hcBound3 : ∀ o : Option (Fin M.dim), AlgOfSize2 (G^[2] g) E.y (o.elim ζ t) := by
+  have hGenSize : ∀ o : Option (Fin M.dim), AlgOfSize2 (G^[2] g) E.y (o.elim ζ t) := by
     intro o
     cases o with
     | none => exact alg_of_size_aeval2 hS E w hw1 (bounded_mono hg1 hu)
     | some j => exact alg_of_size_aeval2 hS E w hw1 (hbase j)
-  have hPowBound8 : ∀ i ≤ D, AlgOfSize2 (G^[3] g) E.y (p ^ i) := by
+  have hPowSize : ∀ i ≤ D, AlgOfSize2 (G^[3] g) E.y (p ^ i) := by
     intro i hi
     have hb : Bounded2 (G^[2] g) (M.prim ^ i) :=
-      bounded_mono (hG.val_prod_le_add (i := 1) (hi.trans hGEq3) le_rfl) (bounded_pow hprim i)
+      bounded_mono (hG.val_prod_le_add (i := 1) (hi.trans hDLeG) le_rfl) (bounded_pow hprim i)
     have h := alg_of_size_aeval2 hS E w (fun l => alg_of_size_mono (hG.le_growth_iterate 2 g) (hwl l)) hb
     rw [map_pow] at h
     exact h
   have hcF : E.StructuralData (G^[3] g) (fun o : Option (Fin M.dim) => o.elim ζ t) := by
-    refine ⟨hτ.trans (hG.le_growth_iterate 3 g), ?_, fun o => alg_of_size_mono (hG.iterate_growth_le_tower (by norm_num) le_rfl) (hcBound3 o)⟩
+    refine ⟨hτ.trans (hG.le_growth_iterate 3 g), ?_, fun o => alg_of_size_mono (hG.iterate_growth_le_tower (by norm_num) le_rfl) (hGenSize o)⟩
     rw [Fintype.card_option, Fintype.card_fin]
     exact (Nat.succ_le_of_lt (lt_of_le_of_lt hdim (hG.lowerTail (G g)))).trans (hG.iterate_growth_le_tower (i := 2) (by norm_num) le_rfl)
-  have hzAux6 : E.StructuralData (G^[3] g) (fun i : Fin D => p ^ (i : ℕ)) :=
-    ⟨hτ.trans (hG.le_growth_iterate 3 g), by rw [Fintype.card_fin]; exact hGEq3.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl),
-      fun i => hPowBound8 i i.2.le⟩
-  have hSpan : p ^ D ∈ Submodule.span (gen fun o : Option (Fin M.dim) => o.elim ζ t)
+  have hPowsData : E.StructuralData (G^[3] g) (fun i : Fin D => p ^ (i : ℕ)) :=
+    ⟨hτ.trans (hG.le_growth_iterate 3 g), by rw [Fintype.card_fin]; exact hDLeG.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl),
+      fun i => hPowSize i i.2.le⟩
+  have hPowMem : p ^ D ∈ Submodule.span (gen fun o : Option (Fin M.dim) => o.elim ζ t)
       (Set.range fun i : Fin D => p ^ (i : ℕ)) := by
     have h : p ^ D = ∑ i : Fin D, (⟨-β i, neg_mem (hβ' i)⟩ : gen fun o : Option (Fin M.dim) => o.elim ζ t) •
         p ^ (i : ℕ) := by
-      rw [eq_neg_of_add_eq_zero_left hSliceSumEq, Finset.sum_range (fun i => β i * p ^ i), ← Finset.sum_neg_distrib]
+      rw [eq_neg_of_add_eq_zero_left hBetaBound, Finset.sum_range (fun i => β i * p ^ i), ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
       change -(β i * p ^ (i : ℕ)) = (-β i) * p ^ (i : ℕ)
       ring
     rw [h]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   obtain ⟨a, ha, hpa⟩ := hS.1.2.2.2.2.2.1 E (G^[3] g) (Option (Fin M.dim)) (Fin D)
-    (fun o : Option (Fin M.dim) => o.elim ζ t) (fun i : Fin D => p ^ (i : ℕ)) (p ^ D) hcF hzAux6 (hPowBound8 D le_rfl) hSpan
-  have haBeta : ∀ j : Fin D, a j = -β j := by
+    (fun o : Option (Fin M.dim) => o.elim ζ t) (fun i : Fin D => p ^ (i : ℕ)) (p ^ D) hcF hPowsData (hPowSize D le_rfl) hPowMem
+  have hCoeffNeg : ∀ j : Fin D, a j = -β j := by
     have h0 := hind (fun i => if h : i < D then a ⟨i, h⟩ + β i else 0)
       (fun i hi => by simp only [hi, ↓reduceDIte]; exact add_mem (ha _).1 (hβ' i)) (by
         rw [Finset.sum_range (fun i => (if h : i < D then a ⟨i, h⟩ + β i else 0) * p ^ i)]
         simp only [Fin.is_lt, ↓reduceDIte, Fin.eta, add_mul, Finset.sum_add_distrib]
         rw [← hpa, ← Finset.sum_range (fun i => β i * p ^ i)]
-        exact hSliceSumEq)
+        exact hBetaBound)
     intro j
     have h := h0 j j.2
     simp only [Fin.is_lt, ↓reduceDIte, Fin.eta] at h
@@ -239,54 +239,54 @@ theorem exists_bounded_specializing_minpoly (G : ℕ → ℕ) (hG : Good G) (hS 
     have h := alg_of_size_aeval2 hS E w hw1 (bounded_zero (G g))
     rw [map_zero] at h
     exact h
-  have hTwentyFour : G^[2] g ≤ G^[4] g := hG.iterate_growth_le_tower (by norm_num) le_rfl
-  have hPowLe16 : D ≤ G^[4] g := hGEq3.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
-  have hFamily6 : E.StructuralData (G^[4] g) (fun pair6 : Fin D × Fin D => if pair6.1 = pair6.2 then (1 : E.K) else 0) := by
+  have hIterMono : G^[2] g ≤ G^[4] g := hG.iterate_growth_le_tower (by norm_num) le_rfl
+  have hDLeIter : D ≤ G^[4] g := hDLeG.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
+  have hIdentData : E.StructuralData (G^[4] g) (fun pair6 : Fin D × Fin D => if pair6.1 = pair6.2 then (1 : E.K) else 0) := by
     refine ⟨hτ.trans (hG.le_growth_iterate 4 g), ?_, fun pair6 => ?_⟩
     · rw [Fintype.card_prod, Fintype.card_fin]
-      exact (hG.val_prod_le_add (i := 1) hGEq3 hGEq3).trans hTwentyFour
+      exact (hG.val_prod_le_add (i := 1) hDLeG hDLeG).trans hIterMono
     · show AlgOfSize2 (G^[4] g) E.y (if pair6.1 = pair6.2 then (1 : E.K) else 0)
       split_ifs
-      · exact alg_of_size_mono hTwentyFour h1
-      · exact alg_of_size_mono hTwentyFour h0
+      · exact alg_of_size_mono hIterMono h1
+      · exact alg_of_size_mono hIterMono h0
   have haF : E.StructuralData (G^[4] g) a :=
-    ⟨hτ.trans (hG.le_growth_iterate 4 g), by rw [Fintype.card_fin]; exact hPowLe16, fun j => (ha j).2⟩
+    ⟨hτ.trans (hG.le_growth_iterate 4 g), by rw [Fintype.card_fin]; exact hDLeIter, fun j => (ha j).2⟩
   obtain ⟨N, A, hNBound, hNLeMul, hAStep, hControl⟩ := hM E (G^[4] g) (Option (Fin M.dim)) (Fin D) (Fin D)
     (fun o : Option (Fin M.dim) => o.elim ζ t) (fun pair6 : Fin D × Fin D => if pair6.1 = pair6.2 then (1 : E.K) else 0) a
-    (graded_family_mono2 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hcF) hFamily6 haF (by rw [Fintype.card_fin]; exact hPowLe16)
-    ⟨fun j => ⟨-β j, neg_mem (hβ j)⟩, fun s => by simp [haBeta s]⟩
+    (graded_family_mono2 (hG.iterate_growth_le_tower (by norm_num) le_rfl) hcF) hIdentData haF (by rw [Fintype.card_fin]; exact hDLeIter)
+    ⟨fun j => ⟨-β j, neg_mem (hβ j)⟩, fun s => by simp [hCoeffNeg s]⟩
   have hA' : ∀ s, (N : E.K) * a s = (aeval fun o : Option (Fin M.dim) => o.elim ζ t).toRingHom (A s) := by
     intro s
     rw [hControl s]
     simp
-  have hPowerBound2 : N ≤ G^[5] g := hNLeMul
-  have hPowBound23 : ∀ e ≤ G^[5] g, N ^ e ≤ G^[6] g := fun e he => hG.twice_pow_le hPowerBound2 he
-  have hDBound13 : D ≤ G^[5] g := hGEq3.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
-  have hLeGFifth : G g ≤ G^[5] g := hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
-  have hConstPowLe : ∀ x y, x ≤ G^[6] g → y ≤ G^[6] g → x + y ≤ G^[40] g :=
+  have hNLe : N ≤ G^[5] g := hNLeMul
+  have hNPowLe : ∀ e ≤ G^[5] g, N ^ e ≤ G^[6] g := fun e he => hG.twice_pow_le hNLe he
+  have hDLeFive : D ≤ G^[5] g := hDLeG.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
+  have hGLeFive : G g ≤ G^[5] g := hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
+  have hAddLe : ∀ x y, x ≤ G^[6] g → y ≤ G^[6] g → x + y ≤ G^[40] g :=
     fun x y hx hy => hG.up (hG.val_add_le hx hy) (by norm_num)
-  obtain ⟨hWAux, hDense⟩ := scaledMonicPoly_monic_natDegree D N A
+  obtain ⟨hResData, hResEq⟩ := scaledMonicPoly_monic_natDegree D N A
   refine ⟨N, scaledMonicPoly D N A, C ((N : ℤ) ^ G g) * M.den, fun l => homogenizeScale (G g) N (M.num l), hNBound,
-    hG.up hPowerBound2 (by norm_num), ⟨?_, fun k => ?_⟩, ?_, ?_, ⟨hWAux, by rw [hDense]; exact hD0, ?_, ?_⟩, fun l => ?_⟩
-  · rw [hDense]
-    exact hGEq3.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
+    hG.up hNLe (by norm_num), ⟨?_, fun k => ?_⟩, ?_, ?_, ⟨hResData, by rw [hResEq]; exact hD0, ?_, ?_⟩, fun l => ?_⟩
+  · rw [hResEq]
+    exact hDLeG.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
   · refine bounded_scaledMonicPoly_coeff (fun i => ?_) k
-    refine bounded_mono (hConstPowLe _ _ le_rfl le_rfl) (bounded_mul48 (bounded_const_nat_pow ?_) (bounded_mono ?_ (hAStep i)))
-    · exact (Nat.pow_le_pow_right hNBound (by omega)).trans (hPowBound23 D hDBound13)
+    refine bounded_mono (hAddLe _ _ le_rfl le_rfl) (bounded_mul48 (bounded_const_nat_pow ?_) (bounded_mono ?_ (hAStep i)))
+    · exact (Nat.pow_le_pow_right hNBound (by omega)).trans (hNPowLe D hDLeFive)
     · exact hG.iterate_growth_le_tower (i := 5) (by norm_num) le_rfl
-  · refine bounded_mono (hConstPowLe _ _ le_rfl le_rfl) (bounded_mul48 (bounded_const_nat_pow (hPowBound23 _ hLeGFifth)) (bounded_mono ?_ hden))
+  · refine bounded_mono (hAddLe _ _ le_rfl le_rfl) (bounded_mul48 (bounded_const_nat_pow (hNPowLe _ hGLeFive)) (bounded_mono ?_ hden))
     exact hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
   · refine mul_ne_zero ?_ M.den_ne_zero
     rw [Ne, C_eq_zero]
     exact pow_ne_zero _ (Nat.cast_ne_zero.2 hNBound.ne')
   · exact scaledMonicPoly_eval_scaled_root _ hA' hpa
-  · intro R hR hBezout2 k _ ω hω
-    rw [hDense] at hR
-    have hCoeffBound : ∀ i < D, aeval (fun o : Option (Fin M.dim) => o.elim ζ t) (R.coeff i) = 0 := by
+  · intro R hR hRProp k _ ω hω
+    rw [hResEq] at hR
+    have hCoeffVanish : ∀ i < D, aeval (fun o : Option (Fin M.dim) => o.elim ζ t) (R.coeff i) = 0 := by
       have h := hind (fun i => aeval (fun o : Option (Fin M.dim) => o.elim ζ t) (R.coeff i) * (N : E.K) ^ i)
         (fun i _ => mul_mem (IntermediateField.algebra_adjoin_le_adjoin ℚ _ (aeval_mem_rational_adjoin _ _))
           (pow_mem (natCast_mem _ N) i)) (by
-          have hR' := hBezout2
+          have hR' := hRProp
           unfold evalAtParameters at hR'
           rw [Polynomial.eval₂_eq_sum_range' _ hR] at hR'
           rw [← hR']
@@ -299,7 +299,7 @@ theorem exists_bounded_specializing_minpoly (G : ℕ → ℕ) (hG : Good G) (hS 
     refine Polynomial.ext fun i => ?_
     rw [Polynomial.coeff_map, Polynomial.coeff_zero]
     by_cases hi : i < D
-    · exact spec_eq_zero_of_aeval_eq_zero hζ M.indep (hCoeffBound i hi) k ω hω
+    · exact spec_eq_zero_of_aeval_eq_zero hζ M.indep (hCoeffVanish i hi) k ω hω
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), map_zero]
   · have hdl := M.den_mul l
     rw [RingHom.mem_ker, map_sub, map_mul, aeval_aeval8, aeval_X, aeval_eval2_comp, sub_eq_zero] at hdl

@@ -38,10 +38,10 @@ private lemma neg_log_max_mul_inv {x y β : ℝ} (hx : 0 < x) (hy : 0 < y) (hβ 
   congr 1 <;> ring
 
 theorem boundary_distance_log_bound : AdditiveImpliesMultiplicativeDichotomy := by
-  intro hBoundary3 β p f hβ hBetaLe hp hp3 hfNeZero2 hfp hBounded3 hDistEq
-  have hBetaSpec : 0 < √β := sqrt_pos.mpr hβ
-  have hf : ∀ k, 0 < f k := fun k => hBetaSpec.trans_le (hBounded3 k).1
-  have hLogSumBound : log √β = log β / 2 := log_sqrt hβ.le
+  intro hBoundary β p f hβ hBetaLe hp hp3 hRatMulZero hfp hBounded hDistEq
+  have hSqrtPos : 0 < √β := sqrt_pos.mpr hβ
+  have hf : ∀ k, 0 < f k := fun k => hSqrtPos.trans_le (hBounded k).1
+  have hLogSqrt : log √β = log β / 2 := log_sqrt hβ.le
   have hn : 0 < -log β := neg_pos.mpr (log_neg hβ hBetaLe)
   have hi : ∀ k, ({-log (f (k + 2)), -log (f k)} : Multiset ℝ) =
       {|-log (f (k + 1)) - -log (f 1)|, min (-log (f (k + 1)) + -log (f 1))
@@ -51,20 +51,20 @@ theorem boundary_distance_log_bound : AdditiveImpliesMultiplicativeDichotomy := 
     simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton] at h
     rwa [neg_log_min_div_max (hf _) (hf _), neg_log_max_mul_inv (hf _) (hf _) hβ] at h
   have h1 : -log (f 1) ≤ -log β / 2 := by
-    have := log_le_log hBetaSpec (hBounded3 1).1
+    have := log_le_log hSqrtPos (hBounded 1).1
     linarith
-  rcases hBoundary3 (-log β) p (fun k => -log (f k)) hn hp hp3 (by simp [hfNeZero2]) (by simp [hfp])
-      (neg_nonneg.mpr (log_nonpos (hf 1).le (hBounded3 1).2)) h1 hi with h | ⟨hpos, hsum⟩
+  rcases hBoundary (-log β) p (fun k => -log (f k)) hn hp hp3 (by simp [hRatMulZero]) (by simp [hfp])
+      (neg_nonneg.mpr (log_nonpos (hf 1).le (hBounded 1).2)) h1 hi with h | ⟨hpos, hsum⟩
   · left
     intro k
     rw [← exp_log (hf k), neg_eq_zero.mp (h k), exp_zero]
   · right
     refine ⟨fun k hk => ?_, ?_⟩
-    · obtain ⟨hkReal, hUpper13⟩ := hpos k hk
-      refine ⟨(log_lt_log_iff hBetaSpec (hf k)).mp (by linarith), ?_⟩
+    · obtain ⟨hLower, hUpper⟩ := hpos k hk
+      refine ⟨(log_lt_log_iff hSqrtPos (hf k)).mp (by linarith), ?_⟩
       exact (log_neg_iff (hf k)).mp (by linarith)
-    · have hProdBound : 0 < ∏ k ∈ Finset.Ico 1 p, f k := Finset.prod_pos fun k _ => hf k
-      refine log_injOn_pos (Set.mem_Ioi.mpr (pow_pos hProdBound _))
+    · have hProdPos : 0 < ∏ k ∈ Finset.Ico 1 p, f k := Finset.prod_pos fun k _ => hf k
+      refine log_injOn_pos (Set.mem_Ioi.mpr (pow_pos hProdPos _))
         (Set.mem_Ioi.mpr (pow_pos hβ _)) ?_
       have hp1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ hp.pos
       rw [log_pow, log_pow, log_prod fun k _ => (hf k).ne', Nat.cast_sub hp1]

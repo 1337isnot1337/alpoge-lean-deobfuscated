@@ -52,8 +52,7 @@ theorem TotalDegreeLE.partialX2 (h : TotalDegreeLE d u) : TotalDegreeLE (d - 1) 
   have := h (i + 1) j (left_ne_zero_of_mul hij)
   omega
 
-theorem TotalDegreeLE.curveDerivation2 (hG : TotalDegreeLE n G) (h : TotalDegreeLE d u) : TotalDegreeLE (n +
-    d - 1) (curveDerivation2 G u) := by
+theorem TotalDegreeLE.curveDerivation2 (hG : TotalDegreeLE n G) (h : TotalDegreeLE d u) : TotalDegreeLE (n + d - 1) (curveDerivation2 G u) := by
   exact ((hG.derivative2.mul h.partialX2).sub2 (hG.partialX2.mul h.derivative2)).mono (by omega)
 
 theorem TotalDegreeLE.weightedCurveOperator (hG : TotalDegreeLE n G) (h : TotalDegreeLE d u) (h' : TotalDegreeLE e v) :
@@ -78,10 +77,10 @@ private theorem total_degree_mod_monic_of_degree_lt (hm : G.Monic) (hG : TotalDe
     have hN : G.natDegree ≤ u.natDegree := natDegree_le_natDegree hle
     have hud := h.natDegree_le2
     set t : R[X][Y] := C u.leadingCoeff * Y ^ (u.natDegree - G.natDegree) with ht
-    have hdeg := div_wf_lemma ⟨hle, hu0⟩ hm
+    have hWf := div_wf_lemma ⟨hle, hu0⟩ hm
     have key : u %ₘ G = (u - G * t) %ₘ G := by
       rw [sub_modByMonic, self_mul_modByMonic hm, sub_zero]
-    have hDegree : TotalDegreeLE d (u - G * t) := by
+    have hRemainder : TotalDegreeLE d (u - G * t) := by
       refine h.sub2 ((hG.mul ((total_degree_le_C (h.nat_degree_coeff_le_sub u.natDegree)).mul
         (total_degree_le_Y.pow (u.natDegree - G.natDegree)))).mono ?_)
       omega
@@ -89,14 +88,13 @@ private theorem total_degree_mod_monic_of_degree_lt (hm : G.Monic) (hG : TotalDe
     rcases eq_or_ne (u - G * t) 0 with h0 | h0
     · rw [h0, zero_modByMonic]
       exact fun i j hij => by simp at hij
-    exact ih _ ((natDegree_lt_natDegree h0 hdeg).trans_le (Nat.lt_succ_iff.1 hk)) hDegree
+    exact ih _ ((natDegree_lt_natDegree h0 hWf).trans_le (Nat.lt_succ_iff.1 hk)) hRemainder
 
 theorem TotalDegreeLE.modByMonic2 (hm : G.Monic) (hG : TotalDegreeLE G.natDegree G) (h : TotalDegreeLE d u) :
     TotalDegreeLE d (u %ₘ G) := by
   exact total_degree_mod_monic_of_degree_lt hm hG (u.natDegree + 1) u (Nat.lt_succ_self _) h
 
-theorem TotalDegreeLE.homogeneousEval4 {a b c : R[X][Y]} (ha : TotalDegreeLE e a) (hb : TotalDegreeLE e b) (hc :
-    TotalDegreeLE e c) (d : ℕ)
+theorem TotalDegreeLE.homogeneousEval4 {a b c : R[X][Y]} (ha : TotalDegreeLE e a) (hb : TotalDegreeLE e b) (hc : TotalDegreeLE e c) (d : ℕ)
     (q : R[X][Y]) : TotalDegreeLE (d * e) (homogeneousEval4 d q a b c) := by
   refine TotalDegreeLE.sum2 _ fun j hj => TotalDegreeLE.sum2 _ fun i hi => ?_
   rw [Finset.mem_range] at hi hj
@@ -131,10 +129,8 @@ theorem TotalDegreeLE.homogeneous_eval_scaled [Algebra R S] (h : TotalDegreeLE d
     ArithmeticCore.FrobeniusProjectiveFiltration.homogeneousEval4 d u w (a * w) (b * w) = w ^ d * aevalAeval a b u := by
   rw [h.aeval_aeval_eq_homogeneous_eval_one, ← homogenized_eval_scale, mul_one, mul_comm a, mul_comm b]
 
-theorem IsNaturalBivariatePolynomial.homogeneousEval4 {ι : Type} {E A B C : BivariateExpression ι} (hE :
-    IsNaturalBivariatePolynomial E) (hA : IsNaturalBivariatePolynomial A) (hB : IsNaturalBivariatePolynomial B)
-    (hC : IsNaturalBivariatePolynomial C) (d : ℕ) : IsNaturalBivariatePolynomial fun R _ x =>
-        ArithmeticCore.FrobeniusProjectiveFiltration.homogeneousEval4 d (E R x) (A R x) (B R x) (C R x) := by
+theorem IsNaturalBivariatePolynomial.homogeneousEval4 {ι : Type} {E A B C : BivariateExpression ι} (hE : IsNaturalBivariatePolynomial E) (hA : IsNaturalBivariatePolynomial A) (hB : IsNaturalBivariatePolynomial B)
+    (hC : IsNaturalBivariatePolynomial C) (d : ℕ) : IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.homogeneousEval4 d (E R x) (A R x) (B R x) (C R x) := by
   intro R S _ _ f x
   simp only [hE R S f x, hA R S f x, hB R S f x, hC R S f x]
   exact homogeneous_eval_map_coeffs f d _ _ _ _

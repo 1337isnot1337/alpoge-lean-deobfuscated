@@ -99,16 +99,16 @@ private theorem prod_eventually_eq_hecke (hIndexJ : jSurjectiveOrbits) (H : IsAd
             (24 * summedCoeff c t !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat := by
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have hN := H.prime_dvd_and_le_level.1
-  obtain ⟨Y₁, hYSpec2⟩ := exp_logTail_nonvanishing H
-  obtain ⟨Y₂, hPos29⟩ := exists_factor_qParam_sub_j (p := p) hIndexJ
-  choose! u hu using hPos29
+  obtain ⟨Y₁, hYOne⟩ := exp_logTail_nonvanishing H
+  obtain ⟨Y₂, hYTwo⟩ := exists_factor_qParam_sub_j (p := p) hIndexJ
+  choose! u hu using hYTwo
   choose! C hC using h.agree
   obtain ⟨B, hB⟩ := (Set.finite_range C).bddAbove
   refine (atImInfty_mem _).2 ⟨(m₀ + 1) * |Y₂| + |Y₁| + 3 * |B| + 1, fun σ hσ => ?_⟩
   have hpos : 0 ≤ m₀ * |Y₂| ∧ 0 ≤ |Y₂| ∧ 0 ≤ |Y₁| ∧ 0 ≤ |B| := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;> positivity
-  have hSigmaZero : 1 / 3 < σ.im := by linarith
-  have hPowerRelation : Y₂ < σ.im := by linarith [le_abs_self Y₂]
+  have hThirdLt : 1 / 3 < σ.im := by linarith
+  have hYTwoLt : Y₂ < σ.im := by linarith [le_abs_self Y₂]
   set O := Finset.univ.filter fun ψ : ModMatrix p => ψ.det = t
   set ρ : ℕ × ℕ × ℕ → ℍ := fun x => ofComplex ((x.1 * (σ : ℂ) + x.2.1) / x.2.2)
   set e : ℕ × ℕ × ℕ → ℕ := fun x => (24 * summedCoeff c t !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat
@@ -126,25 +126,25 @@ private theorem prod_eventually_eq_hecke (hIndexJ : jSurjectiveOrbits) (H : IsAd
     nlinarith [le_abs_self Y₂, σ.im_pos, (Nat.cast_nonneg x.2.2 : (0 : ℝ) ≤ _)]
   have hg := (NonvanishingNearCusp.prod6 (s := O) fun ψ hψ =>
     (((((nonvanishingNearCusp_qParam_zpow (-exponentSum2 0 c ψ m₀)).mul (NonvanishingNearCusp.const (zpow_ne_zero
-      (-exponentSum2 1 c ψ m₀) (qParam_ne_zero (h := p) σ)))).mul (hYSpec2 σ
+      (-exponentSum2 1 c ψ m₀) (qParam_ne_zero (h := p) σ)))).mul (hYOne σ
       (by linarith [le_abs_self Y₁]) ψ (Finset.mem_filter.1 hψ).2)).pow 24).mul
       (discriminant_ratio_pow_nonvanishing 0 ψ hN)).mul (NonvanishingNearCusp.const (mul_ne_zero (pow_ne_zero
-      (if ψ 1 0 = 0 then 12 * N₀ else 0) hp) ((discriminant_ratio_pow_nonvanishing 1 ψ hN).ne_zero σ hSigmaZero)))).mul
+      (if ψ 1 0 = 0 then 12 * N₀ else 0) hp) ((discriminant_ratio_pow_nonvanishing 1 ψ hN).ne_zero σ hThirdLt)))).mul
     ((NonvanishingNearCusp.prod6 (s := Finset.Icc 1 m₀) fun k hk => NonvanishingNearCusp.prod6 (s := heckeRepresentatives k)
-      fun x hx => (hu _ (hρ k hk x hx).2).1.pow (e x)).mul ((hu σ hPowerRelation).1.pow E))
-  obtain ⟨g, hgDef, hg⟩ := (⟨_, rfl, hg⟩ : ∃ g, g = _ ∧ NonvanishingNearCusp p g _)
+      fun x hx => (hu _ (hρ k hk x hx).2).1.pow (e x)).mul ((hu σ hYTwoLt).1.pow E))
+  obtain ⟨g, hgEq, hg⟩ := (⟨_, rfl, hg⟩ : ∃ g, g = _ ∧ NonvanishingNearCusp p g _)
   set M : ℍ → ℂ := fun τ => ∏ k ∈ Finset.Icc 1 m₀, ∏ x ∈ heckeRepresentatives k,
     (modularJ τ - modularJ (ρ x)) ^ e x with hM
-  have hMAux4 : MDiff M := mdiff_finset_prod fun _ _ => mdiff_finset_prod fun _ _ =>
+  have hMDiff : MDiff M := mdiff_finset_prod fun _ _ => mdiff_finset_prod fun _ _ =>
     (mdiff_j.sub mdifferentiable_const).pow _
-  have hRAux : MDiff fun τ => ∏ ψ ∈ O, R ψ τ σ :=
+  have hProdMDiff : MDiff fun τ => ∏ ψ ∈ O, R ψ τ σ :=
     mdiff_finset_prod fun ψ hψ => (mdiff_aux_both h (Finset.mem_filter.1 hψ).2 σ).1
   have hrel : ∀ τ : ℍ, 1 / 3 < τ.im → modularJ τ ≠ modularJ σ → ∏ ψ ∈ O, R ψ τ σ = g τ * M τ := by
     intro τ hτ hj
     have hj' := sub_ne_zero.2 hj
     have h1 : ∏ ψ ∈ O, finiteProduct c ψ m₀ τ σ ^ 24 = (∏ k ∈ Finset.Icc 1 m₀,
         ∏ x ∈ heckeRepresentatives k, u (ρ x) τ ^ e x) * M τ * (u σ τ * (modularJ τ - modularJ σ)) ^ E := by
-      rw [← (hu σ hPowerRelation).2 τ hτ, hM, ← Finset.prod_mul_distrib]
+      rw [← (hu σ hYTwoLt).2 τ hτ, hM, ← Finset.prod_mul_distrib]
       refine (triangular_product_eq_hecke_product H _ _).trans (congrArg (· * _) (Finset.prod_congr rfl fun k hk => ?_))
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun x hx => ?_
@@ -153,28 +153,28 @@ private theorem prod_eventually_eq_hecke (hIndexJ : jSurjectiveOrbits) (H : IsAd
       rw [prod_zpow_eq_zpow_sum _ _ hj', sum_j_exponent_eq_diagonal_weight H, zpow_natCast]
     rw [mul_pow, ← mul_assoc, mul_right_comm _ (M τ), ← h2,
       ← div_eq_iff (h2 ▸ pow_ne_zero _ hj'), ← Finset.prod_div_distrib] at h1
-    simp only [hgDef]
+    simp only [hgEq]
     rw [mul_assoc, ← h1, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun ψ hψ => ?_
     rw [hC ψ (Finset.mem_filter.1 hψ).2 τ σ
       ((hB ⟨ψ, rfl⟩).trans_lt (by nlinarith [le_abs_self B])) hj, modularRatio, normalizedProduct,
       mul_div_mul_comm]
     ring
-  have hMBound : ∀ᶠ τ in atImInfty, M τ * (modularJ τ - modularJ σ) ≠ 0 := by
+  have hEventuallyNe : ∀ᶠ τ in atImInfty, M τ * (modularJ τ - modularJ σ) ≠ 0 := by
     filter_upwards [j_eventually_ne (modularJ σ), (eventually_all_finset (Finset.Icc 1 m₀)).2
       fun k _ => (eventually_all_finset (heckeRepresentatives k)).2 fun x _ =>
         j_eventually_ne (modularJ (ρ x))] with τ h₁ h₂
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k hk => Finset.prod_ne_zero_iff.2 fun x hx =>
       pow_ne_zero _ (sub_ne_zero.2 (h₂ k hk x hx))) (sub_ne_zero.2 h₁)
-  have hgSpec := fun τ => hg.eq_limit_of_invariant_ratio (τ := τ)
+  have hTransfer := fun τ => hg.eq_limit_of_invariant_ratio (τ := τ)
     (N := fun τ => (∏ ψ ∈ O, R ψ τ σ) * (modularJ τ - modularJ σ)) (M := fun τ => M τ * (modularJ τ - modularJ σ))
     (fun γ τ => ?_) (fun γ τ => by simp only [hM, modular_j_smul_eq])
-    (hMAux4.mul (mdiff_j.sub mdifferentiable_const))
-    (fun h0 => by simpa [congrFun h0] using hMBound.exists) fun τ hτ => ?_
-  · refine eq_of_eventually_eq_atImInfty hRAux (mdifferentiable_const.mul hMAux4) ?_
+    (hMDiff.mul (mdiff_j.sub mdifferentiable_const))
+    (fun h0 => by simpa [congrFun h0] using hEventuallyNe.exists) fun τ hτ => ?_
+  · refine eq_of_eventually_eq_atImInfty hProdMDiff (mdifferentiable_const.mul hMDiff) ?_
     filter_upwards [j_eventually_ne (modularJ σ),
       (tendsto_comap (f := im)).eventually (eventually_gt_atTop (1 / 3))] with τ h₁ h₂
-    rw [hrel τ h₂ h₁, hgSpec τ h₂, ← prod_disc_ratio_pow_eq ht hN hSigmaZero]
+    rw [hrel τ h₂ h₁, hTransfer τ h₂, ← prod_disc_ratio_pow_eq ht hN hThirdLt]
     congr 1
     have h1 := triangular_product_eq_hecke_product H 0 σ
     have h2 : ∀ ψ : ModMatrix p, ∏ a ∈ Finset.Icc 1 m₀, ∏ d ∈ Finset.Icc 1 m₀, ∏ b : ZMod p,
@@ -196,7 +196,7 @@ private theorem prod_eventually_eq_hecke (hIndexJ : jSurjectiveOrbits) (H : IsAd
       (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ).2
     rw [modular_j_smul_eq, Finset.prod_bijective _ hb.1 hb.2 fun ψ hψ => ?_]
     rw [Matrix.one_mul]
-    exact (h.center_equivariant ψ γ 1 τ σ (Finset.mem_filter.1 hψ).2).2
+    exact (h.transport7 ψ γ 1 τ σ (Finset.mem_filter.1 hψ).2).2
   · by_cases hj : modularJ τ = modularJ σ
     · simp [hj]
     · rw [hrel τ hτ hj, mul_assoc]

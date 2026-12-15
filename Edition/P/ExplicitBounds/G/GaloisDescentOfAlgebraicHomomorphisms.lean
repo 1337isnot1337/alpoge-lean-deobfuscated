@@ -201,9 +201,9 @@ theorem extended_hom_naturality (h : IsAlgebraicHom φ) {e : RationalAlgebraicCl
     (ha : e.comp (algebraMap K RationalAlgebraicClosure) = a)
     (hb : e.comp (algebraMap F RationalAlgebraicClosure) = b) {a' : K →+* Ω'} {b' : F →+* Ω'} (ψ : Ω →+* Ω')
     (ha' : ψ.comp a = a') (hb' : ψ.comp b = b') {e' : RationalAlgebraicClosure →+* Ω'} (he : ψ.comp e = e')
-    (ha'' : e'.comp (algebraMap K RationalAlgebraicClosure) = a') (hZeroEq : e'.comp (algebraMap F RationalAlgebraicClosure) = b')
+    (ha'' : e'.comp (algebraMap K RationalAlgebraicClosure) = a') (hbComp3 : e'.comp (algebraMap F RationalAlgebraicClosure) = b')
       (P : Points2 A a) :
-    Points2.mapPoints B ψ hb' (valuation_controlled_extension h e ha hb P) = valuation_controlled_extension h e' ha'' hZeroEq
+    Points2.mapPoints B ψ hb' (valuation_controlled_extension h e ha hb P) = valuation_controlled_extension h e' ha'' hbComp3
       (Points2.mapPoints A ψ ha' P) := by
   apply Points2.ext
   change specMap3 ψ ≫ baseChangePoint _ _ _ ≫ representingMorphism h = baseChangePoint _ _ _ ≫ representingMorphism h

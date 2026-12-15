@@ -42,11 +42,11 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.constraint_coeffs_finit
       show FinitePlace.mk l (if (h.initialData6 l).infinite then _ else 1) ≤ 1
       rw [hfin.finite]
       exact (map_one _).le
-    · obtain ⟨N, hN, hIndexBound17⟩ := hfin.inverse
+    · obtain ⟨N, hN, hInverse15⟩ := hfin.inverse
       rw [hD.M ⟨_, hl⟩ N hN j, mk_le_one_iff_valuation_le_one]
       show l.valuation _ (h.U * (h.q : (V.X o).F) ^ (8 * (h.initialData6 l).infiniteIndicator) * _ * N pivot j) ≤ 1
       rw [he, mul_zero, pow_zero, mul_one]
-      exact hIndexBound17 j
+      exact hInverse15 j
   · show D.base.invU * D.base.scale33 ^ (h.initialData6 l).infiniteIndicator = _
     rw [he, pow_zero, mul_one, hD.invU]
 
@@ -56,7 +56,7 @@ theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBa
       h.IsCompatibleLineClassChart D → ∀ {v : InfinitePlace (V.X o).F} (hWitness : h.parameterData v ∈ Λ),
         (∀ z ∈ D.selectiveStack (TraceMatrixPattern.toSelection Λ A pivot) ⟨_, hWitness⟩, v z ≤ Real.exp (c' * (V.X o).size)) ∧
           D.convolveMatrix (TraceMatrixPattern.toSelection Λ A pivot) ⟨_, hWitness⟩ = ((((h.U * h.q : ℕ) : ℚ)⁻¹ : ℚ) : (V.X o).F) := by
-  obtain ⟨K, hK, hErrorBound18⟩ : ∃ K : ℝ, 2 ≤ K ∧ lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
+  obtain ⟨K, hK, hKBound⟩ : ∃ K : ℝ, 2 ≤ K ∧ lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
       (((s.β.r : ℝ) + 2) ^ s.β.r) ^ (s.σ.chartDegree2 * s.β.d + Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) ≤ K :=
     ⟨_, le_max_left _ _, le_max_right _ _⟩
   have hM : (1 : ℝ) ≤ ((s.β.r : ℝ) + 2) ^ s.β.r := one_le_pow₀ (by linarith [(s.β.r.cast_nonneg : (0 : ℝ) ≤ s.β.r)])
@@ -64,10 +64,10 @@ theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBa
   intro hT d Ω V pivot A δ Λ o h D hD v hWitness
   have hinf := h.finalEstimate v
   have he : (h.parameterData v).infiniteIndicator = 1 := by simp [TraceMatrixPattern.infiniteIndicator, hinf.infinite]
-  have hAtomCount2 := (V.X o).one_le_size
-  have hExpBound18 : K ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
+  have hSizeBound := (V.X o).one_le_size
+  have hKLeExp : K ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
     have h1 : max c 0 + K + 2 ≤ (max c 0 + K + 2) * (V.X o).size :=
-      le_mul_of_one_le_right (by linarith [le_max_right c 0]) hAtomCount2
+      le_mul_of_one_le_right (by linarith [le_max_right c 0]) hSizeBound
     have h2 := Real.add_one_le_exp ((max c 0 + K + 2) * (V.X o).size)
     linarith [le_max_right c 0]
   have hExpLeExp : Real.exp (c * (V.X o).size) ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
@@ -90,12 +90,12 @@ theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBa
     · rw [hD.θ]
       show v (if (h.parameterData v).infinite then _ else 1) ≤ _
       simp only [hinf.infinite, ↓reduceIte]
-      linarith [h.archimedean_assembly_bound v a]
-    · obtain ⟨N, hN, hIndexBound17⟩ := hinf.inverse
+      linarith [h.valuation_cond v a]
+    · obtain ⟨N, hN, hInverse15⟩ := hinf.inverse
       rw [hD.M ⟨_, hWitness⟩ N hN j]
       show v (h.U * (h.q : (V.X o).F) ^ (8 * (h.parameterData v).infiniteIndicator) * _ * N pivot j) ≤ _
       rw [he, mul_one]
-      exact (hIndexBound17 j).trans hExpLeExp
+      exact (hInverse15 j).trans hExpLeExp
   · show D.base.invU * D.base.scale33 ^ (h.parameterData v).infiniteIndicator = _
     rw [he, pow_one, hD.invU, hD.scale33]
     push_cast

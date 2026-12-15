@@ -27,7 +27,7 @@ variable (η l) in
 structure IntegralPlaneModel (W : ValuationSubring K) (y : K) (G : F[X][Y]) : Prop where
   importedPlaneHeightTheorem : IsPlaneModel η.T y G
   algebra_map_mem : ∀ c : F, l.valuation F c ≤ 1 → algebraMap F K c ∈ W
-  algHom_mem_tiltedFiltration : η.T ∈ W
+  hTMem24 : η.T ∈ W
   yMem : y ∈ W
   hCoeffsMem4 : ∀ A : F[X][Y], A.natDegree < η.degree3 → aevalAeval η.T y A ∈ W →
     ∀ j, HasIntegralCoeffs l (A.coeff j)
@@ -39,7 +39,7 @@ private theorem IntegralPlaneModel.localParameterRing_le_valuationRing (h : η.I
   refine Subring.closure_le.2 ?_
   rintro _ (⟨c, hc, rfl⟩ | rfl)
   · exact h.algebra_map_mem c hc
-  · exact h.algHom_mem_tiltedFiltration
+  · exact h.hTMem24
 
 theorem IntegralPlaneModel.mem_of_mem_local_integral_closure (h : η.IntegralPlaneModel l W y G) {u : K} (hu : u ∈ η.localIntegralClosure l) : u ∈ W := by
   obtain ⟨p, hm, hp⟩ := mem_local_integral_closure.1 hu
@@ -78,13 +78,13 @@ private theorem integral_coeffs_of_pow_mul {D q : F[X]} (hD : HasIntegralCoeffs 
 private theorem charpoly_coeff_smul2 {L ι : Type} [Field L] [Fintype ι] [DecidableEq ι] (M : Matrix ι ι L)
     (c : L) (j : ℕ) : (c • M).charpoly.coeff j = c ^ (Fintype.card ι - j) * M.charpoly.coeff j := by
   rcases le_or_gt j (Fintype.card ι) with hj | hj
-  · have hRevSub : (c • M).charpoly.reverse = M.charpoly.reverse.comp (C c * X) := by
+  · have hReverseSmul : (c • M).charpoly.reverse = M.charpoly.reverse.comp (C c * X) := by
       rw [Matrix.reverse_charpoly, Matrix.reverse_charpoly, Matrix.charpolyRev, Matrix.charpolyRev,
         ← coe_compRingHom_apply, RingHom.map_det]
       congr 1
       refine Matrix.ext fun a b => ?_
       by_cases hab : a = b <;> simp [hab, sub_comp, mul_comp, C_mul] <;> ring
-    have := congrArg (coeff · (Fintype.card ι - j)) hRevSub
+    have := congrArg (coeff · (Fintype.card ι - j)) hReverseSmul
     simp only [coeff_reverse, comp_C_mul_X_coeff, Matrix.charpoly_natDegree_eq_dim,
       revAt_le (Nat.sub_le _ _), Nat.sub_sub_self hj] at this
     rw [this, mul_comm]
@@ -102,11 +102,11 @@ private theorem charPoly_coeff_parameter_mul {D : F[X]} {u : K} (hu : η.IsInteg
       (Algebra.lmul F⟮η.T⟯ K w).charpoly.coeff j := fun hw j => by
     rw [← hw.map_charPoly_eq_lmul_charpoly, coeff_map]
     rfl
-  have hEst : aeval η.T D * u = aeval (AdjoinSimple.gen F η.T) D • u := by
+  have hAevalSmul : aeval η.T D * u = aeval (AdjoinSimple.gen F η.T) D • u := by
     rw [Algebra.smul_def, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
   let b := Module.finBasis F⟮η.T⟯ K
   apply hinj
-  rw [e hWitness, hEst, map_smul, ← LinearMap.charpoly_toMatrix _ b, map_smul, charpoly_coeff_smul2, Fintype.card_fin,
+  rw [e hWitness, hAevalSmul, map_smul, ← LinearMap.charpoly_toMatrix _ b, map_smul, charpoly_coeff_smul2, Fintype.card_fin,
     LinearMap.charpoly_toMatrix, map_mul, map_pow, e hu]
   rfl
 
@@ -146,7 +146,7 @@ private theorem exists_normalized_plane_fraction (hp : IsPlaneModel η.T y G) (u
   obtain ⟨i, hi, hmax⟩ := D.support.exists_max_image (fun i => l.valuation F (D.coeff i))
     (nonempty_support_iff.2 hD0)
   have hci : D.coeff i ≠ 0 := mem_support_iff.1 hi
-  have hCongr3 : ∀ B : F[X][Y], aevalAeval η.T y (B %ₘ G) = aevalAeval η.T y B := fun B => by
+  have hModEval : ∀ B : F[X][Y], aevalAeval η.T y (B %ₘ G) = aevalAeval η.T y B := fun B => by
     conv_rhs => rw [← modByMonic_add_div B G]
     rw [map_add, map_mul, hp.aeval_eq_zero, zero_mul, add_zero]
   refine ⟨C (D.coeff i)⁻¹ * D, fun j => ?_, ⟨i, by simp [hci]⟩, (C (C (D.coeff i)⁻¹) * A) %ₘ G, ?_, ?_⟩
@@ -156,9 +156,9 @@ private theorem exists_normalized_plane_fraction (hp : IsPlaneModel η.T y G) (u
     · exact hmax j hj
     · rw [notMem_support_iff.1 hj, map_zero]
       exact zero_le
-  · have hGOne : G ≠ 1 := fun h1 => by simpa [h1] using hp.nat_degree_pos
-    exact (natDegree_modByMonic_lt _ hp.monic hGOne).trans_eq hp.natDegree_eq
-  · rw [hCongr3, map_mul, map_mul, aevalAeval_C, aeval_C, mul_assoc, hA]
+  · have hGNeOne : G ≠ 1 := fun h1 => by simpa [h1] using hp.nat_degree_pos
+    exact (natDegree_modByMonic_lt _ hp.monic hGNeOne).trans_eq hp.natDegree_eq
+  · rw [hModEval, map_mul, map_mul, aevalAeval_C, aeval_C, mul_assoc, hA]
 
 private theorem eval_mem_parameterClosure (hy : y ∈ η.localIntegralClosure l) {A : F[X][Y]}
     (hA : ∀ j, HasIntegralCoeffs l (A.coeff j)) : aevalAeval η.T y A ∈ η.localIntegralClosure l := by
@@ -174,26 +174,26 @@ private theorem IntegralPlaneModel.y_integral_of_plane_equation (h : η.Integral
   · intro i
     rw [hG.coeff_natDegree, coeff_one]
     split_ifs <;> simp
-  · have hVal2 : aevalAeval η.T y G.eraseLead = -(y ^ G.natDegree) := by
+  · have hEraseLeadEval : aevalAeval η.T y G.eraseLead = -(y ^ G.natDegree) := by
       have e := congrArg (aevalAeval η.T y) G.eraseLead_add_monomial_natDegree_leadingCoeff
       rw [map_add, h.importedPlaneHeightTheorem.aeval_eq_zero, hG.leadingCoeff, ← C_mul_X_pow_eq_monomial, map_mul, map_pow,
         aevalAeval_C, aevalAeval_Y, map_one, one_mul] at e
       linear_combination e
-    have hdeg : G.eraseLead.natDegree < η.degree3 := by
+    have hEraseLeadDeg : G.eraseLead.natDegree < η.degree3 := by
       refine lt_of_lt_of_eq ?_ h.importedPlaneHeightTheorem.natDegree_eq
       rcases G.eraseLead_natDegree_lt_or_eraseLead_eq_zero with hlt | h0
       · exact hlt
       · rw [h0, natDegree_zero]
         exact h.importedPlaneHeightTheorem.nat_degree_pos
-    have := h.hCoeffsMem4 _ hdeg (by rw [hVal2]; exact neg_mem (pow_mem h.yMem _)) j
+    have := h.hCoeffsMem4 _ hEraseLeadDeg (by rw [hEraseLeadEval]; exact neg_mem (pow_mem h.yMem _)) j
     rwa [eraseLead_coeff_of_ne _ hj] at this
 
 theorem IntegralPlaneModel.mem_local_integral_closure (h : η.IntegralPlaneModel l W y G) {u : K} (hu : η.IsIntegralOverParameter u) (hW : u ∈ W) :
     u ∈ η.localIntegralClosure l := by
   obtain ⟨D, hD, ⟨i, hi⟩, A, hADegree, hA⟩ := exists_normalized_plane_fraction (l := l) h.importedPlaneHeightTheorem u
-  have hOpenAux2 : aeval η.T D ∈ W := h.mem_of_mem_local_integral_closure (aeval_mem_order_ring hD)
-  have hCeilBound3 := h.hCoeffsMem4 A hADegree (by rw [← hA]; exact mul_mem hOpenAux2 hW)
-  have hWitness : aeval η.T D * u ∈ η.localIntegralClosure l := hA ▸ eval_mem_parameterClosure h.y_integral_of_plane_equation hCeilBound3
+  have hDMem : aeval η.T D ∈ W := h.mem_of_mem_local_integral_closure (aeval_mem_order_ring hD)
+  have hCoeffMemW := h.hCoeffsMem4 A hADegree (by rw [← hA]; exact mul_mem hDMem hW)
+  have hWitness : aeval η.T D * u ∈ η.localIntegralClosure l := hA ▸ eval_mem_parameterClosure h.y_integral_of_plane_equation hCoeffMemW
   refine mem_order_ring_iff_monic_equation.2 ⟨η.charPoly u, charPoly_monic u, fun j => ?_, hu.aevalAeval_charPoly_eq_zero⟩
   have := charpoly_coeff_integral_coeffs hWitness j
   rw [charPoly_coeff_parameter_mul hu (integral_of_mem_order_ring hWitness)] at this

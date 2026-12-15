@@ -48,7 +48,7 @@ private lemma mul_log_absNorm_le_posLog (v : HeightOneSpectrum (𝓞 K)) (y : K)
   have hN := NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v
   have hmono := (WithZeroMulInt.toNNReal_strictMono hN).monotone h
   rw [to_nnreal_exp_eq_zpow, zpow_natCast] at hmono
-  have hVal2 : (Ideal.absNorm v.asIdeal : ℝ) ^ k ≤ FinitePlace.mk v y := by
+  have hNormLe60 : (Ideal.absNorm v.asIdeal : ℝ) ^ k ≤ FinitePlace.mk v y := by
     rw [FinitePlace.mk_apply, FinitePlace.norm_embedding']
     exact_mod_cast hmono
   have hN1 : (1 : ℝ) < Ideal.absNorm v.asIdeal := by
@@ -56,7 +56,7 @@ private lemma mul_log_absNorm_le_posLog (v : HeightOneSpectrum (𝓞 K)) (y : K)
   have hpos : (0 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) ^ k := pow_pos (zero_lt_one.trans hN1) k
   calc (k : ℝ) * log (Ideal.absNorm v.asIdeal : ℝ)
       = log ((Ideal.absNorm v.asIdeal : ℝ) ^ k) := (Real.log_pow _ k).symm
-    _ ≤ log (FinitePlace.mk v y) := Real.log_le_log hpos hVal2
+    _ ≤ log (FinitePlace.mk v y) := Real.log_le_log hpos hNormLe60
     _ ≤ Real.posLog (FinitePlace.mk v y) := le_max_right _ _
 
 private lemma mul_log_absNorm_le_posLog_inv (v : HeightOneSpectrum (𝓞 K)) {y : K} (hy : y ≠ 0)
@@ -162,23 +162,23 @@ private lemma finsum_add_log_absNorm_le {y : K} (hy : y ≠ 0) (w : HeightOneSpe
   set S := (support_posLog_finite y⁻¹).toFinset
   have hlt : w.valuation K y < 1 :=
     hw.trans_lt (WithZero.exp_lt_one_iff.mpr (by norm_num))
-  have hWeightAux4 : 2 * log (Ideal.absNorm w.asIdeal : ℝ) ≤ g w := by
+  have hLogNormLe : 2 * log (Ideal.absNorm w.asIdeal : ℝ) ≤ g w := by
     have := mul_log_absNorm_le_posLog_inv w hy 2 (by simpa using hw)
     rw [Nat.cast_ofNat] at this
     exact this
-  have hwAux4 : w ∈ S := by
+  have hwMem : w ∈ S := by
     rw [Set.Finite.mem_toFinset, Function.mem_support]
-    exact ((mul_pos two_pos (log_absNorm_pos w)).trans_le hWeightAux4).ne'
-  have hzLeS : Function.support (zeroLog y) ⊆ S := by
+    exact ((mul_pos two_pos (log_absNorm_pos w)).trans_le hLogNormLe).ne'
+  have hSuppSub : Function.support (zeroLog y) ⊆ S := by
     rw [Set.Finite.coe_toFinset]
     exact support_subset_of_le (zeroLog_nonneg y) (numerator_prime_log_le_pos_log_inv hy)
-  have hFix : Function.support g ⊆ S := by rw [Set.Finite.coe_toFinset]
-  rw [finsum_eq_finsetSum_of_support_subset _ hzLeS, ← Finset.add_sum_erase S _ hwAux4]
+  have hgSuppSub : Function.support g ⊆ S := by rw [Set.Finite.coe_toFinset]
+  rw [finsum_eq_finsetSum_of_support_subset _ hSuppSub, ← Finset.add_sum_erase S _ hwMem]
   have hsum : ∑ v ∈ S, g v ≤ logHeight₁ y := by
-    rw [← finsum_eq_finsetSum_of_support_subset _ hFix, ← logHeight₁_inv y]
+    rw [← finsum_eq_finsetSum_of_support_subset _ hgSuppSub, ← logHeight₁_inv y]
     exact finsum_posLog_le_logHeight y⁻¹
-  rw [← Finset.add_sum_erase S _ hwAux4] at hsum
-  have hRest : ∑ v ∈ S.erase w, zeroLog y v ≤ ∑ v ∈ S.erase w, g v :=
+  rw [← Finset.add_sum_erase S _ hwMem] at hsum
+  have hSumEraseLe : ∑ v ∈ S.erase w, zeroLog y v ≤ ∑ v ∈ S.erase w, g v :=
     Finset.sum_le_sum fun v _ ↦ numerator_prime_log_le_pos_log_inv hy v
   have hzw : zeroLog y w = log (Ideal.absNorm w.asIdeal : ℝ) := by
     simp only [zeroLog, hlt, ↓reduceIte]
@@ -200,20 +200,20 @@ private lemma le_absNorm_of_mem {p : ℕ} (hp : p.Prime) (w : HeightOneSpectrum 
 
 private lemma logHeight_natCast_le2 (n : ℕ) :
     logHeight₁ (n : K) ≤ n * (finrank ℚ K * log 2) := by
-  have slotDegree : ((totalWeight K : ℕ) : ℝ) = finrank ℚ K := by exact_mod_cast totalWeight_eq_finrank K
+  have hWeight32 : ((totalWeight K : ℕ) : ℝ) = finrank ℚ K := by exact_mod_cast totalWeight_eq_finrank K
   induction n with
   | zero => simp
   | succ n ih =>
     have h := logHeight₁_add_le (n : K) 1
-    rw [logHeight₁_one, slotDegree] at h
+    rw [logHeight₁_one, hWeight32] at h
     push_cast
     linarith
 
 private lemma logHeight_sub_natCast_le (x : K) (i : ℕ) :
     logHeight₁ (x - i) ≤ logHeight₁ x + (i + 1) * (finrank ℚ K * log 2) := by
-  have slotDegree : ((totalWeight K : ℕ) : ℝ) = finrank ℚ K := by exact_mod_cast totalWeight_eq_finrank K
+  have hWeight32 : ((totalWeight K : ℕ) : ℝ) = finrank ℚ K := by exact_mod_cast totalWeight_eq_finrank K
   have h := logHeight₁_add_le x (-(i : K))
-  rw [logHeight₁_neg, slotDegree, ← sub_eq_add_neg] at h
+  rw [logHeight₁_neg, hWeight32, ← sub_eq_add_neg] at h
   have hi := logHeight_natCast_le2 (K := K) i
   linarith
 
@@ -249,16 +249,16 @@ private lemma finsum_log_absNorm_le (x : K) (J : ℕ) (hx : ∀ i < J, x ≠ (i 
     sub_ne_zero.mpr (hx i (Finset.mem_range.mp hi))
   have hz : ∀ i ∈ range J, (Function.support fun v ↦ zeroLog (x - i) v).Finite :=
     fun i hi ↦ support_zeroLog_finite (hNonzero i hi)
-  have hSupportFinite9 : (Function.support fun v ↦ ∑ i ∈ range J, zeroLog (x - i) v).Finite := by
+  have hSuppFinite : (Function.support fun v ↦ ∑ i ∈ range J, zeroLog (x - i) v).Finite := by
     refine ((range J).finite_toSet.biUnion fun i hi ↦ hz i hi).subset fun v hWitness ↦ ?_
     by_contra hnot
     simp only [Set.mem_iUnion, Function.mem_support, not_exists, not_not] at hnot
     exact hWitness (Finset.sum_eq_zero fun i hi ↦ hnot i hi)
   have hG : (Function.support fun v ↦
       poleLog x v + ∑ i ∈ range J, zeroLog (x - i) v).Finite :=
-    ((support_poleLog_finite x).union hSupportFinite9).subset (Function.support_add _ _)
+    ((support_poleLog_finite x).union hSuppFinite).subset (Function.support_add _ _)
   rw [← finsum_sum_comm (range J) (fun v i ↦ zeroLog (x - i) v) hz,
-    ← finsum_add_distrib (support_poleLog_finite x) hSupportFinite9]
+    ← finsum_add_distrib (support_poleLog_finite x) hSuppFinite]
   simp_rw [finsum_eq_if]
   refine finsum_le_finsum (hG.subset (support_subset_of_le (fun v ↦ ?_) (poleOrZero_log_le x J)))
     hG (poleOrZero_log_le x J)
@@ -272,51 +272,51 @@ private lemma finsum_zeroLog_add_le {x : K} {i J : ℕ} (hi : i < J)
     ∑ᶠ v, zeroLog (x - i) v + (if i ∈ I then log P else 0) ≤ logHeight₁ (x - i) := by
   have hNonzero : x - (i : K) ≠ 0 := sub_ne_zero.mpr (hx i hi)
   split_ifs with hI
-  · obtain ⟨p, w, hp, hPp, hAux3, hVal2⟩ := hw i hI
-    have h1 := finsum_add_log_absNorm_le hNonzero w hVal2
+  · obtain ⟨p, w, hp, hPp, hwSpec, hNormLe60⟩ := hw i hI
+    have h1 := finsum_add_log_absNorm_le hNonzero w hNormLe60
     have h2 : log P ≤ log (Ideal.absNorm w.asIdeal : ℝ) :=
-      Real.log_le_log hP (hPp.trans (by exact_mod_cast le_absNorm_of_mem hp w hAux3))
+      Real.log_le_log hP (hPp.trans (by exact_mod_cast le_absNorm_of_mem hp w hwSpec))
     linarith
   · simpa using finsum_zeroLog_le hNonzero
 
 theorem shifted_product_places_bound : SharpHeightImpliesSquareBound := by
-  intro hCardIter s J
+  intro xVal s J
   set Q : ℚ[X] := ∏ i ∈ range J, (X - C (i : ℚ)) with hQ
   have hsep : Q.Separable :=
     separable_prod_X_sub_C_iff'.mpr fun a _ b _ hab ↦ by exact_mod_cast hab
-  have hdeg : Q.natDegree = J := by
+  have hQDeg : Q.natDegree = J := by
     rw [hQ, natDegree_finsetProd_X_sub_C_eq_card, card_range]
-  obtain ⟨C₀, hC₀⟩ := hCardIter Q hsep s 1 one_pos
+  obtain ⟨C₀, hC₀⟩ := xVal Q hsep s 1 one_pos
   refine ⟨C₀ + J * J * log 2, ?_⟩
   intro K _ _ hs x I P hJP hIJ hx hw
   have hP : 0 < P := (Nat.cast_nonneg J).trans_lt hJP
   have hd : (0 : ℝ) < s := by rw [← hs]; exact_mod_cast Module.finrank_pos
   have hQx : aeval x Q = ∏ i ∈ range J, (x - i) := by
     simp [hQ, map_prod]
-  have hEvalNe17 : aeval x Q ≠ 0 := by
+  have hQxNe : aeval x Q ≠ 0 := by
     rw [hQx]
     exact Finset.prod_ne_zero_iff.mpr fun i hi ↦ sub_ne_zero.mpr (hx i (Finset.mem_range.mp hi))
-  have hSAux := hC₀ K hs x hEvalNe17
-  simp only [hdeg] at hSAux
-  have hTruncEq := finsum_log_absNorm_le x J hx
+  have hC0Bound := hC₀ K hs x hQxNe
+  simp only [hQDeg] at hC0Bound
+  have hDenomBound := finsum_log_absNorm_le x J hx
   have hUpperEstimate := finsum_poleLog_le x
-  have hPointSet : ∑ i ∈ range J, (∑ᶠ v, zeroLog (x - i) v + (if i ∈ I then log P else 0)) ≤
+  have hSumLe : ∑ i ∈ range J, (∑ᶠ v, zeroLog (x - i) v + (if i ∈ I then log P else 0)) ≤
       ∑ i ∈ range J, logHeight₁ (x - i) :=
     Finset.sum_le_sum fun i hi ↦
       finsum_zeroLog_add_le (Finset.mem_range.mp hi) hx hP hw
   rw [Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.inter_eq_right.mpr hIJ,
-    Finset.sum_const, nsmul_eq_mul] at hPointSet
-  have hHeightSumBound : ∑ i ∈ range J, logHeight₁ (x - i) ≤
+    Finset.sum_const, nsmul_eq_mul] at hSumLe
+  have hLogHeightSumLe : ∑ i ∈ range J, logHeight₁ (x - i) ≤
       ∑ i ∈ range J, (logHeight₁ x + J * (s * log 2)) := by
     refine Finset.sum_le_sum fun i hi ↦ (logHeight_sub_natCast_le x i).trans ?_
-    have hiNotMem : (i : ℝ) + 1 ≤ J := by exact_mod_cast Finset.mem_range.mp hi
+    have hiSuccLe : (i : ℝ) + 1 ≤ J := by exact_mod_cast Finset.mem_range.mp hi
     rw [hs]
     have : 0 ≤ (s : ℝ) * log 2 := mul_nonneg hd.le (Real.log_nonneg one_le_two)
     nlinarith
-  rw [Finset.sum_const, card_range, nsmul_eq_mul] at hHeightSumBound
-  unfold truncCount2 at hSAux
-  unfold ht at hSAux ⊢
-  rw [hQx, hs] at hSAux
+  rw [Finset.sum_const, card_range, nsmul_eq_mul] at hLogHeightSumLe
+  unfold truncCount2 at hC0Bound
+  unfold ht at hC0Bound ⊢
+  rw [hQx, hs] at hC0Bound
   rw [hs]
   set T := ∑ᶠ (v : HeightOneSpectrum (𝓞 K))
     (_ : 1 < v.valuation K x ∨ v.valuation K (∏ i ∈ range J, (x - i)) < 1),
@@ -324,23 +324,23 @@ theorem shifted_product_places_bound : SharpHeightImpliesSquareBound := by
   set H := logHeight₁ x
   set L := log |(discr K : ℝ)|
   have hJLogNonneg : 0 ≤ (J : ℝ) * log (2 * J) := by
-    rcases Nat.eq_zero_or_pos J with hIndexJ | hIndexJ
-    · simp [hIndexJ]
+    rcases Nat.eq_zero_or_pos J with hJCases | hJCases
+    · simp [hJCases]
     · exact mul_nonneg (Nat.cast_nonneg J) (Real.log_nonneg (by
-        have : (1 : ℝ) ≤ J := by exact_mod_cast hIndexJ
+        have : (1 : ℝ) ≤ J := by exact_mod_cast hJCases
         linarith))
   have e1 : ((J : ℝ) - 1 - 1) * H ≤ T + L + C₀ * s := by
-    have h := mul_le_mul_of_nonneg_right hSAux hd.le
-    have hFirstProduct : ((J : ℝ) - 1 - 1) * (H / s) * s = ((J : ℝ) - 1 - 1) * H := by field_simp
-    have hSecondProduct : (T / s + (L / s + C₀)) * s = T + L + C₀ * s := by field_simp; ring
+    have h := mul_le_mul_of_nonneg_right hC0Bound hd.le
+    have hMulDivCancel : ((J : ℝ) - 1 - 1) * (H / s) * s = ((J : ℝ) - 1 - 1) * H := by field_simp
+    have hMulExpand : (T / s + (L / s + C₀)) * s = T + L + C₀ * s := by field_simp; ring
     linarith
   rw [div_le_iff₀ hd]
-  have hDeltaLe4 : (3 * (H / s) + J * log (2 * J) + L / s + (C₀ + J * J * log 2)) * s =
+  have hScaleExpand : (3 * (H / s) + J * log (2 * J) + L / s + (C₀ + J * J * log 2)) * s =
       3 * H + J * log (2 * J) * s + L + C₀ * s + J * J * log 2 * s := by
     field_simp
     ring
   have hJs : 0 ≤ (J : ℝ) * log (2 * J) * s := mul_nonneg hJLogNonneg hd.le
-  rw [hDeltaLe4]
+  rw [hScaleExpand]
   nlinarith
 
 end ArithmeticResults

@@ -17,7 +17,7 @@ namespace henselRootWeightStep
 
 theorem weightedSpanBound_hensel_root (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (η S : Type) [CommRing S]
     [Algebra K S] (x : η → WittVector p S) (g : (WittVector p S)[X]) (θ : WittVector p S) (u : S) (N c n : ℕ)
-    (hN : g.natDegree ≤ N) (hg : ∀ k, WittWeightBound p K n x c (g.coeff k)) (hRoot5 : g.eval θ = 0)
+    (hN : g.natDegree ≤ N) (hg : ∀ k, WittWeightBound p K n x c (g.coeff k)) (hEvalZero101 : g.eval θ = 0)
     (hu : u * ((derivative g).eval θ).coeff 0 = 1) (hθ : WittWeightBound p K n x c (WittVector.teichmuller p (θ.coeff 0)))
     (hu' : WittWeightBound p K n x c (WittVector.teichmuller p u)) : WittWeightBound p K n x (coefficientBound4 N c n) θ := by
   rcases subsingleton_or_nontrivial S with hS | hS
@@ -25,7 +25,7 @@ theorem weightedSpanBound_hensel_root (p : ℕ) [Fact p.Prime] (K : Type) [Field
     rw [Subsingleton.elim (θ.coeff j) 0]
     exact Submodule.zero_mem _
   have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
-  obtain ⟨mono, one, hMatrixProduct, -, int, growth5, mulI, -⟩ := weighted_span_laws p K n η S x
+  obtain ⟨mono, one, hAddLaw, -, int, hNegLaw, mulI, -⟩ := weighted_span_laws p K n η S x
   have hBoundMono : ∀ {a b : ℕ} {z : WittVector p S}, a ≤ b → WittWeightBound p K n x a z → WittWeightBound p K n x b z := by
     intro a b z hab h j hj
     exact mono (by gcongr) (h j hj)
@@ -43,10 +43,10 @@ theorem weightedSpanBound_hensel_root (p : ℕ) [Fact p.Prime] (K : Type) [Field
     | zero => simpa using one
     | succ m ih =>
       rw [pow_succ, show ((m + 1 : ℕ) : ℝ) * a = m * a + a by push_cast; ring]
-      exact hMatrixProduct _ _ _ _ ih hy
+      exact hAddLaw _ _ _ _ ih hy
   have hBoundSum : ∀ (C : ℕ) (s : Finset ℕ) (f : ℕ → WittVector p S), (∀ k ∈ s, WittWeightBound p K n x C (f k)) →
       WittWeightBound p K n x C (∑ k ∈ s, f k) := fun C s f hf =>
-    Finset.sum_induction f (WittWeightBound p K n x C) (fun a b ha hb => (growth5 C a b ha hb).1) (hBoundZero C) hf
+    Finset.sum_induction f (WittWeightBound p K n x C) (fun a b ha hb => (hNegLaw C a b ha hb).1) (hBoundZero C) hf
   have hPowMem16 : ∀ j < n, u ^ p ^ j ∈ evalSpace p K n x (c * (p : ℝ) ^ (j + 1) / p ^ n) := by
     intro j hj
     have h1 := hu' 0 (by omega)
@@ -66,20 +66,20 @@ theorem weightedSpanBound_hensel_root (p : ℕ) [Fact p.Prime] (K : Type) [Field
       rw [show coefficientBound4 N c 0 = c from rfl]
       exact h1
     | succ i =>
-      have hLow4 : WittWeightBound p K n x (coefficientBound4 N c i) (wittPrefix θ (i + 1)) := by
+      have hInitSpan : WittWeightBound p K n x (coefficientBound4 N c i) (wittPrefix θ (i + 1)) := by
         intro l hl
         by_cases hli : l < i + 1
         · simp only [wittPrefix, WittVector.coeff_mk, hli, ite_true]
           exact mono (by gcongr; exact_mod_cast coefficient_bound_monotone N c (show l ≤ i by omega)) (ih l hli hl)
         · simp only [wittPrefix, WittVector.coeff_mk, hli, ite_false]
           exact Submodule.zero_mem _
-      have hVal2 : WittWeightBound p K n x (c + N * coefficientBound4 N c i : ℕ) (g.eval (wittPrefix θ (i + 1))) := by
+      have hEvalSpan : WittWeightBound p K n x (c + N * coefficientBound4 N c i : ℕ) (g.eval (wittPrefix θ (i + 1))) := by
         rw [eval_eq_sum_range' (Nat.lt_succ_of_le hN)]
         refine hBoundSum _ _ _ fun k hk => ?_
         have hk' : k ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
-        exact hBoundMono (by gcongr) (mulI _ _ _ _ (hg k) (hBoundPow hLow4 k))
+        exact hBoundMono (by gcongr) (mulI _ _ _ _ (hg k) (hBoundPow hInitSpan k))
       have hCoeffEq := eval_coeff_eq_prefix_add_derivative2 (j := i + 1) g θ (by omega)
-      rw [hRoot5] at hCoeffEq
+      rw [hEvalZero101] at hCoeffEq
       simp only [WittVector.zero_coeff] at hCoeffEq
       have hunit : u ^ p ^ (i + 1) * ((derivative g).eval θ).coeff 0 ^ p ^ (i + 1) = 1 := by
         rw [← mul_pow, hu, one_pow]
@@ -87,8 +87,8 @@ theorem weightedSpanBound_hensel_root (p : ℕ) [Fact p.Prime] (K : Type) [Field
         linear_combination u ^ p ^ (i + 1) * hCoeffEq.symm - θ.coeff (i + 1) * hunit
       rw [hcomp]
       refine Submodule.neg_mem _ ?_
-      have hProdBound := hMatrixProduct _ _ _ _ (hPowMem16 (i + 1) hj) (hVal2 (i + 1) hj)
-      refine mono ?_ hProdBound
+      have hStep := hAddLaw _ _ _ _ (hPowMem16 (i + 1) hj) (hEvalSpan (i + 1) hj)
+      refine mono ?_ hStep
       have hb : c + (c + N * coefficientBound4 N c i) ≤ coefficientBound4 N c (i + 1) := by
         show _ ≤ 2 * c + (N + 1) * coefficientBound4 N c i
         nlinarith [Nat.zero_le (coefficientBound4 N c i)]
@@ -140,12 +140,12 @@ end henselRootWeightStep
 
 open henselRootWeightStep in
 theorem hensel_root_step_holds : henselRootWeightStep := by
-  intro G G' hIndexJ N c n
+  intro G G' hG2 N c n
   refine ⟨coefficientBound4 N c n, ?_, ?_⟩
-  · calc coefficientBound4 N c n ≤ G (N + c + n + 1) := simpleRootWeightBound_le_apply hIndexJ.1 N c n
-      _ ≤ jump2 G (N + c + n) := apply_succ_le_jump hIndexJ.1 _
-      _ ≤ G' (N + c + n) := by simpa using hIndexJ.2 (N + c + n)
-  · intro p _ K _ _ η S _ _ x g θ u hN hg hRoot5 hu hθ hu'
-    exact weightedSpanBound_hensel_root p K η S x g θ u N c n hN hg hRoot5 hu hθ hu'
+  · calc coefficientBound4 N c n ≤ G (N + c + n + 1) := simpleRootWeightBound_le_apply hG2.1 N c n
+      _ ≤ jump2 G (N + c + n) := apply_succ_le_jump hG2.1 _
+      _ ≤ G' (N + c + n) := by simpa using hG2.2 (N + c + n)
+  · intro p _ K _ _ η S _ _ x g θ u hN hg hEvalZero101 hu hθ hu'
+    exact weightedSpanBound_hensel_root p K η S x g θ u N c n hN hg hEvalZero101 hu hθ hu'
 
 end ArithmeticCore.V.Vojta.TransferCertificate

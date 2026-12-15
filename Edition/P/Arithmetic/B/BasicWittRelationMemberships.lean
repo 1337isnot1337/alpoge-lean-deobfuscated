@@ -64,7 +64,7 @@ end BasicRelationMemberships
 
 open BasicRelationMemberships in
 theorem basic_relation_memberships_holds : BasicRelationsFromConstCoeff := by
-  intro jump_iterate_property hPlaceBound4 p _ K α β σ μ _ _ _ _ _ n d k a E den num e u mon hn hk i
+  intro hMain hPlaceBound4 p _ K α β σ μ _ _ _ _ _ n d k a E den num e u mon hn hk i
   have hb := fun q => hPlaceBound4 p K n k (stackedRelationFamily p K n den num e u a E mon) q hn hk
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h := hb (.inr (.inl false), i)
@@ -89,10 +89,10 @@ theorem basic_relation_memberships_holds : BasicRelationsFromConstCoeff := by
   · intro k₀ hk₀
     have hinj : Function.Injective fun l : α ⊕ β => ((.inl l : AuxiliaryRelationVar α β μ), i) :=
       fun _ _ h => Sum.inl_injective (Prod.ext_iff.1 h).1
-    have hInjective : Function.Injective fun l : β => ((.inl l : β ⊕ Bool ⊕ μ × μ), i) :=
+    have hInlInj : Function.Injective fun l : β => ((.inl l : β ⊕ Bool ⊕ μ × μ), i) :=
       fun _ _ h => Sum.inl_injective (Prod.ext_iff.1 h).1
-    refine le_trans (((jump_iterate_property p K n).2.2.2.1 _ hinj).2.2.2.2 _ (rel p K n (den i) (num i))
-      (stackedRelationFamily p K n den num e u a E mon) k₀ hInjective fun l j _ => ?_) (relationSpace_mono7 p K n hk₀ _)
+    refine le_trans (((hMain p K n).2.2.2.1 _ hinj).2.2.2.2 _ (rel p K n (den i) (num i))
+      (stackedRelationFamily p K n den num e u a E mon) k₀ hInlInj fun l j _ => ?_) (relationSpace_mono7 p K n hk₀ _)
     congr 1
     simp only [rel, map_sub, map_mul, map_pull_evalWittPolynomial, map_pull_wittVariables, stackedRelationFamily, clearedSubstitution, eval₂_sub, eval₂_mul,
       eval₂_X, eval₂_rename]

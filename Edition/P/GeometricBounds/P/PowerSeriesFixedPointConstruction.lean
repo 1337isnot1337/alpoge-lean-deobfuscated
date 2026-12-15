@@ -46,7 +46,7 @@ private theorem AgreeBelow.sum2 {n : ℕ} {ι : Type} (L : Finset ι) {p p' : ι
   exact sum_congr rfl fun i hi => h i hi k hk
 
 private theorem AgreeBelow.mul_succ_of_constant_zero {n : ℕ} {p p' q q' : PowerSeries R} (hp0 : constantCoeff p = 0)
-    (hSign2 : constantCoeff p' = 0) (hqPos2 : constantCoeff q = 0) (hqPos : constantCoeff q' = 0) (hp : AgreeBelow n p p')
+    (hSign2 : constantCoeff p' = 0) (hqConst2 : constantCoeff q = 0) (hqPrimeConst : constantCoeff q' = 0) (hp : AgreeBelow n p p')
     (hq : AgreeBelow n q q') : AgreeBelow (n + 1) (p * q) (p' * q') := fun i hi => by
   rw [coeff_mul, coeff_mul]
   refine sum_congr rfl fun x hx => ?_
@@ -54,7 +54,7 @@ private theorem AgreeBelow.mul_succ_of_constant_zero {n : ℕ} {p p' q q' : Powe
   rcases Nat.eq_zero_or_pos x.1 with h1 | h1
   · rw [h1, coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, hp0, hSign2, zero_mul, zero_mul]
   rcases Nat.eq_zero_or_pos x.2 with h2 | h2
-  · rw [h2, coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, hqPos2, hqPos, mul_zero, mul_zero]
+  · rw [h2, coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, hqConst2, hqPrimeConst, mul_zero, mul_zero]
   rw [hp x.1 (by omega), hq x.2 (by omega)]
 
 private theorem AgreeBelow.X_pow_mul_succ {n e : ℕ} (he : 1 ≤ e) {p p' : PowerSeries R} (hp : AgreeBelow n p p') :
@@ -76,7 +76,7 @@ theorem exists_unique_contracting_fixed_point (Ψ : PowerSeries R → PowerSerie
     induction k with
     | zero => simp [hu]
     | succ k ih => rw [hsucc]; exact h0 _ ih
-  have hStep17 : ∀ k, AgreeBelow k (u (k + 1)) (u k) := by
+  have hAgreeStep : ∀ k, AgreeBelow k (u (k + 1)) (u k) := by
     intro k
     induction k with
     | zero => exact fun _ hi => absurd hi (Nat.not_lt_zero _)
@@ -84,29 +84,29 @@ theorem exists_unique_contracting_fixed_point (Ψ : PowerSeries R → PowerSerie
       have := h k _ _ (hu0 (k + 1)) (hu0 k) ih
       intro i hi
       rw [hsucc (k + 1), this i hi, ← hsucc k]
-  have hStable5 : ∀ k m, k ≤ m → AgreeBelow k (u m) (u k) := by
-    intro k m hkm2
-    induction m, hkm2 using Nat.le_induction with
+  have hAgreeMono : ∀ k m, k ≤ m → AgreeBelow k (u m) (u k) := by
+    intro k m hkLeM
+    induction m, hkLeM using Nat.le_induction with
     | base => exact fun _ _ => rfl
-    | succ m hkm2 ih => exact ((hStep17 m).mono hkm2).trans ih
+    | succ m hkLeM ih => exact ((hAgreeStep m).mono hkLeM).trans ih
   set p := PowerSeries.mk fun i => coeff i (u (i + 1)) with hp
   have hpu : ∀ n, AgreeBelow n p (u n) := by
     intro n i hi
     rw [hp, coeff_mk]
-    exact (hStable5 (i + 1) n hi i (Nat.lt_succ_self i)).symm
+    exact (hAgreeMono (i + 1) n hi i (Nat.lt_succ_self i)).symm
   have hp0 : constantCoeff p = 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, hp, coeff_mk, coeff_zero_eq_constantCoeff_apply]
     exact hu0 1
   refine ⟨p, ⟨hp0, ?_⟩, ?_⟩
   · ext i
     rw [h i p (u i) hp0 (hu0 i) (hpu i) i (Nat.lt_succ_self i), ← hsucc, hp, coeff_mk]
-  · rintro q ⟨hqPos2, hq⟩
-    have hAgree : ∀ n, AgreeBelow n q p := by
+  · rintro q ⟨hqConst2, hq⟩
+    have hAgreeAll : ∀ n, AgreeBelow n q p := by
       intro n
       induction n with
       | zero => exact fun _ hi => absurd hi (Nat.not_lt_zero _)
       | succ n ih =>
-        have := h n q p hqPos2 hp0 ih
+        have := h n q p hqConst2 hp0 ih
         intro i hi
         have hpf : Ψ p = p := by
           ext j
@@ -114,7 +114,7 @@ theorem exists_unique_contracting_fixed_point (Ψ : PowerSeries R → PowerSerie
         rw [← hq, ← hpf]
         exact this i hi
     ext i
-    exact hAgree (i + 1) i (Nat.lt_succ_self i)
+    exact hAgreeAll (i + 1) i (Nat.lt_succ_self i)
 
 def rootCorrectionOperator (a b : ℕ) (t : R) (Y : PowerSeries R) {ι : Type} (L : Finset ι) (c : ι → R) (e f g : ι → ℕ)
     (P : PowerSeries R) : PowerSeries R :=
@@ -128,12 +128,12 @@ private theorem constant_coeff_power_sum_sub_one_zero {P : PowerSeries R} (hP : 
 theorem exists_unique_root_correction (a b : ℕ) (t : R) {Y : PowerSeries R} (hY : constantCoeff Y = 1) {ι : Type}
     (L : Finset ι) (c : ι → R) (e f g : ι → ℕ) (he : ∀ i ∈ L, 1 ≤ e i) :
     ∃! P, constantCoeff P = 0 ∧ rootCorrectionOperator a b t Y L c e f g P = P := by
-  have hPointwise : ∀ (P : PowerSeries R), ∀ i ∈ L, C (c i) * X ^ e i * Y ^ f i * (1 + P) ^ g i =
+  have hTermExpand : ∀ (P : PowerSeries R), ∀ i ∈ L, C (c i) * X ^ e i * Y ^ f i * (1 + P) ^ g i =
       X ^ e i * (C (c i) * Y ^ f i * (1 + P) ^ g i) := fun _ _ _ => by ring
   apply exists_unique_contracting_fixed_point
   · intro P hP
     have hsum : constantCoeff (∑ i ∈ L, C (c i) * X ^ e i * Y ^ f i * (1 + P) ^ g i) = 0 := by
-      rw [sum_congr rfl (hPointwise P), map_sum]
+      rw [sum_congr rfl (hTermExpand P), map_sum]
       refine sum_eq_zero fun i hi => ?_
       rw [map_mul, map_pow, constantCoeff_X, zero_pow (by have := he i hi; omega), zero_mul]
     simp only [rootCorrectionOperator, map_mul, map_sub, hsum, map_pow, hY, hP, constant_coeff_power_sum_sub_one_zero hP]
@@ -143,15 +143,15 @@ theorem exists_unique_root_correction (a b : ℕ) (t : R) {Y : PowerSeries R} (h
     have h1 : AgreeBelow n (1 + P) (1 + Q) := AgreeBelow.add (fun _ _ => rfl) hPQ'
     have hT : AgreeBelow n (∑ j ∈ range a, ((1 + P) ^ j - 1)) (∑ j ∈ range a, ((1 + Q) ^ j - 1)) :=
       AgreeBelow.sum2 _ fun j _ => (h1.pow j).sub2 fun _ _ => rfl
-    have hMainBound : AgreeBelow (n + 1) (P * ∑ j ∈ range a, ((1 + P) ^ j - 1)) (Q * ∑ j ∈ range a, ((1 + Q) ^ j - 1)) :=
+    have hAgreeSum : AgreeBelow (n + 1) (P * ∑ j ∈ range a, ((1 + P) ^ j - 1)) (Q * ∑ j ∈ range a, ((1 + Q) ^ j - 1)) :=
       AgreeBelow.mul_succ_of_constant_zero hP hQ (constant_coeff_power_sum_sub_one_zero hP a) (constant_coeff_power_sum_sub_one_zero hQ a) hPQ' hT
     have hsum : AgreeBelow (n + 1) (∑ i ∈ L, C (c i) * X ^ e i * Y ^ f i * (1 + P) ^ g i)
         (∑ i ∈ L, C (c i) * X ^ e i * Y ^ f i * (1 + Q) ^ g i) := by
-      rw [sum_congr rfl (hPointwise P), sum_congr rfl (hPointwise Q)]
+      rw [sum_congr rfl (hTermExpand P), sum_congr rfl (hTermExpand Q)]
       exact AgreeBelow.sum2 _ fun i hi =>
         AgreeBelow.X_pow_mul_succ (he i hi) (AgreeBelow.mul (fun _ _ => rfl) (h1.pow _))
-    have imported_bound_spec : AgreeBelow (n + 1) (rootCorrectionOperator a b t Y L c e f g P) (rootCorrectionOperator a b t Y L c e f g Q) :=
-      AgreeBelow.mul (fun _ _ => rfl) (AgreeBelow.sub2 (AgreeBelow.sub2 (fun _ _ => rfl) hMainBound) hsum)
-    exact imported_bound_spec
+    have hAgreeSeries : AgreeBelow (n + 1) (rootCorrectionOperator a b t Y L c e f g P) (rootCorrectionOperator a b t Y L c e f g Q) :=
+      AgreeBelow.mul (fun _ _ => rfl) (AgreeBelow.sub2 (AgreeBelow.sub2 (fun _ _ => rfl) hAgreeSum) hsum)
+    exact hAgreeSeries
 
 end ArithmeticCore.MilnorWood2.Genus2.HasUniversalTranslatedEvaluator.PowerSeriesFixedPoints

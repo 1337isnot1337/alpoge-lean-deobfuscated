@@ -33,7 +33,7 @@ theorem iterate_jump_le_ack (i g : ℕ) : jump2^[i] weakAckermannBound g ≤ ack
   have step : ∀ x, x + 5 ≤ ack 13 x := fun x => by
     have := add_add_one_le_ack 13 x
     omega
-  have is_unit_of_componentwise_is_unit : ∀ f : ℕ → ℕ, Monotone f → (∀ x, x + 5 ≤ f x) → ∀ b, f (b + 5) ≤ f^[5] b := fun f hf hs b => by
+  have hIterBound : ∀ f : ℕ → ℕ, Monotone f → (∀ x, x + 5 ≤ f x) → ∀ b, f (b + 5) ≤ f^[5] b := fun f hf hs b => by
     have h₁ := hs b
     have h₂ := hs (f b)
     have h₃ := hs (f (f b))
@@ -41,7 +41,7 @@ theorem iterate_jump_le_ack (i g : ℕ) : jump2^[i] weakAckermannBound g ≤ ack
     exact hf (show b + 5 ≤ f (f (f (f b))) by omega)
   have all : ∀ b, jump2^[i] weakAckermannBound b ≤ (ack (13 + i))^[5] b := by
     induction i with
-    | zero => exact is_unit_of_componentwise_is_unit _ (ack_mono_right 13) step
+    | zero => exact hIterBound _ (ack_mono_right 13) step
     | succ i ih =>
       rw [Function.iterate_succ_apply', ← Nat.add_assoc]
       exact amplify_growth_le_ack_succ_iterate (by omega) ih

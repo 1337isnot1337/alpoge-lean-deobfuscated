@@ -36,26 +36,26 @@ private theorem abs_discr_le_integral_basis_discr2 {ι : Type} [Fintype ι] [Dec
     (b : Basis ι ℚ F) (hb : ∀ i, IsIntegral ℤ (b i)) :
     |(discr F : ℚ)| ≤ |Algebra.discr ℚ b| := by
   let e := (integralBasis F).indexEquiv b
-  let importedConstantZero := (integralBasis F).reindex e
+  let intBasis := (integralBasis F).reindex e
   let Q : Matrix ι ι ℤ := fun i j =>
     (RingOfIntegers.basis F).repr (⟨b j, hb j⟩ : 𝓞 F) (e.symm i)
-  have hP : importedConstantZero.toMatrix b = Q.map (algebraMap ℤ ℚ) := by
+  have hP : intBasis.toMatrix b = Q.map (algebraMap ℤ ℚ) := by
     ext i j
     rw [Basis.toMatrix_apply, Basis.repr_reindex_apply, Matrix.map_apply]
     exact integralBasis_repr_apply (K := F) ⟨b j, hb j⟩ (e.symm i)
-  have h1 := Algebra.discr_of_matrix_vecMul (A := ℚ) (⇑importedConstantZero) (importedConstantZero.toMatrix b)
-  rw [importedConstantZero.toMatrix_map_vecMul b] at h1
-  have h2 : Algebra.discr ℚ importedConstantZero = (discr F : ℚ) := by
+  have h1 := Algebra.discr_of_matrix_vecMul (A := ℚ) (⇑intBasis) (intBasis.toMatrix b)
+  rw [intBasis.toMatrix_map_vecMul b] at h1
+  have h2 : Algebra.discr ℚ intBasis = (discr F : ℚ) := by
     rw [coe_discr, Basis.coe_reindex, Algebra.discr_reindex]
-  have hDetAux4 : (importedConstantZero.toMatrix b).det = (Q.det : ℚ) := by
+  have hDetEq : (intBasis.toMatrix b).det = (Q.det : ℚ) := by
     rw [hP, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
     rfl
   have hQ : Q.det ≠ 0 := by
     intro h0
     apply Algebra.discr_not_zero_of_basis ℚ b
-    rw [h1, h2, hDetAux4, h0]
+    rw [h1, h2, hDetEq, h0]
     simp
-  rw [h1, h2, hDetAux4]
+  rw [h1, h2, hDetEq]
   have hk : (1 : ℚ) ≤ (Q.det : ℚ) ^ 2 := by
     have h3 : (1 : ℚ) ≤ |(Q.det : ℚ)| := by exact_mod_cast Int.one_le_abs hQ
     nlinarith [sq_abs (Q.det : ℚ), abs_nonneg (Q.det : ℚ)]
@@ -165,20 +165,20 @@ private theorem denominator_pow_le_finite_norm (v : FinitePlace F) {n : ℕ} (α
   have hq := one_lt_prime_norm_real v
   rcases hk : denominatorExponent α v with _ | k
   · simpa using one_le_finite_norm_cons_one v α
-  · have hMin2 := pow_lt_norm_of_lt_denominator_exp v α (k := k) (by omega)
+  · have hStep := pow_lt_norm_of_lt_denominator_exp v α (k := k) (by omega)
     obtain ⟨j, hj⟩ :=
       exists_eq_ciSup_of_finite (f := fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i))
     have hj' : finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) = v ((Fin.cons 1 α : Fin (n + 1) → F) j) :=
       hj.symm
-    rw [hj'] at hMin2 ⊢
+    rw [hj'] at hStep ⊢
     have hpos : (Fin.cons 1 α : Fin (n + 1) → F) j ≠ 0 := by
       intro h0
-      rw [h0, map_zero] at hMin2
+      rw [h0, map_zero] at hStep
       linarith [pow_pos (by linarith : (0 : ℝ) < primeNorm v) k]
     obtain ⟨z, hz⟩ := exists_finite_place_eq_prime_norm_zpow v hpos
-    rw [hz] at hMin2 ⊢
-    rw [← zpow_natCast] at hMin2 ⊢
-    have hkz : (k : ℤ) < z := (zpow_lt_zpow_iff_right₀ hq).mp hMin2
+    rw [hz] at hStep ⊢
+    rw [← zpow_natCast] at hStep ⊢
+    have hKLtZ : (k : ℤ) < z := (zpow_lt_zpow_iff_right₀ hq).mp hStep
     exact zpow_le_zpow_right₀ hq.le (by push_cast; omega)
 
 private theorem finite_mul_support_finite_norm {n : ℕ} (α : Fin n → F) :
@@ -336,7 +336,7 @@ private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n →
   set W : ℕ → Submodule ℚ F := fun k => Submodule.span ℚ (productsOfLengthAtMost α k) with hW
   have hmono : ∀ k, W k ≤ W (k + 1) := fun k =>
     Submodule.span_mono fun x ⟨l, hl, hx⟩ => ⟨l, by omega, hx⟩
-  have hBase4 : ∀ k, (1 : F) ∈ W k := fun k => Submodule.subset_span ⟨[], by simp, by simp⟩
+  have hOneMem : ∀ k, (1 : F) ∈ W k := fun k => Submodule.subset_span ⟨[], by simp, by simp⟩
   have hmul : ∀ k i, ∀ x ∈ W k, α i * x ∈ W (k + 1) := by
     intro k i x hx
     induction hx using Submodule.span_induction with
@@ -346,7 +346,7 @@ private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n →
     | zero => simp
     | add y z _ _ hy hz => rw [mul_add]; exact add_mem hy hz
     | smul r y _ hy => rw [mul_smul_comm]; exact Submodule.smul_mem _ r hy
-  have hStable5 : ∀ k, W (k + 1) = W k → W k = ⊤ := by
+  have hStable : ∀ k, W (k + 1) = W k → W k = ⊤ := by
     intro k hk
     have key : ∀ y ∈ Algebra.adjoin ℚ (Set.range α), ∀ x ∈ W k, y * x ∈ W k := by
       intro y hy
@@ -371,13 +371,13 @@ private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n →
     rw [eq_top_iff]
     intro y _
     have hy : y ∈ Algebra.adjoin ℚ (Set.range α) := hα ▸ Algebra.mem_top
-    simpa using key y hy 1 (hBase4 k)
+    simpa using key y hy 1 (hOneMem k)
   have hrank : ∀ k, W k = ⊤ ∨ k + 1 ≤ Module.finrank ℚ (W k) := by
     intro k
     induction k with
     | zero =>
       right
-      have hNonzero : W 0 ≠ ⊥ := (Submodule.ne_bot_iff _).mpr ⟨1, hBase4 0, one_ne_zero⟩
+      have hNonzero : W 0 ≠ ⊥ := (Submodule.ne_bot_iff _).mpr ⟨1, hOneMem 0, one_ne_zero⟩
       have : Module.finrank ℚ (W 0) ≠ 0 := fun h => hNonzero (Submodule.finrank_eq_zero.mp h)
       omega
     | succ k ih =>
@@ -387,7 +387,7 @@ private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n →
       rcases ih with h | h
       · exact absurd h htop
       by_cases heq : W (k + 1) = W k
-      · exact absurd (hStable5 k heq) htop
+      · exact absurd (hStable k heq) htop
       right
       have hlt : W k < W (k + 1) := lt_of_le_of_ne (hmono k) (Ne.symm heq)
       have := Submodule.finrank_lt_finrank_of_lt hlt
@@ -405,18 +405,18 @@ private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n →
 theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBound := by
   intro n d F _ _ hd α hα
   classical
-  have hdNonneg : 0 < d := hd ▸ Module.finrank_pos
+  have hDPos : 0 < d := hd ▸ Module.finrank_pos
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
   have hadj : Algebra.adjoin ℚ (Set.range α) = ⊤ := by
     rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
       (fun x _ => Algebra.IsAlgebraic.isAlgebraic x), hα, IntermediateField.top_toSubalgebra]
-  have hSpan18 : Submodule.span ℚ (productsOfLengthAtMost α m) = ⊤ := by
+  have hSpanTop : Submodule.span ℚ (productsOfLengthAtMost α m) = ⊤ := by
     have := span_bounded_products_eq_top_of_adjoin α hadj
     rwa [hd, Nat.add_sub_cancel] at this
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent ℚ (productsOfLengthAtMost α m)
-  have hSpanEq : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : s → F)) := by
-    rw [Subtype.range_coe, hSpan, hSpan18]
-  let B := Basis.mk hli hSpanEq
+  obtain ⟨s, hs, hSpanEq2, hli⟩ := exists_linearIndependent ℚ (productsOfLengthAtMost α m)
+  have hTopLe : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : s → F)) := by
+    rw [Subtype.range_coe, hSpanEq2, hSpanTop]
+  let B := Basis.mk hli hTopLe
   haveI : Fintype s := @Fintype.ofFinite _ (Module.Finite.finite_basis B)
   have hcard : Fintype.card s = m + 1 := by rw [← hd, Module.finrank_eq_card_basis B]
   have hc : ((denominatorNorm α : ℚ)) ^ m ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (common_denominator_pos α).ne')
@@ -432,7 +432,7 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     exact ((isIntegral_natCast _).pow _).mul (integral_denominator_pow_mul_prod α l)
   set H := relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) with hHDef
   have hH : 1 ≤ H := one_le_relative_height_cons_one2 α
-  have hUpper : ∀ (τ : F →ₐ[ℚ] ℂ) i, ‖τ (B' i)‖ ≤ H ^ m := by
+  have hNormLe : ∀ (τ : F →ₐ[ℚ] ℂ) i, ‖τ (B' i)‖ ≤ H ^ m := by
     intro τ i
     rw [hB']
     obtain ⟨l, hl, hx⟩ := hs i.2
@@ -449,7 +449,7 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
       _ ≤ H ^ m := pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hR))
           (denominator_mul_norm_le_height τ α) m
   have h1 := abs_discr_le_integral_basis_discr2 B' hint
-  have h2 := basis_discr_le_sq_embedding_bound B' hUpper
+  have h2 := basis_discr_le_sq_embedding_bound B' hNormLe
   rw [hcard] at h2
   have hD : (0 : ℝ) < |(discr F : ℝ)| := abs_pos.mpr (by exact_mod_cast discr_ne_zero F)
   have h3 : |(discr F : ℝ)| ≤ (((m + 1).factorial : ℝ) * (H ^ m) ^ (m + 1)) ^ 2 := by
@@ -457,13 +457,13 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     rw [← Rat.cast_le (K := ℝ)] at h4
     push_cast at h4
     exact h4.trans h2
-  have hHNonneg : 0 < H := zero_lt_one.trans_le hH
-  have hlog : Real.log |(discr F : ℝ)| ≤
+  have hHPos : 0 < H := zero_lt_one.trans_le hH
+  have hLogDiscrLe : Real.log |(discr F : ℝ)| ≤
       2 * (Real.log ((m + 1).factorial : ℝ) + ((m + 1 : ℝ) * m) * Real.log H) := by
     calc Real.log |(discr F : ℝ)|
         ≤ Real.log ((((m + 1).factorial : ℝ) * (H ^ m) ^ (m + 1)) ^ 2) := Real.log_le_log hD h3
       _ = _ := by
-        rw [Real.log_pow, Real.log_mul (by positivity) (pow_pos (pow_pos hHNonneg _) _).ne',
+        rw [Real.log_pow, Real.log_mul (by positivity) (pow_pos (pow_pos hHPos _) _).ne',
           Real.log_pow, Real.log_pow]
         push_cast
         ring
@@ -474,13 +474,13 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     have h5 : Real.log ((m + 1).factorial : ℝ) ≤ ((m + 1 : ℕ) : ℝ) * Real.log ((m + 1 : ℕ) : ℝ) := by
       rw [← Real.log_pow]
       exact Real.log_le_log (by positivity) h4
-    have h6 : Real.log ((m + 1 : ℕ) : ℝ) ≤ (m : ℝ) := by
+    have hLogSuccLe : Real.log ((m + 1 : ℕ) : ℝ) ≤ (m : ℝ) := by
       have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < ((m + 1 : ℕ) : ℝ))
       push_cast at this ⊢
       linarith
-    push_cast at h5 h6 ⊢
+    push_cast at h5 hLogSuccLe ⊢
     have hm : (0 : ℝ) ≤ m + 1 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left h6 hm]
+    nlinarith [mul_le_mul_of_nonneg_left hLogSuccLe hm]
   have hh : formHeight2 α = Real.log H / (m + 1 : ℝ) := by
     simp only [formHeight2, absoluteLogProjectiveHeight, hd, hHDef]
     push_cast
@@ -489,10 +489,10 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
   unfold cubicDegreeBound
   push_cast
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hAux : (2 : ℝ) * (m + 1) ^ 3 * (1 + Real.log H / (m + 1)) =
+  have hCubicLogExpand : (2 : ℝ) * (m + 1) ^ 3 * (1 + Real.log H / (m + 1)) =
       2 * (m + 1) ^ 3 + 2 * (m + 1) ^ 2 * Real.log H := by
     field_simp
-  rw [hAux]
+  rw [hCubicLogExpand]
   have hA : ((m + 1 : ℝ) * m) * Real.log H ≤ (m + 1) ^ 2 * Real.log H :=
     mul_le_mul_of_nonneg_right (by nlinarith) hL
   have hB : (m + 1 : ℝ) * m ≤ (m + 1) ^ 3 := by nlinarith

@@ -23,17 +23,17 @@ noncomputable def scaledPeriodPair (τ : ℍ) (μ : ℂ) (hμ : μ ≠ 0) : Peri
     have h' : (2 * Real.pi / μ : ℂ) * (s * (τ : ℂ) + t) = 0 := by
       rw [← h]; simp only [Complex.real_smul]; ring
     have h2 := (mul_eq_zero.mp h').resolve_left hc
-    have hMapAux4 := congrArg Complex.im h2
+    have hIm := congrArg Complex.im h2
     simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      add_zero, Complex.zero_im] at hMapAux4
+      add_zero, Complex.zero_im] at hIm
     have hs : s = 0 := by
-      rcases mul_eq_zero.mp hMapAux4 with hs | hs
+      rcases mul_eq_zero.mp hIm with hs | hs
       · exact hs
       · exact absurd hs τ.im_pos.ne'
     subst hs
-    have hTailBound := congrArg Complex.re h2
-    simp at hTailBound
-    exact ⟨rfl, hTailBound⟩
+    have hRe := congrArg Complex.re h2
+    simp at hRe
+    exact ⟨rfl, hRe⟩
 
 private lemma tsum_lattice_eq_tsum_int_pairs (L : PeriodPair) (f : ℂ → ℂ) :
     ∑' l : L.lattice, f l = ∑' v : Fin 2 → ℤ, f (v 0 * L.ω₁ + v 1 * L.ω₂) := by
@@ -96,7 +96,7 @@ theorem sum_inv_pow_torsion_eq_residue_sum (τ : ℍ) (μ : ℂ) (hμ : μ ≠ 0
         if (fun i => (v i : ZMod p)) = -a then EisensteinSeries.eisSummand k v τ else 0 := by
   have hp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   set w : (Fin 2 → ℤ) → Fin 2 → ℤ := fun v i => p * v i - (a i).val with hw
-  have hwInj : Function.Injective w := by
+  have hInj : Function.Injective w := by
     intro v v' h
     ext i
     have := congrFun h i
@@ -122,7 +122,7 @@ theorem sum_inv_pow_torsion_eq_residue_sum (τ : ℍ) (μ : ℂ) (hμ : μ ≠ 0
       rw [h1, ZMod.natCast_zmod_val]; simp
     simp only [hw]
     rw [Int.mul_ediv_cancel' hdvd]; ring
-  rw [PeriodPair.sumInvPow, h, ← hwInj.tsum_eq hsupp, ← tsum_mul_left]
+  rw [PeriodPair.sumInvPow, h, ← hInj.tsum_eq hsupp, ← tsum_mul_left]
   congr 1; ext v
   simp only [hcast v, ↓reduceIte]
   simp only [scaledPeriodPair, EisensteinSeries.eisSummand, zpow_neg, zpow_natCast, hw]
@@ -148,10 +148,10 @@ private lemma deriv_weierstrassPDeriv (L : PeriodPair) {w : ℂ} (hw : w ∉ L.l
     have := ((L.differentiableOn_weierstrassP w hw).differentiableAt (hopen.mem_nhds hw)).hasDerivAt
     simpa using this
   have hF := (hd'.hasDerivAt.fun_pow 2).sub ((((hd.fun_pow 3).const_mul 4).sub (hd.const_mul L.g₂)).sub_const L.g₃)
-  have hZeroTerm : (fun x => ℘'[L] x ^ 2 - (4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃)) =ᶠ[𝓝 w] fun _ => 0 := by
+  have hDiffEq : (fun x => ℘'[L] x ^ 2 - (4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃)) =ᶠ[𝓝 w] fun _ => 0 := by
     filter_upwards [hopen.mem_nhds hw] with x hx
     rw [L.derivWeierstrassP_sq x hx]; ring
-  have h0 := hF.unique ((hasDerivAt_const w (0 : ℂ)).congr_of_eventuallyEq hZeroTerm)
+  have h0 := hF.unique ((hasDerivAt_const w (0 : ℂ)).congr_of_eventuallyEq hDiffEq)
   have h1 : ℘'[L] w * (2 * deriv ℘'[L] w - 12 * ℘[L] w ^ 2 + L.g₂) = 0 := by
     push_cast at h0
     linear_combination h0
@@ -174,10 +174,10 @@ theorem weierstrassP_mul_sum_three_eq_five (L : PeriodPair) (z : ℂ) (hz : z �
     rw [iteratedDeriv_succ, iteratedDeriv_one, heq.deriv_eq,
       (((hd.fun_pow 2).const_mul 6).sub_const (L.g₂ / 2)).deriv]
     push_cast; ring
-  have hTwentyFour : iteratedDeriv 2 ℘'[L] z = 24 * L.sumInvPow z 5 := by
+  have hDeriv2 : iteratedDeriv 2 ℘'[L] z = 24 * L.sumInvPow z 5 := by
     rw [← L.derivWeierstrassPExcept_of_notMem z hz, L.iteratedDeriv_derivWeierstrassPExcept_self z]
     norm_num [Nat.factorial]
   rw [deriv_weierstrassP_eq_two_mul_sum] at h2
-  linear_combination (-1 / 24 : ℂ) * (hTwentyFour.symm.trans h2)
+  linear_combination (-1 / 24 : ℂ) * (hDeriv2.symm.trans h2)
 
 end ArithmeticResults.ThetaRealizationOfModularData.ScaledPeriods

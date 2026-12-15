@@ -16,19 +16,19 @@ theorem bound_of_four_delta_estimate : EqualRadicalGapOfInequality := by
   set s : ℝ := 2 + 4 * δ with hs
   have hs0 : 0 < s := by positivity
   have hK1 : 0 < max K 1 := lt_max_of_lt_right one_pos
-  refine ⟨max K 1 ^ (-(1 / s)), by positivity, fun a b ha hb hMemRadical => ?_⟩
+  refine ⟨max K 1 ^ (-(1 / s)), by positivity, fun a b ha hb hABRel => ?_⟩
   have hc : (1 : ℝ) ≤ ((a + b : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_of_lt (by omega)
-  have hNonneg6 : (0 : ℝ) ≤ b := by positivity
+  have hBNonneg : (0 : ℝ) ≤ b := by positivity
   have hle : ((a + b : ℕ) : ℝ) ≤ max K 1 * (b : ℝ) ^ s :=
-    (hK a b ha hb hMemRadical).trans (by gcongr; exact le_max_left _ _)
-  have hExp : (1 : ℝ) / 2 - δ ≤ 1 / s := (le_div_iff₀ hs0).2 (by rw [hs]; nlinarith)
+    (hK a b ha hb hABRel).trans (by gcongr; exact le_max_left _ _)
+  have hHalfSubDelta : (1 : ℝ) / 2 - δ ≤ 1 / s := (le_div_iff₀ hs0).2 (by rw [hs]; nlinarith)
   calc max K 1 ^ (-(1 / s)) * ((a + b : ℕ) : ℝ) ^ ((1 : ℝ) / 2 - δ)
       ≤ max K 1 ^ (-(1 / s)) * (max K 1 * (b : ℝ) ^ s) ^ (1 / s) := by
         gcongr
-        exact (Real.rpow_le_rpow_of_exponent_le hc hExp).trans
+        exact (Real.rpow_le_rpow_of_exponent_le hc hHalfSubDelta).trans
           (Real.rpow_le_rpow (by positivity) hle (by positivity))
     _ = b := by
-      rw [Real.mul_rpow hK1.le (by positivity), ← Real.rpow_mul hNonneg6, mul_one_div_cancel hs0.ne',
+      rw [Real.mul_rpow hK1.le (by positivity), ← Real.rpow_mul hBNonneg, mul_one_div_cancel hs0.ne',
         Real.rpow_one, ← mul_assoc, ← Real.rpow_add hK1, neg_add_cancel, Real.rpow_zero, one_mul]
 
 end ArithmeticResults

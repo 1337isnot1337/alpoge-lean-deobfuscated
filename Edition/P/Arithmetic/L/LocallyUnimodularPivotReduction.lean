@@ -111,14 +111,14 @@ theorem local_unimodular_block_reduction : EliminationStatement := by
   set C := σ.toPEquiv.toMatrix * B * τ.toPEquiv.toMatrix with hSum14
   have hC : ∀ i k, C i k = B (σ i) (τ k) := fun i k => by
     simp [hSum14, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, τ]
-  have hCNonneg : C 0 0 = B i₀ k₀ := by simp [hC, σ, τ]
-  have hCSpec9 : ∀ i k, w (C i k) ≤ w (C 0 0) := fun i k => by
-    rw [hC, hCNonneg]; exact hmax (σ i, τ k)
-  have hCProp2 : ∀ i k, w (C i k) ≤ 1 := fun i k => by rw [hC]; exact hB _ _
-  have hp : C 0 0 ≠ 0 := hCNonneg ▸ hz
+  have hCorner : C 0 0 = B i₀ k₀ := by simp [hC, σ, τ]
+  have hMaxCorner : ∀ i k, w (C i k) ≤ w (C 0 0) := fun i k => by
+    rw [hC, hCorner]; exact hmax (σ i, τ k)
+  have hLeOne : ∀ i k, w (C i k) ≤ 1 := fun i k => by rw [hC]; exact hB _ _
+  have hp : C 0 0 ≠ 0 := hCorner ▸ hz
   have hquot : ∀ i k, w (-(C i k / C 0 0)) ≤ 1 := fun i k => by
     rw [map_neg_eq_map, map_div₀]
-    exact div_le_one_of_le₀ (hCSpec9 i k) (apply_nonneg w _)
+    exact div_le_one_of_le₀ (hMaxCorner i k) (apply_nonneg w _)
   refine ⟨firstColumnShear (fun i => -(C i 0 / C 0 0)) * σ.toPEquiv.toMatrix,
     τ.toPEquiv.toMatrix * elementaryMatrix (fun k => -(C 0 k / C 0 0)), C 0 0,
     Matrix.of fun i k => C i.succ k.succ - C i.succ 0 * C 0 k.succ / C 0 0,
@@ -128,8 +128,8 @@ theorem local_unimodular_block_reduction : EliminationStatement := by
   · rw [← shear_mul_eq_scalar_block_diagonal C hp, hSum14]
     simp only [Matrix.mul_assoc]
   · rw [of_apply, sub_eq_add_neg]
-    refine (FinitePlace.add_le w _ _).trans (max_le (hCProp2 _ _) ?_)
+    refine (FinitePlace.add_le w _ _).trans (max_le (hLeOne _ _) ?_)
     rw [map_neg_eq_map]
-    exact mul_div_le_one_of_le_pivot w (hCProp2 _ _) (hCSpec9 _ _)
+    exact mul_div_le_one_of_le_pivot w (hLeOne _ _) (hMaxCorner _ _)
 
 end ArithmeticCore.FixedDegree2

@@ -83,7 +83,7 @@ private theorem finsum_finite_places_pullback (f : FinitePlace E → ℝ) (hf : 
     ← Finset.sum_fiberwise_of_maps_to (g := finitePlaceUnder E) (t := hf.toFinset) (fun w hw => by simpa using hw),
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun v hWitness => ?_
-  have hComparison3 : hU.toFinset.filter (fun w => finitePlaceUnder E w = v) = (finite_restrict_fiber (E₁ := E₁) v).toFinset := by
+  have hComapIff : hU.toFinset.filter (fun w => finitePlaceUnder E w = v) = (finite_restrict_fiber (E₁ := E₁) v).toFinset := by
     ext w
     simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_preimage, Set.mem_ofPred_eq]
     constructor
@@ -92,7 +92,7 @@ private theorem finsum_finite_places_pullback (f : FinitePlace E → ℝ) (hf : 
       refine ⟨?_, h⟩
       rw [h]
       simpa using hWitness
-  rw [hComparison3, ← sum_local_degrees_eq_finrank (E₁ := E₁) v, Nat.cast_sum, Finset.sum_mul]
+  rw [hComapIff, ← sum_local_degrees_eq_finrank (E₁ := E₁) v, Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun w hw => ?_
   rw [(finite_restrict_fiber v).mem_toFinset.1 hw]
 
@@ -100,7 +100,7 @@ open Classical in
 private theorem sum_mult_over_eq_finrank_mul_mult (v : InfinitePlace E) :
     ∑ w ∈ Finset.univ.filter (fun w : InfinitePlace E₁ => w.comap (algebraMap E E₁) = v), (w.mult : ℝ) =
       finrank E E₁ * v.mult := by
-  have hLevelSet : ∀ w : InfinitePlace E₁, w.comap (algebraMap E E₁) = v ↔ w.LiesOver v := by
+  have hPL2 : ∀ w : InfinitePlace E₁, w.comap (algebraMap E E₁) = v ↔ w.LiesOver v := by
     intro w
     constructor
     · rintro rfl
@@ -113,12 +113,12 @@ private theorem sum_mult_over_eq_finrank_mul_mult (v : InfinitePlace E) :
     rw [← Set.ncard_coe_finset]
     congr 1
     ext w
-    simp [s, InfinitePlace.unramifiedPlacesOver, hLevelSet]
+    simp [s, InfinitePlace.unramifiedPlacesOver, hPL2]
   have hr : (InfinitePlace.ramifiedPlacesOver E₁ v).ncard = (s.filter (fun w => ¬ w.IsUnramified E)).card := by
     rw [← Set.ncard_coe_finset]
     congr 1
     ext w
-    simp [s, InfinitePlace.ramifiedPlacesOver, hLevelSet]
+    simp [s, InfinitePlace.ramifiedPlacesOver, hPL2]
   rw [← Finset.sum_filter_add_sum_filter_not s (fun w => w.IsUnramified E)]
   have h1 : ∀ w ∈ s.filter (fun w => w.IsUnramified E), (w.mult : ℝ) = v.mult := by
     intro w hw
@@ -175,20 +175,20 @@ private lemma rational_pair_above_scale_map (Q : System) {E E₁ : Type} [Field 
   exact mul_le_mul_of_nonneg_left (hmono _ _ (hle p hp)) (zpow_nonneg (apply_nonneg w ν) _)
 
 theorem height_descent_from_place_facts : HeightDescentFromPlaceFacts := by
-  intro hPL _ hSL _ Q F E _ _ _ _ _ x x' h hQ hM hS
-  obtain ⟨hPoint4, hSplit7, E₁, _, _, _, _, _, _, ν, hν, hx⟩ := hM
+  intro hPL _ hPoint _ Q F E _ _ _ _ _ x x' h hQ hM hS
+  obtain ⟨hSplit, hFinNeZero, E₁, _, _, _, _, _, _, ν, hν, hx⟩ := hM
   obtain ⟨a, b, ha, hb, hbf, hsum⟩ := hS
   refine ⟨E₁, inferInstance, inferInstance, inferInstance, ?_⟩
-  have hImageEq26 := ((hSL Q E E₁ (algebraMap E E₁) x' ν hQ hPoint4 hν).2.2 hSplit7).2.1
+  have hImageEq26 := ((hPoint Q E E₁ (algebraMap E E₁) x' ν hQ hSplit hν).2.2 hFinNeZero).2.1
   rw [hx]
-  have hMapSpec8 : ∀ w : FinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
-  have hNuAux3 : ∀ w : InfinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
-  have hProdBound := ((hPL E₁).2.2.1 ν hν)
-  have hFinSupp3 : {w : FinitePlace E₁ | w ν ≠ 1}.Finite :=
-    hProdBound.1.preimage (f := Sum.inr) Sum.inr_injective.injOn
-  have hLogSupportFinite : (fun v : FinitePlace E => Real.log (v (b v))).support.Finite :=
+  have hInfNeZero : ∀ w : FinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
+  have hProdFormula : ∀ w : InfinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
+  have hFiniteSupport := ((hPL E₁).2.2.1 ν hν)
+  have hLogSupportFinite2 : {w : FinitePlace E₁ | w ν ≠ 1}.Finite :=
+    hFiniteSupport.1.preimage (f := Sum.inr) Sum.inr_injective.injOn
+  have hSumEq : (fun v : FinitePlace E => Real.log (v (b v))).support.Finite :=
     hbf.subset fun v hWitness h1 => hWitness (by simp [h1])
-  obtain ⟨hFrameEstimate, hSumAux14⟩ := finsum_finite_places_pullback (E₁ := E₁) _ hLogSupportFinite
+  obtain ⟨hSumFinite, hLogFiniteSupp⟩ := finsum_finite_places_pullback (E₁ := E₁) _ hSumEq
   refine ⟨fun w => ν * algebraMap E E₁ (a (w.comap (algebraMap E E₁))),
     fun w => ν * algebraMap E E₁ (b (finitePlaceUnder E w)), fun w => ?_, fun w => ?_, ?_, ?_⟩
   · refine rational_pair_above_scale_map Q _ x' hν hImageEq26 _ _ (fun y y' hy => ?_) (ha _)
@@ -198,7 +198,7 @@ theorem height_descent_from_place_facts : HeightDescentFromPlaceFacts := by
     show w _ ≤ w _
     rw [finite_place_map_eq_restrict_pow, finite_place_map_eq_restrict_pow]
     exact pow_le_pow_left₀ (apply_nonneg _ _) hy _
-  · refine (hFinSupp3.union (hbf.preimage' fun v _ => finite_restrict_fiber v)).subset fun w hw => ?_
+  · refine (hLogSupportFinite2.union (hbf.preimage' fun v _ => finite_restrict_fiber v)).subset fun w hw => ?_
     by_contra hc
     simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_preimage, not_or, not_not] at hc
     apply hw
@@ -210,25 +210,25 @@ theorem height_descent_from_place_facts : HeightDescentFromPlaceFacts := by
           finrank E E₁ * ∑ v : InfinitePlace E, (v.mult : ℝ) * Real.log (v (a v)) := by
       rw [← sum_infinite_places_pullback (fun v => Real.log (v (a v))), ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun w _ => ?_
-      rw [map_mul, Real.log_mul (hNuAux3 w) ((map_ne_zero w).2 ((map_ne_zero _).2 (ha _).1)), mul_add,
+      rw [map_mul, Real.log_mul (hProdFormula w) ((map_ne_zero w).2 ((map_ne_zero _).2 (ha _).1)), mul_add,
         InfinitePlace.comap_apply]
-    have hNuSupport : (fun w : FinitePlace E₁ => Real.log (w ν)).support.Finite :=
-      hFinSupp3.subset fun w hw h1 => hw (by simp [h1])
+    have hInfSum : (fun w : FinitePlace E₁ => Real.log (w ν)).support.Finite :=
+      hLogSupportFinite2.subset fun w hw h1 => hw (by simp [h1])
     have hfin : ∑ᶠ w : FinitePlace E₁, Real.log (w (ν * algebraMap E E₁ (b (finitePlaceUnder E w)))) =
         ∑ᶠ w : FinitePlace E₁, Real.log (w ν) +
           ∑ᶠ w : FinitePlace E₁, (auxiliaryDegreeBound2 E w : ℝ) * Real.log (finitePlaceUnder E w (b (finitePlaceUnder E w))) := by
-      rw [← finsum_add_distrib hNuSupport hFrameEstimate]
+      rw [← finsum_add_distrib hInfSum hSumFinite]
       refine finsum_congr fun w => ?_
       rw [map_mul, finite_place_map_eq_restrict_pow,
-        Real.log_mul (hMapSpec8 w) (pow_ne_zero _ ((map_ne_zero _).2 (hb _).1)), Real.log_pow]
-    have hZeroTerm : ∑ w : InfinitePlace E₁, (w.mult : ℝ) * Real.log (w ν) +
+        Real.log_mul (hInfNeZero w) (pow_ne_zero _ ((map_ne_zero _).2 (hb _).1)), Real.log_pow]
+    have hOrderSpec : ∑ w : InfinitePlace E₁, (w.mult : ℝ) * Real.log (w ν) +
         ∑ᶠ w : FinitePlace E₁, Real.log (w ν) = 0 := by
-      rw [← hProdBound.2, finsum_places_eq_infinite_add_finite _ (hProdBound.1.subset fun w hw h1 => hw (by simp [h1]))]
+      rw [← hFiniteSupport.2, finsum_places_eq_infinite_add_finite _ (hFiniteSupport.1.subset fun w hw h1 => hw (by simp [h1]))]
       congr 1
       refine Finset.sum_congr rfl fun w _ => ?_
       show _ = Real.log (w ν ^ w.mult)
       rw [Real.log_pow]
-    rw [hinf, hfin, hSumAux14, ← Module.finrank_mul_finrank F E E₁]
+    rw [hinf, hfin, hLogFiniteSupp, ← Module.finrank_mul_finrank F E E₁]
     have hle := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg (α := ℝ) (finrank E E₁))
     push_cast
     linarith

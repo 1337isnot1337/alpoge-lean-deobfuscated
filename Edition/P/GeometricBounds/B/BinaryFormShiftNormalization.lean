@@ -124,24 +124,24 @@ lemma squarefree_shiftPoly {K : Type*} [Field K] {p : K[X]} {d : ℕ} {t : K} (h
     Squarefree (shiftPoly p d t) := by
   set S : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 2) K := MvPolynomial.aeval
     ![MvPolynomial.X 0, MvPolynomial.X 1 - MvPolynomial.C t * MvPolynomial.X 0] with hS
-  have hInvSmul : S ((shiftPoly p d t).homogenize d) = p.homogenize d := by
+  have hHomogShift : S ((shiftPoly p d t).homogenize d) = p.homogenize d := by
     rw [homogenize_shiftPoly, hS, aeval_shiftForm hp]
   have hShiftNe : shiftPoly p d t ≠ 0 := by
     intro h
-    rw [h, homogenize_zero, map_zero] at hInvSmul
-    rw [← hInvSmul] at hG
+    rw [h, homogenize_zero, map_zero] at hHomogShift
+    rw [← hHomogShift] at hG
     exact not_squarefree_zero hG
   intro a ⟨b, hb⟩
   have ha : a ≠ 0 := by rintro rfl; simp at hb; exact hShiftNe hb
-  have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hb; exact hShiftNe hb
+  have hbNe : b ≠ 0 := by rintro rfl; simp at hb; exact hShiftNe hb
   have hDegEq22 : a.natDegree + a.natDegree + b.natDegree = d := by
-    rw [← hd, hb, natDegree_mul (mul_ne_zero ha ha) hNonneg6, natDegree_mul ha ha]
+    rw [← hd, hb, natDegree_mul (mul_ne_zero ha ha) hbNe, natDegree_mul ha ha]
   have key : (shiftPoly p d t).homogenize d = a.homogenize a.natDegree *
       a.homogenize a.natDegree * b.homogenize b.natDegree := by
     rw [hb, ← hDegEq22, homogenize_mul _ _ natDegree_mul_le le_rfl, homogenize_mul _ _ le_rfl le_rfl]
-  rw [key, map_mul, map_mul] at hInvSmul
+  rw [key, map_mul, map_mul] at hHomogShift
   have hu : IsUnit (S (a.homogenize a.natDegree)) :=
-    hG _ ⟨S (b.homogenize b.natDegree), hInvSmul.symm⟩
+    hG _ ⟨S (b.homogenize b.natDegree), hHomogShift.symm⟩
   have hψ : MvPolynomial.aeval ![X, 1 + C t * X] (S (a.homogenize a.natDegree)) = a := by
     rw [← AlgHom.comp_apply, hS, aeval_comp_shear_eq_aeval, aeval_homogenize_X_one _ le_rfl]
   rw [← hψ]
@@ -157,9 +157,9 @@ lemma discr_ne_zero_of_squarefree {f : ℤ[X]} (hf : Squarefree (f.map (Int.cast
     have hres := resultant_ne_zero _ _ ((separable_def _).mp hsep)
     have hDegEq22 : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
       natDegree_map_eq_of_injective (RingHom.injective_int _) _
-    have hDegBound : (derivative (f.map (Int.castRingHom ℚ))).natDegree = f.natDegree - 1 := by
+    have hDerivDeg : (derivative (f.map (Int.castRingHom ℚ))).natDegree = f.natDegree - 1 := by
       rw [natDegree_derivative, hDegEq22]
-    rw [hDegBound, hDegEq22, derivative_map, resultant_map_map,
+    rw [hDerivDeg, hDegEq22, derivative_map, resultant_map_map,
       resultant_deriv (natDegree_pos_iff_degree_pos.mp h)] at hres
     intro hd
     apply hres
@@ -174,7 +174,7 @@ lemma exists_shift_top_ne_zero {p : ℤ[X]} {d : ℕ} (hp : p ≠ 0) (hpd : p.na
   have hDegEq22 : h.natDegree ≤ d :=
     natDegree_sum_le_of_forall_le _ _ fun i _ =>
       (natDegree_C_mul_X_pow_le _ _).trans (Nat.sub_le _ _)
-  have hiBound3 : p.natDegree ∈ Finset.range (d + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hpd)
+  have hDegMem : p.natDegree ∈ Finset.range (d + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hpd)
   have hcoeff : h.coeff (d - p.natDegree) = p.leadingCoeff := by
     rw [hh, finsetSum_coeff, Finset.sum_eq_single p.natDegree]
     · rw [coeff_C_mul_X_pow, if_pos rfl]
@@ -183,7 +183,7 @@ lemma exists_shift_top_ne_zero {p : ℤ[X]} {d : ℕ} (hp : p ≠ 0) (hpd : p.na
       have hi := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
       rw [coeff_C_mul_X_pow, if_neg (by omega)]
     · intro hn
-      exact absurd hiBound3 hn
+      exact absurd hDegMem hn
   have h0 : h ≠ 0 := by
     intro h0
     rw [h0, coeff_zero] at hcoeff
@@ -222,13 +222,13 @@ lemma coeff_le_eval_one {q : ℤ[X]} (hq : NonnegCoeffs q) (k : ℕ) : q.coeff k
 lemma coeff_shift_monomial_bounds (d t i k : ℕ) (ht : t ≤ d) :
     0 ≤ (X ^ i * (1 + C (t : ℤ) * X) ^ (d - i)).coeff k ∧
       (X ^ i * (1 + C (t : ℤ) * X) ^ (d - i)).coeff k ≤ ((d : ℤ) + 1) ^ d := by
-  have hLin2 : NonnegCoeffs (1 + C (t : ℤ) * X) := fun k => by
+  have hCoeffProp : NonnegCoeffs (1 + C (t : ℤ) * X) := fun k => by
     rw [coeff_add, coeff_one, coeff_C_mul_X]
     split_ifs <;> positivity
   have hX : NonnegCoeffs (X ^ i : ℤ[X]) := fun k => by
     rw [coeff_X_pow]
     split_ifs <;> norm_num
-  have hN := nonnegCoeffs_mul hX (nonnegCoeffs_pow hLin2 (d - i))
+  have hN := nonnegCoeffs_mul hX (nonnegCoeffs_pow hCoeffProp (d - i))
   refine ⟨hN k, (coeff_le_eval_one hN k).trans ?_⟩
   simp only [eval_mul, eval_pow, eval_X, one_pow, one_mul, eval_add, eval_one, eval_C, mul_one]
   calc (1 + (t : ℤ)) ^ (d - i) ≤ ((d : ℤ) + 1) ^ (d - i) :=
@@ -238,7 +238,7 @@ lemma coeff_shift_monomial_bounds (d t i k : ℕ) (ht : t ≤ d) :
 lemma abs_coeff_shift_poly_le (p : ℤ[X]) (d t : ℕ) (ht : t ≤ d) (L : ℝ)
     (hL : ∀ i ≤ d, |(p.coeff i : ℝ)| ≤ L) (k : ℕ) :
     |((shiftPoly p d (t : ℤ)).coeff k : ℝ)| ≤ ((d : ℝ) + 1) ^ (d + 1) * L := by
-  have hLBound : 0 ≤ L := (abs_nonneg _).trans (hL 0 (Nat.zero_le _))
+  have hLNonneg : 0 ≤ L := (abs_nonneg _).trans (hL 0 (Nat.zero_le _))
   have hc : (shiftPoly p d (t : ℤ)).coeff k = ∑ i ∈ Finset.range (d + 1),
       p.coeff i * (X ^ i * (1 + C (t : ℤ) * X) ^ (d - i)).coeff k := by
     simp [shiftPoly, finsetSum_coeff, mul_assoc, coeff_C_mul]
@@ -251,7 +251,7 @@ lemma abs_coeff_shift_poly_le (p : ℤ[X]) (d t : ℕ) (ht : t ≤ d) (L : ℝ)
         have hi := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
         obtain ⟨h0, h1⟩ := coeff_shift_monomial_bounds d t i k ht
         rw [abs_mul]
-        refine mul_le_mul (hL i hi) ?_ (abs_nonneg _) hLBound
+        refine mul_le_mul (hL i hi) ?_ (abs_nonneg _) hLNonneg
         rw [abs_of_nonneg (by exact_mod_cast h0)]
         exact_mod_cast h1
     _ = ((d : ℝ) + 1) ^ (d + 1) * L := by
@@ -284,14 +284,14 @@ theorem binary_form_reduction_of_discr_root_formula : BinaryFormShearOfDiscrRoot
     one_le_pow₀ (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)]), ?_⟩
   intro G L hG hsq hL
   set p : ℤ[X] := MvPolynomial.aeval ![X, (1 : ℤ[X])] G with hpDef
-  have hProj5 : p.homogenize d = G := homogenize_eq_of_isHomogeneous hG hpDef.symm
+  have hHomogEq : p.homogenize d = G := homogenize_eq_of_isHomogeneous hG hpDef.symm
   have hpd : p.natDegree ≤ d := by
     have := binary_form_reduction_of_discr_root_formula.natDegree_dehomogenize_le3 p d
-    rwa [hProj5, ← hpDef] at this
+    rwa [hHomogEq, ← hpDef] at this
   have hp0 : p ≠ 0 := by
     intro h
-    rw [h, homogenize_zero] at hProj5
-    rw [← hProj5, map_zero] at hsq
+    rw [h, homogenize_zero] at hHomogEq
+    rw [← hHomogEq, map_zero] at hsq
     exact not_squarefree_zero hsq
   obtain ⟨t, htd, ht⟩ := binary_form_reduction_of_discr_root_formula.exists_shift_top_ne_zero hp0 hpd
   have hfc : (binary_form_reduction_of_discr_root_formula.shiftPoly p d (t : ℤ)).coeff d ≠ 0 := by
@@ -304,12 +304,12 @@ theorem binary_form_reduction_of_discr_root_formula : BinaryFormShearOfDiscrRoot
     refine binary_form_reduction_of_discr_root_formula.squarefree_shiftPoly (natDegree_map_le.trans hpd) ?_ ?_
     · rw [← binary_form_reduction_of_discr_root_formula.map_shiftPoly,
         natDegree_map_eq_of_injective (RingHom.injective_int _), hfd]
-    · rw [homogenize_map, hProj5]
+    · rw [homogenize_map, hHomogEq]
       exact hsq
   have hLp : ∀ i ≤ d, |(p.coeff i : ℝ)| ≤ L := by
     intro i hi
     have := hL (Finsupp.single 0 i + Finsupp.single 1 (d - i))
-    rw [← hProj5, coeff_homogenize, if_pos (by simp; omega)] at this
+    rw [← hHomogEq, coeff_homogenize, if_pos (by simp; omega)] at this
     simpa using this
   refine ⟨binary_form_reduction_of_discr_root_formula.shiftPoly p d t, t, htd, hShiftNe, hfd,
     binary_form_reduction_of_discr_root_formula.discr_ne_zero_of_squarefree hSquarefree, ?_, ?_⟩
@@ -324,6 +324,6 @@ theorem binary_form_reduction_of_discr_root_formula : BinaryFormShearOfDiscrRoot
       rw [hk, Nat.cast_natAbs, Int.cast_abs]
       exact binary_form_reduction_of_discr_root_formula.abs_coeff_shift_poly_le p d t htd L hLp k
   · intro x y
-    rw [binary_form_reduction_of_discr_root_formula.homogenize_shiftPoly, binary_form_reduction_of_discr_root_formula.eval_shiftForm hpd, hProj5]
+    rw [binary_form_reduction_of_discr_root_formula.homogenize_shiftPoly, binary_form_reduction_of_discr_root_formula.eval_shiftForm hpd, hHomogEq]
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

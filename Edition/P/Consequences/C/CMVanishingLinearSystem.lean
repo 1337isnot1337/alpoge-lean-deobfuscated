@@ -14,21 +14,21 @@ namespace ArithmeticResults
 open StatementData Real PowerSeries Matrix AuxiliaryPolynomialBounds
 
 private theorem rational_combination_eq_zero {K : Type} [Field K] [CharZero K] (mp : Polynomial ℤ)
-    (hwAux7 : ∀ r : ℚ, Polynomial.aeval r mp ≠ 0) (θ : K) (hθ : Polynomial.aeval θ mp = 0)
+    (hNoRatRoot2 : ∀ r : ℚ, Polynomial.aeval r mp ≠ 0) (θ : K) (hθ : Polynomial.aeval θ mp = 0)
     (x y : ℚ) (h : (x : K) + y * θ = 0) : x = 0 ∧ y = 0 := by
   by_cases hy : y = 0
   · subst hy
     simp only [Rat.cast_zero, zero_mul, add_zero, Rat.cast_eq_zero] at h
     exact ⟨h, rfl⟩
   · exfalso
-    have hThetaCoe : θ = algebraMap ℚ K (-x / y) := by
+    have hThetaEq : θ = algebraMap ℚ K (-x / y) := by
       have hy' : (y : K) ≠ 0 := Rat.cast_ne_zero.mpr hy
       rw [eq_ratCast]
       push_cast
       field_simp
       linear_combination h
-    rw [hThetaCoe, Polynomial.aeval_algebraMap_apply] at hθ
-    exact hwAux7 _ ((FaithfulSMul.algebraMap_eq_zero_iff ℚ K).mp hθ)
+    rw [hThetaEq, Polynomial.aeval_algebraMap_apply] at hθ
+    exact hNoRatRoot2 _ ((FaithfulSMul.algebraMap_eq_zero_iff ℚ K).mp hθ)
 
 private theorem mul_add_one_le_ten_mul (h m M : ℕ) (hh : h ≤ 3) (hm : m < M) : h * m + 1 ≤ 10 * M := by
   have : h * m ≤ 3 * m := Nat.mul_le_mul_right m hh
@@ -59,15 +59,15 @@ private theorem scaled_eval_sum_eq_coords (P : ℕ → Polynomial ℤ) (hPdeg : 
 private theorem vanishing_iff_linear_system (P : ℕ → Polynomial ℤ)
     (hPdeg : ∀ n, (P n).natDegree ≤ n)
     (hPCoeff2 : ∀ n i, ((P n).coeff i).natAbs ≤ (6 * (3 * n + 1).factorial) ^ (200 * n))
-    (j₀ : ℤ) (hjZero : |j₀| ≤ 1728)
+    (j₀ : ℤ) (hJBound15 : |j₀| ≤ 1728)
     (hP : ∀ (K : Type) [Field K] [CharZero K] (u : K) (φ : K⟦X⟧), u ≠ 0 →
       (IsNormalizedSchwarzianSolution (j₀ : K) u φ ↔ ∀ n, ((6 * (3 * n + 1).factorial : ℕ) : K) ^ (100 * n) * coeff n φ =
         Polynomial.aeval u (P n)))
     (mp : Polynomial ℤ) (hmp : mp.Monic) (hMpSpec : mp.natDegree = 2)
-    (hwAux7 : ∀ r : ℚ, Polynomial.aeval r mp ≠ 0)
-    (thetaParam : ℂ) (hContAux : Polynomial.aeval thetaParam mp = 0) (hImHalf : 1 / 2 ≤ |thetaParam.im|) (hEstimate47 : ‖thetaParam‖ = 1)
+    (hNoRatRoot2 : ∀ r : ℚ, Polynomial.aeval r mp ≠ 0)
+    (quadRoot : ℂ) (hRoot48 : Polynomial.aeval quadRoot mp = 0) (hImHalf : 1 / 2 ≤ |quadRoot.im|) (hNormOne15 : ‖quadRoot‖ = 1)
     (h : ℕ) (hh : h ≤ 3) (p : ℕ) (hp : 2 ^ 2 ^ 160 ≤ p) (a b : ℤ)
-    (hab : ‖(a : ℂ) + b * thetaParam‖ ^ 2 = p) (D M : ℕ) (hD : D ≤ 10 ^ 9) (hM : M ≤ 10 ^ 16) :
+    (hab : ‖(a : ℂ) + b * quadRoot‖ ^ 2 = p) (D M : ℕ) (hD : D ≤ 10 ^ 9) (hM : M ≤ 10 ^ 16) :
     ∃ α β : ℕ → Fin (D + 1) × Fin (D + 1) → ℤ,
       (∀ m < M, ∀ k, |(α m k : ℝ)| ≤ (p : ℝ) ^ (10 * M) ∧ |(β m k : ℝ)| ≤ (p : ℝ) ^ (10 * M)) ∧
       ∀ c : Fin (D + 1) × Fin (D + 1) → ℚ,
@@ -77,78 +77,78 @@ private theorem vanishing_iff_linear_system (P : ℕ → Polynomial ℤ)
               (X : K⟦X⟧) ^ M ∣
                 MvPolynomial.aeval ![C (j₀ : K) + X, C (j₀ : K) + φ] (bivariateOfCoeffs3 D c)) := by
   classical
-  have hTriple5 : 3 * coeffHeightBound3 M ^ (2 * D) ≤ p := le_trans (three_mul_height_pow_le_huge M D hM hD) hp
-  have hOneLeP5 : 1 ≤ p := le_trans (Nat.succ_le_of_lt (by unfold coeffHeightBound3; positivity)) hTriple5
+  have hpLowerBound : 3 * coeffHeightBound3 M ^ (2 * D) ≤ p := le_trans (three_mul_height_pow_le_huge M D hM hD) hp
+  have hOneLeP5 : 1 ≤ p := le_trans (Nat.succ_le_of_lt (by unfold coeffHeightBound3; positivity)) hpLowerBound
   have hpn : p ≠ 0 := Nat.pos_iff_ne_zero.mp hOneLeP5
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hOneLeP5
-  have hCp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hpn
-  have hNormOne6 : ‖((a : ℂ) + b * thetaParam) ^ (2 * h) / (p : ℂ) ^ h‖ = 1 := by
+  have hpComplexNe : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hpn
+  have hNormOne6 : ‖((a : ℂ) + b * quadRoot) ^ (2 * h) / (p : ℂ) ^ h‖ = 1 := by
     rw [norm_div, norm_pow, norm_pow, pow_mul, hab, Complex.norm_natCast]
     exact div_self (pow_ne_zero _ (by exact_mod_cast hpn))
   refine ⟨reducedCoefficientMatrix P M j₀ p h a b mp D 0, reducedCoefficientMatrix P M j₀ p h a b mp D 1, ?_, ?_⟩
   · intro m hm k
-    have hW := norm_auxMonomialCoeff_le P hPdeg hPCoeff2 M j₀ hjZero D ((k.1 : ℕ), (k.2 : ℕ))
+    have hW := norm_auxMonomialCoeff_le P hPdeg hPCoeff2 M j₀ hJBound15 D ((k.1 : ℕ), (k.2 : ℕ))
       (Nat.lt_succ_iff.mp k.1.isLt) (Nat.lt_succ_iff.mp k.2.isLt) m hm _ hNormOne6
     have hR := homogenizedPoly_aeval p h a b (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m) m
-      (auxMonomialCoeff_natDegree_le P hPdeg M j₀ _ m) thetaParam hCp
+      (auxMonomialCoeff_natDegree_le P hPdeg M j₀ _ m) quadRoot hpComplexNe
     obtain ⟨h0, h1⟩ := mod_coeffs_le_three_mul_norm mp
-      (homogenizedPoly p h a b (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m) m) hmp hMpSpec thetaParam hContAux
-      hImHalf hEstimate47
+      (homogenizedPoly p h a b (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m) m) hmp hMpSpec quadRoot hRoot48
+      hImHalf hNormOne15
     have h3 : (3 : ℝ) * (coeffHeightBound3 M : ℝ) ^ (2 * D) ≤ p := by
-      exact_mod_cast hTriple5
-    have hExp : h * m + 1 ≤ 10 * M := mul_add_one_le_ten_mul h m M hh hm
-    have hnorm : 3 * ‖Polynomial.aeval thetaParam
+      exact_mod_cast hpLowerBound
+    have hDegBound : h * m + 1 ≤ 10 * M := mul_add_one_le_ten_mul h m M hh hm
+    have hnorm : 3 * ‖Polynomial.aeval quadRoot
         (homogenizedPoly p h a b (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m) m)‖ ≤
         (p : ℝ) ^ (10 * M) := by
       rw [← hR, norm_mul, norm_pow, Complex.norm_natCast]
-      calc 3 * ((p : ℝ) ^ (h * m) * ‖Polynomial.aeval (((a : ℂ) + b * thetaParam) ^ (2 * h) / (p : ℂ) ^ h)
+      calc 3 * ((p : ℝ) ^ (h * m) * ‖Polynomial.aeval (((a : ℂ) + b * quadRoot) ^ (2 * h) / (p : ℂ) ^ h)
               (auxMonomialCoeff P M j₀ ((k.1 : ℕ), (k.2 : ℕ)) m)‖)
             ≤ (p : ℝ) ^ (h * m) * (3 * (coeffHeightBound3 M : ℝ) ^ (2 * D)) := by
               rw [mul_left_comm]
               exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
         _ ≤ (p : ℝ) ^ (h * m) * p := mul_le_mul_of_nonneg_left h3 (by positivity)
         _ = (p : ℝ) ^ (h * m + 1) := by ring
-        _ ≤ (p : ℝ) ^ (10 * M) := pow_le_pow_right₀ hp1 hExp
+        _ ≤ (p : ℝ) ^ (10 * M) := pow_le_pow_right₀ hp1 hDegBound
     exact ⟨h0.trans hnorm, h1.trans hnorm⟩
   · intro c
     constructor
-    · intro hrows K _ _ θ φ hθ hAlong
-      have hpSpec : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hpn
-      have hSumNe : (a : K) + b * θ ≠ 0 := by
+    · intro hrows K _ _ θ φ hθ hAdapted27
+      have hpNe3 : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hpn
+      have hLinearNe : (a : K) + b * θ ≠ 0 := by
         intro h0
-        obtain ⟨ha, hb⟩ := rational_combination_eq_zero mp hwAux7 θ hθ (a : ℚ) (b : ℚ) (by simpa using h0)
+        obtain ⟨ha, hb⟩ := rational_combination_eq_zero mp hNoRatRoot2 θ hθ (a : ℚ) (b : ℚ) (by simpa using h0)
         have ha' : a = 0 := by exact_mod_cast ha
         have hb' : b = 0 := by exact_mod_cast hb
         have hp0 : ((p : ℕ) : ℝ) = 0 := by rw [← hab, ha', hb']; simp
         exact hpn (by exact_mod_cast hp0)
       have hu : ((a : K) + b * θ) ^ (2 * h) / (p : K) ^ h ≠ 0 :=
-        div_ne_zero (pow_ne_zero _ hSumNe) (pow_ne_zero _ hpSpec)
-      have hEvalEq6 := (hP K _ φ hu).mp hAlong
-      rw [X_pow_dvd_iff_coeff_relations P M D j₀ _ φ (fun n _ => hEvalEq6 n) c]
+        div_ne_zero (pow_ne_zero _ hLinearNe) (pow_ne_zero _ hpNe3)
+      have hCoeffRel2 := (hP K _ φ hu).mp hAdapted27
+      rw [X_pow_dvd_iff_coeff_relations P M D j₀ _ φ (fun n _ => hCoeffRel2 n) c]
       intro m hm
-      have hAux := scaled_eval_sum_eq_coords P hPdeg j₀ mp hmp hMpSpec h p a b D M m c θ hθ hpSpec
-      rw [(hrows m hm).1, (hrows m hm).2, Rat.cast_zero, zero_mul, add_zero] at hAux
-      exact (mul_eq_zero.mp hAux).resolve_left (pow_ne_zero _ hpSpec)
-    · intro imported_bound_spec m hm
-      have huc : ((a : ℂ) + b * thetaParam) ^ (2 * h) / (p : ℂ) ^ h ≠ 0 := by
+      have hScaledEval4 := scaled_eval_sum_eq_coords P hPdeg j₀ mp hmp hMpSpec h p a b D M m c θ hθ hpNe3
+      rw [(hrows m hm).1, (hrows m hm).2, Rat.cast_zero, zero_mul, add_zero] at hScaledEval4
+      exact (mul_eq_zero.mp hScaledEval4).resolve_left (pow_ne_zero _ hpNe3)
+    · intro exponent m hm
+      have huc : ((a : ℂ) + b * quadRoot) ^ (2 * h) / (p : ℂ) ^ h ≠ 0 := by
         intro h0
         rw [h0, norm_zero] at hNormOne6
         exact zero_ne_one hNormOne6
-      have hAlong : IsNormalizedSchwarzianSolution (j₀ : ℂ) (((a : ℂ) + b * thetaParam) ^ (2 * h) / (p : ℂ) ^ h)
-          (PowerSeries.mk fun n => Polynomial.aeval (((a : ℂ) + b * thetaParam) ^ (2 * h) / (p : ℂ) ^ h)
+      have hAdapted27 : IsNormalizedSchwarzianSolution (j₀ : ℂ) (((a : ℂ) + b * quadRoot) ^ (2 * h) / (p : ℂ) ^ h)
+          (PowerSeries.mk fun n => Polynomial.aeval (((a : ℂ) + b * quadRoot) ^ (2 * h) / (p : ℂ) ^ h)
             (P n) / ((6 * (3 * n + 1).factorial : ℕ) : ℂ) ^ (100 * n)) := by
         rw [hP ℂ _ _ huc]
         intro n
         rw [PowerSeries.coeff_mk, mul_div_cancel₀]
         exact pow_ne_zero _ (Nat.cast_ne_zero.mpr (by positivity))
-      have hEvalEq6 := (hP ℂ _ _ huc).mp hAlong
-      have hdvd := imported_bound_spec ℂ thetaParam _ hContAux hAlong
-      rw [X_pow_dvd_iff_coeff_relations P M D j₀ _ _ (fun n _ => hEvalEq6 n) c] at hdvd
-      have hAux := scaled_eval_sum_eq_coords P hPdeg j₀ mp hmp hMpSpec h p a b D M m c thetaParam hContAux hCp
-      rw [hdvd m hm, mul_zero] at hAux
-      exact rational_combination_eq_zero mp hwAux7 thetaParam hContAux _ _ hAux.symm
+      have hCoeffRel2 := (hP ℂ _ _ huc).mp hAdapted27
+      have hdvd := exponent ℂ quadRoot _ hRoot48 hAdapted27
+      rw [X_pow_dvd_iff_coeff_relations P M D j₀ _ _ (fun n _ => hCoeffRel2 n) c] at hdvd
+      have hScaledEval4 := scaled_eval_sum_eq_coords P hPdeg j₀ mp hmp hMpSpec h p a b D M m c quadRoot hRoot48 hpComplexNe
+      rw [hdvd m hm, mul_zero] at hScaledEval4
+      exact rational_combination_eq_zero mp hNoRatRoot2 quadRoot hRoot48 _ _ hScaledEval4.symm
 
-private theorem cm_1728_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal) (p : ℕ) (hp : p.Prime) (a b : ℤ)
+private theorem cm_1728_parametrization_iff (hSlopes : LiftSlopesEqualOrReciprocal) (p : ℕ) (hp : p.Prime) (a b : ℤ)
     (hab : a ^ 2 + b ^ 2 = p) (Φ : ∀ (K : Type) [Field K] [CharZero K], K → K⟦X⟧ → Prop) :
     (∀ (K : Type) [Field K] [CharZero K] (u : K) (φ : K⟦X⟧), isSpecialJPrimeSlope p 1728 u →
         IsNormalizedSchwarzianSolution ((1728 : ℤ) : K) u φ → Φ K u φ) ↔
@@ -156,12 +156,12 @@ private theorem cm_1728_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal
         Polynomial.aeval θ (Polynomial.X ^ 2 + 1 : Polynomial ℤ) = 0 →
         IsNormalizedSchwarzianSolution ((1728 : ℤ) : K) (((a : K) + b * θ) ^ (2 * 2) / (p : K) ^ 2) φ →
           Φ K (((a : K) + b * θ) ^ (2 * 2) / (p : K) ^ 2) φ := by
-  have hpSpec : ∀ (K : Type) [Field K] [CharZero K], (p : K) ≠ 0 := fun K _ _ => by
+  have hpNe3 : ∀ (K : Type) [Field K] [CharZero K], (p : K) ≠ 0 := fun K _ _ => by
     exact_mod_cast hp.ne_zero
   constructor
   · intro H K _ _ θ φ hθ hφ
     refine H K _ φ ⟨a, b, θ, Or.inl ⟨rfl, by simpa using hθ, hab, ?_⟩⟩ hφ
-    rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpSpec K))]
+    rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpNe3 K))]
   · intro H K _ _ u φ hu hφ
     obtain ⟨a', b', θ, hc⟩ := hu
     rcases hc with ⟨-, hθ, hab', hu⟩ | ⟨h0, -⟩
@@ -169,17 +169,17 @@ private theorem cm_1728_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal
     · norm_num at h0
     have hNormEq21 : (a : K) ^ 2 + (b : K) ^ 2 = p := by exact_mod_cast hab
     have hUnitPow2 : isSpecialJPrimeSlope p 1728 (((a : K) + b * θ) ^ (2 * 2) / (p : K) ^ 2) :=
-      ⟨a, b, θ, Or.inl ⟨rfl, hθ, hab, by rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpSpec K))]⟩⟩
+      ⟨a, b, θ, Or.inl ⟨rfl, hθ, hab, by rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpNe3 K))]⟩⟩
     have hUnit12 : isSpecialJPrimeSlope p 1728 u := ⟨a', b', θ, Or.inl ⟨rfl, hθ, hab', hu⟩⟩
-    rcases hAux8 K p 1728 _ u hp hUnitPow2 hUnit12 with h | h
+    rcases hSlopes K p 1728 _ u hp hUnitPow2 hUnit12 with h | h
     · subst h
       exact H K θ φ (by simpa using hθ) hφ
-    · have hProdBound : ((a : K) + b * θ) * ((a : K) + b * (-θ)) = p := by
+    · have hNormFactor : ((a : K) + b * θ) * ((a : K) + b * (-θ)) = p := by
         linear_combination (-(b : K) ^ 2) * hθ + hNormEq21
       have hB0EqB1 : ((a : K) + b * θ) ^ (2 * 2) / (p : K) ^ 2 *
           (((a : K) + b * (-θ)) ^ (2 * 2) / (p : K) ^ 2) = 1 := by
-        rw [div_mul_div_comm, ← mul_pow, hProdBound, ← pow_add]
-        exact div_self (pow_ne_zero _ (hpSpec K))
+        rw [div_mul_div_comm, ← mul_pow, hNormFactor, ← pow_add]
+        exact div_self (pow_ne_zero _ (hpNe3 K))
       have key : u = ((a : K) + b * (-θ)) ^ (2 * 2) / (p : K) ^ 2 := by
         calc u = u * (((a : K) + b * θ) ^ (2 * 2) / (p : K) ^ 2 *
               (((a : K) + b * (-θ)) ^ (2 * 2) / (p : K) ^ 2)) := by rw [hB0EqB1, mul_one]
@@ -189,7 +189,7 @@ private theorem cm_1728_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal
       subst key
       exact H K (-θ) φ (by simp; linear_combination hθ) hφ
 
-private theorem cm_zero_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal) (p : ℕ) (hp : p.Prime) (a b : ℤ)
+private theorem cm_zero_parametrization_iff (hSlopes : LiftSlopesEqualOrReciprocal) (p : ℕ) (hp : p.Prime) (a b : ℤ)
     (hab : a ^ 2 - a * b + b ^ 2 = p) (Φ : ∀ (K : Type) [Field K] [CharZero K], K → K⟦X⟧ → Prop) :
     (∀ (K : Type) [Field K] [CharZero K] (u : K) (φ : K⟦X⟧), isSpecialJPrimeSlope p 0 u →
         IsNormalizedSchwarzianSolution ((0 : ℤ) : K) u φ → Φ K u φ) ↔
@@ -197,29 +197,29 @@ private theorem cm_zero_parametrization_iff (hAux8 : LiftSlopesEqualOrReciprocal
         Polynomial.aeval θ (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℤ) = 0 →
         IsNormalizedSchwarzianSolution ((0 : ℤ) : K) (((a : K) + b * θ) ^ (2 * 3) / (p : K) ^ 3) φ →
           Φ K (((a : K) + b * θ) ^ (2 * 3) / (p : K) ^ 3) φ := by
-  have hpSpec : ∀ (K : Type) [Field K] [CharZero K], (p : K) ≠ 0 := fun K _ _ => by
+  have hpNe3 : ∀ (K : Type) [Field K] [CharZero K], (p : K) ≠ 0 := fun K _ _ => by
     exact_mod_cast hp.ne_zero
   constructor
   · intro H K _ _ θ φ hθ hφ
     refine H K _ φ ⟨a, b, θ, Or.inr ⟨rfl, by simpa using hθ, hab, ?_⟩⟩ hφ
-    rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpSpec K))]
+    rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpNe3 K))]
   · intro H K _ _ u φ hu hφ
     obtain ⟨a', b', θ, hc⟩ := hu
     rcases hc with ⟨h0, -⟩ | ⟨-, hθ, hab', hu⟩
     · norm_num at h0
     have hNormEq21 : (a : K) ^ 2 - (a : K) * b + (b : K) ^ 2 = p := by exact_mod_cast hab
     have hUnitPow2 : isSpecialJPrimeSlope p 0 (((a : K) + b * θ) ^ (2 * 3) / (p : K) ^ 3) :=
-      ⟨a, b, θ, Or.inr ⟨rfl, hθ, hab, by rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpSpec K))]⟩⟩
+      ⟨a, b, θ, Or.inr ⟨rfl, hθ, hab, by rw [div_mul_cancel₀ _ (pow_ne_zero _ (hpNe3 K))]⟩⟩
     have hUnit12 : isSpecialJPrimeSlope p 0 u := ⟨a', b', θ, Or.inr ⟨rfl, hθ, hab', hu⟩⟩
-    rcases hAux8 K p 0 _ u hp hUnitPow2 hUnit12 with h | h
+    rcases hSlopes K p 0 _ u hp hUnitPow2 hUnit12 with h | h
     · subst h
       exact H K θ φ (by simpa using hθ) hφ
-    · have hProdBound : ((a : K) + b * θ) * ((a : K) + b * (-1 - θ)) = p := by
+    · have hNormFactor : ((a : K) + b * θ) * ((a : K) + b * (-1 - θ)) = p := by
         linear_combination (-(b : K) ^ 2) * hθ + hNormEq21
       have hB0EqB1 : ((a : K) + b * θ) ^ (2 * 3) / (p : K) ^ 3 *
           (((a : K) + b * (-1 - θ)) ^ (2 * 3) / (p : K) ^ 3) = 1 := by
-        rw [div_mul_div_comm, ← mul_pow, hProdBound, ← pow_add]
-        exact div_self (pow_ne_zero _ (hpSpec K))
+        rw [div_mul_div_comm, ← mul_pow, hNormFactor, ← pow_add]
+        exact div_self (pow_ne_zero _ (hpNe3 K))
       have key : u = ((a : K) + b * (-1 - θ)) ^ (2 * 3) / (p : K) ^ 3 := by
         calc u = u * (((a : K) + b * θ) ^ (2 * 3) / (p : K) ^ 3 *
               (((a : K) + b * (-1 - θ)) ^ (2 * 3) / (p : K) ^ 3)) := by rw [hB0EqB1, mul_one]
@@ -257,7 +257,7 @@ private theorem eisenstein_root_facts (a b : ℤ) :
         (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial ℤ) = 0 ∧
       1 / 2 ≤ |(⟨-1 / 2, √3 / 2⟩ : ℂ).im| ∧ ‖(⟨-1 / 2, √3 / 2⟩ : ℂ)‖ = 1 ∧
       ‖(a : ℂ) + b * (⟨-1 / 2, √3 / 2⟩ : ℂ)‖ ^ 2 = ((a ^ 2 - a * b + b ^ 2 : ℤ) : ℝ) := by
-  have hPowUpper4 : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hSqrtThreeSq : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
   have h3 : (0 : ℝ) ≤ √3 := Real.sqrt_nonneg 3
   refine ⟨by monicity!, by compute_degree!, fun r => ?_, ?_, ?_, ?_, ?_⟩
   · simp only [map_add, map_pow, Polynomial.aeval_X, map_one]
@@ -266,23 +266,23 @@ private theorem eisenstein_root_facts (a b : ℤ) :
   · simp only [map_add, map_pow, Polynomial.aeval_X, map_one]
     refine Complex.ext ?_ ?_
     · simp [pow_two]
-      linear_combination (-1 / 4 : ℝ) * hPowUpper4
+      linear_combination (-1 / 4 : ℝ) * hSqrtThreeSq
     · simp [pow_two]
       ring
   · show 1 / 2 ≤ |√3 / 2|
     rw [abs_of_nonneg (by positivity)]
     nlinarith
   · rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, Complex.sq_norm, Complex.normSq_mk]
-    linear_combination (1 / 4 : ℝ) * hPowUpper4
+    linear_combination (1 / 4 : ℝ) * hSqrtThreeSq
   · rw [Complex.sq_norm, Complex.normSq_apply]
     simp
-    linear_combination ((b : ℝ) ^ 2 / 4) * hPowUpper4
+    linear_combination ((b : ℝ) ^ 2 / 4) * hSqrtThreeSq
 
 theorem integer_vanishing_matrix_exists : VanishingConditionMatrix := by
-  intro hAC hAux8 p D M hp hProd hD hM
+  intro hAC hSlopes p D M hp hpBound hD hM
   have hp2 : 2 ^ 2 ^ 160 ≤ p := by
-    rw [hugePrimeThreshold_eq, doubleExpPow_eq] at hProd
-    exact hProd
+    rw [hugePrimeThreshold_eq, doubleExpPow_eq] at hpBound
+    exact hpBound
   obtain ⟨P₁, hP₁, hAC1728⟩ := hAC 1728 (Or.inr rfl)
   obtain ⟨P₀, hP₀, hAC0⟩ := hAC 0 (Or.inl rfl)
   obtain ⟨α₁, β₁, hb₁, hi₁⟩ : ∃ α β : ℕ → Fin (D + 1) × Fin (D + 1) → ℤ,
@@ -294,12 +294,12 @@ theorem integer_vanishing_matrix_exists : VanishingConditionMatrix := by
               ![C ((1728 : ℤ) : K) + X, C ((1728 : ℤ) : K) + φ] (bivariateOfCoeffs3 D c)) := by
     by_cases hrep : ∃ a b : ℤ, a ^ 2 + b ^ 2 = p
     · obtain ⟨a, b, hab⟩ := hrep
-      obtain ⟨hm1, hHalfBound, hCubeLe, hmFour, hMulBound10, hmLarge, hSevenBound2⟩ := gaussian_root_facts a b
-      obtain ⟨α, β, hBounded3, hiff⟩ := vanishing_iff_linear_system P₁ (fun n => ((hP₁ n).1)) (fun n i => (hP₁ n).2 i)
-        1728 (by norm_num) hAC1728 _ hm1 hHalfBound hCubeLe _ hmFour hMulBound10 hmLarge 2 (by norm_num) p hp2 a b
+      obtain ⟨hm1, hRootNorm2, hRootIm, hRootRe, hRootPoly, hRootNe2, hSevenBound2⟩ := gaussian_root_facts a b
+      obtain ⟨α, β, hCoeffNe24, hiff⟩ := vanishing_iff_linear_system P₁ (fun n => ((hP₁ n).1)) (fun n i => (hP₁ n).2 i)
+        1728 (by norm_num) hAC1728 _ hm1 hRootNorm2 hRootIm _ hRootRe hRootPoly hRootNe2 2 (by norm_num) p hp2 a b
         (hSevenBound2.trans (by exact_mod_cast hab)) D M hD hM
-      refine ⟨α, β, hBounded3, fun c => (hiff c).trans ?_⟩
-      exact (cm_1728_parametrization_iff hAux8 p hp a b hab (fun K _ _ _ φ => (X : K⟦X⟧) ^ M ∣
+      refine ⟨α, β, hCoeffNe24, fun c => (hiff c).trans ?_⟩
+      exact (cm_1728_parametrization_iff hSlopes p hp a b hab (fun K _ _ _ φ => (X : K⟦X⟧) ^ M ∣
         MvPolynomial.aeval ![C ((1728 : ℤ) : K) + X, C ((1728 : ℤ) : K) + φ]
           (bivariateOfCoeffs3 D c))).symm
     · refine ⟨0, 0, fun m _ k => by simp, fun c => ?_⟩
@@ -319,12 +319,12 @@ theorem integer_vanishing_matrix_exists : VanishingConditionMatrix := by
               ![C ((0 : ℤ) : K) + X, C ((0 : ℤ) : K) + φ] (bivariateOfCoeffs3 D c)) := by
     by_cases hrep : ∃ a b : ℤ, a ^ 2 - a * b + b ^ 2 = p
     · obtain ⟨a, b, hab⟩ := hrep
-      obtain ⟨hm1, hHalfBound, hCubeLe, hmFour, hMulBound10, hmLarge, hSevenBound2⟩ := eisenstein_root_facts a b
-      obtain ⟨α, β, hBounded3, hiff⟩ := vanishing_iff_linear_system P₀ (fun n => ((hP₀ n).1)) (fun n i => (hP₀ n).2 i)
-        0 (by norm_num) hAC0 _ hm1 hHalfBound hCubeLe _ hmFour hMulBound10 hmLarge 3 (by norm_num) p hp2 a b
+      obtain ⟨hm1, hRootNorm2, hRootIm, hRootRe, hRootPoly, hRootNe2, hSevenBound2⟩ := eisenstein_root_facts a b
+      obtain ⟨α, β, hCoeffNe24, hiff⟩ := vanishing_iff_linear_system P₀ (fun n => ((hP₀ n).1)) (fun n i => (hP₀ n).2 i)
+        0 (by norm_num) hAC0 _ hm1 hRootNorm2 hRootIm _ hRootRe hRootPoly hRootNe2 3 (by norm_num) p hp2 a b
         (hSevenBound2.trans (by exact_mod_cast hab)) D M hD hM
-      refine ⟨α, β, hBounded3, fun c => (hiff c).trans ?_⟩
-      exact (cm_zero_parametrization_iff hAux8 p hp a b hab (fun K _ _ _ φ => (X : K⟦X⟧) ^ M ∣
+      refine ⟨α, β, hCoeffNe24, fun c => (hiff c).trans ?_⟩
+      exact (cm_zero_parametrization_iff hSlopes p hp a b hab (fun K _ _ _ φ => (X : K⟦X⟧) ^ M ∣
         MvPolynomial.aeval ![C ((0 : ℤ) : K) + X, C ((0 : ℤ) : K) + φ]
           (bivariateOfCoeffs3 D c))).symm
     · refine ⟨0, 0, fun m _ k => by simp, fun c => ?_⟩

@@ -22,17 +22,17 @@ open ArithmeticCore.UniformSelection.ExplicitInequalities2 (iteratedSquareBound 
 
 theorem frobenius_lift_in_derivative_ideal {s n k κ : ℕ} (clear : HomogeneousClearing) (hn : 0 < n)
     (hκ : BoundedFrobeniusLiftInDerivativeIdeal ((s + 1) * (n - 1)) (n * k) κ) (p : ℕ) [Fact p.Prime] (hp : κ + 2 * (s + 1) * n < p) (K : Type)
-    [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)) (hQNonneg : Q ≠ 0) (hQCondition : Q ∈ weightAtMost p _ K 1 k) :
+    [Field K] [CharP K p] [Infinite K] (Q : JetCoeffIndex K n (Fin s)) (hQNeZero21 : Q ≠ 0) (hWeight33 : Q ∈ weightAtMost p _ K 1 k) :
     ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → JetCoeffIndex K n (Fin s)) (h : MvPolynomial (Fin s) K),
       h ≠ 0 ∧ h.totalDegree ≤ κ + 2 * (s + 1) * n ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 (κ + 2 * (s + 1) * n : ℕ) := by
   classical
-  obtain ⟨Qs, hQsDeg, hClosed4⟩ := clear p K (Fin s) n k Q hn hQCondition
+  obtain ⟨Qs, hQsDeg, hQsProp⟩ := clear p K (Fin s) n k Q hn hWeight33
   have hEvalQs : ev K _ (affineChart p K s n) Qs = Q := by
-    have h1 := hClosed4 (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
+    have h1 := hQsProp (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
-  have hQsNeZero : Qs ≠ 0 := fun h => hQNonneg (by rw [← hEvalQs, h, map_zero])
+  have hQsNeZero : Qs ≠ 0 := fun h => hQNeZero21 (by rw [← hEvalQs, h, map_zero])
   obtain ⟨h, δ, hhSpec, hhom, hhBound, hhEval⟩ := hκ p (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K (Option (Fin s))
     (fun _ => n) Qs ((n * k : ℕ) : ℝ) (fun _ => hn) (by simp) hQsNeZero hQsDeg le_rfl
   have hHomFamilyBound := mem_span_derivative_products hQsDeg (homogeneous_lift_exactWeight (fun _ => hn) hhom) hhEval
@@ -49,7 +49,7 @@ theorem frobenius_lift_in_derivative_ideal {s n k κ : ℕ} (clear : Homogeneous
     have hI' : indexWeight p 1 I ≤ ((2 * ((s + 1) * (n - 1)) : ℕ) : ℝ) := by exact_mod_cast hI
     have hw := weight_le_of_indexWeight_le (p := p) hn hI'
     obtain ⟨t, c, htProp, hc⟩ := affine_coeff_weight_bound (k := k) (N := 2 * ((s + 1) * (n - 1)) * p ^ (n - 1) + 1)
-      (Nat.succ_pos _) hClosed4 I (by push_cast at hw ⊢; linarith)
+      (Nat.succ_pos _) hQsProp I (by push_cast at hw ⊢; linarith)
     rw [map_mul, htProp, Finset.sum_mul]
     refine Submodule.sum_mem _ fun J _ => ?_
     by_cases hCoeffZero31 : c J = 0
@@ -121,7 +121,7 @@ theorem lift_degree_le_jump (hG : Good G) (s n k : ℕ) :
     iteratedSquareBound ((s + 1) * (n - 1)) (n * k) + 2 * (s + 1) * n ≤ jump2 G (s + n + k) := by
   set b := s + n + k with hb
   set S := (s + 1) * (n - 1) with hS
-  have hCoeffBound2 := sq_add_two_le_apply5 hG b
+  have hGAux := sq_add_two_le_apply5 hG b
   have hnk : n * k ≤ G b := by
     have : n * k ≤ b * b := Nat.mul_le_mul (by omega) (by omega)
     nlinarith
@@ -140,12 +140,12 @@ theorem lift_degree_le_jump (hG : Good G) (s n k : ℕ) :
     have h2 := sq_add_two_le_apply5 hG (G^[S + 2] b)
     rw [Function.iterate_succ_apply']
     nlinarith
-  have hSBound : S + 3 ≤ G^[99] b := by
+  have hSLe : S + 3 ≤ G^[99] b := by
     have : S ≤ (b + 1) * b := Nat.mul_le_mul (by omega) (by omega)
     refine le_trans ?_ (iterate_le_iterate_of_le25 hG (i := 1) (by omega) b)
     show S + 3 ≤ G b
     nlinarith
-  exact hsum.trans (iterate_le_iterate_of_le25 hG hSBound b)
+  exact hsum.trans (iterate_le_iterate_of_le25 hG hSLe b)
 
 end derivativeIdealLiftStep
 
@@ -154,7 +154,7 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
   intro clear G G' hIndexJ s n k hn
   refine ⟨ArithmeticCore.UniformSelection.ExplicitInequalities2.iteratedSquareBound ((s + 1) * (n - 1)) (n * k) + 2 * (s + 1) * n,
     (lift_degree_le_jump hIndexJ.1 s n k).trans (hIndexJ.2 _), ?_⟩
-  intro p _ hp K _ _ _ Q hQNonneg hQCondition
-  exact frobenius_lift_in_derivative_ideal clear hn (fun p _ hp' => ArithmeticCore.UniformSelection.ExplicitInequalities2.derivative_ideal_existence _ _ p hp') p hp K Q hQNonneg hQCondition
+  intro p _ hp K _ _ _ Q hQNeZero21 hWeight33
+  exact frobenius_lift_in_derivative_ideal clear hn (fun p _ hp' => ArithmeticCore.UniformSelection.ExplicitInequalities2.derivative_ideal_existence _ _ p hp') p hp K Q hQNeZero21 hWeight33
 
 end ArithmeticCore.V.Vojta.TransferCertificate

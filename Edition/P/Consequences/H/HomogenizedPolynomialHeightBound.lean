@@ -70,7 +70,7 @@ private lemma support_homogenize_int_subset (P : MvPolynomial ι ℤ) :
   exact (support_monomial_subset).trans (Finset.singleton_subset_iff.mpr (Finset.mem_image_of_mem _ hm))
 
 private lemma map_int_cast_le_abs (v : AbsoluteValue K ℝ) (n : ℤ) : v (n : K) ≤ |(n : ℝ)| := by
-  have hEstimate20 : ∀ k : ℕ, v (k : K) ≤ k := by
+  have hNatValLe : ∀ k : ℕ, v (k : K) ≤ k := by
     intro k
     induction k with
     | zero => simp
@@ -79,8 +79,8 @@ private lemma map_int_cast_le_abs (v : AbsoluteValue K ℝ) (n : ℤ) : v (n : K
       calc v ((k : K) + 1) ≤ v k + v 1 := v.add_le _ _
         _ ≤ k + 1 := by rw [map_one]; linarith
   rcases Int.eq_nat_or_neg n with ⟨k, rfl | rfl⟩
-  · simpa using hEstimate20 k
-  · simpa [map_neg_eq_map] using hEstimate20 k
+  · simpa using hNatValLe k
+  · simpa [map_neg_eq_map] using hNatValLe k
 
 open scoped Classical in
 private lemma homogenize_coeff_sum_le (v : AbsoluteValue K ℝ) (P : MvPolynomial ι ℤ) :
@@ -141,18 +141,18 @@ variable [NumberField K]
 private lemma pair_mul_height_bound_le_coeff_sum (P : MvPolynomial ι ℤ) (hS : 1 ≤ ∑ m ∈ P.support, |(P.coeff m : ℝ)|) :
     max (mulHeightBound (homogeneousPair (K := K) P)) 1 ≤ (∑ m ∈ P.support, |(P.coeff m : ℝ)|) ^ finrank ℚ K := by
   set S := ∑ m ∈ P.support, |(P.coeff m : ℝ)|
-  have hPowBound8 : 1 ≤ S ^ finrank ℚ K := one_le_pow₀ hS
-  refine max_le ?_ hPowBound8
+  have hOneLePow : 1 ≤ S ^ finrank ℚ K := one_le_pow₀ hS
+  refine max_le ?_ hOneLePow
   rw [mulHeightBound_eq]
   have hnon : (∏ᶠ v : AdmissibleAbsValues.nonarchAbsVal (K := K),
       ⨆ j, max (⨆ s : (homogeneousPair (K := K) P j).support, v.val ((homogeneousPair (K := K) P j).coeff s)) 1) = 1 := by
     calc _ = ∏ᶠ _ : AdmissibleAbsValues.nonarchAbsVal (K := K), (1 : ℝ) := finprod_congr fun v => ?_
       _ = 1 := finprod_one
-    have hWitness := AdmissibleAbsValues.isNonarchimedean v.val v.prop
+    have hNonarch := AdmissibleAbsValues.isNonarchimedean v.val v.prop
     refine le_antisymm (ciSup_le fun j => max_le (Real.iSup_le (fun s => ?_) zero_le_one) le_rfl) ?_
     · obtain ⟨n, hn⟩ := homogeneous_pair_coeff_is_int P j s.prop
       rw [hn]
-      exact hWitness.apply_intCast_le_one (by simp) (map_one _) (map_neg_eq_map _)
+      exact hNonarch.apply_intCast_le_one (by simp) (map_one _) (map_neg_eq_map _)
     · exact Finite.le_ciSup_of_le 0 (le_max_right _ _)
   have hArchBound : (AdmissibleAbsValues.archAbsVal.map fun v : AbsoluteValue K ℝ =>
       ⨆ j, (AddMonoidAlgebra.coeff (homogeneousPair (K := K) P j)).sum (fun _ c => v c)).prod ≤ S ^ finrank ℚ K := by

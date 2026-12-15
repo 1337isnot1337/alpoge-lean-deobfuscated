@@ -17,15 +17,15 @@ private theorem polar_forms_le_mono {F : Type} [Field F] [NumberField F] {n m : 
   fun η θ hη hθ hfin => (hh η θ hη hθ hfin).trans hle
 
 theorem pointed_differential_of_polar_bounds : PointedDifferentialFromPolarBounds := by
-  intro hBase2 hConstruction7 g n r ε B hg hAssume F E _ _ _ _ _ hr A χ S hA hχ hS
-  obtain ⟨hChiSpec5, χ', hAgreement, hHeightBound4⟩ := hBase2 F E g n A χ ⟨hA.2.1, hA.2.2⟩
+  intro hBase hConstruction g n r ε B hg hAssume F E _ _ _ _ _ hr A χ S hA hχ hS
+  obtain ⟨baseAlg, χ', hAgreement, hHeightBound⟩ := hBase F E g n A χ ⟨hA.2.1, hA.2.2⟩
   refine ⟨χ', hAgreement, fun m hm => ?_⟩
-  refine polar_forms_le_mono (hConstruction7 E g n m (extend2 A E) χ' _ hg hm hChiSpec5 (hHeightBound4 _ (hAssume F hr A χ S hA hχ hS))) ?_
+  refine polar_forms_le_mono (hConstruction E g n m (extend2 A E) χ' _ hg hm baseAlg (hHeightBound _ (hAssume F hr A χ S hA hχ hS))) ?_
   have hr' : (finrank ℚ F : ℝ) ≤ r := by exact_mod_cast hr
-  have hFinrank2 : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
+  have hFinrankMul : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ F E).symm
   have h0 : 0 ≤ (m : ℝ) * finrank F E := by positivity
-  rw [hFinrank2]
+  rw [hFinrankMul]
   nlinarith [mul_le_mul_of_nonneg_left hr' h0]
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalGermData

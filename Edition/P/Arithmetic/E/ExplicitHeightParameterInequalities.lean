@@ -10,15 +10,14 @@ namespace ArithmeticCore.EffectiveDiophantineBounds
 open D (scaledPrimeThreshold)
 
 theorem prime_threshold_complexity_bounds {a N d : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) (hd : 1 ≤ d) :
-    combinedStageValue a N + 1 ≤ hCompat8 a N ∧ combinedStageValue a N + 1 ≤ (30 * a * N ^ 2 * d) ^ 2 ∧
-        2 * d * hCompat8 a N ≤ scaledPrimeThreshold (2 * a * N) N d ∧
+    combinedStageValue a N + 1 ≤ hCompat8 a N ∧ combinedStageValue a N + 1 ≤ (30 * a * N ^ 2 * d) ^ 2 ∧ 2 * d * hCompat8 a N ≤ scaledPrimeThreshold (2 * a * N) N d ∧
       30 * a * N ^ 2 * d ≤ scaledPrimeThreshold (2 * a * N) N d ∧ 20 * max a d ≤ 30 * a * N ^ 2 * d ∧
       2 * a * N ^ 2 ≤ 30 * a * N ^ 2 * d ∧ N ≤ 30 * a * N ^ 2 * d ∧ 120 * d ≤ 30 * a * N ^ 2 * d := by
   obtain ⟨u, hu⟩ : ∃ u, u = a * N ^ 2 := ⟨_, rfl⟩
   have hNN : 2 * N ≤ N ^ 2 := by nlinarith
   have h4 : 4 ≤ N ^ 2 := by omega
   have hua : 4 * a ≤ u := by rw [hu, mul_comm 4]; exact Nat.mul_le_mul_left _ h4
-  have hLocU : 2 * N ≤ u := by rw [hu]; exact hNN.trans (Nat.le_mul_of_pos_left _ ha)
+  have hTwoNLeU : 2 * N ≤ u := by rw [hu]; exact hNN.trans (Nat.le_mul_of_pos_left _ ha)
   have h₁ : a * N * (N - 1) ≤ u := by
     rw [hu, sq, ← mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
   have h₂ : 2 * a * (N - 1) ≤ u := by
@@ -43,9 +42,9 @@ theorem prime_threshold_complexity_bounds {a N d : ℕ} (ha : 1 ≤ a) (hN : 2 �
   have c₂ : u * u * N ≤ u * u * N ^ 2 := Nat.mul_le_mul_left _ (by omega)
   have c₃ : u ≤ u * d := Nat.le_mul_of_pos_right _ hd
   have c₄ : 4 * d ≤ u * d := Nat.mul_le_mul_right _ (by omega)
-  have hC5 : u * u ≤ u * d * (u * d) := Nat.mul_le_mul c₃ c₃
+  have hSqLeSq : u * u ≤ u * d * (u * d) := Nat.mul_le_mul c₃ c₃
   have c₆ : d * (u * u * N) ≤ d * (u * u * N ^ 2) := Nat.mul_le_mul_left _ c₂
-  have hC7 : u * d ≤ d * (u * u * N) := by
+  have hUdLe : u * d ≤ d * (u * u * N) := by
     rw [mul_comm u d]; exact Nat.mul_le_mul_left _ ((Nat.le_mul_self u).trans c₁)
   have e₃ : (30 * (u * d)) ^ 2 = 900 * (u * d * (u * d)) := by ring
   have e₄ : 2 * d * (300 * (u * u * N)) = 600 * (d * (u * u * N)) := by ring
@@ -58,36 +57,35 @@ theorem height_bounds_of_pow_seventeen_le {B Y Q h : ℝ} (hB : 100 ≤ B) (hY :
       B ^ 12 * (1 + B ^ 3 * Y) ≤ h ∧ B * (1 + B ^ 4 * (1 + 2 * (B ^ 3 * Y))) < h := by
   have hB1 : 1 ≤ B := by linarith
   have hYNonneg : 0 ≤ Y := by linarith
-  have scale2 : ∀ i j : ℕ, i ≤ j → B ^ i * Y ≤ B ^ j * Y := fun i j hij =>
+  have hPowMono : ∀ i j : ℕ, i ≤ j → B ^ i * Y ≤ B ^ j * Y := fun i j hij =>
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB1 hij) hYNonneg
   have lo : ∀ i : ℕ, B ^ i ≤ B ^ i * Y := fun i => le_mul_of_one_le_right (by positivity) hY
-  have hSixteenLe : 0 < B ^ 16 * Y := by positivity
-  have hNumericalBound : 100 * (B ^ 16 * Y) ≤ B ^ 17 * Y := by
-    rw [pow_succ' B 16, mul_assoc]; exact mul_le_mul_of_nonneg_right hB hSixteenLe.le
+  have hPowYPos : 0 < B ^ 16 * Y := by positivity
+  have hHundredLe : 100 * (B ^ 16 * Y) ≤ B ^ 17 * Y := by
+    rw [pow_succ' B 16, mul_assoc]; exact mul_le_mul_of_nonneg_right hB hPowYPos.le
   have split : B ^ 17 * (Q + 1) * Y = Q * (B ^ 17 * Y) + B ^ 17 * Y := by ring
   have hQ' : 0 ≤ Q * (B ^ 17 * Y) := by positivity
-  have a₁ := scale2 1 3 (by norm_num)
+  have a₁ := hPowMono 1 3 (by norm_num)
   have a₂ := lo 1
   rw [pow_one] at a₁ a₂
   refine ⟨a₁, a₂.trans a₁, ?_, ?_, ?_, ?_⟩
   · have e : 8 * B ^ 2 * (B ^ 3 * Y) = 8 * (B ^ 5 * Y) := by ring
-    linarith [scale2 5 16 (by norm_num)]
+    linarith [hPowMono 5 16 (by norm_num)]
   · have : Q * (2 * (B ^ 3 * Y)) ≤ Q * (B ^ 17 * Y) :=
-      mul_le_mul_of_nonneg_left (by linarith [scale2 3 16 (by norm_num)]) hQ
+      mul_le_mul_of_nonneg_left (by linarith [hPowMono 3 16 (by norm_num)]) hQ
     linarith
   · have e : B ^ 12 * (1 + B ^ 3 * Y) = B ^ 12 + B ^ 15 * Y := by ring
-    linarith [lo 12, scale2 12 16 (by norm_num), scale2 15 16 (by norm_num)]
+    linarith [lo 12, hPowMono 12 16 (by norm_num), hPowMono 15 16 (by norm_num)]
   · have e : B * (1 + B ^ 4 * (1 + 2 * (B ^ 3 * Y))) = B + B ^ 5 + 2 * (B ^ 8 * Y) := by ring
-    linarith [lo 5, scale2 3 16 (by norm_num), scale2 5 16 (by norm_num), scale2 8 16 (by norm_num)]
+    linarith [lo 5, hPowMono 3 16 (by norm_num), hPowMono 5 16 (by norm_num), hPowMono 8 16 (by norm_num)]
 
-theorem normalized_height_le_log_bound {B Λ h μ k d n lx : ℝ} (hΛ : 1 ≤ Λ) (hh : 8 * B ^ 2 * Λ ≤ h) (hnNonneg :
-    0 ≤ n) (hn : n + 1 ≤ B ^ 2)
+theorem normalized_height_le_log_bound {B Λ h μ k d n lx : ℝ} (hΛ : 1 ≤ Λ) (hh : 8 * B ^ 2 * Λ ≤ h) (hnNonneg : 0 ≤ n) (hn : n + 1 ≤ B ^ 2)
     (hd : 1 ≤ d) (hμ : 1 ≤ μ) (hk : 20 * μ ≤ k) (hx : d * (h - 1) ≤ lx) :
     d * n * ((h + 3 * Λ) / (10 * μ * h)) + 1 / k ≤ (n + 1) * (lx / (10 * μ * h)) := by
   have h₁ : (n + 1) * Λ ≤ B ^ 2 * Λ := mul_le_mul_of_nonneg_right hn (by linarith)
   have h₂ : n + 1 ≤ (n + 1) * Λ := le_mul_of_one_le_right (by linarith) hΛ
   have h0 : 0 < h := by nlinarith
-  have hIndexJ : 0 < 10 * μ * h := by positivity
+  have hDenomPos : 0 < 10 * μ * h := by positivity
   have h₃ : 1 / k ≤ h / 2 / (10 * μ * h) := by
     rw [show h / 2 / (10 * μ * h) = 1 / (20 * μ) by field_simp; ring]
     exact one_div_le_one_div_of_le (by linarith) hk
@@ -100,6 +98,6 @@ theorem normalized_height_le_log_bound {B Λ h μ k d n lx : ℝ} (hΛ : 1 ≤ �
   rw [← mul_div_assoc, ← mul_div_assoc]
   refine (add_le_add le_rfl h₃).trans ?_
   rw [← add_div]
-  exact div_le_div_of_nonneg_right h₅ hIndexJ.le
+  exact div_le_div_of_nonneg_right h₅ hDenomPos.le
 
 end ArithmeticCore.EffectiveDiophantineBounds

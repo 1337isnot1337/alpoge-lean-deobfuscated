@@ -33,8 +33,8 @@ theorem sigma_le_two_mul_pow {k : ℕ} (hk : 2 ≤ k) (n : ℕ) : (σ k n : ℝ)
   calc ∑ d ∈ n.divisors, ((n / d : ℕ) : ℝ) ^ k
       ≤ ∑ d ∈ n.divisors, (n : ℝ) ^ k * ((d : ℝ) ^ 2)⁻¹ := by
         refine Finset.sum_le_sum fun d hd => ?_
-        have hdNonneg : 0 < d := Nat.pos_of_mem_divisors hd
-        have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hdNonneg
+        have hdPos : 0 < d := Nat.pos_of_mem_divisors hd
+        have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hdPos
         rw [Nat.cast_div (Nat.dvd_of_mem_divisors hd) (by positivity), div_pow, div_eq_mul_inv]
         gcongr
     _ = (n : ℝ) ^ k * ∑ d ∈ n.divisors, ((d : ℝ) ^ 2)⁻¹ := by rw [Finset.mul_sum]
@@ -51,7 +51,7 @@ theorem sigma_le_two_mul_pow {k : ℕ} (hk : 2 ≤ k) (n : ℕ) : (σ k n : ℝ)
 
 theorem norm_divisorCoeff_le {k : ℕ} (hk : 2 ≤ k) (A : ℤ) (n : ℕ) :
     ‖(divisorCoeff k A n : ℂ)‖ ≤ (2 * |(A : ℝ)| + 1) * k ! * (n + k).choose k := by
-  have hPowBound8 : (n : ℝ) ^ k ≤ k ! * (n + k).choose k := by
+  have hPowLeChoose : (n : ℝ) ^ k ≤ k ! * (n + k).choose k := by
     have h1 := Nat.pow_sub_le_descFactorial (n + k) k
     rw [show n + k + 1 - k = n + 1 by omega, Nat.descFactorial_eq_factorial_mul_choose] at h1
     exact_mod_cast (Nat.pow_le_pow_left (Nat.le_succ n) k).trans h1
@@ -92,7 +92,7 @@ theorem norm_divisorQSeries_le {k : ℕ} (hk : 2 ≤ k) (A : ℤ) {q : ℂ} (hq 
         exact norm_divisorCoeff_le hk A n
     _ = _ := by rw [tsum_mul_left, tsum_choose_mul_geometric_of_norm_lt_one k hr]; ring
 
-theorem half_le_one_sub_exp {Y : ℝ} (hY : 0 < Y) (hYBound : Y ≤ 1) : Y / 2 ≤ 1 - exp (-2 * π * Y) := by
+theorem half_le_one_sub_exp {Y : ℝ} (hY : 0 < Y) (hYLeOne2 : Y ≤ 1) : Y / 2 ≤ 1 - exp (-2 * π * Y) := by
   set x := 2 * π * Y with hx
   have hx0 : 0 < x := by positivity
   have he : exp (-2 * π * Y) * (1 + x) ≤ 1 := by
@@ -100,17 +100,17 @@ theorem half_le_one_sub_exp {Y : ℝ} (hY : 0 < Y) (hYBound : Y ≤ 1) : Y / 2 �
           gcongr; linarith [add_one_le_exp x]
       _ = 1 := by rw [← exp_add, hx]; ring_nf; exact exp_zero
   have h1 : Y / 2 * (1 + x) ≤ x := by
-    nlinarith [pi_gt_three, mul_nonneg (sub_nonneg.2 hYBound) hY.le, mul_pos pi_pos hY]
+    nlinarith [pi_gt_three, mul_nonneg (sub_nonneg.2 hYLeOne2) hY.le, mul_pos pi_pos hY]
   have h2 : 0 < 1 + x := by linarith
   nlinarith
 
 theorem norm_divisorQSeries_pow_le {k : ℕ} (hk : 2 ≤ k) (A : ℤ) {m : ℕ} (hkm2 : (k + 1) * m = 12)
-    {Y : ℝ} (hY : 0 < Y) (hYBound : Y ≤ 1) {q : ℂ} (hq : ‖q‖ ≤ exp (-2 * π * Y)) :
+    {Y : ℝ} (hY : 0 < Y) (hYLeOne2 : Y ≤ 1) {q : ℂ} (hq : ‖q‖ ≤ exp (-2 * π * Y)) :
     ‖divisorQSeries k A q ^ m‖ ≤ ((2 * |(A : ℝ)| + 1) * k ! * 2 ^ (k + 1)) ^ m / Y ^ 12 := by
-  have hYAux : Y / 2 ≤ 1 - ‖q‖ := by linarith [half_le_one_sub_exp hY hYBound]
-  have hqLower : ‖q‖ < 1 := by linarith
+  have hHalfLe : Y / 2 ≤ 1 - ‖q‖ := by linarith [half_le_one_sub_exp hY hYLeOne2]
+  have hqNormLt : ‖q‖ < 1 := by linarith
   have hB : 0 ≤ (2 * |(A : ℝ)| + 1) * k ! := by positivity
-  have h := norm_divisorQSeries_le hk A hqLower
+  have h := norm_divisorQSeries_le hk A hqNormLt
   have h' : ‖divisorQSeries k A q‖ ≤ (2 * |(A : ℝ)| + 1) * k ! * 2 ^ (k + 1) / Y ^ (k + 1) := by
     refine h.trans ?_
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -246,14 +246,14 @@ theorem coeff_one_divisorPowerSeries_pow (k : ℕ) (A : ℤ) (m : ℕ) :
   | zero => simp [PowerSeries.coeff_one]
   | succ m ih =>
     have h0 : PowerSeries.constantCoeff (divisorPowerSeries k A) = 1 := by simp [divisorPowerSeries, divisorCoeff]
-    have hConstOne : PowerSeries.constantCoeff (divisorPowerSeries k A ^ m) = 1 := by simp [h0]
+    have hConstCoeffOne : PowerSeries.constantCoeff (divisorPowerSeries k A ^ m) = 1 := by simp [h0]
     have h1 : PowerSeries.coeff 1 (divisorPowerSeries k A) = A := by simp [divisorPowerSeries, divisorCoeff, sigma_apply]
     rw [pow_succ, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_succ]
-    simp [ih, h0, hConstOne, h1]
+    simp [ih, h0, hConstCoeffOne, h1]
     ring
 
 theorem homogeneous_combination_zeros_countable {u0 u1 : ℂ → ℂ} (h1 : {q : ℂ | ‖q‖ < 1 ∧ u1 q = 0}.Countable)
-    (hPair2 : ∀ r : ℂ, {q : ℂ | ‖q‖ < 1 ∧ u0 q - r * u1 q = 0}.Countable) (D : ℕ)
+    (hZerosCountable : ∀ r : ℂ, {q : ℂ | ‖q‖ < 1 ∧ u0 q - r * u1 q = 0}.Countable) (D : ℕ)
     (c : Fin (D + 1) → ℂ) (hc : c ≠ 0) :
     {q : ℂ | ‖q‖ < 1 ∧ ∑ k, c k * u0 q ^ (k : ℕ) * u1 q ^ (D - k) = 0}.Countable := by
   set P : Polynomial ℂ := ∑ k : Fin (D + 1), Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)
@@ -263,13 +263,13 @@ theorem homogeneous_combination_zeros_countable {u0 u1 : ℂ → ℂ} (h1 : {q :
     apply hj
     have := congrArg (fun p : Polynomial ℂ => p.coeff (j : ℕ)) h
     simpa [P, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using this
-  refine (h1.union ((P.roots.toFinset.countable_toSet).biUnion fun r _ => hPair2 r)).mono ?_
+  refine (h1.union ((P.roots.toFinset.countable_toSet).biUnion fun r _ => hZerosCountable r)).mono ?_
   rintro q ⟨hq, hsum⟩
   by_cases hu : u1 q = 0
   · exact Or.inl ⟨hq, hu⟩
   right
   have heval : P.eval (u0 q / u1 q) = 0 := by
-    have hEvalEq6 : ∑ k : Fin (D + 1), c k * u0 q ^ (k : ℕ) * u1 q ^ (D - k) =
+    have hSumEq : ∑ k : Fin (D + 1), c k * u0 q ^ (k : ℕ) * u1 q ^ (D - k) =
         u1 q ^ D * P.eval (u0 q / u1 q) := by
       simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X, Finset.mul_sum]
@@ -278,7 +278,7 @@ theorem homogeneous_combination_zeros_countable {u0 u1 : ℂ → ℂ} (h1 : {q :
         rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.1 k.2)]
       rw [hD, div_pow]
       field_simp
-    rw [hEvalEq6] at hsum
+    rw [hSumEq] at hsum
     exact (mul_eq_zero.1 hsum).resolve_left (pow_ne_zero _ hu)
   simp only [Set.mem_iUnion, Finset.mem_coe, Multiset.mem_toFinset]
   refine ⟨u0 q / u1 q, (Polynomial.mem_roots hP).2 heval, hq, ?_⟩
@@ -305,12 +305,12 @@ theorem eisenstein_zero_set_countable_main : EisensteinCountableZeros := by
     · show divisorQSeries 5 (-504) _ ^ 2 = _ * divisorQSeries 5 (-504) _ ^ 2
       rw [divisorQSeries_eq_E6, divisorQSeries_eq_E6, modularForm_transform E₆ γ τ]
       ring
-  · intro i Y hY hYBound q hq
+  · intro i Y hY hYLeOne2 q hq
     fin_cases i
-    · refine (norm_divisorQSeries_pow_le (k := 3) (by norm_num) 240 (m := 3) (by norm_num) hY hYBound
+    · refine (norm_divisorQSeries_pow_le (k := 3) (by norm_num) 240 (m := 3) (by norm_num) hY hYLeOne2
         hq).trans (div_le_div_of_nonneg_right ?_ (by positivity))
       norm_num [Nat.factorial]
-    · refine (norm_divisorQSeries_pow_le (k := 5) (by norm_num) (-504) (m := 2) (by norm_num) hY hYBound
+    · refine (norm_divisorQSeries_pow_le (k := 5) (by norm_num) (-504) (m := 2) (by norm_num) hY hYLeOne2
         hq).trans (div_le_div_of_nonneg_right ?_ (by positivity))
       norm_num [Nat.factorial]
   · intro D c hc

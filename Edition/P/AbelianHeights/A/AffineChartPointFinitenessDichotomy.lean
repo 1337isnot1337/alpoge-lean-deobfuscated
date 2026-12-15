@@ -89,12 +89,12 @@ lemma finite_points_of_finite_sections (Z : Over (Spec (.of k))) (hDataZ : IsFin
     ⟨⟨U P, hUt P⟩, ⟨Spec.preimage (IsOpenImmersion.lift (U P).2.fromSpec P.left (hUAux2 P)), key P⟩⟩
   let G : (Σ V : t, AffineChartFieldMaps Z V.1 Ω) → ((spec k Ω).left ⟶ Z.left) := fun x =>
     Spec.map x.2.1 ≫ x.1.1.2.fromSpec
-  have hGBound2 : ∀ P, G (F P) = P.left := fun P => by
+  have hGF : ∀ P, G (F P) = P.left := fun P => by
     simp only [G, F, Spec.map_preimage, IsOpenImmersion.lift_fac]
   have : ∀ V : t, Finite (AffineChartFieldMaps Z V.1 Ω) := fun V => finite_affine_chart_field_maps Z V.1 Ω (h V.1)
   refine Finite.of_injective F fun P Q hPQ => ?_
   have := congrArg G hPQ
-  rw [hGBound2, hGBound2] at this
+  rw [hGF, hGF] at this
   exact Over.OverMorphism.ext this
 
 lemma exists_map_of_not_module_finite (A : Type) [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
@@ -124,20 +124,20 @@ lemma exists_map_of_not_module_finite (A : Type) [CommRing A] [Algebra k A] [Alg
   obtain ⟨Q, -, hQ, hQP⟩ :=
     Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker e) (⊥ : Ideal A)
     ((Ideal.comap_bot_of_injective (algebraMap (MvPolynomial (Fin s) k) A) hinj).le.trans bot_le)
-  have hKer : Q.comap (algebraMap (MvPolynomial (Fin s) k) A) = RingHom.ker e := hQP
+  have hComapKer : Q.comap (algebraMap (MvPolynomial (Fin s) k) A) = RingHom.ker e := hQP
   let R' := MvPolynomial (Fin s) k ⧸ Q.comap (algebraMap (MvPolynomial (Fin s) k) A)
   let emb : R' →+* algClosureRatFunc k := Ideal.Quotient.lift _ e.toRingHom (fun a ha => by
-    rw [hKer] at ha
+    rw [hComapKer] at ha
     exact ha)
   let : Algebra R' (algClosureRatFunc k) := emb.toAlgebra
-  have hEmbedding : Function.Injective emb := by
+  have hEmbInj : Function.Injective emb := by
     rw [injective_iff_map_eq_zero]
     intro x hx
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    rw [Ideal.Quotient.eq_zero_iff_mem, hKer]
+    rw [Ideal.Quotient.eq_zero_iff_mem, hComapKer]
     exact hx
   have : Module.IsTorsionFree R' (algClosureRatFunc k) :=
-    Module.isTorsionFree_iff_algebraMap_injective.mpr hEmbedding
+    Module.isTorsionFree_iff_algebraMap_injective.mpr hEmbInj
   have : Module.IsTorsionFree R' (A ⧸ Q) :=
     Module.isTorsionFree_iff_algebraMap_injective.mpr Ideal.algebraMap_quotient_injective
   let h' : (A ⧸ Q) →ₐ[R'] algClosureRatFunc k := IsAlgClosed.lift

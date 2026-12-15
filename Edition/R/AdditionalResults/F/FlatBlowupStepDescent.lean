@@ -44,7 +44,7 @@ private theorem isPullback_iso_comp {P P' A B C : Scheme.{u}} {pf : P' ⟶ A} {p
 
 theorem center_map_comap_eq_of_descent {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat g]
     [AlgebraicGeometry.QuasiCompact g] (t : BlowupSequence2 W) (n : ℕ) {X : Scheme.{u}} (π : X ⟶ Y)
-    (γ : t.modelOver n ⟶ X) [AlgebraicGeometry.Flat γ] [AlgebraicGeometry.QuasiCompact γ]
+    (γ : t.obj2 n ⟶ X) [AlgebraicGeometry.Flat γ] [AlgebraicGeometry.QuasiCompact γ]
     (hsq : IsPullback γ (t.structureMap2 n) π g)
     (e : leftDescentPullback g t n ≅ rightDescentPullback g t n)
     (hCenterComap3 : ((t.center n).comap (pullback.snd (pullback.snd g g) (t.structureMap2 n))).comap e.hom
@@ -75,48 +75,48 @@ theorem center_map_comap_eq_of_descent {W Y : Scheme.{u}} (g : W ⟶ Y) [Algebra
   exact hCenterComap3
 
 theorem exists_blowup_lift_pullback {W X : Scheme.{u}} {t : BlowupSequence2 W} {n : ℕ}
-    (hn : n < t.length) {γ : t.modelOver n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
+    (hn : n < t.length) {γ : t.obj2 n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
     (hc : ((t.center n).map γ).comap γ = t.center n) :
-    ∃ q : t.modelOver (n + 1) ⟶ exists_tangent_cone ((t.center n).map γ),
-      q ≫ exists_tangent_cone.proj ((t.center n).map γ) = t.stepMap2 n ≫ γ ∧
-        IsPullback q (t.stepMap2 n) (exists_tangent_cone.proj ((t.center n).map γ)) γ := by
+    ∃ q : t.obj2 (n + 1) ⟶ blowup2 ((t.center n).map γ),
+      q ≫ blowup2.proj ((t.center n).map γ) = t.stepMap2 n ≫ γ ∧
+        IsPullback q (t.stepMap2 n) (blowup2.proj ((t.center n).map γ)) γ := by
   have := hFlat3
   have h' : isBlowup (t.stepMap2 n) (((t.center n).map γ).comap γ) := by
     rw [hc]
     exact t.step_center_spec n hn
-  exact (exists_tangent_cone.proj_isBlowup ((t.center n).map γ)).exists_isPullback_of_flat γ h'
+  exact (blowup2.proj_isBlowup ((t.center n).map γ)).exists_isPullback_of_flat γ h'
 
 def blowupLift {W X : Scheme.{u}} {t : BlowupSequence2 W} {n : ℕ}
-    (hn : n < t.length) {γ : t.modelOver n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
+    (hn : n < t.length) {γ : t.obj2 n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
     (hc : ((t.center n).map γ).comap γ = t.center n) :
-    t.modelOver (n + 1) ⟶ exists_tangent_cone ((t.center n).map γ) :=
+    t.obj2 (n + 1) ⟶ blowup2 ((t.center n).map γ) :=
   (exists_blowup_lift_pullback hn hFlat3 hc).choose
 
 theorem blowupLift_comp_proj {W X : Scheme.{u}} {t : BlowupSequence2 W} {n : ℕ}
-    (hn : n < t.length) {γ : t.modelOver n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
+    (hn : n < t.length) {γ : t.obj2 n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
     (hc : ((t.center n).map γ).comap γ = t.center n) :
-    blowupLift hn hFlat3 hc ≫ exists_tangent_cone.proj ((t.center n).map γ) = t.stepMap2 n ≫ γ :=
+    blowupLift hn hFlat3 hc ≫ blowup2.proj ((t.center n).map γ) = t.stepMap2 n ≫ γ :=
   (exists_blowup_lift_pullback hn hFlat3 hc).choose_spec.1
 
 theorem blowupLift_isPullback {W X : Scheme.{u}} {t : BlowupSequence2 W} {n : ℕ}
-    (hn : n < t.length) {γ : t.modelOver n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
+    (hn : n < t.length) {γ : t.obj2 n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
     (hc : ((t.center n).map γ).comap γ = t.center n) :
     IsPullback (blowupLift hn hFlat3 hc) (t.stepMap2 n)
-      (exists_tangent_cone.proj ((t.center n).map γ)) γ :=
+      (blowup2.proj ((t.center n).map γ)) γ :=
   (exists_blowup_lift_pullback hn hFlat3 hc).choose_spec.2
 
 theorem blowupLift_isPullback_total {W Y X : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSequence2 W)
-    {n : ℕ} (hn : n < t.length) (π : X ⟶ Y) {γ : t.modelOver n ⟶ X}
+    {n : ℕ} (hn : n < t.length) (π : X ⟶ Y) {γ : t.obj2 n ⟶ X}
     (hFlat3 : AlgebraicGeometry.Flat γ) (hc : ((t.center n).map γ).comap γ = t.center n)
     (hsq : IsPullback γ (t.structureMap2 n) π g) :
     IsPullback (blowupLift hn hFlat3 hc) (t.structureMap2 (n + 1))
-      (exists_tangent_cone.proj ((t.center n).map γ) ≫ π) g := by
+      (blowup2.proj ((t.center n).map γ) ≫ π) g := by
   have h := (blowupLift_isPullback hn hFlat3 hc).paste_vert hsq
   rwa [← t.stage_map_succ n] at h
 
 theorem blowupLift_descent_compat {W Y X : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat g]
     [AlgebraicGeometry.QuasiCompact g] (t : BlowupSequence2 W) {n : ℕ} (hn : n < t.length) (π : X ⟶ Y)
-    {γ : t.modelOver n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
+    {γ : t.obj2 n ⟶ X} (hFlat3 : AlgebraicGeometry.Flat γ)
     (hc : ((t.center n).map γ).comap γ = t.center n)
     (hGammaPullback : IsPullback γ (t.structureMap2 n) π g)
     (e : leftDescentPullback g t n ≅ rightDescentPullback g t n)
@@ -150,25 +150,25 @@ theorem blowupLift_descent_compat {W Y X : Scheme.{u}} (g : W ⟶ Y) [AlgebraicG
     rw [← Category.assoc, ← Category.assoc, hSndStep]
   have hk : isEffectiveCartierIdeal (((t.center n).map γ).comap
       (pullback.snd (pullback.fst g g) (t.structureMap2 (n + 1)) ≫
-        blowupLift hn hFlat3 hc ≫ exists_tangent_cone.proj ((t.center n).map γ))) := by
+        blowupLift hn hFlat3 hc ≫ blowup2.proj ((t.center n).map γ))) := by
     rw [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_comp]
     exact isEffectiveCartierIdeal.comap_of_flat2
-      (isEffectiveCartierIdeal.comap_of_flat2 (exists_tangent_cone.proj_isBlowup ((t.center n).map γ)).1
+      (isEffectiveCartierIdeal.comap_of_flat2 (blowup2.proj_isBlowup ((t.center n).map γ)).1
         (blowupLift hn hFlat3 hc)) _
-  refine isBlowup.generic_point_ext (exists_tangent_cone.proj_isBlowup ((t.center n).map γ)) hk ?_ ?_
+  refine isBlowup.lift_unique3 (blowup2.proj_isBlowup ((t.center n).map γ)) hk ?_ ?_
   · simp only [Category.assoc]
     rw [blowupLift_comp_proj hn hFlat3 hc, hSndStepGamma, hFstStepGamma, ← Category.assoc, hee,
       Category.assoc, hIsoCompGamma]
   · rw [Category.assoc]
 
 structure BlowupStepExtension {W Y : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSequence2 W) (n : ℕ)
-    {X : Scheme.{u}} (π : X ⟶ Y) (γ : t.modelOver n ⟶ X)
+    {X : Scheme.{u}} (π : X ⟶ Y) (γ : t.obj2 n ⟶ X)
     (e' : leftDescentPullback g t (n + 1) ≅ rightDescentPullback g t (n + 1)) where
   total : Scheme.{u}
   structureMap : total ⟶ Y
   down : total ⟶ X
   centerData : X.IdealSheafData
-  hCenterMap : t.modelOver (n + 1) ⟶ total
+  hCenterMap : t.obj2 (n + 1) ⟶ total
   centerCompat3 : centerData.comap γ = t.center n
   hProjection4 : isBlowup down centerData
   commSquare : hCenterMap ≫ down = t.stepMap2 n ≫ γ
@@ -179,9 +179,9 @@ structure BlowupStepExtension {W Y : Scheme.{u}} (g : W ⟶ Y) (t : BlowupSequen
       = pullback.snd (pullback.fst g g) (t.structureMap2 (n + 1)) ≫ hCenterMap
   hDefEq : structureMap = down ≫ π
 
-def exists_uniform_bound2 {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat g]
+def pullbackStepDescentData {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Flat g]
     [AlgebraicGeometry.QuasiCompact g] (t : BlowupSequence2 W) {n : ℕ} (hn : n < t.length)
-    {X : Scheme.{u}} (π : X ⟶ Y) (γ : t.modelOver n ⟶ X)
+    {X : Scheme.{u}} (π : X ⟶ Y) (γ : t.obj2 n ⟶ X)
     (hsq : IsPullback γ (t.structureMap2 n) π g)
     (e : leftDescentPullback g t n ≅ rightDescentPullback g t n)
     (e' : leftDescentPullback g t (n + 1) ≅ rightDescentPullback g t (n + 1))
@@ -198,13 +198,13 @@ def exists_uniform_bound2 {W Y : Scheme.{u}} (g : W ⟶ Y) [AlgebraicGeometry.Fl
   haveI hGammaQuasiCompact : AlgebraicGeometry.QuasiCompact γ := quasi_compact_of_pullback hsq.flip
   have hc : ((t.center n).map γ).comap γ = t.center n :=
     center_map_comap_eq_of_descent g t n π γ hsq e hCenterComap3 hbase hIsoCompGamma
-  { total := exists_tangent_cone ((t.center n).map γ)
-    structureMap := exists_tangent_cone.proj ((t.center n).map γ) ≫ π
-    down := exists_tangent_cone.proj ((t.center n).map γ)
+  { total := blowup2 ((t.center n).map γ)
+    structureMap := blowup2.proj ((t.center n).map γ) ≫ π
+    down := blowup2.proj ((t.center n).map γ)
     centerData := (t.center n).map γ
     hCenterMap := blowupLift hn hfl hc
     centerCompat3 := hc
-    hProjection4 := exists_tangent_cone.proj_isBlowup ((t.center n).map γ)
+    hProjection4 := blowup2.proj_isBlowup ((t.center n).map γ)
     commSquare := blowupLift_comp_proj hn hfl hc
     hPullback2 := blowupLift_isPullback hn hfl hc
     hSquare3 := blowupLift_isPullback_total g t hn π hfl hc hsq

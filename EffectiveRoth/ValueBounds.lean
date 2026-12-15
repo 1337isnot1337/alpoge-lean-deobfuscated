@@ -548,7 +548,7 @@ theorem weighted_prime_contradiction {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
 
 -- Project 11 · P.M79108 · lines 411–462
 /-- Derives the weighted-homogeneous binary form lower bound from `WeightedGoodParams`,
-`WeightedNonvanishingWitness`, and two-variable prime selection. -/
+`WeightedNonvanishingWitness`, and one-stage prime selection on three coordinates. -/
 theorem weighted_form_lower_bound : WeightedFormBoundFromWitness := by
   intro a b δ n k K J₀ Q e μ ha hab hdeg hG hN hC Φ hΦ x y hm hX
   obtain ⟨hk3, hδk, hKk, hμ, hδμ, hsl⟩ := hG

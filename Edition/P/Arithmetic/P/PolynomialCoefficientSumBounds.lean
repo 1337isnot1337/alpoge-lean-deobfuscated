@@ -148,7 +148,7 @@ theorem bounded_X_mul_sub {g : ℕ} {A B : MvPolynomial σ ℤ} (hA : Bounded2 g
       rw [coeff_sum_norm_monomial2]
       simp
     have hA2 : coeffSumNorm3 A ≤ 2 ^ g := hA.2
-    have hTwoLe : coeffSumNorm3 B ≤ 2 ^ g := hB.2
+    have hBLeTwoPow : coeffSumNorm3 B ≤ 2 ^ g := hB.2
     rw [pow_succ]
     omega
 

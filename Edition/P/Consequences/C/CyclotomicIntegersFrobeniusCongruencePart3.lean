@@ -28,7 +28,7 @@ private lemma root_of_unity_eq_std_add_char : rootOfUnity p = (ZMod.stdAddChar (
 theorem cyclotomic_frobenius_congruence (hl : l.Prime) (hσ : σ (rootOfUnity p) = rootOfUnity p ^ l) {c : ℂ}
     (hc : c ∈ cyclotomicIntegers p) : σ c - c ^ l ∈ multipleSubgroup (cyclotomicIntegers p) l := by
   set R := cyclotomicIntegers p
-  have hLowerBound : l ≠ 0 := hl.ne_zero
+  have hlNe : l ≠ 0 := hl.ne_zero
   suffices h : ∃ r ∈ R, σ c = c ^ l + l * r by
     obtain ⟨r, hr, h⟩ := h
     exact ⟨r, hr, by rw [h]; ring⟩
@@ -37,7 +37,7 @@ theorem cyclotomic_frobenius_congruence (hl : l.Prime) (hσ : σ (rootOfUnity p)
     rw [Set.mem_singleton_iff] at hx
     subst hx
     exact ⟨0, R.zero_mem, by rw [← root_of_unity_eq_std_add_char, hσ]; ring⟩
-  | zero => exact ⟨0, R.zero_mem, by simp [hLowerBound]⟩
+  | zero => exact ⟨0, R.zero_mem, by simp [hlNe]⟩
   | one => exact ⟨0, R.zero_mem, by simp⟩
   | add x y hx hy ihx ihy =>
     obtain ⟨r, hr, hr'⟩ := ihx
@@ -50,7 +50,7 @@ theorem cyclotomic_frobenius_congruence (hl : l.Prime) (hσ : σ (rootOfUnity p)
     obtain ⟨r, hr, hr'⟩ := ihx
     obtain ⟨t, ht, ht'⟩ := add_prime_pow_eq_add_pow_add_mul hl hx (R.neg_mem hx)
     refine ⟨t - r, R.sub_mem ht hr, ?_⟩
-    rw [add_neg_cancel, zero_pow hLowerBound] at ht'
+    rw [add_neg_cancel, zero_pow hlNe] at ht'
     rw [map_neg, hr']
     linear_combination ht'
   | mul x y hx hy ihx ihy =>

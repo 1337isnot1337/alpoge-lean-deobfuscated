@@ -15,8 +15,7 @@ private abbrev leftFalseIndex {r : ℕ} (j : Fin 3) (e' k : ℕ) (he : e' < r ^ 
 private lemma exists_scale_of_unshifted_bounds {r m δ y : ℕ} (j : Fin 3) (e' k : ℕ) (he : e' < r ^ 2) (hk : k < r ^ 3 + 1)
     (h1 : δ + 1 ≤ (e' + 1) * y) (h2 : y ≤ max m (δ + 1)) (h3 : k * y ≤ m)
     (h4 : r * max ((e' + 1) * y) (δ + 1 + m - k * y) ≤ r * min m 1 + (r + 2) * δ + m) :
-    ∃ (f : RelationIndex3 r) (y : ℕ), f.eventual_base_mem = j ∧ AdmissibleScale f m δ y ∧
-        r * transferCost f m δ y ≤ r * min m 1 + (r + 2) * δ + m :=
+    ∃ (f : RelationIndex3 r) (y : ℕ), f.eventual_base_mem = j ∧ AdmissibleScale f m δ y ∧ r * transferCost f m δ y ≤ r * min m 1 + (r + 2) * δ + m :=
   ⟨leftFalseIndex j e' k he hk, y, rfl, ⟨rfl, h1, h2, h3⟩, h4⟩
 
 private lemma mul_max_le_of_mul_le3 {r a b c : ℕ} (ha : r * a ≤ c) (hb : r * b ≤ c) : r * max a b ≤ c := by
@@ -29,16 +28,16 @@ end AuxiliaryPlaceSumBound
 open AuxiliaryPlaceSumBound in
 theorem auxiliary_place_sum_bound : AuxiliaryPlaceSumBound := by
   intro r m δ j hr
-  have hR5 : 4 ≤ r ^ 2 := by nlinarith
-  have hProdBound10 : r ^ 2 ≤ r ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
-  have hrSq : r ≤ r ^ 2 := by nlinarith
+  have hFourLe : 4 ≤ r ^ 2 := by nlinarith
+  have hSqLeCube : r ^ 2 ≤ r ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
+  have hRLeSq : r ≤ r ^ 2 := by nlinarith
   by_cases hA : max (r ^ 2) (r * (δ + 1)) ≤ m
   ·
     have hm1 : r ^ 2 ≤ m := le_trans (le_max_left _ _) hA
-    have hHalfBound : r * (δ + 1) ≤ m := le_trans (le_max_right _ _) hA
+    have hRDelta : r * (δ + 1) ≤ m := le_trans (le_max_right _ _) hA
     have hrPos : 0 < r := by omega
     have hdm := Nat.div_add_mod m r
-    have hCongr3 := Nat.mod_lt m hrPos
+    have hModLt5 := Nat.mod_lt m hrPos
     set q := m / r
     set s := m % r
     have hq : δ + 1 ≤ q := by
@@ -60,10 +59,10 @@ theorem auxiliary_place_sum_bound : AuxiliaryPlaceSumBound := by
   ·
     push_neg at hA
     have hrPos : 0 < r := by omega
-    have hyStep := Nat.div_add_mod (δ + r) r
+    have hDivMod := Nat.div_add_mod (δ + r) r
     have hModLt2 := Nat.mod_lt (δ + r) hrPos
     set y := (δ + r) / r
-    have hDistLe : r * y ≤ δ + r := by omega
+    have hRyLe : r * y ≤ δ + r := by omega
     have hDeltaSuccLe : δ + 1 ≤ r * y := by omega
     have hypos : 0 < y := by
       rcases Nat.eq_zero_or_pos y with h | h
@@ -74,7 +73,7 @@ theorem auxiliary_place_sum_bound : AuxiliaryPlaceSumBound := by
       · nlinarith
       · exact h
     have hdm := Nat.div_add_mod m y
-    have hCongr3 := Nat.mod_lt m hypos
+    have hModLt5 := Nat.mod_lt m hypos
     set q := m / y
     set s := m % y
     have hk : q < r ^ 3 + 1 := by
@@ -82,7 +81,7 @@ theorem auxiliary_place_sum_bound : AuxiliaryPlaceSumBound := by
       have h1 : r ^ 3 * y ≤ q * y := Nat.mul_le_mul_right y (by omega)
       have h2 : r * (δ + 1) ≤ r * (r * y) := Nat.mul_le_mul_left r hDeltaSuccLe
       have h3 : r * (r * y) = r ^ 2 * y := by ring
-      have h4 : r ^ 2 * y ≤ r ^ 3 * y := Nat.mul_le_mul_right y hProdBound10
+      have h4 : r ^ 2 * y ≤ r ^ 3 * y := Nat.mul_le_mul_right y hSqLeCube
       have h5 : q * y ≤ m := by nlinarith
       omega
     refine exists_scale_of_unshifted_bounds (y := y) j (r - 1) q (by omega) hk ?_ ?_ ?_ ?_
@@ -96,7 +95,7 @@ theorem auxiliary_place_sum_bound : AuxiliaryPlaceSumBound := by
         omega
       rw [hsub]
       apply mul_max_le_of_mul_le3
-      · have h1 : r * (r * y) ≤ r * (δ + r) := Nat.mul_le_mul_left r hDistLe
+      · have h1 : r * (r * y) ≤ r * (δ + r) := Nat.mul_le_mul_left r hRyLe
         have h2 : r * (δ + r) = r * δ + r ^ 2 := by ring
         have h3 : (r + 2) * δ = r * δ + 2 * δ := by ring
         omega

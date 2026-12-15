@@ -73,7 +73,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
       · exact ⟨hb, show b ≤ c by omega⟩
     · exact ⟨Nat.pos_of_dvd_of_pos (hWDvdX v) (hxpos v), (Nat.le_of_dvd (hxpos v) (hWDvdX v)).trans (hxc v)⟩
     · exact ⟨Nat.pos_of_dvd_of_pos (hUDvdX v e) (hxpos v), (Nat.le_of_dvd (hxpos v) (hUDvdX v e)).trans (hxc v)⟩
-  have hLogHeight2 : ∀ l, integerLogHeight (point l : ℤ) = Real.log (point l) := fun l => integer_log_height_nat_cast (hPointBounds l).1
+  have hLogEq : ∀ l, integerLogHeight (point l : ℤ) = Real.log (point l) := fun l => integer_log_height_nat_cast (hPointBounds l).1
   have hLogPointBounds : ∀ l, 0 ≤ Real.log (point l) ∧ Real.log (point l) ≤ Real.log c :=
     fun l => log_nonneg_and_le_of_pos_of_le (hPointBounds l).1 (hPointBounds l).2
   have hUPos : ∀ v e, 0 < U v e := fun v e => (hPointBounds (.inr (.inr (v, e)))).1
@@ -89,7 +89,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
   let τ : PointIndex r → ℝ := Sum.elim (fun i => Real.log (point (.inl i)) / (4 * Real.log c)) fun _ => 1 / 4
   have hτ : ∀ l, 0 ≤ τ l ∧ integerLogHeight (point l : ℤ) ≤ τ l * (4 * Real.log c) ∧ τ l ≤ 1 / 4 := by
     intro l
-    rw [hLogHeight2]
+    rw [hLogEq]
     rcases l with i | l
     · simp only [τ, Sum.elim_inl]
       refine ⟨div_nonneg (hLogPointBounds _).1 hFourLogCPos.le, (div_mul_cancel₀ _ hFourLogCPos.ne').ge, ?_⟩
@@ -140,7 +140,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
           + ((N : ℝ) - 2 * D) / 4 + 1 / k ≤ _
       rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
       simp only [hStageZeroRightExponent, Nat.cast_zero, zero_mul, Finset.sum_const_zero, add_zero]
-      have hPointwise : ∀ (v : Fin 3) (e : Fin r),
+      have hTerm : ∀ (v : Fin 3) (e : Fin r),
           (((e : ℕ) : ℝ) * D - 4 * ((m : ℝ) + 1) ^ 2 * (((e : ℕ) : ℝ) + 1)) * Real.log (U v e) / (4 * Real.log c)
             ≤ (weight13 r m D κ 0 (.inl (v, e)) : ℝ) *
               (integerLogHeight (eval (fun l => (point l : ℤ)) (stageFactor r 0 (.inl (v, e)))) / (4 * Real.log c)) := by
@@ -156,7 +156,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
           linarith
         rw [mul_div_assoc]
         exact mul_le_mul_of_nonneg_right hE (div_nonneg (hLogUBounds v e).1 hFourLogCPos.le)
-      refine le_trans ?_ (Finset.sum_le_sum fun v _ => Finset.sum_le_sum fun e _ => hPointwise v e)
+      refine le_trans ?_ (Finset.sum_le_sum fun v _ => Finset.sum_le_sum fun e _ => hTerm v e)
       have hident : ∑ v, ∑ e : Fin r, (((e : ℕ) : ℝ) * D - 4 * ((m : ℝ) + 1) ^ 2 * (((e : ℕ) : ℝ) + 1))
             * Real.log (U v e) / (4 * Real.log c)
           = (D * ∑ v, ∑ e : Fin r, ((e : ℕ) : ℝ) * Real.log (U v e)
@@ -165,8 +165,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
         simp only [Finset.mul_sum, Finset.sum_div, ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun e _ => by ring
       rw [hident, le_div_iff₀ hFourLogCPos]
-      have hLogRadical : Real.log (StatementData.abcRadical (a * b * c)) = Real.log (StatementData.abcRadical a) +
-          Real.log (StatementData.abcRadical b)
+      have hLogMul : Real.log (StatementData.abcRadical (a * b * c)) = Real.log (StatementData.abcRadical a) + Real.log (StatementData.abcRadical b)
           + Real.log (StatementData.abcRadical c) := by
         have h := fun y => (Nat.cast_pos.mpr (natural_radical_pos7 y) : (0 : ℝ) < StatementData.abcRadical y)
         rw [natural_radical_mul_of_coprime (Nat.Coprime.mul_right hac.symm hbc.symm).symm, natural_radical_mul_of_coprime hcop]
@@ -175,7 +174,7 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
       have hS1 : (1 - 2 / (r : ℝ)) * (Real.log a + Real.log b + Real.log c) - Real.log (StatementData.abcRadical (a * b * c))
           ≤ ∑ v, ∑ e : Fin r, ((e : ℕ) : ℝ) * Real.log (U v e) := by
         have := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hSumBound25 v
-        rw [hLogRadical]
+        rw [hLogMul]
         simp only [Fin.sum_univ_three, hx0, hx1, hx2] at this ⊢
         linarith
       have hS2 : ∑ v, ∑ e : Fin r, (((e : ℕ) : ℝ) + 1) * Real.log (U v e)
@@ -253,10 +252,10 @@ theorem point_and_weights_reduction : PointAndWeightsOfCoprimePowers := by
           = ((3 : ℝ) * κ + 2) * (Real.log b + Real.log c) / (4 * Real.log c) := by
         push_cast; ring
       rw [hLogRatioBound, le_div_iff₀ hFourLogCPos]
-      have hFirstProduct : 0 ≤ ((3 : ℝ) * κ + 2) * (2 * Real.log b - Real.log c) := mul_nonneg (by positivity) (by linarith)
+      have hNonneg : 0 ≤ ((3 : ℝ) * κ + 2) * (2 * Real.log b - Real.log c) := mul_nonneg (by positivity) (by linarith)
       have hLogRecipLe : Real.log c * (1 / k) ≤ Real.log c * (1 / 4) :=
         mul_le_mul_of_nonneg_left (one_div_le_one_div_of_le (by norm_num) hFourLeK) hLogCPos.le
       have hKappaLogNonneg : 0 ≤ (κ : ℝ) * Real.log c := mul_nonneg (Nat.cast_nonneg _) hLogCPos.le
-      nlinarith [hFirstProduct, hLogRecipLe, hKappaLogNonneg]
+      nlinarith [hNonneg, hLogRecipLe, hKappaLogNonneg]
 
 end ArithmeticCore.AbcCriteria

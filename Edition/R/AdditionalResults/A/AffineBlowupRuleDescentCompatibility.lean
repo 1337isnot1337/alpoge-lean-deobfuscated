@@ -78,11 +78,11 @@ theorem AffineBlowupSequenceRule.center_ne_top_of_open_compat (B : AffineBlowupS
   center_ne_top_of_identity_compat (B k Y p) (hB k Y Y p p (𝟙 Y) (Category.id_comp p))
 
 theorem descended_rule_compatibility (B : AffineBlowupSequenceRule.{u}) : DescendedRuleCompatibilityPrinciple B := by
-  intro hOpenImmersion hfe F hF k _ _ X f _ _ _ K _ _ _ _
-  obtain ⟨W, c, g, hAffine, hWSpec10, hgSmooth, hgFlatPrime, hChartEtale, hLocalMap2, hLocalComp, hLocalCompat, hLocalBound15, hLocalSpec9, hGet,
+  intro resFn hfe F hF k _ _ X f _ _ _ K _ _ _ _
+  obtain ⟨W, c, g, hAffine, hWSpec, hgSmooth, hgFlatPrime, hChartEtale, hLocalMap2, hLocalComp, hLocalCompat, hLocalBound15, hLocalSpec9, hGet,
     hSource4, hTarget4, hMapCompat2⟩ := exists_affine_etale_cover_base_change X f K
   have := hAffine
-  have := hWSpec10
+  have := hWSpec
   have := hgSmooth
   have := hgFlatPrime
   have := hChartEtale
@@ -102,21 +102,21 @@ theorem descended_rule_compatibility (B : AffineBlowupSequenceRule.{u}) : Descen
     is_sequence_pullback_flat_pullback _ _
   have hcomp := hw.comp h0
   rw [hMapCompat2] at hcomp
-  have htMemW : IsSequencePullback c (B k W (c ≫ f)) (F k X f) :=
+  have hPullbackC : IsSequencePullback c (B k W (c ≫ f)) (F k X f) :=
     hF k X f W (c ≫ f) c rfl AlgebraicGeometry.Surjective.surj
-  have weightedDegreeBudget : IsSequencePullback (baseChangeProjection (c ≫ f) K)
+  have hPullbackBase : IsSequencePullback (baseChangeProjection (c ≫ f) K)
       (B K (baseChange2 (c ≫ f) K) (baseChangeStructureMap (c ≫ f) K)) (B k W (c ≫ f)) :=
     hfe k W (c ≫ f) K
-  have hCompUnique := hcomp.unique2 (weightedDegreeBudget.comp htMemW)
-  have hNeTop8 := AffineBlowupSequenceRule.center_ne_top_of_open_compat B hOpenImmersion K (baseChange2 (c ≫ f) K)
+  have hCompUnique := hcomp.unique_up_to_iso (hPullbackBase.comp hPullbackC)
+  have hBaseSpec := AffineBlowupSequenceRule.center_ne_top_of_open_compat B resFn K (baseChange2 (c ≫ f) K)
       (baseChangeStructureMap (c ≫ f) K)
-  have hExpandEq := (BlowupSequence2.IsSequenceIso.trimUnitCenters hCompUnique).trans (BlowupSequence2.trim_iso_of_centers_ne_top _ hNeTop8)
+  have hTrimTrans := (BlowupSequence2.IsSequenceIso.trimUnitCenters hCompUnique).trans (BlowupSequence2.trim_iso_of_centers_ne_top _ hBaseSpec)
   have h₂ : IsSequencePullback g (B K (baseChange2 (c ≫ f) K) (baseChangeStructureMap (c ≫ f) K))
       (F K (baseChange2 f K) (baseChangeStructureMap f K)) :=
     hF K (baseChange2 f K) (baseChangeStructureMap f K) (baseChange2 (c ≫ f) K)
       (baseChangeStructureMap (c ≫ f) K) g hTarget4 AlgebraicGeometry.Surjective.surj
-  have hdesc := IsSequencePullback.exists_factor_of_surjective hw.trimUnitCenters h₂ hExpandEq
-  exact h0.trim_unit_centers.of_equiv3 hdesc
+  have hdesc := IsSequencePullback.descend5 hw.trimUnitCenters h₂ hTrimTrans
+  exact h0.trim_unit_centers.of_sequence_iso hdesc
 
 end SchemeGeometry
 

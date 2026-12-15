@@ -15,16 +15,16 @@ open WeierstrassCurve
 
 open Classical in
 theorem nonsingular_closure_of_singular_add : SingularAddImpliesClosure := by
-  intro hAdd2 p _ W _
+  intro hPrimeAux p _ W _
   have neg_mem (P) (hP : P ∈ importedNonsingularPoints W) : -P ∈ importedNonsingularPoints W := by
     by_contra h
-    exact hAdd2 p W (-P) P h hP (by simpa using zero_mem_nonsingular_points W)
+    exact hPrimeAux p W (-P) P h hP (by simpa using zero_mem_nonsingular_points W)
   let H : AddSubgroup (W.baseChange ℚ_[p]).toAffine.Point :=
     { carrier := importedNonsingularPoints W
       zero_mem' := zero_mem_nonsingular_points W
       add_mem' := fun {P Q} hP hQ ↦ by
         by_contra h
-        exact hAdd2 p W _ _ h (neg_mem Q hQ) (by simpa using hP)
+        exact hPrimeAux p W _ _ h (neg_mem Q hQ) (by simpa using hP)
       neg_mem' := fun {P} hP ↦ neg_mem P hP }
   exact congrArg SetLike.coe (AddSubgroup.closure_eq H)
 

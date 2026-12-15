@@ -51,19 +51,19 @@ private theorem product_map_injective_of_linear_independent {R : Type} [CommRing
     rw [Algebra.TensorProduct.basis_apply, TensorProduct.smul_tmul', smul_eq_mul, mul_one,
       Algebra.TensorProduct.productMap_apply_tmul, Algebra.smul_def]
     rfl
-  have hZeroTerm := linearIndependent_iff'.mp hb _ (fun β => (⟨θ (B.repr t β), hE _⟩ : E))
+  have hCoeffZero := linearIndependent_iff'.mp hb _ (fun β => (⟨θ (B.repr t β), hE _⟩ : E))
     (himage ▸ ht)
-  have hDecomp2 : B.repr t = 0 := by
+  have hReprZero : B.repr t = 0 := by
     ext β
     by_cases hβ : β ∈ (B.repr t).support
-    · have := congrArg Subtype.val (hZeroTerm β hβ)
+    · have := congrArg Subtype.val (hCoeffZero β hβ)
       exact hθ (by simpa using this)
     · simpa using hβ
-  simpa using hDecomp2
+  simpa using hReprZero
 
 end Injective
 
-section LocalModelAtPrime
+section AuxLemmas24
 
 variable {F L : Type} [Field F] [Field L] [Algebra F L] (R : Subalgebra F L) (ev : R →ₐ[F] F)
 
@@ -152,7 +152,7 @@ private theorem val_eq_fraction_value_of_mem {a : L} (ha : a ∈ localFractionSu
   rw [RationalPoint2.val, dite_eq_left ha]
   rfl
 
-end LocalModelAtPrime
+end AuxLemmas24
 
 section Points
 
@@ -209,8 +209,7 @@ private theorem exists_joint_evaluation (e : ∀ j, valuationSubalgebra (O j) �
     have hS : (S : Set ι) ⊆ {i}ᶜ := fun j hj h =>
       hi (by rw [Set.mem_singleton_iff.mp h] at hj; exact hj)
     let μ := Algebra.TensorProduct.productMap (jointSubalgebra P O (S : Set ι)).val (valuationSubalgebraEmbedding P O i)
-    have hμ : Function.Injective μ := product_map_injective_of_linear_independent _ Subtype.val_injective
-        (valuationSubalgebraEmbedding P O i)
+    have hμ : Function.Injective μ := product_map_injective_of_linear_independent _ Subtype.val_injective (valuationSubalgebraEmbedding P O i)
       (P.sub2 {i}ᶜ) (fun r => joint_subalgebra_le_subfield P O hS r.2) (image_independent_over_complement P O i)
     have hrange : μ.range = jointSubalgebra P O (insert i S : Finset ι) := by
       rw [Algebra.TensorProduct.productMap_range, Subalgebra.range_val]
@@ -242,7 +241,7 @@ private theorem pd_mem_joint_subalgebra (hD : ∀ i, ∀ f ∈ (O i).1, D f ∈ 
     simp only [Set.mem_iUnion, Set.mem_range] at ha
     obtain ⟨j, hj, f, rfl⟩ := ha
     change P.pd i (P.x j f.1) ∈ _
-    rw [P.pd_apply_x]
+    rw [P.pdOnVars]
     split_ifs with h
     · subst h
       exact image_mem_joint_subalgebra P O hj ⟨D f.1, hD i f.1 f.2⟩
@@ -263,13 +262,13 @@ end JointEvaluation
 
 open JointEvaluation ArithmeticCore.V in
 theorem joint_evaluation_of_point_properties : ValuationLiftFromPlaces := by
-  intro hVLoc F K _ _ _ _ D ι _ _ P O hD
-  choose φ hφ hc _ using fun i => (hVLoc F K).1 (O i)
+  intro hValData F K _ _ _ _ D ι _ _ P O hD
+  choose φ hφ hc _ using fun i => (hValData F K).1 (O i)
   obtain ⟨ev, homogeneousEvaluation⟩ := exists_joint_evaluation P O (fun i => residueAlgHom (O i) (φ i) (hφ i) (hc i)) Finset.univ
   have hmem : ∀ i, ∀ f ∈ (O i).1, P.x i f ∈ jointSubalgebra P O ((Finset.univ : Finset ι) : Set ι) :=
     fun i f hf => image_mem_joint_subalgebra P O (S := ((Finset.univ : Finset ι) : Set ι)) (by simp) ⟨f, hf⟩
   refine ⟨⟨localFractionSubring _ ev, localEvaluation3 _ ev⟩, ⟨fun i f hf => ?_, fun c => ?_, fun i a ha => ?_,
-    fun a ha hWitness => ?_⟩⟩
+    fun a ha hab2 => ?_⟩⟩
   · have hA := coe_mem_local_ring _ ev ⟨_, hmem i f hf⟩
     refine ⟨hA, ?_⟩
     rw [val_eq_fraction_value_of_mem _ ev hA, fraction_value_coe]
@@ -286,8 +285,8 @@ theorem joint_evaluation_of_point_properties : ValuationLiftFromPlaces := by
     rw [← h1, ← h]
     ring
   · obtain ⟨r, s, hs, h⟩ := (mem_local_ring_iff _ ev).1 ha
-    rw [val_eq_fraction_value_of_mem _ ev ha, fraction_value_eq_div _ ev hs h] at hWitness
-    have hr : ev r ≠ 0 := fun h0 => hWitness (by rw [h0, zero_div])
+    rw [val_eq_fraction_value_of_mem _ ev ha, fraction_value_eq_div _ ev hs h] at hab2
+    have hr : ev r ≠ 0 := fun h0 => hab2 (by rw [h0, zero_div])
     have ha0 : a ≠ 0 := by
       rintro rfl
       rw [zero_mul] at h

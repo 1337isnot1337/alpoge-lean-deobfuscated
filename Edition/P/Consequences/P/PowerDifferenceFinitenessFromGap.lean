@@ -12,7 +12,7 @@ namespace ArithmeticResults
 
 private theorem inv_add_inv_le_five_sixths {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
     (hmn : (m, n) ≠ (2, 2)) : (1 : ℝ) / m + 1 / n ≤ 5 / 6 := by
-  have hNonzero : ¬(m = 2 ∧ n = 2) := fun h => hmn (by rw [h.1, h.2])
+  have hNotBoth : ¬(m = 2 ∧ n = 2) := fun h => hmn (by rw [h.1, h.2])
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   rcases (by omega : 3 ≤ m ∨ 3 ≤ n) with h | h
@@ -41,25 +41,25 @@ theorem power_difference_finite_of_weighted_gap : PowerDifferenceFiniteOfWeighte
   have hxm : (x : ℝ) ^ m ≤ |(A : ℝ) * (x : ℝ) ^ m| := by
     rw [abs_mul, abs_of_nonneg (a := (x : ℝ) ^ m) (by positivity)]
     exact le_mul_of_one_le_left (by positivity) hA1
-  have hyAux3 : (y : ℝ) ^ n ≤ |(B : ℝ) * (y : ℝ) ^ n| := by
+  have hyPowLe : (y : ℝ) ^ n ≤ |(B : ℝ) * (y : ℝ) ^ n| := by
     rw [abs_mul, abs_of_nonneg (a := (y : ℝ) ^ n) (by positivity)]
     exact le_mul_of_one_le_left (by positivity) hB1
   have hx1 : (1 : ℝ) ≤ x := by exact_mod_cast (by omega : 1 ≤ x)
   have hM1 : 1 ≤ M := le_max_of_le_left ((one_le_pow₀ hx1).trans hxm)
-  have hRoot5 : M ^ ((11 : ℕ)⁻¹ : ℝ) ≤ C := by
+  have hMRpowLe : M ^ ((11 : ℕ)⁻¹ : ℝ) ≤ C := by
     refine (Real.rpow_le_rpow_of_exponent_le hM1 ?_).trans h
     have := inv_add_inv_le_five_sixths hm hn hmn
     push_cast
     linarith
   have hMN : M ≤ N := by
     rw [← Real.rpow_inv_natCast_pow (by positivity : 0 ≤ M) (by norm_num : (11 : ℕ) ≠ 0)]
-    exact (pow_le_pow_left₀ (by positivity) hRoot5 11).trans hN
-  have hxFamily : x ^ m ≤ N := by exact_mod_cast hxm.trans ((le_max_left _ _).trans hMN)
-  have hClosed3 : y ^ n ≤ N := by exact_mod_cast hyAux3.trans ((le_max_right _ _).trans hMN)
+    exact (pow_le_pow_left₀ (by positivity) hMRpowLe 11).trans hN
+  have hxPowLe : x ^ m ≤ N := by exact_mod_cast hxm.trans ((le_max_left _ _).trans hMN)
+  have hyPowLeN : y ^ n ≤ N := by exact_mod_cast hyPowLe.trans ((le_max_right _ _).trans hMN)
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (Nat.le_self_pow (by omega) x).trans hxFamily
-  · exact (Nat.le_self_pow (by omega) y).trans hClosed3
-  · exact (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hx m)).trans hxFamily
-  · exact (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hy n)).trans hClosed3
+  · exact (Nat.le_self_pow (by omega) x).trans hxPowLe
+  · exact (Nat.le_self_pow (by omega) y).trans hyPowLeN
+  · exact (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hx m)).trans hxPowLe
+  · exact (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hy n)).trans hyPowLeN
 
 end ArithmeticResults

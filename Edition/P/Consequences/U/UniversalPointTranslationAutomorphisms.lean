@@ -26,23 +26,23 @@ theorem exists_limit_of_approx (S : ProductCompatibility) {g : ℕ} {θ : S.k} (
       S.PointOfSize g Z chartIndex4 ζ T₀ ∧ S.specialisations Z = Set.univ ∧ IntermediateField.adjoin S.E (Set.range ζ) = ⊤ := by
   obtain ⟨-, -, K, _, _, _, _, Z, chartIndex4, ζ, T₀, hDataZ, hloc⟩ := hA
   let K₀ := IntermediateField.adjoin S.E (Set.range ζ)
-  let zetaZero : Fin (S.r + 1) → K₀ := fun l => ⟨ζ l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
-  have hZeroChart : S.ω.InChart2 chartIndex4 zetaZero := by
+  let zetaK : Fin (S.r + 1) → K₀ := fun l => ⟨ζ l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
+  have hInterp : S.ω.InChart2 chartIndex4 zetaK := by
     refine ⟨hDataZ.1.1, Subtype.ext hDataZ.1.2.1, fun i => Subtype.val_injective ?_⟩
-    have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars S.k) zetaZero (S.ρ i)
+    have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars S.k) zetaK (S.ρ i)
     exact this.symm.trans (hDataZ.1.2.2 i)
-  obtain ⟨Z₀, hCoeffZero⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hZeroChart.2.2
-    ⟨chartIndex4, hZeroChart.1, by rw [hZeroChart.2.1]; exact one_ne_zero⟩
-  have hMapEq12 : S.G.map S.homogeneous (K₀.val.restrictScalars S.k) Z₀ = Z :=
-    importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hCoeffZero) hDataZ.2.1
-  refine ⟨K₀, inferInstance, inferInstance, inferInstance, inferInstance, Z₀, chartIndex4, zetaZero, T₀,
-    ⟨hZeroChart, hCoeffZero, AlgebraicIndependent.of_comp K₀.val hDataZ.2.2.1, fun l => ?_⟩, ?_, ?_⟩
+  obtain ⟨Z₀, hZSpec⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hInterp.2.2
+    ⟨chartIndex4, hInterp.1, by rw [hInterp.2.1]; exact one_ne_zero⟩
+  have hMapZ : S.G.map S.homogeneous (K₀.val.restrictScalars S.k) Z₀ = Z :=
+    importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hZSpec) hDataZ.2.1
+  refine ⟨K₀, inferInstance, inferInstance, inferInstance, inferInstance, Z₀, chartIndex4, zetaK, T₀,
+    ⟨hInterp, hZSpec, AlgebraicIndependent.of_comp K₀.val hDataZ.2.2.1, fun l => ?_⟩, ?_, ?_⟩
   · refine exceptional_of_injective_map K₀.val.toRingHom K₀.val.toRingHom.injective ?_
     have h := hDataZ.2.2.2 l
     unfold AlgOfSize2 at h
     convert h using 2 with o
     rcases o with _ | o <;> rfl
-  · rw [← S.locus_map_eq K₀.val Z₀, hMapEq12, hloc]
+  · rw [← S.locus_map_eq K₀.val Z₀, hMapZ, hloc]
   · apply IntermediateField.lift_injective
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     rfl

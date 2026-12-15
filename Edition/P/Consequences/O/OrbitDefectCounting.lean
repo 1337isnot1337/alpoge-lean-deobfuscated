@@ -27,7 +27,7 @@ theorem orbit_defect_sum_of_two_fixed_points {H X : Type*} [Group H] [Finite H] 
       exact Finite.card_range_le _
   have hsum : ∑ ω : MulAction.orbitRel.Quotient H X, Nat.card ω.orbit = Nat.card X := by
     rw [← Nat.card_sigma, Nat.card_congr (MulAction.selfEquivSigmaOrbits' H X)]
-  have hFixedSum : ∑ h : H, Nat.card (MulAction.fixedBy X h) =
+  have hBurnside : ∑ h : H, Nat.card (MulAction.fixedBy X h) =
       Fintype.card (MulAction.orbitRel.Quotient H X) * Nat.card H := by
     simp only [Nat.card_eq_fintype_card]
     exact MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group H X
@@ -39,11 +39,11 @@ theorem orbit_defect_sum_of_two_fixed_points {H X : Type*} [Group H] [Finite H] 
       Finset.card_singleton, smul_eq_mul, Nat.card_eq_fintype_card, mul_comm]
     intro h hh
     exact (Nat.card_coe_set_eq _).trans (h2 h (by simpa using hh))
-  have hAdd2 := Finset.sum_add_distrib (s := Finset.univ)
+  have hSumSplit := Finset.sum_add_distrib (s := Finset.univ)
     (f := fun ω : MulAction.orbitRel.Quotient H X => Nat.card H - Nat.card ω.orbit)
     (g := fun ω => Nat.card ω.orbit)
   simp only [Nat.sub_add_cancel (hle _), Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    hsum] at hAdd2
+    hsum] at hSumSplit
   omega
 
 end ArithmeticResults

@@ -13,7 +13,7 @@ namespace ArithmeticResults.SumProduct2.DistributionIdentities
 open Finset Real
 open scoped Classical
 
-variable {Ω Ω' Ω₁ Ω₂ CommonField α β : Type}
+variable {Ω Ω' Ω₁ Ω₂ OmegaC α β : Type}
 
 theorem entropy_eq_sum_of_image_subset (μ : FiniteDistribution Ω) (X : Ω → α) {s : Finset α} (hs : μ.supp.image X ⊆ s) :
     μ.partitionEntropy X = ∑ x ∈ s, negMulLog (μ.hProb2 fun ω => X ω = x) := by
@@ -44,7 +44,7 @@ theorem uniform_prod_prob_eq_card_ratio (A : Finset Ω₁) (B : Finset Ω₂) (E
     ((FiniteDistribution.uniform2 A).abelianProd (FiniteDistribution.uniform2 B)).hProb2 E = #((A ×ˢ B).filter E) / (#A * #B) := by
   simp [FiniteDistribution.hProb2, FiniteDistribution.abelianProd, FiniteDistribution.uniform2, div_eq_mul_inv, mul_comm]
 
-theorem uniform_triple_fst_snd_prob (A : Finset Ω₁) (B : Finset Ω₂) (C : Finset CommonField) (hC : C.Nonempty)
+theorem uniform_triple_fst_snd_prob (A : Finset Ω₁) (B : Finset Ω₂) (C : Finset OmegaC) (hC : C.Nonempty)
     (E : Ω₁ × Ω₂ → Prop) :
     (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => E (ω.1, ω.2.1)) = ((FiniteDistribution.uniform2 A).abelianProd (FiniteDistribution.uniform2 B)).hProb2 E := by
   rw [uniform_prob_eq_card_filter_div_card, uniform_prod_prob_eq_card_ratio]
@@ -52,10 +52,10 @@ theorem uniform_triple_fst_snd_prob (A : Finset Ω₁) (B : Finset Ω₂) (C : F
     simp only [card_filter, sum_product, sum_mul]
     refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
     split_ifs <;> simp
-  have hCNonneg : (#C : ℝ) ≠ 0 := by exact_mod_cast hC.card_pos.ne'
+  have hCardNe : (#C : ℝ) ≠ 0 := by exact_mod_cast hC.card_pos.ne'
   rw [hcard, card_product, card_product]
   push_cast
-  rw [← mul_assoc, mul_div_mul_right _ _ hCNonneg]
+  rw [← mul_assoc, mul_div_mul_right _ _ hCardNe]
 
 theorem coupling_fst_prob {γ : Type} (μ : FiniteDistribution Ω) (W : Ω → γ) (hμ : μ.IsProbability) (E : Ω → Prop) :
     ((μ.copyFiltration W).hProb2 fun x => E x.1) = μ.hProb2 E := by

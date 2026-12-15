@@ -18,11 +18,11 @@ private lemma coeff_mul_zero_below_sum {x y : R⸨X⸩} {p q : ℤ} (hx : ∀ m 
     (hy : ∀ m < q, y.coeff m = 0) : ∀ m < p + q, (x * y).coeff m = 0 := by
   intro m hm
   rw [HahnSeries.coeff_mul]
-  refine Finset.sum_eq_zero fun ij hij => ?_
+  refine Finset.sum_eq_zero fun pairIdx9 hij => ?_
   rw [Finset.mem_antidiagonal] at hij
-  by_cases h : ij.1 < p
+  by_cases h : pairIdx9.1 < p
   · rw [hx _ h, zero_mul]
-  · rw [hy ij.2 (by omega), mul_zero]
+  · rw [hy pairIdx9.2 (by omega), mul_zero]
 
 private lemma ideal_supported_add {I : Ideal R} {x y : R⸨X⸩} (hx : SupportedIn (I : Set R) x)
     (hy : SupportedIn (I : Set R) y) : SupportedIn (I : Set R) (x + y) := fun n => by
@@ -35,7 +35,7 @@ private lemma ideal_supported_neg {I : Ideal R} {x : R⸨X⸩} (hx : SupportedIn
 private lemma ideal_supported_mul_left {I : Ideal R} (x : R⸨X⸩) {y : R⸨X⸩} (hy : SupportedIn (I : Set R) y) :
     SupportedIn (I : Set R) (x * y) := fun n => by
   rw [HahnSeries.coeff_mul]
-  exact I.sum_mem fun ij _ => I.mul_mem_left _ (hy ij.2)
+  exact I.sum_mem fun pairIdx9 _ => I.mul_mem_left _ (hy pairIdx9.2)
 
 private lemma ideal_supported_mul_right {I : Ideal R} {x : R⸨X⸩} (y : R⸨X⸩) (hx : SupportedIn (I : Set R) x) :
     SupportedIn (I : Set R) (x * y) := by
@@ -44,7 +44,7 @@ private lemma ideal_supported_mul_right {I : Ideal R} {x : R⸨X⸩} (y : R⸨X�
 private lemma mul_supported_in_ideal_sq {I : Ideal R} {x y : R⸨X⸩} (hx : SupportedIn (I : Set R) x)
     (hy : SupportedIn (I : Set R) y) : SupportedIn ((I ^ 2 : Ideal R) : Set R) (x * y) := fun n => by
   rw [HahnSeries.coeff_mul]
-  exact Ideal.sum_mem _ fun ij _ => by rw [pow_two]; exact Ideal.mul_mem_mul (hx ij.1) (hy ij.2)
+  exact Ideal.sum_mem _ fun pairIdx9 _ => by rw [pow_two]; exact Ideal.mul_mem_mul (hx pairIdx9.1) (hy pairIdx9.2)
 
 private lemma coeff_mem_of_single_coeff_mem {S : Type} [CommRing S] (F : R⸨X⸩ →+ S⸨X⸩)
     (A : AddSubgroup S)
@@ -69,13 +69,13 @@ private lemma coeff_mem_of_single_coeff_mem {S : Type} [CommRing S] (F : R⸨X�
   exact A.sum_mem fun k _ => hs k _ n
 
 private lemma single_induction2 (P : R⸨X⸩ → Prop) (h0 : ∀ c, P (single 0 c))
-    (hInd2 : ∀ (k : ℤ) c, P (single k c) → P (single (k + 1) c))
-    (hCompare2 : ∀ (k : ℤ) c, P (single k c) → P (single (k - 1) c)) (k : ℤ) (c : R) :
+    (hSucc6 : ∀ (k : ℤ) c, P (single k c) → P (single (k + 1) c))
+    (hPred4 : ∀ (k : ℤ) c, P (single k c) → P (single (k - 1) c)) (k : ℤ) (c : R) :
     P (single k c) := by
   induction k using Int.induction_on with
   | zero => exact h0 c
-  | succ k ih => exact hInd2 _ _ ih
-  | pred k ih => exact hCompare2 _ _ ih
+  | succ k ih => exact hSucc6 _ _ ih
+  | pred k ih => exact hPred4 _ _ ih
 
 private lemma single_zero_eq_algebra_map (c : R) : (single 0 c : R⸨X⸩) = algebraMap R R⸨X⸩ c := by
   simp [HahnSeries.algebraMap_apply']
@@ -109,10 +109,10 @@ private lemma single_pred_eq_mul (k : ℤ) (c : R) :
   rw [HahnSeries.single_mul_single, mul_one, sub_eq_add_neg]
 
 private lemma single_of_mul_closed (P : R⸨X⸩ → Prop) (h0 : ∀ c, P (single 0 c))
-    (hmul : ∀ a b, P a → P b → P (a * b)) (hX : P (single 1 1)) (hXCoordNondeg : P (single (-1) 1))
+    (hmul : ∀ a b, P a → P b → P (a * b)) (hX : P (single 1 1)) (hPhiInv2 : P (single (-1) 1))
     (k : ℤ) (c : R) : P (single k c) :=
   single_induction2 P h0 (fun k c h => by rw [single_succ_eq_mul]; exact hmul _ _ h hX)
-    (fun k c h => by rw [single_pred_eq_mul]; exact hmul _ _ h hXCoordNondeg) k c
+    (fun k c h => by rw [single_pred_eq_mul]; exact hmul _ _ h hPhiInv2) k c
 
 private lemma leading_scaled_auto_refl : IsLeadingScaledAuto (1 : Rˣ) (AlgEquiv.refl : R⸨X⸩ ≃ₐ[R] R⸨X⸩) :=
   fun n y hy => ⟨hy, by rw [one_zpow, Units.val_one, one_mul]; rfl⟩
@@ -121,17 +121,17 @@ private lemma leading_scaled_auto_symm {μ : Rˣ} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X
     IsLeadingScaledAuto μ⁻¹ Φ.symm := by
   intro n y hy
   have hyz : Φ (Φ.symm y) = y := Φ.apply_symm_apply y
-  have hLow4 : ∀ m < n, (Φ.symm y).coeff m = 0 := by
+  have hCoeffZero : ∀ m < n, (Φ.symm y).coeff m = 0 := by
     intro m hm
-    by_contra hFirstMoment
-    have hZero : Φ.symm y ≠ 0 := fun h => hFirstMoment (by rw [h, HahnSeries.coeff_zero])
-    have hValEq : (Φ.symm y).order < n :=
-      lt_of_le_of_lt (HahnSeries.order_le_of_coeff_ne_zero hFirstMoment) hm
+    by_contra hCoeffNe21
+    have hSymmNe : Φ.symm y ≠ 0 := fun h => hCoeffNe21 (by rw [h, HahnSeries.coeff_zero])
+    have hOrderLt : (Φ.symm y).order < n :=
+      lt_of_le_of_lt (HahnSeries.order_le_of_coeff_ne_zero hCoeffNe21) hm
     have h := (hΦ (Φ.symm y).order (Φ.symm y) fun m hm => HahnSeries.coeff_eq_zero_of_lt_order hm).2
-    rw [hyz, hy _ hValEq] at h
-    exact hZero (HahnSeries.coeff_order_eq_zero.1 ((Units.mul_right_eq_zero _).1 h.symm))
-  refine ⟨hLow4, ?_⟩
-  have h2 := (hΦ n (Φ.symm y) hLow4).2
+    rw [hyz, hy _ hOrderLt] at h
+    exact hSymmNe (HahnSeries.coeff_order_eq_zero.1 ((Units.mul_right_eq_zero _).1 h.symm))
+  refine ⟨hCoeffZero, ?_⟩
+  have h2 := (hΦ n (Φ.symm y) hCoeffZero).2
   rw [hyz] at h2
   rw [h2, ← mul_assoc, ← Units.val_mul, inv_zpow, inv_mul_cancel, Units.val_one, one_mul]
 
@@ -172,7 +172,7 @@ private lemma exists_rescaling_auto (hex : UniqueAutoFromUniformizer) (μ : Rˣ)
   obtain ⟨Φ, ⟨hΦ, hX⟩, -⟩ := hex R μ (single 1 (μ : R)) (HahnSeries.coeff_single_same _ _)
     (fun n hn => HahnSeries.coeff_single_of_ne (by omega))
   refine ⟨Φ, hΦ, fun y n => ?_⟩
-  have hXCoordNondeg : Φ (single (-1) 1) = single (-1) ((μ⁻¹ : Rˣ) : R) := by
+  have hPhiInv2 : Φ (single (-1) 1) = single (-1) ((μ⁻¹ : Rˣ) : R) := by
     refine eq_of_mul_eq_one (w := single 1 (μ : R)) ?_ ?_
     · rw [← hX, ← map_mul, single_one_mul_single_neg_one, map_one]
     · rw [HahnSeries.single_mul_single, ← Units.val_mul, mul_inv_cancel, Units.val_one]; rfl
@@ -186,7 +186,7 @@ private lemma exists_rescaling_auto (hex : UniqueAutoFromUniformizer) (μ : Rˣ)
         Units.val_mul]
       congr 1; ring
     · simp only [rescale_single] at h ⊢
-      rw [single_pred_eq_mul, map_mul, h, hXCoordNondeg, HahnSeries.single_mul_single, ← sub_eq_add_neg,
+      rw [single_pred_eq_mul, map_mul, h, hPhiInv2, HahnSeries.single_mul_single, ← sub_eq_add_neg,
         zpow_sub_one, Units.val_mul]
       congr 1; ring
   have key := coeff_mem_of_single_coeff_mem ((Φ : R⸨X⸩ →+* R⸨X⸩).toAddMonoidHom - scaleLaurentCoeffs μ) ⊥
@@ -228,20 +228,20 @@ private lemma leading_scaled_auto_base_change (hex : UniqueAutoFromUniformizer) 
     (R' : Type) [CommRing R'] (ρ : R →+* R') : ∃ Φ' : R'⸨X⸩ ≃ₐ[R'] R'⸨X⸩,
       IsLeadingScaledAuto (Units.map (ρ : R →* R') μ) Φ' ∧ ∀ y : R⸨X⸩, Φ' (y.map ρ) = (Φ y).map ρ := by
   have hu := hΦ 1 (single 1 1) fun m hm => HahnSeries.coeff_single_of_ne (by omega)
-  obtain ⟨Φ', ⟨hPhiAux, hX'⟩, -⟩ := hex R' (Units.map (ρ : R →* R') μ) ((Φ (single 1 1)).map ρ)
+  obtain ⟨Φ', ⟨hPhiIso, hX'⟩, -⟩ := hex R' (Units.map (ρ : R →* R') μ) ((Φ (single 1 1)).map ρ)
     (by rw [HahnSeries.map_coeff, hu.2, HahnSeries.coeff_single_same, mul_one, zpow_one]; rfl)
     (fun n hn => by rw [HahnSeries.map_coeff, hu.1 n hn, map_zero])
-  refine ⟨Φ', hPhiAux, fun y => ?_⟩
+  refine ⟨Φ', hPhiIso, fun y => ?_⟩
   have hX : Φ' ((single 1 1 : R⸨X⸩).map ρ) = (Φ (single 1 1)).map ρ := by
     rw [map_single3, map_one, hX']
-  have hXCoordNondeg : Φ' ((single (-1) 1 : R⸨X⸩).map ρ) = (Φ (single (-1) 1)).map ρ := by
+  have hPhiInv2 : Φ' ((single (-1) 1 : R⸨X⸩).map ρ) = (Φ (single (-1) 1)).map ρ := by
     refine eq_of_mul_eq_one (w := (Φ (single 1 1)).map ρ) ?_ ?_
     · rw [← hX, ← map_mul, ← laurent_map_mul, single_one_mul_single_neg_one, laurent_map_one,
         map_one]
     · rw [← laurent_map_mul, ← map_mul, single_one_mul_single_neg_one, map_one, laurent_map_one]
   have hs : ∀ (k : ℤ) (c : R), Φ' ((single k c : R⸨X⸩).map ρ) = (Φ (single k c)).map ρ := by
     refine single_of_mul_closed (fun y => Φ' (y.map ρ) = (Φ y).map ρ) (fun c => ?_)
-      (fun a b ha hb => ?_) hX hXCoordNondeg
+      (fun a b ha hb => ?_) hX hPhiInv2
     · rw [map_single3, single_zero_eq_algebra_map, single_zero_eq_algebra_map, Φ'.commutes, Φ.commutes,
         ← single_zero_eq_algebra_map, ← single_zero_eq_algebra_map, map_single3]
     · rw [laurent_map_mul, map_mul, ha, hb, map_mul, laurent_map_mul]
@@ -252,7 +252,7 @@ private lemma leading_scaled_auto_base_change (hex : UniqueAutoFromUniformizer) 
       have h1 : ∀ m < N, (z.map ρ).coeff m = 0 := fun m hm => by
         rw [HahnSeries.map_coeff, hz m hm, map_zero]
       simp only [F, AddMonoidHom.mk'_apply, HahnSeries.coeff_sub, HahnSeries.map_coeff,
-        (hPhiAux N _ h1).1 m hm, (hΦ N z hz).1 m hm, map_zero, sub_zero])
+        (hPhiIso N _ h1).1 m hm, (hΦ N z hz).1 m hm, map_zero, sub_zero])
     (fun k c n => by simp only [F, AddMonoidHom.mk'_apply, hs, sub_self, HahnSeries.coeff_zero,
       AddSubgroup.zero_mem])
   ext n
@@ -270,15 +270,15 @@ private lemma scaled_auto_first_order_congruence {μ : Rˣ} {Φ : R⸨X⸩ ≃�
     SupportedIn (I : Set R) (Φ y - y) ∧ SupportedIn ((I ^ 2 : Ideal R) : Set R)
       (Φ y - y - (Φ (single 1 1) - single 1 1) * LaurentSeries.derivative R y) := by
   set X : R⸨X⸩ := single 1 1 with hLiftEq
-  set prefixPartitionSum : R⸨X⸩ := single (-1) 1 with single_mul_eq
-  set u := Φ X with huEq
-  set v := Φ prefixPartitionSum with hvDef
-  have hXMulPrefix : X * prefixPartitionSum = 1 := single_one_mul_single_neg_one
-  have huv : u * v = 1 := by rw [huEq, hvDef, ← map_mul, hXMulPrefix, map_one]
-  have hSubPrefixSupported : SupportedIn (I : Set R) (v - prefixPartitionSum) := by
-    rw [show v - prefixPartitionSum = -(prefixPartitionSum * v) * (u - X) by linear_combination prefixPartitionSum * huv - v * hXMulPrefix]
+  set invX : R⸨X⸩ := single (-1) 1 with single_mul_eq
+  set u := Φ X with huDef7
+  set v := Φ invX with hvDef
+  have hXMulPrefix : X * invX = 1 := single_one_mul_single_neg_one
+  have huv : u * v = 1 := by rw [huDef7, hvDef, ← map_mul, hXMulPrefix, map_one]
+  have hSubPrefixSupported : SupportedIn (I : Set R) (v - invX) := by
+    rw [show v - invX = -(invX * v) * (u - X) by linear_combination invX * huv - v * hXMulPrefix]
     exact ideal_supported_mul_left _ he
-  have hPrefixSubSupported : SupportedIn (I : Set R) (prefixPartitionSum - v) := by rw [← neg_sub]; exact ideal_supported_neg hSubPrefixSupported
+  have hPrefixSubSupported : SupportedIn (I : Set R) (invX - v) := by rw [← neg_sub]; exact ideal_supported_neg hSubPrefixSupported
   have hs : ∀ (k : ℤ) (c : R), SupportedIn (I : Set R) (Φ (single k c) - single k c) ∧
       SupportedIn ((I ^ 2 : Ideal R) : Set R) (Φ (single k c) - single k c -
         (u - X) * LaurentSeries.derivative R (single k c)) := by
@@ -306,7 +306,7 @@ private lemma scaled_auto_first_order_congruence {μ : Rˣ} {Φ : R⸨X⸩ ≃�
         exact ideal_supported_add (ideal_supported_mul_right X h2) (mul_supported_in_ideal_sq h1 he)
     · obtain ⟨h1, h2⟩ := h
       have hd : LaurentSeries.derivative R (single (k - 1) c) =
-          LaurentSeries.derivative R (single k c) * prefixPartitionSum - single k c * prefixPartitionSum * prefixPartitionSum := by
+          LaurentSeries.derivative R (single k c) * invX - single k c * invX * invX := by
         rw [derivative_single, derivative_single, single_mul_eq, HahnSeries.single_mul_single,
           HahnSeries.single_mul_single, HahnSeries.single_mul_single,
           show k - 1 + -1 = k - 1 - 1 by ring, show k + -1 + -1 = k - 1 - 1 by ring,
@@ -315,15 +315,15 @@ private lemma scaled_auto_first_order_congruence {μ : Rˣ} {Φ : R⸨X⸩ ≃�
       have hm : Φ (single (k - 1) c) = Φ (single k c) * v := by rw [single_pred_eq_mul, map_mul]
       refine ⟨?_, ?_⟩
       · rw [show Φ (single (k - 1) c) - single (k - 1) c = (Φ (single k c) - single k c) * v +
-          single k c * (v - prefixPartitionSum) by rw [hm, single_pred_eq_mul]; ring]
+          single k c * (v - invX) by rw [hm, single_pred_eq_mul]; ring]
         exact ideal_supported_add (ideal_supported_mul_right v h1) (ideal_supported_mul_left _ hSubPrefixSupported)
       · rw [show Φ (single (k - 1) c) - single (k - 1) c -
             (u - X) * LaurentSeries.derivative R (single (k - 1) c) =
-          single k c * (prefixPartitionSum * ((u - X) * (prefixPartitionSum - v))) +
+          single k c * (invX * ((u - X) * (invX - v))) +
             (Φ (single k c) - single k c - (u - X) * LaurentSeries.derivative R (single k c)) * v +
-            LaurentSeries.derivative R (single k c) * ((u - X) * (v - prefixPartitionSum)) by
+            LaurentSeries.derivative R (single k c) * ((u - X) * (v - invX)) by
           rw [hm, hd, single_pred_eq_mul]
-          linear_combination (single k c * prefixPartitionSum) * huv - (single k c * v) * hXMulPrefix]
+          linear_combination (single k c * invX) * huv - (single k c * v) * hXMulPrefix]
         exact ideal_supported_add (ideal_supported_add (ideal_supported_mul_left _ (ideal_supported_mul_left _ (mul_supported_in_ideal_sq he hPrefixSubSupported)))
           (ideal_supported_mul_right v h2)) (ideal_supported_mul_left _ (mul_supported_in_ideal_sq he hSubPrefixSupported))
   have heN := uniformizer_diff_zero_below_one hΦ

@@ -57,14 +57,14 @@ theorem valuation_det_mul_minor_le {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix 
     ⟨_, inferInstance, ((Equiv.ofInjective J inj).sumCongr (Equiv.refl _)).trans (Equiv.sumCompl (· ∈ Set.range J)), rfl⟩
   have b' : ∀ g : Fin r' ⊕ κ ≃ Fin r, ∏ a, v (μ (g (.inl a))) ≤ β := fun g =>
     (prod_map univ ⟨_, g.injective.comp Sum.inl_injective⟩ fun i => v (μ i)).ge.trans (b _ (by simp))
-  have hPos13 : 0 ≤ β * ∏ i, n i := mul_nonneg ((prod_nonneg fun _ _ => v.nonneg _).trans (b' e)) (prod_nonneg fun i _ => n0 i)
+  have hBetaProdNonneg : 0 ≤ β * ∏ i, n i := mul_nonneg ((prod_nonneg fun _ _ => v.nonneg _).trans (b' e)) (prod_nonneg fun i _ => n0 i)
   have p : ∀ i a, v ((diagonal μ * A * Z) i a) ≤ w r * (v (μ i) * n i) := fun i a => by
     rw [Matrix.mul_assoc, diagonal_mul, map_mul, mul_left_comm, mul_apply]
     refine mul_le_mul_of_nonneg_left ((hw _ _ _ (n0 i) fun j => ?_).trans_eq (by rw [Fintype.card_fin])) (v.nonneg _)
     rw [map_mul]
     exact (mul_le_of_le_one_right (v.nonneg _) (z j a)).trans (hn i j)
   rw [← map_mul, det_mul_minor_eq_det_from_cols_mul_det (h.trans (Matrix.mul_assoc _ Z M).symm) e, map_mul, det_apply']
-  refine mul_le_mul_of_nonneg_right ((hw _ _ (w r ^ r' * (β * ∏ i, n i)) (mul_nonneg (pow_nonneg (hWeightNonneg14 r) _) hPos13) fun σ => ?_).trans ?_) (v.nonneg _)
+  refine mul_le_mul_of_nonneg_right ((hw _ _ (w r ^ r' * (β * ∏ i, n i)) (mul_nonneg (pow_nonneg (hWeightNonneg14 r) _) hBetaProdNonneg) fun σ => ?_).trans ?_) (v.nonneg _)
   · have s : v ((Equiv.Perm.sign σ : ℤ) : K) = 1 := by rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with q | q <;> simp [q]
     rw [map_mul, s, one_mul, map_prod, Fintype.prod_sum_type, ← (σ.trans e).prod_comp n, Fintype.prod_sum_type, ← mul_assoc, ← mul_assoc]
     refine mul_le_mul ((prod_le_prod₀ (fun _ _ => v.nonneg _) fun a _ => p (e (σ (.inl a))) a).trans ?_) (prod_le_prod₀ (fun _ _ => v.nonneg _) fun k _ => hn _ _)
@@ -72,7 +72,7 @@ theorem valuation_det_mul_minor_le {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix 
     rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, mul_assoc]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (b' (σ.trans e)) (prod_nonneg fun _ _ => n0 _)) (pow_nonneg (hWeightNonneg14 r) _)
   · rw [Fintype.card_perm, Fintype.card_congr e, Fintype.card_fin, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (hW (by simpa using Fintype.card_le_of_injective _ inj)) hPos13
+    exact mul_le_mul_of_nonneg_right (hW (by simpa using Fintype.card_le_of_injective _ inj)) hBetaProdNonneg
 theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (Fin r') K} {l l' : Fin r → K} {n n' : Fin r → ℝ} {α α' : ℝ} (hn : ∀ i j, v (A i j) ≤ n i)
     (hn' : ∀ i j, v (A' i j) ≤ n' i) (d : A.det ≠ 0) (d' : A'.det ≠ 0) (t : Function.Injective T.mulVec) (hLNeZero2 : ∀ i, l i ≠ 0) (h : A * S = diagonal l * A * T)
     (h' : A' * S = diagonal l' * A' * T) (α0 : 0 < α) (b : ∀ I : Finset (Fin r), I.card = r' → α ≤ ∏ i ∈ I, v (l i) ∧ ∏ i ∈ I, v (l' i) ≤ α') :
@@ -95,12 +95,12 @@ theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matr
   have c := mul_pos (v.pos d) (v.pos j)
   have c' := mul_pos (v.pos d') (v.pos j')
   have o := left_ne_zero_of_mul (c'.trans_le a').ne'
-  have hExponentPos := left_ne_zero_of_mul o
+  have hLeftNeZero := left_ne_zero_of_mul o
   have x := Real.log_le_log c a
   have x' := Real.log_le_log c' a'
-  rw [Real.log_mul (v.pos d).ne' (v.pos j).ne', Real.log_mul (mul_ne_zero hExponentPos (mul_pos (inv_pos.2 α0) N).ne') (v.pos j').ne', Real.log_mul hExponentPos (mul_pos (inv_pos.2 α0) N).ne',
+  rw [Real.log_mul (v.pos d).ne' (v.pos j).ne', Real.log_mul (mul_ne_zero hLeftNeZero (mul_pos (inv_pos.2 α0) N).ne') (v.pos j').ne', Real.log_mul hLeftNeZero (mul_pos (inv_pos.2 α0) N).ne',
     Real.log_mul (inv_pos.2 α0).ne' N.ne', Real.log_inv, Real.log_prod fun i _ => (pos hn d i).ne'] at x
-  rw [Real.log_mul (v.pos d').ne' (v.pos j').ne', Real.log_mul o (v.pos j).ne', Real.log_mul hExponentPos (right_ne_zero_of_mul o),
+  rw [Real.log_mul (v.pos d').ne' (v.pos j').ne', Real.log_mul o (v.pos j).ne', Real.log_mul hLeftNeZero (right_ne_zero_of_mul o),
     Real.log_mul (left_ne_zero_of_mul (right_ne_zero_of_mul o)) N'.ne', Real.log_prod fun i _ => (pos hn' d' i).ne'] at x'
   linarith
 omit hWeightNonneg14 hw hW

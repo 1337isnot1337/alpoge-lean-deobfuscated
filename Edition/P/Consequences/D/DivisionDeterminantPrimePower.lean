@@ -14,22 +14,22 @@ namespace ArithmeticResults
 
 open MvPolynomial
 
-private theorem exists_double_root_mod_p (A B : ℤ) (p : ℕ) (hp : p.Prime) (hFifth : 5 ≤ p)
-    (hpAux : (p : ℤ) ∣ shortDiscriminantFactor A B) :
+private theorem exists_double_root_mod_p (A B : ℤ) (p : ℕ) (hp : p.Prime) (hFiveLeP4 : 5 ≤ p)
+    (hpDvdDiscrFactor : (p : ℤ) ∣ shortDiscriminantFactor A B) :
     ∃ x₀ : ℤ, (p : ℤ) ∣ x₀ ^ 3 + A * x₀ + B ∧ (p : ℤ) ∣ 3 * x₀ ^ 2 + A := by
   have := Fact.mk hp
   have hD : 4 * (A : ZMod p) ^ 3 + 27 * (B : ZMod p) ^ 2 = 0 := by
-    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hpAux
+    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hpDvdDiscrFactor
     rw [shortDiscriminantFactor] at this
     push_cast at this
     exact this
-  have hUpper : ∀ m : ℕ, m < 5 → 0 < m → ((m : ℕ) : ZMod p) ≠ 0 := by
+  have hSmallNe : ∀ m : ℕ, m < 5 → 0 < m → ((m : ℕ) : ZMod p) ≠ 0 := by
     intro m hm hm0 h
     rw [ZMod.natCast_eq_zero_iff] at h
     have := Nat.le_of_dvd hm0 h
     omega
-  have h2 : (2 : ZMod p) ≠ 0 := by exact_mod_cast hUpper 2 (by norm_num) (by norm_num)
-  have h3 : (3 : ZMod p) ≠ 0 := by exact_mod_cast hUpper 3 (by norm_num) (by norm_num)
+  have h2 : (2 : ZMod p) ≠ 0 := by exact_mod_cast hSmallNe 2 (by norm_num) (by norm_num)
+  have h3 : (3 : ZMod p) ≠ 0 := by exact_mod_cast hSmallNe 3 (by norm_num) (by norm_num)
   suffices h : ∃ x : ZMod p, x ^ 3 + A * x + B = 0 ∧ 3 * x ^ 2 + A = 0 by
     obtain ⟨x, h1, h2⟩ := h
     obtain ⟨x₀, rfl⟩ := ZMod.intCast_surjective x
@@ -40,25 +40,25 @@ private theorem exists_double_root_mod_p (A B : ℤ) (p : ℕ) (hp : p.Prime) (h
   by_cases hA : (A : ZMod p) = 0
   · have hB : (B : ZMod p) = 0 := by
       rw [hA] at hD
-      have hPow27 : (27 : ZMod p) ≠ 0 := by
+      have hTwentySevenNe : (27 : ZMod p) ≠ 0 := by
         have : (27 : ZMod p) = 3 ^ 3 := by norm_num
         rw [this]; exact pow_ne_zero 3 h3
-      have hTwoLe : 27 * (B : ZMod p) ^ 2 = 0 := by simpa using hD
-      exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp ((mul_eq_zero.mp hTwoLe).resolve_left hPow27)
+      have hDiscZero : 27 * (B : ZMod p) ^ 2 = 0 := by simpa using hD
+      exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp ((mul_eq_zero.mp hDiscZero).resolve_left hTwentySevenNe)
     exact ⟨0, by simp [hB], by simp [hA]⟩
-  · have hHalf3 : (2 * A : ZMod p) ≠ 0 := mul_ne_zero h2 hA
+  · have hTwoANe : (2 * A : ZMod p) ≠ 0 := mul_ne_zero h2 hA
     refine ⟨-3 * B / (2 * A), ?_, ?_⟩
     · set x : ZMod p := -3 * B / (2 * A)
       have hx : 2 * A * x = -3 * B := by simp only [x]; field_simp
       have e : (2 * A : ZMod p) ^ 3 * (x ^ 3 + A * x + B) = 0 := by
         linear_combination ((2 * A * x) ^ 2 - 3 * B * (2 * A * x) + 9 * B ^ 2 + 4 * A ^ 3) * hx
           - B * hD
-      exact (mul_eq_zero.mp e).resolve_left (pow_ne_zero 3 hHalf3)
+      exact (mul_eq_zero.mp e).resolve_left (pow_ne_zero 3 hTwoANe)
     · set x : ZMod p := -3 * B / (2 * A)
       have hx : 2 * A * x = -3 * B := by simp only [x]; field_simp
       have e : (2 * A : ZMod p) ^ 2 * (3 * x ^ 2 + A) = 0 := by
         linear_combination 3 * (2 * A * x - 3 * B) * hx + hD
-      exact (mul_eq_zero.mp e).resolve_left (pow_ne_zero 2 hHalf3)
+      exact (mul_eq_zero.mp e).resolve_left (pow_ne_zero 2 hTwoANe)
 
 private def weightedPowerIdeal (q : ℤ) (m : ℕ) : Ideal (MvPolynomial (Fin 2) ℤ) where
   carrier := {G | ∀ s : Fin 2 →₀ ℕ, q ^ (m - s 0) ∣ G.coeff s}
@@ -288,10 +288,10 @@ private theorem eval_homogeneous_binary {G : MvPolynomial (Fin 2) ℤ} {d : ℕ}
   rw [eval_eq']
   have hsub : G.support ⊆ (Finset.range (d + 1)).image (binaryExponent2 d) := by
     intro s hs
-    have hdeg : s.degree = d := by
+    have hDegEq : s.degree = d := by
       by_contra h
       exact (mem_support_iff.mp hs) (hG.coeff_eq_zero h)
-    rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hdeg
+    rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hDegEq
     refine Finset.mem_image.mpr ⟨s 0, Finset.mem_range.mpr (by omega), ?_⟩
     ext i
     fin_cases i
@@ -323,20 +323,20 @@ private theorem sum_range_sub_eq (n k : ℕ) (h : n ≤ k) :
     omega
 
 theorem prime_pow_dvd_det : BadPrimeDeterminantDivisibility := by
-  intro A B _ p hp hFifth hpAux j hj v
-  obtain ⟨x₀, hf, hd⟩ := exists_double_root_mod_p A B p hp hFifth hpAux
+  intro A B _ p hp hFiveLeP4 hpDvdDiscrFactor j hj v
+  obtain ⟨x₀, hf, hd⟩ := exists_double_root_mod_p A B p hp hFiveLeP4 hpDvdDiscrFactor
   have hnk : 4 ^ (j - 1) ≤ 4 ^ j := Nat.pow_le_pow_right (by norm_num) (Nat.sub_le j 1)
   have hk : 1 ≤ 4 ^ j := Nat.one_le_pow _ _ (by norm_num)
   have hcard : Fintype.card (Fin j → Fin 4) = 4 ^ j := by simp
   let e : (Fin j → Fin 4) ≃ Fin (4 ^ j) := Fintype.equivFinOfCardEq hcard
   let w : (Fin j → Fin 4) → Fin 2 → ℤ := fun b => ![v b 0 - x₀ * v b 1, v b 1]
-  let leftMatrix : Matrix (Fin j → Fin 4) (Fin j → Fin 4) ℤ := Matrix.of fun a c =>
+  let evalMatrix : Matrix (Fin j → Fin 4) (Fin j → Fin 4) ℤ := Matrix.of fun a c =>
     (shiftedIterateMonomial A B x₀ j a).coeff (binaryExponent2 (4 ^ j - 1) (e c))
-  let rightMatrix : Matrix (Fin j → Fin 4) (Fin j → Fin 4) ℤ := Matrix.of fun c b =>
+  let transMatrix : Matrix (Fin j → Fin 4) (Fin j → Fin 4) ℤ := Matrix.of fun c b =>
     w b 0 ^ (e c : ℕ) * w b 1 ^ (4 ^ j - 1 - (e c : ℕ))
-  have hM : duplicationEvaluationMatrix A B j v = leftMatrix * rightMatrix := by
+  have hM : duplicationEvaluationMatrix A B j v = evalMatrix * transMatrix := by
     ext a b
-    simp only [duplicationEvaluationMatrix, Matrix.of_apply, Matrix.mul_apply, leftMatrix, rightMatrix]
+    simp only [duplicationEvaluationMatrix, Matrix.of_apply, Matrix.mul_apply, evalMatrix, transMatrix]
     rw [← eval_shearForm A B x₀ j a (v b),
       eval_homogeneous_binary (shifted_iterate_monomial_is_homogeneous A B x₀ j a),
       Nat.sub_add_cancel hk, Finset.sum_range]
@@ -347,13 +347,13 @@ theorem prime_pow_dvd_det : BadPrimeDeterminantDivisibility := by
     simp only [w]
   rw [hM, Matrix.det_mul]
   refine Dvd.dvd.mul_right ?_ _
-  have hcol : ∀ a c, (p : ℤ) ^ (4 ^ (j - 1) - 1 - (e c : ℕ)) ∣ leftMatrix a c := by
+  have hcol : ∀ a c, (p : ℤ) ^ (4 ^ (j - 1) - 1 - (e c : ℕ)) ∣ evalMatrix a c := by
     intro a c
     have := mem_weightedPowerIdeal.mp
       (shiftIdeal_pow_le _ _ (shearForm_mem_pow A B x₀ p hf hd j hj a))
       (binaryExponent2 (4 ^ j - 1) (e c))
     rwa [binaryExponent_zero] at this
-  have h := prod_dvd_det_of_col_dvd leftMatrix _ hcol
+  have h := prod_dvd_det_of_col_dvd evalMatrix _ hcol
   rwa [Finset.prod_pow_eq_pow_sum,
     Equiv.sum_comp e (fun t : Fin (4 ^ j) => 4 ^ (j - 1) - 1 - (t : ℕ)),
     Fin.sum_univ_eq_sum_range (fun t => 4 ^ (j - 1) - 1 - t),

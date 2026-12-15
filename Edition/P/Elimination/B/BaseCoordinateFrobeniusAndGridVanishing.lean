@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
-namespace LowestLayerExtraction
+namespace Basic5
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
 
@@ -164,9 +164,9 @@ theorem addition_coeff_mod_pow [Finite ι] [CharP K p] {m : ℕ} {β : WittMulti
       pow_dvd_addition_monomial_support m b c hk v,
     ordinary_addition_coeff_zero]
 
-end LowestLayerExtraction
+end Basic5
 
-open LowestLayerExtraction in
+open Basic5 in
 theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
   classical
   intro p _ K _ _ r m G γ hG hs hγ
@@ -214,23 +214,23 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
     rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
-    obtain ⟨a, ha, hLe4, rfl⟩ := hHs b hb
+    obtain ⟨a, ha, hMem223, rfl⟩ := hHs b hb
     refine PolynomialElimination.exists_up_of_ne_zero (fun l l' hl =>
         congrArg (fun w : CoordIndex (constantDepth r (m + 1)) => w.1.1) hl)
       (fun w hw => ?_) fun l => ?_
     · have hw0 : w.1.2 ≠ 0 := fun h => hw ⟨w.1.1, Subtype.ext (Prod.ext rfl h.symm)⟩
       rw [tsub_apply, hOffZeroLevelVanish a ha w hw0, zero_tsub]
-    · rw [tsub_apply, ← hLe4]
+    · rw [tsub_apply, ← hMem223]
       simp only [constantDepth, Nat.add_sub_cancel, indexMod, mapRange_apply]
       exact Nat.dvd_sub_mod _
   have hIndexWeightEq : ∀ b ∈ H.support, indexWeight p 1 b = γ - indexWeight p 1 β := fun b hb => by
-    obtain ⟨a, ha, hLe4, rfl⟩ := hHs b hb
+    obtain ⟨a, ha, hMem223, rfl⟩ := hHs b hb
     have e : indexWeight p 1 a = indexWeight p 1 (a - β) + indexWeight p 1 β := by
-      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hLe4)]
+      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hMem223)]
       exact map_add _ _ _
     have := mem_exactWeight_iff.1 hγ a ha
     linarith
-  have hSupportWeight : ∀ a ∈ h.support, (Finsupp.weight (1 : Fin r → ℕ) a : ℝ) = γ - indexWeight p 1 β :=
+  have hSupportWeightEq : ∀ a ∈ h.support, (Finsupp.weight (1 : Fin r → ℕ) a : ℝ) = γ - indexWeight p 1 β :=
       fun a ha => by
     rw [← PolynomialElimination.indexWeight_up_base (p := p) h0]
     exact hIndexWeightEq _ (hsupp a ha)
@@ -263,8 +263,8 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
       _ ≤ r := by
           rw [Finset.sum_const, nsmul_eq_mul, mul_one]
           exact_mod_cast hcard
-  · exact_mod_cast (hSupportWeight b (MvPolynomial.mem_support_iff.2 hb)).trans (hSupportWeight a₁ ha₁).symm
-  · rw [hSupportWeight a₁ ha₁]
+  · exact_mod_cast (hSupportWeightEq b (MvPolynomial.mem_support_iff.2 hb)).trans (hSupportWeightEq a₁ ha₁).symm
+  · rw [hSupportWeightEq a₁ ha₁]
     linarith [PolynomialElimination.unit_index_weight_nonneg (p := p) β]
 
 end ArithmeticCore.PolynomialElimination

@@ -49,23 +49,23 @@ private theorem finite_bounded_bivariate_polynomials (e : ℕ) :
     by_cases hm : m 0 ≤ e ∧ m 1 ≤ e
     · rw [fin_two_finsupp_eq_singles m]
       exact congrFun (congrFun h ⟨m 0, by omega⟩) ⟨m 1, by omega⟩
-    · have hZeroTerm (H : MvPolynomial (Fin 2) ℤ) (hH : Bounded2 e H) : H.coeff m = 0 := by
+    · have hCoeffZero (H : MvPolynomial (Fin 2) ℤ) (hH : Bounded2 e H) : H.coeff m = 0 := by
         by_contra hc
         have hm' := mem_support_iff.mpr hc
         exact hm ⟨exponent_le_of_mem_support hH hm' 0, exponent_le_of_mem_support hH hm' 1⟩
-      rw [hZeroTerm _ h₁, hZeroTerm _ h₂]
+      rw [hCoeffZero _ h₁, hCoeffZero _ h₂]
 
 private theorem exists_poly_vanishing_on_exceptional (e : ℕ) (K : Type) [Field K] [CharZero K] :
     ∃ Q : MvPolynomial (Fin 2) K, Q ≠ 0 ∧ ∀ t : Fin 2 → K, Exceptional2 e t → eval t Q = 0 := by
   let s := (finite_bounded_bivariate_polynomials e).toFinset.filter (· ≠ 0)
   refine ⟨map (Int.castRingHom K) (∏ H ∈ s, H), fun hQ => ?_, ?_⟩
-  · have hProdBound : ∏ H ∈ s, H = 0 :=
+  · have hProdZero : ∏ H ∈ s, H = 0 :=
       map_injective _ (RingHom.injective_int _) (hQ.trans (map_zero _).symm)
-    exact Finset.prod_ne_zero_iff.mpr (fun H hH => (Finset.mem_filter.mp hH).2) hProdBound
-  · rintro t ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩
+    exact Finset.prod_ne_zero_iff.mpr (fun H hH => (Finset.mem_filter.mp hH).2) hProdZero
+  · rintro t ⟨H, hHNonneg, hErrorBound, hHeightBound⟩
     rw [eval_map, ← algebraMap_int_eq, ← aeval_def, map_prod]
     exact Finset.prod_eq_zero
-      (Finset.mem_filter.mpr ⟨(finite_bounded_bivariate_polynomials e).mem_toFinset.mpr hErrorBound, hHNonneg⟩) hHeightBound2
+      (Finset.mem_filter.mpr ⟨(finite_bounded_bivariate_polynomials e).mem_toFinset.mpr hErrorBound, hHNonneg⟩) hHeightBound
 
 private def rationalPointsSize (P : Fin 4 → ℚ × ℚ) : ℕ :=
   ∑ i, ((P i).1.num.natAbs + (P i).1.den + (P i).2.num.natAbs + (P i).2.den)

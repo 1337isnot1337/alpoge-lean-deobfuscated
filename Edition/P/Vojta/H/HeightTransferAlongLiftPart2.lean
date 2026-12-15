@@ -35,7 +35,7 @@ private theorem trunc_count_smul (P : StatementData.Pair) {F : Type} [Field F] [
   unfold StatementData.Pair.truncCount2
   congr 1
   refine finsum_congr fun v => ?_
-  have hWitness : (0 : WithZero (Multiplicative ℤ)) < v.valuation F c :=
+  have hValPos : (0 : WithZero (Multiplicative ℤ)) < v.valuation F c :=
     zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hc)
   have key : (∀ j, ∃ b, v.valuation F (aeval (c • y) (P.g j)) <
       v.valuation F ((c • y) b) ^ P.deg j) ↔
@@ -43,7 +43,7 @@ private theorem trunc_count_smul (P : StatementData.Pair) {F : Type} [Field F] [
     refine forall_congr' fun j => exists_congr fun b => ?_
     rw [aeval_smul_of_homogeneous (P.homogeneous j), Pi.smul_apply, smul_eq_mul, map_mul,
       map_mul, map_pow, mul_pow]
-    exact mul_lt_mul_iff_right₀ (pow_pos hWitness _)
+    exact mul_lt_mul_iff_right₀ (pow_pos hValPos _)
   rw [key]
 
 private theorem algebra_map_germ_const {k : Type} [Field k] (V : SmoothProjModel k)
@@ -112,13 +112,13 @@ private theorem exists_stalk_lift_of_projective_reduction {k : Type} [Field k] [
     have : (V.X.residue P.pt).hom (b 0) = 0 :=
       (IsLocalRing.residue_eq_zero_iff (b 0)).mpr ((IsLocalRing.mem_maximalIdeal _).mpr h)
     rw [this, map_zero]
-  have hNonneg6 : algebraMap _ V.K (b 0) ≠ 0 := (hunit.map _).ne_zero
-  have hDivBound : ∀ i, V.coord i / V.coord 0 =
+  have hB0Ne : algebraMap _ V.K (b 0) ≠ 0 := (hunit.map _).ne_zero
+  have hCoordRatio : ∀ i, V.coord i / V.coord 0 =
       algebraMap _ V.K (b i) / algebraMap _ V.K (b 0) := by
     intro i; rw [hb i, hb 0, smul_eq_mul, smul_eq_mul, mul_div_mul_right _ _ hw]
   refine ⟨fun j => b ⟨j / 2, by have := j.isLt; omega⟩ * ↑hunit.unit⁻¹ *
       V.X.presheaf.germ ⊤ P.pt trivial (V.const (θ : k)) ^ (j.val % 2), fun j => ?_, fun j => ?_⟩
-  · simp only [map_mul, map_pow, algebra_map_germ_const, thetaInterleavedCoords, interleaveWithTheta, hDivBound, map_units_inv,
+  · simp only [map_mul, map_pow, algebra_map_germ_const, thetaInterleavedCoords, interleaveWithTheta, hCoordRatio, map_units_inv,
       IsUnit.unit_spec]
     rw [div_eq_mul_inv]
   · have hρ : ∀ s, P.iso ((V.X.residue P.pt).hom s) =
@@ -129,12 +129,12 @@ private theorem exists_stalk_lift_of_projective_reduction {k : Type} [Field k] [
 
 
 private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExists) (hoff : NonvanishingFormAtPoint)
-    (hLogBound28 : TopFormLogEstimate) {G : ℕ → ℕ} (hG : Good G) (hGrowthAux3 : Size2.BoxEstimates G)
+    (hLogBound28 : TopFormLogEstimate) {G : ℕ → ℕ} (hG : Good G) (hSize26 : Size2.BoxEstimates G)
     (hgen : IntegralGeneratorBounds G) (hcomp : PairHeightCountComparison G) (g : ℕ) {k : Type} [Field k]
     [NumberField k] {V : SmoothProjModel k} {D : V.X.IdealSheafData} (d : V.ArithmeticData D)
     (T : Fin V.dim → Fin (V.M + 1)) {a N : ℕ} {ω : Fin (N + 1) → ⋀[V.K]^V.dim Ω[V.K⁄k]}
     (hD : IsStrictNormalCrossingsDivisor D) (hω : ∀ i, V.IsSaturatedForm D a (ω i)) (ha : a ≤ g)
-    (hAtomCount2 : LogFormDataBounded g d T ω)
+    (hParams22 : LogFormDataBounded g d T ω)
     {F : Type} [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (hP : P.pt ∉ D.support)
     {y : Fin (V.M + 1) → F} {z : Fin (N + 1) → F} (hy : IsProjectiveReduction P V.coord y)
     (hz : IsProjectiveReduction P ω z) (hy0 : y 0 ≠ 0) :
@@ -154,28 +154,28 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
         Height.logHeight y + G (G (g + 1)) * finrank k F ∧
       finrank ℚ k ≤ G (g + 1) ∧ |discr k| ≤ G (G (g + 1)) := by
   classical
-  have hgLe : 4 * (g + 1) ^ 2 ≤ G g := four_mul_succ_sq_le_growth hG g
-  have hNLe3 : N + 1 ≤ g := hAtomCount2.2.1
-  have hM : 2 * V.M + 1 + d.r ≤ g := hAtomCount2.1.1
+  have hSqLe : 4 * (g + 1) ^ 2 ≤ G g := four_mul_succ_sq_le_growth hG g
+  have hNLe : N + 1 ≤ g := hParams22.2.1
+  have hM : 2 * V.M + 1 + d.r ≤ g := hParams22.1.1
   have hn : V.dim ≤ g + 1 := by
-    have hinj := (hAtomCount2.1.2.1.injective).of_comp
+    have hinj := (hParams22.1.2.1.injective).of_comp
     have := Fintype.card_le_of_injective _ hinj
     simp only [Fintype.card_fin] at this
     change V.dim ≤ 2 * V.M + 1 + 1 at this
     omega
   set x := V.thetaInterleavedCoords d.θ with hx
-  obtain ⟨E, hE, hEInj⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.shiftDerivation
-  choose scalar3 hPhiComp hOmegaSmul using hAtomCount2.2.2
-  choose hInPolar nb hna hnb hONe hnab using hPhiComp
+  obtain ⟨E, hE, hEProp⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.shiftDerivation
+  choose scalar3 hPhiComp hOmegaEq15 using hParams22.2.2
+  choose hInPolar nb hna hnb hNumNeZero2 hnab using hPhiComp
   set W := exteriorPower.ιMulti V.K V.dim
     (fun l => KaehlerDifferential.D k V.K (V.coord (T l) / V.coord 0)) with hW
-  have hEOmega : ∀ i, E (ω i) = scalar3 i * E W := fun i => by rw [hOmegaSmul i, map_smul, smul_eq_mul]
-  obtain ⟨w, α, hw, hα, ⟨i₁, hi₁⟩, hZPow4⟩ := hz
-  have hOmega3 : ω i₁ ≠ 0 := by rw [hα i₁]; exact smul_ne_zero (hi₁.map _).ne_zero hw
-  have hENe : E (ω i₁) ≠ 0 := fun h => hOmega3 (hEInj (h.trans (map_zero E).symm))
-  have hIndexJ : E W ≠ 0 := fun h => hENe (by rw [hEOmega, h, mul_zero])
+  have hEOmega : ∀ i, E (ω i) = scalar3 i * E W := fun i => by rw [hOmegaEq15 i, map_smul, smul_eq_mul]
+  obtain ⟨w, α, hw, hα, ⟨i₁, hi₁⟩, hZRest⟩ := hz
+  have hOmegaNe : ω i₁ ≠ 0 := by rw [hα i₁]; exact smul_ne_zero (hi₁.map _).ne_zero hw
+  have hEOmegaNe : E (ω i₁) ≠ 0 := fun h => hOmegaNe (hEProp (h.trans (map_zero E).symm))
+  have hEWNe : E W ≠ 0 := fun h => hEOmegaNe (by rw [hEOmega, h, mul_zero])
   have hu : ∀ l, x (evenCoordIndex (T l)) ≠ 0 := fun l => V.thetaCoords_ne_zero d.θ d.hThetaNe3 _
-  have hJRel : d.toPair2.logJacobian2 (d.toPair2.x ∘ fun l => evenCoordIndex (T l)) =
+  have hPairEval : d.toPair2.logJacobian2 (d.toPair2.x ∘ fun l => evenCoordIndex (T l)) =
       (∏ l, x (evenCoordIndex (T l)))⁻¹ * E W := by
     rw [hW, hE, ← Finset.prod_inv_distrib, ← Matrix.det_mul_column]
     change (Matrix.of fun i j => d.shiftDerivation j (x (evenCoordIndex (T i))) / x (evenCoordIndex (T i))).det = _
@@ -184,7 +184,7 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
     simp only [Matrix.of_apply, hx, cone_even_coord_eq_div]
     rw [div_eq_inv_mul]
   set q := (∏ i, aeval x (nb i)) / E W with hqDef2
-  have hqPos2 : q ≠ 0 := div_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hONe i) hIndexJ
+  have hQNe : q ≠ 0 := div_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hNumNeZero2 i) hEWNe
   set p : Fin (N + 1) → MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ :=
     fun i => hInPolar i * ∏ j ∈ Finset.univ.erase i, nb j with hpDef
   have hq : ∀ i, q * E (ω i) = aeval x (p i) := by
@@ -202,12 +202,12 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
       Nat.add_sub_cancel]
     have : N * g ≤ g * g := Nat.mul_le_mul_right _ (by omega)
     nlinarith
-  have hPartitionAux : EffectiveHeights.FormsBounded2 (G g) d.toPair2 (fun l => evenCoordIndex (T l)) 1 a
+  have hFamily35 : EffectiveHeights.FormsBounded2 (G g) d.toPair2 (fun l => evenCoordIndex (T l)) 1 a
       fun i => E (ω i) := by
-    refine ⟨pair_bounded_mono (by nlinarith) hAtomCount2.1, by nlinarith, fun i => ?_⟩
+    refine ⟨pair_bounded_mono (by nlinarith) hParams22.1, by nlinarith, fun i => ?_⟩
     refine ⟨hInPolar i * ∏ l, X (evenCoordIndex (T l)), nb i,
       polynomial_bound_mono ?_ (bounded_mul44 (hna i) (bounded_prod17 _ _ fun l _ => bounded_X _)),
-      polynomial_bound_mono (by nlinarith) (hnb i), hONe i, ?_⟩
+      polynomial_bound_mono (by nlinarith) (hnb i), hNumNeZero2 i, ?_⟩
     · rw [Finset.card_univ, Fintype.card_fin]
       nlinarith
     · have key : aeval x (nb i) * (E (ω i) / ((∏ l, x (evenCoordIndex (T l)))⁻¹ * E W)) =
@@ -215,28 +215,28 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
         rw [hEOmega, map_mul, map_prod]
         simp only [aeval_X]
         rw [← hnab i]
-        have hProdBound : ∏ l, x (evenCoordIndex (T l)) ≠ 0 :=
+        have hProdNe : ∏ l, x (evenCoordIndex (T l)) ≠ 0 :=
           Finset.prod_ne_zero_iff.mpr fun l _ => hu l
         field_simp
         exact mul_comm _ _
-      rw [pow_one, hJRel]
+      rw [pow_one, hPairEval]
       exact key
-  have hFApplied : ∀ i, d.toPair2.IsLogForm2 1 a (E (ω i)) := fun i =>
+  have hOmegaBound8 : ∀ i, d.toPair2.IsLogForm2 1 a (E (ω i)) := fun i =>
     hLogBound28 k V D hD d E hE a (ω i) (hω i)
-  obtain ⟨c, hc, hCoe⟩ := exists_stalk_lift_of_projective_reduction d.θ P hy hy0
+  obtain ⟨c, hc, hCProp⟩ := exists_stalk_lift_of_projective_reduction d.θ P hy hy0
   set ρ : V.X.presheaf.stalk P.pt →+* F := P.iso.toRingHom.comp (V.X.residue P.pt).hom with hρ
   set y' : Fin (2 * V.M + 1 + 1) → F := fun j => ρ (c j) with hDecomp4
-  have hy' : y' = (y 0)⁻¹ • interleaveWithTheta V.M d.θ y := funext fun j => hCoe j
+  have hy' : y' = (y 0)⁻¹ • interleaveWithTheta V.M d.θ y := funext fun j => hCProp j
   have hcx : (fun j => algebraMap _ V.K (c j)) = x := funext hc
-  have hRealization : ∀ f : MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ,
+  have hEvalImp : ∀ f : MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ,
       algebraMap _ V.K (aeval c f) = aeval x f := fun f => by rw [← aeval_map_eq_map_aeval, hcx]
-  have hSpecializes3 : ∀ f : MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ, aeval x f = 0 →
+  have hEvalZeroImp : ∀ f : MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ, aeval x f = 0 →
       aeval y' f = 0 := by
     intro f hf
     have h0 : aeval c f = 0 :=
-      IsFractionRing.injective _ V.K (by rw [hRealization, map_zero]; exact hf)
+      IsFractionRing.injective _ V.K (by rw [hEvalImp, map_zero]; exact hf)
     rw [hDecomp4, aeval_map_eq_map_aeval, h0, map_zero]
-  have hspec : Specialises2 d.toPair2.x y' := hSpecializes3
+  have hspec : Specialises2 d.toPair2.x y' := hEvalZeroImp
   have hyT : (y' ∘ fun l => evenCoordIndex (T l)) = fun l => y (T l) / y 0 := by
     funext l
     have e1 : (2 * (T l).val) / 2 = (T l).val := by omega
@@ -247,70 +247,70 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
   set s := aeval c (p i₁) * ↑hi₁.unit⁻¹ with hsDef
   have hα0 : algebraMap _ V.K (α i₁) ≠ 0 := (hi₁.map _).ne_zero
   have hs : algebraMap _ V.K s = q * E w := by
-    rw [hsDef, map_mul, map_units_inv, IsUnit.unit_spec, hRealization, ← hq, hα i₁, map_smul, smul_eq_mul]
+    rw [hsDef, map_mul, map_units_inv, IsUnit.unit_spec, hEvalImp, ← hq, hα i₁, map_smul, smul_eq_mul]
     field_simp
   have hps : ∀ i, aeval c (p i) = α i * s := fun i =>
     IsFractionRing.injective _ V.K (by
-      rw [hRealization, ← hq, map_mul, hs, hα i, map_smul, smul_eq_mul]
+      rw [hEvalImp, ← hq, map_mul, hs, hα i, map_smul, smul_eq_mul]
       ring)
   have hpz : (fun i => aeval y' (p i)) = ρ s • z := by
     funext i
-    rw [hDecomp4, aeval_map_eq_map_aeval, hps, map_mul, Pi.smul_apply, smul_eq_mul, hZPow4 i, mul_comm]
+    rw [hDecomp4, aeval_map_eq_map_aeval, hps, map_mul, Pi.smul_apply, smul_eq_mul, hZRest i, mul_comm]
     rfl
-  let hCastNonneg2 : IndependentParameterField :=
-    { K := V.K, τ := Fin V.dim, y := (fun l => x (evenCoordIndex (T l))), indep := hAtomCount2.1.2.1 }
-  have hCases : Exceptional2 (G (G g)) (fun l => y (T l) / y 0) ∨
+  let envData : IndependentParameterField :=
+    { K := V.K, τ := Fin V.dim, y := (fun l => x (evenCoordIndex (T l))), indep := hParams22.1.2.1 }
+  have hExceptional6 : Exceptional2 (G (G g)) (fun l => y (T l) / y 0) ∨
       Height.logHeight (fun i => aeval y' (p i)) = Height.logHeight z := by
-    by_cases hLowerBound : ρ s = 0
+    by_cases hRhoZero3 : ρ s = 0
     · left
-      have hp1 : aeval x (p i₁) ≠ 0 := by rw [← hq]; exact mul_ne_zero hqPos2 hENe
-      obtain ⟨H, hHNonneg, hErrorBound, hHs⟩ := hGrowthAux3.2.2.2.2.2.2.2.2.1 hCastNonneg2 (G g) (Fin (2 * V.M + 1 + 1)) x
+      have hp1 : aeval x (p i₁) ≠ 0 := by rw [← hq]; exact mul_ne_zero hQNe hEOmegaNe
+      obtain ⟨H, hHNeZero, hHBound, hHs⟩ := hSize26.2.2.2.2.2.2.2.2.1 envData (G g) (Fin (2 * V.M + 1 + 1)) x
         (fun l => evenCoordIndex (T l)) (p i₁) rfl
-        (fun l => alg_of_size_mono2 (by nlinarith) (hAtomCount2.1.2.2.1 l)) (hp i₁) hp1
-      refine ⟨H, hHNonneg, hErrorBound, ?_⟩
+        (fun l => alg_of_size_mono2 (by nlinarith) (hParams22.1.2.2.1 l)) (hp i₁) hp1
+      refine ⟨H, hHNeZero, hHBound, ?_⟩
       have h0 : aeval y' (p i₁) = 0 := by
         have := congrFun hpz i₁
-        rw [Pi.smul_apply, hLowerBound, zero_smul] at this
+        rw [Pi.smul_apply, hRhoZero3, zero_smul] at this
         exact this
       rw [← hyT]
-      exact hHs F y' hSpecializes3 h0
+      exact hHs F y' hEvalZeroImp h0
     · right
-      rw [hpz, Height.logHeight_smul_eq_logHeight _ hLowerBound]
-  have hThetaMap2 : Exceptional2 (G (g + 1)) (fun _ : Unit => algebraMap k V.K (d.θ : k)) := by
-    refine hGrowthAux3.2.2.1 hCastNonneg2 (g + 1) Unit (fun _ => algebraMap k V.K (d.θ : k))
-      ⟨by simp only [hCastNonneg2, Fintype.card_fin]; omega, by simp only [Fintype.card_unit]; omega,
+      rw [hpz, Height.logHeight_smul_eq_logHeight _ hRhoZero3]
+  have hExcK : Exceptional2 (G (g + 1)) (fun _ : Unit => algebraMap k V.K (d.θ : k)) := by
+    refine hSize26.2.2.1 envData (g + 1) Unit (fun _ => algebraMap k V.K (d.θ : k))
+      ⟨by simp only [envData, Fintype.card_fin]; omega, by simp only [Fintype.card_unit]; omega,
         fun _ => ?_⟩ ?_
     · rw [← cone_coord_one_eq_algebra_map V d.θ]
-      exact alg_of_size_mono2 (Nat.le_succ g) (hAtomCount2.1.2.2.1 ⟨1, by change 1 < 2 * V.M + 1 + 1; omega⟩)
+      exact alg_of_size_mono2 (Nat.le_succ g) (hParams22.1.2.2.1 ⟨1, by change 1 < 2 * V.M + 1 + 1; omega⟩)
     · intro hind
       exact hind.transcendental () (Algebra.IsAlgebraic.isAlgebraic (d.θ : k)).algebraMap
-  have hThetaNe2 : Exceptional2 (G (g + 1)) (fun _ : Unit => (d.θ : k)) := by
-    obtain ⟨H, h0, hb, hZero⟩ := hThetaMap2
+  have hExcTheta : Exceptional2 (G (g + 1)) (fun _ : Unit => (d.θ : k)) := by
+    obtain ⟨H, h0, hb, hHEq⟩ := hExcK
     refine ⟨H, h0, hb, (algebraMap k V.K).injective ?_⟩
     rw [map_zero, ← aeval_map_eq_map_aeval]
-    exact hZero
-  obtain ⟨hκ, hdisc, -⟩ := hgen (G (g + 1)) k d.θ d.hThetaNe3 d.hThetaGenerates hThetaNe2
-  obtain ⟨hc1, hcBound3⟩ := hcomp (G (g + 1)) k V D d hThetaNe2 F y (hoff k V D F P y hP hy)
+    exact hHEq
+  obtain ⟨hκ, hdisc, -⟩ := hgen (G (g + 1)) k d.θ d.hThetaNe3 d.hThetaGenerates hExcTheta
+  obtain ⟨hc1, hComp37⟩ := hcomp (G (g + 1)) k V D d hExcTheta F y (hoff k V D F P y hP hy)
     (fun h => hy0 (by rw [h]; rfl))
-  refine ⟨fun i => E (ω i), p, q, y', hPartitionAux, hFApplied, hp, hq, hspec, hyT, hCases, ?_, ?_, hc1, hcBound3,
+  refine ⟨fun i => E (ω i), p, q, y', hFamily35, hOmegaBound8, hp, hq, hspec, hyT, hExceptional6, ?_, ?_, hc1, hComp37,
     hκ, hdisc⟩
   · rw [hy']
     exact trunc_count_smul d.toPair2 (interleaveWithTheta V.M d.θ y) (inv_ne_zero hy0)
   · rw [hy', Height.logHeight_smul_eq_logHeight _ (inv_ne_zero hy0)]
 
 
-private theorem lift_growth_bounds2 {G G' : ℕ → ℕ} (hGLePow : Lift G G') {g a r κ : ℕ} (ha : a ≤ g)
+private theorem lift_growth_bounds2 {G G' : ℕ → ℕ} (hLift57 : Lift G G') {g a r κ : ℕ} (ha : a ≤ g)
     (hr : 1 ≤ r) (hκ : κ ≤ G (g + 1)) :
     G (G g + κ * r) ≤ G' (g + r) ∧ G (G g) ≤ G' g ∧ G (G g) ≤ G' (g + r) ∧
       G (G (g + 1)) + (a + 1) * G (G (g + 1)) + κ * G (G g + κ * r) + G (G (g + 1)) ≤
         G' (g + r) := by
-  have hG := hGLePow.1
+  have hG := hLift57.1
   have hmono : Monotone G := hG.1
   have hlt : ∀ c, c < G c := fun c =>
     lt_of_lt_of_le (lt_of_lt_of_le (by omega) (Nat.le_self_pow (by omega) (c + 2))) (hG.2 c)
   have hsq : ∀ c, (c + 2) ^ 2 ≤ G c := fun c =>
     (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 c)
-  have CanMatch : ∀ j i b, G^[i] b ≤ G^[i + j] b := by
+  have hIterMono : ∀ j i b, G^[i] b ≤ G^[i + j] b := by
     intro j
     induction j with
     | zero => intro i b; rfl
@@ -318,52 +318,52 @@ private theorem lift_growth_bounds2 {G G' : ℕ → ℕ} (hGLePow : Lift G G') {
       intro i b
       rw [← Nat.add_assoc, Function.iterate_succ_apply']
       exact (ih i b).trans (hlt _).le
-  have h2 : ∀ c, G (G c) ≤ G' c := fun c => (CanMatch 97 2 c).trans (hGLePow.2 c)
-  have h4 : ∀ c, G (G (G (G c))) ≤ G' c := fun c => (CanMatch 95 4 c).trans (hGLePow.2 c)
-  have h6 : ∀ c, G (G (G (G (G (G c))))) ≤ G' c := fun c => (CanMatch 93 6 c).trans (hGLePow.2 c)
+  have h2 : ∀ c, G (G c) ≤ G' c := fun c => (hIterMono 97 2 c).trans (hLift57.2 c)
+  have h4 : ∀ c, G (G (G (G c))) ≤ G' c := fun c => (hIterMono 95 4 c).trans (hLift57.2 c)
+  have hSixLe : ∀ c, G (G (G (G (G (G c))))) ≤ G' c := fun c => (hIterMono 93 6 c).trans (hLift57.2 c)
   set b := g + r with hb
   set A := G (G b) with hA
-  have hCoeffBound2 : G (g + 1) ≤ G b := hmono (by omega)
-  have hc1 : G (G (g + 1)) ≤ A := hmono hCoeffBound2
-  have hScaleEq : b ≤ A := ((hlt b).trans (hlt (G b))).le
-  have hKappaLe11 : κ ≤ A := hκ.trans (hCoeffBound2.trans (hlt (G b)).le)
+  have hGLe : G (g + 1) ≤ G b := hmono (by omega)
+  have hc1 : G (G (g + 1)) ≤ A := hmono hGLe
+  have hBLeA : b ≤ A := ((hlt b).trans (hlt (G b))).le
+  have hKappaLe : κ ≤ A := hκ.trans (hGLe.trans (hlt (G b)).le)
   have hGLe10 : G g ≤ A := (hmono (by omega : g ≤ b)).trans (hlt (G b)).le
-  have hrAux3 : r ≤ A := (by omega : r ≤ b).trans hScaleEq
-  have hDvd2 : κ * r ≤ A * A := Nat.mul_le_mul hKappaLe11 hrAux3
-  have hAuxBound3 : G g + κ * r ≤ G A := by nlinarith [hsq A]
-  have hAFour : G (G g + κ * r) ≤ G (G A) := hmono hAuxBound3
+  have hRLeA : r ≤ A := (by omega : r ≤ b).trans hBLeA
+  have hProdLe : κ * r ≤ A * A := Nat.mul_le_mul hKappaLe hRLeA
+  have hSumLe : G g + κ * r ≤ G A := by nlinarith [hsq A]
+  have hGSumLe : G (G g + κ * r) ≤ G (G A) := hmono hSumLe
   have hALe3 : A ≤ G (G A) := ((hlt A).trans (hlt (G A))).le
-  have hProductBound5 : 2 * (G (G A) + 2) ^ 2 ≤ G (G (G A)) + G (G (G A)) := by
+  have hSqDouble : 2 * (G (G A) + 2) ^ 2 ≤ G (G (G A)) + G (G (G A)) := by
     nlinarith [hsq (G (G A))]
-  refine ⟨hAFour.trans (h4 b), h2 g, (hmono (hmono (by omega : g ≤ b))).trans (h2 b), ?_⟩
+  refine ⟨hGSumLe.trans (h4 b), h2 g, (hmono (hmono (by omega : g ≤ b))).trans (h2 b), ?_⟩
   have t1 : (a + 1) * G (G (g + 1)) ≤ G (G A) * G (G A) :=
-    Nat.mul_le_mul ((by omega : a + 1 ≤ b).trans (hScaleEq.trans hALe3)) (hc1.trans hALe3)
-  have t2 : κ * G (G g + κ * r) ≤ G (G A) * G (G A) := Nat.mul_le_mul (hKappaLe11.trans hALe3) hAFour
-  have hEstimate13 : G (G (G A)) + G (G (G A)) ≤ G (G (G (G A))) := by
+    Nat.mul_le_mul ((by omega : a + 1 ≤ b).trans (hBLeA.trans hALe3)) (hc1.trans hALe3)
+  have t2 : κ * G (G g + κ * r) ≤ G (G A) * G (G A) := Nat.mul_le_mul (hKappaLe.trans hALe3) hGSumLe
+  have hDoubleLe : G (G (G A)) + G (G (G A)) ≤ G (G (G (G A))) := by
     nlinarith [hsq (G (G (G A)))]
-  have zilber_pink_of_orthogonal_to_both := h6 b
+  have hBProp := hSixLe b
   nlinarith [hc1.trans hALe3]
 
-private theorem rescale_height_inequality {IsBoundedAlgebraic diagonalEqualizer PointCountHypotheses hScaledBound initialExponent c X ε ε' a κ r : ℝ} (hκ : 0 < κ) (hr : 0 < r)
-    (hEpsLe6 : ε' ≤ ε) (hLeOne : ε' ≤ 1) (ha : 0 ≤ a) (hε0 : 0 ≤ ε') (hHeightEq3 : 0 ≤ PointCountHypotheses) (hc : 0 ≤ c)
-    (htop : IsBoundedAlgebraic / (κ * r) ≤ ((1 : ℕ) : ℝ) * hScaledBound + (a + ε') * (diagonalEqualizer / (κ * r)) + X)
-    (htc : κ * hScaledBound ≤ initialExponent + c) (hHs : diagonalEqualizer ≤ PointCountHypotheses + c * r) :
-    IsBoundedAlgebraic / r ≤ initialExponent + (a + ε) * (PointCountHypotheses / r) + (κ * X + c + (a + 1) * c) := by
-  have e1 : IsBoundedAlgebraic / r = κ * (IsBoundedAlgebraic / (κ * r)) := by field_simp
-  have e2 : κ * (((1 : ℕ) : ℝ) * hScaledBound + (a + ε') * (diagonalEqualizer / (κ * r)) + X) =
-      κ * hScaledBound + (a + ε') * (diagonalEqualizer / r) + κ * X := by
+private theorem rescale_height_inequality {lhs3 heightNum denomHeight firstTerm2 rhsConst c X ε ε' a κ r : ℝ} (hκ : 0 < κ) (hr : 0 < r)
+    (hEpsLe6 : ε' ≤ ε) (hEpsLeOne6 : ε' ≤ 1) (ha : 0 ≤ a) (hε0 : 0 ≤ ε') (hNonneg63 : 0 ≤ denomHeight) (hc : 0 ≤ c)
+    (htop : lhs3 / (κ * r) ≤ ((1 : ℕ) : ℝ) * firstTerm2 + (a + ε') * (heightNum / (κ * r)) + X)
+    (htc : κ * firstTerm2 ≤ rhsConst + c) (hHs : heightNum ≤ denomHeight + c * r) :
+    lhs3 / r ≤ rhsConst + (a + ε) * (denomHeight / r) + (κ * X + c + (a + 1) * c) := by
+  have e1 : lhs3 / r = κ * (lhs3 / (κ * r)) := by field_simp
+  have e2 : κ * (((1 : ℕ) : ℝ) * firstTerm2 + (a + ε') * (heightNum / (κ * r)) + X) =
+      κ * firstTerm2 + (a + ε') * (heightNum / r) + κ * X := by
     field_simp
     ring
   have h1 := mul_le_mul_of_nonneg_left htop hκ.le
   rw [e2, ← e1] at h1
-  have h3 : diagonalEqualizer / r ≤ PointCountHypotheses / r + c := by
+  have h3 : heightNum / r ≤ denomHeight / r + c := by
     rw [div_add' _ _ _ hr.ne', div_le_div_iff_of_pos_right hr]
     linarith
-  have hTLe : (a + ε') * (diagonalEqualizer / r) ≤ (a + ε') * (PointCountHypotheses / r) + (a + ε') * c := by
+  have hMulSplit : (a + ε') * (heightNum / r) ≤ (a + ε') * (denomHeight / r) + (a + ε') * c := by
     rw [← mul_add]
     exact mul_le_mul_of_nonneg_left h3 (by linarith)
-  have h4 : (a + ε') * (PointCountHypotheses / r) ≤ (a + ε) * (PointCountHypotheses / r) :=
-    mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hHeightEq3 hr.le)
+  have h4 : (a + ε') * (denomHeight / r) ≤ (a + ε) * (denomHeight / r) :=
+    mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hNonneg63 hr.le)
   have h5 : (a + ε') * c ≤ (a + 1) * c := mul_le_mul_of_nonneg_right (by linarith) hc
   linarith
 
@@ -391,16 +391,16 @@ private theorem one_div_growth_add_one_le_one {G : ℕ → ℕ} (g : ℕ) : 1 / 
   linarith [(Nat.cast_nonneg (G g) : (0 : ℝ) ≤ _)]
 
 theorem box_estimates_transfer_lift : LogFormHeightBoundReduction := by
-  intro hScaledEq2 hoff hLogBound28 G G' hGLePow hGrowthAux3 hgen hcomp
-  refine ⟨fun hAdditionEstimate => ?_, fun hInjectiveFamily => ?_⟩
-  · intro g k _ _ V D d T a N ω hD hω ha hAtomCount2 F _ _ _ P hP y z hy hz hy0
-    obtain ⟨f, p, q, y', hPartitionAux, hFApplied, hp, hq, hspec, hyT, hCases, htc, hHs, hc1, hcBound3, hκ, hdisc⟩ :=
-      interleave_height_and_field_bounds hScaledEq2 hoff hLogBound28 hGLePow.1 hGrowthAux3 hgen hcomp g d T hD hω ha hAtomCount2 P hP hy hz hy0
+  intro hScaledEq2 hoff hLogBound28 G G' hLift57 hSize26 hgen hcomp
+  refine ⟨fun hForward => ?_, fun hBackward => ?_⟩
+  · intro g k _ _ V D d T a N ω hD hω ha hParams22 F _ _ _ P hP y z hy hz hy0
+    obtain ⟨f, p, q, y', hFamily35, hOmegaBound8, hp, hq, hspec, hyT, hExceptional6, htc, hHs, hc1, hComp37, hκ, hdisc⟩ :=
+      interleave_height_and_field_bounds hScaledEq2 hoff hLogBound28 hLift57.1 hSize26 hgen hcomp g d T hD hω ha hParams22 P hP hy hz hy0
     have hIndexWeightEq : finrank ℚ k * finrank k F = finrank ℚ F := Module.finrank_mul_finrank ℚ k F
     have hr : 1 ≤ finrank k F := Module.finrank_pos
-    have hKappaPos2 : 0 < finrank ℚ k := Module.finrank_pos
-    obtain ⟨hb1, -, hBBound, hProductEstimate⟩ := lift_growth_bounds2 hGLePow ha hr hκ
-    rcases hAdditionEstimate (G g) d.toPair2 _ 1 a (N + 1) f p q hPartitionAux hFApplied hp hq F y' hspec with hex | hineq
+    have hFinrankPos10 : 0 < finrank ℚ k := Module.finrank_pos
+    obtain ⟨hb1, -, hBound, hFactorBound10⟩ := lift_growth_bounds2 hLift57 ha hr hκ
+    rcases hForward (G g) d.toPair2 _ 1 a (N + 1) f p q hFamily35 hOmegaBound8 hp hq F y' hspec with hex | hineq
     · left
       have hex' : Exceptional2 (G (G g + finrank ℚ F)) (fun l => y' (evenCoordIndex (T l))) := hex
       rw [show (fun l => y' (evenCoordIndex (T l))) = fun l => y (T l) / y 0 from hyT] at hex'
@@ -408,28 +408,28 @@ theorem box_estimates_transfer_lift : LogFormHeightBoundReduction := by
       simp only [growthValue]
       rw [← hIndexWeightEq]
       exact hb1
-    rcases hCases with hex | hH
-    · exact Or.inl (exceptional_mono hBBound hex)
+    rcases hExceptional6 with hex | hH
+    · exact Or.inl (exceptional_mono hBound hex)
     right
-    have hIneqAux : Height.logHeight (fun i => aeval y' (p i)) / (finrank ℚ F : ℝ) ≤
+    have hHeightBound56 : Height.logHeight (fun i => aeval y' (p i)) / (finrank ℚ F : ℝ) ≤
         ((1 : ℕ) : ℝ) * d.toPair2.truncCount2 y' +
           ((a : ℝ) + 1 / ((G g : ℕ) + 1)) * (Height.logHeight y' / finrank ℚ F) +
           (((1 : ℕ) : ℝ) * (Real.log |(discr F : ℝ)| / finrank ℚ F) +
             ((G (G g + finrank ℚ F) : ℕ) : ℝ)) := hineq
-    rw [hH, htc, hHs] at hIneqAux
-    have hFinrank4 : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast hIndexWeightEq.symm
-    rw [hFinrank4] at hIneqAux
-    have hMainBound := rescale_height_inequality (ε := 1 / ((g : ℝ) + 1)) (by exact_mod_cast hKappaPos2)
-      (by exact_mod_cast hr) (one_div_growth_add_one_le hGLePow.1 g) (one_div_growth_add_one_le_one g)
+    rw [hH, htc, hHs] at hHeightBound56
+    have hFinrankMul4 : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast hIndexWeightEq.symm
+    rw [hFinrankMul4] at hHeightBound56
+    have hRescaled2 := rescale_height_inequality (ε := 1 / ((g : ℝ) + 1)) (by exact_mod_cast hFinrankPos10)
+      (by exact_mod_cast hr) (one_div_growth_add_one_le hLift57.1 g) (one_div_growth_add_one_le_one g)
       (Nat.cast_nonneg a) (by positivity) (Height.logHeight_nonneg y) (Nat.cast_nonneg _)
-      hIneqAux hc1 hcBound3
-    refine hMainBound.trans ?_
-    have hLBound := log_abs_discr_le_of_abs_discr_le hdisc
+      hHeightBound56 hc1 hComp37
+    refine hRescaled2.trans ?_
+    have hDisc := log_abs_discr_le_of_abs_discr_le hdisc
     have hTotalBound10 : ((G (G (g + 1)) + (a + 1) * G (G (g + 1)) +
         finrank ℚ k * G (G g + finrank ℚ k * finrank k F) + G (G (g + 1)) : ℕ) : ℝ) ≤
-        G' (g + finrank k F) := by exact_mod_cast hProductEstimate
+        G' (g + finrank k F) := by exact_mod_cast hFactorBound10
     push_cast at hTotalBound10
-    have hFinrankPos5 : (0 : ℝ) < finrank ℚ k := by exact_mod_cast hKappaPos2
+    have hFinrankPos : (0 : ℝ) < finrank ℚ k := by exact_mod_cast hFinrankPos10
     have hrR : (0 : ℝ) < finrank k F := by exact_mod_cast hr
     have e : (finrank ℚ k : ℝ) * (((1 : ℕ) : ℝ) * (Real.log |(discr F : ℝ)| /
         ((finrank ℚ k : ℝ) * finrank k F))) = Real.log |(discr F : ℝ)| / finrank k F := by
@@ -439,46 +439,46 @@ theorem box_estimates_transfer_lift : LogFormHeightBoundReduction := by
         ((G (G g + finrank ℚ F) : ℕ) : ℝ) := by rw [hIndexWeightEq]
     rw [mul_add, e, ← e']
     linarith
-  · intro g k _ _ V D d T a N ω hD hω ha hAtomCount2 F _ _ _ P hP y z hy hz hy0
-    obtain ⟨f, p, q, y', hPartitionAux, hFApplied, hp, hq, hspec, hyT, hCases, htc, hHs, hc1, hcBound3, hκ, -⟩ :=
-      interleave_height_and_field_bounds hScaledEq2 hoff hLogBound28 hGLePow.1 hGrowthAux3 hgen hcomp g d T hD hω ha hAtomCount2 P hP hy hz hy0
+  · intro g k _ _ V D d T a N ω hD hω ha hParams22 F _ _ _ P hP y z hy hz hy0
+    obtain ⟨f, p, q, y', hFamily35, hOmegaBound8, hp, hq, hspec, hyT, hExceptional6, htc, hHs, hc1, hComp37, hκ, -⟩ :=
+      interleave_height_and_field_bounds hScaledEq2 hoff hLogBound28 hLift57.1 hSize26 hgen hcomp g d T hD hω ha hParams22 P hP hy hz hy0
     have hIndexWeightEq : finrank ℚ k * finrank k F = finrank ℚ F := Module.finrank_mul_finrank ℚ k F
     have hr : 1 ≤ finrank k F := Module.finrank_pos
-    have hKappaPos2 : 0 < finrank ℚ k := Module.finrank_pos
-    obtain ⟨-, hb2, -, hProductEstimate⟩ := lift_growth_bounds2 hGLePow ha hr hκ
-    rcases hInjectiveFamily (G g) d.toPair2 _ 1 a (N + 1) f p q hPartitionAux hFApplied hp hq F y' hspec with hex | hineq
+    have hFinrankPos10 : 0 < finrank ℚ k := Module.finrank_pos
+    obtain ⟨-, hb2, -, hFactorBound10⟩ := lift_growth_bounds2 hLift57 ha hr hκ
+    rcases hBackward (G g) d.toPair2 _ 1 a (N + 1) f p q hFamily35 hOmegaBound8 hp hq F y' hspec with hex | hineq
     · left
       have hex' : Exceptional2 (G (G g)) (fun l => y' (evenCoordIndex (T l))) := hex
       rw [show (fun l => y' (evenCoordIndex (T l))) = fun l => y (T l) / y 0 from hyT] at hex'
       exact exceptional_mono hb2 hex'
-    rcases hCases with hex | hH
+    rcases hExceptional6 with hex | hH
     · exact Or.inl (exceptional_mono hb2 hex)
     right
-    have hIneqAux : Height.logHeight (fun i => aeval y' (p i)) / (finrank ℚ F : ℝ) ≤
+    have hHeightBound56 : Height.logHeight (fun i => aeval y' (p i)) / (finrank ℚ F : ℝ) ≤
         ((1 : ℕ) : ℝ) * d.toPair2.truncCount2 y' +
           ((a : ℝ) + 1 / ((G g : ℕ) + 1)) * (Height.logHeight y' / finrank ℚ F) +
           ((G (G g + finrank ℚ F) : ℕ) : ℝ) * (1 + Real.log |(discr F : ℝ)|) := hineq
-    rw [hH, htc, hHs] at hIneqAux
-    have hFinrank4 : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast hIndexWeightEq.symm
-    rw [hFinrank4] at hIneqAux
-    have hMainBound := rescale_height_inequality (ε := 1 / ((g : ℝ) + 1)) (by exact_mod_cast hKappaPos2)
-      (by exact_mod_cast hr) (one_div_growth_add_one_le hGLePow.1 g) (one_div_growth_add_one_le_one g)
+    rw [hH, htc, hHs] at hHeightBound56
+    have hFinrankMul4 : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast hIndexWeightEq.symm
+    rw [hFinrankMul4] at hHeightBound56
+    have hRescaled2 := rescale_height_inequality (ε := 1 / ((g : ℝ) + 1)) (by exact_mod_cast hFinrankPos10)
+      (by exact_mod_cast hr) (one_div_growth_add_one_le hLift57.1 g) (one_div_growth_add_one_le_one g)
       (Nat.cast_nonneg a) (by positivity) (Height.logHeight_nonneg y) (Nat.cast_nonneg _)
-      hIneqAux hc1 hcBound3
-    refine hMainBound.trans ?_
+      hHeightBound56 hc1 hComp37
+    refine hRescaled2.trans ?_
     have hTotalBound10 : ((G (G (g + 1)) + (a + 1) * G (G (g + 1)) +
         finrank ℚ k * G (G g + finrank ℚ k * finrank k F) + G (G (g + 1)) : ℕ) : ℝ) ≤
-        G' (g + finrank k F) := by exact_mod_cast hProductEstimate
+        G' (g + finrank k F) := by exact_mod_cast hFactorBound10
     push_cast at hTotalBound10
     have hL := log_abs_discr_nonneg21 F
     have e' : ((G (G g + finrank ℚ k * finrank k F) : ℕ) : ℝ) =
         ((G (G g + finrank ℚ F) : ℕ) : ℝ) := by rw [hIndexWeightEq]
-    rw [← e'] at hMainBound ⊢
+    rw [← e'] at hRescaled2 ⊢
     beta_reduce
     set c : ℝ := ((G (G (g + 1)) : ℕ) : ℝ)
     set IsGoodRing : ℝ := ((G (G g + finrank ℚ k * finrank k F) : ℕ) : ℝ)
     have hc0 : 0 ≤ c := Nat.cast_nonneg _
-    have hGAtX : 0 ≤ IsGoodRing := Nat.cast_nonneg _
+    have hNonneg : 0 ≤ IsGoodRing := Nat.cast_nonneg _
     have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
     have hsum : c + (a + 1) * c + (finrank ℚ k : ℝ) * IsGoodRing ≤ G' (g + finrank k F) := by
       linarith

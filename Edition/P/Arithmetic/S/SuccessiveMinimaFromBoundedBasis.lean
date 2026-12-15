@@ -18,25 +18,23 @@ open ArithmeticCore.V.Vojta
 
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
-theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → ℕ} (hG : Good G) {F K : Type} [Field F]
-    [NumberField F] [Field K]
+theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → ℕ} (hG : Good G) {F K : Type} [Field F] [NumberField F] [Field K]
     [Algebra F K] {b m M : ℕ} {E : Submodule F K} {Λ : Submodule (𝓞 F) K} {N : InfinitePlace F → K → ℝ}
     {u : Fin m → K} (h : BoundedLatticeBasis E Λ N M u) (hd : finrank ℚ F ≤ b) (hm : m ≤ b)
-    (hAdd2 : ∀ v s t, N v (s + t) ≤ N v s + N v t) (hSmulCompat : ∀ v (a : F) s, N v (a • s) = v a * N v s) :
+    (hTriangle6 : ∀ v s t, N v (s + t) ≤ N v s + N v t) (hSmul20 : ∀ v (a : F) s, N v (a • s) = v a * N v s) :
     ∃ (f : Fin m → K) (lam : Fin m → ℝ),
       IsReducedBasis E Λ N ((jump2 G b : ℕ) * ((discr F).natAbs : ℝ) ^ jump2 G b) f lam := by
   have : FiniteDimensional F E := Module.Finite.of_basis (basisOfBounds h)
-  have hMul1 : finrank F E = m := by simpa using Module.finrank_eq_card_basis (basisOfBounds h)
-  obtain ⟨b', lam, N₀, C, hmem, hN₀, hint, hnorm, hCoord, hNLe11, hUpperBound3⟩ :=
-    ReducedBasisEstimates.reduced_basis_jump_bound hG hd (hMul1 ▸ hm) (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat)
-        (restricted_lattice_fg h)
+  have hFinrank : finrank F E = m := by simpa using Module.finrank_eq_card_basis (basisOfBounds h)
+  obtain ⟨b', lam, N₀, C, hmem, hN₀, hint, hnorm, hCoord, hNLe, hUpperBound⟩ :=
+    ReducedBasisEstimates.reduced_basis_jump_bound hG hd (hFinrank ▸ hm) (infinitePlaceNormsOfBounds h hTriangle6 hSmul20) (restricted_lattice_fg h)
       (span_restricted_lattice_eq_top h)
-  subst hMul1
+  subst hFinrank
   refine ⟨fun a => (b' a : K), lam, ⟨?_, ?_, fun a => hmem a, ?_, fun v a => hnorm a v, ?_⟩⟩
   · exact b'.linearIndependent.map' E.subtype (Submodule.ker_subtype E)
   · have he : (fun a => (b' a : K)) = E.subtype ∘ b' := rfl
     rw [he, Set.range_comp, Submodule.span_image, b'.span_eq, Submodule.map_subtype_top]
-  · refine ⟨N₀, hN₀, hNLe11, fun s hs => ?_⟩
+  · refine ⟨N₀, hN₀, hNLe, fun s hs => ?_⟩
     set s' : E := ⟨s, h.subset s hs⟩
     have hs' : s' ∈ restrictedLattice E Λ := hs
     refine ⟨fun a => ⟨(N₀ : F) * b'.repr s' a, hint s' hs' a⟩, ?_⟩
@@ -54,6 +52,6 @@ theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → �
       rw [Submodule.coe_sum]
       rfl
     calc v (x a) * lam a ≤ C * N v (∑ i, x i • (b' i : K)) := by rw [← hsum]; exact key
-      _ ≤ _ := mul_le_mul_of_nonneg_right hUpperBound3 (norm_nonneg_of_add_le_smul hAdd2 hSmulCompat v _)
+      _ ≤ _ := mul_le_mul_of_nonneg_right hUpperBound (norm_nonneg_of_add_le_smul hTriangle6 hSmul20 v _)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

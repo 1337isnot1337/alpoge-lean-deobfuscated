@@ -204,18 +204,18 @@ theorem exists_closure_denominator (a : K) (ha : a ∈ integralClosureAdjoin F �
   rw [Algebra.smul_def] at hyIntegral
   exact hyIntegral
 
-theorem exists_eq_div_of_mem_closure [PerfectField F] (B : CurveArithmeticPrerequisites) (hOBound : IsOneVariableFunctionField F K) (hφ : Transcendental F φ) :
+theorem exists_eq_div_of_mem_closure [PerfectField F] (B : CurveArithmeticPrerequisites) (hFuncField : IsOneVariableFunctionField F K) (hφ : Transcendental F φ) :
     ∀ k : K, ∃ a ∈ integralClosureAdjoin O φ, ∃ s ∈ integralClosureAdjoin O φ, s ≠ 0 ∧ k = a / s := by
-  have hfr : IsFractionRing (integralClosureAdjoin F φ) K := (B.hGeneratorData2 F K hOBound φ hφ).1.1.fraction
+  have hfr : IsFractionRing (integralClosureAdjoin F φ) K := (B.hGeneratorData2 F K hFuncField φ hφ).1.1.fraction
   intro k
   obtain ⟨a, s, hs, rfl⟩ := IsFractionRing.div_surjective (A := integralClosureAdjoin F φ) k
-  obtain ⟨orderedDeltaFourthPowerValue, hya, hLocalEq, hLocalSpec15⟩ := exists_closure_denominator O φ a.1 a.2
-  obtain ⟨cutAtSix, hBoundE2, hFirstMomentZero, hyAux13⟩ := exists_closure_denominator O φ s.1 s.2
+  obtain ⟨deltaPow, hya, hDenom, hLocalSpec15⟩ := exists_closure_denominator O φ a.1 a.2
+  obtain ⟨copiesGather, hCoordReduction, hFirstMomentZero, hyAux⟩ := exists_closure_denominator O φ s.1 s.2
   have hs0 : algebraMap (integralClosureAdjoin F φ) K s ≠ 0 :=
     IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hs
-  have hsPos : (s : K) ≠ 0 := hs0
-  refine ⟨(orderedDeltaFourthPowerValue * a) * cutAtSix, mul_mem hLocalSpec15 hBoundE2, (cutAtSix * s) * orderedDeltaFourthPowerValue, mul_mem hyAux13 hya,
-    mul_ne_zero (mul_ne_zero hFirstMomentZero hsPos) hLocalEq, ?_⟩
+  have hsNeZero : (s : K) ≠ 0 := hs0
+  refine ⟨(deltaPow * a) * copiesGather, mul_mem hLocalSpec15 hCoordReduction, (copiesGather * s) * deltaPow, mul_mem hyAux hya,
+    mul_ne_zero (mul_ne_zero hFirstMomentZero hsNeZero) hDenom, ?_⟩
   change (a : K) / (s : K) = _
   field_simp
 
@@ -229,13 +229,13 @@ theorem published_result : LocalReductionInput := by
   have hff := (B.words' F C).1
   obtain ⟨C', e, he, -, -⟩ := B.hGroupInput F C.field φ G' hff hφ
   have _ := G.openImmersionLeft
-  have hAlgebraMapEq : (spec (integralClosureAdjoin O φ).val.toRingHom ≫ G.a) ≫ G.t =
+  have hComp : (spec (integralClosureAdjoin O φ).val.toRingHom ≫ G.a) ≫ G.t =
       spec (algebraMap F C.field) ≫ spec O.subtype := by
     rw [Category.assoc, G.leftComp]
     simp only [spec, ← Spec.map_comp]
     rfl
   set ψ := spec (integralClosureAdjoin O φ).val.toRingHom ≫ G.a with hPsiEq
-  let ψ' := hpb.lift ψ (spec (algebraMap F C.field)) hAlgebraMapEq
+  let ψ' := hpb.lift ψ (spec (algebraMap F C.field)) hComp
   have hLiftFst : ψ' ≫ i' = ψ := hpb.lift_fst _ _ _
   have hLiftSnd : ψ' ≫ G'.t = spec (algebraMap F C.field) := hpb.lift_snd _ _ _
   let ψ'' := ψ' ≫ e.inv
@@ -255,13 +255,13 @@ theorem published_result : LocalReductionInput := by
     exact ⟨_, hw⟩
   obtain ⟨r, hr, hrs⟩ := transport_surjective_stalk_map _ hgen (Scheme.stalkClosedPointTo ψ'') ψ''
     (Scheme.Spec_stalkClosedPointTo_fromSpecStalk ψ'') hsurj
-  have hrMap : ∀ a : F, r.hom (algebraMap F C'.field a) = algebraMap F C.field a := by
-    have hSign5 := generic_stalk_comp_eq_spec_constants C'.X C'.hom
+  have hRAlg : ∀ a : F, r.hom (algebraMap F C'.field a) = algebraMap F C.field a := by
+    have hBaseChange := generic_stalk_comp_eq_spec_constants C'.X C'.hom
     have h2 : Spec.map r ≫ Spec.map (CommRingCat.ofHom (constants2 C'.hom)) =
         spec (algebraMap F C.field) := by
       rw [← hCompHom, ← hr, Category.assoc]
       congr 1
-      exact hSign5.symm
+      exact hBaseChange.symm
     have h3 : CommRingCat.ofHom (constants2 C'.hom) ≫ r =
         CommRingCat.ofHom (algebraMap F C.field) :=
       Spec.map_injective (by rw [Spec.map_comp]; exact h2)
@@ -269,14 +269,14 @@ theorem published_result : LocalReductionInput := by
     exact congrArg (fun g => g.hom a) h3
   let ρ : C'.field →+* C.field := r.hom
   let τ : C'.field ≃ₐ[F] C.field :=
-    AlgEquiv.ofBijective { ρ with commutes' := hrMap } ⟨ρ.injective, hrs⟩
+    AlgEquiv.ofBijective { ρ with commutes' := hRAlg } ⟨ρ.injective, hrs⟩
   obtain ⟨f, hf1, hf2⟩ := B.exists_embedding_extension F C C' τ.toAlgHom
-  obtain ⟨f', hFPrimeSpec2, hfPrimeCompat⟩ := B.exists_embedding_extension F C' C τ.symm.toAlgHom
+  obtain ⟨f', hfSpec, hfPrimeCompat⟩ := B.exists_embedding_extension F C' C τ.symm.toAlgHom
   have _ := generic_stalk_map_dominant C.X
   have _ := generic_stalk_map_dominant C'.X
   have hff' : f ≫ f' = 𝟙 C.X := by
     refine ext_of_isDominant_of_isSeparated C.hom
-      (by rw [Category.assoc, hFPrimeSpec2, hf1, Category.id_comp])
+      (by rw [Category.assoc, hfSpec, hf1, Category.id_comp])
       (C.X.fromSpecStalk (genericPoint C.X)) ?_
     rw [reassoc_of% hf2, hfPrimeCompat, ← Category.assoc, ← Spec.map_comp, Category.comp_id]
     have : CommRingCat.ofHom τ.symm.toAlgHom.toRingHom ≫ CommRingCat.ofHom τ.toAlgHom.toRingHom =
@@ -287,7 +287,7 @@ theorem published_result : LocalReductionInput := by
     exact Category.id_comp _
   have hInvComp2 : f' ≫ f = 𝟙 C'.X := by
     refine ext_of_isDominant_of_isSeparated C'.hom
-      (by rw [Category.assoc, hf1, hFPrimeSpec2, Category.id_comp])
+      (by rw [Category.assoc, hf1, hfSpec, Category.id_comp])
       (C'.X.fromSpecStalk (genericPoint C'.X)) ?_
     rw [reassoc_of% hfPrimeCompat, hf2, ← Category.assoc, ← Spec.map_comp, Category.comp_id]
     have : CommRingCat.ofHom τ.toAlgHom.toRingHom ≫ CommRingCat.ofHom τ.symm.toAlgHom.toRingHom =
@@ -298,9 +298,9 @@ theorem published_result : LocalReductionInput := by
     exact Category.id_comp _
   have _ : IsIso f := ⟨⟨f', hff', hInvComp2⟩⟩
   refine ⟨f ≫ e.hom ≫ i', ?_, ?_⟩
-  · have card_self_prod_le_E_one : IsPullback (f ≫ e.hom) C.hom G'.t (𝟙 _) :=
+  · have hPullback : IsPullback (f ≫ e.hom) C.hom G'.t (𝟙 _) :=
       IsPullback.of_horiz_isIso ⟨by rw [Category.assoc, he, hf1, Category.comp_id]⟩
-    have := card_self_prod_le_E_one.paste_horiz hpb
+    have := hPullback.paste_horiz hpb
     simpa only [Category.assoc, Category.id_comp] using this
   · rw [reassoc_of% hf2]
     have : CommRingCat.ofHom τ.toAlgHom.toRingHom = r := by

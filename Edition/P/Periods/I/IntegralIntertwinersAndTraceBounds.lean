@@ -63,7 +63,7 @@ theorem IsPrincipalPolarization.exists_intertwiner_embedding (h : IsPrincipalPol
     ∃ ι : integralIntertwiners j j' →+ EuclideanSpace ℝ (κ × κ'), Function.Injective ι ∧
       ∀ a b, ⟪ι a, ι b⟫ = (E⁻¹ * b.1ᵀ * E' * a.1).trace := by
   obtain ⟨_, ⟨U, rfl⟩, hU⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h.positive.isStrictlyPositive
-  obtain ⟨W, hValAux, hW⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h'.positive.isStrictlyPositive
+  obtain ⟨W, hWUnit, hW⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h'.positive.isStrictlyPositive
   rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at hU hW
   let f (a : integralIntertwiners j j') := W * a.1.map ((↑) : ℤ → ℝ) * (U⁻¹).val
   refine ⟨.mk' (fun a => WithLp.toLp 2 fun x => f a x.2 x.1) fun a b => ?_, fun a b e => ?_, fun a b => ?_⟩
@@ -72,7 +72,7 @@ theorem IsPrincipalPolarization.exists_intertwiner_embedding (h : IsPrincipalPol
   · have e' : f a = f b := Matrix.ext fun x y => congrFun (congrArg WithLp.ofLp e) (y, x)
     have := congrArg (W⁻¹ * · * U.val) e'
     simp only [f, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one,
-      nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hValAux)] at this
+      nonsing_inv_mul_cancel_left _ _ ((isUnit_iff_isUnit_det _).1 hWUnit)] at this
     exact Subtype.ext (map_injective Int.cast_injective this)
   · have e := h.polarized_adjoint_pairing_identity b.2 E'
     rw [hU, hW] at e

@@ -41,50 +41,50 @@ private theorem tate_invariants_eq_of_norm_le_one (hT : StrictChangeTateRigidity
     (hΔ : W'.Δ ≠ 0) (hW : IsTateForm2 W κ) (hW' : IsTateForm2 W' κ') :
     κ = κ' ∧ W.Δ.valuation = W'.Δ.valuation := by
   set v : ℤ_[p] := ⟨D.u, hu⟩ with hWitness
-  have hValEq3 : (v : ℚ_[p]) = D.u := rfl
+  have hvEq : (v : ℚ_[p]) = D.u := rfl
   set W'' : WeierstrassCurve ℤ_[p] :=
     ⟨v * W'.a₁, v ^ 2 * W'.a₂, v ^ 3 * W'.a₃, v ^ 4 * W'.a₄, v ^ 6 * W'.a₆⟩ with hNextScale
   set S : VariableChange ℚ_[p] := ⟨D.u⁻¹, 0, 0, 0⟩ with hS
-  have hSumHeight : (S * D) • W.baseChange ℚ_[p] = W''.baseChange ℚ_[p] := by
+  have hSmul : (S * D) • W.baseChange ℚ_[p] = W''.baseChange ℚ_[p] := by
     rw [mul_smul, hD]
-    ext <;> simp [hS, hNextScale, hValEq3, variableChange_a₁, variableChange_a₂, variableChange_a₃,
+    ext <;> simp [hS, hNextScale, hvEq, variableChange_a₁, variableChange_a₂, variableChange_a₃,
       variableChange_a₄, variableChange_a₆]
   have hMapUnit : algebraMap ℤ_[p] ℚ_[p] ((1 : ℤ_[p]ˣ) : ℤ_[p]) = (S * D).u := by
     simp [hS, VariableChange.mul_def]
   have : IsIntegral ℤ_[p] (W.baseChange ℚ_[p]) := ⟨⟨W, rfl⟩⟩
   have : IsIntegral ℤ_[p] (W''.baseChange ℚ_[p]) := ⟨⟨W'', rfl⟩⟩
-  obtain ⟨r, hr⟩ := r_integral_of_u_integral hSumHeight hMapUnit
-  obtain ⟨s, hs⟩ := s_integral_of_u_integral hSumHeight hMapUnit
-  obtain ⟨t, ht⟩ := t_integral_of_u_integral hSumHeight hMapUnit
-  have hCAux5 : W'' = (⟨1, r, s, t⟩ : VariableChange ℤ_[p]) • W := by
+  obtain ⟨r, hr⟩ := r_integral_of_u_integral hSmul hMapUnit
+  obtain ⟨s, hs⟩ := s_integral_of_u_integral hSmul hMapUnit
+  obtain ⟨t, ht⟩ := t_integral_of_u_integral hSmul hMapUnit
+  have hWEq : W'' = (⟨1, r, s, t⟩ : VariableChange ℤ_[p]) • W := by
     refine WeierstrassCurve.map_injective (IsFractionRing.injective ℤ_[p] ℚ_[p]) ?_
     beta_reduce
     rw [← map_variableChange]
-    refine hSumHeight.symm.trans ?_
+    refine hSmul.symm.trans ?_
     congr 1
     ext
     · rw [← hMapUnit]
       simp [VariableChange.map]
     all_goals simp [VariableChange.map, hr, hs, ht]
-  have hTRpow : IsStrictChange W W'' := ⟨r, s, t, hCAux5⟩
-  have hDeltaMap2 : W.Δ = W''.Δ := by simp [hCAux5, variableChange_Δ]
+  have hEquiv : IsStrictChange W W'' := ⟨r, s, t, hWEq⟩
+  have hDiscEq : W.Δ = W''.Δ := by simp [hWEq, variableChange_Δ]
   by_cases hp : (p : ℤ_[p]) ∣ v
-  · refine absurd ?_ (hT p W W'' κ hTRpow hW).2
+  · refine absurd ?_ (hT p W W'' κ hEquiv hW).2
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp only [hNextScale]
     · simpa using hp.mul_right W'.a₁
     all_goals exact (pow_dvd_pow_of_dvd hp _).mul_right _
   · obtain ⟨w, hw⟩ : IsUnit v :=
       PadicInt.isUnit_iff.mpr (le_antisymm v.norm_le_one
         (not_lt.mp fun h => hp ((PadicInt.norm_lt_one_iff_dvd v).mp h)))
-    have hFourK : W'' = unitScaling w • W' := by
+    have hWScaled : W'' = unitScaling w • W' := by
       ext <;> simp [unitScaling, hNextScale, hw, variableChange_a₁, variableChange_a₂,
         variableChange_a₃, variableChange_a₄, variableChange_a₆]
-    refine ⟨(hT p W W'' κ hTRpow hW).1 κ' (hFourK ▸ tate_form_unit_scaling W' w κ' hW'), ?_⟩
+    refine ⟨(hT p W W'' κ hEquiv hW).1 κ' (hWScaled ▸ tate_form_unit_scaling W' w κ' hW'), ?_⟩
     have hw0 : (w : ℤ_[p]).valuation = 0 := by
       have h := PadicInt.valuation_mul w.ne_zero w⁻¹.ne_zero
       rw [Units.mul_inv, PadicInt.valuation_one] at h
       omega
-    rw [hDeltaMap2, hFourK, variableChange_Δ]
+    rw [hDiscEq, hWScaled, variableChange_Δ]
     simp only [unitScaling, inv_inv]
     rw [PadicInt.valuation_mul (pow_ne_zero _ w.ne_zero) hΔ, PadicInt.valuation_pow, hw0]
     simp

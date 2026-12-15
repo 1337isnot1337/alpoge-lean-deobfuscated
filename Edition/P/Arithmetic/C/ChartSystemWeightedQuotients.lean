@@ -134,14 +134,14 @@ theorem PlaneChartConditions.valuation_transition (h : σ.PlaneChartConditions �
   have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
   have h0 : differentialOrder k (σ.chartX3 ξ υ G N c) P = 0 :=
     IsRegularChartAt.differentialOrder_eq_zero hP (h.monic c) (h.importedPlaneHeightTheorem c).aeval_eq_zero (h.importedPlaneHeightTheorem c).heightBound22
-  have hDivEq2 := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ hxc)
-  simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply hxc, h0] at hDivEq2
-  have hWitness : P.1 (derivativeWrt k ξ (σ.chartX3 ξ υ G N c)) = WithZero.exp (differentialDivisor k ξ P) := by
+  have hDEq := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ hxc)
+  simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply hxc, h0] at hDEq
+  have hValExp : P.1 (derivativeWrt k ξ (σ.chartX3 ξ υ G N c)) = WithZero.exp (differentialDivisor k ξ P) := by
     rw [Place2.v_eq_sum_V P hD]
     congr 1
     omega
   obtain ⟨-, hP2⟩ := id hP
-  rw [chartSectionEval, normalizedEval, map_mul, map_div₀, map_pow, map_pow, hP2, one_pow, div_one, hWitness,
+  rw [chartSectionEval, normalizedEval, map_mul, map_div₀, map_pow, map_pow, hP2, one_pow, div_one, hValExp,
     Finsupp.smul_apply, WithZero.exp_zsmul, zpow_natCast]
 
 theorem PlaneChartConditions.mem_pluricanonical_of_cover (h : σ.PlaneChartConditions ξ υ G N)

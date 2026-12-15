@@ -68,7 +68,7 @@ def RealizesPermutation [NumberField L] (γ : L ≃ₐ[ℚ] L) (π : Equiv.Perm 
 
 end Symbols
 
-section KernelLocalData
+section NumberFieldBounds7
 variable {L : Type} [Field L] [NumberField L]
 
 def nonunitBaseIndicator {d s : ℕ} (ζ : L) (x : Fin d → L) (w : pairConsistencyIndicator L) (H : Fin s → OrbitIndex d) : ℝ := by
@@ -77,25 +77,25 @@ def nonunitBaseIndicator {d s : ℕ} (ζ : L) (x : Fin d → L) (w : pairConsist
 def IsInertiaGenerator (w : pairConsistencyIndicator L) (γ : L ≃ₐ[ℚ] L) : Prop :=
   ActsTriviallyOnResidueField2 w γ ∧ ∀ h, ActsTriviallyOnResidueField2 w h → h ∈ Subgroup.zpowers γ
 
-end KernelLocalData
+end NumberFieldBounds7
 
 def GlobalOrbitDeterminantBound : Prop :=
   ∀ (L F : Type) [Field L] [NumberField L] [IsGalois ℚ L] [Field F] [NumberField F] {d s : ℕ}
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (ζ : L) (g : Fin d → Fin s → L) (A : Fin s → Fin d),
     Module.finrank ℚ F = d → ForGenericSequence ζ (fun i => σ i x₀) g → (Matrix.of fun a => g (A a)).det ≠ 0 →
     ∃ (w : Nat.Primes → pairConsistencyIndicator L) (H : Nat.Primes → Fin s → OrbitIndex d) (τ : L →+* ℂ)
-        (approxShiftWithLevel : Fin s → OrbitIndex d),
+        (localData22 : Fin s → OrbitIndex d),
       (∀ q : Nat.Primes, Over (w q) q ∧ jacobianDet9 ζ (fun i => σ i x₀) g (H q) ≠ 0 ∧
           (∀ a, (H q a).IsAdmissible12) ∧
         ((q : ℕ) ≤ Nat.card (L ≃ₐ[ℚ] L) → ∀ a, (H q a).perm = 1) ∧
         (Nat.card (L ≃ₐ[ℚ] L) < q → ∃ γ π, IsInertiaGenerator (w q) γ ∧ RealizesPermutation ζ (fun i => σ i x₀) γ π ∧ ∀ a,
             (H q a).perm = π)) ∧
-      jacobianDet9 ζ (fun i => σ i x₀) g approxShiftWithLevel ≠ 0 ∧ (∀ a, (approxShiftWithLevel a).perm = 1 ∧ (approxShiftWithLevel a).IsAdmissible12) ∧
+      jacobianDet9 ζ (fun i => σ i x₀) g localData22 ≠ 0 ∧ (∀ a, (localData22 a).perm = 1 ∧ (localData22 a).IsAdmissible12) ∧
       s * (StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) -
           4 * (s + 1) * (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 2 ≤
         (∑ᶠ q : Nat.Primes, (-normalizedValue2 (w q) q (jacobianDet9 ζ (fun i => σ i x₀) g (H q)) -
           nonunitBaseIndicator ζ (fun i => σ i x₀) (w q) (H q)) * Real.log (q : ℕ)) +
-          Real.log ‖τ (jacobianDet9 ζ (fun i => σ i x₀) g approxShiftWithLevel)‖
+          Real.log ‖τ (jacobianDet9 ζ (fun i => σ i x₀) g localData22)‖
 
 def OrbitValueInvariance : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] {d : ℕ} (ζ : L) (x : Fin d → L) (γ : L ≃ₐ[ℚ] L)
@@ -118,13 +118,13 @@ structure ModelSpecialization {s : ℕ} {Φ B : Type} (𝓜 : ImportedModel Empt
     ∀ f, ((𝓜.mp f).map (evalParameters Empty.elim fun i => (t i : L))).Splits
   root : evalConstraintExpr Empty.elim (fun i => (t i : L)) ϑ 𝓜.W = 0
 
-def TranslationBoundOfModelEstimates (d : ℕ) (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) : Prop :=
+def TranslationBoundOfModelEstimates (d : ℕ) (growth12 : ℕ → ℕ) (heightBound30 : ℕ → ℕ → ℕ) : Prop :=
   ∀ (s : ℕ) (S : Finset (Frame d s)) (𝓜 : ImportedModel Empty s (FrameLabel d s S) S) (X b m : ℕ) (J : ℝ)
       (t : Fin s → ℚ)
     (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ϑ : L) (w : Nat.Primes → pairConsistencyIndicator L)
     (β : Nat.Primes → S)
     (τ : L →+* ℂ) (βi : S),
-    0 < s → s ≤ d → d ≤ b → 2 ≤ X → SmallModel3 X b 𝓜 → dyadicThreshold b m * Real.log X ≤ J →
+    0 < s → s ≤ d → d ≤ b → 2 ≤ X → SmallModel3 X b 𝓜 → heightBound30 b m * Real.log X ≤ J →
         ModelSpecialization 𝓜 b t L ϑ →
     (∀ i, Height.logHeight₁ (t i) ≤ b * J) →
     (∀ q : Nat.Primes, Over (w q) q ∧ (b < (q : ℕ) → ∀ i,
@@ -132,7 +132,7 @@ def TranslationBoundOfModelEstimates (d : ℕ) (ackermannBound2 : ℕ → ℕ) (
     J / b ≤ (∑ᶠ q : Nat.Primes, (normalizedValue2 (w q) q (𝓜.val Empty.elim t ϑ (𝓜.twistedBlock (β q))) -
         𝓜.firstErrorBound Empty.elim t ϑ (w q) (β q)) * Real.log (q : ℕ)) -
       Real.log ‖τ (𝓜.val Empty.elim t ϑ (𝓜.twistedBlock βi))‖ →
-    IsTranslationBound (ackermannBound2 b) m J t
+    IsTranslationBound (growth12 b) m J t
 
 def lmulCharpolyCoeffs {F : Type} [Field F] [NumberField F] (d : ℕ) (x₀ : F) : Fin d → ℚ :=
   fun i => (Algebra.lmul ℚ F x₀).charpoly.coeff i
@@ -146,9 +146,9 @@ structure SumProductState (X b s r : ℕ) {d : ℕ} (a : Fin d → ℚ) where
   inv : left * right = 1 ∧ right * left = 1 ∧ (∀ i j, (left i j).natAbs ≤ X ^ b) ∧ ∀ i j,
       (right i j).natAbs ≤ X ^ b
   scale : ℤ
-  scaleBounds : scale ≠ 0 ∧ scale.natAbs ≤ X ^ b
+  scaleBound7 : scale ≠ 0 ∧ scale.natAbs ≤ X ^ b
   eqn : Fin r → Polynomial (MvPolynomial (Fin s) ℤ)
-  compat2 : ∀ i, (eqn i).Monic ∧ SmallUnivariate X b (eqn i) ∧
+  eqnSpec : ∀ i, (eqn i).Monic ∧ SmallUnivariate X b (eqn i) ∧
     (eqn i).eval₂ (aeval fun j => ∑ l, (left (.inl j) l : ℚ) * a l).toRingHom
       (scale * ∑ l, (left (.inr i) l : ℚ) * a l) = 0
 
@@ -207,9 +207,9 @@ def SumProductState.mono {X X' b b' s r d : ℕ} {a : Fin d → ℚ} (S : SumPro
   inv := ⟨S.inv.1, S.inv.2.1, fun i j => (S.inv.2.2.1 i j).trans (pow_le_pow_of_le_of_le2 hX hXBound9 hb),
     fun i j => (S.inv.2.2.2 i j).trans (pow_le_pow_of_le_of_le2 hX hXBound9 hb)⟩
   scale := S.scale
-  scaleBounds := ⟨S.scaleBounds.1, S.scaleBounds.2.trans (pow_le_pow_of_le_of_le2 hX hXBound9 hb)⟩
+  scaleBound7 := ⟨S.scaleBound7.1, S.scaleBound7.2.trans (pow_le_pow_of_le_of_le2 hX hXBound9 hb)⟩
   eqn := S.eqn
-  compat2 := fun i => ⟨(S.compat2 i).1, (S.compat2 i).2.1.mono hX hXBound9 hb, (S.compat2 i).2.2⟩
+  eqnSpec := fun i => ⟨(S.eqnSpec i).1, (S.eqnSpec i).2.1.mono hX hXBound9 hb, (S.eqnSpec i).2.2⟩
 
 end ArithmeticCore.UniformSelection.HeightDescent
 

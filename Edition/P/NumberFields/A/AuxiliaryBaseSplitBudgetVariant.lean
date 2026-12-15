@@ -187,7 +187,7 @@ private theorem rank_succ_le_sq {r n c d X : ℕ} (hr : r ≤ 40 * n * d) (hd : 
 
 private theorem four_mul_le_ten_mul_J2 {w s ℓ a D u e J : ℝ} (hw : 0 ≤ w) (hs : s ≤ 5 * a + 2 * D)
     (hℓ : ℓ ≤ u ^ 13) (hau : a ≤ u) (hULePow : u ≤ u ^ 13) (hu : 24 * u ^ 13 ≤ u ^ 14)
-    (huAux2 : u ^ 14 ≤ e) (he : 0 ≤ e) (hD : D ≤ J) (hIndexJ : e ≤ J) :
+    (huPowLe : u ^ 14 ≤ e) (he : 0 ≤ e) (hD : D ≤ J) (hIndexJ : e ≤ J) :
     4 * (w * (s + ℓ)) ≤ 10 * w * J := by
   have h₂ : 4 * (s + ℓ) ≤ 10 * J := by linarith
   calc 4 * (w * (s + ℓ)) = w * (4 * (s + ℓ)) := by ring
@@ -195,7 +195,7 @@ private theorem four_mul_le_ten_mul_J2 {w s ℓ a D u e J : ℝ} (hw : 0 ≤ w) 
     _ = 10 * w * J := by ring
 
 theorem auxiliary_base_statement : auxiliaryBaseStatement := by
-  intro F _ _ n m J hn hnm ⟨hIndexJ, hFlat3⟩
+  intro F _ _ n m J hn hnm ⟨hIndexJ, hPairRight⟩
   have hm : 1 ≤ m := hn.trans_le hnm
   obtain ⟨Q, hQ⟩ : ∃ Q, 100 * m ^ 3 = Q := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K, ArithmeticCore.E.PrimeLifting.levelParameter2 n * 530 = K := ⟨_, rfl⟩
@@ -304,7 +304,7 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
     exact (scale_pow_mul_three_pow_le ha hca (by omega) (by omega) hEDef18 hB (hX ▸ hU)).trans hIndexJ)
   have hcU : (c : ℝ) ≤ U := by exact_mod_cast (by omega : c ≤ U)
   have haU : a ≤ U := hac.trans hcU
-  have hScaledSum4 : (U : ℝ) ^ 2 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
+  have hPowLe : (U : ℝ) ^ 2 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
   have hU14Le : (U : ℝ) ^ 14 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
   have hU13Le14 : 24 * (U : ℝ) ^ 13 ≤ (U : ℝ) ^ 14 := by
     rw [show (U : ℝ) ^ 14 = U * U ^ 13 by ring]
@@ -336,9 +336,9 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
       hU ▸ (Nat.pow_le_pow_left hQLe6 100).trans (Nat.pow_le_pow_right (by omega) (by omega))
     exact_mod_cast this
   have hsize : (Q : ℝ) ^ 100 * presentationLiftBound F n ≤ J :=
-    ((mul_le_mul hQ100LeU hLiftLeU hLiftNonneg (by linarith)).trans_eq (sq _).symm).trans ((hScaledSum4.trans hUPowLe).trans hIndexJ)
-  have hField : 20 * (a ^ 2 + D) ≤ J := by
-    refine le_trans ?_ hFlat3
+    ((mul_le_mul hQ100LeU hLiftLeU hLiftNonneg (by linarith)).trans_eq (sq _).symm).trans ((hPowLe.trans hUPowLe).trans hIndexJ)
+  have hJBound : 20 * (a ^ 2 + D) ≤ J := by
+    refine le_trans ?_ hPairRight
     have : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ (Nat.one_le_cast.2 hn)
     rw [taylorJetHeightBound, ha2, hD2]
     exact mul_le_mul_of_nonneg_right (by linarith) (add_nonneg (sq_nonneg a) hD)
@@ -381,6 +381,6 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
     exact h₁.trans hUt
   exact ⟨V, U, p, j₀, t, ⟨h100LeQ, hn, hNLeQ, hEightLeV, hUt⟩,
     ⟨by omega, hp₁, by omega, hj₁, le_sq_of_two_pow_le h100LeQ hj₁⟩, hRBound, ⟨hCoreLeU, hLeT⟩,
-    ⟨hlift, by linarith, by linarith, hFlat3, hsize⟩, ⟨hTLower, ht, htSpec⟩⟩
+    ⟨hlift, by linarith, by linarith, hPairRight, hsize⟩, ⟨hTLower, ht, htSpec⟩⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

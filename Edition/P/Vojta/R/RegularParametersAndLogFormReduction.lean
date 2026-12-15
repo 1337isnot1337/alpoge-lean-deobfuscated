@@ -64,7 +64,7 @@ private theorem isDomain_of_generator_count_le_dim : ∀ (m : ℕ) (R : Type u) 
       intro h
       rw [h] at hd
       norm_cast at hd
-    obtain ⟨x, hxm, hCommSq, hWeightedAux⟩ : ∃ x ∈ IsLocalRing.maximalIdeal R,
+    obtain ⟨x, hxm, hxFirst, hxSecond⟩ : ∃ x ∈ IsLocalRing.maximalIdeal R,
         x ∉ IsLocalRing.maximalIdeal R ^ 2 ∧ ∀ P ∈ minimalPrimes R, x ∉ P := by
       by_contra! H
       let S := (minimalPrimes.finite_of_isNoetherianRing R).toFinset
@@ -74,8 +74,8 @@ private theorem isDomain_of_generator_count_le_dim : ∀ (m : ℕ) (R : Type u) 
         intro z hz
         by_cases hz2 : z ∈ IsLocalRing.maximalIdeal R ^ 2
         · exact Set.mem_iUnion₂.2 ⟨_, by simp, hz2⟩
-        · obtain ⟨P, hP, hEvalAux⟩ := H z hz hz2
-          exact Set.mem_iUnion₂.2 ⟨P, by simp [S, hP], hEvalAux⟩
+        · obtain ⟨P, hP, hzMemP⟩ := H z hz hz2
+          exact Set.mem_iUnion₂.2 ⟨P, by simp [S, hP], hzMemP⟩
       obtain ⟨i, hi, hle⟩ := (Ideal.subset_union_prime (f := id)
         (IsLocalRing.maximalIdeal R ^ 2)
         (IsLocalRing.maximalIdeal R ^ 2) (fun i hi h1 _ => by
@@ -97,7 +97,7 @@ private theorem isDomain_of_generator_count_le_dim : ∀ (m : ℕ) (R : Type u) 
       x ∈ Ideal.span (Set.range y))
     obtain ⟨j, u, hu⟩ : ∃ j, IsUnit (c j) := by
       by_contra! H
-      apply hCommSq
+      apply hxFirst
       rw [← hc, pow_two]
       refine Ideal.sum_mem _ fun i _ => Ideal.mul_mem_mul ?_ ?_
       · exact (IsLocalRing.mem_maximalIdeal _).2 (H i)
@@ -123,19 +123,19 @@ private theorem isDomain_of_generator_count_le_dim : ∀ (m : ℕ) (R : Type u) 
     obtain ⟨h1, h2⟩ := quotient_generators_and_dim_bound hy hd hxm j hj
     have hdom := isDomain_of_generator_count_le_dim m (R ⧸ Ideal.span {x}) _ h1 h2
     have hprime := (Ideal.Quotient.isDomain_iff_prime _).1 hdom
-    obtain ⟨P, hP, hPBound3⟩ := Ideal.exists_minimalPrimes_le (bot_le : ⊥ ≤ Ideal.span {x})
+    obtain ⟨P, hP, hPLeSpanX⟩ := Ideal.exists_minimalPrimes_le (bot_le : ⊥ ≤ Ideal.span {x})
     have hPp := Ideal.IsMinimalPrime.isPrime hP
-    have hPBot : P = ⊥ := by
+    have hPEqBot : P = ⊥ := by
       refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (Ideal.span {x}) P
         (IsNoetherian.noetherian P) ?_ ?_
       · intro p hp
-        obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.1 (hPBound3 hp)
-        have ha : a ∈ P := (hPp.mem_or_mem hp).resolve_right (hWeightedAux P hP)
+        obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.1 (hPLeSpanX hp)
+        have ha : a ∈ P := (hPp.mem_or_mem hp).resolve_right (hxSecond P hP)
         rw [mul_comm]
         exact Submodule.smul_mem_smul (Ideal.mem_span_singleton_self x) ha
       · rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
         exact (Ideal.span_singleton_le_iff_mem _).2 hxm
-    have hbot : (⊥ : Ideal R).IsPrime := hPBot ▸ hPp
+    have hbot : (⊥ : Ideal R).IsPrime := hPEqBot ▸ hPp
     have : NoZeroDivisors R := ⟨fun {a b} h => by
       have := hbot.mem_or_mem (show a * b ∈ (⊥ : Ideal R) by rw [h]; exact zero_mem _)
       simpa using this⟩
@@ -149,10 +149,10 @@ private theorem regular_param_ne_zero_and_prime {R : Type*} [CommRing R]
   have hdim := hy.2
   have hyi : y i ∈ IsLocalRing.maximalIdeal R := hy.1 ▸ Ideal.subset_span ⟨i, rfl⟩
   refine ⟨fun h0 => ?_, ?_⟩
-  · have hSpan : Ideal.span (Set.range (y ∘ i.succAbove)) = IsLocalRing.maximalIdeal R := by
+  · have hSpanSuccAboveEqMax : Ideal.span (Set.range (y ∘ i.succAbove)) = IsLocalRing.maximalIdeal R := by
       rw [span_eq_of_redundant_generator y i (by rw [h0]; exact zero_mem _), hy.1]
     have h1 := ringKrullDim_le_spanFinrank_maximalIdeal R
-    rw [← hSpan, ← hdim] at h1
+    rw [← hSpanSuccAboveEqMax, ← hdim] at h1
     have h2 : (Ideal.span (Set.range (y ∘ i.succAbove))).spanFinrank ≤ m := by
       refine (Submodule.spanFinrank_span_le_ncard_of_finite (Set.finite_range _)).trans ?_
       rw [← Set.image_univ]
@@ -180,7 +180,7 @@ private theorem ideal_germ_map_eq {X : Scheme.{u}} (D : X.IdealSheafData) {U U' 
   obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter U.2 U'.2 x ⟨hU, hU'⟩
   have hxW : x ∈ (X.affineBasicOpen f).1 := hxf
   have hWU : X.affineBasicOpen f ≤ U := X.basicOpen_le f
-  have hBasicOpenLe3 : X.affineBasicOpen f ≤ U' := hfg.trans_le (X.basicOpen_le g)
+  have hBasicOpenLe : X.affineBasicOpen f ≤ U' := hfg.trans_le (X.basicOpen_le g)
   have e1 : (X.presheaf.germ U.1 x hU).hom =
       (X.presheaf.germ (X.affineBasicOpen f).1 x hxW).hom.comp
       (X.presheaf.map (CategoryTheory.homOfLE hWU).op).hom := by
@@ -189,7 +189,7 @@ private theorem ideal_germ_map_eq {X : Scheme.{u}} (D : X.IdealSheafData) {U U' 
     exact (X.presheaf.germ_res (CategoryTheory.homOfLE _) x hxW).symm
   have e2 : (X.presheaf.germ U'.1 x hU').hom =
       (X.presheaf.germ (X.affineBasicOpen f).1 x hxW).hom.comp
-      (X.presheaf.map (CategoryTheory.homOfLE hBasicOpenLe3).op).hom := by
+      (X.presheaf.map (CategoryTheory.homOfLE hBasicOpenLe).op).hom := by
     rw [← CommRingCat.hom_comp]
     congr 1
     exact (X.presheaf.germ_res (CategoryTheory.homOfLE _) x hxW).symm
@@ -210,31 +210,31 @@ private theorem mem_prime_of_vanishing_on_support {X : Scheme.{u}} [IsIntegral X
   set q := hU.primeIdealOf ⟨x, hx⟩ with hq
   let P : Ideal Γ(X, U.1) := p.comap (X.presheaf.germ U.1 x hx).hom
   have hP : P.IsPrime := Ideal.comap_isPrime _ _
-  let isIntPolyFamily : PrimeSpectrum Γ(X, U.1) := ⟨P, hP⟩
-  have hzMem : hU.fromSpec isIntPolyFamily ∈ U.1 := by
-    have hm := Set.mem_range_self (f := hU.fromSpec) isIntPolyFamily
+  let primeP : PrimeSpectrum Γ(X, U.1) := ⟨P, hP⟩
+  have hFromSpecMemU : hU.fromSpec primeP ∈ U.1 := by
+    have hm := Set.mem_range_self (f := hU.fromSpec) primeP
     rwa [hU.range_fromSpec] at hm
-  have hPrimeBound : P ≤ q.asIdeal := by
+  have hPLeQ : P ≤ q.asIdeal := by
     intro r hr
     have hm : X.presheaf.germ U.1 x hx r ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
       IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›) hr
     exact (IsLocalization.AtPrime.to_map_mem_maximal_iff (X.presheaf.stalk x) q.asIdeal r).1 hm
-  have hzx : hU.fromSpec isIntPolyFamily ⤳ x := by
-    have h1 : isIntPolyFamily ⤳ q := (PrimeSpectrum.le_iff_specializes isIntPolyFamily q).1 hPrimeBound
+  have hzx : hU.fromSpec primeP ⤳ x := by
+    have h1 : primeP ⤳ q := (PrimeSpectrum.le_iff_specializes primeP q).1 hPLeQ
     have h2 := h1.map hU.fromSpec.continuous
     rwa [hq, hU.fromSpec_primeIdealOf ⟨x, hx⟩] at h2
-  have hDV : hU.fromSpec isIntPolyFamily ∈ D.support := by
-    rw [D.mem_support_iff_of_mem (U := U) hzMem, Scheme.mem_zeroLocus_iff]
-    intro g hg hGoodAll
-    rw [Scheme.mem_basicOpen X g _ hzMem] at hGoodAll
-    let _ : Algebra Γ(X, U.1) (X.presheaf.stalk (hU.fromSpec isIntPolyFamily)) :=
-      (X.presheaf.germ U.1 _ hzMem).hom.toAlgebra
-    have : IsLocalization.AtPrime (X.presheaf.stalk (hU.fromSpec isIntPolyFamily)) isIntPolyFamily.asIdeal :=
-      hU.isLocalization_stalk' isIntPolyFamily hzMem
-    have hgAux2 : g ∈ P := hp (Ideal.mem_map_of_mem _ hg)
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk (hU.fromSpec isIntPolyFamily))
-      isIntPolyFamily.asIdeal g).1 hGoodAll hgAux2
-  obtain ⟨c, hc, hca⟩ := ha _ hzx hDV
+  have hFromSpecMemSupp : hU.fromSpec primeP ∈ D.support := by
+    rw [D.mem_support_iff_of_mem (U := U) hFromSpecMemU, Scheme.mem_zeroLocus_iff]
+    intro g hg hMemBasicOpen
+    rw [Scheme.mem_basicOpen X g _ hFromSpecMemU] at hMemBasicOpen
+    let _ : Algebra Γ(X, U.1) (X.presheaf.stalk (hU.fromSpec primeP)) :=
+      (X.presheaf.germ U.1 _ hFromSpecMemU).hom.toAlgebra
+    have : IsLocalization.AtPrime (X.presheaf.stalk (hU.fromSpec primeP)) primeP.asIdeal :=
+      hU.isLocalization_stalk' primeP hFromSpecMemU
+    have hgMemP : g ∈ P := hp (Ideal.mem_map_of_mem _ hg)
+    exact (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk (hU.fromSpec primeP))
+      primeP.asIdeal g).1 hMemBasicOpen hgMemP
+  obtain ⟨c, hc, hca⟩ := ha _ hzx hFromSpecMemSupp
   obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.mk'_surjective q.asIdeal.primeCompl a
   have hspec := IsLocalization.mk'_spec (X.presheaf.stalk x) r s
   simp only at hrs
@@ -246,22 +246,22 @@ private theorem mem_prime_of_vanishing_on_support {X : Scheme.{u}} [IsIntegral X
     · exact haAux4 h
     · exact (‹p.IsPrime›).ne_top
         (Ideal.eq_top_of_isUnit_mem _ h (IsLocalization.map_units _ s))
-  have hs : (s : Γ(X, U.1)) ∉ P := fun h => s.2 (hPrimeBound h)
-  let _ : Algebra Γ(X, U.1) (X.presheaf.stalk (hU.fromSpec isIntPolyFamily)) :=
-      (X.presheaf.germ U.1 _ hzMem).hom.toAlgebra
-  have : IsLocalization.AtPrime (X.presheaf.stalk (hU.fromSpec isIntPolyFamily)) isIntPolyFamily.asIdeal :=
-      hU.isLocalization_stalk' isIntPolyFamily hzMem
+  have hs : (s : Γ(X, U.1)) ∉ P := fun h => s.2 (hPLeQ h)
+  let _ : Algebra Γ(X, U.1) (X.presheaf.stalk (hU.fromSpec primeP)) :=
+      (X.presheaf.germ U.1 _ hFromSpecMemU).hom.toAlgebra
+  have : IsLocalization.AtPrime (X.presheaf.stalk (hU.fromSpec primeP)) primeP.asIdeal :=
+      hU.isLocalization_stalk' primeP hFromSpecMemU
   have hψ : ∀ t, (X.presheaf.stalkSpecializes hzx).hom (X.presheaf.germ U.1 x hx t) =
-      X.presheaf.germ U.1 _ hzMem t := fun t =>
+      X.presheaf.germ U.1 _ hFromSpecMemU t := fun t =>
     TopCat.Presheaf.germ_stalkSpecializes_apply X.presheaf hx hzx t
   have hunit : IsUnit ((X.presheaf.stalkSpecializes hzx).hom a) := by
-    have e : (X.presheaf.stalkSpecializes hzx).hom a * X.presheaf.germ U.1 _ hzMem s =
-        X.presheaf.germ U.1 _ hzMem r := by
+    have e : (X.presheaf.stalkSpecializes hzx).hom a * X.presheaf.germ U.1 _ hFromSpecMemU s =
+        X.presheaf.germ U.1 _ hFromSpecMemU r := by
       rw [← hψ, ← hψ, ← map_mul]
       exact congrArg _ hspec
-    have hRelation5 : IsUnit (X.presheaf.germ U.1 _ hzMem r) :=
-      (IsLocalization.AtPrime.isUnit_to_map_iff _ isIntPolyFamily.asIdeal r).2 hr
-    exact isUnit_of_mul_isUnit_left (e ▸ hRelation5)
+    have hGermIsUnit : IsUnit (X.presheaf.germ U.1 _ hFromSpecMemU r) :=
+      (IsLocalization.AtPrime.isUnit_to_map_iff _ primeP.asIdeal r).2 hr
+    exact isUnit_of_mul_isUnit_left (e ▸ hGermIsUnit)
   have hcomp : algebraMap _ X.functionField ((X.presheaf.stalkSpecializes hzx).hom a) =
       algebraMap _ X.functionField a := by
     change (X.presheaf.stalkSpecializes _).hom ((X.presheaf.stalkSpecializes hzx).hom a) =
@@ -274,10 +274,10 @@ private theorem mem_prime_of_vanishing_on_support {X : Scheme.{u}} [IsIntegral X
 
 theorem log_form_reduction : LogFormReduction := by
   intro hLocalSpec10 k _ _ V D hD a ω hω x b hxc hxb
-  obtain ⟨hreg, U, hxU, n, f, J, hy, hUProp⟩ := hD x
-  obtain ⟨b', -, U', hxMemOpen, h', hResSmooth, hEvalEq6⟩ := hω x
+  obtain ⟨hreg, U, hxU, n, f, J, hy, hDSpec⟩ := hD x
+  obtain ⟨b', -, U', hxUPrime, h', hOmegaFirst, hOmegaSecond⟩ := hω x
   obtain ⟨hn, hF⟩ := hLocalSpec10 k V x hxc n _ hy
-  obtain ⟨s, hs⟩ := hF _ hEvalEq6
+  obtain ⟨s, hs⟩ := hF _ hOmegaSecond
   subst hn
   simp only [Fin.cast_eq_self] at hs
   have : IsNoetherianRing (V.X.presheaf.stalk x) := by have := hreg; infer_instance
@@ -292,13 +292,13 @@ theorem log_form_reduction : LogFormReduction := by
     have := IsLocalRing.isUnit_one_sub_self_of_mem_nonunits (-y i)
       ((IsLocalRing.mem_maximalIdeal _).1 (neg_mem (hmax i)))
     simpa using this
-  have hRes2 : Associated (∏ i ∈ J, y i) (V.X.presheaf.germ U'.1 x hxMemOpen h') := by
-    have := ideal_germ_map_eq D hxU hxMemOpen
-    rw [hUProp, hResSmooth, Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton,
+  have hProdAssociated : Associated (∏ i ∈ J, y i) (V.X.presheaf.germ U'.1 x hxUPrime h') := by
+    have := ideal_germ_map_eq D hxU hxUPrime
+    rw [hDSpec, hOmegaFirst, Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton,
       Ideal.span_singleton_eq_span_singleton, map_prod] at this
     exact this
-  obtain ⟨v, hWitness⟩ := hRes2
-  obtain ⟨hrZeroCond, hr0⟩ := (V.mem_chart_iff2 b x).1 hxb b'
+  obtain ⟨v, hvSpec⟩ := hProdAssociated
+  obtain ⟨elem, hr0⟩ := (V.mem_chart_iff2 b x).1 hxb b'
   have hb' : V.coord b' ≠ 0 := V.coordNeZero b'
   set w : Fin V.dim → V.X.presheaf.stalk x := fun i => if i ∈ J then y i else 1 + y i with hw
   set e : Fin V.dim → V.X.presheaf.stalk x := fun i => if i ∈ J then 1 else 1 + y i with he
@@ -311,16 +311,16 @@ theorem log_form_reduction : LogFormReduction := by
   have hE : alg (∏ i, e i) ≠ 0 := (map_ne_zero_iff _ hinj).2 <| Finset.prod_ne_zero_iff.2
     fun i _ => by simp only [he]; split_ifs; exacts [one_ne_zero, (hunit i).ne_zero]
   have hV : alg (v : V.X.presheaf.stalk x) ≠ 0 := (map_ne_zero_iff _ hinj).2 v.ne_zero
-  have hg : alg (V.X.presheaf.germ U'.1 x hxMemOpen h') ≠ 0 := by
-    rw [← hWitness, map_mul]; exact mul_ne_zero hP hV
-  have hWNeZero2 : ∀ i, alg (w i) ≠ 0 := fun i => (map_ne_zero_iff _ hinj).2 <| by
+  have hg : alg (V.X.presheaf.germ U'.1 x hxUPrime h') ≠ 0 := by
+    rw [← hvSpec, map_mul]; exact mul_ne_zero hP hV
+  have hAlgWNeZero : ∀ i, alg (w i) ≠ 0 := fun i => (map_ne_zero_iff _ hinj).2 <| by
     simp only [hw]; split_ifs; exacts [(hprime i).1, (hunit i).ne_zero]
-  have key : (V.coord 0 / V.coord b) ^ a • ω = (alg hrZeroCond ^ a * alg s *
-      (alg (V.X.presheaf.germ U'.1 x hxMemOpen h'))⁻¹) • exteriorPower.ιMulti V.K V.dim
+  have key : (V.coord 0 / V.coord b) ^ a • ω = (alg elem ^ a * alg s *
+      (alg (V.X.presheaf.germ U'.1 x hxUPrime h'))⁻¹) • exteriorPower.ιMulti V.K V.dim
         (fun i => KaehlerDifferential.D k V.K (alg (y i))) := by
     calc (V.coord 0 / V.coord b) ^ a • ω
-        = (alg hrZeroCond ^ a * (alg (V.X.presheaf.germ U'.1 x hxMemOpen h'))⁻¹) •
-          ((alg (V.X.presheaf.germ U'.1 x hxMemOpen h') * (V.coord 0 / V.coord b') ^ a) • ω) := by
+        = (alg elem ^ a * (alg (V.X.presheaf.germ U'.1 x hxUPrime h'))⁻¹) •
+          ((alg (V.X.presheaf.germ U'.1 x hxUPrime h') * (V.coord 0 / V.coord b') ^ a) • ω) := by
           have hc : V.coord b' / V.coord b * (V.coord 0 / V.coord b') =
               V.coord 0 / V.coord b := by
             field_simp
@@ -336,28 +336,28 @@ theorem log_form_reduction : LogFormReduction := by
     simp only [hw]; split_ifs
     · rfl
     · rw [map_add, map_one, Derivation.map_add, Derivation.map_one_eq_zero, zero_add]
-  refine ⟨1, fun _ => alg (hrZeroCond ^ a * s * ↑v⁻¹ * ∏ i, e i), fun _ i => alg (w i),
-    fun _ => ⟨_, rfl⟩, fun _ i => ⟨hWNeZero2 i, ⟨_, rfl⟩, ?_⟩, ?_⟩
-  · rintro _ ⟨a', rfl⟩ hEvalZero
+  refine ⟨1, fun _ => alg (elem ^ a * s * ↑v⁻¹ * ∏ i, e i), fun _ i => alg (w i),
+    fun _ => ⟨_, rfl⟩, fun _ i => ⟨hAlgWNeZero i, ⟨_, rfl⟩, ?_⟩, ?_⟩
+  · rintro _ ⟨a', rfl⟩ hHyp
     by_cases hi : i ∈ J
     · have hwi : w i = y i := by simp [hw, hi]
       have := (hprime i).2
       have hp : (D.ideal U).map (V.X.presheaf.germ U.1 x hxU).hom ≤ Ideal.span {y i} := by
-        rw [hUProp, Ideal.map_span, Set.image_singleton, Ideal.span_le, Set.singleton_subset_iff,
+        rw [hDSpec, Ideal.map_span, Set.image_singleton, Ideal.span_le, Set.singleton_subset_iff,
           map_prod]
         exact Ideal.mem_span_singleton.2 (Finset.dvd_prod_of_mem _ hi)
       obtain ⟨e', rfl⟩ := Ideal.mem_span_singleton'.1
-        (mem_prime_of_vanishing_on_support                  D U hxU _ hp a' hEvalZero)
+        (mem_prime_of_vanishing_on_support                  D U hxU _ hp a' hHyp)
       refine ⟨e', ?_⟩
       beta_reduce
       rw [hwi, map_mul]
-      exact (mul_inv_cancel_right₀ (hwi ▸ hWNeZero2 i) _).symm
+      exact (mul_inv_cancel_right₀ (hwi ▸ hAlgWNeZero i) _).symm
     · have hwi : w i = 1 + y i := by simp [hw, hi]
       obtain ⟨u0, hu0⟩ := hunit i
       exact ⟨a' * ↑u0⁻¹, by beta_reduce; rw [map_mul, map_units_inv, hu0, hwi]⟩
   · rw [Fin.sum_univ_one, hι, smul_smul, key]
     congr 1
-    rw [Finset.prod_inv_distrib, ← map_prod, hwe, ← hWitness]
+    rw [Finset.prod_inv_distrib, ← map_prod, hwe, ← hvSpec]
     simp only [map_mul, map_pow, map_units_inv]
     field_simp
 

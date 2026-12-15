@@ -7,7 +7,7 @@ import Mathlib
 
 open MeasureTheory Filter Topology Asymptotics
 
-namespace ArithmeticCore.MilnorWood2.StepBounds.EquivariantFiltrationPair.Conditional.ComplexIntegrability
+namespace ArithmeticCore.MilnorWood2.Foundations2.EquivariantFiltrationPair.Conditional.ComplexIntegrability
 
 theorem locallyIntegrable_inv_sub (a : ℂ) : LocallyIntegrable fun T : ℂ => (T - a)⁻¹ := by
   have h : LocallyIntegrable fun T : ℂ => T⁻¹ :=
@@ -44,4 +44,4 @@ theorem integrable_pow_div_pow_add_one (k : ℕ) : Integrable fun T : ℂ => T ^
       ← div_eq_mul_inv, div_le_div_iff₀ (by linarith) (by positivity)]
     linarith
 
-end ArithmeticCore.MilnorWood2.StepBounds.EquivariantFiltrationPair.Conditional.ComplexIntegrability
+end ArithmeticCore.MilnorWood2.Foundations2.EquivariantFiltrationPair.Conditional.ComplexIntegrability

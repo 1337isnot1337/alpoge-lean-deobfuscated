@@ -50,12 +50,12 @@ private theorem volume_update_aeval (hF : DerivationDetCriterion) (D : Fin n →
   classical
   set y := aeval u r with hy
   set q := aeval u (pderiv i r) with hqDef2
-  have hIndexJ := volume_eq_det_mul_prod_inv D u
-  have hProductSqBound : ∏ l, (u l)⁻¹ ≠ 0 := by rw [hIndexJ] at hu; exact right_ne_zero_of_mul hu
-  have hJac : base_scale_input D u ≠ 0 := by rw [hIndexJ] at hu; exact left_ne_zero_of_mul hu
+  have hDecomp := volume_eq_det_mul_prod_inv D u
+  have hProductSqBound : ∏ l, (u l)⁻¹ ≠ 0 := by rw [hDecomp] at hu; exact right_ne_zero_of_mul hu
+  have hInputNeZero : base_scale_input D u ≠ 0 := by rw [hDecomp] at hu; exact left_ne_zero_of_mul hu
   have hui : u i ≠ 0 := fun h => hProductSqBound (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [h]))
-  obtain ⟨-, D', hD', hmul⟩ := (hF K n D u).2 hJac
-  have hD2 : D' i y = q := by
+  obtain ⟨-, D', hD', hmul⟩ := (hF K n D u).2 hInputNeZero
+  have hDPrimeEq : D' i y = q := by
     rw [hy, derivation_aeval_eq_sum_pderiv36, Finset.sum_eq_single i]
     · rw [hD' i i]
       simp [hqDef2]
@@ -66,10 +66,10 @@ private theorem volume_update_aeval (hF : DerivationDetCriterion) (D : Fin n →
   have hy0 : y ≠ 0 := by
     intro h
     apply hq
-    rw [← hD2, h, map_zero]
-  have hUpdate : base_scale_input D (Function.update u i y) = q * base_scale_input D u := by
-    rw [hmul, (hF K n D' u).1 hD' i y, hD2]
-  have hProdAux10 : ∏ l, (Function.update u i y l)⁻¹ = (∏ l, (u l)⁻¹) * u i * y⁻¹ := by
+    rw [← hDPrimeEq, h, map_zero]
+  have hUpdateInput : base_scale_input D (Function.update u i y) = q * base_scale_input D u := by
+    rw [hmul, (hF K n D' u).1 hD' i y, hDPrimeEq]
+  have hUpdateProd : ∏ l, (Function.update u i y l)⁻¹ = (∏ l, (u l)⁻¹) * u i * y⁻¹ := by
     have h1 : (fun l => (Function.update u i y l)⁻¹) = Function.update (fun l => (u l)⁻¹) i y⁻¹ := by
       funext l
       rcases eq_or_ne l i with rfl | h
@@ -79,12 +79,12 @@ private theorem volume_update_aeval (hF : DerivationDetCriterion) (D : Fin n →
       Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ i) (fun l => (u l)⁻¹)]
     field_simp
   have hV : placeVolumeSum D (Function.update u i y) = q * base_scale_input D u * ((∏ l, (u l)⁻¹) * u i * y⁻¹) := by
-    rw [volume_eq_det_mul_prod_inv, hUpdate, hProdAux10]
+    rw [volume_eq_det_mul_prod_inv, hUpdateInput, hUpdateProd]
   refine ⟨hui, hy0, ?_, ?_⟩
-  · rw [hV, hIndexJ]
+  · rw [hV, hDecomp]
     field_simp
   · rw [hV]
-    exact mul_ne_zero (mul_ne_zero hq hJac) (mul_ne_zero (mul_ne_zero hProductSqBound hui) (inv_ne_zero hy0))
+    exact mul_ne_zero (mul_ne_zero hq hInputNeZero) (mul_ne_zero (mul_ne_zero hProductSqBound hui) (inv_ne_zero hy0))
 
 end Algebra
 
@@ -92,7 +92,7 @@ section IndexSet
 variable {E : Type} [Field E] [NumberField E] (v : FinitePlace E)
 
 private theorem intCast_le_one3 (m : ℤ) : v (m : E) ≤ 1 := by
-  have hEstimate20 : ∀ k : ℕ, v (k : E) ≤ 1 := by
+  have hNatValLe : ∀ k : ℕ, v (k : E) ≤ 1 := by
     intro k
     induction k with
     | zero => simp
@@ -100,8 +100,8 @@ private theorem intCast_le_one3 (m : ℤ) : v (m : E) ≤ 1 := by
       push_cast
       exact (FinitePlace.add_le v _ _).trans (max_le ih (by simp))
   rcases Int.natAbs_eq m with h | h
-  · rw [h, Int.cast_natCast]; exact hEstimate20 _
-  · rw [h, Int.cast_neg, Int.cast_natCast, map_neg_eq_map]; exact hEstimate20 _
+  · rw [h, Int.cast_natCast]; exact hNatValLe _
+  · rw [h, Int.cast_neg, Int.cast_natCast, map_neg_eq_map]; exact hNatValLe _
 
 private theorem valuation_aeval_le_one15 {ι : Type} (w : ι → E) (hw : ∀ j, v (w j) ≤ 1) (p : MvPolynomial ι ℤ) :
     v (aeval w p) ≤ 1 := by
@@ -112,13 +112,13 @@ private theorem valuation_aeval_le_one15 {ι : Type} (w : ι → E) (hw : ∀ j,
 
 private theorem int_val_one_of_factorial_unit {N : ℕ} (hN : v (N.factorial : E) = 1) (m : ℤ) (hm : m ≠ 0) (hle : m.natAbs ≤ N) :
     v (m : E) = 1 := by
-  have hEstimate20 : ∀ k : ℕ, v (k : E) ≤ 1 := fun k => by exact_mod_cast intCast_le_one3 v k
+  have hNatValLe : ∀ k : ℕ, v (k : E) ≤ 1 := fun k => by exact_mod_cast intCast_le_one3 v k
   obtain ⟨t, ht⟩ := Nat.dvd_factorial (Int.natAbs_pos.mpr hm) hle
   have hProductSqBound : v (m.natAbs : E) * v (t : E) = 1 := by
     rw [← map_mul, ← Nat.cast_mul, ← ht]; exact hN
   have h1 : v (m.natAbs : E) = 1 := by
-    have ha := hEstimate20 m.natAbs
-    have hb := hEstimate20 t
+    have ha := hNatValLe m.natAbs
+    have hb := hNatValLe t
     have ha0 := apply_nonneg v (m.natAbs : E)
     by_contra hNonzero
     have : v (m.natAbs : E) < 1 := lt_of_le_of_ne ha hNonzero
@@ -156,7 +156,7 @@ private theorem leading_coeff_small_of_large_root {n : ℕ} (W : Polynomial (MvP
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at h0
   have hd : aeval w W.leadingCoeff * x ^ W.natDegree =
       -∑ k ∈ Finset.range W.natDegree, aeval w (W.coeff k) * x ^ k := eq_neg_of_add_eq_zero_right h0
-  have hWitness : v (aeval w W.leadingCoeff) * v x ^ W.natDegree * v x ≤ v x ^ W.natDegree := by
+  have hValLe : v (aeval w W.leadingCoeff) * v x ^ W.natDegree * v x ≤ v x ^ W.natDegree := by
     have h := key W.natDegree
     have hd' : ∑ k ∈ Finset.range W.natDegree, aeval w (W.coeff k) * x ^ k =
         -(aeval w W.leadingCoeff * x ^ W.natDegree) := by rw [hd, neg_neg]
@@ -204,7 +204,7 @@ private theorem totalDegree_pderiv_lt_or_eq_zero {n : ℕ} (r : MvPolynomial (Fi
 
 private theorem val_one_of_bounded_degree_zero {n : ℕ} (w : Fin n → E) (M : ℕ)
     (hM : ∀ m : ℤ, m ≠ 0 → m.natAbs ≤ 2 ^ M → v (m : E) = 1) {b : ℕ} {r : MvPolynomial (Fin n) ℤ}
-    (hb : Bounded2 b r) (hb3 : b ≤ M) (hr : r ≠ 0) (hd : r.totalDegree = 0) : v (aeval w r) = 1 := by
+    (hb : Bounded2 b r) (hBLe17 : b ≤ M) (hr : r ≠ 0) (hd : r.totalDegree = 0) : v (aeval w r) = 1 := by
   rw [totalDegree_eq_zero_iff_eq_C] at hd
   have h0 : r.coeff 0 ≠ 0 := by
     intro h
@@ -215,7 +215,7 @@ private theorem val_one_of_bounded_degree_zero {n : ℕ} (w : Fin n → E) (M : 
   have h1 : (r.coeff 0).natAbs ≤ 2 ^ b :=
     le_trans (Finset.single_le_sum (f := fun a => (r.coeff a).natAbs) (fun _ _ => Nat.zero_le _)
       (MvPolynomial.mem_support_iff.mpr h0)) hb.2
-  exact h1.trans (Nat.pow_le_pow_right (by norm_num) hb3)
+  exact h1.trans (Nat.pow_le_pow_right (by norm_num) hBLe17)
 
 private theorem exists_small_aeval_with_unit_pderiv2 {n : ℕ} (w : Fin n → E) (hw : ∀ j, v (w j) ≤ 1) (M : ℕ)
     (hM : ∀ m : ℤ, m ≠ 0 → m.natAbs ≤ 2 ^ M → v (m : E) = 1) :
@@ -225,27 +225,27 @@ private theorem exists_small_aeval_with_unit_pderiv2 {n : ℕ} (w : Fin n → E)
   intro k
   induction k with
   | zero =>
-    intro b r hd hKindsBound hb hr0 hlt
-    have := val_one_of_bounded_degree_zero v w M hM hb (by simpa using hKindsBound) hr0 (by omega)
+    intro b r hd hDegBound39 hb hr0 hlt
+    have := val_one_of_bounded_degree_zero v w M hM hb (by simpa using hDegBound39) hr0 (by omega)
     linarith
   | succ k ih =>
-    intro b r hd hKindsBound hb hr0 hlt
-    have hbAux3 : b ≤ 2 ^ (k + 1) * b := Nat.le_mul_of_pos_left b (by positivity)
-    by_cases hdNonneg : r.totalDegree = 0
-    · have := val_one_of_bounded_degree_zero v w M hM hb (hbAux3.trans hKindsBound) hr0 hdNonneg
+    intro b r hd hDegBound39 hb hr0 hlt
+    have hBLe : b ≤ 2 ^ (k + 1) * b := Nat.le_mul_of_pos_left b (by positivity)
+    by_cases hDegZero6 : r.totalDegree = 0
+    · have := val_one_of_bounded_degree_zero v w M hM hb (hBLe.trans hDegBound39) hr0 hDegZero6
       linarith
-    obtain ⟨i, hi⟩ := exists_pderiv_ne_zero hdNonneg
+    obtain ⟨i, hi⟩ := exists_pderiv_ne_zero hDegZero6
     by_cases h1 : v (aeval w (pderiv i r)) = 1
-    · exact ⟨r, i, (polynomial_bound_properties2 (Fin n) (Fin n) b _ r r).1 hbAux3 hb, hlt, h1⟩
+    · exact ⟨r, i, (polynomial_bound_properties2 (Fin n) (Fin n) b _ r r).1 hBLe hb, hlt, h1⟩
     · have hlt' : v (aeval w (pderiv i r)) < 1 := lt_of_le_of_ne (valuation_aeval_le_one15 v w hw _) h1
-      have hdeg : (pderiv i r).totalDegree ≤ k := by
+      have hDegPderiv : (pderiv i r).totalDegree ≤ k := by
         rcases totalDegree_pderiv_lt_or_eq_zero r i with h | h
         · omega
         · exact absurd h hi
-      have hKModB : 2 ^ k * (2 * b) ≤ M := by rw [← mul_assoc, ← pow_succ]; exact hKindsBound
-      obtain ⟨r', i', hFirst, h2', hTLe⟩ :=
-        ih (2 * b) (pderiv i r) hdeg hKModB ((polynomial_bound_properties2 (Fin n) (Fin n) b b r r).2.2.2.2.2.2.2.2.1 hb i) hi hlt'
-      exact ⟨r', i', by rwa [pow_succ, mul_assoc], h2', hTLe⟩
+      have hScaledLe : 2 ^ k * (2 * b) ≤ M := by rw [← mul_assoc, ← pow_succ]; exact hDegBound39
+      obtain ⟨r', i', hRecBound, h2', hRecSpec⟩ :=
+        ih (2 * b) (pderiv i r) hDegPderiv hScaledLe ((polynomial_bound_properties2 (Fin n) (Fin n) b b r r).2.2.2.2.2.2.2.2.1 hb i) hi hlt'
+      exact ⟨r', i', by rwa [pow_succ, mul_assoc], h2', hRecSpec⟩
 
 end IndexSet
 
@@ -300,10 +300,10 @@ private theorem aeval_optionElim_eq_eval2 {σ R : Type} [CommRing R] (P : MvPoly
 end SelectionBounds
 
 theorem frame_improvement_of_cut_estimates : DerivationDetReduction := by
-  intro hF G G' hL hS hV s n X E _ _ z v u x homogeneous_eq_span_variable_pow hgen hfac hframe hunit hx hxv
-  obtain ⟨-, hResult2, hSize5, -⟩ := hS
+  intro hF G G' hL hS hV s n X E _ _ z v u x hU hgen hfac hframe hunit hx hxv
+  obtain ⟨-, hSLeft, hExistsH, -⟩ := hS
   have hG := hL.1
-  have hns : n ≤ s := homogeneous_eq_span_variable_pow.2.1
+  have hns : n ≤ s := hU.2.1
   let B : IndependentParameterField := { K := X.K, τ := Fin n, y := X.τ, indep := X.basis.1 }
   have hind : ¬ AlgebraicIndependent ℚ (fun o : Option (Fin n) => o.elim x u) := by
     intro h
@@ -311,85 +311,85 @@ theorem frame_improvement_of_cut_estimates : DerivationDetReduction := by
     rw [← X.basis.cardinalMk_eq_trdeg, Cardinal.mk_option, Cardinal.mk_fin] at h1
     have h2 : n + 1 ≤ n := by exact_mod_cast h1
     omega
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hSize5 B (s + 1) (Option (Fin n)) (fun o => o.elim x u)
+  obtain ⟨H, hHNeZero, hHBound, hHEval⟩ := hExistsH B (s + 1) (Option (Fin n)) (fun o => o.elim x u)
     ⟨by simp [B]; omega, by simp; omega, fun o => by
       cases o with
       | none => exact algOfSize_mono49 (by omega) hx
       | some l => exact algOfSize_mono49 (by omega) (hframe.1 l)⟩ hind
   set W := optionEquivLeft ℤ (Fin n) H with hW
-  have hFrame : UnivariateCoefficientBound (G (s + 1)) W := univariateCoefficientBound_optionEquivLeft3 hErrorBound
-  have hWNeZero : W ≠ 0 := fun h => hHNonneg ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
-  set importedConstantZero := G (s + 1) with hB0
-  set hBOne := 2 ^ importedConstantZero * importedConstantZero * 2 with hB1
-  set g := s + hBOne + 1 with hg
+  have hWBound : UnivariateCoefficientBound (G (s + 1)) W := univariateCoefficientBound_optionEquivLeft3 hHBound
+  have hWNeZero : W ≠ 0 := fun h => hHNeZero ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
+  set baseBound := G (s + 1) with hB0
+  set scaledBound := 2 ^ baseBound * baseBound * 2 with hB1
+  set g := s + scaledBound + 1 with hg
   have hp2 : ∀ b, 2 ^ (b + 2) ≤ G b := fun b => (Nat.pow_le_pow_left (by omega) _).trans (hG.2 b)
   have hlt : ∀ b, b < G b := fun b => by have := hp2 b; have := Nat.lt_two_pow_self (n := b + 2); omega
-  have hPush : Monotone (fun k => G^[k] s) := monotone_nat_of_le_succ fun k => by
+  have hIterMono : Monotone (fun k => G^[k] s) := monotone_nat_of_le_succ fun k => by
     rw [Function.iterate_succ_apply']; exact (hlt _).le
   have hL' : ∀ {x : ℕ}, x ≤ G (G (G (G (G (G s))))) → x ≤ G' s := fun hx =>
-    (hx.trans (hPush (show 6 ≤ 99 by norm_num))).trans (hL.2 s)
-  have e2 : importedConstantZero ≤ G (G s) := hG.1 (hlt s)
-  have e3 : hBOne ≤ G (G (G s)) := by
-    refine le_trans ?_ ((hG.2 importedConstantZero).trans (hG.1 e2))
-    calc 2 ^ importedConstantZero * importedConstantZero * 2 ≤ (importedConstantZero + 2) ^ importedConstantZero * (importedConstantZero + 2) * (importedConstantZero + 2) :=
-          Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) importedConstantZero) (by omega)) (by omega)
-      _ = (importedConstantZero + 2) ^ (importedConstantZero + 2) := by ring
-  have hEstimate12 : G hBOne ≤ G (G (G (G s))) := hG.1 e3
-  have hsB : s ≤ hBOne := by
+    (hx.trans (hIterMono (show 6 ≤ 99 by norm_num))).trans (hL.2 s)
+  have e2 : baseBound ≤ G (G s) := hG.1 (hlt s)
+  have hScaledLeIter : scaledBound ≤ G (G (G s)) := by
+    refine le_trans ?_ ((hG.2 baseBound).trans (hG.1 e2))
+    calc 2 ^ baseBound * baseBound * 2 ≤ (baseBound + 2) ^ baseBound * (baseBound + 2) * (baseBound + 2) :=
+          Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) baseBound) (by omega)) (by omega)
+      _ = (baseBound + 2) ^ (baseBound + 2) := by ring
+  have hGScaledLe : G scaledBound ≤ G (G (G (G s))) := hG.1 hScaledLeIter
+  have hsB : s ≤ scaledBound := by
     have h1 := hlt (s + 1)
-    have h2 : importedConstantZero ≤ hBOne := by rw [hB1]; have := Nat.one_le_two_pow (n := importedConstantZero); nlinarith
+    have h2 : baseBound ≤ scaledBound := by rw [hB1]; have := Nat.one_le_two_pow (n := baseBound); nlinarith
     omega
-  have eg : g ≤ G hBOne := by
-    have h1 := hp2 hBOne
-    have h2 := Nat.lt_two_pow_self (n := hBOne)
-    have h3 : 2 ^ (hBOne + 2) = 4 * 2 ^ hBOne := by ring
+  have eg : g ≤ G scaledBound := by
+    have h1 := hp2 scaledBound
+    have h2 := Nat.lt_two_pow_self (n := scaledBound)
+    have h3 : 2 ^ (scaledBound + 2) = 4 * 2 ^ scaledBound := by ring
     omega
-  have hb1 : 2 ^ hBOne ≤ G' s := hL' (((Nat.pow_le_pow_right (by norm_num) (by omega : hBOne ≤ hBOne + 2)).trans
-    (hp2 hBOne)).trans (hEstimate12.trans ((hlt _).le.trans (hlt _).le)))
-  have hb2 : G g ≤ G' s := hL' ((hG.1 (eg.trans hEstimate12)).trans (hlt _).le)
-  have hBBound : G (G g) ≤ G' s := hL' (hG.1 (hG.1 (eg.trans hEstimate12)))
+  have hb1 : 2 ^ scaledBound ≤ G' s := hL' (((Nat.pow_le_pow_right (by norm_num) (by omega : scaledBound ≤ scaledBound + 2)).trans
+    (hp2 scaledBound)).trans (hGScaledLe.trans ((hlt _).le.trans (hlt _).le)))
+  have hb2 : G g ≤ G' s := hL' ((hG.1 (eg.trans hGScaledLe)).trans (hlt _).le)
+  have hGGLe : G (G g) ≤ G' s := hL' (hG.1 (hG.1 (eg.trans hGScaledLe)))
   have hsg : s ≤ g := by omega
-  have hgLe : g ≤ G g := (hlt g).le
-  obtain ⟨-, hinv, hVal2⟩ := hV (G g) n X E z (by omega) (generic_sequence_antitone hBBound hgen)
+  have hGLeG : g ≤ G g := (hlt g).le
+  obtain ⟨-, hinv, hSpecialize⟩ := hV (G g) n X E z (by omega) (generic_sequence_antitone hGGLe hgen)
   have hu' : ∀ l, AlgOfSize2 (G g) X.τ (u l) := fun l => algOfSize_mono49 (by omega) (hframe.1 l)
   set w := z.val ∘ u with hw
   have hw1 : ∀ j, v (w j) ≤ 1 := fun j => (hunit j).le
   have hrel : W.eval₂ (aeval w).toRingHom (z.val x) = 0 := by
-    have h := ((hVal2 (Option (Fin n)) (fun o => o.elim x u) (fun o => by
+    have h := ((hSpecialize (Option (Fin n)) (fun o => o.elim x u) (fun o => by
       cases o with
       | none => exact algOfSize_mono49 (by omega) hx
       | some l => exact hu' l)).1 H).1
-    rw [hHx, val_zero9] at h
+    rw [hHEval, val_zero9] at h
     have h' : (z.val ∘ fun o : Option (Fin n) => o.elim x u) = fun o => o.elim (z.val x) w := by
       funext o; cases o <;> rfl
     rw [h', aeval_optionElim_eq_eval2] at h
     exact h.symm
   have hlead := leading_coeff_small_of_large_root v W w hw1 (z.val x) hxv hrel
-  have hM : ∀ m : ℤ, m ≠ 0 → m.natAbs ≤ 2 ^ hBOne → v (m : E) = 1 :=
+  have hM : ∀ m : ℤ, m ≠ 0 → m.natAbs ≤ 2 ^ scaledBound → v (m : E) = 1 :=
     fun m hm hle => int_val_one_of_factorial_unit v hfac m hm (hle.trans hb1)
-  obtain ⟨r, i, computable_bound_principle, hStrictBound6, hdr⟩ := exists_small_aeval_with_unit_pderiv2 v w hw1 hBOne hM importedConstantZero importedConstantZero W.leadingCoeff (hFrame.2 _).1
-    (by rw [hB1]; omega) (hFrame.2 _) (Polynomial.leadingCoeff_ne_zero.mpr hWNeZero) hlead
-  have hValEval3 : z.val (aeval u (pderiv i r)) = aeval w (pderiv i r) := ((hVal2 (Fin n) u hu').1 _).1
-  have hqPos2 : aeval u (pderiv i r) ≠ 0 := by
+  obtain ⟨r, i, hRBound, hPderivEval, hdr⟩ := exists_small_aeval_with_unit_pderiv2 v w hw1 scaledBound hM baseBound baseBound W.leadingCoeff (hWBound.2 _).1
+    (by rw [hB1]; omega) (hWBound.2 _) (Polynomial.leadingCoeff_ne_zero.mpr hWNeZero) hlead
+  have hValPderiv : z.val (aeval u (pderiv i r)) = aeval w (pderiv i r) := ((hSpecialize (Fin n) u hu').1 _).1
+  have hPderivNeZero : aeval u (pderiv i r) ≠ 0 := by
     intro h
-    rw [h, val_zero9] at hValEval3
-    rw [← hValEval3, map_zero] at hdr
+    rw [h, val_zero9] at hValPderiv
+    rw [← hValPderiv, map_zero] at hdr
     exact zero_ne_one hdr
-  obtain ⟨hui, hy0, heq, hNonzero⟩ := volume_update_aeval hF X.D u i r hframe.2 hqPos2
-  have hLogEq : Bounded2 g r := bounded_mono207 (by omega) computable_bound_principle
-  have hbg : Bounded2 g (MvPolynomial.X i * pderiv i r) := bounded_mono207 (by omega) (bounded_X_mul (bounded_pderiv computable_bound_principle i) i)
+  obtain ⟨hui, hy0, heq, hNonzero⟩ := volume_update_aeval hF X.D u i r hframe.2 hPderivNeZero
+  have hRBounded : Bounded2 g r := bounded_mono207 (by omega) hRBound
+  have hbg : Bounded2 g (MvPolynomial.X i * pderiv i r) := bounded_mono207 (by omega) (bounded_X_mul (bounded_pderiv hRBound i) i)
   have hQ : ∀ (a b : MvPolynomial (Fin n) ℤ) (y : X.K), Bounded2 g a → Bounded2 g b → aeval u b ≠ 0 →
-      aeval u b * y = aeval u a → AlgOfSize2 (G g) X.τ y := fun a b y ha hb hNonneg6 hy =>
-    (hResult2 B g (Fin n)).1 u y (fun l => algOfSize_mono49 hsg (hframe.1 l)) ⟨a, b, ha, hb, hNonneg6, hy⟩
+      aeval u b * y = aeval u a → AlgOfSize2 (G g) X.τ y := fun a b y ha hb hEvalB hy =>
+    (hSLeft B g (Fin n)).1 u y (fun l => algOfSize_mono49 hsg (hframe.1 l)) ⟨a, b, ha, hb, hEvalB, hy⟩
   have hbu : aeval u (MvPolynomial.X i * pderiv i r) = u i * aeval u (pderiv i r) := by simp
-  have hPos12 : u i * aeval u (pderiv i r) ≠ 0 := mul_ne_zero hui hqPos2
-  have hy : AlgOfSize2 (G g) X.τ (aeval u r) := hQ r 1 _ hLogEq (bounded_one g) (by simp) (by simp)
+  have hMulNeZero : u i * aeval u (pderiv i r) ≠ 0 := mul_ne_zero hui hPderivNeZero
+  have hy : AlgOfSize2 (G g) X.τ (aeval u r) := hQ r 1 _ hRBounded (bounded_one g) (by simp) (by simp)
   have ht : AlgOfSize2 (G g) X.τ (u i * aeval u (pderiv i r)) :=
     hQ (MvPolynomial.X i * pderiv i r) 1 _ hbg (bounded_one g) (by simp) (by rw [hbu]; simp)
-  have hInvPow2 : AlgOfSize2 (G g) X.τ (u i * aeval u (pderiv i r))⁻¹ :=
-    hQ 1 (MvPolynomial.X i * pderiv i r) _ (bounded_one g) hbg (by rwa [hbu]) (by rw [hbu, mul_inv_cancel₀ hPos12, map_one])
+  have hInvAlg : AlgOfSize2 (G g) X.τ (u i * aeval u (pderiv i r))⁻¹ :=
+    hQ 1 (MvPolynomial.X i * pderiv i r) _ (bounded_one g) hbg (by rwa [hbu]) (by rw [hbu, mul_inv_cancel₀ hMulNeZero, map_one])
   have hc : AlgOfSize2 (G g) X.τ (aeval u r / (u i * aeval u (pderiv i r))) :=
-    hQ r (MvPolynomial.X i * pderiv i r) _ hLogEq hbg (by rwa [hbu]) (by rw [hbu, mul_div_cancel₀ _ hPos12])
+    hQ r (MvPolynomial.X i * pderiv i r) _ hRBounded hbg (by rwa [hbu]) (by rw [hbu, mul_div_cancel₀ _ hMulNeZero])
   refine ⟨Function.update u i (aeval u r), aeval u r / (u i * aeval u (pderiv i r)), ⟨fun l => ?_, hNonzero⟩, ?_,
     algOfSize_mono49 hb2 hc, heq, ?_⟩
   · rcases eq_or_ne l i with rfl | h
@@ -398,24 +398,24 @@ theorem frame_improvement_of_cut_estimates : DerivationDetReduction := by
   · exact div_mem (aeval_mem_gen3 u r)
       (mul_mem (IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩) (aeval_mem_gen3 u _))
   ·
-    obtain ⟨-, htv⟩ := hinv _ hPos12 ht
-    have scaling_eq_pow_mul_eval : aeval u r / (u i * aeval u (pderiv i r)) =
+    obtain ⟨-, htv⟩ := hinv _ hMulNeZero ht
+    have hQuotEval : aeval u r / (u i * aeval u (pderiv i r)) =
         aeval (fun o : Option (Fin n) => o.elim (u i * aeval u (pderiv i r))⁻¹ u) (MvPolynomial.X none * rename some r) := by
       rw [map_mul, aeval_X, aeval_rename]
       simp only [Option.elim, div_eq_mul_inv]
       rw [mul_comm]
       rfl
-    have hcSpec := ((hVal2 (Option (Fin n)) (fun o => o.elim (u i * aeval u (pderiv i r))⁻¹ u) (fun o => by
+    have hSpecOpt := ((hSpecialize (Option (Fin n)) (fun o => o.elim (u i * aeval u (pderiv i r))⁻¹ u) (fun o => by
       cases o with
-      | none => exact hInvPow2
+      | none => exact hInvAlg
       | some l => exact hu' l)).1 (MvPolynomial.X none * rename some r)).1
     have hValEval2 : z.val (u i * aeval u (pderiv i r)) = w i * aeval w (pderiv i r) := by
-      rw [← hbu, ((hVal2 (Fin n) u hu').1 _).1]; simp [hw]
-    rw [← scaling_eq_pow_mul_eval, map_mul, aeval_X, aeval_rename] at hcSpec
-    simp only [Function.comp_apply, Option.elim] at hcSpec
-    rw [hcSpec, htv, hValEval2, map_mul, map_inv₀, map_mul, hdr]
+      rw [← hbu, ((hSpecialize (Fin n) u hu').1 _).1]; simp [hw]
+    rw [← hQuotEval, map_mul, aeval_X, aeval_rename] at hSpecOpt
+    simp only [Function.comp_apply, Option.elim] at hSpecOpt
+    rw [hSpecOpt, htv, hValEval2, map_mul, map_inv₀, map_mul, hdr]
     change (v (w i) * 1)⁻¹ * v (aeval w r) < 1
     rw [show v (w i) = 1 from hunit i]
-    simpa using hStrictBound6
+    simpa using hPderivEval
 
 end ArithmeticCore.MilnorWood2.Cone

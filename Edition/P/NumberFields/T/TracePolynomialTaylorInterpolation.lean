@@ -145,7 +145,7 @@ private lemma coeff_trace_poly_eq_low_degree (m : ℕ) (hm : 1 ≤ m) (s : Fin r
   · intro h; exact absurd (Finset.mem_univ σ) h
 end HouseBounds2
 
-section TranscendenceBasisAlgSize
+section Setting2
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
 private lemma support_degree_le_three_mul (m : ℕ) (s : Fin r → 𝓞 F) (b' : Fin (finrank ℚ F) → F)
@@ -380,7 +380,7 @@ private lemma combined_size_le_exp (m : ℕ) (hm : 1 ≤ m) :
         have hOneLeMSq : (1 : ℝ) ≤ m ^ 2 := one_le_pow₀ hm1
         have hmm : (m : ℝ) ≤ m ^ 3 := by nlinarith
         nlinarith
-end TranscendenceBasisAlgSize
+end Setting2
 
 theorem trace_interpolation_polynomial_exists : approximateJetLiftReduction := by
   intro hNF F _ _ r m s ℓ Λ B hP hB η hη

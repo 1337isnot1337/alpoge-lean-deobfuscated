@@ -113,7 +113,7 @@ private theorem surjective_base_of_right_inverse {A B : Scheme.{u}} (g : A ⟶ B
 
 private theorem exists_summand_preimage {κ : Type u} (Y : κ → Scheme.{u}) [HasCoproduct Y]
     (x : ↥(∐ Y)) : ∃ (i : κ) (y : ↥(Y i)), (Sigma.ι Y i).base y = x := by
-  have auxiliaryBlockCompatibility : (Sigma.desc fun i =>
+  have hDescComp : (Sigma.desc fun i =>
       IsOpenImmersion.lift (unionOfSummandRanges Y).ι (Sigma.ι Y i) (summand_range_subset_union Y i)) ≫
         (unionOfSummandRanges Y).ι = 𝟙 (∐ Y) := by
     apply Sigma.hom_ext
@@ -121,11 +121,11 @@ private theorem exists_summand_preimage {κ : Type u} (Y : κ → Scheme.{u}) [H
     have hfac := IsOpenImmersion.lift_fac (unionOfSummandRanges Y).ι (Sigma.ι Y i)
       (summand_range_subset_union Y i)
     simp [hfac]
-  obtain ⟨w, hw⟩ := surjective_base_of_right_inverse _ _ auxiliaryBlockCompatibility x
+  obtain ⟨w, hw⟩ := surjective_base_of_right_inverse _ _ hDescComp x
   have hmem : x ∈ Set.range ⇑(unionOfSummandRanges Y).ι.base := ⟨w, hw⟩
   rw [Scheme.Opens.range_ι] at hmem
-  have hMembership2 : x ∈ ⋃ i, Set.range ⇑(Sigma.ι Y i).base := hmem
-  obtain ⟨i, y, hy⟩ := Set.mem_iUnion.mp hMembership2
+  have hxMemRange : x ∈ ⋃ i, Set.range ⇑(Sigma.ι Y i).base := hmem
+  obtain ⟨i, y, hy⟩ := Set.mem_iUnion.mp hxMemRange
   exact ⟨i, y, hy⟩
 
 theorem is_closed_range_sigma_injection (j : ι) : IsClosed (Set.range ⇑(Sigma.ι X j).base) := by

@@ -12,17 +12,17 @@ namespace ArithmeticCore.NumberFields
 
 structure WeightedPresentationInputs : Prop where
   code : boundedTraceFrameStatement
-  auxiliaryNumerator2 : traceDualMultiplierStatement
+  codeBound2 : traceDualMultiplierStatement
   denominator : SimultaneousIntegralApproximation
   finite : boundedResidueLiftStatement
   infinite : boundedFrameDecompositionStatement
   kernel : integerKernelApproximationStatement
   jacobianMatrix : boundedPresentationReduction
-  dual_final_assembly : weightedPolynomialEstimates
+  shrink2 : weightedPolynomialEstimates
   extend : translatedPresentationExtension
   value : weightedValueLiftStatement
   generators : boundedKernelGeneratorsReduction
-  not_dvd_different_of_not_mem : differentLinearLiftReduction
+  conclusion7 : differentLinearLiftReduction
   conductor : scaledJetSurjectivityStatement
   maximal : maximalIdealGeneratorsStatement
   base17 : localKernelGeneratorsReduction
@@ -44,13 +44,13 @@ structure WeightedPresentationInputs : Prop where
   data : weightedPresentationReduction
 
 theorem weighted_presentation_of_inputs (h : WeightedPresentationInputs) : weightedPresentationStatement :=
-  have not_dvd_different_of_not_mem := h.not_dvd_different_of_not_mem h.dual_final_assembly h.value
-  h.data (h.presentation (h.jacobianMatrix h.code h.auxiliaryNumerator2 h.denominator h.finite h.infinite h.kernel)
+  have conclusion7 := h.conclusion7 h.shrink2 h.value
+  h.data (h.presentation (h.jacobianMatrix h.code h.codeBound2 h.denominator h.finite h.infinite h.kernel)
       h.code h.extend) h.value
-    not_dvd_different_of_not_mem h.integral3
+    conclusion7 h.integral3
     (h.flag h.conductor
-      (h.jets h.dual_final_assembly (h.symbol h.dual_final_assembly h.value (h.generators h.dual_final_assembly h.value) not_dvd_different_of_not_mem
-        (h.power (h.base17 h.maximal))) (h.germs h.dual_final_assembly))
+      (h.jets h.shrink2 (h.symbol h.shrink2 h.value (h.generators h.shrink2 h.value) conclusion7
+        (h.power (h.base17 h.maximal))) (h.germs h.shrink2))
       h.normal h.inverse (h.shift (h.small h.parameter) h.monomial) h.order)
     h.construct_replicated_shift_flag
 

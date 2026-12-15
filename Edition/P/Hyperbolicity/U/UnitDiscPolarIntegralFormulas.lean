@@ -28,14 +28,14 @@ private lemma integral_ball_eq_polar {E : Type*} [NormedAddCommGroup E] [NormedS
     polarCoord_target]
   rw [setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo)
     (g := (Ioo (0 : ℝ) 1 ×ˢ (univ : Set ℝ)).indicator (fun p => p.1 • F (circleMap 0 p.1 p.2)))]
-  · have hLevelSet : (Ioi (0 : ℝ) ×ˢ Ioo (-Real.pi) Real.pi) ∩ (Ioo (0 : ℝ) 1 ×ˢ (univ : Set ℝ)) =
+  · have hSetEq : (Ioi (0 : ℝ) ×ˢ Ioo (-Real.pi) Real.pi) ∩ (Ioo (0 : ℝ) 1 ×ˢ (univ : Set ℝ)) =
         Ioo (0 : ℝ) 1 ×ˢ Ioo (-Real.pi) Real.pi := by
       ext p
       simp only [mem_inter_iff, mem_prod, mem_Ioi, mem_Ioo, mem_univ, and_true]
       constructor
       · rintro ⟨⟨h1, h2⟩, -, h3⟩; exact ⟨⟨h1, h3⟩, h2⟩
       · rintro ⟨⟨h1, h3⟩, h2⟩; exact ⟨⟨h1, h2⟩, h1, h3⟩
-    rw [setIntegral_indicator hS, hLevelSet]
+    rw [setIntegral_indicator hS, hSetEq]
   · rintro p ⟨hp1, -⟩
     have hsymm : Complex.polarCoord.symm p = circleMap 0 p.1 p.2 := by
       rw [Complex.polarCoord_symm_apply, circleMap, zero_add, Complex.exp_mul_I,
@@ -87,13 +87,13 @@ private lemma integrableOn_log_mul_polar {K : ℝ × ℝ → ℝ}
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hK
   have hsub : Ioo (0 : ℝ) 1 ×ˢ Ioo (-Real.pi) Real.pi ⊆ Icc (0 : ℝ) 1 ×ˢ Icc (-Real.pi) Real.pi :=
     prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self
-  have hlog : Integrable (fun p : ℝ × ℝ => Real.log p.1)
+  have hLogIntegrable : Integrable (fun p : ℝ × ℝ => Real.log p.1)
       ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (-Real.pi) Real.pi))) := by
     refine Integrable.comp_fst ?_ _
     have := (intervalIntegral.intervalIntegrable_log' (a := 0) (b := 1)).1
     exact this.mono_set Ioo_subset_Ioc_self
   rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict]
-  have := hlog.bdd_mul (f := K) (c := C) ?_ ?_
+  have := hLogIntegrable.bdd_mul (f := K) (c := C) ?_ ?_
   · simpa only [mul_comm] using this
   · rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     exact (hK.mono hsub).aestronglyMeasurable (measurableSet_Ioo.prod measurableSet_Ioo)
@@ -185,9 +185,9 @@ private lemma integral_neg_log_radial_eq (hu : ∀ z ∈ closedBall (0 : ℂ) 1,
     (θ : ℝ) : ∫ r in (0 : ℝ)..1, -Real.log r * radialIntegrand u (r, θ) =
       u (circleMap 0 1 θ) - u 0 := by
   obtain ⟨h1, h2⟩ := continuousOn_polar_fderivs hu
-  have hRay : ∀ r ∈ Icc (0 : ℝ) 1, ((r, θ) : ℝ × ℝ) ∈ Icc (0 : ℝ) 1 ×ˢ (univ : Set ℝ) :=
+  have hMemIcc : ∀ r ∈ Icc (0 : ℝ) 1, ((r, θ) : ℝ × ℝ) ∈ Icc (0 : ℝ) 1 ×ˢ (univ : Set ℝ) :=
     fun r hr => ⟨hr, mem_univ _⟩
-  have hMapsTo19 : MapsTo (fun r : ℝ => ((r, θ) : ℝ × ℝ)) (Icc 0 1) (Icc (0 : ℝ) 1 ×ˢ univ) := hRay
+  have hMapsTo19 : MapsTo (fun r : ℝ => ((r, θ) : ℝ × ℝ)) (Icc 0 1) (Icc (0 : ℝ) 1 ×ˢ univ) := hMemIcc
   have hD1 : ContinuousOn (fun r : ℝ => fderiv ℝ u (circleMap 0 r θ)) (Icc 0 1) :=
     h1.comp (Continuous.continuousOn (by fun_prop)) hMapsTo19
   have hContHess : ContinuousOn (fun r : ℝ => fderiv ℝ (fderiv ℝ u) (circleMap 0 r θ)) (Icc 0 1) :=
@@ -249,10 +249,10 @@ private lemma integral_angular_eq_zero (hu : ∀ z ∈ closedBall (0 : ℂ) 1, C
     refine h.congr_deriv ?_
     have hrMem3 : circleMap 0 r θ * I = r • (circleMap 0 1 θ * I) := by
       simp only [circleMap, zero_add, Complex.real_smul, Complex.ofReal_one, one_mul]; ring
-    have hConeMeasurable : circleMap 0 1 θ * I * I = -circleMap 0 1 θ := by
+    have hCircleMul : circleMap 0 1 θ * I * I = -circleMap 0 1 θ := by
       rw [mul_assoc, I_mul_I, mul_neg_one]
     unfold angularIntegrand
-    simp only [Function.comp_apply, hrMem3, hConeMeasurable, map_smul, map_neg, smul_apply, smul_eq_mul]
+    simp only [Function.comp_apply, hrMem3, hCircleMul, map_smul, map_neg, smul_apply, smul_eq_mul]
     ring
   have hint : IntervalIntegrable (fun θ => angularIntegrand u (r, θ)) volume (-Real.pi) Real.pi := by
     refine Continuous.intervalIntegrable ?_ _ _

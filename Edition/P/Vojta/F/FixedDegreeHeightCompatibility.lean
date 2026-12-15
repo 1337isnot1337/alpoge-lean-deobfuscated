@@ -57,9 +57,9 @@ open NumberField Module StatementData Filter Height ExceptionalSplitStatement
 
 theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
   classical
-  intro hComparison37 hVal2 hwAux7 hCoord hle hno d
+  intro hComparison signBit hLogHeightRatCast hCoord hle hno d
   unfold LogJacobianHeightBound3
-  intro P B _ u hu hJac ε hε
+  intro P B _ u hu hSeqHyp ε hε
   by_contra hcon
   have key : ∀ (G : Finset P.K) (C : ℝ), ∃ (F : Type) (_ : Field F) (_ : NumberField F) (z : RationalPoint2 P.K F)
       (a : InfinitePlace F → B) (b : FinitePlace F → B), finrank ℚ F = d ∧ (∀ g ∈ G, g ∈ z.A) ∧
@@ -72,7 +72,7 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     exact not_lt.mp fun hlt => h ⟨F, _, _, z, a, b, hF.trans hd', hG, hlt⟩
   haveI := countable_of_finite_adjoin_eq_top P.x P.auxProof
   obtain ⟨e, he⟩ := exists_surjective_nat P.K
-  choose F instF hFieldInst z a b hIndexWeightEq hG hPowLe using fun i : ℕ => key ((Finset.range (i + 1)).image e) i
+  choose F instF hFieldInst z a b hIndexWeightEq hG hNonneg75 using fun i : ℕ => key ((Finset.range (i + 1)).image e) i
   have hd : 0 < d := by
     rw [← hIndexWeightEq 0]
     exact Module.finrank_pos
@@ -99,32 +99,32 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
           gcongr
           exact hCoord (F i) P.M (fun k => (z i).val (P.x k)) h0 k
       _ = ((P.M : ℝ) + 1) * (J i / d) := by simp
-  have hRingAux : ∀ y : P.K, ∃ C : ℝ, 0 ≤ C ∧
+  have hCoordBound : ∀ y : P.K, ∃ C : ℝ, 0 ≤ C ∧
       ∀ᶠ i in (U : Filter ℕ), ht ((z i).val y) ≤ C * (1 + ((P.M : ℝ) + 1) * (J i / d)) := by
     intro y
-    obtain ⟨G, C, hC, hGAux8⟩ := hwAux7 P.K (Fin (P.M + 1)) P.x {y} (by
+    obtain ⟨G, C, hC, hHeightBound69⟩ := hLogHeightRatCast P.K (Fin (P.M + 1)) P.x {y} (by
       intro f _
       rw [P.auxProof]
       exact IntermediateField.mem_top)
     refine ⟨C, hC, (hsub G).mono fun i hi => ?_⟩
-    exact (hGAux8 (F i) (z i) hi y (Finset.mem_singleton_self y)).trans
+    exact (hHeightBound69 (F i) (z i) hi y (Finset.mem_singleton_self y)).trans
       (mul_le_mul_of_nonneg_left (by linarith [hcs i]) hC)
   have hD : ∀ i, 0 ≤ Real.log |(discr (F i) : ℝ)| := fun i =>
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero (F i)))
-  obtain ⟨G, C, hC, hGAux8⟩ := hwAux7 P.K (Fin (P.M + 1)) P.x (Finset.univ.image fun β => P.logJacobian2 (u β)) (by
+  obtain ⟨G, C, hC, hHeightBound69⟩ := hLogHeightRatCast P.K (Fin (P.M + 1)) P.x (Finset.univ.image fun β => P.logJacobian2 (u β)) (by
     intro f _
     rw [P.auxProof]
     exact IntermediateField.mem_top)
-  have hLow4 : ∀ᶠ i in (U : Filter ℕ),
+  have hIndexBound : ∀ᶠ i in (U : Filter ℕ),
       ((i : ℕ) : ℝ) < Fintype.card B * (C * d + C * ((P.M : ℝ) + 1) * J i) := by
     filter_upwards [hsub G] with i hi
-    have hFrameEstimate := hle (F i) B (Fin P.n) (fun β => (z i).val (P.logJacobian2 (u β)))
+    have hBound := hle (F i) B (Fin P.n) (fun β => (z i).val (P.logJacobian2 (u β)))
       (fun β k => (z i).val (u β k)) (a i) (b i)
     have hb : ∀ β, logHeight₁ ((z i).val (P.logJacobian2 (u β))) ≤
         d * (C * (1 + ((P.M : ℝ) + 1) * (J i / d))) := by
       intro β
       rw [log_height_eq_finrank_mul_ht3, hIndexWeightEq i]
-      exact mul_le_mul_of_nonneg_left ((hGAux8 (F i) (z i) hi _
+      exact mul_le_mul_of_nonneg_left ((hHeightBound69 (F i) (z i) hi _
         (Finset.mem_image_of_mem _ (Finset.mem_univ β))).trans
         (mul_le_mul_of_nonneg_left (by linarith [hcs i]) hC)) (Nat.cast_nonneg d)
     have hsum := Finset.sum_le_sum fun β (_ : β ∈ Finset.univ) => hb β
@@ -132,15 +132,15 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     have e1 : (d : ℝ) * (C * (1 + ((P.M : ℝ) + 1) * (J i / d))) = C * d + C * ((P.M : ℝ) + 1) * J i := by
       field_simp
     rw [e1] at hsum
-    have := hPowLe i
-    have hEpsJBound : 0 ≤ ε * J i := mul_nonneg hε.le (hJNonneg i)
+    have := hNonneg75 i
+    have hEpsJNonneg : 0 ≤ ε * J i := mul_nonneg hε.le (hJNonneg i)
     have := hD i
     linarith
-  have hIndexJ : Tendsto J (U : Filter ℕ) atTop := by
+  have hJTendsto : Tendsto J (U : Filter ℕ) atTop := by
     rw [tendsto_atTop]
     intro R
     have hK : 0 ≤ (Fintype.card B : ℝ) * C * ((P.M : ℝ) + 1) := by positivity
-    filter_upwards [hLow4, (eventually_ge_atTop
+    filter_upwards [hIndexBound, (eventually_ge_atTop
       ⌈(Fintype.card B : ℝ) * (C * d) + ((Fintype.card B : ℝ) * C * ((P.M : ℝ) + 1) + 1) * R⌉₊).filter_mono hU]
       with i hi hi'
     have h1 : (Fintype.card B : ℝ) * (C * d) + ((Fintype.card B : ℝ) * C * ((P.M : ℝ) + 1) + 1) * R ≤ i :=
@@ -149,40 +149,40 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
         ((Fintype.card B : ℝ) * C * ((P.M : ℝ) + 1) + 1) * J i := by
       nlinarith [hJNonneg i]
     exact (lt_of_mul_lt_mul_left h2 (by positivity)).le
-  obtain ⟨𝔸⟩ := hComparison37 U J F hIndexJ
-  obtain ⟨-, -, -, -, hinj, -⟩ := hVal2 U J F 𝔸
+  obtain ⟨𝔸⟩ := hComparison U J F hJTendsto
+  obtain ⟨-, -, -, -, hinj, -⟩ := signBit U J F 𝔸
   have hι : ∀ y : P.K, ∃ t : 𝔸.L, ∀ᶠ i in (U : Filter ℕ), 𝔸.val i t = (z i).val y := by
     intro y
-    obtain ⟨C, hC, hCLe12⟩ := hRingAux y
+    obtain ⟨C, hC, hCEventually⟩ := hCoordBound y
     refine 𝔸.complete (fun i => (z i).val y) (C * (1 + ((P.M : ℝ) + 1) / d)) ?_
-    filter_upwards [hCLe12, hIndexJ.eventually_ge_atTop 1] with i h1 h2
+    filter_upwards [hCEventually, hJTendsto.eventually_ge_atTop 1] with i h1 h2
     calc ht ((z i).val y) ≤ C * (1 + ((P.M : ℝ) + 1) * (J i / d)) := h1
       _ ≤ C * (J i + ((P.M : ℝ) + 1) * (J i / d)) := by gcongr
       _ = C * (1 + ((P.M : ℝ) + 1) / d) * J i := by ring
-  choose modelEmbedding hSumExpand2 using hι
-  have h1 : modelEmbedding 1 = 1 := hinj _ _ (by
-    filter_upwards [hSumExpand2 1, 𝔸.val_one] with i h h'
+  choose liftMap6 hEventually75 using hι
+  have h1 : liftMap6 1 = 1 := hinj _ _ (by
+    filter_upwards [hEventually75 1, 𝔸.val_one] with i h h'
     rw [h, h', val_one2])
-  have hmul : ∀ y y', modelEmbedding (y * y') = modelEmbedding y * modelEmbedding y' := fun y y' => hinj _ _ (by
-    filter_upwards [hSumExpand2 (y * y'), hSumExpand2 y, hSumExpand2 y', 𝔸.val_mul (modelEmbedding y) (modelEmbedding y'), hmem y, hmem y']
+  have hmul : ∀ y y', liftMap6 (y * y') = liftMap6 y * liftMap6 y' := fun y y' => hinj _ _ (by
+    filter_upwards [hEventually75 (y * y'), hEventually75 y, hEventually75 y', 𝔸.val_mul (liftMap6 y) (liftMap6 y'), hmem y, hmem y']
       with i h hy hy' hm my hDeltaMem
     rw [h, hm, hy, hy', mem_and_val_mul _ my hDeltaMem])
-  have hAdd2 : ∀ y y', modelEmbedding (y + y') = modelEmbedding y + modelEmbedding y' := fun y y' => hinj _ _ (by
-    filter_upwards [hSumExpand2 (y + y'), hSumExpand2 y, hSumExpand2 y', 𝔸.val_add (modelEmbedding y) (modelEmbedding y'), hmem y, hmem y']
+  have hAdditive : ∀ y y', liftMap6 (y + y') = liftMap6 y + liftMap6 y' := fun y y' => hinj _ _ (by
+    filter_upwards [hEventually75 (y + y'), hEventually75 y, hEventually75 y', 𝔸.val_add (liftMap6 y) (liftMap6 y'), hmem y, hmem y']
       with i h hy hy' hm my hDeltaMem
     rw [h, hm, hy, hy', mem_and_val_add _ my hDeltaMem])
-  have h0 : modelEmbedding 0 = 0 := by
-    have h := hAdd2 0 0
+  have h0 : liftMap6 0 = 0 := by
+    have h := hAdditive 0 0
     rw [add_zero] at h
     linear_combination -h
   let ι : P.K →+* 𝔸.L :=
-    { toFun := modelEmbedding, map_one' := h1, map_mul' := hmul, map_zero' := h0, map_add' := hAdd2 }
-  let 𝒰 : SmallHeight.Frames2 P := { B := B, u := u, ne_zero := hu, jacobian_det_ne_zero2 := hJac }
-  have hj : ∀ᶠ i in (U : Filter ℕ), ∀ β, 𝔸.val i (modelEmbedding (P.logJacobian2 (u β))) = (z i).val (P.logJacobian2 (u β)) :=
-    eventually_all.2 fun β => hSumExpand2 _
-  have hu' : ∀ᶠ i in (U : Filter ℕ), ∀ β k, 𝔸.val i (modelEmbedding (u β k)) = (z i).val (u β k) :=
-    eventually_all.2 fun β => eventually_all.2 fun k => hSumExpand2 _
-  have exists_cubic_dominant : ∀ᶠ i in (U : Filter ℕ), ∃ a b, ε * J i + Real.log |(discr (F i) : ℝ)| <
+    { toFun := liftMap6, map_one' := h1, map_mul' := hmul, map_zero' := h0, map_add' := hAdditive }
+  let 𝒰 : SmallHeight.Frames2 P := { B := B, u := u, ne_zero := hu, jacobian_det_ne_zero2 := hSeqHyp }
+  have hj : ∀ᶠ i in (U : Filter ℕ), ∀ β, 𝔸.val i (liftMap6 (P.logJacobian2 (u β))) = (z i).val (P.logJacobian2 (u β)) :=
+    eventually_all.2 fun β => hEventually75 _
+  have hu' : ∀ᶠ i in (U : Filter ℕ), ∀ β k, 𝔸.val i (liftMap6 (u β k)) = (z i).val (u β k) :=
+    eventually_all.2 fun β => eventually_all.2 fun k => hEventually75 _
+  have hDiscrBound : ∀ᶠ i in (U : Filter ℕ), ∃ a b, ε * J i + Real.log |(discr (F i) : ℝ)| <
       placeLogSum (fun β => 𝔸.val i (ι (P.logJacobian2 (𝒰.u β)))) (fun β k => 𝔸.val i (ι (𝒰.u β k))) a b := by
     filter_upwards [hj, hu'] with i e1 e2
     refine ⟨a i, b i, ?_⟩
@@ -191,10 +191,10 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     have f2 : (fun β k => 𝔸.val i (ι (𝒰.u β k))) = fun β k => (z i).val (u β k) :=
       funext fun β => funext (e2 β)
     rw [f1, f2]
-    have := hPowLe i
+    have := hNonneg75 i
     have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
     linarith
   exact (hno P 𝒰 d ε hε).elim
-    { U := U, J := J, tendsto := hIndexJ, F := F, degree := hIndexWeightEq, 𝔸 := 𝔸, ι := ι, exists_cubic_dominant := exists_cubic_dominant }
+    { U := U, J := J, tendsto := hJTendsto, F := F, degree := hIndexWeightEq, 𝔸 := 𝔸, ι := ι, hDiscrBound := hDiscrBound }
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

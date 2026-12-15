@@ -110,7 +110,7 @@ theorem bounded_scaledSeq {τ : Type} {s : ℕ} {c : MvPolynomial τ ℤ} {W : P
           rw [totalDegree_X_pow]
           exact Nat.add_le_add_right ((totalDegree_rename_le _ _).trans (totalDegree_mul _ _)) _
       _ ≤ (s + 2) ^ 2 := by nlinarith
-  · have hPointwise : ∀ k ∈ Finset.range (W.natDegree + 1),
+  · have hTermSizeBound : ∀ k ∈ Finset.range (W.natDegree + 1),
         coeffAbsSum (rename some (W.coeff k * c ^ k) * X none ^ k) ≤ 2 ^ s * 2 ^ (s * s) := by
       intro k hk
       have hk : k ≤ s := by rw [Finset.mem_range] at hk; omega
@@ -126,7 +126,7 @@ theorem bounded_scaledSeq {τ : Type} {s : ℕ} {c : MvPolynomial τ ℤ} {W : P
             exact Nat.mul_le_mul (hW.2 k).2 ((Nat.pow_le_pow_left hc.2 k).trans
               (Nat.pow_le_pow_right (by positivity) hk))
         _ = 2 ^ s * 2 ^ (s * s) := by rw [← pow_mul]
-    have hsum := (coeff_abs_sum_sum_le4 _ _).trans (Finset.sum_le_sum hPointwise)
+    have hsum := (coeff_abs_sum_sum_le4 _ _).trans (Finset.sum_le_sum hTermSizeBound)
     rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at hsum
     have hs : W.natDegree + 1 ≤ 2 ^ (s + 1) := (Nat.lt_two_pow_self).le.trans' (by omega)
     calc coeffAbsSum (scaledRelation2 c W) ≤ (W.natDegree + 1) * (2 ^ s * 2 ^ (s * s)) := hsum
@@ -138,8 +138,8 @@ end AlgOfSizeFromScaledMonicRelation
 
 open AlgOfSizeFromScaledMonicRelation in
 theorem alg_of_size_from_scaled_monic_holds : AlgOfSizeFromScaledMonicRelation := by
-  intro τ K _ y s c W x hc hCoeff3 hW hFrame hRoot5
-  have hc0 : c ≠ 0 := fun h => hCoeff3 (by rw [h, map_zero])
-  exact ⟨scaledRelation2 c W, scaledSeq_ne_zero hc0 hW, bounded_scaledSeq hc hFrame, by rw [aeval_scaled_relation, hRoot5]⟩
+  intro τ K _ y s c W x hc hCoeff hW hFrame hRoot
+  have hc0 : c ≠ 0 := fun h => hCoeff (by rw [h, map_zero])
+  exact ⟨scaledRelation2 c W, scaledSeq_ne_zero hc0 hW, bounded_scaledSeq hc hFrame, by rw [aeval_scaled_relation, hRoot]⟩
 
 end ArithmeticCore.V.Vojta.Size2

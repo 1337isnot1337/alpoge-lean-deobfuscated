@@ -19,18 +19,18 @@ private lemma levi_add_const_mul {E : Type} [NormedAddCommGroup E] [NormedSpace 
     leviForm2 (fun z => f z + a * h z) y v = leviForm2 f y v + a * leviForm2 h y v := by
   have hf1 : ∀ᶠ z in 𝓝 y, DifferentiableAt ℝ f z :=
     (hf.eventually (by simp)).mono fun z hz => hz.differentiableAt (by norm_num)
-  have hLower : ∀ᶠ z in 𝓝 y, DifferentiableAt ℝ h z :=
+  have hDiffNear : ∀ᶠ z in 𝓝 y, DifferentiableAt ℝ h z :=
     (hh.eventually (by simp)).mono fun z hz => hz.differentiableAt (by norm_num)
   have heq : fderiv ℝ (fun z => f z + a * h z) =ᶠ[𝓝 y] fun z => fderiv ℝ f z + a • fderiv ℝ h z := by
-    filter_upwards [hf1, hLower] with z hfz hH3
+    filter_upwards [hf1, hDiffNear] with z hfz hH3
     rw [fderiv_fun_add hfz (hH3.const_mul a), fderiv_const_mul hH3]
-  have hDf2 : DifferentiableAt ℝ (fderiv ℝ f) y :=
+  have hDiffFderivF : DifferentiableAt ℝ (fderiv ℝ f) y :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hDerivAux : DifferentiableAt ℝ (fderiv ℝ h) y :=
+  have hDiffFderivH : DifferentiableAt ℝ (fderiv ℝ h) y :=
     (hh.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hScalarAux4 : DifferentiableAt ℝ (fun z => a • fderiv ℝ h z) y := hDerivAux.const_smul a
+  have hDiffSmul : DifferentiableAt ℝ (fun z => a • fderiv ℝ h z) y := hDiffFderivH.const_smul a
   unfold leviForm2
-  rw [heq.fderiv_eq, fderiv_fun_add hDf2 hScalarAux4, fderiv_fun_const_smul hDerivAux]
+  rw [heq.fderiv_eq, fderiv_fun_add hDiffFderivF hDiffSmul, fderiv_fun_const_smul hDiffFderivH]
   simp only [add_apply, smul_apply, smul_eq_mul]
   ring
 
@@ -82,14 +82,14 @@ private lemma levi_log_norm_sq_eq_zero (hL : leviFormCalculus) (hG : GramExisten
     leviForm2 (fun z => Real.log (‖g z‖ ^ 2)) y v = 0 := by
   set G : E → ComplexVec 1 := fun z _ => g z with hGEq2
   have hGAnalytic : AnalyticAt ℂ G y := analyticAt_pi_iff.2 fun _ => hg
-  have hNonzero : G y ≠ 0 := fun h => hy (congrFun h 0)
+  have hGNe : G y ≠ 0 := fun h => hy (congrFun h 0)
   have hSmooth25 : ContDiff ℝ 2 (normSq2 : ComplexVec 1 → ℝ) :=
     ContDiff.sum fun i _ => (contDiff_norm_sq ℝ).comp (contDiff_apply ℝ ℂ i)
   have hpos : normSq2 (G y) ≠ 0 := by simp [normSq2, G, hy]
   have hcd : ContDiffAt ℝ 2 (fun x => Real.log (normSq2 x)) (G y) := hSmooth25.contDiffAt.log hpos
-  have hFun : (fun z => Real.log (‖g z‖ ^ 2)) = (fun x : ComplexVec 1 => Real.log (normSq2 x)) ∘ G := by
+  have hLogComp : (fun z => Real.log (‖g z‖ ^ 2)) = (fun x : ComplexVec 1 => Real.log (normSq2 x)) ∘ G := by
     funext z; simp [normSq2, G]
-  rw [hFun, hL.2.1 E (ComplexVec 1) (fun x => Real.log (normSq2 x)) G y v hcd hGAnalytic, ((hG 1 0).2 (G y) hNonzero).2 _ |>.1]
+  rw [hLogComp, hL.2.1 E (ComplexVec 1) (fun x => Real.log (normSq2 x)) G y v hcd hGAnalytic, ((hG 1 0).2 (G y) hGNe).2 _ |>.1]
   simp only [projectiveMetricSq, normSq2, dotProduct, Fin.sum_univ_one, Pi.star_apply, norm_mul, mul_pow, RCLike.star_def,
     Complex.norm_conj]
   ring
@@ -131,7 +131,7 @@ private lemma value_frame_change_basis (hG : GramExistenceAndDeterminantChange) 
     (M : Matrix (Fin n) (Fin n) ℂ) (hM : M.det ≠ 0) :
     C.IsPolyBasis y (fun j => ∑ k, M j k • c k) ∧ (∀ j, evalFieldCombination C.field y (∑ k, M j k • c k) = D (M j)) ∧
       blockMinGram (C.valueFrame y fun j => ∑ k, M j k • c k) = ‖M.det‖ ^ 2 * blockMinGram (C.valueFrame y c) := by
-  have hDAux6 : ∀ i, D (M i) = ∑ k, M i k • D (restrictToVar k) := by
+  have hDM : ∀ i, D (M i) = ∑ k, M i k • D (restrictToVar k) := by
     intro i
     have : M i = ∑ k, M i k • restrictToVar k := by
       ext l
@@ -140,7 +140,7 @@ private lemma value_frame_change_basis (hG : GramExistenceAndDeterminantChange) 
     simp [map_sum, map_smul]
   let M' : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
     fun a b => Fin.cases (Fin.cases 1 (fun _ => 0) b) (fun i => Fin.cases 0 (fun k => M i k) b) a
-  have hComposite : C.valueFrame y (fun j => ∑ k, M j k • c k) = fun a => ∑ b, M' a b • C.valueFrame y c b := by
+  have hCoordsChange : C.valueFrame y (fun j => ∑ k, M j k • c k) = fun a => ∑ b, M' a b • C.valueFrame y c b := by
     funext a
     refine Fin.cases ?_ (fun i => ?_) a
     · simp [M', Pair.valueFrame, Fin.sum_univ_succ]
@@ -150,14 +150,14 @@ private lemma value_frame_change_basis (hG : GramExistenceAndDeterminantChange) 
     simp only [M', Fin.cases_zero, Fin.cases_succ, Fin.succAbove_zero]
     simp
     congr 1
-  obtain ⟨-, hpos, hLin2⟩ := (hG C.P (n + 1)).1 (C.valueFrame y c)
+  obtain ⟨-, hpos, hDetBound⟩ := (hG C.P (n + 1)).1 (C.valueFrame y c)
   have hGram12 : blockMinGram (C.valueFrame y fun j => ∑ k, M j k • c k) = ‖M.det‖ ^ 2 * blockMinGram (C.valueFrame y c) := by
-    rw [hComposite, hLin2 M', hDet20]
+    rw [hCoordsChange, hDetBound M', hDet20]
   refine ⟨⟨hc.1, ?_⟩, fun j => ?_, hGram12⟩
   · have h0 : 0 < blockMinGram (C.valueFrame y c) := hpos.2 hc.2
-    have hMBound : 0 < ‖M.det‖ ^ 2 := by positivity
+    have hDetPos : 0 < ‖M.det‖ ^ 2 := by positivity
     exact ((hG C.P (n + 1)).1 _).2.1.1 (by rw [hGram12]; positivity)
-  · rw [row_combination_sum_smul, hDAux6]
+  · rw [row_combination_sum_smul, hDM]
     simp only [hD]
 
 private lemma envelope_le_admissible {C : MetricCone3 N n} {δ D : ℝ} {z : ComplexVec N} (hD : ∀ φ, C.isAdmissibleWeight2 δ φ → -D ≤ φ z)
@@ -194,13 +194,13 @@ private lemma contDiffAt_chart_log_correction (hG : GramExistenceAndDeterminantC
   have hV : ContDiffAt ℝ ∞ (fun s => C.valueFrame (χ s) (c s)) s :=
     ((analytic_at_value_frame C (hχ s hs) (hc s hs)).restrictScalars (𝕜 := ℝ)).contDiffAt
   have hX : ContDiffAt ℝ ∞ χ s := ((hχ s hs).restrictScalars (𝕜 := ℝ)).contDiffAt
-  have hgAux6 : ContDiffAt ℝ ∞ g s := ((hg s hs).restrictScalars (𝕜 := ℝ)).contDiffAt
+  have hContDiffAt : ContDiffAt ℝ ∞ g s := ((hg s hs).restrictScalars (𝕜 := ℝ)).contDiffAt
   have hGram12 : 0 < blockMinGram (C.valueFrame (χ s) (c s)) := ((hG C.P (n + 1)).1 _).2.1.2 hb.2
   have hSmooth25 : 0 < normSq2 (χ s) := sq_norm_pos_of_ne_zero hb.1.1
   unfold chartLogCorrection
   exact ((contDiffAt_const.mul ((contDiff_gram_det.contDiffAt.comp s hV).log hGram12.ne')).sub
     (contDiffAt_const.mul ((cont_diff_sq_norm3.contDiffAt.comp s hX).log hSmooth25.ne'))).sub
-    (contDiffAt_const.mul (((contDiff_norm_sq ℝ).contDiffAt.comp s hgAux6).log (by simp [hgs])))
+    (contDiffAt_const.mul (((contDiff_norm_sq ℝ).contDiffAt.comp s hContDiffAt).log (by simp [hgs])))
 
 private lemma triple_form_eq_corrected_levi (hL : leviFormCalculus) (hG : GramExistenceAndDeterminantChange) (hF : FormRepresentationInput) {C : MetricCone3 N n} {δ : ℝ}
     {U : Set (ComplexVec n)} {χ : ComplexVec n → ComplexVec N} {c : ComplexVec n → Fin n → ComplexVec C.R} {g : ComplexVec n → ℂ}
@@ -211,44 +211,44 @@ private lemma triple_form_eq_corrected_levi (hL : leviFormCalculus) (hG : GramEx
     C.tripleForm δ φ (χ t₀) (fderiv ℂ χ t₀ v) = leviForm2 ψ' t₀ v := by
   set L : ℂ → ComplexVec n := fun ζ => t₀ + ζ • v with hLDef
   have hLAnalytic : AnalyticAt ℂ L 0 := analyticAt_const.add (analyticAt_id.smul analyticAt_const)
-  have hLBound : L 0 = t₀ := by simp [hLDef]
-  have hLocal : HasDerivAt L v 0 := by
+  have hLZero : L 0 = t₀ := by simp [hLDef]
+  have hLDeriv : HasDerivAt L v 0 := by
     have h := ((hasDerivAt_id (0 : ℂ)).smul_const v).const_add t₀
     rw [one_smul] at h
     exact h
-  have hFamily : Tendsto L (𝓝 0) (𝓝 t₀) := by
-    have := hLAnalytic.continuousAt.tendsto; rwa [hLBound] at this
-  have hCompAnalytic : AnalyticAt ℂ (χ ∘ L) 0 := by
-    have := hχ t₀ ht₀; rw [← hLBound] at this; exact this.comp hLAnalytic
-  have hcLarge : AnalyticAt ℂ (c ∘ L) 0 := by
-    have := hc t₀ ht₀; rw [← hLBound] at this; exact this.comp hLAnalytic
-  have hEventually10 : ∀ᶠ ζ in 𝓝 (0 : ℂ), C.IsPolyBasis ((χ ∘ L) ζ) ((c ∘ L) ζ) := by
-    filter_upwards [hFamily (hU.mem_nhds ht₀)] with ζ hζ using (hfr _ hζ).1
-  obtain ⟨-, hLevi⟩ := (hF N n C δ φ hφ).2.2.1 (χ ∘ L) (c ∘ L) 0 hCompAnalytic hcLarge hEventually10
-  have hXZero : (χ ∘ L) 0 = χ t₀ := by simp [hLBound]
-  have hFieldAux : deriv (χ ∘ L) 0 = fderiv ℂ χ t₀ v := by
-    have hChiDeriv : HasFDerivAt χ (fderiv ℂ χ t₀) t₀ := (hχ t₀ ht₀).differentiableAt.hasFDerivAt
-    exact (hChiDeriv.comp_hasDerivAt_of_eq 0 hLocal hLBound.symm).deriv
-  rw [hXZero, hFieldAux] at hLevi
-  rw [← hLevi]
+  have hLTendsto : Tendsto L (𝓝 0) (𝓝 t₀) := by
+    have := hLAnalytic.continuousAt.tendsto; rwa [hLZero] at this
+  have hChiAnalytic : AnalyticAt ℂ (χ ∘ L) 0 := by
+    have := hχ t₀ ht₀; rw [← hLZero] at this; exact this.comp hLAnalytic
+  have hCAnalytic : AnalyticAt ℂ (c ∘ L) 0 := by
+    have := hc t₀ ht₀; rw [← hLZero] at this; exact this.comp hLAnalytic
+  have hPolyBasisNear : ∀ᶠ ζ in 𝓝 (0 : ℂ), C.IsPolyBasis ((χ ∘ L) ζ) ((c ∘ L) ζ) := by
+    filter_upwards [hLTendsto (hU.mem_nhds ht₀)] with ζ hζ using (hfr _ hζ).1
+  obtain ⟨-, hPair⟩ := (hF N n C δ φ hφ).2.2.1 (χ ∘ L) (c ∘ L) 0 hChiAnalytic hCAnalytic hPolyBasisNear
+  have hChiL0 : (χ ∘ L) 0 = χ t₀ := by simp [hLZero]
+  have hDerivChiL : deriv (χ ∘ L) 0 = fderiv ℂ χ t₀ v := by
+    have hChiFDeriv : HasFDerivAt χ (fderiv ℂ χ t₀) t₀ := (hχ t₀ ht₀).differentiableAt.hasFDerivAt
+    exact (hChiFDeriv.comp_hasDerivAt_of_eq 0 hLDeriv hLZero.symm).deriv
+  rw [hChiL0, hDerivChiL] at hPair
+  rw [← hPair]
   have hloc : (fun ζ => C.weightedLogGramPotential δ φ ((χ ∘ L) ζ) ((c ∘ L) ζ)) =ᶠ[𝓝 0]
       fun ζ => (ψ' ∘ L) ζ + (1 + δ) * Real.log (‖(g ∘ L) ζ‖ ^ 2) := by
-    filter_upwards [hFamily heq] with ζ hζ
+    filter_upwards [hLTendsto heq] with ζ hζ
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hζ
     simp only [Function.comp_apply, Pair.weightedLogGramPotential] at hζ ⊢
     unfold chartLogCorrection at hζ
     linarith
-  have hgSpec : AnalyticAt ℂ (g ∘ L) 0 := by
-    have := hg t₀ ht₀; rw [← hLBound] at this; exact this.comp hLAnalytic
-  have hZeroAux7 : (g ∘ L) 0 ≠ 0 := by simpa [hLBound] using (hfr t₀ ht₀).2
+  have hGAnalyticL : AnalyticAt ℂ (g ∘ L) 0 := by
+    have := hg t₀ ht₀; rw [← hLZero] at this; exact this.comp hLAnalytic
+  have hGL0Ne : (g ∘ L) 0 ≠ 0 := by simpa [hLZero] using (hfr t₀ ht₀).2
   have hPsiContDiff : ContDiffAt ℝ 2 (ψ' ∘ L) 0 :=
     hψ'.contDiffAt.of_le (by norm_num) |>.comp 0 (hLAnalytic.contDiffAt.restrict_scalars ℝ)
-  have hLogTwo : ContDiffAt ℝ 2 (fun ζ => Real.log (‖(g ∘ L) ζ‖ ^ 2)) 0 := by
+  have hLogContDiff : ContDiffAt ℝ 2 (fun ζ => Real.log (‖(g ∘ L) ζ‖ ^ 2)) 0 := by
     refine ContDiffAt.log ?_ (by positivity)
-    exact (contDiff_norm_sq ℝ).contDiffAt.comp 0 (hgSpec.contDiffAt.restrict_scalars ℝ)
-  rw [levi_congr_of_eventuallyEq hloc, levi_add_const_mul _ hPsiContDiff hLogTwo, levi_log_norm_sq_eq_zero hL hG hgSpec hZeroAux7, mul_zero, add_zero]
-  have hchain := hL.2.1 ℂ (ComplexVec n) ψ' L 0 1 (by rw [hLBound]; exact hψ'.contDiffAt.of_le (by norm_num)) hLAnalytic
-  rw [hchain, hLBound, hLocal.hasFDerivAt.fderiv]
+    exact (contDiff_norm_sq ℝ).contDiffAt.comp 0 (hGAnalyticL.contDiffAt.restrict_scalars ℝ)
+  rw [levi_congr_of_eventuallyEq hloc, levi_add_const_mul _ hPsiContDiff hLogContDiff, levi_log_norm_sq_eq_zero hL hG hGAnalyticL hGL0Ne, mul_zero, add_zero]
+  have hchain := hL.2.1 ℂ (ComplexVec n) ψ' L 0 1 (by rw [hLZero]; exact hψ'.contDiffAt.of_le (by norm_num)) hLAnalytic
+  rw [hchain, hLZero, hLDeriv.hasFDerivAt.fderiv]
   simp
 
 private lemma comparison_at_local_max (hL : leviFormCalculus) (hG : GramExistenceAndDeterminantChange) (hC : ConeGeometry3) (hE : TensorValuationExtension) (hF : FormRepresentationInput)
@@ -264,33 +264,33 @@ private lemma comparison_at_local_max (hL : leviFormCalculus) (hG : GramExistenc
   intro M hM
   by_contra hlt
   push Not at hlt
-  obtain ⟨hLocal24, hb₀, hDAux, -⟩ := hfr t₀ ht₀
+  obtain ⟨hLocal2, hb₀, hDAux, -⟩ := hfr t₀ ht₀
   have hbg : ∀ t ∈ U, C.IsPolyBasis (χ t) (c t) ∧ g t ≠ 0 := fun t ht => ⟨(hfr t ht).2.1, (hfr t ht).2.2.2⟩
   set y := χ t₀ with hy
   set ψ' : ComplexVec n → ℝ := fun s => ψ s + (w t₀ - ψ t₀) with hψ'
   have hPsiSmooth : ContDiff ℝ ∞ ψ' := hψ.add contDiff_const
   set Ψ : ComplexVec n → ℝ := fun s => ψ' s - chartLogCorrection C.toPair δ χ c g s with hΨ
-  have hPsi11 : ∀ᶠ s in 𝓝 t₀, ContDiffAt ℝ ∞ Ψ s := by
+  have hPsiNear : ∀ᶠ s in 𝓝 t₀, ContDiffAt ℝ ∞ Ψ s := by
     filter_upwards [hU.mem_nhds ht₀] with s hs
     exact hPsiSmooth.contDiffAt.sub (contDiffAt_chart_log_correction hG hχ hc hg hs (hbg s hs).1 (hbg s hs).2)
-  obtain ⟨φ', hPhiSmooth, hPhiSpec14⟩ := hE N n χ t₀ Ψ (hχ t₀ ht₀) hLocal24.2.2 hPsi11
-  have hPsiEq3 : Ψ t₀ = C.infimumEnvelope δ y := by
+  obtain ⟨φ', hPhiProp, hPhiSpec⟩ := hE N n χ t₀ Ψ (hχ t₀ ht₀) hLocal2.2.2 hPsiNear
+  have hPsiT0 : Ψ t₀ = C.infimumEnvelope δ y := by
     simp only [hΨ, hψ', hw t₀ ht₀]; ring
-  have hPhiEq8 : φ' y = C.infimumEnvelope δ y := by rw [hPhiSpec14.self_of_nhds, hPsiEq3]
+  have hPhiY : φ' y = C.infimumEnvelope δ y := by rw [hPhiSpec.self_of_nhds, hPsiT0]
   have hW : ∀ᶠ s in 𝓝 t₀, s ∈ U ∧ φ' (χ s) = Ψ s ∧ (w - ψ) s ≤ (w - ψ) t₀ :=
-    (show ∀ᶠ s in 𝓝 t₀, s ∈ U from hU.mem_nhds ht₀).and (hPhiSpec14.and hmax)
+    (show ∀ᶠ s in 𝓝 t₀, s ∈ U from hU.mem_nhds ht₀).and (hPhiSpec.and hmax)
   have hEvApprox : ∀ᶠ z in 𝓝[C.periodPoints2] y, ∀ η > 0, ∃ φ, C.isAdmissibleWeight2 δ φ ∧ φ z < φ' z + η := by
-    have growthLabelVertex := ((hC N n C.toCone).2.2 y hLocal24.1).2.2.2.2 χ t₀ (hχ t₀ ht₀) rfl
+    have hCone := ((hC N n C.toCone).2.2 y hLocal2.1).2.2.2.2 χ t₀ (hχ t₀ ht₀) rfl
       (by filter_upwards [hU.mem_nhds ht₀] with s hs using (hfr s hs).1) _ hW
-    filter_upwards [growthLabelVertex, self_mem_nhdsWithin] with z hzs hz η hη
-    obtain ⟨s, ⟨hsU, hSurj, hMaximal5⟩, a, rfl⟩ := hzs
+    filter_upwards [hCone, self_mem_nhdsWithin] with z hzs hz η hη
+    obtain ⟨s, ⟨hsU, hsProp, hsLast⟩, a, rfl⟩ := hzs
     have ha : a ≠ 0 := by rintro rfl; exact hz.1 (zero_smul _ _)
     obtain ⟨φ, hφ, hApprox59⟩ := exists_admissible_near_envelope hS hn (χ s) hη
     refine ⟨φ, hφ, ?_⟩
-    rw [hφ.1.2 a (χ s) ha, hPhiSmooth.2 a (χ s) ha, hSurj]
+    rw [hφ.1.2 a (χ s) ha, hPhiProp.2 a (χ s) ha, hsProp]
     have h1 := hw s hsU
     have h2 := hw t₀ ht₀
-    simp only [Pi.sub_apply] at hMaximal5
+    simp only [Pi.sub_apply] at hsLast
     simp only [hΨ, hψ']
     linarith
   have hDet20 : M.det ≠ 0 := by
@@ -299,20 +299,20 @@ private lemma comparison_at_local_max (hL : leviFormCalculus) (hG : GramExistenc
   have hsup : C.IsGoodPoint3 δ φ' y := by
     refine ⟨fun j => ∑ k, M j k • c t₀ k, hValueChange, ?_, ?_⟩
     · have heq : ∀ᶠ s in 𝓝 t₀, φ' (χ s) + chartLogCorrection C.toPair δ χ c g s = ψ' s := by
-        filter_upwards [hPhiSpec14] with s hs
+        filter_upwards [hPhiSpec] with s hs
         rw [hs]; simp only [hΨ]; ring
       calc ∑ j, C.tripleForm δ φ' y (evalFieldCombination C.field y (∑ k, M j k • c t₀ k)) = ∑ j, leviForm2 ψ t₀ (M j) := by
             refine Finset.sum_congr rfl fun j _ => ?_
-            rw [hFrameChange j, triple_form_eq_corrected_levi hL hG hF hU hχ hc hg hbg hPhiSmooth hPsiSmooth ht₀ heq (M j)]
+            rw [hFrameChange j, triple_form_eq_corrected_levi hL hG hF hU hχ hc hg hbg hPhiProp hPsiSmooth ht₀ heq (M j)]
             exact levi_add_const ψ (w t₀ - ψ t₀) t₀ (M j)
         _ < n := hlt
-    · rw [hDetChange, hPhiEq8]
+    · rw [hDetChange, hPhiY]
       have hP : 0 ≤ normSq2 y ^ ((n + 1) * (C.k + 1)) := pow_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _) _
-      have hExp : Real.exp (-C.infimumEnvelope δ y) ≤ Real.exp D :=
+      have hExpLe : Real.exp (-C.infimumEnvelope δ y) ≤ Real.exp D :=
         Real.exp_le_exp.2 (by linarith [lower_bound_le_envelope hS hn hD])
       have h1 : Real.exp (-C.infimumEnvelope δ y) * normSq2 y ^ ((n + 1) * (C.k + 1)) ≤
           Real.exp D * normSq2 y ^ ((n + 1) * (C.k + 1)) :=
-        mul_le_mul_of_nonneg_right hExp hP
+        mul_le_mul_of_nonneg_right hExpLe hP
       have h2 : κ * (Real.exp D * normSq2 y ^ ((n + 1) * (C.k + 1))) <
           κ * (‖M.det‖ ^ 2 * blockMinGram (C.valueFrame y (c t₀))) := by
         have hG₀ : 0 < blockMinGram (C.valueFrame y (c t₀)) := ((hG C.P (n + 1)).1 _).2.1.2 hb₀.2
@@ -320,7 +320,7 @@ private lemma comparison_at_local_max (hL : leviFormCalculus) (hG : GramExistenc
         rw [← mul_assoc]
         linarith
       linarith [lt_of_mul_lt_mul_left h2 hκ.le]
-  obtain ⟨φ, hφ, hApprox59⟩ := hApproxExists2 N n C δ φ' y hn hPhiSmooth hsup hEvApprox
+  obtain ⟨φ, hφ, hApprox59⟩ := hApproxExists2 N n C δ φ' y hn hPhiProp hsup hEvApprox
   have := envelope_le_admissible hD hφ
   linarith
 
@@ -333,17 +333,17 @@ theorem right_comparison_condition : ConsequenceOfTensorExtensionAndBound := by
     intro t ht; rw [(hw t ht).2.2.2.2.1]; simp only [Pair.weightedLogGramPotential, chartLogCorrection]; ring
   have hcont : ∀ t ∈ U, ContinuousAt (chartLogCorrection C.toPair δ χ c g) t := fun t ht =>
     (contDiffAt_chart_log_correction hG hχ hc hg ht (hfr t ht).2.1 (hfr t ht).2.2.2).continuousAt
-  have hBounded3 : ∀ t ∈ U, ∃ D, ∀ᶠ s in 𝓝 t, s ∈ U ∧ ∀ φ, C.isAdmissibleWeight2 δ φ → -D ≤ φ (χ s) := by
+  have hLocBound : ∀ t ∈ U, ∃ D, ∀ᶠ s in 𝓝 t, s ∈ U ∧ ∀ φ, C.isAdmissibleWeight2 δ φ → -D ≤ φ (χ s) := by
     intro t ht
     obtain ⟨D, hD⟩ := (hw t ht).2.2.2.2.2
     exact ⟨D, (show ∀ᶠ s in 𝓝 t, s ∈ U from hU.mem_nhds ht).and hD⟩
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · intro t ht a ha
-    obtain ⟨D, hD⟩ := hBounded3 t ht
+    obtain ⟨D, hD⟩ := hLocBound t ht
     obtain ⟨φ, hφ, hApprox59⟩ := exists_admissible_near_envelope hS hn (χ t) (sub_pos.2 ha)
-    have hCharpolyRoot : χ t ≠ 0 := (hfr t ht).1.1.1
+    have hChiNe : χ t ≠ 0 := (hfr t ht).1.1.1
     have hφc : ContinuousAt (fun s => φ (χ s)) t :=
-      (hφ.1.1.continuousOn.continuousAt (isOpen_compl_singleton.mem_nhds hCharpolyRoot)).comp (hχ t ht).continuousAt
+      (hφ.1.1.continuousOn.continuousAt (isOpen_compl_singleton.mem_nhds hChiNe)).comp (hχ t ht).continuousAt
     have hk : chartLogCorrection C.toPair δ χ c g t + φ (χ t) < a := by rw [hw' t ht] at hApprox59; linarith
     have hEvApprox := ((hcont t ht).add hφc).eventually (eventually_lt_nhds hk)
     refine Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_
@@ -352,20 +352,20 @@ theorem right_comparison_condition : ConsequenceOfTensorExtensionAndBound := by
     rw [hw' s hSMem9.1]
     linarith [envelope_le_admissible hSMem9.2 hφ]
   · intro t ht
-    obtain ⟨D, hD⟩ := hBounded3 t ht
+    obtain ⟨D, hD⟩ := hLocBound t ht
     refine ⟨chartLogCorrection C.toPair δ χ c g t - 1 - D, ?_⟩
     filter_upwards [hD, (hcont t ht).eventually (eventually_gt_nhds (sub_one_lt (chartLogCorrection C.toPair δ χ c g t)))]
       with s hSMem9 hs
     rw [hw' s hSMem9.1]
     linarith [lower_bound_le_envelope hS hn hSMem9.2]
   · intro t ht
-    obtain ⟨D, hD⟩ := hBounded3 t ht
+    obtain ⟨D, hD⟩ := hLocBound t ht
     have hG₀ : 0 < blockMinGram (C.valueFrame (χ t) (c t)) := ((hG C.P (n + 1)).1 _).2.1.2 (hfr t ht).2.1.2
     have hSmooth25 : 0 < normSq2 (χ t) := sq_norm_pos_of_ne_zero (hfr t ht).1.1.1
     set κ := blockMinGram (C.valueFrame (χ t) (c t)) / (2 * (Real.exp D * normSq2 (χ t) ^ ((n + 1) * (C.k + 1)))) with hKappa4
     have hκ : 0 < κ := by positivity
     have hqt : 0 < blockMinGram (C.valueFrame (χ t) (c t)) - κ * (Real.exp D * normSq2 (χ t) ^ ((n + 1) * (C.k + 1))) := by
-      have hKappaBound6 : κ * (Real.exp D * normSq2 (χ t) ^ ((n + 1) * (C.k + 1))) = blockMinGram (C.valueFrame (χ t) (c t)) / 2 := by
+      have hKappaEq : κ * (Real.exp D * normSq2 (χ t) ^ ((n + 1) * (C.k + 1))) = blockMinGram (C.valueFrame (χ t) (c t)) / 2 := by
         rw [hKappa4]; field_simp
       linarith
     have hqc : ContinuousAt (fun s => blockMinGram (C.valueFrame (χ s) (c s)) -

@@ -70,19 +70,19 @@ theorem lintegral_ball_eq_disk_integral (z : ℍ) (ρ : ℝ) (U : ℍ → ENNRea
     Metric.ball_subset_ball (Real.tanh_lt_one _).le
   have hnorm : ∀ w ∈ Metric.ball (0 : ℂ) (Real.tanh (ρ / 2)), ‖w‖ < 1 := fun w hw ↦ by
     simpa using hB hw
-  have hNonzero : ∀ w ∈ Metric.ball (0 : ℂ) (Real.tanh (ρ / 2)), w ≠ 1 := fun w hw h ↦ by
+  have hNeOne : ∀ w ∈ Metric.ball (0 : ℂ) (Real.tanh (ρ / 2)), w ≠ 1 := fun w hw h ↦ by
     simpa [h] using hnorm w hw
   rw [lintegral_eq_complex_image Metric.isOpen_ball.measurableSet,
     ← centeredCayley_image_ball z ρ,
     lintegral_image_eq_lintegral_abs_det_fderiv_mul volume Metric.isOpen_ball.measurableSet
       (fun w hw ↦
-          ((hasDerivAt_centeredCayley z (hNonzero w hw)).hasFDerivAt.restrictScalars ℝ).hasFDerivWithinAt)
+          ((hasDerivAt_centeredCayley z (hNeOne w hw)).hasFDerivAt.restrictScalars ℝ).hasFDerivWithinAt)
       ((injOn_centeredCayley z).mono hB)]
   refine setLIntegral_congr_fun Metric.isOpen_ball.measurableSet fun w hw ↦ ?_
   have h1 : ‖w‖ < 1 := hnorm w hw
   have hy : 0 < z.im := z.im_pos
-  have hNormPos12 : 0 < ‖1 - w‖ := norm_pos_iff.2 (sub_ne_zero.2 (hNonzero w hw).symm)
-  have hWeightAux4 : 0 < 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
+  have hNormSubPos : 0 < ‖1 - w‖ := norm_pos_iff.2 (sub_ne_zero.2 (hNeOne w hw).symm)
+  have hOneSubNormSqPos : 0 < 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
   rw [← mul_assoc, ← ENNReal.ofReal_mul (abs_nonneg _), det_complex_smul_eq_norm_sq2,
     centeredCayley_im z h1]
   congr 2

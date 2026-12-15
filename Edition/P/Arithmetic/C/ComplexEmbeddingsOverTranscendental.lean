@@ -36,13 +36,13 @@ theorem exists_embeddings_trace_charpoly (η : Frame F K) (σ : F →+* ℂ) (h�
       (η.charPoly u).map (eval₂RingHom σ τ) = ∏ a, (X - C (φ a u)) := by
   classical
   let : Algebra F ℂ := σ.toAlgebra
-  have hTauFix : Transcendental F τ := transcendental_over_embedded_field σ hτ
+  have hTransc : Transcendental F τ := transcendental_over_embedded_field σ hτ
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   let ψ : F⟮η.T⟯ →ₐ[F] ℂ := (IntermediateField.val _).comp
-    ((RatFunc.algEquivOfTranscendental τ hTauFix).toAlgHom.comp
+    ((RatFunc.algEquivOfTranscendental τ hTransc).toAlgHom.comp
       (RatFunc.algEquivOfTranscendental η.T η.transcendental).symm.toAlgHom)
   have hψ : ψ (AdjoinSimple.gen F η.T) = τ := by simp [ψ]
-  have hEvalEq15 : ∀ Q : F[X], ψ (aeval (AdjoinSimple.gen F η.T) Q) = Q.eval₂ σ τ := by
+  have hPsiEval : ∀ Q : F[X], ψ (aeval (AdjoinSimple.gen F η.T) Q) = Q.eval₂ σ τ := by
     intro Q
     rw [← aeval_algHom_apply, hψ]
     rfl
@@ -69,13 +69,13 @@ theorem exists_embeddings_trace_charpoly (η : Frame F K) (σ : F →+* ℂ) (h�
         exact h2.trans hψ.symm
       let φ' : K →ₐ[F⟮η.T⟯] ℂ := { φ with commutes' := fun r ↦ DFunLike.congr_fun hχ r }
       exact ⟨e.symm φ', by simp only [Equiv.apply_symm_apply]; rfl⟩
-  · rw [← hEvalEq15, ← hu.trace_eq_aeval_trace_poly]
+  · rw [← hPsiEval, ← hu.trace_eq_aeval_trace_poly]
     change algebraMap F⟮η.T⟯ ℂ _ = _
     rw [trace_eq_sum_embeddings ℂ]
     exact (e.sum_comp fun ρ ↦ ρ u).symm
-  · have hMulEq : eval₂RingHom σ τ = (ψ : F⟮η.T⟯ →+* ℂ).comp (aeval (R := F) (AdjoinSimple.gen F η.T)).toRingHom :=
-      RingHom.ext fun Q ↦ (hEvalEq15 Q).symm
-    rw [hMulEq, ← Polynomial.map_map, hu.map_charPoly_eq_lmul_charpoly]
+  · have hEvalComp : eval₂RingHom σ τ = (ψ : F⟮η.T⟯ →+* ℂ).comp (aeval (R := F) (AdjoinSimple.gen F η.T)).toRingHom :=
+      RingHom.ext fun Q ↦ (hPsiEval Q).symm
+    rw [hEvalComp, ← Polynomial.map_map, hu.map_charPoly_eq_lmul_charpoly]
     change (Algebra.lmul F⟮η.T⟯ K u).charpoly.map (algebraMap F⟮η.T⟯ ℂ) = _
     rw [charpoly_map_eq_prod_embeddings2]
     exact (e.prod_comp fun ρ ↦ X - C (ρ u)).symm

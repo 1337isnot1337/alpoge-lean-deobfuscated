@@ -212,8 +212,8 @@ theorem taylorOperator_mem_filtration
   have hJLe6 : j ≤ p - 1 := by have := Finset.mem_range.1 hj; omega
   have hG := weighted_deriv_iterate_mem_filtration (E := E) (δ₀ := δ₀) (Filtration2 := Filtration2) hmul hmono hδ hE hF j
   have h1 := pow_mul_mem_filtration Filtration2 hmul hδ hG (2 * (p - 1 - j))
-  have hNormPow : -ρ ∈ Filtration2 r := Submodule.neg_mem _ hρ
-  have h2 := pow_mul_mem_filtration Filtration2 hmul hNormPow h1 j
+  have hNegMem : -ρ ∈ Filtration2 r := Submodule.neg_mem _ hρ
+  have h2 := pow_mul_mem_filtration Filtration2 hmul hNegMem h1 j
   rw [mul_assoc]
   refine hmono _ _ ?_ h2
   have hj' : (j : ℝ) ≤ ((p - 1 : ℕ) : ℝ) := by exact_mod_cast hJLe6
@@ -264,12 +264,12 @@ theorem taylorCoeff_mul_rho1_decomp (hERho : E ρ = δ₀) (hERhoOne : E ρ₁ =
     · obtain ⟨m, hm⟩ : ∃ m, p = m + j + 1 := ⟨p - j - 1, by omega⟩
       have e1 : p - j = m + 1 := by omega
       have e2 : p - (j + 1) = m := by omega
-      have e3 : p - 1 = m + j := by omega
+      have hPSub : p - 1 = m + j := by omega
       rw [e1] at hTermEq9
       rw [e2]
       simp only [weightedDerivIterate]
       rw [hTermEq9, ← hGEq2, map_add, Derivation.leibniz, Derivation.leibniz, Derivation.leibniz_pow,
-        hERhoOne, hERho, e3, e1]
+        hERhoOne, hERho, hPSub, e1]
       simp only [smul_eq_mul, nsmul_eq_mul]
       push_cast
       ring
@@ -290,10 +290,10 @@ theorem taylorOperator_mul_rho1_decomp (hERho : E ρ = δ₀)
     have hJLe6 : j ≤ p - 1 := by have := Finset.mem_range.1 hj; omega
     obtain ⟨hTermMem4, -⟩ := termSpec j (by omega)
     have h1 := pow_mul_mem_filtration Filtration2 hmul hδ hTermMem4 (2 * (p - 1 - j))
-    have hSignCancel : (-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j) =
+    have hSignEq : (-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j) =
         ((-1 : K) ^ j) • (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j) := by
       rw [Algebra.smul_def]; simp
-    rw [hSignCancel]
+    rw [hSignEq]
     refine Submodule.smul_mem _ _ (hmono _ _ ?_ h1)
     have hj' : (j : ℝ) ≤ ((p - 1 : ℕ) : ℝ) := by exact_mod_cast hJLe6
     have hcast : ((2 * (p - 1 - j) : ℕ) : ℝ) = 2 * (((p - 1 : ℕ) : ℝ) - j) := by

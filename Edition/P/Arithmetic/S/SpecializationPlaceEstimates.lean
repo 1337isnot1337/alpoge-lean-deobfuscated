@@ -52,8 +52,8 @@ theorem mem_of_alg_of_size (hG : Good G) (hz : ContainsAlgebraicElementsOfSize (
     have h1 : g₁ < (g₁ + 2) ^ (g₁ + 2) :=
       lt_of_lt_of_le (by omega : g₁ < g₁ + 2) (Nat.le_self_pow (by omega) _)
     exact (h1.trans_le (hG.2 g₁)).le
-  obtain ⟨H, hH, ⟨hd, hs⟩, hWitness⟩ := hc
-  exact hz c ⟨H, hH, ⟨hd.trans hg, hs.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hWitness⟩
+  obtain ⟨H, hH, ⟨hd, hs⟩, hHBound⟩ := hc
+  exact hz c ⟨H, hH, ⟨hd.trans hg, hs.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hHBound⟩
 
 theorem val_mul_of_bounded (hG : Good G) (hz : ContainsAlgebraicElementsOfSize (G g₁) y z) {a c : K}
     (ha : AlgOfSize2 g₁ y a) (hc : AlgOfSize2 g₁ y c) : z.val (a * c) = z.val a * z.val c :=
@@ -152,30 +152,30 @@ theorem exists_good_equation_at_place {G : ℕ → ℕ} (hG : Good G) {P : Pair}
   have hyb : 1 ≤ w (y b) := by
     have h0 := hb 0
     rwa [P.x_zero, val_one4, map_one] at h0
-  have hCoordNe5 : y b ≠ 0 := by
+  have hybNeZero : y b ≠ 0 := by
     intro h
     rw [h, map_zero] at hyb
     norm_num at hyb
   have hinv : z.val (P.x b)⁻¹ = (y b)⁻¹ :=
     (val_inv_and_ne_zero4 z (hmem (hSystem10.coord b).1) (hmem (hSystem10.coord b).2) (P.x_ne b)).1
-  have hDivBound : ∀ i, z.val (P.x i / P.x b) = (y b)⁻¹ * y i := fun i => by
+  have hValRatio : ∀ i, z.val (P.x i / P.x b) = (y b)⁻¹ * y i := fun i => by
     rw [div_eq_mul_inv, val_mul_of_mem z (hmem (hSystem10.coord i).1) (hmem (hSystem10.coord b).2), hinv, mul_comm]
-  have hVal2 :
+  have hValAeval :
       z.val (aeval (fun i => P.x i / P.x b) (P.g j)) = (y b)⁻¹ ^ P.deg j * aeval y (P.g j) := by
     rw [val_aeval_of_mem z _ (fun i => hmem (hSystem10.ratio i b)) (P.g j)]
-    simp only [hDivBound]
+    simp only [hValRatio]
     exact aeval_smul_homogeneous5 (P.homogeneous j) _ y
-  have hBase4 : 1 ≤ w (z.val (aeval (fun i => P.x i / P.x b) (P.g j))) := by
-    rw [hVal2, map_mul, map_pow, map_inv₀]
+  have hOneLeNorm : 1 ≤ w (z.val (aeval (fun i => P.x i / P.x b) (P.g j))) := by
+    rw [hValAeval, map_mul, map_pow, map_inv₀]
     have hpos : 0 < w (y b) ^ P.deg j := pow_pos (lt_of_lt_of_le one_pos hyb) _
     rw [inv_pow, ← div_eq_inv_mul, one_le_div hpos]
     exact hj b
-  have hNonzero : aeval (fun i => P.x i / P.x b) (P.g j) ≠ 0 := by
+  have hAevalNeZero : aeval (fun i => P.x i / P.x b) (P.g j) ≠ 0 := by
     intro h
-    rw [h, val_zero4, map_zero] at hBase4
-    norm_num at hBase4
-  refine ⟨j, hNonzero, ?_⟩
-  rw [(val_inv_of_bounded z hG hz (hSystem10.form j b).1 (hSystem10.form j b).2 hNonzero).1, map_inv₀]
-  exact inv_le_one_of_one_le₀ hBase4
+    rw [h, val_zero4, map_zero] at hOneLeNorm
+    norm_num at hOneLeNorm
+  refine ⟨j, hAevalNeZero, ?_⟩
+  rw [(val_inv_of_bounded z hG hz (hSystem10.form j b).1 (hSystem10.form j b).2 hAevalNeZero).1, map_inv₀]
+  exact inv_le_one_of_one_le₀ hOneLeNorm
 
 end ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer

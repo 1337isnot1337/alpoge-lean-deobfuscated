@@ -117,42 +117,42 @@ theorem mem_inertia_of_fixed_reduction {τ : N ≃ₐ[E] N} (hτ : τ ∈ decomp
     exact (w.mem_valuationSubring_iff _).1 (Subtype.prop _)
   have hfix : ∀ k, ∀ ι ∈ inertiaGroup E w, ι (P.coeff k) = P.coeff k := by
     intro k ι hι
-    have hMapEq12 : P.map (ι : N →+* N) = P := by
+    have hMapId : P.map (ι : N →+* N) = P := by
       rw [hP, Polynomial.map_prod]
       simp only [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, RingHom.coe_coe]
       exact Fintype.prod_equiv (Equiv.mulLeft (⟨ι, hι⟩ : inertiaGroup E w)) _ _ (fun _ => rfl)
-    simpa [Polynomial.coeff_map] using congrArg (fun p => p.coeff k) hMapEq12
-  have hZeroTerm : P.eval x = 0 := by
+    simpa [Polynomial.coeff_map] using congrArg (fun p => p.coeff k) hMapId
+  have hEvalZero : P.eval x = 0 := by
     rw [hP, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ 1) (by simp)
-  have hTauEstimate : w (τ x) ≤ 1 := (hτ x).trans_le hx
-  have hPolyMap6 : (P.map (τ : N →+* N)).eval (τ x) = 0 := by
+  have hTauLe : w (τ x) ≤ 1 := (hτ x).trans_le hx
+  have hEvalTau : (P.map (τ : N →+* N)).eval (τ x) = 0 := by
     rw [Polynomial.eval_map, show τ x = (τ : N →+* N) x from rfl, Polynomial.eval₂_at_apply,
-      hZeroTerm, map_zero]
-  have hUpper : w (P.eval (τ x)) < 1 := by
+      hEvalZero, map_zero]
+  have hValLt : w (P.eval (τ x)) < 1 := by
     have e1 := Polynomial.eval_eq_sum_range' (p := P) (n := P.natDegree + 1) (by omega) (τ x)
     have e2 := Polynomial.eval_eq_sum_range' (p := P.map (τ : N →+* N)) (n := P.natDegree + 1)
       (Nat.lt_succ_of_le Polynomial.natDegree_map_le) (τ x)
     have hdiff : P.eval (τ x) = ∑ i ∈ Finset.range (P.natDegree + 1),
         (P.coeff i - τ (P.coeff i)) * τ x ^ i := by
       calc P.eval (τ x) = P.eval (τ x) - (P.map (τ : N →+* N)).eval (τ x) := by
-            rw [hPolyMap6, sub_zero]
+            rw [hEvalTau, sub_zero]
         _ = _ := by
             rw [e1, e2, ← Finset.sum_sub_distrib]
             simp only [Polynomial.coeff_map, RingHom.coe_coe, sub_mul]
     rw [hdiff]
     refine w.map_sum_lt one_ne_zero fun i _ => ?_
     rw [map_mul, map_pow, Valuation.map_sub_swap]
-    exact (mul_le_of_le_one_right zero_le (pow_le_one₀ zero_le hTauEstimate)).trans_lt
+    exact (mul_le_of_le_one_right zero_le (pow_le_one₀ zero_le hTauLe)).trans_lt
       (h _ (hbound i) (hfix i))
-  have hProdBound : P.eval (τ x) = ∏ ι : inertiaGroup E w, (τ x - (ι : N ≃ₐ[E] N) x) := by
+  have hProdRoots : P.eval (τ x) = ∏ ι : inertiaGroup E w, (τ x - (ι : N ≃ₐ[E] N) x) := by
     rw [hP, Polynomial.eval_prod]
     simp
   obtain ⟨ι, hι⟩ : ∃ ι : inertiaGroup E w, w (τ x - (ι : N ≃ₐ[E] N) x) < 1 := by
     by_contra hNotLe7
     push Not at hNotLe7
-    rw [hProdBound, map_prod] at hUpper
-    exact (Finset.one_le_prod fun i _ => hNotLe7 i).not_gt hUpper
+    rw [hProdRoots, map_prod] at hValLt
+    exact (Finset.one_le_prod fun i _ => hNotLe7 i).not_gt hValLt
   have hsum := w.map_add_lt hι (ι.2.2 x hx)
   rwa [sub_add_sub_cancel] at hsum
 

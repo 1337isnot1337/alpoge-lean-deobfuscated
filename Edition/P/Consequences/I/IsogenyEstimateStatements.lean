@@ -33,29 +33,29 @@ def SecondDerivSublatticeSum : Prop :=
 def SublatticeSumFromComponents : Prop := SecondDerivSumFormula → SublatticeSumDecomp → SecondDerivSublatticeSum
 
 def IsogenousLatticeExists : Prop :=
-  ∀ (Λ : PeriodPair) (p : ℕ) (originData ν₁ α β : ℤ), p.Prime → originData * β - ν₁ * α = 1 →
-    ∃ Λ' : PeriodPair, Λ'.ω₁ = (originData * Λ.ω₁ + ν₁ * Λ.ω₂) / p ∧ Λ'.ω₂ = α * Λ.ω₁ + β * Λ.ω₂ ∧
+  ∀ (Λ : PeriodPair) (p : ℕ) (coefA3 ν₁ α β : ℤ), p.Prime → coefA3 * β - ν₁ * α = 1 →
+    ∃ Λ' : PeriodPair, Λ'.ω₁ = (coefA3 * Λ.ω₁ + ν₁ * Λ.ω₂) / p ∧ Λ'.ω₂ = α * Λ.ω₁ + β * Λ.ω₂ ∧
       (∀ w, w ∈ Λ'.lattice ↔ ∃ k < p, w - k * Λ'.ω₁ ∈ Λ.lattice) ∧
       (∀ k < p, ∀ k' < p, ((k : ℂ) - k') * Λ'.ω₁ ∈ Λ.lattice → k = k') ∧
-      |(Λ'.ω₂ / Λ'.ω₁).im| * ‖(originData : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ^ 2 = p * |(Λ.ω₂ / Λ.ω₁).im|
+      |(Λ'.ω₂ / Λ'.ω₁).im| * ‖(coefA3 : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ^ 2 = p * |(Λ.ω₂ / Λ.ω₁).im|
 
 def ReducedQuadFormBound : Prop :=
-  ∀ (Λ : PeriodPair) (l : ℝ) (M : ℕ) (originData ν₁ : ℤ), IsReducedPeriodPair Λ → 2 ≤ l → ‖Λ.ω₂ / Λ.ω₁‖ ≤ l →
-    originData.natAbs ≤ M → ν₁.natAbs ≤ M → (originData ≠ 0 ∨ ν₁ ≠ 0) →
-      1 ≤ ‖(originData : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ∧
-      ‖(originData : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ^ 2 ≤ 5 * l * M ^ 2 * |(Λ.ω₂ / Λ.ω₁).im|
+  ∀ (Λ : PeriodPair) (l : ℝ) (M : ℕ) (coefA3 ν₁ : ℤ), IsReducedPeriodPair Λ → 2 ≤ l → ‖Λ.ω₂ / Λ.ω₁‖ ≤ l →
+    coefA3.natAbs ≤ M → ν₁.natAbs ≤ M → (coefA3 ≠ 0 ∨ ν₁ ≠ 0) →
+      1 ≤ ‖(coefA3 : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ∧
+      ‖(coefA3 : ℂ) + ν₁ * (Λ.ω₂ / Λ.ω₁)‖ ^ 2 ≤ 5 * l * M ^ 2 * |(Λ.ω₂ / Λ.ω₁).im|
 
 def PrimitiveRepresentativeExists : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (ν : Fin 2 → ℤ), (fun i => (ν i : ZMod p)) ≠ 0 →
-    ∃ originData ν₁ α β : ℤ, originData * β - ν₁ * α = 1 ∧
-      max originData.natAbs ν₁.natAbs ≤ max (ν 0).natAbs (ν 1).natAbs ∧ ![(originData : ZMod p), ν₁] ≠ 0 ∧
-      rowLineStabilizer ![(originData : ZMod p), ν₁] = rowLineStabilizer (fun i => (ν i : ZMod p))
+    ∃ coefA3 ν₁ α β : ℤ, coefA3 * β - ν₁ * α = 1 ∧
+      max coefA3.natAbs ν₁.natAbs ≤ max (ν 0).natAbs (ν 1).natAbs ∧ ![(coefA3 : ZMod p), ν₁] ≠ 0 ∧
+      rowLineStabilizer ![(coefA3 : ZMod p), ν₁] = rowLineStabilizer (fun i => (ν i : ZMod p))
 
 def HalfTorsionSumReindex : Prop :=
-  ∀ (Λ : PeriodPair) (p : ℕ) [Fact p.Prime] (originData ν₁ α β : ℤ) (f : ℂ → ℂ),
+  ∀ (Λ : PeriodPair) (p : ℕ) [Fact p.Prime] (coefA3 ν₁ α β : ℤ) (f : ℂ → ℂ),
     (∀ z, ∀ ω ∈ Λ.lattice, f (z + ω) = f z) →
-      ∑ k ∈ Finset.range p, f ((α * Λ.ω₁ + β * Λ.ω₂) / 2 - k * ((originData * Λ.ω₁ + ν₁ * Λ.ω₂) / p)) =
-        ∑ t : ZMod p, f (halfPeriodAddTorsionLift Λ ![(α : ZMod 2), β] (t • ![(originData : ZMod p), ν₁]))
+      ∑ k ∈ Finset.range p, f ((α * Λ.ω₁ + β * Λ.ω₂) / 2 - k * ((coefA3 * Λ.ω₁ + ν₁ * Λ.ω₂) / p)) =
+        ∑ t : ZMod p, f (halfPeriodAddTorsionLift Λ ![(α : ZMod 2), β] (t • ![(coefA3 : ZMod p), ν₁]))
 
 def GaloisInvariantSumAlgebraic : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (L : IntermediateField ℚ AlgebraicNumbers2) (j : L) (Λ : PeriodPair)

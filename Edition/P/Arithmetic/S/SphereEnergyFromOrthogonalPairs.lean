@@ -10,10 +10,9 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
-theorem sphere_energy_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC :
-    DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
+theorem sphere_energy_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC : DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
     (hT : secondDominantCaseBound) (hU : thirdDominantCaseBound) (C : ℝ → ℝ) (hP : orthogonalPairCountBound C) :
     sphereEnergyBound (fun ε => 3 + 3 * C ε * 4 ^ ε) := by
   intro ε hε n a hn
@@ -38,10 +37,10 @@ theorem sphere_energy_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : Degen
   have e2 := (hQ 4 n (fun x₁ x₂ x₃ x₄ => x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ + x₂) (x₁ - x₃) (x₁ - x₄))
     (fun x₁ x₂ x₃ x₄ => (x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₃) (x₁ + x₂) (x₁ - x₄)) ∨
       (x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₄) (x₁ + x₂) (x₁ - x₃))) a).2.1
-  have e3 := (hQ 4 n (fun x₁ x₂ x₃ x₄ => x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₃) (x₁ + x₂) (x₁ - x₄))
+  have hQApp := (hQ 4 n (fun x₁ x₂ x₃ x₄ => x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₃) (x₁ + x₂) (x₁ - x₄))
     (fun x₁ x₂ x₃ x₄ => x₁ + x₂ = x₃ + x₄ ∧ dominatesPrimitive (x₁ - x₄) (x₁ + x₂) (x₁ - x₃)) a).2.1
   have h3 : 3 * m ≤ 3 * ((n : ℝ) ^ ε * m) := by nlinarith
   unfold sphereAdditiveEnergy
-  nlinarith [hmono, e1, e2, e3, hS', hT', hU', hD', h3]
+  nlinarith [hmono, e1, e2, hQApp, hS', hT', hU', hD', h3]
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

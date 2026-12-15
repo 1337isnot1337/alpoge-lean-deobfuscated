@@ -32,16 +32,16 @@ private lemma exists_admissibleParams (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
     rcases hp.eq_two_or_odd with h | h
     · omega
     · exact h
-  have hTLe : p % 3 ≠ 0 := by
+  have hpModThree : p % 3 ≠ 0 := by
     intro h
     rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h) with h' | h' <;> omega
-  have hAuxBound : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
+  have hpModEight : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
   obtain ⟨s, k, hsk⟩ : ∃ s k : ℕ, p % 3 = 2 ∧ s = 1 ∧ k = 2 ∨ p % 3 = 1 ∧ s = 17 ∧ k = 10 := by
     rcases (by omega : p % 3 = 1 ∨ p % 3 = 2) with h | h
     · exact ⟨17, 10, Or.inr ⟨h, rfl, rfl⟩⟩
     · exact ⟨1, 2, Or.inl ⟨h, rfl, rfl⟩⟩
   unfold admissibleParams
-  rcases hAuxBound with h | h | h | h
+  rcases hpModEight with h | h | h | h
   · exact ⟨7, s, k, by simp, by omega, hsk⟩
   · exact ⟨13, s, k, by simp, by omega, hsk⟩
   · exact ⟨19, s, k, by simp, by omega, hsk⟩
@@ -52,12 +52,12 @@ private lemma isPrimitiveRoot_of_stdAddChar {F : Type} [Field F] (p : ℕ) [Fact
     (hζ : ι ζ = ZMod.stdAddChar (1 : ZMod p)) : IsPrimitiveRoot ζ p := by
   refine IsPrimitiveRoot.of_map_of_injective (f := ι) ?_ ι.injective
   rw [hζ]
-  have hPowBound8 : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p)) ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hCharPow : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p)) ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   refine ⟨?_, fun l hl => ?_⟩
-  · rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one]
-  · rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
+  · rw [hCharPow, ZMod.natCast_self, AddChar.map_zero_eq_one]
+  · rw [hCharPow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p))] at hl
     exact (ZMod.natCast_eq_zero_iff l p).1 (ZMod.injective_stdAddChar hl)
 
 private lemma nonempty_closure_embedding (F : Type) [Field F] [NumberField F] :
@@ -87,7 +87,7 @@ private lemma vanishingOrder_pos_of_lt_one {F : Type} [Field F] [NumberField F] 
 
 theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
   classical
-  intro hValuationInput8 hExtensionInput hTS hWBound hExtension3 F _ _ W p _ w e hΔ hp20 hwp he hUpperEstimate S hS
+  intro hValuationInput8 hExtensionInput hTS hWBound hExtension F _ _ W p _ w e hΔ hp20 hwp he hUpperEstimate S hS
   have hp : p.Prime := Fact.out
   obtain ⟨n, s₀, k, hType⟩ := exists_admissibleParams p hp (by omega)
   obtain ⟨κ, hκ⟩ := hTS n hType.1
@@ -101,11 +101,11 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
       simp only [RingHom.comp_apply, map_zero]
       rw [W.c_relation, map_sub, map_sub, map_pow, map_pow, map_pow, map_pow, h, sub_self]
     exact hΔ ((mul_eq_zero.1 h1728).resolve_left (by norm_num))
-  obtain ⟨τ, μ, -, hCongr3, -⟩ := hExtension3 _ _ hc
-  obtain ⟨e', f, ζ, heBound2, -, hζ, hact⟩ := hExtensionInput F W p n s₀ k κ ρ ι τ μ hΔ hp20 hType hκ hρ hCongr3
+  obtain ⟨τ, μ, -, hTauAction, -⟩ := hExtension _ _ hc
+  obtain ⟨e', f, ζ, hCorootLie, -, hζ, hact⟩ := hExtensionInput F W p n s₀ k κ ρ ι τ μ hΔ hp20 hType hκ hρ hTauAction
   have hprim : IsPrimitiveRoot ζ p := isPrimitiveRoot_of_stdAddChar p ι ζ hζ
-  obtain ⟨v, D, u', hDetermined2, hu', hDivBound, hD, hConjugates⟩ := hValuationInput8 F W p w e' hΔ (by omega) hwp heBound2 hUpperEstimate
-  obtain ⟨σ, hSigmaDNe, t, g, htS, hSigmaEq8⟩ : ∃ σ ∈ D, ∃ (t : ZMod p) (g : SL(2, ZMod p)), t ∉ S ∧
+  obtain ⟨v, D, u', hDetermined, hu', hDivBound, hD, hConjugates⟩ := hValuationInput8 F W p w e' hΔ (by omega) hwp hCorootLie hUpperEstimate
+  obtain ⟨σ, hSigmaDNe, t, g, htS, hSigmaAct⟩ : ∃ σ ∈ D, ∃ (t : ZMod p) (g : SL(2, ZMod p)), t ∉ S ∧
       ∀ a, galoisAction W σ (e' a) = e' (![a 0, t * a 1] ᵥ* g.1) := by
     by_contra hcon
     push Not at hcon
@@ -127,12 +127,12 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
       Nat.mul_le_mul_left _ (h1.trans h2)
     omega
   obtain ⟨s, hs, hsa⟩ := hD σ hSigmaDNe
-  have thetaLevel : ∀ a, ∃ c : ZMod p, ![a 0, t * a 1] ᵥ* g.1 = s • a + c • u' := by
+  have hLinearAction : ∀ a, ∃ c : ZMod p, ![a 0, t * a 1] ᵥ* g.1 = s • a + c • u' := by
     intro a
     obtain ⟨c, hc⟩ := hsa a
-    exact ⟨c, heBound2.1 ((hSigmaEq8 a).symm.trans hc)⟩
-  obtain ⟨hAdmissible4, hcu⟩ := thetaLevel u'
-  have hlu : ![u' 0, t * u' 1] ᵥ* g.1 = (s + hAdmissible4) • u' := by rw [hcu, add_smul]
+    exact ⟨c, hCorootLie.1 ((hSigmaAct a).symm.trans hc)⟩
+  obtain ⟨coeffU, hcu⟩ := hLinearAction u'
+  have hlu : ![u' 0, t * u' 1] ᵥ* g.1 = (s + coeffU) • u' := by rw [hcu, add_smul]
   obtain ⟨b, hb⟩ : ∃ b : Fin 2 → ZMod p, cross2 u' b ≠ 0 := by
     by_cases h1 : u' 1 = 0
     · have h0 : u' 0 ≠ 0 := by
@@ -142,23 +142,23 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
         fin_cases i <;> simp [h0, h1]
       exact ⟨![0, 1], by simpa [cross2] using h0⟩
     · exact ⟨![1, 0], by simpa [cross2] using h1⟩
-  obtain ⟨finalCost, hcb⟩ := thetaLevel b
-  have hDetAux4 := cross2_scaled_mul t g.1 u' b
-  rw [hlu, hcb, cross2_smul_add, Matrix.SpecialLinearGroup.det_coe, one_mul] at hDetAux4
-  have hls : (s + hAdmissible4) * s = t := mul_right_cancel₀ hb hDetAux4
-  have hSqrtLe4 : s * s = 1 := by rcases hs with rfl | rfl <;> ring
-  have hlt : s + hAdmissible4 = t * s := by rw [← hls, mul_assoc, hSqrtLe4, mul_one]
-  have hTorsion2 : ∀ x, p • e' x = 0 := fun x => by rw [← map_nsmul, prime_smul_vec_eq_zero, map_zero]
-  obtain ⟨u, hu⟩ := he.2 _ (hTorsion2 u')
+  obtain ⟨coeffB, hcb⟩ := hLinearAction b
+  have hCross := cross2_scaled_mul t g.1 u' b
+  rw [hlu, hcb, cross2_smul_add, Matrix.SpecialLinearGroup.det_coe, one_mul] at hCross
+  have hls : (s + coeffU) * s = t := mul_right_cancel₀ hb hCross
+  have hSSq : s * s = 1 := by rcases hs with rfl | rfl <;> ring
+  have hlt : s + coeffU = t * s := by rw [← hls, mul_assoc, hSSq, mul_one]
+  have hNsmulZero : ∀ x, p • e' x = 0 := fun x => by rw [← map_nsmul, prime_smul_vec_eq_zero, map_zero]
+  obtain ⟨u, hu⟩ := he.2 _ (hNsmulZero u')
   refine ⟨σ, u, t, s, ?_, htS, hs, ?_, ?_, ?_⟩
   · rintro rfl
     apply hu'
-    apply heBound2.1
+    apply hCorootLie.1
     rw [← hu, map_zero, map_zero]
-  · rw [hu, hSigmaEq8, hlu, hlt, map_zmod_smul, map_zmod_smul e, hu]
+  · rw [hu, hSigmaAct, hlu, hlt, map_zmod_smul, map_zmod_smul e, hu]
   · intro a
-    have hPowAux4 : p • e a = 0 := by rw [← map_nsmul, prime_smul_vec_eq_zero, map_zero]
-    obtain ⟨x, hx⟩ := heBound2.2 _ hPowAux4
+    have hPSmulZero : p • e a = 0 := by rw [← map_nsmul, prime_smul_vec_eq_zero, map_zero]
+    obtain ⟨x, hx⟩ := hCorootLie.2 _ hPSmulZero
     obtain ⟨c, hc⟩ := hsa x
     refine ⟨c, ?_⟩
     rw [← hx, hc]
@@ -166,7 +166,7 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
   · intro x y hx hy
     rw [hu]
     set r := normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p (e' u')
-    obtain ⟨hna, -, hVal2, -, -⟩ := hDetermined2
+    obtain ⟨hna, -, hNormGt, -, -⟩ := hDetermined
     have hN : (1 : ℝ) < (Ideal.absNorm w.asIdeal : ℝ) := by
       have h0 : Ideal.absNorm w.asIdeal ≠ 0 := Ideal.absNorm_eq_zero_iff.not.mpr w.ne_bot
       have h1 : Ideal.absNorm w.asIdeal ≠ 1 :=
@@ -174,10 +174,10 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
       exact_mod_cast (by omega : 1 < Ideal.absNorm w.asIdeal)
     have hMapValLtOne : ∀ z : F, w.valuation F z < 1 → v (algebraMap F _ z) < 1 := by
       intro z hz
-      by_cases hZero : z = 0
-      · simp [hZero]
-      rw [hVal2 z hZero]
-      exact zpow_lt_one_of_neg₀ hN (by linarith [vanishingOrder_pos_of_lt_one w z hZero hz])
+      by_cases hzZero14 : z = 0
+      · simp [hzZero14]
+      rw [hNormGt z hzZero14]
+      exact zpow_lt_one_of_neg₀ hN (by linarith [vanishingOrder_pos_of_lt_one w z hzZero14 hz])
     have hpos : 0 < projectiveVanishingOrder w (p : F) :=
       vanishingOrder_pos_of_lt_one w _ (Nat.cast_ne_zero.mpr hp.ne_zero) hwp
     have hJValNeg : projectiveVanishingOrder w (jInv2 W) < 0 := by
@@ -191,17 +191,17 @@ theorem torsion_reduction_result : GaloisScalarFromThetaInputs := by
       intro h
       rw [h] at hJValNeg
       simp [projectiveVanishingOrder] at hJValNeg
-    have hvAux4 : 1 < v (algebraMap F _ (jInv2 W)) := by
-      rw [hVal2 _ hj0]
+    have hValJ : 1 < v (algebraMap F _ (jInv2 W)) := by
+      rw [hNormGt _ hj0]
       exact one_lt_zpow₀ hN (by linarith)
-    have hvAux2 : 1 < v r := by
+    have hValR : 1 < v r := by
       have : v (algebraMap F _ (jInv2 W)) ≤ v (algebraMap F _ (jInv2 W)) ^ (p - 1) :=
-        le_self_pow₀ hvAux4.le (by omega)
+        le_self_pow₀ hValJ.le (by omega)
       linarith
     intro heq
-    have hR5 : r ^ 2 = algebraMap F _ x * r + -algebraMap F _ y := by linear_combination heq
+    have hQuadR : r ^ 2 = algebraMap F _ x * r + -algebraMap F _ y := by linear_combination heq
     have hle := hna (algebraMap F _ x * r) (-algebraMap F _ y)
-    rw [← hR5, map_pow, map_mul, v.map_neg] at hle
+    rw [← hQuadR, map_pow, map_mul, v.map_neg] at hle
     have hx' := hMapValLtOne x hx
     have hy' := hMapValLtOne y hy
     have h0 : 0 ≤ v (algebraMap F _ x) := v.nonneg _

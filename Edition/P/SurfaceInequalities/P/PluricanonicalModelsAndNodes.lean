@@ -83,8 +83,8 @@ def FrameDegreeProperties : Prop := ForModels2 fun {E} _ _ C _ f i m =>
     (∀ σ, 0 < wedgeNorm2 C a σ m s t ∧ wedgeNorm2 C a σ m s t < ⊤ ∧
       ∀ c ≠ 0, 0 < curve_coordinates_integral_over_x C a σ m s t c ∧ curve_coordinates_integral_over_x C a σ m s t c < ⊤) ∧
     (∀ σ (c : Fin n → E), curve_coordinates_integral_over_x C a σ m s t (fun j => σ (c j)) = a * C.mass2 σ m (∑ j, c j • s j) t) ∧
-    ∀ (combined : Fin n → integralDifferentialLattice C f i m) s' t', IsFrame2 C f i m combined s' t' →
-      detDegree2 C 1 combined s' t' = detDegree2 C a ξ s t + finrank ℚ E * (n * m / 2 * Real.log a)
+    ∀ (newSections : Fin n → integralDifferentialLattice C f i m) s' t', IsFrame2 C f i m newSections s' t' →
+      detDegree2 C 1 newSections s' t' = detDegree2 C a ξ s t + finrank ℚ E * (n * m / 2 * Real.log a)
 
 abbrev nodeRing {A : Type} [CommRing A] (b : A) : Type := PlaneCurveRing (.X 0 * .X 1 - .C b)
 

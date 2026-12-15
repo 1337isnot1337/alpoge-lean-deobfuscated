@@ -65,7 +65,7 @@ theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι 
   choose z s s0 e using r2
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : A → (Option (Fin g) → ℂ) →ₗ[ℂ] ι → ℂ, ∀ a v, Φ a v = s a • (fderiv ℂ Y (z a) (v ∘ some) + v none • Y (z a)) :=
     ⟨fun a => s a • ((fderiv ℂ Y (z a)).toLinearMap ∘ₗ LinearMap.funLeft ℂ ℂ some + (LinearMap.proj none).smulRight (Y (z a))), fun _ _ => rfl⟩
-  refine ⟨fun a => LinearMap.toMatrix' (Φ a), fun n Q hQ transfer_coefficient_sum_vanishing a j => ?_, fun a v h => ?_⟩
+  refine ⟨fun a => LinearMap.toMatrix' (Φ a), fun n Q hQ hQSpec a j => ?_, fun a v h => ?_⟩
   · have k : ∀ v, ∑ b, eval (p a) (pderiv b Q) * Φ a v b = 0 := fun v => by
       have h0 : HasDerivAt (fun u : ℂ => z a + u • v ∘ some) (v ∘ some) 0 := by simpa using ((hasDerivAt_id (0 : ℂ)).smul_const (v ∘ some)).const_add (z a)
       have h1 := (d (z a)).hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ) h0 (by simp)
@@ -73,7 +73,7 @@ theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι 
       have h3 := hasDerivAt_eval_mvPolynomial ((h2.fun_smul h1).fun_const_smul (s a)) Q
       have h4 : (fun u : ℂ => eval (s a • (1 + u * v none) • (Y ∘ fun u : ℂ => z a + u • v ∘ some) u) Q) = fun _ => 0 := _root_.funext fun u => by
         obtain ⟨a', t, t0, q⟩ := r1 (z a + u • v ∘ some)
-        have w := transfer_coefficient_sum_vanishing a'
+        have w := hQSpec a'
         rw [q, eval_smul_of_homogeneous hQ] at w
         rw [eval_smul_of_homogeneous hQ, eval_smul_of_homogeneous hQ, Function.comp_apply, (mul_eq_zero.1 w).resolve_left (pow_ne_zero _ t0), mul_zero, mul_zero]
       rw [h4] at h3

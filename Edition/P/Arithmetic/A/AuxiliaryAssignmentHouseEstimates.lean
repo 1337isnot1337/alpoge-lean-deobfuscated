@@ -133,12 +133,12 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     unfold AuxiliaryArithmeticData.μ; have := pm R.M₀ R.M₁; linarith
   have hIntCastNe : ∀ n : ℤ, n ≠ 0 → (n : 𝓞 F) ≠ 0 := fun n hn => Int.cast_ne_zero.mpr hn
   have hARelation : (R.hInPolar : 𝓞 F) * R.a = R.U * R.a₂ := R.hARelation
-  have hIdentity5 : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.hIdentity5
+  have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.expansionSize
   have hCRelation : (R.hNormHeight2 : 𝓞 F) * R.c = R.W * R.c₂ := R.hCRelation
   have hBezout3 : R.s₀ * R.a + R.t₀ * R.c = R.M₀ := R.hBezout3
   have hc0 : R.c ≠ 0 := R.hc
   have hU : R.U ≠ 0 := fun h0 => mul_ne_zero (hIntCastNe _ hna) ha (by rw [hARelation, h0, zero_mul])
-  have hV : R.V ≠ 0 := fun h0 => mul_ne_zero (hIntCastNe _ hnb) hb (by rw [hIdentity5, h0, zero_mul])
+  have hV : R.V ≠ 0 := fun h0 => mul_ne_zero (hIntCastNe _ hnb) hb (by rw [expansionSize, h0, zero_mul])
   have hW : R.W ≠ 0 := fun h0 => mul_ne_zero (hIntCastNe _ hnc) hc0 (by rw [hCRelation, h0, zero_mul])
   have hUHouse : logHouse R.U ≤ H + 7 * T := by
     have : logHouse R.U ≤ logHouse R.a + (r : ℝ) ^ 4 * L := hALog (fun j => ex r j) (fun j => le_rfl)
@@ -205,7 +205,7 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     have e : auxVarValues R AuxVar2.base_specialization = ((R.μ * (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
       show (R.μ : 𝓞 F) * R.V * R.b₁ = _
       unfold AuxiliaryArithmeticData.b₁; push_cast
-      linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * hIdentity5
+      linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
     rw [e]
     have h1 := lmul ((R.μ * (R.toRatSubalgebra ^ r * R.hInPolar * R.hNormHeight2 * R.nb) : ℤ) : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)
     rw [lint] at h1
@@ -241,7 +241,7 @@ theorem assignment_house_bounds_of_closure : AssignmentHouseBoundsReduction := b
     linarith
   have hXiB2House : logHouse (R.ξ ^ r * R.b₂) ≤ (finrank ℚ F : ℝ) * H + 8 * ((finrank ℚ F : ℝ) * T) := by
     have e : R.ξ ^ r * R.b₂ * R.V = (R.nb : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
-      linear_combination (-(R.ξ ^ r)) * hIdentity5
+      linear_combination (-(R.ξ ^ r)) * expansionSize
     have h1 := prime_dvd_degree (R.ξ ^ r * R.b₂) R.V hV
     rw [e] at h1
     have h2 := lmul (R.nb : 𝓞 F) ((R.c - R.a) * R.ξ ^ r)

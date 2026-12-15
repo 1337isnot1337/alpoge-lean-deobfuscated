@@ -22,21 +22,21 @@ variable (D : FrobeniusPointReduction F K g)
 theorem exists_pow_mul_mem_ring (pl : PlaceProperties) (hRegular51 : LocalAlgebraProperties) (j : K →ₐ[F] F⸨X⸩) (hj : ∃ t, (j t).order = 1) {ψ v f : K}
     (hψ : ψ ∈ ({D.φ.1, D.φ.1⁻¹} : Set K)) (hWitness : v ∈ D.ring ψ) (hCoeffZero40 : 0 ≤ (j ψ).order → (j v).coeff 0 = 0)
     (hf : f ∈ D.V) (hoff : IsRegularAwayFromCenter j f) : ∃ d : ℕ, v ^ d * f ∈ D.ring ψ := by
-  have hMemV3 : ψ ∈ D.V := by
+  have hPsiMem : ψ ∈ D.V := by
     obtain rfl | rfl := hψ
     exacts [D.φ.2, D.inv2.2]
   refine ⟨(-(j f).order).toNat + 1, ((hRegular51 F K g D).2.2.2 ψ hψ).2 _ |>.2 ⟨D.V.mul_mem _ _ (pow_mem
-    (D.ring_le_of_generators D.V hMemV3 (fun a => (D.const a).2) hWitness) _) hf, (is_integral_iff_mem_valuation_subrings _ _).2 fun P hP hPsiAux12 => ?_⟩⟩
-  have symplecticPoly := D.ring_le_of_generators P hPsiAux12 (fun a => hP a) hWitness
+    (D.ring_le_of_generators D.V hPsiMem (fun a => (D.const a).2) hWitness) _) hf, (is_integral_iff_mem_valuation_subrings _ _).2 fun P hP hInP => ?_⟩⟩
+  have hValuation := D.ring_le_of_generators P hInP (fun a => hP a) hWitness
   by_cases h : ∃ y ∈ P, (j y).order < 0
-  · exact P.mul_mem _ _ (pow_mem symplecticPoly _) (hoff P hP h)
+  · exact P.mul_mem _ _ (pow_mem hValuation _) (hoff P hP h)
   push Not at h
   refine (pl F K g j D.genus2.1 hj).2 P hP h _ ?_
   obtain rfl | h0 := eq_or_ne v 0
   · simp
   obtain rfl | hfNe16 := eq_or_ne f 0
   · simp
-  have h1 := (order_pos_iff_ne_zero_and_coeff_zero (h v symplecticPoly)).2 ⟨(map_ne_zero j).2 h0, hCoeffZero40 (h ψ hPsiAux12)⟩
+  have h1 := (order_pos_iff_ne_zero_and_coeff_zero (h v hValuation)).2 ⟨(map_ne_zero j).2 h0, hCoeffZero40 (h ψ hInP)⟩
   rw [order_map_mul j (pow_ne_zero _ h0) hfNe16, order_map_pow]
   push_cast
   nlinarith [Int.self_le_toNat (-(j f).order), Int.natCast_nonneg (-(j f).order).toNat]

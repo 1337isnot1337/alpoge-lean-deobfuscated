@@ -27,7 +27,7 @@ namespace ArithmeticCore.Complete2
 open ArithmeticCore.V.SchemeSetting2 Variety2
 
 theorem finite_atlas_existence : FiniteAtlasExistence :=
-  basicSubs.atlas readCoordinate.primal basicSubs.embedCoordVars basicSubs.exists_regular_denominator (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator)
+  basicSubs.atlas readCoordinate.primal basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3)
 
 theorem dual_bound_exists : DualBasisAndAlgebraicRelations := basicSubs.dualBasis basicSubs.rank readCoordinate.basis readCoordinate.dual
 
@@ -40,7 +40,7 @@ theorem weil_function_of_atlas : WeilFunctionFromLocalEquations := atlas_weil_fu
 theorem weil_function_exists : WeilFunctionsExist := weil_function_exists_reduction finite_atlas_existence weil_function_of_atlas
 
 theorem canonical_divisor_exists : CanonicalDivisorExistence :=
-  top_form_divisor_existence basicSubs.embedCoordVars basicSubs.exists_regular_denominator (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator) basicSubs.rank readCoordinate.wedge
+  top_form_divisor_existence basicSubs.embedCoordVars basicSubs.first3 (basicSubs.transcendenceBasis basicSubs.first3) basicSubs.rank readCoordinate.wedge
 
 theorem fourfoldJump : RationalFunctionHeightBound :=
   regular_divisor_height_bound basicSubs.slot_optional_label_card_le finite_atlas_existence dual_bound_exists adjoin_bounded_values local_weil_equation_bound basicSubs.placeExtension _ explicit_inequalities_hold.2.2.2
@@ -55,7 +55,7 @@ theorem isBig_iff_isBigBy {k : Type} [Field k] [NumberField k] {V : Variety2 k} 
     fun ⟨m, σ, h⟩ => derive_big_divisor_section_estimates dim finite_atlas_existence dual_bound_exists basicSubs.centre k V A m σ h⟩
 
 theorem hyperplane_divisor_isBig : HyperplaneDivisorIsBig :=
-  hyperplane_big_reduction basicSubs.exists_regular_denominator finite_atlas_existence dual_bound_exists fun _ _ _ _ A m σ h => (isBig_iff_isBigBy A).2 ⟨m, σ, h⟩
+  hyperplane_big_reduction basicSubs.first3 finite_atlas_existence dual_bound_exists fun _ _ _ _ A m σ h => (isBig_iff_isBigBy A).2 ⟨m, σ, h⟩
 
 theorem normal_crossing_divisor_exists_holds : NormalCrossingDivisorExists := normal_crossing_divisor_exists derive_completed_parameter_criterion
 
@@ -80,8 +80,8 @@ theorem exists_canonical_ncd_ample_weil : ∃ (K D A : (toVariety3 projectiveLin
   obtain ⟨D, -, hD, supp⟩ := normal_crossing_divisor_exists_holds ℚ (toVariety3 projectiveLineModel) _ projective_line_example_data.1
   obtain ⟨A, -, hA⟩ := hyperplane_divisor_isBig ℚ projectiveLineModel
   obtain ⟨lK2, wK⟩ := weil_function_exists ℚ _ K
-  obtain ⟨onePlusLogAbsDiscriminant, hHeightLe8⟩ := weil_function_exists ℚ _ D
-  obtain ⟨hLocPair8, wLift2⟩ := weil_function_exists ℚ _ A
-  exact ⟨K, D, A, lK2, onePlusLogAbsDiscriminant, hLocPair8, hK, hD, hA, supp, wK, hHeightLe8, wLift2⟩
+  obtain ⟨onePlusLogAbsDiscriminant, hWeilD⟩ := weil_function_exists ℚ _ D
+  obtain ⟨hLocPair8, hWeilA⟩ := weil_function_exists ℚ _ A
+  exact ⟨K, D, A, lK2, onePlusLogAbsDiscriminant, hLocPair8, hK, hD, hA, supp, wK, hWeilD, hWeilA⟩
 
 end ArithmeticCore.Complete2

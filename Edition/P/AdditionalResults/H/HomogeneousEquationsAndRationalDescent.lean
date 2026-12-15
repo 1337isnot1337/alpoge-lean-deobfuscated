@@ -112,7 +112,7 @@ theorem exists_ratio_of_unique_fibers [Finite κ] [Finite I] {Ω : Type} [Field 
       fun _ => by simp [ψ, θ]) fun _ => by simp [ψ, θ]
     have e2 : ψ.comp (θ .inr) = s.toRingHom.comp φ := ringHom_ext' (ringHom_ext
       (fun _ => by simp [ψ, θ, hs']) fun _ => by simp [ψ, θ, hs']) fun _ => by simp [ψ, θ]
-    have e3 : ∀ (z : I ⊕ κ ⊕ κ → ℂ) u, (eval z).comp (θ u) =
+    have hEvalComp : ∀ (z : I ⊕ κ ⊕ κ → ℂ) u, (eval z).comp (θ u) =
         eval₂Hom (eval fun i => z (.inl i)) fun l => z (.inr (u l)) := fun z u =>
       ringHom_ext' (ringHom_ext (fun _ => by simp [θ]) fun _ => by simp [θ]) fun _ => by simp [θ]
     have := mem_radical_of_vanishes_on_zeros (A := RingHom.ker ψ)
@@ -121,9 +121,9 @@ theorem exists_ratio_of_unique_fibers [Finite κ] [Finite I] {Ω : Type} [Field 
         · simp [a]
         have := h (fun i => z (.inl i)) (fun l => z (.inr (.inl l))) (fun l => z (.inr (.inr l)))
           (fun e => a (congrFun e i₀))
-          (fun j hj => (RingHom.congr_fun (e3 z .inl) j).symm.trans
+          (fun j hj => (RingHom.congr_fun (hEvalComp z .inl) j).symm.trans
             (hz _ ((RingHom.congr_fun e1 j).trans hj)))
-          fun j hj => (RingHom.congr_fun (e3 z .inr) j).symm.trans
+          fun j hj => (RingHom.congr_fun (hEvalComp z .inr) j).symm.trans
             (hz _ ((RingHom.congr_fun e2 j).trans (by simp [hj])))
         simp [congrFun this k]
     rw [(RingHom.ker_isPrime ψ).radical, RingHom.mem_ker] at this

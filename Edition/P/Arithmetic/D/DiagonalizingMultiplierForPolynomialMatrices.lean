@@ -31,7 +31,7 @@ theorem det_mul_eq_adjugate_of_bordered_det_zero {R n : Type} [CommRing R] [IsDo
     (h : (fromBlocks M (of fun i (_ : Unit) => b i) (of fun (_ : Unit) j => c j)
       (of fun _ _ => d)).det = 0) :
     M.det * d = (c ᵥ* adjugate M) ⬝ᵥ b := by
-  have hProdBound : fromBlocks M (of fun i (_ : Unit) => b i) (of fun (_ : Unit) j => c j) (of fun _ _ => d) *
+  have hBlockEq : fromBlocks M (of fun i (_ : Unit) => b i) (of fun (_ : Unit) j => c j) (of fun _ _ => d) *
       fromBlocks (adjugate M) (-(adjugate M * of fun i (_ : Unit) => b i)) 0 (of fun _ _ => M.det) =
       fromBlocks (M.det • 1) 0 ((of fun (_ : Unit) j => c j) * adjugate M)
         (of fun _ _ => M.det * d - (c ᵥ* adjugate M) ⬝ᵥ b) := by
@@ -47,7 +47,7 @@ theorem det_mul_eq_adjugate_of_bordered_det_zero {R n : Type} [CommRing R] [IsDo
       simp only [Matrix.add_apply, Matrix.neg_apply, of_apply, mul_apply, Finset.univ_unique,
         Finset.sum_singleton, dotProduct, vecMul]
       ring
-  have hDet21 := congrArg det hProdBound
+  have hDet21 := congrArg det hBlockEq
   rw [det_mul, h, zero_mul, det_fromBlocks_zero₁₂, det_smul, det_one, mul_one,
     det_unique (of fun (_ : Unit) (_ : Unit) => M.det * d - (c ᵥ* adjugate M) ⬝ᵥ b), of_apply] at hDet21
   exact sub_eq_zero.1 ((mul_eq_zero.1 hDet21.symm).resolve_left (pow_ne_zero _ hM))
@@ -59,7 +59,7 @@ theorem exists_diagonalizing_multiplier : DiagonalReductionStatement := by
     ∃ T : Finset ι, T.card = n ∧ ∃ ρ : T → μ, (A.submatrix ρ Subtype.val).det ≠ 0
   have hP : ∀ {ν : Type} [Fintype ν] [DecidableEq ν] (ρ : ν → μ) (κ : ν → ι), Function.Injective κ →
       (A.submatrix ρ κ).det ≠ 0 → P (card ν) := by
-    intro ν _ _ ρ κ hκ hNonzero
+    intro ν _ _ ρ κ hκ hKappaInj
     let E : ν ≃ (univ.map ⟨κ, hκ⟩ : Finset ι) := Equiv.ofBijective
       (fun v => ⟨κ v, mem_map_of_mem _ (mem_univ v)⟩)
       ⟨fun x y hxy => hκ (congrArg Subtype.val hxy), fun ⟨t, ht⟩ => by
@@ -67,25 +67,25 @@ theorem exists_diagonalizing_multiplier : DiagonalReductionStatement := by
         exact ⟨v, rfl⟩⟩
     refine ⟨univ.map ⟨κ, hκ⟩, by simp, ρ ∘ E.symm, ?_⟩
     rw [← det_submatrix_equiv_self E]
-    convert hNonzero using 2
+    convert hKappaInj using 2
     refine Matrix.ext fun i j => ?_
     simp only [submatrix_apply, Function.comp_apply, Equiv.symm_apply_apply]
     rfl
   have hP0 : P 0 := ⟨∅, rfl, fun i => absurd i.2 (Finset.notMem_empty _), by simp⟩
-  have hPBound3 : ∀ n, P n → n ≤ card ι := fun n ⟨T, hT, _⟩ => hT ▸ T.card_le_univ
+  have hCardBound : ∀ n, P n → n ≤ card ι := fun n ⟨T, hT, _⟩ => hT ▸ T.card_le_univ
   obtain ⟨T, hT, ρ, hDet21⟩ : P (Nat.findGreatest P (card ι)) := Nat.findGreatest_spec (Nat.zero_le _) hP0
-  have hmax : ∀ n, P n → n ≤ T.card := fun n hn => hT ▸ Nat.le_findGreatest (hPBound3 n hn) hn
-  have hDegreeEstimate : Fintype.card T ≤ g := by rw [Fintype.card_coe]; exact T.card_le_univ.trans hι
+  have hmax : ∀ n, P n → n ≤ T.card := fun n hn => hT ▸ Nat.le_findGreatest (hCardBound n hn) hn
+  have hCardLe : Fintype.card T ≤ g := by rw [Fintype.card_coe]; exact T.card_le_univ.trans hι
   set M : Matrix T T (MvPolynomial σ k) := A.submatrix ρ Subtype.val
-  have hdeg : ∀ N : Matrix T T (MvPolynomial σ k), (∀ i j, (N i j).totalDegree ≤ g) →
+  have hDetDegree : ∀ N : Matrix T T (MvPolynomial σ k), (∀ i j, (N i j).totalDegree ≤ g) →
       N.det.totalDegree ≤ g ^ 2 := fun N hN =>
-    (total_degree_det_le N g hN).trans (by rw [sq]; exact Nat.mul_le_mul_right g hDegreeEstimate)
+    (total_degree_det_le N g hN).trans (by rw [sq]; exact Nat.mul_le_mul_right g hCardLe)
   let B : Matrix T ι (MvPolynomial σ k) := A.submatrix ρ id
   let S : Matrix T μ (MvPolynomial σ k) := of fun i m => if ρ i = m then 1 else 0
   have hSA : S * A = B := by
     ext i j
     simp [S, B, mul_apply]
-  have hAction4 : ∀ m j, M.det * A m j = ∑ t : T, ((fun l : T => A m l) ᵥ* adjugate M) t * A (ρ t) j := by
+  have hAdjugateExpand : ∀ m j, M.det * A m j = ∑ t : T, ((fun l : T => A m l) ᵥ* adjugate M) t * A (ρ t) j := by
     intro m j
     by_cases hj : j ∈ T
     · have hc : ∀ t : T, A (ρ t) j = M t ⟨j, hj⟩ := fun t => rfl
@@ -93,18 +93,18 @@ theorem exists_diagonalizing_multiplier : DiagonalReductionStatement := by
       change _ = ((fun l : T => A m l) ᵥ* adjugate M ᵥ* M) ⟨j, hj⟩
       rw [vecMul_vecMul, adjugate_mul, vecMul_smul, vecMul_one]
       rfl
-    · have hZeroTerm : (fromBlocks M (of fun t (_ : Unit) => A (ρ t) j) (of fun (_ : Unit) (l : T) => A m l)
+    · have hBlockDet : (fromBlocks M (of fun t (_ : Unit) => A (ρ t) j) (of fun (_ : Unit) (l : T) => A m l)
           (of fun _ _ => A m j)).det = 0 := by
-        by_contra hNonzero
+        by_contra hKappaInj
         have hinj : Function.Injective (Sum.elim (Subtype.val : T → ι) fun _ : Unit => j) :=
           Subtype.val_injective.sumElim (fun _ _ _ => rfl) fun t _ h => hj (h ▸ t.2)
         have hsub : fromBlocks M (of fun t (_ : Unit) => A (ρ t) j) (of fun (_ : Unit) (l : T) => A m l)
             (of fun _ _ => A m j) = A.submatrix (Sum.elim ρ fun _ => m) (Sum.elim Subtype.val fun _ => j) := by
           ext (a | a) (b | b) <;> rfl
-        have := hmax _ (hP _ _ hinj (hsub ▸ hNonzero))
+        have := hmax _ (hP _ _ hinj (hsub ▸ hKappaInj))
         simp [Fintype.card_coe] at this
-      rw [det_mul_eq_adjugate_of_bordered_det_zero M _ _ _ hDet21 hZeroTerm, dotProduct]
-  refine ⟨T, M.det, adjugate M * S, hDet21, hdeg M fun i j => hA _ _, ?_, ?_, ?_, ?_⟩
+      rw [det_mul_eq_adjugate_of_bordered_det_zero M _ _ _ hDet21 hBlockDet, dotProduct]
+  refine ⟨T, M.det, adjugate M * S, hDet21, hDetDegree M fun i j => hA _ _, ?_, ?_, ?_, ?_⟩
   ·
     intro i m
     refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun t _ => ?_)
@@ -114,19 +114,19 @@ theorem exists_diagonalizing_multiplier : DiagonalReductionStatement := by
     rw [h1, add_zero]
     show (adjugate M i t).totalDegree ≤ g ^ 2
     rw [adjugate_apply]
-    refine hdeg _ fun i' j' => ?_
+    refine hDetDegree _ fun i' j' => ?_
     rw [updateRow_apply]
     split_ifs
-    · rcases eq_or_ne j' i with rfl | hNonzero
+    · rcases eq_or_ne j' i with rfl | hKappaInj
       · simp
-      · simp [hNonzero]
+      · simp [hKappaInj]
     · exact hA _ _
   ·
     intro i j
     have hc : (adjugate M * S * A) i j = cramer M (fun t => B t j) i := by
       rw [Matrix.mul_assoc, hSA, cramer_eq_adjugate_mulVec]; rfl
     rw [hc, cramer_apply]
-    refine hdeg _ fun i' j' => ?_
+    refine hDetDegree _ fun i' j' => ?_
     rw [updateCol_apply]
     split_ifs
     · exact hA _ _
@@ -137,15 +137,15 @@ theorem exists_diagonalizing_multiplier : DiagonalReductionStatement := by
     rw [this, adjugate_mul, Matrix.smul_apply, one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
   · intro x hx
     rw [Matrix.mul_assoc, hSA] at hx
-    have hBEstimate : B *ᵥ x = 0 := by
+    have hBMulZero : B *ᵥ x = 0 := by
       have h2 : M *ᵥ ((adjugate M * B) *ᵥ x) = M.det • (B *ᵥ x) := by
         rw [mulVec_mulVec, ← Matrix.mul_assoc, mul_adjugate, Matrix.smul_mul, Matrix.one_mul, smul_mulVec]
       rw [hx, mulVec_zero] at h2
       exact (smul_eq_zero.1 h2.symm).resolve_left hDet21
     funext m
-    have hBt : ∀ t : T, (A *ᵥ x) (ρ t) = 0 := fun t => congrFun hBEstimate t
+    have hBt : ∀ t : T, (A *ᵥ x) (ρ t) = 0 := fun t => congrFun hBMulZero t
     have key : M.det * (A *ᵥ x) m = 0 := by
-      simp only [mulVec, dotProduct, Finset.mul_sum, ← mul_assoc, hAction4]
+      simp only [mulVec, dotProduct, Finset.mul_sum, ← mul_assoc, hAdjugateExpand]
       simp only [Finset.sum_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun t _ => ?_

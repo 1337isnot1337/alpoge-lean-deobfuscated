@@ -13,7 +13,7 @@ public import P.Arithmetic.A.AlgebraicWitnessOnModelCharts
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open Polynomial IntermediateField ArithmeticCore.forAllCurveFunctionFields ArithmeticCore.V
+open Polynomial IntermediateField ArithmeticCore.hData34 ArithmeticCore.V
 
 namespace ModelDichotomyOfBaseChange
 
@@ -113,27 +113,27 @@ theorem exists_triangular_factorization {k : Type} [Field k] (G : k[X][X]) (hpos
     intro s
     obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors k[X]) s
     exact ⟨b, b.2, a, by rw [mul_comm]; exact hab.symm⟩
-  have hdeg : (G.map ψ).natDegree = G.natDegree := natDegree_map_eq_of_injective hinj G
+  have hGDeg : (G.map ψ).natDegree = G.natDegree := natDegree_map_eq_of_injective hinj G
   have hunit : ¬ IsUnit (G.map ψ) := fun h => by
-    rw [natDegree_eq_zero_of_isUnit h] at hdeg; omega
+    rw [natDegree_eq_zero_of_isUnit h] at hGDeg; omega
   obtain ⟨a, b, hab, ha, hb⟩ : ∃ a b, G.map ψ = a * b ∧ ¬IsUnit a ∧ ¬IsUnit b := by
     rw [irreducible_iff] at hirr; push Not at hirr; exact hirr hunit
-  have hP0 : G.map ψ ≠ 0 := fun h => by rw [h, natDegree_zero] at hdeg; omega
+  have hP0 : G.map ψ ≠ 0 := fun h => by rw [h, natDegree_zero] at hGDeg; omega
   have ha0 : a ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, zero_mul])
-  have hNonneg6 : b ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, mul_zero])
+  have hbNe20 : b ≠ 0 := by rintro rfl; exact hP0 (by rw [hab, mul_zero])
   obtain ⟨α, hα, hA⟩ := NonModelLocusWitness.exists_mul_mem_lifts _ _ hS a
   obtain ⟨β, hβ, hB⟩ := NonModelLocusWitness.exists_mul_mem_lifts _ _ hS b
   obtain ⟨A, hA⟩ := (mem_lifts _).1 hA
   obtain ⟨B, hB⟩ := (mem_lifts _).1 hB
-  have hNatDegreeEq2 : A.natDegree = a.natDegree := by
+  have hADeg : A.natDegree = a.natDegree := by
     rw [← natDegree_map_eq_of_injective hinj A, hA,
       natDegree_C_mul ((map_ne_zero_iff _ hinj).2 (nonZeroDivisors.ne_zero hα))]
-  have hNatDeg8 : B.natDegree = b.natDegree := by
+  have hBDeg : B.natDegree = b.natDegree := by
     rw [← natDegree_map_eq_of_injective hinj B, hB,
       natDegree_C_mul ((map_ne_zero_iff _ hinj).2 (nonZeroDivisors.ne_zero hβ))]
   refine ⟨A, B, α * β, mul_ne_zero (nonZeroDivisors.ne_zero hα) (nonZeroDivisors.ne_zero hβ),
-    hNatDegreeEq2 ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit ha0 ha),
-    hNatDeg8 ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit hNonneg6 hb), ?_⟩
+    hADeg ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit ha0 ha),
+    hBDeg ▸ natDegree_pos_iff_degree_pos.2 (degree_pos_of_ne_zero_of_nonunit hbNe20 hb), ?_⟩
   apply map_injective _ hinj
   rw [Polynomial.map_mul, Polynomial.map_mul, hA, hB, Polynomial.map_C, hab, map_mul, C_mul]
   ring
@@ -150,49 +150,48 @@ theorem no_model_after_spec_of_factor {k : Type} [Field k] {G A B : k[X][X]} {d 
     simp only [hSDef, Finset.mem_union] at hs
     rcases hs with ((h | h) | h) | h <;> exact ne_zero_of_mem_bivariate_coeffs h
   refine ⟨S ∪ S.image (·⁻¹), fun F _ _ z hz K _ _ t y _ hM => ?_⟩
-  obtain ⟨hAProp, hinv⟩ := mem_and_inv_mem_of_model hz
+  obtain ⟨hMem206, hinv⟩ := mem_and_inv_mem_of_model hz
   have hsA : coeffSet4 A ⊆ S := fun s hs => by simp [hSDef, hs]
   have hsB : coeffSet4 B ⊆ S := fun s hs => by simp [hSDef, hs]
-  have hs2 : coeffSet4 (C d) ⊆ S := fun s hs => by simp [hSDef, hs]
+  have hDCoeffs : coeffSet4 (C d) ⊆ S := fun s hs => by simp [hSDef, hs]
   have hsG : coeffSet4 G ⊆ S := fun s hs => by simp [hSDef, hs]
-  obtain ⟨A', hA'⟩ := exists_lift_of_coeffs_subset hAProp hsA
-  obtain ⟨B', hB'⟩ := exists_lift_of_coeffs_subset hAProp hsB
-  obtain ⟨d', hd'⟩ := nonempty_lift_int hAProp hs2
-  obtain ⟨G', hG'⟩ := exists_lift_of_coeffs_subset hAProp hsG
+  obtain ⟨A', hA'⟩ := exists_lift_of_coeffs_subset hMem206 hsA
+  obtain ⟨B', hB'⟩ := exists_lift_of_coeffs_subset hMem206 hsB
+  obtain ⟨d', hd'⟩ := nonempty_lift_int hMem206 hDCoeffs
+  obtain ⟨G', hG'⟩ := exists_lift_of_coeffs_subset hMem206 hsG
   have hFirstMap : Function.Injective (Polynomial.map z.A.subtype) := map_injective _ Subtype.val_injective
   have hinj : Function.Injective (Polynomial.map (mapRingHom z.A.subtype)) := map_injective _ hFirstMap
-  have auxiliaryBlockCompatibility : A' * B' = C d' * G' := hinj (by
+  have hProdEq43 : A' * B' = C d' * G' := hinj (by
     rw [Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_C, coe_mapRingHom, hA', hB', hd', hG', hAB])
   rw [← hG', spec_map_subtype] at hM
-  have hdBound : A'.natDegree = A.natDegree := by rw [← hA', natDegree_map_eq_of_injective hFirstMap]
-  have hBBound2 : B'.natDegree = B.natDegree := by rw [← hB', natDegree_map_eq_of_injective hFirstMap]
-  exact NonModelLocusWitness.not_model_of_factorization z.φ auxiliaryBlockCompatibility (hdBound ▸ hA) (hBBound2 ▸ hB)
-    (leadingCoeff_spec_ne_zero hS hinv hd' hd hs2)
+  have hAPrimeDeg : A'.natDegree = A.natDegree := by rw [← hA', natDegree_map_eq_of_injective hFirstMap]
+  have hBPrimeDeg : B'.natDegree = B.natDegree := by rw [← hB', natDegree_map_eq_of_injective hFirstMap]
+  exact NonModelLocusWitness.not_model_of_factorization z.φ hProdEq43 (hAPrimeDeg ▸ hA) (hBPrimeDeg ▸ hB)
+    (leadingCoeff_spec_ne_zero hS hinv hd' hd hDCoeffs)
     (leading_leadingCoeff_spec_ne_zero hS hinv hA' (ne_zero_of_natDegree_gt hA) hsA)
     (leading_leadingCoeff_spec_ne_zero hS hinv hB' (ne_zero_of_natDegree_gt hB) hsB) t y hM
 
 open AlgebraicWitnessChart in
 theorem no_model_after_spec_of_not_curve {k K : Type} [Field k] [Field K] [Algebra k K] {G : k[X][X]} {t y : K}
     (hM : importedIsModel G t y) (hnc : ¬ IsCurveFunctionField k K) : ∃ Γ : Finset k, ∀ (F : Type) [Field F] [CharZero F]
-      (z : RationalPoint2 k F), HasFiniteFieldModel z Γ → ∀ (K' : Type) [Field K'] [Algebra F K'] (t' y' : K'),
-          IsCurveFunctionField F K' →
+      (z : RationalPoint2 k F), HasFiniteFieldModel z Γ → ∀ (K' : Type) [Field K'] [Algebra F K'] (t' y' : K'), IsCurveFunctionField F K' →
         ¬ importedIsModel (spec z G) t' y' := by
   classical
-  obtain ⟨x, hAlgebraic15, hxNotMem3⟩ : ∃ x : K, IsAlgebraic k x ∧ ∀ c, algebraMap k K c ≠ x := by
+  obtain ⟨x, hxAlg, hxNotBase⟩ : ∃ x : K, IsAlgebraic k x ∧ ∀ c, algebraMap k K c ≠ x := by
     by_contra hcon
     push Not at hcon
     exact hnc ⟨⟨t, hM.transcendental, finiteDimensional_of_model hM⟩, hcon⟩
-  obtain ⟨μ, hμ0, hEvalAux13⟩ := hAlgebraic15
-  obtain ⟨P, b, hNonneg6, hPdeg, hPx⟩ := exists_bounded_model_fraction hM x
-  obtain ⟨E, Q, hENonneg, hELeQ⟩ := model_dvd_after_clearing_denominators hM (H := integralTransform μ P b μ.natDegree)
-    (by rw [eval_integralTransform μ P b le_rfl hPx, hEvalAux13, mul_zero])
+  obtain ⟨μ, hμ0, hMuRoot⟩ := hxAlg
+  obtain ⟨P, b, hbNe20, hPdeg, hPx⟩ := exists_bounded_model_fraction hM x
+  obtain ⟨E, Q, hENeZero, hModelEq⟩ := model_dvd_after_clearing_denominators hM (H := integralTransform μ P b μ.natDegree)
+    (by rw [eval_integralTransform μ P b le_rfl hPx, hMuRoot, mul_zero])
   have hPb : ∀ c, P ≠ C (C c * b) := by
     rintro c rfl
-    apply hxNotMem3 c
-    have hb' := aeval_ne_zero_of_transcendental9 hM.transcendental hNonneg6
+    apply hxNotBase c
+    have hb' := aeval_ne_zero_of_transcendental9 hM.transcendental hbNe20
     rw [eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, aeval_C] at hPx
     exact mul_right_cancel₀ hb' (hPx.trans (mul_comm _ _))
-  obtain ⟨j, i, hw⟩ := exists_nonzero_coefficient_minor hNonneg6 hPb
+  obtain ⟨j, i, hw⟩ := exists_nonzero_coefficient_minor hbNe20 hPb
   set S := coeffSet4 P ∪ coeffSet4 (C b) ∪ coeffSet4 (C μ) ∪ coeffSet4 (C E) ∪ coeffSet4 Q ∪ coeffSet4 G ∪
     {coefficientMinor P b j i b.natDegree} with hSDef
   have hS : ∀ s ∈ S, s ≠ 0 := by
@@ -202,56 +201,56 @@ theorem no_model_after_spec_of_not_curve {k K : Type} [Field k] [Field K] [Algeb
     all_goals first
       | exact ne_zero_of_mem_bivariate_coeffs h
       | (subst h; exact hw)
-  refine ⟨S ∪ S.image (·⁻¹), fun F _ _ z hz K' _ _ t' y' hReduction hM' => ?_⟩
-  obtain ⟨hAProp, hinv⟩ := mem_and_inv_mem_of_model hz
+  refine ⟨S ∪ S.image (·⁻¹), fun F _ _ z hz K' _ _ t' y' hTY hM' => ?_⟩
+  obtain ⟨hMem206, hinv⟩ := mem_and_inv_mem_of_model hz
   have hsP : coeffSet4 P ⊆ S := fun s hs => by simp [hSDef, hs]
-  have hsb : coeffSet4 (C b) ⊆ S := fun s hs => by simp [hSDef, hs]
+  have hBCoeffs : coeffSet4 (C b) ⊆ S := fun s hs => by simp [hSDef, hs]
   have hsμ : coeffSet4 (C μ) ⊆ S := fun s hs => by simp [hSDef, hs]
-  have hStepEq2 : coeffSet4 (C E) ⊆ S := fun s hs => by simp [hSDef, hs]
-  have hsAux4 : coeffSet4 Q ⊆ S := fun s hs => by simp [hSDef, hs]
+  have hECoeffs : coeffSet4 (C E) ⊆ S := fun s hs => by simp [hSDef, hs]
+  have hQCoeffs : coeffSet4 Q ⊆ S := fun s hs => by simp [hSDef, hs]
   have hsG : coeffSet4 G ⊆ S := fun s hs => by simp [hSDef, hs]
-  obtain ⟨P', hP'⟩ := exists_lift_of_coeffs_subset hAProp hsP
-  obtain ⟨Q', hQ'⟩ := exists_lift_of_coeffs_subset hAProp hsAux4
-  obtain ⟨G', hG'⟩ := exists_lift_of_coeffs_subset hAProp hsG
-  obtain ⟨b', hb'⟩ := nonempty_lift_int hAProp hsb
-  obtain ⟨μ', hμ'⟩ := nonempty_lift_int hAProp hsμ
-  obtain ⟨E', hEPrime⟩ := nonempty_lift_int hAProp hStepEq2
+  obtain ⟨P', hP'⟩ := exists_lift_of_coeffs_subset hMem206 hsP
+  obtain ⟨Q', hQ'⟩ := exists_lift_of_coeffs_subset hMem206 hQCoeffs
+  obtain ⟨G', hG'⟩ := exists_lift_of_coeffs_subset hMem206 hsG
+  obtain ⟨b', hb'⟩ := nonempty_lift_int hMem206 hBCoeffs
+  obtain ⟨μ', hμ'⟩ := nonempty_lift_int hMem206 hsμ
+  obtain ⟨E', hELift⟩ := nonempty_lift_int hMem206 hECoeffs
   have hFirstMap : Function.Injective (Polynomial.map z.A.subtype) := map_injective _ Subtype.val_injective
   have hinj : Function.Injective (Polynomial.map (mapRingHom z.A.subtype)) := map_injective _ hFirstMap
-  have auxiliaryBlockCompatibility : C E' * integralTransform μ' P' b' μ.natDegree = G' * Q' := by
+  have hProdEq43 : C E' * integralTransform μ' P' b' μ.natDegree = G' * Q' := by
     apply hinj
-    rw [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, coe_mapRingHom, hEPrime, hμ', hP', hb', hG', hQ',
-      hELeQ]
+    rw [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, coe_mapRingHom, hELift, hμ', hP', hb', hG', hQ',
+      hModelEq]
   rw [← hG', spec_map_subtype] at hM'
-  have hFirstEst2 := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hEPrime hENonneg hStepEq2)
-  have hbMapNeZero := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hb' hNonneg6 hsb)
-  have hMuMapNeZero := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hμ' hμ0 hsμ)
-  have hLead2 := map_ne_zero_of_leadingCoeff _
+  have hEMapNe := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hELift hENeZero hECoeffs)
+  have hBMapNe := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hb' hbNe20 hBCoeffs)
+  have hMuMapNe := map_ne_zero_of_leadingCoeff _ (leadingCoeff_spec_ne_zero hS hinv hμ' hμ0 hsμ)
+  have hGMapNe := map_ne_zero_of_leadingCoeff _
     (leading_leadingCoeff_spec_ne_zero hS hinv hG' (ne_zero_of_natDegree_gt hM.natDegree_pos) hsG)
-  have hDegreeEq : (G'.map (mapRingHom z.φ)).natDegree = G.natDegree := by
-    rw [natDegree_map_of_leadingCoeff_ne_zero _ hLead2, ← hG',
+  have hGDegMap : (G'.map (mapRingHom z.φ)).natDegree = G.natDegree := by
+    rw [natDegree_map_of_leadingCoeff_ne_zero _ hGMapNe, ← hG',
       natDegree_map_eq_of_injective (by rw [coe_mapRingHom]; exact hFirstMap)]
-  have hMappedRelation2 : C (E'.map z.φ) * integralTransform (μ'.map z.φ) (P'.map (mapRingHom z.φ)) (b'.map z.φ) μ.natDegree =
+  have hMapEq : C (E'.map z.φ) * integralTransform (μ'.map z.φ) (P'.map (mapRingHom z.φ)) (b'.map z.φ) μ.natDegree =
       G'.map (mapRingHom z.φ) * Q'.map (mapRingHom z.φ) := by
-    have := congrArg (Polynomial.map (mapRingHom z.φ)) auxiliaryBlockCompatibility
+    have := congrArg (Polynomial.map (mapRingHom z.φ)) hProdEq43
     rwa [Polynomial.map_mul, Polynomial.map_mul, map_C, integralTransform_map, coe_mapRingHom] at this
-  have hRealization := congrArg (fun T => T.eval₂ (aeval t').toRingHom y') hMappedRelation2
-  simp only [eval₂_mul, eval₂_C, hM'.root, zero_mul] at hRealization
-  have hbt := aeval_ne_zero_of_transcendental9 hM'.transcendental hbMapNeZero
+  have hEvalEq := congrArg (fun T => T.eval₂ (aeval t').toRingHom y') hMapEq
+  simp only [eval₂_mul, eval₂_C, hM'.root, zero_mul] at hEvalEq
+  have hbt := aeval_ne_zero_of_transcendental9 hM'.transcendental hBMapNe
   set x' := (P'.map (mapRingHom z.φ)).eval₂ (aeval t').toRingHom y' / aeval t' (b'.map z.φ)
   have hx' : (P'.map (mapRingHom z.φ)).eval₂ (aeval t').toRingHom y' = aeval t' (b'.map z.φ) * x' :=
     (mul_div_cancel₀ _ hbt).symm
-  have hNatDegree5 : (μ'.map z.φ).natDegree ≤ μ.natDegree :=
+  have hMuDegLe : (μ'.map z.φ).natDegree ≤ μ.natDegree :=
     natDegree_map_le.trans (by rw [← hμ', natDegree_map_eq_of_injective Subtype.val_injective])
-  rw [eval_integralTransform _ _ _ hNatDegree5 hx'] at hRealization
-  have hRoot5 : aeval x' (μ'.map z.φ) = 0 := by
-    rcases mul_eq_zero.mp hRealization with h | h
-    · exact absurd h (aeval_ne_zero_of_transcendental9 hM'.transcendental hFirstEst2)
+  rw [eval_integralTransform _ _ _ hMuDegLe hx'] at hEvalEq
+  have hMuMapRoot : aeval x' (μ'.map z.φ) = 0 := by
+    rcases mul_eq_zero.mp hEvalEq with h | h
+    · exact absurd h (aeval_ne_zero_of_transcendental9 hM'.transcendental hEMapNe)
     · rcases mul_eq_zero.mp h with h | h
       · exact absurd h (pow_ne_zero _ hbt)
       · exact h
-  obtain ⟨c, hc⟩ := hReduction.2 x' ⟨μ'.map z.φ, hMuMapNeZero, hRoot5⟩
-  have hZeroTerm : P'.map (mapRingHom z.φ) - C (C c * b'.map z.φ) = 0 := by
+  obtain ⟨c, hc⟩ := hTY.2 x' ⟨μ'.map z.φ, hMuMapNe, hMuMapRoot⟩
+  have hPDiffZero : P'.map (mapRingHom z.φ) - C (C c * b'.map z.φ) = 0 := by
     apply eq_zero_of_natDegree_lt hM'
     · calc (P'.map (mapRingHom z.φ) - C (C c * b'.map z.φ)).natDegree
           ≤ max (P'.map (mapRingHom z.φ)).natDegree (C (C c * b'.map z.φ)).natDegree := natDegree_sub_le _ _
@@ -259,7 +258,7 @@ theorem no_model_after_spec_of_not_curve {k K : Type} [Field k] [Field K] [Algeb
         _ ≤ P'.natDegree := natDegree_map_le
         _ = P.natDegree := by rw [← hP', natDegree_map_eq_of_injective hFirstMap]
         _ < G.natDegree := hPdeg
-        _ = (G'.map (mapRingHom z.φ)).natDegree := hDegreeEq.symm
+        _ = (G'.map (mapRingHom z.φ)).natDegree := hGDegMap.symm
     · rw [eval₂_sub, eval₂_C, hx', ← hc]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul, aeval_C]
       ring
@@ -268,7 +267,7 @@ theorem no_model_after_spec_of_not_curve {k K : Type} [Field k] [Field K] [Algeb
       ← coefficient_minor_map, hP', hb']
     simp [hSDef]
   apply frobenius_pair_ne_zero hS hinv hmem
-  rw [← coefficient_minor_map, sub_eq_zero.mp hZeroTerm, coefficient_minor_constant_mul]
+  rw [← coefficient_minor_map, sub_eq_zero.mp hPDiffZero, coefficient_minor_constant_mul]
 
 end ModelDichotomyOfBaseChange
 

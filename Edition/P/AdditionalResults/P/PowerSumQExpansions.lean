@@ -32,14 +32,14 @@ private lemma sum_heckeReps_eq (m : ℕ) (F : ℕ × ℕ × ℕ → ℂ) :
     rw [Finset.sum_image]
     intro b _ b' _ h
     simpa using h
-  · intro ad _ weights_div _ hNonzero
+  · intro ad _ hadMem _ hPairNe
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
     simp only [Finset.mem_image, Finset.mem_range] at hx hx'
     obtain ⟨b, _, rfl⟩ := hx
     obtain ⟨b', _, h⟩ := hx'
     simp only [Prod.mk.injEq] at h
-    exact hNonzero (Prod.ext h.1.symm h.2.2.symm)
+    exact hPairNe (Prod.ext h.1.symm h.2.2.symm)
 
 private lemma esymm_replicate_self (x : ℂ) (r : ℕ) : (Multiset.replicate r x).esymm r = x ^ r := by
   have h := Multiset.powersetCard_self (Multiset.replicate r x)
@@ -85,19 +85,19 @@ private def twistedCoeff (D : ℕ → ℤ) (r a d N : ℕ) : ℤ :=
 
 private lemma hasSum_twisted_sum_pow {r : ℕ} {D : ℕ → ℤ}
     (hD : ∀ w : ℍ, HasSum (fun n ↦ (D n : ℂ) * qParam 1 w ^ n) (qParam 1 w ^ r * jInvariant w ^ r))
-    {m a d : ℕ} (hDep2 : a * d = m) (hm : m ≠ 0) (τ : ℍ) :
+    {m a d : ℕ} (hadEq : a * d = m) (hm : m ≠ 0) (τ : ℍ) :
     HasSum (fun N ↦ (twistedCoeff D r a d N : ℂ) * qParam 1 τ ^ N)
       (qParam 1 τ ^ (r * m) * ∑ b ∈ Finset.range d, jInvariant (heckeAct (a, b, d) τ) ^ r) := by
-  have ha : a ≠ 0 := by rintro rfl; exact hm (by rw [← hDep2, zero_mul])
-  have hd : d ≠ 0 := by rintro rfl; exact hm (by rw [← hDep2, mul_zero])
-  have hZetaAux10 : Complex.exp (2 * Real.pi * Complex.I / d) ^ d = 1 :=
+  have ha : a ≠ 0 := by rintro rfl; exact hm (by rw [← hadEq, zero_mul])
+  have hd : d ≠ 0 := by rintro rfl; exact hm (by rw [← hadEq, mul_zero])
+  have hRootUnity : Complex.exp (2 * Real.pi * Complex.I / d) ^ d = 1 :=
     (Complex.isPrimitiveRoot_exp d hd).pow_eq_one
-  have hCeilLtSize : qParam (d : ℝ) τ ^ d = qParam 1 τ := qParam_pow_eq d hd τ
-  generalize hζ : Complex.exp (2 * Real.pi * Complex.I / d) = ζ at hZetaAux10
-  generalize ht : qParam (d : ℝ) τ = t at hCeilLtSize
-  generalize hq : qParam 1 (τ : ℂ) = q at hCeilLtSize ⊢
+  have hqParamPow : qParam (d : ℝ) τ ^ d = qParam 1 τ := qParam_pow_eq d hd τ
+  generalize hζ : Complex.exp (2 * Real.pi * Complex.I / d) = ζ at hRootUnity
+  generalize ht : qParam (d : ℝ) τ = t at hqParamPow
+  generalize hq : qParam 1 (τ : ℂ) = q at hqParamPow ⊢
   generalize hβ : r * (d ^ 2 - 1) = β
-  have hrBetaEq : r + β = r * d ^ 2 := by
+  have hSumEq : r + β = r * d ^ 2 := by
     have h1 : d ^ 2 - 1 + 1 = d ^ 2 :=
       Nat.sub_add_cancel (Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hd))
     rw [← hβ]
@@ -107,13 +107,13 @@ private lemma hasSum_twisted_sum_pow {r : ℕ} {D : ℕ → ℤ}
       (q ^ (r * m) * jInvariant (heckeAct (a, b, d) τ) ^ r) := by
     intro b hb
     have hw : qParam 1 (heckeAct (a, b, d) τ : ℂ) = ζ ^ b * t ^ a := by
-      rw [coe_heckeAct (mem_heckeReps_iff.2 ⟨hDep2, hm, Finset.mem_range.1 hb⟩), qParam_affine_eq a b d hd,
+      rw [coe_heckeAct (mem_heckeReps_iff.2 ⟨hadEq, hm, Finset.mem_range.1 hb⟩), qParam_affine_eq a b d hd,
         hζ, ht]
     have key : ζ ^ (b * β) * t ^ (a * β) * (ζ ^ b * t ^ a) ^ r = q ^ (r * m) := by
       have e1 : ζ ^ (b * β) * t ^ (a * β) * (ζ ^ b * t ^ a) ^ r =
           ζ ^ (b * (r + β)) * t ^ (a * (r + β)) := by ring
       have e2 : ζ ^ (b * (r * d ^ 2)) = (ζ ^ d) ^ (b * r * d) := by rw [← pow_mul]; ring_nf
-      rw [e1, hrBetaEq, e2, hZetaAux10, one_pow, one_mul, ← hCeilLtSize, ← hDep2, ← pow_mul]
+      rw [e1, hSumEq, e2, hRootUnity, one_pow, one_mul, ← hqParamPow, ← hadEq, ← pow_mul]
       ring_nf
     have h := (hD (heckeAct (a, b, d) τ)).mul_left (ζ ^ (b * β) * t ^ (a * β))
     rw [hw] at h
@@ -138,7 +138,7 @@ private lemma hasSum_twisted_sum_pow {r : ℕ} {D : ℕ → ℤ}
     simp only [f, g, hk, Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero hd), twistedCoeff, hβ,
       Nat.mul_div_cancel_left k (Nat.pos_of_ne_zero ha), dvd_mul_right, true_and, hle,
       hsub, ↓reduceIte]
-    rw [← hCeilLtSize]
+    rw [← hqParamPow]
     push_cast
     ring
   have hdvd : ∀ n, g n ≠ 0 → d ∣ n + β := by
@@ -151,8 +151,8 @@ private lemma hasSum_twisted_sum_pow {r : ℕ} {D : ℕ → ℤ}
     obtain ⟨k, hk⟩ := hdvd x hx
     obtain ⟨l, hl⟩ := hdvd y hy
     simp only [hk, hl, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hd)] at hxy
-    have hCeil : k = l := Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero ha) hxy
-    subst hCeil
+    have hkEqL : k = l := Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero ha) hxy
+    subst hkEqL
     apply Subtype.ext
     change x = y
     omega
@@ -165,10 +165,10 @@ private lemma hasSum_twisted_sum_pow {r : ℕ} {D : ℕ → ℤ}
     · obtain ⟨⟨s, rfl⟩, hle⟩ := hc
       rw [Nat.mul_div_cancel_left s (Nat.pos_of_ne_zero ha)] at hle
       have hn : d * s - β + β = d * s := Nat.sub_add_cancel hle
-      have hFrameEstimate := hfg (d * s - β) ⟨s, hn⟩
-      rw [hn, Nat.mul_div_cancel_left s (Nat.pos_of_ne_zero hd)] at hFrameEstimate
+      have hfgApp := hfg (d * s - β) ⟨s, hn⟩
+      rw [hn, Nat.mul_div_cancel_left s (Nat.pos_of_ne_zero hd)] at hfgApp
       refine ⟨⟨d * s - β, ?_⟩, ?_⟩
-      · rw [Function.mem_support, ← hFrameEstimate]
+      · rw [Function.mem_support, ← hfgApp]
         exact hN
       · simp only [hn, Nat.mul_div_cancel_left s (Nat.pos_of_ne_zero hd)]
     · exact absurd rfl hN'
@@ -191,9 +191,9 @@ theorem exists_qExpansion_power_sum (m r : ℕ) :
       esymm_replicate_self, mul_one, Nat.cast_one, algebraMap_int_eq, eq_intCast] at h
     exact h
   refine ⟨fun N ↦ ∑ ad ∈ m.divisorsAntidiagonal, twistedCoeff D r ad.1 ad.2 N, fun τ ↦ ?_⟩
-  have h := hasSum_sum fun ad (hDep2 : ad ∈ m.divisorsAntidiagonal) ↦
-    hasSum_twisted_sum_pow hD' (Nat.mem_divisorsAntidiagonal.1 hDep2).1
-      (Nat.mem_divisorsAntidiagonal.1 hDep2).2 τ
+  have h := hasSum_sum fun ad (hadEq : ad ∈ m.divisorsAntidiagonal) ↦
+    hasSum_twisted_sum_pow hD' (Nat.mem_divisorsAntidiagonal.1 hadEq).1
+      (Nat.mem_divisorsAntidiagonal.1 hadEq).2 τ
   rw [← Finset.mul_sum, ← sum_heckeReps_eq m fun x ↦ jInvariant (heckeAct x τ) ^ r] at h
   simpa [Finset.sum_mul] using h
 

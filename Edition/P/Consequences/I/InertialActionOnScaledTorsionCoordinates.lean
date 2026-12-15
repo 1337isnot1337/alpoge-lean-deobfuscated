@@ -16,7 +16,7 @@ open scoped Classical
 
 namespace TorsionInertia2
 
-section GaloisBasis
+section MatrixLemmas4
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -35,20 +35,20 @@ private lemma valuation_nat_cast_le_one5 (n : ℕ) : w.valuation L (n : L) ≤ 1
   have := w.valuation_le_one (K := L) (n : 𝓞 L)
   exact_mod_cast this
 
-lemma valuation_two_three_and_prime_eq_one (p : ℕ) (h6 : w.valuation L (6 * p : L) = 1) :
+lemma valuation_two_three_and_prime_eq_one (p : ℕ) (hValSixPOne2 : w.valuation L (6 * p : L) = 1) :
     w.valuation L (2 : L) = 1 ∧ w.valuation L (3 : L) = 1 ∧ w.valuation L (p : L) = 1 := by
   have h2 := valuation_nat_cast_le_one5 w 2
   have h3 := valuation_nat_cast_le_one5 w 3
   have hp := valuation_nat_cast_le_one5 w p
   push_cast at h2 h3
   have e : (6 * p : L) = 2 * (3 * p) := by ring
-  rw [e, map_mul, map_mul] at h6
-  have hThreePLeOne : w.valuation L 3 * w.valuation L (p : L) ≤ 1 := mul_le_one' h3 hp
-  have a2 := eq_one_of_mul_eq_one_of_le_one6 h2 hThreePLeOne h6
-  rw [a2, one_mul] at h6
-  exact ⟨a2, eq_one_of_mul_eq_one_of_le_one6 h3 hp h6, by rw [mul_comm] at h6; exact eq_one_of_mul_eq_one_of_le_one6 hp h3 h6⟩
+  rw [e, map_mul, map_mul] at hValSixPOne2
+  have hValThreeMulPLeOne : w.valuation L 3 * w.valuation L (p : L) ≤ 1 := mul_le_one' h3 hp
+  have a2 := eq_one_of_mul_eq_one_of_le_one6 h2 hValThreeMulPLeOne hValSixPOne2
+  rw [a2, one_mul] at hValSixPOne2
+  exact ⟨a2, eq_one_of_mul_eq_one_of_le_one6 h3 hp hValSixPOne2, by rw [mul_comm] at hValSixPOne2; exact eq_one_of_mul_eq_one_of_le_one6 hp h3 hValSixPOne2⟩
 
-end GaloisBasis
+end MatrixLemmas4
 
 section Points
 
@@ -93,8 +93,8 @@ variable [NumberField L] (w : HeightOneSpectrum (𝓞 L)) (E : WeierstrassCurve 
 structure LocalIntegralJConditions : Prop where
   hΔ : E.Δ ≠ 0
   hp : p.Prime
-  hFifth : 5 ≤ p
-  h6 : w.valuation L (6 * p : L) = 1
+  hFiveLe5 : 5 ≤ p
+  hValSixPOne2 : w.valuation L (6 * p : L) = 1
   hc : w.valuation L (E.c₄ ^ 3) ≤ w.valuation L E.Δ
 
 variable {w E p}
@@ -106,34 +106,34 @@ lemma scaled_torsion_valuation_bounds (hI : TorsionCoordinateValuationBounds) (h
   cases P with
   | zero => simp [scaledX, scaledY]
   | some x y h =>
-    obtain ⟨h1, h2⟩ := hI L E w p x y h hG.hΔ hG.hp hG.h6 hG.hc hP
+    obtain ⟨h1, h2⟩ := hI L E w p x y h hG.hΔ hG.hp hG.hValSixPOne2 hG.hc hP
     rw [map_pow] at h1 h2
     exact ⟨h1, h2⟩
 
 lemma eq_of_scaled_differences_small (hIndexJ : TorsionCoordinateSeparation) (hG : LocalIntegralJConditions w E p)
-    (P Q : E.toAffine.Point) (hP : p • P = 0) (hQ : p • Q = 0) (hP0 : P ≠ 0) (hQNonneg : Q ≠ 0)
+    (P Q : E.toAffine.Point) (hP : p • P = 0) (hQ : p • Q = 0) (hP0 : P ≠ 0) (hQNe23 : Q ≠ 0)
     (hX : w.valuation L (scaledX E P - scaledX E Q) ^ 6 < w.valuation L E.Δ)
     (hY : w.valuation L (scaledY E P - scaledY E Q) ^ 4 < w.valuation L E.Δ) : P = Q := by
   cases P with
   | zero => exact absurd rfl hP0
   | some x₁ y₁ h₁ =>
     cases Q with
-    | zero => exact absurd rfl hQNonneg
+    | zero => exact absurd rfl hQNe23
     | some x₂ y₂ h₂ =>
       have ex : 12 * (x₁ - x₂) = scaledX E (.some x₁ y₁ h₁) - scaledX E (.some x₂ y₂ h₂) := by
         simp only [scaledX]; ring
-      have hScale8 : 2 * (y₁ - y₂) + E.a₁ * (x₁ - x₂) =
+      have hScaledYDiff : 2 * (y₁ - y₂) + E.a₁ * (x₁ - x₂) =
           scaledY E (.some x₁ y₁ h₁) - scaledY E (.some x₂ y₂ h₂) := by
         simp only [scaledY]; ring
-      obtain ⟨rfl, rfl⟩ := hIndexJ L E w p x₁ y₁ x₂ y₂ h₁ h₂ hG.hΔ hG.hp hG.h6 hG.hc hP hQ
-        (by rw [ex, map_pow]; exact hX) (by rw [hScale8, map_pow]; exact hY)
+      obtain ⟨rfl, rfl⟩ := hIndexJ L E w p x₁ y₁ x₂ y₂ h₁ h₂ hG.hΔ hG.hp hG.hValSixPOne2 hG.hc hP hQ
+        (by rw [ex, map_pow]; exact hX) (by rw [hScaledYDiff, map_pow]; exact hY)
       rfl
 
 private lemma nonzero_torsion_ne_neg (hG : LocalIntegralJConditions w E p) (P : E.toAffine.Point) (hP : p • P = 0)
     (hP0 : P ≠ 0) : P ≠ -P := by
   intro h
   have h2 : (2 : ℕ) • P = 0 := by rw [two_nsmul]; nth_rewrite 2 [h]; exact add_neg_cancel P
-  have hodd : Odd p := hG.hp.odd_of_ne_two (by have := hG.hFifth; omega)
+  have hodd : Odd p := hG.hp.odd_of_ne_two (by have := hG.hFiveLe5; omega)
   obtain ⟨k, hk⟩ := hodd
   have : p • P = P := by rw [hk, add_smul, one_smul, mul_comm, mul_smul, h2, smul_zero, zero_add]
   exact hP0 (this.symm.trans hP)
@@ -142,13 +142,13 @@ lemma scaled_y_valuation_pow_eq_delta (hI : TorsionCoordinateValuationBounds) (h
     (hG : LocalIntegralJConditions w E p) (P : E.toAffine.Point) (hP : p • P = 0) (hP0 : P ≠ 0) :
     w.valuation L (scaledY E P) ^ 4 = w.valuation L E.Δ := by
   refine le_antisymm (scaled_torsion_valuation_bounds hI hG P hP).2 (not_lt.1 fun hlt => ?_)
-  have hDiscNeZero : w.valuation L E.Δ ≠ 0 := by simpa using hG.hΔ
+  have hDiscValNeZero : w.valuation L E.Δ ≠ 0 := by simpa using hG.hΔ
   refine nonzero_torsion_ne_neg hG P hP hP0 (eq_of_scaled_differences_small hIndexJ hG P (-P) hP (by rw [smul_neg, hP, neg_zero])
     hP0 (neg_ne_zero.2 hP0) ?_ ?_)
   · rw [(scaled_coordinates_neg E P).1, sub_self, map_zero, zero_pow (by norm_num)]
-    exact zero_lt_iff.2 hDiscNeZero
+    exact zero_lt_iff.2 hDiscValNeZero
   · rw [(scaled_coordinates_neg E P).2, sub_neg_eq_add, ← two_mul, map_mul,
-      (valuation_two_three_and_prime_eq_one w p hG.h6).1, one_mul]
+      (valuation_two_three_and_prime_eq_one w p hG.hValSixPOne2).1, one_mul]
     exact hlt
 
 end Points
@@ -174,7 +174,7 @@ lemma scaled_coordinates_galois_map (W : WeierstrassCurve F) (σ : L ≃ₐ[F] L
     (P : (W.baseChange L).toAffine.Point) :
     scaledX _ (galoisPointMap W σ P) = σ (scaledX _ P) ∧
       scaledY _ (galoisPointMap W σ P) = σ (scaledY _ P) := by
-  obtain ⟨hb, hA7, haLower2, -⟩ := galois_fixes_curve_invariants W σ
+  obtain ⟨hb, hInvariantSecond, hInvariantThird, -⟩ := galois_fixes_curve_invariants W σ
   cases P with
   | zero => exact ⟨by simp [galoisPointMap, scaledX]; rfl, by simp [galoisPointMap, scaledY]; rfl⟩
   | some x y h =>
@@ -183,7 +183,7 @@ lemma scaled_coordinates_galois_map (W : WeierstrassCurve F) (σ : L ≃ₐ[F] L
       rw [map_add, map_mul, hb, map_ofNat]
     · show 2 * σ y + (W.baseChange L).a₁ * σ x + (W.baseChange L).a₃ =
         σ (2 * y + (W.baseChange L).a₁ * x + (W.baseChange L).a₃)
-      rw [map_add, map_add, map_mul, map_mul, hA7, haLower2, map_ofNat]
+      rw [map_add, map_add, map_mul, map_mul, hInvariantSecond, hInvariantThird, map_ofNat]
 
 omit [NumberField L] in
 lemma galois_point_map_ne_zero (W : WeierstrassCurve F) (σ : L ≃ₐ[F] L)
@@ -204,26 +204,26 @@ lemma inertia_preserves_pow_eq_delta (W : WeierstrassCurve F) {σ : L ≃ₐ[F] 
     (hΔ : (W.baseChange L).Δ ≠ 0) {a : L} {k : ℕ}
     (ha : w.valuation L a ^ k = w.valuation L (W.baseChange L).Δ) :
     w.valuation L (σ a) ^ k = w.valuation L (W.baseChange L).Δ := by
-  have hDiscNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hΔ
+  have hDiscValNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hΔ
   have h1 : w.valuation L (a ^ k / (W.baseChange L).Δ) = 1 := by
-    rw [map_div₀, map_pow, ha, div_self hDiscNeZero]
+    rw [map_div₀, map_pow, ha, div_self hDiscValNeZero]
   have h2 := inertia_preserves_valuation_one hσ h1
   rw [map_div₀, map_pow, (galois_fixes_curve_invariants W σ).2.2.2.2.2] at h2
   rw [map_div₀, map_pow] at h2
-  rwa [div_eq_one_iff_eq hDiscNeZero] at h2
+  rwa [div_eq_one_iff_eq hDiscValNeZero] at h2
 
 private lemma inertia_scaled_difference_lt {σ : L ≃ₐ[F] L} (hσ : IsInertiaAt3 w σ) {a b : L} (hb : b ≠ 0)
     (hab : w.valuation L a ≤ w.valuation L b) (hvb : w.valuation L (σ b) = w.valuation L b) :
     w.valuation L (σ a - σ b / b * a) < w.valuation L b := by
-  have hvBNe : w.valuation L b ≠ 0 := by simpa using hb
-  have hSigmaNe3 : σ b ≠ 0 := by intro h; rw [h, map_zero] at hvb; exact hvBNe hvb.symm
+  have hValBNeZero : w.valuation L b ≠ 0 := by simpa using hb
+  have hSigmaBNeZero : σ b ≠ 0 := by intro h; rw [h, map_zero] at hvb; exact hValBNeZero hvb.symm
   have hz : w.valuation L (a / b) ≤ 1 := by
     rw [map_div₀]; exact div_le_one_of_le₀ hab zero_le
-  have hBounds2 := hσ (a / b) hz
-  rw [map_div₀] at hBounds2
+  have hSigmaDiv := hσ (a / b) hz
+  rw [map_div₀] at hSigmaDiv
   have e : σ a - σ b / b * a = σ b * (σ a / σ b - a / b) := by field_simp
   rw [e, map_mul, hvb]
-  simpa using mul_lt_mul_left_of_ne_zero4 hvBNe hBounds2
+  simpa using mul_lt_mul_left_of_ne_zero4 hValBNeZero hSigmaDiv
 
 end Action
 
@@ -273,20 +273,20 @@ lemma exists_first_two_scaled_x_sharp (hI : TorsionCoordinateValuationBounds) (h
     ∃ k : ℕ, (k = 1 ∨ k = 2) ∧ w.valuation L (scaledX E (k • T)) ^ 6 = w.valuation L E.Δ := by
   set D := w.valuation L E.Δ with hD
   have hD0 : D ≠ 0 := by simpa [hD] using hG.hΔ
-  have hFifth := hG.hFifth
+  have hFiveLe5 := hG.hFiveLe5
   have hpT : p • T = 0 := by rw [← hT]; exact addOrderOf_nsmul_eq_zero T
-  have hT0 : T ≠ 0 := by
+  have hTNe : T ≠ 0 := by
     intro h
     rw [h, addOrderOf_zero] at hT
     omega
-  have hTwoDivT : p • (2 • T) = 0 := by rw [smul_comm, hpT, smul_zero]
+  have hPKillsDouble : p • (2 • T) = 0 := by rw [smul_comm, hpT, smul_zero]
   have hTwoTNe : 2 • T ≠ 0 := by
     intro h
     have hd := addOrderOf_dvd_of_nsmul_eq_zero h
     rw [hT] at hd
     have := Nat.le_of_dvd (by norm_num) hd
     omega
-  obtain ⟨h2, h3, -⟩ := valuation_two_three_and_prime_eq_one w p hG.h6
+  obtain ⟨h2, h3, -⟩ := valuation_two_three_and_prime_eq_one w p hG.hValSixPOne2
   by_contra hNonzero
   push Not at hNonzero
   have hX1 : w.valuation L (scaledX E T) ^ 6 < D := by
@@ -294,17 +294,17 @@ lemma exists_first_two_scaled_x_sharp (hI : TorsionCoordinateValuationBounds) (h
     rw [one_nsmul] at h1
     exact lt_of_le_of_ne (scaled_torsion_valuation_bounds hI hG T hpT).1 h1
   have hX2 : w.valuation L (scaledX E (2 • T)) ^ 6 < D :=
-    lt_of_le_of_ne (scaled_torsion_valuation_bounds hI hG _ hTwoDivT).1 (hNonzero 2 (Or.inr rfl))
-  have hSixAux : w.valuation L E.c₄ ^ 6 ≤ D ^ 2 := by
+    lt_of_le_of_ne (scaled_torsion_valuation_bounds hI hG _ hPKillsDouble).1 (hNonzero 2 (Or.inr rfl))
+  have hValCFourPowLe : w.valuation L E.c₄ ^ 6 ≤ D ^ 2 := by
     have hc := hG.hc
     rw [map_pow] at hc
     have := pow_le_pow_left₀ zero_le hc 2
     rwa [pow_pow_eq_pow_mul] at this
-  have hIneq2 : ∀ X : L, w.valuation L X ^ 6 < D → w.valuation L (X ^ 3) ^ 2 < D := by
+  have hValCubeSqLt : ∀ X : L, w.valuation L X ^ 6 < D → w.valuation L (X ^ 3) ^ 2 < D := by
     intro X hX
     rw [map_pow, pow_pow_eq_pow_mul]
     exact hX
-  have hPointwise : ∀ X : L, w.valuation L X ^ 6 < D →
+  have hValLinearTermSqLt : ∀ X : L, w.valuation L X ^ 6 < D →
       w.valuation L (3 * (E.c₄ * X)) ^ 2 < D := by
     intro X hX
     rw [map_mul, h3, one_mul, map_mul]
@@ -318,31 +318,31 @@ lemma exists_first_two_scaled_x_sharp (hI : TorsionCoordinateValuationBounds) (h
   have e : (432 : L) * ((scaledY E T - scaledY E (2 • T)) * (scaledY E T + scaledY E (2 • T))) =
       (scaledX E T ^ 3 + -(scaledX E (2 • T) ^ 3)) +
         (-(3 * (E.c₄ * scaledX E T)) + 3 * (E.c₄ * scaledX E (2 • T))) := by
-    linear_combination scaled_coordinates_cubic E T hT0 - scaled_coordinates_cubic E (2 • T) hTwoTNe
-  have hVal432 : w.valuation L (432 : L) = 1 := by
+    linear_combination scaled_coordinates_cubic E T hTNe - scaled_coordinates_cubic E (2 • T) hTwoTNe
+  have hValFourThirtyTwo : w.valuation L (432 : L) = 1 := by
     rw [show (432 : L) = 2 ^ 4 * 3 ^ 3 by norm_num, map_mul, map_pow, map_pow, h2, h3,
       one_pow, one_pow, mul_one]
   have hrhs : w.valuation L ((scaledX E T ^ 3 + -(scaledX E (2 • T) ^ 3)) +
       (-(3 * (E.c₄ * scaledX E T)) + 3 * (E.c₄ * scaledX E (2 • T)))) ^ 2 < D :=
-    valuation_add_pow_lt2 (valuation_add_pow_lt2 (hIneq2 _ hX1) (by rw [Valuation.map_neg]; exact hIneq2 _ hX2))
-      (valuation_add_pow_lt2 (by rw [Valuation.map_neg]; exact hPointwise _ hX1) (hPointwise _ hX2))
-  rw [← e, map_mul, hVal432, one_mul, map_mul, mul_pow] at hrhs
-  have hBetaT2 := scaled_torsion_valuation_bounds hI hG T hpT
-  have hDivAux4 := scaled_torsion_valuation_bounds hI hG _ hTwoDivT
-  rcases lt_or_eq_of_le (valuation_sub_pow_le hBetaT2.2 hDivAux4.2) with hA | hA
-  · have h := eq_of_scaled_differences_small hIndexJ hG T (2 • T) hpT hTwoDivT hT0 hTwoTNe (valuation_sub_pow_lt2 hX1 hX2) hA
-    apply hT0
+    valuation_add_pow_lt2 (valuation_add_pow_lt2 (hValCubeSqLt _ hX1) (by rw [Valuation.map_neg]; exact hValCubeSqLt _ hX2))
+      (valuation_add_pow_lt2 (by rw [Valuation.map_neg]; exact hValLinearTermSqLt _ hX1) (hValLinearTermSqLt _ hX2))
+  rw [← e, map_mul, hValFourThirtyTwo, one_mul, map_mul, mul_pow] at hrhs
+  have hTValBounds := scaled_torsion_valuation_bounds hI hG T hpT
+  have hDivAux4 := scaled_torsion_valuation_bounds hI hG _ hPKillsDouble
+  rcases lt_or_eq_of_le (valuation_sub_pow_le hTValBounds.2 hDivAux4.2) with hA | hA
+  · have h := eq_of_scaled_differences_small hIndexJ hG T (2 • T) hpT hPKillsDouble hTNe hTwoTNe (valuation_sub_pow_lt2 hX1 hX2) hA
+    apply hTNe
     calc T = 2 • T - T := by rw [two_nsmul, add_sub_cancel_right]
       _ = 0 := by rw [← h, sub_self]
-  rcases lt_or_eq_of_le (valuation_add_pow_le hBetaT2.2 hDivAux4.2) with hB | hB
-  · have h := eq_of_scaled_differences_small hIndexJ hG T (-(2 • T)) hpT (by rw [smul_neg, hTwoDivT, neg_zero]) hT0
+  rcases lt_or_eq_of_le (valuation_add_pow_le hTValBounds.2 hDivAux4.2) with hB | hB
+  · have h := eq_of_scaled_differences_small hIndexJ hG T (-(2 • T)) hpT (by rw [smul_neg, hPKillsDouble, neg_zero]) hTNe
       (neg_ne_zero.2 hTwoTNe) (by rw [(scaled_coordinates_neg E _).1]; exact valuation_sub_pow_lt2 hX1 hX2)
       (by rw [(scaled_coordinates_neg E _).2, sub_neg_eq_add]; exact hB)
-    have hPowMono9 : (3 : ℕ) • T = 0 := by
+    have hThreeKillsT : (3 : ℕ) • T = 0 := by
       calc (3 : ℕ) • T = T + 2 • T := by rw [show (3 : ℕ) = 1 + 2 from rfl, add_nsmul, one_nsmul]
         _ = -(2 • T) + 2 • T := by rw [← h]
         _ = 0 := neg_add_cancel _
-    have hd := addOrderOf_dvd_of_nsmul_eq_zero hPowMono9
+    have hd := addOrderOf_dvd_of_nsmul_eq_zero hThreeKillsT
     rw [hT] at hd
     have := Nat.le_of_dvd (by norm_num) hd
     omega
@@ -358,20 +358,20 @@ variable {F L : Type} [Field F] [Field L] [NumberField L] [Algebra F L]
 
 lemma inertia_scaled_x_difference_lt (hI : TorsionCoordinateValuationBounds) (hG : LocalIntegralJConditions w (W.baseChange L) p)
     {σ : L ≃ₐ[F] L} (hσ : IsInertiaAt3 w σ) (P₀ : (W.baseChange L).toAffine.Point)
-    (hXZero2 : w.valuation L (scaledX _ P₀) ^ 6 = w.valuation L (W.baseChange L).Δ)
+    (hXValPowEqDisc : w.valuation L (scaledX _ P₀) ^ 6 = w.valuation L (W.baseChange L).Δ)
     (P : (W.baseChange L).toAffine.Point) (hP : p • P = 0) :
     w.valuation L (scaledX _ (galoisPointMap W σ P) -
         scaledX _ (galoisPointMap W σ P₀) / scaledX _ P₀ * scaledX _ P) <
       w.valuation L (scaledX _ P₀) := by
-  have hDiscNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hG.hΔ
+  have hDiscValNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hG.hΔ
   have hb : scaledX _ P₀ ≠ 0 := by
-    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hXZero2; exact hDiscNeZero hXZero2.symm
+    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hXValPowEqDisc; exact hDiscValNeZero hXValPowEqDisc.symm
   have hab : w.valuation L (scaledX _ P) ≤ w.valuation L (scaledX _ P₀) := by
     refine le_of_pow_le_pow_left₀ (n := 6) (by norm_num) zero_le ?_
-    rw [hXZero2]; exact (scaled_torsion_valuation_bounds hI hG P hP).1
+    rw [hXValPowEqDisc]; exact (scaled_torsion_valuation_bounds hI hG P hP).1
   have hvb : w.valuation L (σ (scaledX _ P₀)) = w.valuation L (scaledX _ P₀) := by
     refine (pow_left_inj₀ zero_le zero_le (n := 6) (by norm_num)).1 ?_
-    rw [hXZero2]; exact inertia_preserves_pow_eq_delta W hσ hG.hΔ hXZero2
+    rw [hXValPowEqDisc]; exact inertia_preserves_pow_eq_delta W hσ hG.hΔ hXValPowEqDisc
   rw [(scaled_coordinates_galois_map W σ P).1, (scaled_coordinates_galois_map W σ P₀).1]
   exact inertia_scaled_difference_lt hσ hb hab hvb
 
@@ -383,16 +383,16 @@ lemma inertia_scaled_y_difference_lt (hI : TorsionCoordinateValuationBounds) (hI
     w.valuation L (scaledY _ (galoisPointMap W σ P) -
         scaledY _ (galoisPointMap W σ P₀) / scaledY _ P₀ * scaledY _ P) <
       w.valuation L (scaledY _ P₀) := by
-  have hWAuxiliary := scaled_y_valuation_pow_eq_delta hI hIndexJ hG P₀ hP₀ hPZeroNe2
-  have hDiscNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hG.hΔ
+  have hPointBound := scaled_y_valuation_pow_eq_delta hI hIndexJ hG P₀ hP₀ hPZeroNe2
+  have hDiscValNeZero : w.valuation L (W.baseChange L).Δ ≠ 0 := by simpa using hG.hΔ
   have hb : scaledY _ P₀ ≠ 0 := by
-    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hWAuxiliary; exact hDiscNeZero hWAuxiliary.symm
+    intro h; rw [h, map_zero, zero_pow (by norm_num)] at hPointBound; exact hDiscValNeZero hPointBound.symm
   have hab : w.valuation L (scaledY _ P) ≤ w.valuation L (scaledY _ P₀) := by
     refine le_of_pow_le_pow_left₀ (n := 4) (by norm_num) zero_le ?_
-    rw [hWAuxiliary]; exact (scaled_torsion_valuation_bounds hI hG P hP).2
+    rw [hPointBound]; exact (scaled_torsion_valuation_bounds hI hG P hP).2
   have hvb : w.valuation L (σ (scaledY _ P₀)) = w.valuation L (scaledY _ P₀) := by
     refine (pow_left_inj₀ zero_le zero_le (n := 4) (by norm_num)).1 ?_
-    rw [hWAuxiliary]; exact inertia_preserves_pow_eq_delta W hσ hG.hΔ hWAuxiliary
+    rw [hPointBound]; exact inertia_preserves_pow_eq_delta W hσ hG.hΔ hPointBound
   rw [(scaled_coordinates_galois_map W σ P).2, (scaled_coordinates_galois_map W σ P₀).2]
   exact inertia_scaled_difference_lt hσ hb hab hvb
 

@@ -164,7 +164,7 @@ private theorem encard_le_of_smul_mapsTo (X : GaloisThetaSystem g k Γ) (c₀ : 
     {S T : Set (RationalCoordinatePair (Fin g) ⧸ X.lattice)}
     (h : ∀ y ∈ S, c • y ∈ T) : S.encard ≤ T.encard * ((c * k) ^ g * (c * k) ^ g : ℕ) := by
   have n₀ : (0 : ℤ) < (c * k : ℕ) := Nat.cast_pos.2 (mul_ne_zero c₀ X.ne_zero).bot_lt
-  have stageSpace : ∀ y : RationalCoordinatePair (Fin g) ⧸ X.lattice, c • y = 0 → ∃ b : BoundedCoordinatePair (Fin g) (c * k),
+  have hTorsion : ∀ y : RationalCoordinatePair (Fin g) ⧸ X.lattice, c • y = 0 → ∃ b : BoundedCoordinatePair (Fin g) (c * k),
     y = (k • boundedToRationalPair b : RationalCoordinatePair (Fin g)) := by
     intro y hy
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
@@ -194,7 +194,7 @@ private theorem encard_le_of_smul_mapsTo (X : GaloisThetaSystem g k Γ) (c₀ : 
     Function.invFun (c • ·) x.1 + (k • boundedToRationalPair x.2 : RationalCoordinatePair (Fin g))
   refine (Set.encard_le_encard (t := f '' T ×ˢ Set.univ) fun y hy =>
     ?_).trans ((Set.encard_image_le _ _).trans_eq ?_)
-  · obtain ⟨b, hb⟩ := stageSpace (y - Function.invFun (c • ·) (c • y)) (by
+  · obtain ⟨b, hb⟩ := hTorsion (y - Function.invFun (c • ·) (c • y)) (by
       rw [smul_sub, show c • Function.invFun (c • ·) (c • y) = c • y from Function.invFun_eq ⟨y,
         rfl⟩, sub_self])
     exact ⟨(c • y, b), ⟨h y hy, trivial⟩, (sub_eq_iff_eq_add'.1 hb).symm⟩

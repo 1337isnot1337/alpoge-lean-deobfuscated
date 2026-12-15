@@ -17,7 +17,7 @@ theorem exists_common_numberField_extension2 (F E E' : Type) [Field F] [NumberFi
       (_ : Algebra E L) (_ : Algebra E' L), IsScalarTower F E L ∧ IsScalarTower F E' L := by
   obtain ⟨M, hM⟩ := Ideal.exists_maximal (E ⊗[F] E')
   let _ : Field (E ⊗[F] E' ⧸ M) := Ideal.Quotient.field M
-  let mul_mul_inv_mul_cancel : Algebra E' (E ⊗[F] E' ⧸ M) :=
+  let algQuot : Algebra E' (E ⊗[F] E' ⧸ M) :=
     ((Ideal.Quotient.mk M).comp (Algebra.TensorProduct.includeRight : E' →ₐ[F] E ⊗[F] E').toRingHom).toAlgebra
   have hScalarTower4 : IsScalarTower F E' (E ⊗[F] E' ⧸ M) := IsScalarTower.of_algebraMap_eq fun x => by
     show Ideal.Quotient.mk M (algebraMap F (E ⊗[F] E') x) =
@@ -27,7 +27,7 @@ theorem exists_common_numberField_extension2 (F E E' : Type) [Field F] [NumberFi
   have : Module.Finite F (E ⊗[F] E' ⧸ M) :=
     Module.Finite.of_surjective (Ideal.Quotient.mkₐ F M).toLinearMap (Ideal.Quotient.mkₐ_surjective F M)
   have hfin : Module.Finite ℚ (E ⊗[F] E' ⧸ M) := Module.Finite.trans F _
-  have binaryEquiv : NumberField (E ⊗[F] E' ⧸ M) := @NumberField.mk _ _ ‹_› (by convert hfin; exact Subsingleton.elim _ _)
-  exact ⟨E ⊗[F] E' ⧸ M, inferInstance, binaryEquiv, inferInstance, inferInstance, mul_mul_inv_mul_cancel, inferInstance, hScalarTower4⟩
+  have numberField : NumberField (E ⊗[F] E' ⧸ M) := @NumberField.mk _ _ ‹_› (by convert hfin; exact Subsingleton.elim _ _)
+  exact ⟨E ⊗[F] E' ⧸ M, inferInstance, numberField, inferInstance, inferInstance, algQuot, inferInstance, hScalarTower4⟩
 
 end ArithmeticCore.MilnorWood2.Approximation3.CommonExtension

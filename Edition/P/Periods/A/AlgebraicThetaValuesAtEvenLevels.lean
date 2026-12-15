@@ -42,10 +42,10 @@ theorem theta_fourth_power_expansion (h : IsPeriodMatrix Ω) : ∃ c : BoundedCo
         expPiI (-2 * symplecticPairing3 (boundedToRealPair b) (integerToRealPair (integerRepresentatives d))) *
           (expPiI ((integerRepresentatives d).1 ⬝ᵥ (integerRepresentatives d).2 : ℤ) * theta7 Ω
           (boundedToRealPair d) ^ 4) := by
-  have holomorphic : IsThetaForm Ω 1 fun x => theta7 Ω ((1 / 2 : ℝ) • x) ^ 4 := by
+  have hFourth : IsThetaForm Ω 1 fun x => theta7 Ω ((1 / 2 : ℝ) • x) ^ 4 := by
     simpa only [add_zero, pow_succ, pow_zero, one_mul] using balanced_theta_product_holomorphic h (a := 0)
       (b := 0) (c := 0) (d := 0) (by simp)
-  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2) h even_two holomorphic fun l => funext fun x => by
+  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2) h even_two hFourth fun l => funext fun x => by
     rw [twisted_translate, smul_add, smul_smul, Nat.cast_ofNat, one_div_mul_cancel two_ne_zero,
       one_smul, theta_add_integral_pair h, ← exp_pi_i_int,
       ← exp_pi_i_add, mul_pow, ← mul_assoc, ← zpow_natCast (expPiI _), ← expPiI_intCast_mul, ← exp_pi_i_add,
@@ -70,7 +70,7 @@ theorem isAlgebraic_thetaNullValue_div (h : IsPeriodMatrix Ω) {κ : ℂ} (hNonz
   have card : (Fintype.card (BoundedCoordinatePair ν 2) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   let c' := fun b => c b * theta7 Ω (boundedToRealPair b) / κ ^ 4 /
     (theta7 Ω (boundedToRealPair b) / κ) / ((2 * Fintype.card (BoundedCoordinatePair ν 2) : ℕ) : ℂ)
-  have mul_mul_inv_mul_cancel : ∀ b (n : ℤ), IsAlgebraic ℚ (c' b * expPiI (1 / M ^ 2) ^ n) := fun b n => by
+  have hAlgebraic : ∀ b (n : ℤ), IsAlgebraic ℚ (c' b * expPiI (1 / M ^ 2) ^ n) := fun b n => by
     refine ((IsAlgebraic.mul ?_ (alg b).inv).mul (isAlgebraic_natCast _).inv).mul ?_
     · rw [hc', Finset.sum_div]
       refine Finset.sum_induction _ _ (fun _ _ => IsAlgebraic.add) isAlgebraic_zero fun d _ => ?_
@@ -95,7 +95,7 @@ theorem isAlgebraic_thetaNullValue_div (h : IsPeriodMatrix Ω) {κ : ℂ} (hNonz
   rw [smul_smul, show (1 / 2 : ℝ) * (2 : ℤ) = 1 by norm_num, one_smul] at e₁ e₂
   refine ⟨Sum.elim (fun b => c' b * expPiI (1 / M ^ 2) ^ n₁ b) fun b =>
     c' b * expPiI (1 / M ^ 2) ^ n₂ b, Sum.elim r₁ r₂,
-    fun a => a.rec (fun b => mul_mul_inv_mul_cancel b _) fun b => mul_mul_inv_mul_cancel b _, ?_⟩
+    fun a => a.rec (fun b => hAlgebraic b _) fun b => hAlgebraic b _, ?_⟩
   have e : (thetaNullValue M Ω r / κ) ^ 4 = (Fintype.card (BoundedCoordinatePair ν 2) * theta7 Ω
     (boundedToRealPair r) ^ 4 + Fintype.card (BoundedCoordinatePair ν 2) * theta7 Ω
     (boundedToRealPair r) ^ 4) /
@@ -323,12 +323,12 @@ theorem exists_tau_avoiding_finite_set {S : Set ℂ} (hS : S.Finite) : ∃ τ, 0
     thetaOneDim 1 0 τ / thetaOneDim 0 0 τ ∉ S ∧ ∀ g M, M ≠ 0 → 2 ∣ M →
       ∃ (L : Type) (_ : Field L) (_ : NumberField L) (z : AlgebraicThetaPoint g M L), z.Ω = diagonal fun _ =>
         τ := by
-  have badLocus : {u : ℂ | u ^ 5 = u}.Finite := by
+  have hFinite : {u : ℂ | u ^ 5 = u}.Finite := by
     refine (Polynomial.finite_setOfPred_isRoot (p := .X ^ 5 - .X) fun e => ?_).subset fun u hu => by
       simpa [sub_eq_zero]
     simpa [Polynomial.coeff_X] using congrArg (·.coeff 5) e
   obtain ⟨_, ⟨⟨alg, ne⟩, hS⟩, τ, h, rfl⟩ :=
-    ((dense_algebraic_complex.sdiff_finite badLocus).sdiff_finite hS).inter_nhds_nonempty theta_ratio_image_mem_nhds
+    ((dense_algebraic_complex.sdiff_finite hFinite).sdiff_finite hS).inter_nhds_nonempty theta_ratio_image_mem_nhds
   exact ⟨τ, h, fun e => ne (by simp [e]), hS, fun g _ => exists_algebraic_theta_point_of_ratio h alg ne g⟩
 
 theorem algebraic_theta_points_abundant : AlgebraicThetaPointsAbundant := by

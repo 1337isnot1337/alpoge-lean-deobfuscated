@@ -51,14 +51,14 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
     IsRegularChartAt x y G P := by
   have hx0 : x - algebraMap k L a ≠ 0 := fun e => by simp [e, Place2.ord2] at hx
   have hxv : P.1 (x - algebraMap k L a) = WithZero.exp (-1) := by rw [P.v_eq_sum_V hx0, hx]
-  have hValLtOne8 : P.1 (x - algebraMap k L a) < 1 := by
+  have hSubLt : P.1 (x - algebraMap k L a) < 1 := by
     rw [hxv, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
-  have hxLe : P.1 x ≤ 1 := val_le_one_of_sub_constant_lt_one P hValLtOne8
-  refine ⟨hxLe, (valuation_aevalAeval_le_one P hxLe (val_le_one_of_sub_constant_lt_one P hy) _).eq_of_not_lt fun hlt => ?_⟩
+  have hValLeOne : P.1 x ≤ 1 := val_le_one_of_sub_constant_lt_one P hSubLt
+  refine ⟨hValLeOne, (valuation_aevalAeval_le_one P hValLeOne (val_le_one_of_sub_constant_lt_one P hy) _).eq_of_not_lt fun hlt => ?_⟩
   have hconst : ∀ {z : L} {c : k}, P.1 z < 1 → P.1 (z - algebraMap k L c) < 1 → c = 0 :=
-    fun {z c} hz hInput5 => by
+    fun {z c} hz hLt26 => by
       by_contra hc
-      have := P.1.map_sub_lt hz hInput5
+      have := P.1.map_sub_lt hz hLt26
       rw [sub_sub_cancel, P.2.2 c hc] at this
       exact lt_irrefl _ this
   obtain ⟨la, hla⟩ : ∃ la : k, P.1 (y - (algebraMap k L b + algebraMap k L la *
@@ -73,10 +73,10 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
     simp [hc]
   rw [← hcx] at hla
   set u := y - aeval x c with hu
-  have hValEq : P.ord2 u = 1 := by simp [Place2.ord2, hla]
+  have hUOne : P.ord2 u = 1 := by simp [Place2.ord2, hla]
   have hcb : P.1 (aeval x c - algebraMap k L b) < 1 := by
     rw [hcx, add_sub_cancel_left, map_mul]
-    exact (mul_le_of_le_one_left' (valuation_constant_le_one P la)).trans_lt hValLtOne8
+    exact (mul_le_of_le_one_left' (valuation_constant_le_one P la)).trans_lt hSubLt
   obtain ⟨r, hr⟩ := binomExpansion (G.map (C : k[X] →+* k[X][Y])) (C c) (Y - C c)
   rw [add_sub_cancel, eval_map, eval₂_C_X, derivative_map, eval_map, eval_map, eval₂_hom,
     eval₂_hom] at hr
@@ -84,10 +84,10 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
   simp only [map_add, map_mul, map_sub, map_pow, aevalAeval_C, aevalAeval_Y, h.aeval_eq_zero] at e1
   rw [← hu] at e1
   have hg' : P.1 (aeval x ((derivative G).eval c)) < 1 := by
-    have := valuation_aevalAeval_sub_base_lt_one P hValLtOne8 hcb (derivative G)
-    have h0 := hconst hlt (valuation_aevalAeval_sub_base_lt_one P hValLtOne8 hy (derivative G))
+    have := valuation_aevalAeval_sub_base_lt_one P hSubLt hcb (derivative G)
+    have h0 := hconst hlt (valuation_aevalAeval_sub_base_lt_one P hSubLt hy (derivative G))
     rwa [h0, aevalAeval_aeval_eq_eval, map_zero, sub_zero] at this
-  have hUpper : P.1 (aeval x (G.eval c)) < WithZero.exp (-1) := by
+  have hEvalLt : P.1 (aeval x (G.eval c)) < WithZero.exp (-1) := by
     have : aeval x (G.eval c) = -(aeval x ((derivative G).eval c) * u + aevalAeval x y r * u ^ 2) := by
       linear_combination -e1
     rw [this, Valuation.map_neg]
@@ -95,7 +95,7 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
     · rw [map_mul, hla]
       exact mul_exp_neg_one_lt hg'
     · rw [map_mul, map_pow, hla]
-      refine (mul_le_of_le_one_left' (valuation_aevalAeval_le_one P hxLe (val_le_one_of_sub_constant_lt_one P hy) r)).trans_lt ?_
+      refine (mul_le_of_le_one_left' (valuation_aevalAeval_le_one P hValLeOne (val_le_one_of_sub_constant_lt_one P hy) r)).trans_lt ?_
       rw [← WithZero.exp_nsmul, WithZero.exp_lt_exp]; norm_num
   have hK : k⟮x⟯ ≠ ⊥ := fun e =>
     (transcendental_iff_not_constant.1 h.transcendental) (IntermediateField.mem_bot.1 (adjoin_simple_eq_bot_iff.1 e))
@@ -106,10 +106,10 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
     simp [m, FunctionFieldMorphism.baseChange3]
   have hQ : ∀ Q : Place2 k L, m.upper_companion Q = m.upper_companion P → Q ≠ P → Q.ord2 u = 0 := fun Q hQP hNonzero => by
     have hQx : Q.1 (x - algebraMap k L a) < 1 := by
-      rw [← hxm, valuation_map_lt_one_iff2, hQP, ← valuation_map_lt_one_iff2, hxm]; exact hValLtOne8
-    have hQLe8 : Q.1 y ≤ 1 := valuation_root_le_one_of_monic Q h.monic h.aeval_eq_zero (val_le_one_of_sub_constant_lt_one Q hQx)
+      rw [← hxm, valuation_map_lt_one_iff2, hQP, ← valuation_map_lt_one_iff2, hxm]; exact hSubLt
+    have hYLeOne : Q.1 y ≤ 1 := valuation_root_le_one_of_monic Q h.monic h.aeval_eq_zero (val_le_one_of_sub_constant_lt_one Q hQx)
     have hSubValOne : Q.1 (y - algebraMap k L b) = 1 :=
-      (Q.1.map_sub_le hQLe8 (valuation_constant_le_one Q b)).antisymm (not_lt.1 fun hl => hNonzero (hsep Q hQx hl))
+      (Q.1.map_sub_le hYLeOne (valuation_constant_le_one Q b)).antisymm (not_lt.1 fun hl => hNonzero (hsep Q hQx hl))
     have hEvalValLtOne2 : Q.1 (aeval x c - algebraMap k L b) < 1 := by
       rw [hcx, add_sub_cancel_left, map_mul]
       exact (mul_le_of_le_one_left' (valuation_constant_le_one Q la)).trans_lt hQx
@@ -118,8 +118,8 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
         Valuation.map_sub_eq_of_lt_left _ (by rw [hSubValOne]; exact hEvalValLtOne2), hSubValOne]
     simp [Place2.ord2, this]
   have hsum := order_norm_eq_sum_fiber m (m.upper_companion P) u
-  rw [Finset.sum_eq_single P (fun Q hQ2 hNonzero => hQ Q ((m.finite_preimage _).mem_toFinset.1 hQ2) hNonzero)
-    (fun hP => absurd ((m.finite_preimage _).mem_toFinset.2 rfl) hP), hValEq] at hsum
+  rw [Finset.sum_eq_single P (fun Q hQMem hNonzero => hQ Q ((m.finite_preimage _).mem_toFinset.1 hQMem) hNonzero)
+    (fun hP => absurd ((m.finite_preimage _).mem_toFinset.2 rfl) hP), hUOne] at hsum
   have he : m.e P = 1 := by
     have := m.order_map P (AdjoinSimple.gen k x - algebraMap k _ a)
     rw [hxm, hx] at this
@@ -128,9 +128,9 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
   have hiu : IsIntegral k⟮x⟯ u := Algebra.IsIntegral.isIntegral u
   have hu' : u = y - algebraMap k⟮x⟯ L (aeval (AdjoinSimple.gen k x) c) := by
     rw [hu, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
-  have hVal2 : m.φ (m.digitIndex u) = ((-1) ^ (minpoly k⟮x⟯ u).natDegree * aeval x (G.eval c)) ^
+  have hNormEq : m.φ (m.digitIndex u) = ((-1) ^ (minpoly k⟮x⟯ u).natDegree * aeval x (G.eval c)) ^
       finrank k⟮x⟯⟮u⟯ L := by
-    have hCoeffBound : algebraMap k⟮x⟯ L ((minpoly k⟮x⟯ u).coeff 0) = aeval x (G.eval c) := by
+    have hCoeffZero : algebraMap k⟮x⟯ L ((minpoly k⟮x⟯ u).coeff 0) = aeval x (G.eval c) := by
       rw [hu', minpoly.sub_algebraMap, coeff_zero_eq_eval_zero, eval_comp, h.minpoly_eq_map_aeval]
       simp only [eval_add, eval_X, eval_C, zero_add]
       rw [← coe_aeval_eq_eval, ← aeval_algebraMap_apply, ← aeval_algebraMap_apply,
@@ -138,17 +138,17 @@ theorem IsPlaneModel.good_reduction_of_unique_point {x y : L} {G : k[X][Y]} (h :
     change algebraMap k⟮x⟯ L (Algebra.norm k⟮x⟯ u) = _
     rw [Algebra.norm_eq_norm_adjoin, ← adjoin.powerBasis_gen hiu,
       Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly, adjoin.powerBasis_gen, minpoly_gen,
-      adjoin.powerBasis_dim, map_pow, map_mul, map_pow, map_neg, map_one, hCoeffBound]
+      adjoin.powerBasis_dim, map_pow, map_mul, map_pow, map_neg, map_one, hCoeffZero]
   have hNonzero : m.φ (m.digitIndex u) ≠ 0 := fun e => by simp [e, Place2.ord2] at hnm
   have h1 := P.v_eq_sum_V hNonzero
-  rw [hnm, hVal2, map_pow, map_mul, map_pow, Valuation.map_neg, map_one, one_pow, one_mul] at h1
+  rw [hnm, hNormEq, map_pow, map_mul, map_pow, Valuation.map_neg, map_one, one_pow, one_mul] at h1
   rcases Nat.eq_zero_or_pos (finrank k⟮x⟯⟮u⟯ L) with h0 | h0
   · rw [h0, pow_zero] at h1
     simpa using congrArg WithZero.log h1
   · obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_lt h0
-    have hv1 : P.1 (aeval x (G.eval c)) ≤ 1 := hUpper.le.trans (by
+    have hv1 : P.1 (aeval x (G.eval c)) ≤ 1 := hEvalLt.le.trans (by
       rw [← WithZero.exp_zero, WithZero.exp_le_exp]; norm_num)
     rw [hn, zero_add, pow_succ] at h1
-    exact lt_irrefl _ (h1 ▸ (mul_le_of_le_one_left' (pow_le_one' hv1 n)).trans_lt hUpper)
+    exact lt_irrefl _ (h1 ▸ (mul_le_of_le_one_left' (pow_le_one' hv1 n)).trans_lt hEvalLt)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

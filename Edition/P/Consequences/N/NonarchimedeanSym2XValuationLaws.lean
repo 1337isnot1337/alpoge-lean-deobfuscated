@@ -43,10 +43,10 @@ private lemma quadraticNormRelation_of_pos {s t u a b w : ℝ} (hu : 0 < u) (ha 
     fun r hr hs ht ↦ le_of_mul_le_sq_of_max ha hr (by nlinarith) (by nlinarith) hNonzero
   refine ⟨fun r hr _ hs ht ↦ ?_, fun r hr _ hs ht ↦ hle r hr hs ht, fun _ h ↦ ?_,
     fun h ↦ absurd h hu.ne', fun hs ht hu' ↦ ?_⟩
-  · obtain ⟨har, hSumBound⟩ := hle r hr hs.le ht
+  · obtain ⟨hALe, hBLe⟩ := hle r hr hs.le ht
     have hab : a * b = r ^ 2 := by nlinarith
     constructor <;>
-      nlinarith [mul_le_mul_of_nonneg_right har hb, mul_le_mul_of_nonneg_left hSumBound ha]
+      nlinarith [mul_le_mul_of_nonneg_right hALe hb, mul_le_mul_of_nonneg_left hBLe ha]
   · have hlt : a * b < w ^ 2 := by
       refine lt_of_mul_lt_mul_left (a := u ^ 2) ?_ (sq_nonneg u)
       linarith [show u * (a * b) * u = u ^ 2 * (a * b) by ring,
@@ -121,11 +121,11 @@ theorem nonarchimedean_sym2x_valuation_law : NonarchimedeanXRootBounds := by
   intro K _ v W hWitness P Q hP hQ s t u a b hs ht hu ha hb
   classical
   subst hs ht hu ha hb
-  rcases P with _ | ⟨poly_X2, lift6, hP'⟩
+  rcases P with _ | ⟨xP2, yP, hP'⟩
   · exact (hP rfl).elim
   rcases Q with _ | ⟨xQ, yQ, hQ'⟩
   · exact (hQ rfl).elim
-  obtain ⟨c, hc, h⟩ := Point.sym2x_add_sub_eq_addSubMap_sym2x (.some poly_X2 lift6 hP') (.some xQ yQ hQ')
+  obtain ⟨c, hc, h⟩ := Point.sym2x_add_sub_eq_addSubMap_sym2x (.some xP2 yP hP') (.some xQ yQ hQ')
   rw [Point.addSubMap_sym2x_some_some] at h
   have key := sym2x_quadraticNormRelation hWitness hc h
   rw [map_pow] at key

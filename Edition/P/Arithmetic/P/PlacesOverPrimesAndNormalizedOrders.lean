@@ -69,7 +69,7 @@ theorem normalized_order_natCast_eq_padicVal (hw : Over w q) {m : ℕ} (hm : m �
 
 theorem exists_place_over_prime (hq : q.Prime) : ∃ w : pairConsistencyIndicator L, Over w q := by
   by_contra hno
-  have hqPos2 : (q : L) ≠ 0 := Nat.cast_ne_zero.2 hq.ne_zero
+  have hqNeZeroL : (q : L) ≠ 0 := Nat.cast_ne_zero.2 hq.ne_zero
   have hle : ∀ w : pairConsistencyIndicator L, w.valuation L (q : L)⁻¹ ≤ 1 := fun w => by
     have h1 : ¬ w.valuation L (q : L) < 1 := fun h => hno ⟨w, over_iff_prime_and_valuation_lt_one.2 ⟨hq, h⟩⟩
     rw [map_inv₀]
@@ -79,10 +79,10 @@ theorem exists_place_over_prime (hq : q.Prime) : ∃ w : pairConsistencyIndicato
     rw [map_inv₀, map_natCast, ← hz]
     exact z.isIntegral_coe
   obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.1 (isIntegral_algebraMap_iff.1 hint)
-  have hqLower : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hq.ne_zero
+  have hqNeZeroQ : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hq.ne_zero
   have : (q : ℤ) * a = 1 := by
     have h : (q : ℚ) * (a : ℚ) = 1 := by
-      rw [show (a : ℚ) = (q : ℚ)⁻¹ from ha, mul_inv_cancel₀ hqLower]
+      rw [show (a : ℚ) = (q : ℚ)⁻¹ from ha, mul_inv_cancel₀ hqNeZeroQ]
     exact_mod_cast h
   have h2 := Int.eq_one_of_mul_eq_one_right (Int.natCast_nonneg q) this
   exact hq.ne_one (by exact_mod_cast h2)
@@ -113,24 +113,24 @@ theorem inertia_fixes_coprime_root_of_unity {γ : L ≃ₐ[ℚ] L} {ζ : L} {N :
     simp at h1
   by_contra hNonzero
   set μ := γ ζ / ζ with hμ
-  have hMuLt2 : μ ^ N = 1 := by rw [hμ, div_pow, ← map_pow, hζ, map_one, div_one]
+  have hMuPowEqOne : μ ^ N = 1 := by rw [hμ, div_pow, ← map_pow, hζ, map_one, div_one]
   have hμ1 : μ - 1 ≠ 0 := fun h => hNonzero ((div_eq_one_iff_eq h0).1 (sub_eq_zero.1 h))
-  have hWitness : w.valuation L μ = 1 := (pow_eq_one_iff_of_nonneg zero_le' hN).1 (by rw [← map_pow, hMuLt2, map_one])
+  have hValMuOne : w.valuation L μ = 1 := (pow_eq_one_iff_of_nonneg zero_le' hN).1 (by rw [← map_pow, hMuPowEqOne, map_one])
   have hlt : w.valuation L (μ - 1) < 1 := by
     have := hγ ζ h1.le
     rwa [show γ ζ - ζ = (μ - 1) * ζ by rw [hμ]; field_simp, map_mul, h1, mul_one] at this
-  have hPowBound8 : ∀ j : ℕ, w.valuation L (1 - μ ^ j) < 1 := fun j => by
+  have hValOneSubLt : ∀ j : ℕ, w.valuation L (1 - μ ^ j) < 1 := fun j => by
     induction j with
     | zero => simp
     | succ j ih =>
       rw [show 1 - μ ^ (j + 1) = μ * (1 - μ ^ j) - (μ - 1) by ring]
-      exact Valuation.map_sub_lt _ (by rwa [map_mul, hWitness, one_mul]) hlt
+      exact Valuation.map_sub_lt _ (by rwa [map_mul, hValMuOne, one_mul]) hlt
   have hsum : ∑ j ∈ Finset.range N, μ ^ j = 0 :=
-    (mul_eq_zero.1 ((geom_sum_mul μ N).trans (by rw [hMuLt2, sub_self]))).resolve_right hμ1
+    (mul_eq_zero.1 ((geom_sum_mul μ N).trans (by rw [hMuPowEqOne, sub_self]))).resolve_right hμ1
   have hN' : (N : L) = ∑ j ∈ Finset.range N, (1 - μ ^ j) := by
     rw [Finset.sum_sub_distrib, hsum]
     simp
-  have := Valuation.map_sum_lt (w.valuation L) (s := Finset.range N) one_ne_zero fun j _ => hPowBound8 j
+  have := Valuation.map_sum_lt (w.valuation L) (s := Finset.range N) one_ne_zero fun j _ => hValOneSubLt j
   rw [← hN', Loc.valuation_nat_cast_eq_one_of_coprime2 hw hc] at this
   exact lt_irrefl _ this
 

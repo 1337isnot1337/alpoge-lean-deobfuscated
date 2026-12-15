@@ -31,7 +31,7 @@ private theorem exists_support_zero_of_not_X_dvd {R : Type*} [CommSemiring R] {f
 
 theorem weight_product_dvd_degree : WeightProductDividesDegree := by
   intro a b δ Φ hD
-  rcases hD.paired_common_condition_proof with ⟨rfl, rfl⟩ | ⟨h0, h1⟩
+  rcases hD.hTrivialOrCoprime with ⟨rfl, rfl⟩ | ⟨h0, h1⟩
   · simp
   · obtain ⟨m, hm, hm0⟩ := exists_support_zero_of_not_X_dvd 0 h0
     obtain ⟨n, hn, hn1⟩ := exists_support_zero_of_not_X_dvd 1 h1

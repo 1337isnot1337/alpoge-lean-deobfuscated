@@ -17,7 +17,7 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 
 private theorem logarithmic_radical_neg_one_le_log_two (F : Type) [Field F] [NumberField F] (hP : IntegerSupportLogBound) :
     logarithmicRadical2 (-1 : F) ≤ log 2 := by
-  have hLevelSet : ∀ v : HeightOneSpectrum (𝓞 F),
+  have hBadPlaces : ∀ v : HeightOneSpectrum (𝓞 F),
       (v.valuation F (-1 : F) ≠ 1 ∨ v.valuation F ((-1 : F) - 1) ≠ 1) ↔ ((2 : ℕ) : 𝓞 F) ∈ v.asIdeal := by
     intro v
     have h1 : v.valuation F (-1 : F) = 1 := by simp
@@ -36,22 +36,22 @@ private theorem logarithmic_radical_neg_one_le_log_two (F : Type) [Field F] [Num
   unfold logarithmicRadical2
   convert h using 2
   refine finsum_congr fun v => ?_
-  have := hLevelSet v
+  have := hBadPlaces v
   simp only [Nat.cast_ofNat] at this
   rw [propext this]
 
 theorem abc_constant_lower_bound : AbcConstantLowerBound := by
-  intro F _ _ δ B hδ hPrelim4
-  have hNeZero : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
+  intro F _ _ δ B hδ hHeightBound
+  have hNegOneNe : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hne1 : (-1 : F) ≠ 1 := by
     intro h
     have h2 : ((2 : ℕ) : F) = 0 := by push_cast; linear_combination -h
     exact two_ne_zero (Nat.cast_eq_zero.mp h2)
-  have hh := hPrelim4 (-1) hNeZero hne1
-  have hHeight : ht (-1 : F) = 0 := by
+  have hh := hHeightBound (-1) hNegOneNe hne1
+  have hHtNegOne : ht (-1 : F) = 0 := by
     simp [ht, Height.logHeight₁_neg, Height.logHeight₁_one]
   have hn := logarithmic_radical_neg_one_le_log_two F integer_support_log_bound
-  rw [hHeight] at hh
+  rw [hHtNegOne] at hh
   have hpos : (0 : ℝ) < 1 + δ := by linarith
   have : 0 ≤ logarithmicRadical2 (-1 : F) + B := nonneg_of_mul_nonneg_right hh hpos
   linarith

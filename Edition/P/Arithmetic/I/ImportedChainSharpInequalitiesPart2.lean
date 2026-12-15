@@ -24,7 +24,7 @@ theorem tangent_ingredients : ArithmeticStepInputs where
   integer := translation_bound_of_small_aux_polynomial
   lim_mem := tower_exponent_reduction
   simple := sum_product_state_bounds
-  polynomial_action := power_series_simple_root_lifting
+  order_zero_constant_coeff := power_series_simple_root_lifting
   relation := exists_bounded_monic_relation4
   height := height_bound_eval_quotient_charpoly_coeff
   mono := transfer_ray_agreement

@@ -78,40 +78,40 @@ theorem exists_conjugate_lattice_coset_reps (hF : WeierstrassPFiberDescription) 
     ∃ (L'' : PeriodPair) (s'' : Finset ℂ), (∀ z, z ∈ L''.lattice ↔ τ β * z ∈ L₂.lattice) ∧
       NonzeroLatticeCosetRepresentatives L₁ L'' s'' ∧ ∃ e : s ≃ s'', ∀ t : s,
         weierstrassPoint W₁ L₁ (e t) = mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ (weierstrassPoint W₁ L₁ t) := by
-  have hPeriodOne : IsCompatiblePeriodPair (W₁.map (τ : ℂ →+* ℂ)) L₁ := by rw [hτ₁]; exact hL₁
-  obtain ⟨L'', s'', hs'', e, he⟩ := exists_mapped_coset_representatives hF (τ : ℂ →+* ℂ) hL₁ hPeriodOne hs
+  have hLattice : IsCompatiblePeriodPair (W₁.map (τ : ℂ →+* ℂ)) L₁ := by rw [hτ₁]; exact hL₁
+  obtain ⟨L'', s'', hs'', e, he⟩ := exists_mapped_coset_representatives hF (τ : ℂ →+* ℂ) hL₁ hLattice hs
   have hg₂ := map_g2_of_curve_fixed hL₁ hτ₁
   have hg₃ := map_g3_of_curve_fixed hL₁ hτ₁
   have h₂ := overlattice_g2_eq_map_of_coset_equiv hs hs'' e (fun t ↦ (he t).1) hg₂
   have h₃ := overlattice_g3_eq_map_of_coset_equiv hs hs'' e (fun t ↦ (he t).1) hg₂ hg₃
-  obtain ⟨L₀, hLogEstimate, hGTwoScale, hGThreeScale, -⟩ := exists_rescaled_period_pair L₂ hβ
-  have hM4 : L'.lattice = L₀.lattice := by
+  obtain ⟨L₀, hLZeroSpec, hGTwoScale, hGThreeScale, -⟩ := exists_rescaled_period_pair L₂ hβ
+  have hLatticeEq : L'.lattice = L₀.lattice := by
     ext z
-    rw [hL', hLogEstimate]
+    rw [hL', hLZeroSpec]
   have hTauBeta : τ β ≠ 0 := (map_ne_zero τ).mpr hβ
-  obtain ⟨L₃, hLSpec4, hg23, hGThreeRescale, -⟩ := exists_rescaled_period_pair L₂ hTauBeta
-  have hLatticeEq3 : L''.lattice = L₃.lattice := by
+  obtain ⟨L₃, hLThreeSpec, hg23, hGThreeRescale, -⟩ := exists_rescaled_period_pair L₂ hTauBeta
+  have hLatticeEq2 : L''.lattice = L₃.lattice := by
     refine lattice_eq_of_invariants_eq ?_ ?_
-    · rw [h₂, g2_eq_of_lattice_eq hM4, hGTwoScale, map_mul, map_pow,
+    · rw [h₂, g2_eq_of_lattice_eq hLatticeEq, hGTwoScale, map_mul, map_pow,
         map_g2_of_curve_fixed hL₂ hτ₂, hg23]
       rfl
-    · rw [h₃, g3_eq_of_lattice_eq hM4, hGThreeScale, map_mul, map_pow,
+    · rw [h₃, g3_eq_of_lattice_eq hLatticeEq, hGThreeScale, map_mul, map_pow,
         map_g3_of_curve_fixed hL₂ hτ₂, hGThreeRescale]
       rfl
-  refine ⟨L'', s'', fun z ↦ by rw [hLatticeEq3, hLSpec4], hs'', e, fun t ↦ ?_⟩
+  refine ⟨L'', s'', fun z ↦ by rw [hLatticeEq2, hLThreeSpec], hs'', e, fun t ↦ ?_⟩
   exact weierstrass_point_eq_map_of_curve_eq hτ₁ (he t).2
 
 theorem map_lattice_multiplier_of_curves_fixed (hF : WeierstrassPFiberDescription) (hτ₁ : W₁.map (τ : ℂ →+* ℂ) = W₁)
     (hτ₂ : W₂.map (τ : ℂ →+* ℂ) = W₂) (hL₁ : IsCompatiblePeriodPair W₁ L₁)
     (hL₂ : IsCompatiblePeriodPair W₂ L₂) {β : ℂ} (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) :
     ∀ ω ∈ L₁.lattice, τ β * ω ∈ L₂.lattice := by
-  rcases eq_or_ne β 0 with rfl | hBeta
+  rcases eq_or_ne β 0 with rfl | hBetaNe18
   · intro ω _
     rw [map_zero, zero_mul]
     exact zero_mem _
-  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBeta
+  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBetaNe18
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps (L := L₁) (L' := L') fun ω hω ↦ (hL' ω).mpr (hβ ω hω)
-  obtain ⟨L'', s'', hCompression, hs'', -⟩ := exists_conjugate_lattice_coset_reps τ hF hτ₁ hτ₂ hL₁ hL₂ hBeta hL' hs
-  exact fun ω hω ↦ (hCompression ω).mp (hs''.1 hω)
+  obtain ⟨L'', s'', hLSpec, hs'', -⟩ := exists_conjugate_lattice_coset_reps τ hF hτ₁ hτ₂ hL₁ hL₂ hBetaNe18 hL' hs
+  exact fun ω hω ↦ (hLSpec ω).mp (hs''.1 hω)
 
 end ArithmeticResults

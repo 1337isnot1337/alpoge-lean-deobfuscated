@@ -44,48 +44,47 @@ theorem aeval_law_eq_specialised {R : Type} [CommRing R] [Algebra S.k R] {θ : S
   refine congrArg (fun f => aeval f q) (funext fun o => ?_)
   rcases o with _ | o <;> simp
 
-theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (hMemSpan : g ≤ M) (hM : 1 ≤ M) {κ : Type}
+theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (hgLeM3 : g ≤ M) (hM : 1 ≤ M) {κ : Type}
     (c : κ → S.E) (A : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ κ) ℤ) (hA : ∀ l, Bounded2 M (A l))
-    (j₀ j₁ j₂ : Fin S.G.n) (adExp e countable_algebraicClosure_rat v : Fin (S.r + 1) → S.E)
-    (hcAux : ∀ i, countable_algebraicClosure_rat i = aeval (Sum.elim e adExp) (S.G.law j₀ i))
-    (hWitness : ∀ m, v m = aeval (Sum.elim (fun l' => aeval (Sum.elim e countable_algebraicClosure_rat) (S.G.law j₁ l')) c) (A m))
+    (j₀ j₁ j₂ : Fin S.G.n) (coords9 e basePoint33 v : Fin (S.r + 1) → S.E)
+    (hBaseDef : ∀ i, basePoint33 i = aeval (Sum.elim e coords9) (S.G.law j₀ i))
+    (hWitness : ∀ m, v m = aeval (Sum.elim (fun l' => aeval (Sum.elim e basePoint33) (S.G.law j₁ l')) c) (A m))
     (W : Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1))) → S.E)
-    (hW : ∀ p, W p = Option.elim p (algebraMap S.k S.E θ) (Sum.elim c (Sum.elim adExp e))) :
+    (hW : ∀ p, W p = Option.elim p (algebraMap S.k S.E θ) (Sum.elim c (Sum.elim coords9 e))) :
     ∃ U : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ,
       (∀ l, Bounded2 (5 * M ^ 4) (U l)) ∧
-      (∀ l, ∃ rowProfile : MvPolynomial (Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ, Bounded2 (5 * M ^ 4) rowProfile ∧
-        aeval W rowProfile = aeval (Sum.elim e W) (U l)) ∧
+      (∀ l, ∃ bounded11 : MvPolynomial (Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ, Bounded2 (5 * M ^ 4) bounded11 ∧
+        aeval W bounded11 = aeval (Sum.elim e W) (U l)) ∧
       ∀ (R : Type) [CommRing R] [Algebra S.k R] [Algebra S.E R] [IsScalarTower S.k S.E R]
         (x : Fin (S.r + 1) → R) l,
         aeval (Sum.elim x fun p => algebraMap S.E R (W p)) (U l) =
           aeval (Sum.elim (fun m => aeval (Sum.elim (fun l' =>
-            aeval (Sum.elim x fun i => algebraMap S.E R (countable_algebraicClosure_rat i)) (S.G.law j₁ l')) fun i =>
-                algebraMap S.E R (c i))
+            aeval (Sum.elim x fun i => algebraMap S.E R (basePoint33 i)) (S.G.law j₁ l')) fun i => algebraMap S.E R (c i))
               (A m)) fun m => algebraMap S.E R (v m)) (S.G.law j₂ l) := by
   classical
   obtain ⟨_, -, hL⟩ := hS
-  choose q hq hqBound2 using hL
-  let VertexInputIndex : Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1))) →
+  choose q hq hEvalRel2 using hL
+  let substMap : Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1))) →
       MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ := fun p => X (Sum.inr p)
   let coordPolyMap : Fin S.G.n → Fin (S.r + 1) →
       (Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ) →
       (Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ) →
       MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun j l u w => aeval (fun o => Option.elim o (VertexInputIndex none) (Sum.elim u w)) (q j l)
-  let coordValue : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun l => VertexInputIndex (some (Sum.inr (Sum.inr l)))
+    fun j l u w => aeval (fun o => Option.elim o (substMap none) (Sum.elim u w)) (q j l)
+  let basisPolys : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
+    fun l => substMap (some (Sum.inr (Sum.inr l)))
   let xU : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun l => VertexInputIndex (some (Sum.inr (Sum.inl l)))
-  let coordPolys : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun l => coordPolyMap j₀ l coordValue xU
-  let frame_u_ne_zero : (Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ) →
+    fun l => substMap (some (Sum.inr (Sum.inl l)))
+  let basisPolys2 : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
+    fun l => coordPolyMap j₀ l basisPolys xU
+  let polyMap : (Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ) →
       Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun u m => aeval (Sum.elim u fun i => VertexInputIndex (some (Sum.inl i))) (A m)
-  let parameterSlot := frame_u_ne_zero fun l => coordPolyMap j₁ l coordValue coordPolys
+    fun u m => aeval (Sum.elim u fun i => substMap (some (Sum.inl i))) (A m)
+  let composedPoly := polyMap fun l => coordPolyMap j₁ l basisPolys basisPolys2
   let U : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ :=
-    fun l => coordPolyMap j₂ l (frame_u_ne_zero fun l' => coordPolyMap j₁ l' (fun i => X (Sum.inl i)) coordPolys) parameterSlot
-  have hq' : ∀ j l, Bounded2 M (q j l) := fun j l => bounded_mono21 hMemSpan (hq j l)
-  have hDistEq : ∀ {b : ℕ}, 1 ≤ b → ∀ j l u w, (∀ i, Bounded2 b (u i)) → (∀ i, Bounded2 b (w i)) →
+    fun l => coordPolyMap j₂ l (polyMap fun l' => coordPolyMap j₁ l' (fun i => X (Sum.inl i)) basisPolys2) composedPoly
+  have hq' : ∀ j l, Bounded2 M (q j l) := fun j l => bounded_mono21 hgLeM3 (hq j l)
+  have hBoundedComp : ∀ {b : ℕ}, 1 ≤ b → ∀ j l u w, (∀ i, Bounded2 b (u i)) → (∀ i, Bounded2 b (w i)) →
       Bounded2 (M + M * b) (coordPolyMap j l u w) := by
     intro b hb j l u w hu hw
     refine bounded_aeval (hq' j l) _ fun o => ?_
@@ -93,26 +92,25 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
     · exact bounded_X hb _
     · exact hu i
     · exact hw i
-  have haU : ∀ {b : ℕ}, 1 ≤ b → ∀ u, (∀ i, Bounded2 b (u i)) → ∀ m, Bounded2 (M + M * b) (frame_u_ne_zero u m) := by
+  have haU : ∀ {b : ℕ}, 1 ≤ b → ∀ u, (∀ i, Bounded2 b (u i)) → ∀ m, Bounded2 (M + M * b) (polyMap u m) := by
     intro b hb u hu m
     refine bounded_aeval (hA m) _ fun o => ?_
     rcases o with i | i
     · exact hu i
     · exact bounded_X hb _
-  have hCoordPolysBounded : ∀ i, Bounded2 (M + M * 1) (coordPolys i) := fun i =>
-    hDistEq le_rfl j₀ i coordValue xU (fun _ => bounded_X le_rfl _) fun _ => bounded_X le_rfl _
+  have hCoordPolysBounded : ∀ i, Bounded2 (M + M * 1) (basisPolys2 i) := fun i =>
+    hBoundedComp le_rfl j₀ i basisPolys xU (fun _ => bounded_X le_rfl _) fun _ => bounded_X le_rfl _
   have hb1 : 1 ≤ M + M * 1 := by omega
-  have h1 : ∀ i, Bounded2 (M + M * (M + M * 1)) (coordPolyMap j₁ i coordValue coordPolys) := fun i =>
-    hDistEq hb1 j₁ i coordValue coordPolys (fun _ => bounded_X hb1 _) hCoordPolysBounded
-  have hFirst : ∀ i, Bounded2 (M + M * (M + M * 1)) (coordPolyMap j₁ i (fun i => X (Sum.inl i)) coordPolys) := fun i =>
-    hDistEq hb1 j₁ i _ coordPolys (fun _ => bounded_X hb1 _) hCoordPolysBounded
+  have h1 : ∀ i, Bounded2 (M + M * (M + M * 1)) (coordPolyMap j₁ i basisPolys basisPolys2) := fun i =>
+    hBoundedComp hb1 j₁ i basisPolys basisPolys2 (fun _ => bounded_X hb1 _) hCoordPolysBounded
+  have hEachBounded : ∀ i, Bounded2 (M + M * (M + M * 1)) (coordPolyMap j₁ i (fun i => X (Sum.inl i)) basisPolys2) := fun i =>
+    hBoundedComp hb1 j₁ i _ basisPolys2 (fun _ => bounded_X hb1 _) hCoordPolysBounded
   have hb2 : 1 ≤ M + M * (M + M * 1) := by omega
-  have h2 : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (parameterSlot m) := haU hb2 _ h1
-  have h2' : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (frame_u_ne_zero (fun l' => coordPolyMap j₁ l' (fun i =>
-      X (Sum.inl i)) coordPolys) m) :=
-    haU hb2 _ hFirst
-  have hBBound : 1 ≤ M + M * (M + M * (M + M * 1)) := by omega
-  have h3 : ∀ l, Bounded2 (M + M * (M + M * (M + M * (M + M * 1)))) (U l) := fun l => hDistEq hBBound j₂ l _ _ h2' h2
+  have h2 : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (composedPoly m) := haU hb2 _ h1
+  have h2' : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (polyMap (fun l' => coordPolyMap j₁ l' (fun i => X (Sum.inl i)) basisPolys2) m) :=
+    haU hb2 _ hEachBounded
+  have hOneLe : 1 ≤ M + M * (M + M * (M + M * 1)) := by omega
+  have h3 : ∀ l, Bounded2 (M + M * (M + M * (M + M * (M + M * 1)))) (U l) := fun l => hBoundedComp hOneLe j₂ l _ _ h2' h2
   have hle : M + M * (M + M * (M + M * (M + M * 1))) ≤ 5 * M ^ 4 := by
     have h2 : M ≤ M ^ 2 := by nlinarith
     have h3 : M ^ 2 ≤ M ^ 3 := by nlinarith
@@ -126,42 +124,41 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
     rcases s with i | p
     · simp [hW]
     · rfl
-  · set evalMap5 := (aeval (Sum.elim x fun p => algebraMap S.E R (W p)) :
+  · set evalHom := (aeval (Sum.elim x fun p => algebraMap S.E R (W p)) :
       MvPolynomial (Fin (S.r + 1) ⊕ Option (κ ⊕ (Fin (S.r + 1) ⊕ Fin (S.r + 1)))) ℤ →ₐ[ℤ] R)
-    have hθ : evalMap5 (VertexInputIndex none) = algebraMap S.k R θ := by
-      simp [evalMap5, VertexInputIndex, hW, IsScalarTower.algebraMap_apply S.k S.E R]
+    have hθ : evalHom (substMap none) = algebraMap S.k R θ := by
+      simp [evalHom, substMap, hW, IsScalarTower.algebraMap_apply S.k S.E R]
     have hF : ∀ j l u w,
-        evalMap5 (coordPolyMap j l u w) = aeval (Sum.elim (fun i => evalMap5 (u i)) fun i => evalMap5 (w i)) (S.G.law j l) := by
+        evalHom (coordPolyMap j l u w) = aeval (Sum.elim (fun i => evalHom (u i)) fun i => evalHom (w i)) (S.G.law j l) := by
       intro j l u w
-      rw [aeval_law_eq_specialised S (hqBound2 j l)]
-      change evalMap5 (aeval _ (q j l)) = _
+      rw [aeval_law_eq_specialised S (hEvalRel2 j l)]
+      change evalHom (aeval _ (q j l)) = _
       rw [aeval_aeval4]
       refine congrArg (fun f => aeval f (q j l)) (funext fun o => ?_)
       rcases o with _ | (i | i)
       · exact hθ
       · rfl
       · rfl
-    have haF : ∀ u m, evalMap5 (frame_u_ne_zero u m) = aeval (Sum.elim (fun i => evalMap5 (u i)) fun i =>
-        algebraMap S.E R (c i)) (A m) := by
+    have haF : ∀ u m, evalHom (polyMap u m) = aeval (Sum.elim (fun i => evalHom (u i)) fun i => algebraMap S.E R (c i)) (A m) := by
       intro u m
-      change evalMap5 (aeval _ (A m)) = _
+      change evalHom (aeval _ (A m)) = _
       rw [aeval_aeval4]
       refine congrArg (fun f => aeval f (A m)) (funext fun o => ?_)
       rcases o with i | i
       · rfl
-      · simp [evalMap5, VertexInputIndex, hW]
+      · simp [evalHom, substMap, hW]
     have hE : ∀ j l (u w : Fin (S.r + 1) → S.E), aeval (Sum.elim (fun i => algebraMap S.E R (u i))
         fun i => algebraMap S.E R (w i)) (S.G.law j l) = algebraMap S.E R (aeval (Sum.elim u w) (S.G.law j l)) := by
       intro j l u w
       rw [← aeval_algebraMap_apply]
       refine congrArg (fun f => aeval f (S.G.law j l)) (funext fun s => ?_)
       rcases s with i | i <;> rfl
-    have hEvalCoordPolys : ∀ i, evalMap5 (coordPolys i) = algebraMap S.E R (countable_algebraicClosure_rat i) := by
+    have hEvalCoordPolys : ∀ i, evalHom (basisPolys2 i) = algebraMap S.E R (basePoint33 i) := by
       intro i
-      rw [hF, hcAux i, ← hE]
+      rw [hF, hBaseDef i, ← hE]
       refine congrArg (fun f => aeval f (S.G.law j₀ i)) (funext fun s => ?_)
-      rcases s with i | i <;> simp [evalMap5, coordValue, xU, VertexInputIndex, hW]
-    have hv' : ∀ m, evalMap5 (parameterSlot m) = algebraMap S.E R (v m) := by
+      rcases s with i | i <;> simp [evalHom, basisPolys, xU, substMap, hW]
+    have hv' : ∀ m, evalHom (composedPoly m) = algebraMap S.E R (v m) := by
       intro m
       rw [haF, hWitness m, ← aeval_algebraMap_apply]
       refine congrArg (fun f => aeval f (A m)) (funext fun s => ?_)
@@ -170,10 +167,10 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
         rw [hF, ← hE]
         refine congrArg (fun f => aeval f (S.G.law j₁ i)) (funext fun s => ?_)
         rcases s with i | i
-        · simp [evalMap5, coordValue, VertexInputIndex, hW]
+        · simp [evalHom, basisPolys, substMap, hW]
         · exact hEvalCoordPolys i
       · rfl
-    change evalMap5 (coordPolyMap j₂ l _ parameterSlot) = _
+    change evalHom (coordPolyMap j₂ l _ composedPoly) = _
     rw [hF]
     refine congrArg (fun f => aeval f (S.G.law j₂ l)) (funext fun s => ?_)
     rcases s with m | m
@@ -185,7 +182,7 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
         rw [hF]
         refine congrArg (fun f => aeval f (S.G.law j₁ i)) (funext fun s => ?_)
         rcases s with i | i
-        · simp [evalMap5]
+        · simp [evalHom]
         · exact hEvalCoordPolys i
       · rfl
     · exact hv' m

@@ -13,20 +13,20 @@ namespace ArithmeticCore.Roth2.MonicPolynomialData
 
 private theorem lattice_count_succ_le_shift (a b v : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
     weightedExponentPairCount a b v + 1 ≤ weightedExponentPairCount a b (v + a * b) := by
-  obtain ⟨k, hkLt2, hka, hKindsBound⟩ : ∃ k, k < a * b ∧ k ≡ 0 [MOD a] ∧ k ≡ v [MOD b] :=
+  obtain ⟨k, hkLt, hka, hkModB⟩ : ∃ k, k < a * b ∧ k ≡ 0 [MOD a] ∧ k ≡ v [MOD b] :=
     ⟨_, Nat.chineseRemainder_lt_mul hab 0 v ha.ne' hb.ne', (Nat.chineseRemainder hab 0 v).2⟩
-  have hKModA : k % a = 0 := by simpa [Nat.ModEq] using hka
-  have hKModB : k % b = v % b := hKindsBound
-  obtain ⟨i0, hiBound3⟩ : ∃ i0, a * i0 = k := ⟨k / a, Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero hKModA)⟩
-  obtain ⟨hInvJNonneg, hj0⟩ : b ∣ v + a * b - k :=
-    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq (by rw [Nat.add_mul_mod_self_right]; exact hKModB.symm))
+  have hkModA : k % a = 0 := by simpa [Nat.ModEq] using hka
+  have hkModBEq : k % b = v % b := hkModB
+  obtain ⟨i0, hiMul⟩ : ∃ i0, a * i0 = k := ⟨k / a, Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero hkModA)⟩
+  obtain ⟨jQuot, hj0⟩ : b ∣ v + a * b - k :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq (by rw [Nat.add_mul_mod_self_right]; exact hkModBEq.symm))
   have hib : i0 < b := by
     by_contra hc
     push_neg at hc
     have := Nat.mul_le_mul (le_refl a) hc
     omega
   have hb1 : b ≤ a * b := by nlinarith
-  have hj1 : hInvJNonneg ≤ b * hInvJNonneg := by nlinarith
+  have hj1 : jQuot ≤ b * jQuot := by nlinarith
   let S : ℕ → Finset (ℕ × ℕ) := fun w =>
     (Finset.range (w + 1) ×ˢ Finset.range (w + 1)).filter fun q => a * q.1 + b * q.2 = w
   show (S v).card + 1 ≤ (S (v + a * b)).card
@@ -42,17 +42,17 @@ private theorem lattice_count_succ_le_shift (a b v : ℕ) (ha : 0 < a) (hb : 0 <
     have e1 : a * (r.1 + b) = a * r.1 + a * b := mul_add _ _ _
     have e2 : r.1 ≤ a * r.1 := by nlinarith
     refine ⟨⟨?_, ?_⟩, ?_⟩ <;> omega
-  have hnew : (i0, hInvJNonneg) ∈ S (v + a * b) := by
+  have hnew : (i0, jQuot) ∈ S (v + a * b) := by
     simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
     refine ⟨⟨?_, ?_⟩, ?_⟩ <;> omega
-  have hnot : (i0, hInvJNonneg) ∉ (S v).image (fun q : ℕ × ℕ => (q.1 + b, q.2)) := by
+  have hnot : (i0, jQuot) ∉ (S v).image (fun q : ℕ × ℕ => (q.1 + b, q.2)) := by
     intro h
     rw [Finset.mem_image] at h
     obtain ⟨r, _, hr⟩ := h
     have := congrArg Prod.fst hr
     simp only at this
     omega
-  have hlt := Finset.card_lt_card ((Finset.ssubset_iff_of_subset hsub).2 ⟨(i0, hInvJNonneg), hnew, hnot⟩)
+  have hlt := Finset.card_lt_card ((Finset.ssubset_iff_of_subset hsub).2 ⟨(i0, jQuot), hnew, hnot⟩)
   rw [Finset.card_image_of_injective _ hinj] at hlt
   exact hlt
 

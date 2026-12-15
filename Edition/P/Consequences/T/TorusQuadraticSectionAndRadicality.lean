@@ -17,7 +17,7 @@ open MvPolynomial SplitTorus TorusSurfaceExample ArithmeticCore.V.PairHeightAppl
 
 namespace TorusQuadraticSection
 
-section countable_saturation_internal
+section Iterates
 variable {t : ℕ}
 
 theorem mem_of_pow_mem_of_ne_zero {L : Type} [Field L] (O : ValuationSubring L) {a : L} {n : ℕ} (hn : n ≠ 0)
@@ -32,7 +32,7 @@ theorem smul_div_zero_eq_of_normalized {L : Type} [Field L] {c : L} (hc : c ≠ 
     (l : Fin (t + t + 1)) : (c • x) l / (c • x) 0 = x l := by
   rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hx, mul_one, mul_div_cancel_left₀ _ hc]
 
-end countable_saturation_internal
+end Iterates
 
 section divisor
 
@@ -47,18 +47,17 @@ private theorem exists_iterated_derivative_valuation_ge_one {K : Type} [Field K]
     ∃ n, 1 ≤ O.valuation ((List.replicate n D).foldr (fun D g => D g) f) := by
   by_contra hNonzero
   push_neg at hNonzero
-  have hPointwise : ∀ (c : ℚ) (g : K), O.valuation g < 1 → O.valuation (algebraMap ℚ K c * g) < 1 := fun c g hg => by
+  have hValMulLt : ∀ (c : ℚ) (g : K), O.valuation g < 1 → O.valuation (algebraMap ℚ K c * g) < 1 := fun c g hg => by
     rw [map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (hO c))) hg
-  have h0 := hPointwise c₀ f (hNonzero 0)
-  have h1 := hPointwise c₁ (D f) (hNonzero 1)
-  have h2 := hPointwise c₂ (D (D f)) (hNonzero 2)
+  have h0 := hValMulLt c₀ f (hNonzero 0)
+  have h1 := hValMulLt c₁ (D f) (hNonzero 1)
+  have h2 := hValMulLt c₂ (D (D f)) (hNonzero 2)
   have hlt := O.valuation.map_add_lt (O.valuation.map_add_lt h0 h1) h2
   rw [h, map_one] at hlt
   exact lt_irrefl _ hlt
 
-theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1)) (hO : ∀ c : ℚ,
-    algebraMap ℚ (RationalFunctionField 1) c ∈ O)
+theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1)) (hO : ∀ c : ℚ, algebraMap ℚ (RationalFunctionField 1) c ∈ O)
     {b : Fin (1 + 1 + 1)} (hb : b = 0 ∨ b = unitIndex 0 ∨ b = inverseIndex 0) :
     ∃ n, 1 ≤ O.valuation ((List.replicate n (eulerDerivation 1 0)).foldr (fun D g => D g)
       (aeval (fun l => genericTorusCoordinates 1 l / genericTorusCoordinates 1 b) traceThreeEquation)) := by
@@ -92,8 +91,7 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1
     ring
   · have hf' : aeval (fun l => genericTorusCoordinates 1 l / genericTorusCoordinates 1 (inverseIndex 0)) traceThreeEquation =
         P * P + 1 - 3 * P := by
-      rw [hf, show genericTorusCoordinates 1 (inverseIndex 0) = P⁻¹ from restrict_coordinates_inverse_index _ _,
-          div_self (inv_ne_zero hP0)]
+      rw [hf, show genericTorusCoordinates 1 (inverseIndex 0) = P⁻¹ from restrict_coordinates_inverse_index _ _, div_self (inv_ne_zero hP0)]
       field_simp
     rw [hf']
     refine exists_iterated_derivative_valuation_ge_one O hO _ _ 1 (-3 / 2) (1 / 2) ?_
@@ -101,8 +99,7 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1
       map_zero, map_div₀, map_one, map_ofNat]
     ring
 
-theorem trace_three_valuation_condition : (forms2 ℚ 1).HasValuationDerivativeWitness 0 (genericTorusCoordinates 1)
-    (fun _ : Unit => traceThreeEquation) := by
+theorem trace_three_valuation_condition : (forms2 ℚ 1).HasValuationDerivativeWitness 0 (genericTorusCoordinates 1) (fun _ : Unit => traceThreeEquation) := by
   intro O b hO _ _
   have hb : b = 0 ∨ b = unitIndex 0 ∨ b = inverseIndex 0 := by
     rcases index_cases b with h | ⟨a, h⟩ | ⟨a, h⟩
@@ -144,8 +141,7 @@ def quadraticPoint : Fin (1 + 1 + 1) → AdjoinRoot traceThreeQuadratic := torus
 
 theorem quadratic_point_zero : quadraticPoint 0 = 1 := restrict_coordinates_zero _
 
-theorem quadratic_point_positive : quadraticPoint (unitIndex 0) = AdjoinRoot.root traceThreeQuadratic :=
-    restrict_coordinates_unit_index _ _
+theorem quadratic_point_positive : quadraticPoint (unitIndex 0) = AdjoinRoot.root traceThreeQuadratic := restrict_coordinates_unit_index _ _
 
 theorem quadratic_point_negative : quadraticPoint (inverseIndex 0) = 3 - AdjoinRoot.root traceThreeQuadratic := by
   rw [quadraticPoint, restrict_coordinates_inverse_index]
@@ -193,24 +189,22 @@ theorem quadratic_ker_le_section_ideal : RingHom.ker (aeval (R := ℚ) quadratic
   rw [RingHom.mem_ker] at hp
   let σ : Polynomial ℚ →ₐ[ℚ] MvPolynomial (Fin (1 + 1 + 1)) ℚ := Polynomial.aeval (X (unitIndex 0))
   let m := Ideal.Quotient.mk traceThreeSectionIdeal
-  have hKer : ∀ q, aeval (genericTorusCoordinates 1) q = 0 → m q = 0 := fun q hq =>
+  have hVanishImpZero : ∀ q, aeval (genericTorusCoordinates 1) q = 0 → m q = 0 := fun q hq =>
     Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_sup_left (RingHom.mem_ker.2 hq))
   have hg0 : genericTorusCoordinates 1 0 = 1 := restrict_coordinates_zero _
   have hgu : genericTorusCoordinates 1 (unitIndex 0) = variableUnit 1 0 := restrict_coordinates_unit_index _ _
-  have hgEq : genericTorusCoordinates 1 (inverseIndex 0) = (variableUnit 1 0 : RationalFunctionField 1)⁻¹ :=
-      restrict_coordinates_inverse_index _ _
+  have hEvalInvEq : genericTorusCoordinates 1 (inverseIndex 0) = (variableUnit 1 0 : RationalFunctionField 1)⁻¹ := restrict_coordinates_inverse_index _ _
   have h0 : m (X 0) = 1 := by
-    have := hKer (X 0 - 1) (by simp [hg0])
+    have := hVanishImpZero (X 0 - 1) (by simp [hg0])
     rwa [map_sub, map_one, sub_eq_zero] at this
   have huv : m (X (unitIndex 0)) * m (X (inverseIndex 0)) = 1 := by
-    have := hKer (X (unitIndex 0) * X (inverseIndex 0) - 1) (by simp [hgu, hgEq, (variableUnit 1 0).ne_zero])
+    have := hVanishImpZero (X (unitIndex 0) * X (inverseIndex 0) - 1) (by simp [hgu, hEvalInvEq, (variableUnit 1 0).ne_zero])
     rwa [map_sub, map_mul, map_one, sub_eq_zero] at this
   have hs : m (X (unitIndex 0)) + m (X (inverseIndex 0)) - 3 * m (X 0) = 0 := by
     have := Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_sup_right (Ideal.subset_span rfl) : traceThreeEquation ∈ traceThreeSectionIdeal)
     rwa [traceThreeEquation, show (C 3 : MvPolynomial (Fin (1 + 1 + 1)) ℚ) = 3 from map_ofNat C 3, map_sub, map_add,
       map_mul, map_ofNat] at this
-  have hLimit4 : (Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal).comp (σ.comp (aeval quadraticCoordinatePoly)) =
-      Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal := by
+  have hQuotCompEq : (Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal).comp (σ.comp (aeval quadraticCoordinatePoly)) = Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal := by
     refine MvPolynomial.algHom_ext fun l => ?_
     have hvu : inverseIndex (0 : Fin 1) ≠ unitIndex 0 := by decide
     rcases index_cases l with rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩
@@ -224,7 +218,7 @@ theorem quadratic_ker_le_section_ideal : RingHom.ker (aeval (R := ℚ) quadratic
       simp only [AlgHom.comp_apply, aeval_X, hc, Ideal.Quotient.mkₐ_eq_mk, σ, map_sub, map_ofNat, Polynomial.aeval_X]
       linear_combination -hs - 3 * h0
   have hp' : m p = m (σ (aeval quadraticCoordinatePoly p)) := by
-    have := congrArg (fun f => f p) hLimit4
+    have := congrArg (fun f => f p) hQuotCompEq
     simpa only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk] using this.symm
   have hσ : ∀ q, aeval quadraticPoint (σ q) = AdjoinRoot.mk traceThreeQuadratic q := fun q => by
     change aeval quadraticPoint (Polynomial.aeval (X (unitIndex 0)) q) = _
@@ -260,16 +254,16 @@ open TorusQuadraticSection in
 theorem group_property_of_torus_equiv (k : Type) [Field k] (t : ℕ) (G : (forms2 k t).importedGroupLaw)
     (hG : ∀ (L : Type) [Field L] [Algebra k L], ∃ e : G.RationalPoint2 L ≃+ Additive (Fin t → Lˣ),
       ∀ P w, e P = .ofMul w ↔ P.Has2 (torusCoords w)) : G.integralDivision := by
-  refine ⟨∅, fun L _ _ O _ n P x y hn hx hy ⟨o, ho, _, hY5⟩ => ?_⟩
+  refine ⟨∅, fun L _ _ O _ n P x y hn hx hy ⟨o, ho, _, hoSpec⟩ => ?_⟩
   obtain rfl := boundary_indices_empty_iff.1 ho
   obtain ⟨e, he⟩ := hG L
   have hP : P.Has2 (torusCoords (Additive.toMul (e P))) := (he P _).1 rfl
-  have hLogBound : (n • P).Has2 (torusCoords (Additive.toMul (e P) ^ n)) :=
+  have hNsmulProp : (n • P).Has2 (torusCoords (Additive.toMul (e P) ^ n)) :=
     (he _ _).1 (by rw [map_nsmul, ofMul_pow, ofMul_toMul])
   obtain ⟨c, hc, rfl⟩ := hP.exists_finite_approx_smul hx
-  obtain ⟨d, hd, rfl⟩ := hLogBound.exists_finite_approx_smul hy
+  obtain ⟨d, hd, rfl⟩ := hNsmulProp.exists_finite_approx_smul hy
   refine ⟨0, boundary_indices_empty_iff.2 rfl, by simpa using hc, fun l => ?_⟩
-  have hl := hY5 l
+  have hl := hoSpec l
   rw [smul_div_zero_eq_of_normalized hd _ (restrict_coordinates_zero _), restrict_coordinates_pow] at hl
   rw [smul_div_zero_eq_of_normalized hc _ (restrict_coordinates_zero _)]
   exact mem_of_pow_mem_of_ne_zero O hn hl
@@ -278,7 +272,6 @@ open TorusQuadraticSection in
 theorem exists_torus_curve_witness : ∃ ξ : Fin (1 + 1 + 1) → RationalFunctionField 1, (forms2 ℚ 1).IsGenericPoint2 0 ξ ∧
     traceThreeEquation.IsHomogeneous 1 ∧ (forms2 ℚ 1).KernelSpanIsRadical ξ traceThreeEquation ∧
     (forms2 ℚ 1).HasValuationDerivativeWitness 0 ξ (fun _ : Unit => traceThreeEquation) :=
-  ⟨genericTorusCoordinates 1, generic_torus_is_generic_point 1, trace_three_equation_homogeneous,
-      trace_three_section_radical, trace_three_valuation_condition⟩
+  ⟨genericTorusCoordinates 1, generic_torus_is_generic_point 1, trace_three_equation_homogeneous, trace_three_section_radical, trace_three_valuation_condition⟩
 
 end ArithmeticResults.LogCotangent2

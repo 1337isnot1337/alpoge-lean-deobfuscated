@@ -85,7 +85,7 @@ private lemma exists_polynomial_approx_hermitian {K : Set (Fin N × Fin N → �
         change MvPolynomial.aeval coords _ M = star (MvPolynomial.aeval coords Q M)
         rw [heval, heval]
         obtain ⟨M, hM⟩ := M
-        have hZero4 : ∀ Q' : MvPolynomial (Fin N × Fin N) ℂ,
+        have hEvalConj : ∀ Q' : MvPolynomial (Fin N × Fin N) ℂ,
             MvPolynomial.eval M (MvPolynomial.rename Prod.swap (MvPolynomial.map (starRingEnd ℂ) Q')) =
               star (MvPolynomial.eval M Q') := by
           intro Q'
@@ -95,21 +95,21 @@ private lemma exists_polynomial_approx_hermitian {K : Set (Fin N × Fin N → �
           | mul_X p i hp =>
             simp only [map_mul, MvPolynomial.map_X, MvPolynomial.rename_X, MvPolynomial.eval_X, hp, star_mul]
             rw [hKs M hM i, mul_comm]
-        exact hZero4 Q }
+        exact hEvalConj Q }
   have hsep : A.SeparatesPoints := by
     intro M M' hNonzero
     have : M.1 ≠ M'.1 := fun h => hNonzero (Subtype.ext h)
     obtain ⟨p, hp⟩ := Function.ne_iff.mp this
     refine ⟨coords p, ⟨coords p, ⟨MvPolynomial.X p, by simp⟩, rfl⟩, hp⟩
-  have hDense2 := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints A hsep
-  let profileSeq : C(K, ℂ) := ⟨K.domRestrict g, hg.domRestrict⟩
-  have hmem : profileSeq ∈ closure (A : Set C(K, ℂ)) := by
-    rw [← StarSubalgebra.topologicalClosure_coe, hDense2]
+  have hClosureTop := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints A hsep
+  let gRestrict : C(K, ℂ) := ⟨K.domRestrict g, hg.domRestrict⟩
+  have hmem : gRestrict ∈ closure (A : Set C(K, ℂ)) := by
+    rw [← StarSubalgebra.topologicalClosure_coe, hClosureTop]
     trivial
-  obtain ⟨b, hScaleEq, hb⟩ := Metric.mem_closure_iff.mp hmem ε hε
-  obtain ⟨Q, rfl⟩ := hScaleEq
+  obtain ⟨b, hBMem, hb⟩ := Metric.mem_closure_iff.mp hmem ε hε
+  obtain ⟨Q, rfl⟩ := hBMem
   refine ⟨Q, fun M hM => ?_⟩
-  have h1 := ContinuousMap.dist_apply_le_dist (f := profileSeq) (g := MvPolynomial.aeval coords Q) ⟨M, hM⟩
+  have h1 := ContinuousMap.dist_apply_le_dist (f := gRestrict) (g := MvPolynomial.aeval coords Q) ⟨M, hM⟩
   rw [heval, dist_comm, dist_eq_norm] at h1
   exact lt_of_le_of_lt h1 hb
 
@@ -128,11 +128,11 @@ private lemma exists_continuous_outer_selection {S : Set (ComplexVec N)} (hS : I
   let O : S → Set (Fin N × Fin N → ℂ) := fun y => (outerProductEntries '' (S \ V y))ᶜ
   have hOo : ∀ y, IsOpen (O y) := fun y =>
     ((hS.diff (hVo y)).image continuous_outer_coordinates).isClosed.isOpen_compl
-  have hGood : ∀ (y : S), ∀ z ∈ S, outerProductEntries z ∈ O y → G z (c0 y) := by
-    intro y z hz hEvalMem3
+  have hGNear : ∀ (y : S), ∀ z ∈ S, outerProductEntries z ∈ O y → G z (c0 y) := by
+    intro y z hz hMemO
     have hzV : z ∈ V y := by
       by_contra hn
-      exact hEvalMem3 ⟨z, ⟨hz, hn⟩, rfl⟩
+      exact hMemO ⟨z, ⟨hz, hn⟩, rfl⟩
     exact hzV.self_of_nhds hz
   have hcover : outerProductEntries '' S ⊆ ⋃ y : S, O y := by
     rintro _ ⟨z, hz, rfl⟩
@@ -144,14 +144,14 @@ private lemma exists_continuous_outer_selection {S : Set (ComplexVec N)} (hS : I
   let ι : Fin t.card → S := fun k => (t.equivFin.symm k : S)
   have hImageCover : outerProductEntries '' S ⊆ ⋃ k, O (ι k) := by
     intro M hM
-    obtain ⟨y, hDenom2, hY5⟩ := mem_iUnion₂.mp (ht hM)
-    exact mem_iUnion.mpr ⟨t.equivFin ⟨y, hDenom2⟩, by simpa [ι] using hY5⟩
-  obtain ⟨f, hfSupport, hSumAux14, hf01, -⟩ :=
+    obtain ⟨y, hYMem, hMemOy⟩ := mem_iUnion₂.mp (ht hM)
+    exact mem_iUnion.mpr ⟨t.equivFin ⟨y, hYMem⟩, by simpa [ι] using hMemOy⟩
+  obtain ⟨f, hFSupp, hFSum, hf01, -⟩ :=
     exists_continuous_sum_one_of_isOpen_isCompact (fun k => hOo (ι k)) (hS.image continuous_outer_coordinates) hImageCover
   refine ⟨fun M => ∑ k, f k M • c0 (ι k), ?_, fun y hy => ?_⟩
   · exact continuous_finsetSum _ fun k _ => (f k).continuous.smul continuous_const
   · have hsum : ∑ k, f k (outerProductEntries y) = 1 := by
-      have := hSumAux14 ⟨y, hy, rfl⟩
+      have := hFSum ⟨y, hy, rfl⟩
       simpa using this
     set T := Finset.univ.filter fun k => f k (outerProductEntries y) ≠ 0
     have h1 : ∑ k ∈ T, f k (outerProductEntries y) • c0 (ι k) = ∑ k, f k (outerProductEntries y) • c0 (ι k) :=
@@ -160,8 +160,8 @@ private lemma exists_continuous_outer_selection {S : Set (ComplexVec N)} (hS : I
       rw [Finset.sum_filter_ne_zero, hsum]
     have hmem := (hconv y hy).sum_mem (t := T) (fun k _ => (hf01 k _).1) h2 (fun k hk => by
       have hk' : f k (outerProductEntries y) ≠ 0 := (Finset.mem_filter.mp hk).2
-      have : outerProductEntries y ∈ O (ι k) := hfSupport k (subset_tsupport _ hk')
-      exact ⟨hIndexMem3 _ (ι k).2, hGood (ι k) y hy this⟩)
+      have : outerProductEntries y ∈ O (ι k) := hFSupp k (subset_tsupport _ hk')
+      exact ⟨hIndexMem3 _ (ι k).2, hGNear (ι k) y hy this⟩)
     rw [h1] at hmem
     exact hmem
 
@@ -171,13 +171,13 @@ private lemma exists_uniform_entrywise_radius_of_compact {S : Set (ComplexVec N)
     ∃ ε > 0, ∀ y ∈ S, ∀ c : Matrix (Fin R) (Fin R) ℂ, (∀ i j, ‖c i j - F y i j‖ < ε) → G y c := by
   let W : Set (ComplexVec N × (Fin R → Fin R → ℂ)) :=
     {q | ∀ᶠ q' in 𝓝 q, q'.1 ∈ S → G q'.1 (Matrix.of q'.2)}
-  have hOpenW : IsOpen W := isOpen_setOfPred_eventually_nhds
+  have hWOpen : IsOpen W := isOpen_setOfPred_eventually_nhds
   let T : Set (ComplexVec N × (Fin R → Fin R → ℂ)) := (fun y => (y, Matrix.of.symm (F y))) '' S
   have hT : IsCompact T := hS.image (continuous_id.prodMk hF)
-  have hApproximation : T ⊆ W := by
+  have hTSubW : T ⊆ W := by
     rintro _ ⟨y, hy, rfl⟩
     exact hopen y hy (F y) (hFG y hy)
-  obtain ⟨ε, hε, hBallMem2⟩ := hT.exists_thickening_subset_open hOpenW hApproximation
+  obtain ⟨ε, hε, hThickSub⟩ := hT.exists_thickening_subset_open hWOpen hTSubW
   refine ⟨ε, hε, fun y hy c hc => ?_⟩
   have hmem : ((y, Matrix.of.symm c) : ComplexVec N × (Fin R → Fin R → ℂ)) ∈ thickening ε T := by
     refine mem_thickening_iff.mpr ⟨(y, Matrix.of.symm (F y)), ⟨y, hy, rfl⟩, ?_⟩
@@ -185,7 +185,7 @@ private lemma exists_uniform_entrywise_radius_of_compact {S : Set (ComplexVec N)
     refine (dist_pi_lt_iff hε).mpr fun i => (dist_pi_lt_iff hε).mpr fun j => ?_
     rw [dist_eq_norm]
     exact hc i j
-  exact (hBallMem2 hmem).self_of_nhds hy
+  exact (hThickSub hmem).self_of_nhds hy
 
 theorem exists_hermitian_polynomial_selection {N R : ℕ} {S : Set (ComplexVec N)} (hS : IsCompact S)
     (hS1 : ∀ y ∈ S, normSq2 y = 1) (G : ComplexVec N → Matrix (Fin R) (Fin R) ℂ → Prop)
@@ -205,11 +205,11 @@ theorem exists_hermitian_polynomial_selection {N R : ℕ} {S : Set (ComplexVec N
   have hKs : ∀ M ∈ outerProductEntries '' S, ∀ p, star (M p) = M p.swap := by
     rintro _ ⟨y, -, rfl⟩ p
     simp [outerProductEntries, mul_comm]
-  have hDominates3 : ∀ i j, ∃ P : MvPolynomial (Fin N × Fin N) ℂ, ∀ M ∈ outerProductEntries '' S,
+  have hPolyApprox : ∀ i j, ∃ P : MvPolynomial (Fin N × Fin N) ℂ, ∀ M ∈ outerProductEntries '' S,
       ‖MvPolynomial.eval M P - F M i j‖ < ε := fun i j =>
     exists_polynomial_approx_hermitian (hS.image continuous_outer_coordinates) hKs (fun M => F M i j)
       ((continuous_apply j).comp ((continuous_apply i).comp hFc)).continuousOn hε
-  choose P hP using hDominates3
+  choose P hP using hPolyApprox
   refine ⟨fun i j => (1 / 2 : ℂ) • (P i j + MvPolynomial.rename Prod.swap
     (MvPolynomial.map (starRingEnd ℂ) (P j i))), fun y hy => ?_⟩
   have hE : ∀ i j, MvPolynomial.eval (fun p => y p.1 * star (y p.2)) ((1 / 2 : ℂ) • (P i j +
@@ -218,7 +218,7 @@ theorem exists_hermitian_polynomial_selection {N R : ℕ} {S : Set (ComplexVec N
     intro i j
     change MvPolynomial.eval (outerProductEntries y) _ = _
     simp only [MvPolynomial.smul_eval, map_add, eval_swap_conj_eq_conj_eval]
-  have hCard := (hF y hy).1
+  have hFy := (hF y hy).1
   refine ⟨?_, hEpsSpec2 y hy _ fun i j => ?_⟩
   · ext i j
     simp only [Matrix.conjTranspose_apply, Matrix.of_apply, hE, star_mul', star_add, star_star]
@@ -227,10 +227,10 @@ theorem exists_hermitian_polynomial_selection {N R : ℕ} {S : Set (ComplexVec N
   · simp only [Matrix.of_apply, hE]
     have h1 := hP i j (outerProductEntries y) ⟨y, hy, rfl⟩
     have h2 := hP j i (outerProductEntries y) ⟨y, hy, rfl⟩
-    have hFEq3 : F (outerProductEntries y) i j = (1 / 2 : ℂ) * (F (outerProductEntries y) i j + star (F (outerProductEntries y) j i)) := by
-      rw [hCard.apply i j]
+    have hFSymm : F (outerProductEntries y) i j = (1 / 2 : ℂ) * (F (outerProductEntries y) i j + star (F (outerProductEntries y) j i)) := by
+      rw [hFy.apply i j]
       ring
-    rw [hFEq3]
+    rw [hFSymm]
     have : (1 / 2 : ℂ) * (MvPolynomial.eval (outerProductEntries y) (P i j) + star (MvPolynomial.eval (outerProductEntries y) (P j i))) -
         (1 / 2 : ℂ) * (F (outerProductEntries y) i j + star (F (outerProductEntries y) j i)) =
         (1 / 2 : ℂ) * ((MvPolynomial.eval (outerProductEntries y) (P i j) - F (outerProductEntries y) i j) +

@@ -37,8 +37,8 @@ private theorem exists_pow_mul_mem_of_mem_adjoin_inv {K : Type} [Field K] [CharZ
     exact A.mul_mem hk hl
 
 private theorem pow_mul_mem_of_le2 {K : Type} [Field K] [CharZero K] (A : Subalgebra ℚ K) {y : K}
-    (hy : y ∈ A) {x : K} {k l : ℕ} (hCeil : k ≤ l) (hk : y ^ k * x ∈ A) : y ^ l * x ∈ A := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hCeil
+    (hy : y ∈ A) {x : K} {k l : ℕ} (hkLe20 : k ≤ l) (hk : y ^ k * x ∈ A) : y ^ l * x ∈ A := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkLe20
   rw [show y ^ (k + j) * x = y ^ j * (y ^ k * x) by ring]
   exact A.mul_mem (A.pow_mem hy j) hk
 
@@ -47,16 +47,16 @@ theorem exists_pos_pow_div_isIntegral {K : Type} [Field K] [CharZero K]
     (h : IsIntegral (Algebra.adjoin ℚ (insert y⁻¹ (A : Set K))) s⁻¹) :
     ∃ N : ℕ, 0 < N ∧ IsIntegral A (y ^ N / s) := by
   classical
-  obtain ⟨p, hpPow, hp⟩ := h
+  obtain ⟨p, hpMonic, hp⟩ := h
   have hB : ∀ x : K, x ∈ Algebra.adjoin ℚ (insert y⁻¹ (A : Set K)) → ∃ k : ℕ, y ^ k * x ∈ A :=
     fun x hx => exists_pow_mul_mem_of_mem_adjoin_inv A hy hx
   choose! kf hkf using hB
   let f : Polynomial K := p.map (algebraMap _ K)
-  have hfm : f.Monic := hpPow.map _
-  have hCoeffBound : ∀ i, f.coeff i ∈ Algebra.adjoin ℚ (insert y⁻¹ (A : Set K)) := fun i => by
+  have hfm : f.Monic := hpMonic.map _
+  have hCoeffAdjoin : ∀ i, f.coeff i ∈ Algebra.adjoin ℚ (insert y⁻¹ (A : Set K)) := fun i => by
     simp only [f, Polynomial.coeff_map]
     exact (p.coeff i).2
-  have hfNeZero2 : f.eval s⁻¹ = 0 := by
+  have hEvalInv : f.eval s⁻¹ = 0 := by
     simp only [f, ← Polynomial.eval₂_eq_eval_map]
     exact hp
   let k₀ := ∑ i ∈ Finset.range f.natDegree, kf (f.coeff i)
@@ -67,7 +67,7 @@ theorem exists_pos_pow_div_isIntegral {K : Type} [Field K] [CharZero K]
     simp only [g, Polynomial.coeff_scaleRoots]
     rcases lt_or_ge i f.natDegree with hi | hi
     · rw [← pow_mul, mul_comm]
-      refine pow_mul_mem_of_le2 A hy ?_ (hkf _ (hCoeffBound i))
+      refine pow_mul_mem_of_le2 A hy ?_ (hkf _ (hCoeffAdjoin i))
       calc kf (f.coeff i) ≤ k₀ :=
             Finset.single_le_sum (f := fun j => kf (f.coeff j)) (fun _ _ => Nat.zero_le _)
               (Finset.mem_range.2 hi)
@@ -84,7 +84,7 @@ theorem exists_pos_pow_div_isIntegral {K : Type} [Field K] [CharZero K]
   obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hgm
   have hint : IsIntegral A (y ^ k₀ * s⁻¹) := by
     refine ⟨q, hqm, ?_⟩
-    rw [Polynomial.eval₂_eq_eval_map, hq, Polynomial.scaleRoots_eval_mul, hfNeZero2, mul_zero]
+    rw [Polynomial.eval₂_eq_eval_map, hq, Polynomial.scaleRoots_eval_mul, hEvalInv, mul_zero]
   have hyIntegral : IsIntegral A y := isIntegral_algebraMap (x := (⟨y, hy⟩ : A))
   refine ⟨k₀ + 1, Nat.succ_pos _, ?_⟩
   rw [show y ^ (k₀ + 1) / s = y * (y ^ k₀ * s⁻¹) by ring]

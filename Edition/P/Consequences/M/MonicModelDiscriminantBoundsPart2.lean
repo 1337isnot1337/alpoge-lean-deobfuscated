@@ -35,33 +35,33 @@ private lemma model_discr_ne_zero {F K : Type} [Field F] [CharZero F] [Field K] 
   let L := IntermediateField.adjoin F {t}
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
   let φ : F[X] →+* L := (Polynomial.aeval (IntermediateField.AdjoinSimple.gen F t)).toRingHom
-  have hQ2 : (P.map φ).Monic := hm.map φ
-  have hQAux : (P.map φ).natDegree = P.natDegree := hm.natDegree_map φ
+  have hMapMonic : (P.map φ).Monic := hm.map φ
+  have hMapNatDeg : (P.map φ).natDegree = P.natDegree := hm.natDegree_map φ
   have hcomp : (algebraMap L K).comp φ = (Polynomial.aeval t : F[X] →ₐ[F] K).toRingHom := by
     apply Polynomial.ringHom_ext
     · intro a; simp [φ]
     · simp [φ]
-  have hRoot5 : Polynomial.aeval y (P.map φ) = 0 := by
+  have hAevalZero : Polynomial.aeval y (P.map φ) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp]
     exact hP.root
-  have hint : IsIntegral L y := ⟨P.map φ, hQ2, hRoot5⟩
+  have hint : IsIntegral L y := ⟨P.map φ, hMapMonic, hAevalZero⟩
   have htop : IntermediateField.adjoin L {y} = ⊤ :=
     IntermediateField.restrictScalars_eq_top_iff.mp
       (by rw [IntermediateField.adjoin_simple_adjoin_simple]; exact hP.adjoin_eq)
   have hIndexWeightEq : (minpoly L y).natDegree = P.natDegree := by
     rw [← IntermediateField.adjoin.finrank hint, htop, IntermediateField.finrank_top',
       hP.natDegree_eq]
-  have hIdealEq2 : P.map φ = minpoly L y :=
-    Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hQ2
-      (minpoly.dvd L y hRoot5) (by rw [hQAux, hIndexWeightEq])
+  have hMapMinpoly : P.map φ = minpoly L y :=
+    Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hMapMonic
+      (minpoly.dvd L y hAevalZero) (by rw [hMapNatDeg, hIndexWeightEq])
   have hsep : (P.map φ).Separable :=
-    hIdealEq2 ▸ PerfectField.separable_of_irreducible (minpoly.irreducible hint)
+    hMapMinpoly ▸ PerfectField.separable_of_irreducible (minpoly.irreducible hint)
   have hres : resultant (P.map φ) (derivative (P.map φ)) ≠ 0 := resultant_ne_zero _ _ hsep
   intro h0
   apply hres
-  have hZeroCriterion : resultant P (derivative P) P.natDegree (P.natDegree - 1) = 0 := by
+  have hResultantZero : resultant P (derivative P) P.natDegree (P.natDegree - 1) = 0 := by
     rw [resultant_deriv (natDegree_pos_iff_degree_pos.mp hP.natDegree_pos), h0, mul_zero]
-  rw [natDegree_derivative, hQAux, derivative_map, resultant_map_map, hZeroCriterion, map_zero]
+  rw [natDegree_derivative, hMapNatDeg, derivative_map, resultant_map_map, hResultantZero, map_zero]
 
 private lemma natDegree_det_le {F ι : Type} [Field F] [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι F[X]) {d : ℕ} (h : ∀ i j, (M i j).natDegree ≤ d) :
@@ -76,18 +76,18 @@ private lemma natDegree_det_le {F ι : Type} [Field F] [Fintype ι] [DecidableEq
 
 private lemma discr_natDegree_le_two_mul_sq {F : Type} [Field F] {P : F[X][X]} {g : ℕ} (hm : P.Monic)
     (hpos : 0 < P.natDegree) (hIndexWeightEq : DegreeLe2 P g) : P.discr.natDegree ≤ 2 * g ^ 2 := by
-  have hNatDegEq : ∀ i, ((derivative P).coeff i).natDegree ≤ g := fun i => by
+  have hDerivCoeffDeg : ∀ i, ((derivative P).coeff i).natDegree ≤ g := fun i => by
     rw [coeff_derivative]
     have h1 : ((i : F[X]) + 1).natDegree = 0 := by
       rw [← Nat.cast_add_one, natDegree_natCast]
     calc _ ≤ (P.coeff (i + 1)).natDegree + ((i : F[X]) + 1).natDegree := natDegree_mul_le
       _ ≤ g := by rw [h1, add_zero]; exact hIndexWeightEq.2 _
-  have hSylvesterBound : ∀ i j,
+  have hSylvesterDeg : ∀ i j,
       (sylvester P (derivative P) P.natDegree (P.natDegree - 1) i j).natDegree ≤ g := by
     intro i j
     induction j using Fin.addCases with
     | left j => simp only [sylvester, Matrix.of_apply, Fin.addCases_left]; split_ifs
-                · exact hNatDegEq _
+                · exact hDerivCoeffDeg _
                 · simp
     | right j => simp only [sylvester, Matrix.of_apply, Fin.addCases_right]; split_ifs
                  · exact hIndexWeightEq.2 _
@@ -97,7 +97,7 @@ private lemma discr_natDegree_le_two_mul_sq {F : Type} [Field F] {P : F[X][X]} {
   rw [show ((-1 : F[X]) ^ (P.natDegree * (P.natDegree - 1) / 2)).natDegree = 0 by
     rcases neg_one_pow_eq_or F[X] (P.natDegree * (P.natDegree - 1) / 2) with h | h <;> simp [h],
     zero_add]
-  refine (natDegree_det_le _ hSylvesterBound).trans ?_
+  refine (natDegree_det_le _ hSylvesterDeg).trans ?_
   rw [Fintype.card_fin]
   have hn := hIndexWeightEq.1
   calc (P.natDegree + (P.natDegree - 1)) * g ≤ (2 * g) * g := Nat.mul_le_mul_right _ (by omega)
@@ -235,7 +235,7 @@ private lemma ht_discr_coeff_le {P : F[X][X]} {g : ℕ} {H : ℝ} (hm : P.Monic)
   have hres : resultant P (derivative P) n (n - 1) = specializeUniversalCoeffs n g z Dg := by
     conv_lhs => rw [← hP']
     rw [derivative_map, resultant_map_map]
-  have hBounded3 : Bounded2 (2 * g * (5 * g + 2)) Dg := by
+  have hDiscBound : Bounded2 (2 * g * (5 * g + 2)) Dg := by
     have := bounded_det _ (bounded_sylvester_entry (b := 3 * g + 2) (universalMonicPolynomial n g)
       (derivative (universalMonicPolynomial n g)) n (n - 1)
       (fun i => polynomial_bound_mono (g := 2 * g + 2) (by omega)
@@ -257,11 +257,11 @@ private lemma ht_discr_coeff_le {P : F[X][X]} {g : ℕ} {H : ℝ} (hm : P.Monic)
       _ = (n : ℝ) * (g + 1) * H := by
           simp [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
       _ ≤ g * (g + 1) * H := by gcongr; exact_mod_cast hIndexWeightEq.1
-  have hSign : ∀ q : F[X], ht (((-1 : F[X]) ^ (n * (n - 1) / 2) * q).coeff j) = ht (q.coeff j) := by
+  have hHtSignInv : ∀ q : F[X], ht (((-1 : F[X]) ^ (n * (n - 1) / 2) * q).coeff j) = ht (q.coeff j) := by
     intro q
     rcases neg_one_pow_eq_or F[X] (n * (n - 1) / 2) with h | h <;> simp [h, ht_neg]
-  rw [discr_eq_signed_resultant_of_monic hm hpos, hres, hSign, hcoeff]
-  refine (ht_mv_aeval_le_of_bounded (bounded_option_equiv_left_coeff Dg hBounded3 j) z).trans ?_
+  rw [discr_eq_signed_resultant_of_monic hm hpos, hres, hHtSignInv, hcoeff]
+  refine (ht_mv_aeval_le_of_bounded (bounded_option_equiv_left_coeff Dg hDiscBound j) z).trans ?_
   gcongr
 
 end FunctionFields3
@@ -275,16 +275,16 @@ private lemma discr_height_constants_le_lift {G G' : ℕ → ℕ} (hL : Lift G G
         ≤ G' g := by
   have hG := hL.1
   have lv : ∀ {i j x : ℕ}, x ≤ G^[i] g → i ≤ j → x ≤ G^[j] g := fun hx hij => hG.up hx hij
-  have ResidueVector : (g + 2) ^ 3 ≤ G^[1] g := by
+  have hCubeLe : (g + 2) ^ 3 ≤ G^[1] g := by
     rw [Function.iterate_one]
     exact (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
-  have hundred_le_lam : 10 * g ^ 2 + 4 * g + 2 ≤ G^[1] g := by
-    refine le_trans ?_ ResidueVector
+  have hQuadLe : 10 * g ^ 2 + 4 * g + 2 ≤ G^[1] g := by
+    refine le_trans ?_ hCubeLe
     have : ((10 * g ^ 2 + 4 * g + 2 : ℕ) : ℤ) ≤ (((g + 2) ^ 3 : ℕ) : ℤ) := by
       push_cast
       nlinarith [mul_nonneg (show (0 : ℤ) ≤ g by positivity) (sq_nonneg ((g : ℤ) - 2))]
     exact_mod_cast this
-  have p1 : ∀ x, x ≤ 10 * g ^ 2 + 4 * g + 2 → x ≤ G^[1] g := fun x hx => hx.trans hundred_le_lam
+  have p1 : ∀ x, x ≤ 10 * g ^ 2 + 4 * g + 2 → x ≤ G^[1] g := fun x hx => hx.trans hQuadLe
   have one : ∀ i, 1 ≤ G^[i] g := fun i => hg.trans (hG.le_growth_iterate i g)
   have cc : ∀ {i n b : ℕ}, n + 1 ≤ G^[i] g → n * b + n + 1 ≤ G^[i] g →
       PolynomialLinearSystemHeight.linearSystemHeightFactor n b ≤ G^[i + 2] g := by
@@ -299,13 +299,13 @@ private lemma discr_height_constants_le_lift {G G' : ℕ → ℕ} (hL : Lift G G
   have hNN : (2 * (2 * g ^ 2) + 1) * (2 * (2 * g ^ 2) + 1) + (2 * (2 * g ^ 2) + 1) + 1 ≤
       G^[2] g :=
     le_trans (by nlinarith) (hG.val_prod_le_add hN1 hN1)
-  have hCTwoLe : PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * (2 * g ^ 2) + 1) (2 * (2 * g ^ 2) + 1) ≤ G^[4] g :=
+  have hFactorLe9 : PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * (2 * g ^ 2) + 1) (2 * (2 * g ^ 2) + 1) ≤ G^[4] g :=
     cc (lv hN1 (by norm_num)) hNN
   have h5 : (2 * g ^ 2 + 1) * (PolynomialLinearSystemHeight.linearSystemHeightFactor 1 (2 * g * (5 * g + 2)) * (g * (g + 1) + 1)) ≤
       G^[5] g :=
     hG.val_prod_le_add (lv (p1 _ (by nlinarith)) (by norm_num)) hK1
-  have h6 := hG.val_add_le h5 (one 5)
-  have h7 := hG.val_prod_le_add (lv hCTwoLe (by norm_num)) h6
+  have hStepFive := hG.val_add_le h5 (one 5)
+  have h7 := hG.val_prod_le_add (lv hFactorLe9 (by norm_num)) hStepFive
   exact ⟨(lv hK1 (by norm_num)).trans (hL.2 g), (lv h7 (by norm_num)).trans (hL.2 g)⟩
 
 end Constants
@@ -333,10 +333,10 @@ theorem lifted_discriminant_bounds : LiftedDiscriminantBounds := by
     have h2 : ((PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * (2 * g ^ 2) + 1) (2 * (2 * g ^ 2) + 1) *
         ((2 * g ^ 2 + 1) * (PolynomialLinearSystemHeight.linearSystemHeightFactor 1 (2 * g * (5 * g + 2)) * (g * (g + 1) + 1)) + 1)
           : ℕ) : ℝ) ≤ G' g := by exact_mod_cast hK2
-    have hCTwoLe : (0 : ℝ) ≤ PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * (2 * g ^ 2) + 1) (2 * (2 * g ^ 2) + 1) := by
+    have hFactorLe9 : (0 : ℝ) ≤ PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * (2 * g ^ 2) + 1) (2 * (2 * g ^ 2) + 1) := by
       positivity
     refine le_trans ?_ (mul_le_mul_of_nonneg_right h2 (by linarith))
     push_cast
-    nlinarith [mul_nonneg hCTwoLe hHNonneg]
+    nlinarith [mul_nonneg hFactorLe9 hHNonneg]
 
 end ArithmeticResults.Curves2

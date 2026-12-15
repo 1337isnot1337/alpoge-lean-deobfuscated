@@ -73,11 +73,11 @@ private lemma adjoin_X_eq_top :
   | add p q hp hq => exact add_mem hp hq
   | mul_X p n hp => exact mul_mem hp (Algebra.subset_adjoin ⟨n, rfl⟩)
 
-private lemma chartMk_monomial_eq_pow (i j : Fin 2) (hij : i ≠ j) (a : ℕ) (hActive : Fin 2 → ℕ)
-    (hai : ∑ k, hActive k • 1 = a • 1) (hmem : (∏ k, X k ^ hActive k : MvPolynomial (Fin 2) ℚ) ∈
+private lemma chartMk_monomial_eq_pow (i j : Fin 2) (hij : i ≠ j) (a : ℕ) (exponent29 : Fin 2 → ℕ)
+    (hai : ∑ k, exponent29 k • 1 = a • 1) (hmem : (∏ k, X k ^ exponent29 k : MvPolynomial (Fin 2) ℚ) ∈
       gradedPieces (a • 1)) :
-    Away.mk gradedPieces (X_mem_degree_one i) a (∏ k, X k ^ hActive k) hmem =
-      chartRatio3 i j ^ hActive j := by
+    Away.mk gradedPieces (X_mem_degree_one i) a (∏ k, X k ^ exponent29 k) hmem =
+      chartRatio3 i j ^ exponent29 j := by
   apply val_injective
   simp only [Fin.sum_univ_two, smul_eq_mul, mul_one] at hai
   rw [val_pow, chartRatio3, Away.val_mk, Away.val_mk, Localization.mk_pow,
@@ -96,9 +96,9 @@ private lemma polyToChart_surjective (i : Fin 2) : Function.Surjective (polyToCh
   change x ∈ (polyToChart i).range
   induction hx using Algebra.adjoin_induction with
   | mem y hy =>
-    obtain ⟨a, hActive, hai, _, rfl⟩ := hy
-    rw [chartMk_monomial_eq_pow i (i + 1) hij a hActive hai]
-    exact ⟨Polynomial.X ^ hActive (i + 1), by simp [polyToChart]⟩
+    obtain ⟨a, exponent29, hai, _, rfl⟩ := hy
+    rw [chartMk_monomial_eq_pow i (i + 1) hij a exponent29 hai]
+    exact ⟨Polynomial.X ^ exponent29 (i + 1), by simp [polyToChart]⟩
   | algebraMap r =>
     rw [degreeZero_eq_const r]
     exact ⟨Polynomial.C ((r : MvPolynomial (Fin 2) ℚ).coeff 0), by simp [polyToChart, ratToChartRing]⟩

@@ -77,7 +77,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   components := witt_eval_weight_and_compatibility
   simple := derivative_sq_mul_mem_relation_ideal
   reduced := eq_zero_of_mem_ideal_of_degree_lt
-  polynomial_action := effective_expansion_of_lift
+  order_zero_constant_coeff := effective_expansion_of_lift
   retraction := (reduction_of_series_properties shift_weight_bound reflection_linearity shift_relation_congruence reflection_weight_of_shift reflection_evaluation_from_shift reduction_from_reflection_properties)
   one := weighted_second_coord_elimination
   zero := weighted_zero_coord_reduction

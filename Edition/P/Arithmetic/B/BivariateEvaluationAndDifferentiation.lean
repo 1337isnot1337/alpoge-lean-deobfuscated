@@ -86,15 +86,15 @@ variable {K L : Type} [Field K] [Field L] [Algebra K L] {x y : L}
 
 theorem partial_x_eq_derivative_x (G : K[X][Y]) : coeffDerivative5 G = hDivides G := rfl
 
-def toIntegralAdjoints (x : L) : K[X] →+* K⟮x⟯ := (aeval (AdjoinSimple.gen K x)).toRingHom
+def toAdjoin2 (x : L) : K[X] →+* K⟮x⟯ := (aeval (AdjoinSimple.gen K x)).toRingHom
 
-theorem algebraMap_eval_adjoin_gen (p : K[X]) : algebraMap K⟮x⟯ L (toIntegralAdjoints x p) = aeval x p :=
+theorem algebraMap_eval_adjoin_gen (p : K[X]) : algebraMap K⟮x⟯ L (toAdjoin2 x p) = aeval x p :=
   (aeval_algebraMap_apply L (AdjoinSimple.gen K x) p).symm
 
-theorem eval_adjoin_gen_injective2 (h : Transcendental K x) : Function.Injective (toIntegralAdjoints (K := K) x) := fun a b e =>
+theorem eval_adjoin_gen_injective2 (h : Transcendental K x) : Function.Injective (toAdjoin2 (K := K) x) := fun a b e =>
   transcendental_iff_injective.1 h (by rw [← algebraMap_eval_adjoin_gen, ← algebraMap_eval_adjoin_gen, e])
 
-theorem aeval_map_adjoin_gen (G : K[X][Y]) : aeval y (G.map (toIntegralAdjoints x)) = aevalAeval x y G := by
+theorem aeval_map_adjoin_gen (G : K[X][Y]) : aeval y (G.map (toAdjoin2 x)) = aevalAeval x y G := by
   rw [aeval_aeval_eq_eval_map7, aeval_def, eval₂_map, eval_map]
   congr 1
   exact RingHom.ext algebraMap_eval_adjoin_gen
@@ -104,8 +104,8 @@ theorem adjoin_simple_top_of_adjoin_pair_top (h : K⟮x, y⟯ = ⊤) : K⟮x⟯�
 
 theorem finrank_le_of_exceptional_generator (top : K⟮x, y⟯ = ⊤) (tr : Transcendental K x) {p : K[X][Y]} (h0 : p ≠ 0)
     (h : aevalAeval x y p = 0) : finrank K⟮x⟯ L ≤ p.natDegree := by
-  have n : p.map (toIntegralAdjoints x) ≠ 0 := (Polynomial.map_ne_zero_iff (eval_adjoin_gen_injective2 tr)).2 h0
-  have r : aeval y (p.map (toIntegralAdjoints x)) = 0 := by rw [aeval_map_adjoin_gen, h]
+  have n : p.map (toAdjoin2 x) ≠ 0 := (Polynomial.map_ne_zero_iff (eval_adjoin_gen_injective2 tr)).2 h0
+  have r : aeval y (p.map (toAdjoin2 x)) = 0 := by rw [aeval_map_adjoin_gen, h]
   have i : IsIntegral K⟮x⟯ y := IsAlgebraic.isIntegral ⟨_, n, r⟩
   rw [← finrank_top', ← adjoin_simple_top_of_adjoin_pair_top top, adjoin.finrank i, ← natDegree_map_eq_of_injective (eval_adjoin_gen_injective2 tr) p]
   exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ n r)

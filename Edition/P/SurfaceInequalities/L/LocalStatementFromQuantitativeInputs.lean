@@ -1,0 +1,59 @@
+/- Reading edition
+Combines a long chain of determinant, minor, filling, covering and division lemmas to
+derive the local statement from the bundled quantitative inputs.
+-/
+
+import P.SurfaceInequalities.L.LocalEstimateChainAssembly
+import P.SurfaceInequalities.L.LinearFormsFromMatrixPolynomials
+import P.SurfaceInequalities.B.BaseFillProperty
+import P.SurfaceInequalities.L.LocalFillAssembly
+import P.SurfaceInequalities.L.LeadingSpaceDescriptionProof
+import P.SurfaceInequalities.P.PrescribedOrderSectionAtVertices
+import P.SurfaceInequalities.C.CenterDataProperty
+import P.SurfaceInequalities.C.CenterSelectionProperty
+import P.SurfaceInequalities.C.ChooseCentersAssembly
+import P.SurfaceInequalities.G.GraphSubgroupProperty
+import P.SurfaceInequalities.M.ModelPointCover
+import P.SurfaceInequalities.D.DivisionStepFromScaleChain
+import P.SurfaceInequalities.T.TransferAlongEmbedding
+import P.SurfaceInequalities.O.OrthonormalBasisValuationBounds
+import P.SurfaceInequalities.I.IntegralInverseRowNearIdentity
+import P.SurfaceInequalities.B.BranchIdealPropertiesProof
+import P.SurfaceInequalities.H.HomogeneousEvalBound
+import P.SurfaceInequalities.U.UnitSubobjectUnderFunctionalSup
+import P.SurfaceInequalities.L.LengthSumBoundProof
+import P.SurfaceInequalities.S.SkeletonAssembly
+import P.SurfaceInequalities.L.LocalMinorStepProof
+import P.SurfaceInequalities.F.FillImpliesStep
+import P.SurfaceInequalities.C.CauchyBinetMinorValuationBound
+import P.SurfaceInequalities.R.RefinedMinorStepConstants
+import P.SurfaceInequalities.B.BlockBoundFromLogEstimate
+import P.SurfaceInequalities.C.CombinedApproximationStep
+import P.SurfaceInequalities.R.RoutingLowerBoundAssembly
+import P.SurfaceInequalities.B.BoundedSectionFromAux
+import P.SurfaceInequalities.I.InfiniteDepthScalingProof
+import P.SurfaceInequalities.B.BlockRowDeterminantBound
+import P.SurfaceInequalities.S.StructureFromGenerators
+import P.SurfaceInequalities.S.SingleVertexSectionConstruction
+import P.SurfaceInequalities.B.BooleanVertexInterpolationProof
+import P.SurfaceInequalities.R.ReductionStepBound
+import P.SurfaceInequalities.S.SkeletonMembershipProperty
+import P.SurfaceInequalities.F.FamilyReductionAssembly
+import P.SurfaceInequalities.L.LocalSlopeBoundAssembly
+import P.SurfaceInequalities.G.GridExtensionSpanProof
+import P.SurfaceInequalities.F.FinalLocalBoundAssembly
+import P.SurfaceInequalities.V.ValuationOrderBound
+import P.SurfaceInequalities.F.FiberIndicatorFromSumZero
+import P.SurfaceInequalities.C.CharZeroFunctionFieldBound
+import P.SurfaceInequalities.R.ResidueFieldIndependenceLift
+import P.SurfaceInequalities.F.FilledCoverProperty
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.Loc
+
+theorem done : AuxiliaryInputs → LocalData :=
+  local_results_of_inputs det_mul_le_minor_of_bounded block_row_det_formula2 unit_subobject_sup_step lift_of_residue_independence orthonormal_basis_assembly2 linear_change_of_variables base_fill_property local_branch_auxiliary fill_implies_step division_step_of_scale_chain graph_subgroup_property model_point_cover
+    filled_cover_property boolean_vertex_interpolation single_vertex_section_exists structure_from_generators skeleton_assembly shifted_vertex_product_bound skeleton_property transfer_along_embedding reduction_step_bound family_reduction center_selection_property center_data_property
+    choose_centers_assembly fiber_divisor_identity valuation_order_bound prescribed_order_section bounded_section_of_aux local_span_of_inputs homogeneous_eval_bound span_of_inputs final_local_bound_assembly local_fill_assembly combined_approx_step_proof block_bound_from_log
+    length_sum_bound char_zero_function_field_bound routing_lower_bound_assembly local_scaling_estimate leading_space_description local_minor_step_proof refined_minor_step_proof
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.Loc

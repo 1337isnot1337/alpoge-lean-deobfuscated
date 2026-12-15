@@ -94,12 +94,12 @@ theorem power_sum_eq_zero_of_degree_deficit (d : ℕ) (hF : AdmissibleScale (wei
   set J := d - 1
   set G : L[X] := ∑ i ∈ range J, C (weightedPowerSum s a w (J - 1 - i)) * X ^ i
   have e := X_pow_mul_weightedNodalSum_eq s a w J
-  have hMemAll : AdmissibleScale (nodalPoly s a * G) 1 s.card := by
+  have hSubRel : AdmissibleScale (nodalPoly s a * G) 1 s.card := by
     rw [eq_sub_of_add_eq e.symm]
     exact (degree_deficit_X_pow_mul (hF.mono (by omega) le_rfl)).sub2 (degree_deficit_weightedNodalSum s a _)
   have hG : G = 0 := by
     by_contra hG
-    rcases hMemAll with h | h
+    rcases hSubRel with h | h
     · exact mul_ne_zero (nodalPoly_monic s a).ne_zero hG h
     · rw [natDegree_mul (nodalPoly_monic s a).ne_zero hG, natDegree_nodalPoly] at h
       omega

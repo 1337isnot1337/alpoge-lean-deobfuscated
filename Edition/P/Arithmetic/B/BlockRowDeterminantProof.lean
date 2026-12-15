@@ -60,51 +60,50 @@ end BlockRowDetFormula
 
 open BlockRowDetFormula in
 theorem block_row_det_formula : BlockRowDetFormula := by
-  intro F _ m s k d M c hd hAction4
-  set replaceActivityBit := Fin.castAdd s k
-  set M' := M.updateRow replaceActivityBit (M replaceActivityBit + ∑ a, c a • M (Fin.natAdd m a))
+  intro F _ m s k d M c hd hRowCond
+  set rowIdx := Fin.castAdd s k
+  set M' := M.updateRow rowIdx (M rowIdx + ∑ a, c a • M (Fin.natAdd m a))
   have hcol : ∀ i ≠ k, ∀ r, M' r (Fin.castAdd s i) = if r = Fin.castAdd s i then d i else 0 := by
     intro i hi r
-    by_cases hr : r = replaceActivityBit
+    by_cases hr : r = rowIdx
     · subst hr
-      have hNonzero : replaceActivityBit ≠ Fin.castAdd s i := fun h => hi (Fin.castAdd_injective _ _ h).symm
+      have hNonzero : rowIdx ≠ Fin.castAdd s i := fun h => hi (Fin.castAdd_injective _ _ h).symm
       simp only [M', updateRow_self, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hd i hi, hNonzero,
         if_false]
       simp [nat_add_ne_cast_add2]
     · simp [M', updateRow_ne hr, hd i hi]
-  have hOffDiag2 : ∀ j, j ≠ replaceActivityBit → M' replaceActivityBit j = 0 := by
+  have hRowZero : ∀ j, j ≠ rowIdx → M' rowIdx j = 0 := by
     intro j hj
     refine Fin.addCases (fun i hi => ?_) (fun b _ => ?_) j hj
     · have hik : i ≠ k := fun h => hi (by rw [h])
       rw [hcol i hik, if_neg hi.symm]
-    · simpa [M', Finset.sum_apply] using hAction4 b
-  have hKLe : M' replaceActivityBit replaceActivityBit = M replaceActivityBit replaceActivityBit + ∑ a,
-      c a * M (Fin.natAdd m a) replaceActivityBit := by
+    · simpa [M', Finset.sum_apply] using hRowCond b
+  have hDiagEq : M' rowIdx rowIdx = M rowIdx rowIdx + ∑ a, c a * M (Fin.natAdd m a) rowIdx := by
     simp [M', Finset.sum_apply]
-  rw [← det_update_row_add_lower k c M, det_eq_diag_mul_update_col M' replaceActivityBit hOffDiag2, hKLe]
-  set M'' := M'.updateCol replaceActivityBit (Pi.single replaceActivityBit 1)
+  rw [← det_update_row_add_lower k c M, det_eq_diag_mul_update_col M' rowIdx hRowZero, hDiagEq]
+  set M'' := M'.updateCol rowIdx (Pi.single rowIdx 1)
   rw [← det_submatrix_equiv_self finSumFinEquiv M'', ← fromBlocks_toBlocks (M''.submatrix _ _)]
   have h21 : (M''.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ = 0 := by
     ext b i
     by_cases hi : i = k
-    · subst hi; simp [M'', toBlocks₂₁, replaceActivityBit, Pi.single_apply, nat_add_ne_cast_add2]
-    · have hNonzero : Fin.castAdd s i ≠ replaceActivityBit := fun h => hi (Fin.castAdd_injective _ _ h)
+    · subst hi; simp [M'', toBlocks₂₁, rowIdx, Pi.single_apply, nat_add_ne_cast_add2]
+    · have hNonzero : Fin.castAdd s i ≠ rowIdx := fun h => hi (Fin.castAdd_injective _ _ h)
       simp [M'', toBlocks₂₁, updateCol_ne hNonzero, hcol i hi, nat_add_ne_cast_add2]
-  have hEleven : (M''.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₁₁ =
+  have hBlock11 : (M''.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₁₁ =
       diagonal fun i => if i = k then 1 else d i := by
     ext r i
     by_cases hi : i = k
-    · subst hi; by_cases hr : r = i <;> simp [M'', toBlocks₁₁, replaceActivityBit, Pi.single_apply, hr, diagonal_apply]
-    · have hNonzero : Fin.castAdd s i ≠ replaceActivityBit := fun h => hi (Fin.castAdd_injective _ _ h)
+    · subst hi; by_cases hr : r = i <;> simp [M'', toBlocks₁₁, rowIdx, Pi.single_apply, hr, diagonal_apply]
+    · have hNonzero : Fin.castAdd s i ≠ rowIdx := fun h => hi (Fin.castAdd_injective _ _ h)
       by_cases hr : r = i
       · subst hr; simp [M'', toBlocks₁₁, updateCol_ne hNonzero, hcol r hi, diagonal_apply, hi]
       · simp [M'', toBlocks₁₁, updateCol_ne hNonzero, hcol i hi, diagonal_apply, hr]
-  have hPowTwentyTwo : (M''.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂ = M.submatrix (Fin.natAdd m) (Fin.natAdd m) := by
+  have hBlock22 : (M''.submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂ = M.submatrix (Fin.natAdd m) (Fin.natAdd m) := by
     ext a b
-    have hb : Fin.natAdd m b ≠ replaceActivityBit := nat_add_ne_cast_add2 _ _
-    have ha : Fin.natAdd m a ≠ replaceActivityBit := nat_add_ne_cast_add2 _ _
+    have hb : Fin.natAdd m b ≠ rowIdx := nat_add_ne_cast_add2 _ _
+    have ha : Fin.natAdd m a ≠ rowIdx := nat_add_ne_cast_add2 _ _
     simp [M'', M', toBlocks₂₂, updateCol_ne hb, updateRow_ne ha]
-  rw [h21, det_fromBlocks_zero₂₁, hEleven, hPowTwentyTwo, det_diagonal,
+  rw [h21, det_fromBlocks_zero₂₁, hBlock11, hBlock22, det_diagonal,
     ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k), if_pos rfl, one_mul,
     Finset.prod_congr rfl fun i hi => if_neg (Finset.ne_of_mem_erase hi)]
   ring

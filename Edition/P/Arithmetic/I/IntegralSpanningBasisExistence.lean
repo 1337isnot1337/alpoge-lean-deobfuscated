@@ -73,7 +73,7 @@ theorem exists_integral_spanning_basis {g d : ℕ} (hg : 2 ≤ g) (F : Type) [Fi
   have hBasisIndep3 : LinearIndependent F b' := by
     have h := b.linearIndependent.map' (descendedPluricanonicalSpace F (AlgebraicClosure F) L x 4).subtype (Submodule.ker_subtype _)
     exact h
-  have hBasicBound : FunctionFields.derivativeWrt F x x = 1 := (algebraMap K L).injective (by
+  have hDiffSelf : FunctionFields.derivativeWrt F x x = 1 := (algebraMap K L).injective (by
     rw [differential_base_change (AlgebraicClosure F) L hx,
       FunctionFields.derivative_self (separating_of_transcendental_map (AlgebraicClosure F) L hx), map_one])
   obtain ⟨T, hT⟩ := exists_good_reduction_almost_all (AlgebraicClosure F) L hx (I := Unit)
@@ -82,44 +82,44 @@ theorem exists_integral_spanning_basis {g d : ℕ} (hg : 2 ≤ g) (F : Type) [Fi
       Submodule.span F (Set.range u) = descendedPluricanonicalSpace F (AlgebraicClosure F) L x 4 ∧
       localIntegralSpan l u = r.levelLattice x 4 ∧ (l ∉ T → u = b') := by
     intro l hl
-    by_cases hLogT : l ∈ T
-    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hLiesOver6, hGood⟩ := hS l hl
-      obtain ⟨z, hz⟩ := hGood.exists_separating_reduction
-      obtain ⟨e, -, he⟩ := hGood.exists_integral_section_basis hx hz 4
-      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hLiesOver6, hGood, z, hz⟩
+    by_cases hMem190 : l ∈ T
+    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hRing2, hPrimitive10⟩ := hS l hl
+      obtain ⟨z, hz⟩ := hPrimitive10.exists_separating_reduction
+      obtain ⟨e, -, he⟩ := hPrimitive10.exists_integral_section_basis hx hz 4
+      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hRing2, hPrimitive10, z, hz⟩
       let σ := finCongr hr
-      have hSpan : Submodule.span F (Set.range fun a => (e (σ.symm a) : K)) =
+      have hSpanEq : Submodule.span F (Set.range fun a => (e (σ.symm a) : K)) =
           descendedPluricanonicalSpace F (AlgebraicClosure F) L x 4 := by
         refine Eq.trans ?_ (span_range_basis_coe e)
         congr 1
         exact σ.symm.surjective.range_comp fun a => (e a : K)
-      refine ⟨r, _, hSpan, localIntegralSpan_eq_unitSublattice r hSpan fun c => ?_, fun h => absurd hLogT h⟩
+      refine ⟨r, _, hSpanEq, localIntegralSpan_eq_unitSublattice r hSpanEq fun c => ?_, fun h => absurd hMem190 h⟩
       have hs : ∑ a, c a • (e (σ.symm a) : K) = ∑ a, (c ∘ σ) a • (e a : K) := by
         rw [← Equiv.sum_comp σ]
         simp only [Function.comp_apply, Equiv.symm_apply_apply]
       rw [hs]
       refine (he (c ∘ σ)).trans ⟨fun h a => ?_, fun h a => h (σ a)⟩
       simpa using h (σ.symm a)
-    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hLiesOver6, hGood, hprim, hPairing⟩ := hT l hLogT
-      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hLiesOver6, hGood, x, hprim⟩
-      have h1 : ∀ a, b' a / FunctionFields.derivativeWrt F x x ^ 4 = b' a := fun a => by rw [hBasicBound, one_pow, div_one]
+    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hRing2, hPrimitive10, hprim, hSpec⟩ := hT l hMem190
+      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hRing2, hPrimitive10, x, hprim⟩
+      have h1 : ∀ a, b' a / FunctionFields.derivativeWrt F x x ^ 4 = b' a := fun a => by rw [hDiffSelf, one_pow, div_one]
       have ho : R.HasIndependentReductions fun a => algebraMap K L (b' a / FunctionFields.derivativeWrt F x x ^ 4) := by
-        simpa only [h1] using hPairing ()
+        simpa only [h1] using hSpec ()
       exact ⟨r, b', hSpanBasis, localIntegralSpan_eq_unitSublattice r hSpanBasis
         (FrobeniusPointReduction.HasIndependentReductions.integral_sum_iff_coeff_mem (fun a => (b a).2) ho), fun _ => rfl⟩
   choose r u hu hloc hTPow using key
   let U : HeightOneSpectrum (𝓞 F) → Fin (7 * (g - 1)) → K := fun l => if hl : l ∈ S then b' else u l hl
   have hUS : ∀ l ∈ S, U l = b' := fun l hl => by simp [U, hl]
   have hU : ∀ l (hl : l ∉ S), U l = u l hl := fun l hl => by simp [U, hl]
-  obtain ⟨e, he, heAux⟩ := exists_global_local_span_generators hd b' hBasisIndep3 U (fun l => by
+  obtain ⟨e, he, hESpec⟩ := exists_global_local_span_generators hd b' hBasisIndep3 U (fun l => by
       by_cases h : l ∈ S
       · rw [hUS l h]
       · rw [hU l h, hu l h, hSpanBasis]) T (fun l hl => by
       by_cases h : l ∈ S
       · rw [hUS l h]
       · rw [hU l h, hTPow l h hl])
-  obtain ⟨J, hIndexJ⟩ := exists_product_height_bound_of_finite (F := F) (m := 8 * g - 8) e
-  refine ⟨x, hx, r, J, e, ⟨⟨he.trans hSpanBasis, hIndexJ⟩, fun l hl => ?_⟩⟩
-  exact (heAux l).trans (by rw [hU l hl, hloc l hl])
+  obtain ⟨J, hJSpec⟩ := exists_product_height_bound_of_finite (F := F) (m := 8 * g - 8) e
+  refine ⟨x, hx, r, J, e, ⟨⟨he.trans hSpanBasis, hJSpec⟩, fun l hl => ?_⟩⟩
+  exact (hESpec l).trans (by rw [hU l hl, hloc l hl])
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

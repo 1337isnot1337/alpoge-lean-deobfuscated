@@ -94,7 +94,7 @@ structure IntegralGraphData {F : Type} [Field F] [NumberField F] (q r K : ℕ) (
   rel : ∀ i, eval z (auxiliaryPolynomialSystem r K (shearPolynomial j G) s₀ n₀ M i) = 0
   shift : j ≤ finrank ℚ F + q
   lead : eval ![0, 1] (shearPolynomial j G) ≠ 0
-  value_ne_zero_iff_isUnitAt2 : shearedFormValue j G z ≠ 0
+  hFormNe2 : shearedFormValue j G z ≠ 0
   ne : s₀ ≠ 0 ∧ n₀ ≠ 0 ∧ M ≠ 0 ∧ z (.inl 0) ≠ 0 ∧ z (.inl 7) ≠ 0
   coeff : ∀ i, logHouse ((shearPolynomial j G).coeff i) ≤
       H + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)
@@ -189,7 +189,7 @@ theorem number_field_constant_bounds : NumberFieldConstantBounds := by
   have hd := one_le_finrank F
   have hL := logRootDiscriminant_nonneg F
   have hLogFinrankNonneg : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hd
-  have hProdBound : 0 ≤ Real.log (finrank ℚ F) * logRootDiscriminant F := mul_nonneg hLogFinrankNonneg hL
+  have hLogNonneg80 : 0 ≤ Real.log (finrank ℚ F) * logRootDiscriminant F := mul_nonneg hLogFinrankNonneg hL
   refine ⟨hL, ?_, ?_, ?_, ?_⟩
   · unfold idealApproximationConstant
     have h1 : (1 : ℝ) ≤ (finrank ℚ F : ℝ) ^ 2 := one_le_pow₀ hd
@@ -228,7 +228,7 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem integerLogHeight_norm (x : 𝓞 F) (hx : x ≠ 0) :
     ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) = Real.log |((Algebra.norm ℤ x : ℤ) : ℝ)| := by
-  have h1 := ArithmeticCore.F.LogHouse.one_le_abs_norm_of_ne_zero2 x hx
+  have h1 := ArithmeticCore.F.HeightLemmas3.one_le_abs_norm_of_ne_zero2 x hx
   unfold ArithmeticCore.integerLogHeight
   rw [max_eq_right h1]
 
@@ -384,8 +384,8 @@ theorem product_relation_of_remainder (hR : boundedIntegralRemainder) (hC : Numb
       have hb1 := le_max_left 1 (house (β : F))
       have hrel : ((c * β : 𝓞 F) : F) * φ = (s₀ : F) - ((ζ - c * φ : 𝓞 F) : F) * β := by
         rw [← hζ]; push_cast; ring
-      have hProdBound := place_mul2 w ((c * β : 𝓞 F) : F) (φ : F)
-      rw [hrel] at hProdBound
+      have hLogNonneg80 := place_mul2 w ((c * β : 𝓞 F) : F) (φ : F)
+      rw [hrel] at hLogNonneg80
       have hsub := place_sub_le2 w (s₀ : F) (((ζ - c * φ : 𝓞 F) : F) * β)
       rw [place_mul2] at hsub
       have hr := hc w

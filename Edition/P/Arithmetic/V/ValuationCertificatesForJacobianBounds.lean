@@ -149,8 +149,8 @@ theorem exists_valuation_case_of_restriction (hLocal52 : ∀ O : ValuationSubrin
     refine ⟨.const a⁻¹, hV, ?_, ?_⟩
     · simp [checkedIntegralTests, hV, integralTests]
     · simpa [checkedStrictTests, hV, strictTests] using hlt
-  obtain ⟨u, y, hE, hIndexJ, hy0, hq, hCases⟩ := hLocal52 O hk
-  rcases hCases with ⟨hu, rfl⟩ | ⟨x, hx, rfl | ⟨j, ⟨b, l, hb, hWitness, hmax⟩, rfl⟩⟩
+  obtain ⟨u, y, hE, hIndexJ, hy0, hq, hUSpec⟩ := hLocal52 O hk
+  rcases hUSpec with ⟨hu, rfl⟩ | ⟨x, hx, rfl | ⟨j, ⟨b, l, hb, hWitness, hmax⟩, rfl⟩⟩
   · have hV : IsStandard Δ D E (.unit u : ModelValuationCase Δ (p := p)) := ⟨hIndexJ, hE⟩
     refine ⟨.unit u, hV, ?_, ?_⟩
     · simp only [checkedIntegralTests, hV, ↓reduceIte, integralTests, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
@@ -226,19 +226,19 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
       m * (Real.log (w (z.val (logJacobian4 D u))) -
         if ∃ i, w (z.val (u i)) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
   have hN1 : (1 : ℝ) < Ideal.absNorm w.maximalIdeal.asIdeal := one_lt_abs_norm_maximal_ideal3 w
-  have hLogNormBound : 0 < Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := Real.log_pos hN1
-  have hNPos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := inv_pos.2 (zero_lt_one.trans hN1)
+  have hLogPos : 0 < Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) := Real.log_pos hN1
+  have hInvNormPos : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := inv_pos.2 (zero_lt_one.trans hN1)
   have hValPos13 : logJacobian4 D u ≠ 0 := (jacobian_ne_zero_and_frame_mem Δ D E hc hu).1
-  have hWeighted : 0 < w (z.val (logJacobian4 D u)) := FinitePlace.pos_iff.2 (val_ne_zero_of_inv_mem z hIndexJ hJ' hValPos13)
+  have hValPos : 0 < w (z.val (logJacobian4 D u)) := FinitePlace.pos_iff.2 (val_ne_zero_of_inv_mem z hIndexJ hJ' hValPos13)
   have hL : Δ.level ≠ 0 := Δ.levelPos.ne'
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hFin4 : (∀ i, w (z.val (f i)) ^ Δ.level ≤
+  have hBoundImp : (∀ i, w (z.val (f i)) ^ Δ.level ≤
       (w (z.val (logJacobian4 D u)) ^ m * (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ ^ m) ^ Δ.level) →
       Real.log (⨆ i, w (z.val (f i))) ≤ m * (Real.log (w (z.val (logJacobian4 D u))) -
         if ∃ i, w (z.val (u i)) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
     intro h
-    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hBoundNonneg10 (mul_pos (pow_pos hWeighted m) (pow_pos hNPos m)).le h
-    rw [Real.log_mul (pow_pos hWeighted m).ne' (pow_pos hNPos m).ne', Real.log_pow, Real.log_pow, Real.log_inv] at hS
+    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hBoundNonneg10 (mul_pos (pow_pos hValPos m) (pow_pos hInvNormPos m)).le h
+    rw [Real.log_mul (pow_pos hValPos m).ne' (pow_pos hInvNormPos m).ne', Real.log_pow, Real.log_pow, Real.log_inv] at hS
     split_ifs <;> nlinarith
   have hA' : ∀ a ∈ integralTests Δ D m f c, a ∈ z.A ∧ w (z.val a) ≤ 1 := fun a ha =>
     hA a (by simpa only [checkedIntegralTests, hc, ↓reduceIte] using ha)
@@ -256,13 +256,13 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
       exact Matrix.det_eq_zero_of_column_eq_zero i fun a => by simp [h0]
     have hw1 : ∀ i, w (z.val (u' i)) = 1 := by
       intro i
-      obtain ⟨ha, hA7⟩ := hA' (u' i) (by simp [integralTests])
+      obtain ⟨ha, hValLe⟩ := hA' (u' i) (by simp [integralTests])
       obtain ⟨hb, hb1⟩ := hA' (u' i)⁻¹ (by simp [integralTests])
-      have hNonzero : z.val (u' i) ≠ 0 := val_ne_zero_of_inv_mem z ha hb (hu0 i)
-      rw [val_inv_of_mem z ha hb, map_inv₀, inv_le_one₀ (FinitePlace.pos_iff.2 hNonzero)] at hb1
-      exact le_antisymm hA7 hb1
+      have hValNeZero : z.val (u' i) ≠ 0 := val_ne_zero_of_inv_mem z ha hb (hu0 i)
+      rw [val_inv_of_mem z ha hb, map_inv₀, inv_le_one₀ (FinitePlace.pos_iff.2 hValNeZero)] at hb1
+      exact le_antisymm hValLe hb1
     have hno : ¬ ∃ i, w (z.val (u' i)) ≠ 1 := not_exists.2 fun i h => h (hw1 i)
-    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hBoundNonneg10 (pow_pos hWeighted m).le fun i => by
+    have hS := log_iSup_le_of_pow_le w (fun i => z.val (f i)) hL hBoundNonneg10 (pow_pos hValPos m).le fun i => by
       have hq := hA' (differenceQuotient Δ D m f u' 1 i) (by simp [integralTests])
       refine (coeff_pow_le_of_quotient_bound Δ D m f z w u' 1 i (one_mem _) one_ne_zero hq.1 hq.2 (hf i) hIndexJ hValPos13).trans ?_
       rw [val_one2, map_one, one_pow, mul_one, pow_mul]
@@ -273,38 +273,38 @@ theorem finite_place_bound_of_valuation_case {F : Type} [Field F] [NumberField F
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
     obtain ⟨hxA, hx1⟩ := hB' x (by simp [strictTests])
-    have hxLe := place_le_inv_norm_of_lt_one w hx1
-    refine hFin4 fun i => ?_
+    have hWBound := place_le_inv_norm_of_lt_one w hx1
+    refine hBoundImp fun i => ?_
     have hq := hA' (differenceQuotient Δ D m f u' (x ^ Δ.level) i) (by simp [integralTests])
     refine (coeff_pow_le_of_quotient_bound Δ D m f z w u' (x ^ Δ.level) i (pow_mem hxA _) (pow_ne_zero _ hc.2.2) hq.1 hq.2 (hf i)
       hIndexJ hValPos13).trans ?_
     have hxp : (w (z.val x) ^ Δ.level) ^ m ≤ ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ ^ m) ^ Δ.level := by
       rw [← pow_mul, ← pow_mul, mul_comm]
-      exact pow_le_pow_left₀ (apply_nonneg w _) hxLe _
+      exact pow_le_pow_left₀ (apply_nonneg w _) hWBound _
     rw [val_pow_of_mem4 z hxA, map_pow, pow_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_left hxp (pow_nonneg (pow_nonneg hWeighted.le _) _)
+    exact mul_le_mul_of_nonneg_left hxp (pow_nonneg (pow_nonneg hValPos.le _) _)
   | eqn u' j b l =>
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
-    obtain ⟨-, -, hEl⟩ := hc
-    have he0 : normalizedEquationValue Δ j b l ≠ 0 := div_ne_zero hEl (pow_ne_zero _ (Y.x_ne b))
-    obtain ⟨heAux3, he1⟩ := hB' (normalizedEquationValue Δ j b l) (by simp [strictTests])
-    have hg := hSystem7 j b l hEl (fun i => hA' (Y.x i / Y.x b) (by simp [integralTests]))
-      (fun l' => hA' (equationValue Δ j l' / equationValue Δ j l) (by simp [integralTests])) heAux3 he1
+    obtain ⟨-, -, hNumNeZero⟩ := hc
+    have he0 : normalizedEquationValue Δ j b l ≠ 0 := div_ne_zero hNumNeZero (pow_ne_zero _ (Y.x_ne b))
+    obtain ⟨hEMem, he1⟩ := hB' (normalizedEquationValue Δ j b l) (by simp [strictTests])
+    have hg := hSystem7 j b l hNumNeZero (fun i => hA' (Y.x i / Y.x b) (by simp [integralTests]))
+      (fun l' => hA' (equationValue Δ j l' / equationValue Δ j l) (by simp [integralTests])) hEMem he1
     have hg' : w (z.val (normalizedEquationValue Δ j b l)) ^ Δ.weight j ≤
         ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹) ^ Δ.level := by
       rw [inv_pow, ← one_div, le_div_iff₀ (pow_pos (zero_lt_one.trans hN1) _)]
       exact hg
-    refine hFin4 fun i => ?_
+    refine hBoundImp fun i => ?_
     have hq := hA' (differenceQuotient Δ D m f u' (normalizedEquationValue Δ j b l ^ Δ.weight j) i) (by simp [integralTests])
-    have h := coeff_pow_le_of_quotient_bound Δ D m f z w u' (normalizedEquationValue Δ j b l ^ Δ.weight j) i (pow_mem heAux3 _)
+    have h := coeff_pow_le_of_quotient_bound Δ D m f z w u' (normalizedEquationValue Δ j b l ^ Δ.weight j) i (pow_mem hEMem _)
       (pow_ne_zero _ he0) hq.1 hq.2 (hf i) hIndexJ hValPos13
-    rw [val_pow_of_mem4 z heAux3, map_pow] at h
+    rw [val_pow_of_mem4 z hEMem, map_pow] at h
     calc _ ≤ w (z.val (logJacobian4 D u')) ^ (m * Δ.level) * (w (z.val (normalizedEquationValue Δ j b l)) ^ Δ.weight j) ^ m := h
       _ ≤ w (z.val (logJacobian4 D u')) ^ (m * Δ.level) *
             (((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹) ^ Δ.level) ^ m :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (pow_nonneg (apply_nonneg w _) _) hg' m)
-            (pow_nonneg hWeighted.le _)
+            (pow_nonneg hValPos.le _)
       _ = _ := by ring
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.JacobianHeightComparison

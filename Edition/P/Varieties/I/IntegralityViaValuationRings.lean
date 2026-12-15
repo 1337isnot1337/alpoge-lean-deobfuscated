@@ -62,8 +62,8 @@ theorem exists_unit_integral_scaling {B R : Type} [CommRing B] [Field R] [Algebr
   let φ : S →+* O := S.val.toRingHom.codRestrict O fun s => hS s.1 s.2
   let q : Ideal S := (IsLocalRing.maximalIdeal O).comap φ
   have hq : ∀ s : S, s ∈ q ↔ O.valuation s.1 < 1 := fun s => O.valuation_lt_one_iff (φ s)
-  have exists_finite_type_of_affine : Algebra.FiniteType B S := Algebra.FiniteType.adjoin_of_finite (Set.finite_range y)
-  have meanVector : ∀ j, y j ∈ S := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
+  have hFiniteType : Algebra.FiniteType B S := Algebra.FiniteType.adjoin_of_finite (Set.finite_range y)
+  have hYMem : ∀ j, y j ∈ S := fun j => Algebra.subset_adjoin ⟨j, rfl⟩
   let I : Ideal S := (q.under B).map (algebraMap B S)
   have it : ∀ s (m : s ∈ S), IsIntegral B (Ideal.Quotient.mk I ⟨s, m⟩) := fun s m => by
     induction m using Algebra.adjoin_induction with
@@ -72,9 +72,9 @@ theorem exists_unit_integral_scaling {B R : Type} [CommRing B] [Field R] [Algebr
       refine isIntegral_quotient_of_monic_in_primes I _ fun p hp le => ?_
       obtain ⟨O', c⟩ := exists_valuationSubring_of_prime3 S.val.toRingHom Subtype.val_injective p
       obtain ⟨P, a, b⟩ := H O' (fun a => ⟨(c (algebraMap B S a)).1, fun k => (c (algebraMap B S a)).2.2
-        (le (Ideal.mem_map_of_mem _ (Ideal.mem_comap.2 ((hq _).2 k))))⟩) (fun j => (c ⟨y j, meanVector j⟩).1) j
+        (le (Ideal.mem_map_of_mem _ (Ideal.mem_comap.2 ((hq _).2 k))))⟩) (fun j => (c ⟨y j, hYMem j⟩).1) j
       refine ⟨P, a, (c _).2.1 ?_⟩
-      exact (congrArg (fun t => O'.valuation t < 1) (aeval_algHom_apply S.val ⟨y j, meanVector j⟩ P)).mp b
+      exact (congrArg (fun t => O'.valuation t < 1) (aeval_algHom_apply S.val ⟨y j, hYMem j⟩ P)).mp b
     | algebraMap r => exact isIntegral_algebraMap
     | add x y _ _ a b => exact a.add b
     | mul x y _ _ a b => exact a.mul b
@@ -84,7 +84,7 @@ theorem exists_unit_integral_scaling {B R : Type} [CommRing B] [Field R] [Algebr
   obtain ⟨r, a, b, c⟩ := Algebra.zariskisMainProperty_iff.1
     (Algebra.ZariskisMainProperty.of_finiteType_of_weaklyQuasiFiniteAt (R := B) q)
   refine ⟨r.1, ((O.valuation_le_one_iff _).2 (hS _ r.2)).eq_of_not_lt fun k => a ((hq r).2 k), b.map S.val, fun j => ?_⟩
-  exact (c ⟨y j, meanVector j⟩).imp fun m k => k.map S.val
+  exact (c ⟨y j, hYMem j⟩).imp fun m k => k.map S.val
 
 theorem fin {N : ℕ} {K R : Type} [Field K] [Field R] [Algebra K R] (B : Subalgebra K R)
     (O : ValuationSubring R) (y : Fin N → R) (dom : ∀ a ∈ B, a ∈ O ∧ (O.valuation a = 1 → a⁻¹ ∈ B))
@@ -96,8 +96,8 @@ theorem fin {N : ℕ} {K R : Type} [Field K] [Field R] [Algebra K R] (B : Subalg
     ⟨(h ⟨a, m⟩).1, fun e => (dom a m).2 (((O.valuation_le_one_iff _).2 (dom a m).1).eq_of_not_lt fun k =>
       ((h ⟨a, m⟩).2 k).ne e)⟩
   obtain ⟨m, c⟩ := c j
-  have hrZeroCond : r ≠ 0 := fun z => by rw [z, map_zero] at a; exact zero_ne_one a
+  have hRNeZero : r ≠ 0 := fun z => by rw [z, map_zero] at a; exact zero_ne_one a
   have := mul_mem (pow_mem ((dom r (ib r b)).2 a) m) (ib _ c)
-  rwa [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hrZeroCond, one_pow, one_mul] at this
+  rwa [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hRNeZero, one_pow, one_mul] at this
 
 end ProjectiveVarieties2.G.IntegralityViaValuations

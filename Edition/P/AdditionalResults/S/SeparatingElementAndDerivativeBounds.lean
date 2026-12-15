@@ -86,20 +86,20 @@ theorem pderiv_mul_eq_aeval_of_integral (i : AlgebraicIndependent k y) [FiniteDi
     obtain ⟨O, c, d⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn (R := (integralClosure _ L).toSubring) n
     have w : ∀ P : MvPolynomial τ k, aeval y P ∈ O := fun P => c ((integralClosure _ L).algebraMap_mem P)
     exact d (u O (fun c => aeval_C y c ▸ w (C c)) fun j => aeval_X (R := k) y j ▸ w (X j))
-  have hSupported7 := it θ fun O c d => (h O c d).1
+  have hIt := it θ fun O c d => (h O c d).1
   have m : a ∈ (Algebra.traceForm K L).dualSubmodule (Subalgebra.toSubmodule (Algebra.adjoin (MvPolynomial τ k) {θ})) := fun b u =>
     Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace
-      ((it a fun O c d => (h O c d).2).mul (adjoin_le_integralClosure hSupported7 u))))
+      ((it a fun O c d => (h O c d).2).mul (adjoin_le_integralClosure hIt u))))
   rw [traceForm_dualSubmodule_adjoin _ K (by
-    rw [← adjoin_simple_toSubalgebra_of_isAlgebraic (Algebra.IsAlgebraic.isAlgebraic θ), p, top_toSubalgebra]) hSupported7,
+    rw [← adjoin_simple_toSubalgebra_of_isAlgebraic (Algebra.IsAlgebraic.isAlgebraic θ), p, top_toSubalgebra]) hIt,
     Algebra.adjoin_singleton_eq_range_aeval] at m
   obtain ⟨_, ⟨q, rfl⟩, rfl⟩ := m
-  obtain ⟨g, u⟩ := minpoly.isIntegrallyClosed_dvd hSupported7 ((optionEquivLeft_eval_eq_aeval χ).trans e)
+  obtain ⟨g, u⟩ := minpoly.isIntegrallyClosed_dvd hIt ((optionEquivLeft_eval_eq_aeval χ).trans e)
   have s := (Algebra.IsSeparable.isSeparable K θ).aeval_derivative_ne_zero (minpoly.aeval K θ)
   refine ⟨(optionEquivLeft k τ).symm (g * q), ?_⟩
   rw [← optionEquivLeft_eval_eq_aeval, ← optionEquivLeft_eval_eq_aeval, AlgEquiv.apply_symm_apply, optionEquivLeft_pderiv_none4, u]
   show Polynomial.aeval θ _ * ((Polynomial.aeval θ (minpoly K θ).derivative)⁻¹ * Polynomial.aeval θ q) = Polynomial.aeval θ _
-  rw [minpoly.isIntegrallyClosed_eq_field_fractions' K hSupported7, Polynomial.derivative_map, Polynomial.aeval_map_algebraMap] at s ⊢
+  rw [minpoly.isIntegrallyClosed_eq_field_fractions' K hIt, Polynomial.derivative_map, Polynomial.aeval_map_algebraMap] at s ⊢
   rw [Polynomial.derivative_mul, map_add, map_mul, map_mul, map_mul, minpoly.aeval, zero_mul, add_zero, mul_mul_mul_comm,
     mul_inv_cancel₀ s, one_mul]
 theorem normalize_with_positions [Fintype ι] {x : ι → L} (htPos2 : ∀ b : L, ∃ G H : MvPolynomial ι k, aeval x H ≠ 0 ∧ b = aeval x G / aeval x H) (e : τ → ι)
@@ -127,15 +127,15 @@ theorem normalize_with_positions [Fintype ι] {x : ι → L} (htPos2 : ∀ b : L
   let q : Option τ → MvPolynomial ι k := fun o => o.elim (∑ j, n j • (rename e r * X j)) (X ∘ e)
   have ev : (fun o => aeval x (q o)) = fun o => o.elim (∑ j, n j • (aeval (x ∘ e) r * x j)) (x ∘ e) := funext fun o => by
     cases o <;> simp [q, aeval_rename]
-  have quadratic_limit_of_bounded_defect : ∀ o, (q o).totalDegree ≤ d := fun o => by
+  have hQDeg : ∀ o, (q o).totalDegree ≤ d := fun o => by
     cases o
     · exact totalDegree_finsetSum_le fun j _ => (totalDegree_smul_le _ _).trans ((totalDegree_mul _ _).trans
         ((Nat.add_le_add (totalDegree_rename_le _ _) (totalDegree_X _).le).trans hDegLe55))
     · exact (totalDegree_X _).trans_le (by omega)
-  obtain ⟨χ, z, c, u⟩ := g2 q quadratic_limit_of_bounded_defect fun h => (AlgebraicIndependent.option_iff.1 (ev ▸ h)).2
+  obtain ⟨χ, z, c, u⟩ := g2 q hQDeg fun h => (AlgebraicIndependent.option_iff.1 (ev ▸ h)).2
     (isAlgebraic_adjoin_iff.1 (Algebra.IsAlgebraic.isAlgebraic (R := K) _))
   obtain ⟨ψ, c', v, w⟩ := exists_relation_pderiv_ne_zero3 i z (ev ▸ u)
-  refine ⟨bind₁ q (pderiv none ψ) * rename e r, (totalDegree_mul _ _).trans (Nat.add_le_add ((totalDegree_bind_le_mul quadratic_limit_of_bounded_defect _).trans
+  refine ⟨bind₁ q (pderiv none ψ) * rename e r, (totalDegree_mul _ _).trans (Nat.add_le_add ((totalDegree_bind_le_mul hQDeg _).trans
     (Nat.mul_le_mul_right _ ((totalDegree_pderiv_le6 _ _).trans (c'.trans c)))) ((totalDegree_rename_le _ _).trans (by omega))), ?_, fun a h => ?_⟩
   · rw [map_mul, aeval_bind₁, ev, aeval_rename]; exact mul_ne_zero w hEvalNe37
   obtain ⟨A, s⟩ := pderiv_mul_eq_aeval_of_integral (a := aeval (x ∘ e) r * a) i p (fun O c d => ⟨sum_mem fun j _ => by

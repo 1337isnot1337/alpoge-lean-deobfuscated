@@ -61,10 +61,10 @@ private theorem is_algebraic_adjoin_of_alg_of_size4 {τ K : Type} [Field K] [Cha
   by_contra hx
   have hind : AlgebraicIndependent ℚ fun o : Option τ => o.elim x y :=
     (hy.option_iff_transcendental x).mpr hx
-  have hDataZ : AlgebraicIndependent ℤ fun o : Option τ => o.elim x y :=
+  have hAlgIndep : AlgebraicIndependent ℤ fun o : Option τ => o.elim x y :=
     hind.restrictScalars (K := ℚ) (algebraMap ℤ ℚ).injective_int
   obtain ⟨H, hH, -, h0⟩ := h
-  exact hH (hDataZ (h0.trans (map_zero _).symm))
+  exact hH (hAlgIndep (h0.trans (map_zero _).symm))
 
 private theorem eval₂_mem {σ K : Type} [Field K] [CharZero K] (L : IntermediateField ℚ K)
     (v : σ → K) (hWitness : ∀ i, v i ∈ L) (q : MvPolynomial σ ℤ) :
@@ -133,7 +133,7 @@ private theorem sum_nat_abs_coeff_rename_injective {σ τ : Type} (f : σ → τ
 
 private theorem iterate_le_iterate_of_le11 {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (hij : i ≤ j) (b : ℕ) :
     G^[i] b ≤ G^[j] b := by
-  have hInd2 : ∀ m c, c ≤ G^[m] c := by
+  have hIterGe2 : ∀ m c, c ≤ G^[m] c := by
     intro m
     induction m with
     | zero => intro c; rfl
@@ -143,10 +143,10 @@ private theorem iterate_le_iterate_of_le11 {G : ℕ → ℕ} (hG : Good G) {i j 
       exact (ih c).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 _) |>.trans' (by omega))
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [Function.iterate_add_apply]
-  exact (hG.1.iterate i) (hInd2 k b)
+  exact (hG.1.iterate i) (hIterGe2 k b)
 
 theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
-  intro dual additionLawsExistIff h G G' hL hsize hS hmonic hInj5 hConstruction9 g K ι _ _ _ a n Y w hcard hY hw htop
+  intro dual hAddLaws h G G' hL hsize hS hmonic hInj hConstruction g K ι _ _ _ a n Y w hcard hY hw htop
   classical
   obtain ⟨hG, hGG'⟩ := hL
   let c : Empty → K := fun k => k.elim
@@ -186,7 +186,7 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
   have : Algebra.IsIntegral ℚ (gen c) := by rw [hbot]; infer_instance
   have hbasis : IsTranscendenceBasis (gen c) T :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (gen c)).1 hTransBasis9
-  obtain ⟨D, hRestrict2, hDual⟩ := dual K (gen c) (a + n) T hbasis
+  obtain ⟨D, hDualFirst, hDualSecond⟩ := dual K (gen c) (a + n) T hbasis
   have hfg : (⊤ : IntermediateField (gen c) K).FG := by
     refine ⟨(Set.finite_range w').toFinset, ?_⟩
     rw [Set.Finite.coe_toFinset, eq_top_iff]
@@ -195,7 +195,7 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
         (IntermediateField.adjoin (gen c) (Set.range w')).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.mpr (IntermediateField.subset_adjoin (gen c) (Set.range w'))
     exact h1 (hmem z)
-  let extendPoints : ArithmeticCore.V.DerivationFrame :=
+  let instData : ArithmeticCore.V.DerivationFrame :=
     { K := K
       κ := gen c
       finiteSet := ⟨(Set.finite_range c).toFinset, by rw [Set.Finite.coe_toFinset]⟩
@@ -204,9 +204,9 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
       T := T
       basis := hbasis
       D := D
-      vertical := hRestrict2
-      dual := hDual }
-  have hTransfer26 : Field.Sized2 (3 * g + 1) extendPoints Y c w' := by
+      vertical := hDualFirst
+      dual := hDualSecond }
+  have hValid : Field.Sized2 (3 * g + 1) instData Y c w' := by
     refine ⟨hY, rfl, ?_, ?_, fun k => k.elim, fun l => alg_of_size_mono3 (hAlgSize10 l) (by omega),
       fun i => alg_of_size_mono3 (alg_of_size_one_coord Y (e i)) (by omega)⟩
     · change IntermediateField.adjoin ℚ (Set.range (Sum.elim c w')) = ⊤
@@ -216,10 +216,10 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
         Fintype.card ((Fin a ⊕ Fin n) ⊕ ι) + (a + n) ≤ 3 * g + 1
       simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_empty]
       omega
-  obtain ⟨ϑ, W, hComparisonStep, hFrame, hWAux, hRoot5, -, -, hrep⟩ := hmonic (3 * g + 1) extendPoints _ _ _ Y c w' hTransfer26
+  obtain ⟨ϑ, W, hComparison, hFrame, hWAux, hRoot, -, -, hrep⟩ := hmonic (3 * g + 1) instData _ _ _ Y c w' hValid
   let x : ℕ → K := fun k => if hk : k < a + n then T ⟨k, hk⟩ else if k = a + n then ϑ else 0
-  have hxScale : ∀ i : Fin (a + n), x i = T i := fun i => by simp [x, i.isLt]
-  have hxFamily : x (a + n) = ϑ := by simp [x]
+  have hxEqT : ∀ i : Fin (a + n), x i = T i := fun i => by simp [x, i.isLt]
+  have hxLast : x (a + n) = ϑ := by simp [x]
   let φ : Empty ⊕ Fin (a + n) → ℕ := Sum.elim (fun k => k.elim) fun i => (i : ℕ)
   have hφ : Function.Injective φ := by
     rintro (k | i) (k' | i') hii
@@ -231,11 +231,11 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
     funext k
     rcases k with k | i
     · exact k.elim
-    · exact hxScale i
-  have hRenameCoeff := fun k => (additionLawsExistIff [] []).2.2.2.2.2.2 (rename φ (W.coeff k))
+    · exact hxEqT i
+  have hRenameCoeff := fun k => (hAddLaws [] []).2.2.2.2.2.2 (rename φ (W.coeff k))
   choose r hr using hRenameCoeff
-  let weight_const_eq_mul_sum : List SearchProcedure2 := (List.range W.natDegree).map r
-  have hSupportSubset : ∀ p ∈ weight_const_eq_mul_sum, ∀ m ∈ p, ∀ i ∈ m.2, i < a + n := by
+  let procList : List SearchProcedure2 := (List.range W.natDegree).map r
+  have hIdxLt : ∀ p ∈ procList, ∀ m ∈ p, ∀ i ∈ m.2, i < a + n := by
     intro p hp m hm i hi
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hp
     have hsupp := (hr k).2.2 m hm
@@ -246,57 +246,57 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
     rcases v with v | v
     · exact v.elim
     · exact v.isLt
-  have hVal2 : ∀ k, SearchProcedure2.val x (r k) = evaluationHom2 c T (W.coeff k) := by
+  have hValEq : ∀ k, SearchProcedure2.val x (r k) = evaluationHom2 c T (W.coeff k) := by
     intro k
-    rw [(additionLawsExistIff (r k) []).2.2.2.2.2.1 K x, (hr k).1, aeval_rename, hxφ]
+    rw [(hAddLaws (r k) []).2.2.2.2.2.1 K x, (hr k).1, aeval_rename, hxφ]
     rfl
-  have hW : (SearchProcedure2.monicPolynomial (a + n) weight_const_eq_mul_sum).val x = 0 := by
-    rw [val_monic_polynomial x (a + n) weight_const_eq_mul_sum hSupportSubset, sum_zip_idx_map_range r (fun p k => SearchProcedure2.val x p * x (a + n) ^ k)]
-    simp only [weight_const_eq_mul_sum, List.length_map, List.length_range, hVal2, hxFamily]
-    have h1 : evalCoeffPoly c T ϑ W = 0 := hRoot5
+  have hW : (SearchProcedure2.monicPolynomial (a + n) procList).val x = 0 := by
+    rw [val_monic_polynomial x (a + n) procList hIdxLt, sum_zip_idx_map_range r (fun p k => SearchProcedure2.val x p * x (a + n) ^ k)]
+    simp only [procList, List.length_map, List.length_range, hValEq, hxLast]
+    have h1 : evalCoeffPoly c T ϑ W = 0 := hRoot
     rw [evalCoeffPoly, Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hWAux.coeff_natDegree,
       map_one, one_mul] at h1
     rw [← h1, add_comm]
   have hind : AlgebraicIndependent ℚ fun i : Fin (a + n) => x i := by
-    have : (fun i : Fin (a + n) => x i) = T := funext hxScale
+    have : (fun i : Fin (a + n) => x i) = T := funext hxEqT
     rw [this]
     exact hT
   let L : IntermediateField ℚ K := gen fun i : Fin (a + n + 1) => x i
-  have hTLe4 : ∀ i, T i ∈ L := fun i => by
+  have hTMemL : ∀ i, T i ∈ L := fun i => by
     have h1 := IntermediateField.subset_adjoin ℚ (Set.range fun i : Fin (a + n + 1) => x i)
       ⟨Fin.castSucc i, rfl⟩
-    simpa [hxScale] using h1
-  have hThetaMem18 : ϑ ∈ L := by
+    simpa [hxEqT] using h1
+  have hThetaMemL : ϑ ∈ L := by
     have h1 := IntermediateField.subset_adjoin ℚ (Set.range fun i : Fin (a + n + 1) => x i)
       ⟨Fin.last _, rfl⟩
-    simpa [hxFamily] using h1
+    simpa [hxLast] using h1
   have hSumElimMem3 : ∀ k, Sum.elim c T k ∈ L := by
     rintro (k | i)
     · exact k.elim
-    · exact hTLe4 i
-  have hEvalAux21 : ∀ p : Polynomial (MvPolynomial (Empty ⊕ Fin (a + n)) ℤ), evalCoeffPoly c T ϑ p ∈ L := by
+    · exact hTMemL i
+  have hEvalMemL : ∀ p : Polynomial (MvPolynomial (Empty ⊕ Fin (a + n)) ℤ), evalCoeffPoly c T ϑ p ∈ L := by
     intro p
     rw [evalCoeffPoly, Polynomial.eval₂_eq_sum_range]
-    exact sum_mem fun k _ => mul_mem (eval₂_mem L _ hSumElimMem3 _) (pow_mem hThetaMem18 _)
+    exact sum_mem fun k _ => mul_mem (eval₂_mem L _ hSumElimMem3 _) (pow_mem hThetaMemL _)
   have hgen : (gen fun i : Fin (a + n + 1) => x i) = ⊤ := by
     rw [eq_top_iff]
     intro z _
     refine IntermediateField.adjoin_le_iff.mpr ?_ (hmem z)
     rintro _ ⟨j | l, rfl⟩
     · change Y j ∈ L
-      have := hTLe4 (e.symm j)
+      have := hTMemL (e.symm j)
       simpa [T] using this
-    · obtain ⟨q, p, -, -, hqPos2, hqBound2⟩ := hrep (3 * g + 1) le_rfl (w l)
+    · obtain ⟨q, p, -, -, hqSpec, hpSpec⟩ := hrep (3 * g + 1) le_rfl (w l)
         (alg_of_size_mono3 (hw l) (by omega))
       have hwl : w l = evalCoeffPoly c T ϑ p / evaluationHom2 c T q :=
-        eq_div_of_mul_eq hqPos2 (by rw [mul_comm]; exact hqBound2)
+        eq_div_of_mul_eq hqSpec (by rw [mul_comm]; exact hpSpec)
       change w l ∈ L
       rw [hwl]
-      exact div_mem (hEvalAux21 p) (eval₂_mem L _ hSumElimMem3 q)
-  have hTotalDegLe : W.natDegree ≤ G (3 * g + 1) := hFrame.1
-  have hEncodeBound : Encodable.encode (a, n, weight_const_eq_mul_sum) ≤ G (g + G (3 * g + 1)) := by
-    refine hInj5 _ a n weight_const_eq_mul_sum ?_ ?_
-    · simp only [weight_const_eq_mul_sum, List.length_map, List.length_range]
+      exact div_mem (hEvalMemL p) (eval₂_mem L _ hSumElimMem3 q)
+  have hDegLe : W.natDegree ≤ G (3 * g + 1) := hFrame.1
+  have hEncodeBound : Encodable.encode (a, n, procList) ≤ G (g + G (3 * g + 1)) := by
+    refine hInj _ a n procList ?_ ?_
+    · simp only [procList, List.length_map, List.length_range]
       omega
     · intro p hp
       obtain ⟨k, -, rfl⟩ := List.mem_map.1 hp
@@ -309,9 +309,9 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
         have h3 : (Multiset.toFinsupp (m.2 : Multiset ℕ)).sum (fun _ e => e) = m.2.length := by
           exact (Multiset.toFinsupp_sum_eq _).trans (by simp)
         omega
-      · have := hSupportSubset _ hp m hm i hi
+      · have := hIdxLt _ hp m hm i hi
         omega
-  set i₀ := Encodable.encode (a, n, weight_const_eq_mul_sum) with hi₀
+  set i₀ := Encodable.encode (a, n, procList) with hi₀
   have hFindLe2 : Nat.find (h i₀) ≤ G i₀ := by
     refine le_trans ?_ (hsize i₀)
     exact Finset.single_le_sum (f := fun i => Nat.find (h i)) (fun _ _ => Nat.zero_le _)
@@ -319,17 +319,17 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
   have hspec : checkEncodedCertificate i₀ (Nat.find (h i₀)) = true := Nat.find_spec (h i₀)
   generalize Nat.find (h i₀) = cn at hspec hFindLe2
   simp only [checkEncodedCertificate, hi₀, Encodable.encodek, Option.all_some] at hspec
-  obtain ⟨cl, hClosed4, hChNe⟩ := (Option.any_eq_true _ _).1 hspec
-  have hClosure : Encodable.encode cl = cn := Encodable.mem_decode₂.1 (Option.mem_def.2 hClosed4)
-  have key := hConstruction9 a n weight_const_eq_mul_sum cl hChNe K x hind hW hgen
+  obtain ⟨cl, hDecodeEq, hAnyTrue⟩ := (Option.any_eq_true _ _).1 hspec
+  have hEncodeEq : Encodable.encode cl = cn := Encodable.mem_decode₂.1 (Option.mem_def.2 hDecodeEq)
+  have key := hConstruction a n procList cl hAnyTrue K x hind hW hgen
   have hxa : (fun i : Fin a => x i) = Y ∘ Sum.inl := by
     funext i
     have h1 : ((i : ℕ)) < a + n := by omega
     have h2 : (⟨i, h1⟩ : Fin (a + n)) = Fin.castAdd n i := rfl
     simp only [x, h1, dite_true, T, Function.comp_apply, e, h2, finSumFinEquiv_symm_apply_castAdd]
   rw [hxa] at key
-  obtain ⟨J, hIndexJ, A, hcomp, hA⟩ := key
-  have hInd2 : ∀ m b, b ≤ G^[m] b := fun m b => by
+  obtain ⟨J, hJProp, A, hcomp, hA⟩ := key
+  have hIterGe2 : ∀ m b, b ≤ G^[m] b := fun m b => by
     simpa using iterate_le_iterate_of_le11 hG (Nat.zero_le m) b
   have hGrowthLin : ∀ b, 3 * b + 1 ≤ G b := fun b => by
     have h1 : (b + 2) ^ 2 ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -338,38 +338,38 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
   set g₂ := g + G (3 * g + 1) with hg₂
   have hGTwoIterate : g₂ ≤ G^[3] g := by
     have h1 : G (3 * g + 1) ≤ G (G g) := hG.1 (hGrowthLin g)
-    have h2 : g ≤ G (G g) := hInd2 2 g
+    have h2 : g ≤ G (G g) := hIterGe2 2 g
     have h3 := hGrowthLin (G (G g))
     change g + G (3 * g + 1) ≤ G (G (G g))
     omega
   set B := G (G (G g₂)) with hB
-  have hFinite6 : ∀ z, z ≤ G B → z ≤ G' g := by
+  have hLeGB : ∀ z, z ≤ G B → z ≤ G' g := by
     intro z hz
     have h1 : G B ≤ G^[4] (G^[3] g) := (hG.1.iterate 4) hGTwoIterate
     have h2 : G^[4] (G^[3] g) ≤ G^[99] g := by
       rw [← Function.iterate_add_apply]
       exact iterate_le_iterate_of_le11 hG (by norm_num) g
     exact hz.trans (h1.trans (h2.trans (hGG' g)))
-  have hB3 : G (Encodable.encode cl) ≤ B := by
-    rw [hClosure]
+  have hGEncodeLe : G (Encodable.encode cl) ≤ B := by
+    rw [hEncodeEq]
     exact hG.1 (hFindLe2.trans (hG.1 hEncodeBound))
-  have hLeG : ∀ z, z ≤ B → z ≤ G' g := fun z hz => hFinite6 z (hz.trans (hInd2 1 B))
+  have hLeB : ∀ z, z ≤ B → z ≤ G' g := fun z hz => hLeGB z (hz.trans (hIterGe2 1 B))
   have hGLinearLeB : G (3 * g + 1) ≤ B := by
     have h1 : G (3 * g + 1) ≤ g₂ := by omega
-    exact h1.trans (hInd2 3 g₂)
+    exact h1.trans (hIterGe2 3 g₂)
   let E : IndependentParameterField := ⟨K, Fin a ⊕ Fin n, Y, hY⟩
   have hxB : ∀ i : Fin (a + n + 1), AlgOfSize2 B Y (x i) := by
     intro i
     rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-    · rw [Fin.val_castSucc, hxScale]
+    · rw [Fin.val_castSucc, hxEqT]
       exact alg_of_size_mono3 (alg_of_size_one_coord Y (e i)) (by have := hGrowthLin (3 * g + 1); omega)
-    · rw [Fin.val_last, hxFamily]
-      exact alg_of_size_mono3 hComparisonStep hGLinearLeB
-  refine ⟨J, hIndexJ.trans (hLeG _ hB3), A, hcomp, fun j => ⟨hLeG _ ((hA j).1.trans hB3),
-    fun i => ?_, fun i => bounded_mono2 ((hA j).2.2.1 i) (hLeG _ hB3),
-    bounded_mono2 (hA j).2.2.2 (hLeG _ hB3)⟩⟩
+    · rw [Fin.val_last, hxLast]
+      exact alg_of_size_mono3 hComparison hGLinearLeB
+  refine ⟨J, hJProp.trans (hLeB _ hGEncodeLe), A, hcomp, fun j => ⟨hLeB _ ((hA j).1.trans hGEncodeLe),
+    fun i => ?_, fun i => bounded_mono2 ((hA j).2.2.1 i) (hLeB _ hGEncodeLe),
+    bounded_mono2 (hA j).2.2.2 (hLeB _ hGEncodeLe)⟩⟩
   have hq : QuotOfSize2 B (fun i : Fin (a + n + 1) => x i) ((A j).x i) :=
-    quot_of_size_mono2 ((hA j).2.1 i) hB3
-  exact alg_of_size_mono3 ((hS.2.1 E B (Fin (a + n + 1))).1 (fun i => x i) _ hxB hq) (hFinite6 _ le_rfl)
+    quot_of_size_mono2 ((hA j).2.1 i) hGEncodeLe
+  exact alg_of_size_mono3 ((hS.2.1 E B (Fin (a + n + 1))).1 (fun i => x i) _ hxB hq) (hLeGB _ le_rfl)
 
 end ArithmeticCore.V.SchemeSetting2

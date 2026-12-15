@@ -11,25 +11,25 @@ import P.Vojta.K.KernelRelationsAndPrimeLifting
 
 section
 
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 
 def QuotientHeightBoundAfterForwardStep : Prop := holdsAfterForwardStep QuotientHeightBound
 
-def ImplicitDerivativeHeightBoundAfterForwardStep : Prop := holdsAfterForwardStep Lang2.ImplicitDerivativeHeightBound
+def ImplicitDerivativeHeightBoundAfterForwardStep : Prop := holdsAfterForwardStep Implicit.ImplicitDerivativeHeightBound
 
 def BoundedPolynomialKernelAfterForwardStep : Prop := holdsAfterForwardStep boundedLinearSolution
 
 def BoundedInverseAtRootAfterForwardStep : Prop := holdsAfterForwardStep BoundedInverseAtRoot
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Bounded2 StatementData NumberField Height MvPolynomial Module
 
 private def coeffAbsSum7 {σ : Type} (P : MvPolynomial σ ℤ) : ℝ := ∑ t ∈ P.support, |(P.coeff t : ℝ)|
@@ -82,7 +82,7 @@ private theorem log_height_le_sum_log_height_single2 {F ι : Type} [Field F] [Nu
 
 private theorem log_height_quotient_le_of_bounded {F ι : Type} [Field F] [NumberField F] [Fintype ι] {g : ℕ}
     (w : ι → F) {x : F}
-    {p q : MvPolynomial ι ℤ} (hp : Bounded2 g p) (hq : Bounded2 g q) (hqPos2 : aeval w q ≠ 0)
+    {p q : MvPolynomial ι ℤ} (hp : Bounded2 g p) (hq : Bounded2 g q) (hQNeZero25 : aeval w q ≠ 0)
     (hx : aeval w q * x = aeval w p) :
     logHeight₁ x ≤ finrank ℚ F * (g * Real.log 2) + g * ∑ l, logHeight₁ (w l) := by
   classical
@@ -117,7 +117,7 @@ private theorem log_height_quotient_le_of_bounded {F ι : Type} [Field F] [Numbe
     refine (log_height_le_sum_log_height_single2 _).trans (le_of_eq ?_)
     rw [Fintype.sum_option]
     simp [logHeight₁_one]
-  have hxq : x = aeval w p / aeval w q := by rw [eq_div_iff hqPos2, mul_comm, hx]
+  have hxq : x = aeval w p / aeval w q := by rw [eq_div_iff hQNeZero25, mul_comm, hx]
   rw [hValEq14] at key
   rw [hxq, logHeight₁_div_eq_logHeight]
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
@@ -127,12 +127,12 @@ private theorem le_base_growth (a b : ℕ) : b ≤ baseGrowth a b :=
   (by omega : b ≤ a + b + 2).trans (Nat.le_self_pow (by positivity) _)
 
 theorem quotient_height_bound_after_forward_step : QuotientHeightBoundAfterForwardStep := by
-  intro a G G' hs g F ι _ _ _ w x ⟨p, q, hp, hq, hqPos2, hx⟩
-  have auxiliaryBlockCompatibility : ∀ b, id b ≤ G b := fun b => (le_base_growth a b).trans (hs.1.2 b)
+  intro a G G' hs g F ι _ _ _ w x ⟨p, q, hp, hq, hQNeZero25, hx⟩
+  have hIdLeG2 : ∀ b, id b ≤ G b := fun b => (le_base_growth a b).trans (hs.1.2 b)
   have hGLe : (g : ℝ) ≤ G' g := by
-    exact_mod_cast (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 9 g).trans (hs.2 g)
+    exact_mod_cast (Function.id_le_iterate_of_id_le hIdLeG2 9 g).trans (hs.2 g)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have key := log_height_quotient_le_of_bounded w hp hq hqPos2 hx
+  have key := log_height_quotient_le_of_bounded w hp hq hQNeZero25 hx
   have hsum : ∑ l, logHeight₁ (w l) = finrank ℚ F * ∑ l, ht (w l) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
@@ -154,7 +154,7 @@ theorem quotient_height_bound_after_forward_step : QuotientHeightBoundAfterForwa
   rw [show ht x = logHeight₁ x / finrank ℚ F from rfl, div_le_iff₀ hd]
   nlinarith
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
@@ -163,7 +163,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 open StatementData NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 
 namespace ImplicitDerivativeHeightBound
@@ -269,12 +269,12 @@ theorem two_mul_succ_sq_add_one_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ}
     rwa [baseGrowth] at this
   have hCubeLeG : (g + 2) ^ 3 ≤ G g :=
     ((Nat.pow_le_pow_left (by omega) 3).trans (Nat.pow_le_pow_right (by omega) he)).trans (hf g)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hIdLeG2 : id ≤ G := fun b =>
     (Nat.le_add_left b (a + 2)).trans ((Nat.le_self_pow (by positivity) _).trans
         (by simpa [add_assoc, add_comm, add_left_comm] using hf b))
   have hG : G g ≤ G^[9] g := by
     rw [Function.iterate_succ_apply]
-    exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 (G g)
+    exact Function.id_le_iterate_of_id_le hIdLeG2 8 (G g)
   have hc : 2 * (g + 1) ^ 2 + 1 ≤ (g + 2) ^ 3 := by
     rw [show (g + 2) ^ 3 = g ^ 3 + 6 * g ^ 2 + 12 * g +
         8 by ring, show (g + 1) ^ 2 = g ^ 2 + 2 * g + 1 by ring]
@@ -347,7 +347,7 @@ theorem implicit_derivative_height_bound_forward : ImplicitDerivativeHeightBound
   calc logHeight₁ x ≤ (g + 1) * (2 * B) + d * Real.log 2 := by linarith
     _ ≤ (2 * ((g : ℝ) + 1) ^ 2 + 1) * (1 + S) * d := key
     _ ≤ G' g * (1 + S) * d := by gcongr
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 
@@ -356,8 +356,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.HeightBounds3.SubstMap.KernelBoundOfHeightEstimate
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.HeightBounds3.SubstMap.Core2
 open Fintype (card)
 
 namespace boundedLinearSolution
@@ -431,8 +431,8 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
   refine ⟨Q, fun l => ?_, ⟨l₀, ?_⟩, fun m => ?_⟩
   · by_cases hl : l ∈ Set.range e
     · obtain ⟨k, rfl⟩ := hl
-      have hNonzero : e k ≠ l₀ := fun h => hl₀ ⟨k, h⟩
-      simp only [Q, cramerVector, Pi.add_apply, he.extend_apply, Pi.single_apply, hNonzero, ↓reduceIte,
+      have hEkNe : e k ≠ l₀ := fun h => hl₀ ⟨k, h⟩
+      simp only [Q, cramerVector, Pi.add_apply, he.extend_apply, Pi.single_apply, hEkNe, ↓reduceIte,
           add_zero]
       refine hDetBounded _ fun i j => ?_
       simp only [Matrix.updateCol_apply, P, Matrix.of_apply]
@@ -459,7 +459,7 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
     change M m l * φ (Q l) = _
     rw [heval]
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 end
 

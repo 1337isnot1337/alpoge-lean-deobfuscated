@@ -34,20 +34,20 @@ private lemma faltings_height_le_log_size_div_twelve (hA : ComplexPeriodLowerBou
     (hs : 0 < invariantSize (W.map (Int.castRingHom ℂ))) :
     importedFaltingsHeightInt W ≤ (1 / 12) * log (invariantSize (W.map (Int.castRingHom ℂ))) := by
   set V := W.map (Int.castRingHom ℂ)
-  have hDeltaNe6 : V.Δ ≠ 0 := by simpa [V, WeierstrassCurve.map_Δ] using hΔ
-  have hLow4 := hA V hDeltaNe6
+  have hDeltaNe : V.Δ ≠ 0 := by simpa [V, WeierstrassCurve.map_Δ] using hΔ
+  have hAV := hA V hDeltaNe
   have hpos : 0 < invariantSize V ^ (-(1 / 6 : ℝ)) := rpow_pos_of_pos hs _
-  have hLogLe58 := log_le_log hpos hLow4
+  have hLogLe58 := log_le_log hpos hAV
   rw [log_rpow hs] at hLogLe58
   unfold importedFaltingsHeightInt
   linarith
 
 theorem explicit_faltings_of_invariant_bound : ExplicitFaltingsOfInvariantEstimate := by
-  intro hA hG ε K hε hε' hK hN W hΔ hMin2
-  have hS := hG ε K hε hε' hK hN W hΔ hMin2
+  intro hA hG ε K hε hε' hK hN W hΔ hW
+  have hS := hG ε K hε hε' hK hN W hΔ hW
   set s := invariantSize (W.map (Int.castRingHom ℂ))
   have hsize : s = max (|(W.c₄ : ℝ)| ^ 3) ((W.c₆ : ℝ) ^ 2) := invariant_size_int_map W
-  have hValPos5 : 0 < |(W.Δ : ℝ)| := abs_pos.mpr (by exact_mod_cast hΔ)
+  have hAbsDeltaPos : 0 < |(W.Δ : ℝ)| := abs_pos.mpr (by exact_mod_cast hΔ)
   have hs : 0 < s := by
     have := scaled_abs_discr_le_twice_size W
     rw [← hsize] at this
@@ -59,19 +59,19 @@ theorem explicit_faltings_of_invariant_bound : ExplicitFaltingsOfInvariantEstima
     push_cast
     exact le_max_left _ _
   have h5 : 0 < 1 - 5 * ε := by linarith
-  have hNBound : 0 < (curveWeightedRadical W : ℝ) := by
+  have hRadPos : 0 < (curveWeightedRadical W : ℝ) := by
     rcases (Nat.cast_nonneg (curveWeightedRadical W) : (0 : ℝ) ≤ _).lt_or_eq with h | h
     · exact h
     · exfalso
       rw [← h, mul_zero, zero_rpow (by linarith), mul_zero,
         zero_rpow (div_pos (by norm_num) h5).ne', mul_zero] at hM
       linarith
-  have hPowMono3 : 0 < 36 * (curveWeightedRadical W : ℝ) := by positivity
+  have hRad36Pos : 0 < 36 * (curveWeightedRadical W : ℝ) := by positivity
   have hK0 : 0 < K := by linarith
-  have hX : 0 < K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε) := mul_pos hK0 (rpow_pos_of_pos hPowMono3 _)
+  have hX : 0 < K * (36 * (curveWeightedRadical W : ℝ)) ^ (1 + ε) := mul_pos hK0 (rpow_pos_of_pos hRad36Pos _)
   have hLogLe58 := log_le_log hs hM
   rw [log_mul (by positivity) (rpow_pos_of_pos hX _).ne', log_rpow hX, log_mul hK0.ne'
-    (rpow_pos_of_pos hPowMono3 _).ne', log_rpow hPowMono3, log_pow] at hLogLe58
+    (rpow_pos_of_pos hRad36Pos _).ne', log_rpow hRad36Pos, log_pow] at hLogLe58
   have hh := faltings_height_le_log_size_div_twelve hA W hΔ hs
   have key : (1 / 12 : ℝ) * (↑(12 : ℕ) * log 6 + 6 / (1 - 5 * ε) *
       (log K + (1 + ε) * log (36 * (curveWeightedRadical W : ℝ)))) =

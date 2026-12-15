@@ -55,23 +55,23 @@ theorem exists_q_approximation_of_pole (v : HeightOneSpectrum (𝓞 F)) {j : F} 
     rintro rfl
     simp [projectiveVanishingOrder, WithZero.log_zero] at hj
   set n : ℤ := -projectiveVanishingOrder v j with hn
-  have hMemV4 : v.valuation F j = WithZero.exp n := by
+  have hValJ : v.valuation F j = WithZero.exp n := by
     rw [← WithZero.exp_log ((Valuation.ne_zero_iff (v.valuation F)).2 hj0), hn, projectiveVanishingOrder, neg_neg]
-  have hValAux12 : v.valuation F j⁻¹ = WithZero.exp (-n) := by
-    rw [map_inv₀, hMemV4]
+  have hValInv : v.valuation F j⁻¹ = WithZero.exp (-n) := by
+    rw [map_inv₀, hValJ]
     exact (WithZero.exp_neg n).symm
   have hε : WithZero.exp (-n) ≤ 1 := by
     rw [← WithZero.exp_zero, WithZero.exp_le_exp]
     omega
   set K : ℕ := M.toNat with hK
-  have hMLe5 : M ≤ (K : ℤ) := Int.self_le_toNat M
+  have hMLe : M ≤ (K : ℤ) := Int.self_le_toNat M
   let P : F → F := fun x => ∑ i ∈ Finset.range (K + 1), (c i : F) * x ^ i
   have step : ∀ k : ℕ, ∃ q : F, v.valuation F q = WithZero.exp (-n) ∧
       v.valuation F (q * j - P q) ≤ WithZero.exp (-(n * ((k : ℤ) + 1))) := by
     intro k
     induction k with
     | zero =>
-      refine ⟨j⁻¹, hValAux12, ?_⟩
+      refine ⟨j⁻¹, hValInv, ?_⟩
       have hP : j⁻¹ * j - P j⁻¹ = -∑ i ∈ Finset.range K, (c (i + 1) : F) * j⁻¹ ^ (i + 1) := by
         simp only [P]
         rw [Finset.sum_range_succ', hc0, inv_mul_cancel₀ hj0]
@@ -79,7 +79,7 @@ theorem exists_q_approximation_of_pole (v : HeightOneSpectrum (𝓞 F)) {j : F} 
         ring
       rw [hP, Valuation.map_neg]
       refine Valuation.map_sum_le _ fun i _ => ?_
-      refine (valuation_int_mul_pow_le v _ hValAux12 _).trans (WithZero.exp_le_exp.2 ?_)
+      refine (valuation_int_mul_pow_le v _ hValInv _).trans (WithZero.exp_le_exp.2 ?_)
       push_cast
       nlinarith
     | succ k ih =>
@@ -88,7 +88,7 @@ theorem exists_q_approximation_of_pole (v : HeightOneSpectrum (𝓞 F)) {j : F} 
         rw [sub_mul, mul_assoc, mul_inv_cancel₀ hj0, mul_one]
       have hde : v.valuation F ((q * j - P q) * j⁻¹) ≤
           WithZero.exp (-(n * (((k + 1 : ℕ) : ℤ) + 1))) := by
-        rw [map_mul, hValAux12]
+        rw [map_mul, hValInv]
         calc _ ≤ WithZero.exp (-(n * ((k : ℤ) + 1))) * WithZero.exp (-n) := mul_le_mul' he le_rfl
           _ = _ := by
             rw [← WithZero.exp_add]

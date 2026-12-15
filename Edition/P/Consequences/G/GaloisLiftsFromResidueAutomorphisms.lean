@@ -104,24 +104,24 @@ private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsInte
     le_antisymm (valuation_integer_le_one2 v hna (ι s)) (not_lt.mp hs)
   let z' : M := ⟨z, IntermediateField.mem_adjoin_simple_self ℚ z⟩
   have hz' : ((z' : M) : Ω) = z := rfl
-  by_cases hQNonneg : Q = ⊥
-  · obtain ⟨a, s, hs, har⟩ := IsFractionRing.div_surjective (A := 𝓞 M) z'
-    have hsAux4 : s ∉ Q := by
-      rw [hQNonneg, Ideal.mem_bot]
+  by_cases hQBot : Q = ⊥
+  · obtain ⟨a, s, hs, hzEq12⟩ := IsFractionRing.div_surjective (A := 𝓞 M) z'
+    have hSNotMemQ : s ∉ Q := by
+      rw [hQBot, Ideal.mem_bot]
       exact nonZeroDivisors.ne_zero hs
     have hsne : (algebraMap (𝓞 M) M s) ≠ 0 := by
       rw [ne_eq, map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective _ _)]
       exact nonZeroDivisors.ne_zero hs
-    refine ⟨ι a, ι s, hs1 s hsAux4, ?_⟩
+    refine ⟨ι a, ι s, hs1 s hSNotMemQ, ?_⟩
     have h3 : algebraMap (𝓞 M) M s * z' = algebraMap (𝓞 M) M a := by
-      rw [← har]; field_simp
+      rw [← hzEq12]; field_simp
     rw [hι, hι, ← hz']
     exact congrArg (fun t : M => (t : Ω)) h3
   let R := Localization.subalgebra.ofField M Q.primeCompl Q.primeCompl_le_nonZeroDivisors
   have : IsDiscreteValuationRing R :=
-    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain (𝓞 M) hQNonneg R
+    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain (𝓞 M) hQBot R
   rcases ValuationRing.isInteger_or_isInteger R z' with ⟨r, hr⟩ | ⟨r, hr⟩
-  · obtain ⟨a, s, hs, har⟩ := r.2
+  · obtain ⟨a, s, hs, hzEq12⟩ := r.2
     refine ⟨ι a, ι s, hs1 s hs, ?_⟩
     have hsne : (algebraMap (𝓞 M) M s) ≠ 0 := by
       intro h0
@@ -130,12 +130,12 @@ private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsInte
       rw [hQ, show ((s : M)) = algebraMap (𝓞 M) M s from rfl, h0]
       simp
     have h2 : (z' : M) = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := by
-      rw [← hr]; exact har
+      rw [← hr]; exact hzEq12
     have h3 : algebraMap (𝓞 M) M s * z' = algebraMap (𝓞 M) M a := by
       rw [h2]; field_simp
     rw [hι, hι, ← hz']
     exact congrArg (fun t : M => (t : Ω)) h3
-  · obtain ⟨a, s, hs, har⟩ := r.2
+  · obtain ⟨a, s, hs, hzEq12⟩ := r.2
     have hsne : (algebraMap (𝓞 M) M s) ≠ 0 := by
       intro h0
       apply hs
@@ -143,14 +143,14 @@ private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsInte
       rw [hQ, show ((s : M)) = algebraMap (𝓞 M) M s from rfl, h0]
       simp
     have h2 : (z' : M)⁻¹ = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := by
-      rw [← hr]; exact har
-    have hzPrime2 : z' ≠ 0 := fun h0 => hzNe9 (by rw [← hz', h0]; rfl)
+      rw [← hr]; exact hzEq12
+    have hZNe : z' ≠ 0 := fun h0 => hzNe9 (by rw [← hz', h0]; rfl)
     have h3 : algebraMap (𝓞 M) M a * z' = algebraMap (𝓞 M) M s := by
-      have h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hzPrime2
+      have h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hZNe
       rw [h2] at h4
       field_simp at h4
       linear_combination h4
-    have hQEstimate : a ∉ Q := by
+    have haNotMem : a ∉ Q := by
       intro ha
       have h5 := congrArg (fun t : M => v (t : Ω)) h3
       simp only [IntermediateField.coe_mul, map_mul] at h5
@@ -161,7 +161,7 @@ private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsInte
               mul_le_mul_of_nonneg_left hz (v.nonneg _)
           _ < 1 := by rw [mul_one]; exact ha
       linarith
-    refine ⟨ι s, ι a, hs1 a hQEstimate, ?_⟩
+    refine ⟨ι s, ι a, hs1 a haNotMem, ?_⟩
     rw [hι, hι, ← hz']
     exact congrArg (fun t : M => (t : Ω)) h3
 
@@ -169,7 +169,7 @@ include hna in
 private theorem galois_sub_lt_one_of_integral [CharZero Ω] (g : Ω →+* Ω)
     (hg : ∀ c : 𝓞 Ω, v (g c - c) < 1) (z : Ω) (hzi : IsIntegral ℚ z) (hz : v z ≤ 1) :
     v (g z - z) < 1 := by
-  obtain ⟨b, s, hs, hAtomCount2⟩ := exists_unit_mul_eq_integral v hna z hzi hz
+  obtain ⟨b, s, hs, hFractionEq⟩ := exists_unit_mul_eq_integral v hna z hzi hz
   have hb := valuation_integer_le_one2 v hna b
   have hgs : 1 ≤ v (g s) := by
     have h1 := hna (g s) (s - g s)
@@ -180,8 +180,8 @@ private theorem galois_sub_lt_one_of_integral [CharZero Ω] (g : Ω →+* Ω)
     · exact h3
     · exact absurd h3 (not_le.mpr h2)
   have key : (s : Ω) * g s * (g z - z) = s * (g b - b) - b * (g s - s) := by
-    have hgb : g (b : Ω) = g s * g z := by rw [← hAtomCount2, map_mul]
-    rw [hgb, ← hAtomCount2]; ring
+    have hgb : g (b : Ω) = g s * g z := by rw [← hFractionEq, map_mul]
+    rw [hgb, ← hFractionEq]; ring
   have hlt : v ((s : Ω) * g s * (g z - z)) < 1 := by
     rw [key, sub_eq_add_neg]
     refine lt_of_le_of_lt (hna _ _) (max_lt ?_ ?_)
@@ -190,9 +190,9 @@ private theorem galois_sub_lt_one_of_integral [CharZero Ω] (g : Ω →+* Ω)
       calc v (b : Ω) * v (g s - s) ≤ 1 * v (g s - s) := by gcongr
         _ < 1 := by rw [one_mul]; exact hg s
   rw [map_mul, map_mul, hs, one_mul] at hlt
-  by_contra hControl4
-  rw [not_lt] at hControl4
-  have := mul_le_mul hgs hControl4 zero_le_one (v.nonneg _)
+  by_contra hNotLt10
+  rw [not_lt] at hNotLt10
+  have := mul_le_mul hgs hNotLt10 zero_le_one (v.nonneg _)
   linarith
 
 end AlgebraicIntegers3
@@ -274,13 +274,13 @@ theorem exists_extension_agreeing_on_normal {F : Type} [Field F] [NumberField F]
     (D : Set (AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F))
     (hN' : Normal F N) (hKN : K ≤ N)
     (hWitness : IsDecompositionData w v D) (τ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)
-    (hAlgIndep8 : τ ∈ K.fixingSubgroup) (hτ : ∀ z ∈ N, v z ≤ 1 → v (τ z - z) < 1) :
+    (hFix23 : τ ∈ K.fixingSubgroup) (hτ : ∀ z ∈ N, v z ≤ 1 → v (τ z - z) < 1) :
     ∃ σ, isInertiaFixing K v σ ∧ ∀ z ∈ N, σ z = τ z := by
   have hna : IsNonarchimedean v := hWitness.1
   have : IsAlgClosure N (AlgebraicClosure F) :=
     (isAlgClosure_iff _ _).mpr ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := F) N⟩
   have : IsGalois N (AlgebraicClosure F) := isGalois_iff.mpr ⟨inferInstance, inferInstance⟩
-  have hMapN : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F, ∀ z ∈ N, g z ∈ N := by
+  have hGaloisStable : ∀ g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F, ∀ z ∈ N, g z ∈ N := by
     intro g z hz
     exact (IntermediateField.normal_iff_forall_map_le'.mp hN') g ⟨z, hz, rfl⟩
   let Q := smallAbsIdeal v hna
@@ -288,29 +288,29 @@ theorem exists_extension_agreeing_on_normal {F : Type} [Field F] [NumberField F]
   have : Q.LiesOver P := ⟨rfl⟩
   have hcoe : ∀ (g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) (b : 𝓞 (AlgebraicClosure F)),
       ((g • b : 𝓞 (AlgebraicClosure F)) : AlgebraicClosure F) = g b := fun _ _ => rfl
-  have hAlgebraMapCoe : ∀ a : 𝓞 N, ((algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a :
+  have hMapIntegers : ∀ a : 𝓞 N, ((algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a :
       𝓞 (AlgebraicClosure F)) : AlgebraicClosure F) = ((a : N) : AlgebraicClosure F) :=
     fun _ => rfl
   have hint : ∀ a : 𝓞 N, v ((a : N) : AlgebraicClosure F) ≤ 1 := fun a =>
     valuation_integer_le_one2 v hna (algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a)
-  have hUnderEq : (τ • Q).under (𝓞 N) = Q.under (𝓞 N) := by
+  have hUnderSmulEq : (τ • Q).under (𝓞 N) = Q.under (𝓞 N) := by
     ext a
     rw [Ideal.under_def, Ideal.under_def, Ideal.mem_comap, Ideal.mem_comap,
       Ideal.mem_pointwise_smul_iff_inv_smul_mem]
     change v (((τ⁻¹ • algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a : 𝓞 (AlgebraicClosure F)) :
       AlgebraicClosure F)) < 1 ↔ v ((a : N) : AlgebraicClosure F) < 1
-    rw [hcoe, hAlgebraMapCoe]
-    have hu : τ⁻¹ ((a : N) : AlgebraicClosure F) ∈ N := hMapN τ⁻¹ _ (a : N).2
+    rw [hcoe, hMapIntegers]
+    have hu : τ⁻¹ ((a : N) : AlgebraicClosure F) ∈ N := hGaloisStable τ⁻¹ _ (a : N).2
     have hu1 : v (τ⁻¹ ((a : N) : AlgebraicClosure F)) ≤ 1 := by
       have := valuation_integer_le_one2 v hna (τ⁻¹ • algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a)
-      rwa [hcoe, hAlgebraMapCoe] at this
+      rwa [hcoe, hMapIntegers] at this
     have h1 := hτ _ hu hu1
     have h2 : τ (τ⁻¹ ((a : N) : AlgebraicClosure F)) = ((a : N) : AlgebraicClosure F) := by
       change τ (τ.symm _) = _
       exact τ.apply_symm_apply _
     rw [h2] at h1
     exact (abs_lt_one_iff_of_sub_lt_one hna h1).symm
-  obtain ⟨δ, hδ⟩ := exists_galois_conj_of_same_under N (τ • Q) Q hUnderEq
+  obtain ⟨δ, hδ⟩ := exists_galois_conj_of_same_under N (τ • Q) Q hUnderSmulEq
   have hres : ∀ (g : AlgebraicClosure F ≃ₐ[N] AlgebraicClosure F)
       (I : Ideal (𝓞 (AlgebraicClosure F))), g.restrictScalars F • I = g • I := by
     intro g I
@@ -318,19 +318,19 @@ theorem exists_extension_agreeing_on_normal {F : Type} [Field F] [NumberField F]
     rw [Ideal.mem_pointwise_smul_iff_inv_smul_mem, Ideal.mem_pointwise_smul_iff_inv_smul_mem]
     rfl
   let γ₁ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := δ.restrictScalars F * τ
-  have hFixQ2 : γ₁ • Q = Q := by
+  have hFixQ : γ₁ • Q = Q := by
     rw [mul_smul, hres, ← hδ]
-  have hGammaOneEq : ∀ z ∈ N, γ₁ z = τ z := by
+  have hAgreeOnN : ∀ z ∈ N, γ₁ z = τ z := by
     intro z hz
     change δ (τ z) = _
-    exact δ.commutes ⟨τ z, hMapN τ z hz⟩
-  have hMapEq12 : Q = Q.map (MulSemiringAction.toRingEquiv _ (𝓞 (AlgebraicClosure F)) γ₁ :
+    exact δ.commutes ⟨τ z, hGaloisStable τ z hz⟩
+  have hQMapEq : Q = Q.map (MulSemiringAction.toRingEquiv _ (𝓞 (AlgebraicClosure F)) γ₁ :
       𝓞 (AlgebraicClosure F) →+* 𝓞 (AlgebraicClosure F)) := by
-    conv_lhs => rw [← hFixQ2]
+    conv_lhs => rw [← hFixQ]
     rw [Ideal.pointwise_smul_def]
     rfl
-  let ρ₀ := Ideal.quotientEquiv Q Q (MulSemiringAction.toRingEquiv _ _ γ₁) hMapEq12
-  have hBoundAux : ∀ b, ρ₀ (Ideal.Quotient.mk Q b) = Ideal.Quotient.mk Q (γ₁ • b) := fun _ => rfl
+  let ρ₀ := Ideal.quotientEquiv Q Q (MulSemiringAction.toRingEquiv _ _ γ₁) hQMapEq
+  have hResidueAction : ∀ b, ρ₀ (Ideal.Quotient.mk Q b) = Ideal.Quotient.mk Q (γ₁ • b) := fun _ => rfl
   have hfix : ∀ a : 𝓞 N,
       Ideal.Quotient.mk Q (γ₁ • algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a) =
         Ideal.Quotient.mk Q (algebraMap (𝓞 N) (𝓞 (AlgebraicClosure F)) a) := by
@@ -342,22 +342,22 @@ theorem exists_extension_agreeing_on_normal {F : Type} [Field F] [NumberField F]
     push_cast
     rw [AlgEquiv.smul_def]
     change v (γ₁ ((a : N) : AlgebraicClosure F) - ((a : N) : AlgebraicClosure F)) < 1
-    rw [hGammaOneEq _ (a : N).2]
+    rw [hAgreeOnN _ (a : N).2]
     exact hτ _ (a : N).2 (hint a)
   let ρ : (𝓞 (AlgebraicClosure F) ⧸ Q) ≃ₐ[𝓞 N ⧸ P] (𝓞 (AlgebraicClosure F) ⧸ Q) :=
     AlgEquiv.ofRingEquiv (f := ρ₀) (by
       intro x
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       change ρ₀ (Ideal.Quotient.mk Q (algebraMap _ _ a)) = Ideal.Quotient.mk Q (algebraMap _ _ a)
-      rw [hBoundAux, hfix])
+      rw [hResidueAction, hfix])
   obtain ⟨δ₂, -, hδ₂⟩ := exists_lift_of_residue_automorphism N P Q ρ
   let σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F := (δ₂.restrictScalars F)⁻¹ * γ₁
   have hσ : ∀ z ∈ N, σ z = τ z := by
     intro z hz
     change δ₂.symm (γ₁ z) = _
-    rw [hGammaOneEq z hz, AlgEquiv.symm_apply_eq]
-    exact (δ₂.commutes ⟨τ z, hMapN τ z hz⟩).symm
-  have trivialData2 : ∀ c : 𝓞 (AlgebraicClosure F), v (σ c - c) < 1 := by
+    rw [hAgreeOnN z hz, AlgEquiv.symm_apply_eq]
+    exact (δ₂.commutes ⟨τ z, hGaloisStable τ z hz⟩).symm
+  have hValDiffLtOne : ∀ c : 𝓞 (AlgebraicClosure F), v (σ c - c) < 1 := by
     intro c
     have h1 : δ₂ • (σ • c) = γ₁ • c := by
       apply RingOfIntegers.ext
@@ -375,8 +375,8 @@ theorem exists_extension_agreeing_on_normal {F : Type} [Field F] [NumberField F]
   · rw [IntermediateField.mem_fixingSubgroup_iff]
     intro x hx
     rw [hσ x (hKN hx)]
-    exact (IntermediateField.mem_fixingSubgroup_iff _ _).mp hAlgIndep8 x hx
-  · exact galois_sub_lt_one_of_integral v hna (σ : AlgebraicClosure F →+* AlgebraicClosure F) trivialData2 x
+    exact (IntermediateField.mem_fixingSubgroup_iff _ _).mp hFix23 x hx
+  · exact galois_sub_lt_one_of_integral v hna (σ : AlgebraicClosure F →+* AlgebraicClosure F) hValDiffLtOne x
       (Algebra.IsIntegral.isIntegral x) hx
 
 end ArithmeticResults

@@ -36,31 +36,29 @@ theorem IsFourCanonicalChart.bounded_basis_div_chart_denominator (a : Fin (gridD
     HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (G^[i + 70] b)
       (e a / evalLinearTriple e la 0) := by
   have hs0 : evalLinearTriple e la 0 ≠ 0 := hE.ne_zero_of_ne_zero.1
-  have hEpsilonFour : e a ∈ X.indexedComponent 4 := he.span_eq ▸ Submodule.subset_span ⟨a, rfl⟩
-  obtain ⟨A, hAConditions, hApprox, hA⟩ := hE.exists_bounded_numerator_for_section hg hEpsilonFour
-  have hDegree : TotalDegreeLE (8 * g - 8) E := hE.total_degree_le hg
-  have hnNonneg : 8 * g - 8 ≠ 0 := by omega
-  have hAuxBound : 8 * g ≤ G^[i + 3] b := hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hgb (by omega))
-  have hn : 8 * g - 8 ≤ G^[i + 3] b := hG.scheme_sub_le_sum_pair hAuxBound
-  have hSizeAux14 : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 30] b :=
-      IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE
+  have hEMem : e a ∈ X.indexedComponent 4 := he.span_eq ▸ Submodule.subset_span ⟨a, rfl⟩
+  obtain ⟨A, hAMem, hASize, hA⟩ := hE.exists_bounded_numerator_for_section hg hEMem
+  have hTotalDeg : TotalDegreeLE (8 * g - 8) E := hE.total_degree_le hg
+  have hDegNe : 8 * g - 8 ≠ 0 := by omega
+  have hEightGLeIterate : 8 * g ≤ G^[i + 3] b := hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hG.up hgb (by omega))
+  have hn : 8 * g - 8 ≤ G^[i + 3] b := hG.scheme_sub_le_sum_pair hEightGLeIterate
+  have hSizeLe : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 30] b := IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he hE
   have hD : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (derivative E) ≤ G^[i + 30 + 4] b :=
-    (scaledHeightSize X.F J).doubleCoverPoly.size_derivative_le_iterate hG hSizeAux14
-  have hEvalEq6 : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8 - 1) (G^[i + 34 + 10] b)
+    (scaledHeightSize X.F J).doubleCoverPoly.size_derivative_le_iterate hG hSizeLe
+  have hBlockPrev : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8 - 1) (G^[i + 34 + 10] b)
       (homogeneousEval4 (8 * g - 8 - 1) (derivative E) (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) :=
     homogenized_poly_has_bounded_expansion (i := i + 34) hG (hG.up hc (by omega)) (hG.up ((Nat.sub_le _ _).trans hn) (by omega)) hD
-  have hProdBound : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8) (G^[i + 44] b)
+  have hBlockStep : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8) (G^[i + 44] b)
       (homogeneousEval4 (8 * g - 8) A (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) := by
-    have hm := (HasBoundedHomogeneousExpansion.final_consequence (F := X.F) (J := J) (e := e) (n := 0) a).mul hEvalEq6
+    have hm := (HasBoundedHomogeneousExpansion.final_consequence (F := X.F) (J := J) (e := e) (n := 0) a).mul hBlockPrev
     rw [zero_add, show 1 + (8 * g - 8 - 1) = 8 * g - 8 by omega] at hm
     convert hm using 1
     simp only [chartX, chartY] at hA
-    rw [hApprox.homogeneous_eval_eq_pow_mul_aeval_aeval hs0, hDegree.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval hs0,
-        ← hA, ← pow_sub_one_mul hnNonneg]
+    rw [hASize.homogeneous_eval_eq_pow_mul_aeval_aeval hs0, hTotalDeg.derivative2.homogeneous_eval_eq_pow_mul_aeval_aeval hs0, ← hA, ← pow_sub_one_mul hDegNe]
     field_simp
   have hAs : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size A ≤ G^[i + 44 + 20] b :=
     IsFourCanonicalChart.size_le_of_bounded_expansion (i := i + 44) hG hg (hG.up hgb (by omega)) (hG.up hd (by omega))
-      (hG.up hc (by omega)) he hE hAConditions hApprox hProdBound
+      (hG.up hc (by omega)) he hE hAMem hASize hBlockStep
   exact ⟨A, derivative E, hG.up hAs (by omega), hG.up hD (by omega), hE.ne_zero_of_ne_zero.2.1, hA⟩
 
 theorem IsFourCanonicalChart.bounded_linear_form_ratio {c' : ℕ} (hc' : c' ≤ G^[i] b)

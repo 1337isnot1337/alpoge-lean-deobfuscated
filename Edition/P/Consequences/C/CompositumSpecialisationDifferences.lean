@@ -23,9 +23,9 @@ theorem exists_lift_of_relations {E A L n : Type} [Field E] [CommRing A] [CommRi
       ∀ l, φ ⟨ξ l, X l, aeval_X ξ l⟩ = x l := by
   let f := (aeval ξ : MvPolynomial n E →ₐ[E] A).rangeRestrict
   have hf : Function.Surjective f := AlgHom.rangeRestrict_surjective _
-  have hKer : ∀ q ∈ RingHom.ker f, (aeval x : MvPolynomial n E →ₐ[E] L) q = 0 := fun q hq =>
+  have hKerVanish : ∀ q ∈ RingHom.ker f, (aeval x : MvPolynomial n E →ₐ[E] L) q = 0 := fun q hq =>
     h q (by simpa [f] using congrArg Subtype.val (RingHom.mem_ker.mp hq))
-  refine ⟨(Ideal.Quotient.liftₐ _ (aeval x) hKer).comp (Ideal.quotientKerAlgEquivOfSurjective hf).symm.toAlgHom,
+  refine ⟨(Ideal.Quotient.liftₐ _ (aeval x) hKerVanish).comp (Ideal.quotientKerAlgEquivOfSurjective hf).symm.toAlgHom,
     fun l => ?_⟩
   have e : (⟨ξ l, X l, aeval_X ξ l⟩ : (aeval ξ : MvPolynomial n E →ₐ[E] A).range) = f (X l) :=
     Subtype.ext (by simp [f])
@@ -66,36 +66,36 @@ theorem specialises_sub_map (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) (i
     (hi : Function.Injective (Algebra.TensorProduct.productMap i i')) {P : G.RationalPoint2 K} {P' : G.RationalPoint2 K'}
     {p p' : G.RationalPoint2 L} (hp : P.Specialises2 E p) (hp' : P'.Specialises2 E p') :
     (G.map hρ (i.restrictScalars k) P - G.map hρ (i'.restrictScalars k) P').Specialises2 E (p - p') := by
-  obtain ⟨b, ξ, x, hHas, hpx, -, -, hs⟩ := hp.local_model_log_estimate hρ
-  obtain ⟨b', combined, x', hCombined11, hpEq2, -, -, hs'⟩ := hp'.local_model_log_estimate hρ
+  obtain ⟨b, ξ, x, hxSpec, hpx, -, -, hs⟩ := hp.local_model_log_estimate hρ
+  obtain ⟨b', xiPrime, x', hxPrimeSpec, hpxPrime, -, -, hs'⟩ := hp'.local_model_log_estimate hρ
   obtain ⟨φ, hφ⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := E) ξ x hs
-  obtain ⟨φ', hφ'⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := E) combined x' hs'
+  obtain ⟨φ', hφ'⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := E) xiPrime x' hs'
   let A := (aeval ξ : MvPolynomial (Fin (r + 1)) E →ₐ[E] K).range
-  let A' := (aeval combined : MvPolynomial (Fin (r + 1)) E →ₐ[E] K').range
+  let A' := (aeval xiPrime : MvPolynomial (Fin (r + 1)) E →ₐ[E] K').range
   let iR : A ⊗[E] A' →ₐ[E] K₂ := Algebra.TensorProduct.productMap (i.comp A.val) (i'.comp A'.val)
-  have hiAux3 : Function.Injective iR := by
+  have hiRInjective : Function.Injective iR := by
     have : iR = (Algebra.TensorProduct.productMap i i').comp (Algebra.TensorProduct.map A.val A'.val) :=
       Algebra.TensorProduct.ext' fun a b => by simp [iR]
     rw [this]
     exact hi.comp (TensorProduct.map_injective_of_flat_flat A.val.toLinearMap A'.val.toLinearMap
       Subtype.val_injective Subtype.val_injective)
-  let liftMap4 : A ⊗[E] A' →ₐ[E] L := Algebra.TensorProduct.productMap φ φ'
+  let prodMap : A ⊗[E] A' →ₐ[E] L := Algebra.TensorProduct.productMap φ φ'
   let z : Fin (r + 1) → A ⊗[E] A' := fun l => (⟨ξ l, X l, aeval_X ξ l⟩ : A) ⊗ₜ (1 : A')
-  let z' : Fin (r + 1) → A ⊗[E] A' := fun l => (1 : A) ⊗ₜ (⟨combined l, X l, aeval_X combined l⟩ : A')
+  let z' : Fin (r + 1) → A ⊗[E] A' := fun l => (1 : A) ⊗ₜ (⟨xiPrime l, X l, aeval_X xiPrime l⟩ : A')
   have e1 : (fun l => iR.restrictScalars k (z l)) = fun l => i.restrictScalars k (ξ l) := by
     funext l; simp [iR, z]
-  have e2 : (fun l => iR.restrictScalars k (z' l)) = fun l => i'.restrictScalars k (combined l) := by
+  have e2 : (fun l => iR.restrictScalars k (z' l)) = fun l => i'.restrictScalars k (xiPrime l) := by
     funext l; simp [iR, z']
-  have e3 : (fun l => liftMap4.restrictScalars k (z l)) = x := by funext l; simp [liftMap4, z, hφ]
-  have hEstimate12 : (fun l => liftMap4.restrictScalars k (z' l)) = x' := by funext l; simp [liftMap4, z', hφ']
-  have hQ := G.map_has_coords hρ (i.restrictScalars k) hHas
-  have hQ' := G.map_has_coords hρ (i'.restrictScalars k) hCombined11
+  have hMapZEq : (fun l => prodMap.restrictScalars k (z l)) = x := by funext l; simp [prodMap, z, hφ]
+  have hMapZPrimeEq : (fun l => prodMap.restrictScalars k (z' l)) = x' := by funext l; simp [prodMap, z', hφ']
+  have hQ := G.map_has_coords hρ (i.restrictScalars k) hxSpec
+  have hQ' := G.map_has_coords hρ (i'.restrictScalars k) hxPrimeSpec
   rw [← e1] at hQ
   rw [← e2] at hQ'
-  rw [← e3] at hpx
-  rw [← hEstimate12] at hpEq2
-  obtain ⟨w, hw1, hWeightAux4⟩ := G.exists_common_sub_coords (iR.restrictScalars k) hiAux3 (liftMap4.restrictScalars k) z z' hQ hQ' hpx hpEq2
-  exact RationalPoint2.specialises_of_common_coordinates iR hiAux3 liftMap4 w hw1 hWeightAux4
+  rw [← hMapZEq] at hpx
+  rw [← hMapZPrimeEq] at hpxPrime
+  obtain ⟨w, hw1, hwSecond⟩ := G.exists_common_sub_coords (iR.restrictScalars k) hiRInjective (prodMap.restrictScalars k) z z' hQ hQ' hpx hpxPrime
+  exact RationalPoint2.specialises_of_common_coordinates iR hiRInjective prodMap w hw1 hwSecond
 
 end importedLogForms.importedGroupLaw
 end ArithmeticResults.LogCotangent2

@@ -18,9 +18,9 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {G : ℕ
 
 lemma degree_compatible_mono {t y : K} {g g' : ℕ} {H H' : ℝ} {f : K} (hf : DegreeCompatible F t y g H f) (hg : g ≤ g')
     (hH : H ≤ H') : DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := hf
-  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBAux.trans hg,
-    fun i j => (hAH i j).trans hH, fun j => (hB8 j).trans hH, he⟩
+  obtain ⟨A, B, hB, hA, hBDegree2, hADegree2, hBCoeffHeight, he⟩ := hf
+  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBDegree2.trans hg,
+    fun i j => (hADegree2 i j).trans hH, fun j => (hBCoeffHeight j).trans hH, he⟩
 
 lemma ht_zero_le : ht (0 : F) ≤ 0 := by
   simpa using ht_sum_le_log_card_add_sum3 (∅ : Finset ℕ) (fun _ => (0 : F))
@@ -38,7 +38,7 @@ lemma quadratic_and_linear_le_self_power (g : ℕ) :
   · interval_cases g <;> norm_num
   · have h4 : (g + 2) ^ 4 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have e : (g + 2) ^ 4 = (g + 2) ^ 2 * (g + 2) ^ 2 := by ring
-    have hSixteenLe : 16 ≤ (g + 2) ^ 2 := by nlinarith
+    have hSixteenLeSquare : 16 ≤ (g + 2) ^ 2 := by nlinarith
     constructor <;> nlinarith
 
 lemma log_two_mul_add_one_bounds (g : ℕ) :
@@ -49,15 +49,15 @@ lemma log_two_mul_add_one_bounds (g : ℕ) :
   linarith
 
 lemma ht_coeff_mul_le2 {p q : F[X]} {d : ℕ} {h k : ℝ} (hp : p.natDegree ≤ d)
-    (hq : q.natDegree ≤ d) (hph : ∀ j, ht (p.coeff j) ≤ h) (hSumLeHalf : ∀ j, ht (q.coeff j) ≤ k)
+    (hq : q.natDegree ≤ d) (hph : ∀ j, ht (p.coeff j) ≤ h) (hqCoeffHeight : ∀ j, ht (q.coeff j) ≤ k)
     (h0 : 0 ≤ h) (hK6 : 0 ≤ k) (j : ℕ) :
     ht ((p * q).coeff j) ≤ Real.log (2 * d + 1) + (2 * d + 1) * (h + k) := by
-  obtain ⟨hLBound, -⟩ := log_two_mul_add_one_bounds d
+  obtain ⟨hIterNonneg, -⟩ := log_two_mul_add_one_bounds d
   have hR : 0 ≤ Real.log (2 * d + 1) + (2 * d + 1) * (h + k) := by positivity
   by_cases hj : j ≤ 2 * d
   · rw [coeff_mul]
     refine (ht_sum_le_of_uniform_bound _ _ (M := h + k) fun x _ =>
-      (ht_mul_le2 _ _).trans (add_le_add (hph _) (hSumLeHalf _))).trans ?_
+      (ht_mul_le2 _ _).trans (add_le_add (hph _) (hqCoeffHeight _))).trans ?_
     rw [Finset.Nat.card_antidiagonal]
     have hc : ((j + 1 : ℕ) : ℝ) ≤ 2 * d + 1 := by exact_mod_cast (by omega : j + 1 ≤ 2 * d + 1)
     exact add_le_add (Real.log_le_log (by positivity) hc)
@@ -70,11 +70,11 @@ lemma represents_add (hG : Good G) {t y : K} {g : ℕ} {H : ℝ} (hH : 0 ≤ H) 
     (ha : DegreeCompatible F t y g H a) (hb : DegreeCompatible F t y g H b) : DegreeCompatible F t y (G g) (G g * (1 + H)) (a + b) := by
   obtain ⟨A₁, B₁, hB₁, hA₁, hBFirstAux, hAFirstSpec, hBFirstSpec, he₁⟩ := ha
   obtain ⟨A₂, B₂, hB₂, hA₂, hBSecondAux, hASecondSpec, hBSecondSpec, he₂⟩ := hb
-  obtain ⟨hLBound, hL⟩ := log_two_mul_add_one_bounds g
+  obtain ⟨hIterNonneg, hL⟩ := log_two_mul_add_one_bounds g
   obtain ⟨s1, s2⟩ := quadratic_and_linear_le_self_power g
-  have hgGrowth := hG.2 g
+  have hGg := hG.2 g
   have hIndexWeightEq : 2 * g ≤ G g := by nlinarith
-  have hβ : (4 * (2 * g + 1) : ℝ) ≤ G g := by exact_mod_cast s2.trans hgGrowth
+  have hβ : (4 * (2 * g + 1) : ℝ) ≤ G g := by exact_mod_cast s2.trans hGg
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
@@ -104,7 +104,7 @@ lemma ht_coeff_coeff_mul_le {A₁ A₂ : F[X][X]} {g : ℕ} {H : ℝ} (hA₁ : D
     (hASecondSpec : ∀ i j, ht ((A₂.coeff i).coeff j) ≤ H) (hH : 0 ≤ H) (i j : ℕ) :
     ht (((A₁ * A₂).coeff i).coeff j) ≤
       Real.log (2 * g + 1) + (2 * g + 1) * (Real.log (2 * g + 1) + (2 * g + 1) * (H + H)) := by
-  obtain ⟨hLBound, -⟩ := log_two_mul_add_one_bounds g
+  obtain ⟨hIterNonneg, -⟩ := log_two_mul_add_one_bounds g
   have hR : 0 ≤ Real.log (2 * g + 1) + (2 * g + 1) * (H + H) := by positivity
   by_cases hi : i ≤ 2 * g
   · have hValLe7 : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal i,
@@ -126,11 +126,11 @@ lemma represents_real_smul (hG : Good G) {t y : K} {g : ℕ} {H : ℝ} (hH : 0 �
     (ha : DegreeCompatible F t y g H a) (hb : DegreeCompatible F t y g H b) : DegreeCompatible F t y (G g) (G g * (1 + H)) (a * b) := by
   obtain ⟨A₁, B₁, hB₁, hA₁, hBFirstAux, hAFirstSpec, hBFirstSpec, he₁⟩ := ha
   obtain ⟨A₂, B₂, hB₂, hA₂, hBSecondAux, hASecondSpec, hBSecondSpec, he₂⟩ := hb
-  obtain ⟨hLBound, hL⟩ := log_two_mul_add_one_bounds g
+  obtain ⟨hIterNonneg, hL⟩ := log_two_mul_add_one_bounds g
   obtain ⟨s1, s2⟩ := quadratic_and_linear_le_self_power g
-  have hgGrowth := hG.2 g
+  have hGg := hG.2 g
   have hIndexWeightEq : 2 * g ≤ G g := by nlinarith
-  have hβ : (2 * (2 * g + 1) ^ 2 : ℝ) ≤ G g := by exact_mod_cast s1.trans hgGrowth
+  have hβ : (2 * (2 * g + 1) ^ 2 : ℝ) ≤ G g := by exact_mod_cast s1.trans hGg
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have p1 := mul_le_mul_of_nonneg_right hβ hH
   have p2 : (2 * g + 1) * Real.log (2 * g + 1) ≤ (2 * g + 1) * (2 * g) :=
@@ -148,18 +148,18 @@ lemma represents_real_smul (hG : Good G) {t y : K} {g : ℕ} {H : ℝ} (hH : 0 �
     rw [e]
     nlinarith
   · have h1 := ht_coeff_mul_le2 hBFirstAux hBSecondAux hBFirstSpec hBSecondSpec hH hH j
-    have hFirstProduct : (2 * g + 1 : ℝ) ≤ (2 * g + 1) ^ 2 := by nlinarith
-    have hSecondProduct : (2 * g + 1 : ℝ) * (H + H) ≤ 2 * (2 * g + 1) ^ 2 * H := by nlinarith
+    have hTwoGAddOneLeSquare : (2 * g + 1 : ℝ) ≤ (2 * g + 1) ^ 2 := by nlinarith
+    have hDoubleHeightProductLe : (2 * g + 1 : ℝ) * (H + H) ≤ 2 * (2 * g + 1) ^ 2 * H := by nlinarith
     nlinarith
   · rw [eval₂_mul, ← he₁, ← he₂]
     simp only [map_mul]
     ring
 
 lemma size_bound_C_mul_of_le {G : ℕ → ℕ} (hG : Good G) {B : F[X]} {V : F[X][X]}
-    {g c : ℕ} {H : ℝ} (hH : 0 ≤ H) (hSign5 : g ≤ c) (hBAux : B.natDegree ≤ g)
-    (hB8 : ∀ j, ht (B.coeff j) ≤ H) (hV : DegreeHeightBound2 V c (c * (1 + H))) :
+    {g c : ℕ} {H : ℝ} (hH : 0 ≤ H) (hgLeC : g ≤ c) (hBDegree2 : B.natDegree ≤ g)
+    (hBCoeffHeight : ∀ j, ht (B.coeff j) ≤ H) (hV : DegreeHeightBound2 V c (c * (1 + H))) :
     DegreeHeightBound2 (C B * V) (G c) (G c * (1 + H)) := by
-  have hPowBound8 : (2 * c + 1) * (c + 2) ≤ G c := by
+  have hProductLeGrowth : (2 * c + 1) * (c + 2) ≤ G c := by
     refine le_trans ?_ (hG.2 c)
     have h1 : 2 * c + 1 ≤ (c + 2) ^ (c + 1) := by
       rcases c with _ | c
@@ -169,13 +169,13 @@ lemma size_bound_C_mul_of_le {G : ℕ → ℕ} (hG : Good G) {B : F[X]} {V : F[X
         nlinarith
     calc (2 * c + 1) * (c + 2) ≤ (c + 2) ^ (c + 1) * (c + 2) := Nat.mul_le_mul_right _ h1
       _ = (c + 2) ^ (c + 2) := by ring
-  have hMonoEq : 2 * c ≤ G c := le_trans (by nlinarith) hPowBound8
+  have hTwoCLeGrowth : 2 * c ≤ G c := le_trans (by nlinarith) hProductLeGrowth
   refine ⟨⟨?_, fun i => ?_⟩, fun i j => ?_⟩
   · exact (natDegree_C_mul_le _ _).trans (hV.1.1.trans (by omega))
   · rw [coeff_C_mul]
     exact (natDegree_mul_le).trans (by have := hV.1.2 i; omega)
   · rw [coeff_C_mul]
-    have hGNonneg : (0 : ℝ) ≤ G c * (1 + H) := by positivity
+    have hGrowthMulHeightNonneg : (0 : ℝ) ≤ G c * (1 + H) := by positivity
     by_cases hj : g + c < j
     · rw [coeff_eq_zero_of_natDegree_lt
         (lt_of_le_of_lt (natDegree_mul_le) (by have := hV.1.2 i; omega))]
@@ -187,33 +187,33 @@ lemma size_bound_C_mul_of_le {G : ℕ → ℕ} (hG : Good G) {B : F[X]} {V : F[X
       refine (ht_sum_le_log_card_add_sum3 _ _).trans ?_
       have hValLe7 : ∀ x : ℕ × ℕ,
           ht (B.coeff x.1 * (V.coeff i).coeff x.2) ≤ H + c * (1 + H) := fun x =>
-        (ht_mul_le2 _ _).trans (add_le_add (hB8 _) (hV.2 _ _))
+        (ht_mul_le2 _ _).trans (add_le_add (hBCoeffHeight _) (hV.2 _ _))
       refine (add_le_add le_rfl (Finset.sum_le_sum fun x _ => hValLe7 x)).trans ?_
       rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]
       have hj1 : ((j + 1 : ℕ) : ℝ) ≤ 2 * c + 1 := by exact_mod_cast (by omega : j + 1 ≤ 2 * c + 1)
       have hLogBound28 : Real.log ((j + 1 : ℕ) : ℝ) ≤ (j + 1 : ℕ) := by
         have := Real.log_le_sub_one_of_pos (x := ((j + 1 : ℕ) : ℝ)) (by positivity)
         linarith
-      have hPowBound28 : ((2 * c + 1 : ℕ) : ℝ) * ((c + 2 : ℕ) : ℝ) ≤ G c := by exact_mod_cast hPowBound8
-      push_cast at hPowBound28 hj1 hLogBound28 ⊢
+      have hCastProductLeGrowth : ((2 * c + 1 : ℕ) : ℝ) * ((c + 2 : ℕ) : ℝ) ≤ G c := by exact_mod_cast hProductLeGrowth
+      push_cast at hCastProductLeGrowth hj1 hLogBound28 ⊢
       have hc : (0 : ℝ) ≤ c := by positivity
       have e1 : Real.log (↑j + 1) + (↑j + 1) * (H + ↑c * (1 + H)) ≤
           (↑j + 1) * ((1 + c) * (1 + H)) := by nlinarith
       have e2 : (↑j + 1) * ((1 + (c : ℝ)) * (1 + H)) ≤ (2 * c + 1) * (c + 2) * (1 + H) := by
         have : (1 + (c : ℝ)) ≤ c + 2 := by linarith
-        have hOneH : (0 : ℝ) ≤ 1 + H := by linarith
+        have hOneAddHNonneg : (0 : ℝ) ≤ 1 + H := by linarith
         calc (↑j + 1) * ((1 + (c : ℝ)) * (1 + H)) ≤ (2 * c + 1) * ((c + 2) * (1 + H)) := by
-              apply mul_le_mul hj1 (mul_le_mul_of_nonneg_right this hOneH) (by positivity)
+              apply mul_le_mul hj1 (mul_le_mul_of_nonneg_right this hOneAddHNonneg) (by positivity)
                 (by positivity)
           _ = (2 * c + 1) * (c + 2) * (1 + H) := by ring
-      have e3 : (2 * (c : ℝ) + 1) * (c + 2) * (1 + H) ≤ G c * (1 + H) :=
-        mul_le_mul_of_nonneg_right hPowBound28 (by linarith)
+      have hProductMulHeightLe : (2 * (c : ℝ) + 1) * (c + 2) * (1 + H) ≤ G c * (1 + H) :=
+        mul_le_mul_of_nonneg_right hCastProductLeGrowth (by linarith)
       linarith
 
 lemma degree_compatible_inv2 (hG : Good G) {P : F[X][X]} {t y : K} {g : ℕ} {H : ℝ} (hM : importedIsModel P t y)
-    (hP : DegreeLe2 P g) (hPointMem2 : height2 P ≤ H) {a : K} (ha : DegreeCompatible F t y g H a) :
+    (hP : DegreeLe2 P g) (hHeightLe49 : height2 P ≤ H) {a : K} (ha : DegreeCompatible F t y g H a) :
     DegreeCompatible F t y (G^[4] g) (G^[4] g * (1 + H)) a⁻¹ := by
-  have hH : 0 ≤ H := (height_nonneg_and_coeff_ht_le P 0 0).1.trans hPointMem2
+  have hH : 0 ≤ H := (height_nonneg_and_coeff_ht_le P 0 0).1.trans hHeightLe49
   have hc0 : (0 : ℝ) ≤ G^[4] g * (1 + H) := by positivity
   have hz : ht (0 : F) ≤ 0 := by
     have := ht_nat_cast_le_log2 (F := F) 0
@@ -223,7 +223,7 @@ lemma degree_compatible_inv2 (hG : Good G) {P : F[X][X]} {t y : K} {g : ℕ} {H 
     simpa using this
   have mono : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j hij =>
     (growth_closure_properties_hold G hG).2.2.2.1 i j g g hij le_rfl
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := ha
+  obtain ⟨A, B, hB, hA, hBDegree2, hADegree2, hBCoeffHeight, he⟩ := ha
   by_cases ha0 : a = 0
   · subst ha0
     refine ⟨0, 1, one_ne_zero, ⟨by simp, fun i => by simp⟩, by simp, fun i j => ?_, fun j => ?_,
@@ -234,27 +234,27 @@ lemma degree_compatible_inv2 (hG : Good G) {P : F[X][X]} {t y : K} {g : ℕ} {H 
       · exact ho.trans hc0
       · exact hz.trans hc0
   · have hBt : aeval t B ≠ 0 := fun h => hM.transcendental ⟨B, hB, h⟩
-    have hNonneg : evalBivariate5 t y A ≠ 0 := by
+    have hEvalANeZero : evalBivariate5 t y A ≠ 0 := by
       rw [evalBivariate5, ← he]
       exact mul_ne_zero hBt ha0
-    have hPs : DegreeHeightBound2 P g H := ⟨hP, fun i j => (height_nonneg_and_coeff_ht_le P i j).2.trans hPointMem2⟩
-    have hAs : DegreeHeightBound2 A g H := ⟨hA, hAH⟩
-    obtain ⟨V, R, hR, hV, hEval6, hVAux8⟩ := exists_bounded_multiplier_and_denominator hG hM hPs hAs hH hNonneg
-    have hThreeLtFour : G^[4] g = G (G^[3] g) := Function.iterate_succ_apply' G 3 g
-    have key := size_bound_C_mul_of_le hG hH (mono 0 3 (by norm_num)) hBAux hB8 hV
-    rw [← hThreeLtFour] at key
-    have hRAux : R.natDegree ≤ G^[3] g := by simpa using hEval6.1.2 0
-    have hThreeLeL : ((G^[3] g : ℕ) : ℝ) * (1 + H) ≤ G^[4] g * (1 + H) :=
+    have hPs : DegreeHeightBound2 P g H := ⟨hP, fun i j => (height_nonneg_and_coeff_ht_le P i j).2.trans hHeightLe49⟩
+    have hAs : DegreeHeightBound2 A g H := ⟨hA, hADegree2⟩
+    obtain ⟨V, R, hR, hV, hRSizeBound, hCramerEq⟩ := exists_bounded_multiplier_and_denominator hG hM hPs hAs hH hEvalANeZero
+    have hIterateFourEq : G^[4] g = G (G^[3] g) := Function.iterate_succ_apply' G 3 g
+    have key := size_bound_C_mul_of_le hG hH (mono 0 3 (by norm_num)) hBDegree2 hBCoeffHeight hV
+    rw [← hIterateFourEq] at key
+    have hRDegreeLe : R.natDegree ≤ G^[3] g := by simpa using hRSizeBound.1.2 0
+    have hIterateMulHeightLe : ((G^[3] g : ℕ) : ℝ) * (1 + H) ≤ G^[4] g * (1 + H) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast mono 3 4 (by norm_num)) (by linarith)
-    refine ⟨C B * V, R, hR, key.1, hRAux.trans (mono 3 4 (by norm_num)), key.2,
+    refine ⟨C B * V, R, hR, key.1, hRDegreeLe.trans (mono 3 4 (by norm_num)), key.2,
       fun j => ?_, ?_⟩
-    · have := hEval6.2 0 j
+    · have := hRSizeBound.2 0 j
       simp only [coeff_C_zero] at this
-      exact this.trans hThreeLeL
-    · have hResultant2 : evalBivariate5 t y V * (aeval t B * a) = aeval t R := by rw [he]; exact hVAux8
+      exact this.trans hIterateMulHeightLe
+    · have hEvalVMulEq : evalBivariate5 t y V * (aeval t B * a) = aeval t R := by rw [he]; exact hCramerEq
       rw [eval₂_mul, eval₂_C]
       change aeval t R * a⁻¹ = aeval t B * evalBivariate5 t y V
-      rw [← hResultant2]
+      rw [← hEvalVMulEq]
       field_simp
 
 def coeffDerivative6 (A : F[X][X]) : F[X][X] := A.sum fun n c => monomial n (derivative c)
@@ -370,20 +370,20 @@ lemma size_bound_iterate_mono (hG : Good G) {X : F[X][X]} {g k k' : ℕ} {H : �
 lemma size_bound_absorb_nested_growth (hG : Good G) {X : F[X][X]} {g k j : ℕ} {H : ℝ} (hH : 0 ≤ H)
     (hkj : k < j) (hX : DegreeHeightBound2 X (G^[j] g) (G^[j] g * (1 + G^[k] g * (1 + H)))) :
     DegreeHeightBound2 X (G^[j + 1] g) (G^[j + 1] g * (1 + H)) := by
-  have shiftedVertexProduct := growth_closure_properties_hold G hG
-  have hj : G^[j] g ≤ G^[j + 1] g := shiftedVertexProduct.2.2.2.1 j (j + 1) g g (by omega) le_rfl
+  have hGrowthProperties := growth_closure_properties_hold G hG
+  have hj : G^[j] g ≤ G^[j + 1] g := hGrowthProperties.2.2.2.1 j (j + 1) g g (by omega) le_rfl
   have hk : G^[k] g + 1 ≤ G^[j] g := by
-    have h1 : G^[k] g < G (G^[k] g) := shiftedVertexProduct.1 _
+    have h1 : G^[k] g < G (G^[k] g) := hGrowthProperties.1 _
     have h2 : G (G^[k] g) ≤ G^[j] g := by
       rw [← Function.iterate_succ_apply' G k g]
-      exact shiftedVertexProduct.2.2.2.1 (k + 1) j g g hkj le_rfl
+      exact hGrowthProperties.2.2.2.1 (k + 1) j g g hkj le_rfl
     omega
-  have hsq : G^[j] g * G^[j] g ≤ G^[j + 1] g := (shiftedVertexProduct.2.2.2.2.1 j g _ _ le_rfl le_rfl).2.1
+  have hsq : G^[j] g * G^[j] g ≤ G^[j + 1] g := (hGrowthProperties.2.2.2.2.1 j g _ _ le_rfl le_rfl).2.1
   refine hX.mono hj ?_
-  have hCast : (G^[k] g : ℝ) + 1 ≤ G^[j] g := by exact_mod_cast hk
-  have hSquareBound7 : (G^[j] g : ℝ) * G^[j] g ≤ G^[j + 1] g := by exact_mod_cast hsq
-  have hLBound : (0 : ℝ) ≤ G^[k] g := Nat.cast_nonneg _
-  have hIterAux4 : (0 : ℝ) ≤ G^[j] g := Nat.cast_nonneg _
+  have hIterateKSuccLeJ : (G^[k] g : ℝ) + 1 ≤ G^[j] g := by exact_mod_cast hk
+  have hIterateSquareLeSucc : (G^[j] g : ℝ) * G^[j] g ≤ G^[j + 1] g := by exact_mod_cast hsq
+  have hIterNonneg : (0 : ℝ) ≤ G^[k] g := Nat.cast_nonneg _
+  have hIterateJNonneg : (0 : ℝ) ≤ G^[j] g := Nat.cast_nonneg _
   calc (G^[j] g : ℝ) * (1 + G^[k] g * (1 + H))
       ≤ G^[j] g * ((G^[k] g + 1) * (1 + H)) := by gcongr; nlinarith
     _ ≤ G^[j] g * (G^[j] g * (1 + H)) := by gcongr
@@ -406,76 +406,75 @@ lemma size_bound_add_iterate (hG : Good G) {X Y : F[X][X]} {g k : ℕ} {H : ℝ}
   exact size_bound_absorb_nested_growth hG hH (Nat.lt_succ_self k) this
 
 lemma degree_compatible_derivation (hG : Good G) {P : F[X][X]} {t y : K} {g : ℕ} {H : ℝ} (hM : importedIsModel P t y)
-    (hP : DegreeLe2 P g) (hPointMem2 : height2 P ≤ H) {D : Derivation F K K} (hD : D t = 1) {a : K}
+    (hP : DegreeLe2 P g) (hHeightLe49 : height2 P ≤ H) {D : Derivation F K K} (hD : D t = 1) {a : K}
     (ha : DegreeCompatible F t y g H a) : DegreeCompatible F t y (G^[12] g) (G^[12] g * (1 + H)) (D a) := by
-  obtain ⟨A, B, hB, hAConditions, hBAux, hAH, hB8, he⟩ := ha
-  have hH : 0 ≤ H := (height_nonneg_and_coeff_ht_le P 0 0).1.trans hPointMem2
-  have hPs : DegreeHeightBound2 P g H := ⟨hP, fun i j => (height_nonneg_and_coeff_ht_le P i j).2.trans hPointMem2⟩
-  have hAs : DegreeHeightBound2 A g H := ⟨hAConditions, hAH⟩
-  have hBs : DegreeHeightBound2 (C B) g H := size_bound_C hBAux hB8 hH
+  obtain ⟨A, B, hB, hA2, hBDegree2, hADegree2, hBCoeffHeight, he⟩ := ha
+  have hH : 0 ≤ H := (height_nonneg_and_coeff_ht_le P 0 0).1.trans hHeightLe49
+  have hPs : DegreeHeightBound2 P g H := ⟨hP, fun i j => (height_nonneg_and_coeff_ht_le P i j).2.trans hHeightLe49⟩
+  have hAs : DegreeHeightBound2 A g H := ⟨hA2, hADegree2⟩
+  have hBs : DegreeHeightBound2 (C B) g H := size_bound_C hBDegree2 hBCoeffHeight hH
   have hLogBound28 : 0 ≤ Real.log ((g : ℝ) + 1) :=
     Real.log_nonneg (by linarith [(g.cast_nonneg : (0 : ℝ) ≤ g)])
   have base : ∀ {X : F[X][X]}, DegreeHeightBound2 X g H → DegreeHeightBound2 X (G^[1] g) (G^[1] g * (1 + H)) :=
     fun hX => size_bound_absorb_log hG hH (hX.mono le_rfl (by linarith))
-  have hDependsY : ∀ {X : F[X][X]}, DegreeHeightBound2 X g H →
+  have hDerivativeSize : ∀ {X : F[X][X]}, DegreeHeightBound2 X g H →
       DegreeHeightBound2 (derivative X) (G^[1] g) (G^[1] g * (1 + H)) :=
     fun hX => size_bound_absorb_log hG hH (size_bound_derivative hX hH)
-  have hTDep : ∀ {X : F[X][X]}, DegreeHeightBound2 X g H →
+  have hCoeffDerivativeSize : ∀ {X : F[X][X]}, DegreeHeightBound2 X g H →
       DegreeHeightBound2 (coeffDerivative6 X) (G^[1] g) (G^[1] g * (1 + H)) :=
     fun hX => size_bound_absorb_log hG hH (size_bound_coeff_derivative hX hH)
   have hB' : DegreeHeightBound2 (C (derivative B)) (G^[1] g) (G^[1] g * (1 + H)) :=
-    size_bound_absorb_log hG hH (size_bound_C_derivative hBAux hB8 hH)
-  have boundConstant : DegreeHeightBound2 (derivative P * coeffDerivative6 A) (G^[3] g) (G^[3] g * (1 + H)) :=
-    size_bound_mul_iterate hG hH (hDependsY hPs) (hTDep hAs)
-  have hTwoLeX2 : DegreeHeightBound2 (derivative A * coeffDerivative6 P) (G^[3] g) (G^[3] g * (1 + H)) :=
-    size_bound_mul_iterate hG hH (hDependsY hAs) (hTDep hPs)
-  have hXLe2 : DegreeHeightBound2 (derivative P * coeffDerivative6 A + -(derivative A * coeffDerivative6 P))
-      (G^[5] g) (G^[5] g * (1 + H)) := size_bound_add_iterate hG hH boundConstant (size_bound_neg hTwoLeX2)
-  have LogarithmicDerivationFrames : DegreeHeightBound2 (C B * (derivative P * coeffDerivative6 A +
+    size_bound_absorb_log hG hH (size_bound_C_derivative hBDegree2 hBCoeffHeight hH)
+  have hDerivPMulCoeffDerivASize : DegreeHeightBound2 (derivative P * coeffDerivative6 A) (G^[3] g) (G^[3] g * (1 + H)) :=
+    size_bound_mul_iterate hG hH (hDerivativeSize hPs) (hCoeffDerivativeSize hAs)
+  have hDerivAMulCoeffDerivPSize : DegreeHeightBound2 (derivative A * coeffDerivative6 P) (G^[3] g) (G^[3] g * (1 + H)) :=
+    size_bound_mul_iterate hG hH (hDerivativeSize hAs) (hCoeffDerivativeSize hPs)
+  have hDerivativeDiffSize : DegreeHeightBound2 (derivative P * coeffDerivative6 A + -(derivative A * coeffDerivative6 P))
+      (G^[5] g) (G^[5] g * (1 + H)) := size_bound_add_iterate hG hH hDerivPMulCoeffDerivASize (size_bound_neg hDerivAMulCoeffDerivPSize)
+  have hBMulDerivativeDiffSize : DegreeHeightBound2 (C B * (derivative P * coeffDerivative6 A +
       -(derivative A * coeffDerivative6 P))) (G^[7] g) (G^[7] g * (1 + H)) :=
-    size_bound_mul_iterate hG hH (size_bound_iterate_mono hG hH (by norm_num) (base hBs)) hXLe2
+    size_bound_mul_iterate hG hH (size_bound_iterate_mono hG hH (by norm_num) (base hBs)) hDerivativeDiffSize
   have SpecializationNormBounds : DegreeHeightBound2 (derivative P * A) (G^[3] g) (G^[3] g * (1 + H)) :=
-    size_bound_mul_iterate hG hH (hDependsY hPs) (base hAs)
+    size_bound_mul_iterate hG hH (hDerivativeSize hPs) (base hAs)
   have pointAtSix : DegreeHeightBound2 (C (derivative B) * (derivative P * A)) (G^[5] g) (G^[5] g * (1 + H)) :=
     size_bound_mul_iterate hG hH (size_bound_iterate_mono hG hH (by norm_num) hB') SpecializationNormBounds
   have hN : DegreeHeightBound2 (C B * (derivative P * coeffDerivative6 A +
       -(derivative A * coeffDerivative6 P)) + -(C (derivative B) * (derivative P * A)))
       (G^[9] g) (G^[9] g * (1 + H)) :=
-    size_bound_add_iterate hG hH LogarithmicDerivationFrames (size_bound_neg (size_bound_iterate_mono hG hH (by norm_num) pointAtSix))
+    size_bound_add_iterate hG hH hBMulDerivativeDiffSize (size_bound_neg (size_bound_iterate_mono hG hH (by norm_num) pointAtSix))
   have M0 : DegreeHeightBound2 (C B * C B) (G^[1] g) (G^[1] g * (1 + H)) := by
     simpa using size_bound_mul hG hBs hBs hH
   have hMs : DegreeHeightBound2 (C B * C B * derivative P) (G^[3] g) (G^[3] g * (1 + H)) :=
-    size_bound_mul_iterate hG hH M0 (hDependsY hPs)
-  have hPowLe3 : DegreeHeightBound2 P (G^[3] g) (G^[3] g * (1 + H)) :=
+    size_bound_mul_iterate hG hH M0 (hDerivativeSize hPs)
+  have hPIterateSize : DegreeHeightBound2 P (G^[3] g) (G^[3] g * (1 + H)) :=
     size_bound_iterate_mono hG hH (by norm_num) (base hPs)
-  have hBezout3 : ∀ X Y : F[X][X], evalBivariate5 t y (X * Y) = evalBivariate5 t y X * evalBivariate5 t y Y :=
+  have hEvalMul : ∀ X Y : F[X][X], evalBivariate5 t y (X * Y) = evalBivariate5 t y X * evalBivariate5 t y Y :=
     fun X Y => eval₂_mul _ _
   have eA : ∀ X Y : F[X][X], evalBivariate5 t y (X + Y) = evalBivariate5 t y X + evalBivariate5 t y Y :=
     fun X Y => eval₂_add _ _
-  have hCancel3 : ∀ X : F[X][X], evalBivariate5 t y (-X) = -evalBivariate5 t y X := fun X => by simp only [evalBivariate5, eval₂_neg]
-  have hEvalAux7 : ∀ Z : F[X], evalBivariate5 t y (C Z) = aeval t Z := fun Z => eval₂_C _ _
-  have hNonneg6 : aeval t B ≠ 0 := fun h => hM.transcendental ⟨B, hB, h⟩
-  have hTerm6 : evalBivariate5 t y (derivative P) ≠ 0 := model_derivative_eval_ne_zero2 hM
-  have hMBound : evalBivariate5 t y (C B * C B * derivative P) ≠ 0 := by
-    rw [hBezout3, hBezout3, hEvalAux7]; exact mul_ne_zero (mul_ne_zero hNonneg6 hNonneg6) hTerm6
-  obtain ⟨V, R, hR, hVs, hRs, hImage10⟩ := exists_bounded_multiplier_and_denominator hG hM hPowLe3 hMs (by positivity) hMBound
+  have hEvalNeg : ∀ X : F[X][X], evalBivariate5 t y (-X) = -evalBivariate5 t y X := fun X => by simp only [evalBivariate5, eval₂_neg]
+  have hEvalConst : ∀ Z : F[X], evalBivariate5 t y (C Z) = aeval t Z := fun Z => eval₂_C _ _
+  have hAevalBNeZero : aeval t B ≠ 0 := fun h => hM.transcendental ⟨B, hB, h⟩
+  have hEvalDerivPNeZero : evalBivariate5 t y (derivative P) ≠ 0 := model_derivative_eval_ne_zero2 hM
+  have hEvalBSqDerivPNeZero : evalBivariate5 t y (C B * C B * derivative P) ≠ 0 := by
+    rw [hEvalMul, hEvalMul, hEvalConst]; exact mul_ne_zero (mul_ne_zero hAevalBNeZero hAevalBNeZero) hEvalDerivPNeZero
+  obtain ⟨V, R, hR, hVs, hRs, hCramerEq2⟩ := exists_bounded_multiplier_and_denominator hG hM hPIterateSize hMs (by positivity) hEvalBSqDerivPNeZero
   rw [← Function.iterate_add_apply] at hVs hRs
-  have hVSpec11 := size_bound_absorb_nested_growth hG hH (by norm_num : 3 < 3 + 3) hVs
-  have hRSpec13 := size_bound_absorb_nested_growth hG hH (by norm_num : 3 < 3 + 3) hRs
-  have hSizeBound41 : DegreeHeightBound2 V (G^[9] g) (G^[9] g * (1 + H)) := size_bound_iterate_mono hG hH (by norm_num) hVSpec11
-  have hFinrank := size_bound_mul_iterate hG hH hSizeBound41 hN
-  have hFinrankBound3 := size_bound_iterate_mono hG hH (by norm_num : 9 + 2 ≤ 12) hFinrank
-  have hTwelfthBound : DegreeHeightBound2 (C R) (G^[12] g) (G^[12] g * (1 + H)) :=
-    size_bound_iterate_mono hG hH (by norm_num) hRSpec13
-  refine ⟨_, R, hR, hFinrankBound3.1, by simpa using hTwelfthBound.1.2 0, hFinrankBound3.2,
-      fun j => by simpa using hTwelfthBound.2 0 j, ?_⟩
+  have hVSizeAbsorbed := size_bound_absorb_nested_growth hG hH (by norm_num : 3 < 3 + 3) hVs
+  have hRSizeAbsorbed := size_bound_absorb_nested_growth hG hH (by norm_num : 3 < 3 + 3) hRs
+  have hVSizeIterate : DegreeHeightBound2 V (G^[9] g) (G^[9] g * (1 + H)) := size_bound_iterate_mono hG hH (by norm_num) hVSizeAbsorbed
+  have hVMulNSize := size_bound_mul_iterate hG hH hVSizeIterate hN
+  have hFinrankBound3 := size_bound_iterate_mono hG hH (by norm_num : 9 + 2 ≤ 12) hVMulNSize
+  have hConstRSize : DegreeHeightBound2 (C R) (G^[12] g) (G^[12] g * (1 + H)) :=
+    size_bound_iterate_mono hG hH (by norm_num) hRSizeAbsorbed
+  refine ⟨_, R, hR, hFinrankBound3.1, by simpa using hConstRSize.1.2 0, hFinrankBound3.2, fun j => by simpa using hConstRSize.2 0 j, ?_⟩
   change aeval t B * a = evalBivariate5 t y A at he
   have h2 := congrArg D he
   rw [Derivation.leibniz, Derivation.map_aeval, hD, derivation_chart_pair_eval hD] at h2
   have h3 := model_implicit_derivative_identity (D := D) hM hD
   change aeval t R * D a = evalBivariate5 t y _
-  rw [← hImage10]
-  simp only [hBezout3, eA, hCancel3, hEvalAux7, smul_eq_mul, mul_one] at h2 h3 ⊢
+  rw [← hCramerEq2]
+  simp only [hEvalMul, eA, hEvalNeg, hEvalConst, smul_eq_mul, mul_one] at h2 h3 ⊢
   linear_combination (evalBivariate5 t y V * aeval t B * evalBivariate5 t y (derivative P)) * h2
     - (evalBivariate5 t y V * aeval t (derivative B) * evalBivariate5 t y (derivative P)) * he
     + (evalBivariate5 t y V * aeval t B * evalBivariate5 t y (derivative A)) * h3

@@ -73,11 +73,11 @@ theorem derivative_mul4 (f g : R⸨X⸩) :
     congr 1
     push_cast
     ring
-  have hProdBound : single a (1 : R) * HahnSeries.ofPowerSeries ℤ R F * (single b 1 * HahnSeries.ofPowerSeries ℤ R G) =
+  have hMulEq : single a (1 : R) * HahnSeries.ofPowerSeries ℤ R F * (single b 1 * HahnSeries.ofPowerSeries ℤ R G) =
       single (a + b) 1 * HahnSeries.ofPowerSeries ℤ R (F * G) := by
     rw [← hab, map_mul]
     ring
-  rw [hProdBound, derivative_single_mul, derivative_single_mul, derivative_single_mul, derivative_ofPowerSeries, derivative_ofPowerSeries,
+  rw [hMulEq, derivative_single_mul, derivative_single_mul, derivative_single_mul, derivative_ofPowerSeries, derivative_ofPowerSeries,
     derivative_ofPowerSeries, Derivation.leibniz, hsum, ← hab, smul_eq_mul, smul_eq_mul, map_add,
     map_mul (HahnSeries.ofPowerSeries ℤ R), map_mul (HahnSeries.ofPowerSeries ℤ R),
     map_mul (HahnSeries.ofPowerSeries ℤ R)]
@@ -160,10 +160,10 @@ private theorem chainDefect_single (k : ℤ) (c : E) : chainRuleDefect2 Φ (sing
         rw [HahnSeries.single_mul_single, mul_one, show k + n = 0 by omega]
       have h2 := congrArg (chainRuleDefect2 Φ) h1
       rw [chainRuleDefect_mul, chainDefect_single_nat, chainDefect_single_zero, mul_zero, zero_add] at h2
-      have hNonzero : Φ (single (n : ℤ) 1) ≠ 0 := by
+      have hPhiNe : Φ (single (n : ℤ) 1) ≠ 0 := by
         rw [Ne, map_eq_zero_iff Φ Φ.injective]
         exact HahnSeries.single_ne_zero one_ne_zero
-      exact (mul_eq_zero.mp h2).resolve_left hNonzero
+      exact (mul_eq_zero.mp h2).resolve_left hPhiNe
   rw [show (single k c : E⸨X⸩) = single 0 c * single k 1 by rw [HahnSeries.single_mul_single, zero_add, mul_one],
     chainRuleDefect_mul, hk, chainDefect_single_zero]
   simp
@@ -195,18 +195,18 @@ private theorem chainDefect_powerSeries (hΦ : IsLeadingScaledAuto μ Φ) (H : P
     rw [PowerSeries.coeff_coe, if_pos hm]
   have hT : ∀ m < 0, (chainRuleDefect2 Φ (T : E⸨X⸩)).coeff m = 0 := by
     intro m hm
-    have hIndexJ : ∀ m < 0, (LaurentSeries.derivative E (Φ (single 1 1))).coeff m = 0 := by
+    have hDerivCoeffNeg : ∀ m < 0, (LaurentSeries.derivative E (Φ (single 1 1))).coeff m = 0 := by
       refine coeff_derivative_neg_eq_zero fun m hm => map_coeff_vanish_below hΦ (n := 1) (fun m hm => ?_) m (by omega)
       rw [HahnSeries.coeff_single, if_neg (by omega)]
     have h1 := coeff_derivative_neg_eq_zero (map_coeff_vanish_below hΦ hneg) m hm
-    have h2 := coeff_mul_eq_zero_of_lt_add4 (map_coeff_vanish_below hΦ (coeff_derivative_neg_eq_zero hneg)) hIndexJ m (by omega)
+    have h2 := coeff_mul_eq_zero_of_lt_add4 (map_coeff_vanish_below hΦ (coeff_derivative_neg_eq_zero hneg)) hDerivCoeffNeg m (by omega)
     rw [chainRuleDefect2, HahnSeries.coeff_sub, h1, h2, sub_zero]
   have hN : ∀ m < (N : ℤ), (Φ (single (N : ℤ) 1)).coeff m = 0 :=
     map_coeff_vanish_below hΦ fun m hm => by rw [HahnSeries.coeff_single, if_neg (by omega)]
-  have hPowBound8 : ∀ k : ℕ, (single (1 : ℤ) (1 : E) : E⸨X⸩) ^ k = single (k : ℤ) 1 := fun k => by
+  have hSinglePow : ∀ k : ℕ, (single (1 : ℤ) (1 : E) : E⸨X⸩) ^ k = single (k : ℤ) 1 := fun k => by
     rw [HahnSeries.single_pow]
     simp
-  simp only [hPowBound8] at hsplit
+  simp only [hSinglePow] at hsplit
   rw [hsplit, chainDefect_add, chainDefect_sum, Finset.sum_eq_zero fun i _ => ?_, zero_add]
   · rw [chainRuleDefect_mul, chainDefect_single, mul_zero, add_zero]
     exact coeff_mul_eq_zero_of_lt_add4 hN hT n (by omega)

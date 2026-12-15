@@ -36,9 +36,9 @@ theorem primorial_coprime_larger_prime {z l : ℕ} (hl : l.Prime) (hz : z < l) :
   refine ((Nat.Prime.coprime_iff_not_dvd hl).2 ?_).symm
   intro h
   change l ∣ ∏ p ∈ Finset.range (z + 1) with p.Prime, p at h
-  obtain ⟨p, hp, hLogHeight2⟩ := (Prime.dvd_finsetProd_iff hl.prime (fun p => p)).1 h
+  obtain ⟨p, hp, hpDvd⟩ := (Prime.dvd_finsetProd_iff hl.prime (fun p => p)).1 h
   rw [Finset.mem_filter, Finset.mem_range] at hp
-  have := Nat.le_of_dvd hp.2.pos hLogHeight2
+  have := Nat.le_of_dvd hp.2.pos hpDvd
   omega
 
 theorem sieve_modulus_succ_of_not_prime {z : ℕ} (hz : ¬ (z + 1).Prime) : sieveModulus (z + 1) = sieveModulus z := by
@@ -58,8 +58,8 @@ theorem good_residues_succ_of_not_prime (f : ℤ[X]) {z : ℕ} (hz : ¬ (z + 1).
   · rintro ⟨ha, hc, hl⟩
     refine ⟨ha, hc, fun l hl' hp => hl l ?_ hp⟩
     by_contra hlt
-    have hLogNonneg2 : l = z + 1 := by omega
-    exact hz (hLogNonneg2 ▸ hp)
+    have hLEq : l = z + 1 := by omega
+    exact hz (hLEq ▸ hp)
 
 theorem good_residue_card_mul_le_succ (f : ℤ[X]) {z : ℕ} (hz : (z + 1).Prime) :
     (admissibleResidues f z).card * (goodSquareResidues f (z + 1)).card ≤ (admissibleResidues f (z + 1)).card := by
@@ -74,12 +74,12 @@ theorem good_residue_card_mul_le_succ (f : ℤ[X]) {z : ℕ} (hz : (z + 1).Prime
     obtain ⟨ha, hb⟩ := hab
     simp only [admissibleResidues, goodSquareResidues, Finset.mem_filter, Finset.mem_range] at ha hb
     have hka := (Nat.chineseRemainder co a b).2.1
-    have hKindsBound := (Nat.chineseRemainder co a b).2.2
+    have hCrtMod := (Nat.chineseRemainder co a b).2.2
     simp only [Finset.mem_coe, admissibleResidues, Finset.mem_filter, Finset.mem_range, sieve_modulus_succ_of_prime hz]
     refine ⟨Nat.chineseRemainder_lt_mul co a b hQ hm, ?_, ?_⟩
     · refine Nat.Coprime.mul_right ?_ ?_
       · exact (Nat.ModEq.gcd_eq hka).trans ha.2.1
-      · exact (Nat.ModEq.gcd_eq hKindsBound).trans hb.2.1
+      · exact (Nat.ModEq.gcd_eq hCrtMod).trans hb.2.1
     · intro l hl hp
       rcases (show l < z + 1 ∨ l = z + 1 by omega) with hlt | rfl
       · have hdvd : (l : ℤ) ^ 2 ∣ ((sieveModulus z : ℕ) : ℤ) := by
@@ -88,7 +88,7 @@ theorem good_residue_card_mul_le_succ (f : ℤ[X]) {z : ℕ} (hz : (z + 1).Prime
           exact_mod_cast pow_dvd_pow_of_dvd hl' 2
         rw [dvd_eval_iff_of_modEq f hka hdvd]
         exact ha.2.2 l hlt hp
-      · rw [dvd_eval_iff_of_modEq f hKindsBound (by push_cast; rfl)]
+      · rw [dvd_eval_iff_of_modEq f hCrtMod (by push_cast; rfl)]
         exact hb.2.2
   · rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' h
     simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, admissibleResidues, goodSquareResidues,
@@ -101,11 +101,11 @@ theorem good_residue_card_mul_le_succ (f : ℤ[X]) {z : ℕ} (hz : (z + 1).Prime
 
 theorem one_le_good_square_residue_card {f : ℤ[X]} (hf : locallyAdmissible f) {l : ℕ} (hl : l.Prime) :
     1 ≤ (goodSquareResidues f l).card := by
-  obtain ⟨a, hla, hfa2⟩ := hf l hl
+  obtain ⟨a, hla, hAProp⟩ := hf l hl
   have hpos : (0 : ℤ) < (l : ℤ) ^ 2 := by have := hl.pos; positivity
   have hc : (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) = a % ((l : ℤ) ^ 2) :=
     Int.toNat_of_nonneg (Int.emod_nonneg _ hpos.ne')
-  have hCongr3 : (l : ℤ) ^ 2 ∣ a - (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) := by
+  have hSqDvdSub : (l : ℤ) ^ 2 ∣ a - (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) := by
     rw [hc]; exact (Int.mod_modEq a _).dvd
   refine Finset.card_pos.2 ⟨(a % ((l : ℤ) ^ 2)).toNat, ?_⟩
   simp only [goodSquareResidues, Finset.mem_filter, Finset.mem_range]
@@ -117,11 +117,11 @@ theorem one_le_good_square_residue_card {f : ℤ[X]} (hf : locallyAdmissible f) 
     intro hdvd
     apply hla
     have h1 : (l : ℤ) ∣ (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) := by exact_mod_cast hdvd
-    have h2 : (l : ℤ) ∣ a - (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) := (dvd_pow_self _ two_ne_zero).trans hCongr3
+    have h2 : (l : ℤ) ∣ a - (((a % ((l : ℤ) ^ 2)).toNat : ℕ) : ℤ) := (dvd_pow_self _ two_ne_zero).trans hSqDvdSub
     simpa using dvd_add h1 h2
   · intro hdvd
-    apply hfa2
-    have h2 := hCongr3.trans (sub_dvd_eval_sub a _ f)
+    apply hAProp
+    have h2 := hSqDvdSub.trans (sub_dvd_eval_sub a _ f)
     simpa using dvd_add hdvd h2
 
 theorem totient_le_good_card_add_root_count (f : ℤ[X]) (l : ℕ) :
@@ -172,17 +172,17 @@ theorem totient_le_initial_good_card_bound (f : ℤ[X]) (hf : locallyAdmissible 
         Nat.Coprime.pow 2 2 (primorial_coprime_larger_prime hp (Nat.lt_succ_self z))
       have hcard := good_residue_card_mul_le_succ f hp
       have hg := one_le_good_square_residue_card hf hp
-      have hDegree : ((z + 1) ^ 2).totient ≤ L ^ 2 := (Nat.totient_le _).trans (Nat.pow_le_pow_left hz 2)
+      have hTotient : ((z + 1) ^ 2).totient ≤ L ^ 2 := (Nat.totient_le _).trans (Nat.pow_le_pow_left hz 2)
       rw [sieve_modulus_succ_of_prime hp, Nat.totient_mul co]
       calc (sieveModulus z).totient * ((z + 1) ^ 2).totient
-          ≤ (L ^ (2 * z) * (admissibleResidues f z).card) * L ^ 2 := Nat.mul_le_mul ih hDegree
+          ≤ (L ^ (2 * z) * (admissibleResidues f z).card) * L ^ 2 := Nat.mul_le_mul ih hTotient
         _ = L ^ (2 * (z + 1)) * ((admissibleResidues f z).card * 1) := by ring
         _ ≤ L ^ (2 * (z + 1)) * ((admissibleResidues f z).card * (goodSquareResidues f (z + 1)).card) := by gcongr
         _ ≤ L ^ (2 * (z + 1)) * (admissibleResidues f (z + 1)).card := by gcongr
     · rw [sieve_modulus_succ_of_not_prime hp, good_residues_succ_of_not_prime f hp]
       exact ih.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
 
-theorem weighted_totient_le_good_card_bound (f : ℤ[X]) (B L : ℕ) (hB2 : B ≤ L) (hL : 1 ≤ L)
+theorem weighted_totient_le_good_card_bound (f : ℤ[X]) (B L : ℕ) (hBLeL : B ≤ L) (hL : 1 ≤ L)
     (hgB : ∀ l, l.Prime → (l ^ 2).totient ≤ (goodSquareResidues f l).card + B)
     (hbase : (sieveModulus L).totient ≤ L ^ (2 * L) * (admissibleResidues f L).card) :
     ∀ z, L ≤ z → ((sieveModulus z).totient : ℝ) * (1 - B / L + B / z) ≤
@@ -194,13 +194,13 @@ theorem weighted_totient_le_good_card_bound (f : ℤ[X]) (B L : ℕ) (hB2 : B �
     rw [this, mul_one]
     exact_mod_cast hbase
   | succ z hz ih =>
-    have hLower2 : (0 : ℝ) < L := by exact_mod_cast hL
+    have hLPos25 : (0 : ℝ) < L := by exact_mod_cast hL
     have hzpos : (0 : ℝ) < z := by
       have : (1 : ℝ) ≤ z := by exact_mod_cast hL.trans hz
       linarith
     have hB0 : (0 : ℝ) ≤ B := B.cast_nonneg
-    have hBAux5 : (B : ℝ) / z ≤ B / L := div_le_div_of_nonneg_left hB0 hLower2 (by exact_mod_cast hz)
-    have hMassEstimate : (B : ℝ) / L ≤ 1 := (div_le_one hLower2).2 (by exact_mod_cast hB2)
+    have hRatio27 : (B : ℝ) / z ≤ B / L := div_le_div_of_nonneg_left hB0 hLPos25 (by exact_mod_cast hz)
+    have hRatioLeOne : (B : ℝ) / L ≤ 1 := (div_le_one hLPos25).2 (by exact_mod_cast hBLeL)
     have hDivNonneg2 : 0 ≤ (B : ℝ) / z := div_nonneg hB0 hzpos.le
     have hK : (0 : ℝ) ≤ (L : ℝ) ^ (2 * L) := by positivity
     by_cases hp : (z + 1).Prime
@@ -208,26 +208,26 @@ theorem weighted_totient_le_good_card_bound (f : ℤ[X]) (B L : ℕ) (hB2 : B �
         Nat.Coprime.pow 2 2 (primorial_coprime_larger_prime hp (Nat.lt_succ_self z))
       have hcard : ((admissibleResidues f z).card : ℝ) * (goodSquareResidues f (z + 1)).card ≤ (admissibleResidues f (z + 1)).card := by
         exact_mod_cast good_residue_card_mul_le_succ f hp
-      have hDegree : ((((z + 1) ^ 2).totient : ℕ) : ℝ) = ((z : ℝ) + 1) * z := by
+      have hTotient : ((((z + 1) ^ 2).totient : ℕ) : ℝ) = ((z : ℝ) + 1) * z := by
         rw [Nat.totient_prime_pow_succ hp 1]
         simp
       have hg : ((z : ℝ) + 1) * z ≤ (goodSquareResidues f (z + 1)).card + B := by
-        rw [← hDegree]; exact_mod_cast hgB _ hp
+        rw [← hTotient]; exact_mod_cast hgB _ hp
       have key : ((z : ℝ) + 1) * z * (1 - B / L + B / ((z + 1 : ℕ) : ℝ)) =
           ((z : ℝ) + 1) * z * (1 - B / L + B / z) - B := by
         push_cast
         field_simp
         ring
       have hΦ : (0 : ℝ) ≤ (sieveModulus z).totient := Nat.cast_nonneg _
-      have hSign5 : (0 : ℝ) ≤ (goodSquareResidues f (z + 1)).card := Nat.cast_nonneg _
+      have hCardNonneg : (0 : ℝ) ≤ (goodSquareResidues f (z + 1)).card := Nat.cast_nonneg _
       have hStepDistLe : ((z : ℝ) + 1) * z * (1 - B / L + B / z) - B ≤
           (1 - B / L + B / z) * (goodSquareResidues f (z + 1)).card := by
         nlinarith [mul_le_mul_of_nonneg_left hg (show (0 : ℝ) ≤ 1 - B / L + B / z by linarith)]
-      have hPhiAux12 : ((((z + 1) ^ 2).totient : ℕ) : ℝ) * (1 - B / L + B / ((z + 1 : ℕ) : ℝ)) ≤
+      have hTotientLe : ((((z + 1) ^ 2).totient : ℕ) : ℝ) * (1 - B / L + B / ((z + 1 : ℕ) : ℝ)) ≤
           (1 - B / L + B / z) * (goodSquareResidues f (z + 1)).card := by
-        rw [hDegree, key]; exact hStepDistLe
+        rw [hTotient, key]; exact hStepDistLe
       rw [sieve_modulus_succ_of_prime hp, Nat.totient_mul co, Nat.cast_mul]
-      exact density_induction_step hΦ hSign5 hK ih hcard hPhiAux12
+      exact density_induction_step hΦ hCardNonneg hK ih hcard hTotientLe
     · rw [sieve_modulus_succ_of_not_prime hp, good_residues_succ_of_not_prime f hp]
       refine le_trans ?_ ih
       refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
@@ -239,8 +239,8 @@ end PositiveGoodResidueDensity
 
 open PositiveGoodResidueDensity in
 theorem positive_good_residue_density (hR : SquarefreePowerRootCountBound) : PositiveGoodResidueDensity := by
-  intro f hsep hdeg hf
-  obtain ⟨C, hC⟩ := hR f 2 hsep hdeg (by norm_num)
+  intro f hsep hFBound hf
+  obtain ⟨C, hC⟩ := hR f 2 hsep hFBound (by norm_num)
   have hgB : ∀ l, l.Prime → (l ^ 2).totient ≤ (goodSquareResidues f l).card + C * f.natDegree := fun l hl =>
     (totient_le_good_card_add_root_count f l).trans (Nat.add_le_add_left (prime_square_root_count_le hC hl) _)
   have hL : 1 ≤ 2 * (C * f.natDegree) + 1 := by omega
@@ -260,12 +260,12 @@ theorem positive_good_residue_density (hR : SquarefreePowerRootCountBound) : Pos
       pow_le_pow_right₀ (by exact_mod_cast hL) (by omega)
     nlinarith [mul_le_mul_of_nonneg_right h3 hA]
   · have h5 := h2 z hz
-    have hLower2 : (0 : ℝ) < L := by exact_mod_cast hL
-    have hB2 : (B : ℝ) / L ≤ 1 / 2 := by
-      rw [div_le_iff₀ hLower2]
+    have hLPos25 : (0 : ℝ) < L := by exact_mod_cast hL
+    have hBLeL : (B : ℝ) / L ≤ 1 / 2 := by
+      rw [div_le_iff₀ hLPos25]
       have : (L : ℝ) = 2 * B + 1 := by rw [hLDef]; push_cast; ring
       linarith
-    have hBAux5 : 0 ≤ (B : ℝ) / z := by positivity
+    have hRatio27 : 0 ≤ (B : ℝ) / z := by positivity
     have hφ : (0 : ℝ) ≤ (sieveModulus z).totient := Nat.cast_nonneg _
     nlinarith [mul_le_mul_of_nonneg_left (show (1 : ℝ) / 2 ≤ 1 - B / L + B / z by linarith) hφ]
 

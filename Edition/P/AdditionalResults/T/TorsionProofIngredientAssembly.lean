@@ -26,7 +26,7 @@ def BalancedSubsetGivesNormalization : Prop := ∀ (K L : Type) [Field K] [Numbe
 def GenericCurveDistanceBound : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L) (τ : AffineShift K L)
   (SampleDomain : L[X][X]), IsAdmissibleCurve S.P.m SampleDomain → 2 * S.P.m ^ 2 * S.P.s₁ ^ 2 < (S.on SampleDomain).card →
   ∃ ExponentVector : Finset (L × L), ExponentVector.card ≤ 2 * S.P.m ^ 2 * S.P.s₁ ^ 2 ∧ ∀ z, ev SampleDomain z = 0 → z ∉ ExponentVector →
-    S.P.s₁ * S.A.hh z.1 ≤ S.U → S.P.s₁ * S.A'.hh z.2 ≤ S.U → S.P.T * S.unitB τ z ≤ S.Λ.wt
+    S.P.s₁ * S.A.hh z.1 ≤ S.U → S.P.s₁ * S.A'.hh z.2 ≤ S.U → S.P.T * S.pairDistance τ z ≤ S.Λ.wt
 
 def ExistsBalancedComplexPair : Prop := ∀ (r : ℕ) (T : Finset ℂ), 2 ≤ r → 65 * r ≤ T.card → ∃ a ∈ T, ∃ a' ∈ T, a ≠ a' ∧
   r ≤ (T.filter fun x => ‖x - a‖ ≤ ‖a' - a‖).card ∧ r ≤ (T.filter fun x => 2 * ‖a' - a‖ ≤ ‖x - a‖).card
@@ -52,15 +52,15 @@ def FiberStepHeightAndDistanceBounds : Prop := ∀ (K L : Type) [Field K] [Numbe
 
 def GenericFiberClosure : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L)
   (thetaChar O₁ O₂ : L[X][X]) (ρ₁ ρ₂ : ℝ) (τ₁ τ₂ : AffineShift K L), S.IsOrderedComponentPair thetaChar O₁ O₂ ρ₁ ρ₂ → S.hasFewClosePoints τ₁ →
-  ∃ F : Finset K, F.card ≤ S.P.fail ∧ ∀ x ∈ S.X, x ∉ F → ∃ approxClosure, S.IsOrbitClosure O₁ O₂ τ₂ (S.s x) approxClosure
+  ∃ F : Finset K, F.card ≤ S.P.fail ∧ ∀ x ∈ S.X, x ∉ F → ∃ IsRelativelyClose, S.IsOrbitClosure O₁ O₂ τ₂ (S.s x) IsRelativelyClose
 
-def ClosedFiberDiscrepancySumZero : Prop := ∀ (L : Type) [Field L] (m : ℕ) (O₁ O₂ : L[X][X]) (approxClosure : Finset L), IsAdmissibleCurve m O₁ → IsAdmissibleCurve m O₂ →
-  degreeInX O₁ * yDegree O₂ ≤ yDegree O₁ * degreeInX O₂ → (∀ v ∈ approxClosure, Full2 O₁ O₂ v ∧ ∀ v', SharesFiber O₁ O₂ v v' → v' ∈ approxClosure) →
-    ∑ v ∈ approxClosure, fiberDiscrepancy O₁ O₂ v = 0
+def ClosedFiberDiscrepancySumZero : Prop := ∀ (L : Type) [Field L] (m : ℕ) (O₁ O₂ : L[X][X]) (IsRelativelyClose : Finset L), IsAdmissibleCurve m O₁ → IsAdmissibleCurve m O₂ →
+  degreeInX O₁ * yDegree O₂ ≤ yDegree O₁ * degreeInX O₂ → (∀ v ∈ IsRelativelyClose, Full2 O₁ O₂ v ∧ ∀ v', SharesFiber O₁ O₂ v v' → v' ∈ IsRelativelyClose) →
+    ∑ v ∈ IsRelativelyClose, fiberDiscrepancy O₁ O₂ v = 0
 
-def ExistsNonzeroFiberDiscrepancy : Prop := ∀ (L : Type) [Field L] [NumberField L] (O₁ O₂ : L[X][X]) (approxClosure : Finset L), approxClosure.Nonempty →
-  (∀ v ∈ approxClosure, Full2 O₁ O₂ v ∧ (∃ v', SharesFiber O₁ O₂ v v' ∧ v' ≠ v) ∧ ∀ v', SharesFiber O₁ O₂ v v' → v' ∈ approxClosure) →
-    ∃ v ∈ approxClosure, fiberDiscrepancy O₁ O₂ v ≠ 0
+def ExistsNonzeroFiberDiscrepancy : Prop := ∀ (L : Type) [Field L] [NumberField L] (O₁ O₂ : L[X][X]) (IsRelativelyClose : Finset L), IsRelativelyClose.Nonempty →
+  (∀ v ∈ IsRelativelyClose, Full2 O₁ O₂ v ∧ (∃ v', SharesFiber O₁ O₂ v v' ∧ v' ≠ v) ∧ ∀ v', SharesFiber O₁ O₂ v v' → v' ∈ IsRelativelyClose) →
+    ∃ v ∈ IsRelativelyClose, fiberDiscrepancy O₁ O₂ v ≠ 0
 
 def NonarchPolyPerturbation : Prop := ∀ (L : Type) [Field L] [NumberField L] (w : FinitePlace L) (G : L[X]) (T : Finset L) (f : L → L),
   G.natDegree < T.card → (∀ x ∈ T, G.eval x ≠ 0) → (∀ x ∈ T, ∀ a ∈ T, x ≠ a → w (f x - x) < w (x - a)) →
@@ -102,7 +102,7 @@ def PolynomialDescentToSubfield : Prop := ∀ (G : AlgNumbers[X][X]) (V : Finset
     ∃ H : L[X][X], H.map (mapRingHom j) = G ∧ ∀ v, j v ∈ V → SplitsToDepth H n v
 
 def SpreadGainImpliesEmbeddingRelation : Prop := ∀ (K : Type) [Field K] [NumberField K] (σ σ' : K →+* AlgNumbers) (P : Orthogonal2) (U : ℝ) (X : Finset K) (t : K → K),
-  finrank ℚ K ^ 2 ≤ P.D → 1 ≤ U → HasUniformSpreadGain σ σ' P.p₀ (U / P.Q) →
+  finrank ℚ K ^ 2 ≤ P.D → 1 ≤ U → AdelicallyClose σ σ' P.p₀ (U / P.Q) →
   (∀ (L : Type) [Field L] [NumberField L] (s : K →+* L), ∃ A : HeightApproximation L P (U * finrank ℚ L), A.Fits s X t) →
     NearlyMobiusRelated σ σ' X (2 * P.m * P.N)
 

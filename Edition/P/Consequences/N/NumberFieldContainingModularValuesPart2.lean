@@ -91,15 +91,15 @@ private lemma scaled_fricke_value_algebraic (hT : KroneckerFrickeInputs) (p : �
   set E := algebraicClosure ℚ ℂ
   let ι' := {w : Fin 2 → ZMod p // w ≠ 0}
   let F : ι' → ℍ → ℂ := fun i σ => (frickeScale k p : ℂ) * frickeFunction k p i.1 σ
-  have hExp := fun i : ι' => hT.frickeExpansion k p i.1 i.2
-  choose β hBetaMem10 hFamily22 using hExp
+  have hSpec := fun i : ι' => hT.frickeExpansion k p i.1 i.2
+  choose β hBetaMem10 hFamily22 using hSpec
   let c : ι' → ℕ → E := fun i n => ⟨β i n, cyclotomic_integers_algebraic p _ (hBetaMem10 i n)⟩
   have hact : ∀ (g : SL(2, ℤ)) (w : Fin 2 → ZMod p), w ≠ 0 →
       (g.1.map ((↑) : ℤ → ZMod p)).mulVec w ≠ 0 := by
     intro g w hw h0
     apply hw
     rw [← sl2_reduction_mulVec_inv_left g w, h0, Matrix.mulVec_zero]
-  have hRewrite2 : ∀ γ : SL(2, ℤ), ∃ e : Equiv.Perm ι', ∀ i (σ : ℍ), F i (γ • σ) = F (e i) σ := by
+  have hPerm : ∀ γ : SL(2, ℤ), ∃ e : Equiv.Perm ι', ∀ i (σ : ℍ), F i (γ • σ) = F (e i) σ := by
     intro γ
     refine ⟨⟨fun i => ⟨((γ⁻¹).1.map ((↑) : ℤ → ZMod p)).mulVec i.1, hact _ _ i.2⟩,
       fun i => ⟨(γ.1.map ((↑) : ℤ → ZMod p)).mulVec i.1, hact _ _ i.2⟩, fun i => ?_,
@@ -116,11 +116,11 @@ private lemma scaled_fricke_value_algebraic (hT : KroneckerFrickeInputs) (p : �
     fun i σ => (hFamily22 i).2 σ
   have hesymm : ∀ n, (Finset.univ.val.map fun i => F i τ).esymm n ∈ E := by
     intro n
-    obtain ⟨P, -, -, hP⟩ := hT.symmetricFunctions E ⊤ ι' F p p c (Fact.out : p.Prime).pos hRewrite2
+    obtain ⟨P, -, -, hP⟩ := hT.symmetricFunctions E ⊤ ι' F p p c (Fact.out : p.Prime).pos hPerm
       (fun _ _ => Submodule.mem_top) hsum n
     rw [hP τ]
-    have hjBound : modularJ τ = algebraMap E ℂ ⟨modularJ τ, mem_algebraicClosure_iff.2 hj⟩ := rfl
-    rw [hjBound, Polynomial.aeval_algebraMap_apply]
+    have hJEq : modularJ τ = algebraMap E ℂ ⟨modularJ τ, mem_algebraicClosure_iff.2 hj⟩ := rfl
+    rw [hJEq, Polynomial.aeval_algebraMap_apply]
     exact SetLike.coe_mem _
   set s := Finset.univ.val.map fun i => F i τ
   set Q := (s.map fun t => Polynomial.X - Polynomial.C t).prod
@@ -138,16 +138,16 @@ private lemma scaled_fricke_value_algebraic (hT : KroneckerFrickeInputs) (p : �
   have hy : F ⟨v, hWitness⟩ τ ∈ Q.roots := by
     rw [Polynomial.roots_multiset_prod_X_sub_C]
     exact Multiset.mem_map_of_mem _ (Finset.mem_univ_val _)
-  obtain ⟨hQNonneg, hRoot5⟩ := Polynomial.mem_roots'.1 hy
+  obtain ⟨hPolyNe, hIsRoot⟩ := Polynomial.mem_roots'.1 hy
   have halg : IsAlgebraic E (F ⟨v, hWitness⟩ τ) := by
-    refine ⟨Q', fun h => hQNonneg ?_, ?_⟩
+    refine ⟨Q', fun h => hPolyNe ?_, ?_⟩
     · rw [← hQ', h, Polynomial.map_zero]
     · rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, hQ']
-      exact hRoot5
+      exact hIsRoot
   exact halg.restrictScalars ℚ
 
 private lemma exists_hecke_rep_of_fixed_point {τ₀ : ℍ} {A : Matrix (Fin 2) (Fin 2) ℤ} {l : ℕ}
-    (hl : 0 < l) (hDetAux4 : A.det = l) (hA : IsMobiusTransform A τ₀ τ₀) :
+    (hl : 0 < l) (hDet29 : A.det = l) (hA : IsMobiusTransform A τ₀ τ₀) :
     ∃ x ∈ heckeRepresentatives l, ∃ g : SL(2, ℤ),
       ((g • τ₀ : ℍ) : ℂ) = (x.1 * τ₀ + x.2.1) / x.2.2 := by
   obtain ⟨-, hfix⟩ := hA
@@ -155,35 +155,35 @@ private lemma exists_hecke_rep_of_fixed_point {τ₀ : ℍ} {A : Matrix (Fin 2) 
   set b := A 0 1
   set c := A 1 0
   set d := A 1 1
-  have hdet' : a * d - b * c = l := by rw [← hDetAux4, Matrix.det_fin_two]
-  set hStepAux5 : ℤ := (Int.gcd a c : ℤ) with hg0
-  have hGcdNeZero : hStepAux5 ≠ 0 := by
+  have hdet' : a * d - b * c = l := by rw [← hDet29, Matrix.det_fin_two]
+  set gcdAC : ℤ := (Int.gcd a c : ℤ) with hg0
+  have hGcdNe : gcdAC ≠ 0 := by
     intro h
     have h' : Int.gcd a c = 0 := by omega
     obtain ⟨ha, hc⟩ := Int.gcd_eq_zero_iff.1 h'
     rw [ha, hc] at hdet'
     simp at hdet'
     omega
-  have hGcdPos : 0 < hStepAux5 := lt_of_le_of_ne (by positivity) (Ne.symm hGcdNeZero)
-  obtain ⟨α, hα⟩ : hStepAux5 ∣ a := Int.gcd_dvd_left ..
-  obtain ⟨gamma10, hγ⟩ : hStepAux5 ∣ c := Int.gcd_dvd_right ..
+  have hGcdPos : 0 < gcdAC := lt_of_le_of_ne (by positivity) (Ne.symm hGcdNe)
+  obtain ⟨α, hα⟩ : gcdAC ∣ a := Int.gcd_dvd_left ..
+  obtain ⟨gamma10, hγ⟩ : gcdAC ∣ c := Int.gcd_dvd_right ..
   set s := Int.gcdA a c
   set t' := Int.gcdB a c
-  have hBezout : hStepAux5 = a * s + c * t' := Int.gcd_eq_gcd_ab a c
+  have hBezout : gcdAC = a * s + c * t' := Int.gcd_eq_gcd_ab a c
   have hunit : α * s + gamma10 * t' = 1 := by
-    apply mul_left_cancel₀ hGcdNeZero
+    apply mul_left_cancel₀ hGcdNe
     linear_combination -hBezout - s * hα - t' * hγ
   set e := α * d - b * gamma10
-  have hle : (l : ℤ) = hStepAux5 * e := by rw [← hdet', hα, hγ]; ring
+  have hle : (l : ℤ) = gcdAC * e := by rw [← hdet', hα, hγ]; ring
   have hePos : 0 < e := by
-    have : (0 : ℤ) < hStepAux5 * e := by rw [← hle]; exact_mod_cast hl
+    have : (0 : ℤ) < gcdAC * e := by rw [← hle]; exact_mod_cast hl
     exact pos_of_mul_pos_right this hGcdPos.le
   set m := s * b + t' * d
   set t := -(m / e)
   set r := m % e
   have hr : r = m + t * e := by rw [show r = m % e from rfl, Int.emod_def]; ring
   have hr0 : 0 ≤ r := Int.emod_nonneg _ hePos.ne'
-  have hTailBound : r < e := Int.emod_lt_of_pos _ hePos
+  have hrLt : r < e := Int.emod_lt_of_pos _ hePos
   let g : SL(2, ℤ) := ⟨!![s - t * gamma10, t' + t * α; -gamma10, α], by
     rw [Matrix.det_fin_two_of]; linear_combination hunit⟩
   have heN : ((e.toNat : ℕ) : ℤ) = e := Int.toNat_of_nonneg hePos.le
@@ -200,36 +200,36 @@ private lemma exists_hecke_rep_of_fixed_point {τ₀ : ℍ} {A : Matrix (Fin 2) 
     simp only [heckeRepresentatives, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
     exact ⟨⟨by omega, by omega, by omega⟩, hmul, h3⟩
   · rw [coe_specialLinearGroup_apply]
-    have hAlphaEq5 : (a : ℂ) = hStepAux5 * α := by exact_mod_cast hα
-    have hGammaCast2 : (c : ℂ) = hStepAux5 * gamma10 := by exact_mod_cast hγ
-    have hBezoutCast : (hStepAux5 : ℂ) = a * s + c * t' := by exact_mod_cast hBezout
-    have hRankAux3 : (r : ℂ) = (s * b + t' * d : ℤ) + t * (α * d - b * gamma10 : ℤ) := by exact_mod_cast hr
+    have haEq : (a : ℂ) = gcdAC * α := by exact_mod_cast hα
+    have hcEq : (c : ℂ) = gcdAC * gamma10 := by exact_mod_cast hγ
+    have hBezoutCast : (gcdAC : ℂ) = a * s + c * t' := by exact_mod_cast hBezout
+    have hrEq : (r : ℂ) = (s * b + t' * d : ℤ) + t * (α * d - b * gamma10 : ℤ) := by exact_mod_cast hr
     have hUnitCast2 : (α : ℂ) * s + gamma10 * t' = 1 := by exact_mod_cast hunit
     have heC : ((e.toNat : ℕ) : ℂ) = (α * d - b * gamma10 : ℤ) := by
       rw [← Int.cast_natCast, heN]
     have hNatCast3 : ((r.toNat : ℕ) : ℂ) = (r : ℂ) := by rw [← Int.cast_natCast, hrN]
-    have hgAux6 : ((Int.gcd a c : ℕ) : ℂ) = (hStepAux5 : ℂ) := by rw [hg0, Int.cast_natCast]
-    have hFixedEq2 : (a : ℂ) * τ₀ + b = (c * τ₀ + d) * τ₀ := hfix
+    have hGcdCast : ((Int.gcd a c : ℕ) : ℂ) = (gcdAC : ℂ) := by rw [hg0, Int.cast_natCast]
+    have hFix : (a : ℂ) * τ₀ + b = (c * τ₀ + d) * τ₀ := hfix
     simp only [g, algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast, Matrix.of_apply,
       Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
       Matrix.cons_val_fin_one]
-    rw [heC, hNatCast3, hgAux6, hRankAux3]
+    rw [heC, hNatCast3, hGcdCast, hrEq]
     push_cast
     have hDetFactor : ((α : ℂ) * d - b * gamma10) = (c * τ₀ + d) * (-gamma10 * τ₀ + α) := by
-      linear_combination (-(gamma10 : ℂ)) * hFixedEq2 + (τ₀ : ℂ) * gamma10 * hAlphaEq5 - (τ₀ : ℂ) * α * hGammaCast2
+      linear_combination (-(gamma10 : ℂ)) * hFix + (τ₀ : ℂ) * gamma10 * haEq - (τ₀ : ℂ) * α * hcEq
     have heCast : (e : ℂ) = α * d - b * gamma10 := by simp only [e]; push_cast; ring
-    have heBound2 : (e : ℂ) ≠ 0 := by exact_mod_cast hePos.ne'
+    have heNeZero : (e : ℂ) ≠ 0 := by exact_mod_cast hePos.ne'
     have hden : (-(gamma10 : ℂ)) * τ₀ + α ≠ 0 := by
       intro h0
-      apply heBound2
+      apply heNeZero
       rw [heCast, hDetFactor, h0, mul_zero]
-    have hDetNeZero14 : ((α : ℂ) * d - b * gamma10) ≠ 0 := by rw [← heCast]; exact heBound2
+    have hDetNeZero14 : ((α : ℂ) * d - b * gamma10) ≠ 0 := by rw [← heCast]; exact heNeZero
     rw [div_eq_div_iff hden hDetNeZero14]
-    have hProductEq8 : (hStepAux5 : ℂ) * τ₀ + ((s * b + t' * d) + t * (α * d - b * gamma10)) =
+    have hCombo : (gcdAC : ℂ) * τ₀ + ((s * b + t' * d) + t * (α * d - b * gamma10)) =
         (c * τ₀ + d) * ((s - t * gamma10) * τ₀ + (t' + t * α)) := by
-      linear_combination (s - t * (gamma10 : ℂ)) * hFixedEq2 + (τ₀ : ℂ) * hBezoutCast + t * τ₀ * gamma10 * hAlphaEq5
-        - t * τ₀ * α * hGammaCast2
-    linear_combination ((s - t * (gamma10 : ℂ)) * τ₀ + (t' + t * α)) * hDetFactor - (-(gamma10 : ℂ) * τ₀ + α) * hProductEq8
+      linear_combination (s - t * (gamma10 : ℂ)) * hFix + (τ₀ : ℂ) * hBezoutCast + t * τ₀ * gamma10 * haEq
+        - t * τ₀ * α * hcEq
+    linear_combination ((s - t * (gamma10 : ℂ)) * τ₀ + (t' + t * α)) * hDetFactor - (-(gamma10 : ℂ) * τ₀ + α) * hCombo
 
 theorem exists_number_field_containing_cm_values (hT : KroneckerFrickeInputs) {L : Type} [Field L] [NumberField L] (ι : L →+* ℂ)
     (p l : ℕ) [Fact p.Prime] (hl : l.Prime) :
@@ -245,67 +245,67 @@ theorem exists_number_field_containing_cm_values (hT : KroneckerFrickeInputs) {L
     intro h
     rw [h, Polynomial.leadingCoeff_zero] at hDiagBound
     exact absurd hDiagBound (by norm_num)
-  set Frame2 := (F.map (Int.castRingHom ℂ)).roots.toFinset
-  have hAlgebraic24 : ∀ z ∈ Frame2, IsAlgebraic ℚ z := by
+  set rootSet := (F.map (Int.castRingHom ℂ)).roots.toFinset
+  have hRootsAlg : ∀ z ∈ rootSet, IsAlgebraic ℚ z := by
     intro z hz
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hF0, Polynomial.IsRoot] at hz
-    have hDataZ : IsAlgebraic ℤ z := by
+    have hzAlgInt : IsAlgebraic ℤ z := by
       refine ⟨F, fun h => hF0 (by rw [h, Polynomial.map_zero]), ?_⟩
       rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, algebraMap_int_eq]
       exact hz
-    exact hDataZ.extendScalars (algebraMap ℤ ℚ).injective_int
+    exact hzAlgInt.extendScalars (algebraMap ℤ ℚ).injective_int
   have hj : ∀ (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ), A.det = l → IsMobiusTransform A τ₀ τ₀ →
-      modularJ τ₀ ∈ Frame2 := by
-    intro τ₀ A hDetAux4 hA
-    obtain ⟨x₀, hx₀, g, hg⟩ := exists_hecke_rep_of_fixed_point hl.pos hDetAux4 hA
+      modularJ τ₀ ∈ rootSet := by
+    intro τ₀ A hDet29 hA
+    obtain ⟨x₀, hx₀, g, hg⟩ := exists_hecke_rep_of_fixed_point hl.pos hDet29 hA
     let pt : ℕ × ℕ × ℕ → ℍ := fun x => ofComplex ((x.1 * τ₀ + x.2.1) / x.2.2)
-    have hPoint4 : ∀ x ∈ heckeRepresentatives l, (pt x : ℂ) = (x.1 * τ₀ + x.2.1) / x.2.2 := by
+    have hPtCoe : ∀ x ∈ heckeRepresentatives l, (pt x : ℂ) = (x.1 * τ₀ + x.2.1) / x.2.2 := by
       intro x hx
       simp only [heckeRepresentatives, Finset.mem_filter] at hx
       have ha : 0 < x.1 := Nat.pos_of_ne_zero fun h => by
         rw [h, zero_mul] at hx; exact hl.ne_zero hx.2.1.symm
       have hd : 0 < x.2.2 := by omega
-      have hMapAux4 : 0 < ((x.1 * τ₀ + x.2.1) / x.2.2 : ℂ).im := by
+      have hImPos : 0 < ((x.1 * τ₀ + x.2.1) / x.2.2 : ℂ).im := by
         rw [Complex.div_natCast_im]
         simp only [Complex.add_im, Complex.mul_im, Complex.natCast_re, Complex.natCast_im,
           zero_mul, add_zero, coe_im]
         positivity
-      simp only [pt, ofComplex_apply_of_im_pos hMapAux4]
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hF0, Polynomial.IsRoot, hDiagSpec τ₀ pt hPoint4]
+      simp only [pt, ofComplex_apply_of_im_pos hImPos]
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hF0, Polynomial.IsRoot, hDiagSpec τ₀ pt hPtCoe]
     refine Finset.prod_eq_zero hx₀ ?_
-    have : pt x₀ = g • τ₀ := UpperHalfPlane.ext (by rw [hPoint4 x₀ hx₀, hg])
+    have : pt x₀ = g • τ₀ := UpperHalfPlane.ext (by rw [hPtCoe x₀ hx₀, hg])
     rw [this, sub_eq_zero]
-    exact (hT.hReduction7.2 τ₀ (g • τ₀)).2 ⟨g, rfl⟩
-  choose τr hrAux7 using hT.hReduction7.1
-  set W : Finset ℂ := ((Frame2 ×ˢ (Finset.univ : Finset (Fin 3 × (Fin 2 → ZMod p)))).filter
+    exact (hT.jSurjective.2 τ₀ (g • τ₀)).2 ⟨g, rfl⟩
+  choose τr hrAux7 using hT.jSurjective.1
+  set W : Finset ℂ := ((rootSet ×ˢ (Finset.univ : Finset (Fin 3 × (Fin 2 → ZMod p)))).filter
     (fun t => t.2.2 ≠ 0)).image
       (fun t => (frickeScale t.2.1 p : ℂ) * frickeFunction t.2.1 p t.2.2 (τr t.1))
-  have hGeneratorsAlg : ∀ z ∈ W, IsAlgebraic ℚ z := by
+  have hWAlg : ∀ z ∈ W, IsAlgebraic ℚ z := by
     intro z hz
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hz
-    obtain ⟨htLower, hSq⟩ := Finset.mem_filter.1 ht
-    refine scaled_fricke_value_algebraic hT p t.2.1 t.2.2 hSq _ ?_
+    obtain ⟨htMem, hAllPlaces⟩ := Finset.mem_filter.1 ht
+    refine scaled_fricke_value_algebraic hT p t.2.1 t.2.2 hAllPlaces _ ?_
     rw [hrAux7]
-    exact hAlgebraic24 _ (Finset.mem_product.1 htLower).1
-  obtain ⟨M, hM, hMAux6, hLocAux, ιM, hCardLt, hS⟩ := exists_number_field_containing_algebraics ι
-    (insert (rootOfUnity p) (Frame2 ∪ W)) (by
+    exact hRootsAlg _ (Finset.mem_product.1 htMem).1
+  obtain ⟨M, hM, hMAux, hLocAux, ιM, hCardLt, hS⟩ := exists_number_field_containing_algebraics ι
+    (insert (rootOfUnity p) (rootSet ∪ W)) (by
     intro z hz
     rcases Finset.mem_insert.1 hz with rfl | hz
     · exact rootOfUnity_isAlgebraic p
     rcases Finset.mem_union.1 hz with hz | hz
-    · exact hAlgebraic24 z hz
-    · exact hGeneratorsAlg z hz)
-  refine ⟨M, hM, hMAux6, hLocAux, ιM, hCardLt, hS _ (Finset.mem_insert_self _ _),
-    fun τ₀ A hDetAux4 hA => ⟨hS _ (Finset.mem_insert_of_mem (Finset.mem_union_left _
-    (hj τ₀ A hDetAux4 hA))), fun k v hWitness => hS _ (Finset.mem_insert_of_mem
+    · exact hRootsAlg z hz
+    · exact hWAlg z hz)
+  refine ⟨M, hM, hMAux, hLocAux, ιM, hCardLt, hS _ (Finset.mem_insert_self _ _),
+    fun τ₀ A hDet29 hA => ⟨hS _ (Finset.mem_insert_of_mem (Finset.mem_union_left _
+    (hj τ₀ A hDet29 hA))), fun k v hWitness => hS _ (Finset.mem_insert_of_mem
     (Finset.mem_union_right _ ?_))⟩⟩
-  obtain ⟨g, hg⟩ := (hT.hReduction7.2 (τr (modularJ τ₀)) τ₀).1 (hrAux7 _)
+  obtain ⟨g, hg⟩ := (hT.jSurjective.2 (τr (modularJ τ₀)) τ₀).1 (hrAux7 _)
   have hNonzero : ((g⁻¹).1.map ((↑) : ℤ → ZMod p)).mulVec v ≠ 0 := by
     intro h0
     apply hWitness
     rw [← sl2_reduction_mulVec_inv_right g v, h0, Matrix.mulVec_zero]
   refine Finset.mem_image.2 ⟨(modularJ τ₀, k, ((g⁻¹).1.map ((↑) : ℤ → ZMod p)).mulVec v),
-    Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hj τ₀ A hDetAux4 hA, Finset.mem_univ _⟩, hNonzero⟩, ?_⟩
+    Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hj τ₀ A hDet29 hA, Finset.mem_univ _⟩, hNonzero⟩, ?_⟩
   simp only
   rw [← hT.frickeInvariant k p g (((g⁻¹).1.map ((↑) : ℤ → ZMod p)).mulVec v) (τr (modularJ τ₀)),
     sl2_reduction_mulVec_inv_right, hg]

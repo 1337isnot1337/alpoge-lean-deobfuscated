@@ -26,28 +26,28 @@ private theorem divisor_error_le_fifth_iterate {G : ℕ → ℕ} (h : Good G) (g
   exact h.val_prod_le_add (h.up (h.two_pow_le_growth (h.le_growth_iterate 1 g)) (by norm_num)) hc
 
 theorem derive_polynomial_divisor_bound : MonicDivisorHeightReduction := by
-  intro G G' hG hRoot5 hProdBound g F _ _ P Q hP hPb hQ hQP
-  have hdeg : Q.natDegree ≤ g := (natDegree_le_of_dvd hQP hP).trans hPb.1
-  refine ⟨hdeg.trans (hG.le (i := 0) le_rfl (by norm_num)), fun k ↦ ?_⟩
+  intro G G' hG hGMono hHeightBound g F _ _ P Q hP hPb hQ hQP
+  have hQDegLe : Q.natDegree ≤ g := (natDegree_le_of_dvd hQP hP).trans hPb.1
+  refine ⟨hQDegLe.trans (hG.le (i := 0) le_rfl (by norm_num)), fun k ↦ ?_⟩
   let L := Q.SplittingField
   have : NumberField L := NumberField.of_module_finite F L
   have hsplit := SplittingField.splits Q
-  have hMon : (Q.map (algebraMap F L)).Monic := hQ.map _
+  have hQMapMonic : (Q.map (algebraMap F L)).Monic := hQ.map _
   have hroots : ∀ r ∈ (Q.map (algebraMap F L)).roots, ht r ≤ 2 * ((g : ℝ) + 1) * g + 1 := by
     intro r hr
-    have hQReal : aeval r Q = 0 := by
-      rw [mem_roots hMon.ne_zero, IsRoot.def] at hr
+    have hQRoot : aeval r Q = 0 := by
+      rw [mem_roots hQMapMonic.ne_zero, IsRoot.def] at hr
       rwa [aeval_def, eval₂_eq_eval_map]
-    have hPBound : aeval r P = 0 := by
+    have hPRoot : aeval r P = 0 := by
       obtain ⟨c, rfl⟩ := hQP
-      simp [hQReal]
-    exact hRoot5 F L P g g r hP hPb.1 hPb.2 hPBound
-  have hcoeff := hProdBound L _ _ (by positivity) hroots k
-  rw [← hsplit.eq_prod_roots_of_monic hMon, coeff_map, height_algebraMap_eq] at hcoeff
+      simp [hQRoot]
+    exact hGMono F L P g g r hP hPb.1 hPb.2 hPRoot
+  have hcoeff := hHeightBound L _ _ (by positivity) hroots k
+  rw [← hsplit.eq_prod_roots_of_monic hQMapMonic, coeff_map, height_algebraMap_eq] at hcoeff
   have hcard : (Q.map (algebraMap F L)).roots.card ≤ g := by
     rw [← hsplit.natDegree_eq_card_roots, natDegree_map]
-    exact hdeg
-  have hEstimate20 : 2 ^ g * (2 * (g + 1) * g + 2) ≤ G' g :=
+    exact hQDegLe
+  have hGBound : 2 ^ g * (2 * (g + 1) * g + 2) ≤ G' g :=
     hG.le (divisor_error_le_fifth_iterate hG.1 g) (by norm_num)
   calc ht (Q.coeff k)
       ≤ 2 ^ (Q.map (algebraMap F L)).roots.card * (2 * ((g : ℝ) + 1) * g + 1 + 1) := hcoeff
@@ -55,6 +55,6 @@ theorem derive_polynomial_divisor_bound : MonicDivisorHeightReduction := by
       rw [add_assoc, one_add_one_eq_two]
       gcongr
       norm_num
-    _ ≤ G' g := by exact_mod_cast hEstimate20
+    _ ≤ G' g := by exact_mod_cast hGBound
 
 end ArithmeticResults.HomogeneousMap

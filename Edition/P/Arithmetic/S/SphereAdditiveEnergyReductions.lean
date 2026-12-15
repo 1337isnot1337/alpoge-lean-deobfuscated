@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy
-open ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open ArithmeticCore.IntegralPointCounting2.MainBound
 
 def hyperplaneOrthogonalCountBound (K : ℕ → ℕ) : Prop := ∀ n : ℕ, ∀ X ≥ (1 : ℝ), ∀ (e ζ : Fin 4 → ℤ)
   (T : Finset (Fin 4 → ℤ)), Finset.univ.gcd e = 1 → e ⬝ᵥ ζ = 0 → (∀ i, |(e i : ℝ)| ≤ X ∧ |(ζ i : ℝ)| ≤ X) →

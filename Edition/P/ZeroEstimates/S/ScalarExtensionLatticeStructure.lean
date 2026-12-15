@@ -1,0 +1,40 @@
+/- Reading edition
+Defines data for a dimension theory over a number field L with an injective bounded
+lattice embedding into ℚ-subspaces over κ × D, scaling dimension by the degree, and
+asserts such data exists.
+-/
+
+module
+public import P.ZeroEstimates.E.ExtendedDimensionTheory
+
+@[expose] public section
+
+noncomputable section
+open scoped BigOperators NumberField ENNReal
+open Filter Topology
+namespace ZeroEstimates.Field
+open AuxiliaryTheory
+
+structure ScalarExtensionData (L : Type) [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableEq D]
+    (b : Module.Basis D ℚ L) (A : ArithmeticModel) where
+  M : FiniteRankModel.{0} L
+  mass : M.mass2 = 1
+  e : ∀ (κ : Type) [Fintype κ], BoundedLatticeHom (M.Sub κ) (A.M.Sub (κ × D))
+  e_inj : ∀ (κ : Type) [Fintype κ], Function.Injective (e κ)
+  eqMap : ∀ {κ : Type} [Fintype κ] (S : M.Sub κ), FiniteRankModel.size2 (e κ S) = Fintype.card D * FiniteRankModel.size2 S
+  e_map : ∀ {κ κ' : Type} [Fintype κ] [Fintype κ'] (t : Matrix κ' κ L) (S : M.Sub κ),
+    e κ' (S.map t) = (e κ S).map (reg2 b t)
+  baseCompat2 : ∀ {κ κ' : Type} [Fintype κ] [Fintype κ'] (t : Matrix κ' κ L) (S : M.Sub κ'),
+    e κ (S.comap2 t) = (e κ' S).comap2 (reg2 b t)
+  hAdmissible34 : ∀ {κ : Type} [Fintype κ] [DecidableEq κ] (S : M.Sub κ), BoundedTensorSublattice b A (e κ S)
+  compatMap : ∀ {κ : Type} [Fintype κ] [DecidableEq κ] (S : A.M.Sub (κ × D)), BoundedTensorSublattice b A S → ∃ S', e κ S' = S
+
+theorem ScalarExtensionData.nonempty_of_card_le2 (L : Type) [Field L] [NumberField L] {D : Type} [Fintype D] [DecidableEq D]
+    (b : Module.Basis D ℚ L) (A : ArithmeticModel) : Nonempty (ScalarExtensionData L b A) := by
+  exact ⟨⟨TrivialModel.extendedDimension b A, TrivialModel.extended_mass_eq_one,
+    fun κ _ => TrivialModel.flattenHom2 κ, fun _ _ => TrivialModel.flatten_injective,
+    fun S => TrivialModel.dim_flatten_eq_mul S, fun t S => TrivialModel.flatten_map t S,
+    fun t S => TrivialModel.flatten_comap t S, fun S => TrivialModel.flatten_scalar_stable S,
+    fun S h => ⟨TrivialModel.unflatten3 S h, TrivialModel.flatten_unflatten S h⟩⟩⟩
+
+end ZeroEstimates.Field

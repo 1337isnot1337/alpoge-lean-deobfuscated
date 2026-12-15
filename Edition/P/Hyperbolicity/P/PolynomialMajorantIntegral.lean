@@ -92,7 +92,7 @@ theorem le_integral_of_polynomial_majorants (w : EuclideanSpace ℝ (Fin d) → 
     exists_polynomial_approx_on_closedBall ⟨fun x => lipschitzSupApprox w k x + 1 / (k + 1),
       ((lipschitzWith_supApprox hM' k.cast_nonneg).continuous.add continuous_const)⟩ (hpos k)
   choose P hApprox58 using hP'
-  have hLiesOver : ∀ k, ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin d)) 1, w x ≤ eval (fun i => x i) (P k) := by
+  have hWLePoly : ∀ k, ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin d)) 1, w x ≤ eval (fun i => x i) (P k) := by
     intro k x hx
     have h1 := le_lipschitzSupApprox hM' k.cast_nonneg hx
     have h2 := (abs_lt.1 (hApprox58 k x hx)).1
@@ -106,38 +106,38 @@ theorem le_integral_of_polynomial_majorants (w : EuclideanSpace ℝ (Fin d) → 
   have hlim : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin d)) 1,
       Tendsto (fun k => eval (fun i => x i) (P k)) atTop (𝓝 (w x)) := by
     intro x hx
-    refine tendsto_order.2 ⟨fun a ha => Eventually.of_forall fun k => lt_of_lt_of_le ha (hLiesOver k x hx),
+    refine tendsto_order.2 ⟨fun a ha => Eventually.of_forall fun k => lt_of_lt_of_le ha (hWLePoly k x hx),
       fun a ha => ?_⟩
     set ε := (a - w x) / 2 with hε
     have hε0 : 0 < ε := by rw [hε]; linarith
-    obtain ⟨δ, hδ, hDeltaStep⟩ := Metric.mem_nhdsWithin_iff.1 (hw x hx (w x + ε) (by linarith))
+    obtain ⟨δ, hδ, hBallSub⟩ := Metric.mem_nhdsWithin_iff.1 (hw x hx (w x + ε) (by linarith))
     obtain ⟨N, hN⟩ := exists_nat_gt (max ((M - w x) / δ) (2 / ε))
     filter_upwards [eventually_ge_atTop N] with k hk
-    have hkLe : (N : ℝ) ≤ k := by exact_mod_cast hk
-    have hkBound5 : (M - w x) / δ < k := lt_of_lt_of_le (lt_of_le_of_lt (le_max_left _ _) hN) hkLe
-    have hkBound6 : 2 / ε < k := lt_of_lt_of_le (lt_of_le_of_lt (le_max_right _ _) hN) hkLe
+    have hNLeK : (N : ℝ) ≤ k := by exact_mod_cast hk
+    have hRatioLtK : (M - w x) / δ < k := lt_of_lt_of_le (lt_of_le_of_lt (le_max_left _ _) hN) hNLeK
+    have hTwoDivLtK : 2 / ε < k := lt_of_lt_of_le (lt_of_le_of_lt (le_max_right _ _) hN) hNLeK
     have hsup : lipschitzSupApprox w k x ≤ w x + ε := by
       refine ciSup_le fun y => ?_
       by_cases hy : dist (y : EuclideanSpace ℝ (Fin d)) x < δ
-      · have : w y < w x + ε := hDeltaStep ⟨mem_ball.2 hy, y.2⟩
+      · have : w y < w x + ε := hBallSub ⟨mem_ball.2 hy, y.2⟩
         have : 0 ≤ (k : ℝ) * dist x y := by positivity
         linarith
       · push Not at hy
-        have hMulVecY := hM' y y.2
-        have h3 : M - w x < k * δ := by rwa [div_lt_iff₀ hδ] at hkBound5
+        have hMBound := hM' y y.2
+        have h3 : M - w x < k * δ := by rwa [div_lt_iff₀ hδ] at hRatioLtK
         rw [dist_comm] at hy
         have : (k : ℝ) * δ ≤ k * dist x y := mul_le_mul_of_nonneg_left hy k.cast_nonneg
         linarith
     have h2 : 2 / ((k : ℝ) + 1) < ε := by
       rw [div_lt_iff₀ (by positivity)]
-      rw [div_lt_iff₀ hε0] at hkBound6
+      rw [div_lt_iff₀ hε0] at hTwoDivLtK
       linarith
     have := hbelow k x hx
     linarith
   set C := |b| + |M| + 2 with hC
   have hbound : ∀ k, ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin d)) 1, |eval (fun i => x i) (P k)| ≤ C := by
     intro k x hx
-    have h1 := hLiesOver k x hx
+    have h1 := hWLePoly k x hx
     have h2 := hbelow k x hx
     have h3 := lipschitzSupApprox_le hM' (k := (k : ℝ)) k.cast_nonneg x
     have h4 := hb x hx
@@ -159,6 +159,6 @@ theorem le_integral_of_polynomial_majorants (w : EuclideanSpace ℝ (Fin d) → 
     (fun k => (hcont k).aestronglyMeasurable) (integrable_const C)
     (fun k => ae_restrict_of_forall_mem measurableSet_ball fun x hx => by
       simpa [Real.norm_eq_abs] using hbound k x (ball_subset_closedBall hx)) hae
-  exact ge_of_tendsto' hconv fun k => hP (P k) (hLiesOver k)
+  exact ge_of_tendsto' hconv fun k => hP (P k) (hWLePoly k)
 
 end ArithmeticCore.Hyperbolic2.viscosityMeanValueInequality.PolynomialMajorantIntegral

@@ -20,25 +20,25 @@ lemma PrimePowerBounds.zero_coeff_power_product_mem_span (hSLLe : PeriodRepresen
       evalSpace p K (m + 1) w (((N + θ) * c : ℕ) : ℝ) := by
   intro j hj
   obtain ⟨hmono, -, hmul, -⟩ := hSLLe p K (m + 1) η S w
-  have hFiltration2 := PrimePowerBounds.pow_mem_evaluatedFiltration3 hSLLe (m + 1) w (PrimePowerBounds.coeff_zero_pow_mem_evaluated_filtration hSLLe m c w hu) N
-  have hSmall9 : (δ : S) ∈ evalSpace p K (m + 1) w 0 := by
+  have hNextStep := PrimePowerBounds.pow_mem_evaluatedFiltration3 hSLLe (m + 1) w (PrimePowerBounds.coeff_zero_pow_mem_evaluated_filtration hSLLe m c w hu) N
+  have hDeltaMem : (δ : S) ∈ evalSpace p K (m + 1) w 0 := by
     have := PrimePowerBounds.intCast_mem_evaluatedFiltration_zero hSLLe (K := K) m w δ
     simpa using this
-  have hr := hmul _ _ _ _ hSmall9 (PrimePowerBounds.coeff_zero_pow_mem_evaluated_filtration hSLLe m c w hu₁)
+  have hr := hmul _ _ _ _ hDeltaMem (PrimePowerBounds.coeff_zero_pow_mem_evaluated_filtration hSLLe m c w hu₁)
   have hrj := PrimePowerBounds.pow_mem_evaluatedFiltration3 hSLLe (m + 1) w hr j
-  rw [← pow_mul, mul_comm (p ^ m) N] at hFiltration2
-  refine hmono ?_ (hmul _ _ _ _ hFiltration2 hrj)
+  rw [← pow_mul, mul_comm (p ^ m) N] at hNextStep
+  refine hmono ?_ (hmul _ _ _ _ hNextStep hrj)
   have : (j : ℝ) ≤ θ := by exact_mod_cast hj
   push_cast
   nlinarith [(Nat.cast_nonneg c : (0 : ℝ) ≤ c)]
 
 theorem zero_coeff_span_estimate : RescaledCoeffDecompositionReduction := by
-  intro hSLLe hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hLevelSet hu1 hLow4
+  intro hSLLe hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hData hu1 hLow
     J hIndexJ
   classical
-  obtain ⟨hΓ, hk, -, hT, hδ, ht, hxu, -, hU7, hUx, -⟩ := hLevelSet
-  obtain ⟨R, hRBound2, hR⟩ := hT
-  have hDeltaCases : δ = 0 ∨ δ = 1 := by rcases hδ with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
+  obtain ⟨hΓ, hk, -, hT, hδ, ht, hxu, -, hUField, hUx, -⟩ := hData
+  obtain ⟨R, hRSpec, hR⟩ := hT
+  have hDeltaBinary : δ = 0 ∨ δ = 1 := by rcases hδ with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
   have hεδ : ε = 0 ∨ δ = 0 := by
     rcases hδ with ⟨-, h⟩ | ⟨h, -⟩
     · exact Or.inl h
@@ -53,33 +53,33 @@ theorem zero_coeff_span_estimate : RescaledCoeffDecompositionReduction := by
     simp only [map_mul, map_one, WittVector.constantCoeff_apply] at this
     exact isUnit_iff_exists_inv.mpr ⟨_, this⟩
   have hu₁ : WittWeightBound p K (m + 1) w c u₁ := by
-    obtain ⟨-, a', ha', hRoot9⟩ := hU7
+    obtain ⟨-, a', ha', hAPrimeEq⟩ := hUField
     have : a' = u₁ := by
       calc a' = (u₁ * u) * a' := by rw [mul_comm u₁ u, hu1, one_mul]
         _ = u₁ := by rw [mul_assoc, ha', mul_one]
     rwa [← this]
   have hmono := (hSLLe p K (m + 1) η S w).1
   set B := (θ + 1) * p ^ m with hB
-  set TowerZeroBound := rescaledWittJet p m Q x u₁ e δ (B + 1) with hKC
+  set kcBound := rescaledWittJet p m Q x u₁ e δ (B + 1) with hKC
   set F : Polynomial ℤ := (1 + Polynomial.X) ^ (N + D * ∑ l, (-e l).toNat) *
     (∑ i ∈ Finset.range (B + 1), (-Polynomial.X) ^ i) ^ (D * ∑ l, (e l).toNat) with hFEq5
   have hF : F.coeff 0 = 1 := by
     rw [Polynomial.coeff_zero_eq_eval_zero, hFEq5]
     simp [Polynomial.eval_finset_sum, PrimePowerBounds.sum_zero_pow_eq_one (Nat.succ_pos B)]
   have key := PrimePowerBounds.cleared_perturbation_quotient_eq (θ := θ) (N := N) (D := D) hSub hΓ Q e R hR x u' t u u₁
-    hu1 hx hu0 ht hxu hεδ hDeltaCases
-  have hCoeffBound := PrimePowerBounds.coeff_zero_of_index_lt_bound (Ideal.Quotient.eq.mp key) hIndexJ
-  rw [coeff_sub, sub_eq_zero, coeff_C_mul] at hCoeffBound
+    hu1 hx hu0 ht hxu hεδ hDeltaBinary
+  have hQuotRel := PrimePowerBounds.coeff_zero_of_index_lt_bound (Ideal.Quotient.eq.mp key) hIndexJ
+  rw [coeff_sub, sub_eq_zero, coeff_C_mul] at hQuotRel
   have hL := PrimePowerBounds.scaled_eval_mul_coeff_bound hSLLe (by omega) w 𝔅 (((c + k + 2) ^ 5 : ℕ) : ℝ)
-    (((N + θ) * c : ℕ) : ℝ) _ _ F hF TowerZeroBound J hIndexJ hLow4
-    (PrimePowerBounds.zero_coeff_power_product_mem_span hSLLe w u u₁ hU7.1 hu₁ hDeltaCases)
-  have hW := PrimePowerBounds.cleared_evaluation_coeff_bound (b := B) (D := D) (θ := θ) hDeltaCases R hRBound2 u u' t y J
+    (((N + θ) * c : ℕ) : ℝ) _ _ F hF kcBound J hIndexJ hLow
+    (PrimePowerBounds.zero_coeff_power_product_mem_span hSLLe w u u₁ hUField.1 hu₁ hDeltaBinary)
+  have hW := PrimePowerBounds.cleared_evaluation_coeff_bound (b := B) (D := D) (θ := θ) hDeltaBinary R hRSpec u u' t y J
     (lt_of_le_of_lt (PrimePowerBounds.pPowWeight_le_index hΓ J) hIndexJ)
-  rw [hCoeffBound] at hL
-  have hsplit : u.coeff 0 ^ (N * p ^ m) * TowerZeroBound.coeff J =
+  rw [hQuotRel] at hL
+  have hsplit : u.coeff 0 ^ (N * p ^ m) * kcBound.coeff J =
       (∏ l, (x l).coeff 0) ^ (D * p ^ m) * (PrimePowerBounds.clearedEvaluation p m B δ D R u u' fun l => (t l).coeff 0).coeff J -
         ((∏ l, (x l).coeff 0 ^ (D * p ^ m)) *
-          (PrimePowerBounds.clearedEvaluation p m B δ D R u u' fun l => (t l).coeff 0).coeff J - u.coeff 0 ^ (N * p ^ m) * TowerZeroBound.coeff J) := by
+          (PrimePowerBounds.clearedEvaluation p m B δ D R u u' fun l => (t l).coeff 0).coeff J - u.coeff 0 ^ (N * p ^ m) * kcBound.coeff J) := by
     rw [Finset.prod_pow]; ring
   rw [hsplit]
   refine Submodule.sub_mem _ (Submodule.mem_sup_left (Submodule.mul_mem_mul

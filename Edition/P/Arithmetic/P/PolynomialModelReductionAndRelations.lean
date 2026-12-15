@@ -332,7 +332,7 @@ theorem expansion_mem_ker_of_mul_vec_zero (x : (ι → Fin (g + 1)) ⊕ Fin (quo
 theorem exists_mul_vec_zero_of_expansion_mem (a : (ι → Fin (g + 1)) → MvPolynomial (Fin M.dim) ℤ) (h : M.scaledMonomialSum a ∈ differenceChartEquations w) :
     ∃ s : Fin (quotientCoeffCount g (card ι)) → MvPolynomial (Fin M.dim) ℤ, M.relationMatrix *ᵥ Sum.elim a s = 0 := by
   obtain ⟨r, hr⟩ := (M.expansion_mem_ker_iff_minimal_dvd a).mp h
-  have hdeg : r.natDegree < quotientCoeffCount g (card ι) := by
+  have hDegLt : r.natDegree < quotientCoeffCount g (card ι) := by
     rcases eq_or_ne r 0 with rfl | hr0
     · simp [quotientCoeffCount]
     · have h1 := Polynomial.Monic.natDegree_mul' M.minimal_monic hr0
@@ -345,7 +345,7 @@ theorem exists_mul_vec_zero_of_expansion_mem (a : (ι → Fin (g + 1)) → MvPol
   refine ⟨fun j => r.coeff j, (M.mul_vec_eq_zero_iff_relation_zero _).mpr ?_⟩
   have hsum : ∑ j : Fin (quotientCoeffCount g (card ι)), Polynomial.C (r.coeff j) * (M.minimal * Polynomial.X ^ (j : ℕ)) =
       M.minimal * r := by
-    conv_rhs => rw [Polynomial.as_sum_range' r _ hdeg]
+    conv_rhs => rw [Polynomial.as_sum_range' r _ hDegLt]
     rw [Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← Polynomial.C_mul_X_pow_eq_monomial]
@@ -385,16 +385,16 @@ theorem homogenized_term_coeff_bound (β : ι → Fin (g + 1)) : UnivariateCoeff
   simp only [clearedMonomial2, map_mul, map_pow, map_prod]
   have hC : Bounded2 g (C (M.lead : ℤ) : MvPolynomial (Fin M.dim) ℤ) :=
     bounded_const3 _ (by simpa using hlead.trans Nat.lt_two_pow_self.le)
-  have hPowBound8 : ∀ l, Bounded2 (g * (2 * g + 1 + (2 * g + 1)))
+  have hBounded : ∀ l, Bounded2 (g * (2 * g + 1 + (2 * g + 1)))
       (((optionEquivLeft ℤ (Fin M.dim)).symm (Polynomial.C (C (M.lead : ℤ))) *
         (optionEquivLeft ℤ (Fin M.dim)).symm (M.num l)) ^ (β l : ℕ)) := fun l =>
     bounded_mono177 (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.mp (β l).2))
       (bounded_pow (bounded_mul45 (bounded_option_equiv_symm (univariate_coeff_bound_const hC)) (bounded_option_equiv_symm (hCoeffDeg6 l).2)) _)
-  have hProdBound := bounded_prod20 Finset.univ _ fun l _ => hPowBound8 l
-  rw [Finset.card_univ] at hProdBound
-  have hPow5 := bounded_mono177 (Nat.mul_le_mul_right _ (Nat.sub_le (card ι * g) (∑ l, (β l : ℕ))))
+  have hCard := bounded_prod20 Finset.univ _ fun l _ => hBounded l
+  rw [Finset.card_univ] at hCard
+  have hSub := bounded_mono177 (Nat.mul_le_mul_right _ (Nat.sub_le (card ι * g) (∑ l, (β l : ℕ))))
     (bounded_pow (bounded_option_equiv_symm (univariate_coeff_bound_const hden)) (card ι * g - ∑ l, (β l : ℕ)))
-  exact bounded_mul45 hPow5 hProdBound
+  exact bounded_mul45 hSub hCard
 
 theorem small_relation_matrix : Small2 (relationMatrixSizeBound g (card ι)) M.relationMatrix := by
   obtain ⟨hdim, -, -, -, -, hDegLt12, -⟩ := M.size

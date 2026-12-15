@@ -23,31 +23,31 @@ theorem sum_negMulLog_le {ι : Type} (s : Finset ι) (q : ι → ℝ) (k : ℕ) 
   · have hz : ∀ i ∈ s, q i = 0 := (Finset.sum_eq_zero_iff_of_nonneg hq).1 h0.symm
     rw [Finset.sum_congr rfl fun i hi => by rw [hz i hi], ← h0]
     simp
-  have hNonzero : s.Nonempty := by
+  have hSNonempty : s.Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
     simp [hQ, h] at hpos
-  have hcard : (0 : ℝ) < #s := by exact_mod_cast hNonzero.card_pos
-  have hIndexJ : ∑ i ∈ s, (1 / (#s : ℝ)) • negMulLog (q i / Q) ≤
+  have hcard : (0 : ℝ) < #s := by exact_mod_cast hSNonempty.card_pos
+  have hJensen : ∑ i ∈ s, (1 / (#s : ℝ)) • negMulLog (q i / Q) ≤
       negMulLog (∑ i ∈ s, (1 / (#s : ℝ)) • (q i / Q)) :=
     Real.concaveOn_negMulLog.le_map_sum (fun _ _ => by positivity)
       (by rw [Finset.sum_const, nsmul_eq_mul]; field_simp)
       (fun i hi => Set.mem_Ici.2 (div_nonneg (hq i hi) hpos.le))
-  have hPAux3 : ∑ i ∈ s, (1 / (#s : ℝ)) • (q i / Q) = 1 / #s := by
+  have hWeightSum : ∑ i ∈ s, (1 / (#s : ℝ)) • (q i / Q) = 1 / #s := by
     simp only [smul_eq_mul, ← Finset.mul_sum, ← Finset.sum_div, ← hQ, div_self hpos.ne', mul_one]
-  rw [hPAux3] at hIndexJ
-  simp only [smul_eq_mul, ← Finset.mul_sum] at hIndexJ
-  have hlog : ∑ i ∈ s, negMulLog (q i / Q) ≤ Real.log #s := by
+  rw [hWeightSum] at hJensen
+  simp only [smul_eq_mul, ← Finset.mul_sum] at hJensen
+  have hEntropyLe : ∑ i ∈ s, negMulLog (q i / Q) ≤ Real.log #s := by
     have h1 : negMulLog (1 / (#s : ℝ)) = 1 / #s * Real.log #s := by
       simp [negMulLog, Real.log_inv]
-    rw [h1] at hIndexJ
-    exact le_of_mul_le_mul_left hIndexJ (by positivity)
-  have hExp : ∀ i ∈ s, negMulLog (q i) = q i / Q * negMulLog Q + Q * negMulLog (q i / Q) := by
+    rw [h1] at hJensen
+    exact le_of_mul_le_mul_left hJensen (by positivity)
+  have hNegMulLogSplit : ∀ i ∈ s, negMulLog (q i) = q i / Q * negMulLog Q + Q * negMulLog (q i / Q) := by
     intro i _
     rw [← negMulLog_mul]
     congr 1
     field_simp
-  rw [Finset.sum_congr rfl hExp, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.sum_div,
+  rw [Finset.sum_congr rfl hNegMulLogSplit, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.sum_div,
     ← hQ, div_self hpos.ne', one_mul]
   have hk' : Real.log #s ≤ Real.log k :=
     Real.log_le_log hcard (by exact_mod_cast hk)
@@ -104,16 +104,16 @@ theorem sum_negMulLog_fiber_le (μ : ArithmeticResults.SumProduct2.FiniteDistrib
   set F := (μ.supp.image fun ω => (X ω, Y ω)).filter (fun v => v.2 = y) with hF
   set V := (μ.supp.filter fun ω => E ω ∧ Y ω = y).image X with hV
   set s := F.filter fun v => v.1 ∈ V with hs
-  have hZeroTerm : ∀ v ∈ F, v ∉ s → (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) = 0 := by
-    intro v hFamily6 hvs
+  have hProbZero : ∀ v ∈ F, v ∉ s → (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) = 0 := by
+    intro v hvMem22 hvs
     simp only [ArithmeticResults.SumProduct2.FiniteDistribution.hProb2]
     refine Finset.sum_eq_zero fun ω hω => ?_
     exfalso
     obtain ⟨hω, hWitness, hE⟩ := by simpa using hω
     apply hvs
     rw [hs, Finset.mem_filter]
-    refine ⟨hFamily6, ?_⟩
-    have hy : v.2 = y := (Finset.mem_filter.1 hFamily6).2
+    refine ⟨hvMem22, ?_⟩
+    have hy : v.2 = y := (Finset.mem_filter.1 hvMem22).2
     rw [hV, Finset.mem_image]
     refine ⟨ω, Finset.mem_filter.2 ⟨hω, hE, ?_⟩, ?_⟩
     · rw [← hy, ← hWitness]
@@ -121,10 +121,10 @@ theorem sum_negMulLog_fiber_le (μ : ArithmeticResults.SumProduct2.FiniteDistrib
   have hsub : s ⊆ F := Finset.filter_subset _ _
   have h1 : ∑ v ∈ F, negMulLog (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) =
       ∑ v ∈ s, negMulLog (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) :=
-    (Finset.sum_subset hsub fun v hFamily6 hvs => by rw [hZeroTerm v hFamily6 hvs, negMulLog_zero]).symm
+    (Finset.sum_subset hsub fun v hvMem22 hvs => by rw [hProbZero v hvMem22 hvs, negMulLog_zero]).symm
   have h2 : ∑ v ∈ F, (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) =
       ∑ v ∈ s, (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) :=
-    (Finset.sum_subset hsub fun v hFamily6 hvs => hZeroTerm v hFamily6 hvs).symm
+    (Finset.sum_subset hsub fun v hvMem22 hvs => hProbZero v hvMem22 hvs).symm
   have h3 : ∑ v ∈ F, (μ.hProb2 fun ω => (X ω, Y ω) = v ∧ E ω) = μ.hProb2 fun ω => E ω ∧ Y ω = y := by
     simp only [ArithmeticResults.SumProduct2.FiniteDistribution.hProb2]
     rw [← Finset.sum_fiberwise_of_maps_to (s := μ.supp.filter fun ω => E ω ∧ Y ω = y) (t := F)
@@ -160,15 +160,15 @@ end FiniteDistribution
 variable {Ω α β : Type}
 
 theorem condEntropy_le_of_good_fibers (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → β) (G : Ω → Prop)
-    (M n : ℕ) (hM : 1 ≤ M) (hGood : ∀ y, #((μ.supp.filter fun ω => G ω ∧ Y ω = y).image X) ≤ M)
+    (M n : ℕ) (hM : 1 ≤ M) (hFiberCard6 : ∀ y, #((μ.supp.filter fun ω => G ω ∧ Y ω = y).image X) ≤ M)
     (imported_bound_spec : #(μ.supp.image X) ≤ n) :
     μ.condEntropy X Y ≤ Real.log 2 + Real.log M + μ.hProb2 (fun ω => ¬ G ω) * Real.log n := by
-  have hBadCard : ∀ y, #((μ.supp.filter fun ω => ¬ G ω ∧ Y ω = y).image X) ≤ n := fun y =>
+  have hFiberCard : ∀ y, #((μ.supp.filter fun ω => ¬ G ω ∧ Y ω = y).image X) ≤ n := fun y =>
     le_trans (Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))) imported_bound_spec
   have hnn : ∀ P : Ω → Prop, 0 ≤ μ.hProb2 P := fun P => Finset.sum_nonneg fun ω _ => hμ.1 ω
   set g : β → ℝ := fun y => μ.hProb2 fun ω => G ω ∧ Y ω = y with hg
   set h : β → ℝ := fun y => μ.hProb2 fun ω => ¬ G ω ∧ Y ω = y with hh
-  have hFiberSum : ∀ y ∈ μ.supp.image Y,
+  have hSumFiber : ∀ y ∈ μ.supp.image Y,
       ∑ v ∈ (μ.supp.image fun ω => (X ω, Y ω)).filter (fun v => v.2 = y),
           negMulLog (μ.hProb2 fun ω => (X ω, Y ω) = v) - negMulLog (μ.hProb2 fun ω => Y ω = y) ≤
         (g y + h y) * Real.log 2 + g y * Real.log M + h y * Real.log n := by
@@ -187,8 +187,8 @@ theorem condEntropy_le_of_good_fibers (μ : FiniteDistribution Ω) (hμ : μ.IsP
       (fun b _ => by cases b <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> exact hnn _)
       (by simp)
     simp only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, Nat.cast_ofNat] at h2
-    have hG := FiniteDistribution.sum_negMulLog_fiber_le μ hμ X Y G y M (hGood y)
-    have hB := FiniteDistribution.sum_negMulLog_fiber_le μ hμ X Y (fun ω => ¬ G ω) y n (by convert hBadCard y)
+    have hG := FiniteDistribution.sum_negMulLog_fiber_le μ hμ X Y G y M (hFiberCard6 y)
+    have hB := FiniteDistribution.sum_negMulLog_fiber_le μ hμ X Y (fun ω => ¬ G ω) y n (by convert hFiberCard y)
     have hS := Finset.sum_le_sum fun v (_ : v ∈ (μ.supp.image fun ω => (X ω, Y ω)).filter (fun v => v.2 = y)) =>
       hsplit v
     rw [Finset.sum_add_distrib] at hS
@@ -200,7 +200,7 @@ theorem condEntropy_le_of_good_fibers (μ : FiniteDistribution Ω) (hμ : μ.IsP
       intro v hWitness
       obtain ⟨ω, hω, rfl⟩ := Finset.mem_image.1 hWitness
       exact Finset.mem_image_of_mem Y hω)
-  have key := Finset.sum_le_sum hFiberSum
+  have key := Finset.sum_le_sum hSumFiber
   rw [Finset.sum_sub_distrib] at key
   simp only [ArithmeticResults.SumProduct2.FiniteDistribution.condEntropy, ArithmeticResults.SumProduct2.FiniteDistribution.partitionEntropy]
   refine le_trans (le_of_eq ?_) (key.trans ?_)
@@ -210,14 +210,14 @@ theorem condEntropy_le_of_good_fibers (μ : FiniteDistribution Ω) (hμ : μ.IsP
     Finset.sum_add_distrib]
   have hsG : ∑ y ∈ μ.supp.image Y, g y = μ.hProb2 G := FiniteDistribution.sum_prob_event_fibers2 μ G Y
   have hsB : ∑ y ∈ μ.supp.image Y, h y = μ.hProb2 fun ω => ¬ G ω := FiniteDistribution.sum_prob_event_fibers2 μ _ Y
-  have hDegree := FiniteDistribution.prob_split_by_event μ (fun _ => True) G
-  simp only [true_and] at hDegree
-  rw [FiniteDistribution.prob_true3 μ hμ] at hDegree
+  have hProbSplit := FiniteDistribution.prob_split_by_event μ (fun _ => True) G
+  simp only [true_and] at hProbSplit
+  rw [FiniteDistribution.prob_true3 μ hμ] at hProbSplit
   have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg (by exact_mod_cast hM)
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   rw [hsG, hsB]
   have := hnn (fun ω => ¬ G ω)
-  have hGLe : μ.hProb2 G ≤ 1 := by linarith
+  have hProbLe : μ.hProb2 G ≤ 1 := by linarith
   nlinarith
 
 theorem mul_negMulLog_div {p n : ℝ} (hn : 0 < n) : n * negMulLog (p / n) = negMulLog p + p * Real.log n := by
@@ -281,8 +281,8 @@ theorem entropy_pair_uniform_middle (A : Finset α) (B : Finset β) (C : Finset 
     (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).partitionEntropy (fun ω => (F (ω.1, ω.2.2), ω.2.1)) =
       (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).partitionEntropy (fun ω => F (ω.1, ω.2.2)) + Real.log #B := by
   set S := A ×ˢ B ×ˢ C with hS
-  have hSNe : S.Nonempty := hA.product (hB.product hC)
-  have hBPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
+  have hSNonempty2 : S.Nonempty := hA.product (hB.product hC)
+  have hBCardPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
   have hExtensionRelation : S.image (fun ω => (F (ω.1, ω.2.2), ω.2.1)) = S.image (fun ω => F (ω.1, ω.2.2)) ×ˢ B := by
     ext ⟨v, b⟩
     simp only [Finset.mem_image, Finset.mem_product, hS, Prod.mk.injEq, Prod.exists]
@@ -291,7 +291,7 @@ theorem entropy_pair_uniform_middle (A : Finset α) (B : Finset β) (C : Finset 
       exact ⟨⟨a, b', c, ⟨ha, hb', hc⟩, hWitness⟩, hb'⟩
     · rintro ⟨⟨a, b', c, ⟨ha, _, hc⟩, hWitness⟩, hb⟩
       exact ⟨a, b, c, ⟨ha, hb, hc⟩, hWitness, rfl⟩
-  have hApplyMain : ∀ v, ∀ b ∈ B, (FiniteDistribution.uniform2 S).hProb2 (fun ω => (F (ω.1, ω.2.2), ω.2.1) = (v, b)) =
+  have hProbEq : ∀ v, ∀ b ∈ B, (FiniteDistribution.uniform2 S).hProb2 (fun ω => (F (ω.1, ω.2.2), ω.2.1) = (v, b)) =
       (FiniteDistribution.uniform2 S).hProb2 (fun ω => F (ω.1, ω.2.2) = v) / #B := by
     intro v b hb
     rw [uniform_prob_eq_card_filter_div_card2, uniform_prob_eq_card_filter_div_card2]
@@ -307,21 +307,21 @@ theorem entropy_pair_uniform_middle (A : Finset α) (B : Finset β) (C : Finset 
       rw [← e2]
     rw [c1, c2]
     push_cast
-    rw [mul_div_right_comm, mul_div_assoc, div_self hBPos.ne', mul_one]
+    rw [mul_div_right_comm, mul_div_assoc, div_self hBCardPos.ne', mul_one]
   simp only [ArithmeticResults.SumProduct2.FiniteDistribution.partitionEntropy]
   have hsupp : (FiniteDistribution.uniform2 S).supp = S := rfl
   rw [hsupp, hExtensionRelation, Finset.sum_product]
-  have hPointwise : ∀ v, ∑ b ∈ B, negMulLog ((FiniteDistribution.uniform2 S).hProb2 fun ω => (F (ω.1, ω.2.2), ω.2.1) = (v, b)) =
+  have hEntropyEq : ∀ v, ∑ b ∈ B, negMulLog ((FiniteDistribution.uniform2 S).hProb2 fun ω => (F (ω.1, ω.2.2), ω.2.1) = (v, b)) =
       negMulLog ((FiniteDistribution.uniform2 S).hProb2 fun ω => F (ω.1, ω.2.2) = v) +
         (FiniteDistribution.uniform2 S).hProb2 (fun ω => F (ω.1, ω.2.2) = v) * Real.log #B := by
     intro v
-    rw [Finset.sum_congr rfl fun b hb => by rw [hApplyMain v b hb], Finset.sum_const, nsmul_eq_mul,
-      mul_negMulLog_div hBPos]
-  rw [Finset.sum_congr rfl fun v _ => hPointwise v, Finset.sum_add_distrib, ← Finset.sum_mul]
+    rw [Finset.sum_congr rfl fun b hb => by rw [hProbEq v b hb], Finset.sum_const, nsmul_eq_mul,
+      mul_negMulLog_div hBCardPos]
+  rw [Finset.sum_congr rfl fun v _ => hEntropyEq v, Finset.sum_add_distrib, ← Finset.sum_mul]
   have hsum := FiniteDistribution.sum_prob_event_fibers2 (FiniteDistribution.uniform2 S) (fun _ => True) (fun ω => F (ω.1, ω.2.2))
   simp only [true_and] at hsum
   rw [hsupp] at hsum
-  rw [hsum, FiniteDistribution.prob_true3 _ (uniform_is_probability S hSNe), one_mul]
+  rw [hsum, FiniteDistribution.prob_true3 _ (uniform_is_probability S hSNonempty2), one_mul]
 
 end Uniform
 

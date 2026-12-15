@@ -33,11 +33,10 @@ theorem IntegralPolynomialSize.mono {P : ℚ[X]} {e e' H H' : ℕ} (h : Integral
 
 theorem RationalPolynomialSize.mono {P : ℚ[X]} {e e' H H' : ℕ} (h : RationalPolynomialSize P e H) (he : e ≤ e') (hH : H ≤ H') :
     RationalPolynomialSize P e' H' := by
-  obtain ⟨m, hm0, hHAux10, hz⟩ := h
-  exact ⟨m, hm0, hHAux10.trans hH, hz.mono he hH⟩
+  obtain ⟨m, hm0, hDegLe114, hz⟩ := h
+  exact ⟨m, hm0, hDegLe114.trans hH, hz.mono he hH⟩
 
-theorem IntegralPolynomialSize.to_rational_polynomial_size {P : ℚ[X]} {e H : ℕ} (h : IntegralPolynomialSize P e H)
-    (hH : 1 ≤ H) : RationalPolynomialSize P e H :=
+theorem IntegralPolynomialSize.to_rational_polynomial_size {P : ℚ[X]} {e H : ℕ} (h : IntegralPolynomialSize P e H) (hH : 1 ≤ H) : RationalPolynomialSize P e H :=
   ⟨1, one_pos, hH, by simpa using h⟩
 
 theorem integral_size_of_int_polynomial (f : ℤ[X]) {H : ℕ} (h : ∀ i, |f.coeff i| ≤ (H : ℤ)) :
@@ -68,20 +67,20 @@ theorem nonrational_root_count_le_natDegree {f : ℚ[X]} (hf : f.Separable) :
   classical
   have hP0 : f.map (algebraMap ℚ ℂ) ≠ 0 :=
     (Polynomial.map_ne_zero_iff (algebraMap ℚ ℂ).injective).2 hf.ne_zero
-  have hLevelSet : {z : ℂ | aeval z f = 0} = ↑(f.map (algebraMap ℚ ℂ)).roots.toFinset := by
+  have hRootSet : {z : ℂ | aeval z f = 0} = ↑(f.map (algebraMap ℚ ℂ)).roots.toFinset := by
     ext z
     simp [mem_roots hP0, eval_map_algebraMap]
   have hcard : {z : ℂ | aeval z f = 0}.ncard = f.natDegree := by
-    rw [hLevelSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup (nodup_roots hf.map),
+    rw [hRootSet, Set.ncard_coe_finset, Multiset.toFinset_card_of_nodup (nodup_roots hf.map),
       ← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map]
   rw [nonrationalRootCount, ← hcard]
-  exact Set.ncard_le_ncard (fun z hz => hz.1) (hLevelSet ▸ Finset.finite_toSet _)
+  exact Set.ncard_le_ncard (fun z hz => hz.1) (hRootSet ▸ Finset.finite_toSet _)
 
 theorem RationalPolynomialSize.exists_common_eval_denominator {P : ℚ[X]} {e H : ℕ} (h : RationalPolynomialSize P e H) :
     ∃ n : ℕ, 0 < n ∧ n ≤ H ∧ ∀ (F : Type) [Field F] [NumberField F] (x : F) (v : HeightOneSpectrum (𝓞 F)),
       (n : 𝓞 F) ∉ v.asIdeal → v.valuation F x ≤ 1 → v.valuation F (aeval x P) ≤ 1 := by
-  obtain ⟨m, hm0, hHAux10, hdeg, hcoeff⟩ := h
-  refine ⟨m, hm0, hHAux10, fun F _ _ x v hm hx => ?_⟩
+  obtain ⟨m, hm0, hDegLe114, hDegProp, hcoeff⟩ := h
+  refine ⟨m, hm0, hDegLe114, fun F _ _ x v hm hx => ?_⟩
   have hvm : v.valuation F (m : F) = 1 := by
     rw [← map_natCast (algebraMap (𝓞 F) F), v.valuation_of_algebraMap]
     exact HeightOneSpectrum.intValuation_eq_one_iff.2 hm

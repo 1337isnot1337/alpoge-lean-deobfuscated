@@ -41,7 +41,7 @@ private lemma encard_range_fin_of_injective {α : Type} {s : ℕ} (f : Fin s →
 theorem algebraic_dependence_transfer : AlgebraicDependenceTransfer := by
   intro κ L _ _ _ s t y ht hy hind
   classical
-  have hClosed4 : Set.range y ⊆ (AlgebraicIndependent.matroid κ L).closure (Set.range t) := by
+  have hRangeClosure : Set.range y ⊆ (AlgebraicIndependent.matroid κ L).closure (Set.range t) := by
     have hK : ((IntermediateField.adjoin κ (Set.range t) : IntermediateField κ L) : Set L) ⊆
         (AlgebraicIndependent.matroid κ L).closure (Set.range t) := by
       intro x hx
@@ -56,14 +56,14 @@ theorem algebraic_dependence_transfer : AlgebraicDependenceTransfer := by
     have hle : (AlgebraicIndependent.matroid κ L).eRk (Set.range t) ≤ (Set.range t).encard := by
       exact (AlgebraicIndependent.matroid κ L).eRk_le_encard _
     by_cases hinj : Function.Injective t
-    · have hInj5 : (Set.range t).encard = s := encard_range_fin_of_injective t hinj
-      have hOneLe : ¬ (AlgebraicIndependent.matroid κ L).Indep (Set.range t) := by
+    · have hEncard : (Set.range t).encard = s := encard_range_fin_of_injective t hinj
+      have hNotIndep : ¬ (AlgebraicIndependent.matroid κ L).Indep (Set.range t) := by
         rw [AlgebraicIndependent.matroid_indep_iff]
         intro h
         exact ht ((algebraicIndependent_subtype_range hinj).1 h)
-      rw [Matroid.indep_iff_eRk_eq_encard_of_finite (Set.finite_range t)] at hOneLe
-      rw [← hInj5]
-      exact lt_of_le_of_ne hle hOneLe
+      rw [Matroid.indep_iff_eRk_eq_encard_of_finite (Set.finite_range t)] at hNotIndep
+      rw [← hEncard]
+      exact lt_of_le_of_ne hle hNotIndep
     · have h1 : Set.range t = ((Finset.univ.image t : Finset L) : Set L) := by simp
       have h2 : (Finset.univ.image t).card < s := by
         have h3 := Finset.card_image_le (s := (Finset.univ : Finset (Fin s))) (f := t)
@@ -80,8 +80,8 @@ theorem algebraic_dependence_transfer : AlgebraicDependenceTransfer := by
   have hyAlgIndep : (AlgebraicIndependent.matroid κ L).Indep (Set.range y) := by
     rw [AlgebraicIndependent.matroid_indep_iff]
     exact (algebraicIndependent_subtype_range hYInj).2 hind
-  have h6 := hyAlgIndep.encard_le_eRk_of_subset hClosed4
-  rw [encard_range_fin_of_injective y hYInj, Matroid.eRk_closure_eq] at h6
-  exact absurd (lt_of_le_of_lt h6 hrk) (lt_irrefl _)
+  have hEncardLe := hyAlgIndep.encard_le_eRk_of_subset hRangeClosure
+  rw [encard_range_fin_of_injective y hYInj, Matroid.eRk_closure_eq] at hEncardLe
+  exact absurd (lt_of_le_of_lt hEncardLe hrk) (lt_irrefl _)
 
 end ArithmeticCore.V.SmallHeight

@@ -24,17 +24,17 @@ theorem change (hW : JacobianDerivationExistenceAndSpan) {R R' B B' : Type} [Com
   have ha : ∀ p, MvPolynomial.aeval P'.val (MvPolynomial.map (algebraMap R R') p) =
       algebraMap B B' (MvPolynomial.aeval P.val p) := fun p => by
     rw [MvPolynomial.aeval_map_algebraMap, ← MvPolynomial.aeval_algebraMap_apply, funext hWitness]; rfl
-  obtain ⟨δ', hDeltaPos⟩ := (hW R' B').1 n P'
+  obtain ⟨δ', hDeltaLift⟩ := (hW R' B').1 n P'
   have key : ∀ x, δ' (algebraMap B B' x) = algebraMap B B' (δ x) := fun x => by
     obtain ⟨p, rfl⟩ := P.aeval_val_surjective x
-    rw [hP, ← ha, ← ha, hDeltaPos]
+    rw [hP, ← ha, ← ha, hDeltaLift]
     congr 1
     unfold jacobianDet2
     rw [RingHom.map_det]
     congr 1
     ext1 i j
     refine Fin.cases ?_ (fun k => ?_) i <;> exact MvPolynomial.pderiv_map
-  refine ⟨δ', ⟨n, P', hDeltaPos⟩, ?_, key⟩
+  refine ⟨δ', ⟨n, P', hDeltaLift⟩, ?_, key⟩
   have : Algebra.FormallyUnramified R (B ⧸ Ideal.span (.range δ)) := hN
   let Q := B' ⧸ Ideal.span (.range δ')
   have h0 : ∀ x, algebraMap B' Q (algebraMap B B' (δ x)) = 0 := fun x =>
@@ -111,14 +111,14 @@ theorem is_pushout_node_algebra : IsPushout (CommRingCat.ofHom (algebraMap A (no
         ← c, ← map_mul, ← map_mul, sub_eq_zero]
       exact congrArg _ (Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton_self _))))
   have l1 : ∀ a, l (algebraMap A' _ a) = s.inr.hom a := fun a => MvPolynomial.eval₂Hom_C _ _ a
-  have routing_lower_bound : ∀ j, l (Ideal.Quotient.mk _ (.X j)) = s.inl.hom (Ideal.Quotient.mk _ (.X j)) :=
+  have hAgreeOnVars : ∀ j, l (Ideal.Quotient.mk _ (.X j)) = s.inl.hom (Ideal.Quotient.mk _ (.X j)) :=
     fun j => MvPolynomial.eval₂Hom_X' _ _ j
   refine ⟨CommRingCat.ofHom l, CommRingCat.hom_ext (nodeRing_hom_ext b (fun a => ?_) fun j => ?_),
     CommRingCat.hom_ext (RingHom.ext l1), fun {m} h1 h2 => CommRingCat.hom_ext (nodeRing_hom_ext (φ b) (fun a => ?_) fun j => ?_)⟩
   · exact (congrArg l (nodeRingMap_algebraMap φ b a)).trans ((l1 _).trans (c a).symm)
-  · exact (congrArg l (nodeRingMap_X φ b j)).trans (routing_lower_bound j)
+  · exact (congrArg l (nodeRingMap_X φ b j)).trans (hAgreeOnVars j)
   · exact (congr($(h2).hom a)).trans (l1 a).symm
-  · exact ((congrArg m.hom (nodeRingMap_X φ b j)).symm.trans congr($(h1).hom (Ideal.Quotient.mk _ (.X j)))).trans (routing_lower_bound j).symm
+  · exact ((congrArg m.hom (nodeRingMap_X φ b j)).symm.trans congr($(h1).hom (Ideal.Quotient.mk _ (.X j)))).trans (hAgreeOnVars j).symm
 
 theorem is_node_base_change {𝒳 𝒴 : Scheme.{0}} {f : 𝒳 ⟶ Spec (.of A)} {g : 𝒴 ⟶ Spec (.of A')} {p : 𝒴 ⟶ 𝒳}
     (H : IsPullback p g f (spec φ)) (y : 𝒴) (h : IsNode2 f (p y) b) : IsNode2 g y (φ b) := by

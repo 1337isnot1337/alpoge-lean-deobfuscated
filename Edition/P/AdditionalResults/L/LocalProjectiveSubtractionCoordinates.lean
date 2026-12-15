@@ -48,9 +48,9 @@ theorem exists_local_subtraction_sections {T : Over (Spec (.of k))} (π : Fin 2 
     ∃ (V : T.left.Opens) (s : ι → Γ(T.left, V)), ⊤ ≤ P.left ⁻¹ᵁ V ∧
       ∀ Q : spec e ⟶ T, ⊤ ≤ Q.left ⁻¹ᵁ V →
         c.FieldInequalityAt (θ.symm (θ (Q ≫ π 0) - θ (Q ≫ π 1))).left fun i => ev Q.left V (s i) := by
-  have phaseExponent : ∀ (Q : spec e ⟶ T) (j : Fin 2),
+  have hVecEq : ∀ (Q : spec e ⟶ T) (j : Fin 2),
       ![θ (Q ≫ π 0), θ (Q ≫ π 1)] j = θ (Q ≫ π j) := fun Q j => by fin_cases j <;> rfl
-  obtain ⟨p, d, p1, p2, hStep16⟩ := hAddForm (θ (P ≫ π 0), θ (P ≫ π 1))
+  obtain ⟨p, d, p1, p2, hPolySpec⟩ := hAddForm (θ (P ≫ π 0), θ (P ≫ π 1))
   choose l l1 _ using fun j => h₁ (P ≫ π j)
   obtain ⟨V, hV, hP⟩ : ∃ V : T.left.Opens, (∀ j, V ≤ (π j).left ⁻¹ᵁ c.U (l j)) ∧ ⊤ ≤ P.left ⁻¹ᵁ V :=
     ⟨(π 0).left ⁻¹ᵁ c.U (l 0) ⊓ (π 1).left ⁻¹ᵁ c.U (l 1), fun j => by
@@ -63,16 +63,16 @@ theorem exists_local_subtraction_sections {T : Over (Spec (.of k))} (π : Fin 2 
   refine ⟨T.left.basicOpen (t i₀), fun i => Scheme.Hom.appLE (𝟙 T.left) V _ hle (t i),
     (preimage_basic_open_top_iff_unit hP _).2 (Ne.isUnit fun z => hi₀ ?_), fun Q hQ => ?_⟩
   · obtain ⟨u, -, hu⟩ := ht P hP
-    simp only [phaseExponent, hu, z, mul_zero, Pi.zero_apply]
+    simp only [hVecEq, hu, z, mul_zero, Pi.zero_apply]
   · have hQ' : ⊤ ≤ Q.left ⁻¹ᵁ V := fun y hy => hle (hQ hy)
     obtain ⟨u, u0, hu⟩ := ht Q hQ'
-    obtain ⟨w, hw⟩ := hStep16 (θ (Q ≫ π 0), θ (Q ≫ π 1))
-    simp only [phaseExponent, hu] at hw
-    have w0 : w ≠ 0 := fun z => mul_ne_zero u0 ((preimage_basic_open_top_iff_unit hQ' _).1 hQ).ne_zero (by
+    obtain ⟨w, hw⟩ := hPolySpec (θ (Q ≫ π 0), θ (Q ≫ π 1))
+    simp only [hVecEq, hu] at hw
+    have hwNe : w ≠ 0 := fun z => mul_ne_zero u0 ((preimage_basic_open_top_iff_unit hQ' _).1 hQ).ne_zero (by
       simpa [z] using congrFun hw i₀)
     have a := h₁ (θ.symm (θ (Q ≫ π 0) - θ (Q ≫ π 1)))
     rw [Equiv.apply_symm_apply] at a
-    refine a.smul.2 ⟨Units.mk0 (w / u) (div_ne_zero w0 u0), funext fun i => ?_⟩
+    refine a.smul.2 ⟨Units.mk0 (w / u) (div_ne_zero hwNe u0), funext fun i => ?_⟩
     rw [(ev_pullback_eq_ev_comp hQ (𝟙 _) hle _).2, Category.comp_id]
     have := congrFun hw i
     simp only [Pi.smul_apply, smul_eq_mul, Units.smul_mk0] at this ⊢

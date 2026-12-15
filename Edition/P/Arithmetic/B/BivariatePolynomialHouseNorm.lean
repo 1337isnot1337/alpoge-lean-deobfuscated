@@ -187,9 +187,9 @@ theorem house_sum_le_of_sized {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (h : Siz
           _ = (n + 1) * Real.exp Λ := by simp
     _ = (n + 1) ^ 2 * Real.exp Λ := by simp; ring
 
-theorem sized_of_house_sum_le {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hdeg : P.natDegree ≤ n)
+theorem sized_of_house_sum_le {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hDegLe81 : P.natDegree ≤ n)
     (hCoeffDegreeLe : ∀ i, (P.coeff i).natDegree ≤ n) (h : houseSum P ≤ Real.exp Λ) : Sized2 P n Λ := by
-  refine ⟨hdeg, fun i => ⟨hCoeffDegreeLe i, fun j => ?_⟩⟩
+  refine ⟨hDegLe81, fun i => ⟨hCoeffDegreeLe i, fun j => ?_⟩⟩
   rw [Real.log_le_iff_le_exp (lt_of_lt_of_le zero_lt_one (le_max_left _ _))]
   exact max_le (Real.one_le_exp hΛ) ((house_coeff_coeff_le_house_sum P i j).trans h)
 

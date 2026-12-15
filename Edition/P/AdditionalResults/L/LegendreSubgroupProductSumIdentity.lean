@@ -329,29 +329,29 @@ theorem derivative_zero_mul_prod_eq_prod (l : SampleDomain) (hl : l ≠ 0) (h1 :
     rw [Multiset.le_iff_count]
     intro a
     rw [count_roots, Multiset.count_map]
-    by_cases hex : ∃ topColumn ∈ C, a = g topColumn
-    · obtain ⟨topColumn, hMem, rfl⟩ := hex
-      obtain ⟨haU, hvU, hSpec⟩ := translated_x_sum_and_derivative l hl h1 C he topColumn hMem
-      have hpe := eval_numerator_and_derivative l C (g topColumn) haU
-      have hRoot : (dominanceTransferBound l C).IsRoot (g topColumn) := by
+    by_cases hex : ∃ UniformConstantsImplication ∈ C, a = g UniformConstantsImplication
+    · obtain ⟨UniformConstantsImplication, hMem, rfl⟩ := hex
+      obtain ⟨haU, hvU, hSpec⟩ := translated_x_sum_and_derivative l hl h1 C he UniformConstantsImplication hMem
+      have hpe := eval_numerator_and_derivative l C (g UniformConstantsImplication) haU
+      have hRoot : (dominanceTransferBound l C).IsRoot (g UniformConstantsImplication) := by
         rw [IsRoot, hpe.1, hg]
         simp only
         rw [hvU, ← hBase, sub_self, mul_zero]
-      have hsub : pointSet.filter (fun U => g topColumn = g U) ⊆ {topColumn, -topColumn} := by
+      have hsub : pointSet.filter (fun U => g UniformConstantsImplication = g U) ⊆ {UniformConstantsImplication, -UniformConstantsImplication} := by
         intro U hU
         rw [Finset.mem_filter, hCf] at hU
         rw [Finset.mem_insert, Finset.mem_singleton]
-        rcases eq_or_eq_neg_of_x_eq3 l _ _ (hSumNeZero U hU.1) (hSumNeZero topColumn hMem) hU.2.symm with h | h
+        rcases eq_or_eq_neg_of_x_eq3 l _ _ (hSumNeZero U hU.1) (hSumNeZero UniformConstantsImplication hMem) hU.2.symm with h | h
         · exact Or.inl (add_left_cancel h)
         · rw [neg_add, neg_zero_x_point] at h
           exact Or.inr (add_left_cancel h)
-      have hc : (Multiset.filter (fun U => g topColumn = g U) pointSet.val).card ≤ ({topColumn, -topColumn} : Finset _).card :=
+      have hc : (Multiset.filter (fun U => g UniformConstantsImplication = g U) pointSet.val).card ≤ ({UniformConstantsImplication, -UniformConstantsImplication} : Finset _).card :=
         Finset.card_le_card hsub
-      by_cases hn : -topColumn = topColumn
+      by_cases hn : -UniformConstantsImplication = UniformConstantsImplication
       · rw [hn, Finset.insert_eq_of_mem (Finset.mem_singleton_self _), Finset.card_singleton] at hc
         exact hc.trans ((rootMultiplicity_pos hpn0).mpr hRoot)
       · rw [Finset.card_pair (fun h => hn h.symm)] at hc
-        have hDerivRoot : (derivative (dominanceTransferBound l C)).IsRoot (g topColumn) := by
+        have hDerivRoot : (derivative (dominanceTransferBound l C)).IsRoot (g UniformConstantsImplication) := by
           rw [IsRoot, hpe.2, hg]
           simp only
           rw [hvU, ← hBase, sub_self, mul_zero, hSpec hn, mul_zero, add_zero]

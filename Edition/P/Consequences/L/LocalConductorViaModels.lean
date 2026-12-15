@@ -26,14 +26,14 @@ private theorem model_disc_ne_zero {p : ℕ} [Fact p.Prime] {E : WeierstrassCurv
 theorem local_conductor_via_ogg : OggConclusionFromTateBounds := by
   intro hUniqueness hModular p _ E hE W κ hW hκ
   have hbound := hModular p W κ (model_disc_ne_zero hE hW) hκ
-  have hSetEq5 : importedOggValues E = {W.Δ.valuation + 1 - κ.componentCount2} := by
+  have hSetEq : importedOggValues E = {W.Δ.valuation + 1 - κ.componentCount2} := by
     ext f
     refine ⟨?_, fun hf => ⟨W, κ, hW, hκ, by rw [Set.mem_singleton_iff.mp hf]; omega⟩⟩
     rintro ⟨W', κ', hW', hκ', hf⟩
-    obtain ⟨rfl, hWitness⟩ := hUniqueness p E hE W W' κ κ' hW hW' hκ hκ'
+    obtain ⟨rfl, hEqRest⟩ := hUniqueness p E hE W W' κ κ' hW hW' hκ hκ'
     rw [Set.mem_singleton_iff]
     omega
-  rw [importedConductorExponent, hSetEq5, csInf_singleton]
+  rw [importedConductorExponent, hSetEq, csInf_singleton]
   omega
 
 end ArithmeticResults.ConductorCount2

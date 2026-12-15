@@ -21,24 +21,24 @@ theorem exists_root_field_degree_bound (M : IntermediateField ℚ AlgebraicNumbe
       finrank ℚ M' ≤ g.natDegree * finrank ℚ M ∧ r ∈ M' := by
   obtain ⟨g', hg'⟩ : g ∈ Polynomial.lifts (algebraMap M AlgebraicNumbers2) :=
     (Polynomial.lifts_iff_coeff_lifts g).2 fun n => ⟨⟨g.coeff n, hc n⟩, rfl⟩
-  have hMapEq12 : map (algebraMap M AlgebraicNumbers2) g' = g := hg'
-  have hdeg : g'.natDegree = g.natDegree := by
-    rw [← hMapEq12, natDegree_map_eq_of_injective (algebraMap M AlgebraicNumbers2).injective]
-  have hgZero : g' ≠ 0 := by rintro rfl; exact hg (by simp [← hMapEq12])
+  have hMapGEq : map (algebraMap M AlgebraicNumbers2) g' = g := hg'
+  have hNatDegEq5 : g'.natDegree = g.natDegree := by
+    rw [← hMapGEq, natDegree_map_eq_of_injective (algebraMap M AlgebraicNumbers2).injective]
+  have hLiftedGNeZero : g' ≠ 0 := by rintro rfl; exact hg (by simp [← hMapGEq])
   have hRoot5 : aeval r g' = 0 := by
-    rw [aeval_def, eval₂_eq_eval_map, hMapEq12]; exact hr
-  have hint : IsIntegral M r := (show IsAlgebraic M r from ⟨g', hgZero, hRoot5⟩).isIntegral
+    rw [aeval_def, eval₂_eq_eval_map, hMapGEq]; exact hr
+  have hint : IsIntegral M r := (show IsAlgebraic M r from ⟨g', hLiftedGNeZero, hRoot5⟩).isIntegral
   set E := IntermediateField.adjoin M ({r} : Set AlgebraicNumbers2) with hE
-  have hFinDim4 : FiniteDimensional M E := IntermediateField.adjoin.finiteDimensional hint
+  have hFiniteDimensional : FiniteDimensional M E := IntermediateField.adjoin.finiteDimensional hint
   have hfin : FiniteDimensional ℚ E := FiniteDimensional.trans ℚ M E
   refine ⟨E.restrictScalars ℚ, fun x hx => ?_, hfin, ?_, ?_⟩
   · rw [IntermediateField.mem_restrictScalars]
     exact E.algebraMap_mem ⟨x, hx⟩
-  · have hVanish : Module.Free M E := Module.Free.of_divisionRing M E
+  · have hFree : Module.Free M E := Module.Free.of_divisionRing M E
     have hmul : finrank ℚ M * finrank M E = finrank ℚ E := Module.finrank_mul_finrank ℚ M E
     have hle : finrank M E ≤ g.natDegree := by
-      rw [hE, IntermediateField.adjoin.finrank hint, ← hdeg]
-      exact natDegree_le_of_dvd (minpoly.dvd M r hRoot5) hgZero
+      rw [hE, IntermediateField.adjoin.finrank hint, ← hNatDegEq5]
+      exact natDegree_le_of_dvd (minpoly.dvd M r hRoot5) hLiftedGNeZero
     calc finrank ℚ (E.restrictScalars ℚ) = finrank ℚ E := rfl
       _ = finrank ℚ M * finrank M E := hmul.symm
       _ ≤ g.natDegree * finrank ℚ M := by rw [mul_comm]; exact Nat.mul_le_mul_right _ hle
@@ -58,18 +58,18 @@ theorem splitting_field_factorial_bound (n : ℕ) : ∀ (M : IntermediateField �
     intro M _ f hf hn hc
     by_cases hRoot5 : ∃ r, f.IsRoot r
     · obtain ⟨r, hr⟩ := hRoot5
-      obtain ⟨M₁, hM₁, hFinSupp, hDegreeAux, hr₁⟩ := exists_root_field_degree_bound M f hf hc r hr
+      obtain ⟨M₁, hM₁, hFieldProp2, hDegreeAux, hr₁⟩ := exists_root_field_degree_bound M f hf hc r hr
       set q := f /ₘ (X - C r) with hq
       have hfq : (X - C r) * q = f := mul_divByMonic_eq_iff_isRoot.2 hr
-      have hqPos2 : q ≠ 0 := by rintro h; rw [h, mul_zero] at hfq; exact hf hfq.symm
-      have hqDeg : q.natDegree ≤ n := by
+      have hQNeZero : q ≠ 0 := by rintro h; rw [h, mul_zero] at hfq; exact hf hfq.symm
+      have hQDegreeLe : q.natDegree ≤ n := by
         rw [hq, natDegree_divByMonic _ (monic_X_sub_C r), natDegree_X_sub_C]; omega
       have hqc : ∀ i, q.coeff i ∈ M₁ := fun i => by
         rw [hq, coeff_divByMonic_X_sub_C]
         exact sum_mem fun j _ => mul_mem (pow_mem hr₁ _) (hM₁ (hc j))
-      obtain ⟨M₂, hM₂, hFinite9, hTotalDegLe2, hM2Spec2⟩ := ih M₁ q hqPos2 hqDeg hqc
-      refine ⟨M₂, hM₁.trans hM₂, hFinite9, ?_, fun s hs => ?_⟩
-      · calc finrank ℚ M₂ ≤ n.factorial * finrank ℚ M₁ := hTotalDegLe2
+      obtain ⟨M₂, hM₂, hMExt, hMDegreeBound, hM2Spec2⟩ := ih M₁ q hQNeZero hQDegreeLe hqc
+      refine ⟨M₂, hM₁.trans hM₂, hMExt, ?_, fun s hs => ?_⟩
+      · calc finrank ℚ M₂ ≤ n.factorial * finrank ℚ M₁ := hMDegreeBound
           _ ≤ n.factorial * ((n + 1) * finrank ℚ M) :=
             Nat.mul_le_mul_left _ (hDegreeAux.trans (Nat.mul_le_mul_right _ hn))
           _ = (n + 1).factorial * finrank ℚ M := by rw [Nat.factorial_succ]; ring
@@ -85,17 +85,17 @@ end CubicRootFieldBound
 
 open CubicRootFieldBound in
 theorem cubic_root_field_bound_holds : CubicRootFieldBound := by
-  intro K δ f _ hδ hf hdeg hc
+  intro K δ f _ hδ hf hNatDegEq5 hc
   have hg : (X ^ 12 - C (δ ^ 12) : AlgebraicNumbers2[X]) ≠ 0 := X_pow_sub_C_ne_zero (by norm_num) _
-  have hSign5 : ∀ i, (X ^ 12 - C (δ ^ 12) : AlgebraicNumbers2[X]).coeff i ∈ K := fun i => by
+  have hCoeffMemK : ∀ i, (X ^ 12 - C (δ ^ 12) : AlgebraicNumbers2[X]).coeff i ∈ K := fun i => by
     rw [coeff_sub, coeff_X_pow, coeff_C]
     split_ifs <;> simp [hδ, sub_mem, one_mem, zero_mem]
   have hgr : (X ^ 12 - C (δ ^ 12) : AlgebraicNumbers2[X]).IsRoot δ := by simp
-  obtain ⟨K₁, hK₁, hFinSupp, hDegreeAux, hδ₁⟩ := exists_root_field_degree_bound K _ hg hSign5 δ hgr
+  obtain ⟨K₁, hK₁, hFieldProp2, hDegreeAux, hδ₁⟩ := exists_root_field_degree_bound K _ hg hCoeffMemK δ hgr
   rw [natDegree_X_pow_sub_C] at hDegreeAux
-  obtain ⟨L, hL, hFinDim, hRankL, hroots⟩ := splitting_field_factorial_bound 3 K₁ f hf hdeg fun i => hK₁ (hc i)
-  refine ⟨L, hK₁.trans hL, hFinDim, ?_, hL hδ₁, hroots⟩
-  calc finrank ℚ L ≤ Nat.factorial 3 * finrank ℚ K₁ := hRankL
+  obtain ⟨L, hL, hLExt, hLDegreeBound, hroots⟩ := splitting_field_factorial_bound 3 K₁ f hf hNatDegEq5 fun i => hK₁ (hc i)
+  refine ⟨L, hK₁.trans hL, hLExt, ?_, hL hδ₁, hroots⟩
+  calc finrank ℚ L ≤ Nat.factorial 3 * finrank ℚ K₁ := hLDegreeBound
     _ ≤ 6 * (12 * finrank ℚ K) := Nat.mul_le_mul (by decide) hDegreeAux
     _ = 72 * finrank ℚ K := by ring
 

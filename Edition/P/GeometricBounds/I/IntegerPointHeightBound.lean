@@ -38,7 +38,7 @@ namespace derive_integer_point_bound
 
 theorem exp_growth_le_iterate_ninety_nine {G : ℕ → ℕ} (hG : ArithmeticCore.V.Vojta.Good G) (g : ℕ) :
     Real.exp (G g) ≤ (G^[99] g : ℕ) := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => by
+  have hIdLe : id ≤ G := fun b => by
     have h : b + 2 < (b + 2) ^ (b + 2) := Nat.lt_pow_self (by omega)
     exact (show b ≤ b + 2 by omega).trans (h.le.trans (hG.2 b))
   have h1 : 1 ≤ G g := le_trans (Nat.succ_le_of_lt (by positivity)) (hG.2 g)
@@ -46,37 +46,37 @@ theorem exp_growth_le_iterate_ninety_nine {G : ℕ → ℕ} (hG : ArithmeticCore
     calc 3 ^ G g ≤ (G g + 2) ^ G g := Nat.pow_le_pow_left (by omega) _
       _ ≤ (G g + 2) ^ (G g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       _ ≤ G (G g) := hG.2 _
-  have hIterate2 : G (G g) ≤ G^[99] g := by
+  have hGGLeIter : G (G g) ≤ G^[99] g := by
     have := Function.iterate_add_apply G 97 2 g
     rw [show 97 + 2 = 99 from rfl] at this
     rw [this]
-    exact Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 (G^[2] g)
+    exact Function.id_le_iterate_of_id_le hIdLe 97 (G^[2] g)
   have he : Real.exp (G g) ≤ (3 : ℝ) ^ G g := by
     rw [← Real.exp_one_pow]
     exact pow_le_pow_left₀ (Real.exp_pos 1).le
       (Real.exp_one_lt_d9.le.trans (by norm_num)) _
   calc Real.exp (G g) ≤ (3 : ℝ) ^ G g := he
-    _ ≤ (G^[99] g : ℕ) := by exact_mod_cast h3.trans hIterate2
+    _ ≤ (G^[99] g : ℕ) := by exact_mod_cast h3.trans hGGLeIter
 
 end derive_integer_point_bound
 
 theorem derive_integer_point_bound : DifferenceHeightToIntegerRadical := by
-  intro G G' hL hP g d third_joint_of_generation_and_bounds y hy hg a b
-  have sums2 := finite_place_facts
-  have hdNonneg : 0 < d := by
+  intro G G' hL hP g d hDeg y hy hg a b
+  have baseInput := finite_place_facts
+  have hdPos : 0 < d := by
     rcases Nat.eq_zero_or_pos d with rfl | h
     · simp at hg
     · exact h
-  have : Nonempty (Fin d × Fin d) := ⟨(⟨0, hdNonneg⟩, ⟨0, hdNonneg⟩)⟩
+  have : Nonempty (Fin d × Fin d) := ⟨(⟨0, hdPos⟩, ⟨0, hdPos⟩)⟩
   have hg1 : finrank ℚ ℚ ≤ g := by rw [Module.finrank_self]; omega
   set ε : ℝ := 1 / (g + 1) with hEpsDef
   have hε : 0 < ε := by positivity
   set B : ℝ := (G g : ℝ)
-  have hB := hP g d third_joint_of_generation_and_bounds
+  have hB := hP g d hDeg
   set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hMonic71
   have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => Finset.prod_ne_zero_iff.2 fun j hj =>
     sub_ne_zero.2 (hy.ne (Finset.mem_Ioi.1 hj).ne)
-  have hMemRadical : 0 < radical3 P :=
+  have hProdPos : 0 < radical3 P :=
     Finset.prod_pos fun p hp => by exact_mod_cast Nat.pos_of_mem_primeFactors hp
   have key := hB ℚ hg1 (fun i => (y i : ℚ)) (Int.cast_injective.comp hy)
   have hH : diffHeight2 (fun i => (y i : ℚ)) =
@@ -88,9 +88,9 @@ theorem derive_integer_point_bound : DifferenceHeightToIntegerRadical := by
     ext p
     simp
   have hS : primeSum2 (collisionPlaces fun i => (y i : ℚ)) ≤ Real.log (radical3 P) := by
-    obtain ⟨hfin, hsum⟩ := sums2.2.2.2 P hP0
+    obtain ⟨hfin, hsum⟩ := baseInput.2.2.2 P hP0
     rw [← hsum]
-    refine (sums2.1 ℚ _ _).2 hfin ?_
+    refine (baseInput.1 ℚ _ _).2 hfin ?_
     intro w hw
     obtain ⟨i, j, a', b', hij, hlt⟩ := hw
     obtain ⟨c, hc⟩ := ArithmeticModel.integer_estimate_reduction.sub_dvd_prod_ioi_sub y hij
@@ -112,13 +112,13 @@ theorem derive_integer_point_bound : DifferenceHeightToIntegerRadical := by
     le_ciSup (f := fun p : Fin d × Fin d => |y p.1 - y p.2|) (Set.finite_range _).bddAbove (a, b)
   have hab' : |((y a : ℝ) - y b)| ≤ (M : ℝ) := by exact_mod_cast hab
   have hR : 0 ≤ Real.exp B * radical3 P ^ (1 + ε) := by positivity
-  have hExp : Real.exp B ≤ (G' g : ℝ) :=
+  have hExpLe : Real.exp B ≤ (G' g : ℝ) :=
     (derive_integer_point_bound.exp_growth_le_iterate_ninety_nine hL.1 g).trans (by exact_mod_cast hL.2 g)
   calc |((y a : ℝ) - y b)| ≤ (M : ℝ) := hab'
     _ ≤ Real.exp B * radical3 P ^ (1 + ε) := by
       rcases le_or_gt (M : ℝ) 0 with h | h
       · exact h.trans hR
-      · rw [← Real.exp_log h, Real.rpow_def_of_pos hMemRadical, ← Real.exp_add]
+      · rw [← Real.exp_log h, Real.rpow_def_of_pos hProdPos, ← Real.exp_add]
         apply Real.exp_le_exp.2
         have := mul_le_mul_of_nonneg_left hS (by linarith : (0 : ℝ) ≤ 1 + ε)
         nlinarith

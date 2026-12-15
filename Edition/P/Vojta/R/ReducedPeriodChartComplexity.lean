@@ -283,8 +283,7 @@ private theorem period_representation_bound_base (𝒜 : PeriodRepresentation γ
   have hBoundedPow : ∀ k ≤ to_exp_poly 𝒜 M, Bounded2 (6 * g * (2 * g + 1)) (flattenedDerivative 𝒜 ^ k) := fun k hk =>
     bounded_mono94 (bounded_pow hd k) (by nlinarith [Nat.mul_le_mul_right (6 * g) (hk.trans hK)])
   have hBoundedD : Bounded2 g (genericFiberProjection γ σ ν 𝒜.D) := bounded_generic_fiber_projection hD
-  refine ⟨?_, univariate_coefficient_bound_X (by nlinarith), fun f w => univariate_coefficient_bound_C ?_, fun f =>
-      univariate_coefficient_bound_C ?_⟩
+  refine ⟨?_, univariate_coefficient_bound_X (by nlinarith), fun f w => univariate_coefficient_bound_C ?_, fun f => univariate_coefficient_bound_C ?_⟩
   · exact bounded_mono94 (bounded_mul27 (bounded_mul27 (bounded_mul27 hBoundedD (hBoundedPow _ le_rfl)) hBoundedAll) hBoundedTau)
       (by nlinarith)
   · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [discriminant_estimates_le_bound]
@@ -304,27 +303,26 @@ private theorem period_representation_bound_base (𝒜 : PeriodRepresentation γ
 end Cover
 
 private theorem forty_mul_succ_cube_le_growth_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : 40 * (g + 1) ^ 3 ≤ G^[99] g := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun b =>
+  have hIdLeG : id ≤ G := fun b =>
     (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 b))
   have h2 : G (G g) ≤ G^[99] g := by
     rw [show 99 = 2 + 97 from rfl, Function.iterate_add_apply]
-    exact hG.1.iterate 2 (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 97 g)
+    exact hG.1.iterate 2 (Function.id_le_iterate_of_id_le hIdLeG 97 g)
   have hx : (g + 2) ^ 2 ≤ G g := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)
-  have h6 : (G g + 2) ^ 6 ≤ G (G g) :=
+  have hPowLeGG : (G g + 2) ^ 6 ≤ G (G g) :=
     (Nat.pow_le_pow_right (by omega)
       (by linarith [Nat.pow_le_pow_left (show 2 ≤ g + 2 by omega) 2])).trans (hG.2 _)
   calc 40 * (g + 1) ^ 3 ≤ 2 ^ 9 * (g + 2) ^ 3 := by gcongr <;> norm_num
     _ ≤ (g + 2) ^ 9 * (g + 2) ^ 3 := by gcongr; omega
     _ = ((g + 2) ^ 2) ^ 6 := by ring
     _ ≤ (G g + 2) ^ 6 := by gcongr; omega
-    _ ≤ G^[99] g := h6.trans h2
+    _ ≤ G^[99] g := hPowLeGG.trans h2
 
 theorem power_sum_auxiliary_of_lift : powerSumAuxiliaryStep := by
   intro G G' hG γ σ ν ζ φ _ _ 𝒜 M g τ hg h𝒜 hτ
   obtain ⟨hD, hW, hz, hβ⟩ := period_representation_bound_base 𝒜 M τ (by omega) h𝒜 hτ
   have hE := (forty_mul_succ_cube_le_growth_iterate hG.1 g).trans (hG.2 g)
   exact ⟨base_proof 𝒜 M τ, ⟨bounded_mono94 hD hE, univariate_coefficient_bound_mono hW hE,
-    fun f i => univariate_coefficient_bound_mono (hz f i) hE, fun f => univariate_coefficient_bound_mono (hβ f) hE⟩,
-        cleared_representation_spec 𝒜 M τ⟩
+    fun f i => univariate_coefficient_bound_mono (hz f i) hE, fun f => univariate_coefficient_bound_mono (hβ f) hE⟩, cleared_representation_spec 𝒜 M τ⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

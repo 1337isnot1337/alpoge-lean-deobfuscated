@@ -211,11 +211,11 @@ private def sumEquivCombinedFreeIndices (S : SumProductState σ) : S.U ⊕ S.T �
 private theorem combined_system_regular2 {F : Type} [Field F] {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ}
     {S : SumProductState σ} {x : σ ⊕ ν → F} {v : σ → σ ⊕ ν → F} {c : S.γ → F} (hx : IsTangentData ρ x v)
     (hS : S.FieldInequalityAt c (x ∘ .inl)) : IsRegularSystemAt (combinedFreeIndices2 S) (combinedSystem2 S ρ) (Sum.elim c x) := by
-  obtain ⟨⟨hH, hHAux9⟩, hR, hRSpec9⟩ := hS
+  obtain ⟨⟨hH, hHAux9⟩, hR, hSRest⟩ := hS
   have hf : Sum.elim c x ∘ Sum.elim Sum.inl (Sum.inr ∘ Sum.inl) = Sum.elim c (x ∘ .inl) := by
     funext b
     cases b <;> rfl
-  refine ⟨?_, fun u hu hKer ↦ ?_⟩
+  refine ⟨?_, fun u hu huProp ↦ ?_⟩
   · rintro (j | i | k) hi
     · rw [combinedSystem2, Sum.elim_inl, aeval_rename, Sum.elim_comp_inl]
       exact hH j (by simpa [combinedFreeIndices2] using hi)
@@ -225,18 +225,18 @@ private theorem combined_system_regular2 {F : Type} [Field F] {ρ : ν → MvPol
       exact hx.1 k
   have hc : u ∘ Sum.inl = 0 := by
     refine hHAux9 _ (fun l hl ↦ hu _ (by simpa [combinedFreeIndices2] using hl)) fun j hj ↦ ?_
-    have := hKer (.inl j) (by simpa [combinedFreeIndices2] using hj)
+    have := huProp (.inl j) (by simpa [combinedFreeIndices2] using hj)
     rwa [combinedSystem2, Sum.elim_inl, sum_mul_aeval_pderiv_rename4, Sum.elim_comp_inl] at this
   have hs : u ∘ Sum.inr ∘ Sum.inl = 0 := by
-    refine hRSpec9 _ (fun l hl ↦ hu _ (by simpa [combinedFreeIndices2] using hl)) fun i hi ↦ ?_
-    have := hKer (.inr (.inl i)) (by simpa [combinedFreeIndices2] using hi)
+    refine hSRest _ (fun l hl ↦ hu _ (by simpa [combinedFreeIndices2] using hl)) fun i hi ↦ ?_
+    have := huProp (.inr (.inl i)) (by simpa [combinedFreeIndices2] using hi)
     rw [combinedSystem2, Sum.elim_inr, Sum.elim_inl, sum_mul_aeval_pderiv_rename4, hf,
       Fintype.sum_sum_type] at this
     have hc' : ∀ a, u (.inl a) = 0 := fun a ↦ congrFun hc a
     simpa [aeval_pderiv_substitute_constants, hc'] using this
   have hn : u ∘ Sum.inr ∘ Sum.inr = 0 := by
     refine Matrix.eq_zero_of_mulVec_eq_zero hx.2.1 (funext fun k ↦ ?_)
-    have := hKer (.inr (.inr k)) (by simp [combinedFreeIndices2])
+    have := huProp (.inr (.inr k)) (by simp [combinedFreeIndices2])
     rw [combinedSystem2, Sum.elim_inr, Sum.elim_inr, sum_mul_aeval_pderiv_rename4, Sum.elim_comp_inr,
       Fintype.sum_sum_type] at this
     have hs' : ∀ i, u (.inr (.inl i)) = 0 := fun i ↦ congrFun hs i
@@ -249,32 +249,32 @@ end Joined
 
 private theorem growth_double_and_five_mul_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (g : ℕ) :
     G (2 * g) ≤ G' g ∧ 5 * g ≤ G' g := by
-  obtain ⟨⟨hmono, hPowBound8⟩, CanMatch⟩ := h
+  obtain ⟨⟨hmono, hGrowth⟩, hGBound⟩ := h
   have hsq : ∀ b, 5 * b + 1 ≤ G b := fun b ↦ by
     have h₁ : (b + 2) ^ 2 ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h₂ : 5 * b + 1 ≤ (b + 2) ^ 2 := by nlinarith [Nat.le_mul_self b]
-    exact h₂.trans (h₁.trans (hPowBound8 b))
+    exact h₂.trans (h₁.trans (hGrowth b))
   have hLeIterate : ∀ n b, b ≤ G^[n] b := by
     intro n
     induction n with
     | zero => exact fun _ ↦ le_rfl
     | succ n ih => exact fun b ↦ (by linarith [hsq b] : b ≤ G b).trans (ih (G b))
-  have h₁ : G (G g) ≤ G' g := (hLeIterate 97 (G (G g))).trans (CanMatch g)
+  have h₁ : G (G g) ≤ G' g := (hLeIterate 97 (G (G g))).trans (hGBound g)
   have h₂ : G g ≤ G (G g) := hmono (by linarith [hsq g])
   exact ⟨(hmono (by linarith [hsq g])).trans h₁, by linarith [hsq g]⟩
 
 theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
-  intro hDual3 hLift2 hRepr2 G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hS hx hApprox
-  have hLimit : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
-  obtain ⟨hBounded3, hIterBound9⟩ := growth_double_and_five_mul_le_lift hGG' g
+  intro hDual2 hLift hRepr G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hS hx hApprox
+  have hGProp : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨hDoubleLe, hFiveLe⟩ := growth_double_and_five_mul_le_lift hGG' g
   have h₀ := combined_system_regular2 hx hApprox
-  obtain ⟨K, _, _, w, htop, homogeneous_eq_span_variable_pow, hZeroTerm, hind⟩ := hLift2 _ F _ _ _ h₀
-  have hw := hRepr2 _ K F _ _ w _ homogeneous_eq_span_variable_pow hZeroTerm h₀
+  obtain ⟨K, _, _, w, htop, hwSpec, hwBasis, hind⟩ := hLift _ F _ _ _ h₀
+  have hw := hRepr _ K F _ _ w _ hwSpec hwBasis h₀
   have hSpecialises5 : Specialises2 (w ∘ Sum.inl) c := fun f hf ↦ by
-    have := homogeneous_eq_span_variable_pow (rename Sum.inl f) (by rwa [aeval_rename])
+    have := hwSpec (rename Sum.inl f) (by rwa [aeval_rename])
     rwa [aeval_rename, Sum.elim_comp_inl] at this
-  have hwc : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := hRepr2 _ K F _ _ _ _ hSpecialises5 (fun j hj ↦ by
-    have := hZeroTerm (.inl j) (by simpa [combinedFreeIndices2] using hj)
+  have hwc : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := hRepr _ K F _ _ _ _ hSpecialises5 (fun j hj ↦ by
+    have := hwBasis (.inl j) (by simpa [combinedFreeIndices2] using hj)
     rwa [combinedSystem2, Sum.elim_inl, aeval_rename] at this) hApprox.1
   set y := S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)
   have hfy : (fun t : combinedFreeIndices2 (ν := ν) S ↦ w t) ∘ sumEquivCombinedFreeIndices S = y := by
@@ -282,7 +282,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     cases i <;> rfl
   have hy : AlgebraicIndependent ℚ y := hfy ▸ hind.comp _ (sumEquivCombinedFreeIndices (ν := ν) S).injective
   have hsize : ∀ l, AlgOfSize2 (G' g) y (w l) := fun l ↦ by
-    have hCardIota : Fintype.card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
+    have hCardLe : Fintype.card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
       rw [Fintype.card_sum]
       have := hS.1
       omega
@@ -292,23 +292,23 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
       · exact bounded_mono67 (bounded_rename_of_injective10 (hS.2.2 i) (Sum.inl_injective.sumElim
           (Sum.inr_injective.comp Sum.inl_injective) fun _ _ ↦ Sum.inl_ne_inr)) (by omega)
       · exact bounded_mono67 (bounded_rename_of_injective10 (hρ k) Sum.inr_injective) (by omega)
-    have h := hLimit (2 * g) _ K _ _ w hCardIota hb hw l
+    have h := hGProp (2 * g) _ K _ _ w hCardLe hb hw l
     have hsymm : y ∘ (sumEquivCombinedFreeIndices (ν := ν) S).symm = fun t : combinedFreeIndices2 (ν := ν) S ↦ w t := by
       rw [← hfy, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
     rw [← hsymm] at h
-    exact algOfSize_mono26 (alg_of_size_of_comp_injective (sumEquivCombinedFreeIndices (ν := ν) S).symm.injective h) hBounded3
+    exact algOfSize_mono26 (alg_of_size_of_comp_injective (sumEquivCombinedFreeIndices (ν := ν) S).symm.injective h) hDoubleLe
   have hbasis : IsTranscendenceBasis (gen (w ∘ Sum.inl))
       fun i : S.T ↦ ((w ∘ Sum.inr) ∘ Sum.inl) i := by
     refine isTranscendenceBasis_over_gen (a := fun j : S.U ↦ (w ∘ Sum.inl) j) hy
       (fun i ↦ IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩) (fun j ↦ ?_) fun z ↦ ?_
     · have hyU : AlgebraicIndependent ℚ (y ∘ Sum.inl) := hy.comp Sum.inl Sum.inl_injective
-      exact isAlgebraic_of_algOfSize5 hyU (hLimit g S.γ K S.U S.H _ hS.1 (fun j _ ↦ hS.2.1 j) hwc j)
+      exact isAlgebraic_of_algOfSize5 hyU (hGProp g S.γ K S.U S.H _ hS.1 (fun j _ ↦ hS.2.1 j) hwc j)
     · refine is_algebraic_of_mem_adjoin (s := Set.range w) ?_
         (show z ∈ gen w from htop ▸ IntermediateField.mem_top)
       rintro _ ⟨l, rfl⟩
       exact isAlgebraic_of_algOfSize5 hy (hsize l)
   replace hbasis := (isTranscendenceBasis_equiv S.T.equivFin.symm).mpr hbasis
-  obtain ⟨D, hRestrict2, hDual⟩ := hDual3 K _ _ _ hbasis
+  obtain ⟨D, hDSpec, hDBound⟩ := hDual2 K _ _ _ hbasis
   have hfg : (⊤ : IntermediateField (gen (w ∘ Sum.inl)) K).FG := by
     refine ⟨(Set.finite_range w).toFinset, eq_top_iff.mpr fun z _ ↦ ?_⟩
     have hz : z ∈ gen w := htop ▸ IntermediateField.mem_top
@@ -326,8 +326,8 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
       T := _
       basis := hbasis
       D := D
-      vertical := hRestrict2
-      dual := hDual }
+      vertical := hDSpec
+      dual := hDBound }
   refine ⟨X, w ∘ Sum.inl, w ∘ Sum.inr, S.T.equivFin.symm, fun _ ↦ rfl,
     ⟨hy, rfl, ?_, ?_, fun j ↦ hsize _, fun l ↦ hsize _, fun i ↦ hsize _⟩, ?_, fun i ↦ ?_⟩
   · rw [Sum.elim_comp_inl_inr]
@@ -340,8 +340,8 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     simp only [Fintype.card_sum, Fintype.card_coe]
     omega
   · rw [Sum.elim_comp_inl_inr]
-    exact homogeneous_eq_span_variable_pow
-  · have := hZeroTerm (.inr (.inr i)) (by simp [combinedFreeIndices2])
+    exact hwSpec
+  · have := hwBasis (.inr (.inr i)) (by simp [combinedFreeIndices2])
     rwa [combinedSystem2, Sum.elim_inr, Sum.elim_inr, aeval_rename] at this
 
 end ArithmeticCore.V.Vojta.Field

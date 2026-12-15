@@ -33,7 +33,7 @@ theorem exists_finite_valuation_subring_cover {k L : Type} [Field k] [Field L] [
     intro F W hW a
     obtain ⟨w, -, rfl⟩ := Finset.mem_map.mp hW
     exact w.2 a
-  choose V hVAux2 hVn using fun F : Finset S => hNonzero (F.map emb) (hP F)
+  choose V hMem189 hVn using fun F : Finset S => hNonzero (F.map emb) (hP F)
   let U : Ultrafilter (Finset S) := Ultrafilter.of Filter.atTop
   let W : ValuationSubring L :=
     { carrier := {a | ∀ᶠ F in (U : Filter (Finset S)), a ∈ V F}
@@ -47,15 +47,15 @@ theorem exists_finite_valuation_subring_cover {k L : Type} [Field k] [Field L] [
         · exact Or.inl h
         · right
           exact (Ultrafilter.eventually_not.mpr h).mono fun F hF => ((V F).mem_or_inv_mem a).resolve_left hF }
-  have hRadical : ∀ a, algebraMap k L a ∈ W := fun a => Filter.Eventually.of_forall fun F => hVAux2 F a
-  let w : S := ⟨W, hRadical⟩
+  have hAlgMapMem : ∀ a, algebraMap k L a ∈ W := fun a => Filter.Eventually.of_forall fun F => hMem189 F a
+  let w : S := ⟨W, hAlgMapMem⟩
   have h1 : ∀ᶠ F in (U : Filter (Finset S)), ({w} : Finset S) ≤ F :=
     Ultrafilter.of_le (Filter.atTop : Filter (Finset S)) (Filter.eventually_ge_atTop ({w} : Finset S))
   have h2 : ∀ᶠ F in (U : Filter (Finset S)), ∀ t ∈ T W, t ∈ V F :=
-    (Filter.eventually_all_finset _).mpr fun t ht => hT W hRadical t ht
-  obtain ⟨F, hOneLeF, hNormSq⟩ := (h1.and h2).exists
-  obtain ⟨t, ht, htBound6⟩ := hVn F W (Finset.mem_map_of_mem emb (hOneLeF (Finset.mem_singleton_self w)))
-  exact htBound6 (hNormSq t ht)
+    (Filter.eventually_all_finset _).mpr fun t ht => hT W hAlgMapMem t ht
+  obtain ⟨F, hSubsetF, hFProp⟩ := (h1.and h2).exists
+  obtain ⟨t, ht, hTSpec⟩ := hVn F W (Finset.mem_map_of_mem emb (hSubsetF (Finset.mem_singleton_self w)))
+  exact hTSpec (hFProp t ht)
 
 end
 
@@ -63,27 +63,27 @@ section
 
 open TensorProduct MvPolynomial
 
-theorem tensor_product_map_of_relations {hK6 k L : Type} [Field hK6] [Field k] [Field L] [Algebra hK6 k] [Algebra k L] [Algebra hK6 L]
-    [IsScalarTower hK6 k L] {σ : Type} (x : σ → L) (G : Set (MvPolynomial σ hK6))
-    (hG : Ideal.span (MvPolynomial.map (algebraMap hK6 k) '' G) = RingHom.ker (aeval x : MvPolynomial σ k →ₐ[k] L)) :
-    Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L)
-      (IsScalarTower.toAlgHom hK6 (IntermediateField.adjoin hK6 (Set.range x)) L)) ∧
-    (IntermediateField.adjoin k (Set.range x) = ⊤ → ∀ z : L, ∃ a b : k ⊗[hK6] IntermediateField.adjoin hK6 (Set.range x),
-      z = Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L)
-      (IsScalarTower.toAlgHom hK6 (IntermediateField.adjoin hK6 (Set.range x)) L) a /
-      Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L)
-      (IsScalarTower.toAlgHom hK6 (IntermediateField.adjoin hK6 (Set.range x)) L) b) := by
+theorem tensor_product_map_of_relations {coeffField2 k L : Type} [Field coeffField2] [Field k] [Field L] [Algebra coeffField2 k] [Algebra k L] [Algebra coeffField2 L]
+    [IsScalarTower coeffField2 k L] {σ : Type} (x : σ → L) (G : Set (MvPolynomial σ coeffField2))
+    (hG : Ideal.span (MvPolynomial.map (algebraMap coeffField2 k) '' G) = RingHom.ker (aeval x : MvPolynomial σ k →ₐ[k] L)) :
+    Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L)
+      (IsScalarTower.toAlgHom coeffField2 (IntermediateField.adjoin coeffField2 (Set.range x)) L)) ∧
+    (IntermediateField.adjoin k (Set.range x) = ⊤ → ∀ z : L, ∃ a b : k ⊗[coeffField2] IntermediateField.adjoin coeffField2 (Set.range x),
+      z = Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L)
+      (IsScalarTower.toAlgHom coeffField2 (IntermediateField.adjoin coeffField2 (Set.range x)) L) a /
+      Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L)
+      (IsScalarTower.toAlgHom coeffField2 (IntermediateField.adjoin coeffField2 (Set.range x)) L) b) := by
   classical
-  set K0 := IntermediateField.adjoin hK6 (Set.range x)
-  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L) (IsScalarTower.toAlgHom hK6 K0 L)
+  set K0 := IntermediateField.adjoin coeffField2 (Set.range x)
+  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L) (IsScalarTower.toAlgHom coeffField2 K0 L)
   let x0 : σ → K0 := fun i => ⟨x i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
-  let genericFiberComparison : MvPolynomial σ hK6 →ₐ[hK6] K0 := aeval x0
-  have hPhiNonneg : ∀ p, (genericFiberComparison p : L) = aeval x p := fun p => by
+  let evalHom : MvPolynomial σ coeffField2 →ₐ[coeffField2] K0 := aeval x0
+  have hEvalEq : ∀ p, (evalHom p : L) = aeval x p := fun p => by
     show algebraMap K0 L (aeval x0 p) = aeval x p
     rw [← MvPolynomial.aeval_algebraMap_apply]
     rfl
-  let Φ := Algebra.TensorProduct.map (AlgHom.id k k) genericFiberComparison
-  let e := MvPolynomial.algebraTensorAlgEquiv (σ := σ) hK6 k
+  let Φ := Algebra.TensorProduct.map (AlgHom.id k k) evalHom
+  let e := MvPolynomial.algebraTensorAlgEquiv (σ := σ) coeffField2 k
   have key : ∀ F : MvPolynomial σ k, μ (Φ (e.symm F)) = aeval x F := by
     intro F
     induction F using MvPolynomial.induction_on with
@@ -94,41 +94,41 @@ theorem tensor_product_map_of_relations {hK6 k L : Type} [Field hK6] [Field k] [
     | add p q hp hq => rw [map_add, map_add, map_add, map_add, hp, hq]
     | mul_X p i hp =>
       rw [map_mul, map_mul, map_mul, map_mul, hp, algebraTensorAlgEquiv_symm_X]
-      simp [μ, Φ, genericFiberComparison, x0]
+      simp [μ, Φ, evalHom, x0]
   have ker : ∀ F ∈ RingHom.ker (aeval x : MvPolynomial σ k →ₐ[k] L), Φ (e.symm F) = 0 := by
     rw [← hG]
     intro F hF
-    have : Ideal.span (MvPolynomial.map (algebraMap hK6 k) '' G) ≤ RingHom.ker (Φ.toRingHom.comp e.symm.toRingHom) := by
+    have : Ideal.span (MvPolynomial.map (algebraMap coeffField2 k) '' G) ≤ RingHom.ker (Φ.toRingHom.comp e.symm.toRingHom) := by
       rw [Ideal.span_le]
       rintro _ ⟨g, hg, rfl⟩
-      have h1 : e.symm (MvPolynomial.map (algebraMap hK6 k) g) = 1 ⊗ₜ g := by
+      have h1 : e.symm (MvPolynomial.map (algebraMap coeffField2 k) g) = 1 ⊗ₜ g := by
         rw [AlgEquiv.symm_apply_eq, algebraTensorAlgEquiv_tmul, one_smul]
-      have h2 : genericFiberComparison g = 0 := by
+      have h2 : evalHom g = 0 := by
         apply Subtype.ext
-        rw [hPhiNonneg, ZeroMemClass.coe_zero, ← MvPolynomial.aeval_map_algebraMap k]
+        rw [hEvalEq, ZeroMemClass.coe_zero, ← MvPolynomial.aeval_map_algebraMap k]
         exact (RingHom.mem_ker).mp (hG ▸ Ideal.subset_span ⟨g, hg, rfl⟩)
       change Φ (e.symm _) = 0
       rw [h1]
       simp [Φ, h2]
     exact this hF
-  have rescaleUnit : ∀ w : k ⊗[hK6] K0, ∃ (u : k ⊗[hK6] MvPolynomial σ hK6) (q : MvPolynomial σ hK6), genericFiberComparison q ≠ 0 ∧
-      (1 ⊗ₜ genericFiberComparison q) * w = Φ u := by
+  have hTensorRepr : ∀ w : k ⊗[coeffField2] K0, ∃ (u : k ⊗[coeffField2] MvPolynomial σ coeffField2) (q : MvPolynomial σ coeffField2), evalHom q ≠ 0 ∧
+      (1 ⊗ₜ evalHom q) * w = Φ u := by
     intro w
     induction w using TensorProduct.induction_on with
     | zero => exact ⟨0, 1, by simp, by simp⟩
     | tmul κ z =>
-      obtain ⟨r, s, hrs⟩ := (IntermediateField.mem_adjoin_range_iff (F := hK6) (i := x) (x := (z : L))).mp z.2
-      by_cases hs : genericFiberComparison s = 0
+      obtain ⟨r, s, hrs⟩ := (IntermediateField.mem_adjoin_range_iff (F := coeffField2) (i := x) (x := (z : L))).mp z.2
+      by_cases hs : evalHom s = 0
       · have hz : z = 0 := by
           apply Subtype.ext
-          rw [hrs, ← hPhiNonneg s, hs]
+          rw [hrs, ← hEvalEq s, hs]
           simp
         exact ⟨0, 1, by simp, by simp [hz]⟩
       · refine ⟨κ ⊗ₜ r, s, hs, ?_⟩
-        have hz : genericFiberComparison s * z = genericFiberComparison r := by
+        have hz : evalHom s * z = evalHom r := by
           apply Subtype.ext
-          rw [MulMemClass.coe_mul, hrs, hPhiNonneg, hPhiNonneg, mul_div_cancel₀]
-          rwa [← hPhiNonneg, ne_eq, ZeroMemClass.coe_eq_zero]
+          rw [MulMemClass.coe_mul, hrs, hEvalEq, hEvalEq, mul_div_cancel₀]
+          rwa [← hEvalEq, ne_eq, ZeroMemClass.coe_eq_zero]
         simp [Φ, hz]
     | add w w' h h' =>
       obtain ⟨u, q, hq, hu⟩ := h
@@ -137,19 +137,19 @@ theorem tensor_product_map_of_relations {hK6 k L : Type} [Field hK6] [Field k] [
       simp only [map_add, map_mul]
       rw [← hu, ← hu']
       simp only [Φ, Algebra.TensorProduct.map_tmul, AlgHom.id_apply]
-      have : (1 : k) ⊗ₜ[hK6] (genericFiberComparison q * genericFiberComparison q') = (1 ⊗ₜ genericFiberComparison q) * (1 ⊗ₜ genericFiberComparison q') := by
+      have : (1 : k) ⊗ₜ[coeffField2] (evalHom q * evalHom q') = (1 ⊗ₜ evalHom q) * (1 ⊗ₜ evalHom q') := by
         rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
       rw [this]
       ring
   refine ⟨(injective_iff_map_eq_zero μ).mpr fun w hw => ?_, fun hx z => ?_⟩
-  · obtain ⟨u, q, hq, hu⟩ := rescaleUnit w
+  · obtain ⟨u, q, hq, hu⟩ := hTensorRepr w
     have h1 : Φ u = 0 := by
       have := key (e u)
       rw [AlgEquiv.symm_apply_apply] at this
       have h0 : aeval x (e u) = 0 := by rw [← this, ← hu, map_mul, hw, mul_zero]
       have := ker (e u) (RingHom.mem_ker.mpr h0)
       rwa [AlgEquiv.symm_apply_apply] at this
-    have : (1 ⊗ₜ (genericFiberComparison q)⁻¹ : k ⊗[hK6] K0) * ((1 ⊗ₜ genericFiberComparison q) * w) = w := by
+    have : (1 ⊗ₜ (evalHom q)⁻¹ : k ⊗[coeffField2] K0) * ((1 ⊗ₜ evalHom q) * w) = w := by
       rw [← mul_assoc, Algebra.TensorProduct.tmul_mul_tmul, one_mul, inv_mul_cancel₀ hq,
         ← Algebra.TensorProduct.one_def, one_mul]
     rw [← this, hu, h1, mul_zero]
@@ -163,26 +163,26 @@ section
 
 open KaehlerDifferential TensorProduct
 
-theorem kaehler_map_injective_of_pushout (hK6 k K0 B L : Type) [Field hK6] [Field k] [Field K0] [CommRing B] [Field L]
-    [Algebra hK6 k] [Algebra hK6 K0] [Algebra hK6 B] [Algebra k B] [Algebra K0 B]
-    [IsScalarTower hK6 k B] [IsScalarTower hK6 K0 B] [Algebra.IsPushout hK6 k K0 B]
-    [Algebra B L] [IsFractionRing B L] [Algebra k L] [Algebra K0 L] [Algebra hK6 L]
-    [IsScalarTower k B L] [IsScalarTower K0 B L] [IsScalarTower hK6 K0 L] [IsScalarTower hK6 k L] :
-    Function.Injective (KaehlerDifferential.map hK6 k K0 L) := by
+theorem kaehler_map_injective_of_pushout (coeffField2 k K0 B L : Type) [Field coeffField2] [Field k] [Field K0] [CommRing B] [Field L]
+    [Algebra coeffField2 k] [Algebra coeffField2 K0] [Algebra coeffField2 B] [Algebra k B] [Algebra K0 B]
+    [IsScalarTower coeffField2 k B] [IsScalarTower coeffField2 K0 B] [Algebra.IsPushout coeffField2 k K0 B]
+    [Algebra B L] [IsFractionRing B L] [Algebra k L] [Algebra K0 L] [Algebra coeffField2 L]
+    [IsScalarTower k B L] [IsScalarTower K0 B L] [IsScalarTower coeffField2 K0 L] [IsScalarTower coeffField2 k L] :
+    Function.Injective (KaehlerDifferential.map coeffField2 k K0 L) := by
   refine (injective_iff_map_eq_zero _).mpr fun x hx => ?_
   by_contra hx0
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero K0 hx0
-  let e := tensorKaehlerEquiv hK6 k K0 B
+  let e := tensorKaehlerEquiv coeffField2 k K0 B
   let ψ : Ω[B⁄k] →ₗ[B] B :=
     (AlgebraTensorModule.rid K0 B B).toLinearMap ∘ₗ LinearMap.baseChange B φ ∘ₗ e.symm.toLinearMap
-  have h1 : (e.toLinearMap.restrictScalars K0) ∘ₗ TensorProduct.mk K0 B Ω[K0⁄hK6] 1 = map hK6 k K0 B :=
+  have h1 : (e.toLinearMap.restrictScalars K0) ∘ₗ TensorProduct.mk K0 B Ω[K0⁄coeffField2] 1 = map coeffField2 k K0 B :=
     Derivation.liftKaehlerDifferential_unique _ _ (Derivation.ext fun a => by
       simp [e])
-  have h2 : ψ (map hK6 k K0 B x) = algebraMap K0 B (φ x) := by
+  have h2 : ψ (map coeffField2 k K0 B x) = algebraMap K0 B (φ x) := by
     rw [← h1]
     simp [ψ, Algebra.algebraMap_eq_smul_one]
-  have h3 : map k k B L (map hK6 k K0 B x) = 0 := by
-    have : (map k k B L).restrictScalars K0 ∘ₗ map hK6 k K0 B = map hK6 k K0 L :=
+  have h3 : map k k B L (map coeffField2 k K0 B x) = 0 := by
+    have : (map k k B L).restrictScalars K0 ∘ₗ map coeffField2 k K0 B = map coeffField2 k K0 L :=
       Derivation.liftKaehlerDifferential_unique _ _ (Derivation.ext fun a => by
         simp [map_D, ← IsScalarTower.algebraMap_apply])
     rw [← hx, ← this]
@@ -212,25 +212,25 @@ theorem valuation_sum_lt_one2 {K : Type} [Field K] (V : ValuationSubring K) {ι 
     exact Valuation.map_add_lt _ (h j (Finset.mem_insert_self _ _))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem exists_valuation_extension_of_tensor {hK6 k K0 L : Type} [Field hK6] [Field k] [Field K0] [Field L]
-    [Algebra hK6 k] [Algebra hK6 K0] [Algebra k L] [Algebra K0 L] [Algebra hK6 L]
-    [IsScalarTower hK6 k L] [IsScalarTower hK6 K0 L]
-    (hμ : Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L)
-      (IsScalarTower.toAlgHom hK6 K0 L)))
-    (vector_field_vanishes_of_kernel : ValuationSubring K0) (hV0 : ∀ a : hK6, algebraMap hK6 K0 a ∈ vector_field_vanishes_of_kernel) :
-    ∃ V : ValuationSubring L, (∀ a : k, algebraMap k L a ∈ V) ∧ V.comap (algebraMap K0 L) = vector_field_vanishes_of_kernel := by
+theorem exists_valuation_extension_of_tensor {coeffField2 k K0 L : Type} [Field coeffField2] [Field k] [Field K0] [Field L]
+    [Algebra coeffField2 k] [Algebra coeffField2 K0] [Algebra k L] [Algebra K0 L] [Algebra coeffField2 L]
+    [IsScalarTower coeffField2 k L] [IsScalarTower coeffField2 K0 L]
+    (hμ : Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L)
+      (IsScalarTower.toAlgHom coeffField2 K0 L)))
+    (valSubring9 : ValuationSubring K0) (hV0 : ∀ a : coeffField2, algebraMap coeffField2 K0 a ∈ valSubring9) :
+    ∃ V : ValuationSubring L, (∀ a : k, algebraMap k L a ∈ V) ∧ V.comap (algebraMap K0 L) = valSubring9 := by
   classical
-  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L) (IsScalarTower.toAlgHom hK6 K0 L)
-  let hEstimate14 : Subalgebra hK6 K0 := { vector_field_vanishes_of_kernel.toSubring with algebraMap_mem' := hV0 }
-  let ι := Algebra.TensorProduct.map (AlgHom.id hK6 k) hEstimate14.val
+  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L) (IsScalarTower.toAlgHom coeffField2 K0 L)
+  let baseSubalg : Subalgebra coeffField2 K0 := { valSubring9.toSubring with algebraMap_mem' := hV0 }
+  let ι := Algebra.TensorProduct.map (AlgHom.id coeffField2 k) baseSubalg.val
   let A : Subring L := (μ.comp ι).range.toSubring
-  have hmem : ∀ z ∈ vector_field_vanishes_of_kernel, algebraMap K0 L z ∈ A := fun z hz => ⟨1 ⊗ₜ ⟨z, hz⟩, by simp [μ, ι]⟩
+  have hmem : ∀ z ∈ valSubring9, algebraMap K0 L z ∈ A := fun z hz => ⟨1 ⊗ₜ ⟨z, hz⟩, by simp [μ, ι]⟩
   have hk : ∀ a : k, algebraMap k L a ∈ A := fun a => ⟨a ⊗ₜ 1, by simp [μ, ι]⟩
-  let I : Ideal A := Ideal.span {a | ∃ m ∈ vector_field_vanishes_of_kernel.nonunits, (a : L) = algebraMap K0 L m}
-  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero hK6 (one_ne_zero : (1 : k) ≠ 0)
-  let R : k ⊗[hK6] K0 →ₗ[hK6] K0 := TensorProduct.lift ((LinearMap.lsmul hK6 K0).comp ((φ 1)⁻¹ • φ))
+  let I : Ideal A := Ideal.span {a | ∃ m ∈ valSubring9.nonunits, (a : L) = algebraMap K0 L m}
+  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero coeffField2 (one_ne_zero : (1 : k) ≠ 0)
+  let R : k ⊗[coeffField2] K0 →ₗ[coeffField2] K0 := TensorProduct.lift ((LinearMap.lsmul coeffField2 K0).comp ((φ 1)⁻¹ • φ))
   have hR1 : R 1 = 1 := by simp [R, Algebra.TensorProduct.one_def, hφ]
-  have hSize : ∀ t m, m ∈ vector_field_vanishes_of_kernel.nonunits → vector_field_vanishes_of_kernel.valuation (R (ι t * 1 ⊗ₜ m)) < 1 := by
+  have hValLtOne : ∀ t m, m ∈ valSubring9.nonunits → valSubring9.valuation (R (ι t * 1 ⊗ₜ m)) < 1 := by
     intro t m hm
     rw [ValuationSubring.mem_nonunits_iff] at hm
     induction t using TensorProduct.induction_on with
@@ -239,9 +239,9 @@ theorem exists_valuation_extension_of_tensor {hK6 k K0 L : Type} [Field hK6] [Fi
       simp only [ι, R, Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.tmul_mul_tmul, lift.tmul,
         LinearMap.comp_apply, LinearMap.lsmul_apply, mul_one, AlgHom.coe_id, id_eq, Subalgebra.coe_val]
       rw [Algebra.smul_def, map_mul, map_mul]
-      have h1 : vector_field_vanishes_of_kernel.valuation (algebraMap hK6 K0 (((φ 1)⁻¹ • φ) κ)) ≤ 1 := (vector_field_vanishes_of_kernel.valuation_le_one_iff _).mpr (hV0 _)
-      have h2 : vector_field_vanishes_of_kernel.valuation (w : K0) ≤ 1 := (vector_field_vanishes_of_kernel.valuation_le_one_iff _).mpr w.2
-      calc _ ≤ vector_field_vanishes_of_kernel.valuation m := by
+      have h1 : valSubring9.valuation (algebraMap coeffField2 K0 (((φ 1)⁻¹ • φ) κ)) ≤ 1 := (valSubring9.valuation_le_one_iff _).mpr (hV0 _)
+      have h2 : valSubring9.valuation (w : K0) ≤ 1 := (valSubring9.valuation_le_one_iff _).mpr w.2
+      calc _ ≤ valSubring9.valuation m := by
             rw [← mul_assoc]
             exact mul_le_of_le_one_left' (mul_le_one' h1 h2)
         _ < 1 := hm
@@ -267,30 +267,30 @@ theorem exists_valuation_extension_of_tensor {hK6 k K0 L : Type} [Field hK6] [Fi
         simp [μ]
     have := congrArg R (hμ e)
     rw [hR1, map_sum] at this
-    have := valuation_sum_lt_one2 vector_field_vanishes_of_kernel Finset.univ _ fun i _ => hSize (t i) (m i) (hm i)
+    have := valuation_sum_lt_one2 valSubring9 Finset.univ _ fun i _ => hValLtOne (t i) (m i) (hm i)
     simp_all
-  obtain ⟨V, hAV, hLocalIdeal⟩ := Ideal.image_subset_nonunits_valuationSubring I hI
-  refine ⟨V, fun a => hAV (hk a), ?_⟩
+  obtain ⟨V, hIdealLe, hImageSub⟩ := Ideal.image_subset_nonunits_valuationSubring I hI
+  refine ⟨V, fun a => hIdealLe (hk a), ?_⟩
   ext z
-  refine ⟨fun hz => ?_, fun hz => hAV (hmem z hz)⟩
+  refine ⟨fun hz => ?_, fun hz => hIdealLe (hmem z hz)⟩
   by_contra hZero
-  have hWitness : 1 < vector_field_vanishes_of_kernel.valuation z := by
+  have hValGtOne : 1 < valSubring9.valuation z := by
     rw [← not_le, ValuationSubring.valuation_le_one_iff]
     exact hZero
-  have hinv : z⁻¹ ∈ vector_field_vanishes_of_kernel.nonunits := by
+  have hinv : z⁻¹ ∈ valSubring9.nonunits := by
     rw [ValuationSubring.mem_nonunits_iff, map_inv₀]
-    exact inv_lt_one_of_one_lt₀ hWitness
-  have hLt : z ≠ 0 := by rintro rfl; simp at hWitness
-  have hMemIdeal : (⟨algebraMap K0 L z⁻¹, hmem _ (vector_field_vanishes_of_kernel.nonunits_subset hinv)⟩ : A) ∈ I :=
+    exact inv_lt_one_of_one_lt₀ hValGtOne
+  have hZNeZero : z ≠ 0 := by rintro rfl; simp at hValGtOne
+  have hInvMemI : (⟨algebraMap K0 L z⁻¹, hmem _ (valSubring9.nonunits_subset hinv)⟩ : A) ∈ I :=
     Ideal.subset_span ⟨z⁻¹, hinv, rfl⟩
-  have := hLocalIdeal ⟨_, hMemIdeal, rfl⟩
+  have := hImageSub ⟨_, hInvMemI, rfl⟩
   change algebraMap K0 L z⁻¹ ∈ V.nonunits at this
   rw [ValuationSubring.mem_nonunits_iff] at this
   have hz' : V.valuation (algebraMap K0 L z) ≤ 1 := (V.valuation_le_one_iff _).mpr hz
   have : V.valuation (algebraMap K0 L z * algebraMap K0 L z⁻¹) < 1 := by
     rw [map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' hz') this
-  rw [← map_mul, mul_inv_cancel₀ hLt, map_one, map_one] at this
+  rw [← map_mul, mul_inv_cancel₀ hZNeZero, map_one, map_one] at this
   exact lt_irrefl _ this
 
 end
@@ -311,7 +311,7 @@ theorem exists_complex_embedding_of_card_le (E : Type) [Field E] [CharZero E]
     rw [MvPolynomial.cardinalMk_eq_max, Cardinal.mk_complex]
     exact le_antisymm (max_le (max_le hE le_rfl) Cardinal.aleph0_le_continuum)
       ((le_max_right _ _).trans (le_max_left _ _))
-  have hOmegaPos : Cardinal.mk Ω = Cardinal.continuum := by
+  have hCard28 : Cardinal.mk Ω = Cardinal.continuum := by
     apply le_antisymm
     · have h := Algebra.IsAlgebraic.cardinalMk_le_max F Ω
       rw [Cardinal.mk_fractionRing, hP] at h
@@ -320,29 +320,29 @@ theorem exists_complex_embedding_of_card_le (E : Type) [Field E] [CharZero E]
       exact Cardinal.mk_le_of_injective
         ((algebraMap F Ω).injective.comp (IsFractionRing.injective P F))
   obtain ⟨e⟩ := IsAlgClosed.ringEquiv_of_equiv_of_charZero (K := Ω) (L := ℂ)
-    (by rw [hOmegaPos]; exact Cardinal.aleph0_lt_continuum)
-    (Cardinal.eq.1 (hOmegaPos.trans Cardinal.mk_complex.symm))
+    (by rw [hCard28]; exact Cardinal.aleph0_lt_continuum)
+    (Cardinal.eq.1 (hCard28.trans Cardinal.mk_complex.symm))
   exact ⟨e.toRingHom.comp i⟩
 
-theorem kaehler_map_injective_of_tensor {hK6 k K0 L : Type} [Field hK6] [Field k] [Field K0] [Field L]
-    [Algebra hK6 k] [Algebra hK6 K0] [Algebra k L] [Algebra K0 L] [Algebra hK6 L]
-    [IsScalarTower hK6 k L] [IsScalarTower hK6 K0 L]
-    (hμ : Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L)
-      (IsScalarTower.toAlgHom hK6 K0 L)))
-    (hRatioBound : ∀ z : L, ∃ a b : k ⊗[hK6] K0,
-      z = Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L) (IsScalarTower.toAlgHom hK6 K0 L) a /
-        Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L) (IsScalarTower.toAlgHom hK6 K0 L) b) :
-    Function.Injective (KaehlerDifferential.map hK6 k K0 L) := by
-  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom hK6 k L) (IsScalarTower.toAlgHom hK6 K0 L)
-  letI := Algebra.TensorProduct.rightAlgebra (R := hK6) (A := k) (B := K0)
-  letI : Algebra (k ⊗[hK6] K0) L := μ.toRingHom.toAlgebra
-  haveI : IsScalarTower k (k ⊗[hK6] K0) L := IsScalarTower.of_algebraMap_eq fun a => by
+theorem kaehler_map_injective_of_tensor {coeffField2 k K0 L : Type} [Field coeffField2] [Field k] [Field K0] [Field L]
+    [Algebra coeffField2 k] [Algebra coeffField2 K0] [Algebra k L] [Algebra K0 L] [Algebra coeffField2 L]
+    [IsScalarTower coeffField2 k L] [IsScalarTower coeffField2 K0 L]
+    (hμ : Function.Injective (Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L)
+      (IsScalarTower.toAlgHom coeffField2 K0 L)))
+    (hGenerate5 : ∀ z : L, ∃ a b : k ⊗[coeffField2] K0,
+      z = Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L) (IsScalarTower.toAlgHom coeffField2 K0 L) a /
+        Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L) (IsScalarTower.toAlgHom coeffField2 K0 L) b) :
+    Function.Injective (KaehlerDifferential.map coeffField2 k K0 L) := by
+  set μ := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom coeffField2 k L) (IsScalarTower.toAlgHom coeffField2 K0 L)
+  letI := Algebra.TensorProduct.rightAlgebra (R := coeffField2) (A := k) (B := K0)
+  letI : Algebra (k ⊗[coeffField2] K0) L := μ.toRingHom.toAlgebra
+  haveI : IsScalarTower k (k ⊗[coeffField2] K0) L := IsScalarTower.of_algebraMap_eq fun a => by
     simp [RingHom.algebraMap_toAlgebra, μ, Algebra.TensorProduct.algebraMap_apply]
-  haveI : IsScalarTower K0 (k ⊗[hK6] K0) L := IsScalarTower.of_algebraMap_eq fun a => by
+  haveI : IsScalarTower K0 (k ⊗[coeffField2] K0) L := IsScalarTower.of_algebraMap_eq fun a => by
     simp [RingHom.algebraMap_toAlgebra, μ, Algebra.TensorProduct.right_algebraMap_apply]
-  haveI : FaithfulSMul (k ⊗[hK6] K0) L := (faithfulSMul_iff_algebraMap_injective _ _).mpr hμ
-  haveI : IsFractionRing (k ⊗[hK6] K0) L := IsFractionRing.of_field _ _ hRatioBound
-  exact kaehler_map_injective_of_pushout hK6 k K0 (k ⊗[hK6] K0) L
+  haveI : FaithfulSMul (k ⊗[coeffField2] K0) L := (faithfulSMul_iff_algebraMap_injective _ _).mpr hμ
+  haveI : IsFractionRing (k ⊗[coeffField2] K0) L := IsFractionRing.of_field _ _ hGenerate5
+  exact kaehler_map_injective_of_pushout coeffField2 k K0 (k ⊗[coeffField2] K0) L
 
 end
 
@@ -355,7 +355,7 @@ open TensorProduct ArithmeticCore.hasBasicBound.QuantitativeMatrixDescent
 theorem log_dependence_of_complex_base (h : complexBaseLogDependence) : logDifferentialDependence := by
   intro k L Λ _ _ _ _ _ τ m s y hK hτ hm s0 H hy
   classical
-  have hCurveData : ∀ V : ValuationSubring L, ∃ (c : Λ → L) (A : Finset L) (b : Λ → L → L),
+  have hValuationData : ∀ V : ValuationSubring L, ∃ (c : Λ → L) (A : Finset L) (b : Λ → L → L),
       (∀ a, algebraMap k L a ∈ V) → (∀ i, c i ≠ 0 ∧
         (c i)⁻¹ • τ i = ∑ a ∈ A, b i a • (a⁻¹ • KaehlerDifferential.D k L a)) ∧
       (∀ i, ∀ a ∈ A, b i a ∈ V) ∧ s * ∏ i, c i ^ m ∈ V ∧ ∀ j, (s * ∏ i, c i ^ m) * y j ∈ V := by
@@ -370,7 +370,7 @@ theorem log_dependence_of_complex_base (h : complexBaseLogDependence) : logDiffe
       · intro a _
         exact zero_smul _ _
     · exact ⟨1, ∅, 0, fun h => absurd h hV⟩
-  choose c A b hd using hCurveData
+  choose c A b hd using hValuationData
   let T : ValuationSubring L → Finset L := fun V => (Finset.univ ×ˢ A V).image (fun p => b V p.1 p.2) ∪
     {s * ∏ i, c V i ^ m} ∪ Finset.univ.image (fun j => (s * ∏ i, c V i ^ m) * y j)
   have hT : ∀ V : ValuationSubring L, (∀ a, algebraMap k L a ∈ V) → ∀ t ∈ T V, t ∈ V := by
@@ -380,66 +380,66 @@ theorem log_dependence_of_complex_base (h : complexBaseLogDependence) : logDiffe
       Finset.mem_singleton] at ht
     rcases ht with (⟨p, hp, rfl⟩ | rfl) | ⟨j, rfl⟩
     exacts [h2 _ _ hp, h3, h4 j]
-  obtain ⟨F, hEq5, hRepresentatives⟩ := exists_finite_valuation_subring_cover T hT
-  obtain ⟨hWLe3, hAux6, -⟩ := hRepresentatives ⊤ fun _ => trivial
+  obtain ⟨F, hFFinite, hReprs⟩ := exists_finite_valuation_subring_cover T hT
+  obtain ⟨topRep, hTopSpec, -⟩ := hReprs ⊤ fun _ => trivial
   obtain ⟨S0, hS0⟩ := hK
   let X : Finset L := S0 ∪ {s} ∪ Finset.univ.image y ∪ F.biUnion fun W =>
     Finset.univ.image (c W) ∪ A W ∪ (Finset.univ ×ˢ A W).image fun p => b W p.1 p.2
   have hXs : s ∈ X := by simp [X]
-  have hMassLe : ∀ j, y j ∈ X := fun j => by simp [X]
-  have hCoordNondeg : ∀ W ∈ F, ∀ i, c W i ∈ X := fun W hW i => by
+  have hYMem : ∀ j, y j ∈ X := fun j => by simp [X]
+  have hCMem : ∀ W ∈ F, ∀ i, c W i ∈ X := fun W hW i => by
     simp only [X, Finset.mem_union, Finset.mem_biUnion]
     exact Or.inr ⟨W, hW, by simp⟩
-  have hXStep : ∀ W ∈ F, ∀ a ∈ A W, a ∈ X := fun W hW a ha => by
+  have hAMem : ∀ W ∈ F, ∀ a ∈ A W, a ∈ X := fun W hW a ha => by
     simp only [X, Finset.mem_union, Finset.mem_biUnion]
     exact Or.inr ⟨W, hW, by simp [ha]⟩
-  have hBAux2 : ∀ W ∈ F, ∀ i, ∀ a ∈ A W, b W i a ∈ X := fun W hW i a ha => by
+  have hBMem : ∀ W ∈ F, ∀ i, ∀ a ∈ A W, b W i a ∈ X := fun W hW i a ha => by
     simp only [X, Finset.mem_union, Finset.mem_biUnion]
     refine Or.inr ⟨W, hW, Or.inr (Finset.mem_image.mpr ⟨(i, a), by simp [ha], rfl⟩)⟩
   let x : X → L := Subtype.val
-  have hAdjoinTop6 : IntermediateField.adjoin k (Set.range x) = ⊤ := by
+  have hAdjoinTop : IntermediateField.adjoin k (Set.range x) = ⊤ := by
     rw [Subtype.range_coe_subtype, Finset.setOf_mem, eq_top_iff, ← hS0]
     exact IntermediateField.adjoin.mono _ _ _ (by intro z hz; simp [X, hz])
   obtain ⟨G', hG'⟩ := (IsNoetherian.noetherian (RingHom.ker (MvPolynomial.aeval x : MvPolynomial X k →ₐ[k] L)))
-  let hK6 : Subfield k := Subfield.closure (G'.biUnion fun g => g.coeffs : Set k)
-  obtain ⟨ι⟩ := exists_complex_embedding_of_card_le hK6 ((Subfield.cardinalMk_closure_le_max _).trans
+  let coeffField2 : Subfield k := Subfield.closure (G'.biUnion fun g => g.coeffs : Set k)
+  obtain ⟨ι⟩ := exists_complex_embedding_of_card_le coeffField2 ((Subfield.cardinalMk_closure_le_max _).trans
     (max_le ((Finset.finite_toSet _).lt_aleph0.le.trans Cardinal.aleph0_le_continuum) Cardinal.aleph0_le_continuum))
-  letI : Algebra hK6 ℂ := ι.toAlgebra
-  let G : Set (MvPolynomial X hK6) := {g | MvPolynomial.map (algebraMap hK6 k) g ∈ G'}
-  have hG : Ideal.span (MvPolynomial.map (algebraMap hK6 k) '' G) =
+  letI : Algebra coeffField2 ℂ := ι.toAlgebra
+  let G : Set (MvPolynomial X coeffField2) := {g | MvPolynomial.map (algebraMap coeffField2 k) g ∈ G'}
+  have hG : Ideal.span (MvPolynomial.map (algebraMap coeffField2 k) '' G) =
       RingHom.ker (MvPolynomial.aeval x : MvPolynomial X k →ₐ[k] L) := by
     rw [← hG']
     congr 1
     ext g
-    refine ⟨fun ⟨hStepAux5, hg0, e⟩ => e ▸ hg0, fun hg => ?_⟩
-    obtain ⟨hStepAux5, rfl⟩ := (MvPolynomial.mem_range_map_iff_coeffs_subset (f := algebraMap hK6 k) (x := g)).mpr fun a ha =>
+    refine ⟨fun ⟨preimage10, hg0, e⟩ => e ▸ hg0, fun hg => ?_⟩
+    obtain ⟨preimage10, rfl⟩ := (MvPolynomial.mem_range_map_iff_coeffs_subset (f := algebraMap coeffField2 k) (x := g)).mpr fun a ha =>
       ⟨⟨a, Subfield.subset_closure (by simp only [Finset.coe_biUnion]; exact Set.mem_biUnion hg ha)⟩, rfl⟩
-    exact ⟨hStepAux5, hg, rfl⟩
-  obtain ⟨hμ, hRatioBound⟩ := tensor_product_map_of_relations x G hG
-  set K0 := IntermediateField.adjoin hK6 (Set.range x)
-  have hOmegaPos := kaehler_map_injective_of_tensor hμ (hRatioBound hAdjoinTop6)
+    exact ⟨preimage10, hg, rfl⟩
+  obtain ⟨hμ, hGenerate5⟩ := tensor_product_map_of_relations x G hG
+  set K0 := IntermediateField.adjoin coeffField2 (Set.range x)
+  have hCard28 := kaehler_map_injective_of_tensor hμ (hGenerate5 hAdjoinTop)
   have hX : ∀ z ∈ X, z ∈ K0 := fun z hz => IntermediateField.subset_adjoin _ _ ⟨⟨z, hz⟩, rfl⟩
   let subspaceLift : L → K0 := fun z => if hz : z ∈ K0 then ⟨z, hz⟩ else 0
   have hl' : ∀ z ∈ X, algebraMap K0 L (subspaceLift z) = z := fun z hz => by simp [subspaceLift, hX z hz]
-  have hOff2 : ∀ (l : K0) (ω : Ω[L⁄k]), l • ω = algebraMap K0 L l • ω := fun l ω => (algebraMap_smul L l ω).symm
-  let rho_block_decomposition : ValuationSubring L → Λ → Ω[K0⁄hK6] := fun W i =>
-    ∑ a ∈ A W, subspaceLift (b W i a) • ((subspaceLift a)⁻¹ • KaehlerDifferential.D hK6 K0 (subspaceLift a))
-  have hEvalEq6 : ∀ W ∈ F, ∀ i, KaehlerDifferential.map hK6 k K0 L (rho_block_decomposition W i) = (c W i)⁻¹ • τ i := by
+  have hSmulEq : ∀ (l : K0) (ω : Ω[L⁄k]), l • ω = algebraMap K0 L l • ω := fun l ω => (algebraMap_smul L l ω).symm
+  let rho_block_decomposition : ValuationSubring L → Λ → Ω[K0⁄coeffField2] := fun W i =>
+    ∑ a ∈ A W, subspaceLift (b W i a) • ((subspaceLift a)⁻¹ • KaehlerDifferential.D coeffField2 K0 (subspaceLift a))
+  have hMapEq : ∀ W ∈ F, ∀ i, KaehlerDifferential.map coeffField2 k K0 L (rho_block_decomposition W i) = (c W i)⁻¹ • τ i := by
     intro W hW i
-    rw [((hd W (hEq5 W hW)).1 i).2, map_sum]
+    rw [((hd W (hFFinite W hW)).1 i).2, map_sum]
     refine Finset.sum_congr rfl fun a ha => ?_
-    rw [map_smul, map_smul, KaehlerDifferential.map_D, hOff2, hOff2, map_inv₀, hl' _ (hBAux2 W hW i a ha),
-      hl' _ (hXStep W hW a ha)]
-  let hTauNeZero : Λ → Ω[K0⁄hK6] := fun i => subspaceLift (c hWLe3 i) • rho_block_decomposition hWLe3 i
-  have hMapTau : ∀ i, KaehlerDifferential.map hK6 k K0 L (hTauNeZero i) = τ i := fun i => by
-    rw [map_smul, hOff2, hEvalEq6 hWLe3 hAux6, hl' _ (hCoordNondeg hWLe3 hAux6 i), smul_smul,
-      mul_inv_cancel₀ ((hd hWLe3 (hEq5 hWLe3 hAux6)).1 i).1, one_smul]
-  have hTauNonneg : LinearIndependent K0 hTauNeZero := by
-    have : LinearIndependent K0 (KaehlerDifferential.map hK6 k K0 L ∘ hTauNeZero) := by
-      rw [show (KaehlerDifferential.map hK6 k K0 L ∘ hTauNeZero) = τ from funext hMapTau]
+    rw [map_smul, map_smul, KaehlerDifferential.map_D, hSmulEq, hSmulEq, map_inv₀, hl' _ (hBMem W hW i a ha),
+      hl' _ (hAMem W hW a ha)]
+  let diffFamily : Λ → Ω[K0⁄coeffField2] := fun i => subspaceLift (c topRep i) • rho_block_decomposition topRep i
+  have hMapTau : ∀ i, KaehlerDifferential.map coeffField2 k K0 L (diffFamily i) = τ i := fun i => by
+    rw [map_smul, hSmulEq, hMapEq topRep hTopSpec, hl' _ (hCMem topRep hTopSpec i), smul_smul,
+      mul_inv_cancel₀ ((hd topRep (hFFinite topRep hTopSpec)).1 i).1, one_smul]
+  have hLinIndep : LinearIndependent K0 diffFamily := by
+    have : LinearIndependent K0 (KaehlerDifferential.map coeffField2 k K0 L ∘ diffFamily) := by
+      rw [show (KaehlerDifferential.map coeffField2 k K0 L ∘ diffFamily) = τ from funext hMapTau]
       exact hτ.restrict_scalars' K0
     exact this.of_comp _
-  have hFG : (⊤ : IntermediateField hK6 K0).FG := by
+  have hFG : (⊤ : IntermediateField coeffField2 K0).FG := by
     refine ⟨X.image subspaceLift, ?_⟩
     apply IntermediateField.map_injective K0.val
     rw [IntermediateField.adjoin_map, ← AlgHom.fieldRange_eq_map, IntermediateField.fieldRange_val]
@@ -451,46 +451,46 @@ theorem log_dependence_of_complex_base (h : complexBaseLogDependence) : logDiffe
       exact ⟨⟨w, hw⟩, (hl' w hw).symm⟩
     · rintro ⟨⟨w, hw⟩, rfl⟩
       exact ⟨subspaceLift w, ⟨w, hw, rfl⟩, hl' w hw⟩
-  have H0 : ∀ vector_field_vanishes_of_kernel : ValuationSubring K0, (∀ a, algebraMap hK6 K0 a ∈ vector_field_vanishes_of_kernel) → ∃ c0 : Λ → K0,
-      (∀ i, c0 i ≠ 0 ∧ (c0 i)⁻¹ • hTauNeZero i ∈ logDifferentialSpan hK6 vector_field_vanishes_of_kernel) ∧ subspaceLift s * ∏ i, c0 i ^ m ∈ vector_field_vanishes_of_kernel ∧
-        ∀ j, (subspaceLift s * ∏ i, c0 i ^ m) * subspaceLift (y j) ∈ vector_field_vanishes_of_kernel := by
-    intro vector_field_vanishes_of_kernel hV0
-    obtain ⟨V, hVAux2, hVc⟩ := exists_valuation_extension_of_tensor hμ vector_field_vanishes_of_kernel hV0
-    obtain ⟨W, hW, hWSpec⟩ := hRepresentatives V hVAux2
-    have hMemPreimage3 : ∀ z : K0, algebraMap K0 L z ∈ V → z ∈ vector_field_vanishes_of_kernel := fun z hz =>
+  have H0 : ∀ valSubring9 : ValuationSubring K0, (∀ a, algebraMap coeffField2 K0 a ∈ valSubring9) → ∃ c0 : Λ → K0,
+      (∀ i, c0 i ≠ 0 ∧ (c0 i)⁻¹ • diffFamily i ∈ logDifferentialSpan coeffField2 valSubring9) ∧ subspaceLift s * ∏ i, c0 i ^ m ∈ valSubring9 ∧
+        ∀ j, (subspaceLift s * ∏ i, c0 i ^ m) * subspaceLift (y j) ∈ valSubring9 := by
+    intro valSubring9 hV0
+    obtain ⟨V, hMem189, hVc⟩ := exists_valuation_extension_of_tensor hμ valSubring9 hV0
+    obtain ⟨W, hW, hWSpec⟩ := hReprs V hMem189
+    have hMemPreimage3 : ∀ z : K0, algebraMap K0 L z ∈ V → z ∈ valSubring9 := fun z hz =>
       hVc ▸ (ValuationSubring.mem_comap.mpr hz)
-    obtain ⟨hc, -, -, -⟩ := hd W (hEq5 W hW)
-    have hPm : algebraMap K0 L (subspaceLift s * ∏ i, subspaceLift (c W i) ^ m) = s * ∏ i, c W i ^ m := by
+    obtain ⟨hc, -, -, -⟩ := hd W (hFFinite W hW)
+    have hAlgMapEq : algebraMap K0 L (subspaceLift s * ∏ i, subspaceLift (c W i) ^ m) = s * ∏ i, c W i ^ m := by
       rw [map_mul, map_prod]
-      simp only [map_pow, hl' _ hXs, hl' _ (hCoordNondeg W hW _)]
+      simp only [map_pow, hl' _ hXs, hl' _ (hCMem W hW _)]
     refine ⟨fun i => subspaceLift (c W i), fun i => ⟨?_, ?_⟩, hMemPreimage3 _ ?_, fun j => hMemPreimage3 _ ?_⟩
     · intro h0
-      have hAtZero : subspaceLift (c W i) = 0 := h0
+      have hCZero : subspaceLift (c W i) = 0 := h0
       apply (hc i).1
-      rw [← hl' _ (hCoordNondeg W hW i), hAtZero, map_zero]
-    · have : (subspaceLift (c W i))⁻¹ • hTauNeZero i = rho_block_decomposition W i := by
-        apply hOmegaPos
-        rw [map_smul, hOff2, hMapTau, hEvalEq6 W hW, map_inv₀, hl' _ (hCoordNondeg W hW i)]
+      rw [← hl' _ (hCMem W hW i), hCZero, map_zero]
+    · have : (subspaceLift (c W i))⁻¹ • diffFamily i = rho_block_decomposition W i := by
+        apply hCard28
+        rw [map_smul, hSmulEq, hMapTau, hMapEq W hW, map_inv₀, hl' _ (hCMem W hW i)]
       rw [this]
       refine Submodule.sum_mem _ fun a ha => ?_
-      have hMemV : subspaceLift (b W i a) ∈ vector_field_vanishes_of_kernel := hMemPreimage3 _ (by
-        rw [hl' _ (hBAux2 W hW i a ha)]
+      have hBMemBase : subspaceLift (b W i a) ∈ valSubring9 := hMemPreimage3 _ (by
+        rw [hl' _ (hBMem W hW i a ha)]
         exact hWSpec _ (Finset.mem_union_left _ (Finset.mem_union_left _
           (Finset.mem_image.mpr ⟨(i, a), Finset.mem_product.mpr ⟨Finset.mem_univ _, ha⟩, rfl⟩))))
-      exact Submodule.smul_mem _ (⟨_, hMemV⟩ : vector_field_vanishes_of_kernel) (Submodule.subset_span ⟨subspaceLift a, rfl⟩)
-    · rw [hPm]
+      exact Submodule.smul_mem _ (⟨_, hBMemBase⟩ : valSubring9) (Submodule.subset_span ⟨subspaceLift a, rfl⟩)
+    · rw [hAlgMapEq]
       exact hWSpec _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_singleton_self _)))
-    · rw [map_mul, hPm, hl' _ (hMassLe j)]
+    · rw [map_mul, hAlgMapEq, hl' _ (hYMem j)]
       exact hWSpec _ (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩))
-  have hy0 : AlgebraicIndependent hK6 (fun j => subspaceLift (y j)) := by
-    refine AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom hK6 K0 L) ?_
-    have : (IsScalarTower.toAlgHom hK6 K0 L) ∘ (fun j => subspaceLift (y j)) = y := funext fun j => hl' _ (hMassLe j)
+  have hy0 : AlgebraicIndependent coeffField2 (fun j => subspaceLift (y j)) := by
+    refine AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom coeffField2 K0 L) ?_
+    have : (IsScalarTower.toAlgHom coeffField2 K0 L) ∘ (fun j => subspaceLift (y j)) = y := funext fun j => hl' _ (hYMem j)
     rw [this]
-    exact hy.restrictScalars (algebraMap hK6 k).injective
+    exact hy.restrictScalars (algebraMap coeffField2 k).injective
   have hs0 : subspaceLift s ≠ 0 := by
     intro h0
     apply s0
     rw [← hl' _ hXs, h0, map_zero]
-  exact h hK6 K0 Λ hTauNeZero m (subspaceLift s) (fun j => subspaceLift (y j)) hFG hTauNonneg hm hs0 H0 hy0
+  exact h coeffField2 K0 Λ diffFamily m (subspaceLift s) (fun j => subspaceLift (y j)) hFG hLinIndep hm hs0 H0 hy0
 
 end ArithmeticCore.hasBasicBound

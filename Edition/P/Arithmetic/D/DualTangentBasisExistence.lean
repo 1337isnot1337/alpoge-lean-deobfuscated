@@ -12,13 +12,13 @@ theorem finite_dual_derivations_exist : DualDerivationsExist := by
   intro τ F _ _ _ β x n S
   classical
   let J : Matrix S.D S.D F := Matrix.of fun i j => aeval x (pderiv j.1 (S.R i.1))
-  have hIndexJ : IsUnit J.det := isUnit_iff_ne_zero.mpr S.jacobian
+  have hDetUnit : IsUnit J.det := isUnit_iff_ne_zero.mpr S.jacobian
   let u : τ → S.D → F := fun s => J⁻¹ *ᵥ fun i => -aeval x (pderiv s (S.R i.1))
   refine ⟨fun s l => (if h : l ∈ S.D then u s ⟨l, h⟩ else 0) + if s = l then 1 else 0, ?_⟩
   intro s hs
   refine ⟨fun t ht => by simp [ht], fun i hi => ?_⟩
   have key : J *ᵥ u s = fun i => -aeval x (pderiv s (S.R i.1)) := by
-    simp only [u, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hIndexJ, Matrix.one_mulVec]
+    simp only [u, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hDetUnit, Matrix.one_mulVec]
   have hi' := congrFun key ⟨i, hi⟩
   simp only [Matrix.mulVec, dotProduct, J, Matrix.of_apply] at hi'
   have hsplit : ∑ l, (if h : l ∈ S.D then u s ⟨l, h⟩ else 0) * aeval x (pderiv l (S.R i)) =

@@ -1,0 +1,34 @@
+/- Reading edition
+Duplicates the derivation of the arithmetic descent statement from height evaluation
+bounds, small rational linear solutions and rational point density, routed through the
+model assembly.
+-/
+
+import P.AdditionalResults.D.DynamicalHeightDescentFramework
+import P.AdditionalResults.A.ArithmeticDescentAssemblyProof
+import P.AdditionalResults.H.HermitianLiftsOfDomainPoints
+import P.AdditionalResults.A.AffineChartDefinabilityAndRelations
+import P.AdditionalResults.B.BoundedHeightSolutionsOverBaseField
+import P.AdditionalResults.L.LinearProjectionChartToolsBaseField
+import P.AdditionalResults.R.RationalSpecialisationMirror
+import P.AdditionalResults.D.DefinablePolynomialFamilyClosureMirror
+import P.AdditionalResults.B.BaseChangeDescentForPointCountsVariant
+import P.AdditionalResults.N.NumberFieldHeightEstimates
+import P.AdditionalResults.R.RatioScalarDescentNumberField
+import P.AdditionalResults.N.NumberFieldHeightLowerBounds
+import P.AdditionalResults.V.VanishingIdealSpecializationLifting
+import P.AdditionalResults.I.IntegralCoefficientSpaceMirror
+import P.AdditionalResults.I.IteratedDegreeBoundFromBoxBasis
+set_option autoImplicit false
+
+namespace ValuationHeights3.M
+end ValuationHeights3.M
+namespace DynamicalHeightDescent.M
+open ValuationHeights3 ValuationHeights3.M
+variable [HeightEliminationData]
+open K
+theorem period_coordinates_satisfy_domain (ev : LogHouseArithmeticBounds) (lin : GaloisAnnihilatorHeightBound) (pt : BoundedPointLowerBound) : ExistsAdmissibleIterationLevel :=
+  model_inputs_give_descent_data SupplementaryConsequences.B.Counting5.degree_scaleCols_le (Approx4.chartData2 (HomogeneousIdealRelations.admissible_of_choice (HomogeneousIdealRelations.fourPermutations homogeneous_form_coordinate_properties) AlgebraicDependenceBounds.curve_valuation_ratio_cases gen homogeneous_form_coordinate_properties) Assembly5.bounded_integral_coefficient_space pt lin ev homogeneous_form_coordinate_properties) (Approx4.presentation_consequences_of_form_properties homogeneous_form_coordinate_properties) RationalSpecialisation2.exists_int_lift_of_reduction
+    (GradientModel.presentation_conditions_lift_of_transfer RationalSpecialisation2.type_invariant_specialisation_transfer homogeneous_form_coordinate_properties) (PeriodDomainPowers.interp homogeneous_form_coordinate_properties) P.periodPoints2
+theorem exists_iteration_level : ExistsAdmissibleIterationLevel := period_coordinates_satisfy_domain Setting.ev Setting.ratio_scalar_descends Setting.point2
+end DynamicalHeightDescent.M

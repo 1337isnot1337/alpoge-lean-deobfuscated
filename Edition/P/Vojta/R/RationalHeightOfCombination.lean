@@ -31,11 +31,11 @@ private lemma den_eq_one_of_padic_le_one (y : ℚ) (h : ∀ q : Nat.Primes, padi
     have h2 : p ∣ Nat.gcd y.num.natAbs y.den := Nat.dvd_gcd h1 hpd
     rw [y.reduced.gcd_eq_one] at h2
     exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-  have hWitness : 1 ≤ padicValNat p y.den := one_le_padicValNat_of_dvd y.den_nz hpd
-  have hVal2 : padicValRat p y = - (padicValNat p y.den : ℤ) := by
+  have hValPos : 1 ≤ padicValNat p y.den := one_le_padicValNat_of_dvd y.den_nz hpd
+  have hPadicVal : padicValRat p y = - (padicValNat p y.den : ℤ) := by
     rw [padicValRat_def, padicValInt.eq_zero_of_not_dvd hnum, Nat.cast_zero, zero_sub]
   have hlt : 1 < padicNorm p y := by
-    rw [padicNorm.eq_zpow_of_nonzero hy, hVal2, neg_neg]
+    rw [padicNorm.eq_zpow_of_nonzero hy, hPadicVal, neg_neg]
     exact one_lt_zpow₀ (by exact_mod_cast hp.one_lt) (by omega)
   exact absurd (h ⟨p, hp⟩) (not_le.2 hlt)
 
@@ -62,20 +62,20 @@ theorem height_combination_bound : HeightFromLocalCombinations := by
   set D : ℕ := ∏ s, (x s).den with hDDef2
   set P : ℕ := ∏ s, max (x s).num.natAbs (x s).den with hPDef4
   have hDPos : 0 < D := Finset.prod_pos fun s _ => (x s).den_pos
-  have hDBound3 : D ≤ P := Finset.prod_le_prod fun s _ => le_max_right _ _
-  have hP1 : 1 ≤ P := hDPos.trans_le hDBound3
+  have hDLeP : D ≤ P := Finset.prod_le_prod fun s _ => le_max_right _ _
+  have hP1 : 1 ≤ P := hDPos.trans_le hDLeP
   have hint : (θ * D).den = 1 := by
     refine den_eq_one_of_padic_le_one _ fun q => ?_
     have : Fact (q : ℕ).Prime := ⟨q.2⟩
     obtain ⟨l, c, hc, hθ⟩ := h (some q)
     rw [hθ, Finset.sum_mul]
     refine padicNorm.sum_le' (fun k _ => ?_) zero_le_one
-    have hHeightBound : padicNorm q (c k) ≤ 1 := by
+    have hNormLe : padicNorm q (c k) ≤ 1 := by
       have := hc k
       simp only [placeNorm, bound, Option.elim] at this
       exact_mod_cast this
     rw [mul_assoc, padicNorm.mul, mul_prod_den_eq_int]
-    calc _ ≤ 1 * 1 := mul_le_mul hHeightBound (padicNorm.of_int _) (padicNorm.nonneg _) zero_le_one
+    calc _ ≤ 1 * 1 := mul_le_mul hNormLe (padicNorm.of_int _) (padicNorm.nonneg _) zero_le_one
       _ = 1 := one_mul 1
   have hden : θ.den ≤ D := by
     have hθ : θ = Rat.divInt (θ * D).num D := by
@@ -111,15 +111,15 @@ theorem height_combination_bound : HeightFromLocalCombinations := by
       rw [Nat.cast_natAbs, Int.cast_abs, ← this]
     rw [h1]
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast hden) (abs_nonneg _)
-  have hExp : 1 ≤ Real.exp Λ := Real.one_le_exp hΛ
+  have hOneLeExp : 1 ≤ Real.exp Λ := Real.one_le_exp hΛ
   have hH : ((max θ.num.natAbs θ.den : ℕ) : ℝ) ≤ (r + 1) * Real.exp Λ * P := by
-    have hPBound : (1 : ℝ) ≤ P := by exact_mod_cast hP1
-    have hdr : (θ.den : ℝ) ≤ P := by exact_mod_cast hden.trans hDBound3
+    have hOneLeP : (1 : ℝ) ≤ P := by exact_mod_cast hP1
+    have hdr : (θ.den : ℝ) ≤ P := by exact_mod_cast hden.trans hDLeP
     rw [Nat.cast_max]
     refine max_le (hnum.trans (hinf.trans ?_)) (hdr.trans ?_)
     · nlinarith [Real.exp_pos Λ]
     · nlinarith [Real.exp_pos Λ]
-  have hPositive : (0 : ℝ) < ((max θ.num.natAbs θ.den : ℕ) : ℝ) := by
+  have hHeightPos : (0 : ℝ) < ((max θ.num.natAbs θ.den : ℕ) : ℝ) := by
     exact_mod_cast lt_max_of_lt_right θ.den_pos
   have hLogP : Real.log P = ∑ t, ht (x t) := by
     rw [hPDef4, Nat.cast_prod, Real.log_prod fun s _ => by
@@ -130,7 +130,7 @@ theorem height_combination_bound : HeightFromLocalCombinations := by
     linarith
   rw [ht_eq_log_max]
   calc Real.log ((max θ.num.natAbs θ.den : ℕ) : ℝ) ≤ Real.log ((r + 1) * Real.exp Λ * P) :=
-        Real.log_le_log hPositive hH
+        Real.log_le_log hHeightPos hH
     _ = Real.log (r + 1) + Λ + Real.log P := by
         rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
           Real.log_exp]

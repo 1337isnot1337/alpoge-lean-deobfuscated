@@ -30,25 +30,25 @@ theorem exists_pencil_det_ne_zero {F n : Type} [Field F] [Infinite F] [Fintype n
     intro t; ext i j; simp [hPQuadratic]; ring
   by_contra imported_bound_spec
   push_neg at imported_bound_spec
-  have hDetAux4 : P.det = 0 := by
+  have hDetZero : P.det = 0 := by
     apply Polynomial.funext
     intro t
     rw [eval_zero, ← coe_evalRingHom, RingHom.map_det, heval, imported_bound_spec t]
-  obtain ⟨v, hNz2, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  obtain ⟨v, hVNe, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetZero
   have hex : ∃ d, (fun i => (v i).coeff d) ≠ 0 := by
     by_contra hno
     push_neg at hno
-    apply hNz2
+    apply hVNe
     funext i
     ext d
     simpa using congrFun (hno d) i
   set d := Nat.find hex
-  have hMin2 : ∀ e < d, ∀ i, (v i).coeff e = 0 := fun e he i =>
+  have hLowCoeffZero : ∀ e < d, ∀ i, (v i).coeff e = 0 := fun e he i =>
     congrFun (not_not.mp (Nat.find_min hex he)) i
-  have hdvd : ∀ i, X ^ d ∣ v i := fun i => Polynomial.X_pow_dvd_iff.mpr fun e he => hMin2 e he i
+  have hdvd : ∀ i, X ^ d ∣ v i := fun i => Polynomial.X_pow_dvd_iff.mpr fun e he => hLowCoeffZero e he i
   choose w hw using hdvd
   have hvw : v = (X : F[X]) ^ d • w := by funext i; simp [hw i]
-  have hGeneratedAux : P *ᵥ w = 0 := by
+  have hMulVecZero : P *ᵥ w = 0 := by
     have h1 : (X : F[X]) ^ d • (P *ᵥ w) = 0 := by rw [← mulVec_smul, ← hvw, hWitness]
     rcases smul_eq_zero.mp h1 with h2 | h2
     · exact absurd h2 (pow_ne_zero _ X_ne_zero)
@@ -58,20 +58,20 @@ theorem exists_pencil_det_ne_zero {F n : Type} [Field F] [Infinite F] [Fintype n
     intro h0
     apply Nat.find_spec hex
     funext i
-    have hZeroBound2 : (w i).coeff 0 = 0 := congrFun h0 i
+    have hWCoeffZero : (w i).coeff 0 = 0 := congrFun h0 i
     show (v i).coeff d = 0
-    rw [hw i, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, hZeroBound2]
-  have hc : ∀ i e, ((P *ᵥ w) i).coeff e = 0 := fun i e => by simp [hGeneratedAux]
-  have bound_of_unique_normalized_point : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 0 = a * p.coeff 0 := by
+    rw [hw i, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, hWCoeffZero]
+  have hc : ∀ i e, ((P *ᵥ w) i).coeff e = 0 := fun i e => by simp [hMulVecZero]
+  have hCoeffZero : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 0 = a * p.coeff 0 := by
     intro a b c p
     simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_pow_mul']
     norm_num
-  have hGDivSub : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 1 =
+  have hCoeffOne : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 1 =
       a * p.coeff 1 + b * p.coeff 0 := by
     intro a b c p
     simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_pow_mul']
     norm_num
-  have hRatioLe5 : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 2 =
+  have hCoeffTwo : ∀ (a b c : F) (p : F[X]), ((C a + X ^ 1 * C b + X ^ 2 * C c) * p).coeff 2 =
       a * p.coeff 2 + b * p.coeff 1 + c * p.coeff 0 := by
     intro a b c p
     simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_pow_mul']
@@ -82,15 +82,15 @@ theorem exists_pencil_det_ne_zero {F n : Type} [Field F] [Infinite F] [Fintype n
   apply h (y 0) (y 1) (y 2)
   · funext i
     have := hc i 0
-    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, bound_of_unique_normalized_point] at this
+    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, hCoeffZero] at this
     simpa [mulVec, dotProduct, y] using this
   · funext i
     have := hc i 1
-    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, hGDivSub, Finset.sum_add_distrib] at this
+    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, hCoeffOne, Finset.sum_add_distrib] at this
     simpa [mulVec, dotProduct, y] using this
   · funext i
     have := hc i 2
-    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, hRatioLe5, Finset.sum_add_distrib] at this
+    simp only [mulVec, dotProduct, hPPowExpansion, finset_sum_coeff, hCoeffTwo, Finset.sum_add_distrib] at this
     simpa [mulVec, dotProduct, y] using this
 
 def commutatorSpan {F τ n : Type} [Field F] [Fintype n] (B : τ → Matrix n n F) :
@@ -179,11 +179,11 @@ theorem entry_zero_of_rank_max [Infinite F] (a : n → F) (M : Matrix n n F)
   by_contra hM
   let r : Option {j // a j ≠ 0} → n := fun o => o.elim i Subtype.val
   let c : Option {j // a j ≠ 0} → n := fun o => o.elim i' Subtype.val
-  have hAction4 : ∀ (y : Option {j // a j ≠ 0} → F) (j : {j // a j ≠ 0}),
+  have hOptionEval : ∀ (y : Option {j // a j ≠ 0} → F) (j : {j // a j ≠ 0}),
       ((diagonal a).submatrix r c *ᵥ y) (some j) = a j * y (some j) := by
     intro y j
-    have hNonzero : (j : n) ≠ i' := fun h => j.2 (h ▸ hi')
-    simp [mulVec, dotProduct, Fintype.sum_option, r, c, diagonal_apply, hNonzero, Subtype.val_inj]
+    have hJNe : (j : n) ≠ i' := fun h => j.2 (h ▸ hi')
+    simp [mulVec, dotProduct, Fintype.sum_option, r, c, diagonal_apply, hJNe, Subtype.val_inj]
   have hnone : ∀ y : Option {j // a j ≠ 0} → F, ((diagonal a).submatrix r c *ᵥ y) none = 0 := by
     intro y
     simp [mulVec, dotProduct, r, c, diagonal_apply, hi]
@@ -191,7 +191,7 @@ theorem entry_zero_of_rank_max [Infinite F] (a : n → F) (M : Matrix n n F)
     intro y₀ y₁ _ h0 h1 _
     have hs : ∀ j, y₀ (some j) = 0 := fun j => by
       have := congrFun h0 (some j)
-      rw [hAction4] at this
+      rw [hOptionEval] at this
       exact (mul_eq_zero.mp this).resolve_left j.2
     have hn : y₀ none = 0 := by
       have := congrFun h1 none

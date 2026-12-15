@@ -42,7 +42,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q V U j₀ : ℕ) (J t :
   S := S
   r := Ω.r
   mon := Ω.mon
-  unitSection := Ω.one
+  monEmpty := Ω.one
   x := Ω.x
   J := J
   Q := Q

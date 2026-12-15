@@ -56,7 +56,7 @@ theorem order_linearCombination_distinct_orders {K : Type} [Field K] (b : ℕ �
       rw [hz k hk _ (by omega), mul_zero]
     · intro h
       exact absurd hk₀ h
-  have hLow4 : ∀ m < -(k₀ : ℤ), (Finsupp.linearCombination K b l).coeff m = 0 := by
+  have hCoeffZero2 : ∀ m < -(k₀ : ℤ), (Finsupp.linearCombination K b l).coeff m = 0 := by
     intro m hm
     rw [hcoeff]
     refine Finset.sum_eq_zero fun k hk => ?_
@@ -64,7 +64,7 @@ theorem order_linearCombination_distinct_orders {K : Type} [Field K] (b : ℕ �
     rw [hz k hk m (by omega), mul_zero]
   have hNonzero : l k₀ * (b k₀).leadingCoeff ≠ 0 :=
     mul_ne_zero (Finsupp.mem_support_iff.1 hk₀) (HahnSeries.leadingCoeff_ne_zero.2 (hb k₀ hk₀).1)
-  obtain ⟨h1, h2⟩ := order_and_leadingCoeff_of_first_nonzero (htop ▸ hNonzero) hLow4
+  obtain ⟨h1, h2⟩ := order_and_leadingCoeff_of_first_nonzero (htop ▸ hNonzero) hCoeffZero2
   exact ⟨h1, h2.trans htop⟩
 
 theorem linearIndepOn_of_distinct_orders {K : Type} [Field K] (b : ℕ → K⸨X⸩) (P : Set ℕ)
@@ -109,13 +109,13 @@ theorem normalizedPoleElement_mem (A : Subalgebra F F⸨X⸩) (k : ℕ) : normal
 
 theorem normalizedPoleElement_isMonicPole {A : Subalgebra F F⸨X⸩} {k : ℕ} (h : HasPoleOfOrder A k) :
     IsMonicPole k (normalizedPoleElement A k) := by
-  obtain ⟨-, hNonzero, hValEq⟩ := h.choose_spec
-  have hlc : h.choose.coeff (-(k : ℤ)) = h.choose.leadingCoeff := by rw [HahnSeries.leadingCoeff_eq, hValEq]
-  have hCoeffAux2 : h.choose.leadingCoeff ≠ 0 := HahnSeries.leadingCoeff_ne_zero.2 hNonzero
+  obtain ⟨-, hNonzero, hOrder17⟩ := h.choose_spec
+  have hlc : h.choose.coeff (-(k : ℤ)) = h.choose.leadingCoeff := by rw [HahnSeries.leadingCoeff_eq, hOrder17]
+  have hLeadNe : h.choose.leadingCoeff ≠ 0 := HahnSeries.leadingCoeff_ne_zero.2 hNonzero
   simp only [normalizedPoleElement, h, ↓reduceDIte]
   refine ⟨?_, fun n hn => ?_⟩
-  · rw [HahnSeries.coeff_smul, hlc, smul_eq_mul, inv_mul_cancel₀ hCoeffAux2]
-  · rw [HahnSeries.coeff_smul, HahnSeries.coeff_eq_zero_of_lt_order (by rw [hValEq]; exact hn), smul_zero]
+  · rw [HahnSeries.coeff_smul, hlc, smul_eq_mul, inv_mul_cancel₀ hLeadNe]
+  · rw [HahnSeries.coeff_smul, HahnSeries.coeff_eq_zero_of_lt_order (by rw [hOrder17]; exact hn), smul_zero]
 
 theorem mem_span_normalizedPoleElements {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order ≤ 0) {x : F⸨X⸩} (hx : x ∈ A) :
     x ∈ Submodule.span F (normalizedPoleElement A '' {k | HasPoleOfOrder A k}) := by
@@ -129,32 +129,32 @@ theorem mem_span_normalizedPoleElements {A : Subalgebra F F⸨X⸩} (hA : ∀ f 
   · rw [hx0]
     exact zero_mem _
   have hxo := hA x hx
-  have hValEq : x.order = -N := by omega
-  have hP : HasPoleOfOrder A N := ⟨x, hx, hx0, hValEq⟩
-  obtain ⟨hm1, hHalfBound⟩ := normalizedPoleElement_isMonicPole hP
+  have hOrder17 : x.order = -N := by omega
+  have hP : HasPoleOfOrder A N := ⟨x, hx, hx0, hOrder17⟩
+  obtain ⟨hm1, hmTwo⟩ := normalizedPoleElement_isMonicPole hP
   have hy : x - x.leadingCoeff • normalizedPoleElement A N ∈ A :=
     sub_mem hx (smul_mem_subalgebra _ (normalizedPoleElement_mem A N))
   have hmem : x.leadingCoeff • normalizedPoleElement A N ∈ Submodule.span F (normalizedPoleElement A '' {k | HasPoleOfOrder A k}) :=
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨N, hP, rfl⟩)
-  suffices hBoundE2 : x - x.leadingCoeff • normalizedPoleElement A N ∈
+  suffices hMemSpan : x - x.leadingCoeff • normalizedPoleElement A N ∈
       Submodule.span F (normalizedPoleElement A '' {k | HasPoleOfOrder A k}) by
-    simpa using add_mem hBoundE2 hmem
+    simpa using add_mem hMemSpan hmem
   set y := x - x.leadingCoeff • normalizedPoleElement A N with hyDef2
   by_cases hy0 : y = 0
   · rw [hy0]
     exact zero_mem _
-  have hCoeffBound : ∀ n ≤ -(N : ℤ), y.coeff n = 0 := by
+  have hCoeffZero : ∀ n ≤ -(N : ℤ), y.coeff n = 0 := by
     intro n hn
     rw [hyDef2, HahnSeries.coeff_sub, HahnSeries.coeff_smul, smul_eq_mul]
     rcases hn.lt_or_eq with h | rfl
-    · rw [HahnSeries.coeff_eq_zero_of_lt_order (hValEq ▸ h), hHalfBound n h, mul_zero, sub_zero]
-    · rw [hm1, mul_one, HahnSeries.leadingCoeff_eq, hValEq, sub_self]
+    · rw [HahnSeries.coeff_eq_zero_of_lt_order (hOrder17 ▸ h), hmTwo n h, mul_zero, sub_zero]
+    · rw [hm1, mul_one, HahnSeries.leadingCoeff_eq, hOrder17, sub_self]
   have hlt : -(N : ℤ) < y.order := by
     by_contra h
     push Not at h
     have h3 := HahnSeries.leadingCoeff_ne_zero.2 hy0
     rw [HahnSeries.leadingCoeff_eq] at h3
-    exact h3 (hCoeffBound _ h)
+    exact h3 (hCoeffZero _ h)
   have hyo := hA y hy
   exact ih _ (by omega) y hy rfl
 
@@ -180,7 +180,7 @@ theorem mem_span_map_of_mem_extend (E : Type) [Field E] [Algebra F E] {A : Subal
     | smul c y _ hy =>
       rw [smul_eq_algebraMap_mul, mul_assoc, ← smul_eq_algebraMap_mul]
       exact Submodule.smul_mem _ c hy
-  have hMulLe38 : ∀ y ∈ S, ∀ x ∈ S, x * y ∈ S := by
+  have hMulMem : ∀ y ∈ S, ∀ x ∈ S, x * y ∈ S := by
     intro y hy
     induction hy using Submodule.span_induction with
     | mem z hz =>
@@ -202,7 +202,7 @@ theorem mem_span_map_of_mem_extend (E : Type) [Field E] [Algebra F E] {A : Subal
     have := hgen 1 A.one_mem
     rwa [← laurent_base_change_apply, map_one] at this
   | add x y _ _ hx hy => exact add_mem hx hy
-  | mul x y _ _ hx hy => exact hMulLe38 y hy x hx
+  | mul x y _ _ hx hy => exact hMulMem y hy x hx
 
 theorem mem_span_mapped_basis (E : Type) [Field E] [Algebra F E] {A : Subalgebra F F⸨X⸩}
     (hA : ∀ f ∈ A, f.order ≤ 0) {f : E⸨X⸩} (hf : f ∈ extend2 A E) :
@@ -213,9 +213,9 @@ theorem mem_span_mapped_basis (E : Type) [Field E] [Algebra F E] {A : Subalgebra
   rwa [Set.image_image] at this
 
 theorem exists_mem_order_eq_of_mem_extend2 (E : Type) [Field E] [Algebra F E] {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order ≤ 0)
-    {f : E⸨X⸩} (hf : f ∈ extend2 A E) (hfNeZero2 : f ≠ 0) : ∃ a ∈ A, a ≠ 0 ∧ a.order = f.order := by
+    {f : E⸨X⸩} (hf : f ∈ extend2 A E) (hfNe18 : f ≠ 0) : ∃ a ∈ A, a ≠ 0 ∧ a.order = f.order := by
   obtain ⟨l, hl, rfl⟩ := (Finsupp.mem_span_image_iff_linearCombination E).1 (mem_span_mapped_basis E hA hf)
-  have hNonzero : l ≠ 0 := by rintro rfl; exact hfNeZero2 (by simp)
+  have hNonzero : l ≠ 0 := by rintro rfl; exact hfNe18 (by simp)
   have hs : l.support.Nonempty := Finsupp.support_nonempty_iff.2 hNonzero
   have hb : ∀ k ∈ l.support, (normalizedPoleElement A k).map (algebraMap F E) ≠ 0 ∧
       ((normalizedPoleElement A k).map (algebraMap F E)).order = -k := fun k hk =>
@@ -279,7 +279,7 @@ theorem poleBasis_linearIndependent (A : Subalgebra F F⸨X⸩) : LinearIndepend
     linearIndepOn_of_distinct_orders _ _ fun k hk => ne_zero_and_order_of_isMonicPole (normalizedPoleElement_isMonicPole hk)
   intro l l' h
   apply hli
-  have hVal2 : ∀ m : {k // HasPoleOfOrder A k} →₀ F, ((Finsupp.linearCombination F (poleBasis A) m : A) : F⸨X⸩) =
+  have hLinComb : ∀ m : {k // HasPoleOfOrder A k} →₀ F, ((Finsupp.linearCombination F (poleBasis A) m : A) : F⸨X⸩) =
       Finsupp.linearCombination F (fun k : {k // HasPoleOfOrder A k} => normalizedPoleElement A k) m := by
     intro m
     rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.sum,
@@ -287,7 +287,7 @@ theorem poleBasis_linearIndependent (A : Subalgebra F F⸨X⸩) : LinearIndepend
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [coe_smul_subalgebra2]
     rfl
-  exact (hVal2 l).symm.trans ((congrArg Subtype.val h).trans (hVal2 l'))
+  exact (hLinComb l).symm.trans ((congrArg Subtype.val h).trans (hLinComb l'))
 
 theorem poleBasis_spans {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order ≤ 0) :
     ⊤ ≤ Submodule.span F (Set.range (poleBasis A)) := by
@@ -302,8 +302,8 @@ theorem poleBasis_spans {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order �
     | zero => exact ⟨zero_mem _, zero_mem _⟩
     | add y z _ _ hy hz =>
       obtain ⟨hy1, hy2⟩ := hy
-      obtain ⟨hLt, hz2⟩ := hz
-      exact ⟨add_mem hy1 hLt, add_mem hy2 hz2⟩
+      obtain ⟨hzOne, hz2⟩ := hz
+      exact ⟨add_mem hy1 hzOne, add_mem hy2 hz2⟩
     | smul c y _ hy =>
       obtain ⟨hy1, hy2⟩ := hy
       refine ⟨smul_mem_subalgebra c hy1, ?_⟩
@@ -314,22 +314,22 @@ theorem poleBasis_spans {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order �
 
 theorem tensorToLaurent_injective {A : Subalgebra F F⸨X⸩} (hA : ∀ f ∈ A, f.order ≤ 0) (E : Type) [Field E]
     [Algebra F E] : Function.Injective (tensorToLaurent A E) := by
-  set lower_bound_ack_iterate := Module.Basis.mk (poleBasis_linearIndependent A) (poleBasis_spans hA)
-  set BoxColumn := Algebra.TensorProduct.basis E lower_bound_ack_iterate
+  set basisF := Module.Basis.mk (poleBasis_linearIndependent A) (poleBasis_spans hA)
+  set tensorBasis := Algebra.TensorProduct.basis E basisF
   set w : {k // HasPoleOfOrder A k} → E⸨X⸩ := fun k => (normalizedPoleElement A k).map (algebraMap F E)
   have hli : LinearIndependent E w :=
     linearIndepOn_of_distinct_orders (fun k => (normalizedPoleElement A k).map (algebraMap F E)) {k | HasPoleOfOrder A k}
       fun k hk => ne_zero_and_order_of_isMonicPole (isMonicPole_map E (normalizedPoleElement_isMonicPole hk))
-  have hφ : ∀ x, tensorToLaurent A E x = Finsupp.linearCombination E w (BoxColumn.repr x) := by
+  have hφ : ∀ x, tensorToLaurent A E x = Finsupp.linearCombination E w (tensorBasis.repr x) := by
     intro x
-    conv_lhs => rw [← BoxColumn.linearCombination_repr x]
+    conv_lhs => rw [← tensorBasis.linearCombination_repr x]
     rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.sum, map_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Algebra.TensorProduct.basis_apply, Module.Basis.mk_apply, TensorProduct.smul_tmul', smul_eq_mul, mul_one,
       tensorToLaurent_tmul]
     rfl
   intro x y h
-  apply BoxColumn.repr.injective
+  apply tensorBasis.repr.injective
   apply hli
   rw [← hφ, ← hφ, h]
 

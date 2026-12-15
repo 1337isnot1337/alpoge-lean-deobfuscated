@@ -182,14 +182,14 @@ private lemma reduce_unit_pivot_row {o : σ → ℕ} {Q : Matrix σ σ R → Pro
       · simp [hr j hj, Matrix.one_apply_ne (Ne.symm hj)]
     · have his : i ∉ s := fun h => hi (Finset.mem_erase.2 ⟨hik, h⟩)
       simp [e, hik, hg i his j]
-  have hDetAux4 : IsUnit (Matrix.diagonal e * g).det := by
+  have hDetUnit22 : IsUnit (Matrix.diagonal e * g).det := by
     rw [Matrix.det_mul, Matrix.det_diagonal]
     exact (IsUnit.prod_univ_iff.2 heU).mul hd
   have hDiagMul : respectsOrder o (Matrix.diagonal e * g) := by
     intro i j h
     rw [Matrix.diagonal_mul] at h
     exact ho i j (right_ne_zero_of_mul h)
-  have := hmul _ _ (hD d hdU) (H _ hrows hDetAux4 hDiagMul)
+  have := hmul _ _ (hD d hdU) (H _ hrows hDetUnit22 hDiagMul)
   rwa [← Matrix.mul_assoc, Matrix.diagonal_mul_diagonal, hde, Matrix.diagonal_one, Matrix.one_mul]
     at this
 
@@ -242,7 +242,7 @@ private lemma isFrame_unit_det_mul {B σ : Type} [Fintype σ] [DecidableEq σ] {
 private theorem wittFrameCombination_unit_mul {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
     (hξ : WittFrameCombinationLaws ζ ξ κ) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
     (Z : 𝒜 → SampleDomain → ZMod (p ^ n)) (hDataZ : Uniform2 fun ω α => Z α ω) (a : σ × Fin n → ℝ≥0) (o : σ → ℕ)
-    (hComp2 : ∀ α γ, o α ≤ o γ → ∀ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m)
+    (hCongrLe2 : ∀ α γ, o α ≤ o γ → ∀ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m)
     (G : Matrix σ σ (ResidueClosureWittVectors p)) (hG : IsUnit G.det) (ho : ∀ α β, G α β ≠ 0 → o α ≤ o β)
     (M : Matrix σ 𝒜 (ResidueClosureWittVectors p)) (hM : IsFrame2 M) : ξ Z (G * M) a = ξ Z M a := by
   let Q : Matrix σ σ (ResidueClosureWittVectors p) → Prop := fun G =>
@@ -257,7 +257,7 @@ private theorem wittFrameCombination_unit_mul {W : PrimeCoordinates.ResidueClosu
       · subst hi; simp [Matrix.transvection_mul_apply_same]
       · simp [Matrix.transvection_mul_apply_of_ne _ _ _ _ hi, hi]
     rw [hM']
-    exact hξ.shearMatrix Z M a b c 0 x hbc hDataZ hM fun m => hComp2 b c hOrdLe5 m
+    exact hξ.shearMatrix Z M a b c 0 x hbc hDataZ hM fun m => hCongrLe2 b c hOrdLe5 m
   have hD : ∀ d : σ → ResidueClosureWittVectors p, (∀ i, IsUnit (d i)) → Q (Matrix.diagonal d) := by
     intro d hd
     refine ⟨by rw [Matrix.det_diagonal]; exact IsUnit.prod_univ_iff.2 hd, fun M hM => ?_⟩
@@ -275,17 +275,17 @@ private theorem wittFrameCombination_unit_mul {W : PrimeCoordinates.ResidueClosu
 end Witt
 
 theorem weight_vector_gram_consequence : weightVectorGramConsequence := by
-  intro baseField A n S P 𝒜 σ _ _ _ _ w E o g hP hw hE ho hDetAux4 hg
+  intro baseField A n S P 𝒜 σ _ _ _ _ w E o g hP hw hE ho hDetUnit22 hg
   have hMatrixOfEq : (Matrix.of fun α l => P.2 ((g * Matrix.of w) α l)) =
       g.map P.2 * Matrix.of fun α l => P.2 (w α l) := by
     ext α l
     simp [Matrix.mul_apply, map_sum]
   have hG : IsUnit (g.map P.2).det := by
     rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
-    exact hDetAux4
+    exact hDetUnit22
   have hOrderMono : ∀ α β, g.map P.2 α β ≠ 0 → o α ≤ o β := fun α β h =>
     hg α β fun h0 => h (by simp [h0])
-  have hComp2 : ∀ α γ, o α ≤ o γ → ∀ m,
+  have hCongrLe2 : ∀ α γ, o α ≤ o γ → ∀ m,
       level2 (fun j : Fin n => orderIndicator o (α, j)) m ≤ level2 (fun j : Fin n => orderIndicator o (γ, j)) m := by
     intro α γ hαγ m
     rw [(baseField S o ho).2.2.1 α m, (baseField S o ho).2.2.1 γ m]
@@ -300,7 +300,7 @@ theorem weight_vector_gram_consequence : weightVectorGramConsequence := by
     exact isFrame_unit_det_mul hG hw
   · unfold IntervalDimensionModel.point2
     rw [hMatrixOfEq]
-    exact wittFrameCombination_unit_mul (S.cont P hP).spanningFamily E hE (orderIndicator o) o hComp2 _ hG hOrderMono _ hw
+    exact wittFrameCombination_unit_mul (S.cont P hP).spanningFamily E hE (orderIndicator o) o hCongrLe2 _ hG hOrderMono _ hw
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -342,7 +342,7 @@ structure CutParameters (L : LiftParameters A n) (K k : ℕ) : Prop where
 
 set_option maxHeartbeats 1000000 in
 theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * L.U ^ 6) (2 + 4 * L.U ^ 6) := by
-  obtain ⟨⟨u, -, -⟩, ⟨lam, k₁, k₂⟩, ⟨low, -, tr, -⟩, sizeLogCost, ⟨l₁, l₂, l₃, l₄⟩, ⟨-, -, pr, -⟩,
+  obtain ⟨⟨u, -, -⟩, ⟨lam, k₁, k₂⟩, ⟨low, -, tr, -⟩, hScaleAux, ⟨l₁, l₂, l₃, l₄⟩, ⟨-, -, pr, -⟩,
       ⟨sz, -, H1, x⟩, ⟨-, dl, Db, -⟩, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
   have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
@@ -359,19 +359,19 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
   have mU : ∀ {i : ℕ}, 7 ≤ i → m ≤ L.U ^ i := fun hi => by
     exact_mod_cast (show (m : ℝ) ≤ _ by linarith).trans (hFourMulMAddOneLe.trans (pow_le_pow_right₀ hOneLeU hi))
   have hLamPos : (0 : ℝ) < L.S.lam := by linarith [one 30]
-  have lam_fst : (1 : ℝ) ≤ L.S.lam := by linarith [one 30]
+  have hOneLeLam : (1 : ℝ) ≤ L.S.lam := by linarith [one 30]
   have HJ : (L.U : ℝ) ^ 36 * L.H ≤ L.J :=
       le_trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity)) sz
-  have hXJ : L.x ≤ L.J := le_trans (le_trans (by linarith)
+  have hXLeJ : L.x ≤ L.J := le_trans (le_trans (by linarith)
       (le_mul_of_one_le_left (by linarith) (one 36))) sz
   have hOneLeJ : 1 ≤ L.J := by linarith
   have hMRhoLeWidth : m * L.ρ ≤ L.S.depth5 := (Nat.mul_le_mul_right _ (mU (by norm_num))).trans low
   have hMRhoLeWidthReal : (m : ℝ) * L.ρ ≤ L.S.depth5 := by exact_mod_cast hMRhoLeWidth
-  have hundred_le_lam : (100 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=
+  have hHundredLePowLam : (100 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=
     le_trans (by linarith [hHundredMulPowLe (show 0 < 9 by norm_num)])
-        (le_mul_of_one_le_right (by positivity) lam_fst)
+        (le_mul_of_one_le_right (by positivity) hOneLeLam)
   have hFourLeRho : (4 : ℝ) ≤ L.ρ := le_trans (by linarith) (Nat.le_ceil _)
-  have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
+  have hRhoLeScaled : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
       (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
   have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
   have c0 := L.S.additionLawsExistIff.nonneg
@@ -388,7 +388,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
     rw [LiftParameters.h, le_div_iff₀ (by positivity), mul_comm]
     exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hOneLeU (show 3 ≤ 30 by norm_num)).trans
         lam).trans
-      (le_self_pow₀ lam_fst two_ne_zero)) (by linarith)
+      (le_self_pow₀ hOneLeLam two_ne_zero)) (by linarith)
   have h0 : 0 ≤ L.h := by linarith
   have top : L.top = (L.U : ℝ) ^ 4 * L.h := by rw [LiftParameters.top, LiftParameters.h]; field_simp
   have transferCost : L.transferCost = (L.U : ℝ) ^ 2 * L.h := by rw [LiftParameters.transferCost, LiftParameters.h]; field_simp
@@ -399,7 +399,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
   have hMuOneNonneg : 0 ≤ L.μ₁ := le_trans (by positivity) hPowMulJLeMuOne
   obtain ⟨ε, hε⟩ : ∃ ε, ε = L.ε := ⟨_, rfl⟩
   have hLamEqPowMulEps : (L.S.lam : ℝ) = (L.U : ℝ) ^ 5 * ε := by rw [hε, LiftParameters.ε]; field_simp
-  have hUPowLeEps : (L.U : ℝ) ^ 25 ≤ ε := le_of_mul_le_mul_left (by rw [← hLamEqPowMulEps, ← pow_add]; exact lam)
+  have hPowLeEps : (L.U : ℝ) ^ 25 ≤ ε := le_of_mul_le_mul_left (by rw [← hLamEqPowMulEps, ← pow_add]; exact lam)
       (pow_pos (by linarith) 5)
   have ε0 : 0 < ε := by linarith [one 25]
   have ex : (L.U : ℝ) ^ 13 ≤ Real.exp L.x := by
@@ -414,7 +414,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
     (mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right (hHundredMulPowLe hij) t0)
   have hEpsLeUMulEps : ε ≤ L.U * ε := le_mul_of_one_le_left ε0.le hOneLeU
   refine ⟨⟨by rw [hCastTwoAddFourMulPow, eK]; ring, by omega, hm ▸ mU (by norm_num), by exact_mod_cast hFourLeRho⟩,
-    ⟨hm ▸ hMRhoLeWidth, ?_, ex, by linarith, hXJ⟩, ?_,
+    ⟨hm ▸ hMRhoLeWidth, ?_, ex, by linarith, hXLeJ⟩, ?_,
         ⟨h0, transferCost ▸ by positivity, hT, fun D c hD hc => ?_, ?_, ?_, ?_, ?_⟩,
     ⟨?_, ?_, ?_, ?_⟩, ⟨hε ▸ by linarith [one 25], ?_, ?_⟩, fun r hRNonneg r₁ r₂ => ?_, ?_, ?_⟩
   · rw [← hm]
@@ -446,7 +446,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
     have t₃ := w hCoeffMulWidthCubeNonneg (show 21 < 60 by norm_num)
     have t₄ : ((m : ℝ) * L.ρ) ^ 2 * degreeLogConstant A.F ≤ L.h / 2 := by
       have b₁ : (m : ℝ) * L.ρ ≤ (L.U : ℝ) ^ 7 / 4 * (2 * ((L.U : ℝ) ^ 9 * L.S.lam)) :=
-        mul_le_mul (by linarith) hRhoMulLe2 (by positivity) (by positivity)
+        mul_le_mul (by linarith) hRhoLeScaled (by positivity) (by positivity)
       have b₂ : L.H ≤ L.J / (L.U : ℝ) ^ 35 := by
         rw [le_div_iff₀ (by positivity), mul_comm]
         exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hOneLeU (by norm_num))
@@ -504,21 +504,21 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : CutParameters L (8 * 
     linarith [pow_le_pow_right₀ hOneLeU (show 7 ≤ 25 by norm_num),
         mul_nonneg (pow_nonneg (zero_le_one.trans hOneLeU) 6) ε0.le]
   · rw [← hε]
-    have routing_lower_bound := sq_nonneg (L.S.lam : ℝ)
+    have hLamSqNonneg := sq_nonneg (L.S.lam : ℝ)
     have lo : L.S.lam / 2 ≤ r := (pow_le_pow_iff_left₀ (by positivity) hRNonneg two_ne_zero).1
         (by linarith)
     have hScaledKBound := mul_le_mul_of_nonneg_left k₂ (zero_le_one.trans hOneLeU)
     have hi : r ≤ L.U * L.S.lam / 2 := (pow_le_pow_iff_left₀ hRNonneg (by positivity) two_ne_zero).1 (by
-      have := w routing_lower_bound (show 1 < 2 by norm_num)
+      have := w hLamSqNonneg (show 1 < 2 by norm_num)
       rw [pow_one] at this
-      linarith [mul_nonneg (zero_le_one.trans hOneLeU) routing_lower_bound])
+      linarith [mul_nonneg (zero_le_one.trans hOneLeU) hLamSqNonneg])
     have v := w ε0.le (show 1 < 5 by norm_num)
     rw [pow_one] at v
     refine ⟨by linarith, by linarith [le_mul_of_one_le_left hLamPos.le hOneLeU],
-      (div_le_div_of_nonneg_left routing_lower_bound (by norm_num) U).trans (by linarith), ?_⟩
+      (div_le_div_of_nonneg_left hLamSqNonneg (by norm_num) U).trans (by linarith), ?_⟩
     rw [LiftParameters.top]
     linarith [mul_le_mul_of_nonneg_left (r₂.trans hScaledKBound) (zero_le_one.trans hOneLeJ),
-      mul_nonneg (mul_nonneg (zero_le_one.trans hOneLeU) routing_lower_bound) (zero_le_one.trans hOneLeJ)]
+      mul_nonneg (mul_nonneg (zero_le_one.trans hOneLeU) hLamSqNonneg) (zero_le_one.trans hOneLeJ)]
   · have q₁ : (L.S.lam : ℝ) ^ 2 / L.U = (L.U : ℝ) ^ 9 * ε ^ 2 := by rw [hLamEqPowMulEps]; field_simp
     have q₃ : (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 = (L.U : ℝ) ^ 7 * ε ^ 2 := by rw [hLamEqPowMulEps]; field_simp
     rw [q₁, q₃, eK, ← hε, hLamEqPowMulEps]

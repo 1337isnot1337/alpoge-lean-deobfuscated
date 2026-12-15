@@ -60,7 +60,7 @@ theorem pole_degree_le_iff_exists_places (f : K) (e : ℕ) : functionDegree k f 
         push_cast
         exact Finset.sum_congr rfl fun P _ => by simp only [max_def]; split_ifs <;> omega
       omega
-    have hCount : ∀ P, (-P.order3 f).toNat ≤ Multiset.count P M := by
+    have hCountBound : ∀ P, (-P.order3 f).toNat ≤ Multiset.count P M := by
       intro P
       by_cases hP : P ∈ s
       · have hle : Multiset.replicate (-P.order3 f).toNat P ≤ M :=
@@ -85,7 +85,7 @@ theorem pole_degree_le_iff_exists_places (f : K) (e : ℕ) : functionDegree k f 
         simp only [l, ← Multiset.coe_add, Multiset.coe_toList]
         exact Multiset.le_add_right _ _
       rwa [Multiset.coe_count] at this
-    have := hCount P
+    have := hCountBound P
     omega
   · rintro ⟨Q, hQ⟩
     by_cases hf : f = 0

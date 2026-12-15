@@ -26,7 +26,7 @@ open scoped Classical in
 open InfinitePlace in
 private lemma sum_mult_over_comap (v : InfinitePlace K) :
     ∑ w : InfinitePlace L with w.comap (algebraMap K L) = v, w.mult = finrank K L * v.mult := by
-  have hMult : ∀ w : InfinitePlace L, w.comap (algebraMap K L) = v →
+  have hLiesOver : ∀ w : InfinitePlace L, w.comap (algebraMap K L) = v →
       w.mult = v.mult * if w.IsUnramified K then 1 else 2 := by
     intro w hw
     by_cases h : w.IsUnramified K
@@ -35,17 +35,17 @@ private lemma sum_mult_over_comap (v : InfinitePlace K) :
       obtain ⟨hc, hr⟩ := isRamified_iff.1 h
       rw [hw] at hr
       rw [hc.mult_eq_two, hr.mult_eq_one, one_mul]
-  have hOver : ∀ w : InfinitePlace L, w.LiesOver v ↔ w.comap (algebraMap K L) = v :=
+  have hLiesOverIff : ∀ w : InfinitePlace L, w.LiesOver v ↔ w.comap (algebraMap K L) = v :=
     fun w => ⟨fun _ => LiesOver.comap_eq w v, fun h => h ▸ lies_over_comap w⟩
-  rw [Finset.sum_congr rfl fun w hw => hMult w (Finset.mem_filter.1 hw).2, ← Finset.mul_sum,
+  rw [Finset.sum_congr rfl fun w hw => hLiesOver w (Finset.mem_filter.1 hw).2, ← Finset.mul_sum,
     Finset.sum_ite, Finset.sum_const, Finset.sum_const, smul_eq_mul, smul_eq_mul, mul_one,
     ← unramifedPlacesOver_ncard_add_eq_finrank (L := L) v, mul_comm]
   congr 2
   · rw [unramifiedPlacesOver, Set.ncard_eq_toFinset_card', Set.toFinset_setOf, Finset.filter_filter]
-    simp only [hOver]
+    simp only [hLiesOverIff]
   · rw [ramifiedPlacesOver, Set.ncard_eq_toFinset_card', Set.toFinset_setOf, Finset.filter_filter,
       mul_comm]
-    simp only [hOver]
+    simp only [hLiesOverIff]
 
 open InfinitePlace in
 private lemma prod_infinite_place_comap_pow_mult (g : InfinitePlace K → ℝ) :

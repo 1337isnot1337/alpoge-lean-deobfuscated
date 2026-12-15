@@ -59,7 +59,7 @@ private theorem sin_pi_mul_ne_zero_of_not_int {s : ℂ} (h : ∀ k : ℤ, s ≠ 
   rw [hk]
   ring
 
-private theorem norm_inv_gamma_le_reflection {s : ℂ} (hsAux5 : Complex.sin (π * s) ≠ 0) :
+private theorem norm_inv_gamma_le_reflection {s : ℂ} (hSinNe : Complex.sin (π * s) ≠ 0) :
     ‖(Complex.Gamma s)⁻¹‖ ≤ ‖Complex.Gamma (1 - s)‖ * ‖Complex.sin (π * s)‖ / π := by
   by_cases hG : Complex.Gamma s = 0
   · rw [hG, inv_zero, norm_zero]
@@ -75,19 +75,19 @@ private theorem norm_inv_gamma_le_reflection {s : ℂ} (hsAux5 : Complex.sin (π
       field_simp
     rw [hinv, norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
 
-private theorem norm_inv_gamma_le_factorial_mul_exp {s : ℂ} (hsAux5 : Complex.sin (π * s) ≠ 0)
+private theorem norm_inv_gamma_le_factorial_mul_exp {s : ℂ} (hSinNe : Complex.sin (π * s) ≠ 0)
     (hl : -1 / 2 ≤ s.re) (hr : s.re ≤ 25 / 2)
-    (hProdBound : 1 ≤ ∏ k ∈ Finset.range 14, ‖1 - s + k‖) :
+    (hProdGe2 : 1 ≤ ∏ k ∈ Finset.range 14, ‖1 - s + k‖) :
     ‖(Complex.Gamma s)⁻¹‖ ≤ (Nat.factorial 15 : ℝ) * Real.exp (π * |s.im|) := by
   have hshift : ‖Complex.Gamma (1 - s)‖ ≤ Nat.factorial 15 := by
     have h1 := prod_norm_mul_gamma_le_gamma_add (1 - s) 14
-    have hTailBound : (1 - s + ((14 : ℕ) : ℂ)).re = 15 - s.re := by
+    have hReEq17 : (1 - s + ((14 : ℕ) : ℂ)).re = 15 - s.re := by
       simp only [Complex.add_re, Complex.sub_re, Complex.one_re, Complex.natCast_re]
       norm_num
       ring
     have h2 : ‖Complex.Gamma (1 - s + ((14 : ℕ) : ℂ))‖ ≤ Real.Gamma (15 - s.re) := by
-      rw [← hTailBound]
-      exact norm_Gamma_le_Gamma_re (by rw [hTailBound]; linarith)
+      rw [← hReEq17]
+      exact norm_Gamma_le_Gamma_re (by rw [hReEq17]; linarith)
     have h3 : Real.Gamma (15 - s.re) ≤ Real.Gamma 16 :=
       Real.Gamma_strictMonoOn_Ici.monotoneOn (by simp only [Set.mem_Ici]; linarith)
         (by simp only [Set.mem_Ici]; norm_num) (by linarith)
@@ -95,7 +95,7 @@ private theorem norm_inv_gamma_le_factorial_mul_exp {s : ℂ} (hsAux5 : Complex.
       rw [show (16 : ℝ) = ((15 : ℕ) : ℝ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
     have h5 : ‖Complex.Gamma (1 - s)‖ ≤
         (∏ k ∈ Finset.range 14, ‖1 - s + k‖) * ‖Complex.Gamma (1 - s)‖ :=
-      le_mul_of_one_le_left (norm_nonneg _) hProdBound
+      le_mul_of_one_le_left (norm_nonneg _) hProdGe2
     linarith
   have hSinBound : ‖Complex.sin (π * s)‖ ≤ Real.exp (π * |s.im|) := by
     refine (norm_sin_le_exp_abs_im2 _).trans (le_of_eq ?_)
@@ -103,7 +103,7 @@ private theorem norm_inv_gamma_le_factorial_mul_exp {s : ℂ} (hsAux5 : Complex.
     simp [abs_mul, abs_of_pos Real.pi_pos]
   have hfac : (0 : ℝ) ≤ Nat.factorial 15 := by positivity
   calc ‖(Complex.Gamma s)⁻¹‖ ≤ ‖Complex.Gamma (1 - s)‖ * ‖Complex.sin (π * s)‖ / π :=
-        norm_inv_gamma_le_reflection hsAux5
+        norm_inv_gamma_le_reflection hSinNe
     _ ≤ ‖Complex.Gamma (1 - s)‖ * ‖Complex.sin (π * s)‖ :=
         div_le_self (by positivity) (by linarith [Real.pi_gt_three])
     _ ≤ (Nat.factorial 15 : ℝ) * Real.exp (π * |s.im|) :=
@@ -142,29 +142,29 @@ private theorem norm_sin_pi_mul_le_dist_nat {z : ℂ} (hz : |z.im| ≤ 1) (n : �
       mul_comm]
     refine mul_le_mul_of_nonneg_left ((norm_cos_le_exp_abs_im _).trans
       (Real.exp_le_exp.mpr ?_)) Real.pi_pos.le
-    have hMapAux4 : ((π : ℂ) * x).im = π * x.im := by simp
+    have hImMul : ((π : ℂ) * x).im = π * x.im := by simp
     have hx1 : |x.im| ≤ 1 := abs_le.mpr ⟨hx.1, hx.2⟩
-    rw [hMapAux4, abs_mul, abs_of_pos Real.pi_pos]
+    rw [hImMul, abs_mul, abs_of_pos Real.pi_pos]
     nlinarith [Real.pi_pos]
   have hn : (n : ℂ) ∈ S := ⟨by simp, by simp⟩
-  have hzLeS : z ∈ S := ⟨(abs_le.mp hz).1, (abs_le.mp hz).2⟩
+  have hzMem : z ∈ S := ⟨(abs_le.mp hz).1, (abs_le.mp hz).2⟩
   have h := hconv.norm_image_sub_le_of_norm_deriv_le (fun x _ => (hd x).differentiableAt)
-    hbound hn hzLeS
+    hbound hn hzMem
   have h0 : Complex.sin (π * n) = 0 := by rw [mul_comm]; exact Complex.sin_nat_mul_pi n
   simpa only [h0, sub_zero] using h
 
 private theorem exists_nat_separated_from_others {σ : ℝ} (h0 : 0 ≤ σ) (h12 : σ ≤ 12) :
     ∃ n : ℕ, 1 ≤ n ∧ n ≤ 13 ∧ ∀ k : ℕ, k + 1 ≠ n → 1 / 2 ≤ |(k : ℝ) + 1 - σ| := by
   set m := ⌊σ + 1 / 2⌋₊ with hm
-  have hFloor2 : (m : ℝ) ≤ σ + 1 / 2 := Nat.floor_le (by linarith)
+  have hmFloorLe : (m : ℝ) ≤ σ + 1 / 2 := Nat.floor_le (by linarith)
   have hFloorLt : σ + 1 / 2 < m + 1 := Nat.lt_floor_add_one _
-  have hNumericAux : m ≤ 12 := by
+  have hmLe : m ≤ 12 := by
     have : (m : ℝ) < 13 := by linarith
     exact_mod_cast Nat.lt_succ_iff.mp (by exact_mod_cast this)
   rcases Nat.eq_zero_or_pos m with hm0 | hm0
   · refine ⟨1, le_rfl, by norm_num, fun k hk => ?_⟩
-    have hkBound5 : 1 ≤ k := by omega
-    have hUpper5 : (1 : ℝ) ≤ k := by exact_mod_cast hkBound5
+    have hkPos : 1 ≤ k := by omega
+    have hkReal2 : (1 : ℝ) ≤ k := by exact_mod_cast hkPos
     rw [hm0] at hFloorLt
     push_cast at hFloorLt
     rw [abs_of_nonneg (by linarith)]
@@ -179,7 +179,7 @@ private theorem exists_nat_separated_from_others {σ : ℝ} (h0 : 0 ≤ σ) (h12
       linarith
 
 private theorem dist_nat_div_pow_le_shift_prod {s : ℂ} {n : ℕ} (hn1 : 1 ≤ n) (hn : n ≤ 13)
-    (hIdentity : ∀ k : ℕ, k + 1 ≠ n → 1 / 2 ≤ |(k : ℝ) + 1 - s.re|) :
+    (hFarFromInt : ∀ k : ℕ, k + 1 ≠ n → 1 / 2 ≤ |(k : ℝ) + 1 - s.re|) :
     ‖(n : ℂ) - s‖ / 2 ^ 12 ≤ ∏ k ∈ Finset.range 13, ‖1 - s + k‖ := by
   have hmem : n - 1 ∈ Finset.range 13 := Finset.mem_range.mpr (by omega)
   rw [← Finset.mul_prod_erase _ _ hmem]
@@ -187,22 +187,22 @@ private theorem dist_nat_div_pow_le_shift_prod {s : ℂ} {n : ℕ} (hn1 : 1 ≤ 
     congr 1
     rw [Nat.cast_sub hn1]
     ring
-  have hRest : (1 / 2 : ℝ) ^ 12 ≤ ∏ k ∈ (Finset.range 13).erase (n - 1), ‖1 - s + k‖ := by
+  have hProdLower : (1 / 2 : ℝ) ^ 12 ≤ ∏ k ∈ (Finset.range 13).erase (n - 1), ‖1 - s + k‖ := by
     calc (1 / 2 : ℝ) ^ 12 = ∏ _k ∈ (Finset.range 13).erase (n - 1), (1 / 2 : ℝ) := by
           rw [Finset.prod_const, Finset.card_erase_of_mem hmem, Finset.card_range]
       _ ≤ ∏ k ∈ (Finset.range 13).erase (n - 1), ‖1 - s + k‖ := by
           refine Finset.prod_le_prod₀ (fun _ _ => by norm_num) (fun k hk => ?_)
-          have hUpper13 : k + 1 ≠ n := by
+          have hkSuccNe : k + 1 ≠ n := by
             have := Finset.ne_of_mem_erase hk
             omega
-          refine (hIdentity k hUpper13).trans (le_of_eq_of_le ?_ (Complex.abs_re_le_norm _))
+          refine (hFarFromInt k hkSuccNe).trans (le_of_eq_of_le ?_ (Complex.abs_re_le_norm _))
           simp only [Complex.add_re, Complex.sub_re, Complex.one_re, Complex.natCast_re]
           congr 1
           ring
   rw [hfac]
   have h0 := norm_nonneg ((n : ℂ) - s)
   calc ‖(n : ℂ) - s‖ / 2 ^ 12 = ‖(n : ℂ) - s‖ * (1 / 2) ^ 12 := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hRest h0
+    _ ≤ _ := mul_le_mul_of_nonneg_left hProdLower h0
 
 private theorem norm_inv_gamma_nat_le_one (m : ℕ) : ‖(Complex.Gamma m)⁻¹‖ ≤ 1 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -225,32 +225,32 @@ private theorem shift_factorial_bound_le_exp :
 
 private theorem norm_inv_gamma_le_exp_near_real_axis {s : ℂ} (h0 : 0 ≤ s.re) (h12 : s.re ≤ 12)
     (h1 : |s.im| ≤ 1) : ‖(Complex.Gamma s)⁻¹‖ ≤ Real.exp 35 := by
-  by_cases hsAux5 : Complex.sin (π * s) = 0
-  · obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.mp hsAux5
+  by_cases hSinNe : Complex.sin (π * s) = 0
+  · obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.mp hSinNe
     have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
     have hs : s = k := by
       apply mul_left_cancel₀ hpi
       rw [hk]
       ring
-    have hkReal : 0 ≤ k := by
+    have hkNonneg : 0 ≤ k := by
       have := congrArg Complex.re hs
       simp only [Complex.intCast_re] at this
       have : (0 : ℝ) ≤ k := this ▸ h0
       exact_mod_cast this
-    obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hkReal
+    obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hkNonneg
     rw [hs, Int.cast_natCast]
     exact (norm_inv_gamma_nat_le_one m).trans (Real.one_le_exp (by norm_num))
-  obtain ⟨n, hn1, hn2_2, hIdentity⟩ := exists_nat_separated_from_others h0 h12
-  have hProdBound := dist_nat_div_pow_le_shift_prod hn1 hn2_2 hIdentity
+  obtain ⟨n, hn1, hn2_2, hFarFromInt⟩ := exists_nat_separated_from_others h0 h12
+  have hProdGe2 := dist_nat_div_pow_le_shift_prod hn1 hn2_2 hFarFromInt
   have hshift : ‖Complex.Gamma (1 - s)‖ * (‖(n : ℂ) - s‖ / 2 ^ 12) ≤ Nat.factorial 13 := by
-    have hFirst := prod_norm_mul_gamma_le_gamma_add (1 - s) 13
-    have hTailBound : (1 - s + ((13 : ℕ) : ℂ)).re = 14 - s.re := by
+    have hRecur := prod_norm_mul_gamma_le_gamma_add (1 - s) 13
+    have hReEq17 : (1 - s + ((13 : ℕ) : ℂ)).re = 14 - s.re := by
       simp only [Complex.add_re, Complex.sub_re, Complex.one_re, Complex.natCast_re]
       norm_num
       ring
     have h2 : ‖Complex.Gamma (1 - s + ((13 : ℕ) : ℂ))‖ ≤ Real.Gamma (14 - s.re) := by
-      rw [← hTailBound]
-      exact norm_Gamma_le_Gamma_re (by rw [hTailBound]; linarith)
+      rw [← hReEq17]
+      exact norm_Gamma_le_Gamma_re (by rw [hReEq17]; linarith)
     have h3 : Real.Gamma (14 - s.re) ≤ Real.Gamma 14 :=
       Real.Gamma_strictMonoOn_Ici.monotoneOn (by simp only [Set.mem_Ici]; linarith)
         (by simp only [Set.mem_Ici]; norm_num) (by linarith)
@@ -258,14 +258,14 @@ private theorem norm_inv_gamma_le_exp_near_real_axis {s : ℂ} (h0 : 0 ≤ s.re)
       rw [show (14 : ℝ) = ((13 : ℕ) : ℝ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
     have h5 : ‖Complex.Gamma (1 - s)‖ * (‖(n : ℂ) - s‖ / 2 ^ 12) ≤
         ‖Complex.Gamma (1 - s)‖ * ∏ k ∈ Finset.range 13, ‖1 - s + k‖ :=
-      mul_le_mul_of_nonneg_left hProdBound (norm_nonneg _)
-    exact h5.trans ((mul_comm _ _).le.trans (hFirst.trans (h2.trans (h3.trans h4.le))))
+      mul_le_mul_of_nonneg_left hProdGe2 (norm_nonneg _)
+    exact h5.trans ((mul_comm _ _).le.trans (hRecur.trans (h2.trans (h3.trans h4.le))))
   have hSinBound := norm_sin_pi_mul_le_dist_nat h1 n
   rw [norm_sub_rev] at hSinBound
   have hG := norm_nonneg (Complex.Gamma (1 - s))
   have hpi := Real.pi_pos
   calc ‖(Complex.Gamma s)⁻¹‖ ≤ ‖Complex.Gamma (1 - s)‖ * ‖Complex.sin (π * s)‖ / π :=
-        norm_inv_gamma_le_reflection hsAux5
+        norm_inv_gamma_le_reflection hSinNe
     _ ≤ ‖Complex.Gamma (1 - s)‖ * (π * Real.exp π * ‖(n : ℂ) - s‖) / π := by gcongr
     _ = 2 ^ 12 * (‖Complex.Gamma (1 - s)‖ * (‖(n : ℂ) - s‖ / 2 ^ 12)) * Real.exp π := by
         field_simp
@@ -279,17 +279,17 @@ theorem explicit_inv_gamma_bound_by_shifts : InvGammaGrowthStatement := by
   have ht := abs_nonneg s.im
   rcases le_or_gt |s.im| 1 with h1 | h1
   · exact (norm_inv_gamma_le_exp_near_real_axis h0 h12 h1).trans (Real.exp_le_exp.mpr (by nlinarith))
-  · have hsAux5 : Complex.sin (π * s) ≠ 0 := by
+  · have hSinNe : Complex.sin (π * s) ≠ 0 := by
       refine sin_pi_mul_ne_zero_of_not_int fun k hk => ?_
       have := congrArg Complex.im hk
       simp only [Complex.intCast_im] at this
       rw [this, abs_zero] at h1
       norm_num at h1
-    have hProdBound : 1 ≤ ∏ k ∈ Finset.range 14, ‖1 - s + k‖ := by
+    have hProdGe2 : 1 ≤ ∏ k ∈ Finset.range 14, ‖1 - s + k‖ := by
       refine one_le_shift_prod_of_one_le_factors fun k =>
         h1.le.trans (le_of_eq_of_le ?_ (Complex.abs_im_le_norm _))
       simp
-    refine (norm_inv_gamma_le_factorial_mul_exp hsAux5 (by linarith) (by linarith) hProdBound).trans ?_
+    refine (norm_inv_gamma_le_factorial_mul_exp hSinNe (by linarith) (by linarith) hProdGe2).trans ?_
     refine (factorial_fifteen_mul_exp_le_exp ht).trans (Real.exp_le_exp.mpr ?_)
     nlinarith
 

@@ -22,9 +22,9 @@ theorem etale_aeval_quotient {R B : Type} [CommRing R] [CommRing B] [Algebra R B
   set J := I.map (algebraMap R B) with hJDef2
   set φ : R[X] →+* B := (aeval z : R[X] →ₐ[R] B).toRingHom with hφ
   set π : R[X] →+* (R ⧸ I)[X] := mapRingHom (Ideal.Quotient.mk I) with hπ
-  let hBIndepPair : Algebra R[X] B := φ.toAlgebra
+  let algRX : Algebra R[X] B := φ.toAlgebra
   let iK : Algebra R[X] (R ⧸ I)[X] := π.toAlgebra
-  let hQIndep : Algebra R[X] (B ⧸ J) := ((Ideal.Quotient.mk J).comp φ).toAlgebra
+  let algQuot : Algebra R[X] (B ⧸ J) := ((Ideal.Quotient.mk J).comp φ).toAlgebra
   have : Algebra.Etale R[X] B := RingHom.Etale.toAlgebra h
   have hbase : (algebraMap (R ⧸ I)[X] ((R ⧸ I)[X] ⊗[R[X]] B)).Etale :=
     RingHom.etale_algebraMap.mpr inferInstance
@@ -64,7 +64,7 @@ theorem etale_aeval_quotient {R B : Type} [CommRing R] [CommRing B] [Algebra R B
     show (Algebra.TensorProduct.productMap f g) ((1 : (R ⧸ I)[X]) ⊗ₜ[R[X]] b) = _
     rw [Algebra.TensorProduct.productMap_apply_tmul, map_one, one_mul]
     rfl
-  have hGBound2 : G.comp F = RingHom.id _ := by
+  have hCompId : G.comp F = RingHom.id _ := by
     refine RingHom.ext fun t => ?_
     induction t using TensorProduct.inductionOn with
     | tmul p b =>
@@ -75,18 +75,18 @@ theorem etale_aeval_quotient {R B : Type} [CommRing R] [CommRing B] [Algebra R B
       have e2 : g b = Ideal.Quotient.mk J b := rfl
       rw [e1, e2, ← map_mul]
       show ι (φ q * b) = _
-      have e3 : φ q * b = q • b := (Algebra.smul_def q b).symm
-      have hEstimate12 : map (Ideal.Quotient.mk I) q = q • (1 : (R ⧸ I)[X]) := by
+      have hSmulEq : φ q * b = q • b := (Algebra.smul_def q b).symm
+      have hMapEq : map (Ideal.Quotient.mk I) q = q • (1 : (R ⧸ I)[X]) := by
         rw [Algebra.smul_def, mul_one]; rfl
-      rw [e3, hEstimate12]
+      rw [hSmulEq, hMapEq]
       show (1 : (R ⧸ I)[X]) ⊗ₜ[R[X]] (q • b) = (q • (1 : (R ⧸ I)[X])) ⊗ₜ[R[X]] b
       rw [smul_tmul]
     | add x y hx hy =>
       simp only [RingHom.comp_apply, RingHom.id_apply] at hx hy ⊢
       rw [map_add, map_add, hx, hy]
-  let e : (R ⧸ I)[X] ⊗[R[X]] B ≃+* B ⧸ J := RingEquiv.ofRingHom F G hFG hGBound2
-  have hLimit := RingHom.Etale.respectsIso.1 _ e hbase
-  convert hLimit using 1
+  let e : (R ⧸ I)[X] ⊗[R[X]] B ≃+* B ⧸ J := RingEquiv.ofRingHom F G hFG hCompId
+  have hEtale10 := RingHom.Etale.respectsIso.1 _ e hbase
+  convert hEtale10 using 1
   refine RingHom.ext fun p => ?_
   show aeval (Ideal.Quotient.mk J z) p = F (algebraMap _ _ p)
   rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
@@ -97,62 +97,62 @@ theorem etale_aeval_quotient {R B : Type} [CommRing R] [CommRing B] [Algebra R B
 end chart_reduction_etale
 
 theorem chart_reduction_etale : ComponentReductionOfGenericRoots := by
-  intro hRepr2 hXBound5 hComp M Γ c hc hVAux4
-  obtain ⟨-, hNotMem, hLimit⟩ := M.atlas.chart2 c hc
-  obtain ⟨-, -, -, -, hch⟩ := hRepr2 M Γ
+  intro hRepr hXBound hComp M Γ c hc hVAux
+  obtain ⟨-, hNotMem, hEtale10⟩ := M.atlas.chart2 c hc
+  obtain ⟨-, -, -, -, hch⟩ := hRepr M Γ
   set J : Ideal c.1 := (IsLocalRing.maximalIdeal M.O).map (algebraMap M.O c.1) with hJDef2
   let ι : c.1 →+* Γ.V :=
-    { toFun := fun b => ⟨b.1, hVAux4 b.2⟩
+    { toFun := fun b => ⟨b.1, hVAux b.2⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
-  let evalMap7 : c.1 →+* Γ.L := Γ.ρ.comp ι
-  have hKer : ∀ b ∈ J, evalMap7 b = 0 := by
-    have hle : J ≤ RingHom.ker evalMap7 := by
+  let evalMap : c.1 →+* Γ.L := Γ.ρ.comp ι
+  have hEvalVanish : ∀ b ∈ J, evalMap b = 0 := by
+    have hle : J ≤ RingHom.ker evalMap := by
       rw [hJDef2, Ideal.map_le_iff_le_comap]
       intro r hr
       rw [Ideal.mem_comap, RingHom.mem_ker]
       show Γ.ρ ⟨_, Γ.base r⟩ = 0
       rw [Γ.const r, (IsLocalRing.residue_eq_zero_iff r).mpr hr, map_zero]
     exact fun b hb => hle hb
-  let inducedMap2 : c.1 ⧸ J →+* Γ.L := Ideal.Quotient.lift J evalMap7 hKer
+  let liftMap : c.1 ⧸ J →+* Γ.L := Ideal.Quotient.lift J evalMap hEvalVanish
   let _ : Algebra M.residueField4 (c.1 ⧸ J) := Ideal.Quotient.algebraQuotientMapQuotient
   let χ : (c.1 ⧸ J) →ₐ[M.residueField4] Γ.L :=
-    { inducedMap2 with
+    { liftMap with
       commutes' := by
         intro x
         obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-        show inducedMap2 (algebraMap (M.O ⧸ IsLocalRing.maximalIdeal M.O) (c.1 ⧸ J)
+        show liftMap (algebraMap (M.O ⧸ IsLocalRing.maximalIdeal M.O) (c.1 ⧸ J)
           (Ideal.Quotient.mk _ r)) = _
         rw [Ideal.Quotient.algebraMap_quotient_map_quotient]
         show Γ.ρ ⟨_, Γ.base r⟩ = _
         rw [Γ.const r]
         rfl }
   have hχ : ∀ b : c.1, χ (Ideal.Quotient.mk J b) = Γ.ρ (ι b) := fun _ => rfl
-  have hMaxIdealAux := chart_reduction_etale.etale_aeval_quotient (IsLocalRing.maximalIdeal M.O) (⟨c.2, hNotMem⟩ : c.1) hLimit
-  have hStepError : Transcendental M.residueField4 (χ (Ideal.Quotient.mk J ⟨c.2, hNotMem⟩)) :=
-    (hch c hc hVAux4).2 ⟨c.2, hVAux4 hNotMem⟩ rfl
-  have hRatioBound : IsFractionRing χ.range Γ.L := by
+  have hMaxIdealAux := chart_reduction_etale.etale_aeval_quotient (IsLocalRing.maximalIdeal M.O) (⟨c.2, hNotMem⟩ : c.1) hEtale10
+  have hTranscendental : Transcendental M.residueField4 (χ (Ideal.Quotient.mk J ⟨c.2, hNotMem⟩)) :=
+    (hch c hc hVAux).2 ⟨c.2, hVAux hNotMem⟩ rfl
+  have hFractionRing : IsFractionRing χ.range Γ.L := by
     have : FaithfulSMul χ.range Γ.L :=
       (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
     refine IsFractionRing.of_field _ _ fun w => ?_
     obtain ⟨f, rfl⟩ := Γ.surjective_to_field w
-    obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := (hch c hc hVAux4).1 f.1 f.2
-    have hRhoAux5 : Γ.ρ ⟨s, hVAux4 hs⟩ ≠ 0 := by
+    obtain ⟨s, hs, hv, hsSpec⟩ := (hch c hc hVAux).1 f.1 f.2
+    have hRhoNonzero : Γ.ρ ⟨s, hVAux hs⟩ ≠ 0 := by
       intro h0
-      have h1 := ((hComp M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1 ⟨s, hVAux4 hs⟩).mp h0
-      rw [hWitness] at h1
+      have h1 := ((hComp M.K Γ.L Γ.V Γ.ρ ⊤ Γ.surjective_to_field).1 ⟨s, hVAux hs⟩).mp h0
+      rw [hv] at h1
       exact lt_irrefl _ h1
-    refine ⟨⟨χ (Ideal.Quotient.mk J ⟨s * f.1, hMulEvalBound⟩), ⟨_, rfl⟩⟩,
+    refine ⟨⟨χ (Ideal.Quotient.mk J ⟨s * f.1, hsSpec⟩), ⟨_, rfl⟩⟩,
       ⟨χ (Ideal.Quotient.mk J ⟨s, hs⟩), ⟨_, rfl⟩⟩, ?_⟩
-    show Γ.ρ f = Γ.ρ ⟨s * f.1, hVAux4 hMulEvalBound⟩ / Γ.ρ ⟨s, hVAux4 hs⟩
-    rw [eq_div_iff hRhoAux5]
-    have hsf' : (⟨s * f.1, hVAux4 hMulEvalBound⟩ : Γ.V) = ⟨s, hVAux4 hs⟩ * f := rfl
+    show Γ.ρ f = Γ.ρ ⟨s * f.1, hVAux hsSpec⟩ / Γ.ρ ⟨s, hVAux hs⟩
+    rw [eq_div_iff hRhoNonzero]
+    have hsf' : (⟨s * f.1, hVAux hsSpec⟩ : Γ.V) = ⟨s, hVAux hs⟩ * f := rfl
     rw [hsf', map_mul, mul_comm]
-  obtain ⟨hCover3, -, -, e, he, hKerEq8⟩ :=
-    hXBound5 M.residueField4 (c.1 ⧸ J) Γ.L (Ideal.Quotient.mk J ⟨c.2, hNotMem⟩) χ hMaxIdealAux hStepError hRatioBound
-  refine ⟨⟨χ.range, ?_, hCover3⟩, ?_⟩
+  obtain ⟨hChiProp, -, -, e, he, hKerEq⟩ :=
+    hXBound M.residueField4 (c.1 ⧸ J) Γ.L (Ideal.Quotient.mk J ⟨c.2, hNotMem⟩) χ hMaxIdealAux hTranscendental hFractionRing
+  refine ⟨⟨χ.range, ?_, hChiProp⟩, ?_⟩
   · ext w
     rw [AlgHom.coe_range]
     constructor
@@ -161,31 +161,31 @@ theorem chart_reduction_etale : ComponentReductionOfGenericRoots := by
       exact ⟨ι b, b.2, rfl⟩
     · rintro ⟨f, hf, rfl⟩
       exact ⟨Ideal.Quotient.mk J ⟨f.1, hf⟩, rfl⟩
-  · obtain ⟨prodB, hNonneg6⟩ := Ideal.Quotient.mk_surjective (1 - e)
+  · obtain ⟨oneSubLift, hLiftEq⟩ := Ideal.Quotient.mk_surjective (1 - e)
     have hChiE : χ e = 0 := by
-      have : e ∈ RingHom.ker χ := by rw [hKerEq8]; exact Ideal.subset_span rfl
+      have : e ∈ RingHom.ker χ := by rw [hKerEq]; exact Ideal.subset_span rfl
       exact this
-    refine ⟨ι prodB, prodB.2, ?_, ?_⟩
-    · rw [← hχ, hNonneg6, map_sub, map_one, hChiE, sub_zero]
-    · intro f hf hRhoEval
-      have hmem : Ideal.Quotient.mk J ⟨f.1, hf⟩ ∈ RingHom.ker χ := hRhoEval
-      rw [hKerEq8, Ideal.mem_span_singleton'] at hmem
+    refine ⟨ι oneSubLift, oneSubLift.2, ?_, ?_⟩
+    · rw [← hχ, hLiftEq, map_sub, map_one, hChiE, sub_zero]
+    · intro f hf hfKer
+      have hmem : Ideal.Quotient.mk J ⟨f.1, hf⟩ ∈ RingHom.ker χ := hfKer
+      rw [hKerEq, Ideal.mem_span_singleton'] at hmem
       obtain ⟨t, ht⟩ := hmem
-      have h0 : Ideal.Quotient.mk J (prodB * ⟨f.1, hf⟩) = 0 := by
-        rw [map_mul, hNonneg6, ← ht]
+      have h0 : Ideal.Quotient.mk J (oneSubLift * ⟨f.1, hf⟩) = 0 := by
+        rw [map_mul, hLiftEq, ← ht]
         calc (1 - e) * (t * e) = t * (e - e * e) := by ring
           _ = 0 := by rw [he.eq, sub_self, mul_zero]
       rw [Ideal.Quotient.eq_zero_iff_mem] at h0
       obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible M.O
-      have hIndexJ : J = Ideal.span {algebraMap M.O c.1 ϖ} := by
+      have hJEq : J = Ideal.span {algebraMap M.O c.1 ϖ} := by
         rw [hJDef2, hϖ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton]
-      rw [hIndexJ, Ideal.mem_span_singleton'] at h0
+      rw [hJEq, Ideal.mem_span_singleton'] at h0
       obtain ⟨b', hb'⟩ := h0
       refine ⟨ϖ, ?_, b'.1, b'.2, ?_⟩
       · rw [hϖ.maximalIdeal_eq]
         exact Ideal.mem_span_singleton_self ϖ
       · rw [Algebra.smul_def]
-        calc (ι prodB).1 * f.1 = ((prodB * ⟨f.1, hf⟩ : c.1) : M.K) := rfl
+        calc (ι oneSubLift).1 * f.1 = ((oneSubLift * ⟨f.1, hf⟩ : c.1) : M.K) := rfl
           _ = ((b' * algebraMap M.O c.1 ϖ : c.1) : M.K) := by rw [hb']
           _ = algebraMap M.O M.K ϖ * b'.1 := by rw [mul_comm]; rfl
 

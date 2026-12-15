@@ -49,10 +49,10 @@ private lemma summable_qseries_norms_at_height {g : ℍ → ℂ} {h : ℝ} {b : 
     refine this.congr fun n => ?_
     rw [norm_qseries_term]
     simp [τ₀, hs]
-  have hRealization : ∀ᶠ n in atTop, ‖b n‖ * s ^ n ≤ 1 :=
+  have hEventuallyLe : ∀ᶠ n in atTop, ‖b n‖ * s ^ n ≤ 1 :=
     ht.eventually (ge_mem_nhds zero_lt_one)
   refine Summable.of_norm_bounded_eventually_nat (summable_geometric_of_lt_one hs0 hs1) ?_
-  filter_upwards [hRealization] with n hn
+  filter_upwards [hEventuallyLe] with n hn
   rw [hsq, mul_pow, ← mul_assoc, Real.norm_of_nonneg (by positivity)]
   calc ‖b n‖ * s ^ n * s ^ n ≤ 1 * s ^ n := by gcongr
     _ = s ^ n := one_mul _
@@ -75,7 +75,7 @@ private lemma integral_qseries_terms_orthogonal {h : ℝ} (hh : 0 < h) (b : ℕ 
         conj (b n * Function.Periodic.qParam h (x + y * Complex.I) ^ n) =
       if m = n then ((h * (‖b m‖ * rexp (-2 * π * y / h) ^ m) ^ 2 : ℝ) : ℂ) else 0 := by
   set t := rexp (-2 * π * y / h) with ht
-  have hhNonneg2 : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh.ne'
+  have hhNeZero : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh.ne'
   have hq : ∀ x : ℝ, Function.Periodic.qParam h (x + y * Complex.I) =
       (t : ℂ) * Complex.exp (2 * π * Complex.I / h * x) := by
     intro x
@@ -90,7 +90,7 @@ private lemma integral_qseries_terms_orthogonal {h : ℝ} (hh : 0 < h) (b : ℕ 
     congr 1
     simp only [map_mul, map_div₀, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
     ring
-  have hProdBound : ∀ x : ℝ, b m * Function.Periodic.qParam h (x + y * Complex.I) ^ m *
+  have hTermEq : ∀ x : ℝ, b m * Function.Periodic.qParam h (x + y * Complex.I) ^ m *
         conj (b n * Function.Periodic.qParam h (x + y * Complex.I) ^ n) =
       b m * conj (b n) * (t : ℂ) ^ (m + n) *
         Complex.exp (((m : ℂ) - n) * (2 * π * Complex.I / h) * x) := by
@@ -105,7 +105,7 @@ private lemma integral_qseries_terms_orthogonal {h : ℝ} (hh : 0 < h) (b : ℕ 
       ring
     rw [pow_add]
     linear_combination (b m * conj (b n) * (t : ℂ) ^ m * (t : ℂ) ^ n) * he
-  simp_rw [hProdBound]
+  simp_rw [hTermEq]
   rw [intervalIntegral.integral_const_mul]
   split_ifs with hmn
   · subst hmn
@@ -119,7 +119,7 @@ private lemma integral_qseries_terms_orthogonal {h : ℝ} (hh : 0 < h) (b : ℕ 
       · rw [sub_ne_zero]
         exact_mod_cast hmn
       · have : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr pi_ne_zero
-        simp [this, hhNonneg2, Complex.I_ne_zero]
+        simp [this, hhNeZero, Complex.I_ne_zero]
     rw [integral_exp_mul_complex hc0]
     have hch : ((m : ℂ) - n) * (2 * π * Complex.I / h) * (h : ℝ) =
         (((m : ℤ) - n : ℤ) : ℂ) * (2 * π * Complex.I) := by
@@ -141,20 +141,20 @@ private lemma has_sum_horizontal_norm_sq_integral {h : ℝ} (hh : 0 < h) {b : �
     simp
   have hcu : ∀ n, Continuous (u n) := fun n => (continuous_qseries_term h b n).comp (by fun_prop)
   have hsn : ∀ x, Summable fun n => ‖u n x‖ := fun x => by simpa only [hnorm] using hs
-  have hFourK : ∀ x, Summable fun n => ‖conj (u n x)‖ := fun x => by
+  have hConjSummable : ∀ x, Summable fun n => ‖conj (u n x)‖ := fun x => by
     simpa only [Complex.norm_conj] using hsn x
   have hlim : ∀ x : ℝ, HasSum (fun p : ℕ × ℕ => u p.1 x * conj (u p.2 x))
       (((‖qSeriesSum h b (x + y * Complex.I)‖ ^ 2 : ℝ)) : ℂ) := by
     intro x
-    have h1 := summable_mul_of_summable_norm (hsn x) (hFourK x)
+    have h1 := summable_mul_of_summable_norm (hsn x) (hConjSummable x)
     convert h1.hasSum using 1
-    rw [← tsum_mul_tsum_of_summable_norm (hsn x) (hFourK x), ← Complex.conj_tsum]
+    rw [← tsum_mul_tsum_of_summable_norm (hsn x) (hConjSummable x), ← Complex.conj_tsum]
     push_cast
     rw [← Complex.mul_conj']
     rfl
   have hs' : Summable fun n => ‖‖b n‖ * t ^ n‖ := by
     simpa only [Real.norm_eq_abs] using hs.abs
-  have hBounded3 : Summable fun p : ℕ × ℕ => (‖b p.1‖ * t ^ p.1) * (‖b p.2‖ * t ^ p.2) :=
+  have hProdSummable : Summable fun p : ℕ × ℕ => (‖b p.1‖ * t ^ p.1) * (‖b p.2‖ * t ^ p.2) :=
     summable_mul_of_summable_norm hs' hs'
   have hint := intervalIntegral.hasSum_integral_of_dominated_convergence (μ := volume) (a := 0) (b := h)
     (F := fun (p : ℕ × ℕ) x => u p.1 x * conj (u p.2 x))
@@ -162,12 +162,12 @@ private lemma has_sum_horizontal_norm_sq_integral {h : ℝ} (hh : 0 < h) {b : �
     (fun p _ => (‖b p.1‖ * t ^ p.1) * (‖b p.2‖ * t ^ p.2))
     (fun p => ((hcu p.1).mul (Complex.continuous_conj.comp (hcu p.2))).aestronglyMeasurable)
     (fun p => Eventually.of_forall fun x _ => by rw [norm_mul, Complex.norm_conj, hnorm, hnorm])
-    (Eventually.of_forall fun x _ => hBounded3) intervalIntegrable_const
+    (Eventually.of_forall fun x _ => hProdSummable) intervalIntegrable_const
     (Eventually.of_forall fun x _ => hlim x)
-  have hVal2 : ∀ p : ℕ × ℕ, ∫ x in (0 : ℝ)..h, u p.1 x * conj (u p.2 x) =
+  have hIntegralEq : ∀ p : ℕ × ℕ, ∫ x in (0 : ℝ)..h, u p.1 x * conj (u p.2 x) =
       if p.1 = p.2 then ((h * (‖b p.1‖ * t ^ p.1) ^ 2 : ℝ) : ℂ) else 0 :=
     fun p => integral_qseries_terms_orthogonal hh b y p.1 p.2
-  simp only [hVal2, intervalIntegral.integral_ofReal] at hint
+  simp only [hIntegralEq, intervalIntegral.integral_ofReal] at hint
   rw [← Complex.hasSum_ofReal]
   have hinj : Function.Injective fun n : ℕ => (n, n) := fun a c hac => congrArg Prod.fst hac
   rw [← hinj.hasSum_iff] at hint
@@ -187,30 +187,30 @@ private lemma qseries_norm_sq_eq_exp (h y : ℝ) (b : ℕ → ℂ) (n : ℕ) :
   rw [this]
   ring
 
-private lemma lintegral_qseries_norm_sq_term {h : ℝ} (hh : 0 < h) {b : ℕ → ℂ} (hNonneg6 : b 0 = 0) (Y : ℝ) (n : ℕ) :
+private lemma lintegral_qseries_norm_sq_term {h : ℝ} (hh : 0 < h) {b : ℕ → ℂ} (hbZero18 : b 0 = 0) (Y : ℝ) (n : ℕ) :
     ∫⁻ y in Ici Y, ENNReal.ofReal (h * (‖b n‖ * rexp (-2 * π * y / h) ^ n) ^ 2) =
       ENNReal.ofReal (h ^ 2 * ‖b n‖ ^ 2 * rexp (-4 * π * n * Y / h) / (4 * π * n)) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [hNonneg6]
+  · simp [hbZero18]
   set k : ℝ := 4 * π * n / h with hk
-  have hkReal : 0 < k := by positivity
-  have hExp : ∀ y : ℝ, -4 * π * n * y / h = -k * y := fun y => by
+  have hkPos : 0 < k := by positivity
+  have hExpArg : ∀ y : ℝ, -4 * π * n * y / h = -k * y := fun y => by
     rw [hk]
     ring
-  simp_rw [qseries_norm_sq_eq_exp, hExp]
+  simp_rw [qseries_norm_sq_eq_exp, hExpArg]
   rw [← Measure.restrict_congr_set Ioi_ae_eq_Ici, ← ofReal_integral_eq_lintegral_ofReal]
   · rw [integral_const_mul, integral_exp_mul_Ioi (by linarith : -k < 0)]
     congr 1
     rw [hk]
     field_simp
-  · exact (exp_neg_integrableOn_Ioi Y hkReal).const_mul _
+  · exact (exp_neg_integrableOn_Ioi Y hkPos).const_mul _
   · exact Eventually.of_forall fun y => mul_nonneg (by positivity) (exp_pos _).le
 
 theorem qexp_strip_integral_eq_tsum : StripParsevalFormula := by
-  intro g h Y b hh hY hNonneg6 hg
+  intro g h Y b hh hY hbZero18 hg
   have hsY := summable_qseries_norms_at_height hh hg hY
   set P : Set (ℝ × ℝ) := Ico 0 h ×ˢ Ici Y with hP
-  have hPm : MeasurableSet P := measurableSet_Ico.prod measurableSet_Ici
+  have hPMeas : MeasurableSet P := measurableSet_Ico.prod measurableSet_Ici
   have himage : ((↑) : ℍ → ℂ) '' truncatedVerticalStrip h Y = Complex.measurableEquivRealProd ⁻¹' P := by
     ext z
     simp only [mem_image, mem_preimage, Complex.measurableEquivRealProd_apply, hP, mem_prod, mem_Ico,
@@ -221,14 +221,14 @@ theorem qexp_strip_integral_eq_tsum : StripParsevalFormula := by
     · rintro ⟨⟨h1, h2⟩, h3⟩
       exact ⟨⟨z, lt_of_lt_of_le hY h3⟩, ⟨h1, h2, h3⟩, rfl⟩
   set Φ : ℝ × ℝ → ℝ≥0∞ := fun p => ‖qSeriesSum h b (p.1 + p.2 * Complex.I)‖ₑ ^ 2 with hΦ
-  have hMass : squareNormIntegral g (truncatedVerticalStrip h Y) = ∫⁻ p in P, Φ p := by
+  have hNormIntegralEq : squareNormIntegral g (truncatedVerticalStrip h Y) = ∫⁻ p in P, Φ p := by
     rw [squareNormIntegral, himage, ← Complex.volume_preserving_equiv_real_prod.setLIntegral_comp_preimage_emb
       Complex.measurableEquivRealProd.measurableEmbedding]
-    refine setLIntegral_congr_fun (Complex.measurableEquivRealProd.measurable hPm) ?_
+    refine setLIntegral_congr_fun (Complex.measurableEquivRealProd.measurable hPMeas) ?_
     intro z hz
-    have hMapAux4 : 0 < z.im := lt_of_lt_of_le hY hz.2
+    have hImPos : 0 < z.im := lt_of_lt_of_le hY hz.2
     simp only [hΦ, Complex.measurableEquivRealProd_apply, Complex.re_add_im]
-    rw [ofComplex_apply_of_im_pos hMapAux4, ← (hg ⟨z, hMapAux4⟩).tsum_eq]
+    rw [ofComplex_apply_of_im_pos hImPos, ← (hg ⟨z, hImPos⟩).tsum_eq]
     rfl
   have h1 : ContinuousOn (qSeriesSum h b) {z : ℂ | Y ≤ z.im} := continuous_on_qseries_above_height hh hsY
   have hcont : ContinuousOn Φ P := by
@@ -236,7 +236,7 @@ theorem qexp_strip_integral_eq_tsum : StripParsevalFormula := by
       h1.comp (by fun_prop : Continuous fun p : ℝ × ℝ => (p.1 : ℂ) + p.2 * Complex.I).continuousOn
         (fun p hp => by simpa using hp.2)
     exact ((ENNReal.continuous_pow 2).comp continuous_enorm).comp_continuousOn h2
-  have hSAux : ∀ y ∈ Ici Y, ∫⁻ x in Ico 0 h, Φ (x, y) =
+  have hInnerIntegral : ∀ y ∈ Ici Y, ∫⁻ x in Ico 0 h, Φ (x, y) =
       ENNReal.ofReal (∑' n : ℕ, h * (‖b n‖ * rexp (-2 * π * y / h) ^ n) ^ 2) := by
     intro y hy
     have hy0 : 0 < y := lt_of_lt_of_le hY hy
@@ -250,10 +250,10 @@ theorem qexp_strip_integral_eq_tsum : StripParsevalFormula := by
       rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
     · exact (hc.norm.pow 2).integrableOn_Ioc
     · exact Eventually.of_forall fun x => sq_nonneg _
-  have hMainBound : squareNormIntegral g (truncatedVerticalStrip h Y) =
+  have hNormSumEq : squareNormIntegral g (truncatedVerticalStrip h Y) =
       ∑' n : ℕ, ENNReal.ofReal (h ^ 2 * ‖b n‖ ^ 2 * rexp (-4 * π * n * Y / h) / (4 * π * n)) := by
-    rw [hMass, hP, Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod_symm _ ?_]
-    · rw [setLIntegral_congr_fun measurableSet_Ici hSAux]
+    rw [hNormIntegralEq, hP, Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod_symm _ ?_]
+    · rw [setLIntegral_congr_fun measurableSet_Ici hInnerIntegral]
       have hsum : ∀ y ∈ Ici Y,
           ENNReal.ofReal (∑' n : ℕ, h * (‖b n‖ * rexp (-2 * π * y / h) ^ n) ^ 2) =
             ∑' n : ℕ, ENNReal.ofReal (h * (‖b n‖ * rexp (-2 * π * y / h) ^ n) ^ 2) :=
@@ -265,17 +265,17 @@ theorem qexp_strip_integral_eq_tsum : StripParsevalFormula := by
         (ENNReal.continuous_ofReal.comp (by fun_prop :
           Continuous fun y : ℝ => h * (‖b n‖ * rexp (-2 * π * y / h) ^ n) ^ 2)).measurable.aemeasurable
       rw [setLIntegral_congr_fun measurableSet_Ici hsum, lintegral_tsum hmeas]
-      exact tsum_congr fun n => lintegral_qseries_norm_sq_term hh hNonneg6 Y n
+      exact tsum_congr fun n => lintegral_qseries_norm_sq_term hh hbZero18 Y n
     · rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
-      exact hcont.aemeasurable hPm
-  refine ⟨hMainBound, ?_⟩
-  rw [hMainBound, ← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)]
+      exact hcont.aemeasurable hPMeas
+  refine ⟨hNormSumEq, ?_⟩
+  rw [hNormSumEq, ← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)]
   · exact ENNReal.ofReal_ne_top
   · refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
       ((has_sum_horizontal_norm_sq_integral hh hsY).summable.mul_left (h / (4 * π)))
     rw [qseries_norm_sq_eq_exp]
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [hNonneg6]
+    · simp [hbZero18]
     calc h ^ 2 * ‖b n‖ ^ 2 * rexp (-4 * π * n * Y / h) / (4 * π * n)
         ≤ h ^ 2 * ‖b n‖ ^ 2 * rexp (-4 * π * n * Y / h) / (4 * π) :=
           div_le_div_of_nonneg_left (by positivity) (by positivity)

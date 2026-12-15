@@ -19,10 +19,10 @@ private theorem eq_const_mul_of_dvd_same_degree {F : Type} [Field F] {δ : ℕ} 
   obtain ⟨q, rfl⟩ := hd
   by_cases h0 : f * q = 0
   · exact ⟨0, by rw [h0, C_0, zero_mul]⟩
-  have hfNeZero2 : f ≠ 0 := left_ne_zero_of_mul h0
-  have hqPos2 : q ≠ 0 := right_ne_zero_of_mul h0
-  have hdeg := totalDegree_mul_of_isDomain hfNeZero2 hqPos2
-  rw [hP.totalDegree h0, hf.totalDegree hfNeZero2] at hdeg
+  have hfNe : f ≠ 0 := left_ne_zero_of_mul h0
+  have hqNe : q ≠ 0 := right_ne_zero_of_mul h0
+  have hDegMul := totalDegree_mul_of_isDomain hfNe hqNe
+  rw [hP.totalDegree h0, hf.totalDegree hfNe] at hDegMul
   have hq : q = C (q.coeff 0) := totalDegree_eq_zero_iff_eq_C.mp (by omega)
   exact ⟨q.coeff 0, by rw [mul_comm, ← hq]⟩
 

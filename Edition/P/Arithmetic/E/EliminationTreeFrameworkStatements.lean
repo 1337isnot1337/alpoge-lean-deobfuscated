@@ -26,7 +26,7 @@ structure EliminationTree {CellAssignment : Type} [DecidableEq CellAssignment] (
   par : S → S
   pos : S → Fin s
   P : S → MvPolynomial (Option (Fin s)) ℤ
-  eval_specialized_root_eq_zero : root.1 = fun _ => none
+  rootLabelsNone : root.1 = fun _ => none
   det_ne_zero2 : ∀ β : S, 𝒟.det (cellEvaluation v β) ≠ 0 ∧ Small2 X b (P β)
   edge : ∀ β ≠ root, β.1 (pos β) ≠ none ∧ (par β).1 = Function.update β.1 (pos β) none ∧ aeval (extendedCellEval v β (pos β)) (P β) = 0 ∧
     aeval (extendedCellEval v β (pos β)) (pderiv none (P β)) ≠ 0 ∧ aeval (extendedCellEval v β (pos β)) (pderiv (some (pos β)) (P β)) ≠ 0 ∧

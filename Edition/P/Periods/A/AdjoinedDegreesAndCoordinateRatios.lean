@@ -16,7 +16,7 @@ theorem adjoin_finrank_le_pow_card {E Ω ι : Type} [Field E] [Field Ω] [Algebr
   have hint : ∀ i, IsIntegral E (x i) := fun i => by
     obtain ⟨P, hP, -, hx⟩ := h i
     exact (isAlgebraic_iff_isIntegral.mp ⟨P, hP, hx⟩)
-  have hBase4 : ∀ i, finrank E E⟮x i⟯ ≤ D := fun i => by
+  have hFinrankLeD : ∀ i, finrank E E⟮x i⟯ ≤ D := fun i => by
     obtain ⟨P, hP, hD, hx⟩ := h i
     rw [adjoin.finrank (hint i)]
     exact (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero E (x i) hP hx)).trans hD
@@ -30,7 +30,7 @@ theorem adjoin_finrank_le_pow_card {E Ω ι : Type} [Field E] [Field Ω] [Algebr
     | insert a s ha ih =>
       rw [Finset.coe_insert, Set.image_insert_eq, Set.insert_eq, adjoin_union,
         Finset.card_insert_of_notMem ha, pow_succ']
-      exact (finrank_sup_le _ _).trans (Nat.mul_le_mul (hBase4 a) ih)
+      exact (finrank_sup_le _ _).trans (Nat.mul_le_mul (hFinrankLeD a) ih)
   have := key Finset.univ
   rwa [Finset.coe_univ, Set.image_univ, Finset.card_univ] at this
 

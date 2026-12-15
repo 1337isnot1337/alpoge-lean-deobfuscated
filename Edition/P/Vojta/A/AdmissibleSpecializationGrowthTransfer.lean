@@ -56,7 +56,7 @@ private theorem exceptional_or_low_relation_mono {e e' : ℕ} {r r' : ℝ} (he :
 end GaussianRayAgreement
 
 theorem specialization_growth_transfer : AdmissibleSpecializationTransfer := by
-  intro G G' X g g₁ k J hG hg hg₁ hG' ⟨hsize, hLowerBound16, g', hg', hPolyBound, hExit⟩
+  intro G G' X g g₁ k J hG hg hg₁ hG' ⟨hsize, hLowerBound, g', hg', hPolyBound, hExit⟩
   have hIndexJ : 0 ≤ J := (Nat.cast_nonneg _).trans hPolyBound.1
   have h₁ : g₁ ≤ G^[k] g' := hg₁.trans (hG.iterate_growth_le_tower le_rfl hg')
   have h₂ : G (g' + g₁) ≤ G' g' := by
@@ -66,5 +66,5 @@ theorem specialization_growth_transfer : AdmissibleSpecializationTransfer := by
     ((hG.growth_le_step hg₁).trans (hG.iterate_growth_le_tower (by omega) le_rfl)).trans (hG' g le_rfl)
   have h₄ : J / ((g' + g₁ : ℕ) + 1 : ℝ) ≤ J / (g' + 1 : ℝ) :=
     div_le_div_of_nonneg_left hIndexJ (by positivity) (by push_cast; linarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)])
-  refine ⟨X.size_mono17 hg hsize, X.coordinate_height_bound_mono hg hIndexJ hLowerBound16, g' + g₁, by omega, X.polynomial_bound_antitone h₂ hPolyBound,
+  refine ⟨X.size_mono17 hg hsize, X.coordinate_height_bound_mono hg hIndexJ hLowerBound, g' + g₁, by omega, X.polynomial_bound_antitone h₂ hPolyBound,
     fun hx => hExit (X.exceptional_or_low_relation_mono h₃ h₄ hx)⟩

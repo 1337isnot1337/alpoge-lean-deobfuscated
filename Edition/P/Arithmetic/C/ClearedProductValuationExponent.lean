@@ -15,8 +15,8 @@ theorem valuation_bound_cleared_product {k K ι : Type} [Field k] [Field K] [Alg
     (hf : IsValuativelyBounded k b e f) : IsValuativelyBounded k τ (c * (e + 1)) (q ^ (e + 1) * f * x) := by
   intro O hk B hB hτ
   have hq' := hq O hk B hB hτ
-  have hEvalAux9 := hQXBounded O hk B hB hτ
-  obtain ⟨B', hOneLeProd5, hValLe13, hBoundAux11⟩ : ∃ B', 1 ≤ B' ∧ (∀ i, O.valuation (b i) ≤ B') ∧
+  have hBasisBound := hQXBounded O hk B hB hτ
+  obtain ⟨B', hOneLeB, hValLe13, hBoundAux11⟩ : ∃ B', 1 ≤ B' ∧ (∀ i, O.valuation (b i) ≤ B') ∧
       O.valuation q * B' ≤ B ^ c := by
     rcases isEmpty_or_nonempty ι with hι | hι
     · exact ⟨1, le_rfl, fun i => isEmptyElim i, by rw [mul_one]; exact hq'⟩
@@ -27,7 +27,7 @@ theorem valuation_bound_cleared_product {k K ι : Type} [Field k] [Field K] [Alg
         exact hqb i₀ O hk B hB hτ
       · rw [max_eq_left h, mul_one]
         exact hq'
-  have hf' : O.valuation f ≤ B' ^ e := hf O hk B' hOneLeProd5 hValLe13
+  have hf' : O.valuation f ≤ B' ^ e := hf O hk B' hOneLeB hValLe13
   calc O.valuation (q ^ (e + 1) * f * x)
       = O.valuation q ^ e * O.valuation f * O.valuation (q * x) := by
         rw [map_mul, map_mul, map_pow, map_mul, pow_succ]; ac_rfl

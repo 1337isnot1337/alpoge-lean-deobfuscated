@@ -22,12 +22,12 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
   c := ω.c
   homogeneous := ω.homogeneous
   glue _ _ _ _ _ h := absurd (h.2 ()).1 (by simp)
-  mvPolynomial_of_separately_polynomial _ _ _ _ _ h := absurd (h.2 ()).1 (by simp)
+  relationIff _ _ _ _ _ h := absurd (h.2 ()).1 (by simp)
 
 theorem DataOfSize2.Interface {g : ℕ} [NumberField k] {θ : k} [Fintype ι] {ω : importedLogForms ρ}
     (h : DataOfSize2 g θ ρ ω) : GeneratedCotangent2.DataOfSize2 g θ _ ω.Interface := by
-  obtain ⟨h1, h2, -, h4, h5, h6, -, hAuxBound⟩ := h
-  refine ⟨h1, h2, ?_, h4, h5, h6, fun _ => ⟨1, ArithmeticCore.V.Vojta.bounded_one g, map_one _⟩, hAuxBound⟩
+  obtain ⟨h1, h2, -, h4, h5, hValBounds, -, hAuxBound⟩ := h
+  refine ⟨h1, h2, ?_, h4, h5, hValBounds, fun _ => ⟨1, ArithmeticCore.V.Vojta.bounded_one g, map_one _⟩, hAuxBound⟩
   simp only [Fintype.card_unit]
   omega
 

@@ -48,19 +48,19 @@ theorem exists_nontrivial_linear_relation [Fintype β] {x : (Fin g → ℂ) → 
   let p : (Fin g → ℂ) × ℂ → Option β → ℂ := fun v => v.2 • x v.1
   have hPAnalytic (i : Option β) : AnalyticOnNhd ℂ (fun v => p v i) Set.univ := fun v _ =>
     analyticAt_snd.mul ((hAnalytic2 i v.1 trivial).comp analyticAt_fst)
-  have hQAux19 (R : MvPolynomial (Option β) ℂ) : AnalyticOnNhd ℂ (fun v => eval (p v) R) Set.univ :=
+  have hAnalyticEval (R : MvPolynomial (Option β) ℂ) : AnalyticOnNhd ℂ (fun v => eval (p v) R) Set.univ :=
     analyticOnNhd_eval2 (RingHom.id ℂ) hPAnalytic R
   have prime : ∀ Q Q' : MvPolynomial (Option β) ℂ, (∀ v, eval (p v) (Q * Q') = 0) →
       (∀ v, eval (p v) Q = 0) ∨ ∀ v, eval (p v) Q' = 0 := fun Q Q' h => by
     by_contra! H
     obtain ⟨⟨v, hWitness⟩, v', hv'⟩ := H
-    exact hv' (Torsion5.analytic_eq_zero_of_ne_zero_imp isOpen_univ isPreconnected_univ (hQAux19 Q) (hQAux19 Q') (Set.mem_univ v) hWitness
+    exact hv' (Torsion5.analytic_eq_zero_of_ne_zero_imp isOpen_univ isPreconnected_univ (hAnalyticEval Q) (hAnalyticEval Q') (Set.mem_univ v) hWitness
       (fun w _ hw => (mul_eq_zero.1 ((eval_mul ..).symm.trans (h w))).resolve_left hw) v' trivial)
   obtain ⟨R, _, _, _, y, ε, -, hy, ext⟩ := exists_coordinate_domain_of_prime ((0 : Fin g → ℂ), (1 : ℂ)) prime
   have value {κ : Type} (w : κ → R) (Q : MvPolynomial κ ℂ) (v) :
       ε v (aeval w Q) = eval (fun k => ε v (w k)) Q := AlgHom.congr_fun (comp_aeval w (ε v)) Q
-  have point_x_ne_of_ne_pm (w) : x w ≠ 0 := fun h0 => (nz w).elim fun μ hμ => hμ (congrFun h0 _)
-  have upperRay (m) (hm : m ∈ S) (c : ℂ) (z : Option β → ℂ) :
+  have hxNe (w) : x w ≠ 0 := fun h0 => (nz w).elim fun μ hμ => hμ (congrFun h0 _)
+  have hEvalSmul (m) (hm : m ∈ S) (c : ℂ) (z : Option β → ℂ) :
       eval (c • z) (rename Sigma.snd m) = eval₂ (RingHom.id ℂ) (fun i => c * z i.2) m := by
     rw [eval_rename]
     rfl
@@ -71,17 +71,17 @@ theorem exists_nontrivial_linear_relation [Fintype β] {x : (Fin g → ℂ) → 
     show eval (v.2 • x v.1) _ = 0
     rw [PeriodLatticeRealization.eval_smul_of_isHomogeneous (homogeneousComponent_isHomogeneous _ _)]
     refine mul_eq_zero_of_right _ (eval_homogeneousComponent_eq_zero_of_line (fun c => ?_) n)
-    rw [upperRay m hm]
-    exact (hS (fun _ => x v.1) fun _ => point_x_ne_of_ne_pm v.1).2 ⟨v.1, trivial, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
+    rw [hEvalSmul m hm]
+    exact (hS (fun _ => x v.1) fun _ => hxNe v.1).2 ⟨v.1, trivial, fun _ => ⟨1, (one_smul _ _).symm⟩⟩
       (fun _ => c) m hm
   have hl : ∀ z : Option β → ℂ, (∀ (Q : MvPolynomial (Option β) ℂ) d, Q.IsHomogeneous d → aeval y Q = 0 →
       eval z Q = 0) → (∀ μ, (Pi.single (some μ) (1 : ℂ) : Option β → ℂ) ⬝ᵥ z = 0) → z = 0 := fun z hz hl => by
     by_contra z₀
-    have hMemSet : VanishesOnScalings (RingHom.id ℂ) S (fun _ => z) := fun c m hm => by
+    have hHom : VanishesOnScalings (RingHom.id ℂ) S (fun _ => z) := fun c m hm => by
       change eval₂ (RingHom.id ℂ) (fun i => c () * z i.2) m = 0
-      rw [← upperRay m hm]
+      rw [← hEvalSmul m hm]
       exact eval_smul_eq_zero_of_homogeneousComponents (fun n => hz _ n (homogeneousComponent_isHomogeneous n _) (cone m hm n)) (c ())
-    obtain ⟨w, -, hw⟩ := (hS _ fun _ => z₀).1 hMemSet
+    obtain ⟨w, -, hw⟩ := (hS _ fun _ => z₀).1 hHom
     obtain ⟨c₀, hc⟩ := hw ()
     obtain ⟨μ, hμ⟩ := nz w
     have h1 : z (some μ) = 0 := by simpa [dotProduct, Pi.single_apply] using hl μ
@@ -101,7 +101,7 @@ theorem exists_nontrivial_linear_relation [Fintype β] {x : (Fin g → ℂ) → 
   choose Q hQ using fun k => mem (P.coeff k)
   refine ⟨P.natDegree, Q, fun u c => ?_⟩
   have hy0 : ε (u, c) (y none) = c * x u none := (hy _ _).trans (by simp [p])
-  have hCoeffBound (k) : ε (u, c) (algebraMap _ R (P.coeff k)) = eval (c • fun μ => x u (some μ)) (Q k) := by
+  have hEvalCoeff (k) : ε (u, c) (algebraMap _ R (P.coeff k)) = eval (c • fun μ => x u (some μ)) (Q k) := by
     rw [show algebraMap _ R (P.coeff k) = (P.coeff k : R) from rfl, hQ, value]
     refine congrArg (fun f => eval f (Q k)) (funext fun μ => ?_)
     rw [hy]
@@ -109,7 +109,7 @@ theorem exists_nontrivial_linear_relation [Fintype β] {x : (Fin g → ℂ) → 
   have e1 := congrArg (ε (u, c)) root
   rw [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, monic.coeff_natDegree, map_one, one_mul, map_add,
     map_sum, map_zero] at e1
-  simp only [map_mul, map_pow, hCoeffBound, hy0] at e1
+  simp only [map_mul, map_pow, hEvalCoeff, hy0] at e1
   rw [add_comm]
   exact e1
 
@@ -121,7 +121,7 @@ theorem eq_zero_of_monic_and_zero_transfer [Fintype β] {F : (Fin g → ℂ) →
     (rel : ∀ u (c : ℂ), (c * F u) ^ d + ∑ k ∈ Finset.range d, eval (c • M u) (Q k) * (c * F u) ^ k = 0) :
     F = 0 := by
   by_contra F₀
-  obtain ⟨u₀, hAux4⟩ := Function.ne_iff.1 F₀
+  obtain ⟨u₀, hu0⟩ := Function.ne_iff.1 F₀
   have hScaledMAnalytic (i) : AnalyticOnNhd ℂ (fun v : (Fin g → ℂ) × ℂ => v.2 * M v.1 i) Set.univ :=
     analyticOnNhd_of_differentiableOn2 isOpen_univ
       (differentiable_snd.mul ((differentiable_pi.1 hM i).comp differentiable_fst)).differentiableOn
@@ -154,7 +154,7 @@ theorem eq_zero_of_monic_and_zero_transfer [Fintype β] {F : (Fin g → ℂ) →
       funext w
       simp [Finset.sum_apply]
     exact Torsion5.analytic_eq_zero_of_ne_zero_imp isOpen_univ isPreconnected_univ hScaledFAnalytic hSumAnalytic
-      (v := (u₀, 1)) trivial (by simpa using hAux4) (fun v _ hWitness => (mul_eq_zero.1 (split v)).resolve_left hWitness)
+      (v := (u₀, 1)) trivial (by simpa using hu0) (fun v _ hWitness => (mul_eq_zero.1 (split v)).resolve_left hWitness)
       (u, c) trivial
 
 end PeriodLatticeRealization.ConcreteEstimates.DenseOrbitDetermines

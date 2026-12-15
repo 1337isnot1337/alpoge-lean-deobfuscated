@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Module Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.V
 
 namespace BasisSpecialization
@@ -44,9 +44,9 @@ theorem mem_and_val_sum2 {ι : Type} (s : Finset ι) (f : ι → R) (h : ∀ i �
   | empty => simp [val_zero2, w.A.zero_mem]
   | insert a s ha ih =>
     have ih := ih fun i hi => h i (Finset.mem_insert_of_mem hi)
-    have hfa2 := h a (Finset.mem_insert_self a s)
+    have hAtInserted := h a (Finset.mem_insert_self a s)
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact ⟨w.A.add_mem hfa2 ih.1, by rw [mem_and_val_add w hfa2 ih.1, ih.2]⟩
+    exact ⟨w.A.add_mem hAtInserted ih.1, by rw [mem_and_val_add w hAtInserted ih.1, ih.2]⟩
 
 theorem val_inv20 {x : R} (hx : x ∈ w.A) (hx' : x⁻¹ ∈ w.A) (h0 : x ≠ 0) : w.val x⁻¹ = (w.val x)⁻¹ := by
   have h := mem_and_val_mul w hx hx'
@@ -193,14 +193,14 @@ theorem coordinates_specialise_of_expansion [Fintype ι] (c : ι → K) (hc : �
   have h := (basis_coordinates_specialise (w := w) (t' := t') (F := F) b a).smul b (s := ⟨c a, hc a⟩) (hs a)
   exact h
 
-theorem coordinatesSpecialise.mul [Fintype ι] (hEvalEq4 : ∀ l l', coordinatesSpecialise F b w t' (b l * b l')) {x y : K}
+theorem coordinatesSpecialise.mul [Fintype ι] (hMulCoords : ∀ l l', coordinatesSpecialise F b w t' (b l * b l')) {x y : K}
     (hx : coordinatesSpecialise F b w t' x) (hy : coordinatesSpecialise F b w t' y) : coordinatesSpecialise F b w t' (x * y) := by
   have hbx : ∀ l, coordinatesSpecialise F b w t' (b l * y) := by
     intro l
     rw [← b.sum_repr y, Finset.mul_sum]
     refine sum_coordinates_specialise b _ _ fun l' _ => ?_
     rw [mul_smul_comm]
-    exact (hEvalEq4 l l').smul b (hy l')
+    exact (hMulCoords l l').smul b (hy l')
   rw [← b.sum_repr x, Finset.sum_mul]
   refine sum_coordinates_specialise b _ _ fun l _ => ?_
   rw [smul_mul_assoc]
@@ -213,9 +213,9 @@ variable {k K F K' : Type} [Field k] [Field K] [Algebra k K] [Field F] [Field K'
   {w : RationalPoint2 K K'} {t' : K'} {t : K} {ι : Type} [Fintype ι] (b : Basis ι k⟮t⟯ K)
 
 theorem val_trace_eq_trace_val [DecidableEq ι] (hb : ∀ a, b a ∈ w.A) (b' : Basis ι F⟮t'⟯ K') (hb' : ∀ a, b' a = w.val (b a))
-    (hEvalEq4 : ∀ l l', coordinatesSpecialise F b w t' (b l * b l')) {x : K} (hx : coordinatesSpecialise F b w t' x) :
+    (hMulCoords : ∀ l l', coordinatesSpecialise F b w t' (b l * b l')) {x : K} (hx : coordinatesSpecialise F b w t' x) :
     w.val (Algebra.trace k⟮t⟯ K x : K) = (Algebra.trace F⟮t'⟯ K' (w.val x) : K') := by
-  have hxa : ∀ a, coordinatesSpecialise F b w t' (x * b a) := fun a => hx.mul b hEvalEq4 (basis_coordinates_specialise b a)
+  have hxa : ∀ a, coordinatesSpecialise F b w t' (x * b a) := fun a => hx.mul b hMulCoords (basis_coordinates_specialise b a)
   rw [Algebra.trace_eq_matrix_trace b, Algebra.trace_eq_matrix_trace b', Matrix.trace, Matrix.trace]
   simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul]
   rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum,
@@ -223,23 +223,23 @@ theorem val_trace_eq_trace_val [DecidableEq ι] (hb : ∀ a, b a ∈ w.A) (b' : 
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [hb' a, ← mem_and_val_mul w (val_eq_sum_coeff b hb hx).1 (hb a), repr_val_eq_val_repr b hb b' hb' (hxa a)]
 
-theorem specialized_basis_spans_of_generator (hb : ∀ a, b a ∈ w.A) (hEvalEq4 : ∀ l l', coordinatesSpecialise F b w t' (b l * b l'))
+theorem specialized_basis_spans_of_generator (hb : ∀ a, b a ∈ w.A) (hMulCoords : ∀ l l', coordinatesSpecialise F b w t' (b l * b l'))
     (h1 : coordinatesSpecialise F b w t' 1) {y : K} (hy : coordinatesSpecialise F b w t' y) {y' : K'} (hyv : w.val y = y')
     (hadj : Algebra.adjoin F⟮t'⟯ {y'} = ⊤) :
     ⊤ ≤ Submodule.span F⟮t'⟯ (Set.range fun a => w.val (b a)) := by
-  have hPowBound8 : ∀ n : ℕ, coordinatesSpecialise F b w t' (y ^ n) := by
+  have hPowersSpecialise : ∀ n : ℕ, coordinatesSpecialise F b w t' (y ^ n) := by
     intro n
     induction n with
     | zero => simpa using h1
-    | succ n ih => rw [pow_succ]; exact ih.mul b hEvalEq4 hy
+    | succ n ih => rw [pow_succ]; exact ih.mul b hMulCoords hy
   have hmem : ∀ n : ℕ, y' ^ n ∈ Submodule.span F⟮t'⟯ (Set.range fun a => w.val (b a)) := by
     intro n
-    rw [← hyv, ← val_pow2 w (val_eq_sum_coeff b hb hy).1, (val_eq_sum_coeff b hb (hPowBound8 n)).2]
+    rw [← hyv, ← val_pow2 w (val_eq_sum_coeff b hb hy).1, (val_eq_sum_coeff b hb (hPowersSpecialise n)).2]
     exact Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
   intro v _
-  have hWitness : v ∈ Algebra.adjoin F⟮t'⟯ {y'} := hadj ▸ Algebra.mem_top
-  rw [Algebra.adjoin_singleton_eq_range_aeval] at hWitness
-  obtain ⟨p, rfl⟩ := hWitness
+  have hVMemAdjoin : v ∈ Algebra.adjoin F⟮t'⟯ {y'} := hadj ▸ Algebra.mem_top
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at hVMemAdjoin
+  obtain ⟨p, rfl⟩ := hVMemAdjoin
   rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_eq_sum_range]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hmem i)
 
@@ -258,12 +258,12 @@ theorem exists_aeval_ratio_of_adjoin_simple {t : K} (s : k⟮t⟯) :
 theorem aeval_ratio_specialises (z : RationalPoint2 k F) (w : RationalPoint2 K K')
     (hz : ∀ c ∈ z.A, algebraMap k K c ∈ w.A ∧ w.val (algebraMap k K c) = algebraMap F K' (z.val c))
     {t : K} (ht : t ∈ w.A) {t' : K'} (htv : w.val t = t') {p q : k[X]}
-    (hp : ∀ j, p.coeff j ∈ z.A) (hq : ∀ j, q.coeff j ∈ z.A) (hqPos2 : aeval t q ≠ 0) (hinv : (aeval t q)⁻¹ ∈ w.A) :
+    (hp : ∀ j, p.coeff j ∈ z.A) (hq : ∀ j, q.coeff j ∈ z.A) (hEvalNe55 : aeval t q ≠ 0) (hinv : (aeval t q)⁻¹ ∈ w.A) :
     Specialises2 F w t' (aeval t p * (aeval t q)⁻¹) := by
   have hP := aeval_mem_and_val2 z w hz ht hp
   have hQ := aeval_mem_and_val2 z w hz ht hq
   refine ⟨w.A.mul_mem hP.1 hinv, ?_⟩
-  rw [mem_and_val_mul w hP.1 hinv, val_inv20 w hQ.1 hinv hqPos2, hP.2, hQ.2, htv]
+  rw [mem_and_val_mul w hP.1 hinv, val_inv20 w hQ.1 hinv hEvalNe55, hP.2, hQ.2, htv]
   exact mul_mem (algebra_adjoin_le_adjoin F _ (aeval_mem_adjoin_singleton F _))
     (inv_mem (algebra_adjoin_le_adjoin F _ (aeval_mem_adjoin_singleton F _)))
 
@@ -277,19 +277,19 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
   classical
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   have hx : AlgebraicIndependent F (fun _ : Unit => t) := algebraicIndependent_unique_type_iff.mpr ht
-  let hSigmaNonneg : MvPolynomial Unit F →ₐ[F] TrivSqZeroExt K K := MvPolynomial.aeval fun _ => inl t + inr 1
-  have h0 : (fstHom F K K).comp hSigmaNonneg = MvPolynomial.aeval fun _ : Unit => t :=
-    MvPolynomial.algHom_ext fun i => by simp [hSigmaNonneg]
-  have hAtZero : ∀ p, (hSigmaNonneg p).fst = MvPolynomial.aeval (fun _ : Unit => t) p := fun p => by
+  let evalSqZero : MvPolynomial Unit F →ₐ[F] TrivSqZeroExt K K := MvPolynomial.aeval fun _ => inl t + inr 1
+  have h0 : (fstHom F K K).comp evalSqZero = MvPolynomial.aeval fun _ : Unit => t :=
+    MvPolynomial.algHom_ext fun i => by simp [evalSqZero]
+  have hFstEvalEq : ∀ p, (evalSqZero p).fst = MvPolynomial.aeval (fun _ : Unit => t) p := fun p => by
     rw [← h0]; rfl
-  have hunit : ∀ y : nonZeroDivisors (MvPolynomial Unit F), IsUnit (hSigmaNonneg y) := by
+  have hunit : ∀ y : nonZeroDivisors (MvPolynomial Unit F), IsUnit (evalSqZero y) := by
     intro y
-    rw [isUnit_iff_isUnit_fst, hAtZero, isUnit_iff_ne_zero]
+    rw [isUnit_iff_isUnit_fst, hFstEvalEq, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hx (by rw [h, map_zero]))
   let σ1 : FractionRing (MvPolynomial Unit F) →+* TrivSqZeroExt K K :=
-    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial Unit F)) (g := hSigmaNonneg.toRingHom) hunit
-  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) = hSigmaNonneg p :=
+    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial Unit F)) (g := evalSqZero.toRingHom) hunit
+  have hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) = evalSqZero p :=
     fun p => IsLocalization.lift_eq _ _
   let : Algebra F (FractionRing (MvPolynomial Unit F)) := OreLocalization.instAlgebra
   let L := IntermediateField.adjoin F (Set.range fun _ : Unit => t)
@@ -303,12 +303,12 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
     have key : (fstHom F K K).toRingHom.comp σ1 = L.val.toRingHom.comp e.toRingHom := by
       refine IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial Unit F)) (RingHom.ext fun p => ?_)
       show (σ1 (algebraMap _ _ p)).fst = ((e (algebraMap _ _ p) : L) : K)
-      rw [hσ1, hAtZero, he]
+      rw [hσ1, hFstEvalEq, he]
     show (σ1 (e.symm (e a))).fst = ((e a : L) : K)
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
-  have hVal2 : ∀ (p : MvPolynomial Unit F) (y : K) (hy : y ∈ L), MvPolynomial.aeval (fun _ : Unit => t) p = y →
-      sigmaDual ⟨y, hy⟩ = hSigmaNonneg p := by
+  have hEvalMemLift : ∀ (p : MvPolynomial Unit F) (y : K) (hy : y ∈ L), MvPolynomial.aeval (fun _ : Unit => t) p = y →
+      sigmaDual ⟨y, hy⟩ = evalSqZero p := by
     intro p y hy hpy
     have : e.symm ⟨y, hy⟩ = algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p := by
       rw [RingEquiv.symm_apply_eq]
@@ -334,12 +334,12 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
     ext <;> simp [ha, hc]
   let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
   have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
-  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
+  have hSigmaOnL : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
   have hC : ∀ c : F, σ (algebraMap F K c) = inl (algebraMap F K c) := by
     intro c
-    have hcLarge : algebraMap F K c ∈ L := L.algebraMap_mem c
-    rw [hLAux5 _ hcLarge, hVal2 (MvPolynomial.C c) _ hcLarge (MvPolynomial.aeval_C _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_C]
+    have hCMem : algebraMap F K c ∈ L := L.algebraMap_mem c
+    rw [hSigmaOnL _ hCMem, hEvalMemLift (MvPolynomial.C c) _ hCMem (MvPolynomial.aeval_C _ _)]
+    simp only [evalSqZero, MvPolynomial.aeval_C]
     rfl
   let f : K →ₗ[F] K :=
     { toFun := fun y => (σ y).snd
@@ -351,10 +351,10 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
   refine ⟨Derivation.mk' f fun a c => ?_, ?_⟩
   · simp only [f, LinearMap.coe_mk, AddHom.coe_mk, map_mul, snd_mul, hσ, smul_eq_mul, op_smul_eq_mul]
     ring
-  · have htBound4 : t ∈ L := IntermediateField.subset_adjoin _ _ ⟨(), rfl⟩
+  · have hTMemL : t ∈ L := IntermediateField.subset_adjoin _ _ ⟨(), rfl⟩
     show (σ t).snd = 1
-    rw [hLAux5 t htBound4, hVal2 (MvPolynomial.X ()) t htBound4 (MvPolynomial.aeval_X _ _)]
-    simp only [hSigmaNonneg, MvPolynomial.aeval_X, snd_add, snd_inl, snd_inr, zero_add]
+    rw [hSigmaOnL t hTMemL, hEvalMemLift (MvPolynomial.X ()) t hTMemL (MvPolynomial.aeval_X _ _)]
+    simp only [evalSqZero, MvPolynomial.aeval_X, snd_add, snd_inl, snd_inr, zero_add]
 
 end Derivation
 
@@ -362,31 +362,31 @@ end BasisSpecialization
 
 open BasisSpecialization in
 theorem establish_basis_specialization : BasisSpecialization := by
-  intro k K _ _ _ _ G t y 𝓑 hM hBasis10
-  subst hBasis10
+  intro k K _ _ _ _ G t y 𝓑 hM hSubstEq
+  subst hSubstEq
   classical
   let target : Option (Fin (𝓑.m + 1)) → K := fun o => o.elim y 𝓑.dual
   have hquot : ∀ r : Option (Fin (𝓑.m + 1)) × Fin (𝓑.m + 1), ∃ p q : k[X], aeval 𝓑.t q ≠ 0 ∧
       ((𝓑.ω.repr (target r.1) r.2 : k⟮𝓑.t⟯) : K) = aeval 𝓑.t p * (aeval 𝓑.t q)⁻¹ := fun r => exists_aeval_ratio_of_adjoin_simple _
   choose num den hden hnd using hquot
   let c₀ := G.leadingCoeff.leadingCoeff
-  let coordinate_product : Finset k := Finset.univ.biUnion fun l => Finset.univ.biUnion fun l' =>
+  let coeffSet : Finset k := Finset.univ.biUnion fun l => Finset.univ.biUnion fun l' =>
     Finset.univ.biUnion fun a => (𝓑.table l l' a).coeffs
   let quotientBound : Finset k := Finset.univ.biUnion fun r => (num r).coeffs ∪ (den r).coeffs
-  refine ⟨insert c₀ (insert c₀⁻¹ (coordinate_product ∪ quotientBound)),
+  refine ⟨insert c₀ (insert c₀⁻¹ (coeffSet ∪ quotientBound)),
     insert 𝓑.t (Finset.univ.image 𝓑.ω ∪ Finset.univ.image fun r => (aeval 𝓑.t (den r))⁻¹), ?_⟩
-  intro F _ _ z hZSpec13 K' _ _ t' y' hM' w hValMem3 hz htv hyv
-  have hCoeffBound : ∀ B : k[X], B.coeffs ⊆ coordinate_product ∪ quotientBound → ∀ j, B.coeff j ∈ z.A := by
+  intro F _ _ z hZAux K' _ _ t' y' hM' w hValMem3 hz htv hyv
+  have hCoeffMem : ∀ B : k[X], B.coeffs ⊆ coeffSet ∪ quotientBound → ∀ j, B.coeff j ∈ z.A := by
     intro B hB j
     by_cases hj : B.coeff j = 0
     · rw [hj]; exact z.A.zero_mem
-    · exact hZSpec13.1 _ (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (hB (coeff_mem_coeffs hj))))
+    · exact hZAux.1 _ (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (hB (coeff_mem_coeffs hj))))
   have hTableCoeffMem : ∀ l l' a j, (𝓑.table l l' a).coeff j ∈ z.A := fun l l' a =>
-    hCoeffBound _ fun x hx => Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨l, Finset.mem_univ _,
+    hCoeffMem _ fun x hx => Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨l, Finset.mem_univ _,
       Finset.mem_biUnion.mpr ⟨l', Finset.mem_univ _, Finset.mem_biUnion.mpr ⟨a, Finset.mem_univ _, hx⟩⟩⟩)
-  have hNumCoeff : ∀ r j, (num r).coeff j ∈ z.A := fun r => hCoeffBound _ fun x hx =>
+  have hNumCoeffMem : ∀ r j, (num r).coeff j ∈ z.A := fun r => hCoeffMem _ fun x hx =>
     Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨r, Finset.mem_univ _, Finset.mem_union_left _ hx⟩)
-  have hDenCoeffMem : ∀ r j, (den r).coeff j ∈ z.A := fun r => hCoeffBound _ fun x hx =>
+  have hDenCoeffMem : ∀ r j, (den r).coeff j ∈ z.A := fun r => hCoeffMem _ fun x hx =>
     Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨r, Finset.mem_univ _, Finset.mem_union_right _ hx⟩)
   have ht : 𝓑.t ∈ w.A := hValMem3.1 _ (Finset.mem_insert_self _ _)
   have hb : ∀ a, 𝓑.ω a ∈ w.A := fun a => hValMem3.1 _ (Finset.mem_insert_of_mem
@@ -395,21 +395,21 @@ theorem establish_basis_specialization : BasisSpecialization := by
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ r))))
   have hspec : ∀ r : Option (Fin (𝓑.m + 1)) × Fin (𝓑.m + 1), Specialises2 F w t' (𝓑.ω.repr (target r.1) r.2 : K) := fun r => by
     rw [hnd r]
-    exact aeval_ratio_specialises z w hz ht htv (hNumCoeff r) (hDenCoeffMem r) (hden r) (hinv r)
+    exact aeval_ratio_specialises z w hz ht htv (hNumCoeffMem r) (hDenCoeffMem r) (hden r) (hinv r)
   have hTableEval : ∀ l l' a, Specialises2 F w t' (aeval 𝓑.t (𝓑.table l l' a)) := fun l l' a => by
     have h := aeval_mem_and_val2 z w hz ht (hTableCoeffMem l l' a)
     exact ⟨h.1, by rw [h.2, htv]; exact algebra_adjoin_le_adjoin F _ (aeval_mem_adjoin_singleton F _)⟩
-  have hEvalEq4 : ∀ l l', coordinatesSpecialise F 𝓑.ω w t' (𝓑.ω l * 𝓑.ω l') := fun l l' => by
+  have hMulCoords : ∀ l l', coordinatesSpecialise F 𝓑.ω w t' (𝓑.ω l * 𝓑.ω l') := fun l l' => by
     rw [𝓑.mul_eq]
     exact coordinates_specialise_of_expansion _ _ (fun a => algebra_adjoin_le_adjoin k _ (aeval_mem_adjoin_singleton k _))
       (hTableEval l l')
   have hy : coordinatesSpecialise F 𝓑.ω w t' y := fun a => hspec (none, a)
-  have hDual : ∀ l, coordinatesSpecialise F 𝓑.ω w t' (𝓑.dual l) := fun l a => hspec (some l, a)
+  have hDualSpecialise : ∀ l, coordinatesSpecialise F 𝓑.ω w t' (𝓑.dual l) := fun l a => hspec (some l, a)
   have h1 : coordinatesSpecialise F 𝓑.ω w t' 1 := 𝓑.atZero ▸ basis_coordinates_specialise _ 0
-  have hGNonneg : G ≠ 0 := ne_zero_of_natDegree_gt hM.natDegree_pos
-  have hc₀ : c₀ ≠ 0 := leadingCoeff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hGNonneg)
-  have hcZeroValNe : z.val c₀ ≠ 0 := val_ne_zero9 z (hZSpec13.1 _ (Finset.mem_insert_self _ _))
-    (hZSpec13.1 _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))) hc₀
+  have hGNe : G ≠ 0 := ne_zero_of_natDegree_gt hM.natDegree_pos
+  have hc₀ : c₀ ≠ 0 := leadingCoeff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hGNe)
+  have hcZeroValNe : z.val c₀ ≠ 0 := val_ne_zero9 z (hZAux.1 _ (Finset.mem_insert_self _ _))
+    (hZAux.1 _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))) hc₀
   have hrank : finrank F⟮t'⟯ K' = 𝓑.m + 1 := by
     rw [← hM'.natDegree_eq, natDegree_spec z G hcZeroValNe, hM.natDegree_eq, finrank_eq_card_basis 𝓑.ω,
       Fintype.card_fin]
@@ -421,11 +421,11 @@ theorem establish_basis_specialization : BasisSpecialization := by
       exact hM'.adjoin_eq
     rw [← adjoin_simple_toSubalgebra_of_isAlgebraic (IsIntegral.of_finite _ _).isAlgebraic, htop,
       IntermediateField.top_toSubalgebra]
-  have homogeneous_eq_span_variable_pow := specialized_basis_spans_of_generator 𝓑.ω hb hEvalEq4 h1 hy hyv hadj
+  have hSpecialisationResult := specialized_basis_spans_of_generator 𝓑.ω hb hMulCoords h1 hy hyv hadj
   have hli : LinearIndependent F⟮t'⟯ (fun a => w.val (𝓑.ω a)) :=
-    linearIndependent_of_top_le_span_of_card_eq_finrank homogeneous_eq_span_variable_pow (by rw [hrank, Fintype.card_fin])
-  let b' := Basis.mk hli homogeneous_eq_span_variable_pow
-  have hb' : ∀ a, b' a = w.val (𝓑.ω a) := fun a => Basis.mk_apply hli homogeneous_eq_span_variable_pow a
+    linearIndependent_of_top_le_span_of_card_eq_finrank hSpecialisationResult (by rw [hrank, Fintype.card_fin])
+  let b' := Basis.mk hli hSpecialisationResult
+  have hb' : ∀ a, b' a = w.val (𝓑.ω a) := fun a => Basis.mk_apply hli hSpecialisationResult a
   obtain ⟨D, hD⟩ := exists_derivation_eq_one hM'.transcendental
   refine ⟨{
       t := t'
@@ -436,28 +436,28 @@ theorem establish_basis_specialization : BasisSpecialization := by
       atZero := by rw [hb', 𝓑.atZero, val_one2]
       d_zero := 𝓑.d_zero
       d_pos := 𝓑.d_pos
-      trace_pow_eq := fun l hl => ?_
+      traceZero := fun l hl => ?_
       table := fun l l' a => specializePolynomial z (𝓑.table l l' a)
       mul_eq := fun l l' => ?_
-      tableBound := fun l l' a h => ?_
+      tableIntegral := fun l l' a h => ?_
       dual := fun l => w.val (𝓑.dual l)
-      trace_dualBasis_mul := fun l l' => ?_
+      deltaBound := fun l l' => ?_
       D := D
       hTrans4 := hD }, Equiv.refl _, rfl, fun a => ?_⟩
   · apply Subtype.ext
-    rw [hb', ← val_trace_eq_trace_val 𝓑.ω hb b' hb' hEvalEq4 (basis_coordinates_specialise _ l), 𝓑.trace_pow_eq l hl]
+    rw [hb', ← val_trace_eq_trace_val 𝓑.ω hb b' hb' hMulCoords (basis_coordinates_specialise _ l), 𝓑.traceZero l hl]
     simp [val_zero2]
   · rw [hb', hb', ← mem_and_val_mul w (hb l) (hb l'), 𝓑.mul_eq,
       (mem_and_val_sum2 w _ _ fun a _ => w.A.mul_mem (hTableEval l l' a).1 (hb a)).2]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [mem_and_val_mul w (hTableEval l l' a).1 (hb a), (aeval_mem_and_val2 z w hz ht (hTableCoeffMem l l' a)).2, htv, hb']
   · have hT : 𝓑.table l l' a ≠ 0 := fun h0 => h (by rw [h0, specializePolynomial_zero])
-    exact (Nat.add_le_add_right (nat_degree_specialize_le2 z _) _).trans (𝓑.tableBound l l' a hT)
+    exact (Nat.add_le_add_right (nat_degree_specialize_le2 z _) _).trans (𝓑.tableIntegral l l' a hT)
   · apply Subtype.ext
-    rw [hb', ← mem_and_val_mul w (hb l) (val_eq_sum_coeff 𝓑.ω hb (hDual l')).1,
-      ← val_trace_eq_trace_val 𝓑.ω hb b' hb' hEvalEq4 ((basis_coordinates_specialise _ l).mul _ hEvalEq4 (hDual l')), 𝓑.trace_dualBasis_mul]
+    rw [hb', ← mem_and_val_mul w (hb l) (val_eq_sum_coeff 𝓑.ω hb (hDualSpecialise l')).1,
+      ← val_trace_eq_trace_val 𝓑.ω hb b' hb' hMulCoords ((basis_coordinates_specialise _ l).mul _ hMulCoords (hDualSpecialise l')), 𝓑.deltaBound]
     split_ifs <;> simp [val_one2, val_zero2]
   · show w.val (𝓑.t ^ (a.2 : ℕ) * 𝓑.dual a.1) = t' ^ (a.2 : ℕ) * w.val (𝓑.dual a.1)
-    rw [mem_and_val_mul w (w.A.pow_mem ht _) (val_eq_sum_coeff 𝓑.ω hb (hDual a.1)).1, val_pow2 w ht, htv]
+    rw [mem_and_val_mul w (w.A.pow_mem ht _) (val_eq_sum_coeff 𝓑.ω hb (hDualSpecialise a.1)).1, val_pow2 w ht, htv]
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -31,7 +31,7 @@ theorem exists_uniform_place_bounds {k : Type} [Field k] [NumberField k] (cs : F
   choose y hy hint using fun c : k => exists_int_mul_is_integral c
   set R : ℕ := (∏ c ∈ cs, y c).natAbs
   have hR : 0 < R := Int.natAbs_pos.mpr (Finset.prod_ne_zero_iff.mpr fun c _ => hy c)
-  have hIntegralR : ∀ c ∈ cs, IsIntegral ℤ ((R : k) * c) := by
+  have hIntegralMul : ∀ c ∈ cs, IsIntegral ℤ ((R : k) * c) := by
     intro c hc
     obtain ⟨m, hm⟩ : y c ∣ (R : ℤ) :=
       Int.dvd_natAbs.mpr (Finset.dvd_prod_of_mem y hc)
@@ -47,11 +47,11 @@ theorem exists_uniform_place_bounds {k : Type} [Field k] [NumberField k] (cs : F
       Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
     linarith
   · intro w c hc
-    have hMapEq12 : IsIntegral ℤ (φ c * (R : F)) := by
-      have := (hIntegralR c hc).map φ.toIntAlgHom
+    have hIntegralPhi : IsIntegral ℤ (φ c * (R : F)) := by
+      have := (hIntegralMul c hc).map φ.toIntAlgHom
       simpa [mul_comm] using this
     rw [← map_mul]
-    exact finite_place_ring_of_integers_le_one w ⟨_, hMapEq12⟩
+    exact finite_place_ring_of_integers_le_one w ⟨_, hIntegralPhi⟩
   · intro v c hc
     have h1 : v (φ c) = ‖(v.embedding.comp φ) c‖ := (InfinitePlace.norm_embedding_eq v (φ c)).symm
     have h2 : ‖(v.embedding.comp φ) c‖ ≤ ∑ c ∈ cs, ‖(v.embedding.comp φ) c‖ :=
@@ -72,11 +72,11 @@ theorem sum_neg_log_finite_place_nat_cast_le {F : Type} [Field F] [NumberField F
     neg_nonneg.mpr (Real.log_nonpos (hpos w).le (hle w))
   have hfin := FinitePlace.hasFiniteMulSupport hx
   set S := hfin.toFinset ∪ T
-  have hProdBound : ∏ᶠ w : FinitePlace F, w (R : F) = ∏ w ∈ S, w (R : F) :=
+  have hProdEq : ∏ᶠ w : FinitePlace F, w (R : F) = ∏ w ∈ S, w (R : F) :=
     finprod_eq_prod_of_mulSupport_subset _ (by
       intro w hw; simp [S, hfin.mem_toFinset.mpr hw])
   have hsum : ∑ w ∈ S, -Real.log (w (R : F)) = finrank ℚ F * Real.log R := by
-    rw [Finset.sum_neg_distrib, ← Real.log_prod (fun w _ => (hpos w).ne'), ← hProdBound,
+    rw [Finset.sum_neg_distrib, ← Real.log_prod (fun w _ => (hpos w).ne'), ← hProdEq,
       FinitePlace.prod_eq_inv_abs_norm hx]
     have : (R : F) = algebraMap ℚ F (R : ℚ) := by simp
     rw [this, Algebra.norm_algebraMap]

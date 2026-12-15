@@ -34,11 +34,11 @@ private theorem two_mul_pow_le_base_growth {a N c n : ℕ} (hn : n ≤ a) :
 
 private theorem base_growth_le {a : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep a G G') (b : ℕ) :
     baseGrowth a b ≤ G' b := by
-  obtain ⟨⟨hmono, hGrowth2⟩, hGAux⟩ := h
-  have auxiliaryBlockCompatibility : id ≤ G := fun x =>
-    ((show x ≤ a + x + 2 by omega).trans (Nat.le_self_pow (by positivity) _)).trans (hGrowth2 x)
-  have hBLeIterate : b ≤ G^[8] b := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 b
-  calc baseGrowth a b ≤ G b := hGrowth2 b
+  obtain ⟨⟨hmono, hSqLe33⟩, hGAux⟩ := h
+  have hIdLe9 : id ≤ G := fun x =>
+    ((show x ≤ a + x + 2 by omega).trans (Nat.le_self_pow (by positivity) _)).trans (hSqLe33 x)
+  have hBLeIterate : b ≤ G^[8] b := Function.id_le_iterate_of_id_le hIdLe9 8 b
+  calc baseGrowth a b ≤ G b := hSqLe33 b
     _ ≤ G (G^[8] b) := hmono hBLeIterate
     _ = G^[9] b := (Function.iterate_succ_apply' G 8 b).symm
     _ ≤ G' b := hGAux b
@@ -166,11 +166,11 @@ private lemma house_le_exp_of_logHouse_le {y : 𝓞 F} {L : ℝ} (h : logHouse y
 
 private lemma two_mul_le_forward_step {a : ℕ} {G G' : ℕ → ℕ} (hGG' : ForwardStep a G G') (g : ℕ) :
     2 * g ≤ G' g := by
-  have hGrowth2 : ∀ b, (b + 2) ^ 2 ≤ G b := fun b =>
+  have hSqLe33 : ∀ b, (b + 2) ^ 2 ≤ G b := fun b =>
     (Nat.pow_le_pow_left (by omega) 2).trans ((Nat.pow_le_pow_right (by omega)
       (by nlinarith [Nat.zero_le a] : 2 ≤ (a + 10) ^ 2)).trans (hGG'.1.2 b))
-  have hlt : ∀ b, b ≤ G b := fun b => (by nlinarith : b ≤ (b + 2) ^ 2).trans (hGrowth2 b)
-  have auxiliaryBlockCompatibility : ∀ n b, b ≤ G^[n] b := by
+  have hlt : ∀ b, b ≤ G b := fun b => (by nlinarith : b ≤ (b + 2) ^ 2).trans (hSqLe33 b)
+  have hIdLe9 : ∀ n b, b ≤ G^[n] b := by
     intro n
     induction n with
     | zero => exact fun b => le_rfl
@@ -179,8 +179,8 @@ private lemma two_mul_le_forward_step {a : ℕ} {G G' : ℕ → ℕ} (hGG' : For
       rw [Function.iterate_succ_apply']
       exact (ih b).trans (hlt _)
   calc 2 * g ≤ (g + 2) ^ 2 := by nlinarith
-    _ ≤ G g := hGrowth2 g
-    _ ≤ G (G^[8] g) := hGG'.1.1 (auxiliaryBlockCompatibility 8 g)
+    _ ≤ G g := hSqLe33 g
+    _ ≤ G (G^[8] g) := hGG'.1.1 (hIdLe9 8 g)
     _ = G^[9] g := (Function.iterate_succ_apply' G 8 g).symm
     _ ≤ G' g := hGG'.2 g
 

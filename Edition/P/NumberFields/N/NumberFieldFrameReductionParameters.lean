@@ -9,7 +9,7 @@ import P.NumberFields.W.WeightedFiltrationRealizationCriteriaPart2
 import P.Arithmetic.L.LevelInductionApproximationFrameworkPart2
 
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-def projectiveExponent (n : ℕ) : ℕ := 12000 * n * (E.PrimeLifting.levelParameter2 n * 530) ^ 2
+def projectiveExponent (n : ℕ) : ℕ := 12000 * n * (E.Lifting6.levelParameter2 n * 530) ^ 2
 def parameterHeight2 (n m : ℕ) : ℕ := (200 * m ^ 3) ^ projectiveExponent n
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -30,7 +30,7 @@ structure ParameterRegime2 (F : Type) [Field F] [NumberField F] (n Q V U p j₀ 
   degree : dual_core_variant F ≤ U ∧ degreeLogConstant F ≤ t
   size : 4 * presentationHeightBound F n (U ^ 13) ≤ V * J ∧ 0 ≤ logApproximationScale F ∧ logRootDiscriminant F ≤ degreeErrorConstant F ∧
     (Q : ℝ) ^ 100 * (logApproximationScale F + degreeErrorConstant F + presentationLiftBound F n) ≤ J
-  level : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t ∧ t ^ (E.PrimeLifting.levelParameter2 n * 530) ≤ J ∧
+  level : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t ∧ t ^ (E.Lifting6.levelParameter2 n * 530) ≤ J ∧
     5 * (2 * Real.log J + 4) ^ n ≤ √t
 open Classical in
 def auxiliarySizes (p r : ℕ) (J ℓ t : ℝ) : Finset ℝ :=
@@ -53,7 +53,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q V U j₀ : ℕ) (J t :
   D₀ := J ^ 2
   D₁ := J ^ (5 / 4 : ℝ)
   hXAux := t ^ 2
-  zInW := J / (Q : ℝ) ^ 12 + 3 * t ^ 2
+  offset26 := J / (Q : ℝ) ^ 12 + 3 * t ^ 2
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := Q ^ 45 * (liftContext S V U J t).ρ
   ρ₁ := (liftContext S V U J t).ρ

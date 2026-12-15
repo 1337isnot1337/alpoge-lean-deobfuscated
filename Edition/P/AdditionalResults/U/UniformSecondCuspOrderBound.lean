@@ -56,7 +56,7 @@ theorem chartOrder_lower_bound (n : Option (ZMod p) → ℕ) : (n none * p ^ 2 -
 
 set_option maxHeartbeats 800000 in
 theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c (g.1 * ψ) m₀ N₀ = secondCuspOrder 0 c ψ m₀ N₀)
-    (H : IsAdmissibleData (i, y) N₀ m₀ c F) (one_le_y : 1 ≤ y) (hy : y ≤ p ^ (4 - i)) (hψ : ψ.IsAdmissible13 (i, y)) :
+    (H : IsAdmissibleData (i, y) N₀ m₀ c F) (hImPos12 : 1 ≤ y) (hy : y ≤ p ^ (4 - i)) (hψ : ψ.IsAdmissible13 (i, y)) :
     secondCuspOrder 0 c ψ m₀ N₀ ≤ (10 ^ 8 * p * N₀ : ℕ) := by
   have p2 : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
   have e1 : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := by simp
@@ -90,7 +90,7 @@ theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c 
   simp only [sum_add_distrib, ← mul_sum (univ : Finset
     SL(2, ZMod p)), sum_weight_eq (U := ψ), mul_add, mul_left_comm _ (y / p ^ (4 - i) : ℝ), ← mul_sum _ _ (y / p ^ (4 - i) : ℝ), mul_zero, neg_zero,
     exp_zero, one_mul, sum_const, card_univ, nsmul_eq_mul] at all
-  obtain ⟨β, hBetaPos, b1, b2, first_index_card_le_two_pow_T⟩ : ∃ β : ℝ, 0 ≤ β ∧ ext 0 ψ N₀ none = 10 ^ 6 * N₀ * β ∧ (∀ u ≠ 0, o153732 ψ (cuspRankOne 0 none u) ≤
+  obtain ⟨β, hBetaNonneg, hExtEq, hTagCapacity, hFirstIndexCard⟩ : ∃ β : ℝ, 0 ≤ β ∧ ext 0 ψ N₀ none = 10 ^ 6 * N₀ * β ∧ (∀ u ≠ 0, o153732 ψ (cuspRankOne 0 none u) ≤
       Fintype.card SL(2, ZMod p) * if i = 2 then β else 1) ∧ ∀ u ≠ 0, o153732 (SubmoduleModel ψ) (cuspRankOne 0 none u) ≤
       Fintype.card SL(2, ZMod p) * (2 * p ^ (4 - i) / p ^ 2 * β) := by
     rw [ext]
@@ -105,17 +105,17 @@ theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c 
       refine ⟨0, le_rfl, by simp [if_neg k], fun u a => ?_, fun u a => by simp [z (SubmoduleModel ψ) (fun _ => .inl) u a]⟩
       split_ifs with e
       exacts [by simp [z ψ (fun _ b => .inr ⟨hψ.1.trans e, b⟩) u a], by simpa using orbitCount_le_card_SL2 _ _]
-  have one_le_y : (1 : ℝ) ≤ y := Nat.one_le_cast.2 one_le_y
+  have hImPos12 : (1 : ℝ) ≤ y := Nat.one_le_cast.2 hImPos12
   have hy : (y : ℝ) ≤ p ^ (4 - i) := by exact_mod_cast hy
-  have a1 := weighted_triangular_orbit_sum_le (v := 2 * π / √y) (by positivity) (by positivity) m₀ b2
-  have a2 := weighted_triangular_orbit_sum_le (v := 2 * π * √y / p ^ 2) (by positivity) (by positivity) m₀ first_index_card_le_two_pow_T
+  have a1 := weighted_triangular_orbit_sum_le (v := 2 * π / √y) (by positivity) (by positivity) m₀ hTagCapacity
+  have a2 := weighted_triangular_orbit_sum_le (v := 2 * π * √y / p ^ 2) (by positivity) (by positivity) m₀ hFirstIndexCard
   have d1 := det_fiber_card_mul_prime_le 0 (.inr (exists_det_ne_zero_of_schemeClass hψ).1)
   have d2 := det_fiber_card_le_pow_finrank (SubmoduleModel ψ) 0
   have d3 := fun e => det_fiber_card_mul_prime_le 0 (.inr ((exists_det_ne_zero_of_schemeClass hψ).2 e))
   have f := fun W : Sub p => sum_orbitCount_singular_le (W := W) _ (fun l => (rank_one_kernel_determines_chart e1 l).1) fun l l' => (rank_one_kernel_determines_chart e1 l').2 l _
   have f1 := (f ψ).trans (mul_le_mul_of_nonneg_right ((le_div_iff₀ (by positivity)).2 d1) (by positivity))
   have f2 := (f (SubmoduleModel ψ)).trans (mul_le_mul_of_nonneg_right d2 (by positivity))
-  simp only [finrank_orthogonal2 ψ, hψ.1, o153732, div_pow, mul_pow _ (√y), sq_sqrt (zero_le_one.trans one_le_y)] at a1 a2 d1 d2 d3 f1 f2
+  simp only [finrank_orthogonal2 ψ, hψ.1, o153732, div_pow, mul_pow _ (√y), sq_sqrt (zero_le_one.trans hImPos12)] at a1 a2 d1 d2 d3 f1 f2
   have hi : i = 3 ∨ i = 2 := hψ.2.imp And.left And.left
   have x : ∑ l, (ext 0 ψ N₀ l : ℝ) ≤ 8 * (10 ^ 6 * N₀) := by
     have : #{l | ∃ u ≠ 0, LevelSubspace.IsOrthoOrMem ψ (cuspRankOne 0 l u)} ≤ 8 := by
@@ -128,28 +128,28 @@ theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c 
             (card_levelWeight_directions_le_four (W := ψ) (le_of_mul_le_mul_right (d1.trans_eq (by ring)) (by positivity)))))
     simp only [ext, ← Nat.cast_sum, ← sum_filter, sum_const, smul_eq_mul]
     exact_mod_cast Nat.mul_le_mul_right _ (by convert this)
-  have hG7 : (0 : ℝ) < Fintype.card SL(2, ZMod p) := Nat.cast_pos.2 Fintype.card_pos
+  have hCardPos : (0 : ℝ) < Fintype.card SL(2, ZMod p) := Nat.cast_pos.2 Fintype.card_pos
   generalize (Fintype.card SL(2, ZMod p) : ℝ) = G at *
-  have hPiAux3 : 1 ≤ (2 * π) ^ 2 := one_le_pow₀ (by linarith [pi_gt_three])
+  have hOneLePiSq : 1 ≤ (2 * π) ^ 2 := one_le_pow₀ (by linarith [pi_gt_three])
   have q := fun n => one_le_pow₀ (n := n) (one_le_two.trans p2)
   replace a1 := a1.trans (show _ ≤ G * (16 * p + 2 * p ^ 2 * β) from (mul_le_mul_of_nonneg_right (show _ ≤ G * p ^ (4 - i) by
-    rw [div_div_eq_mul_div]; exact (div_le_self (by positivity) hPiAux3).trans (by gcongr)) (by positivity)).trans (by
-      rcases hi with rfl | rfl <;> norm_num <;> field_simp <;> nlinarith [q 2, q 3, mul_nonneg hBetaPos ((q 4).trans' zero_le_one)]))
+    rw [div_div_eq_mul_div]; exact (div_le_self (by positivity) hOneLePiSq).trans (by gcongr)) (by positivity)).trans (by
+      rcases hi with rfl | rfl <;> norm_num <;> field_simp <;> nlinarith [q 2, q 3, mul_nonneg hBetaNonneg ((q 4).trans' zero_le_one)]))
   replace a2 := (mul_le_mul_of_nonneg_left a2 (show (0 : ℝ) ≤ y / p ^ (4 - i) by positivity)).trans
     (show _ ≤ G * (14 * p + 4 * p ^ 2 * β) from (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (show _ ≤ G * p ^ 4 / y by
-      rw [div_div_eq_mul_div, ← pow_mul]; gcongr; exact le_mul_of_one_le_left (by positivity) hPiAux3) (by positivity)) (by positivity)).trans
+      rw [div_div_eq_mul_div, ← pow_mul]; gcongr; exact le_mul_of_one_le_left (by positivity) hOneLePiSq) (by positivity)) (by positivity)).trans
       (by rcases hi with rfl | rfl <;> norm_num <;> field_simp <;> nlinarith [q 2]))
   replace f1 := f1.trans (show _ ≤ G * 4 by rcases hi with rfl | rfl <;> field_simp <;> linarith)
   replace f2 := (mul_le_of_le_one_left (sum_nonneg fun _ _ => Nat.cast_nonneg _) (div_le_one_of_le₀ hy (by positivity))).trans
     (f2.trans (show _ ≤ G * 2 by rcases hi with rfl | rfl <;> norm_num <;> field_simp <;> linarith))
   rw [← Int.cast_le (R := ℝ)]
   push_cast
-  refine le_of_mul_le_mul_left (all.trans ?_) hG7
-  have hPos13 : (0 : ℝ) ≤ N₀ := Nat.cast_nonneg _
-  have hNPos4 : (0 : ℝ) ≤ p * N₀ := by positivity
-  rw [b1]
-  linarith [mul_le_mul_of_nonneg_left a1 hPos13, mul_le_mul_of_nonneg_left a2 hPos13, mul_le_mul_of_nonneg_left f1 hNPos4,
-    mul_le_mul_of_nonneg_left f2 hNPos4, mul_le_mul_of_nonneg_left x (show 0 ≤ G * p by positivity), mul_nonneg hG7.le hNPos4,
+  refine le_of_mul_le_mul_left (all.trans ?_) hCardPos
+  have hNZeroNonneg : (0 : ℝ) ≤ N₀ := Nat.cast_nonneg _
+  have hPNNonneg : (0 : ℝ) ≤ p * N₀ := by positivity
+  rw [hExtEq]
+  linarith [mul_le_mul_of_nonneg_left a1 hNZeroNonneg, mul_le_mul_of_nonneg_left a2 hNZeroNonneg, mul_le_mul_of_nonneg_left f1 hPNNonneg,
+    mul_le_mul_of_nonneg_left f2 hPNNonneg, mul_le_mul_of_nonneg_left x (show 0 ≤ G * p by positivity), mul_nonneg hCardPos.le hPNNonneg,
     show 0 ≤ G * N₀ * β * p ^ 2 by positivity]
 
 end LargeGaloisImages.E

@@ -61,10 +61,10 @@ private lemma abs_le_of_multiplication_table {ι : Type} [Fintype ι] (w : Absol
   obtain ⟨b, -, hb⟩ :=
     Finset.exists_max_image Finset.univ (fun a => w (z a)) ⟨i₀, Finset.mem_univ _⟩
   have hM : 0 < w (z b) := (w.pos hz).trans_le (hb i₀ (Finset.mem_univ _))
-  have hBeta : 0 ≤ β := (w.nonneg _).trans (hβ i₀ i₀ i₀)
+  have hBetaNonneg : 0 ≤ β := (w.nonneg _).trans (hβ i₀ i₀ i₀)
   have hValLe7 : ∀ a, w (E l b a * z a) ≤ β * w (z b) := fun a => by
     rw [map_mul]
-    exact mul_le_mul (hβ l b a) (hb a (Finset.mem_univ _)) (w.nonneg _) hBeta
+    exact mul_le_mul (hβ l b a) (hb a (Finset.mem_univ _)) (w.nonneg _) hBetaNonneg
   have key : w (z l) * w (z b) = w (∑ a, E l b a * z a) := by rw [← map_mul, hE]
   refine ⟨?_, fun hw => ?_⟩
   · refine le_of_mul_le_mul_right ?_ hM
@@ -85,16 +85,16 @@ private lemma locally_bounded_of_table_bounds (w : AbsoluteValue F ℝ) {m g N :
     (hB : ∀ l l' a, w (E l l' a) ≤ (2 * g + 1) * ν)
     (hB' : IsNonarchimedean w → ∀ l l' a, w (E l l' a) ≤ ν) (l : Fin (m + 1)) :
     IsLocallyBounded w N (z l) (ν ^ N) := by
-  have hZero : z 0 ≠ 0 := by rw [hz]; exact one_ne_zero
+  have hZZeroNeZero : z 0 ≠ 0 := by rw [hz]; exact one_ne_zero
   have hN1 : N ≠ 0 := by nlinarith
-  have hNuLe3 : ν ≤ ν ^ N := le_self_pow₀ hν hN1
-  refine ⟨?_, fun hw => ((abs_le_of_multiplication_table w z 0 hZero E hE (hB' hw) l).2 hw).trans hNuLe3⟩
-  have h1 := (abs_le_of_multiplication_table w z 0 hZero E hE hB l).1
+  have hNuLePow : ν ≤ ν ^ N := le_self_pow₀ hν hN1
+  refine ⟨?_, fun hw => ((abs_le_of_multiplication_table w z 0 hZZeroNeZero E hE (hB' hw) l).2 hw).trans hNuLePow⟩
+  have h1 := (abs_le_of_multiplication_table w z 0 hZZeroNeZero E hE hB l).1
   have hm' : ((m + 1 : ℕ) : ℝ) ≤ g := by exact_mod_cast hm
   have hN' : ((g * (2 * g + 1) : ℕ) : ℝ) ≤ N := by exact_mod_cast hN
   push_cast at hm' hN'
   simp only [Fintype.card_fin, Nat.cast_add, Nat.cast_one] at h1
-  have hSignBound : 0 ≤ ν := zero_le_one.trans hν
+  have hNuNonneg10 : 0 ≤ ν := zero_le_one.trans hν
   calc w (z l) ≤ (m + 1) * ((2 * g + 1) * ν) := h1
     _ ≤ g * ((2 * g + 1) * ν) := by gcongr
     _ = (g * (2 * g + 1)) * ν := by ring
@@ -153,15 +153,15 @@ end Values
 theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
   intro _ hV G hG F K _ _ _ _ 𝓑 P y g H hS O w ν hν hw ht hω
   obtain ⟨φ, hφ, hc, hinv⟩ := (hV F K).1 O
-  have hSignBound : 0 ≤ ν := zero_le_one.trans hν
+  have hNuNonneg10 : 0 ≤ ν := zero_le_one.trans hν
   have hcard : 𝓑.m + 1 ≤ g := by
     have h1 := hS.model.natDegree_eq
     rw [Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin] at h1
     exact h1 ▸ hS.degree.1
   have hN : g * (2 * g + 1) ≤ G^[3] g := by
-    have hCoeffBound2 : ∀ b, b ≤ G b := fun b =>
+    have hLeGrowth : ∀ b, b ≤ G b := fun b =>
       ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by omega) _)).trans (hG.2 b)
-    have h2 : g ≤ G^[2] g := (hCoeffBound2 g).trans (hCoeffBound2 (G g))
+    have h2 : g ≤ G^[2] g := (hLeGrowth g).trans (hLeGrowth (G g))
     have h3 : G g ≤ G^[3] g := by
       rw [Function.iterate_succ_apply']
       exact hG.1 h2
@@ -171,14 +171,14 @@ theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
       rw [e]
       nlinarith [Nat.zero_le (g ^ 3)]
     exact h5.trans (h4.trans ((hG.2 g).trans h3))
-  have hdeg : ∀ l l' a, (𝓑.table l l' a).natDegree ≤ 2 * g := fun l l' a => by
+  have hTableDegreeLe : ∀ l l' a, (𝓑.table l l' a).natDegree ≤ 2 * g := fun l l' a => by
     by_cases h0 : 𝓑.table l l' a = 0
     · simp [h0]
-    · have := 𝓑.tableBound l l' a h0
+    · have := 𝓑.tableIntegral l l' a h0
       have := hS.hSuccDegreeLePow l
       have := hS.hSuccDegreeLePow l'
       omega
-  have hBase4 : residueValue O 1 = 1 := by simpa using hc 1
+  have hValueOne : residueValue O 1 = 1 := by simpa using hc 1
   set τ := residueValue O 𝓑.t with hτ
   have hrel : ∀ l l', residueValue O (𝓑.ω l) * residueValue O (𝓑.ω l') =
       ∑ a, (𝓑.table l l' a).eval τ * residueValue O (𝓑.ω a) := fun l l' => by
@@ -187,37 +187,37 @@ theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
     rw [← value_mul_of_hom hφ (hω l) (hω l'), 𝓑.mul_eq, (sum_mem_and_value_eq_sum hφ hc _ _ hmem).2]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [value_mul_of_hom hφ (aeval_mem_and_value_eq_eval hφ hc ht _).1 (hω a), (aeval_mem_and_value_eq_eval hφ hc ht _).2]
-  have hx0 : residueValue O (𝓑.ω 0) = 1 := by rw [𝓑.atZero, hBase4]
+  have hx0 : residueValue O (𝓑.ω 0) = 1 := by rw [𝓑.atZero, hValueOne]
   refine ⟨fun hτ1 l => ?_, fun hτ1 l => ?_⟩
   · refine locally_bounded_of_table_bounds w hν hcard hN (fun l => residueValue O (𝓑.ω l)) hx0
       (fun l l' a => (𝓑.table l l' a).eval τ) hrel (fun l l' a => ?_) (fun hw' l l' a => ?_) l
-    · have h := (abs_eval_bounds_of_abs_le_one w (𝓑.table l l' a) hSignBound (hw l l' a) hτ1).1
+    · have h := (abs_eval_bounds_of_abs_le_one w (𝓑.table l l' a) hNuNonneg10 (hw l l' a) hτ1).1
       refine h.trans ?_
-      have : ((𝓑.table l l' a).natDegree : ℝ) ≤ 2 * g := by exact_mod_cast hdeg l l' a
+      have : ((𝓑.table l l' a).natDegree : ℝ) ≤ 2 * g := by exact_mod_cast hTableDegreeLe l l' a
       gcongr
-    · exact (abs_eval_bounds_of_abs_le_one w (𝓑.table l l' a) hSignBound (hw l l' a) hτ1).2 hw'
+    · exact (abs_eval_bounds_of_abs_le_one w (𝓑.table l l' a) hNuNonneg10 (hw l l' a) hτ1).2 hw'
   ·
-    have hTauNonneg : τ ≠ 0 := by
+    have hTauNeZero : τ ≠ 0 := by
       intro h0
       rw [h0, map_zero] at hτ1
       exact absurd hτ1 (by norm_num)
-    have hPos12 : 𝓑.t ≠ 0 := by
+    have hTNeZero : 𝓑.t ≠ 0 := by
       intro h0
-      apply hTauNonneg
+      apply hTauNeZero
       rw [hτ, h0]
       simpa using hc 0
-    have hti : 𝓑.t⁻¹ ∈ O.1 := hinv 𝓑.t hTauNonneg
+    have hti : 𝓑.t⁻¹ ∈ O.1 := hinv 𝓑.t hTauNeZero
     set σ := residueValue O 𝓑.t⁻¹ with hσ
-    have hTauComp : τ * σ = 1 := by
-      rw [hτ, hσ, ← value_mul_of_hom hφ ht hti, mul_inv_cancel₀ hPos12, hBase4]
+    have hTauMulSigma : τ * σ = 1 := by
+      rw [hτ, hσ, ← value_mul_of_hom hφ ht hti, mul_inv_cancel₀ hTNeZero, hValueOne]
     have hσ1 : w σ ≤ 1 := by
-      have h := congrArg w hTauComp
+      have h := congrArg w hTauMulSigma
       rw [map_mul, map_one] at h
       nlinarith [w.nonneg σ]
-    have hPowBound8 : ∀ n, 𝓑.t⁻¹ ^ n ∈ O.1 ∧ residueValue O (𝓑.t⁻¹ ^ n) = σ ^ n := fun n => by
+    have hInvPowValue : ∀ n, 𝓑.t⁻¹ ^ n ∈ O.1 ∧ residueValue O (𝓑.t⁻¹ ^ n) = σ ^ n := fun n => by
       simpa using aeval_mem_and_value_eq_eval hφ hc hti (X ^ n)
     have hy : ∀ l, residueValue O (𝓑.ω l / 𝓑.t ^ 𝓑.d l) = residueValue O (𝓑.ω l) * σ ^ 𝓑.d l := fun l => by
-      rw [div_eq_mul_inv, ← inv_pow, value_mul_of_hom hφ (hω l) (hPowBound8 _).1, (hPowBound8 _).2]
+      rw [div_eq_mul_inv, ← inv_pow, value_mul_of_hom hφ (hω l) (hInvPowValue _).1, (hInvPowValue _).2]
     have hy0 : residueValue O (𝓑.ω 0 / 𝓑.t ^ 𝓑.d 0) = 1 := by
       rw [hy, hx0, 𝓑.d_zero, pow_zero, one_mul]
     have hbound : ∀ l l' a e, e = (𝓑.table l l' a).eval τ * σ ^ (𝓑.d l + 𝓑.d l' - 𝓑.d a) →
@@ -225,13 +225,13 @@ theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
       rintro l l' a e rfl
       by_cases h0 : 𝓑.table l l' a = 0
       · rw [h0, eval_zero, zero_mul, map_zero]
-        exact ⟨mul_nonneg (by positivity) hSignBound, fun _ => hSignBound⟩
+        exact ⟨mul_nonneg (by positivity) hNuNonneg10, fun _ => hNuNonneg10⟩
       have hD : (𝓑.table l l' a).natDegree ≤ 𝓑.d l + 𝓑.d l' - 𝓑.d a := by
-        have := 𝓑.tableBound l l' a h0
+        have := 𝓑.tableIntegral l l' a h0
         omega
-      obtain ⟨h1, h2⟩ := abs_scaled_eval_bounds_of_inverse w (𝓑.table l l' a) hSignBound (hw l l' a) hTauComp hσ1 hD
+      obtain ⟨h1, h2⟩ := abs_scaled_eval_bounds_of_inverse w (𝓑.table l l' a) hNuNonneg10 (hw l l' a) hTauMulSigma hσ1 hD
       refine ⟨h1.trans ?_, h2⟩
-      have : ((𝓑.table l l' a).natDegree : ℝ) ≤ 2 * g := by exact_mod_cast hdeg l l' a
+      have : ((𝓑.table l l' a).natDegree : ℝ) ≤ 2 * g := by exact_mod_cast hTableDegreeLe l l' a
       gcongr
     refine locally_bounded_of_table_bounds w hν hcard hN (fun l => residueValue O (𝓑.ω l / 𝓑.t ^ 𝓑.d l)) hy0
       (fun l l' a => (𝓑.table l l' a).eval τ * σ ^ (𝓑.d l + 𝓑.d l' - 𝓑.d a))
@@ -245,7 +245,7 @@ theorem local_basis_value_bounds : LocalBasisBoundsFromPointProperties := by
         refine Finset.sum_congr rfl fun a _ => ?_
         by_cases h0 : 𝓑.table l l' a = 0
         · rw [h0, eval_zero, zero_mul, zero_mul, zero_mul, zero_mul]
-        · have hle := 𝓑.tableBound l l' a h0
+        · have hle := 𝓑.tableIntegral l l' a h0
           conv_lhs => rw [← Nat.sub_add_cancel (show 𝓑.d a ≤ 𝓑.d l + 𝓑.d l' by omega), pow_add]
           ring
 

@@ -27,8 +27,8 @@ theorem height_recursion_discriminant_bound : heightRecursionDiscriminantBound :
     have : (1 : ℝ) ≤ |((discr F : ℤ) : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (by exact_mod_cast h0)
     exact this
-  have hDegreeBound : d ≤ 2 * (1 + L) := degree_le_twice_one_add_log_discr F
-  have hPowBound8 := one_add_log_pow_le_factorial_mul B hOneLeD
+  have hdBound : d ≤ 2 * (1 + L) := degree_le_twice_one_add_log_discr F
+  have hHeightPow := one_add_log_pow_le_factorial_mul B hOneLeD
   have he := Real.exp_one_lt_d9
   have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg B
   have hf : (0 : ℝ) ≤ B.factorial := Nat.cast_nonneg _

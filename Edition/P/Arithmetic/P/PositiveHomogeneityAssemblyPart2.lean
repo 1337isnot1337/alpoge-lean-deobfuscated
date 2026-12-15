@@ -1,0 +1,32 @@
+/- Reading edition
+Assembles many previously established component lemmas, including cardinality bounds,
+homogenization and substitution laws, into the final positive homogeneity statement.
+-/
+
+import P.Arithmetic.M.MainTheoremAssemblyVariantsPart2
+import P.Arithmetic.E.ExtendedCardinalityBoundsPart2
+import P.Arithmetic.E.ExtendedSystemHeightAndWeightBoundsPart2
+import P.Arithmetic.E.ExtendedCoordinateHeightEstimatesPart2
+import P.Arithmetic.I.IntegerLogHeightAndHomogenizedRelationsPart2
+import P.Arithmetic.H.HomogenizationOperatorLawsPart2
+import P.Arithmetic.W.WittSubstitutionFiltrationLawsPart2
+import P.Arithmetic.P.PivotTailFiltrationAndInverseBoundPart2
+import P.Arithmetic.W.WittMultiplicationWeightedHomogeneityPart2
+import P.Arithmetic.W.WittRelationCoefficientIdentitiesPart2
+import P.Arithmetic.W.WeightedGradingOfWittRelationsPart2
+import P.Arithmetic.S.ScaledWeightsAndRelationProductTransferPart2
+import P.Arithmetic.B.BaseChangeRelationLiftPart2
+import P.Arithmetic.C.ConstraintReductionAssemblyPart2
+import P.Arithmetic.W.WeightedAuxiliaryBezoutIdentityPart2
+import P.Arithmetic.S.StageParameterBoundsPart2
+import P.Arithmetic.S.StageHomogenizationTransferPart2
+import P.Arithmetic.W.WittHomogenizedVanishingDescentPart2
+import P.Arithmetic.S.StageTransferAndDescentAssemblyPart2
+
+namespace ArithmeticCore.E.PositivelyHomogeneous
+
+theorem of_le_const_level : ArithmeticCore.E.PositivelyHomogeneous :=
+  main_of_all_component_laws cardinality_bounds height_transfer_bounds extended_coordinate_height_bounds relation_polys_bound_and_vanishing homogenization_laws substitution_laws inverse_pow_coeff_bounds wittMul_support_weights witt_relation_coeff_identities homogeneous_witt_relation_coeffs
+    derive_relation_product_transfer relation_lift_membership constraint_reduction_assembly slot_bezout_identity stage_homogenization_parameter_bounds stage_homogenization_transfer hHeightPos3 derive_from_stage_transfer_and_descent
+
+end ArithmeticCore.E.PositivelyHomogeneous

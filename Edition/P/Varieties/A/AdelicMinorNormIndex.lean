@@ -110,12 +110,12 @@ theorem norm_fromCols_le (X : Matrix ι σ L) (Y : Matrix ι τ L) : norm2 v (fr
   rcases (normOf_nonneg v (fromCols X Y)).eq_or_lt with h | h
   · exact h ▸ mul_nonneg (normOf_nonneg _ _) (normOf_nonneg _ _)
   obtain ⟨-, X', k, rfl, -, x1, e⟩ := exists_integral_normalization loc hNonarch3 (norm_pos_of_linearIndependent (S := X) loc hNonarch3 ((linearIndependent_of_norm_pos h).comp _ Sum.inl_injective))
-  obtain ⟨-, Y', l, rfl, -, one_le_y, e'⟩ := exists_integral_normalization loc hNonarch3 (norm_pos_of_linearIndependent (S := Y) loc hNonarch3 ((linearIndependent_of_norm_pos h).comp _ Sum.inr_injective))
+  obtain ⟨-, Y', l, rfl, -, hYSpec, e'⟩ := exists_integral_normalization loc hNonarch3 (norm_pos_of_linearIndependent (S := Y) loc hNonarch3 ((linearIndependent_of_norm_pos h).comp _ Sum.inr_injective))
   have : fromCols (X' * k) (Y' * l) = fromCols X' Y' * fromBlocks k 0 0 l := by simp [fromCols_mul_fromBlocks]
   rw [this, norm_mul_right loc hNonarch3, det_fromBlocks_zero₂₁, map_mul, e, e']
   refine mul_le_of_le_one_left (mul_nonneg (normOf_nonneg _ _) (normOf_nonneg _ _)) (norm_le_one_of_entries loc hNonarch3 ?_)
   rintro i (j | j)
-  exacts [x1 i j, one_le_y i j]
+  exacts [x1 i j, hYSpec i j]
 
 theorem reduce {X : Matrix ι σ L} {I : σ → ι} (o : X.submatrix I id = 1) (x1 : ∀ i j, v (X i j) ≤ 1) (k : Matrix σ σ L)
     (Y : Matrix ι τ L) : norm2 v (fromCols (X * k) Y) = norm2 v (Y - X * Y.submatrix I id) * v k.det := by
@@ -293,9 +293,9 @@ theorem global_index_of_local : Local2 → SubmodularDegreeExists := by
       exact (le_inf (inf_le_inf_left U (le_sup_right.trans e2.le)) inf_le_right).trans (disjoint_iff_inf_le.1 d2)
     have g1 := fromCols_basis_of_disjoint (hB _) (hB _) d1
     have g2 := fromCols_basis_of_disjoint (hB _) (hB _) d2
-    have hComp10 := fromCols_basis_of_disjoint (hB _) (fromCols_basis_of_disjoint (hB _) (hB _) (d3.mono_left le_sup_right)) (d1.disjoint_sup_right_of_disjoint_sup_left d3)
-    rw [sup_sup_distrib_left, e1, e2] at hComp10
-    have := indexWeight_submodular loc b (hB (U ⊓ W)).1 g1.1 g2.1 hComp10.1
+    have hLower := fromCols_basis_of_disjoint (hB _) (fromCols_basis_of_disjoint (hB _) (hB _) (d3.mono_left le_sup_right)) (d1.disjoint_sup_right_of_disjoint_sup_left d3)
+    rw [sup_sup_distrib_left, e1, e2] at hLower
+    have := indexWeight_submodular loc b (hB (U ⊓ W)).1 g1.1 g2.1 hLower.1
     rwa [indexWeight_eq_of_span_eq loc b g1.1 (hB U).1 (by rw [g1.2, e1, (hB U).2]), indexWeight_eq_of_span_eq loc b g2.1 (hB W).1 (by rw [g2.2, e2, (hB W).2]),
-      indexWeight_eq_of_span_eq loc b hComp10.1 (hB (U ⊔ W)).1 (by rw [hComp10.2, (hB (U ⊔ W)).2])] at this
+      indexWeight_eq_of_span_eq loc b hLower.1 (hB (U ⊔ W)).1 (by rw [hLower.2, (hB (U ⊔ W)).2])] at this
 end ProjectiveVarieties2.K

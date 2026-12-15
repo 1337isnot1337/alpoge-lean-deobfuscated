@@ -42,7 +42,7 @@ theorem discr_natAbs_le : (discr K).natAbs ≤ discriminantBound3 T δ b := by
   refine le_trans ?_ (le_self_add.trans (le_self_add.trans le_self_add))
   generalize hM : ∑ i, ∑ j, ∑ k, (T i j k).natAbs = M
   let c := (RingOfIntegers.basis K).reindex ((integralBasis K).indexEquiv β)
-  let a (i) : 𝓞 K := ⟨β i, FrameGramIdentities.is_integral_basis_element table i⟩
+  let a (i) : 𝓞 K := ⟨β i, hDenominator2.is_integral_basis_element table i⟩
   have t (i j) : (Algebra.traceMatrix ℤ a i j : ℚ) = Algebra.trace ℚ K (β i * β j) :=
     Algebra.coe_trace_int _
   have e := Algebra.discr_of_matrix_vecMul c (c.toMatrix a)
@@ -55,8 +55,8 @@ theorem discr_natAbs_le : (discr K).natAbs ≤ discriminantBound3 T δ b := by
       (M ^ 2 : ℝ))
       fun σ _ => by
         rw [map_mul, norm_mul, sq]
-        exact mul_le_mul (FrameGramIdentities.basis_embedding_norm_le_tensor_sum table hM σ i)
-          (FrameGramIdentities.basis_embedding_norm_le_tensor_sum table hM σ j) (norm_nonneg _) (by positivity)
+        exact mul_le_mul (hDenominator2.basis_embedding_norm_le_tensor_sum table hM σ i)
+          (hDenominator2.basis_embedding_norm_le_tensor_sum table hM σ j) (norm_nonneg _) (by positivity)
     rw [← trace_eq_sum_embeddings, ← t, sum_const, card_univ, AlgHom.card,
       finrank_eq_card_basis β] at this
     simp only [map_intCast, Complex.norm_intCast, Fintype.card_fin, nsmul_eq_mul] at this
@@ -80,7 +80,7 @@ theorem norm_padic_eq_one_of_large_prime (p : ℕ) [Fact p.Prime] (ι : Algebrai
   obtain ⟨x, hx⟩ := exists_ringOfIntegers_eq2 int
   have x₀ : x ≠ 0 :=
     fun o => δ₀ (funext (Fintype.linearIndependent_iff.1 β.linearIndependent δ (by simp [← hx, o])))
-  rw [discriminantBound3, FrameGramIdentities.power_matrix_eq_left_mul_matrix table, ← Algebra.norm_eq_matrix_det, ← hx,
+  rw [discriminantBound3, hDenominator2.power_matrix_eq_left_mul_matrix table, ← Algebra.norm_eq_matrix_det, ← hx,
     ← Algebra.coe_norm_int, Rat.num_intCast] at hp
   obtain ⟨y, hy⟩ := Ideal.mem_span_singleton.1 (Ideal.absNorm_mem (Ideal.span {x}))
   rw [Ideal.absNorm_span_singleton] at hy
@@ -106,9 +106,9 @@ theorem goodReduction_of_certificates (nine : 9 ∣ k) (h : ∀ x ∈ out, ∃ g
       ∀ A : AbelianVariety5 K, c.PresentsVariety2 A → EncodesVariety (x.toVarietyEncoding2 β) A) :
     ∀ x ∈ out, ∃ A : AbelianVariety5 K, HasGoodReductionAwayFrom b (encodingCode β δ) A ∧ EncodesVariety (x.toVarietyEncoding2 β) A :=
       fun x hx =>
-  have ⟨_, hg, _, _, valid, two, three, trivialPeriodEncoding⟩ := h x hx
+  have ⟨_, hg, _, _, valid, two, three, hDimBound10⟩ := h x hx
   have ⟨A, dim, d, _⟩ := valid.exists_abelianVariety
-  ⟨A, ⟨dim.trans_le hg, (certificate_iff_inertia_fixes_torsion int valid nine d).1 ⟨two, three⟩⟩, trivialPeriodEncoding A d⟩
+  ⟨A, ⟨dim.trans_le hg, (certificate_iff_inertia_fixes_torsion int valid nine d).1 ⟨two, three⟩⟩, hDimBound10 A d⟩
 
 theorem exists_encoding_of_goodReduction {S : ℕ} (bound : Bounded2 (b + n) (discriminantBound3 T δ b) S)
     (hk : (dimensionAdjustedFactorialBound (b + n) S).factorial = k)
@@ -118,7 +118,7 @@ theorem exists_encoding_of_goodReduction {S : ℕ} (bound : Bounded2 (b + n) (di
       c.CertificateRationality K (3 * encodingCode β δ) → c.Small2 H → 2 * certificateDenominator g k ^ 2 ≤ H →
         ∃ x ∈ out, ∀ A : AbelianVariety5 K, c.PresentsVariety2 A → EncodesVariety (x.toVarietyEncoding2 β) A)
     (A : AbelianVariety5 K) (good : HasGoodReductionAwayFrom b (encodingCode β δ) A) : ∃ x ∈ out, EncodesVariety (x.toVarietyEncoding2 β) A := by
-  have := bound.certificateOfLists K A (Nat.le_add_left 2 _) (by
+  have := bound.boundSpec K A (Nat.le_add_left 2 _) (by
     rw [finrank_eq_card_basis β, Fintype.card_fin, discriminantBound3]
     omega) (discr_natAbs_le table)
     ⟨good.1.trans le_self_add, fun w E l => good.2 w E (norm_padic_eq_one_of_large_prime table δ₀ int _ E.e l).1⟩

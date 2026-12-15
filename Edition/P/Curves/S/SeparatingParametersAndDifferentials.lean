@@ -37,11 +37,11 @@ theorem ess_finite_type_of_finite_over_simple {t : K} (hfin : FiniteDimensional 
   have : Algebra.EssFiniteType k⟮t⟯ K := Algebra.EssFiniteType.of_finiteType _ _
   exact Algebra.EssFiniteType.comp k k⟮t⟯ K
 
-theorem finite_over_transcendental_of_trdeg_one [Algebra.EssFiniteType k K] (hStepError : Algebra.trdeg k K = 1)
+theorem finite_over_transcendental_of_trdeg_one [Algebra.EssFiniteType k K] (hTrdegOne : Algebra.trdeg k K = 1)
     {φ : K} (hφ : Transcendental k φ) : FiniteDimensional k⟮φ⟯ K := by
   have hi : AlgebraicIndependent k (fun _ : Unit => φ) :=
     algebraicIndependent_unique_type_iff.mpr hφ
-  have hb := hi.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [hStepError]; simp)
+  have hb := hi.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [hTrdegOne]; simp)
   have halg := hb.isAlgebraic_field
   rw [Set.range_const] at halg
   have : Algebra.EssFiniteType k⟮φ⟯ K := Algebra.EssFiniteType.of_comp k k⟮φ⟯ K
@@ -106,17 +106,17 @@ theorem D_mem_span_of_mem_adjoin_simple (t : K) (l : k⟮t⟯) : D k K (l : K) �
 
 theorem bijective_smul_D_of_separating_parameter {t : K} (ht : IsSeparatingTranscendental k t) :
     Function.Bijective fun s : K => s • D k K t := by
-  obtain ⟨hStepError, hsep⟩ := ht
+  obtain ⟨hTrdegOne, hsep⟩ := ht
   have : Algebra.FormallyEtale k⟮t⟯ K := Algebra.FormallyEtale.of_isSeparable k⟮t⟯ K
   let eqv := tensorKaehlerEquivOfFormallyEtale k k⟮t⟯ K
   have hgen : algebraMap k⟮t⟯ K (AdjoinSimple.gen k t) = t := AdjoinSimple.algebraMap_gen k t
-  have hNonzero : D k K t ≠ 0 := by
+  have hDNeZero : D k K t ≠ 0 := by
     intro h0
     obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual k⟮t⟯ Ω[k⟮t⟯⁄k],
         φ (D k k⟮t⟯ (AdjoinSimple.gen k t)) ≠ 0 := by
       by_contra hc
       push_neg at hc
-      exact D_gen_ne_zero_of_transcendental hStepError ((Module.forall_dual_apply_eq_zero_iff k⟮t⟯ _).mp hc)
+      exact D_gen_ne_zero_of_transcendental hTrdegOne ((Module.forall_dual_apply_eq_zero_iff k⟮t⟯ _).mp hc)
     have h1 : eqv.symm (D k K t) = (1 : K) ⊗ₜ D k k⟮t⟯ (AdjoinSimple.gen k t) := by
       have h := tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap k k⟮t⟯ K
         (AdjoinSimple.gen k t)
@@ -133,7 +133,7 @@ theorem bijective_smul_D_of_separating_parameter {t : K} (ht : IsSeparatingTrans
       rw [sub_smul, hab, sub_self]
     rcases smul_eq_zero.mp h3 with h | h
     · exact sub_eq_zero.mp h
-    · exact absurd h hNonzero
+    · exact absurd h hDNeZero
   · intro ω
     have hω : ω ∈ Submodule.span K {D k K t} := by
       obtain ⟨x, rfl⟩ := eqv.surjective ω
@@ -168,12 +168,12 @@ end separating_parameter_properties
 theorem separating_parameter_properties : SeparatingParametersOfFieldInputs := by
   intro _ k K _ _ _ _ hK
   obtain ⟨t, ht, hfin⟩ := hK
-  have hStepError := separating_parameter_properties.trdeg_eq_one_of_finite_over_simple ht hfin
+  have hTrdegOne := separating_parameter_properties.trdeg_eq_one_of_finite_over_simple ht hfin
   have := separating_parameter_properties.ess_finite_type_of_finite_over_simple hfin
-  refine ⟨fun φ hφ => separating_parameter_properties.finite_over_transcendental_of_trdeg_one hStepError hφ, ?_,
+  refine ⟨fun φ hφ => separating_parameter_properties.finite_over_transcendental_of_trdeg_one hTrdegOne hφ, ?_,
     fun t ht => separating_parameter_properties.bijective_smul_D_of_separating_parameter ht⟩
   obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField k K
-  have hcard : Cardinal.mk s = 1 := by rw [hs.cardinalMk_eq_trdeg, hStepError]
+  have hcard : Cardinal.mk s = 1 := by rw [hs.cardinalMk_eq_trdeg, hTrdegOne]
   obtain ⟨a, ha'⟩ : ∃ a, (s : Set K) = {a} := by
     rw [Cardinal.eq_one_iff_unique] at hcard
     obtain ⟨h1, ⟨⟨a, ha⟩⟩⟩ := hcard

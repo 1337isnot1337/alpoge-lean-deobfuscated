@@ -101,13 +101,13 @@ private theorem pseudo_rem_high_monomial_step {y : ι}
   obtain ⟨n, rfl⟩ : ∃ n, m = n + Finsupp.single y d :=
     ⟨m - Finsupp.single y d, (tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hdm)).symm⟩
   have hy : (n + Finsupp.single y d) y = n y + d := by simp
-  have hdeg : (n + Finsupp.single y d).degree = n.degree + d := by simp
+  have hDegreeAdd : (n + Finsupp.single y d).degree = n.degree + d := by simp
   rw [hy] at hm
-  rw [hdeg] at hB
-  have hNormBound4 : n.support ⊆ V := fun i hi => hSuppSub2 (by
+  rw [hDegreeAdd] at hB
+  have hSupportSub : n.support ⊆ V := fun i hi => hSuppSub2 (by
     simp only [Finsupp.mem_support_iff, Finsupp.coe_add, Pi.add_apply] at hi ⊢
     omega)
-  have hEqOn : (k + 1) * s = k * s + s := add_one_mul k s
+  have hMulSucc : (k + 1) * s = k * s + s := add_one_mul k s
   have hsplit : monomial (n + Finsupp.single y d) c = monomial n c * X y ^ d := by
     rw [X_pow_eq_monomial, monomial_mul_monomial, mul_one]
   have hneg : monomial n (-c) = -monomial n c := map_neg _ c
@@ -119,7 +119,7 @@ private theorem pseudo_rem_high_monomial_step {y : ι}
       have h₂ := total_degree_monomial_le_degree n (-c)
       omega)
     ((vars_mul _ _).trans (Finset.union_subset
-      ((vars_monomial_subset n _).trans hNormBound4) hRVars))
+      ((vars_monomial_subset n _).trans hSupportSub) hRVars))
   refine ⟨a ^ k * monomial n c + Q, r, ?_, hr, ?_, hQDeg8, ?_, vr⟩
   · rw [hsplit]
     rw [hneg] at e
@@ -131,7 +131,7 @@ private theorem pseudo_rem_high_monomial_step {y : ι}
     omega
   · exact (vars_add_subset _ _).trans (Finset.union_subset ((vars_mul _ _).trans
       (Finset.union_subset ((vars_pow a k).trans hAVars)
-        ((vars_monomial_subset n c).trans hNormBound4))) varMap)
+        ((vars_monomial_subset n c).trans hSupportSub))) varMap)
 
 private theorem pseudo_rem_of_degree_bound {y : ι} {a R₀ : MvPolynomial ι R} {d s : ℕ}
     {V : Finset ι} (hd : 0 < d) (ha : ∀ v ∈ a.vars, v ≠ y) (has_transfer : a.totalDegree ≤ s)
@@ -143,18 +143,18 @@ private theorem pseudo_rem_of_degree_bound {y : ι} {a R₀ : MvPolynomial ι R}
   | zero => exact ⟨0, q, by simp, by simpa using hq, by simp, by simpa using hB, by simp, hV⟩
   | succ k ih =>
     refine pseudo_rem_of_monomials hd q fun m hm => ?_
-    have hMeanBound : m y < d + (k + 1) := (monomial_le_degreeOf y hm).trans_lt hq
-    have hDegLe5 : m.degree + (k + 1) * s ≤ B := by
+    have hDegreeOfLt : m y < d + (k + 1) := (monomial_le_degreeOf y hm).trans_lt hq
+    have hDegreeLeB : m.degree + (k + 1) * s ≤ B := by
       have := le_totalDegree hm
       rw [← degree_eq_sum3] at this
       omega
     have hSuppSub2 : m.support ⊆ V := fun i hi => hV ((mem_vars_iff_mem_support i).mpr ⟨m, hm, hi⟩)
     rcases lt_or_ge (m y) d with h | h
-    · exact pseudo_rem_low_monomial ha has_transfer hAVars m _ h hDegLe5 hSuppSub2
-    · exact pseudo_rem_high_monomial_step has_transfer hAVars hR hRs hRVars ih m _ h hMeanBound hDegLe5 hSuppSub2
+    · exact pseudo_rem_low_monomial ha has_transfer hAVars m _ h hDegreeLeB hSuppSub2
+    · exact pseudo_rem_high_monomial_step has_transfer hAVars hR hRs hRVars ih m _ h hDegreeOfLt hDegreeLeB hSuppSub2
 
 theorem pseudo_division_bound : pseudoDivisionBound2 := by
-  intro ι _ R _ y a R₀ d s hR ha has_transfer hGProperty q
+  intro ι _ R _ y a R₀ d s hR ha has_transfer hRestBound q
   have hd : 0 < d := (Nat.zero_le _).trans_lt hR
   by_cases ha0 : a = 0
   · exact ⟨0, 0, by simp [ha0], by simpa using hd, by simp, by simp, by simp, by simp⟩
@@ -165,7 +165,7 @@ theorem pseudo_division_bound : pseudoDivisionBound2 := by
     have hsum : (a * X y ^ d + R₀).coeff n = (a * X y ^ d).coeff n + R₀.coeff n := by simp
     rw [hsum, X_pow_eq_monomial, coeff_mul_monomial']
     split_ifs <;> simp
-  have hInclusion : R₀.support ⊆ (a * X y ^ d + R₀).support := by
+  have hSupportSubset : R₀.support ⊆ (a * X y ^ d + R₀).support := by
     intro n hn
     have hny := (monomial_le_degreeOf y hn).trans_lt hR
     have hle : ¬ Finsupp.single y d ≤ n := fun h => by
@@ -176,10 +176,10 @@ theorem pseudo_division_bound : pseudoDivisionBound2 := by
     simpa [hle] using hn
   have haG : ∀ n ∈ a.support, n + Finsupp.single y d ∈ (a * X y ^ d + R₀).support := by
     intro n hn
-    have hRBound : R₀.coeff (n + Finsupp.single y d) = 0 :=
+    have hCoeffZero : R₀.coeff (n + Finsupp.single y d) = 0 :=
       notMem_support_iff.mp (notMem_support_of_degreeOf_lt y (by simp; omega))
     rw [mem_support_iff] at hn ⊢
-    rw [hcoeff, hRBound, add_zero, ite_eq_left_of_eq_true _ _ (eq_true le_add_self),
+    rw [hcoeff, hCoeffZero, add_zero, ite_eq_left_of_eq_true _ _ (eq_true le_add_self),
       add_tsub_cancel_right]
     exact hn
   have hAVars : a.vars ⊆ (a * X y ^ d + R₀).vars := by
@@ -191,8 +191,8 @@ theorem pseudo_division_bound : pseudoDivisionBound2 := by
   have hRVars : R₀.vars ⊆ (a * X y ^ d + R₀).vars := by
     intro i hi
     obtain ⟨n, hn, hIMemSupp⟩ := (mem_vars_iff_mem_support i).mp hi
-    exact (mem_vars_iff_mem_support i).mpr ⟨n, hInclusion hn, hIMemSupp⟩
-  have hRs : R₀.totalDegree ≤ s := (totalDegree_le_of_support_subset hInclusion).trans hGProperty
+    exact (mem_vars_iff_mem_support i).mpr ⟨n, hSupportSubset hn, hIMemSupp⟩
+  have hRs : R₀.totalDegree ≤ s := (totalDegree_le_of_support_subset hSupportSubset).trans hRestBound
   have hq : q.degreeOf y < d + (q.totalDegree + 1) := by
     have : q.degreeOf y ≤ q.totalDegree := degreeOf_le_iff.mpr fun m hm =>
       (Finsupp.le_degree y m).trans ((degree_eq_sum3 m).trans_le (le_totalDegree hm))

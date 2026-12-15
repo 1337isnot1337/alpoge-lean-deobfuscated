@@ -24,7 +24,7 @@ theorem logHeight_natCast_le {K ι : Type*} [Field K] [AdmissibleAbsValues K] [F
       exact one_le_pow₀ hN'
     have : Nonempty ι := (Function.ne_iff.mp h).nonempty
     rw [mulHeight_eq h]
-    have hSup4 : (AdmissibleAbsValues.archAbsVal.map fun v : AbsoluteValue K ℝ => ⨆ i, v (k i : K)).prod ≤
+    have hProdSupLe : (AdmissibleAbsValues.archAbsVal.map fun v : AbsoluteValue K ℝ => ⨆ i, v (k i : K)).prod ≤
         (N : ℝ) ^ totalWeight K := by
       rw [totalWeight, ← Multiset.prod_replicate, ← Multiset.map_const']
       refine Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
@@ -39,7 +39,7 @@ theorem logHeight_natCast_le {K ι : Type*} [Field K] [AdmissibleAbsValues K] [F
         exact Finset.prod_le_one₀ (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v.val _) fun v _ => hle v
       · rw [finprod_of_infinite_mulSupport hs]
     calc _ ≤ (N : ℝ) ^ totalWeight K * 1 :=
-          mul_le_mul hSup4 hnon (finprod_nonneg fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _)
+          mul_le_mul hProdSupLe hnon (finprod_nonneg fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _)
             (by positivity)
       _ = _ := mul_one _
   rw [logHeight_eq_log_mulHeight, ← Real.log_pow]

@@ -68,7 +68,7 @@ theorem quadratic_scale_sum_bounds {t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0
 theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hb : 20 ≤ b) (hIndexJ : 20 ≤ J)
     (hZNonneg3 : 0 ≤ z)
     (hz : z ≤ 2 * J) (hKappaNonneg8 : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
-    (hc0 : c₀ ≤ t ^ 2) (hCp : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
+    (hc0 : c₀ ≤ t ^ 2) (hPowLeJ2 : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
     (1 + 3 / √t) * (x + 1) * κ * z + 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤
         J ^ 2 := by
   have hThreeLeSqrtT : (3 : ℝ) ≤ √t := by
@@ -80,7 +80,7 @@ theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 �
     mul_le_mul (by linarith) hx (by positivity) (by norm_num)
   have e2 := mul_le_mul e1 hκ hKappaNonneg8 (by positivity)
   have hProductBound := mul_le_mul e2 hz hZNonneg3 (by positivity)
-  have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hCp (by positivity)
+  have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hPowLeJ2 (by positivity)
   have hReplaceCZeroByTSq : 2 * c₀ * (t ^ (b + 5)) ^ 2 ≤ 2 * t ^ 2 * (t ^ (b + 5)) ^ 2 :=
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
   have hScaledSumBound : 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤
@@ -187,8 +187,8 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   have hj : ((j : ℕ) : ℝ) + 1 ≤ W.t := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt j.isLt
     linarith [hB.t_lower_bound.2.1]
-  have hH := certificate_height_le_sq hTGeTwenty hB.hTwentyLeB hB.powerBound3 hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.t_lower_bound.2.2
-    hB.t_pow_c_le hB.hTPowLargeLeJ
+  have hH := certificate_height_le_sq hTGeTwenty hB.twentyLeB hB.powerBound3 hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.t_lower_bound.2.2
+    hB.t_pow_c_le hB.powLeJ
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ primeInterval W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (primeInterval W.J)]
@@ -233,6 +233,6 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     have hRes := (hPair hZNonneg3).trans (modular_error_le_inv_fourth hB.powerBound3 hB.hLogLe46 hB.t_lower_bound.2.1 hz h2)
     refine ⟨E, by unfold ModApprox; exact ⟨hApprox, hRes⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hApprox hRes).trans
-      (certificate_reduction_error_bound hTGeTwenty hB.hTwentyLeB hB.hTPowLargeLeJ (sl.low_digit_sum_nonneg P) hnot.2)
+      (certificate_reduction_error_bound hTGeTwenty hB.twentyLeB hB.powLeJ (sl.low_digit_sum_nonneg P) hnot.2)
 
 end ArithmeticCore.E.scaleParams.Setup2

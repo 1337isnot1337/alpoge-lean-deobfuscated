@@ -38,12 +38,12 @@ open Classical in
 private lemma card_translated_balls_le_two (t : Finset SL(2, ℤ)) (ζ : ℍ) :
     (t.filter fun γ => ζ ∈ Metric.ball (γ • normComparisonCenter) (1 / 5)).card ≤ 2 := by
   set S := t.filter fun γ => ζ ∈ Metric.ball (γ • normComparisonCenter) (1 / 5)
-  rcases S.eq_empty_or_nonempty with hS | ⟨γ₀, hGammaProp⟩
+  rcases S.eq_empty_or_nonempty with hS | ⟨γ₀, hGammaMem17⟩
   · rw [hS]
     simp
   have hsub : S ⊆ {γ₀, γ₀ * -1} := by
     intro γ hγ
-    have h0 := (Finset.mem_filter.mp hGammaProp).2
+    have h0 := (Finset.mem_filter.mp hGammaMem17).2
     have h1 := (Finset.mem_filter.mp hγ).2
     rw [Metric.mem_ball] at h0 h1
     have hlt : dist normComparisonCenter ((γ₀⁻¹ * γ) • normComparisonCenter) < 2 / 5 := by

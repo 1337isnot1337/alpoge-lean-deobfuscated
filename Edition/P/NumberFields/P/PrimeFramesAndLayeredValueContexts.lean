@@ -27,7 +27,7 @@ structure ValueContext (A : LocalExpansionData) (n : ℕ) where
   D₀ : ℝ
   D₁ : ℝ
   hXAux : ℝ
-  zInW : ℝ
+  offset26 : ℝ
   ρ : ℕ
   ρ₀ : ℕ
   ρ₁ : ℕ
@@ -61,7 +61,7 @@ def importedIteratedJumpAckermannBound (σ : Type) [DecidableEq σ] [IndexIntegr
   if l.1 = α then K.row (IndexIntegrality.int α) l.2 else 0
 def shiftedHeight {σ : Type} (z : σ → ℝ) (l : σ × K.C) : ℝ := z l.1 + freeCoordinateCost K.x l.2
 def Size2 (b : Bool) (z : ℝ) : Prop := if b then z = K.hXAux else ∃ i : ℕ, i ≤ K.Q ^ 13 + 1 ∧ z =
-    K.zInW + i * K.L
+    K.offset26 + i * K.L
 def HasScaledBounds (c : ℕ) (y : A.M.F) : Prop := A.AdmissibleData (c * K.ρ) (c * K.D₀) y
 def UniformlyBounded (y : A.M.F) : Prop := A.AdmissibleData K.ρ₀ K.D₁ y
 def TowerSandwichBounds (y : A.M.F) : Prop := A.AdmissibleData (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) y
@@ -86,7 +86,7 @@ structure Admissible6 : Prop where
   width_params_exist : (K.Q : ℝ) ^ 60 * K.μ < K.S.card
   piBound2 : 0 < K.π ∧ (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) ≤ K.π
   xs2 : 1 ≤ K.hXAux ∧ 0 ≤ K.S.logP2 ∧ K.hXAux + K.S.logP2 ≤ K.J / (K.Q : ℝ) ^ 60 ∧
-    K.J / (K.Q : ℝ) ^ 12 + 3 * K.hXAux + 2 * K.x * K.r ≤ K.zInW ∧ K.zInW ≤
+    K.J / (K.Q : ℝ) ^ 12 + 3 * K.hXAux + 2 * K.x * K.r ≤ K.offset26 ∧ K.offset26 ≤
         2 * (K.J / (K.Q : ℝ) ^ 12) ∧ 0 ≤ K.x
   joinShiftedUnit : ∀ P ∈ K.S.W, K.lam ^ 3 ≤ (P.1 : ℕ) ∧ ((P.1 : ℕ) : ℝ) ≤ 2 * K.J ^ 10
   nodes : K.Q ^ 122 ≤ K.k ∧ K.k * K.ρ₀ ≤ K.ρ ∧ K.k * K.D₁ ≤ K.D₀ ∧ 2 * K.k < K.S.pmin ∧ (K.k : ℝ) ≤
@@ -114,11 +114,11 @@ end ValueContext
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
 instance {dep : ι → ℕ} : IndexIntegrality (IsPlaneNorm dep) := ⟨Prod.snd⟩
 structure RectangleRepresentation (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0) : Prop where
-  depBounds2 : ∀ l, 0 < dep l ∧ dep l ≤ n
+  dep_bounds2 : ∀ l, 0 < dep l ∧ dep l ≤ n
   tau : ∀ l, τ l ≤ 1
   card : Fintype.card (SignedDigitExpansion dep) ≤ K.Q
 
-section DepthData
+section ChainLayers
 variable (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0)
 abbrev ChainLayerIndex : Type := SignedDigitExpansion dep × Fin (K.Q ^ 13 + 1)
 abbrev LayeredIndex : Type := ChainLayerIndex K dep ⊕ IsPlaneNorm dep
@@ -127,8 +127,8 @@ def chainIndex (β : SignedDigitExpansion dep) : ℕ → LayeredIndex K dep
   | 0 => .inr (β, false)
   | i + 1 => .inl (β, Fin.ofNat _ i)
 def budget : LayeredIndex K dep → ℝ
-  | .inl x => K.zInW + (((x.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
-  | .inr (_, false) => K.zInW
+  | .inl x => K.offset26 + (((x.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
+  | .inr (_, false) => K.offset26
   | .inr (_, true) => K.hXAux
 def activeLayerWeight (x : ChainLayerIndex K dep × Fin n) : ℝ≥0 :=
   if (x.1.2 : ℕ) + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot x.1.1) then scaledCoordWeight (G.SignedDigitExpansion.depth3 x.1.1) ((x.1.2 : ℕ) + 1) x.2 else 0
@@ -177,16 +177,16 @@ structure ReductionData4 where
   U : ℕ → A.M.F
   h : ℕ → finiteRenamingGroup
   hDisjoint7 : Disjoint I I'
-  split2 : ∀ x c, DependsOn (Z (.inl x, c)) (I : Set CoordSlot)
-  compat3 : ∀ x c, DependsOn (Z (.inr x, c)) (I' : Set CoordSlot)
+  dependsLeft : ∀ x c, DependsOn (Z (.inl x, c)) (I : Set CoordSlot)
+  dependsRight : ∀ x c, DependsOn (Z (.inr x, c)) (I' : Set CoordSlot)
   hCoordFamily : JointLawApproximation Z (K.shiftedHeight (budget K dep)) 0
   hFrameFixed2 : JointLawApproximation (Z ∘ Prod.map (base_proof K dep τ) id) (K.shiftedHeight (budget K dep ∘ base_proof K dep τ)) 0
   hInitial2 : K.WittRepresentable (Z ∘ Prod.map Sum.inl id) (K.importedIteratedJumpAckermannBound (ChainLayerIndex K dep)) (activeLayerWeight K dep τ) y₀ (K.invLogPow 60) 100 1
-  initial2 : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1
+  hBaseWitness : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1
   hYp : K.UniformlyBounded yp ∧ K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (action2 K dep τ) yp (K.invLogPow 60) 100 1
-  nonneg3 : ∀ ω, K.WittRepresentable (Z ∘ Prod.map (base_proof K dep τ) id) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (Θ ω)
+  hNetwork2 : ∀ ω, K.WittRepresentable (Z ∘ Prod.map (base_proof K dep τ) id) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (Θ ω)
       (K.invLogPow 60) 100 1
-  extend4 : ∀ ω, K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (extendedEndpointWeight K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
+  hNetworkFamily : ∀ ω, K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (extendedEndpointWeight K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
   replicate2 : U 0 = y₀ ∧ (∀ l, U (l + 1) = U l ⊞₂ h l • U l) ∧ ∀ l ≤ K.j₀, K.HasScaledBounds (K.Q ^ 43) (U l) ∧
     norm2 (U l).center2 ≤ √2 ^ l * weightDist K.S (initialWeight2 K dep τ) 0 + 2 ^ l * (2 * K.invLogPow 60)
 variable {K dep τ}
@@ -210,7 +210,7 @@ def ReductionData4.DefectVanishesOn (R : ReductionData4 K dep τ) (q : Nat.Prime
 def ReductionData4.ForwardChain (R : ReductionData4 K dep τ) (q : Nat.Primes) (m : ℕ) : Prop :=
   HasSmallDisplacement R.Z (R.point2 q m) (hSumEstimate4 (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m))) (K.π / 4)
       (m * (2 * (K.Q : ℝ) ^ 2 * K.lam))
-end DepthData
+end ChainLayers
 
 section Laws
 variable (K : ValueContext A n) {dep : ι → ℕ} (q : Nat.Primes) (SubmodulesInCoordinateSpan : ι → ℕ) (Λ : A.X q)

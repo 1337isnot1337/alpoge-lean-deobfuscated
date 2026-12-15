@@ -71,8 +71,7 @@ private theorem has_finite_mul_support_max_place_one [NumberField K] (α : K) :
   · exact (FinitePlace.hasFiniteMulSupport h0).max Function.hasFiniteMulSupport_one
 
 theorem relative_height_power_vector [NumberField K] (k : ℕ) (α : K) :
-    relativeMultiplicativeHeight (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) →
-        K) = relativeMultiplicativeHeight (Fin.cons 1 ![α] : Fin (1 + 1) → K) ^ k := by
+    relativeMultiplicativeHeight (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) → K) = relativeMultiplicativeHeight (Fin.cons 1 ![α] : Fin (1 + 1) → K) ^ k := by
   have hI : ∀ w : InfinitePlace K,
       infiniteNorm2 w (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) → K) = max (w α) 1 ^ k := fun w =>
     iSup_cons_one_powers w k α (map_one w) (map_pow w α) (apply_nonneg w α)
@@ -81,10 +80,10 @@ theorem relative_height_power_vector [NumberField K] (k : ℕ) (α : K) :
   have hF : ∀ v : FinitePlace K,
       finiteNorm2 v (Fin.cons 1 (powerVector k α) : Fin (k + 1 + 1) → K) = max (v α) 1 ^ k := fun v =>
     iSup_cons_one_powers v k α (map_one v) (map_pow v α) (apply_nonneg v α)
-  have hOneLeF : ∀ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 ![α] : Fin (1 + 1) → K) = max (v α) 1 := fun v =>
+  have hFinitePlaceMaxEq : ∀ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 ![α] : Fin (1 + 1) → K) = max (v α) 1 := fun v =>
     iSup_cons_one_singleton v α (map_one v)
   unfold relativeMultiplicativeHeight
-  simp only [hI, hI1, hF, hOneLeF]
+  simp only [hI, hI1, hF, hFinitePlaceMaxEq]
   rw [mul_pow, finprod_pow (has_finite_mul_support_max_place_one α), ← Finset.prod_pow]
   congr 1
   refine Finset.prod_congr rfl fun w _ => ?_

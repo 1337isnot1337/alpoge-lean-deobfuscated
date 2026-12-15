@@ -18,10 +18,10 @@ theorem exists_finite_field_degree_le_index {F : Type} [Field F] [CharZero F]
     (S : Subgroup (AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)) (hS : E.fixingSubgroup ≤ S) :
     ∃ F' : IntermediateField F (AlgebraicClosure F), FiniteDimensional F F' ∧
       finrank F F' ≤ S.index ∧ F'.fixingSubgroup ≤ S := by
-  have hOpenS : IsOpen (S : Set (AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)) :=
+  have hOpen : IsOpen (S : Set (AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)) :=
     Subgroup.isOpen_mono hS E.fixingSubgroup_isOpen
   have hFixingEq : (IntermediateField.fixedField S).fixingSubgroup = S :=
-    InfiniteGalois.fixingSubgroup_fixedField ⟨S, S.isClosed_of_isOpen hOpenS⟩
+    InfiniteGalois.fixingSubgroup_fixedField ⟨S, S.isClosed_of_isOpen hOpen⟩
   have hfin : finrank F (IntermediateField.fixedField S) = S.index := by
     rw [IntermediateField.finrank_eq_fixingSubgroup_index, hFixingEq]
   have hFixingIndexNeZero : E.fixingSubgroup.index ≠ 0 := by

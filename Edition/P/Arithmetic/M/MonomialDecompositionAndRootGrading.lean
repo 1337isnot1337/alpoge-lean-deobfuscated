@@ -9,9 +9,8 @@ import P.CoordinateModels.B.BinaryHomogeneousIdealMembership
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
-    ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (X_pow_mul_mem_ideal_sup)
 
 namespace boundedMonomialDecomposition
@@ -156,7 +155,7 @@ theorem bounded_monomial_decomposition : boundedMonomialDecomposition := by
     linear_combination (-1 : MvPolynomial (Constraint r × Fin d) K) * hsum + X
         (Constraint.denominatorVar, i) ^ δ i * hg
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 
@@ -165,9 +164,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
-    ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Poly3
 
 namespace RootConstraintClosedUnderWeightedComponents
 
@@ -198,8 +196,7 @@ private theorem map_C_has_witt_degree_bound_zero (σ : ℤ) (θ : WittVector p K
   exact WittAuxiliary.C_mem_weightFiltration _ _
 
 private theorem moving_coordinates_has_witt_degree_bound (σ : ℤ) (θ : WittVector p K) (e : ℕ) (i : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v =>
-        σ * outerSlotWeight p m v) σ m (wittShear p K m θ e i) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) σ m (wittShear p K m θ e i) := by
   have h0 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 0
   have h1 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 1
   have h2 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 2
@@ -218,8 +215,7 @@ private theorem weight_ev_monomial_eq_sum_slot_degree {θ : WittVector p K} {e :
     intro σ
     have hMonomialEvalMem : ev K _ (wittShear p K m θ e) (monomial a c) ∈
         (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v).F (σ * ∑ i, (slotDegree p a i : ℤ)) := by
-      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1))
-          (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v)
+      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1)) (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v)
           (WittAuxiliary.weightFiltration_monotone _)
         (fun c => ?_) (z := wittShear p K m θ e) (g := fun _ => σ)
             (fun i j hj => ?_) fun a' ha' => ?_
@@ -303,17 +299,17 @@ theorem moving_derivative_support_graded : RootConstraintClosedUnderWeightedComp
     fun a ha => by
       rw [mem_support_iff, hc] at ha
       simpa using ha
-  have hRest : ∀ a ∈ (P - P₁).support, Finsupp.weight (wittDegreeWeight p (constantDepth 2 (m + 1))) a ≠ N :=
+  have hWeightNeN : ∀ a ∈ (P - P₁).support, Finsupp.weight (wittDegreeWeight p (constantDepth 2 (m + 1))) a ≠ N :=
       fun a ha hw => by
     rw [mem_support_iff, coeff_sub, hc, ite_eq_left hw, sub_self] at ha
     exact ha rfl
   simp only [rootConstraintSpace, Submodule.mem_inf, Submodule.mem_iInf] at h ⊢
   refine ⟨mem_weightAtMost_iff.2 fun a ha => mem_weightAtMost_iff.1 h.1 a (hsupp a ha).2, fun v e he hEval => ?_⟩
-  refine homogeneous_summand_mem_derivative_space (P' := P - P₁) ?_ (fun a ha => (hsupp a ha).1) hRest
+  refine homogeneous_summand_mem_derivative_space (P' := P - P₁) ?_ (fun a ha => (hsupp a ha).1) hWeightNeN
   rw [add_sub_cancel]
   exact h.2 v e he hEval
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Poly3.MonicPolynomialData
 
 end
 

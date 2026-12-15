@@ -92,15 +92,15 @@ end CoordinateEliminationFromRegularity
 
 open CoordinateEliminationFromRegularity in
 theorem substitution_cut_holds : CoordinateEliminationFromRegularity := by
-  intro hEstimate σ τ _ _ p U ρ ω H het hNonzero hZeroTerm
+  intro hEstimate σ τ _ _ p U ρ ω H het hPairingNe hHouseZero
   have hx' : ∃ x' : U → ℚ, (∀ t : U, (t : τ) ∈ (∅ : Finset τ) → x' t = ω t) ∧ aeval x' (subst p H) ≠ 0 := by
     by_contra hc
     push Not at hc
-    refine hNonzero (MvPolynomial.funext fun x => ?_)
+    refine hPairingNe (MvPolynomial.funext fun x => ?_)
     simpa [MvPolynomial.coe_aeval_eq_eval] using hc x (by simp)
   have hEvalZero : aeval (fun t : U => ω t) (subst p H) = 0 := by
     rw [aeval_subst_eq_aeval_sumElim]
-    exact hZeroTerm
+    exact hHouseZero
   obtain ⟨ℓ, j, -, hlen, hSubstAux2⟩ := hEstimate τ ℚ ℚ U ∅ (fun i => subst p (ρ i)) ω (subst p H) het hx' hEvalZero
   have hsize := iterated_pderiv_degree_norm_le (Sum.inr : U → σ ⊕ U) ℓ H
   have hD : ℓ.length ≤ H.totalDegree := hlen.trans (totalDegree_subst_le3 p H)
@@ -111,13 +111,13 @@ theorem substitution_cut_holds : CoordinateEliminationFromRegularity := by
     · have hl : ℓ.length = 0 := by omega
       rw [h0, hl]
     · exact Nat.pow_le_pow_right hpos hD
-  · have hUpdate : (fun i => subst p (Function.update ρ (j : τ)
+  · have hUpdateEq : (fun i => subst p (Function.update ρ (j : τ)
         (rename (Sum.map id Subtype.val) (ℓ.foldr (fun i Q => pderiv (Sum.inr i) Q) H)) i)) =
         Function.update (fun i => subst p (ρ i)) (j : τ)
           (rename Subtype.val (ℓ.foldr (fun i P => pderiv i P) (subst p H))) := by
       funext i
       rw [Function.apply_update (fun _ => subst p) ρ (j : τ), subst_rename_sumMap, subst_iterated_pderiv2]
-    rw [hUpdate]
+    rw [hUpdateEq]
     exact hSubstAux2
 
 end ArithmeticCore.V.AtlasAssembly.SubstMap

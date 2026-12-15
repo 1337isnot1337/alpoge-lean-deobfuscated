@@ -248,7 +248,7 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
     rwa [Real.log_nonneg_iff hμ0] at this
   have hsum : (∑ w : InfinitePlace F, (w.mult : ℝ)) = d := by
     rw [hdDef]; exact_mod_cast InfinitePlace.sum_mult_eq
-  have hMBound : 0 ≤ M := div_nonneg (Finset.sum_nonneg fun w _ =>
+  have hMNonneg : 0 ≤ M := div_nonneg (Finset.sum_nonneg fun w _ =>
       mul_nonneg (Nat.cast_nonneg _) (hn w)) hdPos.le
   have hnorm : ((FractionalIdeal.absNorm (1 : FractionalIdeal (𝓞 F)⁰ F) : ℚ) : ℝ) ≤
       ∏ w : InfinitePlace F, Real.exp (M - n w) ^ w.mult := by

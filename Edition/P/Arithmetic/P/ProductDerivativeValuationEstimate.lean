@@ -91,8 +91,7 @@ theorem derivation_mem_products_of_succ (d : Derivation ℤ R R) {m : ℕ} {a : 
     exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ ih) (Ideal.mul_mem_right _ _
       (Ideal.span_mono (by rintro _ ⟨A, hA, e⟩; exact ⟨A, by omega, e⟩) ha))
 
-theorem valuation_le_prefix_product (hWitness : ∀ a, v a ≤ 1) (anti : Antitone fun i => v (z i)) {m : ℕ} {a :
-    R} (ha : a ∈ prodSubsetIdeal z m) :
+theorem valuation_le_prefix_product (hWitness : ∀ a, v a ≤ 1) (anti : Antitone fun i => v (z i)) {m : ℕ} {a : R} (ha : a ∈ prodSubsetIdeal z m) :
     v a ≤ v (prefixProduct z m) := by
   induction ha using Submodule.span_induction with
   | mem x hx =>
@@ -174,7 +173,7 @@ theorem product_deriv_bound_of_antitone (hWitness : ∀ a, v a ≤ 1) (hz : ∀ 
         simp
       rw [← this, hD]
       exact Ideal.sum_mem _ fun l _ => Ideal.mul_mem_right _ _ (derivation_mem_span_iterDerivsUpTo_succ l (ih _ (by omega)))
-  have importedIteratedJumpAckermannBound : ∀ e m, m + e = r → ∀ a ∈ Ideal.span (iterDerivsUpTo δ h e),
+  have hSpanInduct : ∀ e m, m + e = r → ∀ a ∈ Ideal.span (iterDerivsUpTo δ h e),
       ∃ w ∈ Submodule.span R ((fun g i => z i * D i g) '' iterDerivsUpTo δ h e), ∀ i, v (w i - z i * D i a) < v (prefixProduct z m) := by
     intro e m hm a ha
     induction ha using Submodule.span_induction with
@@ -195,8 +194,7 @@ theorem product_deriv_bound_of_antitone (hWitness : ∀ a, v a ≤ 1) (hz : ∀ 
       · exact ih i
       · rw [map_mul]
         exact (mul_le_mul_left small _).trans_lt (mul_lt_of_lt_one_right (pos m) (hz i).2)
-  choose W hW close using fun m : Fin r => importedIteratedJumpAckermannBound (r - (m + 1)) (m + 1)
-      (by omega) _ (gen _ (m + 1) (by omega))
+  choose W hW close using fun m : Fin r => hSpanInduct (r - (m + 1)) (m + 1) (by omega) _ (gen _ (m + 1) (by omega))
   let T : Matrix (Fin r) (Fin r) R := Matrix.of fun m i => z i * D i (prefixProduct z (m + 1))
   have hT : ∀ m i, T m i = if i ≤ m then prefixProduct z (m + 1) else 0 := fun m i => by
     simp [T, prefixProduct, mul_coordinate_deriv_prod (dual i), Nat.lt_succ_iff]

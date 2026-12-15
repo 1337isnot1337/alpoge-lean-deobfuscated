@@ -20,19 +20,19 @@ theorem exists_galois_field_factorial_card_bound : BoundedGaloisFieldExists := b
   obtain ⟨α, hα⟩ := Field.exists_primitive_element ℚ F
   set m := minpoly ℚ α
   have hm0 : m ≠ 0 := minpoly.ne_zero (Algebra.IsIntegral.isIntegral α)
-  have hDegLe5 : m.natDegree = Module.finrank ℚ F :=
+  have hNatDegEqFinrank : m.natDegree = Module.finrank ℚ F :=
     (Field.primitive_element_iff_minpoly_natDegree_eq (F := ℚ) α).1 hα
   set p := q * m with hpDef
   have hp0 : p ≠ 0 := mul_ne_zero hq hm0
   have hsplit : (p.map (algebraMap ℚ ℂ)).Splits := IsAlgClosed.splits _
   set R : Finset ℂ := (p.aroots ℂ).toFinset
   have hRootSetEq : p.rootSet ℂ = (R : Set ℂ) := by rw [rootSet_def]
-  have hCardUpper : R.card ≤ q.natDegree + Module.finrank ℚ F := by
-    rw [← hDegLe5, ← natDegree_mul hq hm0]
+  have hCardLe : R.card ≤ q.natDegree + Module.finrank ℚ F := by
+    rw [← hNatDegEqFinrank, ← natDegree_mul hq hm0]
     exact (Multiset.toFinset_card_le _).trans
       ((card_roots' (p.map (algebraMap ℚ ℂ))).trans natDegree_map_le)
   let M : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ (p.rootSet ℂ)
-  haveI hSAux5 : IsSplittingField ℚ M p := IntermediateField.adjoin_rootSet_isSplittingField hsplit
+  haveI hSplittingField2 : IsSplittingField ℚ M p := IntermediateField.adjoin_rootSet_isSplittingField hsplit
   haveI : FiniteDimensional ℚ M := IsSplittingField.finiteDimensional M p
   haveI : Normal ℚ M := Normal.of_isSplittingField p
   haveI : IsGalois ℚ M := isGalois_iff.2 ⟨inferInstance, inferInstance⟩
@@ -45,7 +45,7 @@ theorem exists_galois_field_factorial_card_bound : BoundedGaloisFieldExists := b
       _ = (Nat.card (p.rootSet ℂ)).factorial := Nat.card_perm
       _ ≤ (q.natDegree + Module.finrank ℚ F).factorial := Nat.factorial_le (by
           rw [hRootSetEq, Nat.card_coe_set_eq, Set.ncard_coe_finset]
-          exact hCardUpper)
+          exact hCardLe)
   · apply IntermediateField.subset_adjoin
     rw [mem_rootSet]
     exact ⟨hp0, by rw [hpDef, map_mul, hz, zero_mul]⟩

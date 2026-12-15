@@ -300,7 +300,7 @@ theorem HasDiagonalVanishingOrder.norm_le_exp_decay (z : r ≠ 0) {K N : ℕ} (k
     (b : ∀ Ω, HasImaginaryLowerBound (2 * K) Ω → ‖h Ω‖ ≤ B) (s : HasImaginaryLowerBound K Ω) :
       ‖h Ω‖ ≤ Real.exp (-(N / (K * r ^ 2))) * B := by
   have K0 : (0 : ℝ) < K := by positivity
-  have hrZeroCond : (0 : ℝ) < r := by positivity
+  have hrPos : (0 : ℝ) < r := by positivity
   have r1 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 z
   obtain ⟨τ, hτ⟩ : ∃ τ : ℂ, τ.im = 1 / (2 * K) := ⟨⟨0, _⟩, rfl⟩
   have lb : ∀ t : ℝ, HasImaginaryLowerBound (2 * K) (Ω + (-τ) • 1 + (t : ℂ) • 1) := fun t => by

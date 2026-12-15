@@ -40,13 +40,13 @@ private theorem computable_separation_and_class_bounds (he : Computable e) (hC :
     ⟨_, by unfold dimensionGrowthFactor; fun_prop, fun _ => rfl⟩
   obtain ⟨b, hb, hIdentity5⟩ :
     ∃ b : ℕ × ℕ → ℕ, Computable b ∧ ∀ x, b x = iteratedDegreeCutoff e (n x) (s x * d x + 1) :=
-    ⟨_, (IteratedDegreeBounds.bound_computable he).comp (by fun_prop), fun _ => rfl⟩
+    ⟨_, (IteratedDegreeBounds.computable_bound7 he).comp (by fun_prop), fun _ => rfl⟩
   obtain ⟨u, hu, huEq⟩ : ∃ u : ℕ × ℕ → ℕ, Computable u ∧ ∀ x, u x = ∑ m ∈ range (b x), C m 1 :=
     ⟨fun x => ((List.range (b x)).map fun m => C m 1).sum,
       BasicComputability.computable_list_nat_sum (BasicComputability.computable_list_map
         (BasicComputability.computable_list_range hb) (hC.comp .snd (.const 1))), fun _ => rfl⟩
   obtain ⟨w, hw, hwEq⟩ : ∃ w : ℕ × ℕ → ℕ, Computable w ∧ ∀ x, w x = thetaLogHeightComparisonBound x.1 (N x) :=
-    ⟨_, Computable₂.comp (f := thetaLogHeightComparisonBound) (computable_log_height_comparison.comp bound_computable) .fst hN,
+    ⟨_, Computable₂.comp (f := thetaLogHeightComparisonBound) (computable_log_height_comparison.comp computable_bound7) .fst hN,
       fun _ => rfl⟩
   refine ⟨BasicComputability.computable_nat_mul4 (.const 2) (BasicComputability.computable_factorial2
     (computable_double_range_sum ?_)), computable_double_range_sum ?_⟩
@@ -101,32 +101,32 @@ theorem exists_arithmetic_theta_system_torsion {t : ℕ} {K : AlgebraicIntermedi
     Abelian2.exists_compatible_torsion_model (g := dimension6 A) (Abelian2.toVariety4 A) hε rfl
   obtain ⟨W, φ, l, ψ, z, lift, factor, inj⟩ := exists_eightfold_theta_embedding (n := Fin (8 * dimension6 A)) k
     (Fintype.equivOfCardEq (by simp))
-  obtain ⟨K₁, _, le₁, hζ, hSecondRow, -⟩ :=
+  obtain ⟨K₁, _, le₁, hζ, hK1Prop, -⟩ :=
     TorsionTower.exists_bounded_extension_root_of_unity (K := K) (ζ := ε (1 / 8)) (N := 16) (by norm_num)
     (e.injective (by
       rw [map_pow, hε, map_one, expPiI, ← Complex.exp_nat_mul]
       exact (congrArg _ (by push_cast; ring)).trans Complex.exp_two_pi_mul_I))
-  have hAuxBound : (8 : ℕ) ≠ 0 := by norm_num
+  have hEightNe : (8 : ℕ) ≠ 0 := by norm_num
   have fin := finite_geometric_torsion2 geometric_division_and_torsion
-    (Abelian2.toVariety4 A) hAuxBound
-  obtain ⟨L, _, le₂, logGap, fix⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
+    (Abelian2.toVariety4 A) hEightNe
+  obtain ⟨L, _, le₂, hLProp, fix⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
     ((DistribMulAction.toAddMonoidEnd (absoluteFixingGroup K) (AlgebraicPoints2 (Abelian2.toVariety4 A))).comp
       (transfer15 le₁)) fin
-    ((geometric_division_and_torsion _ (Abelian2.toVariety4 A) _ hAuxBound).2.le.trans
-      (Nat.pow_le_pow_right hAuxBound.bot_lt
+    ((geometric_division_and_torsion _ (Abelian2.toVariety4 A) _ hEightNe).2.le.trans
+      (Nat.pow_le_pow_right hEightNe.bot_lt
       (Nat.mul_le_mul_left 2 (le_self_add.trans ht))))
         ((exists_finite_fixer_of_finite_set fin).imp fun S k γ => k (transfer15 le₁ γ))
   obtain ⟨Y, -, hY, -⟩ :=
     z.exists_restricted_galois_action (le₁.trans le₂) fun γ => lift _ ⟨(fix (transfer15 le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
-  obtain ⟨Z, localShiftPoint, hDataZ⟩ := exists_theta_system_fixing_invariants Y
+  obtain ⟨Z, hZSpec, hFibreInterp⟩ := exists_theta_system_fixing_invariants Y
   choose! a ha using k.hSurj28
-  refine ⟨_, Z, fixingSubgroup_index_pos_le_finrank.1, fixingSubgroup_index_pos_le_finrank.2.trans (logGap.trans (Nat.mul_le_mul_left _ (hSecondRow.trans
+  refine ⟨_, Z, fixingSubgroup_index_pos_le_finrank.1, fixingSubgroup_index_pos_le_finrank.2.trans (hLProp.trans (Nat.mul_le_mul_left _ (hK1Prop.trans
     (Nat.mul_le_mul_right _ (le_add_self.trans ht))))), Set.encard_le_encard_of_injOn (f := fun P =>
       ψ (a P))
-      (fun P hP => hDataZ _ fun γ => hY γ _ _ fun i => ?_) fun P hP Q hQ h => ?_⟩
+      (fun P hP => hFibreInterp _ fun γ => hY γ _ _ fun i => ?_) fun P hP Q hQ h => ?_⟩
   · rcases factor i (a P) with h | h <;> rw [h]
     exacts [by rw [ha P hP.1]; exact hP.2 _, by rw [map_zero, smul_zero]]
-  rw [QuotientAddGroup.eq_iff_sub_mem, localShiftPoint, ← map_sub] at h
+  rw [QuotientAddGroup.eq_iff_sub_mem, hZSpec, ← map_sub] at h
   replace h := inj _ h
   rwa [map_sub, sub_eq_zero, ha P hP.1, ha Q hQ.1] at h
 
@@ -214,13 +214,13 @@ theorem GaloisThetaSystem.exists_compatible_projection_of_not_separates {g k r t
   replace range (a) : p a ∈ X.vanishingSubgroup3 (r ^ 2) := by
     rw [← X.mem_realVanishing_iff, ← mem, hp, ← map_smul]
     exact range _
-  have sym_withTensor_eq_ratSymp (a b : RationalCoordinatePair (Fin g)) :
+  have hPairingEq (a b : RationalCoordinatePair (Fin g)) :
     symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) = rationalSymplecticPairing a b := by
       simp [symplecticPairing3, rationalSymplecticPairing, rationalToRealPair, dotProduct]
   refine ⟨p, ⟨he.linear.imp fun A hA a => by
     rw [hp, hA], fun a b => ?_, fun a => rational_to_real_injective2 ?_, ?_, fun l hl => ?_,
     fun σ a => ?_⟩, fun y hy => ?_⟩
-  · exact Rat.cast_injective (α := ℝ) (by rw [← sym_withTensor_eq_ratSymp, ← sym_withTensor_eq_ratSymp, hp, hp, he.adjoint])
+  · exact Rat.cast_injective (α := ℝ) (by rw [← hPairingEq, ← hPairingEq, hp, hp, he.adjoint])
   · rw [hp, hp, he.idempotent]
   · rintro rfl
     refine h fun F hF z => eq_zero_of_vanishing_rational X.isPeriodMatrix hF.1 fun a => ?_

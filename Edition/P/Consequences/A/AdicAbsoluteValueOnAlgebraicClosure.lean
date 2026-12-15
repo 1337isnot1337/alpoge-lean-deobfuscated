@@ -46,8 +46,8 @@ theorem adic_absolute_value_extension : AdicAbsoluteValueExtension := by
     have h0 : w.valuation F x ≠ 0 := by simpa using hx
     obtain ⟨n, hn⟩ : ∃ n : ℤ, w.valuation F x = WithZero.exp n :=
       ⟨_, (WithZero.exp_log h0).symm⟩
-    have hValEq : -projectiveVanishingOrder w x = n := by simp [projectiveVanishingOrder, hn]
-    rw [hValEq, show algebraMap F (w.adicCompletion F) x = FinitePlace.embedding w x from rfl,
+    have hNegOrd : -projectiveVanishingOrder w x = n := by simp [projectiveVanishingOrder, hn]
+    rw [hNegOrd, show algebraMap F (w.adicCompletion F) x = FinitePlace.embedding w x from rfl,
       FinitePlace.norm_embedding', hn,
       WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero]
     push_cast

@@ -43,25 +43,25 @@ theorem exists_pth_power_of_derivative_eq_zero (hx : IsSeparatingElement k x) {f
         Nat.add_sub_cancel, pow_succ]
       push_cast
       ring
-  have hFrob2 : ∀ n : ℕ, (n : F) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
+  have hNatFrob : ∀ n : ℕ, (n : F) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
   have hsum : x * derivativeWrt k x f = ∑ i : Fin p, (((i : ℕ) : F) * c i) ^ p * x ^ (i : ℕ) := by
     conv_lhs => rw [hc]
     rw [map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Derivation.leibniz, derivation_pow_char_eq_zero p, smul_zero, add_zero, smul_eq_mul,
-      mul_left_comm, hD, mul_pow, hFrob2]
+      mul_left_comm, hD, mul_pow, hNatFrob]
     ring
   rw [hf, mul_zero] at hsum
-  have hZeroTerm : (0 : F) = ∑ i : Fin p, (fun _ : Fin p => (0 : F)) i ^ p * x ^ (i : ℕ) := by
+  have hZeroSum : (0 : F) = ∑ i : Fin p, (fun _ : Fin p => (0 : F)) i ^ p * x ^ (i : ℕ) := by
     simp [zero_pow hp.ne_zero]
-  have hCoeffBound := (existsUnique_pBasis_expansion p hx 0).unique hsum hZeroTerm
+  have hUnique := (existsUnique_pBasis_expansion p hx 0).unique hsum hZeroSum
   have hci : ∀ i : Fin p, (i : ℕ) ≠ 0 → c i = 0 := by
     intro i hi
-    have h := congrFun hCoeffBound i
-    have hNonzero : ((i : ℕ) : F) ≠ 0 := by
+    have h := congrFun hUnique i
+    have hCastNeZero : ((i : ℕ) : F) ≠ 0 := by
       rw [Ne, CharP.cast_eq_zero_iff F p]
       exact fun hdvd => hi (Nat.eq_zero_of_dvd_of_lt hdvd i.isLt)
-    exact (mul_eq_zero.mp h).resolve_left hNonzero
+    exact (mul_eq_zero.mp h).resolve_left hCastNeZero
   refine ⟨c ⟨0, hp.pos⟩, ?_⟩
   rw [hc, Finset.sum_eq_single ⟨0, hp.pos⟩]
   · simp

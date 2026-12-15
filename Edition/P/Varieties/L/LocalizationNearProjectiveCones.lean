@@ -38,8 +38,8 @@ theorem polynomial_eq_zero_of_vanish_nonzero [Infinite k] (q : Polynomial k) (h 
   Polynomial.eq_zero_of_infinite_isRoot q ((Set.finite_singleton (0 : k)).infinite_compl.mono fun c hc => h c hc)
 
 theorem comp [Infinite k] {p : MvPolynomial (Fin N) k} {x : Fin N → k} (h : ∀ c : k, c ≠ 0 → eval (c • x) p = 0) (e : ℕ) : eval x (homogeneousComponent e p) = 0 := by
-  obtain ⟨q, hCoeffLe17, hSecondProduct⟩ := exists_polynomial_homogeneous_components_scaling p x
-  rw [← hSecondProduct, polynomial_eq_zero_of_vanish_nonzero q fun c hc => (hCoeffLe17 c).trans (h c hc), Polynomial.coeff_zero]
+  obtain ⟨q, hCoeffLe17, hPolyEq⟩ := exists_polynomial_homogeneous_components_scaling p x
+  rw [← hPolyEq, polynomial_eq_zero_of_vanish_nonzero q fun c hc => (hCoeffLe17 c).trans (h c hc), Polynomial.coeff_zero]
 
 theorem exists_uniform_denominator (I P : Ideal (MvPolynomial (Fin N) k)) (x : Fin N → k) (h : ∀ f ∈ P, ∃ h, eval x h ≠ 0 ∧ h * f ∈ I) : ∃ h, eval x h ≠ 0 ∧ ∀ f ∈ P, h * f ∈ I := by
   classical
@@ -58,17 +58,17 @@ theorem split [IsAlgClosed k] (V : Set (Fin N → k)) (I : Ideal (MvPolynomial (
     (loc : ∀ x ∈ V, ∃ P : Ideal (MvPolynomial (Fin N) k), P.IsPrime ∧ ∀ f, f ∈ P ↔ ∃ h, eval x h ≠ 0 ∧ h * f ∈ I) {x₀ : Fin N → k} (h₀ : x₀ ∈ V) :
     ∃ (P : Ideal (MvPolynomial (Fin N) k)) (e : ℕ) (a : Fin N → MvPolynomial (Fin N) k), P.IsPrime ∧ I ≤ P ∧ (∀ l, (a l).IsHomogeneous e) ∧ (∀ l, eval x₀ (a l) = 0) ∧
       ∀ x ∈ V, ((∀ p ∈ P, eval x p = 0) ∧ ∀ l, eval x (a l) = 0) ∨ ∀ l, eval x (a l) = x l ^ e := by
-  obtain ⟨P, isPolynomial_pullback, hP⟩ := loc x₀ h₀
+  obtain ⟨P, hPPrime, hP⟩ := loc x₀ h₀
   have le : ∀ {x : Fin N → k} {P : Ideal (MvPolynomial (Fin N) k)}, (∀ f, f ∈ P ↔ ∃ h, eval x h ≠ 0 ∧ h * f ∈ I) → I ≤ P := fun h f hf => (h f).2 ⟨1, by simp, by simpa⟩
   have z₀ : ∀ p ∈ P, eval x₀ p = 0 := fun p hp => by
     obtain ⟨h, h1, h2⟩ := (hP p).1 hp
     exact (mul_eq_zero.1 ((map_mul _ _ _).symm.trans (hI _ h2 x₀ h₀))).resolve_left h1
   obtain ⟨u, u1, hMulMem21⟩ := exists_uniform_denominator I P x₀ fun f hf => (hP f).1 hf
   have key : ∀ x ∈ V, (∀ p ∈ P, eval x p = 0) → ∃ h, eval x h ≠ 0 ∧ ∀ f ∈ P, h * f ∈ I := fun x hx z => by
-    obtain ⟨Q, hProjection7, hQ⟩ := loc x hx
-    refine exists_uniform_denominator I P x fun f hf => (hQ f).1 ((hProjection7.mem_or_mem (le hQ (hMulMem21 f hf))).resolve_left fun m => ?_)
+    obtain ⟨Q, hQPrime, hQ⟩ := loc x hx
+    refine exists_uniform_denominator I P x fun f hf => (hQ f).1 ((hQPrime.mem_or_mem (le hQ (hMulMem21 f hf))).resolve_left fun m => ?_)
     obtain ⟨h, h1, h2⟩ := (hQ u).1 m
-    exact (isPolynomial_pullback.mem_or_mem (le hP h2)).elim (fun m => h1 (z h m)) fun m => u1 (z₀ u m)
+    exact (hPPrime.mem_or_mem (le hP h2)).elim (fun m => h1 (z h m)) fun m => u1 (z₀ u m)
   have cn : ∀ x ∈ V, (∀ p ∈ P, eval x p = 0) → ∀ c : k, ∀ p ∈ P, eval (c • x) p = 0 := fun x hx z c p hp => by
     obtain ⟨h, h1, h2⟩ := key x hx z
     obtain ⟨q, hCoeffLe17, -⟩ := exists_polynomial_homogeneous_components_scaling p x
@@ -78,7 +78,7 @@ theorem split [IsAlgClosed k] (V : Set (Fin N → k)) (I : Ideal (MvPolynomial (
       exact hI _ (h2 p hp) _ (hc x hx c hc')
     rw [← hCoeffLe17, (mul_eq_zero.1 this).resolve_left fun e => h1 (by rw [← one_smul k x, ← r1, e, Polynomial.eval_zero]), Polynomial.eval_zero]
   obtain ⟨Q, hQ⟩ : ∃ Q : Ideal (MvPolynomial (Fin N) k), ∀ h, h ∈ Q ↔ ∀ f ∈ P, h * f ∈ I := ⟨I.colon P, fun h => Submodule.mem_colon⟩
-  have radius2 : ∀ l, ∃ e, (X l : MvPolynomial (Fin N) k) ^ e ∈ P ⊔ Q := fun l => by
+  have hXPowMem : ∀ l, ∃ e, (X l : MvPolynomial (Fin N) k) ^ e ∈ P ⊔ Q := fun l => by
     show X l ∈ (P ⊔ Q).radical
     rw [← vanishingIdeal_zeroLocus_eq_radical (K := k), mem_vanishingIdeal_iff]
     intro x hx
@@ -87,9 +87,9 @@ theorem split [IsAlgClosed k] (V : Set (Fin N → k)) (I : Ideal (MvPolynomial (
     have z : ∀ p ∈ P, eval x p = 0 := fun p hp => hx p (Ideal.mem_sup_left hp)
     obtain ⟨h, h1, h2⟩ := key x (hV x (fun e => hn (by simp [e])) fun f hf => z f (le hP hf)) z
     exact h1 (hx h (Ideal.mem_sup_right ((hQ h).2 h2)))
-  choose e he using radius2
+  choose e he using hXPowMem
   choose a ha b hb hab using fun l => Submodule.mem_sup.1 (Ideal.pow_mem_of_pow_mem _ (he l) (Finset.single_le_sum (f := e) (fun _ _ => Nat.zero_le _) (Finset.mem_univ l)))
-  refine ⟨P, ∑ l, e l, fun l => homogeneousComponent _ (a l), isPolynomial_pullback, le hP, fun l => homogeneousComponent_isHomogeneous _ _,
+  refine ⟨P, ∑ l, e l, fun l => homogeneousComponent _ (a l), hPPrime, le hP, fun l => homogeneousComponent_isHomogeneous _ _,
     fun l => comp (fun c _ => cn x₀ h₀ z₀ c _ (ha l)) _, fun x hx => ?_⟩
   by_cases z : ∀ p ∈ P, eval x p = 0
   · exact Or.inl ⟨z, fun l => comp (fun c _ => cn x hx z c _ (ha l)) _⟩

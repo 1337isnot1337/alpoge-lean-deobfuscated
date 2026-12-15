@@ -49,15 +49,15 @@ private lemma slash_q_expansion_zero_and_has_sum {M : ℕ} (hM : 1 ≤ M) (f : C
         Function.Periodic.qParam M τ ^ n) (((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) τ) := by
   have hh : (0 : ℝ) < M := by exact_mod_cast hM
   have hper := UpperHalfPlane.periodic_comp_ofComplex (slash_cusp_form_periodic f σ)
-  have hRegular7 : MDiff ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) := by
+  have hMDiff : MDiff ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) := by
     rw [SL_slash]
     exact (ModularFormClass.holo f).slash 2 _
   have : NeZero M := ⟨by omega⟩
   have hbdd := ModularFormClass.bdd_at_infty_slash f σ
-  have hZeroTerm := CuspFormClass.zero_at_infty_slash f σ
+  have hZeroInf := CuspFormClass.zero_at_infty_slash f σ
   refine ⟨?_, fun τ => ?_⟩
-  · simp [qExpansion_coeff, hZeroTerm.cuspFunction_apply_zero hh]
-  · simpa [smul_eq_mul] using UpperHalfPlane.hasSum_qExpansion hh hper hRegular7 hbdd τ
+  · simp [qExpansion_coeff, hZeroInf.cuspFunction_apply_zero hh]
+  · simpa [smul_eq_mul] using UpperHalfPlane.hasSum_qExpansion hh hper hMDiff hbdd τ
 
 private lemma measurable_set_complex_image_fd :
     MeasurableSet (((↑) : ℍ → ℂ) '' ModularGroup.fd) := by
@@ -74,14 +74,14 @@ private lemma measurable_set_complex_image_fd :
     (isClosed_le continuous_const Complex.continuous_normSq).measurableSet).inter
     (isClosed_le (continuous_abs.comp Complex.continuous_re) continuous_const).measurableSet
 
-private lemma slash_fd_integral_le_total {M : ℕ} (hTailContraction : CuspFormNormCosetDecompositionAndBound) (hM : 1 ≤ M) (f : CuspForm (Gamma0 M) 2)
+private lemma slash_fd_integral_le_total {M : ℕ} (hTailContract : CuspFormNormCosetDecompositionAndBound) (hM : 1 ≤ M) (f : CuspForm (Gamma0 M) 2)
     (γ : SL(2, ℤ)) :
     squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] γ) ModularGroup.fd ≤ ENNReal.ofReal (peterssonNormSquared f) := by
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (Gamma0 M) γ⁻¹
-  have hSlash2 : (f : ℍ → ℂ) ∣[(2 : ℤ)] ((QuotientGroup.mk γ⁻¹ : SL(2, ℤ) ⧸ Gamma0 M).out)⁻¹ =
+  have hSlashEq : (f : ℍ → ℂ) ∣[(2 : ℤ)] ((QuotientGroup.mk γ⁻¹ : SL(2, ℤ) ⧸ Gamma0 M).out)⁻¹ =
       (f : ℍ → ℂ) ∣[(2 : ℤ)] γ := by
     rw [hh, mul_inv_rev, inv_inv, SlashAction.slash_mul, cusp_form_slash_gamma_zero f (inv_mem h.2)]
-  rw [(hTailContraction M f hM).1, ← hSlash2]
+  rw [(hTailContract M f hM).1, ← hSlashEq]
   exact ENNReal.le_tsum (f := fun σ : SL(2, ℤ) ⧸ Gamma0 M =>
     squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) ModularGroup.fd) _
 
@@ -90,31 +90,31 @@ private lemma strip_subset_union_translates_fd (M : ℕ) :
       (fun τ : ℍ => ModularGroup.T ^ (j : ℤ) • τ) '' ModularGroup.fd := by
   intro τ hτ
   obtain ⟨h0, hM, h1⟩ := hτ
-  have hFloor2 : (⌊τ.re + 1 / 2⌋₊ : ℝ) ≤ τ.re + 1 / 2 := Nat.floor_le (by linarith)
-  have hFloorLt : τ.re + 1 / 2 < ⌊τ.re + 1 / 2⌋₊ + 1 := Nat.lt_floor_add_one _
-  have hModelAux2 : ⌊τ.re + 1 / 2⌋₊ < M + 1 := by
+  have hFloorLe : (⌊τ.re + 1 / 2⌋₊ : ℝ) ≤ τ.re + 1 / 2 := Nat.floor_le (by linarith)
+  have hLtFloor : τ.re + 1 / 2 < ⌊τ.re + 1 / 2⌋₊ + 1 := Nat.lt_floor_add_one _
+  have hFloorLt2 : ⌊τ.re + 1 / 2⌋₊ < M + 1 := by
     have : τ.re + 1 / 2 < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
     exact (Nat.floor_lt (by linarith)).mpr this
-  refine Set.mem_iUnion.mpr ⟨⟨⌊τ.re + 1 / 2⌋₊, hModelAux2⟩,
+  refine Set.mem_iUnion.mpr ⟨⟨⌊τ.re + 1 / 2⌋₊, hFloorLt2⟩,
     ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ, ?_, ?_⟩
-  · have hTailBound : (ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ).re =
+  · have hShiftRe : (ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ).re =
         τ.re - ⌊τ.re + 1 / 2⌋₊ := by
       rw [ModularGroup.re_T_zpow_smul]
       push_cast
       ring
-    have hMapAux4 : (ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ).im = τ.im :=
+    have hShiftIm : (ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ).im = τ.im :=
       ModularGroup.im_T_zpow_smul _ _
     refine ⟨?_, ?_⟩
-    · rw [Complex.normSq_apply, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re, hMapAux4]
+    · rw [Complex.normSq_apply, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re, hShiftIm]
       nlinarith [mul_self_nonneg (ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ).re]
-    · rw [hTailBound, abs_le]
+    · rw [hShiftRe, abs_le]
       constructor <;> linarith
   · change ModularGroup.T ^ ((⌊τ.re + 1 / 2⌋₊ : ℕ) : ℤ) •
       ModularGroup.T ^ (-(⌊τ.re + 1 / 2⌋₊ : ℤ)) • τ = τ
     rw [smul_smul, ← zpow_add]
     simp
 
-private lemma slash_strip_integral_le_level_mul_norm {M : ℕ} (hStripEstimate : SlashIntegralChangeOfVariables) (hTailContraction : CuspFormNormCosetDecompositionAndBound) (hM : 1 ≤ M)
+private lemma slash_strip_integral_le_level_mul_norm {M : ℕ} (hSlashChange2 : SlashIntegralChangeOfVariables) (hTailContract : CuspFormNormCosetDecompositionAndBound) (hM : 1 ≤ M)
     (f : CuspForm (Gamma0 M) 2) (σ : SL(2, ℤ)) :
     squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) (truncatedVerticalStrip M 1) ≤
       ((M + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (peterssonNormSquared f) := by
@@ -131,26 +131,26 @@ private lemma slash_strip_integral_le_level_mul_norm {M : ℕ} (hStripEstimate :
         rw [tsum_fintype]
     _ ≤ ∑ _j : Fin (M + 1), ENNReal.ofReal (peterssonNormSquared f) := by
         refine Finset.sum_le_sum fun j _ => ?_
-        rw [← hStripEstimate _ _ _ measurable_set_complex_image_fd, ← SlashAction.slash_mul]
-        exact slash_fd_integral_le_total hTailContraction hM f _
+        rw [← hSlashChange2 _ _ _ measurable_set_complex_image_fd, ← SlashAction.slash_mul]
+        exact slash_fd_integral_le_total hTailContract hM f _
     _ = ((M + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (peterssonNormSquared f) := by
         simp
 
-private lemma norm_coeff_le_of_weighted_sq_bound {M S : ℝ} (hM : 0 < M) (hS : 0 ≤ S) {b : ℕ → ℂ} (hNonneg6 : b 0 = 0)
-    (hPointwise : ∀ n : ℕ, M ^ 2 * ‖b n‖ ^ 2 * exp (-4 * π * n * 1 / M) / (4 * π * n) ≤ S) (n : ℕ) :
+private lemma norm_coeff_le_of_weighted_sq_bound {M S : ℝ} (hM : 0 < M) (hS : 0 ≤ S) {b : ℕ → ℂ} (hbZero20 : b 0 = 0)
+    (hTermBound23 : ∀ n : ℕ, M ^ 2 * ‖b n‖ ^ 2 * exp (-4 * π * n * 1 / M) / (4 * π * n) ≤ S) (n : ℕ) :
     ‖b n‖ ≤ (4 * π * S / M ^ 2 + 1) * n * exp (2 * π * n / M) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [hNonneg6]
+  · simp [hbZero20]
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hENonneg : 0 < exp (2 * π * n / M) := exp_pos _
-  have hExp : exp (-4 * π * n * 1 / M) = (exp (2 * π * n / M) ^ 2)⁻¹ := by
+  have hExpPos : 0 < exp (2 * π * n / M) := exp_pos _
+  have hExpEq9 : exp (-4 * π * n * 1 / M) = (exp (2 * π * n / M) ^ 2)⁻¹ := by
     rw [← Real.exp_nat_mul, ← Real.exp_neg]
     congr 1
     push_cast
     ring
   have hK0 : 0 ≤ 4 * π * S / M ^ 2 := by positivity
-  have h1 := hPointwise n
-  rw [hExp, div_le_iff₀ (by positivity)] at h1
+  have h1 := hTermBound23 n
+  rw [hExpEq9, div_le_iff₀ (by positivity)] at h1
   have h2 : M ^ 2 * ‖b n‖ ^ 2 ≤ S * (4 * π * n) * exp (2 * π * n / M) ^ 2 := by
     have := mul_le_mul_of_nonneg_right h1 (sq_nonneg (exp (2 * π * n / M)))
     rwa [mul_assoc (M ^ 2 * ‖b n‖ ^ 2), inv_mul_cancel₀ (by positivity), mul_one] at this
@@ -158,10 +158,10 @@ private lemma norm_coeff_le_of_weighted_sq_bound {M S : ℝ} (hM : 0 < M) (hS : 
     rw [show 4 * π * S / M ^ 2 * n * exp (2 * π * n / M) ^ 2 =
       S * (4 * π * n) * exp (2 * π * n / M) ^ 2 / M ^ 2 by ring, le_div_iff₀ (by positivity)]
     linarith
-  have hKAux2 : 4 * π * S / M ^ 2 ≤ (4 * π * S / M ^ 2 + 1) ^ 2 := by nlinarith
+  have hSqLe : 4 * π * S / M ^ 2 ≤ (4 * π * S / M ^ 2 + 1) ^ 2 := by nlinarith
   have hnn : (n : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
   have h4 : 4 * π * S / M ^ 2 * n ≤ (4 * π * S / M ^ 2 + 1) ^ 2 * (n : ℝ) ^ 2 :=
-    mul_le_mul hKAux2 hnn (by positivity) (by positivity)
+    mul_le_mul hSqLe hnn (by positivity) (by positivity)
   have h5 : 4 * π * S / M ^ 2 * n * exp (2 * π * n / M) ^ 2 ≤
       ((4 * π * S / M ^ 2 + 1) * n * exp (2 * π * n / M)) ^ 2 := by
     calc 4 * π * S / M ^ 2 * n * exp (2 * π * n / M) ^ 2
@@ -175,7 +175,7 @@ private lemma norm_q_series_le_exp_decay {M A y : ℝ} (hM : 1 ≤ M) (hA : 0 �
     (hsum : HasSum (fun n : ℕ => b n * q ^ n) z)
     (hb : ∀ n : ℕ, ‖b n‖ ≤ A * n * exp (2 * π * n / M)) :
     ‖z‖ ≤ 4 * A * M ^ 2 * exp (-y / M) := by
-  have hMBound : 0 < M := by linarith
+  have hMPos19 : 0 < M := by linarith
   have hu0 : 0 < 2 * π * (y - 1) / M := by
     have : 0 < y - 1 := by linarith
     positivity
@@ -188,7 +188,7 @@ private lemma norm_q_series_le_exp_decay {M A y : ℝ} (hM : 1 ≤ M) (hA : 0 �
     congr 1
     field_simp
     ring
-  have hPointwise : ∀ n : ℕ, ‖b n * q ^ n‖ ≤ A * (n * exp (-(2 * π * (y - 1) / M)) ^ n) := by
+  have hTermBound23 : ∀ n : ℕ, ‖b n * q ^ n‖ ≤ A * (n * exp (-(2 * π * (y - 1) / M)) ^ n) := by
     intro n
     rw [norm_mul, norm_pow, hq]
     calc ‖b n‖ * exp (-2 * π * y / M) ^ n
@@ -197,16 +197,16 @@ private lemma norm_q_series_le_exp_decay {M A y : ℝ} (hM : 1 ≤ M) (hA : 0 �
       _ = A * (n * exp (-(2 * π * (y - 1) / M)) ^ n) := by
           rw [← key n]
           ring
-  have hGeom := (hasSum_coe_mul_geometric_of_norm_lt_one
+  have hSumGeom := (hasSum_coe_mul_geometric_of_norm_lt_one
     (by rwa [Real.norm_of_nonneg hr0] : ‖exp (-(2 * π * (y - 1) / M))‖ < 1)).mul_left A
-  have hz := hsum.norm_le_of_bounded hGeom hPointwise
+  have hz := hsum.norm_le_of_bounded hSumGeom hTermBound23
   set u := 2 * π * (y - 1) / M with hu
   set r := exp (-u) with hr
-  have hExp : 1 + u ≤ exp u := by linarith [Real.add_one_le_exp u]
-  have hRelation5 : r * exp u = 1 := by
+  have hExpEq9 : 1 + u ≤ exp u := by linarith [Real.add_one_le_exp u]
+  have hrExp : r * exp u = 1 := by
     rw [hr, ← Real.exp_add]
     simp
-  have hUBound13 : u * M = 2 * π * (y - 1) := by
+  have huMul : u * M = 2 * π * (y - 1) := by
     rw [hu]
     field_simp
   have ha : u ≤ (1 - r) * (1 + u) := by nlinarith
@@ -217,48 +217,48 @@ private lemma norm_q_series_le_exp_decay {M A y : ℝ} (hM : 1 ≤ M) (hA : 0 �
     rw [div_le_iff₀ h1r2]
     have h3 : 1 ≤ (2 * M * (1 - r)) ^ 2 := by nlinarith
     nlinarith [mul_le_mul_of_nonneg_left h3 hr0]
-  have hDistLe : r ≤ exp (-y / M) := by
+  have hrLe : r ≤ exp (-y / M) := by
     rw [hr, exp_le_exp, hu, neg_div, neg_le_neg_iff]
-    exact (div_le_div_iff_of_pos_right hMBound).mpr (by nlinarith [pi_gt_three])
+    exact (div_le_div_iff_of_pos_right hMPos19).mpr (by nlinarith [pi_gt_three])
   calc ‖z‖ ≤ A * (r / (1 - r) ^ 2) := hz
     _ ≤ A * (4 * M ^ 2 * r) := mul_le_mul_of_nonneg_left hsq hA
     _ ≤ A * (4 * M ^ 2 * exp (-y / M)) := by gcongr
     _ = 4 * A * M ^ 2 * exp (-y / M) := by ring
 
 theorem slash_cusp_decay_of_auxiliary_bounds : AuxiliaryBoundsImplySlashCuspDecay := by
-  intro hPeriodBound4 hTailContraction hStripEstimate hCuspFormSize
+  intro hMain hTailContract hSlashChange2 hCuspFormSize
   obtain ⟨C₀, hC₀⟩ := hCuspFormSize 1 one_pos
   have hC₁ : 0 ≤ max C₀ 0 := le_max_right _ _
   refine ⟨4 * (8 * π * max C₀ 0 + 1), fun M f a hM hf ha σ τ hτ => ?_⟩
-  have hMBound : (0 : ℝ) < M := by exact_mod_cast hM
+  have hMPos19 : (0 : ℝ) < M := by exact_mod_cast hM
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  obtain ⟨hNonneg6, hsum⟩ := slash_q_expansion_zero_and_has_sum hM f σ
+  obtain ⟨hbZero20, hsum⟩ := slash_q_expansion_zero_and_has_sum hM f σ
   have hP : peterssonNormSquared f ≤ max C₀ 0 * (M : ℝ) ^ 2 := by
     have h := hC₀ M f a hM hf ha
     rw [show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at h
     exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))
   have hS0 : 0 ≤ ((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2) := by positivity
-  have hMass : squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) (truncatedVerticalStrip M 1) ≤
+  have hIntegralBound : squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) (truncatedVerticalStrip M 1) ≤
       ENNReal.ofReal (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) := by
     calc squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) (truncatedVerticalStrip M 1)
         ≤ ((M + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (peterssonNormSquared f) :=
-          slash_strip_integral_le_level_mul_norm hStripEstimate hTailContraction hM f σ
+          slash_strip_integral_le_level_mul_norm hSlashChange2 hTailContract hM f σ
       _ ≤ ((M + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (max C₀ 0 * (M : ℝ) ^ 2) := by
           gcongr
       _ = ENNReal.ofReal (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) := by
           rw [show (M : ℝ) + 1 = ((M + 1 : ℕ) : ℝ) by push_cast; ring,
             ENNReal.ofReal_mul (Nat.cast_nonneg (M + 1)), ENNReal.ofReal_natCast]
-  obtain ⟨hPrime6, -⟩ := hPeriodBound4 ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) M 1
-    (fun n => (qExpansion M ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ)).coeff n) hMBound one_pos hNonneg6 hsum
-  have hPointwise : ∀ n : ℕ, (M : ℝ) ^ 2 * ‖(qExpansion M ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ)).coeff n‖ ^ 2 *
+  obtain ⟨hBound, -⟩ := hMain ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) M 1
+    (fun n => (qExpansion M ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ)).coeff n) hMPos19 one_pos hbZero20 hsum
+  have hTermBound23 : ∀ n : ℕ, (M : ℝ) ^ 2 * ‖(qExpansion M ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ)).coeff n‖ ^ 2 *
       exp (-4 * π * n * 1 / M) / (4 * π * n) ≤ ((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2) :=
     fun n => (ENNReal.ofReal_le_ofReal_iff hS0).mp
-      ((ENNReal.le_tsum n).trans (hPrime6.symm.le.trans hMass))
+      ((ENNReal.le_tsum n).trans (hBound.symm.le.trans hIntegralBound))
   have hA : 0 ≤ 4 * π * (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) / (M : ℝ) ^ 2 + 1 := by
     positivity
   have hz := norm_q_series_le_exp_decay hM1 hA hτ (Function.Periodic.norm_qParam _ _) (hsum τ)
-    (norm_coeff_le_of_weighted_sq_bound hMBound hS0 hNonneg6 hPointwise)
-  have hMAux8 : 4 * π * (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) / (M : ℝ) ^ 2 + 1 ≤
+    (norm_coeff_le_of_weighted_sq_bound hMPos19 hS0 hbZero20 hTermBound23)
+  have hCoeffLe : 4 * π * (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) / (M : ℝ) ^ 2 + 1 ≤
       (8 * π * max C₀ 0 + 1) * M := by
     rw [show 4 * π * (((M : ℝ) + 1) * (max C₀ 0 * (M : ℝ) ^ 2)) / (M : ℝ) ^ 2 =
       4 * π * ((M : ℝ) + 1) * max C₀ 0 by field_simp]

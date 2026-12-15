@@ -70,24 +70,24 @@ theorem Frame3.nonempty_frame_of_cartan {F : Type} [Field F] [NumberField F] {W 
     [Fact p.Prime] {L : Type} [Field L] [NumberField L] (f : Frame3 W p L)
     (hj : W.c₄ ^ 3 / W.Δ ≠ 0 ∧ W.c₄ ^ 3 / W.Δ ≠ 1728) (hN : HasCartanNormalizerImage W p) :
     Nonempty (Frame W p L) := by
-  have := f.twoVarietyResultProof
+  have := f.witness22
   obtain ⟨a₀⟩ := f.embeds
   have hinj : Function.Injective (f.ι.comp a₀) := (f.ι.comp a₀).injective
-  have hjZero : modularJ (f.τ a₀) ≠ 0 ∧ modularJ (f.τ a₀) ≠ 1728 := by
+  have hJAvoidsExceptional : modularJ (f.τ a₀) ≠ 0 ∧ modularJ (f.τ a₀) ≠ 1728 := by
     rw [← f.invariant a₀]
     refine ⟨fun h => hj.1 (hinj ?_), fun h => hj.2 (hinj ?_)⟩
     · rw [RingHom.comp_apply, h, map_zero]
     · rw [RingHom.comp_apply, h, map_ofNat]
-  obtain ⟨e, he, imported_bound_spec, hτ⟩ := f.basis a₀
-  obtain ⟨J₀, hJ₀, hJ0Spec⟩ := exists_fricke_cartan_normalizer W p hN (f.ι.comp a₀) (f.τ a₀) e he imported_bound_spec hτ
+  obtain ⟨e, he, hBasisSpec, hτ⟩ := f.basis a₀
+  obtain ⟨J₀, hJ₀, hJ0Spec⟩ := exists_fricke_cartan_normalizer W p hN (f.ι.comp a₀) (f.τ a₀) e he hBasisSpec hτ
   choose t ht using fun a : F →+* L => exists_galois_aut_comp_eq a₀ a
-  have hAAux2 : ∀ a, IsUnit (f.S (t a) a₀).det := fun a => f.det_isUnit _ _
+  have hDetIsUnit : ∀ a, IsUnit (f.S (t a) a₀).det := fun a => f.det_isUnit _ _
   have hact : ∀ a k v, t a (f.ξ a₀ k v) = f.ξ a k ((f.S (t a) a₀).mulVec v) := by
     intro a k v
     rw [f.xi_apply_galois, ht]
   have hinv : ∀ a k w, (t a).symm (f.ξ a k w) = f.ξ a₀ k ((f.S (t a) a₀)⁻¹.mulVec w) := by
     intro a k w
-    rw [AlgEquiv.symm_apply_eq, hact, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (hAAux2 a),
+    rw [AlgEquiv.symm_apply_eq, hact, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (hDetIsUnit a),
       Matrix.one_mulVec]
   refine ⟨{
     ι := f.ι
@@ -96,12 +96,12 @@ theorem Frame3.nonempty_frame_of_cartan {F : Type} [Field F] [NumberField F] {W 
     ξ := f.ξ
     J := fun a => f.S (t a) a₀ * J₀ * (f.S (t a) a₀)⁻¹
     S := f.S
-    twoVarietyResultProof := f.twoVarietyResultProof
+    witness22 := f.witness22
     embeds := f.embeds
     root := ?_
     invariant := f.invariant
     compat12 := f.compat12
-    height_radical_prime_bounds_hold := ?_
+    integral6 := ?_
     xi_apply_galois := f.xi_apply_galois
     det := f.det
     semilinear := ?_ }⟩
@@ -109,11 +109,11 @@ theorem Frame3.nonempty_frame_of_cartan {F : Type} [Field F] [NumberField F] {W 
     rw [← f.root] at h1
     exact h1.of_map_of_injective f.ι.injective
   · intro a
-    have hU : IsUnit (f.S (t a) a₀) := (Matrix.isUnit_iff_isUnit_det _).mpr (hAAux2 a)
+    have hU : IsUnit (f.S (t a) a₀) := (Matrix.isUnit_iff_isUnit_det _).mpr (hDetIsUnit a)
     exact ⟨by rw [Matrix.trace_conj hU]; exact hJ₀.1, by rw [Matrix.det_conj hU]; exact hJ₀.2⟩
   · intro s a
     generalize hb : (s : L →+* L).comp a = b
-    apply conj_commute_transfer (hAAux2 a) (hAAux2 b)
+    apply conj_commute_transfer (hDetIsUnit a) (hDetIsUnit b)
     obtain ⟨σ, hσ, -⟩ := f.conj ((t a).trans (s.trans (t b).symm)) a₀
     have hfix : ∀ x, σ ((f.ι.comp a₀) x) = (f.ι.comp a₀) x := by
       intro x
@@ -129,12 +129,12 @@ theorem Frame3.nonempty_frame_of_cartan {F : Type} [Field F] [NumberField F] {W 
       congr 1
       rw [AlgEquiv.trans_apply, AlgEquiv.trans_apply, hact, f.xi_apply_galois, hb, hinv, Matrix.mulVec_mulVec,
         Matrix.mulVec_mulVec]
-    have hShiftLe : ((f.S (t b) a₀)⁻¹ * f.S s a * f.S (t a) a₀).det ≠ 0 := by
+    have hProductDetNeZero : ((f.S (t b) a₀)⁻¹ * f.S s a * f.S (t a) a₀).det ≠ 0 := by
       rw [Matrix.det_mul, Matrix.det_mul]
-      exact mul_ne_zero (mul_ne_zero (Matrix.isUnit_nonsing_inv_det _ (hAAux2 b)).ne_zero
-        (f.det_isUnit s a).ne_zero) (hAAux2 a).ne_zero
+      exact mul_ne_zero (mul_ne_zero (Matrix.isUnit_nonsing_inv_det _ (hDetIsUnit b)).ne_zero
+        (f.det_isUnit s a).ne_zero) (hDetIsUnit a).ne_zero
     obtain ⟨S', hd', hS', hc⟩ := hJ0Spec σ hfix
-    rcases FrickeCompatible.eq_or_neg_of_det_ne_zero hjZero hM hS' hShiftLe hd' with h | h
+    rcases FrickeCompatible.eq_or_neg_of_det_ne_zero hJAvoidsExceptional hM hS' hProductDetNeZero hd' with h | h
     · rw [h] at hc
       exact hc
     · rw [h, neg_mul, mul_neg, neg_inj, neg_neg] at hc

@@ -63,7 +63,7 @@ theorem eq_zero_of_integral_mul_parameter (hK : ∀ x : K, IsAlgebraic k x → �
     {t f : K} (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K]
     (hf : IsIntegral (Algebra.adjoin k {t}) f) (h : IsIntegral (Algebra.adjoin k {t⁻¹}) (f * t)) :
     f = 0 := by
-  have hPos12 := ne_zero_of_transcendental ht
+  have hIntegral := ne_zero_of_transcendental ht
   have hB : IsIntegral (Algebra.adjoin k {t⁻¹}) f := by
     have hft : f = f * t * t⁻¹ := by field_simp
     rw [hft]
@@ -72,18 +72,18 @@ theorem eq_zero_of_integral_mul_parameter (hK : ∀ x : K, IsAlgebraic k x → �
   by_contra hc
   have hc' : c ≠ 0 := fun h0 => hc (by simp [h0])
   apply ht
-  have hSumLe2 : IsIntegral (Algebra.adjoin k {t⁻¹}) t := by
-    have hProdBound := (is_integral_of_mem_adjoin
+  have hTIntegral : IsIntegral (Algebra.adjoin k {t⁻¹}) t := by
+    have hMulIntegral := (is_integral_of_mem_adjoin
       (Subalgebra.algebraMap_mem (Algebra.adjoin k {t⁻¹}) c⁻¹)).mul h
-    rwa [← mul_assoc, ← map_mul, inv_mul_cancel₀ hc', map_one, one_mul] at hProdBound
+    rwa [← mul_assoc, ← map_mul, inv_mul_cancel₀ hc', map_one, one_mul] at hMulIntegral
   exact is_algebraic_of_integral_two_charts ht
-    (is_integral_of_mem_adjoin (Algebra.self_mem_adjoin_singleton k t)) hSumLe2
+    (is_integral_of_mem_adjoin (Algebra.self_mem_adjoin_singleton k t)) hTIntegral
 
 variable {ι : Type} [Fintype ι]
 
 structure IntegralSpanningFamily (k : Type) [Field k] [Algebra k K] (t : K) (ω : ι → K) : Prop where
   integral : ∀ l, IsIntegral (Algebra.adjoin k {t}) (ω l)
-  coeffs_eq_zero : ∀ f : K, IsIntegral (Algebra.adjoin k {t}) f →
+  spanIntegral : ∀ f : K, IsIntegral (Algebra.adjoin k {t}) f →
     ∃ c : ι → k[X], f = ∑ l, aeval t (c l) * ω l
 
 theorem adjoin_field_smul_eq_mul (t : K) (a : k⟮t⟯) (v : K) : a • v = (a : K) * v := rfl
@@ -98,11 +98,11 @@ theorem IntegralSpanningFamily.linearIndependent_iterates {t : K} [FiniteDimensi
     have := Algebra.IsAlgebraic.trans (Algebra.adjoin k {t}) k⟮t⟯ K
     exact Algebra.IsAlgebraic.isAlgebraic x
   obtain ⟨y, hy0, hy⟩ := hx.exists_integral_multiple
-  obtain ⟨c, hc⟩ := hω.coeffs_eq_zero _ hy
-  have hyAux : (y : K) ≠ 0 := fun h => hy0 (Subtype.ext h)
-  have point_count_hypotheses_is_formula : (y : K) ∈ k⟮t⟯ := algebra_adjoin_le_adjoin k {t} y.2
+  obtain ⟨c, hc⟩ := hω.spanIntegral _ hy
+  have hyNeZero : (y : K) ≠ 0 := fun h => hy0 (Subtype.ext h)
+  have hyMem : (y : K) ∈ k⟮t⟯ := algebra_adjoin_le_adjoin k {t} y.2
   have hxe : x = ∑ l, (⟨(y : K)⁻¹ * aeval t (c l),
-      mul_mem (inv_mem point_count_hypotheses_is_formula) (aeval_mem_adjoin_field t _)⟩ : k⟮t⟯) • ω l := by
+      mul_mem (inv_mem hyMem) (aeval_mem_adjoin_field t _)⟩ : k⟮t⟯) • ω l := by
     simp only [adjoin_field_smul_eq_mul, mul_assoc, ← Finset.mul_sum, ← hc]
     rw [Algebra.smul_def]
     field_simp
@@ -125,51 +125,51 @@ theorem polynomial_coordinates_unique3 {t : K} (ht : Transcendental k t) {ω : �
 theorem IntegralSpanningFamily.reindex7 {t : K} {ω : ι → K} (hω : IntegralSpanningFamily k t ω) (e : ι ≃ ι) :
     IntegralSpanningFamily k t (ω ∘ e) where
   integral l := hω.integral (e l)
-  coeffs_eq_zero f hf := by
-    obtain ⟨c, hc⟩ := hω.coeffs_eq_zero f hf
+  spanIntegral f hf := by
+    obtain ⟨c, hc⟩ := hω.spanIntegral f hf
     refine ⟨c ∘ e, ?_⟩
     rw [hc]
     exact (e.sum_comp fun l => aeval t (c l) * ω l).symm
 
 theorem IntegralSpanningFamily.update_scaled_add_combination [DecidableEq ι] {t : K} {ω : ι → K} (hω : IntegralSpanningFamily k t ω)
-    (relativeMass : ι) {a : k} (ha : a ≠ 0) (q : ι → k[X]) :
-    IntegralSpanningFamily k t (Function.update ω relativeMass
-      (algebraMap k K a * ω relativeMass + ∑ l ∈ univ.erase relativeMass, aeval t (q l) * ω l)) where
+    (pivot10 : ι) {a : k} (ha : a ≠ 0) (q : ι → k[X]) :
+    IntegralSpanningFamily k t (Function.update ω pivot10
+      (algebraMap k K a * ω pivot10 + ∑ l ∈ univ.erase pivot10, aeval t (q l) * ω l)) where
   integral l := by
-    rcases eq_or_ne l relativeMass with rfl | hl
+    rcases eq_or_ne l pivot10 with rfl | hl
     · rw [Function.update_self]
       refine ((is_integral_of_mem_adjoin (Subalgebra.algebraMap_mem _ a)).mul
         (hω.integral _)).add (IsIntegral.sum _ fun l _ => ?_)
       exact (is_integral_aeval t _).mul (hω.integral l)
     · rw [Function.update_of_ne hl]
       exact hω.integral l
-  coeffs_eq_zero f hf := by
-    obtain ⟨c, hc⟩ := hω.coeffs_eq_zero f hf
-    let c0 : k[X] := C a⁻¹ * c relativeMass
-    refine ⟨Function.update (fun l => c l - c0 * q l) relativeMass c0, ?_⟩
-    rw [hc, ← Finset.add_sum_erase _ _ (mem_univ relativeMass), ← Finset.add_sum_erase _ _ (mem_univ relativeMass)]
+  spanIntegral f hf := by
+    obtain ⟨c, hc⟩ := hω.spanIntegral f hf
+    let c0 : k[X] := C a⁻¹ * c pivot10
+    refine ⟨Function.update (fun l => c l - c0 * q l) pivot10 c0, ?_⟩
+    rw [hc, ← Finset.add_sum_erase _ _ (mem_univ pivot10), ← Finset.add_sum_erase _ _ (mem_univ pivot10)]
     simp only [Function.update_self]
-    have hsum : ∑ x ∈ univ.erase relativeMass, aeval t (Function.update (fun l => c l - c0 * q l) relativeMass c0 x) *
-        Function.update ω relativeMass (algebraMap k K a * ω relativeMass + ∑ l ∈ univ.erase relativeMass, aeval t (q l) * ω l) x
-        = ∑ x ∈ univ.erase relativeMass, (aeval t (c x) * ω x - aeval t c0 * (aeval t (q x) * ω x)) := by
+    have hsum : ∑ x ∈ univ.erase pivot10, aeval t (Function.update (fun l => c l - c0 * q l) pivot10 c0 x) *
+        Function.update ω pivot10 (algebraMap k K a * ω pivot10 + ∑ l ∈ univ.erase pivot10, aeval t (q l) * ω l) x
+        = ∑ x ∈ univ.erase pivot10, (aeval t (c x) * ω x - aeval t c0 * (aeval t (q x) * ω x)) := by
       refine Finset.sum_congr rfl fun x hx => ?_
       have hx0 := Finset.ne_of_mem_erase hx
       rw [Function.update_of_ne hx0, Function.update_of_ne hx0, map_sub, map_mul]
       ring
     rw [hsum, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    have hc0 : aeval t c0 * algebraMap k K a = aeval t (c relativeMass) := by
-      change aeval t (C a⁻¹ * c relativeMass) * _ = _
+    have hc0 : aeval t c0 * algebraMap k K a = aeval t (c pivot10) := by
+      change aeval t (C a⁻¹ * c pivot10) * _ = _
       rw [map_mul, aeval_C, mul_comm (algebraMap k K a⁻¹), mul_assoc, ← map_mul, inv_mul_cancel₀ ha,
         map_one, mul_one]
-    linear_combination -(ω relativeMass) * hc0
+    linear_combination -(ω pivot10) * hc0
 
 theorem IntegralSpanningFamily.shearMatrix {t : K} {ω : ι → K} (hω : IntegralSpanningFamily k t ω) (j : ι)
     (r : ι → k[X]) (hr : r j = 0) :
     IntegralSpanningFamily k t (fun l => ω l + aeval t (r l) * ω j) where
   integral l := (hω.integral l).add ((is_integral_aeval t _).mul (hω.integral j))
-  coeffs_eq_zero f hf := by
+  spanIntegral f hf := by
     classical
-    obtain ⟨c, hc⟩ := hω.coeffs_eq_zero f hf
+    obtain ⟨c, hc⟩ := hω.spanIntegral f hf
     refine ⟨Function.update c j (c j - ∑ l, c l * r l), ?_⟩
     have h1 : ∀ l, aeval t (Function.update c j (c j - ∑ l, c l * r l) l) * aeval t (r l) =
         aeval t (c l) * aeval t (r l) := by
@@ -192,12 +192,12 @@ theorem integral_aeval_mul_inv_pow {t w : K} (ht : t ≠ 0)
     (h : p.natDegree + integralityExponentAtInfinity k t w ≤ E) :
     IsIntegral (Algebra.adjoin k {t⁻¹}) (aeval t p * w * t⁻¹ ^ E) := by
   obtain ⟨E', rfl⟩ : ∃ E', E = E' + integralityExponentAtInfinity k t w := ⟨E - integralityExponentAtInfinity k t w, by omega⟩
-  have hEPrime : p.natDegree ≤ E' := by omega
+  have hpDegLe : p.natDegree ≤ E' := by omega
   have hsplit : aeval t p * w * t⁻¹ ^ (E' + integralityExponentAtInfinity k t w) =
       aeval t p * t⁻¹ ^ E' * (w * t⁻¹ ^ integralityExponentAtInfinity k t w) := by
     rw [pow_add]
     ring
-  rw [hsplit, aeval_mul_inv_pow_eq_aeval_reflect3 ht hEPrime]
+  rw [hsplit, aeval_mul_inv_pow_eq_aeval_reflect3 ht hpDegLe]
   exact (is_integral_aeval _ _).mul (integral_at_pole_order ht hw)
 
 theorem pole_order_one (t : K) : integralityExponentAtInfinity k t (1 : K) = 0 :=
@@ -214,13 +214,13 @@ theorem exists_minimal_integral_family {t : K} (h : ∃ ω : ι → K, IntegralS
     let ⟨ω, hω⟩ := h
     ⟨_, ω, hω, rfl⟩
   obtain ⟨ω, hω, hN⟩ := Nat.find_spec hex
-  refine ⟨ω, hω, fun ω' hOmega => ?_⟩
+  refine ⟨ω, hω, fun ω' hIsBasis2 => ?_⟩
   rw [hN]
-  exact Nat.find_min' hex ⟨ω', hOmega, rfl⟩
+  exact Nat.find_min' hex ⟨ω', hIsBasis2, rfl⟩
 
 theorem MinimalIntegralFamily.of_le2 {t : K} {ω ω' : ι → K} (hBelowFind : MinimalIntegralFamily k t ω)
-    (hOmega : IntegralSpanningFamily k t ω') (hle : ∀ l, integralityExponentAtInfinity k t (ω' l) ≤ integralityExponentAtInfinity k t (ω l)) :
+    (hIsBasis2 : IntegralSpanningFamily k t ω') (hle : ∀ l, integralityExponentAtInfinity k t (ω' l) ≤ integralityExponentAtInfinity k t (ω l)) :
     MinimalIntegralFamily k t ω' :=
-  ⟨hOmega, fun omegaMix h'' => (Finset.sum_le_sum fun l _ => hle l).trans (hBelowFind.2 omegaMix h'')⟩
+  ⟨hIsBasis2, fun point h'' => (Finset.sum_le_sum fun l _ => hle l).trans (hBelowFind.2 point h'')⟩
 
 end ArithmeticResults.Curves2.IntegralBasisCharts

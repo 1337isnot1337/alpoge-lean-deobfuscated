@@ -43,11 +43,11 @@ theorem exists_power_series_root2 (f : Polynomial R⟦X⟧) (hf : IsUnit f.leadi
       Polynomial.eval_C, map_mul, constant_coeff_eval, constantCoeff_C]
     refine IsUnit.mul ?_ (by rwa [← Polynomial.derivative_map])
     exact isUnit_iff_constantCoeff.mp u⁻¹.isUnit
-  obtain ⟨φ, hRoot5, hsub⟩ := HenselianRing.is_henselian g hgm (C a) hmem hunit
+  obtain ⟨φ, hPhiRoot, hsub⟩ := HenselianRing.is_henselian g hgm (C a) hmem hunit
   refine ⟨φ, ?_, ?_⟩
   · rw [Ideal.mem_span_singleton, X_dvd_iff, map_sub, constantCoeff_C, sub_eq_zero] at hsub
     exact hsub
-  · have h := hRoot5.eq_zero
+  · have h := hPhiRoot.eq_zero
     rw [hg, Polynomial.eval_mul, Polynomial.eval_C] at h
     have h' := congrArg (fun y => (u : R⟦X⟧) * y) h
     simpa [← mul_assoc] using h'
@@ -55,9 +55,9 @@ theorem exists_power_series_root2 (f : Polynomial R⟦X⟧) (hf : IsUnit f.leadi
 theorem power_series_root_unique (f : Polynomial R⟦X⟧) (a : R)
     (h₁ : IsUnit ((f.map constantCoeff).derivative.eval a)) {φ ψ : R⟦X⟧}
     (hφ : constantCoeff φ = a) (hψ : constantCoeff ψ = a) (hφ₀ : f.eval φ = 0)
-    (hDet : f.eval ψ = 0) : φ = ψ := by
+    (hRoot49 : f.eval ψ = 0) : φ = ψ := by
   obtain ⟨k, hk⟩ := Polynomial.binomExpansion f φ (ψ - φ)
-  rw [add_sub_cancel, hDet, hφ₀, zero_add] at hk
+  rw [add_sub_cancel, hRoot49, hφ₀, zero_add] at hk
   have hunit : IsUnit (f.derivative.eval φ + k * (ψ - φ)) := by
     rw [isUnit_iff_constantCoeff, map_add, map_mul, map_sub, hφ, hψ, sub_self, mul_zero,
       add_zero, constant_coeff_eval, hφ, ← Polynomial.derivative_map]
@@ -71,7 +71,7 @@ theorem exists_unique_power_series_root (f : Polynomial R⟦X⟧) (hf : IsUnit f
     (h₁ : IsUnit ((f.map constantCoeff).derivative.eval a)) :
     ∃! φ : R⟦X⟧, constantCoeff φ = a ∧ f.eval φ = 0 := by
   obtain ⟨φ, hφ, hφ₀⟩ := exists_power_series_root2 f hf a h₀ h₁
-  exact ⟨φ, ⟨hφ, hφ₀⟩, fun ψ ⟨hψ, hDet⟩ => power_series_root_unique f a h₁ hψ hφ hDet hφ₀⟩
+  exact ⟨φ, ⟨hφ, hφ₀⟩, fun ψ ⟨hψ, hRoot49⟩ => power_series_root_unique f a h₁ hψ hφ hRoot49 hφ₀⟩
 
 theorem constantCoeff_map3 (g : R →+* S) (φ : R⟦X⟧) :
     constantCoeff (PowerSeries.map g φ) = g (constantCoeff φ) := by
@@ -80,12 +80,12 @@ theorem constantCoeff_map3 (g : R →+* S) (φ : R⟦X⟧) :
 theorem map_power_series_root_eq (g : R →+* S) (f : Polynomial R⟦X⟧) (a : R)
     (h₁ : IsUnit ((f.map constantCoeff).derivative.eval a)) {φ : R⟦X⟧} {ψ : S⟦X⟧}
     (hφ : constantCoeff φ = a) (hφ₀ : f.eval φ = 0) (hψ : constantCoeff ψ = g a)
-    (hDet : (f.map (PowerSeries.map g)).eval ψ = 0) : PowerSeries.map g φ = ψ := by
+    (hRoot49 : (f.map (PowerSeries.map g)).eval ψ = 0) : PowerSeries.map g φ = ψ := by
   have hcomp : (constantCoeff : S⟦X⟧ →+* S).comp (PowerSeries.map g) =
       g.comp constantCoeff := by
     ext φ
     exact constantCoeff_map3 g φ
-  refine power_series_root_unique (f.map (PowerSeries.map g)) (g a) ?_ ?_ hψ ?_ hDet
+  refine power_series_root_unique (f.map (PowerSeries.map g)) (g a) ?_ ?_ hψ ?_ hRoot49
   · have h := h₁.map g
     rw [← Polynomial.eval_map_apply] at h
     rwa [Polynomial.map_map, hcomp, ← Polynomial.map_map, Polynomial.derivative_map]
@@ -165,9 +165,9 @@ theorem pow_dvd_sub_trunc_eval_of_root [IsLocalRing R] (f : Polynomial (Polynomi
     exact (h₁.map (IsLocalRing.residue R)).ne_zero
   have hmul : (x - y) * (G.derivative.eval y + k * (x - y)) = -G.eval y := by
     linear_combination -hk
-  obtain ⟨v, hWitness⟩ := hU
+  obtain ⟨v, hUnitEq⟩ := hU
   have hxy : x - y = -G.eval y * ↑v⁻¹ := by
-    rw [← hmul, ← hWitness, mul_assoc, Units.mul_inv, mul_one]
+    rw [← hmul, ← hUnitEq, mul_assoc, Units.mul_inv, mul_one]
   rw [hxy]
   exact (dvd_neg.mpr h4).mul_right _
 
@@ -187,14 +187,14 @@ theorem exists_root_with_trunc_congruences [IsLocalRing R] (f : Polynomial (Poly
         (f.map (Polynomial.evalRingHom t₀)).eval x = 0 → ∀ n : ℕ,
           t₀ ^ n ∣ x - (trunc n φ).eval t₀ := by
   set c : Polynomial R →+* R⟦X⟧ := Polynomial.coeToPowerSeries.ringHom with hc
-  have hMapEq12 : (f.map c).map constantCoeff = f.map (Polynomial.evalRingHom 0) := by
+  have hMapConstCoeffEq : (f.map c).map constantCoeff = f.map (Polynomial.evalRingHom 0) := by
     rw [Polynomial.map_map, hc, constant_coeff_comp_coe_eq_eval_zero]
   have hlead : IsUnit (f.map c).leadingCoeff := by
     rw [Polynomial.leadingCoeff_map_of_injective (Polynomial.coe_injective R), hc,
       Polynomial.coeToPowerSeries.ringHom_apply, isUnit_iff_constantCoeff]
     simpa [← Polynomial.coeff_zero_eq_eval_zero] using hf
-  obtain ⟨φ, hφ, hφ₀⟩ := exists_power_series_root2 (f.map c) hlead a (by rwa [hMapEq12])
-    (by rwa [hMapEq12])
+  obtain ⟨φ, hφ, hφ₀⟩ := exists_power_series_root2 (f.map c) hlead a (by rwa [hMapConstCoeffEq])
+    (by rwa [hMapConstCoeffEq])
   exact ⟨φ, hφ, hφ₀, fun t₀ x ht hx hx₀ n =>
     pow_dvd_sub_trunc_eval_of_root f a h₁ hφ hφ₀ ht hx hx₀ n⟩
 

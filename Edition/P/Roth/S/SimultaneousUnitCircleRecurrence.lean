@@ -12,14 +12,14 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 theorem simultaneous_unit_circle_recurrence : ArbitrarilyLateTorusReturns := by
   intro n x hx η hη M
-  have hyAux3 : ∀ (l : Fin n) (q : ℕ), ‖(x l ^ (M + 1)) ^ q‖ = 1 := by
+  have hNormPowOne : ∀ (l : Fin n) (q : ℕ), ‖(x l ^ (M + 1)) ^ q‖ = 1 := by
     intro l q
     simp [norm_pow, hx l]
   let Y : ℕ → (Fin n → ℂ) := fun q l => (x l ^ (M + 1)) ^ q
   have hmem : ∀ q, Y q ∈ Metric.closedBall (0 : Fin n → ℂ) 1 := by
     intro q
     rw [mem_closedBall_zero_iff]
-    exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun l => (hyAux3 l q).le
+    exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun l => (hNormPowOne l q).le
   obtain ⟨_a, -, φ, hφ, hlim⟩ :=
     (isCompact_closedBall (0 : Fin n → ℂ) 1).tendsto_subseq hmem
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hlim.cauchySeq η hη
@@ -36,7 +36,7 @@ theorem simultaneous_unit_circle_recurrence : ArbitrarilyLateTorusReturns := by
     have hsplit : (x l ^ (M + 1)) ^ φ (N + 1) - (x l ^ (M + 1)) ^ φ N =
         (x l ^ (M + 1)) ^ φ N * ((x l ^ (M + 1)) ^ (φ (N + 1) - φ N) - 1) := by
       rw [mul_sub, mul_one, ← pow_add, Nat.add_sub_cancel' hlt.le]
-    rw [hsplit, norm_mul, hyAux3, one_mul] at key
+    rw [hsplit, norm_mul, hNormPowOne, one_mul] at key
     rwa [pow_mul]
 
 end ArithmeticCore.Roth2.Subspace2

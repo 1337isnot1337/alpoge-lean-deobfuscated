@@ -96,9 +96,9 @@ private theorem computable_bound_of_s_l_h {A : ℕ → ℕ} (hA : Computable A) 
     (hs : Computable s) (hL : Computable L) (hH : Computable H) :
     Computable fun a => linearResidualBound A (s a) (L a) (H a) := by
   unfold linearResidualBound
-  have hOneLeH := computable_nat_add2 hH (Computable.const 1)
-  exact computable_nat_add2 hOneLeH (computable_nat_mul2 (computable_nat_mul2 hs hOneLeH)
-    (computable_nat_pow2 hOneLeH (computable_aux_of_s_l_h hA hs hL hH)))
+  have hAddOne := computable_nat_add2 hH (Computable.const 1)
+  exact computable_nat_add2 hAddOne (computable_nat_mul2 (computable_nat_mul2 hs hAddOne)
+    (computable_nat_pow2 hAddOne (computable_aux_of_s_l_h hA hs hL hH)))
 
 theorem computable_four_parameter_bound : PrimePowerBoundComputability := by
   intro A hA

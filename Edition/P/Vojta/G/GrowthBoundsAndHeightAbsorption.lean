@@ -24,8 +24,8 @@ private theorem exceptional_mono {e e' : ℕ} (h : e ≤ e') {σ F : Type} [Comm
 
 private theorem quot_of_size_mono {g g' : ℕ} (h : g ≤ g') {τ K : Type} [CommRing K] {w : τ → K} {x : K}
     (hx : QuotOfSize2 g w x) : QuotOfSize2 g' w x := by
-  obtain ⟨a, b, ha, hb, hNonzero, heq⟩ := hx
-  exact ⟨a, b, bounded_mono34 h ha, bounded_mono34 h hb, hNonzero, heq⟩
+  obtain ⟨a, b, ha, hb, hNe, heq⟩ := hx
+  exact ⟨a, b, bounded_mono34 h ha, bounded_mono34 h hb, hNe, heq⟩
 
 private theorem pair_bounded_mono {g g' : ℕ} (h : g ≤ g') {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
     (hP : PairBounded2 g P T) : PairBounded2 g' P T :=
@@ -91,13 +91,12 @@ theorem explicit_bound_of_coupled_estimates : SpecializationHeightFromSections :
   have hG := hL.1
   obtain ⟨p, q, hpq, hyS⟩ := hS g P T f hP hind hq
   obtain ⟨g', hg'⟩ : ∃ g', g' + 1 = 2 * G g := ⟨2 * G g - 1, by have := four_sq_add_four_le_growth hG g; omega⟩
-  have hgLe : g ≤ G g := (three_mul_le_growth hG g).trans' (by omega)
-  have hGrowthBound9 : G g ≤ g' := by have := four_sq_add_four_le_growth hG g; omega
+  have hgLeG : g ≤ G g := (three_mul_le_growth hG g).trans' (by omega)
+  have hGLe : G g ≤ g' := by have := four_sq_add_four_le_growth hG g; omega
   rcases hyS F y hy with hE | hS1
   · exact Or.inl (exceptional_mono (iterate_le_lift_of_le_ninety_nine hL (k := 1) (by norm_num) g) hE)
-  rcases hV g' P T m 0 (P.n + 1) f 𝒞 p q (pair_bounded_mono (hgLe.trans hGrowthBound9) hP)
-      (period_representation_bound_mono (hgLe.trans hGrowthBound9) h𝒞) (fun i =>
-          bounded_mono34 hGrowthBound9 (hpq i).1) (fun i => (hpq i).2)
+  rcases hV g' P T m 0 (P.n + 1) f 𝒞 p q (pair_bounded_mono (hgLeG.trans hGLe) hP)
+      (period_representation_bound_mono (hgLeG.trans hGLe) h𝒞) (fun i => bounded_mono34 hGLe (hpq i).1) (fun i => (hpq i).2)
       F y hy with hE | hV1
   · refine Or.inl (exceptional_mono ?_ hE)
     have h1 : g' ≤ G (G g) := by have := three_mul_le_growth hG (G g); omega
@@ -119,7 +118,7 @@ theorem explicit_bound_of_coupled_estimates : SpecializationHeightFromSections :
   · set c := g + finrank ℚ F
     set x := G^[3] c
     have hx3 : x = G (G (G c)) := rfl
-    have hSign5 : G g ≤ G c := hG.1 (by omega)
+    have hGMono : G g ≤ G c := hG.1 (by omega)
     have hcx : c ≤ G c := (three_mul_le_growth hG c).trans' (by omega)
     have hB : G (g' + finrank ℚ F) ≤ x := by
       have : g' + finrank ℚ F ≤ G (G c) := by have := three_mul_le_growth hG (G c); omega

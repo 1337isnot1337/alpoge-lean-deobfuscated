@@ -24,32 +24,32 @@ theorem HasDenominator.of_mem2 {z : K} (h : z ∈ T) : HasDenominator S T z :=
 
 theorem HasDenominator.mono {S' T' : Subring K} (hS : S ≤ S') (hT : T ≤ T') {z : K} (h : HasDenominator S T z) :
     HasDenominator S' T' z := by
-  obtain ⟨b, hb, hNonneg6, hbz⟩ := h
-  exact ⟨b, hS hb, hNonneg6, hT hbz⟩
+  obtain ⟨b, hb, hNonzero69, hbz⟩ := h
+  exact ⟨b, hS hb, hNonzero69, hT hbz⟩
 
 theorem HasDenominator.add (hST : S ≤ T) {z w : K} (hz : HasDenominator S T z) (hw : HasDenominator S T w) :
     HasDenominator S T (z + w) := by
-  obtain ⟨b, hb, hNonneg6, hbz⟩ := hz
-  obtain ⟨c, hc, hc0, hWeightLeFour⟩ := hw
-  refine ⟨b * c, S.mul_mem hb hc, mul_ne_zero hNonneg6 hc0, ?_⟩
+  obtain ⟨b, hb, hNonzero69, hbz⟩ := hz
+  obtain ⟨c, hc, hc0, hEq112⟩ := hw
+  refine ⟨b * c, S.mul_mem hb hc, mul_ne_zero hNonzero69 hc0, ?_⟩
   have e : b * c * (z + w) = c * (b * z) + b * (c * w) := by ring
   rw [e]
-  exact T.add_mem (T.mul_mem (hST hc) hbz) (T.mul_mem (hST hb) hWeightLeFour)
+  exact T.add_mem (T.mul_mem (hST hc) hbz) (T.mul_mem (hST hb) hEq112)
 
 theorem HasDenominator.mul {z w : K} (hz : HasDenominator S T z) (hw : HasDenominator S T w) :
     HasDenominator S T (z * w) := by
-  obtain ⟨b, hb, hNonneg6, hbz⟩ := hz
-  obtain ⟨c, hc, hc0, hWeightLeFour⟩ := hw
-  refine ⟨b * c, S.mul_mem hb hc, mul_ne_zero hNonneg6 hc0, ?_⟩
+  obtain ⟨b, hb, hNonzero69, hbz⟩ := hz
+  obtain ⟨c, hc, hc0, hEq112⟩ := hw
+  refine ⟨b * c, S.mul_mem hb hc, mul_ne_zero hNonzero69 hc0, ?_⟩
   have e : b * c * (z * w) = (b * z) * (c * w) := by ring
   rw [e]
-  exact T.mul_mem hbz hWeightLeFour
+  exact T.mul_mem hbz hEq112
 
 theorem HasDenominator.inv2 {z : K} (hz : HasDenominator S S z) : HasDenominator S S z⁻¹ := by
-  obtain ⟨b, hb, hNonneg6, hbz⟩ := hz
+  obtain ⟨b, hb, hNonzero69, hbz⟩ := hz
   rcases eq_or_ne z 0 with rfl | h0
   · exact HasDenominator.of_mem2 (by simp)
-  · refine ⟨b * z, hbz, mul_ne_zero hNonneg6 h0, ?_⟩
+  · refine ⟨b * z, hbz, mul_ne_zero hNonzero69 h0, ?_⟩
     rwa [mul_assoc, mul_inv_cancel₀ h0, mul_one]
 
 theorem HasDenominator.exists_common_denominator (hST : S ≤ T) {ι : Type*} (s : Finset ι) (g : ι → K)
@@ -58,9 +58,9 @@ theorem HasDenominator.exists_common_denominator (hST : S ≤ T) {ι : Type*} (s
   induction s using Finset.induction_on with
   | empty => exact ⟨1, S.one_mem, one_ne_zero, by simp⟩
   | insert j s hj ih =>
-    obtain ⟨b, hb, hNonneg6, hbs⟩ := ih (fun i hi => h i (Finset.mem_insert_of_mem hi))
+    obtain ⟨b, hb, hNonzero69, hbs⟩ := ih (fun i hi => h i (Finset.mem_insert_of_mem hi))
     obtain ⟨c, hc, hc0, hcj⟩ := h j (Finset.mem_insert_self j s)
-    refine ⟨c * b, S.mul_mem hc hb, mul_ne_zero hc0 hNonneg6, fun i hi => ?_⟩
+    refine ⟨c * b, S.mul_mem hc hb, mul_ne_zero hc0 hNonzero69, fun i hi => ?_⟩
     rcases Finset.mem_insert.1 hi with rfl | hi
     · rw [mul_comm c b, mul_assoc]
       exact T.mul_mem (hST hb) hcj
@@ -87,37 +87,37 @@ theorem coeffs_zero_of_comp_power_sum_zero (hf : f.Monic) (hd : 1 ≤ f.natDegre
   have hs : (Finset.univ.filter (fun j => a j ≠ 0)).Nonempty := by
     obtain ⟨j, hj⟩ := hNonzero
     exact ⟨j, by simp [hj]⟩
-  obtain ⟨hInvJNonneg, hj0, hmax⟩ := (Finset.univ.filter (fun j => a j ≠ 0)).exists_max_image
+  obtain ⟨jMax, hj0, hmax⟩ := (Finset.univ.filter (fun j => a j ≠ 0)).exists_max_image
     (fun j => (a j).natDegree * f.natDegree + j) hs
-  have hApply5 : a hInvJNonneg ≠ 0 := (Finset.mem_filter.1 hj0).2
+  have hajNe : a jMax ≠ 0 := (Finset.mem_filter.1 hj0).2
   have hdeg : ∀ j, a j ≠ 0 →
       ((a j).comp f * X ^ (j : ℕ)).natDegree = (a j).natDegree * f.natDegree + j := by
     intro j hj
     have hc : (a j).comp f ≠ 0 := fun h' => hj (eq_zero_of_comp_eq_zero2 hd h')
     rw [natDegree_mul_X_pow _ hc, natDegree_comp]
-  have hCongr3 : ∀ (n : ℕ) (j : Fin f.natDegree), (n * f.natDegree + j) % f.natDegree = j := by
+  have hModEq : ∀ (n : ℕ) (j : Fin f.natDegree), (n * f.natDegree + j) % f.natDegree = j := by
     intro n j
     rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
-  have key := congrArg (fun p => p.coeff ((a hInvJNonneg).natDegree * f.natDegree + hInvJNonneg)) h
+  have key := congrArg (fun p => p.coeff ((a jMax).natDegree * f.natDegree + jMax)) h
   simp only [finsetSum_coeff, coeff_zero] at key
-  rw [Finset.sum_eq_single hInvJNonneg] at key
+  rw [Finset.sum_eq_single jMax] at key
   · rw [coeff_mul_X_pow, ← natDegree_comp] at key
-    have hlc : ((a hInvJNonneg).comp f).leadingCoeff = (a hInvJNonneg).leadingCoeff := by
+    have hlc : ((a jMax).comp f).leadingCoeff = (a jMax).leadingCoeff := by
       rw [leadingCoeff_comp (by omega), hf.leadingCoeff, one_pow, mul_one]
-    have h0 : (a hInvJNonneg).leadingCoeff = 0 := by rw [← hlc]; exact key
-    exact hApply5 (leadingCoeff_eq_zero.1 h0)
+    have h0 : (a jMax).leadingCoeff = 0 := by rw [← hlc]; exact key
+    exact hajNe (leadingCoeff_eq_zero.1 h0)
   · intro j _ hj
     by_cases haj : a j = 0
     · simp [haj]
     · apply coeff_eq_zero_of_natDegree_lt
       rw [hdeg j haj]
       have h1 := hmax j (by simp [haj])
-      have h2 : (a j).natDegree * f.natDegree + j ≠ (a hInvJNonneg).natDegree * f.natDegree + hInvJNonneg := by
+      have h2 : (a j).natDegree * f.natDegree + j ≠ (a jMax).natDegree * f.natDegree + jMax := by
         intro heq
         apply hj
         ext
         have := congrArg (· % f.natDegree) heq
-        simp only [hCongr3] at this
+        simp only [hModEq] at this
         exact this
       omega
   · simp
@@ -235,11 +235,11 @@ theorem y_integral_over_x_algebra (hf : f.Monic) (hd : 1 ≤ f.natDegree) :
 
 theorem x_transcendental_over_f (hd : 1 ≤ f.natDegree) : Transcendental (ℚ⟮ι f⟯) (ι (C X)) := by
   classical
-  rintro ⟨G, hGNonneg, hG⟩
+  rintro ⟨G, hGLift, hG⟩
   have hden : ∀ n ∈ Finset.range (G.natDegree + 1),
       HasDenominator (polynomialsInF f) (polynomialsInF f) (G.coeff n : E) :=
     fun n _ => has_denominator_of_mem_adjoin_f f (G.coeff n).2
-  obtain ⟨b, hb, hNonneg6, hbG⟩ := HasDenominator.exists_common_denominator le_rfl _ _ hden
+  obtain ⟨b, hb, hNonzero69, hbG⟩ := HasDenominator.exists_common_denominator le_rfl _ _ hden
   choose! r hr using fun n hn => RingHom.mem_range.1 (hbG n hn)
   let B : BivariateRatPolynomial := ∑ n ∈ Finset.range (G.natDegree + 1), (r n).map C * C (X ^ n)
   have hB : algebraMap BivariateRatPolynomial E (B.comp f) = 0 := by
@@ -253,7 +253,7 @@ theorem x_transcendental_over_f (hd : 1 ≤ f.natDegree) : Transcendental (ℚ�
     · rw [C_pow, map_pow]
       rfl
   have hB0 : B = 0 := eq_zero_of_comp_eq_zero2 hd ((map_eq_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).1 hB)
-  apply hGNonneg
+  apply hGLift
   refine Polynomial.ext fun n => ?_
   rw [coeff_zero]
   by_cases hn : n ∈ Finset.range (G.natDegree + 1)
@@ -264,12 +264,12 @@ theorem x_transcendental_over_f (hd : 1 ≤ f.natDegree) : Transcendental (ℚ�
       simpa [coeff_C_mul, coeff_X_pow, hn] using this
     have := hr n hn
     rw [hr0, map_zero, eq_comm, mul_eq_zero] at this
-    exact_mod_cast this.resolve_left hNonneg6
+    exact_mod_cast this.resolve_left hNonzero69
   · exact coeff_eq_zero_of_natDegree_lt (by simpa [Nat.lt_succ_iff] using hn)
 
 end Main
 
-section RelativeHeightBounds
+section BinaryPolynomialLemmas
 variable {f : BivariateRatPolynomial}
 
 abbrev genericBaseField (f : BivariateRatPolynomial) : IntermediateField (ℚ⟮ι f⟯) E :=
@@ -303,16 +303,16 @@ theorem minpoly_x_eq_generic_fiber_polynomial (hf : f.Monic) (hd : 1 ≤ f.natDe
   rw [hdeg]
   by_contra hlt
   push Not at hlt
-  set m := minpoly (genericBaseField f) (ι X) with hValMul
+  set m := minpoly (genericBaseField f) (ι X) with hMDef8
   have hden : ∀ j ∈ Finset.range f.natDegree,
       HasDenominator (polynomialsInXAndF f) (polynomialsInXAndF f) (m.coeff j : E) :=
     fun j _ => has_denominator_of_mem_adjoin_x f (m.coeff j).2
-  obtain ⟨b, hb, hNonneg6, hSizeEq2⟩ := HasDenominator.exists_common_denominator le_rfl _ _ hden
-  choose! a ha using fun j hj => RingHom.mem_range.1 (hSizeEq2 j hj)
+  obtain ⟨b, hb, hNonzero69, hbEval⟩ := HasDenominator.exists_common_denominator le_rfl _ _ hden
+  choose! a ha using fun j hj => RingHom.mem_range.1 (hbEval j hj)
   have hsum : ∑ j : Fin f.natDegree, (a j).comp f * X ^ (j : ℕ) = 0 := by
     apply IsFractionRing.injective BivariateRatPolynomial E
     rw [map_zero, map_sum]
-    have e1 : b * aeval (ι X) m = 0 := by rw [hValMul, minpoly.aeval, mul_zero]
+    have e1 : b * aeval (ι X) m = 0 := by rw [hMDef8, minpoly.aeval, mul_zero]
     rw [aeval_eq_sum_range' hlt, Finset.mul_sum, ← Fin.sum_univ_eq_sum_range] at e1
     rw [← e1]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -324,7 +324,7 @@ theorem minpoly_x_eq_generic_fiber_polynomial (hf : f.Monic) (hd : 1 ≤ f.natDe
   simp only [h0, map_zero] at this
   rw [coeff_natDegree, (minpoly.monic hint).leadingCoeff] at this
   simp only [OneMemClass.coe_one, mul_one] at this
-  exact hNonneg6 this.symm
+  exact hNonzero69 this.symm
 
 theorem adjoin_y_eq_top (hf : f.Monic) (hd : 1 ≤ f.natDegree) :
     Algebra.adjoin (genericBaseField f) {ι X} = ⊤ := by
@@ -357,7 +357,7 @@ theorem finrank_generic_base_field_eq_nat_degree (hf : f.Monic) (hd : 1 ≤ f.na
     generic_fiber_power_basis_gen, minpoly_x_eq_generic_fiber_polynomial hf hd]
   exact (monic_map_sub_C_and_natDegree hf hd _ _).2
 
-end RelativeHeightBounds
+end BinaryPolynomialLemmas
 
 end IntegralToGenericFiberDichotomy
 end ArithmeticCore.Deduction2.RationalValues2

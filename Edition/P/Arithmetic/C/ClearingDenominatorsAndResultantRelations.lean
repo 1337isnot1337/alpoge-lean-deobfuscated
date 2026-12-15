@@ -28,7 +28,7 @@ theorem exists_reduced_fraction_constant_combination {R : Type} [CommRing R] [Is
   classical
   let φ := algebraMap R (FractionRing R)
   have hinj : Function.Injective φ := IsFractionRing.injective R (FractionRing R)
-  have hInj22 : Function.Injective (Polynomial.map φ) := Polynomial.map_injective φ hinj
+  have hMapInj : Function.Injective (Polynomial.map φ) := Polynomial.map_injective φ hinj
   set P' := P.map φ with hP'
   set Q' := Q.map φ with hFactorsDef
   have hQ' : Q' ≠ 0 := (Polynomial.map_ne_zero_iff hinj).2 hQ
@@ -44,11 +44,11 @@ theorem exists_reduced_fraction_constant_combination {R : Type} [CommRing R] [Is
   clear_value P₁ Q₁ G P' Q'
   obtain ⟨c₁, hc₁, f₀, hf₀⟩ := exists_clear_denominator_fraction_polynomial P₁
   obtain ⟨c₂, hc₂, g₀, hg₀⟩ := exists_clear_denominator_fraction_polynomial Q₁
-  obtain ⟨c₃, hc₃, u₀, hAux4⟩ := exists_clear_denominator_fraction_polynomial a
+  obtain ⟨c₃, hc₃, u₀, hU0⟩ := exists_clear_denominator_fraction_polynomial a
   obtain ⟨c₄, hc₄, v₀, hv₀⟩ := exists_clear_denominator_fraction_polynomial b
   replace hf₀ : f₀.map φ = C (φ c₁) * P₁ := hf₀
   replace hg₀ : g₀.map φ = C (φ c₂) * Q₁ := hg₀
-  replace hAux4 : u₀.map φ = C (φ c₃) * a := hAux4
+  replace hU0 : u₀.map φ = C (φ c₃) * a := hU0
   replace hv₀ : v₀.map φ = C (φ c₄) * b := hv₀
   refine ⟨C c₂ * f₀, C c₁ * g₀, C c₄ * u₀, C c₃ * v₀, c₁ * c₂ * c₃ * c₄, ?_, ?_, ?_, ?_⟩
   · exact mul_ne_zero (mul_ne_zero (mul_ne_zero hc₁ hc₂) hc₃) hc₄
@@ -56,11 +56,11 @@ theorem exists_reduced_fraction_constant_combination {R : Type} [CommRing R] [Is
     rintro rfl
     rw [Polynomial.map_zero, eq_comm, mul_eq_zero, C_eq_zero] at hg₀
     exact hg₀.elim (fun h => hc₂ (hinj (h.trans φ.map_zero.symm))) hQ₁
-  · apply hInj22
-    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hf₀, hg₀, hAux4, hv₀,
+  · apply hMapInj
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hf₀, hg₀, hU0, hv₀,
       map_mul]
     linear_combination (C (φ c₁) * C (φ c₂) * C (φ c₃) * C (φ c₄)) * hab
-  · apply hInj22
+  · apply hMapInj
     simp only [Polynomial.map_mul, Polynomial.map_C, hf₀, hg₀]
     rw [← hP', ← hFactorsDef]
     linear_combination (C (φ c₁) * C (φ c₂)) * (Q₁ * hP - P₁ * hQq)

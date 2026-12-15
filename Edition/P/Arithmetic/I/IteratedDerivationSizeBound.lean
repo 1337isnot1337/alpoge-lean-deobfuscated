@@ -44,9 +44,9 @@ theorem iter_deriv_alg_of_size {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEs
     rw [List.length_cons, Function.iterate_succ_apply']
     have hb : b ≤ G^[L.length] b := le_growth_iterate2 hG b L.length
     let E : IndependentParameterField := { K := K, τ := Fin n, y := τ, indep := hτ }
-    have hFrameCond : E.StructuralData (G^[L.length] b) (fun j => d l (E.y j)) :=
+    have hDerivFam : E.StructuralData (G^[L.length] b) (fun j => d l (E.y j)) :=
       ⟨by simpa [E] using hn.trans hb, by simpa [E] using hn.trans hb,
         fun j => alg_of_size_mono hb (hd l j)⟩
-    exact hL.2.2.2.2.2.2.2.1 E (G^[L.length] b) (d l) (iterDeriv d L h) hFrameCond ih
+    exact hL.2.2.2.2.2.2.2.1 E (G^[L.length] b) (d l) (iterDeriv d L h) hDerivFam ih
 
 end ArithmeticCore.Complete2.AtlasLogDerivFrameReduction

@@ -88,11 +88,9 @@ theorem char8Weight_perm_decomp {n : ℕ} (hn : n = 1 ∨ n = 7 ∨ n = 13 ∨ n
 
 theorem char8_fiber_shift (c : Fin 6) (s x : ZMod 8) (hs : s ^ 2 = 1) (k : ZMod 8) :
     (∑ a ∈ univ.filter (fun a => s * x * a = k + 4), thetaCharacterTable c a) -
-        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a =
-            k + 4), thetaCharacterTable c a =
+        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a = k + 4), thetaCharacterTable c a =
       (∑ a ∈ univ.filter (fun a => s * x * a = k), thetaCharacterTable c a) -
-        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a =
-            k), thetaCharacterTable c a := by
+        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a = k), thetaCharacterTable c a := by
   revert c s x k; decide +kernel
 
 theorem char3_fiber_const (t a b c : ZMod 3) (ht : t ≠ 0) (k : ZMod 3) :
@@ -117,16 +115,16 @@ theorem weight24_periodic (n : ℕ) (v w : Fin 3 → ℤ) : weight24 n (v + 24 �
 
 theorem weight24_sq {n : ℕ} (hn : n = 1 ∨ n = 7 ∨ n = 13 ∨ n = 19) (v : Fin 3 → ℤ) :
     weight24 n v ^ 2 = if (6 : ℤ) ∣ ∑ i, v i ∧ v ⬝ᵥ v ≡ 2 * n [ZMOD 48] then 1 else 0 := by
-  have e3 : char3Weight (fun i => (v i : ZMod 3)) ^ 2 = _ := char3Weight_sq (v 0) (v 1) (v 2)
-  have hProduct4 : char8Weight n (fun i => (v i : ZMod 8)) ^ 2 = _ := char8Weight_sq hn (v 0) (v 1) (v 2)
-  have one_le_I_two := ZMod.intCast_eq_intCast_iff' (v 0 + v 1 + v 2) 0 3
-  have alpha_add_three_le_two_pow_I_two := ZMod.intCast_eq_intCast_iff' (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) 2 3
-  have one_le_second_constant := ZMod.intCast_eq_intCast_iff' (4 * (v 0 + v 1 + v 2)) 0 8
-  have scaled_second_constant_le_aux := ZMod.intCast_eq_intCast_iff' (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) (2 * n) 16
-  push_cast at one_le_I_two alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux
-  rw [weight24, mul_pow, e3, hProduct4, sqMod16_intCast, sqMod16_intCast, sqMod16_intCast]
+  have hSqMod3 : char3Weight (fun i => (v i : ZMod 3)) ^ 2 = _ := char3Weight_sq (v 0) (v 1) (v 2)
+  have hSqMod8 : char8Weight n (fun i => (v i : ZMod 8)) ^ 2 = _ := char8Weight_sq hn (v 0) (v 1) (v 2)
+  have hSumMod3 := ZMod.intCast_eq_intCast_iff' (v 0 + v 1 + v 2) 0 3
+  have hSqSumMod3 := ZMod.intCast_eq_intCast_iff' (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) 2 3
+  have hFourSumMod8 := ZMod.intCast_eq_intCast_iff' (4 * (v 0 + v 1 + v 2)) 0 8
+  have hSqSumMod16 := ZMod.intCast_eq_intCast_iff' (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) (2 * n) 16
+  push_cast at hSumMod3 hSqSumMod3 hFourSumMod8 hSqSumMod16
+  rw [weight24, mul_pow, hSqMod3, hSqMod8, sqMod16_intCast, sqMod16_intCast, sqMod16_intCast]
   push_cast
-  simp only [one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux]
+  simp only [hSumMod3, hSqSumMod3, hFourSumMod8, hSqSumMod16]
   have hq : v ⬝ᵥ v = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by simp [dotProduct, Fin.sum_univ_three, sq]
   rw [hq, Fin.sum_univ_three]
   unfold Int.ModEq

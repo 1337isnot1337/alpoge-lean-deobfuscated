@@ -47,8 +47,8 @@ private theorem closed_immersion_range_closed {X Y : Scheme.{u}} (f : X ⟶ Y)
 private theorem ker_support_eq_range_of_closed {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsClosedImmersion f] :
     ((Scheme.Hom.ker f).support : Set ↥Y) = Set.range ⇑f.base := by
-  have hClosed4 := (closed_immersion_range_closed f).closure_eq
-  simp [Scheme.Hom.support_ker, hClosed4]
+  have hClosure := (closed_immersion_range_closed f).closure_eq
+  simp [Scheme.Hom.support_ker, hClosure]
 
 theorem no_component_ker_comp_of_irreducible {Y A A' : Scheme.{u}} (j : Y ⟶ A) (i : A ⟶ A')
     [IsClosedImmersion j] [IsClosedImmersion i] [IrreducibleSpace ↥A']
@@ -259,9 +259,9 @@ theorem comp_right_block_inclusion {k : Type u} [Field k] {Y : Scheme.{u}} (n m 
         rw [pullbackCoord_eq] at h
         rw [h, rightBlockCoords_inr, pullbackCoord_eq]
 
-theorem IsSequencePullback.id2 {X : Scheme.{u}} (s : BlowupSequence2 X) :
+theorem IsSequencePullback.refl6 {X : Scheme.{u}} (s : BlowupSequence2 X) :
     IsSequencePullback (𝟙 X) s s := by
-  refine ⟨rfl, fun i _ => 𝟙 (s.modelOver i), by simp, fun i _ => ?_, fun i _ => ?_⟩
+  refine ⟨rfl, fun i _ => 𝟙 (s.obj2 i), by simp, fun i _ => ?_, fun i _ => ?_⟩
   · exact IsPullback.of_id_fst
   · simp
 
@@ -269,8 +269,8 @@ theorem sequence_iso_of_id_compat {X : Scheme.{u}} (s t : BlowupSequence2 X)
     (h : isPullbackAfterOmittingEmptyCenters (𝟙 X) s t) (hc : ∀ i : ℕ, i < t.length → t.center i ≠ ⊤) :
     s.IsSequenceIso t := by
   have : AlgebraicGeometry.Surjective (𝟙 X) := inferInstance
-  exact IsSequencePullback.unique2 (h.is_sequence_pullback_of_surjective hc)
-    (IsSequencePullback.id2 t)
+  exact IsSequencePullback.unique_up_to_iso (h.is_sequence_pullback_of_surjective hc)
+    (IsSequencePullback.refl6 t)
 
 private theorem finite_affine_projection_smooth (hSmooth31 : AffineSpaceProjectionSmooth.{u}) (k : Type u)
     [Field k] (n : ℕ) :

@@ -105,9 +105,9 @@ def toIndependentFamily (z : Fin n → K) (hz : AlgebraicIndependent ℚ z) : In
 theorem coordinate_small (z : Fin n → K) (l : Fin n) : AlgOfSize2 2 z (z l) := by
   obtain ⟨-, -, hX, -, hneg, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (X (some l)) (0 : MvPolynomial (Option (Fin n)) ℤ)
-  obtain ⟨-, -, -, -, -, hAdd2, -⟩ :=
+  obtain ⟨-, -, -, -, -, hDetEq, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (-X (some l)) (X none)
-  refine ⟨-X (some l) + X none, ?_, hAdd2 (hneg (hX _)) (hX _), by simp⟩
+  refine ⟨-X (some l) + X none, ?_, hDetEq (hneg (hX _)) (hX _), by simp⟩
   rw [Ne, neg_add_eq_zero]
   exact fun h => Option.some_ne_none l (X_injective h)
 
@@ -182,11 +182,11 @@ theorem adapted_of_small_derivatives (hG : Good G) (hL : Size2.BoxEstimates G) (
     by_contra hNonzero
     have hlt := lt_of_le_of_ne ((O.valuation_le_one_iff _).2 (aeval_mem_of_contains_coords hc (modMonomial c (Finsupp.single i 1)))) hNonzero
     have hr0 : modMonomial c (Finsupp.single i 1) ≠ 0 := fun h0 => hdvd (X_dvd_iff_modMonomial_eq_zero.2 h0)
-    obtain ⟨p, j, hp, hj, hvAux6, hpd⟩ := hUnitDrop K O n h z _ hc hr0 (bounded_mod_monomial i hbc) hlt
+    obtain ⟨p, j, hp, hj, hpBound, hpd⟩ := hUnitDrop K O n h z _ hc hr0 (bounded_mod_monomial i hbc) hlt
     have hji : j ≠ i := by rintro rfl; exact not_mem_vars_mod_monomial c j hj
     have hx : AlgOfSize2 (G (h * h + h + 2)) z (aeval z p) :=
       aeval_small hL hz (by omega) (polynomial_bound_mono (by omega) hp)
-    have hq := div_coordinate_mem (i := i) hG hL hz hD hDerivMem23 hvAux6 hx
+    have hq := div_coordinate_mem (i := i) hG hL hz hD hDerivMem23 hpBound hx
     have hd := hDerivMem23 _ hq (div_coordinate_small hG hL hz i hx) j
     have heq : D j (aeval z p) = z i * D j (aeval z p / z i) := by
       have hp' : aeval z p = z i * (aeval z p / z i) := by field_simp
@@ -196,78 +196,78 @@ theorem adapted_of_small_derivatives (hG : Good G) (hL : Size2.BoxEstimates G) (
     exact (valuation_mul_lt_one_of_mem_right hi hd).ne hpd
   rw [hsplit, (O.valuation).map_add_eq_of_lt_right (by rw [hr1]; exact valuation_mul_lt_one_of_mem_right hi (aeval_mem_of_contains_coords hc _)), hr1]
 
-theorem mem_of_adapted (hFApplied : ValuationIntegralityCriterion) {O' : ValuationSubring K} (hz : AlgebraicIndependent ℚ z) {h : ℕ}
-    (hLocalCondition5 : isCoordinateDivisorialAt h O z i) (hc' : ContainsCoords O' z)
-    (hOAux : ∀ b, IsIntegral (ring z) b → O.valuation b = 1 → O'.valuation b = 1) {a : K} (ha : a ∈ O)
+theorem mem_of_adapted (hSmallSearch : ValuationIntegralityCriterion) {O' : ValuationSubring K} (hz : AlgebraicIndependent ℚ z) {h : ℕ}
+    (hSize35 : isCoordinateDivisorialAt h O z i) (hc' : ContainsCoords O' z)
+    (hValOne34 : ∀ b, IsIntegral (ring z) b → O.valuation b = 1 → O'.valuation b = 1) {a : K} (ha : a ∈ O)
     (hsize : AlgOfSize2 h z a) : a ∈ O' := by
-  obtain ⟨b, hb, hba, hb1⟩ := hFApplied K O n h z i a hz hLocalCondition5 hsize ha
-  have hNormLe2 := hOAux b hb hb1
-  have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hb1
-  have hInvBMem : b⁻¹ ∈ O' := by rw [← O'.valuation_le_one_iff, map_inv₀, hNormLe2, inv_one]
+  obtain ⟨b, hb, hba, hb1⟩ := hSmallSearch K O n h z i a hz hSize35 hsize ha
+  have hbSpec := hValOne34 b hb hb1
+  have hbNe : b ≠ 0 := by rintro rfl; simp at hb1
+  have hbInvMem : b⁻¹ ∈ O' := by rw [← O'.valuation_le_one_iff, map_inv₀, hbSpec, inv_one]
   have hab : a = b * a * b⁻¹ := by field_simp
   rw [hab]
-  exact mul_mem (mem_of_integral2 hc' hba) hInvBMem
+  exact mul_mem (mem_of_integral2 hc' hba) hbInvMem
 
 end IntegralityTransfer
 
 open IntegralityTransfer in
 theorem integrality_transfer : IntegralityTransfer := by
-  intro hApproximation11 hUnitDrop hFApplied hOrderBound3 hWeightStep hAD hAdjoinRoot hComp22 G G' hLift2 hL hRepr2 g K _ _ O n z D i hSpan hD hc hi hDerivMem23
-  have hG : Good G := hLift2.1
+  intro hApproximation hUnitDrop hSmallSearch hOrderBound hWeightStep hAD hAdjoinRoot hComp G G' hLift hL hRepr g K _ _ O n z D i hSpan hD hc hi hDerivMem23
+  have hG : Good G := hLift.1
   have hz : AlgebraicIndependent ℚ z := hSpan.1
   have hzi : z i ≠ 0 := hz.ne_zero i
-  have constantLift : ∀ {c m : ℕ}, c ≤ 1000 → 2 ≤ m → c ≤ G^[m] g := fun hc hm =>
+  have hSmallLeIter : ∀ {c m : ℕ}, c ≤ 1000 → 2 ≤ m → c ≤ G^[m] g := fun hc hm =>
     hG.up (hc.trans (hG.thousand_le_iterate g)) hm
-  have iterate_doubling_span_relation : ∀ {m m' : ℕ}, m ≤ m' → G^[m] g ≤ G^[m'] g := fun hm => hG.iterate_growth_le_tower hm le_rfl
+  have hIterMono : ∀ {m m' : ℕ}, m ≤ m' → G^[m] g ≤ G^[m'] g := fun hm => hG.iterate_growth_le_tower hm le_rfl
   have star : ∀ m ≤ 99, ∀ x ∈ O, AlgOfSize2 (G^[m] g) z x → ∀ j, D j x ∈ O :=
-    fun m hm x hx hs => hDerivMem23 x hx (alg_of_size_mono2 (hLift2.le le_rfl hm) hs)
-  obtain ⟨y, W, hgen, hW, hy⟩ := hRepr2 g K n z hSpan
-  have hIterBound5 := fun k => hComp22 K n (G g) k z D i y W hD hgen hW
-  have hGSq : 2 ≤ G g := (hG.add_two_le_growth g).trans' (by omega)
-  have h4 : 4 * G g ≤ G^[5] g := hG.val_prod_le_add (constantLift (by norm_num) (by norm_num)) (iterate_doubling_span_relation (m := 1) (m' := 4) (by norm_num))
+    fun m hm x hx hs => hDerivMem23 x hx (alg_of_size_mono2 (hLift.le le_rfl hm) hs)
+  obtain ⟨y, W, hgen, hW, hy⟩ := hRepr g K n z hSpan
+  have hCompAll := fun k => hComp K n (G g) k z D i y W hD hgen hW
+  have hGgGeTwo : 2 ≤ G g := (hG.add_two_le_growth g).trans' (by omega)
+  have h4 : 4 * G g ≤ G^[5] g := hG.val_prod_le_add (hSmallLeIter (by norm_num) (by norm_num)) (hIterMono (m := 1) (m' := 4) (by norm_num))
   have hN : G (4 * G g) ≤ G^[6] g := hG.growth_le_step h4
   have hde : AlgOfSize2 (G (4 * G g)) z (evalRelation z y W.derivative) :=
-    small_of_quotient hL hz (by omega) (alg_of_size_mono2 (by omega) hy) (hIterBound5 0).2
-  have hDerivative : ∀ k ≤ G (4 * G g) + 1, AlgOfSize2 (G^[11] g) z ((D i)^[k] y) := by
+    small_of_quotient hL hz (by omega) (alg_of_size_mono2 (by omega) hy) (hCompAll 0).2
+  have hIterBounded : ∀ k ≤ G (4 * G g) + 1, AlgOfSize2 (G^[11] g) z ((D i)^[k] y) := by
     intro k hk
-    have h2 : G (4 * G g) + 2 ≤ G^[7] g := hG.val_add_le hN (constantLift (by norm_num) (by norm_num))
-    have ha : G g + (k + 1) ≤ G^[8] g := hG.val_add_le (iterate_doubling_span_relation (m := 1) (m' := 7) (by norm_num)) (by omega)
-    have haLower2 : (G g + k + 1) ^ 3 ≤ G^[9] g := hG.twice_pow_le (by omega) (constantLift (by norm_num) (by norm_num))
-    have hB : 30 * (G g + k + 1) ^ 3 ≤ G^[10] g := hG.val_prod_le_add (constantLift (by norm_num) (by norm_num)) haLower2
+    have h2 : G (4 * G g) + 2 ≤ G^[7] g := hG.val_add_le hN (hSmallLeIter (by norm_num) (by norm_num))
+    have ha : G g + (k + 1) ≤ G^[8] g := hG.val_add_le (hIterMono (m := 1) (m' := 7) (by norm_num)) (by omega)
+    have hCubeLeIter : (G g + k + 1) ^ 3 ≤ G^[9] g := hG.twice_pow_le (by omega) (hSmallLeIter (by norm_num) (by norm_num))
+    have hB : 30 * (G g + k + 1) ^ 3 ≤ G^[10] g := hG.val_prod_le_add (hSmallLeIter (by norm_num) (by norm_num)) hCubeLeIter
     have hle : G g + k + 1 ≤ (G g + k + 1) ^ 3 := Nat.le_self_pow (by norm_num) _
     exact alg_of_size_mono2 (hG.growth_le_step hB)
-      (small_of_quotient hL hz (by omega) (alg_of_size_mono2 (by omega) hy) (hIterBound5 k).1)
-  have hComp2 : G^[3] (G (G^[11] g * G^[11] g + G^[11] g + 2)) ≤ G^[17] g := by
+      (small_of_quotient hL hz (by omega) (alg_of_size_mono2 (by omega) hy) (hCompAll k).1)
+  have hNestedLe : G^[3] (G (G^[11] g * G^[11] g + G^[11] g + 2)) ≤ G^[17] g := by
     have h1 : G^[11] g * G^[11] g ≤ G^[12] g := hG.val_prod_le_add le_rfl le_rfl
-    have h2 : G^[11] g + 2 ≤ G^[12] g := hG.val_add_le le_rfl (constantLift (by norm_num) (by norm_num))
+    have h2 : G^[11] g + 2 ≤ G^[12] g := hG.val_add_le le_rfl (hSmallLeIter (by norm_num) (by norm_num))
     have h3 : G^[11] g * G^[11] g + (G^[11] g + 2) ≤ G^[13] g := hG.val_add_le h1 h2
     have h5 : G^[11] g * G^[11] g + G^[11] g + 2 ≤ G^[13] g := by omega
     exact hG.iterate_mono_step 3 (hG.growth_le_step h5)
-  have hAdapted13 : isCoordinateDivisorialAt (G^[11] g) O z i :=
-    adapted_of_small_derivatives hG hL hUnitDrop hz hD hc hi fun x hx hs => star 17 (by norm_num) x hx (alg_of_size_mono2 hComp2 hs)
+  have hOrderAux : isCoordinateDivisorialAt (G^[11] g) O z i :=
+    adapted_of_small_derivatives hG hL hUnitDrop hz hD hc hi fun x hx hs => star 17 (by norm_num) x hx (alg_of_size_mono2 hNestedLe hs)
   obtain ⟨O', hOPrime, hunit⟩ := hWeightStep K O n z i hz hc hi
   have hc' : ContainsCoords O' z := (hOPrime 0).1
   have step : ∀ a ∈ O, AlgOfSize2 (G^[11] g) z a → a ∈ O' := fun a ha hs =>
-    mem_of_adapted hFApplied hz hAdapted13 hc' hunit ha hs
-  have hY5 : y ∈ O := mem_of_monic_root (aeval z).toRingHom (fun r => aeval_mem_of_contains_coords hc r) hgen.1
+    mem_of_adapted hSmallSearch hz hOrderAux hc' hunit ha hs
+  have hyMem : y ∈ O := mem_of_monic_root (aeval z).toRingHom (fun r => aeval_mem_of_contains_coords hc r) hgen.1
     (show W.eval₂ (aeval z).toRingHom y = 0 from hgen.2.1)
-  have hIterMem2 : ∀ k ≤ G (4 * G g) + 1, (D i)^[k] y ∈ O := by
+  have hIterMem : ∀ k ≤ G (4 * G g) + 1, (D i)^[k] y ∈ O := by
     intro k hk
     induction k with
-    | zero => exact hY5
+    | zero => exact hyMem
     | succ k ih =>
       rw [Function.iterate_succ_apply']
-      exact star 11 (by norm_num) _ (ih (by omega)) (hDerivative k (by omega)) i
-  have hyMemOPrime : y ∈ O' := step y hY5 (alg_of_size_mono2 (iterate_doubling_span_relation (m := 1) (by norm_num)) hy)
-  have hDerivEvalMem : W.derivative.eval₂ (aeval z).toRingHom y ∈ O' :=
-    IntegralityTransfer.eval₂_mem (aeval z).toRingHom (fun r => aeval_mem_of_contains_coords hc' r) W.derivative hyMemOPrime
-  have hquot := (hOrderBound3 K O' n (G (4 * G g)) z i _ hz (hOPrime _) hde hgen.2.2.1).1 hDerivEvalMem
+      exact star 11 (by norm_num) _ (ih (by omega)) (hIterBounded k (by omega)) i
+  have hyMemO : y ∈ O' := step y hyMem (alg_of_size_mono2 (hIterMono (m := 1) (by norm_num)) hy)
+  have hDerivMem : W.derivative.eval₂ (aeval z).toRingHom y ∈ O' :=
+    IntegralityTransfer.eval₂_mem (aeval z).toRingHom (fun r => aeval_mem_of_contains_coords hc' r) W.derivative hyMemO
+  have hquot := (hOrderBound K O' n (G (4 * G g)) z i _ hz (hOPrime _) hde hgen.2.2.1).1 hDerivMem
   refine ⟨O', hAD K O' n z i hzi hOPrime,
-    hAdjoinRoot K O' n (G (4 * G g)) z D i y W ((hApproximation11 K n z).1 g hSpan) hD hOPrime hgen hquot
-      (fun k hk => step _ (hIterMem2 k hk) (hDerivative k hk)),
+    hAdjoinRoot K O' n (G (4 * G g)) z D i y W ((hApproximation K n z).1 g hSpan) hD hOPrime hgen hquot
+      (fun k hk => step _ (hIterMem k hk) (hIterBounded k hk)),
     fun x hx => ⟨fun hxMem22 => step x hxMem22 (alg_of_size_mono2 (hG.le_growth_iterate 11 g) hx), fun hxv => ?_⟩⟩
   have hq : x / z i ∈ O := div_coordinate_mem hG hL hz hD (fun x hx hs => star 3 (by norm_num) x hx hs) hxv hx
-  have hq' : x / z i ∈ O' := step _ hq (alg_of_size_mono2 (iterate_doubling_span_relation (by norm_num)) (div_coordinate_small hG hL hz i hx))
+  have hq' : x / z i ∈ O' := step _ hq (alg_of_size_mono2 (hIterMono (by norm_num)) (div_coordinate_small hG hL hz i hx))
   have hxz : x = z i * (x / z i) := by field_simp
   rw [hxz]
   exact valuation_mul_lt_one_of_mem_right (hOPrime 0).2.1 hq'

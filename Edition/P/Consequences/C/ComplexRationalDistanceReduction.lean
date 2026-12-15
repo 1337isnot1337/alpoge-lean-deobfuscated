@@ -36,17 +36,17 @@ private lemma conjugate_distances_of_preimage {σ : K ≃ₐ[ℚ] K} {τ : K →
 
 private lemma conjugate_locus_bound_of_affine_image {σ : K ≃ₐ[ℚ] K} {τ : K →+* ℂ}
     (hτ : ∀ x, τ (σ x) = conj (τ x)) (hC : ConicEquationLineOrCircle) {S : Set ℂ} {α β : ℂ} (hα : α ≠ 0)
-    {B : ℕ} (hUpper : ∀ T ⊆ S, Collinear ℝ T ∨ EuclideanGeometry.Cospherical T → T.encard ≤ B) :
+    {B : ℕ} (hEncardLe2 : ∀ T ⊆ S, Collinear ℝ T ∨ EuclideanGeometry.Cospherical T → T.encard ≤ B) :
     BoundedBilinearIntersections σ (τ ⁻¹' ((fun z ↦ α * z + β) '' S)) B := by
-  intro a b c d hNonzero
+  intro a b c d hNeZero
   have hne' : (τ a, τ b, τ c, τ d) ≠ (0, 0, 0, 0) := by
-    contrapose! hNonzero
-    simp only [Prod.mk.injEq, map_eq_zero_iff τ τ.injective] at hNonzero ⊢
-    exact hNonzero
+    contrapose! hNeZero
+    simp only [Prod.mk.injEq, map_eq_zero_iff τ τ.injective] at hNeZero ⊢
+    exact hNeZero
   let T := {z ∈ S | τ a * (α * z + β) * conj (α * z + β) + τ b * (α * z + β) +
     τ c * conj (α * z + β) + τ d = 0}
   have hT : T.encard ≤ B :=
-    hUpper T (Set.sep_subset _ _) (hC α β _ _ _ _ T hα hne' fun z hz ↦ hz.2)
+    hEncardLe2 T (Set.sep_subset _ _) (hC α β _ _ _ _ T hα hne' fun z hz ↦ hz.2)
   refine le_trans ?_ hT
   rw [← τ.injective.encard_image]
   refine (Set.encard_le_encard ?_).trans (Set.encard_image_le (fun z ↦ α * z + β) T)
@@ -59,47 +59,47 @@ private lemma conjugate_locus_bound_of_affine_image {σ : K ≃ₐ[ℚ] K} {τ :
   exact h
 
 theorem complex_concentration_reduction : ComplexDistanceReduction := by
-  intro hU hQ hI hC B N hCB hEval6 S hS hlt
+  intro hU hQ hI hC B N hCB hNBound S hS hlt
   by_cases hNoSub : ∃ T ⊆ S, B < T.encard ∧ (Collinear ℝ T ∨ EuclideanGeometry.Cospherical T)
-  · obtain ⟨T, hTS, hT, hKey6⟩ := hNoSub
-    exact hEval6 S T hS hTS hT hKey6
+  · obtain ⟨T, hTS, hT, hColCos⟩ := hNoSub
+    exact hNBound S T hS hTS hT hColCos
   exfalso
-  have hUpper : ∀ T ⊆ S, Collinear ℝ T ∨ EuclideanGeometry.Cospherical T → T.encard ≤ B :=
+  have hEncardLe2 : ∀ T ⊆ S, Collinear ℝ T ∨ EuclideanGeometry.Cospherical T → T.encard ≤ B :=
     fun T hTS h ↦ not_lt.1 fun hB ↦ hNoSub ⟨T, hTS, hB, h⟩
   have hB : (B : ℕ∞) < S.encard := lt_of_le_of_lt (by exact_mod_cast (by omega : B ≤ B + N + 1)) hlt
   have hN : (N : ℕ∞) < S.encard := lt_of_le_of_lt (by exact_mod_cast (by omega : N ≤ B + N + 1)) hlt
-  obtain ⟨U, O, hU', hO, hTotalBound8⟩ := Set.one_lt_encard_iff.1
+  obtain ⟨U, O, hU', hO, hUONe⟩ := Set.one_lt_encard_iff.1
     (lt_of_le_of_lt (by exact_mod_cast (by omega : 1 ≤ B + N + 1)) hlt)
   set α : ℂ := (U - O)⁻¹ with hAlphaEq2
-  have hα : α ≠ 0 := inv_ne_zero (sub_ne_zero.2 hTotalBound8)
+  have hα : α ≠ 0 := inv_ne_zero (sub_ne_zero.2 hUONe)
   let w : ℂ → ℂ := fun z ↦ α * z + (-O * α)
-  have hAlphaMul : α * (U - O) = 1 := inv_mul_cancel₀ (sub_ne_zero.2 hTotalBound8)
+  have hAlphaMul : α * (U - O) = 1 := inv_mul_cancel₀ (sub_ne_zero.2 hUONe)
   have hw : Function.Injective w := fun z z' h ↦ mul_left_cancel₀ hα (add_right_cancel h)
   obtain ⟨q, hq⟩ := hS U hU' O hO
   have hS₁ : HasRationalComplexDistances (w '' S) :=
     rational_distances_affine_image hS (-O * α) (r := q⁻¹) (by
       rw [hAlphaEq2, norm_inv, hq]; push_cast; rfl)
-  by_cases hNormProd : ∀ z ∈ S, (w z).im = 0
-  · refine hB.not_ge (hUpper S subset_rfl (hC α (-O * α) 0 1 (-1) 0 S hα (by simp) ?_))
+  by_cases hAllReal : ∀ z ∈ S, (w z).im = 0
+  · refine hB.not_ge (hEncardLe2 S subset_rfl (hC α (-O * α) 0 1 (-1) 0 S hα (by simp) ?_))
     intro z hz
-    rw [Complex.conj_eq_iff_im.2 (hNormProd z hz)]
+    rw [Complex.conj_eq_iff_im.2 (hAllReal z hz)]
     ring
-  obtain ⟨z₀, hz₀, hIndexEq10⟩ := not_forall₂.1 hNormProd
+  obtain ⟨z₀, hz₀, hIndexEq10⟩ := not_forall₂.1 hAllReal
   have h0 : (0 : ℂ) ∈ w '' S := ⟨O, hO, by simp only [w]; ring⟩
   have h1 : (1 : ℂ) ∈ w '' S := ⟨U, hU', by simp only [w]; linear_combination hAlphaMul⟩
-  obtain ⟨k, hk, hParamBound2⟩ := hU _ hS₁ h0 h1 ⟨w z₀, ⟨z₀, hz₀, rfl⟩, hIndexEq10⟩
+  obtain ⟨k, hk, hkSpec⟩ := hU _ hS₁ h0 h1 ⟨w z₀, ⟨z₀, hz₀, rfl⟩, hIndexEq10⟩
   obtain ⟨K, _, _, σ, τ, hτ, hfix, hsurj⟩ := hQ k hk
   have hrange : w '' S ⊆ Set.range τ := by
     intro u hu
-    obtain ⟨a, b, rfl⟩ := hParamBound2 u hu
+    obtain ⟨a, b, rfl⟩ := hkSpec u hu
     exact hsurj a b
-  have hInvol4 : ∀ x, σ (σ x) = x := fun x ↦ τ.injective (by rw [hτ, hτ, Complex.conj_conj])
+  have hInvol : ∀ x, σ (σ x) = x := fun x ↦ τ.injective (by rw [hτ, hτ, Complex.conj_conj])
   obtain ⟨x₀, hx₀⟩ := hrange ⟨z₀, hz₀, rfl⟩
-  have hMoved : ∃ x, σ x ≠ x := ⟨x₀, fun h ↦ hIndexEq10 (Complex.conj_eq_iff_im.1 (by
+  have hNontriv : ∃ x, σ x ≠ x := ⟨x₀, fun h ↦ hIndexEq10 (Complex.conj_eq_iff_im.1 (by
     rw [← hx₀, ← hτ, h]))⟩
   have hcard : (τ ⁻¹' (w '' S)).encard = S.encard := by
     rw [← τ.injective.encard_image, Set.image_preimage_eq_of_subset hrange, hw.encard_image]
-  refine hN.not_ge (hcard ▸ hCB K σ _ (hI K σ hInvol4 hfix hMoved) (conjugate_distances_of_preimage hτ hS₁)
-    (conjugate_locus_bound_of_affine_image hτ hC hα hUpper))
+  refine hN.not_ge (hcard ▸ hCB K σ _ (hI K σ hInvol hfix hNontriv) (conjugate_distances_of_preimage hτ hS₁)
+    (conjugate_locus_bound_of_affine_image hτ hC hα hEncardLe2))
 
 end ArithmeticResults.HyperellipticHeights

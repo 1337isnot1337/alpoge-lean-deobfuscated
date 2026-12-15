@@ -10,8 +10,7 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
-    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace frame_descends_to_number_field
@@ -61,24 +60,24 @@ def isFrameSolution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (P (.inr (.inr 0))).totalDegree + 2 * quadraticDegreeBound n < quadraticDegreeBound n * f.natDegree ∧
     ∀ e, D ∣ frameEquation n c f k P e
 
-abbrev CoordIndex {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) := Σ t : τ, (polyQbar t).support
+abbrev CoordIndex {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) := Σ t : τ, (polyFamily t).support
 
-def genericPoly2 {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) (t : τ) :
-    MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyQbar) ℤ) :=
-  ∑ m : (polyQbar t).support, monomial (m : Fin 2 →₀ ℕ) (X ⟨t, m⟩)
+def genericPoly2 {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) (t : τ) :
+    MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyFamily) ℤ) :=
+  ∑ m : (polyFamily t).support, monomial (m : Fin 2 →₀ ℕ) (X ⟨t, m⟩)
 
-def coeffVector3 {τ : Type} (polyQbar : τ → MvPolynomial (Fin 2) ℂ) : CoordIndex polyQbar → ℂ :=
-  fun v => (polyQbar v.1).coeff v.2
+def coeffVector3 {τ : Type} (polyFamily : τ → MvPolynomial (Fin 2) ℂ) : CoordIndex polyFamily → ℂ :=
+  fun v => (polyFamily v.1).coeff v.2
 
 def coefficientEquations (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
-    (polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ) : Set (MvPolynomial (CoordIndex polyQbar) ℤ) :=
+    (polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ) : Set (MvPolynomial (CoordIndex polyFamily) ℤ) :=
   {p | ∃ (j : Fin r) (e : FrameCoeffIndex) (m : Fin 2 →₀ ℕ), p =
-      (frameEquation n c f _ (fun s => genericPoly2 polyQbar (.inl (j, .inl s))) e -
-        genericPoly2 polyQbar (.inr j) * genericPoly2 polyQbar (.inl (j, .inr e))).coeff m} ∪
-  {p | ∃ (j : Fin r) (m : (polyQbar (monicSlot j)).support),
-      (m : Fin 2 →₀ ℕ) = Finsupp.single 0 (toUnivariate2 (polyQbar (monicSlot j))).natDegree ∧ p = X ⟨monicSlot j, m⟩ - 1} ∪
+      (frameEquation n c f _ (fun s => genericPoly2 polyFamily (.inl (j, .inl s))) e -
+        genericPoly2 polyFamily (.inr j) * genericPoly2 polyFamily (.inl (j, .inr e))).coeff m} ∪
+  {p | ∃ (j : Fin r) (m : (polyFamily (monicSlot j)).support),
+      (m : Fin 2 →₀ ℕ) = Finsupp.single 0 (toUnivariate2 (polyFamily (monicSlot j))).natDegree ∧ p = X ⟨monicSlot j, m⟩ - 1} ∪
   {p | ∃ m : Fin 2 →₀ ℕ, p =
-      (∏ j, genericPoly2 polyQbar (.inr j) - map (Int.castRingHom (MvPolynomial (CoordIndex polyQbar) ℤ)) Ψ).coeff m}
+      (∏ j, genericPoly2 polyFamily (.inr j) - map (Int.castRingHom (MvPolynomial (CoordIndex polyFamily) ℤ)) Ψ).coeff m}
 
 def norm2 {σ : Type} (Q : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) : ℕ :=
   ∑ m ∈ Q.support, ∑ a ∈ (Q.coeff m).support, ((Q.coeff m).coeff a).natAbs
@@ -94,7 +93,7 @@ theorem one_le_of_frame {n : ℕ} {Ψ : MvPolynomial (Fin 2) ℤ} {c : Fin 4 →
     [Field k] {s : Fin 4 → k} {b x y : k} (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x y) : 1 ≤ n := by
   by_contra hn
   have h0 : Ψ.totalDegree = 0 := by have := h.size.1.1; omega
-  have hirr := h.exists_torsion_mul_eval_ne_zero
+  have hirr := h.irred2
   rw [totalDegree_eq_zero_iff_eq_C] at h0
   rw [h0, map_C] at hirr
   rcases eq_or_ne ((Int.castRingHom ℚ) (Ψ.coeff 0)) 0 with hq | hq
@@ -170,9 +169,9 @@ theorem to_univariate_aeval_X_zero {k : Type} [CommRing k] (p : Polynomial k) :
 theorem exists_frame_solution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (k : Type) [Field k] (D : MvPolynomial (Fin 2) k) (Q : k → Prop)
     (h : ArithmeticCore.DiophantineExamples.Field.ExistsIntegralCertificate n c f D Q) : ∃ P, isFrameSolution n c f k D Q P := by
-  obtain ⟨π, g, h, A, U, r, E, hW, hE, hA, hU, hdeg, hr, hCond4, h1, h2, h3, h4⟩ := h
+  obtain ⟨π, g, h, A, U, r, E, hW, hE, hA, hU, hDegLe122, hr, hCond4, h1, h2, h3, h4⟩ := h
   let W : frameIndex → MvPolynomial (Fin 2) k := Sum.elim ![π, g, h] (fun x => E x.1 x.2.1 x.2.2)
-  have hEqAux2 : ∀ w, ArithmeticCore.DiophantineExamples.Field.IntegralWithBoundedCoeffs n f D Q (W w) := by
+  have hAll : ∀ w, ArithmeticCore.DiophantineExamples.Field.IntegralWithBoundedCoeffs n f D Q (W w) := by
     rintro (t | ⟨i, a, j⟩)
     · fin_cases t
       · exact hW π (by simp)
@@ -182,13 +181,13 @@ theorem exists_frame_solution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polyn
   have hWW' : ∀ w, ∃ r : Fin n → Polynomial k,
       (∀ j, withinBounds n k Q (Polynomial.aeval (X 0) (r j))) ∧ D ∣
         W w ^ n + ∑ j, Polynomial.aeval (X 0) (r j) * W w ^ (j : ℕ) *
-          (up f k ^ (2 * n ^ 2)) ^ (n - j) := fun w => (hEqAux2 w).2
+          (up f k ^ (2 * n ^ 2)) ^ (n - j) := fun w => (hAll w).2
   choose rr hPair5 hAll8 using hWW'
   let P : FrameUnknownIndex n → MvPolynomial (Fin 2) k := Sum.elim W
     (Sum.elim (fun x => Polynomial.aeval (X 0) (rr x.1 x.2)) ![A, U, Polynomial.aeval (X 0) r])
   refine ⟨P, ?_, ?_, ?_, ?_, ?_⟩
   · rintro (w | x | t)
-    · exact (hEqAux2 w).1
+    · exact (hAll w).1
     · exact hPair5 x.1 x.2
     · fin_cases t
       · exact hA
@@ -203,7 +202,7 @@ theorem exists_frame_solution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polyn
   · show (toUnivariate2 (Polynomial.aeval (X 0) r)).Monic
     rw [to_univariate_aeval_X_zero]
     exact hr
-  · exact hdeg
+  · exact hDegLe122
   · rintro (w | t | ⟨i, a, t⟩)
     · exact hAll8 w
     · fin_cases t
@@ -246,35 +245,35 @@ theorem params_of_frame_solution (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Po
     (k : Type) [Field k] (D : MvPolynomial (Fin 2) k) (Q : k → Prop)
     (P : FrameUnknownIndex n → MvPolynomial (Fin 2) k)
     (h : isFrameSolution n c f k D Q P) : ArithmeticCore.DiophantineExamples.Field.ExistsIntegralCertificate n c f D Q := by
-  obtain ⟨hWithin2, hGroundAll, hCoeffAux7, hScoreBound, hDataZ⟩ := h
+  obtain ⟨hWithin, hGroundAll, hCoeffAux, hScoreBound, hInterp⟩ := h
   have hLocLeft : ∀ w j, Polynomial.aeval (X 0) (toUnivariate2 (P (.inr (.inl (w, j))))) =
       P (.inr (.inl (w, j))) := fun w j => aeval_to_univariate_of_no_y _ (hGroundAll _ (by simp [isUnivariateSlot]))
-  have hLift22 : Polynomial.aeval (X 0) (toUnivariate2 (P (.inr (.inr 2)))) = P (.inr (.inr 2)) :=
+  have hLocTwo : Polynomial.aeval (X 0) (toUnivariate2 (P (.inr (.inr 2)))) = P (.inr (.inr 2)) :=
     aeval_to_univariate_of_no_y _ (hGroundAll _ (by simp [isUnivariateSlot]))
   have hW : ∀ w : frameIndex, ArithmeticCore.DiophantineExamples.Field.IntegralWithBoundedCoeffs n f D Q (P (.inl w)) := by
     intro w
-    refine ⟨hWithin2 _, fun j => toUnivariate2 (P (.inr (.inl (w, j)))), fun j => ?_, ?_⟩
-    · rw [hLocLeft]; exact hWithin2 _
-    · have := hDataZ (.inl w)
+    refine ⟨hWithin _, fun j => toUnivariate2 (P (.inr (.inl (w, j)))), fun j => ?_, ?_⟩
+    · rw [hLocLeft]; exact hWithin _
+    · have := hInterp (.inl w)
       simp only [frameEquation, Sum.elim_inl] at this
       simp only [hLocLeft, up]
       exact this
   refine ⟨P (.inl (.inl 0)), P (.inl (.inl 1)), P (.inl (.inl 2)), P (.inr (.inr 0)),
     P (.inr (.inr 1)), toUnivariate2 (P (.inr (.inr 2))), fun i a j => P (.inl (.inr (i, a, j))), ?_⟩
   dsimp only
-  refine ⟨?_, fun i a j => hW _, hWithin2 _, hWithin2 _, hScoreBound, hCoeffAux7, ?_, ?_, ?_, ?_, ?_⟩
-  · intro weightAt hPp
+  refine ⟨?_, fun i a j => hW _, hWithin _, hWithin _, hScoreBound, hCoeffAux, ?_, ?_, ?_, ?_, ?_⟩
+  · intro poly hPp
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hPp
     rcases hPp with rfl | rfl | rfl <;> exact hW _
-  · rw [hLift22]; exact hWithin2 _
-  · have := hDataZ (.inr (.inl 0)); simpa [frameEquation, hLift22, up] using this
-  · have := hDataZ (.inr (.inl 1)); simpa [frameEquation, up] using this
-  · have := hDataZ (.inr (.inl 2)); simpa [frameEquation, up] using this
+  · rw [hLocTwo]; exact hWithin _
+  · have := hInterp (.inr (.inl 0)); simpa [frameEquation, hLocTwo, up] using this
+  · have := hInterp (.inr (.inl 1)); simpa [frameEquation, up] using this
+  · have := hInterp (.inr (.inl 2)); simpa [frameEquation, up] using this
   · intro i a
     refine ⟨fun ha => ⟨?_, ?_⟩, ?_⟩
-    · have := hDataZ (.inr (.inr (i, a, 0))); simpa [frameEquation, ha, up] using this
-    · have := hDataZ (.inr (.inr (i, a, 1))); simpa [frameEquation, ha, up] using this
-    · have := hDataZ (.inr (.inr (i, a, 2))); simpa [frameEquation, up] using this
+    · have := hInterp (.inr (.inr (i, a, 0))); simpa [frameEquation, ha, up] using this
+    · have := hInterp (.inr (.inr (i, a, 1))); simpa [frameEquation, ha, up] using this
+    · have := hInterp (.inr (.inr (i, a, 2))); simpa [frameEquation, up] using this
 
 theorem total_degree_add_le_of_le {k : Type} [CommRing k] {p q : MvPolynomial (Fin 2) k} {a : ℕ}
     (hp : p.totalDegree ≤ a) (hq : q.totalDegree ≤ a) : (p + q).totalDegree ≤ a :=
@@ -324,8 +323,8 @@ theorem total_degree_frame_equation_le (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
     (hf : f.natDegree ≤ 6 * n ^ 2) (hn : 1 ≤ n) (e : FrameCoeffIndex) :
     (frameEquation n c f k P e).totalDegree ≤ frameDegreeBound n := by
   have h4 : 12 * n ^ 4 ≤ auxDegreeBound3 n := by
-    have hNatBound : n ^ 4 ≤ n ^ 7 := Nat.pow_le_pow_right hn (by norm_num)
-    have hPowLe31 : (9 : ℕ) ^ 2 ≤ 9 ^ 7 := Nat.pow_le_pow_right (by norm_num) (by norm_num)
+    have hPowLe2 : n ^ 4 ≤ n ^ 7 := Nat.pow_le_pow_right hn (by norm_num)
+    have hNineLe : (9 : ℕ) ^ 2 ≤ 9 ^ 7 := Nat.pow_le_pow_right (by norm_num) (by norm_num)
     unfold auxDegreeBound3
     rw [mul_pow]
     nlinarith
@@ -333,7 +332,7 @@ theorem total_degree_frame_equation_le (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
   have hn2 : n ^ 2 ≤ n ^ 4 := Nat.pow_le_pow_right hn (by norm_num)
   unfold frameDegreeBound
   set d := auxDegreeBound3 n
-  have hBasicBound : 1 ≤ d := by nlinarith [Nat.one_le_pow 4 n hn]
+  have hLeadCoeff11 : 1 ≤ d := by nlinarith [Nat.one_le_pow 4 n hn]
   have hF : (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) k) f).totalDegree ≤ d :=
     (total_degree_aeval_X_le f).trans (by nlinarith)
   have hφ : ((Polynomial.aeval (X 0 : MvPolynomial (Fin 2) k) f) ^ (2 * n ^ 2)).totalDegree ≤ d :=
@@ -343,8 +342,8 @@ theorem total_degree_frame_equation_le (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
         _ = 12 * n ^ 4 := by ring
         _ ≤ d := h4)
   have hl : ∀ i, (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) k).totalDegree ≤ d :=
-    fun i => (total_degree_ratio_scalar_le_one c i).trans hBasicBound
-  have hNBound2 : quadraticDegreeBound n * d ≤ 3 * quadraticDegreeBound n * d := by nlinarith
+    fun i => (total_degree_ratio_scalar_le_one c i).trans hLeadCoeff11
+  have hDimLe : quadraticDegreeBound n * d ≤ 3 * quadraticDegreeBound n * d := by nlinarith
   rcases e with w | t | ⟨i, a, t⟩
   · simp only [frameEquation, Sum.elim_inl]
     refine total_degree_add_le_of_le ((total_degree_pow_le_mul (hP _) n).trans (by nlinarith)) ?_
@@ -397,22 +396,22 @@ theorem total_degree_frame_equation_le (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
         · exact total_degree_mul_le_add (total_degree_pow_le_mul hF _) (hP _)
       · exact (total_degree_mul_le_add (total_degree_pow_le_mul (hP _) _) (hP _)).trans (by nlinarith)
 
-theorem coeff_sum_eq_of_support_subset2 {τ R : Type} [CommRing R] (N : R → ℕ) (hNBound : N 0 = 0)
+theorem coeff_sum_eq_of_support_subset2 {τ R : Type} [CommRing R] (N : R → ℕ) (hNZero4 : N 0 = 0)
     (p : MvPolynomial τ R) (s : Finset (τ →₀ ℕ)) (hs : p.support ⊆ s) :
     ∑ m ∈ p.support, N (p.coeff m) = ∑ m ∈ s, N (p.coeff m) := by
   apply Finset.sum_subset hs
   intro m _ hm
-  rw [notMem_support_iff.mp hm, hNBound]
+  rw [notMem_support_iff.mp hm, hNZero4]
 
-theorem coeff_sum_add_le3 {τ R : Type} [CommRing R] (N : R → ℕ) (hNBound : N 0 = 0)
-    (hAdd2 : ∀ a b, N (a + b) ≤ N a + N b) (p q : MvPolynomial τ R) :
+theorem coeff_sum_add_le3 {τ R : Type} [CommRing R] (N : R → ℕ) (hNZero4 : N 0 = 0)
+    (hNAdd : ∀ a b, N (a + b) ≤ N a + N b) (p q : MvPolynomial τ R) :
     ∑ m ∈ (p + q).support, N ((p + q).coeff m) ≤
       ∑ m ∈ p.support, N (p.coeff m) + ∑ m ∈ q.support, N (q.coeff m) := by
-  rw [coeff_sum_eq_of_support_subset2 N hNBound (p + q) _ support_add,
-    coeff_sum_eq_of_support_subset2 N hNBound p (p.support ∪ q.support) Finset.subset_union_left,
-    coeff_sum_eq_of_support_subset2 N hNBound q (p.support ∪ q.support) Finset.subset_union_right,
+  rw [coeff_sum_eq_of_support_subset2 N hNZero4 (p + q) _ support_add,
+    coeff_sum_eq_of_support_subset2 N hNZero4 p (p.support ∪ q.support) Finset.subset_union_left,
+    coeff_sum_eq_of_support_subset2 N hNZero4 q (p.support ∪ q.support) Finset.subset_union_right,
     ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun m _ => by rw [MvPolynomial.coeff_add]; exact hAdd2 _ _
+  exact Finset.sum_le_sum fun m _ => by rw [MvPolynomial.coeff_add]; exact hNAdd _ _
 
 theorem coeff_sum_neg {τ R : Type} [CommRing R] (N : R → ℕ) (hneg : ∀ a, N (-a) = N a)
     (p : MvPolynomial τ R) :
@@ -420,7 +419,7 @@ theorem coeff_sum_neg {τ R : Type} [CommRing R] (N : R → ℕ) (hneg : ∀ a, 
   rw [support_neg]
   exact Finset.sum_congr rfl fun m _ => by rw [coeff_neg, hneg]
 
-theorem coeff_sum_monomial_mul_le {τ R : Type} [CommRing R] (N : R → ℕ) (hNBound : N 0 = 0)
+theorem coeff_sum_monomial_mul_le {τ R : Type} [CommRing R] (N : R → ℕ) (hNZero4 : N 0 = 0)
     (hmul : ∀ a b, N (a * b) ≤ N a * N b) (i : τ →₀ ℕ) (c : R) (q : MvPolynomial τ R) :
     ∑ m ∈ (monomial i c * q).support, N ((monomial i c * q).coeff m) ≤
       N c * ∑ m ∈ q.support, N (q.coeff m) := by
@@ -435,17 +434,17 @@ theorem coeff_sum_monomial_mul_le {τ R : Type} [CommRing R] (N : R → ℕ) (hN
       rw [h0, mul_zero] at hm
       exact hm rfl
     · exact absurd rfl hm
-  rw [coeff_sum_eq_of_support_subset2 N hNBound _ _ hs,
+  rw [coeff_sum_eq_of_support_subset2 N hNZero4 _ _ hs,
     Finset.sum_image (fun a _ b _ h => add_left_cancel h), Finset.mul_sum]
   exact Finset.sum_le_sum fun j _ => by rw [coeff_monomial_mul]; exact hmul _ _
 
-theorem coeff_sum_mul_le2 {τ R : Type} [CommRing R] (N : R → ℕ) (hNBound : N 0 = 0)
-    (hAdd2 : ∀ a b, N (a + b) ≤ N a + N b) (hmul : ∀ a b, N (a * b) ≤ N a * N b)
+theorem coeff_sum_mul_le2 {τ R : Type} [CommRing R] (N : R → ℕ) (hNZero4 : N 0 = 0)
+    (hNAdd : ∀ a b, N (a + b) ≤ N a + N b) (hmul : ∀ a b, N (a * b) ≤ N a * N b)
     (p q : MvPolynomial τ R) :
     ∑ m ∈ (p * q).support, N ((p * q).coeff m) ≤
       (∑ m ∈ p.support, N (p.coeff m)) * ∑ m ∈ q.support, N (q.coeff m) := by
   have hsum := Finset.le_sum_of_subadditive (fun r : MvPolynomial τ R =>
-      ∑ m ∈ r.support, N (r.coeff m)) (by simp) (coeff_sum_add_le3 N hNBound hAdd2) p.support
+      ∑ m ∈ r.support, N (r.coeff m)) (by simp) (coeff_sum_add_le3 N hNZero4 hNAdd) p.support
     (fun i => monomial i (p.coeff i) * q)
   have hp : p * q = ∑ i ∈ p.support, monomial i (p.coeff i) * q := by
     conv_lhs => rw [as_sum p]
@@ -453,7 +452,7 @@ theorem coeff_sum_mul_le2 {τ R : Type} [CommRing R] (N : R → ℕ) (hNBound : 
   rw [hp]
   refine hsum.trans ?_
   rw [Finset.sum_mul]
-  exact Finset.sum_le_sum fun i _ => coeff_sum_monomial_mul_le N hNBound hmul i _ q
+  exact Finset.sum_le_sum fun i _ => coeff_sum_monomial_mul_le N hNZero4 hmul i _ q
 
 theorem coeff_degree_le {σ : Type} (P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ))
     (m : Fin 2 →₀ ℕ) : (P.coeff m).totalDegree ≤ coeffDegree P := by
@@ -499,11 +498,11 @@ theorem coeff_norm_monomial_const {σ : Type} (m : Fin 2 →₀ ℕ) (z : ℤ) :
   by_cases hz : z = 0
   · subst hz
     simp [norm2, coeffDegree]
-  · have hzAux4 : (C z : MvPolynomial σ ℤ) ≠ 0 := by simpa using hz
+  · have hCNe : (C z : MvPolynomial σ ℤ) ≠ 0 := by simpa using hz
     refine ⟨le_of_eq ?_, ?_⟩
-    · simp only [norm2, support_monomial, hzAux4, Finset.sum_singleton, coeff_monomial, ↓reduceIte]
+    · simp only [norm2, support_monomial, hCNe, Finset.sum_singleton, coeff_monomial, ↓reduceIte]
       simp only [C_apply, support_monomial, hz, Finset.sum_singleton, coeff_monomial, ↓reduceIte]
-    · simp only [coeffDegree, support_monomial, hzAux4, Finset.sup_singleton, coeff_monomial, ↓reduceIte,
+    · simp only [coeffDegree, support_monomial, hCNe, Finset.sup_singleton, coeff_monomial, ↓reduceIte,
         totalDegree_C]
 
 theorem int_mul_monomial_one {σ : Type} (m : Fin 2 →₀ ℕ) (z : ℤ) :
@@ -550,7 +549,7 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
       refine ⟨hD.2.1.trans (Nat.mul_le_mul_right _ ih.1), hD.2.2.2.2.1.trans ?_⟩
       rw [Nat.succ_mul]
       exact Nat.add_le_add_right ih.2 _
-  have hPointwise : ∀ (z : ℤ) (m : Fin 2 →₀ ℕ),
+  have hMonomialBound4 : ∀ (z : ℤ) (m : Fin 2 →₀ ℕ),
       norm2 ((z : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) * monomial m 1) ≤ z.natAbs ∧
         coeffDegree ((z : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) * monomial m 1) = 0 := by
     intro z m
@@ -561,12 +560,12 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     simp only [zsmul_eq_mul, X_pow_eq_monomial]
     have hs := coeff_norm_sum_of_degree_zero (Finset.range (f.natDegree + 1))
       (fun i => ((f.coeff i : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
-        monomial (Finsupp.single 0 i) 1) (fun i _ => (hPointwise _ _).2)
+        monomial (Finsupp.single 0 i) 1) (fun i _ => (hMonomialBound4 _ _).2)
     refine hs.1.trans ?_
     calc ∑ i ∈ Finset.range (f.natDegree + 1), norm2 (((f.coeff i : ℤ) :
           MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) * monomial (Finsupp.single 0 i) 1)
         ≤ ∑ _i ∈ Finset.range (f.natDegree + 1), coeffHeightBound2 n := by
-          refine Finset.sum_le_sum fun i _ => (hPointwise _ _).1.trans ?_
+          refine Finset.sum_le_sum fun i _ => (hMonomialBound4 _ _).1.trans ?_
           have h3 : ((f.coeff i).natAbs : ℤ) ≤ (coeffHeightBound2 n : ℤ) := by
             rw [Int.natCast_natAbs]; exact hf2 i
           exact_mod_cast h3
@@ -574,7 +573,7 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
       _ ≤ (6 * n ^ 2 + 1) * coeffHeightBound2 n := Nat.mul_le_mul_right _ (by omega)
   · rw [Polynomial.aeval_eq_sum_range]
     simp only [zsmul_eq_mul, X_pow_eq_monomial]
-    exact (coeff_norm_sum_of_degree_zero _ _ (fun i _ => (hPointwise _ _).2)).2
+    exact (coeff_norm_sum_of_degree_zero _ _ (fun i _ => (hMonomialBound4 _ _).2)).2
   · intro i
     have e : (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) =
         ∑ j : Fin 3, ((c i j : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
@@ -583,11 +582,11 @@ theorem frame_ingredient_norm_bounds (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f 
     rw [e]
     have hs := coeff_norm_sum_of_degree_zero (Finset.univ : Finset (Fin 3))
       (fun j => ((c i j : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
-        monomial (![0, Finsupp.single 0 1, Finsupp.single 1 1] j) 1) (fun j _ => (hPointwise _ _).2)
+        monomial (![0, Finsupp.single 0 1, Finsupp.single 1 1] j) 1) (fun j _ => (hMonomialBound4 _ _).2)
     refine ⟨hs.1.trans ?_, hs.2⟩
     calc ∑ j : Fin 3, norm2 (((c i j : ℤ) : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) *
           monomial (![0, Finsupp.single 0 1, Finsupp.single 1 1] j) 1)
-        ≤ ∑ _j : Fin 3, 2 ^ n := Finset.sum_le_sum fun j _ => (hPointwise _ _).1.trans (hc i j)
+        ≤ ∑ _j : Fin 3, 2 ^ n := Finset.sum_le_sum fun j _ => (hMonomialBound4 _ _).1.trans (hc i j)
       _ = 3 * 2 ^ n := by simp
 
 theorem norm_degree_mul_pow_bound {σ : Type} {Y j j' d d' : ℕ} {P Q : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)}
@@ -621,9 +620,9 @@ theorem norm_degree_add_bound {σ : Type} {Z V a b : ℕ} {P Q : MvPolynomial (F
 theorem norm_degree_sub_bound {σ : Type} {Z V a b : ℕ} {P Q : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)}
     (hP : norm2 P ≤ a * Z ∧ coeffDegree P ≤ V) (hQ : norm2 Q ≤ b * Z ∧ coeffDegree Q ≤ V) :
     norm2 (P - Q) ≤ (a + b) * Z ∧ coeffDegree (P - Q) ≤ V := by
-  obtain ⟨-, -, h3, -, -, h6⟩ := coeff_norm_degree_add_mul_neg Q Q
+  obtain ⟨-, -, h3, -, -, hPowBound44⟩ := coeff_norm_degree_add_mul_neg Q Q
   rw [sub_eq_add_neg]
-  exact norm_degree_add_bound hP ⟨by rw [h3]; exact hQ.1, by rw [h6]; exact hQ.2⟩
+  exact norm_degree_add_bound hP ⟨by rw [h3]; exact hQ.1, by rw [hPowBound44]; exact hQ.2⟩
 
 theorem norm_degree_sum_bound {σ ι : Type} {Z V a : ℕ} (s : Finset ι)
     (g : ι → MvPolynomial (Fin 2) (MvPolynomial σ ℤ))
@@ -641,100 +640,95 @@ theorem norm_degree_mono_factor {σ : Type} {Z V a b : ℕ} {P : MvPolynomial (F
     (hP : norm2 P ≤ a * Z ∧ coeffDegree P ≤ V) (hab : a ≤ b) : norm2 P ≤ b * Z ∧ coeffDegree P ≤ V :=
   ⟨hP.1.trans (Nat.mul_le_mul_right Z hab), hP.2⟩
 
-theorem lie_dimension_aux_le (n : ℕ) (hn : 1 ≤ n) : quadraticDegreeBound n + 2 + quadraticDegreeBound n * (2 *
-    n ^ 2) ≤ auxDegreeBound3 n := by
+theorem lie_dimension_aux_le (n : ℕ) (hn : 1 ≤ n) : quadraticDegreeBound n + 2 + quadraticDegreeBound n * (2 * n ^ 2) ≤ auxDegreeBound3 n := by
   have h1 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ hn
   have h2 : n ≤ n ^ 2 := by nlinarith
   have h3 : n ^ 4 ≤ n ^ 7 := Nat.pow_le_pow_right hn (by norm_num)
   have h4 : 1 ≤ n ^ 4 := Nat.one_le_pow _ _ hn
   have h5 : n ^ 2 * n ^ 2 = n ^ 4 := by ring
-  have h6 : auxDegreeBound3 n = 4782969 * n ^ 7 := by unfold auxDegreeBound3; ring
+  have hPowBound44 : auxDegreeBound3 n = 4782969 * n ^ 7 := by unfold auxDegreeBound3; ring
   have h7 : quadraticDegreeBound n ≤ 252 * n ^ 2 := by unfold quadraticDegreeBound; nlinarith
-  have hAuxBound : quadraticDegreeBound n * (2 * n ^ 2 + 1) ≤ 252 * n ^ 2 * (3 * n ^ 2) :=
+  have hDimBound : quadraticDegreeBound n * (2 * n ^ 2 + 1) ≤ 252 * n ^ 2 * (3 * n ^ 2) :=
     Nat.mul_le_mul h7 (by omega)
-  rw [h6]
+  rw [hPowBound44]
   nlinarith
 
 theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ) {σ : Type}
     (T : FrameUnknownIndex n → MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) (M : ℕ) (hM : 1 ≤ M)
     (hT : ∀ s, norm2 (T s) ≤ M ∧ coeffDegree (T s) ≤ 1) (hn : 1 ≤ n) (hc : ∀ i j, (c i j).natAbs ≤ 2 ^ n)
     (hf1 : f.natDegree ≤ 6 * n ^ 2) (hf2 : ∀ i, |f.coeff i| ≤ (coeffHeightBound2 n : ℤ)) (e : FrameCoeffIndex) :
-    norm2 (frameEquation n c f _ T e) ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧
-        coeffDegree (frameEquation n c f _ T e) ≤ quadraticDegreeBound n + 1 := by
-  obtain ⟨hF, hF0, hLin2, hPowBound8⟩ := frame_ingredient_norm_bounds n c f σ hc hf1 hf2
-  have hYDef : yCell n M = 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) := rfl
+    norm2 (frameEquation n c f _ T e) ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree (frameEquation n c f _ T e) ≤ quadraticDegreeBound n + 1 := by
+  obtain ⟨hF, hF0, hDegBound, hPowBound8⟩ := frame_ingredient_norm_bounds n c f σ hc hf1 hf2
+  have hBaseDef2 : yCell n M = 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) := rfl
   have h2n : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hYComparison : M ≤ yCell n M := by
-    rw [hYDef, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
+  have hMLe28 : M ≤ yCell n M := by
+    rw [hBaseDef2, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
       M * (4 * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) by ring]
     exact Nat.le_mul_of_pos_right _ (by positivity)
-  have hYBound : 1 ≤ yCell n M := hM.trans hYComparison
-  have hYCast : (6 * n ^ 2 + 1) * coeffHeightBound2 n ≤ yCell n M := by
-    rw [hYDef, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
+  have hOneLe71 : 1 ≤ yCell n M := hM.trans hMLe28
+  have hCoeffBound : (6 * n ^ 2 + 1) * coeffHeightBound2 n ≤ yCell n M := by
+    rw [hBaseDef2, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
       (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) * (4 * M * 2 ^ n) by ring]
     calc (6 * n ^ 2 + 1) * coeffHeightBound2 n ≤ (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) := Nat.mul_le_mul_left _ (by omega)
       _ ≤ _ := Nat.le_mul_of_pos_right _ (by positivity)
-  have hFamily2 : 3 * 2 ^ n ≤ yCell n M := by
-    rw [hYDef, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
+  have hPowBound : 3 * 2 ^ n ≤ yCell n M := by
+    rw [hBaseDef2, show 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) =
       4 * 2 ^ n * (M * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) by ring]
     calc 3 * 2 ^ n ≤ 4 * 2 ^ n := by omega
       _ ≤ _ := Nat.le_mul_of_pos_right _ (by positivity)
   have hN1 : n ≤ quadraticDegreeBound n := by unfold quadraticDegreeBound; nlinarith
-  have hPowAux : 7 ≤ quadraticDegreeBound n := by unfold quadraticDegreeBound; nlinarith
-  have hND := lie_dimension_aux_le n hn
+  have hSevenLe : 7 ≤ quadraticDegreeBound n := by unfold quadraticDegreeBound; nlinarith
+  have hBase := lie_dimension_aux_le n hn
   set F : MvPolynomial (Fin 2) (MvPolynomial σ ℤ) := Polynomial.aeval (X 0) f with hFDef
-  have b_le_T2 : ∀ s, norm2 (T s) ≤ yCell n M ^ 1 ∧ coeffDegree (T s) ≤ 1 :=
-    fun s => ⟨by rw [pow_one]; exact (hT s).1.trans hYComparison, (hT s).2⟩
-  have badSet : norm2 F ≤ yCell n M ^ 1 ∧ coeffDegree F ≤ 0 := ⟨by rw [pow_one]; exact hF.trans hYCast, hF0.le⟩
+  have hTBound : ∀ s, norm2 (T s) ≤ yCell n M ^ 1 ∧ coeffDegree (T s) ≤ 1 :=
+    fun s => ⟨by rw [pow_one]; exact (hT s).1.trans hMLe28, (hT s).2⟩
+  have hFBound : norm2 F ≤ yCell n M ^ 1 ∧ coeffDegree F ≤ 0 := ⟨by rw [pow_one]; exact hF.trans hCoeffBound, hF0.le⟩
   have bL : ∀ i, norm2 (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤
       yCell n M ^ 1 ∧ coeffDegree (ratio_scalar_descends c 1 (X 0) (X 1) i : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) ≤ 0 :=
-    fun i => ⟨by rw [pow_one]; exact (hLin2 i).1.trans hFamily2, (hLin2 i).2.le⟩
-  have hPowBounds2 : ∀ k ≤ quadraticDegreeBound n, norm2 ((F ^ (2 * n ^ 2)) ^ k) ≤ yCell n M ^ (quadraticDegreeBound n * (2 * n ^ 2)) ∧
+    fun i => ⟨by rw [pow_one]; exact (hDegBound i).1.trans hPowBound, (hDegBound i).2.le⟩
+  have hPowerBound : ∀ k ≤ quadraticDegreeBound n, norm2 ((F ^ (2 * n ^ 2)) ^ k) ≤ yCell n M ^ (quadraticDegreeBound n * (2 * n ^ 2)) ∧
       coeffDegree ((F ^ (2 * n ^ 2)) ^ k) ≤ 0 := by
     intro k hk
-    have h := norm_degree_pow_bound k (hPowBound8 _ _) (norm_degree_pow_bound (2 * n ^ 2) (hPowBound8 _ _) badSet)
-    refine ⟨h.1.trans (Nat.pow_le_pow_right hYBound ?_), by simpa using h.2⟩
+    have h := norm_degree_pow_bound k (hPowBound8 _ _) (norm_degree_pow_bound (2 * n ^ 2) (hPowBound8 _ _) hFBound)
+    refine ⟨h.1.trans (Nat.pow_le_pow_right hOneLe71 ?_), by simpa using h.2⟩
     rw [Nat.mul_one]
     exact Nat.mul_le_mul_right _ hk
   have hFPowBound : norm2 (F ^ (2 * n ^ 2)) ≤ yCell n M ^ (quadraticDegreeBound n * (2 * n ^ 2)) ∧
       coeffDegree (F ^ (2 * n ^ 2)) ≤ 0 := by
-    simpa using hPowBounds2 1 (by omega)
-  generalize quadraticDegreeBound n * (2 * n ^ 2) = C at hPowBounds2 hFPowBound hND
+    simpa using hPowerBound 1 (by omega)
+  generalize quadraticDegreeBound n * (2 * n ^ 2) = C at hPowerBound hFPowBound hBase
   rcases e with w | t | ⟨i, a, t⟩
   · simp only [frameEquation, Sum.elim_inl]
     refine norm_degree_mono_factor (norm_degree_add_bound
-      (norm_degree_weaken hYBound (norm_degree_pow_bound n (hPowBound8 _ _) (b_le_T2 _)) (by omega) (by omega))
-      (norm_degree_sum_bound _ _ fun j _ => norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (b_le_T2 _)
-        (norm_degree_pow_bound j (hPowBound8 _ _) (b_le_T2 _))) (hPowBounds2 (n - j) (by omega))) ?_ ?_)) ?_
+      (norm_degree_weaken hOneLe71 (norm_degree_pow_bound n (hPowBound8 _ _) (hTBound _)) (by omega) (by omega))
+      (norm_degree_sum_bound _ _ fun j _ => norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (hTBound _)
+        (norm_degree_pow_bound j (hPowBound8 _ _) (hTBound _))) (hPowerBound (n - j) (by omega))) ?_ ?_)) ?_
     · have := j.isLt; omega
     · have := j.isLt; omega
     · simp; omega
   · have hS : ∀ {P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)} {b : ℕ},
         norm2 P ≤ b * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 → b ≤ n + 90 →
-        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 :=
-            fun h hb => norm_degree_mono_factor h hb
+        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 := fun h hb => norm_degree_mono_factor h hb
     fin_cases t <;>
       simp only [frameEquation, Sum.elim_inl, Sum.elim_inr, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
         Matrix.tail_cons]
-    · exact hS (norm_degree_sub_bound (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (b_le_T2 _) (b_le_T2 _)) (by omega)
-        (by omega)) (norm_degree_weaken hYBound (b_le_T2 _) (by omega) (by omega))) (by omega)
+    · exact hS (norm_degree_sub_bound (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (hTBound _) (hTBound _)) (by omega)
+        (by omega)) (norm_degree_weaken hOneLe71 (hTBound _) (by omega) (by omega))) (by omega)
     · exact hS (norm_degree_sub_bound
-        (norm_degree_weaken hYBound (norm_degree_pow_bound n (hPowBound8 _ _) (b_le_T2 _)) (by omega) (by omega))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound badSet (b_le_T2 _))
-            (hPowBounds2 (n - 1) (by omega)))
+        (norm_degree_weaken hOneLe71 (norm_degree_pow_bound n (hPowBound8 _ _) (hTBound _)) (by omega) (by omega))
+        (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound hFBound (hTBound _)) (hPowerBound (n - 1) (by omega)))
           (by omega) (by omega))) (by omega)
     · refine hS (norm_degree_sub_bound (norm_degree_sub_bound
         (norm_degree_sum_bound _ _ fun i _ => norm_degree_sum_bound _ _ fun a _ =>
-          norm_degree_weaken hYBound (b_le_T2 _) (by omega) (by omega))
-        (norm_degree_weaken hYBound hFPowBound (by omega) (by omega)))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound badSet (b_le_T2 _)) (by omega) (by omega))) ?_
+          norm_degree_weaken hOneLe71 (hTBound _) (by omega) (by omega))
+        (norm_degree_weaken hOneLe71 hFPowBound (by omega) (by omega)))
+        (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound hFBound (hTBound _)) (by omega) (by omega))) ?_
       simp only [Finset.card_univ, Fintype.card_fin]
       omega
   · have hS : ∀ {P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)} {b : ℕ},
         norm2 P ≤ b * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 → b ≤ n + 90 →
-        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 :=
-            fun h hb => norm_degree_mono_factor h hb
+        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 := fun h hb => norm_degree_mono_factor h hb
     have h0 : norm2 (0 : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0 ∧
         coeffDegree (0 : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0 := by simp [norm2, coeffDegree]
     have ha := a.isLt
@@ -746,35 +740,30 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
     · split_ifs
       · rw [h0.1, h0.2]; omega
       · exact hS (norm_degree_sub_bound (norm_degree_sub_bound
-          (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (b_le_T2 _) (bL _)) hFPowBound) (by omega)
+          (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (hTBound _) (bL _)) hFPowBound) (by omega)
             (by omega))
-          (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (b_le_T2 _) (b_le_T2 _)) (by omega) (by omega)))
-          (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound badSet (b_le_T2 _)) hFPowBound) (by omega)
+          (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (hTBound _) (hTBound _)) (by omega) (by omega)))
+          (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound hFBound (hTBound _)) hFPowBound) (by omega)
             (by omega))) (by omega)
     · split_ifs
       · rw [h0.1, h0.2]; omega
       · rw [add_mul]
         exact hS (norm_degree_sub_bound
-          (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (b_le_T2 _) (norm_degree_pow_bound _ (hPowBound8 _ _) (b_le_T2 _)))
+          (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (hTBound _) (norm_degree_pow_bound _ (hPowBound8 _ _) (hTBound _)))
             (by omega) (by omega))
           (norm_degree_add_bound
-            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (bL _) (b_le_T2 _))
-                (hPowBounds2 _ (by omega)))
+            (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (bL _) (hTBound _)) (hPowerBound _ (by omega)))
               (by omega) (by omega))
-            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound 7
-                (hPowBound8 _ _) badSet)
-              (b_le_T2 _)) (hPowBounds2 _ (by omega))) (by omega) (by omega)))) (by omega)
+            (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound 7 (hPowBound8 _ _) hFBound)
+              (hTBound _)) (hPowerBound _ (by omega))) (by omega) (by omega)))) (by omega)
     · rw [sub_mul]
       generalize quadraticDegreeBound n / branchExponent a = q at hq ⊢
       exact hS (norm_degree_sub_bound (norm_degree_sub_bound
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (b_le_T2 _) (b_le_T2 _))
-            (hPowBounds2 q hq)) (by omega)
+        (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (hTBound _) (hTBound _)) (hPowerBound q hq)) (by omega)
           (by omega))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound _
-            (hPowBound8 _ _) badSet)
-          (b_le_T2 _)) (hPowBounds2 q hq)) (by omega) (by omega)))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_pow_bound q (hPowBound8 _ _)
-            (b_le_T2 _)) (b_le_T2 _)) (by omega)
+        (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound _ (hPowBound8 _ _) hFBound)
+          (hTBound _)) (hPowerBound q hq)) (by omega) (by omega)))
+        (norm_degree_weaken hOneLe71 (norm_degree_mul_pow_bound (norm_degree_pow_bound q (hPowBound8 _ _) (hTBound _)) (hTBound _)) (by omega)
           (by omega))) (by omega)
 
 theorem nine_mul_le_sixteen_pow (n : ℕ) : 9 * n ≤ 16 ^ n := by
@@ -812,7 +801,7 @@ theorem frame_degree_sq_le_two_pow (n : ℕ) (hn : 1 ≤ n) : (frameDegreeBound 
         ring
 
 theorem coeff_norm_base_le_two_pow (n : ℕ) (hn : 1 ≤ n) : yCell n ((frameDegreeBound n + 1) ^ 2) ≤ 2 ^ (200 * n ^ 2) := by
-  have h6 : 6 * n ^ 2 + 1 ≤ 2 ^ (8 * n) := by
+  have hPowBound44 : 6 * n ^ 2 + 1 ≤ 2 ^ (8 * n) := by
     calc 6 * n ^ 2 + 1 ≤ (9 * n) ^ 2 := by nlinarith
       _ ≤ (16 ^ n) ^ 2 := Nat.pow_le_pow_left (nine_mul_le_sixteen_pow n) 2
       _ = 2 ^ (8 * n) := by
@@ -829,7 +818,7 @@ theorem coeff_norm_base_le_two_pow (n : ℕ) (hn : 1 ≤ n) : yCell n ((frameDeg
         ≤ 2 ^ 2 * 2 ^ (88 * n) * 2 ^ n * 2 ^ (8 * n) * 2 ^ ((5 * n + 5) ^ 2 + 1) := by
           unfold yCell
           exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
-            (by norm_num) (frame_degree_sq_le_two_pow n hn)) le_rfl) h6) hH
+            (by norm_num) (frame_degree_sq_le_two_pow n hn)) le_rfl) hPowBound44) hH
     _ = 2 ^ (2 + 88 * n + n + 8 * n + ((5 * n + 5) ^ 2 + 1)) := by simp only [pow_add]
     _ ≤ 2 ^ (200 * n ^ 2) := Nat.pow_le_pow_right (by norm_num) hE
 
@@ -838,14 +827,14 @@ theorem aux_poly_bound_le_pow_four (n : ℕ) (hn : 1 ≤ n) : n + 91 + 200 * n ^
   have h2 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ (by omega)
   have a : n ≤ n ^ 2 := by nlinarith
   have b : n ^ 2 ≤ n ^ 4 := Nat.pow_le_pow_right hn (by norm_num)
-  have hEightyOneLe : 292 * n ^ 2 ≤ auxDegreeBound3 n := by
+  have hTowerLower : 292 * n ^ 2 ≤ auxDegreeBound3 n := by
     unfold auxDegreeBound3
     calc 292 * n ^ 2 ≤ 9 ^ 7 * n ^ 2 := Nat.mul_le_mul_right _ (by norm_num)
       _ ≤ 9 ^ 7 * n ^ 7 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hn (by norm_num))
       _ = (9 * n) ^ 7 := by rw [mul_pow]
   have hq3 : 1 ≤ auxDegreeBound3 n ^ 2 := Nat.one_le_pow _ _ (by omega)
   calc n + 91 + 200 * n ^ 2 * auxDegreeBound3 n ≤ 292 * n ^ 2 * auxDegreeBound3 n := by nlinarith
-    _ ≤ auxDegreeBound3 n * auxDegreeBound3 n := Nat.mul_le_mul_right _ hEightyOneLe
+    _ ≤ auxDegreeBound3 n * auxDegreeBound3 n := Nat.mul_le_mul_right _ hTowerLower
     _ ≤ auxDegreeBound3 n * auxDegreeBound3 n * auxDegreeBound3 n ^ 2 := Nat.le_mul_of_pos_right _ (by omega)
     _ = auxDegreeBound3 n ^ 4 := by ring
 
@@ -875,16 +864,16 @@ theorem coeff_norm_monomial_var {σ : Type} (m : Fin 2 →₀ ℕ) (v : σ) :
   · simp [norm2, support_monomial, hX, support_X, coeff_X]
   · simp [coeffDegree, support_monomial, hX, totalDegree_X]
 
-theorem generic_poly_norm_degree {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) (t : τ) :
-    norm2 (genericPoly2 polyQbar t) ≤ (polyQbar t).support.card ∧ coeffDegree (genericPoly2 polyQbar t) ≤ 1 := by
-  have h0 : norm2 (0 : MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyQbar) ℤ)) ≤ 0 := by simp [norm2]
+theorem generic_poly_norm_degree {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) (t : τ) :
+    norm2 (genericPoly2 polyFamily t) ≤ (polyFamily t).support.card ∧ coeffDegree (genericPoly2 polyFamily t) ≤ 1 := by
+  have h0 : norm2 (0 : MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyFamily) ℤ)) ≤ 0 := by simp [norm2]
   unfold genericPoly2
   refine ⟨?_, ?_⟩
-  · calc _ ≤ ∑ m : (polyQbar t).support,
-            norm2 (monomial (m : Fin 2 →₀ ℕ) (X ⟨t, m⟩ : MvPolynomial (CoordIndex polyQbar) ℤ)) :=
+  · calc _ ≤ ∑ m : (polyFamily t).support,
+            norm2 (monomial (m : Fin 2 →₀ ℕ) (X ⟨t, m⟩ : MvPolynomial (CoordIndex polyFamily) ℤ)) :=
           Finset.le_sum_of_subadditive norm2 h0 (fun P Q => (coeff_norm_degree_add_mul_neg P Q).1) _ _
-      _ ≤ ∑ _m : (polyQbar t).support, 1 := Finset.sum_le_sum fun m _ => (coeff_norm_monomial_var _ _).1
-      _ = (polyQbar t).support.card := by simp
+      _ ≤ ∑ _m : (polyFamily t).support, 1 := Finset.sum_le_sum fun m _ => (coeff_norm_monomial_var _ _).1
+      _ = (polyFamily t).support.card := by simp
   · exact Finset.sum_induction _ (fun Q => coeffDegree Q ≤ 1)
       (fun P Q hP hQ => ((coeff_norm_degree_add_mul_neg P Q).2.2.2.1).trans (max_le hP hQ)) (by simp [coeffDegree])
       (fun m _ => (coeff_norm_monomial_var _ _).2)
@@ -896,7 +885,7 @@ theorem coeff_norm_map_int {σ : Type} (Ψ : MvPolynomial (Fin 2) ℤ) :
     intro m
     rw [coeff_map]
     exact DFunLike.congr_fun (RingHom.ext_int _ _) _
-  have hBounds2 : ∀ z : ℤ, ∑ a ∈ (C z : MvPolynomial σ ℤ).support,
+  have hConstSum : ∀ z : ℤ, ∑ a ∈ (C z : MvPolynomial σ ℤ).support,
       ((C z : MvPolynomial σ ℤ).coeff a).natAbs = z.natAbs := by
     intro z
     by_cases hz : z = 0
@@ -905,7 +894,7 @@ theorem coeff_norm_map_int {σ : Type} (Ψ : MvPolynomial (Fin 2) ℤ) :
   refine ⟨?_, ?_⟩
   · unfold norm2
     calc _ = ∑ m ∈ (map (Int.castRingHom (MvPolynomial σ ℤ)) Ψ).support, (Ψ.coeff m).natAbs :=
-          Finset.sum_congr rfl fun m _ => by rw [hc, hBounds2]
+          Finset.sum_congr rfl fun m _ => by rw [hc, hConstSum]
       _ ≤ _ := Finset.sum_le_sum_of_subset (support_map_subset _ _)
   · unfold coeffDegree
     exact le_antisymm (Finset.sup_le fun m _ => by rw [hc, totalDegree_C]) (Nat.zero_le _)
@@ -955,59 +944,59 @@ theorem coeff_norm_prod_bound {σ ι : Type} (s : Finset ι) (P : ι → MvPolyn
     · have := (hP a).2; have := ih.2; omega
 
 theorem coefficient_equations_bounded (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ)
-    (f : Polynomial ℤ) (polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ)
-    (hdeg : ∀ t, (polyQbar t).totalDegree ≤ frameDegreeBound n)
+    (f : Polynomial ℤ) (polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ)
+    (hDegLe122 : ∀ t, (polyFamily t).totalDegree ≤ frameDegreeBound n)
     (hn : 1 ≤ n) (hr : r ≤ n) (hΨ : Bounded2 n Ψ) (hc : ∀ i j, (c i j).natAbs ≤ 2 ^ n)
     (hf1 : f.natDegree ≤ 6 * n ^ 2) (hf2 : ∀ i, |f.coeff i| ≤ (coeffHeightBound2 n : ℤ)) :
-    ∀ p ∈ coefficientEquations n r Ψ c f polyQbar, DegreeHeightBounded (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) p := by
+    ∀ p ∈ coefficientEquations n r Ψ c f polyFamily, DegreeHeightBounded (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) p := by
   intro p hp
   have hM1 : 1 ≤ (frameDegreeBound n + 1) ^ 2 := Nat.one_le_pow _ _ (Nat.succ_pos _)
-  have hTm : ∀ t, norm2 (genericPoly2 polyQbar t) ≤ (frameDegreeBound n + 1) ^ 2 ∧ coeffDegree (genericPoly2 polyQbar t) ≤ 1 := fun t =>
-    ⟨(generic_poly_norm_degree polyQbar t).1.trans ((card_support_le_totalDegree_succ_sq _).trans
-      (Nat.pow_le_pow_left (Nat.succ_le_succ (hdeg t)) 2)), (generic_poly_norm_degree polyQbar t).2⟩
-  have hPowLe16 : 1 ≤ auxDegreeBound3 n ^ 4 := by have := lie_dimension_succ_le n hn; omega
+  have hTm : ∀ t, norm2 (genericPoly2 polyFamily t) ≤ (frameDegreeBound n + 1) ^ 2 ∧ coeffDegree (genericPoly2 polyFamily t) ≤ 1 := fun t =>
+    ⟨(generic_poly_norm_degree polyFamily t).1.trans ((card_support_le_totalDegree_succ_sq _).trans
+      (Nat.pow_le_pow_left (Nat.succ_le_succ (hDegLe122 t)) 2)), (generic_poly_norm_degree polyFamily t).2⟩
+  have hTowerPos : 1 ≤ auxDegreeBound3 n ^ 4 := by have := lie_dimension_succ_le n hn; omega
   have hTwoLe14 : 2 ≤ auxDegreeBound3 n := by
     unfold auxDegreeBound3
     calc 2 ≤ 9 * n := by omega
       _ ≤ (9 * n) ^ 7 := Nat.le_self_pow (by norm_num) _
-  have hLeErr : n ≤ auxDegreeBound3 n := by
+  have hNLe2 : n ≤ auxDegreeBound3 n := by
     unfold auxDegreeBound3
     calc n ≤ 9 * n := by omega
       _ ≤ (9 * n) ^ 7 := Nat.le_self_pow (by norm_num) _
   set M := (frameDegreeBound n + 1) ^ 2 with hMDef
-  set Y := yCell n M with hYDef
-  have hYComparison : M ≤ Y := by
-    have hAction2 : Y = M * (4 * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) := by
-      rw [hYDef]; unfold yCell; ring
-    rw [hAction2]; exact Nat.le_mul_of_pos_right _ (by positivity)
-  have hYBound : 1 ≤ Y := hM1.trans hYComparison
-  have hOneLeTwoY : 2 ^ n ≤ Y := by
-    have hAction2 : Y = 2 ^ n * (4 * M * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) := by
-      rw [hYDef]; unfold yCell; ring
-    rw [hAction2]; exact Nat.le_mul_of_pos_right _ (by positivity)
-  have hBoxLeft : Y ≤ Y ^ auxDegreeBound3 n := Nat.le_self_pow (by omega) _
-  have hMSq : M * M ≤ Y ^ auxDegreeBound3 n := by
-    calc M * M ≤ Y * Y := Nat.mul_le_mul hYComparison hYComparison
+  set Y := yCell n M with hBaseDef2
+  have hMLe28 : M ≤ Y := by
+    have hYFactor2 : Y = M * (4 * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) := by
+      rw [hBaseDef2]; unfold yCell; ring
+    rw [hYFactor2]; exact Nat.le_mul_of_pos_right _ (by positivity)
+  have hOneLe71 : 1 ≤ Y := hM1.trans hMLe28
+  have hPowLe : 2 ^ n ≤ Y := by
+    have hYFactor2 : Y = 2 ^ n * (4 * M * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1)) := by
+      rw [hBaseDef2]; unfold yCell; ring
+    rw [hYFactor2]; exact Nat.le_mul_of_pos_right _ (by positivity)
+  have hYLe : Y ≤ Y ^ auxDegreeBound3 n := Nat.le_self_pow (by omega) _
+  have hMSqLe : M * M ≤ Y ^ auxDegreeBound3 n := by
+    calc M * M ≤ Y * Y := Nat.mul_le_mul hMLe28 hMLe28
       _ = Y ^ 2 := by ring
-      _ ≤ Y ^ auxDegreeBound3 n := Nat.pow_le_pow_right hYBound hTwoLe14
-  have hfin : ∀ Q : MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyQbar) ℤ),
+      _ ≤ Y ^ auxDegreeBound3 n := Nat.pow_le_pow_right hOneLe71 hTwoLe14
+  have hfin : ∀ Q : MvPolynomial (Fin 2) (MvPolynomial (CoordIndex polyFamily) ℤ),
       norm2 Q ≤ (n + 91) * Y ^ auxDegreeBound3 n → coeffDegree Q ≤ quadraticDegreeBound n + 1 → ∀ m,
         DegreeHeightBounded (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) (Q.coeff m) := by
-    intro Q hQLower hQBound m
-    obtain ⟨hc1, hcBound3⟩ := abs_coeff_sum_le_norm Q m
-    refine ⟨hcBound3.trans (hQBound.trans (lie_dimension_succ_le n hn)), hc1.trans ?_⟩
-    calc (norm2 Q : ℝ) ≤ (((n + 91) * Y ^ auxDegreeBound3 n : ℕ) : ℝ) := by exact_mod_cast hQLower
+    intro Q hNormMap hDegMap2 m
+    obtain ⟨hc1, hDegLe⟩ := abs_coeff_sum_le_norm Q m
+    refine ⟨hDegLe.trans (hDegMap2.trans (lie_dimension_succ_le n hn)), hc1.trans ?_⟩
+    calc (norm2 Q : ℝ) ≤ (((n + 91) * Y ^ auxDegreeBound3 n : ℕ) : ℝ) := by exact_mod_cast hNormMap
       _ ≤ _ := frame_norm_le_exp n hn
   rcases hp with (⟨j, e, m, rfl⟩ | ⟨j, m, -, rfl⟩) | ⟨m, rfl⟩
-  · obtain ⟨hS1, hS2⟩ := frame_equation_norm_degree_bound n c f (fun s => genericPoly2 polyQbar (.inl (j, .inl s))) _ hM1
+  · obtain ⟨hS1, hS2⟩ := frame_equation_norm_degree_bound n c f (fun s => genericPoly2 polyFamily (.inl (j, .inl s))) _ hM1
       (fun s => hTm _) hn hc hf1 hf2 e
-    have hR1 : norm2 (genericPoly2 polyQbar (.inr j) * genericPoly2 polyQbar (.inl (j, .inr e))) ≤ M * M :=
+    have hR1 : norm2 (genericPoly2 polyFamily (.inr j) * genericPoly2 polyFamily (.inl (j, .inr e))) ≤ M * M :=
       ((coeff_norm_degree_add_mul_neg _ _).2.1).trans (Nat.mul_le_mul (hTm _).1 (hTm _).1)
-    have hSqBound : coeffDegree (genericPoly2 polyQbar (.inr j) * genericPoly2 polyQbar (.inl (j, .inr e))) ≤ 2 :=
+    have hDegProd : coeffDegree (genericPoly2 polyFamily (.inr j) * genericPoly2 polyFamily (.inl (j, .inr e))) ≤ 2 :=
       ((coeff_norm_degree_add_mul_neg _ _).2.2.2.2.1).trans
         (by have := (hTm (.inr j)).2; have := (hTm (.inl (j, .inr e))).2; omega)
-    generalize genericPoly2 polyQbar (.inr j) * genericPoly2 polyQbar (.inl (j, .inr e)) = R at hR1 hSqBound ⊢
-    generalize frameEquation n c f _ (fun s => genericPoly2 polyQbar (.inl (j, .inl s))) e = S at hS1 hS2 ⊢
+    generalize genericPoly2 polyFamily (.inr j) * genericPoly2 polyFamily (.inl (j, .inr e)) = R at hR1 hDegProd ⊢
+    generalize frameEquation n c f _ (fun s => genericPoly2 polyFamily (.inl (j, .inl s))) e = S at hS1 hS2 ⊢
     refine hfin _ ?_ ?_ m
     · rw [sub_eq_add_neg]
       have h1 := (coeff_norm_degree_add_mul_neg S (-R)).1
@@ -1020,9 +1009,9 @@ theorem coefficient_equations_bounded (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ
       omega
   · refine ⟨(totalDegree_sub _ _).trans ?_, ?_⟩
     · rw [totalDegree_X, totalDegree_one]; omega
-    · have hNonzero : (Finsupp.single (⟨monicSlot j, m⟩ : CoordIndex polyQbar) 1) ≠ 0 :=
+    · have hNonzero : (Finsupp.single (⟨monicSlot j, m⟩ : CoordIndex polyFamily) 1) ≠ 0 :=
         Finsupp.single_ne_zero.mpr one_ne_zero
-      have hsub : (X ⟨monicSlot j, m⟩ - 1 : MvPolynomial (CoordIndex polyQbar) ℤ).support ⊆
+      have hsub : (X ⟨monicSlot j, m⟩ - 1 : MvPolynomial (CoordIndex polyFamily) ℤ).support ⊆
           {Finsupp.single ⟨monicSlot j, m⟩ 1, 0} := by
         intro a ha
         rw [MvPolynomial.mem_support_iff, coeff_sub, coeff_X, coeff_one] at ha
@@ -1031,8 +1020,8 @@ theorem coefficient_equations_bounded (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ
         push_neg at h
         rw [if_neg (Ne.symm h.1), if_neg (Ne.symm h.2)] at ha
         simp at ha
-      calc _ ≤ ∑ a ∈ ({Finsupp.single ⟨monicSlot j, m⟩ 1, 0} : Finset (CoordIndex polyQbar →₀ ℕ)),
-            |((X ⟨monicSlot j, m⟩ - 1 : MvPolynomial (CoordIndex polyQbar) ℤ).coeff a : ℝ)| :=
+      calc _ ≤ ∑ a ∈ ({Finsupp.single ⟨monicSlot j, m⟩ 1, 0} : Finset (CoordIndex polyFamily →₀ ℕ)),
+            |((X ⟨monicSlot j, m⟩ - 1 : MvPolynomial (CoordIndex polyFamily) ℤ).coeff a : ℝ)| :=
             Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => abs_nonneg _)
         _ = 2 := by
             rw [Finset.sum_pair hNonzero]
@@ -1040,16 +1029,16 @@ theorem coefficient_equations_bounded (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ
             norm_num
         _ ≤ _ := by
             have := Real.add_one_le_exp ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ)
-            have h1 : (1 : ℝ) ≤ ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) := by exact_mod_cast hPowLe16
+            have h1 : (1 : ℝ) ≤ ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) := by exact_mod_cast hTowerPos
             linarith
-  · obtain ⟨hP1, hP2⟩ := coeff_norm_prod_bound Finset.univ (fun j => genericPoly2 polyQbar (.inr j)) M (fun j => hTm _)
-    obtain ⟨hQLower, hQBound⟩ := coeff_norm_map_int (σ := CoordIndex polyQbar) Ψ
+  · obtain ⟨hP1, hP2⟩ := coeff_norm_prod_bound Finset.univ (fun j => genericPoly2 polyFamily (.inr j)) M (fun j => hTm _)
+    obtain ⟨hNormMap, hDegMap2⟩ := coeff_norm_map_int (σ := CoordIndex polyFamily) Ψ
     rw [Finset.card_univ, Fintype.card_fin] at hP1 hP2
-    generalize ∏ j, genericPoly2 polyQbar (.inr j) = R at hP1 hP2 ⊢
-    generalize map (Int.castRingHom (MvPolynomial (CoordIndex polyQbar) ℤ)) Ψ = T at hQLower hQBound ⊢
+    generalize ∏ j, genericPoly2 polyFamily (.inr j) = R at hP1 hP2 ⊢
+    generalize map (Int.castRingHom (MvPolynomial (CoordIndex polyFamily) ℤ)) Ψ = T at hNormMap hDegMap2 ⊢
     have hMr : M ^ r ≤ Y ^ auxDegreeBound3 n :=
-      (Nat.pow_le_pow_left hYComparison r).trans (Nat.pow_le_pow_right hYBound (hr.trans hLeErr))
-    have hT : norm2 T ≤ Y ^ auxDegreeBound3 n := (hQLower.trans hΨ.2).trans (hOneLeTwoY.trans hBoxLeft)
+      (Nat.pow_le_pow_left hMLe28 r).trans (Nat.pow_le_pow_right hOneLe71 (hr.trans hNLe2))
+    have hT : norm2 T ≤ Y ^ auxDegreeBound3 n := (hNormMap.trans hΨ.2).trans (hPowLe.trans hYLe)
     refine hfin _ ?_ ?_ m
     · rw [sub_eq_add_neg]
       have h1 := (coeff_norm_degree_add_mul_neg R (-T)).1
@@ -1062,10 +1051,10 @@ theorem coefficient_equations_bounded (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ
       · rw [(coeff_norm_degree_add_mul_neg T T).2.2.2.2.2]
         omega
 
-theorem card_coeff_index_le (n r : ℕ) (polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ)
-    (hdeg : ∀ t, (polyQbar t).totalDegree ≤ frameDegreeBound n) (hn : 1 ≤ n) (hr : r ≤ n) :
-    Fintype.card (CoordIndex polyQbar) ≤ auxDegreeBound3 n ^ 4 := by
-  have hcard : Fintype.card (CoordIndex polyQbar) = ∑ t, (polyQbar t).support.card := by
+theorem card_coeff_index_le (n r : ℕ) (polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ)
+    (hDegLe122 : ∀ t, (polyFamily t).totalDegree ≤ frameDegreeBound n) (hn : 1 ≤ n) (hr : r ≤ n) :
+    Fintype.card (CoordIndex polyFamily) ≤ auxDegreeBound3 n ^ 4 := by
+  have hcard : Fintype.card (CoordIndex polyFamily) = ∑ t, (polyFamily t).support.card := by
     simp [CoordIndex, Fintype.card_sigma, Fintype.card_coe]
   have hS : Fintype.card (StructuralData n r) = r * (199 * n + 489) := by
     simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
@@ -1090,9 +1079,9 @@ theorem card_coeff_index_le (n r : ℕ) (polyQbar : StructuralData n r → MvPol
     have : (9 * n) ^ 4 = 6561 * n ^ 4 := by ring
     nlinarith
   rw [hcard]
-  calc ∑ t, (polyQbar t).support.card ≤ ∑ _t : StructuralData n r, (frameDegreeBound n + 1) ^ 2 := by
+  calc ∑ t, (polyFamily t).support.card ≤ ∑ _t : StructuralData n r, (frameDegreeBound n + 1) ^ 2 := by
         refine Finset.sum_le_sum fun t _ => (card_support_le_totalDegree_succ_sq _).trans ?_
-        exact Nat.pow_le_pow_left (by have := hdeg t; omega) 2
+        exact Nat.pow_le_pow_left (by have := hDegLe122 t; omega) 2
     _ = r * (199 * n + 489) * (frameDegreeBound n + 1) ^ 2 := by
         rw [Finset.sum_const, Finset.card_univ, hS, smul_eq_mul]
     _ ≤ (9 * n) ^ 4 * ((9 * n) ^ 11) ^ 2 :=
@@ -1118,65 +1107,65 @@ theorem coeff_single_eq_univariate {k : Type} [CommRing k] (P : MvPolynomial (Fi
     rw [MvPolynomial.notMem_support_iff] at hnot
     simp [hnot]
 
-theorem map_generic_poly_specialise {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0)
-    (φ : MvPolynomial (CoordIndex polyQbar) ℤ →+* K0) (hφ : ∀ v : CoordIndex polyQbar, φ (X v) = (polyQbar v.1).coeff v.2)
-    (t : τ) : map φ (genericPoly2 polyQbar t) = polyQbar t := by
+theorem map_generic_poly_specialise {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0)
+    (φ : MvPolynomial (CoordIndex polyFamily) ℤ →+* K0) (hφ : ∀ v : CoordIndex polyFamily, φ (X v) = (polyFamily v.1).coeff v.2)
+    (t : τ) : map φ (genericPoly2 polyFamily t) = polyFamily t := by
   rw [genericPoly2, map_sum]
-  conv_rhs => rw [(polyQbar t).as_sum, ← Finset.sum_coe_sort]
+  conv_rhs => rw [(polyFamily t).as_sum, ← Finset.sum_coe_sort]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [map_monomial, hφ]
 
 theorem coefficients_common_zero (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ)
-    (f : Polynomial ℤ) (polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ)
-    (hP : ∀ j, isFrameSolution n c f ℂ (polyQbar (.inr j)) (fun _ => True) (fun s => polyQbar (.inl (j, .inl s))))
-    (hC : ∀ j e, frameEquation n c f ℂ (fun s => polyQbar (.inl (j, .inl s))) e =
-      polyQbar (.inr j) * polyQbar (.inl (j, .inr e)))
-    (hProdBound : ∏ j, polyQbar (.inr j) = map (Int.castRingHom ℂ) Ψ) :
-    VanishesOnSet (coefficientEquations n r Ψ c f polyQbar) (coeffVector3 polyQbar) := by
-  have hφ : ∀ v : CoordIndex polyQbar, (aeval (R := ℤ) (coeffVector3 polyQbar)).toRingHom (X v) = (polyQbar v.1).coeff v.2 :=
+    (f : Polynomial ℤ) (polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ)
+    (hP : ∀ j, isFrameSolution n c f ℂ (polyFamily (.inr j)) (fun _ => True) (fun s => polyFamily (.inl (j, .inl s))))
+    (hC : ∀ j e, frameEquation n c f ℂ (fun s => polyFamily (.inl (j, .inl s))) e =
+      polyFamily (.inr j) * polyFamily (.inl (j, .inr e)))
+    (hProdEq52 : ∏ j, polyFamily (.inr j) = map (Int.castRingHom ℂ) Ψ) :
+    VanishesOnSet (coefficientEquations n r Ψ c f polyFamily) (coeffVector3 polyFamily) := by
+  have hφ : ∀ v : CoordIndex polyFamily, (aeval (R := ℤ) (coeffVector3 polyFamily)).toRingHom (X v) = (polyFamily v.1).coeff v.2 :=
     fun v => by simp [coeffVector3]
-  have hT := map_generic_poly_specialise polyQbar _ hφ
-  have hint : ((aeval (R := ℤ) (coeffVector3 polyQbar)).toRingHom).comp
-      (Int.castRingHom (MvPolynomial (CoordIndex polyQbar) ℤ)) = Int.castRingHom ℂ := RingHom.ext_int _ _
+  have hT := map_generic_poly_specialise polyFamily _ hφ
+  have hint : ((aeval (R := ℤ) (coeffVector3 polyFamily)).toRingHom).comp
+      (Int.castRingHom (MvPolynomial (CoordIndex polyFamily) ℤ)) = Int.castRingHom ℂ := RingHom.ext_int _ _
   intro p hp
   rcases hp with (⟨j, e, m, rfl⟩ | ⟨j, m, hm, rfl⟩) | ⟨m, rfl⟩
-  · change (aeval (R := ℤ) (coeffVector3 polyQbar)).toRingHom _ = 0
+  · change (aeval (R := ℤ) (coeffVector3 polyFamily)).toRingHom _ = 0
     rw [← coeff_map, map_sub, map_mul, map_frame_equation]
     simp only [hT]
     rw [hC, sub_self]
     simp
-  · have hMon : (toUnivariate2 (polyQbar (monicSlot j))).Monic := (hP j).2.2.1
-    have hsupp : ∀ m ∈ (polyQbar (monicSlot j)).support, m 1 = 0 :=
+  · have hMonic108 : (toUnivariate2 (polyFamily (monicSlot j))).Monic := (hP j).2.2.1
+    have hsupp : ∀ m ∈ (polyFamily (monicSlot j)).support, m 1 = 0 :=
       (hP j).2.1 (.inr (.inr 2)) (by simp [isUnivariateSlot])
-    have key : (polyQbar (monicSlot j)).coeff (Finsupp.single 0 (toUnivariate2 (polyQbar (monicSlot j))).natDegree) = 1 := by
-      rw [coeff_single_eq_univariate _ hsupp]; exact hMon.coeff_natDegree
+    have key : (polyFamily (monicSlot j)).coeff (Finsupp.single 0 (toUnivariate2 (polyFamily (monicSlot j))).natDegree) = 1 := by
+      rw [coeff_single_eq_univariate _ hsupp]; exact hMonic108.coeff_natDegree
     simp only [map_sub, aeval_X, map_one, coeffVector3]
     rw [hm, key, sub_self]
-  · change (aeval (R := ℤ) (coeffVector3 polyQbar)).toRingHom _ = 0
+  · change (aeval (R := ℤ) (coeffVector3 polyFamily)).toRingHom _ = 0
     rw [← coeff_map, map_sub, map_prod]
     simp only [hT]
-    rw [MvPolynomial.map_map, hint, hProdBound, sub_self]
+    rw [MvPolynomial.map_map, hint, hProdEq52, sub_self]
     simp
 
-theorem coeff_map_generic_poly {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) (t : τ)
+theorem coeff_map_generic_poly {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) (t : τ)
     {F : Type} [Field F]
-    (u : CoordIndex polyQbar → F) (m : Fin 2 →₀ ℕ) :
-    (map (aeval u).toRingHom (genericPoly2 polyQbar t)).coeff m =
-      if h : m ∈ (polyQbar t).support then u ⟨t, ⟨m, h⟩⟩ else 0 := by
+    (u : CoordIndex polyFamily → F) (m : Fin 2 →₀ ℕ) :
+    (map (aeval u).toRingHom (genericPoly2 polyFamily t)).coeff m =
+      if h : m ∈ (polyFamily t).support then u ⟨t, ⟨m, h⟩⟩ else 0 := by
   rw [coeff_map, genericPoly2, coeff_sum, map_sum]
   simp only [coeff_monomial]
   split_ifs with h
   · rw [Finset.sum_eq_single ⟨m, h⟩]
     · simp
     · intro b _ hb
-      rw [if_neg (fun hSizeEq2 => hb (Subtype.ext hSizeEq2)), map_zero]
+      rw [if_neg (fun hSubEq6 => hb (Subtype.ext hSubEq6)), map_zero]
     · simp
   · refine Finset.sum_eq_zero fun b _ => ?_
-    rw [if_neg (show ¬ ((b : Fin 2 →₀ ℕ) = m) from fun hSizeEq2 => h (hSizeEq2 ▸ b.2)), map_zero]
+    rw [if_neg (show ¬ ((b : Fin 2 →₀ ℕ) = m) from fun hSubEq6 => h (hSubEq6 ▸ b.2)), map_zero]
 
-theorem support_map_generic_poly {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) (t : τ)
+theorem support_map_generic_poly {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) (t : τ)
     {F : Type} [Field F]
-    (u : CoordIndex polyQbar → F) : (map (aeval u).toRingHom (genericPoly2 polyQbar t)).support ⊆ (polyQbar t).support := by
+    (u : CoordIndex polyFamily → F) : (map (aeval u).toRingHom (genericPoly2 polyFamily t)).support ⊆ (polyFamily t).support := by
   intro m hm
   rw [MvPolynomial.mem_support_iff, coeff_map_generic_poly] at hm
   by_contra h
@@ -1190,7 +1179,7 @@ theorem univariate_coeff_eq {k : Type} [CommRing k] (P : MvPolynomial (Fin 2) k)
     intro m hm'
     ext j
     fin_cases j <;> simp [hP m hm']
-  have hPointwise : ∀ m ∈ P.support, (aeval ![Polynomial.X, 0] (monomial m (P.coeff m))).coeff i =
+  have hMonomialBound4 : ∀ m ∈ P.support, (aeval ![Polynomial.X, 0] (monomial m (P.coeff m))).coeff i =
       if m = Finsupp.single 0 i then P.coeff m else 0 := by
     intro m hm'
     rw [hm m hm', aeval_monomial, Finsupp.prod_single_index (by simp)]
@@ -1202,83 +1191,83 @@ theorem univariate_coeff_eq {k : Type} [CommRing k] (P : MvPolynomial (Fin 2) k)
       intro he
       exact hi (by simpa using (congrArg (fun x => x 0) he).symm)
   conv_lhs => rw [toUnivariate2, P.as_sum, map_sum]
-  rw [Polynomial.finsetSum_coeff, Finset.sum_congr rfl hPointwise, Finset.sum_ite_eq']
+  rw [Polynomial.finsetSum_coeff, Finset.sum_congr rfl hMonomialBound4, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · exact (MvPolynomial.notMem_support_iff.mp h).symm
 
-theorem total_degree_map_generic_poly {τ K0 : Type} [CommRing K0] (polyQbar : τ → MvPolynomial (Fin 2) K0) (t : τ)
+theorem total_degree_map_generic_poly {τ K0 : Type} [CommRing K0] (polyFamily : τ → MvPolynomial (Fin 2) K0) (t : τ)
     {F : Type} [Field F]
-    (u : CoordIndex polyQbar → F) : (map (aeval u).toRingHom (genericPoly2 polyQbar t)).totalDegree ≤ (polyQbar t).totalDegree :=
-  Finset.sup_mono (support_map_generic_poly polyQbar t u)
+    (u : CoordIndex polyFamily → F) : (map (aeval u).toRingHom (genericPoly2 polyFamily t)).totalDegree ≤ (polyFamily t).totalDegree :=
+  Finset.sup_mono (support_map_generic_poly polyFamily t u)
 
 
 theorem specialised_frame_solution (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ)
-    (f : Polynomial ℤ) (polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ)
-    (hP : ∀ j, isFrameSolution n c f ℂ (polyQbar (.inr j)) (fun _ => True) (fun s => polyQbar (.inl (j, .inl s))))
-    (F : Type) [Field F] (u : CoordIndex polyQbar → F) (hu : VanishesOnSet (coefficientEquations n r Ψ c f polyQbar) u) :
-    ∏ j, map (aeval u).toRingHom (genericPoly2 polyQbar (.inr j)) = map (Int.castRingHom F) Ψ ∧
-    ∀ j, isFrameSolution n c f F (map (aeval u).toRingHom (genericPoly2 polyQbar (.inr j)))
+    (f : Polynomial ℤ) (polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ)
+    (hP : ∀ j, isFrameSolution n c f ℂ (polyFamily (.inr j)) (fun _ => True) (fun s => polyFamily (.inl (j, .inl s))))
+    (F : Type) [Field F] (u : CoordIndex polyFamily → F) (hu : VanishesOnSet (coefficientEquations n r Ψ c f polyFamily) u) :
+    ∏ j, map (aeval u).toRingHom (genericPoly2 polyFamily (.inr j)) = map (Int.castRingHom F) Ψ ∧
+    ∀ j, isFrameSolution n c f F (map (aeval u).toRingHom (genericPoly2 polyFamily (.inr j)))
       (fun q => q = 0 ∨ ∃ v, q = u v)
-      (fun s => map (aeval u).toRingHom (genericPoly2 polyQbar (.inl (j, .inl s)))) := by
+      (fun s => map (aeval u).toRingHom (genericPoly2 polyFamily (.inl (j, .inl s)))) := by
   have hint : ((aeval (R := ℤ) u).toRingHom).comp
-      (Int.castRingHom (MvPolynomial (CoordIndex polyQbar) ℤ)) = Int.castRingHom F := RingHom.ext_int _ _
+      (Int.castRingHom (MvPolynomial (CoordIndex polyFamily) ℤ)) = Int.castRingHom F := RingHom.ext_int _ _
   refine ⟨?_, fun j => ?_⟩
-  · have hZeroTerm : map (aeval u).toRingHom
-        (∏ j, genericPoly2 polyQbar (.inr j) - map (Int.castRingHom (MvPolynomial (CoordIndex polyQbar) ℤ)) Ψ) = 0 := by
+  · have hMapZero5 : map (aeval u).toRingHom
+        (∏ j, genericPoly2 polyFamily (.inr j) - map (Int.castRingHom (MvPolynomial (CoordIndex polyFamily) ℤ)) Ψ) = 0 := by
       ext m
       rw [coeff_map]
       refine (hu _ (Or.inr ⟨m, rfl⟩)).trans ?_
       simp
-    rw [map_sub, sub_eq_zero, map_prod, MvPolynomial.map_map, hint] at hZeroTerm
-    exact hZeroTerm
+    rw [map_sub, sub_eq_zero, map_prod, MvPolynomial.map_map, hint] at hMapZero5
+    exact hMapZero5
   refine ⟨fun s => ?_, fun s hs m hm => ?_, ?_, ?_, fun e => ?_⟩
-  · refine ⟨(total_degree_map_generic_poly polyQbar _ u).trans ((hP j).1 s).1, fun m => ?_⟩
+  · refine ⟨(total_degree_map_generic_poly polyFamily _ u).trans ((hP j).1 s).1, fun m => ?_⟩
     rw [coeff_map_generic_poly]
     split_ifs
     · exact Or.inr ⟨_, rfl⟩
     · exact Or.inl rfl
-  · exact (hP j).2.1 s hs m (support_map_generic_poly polyQbar _ u hm)
-  · have huni : ∀ m ∈ (polyQbar (monicSlot j)).support, m 1 = 0 := (hP j).2.1 (.inr (.inr 2)) rfl
-    have hMon : (toUnivariate2 (polyQbar (monicSlot j))).Monic := (hP j).2.2.1
-    have hBasicBound : (polyQbar (monicSlot j)).coeff (Finsupp.single 0 (toUnivariate2 (polyQbar (monicSlot j))).natDegree) = 1 := by
+  · exact (hP j).2.1 s hs m (support_map_generic_poly polyFamily _ u hm)
+  · have huni : ∀ m ∈ (polyFamily (monicSlot j)).support, m 1 = 0 := (hP j).2.1 (.inr (.inr 2)) rfl
+    have hMonic108 : (toUnivariate2 (polyFamily (monicSlot j))).Monic := (hP j).2.2.1
+    have hLeadCoeff11 : (polyFamily (monicSlot j)).coeff (Finsupp.single 0 (toUnivariate2 (polyFamily (monicSlot j))).natDegree) = 1 := by
       rw [← univariate_coeff_eq _ huni]
-      exact hMon.coeff_natDegree
-    have hmem : Finsupp.single 0 (toUnivariate2 (polyQbar (monicSlot j))).natDegree ∈ (polyQbar (monicSlot j)).support := by
-      rw [MvPolynomial.mem_support_iff, hBasicBound]
+      exact hMonic108.coeff_natDegree
+    have hmem : Finsupp.single 0 (toUnivariate2 (polyFamily (monicSlot j))).natDegree ∈ (polyFamily (monicSlot j)).support := by
+      rw [MvPolynomial.mem_support_iff, hLeadCoeff11]
       exact one_ne_zero
     have hu1 : u ⟨monicSlot j, ⟨_, hmem⟩⟩ = 1 := by
       have := hu _ (Or.inl (Or.inr ⟨j, ⟨_, hmem⟩, rfl, rfl⟩))
       simpa [sub_eq_zero] using this
-    have hSupportZero4 : ∀ m ∈ (map (aeval u).toRingHom (genericPoly2 polyQbar (monicSlot j))).support, m 1 = 0 :=
-      fun m hm => huni m (support_map_generic_poly polyQbar _ u hm)
-    apply Polynomial.monic_of_natDegree_le_of_coeff_eq_one (toUnivariate2 (polyQbar (monicSlot j))).natDegree
+    have hSupportZero4 : ∀ m ∈ (map (aeval u).toRingHom (genericPoly2 polyFamily (monicSlot j))).support, m 1 = 0 :=
+      fun m hm => huni m (support_map_generic_poly polyFamily _ u hm)
+    apply Polynomial.monic_of_natDegree_le_of_coeff_eq_one (toUnivariate2 (polyFamily (monicSlot j))).natDegree
     · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
       intro i hi
-      change (toUnivariate2 (map (aeval u).toRingHom (genericPoly2 polyQbar (monicSlot j)))).coeff i = 0
+      change (toUnivariate2 (map (aeval u).toRingHom (genericPoly2 polyFamily (monicSlot j)))).coeff i = 0
       rw [univariate_coeff_eq _ hSupportZero4, coeff_map_generic_poly, dif_neg]
       intro hmi
-      have h0 : (toUnivariate2 (polyQbar (monicSlot j))).coeff i = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hi
+      have h0 : (toUnivariate2 (polyFamily (monicSlot j))).coeff i = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hi
       rw [univariate_coeff_eq _ huni] at h0
       exact (MvPolynomial.mem_support_iff.mp hmi) h0
-    · change (toUnivariate2 (map (aeval u).toRingHom (genericPoly2 polyQbar (monicSlot j)))).coeff _ = 1
+    · change (toUnivariate2 (map (aeval u).toRingHom (genericPoly2 polyFamily (monicSlot j)))).coeff _ = 1
       rw [univariate_coeff_eq _ hSupportZero4, coeff_map_generic_poly, dif_pos hmem]
       exact hu1
-  · have hle : (map (aeval u).toRingHom (genericPoly2 polyQbar (.inl (j, .inl (.inr (.inr 0)))))).totalDegree ≤
-        (polyQbar (.inl (j, .inl (.inr (.inr 0))))).totalDegree :=
-      total_degree_map_generic_poly polyQbar _ u
+  · have hle : (map (aeval u).toRingHom (genericPoly2 polyFamily (.inl (j, .inl (.inr (.inr 0)))))).totalDegree ≤
+        (polyFamily (.inl (j, .inl (.inr (.inr 0))))).totalDegree :=
+      total_degree_map_generic_poly polyFamily _ u
     have hlt := (hP j).2.2.2.1
     simp only at hlt ⊢
     omega
-  · have hZeroTerm : map (aeval u).toRingHom
-        (frameEquation n c f (MvPolynomial (CoordIndex polyQbar) ℤ) (fun s => genericPoly2 polyQbar (.inl (j, .inl s))) e -
-          genericPoly2 polyQbar (.inr j) * genericPoly2 polyQbar (.inl (j, .inr e))) = 0 := by
+  · have hMapZero5 : map (aeval u).toRingHom
+        (frameEquation n c f (MvPolynomial (CoordIndex polyFamily) ℤ) (fun s => genericPoly2 polyFamily (.inl (j, .inl s))) e -
+          genericPoly2 polyFamily (.inr j) * genericPoly2 polyFamily (.inl (j, .inr e))) = 0 := by
       ext m
       rw [coeff_map]
       refine (hu _ (Or.inl (Or.inl ⟨j, e, m, rfl⟩))).trans ?_
       simp
-    rw [map_sub, sub_eq_zero, map_frame_equation, map_mul] at hZeroTerm
-    rw [hZeroTerm]
+    rw [map_sub, sub_eq_zero, map_frame_equation, map_mul] at hMapZero5
+    rw [hMapZero5]
     exact dvd_mul_right _ _
 
 
@@ -1297,12 +1286,12 @@ theorem algebraic_common_zero_of_complex {σ : Type} [Fintype σ] (I : Set (MvPo
       hle (hIndexJ ▸ Submodule.mem_top)
     rw [RingHom.mem_ker, map_one] at h1
     exact one_ne_zero h1
-  obtain ⟨M, hM, hMAjorant⟩ := Ideal.exists_le_maximal J hIndexJ
+  obtain ⟨M, hM, hJLe⟩ := Ideal.exists_le_maximal J hIndexJ
   obtain ⟨x, hx⟩ := eq_vanishingIdeal_singleton_of_isMaximal (AlgebraicClosure ℚ) hM
   refine ⟨x, fun p hp => ?_⟩
-  have hProjAux : map (algebraMap ℤ ℚ) p ∈ M := hMAjorant (Ideal.subset_span ⟨p, hp, rfl⟩)
-  rw [hx] at hProjAux
-  have h2 := hProjAux x rfl
+  have hMapMem : map (algebraMap ℤ ℚ) p ∈ M := hJLe (Ideal.subset_span ⟨p, hp, rfl⟩)
+  rw [hx] at hMapMem
+  have h2 := hMapMem x rfl
   rwa [aeval_map_algebraMap] at h2
 
 theorem total_degree_le_of_dvd2 {k : Type} [Field k] {a b : MvPolynomial (Fin 2) k} (h : a ∣ b) (hb : b ≠ 0) :
@@ -1314,8 +1303,8 @@ theorem total_degree_le_of_dvd2 {k : Type} [Field k] {a b : MvPolynomial (Fin 2)
 
 theorem exists_factored_frame_solution (n r : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) (f : Polynomial ℤ)
     (hn : 1 ≤ n) (hr : r ≤ n) (hΨ : Bounded2 n Ψ) (hc : ∀ i j, (c i j).natAbs ≤ 2 ^ n)
-    (hAtZero2 : Ψ ≠ 0) (hf1 : f.natDegree ≤ 6 * n ^ 2) (hf2 : ∀ i, |f.coeff i| ≤ (coeffHeightBound2 n : ℤ))
-    (Φ : Fin r → MvPolynomial (Fin 2) ℂ) (hProdBound : ∏ j, Φ j = map (Int.castRingHom ℂ) Ψ)
+    (hPsiNeZero4 : Ψ ≠ 0) (hf1 : f.natDegree ≤ 6 * n ^ 2) (hf2 : ∀ i, |f.coeff i| ≤ (coeffHeightBound2 n : ℤ))
+    (Φ : Fin r → MvPolynomial (Fin 2) ℂ) (hProdEq52 : ∏ j, Φ j = map (Int.castRingHom ℂ) Ψ)
     (P : Fin r → FrameUnknownIndex n → MvPolynomial (Fin 2) ℂ)
     (hP : ∀ j, isFrameSolution n c f ℂ (Φ j) (fun _ => True) (P j)) :
     ∃ (σ : Type) (_ : Fintype σ) (I : Set (MvPolynomial σ ℤ)), Fintype.card σ ≤ auxDegreeBound3 n ^ 4 ∧
@@ -1328,41 +1317,40 @@ theorem exists_factored_frame_solution (n r : ℕ) (Ψ : MvPolynomial (Fin 2) �
   have hD : auxDegreeBound3 n ≤ frameDegreeBound n := by
     have h1 : 1 ≤ quadraticDegreeBound n := by unfold quadraticDegreeBound; omega
     unfold frameDegreeBound; nlinarith
-  have hNormComparison : n ≤ auxDegreeBound3 n := by
+  have hNLe : n ≤ auxDegreeBound3 n := by
     unfold auxDegreeBound3
     calc n ≤ 9 * n := by omega
       _ ≤ (9 * n) ^ 7 := Nat.le_self_pow (by norm_num) _
-  have hPsiMap : map (Int.castRingHom ℂ) Ψ ≠ 0 := by
+  have hMapNe : map (Int.castRingHom ℂ) Ψ ≠ 0 := by
     intro h0
-    apply hAtZero2
+    apply hPsiNeZero4
     apply map_injective (Int.castRingHom ℂ) Int.cast_injective
     rw [h0, map_zero]
-  have hDegLe17 : ∀ j, (Φ j).totalDegree ≤ frameDegreeBound n := by
+  have hDegLe2 : ∀ j, (Φ j).totalDegree ≤ frameDegreeBound n := by
     intro j
     have h1 : Φ j ∣ map (Int.castRingHom ℂ) Ψ :=
-      hProdBound ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ j)
-    have h2 := total_degree_le_of_dvd2 h1 hPsiMap
+      hProdEq52 ▸ Finset.dvd_prod_of_mem _ (Finset.mem_univ j)
+    have h2 := total_degree_le_of_dvd2 h1 hMapNe
     have h3 : (map (Int.castRingHom ℂ) Ψ).totalDegree ≤ Ψ.totalDegree :=
       Finset.sup_mono (support_map_subset _ _)
     have h4 := hΨ.1
     omega
-  have hKappaBound : ∀ j e, ∃ C, frameEquation n c f ℂ (P j) e = Φ j * C ∧ C.totalDegree ≤ frameDegreeBound n := by
+  have hFactor : ∀ j e, ∃ C, frameEquation n c f ℂ (P j) e = Φ j * C ∧ C.totalDegree ≤ frameDegreeBound n := by
     intro j e
     obtain ⟨C, h1, h2⟩ := exists_cofactor_totalDegree_le _ _ ((hP j).2.2.2.2 e)
     exact ⟨C, h1, h2.trans (total_degree_frame_equation_le n c f ℂ (P j) (fun s => ((hP j).1 s).1) hf1 hn e)⟩
-  choose C hOneLe2 hCTwoLe using hKappaBound
-  let polyQbar : StructuralData n r → MvPolynomial (Fin 2) ℂ :=
+  choose C hOneLe2 hCTwoLe using hFactor
+  let polyFamily : StructuralData n r → MvPolynomial (Fin 2) ℂ :=
     Sum.elim (fun x => Sum.elim (P x.1) (C x.1) x.2) Φ
-  have hdeg : ∀ t, (polyQbar t).totalDegree ≤ frameDegreeBound n := by
+  have hDegLe122 : ∀ t, (polyFamily t).totalDegree ≤ frameDegreeBound n := by
     rintro (⟨j, s | e⟩ | j)
     · exact (((hP j).1 s).1).trans hD
     · exact hCTwoLe j e
-    · exact hDegLe17 j
-  refine ⟨CoordIndex polyQbar, inferInstance, coefficientEquations n r Ψ c f polyQbar, card_coeff_index_le n r polyQbar hdeg hn hr,
-    coefficient_equations_bounded n r Ψ c f polyQbar hdeg hn hr hΨ hc hf1 hf2,
-    algebraic_common_zero_of_complex _ (coeffVector3 polyQbar) (coefficients_common_zero n r Ψ c f polyQbar
-        hP hOneLe2 hProdBound), fun F _ u hu => ?_⟩
-  obtain ⟨h1, h2⟩ := specialised_frame_solution n r Ψ c f polyQbar hP F u hu
+    · exact hDegLe2 j
+  refine ⟨CoordIndex polyFamily, inferInstance, coefficientEquations n r Ψ c f polyFamily, card_coeff_index_le n r polyFamily hDegLe122 hn hr,
+    coefficient_equations_bounded n r Ψ c f polyFamily hDegLe122 hn hr hΨ hc hf1 hf2,
+    algebraic_common_zero_of_complex _ (coeffVector3 polyFamily) (coefficients_common_zero n r Ψ c f polyFamily hP hOneLe2 hProdEq52), fun F _ u hu => ?_⟩
+  obtain ⟨h1, h2⟩ := specialised_frame_solution n r Ψ c f polyFamily hP F u hu
   exact ⟨_, _, h1, h2⟩
 
 
@@ -1372,25 +1360,23 @@ end frame_descends_to_number_field
 theorem frame_descends_to_number_field : BoundedGrowthParameterDescent := by
   intro F _ _ n Ψ c s b x y hF G f hG hf hSmoothHeight
   have hn := frame_descends_to_number_field.one_le_of_frame hF
-  have hAtZero2 : Ψ ≠ 0 := by
+  have hPsiNeZero4 : Ψ ≠ 0 := by
     intro h0
-    have hirr := hF.exists_torsion_mul_eval_ne_zero
+    have hirr := hF.irred2
     rw [h0, map_zero] at hirr
     exact not_irreducible_zero hirr
-  obtain ⟨r, hr, Φ, hProdBound, hSmooth⟩ := hSmoothHeight
+  obtain ⟨r, hr, Φ, hProdEq52, hFactorization⟩ := hSmoothHeight
   have hA : ∀ j, ∃ P, frame_descends_to_number_field.isFrameSolution n c f ℂ (Φ j) (fun _ => True) P :=
-    fun j => frame_descends_to_number_field.exists_frame_solution n c f ℂ (Φ j) _ (hSmooth j)
+    fun j => frame_descends_to_number_field.exists_frame_solution n c f ℂ (Φ j) _ (hFactorization j)
   choose P hP using hA
-  obtain ⟨σ, hσ, I, hcard, hAtomCount2, hz, hInvSmul⟩ :=
-    frame_descends_to_number_field.exists_factored_frame_solution n r Ψ c f hn hr hF.size.1 hF.size.2 hAtZero2
-        hf.2.1 hf.2.2 Φ hProdBound P hP
-  obtain ⟨E, hEBound, hTwoLeE, u, ⟨hdeg, hdisc⟩, hu, hh⟩ :=
-    hG (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) σ I hcard (by positivity) hAtomCount2 hz
-  obtain ⟨Φ', P', hProdAux10, hP'⟩ := hInvSmul E u hu
-  refine ⟨E, hEBound, hTwoLeE, ⟨?_, ?_⟩, r, hr, Φ', hProdAux10, fun j =>
-    frame_descends_to_number_field.params_of_frame_solution n c f E (Φ' j) _ (P' j)
-        (frame_descends_to_number_field.isFrameSolution_mono (hP' j) ?_)⟩
-  · unfold scaledGrowthBound; exact hdeg.trans (Nat.le_mul_of_pos_right _ (by omega))
+  obtain ⟨σ, hσ, I, hcard, hLogHeight, hz, hZeroSet⟩ :=
+    frame_descends_to_number_field.exists_factored_frame_solution n r Ψ c f hn hr hF.size.1 hF.size.2 hPsiNeZero4 hf.2.1 hf.2.2 Φ hProdEq52 P hP
+  obtain ⟨E, hDegE, hDisc, u, ⟨hDegLe122, hdisc⟩, hu, hh⟩ :=
+    hG (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) σ I hcard (by positivity) hLogHeight hz
+  obtain ⟨Φ', P', hPhi, hP'⟩ := hZeroSet E u hu
+  refine ⟨E, hDegE, hDisc, ⟨?_, ?_⟩, r, hr, Φ', hPhi, fun j =>
+    frame_descends_to_number_field.params_of_frame_solution n c f E (Φ' j) _ (P' j) (frame_descends_to_number_field.isFrameSolution_mono (hP' j) ?_)⟩
+  · unfold scaledGrowthBound; exact hDegLe122.trans (Nat.le_mul_of_pos_right _ (by omega))
   · refine hdisc.trans (le_of_eq ?_); unfold scaledGrowthBound; push_cast; ring
   · rintro q (rfl | ⟨v, rfl⟩)
     · rw [logHeight₁_zero]; positivity

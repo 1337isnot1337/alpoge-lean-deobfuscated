@@ -33,13 +33,13 @@ private theorem enumerate_homogeneous_finset {σ : Type*} {P : MvPolynomial σ �
 
 theorem vanishing_ideal_fin_gen : VanishingIdealFinGen := by
   intro k _ _ V D θ
-  obtain ⟨T, hTS, hSpan⟩ := exists_finset_subset_span_eq
+  obtain ⟨T, hTS, hTSpec⟩ := exists_finset_subset_span_eq
     {G : MvPolynomial (Fin (2 * V.M + 1 + 1)) ℤ |
       ∃ e, G.IsHomogeneous e ∧ V.VanishesOnSupport θ D G}
-  obtain ⟨r, g, deg, hhom, hEvalZero, hrange⟩ :=
+  obtain ⟨r, g, deg, hhom, hDegBound, hrange⟩ :=
     enumerate_homogeneous_finset (P := V.VanishesOnSupport θ D) T fun G hG => hTS hG
-  refine ⟨r, g, deg, hhom, hEvalZero, fun G e hG hWitness => ?_⟩
-  rw [hrange, ← hSpan]
-  exact Ideal.subset_span ⟨e, hG, hWitness⟩
+  refine ⟨r, g, deg, hhom, hDegBound, fun G e hG hEval => ?_⟩
+  rw [hrange, ← hTSpec]
+  exact Ideal.subset_span ⟨e, hG, hEval⟩
 
 end ArithmeticCore.V.SchemeSetting2

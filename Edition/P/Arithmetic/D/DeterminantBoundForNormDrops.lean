@@ -43,58 +43,58 @@ open DropDetBound
 open scoped NNReal
 
 theorem drop_det_bound_step_holds : DropDetBoundStep := by
-  intro _ hCommonSupport Ω V _ _ _ b ν ν' W s l c σ hν hν' hle hc hσ hD
-  obtain ⟨r, e, c', hSpan, hNear, hEta11, hDrop⟩ := hCommonSupport Ω V b ν ν' W hν hν'
+  intro _ hBase Ω V _ _ _ b ν ν' W s l c σ hν hν' hle hc hσ hD
+  obtain ⟨r, e, c', hSpan, hNear, hEta, hDrop⟩ := hBase Ω V b ν ν' W hν hν'
   rw [hDrop]
   set D := (Matrix.of fun i j => l j (σ i)).det
   set f : Fin r → V := fun k => c' k • e k
-  have heAux5 : ∀ k, e k ∈ W := fun k => hSpan ▸ Submodule.subset_span ⟨k, rfl⟩
-  have hResult3 : ∀ k, f k ∈ W := fun k => W.smul_mem _ (heAux5 k)
+  have heMemW : ∀ k, e k ∈ W := fun k => hSpan ▸ Submodule.subset_span ⟨k, rfl⟩
+  have hfMemW : ∀ k, f k ∈ W := fun k => W.smul_mem _ (heMemW k)
   have hf1 : ∀ k, ν' (f k) = 1 := fun k => by
-    simpa using norm_smul_basis_vec hEta11 k 1
-  have hCPrime2 : ∀ k, b (c' k) ≤ 1 := fun k => by
+    simpa using norm_smul_basis_vec hEta k 1
+  have hbCPrimeLe : ∀ k, b (c' k) ≤ 1 := fun k => by
     rw [← norm_smul_basis_vec hNear k, ← hf1 k]
-    exact hle _ (hResult3 k)
-  have hcPrime : ∀ k, c' k ≠ 0 := fun k hk => by
-    have h1 := norm_smul_basis_vec hEta11 k 1
-    have h0 := norm_smul_basis_vec hEta11 k 0
+    exact hle _ (hfMemW k)
+  have hcPrimeNeZero : ∀ k, c' k ≠ 0 := fun k hk => by
+    have h1 := norm_smul_basis_vec hEta k 1
+    have h0 := norm_smul_basis_vec hEta k 0
     simp only [one_smul, zero_smul, map_one, map_zero] at h1 h0
     simp only [f, hk, zero_smul] at h1
     exact one_ne_zero (h1.symm.trans h0)
-  have height_condition_of_normalization : ∀ j k, b (l j (f k)) ≤ c j := fun j k => by
-    simpa [hf1 k] using (hc j).2 _ (hResult3 k)
+  have hValLFLe : ∀ j k, b (l j (f k)) ≤ c j := fun j k => by
+    simpa [hf1 k] using (hc j).2 _ (hfMemW k)
   have hS : ∀ i, ∃ S : Fin r → Ω, ∑ k, S k • e k = σ i := fun i => by
     rw [← Submodule.mem_span_range_iff_exists_fun, hSpan]
     exact (hσ i).1
-  choose S hSigmaAux14 using hS
+  choose S hDecomp50 using hS
   have hS1 : ∀ i k, b (S i k) ≤ 1 := fun i k => by
     refine le_trans ?_ (hσ i).2
-    rw [← hSigmaAux14 i, hNear (S i)]
+    rw [← hDecomp50 i, hNear (S i)]
     exact Finset.le_sup (f := fun k => b (S i k)) (Finset.mem_univ k)
   let A := Matrix.detRowAlternating.compLinearMap (LinearMap.pi l)
   have hg : ∀ g : Fin s → Fin r, Function.Injective g →
       b (A (fun i => e (g i)) * ∏ k, c' k) ≤ ∏ j, c j := by
     intro g hgi
-    have hAAux5 : (∏ i, c' (g i)) * A (fun i => e (g i)) = A (fun i => f (g i)) := by
+    have hProdMulAEq : (∏ i, c' (g i)) * A (fun i => e (g i)) = A (fun i => f (g i)) := by
       rw [← smul_eq_mul]
       exact (A.toMultilinearMap.map_smul_univ _ _).symm
     rw [← Finset.prod_mul_prod_compl (Finset.univ.image g),
-      Finset.prod_image fun x _ y _ h => hgi h, ← mul_assoc, mul_comm (A _), hAAux5, map_mul, map_prod]
+      Finset.prod_image fun x _ y _ h => hgi h, ← mul_assoc, mul_comm (A _), hProdMulAEq, map_mul, map_prod]
     calc _ ≤ (∏ j, c j) * 1 :=
-          mul_le_mul' (valuation_det_le_prod _ c fun i j => height_condition_of_normalization j (g i))
-            (Finset.prod_le_one fun k _ => hCPrime2 k)
+          mul_le_mul' (valuation_det_le_prod _ c fun i j => hValLFLe j (g i))
+            (Finset.prod_le_one fun k _ => hbCPrimeLe k)
       _ = _ := mul_one _
-  have hDSum : D = ∑ g : Fin s → Fin r, (∏ i, S i (g i)) * A (fun i => e (g i)) := by
+  have hDEqSum : D = ∑ g : Fin s → Fin r, (∏ i, S i (g i)) * A (fun i => e (g i)) := by
     show A σ = _
-    have hLeS : σ = fun i => ∑ k, S i k • e k := funext fun i => (hSigmaAux14 i).symm
-    rw [hLeS]
+    have hSigmaEqSum : σ = fun i => ∑ k, S i k • e k := funext fun i => (hDecomp50 i).symm
+    rw [hSigmaEqSum]
     show A.toMultilinearMap _ = _
     rw [A.toMultilinearMap.map_sum]
     refine Finset.sum_congr rfl fun g _ => ?_
     rw [A.toMultilinearMap.map_smul_univ, smul_eq_mul]
     rfl
   have H : b (D * ∏ k, c' k) ≤ ∏ j, c j := by
-    rw [hDSum, Finset.sum_mul]
+    rw [hDEqSum, Finset.sum_mul]
     refine Valuation.map_sum_le _ fun g _ => ?_
     by_cases hgi : Function.Injective g
     · rw [mul_assoc, map_mul]
@@ -106,13 +106,13 @@ theorem drop_det_bound_step_holds : DropDetBoundStep := by
     · rw [A.map_eq_zero_of_not_injective (fun i => e (g i))
         fun h => hgi (Function.Injective.of_comp (f := e) h)]
       simp
-  have hDPos : (0 : ℝ) < b D := NNReal.coe_pos.2 (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff b).2 hD))
+  have hbDPos : (0 : ℝ) < b D := NNReal.coe_pos.2 (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff b).2 hD))
   have hbPos2 : ∀ k, (0 : ℝ) < b (c' k) := fun k =>
-    NNReal.coe_pos.2 (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff b).2 (hcPrime k)))
+    NNReal.coe_pos.2 (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff b).2 (hcPrimeNeZero k)))
   rw [map_mul, map_prod] at H
   have H' : (b D : ℝ) * ∏ k, (b (c' k) : ℝ) ≤ ∏ j, (c j : ℝ) := by exact_mod_cast H
-  have hl := Real.log_le_log (mul_pos hDPos (Finset.prod_pos fun k _ => hbPos2 k)) H'
-  rw [Real.log_mul hDPos.ne' (Finset.prod_pos fun k _ => hbPos2 k).ne',
+  have hl := Real.log_le_log (mul_pos hbDPos (Finset.prod_pos fun k _ => hbPos2 k)) H'
+  rw [Real.log_mul hbDPos.ne' (Finset.prod_pos fun k _ => hbPos2 k).ne',
     Real.log_prod fun k _ => (hbPos2 k).ne',
     Real.log_prod fun j _ => (NNReal.coe_pos.2 (hc j).1).ne'] at hl
   simp only [size2]

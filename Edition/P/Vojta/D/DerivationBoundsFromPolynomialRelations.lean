@@ -60,7 +60,7 @@ private lemma linear_map_bounds_of_monomial_bounds {σ τ : Type} (L : MvPolynom
 private lemma coeff_abs_sum_and_degree_pderiv_le {σ : Type} (i : σ) (P : MvPolynomial σ ℤ) :
     coeffL1Norm6 (pderiv i P) ≤ P.totalDegree * coeffL1Norm6 P ∧ (pderiv i P).totalDegree ≤ P.totalDegree := by
   simpa using linear_map_bounds_of_monomial_bounds (pderiv i).toLinearMap P P.totalDegree 0 fun s hs => by
-    have hdeg : Finsupp.degree s ≤ P.totalDegree := le_totalDegree hs
+    have hDegLe : Finsupp.degree s ≤ P.totalDegree := le_totalDegree hs
     have hsi : s i ≤ Finsupp.degree s := by
       simpa using Finsupp.degree_mono (show Finsupp.single i (s i) ≤ s from fun j => by
         by_cases h : j = i <;> simp [h])
@@ -68,11 +68,11 @@ private lemma coeff_abs_sum_and_degree_pderiv_le {σ : Type} (i : σ) (P : MvPol
     · change coeffL1Norm6 (pderiv i (monomial s (P.coeff s))) ≤ _
       simp only [pderiv_monomial, coeff_l1_norm_monomial5, Int.natAbs_mul, Int.natAbs_natCast]
       rw [mul_comm]
-      exact Nat.mul_le_mul_right _ (hsi.trans hdeg)
+      exact Nat.mul_le_mul_right _ (hsi.trans hDegLe)
     · change (pderiv i (monomial s (P.coeff s))).totalDegree ≤ P.totalDegree + 0
       rw [pderiv_monomial, add_zero]
       exact (totalDegree_monomial_le _ _).trans
-        ((Finsupp.degree_mono tsub_le_self).trans hdeg)
+        ((Finsupp.degree_mono tsub_le_self).trans hDegLe)
 
 private lemma coeff_l1_norm_rename_le4 {σ τ : Type} (f : σ → τ) (P : MvPolynomial σ ℤ) :
     coeffL1Norm6 (rename f P) ≤ coeffL1Norm6 P := by
@@ -138,16 +138,16 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
   have hpd : ∀ o, coeffL1Norm6 (pderiv o P) ≤ G g * 2 ^ G g ∧ (pderiv o P).totalDegree ≤ G g := fun o => by
     obtain ⟨h1, h2⟩ := coeff_abs_sum_and_degree_pderiv_le o P
     exact ⟨h1.trans (Nat.mul_le_mul hPb.1 hPb.2), h2.trans hPb.1⟩
-  have hPowBound8 : G g * 2 ^ G g ≤ 2 ^ L ∧ g * (G g * 2 ^ G g) ≤ 2 ^ L := by
+  have hPowBound : G g * 2 ^ G g ≤ 2 ^ L ∧ g * (G g * 2 ^ G g) ≤ 2 ^ L := by
     have h1 : G g * 2 ^ G g ≤ 2 ^ G g * 2 ^ G g := Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
     have h2 : g * (G g * 2 ^ G g) ≤ 2 ^ g * (2 ^ G g * 2 ^ G g) := Nat.mul_le_mul Nat.lt_two_pow_self.le h1
     rw [← pow_add] at h1 h2
     rw [← pow_add] at h2
     exact ⟨h1.trans (Nat.pow_le_pow_right two_pos (by omega)), h2.trans (Nat.pow_le_pow_right two_pos (by omega))⟩
-  have hBb : Bounded2 L B :=
+  have hBoundedB : Bounded2 L B :=
     ⟨(totalDegree_rename_le _ _).trans ((hpd none).2.trans (by omega)),
-      (coeff_l1_norm_rename_le4 _ _).trans ((hpd none).1.trans hPowBound8.1)⟩
-  have hNAux : Bounded2 L N := by
+      (coeff_l1_norm_rename_le4 _ _).trans ((hpd none).1.trans hPowBound.1)⟩
+  have hBoundedN : Bounded2 L N := by
     refine ⟨?_, ?_⟩
     · rw [totalDegree_neg]
       refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (totalDegree_mul _ _).trans ?_)
@@ -161,9 +161,9 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
             (coeff_abs_sum_mul_X_le _ _).trans ((coeff_l1_norm_rename_le4 _ _).trans (hpd _).1)
         _ = Fintype.card E.τ * (G g * 2 ^ G g) := by simp
         _ ≤ g * (G g * 2 ^ G g) := Nat.mul_le_mul_right _ hD.1
-        _ ≤ 2 ^ L := hPowBound8.2
+        _ ≤ 2 ^ L := hPowBound.2
   have hq : QuotOfSize2 L w (D x) :=
-    ⟨N, B, hNAux, hBb, by rw [hB]; exact hP1, by rw [hB, hN]; linear_combination hchain⟩
+    ⟨N, B, hBoundedN, hBoundedB, by rw [hB]; exact hP1, by rw [hB, hN]; linear_combination hchain⟩
   have hgg : g ≤ G g := by have := three_mul_add_one_le_growth hL.1 g; omega
   have hw : ∀ l, AlgOfSize2 L E.y (w l) := by
     rintro ((_ | i) | i)
@@ -171,10 +171,10 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
     · exact alg_of_size_mono2 ((hA E g x x hx hx).2.2.2.2.1 i) (by omega)
     · exact alg_of_size_mono2 (hD.2.2 i) (by omega)
   refine alg_of_size_mono2 ((hR E L _).1 w (D x) hw hq) ?_
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => by have := three_mul_add_one_le_growth hL.1 b; simp only [id]; omega
-  have h3 : G^[3] g ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num : 3 ≤ 99) g
-  have hGProperty2 : L ≤ G (G g) := by have := three_mul_add_one_le_growth hL.1 (G g); omega
-  calc G L ≤ G (G (G g)) := hL.1.1 hGProperty2
+  have hIdLe : id ≤ G := fun b => by have := three_mul_add_one_le_growth hL.1 b; simp only [id]; omega
+  have h3 : G^[3] g ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLe (by norm_num : 3 ≤ 99) g
+  have hLLe : L ≤ G (G g) := by have := three_mul_add_one_le_growth hL.1 (G g); omega
+  calc G L ≤ G (G (G g)) := hL.1.1 hLLe
     _ = G^[3] g := rfl
     _ ≤ G^[99] g := h3
     _ ≤ G' g := hL.2 g

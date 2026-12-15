@@ -22,10 +22,10 @@ private theorem eval_smul_of_isHomogeneous {p : MvPolynomial (Fin 2) F} {m : ℕ
   classical
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg := hp (mem_support_iff.mp hd)
+  have hpd := hp (mem_support_iff.mp hd)
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   have hw : Finsupp.weight 1 d = ∑ i ∈ d.support, d i := by simp [Finsupp.weight_apply, Finsupp.sum]
-  rw [← hdeg, hw]
+  rw [← hpd, hw]
   ring
 
 private theorem wedge_smul_smul2 (a b : F) (x y : Fin 2 → F) : wedge3 (a • x) (b • y) = a * b * wedge3 x y := by
@@ -75,12 +75,12 @@ private theorem projective_affine_coord_injective : Function.Injective (affineCo
   unfold affineCoordinate2 at h
   rw [← P.mk_rep, ← Q.mk_rep, Projectivization.mk_eq_mk_iff']
   split_ifs at h with hP hQ hQ
-  · have hQNonneg : Q.rep 0 ≠ 0 := fun h0 =>
+  · have hRepNe : Q.rep 0 ≠ 0 := fun h0 =>
       Q.rep_nonzero (by rw [eq_smul_infinity_of_snd_eq_zero hQ, h0, zero_smul])
     refine ⟨P.rep 0 / Q.rep 0, ?_⟩
     calc (P.rep 0 / Q.rep 0) • Q.rep = (P.rep 0 / Q.rep 0) • Q.rep 0 • ![1, 0] := by
           rw [← eq_smul_infinity_of_snd_eq_zero hQ]
-      _ = P.rep 0 • ![1, 0] := by rw [smul_smul, div_mul_cancel₀ _ hQNonneg]
+      _ = P.rep 0 • ![1, 0] := by rw [smul_smul, div_mul_cancel₀ _ hRepNe]
       _ = P.rep := (eq_smul_infinity_of_snd_eq_zero hP).symm
   · refine ⟨P.rep 1 / Q.rep 1, ?_⟩
     calc (P.rep 1 / Q.rep 1) • Q.rep = (P.rep 1 / Q.rep 1) • Q.rep 1 • ![Q.rep 0 / Q.rep 1, 1] := by
@@ -90,7 +90,7 @@ private theorem projective_affine_coord_injective : Function.Injective (affineCo
 
 theorem projective_bound_of_affine_bound : BoundFromAffineCount := by
   intro F _ δ f S B hS hB
-  have hCompat : affineCoordinate2 '' {P : Projectivization F (Fin 2 → F) | f.isPreperiodic P.rep} ⊆
+  have hImageSub : affineCoordinate2 '' {P : Projectivization F (Fin 2 → F) | f.isPreperiodic P.rep} ⊆
       insert none (Option.some '' S) := by
     rintro _ ⟨P, hP, rfl⟩
     unfold affineCoordinate2
@@ -102,7 +102,7 @@ theorem projective_bound_of_affine_bound : BoundFromAffineCount := by
   unfold HomogeneousMap2.preperiodicCountAtMost
   calc _ = (affineCoordinate2 '' {P : Projectivization F (Fin 2 → F) | f.isPreperiodic P.rep}).encard :=
         (projective_affine_coord_injective.encard_image _).symm
-    _ ≤ (insert none (Option.some '' S)).encard := Set.encard_le_encard hCompat
+    _ ≤ (insert none (Option.some '' S)).encard := Set.encard_le_encard hImageSub
     _ ≤ (Option.some '' S).encard + 1 := Set.encard_insert_le _ _
     _ = S.encard + 1 := by rw [(Option.some_injective F).encard_image]
     _ ≤ B + 1 := by gcongr

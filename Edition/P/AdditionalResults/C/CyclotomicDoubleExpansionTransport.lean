@@ -11,8 +11,7 @@ public import P.Consequences.B.BivariateQExpansionUniquenessAndShiftPart2
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
-    exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -43,10 +42,10 @@ private lemma IsAdmissibleData.triangularCoeff_conj_diag {t : ℕ × ℕ} {N₀ 
   have hconj := (H.2.2 ψ hψ).2.2.2.2.2.2.2.2.2
   let u : GL (Fin 2) (ZMod p) := ⟨!![1, 0; 0, s⁻¹], !![1, 0; 0, s], by
     simp [Matrix.one_fin_two, inv_mul_cancel₀ hs], by simp [Matrix.one_fin_two, mul_inv_cancel₀ hs]⟩
-  have hTriangle : upperTriangular a (s * b) d = !![1, 0; 0, s⁻¹] * upperTriangular a b d * !![1, 0; 0, s] := by
+  have hConjUpper : upperTriangular a (s * b) d = !![1, 0; 0, s⁻¹] * upperTriangular a b d * !![1, 0; 0, s] := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [upperTriangular] <;> field_simp
-  rw [triangularCoeff, triangularCoeff, hTriangle]
+  rw [triangularCoeff, triangularCoeff, hConjUpper]
   exact hconj u _ _
 
 private lemma IsAdmissibleData.truncatedSeries_map_galois {t : ℕ × ℕ} {N₀ m₀ : ℕ} {c : CoeffFamily p}
@@ -80,12 +79,12 @@ theorem IsAdmissibleData.doubleQExpansion_map_galois (H : IsAdmissibleData t N�
     simp only at h
     omega
   obtain ⟨k, hk⟩ := hbdd
-  obtain ⟨G, hG, hGSpec15⟩ := H.exists_galois_series ht hk
+  obtain ⟨G, hG, hGSpec⟩ := H.exists_galois_series ht hk
   have hψ' : (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s] : LevelSubspace p).IsAdmissible13 t := hψ.conj hs
   have h₁ := (hS.mul_diagonal_monomial k).unique2 (hG ψ hψ)
   have h₂ := (hS'.mul_diagonal_monomial k).unique2 (hG _ hψ')
   have h₃ := congrArg (MvPowerSeries.map σ.toRingHom) h₁
-  rw [map_mul, map_mul, H.truncatedSeries_map_galois hψ σ hs hσ, hGSpec15 σ s hs hσ ψ hψ, ← h₂,
+  rw [map_mul, map_mul, H.truncatedSeries_map_galois hψ σ hs hσ, hGSpec σ s hs hσ ψ hψ, ← h₂,
     MvPowerSeries.map_monomial, map_one] at h₃
   ext1 e
   have h₄ := congrArg

@@ -51,13 +51,13 @@ theorem exists_near_maximal_scaling (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodMat
     rintro _ ⟨Ω', c, M, s', -, -, -, rfl⟩
     rw [inv_le_iff_one_le_mul₀' p]
     exact one_le_pow_mul_norm_thetaNull d z s'
-  have rowSchedule : BddBelow N := ⟨_, lb⟩
+  have hBddBelow : BddBelow N := ⟨_, lb⟩
   have pos : 0 < sInf N := lt_of_lt_of_le (inv_pos.2 p) (le_csInf ne lb)
   obtain ⟨t, ⟨Ω', c, M, s', m, c0, e, rfl⟩, lt⟩ :=
     exists_lt_of_csInf_lt ne (show sInf N < 11 / 10 * sInf N by linarith)
-  refine ⟨Ω', c, M, s', m, c0, e, fun Ω'' c' M' s'' m' hCNeZero e' => ?_⟩
+  refine ⟨Ω', c, M, s', m, c0, e, fun Ω'' c' M' s'' m' hC0 e' => ?_⟩
   have h : sInf N ≤ ‖thetaValueVector r Ω''‖ :=
-    csInf_le rowSchedule ⟨Ω'', c' * c, M' * M, s'', m'.mul m, mul_ne_zero hCNeZero c0, by
+    csInf_le hBddBelow ⟨Ω'', c' * c, M' * M, s'', m'.mul m, mul_ne_zero hC0 c0, by
     rw [e', e]; simp [smul_smul], rfl⟩
   rw [e', norm_smul, m'.norm_map3 z] at h
   have := norm_nonneg c'
@@ -73,22 +73,22 @@ theorem exists_reduced_representative (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodM
   obtain ⟨U, u, k⟩ := exists_unimodular_reduced_form2 g (Ω₁.map Complex.im) hs (1 / 2) (by
     norm_num) (fun U u i => by
     obtain ⟨s₂, M₂, m₂, e₂⟩ := thetaNull_unimodular_transform d z s₁ u
-    obtain ⟨CommonField, M₃, s₃, m₃, e₃, i₃, r₃⟩ := exists_reduce_real_part d z s₂
-    obtain ⟨reducedIndex, c₄, M₄, s₄, m₄, n₄, hReduce4, e₄⟩ := thetaNull_rescaled_transform_exists d z s₃ i
-    have := h reducedIndex c₄ (M₄ * M₃ * M₂) s₄ ((m₄.mul m₃).mul m₂) hReduce4 (by rw [e₄, e₃, e₂]; rfl)
+    obtain ⟨gram3, M₃, s₃, m₃, e₃, i₃, r₃⟩ := exists_reduce_real_part d z s₂
+    obtain ⟨bound, c₄, M₄, s₄, m₄, n₄, hBoundSpec, e₄⟩ := thetaNull_rescaled_transform_exists d z s₃ i
+    have := h bound c₄ (M₄ * M₃ * M₂) s₄ ((m₄.mul m₃).mul m₂) hBoundSpec (by rw [e₄, e₃, e₂]; rfl)
     rw [← im_unimodular_conj, ← i₃, Matrix.map_apply]
-    have p : 0 < (CommonField i i).im := s₃.2.diag_pos (i := i)
-    have q : ‖CommonField i i‖ ^ 2 = (CommonField i i).re ^ 2 + (CommonField i i).im ^ 2 := by
+    have p : 0 < (gram3 i i).im := s₃.2.diag_pos (i := i)
+    have q : ‖gram3 i i‖ ^ 2 = (gram3 i i).re ^ 2 + (gram3 i i).im ^ 2 := by
       rw [Complex.sq_norm, Complex.normSq_apply]; ring
-    have a : 4 / 5 ≤ ‖CommonField i i‖ := by nlinarith
+    have a : 4 / 5 ≤ ‖gram3 i i‖ := by nlinarith
     have b := abs_le.1 (r₃ i i)
     by_contra k
     push Not at k
     nlinarith)
   obtain ⟨s₂, M₂, m₂, e₂⟩ := thetaNull_unimodular_transform d z s₁ u
-  obtain ⟨CommonField, M₃, s₃, m₃, e₃, i₃, r₃⟩ := exists_reduce_real_part d z s₂
+  obtain ⟨gram3, M₃, s₃, m₃, e₃, i₃, r₃⟩ := exists_reduce_real_part d z s₂
   obtain ⟨M', m', e'⟩ := ((m₃.mul m₂).mul m).exists_left_inverse z
-  refine ⟨CommonField, c⁻¹, M', ⟨⟨s₃, fun x => ?_⟩, fun i j => (r₃ i j).trans (by norm_num)⟩, m',
+  refine ⟨gram3, c⁻¹, M', ⟨⟨s₃, fun x => ?_⟩, fun i j => (r₃ i j).trans (by norm_num)⟩, m',
     inv_ne_zero c0, ?_⟩
   · have := k x
     rw [i₃, im_unimodular_conj]
@@ -146,16 +146,16 @@ theorem mem_thetaImage_of_mem_closure (d : 8 ∣ r) (z : r ≠ 0) {w : BoundedCo
     exact (eventually_mem_nhdsWithin.and this).exists
   obtain ⟨A, hA⟩ : ∃ A : ℝ, A = 2 ^ g * (‖w‖ + δ) := ⟨_, rfl⟩
   have A₀ : 0 < A := by rw [hA]; positivity
-  obtain ⟨C, auxiliaryOffset, hScaleBound11, hC⟩ := exists_compact_of_theta_lower_bound g d z (div_pos δ₀ A₀)
+  obtain ⟨C, hCPos, hCBound, hC⟩ := exists_compact_of_theta_lower_bound g d z (div_pos δ₀ A₀)
   have K : IsCompact ((fun q : ℂ × Matrix (Fin g) (Fin g) ℂ =>
     q.1 • thetaValueVector r q.2) '' Metric.closedBall 0 A ×ˢ C) :=
-    ((isCompact_closedBall 0 A).prod auxiliaryOffset).image_of_continuousOn (continuous_fst.continuousOn.smul
-      ((continuousOn_thetaNull g r).comp continuous_snd.continuousOn fun q a => hScaleBound11 _ a.2))
+    ((isCompact_closedBall 0 A).prod hCPos).image_of_continuousOn (continuous_fst.continuousOn.smul
+      ((continuousOn_thetaNull g r).comp continuous_snd.continuousOn fun q a => hCBound _ a.2))
   have m := closure_minimal (s := Metric.ball w δ ∩ {y | ∃ (Ω : _) (c : ℂ), IsNormalizedPeriodMatrix Ω ∧
     y = c • thetaValueVector r Ω}) ?_ K.isClosed
     (Metric.isOpen_ball.inter_closure ⟨Metric.mem_ball_self δ₀, h⟩)
   · obtain ⟨⟨c, Ω⟩, a, rfl⟩ := m
-    refine ⟨Ω, c, hScaleBound11 _ a.2, ?_, rfl⟩
+    refine ⟨Ω, c, hCBound _ a.2, ?_, rfl⟩
     rintro rfl
     obtain ⟨b, -, n⟩ := k (fun _ => ⟨0, Nat.pos_of_ne_zero z⟩, fun _ => ⟨0, Nat.pos_of_ne_zero z⟩)
     simp at n
@@ -258,11 +258,11 @@ theorem exists_computable_vanishing_order_bound : ∃ A : ℕ → ℕ, Computabl
     ∀ P : (BoundedCoordinatePair (Fin g) r → ℂ) → ℂ, Continuous P → (∀ (c : ℂ) y, P (c • y) = c ^ l * P y) →
       (∀ M, IsThetaConeSymmetry M → HasDiagonalVanishingOrder r (A (g + r) * (l + 1)) fun Ω =>
         P (M (thetaValueVector r Ω))) → ∀ Ω, IsPeriodMatrix Ω → P (thetaValueVector r Ω) = 0 := by
-  have k := (UniformCoordinateBounds.computable_monotone_const2 2).mul
-    (UniformCoordinateBounds.computable_monotone_id2.pow UniformCoordinateBounds.computable_monotone_id2)
-  have k' := (((UniformCoordinateBounds.computable_monotone_const2 32).mul k).add
-    (UniformCoordinateBounds.computable_monotone_const2 15)).pow UniformCoordinateBounds.computable_monotone_id2
-  have a := (k.mul (UniformCoordinateBounds.computable_monotone_id2.mul UniformCoordinateBounds.computable_monotone_id2)).mul k'
+  have k := (Computable3.computable_monotone_const2 2).mul
+    (Computable3.computable_monotone_id2.pow Computable3.computable_monotone_id2)
+  have k' := (((Computable3.computable_monotone_const2 32).mul k).add
+    (Computable3.computable_monotone_const2 15)).pow Computable3.computable_monotone_id2
+  have a := (k.mul (Computable3.computable_monotone_id2.mul Computable3.computable_monotone_id2)).mul k'
   refine ⟨_, a.1, a.2, fun g r l d z P c p o Ω s => ?_⟩
   obtain ⟨S, hS⟩ :=
     (isCompact_closedBall (0 : BoundedCoordinatePair (Fin g) r → ℂ) 1).exists_bound_of_continuousOn
@@ -363,12 +363,12 @@ theorem exists_computable_coeff_vanishing_bound : ∃ A : ℕ → ℕ, Computabl
       ∑ m, x m * thetaFourierCoefficient m (expPiI (1 / r ^ 2)) M = 0) → ∀ Ω, IsPeriodMatrix Ω → ∑ m,
         x m * ∏ j, thetaValueVector r Ω (m j) = 0 := by
   obtain ⟨A, a₁, a₂, h⟩ := exists_computable_vanishing_order_bound
-  have e : UniformCoordinateBounds.IsComputableMonotone fun n => (n + 1) ^ n * (n + 1) ^ n :=
-    (UniformCoordinateBounds.computable_monotone_id2.pow UniformCoordinateBounds.computable_monotone_id2).mul
-    (UniformCoordinateBounds.computable_monotone_id2.pow UniformCoordinateBounds.computable_monotone_id2)
-  have c := UniformCoordinateBounds.IsComputableMonotone.mul ⟨a₁,
-    a₂⟩ ((e.mul ((UniformCoordinateBounds.computable_monotone_const2 2).mul (UniformCoordinateBounds.computable_monotone_id2.pow
-    (UniformCoordinateBounds.computable_monotone_const2 2)))).pow e)
+  have e : Computable3.IsComputableMonotone fun n => (n + 1) ^ n * (n + 1) ^ n :=
+    (Computable3.computable_monotone_id2.pow Computable3.computable_monotone_id2).mul
+    (Computable3.computable_monotone_id2.pow Computable3.computable_monotone_id2)
+  have c := Computable3.IsComputableMonotone.mul ⟨a₁,
+    a₂⟩ ((e.mul ((Computable3.computable_monotone_const2 2).mul (Computable3.computable_monotone_id2.pow
+    (Computable3.computable_monotone_const2 2)))).pow e)
   refine ⟨_, c.1, c.2, fun g r l d z x hx Ω s => ?_⟩
   classical
   obtain ⟨f, c⟩ := finite_theta_symmetries_card_le (g := g) z
@@ -473,8 +473,8 @@ theorem linearIndependent_card_bound :
       LinearIndependent ℂ (fun a (u : thetaCone g r) => MvPolynomial.eval u.1 (P a)) →
         m ≤ (A (g + r) * (k + 1)) ^ finrank ℂ (ScalarSymmetricCoords g) := by
   obtain ⟨A, a₁, a₂, h⟩ := exists_computable_coeff_vanishing_bound
-  refine ⟨_, (((UniformCoordinateBounds.computable_monotone_const2 2).mul ⟨a₁, a₂⟩).add
-    (UniformCoordinateBounds.computable_monotone_const2 1)).1, fun g r d z k m P deg li => ?_⟩
+  refine ⟨_, (((Computable3.computable_monotone_const2 2).mul ⟨a₁, a₂⟩).add
+    (Computable3.computable_monotone_const2 1)).1, fun g r d z k m P deg li => ?_⟩
   choose x hx using fun a l => (homogeneous_eval_iff_sum_products id (fun v =>
     eval v (homogeneousComponent l (P a))) l).1
     ⟨_, homogeneousComponent_isHomogeneous l (P a), fun _ => rfl⟩

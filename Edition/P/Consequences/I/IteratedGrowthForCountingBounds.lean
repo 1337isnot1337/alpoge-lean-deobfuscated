@@ -37,37 +37,37 @@ theorem computable_iterate_jump2 (c : GrowthAmplificationComputable) {G : ℕ �
     rw [Function.iterate_succ_apply']
     exact c _ (computable_iterate_jump2 c h i)
 
-theorem computable_six_jump_bounds (c : GrowthAmplificationComputable) (e : WeakExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift) (assembled_and_closing_hold : Curves2.QuantitativeIntegralAndThueBounds)
+theorem computable_six_jump_bounds (c : GrowthAmplificationComputable) (e : WeakExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift) (curves : Curves2.QuantitativeIntegralAndThueBounds)
     (integral : Integral.QuantitativeIntegralAndThueBounds) : Computable sixJumpHeightBound ∧ Curves2.BoundedModelOfManyPoints sixJumpHeightBound ∧
       Integral.rationalIntegralPointBoundWith (sixJumpHeightBound 0) ∧ Integral.scalingHeightBoundWith sixJumpHeightBound ∧ Integral.UniformPrimitiveThueSolutionBound sixJumpHeightBound := by
   have f : UnrestrictedDenseHeightBound (jump2^[1] weakAckermannBound) :=
     (fibre _ _ (iterated_lift_between_jumps e.1 0 1 0)).1 (e.2.2 _ fun _ => le_rfl).all.1
-  exact ⟨computable_iterate_jump2 c e.2.1 6, (assembled_and_closing_hold _ _ (iterated_lift_between_jumps e.1 1 5 0)).1 f,
+  exact ⟨computable_iterate_jump2 c e.2.1 6, (curves _ _ (iterated_lift_between_jumps e.1 1 5 0)).1 f,
     (integral _ _ (iterated_lift_between_jumps e.1 1 1 4)).1 f⟩
 
 theorem seven_jump_bounds_of_frames {G : ℕ → ℕ} (h : Good G) (frames : DegreeBoundStatement G G) (fibre : FibreBoundsUnderOneLift)
-    (assembled_and_closing_hold : Curves2.QuantitativeIntegralAndThueBounds) (integral : Integral.QuantitativeIntegralAndThueBounds) (partialFixed : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) :
+    (curves : Curves2.QuantitativeIntegralAndThueBounds) (integral : Integral.QuantitativeIntegralAndThueBounds) (auxBounds : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) :
     Curves2.UniformPointCountBound (jump2^[7] G) ∧ Curves2.UniformAffineZeroCountBound (jump2^[7] G) ∧
       Integral.integralPointBoundWith (jump2^[7] G) ∧ Integral.numberFieldThueBoundWith (jump2^[7] G) ∧
       ConjugateSquareBounds.RationalDistanceStructureAt (jump2^[7] G 0) ∧ ConjugateSquareBounds.GeneralPositionBoundAt (jump2^[7] G 0) := by
   have j₁ : IteratedLift 1 G (jump2^[1] G) := iterated_lift_between_jumps h 0 1 0
   have hLiftBase3 : IteratedLift 1 G (jump2^[6] G) := iterated_lift_between_jumps h 0 1 5
-  have hLiftAux : IteratedLift 5 (jump2^[1] G) (jump2^[6] G) := iterated_lift_between_jumps h 1 5 0
-  have hLiftFive : IteratedLift 5 (jump2^[1] G) (jump2^[7] G) := iterated_lift_between_jumps h 1 5 1
+  have hLiftOneSix : IteratedLift 5 (jump2^[1] G) (jump2^[6] G) := iterated_lift_between_jumps h 1 5 0
+  have hLiftOneSeven : IteratedLift 5 (jump2^[1] G) (jump2^[7] G) := iterated_lift_between_jumps h 1 5 1
   have hLiftLast : IteratedLift 1 (jump2^[6] G) (jump2^[7] G) := iterated_lift_between_jumps h 6 1 0
   have f₁ := (fibre _ _ j₁).2 frames
   have f₆ := (fibre _ _ hLiftBase3).2 frames
-  have c₆ := (assembled_and_closing_hold _ _ hLiftAux).2 f₁
-  have hC7 := (assembled_and_closing_hold _ _ hLiftFive).2 f₁
+  have c₆ := (curves _ _ hLiftOneSix).2 f₁
+  have hIffApp := (curves _ _ hLiftOneSeven).2 f₁
   have i₇ := integral _ _ hLiftLast
-  exact ⟨hC7.1, hC7.2, i₇.2.1 f₆, i₇.2.2 c₆.2, partialFixed _ _ hLiftLast f₆ c₆.1 c₆.2⟩
+  exact ⟨hIffApp.1, hIffApp.2, i₇.2.1 f₆, i₇.2.2 c₆.2, auxBounds _ _ hLiftLast f₆ c₆.1 c₆.2⟩
 
-theorem computable_seven_jump_bounds (c : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift) (assembled_and_closing_hold : Curves2.QuantitativeIntegralAndThueBounds)
-    (integral : Integral.QuantitativeIntegralAndThueBounds) (partialFixed : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) : Computable sevenJumpCountBound ∧
+theorem computable_seven_jump_bounds (c : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) (fibre : FibreBoundsUnderOneLift) (curves : Curves2.QuantitativeIntegralAndThueBounds)
+    (integral : Integral.QuantitativeIntegralAndThueBounds) (auxBounds : ConjugateSquareBounds.QuantitativeIntegralAndThueBounds) : Computable sevenJumpCountBound ∧
       Curves2.UniformPointCountBound sevenJumpCountBound ∧ Curves2.UniformAffineZeroCountBound sevenJumpCountBound ∧
       Integral.integralPointBoundWith sevenJumpCountBound ∧ Integral.numberFieldThueBoundWith sevenJumpCountBound ∧
       ConjugateSquareBounds.RationalDistanceStructureAt (sevenJumpCountBound 0) ∧ ConjugateSquareBounds.GeneralPositionBoundAt (sevenJumpCountBound 0) := by
   unfold sevenJumpCountBound
-  exact ⟨computable_iterate_jump2 c e.2.1 7, seven_jump_bounds_of_frames e.1 (e.2.2 _ fun _ => le_rfl).all.1 fibre assembled_and_closing_hold integral partialFixed⟩
+  exact ⟨computable_iterate_jump2 c e.2.1 7, seven_jump_bounds_of_frames e.1 (e.2.2 _ fun _ => le_rfl).all.1 fibre curves integral auxBounds⟩
 
 end ArithmeticResults.CountingAndHeightBounds

@@ -120,8 +120,8 @@ theorem exists_shortest_lattice_vector {d : ℕ} (b : Fin d → E) (hb : LinearI
     have h3 : |c i| ≤ (N : ℤ) := by exact_mod_cast h2
     exact Finset.mem_Icc.mpr (abs_le.mp h3)
   have hNonzero : T.Nonempty := ⟨b ⟨0, hd⟩, subset_span ⟨_, rfl⟩, hb.ne_zero _, le_rfl⟩
-  obtain ⟨v, ⟨hWitness, hNz2, hNormVLe⟩, hNormMinimal⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hNonzero
-  refine ⟨v, hWitness, hNz2, fun x hx hx0 => ?_⟩
+  obtain ⟨v, ⟨hWitness, hVNeZero5, hNormVLe⟩, hNormMinimal⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hNonzero
+  refine ⟨v, hWitness, hVNeZero5, fun x hx hx0 => ?_⟩
   by_cases hxR : ‖x‖ ≤ R
   · exact hNormMinimal x ⟨hx, hx0, hxR⟩
   · exact hNormVLe.trans (le_of_not_ge hxR)
@@ -141,7 +141,7 @@ theorem extend_primitive_lattice_vector {d : ℕ} (b : Fin (d + 1) → E) (hb : 
         b' 0 = v := by
   classical
   have hLinIndep : LinearIndependent ℤ b := hb.restrict_scalars' ℤ
-  have hNz2 : v ≠ 0 := by
+  have hVNeZero5 : v ≠ 0 := by
     rintro rfl
     obtain ⟨m, hm⟩ := hprim (1 / 2) (by simp)
     have h2 : (2 : ℝ) * m = 1 := by rw [← hm]; norm_num
@@ -157,7 +157,7 @@ theorem extend_primitive_lattice_vector {d : ℕ} (b : Fin (d + 1) → E) (hb : 
       rw [Fin.sum_univ_one] at hg
       have hg' := congrArg Subtype.val hg
       rw [Submodule.coe_smul, ← Int.cast_smul_eq_zsmul ℝ, ZeroMemClass.coe_zero] at hg'
-      exact_mod_cast (smul_eq_zero.mp hg').resolve_right hNz2
+      exact_mod_cast (smul_eq_zero.mp hg').resolve_right hVNeZero5
     have h1 := finrank_span_eq_card hli
     rw [Set.range_const, Fintype.card_fin] at h1
     rw [← h1, finrank_eq_card_basis bN, Fintype.card_fin]
@@ -177,7 +177,7 @@ theorem extend_primitive_lattice_vector {d : ℕ} (b : Fin (d + 1) → E) (hb : 
     exact this
   have hu0 : (u : ℝ) ≠ 0 := by
     rintro h
-    exact hNz2 (by rw [hvu, h, zero_smul])
+    exact hVNeZero5 (by rw [hvu, h, zero_smul])
   have hunit : IsUnit u := by
     obtain ⟨m, hm⟩ := hprim (u : ℝ)⁻¹ (by
         rw [hvu, smul_smul, inv_mul_cancel₀ hu0, one_smul]; exact (bM j).2)
@@ -186,14 +186,14 @@ theorem extend_primitive_lattice_vector {d : ℕ} (b : Fin (d + 1) → E) (hb : 
     exact ⟨⟨u, m, huMul, by rw [mul_comm]; exact huMul⟩, rfl⟩
   let b'' := (bM.reindex (Equiv.swap 0 j)).isUnitSMul (w := fun i => if i = 0 then u else 1)
     (fun i => by by_cases h : i = 0 <;> simp [h, hunit])
-  have hSpan : span ℤ (Set.range fun i => (b'' i : E)) = span ℤ (Set.range b) := by
+  have hSpanEq59 : span ℤ (Set.range fun i => (b'' i : E)) = span ℤ (Set.range b) := by
     rw [Set.range_comp' Subtype.val b'',
       show Subtype.val '' Set.range b'' = (span ℤ (Set.range b)).subtype '' Set.range b'' from rfl,
       Submodule.span_image, b''.span_eq, Submodule.map_top, Submodule.range_subtype]
   refine ⟨fun i => (b'' i : E), ?_, ?_, ?_⟩
-  · rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← span_span_of_tower ℤ, hSpan,
+  · rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← span_span_of_tower ℤ, hSpanEq59,
       span_span_of_tower, finrank_span_eq_card hb]
-  · exact hSpan
+  · exact hSpanEq59
   · simp only [b'', Basis.isUnitSMul_apply, Basis.reindex_apply, Equiv.symm_swap,
         Equiv.swap_apply_left,
       ↓reduceIte]
@@ -242,7 +242,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
   | zero => intro b hb; exact ⟨b, hb, rfl, fun i => i.elim0⟩
   | succ d ih =>
     intro b hb
-    obtain ⟨v, hFactorEq, hNz2, hvSpec⟩ := exists_shortest_lattice_vector b hb d.succ_pos
+    obtain ⟨v, hFactorEq, hVNeZero5, hvSpec⟩ := exists_shortest_lattice_vector b hb d.succ_pos
     have hprim : ∀ t : ℝ, t • v ∈ span ℤ (Set.range b) → ∃ m : ℤ, t = m := by
       intro t ht
       refine ⟨round t, ?_⟩
@@ -250,13 +250,13 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
         rw [sub_smul, Int.cast_smul_eq_zsmul]
         exact sub_mem ht (smul_mem _ _ hFactorEq)
       by_contra hNonzero
-      have h1 := hvSpec _ hw (smul_ne_zero (sub_ne_zero.2 hNonzero) hNz2)
+      have h1 := hvSpec _ hw (smul_ne_zero (sub_ne_zero.2 hNonzero) hVNeZero5)
       rw [norm_smul, Real.norm_eq_abs] at h1
       have h2 := abs_sub_round t
-      have h3 : 0 < ‖v‖ := norm_pos_iff.2 hNz2
+      have h3 : 0 < ‖v‖ := norm_pos_iff.2 hVNeZero5
       nlinarith
-    obtain ⟨b', hb', hSpan, hbPrim⟩ := extend_primitive_lattice_vector b hb v hFactorEq hprim
-    rw [← hSpan] at hFactorEq hvSpec hprim
+    obtain ⟨b', hb', hSpanEq59, hbPrim⟩ := extend_primitive_lattice_vector b hb v hFactorEq hprim
+    rw [← hSpanEq59] at hFactorEq hvSpec hprim
     have hProjLinIndep : LinearIndependent ℝ fun j : Fin d => projectOff v (b' j.succ) := by
       rw [Fintype.linearIndependent_iff] at hb' ⊢
       intro g hg
@@ -275,7 +275,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       | mem y hy =>
         obtain ⟨k, rfl⟩ := hy
         cases k using Fin.cases with
-        | zero => rw [hbPrim, projectOff_self hNz2]; exact zero_mem _
+        | zero => rw [hbPrim, projectOff_self hVNeZero5]; exact zero_mem _
         | succ j => exact subset_span ⟨j, rfl⟩
       | zero => rw [map_zero]; exact zero_mem _
       | add y z _ _ hy hz => rw [map_add]; exact add_mem hy hz
@@ -323,13 +323,13 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       intro g hg
       have hProjEq := congrArg (projectOff v) hg
       rw [map_sum, Fin.sum_univ_succ, map_zero] at hProjEq
-      simp only [map_smul, hB0, hBs, projectOff_self hNz2, hIH3, smul_zero, zero_add] at hProjEq
+      simp only [map_smul, hB0, hBs, projectOff_self hVNeZero5, hIH3, smul_zero, zero_add] at hProjEq
       have hs := Fintype.linearIndependent_iff.1 hcLinIndep _ hProjEq
       rw [Fin.sum_univ_succ] at hg
       simp only [hB0, hs, zero_smul, Finset.sum_const_zero, add_zero] at hg
       intro k
       cases k using Fin.cases with
-      | zero => exact (smul_eq_zero.1 hg).resolve_right hNz2
+      | zero => exact (smul_eq_zero.1 hg).resolve_right hVNeZero5
       | succ j => exact hs j
     have hGramZero : gramSchmidt ℝ B 0 = v := by rw [← hB0]; exact gramSchmidt_bot ℝ B
     have hGramSucc : ∀ j, gramSchmidt ℝ B j.succ = gramSchmidt ℝ c' j := by
@@ -338,7 +338,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       congr 1
       funext k
       rw [hB0, hBs, ← projectOff_apply, hIH3]
-    refine ⟨B, hBLinIndep, hSpanEq.trans hSpan, fun i x hx hxS y hy => ?_⟩
+    refine ⟨B, hBLinIndep, hSpanEq.trans hSpanEq59, fun i x hx hxS y hy => ?_⟩
     rw [hSpanEq] at hx
     cases i using Fin.cases with
     | zero =>
@@ -361,7 +361,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
         refine (span_le.2 ?_) hz'
         rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
         cases k using Fin.cases with
-        | zero => rw [hB0, projectOff_self hNz2]; exact zero_mem _
+        | zero => rw [hB0, projectOff_self hVNeZero5]; exact zero_mem _
         | succ k => rw [hBs, hIH3]; exact subset_span ⟨k, Fin.succ_lt_succ_iff.1 hk, rfl⟩
       have hpre : ∀ z, projectOff v z ∈ span ℝ (c' '' Set.Iio j) →
           z ∈ span ℝ (B '' Set.Iio j.succ) := by
@@ -377,7 +377,7 @@ theorem exists_projection_reduced_basis : projectionReducedBasisExistence := by
       calc ‖gramSchmidt ℝ c' j‖ ≤ ‖projectOff v x - projectOff v y‖ :=
             hcGram j _ (hProjMemSpan x hx) (fun h => hxS (hpre x h)) _ (hProjSpanMem y hy)
         _ = ‖projectOff v (x - y)‖ := by rw [map_sub]
-        _ ≤ ‖x - y‖ := norm_projectOff_le hNz2 _
+        _ ≤ ‖x - y‖ := norm_projectOff_le hVNeZero5 _
 
 end ArithmeticCore.NumberFields
 

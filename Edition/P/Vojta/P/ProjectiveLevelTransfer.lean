@@ -39,7 +39,7 @@ theorem projective_level_transfer (additionLawsExistIff : stages2.ProductFormula
     (R : Matrix β' β' ℚ) (e : β' ≃ β) {G G' : ℝ} (hG : G' ≤ G) (hV : V'.submatrix id j = P * V)
     (hU : U'.submatrix id j = Q * V + R * U.submatrix e id) (hR : R.det ≠ 0) (h : DeterminantDecayBound (x' ∘ j) V U G) :
     DeterminantDecayBound x' V' U' G' := by
-  obtain ⟨o, ho, hGNonneg, hC⟩ := h
+  obtain ⟨o, ho, hoProp, hC⟩ := h
   obtain ⟨hfin, hsum, -⟩ := additionLawsExistIff.2.2 R.det hR
   refine ⟨fun w => o w + Real.log (placeNorm w R.det), (ho.union hfin).subset (Function.support_add _ _), ?_, ?_⟩
   · rw [finsum_add_distrib ho hfin, hsum, add_zero]
@@ -59,19 +59,19 @@ theorem projective_level_transfer (additionLawsExistIff : stages2.ProductFormula
       (((C' * P + C * Q).submatrix e.symm id * V + (C * R).submatrix e.symm e.symm * U) b) := by
     intro b
     have hb := sloped_witt_bound_comp j (hball (e.symm b))
-    have hAction4 : ((C' * P + C * Q).submatrix e.symm id * V + (C * R).submatrix e.symm e.symm * U) b =
+    have hEntryEq : ((C' * P + C * Q).submatrix e.symm id * V + (C * R).submatrix e.symm e.symm * U) b =
         (C' * V' + C * U') (e.symm b) ∘ j := by
       rw [hE]
       change (((C' * P + C * Q) * V + (C * R) * U.submatrix e id).submatrix e.symm id) b = _
       rw [← hM]
       rfl
-    rw [hAction4]
+    rw [hEntryEq]
     exact hb
-  have hDetAux4 := hC w _ _ key
-  rw [det_submatrix_equiv_self, det_mul, place_norm_mul2 additionLawsExistIff] at hDetAux4
+  have hDetKey := hC w _ _ key
+  rw [det_submatrix_equiv_self, det_mul, place_norm_mul2 additionLawsExistIff] at hDetKey
   have hpos := place_norm_pos2 additionLawsExistIff w hR
   rw [neg_add, Real.exp_add, Real.exp_neg (Real.log _), Real.exp_log hpos, ← div_eq_mul_inv, le_div_iff₀ hpos]
-  exact hDetAux4
+  exact hDetKey
 
 theorem projective_level_empty_iff {ι κ : Type} [Fintype κ] [DecidableEq κ] (x : ι → ℚ) (V : Matrix κ ι ℚ) (G : ℝ) :
     DeterminantDecayBound x V (emptyRowMatrix ι) G ↔ G ≤ 0 := by
@@ -93,27 +93,27 @@ theorem tangent_height_of_empty_base_level {ι κ : Type} [Fintype κ] [Decidabl
   obtain ⟨o, ho, hG, hC⟩ := h
   have hfin : (Function.support fun q : Nat.Primes => o (some q)).Finite :=
     ho.preimage (Option.some_injective _).injOn
-  have hlog : ∀ q : Nat.Primes, 0 < Real.log (q : ℕ) := fun q =>
+  have hLogPos : ∀ q : Nat.Primes, 0 < Real.log (q : ℕ) := fun q =>
     Real.log_pos (by exact_mod_cast q.2.one_lt)
   have hrows : ∀ (C : Matrix κ κ ℚ) a, ((0 : Matrix κ Empty ℚ) * emptyRowMatrix ι + C * V) a = (C * V) a := by
     intro C a
     simp
   refine ⟨hfin.toFinset, fun q => o (some q) / Real.log (q : ℕ), o none, fun q hq => ?_, ?_,
-    fun C hCNonneg => ⟨fun q hq => ?_, fun hq => ?_⟩⟩
+    fun C hC2 => ⟨fun q hq => ?_, fun hq => ?_⟩⟩
   · simp only [Set.Finite.mem_toFinset, Function.mem_support, not_not] at hq
     simp [hq]
   · rw [finsum_option hfin] at hG
-    rw [Finset.sum_congr rfl fun q _ => div_mul_cancel₀ _ (hlog q).ne',
+    rw [Finset.sum_congr rfl fun q _ => div_mul_cancel₀ _ (hLogPos q).ne',
       ← finsum_eq_sum_of_support_subset _ hfin.coe_toFinset.symm.subset]
     linarith
   · have : Fact (q : ℕ).Prime := ⟨q.2⟩
     have h1 := hC (some q) 0 C fun a => by rw [hrows]; exact hq a
     change ((padicNorm q C.det : ℚ) : ℝ) ≤ _ at h1
-    rw [padicNorm.eq_zpow_of_nonzero hCNonneg, Rat.cast_zpow, Rat.cast_natCast] at h1
-    have hqPos2 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
-    have h2 := Real.log_le_log (zpow_pos hqPos2 _) h1
+    rw [padicNorm.eq_zpow_of_nonzero hC2, Rat.cast_zpow, Rat.cast_natCast] at h1
+    have hqPos : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
+    have h2 := Real.log_le_log (zpow_pos hqPos _) h1
     rw [Real.log_zpow, Real.log_exp] at h2
-    rw [div_le_iff₀ (hlog q)]
+    rw [div_le_iff₀ (hLogPos q)]
     push_cast at h2
     linarith
   · have h1 := hC none 0 C fun a l => by
@@ -121,7 +121,7 @@ theorem tangent_height_of_empty_base_level {ι κ : Type} [Fintype κ] [Decidabl
       change |(((C * V) a l / x l : ℚ) : ℝ)| ≤ 1
       exact_mod_cast hq a l
     change |((C.det : ℚ) : ℝ)| ≤ _ at h1
-    have hpos : 0 < |((C.det : ℚ) : ℝ)| := abs_pos.2 (by exact_mod_cast hCNonneg)
+    have hpos : 0 < |((C.det : ℚ) : ℝ)| := abs_pos.2 (by exact_mod_cast hC2)
     have h2 := Real.log_le_log hpos h1
     rw [Real.log_exp] at h2
     linarith

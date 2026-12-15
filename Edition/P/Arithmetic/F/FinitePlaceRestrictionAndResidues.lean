@@ -136,16 +136,16 @@ theorem finitePlace_natCast_le_one4 {F : Type} [Field F] [NumberField F] (P : Fi
   have hna : IsNonarchimedean (fun x : F => P x) := fun x y => FinitePlace.add_le P x y
   exact IsNonarchimedean.apply_natCast_le_one (by simp) (by simp) hna
 
-theorem place_mul_exp_order_eq_one {F : Type} [Field F] [NumberField F] (hExt2 : PlaceNormFacts)
+theorem place_mul_exp_order_eq_one {F : Type} [Field F] [NumberField F] (hPlaceNorm : PlaceNormFacts)
     (P : FinitePlace F) {z : F}
     (hz : z ≠ 0) (hN : 0 < (Ideal.absNorm P.maximalIdeal.asIdeal : ℝ)) :
     P z * Real.exp (order P z * Real.log (Ideal.absNorm P.maximalIdeal.asIdeal)) = 1 := by
-  rw [(hExt2 F P).1 z hz, mul_comm (order P z : ℝ), ← Real.rpow_def_of_pos hN, Real.rpow_intCast,
+  rw [(hPlaceNorm F P).1 z hz, mul_comm (order P z : ℝ), ← Real.rpow_def_of_pos hN, Real.rpow_intCast,
       zpow_neg]
   exact inv_mul_cancel₀ (zpow_ne_zero _ hN.ne')
 
 theorem finitePlace_le_exp_mul_min {k F : Type} [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F]
-    (hExt2 : PlaceNormFacts) (hRLeP : ResidueCharacteristicFacts) (d : ℕ) (x₀ y : F) (e : FinitePlace F → ℤ)
+    (hPlaceNorm : PlaceNormFacts) (hRLeP : ResidueCharacteristicFacts) (d : ℕ) (x₀ y : F) (e : FinitePlace F → ℤ)
     (P : FinitePlace F) (π : k)
     (hπ : algebraMap k F π ≠ 0) (he : order P (algebraMap k F π) = e P)
     (hA : P y * P (algebraMap k F π) ≤
@@ -159,21 +159,21 @@ theorem finitePlace_le_exp_mul_min {k F : Type} [Field k] [NumberField k] [Field
   have hN : 0 < N := lt_of_lt_of_le (by exact_mod_cast hq.pos) hQConclusion
   set E : ℝ := Real.exp (e P * Real.log N) with hEDef6
   have hPiMulE : P (algebraMap k F π) * E = 1 := by
-    rw [hEDef6, ← he]; exact place_mul_exp_order_eq_one hExt2 P hπ hN
+    rw [hEDef6, ← he]; exact place_mul_exp_order_eq_one hPlaceNorm P hπ hN
   have hE : 0 < E := Real.exp_pos _
   have hy : P y = P y * P (algebraMap k F π) * E := by rw [mul_assoc, hPiMulE, mul_one]
   by_cases h : P (d.factorial : F) = 1
-  · have hqAux : d < q := by
+  · have hDegLt24 : d < q := by
       by_contra h'
       obtain ⟨m, hm⟩ := Nat.dvd_factorial hq.pos (not_lt.1 h')
       have hFactorialMap : P (d.factorial : F) = P q * P m := by rw [hm]; push_cast; exact map_mul P _ _
       have := mul_le_of_le_one_right (apply_nonneg P (q : F)) (finitePlace_natCast_le_one4 P m)
       linarith
-    obtain ⟨h1, h2⟩ := hB q hq hqAux hPowLe23
+    obtain ⟨h1, h2⟩ := hB q hq hDegLt24 hPowLe23
     by_cases hc : P x₀ = 1 ∧ P (1 - x₀) = 1
     · have hlt := h2 hc.1
       have hScaledMapLeOne : P (y * algebraMap k F π) * N ≤ P 1 :=
-        (hExt2 F P).2 _ 1 one_ne_zero (by rw [map_mul, map_one]; exact hlt)
+        (hPlaceNorm F P).2 _ 1 one_ne_zero (by rw [map_mul, map_one]; exact hlt)
       rw [map_mul, map_one] at hScaledMapLeOne
       have hExp4 : Real.exp (placeCostExponent d x₀ e P) = E * N⁻¹ := by
         simp only [placeCostExponent, h, hc, and_self, ite_true]
@@ -199,11 +199,11 @@ theorem finitePlace_le_exp_mul_min {k F : Type} [Field k] [NumberField k] [Field
       · exact h0
     have hmax : max 1 (P (d.factorial : F))⁻¹ = (P (d.factorial : F))⁻¹ :=
       max_eq_right ((one_le_inv₀ hpos).2 hlt.le)
-    have hAPos : (0 : ℝ) < 4 * d * 4 ^ d := by positivity
+    have hFourDPowPos : (0 : ℝ) < 4 * d * 4 ^ d := by positivity
     have hExp4 : Real.exp (placeCostExponent d x₀ e P) =
         E * ((4 * d * 4 ^ d) * (P (d.factorial : F))⁻¹) ^ d := by
       simp only [placeCostExponent, h, ite_false]
-      rw [Real.exp_sub, Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log hAPos,
+      rw [Real.exp_sub, Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log hFourDPowPos,
         Real.exp_log hpos, ← hNSpec, hEDef6]
       ring
     rw [hmax] at hA
@@ -214,7 +214,7 @@ end ResidueRatioBoundAssembly
 
 open ResidueRatioBoundAssembly in
 theorem residue_ratio_bound_assembly : ResidueRatioBoundAssembly := by
-  intro hGridContraction hExt2 hRLeP hAuxBound hScale hTS hLogLeS k F _ _ _ _ _ d x₀ hd hx0 hx1
+  intro hGridContraction hPlaceNorm hRLeP hAuxBound hScale hTS hLogLeS k F _ _ _ _ _ d x₀ hd hx0 hx1
   choose w hw using (hGridContraction k F (algebraMap k F)).1
   choose π hπ using (hGridContraction k F (algebraMap k F)).2.2
   set e : FinitePlace F → ℤ := fun P => order P (algebraMap k F (π (w P)))
@@ -230,17 +230,17 @@ theorem residue_ratio_bound_assembly : ResidueRatioBoundAssembly := by
         finrank ℚ F * (logarithmicRadical2 x₀ + logRootDiscriminant F) + finrank ℚ F * (10 * ((d : ℝ) + 1) ^ 3) := by ring
     rw [hsplit]
     exact add_le_add h1 h2
-  · intro P w' u c e' hWProperty hAlong hc hsym
+  · intro P w' u c e' hWProperty hSymmetry3 hc hsym
     have hw' : w' = w P := (hGridContraction k F (algebraMap k F)).2.1 P w' (w P) hWProperty (hw P)
     subst hw'
-    have hPiNeZero : π (w P) ≠ 0 := by
+    have hPiNe33 : π (w P) ≠ 0 := by
       intro h0
       have := hπ (w P)
       rw [h0] at this
       simp [order] at this
     obtain ⟨hA, hB⟩ := hAuxBound k F d x₀ P (w P) (π (w P)) u c e' hd hx0 hx1 (hw P)
-        (hπ (w P)) hAlong hc hsym
-    exact finitePlace_le_exp_mul_min hExt2 hRLeP d x₀ (residueRatio x₀ u) e P (π (w P)) ((map_ne_zero _).2 hPiNeZero) rfl hA hB
+        (hπ (w P)) hSymmetry3 hc hsym
+    exact finitePlace_le_exp_mul_min hPlaceNorm hRLeP d x₀ (residueRatio x₀ u) e P (π (w P)) ((map_ne_zero _).2 hPiNe33) rfl hA hB
 
 end ArithmeticCore.UniformExplicitBoundsForm
 
@@ -286,7 +286,7 @@ private theorem finite_place_int_cast_le_one5 {K : Type} [Field K] [NumberField 
     (finite_place_nonarchimedean2 v)
 
 theorem local_residue_estimate_reduction : LocalResidueEstimateReduction := by
-  intro hSB hExt2 k F _ _ _ _ _ d x₀ P w π u c e hd hx0 hx1 hExistsM hπ hAlong hc hint
+  intro hSB hPlaceNorm k F _ _ _ _ _ d x₀ P w π u c e hd hx0 hx1 hExistsM hπ hSymmetry3 hc hint
   obtain ⟨m, hm, hmSpec⟩ := hExistsM
   have hN1 : (1 : ℝ) < Ideal.absNorm w.maximalIdeal.asIdeal := by
     exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
@@ -296,14 +296,14 @@ theorem local_residue_estimate_reduction : LocalResidueEstimateReduction := by
   have hWNonneg : ∀ z : k, 0 ≤ w z := fun z => w.1.nonneg z
   have hPMulRatio : P (residueRatio x₀ u) * P (algebraMap k F π) = P (residueRatio x₀ (π • u)) := by
     rw [residue_ratio_smul, map_mul, mul_comm]
-  by_cases hPiNeZero : π = 0
-  · have h0 : P (algebraMap k F π) = 0 := by simp [hPiNeZero]
+  by_cases hPiNe33 : π = 0
+  · have h0 : P (algebraMap k F π) = 0 := by simp [hPiNe33]
     simp only [h0, mul_zero]
     have hb : 0 ≤ min (P x₀) (P (1 - x₀)) := le_min (hPNonneg _) (hPNonneg _)
     exact ⟨mul_nonneg (pow_nonneg (by positivity) _) hb, fun _ _ _ _ => ⟨hb, fun _ => zero_lt_one⟩⟩
   have hWPi : w π = N⁻¹ := by
-    rw [(hExt2 k w).1 π hPiNeZero, hπ, zpow_neg_one]
-  obtain ⟨γ, hγ⟩ := hAlong π
+    rw [(hPlaceNorm k w).1 π hPiNe33, hπ, zpow_neg_one]
+  obtain ⟨γ, hγ⟩ := hSymmetry3 π
   have hbound : ∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
       P.1 (algebraMap k F (directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) (π • u) f)) ≤ 1 := by
     intro f hf
@@ -329,13 +329,13 @@ theorem local_residue_estimate_reduction : LocalResidueEstimateReduction := by
       _ = 1 := inv_mul_cancel₀ hNPos.ne'
   obtain ⟨h1, h2⟩ := hSB k F P.1 d x₀ (π • u) γ hd hx0 hx1 hγ
       (Or.inl (finite_place_nonarchimedean2 P)) hbound
-  refine ⟨by rw [hPMulRatio]; exact h1, fun q hq hqAux hPowLe23 => ?_⟩
-  obtain ⟨h2a, h2b⟩ := h2 q hq hqAux hPowLe23
+  refine ⟨by rw [hPMulRatio]; exact h1, fun q hq hDegLt24 hPowLe23 => ?_⟩
+  obtain ⟨h2a, h2b⟩ := h2 q hq hDegLt24 hPowLe23
   refine ⟨by rw [hPMulRatio]; exact h2a, fun hx => ?_⟩
   rw [hPMulRatio]
   have hPFactorialOne : P (d.factorial : F) = 1 :=
     ArithmeticCore.UniformExplicitBoundsForm.natCast_eq_one_of_coprime F P.1 q d.factorial hq (finite_place_nonarchimedean2 P) hPowLe23
-      (by rw [hq.dvd_factorial, not_le]; exact hqAux)
+      (by rw [hq.dvd_factorial, not_le]; exact hDegLt24)
   have hWFactorialOne : w (d.factorial : k) = 1 := by
     have h := hmSpec (d.factorial : k)
     rw [map_natCast, hPFactorialOne] at h
@@ -351,13 +351,13 @@ theorem local_residue_estimate_reduction : LocalResidueEstimateReduction := by
       order w (MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f) := by
     have hProdNeZero : (d.factorial : k) ^ e * MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f ≠ 0 :=
       mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 d.factorial_ne_zero)) ha
-    have hNormFactor := (hExt2 k w).1 _ hProdNeZero
-    rw [map_mul, map_pow, hWFactorialOne, one_pow, one_mul, (hExt2 k w).1 _ ha] at hNormFactor
+    have hNormFactor := (hPlaceNorm k w).1 _ hProdNeZero
+    rw [map_mul, map_pow, hWFactorialOne, one_pow, one_mul, (hPlaceNorm k w).1 _ ha] at hNormFactor
     have := zpow_right_injective₀ hNPos hN1.ne' hNormFactor
     omega
   refine ⟨order w (MvPolynomial.aeval (lmulCharpolyCoeffs k d x₀) f), ?_, ?_⟩
   · change P _ = _
-    rw [hmSpec, (hExt2 k w).1 _ ha, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
+    rw [hmSpec, (hPlaceNorm k w).1 _ ha, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
   · change P _ < 1
     have h := hint f hf ha
     rw [directional_log_deriv_smul, hmSpec, show π * directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) u f -

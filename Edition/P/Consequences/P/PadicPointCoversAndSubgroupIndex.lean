@@ -49,7 +49,7 @@ private theorem neg_point_reducing_to_origin {W : WeierstrassCurve ℤ_[p]}
 
 open Classical in
 theorem index_bound_of_point_cover : CoverIndexBoundImplication := by
-  intro hErrorCard hGSize hHeightBound15 p _ W m hW ⟨S, T, hS, hT, hcov, hlen⟩
+  intro hErrorCard hGSize hHeightBound p _ W m hW ⟨S, T, hS, hT, hcov, hlen⟩
   have hsub : importedNonsingularPoints W ⊆ AddSubgroup.closure (importedNonsingularPoints W) :=
     AddSubgroup.subset_closure
   have hr (k : ℕ) : (0 : ℝ) < (p : ℝ) ^ (-(k : ℤ)) :=
@@ -60,10 +60,10 @@ theorem index_bound_of_point_cover : CoverIndexBoundImplication := by
     (T.map (originPointsWithXIn W)) ?_ ?_ ?_).imp_right fun h ↦ h.trans ?_
   · simp only [List.mem_map]
     rintro _ ⟨A, hA, rfl⟩ _ ⟨x₁, y₁, hc₁, hx₁, h₁, rfl⟩ _ ⟨x₂, y₂, hc₂, hx₂, h₂, rfl⟩
-    obtain ⟨hC2Le2, h₂', he⟩ := neg_point_reducing_to_origin hW hc₂ h₂
-    obtain ⟨k, hD, hN⟩ := hS A hA _ _ _ _ hc₁ hC2Le2 hx₁ hx₂
+    obtain ⟨hNonsing, h₂', he⟩ := neg_point_reducing_to_origin hW hc₂ h₂
+    obtain ⟨k, hD, hN⟩ := hS A hA _ _ _ _ hc₁ hNonsing hx₁ hx₂
     rw [sub_eq_add_neg, he]
-    refine hsub (hHeightBound15 p W _ _ _ _ h₁ h₂' _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inr ⟨?_, ?_⟩))
+    refine hsub (hHeightBound p W _ _ _ _ h₁ h₂' _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inr ⟨?_, ?_⟩))
     · exact_mod_cast (pow_dvd_iff_padic_norm_le _ k).1 hD
     · exact_mod_cast padic_norm_lower_of_succ_not_dvd hN
   · simp only [List.mem_map]
@@ -77,10 +77,10 @@ theorem index_bound_of_point_cover : CoverIndexBoundImplication := by
       have hy' : ¬ (p : ℤ_[p]) ^ (k + 1) ∣ y₁ - (-y₂ - W.a₁ * x₂ - W.a₃) := fun h =>
         (hk x₂ y₂ hc₂ hx₂).2 (by convert dvd_sub h hy using 1; ring)
       rw [sub_eq_add_neg, he]
-      refine hsub (hHeightBound15 p W _ _ _ _ h₁ h₂' _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inl ⟨hx, ?_⟩))
+      refine hsub (hHeightBound p W _ _ _ _ h₁ h₂' _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inl ⟨hx, ?_⟩))
       exact_mod_cast padic_norm_lower_of_succ_not_dvd hy'
     · right
-      refine hsub (hHeightBound15 p W _ _ _ _ h₁ h₂ _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inl ⟨hx, ?_⟩))
+      refine hsub (hHeightBound p W _ _ _ _ h₁ h₂ _ hW (hlt hc₁) (hlt hc₂) (hr k) (Or.inl ⟨hx, ?_⟩))
       exact_mod_cast padic_norm_lower_of_succ_not_dvd hy
   · intro g
     by_cases hg : g ∈ importedNonsingularPoints W

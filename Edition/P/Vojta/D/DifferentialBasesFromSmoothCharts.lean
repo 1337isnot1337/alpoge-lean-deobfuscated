@@ -48,12 +48,12 @@ private theorem localized_differential_basis {k A O K : Type} [Field k] [CommRin
       rw [IsScalarTower.algebraMap_apply A O K s, ← map_mul, IsLocalization.mk'_spec, map_one,
         map_one]
     have hf := map_differential_eq_basis_sum (K := K) β a hβ f
-    have hD3 := map_differential_eq_basis_sum (K := K) β a hβ s
+    have hLeibniz := map_differential_eq_basis_sum (K := K) β a hβ s
     rw [← hMulEq, Derivation.leibniz] at hf
     have key : algebraMap A K s • D k K (algebraMap O K o) =
         ∑ i, (algebraMap A K (β.repr (D k A f) i) - algebraMap O K o *
           algebraMap A K (β.repr (D k A s) i)) • D k K (algebraMap A K (a i)) := by
-      simp_rw [sub_smul, Finset.sum_sub_distrib, mul_smul, ← Finset.smul_sum, ← hD3]
+      simp_rw [sub_smul, Finset.sum_sub_distrib, mul_smul, ← Finset.smul_sum, ← hLeibniz]
       rw [← hf]; abel
     have hc : ∀ i, algebraMap O K ((algebraMap A O (β.repr (D k A f) i) - o * algebraMap A O
         (β.repr (D k A s) i)) * IsLocalization.mk' O 1 s) = (algebraMap A K s)⁻¹ *

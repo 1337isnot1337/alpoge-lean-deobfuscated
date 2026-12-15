@@ -55,12 +55,12 @@ theorem scaled_eisenstein_valuation_le_one {N : ℕ} (hb : ∀ a, (N : F) • b 
     (hc : c ∈ S.initialData6 l) {s : K} (hs : s ∈ S.localLattice E k l) (hN : N ≠ 0) {γ : Fin m → ℕ} (hγ : ∑ a, γ a < n)
     (i : ℕ) : l.valuation F ((N : F) ^ (n - 1) * (S.frame c).trivializedProductTraceCoeff k b γ i s) ≤ 1 := by
   classical
-  have hFourK := (mem_localLattice.1 hs).2 c hc
+  have hcSpec := (mem_localLattice.1 hs).2 c hc
   have hN' : (N : F) ≠ 0 := Nat.cast_ne_zero.2 hN
   have hy : ∀ a, (N : F) • (S.frame c).triv k (b a) ∈ (S.frame c).localIntegralClosure l := fun a => by
     rw [← map_smul]; exact (mem_localLattice.1 (hb a)).2 c hc
   have hxi : (S.frame c).triv k s * ∏ a, ((N : F) • (S.frame c).triv k (b a)) ^ γ a ∈ (S.frame c).localIntegralClosure l :=
-    mul_mem hFourK (prod_mem fun a _ => pow_mem (hy a) _)
+    mul_mem hcSpec (prod_mem fun a _ => pow_mem (hy a) _)
   have hxw : (S.frame c).triv k s * ∏ a, (S.frame c).triv k (b a) ^ γ a =
       ((N : F) ^ ∑ a, γ a)⁻¹ • ((S.frame c).triv k s * ∏ a, ((N : F) • (S.frame c).triv k (b a)) ^ γ a) := by
     rw [eq_inv_smul_iff₀ (pow_ne_zero _ hN')]
@@ -70,14 +70,14 @@ theorem scaled_eisenstein_valuation_le_one {N : ℕ} (hb : ∀ a, (N : F) • b 
     ← mul_assoc, ← pow_sub₀ _ hN' (by omega : ∑ a, γ a ≤ n - 1), map_mul, map_pow]
   exact mul_le_one' (pow_le_one' (valuation_natCast_le_one9 _) _) (Frame.trace_integral_coeffs hxi i)
 
-theorem eisenstein_abs_le_of_norm_bounds [Finite Φ] (hE : S.FrameBounds E k n D) (hB : n * D ≤ B) (hMul3 : ∀ a, b a ∈ E) {A : ℝ}
+theorem eisenstein_abs_le_of_norm_bounds [Finite Φ] (hE : S.FrameBounds E k n D) (hB : n * D ≤ B) (hBasisMem11 : ∀ a, b a ∈ E) {A : ℝ}
     (hA : 1 ≤ A) (hb : ∀ a, S.norm B k v (b a) ≤ A) {c : Φ} (hc : c ∈ S.parameterData v) {s : K} (hs : s ∈ E)
     {γ : Fin m → ℕ} (hγ : ∑ a, γ a < n) (i : ℕ) :
     v ((S.frame c).trivializedProductTraceCoeff k b γ i s) ≤ lagrangeCoeffConstant B * n * A ^ (n - 1) * S.norm B k v s := by
   classical
-  have hBounded3 : ∀ a, (S.frame c).HasPoleBound2 D ((S.frame c).triv k (b a)) := fun a => hE.isBounded c _ (hMul3 a)
+  have hBounded : ∀ a, (S.frame c).HasPoleBound2 D ((S.frame c).triv k (b a)) := fun a => hE.isBounded c _ (hBasisMem11 a)
   have hu : (S.frame c).HasPoleBound2 B ((S.frame c).triv k s * ∏ a, (S.frame c).triv k (b a) ^ γ a) :=
-    ((hE.isBounded c s hs).mul (Frame.degree_bound_prod_pow hBounded3 γ)).mono
+    ((hE.isBounded c s hs).mul (Frame.degree_bound_prod_pow hBounded γ)).mono
       (by nlinarith [Nat.mul_le_mul_right D (show ∑ a, γ a + 1 ≤ n by omega)])
   have hProdBound : (S.frame c).matrixHeight v B (∏ a, (S.frame c).triv k (b a) ^ γ a) ≤ A ^ (n - 1) := by
     refine (Frame.matrixHeight_prod_le _ _).trans ?_
@@ -92,12 +92,12 @@ theorem eisenstein_abs_le_of_norm_bounds [Finite Φ] (hE : S.FrameBounds E k n D
     (Frame.matrixHeight_mul_le _ _).trans
       (mul_le_mul (frame_norm_le_norm hc s) hProdBound (Frame.matrixHeight_nonneg _) (norm_nonneg2 s))
   have h0 : 0 ≤ lagrangeCoeffConstant B := zero_le_one.trans (one_le_lagrangeCoeffConstant B)
-  have hdeg : ((S.frame c).degree3 : ℝ) ≤ n := by exact_mod_cast hE.degree_le c
+  have hDegLe : ((S.frame c).degree3 : ℝ) ≤ n := by exact_mod_cast hE.degree_le c
   refine (hu.trace_coeff_place_le i).trans ?_
   calc lagrangeCoeffConstant B * (S.frame c).degree3 * (S.frame c).matrixHeight v B
         ((S.frame c).triv k s * ∏ a, (S.frame c).triv k (b a) ^ γ a)
       ≤ lagrangeCoeffConstant B * n * (S.norm B k v s * A ^ (n - 1)) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hdeg h0) hsup (Frame.matrixHeight_nonneg _)
+        mul_le_mul (mul_le_mul_of_nonneg_left hDegLe h0) hsup (Frame.matrixHeight_nonneg _)
           (mul_nonneg h0 (Nat.cast_nonneg _))
     _ = _ := by ring
 

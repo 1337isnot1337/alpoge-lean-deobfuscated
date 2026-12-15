@@ -18,9 +18,9 @@ theorem exists_transcendenceBasis_in_generators {z : Fin n → R} (tb : IsTransc
     ∃ z' : Fin n → R, IsTranscendenceBasis K z' ∧ ∀ k, z' k ∈ s := by
   have : Algebra.IsAlgebraic (Algebra.adjoin K s) R :=
     isAlgebraic_adjoin_iff_top.1 ⟨fun a => isAlgebraic_algebraMap (⟨a, h a⟩ : adjoin K s)⟩
-  obtain ⟨t, htu2, b⟩ := exists_isTranscendenceBasis_subset (R := K) s
+  obtain ⟨t, hTSubset, b⟩ := exists_isTranscendenceBasis_subset (R := K) s
   obtain ⟨e⟩ := Cardinal.eq.1 (tb.cardinalMk_eq b)
-  exact ⟨_, (isTranscendenceBasis_equiv e).2 b, fun k => htu2 (e k).2⟩
+  exact ⟨_, (isTranscendenceBasis_equiv e).2 b, fun k => hTSubset (e k).2⟩
 
 theorem ne_zero_of_transcendental3 {x : Fin N → R} (h : adjoin K {w | ∃ i j, w = x i / x j} = ⊤) {a : R} (t : Transcendental K a) : x ≠ 0 :=
   fun x0 => by

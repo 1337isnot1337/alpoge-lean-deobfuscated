@@ -59,14 +59,14 @@ theorem one_le_mul_norm_of_isGaussianWitness {C : Cone N n} {T : ℝ} {X : ℂ �
   obtain ⟨hfr, -, -, hL⟩ := h
   have h1 := (hfr z hz).2 0 0
   simp only [Fin.cons_zero, ite_true] at h1
-  have hLinearAux2 : ‖L z 0‖ ≤ T := (norm_le_pi_norm (L z) 0).trans (hL.2.1 z hz)
-  have hT : 0 ≤ T := (norm_nonneg _).trans hLinearAux2
+  have hNormL0 : ‖L z 0‖ ≤ T := (norm_le_pi_norm (L z) 0).trans (hL.2.1 z hz)
+  have hT : 0 ≤ T := (norm_nonneg _).trans hNormL0
   calc (1 : ℝ) = ‖L z 0 ⬝ᵥ X z‖ := by rw [h1]; simp
     _ ≤ ∑ i, ‖L z 0 i‖ * ‖X z i‖ := by
         unfold dotProduct
         exact (norm_sum_le _ _).trans (le_of_eq (by simp))
     _ ≤ ∑ _i : Fin N, T * ‖X z‖ := Finset.sum_le_sum fun i _ =>
-        mul_le_mul ((norm_le_pi_norm _ i).trans hLinearAux2) (norm_le_pi_norm _ i) (norm_nonneg _) hT
+        mul_le_mul ((norm_le_pi_norm _ i).trans hNormL0) (norm_le_pi_norm _ i) (norm_nonneg _) hT
     _ = (N * T) * ‖X z‖ := by simp [Finset.sum_const]; ring
 
 theorem dirichletEnergy_nonneg (X : ℂ → ComplexVec N) : 0 ≤ diskEnergy X :=
@@ -89,17 +89,17 @@ theorem bounded_z_smul_and_deriv_zero {T : ℝ} {b : ℂ → Fin n → ComplexVe
     ((norm_le_pi_norm (b w) j).trans (hb.2.1 w hw)).trans (le_abs_self T)
   refine ⟨⟨hV, fun z hz => ?_, ?_⟩, ?_⟩
   · rw [norm_smul]
-    have hLt : ‖z‖ ≤ 1 := by simpa using hz
+    have hzLe : ‖z‖ ≤ 1 := by simpa using hz
     have := hT z hz
     nlinarith [norm_nonneg z, norm_nonneg (b z j), abs_nonneg T, sq_nonneg T]
-  · have hPoint4 : ∀ w ∈ ball (0 : ℂ) 1,
+  · have hDerivSq : ∀ w ∈ ball (0 : ℂ) 1,
         ‖deriv (fun z => z • b z j) w‖ ^ 2 ≤ 2 * T ^ 2 + 2 * ‖deriv b w‖ ^ 2 := fun w hw => by
       have hw' := ball_subset_closedBall hw
-      have hDerivative : deriv (fun z => b z j) w = deriv b w j :=
+      have hDerivPi : deriv (fun z => b z j) w = deriv b w j :=
         (congrFun (deriv_pi fun i => (analyticAt_pi_iff.1 (hb.1 w hw') i).differentiableAt) j).symm
       have hw1 : ‖w‖ ≤ 1 := by simpa using hw'
       have h1 : ‖deriv (fun z => z • b z j) w‖ ≤ |T| + ‖deriv b w‖ := by
-        rw [hd w hw', hDerivative]
+        rw [hd w hw', hDerivPi]
         calc ‖w • deriv b w j + b w j‖ ≤ ‖w‖ * ‖deriv b w j‖ + ‖b w j‖ := by
               rw [← norm_smul]; exact norm_add_le _ _
           _ ≤ 1 * ‖deriv b w‖ + |T| := by
@@ -113,16 +113,16 @@ theorem bounded_z_smul_and_deriv_zero {T : ℝ} {b : ℂ → Fin n → ComplexVe
     have hi1 : IntegrableOn (fun w => ‖deriv (fun z => z • b z j) w‖ ^ 2) (ball (0 : ℂ) 1) :=
       ((hV.deriv.continuousOn.norm.pow 2).integrableOn_compact (isCompact_closedBall 0 1)).mono_set
         ball_subset_closedBall
-    have hDivUpper : IntegrableOn (fun w => ‖deriv b w‖ ^ 2) (ball (0 : ℂ) 1) :=
+    have hIntegrable : IntegrableOn (fun w => ‖deriv b w‖ ^ 2) (ball (0 : ℂ) 1) :=
       ((hb.1.deriv.continuousOn.norm.pow 2).integrableOn_compact (isCompact_closedBall 0 1)).mono_set
         ball_subset_closedBall
     have hc : IntegrableOn (fun _ : ℂ => 2 * T ^ 2) (ball (0 : ℂ) 1) := integrableOn_const measure_ball_lt_top.ne
-    have hmono := setIntegral_mono_on hi1 (hc.add (hDivUpper.const_mul 2)) measurableSet_ball hPoint4
+    have hmono := setIntegral_mono_on hi1 (hc.add (hIntegrable.const_mul 2)) measurableSet_ball hDerivSq
     simp only [Pi.add_apply] at hmono
-    rw [integral_add hc (hDivUpper.const_mul 2), setIntegral_const,
+    rw [integral_add hc (hIntegrable.const_mul 2), setIntegral_const,
       integral_const_mul] at hmono
-    have hNormProd : volume.real (ball (0 : ℂ) 1) = (volume (ball (0 : ℂ) 1)).toReal := rfl
-    rw [hNormProd, smul_eq_mul] at hmono
+    have hVolReal : volume.real (ball (0 : ℂ) 1) = (volume (ball (0 : ℂ) 1)).toReal := rfl
+    rw [hVolReal, smul_eq_mul] at hmono
     have := hb.2.2
     nlinarith [le_abs_self T, abs_nonneg T]
   · rw [hd 0 (by simp)]
@@ -144,18 +144,18 @@ theorem disc_rescaling_invariants (hWeightNorm2 : FormRepresentationInput) (hGra
     (∀ x, (∃ c : ℂ, Y 0 = c • x) → C.IsAdmissibleDisc x (fun z => e z • Y z)) ∧
     C.weightedGreenEnergy δ φ (fun z => e z • Y z) = C.weightedGreenEnergy δ φ Y ∧
     projectiveMetricSq (e 0 • Y 0) (deriv (fun z => e z • Y z) 0) = projectiveMetricSq (Y 0) (deriv Y 0) := by
-  have hDataZ : AnalyticOnNhd ℂ (fun z => e z • Y z) (closedBall 0 1) := he.smul hY
+  have hAnalytic : AnalyticOnNhd ℂ (fun z => e z • Y z) (closedBall 0 1) := he.smul hY
   have hZC : ∀ z ∈ closedBall (0 : ℂ) 1, e z • Y z ∈ C.periodPoints2 := fun z hz =>
     ⟨smul_ne_zero (he0 z hz) (hYPeriod z hz).1, fun j => eval_smul_eq_zero (C.homogeneous j) ((hYPeriod z hz).2 j) _⟩
   have hd : ∀ z ∈ closedBall (0 : ℂ) 1,
       deriv (fun z => e z • Y z) z = e z • deriv Y z + deriv e z • Y z := fun z hz =>
     deriv_smul (he z hz).differentiableAt (hY z hz).differentiableAt
   have h0 : (0 : ℂ) ∈ closedBall (0 : ℂ) 1 := by simp
-  refine ⟨fun x ⟨c, hc⟩ => ⟨⟨fun z hz => (hDataZ z (ball_subset_closedBall hz)).differentiableAt.differentiableWithinAt,
+  refine ⟨fun x ⟨c, hc⟩ => ⟨⟨fun z hz => (hAnalytic z (ball_subset_closedBall hz)).differentiableAt.differentiableWithinAt,
       fun z hz => hZC z (ball_subset_closedBall hz)⟩, ⟨e 0 * c, by simp [hc, mul_smul]⟩, ?_⟩, ?_, ?_⟩
   · have hcont : ContinuousOn (fun z => normSq2 (deriv (fun z => e z • Y z) z) / normSq2 (e z • Y z)) (closedBall 0 1) :=
-      (continuous_normSq5.comp_continuousOn hDataZ.deriv.continuousOn).div
-        (continuous_normSq5.comp_continuousOn hDataZ.continuousOn) fun z hz => (normSq_pos11 (hZC z hz).1).ne'
+      (continuous_normSq5.comp_continuousOn hAnalytic.deriv.continuousOn).div
+        (continuous_normSq5.comp_continuousOn hAnalytic.continuousOn) fun z hz => (normSq_pos11 (hZC z hz).1).ne'
     exact (hcont.integrableOn_compact (isCompact_closedBall 0 1)).mono_set ball_subset_closedBall
   · obtain ⟨b, hb⟩ := (hWeightNorm2 N n C δ φ hφ).2.1
     unfold MetricCone3.weightedGreenEnergy

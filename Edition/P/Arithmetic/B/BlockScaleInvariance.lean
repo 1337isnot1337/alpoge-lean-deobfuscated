@@ -50,26 +50,26 @@ theorem log_deriv_det_block_scale (S : System) (Λ : Set (S.σ ⊕ S.ν)) {F : T
     (hI : S.β ∘ I = S.β ∘ Sum.inl) (hIndexJ : S.β ∘ J = S.β ∘ Sum.inl) :
     weightedMinor Λ (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) I J =
       weightedMinor Λ x v I J := by
-  have hDetAux4 : (Matrix.of fun s t => c (S.β (I t)) / c (S.β (.inl s)) * v s (I t)).det =
+  have hDetEq : (Matrix.of fun s t => c (S.β (I t)) / c (S.β (.inl s)) * v s (I t)).det =
       (Matrix.of fun s t => v s (I t)).det := by
     have hM : (Matrix.of fun s t => c (S.β (I t)) / c (S.β (.inl s)) * v s (I t)) =
         Matrix.diagonal (fun s => (c (S.β (.inl s)))⁻¹) * (Matrix.of fun s t => v s (I t)) *
           Matrix.diagonal (fun t => c (S.β (.inl t))) := by
       ext s t
-      have hLimitAux : S.β (I t) = S.β (.inl t) := congrFun hI t
-      simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hLimitAux]
+      have hIt : S.β (I t) = S.β (.inl t) := congrFun hI t
+      simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hIt]
       ring
     rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal, mul_comm, ← mul_assoc,
       ← Finset.prod_mul_distrib]
     simp [hc]
   simp only [weightedMinor]
-  rw [hDetAux4]
+  rw [hDetEq]
   congr 1
   refine Finset.prod_congr rfl fun t _ => ?_
   split_ifs
-  · have hLimitAux : S.β (I t) = S.β (.inl t) := congrFun hI t
+  · have hIt : S.β (I t) = S.β (.inl t) := congrFun hI t
     have hJt : S.β (J t) = S.β (.inl t) := congrFun hIndexJ t
-    rw [hLimitAux, hJt, mul_div_mul_left _ _ (hc _)]
+    rw [hIt, hJt, mul_div_mul_left _ _ (hc _)]
   · rfl
 
 theorem det_log_height_block_scale (S : System) (Λ : Set (S.σ ⊕ S.ν)) {F : Type} [Field F] [NumberField F] {c : S.B → F}
@@ -116,12 +116,12 @@ theorem stage_hypotheses_block_scale (S : System) {F : Type} [Field F] {c : S.B 
 
 theorem exceptional_of_block_scale (S : System) {F : Type} [Field F] {c : S.B → F} (hc : ∀ b, c b ≠ 0) {e e' : ℕ}
     (he : e ≤ e') {x : S.σ ⊕ S.ν → F} (h : S.Exceptional2 e (fun l => c (S.β l) * x l)) : S.Exceptional2 e' x := by
-  obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := h
-  refine ⟨H, hHNonneg, small_mono8 he hHs, ?_⟩
+  obtain ⟨H, hH1, hHs, hHProp⟩ := h
+  refine ⟨H, hH1, small_mono8 he hHs, ?_⟩
   obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
   have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
   have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H := hs
-  rw [hEstimate11] at hs'
+  rw [hHProp] at hs'
   exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
 
 end BlockScaleReduction
@@ -162,8 +162,8 @@ theorem block_scale_reduction_holds : BlockScaleReduction := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
-  have hLambdaBound : ∀ l ∈ Λ, c (S.β l) * x l ≠ 0 := fun l hl => mul_ne_zero (hc _) (hΛ l hl)
-  rcases hB F _ _ hd hLambdaBound (stage_hypotheses_block_scale S hc hx) hLeadScaled with hE | hle
+  have hNonzero : ∀ l ∈ Λ, c (S.β l) * x l ≠ 0 := fun l hl => mul_ne_zero (hc _) (hΛ l hl)
+  rcases hB F _ _ hd hNonzero (stage_hypotheses_block_scale S hc hx) hLeadScaled with hE | hle
   · exact Or.inl (exceptional_of_block_scale S hc (le_max_left e 1) hE)
   · right
     simp only [det_log_height_block_scale S Λ hc x v, block_log_height_block_scale S hc x, defect_log_sum_block_scale S.β Λ x hc] at hle

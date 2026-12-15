@@ -16,7 +16,7 @@ private lemma cubic_discriminant_scaling (A B u : ℤ) :
   ring
 
 theorem torsion_order_bound_of_primitive : PrimitiveToGeneralTorsionOrder := by
-  intro hScale2 hReduced hModular
+  intro hScale hReduced hModular
   obtain ⟨N, hN⟩ := hModular
   refine ⟨N, fun A B hD P hP => ?_⟩
   obtain ⟨A', B', u, hu, hReducedPair, rfl, rfl⟩ := hReduced A B hD
@@ -24,9 +24,9 @@ theorem torsion_order_bound_of_primitive : PrimitiveToGeneralTorsionOrder := by
     intro h
     apply hD
     rw [cubic_discriminant_scaling, h, mul_zero]
-  obtain ⟨e⟩ := hScale2 A' B' u hu hD'
-  have hOrderBound3 := e.symm.addOrderOf_eq P
-  rw [← hOrderBound3]
-  exact hN A' B' hD' hReducedPair _ (addOrderOf_pos_iff.mp (hOrderBound3 ▸ hP.addOrderOf_pos))
+  obtain ⟨e⟩ := hScale A' B' u hu hD'
+  have hOrderEq := e.symm.addOrderOf_eq P
+  rw [← hOrderEq]
+  exact hN A' B' hD' hReducedPair _ (addOrderOf_pos_iff.mp (hOrderEq ▸ hP.addOrderOf_pos))
 
 end ArithmeticResults

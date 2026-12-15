@@ -36,8 +36,8 @@ private lemma map_mem_span_adjoin_image {A : Subalgebra F F⸨X⸩} {ι : A →�
 
 theorem pointed_form_disk_of_compatible_data : CommonDenominatorBound2 := by
   intro F E _ _ _ g n m A χ v ι μ η hD hη
-  obtain ⟨hμ, hValEq, hk⟩ := hD
-  refine ⟨⟨hμ, hValEq, fun k hk' => ?_⟩, ?_⟩
+  obtain ⟨hμ, hDProp, hk⟩ := hD
+  refine ⟨⟨hμ, hDProp, fun k hk' => ?_⟩, ?_⟩
   · obtain ⟨c, f, rfl, ho, hl, hWitness, -⟩ := hk k hk'
     refine ⟨_, ?_, ho, hl, hWitness⟩
     refine Submodule.finsuppSum_mem _ _ _ _ fun a _ => ?_
@@ -45,12 +45,12 @@ theorem pointed_form_disk_of_compatible_data : CommonDenominatorBound2 := by
   obtain ⟨c, y, rfl, ho, hl, hWitness, hχ⟩ := hk (2 * g) ⟨le_rfl, by omega⟩
   obtain ⟨-, N, hN⟩ := hη
   set R := Algebra.adjoin E (Set.range ι)
-  have hIota4 : ∀ a : A, ι a ∈ R := fun a => Algebra.subset_adjoin ⟨a, rfl⟩
-  let ιR : A → R := fun a => ⟨ι a, hIota4 a⟩
+  have hIotaMem : ∀ a : A, ι a ∈ R := fun a => Algebra.subset_adjoin ⟨a, rfl⟩
+  let ιR : A → R := fun a => ⟨ι a, hIotaMem a⟩
   let d : Fin n → A → A := fun i a => a - algebraMap F A (χ i a)
   have hd : ∀ i a, χ i (d i a) = 0 := fun i a => by simp [d]
   let G : Finset (Fin n) → Set R := fun s => {r | ∃ b : A, (∀ i ∈ s, χ i b = 0) ∧ (r : E⸨X⸩) = ι b}
-  have hProdBound : ∀ s : Finset (Fin n),
+  have hProdMemSpan : ∀ s : Finset (Fin n),
       ∏ i ∈ s, (c.sum fun a e => e • ιR (d i a)) ∈ Ideal.span (G s) := by
     intro s
     induction s using Finset.induction_on with
@@ -69,13 +69,13 @@ theorem pointed_form_disk_of_compatible_data : CommonDenominatorBound2 := by
       · simp [hb j (Finset.mem_singleton_self j)]
       · simp [hb' j hj]
   let H : Ideal R := Ideal.span ((· ^ N) '' G Finset.univ)
-  have hMemRadical : Ideal.span (G Finset.univ) ≤ H.radical :=
+  have hSpanLeRadical : Ideal.span (G Finset.univ) ≤ H.radical :=
     Ideal.span_le.2 fun r hr => ⟨N, Ideal.subset_span ⟨r, hr, rfl⟩⟩
-  obtain ⟨K, hK⟩ := hMemRadical (hProdBound Finset.univ)
+  obtain ⟨K, hK⟩ := hSpanLeRadical (hProdMemSpan Finset.univ)
   refine ⟨_, fun i => c.sum fun a e => e * algebraMap F E (χ i a), K, ?_, fun j => hWitness j, hχ, fun Ψ hΨ => ?_⟩
   · refine ⟨?_, fun j hj => HahnSeries.coeff_eq_zero_of_lt_order (by rw [ho]; exact hj)⟩
     rw [← ho, ← HahnSeries.leadingCoeff_eq, hl]
-  have hPrime6 : ((∏ i, (c.sum fun a e => e • ιR (d i a)) : R) : E⸨X⸩) = ∏ i, ((c.sum fun a e => e • ι a) -
+  have hProdCast : ((∏ i, (c.sum fun a e => e • ιR (d i a)) : R) : E⸨X⸩) = ∏ i, ((c.sum fun a e => e • ι a) -
       algebraMap E E⸨X⸩ (c.sum fun a e => e * algebraMap F E (χ i a))) := by
     rw [← Subalgebra.val_apply, map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -97,6 +97,6 @@ theorem pointed_form_disk_of_compatible_data : CommonDenominatorBound2 := by
     rintro _ ⟨_, ⟨b', rfl⟩, rfl⟩
     exact ⟨b', by simp [map_prod]⟩
   have h := Submodule.mem_colon_singleton.1 (hH hK)
-  rwa [Subalgebra.smul_def, smul_eq_mul, SubmonoidClass.coe_pow, hPrime6] at h
+  rwa [Subalgebra.smul_def, smul_eq_mul, SubmonoidClass.coe_pow, hProdCast] at h
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalGermData

@@ -8,7 +8,7 @@ public import P.Arithmetic.U.UnaryThetaConcentrationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ArithmeticResults
 open scoped Classical
@@ -143,11 +143,11 @@ lemma pair_term_reindex_eq_gaussian (p : ℕ) [Fact p.Prime] (c : ZMod 48) (τ :
           Complex.exp (2 * π * Complex.I * ((2 * c.val : ℝ) + 48 * d + 96 * j) *
             (τ.re * d / p - ((48 : ZMod p)⁻¹ * b).val / p))
       else 0 := by
-  have hLarge2 : (48 : ZMod 48) = 0 := rfl
+  have h48Zero : (48 : ZMod 48) = 0 := rfl
   have h1 : (((c.val : ℤ) + 48 * j + 48 * d : ℤ) : ZMod 48) = c := by
-    push_cast; rw [hLarge2, ZMod.natCast_zmod_val]; ring
+    push_cast; rw [h48Zero, ZMod.natCast_zmod_val]; ring
   have h2 : (((c.val : ℤ) + 48 * j : ℤ) : ZMod 48) = c := by
-    push_cast; rw [hLarge2, ZMod.natCast_zmod_val]; ring
+    push_cast; rw [h48Zero, ZMod.natCast_zmod_val]; ring
   have h3 : ((((c.val : ℤ) + 48 * j + 48 * d : ℤ) : ZMod p) - (((c.val : ℤ) + 48 * j : ℤ) : ZMod p))
       = ((48 * d : ℤ) : ZMod p) := by push_cast; ring
   have hu : -((((c.val : ℤ) + 48 * j + 48 * d : ℤ) : ZMod p) + (((c.val : ℤ) + 48 * j : ℤ) : ZMod p))
@@ -178,8 +178,7 @@ theorem unary_theta_correlation_expansion : UnaryThetaCorrelationFormula := by
   rw [ambiguityFunction, Finset.sum_congr rfl fun x _ => twisted_theta_product_eq_tsum p c τ a b x,
     ← Summable.tsum_finsetSum fun x _ => hs x, tsum_congr (sum_twisted_pieces_eq_pair_term p c τ a b),
     ← (pair_reindex_injective c).tsum_eq (pair_term_support_subset_range p c τ a b),
-    Summable.tsum_prod (f := fun k => correlationSummand p c τ a b (congruentPairParam c k))
-        ((summable_correlation_summand p c τ a b).comp_injective (pair_reindex_injective c))]
+    Summable.tsum_prod (f := fun k => correlationSummand p c τ a b (congruentPairParam c k)) ((summable_correlation_summand p c τ a b).comp_injective (pair_reindex_injective c))]
   exact tsum_congr fun d => tsum_congr fun j => pair_term_reindex_eq_gaussian p c τ a b d j
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

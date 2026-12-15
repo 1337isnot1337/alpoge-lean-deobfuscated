@@ -35,9 +35,9 @@ theorem congr_or_pow_congr_of_product_coeffs {M : Type} [Field M] [NumberField M
   set q := Ideal.Quotient.mk w'.asIdeal
   have : CharP (𝓞 M ⧸ w'.asIdeal) l := (CharP.charP_iff_prime_eq_zero hl).2 <| by
     simpa using (Ideal.Quotient.eq_zero_iff_mem).2 hlMemIdeal
-  have hLowerBound : l ≠ 0 := hl.ne_zero
+  have hlNeZero : l ≠ 0 := hl.ne_zero
   have hmem : ∀ c : 𝓞 M, q c = 0 ↔ c ∈ w'.asIdeal := fun c => Ideal.Quotient.eq_zero_iff_mem
-  have hProdBound : (∑ a ∈ s, MvPolynomial.X a * MvPolynomial.C (q (x a - y a ^ l))) *
+  have hSumMul : (∑ a ∈ s, MvPolynomial.X a * MvPolynomial.C (q (x a - y a ^ l))) *
       (∑ a ∈ s, MvPolynomial.X a ^ l * MvPolynomial.C (q (x a) ^ l - q (z a))) = 0 := by
     have h0 : MvPolynomial.map q ((∑ a ∈ s, MvPolynomial.X a * MvPolynomial.C (x a - y a ^ l)) *
         ((∑ a ∈ s, MvPolynomial.X a * MvPolynomial.C (x a)) ^ l -
@@ -48,7 +48,7 @@ theorem congr_or_pow_congr_of_product_coeffs {M : Type} [Field M] [NumberField M
     simp only [map_mul, map_sub, map_pow, map_sum, MvPolynomial.map_X, MvPolynomial.map_C] at h0
     rw [sum_pow_char, ← Finset.sum_sub_distrib] at h0
     simpa only [mul_pow, ← map_pow, ← mul_sub, ← map_sub] using h0
-  rcases mul_eq_zero.1 hProdBound with h1 | h2
+  rcases mul_eq_zero.1 hSumMul with h1 | h2
   · left
     intro a ha
     have := congrArg (fun P : MvPolynomial α (𝓞 M ⧸ w'.asIdeal) => P.coeff (Finsupp.single a 1)) h1
@@ -60,7 +60,7 @@ theorem congr_or_pow_congr_of_product_coeffs {M : Type} [Field M] [NumberField M
   · right
     intro a ha
     have := congrArg (fun P : MvPolynomial α (𝓞 M ⧸ w'.asIdeal) => P.coeff (Finsupp.single a l)) h2
-    simp only [AddMonoidAlgebra.coeff_zero, coeff_single_sum_pow_mul_C s _ hLowerBound ha] at this
+    simp only [AddMonoidAlgebra.coeff_zero, coeff_single_sum_pow_mul_C s _ hlNeZero ha] at this
     rw [← hmem, map_sub, map_pow]
     exact this
 

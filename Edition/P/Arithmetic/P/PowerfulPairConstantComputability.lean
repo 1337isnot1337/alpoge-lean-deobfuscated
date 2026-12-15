@@ -26,9 +26,9 @@ open PowerfulPairConstantComputable in
 theorem computable_powerful_pair_constant : PowerfulPairConstantComputable := by
   intro K hK
   have hk : Computable fun j : ℕ => K (5 * j + 4) := hK.comp (computable_nat_affine2 5 4)
-  have hkBound6 : Computable fun j : ℕ => K (5 * j + 4) * K (5 * j + 4) := computable_mul3 hk hk
-  have hPowSplit := computable_mul3 hkBound6 hkBound6
-  have h := computable_mul3 (computable_mul3 (Computable.const 16) hPowSplit) (computable_nat_affine2 10 11)
+  have hKSqComp : Computable fun j : ℕ => K (5 * j + 4) * K (5 * j + 4) := computable_mul3 hk hk
+  have hProdComp := computable_mul3 hKSqComp hKSqComp
+  have h := computable_mul3 (computable_mul3 (Computable.const 16) hProdComp) (computable_nat_affine2 10 11)
   refine h.of_eq fun j => ?_
   simp only [powerfulPairCountConstant]
   ring

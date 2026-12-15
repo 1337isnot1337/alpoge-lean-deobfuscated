@@ -10,11 +10,11 @@ import P.NumberFields.I.IntervalRemovalAndAdjustedDegreeBounds
 import P.NumberFields.L.LocalLipschitzBoundsCopy
 import P.NumberFields.I.IntervalClipLocalHeightsCopy
 
-namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 
 theorem adjusted_degree_join_meet_bound : ConstrainedValueJoinDefectBound :=
   adjusted_join_meet_bound_of_parts index_weight_join_meet_lower_bound summable_log_mul_local_join_defect local_height_join_meet_bound
 
 theorem interval_removal_bounds3 : IntervalFiltrationValueBound := interval_clip_estimate_holds integral_eq_remove_interval_add_sum
 
-end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Splitting4

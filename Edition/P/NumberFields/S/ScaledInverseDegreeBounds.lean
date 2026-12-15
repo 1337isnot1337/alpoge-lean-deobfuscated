@@ -20,7 +20,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-namespace TowerComparison
+namespace LevelData2
 variable {A : LocalExpansionData} {k : ℕ}
 
 theorem local_map_defect_ev_ne_top (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) (e : ℕ) :
@@ -103,10 +103,10 @@ theorem tower_error_le (k R H : ℕ) :
   push_cast at hLogNonneg hsq ⊢
   nlinarith [mul_nonneg hsq hLogNonneg]
 
-end TowerComparison
+end LevelData2
 
-open TowerComparison in
-theorem tower_comparison_holds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBound) (rescaledSupportFiber : TowerAuxiliary.ShiftedFiberRelDefectBound) : ExistsLevelRelativeHeightBound := by
+open LevelData2 in
+theorem tower_comparison_holds (hZeroDefect : TowerAuxiliary.TotalZeroEvalDefectBound) (rescaledSupportFiber : TowerAuxiliary.ShiftedFiberRelDefectBound) : ExistsLevelRelativeHeightBound := by
   intro A k R H N z C q s u G L a₀ hk hs hu hN hsN hL
   have h0 : C.E.IsAdapted (0, 1) := by
     have h := GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C (s := 0) fun v e => hN v (by exact_mod_cast e.symm)
@@ -120,7 +120,7 @@ theorem tower_comparison_holds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBoun
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ heightSum := by
     classical
     set S := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
-    have hT := hSumAux A C.E h0 S
+    have hT := hZeroDefect A C.E h0 S
     rw [hRadiusEq, C.H_eq_map_weight] at hT
     simp only [C.component2] at hT
     calc ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a
@@ -184,8 +184,8 @@ theorem ev_zero_entry_natAbs_le_one (e : ℕ) (k : Unit) (i : Fin e) : (Evaluati
 end EvalDegree
 
 theorem eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), ZeroEvalDegreeInequality := by
-  intro hEnergyAux A e S hS
-  have h := hEnergyAux A (EvaluationDefects.ev 0 e) S 1 hS one_ne_zero (EvalDegree.ev_zero_entry_natAbs_le_one e)
+  intro hLatticeBound4 A e S hS
+  have h := hLatticeBound4 A (EvaluationDefects.ev 0 e) S 1 hS one_ne_zero (EvalDegree.ev_zero_entry_natAbs_le_one e)
   simp only [Nat.cast_one, Real.log_one, mul_zero, zero_add, Fintype.card_unit,
       Fintype.card_fin] at h
   linarith
@@ -240,9 +240,9 @@ end FiberStep
 
 open FiberStep in
 theorem fiber_step_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), EvalVolumeUpperBound := by
-  intro hEnergyAux A k E p j hcop hp hj
+  intro hLatticeBound4 A k E p j hcop hp hj
   have pos := one_le_max_abs_of_coprime hcop
-  have K := hEnergyAux A (evalRow p (j + 1)) (E.product_le_sections (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
+  have K := hLatticeBound4 A (evalRow p (j + 1)) (E.product_le_sections (j + 1)) (max p.1.natAbs p.2.natAbs ^ j)
     (tower_section_generated A E (j + 1)) (pow_ne_zero j (by omega)) (eval_row_natAbs_le_pow p j)
   rw [map_eval_row_eq_fiber_step A E hp j, Fintype.card_fin, Fintype.card_unit, Nat.cast_pow, Real.log_pow] at K
   have hm : sizeLogCost (j + 1 + 1) ≤ sizeLogCost (4 * E.degree2 + 1) := sizeLogCost_mono (by omega)
@@ -372,7 +372,7 @@ theorem mul_le_mul_sub_pred_mul (e : ℕ) {L m : ℝ} (hL : e = 0 → L = 0) :
     push_cast
     linarith
 
-theorem deg_map_le_of_scaled_inverse (hEnergyAux : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound) {e : ℕ}
+theorem deg_map_le_of_scaled_inverse (hLatticeBound4 : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound) {e : ℕ}
     {l : Matrix (Fin (e + 1)) (Fin e) ℤ}
     {s t : Matrix (Fin e) (Fin (e + 1)) ℤ} {c : ℤ} (hc : c ≠ 0) (hs : s * l = 1)
     (h : t * l = c ^ e • 1)
@@ -382,7 +382,7 @@ theorem deg_map_le_of_scaled_inverse (hEnergyAux : ArithmeticCore.NumberFields.B
         (2 * e + 1) := by
   have hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l)) := SubmoduleModel.Generated.map _ hS
   have hq : c ^ e ≠ 0 := pow_ne_zero e hc
-  have K := hEnergyAux A t (S.map (intMatrixCast A.F l)) (c.natAbs ^ (e - 1)) hX
+  have K := hLatticeBound4 A t (S.map (intMatrixCast A.F l)) (c.natAbs ^ (e - 1)) hX
       (pow_ne_zero _ (Int.natAbs_ne_zero.2 hc)) hb
   rw [inf_endo_ker_eq_bot_of_injective A hq h, map_map_scaled_left_inverse A hq h, (deg_bot_top_zero A).1, Fintype.card_fin, Fintype.card_fin,
     Nat.cast_pow, Real.log_pow] at K
@@ -400,14 +400,14 @@ end CoprimeRow
 
 open CoprimeRow in
 theorem coprime_eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), ShiftDegreeUpperBound := by
-  intro hEnergyAux A p e S hcop hS
+  intro hLatticeBound4 A p e S hcop hS
   obtain ⟨s, hs⟩ := LocalModels.exists_leftInverse_shiftMatrix hcop.symm.neg_right e
   rcases le_total p.1.natAbs p.2.natAbs with h | h
   · have hc : p.2 ≠ 0 := fun h₀ => by
       have : p.1 = 0 := by rw [h₀] at h; omega
       rw [this, h₀] at hcop
       exact not_isCoprime_zero_zero hcop
-    have K := deg_map_le_of_scaled_inverse A hEnergyAux hc hs (LocalModels.alphaScaledLeftInverse_mul_shiftMatrix _ _ e)
+    have K := deg_map_le_of_scaled_inverse A hLatticeBound4 hc hs (LocalModels.alphaScaledLeftInverse_mul_shiftMatrix _ _ e)
       (alpha_left_inverse_natAbs_le le_rfl (by rw [Int.natAbs_neg]; exact h) e) hS
     rw [ht, max_eq_right h]
     exact K
@@ -416,7 +416,7 @@ theorem coprime_eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.B
       have : p.2 = 0 := by rw [h₁] at h; omega
       rw [h₁, this] at hcop
       exact not_isCoprime_zero_zero hcop
-    have K := deg_map_le_of_scaled_inverse A hEnergyAux hc hs (LocalModels.betaScaledLeftInverse_mul_shiftMatrix _ _ e)
+    have K := deg_map_le_of_scaled_inverse A hLatticeBound4 hc hs (LocalModels.betaScaledLeftInverse_mul_shiftMatrix _ _ e)
       (beta_left_inverse_natAbs_le (M := (-p.1).natAbs) (by rw [Int.natAbs_neg]; exact h) le_rfl e) hS
     rw [ht, max_eq_left h]
     rwa [Int.natAbs_neg] at K

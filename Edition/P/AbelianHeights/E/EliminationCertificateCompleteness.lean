@@ -26,7 +26,7 @@ private theorem exists_valid_steps_to_constant (hC : CheckedChartCertificateExis
   intro J
   induction J using WellFoundedGT.induction with
   | _ J ih =>
-  intro target8 hIndexJ
+  intro target8 hInd
   by_cases h : ∃ c : ℤ, c ≠ 0 ∧ C c ∈ Ideal.ofList ((ρ ++ target8).map (SparsePoly.toMvPolynomial2 n))
   · refine ⟨[], fun t ht => absurd ht (Nat.not_lt_zero _), ?_⟩
     simpa using h
@@ -36,7 +36,7 @@ private theorem exists_valid_steps_to_constant (hC : CheckedChartCertificateExis
       exact h c hc0 hc
     have hlt : J < Ideal.ofList
         ((ρ ++ (target8 ++ [s.substitutedDelta n])).map (SparsePoly.toMvPolynomial2 n)) := by
-      rw [← hIndexJ]
+      rw [← hInd]
       refine lt_of_le_of_ne ?_ ?_
       · apply Ideal.span_mono
         intro x hx
@@ -60,25 +60,25 @@ private theorem exists_valid_steps_to_constant (hC : CheckedChartCertificateExis
 
 theorem elimination_certificate_complete : ReductionFromCheckedCertificates := by
   intro hS hN hC n ρ
-  obtain ⟨hAdd2, -, -, -, hconst, -, -, -, -, hsum, hSumBound16, -⟩ := id hS
+  obtain ⟨hShape, -, -, -, hconst, -, -, -, -, hsum, hSumAux, -⟩ := id hS
   obtain ⟨l, hl, c, hc, hmem⟩ := exists_valid_steps_to_constant hC n ρ _ [] rfl
   simp only [List.append_nil] at hmem
   obtain ⟨cs, hlen, hcs⟩ := (hN hS).2 n (ρ ++ l.map (ChartCertificate2.substitutedDelta n)) (C c) hmem
-  have hLengthBound3 : (cs.take ρ.length).length = ρ.length := by
+  have hTakeLen : (cs.take ρ.length).length = ρ.length := by
     simp [hlen]
-  have hLenEq : (cs.drop ρ.length).length = l.length := by
+  have hDropLen : (cs.drop ρ.length).length = l.length := by
     simp [hlen]
   have hsplit : cs.zip (ρ ++ l.map (ChartCertificate2.substitutedDelta n)) =
       (cs.take ρ.length).zip ρ ++
         (cs.drop ρ.length).zip (l.map (ChartCertificate2.substitutedDelta n)) := by
-    rw [← List.zip_append hLengthBound3, List.take_append_drop]
+    rw [← List.zip_append hTakeLen, List.take_append_drop]
   rw [hsplit, hsum, List.map_append, List.sum_append] at hcs
   have heq : SparsePoly.polyEqCheck n (SparsePoly.add (SparsePoly.add_sub_identity ((cs.take ρ.length).zip ρ))
       (SparsePoly.add_sub_identity ((cs.drop ρ.length).zip (l.map (ChartCertificate2.substitutedDelta n)))))
       (SparsePoly.const c) = true := by
-    rw [hSumBound16, hAdd2, hsum, hsum, hconst]
+    rw [hSumAux, hShape, hsum, hsum, hconst]
     exact hcs
-  have imported_bound_spec : ((List.range l.length).all fun t =>
+  have hAllCheck : ((List.range l.length).all fun t =>
       (l.getD t default).check n ρ ((l.map (ChartCertificate2.substitutedDelta n)).take t)) = true := by
     rw [List.all_eq_true]
     intro t ht
@@ -86,6 +86,6 @@ theorem elimination_certificate_complete : ReductionFromCheckedCertificates := b
     simpa using hl t ht
   refine ⟨(l, cs.take ρ.length, cs.drop ρ.length, c), ?_⟩
   simp only [checkCover, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
-  exact ⟨⟨⟨⟨hc, hLengthBound3⟩, hLenEq⟩, heq⟩, imported_bound_spec⟩
+  exact ⟨⟨⟨⟨hc, hTakeLen⟩, hDropLen⟩, heq⟩, hAllCheck⟩
 
 end ArithmeticCore.AbelianHeights2

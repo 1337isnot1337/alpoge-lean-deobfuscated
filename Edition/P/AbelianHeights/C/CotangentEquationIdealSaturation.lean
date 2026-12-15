@@ -217,14 +217,14 @@ theorem mem_saturation_of_vanishing : localizedNullstellensatz := by
         ψ (V.lift K (map (Int.castRingHom K) g)) := by
       intro g
       rw [← hψ, ← algebraMap_int_eq, aeval_map_algebraMap]
-    have hAux31 : ∀ j, ψ (V.extendedRelations K j) = 0 := fun j => by
+    have hPsiZero : ∀ j, ψ (V.extendedRelations K j) = 0 := fun j => by
       simp only [ψ, RingHom.comp_apply, hrel, map_zero]
     have heq : ∀ i, aeval (fun l => ψ (V.liftVariable K l)) (V.eqn i) = 0 := fun i => by
-      rw [hz]; exact hAux31 (Sum.inl i)
+      rw [hz]; exact hPsiZero (Sum.inl i)
     have hΔ : aeval (fun l => ψ (V.liftVariable K l)) V.Δ ≠ 0 := by
       rw [hz]
       intro h
-      have := hAux31 (Sum.inr ())
+      have := hPsiZero (Sum.inr ())
       simp [extendedRelations, h] at this
     have hfx := hf S _ heq hΔ
     rw [hψ] at hfx

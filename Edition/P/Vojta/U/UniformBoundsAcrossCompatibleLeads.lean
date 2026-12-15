@@ -72,27 +72,27 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
         simp [hc]
       · simp
     · beta_reduce
-      have hPointwise : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l *
+      have hRatio : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l *
           aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
             ((c (S.β (.inl s)))⁻¹ * blockPowerProduct c (k i)) * (v s l * aeval x (pderiv l (S.ρ i))) :=
           fun l => by
         rw [hPderivScale]
         have := hc (S.β l)
         field_simp
-      rw [Finset.sum_congr rfl fun l _ => hPointwise l, ← Finset.mul_sum, h4, mul_zero]
+      rw [Finset.sum_congr rfl fun l _ => hRatio l, ← Finset.mul_sum, h4, mul_zero]
   have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
   rcases hN lead hL F _ _ hScaledSol hLeadScaled with hE | hle
   ·
-    obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := hE
-    refine Or.inl ⟨H, hHNonneg, hHs, ?_⟩
-    obtain ⟨hSecondCoord, hkAux⟩ := hHs.1
+    obtain ⟨H, hHSpec, hHs, hHRest⟩ := hE
+    refine Or.inl ⟨H, hHSpec, hHs, ?_⟩
+    obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
     have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H =
-        blockPowerProduct c hSecondCoord * aeval (x ∘ Sum.inl) H :=
-      aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hkAux c (x ∘ Sum.inl)
-    rw [hEstimate11] at hs'
+        blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H :=
+      aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
+    rw [hHRest] at hs'
     exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
   · right
     have hP : S.restrictedTuple (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) = S.restrictedTuple v := by

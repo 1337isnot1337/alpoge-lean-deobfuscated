@@ -33,8 +33,8 @@ private theorem exists_small_number_field_equation [Finite ι] [Nonempty σ] (co
     (dense : ∀ Q : MvPolynomial ι ℂ, Q.IsHomogeneous D → (∀ m, eval (p (t m)) Q = 0) → ∀ a,
       eval (p a) Q = 0)
     {μ : ℝ} (μ₀ : 0 ≤ μ) (low : ∀ m, logHeight (x m) ≤ μ) (b : ι) :
-    ∃ v : (Fin D → Option σ) → K, (∀ a, eval (p a) (map i (equation2 f b v)) = 0) ∧
-      (b ∉ Set.range f → ∃ a, eval (p a) (map i (pderiv b (equation2 f b v))) ≠ 0) ∧ (∃ m, v m = 1) ∧
+    ∃ v : (Fin D → Option σ) → K, (∀ a, eval (p a) (map i (homogeneousForm f b v)) = 0) ∧
+      (b ∉ Set.range f → ∃ a, eval (p a) (map i (pderiv b (homogeneousForm f b v))) ≠ 0) ∧ (∃ m, v m = 1) ∧
       logHeight v ≤ (Fintype.card σ + 1) ^ D *
         ((Fintype.card σ + 1) ^ D * finrank ℚ K + D * μ) := by
   have := Fintype.ofFinite ι
@@ -43,16 +43,16 @@ private theorem exists_small_number_field_equation [Finite ι] [Nonempty σ] (co
   obtain ⟨R, hR, hw, hs⟩ :=
     exists_relation_pderiv_none_ne_zero (commonNonvanishing_comp common φ) (Classical.arbitrary σ) free _ Q hQNe15
     hQ hWitness
-  obtain ⟨v, v1, v2, v3, hInitialBound4⟩ := exists_small_height_relation i (q := fun a => p a ∘ φ) (t := t)
+  obtain ⟨v, v1, v2, v3, hvSpec⟩ := exists_small_height_relation i (q := fun a => p a ∘ φ) (t := t)
     (x := fun m => x m ∘ φ) μ₀ (fun m => (hMatches m).imp fun c hc =>
       ⟨hc.1, congrArg (· ∘ φ) hc.2⟩)
     (fun m => (logHeight_comp_le _ _).trans (low m))
     (fun ρ hρ a => by
-      simpa [equation2, φ] using dense (equation2 f b ρ) (genericPoly_isHomogeneous b ρ)
-        (fun m => by simpa [equation2, φ] using hρ m) a) hR hw hs
-  have e : map i (equation2 f b v) = rename φ (∑ m, C (i (v m)) * ∏ j, X (m j)) := by
-    simp only [equation2, φ, map_sum, map_mul, map_prod, map_C, map_X, rename_C, rename_X]
-  refine ⟨v, fun a => ?_, fun hb => ?_, v3, by simpa using hInitialBound4⟩
+      simpa [homogeneousForm, φ] using dense (homogeneousForm f b ρ) (genericPoly_isHomogeneous b ρ)
+        (fun m => by simpa [homogeneousForm, φ] using hρ m) a) hR hw hs
+  have e : map i (homogeneousForm f b v) = rename φ (∑ m, C (i (v m)) * ∏ j, X (m j)) := by
+    simp only [homogeneousForm, φ, map_sum, map_mul, map_prod, map_C, map_X, rename_C, rename_X]
+  refine ⟨v, fun a => ?_, fun hb => ?_, v3, by simpa using hvSpec⟩
   · rw [e, eval_rename]
     exact v1 a
   · simp only [← pderiv_map, e, φ, eval_pderiv_rename_elim hb]
@@ -65,7 +65,7 @@ private theorem dense_range_of_nonvanishing_samples (common : HasSimultaneousNon
       (∀ m, eval (p (t m)) Q = 0) → ∀ a, eval (p a) Q = 0)
     {E : ι → MvPolynomial ι K} (hE : ∀ b, (E b).IsHomogeneous D)
     (h0 : ∀ b ∉ Set.range f, ∃ a, eval (p a) (map i (E b)) ≠ 0) (r : ℕ) :
-    IteratedDegreeBounds.HasDenseRange r k f {y | ∃ m, y = x m ∧ ∀ b ∉ Set.range f, eval y (E b) ≠ 0} := by
+    IteratedDegreeBounds.AvoidsBoundedBlockHomogeneousZeros r k f {y | ∃ m, y = x m ∧ ∀ b ∉ Set.range f, eval y (E b) ≠ 0} := by
   classical
   intro S hS h
   have key : ∀ (Q : MvPolynomial σ K) (j : ℕ), j ≤ k → Q.IsHomogeneous j →
@@ -126,7 +126,7 @@ theorem height_gap_mul_le_number_field {e : ℕ → ℕ} {C : ℕ → ℕ → �
     (dense : ∀ j ≤ iteratedDegreeCutoff e n r + n * n, ∀ Q : MvPolynomial ι ℂ, Q.IsHomogeneous j →
       (∀ m, eval (p (t m)) Q = 0) → ∀ a, eval (p a) Q = 0) {η μ : ℝ} (μ₀ : 0 ≤ μ) (low : ∀ m,
         logHeight (x m) ≤ μ)
-    (importedHeightGapProof : ∀ m π, RepresentsPoint3 i π (rowMinor (T (t m))) → η + (g + 1) * logHeight (x m) ≤ logHeight π) :
+    (hHeightGap : ∀ m π, RepresentsPoint3 i π (rowMinor (T (t m))) → η + (g + 1) * logHeight (x m) ≤ logHeight π) :
     r * η ≤ dimensionGrowthFactor n * (μ + finrank ℚ K) +
       (∑ m ∈ Finset.range (iteratedDegreeCutoff e n r),
         C m (finrank ℚ K) : ℕ) * (1 + Real.log |(discr K : ℝ)|) := by
@@ -136,15 +136,15 @@ theorem height_gap_mul_le_number_field {e : ℕ → ℕ} {C : ℕ → ℕ → �
     (dense D (hD.trans ((Nat.le_mul_self n).trans (Nat.le_add_left _ _)))) μ₀ low
   have inj : Function.Injective f := fun l j o => X_injective (R := ℂ) (sub_eq_zero.1 (free _ 1
     ((isHomogeneous_X ℂ l).sub (isHomogeneous_X ℂ j)) fun a => by simp [o]))
-  have hPowBound8 : (g + 2) ^ D ≤ (n + 2) ^ n :=
+  have hPowLe : (g + 2) ^ D ≤ (n + 2) ^ n :=
     (Nat.pow_le_pow_left (by omega) D).trans (Nat.pow_le_pow_right (by omega) hD)
-  have hDataZ : Fintype.card (ι × (Fin D → Option (Option (Fin g)))) ≤ n * (n + 2) ^ n := by
+  have hCardLe : Fintype.card (ι × (Fin D → Option (Option (Fin g)))) ≤ n * (n + 2) ^ n := by
     rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_option, Fintype.card_option,
       Fintype.card_fin,
       Fintype.card_fin]
-    exact Nat.mul_le_mul hι hPowBound8
-  have hMapRelation := Nat.mul_le_mul_left r hι
-  have key := height_bound_of_dense_points (n := n * (n + 2) ^ n + r * n + r + n + 1) (r := r) (R := Lemmas2 D f)
+    exact Nat.mul_le_mul hι hPowLe
+  have hMulLe := Nat.mul_le_mul_left r hι
+  have key := height_bound_of_dense_points (n := n * (n + 2) ^ n + r * n + r + n + 1) (r := r) (R := universalHomogeneousForm D f)
     (z := fun s : _ × _ => ρ s.1 s.2) (η := η) h inj (by omega) (by
       omega) (fun b _ => universalPoly_small (by omega) b) μ₀
     (fun y hy => ?_) (dense_range_of_nonvanishing_samples (D := D - 1) common free hMatches
@@ -156,7 +156,7 @@ theorem height_gap_mul_le_number_field {e : ℕ → ℕ} {C : ℕ → ℕ → �
         hFourBound2 b)).trans ?_
       have h1 : ((Fintype.card (Option (Fin g)) : ℝ) + 1) ^ D ≤ (n + 2) ^ n := by
         rw [Fintype.card_option, Fintype.card_fin]
-        exact_mod_cast hPowBound8
+        exact_mod_cast hPowLe
       have h2 : (D : ℝ) ≤ n := Nat.cast_le.2 hD
       have h3 : (Fintype.card ι : ℝ) ≤ n := Nat.cast_le.2 hι
       have h4 : (0 : ℝ) ≤ (n + 2) ^ n := by positivity
@@ -165,7 +165,7 @@ theorem height_gap_mul_le_number_field {e : ℕ → ℕ} {C : ℕ → ℕ → �
       rw [mul_assoc, mul_assoc]
       gcongr
       nlinarith [mul_nonneg h4 μ₀, mul_le_mul_of_nonneg_right h2 μ₀, n.cast_nonneg (α := ℝ)]
-    have h5 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hDataZ) 1) hz (logHeight_nonneg _)
+    have h5 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hCardLe) 1) hz (logHeight_nonneg _)
       (by positivity)
     rw [iteratedDegreeCutoff, dimensionGrowthFactor]
     push_cast at key h5 ⊢
@@ -173,11 +173,11 @@ theorem height_gap_mul_le_number_field {e : ℕ → ℕ} {C : ℕ → ℕ → �
   · obtain ⟨m, rfl, hs⟩ := hy
     simp only [specialize_universalPoly]
     have h1 (b) (hb : b ∉ Set.range f) :
-        eval (x m) (equation2 f b (ρ b)) = 0 ∧ eval (x m) (pderiv b (equation2 f b (ρ b))) ≠ 0 :=
+        eval (x m) (homogeneousForm f b (ρ b)) = 0 ∧ eval (x m) (pderiv b (homogeneousForm f b (ρ b))) ≠ 0 :=
       ⟨((hMatches m).eval_eq_zero (genericPoly_isHomogeneous b (ρ b))).1 (rho4 b _), hs b hb⟩
     refine ⟨nondegenerate_of_simple_roots h1, low m, fun v hWitness => ?_⟩
     rw [Fintype.card_option, Fintype.card_fin, Nat.cast_add_one]
-    refine importedHeightGapProof m _ ?_
+    refine hHeightGap m _ ?_
     obtain ⟨κ, hκ, hp⟩ := hMatches m
     have h2 := minors_eq_det_smul_tangentMinors i hκ h1 hWitness (T (t m)) fun b _ j => by
       rw [← hp, ← map_genericPoly]
@@ -233,47 +233,47 @@ theorem exists_bounded_theta_galois_extension (t : Abelian2.IsPeriodUniformizati
           σ ∘ thetaCoordinate2 N Ω ((N : ℝ) • a) = t • thetaCoordinate2 N Ω ((N : ℝ) • a') := by
   have s := t.sg
   obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
-  obtain ⟨_, _, X, π, exists_model_with_given_periods, rfl, hπ⟩ := Abelian2.exists_model_of_period_uniformization t hε
+  obtain ⟨_, _, X, π, hX, rfl, hπ⟩ := Abelian2.exists_model_of_period_uniformization t hε
   have T₀ : 4 * N ^ 2 * k ≠ 0 := by positivity
   have fin := finite_geometric_torsion2 geometric_division_and_torsion A T₀
-  obtain ⟨L₁, _, le₁, hSecondRow, hFixOne⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
+  obtain ⟨L₁, _, le₁, firstMinorLogDefect, hRest⟩ := TorsionTower.exists_torsion_field_of_bounded_degree
     (DistribMulAction.toAddMonoidEnd (absoluteFixingGroup K) (AlgebraicPoints2 A))
       fin (geometric_division_and_torsion _ A _ T₀).2.le (exists_finite_fixer_of_finite_set fin)
-  obtain ⟨L₂, _, le₂, root, logGap, -⟩ :=
+  obtain ⟨L₂, _, le₂, root, hRootSpec, -⟩ :=
     TorsionTower.exists_bounded_extension_root_of_unity (K := L₁) (ζ := ε (1 / 8)) (N := 16) (by decide)
     (e.injective (by rw [map_pow, hε, map_one, ← zpow_natCast, ← expPiI_intCast_mul,
       exp_pi_i_eq_of_add_two_int (t      := 0) 1 (by push_cast; ring), exp_pi_i_zero]))
-  obtain ⟨L, _, _, hScaleBound2, hLSpec2⟩ := exists_galois_extension_finrank_le L₂
-  rw [t.dim] at hSecondRow
-  refine ⟨L, ‹_›, ‹_›, le₁.trans (le₂.trans hScaleBound2), hLSpec2.trans (Nat.factorial_le
-    (logGap.trans (Nat.mul_le_mul_right _ hSecondRow))), fun σ hσ hL a a' r p => ?_⟩
+  obtain ⟨L, _, _, hEmbed, hProp⟩ := exists_galois_extension_finrank_le L₂
+  rw [t.dim] at firstMinorLogDefect
+  refine ⟨L, ‹_›, ‹_›, le₁.trans (le₂.trans hEmbed), hProp.trans (Nat.factorial_le
+    (hRootSpec.trans (Nat.mul_le_mul_right _ firstMinorLogDefect))), fun σ hσ hL a a' r p => ?_⟩
   obtain ⟨γ, hγ⟩ := exists_fixing_group_elem_of_complex_aut e hσ
-  replace hL (z) (m : z ∈ L₂) : γ.1 z = z := e.injective ((hγ z).symm.trans (hL z (hScaleBound2 m)))
+  replace hL (z) (m : z ∈ L₂) : γ.1 z = z := e.injective ((hγ z).symm.trans (hL z (hEmbed m)))
   have inj := map_points_injective_of_fields A (i := algebraMap K RationalAlgebraicClosure) e rfl
   have act (Q : AlgebraicPoints2 A) :
     Abelian2.complexPointAutAction A hσ (Points2.mapPoints A e rfl Q) = Points2.mapPoints A e rfl (γ • Q) :=
     (Abelian2.map_point_comp rfl _ _ (complex_aut_comp_fixes_subfield_embedding hσ) Q).trans
       (Abelian2.map_point_comp (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm
   have fix {n : ℕ} (d : n ∣ 4 * N ^ 2 * k) (Q : AlgebraicPoints2 A) (h : n • Q = 0) : γ • Q = Q :=
-    (hFixOne γ).1 (fun z m => hL z (le₂ m)) Q (d.elim fun c q => by rw [q, mul_nsmul, h, nsmul_zero])
+    (hRest γ).1 (fun z m => hL z (le₂ m)) Q (d.elim fun c q => by rw [q, mul_nsmul, h, nsmul_zero])
   have zero (a) (h : a ∈ integerLattice2 _) : π (k • a) = 0 :=
     inj ((mem_lattice_iff_eq_int_pair.1 (rat_pair_mem_lattice_iff.2 h)).elim fun l q => by
     rw [map_nsmul, map_nsmul, hπ, q, ← map_nsmul, exponent, map_zero])
-  obtain ⟨c, θ, thetaRelation, law⟩ := (exists_model_with_given_periods.identity_period_family k₀ zero).exists_theta_data_with_action_lifts
+  obtain ⟨c, θ, thetaRelation, law⟩ := (hX.identity_period_family k₀ zero).exists_theta_data_with_action_lifts
   obtain ⟨a, rfl⟩ := exists_rational_pair_of_torsion r
   obtain ⟨n, n₀, q⟩ := exists_nsmul_mem_lattice a
-  obtain ⟨U, ⟨-, u₁⟩, secondVolume⟩ :=
-    law γ (exists_model_with_given_periods.identity_level_eight_action_lift k₀ zero (hL _ root) (fix (Nat.mul_dvd_mul_right
+  obtain ⟨U, ⟨-, u₁⟩, hUSpec⟩ :=
+    law γ (hX.identity_level_eight_action_lift k₀ zero (hL _ root) (fix (Nat.mul_dvd_mul_right
     ((hBound104.trans (dvd_pow_self N two_ne_zero)).mul_left 4) k))) (4 * N ^ 2 * n) (by positivity)
-  replace secondVolume : ∀ a, (4 * N ^ 2 * n) • a ∈ integerLattice2 _ → γ • π a = π (U a) :=
-    fun a h => secondVolume a h ()
+  replace hUSpec : ∀ a, (4 * N ^ 2 * n) • a ∈ integerLattice2 _ → γ • π a = π (U a) :=
+    fun a h => hUSpec a h ()
   have hThetaRel2 := X.thetaData2.hThetaRel2 2 le_rfl
   have up {m n : ℕ} {a : RationalCoordinatePair (Fin g)} (d : m ∣ n) (h : m • a ∈ integerLattice2 _) :
     n • a ∈ integerLattice2 _ :=
     d.elim fun c q => by rw [q, mul_nsmul]; exact nsmul_mem h c
   have one (a) (h : (4 * N ^ 2) • a ∈ integerLattice2 _) : U a - a ∈ integerLattice2 _ :=
-    exists_model_with_given_periods.ker.1 (by
-    rw [AddMonoidHom.mem_ker, map_sub, ← secondVolume a (up (dvd_mul_right _ _) h),
+    hX.ker.1 (by
+    rw [AddMonoidHom.mem_ker, map_sub, ← hUSpec a (up (dvd_mul_right _ _) h),
       fix dvd_rfl _ (by rw [← map_nsmul, mul_nsmul, zero _ h]), sub_self])
   have c₀ : c ≠ 0 := (exists_nonzero_half_theta_translate thetaRelation 0).elim fun _ => left_ne_zero_of_mul
   have val (m a b) :
@@ -287,15 +287,15 @@ theorem exists_bounded_theta_galois_extension (t : Abelian2.IsPeriodUniformizati
     obtain ⟨y, y₁, y₂, y₃⟩ :=
       exists_lattice_shift_trivial_phase2 hThetaRel2 N₀ (fun x h => one x (up ⟨2, by
         ring⟩ h)) (nsmul_bounded_pair_mem_lattice N₀ b)
-    have hDegBound7 := up (n := 4 * N ^ 2 * n) ⟨4 * N * n, by ring⟩ (nsmul_bounded_pair_mem_lattice N₀ b)
-    have auxWidth : (4 * N ^ 2 * n) • N • a ∈ integerLattice2 _ := by rw [smul_comm]; exact nsmul_mem q N
-    have normalize_permutation_endpoints := (theta_satisfies_addition_law s one_ne_zero).hPeriodic18 (N • U a + boundedToRationalPair b) y y₁
-    beta_reduce at normalize_permutation_endpoints
-    rw [thetaRelation.hFourier, thetaRelation.hFourier, mul_left_comm, mul_right_inj' c₀, ← hε, ← map_mul, e.injective.eq_iff] at normalize_permutation_endpoints
+    have hMultipleBound := up (n := 4 * N ^ 2 * n) ⟨4 * N * n, by ring⟩ (nsmul_bounded_pair_mem_lattice N₀ b)
+    have hMultipleMem : (4 * N ^ 2 * n) • N • a ∈ integerLattice2 _ := by rw [smul_comm]; exact nsmul_mem q N
+    have hYResult := (theta_satisfies_addition_law s one_ne_zero).hPeriodic18 (N • U a + boundedToRationalPair b) y y₁
+    beta_reduce at hYResult
+    rw [thetaRelation.hFourier, thetaRelation.hFourier, mul_left_comm, mul_right_inj' c₀, ← hε, ← map_mul, e.injective.eq_iff] at hYResult
     rw [val, val, map_mul, hγ, div_mul_eq_mul_div, mul_div_assoc, mul_div_cancel_left₀ _ c₀,
       rationalThetaCoordinates, rationalThetaCoordinates, map_mul γ.1,
-      (u₁ _ hDegBound7).2 _ auxWidth, (u₁ _ (by rw [smul_add]; exact add_mem auxWidth hDegBound7)).1, map_add, map_nsmul, y₂,
-        ← add_assoc, normalize_permutation_endpoints,
+      (u₁ _ hMultipleBound).2 _ hMultipleMem, (u₁ _ (by rw [smul_add]; exact add_mem hMultipleMem hMultipleBound)).1, map_add, map_nsmul, y₂,
+        ← add_assoc, hYResult,
       ← mul_assoc, ← hThetaRel2.add, ← mul_one (ε (rationalSymplecticPairing (boundedToRationalPair b) _)), ← y₃,
         ← hThetaRel2.add]
     congr 4
@@ -304,7 +304,7 @@ theorem exists_bounded_theta_galois_extension (t : Abelian2.IsPeriodUniformizati
       dotProduct_comm (N • U a).2]
     ring
   obtain ⟨l, hl⟩ := mem_lattice_iff_eq_int_pair.1 (t.ker.1 (show j (rationalToRealPair (U a) - a') = 0 by
-    rw [map_sub, ← p, ← hπ, ← hπ, act, secondVolume a q, sub_self]))
+    rw [map_sub, ← p, ← hπ, ← hπ, act, hUSpec a q, sub_self]))
   rw [sub_eq_iff_eq_add'.1 hl, s.theta_coords_add_lattice_of_even (even_iff_two_dvd.2 (.trans (by
     decide) hBound104))] at key
   refine ⟨σ c / c * expPiI (N ^ 2 * symplecticPairing3 a' (integerToRealPair l)), funext fun b => ?_⟩
@@ -347,8 +347,8 @@ theorem GaloisThetaSystem2.exists_scaled_cover {n : ℕ} (n₀ : n ≠ 0) :
   · refine (congrArg X.map ?_).trans (X.exponent l)
     change (n : ℝ)⁻¹ • (k * n) • integerToRealPair l = _
     rw [mul_smul, smul_comm, smul_comm _ n, back]
-  · obtain ⟨F, holomorphic, period, law⟩ := X.conjugate σ
-    refine ⟨F, holomorphic, fun l h => period l (down l h), fun m m₀ => ?_⟩
+  · obtain ⟨F, hFConj, period, law⟩ := X.conjugate σ
+    refine ⟨F, hFConj, fun l h => period l (down l h), fun m m₀ => ?_⟩
     obtain ⟨U, d, h⟩ := law m m₀
     refine ⟨U, d, fun a o => ⟨?_, (h a (down _ o)).2.1, fun b q =>
       (h a (down _ o)).2.2 b (down _ q)⟩⟩
@@ -357,7 +357,7 @@ theorem GaloisThetaSystem2.exists_scaled_cover {n : ℕ} (n₀ : n ≠ 0) :
 
 theorem GaloisThetaSystem2.kernel_and_lattice_torsion {u : (Fin g → ℂ) → C} (map : ∀ a, X.map a = u (periodMap X.Ω a)) :
     (∀ z, u z = 0 → z ∈ periodLattice3 X.Ω) ∧ ∀ z ∈ periodLattice3 X.Ω, k • u z = 0 := by
-  have exists_pow_fixed (m : symplecticIndex g → ℤ) :
+  have hEvalFromCols (m : symplecticIndex g → ℤ) :
       periodMap X.Ω (integerToRealPair (m ∘ .inl, m ∘ .inr)) = fromCols X.Ω 1 *ᵥ fun j =>
         (m j : ℂ) := by
     simp [fromCols_mulVec, periodMap]
@@ -367,9 +367,9 @@ theorem GaloisThetaSystem2.kernel_and_lattice_torsion {u : (Fin g → ℂ) → C
     obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, ← map] at o
     obtain ⟨l, rfl⟩ := X.integral a o
-    exact ⟨Sum.elim l.1 l.2, ((congrFun hP _).trans (exists_pow_fixed (Sum.elim l.1 l.2))).symm⟩
+    exact ⟨Sum.elim l.1 l.2, ((congrFun hP _).trans (hEvalFromCols (Sum.elim l.1 l.2))).symm⟩
   · rintro _ ⟨m, rfl⟩
-    refine (congrArg (fun v => k • u v) (exists_pow_fixed m)).symm.trans ?_
+    refine (congrArg (fun v => k • u v) (hEvalFromCols m)).symm.trans ?_
     rw [← map, ← map_nsmul, X.exponent]
 
 private theorem GaloisThetaSystem2.finite_scaled_translate_values (M₀ : M ≠ 0) (d : 16 * k ∣ M) (κ : ℂ) :

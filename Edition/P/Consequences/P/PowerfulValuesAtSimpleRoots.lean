@@ -8,7 +8,7 @@ public import P.Consequences.P.PolynomialSquareRunReductions
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open NumberField IsDedekindDomain Polynomial
 
@@ -63,36 +63,36 @@ private lemma val_eval_int_eq_of_simple_root {g : ℤ[X]} {x : F} (hx1 : w x ≤
   · rw [hF, h0]
     simp
   have hpos : 0 < w ((i : F) - x) := zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 hi)
-  have hUpper :
+  have hValLt :
       w ((k : F) * ((i : F) - x) ^ 2) < w (aeval x (derivative g) * ((i : F) - x)) := by
     rw [map_mul, map_mul, hd, one_mul, map_pow, sq]
     calc _ ≤ w ((i : F) - x) * w ((i : F) - x) := mul_le_of_le_one_left' k.2
       _ < w ((i : F) - x) := mul_lt_of_lt_one_left hpos hlt
-  rw [hF, Valuation.map_add_eq_of_lt_left _ hUpper, map_mul, hd, one_mul]
+  rw [hF, Valuation.map_add_eq_of_lt_left _ hValLt, map_mul, hd, one_mul]
 
 end Valuation
 
 theorem valuation_root_sub_le_of_powerful : PowerfulRootLocalBound := by
-  intro F _ _ g x i D v hx hD hi hPowBound8 hlt hWitness
+  intro F _ _ g x i D v hx hD hi hDerivProp hlt hVal
   have hint : ∀ n : ℤ, v.valuation F (n : F) ≤ 1 := fun n => by
     simpa using v.valuation_le_one (K := F) (n : 𝓞 F)
   obtain ⟨e, he⟩ := hD
-  have hLogD : v.valuation F ((g.leadingCoeff * g.discr : ℤ) : F) = 1 := by
+  have hValDiscrEqOne : v.valuation F ((g.leadingCoeff * g.discr : ℤ) : F) = 1 := by
     refine le_antisymm (hint _) ?_
-    rw [← hWitness, he, Int.cast_mul, map_mul]
+    rw [← hVal, he, Int.cast_mul, map_mul]
     exact mul_le_of_le_one_right' (hint e)
   have hlc : v.valuation F (g.leadingCoeff : F) = 1 := by
     refine le_antisymm (hint _) ?_
-    rw [← hLogD, Int.cast_mul, map_mul]
+    rw [← hValDiscrEqOne, Int.cast_mul, map_mul]
     exact mul_le_of_le_one_right' (hint _)
   have hx1 : v.valuation F x ≤ 1 := by
     have h := v.valuation_le_one (K := F) ⟨_, isIntegral_leadingCoeff_smul g x hx⟩
     change v.valuation F (g.leadingCoeff • x) ≤ 1 at h
     rwa [zsmul_eq_mul, map_mul, hlc, one_mul] at h
-  have hVal2 := val_eval_int_eq_of_simple_root _ hx1 hx (valuation_derivative_eq_one_of_discr _ hx1 hx hLogD)
+  have hCloseRoot := val_eval_int_eq_of_simple_root _ hx1 hx (valuation_derivative_eq_one_of_discr _ hx1 hx hValDiscrEqOne)
     (by rwa [Valuation.map_sub_swap] at hlt)
-  rw [Valuation.map_sub_swap, ← hVal2] at hlt ⊢
-  rw [← map_intCast (algebraMap (𝓞 F) F), HeightOneSpectrum.valuation_of_algebraMap] at hlt hWitness ⊢
+  rw [Valuation.map_sub_swap, ← hCloseRoot] at hlt ⊢
+  rw [← map_intCast (algebraMap (𝓞 F) F), HeightOneSpectrum.valuation_of_algebraMap] at hlt hVal ⊢
   have hmem : ((g.eval i : ℤ) : 𝓞 F) ∈ v.asIdeal := (v.intValuation_lt_one_iff_mem _).1 hlt
   obtain ⟨p, hp⟩ := CharP.exists (𝓞 F ⧸ v.asIdeal)
   have hdvd : ∀ n : ℤ, (p : ℤ) ∣ n ↔ (n : 𝓞 F) ∈ v.asIdeal := fun n => by
@@ -101,15 +101,15 @@ theorem valuation_root_sub_le_of_powerful : PowerfulRootLocalBound := by
   rcases CharP.char_is_prime_or_zero (𝓞 F ⧸ v.asIdeal) p with hprime | rfl
   · have hnd : ¬ (p : ℤ) ∣ D := fun h => by
       have := (v.intValuation_lt_one_iff_mem _).2 ((hdvd _).1 h)
-      rw [hWitness] at this
+      rw [hVal] at this
       exact lt_irrefl _ this
-    obtain ⟨m, hm⟩ := hPowBound8 p hprime ((hdvd _).2 hmem) hnd
-    have hpMem8 : (p : 𝓞 F) ∈ v.asIdeal := by exact_mod_cast (hdvd p).1 dvd_rfl
+    obtain ⟨m, hm⟩ := hDerivProp p hprime ((hdvd _).2 hmem) hnd
+    have hPMemIdeal : (p : 𝓞 F) ∈ v.asIdeal := by exact_mod_cast (hdvd p).1 dvd_rfl
     have := (v.intValuation_le_pow_iff_mem ((g.eval i : ℤ) : 𝓞 F) 2).2 <| by
       rw [hm]
       push_cast
-      exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow hpMem8 2)
+      exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow hPMemIdeal 2)
     simpa using this
   · exact absurd (zero_dvd_iff.1 ((hdvd _).2 hmem)) hi
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

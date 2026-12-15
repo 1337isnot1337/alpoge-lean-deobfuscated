@@ -32,12 +32,12 @@ theorem pole_degree_add_le (f g : K) : functionDegree k (f + g) ≤ functionDegr
     (ValuedFunctionFields.isBetweenAt_of_affine k (f + g)).support
   have hs1 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h))
-  have hSqrtLe4 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
+  have hgSupport2 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hg h))
-  have hAuxBound2 : ∀ P : Place5 k K, P.order3 (f + g) ≠ 0 → P ∈ s := fun P h =>
+  have hSumSupport : ∀ P : Place5 k K, P.order3 (f + g) ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hfg h)
   zify
-  rw [functionDegree_eq_sum_poles L hfg s hAuxBound2, functionDegree_eq_sum_poles L hf s hs1, functionDegree_eq_sum_poles L hg s hSqrtLe4, ← Finset.sum_add_distrib]
+  rw [functionDegree_eq_sum_poles L hfg s hSumSupport, functionDegree_eq_sum_poles L hf s hs1, functionDegree_eq_sum_poles L hg s hgSupport2, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun P _ => ?_
   have h := L.dualSpan k K P (min (P.order3 f) (P.order3 g)) f g (Or.inr (min_le_left _ _))
     (Or.inr (min_le_right _ _))
@@ -55,12 +55,12 @@ theorem pole_degree_mul_le (f g : K) : functionDegree k (f * g) ≤ functionDegr
     (ValuedFunctionFields.isBetweenAt_of_affine k (f * g)).support
   have hs1 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h))
-  have hSqrtLe4 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
+  have hgSupport2 : ∀ P : Place5 k K, P.order3 g ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hg h))
-  have hAuxBound2 : ∀ P : Place5 k K, P.order3 (f * g) ≠ 0 → P ∈ s := fun P h =>
+  have hSumSupport : ∀ P : Place5 k K, P.order3 (f * g) ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hfg h)
   zify
-  rw [functionDegree_eq_sum_poles L hfg s hAuxBound2, functionDegree_eq_sum_poles L hf s hs1, functionDegree_eq_sum_poles L hg s hSqrtLe4, ← Finset.sum_add_distrib]
+  rw [functionDegree_eq_sum_poles L hfg s hSumSupport, functionDegree_eq_sum_poles L hf s hs1, functionDegree_eq_sum_poles L hg s hgSupport2, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun P _ => ?_
   rw [L.existence3 k K P f g hf hg]
   simp only [max_def]; split_ifs <;> omega
@@ -146,7 +146,7 @@ theorem order_nat_abs_le_pole_degree (f : K) (P : Place5 k K) : (P.order3 f).nat
     exact Finset.single_le_sum (f := fun P : Place5 k K => max 0 (-P.order3 f))
       (fun _ _ => le_max_left _ _) hP
   have a3 := le_max_right 0 (P.order3 f)
-  have hMulLeftLe := le_max_right 0 (-P.order3 f)
+  have hMaxRight := le_max_right 0 (-P.order3 f)
   omega
 
 theorem pole_degree_le_iff_exists_divisor (f : K) (e : ℕ) :
@@ -171,7 +171,7 @@ theorem pole_degree_le_iff_exists_divisor (f : K) (e : ℕ) :
       simp only [max_def]; split_ifs <;> omega
   · rintro ⟨E, hE, hd, hm⟩
     rw [L.spaceMono k K] at hm
-    have hEPrime : ∀ P, 0 ≤ E P := fun P => by simpa using Finsupp.le_def.mp hE P
+    have hENonneg : ∀ P, 0 ≤ E P := fun P => by simpa using Finsupp.le_def.mp hE P
     let s := (ValuedFunctionFields.isBetweenAt_of_affine k f).support ∪ E.support
     have hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
       Finset.mem_union_left _ (mem_support_principal_of_ord_ne_zero L hf h)
@@ -180,7 +180,7 @@ theorem pole_degree_le_iff_exists_divisor (f : K) (e : ℕ) :
       refine Finset.sum_le_sum fun P _ => ?_
       rcases hm P with h | h
       · exact absurd h hf
-      have := hEPrime P
+      have := hENonneg P
       simp only [max_def]; split_ifs <;> omega
     exact_mod_cast h1.trans hd
 

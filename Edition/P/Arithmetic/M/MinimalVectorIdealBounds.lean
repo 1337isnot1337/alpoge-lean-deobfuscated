@@ -44,27 +44,27 @@ private lemma toFun_pos {s : E} (hs : s ≠ 0) : 0 < N.toFun w s := by
 end PlaceNorm
 
 theorem minimal_vector_ideal_bounds : minimalVectorIdealBound := by
-  intro hR K _ _ E _ _ _ _ N M f lam I I₁ hf hLamBound hI hI₁ hle hMin2
+  intro hR K _ _ E _ _ _ _ N M f lam I I₁ hf hLamBound hI hI₁ hle hScale
   set D : ℝ := ((discr K).natAbs : ℝ) with hD
-  have hNatAbsLe : |(discr K : ℝ)| = D := by rw [hD, Nat.cast_natAbs, Int.cast_abs]
+  have hAbsDiscr : |(discr K : ℝ)| = D := by rw [hD, Nat.cast_natAbs, Int.cast_abs]
   have hpos : ∀ w, 0 < N.toFun w f := fun w => N.toFun_pos w hf
   have hx : ∀ w, 1 ≤ lam / N.toFun w f := fun w => (one_le_div (hpos w)).2 (hle w)
-  have hI1_2 : (I₁ : ℚ) ≠ 0 := left_ne_zero_of_mul_eq_one hI₁
-  have hOneLeI : (1 : ℝ) ≤ I₁ := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (by exact_mod_cast hI1_2)
+  have hI1NeZero : (I₁ : ℚ) ≠ 0 := left_ne_zero_of_mul_eq_one hI₁
+  have hOneLeI : (1 : ℝ) ≤ I₁ := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (by exact_mod_cast hI1NeZero)
   have hnorm : (FractionalIdeal.absNorm (I : FractionalIdeal (𝓞 K)⁰ K) : ℝ) = 1 / I₁ := by
     rw [eq_div_iff (by positivity), mul_comm]
     exact_mod_cast hI₁
-  have hProdBound : ∏ w, (lam / N.toFun w f / 2) ^ w.mult =
+  have hProdHalf : ∏ w, (lam / N.toFun w f / 2) ^ w.mult =
       (∏ w, (lam / N.toFun w f) ^ w.mult) / 2 ^ finrank ℚ K := by
     simp_rw [div_pow (lam / _), Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum,
       InfinitePlace.sum_mult_eq]
-  have hAux : ∏ w, (lam / N.toFun w f) ^ w.mult ≤ 2 ^ finrank ℚ K * √D / I₁ := by
+  have hProdUpper : ∏ w, (lam / N.toFun w f) ^ w.mult ≤ 2 ^ finrank ℚ K * √D / I₁ := by
     by_contra! h
     obtain ⟨a, ha, ha0, hlt⟩ := hR K I (fun w => lam / N.toFun w f / 2)
       (fun w => by have := hx w; positivity) (by
-        rw [hProdBound, hnorm, hNatAbsLe, lt_div_iff₀ (by positivity)]
+        rw [hProdHalf, hnorm, hAbsDiscr, lt_div_iff₀ (by positivity)]
         exact lt_of_eq_of_lt (by ring) h)
-    obtain ⟨w, hw⟩ := hMin2 _ ((hI a).1 ha) (smul_ne_zero ha0 hf)
+    obtain ⟨w, hw⟩ := hScale _ ((hI a).1 ha) (smul_ne_zero ha0 hf)
     rw [N.smul] at hw
     have h2 := (lt_div_iff₀ (hpos w)).1 ((lt_div_iff₀ two_pos).1 (hlt w))
     linarith
@@ -74,17 +74,17 @@ theorem minimal_vector_ideal_bounds : minimalVectorIdealBound := by
   have hsq : 2 ^ finrank ℚ K * √D / I₁ ≤ 2 ^ finrank ℚ K * D :=
     (div_le_self (by positivity) hOneLeI).trans hSqrtLe
   constructor
-  · have hBase4 : 1 ≤ ∏ w, (lam / N.toFun w f) ^ w.mult :=
+  · have hProdLower : 1 ≤ ∏ w, (lam / N.toFun w f) ^ w.mult :=
       Finset.one_le_prod₀ fun w _ => one_le_pow₀ (hx w)
-    have := hBase4.trans hAux
+    have := hProdLower.trans hProdUpper
     rw [le_div_iff₀ (by positivity), one_mul] at this
     exact this.trans hSqrtLe
   · intro w
-    have hSingle : (lam / N.toFun w f) ^ w.mult ≤ ∏ v, (lam / N.toFun v f) ^ v.mult := by
+    have hFactorLe : (lam / N.toFun w f) ^ w.mult ≤ ∏ v, (lam / N.toFun v f) ^ v.mult := by
       simpa using Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.subset_univ {w})
         (fun v _ => by have := hx v; positivity) fun v _ _ => one_le_pow₀ (hx v)
-    have := ((le_self_pow₀ (hx w) InfinitePlace.mult_ne_zero).trans hSingle).trans
-      (hAux.trans hsq)
+    have := ((le_self_pow₀ (hx w) InfinitePlace.mult_ne_zero).trans hFactorLe).trans
+      (hProdUpper.trans hsq)
     rwa [div_le_iff₀ (hpos w)] at this
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.ReducedBasisEstimates

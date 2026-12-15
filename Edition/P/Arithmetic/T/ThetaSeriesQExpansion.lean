@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Real Matrix UpperHalfPlane Function.Periodic
 
@@ -143,40 +143,40 @@ theorem indicator_term_eq {p n : ℕ} (hp : p ≠ 0) (hn : n ≤ 19) {κ : (Fin 
       if v ∈ vectorsOfNorm p n x m then (κ v : ℂ) * qParam p τ ^ m else 0 := by
   by_cases hs : v ∈ vectorsOfNorm p n x m
   · simp only [hs, ↓reduceIte]
-    obtain ⟨hDot, hx⟩ := mem_vectorsOfNorm.1 hs
-    have hdeg : thetaExponent2 n v = m := by
+    obtain ⟨hvMem, hx⟩ := mem_vectorsOfNorm.1 hs
+    have hDegree : thetaExponent2 n v = m := by
       unfold thetaExponent2
-      rw [hDot]
+      rw [hvMem]
       omega
-    rw [Set.indicator_of_mem (by simpa using hdeg)]
+    rw [Set.indicator_of_mem (by simpa using hDegree)]
     simp only [thetaTerm2, hx, ↓reduceIte]
-    rw [hDot, mul_div_assoc]
+    rw [hvMem, mul_div_assoc]
     push_cast
     rw [← exp_div_qParam_pow hp n m τ]
     push_cast
     rfl
   · simp only [hs, ↓reduceIte]
-    by_cases hdeg : thetaExponent2 n v = m
-    · rw [Set.indicator_of_mem (by simpa using hdeg)]
+    by_cases hDegree : thetaExponent2 n v = m
+    · rw [Set.indicator_of_mem (by simpa using hDegree)]
       by_cases hx : (fun i => (v i : ZMod p)) = x
       · by_cases hk : κ v = 0
         · simp [thetaTerm2, hx, hk]
-        · exact absurd (mem_vectorsOfNorm.2 ⟨by rw [dot_self_eq_of_kernel_ne_zero hn hκ hk, hdeg], hx⟩) hs
+        · exact absurd (mem_vectorsOfNorm.2 ⟨by rw [dot_self_eq_of_kernel_ne_zero hn hκ hk, hDegree], hx⟩) hs
       · simp [thetaTerm2, hx]
-    · exact Set.indicator_of_notMem (by simpa using hdeg) _
+    · exact Set.indicator_of_notMem (by simpa using hDegree) _
 
 end ThetaQExpansion
 
 open ThetaQExpansion in
 theorem theta_qExpansion_exists : ThetaComponentQExpansion := by
   intro p n _ κ _ hn hκ x
-  have hnLeNineteen : n ≤ 19 := by omega
+  have hnLe : n ≤ 19 := by omega
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
   refine ⟨fun m => ∑ v ∈ vectorsOfNorm p n x m, κ v, fun τ => ?_, ?_⟩
   · have hF : Summable fun v => ‖thetaTerm2 p κ τ x v / qParam (24 * p) τ ^ n‖ := by
       simpa [norm_div] using
         (summable_norm_thetaTerm hp hκ τ.im_pos x).div_const ‖qParam (24 * p) (τ : ℂ) ^ n‖
-    have hHasPt : HasSum (fun v => thetaTerm2 p κ τ x v / qParam (24 * p) τ ^ n)
+    have hHasSum : HasSum (fun v => thetaTerm2 p κ τ x v / qParam (24 * p) τ ^ n)
         (thetaComponent κ τ x / qParam (24 * p) τ ^ n) := by
       rw [thetaComponent_eq_tsum]
       exact (summable_norm_iff.mp (summable_norm_thetaTerm hp hκ τ.im_pos x)).hasSum.div_const _
@@ -185,33 +185,33 @@ theorem theta_qExpansion_exists : ThetaComponentQExpansion := by
       intro m
       rw [tsum_subtype (thetaExponent2 n ⁻¹' {m})
           (fun v => thetaTerm2 p κ τ x v / qParam (24 * p) (τ : ℂ) ^ n),
-        tsum_congr (indicator_term_eq hp hnLeNineteen hκ τ x m),
+        tsum_congr (indicator_term_eq hp hnLe hκ τ x m),
         tsum_eq_sum (s := vectorsOfNorm p n x m) (fun v hWitness => by simp [hWitness]),
         Finset.sum_ite_mem, Finset.inter_self, ← Finset.sum_mul]
       push_cast
       rfl
-    have hFiberSum2 : ∀ m, ∑' v : ↑(thetaExponent2 n ⁻¹' {m}), ‖thetaTerm2 p κ τ x v / qParam (24 * p) τ ^ n‖ =
+    have hFiberNormSum : ∀ m, ∑' v : ↑(thetaExponent2 n ⁻¹' {m}), ‖thetaTerm2 p κ τ x v / qParam (24 * p) τ ^ n‖ =
         ∑ v ∈ vectorsOfNorm p n x m, ‖(κ v : ℂ) * qParam p τ ^ m‖ := by
       intro m
       rw [tsum_subtype (thetaExponent2 n ⁻¹' {m})
         (fun v => ‖thetaTerm2 p κ τ x v / qParam (24 * p) (τ : ℂ) ^ n‖)]
       rw [tsum_congr fun v => (norm_indicator_eq_indicator_norm _ v).symm]
-      rw [tsum_congr fun v => congrArg norm (indicator_term_eq hp hnLeNineteen hκ τ x m v)]
+      rw [tsum_congr fun v => congrArg norm (indicator_term_eq hp hnLe hκ τ x m v)]
       rw [tsum_eq_sum (s := vectorsOfNorm p n x m) (fun v hWitness => by simp [hWitness])]
       exact Finset.sum_congr rfl fun v hWitness => by simp [hWitness]
     refine ⟨?_, ?_⟩
     · refine Summable.of_nonneg_of_le (fun m => norm_nonneg _) (fun m => ?_)
         (hF.hasSum.tsum_fiberwise (thetaExponent2 n)).summable
-      rw [hFiberSum2 m]
+      rw [hFiberNormSum m]
       show ‖((∑ v ∈ vectorsOfNorm p n x m, κ v : ℤ) : ℂ) * _‖ ≤ _
       push_cast
       rw [Finset.sum_mul]
       exact norm_sum_le _ _
-    · convert hHasPt.tsum_fiberwise (thetaExponent2 n) using 1
+    · convert hHasSum.tsum_fiberwise (thetaExponent2 n) using 1
       funext m
       rw [hFiberSum m]
   · exact (finsum_cond_eq_sum_of_cond_iff _ fun {v} _ => by
       rw [mem_vectorsOfNorm]
       simp).symm
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

@@ -24,7 +24,7 @@ import P.NumberFields.B.BoundedSlopeProofIngredients
 namespace ArithmeticCore.NumberFields.Bounded2
 open AuxiliaryTheory
 
-theorem core_slope_hypothesis : ExplicitAbc.LatticeRealizationOfStageHypotheses := fun F _ _ T s m J hyp one hIndexJ =>
+theorem core_slope_hypothesis : ExplicitAbc.LatticeRealizationOfStageHypotheses := fun F _ _ T s m J hyp one hAux =>
   SlopeEstimates.Bounded2.main_of_inputs3 (exists_compatible_cone_input (G.conclusion_of_existence_witness.elim cone_input_of_imported_model))
       SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate

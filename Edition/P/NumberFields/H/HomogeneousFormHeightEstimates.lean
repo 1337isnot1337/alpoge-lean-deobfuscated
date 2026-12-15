@@ -135,16 +135,16 @@ theorem log_house_resultantNorm_derivative_le {a N : ℕ} {G : (MvPolynomial (Fi
     (m : Fin 2 →₀ ℕ) :
     Real.log (max 1 (house (((resultantNorm G (derivative G)).coeff m : 𝓞 F) : F))) ≤
       N * (N + 2) * ((((N + 1) * (N + 2) * (a * N + 1) ^ 2 : ℕ) : ℝ) + (Λ + N)) := by
-  have hDerivDeg2 : (derivative G).natDegree ≤ N :=
+  have hDerivDeg : (derivative G).natDegree ≤ N :=
     (natDegree_derivative_le _).trans (by rw [hG.deg]; omega)
-  have hDerivCoeffDegree : ∀ i, ((derivative G).coeff i).totalDegree ≤ a * N := by
+  have hDerivCoeffDeg : ∀ i, ((derivative G).coeff i).totalDegree ≤ a * N := by
     intro i
     rw [derivative_coeff_eq]
     refine (MvPolynomial.totalDegree_mul _ _).trans ?_
     rw [MvPolynomial.totalDegree_C, zero_add]
     exact hG.coeff_total_degree_le (i + 1)
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  exact log_house_resultantNorm_coeff_le (by positivity) hG hDerivDeg2 hDerivCoeffDegree (fun i m => (hs i m).trans (by linarith))
+  have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  exact log_house_resultantNorm_coeff_le (by positivity) hG hDerivDeg hDerivCoeffDeg (fun i m => (hs i m).trans (by linarith))
     (log_house_derivative_coeff_le hΛ hG hs) m
 
 theorem log_house_eval_homogeneous_le2 {P : MvPolynomial (Fin 2) (𝓞 F)} {D : ℕ} {B L : ℝ}
@@ -160,7 +160,7 @@ theorem log_house_eval_homogeneous_le2 {P : MvPolynomial (Fin 2) (𝓞 F)} {D : 
       have h := hP (MvPolynomial.mem_support_iff.1 hm)
       rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)] at h
       simpa [Fin.sum_univ_two] using h
-    have hLBound : ∀ i, house ((g i : 𝓞 F) : F) ≤ Real.exp L := fun i => hHouseLe (hg i)
+    have hLNonneg36 : ∀ i, house ((g i : 𝓞 F) : F) ≤ Real.exp L := fun i => hHouseLe (hg i)
     have hcoe : (((P.coeff m * ∏ i, g i ^ m i : 𝓞 F)) : F) =
         ((P.coeff m : 𝓞 F) : F) * (((g 0 : 𝓞 F) : F) ^ m 0 * ((g 1 : 𝓞 F) : F) ^ m 1) := by
       simp [Fin.prod_univ_two]
@@ -168,7 +168,7 @@ theorem log_house_eval_homogeneous_le2 {P : MvPolynomial (Fin 2) (𝓞 F)} {D : 
     refine (house_mul_le _ _).trans (mul_le_mul (hHouseLe (hB m)) ((house_mul_le _ _).trans ?_) (house_nonneg _)
       (Real.exp_pos _).le)
     rw [house_pow, house_pow]
-    exact mul_le_mul (pow_le_pow_left₀ (house_nonneg _) (hLBound 0) _) (pow_le_pow_left₀ (house_nonneg _) (hLBound 1) _)
+    exact mul_le_mul (pow_le_pow_left₀ (house_nonneg _) (hLNonneg36 0) _) (pow_le_pow_left₀ (house_nonneg _) (hLNonneg36 1) _)
       (pow_nonneg (house_nonneg _) _) (pow_nonneg (Real.exp_pos _).le _)
   have hsum : house ((MvPolynomial.eval g P : 𝓞 F) : F) ≤ (D + 1) * (Real.exp B * Real.exp L ^ D) := by
     have hc : ((MvPolynomial.eval g P : 𝓞 F) : F) =
@@ -184,11 +184,11 @@ theorem log_house_eval_homogeneous_le2 {P : MvPolynomial (Fin 2) (𝓞 F)} {D : 
     rw [Finset.sum_const, nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast support_card_le_of_isHomogeneous hP) (by positivity)
   have hB0 : 0 ≤ B := (Real.log_nonneg (le_max_left _ _)).trans (hB 0)
-  have hLBound : 0 ≤ L := (Real.log_nonneg (le_max_left _ _)).trans (hg 0)
+  have hLNonneg36 : 0 ≤ L := (Real.log_nonneg (le_max_left _ _)).trans (hg 0)
   have hpos : (1 : ℝ) ≤ (D + 1) * (Real.exp B * Real.exp L ^ D) := by
     have h1 : (1 : ℝ) ≤ D + 1 := by linarith [(Nat.cast_nonneg D : (0 : ℝ) ≤ D)]
     exact one_le_mul_of_one_le_of_one_le h1
-      (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB0) (one_le_pow₀ (Real.one_le_exp hLBound)))
+      (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB0) (one_le_pow₀ (Real.one_le_exp hLNonneg36)))
   calc Real.log (max 1 (house ((MvPolynomial.eval g P : 𝓞 F) : F)))
       ≤ Real.log ((D + 1) * (Real.exp B * Real.exp L ^ D)) := Real.log_le_log (by positivity) (max_le hpos hsum)
     _ = Real.log (D + 1) + B + D * L := by

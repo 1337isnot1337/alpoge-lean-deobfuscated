@@ -19,7 +19,7 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
     (cls : Finset (Finset K)) (wt : Finset K → ℝ) (S : Finset (HeightOneSpectrum (𝓞 K)))
     (Δ : HeightOneSpectrum (𝓞 K) → ℕ) (m : HeightOneSpectrum (𝓞 K) → Finset K → ℤ) (K₁ : ℝ) (R₀ : ℕ)
     (hNonzero : ∀ Γ ∈ cls, Γ.Nonempty ∧ (0 : K) ∉ Γ) (hWeight8 : ∀ Γ, 0 ≤ wt Γ) (hWtLeOne : ∑ Γ ∈ cls, wt Γ = 1)
-    (hRel : ∀ Γ ∈ cls, ∀ c ∈ Γ, ∀ c' ∈ Γ, (∀ q ∉ S, valuationOrder2 q c = valuationOrder2 q c') ∧ ∀ w : InfinitePlace K, w c < 2 * w c')
+    (hClassSpec2 : ∀ Γ ∈ cls, ∀ c ∈ Γ, ∀ c' ∈ Γ, (∀ q ∉ S, valuationOrder2 q c = valuationOrder2 q c') ∧ ∀ w : InfinitePlace K, w c < 2 * w c')
     (hm : ∀ q ∈ S, ∑ Γ ∈ cls, wt Γ * (∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ ≤ K₁ * Δ q) :
     ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 ≤
       Real.log 2 + 2 * K₁ * ((∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K) := by
@@ -35,15 +35,15 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
     rw [sum_comm, sum_div]
     refine sum_congr rfl fun q _ => ?_
     rw [← mul_sum, mul_div_assoc]
-  have hResidues : ∀ Γ ∈ cls, (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 ≤
+  have hClassBound3 : ∀ Γ ∈ cls, (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 ≤
       Real.log 2 + 2 * (∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ)) / d := by
     intro Γ hΓ
     obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hΓ
     have hn : (0 : ℝ) < #Γ := by exact_mod_cast hGammaBound19.card_pos
     have hHeightRatioLe : ∀ c₀ ∈ Γ, ∀ c ∈ Γ, affineHeight2 (c / c₀) ≤ Real.log 2 + (g Γ c + g Γ c₀) / d := by
       intro c₀ hc₀ c hc
-      have h := log_height_div_le_of_valuation_eq K S c₀ c (fun h => h0 (h ▸ hc₀)) (fun h => h0 (h ▸ hc)) (hRel Γ hΓ c₀ hc₀ c hc).1
-        (hRel Γ hΓ c hc c₀ hc₀).2
+      have h := log_height_div_le_of_valuation_eq K S c₀ c (fun h => h0 (h ▸ hc₀)) (fun h => h0 (h ▸ hc)) (hClassSpec2 Γ hΓ c₀ hc₀ c hc).1
+        (hClassSpec2 Γ hΓ c hc c₀ hc₀).2
       rw [← hdDef] at h
       refine h.trans (add_le_add le_rfl (div_le_div_of_nonneg_right ?_ hd.le))
       rw [hgDef2]
@@ -70,7 +70,7 @@ private theorem weighted_mean_ratio_height_le {K : Type} [Field K] [NumberField 
           2 * (∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ)) / d) := by
         refine sum_le_sum fun Γ hΓ => ?_
         rw [mul_div_assoc]
-        exact mul_le_mul_of_nonneg_left (hResidues Γ (mem_filter.1 hΓ).1) (hWeight8 Γ)
+        exact mul_le_mul_of_nonneg_left (hClassBound3 Γ (mem_filter.1 hΓ).1) (hWeight8 Γ)
     _ ≤ ∑ Γ ∈ cls, wt Γ * (Real.log 2 +
           2 * (∑ q ∈ S, logNorm2 q * ((∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q Γ|) / #Γ)) / d) := by
         refine sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun Γ _ _ => mul_nonneg (hWeight8 Γ) ?_
@@ -140,7 +140,7 @@ private theorem half_height_le_mean_ratio_height {K : Type} [Field K] [NumberFie
   nlinarith
 
 private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum2 : ℝ) (k E M D R₀ : ℕ) (hκ : 0 < κ) (hK₁ : 0 < K₁)
-    (hA : 0 ≤ A) (hsEq2 : ε = κ ^ 2 / (384 * K₁)) (hProductAux7 : 0 ≤ coeffSum2)
+    (hA : 0 ≤ A) (hEpsDef7 : ε = κ ^ 2 / (384 * K₁)) (hCoeffSumNonneg4 : 0 ≤ coeffSum2)
     (hk : 8 * (r + 16 * A * K₁ / κ + 1) / κ ≤ k)
     (hSU : ∀ (K : Type) [Field K] [NumberField K], finrank ℚ K ≤ r → ∀ k' ≤ k,
       ∀ (S : Finset (HeightOneSpectrum (𝓞 K))) (s : K) (u : Fin k' → K) (T : ℝ), 0 ≤ T → s ≠ 0 →
@@ -152,20 +152,20 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
       (∀ x ∈ U, affineHeight2 x ≤ 8 * (Real.log 2 + 2 * K₁ * (8 * (A + ε * k) * Real.log 2 / κ + coeffSum2)) + 1) → #U ≤ M)
     (hD : ∀ (K : Type) [Field K] [CharZero K] (U : Fin (k + 1) → Finset K) (R : ℕ), 1 ≤ R → (∀ j, R ≤ #(U j)) →
       (#((Fintype.piFinset U).filter fun u => Exceptional2 E u) : ℝ) * R ≤ D * #(Fintype.piFinset U))
-    (hRLower3 : 1 ≤ R₀) (hTwoMLe : 2 * M ≤ R₀) (hRDivLower : 4 * ((D : ℝ) + k) / κ ≤ R₀)
+    (hOneLeR8 : 1 ≤ R₀) (hTwoMLe : 2 * M ≤ R₀) (hRDivLower : 4 * ((D : ℝ) + k) / κ ≤ R₀)
     (K : Type) [Field K] [NumberField K] (hIndexWeightEq : finrank ℚ K ≤ r) : ¬ LocalConcentration K κ K₁ R₀ := by
-  have hε : 0 < ε := by rw [hsEq2]; positivity
+  have hε : 0 < ε := by rw [hEpsDef7]; positivity
   have hLog2Pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   set ρ₁ : ℝ := 8 * (A + ε * k) * Real.log 2 / κ + coeffSum2 with hLeftEq2
   have hRho1Nonneg : 0 ≤ ρ₁ := by positivity
   set H₀ : ℝ := Real.log 2 + 2 * K₁ * ρ₁ with hRightEq2
   have hH0Nonneg : 0 ≤ H₀ := by positivity
   clear_value ρ₁ H₀
-  rintro ⟨cls, wt, S, Δ, m, hNonzero, hWeight8, hWtLeOne, hRel, hClsProp, hS⟩
+  rintro ⟨cls, wt, S, Δ, m, hNonzero, hWeight8, hWtLeOne, hClassSpec2, hClsProp, hS⟩
   have hd : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.2 Module.finrank_pos
   have hdr : (finrank ℚ K : ℝ) ≤ r := by exact_mod_cast hIndexWeightEq
   have hLogNormNonneg2 : ∀ q : HeightOneSpectrum (𝓞 K), 0 ≤ logNorm2 q := fun q => Real.log_natCast_nonneg _
-  set ρ : ℝ := (∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K with hRhoDef2
+  set ρ : ℝ := (∑ q ∈ S, (Δ q : ℝ) * logNorm2 q) / finrank ℚ K with hRDef5
   have hRhoNonneg : 0 ≤ ρ := div_nonneg (sum_nonneg fun q _ => mul_nonneg (Nat.cast_nonneg _) (hLogNormNonneg2 q)) hd.le
   set H₁ : ℝ := Real.log 2 + 2 * K₁ * ρ with hParamDef2
   have hH₁ : 0 < H₁ := by positivity
@@ -179,14 +179,14 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
     have h1 : ∑ q ∈ S, logNorm2 q ≤ ∑ q ∈ S, (Δ q : ℝ) * logNorm2 q :=
       sum_le_sum fun q hq => le_mul_of_one_le_left (hLogNormNonneg2 q) (by exact_mod_cast (hS q hq).1)
     have h2 : ∑ q ∈ S, (Δ q : ℝ) * logNorm2 q = finrank ℚ K * ρ := by
-      rw [hRhoDef2]; field_simp
+      rw [hRDef5]; field_simp
     nlinarith
   have hSUnit : ∀ k' ≤ k, ∀ (s : K) (u : Fin k' → K), s ≠ 0 → (∀ j, u j ≠ 0 ∧ u j ≠ 1) →
       (∀ q ∉ S, valuationOrder2 q s = 0 ∧ ∀ j, valuationOrder2 q (u j) = 0) → affineHeight2 s ≤ T → (∀ j, affineHeight2 (u j) ≤ T) →
       ¬ Exceptional2 E (fun o : Option (Fin k') => o.elim s u) →
         (∑ q ∈ S, ∑ j, (max 0 (valuationOrder2 q (u j - 1)) : ℝ) * logNorm2 q) / finrank ℚ K ≤ B := by
-    intro k' hk' s u hs hu hSumNondeg hSqrtBound hTScale hErrorBound3
-    have h := hSU K hIndexWeightEq k' hk' S s u T hT.le hs hu hSumNondeg hSqrtBound hTScale hErrorBound3
+    intro k' hk' s u hs hu hSumNondeg hSumBound45 hTScale hCountBound10
+    have h := hSU K hIndexWeightEq k' hk' S s u T hT.le hs hu hSumNondeg hSumBound45 hTScale hCountBound10
     have hsum : ∑ j, affineHeight2 (u j) ≤ k * T := by
       have h3 := sum_le_card_nsmul univ (fun j => affineHeight2 (u j)) T fun j _ => hTScale j
       simp only [card_univ, Fintype.card_fin, nsmul_eq_mul] at h3
@@ -200,18 +200,18 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
   have hB' : 0 ≤ B' := by positivity
   have hβ : 0 ≤ β := by positivity
   clear_value B' β
-  have hResidues : ∀ Γ ∈ cls.filter fun Γ => R₀ ≤ #Γ,
+  have hClassBound3 : ∀ Γ ∈ cls.filter fun Γ => R₀ ≤ #Γ,
       (k : ℝ) * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2) ≤
         B' + β * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2) := by
     intro Γ hΓ
-    obtain ⟨hCircleLift2, hGammaEq4⟩ := mem_filter.1 hΓ
-    obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hCircleLift2
+    obtain ⟨hGammaMem15, hGammaEq4⟩ := mem_filter.1 hΓ
+    obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hGammaMem15
     have hn : (0 : ℝ) < #Γ := by exact_mod_cast hGammaBound19.card_pos
     have hc : ∀ c₀ ∈ Γ, (k : ℝ) * ((∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / #Γ) ≤
         B' + β * ((∑ c ∈ Γ, affineHeight2 (c / c₀)) / #Γ) := fun c₀ hc₀ => by
       rw [hBPrimeDef4, hBeta7]
       exact average_ratio_closeness_le S Δ Γ c₀ k E D R₀ ρ T B h0 hc₀
-        (fun c hc q hq => (hRel Γ hCircleLift2 c hc c₀ hc₀).1 q hq) hGammaEq4 hRLower3 hRhoDef2 hT hB
+        (fun c hc q hq => (hClassSpec2 Γ hGammaMem15 c hc c₀ hc₀).1 q hq) hGammaEq4 hOneLeR8 hRDef5 hT hB
         (fun U R hR hU => hD K U R hR hU) hSUnit
     have e1 : (k : ℝ) * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2) =
         (∑ c₀ ∈ Γ, (k : ℝ) * ((∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / #Γ)) / #Γ := by
@@ -222,8 +222,8 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
     rw [e1, e2]
     exact div_le_div_of_nonneg_right (sum_le_sum hc) hn.le
   have hClsBound := weighted_pair_closeness_lower_bound cls wt S Δ κ R₀ hNonzero fun q hq => (hS q hq).2.2
-  have hClassBound := weighted_mean_ratio_height_le cls wt S Δ m K₁ R₀ hNonzero hWeight8 hWtLeOne hRel fun q hq => (hS q hq).2.1
-  rw [← hRhoDef2] at hClsBound hClassBound
+  have hClassBound := weighted_mean_ratio_height_le cls wt S Δ m K₁ R₀ hNonzero hWeight8 hWtLeOne hClassSpec2 fun q hq => (hS q hq).2.1
+  rw [← hRDef5] at hClsBound hClassBound
   rw [← hParamDef2] at hClassBound
   have hWtSumLe : ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ ≤ 1 :=
     hWtLeOne ▸ sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun Γ _ _ => hWeight8 Γ
@@ -235,7 +235,7 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
             wt Γ * ((k : ℝ) * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2)) := by
           rw [mul_sum]; exact sum_congr rfl fun Γ _ => by ring
       _ ≤ ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (B' + β * ((∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2)) :=
-          sum_le_sum fun Γ hΓ => mul_le_mul_of_nonneg_left (hResidues Γ hΓ) (hWeight8 Γ)
+          sum_le_sum fun Γ hΓ => mul_le_mul_of_nonneg_left (hClassBound3 Γ hΓ) (hWeight8 Γ)
       _ = B' * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ +
             β * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 := by
           rw [mul_sum, mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun Γ _ => by ring
@@ -245,7 +245,7 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
   have hBetaH1Eq : β * H₁ = k * κ * ρ / 12 := by
     rw [hBeta7, hTDef2]; field_simp; ring
   have hDegTermLe : k * ρ / 3 * (((D : ℝ) + k) / R₀) ≤ k * κ * ρ / 12 := by
-    have hR : (0 : ℝ) < R₀ := by exact_mod_cast hRLower3
+    have hR : (0 : ℝ) < R₀ := by exact_mod_cast hOneLeR8
     have h1 : ((D : ℝ) + k) / R₀ ≤ κ / 4 := by
       rw [div_le_iff₀ hR]
       rw [div_le_iff₀ hκ] at hRDivLower
@@ -254,7 +254,7 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = k * κ * ρ / 12 := by ring
   have hEpsKTEq : ε * k * T = 8 * ε * k * Real.log 2 / κ + k * κ * ρ / 24 := by
-    rw [hsEq2, hTDef2, hParamDef2]; field_simp; ring
+    rw [hEpsDef7, hTDef2, hParamDef2]; field_simp; ring
   have hATEq : A * T = 8 * A * Real.log 2 / κ + 16 * A * K₁ / κ * ρ := by
     rw [hTDef2, hParamDef2]; field_simp; ring
   have hk' : (r : ℝ) + 16 * A * K₁ / κ + 1 ≤ k * κ / 8 := by
@@ -279,14 +279,14 @@ private theorem exclude_valuation_configuration (r : ℕ) (κ K₁ A ε coeffSum
       ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, affineHeight2 (c / c₀)) / (#Γ : ℝ) ^ 2 := by
     rw [mul_sum]
     refine sum_le_sum fun Γ hΓ => ?_
-    obtain ⟨hCircleLift2, hGammaEq4⟩ := mem_filter.1 hΓ
-    obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hCircleLift2
+    obtain ⟨hGammaMem15, hGammaEq4⟩ := mem_filter.1 hΓ
+    obtain ⟨hGammaBound19, h0⟩ := hNonzero Γ hGammaMem15
     have h := half_height_le_mean_ratio_height Γ (8 * H₀ + 1) M (by positivity) h0 hGammaBound19
       (fun U hU => hM K U hIndexWeightEq hU) (hTwoMLe.trans hGammaEq4)
     rw [mul_div_assoc]
     calc (8 * H₀ + 1) / 2 * wt Γ = wt Γ * ((8 * H₀ + 1) / 2) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h (hWeight8 Γ)
-  have hAuxBound : (8 * H₀ + 1) / 2 * (1 / 4) ≤ (8 * H₀ + 1) / 2 * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ :=
+  have hScaleLe29 : (8 * H₀ + 1) / 2 * (1 / 4) ≤ (8 * H₀ + 1) / 2 * ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ :=
     mul_le_mul_of_nonneg_left hClsProp (by positivity)
   linarith
 
@@ -309,7 +309,7 @@ theorem valuation_obstruction_of_bounds : ValuationToExclusionReduction := by
     refine Nat.pow_le_pow_right (by norm_num) ?_
     have h1 : (u + 1) ^ 3 ≤ E := by
       have : (u + 1) ^ 3 ≤ (2 * u) ^ 3 := Nat.pow_le_pow_left (by omega) 3
-      have hAuxBound : (2 * u) ^ 3 = 8 * u ^ 3 := by ring
+      have hScaleLe29 : (2 * u) ^ 3 = 8 * u ^ 3 := by ring
       omega
     have h2 : 10 * E * (E ^ 2 + 1) + 1 ≤ (E + 2) ^ 4 := by nlinarith [Nat.mul_le_mul_right (E ^ 3) hELower3]
     have h3 : (E + 2) ^ 4 ≤ (E + 2) ^ g := Nat.pow_le_pow_right (by omega) (by omega)
@@ -345,16 +345,16 @@ theorem valuation_obstruction_of_bounds : ValuationToExclusionReduction := by
     (by field_simp) (by positivity) ?_ ?_ ?_ ?_ (hR₀ ▸ Nat.one_le_two_pow) hR0Large ?_ K hIndexWeightEq
   · rw [hDivInv, hDivInv, hKCast]
     nlinarith
-  · intro K' _ _ hDegBound k' hk' S s v T hT hs hV hSApply hSqrtBound hVZero hErrorBound3
+  · intro K' _ _ hKDeg k' hk' S s v T hT hs hV hSApply hSumBound45 hVZero hCountBound10
     have h3 : 3 ≤ 1 / (384 * (u : ℝ) ^ 3) * g := by
       rw [hGCast, div_mul_eq_mul_div, one_mul, le_div_iff₀ (by positivity)]
       nlinarith
-    have h := hU u k' g _ (by omega) (by omega) h3 K' hDegBound S s v T hT hs hV hSApply hSqrtBound hVZero (hE ▸ hErrorBound3)
+    have h := hU u k' g _ (by omega) (by omega) h3 K' hKDeg S s v T hT hs hV hSApply hSumBound45 hVZero (hE ▸ hCountBound10)
     have hKPrimeLe : (k' : ℝ) ≤ k := by exact_mod_cast hk'
     rw [← hE] at h
     linarith
-  · intro K' _ _ U hDegBound hUBound
-    refine hN u (E ^ 2) K' U hDegBound fun y hy => (hUBound y hy).trans ?_
+  · intro K' _ _ U hKDeg hUBound
+    refine hN u (E ^ 2) K' U hKDeg fun y hy => (hUBound y hy).trans ?_
     have hCoeffEq : 1 / (384 * (u : ℝ) ^ 3) * k = 41 / 24 * (u : ℝ) ^ 2 := by rw [hKCast]; field_simp; ring
     rw [hCoeffEq, hDivInv, hKCast]
     have hA : 0 ≤ 8 * (4 * (u : ℝ) ^ 2 + 1 + 41 / 24 * (u : ℝ) ^ 2) * (u : ℝ) := by positivity

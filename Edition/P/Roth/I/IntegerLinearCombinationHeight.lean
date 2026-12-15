@@ -79,16 +79,16 @@ private theorem infinite_norm_int_linear_comb_le {n : ℕ} (w : InfinitePlace K)
 private theorem finite_norm_int_linear_comb_le {n : ℕ} (v : FinitePlace K) (α : Fin n → K) (x : Fin n → ℤ) :
     finiteNorm2 v (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ≤
       finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) := by
-  have hWitness : IsNonarchimedean (v : K → ℝ) := fun a b => FinitePlace.add_le v a b
+  have hNonarch : IsNonarchimedean (v : K → ℝ) := fun a b => FinitePlace.add_le v a b
   refine ciSup_le fun i => ?_
   refine Fin.cases ?_ (fun j => ?_) i
   · simp only [Fin.cons_zero, map_one]
     exact one_le_finiteNorm_cons_one v α
   · simp only [Fin.cons_succ, Matrix.cons_val_fin_one]
-    refine (IsNonarchimedean.apply_sum_univ_le hWitness).trans (Real.iSup_le (fun i => ?_)
+    refine (IsNonarchimedean.apply_sum_univ_le hNonarch).trans (Real.iSup_le (fun i => ?_)
       (finiteNorm_nonneg4 _ _))
     have hxi : v ((x i : ℤ) : K) ≤ 1 :=
-      IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v) (fun a => map_neg_eq_map v a) hWitness
+      IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v) (fun a => map_neg_eq_map v a) hNonarch
     rw [map_mul]
     calc v (α i) * v ((x i : ℤ) : K) ≤ v (α i) * 1 :=
           mul_le_mul_of_nonneg_left hxi (apply_nonneg v _)
@@ -125,7 +125,7 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
       ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → K) := by
   have hc : 0 ≤ (n : ℝ) * intSupNorm x := zero_le_one.trans (one_le_dim_mul_int_sup_norm hx)
   unfold relativeMultiplicativeHeight
-  have hSup4 : (∏ w : InfinitePlace K,
+  have hInfProd : (∏ w : InfinitePlace K,
       infiniteNorm2 w (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ^ w.mult) ≤
       ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
         ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult := by
@@ -147,7 +147,7 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
   calc _ ≤ (((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
           ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) :=
-        mul_le_mul hSup4 hfin (finprod_nonneg fun v => finiteNorm_nonneg4 _ _)
+        mul_le_mul hInfProd hfin (finprod_nonneg fun v => finiteNorm_nonneg4 _ _)
           (mul_nonneg (pow_nonneg hc _)
             (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg2 _ _) _))
     _ = _ := by ring

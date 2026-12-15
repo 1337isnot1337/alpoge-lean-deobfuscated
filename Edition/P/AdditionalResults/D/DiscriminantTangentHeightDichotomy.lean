@@ -18,11 +18,11 @@ theorem logHeight_le_of_entries_subset {ι ι' : Type} [Finite ι] [Finite ι'] 
   rw [show x = y ∘ φ from funext hφ]
   exact logHeight_comp_le φ y
 
-theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type} [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype B]
+theorem tangent_minor_height_le_of_injective (h : EliminationBound e C) {σ ι B : Type} [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype B]
     [DecidableEq B] (β : ι → B) {f : σ → ι} (hf : Injective f) {ρ : ι → MvPolynomial ι ℤ} (hn : Fintype.card ι ≤ n)
-    (hρ : ∀ l ∉ range f, Small2 β n (ρ l)) {x : ι → F} (hx : HasFiniteDegreeSteps f ρ x) :
-    (∃ H : MvPolynomial σ ℤ, H ≠ 0 ∧ Small2 (β ∘ f) (e n) H ∧ aeval (x ∘ f) H = 0) ∨ ∃ v, IsPolyBasis f ρ x v ∧
-      logHeight (fun I : {I : σ → ι // β ∘ I = β ∘ f} => restrictedTuple v I.1) ≤ ∑ s, blockLogHeight β x (β (f s)) +
+    (hρ : ∀ l ∉ range f, Small2 β n (ρ l)) {x : ι → F} (hx : IsRegularCoordinateSystem2 f ρ x) :
+    (∃ H : MvPolynomial σ ℤ, H ≠ 0 ∧ Small2 (β ∘ f) (e n) H ∧ aeval (x ∘ f) H = 0) ∨ ∃ v, IsDualTangentFamily f ρ x v ∧
+      logHeight (fun I : {I : σ → ι // β ∘ I = β ∘ f} => coordinateMinor v I.1) ≤ ∑ s, blockLogHeight β x (β (f s)) +
         (1 / (n + 1) : ℝ) * ∑ b, blockLogHeight β x b + C n (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
   let E : σ ⊕ {l // l ∉ range f} ≃ ι := .ofBijective (Sum.elim f Subtype.val)
@@ -33,7 +33,7 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
   have hE : ∀ s, E.symm (f s) = .inl s := fun s => E.symm_apply_eq.2 rfl
   have hxE : (x ∘ E) ∘ E.symm = x := by ext l; simp
   have key : ∀ (w : _ → F) (l : ι), ∑ m, w m * aeval (x ∘ E) (pderiv m (rename E.symm (ρ l))) =
-      residueRatio x (w ∘ E.symm) (ρ l) := fun w l => (derivAlong_rename E.symm (x ∘ E) w (ρ l)).trans (by rw [hxE])
+      directionalDeriv6 x (w ∘ E.symm) (ρ l) := fun w l => (derivAlong_rename E.symm (x ∘ E) w (ρ l)).trans (by rw [hxE])
   set M : Matrix {l // l ∉ range f} {l // l ∉ range f} F :=
     .of fun i j => aeval (x ∘ E) (pderiv (.inr j) (rename E.symm (ρ i))) with hM
   have hDetNeZero : M.det ≠ 0 := fun h0 => by

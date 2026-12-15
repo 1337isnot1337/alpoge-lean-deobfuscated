@@ -91,13 +91,13 @@ private lemma exists_prime_power_denominator_approximation (x : v.adicCompletion
       refine ⟨k, ?_⟩
       rw [← inv_inv x, hk, mul_inv, mul_left_comm, mul_inv_cancel₀ (pow_ne_zero k hp), mul_one]
       exact hε'
-  obtain ⟨m, z, hz, hZBound⟩ := exists_nat_congruent_mod_prime_pow v hN (N + n)
+  obtain ⟨m, z, hz, hApproxEq⟩ := exists_nat_congruent_mod_prime_pow v hN (N + n)
   refine ⟨m, N, -z, neg_mem hz, ?_⟩
   have hq : ((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ N *
       (((primesEquiv v : ℕ) : v.adicCompletion ℚ)⁻¹) ^ N = 1 := by
     rw [← mul_pow, mul_inv_cancel₀ hp, one_pow]
   simp only [map_mul, map_pow, map_inv₀, map_natCast, Int.cast_natCast]
-  linear_combination (-(((primesEquiv v : ℕ) : v.adicCompletion ℚ)⁻¹) ^ N) * hZBound +
+  linear_combination (-(((primesEquiv v : ℕ) : v.adicCompletion ℚ)⁻¹) ^ N) * hApproxEq +
     (x - ((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ n * z) * hq
 
 private lemma exists_prime_pow_clear_denominator {p : ℕ} {q : ℚ}
@@ -155,9 +155,9 @@ private lemma exists_int_model_of_adic_integral {W' : WeierstrassCurve ℚ}
   obtain ⟨z₁, h₁⟩ := key _ hS.1 W₂.a₁ (congrArg a₁ h)
   obtain ⟨z₂, h₂⟩ := key _ hS.2.1 W₂.a₂ (congrArg a₂ h)
   obtain ⟨z₃, h₃⟩ := key _ hS.2.2.1 W₂.a₃ (congrArg a₃ h)
-  obtain ⟨hmLeZ, h₄⟩ := key _ hS.2.2.2.1 W₂.a₄ (congrArg a₄ h)
-  obtain ⟨hTwoPowLe5, h₆⟩ := key _ hS.2.2.2.2 W₂.a₆ (congrArg a₆ h)
-  refine ⟨⟨z₁, z₂, z₃, hmLeZ, hTwoPowLe5⟩, ?_⟩
+  obtain ⟨coeffA4, h₄⟩ := key _ hS.2.2.2.1 W₂.a₄ (congrArg a₄ h)
+  obtain ⟨coeffA6, h₆⟩ := key _ hS.2.2.2.2 W₂.a₆ (congrArg a₆ h)
+  refine ⟨⟨z₁, z₂, z₃, coeffA4, coeffA6⟩, ?_⟩
   ext <;> simp [baseChange, h₁, h₂, h₃, h₄, h₆]
 
 variable {v}
@@ -174,49 +174,49 @@ private lemma inv_scale_integral_of_global_minimal {W : WeierstrassCurve ℤ} (h
     rcases (v.adicCompletionIntegers ℚ).mem_or_inv_mem (C.u : v.adicCompletion ℚ) with h | h
     · exact h
     · exact absurd (by simpa [Units.val_inv_eq_inv_val] using h) hu
-  obtain ⟨ε, k, hε, hε', huAux2⟩ := exists_unit_mul_prime_pow v hu' C.u.ne_zero
+  obtain ⟨ε, k, hε, hε', hUEq⟩ := exists_unit_mul_prime_pow v hu' C.u.ne_zero
   have hε0 : ε ≠ 0 := by
     rintro rfl
-    exact C.u.ne_zero (by simp [huAux2])
-  have hEpsLe6 : ε * ε⁻¹ = 1 := mul_inv_cancel₀ hε0
+    exact C.u.ne_zero (by simp [hUEq])
+  have hEpsMulInv : ε * ε⁻¹ = 1 := mul_inv_cancel₀ hε0
   have hk : k ≠ 0 := by
     rintro rfl
     apply hu
-    rw [Units.val_inv_eq_inv_val, huAux2, pow_zero, mul_one]
+    rw [Units.val_inv_eq_inv_val, hUEq, pow_zero, mul_one]
     exact hε'
   obtain ⟨W₁, hW₁⟩ := hC.integral
-  obtain ⟨frameZeroSet, FormAlgebra, wr, hwr, hr⟩ := exists_prime_power_denominator_approximation v C.r (2 * k)
-  obtain ⟨xs2, baseError, ws, hws, hs⟩ := exists_prime_power_denominator_approximation v C.s k
-  obtain ⟨seq2, bigN, wt, hwt, ht⟩ := exists_prime_power_denominator_approximation v (C.t + wr * ε⁻¹ ^ 2 * C.s * C.u ^ 2) (3 * k)
+  obtain ⟨rIndex, rLevel, wr, hwr, hr⟩ := exists_prime_power_denominator_approximation v C.r (2 * k)
+  obtain ⟨sIndex, sLevel, ws, hws, hs⟩ := exists_prime_power_denominator_approximation v C.s k
+  obtain ⟨tIndex, tLevel, wt, hwt, ht⟩ := exists_prime_power_denominator_approximation v (C.t + wr * ε⁻¹ ^ 2 * C.s * C.u ^ 2) (3 * k)
   let epsilonInvUnit : (v.adicCompletionIntegers ℚ)ˣ :=
-    ⟨⟨ε⁻¹, hε'⟩, ⟨ε, hε⟩, Subtype.ext (inv_mul_cancel₀ hε0), Subtype.ext hEpsLe6⟩
+    ⟨⟨ε⁻¹, hε'⟩, ⟨ε, hε⟩, Subtype.ext (inv_mul_cancel₀ hε0), Subtype.ext hEpsMulInv⟩
   let E : VariableChange (v.adicCompletionIntegers ℚ) :=
     ⟨epsilonInvUnit, ⟨wr * ε⁻¹ ^ 2, mul_mem hwr (pow_mem hε' 2)⟩, ⟨ws * ε⁻¹, mul_mem hws hε'⟩,
       ⟨wt * ε⁻¹ ^ 3, mul_mem hwt (pow_mem hε' 3)⟩⟩
   let C' : VariableChange ℚ :=
     ⟨Units.mk0 (((primesEquiv v : ℕ) : ℚ) ^ k) (pow_ne_zero k hpQ),
-      frameZeroSet * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ FormAlgebra, xs2 * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ baseError,
-      seq2 * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ bigN⟩
+      rIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ rLevel, sIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ sLevel,
+      tIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ tLevel⟩
   have hCE : C'.baseChange (v.adicCompletion ℚ) = E.baseChange (v.adicCompletion ℚ) * C := by
     refine VariableChange.ext (Units.ext ?_) ?_ ?_ ?_
     · show algebraMap ℚ (v.adicCompletion ℚ) (((primesEquiv v : ℕ) : ℚ) ^ k) = ε⁻¹ * (C.u : _)
-      rw [map_pow, map_natCast, huAux2, ← mul_assoc, inv_mul_cancel₀ hε0, one_mul]
-    · show algebraMap ℚ (v.adicCompletion ℚ) (frameZeroSet * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ FormAlgebra) =
+      rw [map_pow, map_natCast, hUEq, ← mul_assoc, inv_mul_cancel₀ hε0, one_mul]
+    · show algebraMap ℚ (v.adicCompletion ℚ) (rIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ rLevel) =
         wr * ε⁻¹ ^ 2 * (C.u : v.adicCompletion ℚ) ^ 2 + C.r
-      rw [huAux2]
+      rw [hUEq]
       linear_combination hr + (-((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ (2 * k) * wr *
-        (ε * ε⁻¹ + 1)) * hEpsLe6
-    · show algebraMap ℚ (v.adicCompletion ℚ) (xs2 * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ baseError) =
+        (ε * ε⁻¹ + 1)) * hEpsMulInv
+    · show algebraMap ℚ (v.adicCompletion ℚ) (sIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ sLevel) =
         (C.u : v.adicCompletion ℚ) * (ws * ε⁻¹) + C.s
-      rw [huAux2]
-      linear_combination hs + (-((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ k * ws) * hEpsLe6
-    · show algebraMap ℚ (v.adicCompletion ℚ) (seq2 * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ bigN) =
+      rw [hUEq]
+      linear_combination hs + (-((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ k * ws) * hEpsMulInv
+    · show algebraMap ℚ (v.adicCompletion ℚ) (tIndex * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ tLevel) =
         wt * ε⁻¹ ^ 3 * (C.u : v.adicCompletion ℚ) ^ 3 +
           wr * ε⁻¹ ^ 2 * C.s * (C.u : v.adicCompletion ℚ) ^ 2 + C.t
-      rw [huAux2] at ht ⊢
+      rw [hUEq] at ht ⊢
       linear_combination ht + (-((primesEquiv v : ℕ) : v.adicCompletion ℚ) ^ (3 * k) * wt *
-        (1 + ε * ε⁻¹ + (ε * ε⁻¹) ^ 2)) * hEpsLe6
-  have hImported : (C' • W.baseChange ℚ).baseChange (v.adicCompletion ℚ) =
+        (1 + ε * ε⁻¹ + (ε * ε⁻¹) ^ 2)) * hEpsMulInv
+  have hBaseChangeEq : (C' • W.baseChange ℚ).baseChange (v.adicCompletion ℚ) =
       (E • W₁).baseChange (v.adicCompletion ℚ) :=
     calc (C' • W.baseChange ℚ).baseChange (v.adicCompletion ℚ)
         = C'.baseChange (v.adicCompletion ℚ) •
@@ -227,53 +227,53 @@ private lemma inv_scale_integral_of_global_minimal {W : WeierstrassCurve ℤ} (h
       _ = (E • W₁).baseChange (v.adicCompletion ℚ) := map_variableChange _ _ _
   have hpS : ((primesEquiv v : ℕ) : ℚ)⁻¹ ∈ Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} :=
     Subring.subset_closure rfl
-  have hq2 : ∀ (z : ℤ) (N : ℕ), (z : ℚ) * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ N ∈
+  have hZMulInvPowMem : ∀ (z : ℤ) (N : ℕ), (z : ℚ) * (((primesEquiv v : ℕ) : ℚ)⁻¹) ^ N ∈
       Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} :=
     fun z N => mul_mem (intCast_mem _ z) (pow_mem hpS N)
-  have hScaleBound7 : ((C'.u⁻¹ : ℚˣ) : ℚ) ∈ Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} := by
+  have hUInvMem : ((C'.u⁻¹ : ℚˣ) : ℚ) ∈ Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} := by
     show (((primesEquiv v : ℕ) : ℚ) ^ k)⁻¹ ∈ _
     rw [← inv_pow]
     exact pow_mem hpS k
-  have hwAux4 : ∀ z : ℤ, algebraMap ℤ ℚ z ∈ Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} :=
+  have hIntMem : ∀ z : ℤ, algebraMap ℤ ℚ z ∈ Subring.closure {((primesEquiv v : ℕ) : ℚ)⁻¹} :=
     fun z => by rw [eq_intCast]; exact intCast_mem _ z
-  have h₁ := hwAux4 W.a₁
-  have h₂ := hwAux4 W.a₂
-  have h₃ := hwAux4 W.a₃
-  have h₄ := hwAux4 W.a₄
-  have h₆ := hwAux4 W.a₆
-  have hr' := hq2 frameZeroSet FormAlgebra
-  have hs' := hq2 xs2 baseError
-  have ht' := hq2 seq2 bigN
-  obtain ⟨W'', hNextScale⟩ := exists_int_model_of_adic_integral v (W' := C' • W.baseChange ℚ) (by
+  have h₁ := hIntMem W.a₁
+  have h₂ := hIntMem W.a₂
+  have h₃ := hIntMem W.a₃
+  have h₄ := hIntMem W.a₄
+  have h₆ := hIntMem W.a₆
+  have hr' := hZMulInvPowMem rIndex rLevel
+  have hs' := hZMulInvPowMem sIndex sLevel
+  have ht' := hZMulInvPowMem tIndex tLevel
+  obtain ⟨W'', hIntegralModel⟩ := exists_int_model_of_adic_integral v (W' := C' • W.baseChange ℚ) (by
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄,
       variableChange_a₆] <;>
     repeat' first
-      | exact hScaleBound7 | exact h₁ | exact h₂ | exact h₃ | exact h₄ | exact h₆ | exact hr' | exact hs'
+      | exact hUInvMem | exact h₁ | exact h₂ | exact h₃ | exact h₄ | exact h₆ | exact hr' | exact hs'
       | exact ht' | exact ofNat_mem _ _ | exact one_mem _
       | apply mul_mem | apply add_mem | apply sub_mem | apply pow_mem) (E • W₁)
-    hImported
-  have hle := hW C' W'' hNextScale
-  have hDeltaRat : ((W''.Δ * ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) : ℤ) : ℚ) = W.Δ := by
-    have h := congrArg WeierstrassCurve.Δ hNextScale
+    hBaseChangeEq
+  have hle := hW C' W'' hIntegralModel
+  have hDiscCastEq : ((W''.Δ * ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) : ℤ) : ℚ) = W.Δ := by
+    have h := congrArg WeierstrassCurve.Δ hIntegralModel
     have e1 : (W''.baseChange ℚ).Δ = algebraMap ℤ ℚ W''.Δ := map_Δ _ _
     have e2 : (W.baseChange ℚ).Δ = algebraMap ℤ ℚ W.Δ := map_Δ _ _
-    have e3 : ((C'.u⁻¹ : ℚˣ) : ℚ) = (((primesEquiv v : ℕ) : ℚ) ^ k)⁻¹ := rfl
-    rw [variableChange_Δ, e1, e2, e3, eq_intCast, eq_intCast] at h
+    have hUInvEq : ((C'.u⁻¹ : ℚˣ) : ℚ) = (((primesEquiv v : ℕ) : ℚ) ^ k)⁻¹ := rfl
+    rw [variableChange_Δ, e1, e2, hUInvEq, eq_intCast, eq_intCast] at h
     push_cast
     rw [h]
     field_simp
     ring
-  have hDeltaEq10 : W''.Δ * ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) = W.Δ := by exact_mod_cast hDeltaRat
+  have hDiscEq : W''.Δ * ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) = W.Δ := by exact_mod_cast hDiscCastEq
   have h0 : W''.Δ ≠ 0 := by
     rintro h0
-    rw [h0, zero_mul] at hDeltaEq10
-    exact hΔ hDeltaEq10.symm
+    rw [h0, zero_mul] at hDiscEq
+    exact hΔ hDiscEq.symm
   have hp2 : (2 : ℤ) ≤ ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) := by
     have h2 : (2 : ℤ) ≤ ((primesEquiv v : ℕ) : ℤ) := by exact_mod_cast (primesEquiv v).2.two_le
     exact h2.trans (le_self_pow₀ (by omega) (by omega))
   have habs : |W.Δ| = |W''.Δ| * ((primesEquiv v : ℕ) : ℤ) ^ (12 * k) := by
-    rw [← hDeltaEq10, abs_mul, abs_of_nonneg (a := ((primesEquiv v : ℕ) : ℤ) ^ (12 * k)) (by positivity)]
+    rw [← hDiscEq, abs_mul, abs_of_nonneg (a := ((primesEquiv v : ℕ) : ℤ) ^ (12 * k)) (by positivity)]
   have hpos : 0 < |W''.Δ| := abs_pos.2 h0
   nlinarith
 

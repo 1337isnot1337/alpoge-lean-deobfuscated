@@ -67,7 +67,7 @@ theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Typ
   have hFiniteSupport7 : ∀ z : K, Function.HasFiniteMulSupport fun v :
       nonarchAbsVal (K := K) ↦ max (v.val z) 1 ^ e :=
     fun z ↦ by have := hfin z; fun_prop
-  have hProdBound : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s,
+  have hProdFiniteMulSupport : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s,
       max (v.val (y i)) 1 ^ e := by
     have := hFiniteSupport7; fun_prop
   have hArchProd : (archAbsVal.map fun v ↦ C * ∏ i ∈ s, max (v (y i)) 1 ^ e).prod =
@@ -86,7 +86,7 @@ theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Typ
           ∏ᶠ v : nonarchAbsVal (K := K), ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by
         refine mul_le_mul ?_ ?_ (finprod_nonneg fun _ ↦ by positivity) ?_
         · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) hArchBound4
-        · exact finprod_le_finprod₀ (hfin x) (fun _ ↦ by positivity) hProdBound fun v ↦ hnon v.val v.prop
+        · exact finprod_le_finprod₀ (hfin x) (fun _ ↦ by positivity) hProdFiniteMulSupport fun v ↦ hnon v.val v.prop
         · exact Multiset.prod_map_nonneg fun _ _ ↦ by positivity
     _ = C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by
         rw [hArchProd, hNonarchProd]

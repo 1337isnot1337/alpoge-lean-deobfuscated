@@ -38,13 +38,13 @@ theorem isHomogeneous_stageSlot {σ : ι' → MvPolynomial (Fin (r + 1)) F} (hσ
   refine ⟨1 + e, ?_⟩
   simp only [liftedEquation, Y]
   refine IsHomogeneous.sum _ _ _ fun α hα => ?_
-  have hdeg : ∑ m, α m = e := by
+  have hSumAlpha : ∑ m, α m = e := by
     have := he (mem_support_iff.mp hα)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
   have := (isHomogeneous_X k (leadingCoefficientSpace _ r (l, coefficientSlot σ i α))).mul
     (IsHomogeneous.prod Finset.univ (fun m => (X (leadingCoefficientSpace _ r (m, none)) : MvPolynomial _ k) ^ α m)
       (fun m => 1 * α m) fun m _ => (isHomogeneous_X _ _).pow _)
-  simpa [hdeg] using this
+  simpa [hSumAlpha] using this
 
 theorem aeval_embedding_stageSlot [Algebra k F] (σ : ι' → MvPolynomial (Fin (r + 1)) F) (z : Fin (r + 1) → F)
     (p : Fin (r + 1) × ι') : aeval (extendedCoordinates2 z (indexedCoeff σ)) (liftedEquation k σ p) = z p.1 * aeval z (σ p.2) := by

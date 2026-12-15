@@ -73,13 +73,13 @@ theorem representativeOrZero (hNonzero : ∃ a, D.filtration V a ≠ 0) (hD : �
     exact absurd (w.pos D.hb₀) (not_lt.mpr h1)
   haveI : Nonempty ι := ⟨b⟩
   set S1 : ι → F := fun a => (D.v V a * D.y b - D.y a * D.v V b) / D.y b ^ 2 with hS1
-  set WeightedMaximum : κ → F := fun j => weightTarget D.y (D.v V) (D.p j (k j)) / aeval D.y (D.p j (k j)) - D.e j * D.v V b / D.y b
+  set correction : κ → F := fun j => weightTarget D.y (D.v V) (D.p j (k j)) / aeval D.y (D.p j (k j)) - D.e j * D.v V b / D.y b
     with hS2
-  have hsize : localLogDerivativeSize w D.y (D.v V) b (fun j => D.p j (k j)) D.e = max (⨆ a, w (S1 a)) (⨆ j, w (WeightedMaximum j)) := rfl
-  have hNz2 : D.v V D.b₀ = 0 := by
+  have hsize : localLogDerivativeSize w D.y (D.v V) b (fun j => D.p j (k j)) D.e = max (⨆ a, w (S1 a)) (⨆ j, w (correction j)) := rfl
+  have hvB0Zero : D.v V D.b₀ = 0 := by
     show D.y D.b₀ * D.filtration V D.b₀ = 0
     rw [D.filtration_base_eq_zero hom V hV hrel, mul_zero]
-  have hzAux2 : ∀ a, D.y a = 0 → D.v V a = 0 := fun a h => by
+  have hvZero : ∀ a, D.y a = 0 → D.v V a = 0 := fun a h => by
     show D.y D.b₀ * D.filtration V a = 0
     rw [D.filtration_of_eq_zero V a h, mul_zero]
   obtain ⟨a₁, ha₁⟩ : ∃ a, S1 a ≠ 0 := by
@@ -90,42 +90,42 @@ theorem representativeOrZero (hNonzero : ∃ a, D.filtration V a ≠ 0) (hD : �
       have h := imported_bound_spec a
       simp only [hS1] at h
       exact (div_eq_zero_iff.mp h).resolve_right (pow_ne_zero 2 hyb)
-    have hFirstCoord2 := key D.b₀
-    have hvb : D.y D.b₀ * D.v V b = 0 := by linear_combination -hFirstCoord2 + D.y b * hNz2
-    have hvBound4 : D.v V b = 0 := (mul_eq_zero.mp hvb).resolve_left D.hb₀
-    have haAux7 := key a
-    have hva : D.v V a * D.y b = 0 := by linear_combination haAux7 + D.y a * hvBound4
-    have hvaAux : D.y D.b₀ * D.filtration V a = 0 := (mul_eq_zero.mp hva).resolve_right hyb
-    exact ha ((mul_eq_zero.mp hvaAux).resolve_left D.hb₀)
+    have hKeyB0 := key D.b₀
+    have hvb : D.y D.b₀ * D.v V b = 0 := by linear_combination -hKeyB0 + D.y b * hvB0Zero
+    have hvbZero : D.v V b = 0 := (mul_eq_zero.mp hvb).resolve_left D.hb₀
+    have hKeyA := key a
+    have hva : D.v V a * D.y b = 0 := by linear_combination hKeyA + D.y a * hvbZero
+    have hProdZero : D.y D.b₀ * D.filtration V a = 0 := (mul_eq_zero.mp hva).resolve_right hyb
+    exact ha ((mul_eq_zero.mp hProdZero).resolve_left D.hb₀)
   have hA : 0 < ⨆ a, w (S1 a) :=
     (w.pos ha₁).trans_le (le_ciSup (f := fun a => w (S1 a)) (Finite.bddAbove_range _) a₁)
-  rcases le_total (⨆ j, w (WeightedMaximum j)) (⨆ a, w (S1 a)) with hle | hle
+  rcases le_total (⨆ j, w (correction j)) (⨆ a, w (S1 a)) with hle | hle
   · obtain ⟨a, ha⟩ := exists_eq_ciSup_of_finite (f := fun a => w (S1 a))
-    have hSBound3 : S1 a ≠ 0 := fun h => by
+    have hS1NeZero : S1 a ≠ 0 := fun h => by
       simp only [h, map_zero] at ha
       exact absurd hA (not_lt.mpr ha.ge)
-    have hya : D.y a ≠ 0 := fun h => hSBound3 (by simp only [hS1, h, hzAux2 a h]; ring)
+    have hya : D.y a ≠ 0 := fun h => hS1NeZero (by simp only [hS1, h, hvZero a h]; ring)
     have hVl : V (D.pair2 a b hya hyb) = S1 a := D.tangent_pair hom V hV hrel a b hya hyb
     have hVx : V (D.pair2 a b hya hyb) = V (D.pair2 a b hya hyb) / D.x (D.pair2 a b hya hyb) *
         D.x (D.pair2 a b hya hyb) := (div_mul_cancel₀ _ (D.x_ne_zero _)).symm
-    have hV0 : V (D.pair2 a b hya hyb) ≠ 0 := by rw [hVl]; exact hSBound3
+    have hV0 : V (D.pair2 a b hya hyb) ≠ 0 := by rw [hVl]; exact hS1NeZero
     refine ⟨D.pair2 a b hya hyb, w.pos (div_ne_zero hV0 (D.x_ne_zero _)), Or.inl ⟨?_, ?_⟩⟩
     · rw [hsize, max_eq_left hle, ← ha, ← map_mul, ← hVx, hVl]
     · rw [D.x_pair, map_div₀]
       exact (div_le_one (w.pos hyb)).mpr (hb a)
   · rcases isEmpty_or_nonempty κ with hκ | hκ
-    · rw [Real.iSup_of_isEmpty (fun j => w (WeightedMaximum j))] at hle
+    · rw [Real.iSup_of_isEmpty (fun j => w (correction j))] at hle
       exact absurd hA (not_lt.mpr hle)
-    obtain ⟨j, hj⟩ := exists_eq_ciSup_of_finite (f := fun j => w (WeightedMaximum j))
+    obtain ⟨j, hj⟩ := exists_eq_ciSup_of_finite (f := fun j => w (correction j))
     have hpj : aeval D.y (D.p j (k j)) ≠ 0 := by
       obtain ⟨k₀, hk₀⟩ := hD j
       intro h
       have h1 := hk j k₀
       rw [h, map_zero] at h1
       exact absurd (w.pos hk₀) (not_lt.mpr h1)
-    have hr : V (D.tripleForm j (k j) b hpj hyb) / D.x (D.tripleForm j (k j) b hpj hyb) = WeightedMaximum j :=
+    have hr : V (D.tripleForm j (k j) b hpj hyb) / D.x (D.tripleForm j (k j) b hpj hyb) = correction j :=
       D.log_tangent_tripleForm hom V hV hrel j (k j) b hpj hyb
-    have hB : 0 < ⨆ j, w (WeightedMaximum j) := hA.trans_le hle
+    have hB : 0 < ⨆ j, w (correction j) := hA.trans_le hle
     refine ⟨D.tripleForm j (k j) b hpj hyb, ?_, Or.inr ⟨j, rfl, ?_⟩⟩
     · rw [hr, hj]
       exact hB

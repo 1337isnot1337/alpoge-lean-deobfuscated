@@ -12,10 +12,10 @@ namespace ArithmeticCore.Deduction2.RationalValues2
 
 theorem odd_pow_eq_self_of_abs_le_one {n : ℕ} (hn : Odd n) {x : ℤ} (hx : |x| ≤ 1) : x ^ n = x := by
   obtain ⟨h1, h2⟩ := abs_le.1 hx
-  have hnNonneg : n ≠ 0 := hn.pos.ne'
+  have hnNeZero : n ≠ 0 := hn.pos.ne'
   interval_cases x
   · exact hn.neg_one_pow
-  · exact zero_pow hnNonneg
+  · exact zero_pow hnNeZero
   · exact one_pow n
 
 theorem eq_zero_of_pow_eq_three_mul_pow {n : ℕ} (hn : 2 ≤ n) {x y : ℤ} (h : x ^ n = 3 * y ^ n) :
@@ -25,10 +25,10 @@ theorem eq_zero_of_pow_eq_three_mul_pow {n : ℕ} (hn : 2 ≤ n) {x y : ℤ} (h 
     simpa [Int.natAbs_pow, Int.natAbs_mul] using congrArg Int.natAbs h
   have hy' : y.natAbs ^ n ≠ 0 := pow_ne_zero n (Int.natAbs_ne_zero.2 hy)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hWitness := congrArg (padicValNat 3) hN
+  have hVal3 := congrArg (padicValNat 3) hN
   rw [padicValNat.pow, padicValNat.mul (show (3 : ℕ) ≠ 0 by norm_num) hy', padicValNat.pow,
-    padicValNat_self] at hWitness
-  have h1 := congrArg (· % n) hWitness
+    padicValNat_self] at hVal3
+  have h1 := congrArg (· % n) hVal3
   simp only [Nat.mul_mod_right, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (show 1 < n by omega)] at h1
   omega
 
@@ -50,7 +50,7 @@ theorem three_term_proper_sum_ne_zero (y : Fin 3 → ℤ) (hs : ∑ i, y i = 0) 
     | (refine absurd (Finset.eq_univ_of_forall ?_) hU; intro x; fin_cases x <;> simp_all; done)
 
 theorem four_term_proper_sum_ne_zero (y : Fin 4 → ℤ) (hs : ∑ i, y i = 0) (hy : ∀ i, y i ≠ 0)
-    (hPair2 : y 0 + y 1 ≠ 0) (hNondeg9 : y 0 + y 2 ≠ 0) (hLt03 : y 0 + y 3 ≠ 0) :
+    (hSumFirstSecond2 : y 0 + y 1 ≠ 0) (hSumFirstThird2 : y 0 + y 2 ≠ 0) (hSumFirstFourth : y 0 + y 3 ≠ 0) :
     ∀ I : Finset (Fin 4), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, y i ≠ 0 := by
   intro I hI hU
   rw [Fin.sum_univ_four] at hs
@@ -72,26 +72,26 @@ theorem four_term_proper_sum_ne_zero (y : Fin 4 → ℤ) (hs : ∑ i, y i = 0) (
 theorem primitive_power_sum_abs_le_one {A n r : ℕ} (hT : PrimitiveSumRadicalBound A) (hn : 24 + 2 * A < n) (hr : r = 3 ∨ r = 4)
     (z s : Fin r → ℤ) (hs : ∀ i, s i ∣ 3) (hs0 : ∀ i, s i ≠ 0) (hz : ∀ i, z i ≠ 0)
     (hsum : ∑ i, s i * z i ^ n = 0)
-    (hNormV : ∀ I : Finset (Fin r), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, s i * z i ^ n ≠ 0)
+    (hSubsumNeZero3 : ∀ I : Finset (Fin r), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, s i * z i ^ n ≠ 0)
     (hH : ∀ p : ℕ, p.Prime → (∀ i, (p : ℤ) ∣ z i) → False) : ∀ i, |z i| ≤ 1 := by
-  have hrFourth : r ≤ 4 := by omega
+  have hrLe : r ≤ 4 := by omega
   haveI : Nonempty (Fin r) := ⟨⟨0, by omega⟩⟩
   have hG : Finset.univ.gcd (fun i => z i ^ n) = 1 := by
-    obtain ⟨G, hGEq2⟩ : ∃ G, G = Finset.univ.gcd (fun i => z i ^ n) := ⟨_, rfl⟩
-    rw [← hGEq2]
-    have hGStep : normalize G = G := by rw [hGEq2]; exact Finset.normalize_gcd
-    have hGNonneg : 0 ≤ G := Int.nonneg_of_normalize_eq_self hGStep
+    obtain ⟨G, hGDef⟩ : ∃ G, G = Finset.univ.gcd (fun i => z i ^ n) := ⟨_, rfl⟩
+    rw [← hGDef]
+    have hNormG : normalize G = G := by rw [hGDef]; exact Finset.normalize_gcd
+    have hGNonneg : 0 ≤ G := Int.nonneg_of_normalize_eq_self hNormG
     by_contra hNonzero
-    have hGOne : G.natAbs ≠ 1 := by
+    have hGNotOne : G.natAbs ≠ 1 := by
       intro h1
       apply hNonzero
       have h2 := Int.natAbs_of_nonneg hGNonneg
       rw [h1] at h2
       exact_mod_cast h2.symm
-    obtain ⟨p, hp, hProj5⟩ := Nat.exists_prime_and_dvd hGOne
+    obtain ⟨p, hp, hpDvd⟩ := Nat.exists_prime_and_dvd hGNotOne
     refine hH p hp fun i => ?_
-    have h3 : G ∣ z i ^ n := by rw [hGEq2]; exact Finset.gcd_dvd (Finset.mem_univ i)
-    exact (Nat.prime_iff_prime_int.1 hp).dvd_of_dvd_pow ((Int.natCast_dvd.2 hProj5).trans h3)
+    have h3 : G ∣ z i ^ n := by rw [hGDef]; exact Finset.gcd_dvd (Finset.mem_univ i)
+    exact (Nat.prime_iff_prime_int.1 hp).dvd_of_dvd_pow ((Int.natCast_dvd.2 hpDvd).trans h3)
   obtain ⟨g, hgDef⟩ : ∃ g, g = Finset.univ.gcd (fun i => s i * z i ^ n) := ⟨_, rfl⟩
   have hg3 : g ∣ 3 := by
     have h3 : Finset.univ.gcd (fun i => 3 * z i ^ n) = 3 := by
@@ -109,18 +109,18 @@ theorem primitive_power_sum_abs_le_one {A n r : ℕ} (hT : PrimitiveSumRadicalBo
     rw [h, zero_dvd_iff] at h1
     exact hy0 _ h1
   have hgPos : 0 < g := lt_of_le_of_ne (Int.nonneg_of_normalize_eq_self hgn) (Ne.symm hg0)
-  have hNumericBound4 : g ≤ 3 := Int.le_of_dvd (by norm_num) hg3
+  have hgLe : g ≤ 3 := Int.le_of_dvd (by norm_num) hg3
   obtain ⟨x, hxDef⟩ : ∃ x : Fin r → ℤ, x = fun i => s i * z i ^ n / g := ⟨_, rfl⟩
   have hyx : ∀ i, s i * z i ^ n = g * x i := fun i => by
     rw [hxDef]; exact (Int.mul_ediv_cancel' (hdvd i)).symm
-  have hxSum : ∑ i, x i = 0 := by
+  have hSumZero : ∑ i, x i = 0 := by
     have h1 : g * ∑ i, x i = 0 := by
       rw [Finset.mul_sum]
       exact (Finset.sum_congr rfl fun i _ => (hyx i).symm).trans hsum
     exact (mul_eq_zero.1 h1).resolve_left hg0
-  have hSubsumNeZero : ∀ I : Finset (Fin r), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, x i ≠ 0 := by
+  have hNoSubsum : ∀ I : Finset (Fin r), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, x i ≠ 0 := by
     intro I hI hU h0
-    apply hNormV I hI hU
+    apply hSubsumNeZero3 I hI hU
     have h1 : g * ∑ i ∈ I, x i = ∑ i ∈ I, s i * z i ^ n := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => (hyx i).symm
     rw [← h1, h0, mul_zero]
@@ -131,73 +131,73 @@ theorem primitive_power_sum_abs_le_one {A n r : ℕ} (hT : PrimitiveSumRadicalBo
       exact (Finset.gcd_congr rfl fun i _ => (hyx i).symm).trans hgDef.symm
     rw [h2, hgn] at h1
     exact mul_left_cancel₀ hg0 (h1.symm.trans (mul_one g).symm)
-  obtain ⟨i0, hiBound3⟩ := Finite.exists_max fun i => |z i|
+  obtain ⟨i0, hMax⟩ := Finite.exists_max fun i => |z i|
   intro i
-  refine (hiBound3 i).trans ?_
+  refine (hMax i).trans ?_
   by_contra hM
   push_neg at hM
   have hAbsZGeTwo : (2 : ℤ) ≤ |z i0| := by linarith [Int.add_one_le_of_lt hM]
   obtain ⟨M, hMDef⟩ : ∃ M : ℝ, M = |(z i0 : ℝ)| := ⟨_, rfl⟩
   have hM2 : (2 : ℝ) ≤ M := by rw [hMDef, ← Int.cast_abs]; exact_mod_cast hAbsZGeTwo
   have hM1 : (1 : ℝ) ≤ M := by linarith
-  have hzM : ∀ j, |(z j : ℝ)| ≤ M := fun j => by
-    rw [hMDef, ← Int.cast_abs, ← Int.cast_abs]; exact_mod_cast hiBound3 j
-  have hTi := hT r x hr hxSum hSubsumNeZero hxg i0
+  have hMBound : ∀ j, |(z j : ℝ)| ≤ M := fun j => by
+    rw [hMDef, ← Int.cast_abs, ← Int.cast_abs]; exact_mod_cast hMax j
+  have hTi := hT r x hr hSumZero hNoSubsum hxg i0
   have hP0 : (3 * ∏ j, z j) ≠ 0 :=
     mul_ne_zero (by norm_num) (Finset.prod_ne_zero_iff.2 fun j _ => hz j)
   have hsub : (∏ j, x j).natAbs.primeFactors ⊆ (3 * ∏ j, z j).natAbs.primeFactors := by
     intro p hp
     rw [Nat.mem_primeFactors] at hp ⊢
-    obtain ⟨hpp, hNotDvd, -⟩ := hp
+    obtain ⟨hpp, hpDvd2, -⟩ := hp
     refine ⟨hpp, ?_, Int.natAbs_ne_zero.2 hP0⟩
-    have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hpp
+    have hpPrime : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hpp
     have h1 : (p : ℤ) ∣ ∏ j, s j * z j ^ n :=
-      (Int.natCast_dvd.2 hNotDvd).trans
+      (Int.natCast_dvd.2 hpDvd2).trans
         (Finset.prod_dvd_prod_of_dvd _ _ fun j _ => ⟨g, by rw [hyx j]; ring⟩)
-    obtain ⟨j, -, hj⟩ := hZAux.exists_mem_finset_dvd h1
+    obtain ⟨j, -, hj⟩ := hpPrime.exists_mem_finset_dvd h1
     apply Int.natCast_dvd.1
-    rcases hZAux.dvd_or_dvd hj with h | h
+    rcases hpPrime.dvd_or_dvd hj with h | h
     · exact (h.trans (hs j)).mul_right _
-    · exact ((hZAux.dvd_of_dvd_pow h).trans (Finset.dvd_prod_of_mem z (Finset.mem_univ j))).mul_left _
-  have hNormAux : ∏ p ∈ (∏ j, x j).natAbs.primeFactors, p ≤ (3 * ∏ j, z j).natAbs :=
+    · exact ((hpPrime.dvd_of_dvd_pow h).trans (Finset.dvd_prod_of_mem z (Finset.mem_univ j))).mul_left _
+  have hRadBound : ∏ p ∈ (∏ j, x j).natAbs.primeFactors, p ≤ (3 * ∏ j, z j).natAbs :=
     Nat.le_of_dvd (Int.natAbs_pos.2 hP0)
       ((Finset.prod_dvd_prod_of_subset _ _ _ hsub).trans (Nat.prod_primeFactors_dvd _))
   have hρ : ∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ) ≤ 3 * M ^ 4 := by
     calc ∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ)
         = ((∏ p ∈ (∏ j, x j).natAbs.primeFactors, p : ℕ) : ℝ) := (Nat.cast_prod _ _).symm
-      _ ≤ (((3 * ∏ j, z j).natAbs : ℕ) : ℝ) := by exact_mod_cast hNormAux
+      _ ≤ (((3 * ∏ j, z j).natAbs : ℕ) : ℝ) := by exact_mod_cast hRadBound
       _ = 3 * ∏ j, |(z j : ℝ)| := by
           rw [Nat.cast_natAbs]; push_cast; rw [abs_mul, Finset.abs_prod]; norm_num
       _ ≤ 3 * ∏ _j : Fin r, M := by
           gcongr with j
-          exact hzM j
+          exact hMBound j
       _ = 3 * M ^ r := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-      _ ≤ 3 * M ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hM1 hrFourth) (by norm_num)
-  have hLow4 : M ^ n ≤ 3 * |(x i0 : ℝ)| := by
+      _ ≤ 3 * M ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hM1 hrLe) (by norm_num)
+  have hMPowLe : M ^ n ≤ 3 * |(x i0 : ℝ)| := by
     have e : (s i0 : ℝ) * (z i0 : ℝ) ^ n = (g : ℝ) * (x i0 : ℝ) := by exact_mod_cast hyx i0
     have e' : |(s i0 : ℝ)| * M ^ n = (g : ℝ) * |(x i0 : ℝ)| := by
       rw [hMDef, ← abs_pow, ← abs_mul, e, abs_mul,
         abs_of_pos (by exact_mod_cast hgPos : (0 : ℝ) < g)]
     have hs1 : (1 : ℝ) ≤ |(s i0 : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (hs0 i0)
-    have hgLeThree3 : (g : ℝ) ≤ 3 := by exact_mod_cast hNumericBound4
-    have hMAux6 : 0 ≤ M ^ n := by positivity
+    have hgLeThree3 : (g : ℝ) ≤ 3 := by exact_mod_cast hgLe
+    have hMPowNonneg : 0 ≤ M ^ n := by positivity
     calc M ^ n = 1 * M ^ n := (one_mul _).symm
-      _ ≤ |(s i0 : ℝ)| * M ^ n := mul_le_mul_of_nonneg_right hs1 hMAux6
+      _ ≤ |(s i0 : ℝ)| * M ^ n := mul_le_mul_of_nonneg_right hs1 hMPowNonneg
       _ = g * |(x i0 : ℝ)| := e'
       _ ≤ 3 * |(x i0 : ℝ)| := mul_le_mul_of_nonneg_right hgLeThree3 (abs_nonneg _)
   have hE : Real.exp (A : ℝ) ≤ 4 ^ A := by
     rw [← Real.exp_one_pow]
     exact pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith [Real.exp_one_lt_d9]) A
-  have hInd2 : M ^ n ≤ 243 * (4 ^ A * M ^ 16) := by
+  have hUpper : M ^ n ≤ 243 * (4 ^ A * M ^ 16) := by
     have h1 : |(x i0 : ℝ)| ≤ Real.exp A * (3 * M ^ 4) ^ 4 :=
       hTi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hρ 4)
         (Real.exp_pos _).le)
     have h2 : Real.exp A * M ^ 16 ≤ 4 ^ A * M ^ 16 := mul_le_mul_of_nonneg_right hE (by positivity)
-    calc M ^ n ≤ 3 * (Real.exp A * (3 * M ^ 4) ^ 4) := hLow4.trans (by linarith)
+    calc M ^ n ≤ 3 * (Real.exp A * (3 * M ^ 4) ^ 4) := hMPowLe.trans (by linarith)
       _ = 243 * (Real.exp A * M ^ 16) := by ring
       _ ≤ 243 * (4 ^ A * M ^ 16) := by linarith
-  have hPowerBound5 : 512 * (4 ^ A * M ^ 16) ≤ M ^ n := by
+  have hLower : 512 * (4 ^ A * M ^ 16) ≤ M ^ n := by
     have h1 : (2 : ℝ) ^ (9 + 2 * A) ≤ M ^ (n - 16) :=
       (pow_le_pow_right₀ (by norm_num) (by omega)).trans (pow_le_pow_left₀ (by norm_num) hM2 _)
     have h2 : (2 : ℝ) ^ (9 + 2 * A) = 512 * 4 ^ A := by rw [pow_add, pow_mul]; norm_num
@@ -219,45 +219,45 @@ theorem primitive_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A
     a = c ∧ b = e := by
   have hinj : Function.Injective fun t : ℤ => t ^ n := hodd.strictMono_pow.injective
   have hn2 : 2 ≤ n := by omega
-  have hnNonneg : n ≠ 0 := by omega
-  have z0 : (0 : ℤ) ^ n = 0 := zero_pow hnNonneg
+  have hnNeZero : n ≠ 0 := by omega
+  have z0 : (0 : ℤ) ^ n = 0 := zero_pow hnNeZero
   by_cases hac : a = c
   · subst hac
     exact ⟨rfl, hinj (by linarith : b ^ n = e ^ n)⟩
   by_cases hbe : b = e
   · subst hbe
     exact absurd (hinj (by linarith : a ^ n = c ^ n)) hac
-  have haLeC : a ^ n ≠ c ^ n := fun h' => hac (hinj h')
-  have hInvBounds : a ^ n + 3 * b ^ n ≠ 0 := by
+  have hPowNe : a ^ n ≠ c ^ n := fun h' => hac (hinj h')
+  have hSumNe : a ^ n + 3 * b ^ n ≠ 0 := by
     intro h0
     have hb : b = 0 := neg_eq_zero.1
       (eq_zero_of_pow_eq_three_mul_pow (x := a) hn2 (by rw [hodd.neg_pow]; linarith))
     have he : e = 0 := neg_eq_zero.1
       (eq_zero_of_pow_eq_three_mul_pow (x := c) hn2 (by rw [hodd.neg_pow]; linarith))
     subst hb he
-    exact hac (((pow_eq_zero_iff hnNonneg).1 (by linarith)).trans ((pow_eq_zero_iff hnNonneg).1 (by linarith)).symm)
-  have error_zero_three_decomposition : a ^ n ≠ 3 * e ^ n := by
+    exact hac (((pow_eq_zero_iff hnNeZero).1 (by linarith)).trans ((pow_eq_zero_iff hnNeZero).1 (by linarith)).symm)
+  have hPowNeThree : a ^ n ≠ 3 * e ^ n := by
     intro h0
     have he : e = 0 := eq_zero_of_pow_eq_three_mul_pow hn2 h0
     have hb : b = 0 := eq_zero_of_pow_eq_three_mul_pow (x := c) hn2 (by subst he; linarith)
     subst hb he
-    exact hac (((pow_eq_zero_iff hnNonneg).1 (by linarith)).trans ((pow_eq_zero_iff hnNonneg).1 (by linarith)).symm)
-  have hBounded3 : |a| ≤ 1 ∧ |b| ≤ 1 ∧ |c| ≤ 1 ∧ |e| ≤ 1 := by
+    exact hac (((pow_eq_zero_iff hnNeZero).1 (by linarith)).trans ((pow_eq_zero_iff hnNeZero).1 (by linarith)).symm)
+  have hAbsLe : |a| ≤ 1 ∧ |b| ≤ 1 ∧ |c| ≤ 1 ∧ |e| ≤ 1 := by
     by_cases ha0 : a = 0
     · subst ha0
-      have hNonneg6 : b ≠ 0 := by rintro rfl; exact hInvBounds (by linarith)
+      have hbNe : b ≠ 0 := by rintro rfl; exact hSumNe (by linarith)
       have hc0 : c ≠ 0 := by rintro rfl; exact hac rfl
-      have he0 : e ≠ 0 := by rintro rfl; exact error_zero_three_decomposition (by linarith)
+      have he0 : e ≠ 0 := by rintro rfl; exact hPowNeThree (by linarith)
       have hL := three_term_power_sum_abs_le_one hT hn ![b, c, e] ![3, -1, -3]
         (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)
-        (fun i => by fin_cases i <;> simp [hNonneg6, hc0, he0])
+        (fun i => by fin_cases i <;> simp [hbNe, hc0, he0])
         (by simp [Fin.sum_univ_three]; linarith)
         (fun p hp hd => hH p hp (dvd_zero _) (by simpa using hd 0) (by simpa using hd 1)
           (by simpa using hd 2))
       exact ⟨by simp, by simpa using hL 0, by simpa using hL 1, by simpa using hL 2⟩
-    by_cases hNonneg6 : b = 0
-    · subst hNonneg6
-      have hc0 : c ≠ 0 := by rintro rfl; exact error_zero_three_decomposition (by linarith)
+    by_cases hbNe : b = 0
+    · subst hbNe
+      have hc0 : c ≠ 0 := by rintro rfl; exact hPowNeThree (by linarith)
       have he0 : e ≠ 0 := by rintro rfl; exact hbe rfl
       have hL := three_term_power_sum_abs_le_one hT hn ![a, c, e] ![1, -1, -3]
         (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)
@@ -268,10 +268,10 @@ theorem primitive_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A
       exact ⟨by simpa using hL 0, by simp, by simpa using hL 1, by simpa using hL 2⟩
     by_cases hc0 : c = 0
     · subst hc0
-      have he0 : e ≠ 0 := by rintro rfl; exact hInvBounds (by linarith)
+      have he0 : e ≠ 0 := by rintro rfl; exact hSumNe (by linarith)
       have hL := three_term_power_sum_abs_le_one hT hn ![a, b, e] ![1, 3, -3]
         (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)
-        (fun i => by fin_cases i <;> simp [ha0, hNonneg6, he0])
+        (fun i => by fin_cases i <;> simp [ha0, hbNe, he0])
         (by simp [Fin.sum_univ_three]; linarith)
         (fun p hp hd => hH p hp (by simpa using hd 0) (by simpa using hd 1) (dvd_zero _)
           (by simpa using hd 2))
@@ -280,7 +280,7 @@ theorem primitive_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A
     · subst he0
       have hL := three_term_power_sum_abs_le_one hT hn ![a, b, c] ![1, 3, -1]
         (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)
-        (fun i => by fin_cases i <;> simp [ha0, hNonneg6, hc0])
+        (fun i => by fin_cases i <;> simp [ha0, hbNe, hc0])
         (by simp [Fin.sum_univ_three]; linarith)
         (fun p hp hd => hH p hp (by simpa using hd 0) (by simpa using hd 1) (by simpa using hd 2)
           (dvd_zero _))
@@ -289,25 +289,25 @@ theorem primitive_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A
       simp [Fin.sum_univ_four]; linarith
     have hL := primitive_power_sum_abs_le_one hT hn (Or.inr rfl) ![a, b, c, e] ![1, 3, -1, -3]
       (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)
-      (fun i => by fin_cases i <;> simp [ha0, hNonneg6, hc0, he0]) hsum
-      (four_term_proper_sum_ne_zero _ hsum (fun i => by fin_cases i <;> simp [ha0, hNonneg6, hc0, he0, hnNonneg])
-        (by simp; intro h'; exact hInvBounds (by linarith))
-        (by simp; intro h'; exact haLeC (by linarith))
-        (by simp; intro h'; exact error_zero_three_decomposition (by linarith)))
+      (fun i => by fin_cases i <;> simp [ha0, hbNe, hc0, he0]) hsum
+      (four_term_proper_sum_ne_zero _ hsum (fun i => by fin_cases i <;> simp [ha0, hbNe, hc0, he0, hnNeZero])
+        (by simp; intro h'; exact hSumNe (by linarith))
+        (by simp; intro h'; exact hPowNe (by linarith))
+        (by simp; intro h'; exact hPowNeThree (by linarith)))
       (fun p hp hd => hH p hp (by simpa using hd 0) (by simpa using hd 1) (by simpa using hd 2)
         (by simpa using hd 3))
     exact ⟨by simpa using hL 0, by simpa using hL 1, by simpa using hL 2, by simpa using hL 3⟩
-  obtain ⟨h1, h2, h3, h4⟩ := hBounded3
+  obtain ⟨h1, h2, h3, h4⟩ := hAbsLe
   rw [odd_pow_eq_self_of_abs_le_one hodd h1, odd_pow_eq_self_of_abs_le_one hodd h2,
     odd_pow_eq_self_of_abs_le_one hodd h3, odd_pow_eq_self_of_abs_le_one hodd h4] at h
-  obtain ⟨h1l, hExpLog3⟩ := abs_le.1 h1
-  obtain ⟨hThreeBound2, huBound6⟩ := abs_le.1 h3
+  obtain ⟨h1l, haUpper⟩ := abs_le.1 h1
+  obtain ⟨hcLower, hcUpper⟩ := abs_le.1 h3
   exact absurd (by omega) hac
 
 theorem int_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A) (hn : 24 + 2 * A < n)
     (hodd : Odd n) {a b c e : ℤ} (h : a ^ n + 3 * b ^ n = c ^ n + 3 * e ^ n) : a = c ∧ b = e := by
-  by_cases imported_bound_spec : a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0
-  · obtain ⟨rfl, rfl, rfl, rfl⟩ := imported_bound_spec
+  by_cases hAllZero6 : a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0
+  · obtain ⟨rfl, rfl, rfl, rfl⟩ := hAllZero6
     exact ⟨rfl, rfl⟩
   obtain ⟨G, hG⟩ : ∃ G, G = Finset.univ.gcd (![a, b, c, e] : Fin 4 → ℤ) := ⟨_, rfl⟩
   obtain ⟨w, hw, hw1⟩ :=
@@ -319,7 +319,7 @@ theorem int_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A) (hn 
   have he : e = G * w 3 := by simpa using hw 3 (Finset.mem_univ _)
   have hGNonneg : G ≠ 0 := by
     rintro rfl
-    exact imported_bound_spec ⟨by simpa using ha, by simpa using hb, by simpa using hc, by simpa using he⟩
+    exact hAllZero6 ⟨by simpa using ha, by simpa using hb, by simpa using hc, by simpa using he⟩
   rw [ha, hb, hc, he] at h
   have hw' : w 0 ^ n + 3 * w 1 ^ n = w 2 ^ n + 3 * w 3 ^ n :=
     mul_left_cancel₀ (pow_ne_zero n hGNonneg) (by linear_combination h)
@@ -330,10 +330,10 @@ theorem int_power_pair_unique {A n : ℕ} (hT : PrimitiveSumRadicalBound A) (hn 
       fin_cases i
       exacts [h0, h1, h2, h3]
     rw [hw1] at hd
-    have hFirst : p ∣ 1 := by exact_mod_cast hd
-    exact hp.not_dvd_one hFirst
-  obtain ⟨hNondeg9, h13⟩ := primitive_power_pair_unique hT hn hodd hw' hH
-  exact ⟨by rw [ha, hc, hNondeg9], by rw [hb, he, h13]⟩
+    have hpDvdOne : p ∣ 1 := by exact_mod_cast hd
+    exact hp.not_dvd_one hpDvdOne
+  obtain ⟨hSumFirstThird2, h13⟩ := primitive_power_pair_unique hT hn hodd hw' hH
+  exact ⟨by rw [ha, hc, hSumFirstThird2], by rw [hb, he, h13]⟩
 
 theorem exists_int_mul_of_den_dvd (q : ℚ) {m : ℤ} (h : (q.den : ℤ) ∣ m) : ∃ k : ℤ, (k : ℚ) = q * m := by
   obtain ⟨t, rfl⟩ := h

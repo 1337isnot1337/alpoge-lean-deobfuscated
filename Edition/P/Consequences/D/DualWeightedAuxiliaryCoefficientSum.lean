@@ -25,8 +25,7 @@ private lemma diag_t_one_ne_zero (t : ZMod p) : diagonalWithDet t ≠ 0 := by
 private lemma det_diag_t_one (t : ZMod p) : (diagonalWithDet t).det = t := by
   simp [diagonalWithDet, Matrix.det_fin_two]
 
-private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t)
-    (diagonalWithDet t) = 2 * k * t := by
+private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t) (diagonalWithDet t) = 2 * k * t := by
   rw [traceAdjugatePairing, Matrix.trace_fin_two]
   simp [diagonalWithDet, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
@@ -60,12 +59,12 @@ private lemma mod_three_eq_of_satisfies_opt (hp : p ≠ 2) {t : ZMod p} (ht : t 
     (hj : SlotMatrixCondition (diagonalWithDet t) j X) : i % 3 = j % 3 := by
   obtain ⟨-, hi⟩ := hi
   obtain ⟨-, hj⟩ := hj
-  rcases hi with ⟨hCases3, hX, hXAux2⟩ | ⟨hCases3, hX, hk⟩ | ⟨hCases3, hX⟩ <;>
-  rcases hj with ⟨hTripleBound3, hY, hFrobLe⟩ | ⟨hTripleBound3, hY, hk'⟩ | ⟨hTripleBound3, hY⟩ <;>
+  rcases hi with ⟨hIBound, hX, hPairingZero⟩ | ⟨hIBound, hX, hk⟩ | ⟨hIBound, hX⟩ <;>
+  rcases hj with ⟨hJBound, hY, hYCase⟩ | ⟨hJBound, hY, hk'⟩ | ⟨hJBound, hY⟩ <;>
   first
   | omega
-  | exact absurd hXAux2 (trace_pairing_ne_zero_of_smul_diag hp ht hX hk')
-  | exact absurd hFrobLe (trace_pairing_ne_zero_of_smul_diag hp ht hY hk)
+  | exact absurd hPairingZero (trace_pairing_ne_zero_of_smul_diag hp ht hX hk')
+  | exact absurd hYCase (trace_pairing_ne_zero_of_smul_diag hp ht hY hk)
   | exact absurd hY hX
   | exact absurd hX hY
 
@@ -74,65 +73,61 @@ private lemma weight_eq_aux_weight_of_satisfies_opt (hp : p ≠ 2) {t : ZMod p} 
     periodExponentialWeights (diagonalWithDet t) X (optDegree i) = optExponentialWeight p i := by
   obtain ⟨-, h⟩ := h
   unfold periodExponentialWeights optExponentialWeight
-  rcases h with ⟨hi, hX, hXAux2⟩ | ⟨hi, hX, hk⟩ | ⟨hi, rfl⟩
-  · have hk : ¬ ∃ k : ZMod p, X = k • diagonalWithDet t := fun hk => trace_pairing_ne_zero_of_smul_diag hp ht hX hk hXAux2
-    rw [ite_eq_left hXAux2, ite_eq_right hk, ite_eq_right (by omega), ite_eq_left hi]
+  rcases h with ⟨hi, hX, hPairingZero⟩ | ⟨hi, hX, hk⟩ | ⟨hi, rfl⟩
+  · have hk : ¬ ∃ k : ZMod p, X = k • diagonalWithDet t := fun hk => trace_pairing_ne_zero_of_smul_diag hp ht hX hk hPairingZero
+    rw [ite_eq_left hPairingZero, ite_eq_right hk, ite_eq_right (by omega), ite_eq_left hi]
   · rw [ite_eq_right (trace_pairing_ne_zero_of_smul_diag hp ht hX hk), ite_eq_left hk, ite_eq_left hi, ite_eq_right (by omega)]
   · have hk : ∃ k : ZMod p, (0 : Matrix (Fin 2) (Fin 2) (ZMod p)) = k • diagonalWithDet t :=
       ⟨0, (zero_smul _ _).symm⟩
-    have hXAux2 : traceAdjugatePairing (0 : Matrix (Fin 2) (Fin 2) (ZMod p)) (diagonalWithDet t) = 0 := by simp [traceAdjugatePairing]
-    rw [ite_eq_left hXAux2, ite_eq_left hk, ite_eq_right (by omega), ite_eq_right (by omega)]
+    have hPairingZero : traceAdjugatePairing (0 : Matrix (Fin 2) (Fin 2) (ZMod p)) (diagonalWithDet t) = 0 := by simp [traceAdjugatePairing]
+    rw [ite_eq_left hPairingZero, ite_eq_left hk, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 private lemma dual_single_eq_zero_of_det_ne {lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ}
-    (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) {m : ℕ}
+    (hLamVanish2 : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) {m : ℕ}
     {X : Matrix (Fin 2) (Fin 2) (ZMod p)} (h : (m : ZMod p) ≠ X.det) :
     lam (Finsupp.single (m, X) 1) = 0 :=
-  hLamBound _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
+  hLamVanish2 _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
 
 theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p ≠ 2)
-    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔
-        matrixIndexRelationSpan p, lam P = 0) →
+    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
       ∃ G, IsDualWeightTwoMatrixForm G (functionalBasisCoefficient lam))
     {t : ZMod p} (ht : t ≠ 0) (f : Module.Dual ℚ (MatrixPrincipalPartQuotient p)) :
     HasSum (fun i => optExponentialWeight p i *
         (f (Submodule.Quotient.mk (optMatrixSum (diagonalWithDet t) i)) : ℝ))
       (-(f (Submodule.Quotient.mk (optInitialSum (diagonalWithDet t))) : ℝ)) := by
   classical
-  obtain ⟨lam, hLamEq2⟩ : ∃ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ,
+  obtain ⟨lam, hLamSpec⟩ : ∃ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ,
       ∀ P, lam P = f (Submodule.Quotient.mk P) :=
     ⟨f ∘ₗ (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p).mkQ, fun _ => rfl⟩
-  have hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0 := fun P hP => by
-    rw [hLamEq2, (Submodule.Quotient.mk_eq_zero (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p)).mpr hP, map_zero]
-  obtain ⟨G, hG⟩ := hDual lam hLamBound
+  have hLamVanish2 : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0 := fun P hP => by
+    rw [hLamSpec, (Submodule.Quotient.mk_eq_zero (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p)).mpr hP, map_zero]
+  obtain ⟨G, hG⟩ := hDual lam hLamVanish2
   have hrel := (hG.weighted_coeff_has_sum_zero hL (diag_t_one_ne_zero t)).2
-  let a : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) → ℝ := fun measurableSpace2 =>
-    periodExponentialWeights (diagonalWithDet t) measurableSpace2.2 measurableSpace2.1 * (lam (Finsupp.single measurableSpace2 1) : ℝ)
+  let a : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) → ℝ := fun indexPair12 =>
+    periodExponentialWeights (diagonalWithDet t) indexPair12.2 indexPair12.1 * (lam (Finsupp.single indexPair12 1) : ℝ)
   have ha : HasSum a 0 := by
     rw [← Complex.hasSum_ofReal]
     convert hrel using 1
-    · funext measurableSpace2
+    · funext indexPair12
       simp [a, functionalBasisCoefficient]
-  have hb : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
-      0 then a measurableSpace2 else 0)
+  have hb : HasSum (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if indexPair12.1 = 0 then a indexPair12 else 0)
       (∑ X, a (0, X)) := by
-    have hfin : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
-        0 then a measurableSpace2 else 0)
-        (∑ measurableSpace2 ∈ {0} ×ˢ (Finset.univ : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
-          if measurableSpace2.1 = 0 then a measurableSpace2 else 0) := by
-      refine hasSum_sum_of_ne_finset_zero fun measurableSpace2 hIff => ?_
-      obtain ⟨m, X⟩ := measurableSpace2
+    have hfin : HasSum (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if indexPair12.1 = 0 then a indexPair12 else 0)
+        (∑ indexPair12 ∈ {0} ×ˢ (Finset.univ : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
+          if indexPair12.1 = 0 then a indexPair12 else 0) := by
+      refine hasSum_sum_of_ne_finset_zero fun indexPair12 hNotMem => ?_
+      obtain ⟨m, X⟩ := indexPair12
       have hm : m ≠ 0 := by
         rintro rfl
-        simp at hIff
+        simp at hNotMem
       simp [hm]
     convert hfin using 1
     rw [Finset.sum_product, Finset.sum_singleton]
     simp
-  have ha' : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
-      0 then 0 else a measurableSpace2)
+  have ha' : HasSum (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if indexPair12.1 = 0 then 0 else a indexPair12)
       (0 - ∑ X, a (0, X)) := by
     convert ha.sub hb using 1
-    funext measurableSpace2
+    funext indexPair12
     split_ifs <;> simp
   let S : Set (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p)) := {q | SlotMatrixCondition (diagonalWithDet t) q.1 q.2}
   let e : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) → ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) :=
@@ -147,17 +142,17 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
     subst hij
     rfl
   have hrange : ∀ x ∉ Set.range (e ∘ ((↑) : S → ℕ × Matrix (Fin 2) (Fin 2) (ZMod p))),
-      (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then 0 else a measurableSpace2) x = 0 := by
+      (fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if indexPair12.1 = 0 then 0 else a indexPair12) x = 0 := by
     rintro ⟨m, X⟩ hx
     dsimp only
     split_ifs with hm
     · rfl
     by_contra hNonzero
     apply hx
-    have hDetAux4 : X.det = (m : ZMod p) := by
+    have hDetEqCast : X.det = (m : ZMod p) := by
       by_contra hd
       apply hNonzero
-      simp [a, dual_single_eq_zero_of_det_ne hLamBound (Ne.symm hd)]
+      simp [a, dual_single_eq_zero_of_det_ne hLamVanish2 (Ne.symm hd)]
     have hw : traceAdjugatePairing X (diagonalWithDet t) = 0 ∨ ∃ k : ZMod p, X = k • diagonalWithDet t := by
       by_contra hw
       rw [not_or] at hw
@@ -169,23 +164,23 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
       aux_degree_eq_of_div_three (by omega)
     by_cases hXZero : X = 0
     · refine ⟨⟨(3 * n + 2, X), ?_⟩, ?_⟩
-      · exact ⟨by rw [hsub 2 (by norm_num), hDetAux4], Or.inr (Or.inr ⟨by omega, hXZero⟩)⟩
+      · exact ⟨by rw [hsub 2 (by norm_num), hDetEqCast], Or.inr (Or.inr ⟨by omega, hXZero⟩)⟩
       · simp only [Function.comp_apply, e, hsub 2 (by norm_num)]
-    rcases hw with hXAux2 | hk
+    rcases hw with hPairingZero | hk
     · refine ⟨⟨(3 * n + 0, X), ?_⟩, ?_⟩
-      · exact ⟨by rw [hsub 0 (by norm_num), hDetAux4], Or.inl ⟨by omega, hXZero, hXAux2⟩⟩
+      · exact ⟨by rw [hsub 0 (by norm_num), hDetEqCast], Or.inl ⟨by omega, hXZero, hPairingZero⟩⟩
       · simp only [Function.comp_apply, e, hsub 0 (by norm_num)]
     · refine ⟨⟨(3 * n + 1, X), ?_⟩, ?_⟩
-      · exact ⟨by rw [hsub 1 (by norm_num), hDetAux4], Or.inr (Or.inl ⟨by omega, hXZero, hk⟩)⟩
+      · exact ⟨by rw [hsub 1 (by norm_num), hDetEqCast], Or.inr (Or.inl ⟨by omega, hXZero, hk⟩)⟩
       · simp only [Function.comp_apply, e, hsub 1 (by norm_num)]
-  have hc : HasSum (S.indicator ((fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
-      if measurableSpace2.1 = 0 then 0 else a measurableSpace2) ∘ e)) (0 - ∑ X, a (0, X)) := by
+  have hc : HasSum (S.indicator ((fun indexPair12 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
+      if indexPair12.1 = 0 then 0 else a indexPair12) ∘ e)) (0 - ∑ X, a (0, X)) := by
     rw [← hasSum_subtype_iff_indicator]
     exact (hinj.hasSum_iff hrange).mpr ha'
-  have hFiberSum := hc.prod_fiberwise fun i => hasSum_fintype _
-  convert hFiberSum using 1
+  have hFiberwiseSum := hc.prod_fiberwise fun i => hasSum_fintype _
+  convert hFiberwiseSum using 1
   · funext i
-    rw [← hLamEq2]
+    rw [← hLamSpec]
     simp only [optMatrixSum, map_sum, Rat.cast_sum, Finset.mul_sum, Finset.sum_filter, apply_ite lam,
       map_zero, apply_ite ((↑) : ℚ → ℝ), Rat.cast_zero, mul_ite, mul_zero]
     refine Finset.sum_congr rfl fun X _ => ?_
@@ -195,7 +190,7 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
     · simp only [a]
       rw [weight_eq_aux_weight_of_satisfies_opt hp ht hX]
     · rfl
-  · rw [← hLamEq2, zero_sub, neg_inj]
+  · rw [← hLamSpec, zero_sub, neg_inj]
     simp only [optInitialSum, map_add, map_sum, Rat.cast_add, Rat.cast_sum, Finset.sum_filter,
       apply_ite lam, map_zero, apply_ite ((↑) : ℚ → ℝ), Rat.cast_zero]
     have h0 : ((lam (Finsupp.single (0, 0) 1) : ℚ) : ℝ) =
@@ -215,7 +210,7 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
       simp only [periodExponentialWeights, hmul, hd, true_and, Nat.cast_zero, mul_zero, zero_div, exp_zero]
       split_ifs <;> ring
     · have hl : lam (Finsupp.single (0, X) 1) = 0 :=
-        dual_single_eq_zero_of_det_ne hLamBound (by rw [Nat.cast_zero]; exact Ne.symm hd)
+        dual_single_eq_zero_of_det_ne hLamVanish2 (by rw [Nat.cast_zero]; exact Ne.symm hd)
       have hX : X ≠ 0 := by
         rintro rfl
         simp at hd

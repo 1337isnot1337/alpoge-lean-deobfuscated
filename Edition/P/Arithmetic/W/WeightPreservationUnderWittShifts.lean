@@ -26,7 +26,7 @@ private theorem map_aeval_int {A B : Type} [CommRing A] [CommRing B] (f : A →+
 private theorem prime_mul_carry_sum_eq_pow_sub {R : Type} [CommRing R] (a b : R) :
     (p : R) * ∑ i ∈ Finset.Ico 1 p, ((-((p.choose i : ℤ) / p) : ℤ) : R) * (a ^ i * b ^ (p - i)) =
       a ^ p + b ^ p - (a + b) ^ p := by
-  have hPointwise : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
+  have hChooseDiv : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
       (a ^ i * b ^ (p - i))) = -(a ^ i * b ^ (p - i) * p.choose i) := by
     intro i hi
     rw [Finset.mem_Ico] at hi
@@ -36,7 +36,7 @@ private theorem prime_mul_carry_sum_eq_pow_sub {R : Type} [CommRing R] (a b : R)
       exact_mod_cast congrArg (Int.cast (R := R)) (Int.mul_ediv_cancel' hd)
     rw [Int.cast_neg]
     linear_combination (-(a ^ i * b ^ (p - i))) * hc
-  rw [Finset.mul_sum, Finset.sum_congr rfl hPointwise, add_pow, Finset.sum_range_succ,
+  rw [Finset.mul_sum, Finset.sum_congr rfl hChooseDiv, add_pow, Finset.sum_range_succ,
     Finset.sum_range_eq_add_Ico _ (Fact.out : p.Prime).pos, Finset.sum_neg_distrib]
   simp only [pow_zero, Nat.sub_zero, Nat.choose_zero_right, Nat.sub_self, Nat.choose_self,
     Nat.cast_one, one_mul, mul_one]
@@ -66,8 +66,7 @@ private theorem mem_weight_at_most_of_le28 {γ γ' : ℝ} (h : γ ≤ γ') {Q : 
     Q ∈ weightAtMost p dep K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
-    (ω v.1.1 * coordWeight p v) :=
+private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) :=
   mem_weightAtMost_iff.2 fun a ha => by
     rw [support_X, Finset.mem_singleton] at ha
     rw [ha, indexWeight, Finsupp.weight_single, one_smul]
@@ -83,8 +82,7 @@ private theorem prod_pow_mem_weight_at_most {τ : Type} {f : τ → CoordPolynom
     exact mul_mem_weightAtMost (pow_mem_weight_le (hf i) (e i)) ih
 
 private theorem aeval_mem_weight_at_most4 {κ' : Type} {depPrime : κ' → ℕ} {ω' : κ' → ℝ}
-    {g : CoordIndex dep → CoordPolynomial K depPrime} (hg : ∀ v, g v ∈ weightAtMost p depPrime K ω' (ω v.1.1 *
-        coordWeight p v)) {Q : CoordPolynomial K dep}
+    {g : CoordIndex dep → CoordPolynomial K depPrime} (hg : ∀ v, g v ∈ weightAtMost p depPrime K ω' (ω v.1.1 * coordWeight p v)) {Q : CoordPolynomial K dep}
     {γ : ℝ} (hQ : Q ∈ weightAtMost p dep K ω γ) : aeval g Q ∈ weightAtMost p depPrime K ω' γ := by
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
@@ -107,8 +105,7 @@ private theorem carry_sum_mem_weightAtMost {u w : CoordPolynomial K dep} {b : �
         weightAtMost p dep K ω (p * b) := by
   refine Submodule.sum_mem _ fun i hi => ?_
   rw [← zsmul_eq_mul]
-  refine zsmul_mem (mem_weight_at_most_of_le28 (le_of_eq ?_) (mul_mem_weightAtMost (pow_mem_weight_le hu i)
-      (pow_mem_weight_le hw (p - i)))) _
+  refine zsmul_mem (mem_weight_at_most_of_le28 (le_of_eq ?_) (mul_mem_weightAtMost (pow_mem_weight_le hu i) (pow_mem_weight_le hw (p - i)))) _
   rw [Nat.cast_sub (Finset.mem_Ico.1 hi).2.le]
   ring
 

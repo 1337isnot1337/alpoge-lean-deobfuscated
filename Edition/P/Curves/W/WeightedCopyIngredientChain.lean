@@ -17,7 +17,7 @@ structure BaseIngredients : Prop extends ArithmeticPrerequisites, SectionHeightR
   local_parameter_exists : LocalPluriformParameterExistence
   pointAbove : ExpansionParameterAndValueCriteria
   baseChange7 : CurveFunctionFieldBaseChange
-  coneInput2 : MilnorWood2.ArithmeticModel.HeightBaseChange2
+  heightEq2 : MilnorWood2.ArithmeticModel.HeightBaseChange2
 
 theorem weighted_copy_family_properties (s : SectionHeightReductions) (b : ArithmeticPrerequisites) (h : MilnorWood2.ArithmeticModel.HeightBaseChange2) : BaseIngredients :=
   ⟨b, s.top b, s.beta3 b (s.alpha3 b), s.delta9 b, s.epsilon5 b, s.zeta5 b, s.iota b (s.epsilon5 b),
@@ -199,85 +199,85 @@ theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (b : B
   have hCopyData := s.base_change2 b
   have hCopyWeights := s.reduction_good b
   have hCopyRelations := s.kernel_finite b
-  have hCopyBounds := s.torsion_injective b
-  have hCopyFamily := s.tangent_space b hCopyData hCopyWeights hCopyRelations hCopyBounds
+  have hCopyAux := s.torsion_injective b
+  have hCopyLinear := s.tangent_space b hCopyData hCopyWeights hCopyRelations hCopyAux
   have hLinearData := s.formal_group b
   have rank' := s.torsion_bound b
-  have hTangent := s.tangent_torsion b
-  have hTangent2 := s.height_lower b
-  have hTangentCoordinates := s.height_upper b hCopyData
-  have hPlaneChart := s.canonical_height b
-  have hLocalGenerators := s.descent_map b hCopyData
-  have hNodeIdentities := s.selmer_bound b
-  have hNodeCoordinates := s.rank_bound b hLinearData hNodeIdentities
-  have hCoordinateOrder := s.lattice_covolume b
-  have hCoordinateBounds2 := s.lattice_minimum b
-  have hExtensionData2 := s.gap_principle b
-  have hGrowthTransfer2 := s.repulsion b
-  have hExtensionBounds := s.large_points_gap b
-  have hTranscendence := s.small_points b
-  have hGeneratorRelations := s.counting_large b hGrowthTransfer2 hExtensionBounds hTranscendence
-  have hVectorProperties := s.counting_small b
+  have hData := s.tangent_torsion b
+  have hRank := s.height_lower b
+  have hRankAux := s.height_upper b hCopyData
+  have hRankSpec := s.canonical_height b
+  have hRankBound := s.descent_map b hCopyData
+  have hFinalAux := s.selmer_bound b
+  have hCombined := s.rank_bound b hLinearData hFinalAux
+  have hBaseInput := s.lattice_covolume b
+  have hLatticeMinimum := s.lattice_minimum b
+  have hGapPrinciple := s.gap_principle b
+  have hRepulsion := s.repulsion b
+  have hLargePointsGap := s.large_points_gap b
+  have hSmallPoints := s.small_points b
+  have hCountingLarge := s.counting_large b hRepulsion hLargePointsGap hSmallPoints
+  have hCountingSmall := s.counting_small b
   have relation' := s.sphere_packing b
-  have hMatrixEstimate2 := s.cone_bound b hExtensionData2 hExtensionBounds hGeneratorRelations hVectorProperties relation'
-  have hMinimalConjugates := s.angle_bound b
+  have hCombinedCount := s.cone_bound b hGapPrinciple hLargePointsGap hCountingLarge hCountingSmall relation'
+  have hPreEmbedding := s.angle_bound b
   have embed' := s.total_count b
-  have hEmbeddingBounds := s.final_bound b hVectorProperties hMinimalConjugates embed'
-  have hClearDenominators4 := s.clearS b
-  have hImplicitPolynomial := s.coeff_height_bound b
-  have hImplicitHeight := s.root_height_le_log b hImplicitPolynomial
-  have hHeightComparison4 := s.discriminant_bound b hCoordinateBounds2 hExtensionData2 hMatrixEstimate2 hEmbeddingBounds hClearDenominators4 hImplicitHeight
-  have hWeightProperties := s.resultant_bound b
-  have hUniformBound15 := s.norm_bound b
-  have hLocalEstimates3 := s.liouville_bound b
-  have hWeightEstimates2 := s.siegel_lemma b
-  have hGrowthEstimate7 := s.aux_polynomial b
-  have hProductBound28 := s.vanishing_order b hWeightEstimates2 hGrowthEstimate7
-  have hSumBound29 := s.zero_estimate b
+  have hEmbeddingBound := s.final_bound b hCountingSmall hPreEmbedding embed'
+  have hClearDenominators := s.clearS b
+  have hCoeffHeight := s.coeff_height_bound b
+  have hRootHeight := s.root_height_le_log b hCoeffHeight
+  have hDiscriminantBound := s.discriminant_bound b hLatticeMinimum hGapPrinciple hCombinedCount hEmbeddingBound hClearDenominators hRootHeight
+  have hPreNormData := s.resultant_bound b
+  have hNormBound := s.norm_bound b
+  have hLiouvilleBound := s.liouville_bound b
+  have hSiegelLemma := s.siegel_lemma b
+  have hAuxPolynomial := s.aux_polynomial b
+  have hVanishingOrder := s.vanishing_order b hSiegelLemma hAuxPolynomial
+  have hZeroEstimate := s.zero_estimate b
   have compare' := s.extrapolation2 b
-  have hLocalEquation := s.interpolation2 b
-  have hPlaceResidue := s.box_estimate2 b
-  have hLiftResidue2 := s.point_evaluation_fiber b hLocalEquation
-  have hLinearRelation := s.fiber_count b hLocalEquation hLiftResidue2
-  have hCoefficientChoice := s.specialization3 b hLocalEquation hLiftResidue2 hPlaceResidue
-  have hCoefficientTransfer := s.transformed_size b hLocalEquation hLiftResidue2 hPlaceResidue
-  have hCoefficientBounds := s.size_monotone b hLocalEquation hCoordinateBounds2 hUniformBound15 hCoefficientChoice hCoefficientTransfer
-  have product' := s.cube_input b hLocalEquation
-  have hFamilyEstimate5 := s.grid_bound b hLocalEquation hLiftResidue2 hPlaceResidue hLocalEstimates3 hCoefficientBounds product'
-  have restrict' := s.column_bound b hLocalEquation hLiftResidue2
-  have hUniformFamilyBound := s.gram_det b hLocalEquation hLiftResidue2
-  have hBaseData8 := s.nondegenerate_pair b
-  have hScaleData3 := s.isometry_mod_four b
-  have hComparisonInput4 := s.lp_isometry b hCoordinateOrder
-  have hInitialBound6 := s.hermitian_pairing b
-  have scale_same_index := s.theta_transport b hUniformFamilyBound
-  have hScaleComparison4 := s.unipotent_preserves b hWeightProperties hProductBound28 hSumBound29 compare' hScaleData3 scale_same_index
-  have hLocalData10 := s.coset_reduction b
-  have hLocalComparison2 := s.frame_solution b hTangentCoordinates hLocalEquation
-  have hChartData2 := s.valuation_ring b hLocalEquation
-  have hChartCover := s.open_chart b hLocalEquation hChartData2
-  have atlas' := s.noetherian2 b hPlaneChart hChartCover
-  have hRestrictionData := s.sign_condition b hLocalEquation hLiftResidue2 hPlaceResidue restrict' hUniformFamilyBound
-  have hRankRestriction := s.weight_simplex b rank' hTangent hLocalEquation hLiftResidue2 restrict' hBaseData8 hChartCover
-    hRestrictionData
-  have hCoverRestriction := s.cut_weight b hLinearData hLocalEquation hLiftResidue2 restrict' hChartData2 hChartCover hRestrictionData
-    hRankRestriction
-  have hRestrictedRankBound := s.block_compat b hLocalEquation hLiftResidue2 restrict' hUniformFamilyBound hChartData2 hRestrictionData hRankRestriction
-  have hRestrictedScale := s.exceptional_bound b hLocalEquation hLiftResidue2 restrict' hUniformFamilyBound hScaleData3 hChartData2
-    hCoverRestriction hRestrictedRankBound
-  have hCoverComparison := s.graded_family b hTangent2 hChartCover
-  have hChartComparison3 := s.trailing_coeff b hComparisonInput4 hChartCover hCoverComparison
-  have hBaseRestriction := s.descent_step b hPlaceResidue restrict' hBaseData8 hRestrictionData
-  have hComparisonResult := s.descent_base b hPlaceResidue hChartComparison3 hBaseRestriction
-  have hLocalBound20 := s.first_counting_condition2 b hLocalEquation
-  have hLocalAux15 := s.second_counting_condition2 b hLocalEquation
-  have hJointData := s.counting_total b hLocalEquation hLiftResidue2
-  have hChartRestriction := s.tail_bound b hNodeCoordinates hHeightComparison4 hLocalEstimates3 hLiftResidue2 hPlaceResidue hChartData2 hRestrictionData
-    hRankRestriction hComparisonResult
-  have hAtlasRestriction := s.growth_bound2 b hLocalEquation hLiftResidue2 hFamilyEstimate5 restrict' hUniformFamilyBound hChartData2 atlas'
-    hRestrictedScale hLocalBound20 hLocalAux15 hJointData hChartRestriction
-  have hLocalConclusion := s.closing_bound b hLocalData10 hLocalComparison2 hChartData2 hLocalBound20
-  have hComparisonConclusion := s.main_theorem2 b hInitialBound6 hScaleComparison4 hAtlasRestriction
-  ⟨hComparisonConclusion, hLinearRelation, hCopyFamily, hLocalGenerators, hLocalConclusion⟩
+  have hPreBoxData := s.interpolation2 b
+  have hBoxEstimate := s.box_estimate2 b
+  have hPointEvalFiber := s.point_evaluation_fiber b hPreBoxData
+  have hFiber := s.fiber_count b hPreBoxData hPointEvalFiber
+  have hCoefficientChoice := s.specialization3 b hPreBoxData hPointEvalFiber hBoxEstimate
+  have hCoefficientBound := s.transformed_size b hPreBoxData hPointEvalFiber hBoxEstimate
+  have hCoefficientEstimate := s.size_monotone b hPreBoxData hLatticeMinimum hNormBound hCoefficientChoice hCoefficientBound
+  have product' := s.cube_input b hPreBoxData
+  have hProductEstimate := s.grid_bound b hPreBoxData hPointEvalFiber hBoxEstimate hLiouvilleBound hCoefficientEstimate product'
+  have restrict' := s.column_bound b hPreBoxData hPointEvalFiber
+  have hLocalData := s.gram_det b hPreBoxData hPointEvalFiber
+  have hBaseData := s.nondegenerate_pair b
+  have hScaleData := s.isometry_mod_four b
+  have hComparisonInput := s.lp_isometry b hBaseInput
+  have hInitialBound := s.hermitian_pairing b
+  have hUniformComparison := s.theta_transport b hLocalData
+  have hScaleComparison := s.unipotent_preserves b hPreNormData hVanishingOrder hZeroEstimate compare' hScaleData hUniformComparison
+  have hPreChartData := s.coset_reduction b
+  have hChartEmbedding := s.frame_solution b hRankAux hPreBoxData
+  have hChartData := s.valuation_ring b hPreBoxData
+  have hChartCover := s.open_chart b hPreBoxData hChartData
+  have atlas' := s.noetherian2 b hRankSpec hChartCover
+  have hRestrictionBound := s.sign_condition b hPreBoxData hPointEvalFiber hBoxEstimate restrict' hLocalData
+  have hRankEstimate := s.weight_simplex b rank' hData hPreBoxData hPointEvalFiber restrict' hBaseData hChartCover
+    hRestrictionBound
+  have hChartRestriction2 := s.cut_weight b hLinearData hPreBoxData hPointEvalFiber restrict' hChartData hChartCover hRestrictionBound
+    hRankEstimate
+  have hUniformRestriction := s.block_compat b hPreBoxData hPointEvalFiber restrict' hLocalData hChartData hRestrictionBound hRankEstimate
+  have hScaledRestriction := s.exceptional_bound b hPreBoxData hPointEvalFiber restrict' hLocalData hScaleData hChartData
+    hChartRestriction2 hUniformRestriction
+  have hChartInput := s.graded_family b hRank hChartCover
+  have hChartComparison := s.trailing_coeff b hComparisonInput hChartCover hChartInput
+  have hRestrictionEstimate := s.descent_step b hBoxEstimate restrict' hBaseData hRestrictionBound
+  have hChartTransfer := s.descent_base b hBoxEstimate hChartComparison hRestrictionEstimate
+  have hLocalFormula := s.first_counting_condition2 b hPreBoxData
+  have hLocalBound := s.second_counting_condition2 b hPreBoxData
+  have hResidueBound := s.counting_total b hPreBoxData hPointEvalFiber
+  have hHeightTransfer := s.tail_bound b hCombined hDiscriminantBound hLiouvilleBound hPointEvalFiber hBoxEstimate hChartData hRestrictionBound
+    hRankEstimate hChartTransfer
+  have hAtlasEstimate := s.growth_bound2 b hPreBoxData hPointEvalFiber hProductEstimate restrict' hLocalData hChartData atlas'
+    hScaledRestriction hLocalFormula hLocalBound hResidueBound hHeightTransfer
+  have hAtlasBound := s.closing_bound b hPreChartData hChartEmbedding hChartData hLocalFormula
+  have hLocal := s.main_theorem2 b hInitialBound hScaleComparison hAtlasEstimate
+  ⟨hLocal, hFiber, hCopyLinear, hRankBound, hAtlasBound⟩
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

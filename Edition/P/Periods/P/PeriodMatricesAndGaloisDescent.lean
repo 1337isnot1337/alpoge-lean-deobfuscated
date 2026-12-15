@@ -60,7 +60,7 @@ structure AnalyticUniformization2 {K : AlgebraicIntermediateField2} (A : Abelian
   riemann_form : IsComplexStructure period complex
   kernel : ∀ z, exp z = 0 ↔ ∃ m : symplecticIndex g → ℤ, z = period *ᵥ fun i => (m i : ℂ)
   map_torsion : ∀ q, Points4.mapPoints A e rfl (torsion q) = exp (period *ᵥ fun i => (q i : ℂ))
-  hGaloisAction : ∀ (s : absoluteFixingGroup2 K) (N : ℕ+) (m m' : symplecticIndex g → ℤ),
+  smul_torsion_iff : ∀ (s : absoluteFixingGroup2 K) (N : ℕ+) (m m' : symplecticIndex g → ℤ),
     s • torsion (fun i => m i / N) = torsion (fun i => m' i / N) ↔
       (law s).map (· N) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N)
 
@@ -180,7 +180,7 @@ theorem algebraicHom_of_linear [NumberField K] (x : IsNormalizedComplexUniformiz
   obtain ⟨j', r', -⟩ := b'.hAnalytic2
   obtain ⟨_, _, v, N, y, -, hj⟩ := r.exp
   obtain ⟨_, _, v', N', y', N₀, hj'⟩ := r'.exp
-  obtain ⟨J, hIndexJ⟩ := normalizedUniformization_lattice y x
+  obtain ⟨J, hJSpec⟩ := normalizedUniformization_lattice y x
   obtain ⟨J', hJ'⟩ := normalizedUniformization_lattice x' y'
   obtain ⟨f, hf⟩ : ∃ f : Abelian2.ComplexPoints2 A e →+ Abelian2.ComplexPoints2 B e, ∀ z,
     f (u z) = u' (T *ᵥ z) :=
@@ -189,7 +189,7 @@ theorem algebraicHom_of_linear [NumberField K] (x : IsNormalizedComplexUniformiz
   obtain ⟨φ, a, c⟩ :=
     Abelian2.exists_algebraic_hom_of_equivariance f fun σ s =>
     r.linear_hom_commutes_with_galois r' Y.thetaRelation (N := N'⁻¹ * (J' * (T * (J * N)))) (fun a a' q => by
-    rw [hj, hIndexJ, hf, hJ', hj', q, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec,
+    rw [hj, hJSpec, hf, hJ', hj', q, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec,
       mul_nonsing_inv_cancel_left _ _ (Ne.isUnit N₀), Matrix.mul_assoc, Matrix.mul_assoc]) s
   exact ⟨φ, a, fun P z h => by rw [c, h, hf]⟩
 
@@ -376,7 +376,7 @@ theorem intertwinesGalois_iff (h : TorsionCompatible F F' φ a) (h' : TorsionCom
           fun N m => by
     choose n hn using fun i => ZMod.intCast_surjective (((F.law s).map (· N) *ᵥ fun i =>
       (m i : ZMod N)) i)
-    rw [(F.hGaloisAction s N m n).2 (funext hn).symm, h, h', div, div, F'.hGaloisAction, cast, cast,
+    rw [(F.smul_torsion_iff s N m n).2 (funext hn).symm, h, h', div, div, F'.smul_torsion_iff, cast, cast,
       funext hn, mul,
       mul, mulVec_mulVec, ← mulVec_mulVec _ _ ((F.law s).map _)]
   simp only [key]
@@ -424,12 +424,12 @@ theorem galois_descent_of_period_matrices : GaloisIntertwinerLifts := by
     rw [← this, inv_inv, smul_inv_smul]
   have one := left_inverse_of_matrix_inverse p q h k left
   have two := left_inverse_of_matrix_inverse q p k h right
-  have smul4 : ∀ (s : absoluteFixingGroup2 K) P, ψ (s • P) = s • ψ P :=
+  have hPsiSmul : ∀ (s : absoluteFixingGroup2 K) P, ψ (s • P) = s • ψ P :=
     fun s P => by rw [← two P, ← smul, one, one]
   obtain ⟨f, hf⟩ :=
     exists_descended_morphism (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 B) (φ := φ) ⟨p, smul⟩
   obtain ⟨f', hf'⟩ :=
-    exists_descended_morphism (A := Abelian2.toVariety4 B) (B := Abelian2.toVariety4 A) (φ := ψ) ⟨q, smul4⟩
+    exists_descended_morphism (A := Abelian2.toVariety4 B) (B := Abelian2.toVariety4 A) (φ := ψ) ⟨q, hPsiSmul⟩
   refine ⟨⟨f, f', over_hom_ext_geometric_points (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 A) fun P =>
     ?_,
     over_hom_ext_geometric_points (A := Abelian2.toVariety4 B) (B := Abelian2.toVariety4 B) fun P => ?_⟩, φ, hf,

@@ -51,10 +51,10 @@ private lemma exists_place_over_square_point [CharZero F] {K E : Type} [Field K]
     [Algebra F E] [Algebra K E] [IsScalarTower F K E] (hsmooth : LocalLaurentSeriesEmbedding)
     (hlift : SquareRootLaurentExtension) (hConstExists : LaurentEmbeddingPlace) {G : F[X][X]} {t y : K}
     (hG : importedIsModel G t y) {b : ℕ} (p : Fin b → F × F) {r : E} (hr : K⟮r⟯ = ⊤)
-    (hR5 : r ^ 2 =
+    (hrSq2 : r ^ 2 =
       algebraMap K E (∏ i, (t - algebraMap F K (p i).1) * (y - algebraMap F K (p i).2)))
     {z : F × F} (hz : G.evalEval z.1 z.2 = 0) (hz' : G.derivative.evalEval z.1 z.2 ≠ 0) {q : F}
-    (hq : q ≠ 0) (hzEq2 : ∏ i, (z.1 - (p i).1) * (z.2 - (p i).2) = q ^ 2) :
+    (hq : q ≠ 0) (hProdEqSq : ∏ i, (z.1 - (p i).1) * (z.2 - (p i).2) = q ^ 2) :
     (∀ x : E, IsAlgebraic F x → ∃ c : F, algebraMap F E c = x) ∧
       ∃ O ∈ points2 F E, O.valuation (algebraMap K E t - algebraMap F E z.1) < 1 ∧
         O.valuation (algebraMap K E y - algebraMap F E z.2) < 1 := by
@@ -66,8 +66,8 @@ private lemma exists_place_over_square_point [CharZero F] {K E : Type} [Field K]
     simp only [P, map_prod, map_mul, map_sub, AlgHom.commutes, hφt, hPhiS,
       algebraMap_laurent_eq_C]
   have hP : PowerSeries.constantCoeff P = q ^ 2 := by
-    simp [P, map_prod, hs, hzEq2]
-  obtain ⟨ψ, hψ⟩ := hlift F K E φ _ r P q hr hR5 hPhiProd hP hq
+    simp [P, map_prod, hs, hProdEqSq]
+  obtain ⟨ψ, hψ⟩ := hlift F K E φ _ r P q hr hrSq2 hPhiProd hP hq
   obtain ⟨hconst, O, hOSpec5, hO⟩ := hConstExists F E ψ
   refine ⟨hconst, O, hOSpec5, ?_, ?_⟩
   · have h := hO (algebraMap K E t) _ (by rw [hψ, hφt])
@@ -96,13 +96,13 @@ private lemma product_linear_factors_degree_le {b : ℕ} (p : Fin b → F × F) 
     simp
 
 private lemma square_points_encard_le {n d U : ℕ} (hsmooth : LocalLaurentSeriesEmbedding) (hlift : SquareRootLaurentExtension)
-    (hConstExists : LaurentEmbeddingPlace) (hSpan : DoubleCoverSpanningSet) (hGenusAux : DoubleCoverGenusAtLeastTwo)
-    (hGrowthLin : DoubleCoverGenusBound) (hRootBound6 : CurvePointCountBound (4 * (4 * n + 1) ^ 3) d U)
+    (hConstExists : LaurentEmbeddingPlace) (hSpanningSet : DoubleCoverSpanningSet) (hGenusAtLeastTwo : DoubleCoverGenusAtLeastTwo)
+    (hGenusBound5 : DoubleCoverGenusBound) (hRootBound6 : CurvePointCountBound (4 * (4 * n + 1) ^ 3) d U)
     [NumberField F] (hd : finrank ℚ F = d) {K E : Type} [Field K] [Algebra F K] [Field E]
     [Algebra F E] [Algebra K E] [IsScalarTower F K E] {G : F[X][X]} {t y : K} (hG : importedIsModel G t y)
     (hirr : Irreducible G) (h2 : 2 ≤ G.natDegree) (hn : DegreeLe2 G n)
     {p : Fin (4 * n + 1) → F × F} (hp : HasGeneralPositionPoints G p) {r : E} (hr : K⟮r⟯ = ⊤)
-    (hR5 : r ^ 2 =
+    (hrSq2 : r ^ 2 =
       algebraMap K E (∏ i, (t - algebraMap F K (p i).1) * (y - algebraMap F K (p i).2))) :
     {z : F × F | G.evalEval z.1 z.2 = 0 ∧ G.derivative.evalEval z.1 z.2 ≠ 0 ∧
         ∃ q : F, q ≠ 0 ∧ ∏ i, (z.1 - (p i).1) * (z.2 - (p i).2) = q ^ 2}.encard ≤ U := by
@@ -113,27 +113,27 @@ private lemma square_points_encard_le {n d U : ℕ} (hsmooth : LocalLaurentSerie
   have key : ∀ z ∈ S, (∀ x : E, IsAlgebraic F x → ∃ c : F, algebraMap F E c = x) ∧
       ∃ O ∈ points2 F E, O.valuation (algebraMap K E t - algebraMap F E z.1) < 1 ∧
         O.valuation (algebraMap K E y - algebraMap F E z.2) < 1 := by
-    rintro z ⟨hz, hz', q, hq, hzEq2⟩
-    exact exists_place_over_square_point hsmooth hlift hConstExists hG p hr hR5 hz hz' hq hzEq2
-  obtain ⟨hSubalg, hSpanEq⟩ := hSpan F K E G t y _ r n hG hn.1 hr hR5
+    rintro z ⟨hz, hz', q, hq, hProdEqSq⟩
+    exact exists_place_over_square_point hsmooth hlift hConstExists hG p hr hrSq2 hz hz' hq hProdEqSq
+  obtain ⟨hSubalg, hSpanEq⟩ := hSpanningSet F K E G t y _ r n hG hn.1 hr hrSq2
   have hStruct : IsCurveFunctionField F E :=
     ⟨⟨_, hSubalg, Module.finite_def.2 (hSpanEq ▸ Submodule.fg_span (Set.finite_range _))⟩,
       (key z₀ hz₀).1⟩
-  have hGenus := hGenusAux n F K E G t y r p hG hirr h2 hn.1 hp hStruct hr hR5
+  have hGenus := hGenusAtLeastTwo n F K E G t y r p hG hirr h2 hn.1 hp hStruct hr hrSq2
   have hle : genus2 F E ≤ 4 * (4 * n + 1) ^ 3 :=
-    hGrowthLin (4 * n + 1) F K E G _ t y r hG
+    hGenusBound5 (4 * n + 1) F K E G _ t y r hG
       ⟨hn.1.trans (by omega), fun i => (hn.2 i).trans (by omega)⟩ (product_linear_factors_degree_le p) hr
-      (by rw [eval_product_linear_factors]; exact hR5)
-  choose! O hOSpec5 hTMem8 hOrbit2 using fun z hz => (key z hz).2
+      (by rw [eval_product_linear_factors]; exact hrSq2)
+  choose! O hOSpec5 htValLt hyValLt using fun z hz => (key z hz).2
   refine (Set.encard_le_encard_of_injOn (fun z hz => hOSpec5 z hz) fun z hz w hw h => ?_).trans
     (hRootBound6 F hd E hStruct hGenus hle)
-  have hw1 : (O z).valuation (algebraMap K E t - algebraMap F E w.1) < 1 := h ▸ hTMem8 w hw
-  have hValLtOne : (O z).valuation (algebraMap K E y - algebraMap F E w.2) < 1 := h ▸ hOrbit2 w hw
-  exact Prod.ext (eq_of_valuation_sub_lt_one (hOSpec5 z hz).1 (hTMem8 z hz) hw1)
-    (eq_of_valuation_sub_lt_one (hOSpec5 z hz).1 (hOrbit2 z hz) hValLtOne)
+  have hw1 : (O z).valuation (algebraMap K E t - algebraMap F E w.1) < 1 := h ▸ htValLt w hw
+  have hValLtOne : (O z).valuation (algebraMap K E y - algebraMap F E w.2) < 1 := h ▸ hyValLt w hw
+  exact Prod.ext (eq_of_valuation_sub_lt_one (hOSpec5 z hz).1 (htValLt z hz) hw1)
+    (eq_of_valuation_sub_lt_one (hOSpec5 z hz).1 (hyValLt z hz) hValLtOne)
 
 theorem square_value_points_bound : SquareProductReduction := by
-  intro hBase hsmooth hlift hConstExists hSpan hGenusAux hGrowthLin n d U hRootBound6 F _ _ G p hd hirr h2 hn hp
+  intro hBase hsmooth hlift hConstExists hSpanningSet hGenusAtLeastTwo hGenusBound5 n d U hRootBound6 F _ _ G p hd hirr h2 hn hp
   obtain ⟨K, _, _, t, y, hG⟩ := hBase F G hirr (by omega)
   obtain ⟨r, hr⟩ := IsAlgClosed.exists_pow_nat_eq (algebraMap K (AlgebraicClosure K)
     (∏ i, (t - algebraMap F K (p i).1) * (y - algebraMap F K (p i).2))) two_pos
@@ -141,7 +141,7 @@ theorem square_value_points_bound : SquareProductReduction := by
     Subtype.ext (IsScalarTower.algebraMap_apply F K (AlgebraicClosure K) x)
   have hgen : K⟮AdjoinSimple.gen K r⟯ = ⊤ :=
     lift_injective _ (by rw [lift_adjoin_simple, lift_top, AdjoinSimple.coe_gen])
-  exact square_points_encard_le hsmooth hlift hConstExists hSpan hGenusAux hGrowthLin hRootBound6 hd hG hirr h2 hn hp
+  exact square_points_encard_le hsmooth hlift hConstExists hSpanningSet hGenusAtLeastTwo hGenusBound5 hRootBound6 hd hG hirr h2 hn hp
     hgen (Subtype.ext (by simpa using hr))
 
 end ArithmeticResults.HyperellipticHeights

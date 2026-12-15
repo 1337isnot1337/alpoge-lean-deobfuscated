@@ -22,15 +22,15 @@ private theorem exists_linear_independent_eval_expansion {E L σ : Type} [Field 
   classical
   let V : Submodule E L := Submodule.span E (Set.range fun α : Q.support => Q.coeff α)
   haveI : Module.Finite E V := FiniteDimensional.span_of_finite E (Set.finite_range _)
-  let hBoundA := Module.finBasis E V
-  let l : Fin (Module.finrank E V) → L := fun u => (hBoundA u : L)
-  have hl : LinearIndependent E l := hBoundA.linearIndependent.map' V.subtype (Submodule.ker_subtype V)
+  let basis := Module.finBasis E V
+  let l : Fin (Module.finrank E V) → L := fun u => (basis u : L)
+  have hl : LinearIndependent E l := basis.linearIndependent.map' V.subtype (Submodule.ker_subtype V)
   have hmem : ∀ α ∈ Q.support, Q.coeff α ∈ V := fun α hα => Submodule.subset_span ⟨⟨α, hα⟩, rfl⟩
   let c : (σ →₀ ℕ) → Fin (Module.finrank E V) → E := fun α u =>
-    if h : α ∈ Q.support then hBoundA.repr ⟨Q.coeff α, hmem α h⟩ u else 0
-  have hCoeffBound : ∀ α ∈ Q.support, Q.coeff α = ∑ u, c α u • l u := by
+    if h : α ∈ Q.support then basis.repr ⟨Q.coeff α, hmem α h⟩ u else 0
+  have hCoeffSum : ∀ α ∈ Q.support, Q.coeff α = ∑ u, c α u • l u := by
     intro α hα
-    have := congrArg Subtype.val (hBoundA.sum_repr ⟨Q.coeff α, hmem α hα⟩)
+    have := congrArg Subtype.val (basis.sum_repr ⟨Q.coeff α, hmem α hα⟩)
     rw [Submodule.coe_sum] at this
     simpa only [c, dif_pos hα, Submodule.coe_smul] using this.symm
   refine ⟨_, l, fun u => ∑ α ∈ Q.support, monomial α (c α u), hl, fun A _ _ f hf z => ?_⟩
@@ -38,7 +38,7 @@ private theorem exists_linear_independent_eval_expansion {E L σ : Type} [Field 
   simp only [eval₂_sum, eval₂_monomial, map_sum, aeval_monomial, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun α hα => ?_
-  rw [hCoeffBound α hα, map_sum, Finset.sum_mul]
+  rw [hCoeffSum α hα, map_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [Algebra.smul_def, map_mul, hf]
   ring
@@ -49,8 +49,8 @@ theorem eval_eq_zero_of_specialises3 {E L K₀ M σ : Type} [Field E] [Field L] 
     (hwe : ∀ q : MvPolynomial σ E, aeval w q = 0 → aeval e q = 0) (Q : MvPolynomial σ L)
     (hQ : eval₂ (i : L →+* M) (fun s => i' (w s)) Q = 0) :
     eval₂ (RingHom.id L) (fun s => algebraMap E L (e s)) Q = 0 := by
-  obtain ⟨h, l, polys6, hl, hExp⟩ := exists_linear_independent_eval_expansion (E := E) Q
-  have h1 := hExp M (i : L →+* M) (fun a => i.commutes a) fun s => i' (w s)
+  obtain ⟨h, l, polys6, hl, hSpec⟩ := exists_linear_independent_eval_expansion (E := E) Q
+  have h1 := hSpec M (i : L →+* M) (fun a => i.commutes a) fun s => i' (w s)
   rw [hQ] at h1
   have h2 : ∀ u, aeval (fun s => i' (w s)) (polys6 u) = i' (aeval w (polys6 u)) := fun u =>
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 i' w _
@@ -59,7 +59,7 @@ theorem eval_eq_zero_of_specialises3 {E L K₀ M σ : Type} [Field E] [Field L] 
     refine Finset.sum_congr rfl fun u _ => ?_
     rw [h2, mul_comm]
     rfl)
-  rw [hExp L (RingHom.id L) (fun _ => rfl)]
+  rw [hSpec L (RingHom.id L) (fun _ => rfl)]
   refine Finset.sum_eq_zero fun u _ => ?_
   have h4 : aeval (fun s => algebraMap E L (e s)) (polys6 u) = algebraMap E L (aeval e (polys6 u)) :=
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId E L) e _
@@ -75,12 +75,12 @@ theorem exists_algHom_of_same_relations {k K L n : Type} [Field k] [Field K] [Fi
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨a, q, hq⟩ ha
-    have hAuxBound6 : (⟨a, q, hq⟩ : T) = aeval gen q :=
+    have hAevalGen : (⟨a, q, hq⟩ : T) = aeval gen q :=
       Subtype.ext (hq.symm.trans (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 T.val gen q))
-    rw [hAuxBound6, ← SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4] at ha
+    rw [hAevalGen, ← SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4] at ha
     have hy : (fun l => φ (gen l)) = y := funext hφ
     have hq : aeval y q = 0 := by rw [← hy]; exact ha
-    rw [hAuxBound6]
+    rw [hAevalGen]
     exact Subtype.ext ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 T.val gen q).symm.trans (h2 q hq))
   haveI : IsFractionRing T K := IsFractionRing.of_field T K fun z => by
     have hz : z ∈ IntermediateField.adjoin k (Set.range ξ) := hξ ▸ IntermediateField.mem_top
@@ -118,11 +118,11 @@ theorem deriv_quotient_homogenized_identity {k F : Type} [Field k] [Field F] [Al
     (Δ (u l) * u b - u l * Δ (u b)) * u b ^ N - u b ^ 2 * ∑ a, v a * aeval u (homog a) =
       u b ^ (N + 2) * (Δ (u l / u b) - ∑ a, v a * aeval (fun m => u m / u b) (d a)) := by
   have hy : (fun m => u m / u b) b = 1 := div_self hu
-  have hOff2 : u = u b • fun m => u m / u b := funext fun m => by
+  have hUScale : u = u b • fun m => u m / u b := funext fun m => by
     simp only [Pi.smul_apply, smul_eq_mul]
     field_simp
   have hA : ∀ a, aeval u (homog a) = u b ^ N * aeval (fun m => u m / u b) (d a) := fun a => by
-    conv_lhs => rw [hOff2]
+    conv_lhs => rw [hUScale]
     rw [SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 (hHomogSpec2 a).1, (hHomogSpec2 a).2 F _ hy]
   have hS : ∑ a, v a * aeval u (homog a) = u b ^ N * ∑ a, v a * aeval (fun m => u m / u b) (d a) := by
     rw [Finset.mul_sum]

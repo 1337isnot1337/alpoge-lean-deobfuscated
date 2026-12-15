@@ -22,13 +22,13 @@ variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 private theorem two_le_rho (h : L.ParameterConditions) : 2 ≤ L.ρ := by
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hl : (L.U : ℝ) ^ 30 ≤ L.S.lam := h.lam.1
-  have hGrowth : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
+  have hTwoLe34 : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
     have a : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 := one_le_pow₀ (by linarith)
     have b : (2 : ℝ) ≤ (L.U : ℝ) ^ 30 :=
       le_trans (by linarith) (le_self_pow₀ (by linarith) (by norm_num))
     nlinarith
   have hρ : (L.U : ℝ) ^ 9 * L.S.lam ≤ L.ρ := Nat.le_ceil _
-  exact_mod_cast hGrowth.trans hρ
+  exact_mod_cast hTwoLe34.trans hρ
 
 private theorem two_le_epsilon_div_ten (h : L.ParameterConditions) : 2 ≤ L.ε / 10 := by
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
@@ -57,7 +57,7 @@ private theorem twice_G_div_rho_sub_one_le (h : L.ParameterConditions) {G : ℝ}
   have hc : ((L.ρ - 1 : ℕ) : ℝ) = (L.ρ : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   have hρ : (L.U : ℝ) ^ 9 * L.S.lam ≤ L.ρ := Nat.le_ceil _
-  have hGrowth : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
+  have hTwoLe34 : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
     have a : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 := one_le_pow₀ (by linarith)
     have b : (2 : ℝ) ≤ (L.U : ℝ) ^ 30 :=
       le_trans (by linarith) (le_self_pow₀ (by linarith) (by norm_num))
@@ -89,7 +89,7 @@ end RepresentationTransfer
 open RepresentationTransfer in
 theorem lift_transfer_of_inputs : representationTransferReduction := by
   intro hMost hInitial hAssume hDistBound A n L h 𝒜 σ _ _ _ _ 𝒜' _ _ Z Z' φ w w' a y g k D e m hk compatibility_of_successive_data hD
-    rep weightedColumnBlocks loc off block_shear_intertwines_rows card sum
+    rep weightedColumnBlocks loc off hRestrict22 card sum
   set c : ℝ≥0 := ((L.ρ - 1 : ℕ) : ℝ≥0) with hCDef8
   have two := two_le_rho h
   have cpos : 0 < c := by rw [hCDef8]; exact_mod_cast (by omega : 0 < L.ρ - 1)
@@ -151,7 +151,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     (by linarith)
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
   have hResetDist := (hDistBound L.S P Z w a y₃ _ _ hP hDistAtYThree).reset Z' φ w' g L.π (100 * L.π) loc ⟨E, hE⟩ off
-    block_shear_intertwines_rows (by linarith)
+    hRestrict22 (by linarith)
   have hRadiusValueNonneg : 0 ≤ L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
     unfold IntervalDimensionModel.conditionalEntropy_le_error_bound; positivity
   have hRadiusEstimate := h.piBound2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
@@ -268,9 +268,9 @@ theorem coordinateVectors (hm : FrameApproximationLawsHold) {L : LiftParameters 
   have off : IsAdapted (renameFamily2 1 (Z' ∘ f)) (map_mem2 (fun v => v ∘ f) Z') 0 := by
     change PrimeCoordinates.prob (fun ω => ∃ α, Z' (f α) ω ≠ Z' (f α) ω) ≤ 0
     simp [PrimeCoordinates.prob]
-  have block_shear_intertwines_rows : IsRowFormPullback (fun v : 𝒜' → ℤ => v ∘ f) w w' :=
+  have hRestrict22 : IsRowFormPullback (fun v : 𝒜' → ℤ => v ∘ f) w w' :=
     ⟨⟨fun _ _ => rfl, fun u => ⟨Function.extend f u 0, funext fun α => hf.extend_apply u 0 α⟩⟩, hw⟩
-  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hPMem10)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off block_shear_intertwines_rows
+  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hPMem10)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off hRestrict22
 
 theorem single_coordinate_lift_of_base (hf : RepresentationTransfer) (hb : CoordinateShiftProfileEstimates) {L : LiftParameters A n} (hL : L.ParameterConditions) (z : ℝ)
     (hz : L.x ≤ z) (hB : L.Base z) (j : Fin n) :

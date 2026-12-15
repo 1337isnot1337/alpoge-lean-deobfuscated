@@ -48,12 +48,12 @@ theorem cyclic_invariant_variable_change : TorsionInvariantVariableChange := by
         (6 * (k • T).xRep 0 ^ 2 + (C • W).b₂ * (k • T).xRep 0 + (C • W).b₄) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun k hk => by rw [hx k hk, quadratic_variable_change]
-  have hProdBound : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • ε T).xRep 0) =
+  have hProdX : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • ε T).xRep 0) =
       (C.u : K) ^ (6 * (p - 1)) * ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (C • W) ((k • T).xRep 0) := by
     rw [Finset.prod_congr rfl fun k hk => by rw [hx k hk, importedTwoCubic_variableChange],
       Finset.prod_mul_distrib, Finset.prod_const, Nat.card_Ico, pow_mul]
   simp only [torsionInvariant, normalizedTorsionProduct]
-  rw [hsum, hProdBound, variableChange_c₄, variableChange_Δ, Units.val_inv_eq_inv_val]
+  rw [hsum, hProdX, variableChange_c₄, variableChange_Δ, Units.val_inv_eq_inv_val]
   generalize ∑ k ∈ Finset.Ico 1 p,
     (6 * (k • T).xRep 0 ^ 2 + (C • W).b₂ * (k • T).xRep 0 + (C • W).b₄) = S
   generalize ∏ k ∈ Finset.Ico 1 p, importedTwoCubic (C • W) ((k • T).xRep 0) = P

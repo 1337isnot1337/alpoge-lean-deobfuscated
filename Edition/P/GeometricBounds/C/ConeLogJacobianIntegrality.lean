@@ -99,15 +99,15 @@ theorem log_deriv_aeval_mem (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K
     D (aeval w P) / aeval w P ∈ O := by
   have hWMem3 : w ∈ O := (O.valuation_le_one_iff _).1 hw.le
   have hP0 : P ≠ 0 := by rintro rfl; simp at hP
-  obtain ⟨q, hPrimeBound, hnd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd P hP0 0
+  obtain ⟨q, hqEq, hnd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd P hP0 0
   rw [map_zero, sub_zero, X_dvd_iff] at hnd
-  rw [map_zero, sub_zero] at hPrimeBound
-  have hqLower := valuation_aeval_eq_one_of_coeff_zero3 O hK hw q hnd
-  have hqPos2 : aeval w q ≠ 0 := by
-    intro h; rw [h, map_zero] at hqLower; exact zero_ne_one hqLower
-  rw [hPrimeBound, map_mul, map_pow, Polynomial.aeval_X, log_deriv_mul8 D (pow_ne_zero _ hw0) hqPos2, log_deriv_pow3 D hw0]
+  rw [map_zero, sub_zero] at hqEq
+  have hValue := valuation_aeval_eq_one_of_coeff_zero3 O hK hw q hnd
+  have hAevalNeZero : aeval w q ≠ 0 := by
+    intro h; rw [h, map_zero] at hValue; exact zero_ne_one hValue
+  rw [hqEq, map_mul, map_pow, Polynomial.aeval_X, log_deriv_mul8 D (pow_ne_zero _ hw0) hAevalNeZero, log_deriv_pow3 D hw0]
   exact add_mem (mul_mem (natCast_mem _ _) hLogDeriv5)
-    (log_deriv_mem_of_valuation_one2 O D hqLower (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem q))
+    (log_deriv_mem_of_valuation_one2 O D hValue (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem q))
 
 theorem log_deriv_mem_of_small_generator (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K Ω a ∈ O)
     (hDConst : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : O.valuation w < 1) (hw0 : w ≠ 0)
@@ -136,35 +136,35 @@ theorem log_deriv_unit_mem_of_generator_mem (D : Derivation ℚ Ω Ω) (hK : ∀
   have hr' : g * (r / g) = r := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_left r s)
   have hs' : g * (s / g) = s := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_right r s)
   obtain ⟨A, B, hAB⟩ := isCoprime_div_gcd_div_gcd (p := r) hs0
-  set hSizeBound8 := aeval w (r / g)
+  set rValue := aeval w (r / g)
   set S1 := aeval w (s / g)
-  have hMain : aeval w g ≠ 0 := by
+  have hAevalNeZero2 : aeval w g ≠ 0 := by
     intro h; apply hs; rw [← hs', map_mul, h, zero_mul]
   have hS1 : S1 ≠ 0 := by
     intro h; apply hs; rw [← hs', map_mul]; simp [S1] at h; simp [h]
-  have hxe : x = hSizeBound8 / S1 := by
-    rw [hrs, ← hr', ← hs', map_mul, map_mul, mul_div_mul_left _ _ hMain]
-  have hsum : aeval w A * hSizeBound8 + aeval w B * S1 = 1 := by
+  have hxe : x = rValue / S1 := by
+    rw [hrs, ← hr', ← hs', map_mul, map_mul, mul_div_mul_left _ _ hAevalNeZero2]
+  have hsum : aeval w A * rValue + aeval w B * S1 = 1 := by
     rw [← map_mul, ← map_mul, ← map_add, hAB, map_one]
-  have valuation_aeval_le_one : ∀ P : K[X], O.valuation (aeval w P) ≤ 1 := fun P =>
+  have hValuationLeOne : ∀ P : K[X], O.valuation (aeval w P) ≤ 1 := fun P =>
     (O.valuation_le_one_iff _).2 (aeval_mem_of_algebra_map_mem O hK hWMem3 P)
-  have hRS : O.valuation hSizeBound8 = O.valuation S1 := by
-    have : hSizeBound8 = x * S1 := by rw [hxe, div_mul_cancel₀ _ hS1]
+  have hRS : O.valuation rValue = O.valuation S1 := by
+    have : rValue = x * S1 := by rw [hxe, div_mul_cancel₀ _ hS1]
     rw [this, map_mul, hx, one_mul]
   have hValSOne : O.valuation S1 = 1 := by
-    refine le_antisymm (valuation_aeval_le_one _) (not_lt.1 fun hlt => ?_)
-    have h1 : O.valuation (aeval w A * hSizeBound8 + aeval w B * S1) < 1 := by
+    refine le_antisymm (hValuationLeOne _) (not_lt.1 fun hlt => ?_)
+    have h1 : O.valuation (aeval w A * rValue + aeval w B * S1) < 1 := by
       refine lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt ?_ ?_)
       · rw [map_mul]
-        calc _ ≤ 1 * O.valuation hSizeBound8 := mul_le_mul_left (valuation_aeval_le_one A) _
+        calc _ ≤ 1 * O.valuation rValue := mul_le_mul_left (hValuationLeOne A) _
           _ < 1 := by rw [one_mul, hRS]; exact hlt
       · rw [map_mul]
-        calc _ ≤ 1 * O.valuation S1 := mul_le_mul_left (valuation_aeval_le_one B) _
+        calc _ ≤ 1 * O.valuation S1 := mul_le_mul_left (hValuationLeOne B) _
           _ < 1 := by rw [one_mul]; exact hlt
     rw [hsum, map_one] at h1
     exact lt_irrefl _ h1
-  have hValOne7 : O.valuation hSizeBound8 = 1 := hRS.trans hValSOne
-  have hR1 : hSizeBound8 ≠ 0 := by intro h; rw [h, map_zero] at hValOne7; exact zero_ne_one hValOne7
+  have hValOne7 : O.valuation rValue = 1 := hRS.trans hValSOne
+  have hR1 : rValue ≠ 0 := by intro h; rw [h, map_zero] at hValOne7; exact zero_ne_one hValOne7
   rw [hxe, log_deriv_div11 D hR1 hS1]
   exact sub_mem (log_deriv_mem_of_valuation_one2 O D hValOne7 (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem _))
     (log_deriv_mem_of_valuation_one2 O D hValSOne (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem _))
@@ -181,28 +181,28 @@ theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
     refine Fin.cases ?_ (fun j => ?_) a
     · rw [R.euler.2]; exact zero_mem _
     · rw [(R.extend j).2]; exact hK _
-  have hEst : ∀ a, R.D a R.u = R.u ∨ R.D a R.u = 0 := fun a =>
+  have hDerivUnit : ∀ a, R.D a R.u = R.u ∨ R.D a R.u = 0 := fun a =>
     Fin.cases (Or.inl R.euler.1) (fun j => Or.inr (R.extend j).1) a
   have hgen : ∀ x : R.Ω, ∃ r s : Polynomial X.K,
       x = Polynomial.aeval R.u r / Polynomial.aeval R.u s := fun x =>
     (IntermediateField.mem_adjoin_simple_iff X.K x).1
       (by rw [R.top]; exact IntermediateField.mem_top)
-  have hEntryBound : ∀ a i, R.D a (ξ i) / ξ i ∈ O := by
+  have hLogDerivMem : ∀ a i, R.D a (ξ i) / ξ i ∈ O := by
     intro a i
     rcases lt_trichotomy (O.valuation R.u) 1 with h | h | h
     · have huMem2 : R.u ∈ O := (O.valuation_le_one_iff _).1 h.le
       have hDuMem2 : R.D a R.u ∈ O := by
-        rcases hEst a with e | e <;> rw [e]
+        rcases hDerivUnit a with e | e <;> rw [e]
         · exact huMem2
         · exact zero_mem _
       have hdu : R.D a R.u / R.u ∈ O := by
-        rcases hEst a with e | e <;> rw [e]
+        rcases hDerivUnit a with e | e <;> rw [e]
         · rw [div_self hu0]; exact one_mem _
         · rw [zero_div]; exact zero_mem _
       exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDConst a) h hu0 hDuMem2 hdu hgen (ξ i)
     · have huMem2 : R.u ∈ O := (O.valuation_le_one_iff _).1 h.le
       have hDuMem2 : R.D a R.u ∈ O := by
-        rcases hEst a with e | e <;> rw [e]
+        rcases hDerivUnit a with e | e <;> rw [e]
         · exact huMem2
         · exact zero_mem _
       exact cone_volume_integral_over_base.log_deriv_unit_mem_of_generator_mem O (R.D a) hK (hDConst a) huMem2 hDuMem2 hgen (ξ i) (hu h i)
@@ -212,7 +212,7 @@ theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
       have hWMem3 : R.u⁻¹ ∈ O := (O.valuation_le_one_iff _).1 hw.le
       have hDwMem : R.D a R.u⁻¹ = -R.u⁻¹ ∨ R.D a R.u⁻¹ = 0 := by
         rw [Derivation.leibniz_inv, smul_eq_mul]
-        rcases hEst a with e | e <;> rw [e]
+        rcases hDerivUnit a with e | e <;> rw [e]
         · left; field_simp
         · right; simp
       have hDInvMem : R.D a R.u⁻¹ ∈ O := by
@@ -228,17 +228,17 @@ theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
         rw [← R.top, IntermediateField.adjoin_simple_le_iff]
         have := inv_mem (IntermediateField.mem_adjoin_simple_self X.K R.u⁻¹)
         rwa [inv_inv] at this
-      have hGenAux2 : ∀ x : R.Ω, ∃ r s : Polynomial X.K,
+      have hFracRep : ∀ x : R.Ω, ∃ r s : Polynomial X.K,
           x = Polynomial.aeval R.u⁻¹ r / Polynomial.aeval R.u⁻¹ s := fun x =>
         (IntermediateField.mem_adjoin_simple_iff X.K x).1
           (by rw [htop]; exact IntermediateField.mem_top)
-      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDConst a) hw hw0 hDInvMem hLogDeriv5 hGenAux2 (ξ i)
+      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDConst a) hw hw0 hDInvMem hLogDeriv5 hFracRep (ξ i)
   unfold placeVolumeSum
   rw [Matrix.det_apply]
   refine sum_mem fun σ _ => ?_
   rw [Units.smul_def]
   refine zsmul_mem (prod_mem fun i _ => ?_) _
   simp only [Matrix.of_apply]
-  exact hEntryBound _ _
+  exact hLogDerivMem _ _
 
 end ArithmeticCore.MilnorWood2.Cone

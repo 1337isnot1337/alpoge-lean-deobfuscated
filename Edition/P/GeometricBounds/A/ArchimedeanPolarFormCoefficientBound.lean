@@ -63,22 +63,22 @@ private lemma map_mem_of_mem_adjoin2 (σ : E →+* ℂ) (B : Subalgebra ℂ ℂ�
   | mul x x' _ _ hx hx' => rw [map_mul]; exact B.mul_mem hx hx'
 
 private lemma map_mem_of_plane_model_pair (σ : E →+* ℂ) (B : Subalgebra ℂ ℂ⸨X⸩)
-    (hConvAux : ∀ f, SupportedIn {a | ‖a‖ ≤ 1} f → f ∈ B)
-    (hEvalConv : ∀ f, IsIntegral B f → (∃ c ∈ B, c ≠ 0 ∧ c * f ∈ B) → f ∈ B)
+    (hSupportedMem : ∀ f, SupportedIn {a | ‖a‖ ≤ 1} f → f ∈ B)
+    (hIntegrallyClosed2 : ∀ f, IsIntegral B f → (∃ c ∈ B, c ≠ 0 ∧ c * f ∈ B) → f ∈ B)
     {R : Subalgebra E E⸨X⸩} {k : ℕ} {y z : E⸨X⸩} (hp : IsPlaneModelPair R {a | ‖σ a‖ ≤ 1} k y z) {f : E⸨X⸩}
     (hf : f ∈ R) : mapLaurentSeries4 σ f ∈ B := by
-  obtain ⟨-, -, -, -, hyAux8, hzMem3, hint⟩ := hp
-  have hy : mapLaurentSeries4 σ y ∈ B := hConvAux _ fun n => hyAux8 n
-  have hz : mapLaurentSeries4 σ z ∈ B := hConvAux _ fun n => hzMem3 n
-  have hyMem : ∀ x ∈ Algebra.adjoin E {y}, mapLaurentSeries4 σ x ∈ B := fun x hx =>
+  obtain ⟨-, -, -, -, hCoeffSupported2, hyBound, hint⟩ := hp
+  have hy : mapLaurentSeries4 σ y ∈ B := hSupportedMem _ fun n => hCoeffSupported2 n
+  have hz : mapLaurentSeries4 σ z ∈ B := hSupportedMem _ fun n => hyBound n
+  have hAdjoinY : ∀ x ∈ Algebra.adjoin E {y}, mapLaurentSeries4 σ x ∈ B := fun x hx =>
     map_mem_of_mem_adjoin2 σ B (fun x' hx' => by rw [Set.mem_singleton_iff.mp hx']; exact hy) hx
-  have hAdjoinMem5 : ∀ x ∈ Algebra.adjoin E {y, z}, mapLaurentSeries4 σ x ∈ B := fun x hx =>
+  have hAdjoinYZ : ∀ x ∈ Algebra.adjoin E {y, z}, mapLaurentSeries4 σ x ∈ B := fun x hx =>
     map_mem_of_mem_adjoin2 σ B (by rintro _ (rfl | rfl); exacts [hy, hz]) hx
   obtain ⟨hfi, c, hc, hc0, hcf⟩ := hint f hf
-  refine hEvalConv _ ?_ ⟨mapLaurentSeries4 σ c, hyMem c hc,
-    fun h0 => hc0 (map_laurent_series_injective2 σ (h0.trans (map_zero _).symm)), by rw [← map_mul]; exact hAdjoinMem5 _ hcf⟩
+  refine hIntegrallyClosed2 _ ?_ ⟨mapLaurentSeries4 σ c, hAdjoinY c hc,
+    fun h0 => hc0 (map_laurent_series_injective2 σ (h0.trans (map_zero _).symm)), by rw [← map_mul]; exact hAdjoinYZ _ hcf⟩
   exact IsIntegral.map_of_comp_eq
-    (RingHom.codRestrict ((mapLaurentSeries4 σ).comp (Algebra.adjoin E {y}).val.toRingHom) B (fun x => hyMem x.1 x.2))
+    (RingHom.codRestrict ((mapLaurentSeries4 σ).comp (Algebra.adjoin E {y}).val.toRingHom) B (fun x => hAdjoinY x.1 x.2))
     (mapLaurentSeries4 σ) (by ext x; rfl) hfi
 
 private lemma eval_eq_on_mapped_adjoin (σ : E →+* ℂ) (B : Subalgebra ℂ ℂ⸨X⸩) (e e' : B →ₐ[ℂ] ℂ) {S : Set E⸨X⸩}
@@ -97,9 +97,9 @@ private lemma eval_eq_on_mapped_adjoin (σ : E →+* ℂ) (B : Subalgebra ℂ �
         ⟨mapLaurentSeries4 σ x, hmem x hx⟩ + ⟨mapLaurentSeries4 σ x', hmem x' hx'⟩ := Subtype.ext (map_add _ _ _)
     rw [hsum, map_add, map_add, ihx, ihy2]
   | mul x x' hx hx' ihx ihy2 =>
-    have hProdBound : (⟨mapLaurentSeries4 σ (x * x'), hmem _ (mul_mem hx hx')⟩ : B) =
+    have hMulEq22 : (⟨mapLaurentSeries4 σ (x * x'), hmem _ (mul_mem hx hx')⟩ : B) =
         ⟨mapLaurentSeries4 σ x, hmem x hx⟩ * ⟨mapLaurentSeries4 σ x', hmem x' hx'⟩ := Subtype.ext (map_mul _ _ _)
-    rw [hProdBound, map_mul, map_mul, ihx, ihy2]
+    rw [hMulEq22, map_mul, map_mul, ihx, ihy2]
 
 private lemma map_mul_pow_mem_of_mem_derivative_span {F : Type} [Field F] [Algebra F E] {A : Subalgebra F F⸨X⸩} (σ : E →+* ℂ)
     (B : Subalgebra ℂ ℂ⸨X⸩) (hderiv : ∀ f ∈ B, LaurentSeries.derivative ℂ f ∈ B) (ι : A →ₐ[F] E⸨X⸩)
@@ -113,8 +113,8 @@ private lemma map_mul_pow_mem_of_mem_derivative_span {F : Type} [Field F] [Algeb
   induction hx using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨a, rfl⟩ := hx
-    have hIndexJ : J ^ m = ∏ _i : Fin m, J := by simp
-    rw [hIndexJ, ← Finset.prod_mul_distrib, map_prod]
+    have hPowProd : J ^ m = ∏ _i : Fin m, J := by simp
+    rw [hPowProd, ← Finset.prod_mul_distrib, map_prod]
     refine prod_mem fun i _ => ?_
     rw [← hchain, hΨ, ← derivative_map_laurent_series]
     exact hderiv _ (hι _)
@@ -169,10 +169,10 @@ private lemma norm_sum_ge_of_small_argument {c : ℤ → ℂ} {s w : ℂ} (hneg 
   have hr0 : 0 ≤ r := norm_nonneg _
   have hr1 : r < 1 := by linarith
   have hg : HasSum (fun n : ℤ => if 0 < n then r ^ n else 0) (r * (1 - r)⁻¹) := by
-    have hGeom2 := (hasSum_geometric_of_lt_one hr0 hr1).mul_left r
+    have hGeomSum := (hasSum_geometric_of_lt_one hr0 hr1).mul_left r
     have hinj : Function.Injective (fun k : ℕ => (k : ℤ) + 1) := fun a b h => by simpa using h
     rw [← hinj.hasSum_iff]
-    · convert hGeom2 using 1
+    · convert hGeomSum using 1
       ext k
       simp only [Function.comp_apply]
       rw [ite_eq_left (by omega), ← Nat.cast_succ, zpow_natCast, pow_succ, mul_comm]
@@ -201,10 +201,10 @@ private lemma norm_le_pow_of_area_bound {c : ℂ} {m : ℕ} (hm : 0 < m)
   by_contra hle
   have hlt := not_le.mp hle
   have hpos : (0 : ℝ) < 2 / m := by positivity
-  have hHalfBound : (m : ℝ) * (2 / m) = 2 := by field_simp
+  have hMulTwoDiv : (m : ℝ) * (2 / m) = 2 := by field_simp
   have key : (2500 : ℝ) < ‖c‖ ^ (2 / m : ℝ) := by
     have hlt' := Real.rpow_lt_rpow (by positivity) hlt hpos
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), hHalfBound] at hlt'
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), hMulTwoDiv] at hlt'
     norm_num at hlt'
     exact hlt'
   rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hpos.le,
@@ -213,19 +213,19 @@ private lemma norm_le_pow_of_area_bound {c : ℂ} {m : ℕ} (hm : 0 < m)
   linarith
 
 theorem infinite_polar_bound_from_plane_model : InfinitePolarBoundFromPlaneModel := by
-  intro pull convergent momentData hMoment3 clear F E _ _ _ g n m A periodPoints2 σ ι μ η hg hm hData3 hdisc mem_closure_int hMass
-  have hWitness : ∀ x, (InfinitePlace.mk σ).1 x = ‖σ x‖ := fun x => InfinitePlace.apply σ x
-  obtain ⟨hDiscStep, y, c, N, hClearBound, hyAux8, hc, hEvalFamily⟩ := clear F E g n m A periodPoints2 (InfinitePlace.mk σ).1 ι μ η hdisc mem_closure_int
-  obtain ⟨Ψ, J, y₀, z₀, hΨ, hchain, hVal2, hNondeg⟩ := pull F E g A (InfinitePlace.mk σ).1 ι μ hg hData3 hDiscStep
-  obtain ⟨B, ev, hConvAux, hEvalConv, hB⟩ := convergent
-  obtain ⟨φ, a, b, hb, hrel, hMass⟩ := hMass
-  have hProfile : IsPlaneModelPair (Algebra.adjoin E (Set.range ι)) {x | ‖σ x‖ ≤ 1} (2 * g) y₀ z₀ := by
-    have hLevelSet : {x | (InfinitePlace.mk σ).1 x ≤ 1} = {x | ‖σ x‖ ≤ 1} := by
+  intro pull convergent momentData hMeanTower clear F E _ _ _ g n m A periodPoints σ ι μ η hg hm hData hdisc hClosureInt hPlaneModel2
+  have hPlaceApply : ∀ x, (InfinitePlace.mk σ).1 x = ‖σ x‖ := fun x => InfinitePlace.apply σ x
+  obtain ⟨hDiscStep, y, c, N, hClearBound, hCoeffSupported2, hc, hEvalFamily⟩ := clear F E g n m A periodPoints (InfinitePlace.mk σ).1 ι μ η hdisc hClosureInt
+  obtain ⟨Ψ, J, y₀, z₀, hΨ, hchain, hSignBit, hPullAux⟩ := pull F E g A (InfinitePlace.mk σ).1 ι μ hg hData hDiscStep
+  obtain ⟨B, ev, hSupportedMem, hIntegrallyClosed2, hB⟩ := convergent
+  obtain ⟨φ, a, b, hb, hrel, hPlaneModel2⟩ := hPlaneModel2
+  have hChainY0Z0 : IsPlaneModelPair (Algebra.adjoin E (Set.range ι)) {x | ‖σ x‖ ≤ 1} (2 * g) y₀ z₀ := by
+    have hPlaceSetEq : {x | (InfinitePlace.mk σ).1 x ≤ 1} = {x | ‖σ x‖ ≤ 1} := by
       ext x
-      exact Iff.of_eq (congrArg (· ≤ (1 : ℝ)) (hWitness x))
-    exact hLevelSet ▸ hNondeg
+      exact Iff.of_eq (congrArg (· ≤ (1 : ℝ)) (hPlaceApply x))
+    exact hPlaceSetEq ▸ hPullAux
   have hR : ∀ f ∈ Algebra.adjoin E (Set.range ι), mapLaurentSeries4 σ f ∈ B :=
-    fun f hf => map_mem_of_plane_model_pair σ B hConvAux hEvalConv hProfile hf
+    fun f hf => map_mem_of_plane_model_pair σ B hSupportedMem hIntegrallyClosed2 hChainY0Z0 hf
   have hι : ∀ x : A, mapLaurentSeries4 σ (ι x) ∈ B := fun x => hR _ (Algebra.subset_adjoin ⟨x, rfl⟩)
   have hderiv : ∀ f ∈ B, LaurentSeries.derivative ℂ f ∈ B := by
     intro f hf
@@ -234,7 +234,7 @@ theorem infinite_polar_bound_from_plane_model : InfinitePolarBoundFromPlaneModel
   let χ : ℂ → A →+* ℂ := fun s =>
     (ev s : B →+* ℂ).comp (RingHom.codRestrict ((mapLaurentSeries4 σ).comp (ι : A →+* E⸨X⸩)) B hι)
   have hχ : ∀ s x, χ s x = ev s ⟨mapLaurentSeries4 σ (ι x), hι x⟩ := fun _ _ => rfl
-  have hChiSpec6 : ∀ s, (χ s).comp (algebraMap F A) = σ.comp (algebraMap F E) := by
+  have hChiComp : ∀ s, (χ s).comp (algebraMap F A) = σ.comp (algebraMap F E) := by
     intro s
     ext c
     have : (⟨mapLaurentSeries4 σ (ι (algebraMap F A c)), hι _⟩ : B) = algebraMap ℂ B (σ (algebraMap F E c)) := by
@@ -250,51 +250,51 @@ theorem infinite_polar_bound_from_plane_model : InfinitePolarBoundFromPlaneModel
     Set.sdiff_subset_sdiff_left (ball_subset_ball (by norm_num))
   have hinj : ∀ s ∈ U, ∀ s' ∈ U, χ s = χ s' → s = s' := by
     intro s hs s' hs' hss
-    have hAgree : ∀ f (hf : f ∈ Algebra.adjoin E (Set.range ι)),
+    have hAdjoinDiff : ∀ f (hf : f ∈ Algebra.adjoin E (Set.range ι)),
         ev s ⟨mapLaurentSeries4 σ f, hR f hf⟩ = ev s' ⟨mapLaurentSeries4 σ f, hR f hf⟩ := by
       intro f hf
       refine eval_eq_on_mapped_adjoin σ B (ev s) (ev s') hR ?_ hf
       rintro _ ⟨x, rfl⟩
       exact (hχ s x).symm.trans ((congrArg (fun χ' : A →+* ℂ => χ' x) hss).trans (hχ s' x))
-    refine momentData (2 * g) (mapLaurentSeries4 σ y₀) (mapLaurentSeries4 σ z₀) s s' (ev s ⟨_, hR y₀ hProfile.1⟩)
-      (ev s ⟨_, hR z₀ hProfile.2.1⟩) (is_monic_pole_map σ hProfile.2.2.1) (is_monic_pole_map σ hProfile.2.2.2.1)
-      (fun n => hProfile.2.2.2.2.1 n) (fun n => hProfile.2.2.2.2.2.1 n) ?_
+    refine momentData (2 * g) (mapLaurentSeries4 σ y₀) (mapLaurentSeries4 σ z₀) s s' (ev s ⟨_, hR y₀ hChainY0Z0.1⟩)
+      (ev s ⟨_, hR z₀ hChainY0Z0.2.1⟩) (is_monic_pole_map σ hChainY0Z0.2.2.1) (is_monic_pole_map σ hChainY0Z0.2.2.2.1)
+      (fun n => hChainY0Z0.2.2.2.2.1 n) (fun n => hChainY0Z0.2.2.2.2.2.1 n) ?_
     intro t ht
     rcases ht with rfl | rfl
-    · exact ⟨hs, (hB ⟨_, hR y₀ hProfile.1⟩).1 t (hUSub hs), (hB ⟨_, hR z₀ hProfile.2.1⟩).1 t (hUSub hs)⟩
+    · exact ⟨hs, (hB ⟨_, hR y₀ hChainY0Z0.1⟩).1 t (hUSub hs), (hB ⟨_, hR z₀ hChainY0Z0.2.1⟩).1 t (hUSub hs)⟩
     · refine ⟨hs', ?_, ?_⟩
-      · rw [hAgree y₀ hProfile.1]
-        exact (hB ⟨_, hR y₀ hProfile.1⟩).1 t (hUSub hs')
-      · rw [hAgree z₀ hProfile.2.1]
-        exact (hB ⟨_, hR z₀ hProfile.2.1⟩).1 t (hUSub hs')
-  obtain ⟨φ', hPhiSpec14, hHasDeriv3⟩ := (hB ⟨mapLaurentSeries4 σ (ι φ), hι φ⟩).2.1
+      · rw [hAdjoinDiff y₀ hChainY0Z0.1]
+        exact (hB ⟨_, hR y₀ hChainY0Z0.1⟩).1 t (hUSub hs')
+      · rw [hAdjoinDiff z₀ hChainY0Z0.2.1]
+        exact (hB ⟨_, hR z₀ hChainY0Z0.2.1⟩).1 t (hUSub hs')
+  obtain ⟨φ', hPhiMem, hHasDeriv⟩ := (hB ⟨mapLaurentSeries4 σ (ι φ), hι φ⟩).2.1
   set ϕ : ℂ → ℂ := fun s => χ s φ with hϕ
-  have hDerivEval5 : ∀ s ∈ ball (0 : ℂ) 1 \ {0}, deriv ϕ s = ev s φ' := fun s hs => (hHasDeriv3 s hs).deriv
+  have hDerivEq : ∀ s ∈ ball (0 : ℂ) 1 \ {0}, deriv ϕ s = ev s φ' := fun s hs => (hHasDeriv s hs).deriv
   set Hc : ℂ⸨X⸩ := mapLaurentSeries4 σ (Ψ η * J ^ m) with hHEstimate
-  obtain ⟨hLowerCoeffsZero, hHNonneg⟩ := hVal2 m η mem_closure_int.1
+  obtain ⟨hSignLeft, hSignRight⟩ := hSignBit m η hClosureInt.1
   have hNegCoeffZero : ∀ k < 0, Hc.coeff k = 0 := fun k hk => by
-    rw [hHEstimate, coeff_map_laurent_series2, hLowerCoeffsZero k hk, map_zero]
-  have hMulAux6 : mapLaurentSeries4 σ (ι b) * Hc = mapLaurentSeries4 σ (ι a) * (φ' : ℂ⸨X⸩) ^ m := by
-    have hProdBound : Ψ b.1 * (Ψ η * J ^ m) = Ψ a.1 * (Ψ (LaurentSeries.derivative F φ.1) * J) ^ m := by
+    rw [hHEstimate, coeff_map_laurent_series2, hSignLeft k hk, map_zero]
+  have hProdEq : mapLaurentSeries4 σ (ι b) * Hc = mapLaurentSeries4 σ (ι a) * (φ' : ℂ⸨X⸩) ^ m := by
+    have hMulEq22 : Ψ b.1 * (Ψ η * J ^ m) = Ψ a.1 * (Ψ (LaurentSeries.derivative F φ.1) * J) ^ m := by
       rw [← mul_assoc, ← map_mul, hrel, map_mul, map_pow, mul_pow, mul_assoc]
-    rw [hHEstimate, hPhiSpec14, ← hΨ a, ← hΨ b, derivative_map_laurent_series, ← hΨ φ, hchain, ← map_pow, ← map_mul, ← map_mul, hProdBound]
-  set HasBoundedAlgCoords : ℂ⸨X⸩ := HahnSeries.single (1 : ℤ) (1 : ℂ) with hXs
-  have hX : HasBoundedAlgCoords ∈ B := hConvAux _ fun k => by
-    show ‖HasBoundedAlgCoords.coeff k‖ ≤ 1
+    rw [hHEstimate, hPhiMem, ← hΨ a, ← hΨ b, derivative_map_laurent_series, ← hΨ φ, hchain, ← map_pow, ← map_mul, ← map_mul, hMulEq22]
+  set xSeries : ℂ⸨X⸩ := HahnSeries.single (1 : ℤ) (1 : ℂ) with hXs
+  have hX : xSeries ∈ B := hSupportedMem _ fun k => by
+    show ‖xSeries.coeff k‖ ≤ 1
     rw [hXs, HahnSeries.coeff_single]
     split_ifs <;> simp
-  have hValLe : ∀ k, ‖σ (y.coeff k)‖ ≤ 1 := fun k => by
-    have := hyAux8 k
-    simp only [Set.mem_ofPred_eq, hWitness] at this
+  have hCoeffNorm : ∀ k, ‖σ (y.coeff k)‖ ≤ 1 := fun k => by
+    have := hCoeffSupported2 k
+    simp only [Set.mem_ofPred_eq, hPlaceApply] at this
     exact this
-  have hy : mapLaurentSeries4 σ y ∈ B := hConvAux _ fun k => hValLe k
-  let modularRelationBound : B := ⟨HasBoundedAlgCoords, hX⟩
-  let yCell : B := ⟨mapLaurentSeries4 σ y, hy⟩
+  have hy : mapLaurentSeries4 σ y ∈ B := hSupportedMem _ fun k => hCoeffNorm k
+  let coordX : B := ⟨xSeries, hX⟩
+  let coeffNormBase : B := ⟨mapLaurentSeries4 σ y, hy⟩
   set K := 2 * g * n * N with hK
-  let AlgNumbers : B := modularRelationBound ^ K * (∏ i, (yCell - algebraMap ℂ B (σ (c i)))) ^ N
-  let S : Fin n → ℂ⸨X⸩ := fun i => HasBoundedAlgCoords ^ (2 * g) * (mapLaurentSeries4 σ y - algebraMap ℂ ℂ⸨X⸩ (σ (c i)))
+  let denominator : B := coordX ^ K * (∏ i, (coeffNormBase - algebraMap ℂ B (σ (c i)))) ^ N
+  let S : Fin n → ℂ⸨X⸩ := fun i => xSeries ^ (2 * g) * (mapLaurentSeries4 σ y - algebraMap ℂ ℂ⸨X⸩ (σ (c i)))
   have hg0 : ((2 * g : ℕ) : ℤ) ≠ 0 := by omega
-  have hNeg4 : ∀ i, ∀ k < 0, (S i).coeff k = 0 := by
+  have hSCoeffNeg : ∀ i, ∀ k < 0, (S i).coeff k = 0 := by
     intro i k hk
     simp only [S]
     rw [coeff_single_one_pow_mul, HahnSeries.coeff_sub, coeff_algebra_map2, ite_eq_right (by omega), coeff_map_laurent_series2,
@@ -305,109 +305,109 @@ theorem infinite_polar_bound_from_plane_model : InfinitePolarBoundFromPlaneModel
     rw [coeff_single_one_pow_mul, HahnSeries.coeff_sub, coeff_algebra_map2, ite_eq_right (by omega), coeff_map_laurent_series2, zero_sub,
       hClearBound.1, map_one, sub_zero]
   let p : Fin n → PowerSeries ℂ := fun i => PowerSeries.mk fun k => (S i).coeff k
-  have hp : ∀ i, HahnSeries.ofPowerSeries ℤ ℂ (p i) = S i := fun i => of_power_series_mk_coeff_eq _ (hNeg4 i)
+  have hp : ∀ i, HahnSeries.ofPowerSeries ℤ ℂ (p i) = S i := fun i => of_power_series_mk_coeff_eq _ (hSCoeffNeg i)
   have hp0 : ∀ i, PowerSeries.constantCoeff (p i) = 1 := fun i => by
     rw [← coeff_zero_of_power_series3, hp, hS0]
-  let hHAux2 : PowerSeries ℂ := PowerSeries.mk fun k => Hc.coeff k
-  have hSeriesAux : HahnSeries.ofPowerSeries ℤ ℂ hHAux2 = Hc := of_power_series_mk_coeff_eq _ hNegCoeffZero
-  have hQ : (AlgNumbers : ℂ⸨X⸩) = HahnSeries.ofPowerSeries ℤ ℂ ((∏ i, p i) ^ N) := by
+  let hcPowerSeries : PowerSeries ℂ := PowerSeries.mk fun k => Hc.coeff k
+  have hOfPowerSeries : HahnSeries.ofPowerSeries ℤ ℂ hcPowerSeries = Hc := of_power_series_mk_coeff_eq _ hNegCoeffZero
+  have hQ : (denominator : ℂ⸨X⸩) = HahnSeries.ofPowerSeries ℤ ℂ ((∏ i, p i) ^ N) := by
     rw [map_pow, map_prod]
-    simp only [hp, S, AlgNumbers, modularRelationBound, yCell]
+    simp only [hp, S, denominator, coordX, coeffNormBase]
     push_cast
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow, ← pow_mul,
       ← pow_mul, hK, mul_assoc (2 * g) n N]
-  have hQNonneg : (AlgNumbers : ℂ⸨X⸩).coeff 0 = 1 := by
+  have hDenCoeffZero : (denominator : ℂ⸨X⸩).coeff 0 = 1 := by
     rw [hQ, coeff_zero_of_power_series3, map_pow, map_prod]
     simp [hp0]
   have hProductMem3 : mapLaurentSeries4 σ ((∏ i, (y - algebraMap E E⸨X⸩ (c i))) ^ N * Ψ η * J ^ m) ∈ B :=
     map_mul_pow_mem_of_mem_derivative_span σ B hderiv ι hR Ψ J hΨ hchain m (hEvalFamily Ψ hΨ)
-  let numerator3 : B := modularRelationBound ^ K * ⟨_, hProductMem3⟩
-  have hGrowth6 : (numerator3 : ℂ⸨X⸩) = (AlgNumbers : ℂ⸨X⸩) * Hc := by
-    simp only [numerator3, AlgNumbers, modularRelationBound, yCell, hHEstimate]
+  let numerator : B := coordX ^ K * ⟨_, hProductMem3⟩
+  have hNumEq : (numerator : ℂ⸨X⸩) = (denominator : ℂ⸨X⸩) * Hc := by
+    simp only [numerator, denominator, coordX, coeffNormBase, hHEstimate]
     push_cast
     simp only [map_mul, map_pow, map_prod, map_sub, map_laurent_series_algebra_map]
     ring
-  have hSeriesEq : (numerator3 : ℂ⸨X⸩) = HahnSeries.ofPowerSeries ℤ ℂ ((∏ i, p i) ^ N * hHAux2) := by
-    rw [hGrowth6, hQ, map_mul, hSeriesAux]
-  have hNumeratorCoeff : (numerator3 : ℂ⸨X⸩).coeff 0 = σ (μ ^ m * algebraMap F E (η.coeff 0)) := by
-    rw [hSeriesEq, coeff_zero_of_power_series3, map_mul, ← coeff_zero_of_power_series3, ← coeff_zero_of_power_series3, ← hQ,
-      hQNonneg, hSeriesAux, one_mul, hHEstimate, coeff_map_laurent_series2, hHNonneg]
-  have hEvalFix : ∀ s ∈ U, ev s modularRelationBound = s := fun s hs => ((hB modularRelationBound).1 s (hUSub hs)).unique (has_sum_single_one2 s)
-  have hLocalEstimateAux : ∀ s ∈ U, 1 < ‖ev s yCell‖ := by
+  have hNumOfPowerSeries : (numerator : ℂ⸨X⸩) = HahnSeries.ofPowerSeries ℤ ℂ ((∏ i, p i) ^ N * hcPowerSeries) := by
+    rw [hNumEq, hQ, map_mul, hOfPowerSeries]
+  have hNumCoeffZero : (numerator : ℂ⸨X⸩).coeff 0 = σ (μ ^ m * algebraMap F E (η.coeff 0)) := by
+    rw [hNumOfPowerSeries, coeff_zero_of_power_series3, map_mul, ← coeff_zero_of_power_series3, ← coeff_zero_of_power_series3, ← hQ,
+      hDenCoeffZero, hOfPowerSeries, one_mul, hHEstimate, coeff_map_laurent_series2, hSignRight]
+  have hEvCoord : ∀ s ∈ U, ev s coordX = s := fun s hs => ((hB coordX).1 s (hUSub hs)).unique (has_sum_single_one2 s)
+  have hEvNormGt : ∀ s ∈ U, 1 < ‖ev s coeffNormBase‖ := by
     intro s hs
     have hsr : ‖s‖ < 1 / 50 := mem_ball_zero_iff.mp hs.1
-    have hXY : ((modularRelationBound ^ (2 * g) * yCell : B) : ℂ⸨X⸩) = HasBoundedAlgCoords ^ (2 * g) * mapLaurentSeries4 σ y := rfl
-    have hw := norm_sum_ge_of_small_argument (c := fun k => ((modularRelationBound ^ (2 * g) * yCell : B) : ℂ⸨X⸩).coeff k) (s := s)
+    have hXY : ((coordX ^ (2 * g) * coeffNormBase : B) : ℂ⸨X⸩) = xSeries ^ (2 * g) * mapLaurentSeries4 σ y := rfl
+    have hw := norm_sum_ge_of_small_argument (c := fun k => ((coordX ^ (2 * g) * coeffNormBase : B) : ℂ⸨X⸩).coeff k) (s := s)
       (fun k hk => by
         simp only [hXY]
         rw [coeff_single_one_pow_mul, coeff_map_laurent_series2, hClearBound.2 _ (by omega), map_zero])
       (by simp only [hXY]; rw [coeff_single_one_pow_mul, coeff_map_laurent_series2, zero_sub, hClearBound.1, map_one])
-      (fun k => by simp only [hXY]; rw [coeff_single_one_pow_mul, coeff_map_laurent_series2]; exact hValLe _)
-      hsr ((hB (modularRelationBound ^ (2 * g) * yCell)).1 s (hUSub hs))
-    rw [map_mul, map_pow, hEvalFix s hs, norm_mul, norm_pow] at hw
-    have hPowBound8 : ‖s‖ ^ (2 * g) ≤ ‖s‖ := pow_le_of_le_one (norm_nonneg _) (by linarith) (by omega)
+      (fun k => by simp only [hXY]; rw [coeff_single_one_pow_mul, coeff_map_laurent_series2]; exact hCoeffNorm _)
+      hsr ((hB (coordX ^ (2 * g) * coeffNormBase)).1 s (hUSub hs))
+    rw [map_mul, map_pow, hEvCoord s hs, norm_mul, norm_pow] at hw
+    have hNormPowLe : ‖s‖ ^ (2 * g) ≤ ‖s‖ := pow_le_of_le_one (norm_nonneg _) (by linarith) (by omega)
     by_contra ht
     rw [not_lt] at ht
     have := mul_le_mul_of_nonneg_left ht (pow_nonneg (norm_nonneg s) (2 * g))
     linarith
-  have hEvDenomNe : ∀ s ∈ U, ev s AlgNumbers ≠ 0 := by
+  have hDenomNe : ∀ s ∈ U, ev s denominator ≠ 0 := by
     intro s hs
-    simp only [AlgNumbers, map_mul, map_pow, map_prod, map_sub, AlgHom.commutes, hEvalFix s hs]
+    simp only [denominator, map_mul, map_pow, map_prod, map_sub, AlgHom.commutes, hEvCoord s hs]
     refine mul_ne_zero (pow_ne_zero _ hs.2) (pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun i _ => ?_))
     refine sub_ne_zero.mpr fun h => ?_
-    have h1 := hLocalEstimateAux s hs
-    have h2 : ‖σ (c i)‖ ≤ 1 := by rw [← hWitness]; exact hc i
+    have h1 := hEvNormGt s hs
+    have h2 : ‖σ (c i)‖ ≤ 1 := by rw [← hPlaceApply]; exact hc i
     rw [h] at h1
     simp only [Algebra.algebraMap_self, RingHom.id_apply] at h1
     linarith
-  have hf₁ := (hB numerator3).2.2.2 (fun k hk => by rw [hSeriesEq]; exact coeff_of_power_series_eq_zero_of_neg _ hk)
-  have hf₂ := (hB AlgNumbers).2.2.2 (fun k hk => by rw [hQ]; exact coeff_of_power_series_eq_zero_of_neg _ hk)
-  let f₁ : ℂ → ℂ := Function.update (ev · numerator3) 0 ((numerator3 : ℂ⸨X⸩).coeff 0)
-  let f₂ : ℂ → ℂ := Function.update (ev · AlgNumbers) 0 ((AlgNumbers : ℂ⸨X⸩).coeff 0)
-  have hfTwoNe : ∀ s ∈ ball (0 : ℂ) (1 / 50), f₂ s ≠ 0 := by
+  have hf₁ := (hB numerator).2.2.2 (fun k hk => by rw [hNumOfPowerSeries]; exact coeff_of_power_series_eq_zero_of_neg _ hk)
+  have hf₂ := (hB denominator).2.2.2 (fun k hk => by rw [hQ]; exact coeff_of_power_series_eq_zero_of_neg _ hk)
+  let f₁ : ℂ → ℂ := Function.update (ev · numerator) 0 ((numerator : ℂ⸨X⸩).coeff 0)
+  let f₂ : ℂ → ℂ := Function.update (ev · denominator) 0 ((denominator : ℂ⸨X⸩).coeff 0)
+  have hF2Ne : ∀ s ∈ ball (0 : ℂ) (1 / 50), f₂ s ≠ 0 := by
     intro s hs
     by_cases h0 : s = 0
     · subst h0
-      simp only [f₂, Function.update_self, hQNonneg]
+      simp only [f₂, Function.update_self, hDenCoeffZero]
       exact one_ne_zero
     · simp only [f₂, Function.update_of_ne h0]
-      exact hEvDenomNe s ⟨hs, h0⟩
+      exact hDenomNe s ⟨hs, h0⟩
   let h : ℂ → ℂ := fun s => f₁ s / f₂ s
   have hsub : ball (0 : ℂ) (1 / 50) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
-  have hFunctionAux : DifferentiableOn ℂ h (ball (0 : ℂ) (1 / 50)) := (hf₁.mono hsub).div (hf₂.mono hsub) hfTwoNe
-  have hbBound : (⟨mapLaurentSeries4 σ (ι b), hι b⟩ : B) ≠ 0 := by
+  have hDiffOn : DifferentiableOn ℂ h (ball (0 : ℂ) (1 / 50)) := (hf₁.mono hsub).div (hf₂.mono hsub) hF2Ne
+  have hIotaBNe : (⟨mapLaurentSeries4 σ (ι b), hι b⟩ : B) ≠ 0 := by
     intro h0
     have h1 : ι b = 0 := map_laurent_series_injective2 σ ((congrArg Subtype.val h0).trans (map_zero _).symm)
     have h2 := (hDiscStep.2.1 b).2
     rw [h1, HahnSeries.leadingCoeff_zero] at h2
     have h3 : μ ^ (b : F⸨X⸩).order = 0 ∨ b = 0 := by simpa using h2.symm
     exact hb (h3.resolve_left (zpow_ne_zero _ hDiscStep.1))
-  have hDataZ := (hB ⟨mapLaurentSeries4 σ (ι b), hι b⟩).2.2.1 hbBound
-  have hCrossMul : (⟨mapLaurentSeries4 σ (ι b), hι b⟩ : B) * numerator3 = ⟨mapLaurentSeries4 σ (ι a), hι a⟩ * AlgNumbers * φ' ^ m := by
+  have hIotaB := (hB ⟨mapLaurentSeries4 σ (ι b), hι b⟩).2.2.1 hIotaBNe
+  have hMulEq : (⟨mapLaurentSeries4 σ (ι b), hι b⟩ : B) * numerator = ⟨mapLaurentSeries4 σ (ι a), hι a⟩ * denominator * φ' ^ m := by
     apply Subtype.ext
-    change mapLaurentSeries4 σ (ι b) * (numerator3 : ℂ⸨X⸩) = mapLaurentSeries4 σ (ι a) * (AlgNumbers : ℂ⸨X⸩) * (φ' : ℂ⸨X⸩) ^ m
-    rw [hGrowth6, mul_left_comm, hMulAux6]
+    change mapLaurentSeries4 σ (ι b) * (numerator : ℂ⸨X⸩) = mapLaurentSeries4 σ (ι a) * (denominator : ℂ⸨X⸩) * (φ' : ℂ⸨X⸩) ^ m
+    rw [hNumEq, mul_left_comm, hProdEq]
     ring
   let G : ℂ → ENNReal := fun s => ‖χ s a / χ s b‖ₑ ^ (2 / m : ℝ)
-  have hPoint4 : ∀ s ∈ U, s ∉ {s | s ∈ ball (0 : ℂ) 1 \ {0} ∧ ev s ⟨mapLaurentSeries4 σ (ι b), hι b⟩ = 0} →
+  have hEvalImp : ∀ s ∈ U, s ∉ {s | s ∈ ball (0 : ℂ) 1 \ {0} ∧ ev s ⟨mapLaurentSeries4 σ (ι b), hι b⟩ = 0} →
       ‖h s‖ₑ ^ (2 / m : ℝ) = G s * ‖deriv ϕ s‖ₑ ^ 2 := by
-    intro s hs hSizeRelation
-    have hNonneg6 : ev s ⟨mapLaurentSeries4 σ (ι b), hι b⟩ ≠ 0 := fun h0 => hSizeRelation ⟨hUSub hs, h0⟩
-    have hQs := hEvDenomNe s hs
-    have hEvalIdentity2 := congrArg (ev s) hCrossMul
-    simp only [map_mul, map_pow] at hEvalIdentity2
+    intro s hs hNotMem
+    have hEvNe : ev s ⟨mapLaurentSeries4 σ (ι b), hι b⟩ ≠ 0 := fun h0 => hNotMem ⟨hUSub hs, h0⟩
+    have hQs := hDenomNe s hs
+    have hEvCongr := congrArg (ev s) hMulEq
+    simp only [map_mul, map_pow] at hEvCongr
     have hHs : h s = ev s ⟨mapLaurentSeries4 σ (ι a), hι a⟩ / ev s ⟨mapLaurentSeries4 σ (ι b), hι b⟩ * (ev s φ') ^ m := by
       simp only [h, f₁, f₂, Function.update_of_ne (show s ≠ 0 from hs.2)]
-      rw [div_mul_eq_mul_div, div_eq_div_iff hQs hNonneg6]
-      linear_combination hEvalIdentity2
-    have hHalfBound : (m : ℝ) * (2 / m) = 2 := by field_simp
-    simp only [G, hHs, hDerivEval5 s (hUSub hs)]
+      rw [div_mul_eq_mul_div, div_eq_div_iff hQs hEvNe]
+      linear_combination hEvCongr
+    have hMulTwoDiv : (m : ℝ) * (2 / m) = 2 := by field_simp
+    simp only [G, hHs, hDerivEq s (hUSub hs)]
     rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), enorm_pow, ← ENNReal.rpow_natCast,
-      ← ENNReal.rpow_mul, hHalfBound, ENNReal.rpow_two]
+      ← ENNReal.rpow_mul, hMulTwoDiv, ENNReal.rpow_two]
     rfl
-  have hPhiDiff2 : DifferentiableOn ℂ ϕ U :=
-    fun s hs => (hHasDeriv3 s (hUSub hs)).differentiableAt.differentiableWithinAt
-  have hAEMeasurable : AEMeasurable G (volume.restrict U) := by
+  have hPhiDiffOn : DifferentiableOn ℂ ϕ U :=
+    fun s hs => (hHasDeriv s (hUSub hs)).differentiableAt.differentiableWithinAt
+  have hGMeas : AEMeasurable G (volume.restrict U) := by
     have hcont : ∀ x : A, ContinuousOn (fun s => χ s x) U := fun x s hs =>
       ((hB ⟨_, hι x⟩).2.1.choose_spec.2 s (hUSub hs)).continuousAt.continuousWithinAt
     exact (((hcont a).aemeasurable hUopen.measurableSet).div
@@ -416,23 +416,23 @@ theorem infinite_polar_bound_from_plane_model : InfinitePolarBoundFromPlaneModel
       ∑' x : {x : A →+* ℂ // x.comp (algebraMap F A) = σ.comp (algebraMap F E) ∧ x φ = T},
         ‖x.1 a / x.1 b‖ₑ ^ (2 / m : ℝ) := by
     intro T
-    have hInjective : Function.Injective (fun s : {s // s ∈ U ∧ ϕ s = T} =>
-        (⟨χ s.1, hChiSpec6 s.1, s.2.2⟩ :
+    have hInj : Function.Injective (fun s : {s // s ∈ U ∧ ϕ s = T} =>
+        (⟨χ s.1, hChiComp s.1, s.2.2⟩ :
           {x : A →+* ℂ // x.comp (algebraMap F A) = σ.comp (algebraMap F E) ∧ x φ = T})) :=
       fun s s' hss => Subtype.ext (hinj s.1 s.2.1 s'.1 s'.2.1 (congrArg Subtype.val hss))
-    exact ENNReal.tsum_comp_le_tsum_of_injective hInjective (fun x => ‖x.1 a / x.1 b‖ₑ ^ (2 / m : ℝ))
-  have hStepLe2 : ∫⁻ s in U, G s * ‖deriv ϕ s‖ₑ ^ 2 ≤ 1 :=
-    (hMoment3.2 ϕ G U hUopen hPhiDiff2 hAEMeasurable).trans ((lintegral_mono hsum).trans hMass)
-  have hIntegralZero := hMoment3.1 h (1 / 50) (2 / m) (by norm_num) (by positivity) hFunctionAux
+    exact ENNReal.tsum_comp_le_tsum_of_injective hInj (fun x => ‖x.1 a / x.1 b‖ₑ ^ (2 / m : ℝ))
+  have hLintegralLe : ∫⁻ s in U, G s * ‖deriv ϕ s‖ₑ ^ 2 ≤ 1 :=
+    (hMeanTower.2 ϕ G U hUopen hPhiDiffOn hGMeas).trans ((lintegral_mono hsum).trans hPlaneModel2)
+  have hMeanApp := hMeanTower.1 h (1 / 50) (2 / m) (by norm_num) (by positivity) hDiffOn
   have hae : U =ᵐ[volume] ball (0 : ℂ) (1 / 50) := sdiff_null_ae_eq_self (measure_singleton 0)
   have hball : ∫⁻ s in ball (0 : ℂ) (1 / 50), ‖h s‖ₑ ^ (2 / m : ℝ) = ∫⁻ s in U, G s * ‖deriv ϕ s‖ₑ ^ 2 := by
     rw [← setLIntegral_congr hae]
     refine lintegral_congr_ae ?_
-    filter_upwards [ae_restrict_mem hUopen.measurableSet, ae_restrict_of_ae (hDataZ.ae_notMem volume)] with s hs hSizeRelation
-    exact hPoint4 s hs hSizeRelation
+    filter_upwards [ae_restrict_mem hUopen.measurableSet, ae_restrict_of_ae (hIotaB.ae_notMem volume)] with s hs hNotMem
+    exact hEvalImp s hs hNotMem
   have h0 : h 0 = σ (μ ^ m * algebraMap F E (η.coeff 0)) := by
-    simp only [h, f₁, f₂, Function.update_self, hQNonneg, hNumeratorCoeff, div_one]
-  rw [hball, h0] at hIntegralZero
-  exact norm_le_pow_of_area_bound hm (hIntegralZero.trans hStepLe2)
+    simp only [h, f₁, f₂, Function.update_self, hDenCoeffZero, hNumCoeffZero, div_one]
+  rw [hball, h0] at hMeanApp
+  exact norm_le_pow_of_area_bound hm (hMeanApp.trans hLintegralLe)
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalGermData

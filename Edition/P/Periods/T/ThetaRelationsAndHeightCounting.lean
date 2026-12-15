@@ -196,7 +196,7 @@ end
 private theorem exists_bounded_vecMul_preimage {E : Type} [Fintype E] [DecidableEq E] {c : E →
     E} (hc : Function.Involutive c)
     {B : Matrix E E ℂ} {T r : ℝ} (hr : 0 ≤ r) (hT : 2 * (Fintype.card E * r) + 1 ≤ T)
-    (controlled_approx_of_same_point : ∀ χ ψ, ‖B χ ψ - (T * ((1 + I) / 2) * (if χ = ψ then 1 else 0) +
+    (hGramApprox2 : ∀ χ ψ, ‖B χ ψ - (T * ((1 + I) / 2) * (if χ = ψ then 1 else 0) +
       (starRingEnd ℂ) (T * ((1 + I) / 2)) * if c χ = ψ then 1 else 0)‖ ≤ r) (v : E → ℂ) :
     ∃ γ : E → ℂ, ‖γ‖ ≤ 2 * ‖v‖ ∧ γ ᵥ* B = v := by
   have bound (γ : E → ℂ) : ‖γ‖ ≤ 2 * ‖γ ᵥ* B‖ := by
@@ -212,7 +212,7 @@ private theorem exists_bounded_vecMul_preimage {E : Type} [Fintype E] [Decidable
       refine (norm_sub_le _ _).trans (add_le_add (norm_le_pi_norm _ _) ?_)
       refine (norm_sum_le_of_le (n := fun _ => ‖γ‖ * r) _ fun χ _ => ?_).trans (by simp; linarith)
       rw [norm_mul]
-      exact mul_le_mul (norm_le_pi_norm _ _) (controlled_approx_of_same_point χ ψ) (norm_nonneg _) (norm_nonneg _)
+      exact mul_le_mul (norm_le_pi_norm _ _) (hGramApprox2 χ ψ) (norm_nonneg _) (norm_nonneg _)
     have hd : 0 ≤ Fintype.card E * r := by positivity
     have hTPos25 : 0 < T := by linarith
     have two : ‖γ‖ ≤ 2 * (‖γ ᵥ* B‖ + Fintype.card E * r * ‖γ‖) / T := by
@@ -252,7 +252,7 @@ theorem exists_bounded_trace_dual_family (L : Type) [Field L] [NumberField L] :
   have one : (1 : ℝ) ≤ (finrank ℚ L + 1).factorial := by exact_mod_cast Nat.factorial_pos _
   generalize ((finrank ℚ L + 1).factorial : ℝ) = K at hK bound one
   have d0 : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
-  have hDerivXi : 0 ≤ finrank ℚ L * K := by positivity
+  have hNonneg : 0 ≤ finrank ℚ L * K := by positivity
   set T : ℝ := finrank ℚ L * (finrank ℚ L * K) + 1 with hT
   have hTPos25 : 0 ≤ T := by positivity
   choose n hn using h.exists_int_combination_near_conj_pair hK (T * ((1 + I) / 2))
@@ -399,7 +399,7 @@ theorem theta_log_height_le_constant_height (h : IsPeriodMatrix Ω) (N₀ : N �
     (hy : RepresentsPoint3 i y (thetaNullValue N Ω)) :
       logHeight x ≤ logHeight y + ((4 ^ g + 1) * finrank ℚ L : ℕ) := by
   obtain ⟨m, l, m₀, hl⟩ := ha
-  obtain ⟨κ, kappa, hκ⟩ := hx
+  obtain ⟨κ, hKappaMem, hκ⟩ := hx
   obtain ⟨μ, μ₀, hμ⟩ := hy
   have M₀ : N * m ≠ 0 := mul_ne_zero N₀ m₀
   have two : 2 ∣ N := Dvd.dvd.trans (by decide) hN

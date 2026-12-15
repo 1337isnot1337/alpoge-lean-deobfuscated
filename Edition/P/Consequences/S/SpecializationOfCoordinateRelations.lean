@@ -16,7 +16,7 @@ variable {ι F : Type} [Field F] {T : Finset ι} {x : ι → F} {w : ι → MvPo
 
 theorem eval_normalized_eq_zero_of_map_eq_zero
     (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1)
+    (indexedWittVariables : Fin (r + 1) → ι) (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzOne4 : z o = 1)
     (hxc : ∀ l, x (indexedWittVariables l) = z l)
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
     (hConstCoeff8 : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
@@ -46,7 +46,7 @@ theorem eval_normalized_eq_zero_of_map_eq_zero
     simp [A, MvPowerSeries.algebraMap_apply]
   rw [hc] at h3
   simp only [coe_eval₂Hom, hConstCoeff8, hw0, hxc] at h3
-  simp only [hzEq, map_one, div_one]
+  simp only [hzOne4, map_one, div_one]
   exact h3
 
 end ArithmeticResults.GeneratedCotangent2

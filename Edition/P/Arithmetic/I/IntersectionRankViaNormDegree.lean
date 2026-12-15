@@ -36,8 +36,8 @@ theorem finrank_coker_eq_nat_degree_det {K M ι : Type*} [Field K] [AddCommGroup
   have h : finrank K[X] N = finrank K[X] M := e.finrank_eq.symm
   let a := Submodule.smithNormalFormCoeffs b h
   let b' := Submodule.smithNormalFormTopBasis b h
-  let exists_fourth_roots := Submodule.smithNormalFormBotBasis b h
-  let e' : M ≃ₗ[K[X]] N := b'.equiv exists_fourth_roots (Equiv.refl _)
+  let snfBasis := Submodule.smithNormalFormBotBasis b h
+  let e' : M ≃ₗ[K[X]] N := b'.equiv snfBasis (Equiv.refl _)
   have hfe : f = N.subtype ∘ₗ (e : M →ₗ[K[X]] N) := by ext; rfl
   have hdiag : LinearMap.det (N.subtype ∘ₗ (e' : M →ₗ[K[X]] N)) = ∏ i, a i := by
     rw [← LinearMap.det_toMatrix b', ← Matrix.det_diagonal]
@@ -45,15 +45,15 @@ theorem finrank_coker_eq_nat_degree_det {K M ι : Type*} [Field K] [AddCommGroup
     refine Matrix.ext fun i j => ?_
     rw [LinearMap.toMatrix_apply]
     rcases eq_or_ne i j with rfl | hij
-    · simp [e', exists_fourth_roots, b', a, Submodule.smithNormalFormBotBasis_def]
-    · simp [e', exists_fourth_roots, b', a, Submodule.smithNormalFormBotBasis_def, hij]
-  have hRes2 : Associated (LinearMap.det f) (∏ i, a i) := by
+    · simp [e', snfBasis, b', a, Submodule.smithNormalFormBotBasis_def]
+    · simp [e', snfBasis, b', a, Submodule.smithNormalFormBotBasis_def, hij]
+  have hDetAssoc : Associated (LinearMap.det f) (∏ i, a i) := by
     rw [hfe, ← hdiag]
     exact LinearMap.associated_det_comp_equiv _ _ _
   have ha : ∀ i, a i ≠ 0 := Submodule.smithNormalFormCoeffs_ne_zero b h
   have : ∀ i, Module.Finite K (K[X] ⧸ Ideal.span ({a i} : Set K[X])) := fun i =>
     (AdjoinRoot.powerBasis (ha i)).finite
-  rw [natDegree_eq_of_degree_eq (degree_eq_degree_of_associated hRes2),
+  rw [natDegree_eq_of_degree_eq (degree_eq_degree_of_associated hDetAssoc),
     natDegree_prod _ _ fun i _ => ha i, Submodule.finrank_quotient_eq_sum K b h]
   congr with i
   exact (AdjoinRoot.powerBasis (ha i)).finrank
@@ -114,21 +114,21 @@ theorem norm_x_sub_c_eq_prod_root_sub {L : Type*} [Field L] {G : L[X]} (hG : G.M
     Algebra.norm L (AdjoinRoot.mk G (X - C σ)) = (G.roots.map fun ρ => ρ - σ).prod := by
   classical
   let pb := AdjoinRoot.powerBasis hG.ne_zero
-  have hMin2 : minpoly L pb.gen = G := by
+  have hMinpoly : minpoly L pb.gen = G := by
     rw [AdjoinRoot.powerBasis_gen, AdjoinRoot.minpoly_root hG.ne_zero, hG.leadingCoeff, inv_one,
       C_1, mul_one]
   have hsplit : G = (G.roots.map fun ρ => X - C ρ).prod := by
     conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C hs]
     rw [hG.leadingCoeff, C_1, one_mul]
-  have hAuxBound6 : AdjoinRoot.mk G (X - C σ) = pb.gen - algebraMap L _ σ := by
+  have hMkEq : AdjoinRoot.mk G (X - C σ) = pb.gen - algebraMap L _ σ := by
     rw [map_sub, AdjoinRoot.mk_X, AdjoinRoot.mk_C, AdjoinRoot.powerBasis_gen]; rfl
-  have hFourK :
+  have hScalar :
       algebraMap L (Matrix (Fin pb.dim) (Fin pb.dim) L) σ = Matrix.scalar (Fin pb.dim) σ := by
     ext i j
     simp [Matrix.algebraMap_matrix_apply, Matrix.diagonal_apply]
-  rw [hAuxBound6, Algebra.norm_eq_matrix_det pb.basis, map_sub, AlgHom.commutes, hFourK, ← neg_sub,
+  rw [hMkEq, Algebra.norm_eq_matrix_det pb.basis, map_sub, AlgHom.commutes, hScalar, ← neg_sub,
     Matrix.det_neg,
-    ← Matrix.eval_charpoly, charpoly_leftMulMatrix, hMin2, Fintype.card_fin,
+    ← Matrix.eval_charpoly, charpoly_leftMulMatrix, hMinpoly, Fintype.card_fin,
     AdjoinRoot.powerBasis_dim, ← hs]
   have heval : eval σ G = (G.roots.map fun ρ => σ - ρ).prod := by
     conv_lhs => rw [hsplit]
@@ -197,7 +197,7 @@ theorem exists_valuation_subring_excluding_x (K : Type*) [Field K] :
     have := hB ⟨_, hc⟩
     rw [IsScalarTower.algebraMap_apply K (RatFunc K) (AlgebraicClosure (RatFunc K))]
     exact this
-  · have hXZero : (RatFunc.X : RatFunc K) ≠ 0 := RatFunc.X_ne_zero
+  · have hXNe : (RatFunc.X : RatFunc K) ≠ 0 := RatFunc.X_ne_zero
     have ht : (RatFunc.X : RatFunc K)⁻¹ ∈ O := by
       rw [Valuation.mem_valuationSubring_iff, ← one_div, RatFunc.inftyValuation.X_inv]
       exact le_of_lt (by decide)
@@ -205,14 +205,14 @@ theorem exists_valuation_subring_excluding_x (K : Type*) [Field K] :
       refine IsUnit.of_mul_eq_one (⟨_, hX⟩ : B) (Subtype.ext ?_)
       change algebraMap (RatFunc K) (AlgebraicClosure (RatFunc K)) (RatFunc.X⁻¹) *
         algebraMap (RatFunc K) (AlgebraicClosure (RatFunc K)) RatFunc.X = 1
-      rw [← map_mul, inv_mul_cancel₀ hXZero, map_one]
+      rw [← map_mul, inv_mul_cancel₀ hXNe, map_one]
     obtain ⟨w, hw⟩ := (IsLocalHom.map_nonunit _ hu).exists_right_inv
-    have hwAux2 : (w : RatFunc K) = RatFunc.X := by
+    have hWEqX : (w : RatFunc K) = RatFunc.X := by
       have := congrArg Subtype.val hw
       simp only [Subring.coe_one] at this
-      exact ((inv_mul_eq_one₀ hXZero).1 this).symm
+      exact ((inv_mul_eq_one₀ hXNe).1 this).symm
     have := (Valuation.mem_valuationSubring_iff _ _).1 w.2
-    rw [hwAux2, RatFunc.inftyValuation.X] at this
+    rw [hWEqX, RatFunc.inftyValuation.X] at this
     exact absurd this (by decide)
 
 end IntersectionRankAtInfinity
@@ -227,32 +227,32 @@ theorem intersection_rank_at_infinity : IntersectionRankAtInfinity := by
   let φ : K[X] →+* AlgebraicClosure (RatFunc K) := (aeval x).toRingHom
   have hx0 : B.valuation x ≠ 0 := (Valuation.ne_zero_iff _).2 fun h => hx (h ▸ B.zero_mem)
   have hx1 : 1 < B.valuation x := lt_of_not_ge fun h => hx ((B.valuation_le_one_iff x).1 h)
-  have hFAux2 : (F.map φ).Monic := hF.map φ
+  have hMapMonic : (F.map φ).Monic := hF.map φ
   have hcard : (F.map φ).roots.card = F.natDegree := by
     rw [splits_iff_card_roots.1 (IsAlgClosed.splits _), hF.natDegree_map]
-  have hProdBound := IntersectionRankAtInfinity.map_norm_adjoin_root_mk φ hF Φ
-  rw [IntersectionRankAtInfinity.norm_eq_prod_eval_roots hFAux2] at hProdBound
-  have hRoot5 : ∀ ρ ∈ (F.map φ).roots, B.valuation ((Φ.map φ).eval ρ) = B.valuation x := by
+  have hInfRank := IntersectionRankAtInfinity.map_norm_adjoin_root_mk φ hF Φ
+  rw [IntersectionRankAtInfinity.norm_eq_prod_eval_roots hMapMonic] at hInfRank
+  have hRootVal : ∀ ρ ∈ (F.map φ).roots, B.valuation ((Φ.map φ).eval ρ) = B.valuation x := by
     intro ρ hρ
     have h0 : aevalAeval x ρ F = 0 := by
       rw [IntersectionRankAtInfinity.aeval_aeval_eq_eval_map3]
-      exact (mem_roots hFAux2.ne_zero).1 hρ
+      exact (mem_roots hMapMonic.ne_zero).1 hρ
     have h := hΦ _ B x ρ hK hx h0
     rwa [IntersectionRankAtInfinity.aeval_aeval_eq_eval_map3, map_div₀, div_eq_one_iff_eq hx0] at h
   set N := Algebra.norm K[X] (AdjoinRoot.mk F Φ)
-  have hV5 : B.valuation (φ N) = B.valuation x ^ F.natDegree := by
-    rw [hProdBound, map_multiset_prod, Multiset.map_map,
+  have hValN : B.valuation (φ N) = B.valuation x ^ F.natDegree := by
+    rw [hInfRank, map_multiset_prod, Multiset.map_map,
       Multiset.map_congr rfl (f := ⇑B.valuation ∘ fun ρ => eval ρ (map φ Φ))
-        (g := fun _ => B.valuation x) fun ρ hρ => hRoot5 ρ hρ,
+        (g := fun _ => B.valuation x) fun ρ hρ => hRootVal ρ hρ,
       Multiset.map_const', Multiset.prod_replicate, hcard]
   have hNNeZero : N ≠ 0 := by
     intro h
-    rw [h, map_zero, map_zero] at hV5
-    exact pow_ne_zero _ hx0 hV5.symm
-  have hdeg : B.valuation (φ N) = B.valuation x ^ N.natDegree :=
+    rw [h, map_zero, map_zero] at hValN
+    exact pow_ne_zero _ hx0 hValN.symm
+  have hValNDeg : B.valuation (φ N) = B.valuation x ^ N.natDegree :=
     IntersectionRankAtInfinity.valuation_aeval_of_not_mem B hK hx hNNeZero
   have hd : N.natDegree = F.natDegree :=
-    pow_right_injective₀ (zero_lt_iff.2 hx0) hx1.ne' (hdeg.symm.trans hV5)
+    pow_right_injective₀ (zero_lt_iff.2 hx0) hx1.ne' (hValNDeg.symm.trans hValN)
   rw [IntersectionRankAtInfinity.finrank_quotient_eq_nat_degree_norm F Φ (AdjoinRoot.powerBasisAux' hF) hNNeZero]
   exact hd
 

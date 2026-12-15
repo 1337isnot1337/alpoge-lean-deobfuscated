@@ -70,9 +70,9 @@ theorem natDegree_eq_finrank (G : ℚ[X][X]) [Fact (Irreducible (mapToFractionFi
      fun z => by
       obtain ⟨f, hf⟩ := (mem_adjoin_base_iff G z).mp z.2
       exact ⟨f, Subtype.ext hf⟩⟩
-  have hNonzero : mapToFractionField G ≠ 0 := (Fact.out : Irreducible (mapToFractionField G)).ne_zero
+  have hMappedGNeZero : mapToFractionField G ≠ 0 := (Fact.out : Irreducible (mapToFractionField G)).ne_zero
   rw [← Algebra.finrank_eq_of_equiv_equiv i (RingEquiv.refl _) (RingHom.ext fun _ => rfl),
-    (AdjoinRoot.powerBasis hNonzero).finrank, AdjoinRoot.powerBasis_dim,
+    (AdjoinRoot.powerBasis hMappedGNeZero).finrank, AdjoinRoot.powerBasis_dim,
     natDegree_map_eq_of_injective (IsFractionRing.injective ℚ[X] (FractionRing ℚ[X]))]
 
 theorem adjoin_base_variable_root_eq_top (G : ℚ[X][X]) [Fact (Irreducible (mapToFractionField G))] :
@@ -82,12 +82,12 @@ theorem adjoin_base_variable_root_eq_top (G : ℚ[X][X]) [Fact (Irreducible (map
       ℚ⟮baseVariable3 G, AdjoinRoot.root (mapToFractionField G)⟯ :=
     adjoin.mono ℚ _ _ (Set.singleton_subset_iff.mpr (Set.mem_insert _ _))
       ((mem_adjoin_base_iff G _).mpr ⟨f, rfl⟩)
-  have hRoot5 : AdjoinRoot.root (mapToFractionField G) ∈ ℚ⟮baseVariable3 G, AdjoinRoot.root (mapToFractionField G)⟯ :=
+  have hRootMemAdjoin : AdjoinRoot.root (mapToFractionField G) ∈ ℚ⟮baseVariable3 G, AdjoinRoot.root (mapToFractionField G)⟯ :=
     subset_adjoin ℚ _ (Set.mem_insert_of_mem _ rfl)
   rw [← AdjoinRoot.aeval_eq, aeval_eq_sum_range]
   exact sum_mem fun i _ => by
     rw [Algebra.smul_def]
-    exact mul_mem (hcoeff _) (pow_mem hRoot5 _)
+    exact mul_mem (hcoeff _) (pow_mem hRootMemAdjoin _)
 
 end FunctionFieldModelExists
 

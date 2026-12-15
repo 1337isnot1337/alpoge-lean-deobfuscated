@@ -21,8 +21,7 @@ theorem is_section_zero (m : ℕ) : A.PoleOrderAtMost m 0 := fun x => by
   rw [zero_mul]
   exact (localRing2 x).zero_mem
 
-theorem is_section_add {m : ℕ} {f g : V.K} (hf : A.PoleOrderAtMost m f) (hg : A.PoleOrderAtMost m g) :
-    A.PoleOrderAtMost m (f + g) := fun x => by
+theorem is_section_add {m : ℕ} {f g : V.K} (hf : A.PoleOrderAtMost m f) (hg : A.PoleOrderAtMost m g) : A.PoleOrderAtMost m (f + g) := fun x => by
   rw [add_mul]
   exact (localRing2 x).add_mem (hf x) (hg x)
 
@@ -45,17 +44,17 @@ theorem span_sections_eq_regular_functions (m : ℕ) : Submodule.span k {f | A.P
   Submodule.span_eq (boundedPoleSubmodule A m)
 
 theorem exists_nonzero_section_of_big (hA : A.IsBig2) : ∃ m, 0 < m ∧ ∃ f, f ≠ 0 ∧ A.PoleOrderAtMost m f := by
-  obtain ⟨c, hc, hZeros⟩ := hA
-  obtain ⟨m, hm, hm1⟩ := (hZeros.and_eventually (Filter.eventually_ge_atTop 1)).exists
-  have hPowBound8 : (1 : ℝ) ≤ (m : ℝ) ^ V.dim := one_le_pow₀ (by exact_mod_cast hm1)
+  obtain ⟨c, hc, hEventually⟩ := hA
+  obtain ⟨m, hm, hm1⟩ := (hEventually.and_eventually (Filter.eventually_ge_atTop 1)).exists
+  have hOneLePow : (1 : ℝ) ≤ (m : ℝ) ^ V.dim := one_le_pow₀ (by exact_mod_cast hm1)
   have hpos : (0 : ℝ) < finrank k (Submodule.span k {f | A.PoleOrderAtMost m f}) :=
-    lt_of_lt_of_le (mul_pos hc (lt_of_lt_of_le one_pos hPowBound8)) hm
+    lt_of_lt_of_le (mul_pos hc (lt_of_lt_of_le one_pos hOneLePow)) hm
   rw [span_sections_eq_regular_functions] at hpos
-  have hNonzero : boundedPoleSubmodule A m ≠ ⊥ := fun h => by
+  have hNeBot : boundedPoleSubmodule A m ≠ ⊥ := fun h => by
     rw [h, finrank_bot, Nat.cast_zero] at hpos
     exact lt_irrefl _ hpos
-  obtain ⟨f, hf, hfNeZero2⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonzero
-  exact ⟨m, hm1, f, hfNeZero2, hf⟩
+  obtain ⟨f, hf, hfNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNeBot
+  exact ⟨m, hm1, f, hfNeZero, hf⟩
 
 def sectionRatioField : IntermediateField k V.K :=
   IntermediateField.adjoin k {f | ∃ m, 0 < m ∧ ∃ s s', A.PoleOrderAtMost m s ∧ A.PoleOrderAtMost m s' ∧ s' ≠ 0 ∧ f = s / s'}

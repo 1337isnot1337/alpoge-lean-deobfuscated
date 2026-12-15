@@ -43,30 +43,30 @@ def droppedToAccum (T : EmbeddedSequenceData k Y hDimY) (s : ℕ) :
 
 variable (S : EmbeddedSequenceData k Y hDimY)
 
-def strictCompose {a b : ℕ} (h : a ≤ b) : S.strictSubscheme b ⟶ S.strictSubscheme a :=
+def strictTransition {a b : ℕ} (h : a ≤ b) : S.strictSubscheme b ⟶ S.strictSubscheme a :=
   Nat.leRec (motive := fun n _ => S.strictSubscheme n ⟶ S.strictSubscheme a)
     (𝟙 (S.strictSubscheme a)) (fun n _ f => S.strictStep n ≫ f) h
 
 @[simp] theorem strictCompose_refl (a : ℕ) :
-    S.strictCompose (le_refl a) = 𝟙 (S.strictSubscheme a) := by
+    S.strictTransition (le_refl a) = 𝟙 (S.strictSubscheme a) := by
   exact Nat.leRec_self ..
 
 private theorem strictCompose_succ_aux (T : EmbeddedSequenceData k Y hDimY) {a b : ℕ} (h : a ≤ b)
     {h' : a ≤ b + 1} :
-    T.strictCompose h' = T.strictStep b ≫ T.strictCompose h := by
+    T.strictTransition h' = T.strictStep b ≫ T.strictTransition h := by
   exact Nat.leRec_succ ..
 
 theorem strictCompose_inclusion {a b : ℕ} (h : a ≤ b) :
-    S.strictCompose h ≫ S.strictInclusion a = S.strictInclusion b ≫ S.blowupSequence.dropUnit h := by
+    S.strictTransition h ≫ S.strictInclusion a = S.strictInclusion b ≫ S.blowupSequence.dropUnit h := by
   induction b, h using Nat.le_induction with
   | base =>
-      have e1 : S.strictCompose (Nat.le_refl a) = 𝟙 (S.strictSubscheme a) := by
-        simp [EmbeddedSequenceData.strictCompose, Nat.leRec_self]
-      have e2 : S.blowupSequence.dropUnit (Nat.le_refl a) = 𝟙 (S.blowupSequence.modelOver a) := by
+      have e1 : S.strictTransition (Nat.le_refl a) = 𝟙 (S.strictSubscheme a) := by
+        simp [EmbeddedSequenceData.strictTransition, Nat.leRec_self]
+      have e2 : S.blowupSequence.dropUnit (Nat.le_refl a) = 𝟙 (S.blowupSequence.obj2 a) := by
         simp [BlowupSequence2.transition_eq_tower_map]
       simp only [e1, e2, Category.id_comp, Category.comp_id]
   | succ b hb ih =>
-      have e1 : S.strictCompose (Nat.le_succ_of_le hb) = S.strictStep b ≫ S.strictCompose hb :=
+      have e1 : S.strictTransition (Nat.le_succ_of_le hb) = S.strictStep b ≫ S.strictTransition hb :=
         strictCompose_succ_aux S hb
       have e2 : S.blowupSequence.dropUnit (Nat.le_succ_of_le hb)
           = S.blowupSequence.stepMap2 b ≫ S.blowupSequence.dropUnit hb := by
@@ -77,16 +77,16 @@ theorem strictCompose_inclusion {a b : ℕ} (h : a ≤ b) :
       rw [e1, e2, Category.assoc, ih, ← Category.assoc, hComposeEq2]
       simp only [Category.assoc]
 
-theorem strictCompose_succ {a b : ℕ} (h : a ≤ b) :
-    S.strictCompose (h.trans (Nat.le_succ b)) = S.strictStep b ≫ S.strictCompose h := by
-  simp [strictCompose, Nat.leRec_succ, h]
+theorem strict_transition_succ {a b : ℕ} (h : a ≤ b) :
+    S.strictTransition (h.trans (Nat.le_succ b)) = S.strictStep b ≫ S.strictTransition h := by
+  simp [strictTransition, Nat.leRec_succ, h]
 
 theorem strictCompose_trans {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
-    S.strictCompose hbc ≫ S.strictCompose hab = S.strictCompose (hab.trans hbc) := by
+    S.strictTransition hbc ≫ S.strictTransition hab = S.strictTransition (hab.trans hbc) := by
   induction c, hbc using Nat.le_induction with
   | base =>
       exact (congrArg
-        (fun f : S.strictSubscheme b ⟶ S.strictSubscheme b => f ≫ S.strictCompose hab)
+        (fun f : S.strictSubscheme b ⟶ S.strictSubscheme b => f ≫ S.strictTransition hab)
         (S.strictCompose_refl b)).trans (Category.id_comp _)
   | succ n hOneLe12 ih =>
       rw [strictCompose_succ_aux S hOneLe12, strictCompose_succ_aux S (hab.trans hOneLe12),
@@ -176,11 +176,11 @@ theorem inl_totalStageZeroIso_hom :
   rw [← h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 def strictToY (i : ℕ) : S.strictSubscheme i ⟶ Y :=
-  S.strictCompose (Nat.zero_le i) ≫ S.strictZeroIso.hom
+  S.strictTransition (Nat.zero_le i) ≫ S.strictZeroIso.hom
 
 theorem strictToY_emb (i : ℕ) :
     S.strictToY i ≫ S.emb = S.strictInclusion i ≫ S.blowupSequence.structureMap2 i := by
-  have h1 : S.strictToY i = S.strictCompose (Nat.zero_le i) ≫ S.strictZeroIso.hom := rfl
+  have h1 : S.strictToY i = S.strictTransition (Nat.zero_le i) ≫ S.strictZeroIso.hom := rfl
   have h2 : S.blowupSequence.structureMap2 i
       = S.blowupSequence.dropUnit (Nat.zero_le i) ≫ S.blowupSequence.isoZero.hom :=
     BlowupSequence2.stage_map_eq_transition_comp_iso S.blowupSequence i
@@ -188,24 +188,24 @@ theorem strictToY_emb (i : ℕ) :
     S.strictCompose_inclusion (Nat.zero_le i), Category.assoc, h2]
 
 theorem strictToY_zero : S.strictToY 0 = S.strictZeroIso.hom := by
-  have h : S.strictCompose (Nat.zero_le 0) = 𝟙 (S.strictSubscheme 0) := S.strictCompose_refl 0
-  show S.strictCompose (Nat.zero_le 0) ≫ S.strictZeroIso.hom = S.strictZeroIso.hom
+  have h : S.strictTransition (Nat.zero_le 0) = 𝟙 (S.strictSubscheme 0) := S.strictCompose_refl 0
+  show S.strictTransition (Nat.zero_le 0) ≫ S.strictZeroIso.hom = S.strictZeroIso.hom
   rw [h, Category.id_comp]
 
 theorem strictToY_succ (i : ℕ) :
     S.strictToY (i + 1) = S.strictStep i ≫ S.strictToY i := by
-  have h : S.strictCompose (Nat.zero_le (i + 1)) = S.strictStep i ≫ S.strictCompose (Nat.zero_le i) :=
+  have h : S.strictTransition (Nat.zero_le (i + 1)) = S.strictStep i ≫ S.strictTransition (Nat.zero_le i) :=
     strictCompose_succ_aux S (Nat.zero_le i)
-  show S.strictCompose (Nat.zero_le (i + 1)) ≫ S.strictZeroIso.hom
-      = S.strictStep i ≫ (S.strictCompose (Nat.zero_le i) ≫ S.strictZeroIso.hom)
+  show S.strictTransition (Nat.zero_le (i + 1)) ≫ S.strictZeroIso.hom
+      = S.strictStep i ≫ (S.strictTransition (Nat.zero_le i) ≫ S.strictZeroIso.hom)
   rw [h, Category.assoc]
 
 theorem strictCompose_strictToY {a b : ℕ} (h : a ≤ b) :
-    S.strictCompose h ≫ S.strictToY a = S.strictToY b := by
-  calc S.strictCompose h ≫ S.strictToY a
-      = (S.strictCompose h ≫ S.strictCompose (Nat.zero_le a)) ≫ S.strictZeroIso.hom :=
+    S.strictTransition h ≫ S.strictToY a = S.strictToY b := by
+  calc S.strictTransition h ≫ S.strictToY a
+      = (S.strictTransition h ≫ S.strictTransition (Nat.zero_le a)) ≫ S.strictZeroIso.hom :=
         (Category.assoc _ _ _).symm
-    _ = S.strictCompose (Nat.zero_le b) ≫ S.strictZeroIso.hom :=
+    _ = S.strictTransition (Nat.zero_le b) ≫ S.strictZeroIso.hom :=
         congrArg (fun t : S.strictSubscheme b ⟶ S.strictSubscheme 0 => t ≫ S.strictZeroIso.hom)
           (S.strictCompose_trans (Nat.zero_le a) h)
     _ = S.strictToY b := rfl
@@ -350,7 +350,7 @@ theorem totalCompose_trans {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
 
 theorem inl_totalCompose {a b : ℕ} (h : a ≤ b) :
     (coprod.inl : S.strictSubscheme b ⟶ S.totalStage b) ≫ S.totalCompose h =
-      S.strictCompose h ≫ (coprod.inl : S.strictSubscheme a ⟶ S.totalStage a) := by
+      S.strictTransition h ≫ (coprod.inl : S.strictSubscheme a ⟶ S.totalStage a) := by
   induction b, h using Nat.le_induction with
   | base =>
       rw [S.totalCompose_refl a, S.strictCompose_refl a, Category.comp_id, Category.id_comp]
@@ -362,7 +362,7 @@ theorem inl_totalCompose {a b : ℕ} (h : a ≤ b) :
 private theorem droppedToAccum_totalCompose_aux (W : EmbeddedSequenceData k Y hDimY) :
     ∀ (b a s : ℕ) (hab : a ≤ b) (hALeS : a ≤ s) (hSLtB : s < b),
       W.droppedToAccum s b hSLtB ≫ (coprod.inr : W.droppedAccum b ⟶ W.totalStage b) ≫ W.totalCompose hab =
-        W.droppedInclusion s ≫ W.strictCompose hALeS ≫ (coprod.inl : W.strictSubscheme a ⟶ W.totalStage a) := by
+        W.droppedInclusion s ≫ W.strictTransition hALeS ≫ (coprod.inl : W.strictSubscheme a ⟶ W.totalStage a) := by
   intro b
   induction b with
   | zero => exact fun a s _ _ hSLtB => absurd hSLtB (Nat.not_lt_zero s)
@@ -385,7 +385,7 @@ private theorem droppedToAccum_totalCompose_aux (W : EmbeddedSequenceData k Y hD
 
 theorem droppedToAccum_totalCompose {a b s : ℕ} (hab : a ≤ b) (hALeS : a ≤ s) (hSLtB : s < b) :
     S.droppedToAccum s b hSLtB ≫ (coprod.inr : S.droppedAccum b ⟶ S.totalStage b) ≫ S.totalCompose hab =
-      S.droppedInclusion s ≫ S.strictCompose hALeS ≫ (coprod.inl : S.strictSubscheme a ⟶ S.totalStage a) :=
+      S.droppedInclusion s ≫ S.strictTransition hALeS ≫ (coprod.inl : S.strictSubscheme a ⟶ S.totalStage a) :=
   droppedToAccum_totalCompose_aux S b a s hab hALeS hSLtB
 
 def accumCompose {a b : ℕ} (h : a ≤ b) : S.droppedAccum a ⟶ S.droppedAccum b :=
@@ -523,13 +523,13 @@ theorem droppedToAccum_inducedMap (S : EmbeddedSequenceData k Y hDimY) (h : S.to
       = (S.droppedToAccum s i hs ≫ (coprod.inr : S.droppedAccum i ⟶ S.totalStage i) ≫
           S.totalCompose (Nat.zero_le i)) ≫ S.totalStageZeroIso.hom := by
         rw [hStructEq]; simp only [Category.assoc]
-    _ = (S.droppedInclusion s ≫ S.strictCompose (Nat.zero_le s) ≫
+    _ = (S.droppedInclusion s ≫ S.strictTransition (Nat.zero_le s) ≫
           (coprod.inl : S.strictSubscheme 0 ⟶ S.totalStage 0)) ≫ S.totalStageZeroIso.hom := by
         rw [hCompat]
-    _ = S.droppedInclusion s ≫ S.strictCompose (Nat.zero_le s) ≫
+    _ = S.droppedInclusion s ≫ S.strictTransition (Nat.zero_le s) ≫
           ((coprod.inl : S.strictSubscheme 0 ⟶ S.totalStage 0) ≫ S.totalStageZeroIso.hom) := by
         simp only [Category.assoc]
-    _ = S.droppedInclusion s ≫ S.strictCompose (Nat.zero_le s) ≫ S.strictZeroIso.hom := by
+    _ = S.droppedInclusion s ≫ S.strictTransition (Nat.zero_le s) ≫ S.strictZeroIso.hom := by
         rw [S.inl_totalStageZeroIso_hom]
     _ = S.droppedInclusion s ≫ S.strictToY s := rfl
 
@@ -546,13 +546,13 @@ theorem inl_inducedMap (S : EmbeddedSequenceData k Y hDimY) (h : S.totalStepsAre
       = ((coprod.inl : S.strictSubscheme i ⟶ S.totalStage i) ≫ S.totalCompose (Nat.zero_le i)) ≫
           S.totalStageZeroIso.hom := by
         rw [hStructEq]; simp only [Category.assoc]
-    _ = (S.strictCompose (Nat.zero_le i) ≫ (coprod.inl : S.strictSubscheme 0 ⟶ S.totalStage 0)) ≫
+    _ = (S.strictTransition (Nat.zero_le i) ≫ (coprod.inl : S.strictSubscheme 0 ⟶ S.totalStage 0)) ≫
           S.totalStageZeroIso.hom := by
         rw [S.inl_totalCompose (Nat.zero_le i)]
-    _ = S.strictCompose (Nat.zero_le i) ≫
+    _ = S.strictTransition (Nat.zero_le i) ≫
           ((coprod.inl : S.strictSubscheme 0 ⟶ S.totalStage 0) ≫ S.totalStageZeroIso.hom) :=
         Category.assoc _ _ _
-    _ = S.strictCompose (Nat.zero_le i) ≫ S.strictZeroIso.hom := by
+    _ = S.strictTransition (Nat.zero_le i) ≫ S.strictZeroIso.hom := by
         rw [S.inl_totalStageZeroIso_hom]
     _ = S.strictToY i := rfl
 

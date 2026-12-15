@@ -182,12 +182,12 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   let _ : Fintype (HomogeneousIndex σ κ) :=
     @Fintype.ofFinite _ (Finsupp.finite_of_degree_eq κ).to_subtype
   set m : ℕ := Fintype.card (HomogeneousIndex σ κ) with hm
-  have hMaxBound2 : m ≤ (κ + 1) ^ Fintype.card σ := card_fixed_degree_le σ κ
+  have hmLe : m ≤ (κ + 1) ^ Fintype.card σ := card_fixed_degree_le σ κ
   set c₀ := (algebra d g n k b a' κ E hn).choose with hc₀
   have hCZeroLeG : c₀ ≤ G (d + g + n + k + b + a' + κ + E) :=
     (algebra d g n k b a' κ E hn).choose_spec.1
   set widthBound4 : ℕ := G (d + m) with hShortLe2
-  have hUpperBound3 : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound4 :=
+  have hChooseLe : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound4 :=
     (short d (HomogeneousIndex σ κ)).choose_spec.1
   set N₂ : ℕ := G (g + 1) with hN₂
   set W₀ : ℕ := κ * k + widthBound4 + 2 with hMonic10
@@ -201,11 +201,11 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   set K₁ : ℕ := k + d * (2 * degreeBound10 + W₀ + m * W₀ + m.factorial) with hK₁
   set k₀ : ℕ := G (d + g + n + k + b + a' + κ + E + gammaSum) with hk₀
   set k' : ℕ := k₀ + k + 2 + T + gammaSum + N₂ + K₁ with hk'
-  have hkPos2 : 0 < k' := by omega
+  have hkPos : 0 < k' := by omega
   set ρ' := (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
-    (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos2).choose with hRhoBound2
-  have hWide := (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
-    (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos2).choose_spec.1
+    (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos).choose with hRhoBound2
+  have hWideSpec := (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
+    (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos).choose_spec.1
   set X : ℕ := d + Fintype.card (AuxiliaryRelationVar α β (HomogeneousIndex σ κ)) +
     Fintype.card (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) + n +
     (d + 1) with hX
@@ -218,7 +218,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     have hGLeGApply : g ≤ G g := (hlt g).le
     have h12 : G g ≤ G (G g) := (hlt _).le
     have h23 : G (G g) ≤ G (G (G g)) := (hlt _).le
-    have hMLeGPow : m ≤ (g + 2) ^ a := hMaxBound2.trans ((Nat.pow_le_pow_left (by omega) _).trans
+    have hMLeGPow : m ≤ (g + 2) ^ a := hmLe.trans ((Nat.pow_le_pow_left (by omega) _).trans
       (Nat.pow_le_pow_right (by omega) hCardSigmaLeA))
     have hm1 : m ≤ G g := le_growth_of_le_pow hF hMLeGPow (hLeASq _ (by omega))
     have hdm : d + m ≤ G g :=
@@ -324,7 +324,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     push_cast
     ring
   have hKPrimeAddNonneg : (0 : ℝ) ≤ (k' : ℝ) + 2 := by have := Nat.cast_nonneg (α := ℝ) k'; linarith
-  have hRhoPrimePos : 0 < ρ' := pos_of_mul_pos_right (one_pos.trans_le hWide) (pow_nonneg hKPrimeAddNonneg _)
+  have hRhoPrimePos : 0 < ρ' := pos_of_mul_pos_right (one_pos.trans_le hWideSpec) (pow_nonneg hKPrimeAddNonneg _)
   set ρ : ℝ := 1 / R with hρ
   have hRhoPos : 0 < ρ := by rw [hρ]; exact one_div_pos.mpr hRRealPos
   have hR₁ : (0 : ℝ) ≤ 4 * (Q + 1) * (widthBound4 + 1) := by positivity
@@ -350,11 +350,11 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     rw [hρ, div_le_div_iff₀ hRRealPos (by positivity), one_mul]
     have h1 : ((N₂ + 1) * ((k' : ℝ) + 2) ^ G X : ℝ) ≤ R := by rw [hRRealEq]; linarith
     have h2 := mul_le_mul_of_nonneg_left h1 hRhoPrimePos.le
-    have h3 := mul_le_mul_of_nonneg_left hWide (by positivity : (0 : ℝ) ≤ N₂ + 1)
+    have h3 := mul_le_mul_of_nonneg_left hWideSpec (by positivity : (0 : ℝ) ≤ N₂ + 1)
     linarith
   refine ⟨ρ, ?_, explicit_independence_of_witt_bounds (hIndependent2 period_height_bounds exists_ideal_element_place_upper_bound) hlt wide algebra
-    short bound den num e u hn hg1 (by omega) (by omega) hden hnum hr0 hr1 (min_le_left _ _) hUpperBound3
-    hMonic10 hStepEq12 hT hA hGammaGrowth hK₁ le_rfl hkPos2 hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
+    short bound den num e u hn hg1 (by omega) (by omega) hden hnum hr0 hr1 (min_le_left _ _) hChooseLe
+    hMonic10 hStepEq12 hT hA hGammaGrowth hK₁ le_rfl hkPos hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
   rw [hρ, mul_one_div, le_div_iff₀ hRRealPos, one_mul]
   exact_mod_cast hRLeGPow
 

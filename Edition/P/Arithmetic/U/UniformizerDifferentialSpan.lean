@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Unramified.LocalRing
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace UniformizerDifferentialGeneration
 
 open Polynomial IntermediateField IsLocalRing
@@ -19,11 +19,11 @@ open scoped IntermediateField.algebraAdjoinAdjoin
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem is_algebraic_over_adjoin_transcendental2 (hStepError : Algebra.trdeg k K = 1) {π : K} (hπ : Transcendental k π) :
+theorem is_algebraic_over_adjoin_transcendental2 (hAlg21 : Algebra.trdeg k K = 1) {π : K} (hπ : Transcendental k π) :
     Algebra.IsAlgebraic k⟮π⟯ K := by
   have hb : IsTranscendenceBasis k ![π] :=
     (algebraicIndependent_iff_transcendental.mpr hπ).isTranscendenceBasis_of_trdeg_le_of_finite
-      (by rw [hStepError]; simp)
+      (by rw [hAlg21]; simp)
   have halg := hb.isAlgebraic_field
   have hr : Set.range ![π] = {π} := by simp
   rw [hr] at halg
@@ -164,16 +164,16 @@ theorem mem_uniformizer_span_iff {w : Ω[K⁄k]} :
     exact ⟨⟨a, ha⟩, (algebraMap_smul K (⟨a, ha⟩ : O) _).symm⟩
 
 theorem d_mul_mem_uniformizer_span {a b : K} (ha : a ∈ O) (hb : b ∈ O)
-    (hEvalNe : KaehlerDifferential.D k K a ∈ uniformizerDifferentialSpan k O π)
-    (hDBound6 : KaehlerDifferential.D k K b ∈ uniformizerDifferentialSpan k O π) :
+    (hDa : KaehlerDifferential.D k K a ∈ uniformizerDifferentialSpan k O π)
+    (hDb : KaehlerDifferential.D k K b ∈ uniformizerDifferentialSpan k O π) :
     KaehlerDifferential.D k K (a * b) ∈ uniformizerDifferentialSpan k O π := by
   rw [Derivation.leibniz]
-  exact add_mem (smul_mem_uniformizer_span ha hDBound6) (smul_mem_uniformizer_span hb hEvalNe)
+  exact add_mem (smul_mem_uniformizer_span ha hDb) (smul_mem_uniformizer_span hb hDa)
 
-theorem d_inv_mem_uniformizer_span {a : K} (ha : a⁻¹ ∈ O) (hEvalNe : KaehlerDifferential.D k K a ∈ uniformizerDifferentialSpan k O π) :
+theorem d_inv_mem_uniformizer_span {a : K} (ha : a⁻¹ ∈ O) (hDa : KaehlerDifferential.D k K a ∈ uniformizerDifferentialSpan k O π) :
     KaehlerDifferential.D k K a⁻¹ ∈ uniformizerDifferentialSpan k O π := by
   rw [Derivation.leibniz_inv]
-  exact smul_mem_uniformizer_span (neg_mem (pow_mem ha 2)) hEvalNe
+  exact smul_mem_uniformizer_span (neg_mem (pow_mem ha 2)) hDa
 
 theorem aeval_mem (hO : ContainsConstants k K O) (hPiMem : π ∈ O) (p : k[X]) : aeval π p ∈ O := by
   let A : Subalgebra k K := { O.toSubring with algebraMap_mem' := hO }
@@ -259,7 +259,7 @@ theorem exists_integral_unit_denominator2 [CharZero k] (hO : ContainsConstants k
   set C := integralClosure A K
   have : IsDedekindDomain C := integralClosure.isDedekindDomain A k⟮π⟯ K
   have : IsFractionRing C K := IsIntegralClosure.isFractionRing_of_finite_extension A k⟮π⟯ K C
-  have hConst : ∀ c : C, (c : K) ∈ O := fun c => (FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π c).2 c.2 O hO hPiMem
+  have hConstMem6 : ∀ c : C, (c : K) ∈ O := fun c => (FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π c).2 c.2 O hO hPiMem
   let J : FractionalIdeal (nonZeroDivisors C) K := 1 ⊔ FractionalIdeal.spanSingleton _ u
   have hJSpan : (J : Submodule C K) = 1 ⊔ Submodule.span C {u} := by
     simp [J, FractionalIdeal.coe_spanSingleton]
@@ -278,9 +278,9 @@ theorem exists_integral_unit_denominator2 [CharZero k] (hO : ContainsConstants k
     obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := hy
     obtain ⟨c₁, rfl⟩ := Submodule.mem_one.1 hy₁
     obtain ⟨c₂, rfl⟩ := Submodule.mem_span_singleton.1 hy₂
-    refine add_mem (hConst c₁) ?_
+    refine add_mem (hConstMem6 c₁) ?_
     rw [Algebra.smul_def]
-    exact mul_mem (hConst c₂) hu
+    exact mul_mem (hConstMem6 c₂) hu
   have key : ∃ x ∈ J⁻¹, ¬ O.valuation x < 1 := by
     by_contra! imported_bound_spec
     have h1 : (1 : K) ∈ J * J⁻¹ := by
@@ -301,7 +301,7 @@ theorem exists_integral_unit_denominator2 [CharZero k] (hO : ContainsConstants k
   refine ⟨b, b.2, c, c.2, ?_, ?_⟩
   · have hc' : (c : K) = x := hc
     rw [hc']
-    exact le_antisymm (O.valuation_le_one ⟨x, hc' ▸ hConst c⟩) (not_lt.1 hxv)
+    exact le_antisymm (O.valuation_le_one ⟨x, hc' ▸ hConstMem6 c⟩) (not_lt.1 hxv)
   · have hc' : (c : K) = x := hc
     have hb' : (b : K) = x * u := hb
     rw [hc', hb', mul_comm]
@@ -313,9 +313,9 @@ theorem ess_finite_type_over_restriction [CharZero k] (hO : ContainsConstants k 
   set A := Algebra.adjoin k ({π} : Set K)
   set C := integralClosure A K
   have : Module.Finite A C := IsIntegralClosure.finite A k⟮π⟯ K C
-  have hConst : ∀ c : C, (c : K) ∈ O := fun c => (FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π c).2 c.2 O hO hPiMem
+  have hConstMem6 : ∀ c : C, (c : K) ∈ O := fun c => (FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π c).2 c.2 O hO hPiMem
   obtain ⟨g, hg⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra A C).FG)
-  let toCoordPolynomial : C → O := fun c => ⟨c, hConst c⟩
+  let toCoordPolynomial : C → O := fun c => ⟨c, hConstMem6 c⟩
   classical
   have hmem : ∀ c : C, toCoordPolynomial c ∈ Algebra.adjoin (restrictedValuationSubring k O π) ((g.image toCoordPolynomial : Finset O) : Set O) := by
     intro c
@@ -324,7 +324,7 @@ theorem ess_finite_type_over_restriction [CharZero k] (hO : ContainsConstants k 
     | mem x hx => exact Algebra.subset_adjoin (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hx))
     | algebraMap a =>
       let r : restrictedValuationSubring k O π := ⟨⟨(a : K), IntermediateField.algebra_adjoin_le_adjoin k _ a.2⟩,
-        ValuationSubring.mem_comap.2 (hConst (algebraMap A C a))⟩
+        ValuationSubring.mem_comap.2 (hConstMem6 (algebraMap A C a))⟩
       have : toCoordPolynomial (algebraMap A C a) = algebraMap (restrictedValuationSubring k O π) O r := rfl
       rw [this]
       exact Subalgebra.algebraMap_mem _ r
@@ -350,10 +350,10 @@ open UniformizerDifferentialGeneration in
 theorem d_mem_uniformizer_span : UniformizerDifferentialGeneration := by
   intro k K _ _ _ _ t ht hfin O π hO hπ u hu
   have hPiTranscendental := RegularDifferentialCriterion.uniformizer_transcendental3 hO hπ
-  have hStepError := RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 t ht hfin
-  have halg := is_algebraic_over_adjoin_transcendental2 hStepError hPiTranscendental
+  have hAlg21 := RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 t ht hfin
+  have halg := is_algebraic_over_adjoin_transcendental2 hAlg21 hPiTranscendental
   have := finite_dimensional_adjoin_transcendental2 ht hfin hPiTranscendental
-  obtain ⟨bas, hBas⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError π hPiTranscendental
+  obtain ⟨bas, hBas⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 π hPiTranscendental
   have hDPiNe : KaehlerDifferential.D k K π ≠ 0 := hBas ▸ bas.ne_zero ()
   have := ess_finite_type_over_restriction hO hπ.1 hPiTranscendental
   have := is_separable_residue_field_extension (π := π) hO halg
@@ -391,4 +391,4 @@ theorem d_mem_uniformizer_span : UniformizerDifferentialGeneration := by
   rw [sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hDPiNe)]
   exact ha
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

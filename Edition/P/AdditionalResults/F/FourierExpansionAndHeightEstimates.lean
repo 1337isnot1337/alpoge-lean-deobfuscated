@@ -30,12 +30,12 @@ theorem pure_coeff_mul_abs_le_of_eval_zero {K κ : Type} [Field K] [Fintype κ] 
   set W := ⨆ i, v (w i) with hW
   have hWNonneg : 0 ≤ W := Real.iSup_nonneg fun i => v.nonneg _
   have hw : ∀ i, v (w i) ≤ W := fun i => Finite.le_ciSup_of_le (f := fun i => v (w i)) i le_rfl
-  have prodB : 0 ≤ b := (v.nonneg _).trans (hb 0)
+  have hBPos10 : 0 ≤ b := (v.nonneg _).trans (hb 0)
   by_cases hc : P.coeff (Finsupp.single none n) = 0
   · rw [hc, map_zero, zero_mul]
     positivity
   rcases le_or_gt (v u) W with hu | hu
-  · refine (mul_le_mul (hb _) hu (v.nonneg _) prodB).trans ?_
+  · refine (mul_le_mul (hb _) hu (v.nonneg _) hBPos10).trans ?_
     rw [mul_assoc]
     exact le_mul_of_one_le_left (by positivity) hl
   have hvuPos : 0 < v u := hWNonneg.trans_lt hu
@@ -66,7 +66,7 @@ theorem pure_coeff_mul_abs_le_of_eval_zero {K κ : Type} [Field K] [Fintype κ] 
           exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hWNonneg hu.le _) hWNonneg
       rw [Fintype.prod_option, map_mul, map_mul, map_pow, ← hDegreeSum, hk]
       refine (mul_le_mul (hb d) (mul_le_mul_of_nonneg_left h1 (by positivity)) (by positivity)
-        prodB).trans_eq ?_
+        hBPos10).trans_eq ?_
       simp only [Option.elim_none, Nat.succ_eq_add_one]
       field_simp
       ring
@@ -97,7 +97,7 @@ theorem log_height_le_of_homogeneous_system {K κ J : Type} [Field K] [NumberFie
         rw [nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right
           (by exact_mod_cast (Finset.card_le_card hs).trans (hl j)) hDivNe
-  have b1 : 1 ≤ b := by
+  have hOneLe61 : 1 ≤ b := by
     have := (AbsoluteValue.trivial.pos (hn j₀)).trans_le
       (hb (AbsoluteValue.trivial (S := ℝ)) j₀ _).1
     exact_mod_cast this
@@ -124,11 +124,11 @@ theorem log_height_le_of_homogeneous_system {K κ J : Type} [Field K] [NumberFie
     exact Nat.sub_le_sub_right hIndexJ 1
   have hBGeOne : 1 ≤ B := (Fintype.card_pos_iff.2 ⟨j₀⟩).trans_le hIndexJ
   have hlGeOne : (1 : ℝ) ≤ l := by exact_mod_cast l1
-  have hAuxLe3 : (1 : ℝ) ≤ b := by exact_mod_cast b1
+  have hOneLeB : (1 : ℝ) ≤ b := by exact_mod_cast hOneLe61
   have main := logHeight_le_of_absValue_bound (x := (∏ j, (P j).coeff (Finsupp.single none n)) • u) hw
-    (N := (l : ℝ) * b ^ B) (one_le_mul_of_one_le_of_one_le hlGeOne (one_le_pow₀ hAuxLe3))
+    (N := (l : ℝ) * b ^ B) (one_le_mul_of_one_le_of_one_le hlGeOne (one_le_pow₀ hOneLeB))
     (fun v j => by
-      refine (split v j b hAuxLe3 fun i d => (hb v i d).1).trans
+      refine (split v j b hOneLeB fun i d => (hb v i d).1).trans
         ((mul_le_mul_of_nonneg_left (key v j) (by positivity)).trans_eq ?_)
       obtain ⟨B, rfl⟩ := Nat.exists_eq_add_of_le' hBGeOne
       rw [Nat.add_sub_cancel]
@@ -412,8 +412,8 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     (B : ℝ) ^ k * Real.exp (-(Real.pi * (1 / B))) ^ (B ^ 2 * k + 1) /
       (1 - Real.exp (-(Real.pi * (1 / B)))) ≤
       1 / 2 := by
-  have b1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
-  have prodB : (0 : ℝ) < B := by linarith
+  have hOneLe61 : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hBPos10 : (0 : ℝ) < B := by linarith
   have pi := Real.pi_gt_three
   set q := Real.exp (-(Real.pi * (1 / B))) with hq
   have q0 : 0 < q := Real.exp_pos _
@@ -425,7 +425,7 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     rw [this]
     gcongr
     linarith
-  have hOneSubQPos : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) prodB.le
+  have hOneSubQPos : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) hBPos10.le
   have h₃ : B * q ^ (B ^ 2) ≤ 1 / B := by
     have e : q ^ (B ^ 2) = Real.exp (-(Real.pi * B)) := by
       rw [hq, ← Real.exp_nat_mul]
@@ -436,14 +436,14 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     have l₂ : (B : ℝ) * B ≤ Real.exp (Real.pi * B) := by
       calc _ ≤ Real.exp B * Real.exp B := by gcongr
         _ ≤ _ := by rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by nlinarith)
-    rw [e, Real.exp_neg, le_div_iff₀ prodB, mul_right_comm, mul_inv_le_iff₀ (Real.exp_pos _), one_mul]
+    rw [e, Real.exp_neg, le_div_iff₀ hBPos10, mul_right_comm, mul_inv_le_iff₀ (Real.exp_pos _), one_mul]
     exact l₂
   have h₄ : (B * q ^ (B ^ 2)) ^ k ≤ 1 / B :=
-    (pow_le_of_le_one (by positivity) (h₃.trans ((div_le_one prodB).2 b1)) hk).trans h₃
+    (pow_le_of_le_one (by positivity) (h₃.trans ((div_le_one hBPos10).2 hOneLe61)) hk).trans h₃
   rw [div_le_iff₀ hOneSubQPos, pow_succ, pow_mul, ← mul_assoc, ← mul_pow]
   calc _ ≤ 1 / B * q := by gcongr
     _ ≤ _ := by
-      rw [one_div_mul_eq_div, div_le_iff₀ prodB]
+      rw [one_div_mul_eq_div, div_le_iff₀ hBPos10]
       nlinarith
 
 namespace System
@@ -471,7 +471,7 @@ private theorem halve_eval_bound_of_coeff_vanishing {P : MvPolynomial ι ℂ} {k
     ∀ p ∈ X.cone2, ‖eval p P‖ ≤ m * (1 / 2) * ‖p‖ ^ k := by
   rintro _ ⟨s, ξ, hξ, c, -, rfl⟩
   obtain ⟨s', η, hη, c', -, e⟩ := X.reduce s ξ hξ
-  have prodB : (0 : ℝ) < B := by exact_mod_cast X.pos
+  have hBPos10 : (0 : ℝ) < B := by exact_mod_cast X.pos
   have key := (HasFourierExpansion.aeval (X.has_fourier_expansion_value s') P).norm_le_geometric_tail_of_coeff_vanishing (k := B ^ 2 * k + 1)
     (fun d hd => h s' d (Nat.lt_succ_iff.1 hd)) (X.hSiegel4 hη) (ε := 1 / B)
     (m := m * (B * ‖X.value s' η‖) ^ k) (by positivity) fun t ht => by

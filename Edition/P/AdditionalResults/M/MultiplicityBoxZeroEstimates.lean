@@ -15,57 +15,57 @@ noncomputable section
 variable {K : Type} [Field K] {n : ℕ}
 
 def pointEvaluationIdeal (z : Fin n → K) : Ideal (MvPolynomial (Fin n) K) := RingHom.ker (eval z)
-def rho2 (z : Fin n → K) : MvPolynomial (Fin n) K →ₐ[K] Polynomial (MvPolynomial (Fin n) K) :=
+def lineSubstitution2 (z : Fin n → K) : MvPolynomial (Fin n) K →ₐ[K] Polynomial (MvPolynomial (Fin n) K) :=
   aeval fun i => Polynomial.C (C (z i)) + Polynomial.C (X i - C (z i)) * Polynomial.X
 def linearSubstitution (u : Fin n → K) : MvPolynomial (Fin n) K →ₐ[K] Polynomial (MvPolynomial (Fin n) K) :=
   aeval fun i => Polynomial.C (X i) + Polynomial.C (C (u i)) * Polynomial.X
 def box (n : ℕ) (K : Type) [Field K] (H : ℕ) : Submodule K (MvPolynomial (Fin n) K) := restrictDegree (Fin n) K H
-def CutOutInWeight2 (Z : Set (Fin n → K)) (δ : ℕ) : Prop :=
+def HasFiniteDegreeClosure (Z : Set (Fin n → K)) (δ : ℕ) : Prop :=
   {w : Fin n → K | ∀ f : MvPolynomial (Fin n) K, f.totalDegree ≤ δ → (∀ z ∈ Z, eval z f = 0) → eval w f = 0}.Finite
 
 variable {z : Fin n → K} {P Q : MvPolynomial (Fin n) K}
 
-theorem line_deform_eval_one (z : Fin n → K) (P : MvPolynomial (Fin n) K) : (rho2 z P).eval 1 = P := by
+theorem line_deform_eval_one (z : Fin n → K) (P : MvPolynomial (Fin n) K) : (lineSubstitution2 z P).eval 1 = P := by
   induction P using MvPolynomial.induction_on with
-  | C a => simp [rho2, Polynomial.algebraMap_apply, algebraMap_eq]
+  | C a => simp [lineSubstitution2, Polynomial.algebraMap_apply, algebraMap_eq]
   | add p q hp hq => rw [map_add, Polynomial.eval_add, hp, hq]
-  | mul_X p i hp => rw [map_mul, Polynomial.eval_mul, hp]; simp [rho2]
-theorem line_deform_coeff_zero (z : Fin n → K) (P : MvPolynomial (Fin n) K) : (rho2 z P).coeff 0 = C (eval z P) := by
+  | mul_X p i hp => rw [map_mul, Polynomial.eval_mul, hp]; simp [lineSubstitution2]
+theorem line_deform_coeff_zero (z : Fin n → K) (P : MvPolynomial (Fin n) K) : (lineSubstitution2 z P).coeff 0 = C (eval z P) := by
   rw [Polynomial.coeff_zero_eq_eval_zero]
   induction P using MvPolynomial.induction_on with
-  | C a => simp [rho2]
+  | C a => simp [lineSubstitution2]
   | add p q hp hq => simp only [map_add, Polynomial.eval_add, hp, hq]
   | mul_X p i hp =>
-    simp only [rho2] at hp
-    simp only [map_mul, Polynomial.eval_mul, rho2, aeval_X, Polynomial.eval_add,
+    simp only [lineSubstitution2] at hp
+    simp only [map_mul, Polynomial.eval_mul, lineSubstitution2, aeval_X, Polynomial.eval_add,
       Polynomial.eval_C, Polynomial.eval_X, mul_zero, add_zero, hp, eval_X]
 theorem line_deform_eval_one_alt (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
-    (rho2 z P).eval 1 = P := by
-  have h : ((Polynomial.aeval (1 : MvPolynomial (Fin n) K)).restrictScalars K).comp (rho2 z) =
+    (lineSubstitution2 z P).eval 1 = P := by
+  have h : ((Polynomial.aeval (1 : MvPolynomial (Fin n) K)).restrictScalars K).comp (lineSubstitution2 z) =
       AlgHom.id K _ := by
     apply MvPolynomial.algHom_ext
     intro i
-    simp [rho2]
+    simp [lineSubstitution2]
   have h' := congrArg (fun f => f P) h
   simpa [Polynomial.coe_aeval_eq_eval] using h'
 
 theorem line_deform_coeff_zero_alt (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
-    (rho2 z P).coeff 0 = C (eval z P) := by
-  have h : ((Polynomial.aeval (0 : MvPolynomial (Fin n) K)).restrictScalars K).comp (rho2 z) =
+    (lineSubstitution2 z P).coeff 0 = C (eval z P) := by
+  have h : ((Polynomial.aeval (0 : MvPolynomial (Fin n) K)).restrictScalars K).comp (lineSubstitution2 z) =
       (Algebra.ofId K (MvPolynomial (Fin n) K)).comp (aeval z) := by
     apply MvPolynomial.algHom_ext
     intro i
-    simp [rho2]
+    simp [lineSubstitution2]
   have h' := congrArg (fun f => f P) h
   rw [Polynomial.coeff_zero_eq_eval_zero]
   simpa [Polynomial.coe_aeval_eq_eval, MvPolynomial.coe_aeval_eq_eval] using h'
 
 theorem line_deform_mem_rees (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
-    rho2 z P ∈ reesAlgebra (pointEvaluationIdeal z) := by
+    lineSubstitution2 z P ∈ reesAlgebra (pointEvaluationIdeal z) := by
   induction P using MvPolynomial.induction_on with
   | C a =>
-    have h : rho2 z (C a) = algebraMap (MvPolynomial (Fin n) K) _ (C a) := by
-      simp [rho2]
+    have h : lineSubstitution2 z (C a) = algebraMap (MvPolynomial (Fin n) K) _ (C a) := by
+      simp [lineSubstitution2]
     rw [h]
     exact Subalgebra.algebraMap_mem _ _
   | add p q hp hq =>
@@ -75,24 +75,24 @@ theorem line_deform_mem_rees (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
     rw [map_mul]
     refine mul_mem hp ?_
     have hx : X i - C (z i) ∈ pointEvaluationIdeal z := by simp [pointEvaluationIdeal, RingHom.mem_ker]
-    have h : rho2 z (X i) = algebraMap (MvPolynomial (Fin n) K) _ (C (z i)) +
+    have h : lineSubstitution2 z (X i) = algebraMap (MvPolynomial (Fin n) K) _ (C (z i)) +
         Polynomial.monomial 1 (X i - C (z i)) := by
-      rw [rho2, aeval_X, Polynomial.C_mul_X_eq_monomial]
+      rw [lineSubstitution2, aeval_X, Polynomial.C_mul_X_eq_monomial]
       rfl
     rw [h]
     exact add_mem (Subalgebra.algebraMap_mem _ _)
       (reesAlgebra.monomial_mem.mpr (by simpa using hx))
 
-theorem mem_prime_pow_iff_le_valuation (M : ℕ) : P ∈ pointEvaluationIdeal z ^ M ↔ Polynomial.X ^ M ∣ rho2 z P := by
+theorem mem_point_ideal_pow_iff_X_pow_dvd (M : ℕ) : P ∈ pointEvaluationIdeal z ^ M ↔ Polynomial.X ^ M ∣ lineSubstitution2 z P := by
   constructor
   · intro h
-    have hle : pointEvaluationIdeal z ≤ Ideal.comap (rho2 z) (Ideal.span {Polynomial.X}) := by
+    have hle : pointEvaluationIdeal z ≤ Ideal.comap (lineSubstitution2 z) (Ideal.span {Polynomial.X}) := by
       intro p hp
       rw [Ideal.mem_comap, Ideal.mem_span_singleton, Polynomial.X_dvd_iff,
         line_deform_coeff_zero_alt]
       have hp' : eval z p = 0 := hp
       simp [hp']
-    have h2 : Ideal.map (rho2 z) (pointEvaluationIdeal z ^ M) ≤ Ideal.span {Polynomial.X ^ M} := by
+    have h2 : Ideal.map (lineSubstitution2 z) (pointEvaluationIdeal z ^ M) ≤ Ideal.span {Polynomial.X ^ M} := by
       rw [Ideal.map_pow, ← Ideal.span_singleton_pow]
       exact Ideal.pow_right_mono (Ideal.map_le_iff_le_comap.mpr hle) M
     exact Ideal.mem_span_singleton.mp (h2 (Ideal.mem_map_of_mem _ h))
@@ -107,7 +107,7 @@ theorem mem_prime_pow_iff_le_valuation (M : ℕ) : P ∈ pointEvaluationIdeal z 
       exact zero_mem _
     · exact Ideal.pow_le_pow_right (not_lt.mp hj) (hr j)
 theorem mem_pow_of_mul_mem_pow_of_eval_ne_zero (h : eval z P ≠ 0) {M : ℕ} (h' : P * Q ∈ pointEvaluationIdeal z ^ M) : Q ∈ pointEvaluationIdeal z ^ M := by
-  rw [mem_prime_pow_iff_le_valuation] at h' ⊢
+  rw [mem_point_ideal_pow_iff_X_pow_dvd] at h' ⊢
   rw [map_mul] at h'
   refine Polynomial.prime_X.pow_dvd_of_dvd_mul_left M ?_ h'
   rw [Polynomial.X_dvd_iff, line_deform_coeff_zero]
@@ -196,19 +196,19 @@ theorem translate_coeff_totalDegree_le (u : Fin n → K) (P : MvPolynomial (Fin 
   · exact coeff_prod_totalDegree_le _ (fun i => s i * 1) (fun i k => coeff_pow_totalDegree_le (linear_coeff_totalDegree_le_one u i) (s i) k) _
   · simpa [Finsupp.sum] using le_totalDegree hs
 theorem line_deform_map_eval_eq_translate (z w : Fin n → K) (P : MvPolynomial (Fin n) K) :
-    (rho2 z P).map (eval w) = (linearSubstitution (w - z) P).map (eval z) := by
+    (lineSubstitution2 z P).map (eval w) = (linearSubstitution (w - z) P).map (eval z) := by
   induction P using MvPolynomial.induction_on with
-  | C a => simp [rho2, linearSubstitution, Polynomial.algebraMap_apply]
+  | C a => simp [lineSubstitution2, linearSubstitution, Polynomial.algebraMap_apply]
   | add p q hp hq => simp only [map_add, Polynomial.map_add, hp, hq]
   | mul_X p i hp =>
     simp only [map_mul, Polynomial.map_mul, hp]
     congr 1
-    simp [rho2, linearSubstitution]
+    simp [lineSubstitution2, linearSubstitution]
 theorem exists_translate_coeff_ne_zero [Infinite K] {M : ℕ} (h : P ∉ pointEvaluationIdeal z ^ M) : ∃ u j, j < M ∧ eval z ((linearSubstitution u P).coeff j) ≠ 0 := by
-  rw [mem_prime_pow_iff_le_valuation, Polynomial.X_pow_dvd_iff] at h
+  rw [mem_point_ideal_pow_iff_X_pow_dvd, Polynomial.X_pow_dvd_iff] at h
   push Not at h
   obtain ⟨j, hj, hc⟩ := h
-  have hex : ∃ w, eval w ((rho2 z P).coeff j) ≠ 0 := by
+  have hex : ∃ w, eval w ((lineSubstitution2 z P).coeff j) ≠ 0 := by
     by_contra hw
     push Not at hw
     exact hc (MvPolynomial.funext fun w => by simpa using hw w)
@@ -236,7 +236,7 @@ theorem mul_mem_box2 {H H' : ℕ} (h : P ∈ box n K H) (h' : Q ∈ box n K H') 
   obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp (support_mul P Q hs)
   rw [Finsupp.add_apply]
   exact Nat.add_le_add (h a ha i) (h' b hb i)
-theorem mem_box_iff {H : ℕ} (h : P.totalDegree ≤ H) : P ∈ box n K H := by
+theorem mem_box_of_total_degree_le {H : ℕ} (h : P.totalDegree ≤ H) : P ∈ box n K H := by
   rw [box, mem_restrictDegree]
   intro s hs i
   refine le_trans ?_ (le_trans (le_totalDegree hs) h)
@@ -328,7 +328,7 @@ theorem shifted_monomials_independent_mod_pow (z : Fin n → K) (N : ℕ) {ι : 
   simp only [map_smul, hTS] at hb
   simpa [coeff_sum, coeff_monomial, hd.eq_iff] using hb
 
-theorem exists_pushforward_combination_family (hn : 0 < n) (Z : Finset (Fin n → K)) (x : ℕ) : ∃ f : Z × (Fin n → Fin x) → MvPolynomial (Fin n) K,
+theorem exists_independent_jets (hn : 0 < n) (Z : Finset (Fin n → K)) (x : ℕ) : ∃ f : Z × (Fin n → Fin x) → MvPolynomial (Fin n) K,
     ∀ c : Z × (Fin n → Fin x) → K, (∀ z ∈ Z, ∑ a, c a • f a ∈ pointEvaluationIdeal z ^ (n * x)) → c = 0 := by
   classical
   choose ε hLeOne hε2 using fun z => exists_local_idempotent Z (n * x) z
@@ -398,7 +398,7 @@ theorem mem_box_of_le {p : MvPolynomial (Fin n) K} {H H' : ℕ} (hp : p ∈ box 
     p ∈ box n K H' :=
   (mem_box_iff_degreeOf_le p H').mpr fun i => ((mem_box_iff_degreeOf_le p H).mp hp i).trans h
 
-theorem reduce_mul2 {p q : MvPolynomial (Fin n) K} {H H' : ℕ} (hp : p ∈ box n K H)
+theorem mul_mem_box_add {p q : MvPolynomial (Fin n) K} {H H' : ℕ} (hp : p ∈ box n K H)
     (hq : q ∈ box n K H') : p * q ∈ box n K (H + H') :=
   (mem_box_iff_degreeOf_le _ _).mpr fun i => (degreeOf_mul_le i p q).trans
     (add_le_add ((mem_box_iff_degreeOf_le p H).mp hp i) ((mem_box_iff_degreeOf_le q H').mp hq i))
@@ -450,7 +450,7 @@ theorem exists_box_representative_mod_ideal [IsAlgClosed K] (a : Ideal (MvPolyno
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [map_smul, Ideal.Quotient.mkₐ_eq_mk, hL]
 
-theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInWeight2 Z δ) : ∃ c, ∀ (M : ℕ) (P : MvPolynomial (Fin n) K),
+theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : HasFiniteDegreeClosure Z δ) : ∃ c, ∀ (M : ℕ) (P : MvPolynomial (Fin n) K),
     ∃ Q ∈ box n K (δ * M + c), ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ M := by
   classical
   let S : Set (MvPolynomial (Fin n) K) :=
@@ -471,7 +471,7 @@ theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInW
       obtain ⟨witness2, hProp, hMemSpan⟩ := hc P
       obtain ⟨m, g, b, hsum⟩ := Submodule.mem_span_set'.mp hMemSpan
       refine ⟨witness2 + ∑ j, R (g j) * b j, Submodule.add_mem _ (mem_box_of_le hProp (by omega))
-        (Submodule.sum_mem _ fun j _ => mem_box_of_le (reduce_mul2 (hR (g j))
+        (Submodule.sum_mem _ fun j _ => mem_box_of_le (mul_mem_box_add (hR (g j))
           (mem_box_of_totalDegree_le (b j).2.1)) (by rw [Nat.mul_succ]; omega)), ?_⟩
       have heq : P - (witness2 + ∑ j, R (g j) * b j) = ∑ j, (g j - R (g j)) * b j := by
         rw [sub_add_eq_sub_sub, ← hsum, ← Finset.sum_sub_distrib]
@@ -486,13 +486,13 @@ theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInW
   simp only [SetLike.mem_coe, pointEvaluationIdeal, RingHom.mem_ker]
   exact hf.2 z hz
 
-theorem jump2 (hn : 0 < n) (Z : Finset (Fin n → K)) (x H : ℕ)
+theorem finrank_add_card_mul_pow_le_of_interpolation (hn : 0 < n) (Z : Finset (Fin n → K)) (x H : ℕ)
     (hH : ∀ P : MvPolynomial (Fin n) K, ∃ Q ∈ box n K H, ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ (n * x))
     (V V' : Submodule K (MvPolynomial (Fin n) K)) [FiniteDimensional K V] (hle : V' ≤ V)
     (hV' : ∀ P ∈ V', ∀ z ∈ Z, P ∈ pointEvaluationIdeal z ^ (n * x)) (Ψ : MvPolynomial (Fin n) K) (hΨ : ∀ z ∈ Z, eval z Ψ ≠ 0)
     (hV : ∀ Q ∈ box n K H, Ψ * Q ∈ V) : Module.finrank K V' + Z.card * x ^ n ≤ Module.finrank K V := by
   classical
-  obtain ⟨f, hf⟩ := exists_pushforward_combination_family hn Z x
+  obtain ⟨f, hf⟩ := exists_independent_jets hn Z x
   choose q hqMem23 hq using fun a => hH (f a)
   let L : (Z × (Fin n → Fin x) → K) →ₗ[K] MvPolynomial (Fin n) K :=
     (LinearMap.mulLeft K Ψ).comp (Fintype.linearCombination K q)
@@ -592,12 +592,12 @@ theorem cellsFromWires (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ : ℕ, 0 < �
   have := box_finiteDimensional (K := K) (n := n) (2 * n * a * (x * D) + (a * n * κ + 1) * (x * D))
   have hinj : Function.Injective (LinearMap.mulLeft K Φ) := fun p q h =>
     mul_left_cancel₀ hΦ h
-  have hj := jump2 hn Z (κ * x) ((a * n * κ + 1) * (x * D)) hH
+  have hj := finrank_add_card_mul_pow_le_of_interpolation hn Z (κ * x) ((a * n * κ + 1) * (x * D)) hH
     (box n K (2 * n * a * (x * D) + (a * n * κ + 1) * (x * D)))
     (Submodule.map (LinearMap.mulLeft K Φ) (box n K ((a * n * κ + 1) * (x * D))))
     (by
       rintro _ ⟨Q, hQ, rfl⟩
-      exact mul_mem_box2 (mem_box_iff hDegreeLt) hQ)
+      exact mul_mem_box2 (mem_box_of_total_degree_le hDegreeLt) hQ)
     (by
       rintro _ ⟨Q, hQ, rfl⟩ z hz
       exact Ideal.mul_mem_right _ _ (hZeroSpec6 z hz))
@@ -671,7 +671,7 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
   have hWLeBox : ∀ s, W s ≤ box n K (2 * n * a * R) := fun s => by
     refine Submodule.span_le.mpr ?_
     rintro P ⟨u, j, -, rfl⟩
-    exact mem_box_iff ((translate_coeff_totalDegree_le u Φ j).trans hΦ)
+    exact mem_box_of_total_degree_le ((translate_coeff_totalDegree_le u Φ j).trans hΦ)
   have hVLeBox : ∀ s, V s ≤ box n K B := fun s =>
     Submodule.mul_le.mpr fun p hp q hq => mul_mem_box2 (hWLeBox s hp) hq
   have hWMono : ∀ s s', s ≤ s' → W s ≤ W s' := fun s s' h => by
@@ -737,7 +737,7 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
       obtain ⟨u, j, hj, hNonzero⟩ := exists_translate_coeff_ne_zero (Finset.mem_filter.mp hz).2
       exact ⟨_, Submodule.subset_span ⟨u, j, hj, rfl⟩, hNonzero⟩
     have := hVFinDim (n * (κ * x i))
-    have hj := jump2 hn Z' (x i) N hH (V (n * (κ * x i))) (V (n * x i))
+    have hj := finrank_add_card_mul_pow_le_of_interpolation hn Z' (x i) N hH (V (n * (κ * x i))) (V (n * x i))
       (hVMono _ _ hle) hV' Ψ hΨ fun Q hQ => Submodule.mul_mem_mul hPsiMem11 hQ
     have := hVFinDim (n * x (i + 1))
     have hmono : Module.finrank K (V (n * (κ * x i))) ≤ Module.finrank K (V (n * x (i + 1))) :=
@@ -776,7 +776,7 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
 theorem eq_zero_of_vanishing_on_point_tower (n a d : ℕ) (hd : 2 ≤ d) : ∃ L : ℕ, ∀ (K : Type) [Field K] [IsAlgClosed K] (Φ : MvPolynomial (Fin n) K) (N : ℕ)
     (Z : ℕ → Finset (Fin n → K)) (τ : ℕ → ℕ), 0 < N → Φ.totalDegree ≤ N →
     (∀ i ≤ L, d ^ (i * n) ≤ a * (Z i).card ∧ N ≤ a * τ i * d ^ i ∧ (∀ z ∈ Z i, Φ ∈ pointEvaluationIdeal z ^ τ i) ∧
-      CutOutInWeight2 (Z i : Set (Fin n → K)) (a * d ^ i)) → Φ = 0 := by
+      HasFiniteDegreeClosure (Z i : Set (Fin n → K)) (a * d ^ i)) → Φ = 0 := by
   classical
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · refine ⟨0, ?_⟩

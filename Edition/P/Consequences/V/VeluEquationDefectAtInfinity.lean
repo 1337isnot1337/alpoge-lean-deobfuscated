@@ -184,21 +184,21 @@ private lemma velu_defect_infty_valuation_lt_one (A B : L) (p : ℕ) (x : ℕ �
   have hpos : (1 : ℤᵐ⁰) < exp 1 := by
     rw [← exp_zero]
     exact exp_lt_exp.mpr (by norm_num)
-  by_contra hControl4
-  replace hControl4 := not_lt.mp hControl4
-  have := mul_le_mul' hControl4 (le_refl (exp (1 : ℤ)))
+  by_contra hOrderBound18
+  replace hOrderBound18 := not_lt.mp hOrderBound18
+  have := mul_le_mul' hOrderBound18 (le_refl (exp (1 : ℤ)))
   rw [one_mul] at this
   exact absurd (lt_of_lt_of_le hpos (this.trans hmem)) (lt_irrefl _)
 
 theorem velu_defect_num_degree_lt_denom (A B : L) (p : ℕ) (x : ℕ → L) :
     (xMapDifferentialDefect A B p x).num.degree < (xMapDifferentialDefect A B p x).denom.degree := by
   classical
-  have hWitness := velu_defect_infty_valuation_lt_one A B p x
+  have hPointSpec := velu_defect_infty_valuation_lt_one A B p x
   by_cases h0 : xMapDifferentialDefect A B p x = 0
   · rw [h0, RatFunc.num_zero, RatFunc.denom_zero, Polynomial.degree_zero, Polynomial.degree_one]
     exact WithBot.bot_lt_coe 0
   · rw [RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_nonzero _ h0, exp_lt_one_iff,
-      RatFunc.intDegree] at hWitness
+      RatFunc.intDegree] at hPointSpec
     apply Polynomial.degree_lt_degree
     omega
 

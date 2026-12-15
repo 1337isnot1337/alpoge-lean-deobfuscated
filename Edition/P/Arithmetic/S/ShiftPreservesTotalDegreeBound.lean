@@ -32,13 +32,13 @@ private lemma degree_bound_mul {G H : ℚ[X][X]} {r s : ℕ} (hG : totalDegreeLe
     totalDegreeLe (G * H) (r + s) := by
   intro i j h
   rw [coeff_mul, finsetSum_coeff]
-  refine Finset.sum_eq_zero fun kl hCeil => ?_
+  refine Finset.sum_eq_zero fun kl hkl => ?_
   rw [coeff_mul]
-  refine Finset.sum_eq_zero fun combinedGeneratorSystem hmn => ?_
-  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hCeil hmn
-  by_cases h1 : r < kl.1 + combinedGeneratorSystem.1
+  refine Finset.sum_eq_zero fun pairIdx hmn => ?_
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hkl hmn
+  by_cases h1 : r < kl.1 + pairIdx.1
   · rw [hG _ _ h1, zero_mul]
-  · rw [hH kl.2 combinedGeneratorSystem.2 (by omega), mul_zero]
+  · rw [hH kl.2 pairIdx.2 (by omega), mul_zero]
 
 private lemma degree_bound_const (c : ℚ) : totalDegreeLe (C (C c)) 0 := by
   intro i j h

@@ -22,12 +22,12 @@ private theorem rat_parts_eq_zero [CharZero F] {j : F} (hj : j ^ 2 = -1) {a b : 
   have hb : b = 0 := by
     by_contra hb
     have hbF : (b : F) ≠ 0 := by exact_mod_cast hb
-    have hjValLeOne : j = ((-a / b : ℚ) : F) := by
+    have hjEq : j = ((-a / b : ℚ) : F) := by
       push_cast
       field_simp
       linear_combination h
     have hsq : ((-a / b) ^ 2 : ℚ) = -1 := by
-      rw [hjValLeOne] at hj
+      rw [hjEq] at hj
       exact_mod_cast hj
     nlinarith [sq_nonneg (-a / b)]
   subst hb
@@ -157,11 +157,11 @@ private theorem exceptional_of_le {σ R : Type} [CommRing R] {e e' : ℕ} {t : �
   exact ⟨H, hH, ⟨hb.1.trans he, hb.2.trans (Nat.pow_le_pow_right two_pos he)⟩, hz⟩
 
 theorem norm_form_polynomial_bound : ExceptionalDescentReduction := by
-  intro G G' hGG' hResult2 hPairBound3 hNotBounded g c F _ _ τ j hF hj hτ hc x y ⟨H, hHNonneg, hErrorBound, hEstimate11⟩
+  intro G G' hGG' hResult hPairBound hNotBounded g c F _ _ τ j hF hj hτ hc x y ⟨H, hHNonneg, hErrorBound, hEstimate⟩
   have hj0 : j ≠ 0 := by
     rintro rfl
     norm_num at hj
-  have hScaledRankLe : ht j = 0 := by
+  have hHtJZero : ht j = 0 := by
     have h4 : j ^ 4 = 1 := by linear_combination (j ^ 2 - 1) * hj
     have := ht_pow j 4
     rw [h4, ht_one] at this
@@ -174,22 +174,22 @@ theorem norm_form_polynomial_bound : ExceptionalDescentReduction := by
     ![X 0 + C (c : F) + C j * X 1, X 0 + C (c : F) + C (-j) * X 1] with hQDef
   set Q' : Fin 2 → MvPolynomial (Fin 2) F :=
     ![X 0 + C (c : F) + C (-j) * X 1, X 0 + C (c : F) + C j * X 1] with hFactorsDef
-  have hHtNegZero : ht (-j) = 0 := by rw [ht_neg, hScaledRankLe]
+  have hHtNegZero : ht (-j) = 0 := by rw [ht_neg, hHtJZero]
   have hQ (i : Fin 2) : BivariatePolynomialBound (g + 2) (Q i) := by
     fin_cases i
-    exacts [linear_poly_bounded hc hScaledRankLe, linear_poly_bounded hc hHtNegZero]
+    exacts [linear_poly_bounded hc hHtJZero, linear_poly_bounded hc hHtNegZero]
   have hQ' (i : Fin 2) : BivariatePolynomialBound (g + 2) (Q' i) := by
     fin_cases i
-    exacts [linear_poly_bounded hc hHtNegZero, linear_poly_bounded hc hScaledRankLe]
+    exacts [linear_poly_bounded hc hHtNegZero, linear_poly_bounded hc hHtJZero]
   set K := bind₁ Q P with hKDef
-  have hK := hPairBound3 (g + 2) F P Q hPb hQ
-  have hMapEq44 : map (τ : F →+* F) K = bind₁ Q' P := by
-    have hQMap : (fun i => map (τ : F →+* F) (Q i)) = Q' := by
+  have hK := hPairBound (g + 2) F P Q hPb hQ
+  have hMapK : map (τ : F →+* F) K = bind₁ Q' P := by
+    have hMapQ : (fun i => map (τ : F →+* F) (Q i)) = Q' := by
       funext i
       fin_cases i <;> simp [hQDef, hFactorsDef, hτ]
-    rw [hKDef, map_bind₁, hPEq, map_map, hQMap, RingHom.ext_int ((τ : F →+* F).comp _) _]
-  have hK' := hPairBound3 (g + 2) F P Q' hPb hQ'
-  rw [← hMapEq44] at hK'
+    rw [hKDef, map_bind₁, hPEq, map_map, hMapQ, RingHom.ext_int ((τ : F →+* F).comp _) _]
+  have hK' := hPairBound (g + 2) F P Q' hPb hQ'
+  rw [← hMapK] at hK'
   obtain ⟨A, B, hAB⟩ := mvpoly_split_rat_parts hF hj K
   have hCoeffK (m : Fin 2 →₀ ℕ) : K.coeff m = (A.coeff m : F) + j * B.coeff m := by
     rw [hAB]
@@ -198,20 +198,20 @@ theorem norm_form_polynomial_bound : ExceptionalDescentReduction := by
   have h2 := Real.log_two_lt_d9
   have hcoeff (m : Fin 2 →₀ ℕ) :
       ht ((A.coeff m : ℚ) : F) ≤ (N : ℕ) ∧ ht ((B.coeff m : ℚ) : F) ≤ (N : ℕ) := by
-    have hTau3 : τ (K.coeff m) = A.coeff m - j * B.coeff m := by
+    have hTauCoeff : τ (K.coeff m) = A.coeff m - j * B.coeff m := by
       rw [hCoeffK]
       simp [map_ratCast, hτ]
       ring
     have e1 : ((A.coeff m : ℚ) : F) = (K.coeff m + τ (K.coeff m)) / 2 := by
-      rw [hTau3, hCoeffK]
+      rw [hTauCoeff, hCoeffK]
       ring
     have e2 : ((B.coeff m : ℚ) : F) = (K.coeff m - τ (K.coeff m)) / (2 * j) := by
-      rw [hTau3, hCoeffK]
+      rw [hTauCoeff, hCoeffK]
       field_simp
       ring
-    have k1_2 := hK.2 m
-    have k2 : ht (τ (K.coeff m)) ≤ G (g + 2) := by simpa [coeff_map] using hK'.2 m
-    have hLower8 := ht_mul_le (2 : F) j
+    have hKCoeff := hK.2 m
+    have hHtTauCoeff : ht (τ (K.coeff m)) ≤ G (g + 2) := by simpa [coeff_map] using hK'.2 m
+    have hTwoRel := ht_mul_le (2 : F) j
     rw [hNSpec, e1, e2]
     push_cast
     constructor
@@ -221,8 +221,8 @@ theorem norm_form_polynomial_bound : ExceptionalDescentReduction := by
         ht_sub_le (K.coeff m) (τ (K.coeff m)), height_two_eq_log_two (F := F)]
   have hsupp (m : Fin 2 →₀ ℕ) (hm : K.coeff m = 0) : A.coeff m = 0 ∧ B.coeff m = 0 :=
     rat_parts_eq_zero hj ((hCoeffK m).symm.trans hm)
-  have hK4 : eval ![(x : F), y] K = 0 := by
-    have hWitness : (fun i => eval ![(x : F), y] (Q i)) =
+  have hEvalK : eval ![(x : F), y] K = 0 := by
+    have hEvalQ : (fun i => eval ![(x : F), y] (Q i)) =
         ![(x : F) + c + j * y, (x : F) + c - j * y] := by
       funext i
       fin_cases i
@@ -232,30 +232,30 @@ theorem norm_form_polynomial_bound : ExceptionalDescentReduction := by
     change eval₂Hom (RingHom.id F) _ (bind₁ Q P) = 0
     rw [eval₂Hom_bind₁]
     change eval (fun i => eval ![(x : F), y] (Q i)) P = 0
-    rw [hWitness, hPEq, eval_map, ← hEstimate11, aeval_def, algebraMap_int_eq]
-  rw [hAB, map_add, map_mul, eval_C, eval_map_rat_cast_pair, eval_map_rat_cast_pair] at hK4
-  have hxy := rat_parts_eq_zero hj hK4
+    rw [hEvalQ, hPEq, eval_map, ← hEstimate, aeval_def, algebraMap_int_eq]
+  rw [hAB, map_add, map_mul, eval_C, eval_map_rat_cast_pair, eval_map_rat_cast_pair] at hEvalK
+  have hxy := rat_parts_eq_zero hj hEvalK
   have hK0 : K ≠ 0 := bind_conj_linear_ne_zero hj0 _ hP0
-  have hdeg (R : MvPolynomial (Fin 2) ℚ) (hR : ∀ m, K.coeff m = 0 → R.coeff m = 0) :
+  have hCoeffSupp (R : MvPolynomial (Fin 2) ℚ) (hR : ∀ m, K.coeff m = 0 → R.coeff m = 0) :
       R.totalDegree ≤ 3 ^ N := by
     refine le_trans (Finset.sup_mono fun m hm => ?_) (hK.1.trans ?_)
     · exact mem_support_iff.2 fun h => mem_support_iff.1 hm (hR m h)
     · exact (Nat.lt_pow_self (by norm_num : 1 < 3)).le.trans' (by omega)
-  have hHtRel (q : ℚ) (h : ht (q : F) ≤ (N : ℕ)) : RatHeightBound (3 ^ N) q := (hResult2 F q N).2 h
+  have hHtBound (q : ℚ) (h : ht (q : F) ≤ (N : ℕ)) : RatHeightBound (3 ^ N) q := (hResult F q N).2 h
   have hex : Exceptional2 (G (3 ^ N)) ![x, y] := by
     by_cases hA : A = 0
     · have hB : B ≠ 0 := fun hB => hK0 (by rw [hAB, hA, hB]; simp)
-      exact hNotBounded (3 ^ N) B hB (hdeg B fun m h => (hsupp m h).2)
-        (fun m => hHtRel _ (hcoeff m).2) ![x, y] hxy.2
-    · exact hNotBounded (3 ^ N) A hA (hdeg A fun m h => (hsupp m h).1)
-        (fun m => hHtRel _ (hcoeff m).1) ![x, y] hxy.1
+      exact hNotBounded (3 ^ N) B hB (hCoeffSupp B fun m h => (hsupp m h).2)
+        (fun m => hHtBound _ (hcoeff m).2) ![x, y] hxy.2
+    · exact hNotBounded (3 ^ N) A hA (hCoeffSupp A fun m h => (hsupp m h).1)
+        (fun m => hHtBound _ (hcoeff m).1) ![x, y] hxy.1
   have hG := hGG'.1
   have h1 : g + 2 ≤ G^[1] g := hG.add_two_le_growth g
-  have hThousand : 1000 ≤ G^[2] g := hG.thousand_le_iterate g
+  have hThousandLe : 1000 ≤ G^[2] g := hG.thousand_le_iterate g
   have hb2 : G (g + 2) ≤ G^[2] g := hG.growth_le_step h1
-  have hBBound : 2 * G (g + 2) ≤ G^[3] g := hG.val_prod_le_add (by omega) hb2
-  have hProductEstimate : N ≤ G^[4] g := hG.val_add_le hBBound (hG.up (by omega : 2 ≤ G^[2] g) (by norm_num))
-  have hMulLe3 : 3 ^ N ≤ G^[5] g := hG.twice_pow_le (hG.up (by omega : 3 ≤ G^[2] g) (by norm_num)) hProductEstimate
-  exact exceptional_of_le hex (hGG'.le (hG.growth_le_step hMulLe3) (by norm_num))
+  have hTwoGLe : 2 * G (g + 2) ≤ G^[3] g := hG.val_prod_le_add (by omega) hb2
+  have hNLe : N ≤ G^[4] g := hG.val_add_le hTwoGLe (hG.up (by omega : 2 ≤ G^[2] g) (by norm_num))
+  have hThreePowLe : 3 ^ N ≤ G^[5] g := hG.twice_pow_le (hG.up (by omega : 3 ≤ G^[2] g) (by norm_num)) hNLe
+  exact exceptional_of_le hex (hGG'.le (hG.growth_le_step hThreePowLe) (by norm_num))
 
 end ArithmeticResults.HomogeneousMap

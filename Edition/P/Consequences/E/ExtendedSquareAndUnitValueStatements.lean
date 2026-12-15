@@ -10,7 +10,7 @@ public import P.Consequences.E.ExceptionalLociForUnitsAndPowerfulValues
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open Polynomial StatementData
 
@@ -34,4 +34,4 @@ def EndpointExclusionToNonsquareRun : Prop := ArithmeticResults.UniformSeparable
 
 def PairHeightToIntegralUnitLocus : Prop := PairHeightConjecture → IntegralUnitLocusNonmultiple
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

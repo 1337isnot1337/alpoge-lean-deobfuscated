@@ -37,13 +37,12 @@ private def initialSumProductState (σ : Type) [Fintype σ] : SumProductState σ
   R := fun _ => 0
 
 private theorem initial_sum_product_state_size (σ : Type) [Fintype σ] (g : ℕ) : (initialSumProductState σ).Size2 g :=
-  ⟨by show Fintype.card Empty ≤ g; rw [Fintype.card_eq_zero]; exact Nat.zero_le g, fun j => j.elim, fun _ =>
-      ⟨by simp [initialSumProductState], by simp [initialSumProductState]⟩⟩
+  ⟨by show Fintype.card Empty ≤ g; rw [Fintype.card_eq_zero]; exact Nat.zero_le g, fun j => j.elim, fun _ => ⟨by simp [initialSumProductState], by simp [initialSumProductState]⟩⟩
 
 private theorem initial_state_height_conductor_bound {σ F : Type} [Fintype σ] [Field F] (t : σ → F) :
     (initialSumProductState σ).FieldInequalityAt (fun j => j.elim) t :=
   ⟨⟨fun i => i.elim, fun _ _ _ => funext fun i => i.elim⟩,
-    ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun _ hWitness _ => funext fun l => hWitness l (Finset.mem_univ l)⟩⟩
+    ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun _ hPointwise _ => funext fun l => hPointwise l (Finset.mem_univ l)⟩⟩
 
 private theorem iterate_shifted_iterate_le_jump {G : ℕ → ℕ} (hG : Good G) {g d k : ℕ} (hk : k ≤ g) :
     G^[k + 1] (G^[g] g + d) ≤ jump2 G (g + d) := by
@@ -61,9 +60,9 @@ private theorem succ_iterate_le_jump {G : ℕ → ℕ} (hG : Good G) {g i : ℕ}
   hG.iterate_le_jump (by have := hG.add_le_iterate 99 g; omega)
 
 theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep := by
-  intro G G' hIndexJ level g σ ν _ _ _ _ ρ hcard hρ F _ _ x v hT hV hH
-  have hG := hIndexJ.1
-  have hBaseProductFormula : ∀ b, jump2 G b ≤ G' b := fun b => by simpa using hIndexJ.2 b
+  intro G G' hLift level g σ ν _ _ _ _ ρ hcard hρ F _ _ x v hT hV hH
+  have hG := hLift.1
+  have hLiftLe : ∀ b, jump2 G b ≤ G' b := fun b => by simpa using hLift.2 b
   have hD : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (discr_ne_zero F)
@@ -75,7 +74,7 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
   have hm : ∀ k ≤ g, (G (G^[k] E) : ℝ) * (1 + Real.log |(discr F : ℝ)|) ≤ ∑ l, ht (x l) := fun k hk => by
     refine le_trans (mul_le_mul_of_nonneg_right ?_ hD) hH
     have : G (G^[k] E) ≤ G' (g + finrank ℚ F) := by
-      rw [← Function.iterate_succ_apply' G k E, hE]; exact (iterate_shifted_iterate_le_jump hG hk).trans (hBaseProductFormula _)
+      rw [← Function.iterate_succ_apply' G k E, hE]; exact (iterate_shifted_iterate_le_jump hG hk).trans (hLiftLe _)
     exact_mod_cast this
   have hpos : ∀ k, (0 : ℝ) < G^[k] E := fun k => by
     have := hG.le_growth_iterate k E
@@ -98,23 +97,22 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
     intro k
     induction k with
     | zero =>
-      intro i S c hk hT0 hi hS hc hcj
+      intro i S c hk hInv hi hS hc hcj
       rcases step 0 i S c hk hi hS hc hcj with h | ⟨S', c', -, -, -, hlt⟩
       · exact exceptional_mono (hG.iterate_growth_le_tower (by omega) le_rfl) h
       · omega
     | succ k ih =>
-      intro i S c hk hT2 hi hS hc hcj
-      rcases step (k + 1) i S c hk hi hS hc hcj with h | ⟨S', c', hS', hc', hcNormLt, hlt⟩
+      intro i S c hk hInv2 hi hS hc hcj
+      rcases step (k + 1) i S c hk hi hS hc hcj with h | ⟨S', c', hS', hc', hStepLe15, hlt⟩
       · exact exceptional_mono (hG.iterate_growth_le_tower (by omega) le_rfl) h
       refine ih (i + 1) S' c' (by omega) (by omega) (by omega) hS' hc' fun j => ?_
-      have hNonzero := (hpos (k + 1)).ne'
+      have hPosNe := (hpos (k + 1)).ne'
       rw [← Function.iterate_succ_apply' G k E]
       calc (G^[k + 1] E : ℝ) * ht (c' j) ≤ (G^[k + 1] E : ℝ) * (1 / (G^[k + 1] E : ℝ) * ∑ l, ht (x l)) :=
-            mul_le_mul_of_nonneg_left (hcNormLt j) (hpos _).le
+            mul_le_mul_of_nonneg_left (hStepLe15 j) (hpos _).le
         _ = ∑ l, ht (x l) := by field_simp
   have h0 := key (Fintype.card σ) 0 (initialSumProductState σ) (fun j => j.elim) hσ (by simp [initialSumProductState])
-    (by simpa [initialSumProductState] using hσ) (initial_sum_product_state_size σ _)
-        (initial_state_height_conductor_bound _) (fun j => j.elim)
-  exact exceptional_mono ((succ_iterate_le_jump hG le_rfl).trans (hBaseProductFormula g)) h0
+    (by simpa [initialSumProductState] using hσ) (initial_sum_product_state_size σ _) (initial_state_height_conductor_bound _) (fun j => j.elim)
+  exact exceptional_mono ((succ_iterate_le_jump hG le_rfl).trans (hLiftLe g)) h0
 
 end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent

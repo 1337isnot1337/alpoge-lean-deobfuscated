@@ -54,11 +54,11 @@ private theorem exists_bounded_relation_of_alg_of_size {τ K : Type} [Field K] [
     {g : ℕ} {x : K} (hx : AlgOfSize2 g y x) : ∃ (d : ℕ) (p : ℕ → MvPolynomial τ ℤ), 0 < d ∧ d ≤ g ∧
       (∀ i, (p i).totalDegree ≤ g ∧ coeffNatAbsSum5 (p i) ≤ 2 ^ g) ∧ aeval y (p d) ≠ 0 ∧
       ∑ i ∈ range (d + 1), aeval y (p i) * x ^ i = 0 := by
-  obtain ⟨H, hHNonneg, ⟨hIndexWeightEq, hLamBound2⟩, homogeneousEvaluation⟩ := hx
+  obtain ⟨H, hHNe16, ⟨hIndexWeightEq, hHeightLe58⟩, homogeneousEvaluation⟩ := hx
   set W := optionEquivLeft ℤ τ H with hW
-  have hWNeZero : W ≠ 0 := by simpa [hW] using hHNonneg
+  have hWNe : W ≠ 0 := by simpa [hW] using hHNe16
   have hlead : aeval y W.leadingCoeff ≠ 0 := fun h =>
-    hWNeZero (Polynomial.leadingCoeff_eq_zero.1 (eq_zero_of_aeval_int_eq_zero hy h))
+    hWNe (Polynomial.leadingCoeff_eq_zero.1 (eq_zero_of_aeval_int_eq_zero hy h))
   have hsum := aeval_eq_sum_option_equiv_left_coeff y x H
   rw [homogeneousEvaluation] at hsum
   refine ⟨W.natDegree, W.coeff, ?_, ?_, fun i => ⟨?_, ?_⟩, hlead, hsum.symm⟩
@@ -71,7 +71,7 @@ private theorem exists_bounded_relation_of_alg_of_size {τ K : Type} [Field K] [
   · rw [hW, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree _ _).trans hIndexWeightEq
   · exact (totalDegree_coeff_optionEquivLeft_le ℤ τ _ _).trans hIndexWeightEq
-  · exact (coeff_l1_norm_coeff_option_equiv_left_le2 H i).trans hLamBound2
+  · exact (coeff_l1_norm_coeff_option_equiv_left_le2 H i).trans hHeightLe58
 
 private theorem coeff_l1_norm_sub_le {τ : Type} (P Q : MvPolynomial τ ℤ) : coeffNatAbsSum5 (P - Q) ≤ coeffNatAbsSum5 P + coeffNatAbsSum5 Q := by
   rw [sub_eq_add_neg]
@@ -83,7 +83,7 @@ private theorem exists_bounded_scaled_pow_reduction2 {τ K : Type} [CommRing K] 
     ∃ c : ℕ → MvPolynomial τ ℤ, (∀ j, (c j).totalDegree ≤ k * g ∧ coeffNatAbsSum5 (c j) ≤ 2 ^ ((g + 1) * k)) ∧
       aeval y (p d) ^ k * x ^ k = ∑ j ∈ range d, aeval y (c j) * x ^ j := by
   obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
-  have hSumZero3 : ∑ j ∈ range (e + 1), aeval y (p j) * x ^ j = -(aeval y (p (e + 1)) * x ^ (e + 1)) := by
+  have hRelSum : ∑ j ∈ range (e + 1), aeval y (p j) * x ^ j = -(aeval y (p (e + 1)) * x ^ (e + 1)) := by
     rw [sum_range_succ] at hrel
     linear_combination hrel
   induction k with
@@ -124,7 +124,7 @@ private theorem exists_bounded_scaled_pow_reduction2 {τ K : Type} [CommRing K] 
           (if j = 0 then 0 else aeval y a * aeval y (c (j - 1)) * x ^ j) - aeval y (c e) * (aeval y (p j) * x ^ j) := by
         intro j
         split_ifs <;> simp [map_sub, map_mul] <;> ring
-      rw [sum_congr rfl (fun j _ => h1 j), sum_sub_distrib, ← mul_sum, hSumZero3, sum_range_succ']
+      rw [sum_congr rfl (fun j _ => h1 j), sum_sub_distrib, ← mul_sum, hRelSum, sum_range_succ']
       simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel, add_zero]
       calc aeval y a ^ (k + 1) * x ^ (k + 1) = aeval y a * x * (aeval y a ^ k * x ^ k) := by ring
         _ = aeval y a * x * ∑ j ∈ range (e + 1), aeval y (c j) * x ^ j := by rw [heq]
@@ -141,7 +141,7 @@ private theorem exists_common_denominator_reductions {τ K : Type} [Field K] [Ch
       aeval y a ≠ 0 ∧ (∀ k j, (f k j).totalDegree ≤ (g + 1) * D ∧ coeffNatAbsSum5 (f k j) ≤ 2 ^ ((g + 1) * D)) ∧
       ∀ k ≤ D, aeval y a ^ D * x ^ k = ∑ j : Fin g, aeval y (f k j) * x ^ (j : ℕ) := by
   classical
-  obtain ⟨d, p, hd, third_joint_of_generation_and_bounds, hp, ha, hrel⟩ := exists_bounded_relation_of_alg_of_size hy hx
+  obtain ⟨d, p, hd, hpLead, hp, ha, hrel⟩ := exists_bounded_relation_of_alg_of_size hy hx
   choose c hc heq using exists_bounded_scaled_pow_reduction2 y x p hd hp hrel
   refine ⟨p d, fun k j => if k ≤ D ∧ j < d then p d ^ (D - k) * c k j else 0, ha, fun k j => ?_, fun k hk => ?_⟩
   · dsimp only
@@ -164,19 +164,19 @@ private theorem exists_common_denominator_reductions {τ K : Type} [Field K] [Ch
     · simp [coeff_l1_norm_zero]
   · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hk
     rw [Fin.sum_univ_eq_sum_range (fun j => aeval y (if k ≤ k + r ∧ j < d then p d ^ (k + r - k) * c k j else 0) * x ^ j)]
-    rw [← sum_subset (range_subset_range.2 third_joint_of_generation_and_bounds) (fun j _ hj => by
+    rw [← sum_subset (range_subset_range.2 hpLead) (fun j _ hj => by
       simp only [show ¬(k ≤ k + r ∧ j < d) from fun h => hj (mem_range.2 h.2), ↓reduceIte, map_zero, zero_mul])]
     rw [Nat.add_sub_cancel_left, pow_add, mul_comm (aeval y (p d) ^ k), mul_assoc, heq k, mul_sum]
     refine sum_congr rfl fun j hj => ?_
-    have hjBound2 := mem_range.1 hj
-    simp only [Nat.le_add_right, hjBound2, and_self, ↓reduceIte, map_mul, map_pow, mul_assoc]
+    have hjLt := mem_range.1 hj
+    simp only [Nat.le_add_right, hjLt, and_self, ↓reduceIte, map_mul, map_pow, mul_assoc]
 
 attribute [local instance] Matrix.seminormedAddCommGroup in
 private theorem exists_small_nonzero_int_kernel_vector {ρ β : Type} [Fintype ρ] [Fintype β] (M : Matrix ρ β ℤ) (S : ℕ)
     (hM : ∀ i j, (M i j).natAbs ≤ 2 ^ S) (h0 : 0 < Fintype.card ρ) (h2 : 2 * Fintype.card ρ ≤ Fintype.card β) :
     ∃ t : β → ℤ, t ≠ 0 ∧ M.mulVec t = 0 ∧ ∀ j, (t j).natAbs ≤ Fintype.card β * 2 ^ S := by
-  obtain ⟨t, hScalarCondition, htBound, hn⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le M (by omega) h0
-  refine ⟨t, hScalarCondition, htBound, fun j => ?_⟩
+  obtain ⟨t, hScalarCondition, hMulVec12, hn⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le M (by omega) h0
+  refine ⟨t, hScalarCondition, hMulVec12, fun j => ?_⟩
   have hS : (1 : ℝ) ≤ 2 ^ S := one_le_pow₀ (by norm_num)
   have hA : ‖M‖ ≤ 2 ^ S := (Matrix.norm_le_iff (by positivity)).2 fun i j => by
     have h : ((M i j).natAbs : ℝ) ≤ 2 ^ S := by exact_mod_cast hM i j
@@ -184,14 +184,14 @@ private theorem exists_small_nonzero_int_kernel_vector {ρ β : Type} [Fintype �
   have hn1 : (1 : ℝ) ≤ Fintype.card β := by exact_mod_cast (by omega : 1 ≤ Fintype.card β)
   have hbase : (1 : ℝ) ≤ Fintype.card β * max 1 ‖M‖ := one_le_mul_of_one_le_of_one_le hn1 (le_max_left _ _)
   have h2' : (2 : ℝ) * Fintype.card ρ ≤ Fintype.card β := by exact_mod_cast h2
-  have hExp : (Fintype.card ρ : ℝ) / ((Fintype.card β : ℝ) - Fintype.card ρ) ≤ 1 :=
+  have hRatioLe : (Fintype.card ρ : ℝ) / ((Fintype.card β : ℝ) - Fintype.card ρ) ≤ 1 :=
     div_le_one_of_le₀ (by linarith) (by linarith)
-  have ht : ‖t‖ ≤ Fintype.card β * 2 ^ S := hn.trans ((Real.rpow_le_rpow_of_exponent_le hbase hExp).trans
+  have ht : ‖t‖ ≤ Fintype.card β * 2 ^ S := hn.trans ((Real.rpow_le_rpow_of_exponent_le hbase hRatioLe).trans
     (by rw [Real.rpow_one]; exact mul_le_mul_of_nonneg_left (max_le hS hA) (by positivity)))
-  have derivation_kernel_bound : |((t j : ℤ) : ℝ)| ≤ Fintype.card β * 2 ^ S := by
+  have htBound2 : |((t j : ℤ) : ℝ)| ≤ Fintype.card β * 2 ^ S := by
     have := (norm_le_pi_norm t j).trans ht
     rwa [Int.norm_eq_abs] at this
-  have h : ((t j).natAbs : ℝ) ≤ Fintype.card β * 2 ^ S := by rw [Nat.cast_natAbs, Int.cast_abs]; exact derivation_kernel_bound
+  have h : ((t j).natAbs : ℝ) ≤ Fintype.card β * 2 ^ S := by rw [Nat.cast_natAbs, Int.cast_abs]; exact htBound2
   exact_mod_cast h
 
 private theorem nat_abs_coeff_le_coeff_l1_norm3 {τ : Type} (P : MvPolynomial τ ℤ) (s : τ →₀ ℕ) : (P.coeff s).natAbs ≤ coeffNatAbsSum5 P := by
@@ -259,12 +259,12 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
   choose a f ha hf heq using fun l => exists_common_denominator_reductions E.indep (hz l) D
   set B := m * ((g + 1) * D) with hB
   set Q : (ι → Fin (D + 1)) → (ι → Fin g) → MvPolynomial E.τ ℤ := fun α β => ∏ l, f l (α l) (β l) with hQ
-  have hDegBound2 : ∀ α β, (Q α β).totalDegree ≤ B := fun α β =>
+  have hQDeg : ∀ α β, (Q α β).totalDegree ≤ B := fun α β =>
     (totalDegree_finsetProd _ _).trans ((sum_le_sum fun l _ => (hf l _ _).1).trans (by simp [hB, hm]))
   have hQBound29 : ∀ α β, coeffNatAbsSum5 (Q α β) ≤ 2 ^ B := fun α β =>
     (coeff_l1_norm_prod_le _ _).trans ((prod_le_prod fun l _ => (hf l _ _).2).trans
       (by rw [prod_const, card_univ, ← pow_mul, mul_comm]))
-  have hAux : ∀ α : ι → Fin (D + 1), (∏ l, aeval E.y (a l)) ^ D * ∏ l, z l ^ (α l : ℕ) =
+  have hProdEq : ∀ α : ι → Fin (D + 1), (∏ l, aeval E.y (a l)) ^ D * ∏ l, z l ^ (α l : ℕ) =
       ∑ β : ι → Fin g, aeval E.y (Q α β) * ∏ l, z l ^ (β l : ℕ) := by
     intro α
     rw [← prod_pow, ← prod_mul_distrib,
@@ -279,9 +279,9 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
     simp [Fintype.card_prod, hm, hn]
   have hcols : Fintype.card (ι → Fin (D + 1)) = (D + 1) ^ m := by simp [hm]
   have h2 := twice_scaled_pow_le_succ_pow2 hg hι hlt hD
-  obtain ⟨t, hScalarCondition, htBound, htBound5⟩ := exists_small_nonzero_int_kernel_vector M B (fun r α => (nat_abs_coeff_le_coeff_l1_norm3 _ _).trans (hQBound29 _ _))
+  obtain ⟨t, hScalarCondition, hMulVec12, htProp⟩ := exists_small_nonzero_int_kernel_vector M B (fun r α => (nat_abs_coeff_le_coeff_l1_norm3 _ _).trans (hQBound29 _ _))
     (by rw [hrows]; positivity) (by rw [hrows, hcols]; exact h2)
-  rw [hcols] at htBound5
+  rw [hcols] at htProp
   have hR : ∀ β, ∑ α, C (t α) * Q α β = 0 := by
     intro β
     ext s
@@ -291,13 +291,13 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
     by_cases hs : ∀ i, s i ≤ B
     · set γ : E.τ → Fin (B + 1) := fun i => ⟨s i, Nat.lt_succ_of_le (hs i)⟩
       have hγ : mono γ = s := by ext i; simp [hmono, γ]
-      have h := congrFun htBound (β, γ)
+      have h := congrFun hMulVec12 (β, γ)
       simp only [Matrix.mulVec, dotProduct, hM, hγ, Pi.zero_apply] at h
       rw [← h]
       exact sum_congr rfl fun α _ => mul_comm _ _
     · obtain ⟨i, hi⟩ : ∃ i, B < s i := by simpa using hs
       refine sum_eq_zero fun α _ => ?_
-      rw [coeff_eq_zero_of_totalDegree_lt ((hDegBound2 α β).trans_lt (hi.trans_le (exponent_le_sum s i))), mul_zero]
+      rw [coeff_eq_zero_of_totalDegree_lt ((hQDeg α β).trans_lt (hi.trans_le (exponent_le_sum s i))), mul_zero]
   set mono' : (ι → Fin (D + 1)) → (ι →₀ ℕ) := fun α => Finsupp.equivFunOnFinite.symm fun l => (α l : ℕ) with hMonomialAux
   have hinj : Function.Injective mono' := by
     intro α α' h
@@ -309,20 +309,20 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
     refine sum_congr rfl fun α _ => ?_
     rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun l => pow_zero _)]
     simp [hMonomialAux]
-  have hNonneg : (∏ l, aeval E.y (a l)) ^ D ≠ 0 := pow_ne_zero _ (prod_ne_zero_iff.2 fun l _ => ha l)
-  have hZeroTerm : aeval z H = 0 := by
-    refine (mul_right_inj' hNonneg).1 ?_
+  have hProdNe : (∏ l, aeval E.y (a l)) ^ D ≠ 0 := pow_ne_zero _ (prod_ne_zero_iff.2 fun l _ => ha l)
+  have hEvalZero : aeval z H = 0 := by
+    refine (mul_right_inj' hProdNe).1 ?_
     rw [mul_zero, homogeneousEvaluation, mul_sum]
     calc ∑ α, (∏ l, aeval E.y (a l)) ^ D * ((t α : E.K) * ∏ l, z l ^ (α l : ℕ))
         = ∑ α, (t α : E.K) * ∑ β : ι → Fin g, aeval E.y (Q α β) * ∏ l, z l ^ (β l : ℕ) :=
-          sum_congr rfl fun α _ => by rw [← hAux α]; ring
+          sum_congr rfl fun α _ => by rw [← hProdEq α]; ring
       _ = ∑ β : ι → Fin g, aeval E.y (∑ α, C (t α) * Q α β) * ∏ l, z l ^ (β l : ℕ) := by
           simp only [mul_sum, map_sum, map_mul, sum_mul]
           rw [sum_comm]
           exact sum_congr rfl fun β _ => sum_congr rfl fun α _ => by rw [aeval_C, algebraMap_int_eq, eq_intCast]; ring
       _ = 0 := sum_eq_zero fun β _ => by rw [hR β, map_zero, zero_mul]
   obtain ⟨α₀, hα₀⟩ := Function.ne_iff.1 hScalarCondition
-  have hHNonneg : H ≠ 0 := by
+  have hHNe16 : H ≠ 0 := by
     intro h
     apply hα₀
     have hc : H.coeff (mono' α₀) = 0 := by rw [h]; rfl
@@ -338,18 +338,18 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
       _ = m * D := by simp [hm]
       _ ≤ g * (g + 3) * D := Nat.mul_le_mul_right D (by nlinarith)
       _ ≤ G' g := hsize
-  have hLamBound2 : coeffNatAbsSum5 H ≤ 2 ^ G' g := by
-    have hBoundD : (D + 1) ^ m ≤ 2 ^ (D * m) := by
+  have hHeightLe58 : coeffNatAbsSum5 H ≤ 2 ^ G' g := by
+    have hPowLe : (D + 1) ^ m ≤ 2 ^ (D * m) := by
       rw [pow_mul]
       exact Nat.pow_le_pow_left (Nat.lt_two_pow_self) m
     calc coeffNatAbsSum5 H ≤ ∑ α, coeffNatAbsSum5 (monomial (mono' α) (t α)) := coeff_l1_norm_sum_le _ _
       _ = ∑ α, (t α).natAbs := sum_congr rfl fun α _ => coeff_l1_norm_monomial _ _
-      _ ≤ ∑ _α : ι → Fin (D + 1), (D + 1) ^ m * 2 ^ B := sum_le_sum fun α _ => htBound5 α
+      _ ≤ ∑ _α : ι → Fin (D + 1), (D + 1) ^ m * 2 ^ B := sum_le_sum fun α _ => htProp α
       _ = (D + 1) ^ m * ((D + 1) ^ m * 2 ^ B) := by rw [sum_const, card_univ, hcols, smul_eq_mul]
-      _ ≤ 2 ^ (D * m) * (2 ^ (D * m) * 2 ^ B) := Nat.mul_le_mul hBoundD (Nat.mul_le_mul_right _ hBoundD)
+      _ ≤ 2 ^ (D * m) * (2 ^ (D * m) * 2 ^ B) := Nat.mul_le_mul hPowLe (Nat.mul_le_mul_right _ hPowLe)
       _ = 2 ^ (m * D * (g + 3)) := by rw [← pow_add, ← pow_add, hB]; ring_nf
       _ ≤ 2 ^ G' g := Nat.pow_le_pow_right (by norm_num) ((Nat.mul_le_mul_right _
           (Nat.mul_le_mul_right D hι)).trans (le_of_eq_of_le (by ring) hsize))
-  exact ⟨H, hHNonneg, ⟨hIndexWeightEq, hLamBound2⟩, hZeroTerm⟩
+  exact ⟨H, hHNe16, ⟨hIndexWeightEq, hHeightLe58⟩, hEvalZero⟩
 
 end ArithmeticCore.V.Vojta.Size2

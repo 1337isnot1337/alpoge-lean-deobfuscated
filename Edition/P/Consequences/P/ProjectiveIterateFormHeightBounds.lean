@@ -49,10 +49,10 @@ private theorem bound_sub_scalar_mul {s g : ℕ} {A B : MvPolynomial (Fin 2) F} 
     linarith
 
 theorem derive_iterate_fiber_poly_bound : IterateHeightFromSubstitution := by
-  intro G G' hIndexJ hD hC g F _ _ d f β i hf hβ hi
-  have hG := hIndexJ.1
-  have hJump : G^[99] (G^[i] (g + 1)) ≤ G' g := by
-    refine (hG.iterate_growth_bound2 (x := fun j => G^[j] (g + 1)) ?_ ?_ fun j _ => ?_).trans (hIndexJ.2 g)
+  intro G G' hGrowth hD hC g F _ _ d f β i hf hβ hi
+  have hG := hGrowth.1
+  have hIterLe : G^[99] (G^[i] (g + 1)) ≤ G' g := by
+    refine (hG.iterate_growth_bound2 (x := fun j => G^[j] (g + 1)) ?_ ?_ fun j _ => ?_).trans (hGrowth.2 g)
     · exact hi.trans (hG.le_growth_iterate 97 g)
     · have := hG.add_le_iterate 99 g
       simp only [Function.iterate_zero_apply]

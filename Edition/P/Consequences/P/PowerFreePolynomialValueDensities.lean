@@ -17,7 +17,7 @@ open Polynomial Finset
 
 def IsPowerFree (k : ℕ) (m : ℤ) : Prop := m ≠ 0 ∧ ∀ p : ℕ, p.Prime → ¬ (p : ℤ) ^ k ∣ m
 
-section DimensionSection
+section Helpers20
 
 variable {n : ℕ}
 
@@ -52,7 +52,7 @@ def UniformLargeSquareBoxBound (F : MvPolynomial (Fin n) ℤ) : Prop :=
   ∀ η > (0 : ℝ), ∀ δ > (0 : ℝ), ∃ z : ℕ, ∃ X₀ : ℝ, ∀ X ≥ X₀, ∀ a b : Fin n → ℤ,
     AdmissibleBox X η a b → (largePrimeSquareCount F z a b : ℝ) ≤ δ * #(Icc a b)
 
-end DimensionSection
+end Helpers20
 
 def toOneVarMvPolynomial (f : ℤ[X]) : MvPolynomial (Fin 1) ℤ :=
   Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) f

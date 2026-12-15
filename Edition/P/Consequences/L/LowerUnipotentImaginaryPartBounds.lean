@@ -19,16 +19,16 @@ theorem coe_lower_unipotent_smul (M : ℕ) (τ : ℍ) :
 
 theorem mul_im_le_norm_denom (M : ℕ) (τ : ℍ) : (M : ℝ) * τ.im ≤ ‖(M : ℂ) * τ + 1‖ := by
   have h := Complex.abs_im_le_norm ((M : ℂ) * τ + 1)
-  have hMapAux4 : ((M : ℂ) * τ + 1).im = (M : ℝ) * τ.im := by simp
-  rw [hMapAux4, abs_of_nonneg (by positivity)] at h
+  have hImEq12 : ((M : ℂ) * τ + 1).im = (M : ℝ) * τ.im := by simp
+  rw [hImEq12, abs_of_nonneg (by positivity)] at h
   exact h
 
 private theorem im_smul_eq (M : ℕ) (τ : ℍ) :
     (lowerUnipotent3 M • τ : ℍ).im = τ.im / Complex.normSq ((M : ℂ) * τ + 1) := by
   rw [← UpperHalfPlane.coe_im, coe_lower_unipotent_smul, Complex.div_im]
-  have hTailBound : ((M : ℂ) * τ + 1).re = (M : ℝ) * τ.re + 1 := by simp
-  have hMapAux4 : ((M : ℂ) * τ + 1).im = (M : ℝ) * τ.im := by simp
-  rw [hTailBound, hMapAux4, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re]
+  have hRe : ((M : ℂ) * τ + 1).re = (M : ℝ) * τ.re + 1 := by simp
+  have hImEq12 : ((M : ℂ) * τ + 1).im = (M : ℝ) * τ.im := by simp
+  rw [hRe, hImEq12, UpperHalfPlane.coe_im, UpperHalfPlane.coe_re]
   field_simp
   ring
 

@@ -10,7 +10,7 @@ import P.PrimeCoordinates.T.ThresholdBranchWeights
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 namespace ShiftedParameterComparison
@@ -99,9 +99,9 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
         hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 := by
     rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp (w := fun v => _ ⊞₂ _) fun v => congrArg₂ (· ⊞₂ ·) (label v) (ext v),
         WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp ext]
-    refine (hx.fibreInterp_add_fixed hEtaAux hG hA _ hi _ (fun v hWitness => ?_) _).trans
+    refine (hx.fibreInterp_add_fixed hEtaAux hG hA _ hi _ (fun v hv => ?_) _).trans
         (congrArg (· ⊞₂ _) hu.symm)
-    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.branchSpace p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.threeBranchMatrices] using hWitness
+    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.branchSpace p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.threeBranchMatrices] using hv
     exact (ext i).symm ▸ hc i
   set U := hDataZ p (fun v => (sampleDegrees v : ℤ))
     (fun v => l • L.G (j + 1) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (L.G j).up (j + 1) A₂) 6
@@ -115,7 +115,7 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
   obtain ⟨hComboNondegenerate, -, iL⟩ := nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA 6)
   have hCutInFixedPolar : InFixedPolar (cut2 W (upperLevel η l) U) := hCutEq ▸
     (invariantPart_and_polar_box_of_indep iL (hq.symmetric2.outputNode _ hComboNondegenerate) (hq.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hComboNondegenerate) (hy.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hRightNondegenerate)).2 (hy.symmetric2.outputNode _ hRightNondegenerate)
-  have hUControl : InFixedPolar U := by
+  have hUInFixedPolar : InFixedPolar U := by
     have := (hx.controlledApprox_fibreInterp hEtaAux hG hA (zeroTwoThreePoints p) (DigitPartitions.card_zeroTwoThree hEtaAux).ge
         (DigitPartitions.six_not_mem_zeroTwoThree hEtaAux)).2 0
     rw [hu, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
@@ -125,7 +125,7 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
     fun v => fixed_box ((hx.symmetric2.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA _)).1).mono
       (line_point_factors_through (TowerApproximation.fst_factors_through_pair _ _) (TowerApproximation.snd_factors_through_pair _ _) _))
       ((hl.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hRightNondegenerate).mono (TowerApproximation.snd_factors_through_pair _ _))
-  have box := weight_cut_box_defect_le hA hi (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hThreePointsFixed 6) (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hc 6) (upperLevel η l) hUControl hCutInFixedPolar
+  have box := weight_cut_box_defect_le hA hi (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hThreePointsFixed 6) (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hc 6) (upperLevel η l) hUInFixedPolar hCutInFixedPolar
   dsimp only [cutThreePointAtSix]
   rw [add, ← hCutEq]
   refine box.trans (mul_le_mul_of_nonneg_right ?_ (normOf_nonneg _))

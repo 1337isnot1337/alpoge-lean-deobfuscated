@@ -106,11 +106,11 @@ private lemma analyticAt_torus_cauchy_kernel {y : Fin n → ℂ} {R : ℝ} {z : 
   have hinv : AnalyticAt ℂ Ring.inverse (expPhase y R j - z j • 1) := by
     have := analyticAt_inverse (𝕜 := ℂ) hu.unit
     rwa [hu.unit_spec] at this
-  have hBounds2 : AnalyticAt ℂ (fun x : Fin n → ℂ => expPhase y R j - x j • 1) z :=
+  have hShiftAnalytic : AnalyticAt ℂ (fun x : Fin n → ℂ => expPhase y R j - x j • 1) z :=
     analyticAt_const.sub
       (((ContinuousLinearMap.proj j : (Fin n → ℂ) →L[ℂ] ℂ).analyticAt z).smul analyticAt_const)
   exact AnalyticAt.comp (g := Ring.inverse) (f := fun x : Fin n → ℂ => expPhase y R j - x j • 1)
-    hinv hBounds2
+    hinv hShiftAnalytic
 
 private lemma torus_map_mem_closed_ball2 {y : Fin n → ℂ} {R : ℝ} (hR : 0 ≤ R) (θ : Fin n → ℝ) :
     torusMap y (fun _ => R) θ ∈ closedBall y R := by
@@ -132,9 +132,9 @@ theorem analyticOnNhd_of_torus_representation {f : (Fin n → ℂ) → ℂ} {y :
     have hp : Continuous fun θ : Fin n → ℝ => ∏ i, (R : ℂ) * exp (θ i * I) * I :=
       continuous_finsetProd _ fun i _ => by fun_prop
     exact continuous_const.mul (hp.mul hf)
-  have hAnalyticAt4 : AnalyticAt ℂ (fun z => weightedAngleIntegral G hG (torusCauchyKernel y R z)) z₀ :=
+  have hCompAnalytic : AnalyticAt ℂ (fun z => weightedAngleIntegral G hG (torusCauchyKernel y R z)) z₀ :=
     (weightedAngleIntegral G hG).analyticAt _ |>.comp (analyticAt_torus_cauchy_kernel hz₀)
-  refine hAnalyticAt4.congr ?_
+  refine hCompAnalytic.congr ?_
   filter_upwards [isOpen_ball.mem_nhds hz₀] with z hz
   rw [hrep z hz, torusIntegral, ← integral_const_mul]
   simp only [weightedAngleIntegral, LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk]

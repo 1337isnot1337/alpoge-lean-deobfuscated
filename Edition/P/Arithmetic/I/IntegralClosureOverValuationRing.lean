@@ -9,7 +9,7 @@ import P.Arithmetic.H.HypothesisBundleChainFirstHalf
 namespace ArithmeticCore.Pipeline.IntegralClosureOverValuation
 open coordinateData.V IsLocalRing Polynomial IntermediateField Module
 
-section ImportedGeneralCase
+section ValuationSubringFacts
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K} {f : L}
 
 theorem isIntegral_of_monic_coeff_range {B : Type} [CommRing B] [Algebra B L] {x : L} {p : L[X]} (m : p.Monic)
@@ -50,8 +50,8 @@ theorem mem_extensions_of_mem_integralClosure {x : L} (hx : x ∈ hScaleBound10 
 theorem exists_normalized_scalar_multiple (W : ValuationSubring K) {p : K[X]} (hp : p ≠ 0) :
     ∃ c : K, (∀ i, (C c * p).coeff i ∈ W) ∧ ∃ i, (C c * p).coeff i = 1 := by
   obtain ⟨j, hj, hm⟩ := p.support.exists_max_image (fun i => W.valuation (p.coeff i)) (by simpa using hp)
-  have hInvJNonneg : p.coeff j ≠ 0 := mem_support_iff.1 hj
-  refine ⟨(p.coeff j)⁻¹, fun i => ?_, j, by simp [hInvJNonneg]⟩
+  have hCoeffNe : p.coeff j ≠ 0 := mem_support_iff.1 hj
+  refine ⟨(p.coeff j)⁻¹, fun i => ?_, j, by simp [hCoeffNe]⟩
   by_cases hi : i ∈ p.support
   · rw [← W.valuation_le_one_iff, coeff_C_mul, map_mul, map_inv₀]
     exact inv_mul_le_one_of_le₀ (hm i hi) zero_le
@@ -62,7 +62,7 @@ structure IsCoverBase (R : ValuationSubring K⟮f⟯) : Prop where
   ex : ∃ V ∈ residualTranscendenceLocus W f, LiesOver3 R V.V
   int : ∀ x, (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) → IsIntegral R x
 
-end ImportedGeneralCase
+end ValuationSubringFacts
 
 variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra K L] [hasGraphSizeBound K L]
   {W : ValuationSubring K} {f : L}

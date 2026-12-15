@@ -51,63 +51,63 @@ theorem growth_of_mem_adjoin {R : Subring K} {κ : K} {ϑ : Ω[K⁄E]} {S : Set 
 end fiber_differential_growth
 
 theorem fiber_differential_growth : WeightedReductionStep := by
-  intro hG hU hV hR hP hS hF hN Φ E _ _ φ ϑ hComparisonStep z
+  intro hG hU hV hR hP hS hF hN Φ E _ _ φ ϑ hTheta z
   have hη : pointImage φ.q = φ.i (genericPoint φ.C.X) := (hR φ.C.X Φ.X φ.i).1
-  have homogeneous_eq_span_variable_pow : pointImage φ.q ⤳ φ.i z := hη ▸ (genericPoint_specializes z).map φ.i.continuous
-  have hCoefNe : Φ.c (pointImage φ.q) ≠ 0 := (hS Φ (pointImage φ.q)).1
-  have hunit : IsUnitAt2 (pointImage φ.q) (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) := (hS Φ (φ.i z)).2.2.1 _ homogeneous_eq_span_variable_pow
-  obtain ⟨⟨v, hWitness, hNz2⟩, -, -⟩ := hV Φ.X φ.C.field φ.q
+  have hSpecz : pointImage φ.q ⤳ φ.i z := hη ▸ (genericPoint_specializes z).map φ.i.continuous
+  have hcNe : Φ.c (pointImage φ.q) ≠ 0 := (hS Φ (pointImage φ.q)).1
+  have hunit : IsUnitAt2 (pointImage φ.q) (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) := (hS Φ (φ.i z)).2.2.1 _ hSpecz
+  obtain ⟨⟨v, hv, hvZeroIff⟩, -, -⟩ := hV Φ.X φ.C.field φ.q
   have mul_mem_V_add : ∀ a b α β, HasValueAt φ.q a α → HasValueAt φ.q b β → HasValueAt φ.q (a * b) (α * β) := by
     intro a b α β ha hb
-    obtain ⟨hA7, rfl⟩ := (hWitness _ _).1 ha
-    obtain ⟨hb1, rfl⟩ := (hWitness _ _).1 hb
-    exact (hWitness _ _).2 ⟨mul_mem hA7 hb1, by rw [← map_mul]; rfl⟩
+    obtain ⟨ha1, rfl⟩ := (hv _ _).1 ha
+    obtain ⟨hb1, rfl⟩ := (hv _ _).1 hb
+    exact (hv _ _).2 ⟨mul_mem ha1 hb1, by rw [← map_mul]; rfl⟩
   set κ := v ⟨_, hunit.2.1⟩ with hκ
-  have hKappaPos : κ ≠ 0 := (hNz2 _).2 hunit
-  have hValPos8 : HasValueAt φ.q (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) κ := (hWitness _ _).2 ⟨_, rfl⟩
+  have hKappaNe : κ ≠ 0 := (hvZeroIff _).2 hunit
+  have hRel : HasValueAt φ.q (Φ.c (φ.i z) / Φ.c (pointImage φ.q)) κ := (hv _ _).2 ⟨_, rfl⟩
   have step : ∀ F e, Φ.WittWeightAtLeast (Φ.c (φ.i z)) F e → e ∈ SmoothCurveData.localRing2 (φ.i z) → ∀ f',
       HasValueAt φ.q F f' → ∃ e' ∈ SmoothCurveData.localRing2 z, (IsUnitAt2 z e' ↔ IsUnitAt2 (φ.i z) e) ∧
         KaehlerDifferential.D E φ.C.field f' = (e' * κ) • ϑ := by
-    intro F e hsAux7 he f' hf'
+    intro F e heNe2 he f' hf'
     obtain ⟨e', hEPrimeBound, hEMem8, hEStep2, -⟩ := (hR φ.C.X Φ.X φ.i).2 z e he
-    refine ⟨e', hEMem8, hEStep2, hComparisonStep.2 F (e * (Φ.c (φ.i z) / Φ.c (pointImage φ.q))) f' (e' * κ) ?_ hf'
-      (mul_mem_V_add _ _ _ _ hEPrimeBound hValPos8)⟩
-    unfold NodalFamily2.WittWeightAtLeast at hsAux7 ⊢
-    rw [hsAux7]
+    refine ⟨e', hEMem8, hEStep2, hTheta.2 F (e * (Φ.c (φ.i z) / Φ.c (pointImage φ.q))) f' (e' * κ) ?_ hf'
+      (mul_mem_V_add _ _ _ _ hEPrimeBound hRel)⟩
+    unfold NodalFamily2.WittWeightAtLeast at heNe2 ⊢
+    rw [heNe2]
     congr 1
     field_simp
-  refine ⟨κ, hKappaPos, hValPos8, ?_, ?_⟩
+  refine ⟨κ, hKappaNe, hRel, ?_, ?_⟩
   · intro f hf
-    obtain ⟨χ, hChart2⟩ := Φ.exists_chart_containing (φ.i z)
-    have hTail11 : pointImage φ.q ∈ χ.U := homogeneous_eq_span_variable_pow.mem_open χ.U.isOpen hChart2
-    obtain ⟨t, ρ, hres⟩ := ((hF Φ E φ) χ.toAffineChartData).1 hTail11
+    obtain ⟨χ, hChart⟩ := Φ.exists_chart_containing (φ.i z)
+    have hGenMem : pointImage φ.q ∈ χ.U := hSpecz.mem_open χ.U.isOpen hChart
+    obtain ⟨t, ρ, hres⟩ := ((hF Φ E φ) χ.toAffineChartData).1 hGenMem
     obtain ⟨-, hW, hadj, -⟩ := ((hF Φ E φ) χ.toAffineChartData).2 t ρ hres
-    have hMemW : genericPoint φ.C.X ∈ (TopologicalSpace.Opens.map φ.i.base).obj χ.U := by
+    have hGenPre : genericPoint φ.C.X ∈ (TopologicalSpace.Opens.map φ.i.base).obj χ.U := by
       show φ.i (genericPoint φ.C.X) ∈ χ.U
       rw [← hη]
-      exact hTail11
-    have hzMem3 : z ∈ (TopologicalSpace.Opens.map φ.i.base).obj χ.U := hChart2
-    have hSections := hG.sections' E φ.C.X φ.C.hom ((TopologicalSpace.Opens.map φ.i.base).obj χ.U) hMemW
+      exact hGenMem
+    have hzPre : z ∈ (TopologicalSpace.Opens.map φ.i.base).obj χ.U := hChart
+    have hSect := hG.sections' E φ.C.X φ.C.hom ((TopologicalSpace.Opens.map φ.i.base).obj χ.U) hGenPre
     have hsub : (Algebra.adjoin E (Set.range ρ) : Set φ.C.field) ⊆ SmoothCurveData.localRing2 z := by
       intro g hg
       rw [hadj] at hg
-      exact (hSections.2.1 g).1 hg z hzMem3
+      exact (hSect.2.1 g).1 hg z hzPre
     have hgen : ∀ s ∈ Set.range ρ, fiber_differential_growth.Good (SmoothCurveData.localRing2 z) κ ϑ s := by
       rintro _ ⟨a, rfl⟩
-      have hAevalY := ((hU Φ.X).2.2 χ.U χ.mem a (φ.i z) hChart2).1
-      obtain ⟨e, he, hsAux7⟩ := (hS Φ (φ.i z)).2.2.2 _ hAevalY
-      obtain ⟨e', heBound2, -, hD⟩ := step _ e hsAux7 he (ρ a) (hres.2.2 a)
-      exact ⟨e', heBound2, hD⟩
-    obtain ⟨s, hsAux3, hs0, hInvMem2, hMemW6⟩ := (hSections.2.2 hW).1 z hzMem3 f hf
-    rw [← hadj] at hsAux3 hMemW6
-    have hgs := fiber_differential_growth.growth_of_mem_adjoin hsub hgen hsAux3
-    have hConj7 := fiber_differential_growth.growth_of_mem_adjoin hsub hgen hMemW6
+      have hSecData := ((hU Φ.X).2.2 χ.U χ.mem a (φ.i z) hChart).1
+      obtain ⟨e, he, heNe2⟩ := (hS Φ (φ.i z)).2.2.2 _ hSecData
+      obtain ⟨e', heStep, -, hD⟩ := step _ e heNe2 he (ρ a) (hres.2.2 a)
+      exact ⟨e', heStep, hD⟩
+    obtain ⟨s, hsMem, hs0, hsSpec, hsVal⟩ := (hSect.2.2 hW).1 z hzPre f hf
+    rw [← hadj] at hsMem hsVal
+    have hgs := fiber_differential_growth.growth_of_mem_adjoin hsub hgen hsMem
+    have hConj7 := fiber_differential_growth.growth_of_mem_adjoin hsub hgen hsVal
     have hfe : f = s * f * s⁻¹ := by field_simp
     rw [hfe]
-    exact fiber_differential_growth.is_growth_function_mul (hsub hMemW6) hInvMem2 hConj7 (fiber_differential_growth.is_growth_function_inv hInvMem2 hgs)
-  · obtain ⟨F, hF', e, hsAux7, hSpan2⟩ := (hN Φ E φ).1 z
+    exact fiber_differential_growth.is_growth_function_mul (hsub hsVal) hsSpec hConj7 (fiber_differential_growth.is_growth_function_inv hsSpec hgs)
+  · obtain ⟨F, hF', e, heNe2, hFSpec⟩ := (hN Φ E φ).1 z
     obtain ⟨f', hFBound11, hFMem8, -, -⟩ := (hR φ.C.X Φ.X φ.i).2 z F hF'
-    obtain ⟨e', -, hEStep2, hD⟩ := step F e hsAux7 hSpan2.2.1 f' hFBound11
-    exact ⟨f', hFMem8, e', hEStep2.2 hSpan2, hD⟩
+    obtain ⟨e', -, hEStep2, hD⟩ := step F e heNe2 hFSpec.2.1 f' hFBound11
+    exact ⟨f', hFMem8, e', hEStep2.2 hFSpec, hD⟩
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

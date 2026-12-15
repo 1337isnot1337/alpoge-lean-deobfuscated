@@ -35,27 +35,27 @@ private theorem filter_sign_eq_region_congr {V Z : ℝ} {m : ℕ} {a b : ℤ} {S
     exact lt_irrefl 0 hpos
 
 theorem discriminant_box_congruence_count : UnsignedCountFromSignedCounts := by
-  intro hSign hCovolumePos2 V Z hV hValBound2 hDataZ m hm a b S hS
-  have h1 := hCovolumePos2 1 (Or.inl rfl)
-  have h2 := hCovolumePos2 (-1) (Or.inr rfl)
-  have hCubeBound : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
-  have hTermNonneg3 : 0 ≤ V ^ ((1 : ℝ) / 2) + V * Z ^ (-(1 : ℝ) / 6) := by positivity
+  intro hSign hCovolumePos V Z hV hValBound hDataZ m hm a b S hS
+  have h1 := hCovolumePos 1 (Or.inl rfl)
+  have h2 := hCovolumePos (-1) (Or.inr rfl)
+  have hZRootOne : 1 ≤ Z ^ ((1 : ℝ) / 3) := Real.one_le_rpow hDataZ (by norm_num)
+  have hNonneg : 0 ≤ V ^ ((1 : ℝ) / 2) + V * Z ^ (-(1 : ℝ) / 6) := by positivity
   rcases lt_or_ge V 1 with hV1 | hV1
   · have hS0 : S = ∅ := by
       refine Finset.eq_empty_of_forall_notMem fun q hq => ?_
-      obtain ⟨hNonzero, hle, -⟩ := (hS q).mp hq
+      obtain ⟨hDiscNe, hle, -⟩ := (hS q).mp hq
       have : (1 : ℝ) ≤ ((|discriminantForm q.1 q.2| : ℤ) : ℝ) := by
-        exact_mod_cast Int.one_le_abs hNonzero
+        exact_mod_cast Int.one_le_abs hDiscNe
       linarith
-    have hHalfBound : (1 : ℝ) ≤ (m : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hm)
+    have hmSqGe : (1 : ℝ) ≤ (m : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hm)
     have hRpowLe3 : V ^ ((5 : ℝ) / 6) ≤ 1 := Real.rpow_le_one hV.le hV1.le (by norm_num)
-    have hDegree : 0 ≤ archimedeanVolumeFactor * V ^ ((5 : ℝ) / 6) / (m : ℝ) ^ 2 := by
+    have hFactorNonneg : 0 ≤ archimedeanVolumeFactor * V ^ ((5 : ℝ) / 6) / (m : ℝ) ^ 2 := by
       unfold archimedeanVolumeFactor; have := h1.2.1; have := h2.2.1; positivity
-    have hMainBound : archimedeanVolumeFactor * V ^ ((5 : ℝ) / 6) / (m : ℝ) ^ 2 ≤ 2 := by
+    have hFactorLe : archimedeanVolumeFactor * V ^ ((5 : ℝ) / 6) / (m : ℝ) ^ 2 ≤ 2 := by
       rw [div_le_iff₀ (by positivity)]
       unfold archimedeanVolumeFactor
       nlinarith [h1.2.1, h1.2.2.1, h2.2.1, h2.2.2.1, Real.rpow_nonneg hV.le ((5 : ℝ) / 6)]
-    rw [hS0, Finset.card_empty, Nat.cast_zero, zero_sub, abs_neg, abs_of_nonneg hDegree]
+    rw [hS0, Finset.card_empty, Nat.cast_zero, zero_sub, abs_neg, abs_of_nonneg hFactorNonneg]
     linarith
   · have hcard : (S.card : ℝ) =
         ({q : ℤ × ℤ | q ∈ truncatedDiscriminantLattice 1 V Z ∧ q.1 ≡ a [ZMOD m] ∧ q.2 ≡ b [ZMOD m]}.ncard : ℕ) +
@@ -79,8 +79,8 @@ theorem discriminant_box_congruence_count : UnsignedCountFromSignedCounts := by
         intro q _ h
         simp only [neg_one_mul, neg_pos, not_lt]
         exact (one_mul (discriminantForm q.1 q.2) ▸ h).le
-    have e1 := hSign 1 (Or.inl rfl) V Z hV1 hValBound2 m hm a b
-    have e2 := hSign (-1) (Or.inr rfl) V Z hV1 hValBound2 m hm a b
+    have e1 := hSign 1 (Or.inl rfl) V Z hV1 hValBound m hm a b
+    have e2 := hSign (-1) (Or.inr rfl) V Z hV1 hValBound m hm a b
     rw [hcard, archimedeanVolumeFactor, add_mul, add_div]
     rw [abs_le] at e1 e2 ⊢
     constructor <;> linarith [e1.1, e1.2, e2.1, e2.2]

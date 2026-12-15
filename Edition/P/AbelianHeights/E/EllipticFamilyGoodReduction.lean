@@ -26,7 +26,7 @@ def ProductsOfAbelianVarieties : Prop := ∀ K : IntermediateField ℚ (Algebrai
     (p : C.toOver ⟶ A.toOver) (q : C.toOver ⟶ B.toOver), C.dim = A.dim + B.dim ∧ IsIso (lift p q) ∧
       IsMonHom p ∧ IsMonHom q
 
-namespace actsByResiduePower
+namespace Presentation4
 
 theorem toAffine_map_point {k : Type} [Field k] [DecidableEq k] {W : WeierstrassCurve.Projective k} (σ : k →+* k) {Q : W.Point}
     {z : Fin 3 → k} {x y : k} {h : W.toAffine.Nonsingular x y}
@@ -51,7 +51,7 @@ variable (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] (t :
 def isGoodFamilyMember (g : ℕ) (A : AbelianVariety2 K) : Prop := A.dim = g ∧ (∃ x y : Fin g → A.functionField2, IsGeneratingRelationPair K t x y) ∧
   ∀ w : HeightOneSpectrum (𝓞 K), ((t * (16 * t - 1) : ℕ) : 𝓞 K) ∉ w.asIdeal → A.HasGoodReductionAt2 w
 
-theorem exists_of_pos (hScale11 : EllipticCurveAsAbelianVariety) (good : TorsionIntegralSeparation) (gen : GenericPointSurjective) (ht : 0 < t) : ∃ A, isGoodFamilyMember K t 1 A := by
+theorem exists_of_pos (hAbelian : EllipticCurveAsAbelianVariety) (good : TorsionIntegralSeparation) (gen : GenericPointSurjective) (ht : 0 < t) : ∃ A, isGoodFamilyMember K t 1 A := by
   classical
   let W : WeierstrassCurve ℤ := ⟨1, 4 * t, 0, t, 0⟩
   have hΔ : W.Δ = ((t * (16 * t - 1) : ℕ) : ℤ) ^ 2 := by
@@ -62,7 +62,7 @@ theorem exists_of_pos (hScale11 : EllipticCurveAsAbelianVariety) (good : Torsion
   have : (W.baseChange K).IsElliptic := ⟨by
     rw [WeierstrassCurve.baseChange, map_Δ, hΔ, isUnit_iff_ne_zero, map_pow, map_natCast]
     exact pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.mul_pos ht (by omega)).ne')⟩
-  obtain ⟨B, c, θ, dim, hθ, hc⟩ := hScale11 K (W.baseChange K)
+  obtain ⟨B, c, θ, dim, hθ, hc⟩ := hAbelian K (W.baseChange K)
   refine ⟨B, dim, ?_, fun w hw σ hσ ⟨p, _, e, above, inertia_of_ringOfIntegers_congr⟩ n P hn hP => ?_⟩
   · obtain ⟨⟨z, hz⟩, hc⟩ := hc B.functionField2 (B.toOver.left.fromSpecStalk (genericPoint _))
     obtain ⟨unit, smul, -, eq⟩ := hc z hz
@@ -97,27 +97,27 @@ theorem exists_of_pos (hScale11 : EllipticCurveAsAbelianVariety) (good : Torsion
     have hR : n • R = 0 := ϑ.symm.injective (by rw [map_nsmul, map_zero]; exact hP)
     obtain _ | ⟨x, y, h⟩ := R
     · exact (congrArg _ ϑ.symm.map_zero).trans ((map_zero _).trans ϑ.symm.map_zero.symm)
-    obtain ⟨z, hz, hSplit5⟩ := hθ (ϑ.symm (.some x y h))
-    obtain ⟨z', hz', hImage3⟩ := hθ (B.galoisActionOnPoints σ hσ (ϑ.symm (.some x y h)))
+    obtain ⟨z, hz, hzSpec⟩ := hθ (ϑ.symm (.some x y h))
+    obtain ⟨z', hz', hzConjSpec⟩ := hθ (B.galoisActionOnPoints σ hσ (ϑ.symm (.some x y h)))
     obtain ⟨u, hu⟩ := (((hc _ _).2 _ (((hc _ _).2 z hz).2.2.1 σ)).2.1 z').1 hz'
     obtain ⟨h', e'⟩ := toAffine_map_point (σ : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ)
-      ((congrArg _ (θ.apply_symm_apply _).symm).trans hSplit5) (hImage3.trans (Quotient.eq.2 ⟨u, hu.symm⟩))
+      ((congrArg _ (θ.apply_symm_apply _).symm).trans hzSpec) (hzConjSpec.trans (Quotient.eq.2 ⟨u, hu.symm⟩))
     obtain ⟨⟨hx, hy⟩, k⟩ := sep x y _ _ h h' (by rw [hΔ, Int.cast_pow, map_pow, Int.cast_natCast, one _ hw, one_pow])
       (one n hn) hR
-    obtain ⟨ex, hScale8⟩ := k (by
+    obtain ⟨ex, hex⟩ := k (by
       rw [← e']
       exact (map_nsmul ϑ n _).symm.trans ((congrArg ϑ ((map_nsmul (B.galoisActionOnPoints σ hσ) n _).symm.trans
         ((congrArg _ hP).trans (map_zero _)))).trans (map_zero ϑ))) (inertia_of_ringOfIntegers_congr x hx) (inertia_of_ringOfIntegers_congr y hy)
     refine ϑ.injective (e'.trans (.trans ?_ (ϑ.apply_symm_apply _).symm))
-    simp only [ex, hScale8]
+    simp only [ex, hex]
 
-end actsByResiduePower
+end Presentation4
 
-open actsByResiduePower in
-theorem exists_family_member_of_parts (hScale11 : EllipticCurveAsAbelianVariety) (prods : ProductsOfAbelianVarieties) (good : TorsionIntegralSeparation) (gen : GenericPointSurjective)
-    (level_four_conjugate_relation : ProductFunctionFieldGeneration) : ExistsGoodFamilyVariety := by
+open Presentation4 in
+theorem exists_family_member_of_parts (hAbelian : EllipticCurveAsAbelianVariety) (prods : ProductsOfAbelianVarieties) (good : TorsionIntegralSeparation) (gen : GenericPointSurjective)
+    (hIso5 : ProductFunctionFieldGeneration) : ExistsGoodFamilyVariety := by
   intro K _ t g ht
-  obtain ⟨E, standardPencil, ⟨a, b, exists_fourth_roots, top⟩, hE⟩ := exists_of_pos K t hScale11 good gen ht
+  obtain ⟨E, dimE, ⟨a, b, hPair, top⟩, hE⟩ := exists_of_pos K t hAbelian good gen ht
   suffices ∃ A, isGoodFamilyMember K t g A by
     obtain ⟨A, rfl, ⟨x, y, h⟩, k⟩ := this
     exact ⟨A, x, y, rfl, h, k⟩
@@ -129,14 +129,14 @@ theorem exists_family_member_of_parts (hScale11 : EllipticCurveAsAbelianVariety)
     obtain ⟨c, rfl⟩ := gen _ K (algebraMap K A.functionField2) (inv A.toOver.hom) (by simp [← generic_point_structure_map]) x
     exact IntermediateField.algebraMap_mem _ c
   | succ g ih =>
-    obtain ⟨A, dA, ⟨x, y, hxSpec2, top'⟩, hA⟩ := ih
+    obtain ⟨A, dA, ⟨x, y, hxy, top'⟩, hA⟩ := ih
     obtain ⟨C, p, q, d, iso, _, _⟩ := (prods K).2 E A
-    obtain ⟨i, j, ij⟩ := level_four_conjugate_relation K E A C p q iso
+    obtain ⟨i, j, hij⟩ := hIso5 K E A C p q iso
     refine ⟨C, by omega, ⟨Fin.cons (i (a 0)) (j ∘ x), Fin.cons (i (b 0)) (j ∘ y),
-      Fin.forall_fin_succ.2 ⟨?_, fun l => ?_⟩, eq_top_iff.2 (ij.ge.trans (adjoin_le_iff.2 ?_))⟩,
+      Fin.forall_fin_succ.2 ⟨?_, fun l => ?_⟩, eq_top_iff.2 (hij.ge.trans (adjoin_le_iff.2 ?_))⟩,
       fun w hw σ hσ s n P hn hP => ?_⟩
-    · simpa [isOnFamilyCurve, map_ofNat] using congrArg i (exists_fourth_roots 0)
-    · simpa [isOnFamilyCurve, map_ofNat] using congrArg j (hxSpec2 l)
+    · simpa [isOnFamilyCurve, map_ofNat] using congrArg i (hPair 0)
+    · simpa [isOnFamilyCurve, map_ofNat] using congrArg j (hxy l)
     · have key {F : Type} [Field F] [Algebra K F] (f : F →ₐ[K] C.functionField2) {s : Set F} (h : adjoin K s = ⊤) {s'}
           (le : f '' s ⊆ s') (z : F) : f z ∈ adjoin K s' :=
         adjoin.mono _ _ _ le ((adjoin_map K s f).le ⟨z, h.ge trivial, rfl⟩)

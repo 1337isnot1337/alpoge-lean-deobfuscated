@@ -92,15 +92,15 @@ theorem dehomogenized_roots_nondegenerate_holds : DehomogenizedRootsNondegenerat
       rw [pderiv_eq_zero_of_notMem_vars, map_zero]
       intro hm
       simpa using S.base _ k.2 rfl _ hm
-    have hPowTwentyTwo : (J.submatrix ψ ψ).toBlocks₂₂ =
+    have hBlockEq : (J.submatrix ψ ψ).toBlocks₂₂ =
         Matrix.of fun i j => eval (fun i => z (e i).1) (pderiv j (dehomogenizedPoly c s e S.R i)) := by
       ext i j
       simp only [Matrix.toBlocks₂₂, Matrix.submatrix_apply, Matrix.of_apply, hIndexJ, ψ, domainSplitEquiv, Equiv.coe_fn_mk,
         Sum.elim_inr, eval_pderiv_dehomogenized_eq c z s e hs]
-    have hDetAux4 := Matrix.det_fromBlocks_zero₁₂ (J.submatrix ψ ψ).toBlocks₁₁ (J.submatrix ψ ψ).toBlocks₂₁
+    have hDetBlocks := Matrix.det_fromBlocks_zero₁₂ (J.submatrix ψ ψ).toBlocks₁₁ (J.submatrix ψ ψ).toBlocks₂₁
       (J.submatrix ψ ψ).toBlocks₂₂
-    rw [← h12, Matrix.fromBlocks_toBlocks, Matrix.det_submatrix_equiv_self, hPowTwentyTwo] at hDetAux4
+    rw [← h12, Matrix.fromBlocks_toBlocks, Matrix.det_submatrix_equiv_self, hBlockEq] at hDetBlocks
     intro h0
-    exact S.jacobian (by rw [← hIndexJ, hDetAux4, h0, mul_zero])
+    exact S.jacobian (by rw [← hIndexJ, hDetBlocks, h0, mul_zero])
 
 end ArithmeticCore.WeightedCopyFamily.IsolatedPointHeightBound

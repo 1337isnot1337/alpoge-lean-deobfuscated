@@ -14,10 +14,10 @@ theorem mem_range_of_is_algebraic_rat {K : Type} [Field K] [IsAlgClosed K] (ι :
     (hz : IsAlgebraic ℚ z) : z ∈ ι.range := by
   have : CharZero K := ι.charZero
   have hp : minpoly ℚ z ≠ 0 := minpoly.ne_zero hz.isIntegral
-  have hRoot5 : (((minpoly ℚ z).map (algebraMap ℚ K)).map ι).IsRoot z := by
+  have hMappedMinpolyRoot : (((minpoly ℚ z).map (algebraMap ℚ K)).map ι).IsRoot z := by
     rw [Polynomial.map_map, Subsingleton.elim (ι.comp (algebraMap ℚ K)) (algebraMap ℚ ℂ),
       Polynomial.IsRoot, Polynomial.eval_map_algebraMap, minpoly.aeval]
   exact (IsAlgClosed.splits _).mem_range_of_isRoot
-    (Polynomial.map_ne_zero hp) hRoot5
+    (Polynomial.map_ne_zero hp) hMappedMinpolyRoot
 
 end ArithmeticResults

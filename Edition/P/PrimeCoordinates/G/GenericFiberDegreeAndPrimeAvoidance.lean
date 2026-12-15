@@ -13,12 +13,12 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.LevelStepLifting
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
-theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧
-        (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
+theorem _root_.ArithmeticCore.Scale3.eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ)
+    [ArithmeticCore.Scale3.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧
+        (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
     1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤
         s.lam ^ c →
     (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
@@ -26,8 +26,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : De
           (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
       s.lam ^ C') := by
   refine ⟨7 * c + 1, by omega, ?_⟩
-  filter_upwards [ArithmeticCore.Scales.eventually_le_lambda (8 * C) (ArithmeticCore.Scales.eight_mul_le_T C),
-    ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hC h1 k E R Q hQ hR hg
+  filter_upwards [ArithmeticCore.Scale3.eventually_le_lambda (8 * C) (ArithmeticCore.Scale3.eight_mul_le_T C),
+    ArithmeticCore.Scale3.eventually_le_lambda 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hC h1 k E R Q hQ hR hg
         hH hk hR'
   refine (generic_fiber_degree_le_of_translations hA E hQ hR hg).trans (add_le_add_right ?_ _)
   have hl : 1 ≤ s.lam ^ c := one_le_pow₀ h1
@@ -46,16 +46,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : De
     _ = s.lam ^ (7 * c + 1) := by ring
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include h₀
-theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ)
-    [ArithmeticCore.Scales.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k Q : ℕ, 1 ≤ Q → (k : ℝ) ≤ s.lam →
+theorem _root_.ArithmeticCore.Scale3.eventually_not_dvd_of_exp_bound (C₁ : ℝ)
+    [ArithmeticCore.Scale3.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ k Q : ℕ, 1 ≤ Q → (k : ℝ) ≤ s.lam →
         Real.log Q ≤ C₁ * s.J →
-    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) :
-        ℤ) ∣ (Q : ℤ) + (v : ℕ) := by
-  filter_upwards [ArithmeticCore.Scales.eventually_J_pow_nine_le_primeCount h₀,
-    ArithmeticCore.Scales.eventually_le_J (2 * C₁ + 2) (ArithmeticCore.Scales.two_mul_add_two_le_T C₁),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
-        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamPowLeJ⟩ k Q hQ hk hLogBound28
+    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := by
+  filter_upwards [ArithmeticCore.Scale3.eventually_J_pow_nine_le_primeCount h₀,
+    ArithmeticCore.Scale3.eventually_le_J (2 * C₁ + 2) (ArithmeticCore.Scale3.two_mul_add_two_le_T C₁),
+    ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scale3.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamPowLeJ⟩ k Q hQ hk hLogBound28
   have hl : 0 < s.lam := by linarith
   have hOneLeJ : 1 ≤ s.J := by linarith
   have hQ' : (1 : ℝ) ≤ Q := by exact_mod_cast hQ

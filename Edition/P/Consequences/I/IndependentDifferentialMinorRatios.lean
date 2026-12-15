@@ -59,21 +59,21 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
     (Algebra.IsAlgebraic.isAlgebraic e).algebraMap
   let V : Fin p → Fin (S.r + 1) → gen (coordinateGenerators θ lam y) := coeff S θ lam y hθ n o j₀
   let z : Fin (S.r + 1) → gen (coordinateGenerators θ lam y) := trivialAbelianVariety S θ lam y j₀
-  have hnNonneg : (n j₀ : C) ≠ 0 := Nat.cast_ne_zero.2 (hy j₀).1.ne'
-  have hwW : ∀ D : Derivation S.E C C, w D = fun i => ∑ l, (V i l : C) * D (z l : C) := by
+  have hCastNe : (n j₀ : C) ≠ 0 := Nat.cast_ne_zero.2 (hy j₀).1.ne'
+  have hWFormula : ∀ D : Derivation S.E C C, w D = fun i => ∑ l, (V i l : C) * D (z l : C) := by
     intro D
     funext i
     have h := (hy j₀).2.2.2 D i
     rw [nsmul_eq_mul] at h
     have h2 : w D i = (n j₀ : C)⁻¹ * ∑ b, lam (i, b) • S.ω.value2 b (o j₀) (fun l => y (j₀, l)) D := by
-      rw [h, inv_mul_cancel_left₀ hnNonneg]
+      rw [h, inv_mul_cancel_left₀ hCastNe]
     rw [h2]
     simp only [importedLogForms.value2, Algebra.smul_def, Finset.mul_sum, V, z, coeff, normalizedCoeffValue, trivialAbelianVariety, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun a _ => by ring
-  have hClosed4 : ∀ (D D' : Derivation S.E C C) i, D (w D' i) - D' (w D i) = w ⁅D, D'⁆ i := by
+  have hWBracket : ∀ (D D' : Derivation S.E C C) i, D (w D' i) - D' (w D i) = w ⁅D, D'⁆ i := by
     intro D D' i
-    have hWitness : ∀ X : Derivation S.E C C,
+    have hWExpand : ∀ X : Derivation S.E C C,
         (n j₀ : C) * w X i = ∑ b, lam (i, b) • S.ω.value2 b (o j₀) (fun l => y (j₀, l)) X := fun X => by
       rw [← nsmul_eq_mul]; exact ((hy j₀).2.2.2 X i).symm
     have hc : ∀ b, D (S.ω.value2 b (o j₀) (fun l => y (j₀, l)) D') - D' (S.ω.value2 b (o j₀) (fun l => y (j₀, l)) D) =
@@ -87,22 +87,22 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
       exact h
     have hmul : ∀ (X : Derivation S.E C C) (c : C), X ((n j₀ : C) * c) = (n j₀ : C) * X c := fun X c => by
       simp [Derivation.leibniz, Derivation.map_natCast, smul_eq_mul]
-    refine mul_left_cancel₀ hnNonneg ?_
-    rw [mul_sub, ← hmul, ← hmul, hWitness, hWitness, hWitness, map_sum, map_sum, ← Finset.sum_sub_distrib]
+    refine mul_left_cancel₀ hCastNe ?_
+    rw [mul_sub, ← hmul, ← hmul, hWExpand, hWExpand, hWExpand, map_sum, map_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Derivation.map_smul, Derivation.map_smul, ← smul_sub, hc]
-  have hStepAux10 : ∀ D, w D = 0 → PreservesFormImage w D := fun D hD u => ⟨⁅D, u⁆, funext fun i => by
-    have h := hClosed4 D u i
+  have hKernel : ∀ D, w D = 0 → PreservesFormImage w D := fun D hD u => ⟨⁅D, u⁆, funext fun i => by
+    have h := hWBracket D u i
     rw [hD] at h
     simpa using h⟩
   have hinj : ∀ D : Derivation S.E C C, (fun i => ∑ l, (V i l : C) * D (z l : C)) = 0 → D = 0 :=
-    fun D h => hPreserves3 D (hStepAux10 D (by rw [hwW]; exact h))
-  have hPreserves : ∀ D, PreservesFormImage (fun (D : Derivation S.E C C) i => ∑ l, (V i l : C) * D (z l : C)) D → D = 0 :=
-    fun D h => hPreserves3 D (by rw [funext hwW]; exact h)
-  have hNonzero19 : ∃ D : Derivation S.E C C, D ≠ 0 := by
+    fun D h => hPreserves3 D (hKernel D (by rw [hWFormula]; exact h))
+  have hInjective : ∀ D, PreservesFormImage (fun (D : Derivation S.E C C) i => ∑ l, (V i l : C) * D (z l : C)) D → D = 0 :=
+    fun D h => hPreserves3 D (by rw [funext hWFormula]; exact h)
+  have hExistsDeriv : ∃ D : Derivation S.E C C, D ≠ 0 := by
     obtain ⟨t₀, ht₀⟩ := hNonzero
     let x : gen (coordinateGenerators θ lam y) := ⟨coordinateGenerators θ lam y t₀, IntermediateField.subset_adjoin _ _ ⟨t₀, rfl⟩⟩
-    have hStepError : Transcendental ℚ (coordinateGenerators θ lam y t₀) := hind.transcendental ⟨t₀, ht₀⟩
+    have hTranscendental : Transcendental ℚ (coordinateGenerators θ lam y t₀) := hind.transcendental ⟨t₀, ht₀⟩
     obtain ⟨δ, hδ⟩ : ∃ δ : Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)), δ x ≠ 0 := by
       by_contra h
       push_neg at h
@@ -110,7 +110,7 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
         GeneratedCotangent2.isAlgebraic_of_derivations_vanish ⊥ fun D _ => h D
       haveI : Algebra.IsAlgebraic ℚ (⊥ : IntermediateField ℚ (gen (coordinateGenerators θ lam y))) :=
         Algebra.IsAlgebraic.of_finite ℚ _
-      exact hStepError ((h1.restrictScalars ℚ).algHom (gen (coordinateGenerators θ lam y)).val)
+      exact hTranscendental ((h1.restrictScalars ℚ).algHom (gen (coordinateGenerators θ lam y)).val)
     obtain ⟨Δ, hΔ⟩ := NoNumberFieldSpecialisation.exists_derivation_extension4 (gen (coordinateGenerators θ lam y)) hE δ
     refine ⟨Δ, fun h0 => hδ (Subtype.ext ?_)⟩
     have h := hΔ x
@@ -118,28 +118,28 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
     simpa using h.symm
   have hfg : ∃ (m : ℕ) (ξ : Fin m → gen (coordinateGenerators θ lam y)), IntermediateField.adjoin ℚ (Set.range ξ) = ⊤ :=
     ⟨_, _, adjoin_pair_coords_eq_top (coordinateGenerators θ lam y)⟩
-  obtain ⟨hSubNeZero, hDescend5, hDerivConditions⟩ :=
-    NoNumberFieldSpecialisation.descend_derivation_conditions (gen (coordinateGenerators θ lam y)) hfg hE V z hNonzero19 hinj hPreserves
+  obtain ⟨hSubNeZero, hDescend, hDerivConditions⟩ :=
+    NoNumberFieldSpecialisation.descend_derivation_conditions (gen (coordinateGenerators θ lam y)) hfg hE V z hExistsDeriv hinj hInjective
   have hK : (⊤ : IntermediateField ℚ (gen (coordinateGenerators θ lam y))).FG :=
     ⟨Finset.univ.image (pairCoords (coordinateGenerators θ lam y)), by simpa using adjoin_pair_coords_eq_top (coordinateGenerators θ lam y)⟩
-  obtain ⟨d', integral_of_inputs, J, -, hJNonneg, hIndep44⟩ := NoNumberFieldSpecialisation.exists_algIndep_det_ratios hK V z hSubNeZero hDescend5 hDerivConditions
+  obtain ⟨d', hdSpec, J, -, hJ, hRatios⟩ := NoNumberFieldSpecialisation.exists_algIndep_det_ratios hK V z hSubNeZero hDescend hDerivConditions
   have hd : d' = d := by
     have h1 := Module.finrank_eq_card_basis shiftDerivation
-    have h2 := Module.finrank_eq_card_basis integral_of_inputs
+    have h2 := Module.finrank_eq_card_basis hdSpec
     simp only [Fintype.card_fin] at h1 h2
     omega
   subst hd
-  have hP := basis_change_det_ne_zero shiftDerivation integral_of_inputs
-  have hm : ∀ s, (Matrix.of fun i t => ∑ l, V (J s i) l * integral_of_inputs t (z l)).det =
-      selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s) * (shiftDerivation.toMatrix integral_of_inputs).det :=
-    fun s => eval_det_change_basis V z shiftDerivation integral_of_inputs (J s)
-  refine ⟨J, fun h => hJNonneg (by rw [hm, h, zero_mul]), ?_⟩
+  have hP := basis_change_det_ne_zero shiftDerivation hdSpec
+  have hm : ∀ s, (Matrix.of fun i t => ∑ l, V (J s i) l * hdSpec t (z l)).det =
+      selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s) * (shiftDerivation.toMatrix hdSpec).det :=
+    fun s => eval_det_change_basis V z shiftDerivation hdSpec (J s)
+  refine ⟨J, fun h => hJ (by rw [hm, h, zero_mul]), ?_⟩
   have hFunEq11 : (fun s : Fin _ => selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s.succ) / selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J 0)) =
-      fun s => (Matrix.of fun i t => ∑ l, V (J s.succ i) l * integral_of_inputs t (z l)).det /
-        (Matrix.of fun i t => ∑ l, V (J 0 i) l * integral_of_inputs t (z l)).det := by
+      fun s => (Matrix.of fun i t => ∑ l, V (J s.succ i) l * hdSpec t (z l)).det /
+        (Matrix.of fun i t => ∑ l, V (J 0 i) l * hdSpec t (z l)).det := by
     funext s
     rw [hm, hm, mul_div_mul_right _ _ hP]
   rw [hFunEq11]
-  exact hIndep44
+  exact hRatios
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

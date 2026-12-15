@@ -1,0 +1,168 @@
+/- Reading edition
+Assembles normalized model identities, valuation extension and translation results, and
+semistable model estimates to obtain a counting bound with an explicit Ackermann constant.
+-/
+
+import P.Arithmetic.A.AckermannPointsAndHeightBounds
+import P.AbelianHeights.G.GaloisActionOnThetaTorsion
+import P.AbelianHeights.S.SeparatingBasisFromEtale
+import P.AbelianHeights.D.DiscreteValuationExtensionData
+import P.AbelianHeights.F.FrobeniusIterateContraction
+import P.AbelianHeights.F.FramesFromBoundedDifferentials
+import P.AbelianHeights.F.FractionalIdealNormComparison
+import P.AbelianHeights.I.IntegralIdealClearing
+import P.AbelianHeights.C.CompositumFractionSpecification
+import P.AbelianHeights.M.MonogenicIntegralityCriterion
+import P.AbelianHeights.S.StalkSpecializationOverIntegers
+import P.AbelianHeights.F.FiniteValuationExtensions
+import P.AbelianHeights.C.CompositumGaussExtension
+import P.AbelianHeights.B.BoundedDifferentialSubring
+import P.AbelianHeights.G.GaussTensorValuationSymmetry
+import P.AbelianHeights.S.SupNormExtensionCriterion
+import P.AbelianHeights.G.GaussFractionRepresentations
+import P.AbelianHeights.G.GaussUnitTransferThroughEmbeddings
+import P.AbelianHeights.U.UniquenessOfCompatibleValuation
+import P.AbelianHeights.S.SemistableReductionAssembly
+import P.AbelianHeights.R.RegularityOfScaledFormsAtPlaces
+import P.AbelianHeights.T.TranslationInvarianceOfProductForms
+import P.AbelianHeights.C.CompositumUnitBallFactorization
+import P.AbelianHeights.R.ResidueCompatibleEmbedding
+import P.AbelianHeights.G.GoodReductionFromRigidity
+import P.AbelianHeights.F.FiniteDefinitionOfComparisonData
+import P.AbelianHeights.R.RegularTopFormModel
+import P.AbelianHeights.U.UniformizedFormRescaling
+import P.AbelianHeights.R.RegularFormNormBound
+import P.AbelianHeights.T.TopologicalKrullDimensionTransfer
+import P.AbelianHeights.L.LiftingGaloisAutomorphismsToModels
+import P.AbelianHeights.P.PeriodicPointsOfMultiplicationOnModels
+import P.AbelianHeights.I.IntegralModelValuationBound
+import P.AbelianHeights.P.PointsFromGenericStalk
+import P.AbelianHeights.R.RigidityOfEmbeddingsThroughModels
+import P.AbelianHeights.C.CompositumExistenceAndUniversality
+import P.AbelianHeights.D.DirectionalRigidityOfFrobeniusPoints
+import P.AbelianHeights.P.PointDifferenceBoundFromCloseEmbeddings
+import P.AbelianHeights.P.PeriodLatticeHeightBound
+import P.AbelianHeights.B.BlockDiagonalThetaDoubling
+import P.AbelianHeights.A.AssemblingModelDegreeCriterion
+import P.AbelianHeights.L.LinearDisjointnessOfEmbeddings
+import P.AbelianHeights.L.LinearDisjointnessAndTranslation
+import P.AbelianHeights.R.ResidueMapsAndShiftInvariance
+import P.AbelianHeights.U.UnramifiedRootsOfUnityModulus
+
+namespace ArithmeticCore.Effective.SemistableCounting
+open ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.Semistable2 ArithmeticCore.Effective.DualAssembly
+
+theorem normalized_model_identities : DistanceBounds :=
+  ⟨DualAssembly.dual_foundation_step, DualAssembly.dual_foundation, DualAssembly.dual_foundation_pair, DualAssembly.dual_auxiliary,
+    DualAssembly.dual_auxiliary_step, DualAssembly.dual_imported_fact, DualAssembly.dual_core_input, DualAssembly.dual_degree_input,
+    DualAssembly.dual_height_input, DualAssembly.dual_core_degree_height, DualAssembly.dual_core_upgrade, DualAssembly.dual_core_refinement,
+    DualAssembly.dual_auxiliary_core, DualAssembly.dual_core_package, DualAssembly.dual_auxiliary_package, DualAssembly.dual_core_variant,
+    DualAssembly.dual_ackermann_core, DualAssembly.dual_core_closure, DualAssembly.lift, DualAssembly.dual_auxiliary_height,
+    DualAssembly.dual_lift_consequence, DualAssembly.dual_lift_package, DualAssembly.dual_foundation_bound, DualAssembly.dual_foundation_package,
+    DualAssembly.dual_step_consequence, DualAssembly.dual_imported_table, DualAssembly.dual_count_input, DualAssembly.dual_cover_input,
+    DualAssembly.dual_count_cover, DualAssembly.dual_cover_consequence, DualAssembly.dual_cover_package, DualAssembly.dual_assembly_input,
+    DualAssembly.dual_points_input, DualAssembly.dual_points_foundation, DualAssembly.dual_imported_points, DualAssembly.dual_points_pair,
+    DualAssembly.dual_points_consequence, DualAssembly.dual_foundation_triple, DualAssembly.dual_auxiliary_reduction, DualAssembly.dual_reduction_witness,
+    DualAssembly.dual_reduction_package, DualAssembly.dual_points_reduction, DualAssembly.dual_reduction_bound, DualAssembly.dual_foundation_corollary,
+    DualAssembly.dual_core_reduction, DualAssembly.dual_imported_bound, DualAssembly.dual_reduction_combo, DualAssembly.dual_reduction_assembly,
+    DualAssembly.dual_points_reduction_bound, DualAssembly.dual_height_base, DualAssembly.dual_height_core, DualAssembly.dual_height_imported,
+    DualAssembly.dual_height_consequence, DualAssembly.generic2, DualAssembly.dual_joint_package, DualAssembly.dual_joint_upgrade,
+    DualAssembly.dual_joint_imported, DualAssembly.dual_joint_assembly, DualAssembly.dual_joint_regular, DualAssembly.dual_joint_refined,
+    DualAssembly.dual_joint_count, DualAssembly.dual_height_closure, DualAssembly.dual_imported_gap, DualAssembly.dual_imported_jump,
+    DualAssembly.dual_joint_full, DualAssembly.dual_joint_count_bound, DualAssembly.dual_height_jump, DualAssembly.dual_span_cover,
+    DualAssembly.dual_points_triple, DualAssembly.dual_reduction_extension, DualAssembly.dual_final_assembly, DualAssembly.small⟩
+
+theorem linear_independent_of_base_change : Semistable2.CompositumFractionSpec :=
+  compositum_fraction_spec_holds normalized_model_identities
+theorem exists_universal_field_compositum : Semistable2.PiMeasureBox :=
+  compositum_existence_holds normalized_model_identities linear_independent_of_base_change
+theorem independence_of_valuation_basis : Semistable2.SupNormExtension :=
+  sup_norm_extension_holds normalized_model_identities linear_independent_of_base_change
+theorem valuation_independence_properties : Semistable2.boundaryConsequencesStatement :=
+  gauss_product_properties_hold normalized_model_identities linear_independent_of_base_change
+theorem integral_fraction_representation : Semistable2.MonogenicIntegrality :=
+  monogenic_integrality_holds normalized_model_identities
+theorem free_ring_of_model_identities : Semistable2.FreeRing :=
+  free_ring_holds normalized_model_identities integral_fraction_representation valuation_independence_properties
+theorem independent_valuation_unique : Semistable2.valuationUniquenessStatement :=
+  valuation_uniqueness_holds normalized_model_identities free_ring_of_model_identities
+theorem chartRing : Semistable2.ValuationExtensionAndFiniteGeneration :=
+  separating_basis_from_etale normalized_model_identities integral_fraction_representation
+theorem quotientPoint : Semistable2.ResidueEmbeddingExtension :=
+  residue_embedding_compatible_holds normalized_model_identities integral_fraction_representation chartRing
+theorem valuation_conjugacy_properties : Semistable2.IsShiftInvariant :=
+  shift_invariance_holds normalized_model_identities exists_universal_field_compositum independence_of_valuation_basis valuation_independence_properties free_ring_of_model_identities independent_valuation_unique quotientPoint
+theorem val_translate : Semistable2.translationAutomorphismStatement :=
+  translation_automorphism_exists normalized_model_identities linear_independent_of_base_change exists_universal_field_compositum
+theorem cycleContraction : Semistable2.ChangeOfDerivations :=
+  iterate_contraction_holds normalized_model_identities
+theorem torsion_card_eq_of_base_change : Semistable2.ContractingTranslationDependence :=
+  directional_rigidity_holds normalized_model_identities exists_universal_field_compositum valuation_independence_properties independent_valuation_unique val_translate cycleContraction
+theorem model_metric_properties : Semistable2.GenericPointCorrespondence :=
+  generic_points_holds normalized_model_identities
+theorem exists_periodic_generic_point : Semistable2.ExistsPeriodicGenericPoint :=
+  topological_krull_dim_eq_of_embedding normalized_model_identities
+theorem generic_fiber_local_subalgebra : Semistable2.GenericFiberSpecialization :=
+  generic_specialization_holds normalized_model_identities
+theorem exists_invariant_local_subalgebra : Semistable2.MultiplicationPeriodicPoints :=
+  multiplication_periodic_points_holds normalized_model_identities model_metric_properties exists_periodic_generic_point generic_fiber_local_subalgebra
+theorem exists_independent_valuation_extension : Semistable2.valuationExtensionStatement :=
+  compositum_gauss_extension normalized_model_identities independence_of_valuation_basis
+theorem valuation_independence_comp : Semistable2.GaussUnitTransfer :=
+  gauss_unit_transfer_holds normalized_model_identities independence_of_valuation_basis valuation_independence_properties free_ring_of_model_identities
+theorem shearMatrix : Semistable2.PointDifferenceCriterion :=
+  frame_statement_holds2 normalized_model_identities exists_universal_field_compositum chartRing valuation_independence_properties free_ring_of_model_identities independent_valuation_unique exists_independent_valuation_extension valuation_independence_comp val_translate
+theorem period_matrix_block_diagonal : Semistable2.ThetaBlockDoubling :=
+  theta_doubling_holds normalized_model_identities
+theorem exists_doubled_field_coordinates : Semistable2.ExistsDoubledOptimalForm :=
+  period_lattice_height_bound normalized_model_identities period_matrix_block_diagonal exists_universal_field_compositum
+theorem model_property_of_period_coordinates : Semistable2.UniformizationGivesGroupLaw :=
+  linear_disjointness_holds normalized_model_identities exists_universal_field_compositum model_metric_properties exists_doubled_field_coordinates
+theorem integral_compositum_generation : Semistable2.CompositumDiscreteValuation :=
+  compositum_discrete_valuation_holds normalized_model_identities
+theorem independence_iff_appended_basis : Semistable2.BoundedDifferentials :=
+  bounded_differentials_hold normalized_model_identities integral_fraction_representation independence_of_valuation_basis valuation_independence_properties free_ring_of_model_identities
+theorem semistable_basis_property : Semistable2.FrameTransfer :=
+  frame_transfer_holds normalized_model_identities independence_iff_appended_basis
+theorem valuation_parameter_eq_zpow : Semistable2.UniformizedFormRescaling :=
+  uniformized_form_rescaling_holds normalized_model_identities integral_compositum_generation
+theorem normalized_model_auxiliary_identity : Semistable2.ValuationFrameOfSmoothPlace :=
+  integral_model_valuation_bound normalized_model_identities
+theorem normalized_model_companion_identity : Semistable2.finiteExtensionsStatement :=
+  finite_extensions_of_valuation normalized_model_identities
+theorem combined_model_identities : Semistable2.ExistsPeriodicFrameValuation :=
+  galois_twist_lift_holds normalized_model_identities normalized_model_auxiliary_identity normalized_model_companion_identity
+theorem metric_consequence_of_model : Semistable2.isConvexCombo :=
+  galois_label_holds normalized_model_identities model_metric_properties
+theorem metric_field_compatibility : Semistable2.GroupLawGivesPointBounds :=
+  embedding_rigidity_holds normalized_model_identities exists_universal_field_compositum model_metric_properties linear_independent_of_base_change
+theorem translation_invariance : Semistable2.BaseChangeCompatibility3 :=
+  translation_invariance_holds normalized_model_identities exists_universal_field_compositum val_translate
+theorem leading_form_metric_estimate : Semistable2.TailControlledPoint :=
+  semistable_reduction_of_components normalized_model_identities metric_consequence_of_model model_property_of_period_coordinates metric_field_compatibility translation_invariance ⟨_, _, projective_level_ack_bound⟩
+theorem normalized_model_comparison : Semistable2.LocalFormNormBounds :=
+  form_norm_bound_holds normalized_model_identities
+theorem semistable_unramified_extension : Semistable2.StableUnderInertia :=
+  ramification_modulus_holds normalized_model_identities
+theorem compositum_generation_estimate : Semistable2.commonUniformizerStatement :=
+  discrete_valuation_extension_holds normalized_model_identities integral_compositum_generation semistable_unramified_extension
+theorem translated_valuation_parameter_bound : Semistable2.formNormMaxClassStatement :=
+  finite_generation_holds normalized_model_identities exists_universal_field_compositum val_translate semistable_basis_property integral_compositum_generation compositum_generation_estimate valuation_parameter_eq_zpow
+theorem semistable_valuation_comparison : Semistable2.InvariantValuationTripleFormBound :=
+  good_reduction_from_rigidity normalized_model_identities exists_universal_field_compositum chartRing valuation_independence_properties free_ring_of_model_identities exists_independent_valuation_extension semistable_basis_property val_translate translated_valuation_parameter_bound valuation_conjugacy_properties shearMatrix
+    torsion_card_eq_of_base_change
+theorem semistable_model_estimate : Semistable2.RegularFormAdmissibleBounds :=
+  regular_top_form_model_assembly normalized_model_identities exists_invariant_local_subalgebra combined_model_identities leading_form_metric_estimate normalized_model_comparison semistable_valuation_comparison
+theorem model_comparison_consequence : Semistable2.RegularFormAtPlaces :=
+  regular_form_places_holds normalized_model_identities normalized_model_comparison
+theorem normalized_model_counting_input : Semistable2.IdealNormBound :=
+  ideal_norm_bound_holds normalized_model_identities
+theorem normalized_model_bound_input : Semistable2.FormIdealHeightFromDegree :=
+  integral_ideal_clearing normalized_model_identities
+
+theorem semistable_counting_estimates : ModelDegreeBoundCriterion := trailing_coeff_criterion normalized_model_identities semistable_model_estimate model_comparison_consequence normalized_model_counting_input normalized_model_bound_input
+
+theorem semistable_counting_bound_ack : IsHeightBound fun g n d => ack 28 (g + n + d + 5) := fun n K _ A S hS m hm 𝒩 h =>
+  (semistable_counting_estimates K A m 𝒩 hm h _).2 (ack_bound_explicit n K A S hS m hm)
+
+end ArithmeticCore.Effective.SemistableCounting

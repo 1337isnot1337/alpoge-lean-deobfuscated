@@ -31,10 +31,10 @@ private lemma one_le_bidegree_of_irreducible {Q : K[X][X]} (hQ : Irreducible Q) 
   rw [eq_C_of_natDegree_eq_zero h₁, Bivariate.swap_C,
     natDegree_map_eq_of_injective C_injective] at h₂
   rw [eq_C_of_natDegree_eq_zero h₁, eq_C_of_natDegree_eq_zero h₂] at hQ
-  have hNonzero : (Q.coeff 0).coeff 0 ≠ 0 := by
+  have hConstCoeffNe : (Q.coeff 0).coeff 0 ≠ 0 := by
     rintro h0
     simp [h0] at hQ
-  exact hQ.not_isUnit (isUnit_C.2 (isUnit_C.2 hNonzero.isUnit))
+  exact hQ.not_isUnit (isUnit_C.2 (isUnit_C.2 hConstCoeffNe.isUnit))
 
 private lemma degree_le_of_mul (hswap : BivariateSwapProperties) {a b : K[X][X]} {n : ℕ} (ha : a ≠ 0)
     (hb : b ≠ 0) (h : DegreeLe2 (a * b) n) : DegreeLe2 a n ∧ DegreeLe2 b n := by
@@ -46,7 +46,7 @@ private lemma degree_le_of_mul (hswap : BivariateSwapProperties) {a b : K[X][X]}
 private lemma encard_zeros_le_of_irreducible_bound (hswap : BivariateSwapProperties) (Z : Set (K × K)) (n N : ℕ)
     (hQ : ∀ Q : K[X][X], Irreducible Q → DegreeLe2 Q n →
       {p ∈ Z | Q.evalEval p.1 p.2 = 0}.encard ≤ N)
-    (G : K[X][X]) (hG : G ≠ 0) (hGStep : DegreeLe2 G n) :
+    (G : K[X][X]) (hG : G ≠ 0) (hDegLe100 : DegreeLe2 G n) :
     {p ∈ Z | G.evalEval p.1 p.2 = 0}.encard ≤
       ((G.natDegree + (Bivariate.swap G).natDegree) * N : ℕ) := by
   induction G using WfDvdMonoid.induction_on_irreducible with
@@ -57,27 +57,27 @@ private lemma encard_zeros_le_of_irreducible_bound (hswap : BivariateSwapPropert
       exact (hu.map (evalEvalRingHom p.1 p.2)).ne_zero hp.2
     simp [hempty]
   | mul a i ha hi ih =>
-    have hiBound3 := hi.ne_zero
-    obtain ⟨hBounds2, han⟩ := degree_le_of_mul hswap hiBound3 ha hGStep
+    have hINe := hi.ne_zero
+    obtain ⟨hProductBound, han⟩ := degree_le_of_mul hswap hINe ha hDegLe100
     have hsub : {p ∈ Z | (i * a).evalEval p.1 p.2 = 0} ⊆
         {p ∈ Z | i.evalEval p.1 p.2 = 0} ∪ {p ∈ Z | a.evalEval p.1 p.2 = 0} := by
-      rintro p ⟨hZAux, hp⟩
+      rintro p ⟨hpMem21, hp⟩
       rw [evalEval_mul, mul_eq_zero] at hp
-      exact hp.imp (fun h ↦ ⟨hZAux, h⟩) fun h ↦ ⟨hZAux, h⟩
+      exact hp.imp (fun h ↦ ⟨hpMem21, h⟩) fun h ↦ ⟨hpMem21, h⟩
     have hμ := one_le_bidegree_of_irreducible hi
     calc _ ≤ _ := Set.encard_le_encard hsub
       _ ≤ _ := Set.encard_union_le _ _
       _ ≤ (N : ℕ∞) + ((a.natDegree + (Bivariate.swap a).natDegree) * N : ℕ) :=
-        add_le_add (hQ i hi hBounds2) (ih ha han)
+        add_le_add (hQ i hi hProductBound) (ih ha han)
       _ ≤ _ := by
-        rw [bidegree_mul hiBound3 ha]
+        rw [bidegree_mul hINe ha]
         norm_cast
         nlinarith
 
 theorem curve_points_bound_reducible : ReducibleBoundFromSwap := by
-  intro hswap K _ Z n N hQ G hG hGStep
-  refine (encard_zeros_le_of_irreducible_bound hswap Z n N hQ G hG hGStep).trans ?_
-  have h := ((hswap K G).1 n).1 hGStep
+  intro hswap K _ Z n N hQ G hG hDegLe100
+  refine (encard_zeros_le_of_irreducible_bound hswap Z n N hQ G hG hDegLe100).trans ?_
+  have h := ((hswap K G).1 n).1 hDegLe100
   norm_cast
   exact Nat.mul_le_mul_right N (by omega)
 

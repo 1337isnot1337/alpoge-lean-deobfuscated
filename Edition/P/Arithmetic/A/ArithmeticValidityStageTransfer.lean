@@ -36,10 +36,10 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
   have hN (t : s.σ.coefficientSpace) : ν.importedPlaneHeightTheorem.size (u.chartNumerator c t) ≤ G^[i + 10] b := hu.size_coordinateNumerator_le hG hs c t
   have hnorm : ν.doubleCoverPoly.size P.normalizedConstantCoeff ≤ G^[i + 2] b := hP.size_normalizedConstCoeff_le hG
   have hm : (u.equation2 c).Monic := RectangleRepresentation.equation_monic u.core c
-  have hExpandEq {T : Type} [CommRing T] (f : R →+* T) :
+  have hMapEquation {T : Type} [CommRing T] (f : R →+* T) :
       (u.filtrationRingMap f).equation2 = fun d => (u.equation2 d).map (mapRingHom f) :=
     funext (ChartBranchData.equation_map u f)
-  have hqBound3 {T : Type} [CommRing T] (f : R →+* T) :
+  have hMapNumerator {T : Type} [CommRing T] (f : R →+* T) :
       (u.filtrationRingMap f).chartNumerator c = fun t => (u.chartNumerator c t).map (mapRingHom f) :=
     funext (ChartBranchData.coordinate_numerator_map u f c)
   have hD {x : R[X][Y]} (hx : ν.importedPlaneHeightTheorem.size x ≤ G^[i + 40] b)
@@ -53,24 +53,24 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
       ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hN _) (hG.up hP.den (by omega)))
         (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hN _) (hG.up hP.num (by omega)))
     have h1 := H.fraction
-    rw [hExpandEq, hqBound3] at h1
+    rw [hMapEquation, hMapNumerator] at h1
     have h2 := hD (hG.up hx (by omega)) (by simpa [RationalEquationData.filtrationRingMap] using h1)
-    rw [hExpandEq, hqBound3]
+    rw [hMapEquation, hMapNumerator]
     simpa [RationalEquationData.filtrationRingMap] using h2
   ·
     have h2 := (h.dropUnit hG (i := i + 3) (by omega)).coeffProduct_eq_one_map hG hP.poly8 hP.poly
       (by simpa [RationalEquationData.filtrationRingMap] using H.nonzero)
     simpa [RationalEquationData.filtrationRingMap] using h2
   ·
-    have hDerivative : ν.importedPlaneHeightTheorem.size (derivative (u.equation2 c)) ≤ G^[i + 14] b := ν.doubleCoverPoly.size_derivative_le_iterate hG (hE c)
+    have hDerivSize : ν.importedPlaneHeightTheorem.size (derivative (u.equation2 c)) ≤ G^[i + 14] b := ν.doubleCoverPoly.size_derivative_le_iterate hG (hE c)
     have hx : ν.importedPlaneHeightTheorem.size (derivative (u.equation2 c) ^ s.σ.chartDegree2 * P.leftPoly3 - C P.n) ≤
         G^[i + 17] b :=
-      ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.twice_pow_le hG hDerivative (hG.up hpd (by omega)))
+      ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.twice_pow_le hG hDerivSize (hG.up hpd (by omega)))
         (hG.up hP.leftPoly3 (by omega))) (ν.doubleCoverPoly.polySize_C_le_iterate hG (hG.up hP.poly (by omega)))
     have h1 := H.polar
-    rw [hExpandEq] at h1
+    rw [hMapEquation] at h1
     have h2 := hD (hG.up hx (by omega)) (by simpa [RationalEquationData.filtrationRingMap, derivative_map] using h1)
-    rw [hExpandEq]
+    rw [hMapEquation]
     simpa [RationalEquationData.filtrationRingMap, derivative_map] using h2
   ·
     have hw : ν.importedPlaneHeightTheorem.size (weightedCurveOperator (u.equation2 c) P.den P.num) ≤ G^[i + 30] b :=
@@ -82,9 +82,9 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
       ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG hw (hG.up hP.rightPoly3 (by omega)))
         (ν.doubleCoverPoly.polySize_C_le_iterate hG (hG.up hp (by omega)))
     have h1 := H.wronskian
-    rw [hExpandEq, RationalEquationData.normalized_constant_coeff_map] at h1
+    rw [hMapEquation, RationalEquationData.normalized_constant_coeff_map] at h1
     have h2 := hD (hG.up hx (by omega)) (by simpa [RationalEquationData.filtrationRingMap, weightedCurveOperator_map] using h1)
-    rw [hExpandEq, RationalEquationData.normalized_constant_coeff_map]
+    rw [hMapEquation, RationalEquationData.normalized_constant_coeff_map]
     simpa [RationalEquationData.filtrationRingMap, weightedCurveOperator_map] using h2
   ·
     have h2 := ((h.dropUnit hG (i := i + 3) (by omega)).doubleCoverPoly hG (i := i + 2)).monicOfDegree_map hG (i := i) hP.eqn
@@ -95,7 +95,7 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
       (by simpa [RationalEquationData.filtrationRingMap, coeff_map] using H.coeffDegreeBound j)
     simpa [RationalEquationData.filtrationRingMap, coeff_map] using h2
   ·
-    have mem_closure_int : ν.importedPlaneHeightTheorem.size (s.σ.homogenizedDerivative u.equation2 (u.chartNumerator c) c') ≤ G^[i + 24] b :=
+    have hTermSize : ν.importedPlaneHeightTheorem.size (s.σ.homogenizedDerivative u.equation2 (u.chartNumerator c) c') ≤ G^[i + 24] b :=
       (hs.model.mono (hG.iterate_growth_le_tower (by omega) le_rfl)).size_homogenizedDerivative_le hG hE hN c'
     have hx : ν.importedPlaneHeightTheorem.size (∑ j ∈ Finset.range (s.σ.chartDegree2 + 1), C (P.χ.coeff j) *
         (u.chartNumerator c (s.σ.s c' 0) * s.σ.homogenizedDerivative u.equation2 (u.chartNumerator c) c') ^ j *
@@ -106,14 +106,14 @@ theorem BoundedKernelInclusion.arithmetic_data_valid_of_stage (h : BoundedKernel
         hG.up ((Nat.mul_le_mul_left _ (Nat.sub_le _ _)).trans (hG.val_prod_le_add hpd hpd)) (by omega)
       have hC : ν.importedPlaneHeightTheorem.size (C (P.χ.coeff j)) ≤ G^[i + 26] b :=
         hG.up (ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.doubleCoverPoly.size_coeff_le_iterate hG hP.eqn j)) (by omega)
-      have hAux3 := ν.importedPlaneHeightTheorem.twice_pow_le hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hN (s.σ.s c' 0)) (by omega)) mem_closure_int) hj'
-      have hValAux11 := ν.importedPlaneHeightTheorem.twice_pow_le hG (hN (s.σ.s c 0)) hk
-      exact ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG hC hAux3) (hG.up hValAux11 (by omega))
+      have hSizeBound := ν.importedPlaneHeightTheorem.twice_pow_le hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hN (s.σ.s c' 0)) (by omega)) hTermSize) hj'
+      have hSizeAux := ν.importedPlaneHeightTheorem.twice_pow_le hG (hN (s.σ.s c 0)) hk
+      exact ν.importedPlaneHeightTheorem.val_prod_le_add hG (ν.importedPlaneHeightTheorem.val_prod_le_add hG hC hSizeBound) (hG.up hSizeAux (by omega))
     have h1 := H.eqn
-    rw [hExpandEq, hqBound3] at h1
+    rw [hMapEquation, hMapNumerator] at h1
     have h2 := hD (hG.up hx (by omega))
       (by simpa [RationalEquationData.filtrationRingMap, Polynomial.map_sum, RectangleRepresentation.homogenizedDerivative_map] using h1)
-    rw [hExpandEq, hqBound3]
+    rw [hMapEquation, hMapNumerator]
     simpa [RationalEquationData.filtrationRingMap, Polynomial.map_sum, RectangleRepresentation.homogenizedDerivative_map] using h2
   ·
     have h1 := H.chartCoeff2

@@ -98,8 +98,8 @@ theorem exists_remainder_representative (h : S.DegreeCompatible y x.1) (hk : ∀
   · obtain ⟨c', hc'⟩ := bounded_range_of_degree_compatible h ε hε
     refine ⟨c' + c, ?_⟩
     filter_upwards [hc', hk] with i ⟨v, hWitness, controlled_approx_of_same_point⟩ hi
-    obtain ⟨w, hw, hApproxBound2⟩ := exists_bounded_near_shiftedOuter (a i) (k i) (y i) (FiltrationApproximation.mass_eq_one S.A) hWitness
-    exact ⟨w, hw.mono (by push_cast; linarith), hApproxBound2.trans controlled_approx_of_same_point⟩
+    obtain ⟨w, hw, hWProp⟩ := exists_bounded_near_shiftedOuter (a i) (k i) (y i) (FiltrationApproximation.mass_eq_one S.A) hWitness
+    exact ⟨w, hw.mono (by push_cast; linarith), hWProp.trans controlled_approx_of_same_point⟩
 
 theorem centeredMid_height_le_basePairing (h : S.DegreeCompatible y x.1) (least : S.ht y = S.D x) (a : ℕ → ℤ)
     (hk : ∀ᶠ i in (R.U : Filter ℕ), 2 * (k i : ℝ) + 1 ≤ c * S.lam i) :
@@ -107,14 +107,14 @@ theorem centeredMid_height_le_basePairing (h : S.DegreeCompatible y x.1) (least 
       S.ht (fun i => centeredMid (a i) (k i) (y i)) ≤ S.basePairing originalWittFamily z := by
   obtain ⟨originalWittFamily, hm⟩ := exists_centeredMid_representative (a := a) h.1 hk
   obtain ⟨remainder5, hr⟩ := exists_remainder_representative (a := a) h hk
-  refine ⟨originalWittFamily, hm, fun z top hConv2 => ?_⟩
+  refine ⟨originalWittFamily, hm, fun z top hTop => ?_⟩
   have chain : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (shiftedOuter (a i) (k i) (y i)) (centeredMid (a i) (k i) (y i)) :=
     .of_forall fun i => outer_centered_comparable _ _ _
-  have importedMixedShimuraHeightsProof := hr.height_box_eq_add_of_comparable hm chain
+  have hChainLim := hr.height_box_eq_add_of_comparable hm chain
   have sum := (hr.box hm).1
-  simp only [outer_box_centered_eq] at importedMixedShimuraHeightsProof sum
+  simp only [outer_box_centered_eq] at hChainLim sum
   obtain rfl : x = remainder5 ⊞ originalWittFamily := degree_compatible_unique h sum
-  have combined_hypotheses : S.basePairing remainder5 z ≤ S.D remainder5 := top remainder5
+  have hDLe : S.basePairing remainder5 z ≤ S.D remainder5 := top remainder5
   linarith [hr.basePairing_box_add_of_comparable hm chain z, S.D_le_ht hr, show S.ht (fun i => y i) = S.ht y from rfl]
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel

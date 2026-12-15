@@ -24,11 +24,11 @@ variable {g : ℕ} {e : AlgNumbers →+* ℂ} {ε : ℚ → AlgNumbers} {L : Com
 noncomputable def periodLattice (Ω : Matrix (Fin g) (Fin g) ℂ) : AddSubgroup (Fin g → ℂ) :=
   (AddMonoidHom.mk' (fun l => remaining_condition Ω (localShiftPoint l)) fun l l' => by rw [hBetaLe5.latticePoint_add, periodMap_add]).range
 
-theorem level_four_coord_eq_embedded_value (h : termModel e Ω c ε θ) (a : RatCharSpace (Fin g)) (b : LayeredIndex (Fin g) 4) :
+theorem level_four_coord_eq_embedded_value (h : ArithmeticThetaValues e Ω c ε θ) (a : RatCharSpace (Fin g)) (b : LayeredIndex (Fin g) 4) :
     Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 4 Ω (withTensor a) b = c * e (levelThetaCoord 4 ε θ a b) := by
   rw [← ThetaArithmetic.T.LevelFourTheta.rational_theta_coords_eq_complex, levelThetaCoord, levelThetaCoord, map_mul, h.ex, h.exceptionRateNNReal, mul_left_comm]
 
-theorem level_four_eq_smul_embedded_values (h : termModel e Ω c ε θ) (a : RatCharSpace (Fin g)) : ∃ t : ℂ, t ≠ 0 ∧
+theorem level_four_eq_smul_embedded_values (h : ArithmeticThetaValues e Ω c ε θ) (a : RatCharSpace (Fin g)) : ∃ t : ℂ, t ≠ 0 ∧
     thetaLevel 4 Ω (remaining_condition Ω (withTensor a)) = t • fun b => e (levelThetaCoord 4 ε θ a b) := by
   have k := h.sg.shifted_eq_exp_smul 4 (withTensor a)
   refine ⟨_, mul_ne_zero (inv_ne_zero (ex_ne_zero2 _)) fun z : c = 0 => h.sg.thetaTorsion_ne_zero (m := 4) (by decide)
@@ -46,7 +46,7 @@ theorem exists_rat_period_of_torsion (h : CellAssignment Ω) (z : Fin g → ℂ)
     rfl)⟩
   exact ⟨a, by rw [hP]⟩
 
-theorem tor (h : termModel e Ω c ε θ) : ThetaCoordinateProperties e (periodLattice Ω) (thetaLevel 4 Ω) := by
+theorem tor (h : ArithmeticThetaValues e Ω c ε θ) : ThetaCoordinateProperties e (periodLattice Ω) (thetaLevel 4 Ω) := by
   obtain ⟨P, hP⟩ := h.sg.exists_differential_equiv_rat
   obtain ⟨Λ, m, k⟩ := ThetaArithmetic.T.exists_level_four_parametrization h.sg
   obtain rfl : Λ = periodLattice Ω := AddSubgroup.ext fun z => by
@@ -65,7 +65,7 @@ theorem tor (h : termModel e Ω c ε θ) : ThetaCoordinateProperties e (periodLa
   obtain ⟨t, -, ht⟩ := level_four_eq_smul_embedded_values h a
   exact ⟨t, _, ht⟩
 
-theorem exists_abelian_variety_uniformization (h : termModel e Ω c ε θ) (co : IsThetaCompatibleAction ε θ Φ) :
+theorem exists_abelian_variety_uniformization (h : ArithmeticThetaValues e Ω c ε θ) (co : IsThetaCompatibleAction ε θ Φ) :
     ∃ (A : AbelianVariety3 L) (d u : _) (π : RatCharSpace (Fin g) ⧸ intLattice (Fin g) →+ GeometricPoint2 A),
       ProjectiveUniformization e A d (periodLattice Ω) (thetaLevel 4 Ω) u ∧ (∀ a : RatCharSpace (Fin g), CoordinateFamily.map A e rfl (π a) = u (remaining_condition Ω (withTensor a))) ∧
       Function.Injective π ∧ (∀ P, IsOfFinAddOrder P → P ∈ π.range) ∧

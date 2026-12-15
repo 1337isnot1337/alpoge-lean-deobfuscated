@@ -109,12 +109,12 @@ theorem fraction_field_trdeg_eq_two : Algebra.trdeg ℚ E = 2 := by
 
 theorem transcendental_of_derivative_ne_zero (f : BivariateRatPolynomial) (hf : ι (derivative f) ≠ 0) : Transcendental ℚ (ι f) := by
   intro h
-  obtain ⟨hYBound8, hD2⟩ := exists_derivation_change_instances (a₂ := DivisionRing.toRatAlgebra)
+  obtain ⟨derivation, hDerivSpec⟩ := exists_derivation_change_instances (a₂ := DivisionRing.toRatAlgebra)
     (m₂ := OreLocalization.instModuleOfIsScalarTower) (extendDerivationToFractionField yDerivation)
-  have h0 := derivation_eq_zero_of_is_algebraic3 hYBound8 ⊥
+  have h0 := derivation_eq_zero_of_is_algebraic3 derivation ⊥
     (fun c hc => by obtain ⟨q, rfl⟩ := mem_bot.mp hc; exact Derivation.map_algebraMap _ q)
     (h.extendScalars (algebraMap ℚ (⊥ : IntermediateField ℚ E)).injective)
-  rw [hD2, extend_embedding] at h0
+  rw [hDerivSpec, extend_embedding] at h0
   exact hf h0
 
 end GenericFiberDerivation
@@ -127,11 +127,11 @@ theorem generic_fiber_derivation : GenericFiberDerivation := by
     omega
   have hDerivNe8 : ι (derivative f) ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective BivariateRatPolynomial E)).mpr hfy
-  obtain ⟨D, hDLe⟩ := exists_derivation_change_instances (a₂ := DivisionRing.toRatAlgebra)
+  obtain ⟨D, hDSpec⟩ := exists_derivation_change_instances (a₂ := DivisionRing.toRatAlgebra)
     (m₂ := OreLocalization.instModuleOfIsScalarTower) (genericFiberDerivation f)
   have hD : ∀ g, D (ι g) * ι (derivative f) = ι (partialX g * derivative f - derivative g * partialX f) := by
     intro g
-    rw [hDLe, fiber_derivation_embedding]
+    rw [hDSpec, fiber_derivation_embedding]
     have h' := hDerivNe8
     simp only [ι, map_sub, map_mul] at h' ⊢
     field_simp
@@ -140,21 +140,21 @@ theorem generic_fiber_derivation : GenericFiberDerivation := by
       rw [hD f]
       simp [ι, mul_comm]
     exact (mul_eq_zero.mp this).resolve_right hDerivNe8
-  have hCoeff2 : D (ι (C X)) = 1 := by
-    rw [hDLe, fiber_derivation_embedding, partialX_C_X, derivative_C]
+  have hDX : D (ι (C X)) = 1 := by
+    rw [hDSpec, fiber_derivation_embedding, partialX_C_X, derivative_C]
     simp [ι]
-  have hKer : ∀ z, D z = 0 ↔ z ∈ ℚ⟮ι f⟯ := by
+  have hDKernel : ∀ z, D z = 0 ↔ z ∈ ℚ⟮ι f⟯ := by
     intro z
     constructor
     · intro hz
       by_contra hnot
-      have hNotAlgebraic : ¬ IsAlgebraic ℚ⟮ι f⟯ z := fun h => hnot (hc z h)
-      have hLeOne2 : Algebra.adjoin ℚ (Set.range fun _ : Unit => ι f) ≤ ℚ⟮ι f⟯.toSubalgebra :=
+      have hNotAlg : ¬ IsAlgebraic ℚ⟮ι f⟯ z := fun h => hnot (hc z h)
+      have hAdjoinLe : Algebra.adjoin ℚ (Set.range fun _ : Unit => ι f) ≤ ℚ⟮ι f⟯.toSubalgebra :=
         Algebra.adjoin_le (by rintro _ ⟨_, rfl⟩; exact mem_adjoin_simple_self ℚ (ι f))
       have hind : AlgebraicIndependent ℚ (fun o : Option Unit => o.elim z fun _ => ι f) :=
         AlgebraicIndependent.option_iff.mpr
           ⟨algebraicIndependent_unique_type_iff.mpr (transcendental_of_derivative_ne_zero f hDerivNe8),
-            fun h => hNotAlgebraic (h.tower_top_of_subalgebra_le hLeOne2)⟩
+            fun h => hNotAlg (h.tower_top_of_subalgebra_le hAdjoinLe)⟩
       have hb := hind.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [fraction_field_trdeg_eq_two]; simp)
       have halg := hb.isAlgebraic
       have hle : Algebra.adjoin ℚ (Set.range fun o : Option Unit => o.elim z fun _ => ι f) ≤
@@ -165,10 +165,10 @@ theorem generic_fiber_derivation : GenericFiberDerivation := by
         exacts [hz, hDf]
       have h0 := derivation_eq_zero_of_is_algebraic3 D (constantField2 D) (fun c hc => hc)
         ((Algebra.IsAlgebraic.isAlgebraic (ι (C X))).tower_top_of_subalgebra_le hle)
-      rw [hCoeff2] at h0
+      rw [hDX] at h0
       exact one_ne_zero h0
     · intro hz
       exact (adjoin_simple_le_iff.mpr hDf : ℚ⟮ι f⟯ ≤ constantField2 D) hz
-  exact ⟨D, hCoeff2, hD, hKer⟩
+  exact ⟨D, hDX, hD, hDKernel⟩
 
 end ArithmeticCore.Deduction2.RationalValues2

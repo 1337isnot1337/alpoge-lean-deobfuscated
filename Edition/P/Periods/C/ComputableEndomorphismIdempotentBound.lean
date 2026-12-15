@@ -24,14 +24,14 @@ theorem idempotent_bounded : IdempotentSplittingBound := by
   refine ⟨fun t => finalCoordinateBound (t * t), computable_bound3.comp (tailComplementSum.mul .id .id),
     fun κ _ _ j E t hκ hE hS e he heSpec => ?_⟩
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
-  have homogeneousImage : F.GeneratedByShort (t * t) := fun a => by
+  have hSquare : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
     refine ⟨n, n₀, (AddSubgroup.mem_map_iff_mem (f := (endomorphismRing j).subtype.toAddMonoidHom) Subtype.val_injective).1 ?_⟩
     rw [AddMonoidHom.map_closure]
     refine AddSubgroup.closure_mono (fun b hb => ?_) hn
     refine ⟨⟨b, hb.1⟩, (sq_le_sq₀ (norm_nonneg _) (Nat.cast_nonneg _)).1 ((norm _).trans_le ?_), rfl⟩
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans (Nat.le_self_pow two_ne_zero _)))
-  obtain ⟨r, x, w, hx, hw⟩ := homogeneousImage.exists_adjoint_sum_of_idempotent
+  obtain ⟨r, x, w, hx, hw⟩ := hSquare.exists_adjoint_sum_of_idempotent
     (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) (e := ⟨e, he⟩) (Subtype.ext heSpec)
   have key : (w : Matrix κ κ ℤ) * E⁻¹ * ∑ k, (x k : Matrix κ κ ℤ)ᵀ * E * x k =
       (finalCoordinateBound (t * t)).factorial • e := by

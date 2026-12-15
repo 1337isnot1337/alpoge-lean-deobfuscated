@@ -16,14 +16,14 @@ open Module MvPolynomial ArithmeticCore.V.Vojta
 private theorem isAlgebraic_of_algOfSize {τ L : Type} [Field L] [CharZero L] {y : τ → L}
     (hy : AlgebraicIndependent ℚ y) {g : ℕ} {x : L} (hx : AlgOfSize2 g y x) :
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) x := by
-  obtain ⟨H, hH, -, hHNonneg⟩ := hx
+  obtain ⟨H, hH, -, hHSpec⟩ := hx
   have hn : ¬AlgebraicIndependent ℚ fun o : Option τ => o.elim x y := by
     intro h
     refine hH (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int ?_)
     rw [map_zero]
     refine algebraicIndependent_iff.1 h _ ?_
     rw [MvPolynomial.aeval_map_algebraMap]
-    exact hHNonneg
+    exact hHSpec
   rw [hy.option_iff_transcendental] at hn
   exact IntermediateField.isAlgebraic_adjoin_iff.2 (not_not.1 hn)
 
@@ -38,35 +38,35 @@ variable {γ k : Type} [Fintype γ] [Field k] [CharZero k] {c : γ → k} {r : �
 
 theorem frame_size_eq_card_selected_coords (hΦ : Φ.DataAndLawsOfSize g c U T) : Φ.n = T.card := by
   classical
-  obtain ⟨hgen, -, -, -, hWitness, hc, hξ⟩ := hΦ
+  obtain ⟨hgen, -, -, -, hPhiAux, hc, hξ⟩ := hΦ
   have hinj : ∀ D : Derivation k K K, (∀ t : T, D (ξ t) = 0) → D = 0 := by
     intro D hD
-    have hXi8 : ∀ l, D (ξ l) = 0 := fun l =>
-      deriv_eq_zero_of_alg_of_size (M := K) hWitness (D.restrictScalars ℚ) (by
+    have hDXiZero : ∀ l, D (ξ l) = 0 := fun l =>
+      deriv_eq_zero_of_alg_of_size (M := K) hPhiAux (D.restrictScalars ℚ) (by
         rintro (j | t)
         · exact D.map_algebraMap (c j)
         · exact hD t) (hξ l).1
     ext x
     have hx : x ∈ IntermediateField.adjoin k (Set.range ξ) := Φ.adjoin ▸ IntermediateField.mem_top
-    exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (by rintro _ ⟨l, rfl⟩; exact hXi8 l)
+    exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (by rintro _ ⟨l, rfl⟩; exact hDXiZero l)
       (isAlgebraic_algebraMap (⟨x, hx⟩ : IntermediateField.adjoin k (Set.range ξ)))
-  have hDual : ∀ t : T, ∃ D : Derivation k K K, ∀ s : T, D (ξ s) = if s = t then 1 else 0 := by
+  have hDualDeriv : ∀ t : T, ∃ D : Derivation k K K, ∀ s : T, D (ξ s) = if s = t then 1 else 0 := by
     intro t
-    obtain ⟨δ, hδ⟩ := FieldDerivations.exists_derivation_of_independent (E := ℚ) (C := K) (K := K) hWitness
+    obtain ⟨δ, hδ⟩ := FieldDerivations.exists_derivation_of_independent (E := ℚ) (C := K) (K := K) hPhiAux
       fun a => if a = Sum.inr t then 1 else 0
     have hU : ∀ j : U, (δ.compAlgebraMap k) (c j) = 0 := fun j => by
       simpa [combinedParameters, Derivation.compAlgebraMap_apply] using hδ (Sum.inl j)
     have hcU : AlgebraicIndependent ℚ fun j : U => c j :=
-      AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom ℚ k K) (hWitness.comp Sum.inl Sum.inl_injective)
-    have imported_bound_spec : ∀ j, (δ.compAlgebraMap k) (c j) = 0 := fun j => deriv_eq_zero_of_alg_of_size (M := K) hcU _ hU (hc j)
+      AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom ℚ k K) (hPhiAux.comp Sum.inl Sum.inl_injective)
+    have hDeltaC : ∀ j, (δ.compAlgebraMap k) (c j) = 0 := fun j => deriv_eq_zero_of_alg_of_size (M := K) hcU _ hU (hc j)
     obtain ⟨D, hD⟩ := FieldDerivations.exists_derivation_over_of_vanishes (E := ℚ) (C := k) (K := K) δ fun f => by
       have hf : f ∈ gen c := hgen ▸ IntermediateField.mem_top
       simpa [Derivation.compAlgebraMap_apply] using FieldDerivations.derivation_zero_of_algebraic_adjoin
-        (δ.compAlgebraMap k) (by rintro _ ⟨j, rfl⟩; exact imported_bound_spec j) (isAlgebraic_algebraMap (⟨f, hf⟩ : gen c))
+        (δ.compAlgebraMap k) (by rintro _ ⟨j, rfl⟩; exact hDeltaC j) (isAlgebraic_algebraMap (⟨f, hf⟩ : gen c))
     refine ⟨D, fun s => ?_⟩
     rw [hD]
     simpa [combinedParameters] using hδ (Sum.inr s)
-  choose δ hδ using hDual
+  choose δ hδ using hDualDeriv
   let φ : Derivation k K K →ₗ[K] (T → K) :=
     { toFun := fun D t => D (ξ t)
       map_add' := fun _ _ => rfl
@@ -80,8 +80,8 @@ theorem frame_size_eq_card_selected_coords (hΦ : Φ.DataAndLawsOfSize g c U T) 
   have : Module.Finite K (Derivation k K K) := Module.Finite.of_basis Φ.D
   have hn : finrank K (Derivation k K K) = Φ.n := by simpa using finrank_eq_card_basis Φ.D
   have hle := LinearMap.finrank_le_finrank_of_injective hφ
-  have hControl4 := hli.fintype_card_le_finrank
-  simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe] at hle hControl4
+  have hCardLe := hli.fintype_card_le_finrank
+  simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe] at hle hCardLe
   omega
 
 end ArithmeticResults.LogCotangent2.DeriveLogDerivativeHeightBound.Frames2

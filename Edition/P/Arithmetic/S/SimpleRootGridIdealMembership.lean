@@ -35,13 +35,13 @@ private theorem dvd_derivative_sq_mul_simple_factors {K : Type} [Field K] [IsAlg
   · omega
   by_cases h0 : rootMultiplicity r ν = 0
   · omega
-  have hRoot5 : ν.IsRoot r := (rootMultiplicity_pos hν).1 (Nat.pos_of_ne_zero h0)
-  have hDerivative : (derivative ν).eval r ≠ 0 := fun h =>
-    hm ((one_lt_rootMultiplicity_iff_isRoot hν).2 ⟨hRoot5, h⟩)
+  have hRoot : ν.IsRoot r := (rootMultiplicity_pos hν).1 (Nat.pos_of_ne_zero h0)
+  have hDerivNeZero : (derivative ν).eval r ≠ 0 := fun h =>
+    hm ((one_lt_rootMultiplicity_iff_isRoot hν).2 ⟨hRoot, h⟩)
   have hsr : s.IsRoot r := by
     rw [IsRoot, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_filter.2
-      ⟨Multiset.mem_toFinset.2 ((mem_roots hν).2 hRoot5), hDerivative⟩) (by simp)
+      ⟨Multiset.mem_toFinset.2 ((mem_roots hν).2 hRoot), hDerivNeZero⟩) (by simp)
   have := (rootMultiplicity_pos hs).2 hsr
   omega
 
@@ -53,7 +53,7 @@ theorem derivative_sq_mul_mem_relation_ideal : nullstellensatzSimpleRoots := by
   intro K β _ _ _ ν h hν hh
   classical
   set I := Ideal.span (Set.range fun b => (Polynomial.aeval (X b) (ν b) : MvPolynomial β K))
-  have hDivEq2 : ∀ b, Polynomial.aeval (X b) (Polynomial.derivative (ν b)) ^ 2 *
+  have hDerivSqMul : ∀ b, Polynomial.aeval (X b) (Polynomial.derivative (ν b)) ^ 2 *
       ∏ r ∈ simpleRoots (ν b), (X b - C r) ∈ I := by
     intro b
     obtain ⟨q, hq⟩ := dvd_derivative_sq_mul_simple_factors (hν b)
@@ -62,7 +62,7 @@ theorem derivative_sq_mul_mem_relation_ideal : nullstellensatzSimpleRoots := by
       algebraMap_eq] at this
     rw [this]
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨b, rfl⟩)
-  have hProdBound : ∀ b, Polynomial.aeval (X b) (Polynomial.derivative (ν b)) ^ 2 ∣
+  have hDerivSqDvd : ∀ b, Polynomial.aeval (X b) (Polynomial.derivative (ν b)) ^ 2 ∣
       (∏ b, Polynomial.aeval (X b) (Polynomial.derivative (ν b)) : MvPolynomial β K) ^ 2 :=
     fun b => pow_dvd_pow_of_dvd (Finset.dvd_prod_of_mem _ (Finset.mem_univ b)) 2
   by_cases hNonzero : ∀ b, (simpleRoots (ν b)).Nonempty
@@ -72,11 +72,11 @@ theorem derivative_sq_mul_mem_relation_ideal : nullstellensatzSimpleRoots := by
         exact ⟨(Polynomial.mem_roots (hν b)).1 (Multiset.mem_toFinset.1 hr), hd⟩
     rw [hc, Finsupp.linearCombination_apply, Finsupp.sum, Finset.mul_sum]
     exact Ideal.sum_mem _ fun b _ => Ideal.mem_of_dvd _
-      (mul_dvd_mul (hProdBound b) (dvd_mul_left _ _)) (hDivEq2 b)
+      (mul_dvd_mul (hDerivSqDvd b) (dvd_mul_left _ _)) (hDerivSqMul b)
   · push Not at hNonzero
     obtain ⟨b, hb⟩ := hNonzero
-    have := hDivEq2 b
+    have := hDerivSqMul b
     rw [hb, Finset.prod_empty, mul_one] at this
-    exact Ideal.mem_of_dvd _ (dvd_mul_of_dvd_left (hProdBound b) h) this
+    exact Ideal.mem_of_dvd _ (dvd_mul_of_dvd_left (hDerivSqDvd b) h) this
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

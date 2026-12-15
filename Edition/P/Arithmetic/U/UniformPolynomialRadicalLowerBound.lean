@@ -46,7 +46,7 @@ theorem log_coeff_le_sum_log_coeffs (f : ℤ[X]) (i : ℕ) :
 end RadicalHeightBoundReduction
 
 open RadicalHeightBoundReduction in
-theorem radical_height_bound_of_exp_bound : ∀ (hEstimates5 : LogToMultiplicativeRadicalBound), RadicalHeightBoundReduction := by
+theorem radical_height_bound_of_exp_bound : ∀ (hR9 : LogToMultiplicativeRadicalBound), RadicalHeightBoundReduction := by
   intro hR hI f hsep ε hε
   by_cases hn : f.natDegree < 2
   · refine ⟨1, one_pos, fun a b _ hNonzero => ?_⟩
@@ -55,13 +55,13 @@ theorem radical_height_bound_of_exp_bound : ∀ (hEstimates5 : LogToMultiplicati
     rw [one_mul]
     exact (Real.rpow_le_one_of_one_le_of_nonpos (one_le_max_abs_of_ne_zero hb) (by linarith)).trans (one_le_naturalRadical _)
   · have hn2 : 2 ≤ f.natDegree := not_lt.mp hn
-    obtain ⟨t, htEps, htLower⟩ := exists_reciprocal_succ_le hε
+    obtain ⟨t, hTSpec, hRecipLe⟩ := exists_reciprocal_succ_le hε
     obtain ⟨A, hA, hSAux⟩ := hI f.natDegree t hn2
     set δ : ℝ := 1 / ((t : ℝ) + 1)
     set B : ℝ := ∑ j ∈ Finset.range (f.natDegree + 1), Real.log (max 1 |(f.coeff j : ℝ)|)
     refine ⟨Real.exp (-(((f.natDegree : ℝ) - 1 - δ) * A * (1 + B))), Real.exp_pos _, fun a b hab hNonzero => ?_⟩
     have hb : b ≠ 0 := left_ne_zero_of_mul hNonzero
-    have key := hR f.natDegree δ A hn2 htLower hA hSAux f rfl hsep B (log_coeff_le_sum_log_coeffs f) a b hab hNonzero
+    have key := hR f.natDegree δ A hn2 hRecipLe hA hSAux f rfl hsep B (log_coeff_le_sum_log_coeffs f) a b hab hNonzero
     refine le_trans ?_ key
     exact mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le (one_le_max_abs_of_ne_zero hb) (by linarith)) (Real.exp_pos _).le

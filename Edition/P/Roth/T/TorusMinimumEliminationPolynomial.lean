@@ -87,8 +87,8 @@ private lemma eval_poly_char_poly_eq_zero_of_eigenvector {s D : ℕ} (hD : 0 < D
     ((polyCharPoly A).map (evalRingHom y)).eval u = 0 := by
   rw [eval_poly_char_poly_eq_det]
   refine Matrix.exists_mulVec_eq_zero_iff.mp
-    ⟨fun b => monomialEval x (centeredIntegerVector D b), fun hWitness => ?_, ?_⟩
-  · have h := congrFun hWitness (fun _ => ⟨D, by omega⟩)
+    ⟨fun b => monomialEval x (centeredIntegerVector D b), fun hFunEq => ?_, ?_⟩
+  · have h := congrFun hFunEq (fun _ => ⟨D, by omega⟩)
     simp [centeredIntegerVector, monomialEval] at h
   · ext a
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, sub_mul, Finset.sum_sub_distrib,
@@ -98,14 +98,14 @@ private lemma eval_poly_char_poly_eq_zero_of_eigenvector {s D : ℕ} (hD : 0 < D
 
 theorem leading_coeff_vanishes_at_torus_min {R : Type} [CommRing R] {s m : ℕ} (D₀ : ℕ)
     (c : Fin m → R) (e : Fin m → Fin s → ℤ) (he : ∀ i j, |e i j| ≤ D₀) (σ : R →+* ℂ)
-    (hNormProd : ∀ x, IsOnUnitTorus x → (laurentPolyEval (fun i => σ (c i)) e x).im = 0)
+    (hImZero5 : ∀ x, IsOnUnitTorus x → (laurentPolyEval (fun i => σ (c i)) e x).im = 0)
     {xs : Fin s → ℂ} (hxs : IsOnUnitTorus xs)
     (hMin2 : ∀ x, IsOnUnitTorus x → (laurentPolyEval (fun i => σ (c i)) e xs).re ≤
       (laurentPolyEval (fun i => σ (c i)) e x).re) :
     (polyCharPoly ((laurentReductionMatrix D₀ c e).map (Polynomial.map σ))).leadingCoeff.eval
       ((laurentPolyEval (fun i => σ (c i)) e xs).re : ℂ) = 0 := by
   set A := laurentReductionMatrix D₀ c e with hA
-  have hDPos : 0 < exponentRange s D₀ := by simp [exponentRange]
+  have hExpPos : 0 < exponentRange s D₀ := by simp [exponentRange]
   have key : ∀ t : ℝ, 0 < t → ∃ x : Fin s → ℂ,
       (laurentPolyEval (fun i => σ (c i)) e xs).re ≤ (laurentPolyEval (fun i => σ (c i)) e x).re ∧
       (laurentPolyEval (fun i => σ (c i)) e x).re ≤
@@ -115,30 +115,30 @@ theorem leading_coeff_vanishes_at_torus_min {R : Type} [CommRing R] {s m : ℕ} 
         (evalRingHom (laurentPolyEval (fun i => σ (c i)) e x))).eval
           (1 / ((t : ℂ) * (exponentRange s D₀ : ℂ))) = 0 := by
     intro t ht
-    obtain ⟨x, hx, hWeightedAux, hAevalZero4⟩ :=
-      exists_torus_minimizer_critical_eq s m (fun i => σ (c i)) e hNormProd (exponentRange s D₀) t ht
-    refine ⟨x, hMin2 x hx, ?_, hNormProd x hx, ?_⟩
-    · have h1 := hWeightedAux xs hxs
+    obtain ⟨x, hx, hxMin, hCritEq⟩ :=
+      exists_torus_minimizer_critical_eq s m (fun i => σ (c i)) e hImZero5 (exponentRange s D₀) t ht
+    refine ⟨x, hMin2 x hx, ?_, hImZero5 x hx, ?_⟩
+    · have h1 := hxMin xs hxs
       have h2 := abs_le.mp (abs_cosine_sum_test_le (exponentRange s D₀) hx)
       have h3 := abs_le.mp (abs_cosine_sum_test_le (exponentRange s D₀) hxs)
       have h4 : cosineSumTest (exponentRange s D₀) xs - cosineSumTest (exponentRange s D₀) x ≤ 4 * s := by
         linarith [h2.1, h3.2]
       nlinarith [mul_le_mul_of_nonneg_left h4 ht.le]
-    · refine eval_poly_char_poly_eq_zero_of_eigenvector hDPos _ _ _ x fun a => ?_
+    · refine eval_poly_char_poly_eq_zero_of_eigenvector hExpPos _ _ _ x fun a => ?_
       have hx0 : ∀ j, x j ≠ 0 := fun j h0 => by
         have h1 := hx j
         rw [h0, norm_zero] at h1
         exact zero_ne_one h1
       simpa only [Matrix.map_apply, eval_map] using
-        reduction_matrix_eval_mul_monomials D₀ c e he σ _ x hx0 (fun j => hAevalZero4 j) a
+        reduction_matrix_eval_mul_monomials D₀ c e he σ _ x hx0 (fun j => hCritEq j) a
   exact leading_coeff_vanishes_of_unbounded_roots (Fin s → Fin (2 * exponentRange s D₀)) (A.map (Polynomial.map σ))
     ((laurentPolyEval (fun i => σ (c i)) e xs).re : ℂ) fun ε hε U => by
       obtain ⟨V, hV⟩ : ∃ V : ℝ, V = |U| + 4 * s / ε + 1 := ⟨_, rfl⟩
       have hVPos : 0 < V := by rw [hV]; positivity
-      have hDAux5 : (1 : ℝ) ≤ (exponentRange s D₀ : ℝ) := by exact_mod_cast hDPos
+      have hExpGeOne : (1 : ℝ) ≤ (exponentRange s D₀ : ℝ) := by exact_mod_cast hExpPos
       obtain ⟨t, ht⟩ : ∃ t : ℝ, t = 1 / ((exponentRange s D₀ : ℝ) * V) := ⟨_, rfl⟩
       have htPos : 0 < t := by rw [ht]; positivity
-      have htMulEqOne : t * ((exponentRange s D₀ : ℝ) * V) = 1 := by
+      have htMul : t * ((exponentRange s D₀ : ℝ) * V) = 1 := by
         rw [ht]
         field_simp
       obtain ⟨x, h1, h2, h3, h4⟩ := key t htPos
@@ -159,13 +159,13 @@ theorem leading_coeff_vanishes_at_torus_min {R : Type} [CommRing R] {s m : ℕ} 
           apply Complex.ext <;> simp [h3]
         rw [hfx, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
           abs_of_nonneg (by linarith)]
-        have hScale28 : ε * (4 * s / ε) = 4 * s := by field_simp
-        have hEpsilonV : 4 * (s : ℝ) < ε * V := by
+        have hEpsCancel : ε * (4 * s / ε) = 4 * s := by field_simp
+        have hSLt : 4 * (s : ℝ) < ε * V := by
           rw [hV]
           nlinarith [abs_nonneg U, mul_nonneg hε.le (abs_nonneg U)]
         have htV : t * V ≤ 1 := by
-          nlinarith [mul_le_mul_of_nonneg_left hDAux5 (mul_pos htPos hVPos).le]
-        nlinarith [mul_lt_mul_of_pos_right hEpsilonV htPos, mul_le_mul_of_nonneg_left htV hε.le]
+          nlinarith [mul_le_mul_of_nonneg_left hExpGeOne (mul_pos htPos hVPos).le]
+        nlinarith [mul_lt_mul_of_pos_right hSLt htPos, mul_le_mul_of_nonneg_left htV hε.le]
 
 def torusEliminationPolynomial {S : Type} [CommRing S] {s m : ℕ} (D₀ : ℕ) (c : Fin m → S[X])
     (e : Fin m → Fin s → ℤ) : S[X] :=
@@ -198,10 +198,10 @@ private lemma continuous_parametric_laurent_re {S : Type} [CommRing S] {s m : �
 theorem torus_nonneg_of_eliminant_ne_zero {S : Type} [CommRing S] [Nontrivial S] {s m : ℕ}
     (D₀ : ℕ) (c : Fin m → S[X]) (e : Fin m → Fin s → ℤ) (he : ∀ i j, |e i j| ≤ D₀)
     (σ : S →+* ℂ) {X₀ : ℝ}
-    (hNormProd : ∀ (x : ℝ) (z : Fin s → ℂ), IsOnUnitTorus z →
+    (hImZero5 : ∀ (x : ℝ) (z : Fin s → ℂ), IsOnUnitTorus z →
       (laurentPolyEval (fun i => (c i).eval₂ σ (x : ℂ)) e z).im = 0)
     (hX : ∀ x : ℝ, X₀ < x → (torusEliminationPolynomial D₀ c e).eval₂ σ (x : ℂ) ≠ 0)
-    (hRealization : ∀ᶠ x : ℝ in Filter.atTop, ∀ z : Fin s → ℂ, IsOnUnitTorus z →
+    (hEventuallyNonneg : ∀ᶠ x : ℝ in Filter.atTop, ∀ z : Fin s → ℂ, IsOnUnitTorus z →
       0 ≤ (laurentPolyEval (fun i => (c i).eval₂ σ (x : ℂ)) e z).re)
     {x : ℝ} (hx : X₀ < x) {z : Fin s → ℂ} (hz : IsOnUnitTorus z) :
     0 ≤ (laurentPolyEval (fun i => (c i).eval₂ σ (x : ℂ)) e z).re := by
@@ -214,7 +214,7 @@ theorem torus_nonneg_of_eliminant_ne_zero {S : Type} [CommRing S] [Nontrivial S]
   have hNonzero : (Set.univ : Set {z : Fin s → ℂ // IsOnUnitTorus z}).Nonempty :=
     ⟨⟨fun _ => 1, fun _ => by simp⟩, trivial⟩
   set μ : ℝ → ℝ := fun x => sInf (F x '' Set.univ) with hμ
-  have hMuEq4 : Continuous μ := isCompact_univ.continuous_sInf hFc
+  have hMuCont : Continuous μ := isCompact_univ.continuous_sInf hFc
   have hMin2 : ∀ x, ∃ z₀ : {z : Fin s → ℂ // IsOnUnitTorus z}, F x z₀ = μ x ∧ ∀ z, μ x ≤ F x z := by
     intro x
     have hK : IsCompact (F x '' Set.univ) :=
@@ -224,7 +224,7 @@ theorem torus_nonneg_of_eliminant_ne_zero {S : Type} [CommRing S] [Nontrivial S]
   set p := (polyCharPoly (laurentReductionMatrix D₀ c e)).leadingCoeff with hp
   obtain ⟨p₁, hp₁⟩ : X ^ p.natTrailingDegree ∣ p :=
     X_pow_dvd_iff.2 fun d hd => coeff_eq_zero_of_lt_natTrailingDegree hd
-  have hLeft12 : p₁.coeff 0 = torusEliminationPolynomial D₀ c e := by
+  have hCoeffZero : p₁.coeff 0 = torusEliminationPolynomial D₀ c e := by
     have h := congrArg (fun q => q.coeff p.natTrailingDegree) hp₁
     simp only [coeff_X_pow_mul', le_refl, if_true, Nat.sub_self] at h
     rw [← h]
@@ -243,25 +243,25 @@ theorem torus_nonneg_of_eliminant_ne_zero {S : Type} [CommRing S] [Nontrivial S]
         ((Complex.continuous_ofReal.comp continuous_snd).pow k)
   have hP0 : ∀ x, X₀ < x → P x 0 ≠ 0 := by
     intro x hx
-    simp only [hPEq, Complex.ofReal_zero, ← coeff_zero_eq_eval_zero, coeff_map, hLeft12,
+    simp only [hPEq, Complex.ofReal_zero, ← coeff_zero_eq_eval_zero, coeff_map, hCoeffZero,
       coe_eval₂RingHom]
     exact hX x hx
-  have hRoot5 : ∀ x, X₀ < x → μ x = 0 ∨ P x (μ x) = 0 := by
+  have hRootOrZero : ∀ x, X₀ < x → μ x = 0 ∨ P x (μ x) = 0 := by
     intro x hx
     obtain ⟨z₀, hz₀, hzMin⟩ := hMin2 x
     have h := leading_coeff_vanishes_at_torus_min D₀ c e he (eval₂RingHom σ (x : ℂ))
-      (fun z hz => hNormProd x z hz) z₀.2 (fun z hz => by
+      (fun z hz => hImZero5 x z hz) z₀.2 (fun z hz => by
         have h1 := hzMin ⟨z, hz⟩
         rw [← hz₀] at h1
         exact h1)
-    have hMapEq12 : p.map (eval₂RingHom σ (x : ℂ)) ≠ 0 := by
+    have hMapNe : p.map (eval₂RingHom σ (x : ℂ)) ≠ 0 := by
       intro h0
       have h1 := congrArg (fun q => q.coeff p.natTrailingDegree) h0
       simp only [coeff_map, coeff_zero] at h1
       exact hX x hx h1
     rw [poly_char_poly_map, leadingCoeff_map_of_leadingCoeff_ne_zero _ (by
       rw [coe_mapRingHom]
-      exact hMapEq12)] at h
+      exact hMapNe)] at h
     rw [coe_mapRingHom, ← hp, hp₁, Polynomial.map_mul, Polynomial.map_pow, map_X, eval_mul,
       eval_pow, eval_X] at h
     have hF0 : (laurentPolyEval (fun i => (eval₂RingHom σ (x : ℂ)) (c i)) e z₀.1).re = μ x := hz₀
@@ -269,15 +269,15 @@ theorem torus_nonneg_of_eliminant_ne_zero {S : Type} [CommRing S] [Nontrivial S]
     rcases mul_eq_zero.1 h with h2 | h2
     · exact Or.inl (by exact_mod_cast pow_eq_zero_iff'.1 h2 |>.1)
     · exact Or.inr h2
-  have hDerivAux5 : ∀ᶠ x in Filter.atTop, 0 ≤ μ x := by
-    filter_upwards [hRealization] with x hx'
+  have hEvNonneg : ∀ᶠ x in Filter.atTop, 0 ≤ μ x := by
+    filter_upwards [hEventuallyNonneg] with x hx'
     obtain ⟨z₀, hz₀, -⟩ := hMin2 x
     rw [← hz₀]
     exact hx' _ z₀.2
-  have h := nonneg_of_eventually_nonneg_root hMuEq4.continuousOn
-    (fun x _ => hPc.continuousAt) hP0 hRoot5 hDerivAux5 hx
-  obtain ⟨-, -, hMinpolyEq3⟩ := hMin2 x
-  exact h.trans (hMinpolyEq3 ⟨z, hz⟩)
+  have h := nonneg_of_eventually_nonneg_root hMuCont.continuousOn
+    (fun x _ => hPc.continuousAt) hP0 hRootOrZero hEvNonneg hx
+  obtain ⟨-, -, hMin⟩ := hMin2 x
+  exact h.trans (hMin ⟨z, hz⟩)
 
 theorem eval_torus_elimination_polynomial {S : Type} [CommRing S] {s m : ℕ} (D₀ : ℕ) (c : Fin m → S[X])
     (e : Fin m → Fin s → ℤ) (j : S) :

@@ -14,8 +14,8 @@ open MvPolynomial ArithmeticCore.V.Vojta
 
 private theorem alg_of_size_of_le2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hx
-  exact ⟨H, hHNe5, BoundedSpecialisation.bounded_mono91 h hHBound9, hHx⟩
+  obtain ⟨H, hHNe5, hHBound9, hEval74⟩ := hx
+  exact ⟨H, hHNe5, BoundedSpecialisation.bounded_mono91 h hHBound9, hEval74⟩
 
 private theorem bounded_one {σ : Type} (g : ℕ) : Bounded2 g (1 : MvPolynomial σ ℤ) := by
   simpa using BoundedSpecialisation.bounded_C (σ := σ) (g := g) 1 (by simpa using Nat.one_le_two_pow)
@@ -34,31 +34,31 @@ theorem alg_of_size_trans_independent2 {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     (hx : AlgOfSize2 g v x) : AlgOfSize2 (G^[4] m) y x := by
   classical
   have := Fintype.ofFinite τ
-  have hResult2 : Size2.QuotientClosure G := hT.1.2.1
+  have hGProp : Size2.QuotientClosure G := hT.1.2.1
   let E : IndependentParameterField := { K := K, τ := τ, y := y, indep := hy }
-  obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hx
+  obtain ⟨H, hHNe5, hHBound9, hEval74⟩ := hx
   let φ : MvPolynomial ν ℤ →+* K := ((aeval v : MvPolynomial ν ℤ →ₐ[ℤ] K) : MvPolynomial ν ℤ →+* K)
   let Q := optionEquivLeft ℤ ν H
   have hQb : UnivariateCoefficientBound g Q := BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hHBound9
   let R : Polynomial K := Q.map φ
-  have hRBound : R ≠ 0 := by
+  have hRNeZero : R ≠ 0 := by
     intro h
     refine hHNe5 ((optionEquivLeft ℤ ν).injective ?_)
     rw [map_zero]
     exact Polynomial.map_injective φ (aeval_int_injective_of_algebraic_independent hWitness) (h.trans (Polynomial.map_zero φ).symm)
-  have hdeg : R.natDegree ≤ G m := Polynomial.natDegree_map_le.trans (hQb.1.trans (hgm.trans (hG.lowerTail m).le))
-  have hRealization : R.eval x = 0 := by
+  have hRDeg : R.natDegree ≤ G m := Polynomial.natDegree_map_le.trans (hQb.1.trans (hgm.trans (hG.lowerTail m).le))
+  have hREval : R.eval x = 0 := by
     rw [Polynomial.eval_map, BoundedSpecialisation.eval2_optionEquivLeft_aeval]
-    exact hHx
-  have hCoeffBound : ∀ i, AlgOfSize2 (G m) E.y (R.coeff i) := by
+    exact hEval74
+  have hCoeffSize : ∀ i, AlgOfSize2 (G m) E.y (R.coeff i) := by
     intro i
     rw [Polynomial.coeff_map]
-    refine (hResult2 E m ν).1 v (φ (Q.coeff i)) hvs
+    refine (hGProp E m ν).1 v (φ (Q.coeff i)) hvs
       ⟨Q.coeff i, 1, BoundedSpecialisation.bounded_mono91 hgm (hQb.2 i), bounded_one m, ?_, ?_⟩
     · simp
     · simp [φ]
-  have hRoot5 := alg_of_size_of_polynomial_root hT E (G m) R x hRBound hdeg hCoeffBound hRealization
-  refine alg_of_size_of_le2 ?_ hRoot5
+  have hResult := alg_of_size_of_polynomial_root hT E (G m) R x hRNeZero hRDeg hCoeffSize hREval
+  refine alg_of_size_of_le2 ?_ hResult
   have h1 : 2 * G m + 2 ≤ G^[2] m := by
     have h := hG.mul_le_next_iterate2 (i := 1) (b := m) (x := G^[1] m + 2) (y := 2) le_rfl (by omega)
     rw [Function.iterate_one] at h

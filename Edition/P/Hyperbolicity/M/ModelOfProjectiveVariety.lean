@@ -13,7 +13,7 @@ theorem exists_model_of_proj_variety : ModelExists := by
   intro k _ V
   classical
   obtain ⟨b, hb⟩ := V.relevant
-  have hNonzero : V.coord2 b ≠ 0 := by
+  have hVNeZero : V.coord2 b ≠ 0 := by
     intro h
     exact hb (Ideal.Quotient.eq_zero_iff_mem.1 ((FaithfulSMul.algebraMap_eq_zero_iff _ _).1 h))
   let y : Fin (V.M + 1) → V.functionField2 := fun i =>
@@ -37,7 +37,7 @@ theorem exists_model_of_proj_variety : ModelExists := by
       convert h using 1
       apply Subtype.ext
       simp only [y, IntermediateField.coe_div]
-      rw [div_div_div_cancel_right₀ hNonzero]
+      rw [div_div_div_cancel_right₀ hVNeZero]
     | algebraMap a => exact IntermediateField.algebraMap_mem _ a
     | add a c _ _ ha hc => exact add_mem ha hc
     | inv a _ ha => exact inv_mem ha

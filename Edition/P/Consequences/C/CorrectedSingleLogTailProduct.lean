@@ -84,7 +84,7 @@ private theorem prod_one_sub_char_mul (u : ℂ) :
   have hζ := Complex.isPrimitiveRoot_exp p hp.ne'
   have key := hζ.pow_sub_pow_eq_prod_sub_mul (1 : ℂ) u hp
   rw [one_pow] at key
-  have hCompat : Finset.univ.image (fun b : ZMod p => ZMod.stdAddChar b) =
+  have hImageEq : Finset.univ.image (fun b : ZMod p => ZMod.stdAddChar b) =
       Polynomial.nthRootsFinset p (1 : ℂ) := by
     apply Finset.eq_of_subset_of_card_le
     · intro x hx
@@ -94,7 +94,7 @@ private theorem prod_one_sub_char_mul (u : ℂ) :
       simp [nsmul_eq_mul]
     · rw [hζ.card_nthRootsFinset, Finset.card_image_of_injective _ ZMod.injective_stdAddChar,
         Finset.card_univ, ZMod.card]
-  rw [key, ← hCompat, Finset.prod_image fun a _ b _ h => ZMod.injective_stdAddChar h]
+  rw [key, ← hImageEq, Finset.prod_image fun a _ b _ h => ZMod.injective_stdAddChar h]
 
 private theorem hasSum_character_twisted_logs {T : ℂ} (hT : ‖T‖ < 1) (κ : ZMod p) :
     HasSum (fun x : ℕ × ZMod p => (if x.2 = ((x.1 : ZMod p) + 1) * κ then 1 else 0) *
@@ -199,7 +199,7 @@ private theorem exists_log_sum_prime_square_product {T : ℂ} (hT : ‖T‖ < 1)
         exact absurd ⟨(n, x.2), Prod.ext hn rfl⟩ hx
       · exact zero_mul _
   · have hFiberSum := hsum.hasSum.prod_fiberwise fun n => hasSum_fintype fun b => h (n, b)
-    have hProdBound : HasProd (fun n : ℕ => 1 - (T ^ (p ^ 2)) ^ (n + 1)) (Complex.exp (∑' x, h x)) := by
+    have hHasProd : HasProd (fun n : ℕ => 1 - (T ^ (p ^ 2)) ^ (n + 1)) (Complex.exp (∑' x, h x)) := by
       convert hFiberSum.cexp using 1
       funext n
       simp only [Function.comp_apply, h_def, Complex.exp_sum]
@@ -207,7 +207,7 @@ private theorem exists_log_sum_prime_square_product {T : ℂ} (hT : ‖T‖ < 1)
         prod_one_sub_char_mul, ← pow_mul, ← pow_mul, ← pow_mul]
       congr 2
       ring
-    exact hProdBound.tprod_eq.symm
+    exact hHasProd.tprod_eq.symm
 
 private theorem exp_eq_tprod_of_slope_weights {T : ℂ} (hT : ‖T‖ < 1) (κ : ZMod p) (e : ℕ × ZMod p → ℤ) (k : ℤ)
     (he : ∀ x, (e x : ℂ) = N₀ * ((if x.2 = ((x.1 : ZMod p) + 1) * κ then 1 else 0) +
@@ -253,7 +253,7 @@ private theorem exp_eq_tprod_of_vertical_weights {T : ℂ} (hT : ‖T‖ < 1) (e
   have hw' : ‖T ^ p‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) hT (Fact.out : p.Prime).ne_zero
-  obtain ⟨S, hS, hSSpec8⟩ := exists_log_sum_prime_square_product (p := p) hT
+  obtain ⟨S, hS, hSpec⟩ := exists_log_sum_prime_square_product (p := p) hT
   have hs : HasSum (fun x : ℕ × ZMod p =>
       (e x : ℂ) * Complex.log (1 - ZMod.stdAddChar x.2 * T ^ (x.1 + 1)))
       (N₀ * (S + ∑' n : ℕ, Complex.log (1 - (T ^ p) ^ (n + 1))) +
@@ -263,7 +263,7 @@ private theorem exp_eq_tprod_of_vertical_weights {T : ℂ} (hT : ‖T‖ < 1) (e
     funext x
     rw [he x]
     ring
-  rw [hs.tsum_eq, ← hSSpec8, ← exp_tsum_log_eq_euler_product hw', ← Complex.exp_add,
+  rw [hs.tsum_eq, ← hSpec, ← exp_tsum_log_eq_euler_product hw', ← Complex.exp_add,
     ← Complex.exp_nat_mul, ← Complex.exp_nat_mul, ← Complex.exp_int_mul, ← Complex.exp_add]
   congr 1
   push_cast
@@ -312,26 +312,26 @@ theorem IsAdmissibleData.exp_logTail_eq (H : IsAdmissibleData t N₀ m₀ c F) (
       (discriminantTwist k ψ τ * ModularForm.discriminant τ) ^ N₀ *
         (ModularForm.discriminant τ / qParam p τ ^ p) ^ (c ψ 0 0 - 2 * N₀) := by
   have hdvd : p ∣ N₀ := H.prime_dvd_and_le_level.1
-  obtain ⟨-, -, imported_bound_spec⟩ := H
-  obtain ⟨-, -, -, -, -, h0, -⟩ := imported_bound_spec ψ hψ
+  obtain ⟨-, -, hProp⟩ := H
+  obtain ⟨-, -, -, -, -, h0, -⟩ := hProp ψ hψ
   have hp0 : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hT : ‖qParam p (τ : ℂ)‖ < 1 := norm_qParam_lt_one hp0 τ.2
   have hΔ : ModularForm.discriminant τ = qParam p (τ : ℂ) ^ p *
       (∏' n : ℕ, (1 - (qParam p (τ : ℂ) ^ p) ^ (n + 1))) ^ 24 := by
     rw [discriminant_eq_q_euler_product, q_param_one_eq_pow (p := p)]
   rw [(div_eq_iff (pow_ne_zero p (qParam_ne_zero _))).2 (hΔ.trans (mul_comm _ _))]
-  have hDetAux4 : ψ 0 0 * ψ 1 1 - ψ 0 1 * ψ 1 0 = t := by rw [← hψ, Matrix.det_fin_two]
+  have hDetEq : ψ 0 0 * ψ 1 1 - ψ 0 1 * ψ 1 0 = t := by rw [← hψ, Matrix.det_fin_two]
   have hk : k = 0 ∨ k = 1 := by fin_cases k <;> simp
   have h1 : (1 : Fin 2) ≠ 0 := by decide
   have ha : ∀ x : ℕ × ZMod p, (((x.1 + 1 : ℕ) : ℤ) : ZMod p) = (x.1 : ZMod p) + 1 := fun x => by
     rw [Int.cast_natCast, Nat.cast_succ]
   unfold singleLogTail discriminantTwist levelFactor
-  by_cases hAux2 : ψ 1 0 = 0
-  · have hZeroAux : ψ 0 0 ≠ 0 := fun h => ht (by rw [← hDetAux4, h, hAux2]; ring)
-    have hEleven : ψ 1 1 ≠ 0 := fun h => ht (by rw [← hDetAux4, h, hAux2]; ring)
-    have hMapAux4 : 0 < ((p : ℂ) * τ).im := by simpa using mul_pos hp0 τ.im_pos
-    simp only [hAux2, ↓reduceIte]
-    rw [exp_eq_tprod_of_vertical_weights hT _ (c ψ 0 0 - 2 * N₀) ?_, discriminant_ofComplex_eq_q_product hMapAux4,
+  by_cases hEntry16 : ψ 1 0 = 0
+  · have hPsi00NeZero : ψ 0 0 ≠ 0 := fun h => ht (by rw [← hDetEq, h, hEntry16]; ring)
+    have hPsi11NeZero : ψ 1 1 ≠ 0 := fun h => ht (by rw [← hDetEq, h, hEntry16]; ring)
+    have hImPos11 : 0 < ((p : ℂ) * τ).im := by simpa using mul_pos hp0 τ.im_pos
+    simp only [hEntry16, ↓reduceIte]
+    rw [exp_eq_tprod_of_vertical_weights hT _ (c ψ 0 0 - 2 * N₀) ?_, discriminant_ofComplex_eq_q_product hImPos11,
       qParam_one_mul_eq_pow_sq, hΔ, mul_right_comm]
     · congr 1
       ring
@@ -339,38 +339,38 @@ theorem IsAdmissibleData.exp_logTail_eq (H : IsAdmissibleData t N₀ m₀ c F) (
       rcases hk with rfl | rfl
       · simp only [↓reduceIte]
         refine zero_coeff_eq_indicator_sum_of_det_eq_zero h0 (upperTriangular_det_zero_right _ _) ?_ ?_
-        · rw [trace_mul_adjugate_upperTriangular, ha, Int.cast_zero, hAux2]
-          simp [hEleven]
+        · rw [trace_mul_adjugate_upperTriangular, ha, Int.cast_zero, hEntry16]
+          simp [hPsi11NeZero]
         · rw [upperTriangular_eq_zero_iff, ha, Int.cast_zero]
           simp
       · simp only [h1, ↓reduceIte]
         refine zero_coeff_eq_indicator_sum_of_det_eq_zero h0 (upperTriangular_det_zero_left _ _) ?_ ?_
-        · rw [trace_mul_adjugate_upperTriangular, Int.cast_neg, ha, Int.cast_zero, hAux2, zero_mul, mul_zero, sub_zero,
-            zero_add, neg_mul, neg_eq_zero, mul_eq_zero, or_iff_left hZeroAux]
+        · rw [trace_mul_adjugate_upperTriangular, Int.cast_neg, ha, Int.cast_zero, hEntry16, zero_mul, mul_zero, sub_zero,
+            zero_add, neg_mul, neg_eq_zero, mul_eq_zero, or_iff_left hPsi00NeZero]
         · rw [upperTriangular_eq_zero_iff, Int.cast_neg, ha, Int.cast_zero, neg_eq_zero]
           exact ⟨fun h => ⟨h.2.2, h.2.1⟩, fun h => ⟨rfl, h.2, h.1⟩⟩
   · have hz : ∀ κ : ZMod p, ZMod.stdAddChar κ ^ N₀ = 1 := fun κ => by
       rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, (ZMod.natCast_eq_zero_iff N₀ p).mpr hdvd,
         zero_mul, AddChar.map_zero_eq_one]
-    simp only [hAux2, ↓reduceIte]
-    have hMapAux4 : 0 < (((τ : ℂ) + ((if k = 0 then ψ 1 1 / ψ 1 0 else -ψ 0 0 / ψ 1 0).val : ℂ)) /
+    simp only [hEntry16, ↓reduceIte]
+    have hImPos11 : 0 < (((τ : ℂ) + ((if k = 0 then ψ 1 1 / ψ 1 0 else -ψ 0 0 / ψ 1 0).val : ℂ)) /
         p).im := by
       rw [Complex.div_natCast_im, Complex.add_im, Complex.natCast_im, add_zero]
       exact div_pos τ.2 hp0
     rw [exp_eq_tprod_of_slope_weights hT (if k = 0 then ψ 1 1 / ψ 1 0 else -ψ 0 0 / ψ 1 0) _
-      (c ψ 0 0 - 2 * N₀) ?_, discriminant_ofComplex_eq_q_product hMapAux4, qParam_shift_div_eq_char_mul, hΔ, mul_right_comm,
+      (c ψ 0 0 - 2 * N₀) ?_, discriminant_ofComplex_eq_q_product hImPos11, qParam_shift_div_eq_char_mul, hΔ, mul_right_comm,
       combine_euler_products_of_pow_eq_one (hz _)]
     · intro x
       rcases hk with rfl | rfl
       · simp only [↓reduceIte]
         refine zero_coeff_eq_indicator_sum_of_det_eq_zero h0 (upperTriangular_det_zero_right _ _) ?_ ?_
-        · rw [trace_mul_adjugate_upperTriangular, ha, Int.cast_zero, mul_div_assoc', eq_div_iff hAux2]
+        · rw [trace_mul_adjugate_upperTriangular, ha, Int.cast_zero, mul_div_assoc', eq_div_iff hEntry16]
           constructor <;> intro h <;> linear_combination -h
         · rw [upperTriangular_eq_zero_iff, ha, Int.cast_zero]
           simp
       · simp only [h1, ↓reduceIte]
         refine zero_coeff_eq_indicator_sum_of_det_eq_zero h0 (upperTriangular_det_zero_left _ _) ?_ ?_
-        · rw [trace_mul_adjugate_upperTriangular, Int.cast_neg, ha, Int.cast_zero, mul_div_assoc', eq_div_iff hAux2]
+        · rw [trace_mul_adjugate_upperTriangular, Int.cast_neg, ha, Int.cast_zero, mul_div_assoc', eq_div_iff hEntry16]
           constructor <;> intro h <;> linear_combination -h
         · rw [upperTriangular_eq_zero_iff, Int.cast_neg, ha, Int.cast_zero, neg_eq_zero]
           exact ⟨fun h => ⟨h.2.2, h.2.1⟩, fun h => ⟨rfl, h.2, h.1⟩⟩

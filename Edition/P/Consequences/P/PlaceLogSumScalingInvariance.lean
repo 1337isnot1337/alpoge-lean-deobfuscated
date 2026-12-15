@@ -37,7 +37,7 @@ theorem normalizedPlaceLogSum_mul_const {F : Type} [Field F] [NumberField F] {c 
     (a : InfinitePlace F → F) (b : FinitePlace F → F) (ha : ∀ v, a v ≠ 0) (hb : ∀ w, b w ≠ 0)
     (hfin : (Set.range b).Finite) :
     normalizedPlaceLogSum (fun v => c * a v) (fun w => c * b w) = normalizedPlaceLogSum a b := by
-  have hbFinite : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
+  have hLogBFin : (fun w : FinitePlace F => Real.log (w (b w))).HasFiniteSupport := by
     refine (hfin.biUnion fun x hx => log_finitePlace_hasFiniteSupport (x := x) ?_).subset ?_
     · obtain ⟨w, rfl⟩ := hx
       exact hb w
@@ -49,14 +49,14 @@ theorem normalizedPlaceLogSum_mul_const {F : Type} [Field F] [NumberField F] {c 
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr hc).ne' (InfinitePlace.pos_iff.mpr (ha v)).ne']
     ring
-  have hFinite : ∑ᶠ w : FinitePlace F, Real.log (w (c * b w)) =
+  have hFinSumLog : ∑ᶠ w : FinitePlace F, Real.log (w (c * b w)) =
       ∑ᶠ w : FinitePlace F, Real.log (w c) + ∑ᶠ w : FinitePlace F, Real.log (w (b w)) := by
-    rw [← finsum_add_distrib (log_finitePlace_hasFiniteSupport hc) hbFinite]
+    rw [← finsum_add_distrib (log_finitePlace_hasFiniteSupport hc) hLogBFin]
     refine finsum_congr fun w => ?_
     rw [map_mul, Real.log_mul (FinitePlace.pos_iff.mpr hc).ne' (FinitePlace.pos_iff.mpr (hb w)).ne']
-  have hZeroTerm := product_formula_log2 hc
+  have hcAux := product_formula_log2 hc
   unfold normalizedPlaceLogSum
-  rw [hinf, hFinite]
+  rw [hinf, hFinSumLog]
   congr 1
   linarith
 end ArithmeticResults.Integral

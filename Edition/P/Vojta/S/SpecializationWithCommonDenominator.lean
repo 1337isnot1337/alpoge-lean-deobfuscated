@@ -123,9 +123,9 @@ theorem specialization_of_bounded_quotients : BoundedQuotientSpecialization := b
     exact (Nat.mul_le_mul_right _ h𝒢.1).trans (mul_growth_le_lift hL g)
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun f _ => (hab f).2.2.1
-  · intro F _ w' homogeneous_eq_span_variable_pow hh
+  · intro F _ w' hWSpec hh
     rw [map_prod, Finset.prod_ne_zero_iff] at hh
-    obtain ⟨z, hz, hl⟩ := exists_point_of_bounded w w' homogeneous_eq_span_variable_pow
+    obtain ⟨z, hz, hl⟩ := exists_point_of_bounded w w' hWSpec
     exact ⟨z, fun f hf => hz f (a ⟨f, hf⟩) (b ⟨f, hf⟩) (hh _ (Finset.mem_univ _)) (hab ⟨f, hf⟩).2.2.2, hl⟩
 
 end ArithmeticCore.V.Vojta.Field

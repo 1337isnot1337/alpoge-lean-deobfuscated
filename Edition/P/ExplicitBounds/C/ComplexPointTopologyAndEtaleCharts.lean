@@ -334,18 +334,18 @@ theorem exists_etale_chart_with_detection [Algebra.IsStandardEtale (MvPolynomial
   choose! m hm using h3
   obtain ⟨φ₀, f1, f2, hInverse14⟩ := exists_analytic_chart_pair_inverse P.f (z := c o)
     (h1 o _ ▸ (P.hasMap.isUnit_derivative_f.map o).ne_zero)
-  obtain ⟨φ, f1, f2, hInverse14, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
+  obtain ⟨φ, f1, f2, hInverse14, hChart⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
       c o ∈ φ.source ∧ (∀ y, φ y = (y.1, evalPolynomialAtPair P.f y)) ∧ AnalyticAt ℂ φ.symm (φ (c o)) ∧
       ∀ y ∈ φ.source, evalPolynomialAtPair P.g y ≠ 0 :=
     ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_eval_polynomial_at_pair P.g) continuous_const), ⟨f1, hg o⟩, f2, hInverse14,
       fun _ h => h.2⟩
   let j : (Fin n → ℂ) → (Fin n → ℂ) × ℂ := fun x => (x + (c o).1, 0)
-  have hj3 : ∀ x, AnalyticAt ℂ j x :=
+  have hAnalytic : ∀ x, AnalyticAt ℂ j x :=
     fun x => (analyticAt_id.add analyticAt_const).prod analyticAt_const
-  have powAct : Continuous j := by fun_prop
+  have hCont : Continuous j := by fun_prop
   have h4 : ∀ w, j ((c w).1 - (c o).1) = φ (c w) := fun w => by simp [j, f2, hf]
   have h5 : ∀ x, j x ∈ φ.target → c (m (φ.symm (j x))) = φ.symm (j x) := fun x hx =>
-    hm _ (congrArg Prod.snd ((f2 _).symm.trans (φ.right_inv hx))) (hConstraint _ (φ.map_target hx))
+    hm _ (congrArg Prod.snd ((f2 _).symm.trans (φ.right_inv hx))) (hChart _ (φ.map_target hx))
   let e : OpenPartialHomeomorph (S →ₐ[F] ℂ) (Fin n → ℂ) :=
     { toFun w := (c w).1 - (c o).1
       invFun x := m (φ.symm (j x))
@@ -358,22 +358,22 @@ theorem exists_etale_chart_with_detection [Algebra.IsStandardEtale (MvPolynomial
         rw [h5 x hx, sub_eq_iff_eq_add]
         exact congrArg Prod.fst ((f2 _).symm.trans (φ.right_inv hx))
       open_source := φ.open_source.preimage cc
-      open_target := φ.open_target.preimage powAct
+      open_target := φ.open_target.preimage hCont
       continuousOn_toFun := (cc.fst.sub continuous_const).continuousOn
       continuousOn_invFun :=
         is_embedding_alg_hom_coe.continuousOn_iff.2 (continuousOn_pi.2 fun a => by
-        have hCont20 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
+        have hCont20 := φ.continuousOn_symm.comp hCont.continuousOn (Set.mapsTo_preimage _ _)
         exact (((continuous_eval_polynomial_at_pair (p a)).comp_continuousOn hCont20).div
           (((continuous_eval_polynomial_at_pair P.g).comp_continuousOn hCont20).pow (k a))
-          fun x hx => pow_ne_zero _ (hConstraint _ (φ.map_target hx))).congr fun x hx =>
+          fun x hx => pow_ne_zero _ (hChart _ (φ.map_target hx))).congr fun x hx =>
             (h2 _ a).trans (by rw [h5 x hx]; rfl)) }
   have e0 : e o = 0 := sub_self _
   have e1 : ∀ᶠ x in 𝓝 0, x ∈ e.target := e.open_target.mem_nhds (e0 ▸ e.map_source f1)
   refine ⟨t, e, f1, fun _ _ => rfl, fun a => ?_, fun _ a ha => ?_⟩
-  · have hCont20 := hInverse14.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
+  · have hCont20 := hInverse14.comp_of_eq (hAnalytic 0) (by rw [← h4, sub_self])
     exact (((analytic_at_chart_pair_eval (p a) _).comp hCont20).div (((analytic_at_chart_pair_eval P.g _).comp hCont20).pow
       (k a))
-      (pow_ne_zero _ (hConstraint _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
+      (pow_ne_zero _ (hChart _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
         ((h2 _ a).trans (by rw [show c (e.symm x) = _ from h5 x hx]; rfl)).symm)
   · by_contra a0
     have hi : IsIntegral (MvPolynomial (Fin n) F) (aeval P.x (p a)) :=
@@ -381,7 +381,7 @@ theorem exists_etale_chart_with_detection [Algebra.IsStandardEtale (MvPolynomial
     obtain ⟨r, hrNeZero, b, hb⟩ := hi.isAlgebraic.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero
       (hp a ▸ mul_ne_zero a0 (P.hasMap.2.pow _).ne_zero))
     have hCont20 : evalPolynomialAtPair (C r) ∘ j = 0 := AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
-      (fun x _ => (analytic_at_chart_pair_eval _ _).comp (hj3 x)) analyticOnNhd_const (by
+      (fun x _ => (analytic_at_chart_pair_eval _ _).comp (hAnalytic x)) analyticOnNhd_const (by
         filter_upwards [e1, (e0 ▸ e.tendsto_symm f1).eventually ha] with x x1 hMemT14
         have := h1 (e.symm x) (C r)
         rw [aeval_C, hb, ← hp, map_mul, map_mul, hMemT14, zero_mul, zero_mul, evalPolynomialAtPair, eval₂_C,
@@ -423,11 +423,11 @@ theorem power_range_mem_nhds_one {G : Type} [CommGroup G] [TopologicalSpace G] [
   have l1 := (HasFDerivAt.comp (f := fun x => (x, 0)) (0 : Fin g → ℂ) h1.hasFDerivAt
     (hasFDerivAt_prodMk_left 0 0)).unique
     ((hasFDerivAt_id 0).congr_of_eventuallyEq (e1.mono fun x hx => by simpa [s0] using hx))
-  have routing_lower_bound := (h1.hasFDerivAt.comp (0 : Fin g → ℂ) (hasFDerivAt_prodMk_right 0 0)).unique
+  have hDerivUnique := (h1.hasFDerivAt.comp (0 : Fin g → ℂ) (hasFDerivAt_prodMk_right 0 0)).unique
     ((hasFDerivAt_id 0).congr_of_eventuallyEq (e1.mono fun x hx => by simpa [s0] using hx))
-  have routing_index_count_le_two_pow_T : ∀ a b, L (a, b) = a + b := fun a b => by
+  have hLSum : ∀ a b, L (a, b) = a + b := fun a b => by
     rw [show (a, b) = (a, 0) + (0, b) by simp, map_add]
-    exact congrArg₂ (· + ·) (DFunLike.congr_fun l1 a) (DFunLike.congr_fun routing_lower_bound b)
+    exact congrArg₂ (· + ·) (DFunLike.congr_fun l1 a) (DFunLike.congr_fun hDerivUnique b)
   have h2 : ∀ n : ℕ, HasStrictFDerivAt (fun x => e (e.symm x ^ n))
       ((n : ℂ) • ContinuousLinearMap.id ℂ (Fin g → ℂ)) 0 := fun n => by
     induction n with
@@ -442,7 +442,7 @@ theorem power_range_mem_nhds_one {G : Type} [CommGroup G] [TopologicalSpace G] [
         (ih.prodMk (hasStrictFDerivAt_id 0))).congr_of_eventuallyEq
         ((e2 n).mono fun x hx => by simp only [hx, id, pow_succ])).congr_fderiv ?_
       ext1 a
-      simp [routing_index_count_le_two_pow_T, add_smul]
+      simp [hLSum, add_smul]
   have h4 := (h2 N).map_nhds_eq_of_surj (LinearMap.range_eq_top.2 fun a =>
     ⟨(N : ℂ)⁻¹ • a, by simp [smul_smul, hN]⟩)
   simp only [s0, one_pow] at h4

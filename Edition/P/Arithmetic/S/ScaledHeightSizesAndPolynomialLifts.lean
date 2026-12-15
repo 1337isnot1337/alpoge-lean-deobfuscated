@@ -51,9 +51,9 @@ def scaledHeightSize : RingSize2 F where
   size := scaledHeight J
   size_zero := by simp [scaledHeight]
   size_one := by simp [scaledHeight]
-  bounded_neg3 x := by simp [scaledHeight]
+  bounded_add10 x := by simp [scaledHeight]
   bounded_mul5 := relation_exponent_mul_le
-  bounded_add3 := relation_exponent_add_le
+  auxStep5 := relation_exponent_add_le
 
 theorem scaled_height_size_le_iff {x : F} {n : ℕ} : (scaledHeightSize F J).size x ≤ n ↔ ht x ≤ n * max 1 J := relation_exponent_le_iff
 
@@ -103,8 +103,7 @@ theorem uniform_height_size_neg (x : heightControlledRing F H) : uniformHeightSi
   · simpa using uniform_height_size_le_iff.mp (le_refl (uniformHeightSize x)) o
   · simpa using uniform_height_size_le_iff.mp (le_refl (uniformHeightSize (-x))) o
 
-theorem uniform_height_size_mul_le (x y : heightControlledRing F H) : uniformHeightSize (x * y) ≤ uniformHeightSize x +
-    uniformHeightSize y := by
+theorem uniform_height_size_mul_le (x y : heightControlledRing F H) : uniformHeightSize (x * y) ≤ uniformHeightSize x + uniformHeightSize y := by
   refine uniform_height_size_le_iff.mpr fun o => ?_
   have hx := uniform_height_size_le_iff.mp (le_refl (uniformHeightSize x)) o
   have hy := uniform_height_size_le_iff.mp (le_refl (uniformHeightSize y)) o
@@ -113,8 +112,7 @@ theorem uniform_height_size_mul_le (x y : heightControlledRing F H) : uniformHei
   push_cast
   linarith
 
-theorem uniform_height_size_add_le (x y : heightControlledRing F H) : uniformHeightSize (x + y) ≤ uniformHeightSize x +
-    uniformHeightSize y + 1 := by
+theorem uniform_height_size_add_le (x y : heightControlledRing F H) : uniformHeightSize (x + y) ≤ uniformHeightSize x + uniformHeightSize y + 1 := by
   refine uniform_height_size_le_iff.mpr fun o => ?_
   have hx := uniform_height_size_le_iff.mp (le_refl (uniformHeightSize x)) o
   have hy := uniform_height_size_le_iff.mp (le_refl (uniformHeightSize y)) o
@@ -129,9 +127,9 @@ def heightControlledSize : RingSize2 (heightControlledRing F H) where
   size := uniformHeightSize
   size_zero := uniform_height_size_zero
   size_one := uniform_height_size_one
-  bounded_neg3 := uniform_height_size_neg
+  bounded_add10 := uniform_height_size_neg
   bounded_mul5 := uniform_height_size_mul_le
-  bounded_add3 := uniform_height_size_add_le
+  auxStep5 := uniform_height_size_add_le
 
 namespace heightControlledSize
 
@@ -180,23 +178,20 @@ theorem polynomial_size_le_of_fibre_bounds {p : (heightControlledRing F H)[X]}
   exact h
 
 theorem bivariate_size_le_of_fibre_bounds {p : (heightControlledRing F H)[X][Y]}
-    (hp : ∀ o, (scaledHeightSize (F o) (H o)).importedPlaneHeightTheorem.size (p.map (mapRingHom
-        (heightControlledRing.value2 o))) ≤ G^[i] b) :
+    (hp : ∀ o, (scaledHeightSize (F o) (H o)).importedPlaneHeightTheorem.size (p.map (mapRingHom (heightControlledRing.value2 o))) ≤ G^[i] b) :
     (heightControlledSize F H).importedPlaneHeightTheorem.size p ≤ G^[i + 4] b := by
   have hp' : ∀ o, (p.map (mapRingHom (heightControlledRing.value2 o))).natDegree ≤ G^[i] b := fun o =>
     (scaledHeightSize (F o) (H o)).doubleCoverPoly.natDegree_le2 hG (hp o)
   have hIndexWeightEq : p.natDegree ≤ G^[i] b :=
     natDegree_le_of_joint_detection (S := fun o => (F o)[X]) (fun o => mapRingHom (heightControlledRing.value2 o))
       (fun q hq => polynomial_eq_zero_of_fibres_zero hq) hp'
-  refine (heightControlledSize F H).doubleCoverPoly.polySize_le_of_degree_coeff_bound hG (i :=
-      i + 3) (hG.up hIndexWeightEq (by omega)) fun l => ?_
+  refine (heightControlledSize F H).doubleCoverPoly.polySize_le_of_degree_coeff_bound hG (i := i + 3) (hG.up hIndexWeightEq (by omega)) fun l => ?_
   refine polynomial_size_le_of_fibre_bounds hG (i := i + 1) fun o => ?_
   have h := (scaledHeightSize (F o) (H o)).doubleCoverPoly.size_coeff_le_iterate hG (hp o) l
   rw [coeff_map] at h
   exact h
 
-theorem exists_renaming_transport (P : ∀ o, (F o)[X][Y]) (hP : ∀ o, (scaledHeightSize (F o)
-    (H o)).importedPlaneHeightTheorem.size (P o) ≤ G^[i] b) :
+theorem exists_renaming_transport (P : ∀ o, (F o)[X][Y]) (hP : ∀ o, (scaledHeightSize (F o) (H o)).importedPlaneHeightTheorem.size (P o) ≤ G^[i] b) :
     ∃ p : (heightControlledRing F H)[X][Y], (∀ o, p.map (mapRingHom (heightControlledRing.value2 o)) = P o) ∧
       (heightControlledSize F H).importedPlaneHeightTheorem.size p ≤ G^[i + 4] b := by
   have hc : ∀ o j, (scaledHeightSize (F o) (H o)).doubleCoverPoly.size ((P o).coeff j) ≤ G^[i + 1] b :=

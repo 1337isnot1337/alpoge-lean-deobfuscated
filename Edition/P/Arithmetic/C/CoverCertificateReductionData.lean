@@ -60,9 +60,9 @@ structure HasGoodReductionAt3 {l : HeightOneSpectrum (𝓞 X.F)} (hl : l ∉ X.S
   coprime : ∃ m n : (X.place l hl).reduction.baseValuationSubring[X], m.Monic ∧ IsCoprime m n ∧
     m.map (algebraMap _ X.closure2) = (C.normalizedConstantCoeff2 A B).map (algebraMap X.F X.closure2) ∧
     n.map (algebraMap _ X.closure2) = (C.additional_joint_input_proof A).map (algebraMap X.F X.closure2)
-  ratio_mem : ∀ j, algebraMap X.K X.L (C.coordinateRatio4 A B j) ∈ (X.place l hl).reduction.W
+  hCoeffIntegral4 : ∀ j, algebraMap X.K X.L (C.coordinateRatio4 A B j) ∈ (X.place l hl).reduction.W
   hReductionOne : (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (C.coordinateRatio4 A B 0)) = 1
-  valuation_differential_eq_exp_divisor :
+  hValOne32 :
     (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (derivativeWrt X.F (C.chartX3 A) (C.chartX3 B))) = 1
 
 end ChartFrameData

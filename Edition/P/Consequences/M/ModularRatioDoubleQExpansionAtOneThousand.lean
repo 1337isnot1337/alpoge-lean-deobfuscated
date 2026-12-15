@@ -22,10 +22,10 @@ private theorem analyticAt_tsum_and_iteratedDeriv {a : ℕ → ℂ} {z₀ : ℂ}
     AnalyticAt ℂ (fun z => ∑' n, a n * z ^ n) 0 ∧
       ∀ n, iteratedDeriv n (fun z => ∑' k, a k * z ^ k) 0 = n ! * a n := by
   set P := FormalMultilinearSeries.ofScalars ℂ a
-  have hMemRadical : (‖z₀‖₊ : ENNReal) ≤ P.radius := by
+  have hRadius : (‖z₀‖₊ : ENNReal) ≤ P.radius := by
     refine P.le_radius_of_summable_norm ((summable_norm_iff.mpr h).congr fun n => ?_)
     simp [P, norm_pow]
-  have hP := P.hasFPowerSeriesOnBall (lt_of_lt_of_le (by simpa using h₀) hMemRadical)
+  have hP := P.hasFPowerSeriesOnBall (lt_of_lt_of_le (by simpa using h₀) hRadius)
   have hsum : P.sum = fun z => ∑' n, a n * z ^ n := by
     funext z
     simp [P, FormalMultilinearSeries.sum, smul_eq_mul, mul_comm]
@@ -47,17 +47,17 @@ private theorem exists_of_eventually_atImInfty {P : ℍ → Prop} (h : ∀ᶠ τ
 private theorem qExpansion_coeff_unique2 {h : ℝ} (hh : 0 < h) {b c : ℕ → ℂ} {f : ℍ → ℂ}
     (hb : ∀ᶠ τ : ℍ in atImInfty, HasSum (fun n => b n * qParam h τ ^ n) (f τ))
     (hc : ∀ᶠ τ : ℍ in atImInfty, HasSum (fun n => c n * qParam h τ ^ n) (f τ)) : b = c := by
-  obtain ⟨τ, hVarWeight, hTauSpec14⟩ := (hb.and hc).exists
-  obtain ⟨exists_fourth_roots, hDistBound5⟩ := analyticAt_tsum_and_iteratedDeriv (qParam_ne_zero _) hVarWeight.summable
-  obtain ⟨ac, coeffDerivation⟩ := analyticAt_tsum_and_iteratedDeriv (qParam_ne_zero _) hTauSpec14.summable
+  obtain ⟨τ, hVarWeight, hTauSpec⟩ := (hb.and hc).exists
+  obtain ⟨hAnalytic, hIterDeriv⟩ := analyticAt_tsum_and_iteratedDeriv (qParam_ne_zero _) hVarWeight.summable
+  obtain ⟨ac, hIterDeriv2⟩ := analyticAt_tsum_and_iteratedDeriv (qParam_ne_zero _) hTauSpec.summable
   have hq : Tendsto (fun τ : ℍ => qParam h τ) atImInfty (𝓝[≠] 0) :=
     (qParam_tendsto hh).comp tendsto_coe_atImInfty
-  have hRealization : (fun z => ∑' n, b n * z ^ n) =ᶠ[𝓝 0] fun z => ∑' n, c n * z ^ n := by
-    refine (exists_fourth_roots.frequently_eq_iff_eventually_eq ac).mp (hq.frequently ?_)
+  have hSeriesEq4 : (fun z => ∑' n, b n * z ^ n) =ᶠ[𝓝 0] fun z => ∑' n, c n * z ^ n := by
+    refine (hAnalytic.frequently_eq_iff_eventually_eq ac).mp (hq.frequently ?_)
     exact ((hb.and hc).mono fun τ hτ => hτ.1.tsum_eq.trans hτ.2.tsum_eq.symm).frequently
   funext n
-  have h1 := hRealization.iteratedDeriv_eq n
-  rw [hDistBound5, coeffDerivation] at h1
+  have h1 := hSeriesEq4.iteratedDeriv_eq n
+  rw [hIterDeriv, hIterDeriv2] at h1
   exact mul_left_cancel₀ (by exact_mod_cast n.factorial_ne_zero) h1
 
 private theorem hasSum_of_eventually_periodic {h : ℝ} (hh : 0 < h) {G : ℍ → ℂ} (hG : MDiff G)
@@ -102,7 +102,7 @@ private theorem coeff_shift_of_qPow_mul {h : ℝ} (hh : 0 < h) {a b : ℕ → �
 private def HolTaylorFamily (i : ℕ) (F : ℍ → ℂ → ℂ) : Prop :=
   (∀ w, AnalyticAt ℂ (F w) 0) ∧ ∀ j < i, MDiff fun w => iteratedDeriv j (F w) 0
 
-section IsChartAtlas
+section QExpansion3
 
 variable {i : ℕ} {F G : ℍ → ℂ → ℂ}
 
@@ -192,7 +192,7 @@ private theorem HolTaylorFamily.powerSeries {a : ℕ → ℍ → ℂ} (ha : ∀ 
   simp only [fun w => (analyticAt_tsum_and_iteratedDeriv (h₀ w) (hs w)).2 j]
   exact mdifferentiable_const.mul (ha j)
 
-end IsChartAtlas
+end QExpansion3
 
 private theorem eventually_hasSum_taylor {h : ℝ} (hh : 0 < h) {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) :
     ∀ᶠ τ : ℍ in atImInfty,
@@ -231,12 +231,12 @@ private lemma IsAdmissibleData.modularRatio_eq (H : IsAdmissibleData t N₀ m₀
   have hU := H.exp_mul_q_param_eq_discriminant_product_pow ht hψ 0 τ₁
   have hT : qParam p τ₁ ≠ 0 := Complex.exp_ne_zero _
   have hΔ₁ := ModularForm.discriminant_ne_zero τ₁
-  have hDisc := ModularForm.discriminant_ne_zero τ₂
+  have hDiscriminantNeZero := ModularForm.discriminant_ne_zero τ₂
   have he := Complex.exp_ne_zero (singleLogTail 0 c ψ τ₁)
   have hP : (p : ℂ) ^ (if ψ 1 0 = 0 then 12 * N₀ else 0) =
       ((p : ℂ) ^ (if ψ 1 0 = 0 then 12 else 0)) ^ N₀ := by
     split_ifs <;> simp [pow_mul]
-  have hTwentyFour : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
+  have hExpMulEqPow : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
     rw [← Complex.exp_nat_mul]
     norm_num
   have hM : qParam p τ₁ ^ firstCuspOrder c ψ m₀ N₀ =
@@ -252,7 +252,7 @@ private lemma IsAdmissibleData.modularRatio_eq (H : IsAdmissibleData t N₀ m₀
   have hn : qParam p τ₁ ^ (N₀ * (levelFactor ψ + p)) =
       (discriminantTwist 0 ψ τ₁ * ModularForm.discriminant τ₁) ^ N₀ /
         Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
-    rw [← hU, hTwentyFour]
+    rw [← hU, hExpMulEqPow]
     field_simp
   have hA : qParam p τ₁ ^ exponentSum2 0 c ψ m₀ ≠ 0 := zpow_ne_zero _ hT
   rw [modularRatio, normalizedProduct_eq, hP, hM, hn, _root_.zpow_neg, Complex.exp_neg]
@@ -279,12 +279,12 @@ private theorem mdiff_jInvariant : MDiff modularJ :=
     (ModularFormClass.holo CuspForm.discriminant) ModularForm.discriminant_ne_zero
 
 private theorem mdiff_discriminant_comp {m : ℂ → ℂ} (hm : Differentiable ℂ m)
-    (hMapAux4 : ∀ z : ℂ, 0 < z.im → 0 < (m z).im) :
+    (hImPos11 : ∀ z : ℂ, 0 < z.im → 0 < (m z).im) :
     MDiff fun τ : ℍ => ModularForm.discriminant (ofComplex (m τ)) := by
   have hΔ : DifferentiableOn ℂ (ModularForm.discriminant ∘ ofComplex) {z | 0 < z.im} :=
     UpperHalfPlane.mdifferentiable_iff.mp CuspForm.discriminant.holo'
   refine UpperHalfPlane.mdifferentiable_iff.mpr
-    ((hΔ.comp hm.differentiableOn hMapAux4).congr fun z hz => ?_)
+    ((hΔ.comp hm.differentiableOn hImPos11).congr fun z hz => ?_)
   simp [ofComplex_apply_of_im_pos hz]
 
 private theorem mdiff_discriminantTwist (k : Fin 2) (ψ : ModMatrix p) : MDiff (discriminantTwist k ψ) := by
@@ -322,38 +322,38 @@ private theorem exists_discriminant_qExpansion : ∃ D : ℂ → ℂ, AnalyticAt
 
 private theorem eventually_jFunction_ne (τ₂ : ℍ) : ∀ᶠ τ₁ in atImInfty, modularJ τ₁ ≠ modularJ τ₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨J, hIndexJ, hJNonneg, hSpanLe⟩ := exists_j_qExpansion (p := 2)
+  obtain ⟨J, hIndexJ, hJZero5, hJExpansion⟩ := exists_j_qExpansion (p := 2)
   have hc : ContinuousAt (fun z => J z - z ^ 2 * modularJ τ₂) 0 := hIndexJ.continuousAt.sub (by fun_prop)
   filter_upwards [(qParam_tendsto_atImInfty (h := (2 : ℕ)) (by norm_num)).eventually
-    (hc.eventually_ne (y := 0) (by simp [hJNonneg]))] with τ₁ h₁ h
-  exact h₁ (by rw [hSpanLe, h, sub_self])
+    (hc.eventually_ne (y := 0) (by simp [hJZero5]))] with τ₁ h₁ h
+  exact h₁ (by rw [hJExpansion, h, sub_self])
 
 private theorem IsAdmissibleData.exists_taylor_family (H : IsAdmissibleData t N₀ m₀ c F) (ht : t ≠ 0)
     (hψ : ψ.det = t) {A : ℕ} (hA : secondCuspOrder 0 c ψ m₀ N₀ ≤ A) :
     ∃ Φ : ℍ → ℂ → ℂ, (∀ i, HolTaylorFamily i Φ) ∧ ∀ τ₂ : ℍ, ∀ᶠ τ₁ : ℍ in atImInfty,
       Φ τ₂ (qParam p τ₁) = qParam p τ₁ ^ A * modularRatio c ψ m₀ N₀ τ₁ τ₂ := by
-  obtain ⟨h, hRegular7, -, hlog⟩ := H.exists_partial_product_expansion
-  obtain ⟨J, hIndexJ, hJNonneg, hSpanLe⟩ := exists_j_qExpansion (p := p)
-  obtain ⟨D, hD, hD0, hDerivAux2⟩ := exists_discriminant_qExpansion (p := p)
+  obtain ⟨h, hMDiff2, -, hHSpec⟩ := H.exists_partial_product_expansion
+  obtain ⟨J, hIndexJ, hJZero5, hJExpansion⟩ := exists_j_qExpansion (p := p)
+  obtain ⟨D, hD, hD0, hDSpec⟩ := exists_discriminant_qExpansion (p := p)
   obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le (sub_nonneg.mpr hA)
   have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
-  have hRealization := fun τ₂ => eventually_atImInfty_of_exists (hlog ψ hψ τ₂)
+  have hSeriesEq4 := fun τ₂ => eventually_atImInfty_of_exists (hHSpec ψ hψ τ₂)
   have hs : MDiff fun w : ℍ => ((p : ℂ) ^ (if ψ 1 0 = 0 then 12 else 0) * discriminantTwist 1 ψ w /
       ModularForm.discriminant w) ^ N₀ :=
     ((mdifferentiable_const.mul (mdiff_discriminantTwist 1 ψ)).div
       (ModularFormClass.holo CuspForm.discriminant) ModularForm.discriminant_ne_zero).pow N₀
-  have hSeriesSpec : ∀ i, HolTaylorFamily i fun w z => ∑' M, h ψ M w * z ^ M := fun i =>
-    HolTaylorFamily.powerSeries (hRegular7 ψ) fun w => (hRealization w).exists.elim fun τ hτ => ⟨_, qParam_ne_zero _, hτ.1⟩
+  have hAnalyticSum : ∀ i, HolTaylorFamily i fun w z => ∑' M, h ψ M w * z ^ M := fun i =>
+    HolTaylorFamily.powerSeries (hMDiff2 ψ) fun w => (hSeriesEq4 w).exists.elim fun τ hτ => ⟨_, qParam_ne_zero _, hτ.1⟩
   have hj : ∀ i, HolTaylorFamily i fun w z => J z - z ^ p * modularJ w := fun i =>
     (HolTaylorFamily.const hIndexJ).sub2 ((HolTaylorFamily.const (analyticAt_id.pow p)).mul
       (HolTaylorFamily.const3 mdiff_jInvariant))
   have hD' : AnalyticAt ℂ (fun z => z ^ a * ((D z ^ 2) ^ N₀)⁻¹) 0 :=
     (analyticAt_id.pow a).mul (((hD.pow 2).pow N₀).inv (by simp [hD0]))
-  refine ⟨_, fun i => (((HolTaylorFamily.const hD').mul ((HolTaylorFamily.exp hSeriesSpec i).pow 24)).mul
-    (HolTaylorFamily.const3 hs)).mul (HolTaylorFamily.zpow2 hj (fun w => by simp [hJNonneg, hp])
-      (-jExponent c ψ m₀) i), fun τ₂ => (hRealization τ₂).mono fun τ₁ h₁ => ?_⟩
+  refine ⟨_, fun i => (((HolTaylorFamily.const hD').mul ((HolTaylorFamily.exp hAnalyticSum i).pow 24)).mul
+    (HolTaylorFamily.const3 hs)).mul (HolTaylorFamily.zpow2 hj (fun w => by simp [hJZero5, hp])
+      (-jExponent c ψ m₀) i), fun τ₂ => (hSeriesEq4 τ₂).mono fun τ₁ h₁ => ?_⟩
   have hT : qParam p τ₁ ≠ 0 := qParam_ne_zero _
-  have hExp : qParam p τ₁ ^ a * ((qParam p τ₁ ^ p) ^ 2) ^ N₀ = qParam p τ₁ ^ A *
+  have hPowEq : qParam p τ₁ ^ a * ((qParam p τ₁ ^ p) ^ 2) ^ N₀ = qParam p τ₁ ^ A *
       qParam p τ₁ ^ firstCuspOrder c ψ m₀ N₀ * (qParam p τ₁ ^ p) ^ jExponent c ψ m₀ := by
     simp only [← zpow_natCast, ← _root_.zpow_mul, ← zpow_add₀ hT]
     congr 1
@@ -361,10 +361,10 @@ private theorem IsAdmissibleData.exists_taylor_family (H : IsAdmissibleData t N�
     push_cast
     ring
   have hE : (qParam p τ₁ ^ p) ^ jExponent c ψ m₀ ≠ 0 := zpow_ne_zero _ (pow_ne_zero _ hT)
-  have hDNe2 : D (qParam p τ₁) ≠ 0 := fun h0 =>
-    ModularForm.discriminant_ne_zero τ₁ (by rw [hDerivAux2, h0, mul_zero])
-  rw [H.modularRatio_eq ht hψ, ← h₁.2, hSpanLe, ← mul_sub, _root_.zpow_neg, mul_zpow, hDerivAux2 τ₁,
-    (eq_div_iff (pow_ne_zero _ (pow_ne_zero _ (pow_ne_zero _ hT)))).mpr hExp, mul_pow, mul_pow,
+  have hDNeZero : D (qParam p τ₁) ≠ 0 := fun h0 =>
+    ModularForm.discriminant_ne_zero τ₁ (by rw [hDSpec, h0, mul_zero])
+  rw [H.modularRatio_eq ht hψ, ← h₁.2, hJExpansion, ← mul_sub, _root_.zpow_neg, mul_zpow, hDSpec τ₁,
+    (eq_div_iff (pow_ne_zero _ (pow_ne_zero _ (pow_ne_zero _ hT)))).mpr hPowEq, mul_pow, mul_pow,
     mul_inv, div_eq_mul_inv _ ((modularJ τ₁ - modularJ τ₂) ^ jExponent c ψ m₀)]
   generalize ((modularJ τ₁ - modularJ τ₂) ^ jExponent c ψ m₀)⁻¹ = K
   generalize ((p : ℂ) ^ (if ψ 1 0 = 0 then 12 else 0) * discriminantTwist 1 ψ τ₂ /
@@ -392,57 +392,57 @@ private theorem hasSum_iterated_split {s : (Fin 2 →₀ ℕ) → ℂ} {x y v : 
 theorem IsAdmissibleData.modularRatio_hasSum_qExpansion2 (H : IsAdmissibleData t N₀ m₀ c F) (hp : 1000 ≤ p)
     (ht : t ≠ 0) {A : ℕ}
     (hA : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k, secondCuspOrder k c ψ m₀ N₀ ≤ A) :
-    ∃ (degreeBound3 : ModMatrix p → ℕ → ℍ → ℂ) (S : ModMatrix p → MvPowerSeries (Fin 2) (cyclotomicIntegers p)),
+    ∃ (basicSection : ModMatrix p → ℕ → ℍ → ℂ) (S : ModMatrix p → MvPowerSeries (Fin 2) (cyclotomicIntegers p)),
       ∀ ψ : ModMatrix p, ψ.det = t → HasDoubleQExpansion A (modularRatio c ψ m₀ N₀) (S ψ) ∧
-        (∀ k, HasShiftedQExpansion p A (degreeBound3 ψ k) fun j =>
+        (∀ k, HasShiftedQExpansion p A (basicSection ψ k) fun j =>
           ((MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 j) (S ψ) :
             cyclotomicIntegers p) : ℂ)) ∧
-        (∀ (g : SL(2, ℤ)) (k : ℕ) τ, degreeBound3 (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
+        (∀ (g : SL(2, ℤ)) (k : ℕ) τ, basicSection (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
           if (k : ℤ) <
               firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ - firstCuspOrder c ψ m₀ N₀
             then 0
-          else degreeBound3 ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
+          else basicSection ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
             firstCuspOrder c ψ m₀ N₀)).toNat τ) ∧
         ∀ τ₂ : ℍ, ∃ Y : ℝ, ∀ τ₁ : ℍ, Y < τ₁.im → modularJ τ₁ ≠ modularJ τ₂ →
-          HasSum (fun k => degreeBound3 ψ k τ₂ * qParam p τ₁ ^ k)
+          HasSum (fun k => basicSection ψ k τ₂ * qParam p τ₁ ^ k)
             (qParam p τ₁ ^ A * modularRatio c ψ m₀ N₀ τ₁ τ₂) := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)
   obtain ⟨G, hG, -⟩ := H.exists_equivariant_double_q_expansion ht hA
   choose! Φ hΦ hQAux16 using fun (ψ : ModMatrix p) (hψ : ψ.det = t) =>
     H.exists_taylor_family ht hψ (hA ψ hψ 0)
-  obtain ⟨degreeBound3, hrf⟩ : ∃ degreeBound3 : ModMatrix p → ℕ → ℍ → ℂ,
-      ∀ ψ k τ, degreeBound3 ψ k τ = (k ! : ℂ)⁻¹ * iteratedDeriv k (Φ ψ τ) 0 := ⟨_, fun _ _ _ => rfl⟩
+  obtain ⟨basicSection, hrf⟩ : ∃ basicSection : ModMatrix p → ℕ → ℍ → ℂ,
+      ∀ ψ k τ, basicSection ψ k τ = (k ! : ℂ)⁻¹ * iteratedDeriv k (Φ ψ τ) 0 := ⟨_, fun _ _ _ => rfl⟩
   have hsum : ∀ ψ : ModMatrix p, ψ.det = t → ∀ τ₂ : ℍ, ∀ᶠ τ₁ : ℍ in atImInfty,
-      HasSum (fun k => degreeBound3 ψ k τ₂ * qParam p τ₁ ^ k)
+      HasSum (fun k => basicSection ψ k τ₂ * qParam p τ₁ ^ k)
         (qParam p τ₁ ^ A * modularRatio c ψ m₀ N₀ τ₁ τ₂) := fun ψ hψ τ₂ => by
     filter_upwards [eventually_hasSum_taylor hp0 ((hΦ ψ hψ 0).1 τ₂), hQAux16 ψ hψ τ₂] with τ₁ h₁ h₂
     simpa only [hrf, h₂] using h₁
-  have hDistEq : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)) (k : ℕ) τ,
-      degreeBound3 (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
+  have hTransform : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)) (k : ℕ) τ,
+      basicSection (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
         if (k : ℤ) < firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
           firstCuspOrder c ψ m₀ N₀ then 0
-        else degreeBound3 ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
+        else basicSection ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
           firstCuspOrder c ψ m₀ N₀)).toNat τ := fun ψ hψ g k τ => by
     refine coeff_shift_of_qPow_mul hp0
-      (a := fun k => degreeBound3 (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ)) ?_ (hsum ψ hψ τ) k
+      (a := fun k => basicSection (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ)) ?_ (hsum ψ hψ τ) k
     filter_upwards [hsum _ ((det_map_SL_mul g ψ).trans hψ) (g • τ),
       eventually_atImInfty_of_exists (H.modular_ratio_smul_second_near_cusp ht hψ g τ)] with τ₁ h₁ h₂
     rwa [h₂, mul_left_comm] at h₁
-  refine ⟨degreeBound3, fun ψ => truncatedSeries c ψ m₀ * G ψ, fun ψ hψ => ⟨hG ψ hψ, fun k => ?_, hDistEq ψ hψ,
+  refine ⟨basicSection, fun ψ => truncatedSeries c ψ m₀ * G ψ, fun ψ hψ => ⟨hG ψ hψ, fun k => ?_, hTransform ψ hψ,
     fun τ₂ => exists_of_eventually_atImInfty ((hsum ψ hψ τ₂).mono fun τ₁ h₁ _ => h₁)⟩⟩
-  have hRegular7 : MDiff (degreeBound3 ψ k) := by
+  have hMDiff2 : MDiff (basicSection ψ k) := by
     rw [funext (hrf ψ k)]
     exact mdifferentiable_const.mul ((hΦ ψ hψ (k + 1)).2 k k.lt_succ_self)
   have hq : MDiff fun τ : ℍ => qParam p τ :=
     UpperHalfPlane.mdifferentiable_iff.mpr
       ((differentiable_qParam (h := p)).differentiableOn.congr fun z hz => by
         simp [ofComplex_apply_of_im_pos hz])
-  refine ⟨hRegular7, hasSum_of_eventually_periodic hp0 ((hq.pow A).mul hRegular7) (fun τ => ?_) ?_⟩
+  refine ⟨hMDiff2, hasSum_of_eventually_periodic hp0 ((hq.pow A).mul hMDiff2) (fun τ => ?_) ?_⟩
   · have hT : (ModularGroup.T ^ (p : ℤ)).1.map ((↑) : ℤ → ZMod p) = 1 := by
       rw [ModularGroup.coe_T_zpow]
       ext i j
       fin_cases i <;> fin_cases j <;> simp
-    have h1 := hDistEq ψ hψ (ModularGroup.T ^ (p : ℤ)) k τ
+    have h1 := hTransform ψ hψ (ModularGroup.T ^ (p : ℤ)) k τ
     rw [hT, one_mul, modular_T_zpow_smul, sub_self, Int.cast_natCast] at h1
     have h2 : qParam p (((p : ℝ) +ᵥ τ : ℍ) : ℂ) = qParam p τ := by
       have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp0.ne'
@@ -458,7 +458,7 @@ theorem IsAdmissibleData.modularRatio_hasSum_qExpansion2 (H : IsAdmissibleData t
     have hrows := ((eventually_atImInfty_of_exists ⟨Y, fun τ₁ h₁ => hY τ₁ τ₂ h₁ h₂⟩).and
       (eventually_jFunction_ne τ₂)).mono fun τ₁ h₁ => hasSum_iterated_split (qParam_ne_zero _) (h₁.1 h₁.2)
     have heq := qExpansion_coeff_unique2 hp0 (hrows.mono fun τ₁ h₁ => h₁.2)
-      (c := fun k => qParam p τ₂ ^ A * degreeBound3 ψ k τ₂) ((hsum ψ hψ τ₂).mono fun τ₁ h₁ => by
+      (c := fun k => qParam p τ₂ ^ A * basicSection ψ k τ₂) ((hsum ψ hψ τ₂).mono fun τ₁ h₁ => by
         convert h₁.mul_left (qParam p τ₂ ^ A) using 1
         · funext n
           ring

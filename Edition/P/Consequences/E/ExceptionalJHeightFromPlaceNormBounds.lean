@@ -20,14 +20,14 @@ private lemma log_conductor_two_support_le_sum (W : WeierstrassCurve F) (S : Fin
     logConductorTwoSupport W ≤ (∑ v ∈ S, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
   unfold logConductorTwoSupport
   gcongr
-  rw [finsum_eq_sum_of_support_subset _ (s := S) fun v hWitness ↦ ?_]
+  rw [finsum_eq_sum_of_support_subset _ (s := S) fun v hvSupport ↦ ?_]
   · refine Finset.sum_le_sum fun v _ ↦ ?_
     rw [finsum_eq_if]
     split_ifs
     exacts [le_rfl, Real.log_natCast_nonneg _]
-  · by_contra hMem
-    have h2 : condExp2 v W ≠ 2 := by have := hS v hMem; omega
-    simp [Function.mem_support, h2] at hWitness
+  · by_contra hContra16
+    have h2 : condExp2 v W ≠ 2 := by have := hS v hContra16; omega
+    simp [Function.mem_support, h2] at hvSupport
 
 private lemma log_nat_le_of_le_two_pow {n g : ℕ} (h : n ≤ 2 ^ g) : log n ≤ g := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -57,10 +57,10 @@ private lemma one_add_log_discr_le_of_abs_bound {g : ℕ} (h : (discr F).natAbs 
   linarith
 
 theorem exceptional_height_of_conductor_bound : ExceptionalHeightFromConductorBound := by
-  intro A hA F _ _ S g ⟨hD, hS⟩ j ⟨W, p, hΔ, hj, hAdd2, hp, hComboSwap13, hPowLe⟩
+  intro A hA F _ _ S g ⟨hD, hS⟩ j ⟨W, p, hΔ, hj, hWHeight, hp, hComboSwap, hPowLe⟩
   subst hj
-  have h := hA F W p hΔ hp hComboSwap13 hPowLe
-  have ha := (log_conductor_two_support_le_sum W S hAdd2).trans (normalized_log_norm_sum_le S hS)
+  have h := hA F W p hΔ hp hComboSwap hPowLe
+  have ha := (log_conductor_two_support_le_sum W S hWHeight).trans (normalized_log_norm_sum_le S hS)
   have hl := one_add_log_discr_le_of_abs_bound hD
   have hB : (0 : ℝ) ≤ exceptionalJHeightConstant A (finrank ℚ F) := Nat.cast_nonneg _
   unfold linearHeightBound

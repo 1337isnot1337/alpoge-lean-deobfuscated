@@ -68,14 +68,14 @@ private theorem log_valuation_add_of_mul_eq_sq {x y r : F} (hx : x ≠ 0) (hy : 
   exact_mod_cast hxy
 
 private theorem conjugate_pole_or_relation_vanishes {τ : F ≃ₐ[ℚ] F} {A B : F[X]} {z a : F}
-    (ha : v.valuation F a ≤ 1) (hTauZero : v.valuation F (τ a) ≤ 1)
+    (ha : v.valuation F a ≤ 1) (hTauAValLeOne : v.valuation F (τ a) ≤ 1)
     (hA : ∀ k, v.valuation F (A.coeff k) ≤ 1) (hB : ∀ k, v.valuation F (B.coeff k) ≤ 1)
-    (haAux2 : linearFirstEval A B a (τ a) = 0) (hsq : ∃ q : ℚ, (z - a) * τ (z - a) = (q : F) ^ 2)
-    (hza : z ≠ a) (hValEq : log (v.valuation F (z - a)) = -1) :
+    (hLinearEvalZero2 : linearFirstEval A B a (τ a) = 0) (hsq : ∃ q : ℚ, (z - a) * τ (z - a) = (q : F) ^ 2)
+    (hza : z ≠ a) (hLogValSubNegOne : log (v.valuation F (z - a)) = -1) :
     1 < v.valuation F (τ z) ∨ v.valuation F (linearFirstEval A B z (τ z)) < 1 := by
   obtain ⟨q, hq⟩ := hsq
-  have hTauNonneg : τ (z - a) ≠ 0 := (map_ne_zero τ).2 (sub_ne_zero.2 hza)
-  have heven := log_valuation_add_of_mul_eq_sq v (sub_ne_zero.2 hza) hTauNonneg hq
+  have hTauNe : τ (z - a) ≠ 0 := (map_ne_zero τ).2 (sub_ne_zero.2 hza)
+  have heven := log_valuation_add_of_mul_eq_sq v (sub_ne_zero.2 hza) hTauNe hq
   rw [map_sub τ] at heven
   rcases lt_trichotomy (v.valuation F (τ z - τ a)) 1 with hlt | heq | hgt
   · right
@@ -84,10 +84,10 @@ private theorem conjugate_pole_or_relation_vanishes {τ : F ≃ₐ[ℚ] F} {A B 
         (show log (v.valuation F (z - a)) < 0 by omega)
       simpa using h
     have hImTauSub : v.valuation F (τ z) ≤ 1 := by
-      simpa using Valuation.map_add_le _ hlt.le hTauZero
+      simpa using Valuation.map_add_le _ hlt.le hTauAValLeOne
     have hL : linearFirstEval A B z (τ z) = (z - a) * A.eval (τ z) +
         a * (A.eval (τ z) - A.eval (τ a)) + (B.eval (τ z) - B.eval (τ a)) := by
-      rw [← sub_zero (linearFirstEval A B z (τ z)), ← haAux2, linearFirstEval, linearFirstEval]
+      rw [← sub_zero (linearFirstEval A B z (τ z)), ← hLinearEvalZero2, linearFirstEval, linearFirstEval]
       ring
     rw [hL]
     refine Valuation.map_add_lt _ (Valuation.map_add_lt _ ?_ ?_) ?_
@@ -95,37 +95,37 @@ private theorem conjugate_pole_or_relation_vanishes {τ : F ≃ₐ[ℚ] F} {A B 
       exact (mul_le_of_le_one_right' (valuation_eval_le_one _ hA hImTauSub)).trans_lt hValSubLtOne
     · rw [map_mul]
       exact (mul_le_of_le_one_left' ha).trans_lt
-        (valuation_eval_sub_eval_lt_one2 _ hA hImTauSub hTauZero hlt)
-    · exact valuation_eval_sub_eval_lt_one2 _ hB hImTauSub hTauZero hlt
+        (valuation_eval_sub_eval_lt_one2 _ hA hImTauSub hTauAValLeOne hlt)
+    · exact valuation_eval_sub_eval_lt_one2 _ hB hImTauSub hTauAValLeOne hlt
   · rw [heq, log_one] at heven
     omega
   · left
     by_contra h
-    exact absurd hgt (not_lt.2 (Valuation.map_sub_le _ (not_lt.1 h) hTauZero))
+    exact absurd hgt (not_lt.2 (Valuation.map_sub_le _ (not_lt.1 h) hTauAValLeOne))
 
 open scoped Classical in
 theorem conjugate_relation_local_count_bound : ConjugateRelationLocalCountBound := by
-  intro F _ _ τ M p A B v z hR _ hA hB hL hsq hzStep hLinearAux2 hInf
-  have hpAux3 : ∀ i, p i ∈ pointsAndConjugates τ p := fun i ↦
+  intro F _ _ τ M p A B v z hR _ hA hB hL hsq hzNotMem15 hzCond hInf
+  have hpMem : ∀ i, p i ∈ pointsAndConjugates τ p := fun i ↦
     Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
   have hImageMem22 : ∀ i, τ (p i) ∈ pointsAndConjugates τ p := fun i ↦
     Finset.mem_union_right _ (Finset.mem_image_of_mem (fun j ↦ τ (p j)) (Finset.mem_univ i))
   have hS : 0 ≤ ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p,
       (if v.valuation F (z - ρ) < 1 then (1 : ℝ) else 0) :=
     Finset.sum_nonneg fun _ _ ↦ ite_nonneg zero_le_one le_rfl
-  have hZero : 0 ≤ (if 1 < v.valuation F z then (1 : ℝ) else 0) := ite_nonneg zero_le_one le_rfl
+  have hIndNonneg : 0 ≤ (if 1 < v.valuation F z then (1 : ℝ) else 0) := ite_nonneg zero_le_one le_rfl
   have hIndicatorNonneg2 : 0 ≤ (if 1 < v.valuation F (τ z) then (1 : ℝ) else 0) :=
     ite_nonneg zero_le_one le_rfl
-  have hLBound : (0 : ℝ) ≤ numeratorMultiplicity v (linearFirstEval A B z (τ z)) := Nat.cast_nonneg _
-  have hSum : (0 : ℝ) ≤ ∑ i, (numeratorMultiplicity v (z - p i) : ℝ) :=
+  have hMultNonneg : (0 : ℝ) ≤ numeratorMultiplicity v (linearFirstEval A B z (τ z)) := Nat.cast_nonneg _
+  have hSumNonneg : (0 : ℝ) ≤ ∑ i, (numeratorMultiplicity v (z - p i) : ℝ) :=
     Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   by_cases hz : 1 < v.valuation F z
   · simp only [hz, ↓reduceIte]
     linarith
-  obtain ⟨ρ, hRhoAux, hρ⟩ := hInf.resolve_left hz
+  obtain ⟨ρ, hRhoMem, hρ⟩ := hInf.resolve_left hz
   by_cases hRatioBound8 : ρ ∈ Finset.univ.image p
   · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hRatioBound8
-    have hzi : z ≠ p i := fun h ↦ hzStep (h ▸ hpAux3 i)
+    have hzi : z ≠ p i := fun h ↦ hzNotMem15 (h ▸ hpMem i)
     have hi : (numeratorMultiplicity v (z - p i) : ℝ) ≤ ∑ j, (numeratorMultiplicity v (z - p j) : ℝ) :=
       Finset.single_le_sum (f := fun j ↦ (numeratorMultiplicity v (z - p j) : ℝ))
         (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ i)
@@ -133,22 +133,22 @@ theorem conjugate_relation_local_count_bound : ConjugateRelationLocalCountBound 
     by_cases h2 : 2 ≤ numeratorMultiplicity v (z - p i)
     · have h2' : (2 : ℝ) ≤ numeratorMultiplicity v (z - p i) := by exact_mod_cast h2
       linarith
-    have hValEq : log (v.valuation F (z - p i)) = -1 := by
+    have hLogValSubNegOne : log (v.valuation F (z - p i)) = -1 := by
       have := log_nonpos_of_le_one hρ.le
       rw [numeratorMultiplicity] at h1 h2
       omega
-    rcases conjugate_pole_or_relation_vanishes v (hR _ (hpAux3 i)) (hR _ (hImageMem22 i)) hA hB (hL i) (hsq i) hzi
-      hValEq with hImTauSub | hvProp
+    rcases conjugate_pole_or_relation_vanishes v (hR _ (hpMem i)) (hR _ (hImageMem22 i)) hA hB (hL i) (hsq i) hzi
+      hLogValSubNegOne with hImTauSub | hvProp
     · simp only [hImTauSub, ↓reduceIte]
       linarith
-    · have hFirst : (1 : ℝ) ≤ numeratorMultiplicity v (z - p i) := by exact_mod_cast h1
-      have hLBound2 : (1 : ℝ) ≤ numeratorMultiplicity v (linearFirstEval A B     z (τ z)) := by
-        exact_mod_cast one_le_numeratorMultiplicity v hLinearAux2 hvProp
+    · have hOneLeMult : (1 : ℝ) ≤ numeratorMultiplicity v (z - p i) := by exact_mod_cast h1
+      have hOneLeMultEval : (1 : ℝ) ≤ numeratorMultiplicity v (linearFirstEval A B     z (τ z)) := by
+        exact_mod_cast one_le_numeratorMultiplicity v hzCond hvProp
       linarith
-  · have hRhoIneq := Finset.single_le_sum
+  · have hSingleLe := Finset.single_le_sum
       (f := fun ρ ↦ if v.valuation F (z - ρ) < 1 then (1 : ℝ) else 0)
-      (fun _ _ ↦ ite_nonneg zero_le_one le_rfl) (Finset.mem_sdiff.2 ⟨hRhoAux, hRatioBound8⟩)
-    simp only [hρ, ↓reduceIte] at hRhoIneq
+      (fun _ _ ↦ ite_nonneg zero_le_one le_rfl) (Finset.mem_sdiff.2 ⟨hRhoMem, hRatioBound8⟩)
+    simp only [hρ, ↓reduceIte] at hSingleLe
     linarith
 
 end ArithmeticResults.AuxiliaryLemmas

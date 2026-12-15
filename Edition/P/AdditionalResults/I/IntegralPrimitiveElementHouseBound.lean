@@ -32,13 +32,13 @@ theorem exists_integral_generator_house_le3 :
   set N := (discr K).natAbs
   set B := NumberField.hermiteTheorem.boundOfDiscBdd N
   have hK : |discr K| ≤ (N : ℤ) := (Int.natCast_natAbs _).ge
-  have hMin2 : mixedEmbedding.minkowskiBound K ↑1 < B :=
+  have hMinkowski : mixedEmbedding.minkowskiBound K ↑1 < B :=
     NumberField.hermiteTheorem.minkowskiBound_lt_boundOfDiscBdd hK
   have hpos : 0 ≤ primitiveElementHouseBound N := Real.sqrt_nonneg _
   obtain ⟨w₀⟩ : Nonempty (InfinitePlace K) := inferInstance
   rcases InfinitePlace.isReal_or_isComplex w₀ with hw₀ | hw₀
   · have hB : mixedEmbedding.minkowskiBound K ↑1 < mixedEmbedding.convexBodyLTFactor K * B := by
-      calc mixedEmbedding.minkowskiBound K ↑1 < B := hMin2
+      calc mixedEmbedding.minkowskiBound K ↑1 < B := hMinkowski
         _ = 1 * B := by rw [one_mul]
         _ ≤ mixedEmbedding.convexBodyLTFactor K * B := by
           gcongr; exact mod_cast mixedEmbedding.one_le_convexBodyLTFactor K
@@ -47,7 +47,7 @@ theorem exists_integral_generator_house_le3 :
     rw [primitiveElementHouseBound, NNReal.coe_max, NNReal.coe_one]
     refine max_le (Real.le_sqrt_of_sq_le (by linarith)) (Real.le_sqrt_of_sq_le (by nlinarith))
   · have hB : mixedEmbedding.minkowskiBound K ↑1 < mixedEmbedding.convexBodyLT'Factor K * B := by
-      calc mixedEmbedding.minkowskiBound K ↑1 < B := hMin2
+      calc mixedEmbedding.minkowskiBound K ↑1 < B := hMinkowski
         _ = 1 * B := by rw [one_mul]
         _ ≤ mixedEmbedding.convexBodyLT'Factor K * B := by
           gcongr; exact mod_cast mixedEmbedding.one_le_convexBodyLT'Factor K

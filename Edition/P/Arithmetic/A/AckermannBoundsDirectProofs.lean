@@ -15,7 +15,7 @@ import P.Consequences.T.TwoChartRegularTraceDualBasis
 import P.Consequences.R.RegularDifferentialsFromTraceDuality
 import P.Consequences.I.IntegralBasisGenusAndChartCorollaries
 
-namespace ArithmeticCore.ExplicitAckermannBounds
+namespace ArithmeticCore.AckermannBounds5
 open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
 
 def ackFourteenBound (g : ℕ) : ℕ := ack 14 (g + 5)
@@ -38,10 +38,10 @@ private theorem iterate_one_jump_seven_eq_nine {α : Type} (f : α → α) (x : 
 
 private theorem jump_seven_le_ack_thirteen (G : ℕ → ℕ) (hG : ∀ b, G b ≤ (ack 4)^[5] b) (b : ℕ) :
     jump2^[1] (jump2 (jump2^[7] G)) b ≤ (ack 13)^[5] b := by
-  have hGrowth := iterate_amplify_le_ack_iterate hG 9 b
-  rw [show (4 + 9 : ℕ) = 13 from rfl] at hGrowth
+  have hAtNine := iterate_amplify_le_ack_iterate hG 9 b
+  rw [show (4 + 9 : ℕ) = 13 from rfl] at hAtNine
   rw [iterate_one_jump_seven_eq_nine]
-  exact hGrowth
+  exact hAtNine
 
 private theorem lifted_vojta_bound_unfold : liftedVojtaBound = jump2 (jump2^[7] (importedBaseBound E.importedConstantZero importedBlockSize)) := rfl
 
@@ -76,8 +76,8 @@ theorem quantitative_bounds_of_pipeline : Integral.QuantitativeIntegralAndThueBo
 
 theorem rational_integral_point_bound_ack : Integral.rationalIntegralPointBoundWith (ackFourteenBound 0) := ((quantitative_bounds_of_pipeline _ _ lifted_vojta_lift_ack_fourteen).1 lifted_vojta_height_bound).1
 
-theorem uniform_integral_point_bound_ack : UniformPowerValues.IntegralPointBound2 (ackFourteenBound 0) :=
-  UniformPowerValues.integral_point_bound_of_integral rational_integral_point_bound_ack
+theorem uniform_integral_point_bound_ack : AckermannBound.IntegralPointBound2 (ackFourteenBound 0) :=
+  AckermannBound.integral_point_bound_of_integral rational_integral_point_bound_ack
 
 theorem scaling_height_bound_ack : Integral.scalingHeightBoundWith ackFourteenBound :=
   ((quantitative_bounds_of_pipeline _ _ lifted_vojta_lift_ack_fourteen).1 lifted_vojta_height_bound).2.1
@@ -96,4 +96,4 @@ theorem integral_point_bound_eleven_jump : Integral.integralPointBoundWith eleve
 theorem integral_basis_corollaries : HyperellipticGenusFormula ∧ PoleSpaceDimensionFormula :=
   integral_basis_corollaries_reduction exists_two_chart_integral_basis trace_dual_denominator_bounds (differential_basis_of_trace_duality trace_dual_denominator_bounds)
 
-end ArithmeticCore.ExplicitAckermannBounds
+end ArithmeticCore.AckermannBounds5

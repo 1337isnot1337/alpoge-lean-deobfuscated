@@ -107,11 +107,11 @@ theorem det_pairing_exists : DetPairingExists := by
       intro h0
       rw [h0, map_zero] at hE
       exact zero_ne_one hE
-    have hSAux : finrank K (⋀[K]^n Ω[K⁄k]) = 1 := by
+    have hFinrankOne : finrank K (⋀[K]^n Ω[K⁄k]) = 1 := by
       rw [exteriorPower.finrank_eq, hrank, Nat.choose_self]
     rw [injective_iff_map_eq_zero]
     intro x hx
-    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hw).1 hSAux x
+    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hw).1 hFinrankOne x
     rw [map_smul, hE, smul_eq_mul, mul_one] at hx
     rw [hx, zero_smul]
 

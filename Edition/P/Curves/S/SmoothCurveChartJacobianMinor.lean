@@ -49,7 +49,7 @@ theorem exists_differential_equiv_rat {ι σ : Type} [Finite ι] [Finite σ] (m 
 end SmoothPresentationJacobian
 
 theorem plane_curve_chart : PlaneCurveChartStep := by
-  intro _ hIndexJ A B _ _ _ hS
+  intro _ hInst A B _ _ _ hS
   obtain ⟨ι, σ, _, _, P, hP⟩ := hS.out
   have hc : Nat.card ι = Nat.card σ + 1 := by
     have := P.card_relations_le_card_vars_of_isFinite
@@ -57,9 +57,9 @@ theorem plane_curve_chart : PlaneCurveChartStep := by
     omega
   obtain ⟨e, he⟩ := SmoothPresentationJacobian.exists_differential_equiv_rat P.map P.map_inj hc
   let Q := P.reindex e (Finite.equivFin σ).symm
-  obtain ⟨δ, hδ⟩ := hIndexJ A B (Nat.card σ) Q.toPresentation
+  obtain ⟨δ, hδ⟩ := hInst A B (Nat.card σ) Q.toPresentation
   refine ⟨δ, ⟨_, _, hδ⟩, Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span ⟨Q.val 0, rfl⟩) ?_⟩
-  have hMapEq12 : ∀ i, Q.map i = i.succ := fun i => by
+  have hQMap : ∀ i, Q.map i = i.succ := fun i => by
     simp [Q, Algebra.PreSubmersivePresentation.reindex_map, Equiv.symm_apply_eq, he]
   have h0 : Q.val 0 =
       MvPolynomial.aeval Q.val (MvPolynomial.X 0 : MvPolynomial (Fin (Nat.card σ + 1)) A) := by
@@ -70,6 +70,6 @@ theorem plane_curve_chart : PlaneCurveChartStep := by
     Algebra.Generators.algebraMap_apply, ← Matrix.det_transpose]
   congr 2
   ext i j
-  simp [Algebra.PreSubmersivePresentation.jacobiMatrix_apply, hMapEq12]
+  simp [Algebra.PreSubmersivePresentation.jacobiMatrix_apply, hQMap]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

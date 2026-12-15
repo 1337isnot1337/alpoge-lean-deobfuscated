@@ -26,14 +26,14 @@ private theorem nonzero_multiples_image_eq {A : Type*} [AddCommGroup A] [Decidab
   refine Finset.eq_of_subset_of_card_le ?_ ?_
   · intro x hx
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨hkBound5, hkp⟩ := Finset.mem_Ico.mp hk
+    obtain ⟨hkGeOne, hkp⟩ := Finset.mem_Ico.mp hk
     refine Finset.mem_image.mpr ⟨k * n % p, Finset.mem_Ico.mpr ⟨Nat.pos_of_ne_zero ?_,
       Nat.mod_lt _ hp⟩, ?_⟩
     · intro h0
       have : addOrderOf (n • T) ∣ k := by
         rw [addOrderOf_dvd_iff_nsmul_eq_zero, smul_smul, ← mod_addOrderOf_nsmul, hT, h0,
           zero_smul]
-      exact absurd (Nat.le_of_dvd hkBound5 this) (by omega)
+      exact absurd (Nat.le_of_dvd hkGeOne this) (by omega)
     · rw [← hT, mod_addOrderOf_nsmul, smul_smul]
   · rw [Finset.card_image_of_injOn (hinj _ hT), Finset.card_image_of_injOn (hinj _ hT')]
 
@@ -43,10 +43,10 @@ theorem cyclic_quantity_eq_of_generator_change : TorsionProductGeneratorInvarian
   have hinj (S : W.toAffine.Point) (hS : addOrderOf S = p) :
       Set.InjOn (· • S) (Finset.Ico 1 p) :=
     (nsmul_injOn_Iio_addOrderOf (x := S)).mono fun k hk => hS ▸ (Finset.mem_Ico.mp hk).2
-  have hProdBound (S : W.toAffine.Point) (hS : addOrderOf S = p) :
+  have hProdEq (S : W.toAffine.Point) (hS : addOrderOf S = p) :
       ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • S).xRep 0) =
         ∏ x ∈ (Finset.Ico 1 p).image (· • S), importedTwoCubic W (x.xRep 0) :=
     (Finset.prod_image (f := fun x => importedTwoCubic W (x.xRep 0)) (hinj S hS)).symm
-  rw [normalizedTorsionProduct, normalizedTorsionProduct, hProdBound T' hT', hProdBound T hT, nonzero_multiples_image_eq hT hT' h]
+  rw [normalizedTorsionProduct, normalizedTorsionProduct, hProdEq T' hT', hProdEq T hT, nonzero_multiples_image_eq hT hT' h]
 
 end ArithmeticResults

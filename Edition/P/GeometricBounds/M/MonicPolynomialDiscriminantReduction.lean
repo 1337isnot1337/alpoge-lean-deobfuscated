@@ -37,20 +37,20 @@ open ArithmeticModel
 namespace monic_bound_transfer
 
 theorem growth_le_iterate_ninety_nine {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G b ≤ G^[99] b := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun x => by
+  have hIdLe : id ≤ G := fun x => by
     have h1 : x ≤ (x + 2) ^ (x + 2) :=
       le_trans (Nat.le_add_right x 2) (Nat.le_self_pow (by omega) _)
     exact le_trans h1 (hG.2 x)
   rw [Function.iterate_succ_apply']
-  exact hG.1 (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 b)
+  exact hG.1 (Function.id_le_iterate_of_id_le hIdLe 98 b)
 
 theorem radical_discr_le_reduced_size (f : ℤ[X]) (hdisc : f.discr ≠ 0) : radical3 f.discr ≤ reducedDiscriminantSize f := by
   have hOneLeRad : 1 ≤ radical3 f.discr := ArithmeticModel.one_le_radical f.discr
-  have hRadiusBound9 : radical3 f.discr ≤ |(f.discr : ℝ)| := ArithmeticModel.radical_le_abs f.discr hdisc
-  have hNatAbsLe : (1 : ℝ) ≤ |(f.discr : ℝ)| := by
+  have hRadLe : radical3 f.discr ≤ |(f.discr : ℝ)| := ArithmeticModel.radical_le_abs f.discr hdisc
+  have hDiscrOne : (1 : ℝ) ≤ |(f.discr : ℝ)| := by
     have : (1 : ℤ) ≤ |f.discr| := Int.one_le_abs hdisc
     exact_mod_cast this
-  have hExp : (0 : ℝ) ≤ 1 / ((f.natDegree : ℝ) * ((f.natDegree : ℝ) - 1)) := by
+  have hInvNonneg : (0 : ℝ) ≤ 1 / ((f.natDegree : ℝ) * ((f.natDegree : ℝ) - 1)) := by
     rcases Nat.eq_zero_or_pos f.natDegree with h | h
     · simp [h]
     · have : (1 : ℝ) ≤ f.natDegree := by exact_mod_cast h
@@ -58,26 +58,26 @@ theorem radical_discr_le_reduced_size (f : ℤ[X]) (hdisc : f.discr ≠ 0) : rad
       apply mul_nonneg (Nat.cast_nonneg _)
       linarith
   unfold reducedDiscriminantSize
-  apply le_min hRadiusBound9
-  have := Real.one_le_rpow hNatAbsLe hExp
+  apply le_min hRadLe
+  have := Real.one_le_rpow hDiscrOne hInvNonneg
   nlinarith
 
 end monic_bound_transfer
 
 theorem monic_bound_transfer : RootSeparationToMonicSeparation := by
-  intro G G' hL hD g d third_joint_of_generation_and_bounds f hm hdeg hdisc α hα β hβ
-  have h1 := (hD g d third_joint_of_generation_and_bounds f hdeg hdisc α hα β hβ).1
+  intro G G' hL hD g d hThirdJoint f hm hMonic hdisc α hα β hβ
+  have h1 := (hD g d hThirdJoint f hMonic hdisc α hα β hβ).1
   rw [hm.leadingCoeff, one_mul] at h1
   set ε : ℝ := 1 / ((g : ℝ) + 1) with hε
   have hε0 : 0 ≤ ε := by positivity
-  have computable_bound_principle := monic_bound_transfer.radical_discr_le_reduced_size f hdisc
+  have hDiscrBound := monic_bound_transfer.radical_discr_le_reduced_size f hdisc
   have hOneLeRad : 1 ≤ radical3 f.discr := ArithmeticModel.one_le_radical f.discr
-  have hdb : 0 < reducedDiscriminantSize f := lt_of_lt_of_le (by linarith) computable_bound_principle
-  have hGLePow : ((G g : ℕ) : ℝ) ≤ ((G' g : ℕ) : ℝ) := by
+  have hdb : 0 < reducedDiscriminantSize f := lt_of_lt_of_le (by linarith) hDiscrBound
+  have hGCast : ((G g : ℕ) : ℝ) ≤ ((G' g : ℕ) : ℝ) := by
     exact_mod_cast le_trans (monic_bound_transfer.growth_le_iterate_ninety_nine hL.1 g) (hL.2 g)
   calc ‖α - β‖ ≤ (G g : ℝ) * reducedDiscriminantSize f * radical3 f.discr ^ ε := h1
     _ ≤ (G' g : ℝ) * reducedDiscriminantSize f * radical3 f.discr ^ ε := by
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hGLePow hdb.le)
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hGCast hdb.le)
           (Real.rpow_nonneg (by linarith) _)
     _ ≤ (G' g : ℝ) * reducedDiscriminantSize f * reducedDiscriminantSize f ^ ε := by
         gcongr

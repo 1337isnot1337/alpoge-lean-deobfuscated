@@ -35,8 +35,8 @@ theorem infinite_depth_scaling_laws : InfiniteDepthScalingLaws where
   fib := WindowWeightTheory.window_weight_estimates
   window_weight_conclusion := WindowWeightTheory.window_weight_conclusion
   steps :=
-    let ⟨e1, e2, one_le_I_two, hWidthBound, mk, exists_homogeneous_form2, rho_inv_mul_rho, r1, r2, _, combined_hypotheses⟩ := Preliminaries.arithmetic_lattice_estimates
-    ⟨e1, e2, one_le_I_two, hWidthBound, mk, exists_homogeneous_form2, rho_inv_mul_rho, r1, r2, combined_hypotheses⟩
+    let ⟨e1, e2, one_le_I_two, hEvalDegree2, mk, hPrimeSelection, hCertificate8, r1, r2, _, combined_hypotheses⟩ := Preliminaries.arithmetic_lattice_estimates
+    ⟨e1, e2, one_le_I_two, hEvalDegree2, mk, hPrimeSelection, hCertificate8, r1, r2, combined_hypotheses⟩
   patchState := HasBoundedFibers.assemble_bounded_fiber_reductions witt_coordinate_laws limit_estimate_laws DegreeCompatible.degree_compatibility_transfer_laws
   exact := IsAdmissibleZeta.additionLawsExistIff
   cmFieldPropertiesProof := LiftedConstraints.isWindowWeight.rule_system_bound_assembly LiftedConstraints.atomCount_up_le LiftedConstraints.up_false_atom_bounds_and_support LiftedConstraints.up_true_t_atom_bounds_and_support LiftedConstraints.rule_K_atomCount_and_piece_bounds2

@@ -59,24 +59,24 @@ private theorem growth_succ_le_iterate_of_le_growth {G : ℕ → ℕ} (hG : Good
     G K + 1 ≤ G^[99] b := by
   have hlt : ∀ x, x < G x := fun x => (Nat.lt_succ_self x).trans_le
     ((Nat.le_add_right _ 1).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 x)))
-  have auxiliaryBlockCompatibility : id ≤ G := fun x => (hlt x).le
+  have hIdLe : id ≤ G := fun x => (hlt x).le
   calc G K + 1 ≤ G (G K) := hlt _
     _ ≤ G^[3] b := by
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one]
       exact hG.1 (hG.1 hK)
-    _ ≤ G^[96] (G^[3] b) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 96 _
+    _ ≤ G^[96] (G^[3] b) := Function.id_le_iterate_of_id_le hIdLe 96 _
     _ = G^[99] b := (Function.iterate_add_apply G 96 3 b).symm
 
 theorem witt_vanishing_of_relation_bound : relationToWittVanishing := by
-  intro G G' hL hRelation d ι κ _ _ n s k hn hk
+  intro G G' hL hGG d ι κ _ _ n s k hn hk
   set b := d + card ι + card κ + n + s + k with hbDef2
   set c := 5 * k * (d + 1) with hcEq4
   have hc : 0 < c := by positivity
-  have hKindsBound : k ≤ b := by omega
-  have hK : c * b ≤ G b := five_mul_bound_le_apply hL.1 (by omega) (by omega) hKindsBound
+  have hkLe : k ≤ b := by omega
+  have hK : c * b ≤ G b := five_mul_bound_le_apply hL.1 (by omega) (by omega) hkLe
   have hcb : ∀ x, x ≤ b → x ≤ c * b := fun x hx => hx.trans (Nat.le_mul_of_pos_left b hc)
-  have hkBound2 : k ≤ c * b := hcb k hKindsBound
-  have hC := hRelation d ι κ n s (c * b) (hcb _ (by omega)) (hcb _ (by omega)) (hcb _ (by omega)) hn
+  have hkLeCb : k ≤ c * b := hcb k hkLe
+  have hC := hGG d ι κ n s (c * b) (hcb _ (by omega)) (hcb _ (by omega)) (hcb _ (by omega)) hn
     (hcb _ (by omega)) (hcb _ (by omega))
   set Q : ℝ := (G (c * b) : ℝ)
   have hQNonneg : 0 ≤ Q := Nat.cast_nonneg _
@@ -99,7 +99,7 @@ theorem witt_vanishing_of_relation_bound : relationToWittVanishing := by
   have hcpos : (0 : ℝ) < c := by linarith
   have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hJLeCJ : J ≤ c * J := by nlinarith
-  have hKLeB : (k : ℝ) ≤ b := by exact_mod_cast hKindsBound
+  have hKLeB : (k : ℝ) ≤ b := by exact_mod_cast hkLe
   have hCastMul : ((c * b : ℕ) : ℝ) = c * b := by push_cast; ring
   obtain ⟨p, hp, σ, hSigma, hkp, hnorm, hG⟩ :=
     hC F hd (c * J) z r u g (fun l => τ l / c) (fun j => γ j / c) M
@@ -117,7 +117,7 @@ theorem witt_vanishing_of_relation_bound : relationToWittVanishing := by
       · rw [div_le_iff₀ hcpos, hcR]
         nlinarith [(hz l).2])
     (fun i => by
-      refine ⟨((hr i).1).trans hkBound2, fun a => ?_, (hr i).2.2⟩
+      refine ⟨((hr i).1).trans hkLeCb, fun a => ?_, (hr i).2.2⟩
       have h1 := scale _ ((hr i).2.1 a)
       have h0 := logHouse_nonneg2 ((r i).coeff a)
       have h2 : Q * logHouse ((r i).coeff a) ≤ J := by nlinarith
@@ -129,7 +129,7 @@ theorem witt_vanishing_of_relation_bound : relationToWittVanishing := by
         rwa [hd] at this
       have hHtLe : logHouse (z (u j)) ≤ k * J := by
         nlinarith [(hz (u j)).1, (hz (u j)).2]
-      refine ⟨hg1.trans hkBound2, ?_, div_nonneg hNormBound hcpos.le, ?_⟩
+      refine ⟨hg1.trans hkLeCb, ?_, div_nonneg hNormBound hcpos.le, ?_⟩
       · rw [hcR]
         nlinarith [mul_le_mul_of_nonneg_left hHtLe hDNonneg]
       · have e₁ : (γ j + 1 / k) / c = γ j / c + 1 / (c * k) := by field_simp
@@ -147,7 +147,7 @@ theorem witt_vanishing_of_relation_bound : relationToWittVanishing := by
       rw [hCastMul]
       have : (k : ℝ) * J ≤ (c * b) * (c * J) := mul_le_mul (by nlinarith) hJLeCJ hJPos.le (by positivity)
       linarith)
-  exact ⟨p, hp, σ, hSigma, lt_of_le_of_lt hkBound2 hkp, hnorm, fun Q hQ' =>
-    hG Q (ArithmeticCore.UniformSelection.Core.null_mono_of_rescale p _ n hkBound2 hcpos _ _ γ _ s hQ')⟩
+  exact ⟨p, hp, σ, hSigma, lt_of_le_of_lt hkLeCb hkp, hnorm, fun Q hQ' =>
+    hG Q (ArithmeticCore.UniformSelection.Core.null_mono_of_rescale p _ n hkLeCb hcpos _ _ γ _ s hQ')⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

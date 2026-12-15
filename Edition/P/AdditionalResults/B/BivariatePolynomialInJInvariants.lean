@@ -27,7 +27,7 @@ theorem exists_bivariate_j_polynomial (I : Ideal A) {N a b : ℕ} {c : ℕ → �
   classical
   have he1 := he.level_one_of_translation_invariant hN (fun τ σ ↦ hτ _ τ σ) (fun τ σ ↦ hσ _ τ σ)
   set c' : ℕ → ℕ → A := fun m n ↦ c (N * m + a % N) (N * n + b % N) with hCPrimeDef
-  obtain ⟨C, hImProdLower, hLeftPart, hCSpec5⟩ := he1.exists_invariant_coeff_functions hσ
+  obtain ⟨C, hImProdLower, hLeftPart, hCSpec⟩ := he1.exists_invariant_coeff_functions hσ
   obtain ⟨M, hM⟩ := exists_integer_matrix_for_j_expansion (a / N)
   obtain ⟨M₂, hM₂⟩ := exists_integer_matrix_for_j_expansion (b / N)
   have hG : ∀ m, HasQExpansionWithPole 1 (b / N)
@@ -39,10 +39,10 @@ theorem exists_bivariate_j_polynomial (I : Ideal A) {N a b : ℕ} {c : ℕ → �
     · funext n
       simp [Finset.sum_mul, mul_assoc]
     · simp [Finset.mul_sum, mul_left_comm]
-  have hInv15 : ∀ m (γ : SL(2, ℤ)) σ, ∑ k ∈ Finset.range (a / N + 1), (M m k : ℂ) * C k (γ • σ) =
+  have hMatrixRel : ∀ m (γ : SL(2, ℤ)) σ, ∑ k ∈ Finset.range (a / N + 1), (M m k : ℂ) * C k (γ • σ) =
       ∑ k ∈ Finset.range (a / N + 1), (M m k : ℂ) * C k σ := by
     intro m γ σ
-    exact Finset.sum_congr rfl fun k _ ↦ by rw [hCSpec5]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [hCSpec]
   set r : ℕ → ℕ → A := fun m l ↦ ∑ n ∈ Finset.range (b / N + 1), ∑ k ∈ Finset.range (a / N + 1),
     ((M₂ l n * M m k : ℤ) : A) * c' k n with hrDef
   refine ⟨∑ m ∈ Finset.range (a / N + 1), ∑ l ∈ Finset.range (b / N + 1),
@@ -71,7 +71,7 @@ theorem exists_bivariate_j_polynomial (I : Ideal A) {N a b : ℕ} {c : ℕ → �
   · intro τ σ
     rw [hM (fun τ ↦ f τ σ) (fun k ↦ C k σ) (fun γ τ ↦ hτ γ τ σ) (hImProdLower σ) τ, map_sum]
     refine Finset.sum_congr rfl fun m _ ↦ ?_
-    rw [hM₂ _ _ (hInv15 m) (hG m) σ, map_sum, Finset.sum_mul]
+    rw [hM₂ _ _ (hMatrixRel m) (hG m) σ, map_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     rw [MvPolynomial.aeval_monomial, Finsupp.prod_add_index' (by simp) (by simp [pow_add]),
       Finsupp.prod_single_index (by simp), Finsupp.prod_single_index (by simp)]

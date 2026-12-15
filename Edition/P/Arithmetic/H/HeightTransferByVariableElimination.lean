@@ -56,52 +56,52 @@ private theorem eval_split_selected_variable {ι β F : Type} [DecidableEq ι] {
   · simp [splitSelectedVariable, h]
 
 theorem height_transfer_of_elimination : AlgebraicityEraseOfElimination := by
-  intro G G' hGG' hDet6 hGSize ι F _ _ _ g T i t x _ hti hx
-  have hGrowthAux3 := growth_closure_properties_hold G hGG'.1
-  have hlt : ∀ b, b < G b := hGrowthAux3.1
+  intro G G' hGG' hDet hGSize ι F _ _ _ g T i t x _ hti hx
+  have hGrowthAux := growth_closure_properties_hold G hGG'.1
+  have hlt : ∀ b, b < G b := hGrowthAux.1
   set w : T.erase i → F := fun l => t l
   set u : T → F := fun l => t l
-  obtain ⟨μ, hSpan5, hLogEq9, hWitness8, hMuEstimate2, -⟩ := hGSize _ F g w (t i) hti
-  obtain ⟨ν, hNu2, hNuBound5, hNuLogBound, hNuVal, -⟩ := hGSize _ F g u x hx
+  obtain ⟨μ, hSpan, hLogEq, hWitness2, hMuEstimate, -⟩ := hGSize _ F g w (t i) hti
+  obtain ⟨ν, hNu, hNuBound, hNuLogBound, hNuVal, -⟩ := hGSize _ F g u x hx
   set a := ν.leadingCoeff
-  have hhMem : UnivariateCoefficientBound (G g) (Polynomial.X - Polynomial.C (rename (splitSelectedVariable i ()) a)) := by
+  have hLinearCoeffBound : UnivariateCoefficientBound (G g) (Polynomial.X - Polynomial.C (rename (splitSelectedVariable i ()) a)) := by
     refine ⟨by rw [Polynomial.natDegree_X_sub_C]; have := hlt g; omega, fun k => ?_⟩
     rcases k with _ | _ | k
-    · simpa using bounded_neg2 (bounded_rename38 (splitSelectedVariable i ()) (hNu2.2 ν.natDegree))
+    · simpa using bounded_neg2 (bounded_rename38 (splitSelectedVariable i ()) (hNu.2 ν.natDegree))
     · simpa using bounded_one (G g)
     · simpa [Polynomial.coeff_X, Polynomial.coeff_C] using bounded_zero (G g)
-  obtain ⟨χ, e, hEvaluation, hChar, hChiMap⟩ := hDet6 (T.erase i) Unit (G g) (fun _ => μ)
+  obtain ⟨χ, e, hEvaluation, hChar, hChiSpec⟩ := hDet (T.erase i) Unit (G g) (fun _ => μ)
     (Polynomial.X - Polynomial.C (rename (splitSelectedVariable i ()) a)) (by have := hlt g; simp; omega)
-    (fun _ => ⟨hSpan5, hLogEq9⟩) hhMem (Polynomial.monic_X_sub_C _)
-  have hChiAnalytic : evalNested w (aeval u a) χ = 0 := by
+    (fun _ => ⟨hSpan, hLogEq⟩) hLinearCoeffBound (Polynomial.monic_X_sub_C _)
+  have hEvalRoot : evalNested w (aeval u a) χ = 0 := by
     have hs : Sum.elim (fun _ : Unit => t i) w ∘ splitSelectedVariable i () = u :=
       eval_split_selected_variable () t _ rfl
-    refine hChiMap F w (fun _ => t i) _ (fun _ => hMuEstimate2) ?_
+    refine hChiSpec F w (fun _ => t i) _ (fun _ => hMuEstimate) ?_
     simp [evalNested, aeval_rename, hs]
   have hua : aeval u a ≠ 0 := hNuLogBound
   let _ : Invertible (aeval u a) := invertibleOfNonzero hua
-  have hRevSub : isAlgebraicBounded (G (G g)) w (aeval u a)⁻¹ := by
+  have hInvBound : isAlgebraicBounded (G (G g)) w (aeval u a)⁻¹ := by
     refine ⟨χ.reverse, ⟨(Polynomial.reverse_natDegree_le χ).trans hEvaluation.1, fun k => ?_⟩, ⟨0, ?_⟩, ?_⟩
     · rw [Polynomial.coeff_reverse]
       exact hEvaluation.2 _
-    · simpa [Polynomial.coeff_zero_reverse, hChar] using pow_ne_zero e hWitness8
+    · simpa [Polynomial.coeff_zero_reverse, hChar] using pow_ne_zero e hWitness2
     · rw [← invOf_eq_inv]
-      exact (Polynomial.eval₂_reverse_eq_zero_iff _ _ χ).2 hChiAnalytic
-  obtain ⟨ρ, hPowerEstimate8, hRhoDiff, hSubstAux, hρr, -⟩ := hGSize _ F (G (G g)) w _ hRevSub
+      exact (Polynomial.eval₂_reverse_eq_zero_iff _ _ χ).2 hEvalRoot
+  obtain ⟨ρ, hPowerEstimate, hRhoDiff, hSubstAux, hρr, -⟩ := hGSize _ F (G (G g)) w _ hInvBound
   set h : Polynomial (MvPolynomial (Fin 2 ⊕ T.erase i) ℤ) := Polynomial.X ^ ν.natDegree +
     Polynomial.C (X (.inl 1)) * ν.eraseLead.map (rename (splitSelectedVariable i (0 : Fin 2))).toRingHom
-  have hGLePow : G g ≤ G (G (G g)) := (hlt _).le.trans (hlt _).le
-  have hHAux6 : h.natDegree ≤ ν.natDegree := by
+  have hGMono : G g ≤ G (G (G g)) := (hlt _).le.trans (hlt _).le
+  have hNatDegLe : h.natDegree ≤ ν.natDegree := by
     refine (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ?_)
     refine (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_map_le.trans ?_)
     exact (Polynomial.eraseLead_natDegree_le _).trans (Nat.sub_le _ _)
-  have hhProp : h.Monic := by
+  have hMonic : h.Monic := by
     refine (Polynomial.monic_X_pow _).add_of_left (Polynomial.degree_lt_degree ?_)
     refine (Polynomial.natDegree_C_mul_le _ _).trans_lt (Polynomial.natDegree_map_le.trans_lt ?_)
     rw [Polynomial.natDegree_X_pow]
-    exact (Polynomial.eraseLead_natDegree_le _).trans_lt (Nat.sub_lt hNuBound5 one_pos)
-  have hBoundAux5 : UnivariateCoefficientBound (G (G (G g))) h := by
-    refine ⟨hHAux6.trans (hNu2.1.trans hGLePow), fun k => ?_⟩
+    exact (Polynomial.eraseLead_natDegree_le _).trans_lt (Nat.sub_lt hNuBound one_pos)
+  have hCoeffBound : UnivariateCoefficientBound (G (G (G g))) h := by
+    refine ⟨hNatDegLe.trans (hNu.1.trans hGMono), fun k => ?_⟩
     simp only [h, Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
       Polynomial.coeff_map, Polynomial.eraseLead_coeff, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     by_cases hk : k = ν.natDegree
@@ -112,13 +112,13 @@ theorem height_transfer_of_elimination : AlgebraicityEraseOfElimination := by
         have := hlt (G (G g))
         omega
       have hX : Bounded2 1 (X (.inl 1) : MvPolynomial (Fin 2 ⊕ T.erase i) ℤ) := bounded_X _
-      have hr := bounded_rename38 (splitSelectedVariable i (0 : Fin 2)) (hNu2.2 k)
+      have hr := bounded_rename38 (splitSelectedVariable i (0 : Fin 2)) (hNu.2 k)
       exact bounded_mono168 hle (bounded_mul41 hX hr)
-  obtain ⟨χ', e', hChar1, hChar2, hCharEq⟩ := hDet6 (T.erase i) (Fin 2) (G (G (G g))) ![μ, ρ] h
+  obtain ⟨χ', e', hChar1, hChar2, hCharEq⟩ := hDet (T.erase i) (Fin 2) (G (G (G g))) ![μ, ρ] h
     (by have := hlt (G (G g)); have := hlt (G g); have := hlt g; simp; omega)
-    (by simp [Fin.forall_fin_two, hLogEq9, hRhoDiff, hPowerEstimate8, univariate_coefficient_bound_mono hGLePow hSpan5]) hBoundAux5 hhProp
+    (by simp [Fin.forall_fin_two, hLogEq, hRhoDiff, hPowerEstimate, univariate_coefficient_bound_mono hGMono hSpan]) hCoeffBound hMonic
   have hxr : evalNested w x χ' = 0 := by
-    refine hCharEq F w ![t i, (aeval u a)⁻¹] x (by simp [Fin.forall_fin_two, hMuEstimate2, hρr]) ?_
+    refine hCharEq F w ![t i, (aeval u a)⁻¹] x (by simp [Fin.forall_fin_two, hMuEstimate, hρr]) ?_
     have hs : Sum.elim ![t i, (aeval u a)⁻¹] w ∘ splitSelectedVariable i (0 : Fin 2) = u :=
       eval_split_selected_variable 0 t _ rfl
     have hc : (aeval (R := ℤ) (Sum.elim ![t i, (aeval u a)⁻¹] w)).toRingHom.comp
@@ -131,7 +131,7 @@ theorem height_transfer_of_elimination : AlgebraicityEraseOfElimination := by
     rw [eq_neg_of_add_eq_zero_left hν]
     simp [a, hua]
   refine ⟨χ', univariate_coefficient_bound_mono ?_ hChar1, ⟨χ'.natDegree, ?_⟩, hxr⟩
-  · exact (hGrowthAux3.2.2.2.1 4 99 g g (by norm_num) le_rfl).trans (hGG'.2 g)
-  · simpa [hChar2, Fin.prod_univ_two] using pow_ne_zero e' (mul_ne_zero hWitness8 hSubstAux)
+  · exact (hGrowthAux.2.2.2.1 4 99 g g (by norm_num) le_rfl).trans (hGG'.2 g)
+  · simpa [hChar2, Fin.prod_univ_two] using pow_ne_zero e' (mul_ne_zero hWitness2 hSubstAux)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

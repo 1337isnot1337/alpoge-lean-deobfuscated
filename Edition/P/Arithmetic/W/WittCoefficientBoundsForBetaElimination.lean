@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
-namespace RootTaylorWeightBounds
+namespace ReducedProductProof
 
 section Degrees
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -358,5 +358,5 @@ theorem perturbed_eval_mem_weight_at_most (hW : WittArithmeticWeightBounds) (aux
 
 end Root
 
-end RootTaylorWeightBounds
+end ReducedProductProof
 end ArithmeticCore.Gadget.MonicPolynomialData

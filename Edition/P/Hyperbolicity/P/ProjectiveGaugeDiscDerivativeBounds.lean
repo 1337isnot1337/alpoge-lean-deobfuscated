@@ -286,13 +286,13 @@ private theorem exists_chain_length_lower_bound (idem3 : ConeGeometry3) {n : ℕ
     tendsto_nhdsWithin_iff.2 ⟨hlim, Filter.Eventually.of_forall fun k => (hu (φ k)).1.1⟩
   have hSmallChain : ∀ ε > 0, ∃ L < ε, ImportedChain S L (A y) (A xs) := by
     intro ε hε
-    have hRealization := hTendsto.eventually (eventually_short_chains_both_directions idem3 hS hA hAs hU hMapsTo15 hxsPeriod hxsU (half_pos hε))
+    have hEventChain := hTendsto.eventually (eventually_short_chains_both_directions idem3 hS hA hAs hU hMapsTo15 hxsPeriod hxsU (half_pos hε))
     have hInvSmall : ∀ᶠ k in Filter.atTop, 1 / ((φ k : ℝ) + 1) < ε / 2 := by
       obtain ⟨k₀, hk₀⟩ := exists_nat_one_div_lt (half_pos hε)
       refine Filter.eventually_atTop.2 ⟨k₀, fun k hk => lt_of_le_of_lt ?_ hk₀⟩
       have : (k₀ : ℝ) ≤ φ k := by exact_mod_cast hk.trans (hφ.id_le k)
       gcongr
-    obtain ⟨k, hEvalK, hUpperK⟩ := (hRealization.and hInvSmall).exists
+    obtain ⟨k, hEvalK, hUpperK⟩ := (hEventChain.and hInvSmall).exists
     obtain ⟨L', hL', hLSmul⟩ := (hEvalK 1 one_ne_zero).2
     rw [one_smul] at hLSmul
     exact ⟨L (φ k) + L', by linarith [hL (φ k)], chain_trans (hch (φ k)) hLSmul⟩
@@ -323,7 +323,7 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
   intro hG idem3 N n M e e' C S Δ a b h hS hDichotomy8 he hb ha hab y hy hhy hNotMem53
   set A : ComplexVec N → ComplexVec M := fun x i => MvPolynomial.eval x (a i) with hADef
   set B : ComplexVec M → ComplexVec N := fun q l => MvPolynomial.eval q (b l) with hBDef
-  have hAConditions : Differentiable ℂ A := differentiable_pi.2 fun i => differentiable_polynomial_eval (a i)
+  have hADiff : Differentiable ℂ A := differentiable_pi.2 fun i => differentiable_polynomial_eval (a i)
   have hAs : ∀ (c : ℂ) x, A (c • x) = c ^ e' • A x := fun c x => funext fun i => by
     simp [A, eval_smul_of_homogeneous24 (ha i)]
   have hBs : ∀ (c : ℂ) q, B (c • q) = c ^ e • B q := fun c q => funext fun l => by
@@ -352,15 +352,15 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
     have h2 : MvPolynomial.eval (c • x) h = 0 := hcx
     rw [h2, zero_smul, smul_smul] at h1
     exact smul_ne_zero (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hc)) hxU) hx.1 h1
-  obtain ⟨ρ₁, hRho6, hAvoid5⟩ := exists_cone_neighborhood_avoiding_closed idem3 hy (Q := fun x => MvPolynomial.eval x h = 0)
+  obtain ⟨ρ₁, hRhoPos2, hRhoAvoid⟩ := exists_cone_neighborhood_avoiding_closed idem3 hy (Q := fun x => MvPolynomial.eval x h = 0)
     (isClosed_eq (MvPolynomial.continuous_eval h) continuous_const)
     (fun x hx c hc hQ => not_not.1 fun hxU => hUs x hx c hc hxU hQ)
     (fun c hc hQ => hUs y hy c hc hhy hQ)
   have hny : 0 < normSq2 y := norm_sq_pos_of_ne_zero hy.1
   set ρ := min ρ₁ (normSq2 y / 4) with hRhoDef
-  have hRhoPos : 0 < ρ := lt_min hRho6 (by positivity)
+  have hRhoPos : 0 < ρ := lt_min hRhoPos2 (by positivity)
   have hInU : ∀ x ∈ C.periodPoints2, 0 ≤ coneMargin ρ y x → x ∈ U := fun x hx hw =>
-    hAvoid5 x hx (hw.trans (cone_margin_mono (min_le_left _ _) y x))
+    hRhoAvoid x hx (hw.trans (cone_margin_mono (min_le_left _ _) y x))
   have hinj : ∀ x ∈ C.periodPoints2, x ∈ U → ∀ c : ℂ, A x = c • A y → ∃ μ : ℂ, μ ≠ 0 ∧ x = μ • y := by
     intro x hx hxU c hc
     have h1 := hBA x hx
@@ -373,7 +373,7 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
         rw [← h1, h3, zero_smul]
       exact (smul_eq_zero.1 h2).resolve_left hxU
     · rw [mul_smul, h1, smul_smul, inv_mul_cancel₀ hxU, one_smul]
-  obtain ⟨δ, hδ, hProductAux13⟩ := exists_chain_length_lower_bound idem3 hS hDichotomy8 hAConditions hAs hU hMapsTo15 hy hhy hNotMem53 hRhoPos hInU hinj
+  obtain ⟨δ, hδ, hDeltaSpec⟩ := exists_chain_length_lower_bound idem3 hS hDichotomy8 hADiff hAs hU hMapsTo15 hy hhy hNotMem53 hRhoPos hInU hinj
   obtain ⟨ε, hε0, hEpsSmall, hEpsBound⟩ := exists_log_ratio_lt (half_pos hδ)
   obtain ⟨K, hK⟩ := exists_projective_deriv_bound_on_ball hG hy.1 (min_le_right _ _)
   refine ⟨K / (ε / 2) ^ 2, ?_⟩
@@ -384,19 +384,19 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
     positivity
   have hGaugeEventually : ∀ᶠ x in 𝓝 y, 0 < coneMargin ρ y x :=
     (continuous_cone_margin ρ y).continuousAt.eventually (lt_mem_nhds hwy)
-  have hLocalBound9 := eventually_short_chains_both_directions idem3 hS hAConditions hAs hU hMapsTo15 hy hhy (half_pos hδ)
-  rw [eventually_nhdsWithin_iff] at hLocalBound9
-  filter_upwards [hGaugeEventually, hLocalBound9] with x hx1 hx2
+  have hShortChain := eventually_short_chains_both_directions idem3 hS hADiff hAs hU hMapsTo15 hy hhy (half_pos hδ)
+  rw [eventually_nhdsWithin_iff] at hShortChain
+  filter_upwards [hGaugeEventually, hShortChain] with x hx1 hx2
   intro X hX hStartEq3
-  have hxPeriodic : x ∈ C.periodPoints2 := hStartEq3 ▸ hX.2 0 (mem_ball_self one_pos)
+  have hxPeriod : x ∈ C.periodPoints2 := hStartEq3 ▸ hX.2 0 (mem_ball_self one_pos)
   set F : ℂ → ComplexVec M := fun z => A (X z) with hFDef
-  have hF : DifferentiableOn ℂ F (ball 0 1) := hAConditions.comp_differentiableOn hX.1
-  have hFAux : ∀ z ∈ ball (0 : ℂ) 1, F z ∈ insert 0 S := fun z hz => (hab _ (hX.2 z hz)).1
+  have hF : DifferentiableOn ℂ F (ball 0 1) := hADiff.comp_differentiableOn hX.1
+  have hFMapsTo : ∀ z ∈ ball (0 : ℂ) 1, F z ∈ insert 0 S := fun z hz => (hab _ (hX.2 z hz)).1
   have hDenNeZero : ∀ z ∈ ball (0 : ℂ) 1, X z ∈ U → F z ≠ 0 := fun z hz hXU h0 =>
     hS.1 (h0 ▸ hMapsTo15 (X z) ⟨hX.2 z hz, hXU⟩)
-  have hxU : x ∈ U := hInU x hxPeriodic hx1.le
+  have hxU : x ∈ U := hInU x hxPeriod hx1.le
   have hF0 : F 0 ≠ 0 := hDenNeZero 0 (mem_ball_self one_pos) (hStartEq3 ▸ hxU)
-  obtain ⟨G, hG2, hGAux3, hGBound2⟩ := exists_rescaled_disc_in_set hS hF hFAux hF0 (r := 1 / 2) (by norm_num)
+  obtain ⟨G, hG3, hGAux, hGBound⟩ := exists_rescaled_disc_in_set hS hF hFMapsTo hF0 (r := 1 / 2) (by norm_num)
   have hHalfEpsLt : ε / 2 < 1 / 2 := by linarith
   have hGaugePosBall : ∀ z ∈ ball (0 : ℂ) (ε / 2), 0 < coneMargin ρ y (X z) := by
     intro z hz
@@ -420,11 +420,11 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
     set w : ℂ := (t : ℂ) • z with hwDef
     have hw : w ∈ ball (0 : ℂ) (ε / 2) := hSegmentMem t ht
     have hw1 : w ∈ ball (0 : ℂ) 1 := hsub hw
-    have hXwPeriodic : X w ∈ C.periodPoints2 := hX.2 w hw1
-    have hUnitAt : X w ∈ U := hInU _ hXwPeriodic (le_of_eq hwt.symm)
-    obtain ⟨scaleFactor, hWeightLeFour, hGEq⟩ := hGBound2 w (ball_subset_ball hHalfEpsLt.le hw) (hDenNeZero w hw1 hUnitAt)
-    obtain ⟨c0, hc0, hG0Eq⟩ := hGBound2 0 (mem_ball_self (by norm_num)) hF0
-    obtain ⟨L₁, hL₁, hch₁⟩ := (hx2 hxPeriodic c0 hc0).1
+    have hXwPeriod : X w ∈ C.periodPoints2 := hX.2 w hw1
+    have hUnitAt : X w ∈ U := hInU _ hXwPeriod (le_of_eq hwt.symm)
+    obtain ⟨scaleFactor, hWeightLeFour, hGEq⟩ := hGBound w (ball_subset_ball hHalfEpsLt.le hw) (hDenNeZero w hw1 hUnitAt)
+    obtain ⟨c0, hc0, hG0Eq⟩ := hGBound 0 (mem_ball_self (by norm_num)) hF0
+    obtain ⟨L₁, hL₁, hch₁⟩ := (hx2 hxPeriod c0 hc0).1
     have hHalfMem : ∀ z' ∈ ball (0 : ℂ) 1, (1 / 2 : ℂ) * z' ∈ ball (0 : ℂ) (1 / 2) := by
       intro z' hz'
       rw [mem_ball_zero_iff] at hz' ⊢
@@ -432,8 +432,8 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
       norm_num
       linarith
     have hD : DifferentiableOn ℂ (fun z' => G ((1 / 2 : ℂ) * z')) (ball 0 1) :=
-      hG2.comp (by fun_prop) hHalfMem
-    have hGHalfMem : ∀ z' ∈ ball (0 : ℂ) 1, G ((1 / 2 : ℂ) * z') ∈ S := fun z' hz' => hGAux3 _ (hHalfMem z' hz')
+      hG3.comp (by fun_prop) hHalfMem
+    have hGHalfMem : ∀ z' ∈ ball (0 : ℂ) 1, G ((1 / 2 : ℂ) * z') ∈ S := fun z' hz' => hGAux _ (hHalfMem z' hz')
     have hTwoWLt : ‖(2 : ℂ) * w‖ < ε := by
       rw [mem_ball_zero_iff] at hw
       rw [norm_mul]
@@ -448,7 +448,7 @@ theorem disc_bound_of_projective_separation : DiscChainBoundFromConeGeometry := 
       rw [one_smul, show (1 / 2 : ℂ) * (2 * w) = w by ring, hGEq]
     rw [hD0, hGScaleEq] at hch₂
     have hch := chain_trans hch₁ hch₂
-    have hChain := hProductAux13 (X w) hXwPeriodic hwt scaleFactor hWeightLeFour _ hch
+    have hChain := hDeltaSpec (X w) hXwPeriod hwt scaleFactor hWeightLeFour _ hch
     have hEpsApplied := hEpsBound ‖(2 : ℂ) * w‖ (norm_nonneg _) hTwoWLt
     linarith
   have hXs : DifferentiableOn ℂ X (ball 0 (ε / 2)) := hX.1.mono (ball_subset_ball (by linarith))

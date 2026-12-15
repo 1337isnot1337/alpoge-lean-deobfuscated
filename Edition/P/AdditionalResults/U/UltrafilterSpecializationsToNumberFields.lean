@@ -216,8 +216,8 @@ theorem eventually_log_height_le_mul_of_transcendental [OneVariableFunctionField
   generalize g.natDegree = d at p hrel hlast
   refine ⟨∑ i, (((p i).natDegree : ℝ) + (p (Fin.last d)).natDegree) + 1, insert t (insert u
     ((Finset.univ.biUnion fun i => (p i).coeffs).image (algebraMap Qbar Φ))), fun K _ hG => ?_⟩
-  have weightedDegreeBudget := hG t (Finset.mem_insert_self _ _)
-  have hAdjoinAux := hG u (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
+  have hGt := hG t (Finset.mem_insert_self _ _)
+  have hGu := hG u (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
   have hex : ∀ i, ∃ q : Polynomial K, q.map K.subtype = p i := fun i => by
     refine (Polynomial.mem_lifts _).1 ((Polynomial.lifts_iff_coeff_lifts _).2 fun j => ?_)
     by_cases h0 : (p i).coeff j = 0
@@ -226,36 +226,36 @@ theorem eventually_log_height_le_mul_of_transcendental [OneVariableFunctionField
         (Finset.mem_image_of_mem _ (Finset.mem_biUnion.2
           ⟨i, Finset.mem_univ _, Polynomial.coeff_mem_coeffs h0⟩)))))⟩, rfl⟩
   choose q hq using hex
-  have hdeg : ∀ i, (q i).natDegree = (p i).natDegree := fun i => by
+  have hDegEq : ∀ i, (q i).natDegree = (p i).natDegree := fun i => by
     rw [← hq i, Polynomial.natDegree_map]
   choose C hC using fun i => polynomial_eval_height_bound (q i)
-  obtain ⟨C0, hCNonneg⟩ := root_height_le_coeff_height_add (K := K) (n := d)
-  filter_upwards [weightedDegreeBudget, hAdjoinAux, eventually_all.2 fun i => σ.eventually_val_polynomial_aeval t (p i), σ.eventually_val_ne_zero hlast,
+  obtain ⟨C0, hC0⟩ := root_height_le_coeff_height_add (K := K) (n := d)
+  filter_upwards [hGt, hGu, eventually_all.2 fun i => σ.eventually_val_polynomial_aeval t (p i), σ.eventually_val_ne_zero hlast,
     σ.eventually_val_sum Finset.univ fun i => Polynomial.aeval t (p i) * u ^ (i : ℕ), σ.eventually_val_zero,
     eventually_all.2 fun i : Fin (d + 1) => σ.mul (Polynomial.aeval t (p i)) (u ^ (i : ℕ)),
     eventually_all.2 fun i : Fin (d + 1) => σ.eventually_val_pow u i,
-    (σ.tendsto_height_specialization ht K weightedDegreeBudget).eventually_ge_atTop (∑ i, (C i + C (Fin.last d)) + C0)]
+    (σ.tendsto_height_specialization ht K hGt).eventually_ge_atTop (∑ i, (C i + C (Fin.last d)) + C0)]
     with n a1 a2 a3 hLeadNe9 hSumEq46 hZeroEq3 a7 hValEq38 ground_dominates_nine_ack_iterates
   have b1 : ∀ i, K.subtype ((q i).eval (σ.valInSubfield K n t)) = σ.val n (Polynomial.aeval t (p i)) := fun i => by
     rw [a3 i, ← hq i, ← toSubfield_coe_of_mem a1]
     exact (Polynomial.eval_map_apply K.subtype _).symm
   have b2 : (q (Fin.last d)).eval (σ.valInSubfield K n t) ≠ 0 := fun e => hLeadNe9 (by rw [← b1, e, map_zero])
-  have first_index_card_le_two_pow_T := hCNonneg (fun i => (q i).eval (σ.valInSubfield K n t)) (σ.valInSubfield K n u) (fun e => b2 (congrFun e _))
+  have hHeightIneq := hC0 (fun i => (q i).eval (σ.valInSubfield K n t)) (σ.valInSubfield K n u) (fun e => b2 (congrFun e _))
     (K.subtype.injective (by
       rw [hrel, hZeroEq3] at hSumEq46
       rw [map_zero, map_sum, hSumEq46]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [map_mul, map_pow, b1, a7, hValEq38, Subfield.coe_subtype, valInSubfield, toSubfield_coe_of_mem a2]))
-  have first_construction_cost_le_size := (log_height_le_sum_ratio_heights (fun i => (q i).eval (σ.valInSubfield K n t)) b2).trans (Finset.sum_le_sum
+  have hLogSum := (log_height_le_sum_ratio_heights (fun i => (q i).eval (σ.valInSubfield K n t)) b2).trans (Finset.sum_le_sum
     (g := fun i => (((p i).natDegree : ℝ) + (p (Fin.last d)).natDegree) * logHeight₁ (σ.valInSubfield K n t) +
       (C i + C (Fin.last d))) fun i _ => by
     have c1 := hC i (σ.valInSubfield K n t)
     have c2 := hC (Fin.last d) (σ.valInSubfield K n t)
-    have finiteness_branch_of_auxiliary_results := logHeight₁_mul_le ((q i).eval (σ.valInSubfield K n t)) ((q (Fin.last d)).eval (σ.valInSubfield K n t))⁻¹
-    rw [logHeight₁_inv, ← div_eq_mul_inv] at finiteness_branch_of_auxiliary_results
-    rw [hdeg] at c1 c2
+    have hLogMul := logHeight₁_mul_le ((q i).eval (σ.valInSubfield K n t)) ((q (Fin.last d)).eval (σ.valInSubfield K n t))⁻¹
+    rw [logHeight₁_inv, ← div_eq_mul_inv] at hLogMul
+    rw [hDegEq] at c1 c2
     linarith)
-  rw [Finset.sum_add_distrib, ← Finset.sum_mul] at first_construction_cost_le_size
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul] at hLogSum
   linarith
 end UltrafilterSpecialization2
 
@@ -338,11 +338,11 @@ theorem exists_witt_family_specializing_to_sequence {N : ℕ} (U : Ultrafilter �
   let Φ := IntermediateField.adjoin Qbar (Set.range Y)
   let y : Fin (N + 1) → Φ := fun i => ⟨Y i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩
   have htop : IntermediateField.adjoin Qbar (Set.range y) = ⊤ := adjoin_range_eq_top_of_le_adjoin_coe y le_rfl
-  have hStepError : Algebra.trdeg Qbar Φ ≤ 1 := hd (QBarGerm U) Y b hY fun A hA => by
+  have hTrdegLe : Algebra.trdeg Qbar Φ ≤ 1 := hd (QBarGerm U) Y b hY fun A hA => by
     obtain ⟨m, hm⟩ := hW A hA
     refine (aeval_ultrapower_eq_eval U w A).trans (Germ.coe_eq.2 (h.mono fun n hn => ?_))
     exact (eval_smul_homogeneous4 hm _ _).trans (by rw [hn A hA, mul_zero])
-  obtain ⟨i0, hiBound3⟩ : ∃ i, Transcendental Qbar (y i) := by
+  obtain ⟨i0, hTransc⟩ : ∃ i, Transcendental Qbar (y i) := by
     by_contra hcon
     have h1 : ∀ i, ∃ c : Qbar, ∀ᶠ n in U, w n i = c := fun i => by
       by_contra h2
@@ -351,7 +351,7 @@ theorem exists_witt_family_specializing_to_sequence {N : ℕ} (U : Ultrafilter �
     obtain ⟨n, h2, h3, h4⟩ := ((eventually_all.2 hp).and ((hz p).and hb)).exists
     exact h3 (z n b) (funext fun i => by
       rw [Pi.smul_apply, ← h2 i, smul_eq_mul, mul_inv_cancel_left₀ h4])
-  have : OneVariableFunctionField Qbar Φ := of_finite_generated_trdeg y htop hStepError hiBound3
+  have : OneVariableFunctionField Qbar Φ := of_finite_generated_trdeg y htop hTrdegLe hTransc
   choose K' f hK' hf hfK using fun u : Φ =>
     exists_numberField_rep_of_adjoin U K w (fun n i => mul_mem (inv_mem (hK n b)) (hK n i)) u.1 u.2
   refine ⟨⟨Φ, y, b, Subtype.ext hY, htop⟩, ⟨fun n u => f u n, fun u v => ?_, fun u v => ?_, fun c => ?_,
@@ -374,7 +374,7 @@ theorem exists_witt_family_specializing_to_sequence {N : ℕ} (U : Ultrafilter �
     show z n i = z n b * f (y i) n
     rw [h3, mul_inv_cancel_left₀ h1]
 
-theorem exists_places_dvd_norm_prod_le {N : ℕ} {U : Ultrafilter ℕ} (f : HomogeneousSelfMap Qbar N) {P' P : CoordinateFamily Qbar N} (σ' : UltrafilterSpecialization2 U P'.Φ) (σ : UltrafilterSpecialization2 U P.Φ)
+theorem exists_lift_over_map {N : ℕ} {U : Ultrafilter ℕ} (f : HomogeneousSelfMap Qbar N) {P' P : CoordinateFamily Qbar N} (σ' : UltrafilterSpecialization2 U P'.Φ) (σ : UltrafilterSpecialization2 U P.Φ)
     {z' z : ℕ → Fin (N + 1) → Qbar} (h' : σ'.MatchesUpToScalar P'.y z') (h : σ.MatchesUpToScalar P.y z)
     (hz : ∀ᶠ n in U, z n = f.map_mem2 (z' n)) : Nonempty (Over f P' P) := by
   have key : ∀ᶠ n in U, σ'.val n (f.map_mem2 P'.y P.b) ≠ 0 ∧

@@ -8,7 +8,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 def SplitQuinticSquareValueBound : Prop :=
   ∃ B : ℕ, ∀ (c : ℚ) (e : Fin 5 → ℚ), c ≠ 0 → Function.Injective e →
@@ -48,4 +48,4 @@ def BipartiteToPairwiseSquareSum : Prop := BipartiteSquareSumBound → PairwiseS
 
 def BipartiteToInjectiveSquareCube : Prop := BipartiteSquareSumBound → InjectiveSquareCubeDimensionBound
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

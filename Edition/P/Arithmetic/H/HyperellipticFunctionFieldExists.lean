@@ -19,14 +19,14 @@ open Polynomial IntermediateField
 theorem squarefree_not_square_ratfunc {k : Type} [Field k] [IsAlgClosed k] (f : k[X]) (hf : Squarefree f)
     (hd : 0 < f.natDegree) : ∀ b : RatFunc k, b ^ 2 ≠ algebraMap k[X] (RatFunc k) f := by
   intro b hb
-  have hfNeZero2 : f ≠ 0 := ne_zero_of_natDegree_gt hd
+  have hfNe : f ≠ 0 := ne_zero_of_natDegree_gt hd
   obtain ⟨a, ha⟩ := IsAlgClosed.exists_root f (by
-    rw [Polynomial.degree_eq_natDegree hfNeZero2]; exact_mod_cast hd.ne')
+    rw [Polynomial.degree_eq_natDegree hfNe]; exact_mod_cast hd.ne')
   have h1 : rootMultiplicity a f = 1 := by
-    have hpos : 0 < rootMultiplicity a f := (rootMultiplicity_pos hfNeZero2).2 ha
+    have hpos : 0 < rootMultiplicity a f := (rootMultiplicity_pos hfNe).2 ha
     have hle : rootMultiplicity a f ≤ 1 := by
       by_contra h
-      have h2 : (X - C a) ^ 2 ∣ f := (le_rootMultiplicity_iff hfNeZero2).1 (by omega)
+      have h2 : (X - C a) ^ 2 ∣ f := (le_rootMultiplicity_iff hfNe).1 (by omega)
       exact not_isUnit_X_sub_C a (hf (X - C a) (by rwa [← pow_two]))
     omega
   have hinj : Function.Injective (algebraMap k[X] (RatFunc k)) := IsFractionRing.injective _ _
@@ -43,14 +43,14 @@ theorem squarefree_not_square_ratfunc {k : Type} [Field k] [IsAlgClosed k] (f : 
     rw [h0] at key
     have : f * b.denom ^ 2 = 0 := by rw [← key]; ring
     rcases mul_eq_zero.1 this with h | h
-    · exact hfNeZero2 h
+    · exact hfNe h
     · exact hq (pow_eq_zero_iff two_ne_zero |>.1 h)
   have e1 : rootMultiplicity a (b.num ^ 2) = 2 * rootMultiplicity a b.num := by
     rw [pow_two, rootMultiplicity_mul (mul_ne_zero hp hp)]; ring
   have e2 : rootMultiplicity a (f * b.denom ^ 2) = 1 + 2 * rootMultiplicity a b.denom := by
-    rw [rootMultiplicity_mul (mul_ne_zero hfNeZero2 (pow_ne_zero 2 hq)), h1, pow_two,
+    rw [rootMultiplicity_mul (mul_ne_zero hfNe (pow_ne_zero 2 hq)), h1, pow_two,
       rootMultiplicity_mul (mul_ne_zero hq hq)]; ring
-  have e3 := congrArg (rootMultiplicity a) key
+  have hMult := congrArg (rootMultiplicity a) key
   omega
 
 def doubleCoverPoly {k : Type} [Field k] (f : k[X]) : (RatFunc k)[X] :=
@@ -130,15 +130,15 @@ theorem hyperelliptic_function_field_exists : CurveFunctionFieldLift := by
   have hirr : Irreducible (hyperelliptic_function_field_exists.doubleCoverPoly f) :=
     X_pow_sub_C_irreducible_of_prime Nat.prime_two (hyperelliptic_function_field_exists.squarefree_not_square_ratfunc f hf hd)
   have : Fact (Irreducible (hyperelliptic_function_field_exists.doubleCoverPoly f)) := ⟨hirr⟩
-  have hStepError : Transcendental k (hyperelliptic_function_field_exists.baseCoordinate2 f) :=
+  have hTransc : Transcendental k (hyperelliptic_function_field_exists.baseCoordinate2 f) :=
     (transcendental_algebraMap_iff
       (algebraMap (RatFunc k) (AdjoinRoot (hyperelliptic_function_field_exists.doubleCoverPoly f))).injective).2
       RatFunc.transcendental_X
   have hfin := hyperelliptic_function_field_exists.finrank_over_scale_eq_two f
   refine ⟨AdjoinRoot (hyperelliptic_function_field_exists.doubleCoverPoly f), inferInstance, inferInstance, hyperelliptic_function_field_exists.baseCoordinate2 f,
-    AdjoinRoot.root _, ⟨⟨hyperelliptic_function_field_exists.baseCoordinate2 f, hStepError,
+    AdjoinRoot.root _, ⟨⟨hyperelliptic_function_field_exists.baseCoordinate2 f, hTransc,
       Module.finite_of_finrank_pos (by rw [hfin]; norm_num)⟩, ?_⟩,
-    hStepError, hyperelliptic_function_field_exists.adjoin_scale_root_eq_top f, hyperelliptic_function_field_exists.root_sq_eq f, hfin⟩
+    hTransc, hyperelliptic_function_field_exists.adjoin_scale_root_eq_top f, hyperelliptic_function_field_exists.root_sq_eq f, hfin⟩
   intro x hx
   obtain ⟨c, hc⟩ := minpoly.mem_range_of_degree_eq_one k x
     (IsAlgClosed.degree_eq_one_of_irreducible k (minpoly.irreducible hx.isIntegral))

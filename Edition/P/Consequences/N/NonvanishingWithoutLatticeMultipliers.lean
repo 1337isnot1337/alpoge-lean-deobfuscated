@@ -20,20 +20,20 @@ private lemma period_omega_two_ne_zero (Λ : PeriodPair) : Λ.ω₂ ≠ 0 := by
 private lemma affine_compatible_denom_ne_zero {X : Matrix (Fin 2) (Fin 2) ℤ} {τ₁ τ₂ : ℍ}
     (hX : IsMobiusTransform X τ₁ τ₂) : (X 0 0 : ℂ) - X 1 0 * τ₂ ≠ 0 := by
   intro h0
-  have hMapAux4 := congrArg Complex.im h0
-  have hTailBound := congrArg Complex.re h0
+  have hIm := congrArg Complex.im h0
+  have hRe := congrArg Complex.re h0
   simp only [Complex.sub_im, Complex.sub_re, Complex.mul_im, Complex.mul_re, Complex.intCast_re,
     Complex.intCast_im, Complex.zero_im, Complex.zero_re, UpperHalfPlane.coe_im,
-    UpperHalfPlane.coe_re] at hMapAux4 hTailBound
+    UpperHalfPlane.coe_re] at hIm hRe
   have hc : (X 1 0 : ℝ) = 0 := by
     have : (X 1 0 : ℝ) * τ₂.im = 0 := by linarith
     exact (mul_eq_zero.mp this).resolve_right τ₂.im_pos.ne'
-  have ha : (X 0 0 : ℝ) = 0 := by rw [hc] at hTailBound; linarith
+  have ha : (X 0 0 : ℝ) = 0 := by rw [hc] at hRe; linarith
   have hc' : X 1 0 = 0 := by exact_mod_cast hc
   have ha' : X 0 0 = 0 := by exact_mod_cast ha
-  have hDetAux4 := hX.1
-  rw [Matrix.det_fin_two, hc', ha'] at hDetAux4
-  simp at hDetAux4
+  have hDetX := hX.1
+  rw [Matrix.det_fin_two, hc', ha'] at hDetX
+  simp at hDetX
 theorem not_affine_compatible_of_zero_mult {F : Type} [Field F] (W₁ W₂ : WeierstrassCurve F) (σ₀ : F →+* ℂ)
     (h : HasNoNonzeroLatticeMap W₁ W₂) (Λ₁ Λ₂ : PeriodPair) (h₁ : IsCompatiblePeriodPair (W₁.map σ₀) Λ₁)
     (h₂ : IsCompatiblePeriodPair (W₂.map σ₀) Λ₂) (τ₁ τ₂ : ℍ) (hτ₁ : (τ₁ : ℂ) = Λ₁.ω₁ / Λ₁.ω₂)

@@ -18,8 +18,8 @@ open Genus2 Genus2.LaurentFiltrations
 theorem dedekind_finiteType_of_standard (c : CellDecomposition) {k : Type} [Field k] {g : ℕ} {C : SaturatedFiltration k g} (hC : C.IsStandard)
     (hn : IsIntegrallyClosed C.ring) : IsDedekindDomain C.ring ∧ Algebra.FiniteType k C.ring := by
   let y : C.ring := ⟨C.f (2 * g + 1), Algebra.subset_adjoin ⟨_, rfl⟩⟩
-  have hfin := (((c.polynomial_action.hMinimalVectors k g C.ring).2 C hC rfl).2.2 (2 * g + 1) y
-    ((c.polynomial_action.hReduce k g C hC).2.1 _ (Nat.le_succ _)) (Nat.succ_pos _)).1
+  have hfin := (((c.order_zero_constant_coeff.hMinimalVectors k g C.ring).2 C hC rfl).2.2 (2 * g + 1) y
+    ((c.order_zero_constant_coeff.hReduce k g C hC).2.1 _ (Nat.le_succ _)) (Nat.succ_pos _)).1
   have hs : Function.Surjective (Polynomial.aeval (R := k) y).rangeRestrict := AlgHom.rangeRestrict_surjective _
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hfin
   have : IsPrincipalIdealRing (Polynomial.aeval (R := k) y).range := .of_surjective _ hs
@@ -30,7 +30,7 @@ theorem dedekind_finiteType_of_standard (c : CellDecomposition) {k : Type} [Fiel
 
 theorem tensor_domain_of_field_properties : TensorDomainOfFieldProperties := by
   intro c k _ _ g C hC hn L _ _ ρ
-  obtain ⟨hV, -, -, hmem, -⟩ := (c.polynomial_action.hReduce k g C hC).2.2.2.2.2.1 L ρ
+  obtain ⟨hV, -, -, hmem, -⟩ := (c.order_zero_constant_coeff.hReduce k g C hC).2.2.2.2.2.1 L ρ
   obtain ⟨_, _⟩ := dedekind_finiteType_of_standard c hC hn
   refine iff_of_true ⟨(), by simp⟩ (((c.hModelInput5 g).1 L _ hV).1.2 fun χ => ?_)
   let ι : C.ring →+* (C.map ρ).ring :=
@@ -44,8 +44,8 @@ theorem tensor_domain_of_field_properties : TensorDomainOfFieldProperties := by
         (Algebra.adjoin_mono ?_)
       rintro x ⟨j, hj⟩
       exact ⟨⟨C.f j, Algebra.subset_adjoin ⟨j, rfl⟩⟩, Subtype.ext hj⟩
-  · refine exists_local_generator_of_kernel c hC ρ χ fun u hu v hWitness h0 => by_contra fun hNonzero => h ⟨⟨u, hu⟩, ?_, ?_⟩
-    · exact fun e => hNonzero (congrArg Subtype.val e)
-    · exact (congrArg χ (Subtype.ext hWitness.symm)).trans h0
+  · refine exists_local_generator_of_kernel c hC ρ χ fun u hu v hv h0 => by_contra fun hContra => h ⟨⟨u, hu⟩, ?_, ?_⟩
+    · exact fun e => hContra (congrArg Subtype.val e)
+    · exact (congrArg χ (Subtype.ext hv.symm)).trans h0
 
 end ArithmeticCore.MilnorWood2.Field

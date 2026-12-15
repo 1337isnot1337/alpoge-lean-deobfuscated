@@ -84,30 +84,30 @@ private lemma eventually_has_sum_log_series {a : ℕ → ℤ} (ha : satisfiesDiv
   exact hs.hasSum
 
 theorem formal_log_series_of_modular_data : FormalLogAndAnalyticAssembly := by
-  intro hFormalLog hIntegralScale hHeightAux23 hSpec9 hUniqueness hModular W L a hW15 hL ha
-  have hPhiNonneg : constantCoeff (PowerSeries.mk fun n ↦ (a n : ℚ) / n) = 0 := by
+  intro hFormalLog hIntegralScale hHeightAux23 hSpec hUniqueness hModular W L a hW15 hL ha
+  have hConstZero : constantCoeff (PowerSeries.mk fun n ↦ (a n : ℚ) / n) = 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk]
     simp
-  obtain ⟨P, hP, hLogPrimeLe⟩ := hFormalLog W _ hPhiNonneg (hIntegralScale W a ha)
+  obtain ⟨P, hP, hPEq⟩ := hFormalLog W _ hConstZero (hIntegralScale W a ha)
   have hPc := formal_point_map2 (Int.castRingHom ℂ) W hP
-  have hLogComplex := formal_log_equation_map (Rat.castHom ℂ) _ hLogPrimeLe
+  have hLogComplex := formal_log_equation_map (Rat.castHom ℂ) _ hPEq
   rw [WeierstrassCurve.map_map, map_int_rat_complex, map_int_rat_complex,
     show (Rat.castHom ℂ).comp (Int.castRingHom ℚ) = Int.castRingHom ℂ from
       RingHom.ext_int _ _] at hLogComplex
-  obtain ⟨Q, hQ, hLogTheta, hHasSum2⟩ :=
+  obtain ⟨Q, hQ, hLogTheta, hQAux⟩ :=
     hHeightAux23 _ L hL _ (eichlerQSeries a) hLogComplex.1 (eventually_has_sum_log_series (hModular W a ha))
-  have hTriangle := ((hSpec9 ℂ _).2 Q _ _ _ hQ hPc hLogTheta hLogComplex)
-  have hQLower : Q.1 = map (Int.castRingHom ℂ) P.1 := by
+  have hQSpec := ((hSpec ℂ _).2 Q _ _ _ hQ hPc hLogTheta hLogComplex)
+  have hQFstEq : Q.1 = map (Int.castRingHom ℂ) P.1 := by
     ext n
-    exact ((hTriangle (n + 1)).1.mpr fun _ _ ↦ rfl) n (Nat.lt_succ_self n)
+    exact ((hQSpec (n + 1)).1.mpr fun _ _ ↦ rfl) n (Nat.lt_succ_self n)
   have hQ' : IsFormalWeierstrassPoint (W.map (Int.castRingHom ℂ)) (map (Int.castRingHom ℂ) P.1, Q.2) := by
-    rw [← hQLower]
+    rw [← hQFstEq]
     exact hQ
-  have hQBound : Q.2 = map (Int.castRingHom ℂ) P.2 :=
+  have hQSndEq : Q.2 = map (Int.castRingHom ℂ) P.2 :=
     (hUniqueness ℂ _ _ hPc.1).unique hQ' hPc
   refine ⟨fun n ↦ coeff n P.2, ?_⟩
-  filter_upwards [hHasSum2] with q hq
-  rw [hQBound] at hq
+  filter_upwards [hQAux] with q hq
+  rw [hQSndEq] at hq
   simpa [coeff_map] using hq
 
 end ArithmeticResults

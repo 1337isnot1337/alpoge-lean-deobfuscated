@@ -65,8 +65,7 @@ theorem eq_one_of_dim_order_zero7 {γ : Γ} (h0 : γ ≠ 0) (h1 : size2 γ = 0) 
   rw [eq_mk_dim_valuation_order γ h0, h1, h2, one_eq_mk_zero_zero]
 
 theorem valuation_order_mul23 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : secondaryOrder (a * b) = secondaryOrder a + secondaryOrder b := by
-  rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, valuation_order_mk,
-      valuation_order_mk, valuation_order_mk]
+  rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, valuation_order_mk, valuation_order_mk, valuation_order_mk]
 
 theorem dim_mul19 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : size2 (a * b) = size2 a + size2 b := by
   rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, dim_mk, dim_mk, dim_mk]
@@ -76,9 +75,9 @@ theorem lt_one_of_edge_transport {γ γ' : Γ} (len : ℝ) (hg0 : γ ≠ 0) (h1 
   refine lt_of_le_of_ne (h3.1 h.le) fun he => ?_
   have hl : size2 γ' = 0 := by rw [he, one_eq_mk_zero_zero, dim_mk]
   have ho : secondaryOrder γ' = 0 := by rw [he, one_eq_mk_zero_zero, valuation_order_mk]
-  have reduction_main2 : secondaryOrder γ = 0 := by omega
-  have hlg : size2 γ = 0 := by rw [reduction_main2] at h2; simp at h2; linarith
-  exact (ne_of_lt h) (eq_one_of_dim_order_zero7 hg0 hlg reduction_main2)
+  have hOrderZero12 : secondaryOrder γ = 0 := by omega
+  have hlg : size2 γ = 0 := by rw [hOrderZero12] at h2; simp at h2; linarith
+  exact (ne_of_lt h) (eq_one_of_dim_order_zero7 hg0 hlg hOrderZero12)
 
 end complex_existence_reduction
 
@@ -95,46 +94,45 @@ theorem valuation_eq_one_of_order_eq_zero2 {u : Valuation F Γ} (hu : IsGeometri
     (h : secondaryOrder (u g) = 0) : u g = 1 := by
   rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg), hu.1, h, one_eq_mk_zero_zero]
 
-theorem valuation_order_sub_one_le_deriv {D : Derivation (PadicAlgCl 2) F F} (hF : RegularDerivationWithConstantKernel D)
-    {u : Valuation F Γ}
+theorem valuation_order_sub_one_le_deriv {D : Derivation (PadicAlgCl 2) F F} (hF : RegularDerivationWithConstantKernel D) {u : Valuation F Γ}
     (hu : IsGeometricValuation (PadicAlgCl 2) u) {π : F} (hπ : secondaryOrder (u π) = 1) (g : F) (hg : D g ≠ 0) :
     secondaryOrder (u g) - 1 ≤ secondaryOrder (u (D g)) := by
   have hg0 : g ≠ 0 := by rintro rfl; simp at hg
-  have hPiNeZero : π ≠ 0 := by rintro rfl; simp [secondaryOrder] at hπ
-  have hPiU : u π = mk 0 1 := by rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hPiNeZero), hu.1, hπ]
+  have hPiNe : π ≠ 0 := by rintro rfl; simp [secondaryOrder] at hπ
+  have hUPi : u π = mk 0 1 := by rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hPiNe), hu.1, hπ]
   set k := secondaryOrder (u g) with hk
-  have hHom2 : u g = mk 0 k := by rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg0), hu.1]
+  have hUG : u g = mk 0 k := by rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg0), hu.1]
   set h := g * π ^ (-k) with hh
-  have hhOne : u h = 1 := by
-    rw [hh, map_mul, map_zpow₀, hHom2, hPiU, mk_zpow, mk_mul_mk2, one_eq_mk_zero_zero]
+  have hUH : u h = 1 := by
+    rw [hh, map_mul, map_zpow₀, hUG, hUPi, mk_zpow, mk_mul_mk2, one_eq_mk_zero_zero]
     simp
-  have hDerivAux : u (D h) ≤ 1 := hF.reg u hu h hhOne.le
-  have hDpi : u (D π) ≤ 1 := hF.reg u hu π (by rw [hPiU, one_eq_mk_zero_zero, mk_le_mk_iff2]; simp)
+  have hDhLe : u (D h) ≤ 1 := hF.reg u hu h hUH.le
+  have hDPiLe : u (D π) ≤ 1 := hF.reg u hu π (by rw [hUPi, one_eq_mk_zero_zero, mk_le_mk_iff2]; simp)
   have hgh : g = h * π ^ k := by
-    rw [hh, mul_assoc, ← zpow_add₀ hPiNeZero]; simp
-  have auxiliaryBlockCompatibility : π * D g = (k : F) * h * π ^ k * D π + π * π ^ k * D h := by
-    rw [hgh, Derivation.leibniz, Derivation.leibniz_zpow, zpow_sub_one₀ hPiNeZero]
+    rw [hh, mul_assoc, ← zpow_add₀ hPiNe]; simp
+  have hDgExpand : π * D g = (k : F) * h * π ^ k * D π + π * π ^ k * D h := by
+    rw [hgh, Derivation.leibniz, Derivation.leibniz_zpow, zpow_sub_one₀ hPiNe]
     simp only [smul_eq_mul, zsmul_eq_mul]
     field_simp
-  have hpk : u (π ^ k) = u g := by rw [map_zpow₀, hPiU, mk_zpow, hHom2]; simp
-  have hFactorBound : u (k : F) ≤ 1 := by
+  have hpk : u (π ^ k) = u g := by rw [map_zpow₀, hUPi, mk_zpow, hUG]; simp
+  have hNatLe : u (k : F) ≤ 1 := by
     rw [show (k : F) = algebraMap (PadicAlgCl 2) F (k : PadicAlgCl 2) by simp]
     exact place_constant_le_one hu _
   have hle : u (π * D g) ≤ u g := by
-    rw [auxiliaryBlockCompatibility]
+    rw [hDgExpand]
     refine (Valuation.map_add _ _ _).trans (max_le ?_ ?_)
-    · rw [map_mul, map_mul, map_mul, hhOne, hpk]
+    · rw [map_mul, map_mul, map_mul, hUH, hpk]
       calc u (k : F) * 1 * u g * u (D π) ≤ 1 * 1 * u g * 1 := by gcongr
         _ = u g := by simp
     · rw [map_mul, map_mul, hpk]
       calc u π * u g * u (D h) ≤ 1 * u g * 1 := by
             gcongr
-            rw [hPiU, one_eq_mk_zero_zero, mk_le_mk_iff2]; simp
+            rw [hUPi, one_eq_mk_zero_zero, mk_le_mk_iff2]; simp
         _ = u g := by simp
-  have hKey : u (D g) = mk 0 (secondaryOrder (u (D g))) := by
+  have hDgNeZero : u (D g) = mk 0 (secondaryOrder (u (D g))) := by
     have := eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg)
     rwa [hu.1] at this
-  rw [map_mul, hPiU, hKey, hHom2, mk_mul_mk2, mk_le_mk_iff2] at hle
+  rw [map_mul, hUPi, hDgNeZero, hUG, mk_mul_mk2, mk_le_mk_iff2] at hle
   rcases hle with h1 | ⟨_, h1⟩
   · simp at h1
   · omega
@@ -162,7 +160,7 @@ theorem grid_boundary_of_height_bound (hF : RegularDerivationWithConstantKernel 
     {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base' T) (e : Σ x, (N.S x).Dir)
     (h : A.HasOrderControlAwayFromBase base' (N.src e) ((N.S e.1).w e.2)) : (N.S e.1).HasStableIntegralSubalgebra base e.2 := by
   obtain ⟨P, hP, hw⟩ := h
-  have hLabelBound : ∀ b ∈ P, IsGeometricValuation (PadicAlgCl 2) ((A.H (N.src e).1).u b) := fun b hb =>
+  have hPlaceProp2 : ∀ b ∈ P, IsGeometricValuation (PadicAlgCl 2) ((A.H (N.src e).1).u b) := fun b hb =>
     ((A.H (N.src e).1).place b (hP b hb).1).1
   let R : Subalgebra (PadicAlgCl 2) F :=
     { carrier := {g | ∀ b ∈ P, (A.H (N.src e).1).u b g ≤ 1}
@@ -170,16 +168,16 @@ theorem grid_boundary_of_height_bound (hF : RegularDerivationWithConstantKernel 
         rw [map_mul]; exact mul_le_one' (hx b hb) (hy b hb)
       add_mem' := fun {x y} hx hy b hb =>
         (Valuation.map_add _ _ _).trans (max_le (hx b hb) (hy b hb))
-      algebraMap_mem' := fun r b hb => place_constant_le_one (hLabelBound b hb) r }
+      algebraMap_mem' := fun r b hb => place_constant_le_one (hPlaceProp2 b hb) r }
   refine ⟨R, fun g hg => ⟨fun b hb => ?_, fun b hb => ?_⟩,
     fun g hg => ⟨fun b hb => ?_, fun b hb => ?_, hw g hg⟩⟩
-  · exact (le_one_iff_order_nonneg_of_dim_zero _ ((hLabelBound b hb).1 g)).2 ((hP b hb).2 g (hb' hg)).ge
+  · exact (le_one_iff_order_nonneg_of_dim_zero _ ((hPlaceProp2 b hb).1 g)).2 ((hP b hb).2 g (hb' hg)).ge
   · by_cases hg0 : g = 0
     · simp [hg0]
-    rw [map_inv₀, valuation_eq_one_of_order_eq_zero2 (hLabelBound b hb) hg0 ((hP b hb).2 g (hb' hg)), inv_one]
-  · exact hF.reg _ (hLabelBound b hb) g (hg b hb)
-  · rw [(N.upperRay e).2.1]
-    exact (A.H (N.src e).1).proveFueterPolyaFromIntegerStatement _ b g (hP b hb).1 (hg b hb)
+    rw [map_inv₀, valuation_eq_one_of_order_eq_zero2 (hPlaceProp2 b hb) hg0 ((hP b hb).2 g (hb' hg)), inv_one]
+  · exact hF.reg _ (hPlaceProp2 b hb) g (hg b hb)
+  · rw [(N.edgeCompat e).2.1]
+    exact (A.H (N.src e).1).derivBound6 _ b g (hP b hb).1 (hg b hb)
 where hb' {g : F} (hg : g ∈ base) : g ∈ base' := hb hg
 
 end
@@ -189,7 +187,7 @@ namespace complex_existence_reduction
 section
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F]
 local notation "ι" => algebraMap K F
-section coneMetricMatrix
+section ultrametric2
 variable [IsUltrametricDist K] [IsAlgClosed K]
 
 theorem to_absolute_value_apply (x : K) : NormedField.toAbsoluteValue K x = ‖x‖ := rfl
@@ -218,8 +216,7 @@ theorem gauss_norm_X_sub_C (r : K) :
       (p := Polynomial.X - Polynomial.C r) (hc := zero_le_one) (i := 0)
     rwa [c0, to_absolute_value_apply, norm_neg, pow_zero, mul_one] at this
 
-theorem exists_constant_value_linear_factor (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t =
-    1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
+theorem exists_constant_value_linear_factor (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t = 1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
     (r : K) : ∃ m : K, ‖m‖ = max 1 ‖r‖ ∧ w (t - ι r) = w (ι m) := by
   by_cases hr : ‖r‖ ≤ 1
   · refine ⟨1, by simp [max_eq_left hr], ?_⟩
@@ -239,7 +236,7 @@ theorem exists_constant_value_gauss_norm (w : Valuation F Γ) (hN : isNormCompat
   have hm : ∀ P Q : Polynomial K, (P * Q).gaussNorm (NormedField.toAbsoluteValue K) 1 =
       P.gaussNorm (NormedField.toAbsoluteValue K) 1 * Q.gaussNorm (NormedField.toAbsoluteValue K) 1 :=
     fun P Q => Polynomial.gaussNorm_mul (c := 1) (hna := hna) (hc := one_pos) (p := P) (q := Q)
-  have hProdBound : ∀ s : Multiset K, ∃ m : K,
+  have hGaussNormProd : ∀ s : Multiset K, ∃ m : K,
       ‖m‖ = (s.map fun a => Polynomial.X - Polynomial.C a).prod.gaussNorm (NormedField.toAbsoluteValue K) 1 ∧
       w (Polynomial.aeval t (s.map fun a => Polynomial.X - Polynomial.C a).prod) = w (ι m) := by
     intro s
@@ -248,18 +245,18 @@ theorem exists_constant_value_gauss_norm (w : Valuation F Γ) (hN : isNormCompat
       refine ⟨1, ?_, by simp⟩
       rw [Multiset.map_zero, Multiset.prod_zero, ← map_one Polynomial.C, Polynomial.gaussNorm_C, to_absolute_value_apply]
     | cons r s ih =>
-      obtain ⟨m, hm1, hHalfBound⟩ := ih
-      obtain ⟨m', hOneLeM, hSumBound31⟩ := exists_constant_value_linear_factor w hN h1 hs r
+      obtain ⟨m, hm1, hmBound⟩ := ih
+      obtain ⟨m', hOneLeM, hSumBound⟩ := exists_constant_value_linear_factor w hN h1 hs r
       refine ⟨m' * m, ?_, ?_⟩
       · rw [Multiset.map_cons, Multiset.prod_cons, hm, gauss_norm_X_sub_C, norm_mul, hOneLeM, hm1]
       · simp only [Multiset.map_cons, Multiset.prod_cons, map_mul, map_sub, Polynomial.aeval_X,
           Polynomial.aeval_C]
-        rw [hHalfBound, hSumBound31]
-  obtain ⟨m, hFirst, h2'⟩ := hProdBound P.roots
+        rw [hmBound, hSumBound]
+  obtain ⟨m, hValOne41, h2'⟩ := hGaussNormProd P.roots
   have e := Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C (p := P) IsAlgClosed.card_roots_eq_natDegree
   refine ⟨P.leadingCoeff * m, ?_, ?_⟩
   · conv_rhs => rw [← e]
-    rw [hm, Polynomial.gaussNorm_C, to_absolute_value_apply, norm_mul, hFirst]
+    rw [hm, Polynomial.gaussNorm_C, to_absolute_value_apply, norm_mul, hValOne41]
   · conv_lhs => rw [← e]
     simp only [map_mul, Polynomial.aeval_C]
     rw [h2']
@@ -282,7 +279,7 @@ theorem mem_centered_of_sub_not_lt_one (w : Valuation F Γ) (hN : isNormCompatib
   · have := Polynomial.le_gaussNorm (v := NormedField.toAbsoluteValue K) (c := 1) (p := P) (hc := zero_le_one) (i := n)
     rw [to_absolute_value_apply, one_pow, mul_one] at this
     rw [hm]; exact this
-end coneMetricMatrix
+end ultrametric2
 
 end
 end complex_existence_reduction
@@ -294,25 +291,22 @@ variable {F : Type} [Field F] [Algebra (PadicAlgCl 2) F] {l : PadicAlgCl 2 → P
   {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
 
 theorem direction_bound_of_place_agreement {pairing_radical_bound : (F → F) → Set F} {base' : Set F} {T : A.I × PadicAlgCl 2 → Set F}
-    (hF : RegularDerivationWithConstantKernel D) (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ) (N :
-        RootedSquareComplex A base' T)
+    (hF : RegularDerivationWithConstantKernel D) (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ) (N : RootedSquareComplex A base' T)
     (e : Σ x, (N.S x).Dir) (h : A.agreesWithPlaceOn (T (N.src e)) (N.src e) ((N.S e.1).w e.2)) :
     (N.S e.1).hasCompatibleOrderValuation (pairing_radical_bound ((N.S e.1).δ e.2)) 0 e.2 := by
   obtain ⟨hIn, hT'⟩ := h
-  obtain ⟨hLabelBound, hπ⟩ := (A.H (N.src e).1).place (N.src e).2 hIn
-  refine ⟨(A.H (N.src e).1).u (N.src e).2, hLabelBound.1, hLabelBound.2, fun g hg => ⟨fun h0 => ?_, ?_⟩,
+  obtain ⟨hPlaceProp2, hπ⟩ := (A.H (N.src e).1).place (N.src e).2 hIn
+  refine ⟨(A.H (N.src e).1).u (N.src e).2, hPlaceProp2.1, hPlaceProp2.2, fun g hg => ⟨fun h0 => ?_, ?_⟩,
     fun g => ?_, ?_⟩
-  · exact (le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).1 (hF.reg _ hLabelBound g
-      ((le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).2 h0))
-  · have := valuation_order_sub_one_le_deriv hF hLabelBound hπ g hg
+  · exact (le_one_iff_order_nonneg_of_dim_zero _ (hPlaceProp2.1 _)).1 (hF.reg _ hPlaceProp2 g ((le_one_iff_order_nonneg_of_dim_zero _ (hPlaceProp2.1 _)).2 h0))
+  · have := valuation_order_sub_one_le_deriv hF hPlaceProp2 hπ g hg
     omega
-  · rw [(N.upperRay e).2.1]
+  · rw [(N.edgeCompat e).2.1]
     exact ((A.H (N.src e).1).centre _ g hIn).1
-  · rw [(N.upperRay e).2.1]
+  · rw [(N.edgeCompat e).2.1]
     exact fun g hg => ⟨(hT' g (hT _ hg)).1, (hT' g (hT _ hg)).2.1⟩
 
-def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base')
-    {pairing_radical_bound : (F → F) → Set F}
+def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) : Complex 2 (PadicAlgCl 2) F D base pairing_radical_bound where
   V := N.V
@@ -328,8 +322,8 @@ def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' :
     · exact Or.inr (Or.inr ⟨0, le_rfl, direction_bound_of_place_agreement hF hT N ⟨x, d⟩ h⟩)
   edge := fun e e' hE => by
     obtain ⟨hs, len, hlen, hg⟩ := N.edge e e' hE
-    have h1 := (N.upperRay e).2.1
-    have h2 := (N.upperRay e').2.1
+    have h1 := (N.edgeCompat e).2.1
+    have h2 := (N.edgeCompat e').2.1
     refine ⟨by rw [h1, h2, hs], len, hlen, fun g hg' => hg g (hT _ ?_)⟩
     rw [h1] at hg'
     exact hg'
@@ -338,47 +332,44 @@ def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' :
 theorem exists_mark_of_nonzero_base_order {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) (u : Valuation F Γ) (hu : IsGeometricValuation (PadicAlgCl 2) u)
-    (hbu : ∃ g ∈ base, secondaryOrder (u g) ≠ 0) : ∃ x d, ValuationResidueCompatibility 2 (PadicAlgCl 2)
-        (pairing_radical_bound ((N.S x).δ d)) ((N.S x).w d)
+    (hbu : ∃ g ∈ base, secondaryOrder (u g) ≠ 0) : ∃ x d, ValuationResidueCompatibility 2 (PadicAlgCl 2) (pairing_radical_bound ((N.S x).δ d)) ((N.S x).w d)
       ((N.S x).δ d) u := by
-  obtain ⟨g, hg, reduction_main2⟩ := hbu
-  obtain ⟨i, a, hIn, hiff⟩ := A.all u hu ⟨g, reduction_main2⟩
+  obtain ⟨g, hg, hOrderZero12⟩ := hbu
+  obtain ⟨i, a, hIn, hiff⟩ := A.all u hu ⟨g, hOrderZero12⟩
   have hWitness : u.IsEquiv ((A.H i).u a) := Valuation.isEquiv_of_val_le_one hiff
-  have hLabelBound := ((A.H i).place a hIn).1
-  have hg0 : g ≠ 0 := by rintro rfl; simp [secondaryOrder] at reduction_main2
+  have hPlaceProp2 := ((A.H i).place a hIn).1
+  have hg0 : g ≠ 0 := by rintro rfl; simp [secondaryOrder] at hOrderZero12
   have hValNe10 : secondaryOrder ((A.H i).u a g) ≠ 0 := by
     intro h0
-    have h1 := valuation_eq_one_of_order_eq_zero2 hLabelBound hg0 h0
+    have h1 := valuation_eq_one_of_order_eq_zero2 hPlaceProp2 hg0 h0
     have h2 : u g ≤ 1 := (hiff g).2 h1.le
     have h3 : u g⁻¹ ≤ 1 := (hiff g⁻¹).2 (by rw [map_inv₀, h1, inv_one])
     have h4 : 0 ≤ secondaryOrder (u g) := (le_one_iff_order_nonneg_of_dim_zero _ (hu.1 _)).1 h2
     have h5 : 0 ≤ secondaryOrder (u g⁻¹) := (le_one_iff_order_nonneg_of_dim_zero _ (hu.1 _)).1 h3
-    have h6 : u g * u g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hg0, map_one]
+    have hPowBound44 : u g * u g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hg0, map_one]
     rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg0), eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2
-      (inv_ne_zero hg0)), mk_mul_mk2, one_eq_mk_zero_zero] at h6
-    have h7 := congrArg secondaryOrder h6
+      (inv_ne_zero hg0)), mk_mul_mk2, one_eq_mk_zero_zero] at hPowBound44
+    have h7 := congrArg secondaryOrder hPowBound44
     rw [valuation_order_mk, valuation_order_mk] at h7
     omega
-  obtain ⟨e, hse, productConfig⟩ := N.marks i a hIn ⟨g, hb hg, hValNe10⟩
-  have hδ : (N.S e.1).δ e.2 = (A.H i).δ a := by rw [(N.upperRay e).2.1, hse]
-  have hRay := (N.upperRay e).1
-  rw [hse] at hRay
+  obtain ⟨e, heSpec, hMark⟩ := N.marks i a hIn ⟨g, hb hg, hValNe10⟩
+  have hδ : (N.S e.1).δ e.2 = (A.H i).δ a := by rw [(N.edgeCompat e).2.1, heSpec]
+  have hBoxLower := (N.edgeCompat e).1
+  rw [heSpec] at hBoxLower
   refine ⟨e.1, e.2, ?_⟩
   rw [hδ]
-  refine ⟨fun g hg => ⟨fun hw => (hiff g).2 ((productConfig.2 g (hT (i, a) hg)).2.1 hw),
-    fun c hc hlt => (productConfig.2 g (hT (i, a) hg)).2.2 c hc (hWitness.lt_one_iff_lt_one.1 hlt)⟩, ?_⟩
+  refine ⟨fun g hg => ⟨fun hw => (hiff g).2 ((hMark.2 g (hT (i, a) hg)).2.1 hw),
+    fun c hc hlt => (hMark.2 g (hT (i, a) hg)).2.2 c hc (hWitness.lt_one_iff_lt_one.1 hlt)⟩, ?_⟩
   intro g c hc hlt
   obtain ⟨t', ht', hnorm⟩ := ((A.H i).centre a g hIn).2 c hc (hWitness.lt_one_iff_lt_one.1 hlt)
   refine ⟨t', hWitness.lt_one_iff_lt_one.2 ht', ?_⟩
-  rw [(A.H i).constants5 a c, ← map_sub, show ((2 : ℕ) : F) = algebraMap (PadicAlgCl 2) F ((2 : ℕ) :
-      PadicAlgCl 2) from (map_natCast _ 2).symm,
+  rw [(A.H i).constants5 a c, ← map_sub, show ((2 : ℕ) : F) = algebraMap (PadicAlgCl 2) F ((2 : ℕ) : PadicAlgCl 2) from (map_natCast _ 2).symm,
     ← map_mul, ← map_mul]
-  refine hRay.2.2 _ _ fun ρ _ => valuation_const_le_of_norm_le (A.H i).toHypotheses2 a ρ _ _ ?_
+  refine hBoxLower.2.2 _ _ fun ρ _ => valuation_const_le_of_norm_le (A.H i).toHypotheses2 a ρ _ _ ?_
   rw [norm_mul]
   exact hnorm
 
-def restrictedCore (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base')
-    {pairing_radical_bound : (F → F) → Set F}
+def restrictedCore (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) : Core (restrictedComplex hF hb hT N) where
   core := N.core
@@ -424,7 +415,7 @@ theorem vertex_constant_mono {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     (c c' : PadicAlgCl 2) (h : ‖c‖ ≤ ‖c'‖) :
     (N.S x).projectedUnitValuation (algebraMap (PadicAlgCl 2) F c) ≤ (N.S x).projectedUnitValuation (algebraMap (PadicAlgCl 2) F c') := by
   refine base_indicator_le_of_direction_le2 (N.S x) (N.up x) ?_
-  exact (N.upperRay ⟨x, N.up x⟩).1.2.2 _ _ fun ρ _ =>
+  exact (N.edgeCompat ⟨x, N.up x⟩).1.2.2 _ _ fun ρ _ =>
     valuation_const_le_of_norm_le (A.H (N.src ⟨x, N.up x⟩).1).toHypotheses2 _ ρ _ _ h
 
 theorem vertex_constant_lt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
@@ -438,10 +429,10 @@ theorem vertex_constant_lt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
   have hs := (N.S x).small
   replace hs : (N.S x).projectedUnitValuation (algebraMap (PadicAlgCl 2) F 2) < 1 := by
     rw [map_ofNat]; simpa using hs
-  have hPowBound8 : (N.S x).projectedUnitValuation (algebraMap (PadicAlgCl 2) F m) ^ k < 1 := by
+  have hPowLt7 : (N.S x).projectedUnitValuation (algebraMap (PadicAlgCl 2) F m) ^ k < 1 := by
     rw [← map_pow, ← map_pow]; exact lt_of_le_of_lt hle hs
   by_contra hc
-  exact (not_lt.2 (one_le_pow_of_one_le' (not_lt.1 hc) k)) hPowBound8
+  exact (not_lt.2 (one_le_pow_of_one_le' (not_lt.1 hc) k)) hPowLt7
 
 theorem vertex_respects_constant_norm {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
@@ -514,7 +505,7 @@ theorem exists_dominant_polynomial_term {F : Type} [Field F] [Algebra (PadicAlgC
     rw [map_mul, map_pow]
     exact mul_ne_zero ((Valuation.ne_zero_iff _).2
       ((map_ne_zero _).2 (Polynomial.mem_support_iff.1 hn))) (pow_ne_zero _ hx0)
-  have reduction_main2 : ∀ n ∈ R.support,
+  have hOrderZero12 : ∀ n ∈ R.support,
       secondaryOrder (w (algebraMap (PadicAlgCl 2) F (R.coeff n) * x ^ n)) = n * secondaryOrder (w x) := by
     intro n hn
     have ha := (Valuation.ne_zero_iff w).2
@@ -529,7 +520,7 @@ theorem exists_dominant_polynomial_term {F : Type} [Field F] [Algebra (PadicAlgC
   refine Valuation.map_sum_lt w (hNonzero i hi) fun n hn => lt_of_le_of_ne
     (hmax n (Finset.mem_of_mem_erase hn)) fun he => (Finset.ne_of_mem_erase hn) ?_
   have := congrArg secondaryOrder he
-  rw [reduction_main2 n (Finset.mem_of_mem_erase hn), reduction_main2 i hi] at this
+  rw [hOrderZero12 n (Finset.mem_of_mem_erase hn), hOrderZero12 i hi] at this
   exact_mod_cast mul_right_cancel₀ hx this
 
 theorem aeval_sub_constant_lt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2) F] (w : Valuation F Γ)
@@ -565,7 +556,7 @@ theorem aeval_sub_constant_lt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2) F
 
 theorem aeval_ratio_residue_bounds {F : Type} [Field F] [Algebra (PadicAlgCl 2) F] (w : Valuation F Γ)
     (hle : ∀ c : PadicAlgCl 2, ‖c‖ ≤ 1 → w (algebraMap (PadicAlgCl 2) F c) ≤ 1)
-    (hBase4 : ∀ c : PadicAlgCl 2, ‖c‖ = 1 → w (algebraMap (PadicAlgCl 2) F c) = 1)
+    (hUnitVal6 : ∀ c : PadicAlgCl 2, ‖c‖ = 1 → w (algebraMap (PadicAlgCl 2) F c) = 1)
     {x : Fin 3 → F} (hx : ∀ k, w (x k) < 1) {A B : MvPolynomial (Fin 3) (PadicAlgCl 2)}
     (hA : ∀ m, ‖A.coeff m‖ ≤ 1) (hB : ∀ m, ‖B.coeff m‖ ≤ 1) (hB0 : ‖B.coeff 0‖ = 1) :
     w (MvPolynomial.aeval x A / MvPolynomial.aeval x B) ≤ 1 ∧
@@ -573,21 +564,21 @@ theorem aeval_ratio_residue_bounds {F : Type} [Field F] [Algebra (PadicAlgCl 2) 
       algebraMap (PadicAlgCl 2) F (A.coeff 0 / B.coeff 0)) < 1 := by
   have hA' := aeval_sub_constant_lt_one w hle hx hA
   have hB' := aeval_sub_constant_lt_one w hle hx hB
-  have hb : w (algebraMap (PadicAlgCl 2) F (B.coeff 0)) = 1 := hBase4 _ hB0
-  have hBEstimate : w (MvPolynomial.aeval x B) = 1 :=
+  have hb : w (algebraMap (PadicAlgCl 2) F (B.coeff 0)) = 1 := hUnitVal6 _ hB0
+  have hEvalBOne : w (MvPolynomial.aeval x B) = 1 :=
     (Valuation.map_eq_of_sub_lt w (by rwa [hb])).trans hb
   have hEvalBNe : MvPolynomial.aeval x B ≠ 0 := by
     intro h
-    rw [h, map_zero] at hBEstimate
-    exact zero_ne_one hBEstimate
-  have hNonneg6 : B.coeff 0 ≠ 0 := by
+    rw [h, map_zero] at hEvalBOne
+    exact zero_ne_one hEvalBOne
+  have hCoeffNeZero10 : B.coeff 0 ≠ 0 := by
     intro h
     rw [h, norm_zero] at hB0
     exact zero_ne_one hB0
-  have hEvalBNe2 : algebraMap (PadicAlgCl 2) F (B.coeff 0) ≠ 0 := (map_ne_zero _).2 hNonneg6
+  have hCoeffZeroNe : algebraMap (PadicAlgCl 2) F (B.coeff 0) ≠ 0 := (map_ne_zero _).2 hCoeffNeZero10
   have ha : w (algebraMap (PadicAlgCl 2) F (A.coeff 0)) ≤ 1 := hle _ (hA 0)
   refine ⟨?_, ?_⟩
-  · rw [map_div₀, hBEstimate, div_one]
+  · rw [map_div₀, hEvalBOne, div_one]
     have e : MvPolynomial.aeval x A = (MvPolynomial.aeval x A -
         algebraMap (PadicAlgCl 2) F (A.coeff 0)) + algebraMap (PadicAlgCl 2) F (A.coeff 0) := by
       ring
@@ -602,7 +593,7 @@ theorem aeval_ratio_residue_bounds {F : Type} [Field F] [Algebra (PadicAlgCl 2) 
       rw [map_div₀]
       field_simp
       ring
-    rw [e, map_div₀, map_mul, hBEstimate, hb, mul_one, div_one]
+    rw [e, map_div₀, map_mul, hEvalBOne, hb, mul_one, div_one]
     refine Valuation.map_sub_lt w ?_ ?_
     · rw [map_mul, hb, mul_one]
       exact hA'
@@ -615,7 +606,7 @@ theorem coeff_value_le_normalized_aeval {F : Type} [Field F] [Algebra (PadicAlgC
     (hn : n ∈ P.support) : H.v a ρ (algebraMap (PadicAlgCl 2) F (P.coeff n)) ≤
       H.v a ρ (Polynomial.aeval ((z - algebraMap (PadicAlgCl 2) F a) /
         algebraMap (PadicAlgCl 2) F ρ) P) := by
-  rw [H.coneMetricMatrix a ρ hρ P]
+  rw [H.ultrametric2 a ρ hρ P]
   exact Finset.le_sup (f := fun n => H.v a ρ (algebraMap (PadicAlgCl 2) F (P.coeff n))) hn
 
 theorem normalized_aeval_le_constant {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
@@ -623,7 +614,7 @@ theorem normalized_aeval_le_constant {F : Type} [Field F] [Algebra (PadicAlgCl 2
     {a ρ : PadicAlgCl 2} (hρ : AdmissibleRadius c a ρ) (P : Polynomial (PadicAlgCl 2)) (t : PadicAlgCl 2)
     (h : ∀ n, ‖P.coeff n‖ ≤ ‖t‖) : H.v a ρ (Polynomial.aeval ((z - algebraMap (PadicAlgCl 2) F a) /
         algebraMap (PadicAlgCl 2) F ρ) P) ≤ H.v a ρ (algebraMap (PadicAlgCl 2) F t) := by
-  rw [H.coneMetricMatrix a ρ hρ P]
+  rw [H.ultrametric2 a ρ hρ P]
   exact Finset.sup_le fun n _ => valuation_const_le_of_norm_le H a ρ _ _ (h n)
 
 theorem valuation_order_constant_mul_pow {F : Type} [Field F] [Algebra (PadicAlgCl 2) F] (w : Valuation F Γ)
@@ -638,7 +629,7 @@ theorem exists_taylor_ratio_approximation {F : Type} [Field F] [Algebra (PadicAl
     (hle : ∀ x y : PadicAlgCl 2, ‖x‖ ≤ ‖y‖ →
       w (algebraMap (PadicAlgCl 2) F x) ≤ w (algebraMap (PadicAlgCl 2) F y))
     {z g u : F} {a u0 c : PadicAlgCl 2} {P Q : Polynomial (PadicAlgCl 2)}
-    (reduction_main2 : secondaryOrder (w (z - algebraMap (PadicAlgCl 2) F a)) ≠ 0) (hP : P ≠ 0) (hQ : Q ≠ 0)
+    (hOrderZero12 : secondaryOrder (w (z - algebraMap (PadicAlgCl 2) F a)) ≠ 0) (hP : P ≠ 0) (hQ : Q ≠ 0)
     (e : g * Polynomial.aeval z Q = u * Polynomial.aeval z P)
     (hu0 : w (u - algebraMap (PadicAlgCl 2) F u0) < 1) (hu : w u = 1)
     (hc1 : w (algebraMap (PadicAlgCl 2) F c) = 1)
@@ -646,7 +637,7 @@ theorem exists_taylor_ratio_approximation {F : Type} [Field F] [Algebra (PadicAl
     ∃ i ∈ (Polynomial.taylor a P).support,
       ‖c - u0 * (Polynomial.taylor a P).coeff i / (Polynomial.taylor a Q).coeff i‖ < 1 := by
   set x := z - algebraMap (PadicAlgCl 2) F a with hx
-  have hx0 : w x ≠ 0 := fun h => reduction_main2 (by rw [h]; simp [secondaryOrder])
+  have hx0 : w x ≠ 0 := fun h => hOrderZero12 (by rw [h]; simp [secondaryOrder])
   have ht : ∀ R : Polynomial (PadicAlgCl 2),
       Polynomial.aeval z R = Polynomial.aeval x (Polynomial.taylor a R) := by
     intro R
@@ -654,41 +645,41 @@ theorem exists_taylor_ratio_approximation {F : Type} [Field F] [Algebra (PadicAl
     simp [hx]
   have hP' : Polynomial.taylor a P ≠ 0 := by rwa [Ne, Polynomial.taylor_eq_zero]
   have hQ' : Polynomial.taylor a Q ≠ 0 := by rwa [Ne, Polynomial.taylor_eq_zero]
-  obtain ⟨i, hi, hPi⟩ := exists_dominant_polynomial_term w h0 reduction_main2 hP'
-  obtain ⟨j, hj, hjAux3⟩ := exists_dominant_polynomial_term w h0 reduction_main2 hQ'
+  obtain ⟨i, hi, hPi⟩ := exists_dominant_polynomial_term w h0 hOrderZero12 hP'
+  obtain ⟨j, hj, hjProp⟩ := exists_dominant_polynomial_term w h0 hOrderZero12 hQ'
   have hp0 := Polynomial.mem_support_iff.1 hi
-  have hqPos2 := Polynomial.mem_support_iff.1 hj
+  have hCoeffJNe := Polynomial.mem_support_iff.1 hj
   rw [ht P, ht Q] at e
   set p := (Polynomial.taylor a P).coeff i with hp
   set q := (Polynomial.taylor a Q).coeff j with hq
-  set TenVarPoly := Polynomial.aeval x (Polynomial.taylor a P) with hPx
-  set evalQ := Polynomial.aeval x (Polynomial.taylor a Q) with hQx
-  have hPApply : w TenVarPoly = w (algebraMap (PadicAlgCl 2) F p * x ^ i) := Valuation.map_eq_of_sub_lt w hPi
-  have hQAux2 : w evalQ = w (algebraMap (PadicAlgCl 2) F q * x ^ j) := Valuation.map_eq_of_sub_lt w hjAux3
+  set pTaylorEval := Polynomial.aeval x (Polynomial.taylor a P) with hPx
+  set qTaylorEval := Polynomial.aeval x (Polynomial.taylor a Q) with hQx
+  have hValPEq : w pTaylorEval = w (algebraMap (PadicAlgCl 2) F p * x ^ i) := Valuation.map_eq_of_sub_lt w hPi
+  have hValQEq : w qTaylorEval = w (algebraMap (PadicAlgCl 2) F q * x ^ j) := Valuation.map_eq_of_sub_lt w hjProp
   have hw0 : w (algebraMap (PadicAlgCl 2) F u0) = 1 := by
     rw [← hu]
     exact Valuation.map_eq_of_sub_lt w (by rw [Valuation.map_sub_swap, hu]; exact hu0)
   have hg1 : w g = 1 := by
     rw [← hc1]
     exact Valuation.map_eq_of_sub_lt w (by rwa [hc1])
-  have hVEq : w (algebraMap (PadicAlgCl 2) F p * x ^ i) =
+  have hMonoValEq : w (algebraMap (PadicAlgCl 2) F p * x ^ i) =
       w (algebraMap (PadicAlgCl 2) F q * x ^ j) := by
     have h := congrArg w e
-    rw [map_mul, map_mul, hg1, hu, one_mul, one_mul, hPApply, hQAux2] at h
+    rw [map_mul, map_mul, hg1, hu, one_mul, one_mul, hValPEq, hValQEq] at h
     exact h.symm
   obtain rfl : j = i := by
-    have h := congrArg secondaryOrder hVEq
-    rw [valuation_order_constant_mul_pow w h0 hx0 hp0, valuation_order_constant_mul_pow w h0 hx0 hqPos2] at h
-    exact_mod_cast (mul_right_cancel₀ reduction_main2 h).symm
+    have h := congrArg secondaryOrder hMonoValEq
+    rw [valuation_order_constant_mul_pow w h0 hx0 hp0, valuation_order_constant_mul_pow w h0 hx0 hCoeffJNe] at h
+    exact_mod_cast (mul_right_cancel₀ hOrderZero12 h).symm
   have hm0 : w (algebraMap (PadicAlgCl 2) F q * x ^ j) ≠ 0 := by
     rw [map_mul, map_pow]
-    exact mul_ne_zero ((Valuation.ne_zero_iff _).2 ((map_ne_zero _).2 hqPos2)) (pow_ne_zero _ hx0)
+    exact mul_ne_zero ((Valuation.ne_zero_iff _).2 ((map_ne_zero _).2 hCoeffJNe)) (pow_ne_zero _ hx0)
   have hpos := zero_lt_iff.2 hm0
   have hAlgEq : algebraMap (PadicAlgCl 2) F (c * q - u0 * p) * x ^ j =
-      algebraMap (PadicAlgCl 2) F c * (algebraMap (PadicAlgCl 2) F q * x ^ j - evalQ) +
-      (algebraMap (PadicAlgCl 2) F c - g) * evalQ + (g * evalQ - u * TenVarPoly) +
-      (u - algebraMap (PadicAlgCl 2) F u0) * TenVarPoly +
-      algebraMap (PadicAlgCl 2) F u0 * (TenVarPoly - algebraMap (PadicAlgCl 2) F p * x ^ j) := by
+      algebraMap (PadicAlgCl 2) F c * (algebraMap (PadicAlgCl 2) F q * x ^ j - qTaylorEval) +
+      (algebraMap (PadicAlgCl 2) F c - g) * qTaylorEval + (g * qTaylorEval - u * pTaylorEval) +
+      (u - algebraMap (PadicAlgCl 2) F u0) * pTaylorEval +
+      algebraMap (PadicAlgCl 2) F u0 * (pTaylorEval - algebraMap (PadicAlgCl 2) F p * x ^ j) := by
     rw [map_sub, map_mul, map_mul]
     ring
   have hlt : w (algebraMap (PadicAlgCl 2) F (c * q - u0 * p) * x ^ j) <
@@ -696,12 +687,12 @@ theorem exists_taylor_ratio_approximation {F : Type} [Field F] [Algebra (PadicAl
     rw [hAlgEq, e, sub_self, add_zero]
     refine Valuation.map_add_lt w (Valuation.map_add_lt w (Valuation.map_add_lt w ?_ ?_) ?_) ?_
     · rw [map_mul, hc1, one_mul, Valuation.map_sub_swap]
-      exact hjAux3
-    · rw [map_mul, hQAux2, Valuation.map_sub_swap]
+      exact hjProp
+    · rw [map_mul, hValQEq, Valuation.map_sub_swap]
       exact mul_lt_of_lt_one_left hpos hc
-    · rw [map_mul, hPApply, hVEq]
+    · rw [map_mul, hValPEq, hMonoValEq]
       exact mul_lt_of_lt_one_left hpos hu0
-    · rw [map_mul, hw0, one_mul, ← hVEq]
+    · rw [map_mul, hw0, one_mul, ← hMonoValEq]
       exact hPi
   rw [map_mul, map_mul] at hlt
   have h1 := lt_of_mul_lt_mul_right3 hlt
@@ -710,7 +701,7 @@ theorem exists_taylor_ratio_approximation {F : Type} [Field F] [Algebra (PadicAl
     exact (not_lt.2 (hle _ _ (not_lt.1 hn))) h1
   refine ⟨j, hi, ?_⟩
   have e2 : c - u0 * p / q = (c * q - u0 * p) / q := by field_simp
-  rw [e2, norm_div, div_lt_one (norm_pos_iff.2 hqPos2)]
+  rw [e2, norm_div, div_lt_one (norm_pos_iff.2 hCoeffJNe)]
   exact h2
 
 theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
@@ -723,8 +714,8 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
       w g ≤ 1 → ∀ c : PadicAlgCl 2, w (g - algebraMap (PadicAlgCl 2) F c) < 1 →
       ∃ c' ∈ S, ‖c - c'‖ < 1 ∧ w (g - algebraMap (PadicAlgCl 2) F c') < 1 := by
   classical
-  obtain ⟨η, Φ, hE, hFBound2, hPBound⟩ := hA s.1
-  have hZero : A.z s.1 ≠ 0 := fun h => hE.free (h ▸ isAlgebraic_zero)
+  obtain ⟨η, Φ, hE, hPhiSpec, hPBound⟩ := hA s.1
+  have hZNeZero7 : A.z s.1 ≠ 0 := fun h => hE.free (h ▸ isAlgebraic_zero)
   have hPz : ∀ R : Polynomial (PadicAlgCl 2), R ≠ 0 → Polynomial.aeval (A.z s.1) R ≠ 0 :=
     fun R hR h => hE.free ⟨R, hR, h⟩
   by_cases hg : g = 0
@@ -736,19 +727,19 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
       rw [map_one, map_one] at h1
       exact (lt_irrefl _) (lt_of_le_of_lt h1 hc)
     · simp [hg]
-  obtain ⟨P, Q, -, hP0, hQNonneg, hu, hu'⟩ := hPBound g hg
-  obtain ⟨A1, hBOne, hA1, hB1, hFactorNeZero, he1⟩ := hu
-  obtain ⟨A2, hMonoParams, hA2, hTwoLe, hTotalHeightAux, hESq⟩ := hu'
-  refine ⟨insert 0 ((Polynomial.taylor s.2 P).support.image fun i => A1.coeff 0 / hBOne.coeff 0 *
+  obtain ⟨P, Q, -, hP0, hQ0, hu, hu'⟩ := hPBound g hg
+  obtain ⟨A1, hA1Prop, hA1, hB1, hFactorNeZero, he1⟩ := hu
+  obtain ⟨A2, hA2Prop, hA2, hTwoLe, hTotalHeightAux, hA2Intertwine⟩ := hu'
+  refine ⟨insert 0 ((Polynomial.taylor s.2 P).support.image fun i => A1.coeff 0 / hA1Prop.coeff 0 *
     (Polynomial.taylor s.2 P).coeff i / (Polynomial.taylor s.2 Q).coeff i), ?_⟩
   intro w hR h0 hs hres hg1 c hc
   have hle : ∀ x y : PadicAlgCl 2, ‖x‖ ≤ ‖y‖ →
       w (algebraMap (PadicAlgCl 2) F x) ≤ w (algebraMap (PadicAlgCl 2) F y) :=
     fun x y h => atlas_ray_constant_mono A hR h
-  have hLeOne2 : ∀ x : PadicAlgCl 2, ‖x‖ ≤ 1 → w (algebraMap (PadicAlgCl 2) F x) ≤ 1 :=
+  have hIntegralLe2 : ∀ x : PadicAlgCl 2, ‖x‖ ≤ 1 → w (algebraMap (PadicAlgCl 2) F x) ≤ 1 :=
     fun x h => by simpa using hle x 1 (by simpa using h)
-  have hBase4 : ∀ x : PadicAlgCl 2, ‖x‖ = 1 → w (algebraMap (PadicAlgCl 2) F x) = 1 :=
-    fun x h => le_antisymm (hLeOne2 x h.le) (by simpa using hle 1 x (by simp [h]))
+  have hUnitVal6 : ∀ x : PadicAlgCl 2, ‖x‖ = 1 → w (algebraMap (PadicAlgCl 2) F x) = 1 :=
+    fun x h => le_antisymm (hIntegralLe2 x h.le) (by simpa using hle 1 x (by simp [h]))
   by_cases hc1 : ‖c‖ < 1
   · refine ⟨0, Finset.mem_insert_self _ _, by simpa using hc1, ?_⟩
     rw [map_zero, sub_zero]
@@ -757,21 +748,21 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
     exact Valuation.map_add_lt w hc (hs c hc1)
   have hwc : w (algebraMap (PadicAlgCl 2) F c) = 1 := by
     have h1 : w 1 ≤ w (algebraMap (PadicAlgCl 2) F c) := by simpa using hle 1 c (by simpa using hc1)
-    have hSign5 : w g = w (algebraMap (PadicAlgCl 2) F c) :=
+    have hValGEq : w g = w (algebraMap (PadicAlgCl 2) F c) :=
       Valuation.map_eq_of_sub_lt w (lt_of_lt_of_le (by simpa using hc) h1)
-    refine hBase4 c (le_antisymm (not_lt.1 fun h => ?_) (by simpa using hc1))
+    refine hUnitVal6 c (le_antisymm (not_lt.1 fun h => ?_) (by simpa using hc1))
     have h2 := constant_strict_mono_of_lt_one hs (x := 1) (y := c) (by simpa using h)
-    rw [map_one, map_one, ← hSign5] at h2
+    rw [map_one, map_one, ← hValGEq] at h2
     exact (not_lt.2 hg1) h2
-  obtain ⟨hRhoPositive, hRhoPos⟩ : ∃ ρ, AdmissibleRadius (A.c s.1) s.2 ρ := by
+  obtain ⟨rho, hRhoNeZero7⟩ : ∃ ρ, AdmissibleRadius (A.c s.1) s.2 ρ := by
     by_contra hn
     have h1 := hR.2.2 1 0 fun ρ hρ => absurd ⟨ρ, hρ⟩ hn
     simp at h1
   have hodd := hR.2.1
-  have reduction_main2 : secondaryOrder (w (A.z s.1 - algebraMap (PadicAlgCl 2) F s.2)) ≠ 0 := fun h => by
+  have hOrderZero12 : secondaryOrder (w (A.z s.1 - algebraMap (PadicAlgCl 2) F s.2)) ≠ 0 := fun h => by
     rw [h] at hodd
     simp at hodd
-  have hA7 : ‖s.2‖ < 1 := by
+  have hNormLt : ‖s.2‖ < 1 := by
     rcases hR.1 with h | h
     · exact h.1
     · simp [h]
@@ -791,12 +782,12 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
     refine lt_of_le_of_ne h1 fun he => ?_
     rw [he] at hodd
     simp [one_eq_mk_zero_zero, valuation_order_mk] at hodd
-  have hLt : w (A.z s.1) < 1 := by
+  have hZValLt : w (A.z s.1) < 1 := by
     have e : A.z s.1 = (A.z s.1 - algebraMap (PadicAlgCl 2) F s.2) +
         algebraMap (PadicAlgCl 2) F s.2 := by ring
     rw [e]
-    exact Valuation.map_add_lt w hza (hs _ hA7)
-  have hwz : w (A.z s.1) ≠ 0 := (Valuation.ne_zero_iff _).2 hZero
+    exact Valuation.map_add_lt w hza (hs _ hNormLt)
+  have hwz : w (A.z s.1) ≠ 0 := (Valuation.ne_zero_iff _).2 hZNeZero7
   have hcz : w (algebraMap (PadicAlgCl 2) F (A.c s.1) / A.z s.1) < 1 := by
     by_cases hc0 : A.c s.1 = 0
     · simp [hc0]
@@ -807,17 +798,17 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
               ((A.z s.1 - algebraMap (PadicAlgCl 2) F s.2) / algebraMap (PadicAlgCl 2) F ρ)
               (Polynomial.C ρ * Polynomial.X) := by
             simp [ha0, mul_div_cancel₀ _ ((map_ne_zero (algebraMap (PadicAlgCl 2) F)).2 hρ.2.1)]
-          have hSelection : (Polynomial.C ρ * Polynomial.X).coeff 1 = ρ := by simp
+          have hCoeff32 : (Polynomial.C ρ * Polynomial.X).coeff 1 = ρ := by simp
           refine le_trans (le_trans (valuation_const_le_of_norm_le _ _ _ _ ((Polynomial.C ρ * Polynomial.X).coeff 1) ?_)
             (coeff_value_le_normalized_aeval _ hρ _ ?_)) (le_of_eq (congrArg ((A.H s.1).v s.2 ρ) e.symm))
           · have h4 := hρ.2.2.2
             rw [ha0, norm_zero, max_eq_right (norm_nonneg _)] at h4
-            rw [hSelection]
+            rw [hCoeff32]
             exact h4.le
-          · rw [Polynomial.mem_support_iff, hSelection]
+          · rw [Polynomial.mem_support_iff, hCoeff32]
             exact hρ.2.1
       have h2 : w (algebraMap (PadicAlgCl 2) F (A.c s.1)) < w (A.z s.1) := by
-        refine lt_of_le_of_ne h1 fun he => reduction_main2 ?_
+        refine lt_of_le_of_ne h1 fun he => hOrderZero12 ?_
         rw [ha0, map_zero, sub_zero, ← he, h0]
       rw [map_div₀]
       refine lt_of_mul_lt_mul_right3 (c := w (A.z s.1)) ?_
@@ -835,16 +826,16 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
               ((A.z s.1 - algebraMap (PadicAlgCl 2) F s.2) / algebraMap (PadicAlgCl 2) F ρ)
               (Polynomial.C (ρ * (A.c s.1 / s.2)) * Polynomial.X + Polynomial.C (A.c s.1)) := by
             have h5 := (map_ne_zero (algebraMap (PadicAlgCl 2) F)).2 hρ.2.1
-            have h6 := (map_ne_zero (algebraMap (PadicAlgCl 2) F)).2 ha0
+            have hPowBound44 := (map_ne_zero (algebraMap (PadicAlgCl 2) F)).2 ha0
             simp only [map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, map_div₀]
             field_simp
             ring
-          have hSelection : (Polynomial.C (ρ * (A.c s.1 / s.2)) * Polynomial.X +
+          have hCoeff32 : (Polynomial.C (ρ * (A.c s.1 / s.2)) * Polynomial.X +
               Polynomial.C (A.c s.1)).coeff 0 = A.c s.1 := by simp
           rw [e]
-          refine le_trans (valuation_const_le_of_norm_le _ _ _ _ _ (le_of_eq (congrArg norm hSelection.symm)))
+          refine le_trans (valuation_const_le_of_norm_le _ _ _ _ _ (le_of_eq (congrArg norm hCoeff32.symm)))
             (coeff_value_le_normalized_aeval _ hρ _ ?_)
-          rw [Polynomial.mem_support_iff, hSelection]
+          rw [Polynomial.mem_support_iff, hCoeff32]
           exact hc0
       rw [map_mul] at h1
       rw [map_div₀]
@@ -857,7 +848,7 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
         _ = _ := mul_one _
   have hη : w η < 1 := by
     have h1 : w η ≤ 1 := by
-      have h2 := hR.2.2 η 1 fun ρ hρ => by rw [map_one]; exact (hFBound2.small _ ρ hρ).le
+      have h2 := hR.2.2 η 1 fun ρ hρ => by rw [map_one]; exact (hPhiSpec.small _ ρ hρ).le
       rwa [map_one] at h2
     obtain ⟨r, hr⟩ := hres η h1
     by_cases hr1 : ‖r‖ < 1
@@ -870,11 +861,11 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
       simp at hr1
     have hWitness : ∀ ρ, AdmissibleRadius (A.c s.1) s.2 ρ → (A.H s.1).v s.2 ρ (η - algebraMap (PadicAlgCl 2) F r) =
         (A.H s.1).v s.2 ρ (algebraMap (PadicAlgCl 2) F r) := fun ρ hρ =>
-      Valuation.map_sub_eq_of_lt_right _ (lt_of_lt_of_le (hFBound2.small _ ρ hρ)
+      Valuation.map_sub_eq_of_lt_right _ (lt_of_lt_of_le (hPhiSpec.small _ ρ hρ)
         (by simpa using valuation_const_le_of_norm_le (A.H s.1).toHypotheses2 s.2 ρ 1 r (by simpa using not_lt.1 hr1)))
     have hNonzero : η - algebraMap (PadicAlgCl 2) F r ≠ 0 := by
       intro h
-      have h2 := hWitness hRhoPositive hRhoPos
+      have h2 := hWitness rho hRhoNeZero7
       rw [h, map_zero] at h2
       exact ((Valuation.ne_zero_iff _).2 ((map_ne_zero _).2 hr0)) h2.symm
     have h2 : w ((η - algebraMap (PadicAlgCl 2) F r)⁻¹) ≤ w (algebraMap (PadicAlgCl 2) F r⁻¹) :=
@@ -882,7 +873,7 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
         simp only [map_inv₀]
         rw [hWitness ρ hρ]
     have h3 : w (algebraMap (PadicAlgCl 2) F r⁻¹) ≤ 1 :=
-      hLeOne2 _ (by rw [norm_inv]; exact inv_le_one_of_one_le₀ (not_lt.1 hr1))
+      hIntegralLe2 _ (by rw [norm_inv]; exact inv_le_one_of_one_le₀ (not_lt.1 hr1))
     have h4 : (1 : Γ) ≤ w (η - algebraMap (PadicAlgCl 2) F r) := by
       calc (1 : Γ) = w ((η - algebraMap (PadicAlgCl 2) F r)⁻¹) *
             w (η - algebraMap (PadicAlgCl 2) F r) := by
@@ -894,18 +885,18 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
   have hx3 : ∀ k, w (![A.z s.1, algebraMap (PadicAlgCl 2) F (A.c s.1) / A.z s.1, η] k) < 1 := by
     intro k
     fin_cases k
-    · exact hLt
+    · exact hZValLt
     · exact hcz
     · exact hη
-  obtain ⟨hu1, hu0⟩ := aeval_ratio_residue_bounds w hLeOne2 hBase4 hx3 hA1 hB1 hFactorNeZero
-  obtain ⟨hUnitAlg, -⟩ := aeval_ratio_residue_bounds w hLeOne2 hBase4 hx3 hA2 hTwoLe hTotalHeightAux
+  obtain ⟨hu1, hu0⟩ := aeval_ratio_residue_bounds w hIntegralLe2 hUnitVal6 hx3 hA1 hB1 hFactorNeZero
+  obtain ⟨hBound, -⟩ := aeval_ratio_residue_bounds w hIntegralLe2 hUnitVal6 hx3 hA2 hTwoLe hTotalHeightAux
   rw [← he1] at hu1 hu0
-  rw [← hESq] at hUnitAlg
-  have hPz0 := hPz P hP0
-  have hEvalPos := hPz Q hQNonneg
+  rw [← hA2Intertwine] at hBound
+  have hPEvalNe := hPz P hP0
+  have hEvalPos := hPz Q hQ0
   have hw1 : w (g * Polynomial.aeval (A.z s.1) Q / Polynomial.aeval (A.z s.1) P) = 1 := by
     refine le_antisymm hu1 (not_lt.1 fun h => ?_)
-    have h2 := mul_lt_one_of_lt_of_le h hUnitAlg
+    have h2 := mul_lt_one_of_lt_of_le h hBound
     have e1 : g * Polynomial.aeval (A.z s.1) Q / Polynomial.aeval (A.z s.1) P *
         (Polynomial.aeval (A.z s.1) P / (g * Polynomial.aeval (A.z s.1) Q)) = 1 := by
       field_simp
@@ -914,8 +905,8 @@ theorem exists_finite_residue_representatives {F : Type} [Field F] [Algebra (Pad
   have e : g * Polynomial.aeval (A.z s.1) Q =
       g * Polynomial.aeval (A.z s.1) Q / Polynomial.aeval (A.z s.1) P *
         Polynomial.aeval (A.z s.1) P := by
-    rw [div_mul_cancel₀ _ hPz0]
-  obtain ⟨i, hi, hci⟩ := exists_taylor_ratio_approximation w h0 hle reduction_main2 hP0 hQNonneg e hu0 hw1 hwc hc
+    rw [div_mul_cancel₀ _ hPEvalNe]
+  obtain ⟨i, hi, hci⟩ := exists_taylor_ratio_approximation w h0 hle hOrderZero12 hP0 hQ0 e hu0 hw1 hwc hc
   refine ⟨_, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hi), hci, ?_⟩
   have e2 : ∀ c' : PadicAlgCl 2, g - algebraMap (PadicAlgCl 2) F c' =
       (g - algebraMap (PadicAlgCl 2) F c) + algebraMap (PadicAlgCl 2) F (c - c') := by
@@ -949,8 +940,7 @@ theorem one_eq_coe_lex_zero :
   rfl
 
 theorem value_group_coordinate_laws (γ δ : Γ) (hγ : γ ≠ 0) (hδ : δ ≠ 0) :
-    size2 (γ * δ) = size2 γ + size2 δ ∧ secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ ∧
-        size2 γ⁻¹ = -size2 γ ∧ secondaryOrder γ⁻¹ = -secondaryOrder γ ∧
+    size2 (γ * δ) = size2 γ + size2 δ ∧ secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ ∧ size2 γ⁻¹ = -size2 γ ∧ secondaryOrder γ⁻¹ = -secondaryOrder γ ∧
     (γ ≤ δ ↔ size2 γ < size2 δ ∨ (size2 γ = size2 δ ∧ secondaryOrder δ ≤ secondaryOrder γ)) ∧
     (size2 γ = size2 δ → secondaryOrder γ = secondaryOrder δ → γ = δ) ∧ size2 1 = 0 ∧ secondaryOrder 1 = 0 := by
   obtain ⟨a, m, rfl⟩ := exists_lex_coords_of_ne_zero γ hγ
@@ -993,30 +983,30 @@ theorem direction_refines_base_and_p_lt_one {p : ℕ} {K F : Type} [Field K] [Fi
     have hx0 : S.projectedUnitValuation x ≠ 0 := (S.projectedUnitValuation).ne_zero_iff.2 hx
     have hy0 : S.projectedUnitValuation y ≠ 0 := (S.projectedUnitValuation).ne_zero_iff.2 hy
     have hxd : S.w d x ≠ 0 := (S.w d).ne_zero_iff.2 hx
-    have hyStep : S.w d y ≠ 0 := (S.w d).ne_zero_iff.2 hy
-    obtain ⟨-, -, -, -, hle, -, -, -⟩ := value_group_coordinate_laws _ _ hxd hyStep
-    obtain ⟨-, -, -, -, hRankBound, hEqAux4, -, -⟩ := value_group_coordinate_laws _ _ hx0 hy0
+    have hValNe : S.w d y ≠ 0 := (S.w d).ne_zero_iff.2 hy
+    obtain ⟨-, -, -, -, hle, -, -, -⟩ := value_group_coordinate_laws _ _ hxd hValNe
+    obtain ⟨-, -, -, -, hLeLaw, hLtLaw, -, -⟩ := value_group_coordinate_laws _ _ hx0 hy0
     rw [hle, S.size, S.size] at hxy
     rcases hxy with h | ⟨h, -⟩
-    · exact hRankBound.2 (Or.inl h)
-    · exact (hEqAux4 h ((S.real2 x).trans (S.real2 y).symm)).le
+    · exact hLeLaw.2 (Or.inl h)
+    · exact (hLtLaw h ((S.real2 x).trans (S.real2 y).symm)).le
   · by_cases hp : (p : F) = 0
     · rw [hp, map_zero]
       exact zero_lt_one
     have h0 : S.projectedUnitValuation (p : F) ≠ 0 := (S.projectedUnitValuation).ne_zero_iff.2 hp
     have hd : S.w d (p : F) ≠ 0 := (S.w d).ne_zero_iff.2 hp
-    obtain ⟨-, -, -, -, hle, -, h1, one_le_I_one⟩ := value_group_coordinate_laws 1 (S.projectedUnitValuation (p : F)) one_ne_zero h0
+    obtain ⟨-, -, -, -, hle, -, h1, hLenBound2⟩ := value_group_coordinate_laws 1 (S.projectedUnitValuation (p : F)) one_ne_zero h0
     have hlg : size2 (S.projectedUnitValuation (p : F)) < 0 := by
       by_contra hc
       rw [not_lt] at hc
       refine absurd S.small (not_lt.2 ?_)
-      rw [hle, h1, one_le_I_one, S.real2]
+      rw [hle, h1, hLenBound2, S.real2]
       rcases hc.lt_or_eq with h | h
       · exact Or.inl h
       · exact Or.inr ⟨h, le_rfl⟩
-    obtain ⟨-, -, -, -, hle', -, hFirst, -⟩ := value_group_coordinate_laws 1 (S.w d (p : F)) one_ne_zero hd
+    obtain ⟨-, -, -, -, hle', -, hValOne41, -⟩ := value_group_coordinate_laws 1 (S.w d (p : F)) one_ne_zero hd
     refine lt_of_not_ge ?_
-    rw [hle', hFirst, S.size]
+    rw [hle', hValOne41, S.size]
     rintro (h | ⟨h, -⟩) <;> linarith
 
 theorem base_eq_of_direction_eq {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -1027,21 +1017,21 @@ theorem base_eq_of_direction_eq {p : ℕ} {K F : Type} [Field K] [Field F] [Alge
 theorem approx_square_basis_of_odd_order {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} (S : DirectionalValuationSystem 2 (PadicAlgCl p) F D) (d : S.Dir) {z : F}
     {c a : PadicAlgCl p} (H : Hypotheses2 D z c) (A B C : F → F)
-    (hBasicBound : ∀ g, g = A g ^ 2 + (z - algebraMap _ F a) * B g ^ 2 + 2 * C g)
-    (hDistLe5 : ∀ ρ, AdmissibleRadius c a ρ → DiophantineExamples.SquareDecompositionBounds (z - algebraMap _ F a) A B C (H.v a ρ))
+    (hDecomp62 : ∀ g, g = A g ^ 2 + (z - algebraMap _ F a) * B g ^ 2 + 2 * C g)
+    (hScaledLevel2 : ∀ ρ, AdmissibleRadius c a ρ → DiophantineExamples.SquareDecompositionBounds (z - algebraMap _ F a) A B C (H.v a ρ))
     (hodd : Odd (secondaryOrder (S.w d (z - algebraMap _ F a))))
-    (hRay : ∀ g h, (∀ ρ, AdmissibleRadius c a ρ → H.v a ρ g ≤ H.v a ρ h) → S.w d g ≤ S.w d h) :
+    (hBoxLower : ∀ g h, (∀ ρ, AdmissibleRadius c a ρ → H.v a ρ g ≤ H.v a ρ h) → S.w d g ≤ S.w d h) :
     DiophantineExamples.IsApproximateSquareBasis S.projectedUnitValuation (z - algebraMap _ F a) := by
   set t := z - algebraMap _ F a with ht
   have hB := (direction_refines_base_and_p_lt_one S d).1
-  have exists_period_representation2 : secondaryOrder (0 : Γ) = 0 := by simp [secondaryOrder]
-  have hPos12 : t ≠ 0 := by
+  have hOrderZero : secondaryOrder (0 : Γ) = 0 := by simp [secondaryOrder]
+  have hTNeZero8 : t ≠ 0 := by
     intro h0
-    rw [h0, Valuation.map_zero, exists_period_representation2] at hodd
+    rw [h0, Valuation.map_zero, hOrderZero] at hodd
     obtain ⟨k, hk⟩ := hodd
     omega
-  have hwt : S.w d t ≠ 0 := (Valuation.ne_zero_iff _).2 hPos12
-  refine ⟨hPos12, ?_, ?_⟩
+  have hwt : S.w d t ≠ 0 := (Valuation.ne_zero_iff _).2 hTNeZero8
+  refine ⟨hTNeZero8, ?_, ?_⟩
   · intro x y
     by_cases hx : x = 0
     · subst hx; simp
@@ -1069,34 +1059,34 @@ theorem approx_square_basis_of_odd_order {p : ℕ} [Fact p.Prime] {F : Type} [Fi
   · intro g
     refine ⟨A g, B g, ?_⟩
     have h1 : g - A g ^ 2 - t * B g ^ 2 = 2 * C g := by
-      have := hBasicBound g
+      have := hDecomp62 g
       linear_combination this
     rw [h1, ← Valuation.map_mul]
     apply hB
     rw [Valuation.map_mul, Valuation.map_mul]
     gcongr
-    exact hRay _ _ fun ρ hρ => ((hDistLe5 ρ hρ) g).2.2
+    exact hBoxLower _ _ fun ρ hρ => ((hScaledLevel2 ρ hρ) g).2.2
 
 theorem ray_derivative_cross_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F]
     {D : Derivation (PadicAlgCl p) F F} {z : F} {c a : PadicAlgCl p} (H : Hypotheses2 D z c)
-    (w : Valuation F Γ) (hRay : ∀ g h, (∀ ρ, AdmissibleRadius c a ρ → H.v a ρ g ≤ H.v a ρ h) → w g ≤ w h)
+    (w : Valuation F Γ) (hBoxLower : ∀ g h, (∀ ρ, AdmissibleRadius c a ρ → H.v a ρ g ≤ H.v a ρ h) → w g ≤ w h)
     (g : F) : w (D g * (z - algebraMap _ F a)) ≤ w (g * D (z - algebraMap _ F a)) := by
   have hD : D (z - algebraMap _ F a) = D z := by simp
   rw [hD]
-  apply hRay
+  apply hBoxLower
   intro ρ hρ
-  have hRhoPos : algebraMap (PadicAlgCl p) F ρ ≠ 0 := by
+  have hRhoNeZero7 : algebraMap (PadicAlgCl p) F ρ ≠ 0 := by
     rw [ne_eq, map_eq_zero_iff _ (algebraMap (PadicAlgCl p) F).injective]
     exact hρ.2.1
-  have hg := H.coneMetricMatrix a ρ hρ Polynomial.X
+  have hg := H.ultrametric2 a ρ hρ Polynomial.X
   rw [Polynomial.aeval_X, Polynomial.support_X, Finset.sup_singleton, Polynomial.coeff_X_one,
     map_one, map_one, map_div₀] at hg
   have hWitness : H.v a ρ (z - algebraMap _ F a) = H.v a ρ (algebraMap _ F ρ) := by
     have hNonzero : H.v a ρ (algebraMap _ F ρ) ≠ 0 := by
-      rw [ne_eq, Valuation.zero_iff]; exact hRhoPos
+      rw [ne_eq, Valuation.zero_iff]; exact hRhoNeZero7
     rw [div_eq_one_iff_eq hNonzero] at hg
     exact hg
-  have hl := H.profile_le_add_abs a ρ hρ g
+  have hl := H.derivBound7 a ρ hρ g
   rw [map_mul, map_mul, hWitness]
   rw [map_mul] at hl
   exact hl
@@ -1104,8 +1094,7 @@ theorem ray_derivative_cross_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem base_derivative_cross_eq {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (τ : S.Dir → F)
     (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d))) (d : S.Dir) :
-    S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t = S.projectedUnitValuation (τ d) *
-        S.projectedUnitValuation (D t) := by
+    S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t = S.projectedUnitValuation (τ d) * S.projectedUnitValuation (D t) := by
   have h1 := hB.2 (τ d)
   have h2 := (direction_refines_base_and_p_lt_one S d).1 _ _ (hlip d t)
   rw [map_mul] at h1
@@ -1115,137 +1104,129 @@ theorem base_derivative_cross_eq {K F : Type} [Field K] [Field F] [Algebra K F] 
   exact h2
 
 theorem deriv_ne_zero_and_order_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
-        (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDtNeZero : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
-    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g *
-        S.projectedUnitValuation (D t)) (d : S.Dir) :
+    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t)) (d : S.Dir) :
     D g ≠ 0 ∧
       secondaryOrder (S.w d g) + secondaryOrder (S.w d (D (τ d))) ≤ secondaryOrder (S.w d (D g)) + secondaryOrder (S.w d (τ d)) := by
   have ht : t ≠ 0 := by
     rintro rfl
-    exact hDNe (map_zero D)
-  have hKey : D g ≠ 0 := by
+    exact hDtNeZero (map_zero D)
+  have hDgNeZero : D g ≠ 0 := by
     intro h
     rw [h, zero_mul, map_zero] at heq
-    exact (mul_ne_zero ((Valuation.ne_zero_iff _).2 hg) ((Valuation.ne_zero_iff _).2 hDNe))
+    exact (mul_ne_zero ((Valuation.ne_zero_iff _).2 hg) ((Valuation.ne_zero_iff _).2 hDtNeZero))
       heq.symm
-  refine ⟨hKey, ?_⟩
-  obtain ⟨hTauNonneg, hTauUpper4⟩ := hτ d
+  refine ⟨hDgNeZero, ?_⟩
+  obtain ⟨hTauSpec, hDTauNe⟩ := hτ d
   have hrel := base_derivative_cross_eq S t hB τ hlip d
   have hw0 : S.projectedUnitValuation (D g * τ d) = S.projectedUnitValuation (g * D (τ d)) := by
     rw [map_mul, map_mul]
     have hc : S.projectedUnitValuation t ≠ 0 := (Valuation.ne_zero_iff _).2 ht
     apply mul_right_cancel₀ hc
     rw [map_mul] at heq
-    calc S.projectedUnitValuation (D g) * S.projectedUnitValuation (τ d) * S.projectedUnitValuation t =
-        (S.projectedUnitValuation (D g) * S.projectedUnitValuation t) * S.projectedUnitValuation (τ d) := by ac_rfl
+    calc S.projectedUnitValuation (D g) * S.projectedUnitValuation (τ d) * S.projectedUnitValuation t = (S.projectedUnitValuation (D g) * S.projectedUnitValuation t) * S.projectedUnitValuation (τ d) := by ac_rfl
       _ = S.projectedUnitValuation g * (S.projectedUnitValuation (τ d) * S.projectedUnitValuation (D t)) := by rw [heq]; ac_rfl
       _ = S.projectedUnitValuation g * S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t := by rw [← hrel]; ac_rfl
   have hlg : size2 (S.w d (D g * τ d)) = size2 (S.w d (g * D (τ d))) := by
     rw [S.size, S.size, hw0]
-  have n1 : S.w d (D g * τ d) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero hKey hTauNonneg)
-  have hFirstBound4 : S.w d (g * D (τ d)) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero hg hTauUpper4)
-  rcases ((value_group_coordinate_laws _ _ n1 hFirstBound4).2.2.2.2.1).1 (hlip d g) with h | ⟨-, h⟩
+  have n1 : S.w d (D g * τ d) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero hDgNeZero hTauSpec)
+  have hProdNe : S.w d (g * D (τ d)) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero hg hDTauNe)
+  rcases ((value_group_coordinate_laws _ _ n1 hProdNe).2.2.2.2.1).1 (hlip d g) with h | ⟨-, h⟩
   · exact absurd hlg (ne_of_lt h)
   · rw [map_mul, map_mul,
-      (value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hg) ((Valuation.ne_zero_iff _).2 hTauUpper4)).2.1,
-      (value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hKey) ((Valuation.ne_zero_iff _).2 hTauNonneg)).2.1]
+      (value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hg) ((Valuation.ne_zero_iff _).2 hDTauNe)).2.1,
+      (value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hDgNeZero) ((Valuation.ne_zero_iff _).2 hTauSpec)).2.1]
       at h
     linarith
 
 theorem deriv_order_nonneg_of_order_zero {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
-        (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDtNeZero : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
     (h1 : ∀ d, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 1)
-    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g *
-        S.projectedUnitValuation (D t)) (d : S.Dir)
+    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t)) (d : S.Dir)
     (hz : secondaryOrder (S.w d g) = 0) : 0 ≤ secondaryOrder (S.w d (D g)) := by
-  have hKey := (deriv_ne_zero_and_order_bound S t hB hDNe τ hτ hlip g hg heq d).1
-  have hValGNeZero : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hg
+  have hDgNeZero := (deriv_ne_zero_and_order_bound S t hB hDtNeZero τ hτ hlip g hg heq d).1
+  have hBaseNe : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hg
   obtain ⟨c, hc⟩ := S.scale g
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [map_zero, map_zero] at hc
-    exact hValGNeZero hc
+    exact hBaseNe hc
   have hci : algebraMap K F c⁻¹ ≠ 0 := (map_ne_zero _).2 (inv_ne_zero hc0)
   have hA1 := value_group_coordinate_laws (1 : Γ) 1 one_ne_zero one_ne_zero
-  have hDimZero : size2 (1 : Γ) = 0 := hA1.2.2.2.2.2.2.1
-  have hOrderOne2 : secondaryOrder (1 : Γ) = 0 := hA1.2.2.2.2.2.2.2
-  have hDg : D (algebraMap K F c⁻¹ * g) = algebraMap K F c⁻¹ * D g := by
+  have hDimOne : size2 (1 : Γ) = 0 := hA1.2.2.2.2.2.2.1
+  have hOrderOne : secondaryOrder (1 : Γ) = 0 := hA1.2.2.2.2.2.2.2
+  have hDScale : D (algebraMap K F c⁻¹ * g) = algebraMap K F c⁻¹ * D g := by
     rw [Derivation.leibniz, Derivation.map_algebraMap, smul_zero, add_zero, smul_eq_mul]
-  have hBaseOne : S.projectedUnitValuation (algebraMap K F c⁻¹ * g) = 1 := by
+  have hBaseScaledOne : S.projectedUnitValuation (algebraMap K F c⁻¹ * g) = 1 := by
     rw [map_mul, hc, ← map_mul, ← RingHom.map_mul, inv_mul_cancel₀ hc0, map_one, map_one]
-  have hValConst : secondaryOrder (S.w d (algebraMap K F c⁻¹)) = 0 := S.const d _
-  have hWConstNe : S.w d (algebraMap K F c⁻¹) ≠ 0 := (Valuation.ne_zero_iff _).2 hci
-  have hOneLeWidth : S.w d (algebraMap K F c⁻¹ * g) = 1 := by
+  have hOrderConst : secondaryOrder (S.w d (algebraMap K F c⁻¹)) = 0 := S.const d _
+  have hCInvNe : S.w d (algebraMap K F c⁻¹) ≠ 0 := (Valuation.ne_zero_iff _).2 hci
+  have hScaledOne : S.w d (algebraMap K F c⁻¹ * g) = 1 := by
     have hNonzero : S.w d (algebraMap K F c⁻¹ * g) ≠ 0 :=
       (Valuation.ne_zero_iff _).2 (mul_ne_zero hci hg)
     refine (value_group_coordinate_laws _ _ hNonzero one_ne_zero).2.2.2.2.2.1 ?_ ?_
-    · rw [S.size, hBaseOne, hDimZero]
-    · rw [map_mul, (value_group_coordinate_laws _ _ hWConstNe ((Valuation.ne_zero_iff _).2 hg)).2.1, hValConst, hz,
-        hOrderOne2, add_zero]
-  obtain ⟨c', hc'⟩ := S.value d _ (le_of_eq hOneLeWidth)
+    · rw [S.size, hBaseScaledOne, hDimOne]
+    · rw [map_mul, (value_group_coordinate_laws _ _ hCInvNe ((Valuation.ne_zero_iff _).2 hg)).2.1, hOrderConst, hz,
+        hOrderOne, add_zero]
+  obtain ⟨c', hc'⟩ := S.value d _ (le_of_eq hScaledOne)
   set h := algebraMap K F c⁻¹ * g - algebraMap K F c' with hh
-  have hDEstimate : D h = algebraMap K F c⁻¹ * D g := by
-    rw [hh, map_sub, Derivation.map_algebraMap, sub_zero, hDg]
-  have hhNonneg2 : h ≠ 0 := by
+  have hDh : D h = algebraMap K F c⁻¹ * D g := by
+    rw [hh, map_sub, Derivation.map_algebraMap, sub_zero, hDScale]
+  have hHNeZero : h ≠ 0 := by
     intro h0
-    have := hDEstimate
+    have := hDh
     rw [h0, map_zero] at this
-    exact mul_ne_zero hci hKey this.symm
-  have hWNe2 : S.w d h ≠ 0 := (Valuation.ne_zero_iff _).2 hhNonneg2
-  have hDimH : size2 (S.w d h) ≤ 0 := by
-    rcases ((value_group_coordinate_laws _ _ hWNe2 one_ne_zero).2.2.2.2.1).1 (le_of_lt hc') with h' | ⟨h', -⟩
+    exact mul_ne_zero hci hDgNeZero this.symm
+  have hHNe : S.w d h ≠ 0 := (Valuation.ne_zero_iff _).2 hHNeZero
+  have hDimLe : size2 (S.w d h) ≤ 0 := by
+    rcases ((value_group_coordinate_laws _ _ hHNe one_ne_zero).2.2.2.2.1).1 (le_of_lt hc') with h' | ⟨h', -⟩
     · linarith
     · linarith
-  have hValH2 : S.projectedUnitValuation h ≤ 1 := by
-    refine ((value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hhNonneg2) one_ne_zero).2.2.2.2.1).2 ?_
-    rw [hDimZero, hOrderOne2, S.real2, ← S.size d]
-    rcases lt_or_eq_of_le hDimH with h' | h'
+  have hBaseHLe : S.projectedUnitValuation h ≤ 1 := by
+    refine ((value_group_coordinate_laws _ _ ((Valuation.ne_zero_iff _).2 hHNeZero) one_ne_zero).2.2.2.2.1).2 ?_
+    rw [hDimOne, hOrderOne, S.real2, ← S.size d]
+    rcases lt_or_eq_of_le hDimLe with h' | h'
     · exact Or.inl h'
     · exact Or.inr ⟨h', le_refl _⟩
-  have hBaseDtNe : S.projectedUnitValuation (D t) ≠ 0 := (Valuation.ne_zero_iff _).2 hDNe
-  have hBaseMulEq : S.projectedUnitValuation (D h * t) = S.projectedUnitValuation (D t) := by
-    rw [hDEstimate, mul_assoc, map_mul, heq, ← mul_assoc, ← map_mul, hBaseOne, one_mul]
-  have hBounded3 : S.projectedUnitValuation (D h * t) ≤ S.projectedUnitValuation h * S.projectedUnitValuation (D t) := hB.2 h
-  have hMulLe40 : S.projectedUnitValuation h * S.projectedUnitValuation (D t) ≤ S.projectedUnitValuation (D t) :=
-      mul_le_of_le_one_left' hValH2
+  have hBaseDtNe : S.projectedUnitValuation (D t) ≠ 0 := (Valuation.ne_zero_iff _).2 hDtNeZero
+  have hBaseEq : S.projectedUnitValuation (D h * t) = S.projectedUnitValuation (D t) := by
+    rw [hDh, mul_assoc, map_mul, heq, ← mul_assoc, ← map_mul, hBaseScaledOne, one_mul]
+  have hBaseMulLe : S.projectedUnitValuation (D h * t) ≤ S.projectedUnitValuation h * S.projectedUnitValuation (D t) := hB.2 h
+  have hMulLeBase : S.projectedUnitValuation h * S.projectedUnitValuation (D t) ≤ S.projectedUnitValuation (D t) := mul_le_of_le_one_left' hBaseHLe
   have hBaseMul : S.projectedUnitValuation (D h * t) = S.projectedUnitValuation h * S.projectedUnitValuation (D t) :=
-    le_antisymm hBounded3 (by rw [hBaseMulEq]; exact hMulLe40)
+    le_antisymm hBaseMulLe (by rw [hBaseEq]; exact hMulLeBase)
   have hBaseHOne : S.projectedUnitValuation h = 1 := by
     apply mul_right_cancel₀ hBaseDtNe
-    rw [one_mul, ← hBaseMul, hBaseMulEq]
-  have hOneLeVal2 : 1 ≤ secondaryOrder (S.w d h) := by
+    rw [one_mul, ← hBaseMul, hBaseEq]
+  have hOneLeOrder : 1 ≤ secondaryOrder (S.w d h) := by
     by_contra hcon
     refine absurd hc'
-      (not_lt.2 (((value_group_coordinate_laws _ _ one_ne_zero hWNe2).2.2.2.2.1).2 (Or.inr ⟨?_, ?_⟩)))
-    · rw [hDimZero, S.size, hBaseHOne, hDimZero]
-    · rw [hOrderOne2]; omega
-  obtain ⟨-, hk⟩ := deriv_ne_zero_and_order_bound S t hB hDNe τ hτ hlip h hhNonneg2 hBaseMul d
-  have hValDEq : secondaryOrder (S.w d (D h)) = secondaryOrder (S.w d (D g)) := by
-    rw [hDEstimate, map_mul, (value_group_coordinate_laws _ _ hWConstNe ((Valuation.ne_zero_iff _).2 hKey)).2.1, hValConst,
+      (not_lt.2 (((value_group_coordinate_laws _ _ one_ne_zero hHNe).2.2.2.2.1).2 (Or.inr ⟨?_, ?_⟩)))
+    · rw [hDimOne, S.size, hBaseHOne, hDimOne]
+    · rw [hOrderOne]; omega
+  obtain ⟨-, hk⟩ := deriv_ne_zero_and_order_bound S t hB hDtNeZero τ hτ hlip h hHNeZero hBaseMul d
+  have hOrderDEq : secondaryOrder (S.w d (D h)) = secondaryOrder (S.w d (D g)) := by
+    rw [hDh, map_mul, (value_group_coordinate_laws _ _ hCInvNe ((Valuation.ne_zero_iff _).2 hDgNeZero)).2.1, hOrderConst,
       zero_add]
   have := h1 d
   linarith
 
 theorem deriv_bounds_of_direction_parameters {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
-        (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDtNeZero : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
     (X : Set S.Dir) (h1 : ∀ d, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 1)
-    (h0 : ∀ d ∈ X, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 0) :
-        DiophantineExamples.HasAdaptedDerivativeParameter S X := by
-  refine ⟨t, hB, hDNe, fun g hg heq d => ?_⟩
-  obtain ⟨-, hk⟩ := deriv_ne_zero_and_order_bound S t hB hDNe τ hτ hlip g hg heq d
+    (h0 : ∀ d ∈ X, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 0) : DiophantineExamples.HasAdaptedDerivativeParameter S X := by
+  refine ⟨t, hB, hDtNeZero, fun g hg heq d => ?_⟩
+  obtain ⟨-, hk⟩ := deriv_ne_zero_and_order_bound S t hB hDtNeZero τ hτ hlip g hg heq d
   have ha : secondaryOrder (S.w d g) - 1 ≤ secondaryOrder (S.w d (D g)) := by
     have := h1 d
     linarith
-  refine ⟨ha, fun hgValAux => ?_, fun hX => ?_⟩
-  · rcases lt_or_eq_of_le hgValAux with hpos | hZeroTerm
+  refine ⟨ha, fun hNonneg => ?_, fun hX => ?_⟩
+  · rcases lt_or_eq_of_le hNonneg with hpos | hZeroTerm
     · linarith
-    · exact deriv_order_nonneg_of_order_zero S t hB hDNe τ hτ hlip h1 g hg heq d hZeroTerm.symm
+    · exact deriv_order_nonneg_of_order_zero S t hB hDtNeZero τ hτ hlip h1 g hg heq d hZeroTerm.symm
   · have := h0 d hX
     linarith
 
@@ -1258,13 +1239,12 @@ theorem atlas_coordinate_deriv_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
   exact he.free (hc ▸ isAlgebraic_algebraMap c)
 
 
-theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type}
-    [Field F] [Algebra (PadicAlgCl 2) F]
+theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} (A : SquareStepRayCover l D)
     (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D) {base : Set F} {T : A.I × PadicAlgCl 2 → Set F}
     (N : RootedSquareComplex A base T) (x : N.V) : DiophantineExamples.HasAdaptedDerivativeParameter (N.S x) ∅ := by
   set d0 := N.up x with hdNonneg
-  have hRay : ∀ d, A.IsOddRayValuation (N.src ⟨x, d⟩) ((N.S x).w d) := fun d => (N.upperRay ⟨x, d⟩).1
+  have hBoxLower : ∀ d, A.IsOddRayValuation (N.src ⟨x, d⟩) ((N.S x).w d) := fun d => (N.edgeCompat ⟨x, d⟩).1
   have hDz : ∀ d : (N.S x).Dir,
       D (A.z (N.src ⟨x, d⟩).1 - algebraMap _ F (N.src ⟨x, d⟩).2) = D (A.z (N.src ⟨x, d⟩).1) := by
     intro d
@@ -1272,21 +1252,21 @@ theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSqua
   have hNonzero : ∀ d : (N.S x).Dir,
       A.z (N.src ⟨x, d⟩).1 - algebraMap _ F (N.src ⟨x, d⟩).2 ≠ 0 := by
     intro d h
-    have := (hRay d).2.1
+    have := (hBoxLower d).2.1
     rw [h, map_zero] at this
     simp [secondaryOrder] at this
-  obtain ⟨η, Φ, he, hMemAll, hpr⟩ := hA (N.src ⟨x, d0⟩).1
+  obtain ⟨η, Φ, he, hPhiSpec2, hpr⟩ := hA (N.src ⟨x, d0⟩).1
   obtain ⟨A', B', C', h1, h2, -⟩ := hS 2 F D rfl (A.z (N.src ⟨x, d0⟩).1) (A.c (N.src ⟨x, d0⟩).1)
-    η Φ (A.H (N.src ⟨x, d0⟩).1).toHypotheses2 he hMemAll hpr (N.src ⟨x, d0⟩).2 (hRay d0).1
+    η Φ (A.H (N.src ⟨x, d0⟩).1).toHypotheses2 he hPhiSpec2 hpr (N.src ⟨x, d0⟩).2 (hBoxLower d0).1
   refine deriv_bounds_of_direction_parameters (N.S x)
     (A.z (N.src ⟨x, d0⟩).1 - algebraMap _ F (N.src ⟨x, d0⟩).2) ⟨?_, ?_⟩ ?_
     (fun d => A.z (N.src ⟨x, d⟩).1 - algebraMap _ F (N.src ⟨x, d⟩).2) ?_ ?_ ∅ ?_
     (fun d hd => absurd hd (Set.notMem_empty d))
-  · exact approx_square_basis_of_odd_order (N.S x) d0 (A.H _).toHypotheses2 A' B' C' h1 h2 (hRay d0).2.1 (hRay d0).2.2
+  · exact approx_square_basis_of_odd_order (N.S x) d0 (A.H _).toHypotheses2 A' B' C' h1 h2 (hBoxLower d0).2.1 (hBoxLower d0).2.2
   · intro g
     rw [← map_mul]
     exact (direction_refines_base_and_p_lt_one (N.S x) d0).1 _ _
-      (ray_derivative_cross_bound (A.H _).toHypotheses2 _ (hRay d0).2.2 g)
+      (ray_derivative_cross_bound (A.H _).toHypotheses2 _ (hBoxLower d0).2.2 g)
   · rw [hDz]
     exact atlas_coordinate_deriv_ne_zero A hA hF _
   · intro d
@@ -1294,10 +1274,10 @@ theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSqua
     rw [hDz]
     exact atlas_coordinate_deriv_ne_zero A hA hF _
   · intro d g
-    exact ray_derivative_cross_bound (A.H _).toHypotheses2 _ (hRay d).2.2 g
+    exact ray_derivative_cross_bound (A.H _).toHypotheses2 _ (hBoxLower d).2.2 g
   · intro d
     rw [hDz]
-    exact (N.upperRay ⟨x, d⟩).2.2
+    exact (N.edgeCompat ⟨x, d⟩).2.2
 
 theorem aeval_mem_of_nat_degree_le {K F : Type} [NormedField K] [Field F] [Algebra K F] (t : F)
     (P : Polynomial K) {k : ℕ} (hk : P.natDegree ≤ k) : Polynomial.aeval t P ∈ degreeBounded K t k := by
@@ -1338,8 +1318,7 @@ theorem mem_of_monic_relation_degree_bound {K F : Type} [NormedField K] [Field F
   exact lt_irrefl _ hsum
 
 theorem valuation_order_mul11 {γ δ : Γ} (hγ : γ ≠ 0) (hδ : δ ≠ 0) : secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ := by
-  rw [eq_mk_dim_valuation_order γ hγ, eq_mk_dim_valuation_order δ hδ, mk_mul_mk2, valuation_order_mk,
-      valuation_order_mk, valuation_order_mk]
+  rw [eq_mk_dim_valuation_order γ hγ, eq_mk_dim_valuation_order δ hδ, mk_mul_mk2, valuation_order_mk, valuation_order_mk, valuation_order_mk]
 
 theorem valuation_order_pow8 (γ : Γ) (n : ℕ) : secondaryOrder (γ ^ n) = n * secondaryOrder γ := by
   rcases eq_or_ne γ 0 with rfl | h
@@ -1400,17 +1379,17 @@ theorem finite_dimensional_of_generator_swap {K F : Type} [Field K] [Field F] [A
     (halg : IsAlgebraic (IntermediateField.adjoin K ({t} : Set F)) t₀) :
     FiniteDimensional (IntermediateField.adjoin K ({t} : Set F)) F := by
   set E := IntermediateField.adjoin K ({t} : Set F)
-  set hCastNonneg2 := IntermediateField.adjoin K ({t₀} : Set F)
+  set adjK := IntermediateField.adjoin K ({t₀} : Set F)
   set M : IntermediateField E F := IntermediateField.adjoin E ({t₀} : Set F)
   have hM : FiniteDimensional E M := IntermediateField.adjoin.finiteDimensional halg.isIntegral
-  have hle : hCastNonneg2 ≤ M.restrictScalars K := by
+  have hle : adjK ≤ M.restrictScalars K := by
     rw [IntermediateField.adjoin_simple_le_iff]
     exact IntermediateField.mem_adjoin_simple_self E t₀
-  let _ : SMul hCastNonneg2 M := ⟨fun r m => ⟨(r : F) * m, M.mul_mem (hle r.2) m.2⟩⟩
-  have : IsScalarTower hCastNonneg2 M F := ⟨fun r m x => by
+  let _ : SMul adjK M := ⟨fun r m => ⟨(r : F) * m, M.mul_mem (hle r.2) m.2⟩⟩
+  have : IsScalarTower adjK M F := ⟨fun r m x => by
     show ((r : F) * m) * x = r * (m * x)
     exact mul_assoc _ _ _⟩
-  have : FiniteDimensional M F := Module.Finite.of_restrictScalars_finite hCastNonneg2 M F
+  have : FiniteDimensional M F := Module.Finite.of_restrictScalars_finite adjK M F
   exact Module.Finite.trans M F
 
 theorem exists_common_gauss_constant {K F : Type} [NormedField K] [Field F] [Algebra K F] (t : F)
@@ -1500,7 +1479,7 @@ theorem gauss_order_zero_of_finite_extension {K F : Type} [NormedField K] [IsAlg
   by_contra hm
   have hint : IsIntegral E g := IsIntegral.of_finite E g
   set p := minpoly E g
-  have hMon : p.Monic := minpoly.monic hint
+  have hMonic : p.Monic := minpoly.monic hint
   have hp : Polynomial.aeval g p = 0 := minpoly.aeval E g
   set n := p.natDegree
   set T : ℕ → F := fun i => ((p.coeff i : E) : F) * g ^ i
@@ -1508,41 +1487,41 @@ theorem gauss_order_zero_of_finite_extension {K F : Type} [NormedField K] [IsAlg
     rw [← hp, Polynomial.aeval_eq_sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Algebra.smul_def]; rfl
-  have hGauge : w g ≠ 0 := (w.ne_zero_iff).2 hg
-  have reduction_main2 : ∀ i, T i ≠ 0 → secondaryOrder (w (T i)) = i * secondaryOrder (w g) := by
+  have hWgNe : w g ≠ 0 := (w.ne_zero_iff).2 hg
+  have hOrderZero12 : ∀ i, T i ≠ 0 → secondaryOrder (w (T i)) = i * secondaryOrder (w g) := by
     intro i hi
     have hc : ((p.coeff i : E) : F) ≠ 0 := fun h => hi (by simp only [T, h, zero_mul])
     simp only [T]
-    rw [map_mul, map_pow, valuation_order_mul11 ((w.ne_zero_iff).2 hc) (pow_ne_zero _ hGauge),
+    rw [map_mul, map_pow, valuation_order_mul11 ((w.ne_zero_iff).2 hc) (pow_ne_zero _ hWgNe),
       valuation_order_pow8, gauss_order_zero_on_adjoin hw (p.coeff i).2, zero_add]
-  have hTPow2 : T n ≠ 0 := by
+  have hTnNe : T n ≠ 0 := by
     simp only [T]
     rw [show ((p.coeff n : E) : F) = 1 by
-      rw [show p.coeff n = 1 from hMon.coeff_natDegree]; rfl, one_mul]
+      rw [show p.coeff n = 1 from hMonic.coeff_natDegree]; rfl, one_mul]
     exact pow_ne_zero _ hg
-  obtain ⟨i0, hiBound3, hmax⟩ := Finset.exists_max_image (Finset.range (n + 1)) (fun i => w (T i))
+  obtain ⟨i0, hIMem12, hmax⟩ := Finset.exists_max_image (Finset.range (n + 1)) (fun i => w (T i))
     ⟨n, Finset.self_mem_range_succ n⟩
   have hpos : w (T i0) ≠ 0 := by
     intro h0
     have := hmax n (Finset.self_mem_range_succ n)
     rw [h0] at this
-    exact (w.ne_zero_iff).2 hTPow2 (le_antisymm this zero_le')
-  have hT0 : T i0 ≠ 0 := (w.ne_zero_iff).1 hpos
+    exact (w.ne_zero_iff).2 hTnNe (le_antisymm this zero_le')
+  have hTi0Ne : T i0 ≠ 0 := (w.ne_zero_iff).1 hpos
   have hlt : ∀ i ∈ (Finset.range (n + 1)).erase i0, w (T i) < w (T i0) := by
     intro i hi
     obtain ⟨hNonzero, hi'⟩ := Finset.mem_erase.1 hi
     refine lt_of_le_of_ne (hmax i hi') fun heq => ?_
     by_cases hTi : T i = 0
     · exact hpos (by rw [← heq, hTi, map_zero])
-    · have h1 := reduction_main2 i hTi
-      rw [heq, reduction_main2 i0 hT0] at h1
+    · have h1 := hOrderZero12 i hTi
+      rw [heq, hOrderZero12 i0 hTi0Ne] at h1
       have h2 : ((i0 : ℤ) - i) * secondaryOrder (w g) = 0 := by rw [sub_mul]; omega
       rcases mul_eq_zero.1 h2 with h3 | h3
       · exact hNonzero (by omega)
       · exact hm h3
-  have hRest := Valuation.map_sum_lt w hpos hlt
+  have hSumLt6 := Valuation.map_sum_lt w hpos hlt
   have hw0 := congrArg w hsum
-  rw [← Finset.add_sum_erase _ _ hiBound3, Valuation.map_add_eq_of_lt_left w hRest, map_zero] at hw0
+  rw [← Finset.add_sum_erase _ _ hIMem12, Valuation.map_add_eq_of_lt_left w hSumLt6, map_zero] at hw0
   exact hpos hw0
 
 theorem value_eq_mk_of_order_zero {F : Type} [Field F] {w : Valuation F Γ} (h : ∀ g, secondaryOrder (w g) = 0)
@@ -1579,10 +1558,10 @@ theorem dim_map_mul_of_order_zero {F : Type} [Field F] {w : Valuation F Γ}
     (h : ∀ g, secondaryOrder (w g) = 0) {g k : F} (hg : g ≠ 0) (hk : k ≠ 0) :
     size2 (w (g * k)) = size2 (w g) + size2 (w k) := by
   have eg := value_eq_mk_of_order_zero h hg
-  have hRewrite7 := value_eq_mk_of_order_zero h hk
+  have hAux := value_eq_mk_of_order_zero h hk
   generalize size2 (w g) = a at eg ⊢
-  generalize size2 (w k) = b at hRewrite7 ⊢
-  rw [map_mul, eg, hRewrite7, mk_mul_mk2, dim_mk]
+  generalize size2 (w k) = b at hAux ⊢
+  rw [map_mul, eg, hAux, mk_mul_mk2, dim_mk]
 
 theorem dim_map_inv_of_order_zero {F : Type} [Field F] {w : Valuation F Γ}
     (h : ∀ g, secondaryOrder (w g) = 0) {g : F} (hg : g ≠ 0) : size2 (w g⁻¹) = -size2 (w g) := by
@@ -1623,49 +1602,49 @@ theorem exists_separator_of_not_equiv {F : Type} [Field F] {w₁ w₂ : Valuatio
   · have x0 : x ≠ 0 := by
       rintro rfl
       simp at hx2
-    obtain ⟨b, prodB, hb⟩ := n₁
+    obtain ⟨b, hBNeZero7, hb⟩ := n₁
     have s2 := (one_lt_iff_dim_pos_of_order_zero h₂ x0).mp hx2
     have s1 := dim_nonpos_of_le_one2 hx1
-    have t1 := (lt_one_iff_dim_neg_of_order_zero h₁ prodB).mp hb
+    have t1 := (lt_one_iff_dim_neg_of_order_zero h₁ hBNeZero7).mp hb
     obtain ⟨n, hn⟩ := exists_nat_gt (-size2 (w₂ b) / size2 (w₂ x))
-    have c0 : b * x ^ n ≠ 0 := mul_ne_zero prodB (pow_ne_zero _ x0)
+    have c0 : b * x ^ n ≠ 0 := mul_ne_zero hBNeZero7 (pow_ne_zero _ x0)
     refine ⟨b * x ^ n, ?_, ?_⟩
-    · rw [lt_one_iff_dim_neg_of_order_zero h₁ c0, dim_map_mul_pow_of_order_zero h₁ prodB x0]
+    · rw [lt_one_iff_dim_neg_of_order_zero h₁ c0, dim_map_mul_pow_of_order_zero h₁ hBNeZero7 x0]
       have : (0 : ℝ) ≤ n := n.cast_nonneg
       nlinarith
-    · rw [one_lt_iff_dim_pos_of_order_zero h₂ c0, dim_map_mul_pow_of_order_zero h₂ prodB x0]
+    · rw [one_lt_iff_dim_pos_of_order_zero h₂ c0, dim_map_mul_pow_of_order_zero h₂ hBNeZero7 x0]
       rw [div_lt_iff₀ s2] at hn
       linarith
   · have x0 : x ≠ 0 := by
       rintro rfl
       simp at hx1
-    obtain ⟨b, prodB, hb⟩ := n₂
+    obtain ⟨b, hBNeZero7, hb⟩ := n₂
     have s1 := (one_lt_iff_dim_pos_of_order_zero h₁ x0).mp hx1
     have s2 := dim_nonpos_of_le_one2 hx2
-    have t2 := (lt_one_iff_dim_neg_of_order_zero h₂ prodB).mp hb
+    have t2 := (lt_one_iff_dim_neg_of_order_zero h₂ hBNeZero7).mp hb
     obtain ⟨n, hn⟩ := exists_nat_gt (-size2 (w₁ b) / size2 (w₁ x))
-    have bi : b⁻¹ ≠ 0 := inv_ne_zero prodB
-    have residue_partition_sum_mem : x⁻¹ ≠ 0 := inv_ne_zero x0
-    have c0 : b⁻¹ * x⁻¹ ^ n ≠ 0 := mul_ne_zero bi (pow_ne_zero _ residue_partition_sum_mem)
+    have bi : b⁻¹ ≠ 0 := inv_ne_zero hBNeZero7
+    have hInvNe : x⁻¹ ≠ 0 := inv_ne_zero x0
+    have c0 : b⁻¹ * x⁻¹ ^ n ≠ 0 := mul_ne_zero bi (pow_ne_zero _ hInvNe)
     refine ⟨b⁻¹ * x⁻¹ ^ n, ?_, ?_⟩
-    · rw [lt_one_iff_dim_neg_of_order_zero h₁ c0, dim_map_mul_pow_of_order_zero h₁ bi residue_partition_sum_mem,
-        dim_map_inv_of_order_zero h₁ prodB, dim_map_inv_of_order_zero h₁ x0]
+    · rw [lt_one_iff_dim_neg_of_order_zero h₁ c0, dim_map_mul_pow_of_order_zero h₁ bi hInvNe,
+        dim_map_inv_of_order_zero h₁ hBNeZero7, dim_map_inv_of_order_zero h₁ x0]
       rw [div_lt_iff₀ s1] at hn
       rw [mul_neg]
       linarith
-    · rw [one_lt_iff_dim_pos_of_order_zero h₂ c0, dim_map_mul_pow_of_order_zero h₂ bi residue_partition_sum_mem,
-        dim_map_inv_of_order_zero h₂ prodB, dim_map_inv_of_order_zero h₂ x0]
+    · rw [one_lt_iff_dim_pos_of_order_zero h₂ c0, dim_map_mul_pow_of_order_zero h₂ bi hInvNe,
+        dim_map_inv_of_order_zero h₂ hBNeZero7, dim_map_inv_of_order_zero h₂ x0]
       have : (0 : ℝ) ≤ n := n.cast_nonneg
       nlinarith
 
-theorem eventually_pow_mul_lt_one {a b : Γ} (ha : a < 1) (hOrderEq8 : secondaryOrder a = 0) (hLogDeriv : secondaryOrder b = 0) :
+theorem eventually_pow_mul_lt_one {a b : Γ} (ha : a < 1) (hOrderA2 : secondaryOrder a = 0) (hOrderB2 : secondaryOrder b = 0) :
     ∀ᶠ n : ℕ in Filter.atTop, a ^ n * b < 1 := by
   rcases eq_or_ne b 0 with rfl | hb
   · exact Filter.Eventually.of_forall fun n => by simp
   rcases eq_or_ne a 0 with rfl | ha0
   · exact Filter.eventually_atTop.2 ⟨1, fun n hn => by simp [zero_pow (by omega : n ≠ 0)]⟩
-  obtain ⟨α, rfl⟩ : ∃ α, a = mk α 0 := ⟨size2 a, hOrderEq8 ▸ eq_mk_dim_valuation_order a ha0⟩
-  obtain ⟨β, rfl⟩ : ∃ β, b = mk β 0 := ⟨size2 b, hLogDeriv ▸ eq_mk_dim_valuation_order b hb⟩
+  obtain ⟨α, rfl⟩ : ∃ α, a = mk α 0 := ⟨size2 a, hOrderA2 ▸ eq_mk_dim_valuation_order a ha0⟩
+  obtain ⟨β, rfl⟩ : ∃ β, b = mk β 0 := ⟨size2 b, hOrderB2 ▸ eq_mk_dim_valuation_order b hb⟩
   have hα : α < 0 := by
     by_contra h
     replace h := not_lt.1 h
@@ -1676,14 +1655,14 @@ theorem eventually_pow_mul_lt_one {a b : Γ} (ha : a < 1) (hOrderEq8 : secondary
     · exact Or.inr ⟨h, le_rfl⟩
   obtain ⟨N, hN⟩ := exists_nat_gt (β / -α)
   refine Filter.eventually_atTop.2 ⟨N, fun n hn => ?_⟩
-  have hPowBound8 : mk α 0 ^ n = mk (n * α) 0 := by
+  have hPowLt7 : mk α 0 ^ n = mk (n * α) 0 := by
     rw [← zpow_natCast, mk_zpow]
     simp
   have hβ : β < n * -α := by
     have h1 := (div_lt_iff₀ (neg_pos.2 hα)).1 hN
     have h2 : (N : ℝ) ≤ n := by exact_mod_cast hn
     nlinarith
-  rw [hPowBound8, mk_mul_mk2, add_zero]
+  rw [hPowLt7, mk_mul_mk2, add_zero]
   refine lt_of_not_ge fun h => ?_
   rw [one_eq_mk_zero_zero, mk_le_mk_iff2] at h
   rcases h with h | ⟨h, -⟩ <;> linarith
@@ -1699,18 +1678,18 @@ theorem exists_separator_from_finset {F : Type} [Field F] {m : ℕ} (ws : Fin m 
     rw [map_inv₀]
     exact (one_lt_inv₀ (zero_lt_iff.2 ((ws i).ne_zero_iff.2 hg0))).2 hg
   | insert k S hk ih =>
-    obtain ⟨z, hzi, hzLeS⟩ := ih (fun h => hS (Finset.mem_insert_of_mem h))
+    obtain ⟨z, hzi, hZBound14⟩ := ih (fun h => hS (Finset.mem_insert_of_mem h))
     have hki : k ≠ i := fun h => hS (h ▸ Finset.mem_insert_self k S)
     obtain ⟨y, hyk, hyi⟩ := exists_separator_of_not_equiv (hr k) (hr i) (hn k) (hn i) (hNonzero k i hki)
-    have hRealization : ∀ᶠ n : ℕ in Filter.atTop, ∀ j ∈ S, ws j z ^ n * ws j y < 1 :=
+    have hEventually : ∀ᶠ n : ℕ in Filter.atTop, ∀ j ∈ S, ws j z ^ n * ws j y < 1 :=
       (Filter.eventually_all_finset S).2 fun j hj =>
-        eventually_pow_mul_lt_one (hzLeS j hj) (hr j z) (hr j y)
-    obtain ⟨n, hnS, hn1⟩ := (hRealization.and (Filter.eventually_ge_atTop 1)).exists
-    have hNeZero28 : ws i z ≠ 0 := (zero_lt_one.trans hzi).ne'
+        eventually_pow_mul_lt_one (hZBound14 j hj) (hr j z) (hr j y)
+    obtain ⟨n, hnS, hn1⟩ := (hEventually.and (Filter.eventually_ge_atTop 1)).exists
+    have hZiNe : ws i z ≠ 0 := (zero_lt_one.trans hzi).ne'
     rcases lt_trichotomy (ws k z) 1 with h | h | h
     · refine ⟨z, hzi, fun j hj => ?_⟩
       rcases Finset.mem_insert.1 hj with rfl | hj
-      exacts [h, hzLeS j hj]
+      exacts [h, hZBound14 j hj]
     · refine ⟨z ^ n * y, ?_, fun j hj => ?_⟩
       · rw [map_mul, map_pow]
         exact lt_of_lt_of_le hyi (le_mul_of_one_le_left' (one_le_pow₀ hzi.le))
@@ -1719,22 +1698,22 @@ theorem exists_separator_from_finset {F : Type} [Field F] {m : ℕ} (ws : Fin m 
           exact hyk
         · rw [map_mul, map_pow]
           exact hnS j hj
-    · have hPowLe : ∀ l, 1 < ws l z → ws l (z ^ n * y / (1 + z ^ n)) = ws l y := by
+    · have hLargeEq : ∀ l, 1 < ws l z → ws l (z ^ n * y / (1 + z ^ n)) = ws l y := by
         intro l hl
-        have hLowerBound : ws l z ^ n ≠ 0 := pow_ne_zero _ (zero_lt_one.trans hl).ne'
-        have hLamBound2 : ws l 1 < ws l (z ^ n) := by
+        have hPowNe : ws l z ^ n ≠ 0 := pow_ne_zero _ (zero_lt_one.trans hl).ne'
+        have hOneLtPow : ws l 1 < ws l (z ^ n) := by
           rw [map_one, map_pow]
           exact one_lt_pow₀ hl (by omega)
         have e : ws l (1 + z ^ n) = ws l z ^ n := by
-          rw [(ws l).map_add_eq_of_lt_right hLamBound2, map_pow]
-        rw [map_div₀, map_mul, map_pow, e, mul_comm, mul_div_assoc, div_self hLowerBound, mul_one]
-      refine ⟨z ^ n * y / (1 + z ^ n), by rw [hPowLe i hzi]; exact hyi, fun j hj => ?_⟩
+          rw [(ws l).map_add_eq_of_lt_right hOneLtPow, map_pow]
+        rw [map_div₀, map_mul, map_pow, e, mul_comm, mul_div_assoc, div_self hPowNe, mul_one]
+      refine ⟨z ^ n * y / (1 + z ^ n), by rw [hLargeEq i hzi]; exact hyi, fun j hj => ?_⟩
       rcases Finset.mem_insert.1 hj with rfl | hj
-      · rw [hPowLe j h]
+      · rw [hLargeEq j h]
         exact hyk
       · have hj1 : ws j (z ^ n) < ws j 1 := by
           rw [map_one, map_pow]
-          exact pow_lt_one₀ zero_le (hzLeS j hj) (by omega)
+          exact pow_lt_one₀ zero_le (hZBound14 j hj) (by omega)
         have e : ws j (1 + z ^ n) = 1 := by
           rw [(ws j).map_add_eq_of_lt_left hj1, map_one]
         rw [map_div₀, e, div_one, map_mul, map_pow]
@@ -1744,21 +1723,21 @@ theorem exists_valuation_indicator {F : Type} [Field F] {m : ℕ} (ws : Fin m �
     (hr : ∀ i g, secondaryOrder (ws i g) = 0) (hn : ∀ i, ∃ g, g ≠ 0 ∧ ws i g < 1)
     (hNonzero : ∀ i j, i ≠ j → ¬ (ws i).IsEquiv (ws j)) (i : Fin m) :
     ∃ f, ws i (f - 1) < 1 ∧ ∀ j, j ≠ i → ws j f < 1 := by
-  obtain ⟨z, hzi, hzLeS⟩ := exists_separator_from_finset ws hr hn hNonzero i (Finset.univ.erase i) (by simp)
-  have hZero : ws i z ≠ 0 := (zero_lt_one.trans hzi).ne'
+  obtain ⟨z, hzi, hZBound14⟩ := exists_separator_from_finset ws hr hn hNonzero i (Finset.univ.erase i) (by simp)
+  have hZNeZero7 : ws i z ≠ 0 := (zero_lt_one.trans hzi).ne'
   have hi1 : ws i 1 < ws i z := by rw [map_one]; exact hzi
   have h1 : ws i (1 + z) = ws i z := (ws i).map_add_eq_of_lt_right hi1
-  have hAux2 : (1 + z) ≠ 0 := by
+  have hOneAddNe : (1 + z) ≠ 0 := by
     intro h
     rw [h, map_zero] at h1
-    exact hZero h1.symm
+    exact hZNeZero7 h1.symm
   refine ⟨z / (1 + z), ?_, fun j hj => ?_⟩
   · have e : z / (1 + z) - 1 = -(1 + z)⁻¹ := by
       field_simp
       ring
     rw [e, Valuation.map_neg, map_inv₀, h1]
-    exact (inv_lt_one₀ (zero_lt_iff.2 hZero)).2 hzi
-  · have hj' := hzLeS j (by simp [hj])
+    exact (inv_lt_one₀ (zero_lt_iff.2 hZNeZero7)).2 hzi
+  · have hj' := hZBound14 j (by simp [hj])
     have hj1 : ws j z < ws j 1 := by rw [map_one]; exact hj'
     have e : ws j (1 + z) = 1 := by rw [(ws j).map_add_eq_of_lt_left hj1, map_one]
     rw [map_div₀, e, div_one]
@@ -1774,36 +1753,36 @@ theorem linear_independent_of_gauss_indicators {K F : Type} [NormedField K] [Fie
   by_contra hNonzero
   push Not at hNonzero
   obtain ⟨k, hk⟩ := hNonzero
-  have hVal2 : ∀ i j, ws j (a i • f i) = ws j (a i : F) * ws j (f i) := fun i j => by
+  have hMulVal : ∀ i j, ws j (a i • f i) = ws j (a i : F) * ws j (f i) := fun i j => by
     rw [Algebra.smul_def, map_mul, IntermediateField.algebraMap_apply]
   obtain ⟨i0, -, hmax⟩ := Finset.exists_max_image Finset.univ (fun i => ws k (a i : F))
     ⟨k, Finset.mem_univ _⟩
   have hle : ∀ i, ws i0 (a i : F) ≤ ws i0 (a i0 : F) := fun i =>
     (gauss_le_iff_on_adjoin (hw k) (hw i0) (a i).2 (a i0).2).1 (hmax i (Finset.mem_univ _))
-  have hkReal : (a k : F) ≠ 0 := fun h => hk (Subtype.ext h)
+  have hAkNe : (a k : F) ≠ 0 := fun h => hk (Subtype.ext h)
   have hpos : ws i0 (a i0 : F) ≠ 0 := by
     intro h0
     have h' : ws i0 (a k : F) = 0 := le_antisymm (h0 ▸ hle k) zero_le
-    exact hkReal ((Valuation.zero_iff _).1 h')
+    exact hAkNe ((Valuation.zero_iff _).1 h')
   have hf1 : ws i0 (f i0) = 1 := by
     have := Valuation.map_eq_of_sub_lt (ws i0) (x := 1) (y := f i0) (by rw [map_one]; exact h1 i0)
     simpa using this
-  have hT : ws i0 (a i0 • f i0) = ws i0 (a i0 : F) := by rw [hVal2, hf1, mul_one]
-  have hRest : ws i0 (∑ i ∈ Finset.univ.erase i0, a i • f i) < ws i0 (a i0 : F) := by
+  have hT : ws i0 (a i0 • f i0) = ws i0 (a i0 : F) := by rw [hMulVal, hf1, mul_one]
+  have hSumLt6 : ws i0 (∑ i ∈ Finset.univ.erase i0, a i • f i) < ws i0 (a i0 : F) := by
     refine Valuation.map_sum_lt _ hpos fun i hi => ?_
-    have hiBound3 : i ≠ i0 := Finset.ne_of_mem_erase hi
-    rw [hVal2]
+    have hIMem12 : i ≠ i0 := Finset.ne_of_mem_erase hi
+    rw [hMulVal]
     rcases eq_or_ne (ws i0 (a i : F)) 0 with h0 | h0
     · rw [h0, zero_mul]; exact lt_of_le_of_ne zero_le (Ne.symm hpos)
     · calc ws i0 (a i : F) * ws i0 (f i) < ws i0 (a i : F) * 1 :=
-            mul_lt_mul_of_pos_left (h2 i i0 (Ne.symm hiBound3)) (lt_of_le_of_ne zero_le (Ne.symm h0))
+            mul_lt_mul_of_pos_left (h2 i i0 (Ne.symm hIMem12)) (lt_of_le_of_ne zero_le (Ne.symm h0))
         _ ≤ ws i0 (a i0 : F) := by rw [mul_one]; exact hle i
   have hsplit := Finset.add_sum_erase Finset.univ (fun i => a i • f i) (Finset.mem_univ i0)
   rw [hsum] at hsplit
   have he : a i0 • f i0 = -∑ i ∈ Finset.univ.erase i0, a i • f i :=
     eq_neg_of_add_eq_zero_left hsplit
-  rw [← hT, he, Valuation.map_neg] at hRest
-  exact lt_irrefl _ hRest
+  rw [← hT, he, Valuation.map_neg] at hSumLt6
+  exact lt_irrefl _ hSumLt6
 
 theorem exists_finite_valuation_reps_of_bound {F : Type} [Field F] (S : Set (Valuation F Γ)) (N : ℕ)
     (hN : ∀ (m : ℕ) (ws : Fin m → Valuation F Γ), (∀ i, ws i ∈ S) →
@@ -1865,11 +1844,11 @@ theorem exists_scaled_monic_relation {K F : Type} [Field K] [Field F] [Algebra K
         Polynomial.aeval t (a i) * (Polynomial.aeval t Δ * f) ^ i = 0 := by
   classical
   have hi : IsIntegral (IntermediateField.adjoin K ({t} : Set F)) f := hf.isIntegral
-  obtain ⟨q, hqBound⟩ : ∃ q, q = minpoly (IntermediateField.adjoin K ({t} : Set F)) f := ⟨_, rfl⟩
-  have hm : q.Monic := hqBound ▸ minpoly.monic hi
+  obtain ⟨q, hqDef⟩ : ∃ q, q = minpoly (IntermediateField.adjoin K ({t} : Set F)) f := ⟨_, rfl⟩
+  have hm : q.Monic := hqDef ▸ minpoly.monic hi
   have hq : f ^ q.natDegree + ∑ i ∈ Finset.range q.natDegree,
       algebraMap (IntermediateField.adjoin K ({t} : Set F)) F (q.coeff i) * f ^ i = 0 := by
-    have h : Polynomial.aeval f q = 0 := hqBound ▸ minpoly.aeval _ f
+    have h : Polynomial.aeval f q = 0 := hqDef ▸ minpoly.aeval _ f
     rw [hm.as_sum] at h
     simpa only [map_add, map_pow, Polynomial.aeval_X, map_sum, map_mul,
       Polynomial.aeval_C] using h
@@ -1883,7 +1862,7 @@ theorem exists_scaled_monic_relation {K F : Type} [Field K] [Field F] [Algebra K
       Polynomial.aeval t Δ ^ q.natDegree *
         (algebraMap (IntermediateField.adjoin K ({t} : Set F)) F (q.coeff i) * f ^ i) := by
     intro i hi
-    have hBounds2 := Finset.mem_range.mp hi
+    have hiLt := Finset.mem_range.mp hi
     have e : Polynomial.aeval t Δ ^ q.natDegree = Polynomial.aeval t Δ ^ (q.natDegree - 1 - i) *
         Polynomial.aeval t Δ ^ i * Polynomial.aeval t Δ := by
       rw [← pow_add, ← pow_succ]; congr 1; omega
@@ -1897,9 +1876,9 @@ theorem exists_gauss_unit_scaled_bound {K F : Type} [NormedField K] [Field F] [A
         Polynomial.aeval t (a i) * (Polynomial.aeval t Δ * f) ^ i = 0) :
     ∃ (D : F) (k : ℕ), (∀ w ∈ gaussValuations K t, w D = 1) ∧ D * f ∈ degreeBounded K t k := by
   classical
-  obtain ⟨i0, hiBound3, hmax⟩ := Finset.exists_max_image Δ.support (fun i => ‖Δ.coeff i‖)
+  obtain ⟨i0, hIMem12, hmax⟩ := Finset.exists_max_image Δ.support (fun i => ‖Δ.coeff i‖)
     (Polynomial.support_nonempty.2 hΔ)
-  have hc0 : Δ.coeff i0 ≠ 0 := Polynomial.mem_support_iff.1 hiBound3
+  have hc0 : Δ.coeff i0 ≠ 0 := Polynomial.mem_support_iff.1 hIMem12
   refine ⟨algebraMap K F (Δ.coeff i0)⁻¹ * Polynomial.aeval t Δ,
     (Finset.range n).sup fun i => (a i).natDegree, ?_, ?_⟩
   · intro w hw
@@ -1907,7 +1886,7 @@ theorem exists_gauss_unit_scaled_bound {K F : Type} [NormedField K] [Field F] [A
       rw [hw.2 Δ]
       apply le_antisymm
       · exact Finset.sup_le fun i hi => (hw.1 _ _).2 (hmax i hi)
-      · exact Finset.le_sup (f := fun m => w (algebraMap K F (Δ.coeff m))) hiBound3
+      · exact Finset.le_sup (f := fun m => w (algebraMap K F (Δ.coeff m))) hIMem12
     have hNonzero : w (algebraMap K F (Δ.coeff i0)) ≠ 0 := by
       rw [Valuation.ne_zero_iff]; exact (map_ne_zero _).2 hc0
     rw [map_mul, hs, map_inv₀, map_inv₀, inv_mul_cancel₀ hNonzero]
@@ -1948,10 +1927,9 @@ theorem finite_gauss_separators {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
       q.2 ∈ degreeBounded (PadicAlgCl 2) t q.1 ∧ Le (PadicAlgCl 2) t q.2 1 ∧ w q.2 = 1 ∧
       ∀ w' ∈ gaussValuations (PadicAlgCl 2) t, w' q.2 = 1 → w'.IsEquiv w := by
   classical
-  obtain ⟨⟨t₀, -, hBaseSpec⟩, -⟩ := hC
+  obtain ⟨⟨t₀, -, hT0Spec⟩, -⟩ := hC
   have hfin : FiniteDimensional (IntermediateField.adjoin (PadicAlgCl 2) ({t} : Set F)) F :=
-    finite_gauss_separators.finite_dimensional_of_generator_swap hBaseSpec
-        (finite_gauss_separators.algebraic_of_transcendental_exchange hBaseSpec ht)
+    finite_gauss_separators.finite_dimensional_of_generator_swap hT0Spec (finite_gauss_separators.algebraic_of_transcendental_exchange hT0Spec ht)
   have hr : ∀ w ∈ gaussValuations (PadicAlgCl 2) t, ∀ g, secondaryOrder (w g) = 0 :=
     fun w hw g => finite_gauss_separators.gauss_order_zero_of_finite_extension hfin hw g
   have hn : ∀ w ∈ gaussValuations (PadicAlgCl 2) t, ∃ g : F, g ≠ 0 ∧ w g < 1 := fun w hw =>
@@ -1965,7 +1943,7 @@ theorem finite_gauss_separators {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
       finite_gauss_separators.exists_valuation_indicator ws (fun i => hr _ (hws i)) (fun i => hn _ (hws i)) hNonzero i
     have hli := finite_gauss_separators.linear_independent_of_gauss_indicators ws hws f hf1 hf2
     simpa using hli.fintype_card_le_finrank
-  obtain ⟨m, ws, hws, hNonzero, imported_bound_spec⟩ := finite_gauss_separators.exists_finite_valuation_reps_of_bound _ _ hbound
+  obtain ⟨m, ws, hws, hNonzero, hIffAll⟩ := finite_gauss_separators.exists_finite_valuation_reps_of_bound _ _ hbound
   choose f hf1 hf2 using fun i =>
     finite_gauss_separators.exists_valuation_indicator ws (fun i => hr _ (hws i)) (fun i => hn _ (hws i)) hNonzero i
   choose Δ n a hΔ he using fun i =>
@@ -1975,11 +1953,11 @@ theorem finite_gauss_separators {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
   have hfi : ∀ i, ws i (f i) = 1 := fun i => by
     have h := (ws i).map_eq_of_sub_lt (x := 1) (y := f i) (by rw [map_one]; exact hf1 i)
     rwa [map_one] at h
-  have hVal2 : ∀ i, ∀ w' ∈ gaussValuations (PadicAlgCl 2) t, w' (D i * f i) = w' (f i) := fun i w' hw' => by
+  have hMulVal : ∀ i, ∀ w' ∈ gaussValuations (PadicAlgCl 2) t, w' (D i * f i) = w' (f i) := fun i w' hw' => by
     rw [map_mul, hD i w' hw', one_mul]
   have hle : ∀ i, ∀ w' ∈ gaussValuations (PadicAlgCl 2) t, w' (f i) ≤ 1 := by
     intro i w' hw'
-    obtain ⟨j, hj⟩ := imported_bound_spec w' hw'
+    obtain ⟨j, hj⟩ := hIffAll w' hw'
     have h1 : ws j (f i) ≤ ws j 1 := by
       rw [map_one]
       by_cases hji : j = i
@@ -1988,22 +1966,22 @@ theorem finite_gauss_separators {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     simpa using (hj (f i) 1).1 h1
   refine ⟨Finset.univ.image (fun i => (k i, D i * f i)), ?_⟩
   intro w hw
-  obtain ⟨i, hi⟩ := imported_bound_spec w hw
+  obtain ⟨i, hi⟩ := hIffAll w hw
   refine ⟨(k i, D i * f i), Finset.mem_image_of_mem _ (Finset.mem_univ i), hk i, ?_, ?_, ?_⟩
   · intro w' hw' c hc
-    rw [hVal2 i w' hw']
+    rw [hMulVal i w' hw']
     have h1 : w' (algebraMap (PadicAlgCl 2) F 1) ≤ w' (algebraMap (PadicAlgCl 2) F c) :=
       (hw'.1 1 c).2 (by simpa using hc)
     rw [map_one, map_one] at h1
     exact (hle i w' hw').trans h1
   · show w (D i * f i) = 1
-    rw [hVal2 i w hw]
+    rw [hMulVal i w hw]
     refine le_antisymm (hle i w hw) ?_
     have h1 : ws i 1 ≤ ws i (f i) := by rw [hfi i, map_one]
     simpa using (hi 1 (f i)).1 h1
   · intro w' hw' h1
-    rw [hVal2 i w' hw'] at h1
-    obtain ⟨j, hj⟩ := imported_bound_spec w' hw'
+    rw [hMulVal i w' hw'] at h1
+    obtain ⟨j, hj⟩ := hIffAll w' hw'
     have hji : j = i := by
       by_contra hji
       have h2 : w' 1 ≤ w' (f i) := by rw [h1, map_one]
@@ -2036,14 +2014,14 @@ theorem exists_lam_nonneg_of_place_residues {F : Type} [Field F] [Algebra (Padic
     rw [h1] at hut
     exact lt_irrefl _ hut⟩
   have hWitness : u.IsEquiv ((A.H i).u a) := Valuation.isEquiv_of_val_le_one hiff
-  have hLabelBound := ((A.H i).place a hIn).1
-  have hGH2 : (A.H i).u a g < 1 := hWitness.lt_one_iff_lt_one.1 hut
+  have hPlaceProp2 := ((A.H i).place a hIn).1
+  have hULtOne : (A.H i).u a g < 1 := hWitness.lt_one_iff_lt_one.1 hut
   have hValNe10 : secondaryOrder ((A.H i).u a g) ≠ 0 := fun h0 => by
-    have h1 := valuation_eq_one_of_order_eq_zero2 hLabelBound hNonzero h0
-    rw [h1] at hGH2
-    exact lt_irrefl _ hGH2
-  obtain ⟨e, -, productConfig⟩ := N.marks i a hIn ⟨g, hbase, hValNe10⟩
-  obtain ⟨-, hE⟩ := productConfig
+    have h1 := valuation_eq_one_of_order_eq_zero2 hPlaceProp2 hNonzero h0
+    rw [h1] at hULtOne
+    exact lt_irrefl _ hULtOne
+  obtain ⟨e, -, hMark⟩ := N.marks i a hIn ⟨g, hbase, hValNe10⟩
+  obtain ⟨-, hE⟩ := hMark
   refine ⟨e.1, ?_⟩
   have hS := (N.S e.1).size e.2
   have hTs := hT (i, a)
@@ -2058,13 +2036,13 @@ theorem exists_lam_nonneg_of_place_residues {F : Type} [Field F] [Algebra (Padic
     apply dim_nonneg_of_one_le
     have := ((hn e.1) 1 c).2 (by simpa using hc)
     simpa using this
-  have hPos12 : size2 ((N.S e.1).projectedUnitValuation t) ≤ 0 := by
+  have hTNeZero8 : size2 ((N.S e.1).projectedUnitValuation t) ≤ 0 := by
     rw [← hS t]
-    by_cases hNonneg6 : b = 0
+    by_cases hCoeffNeZero10 : b = 0
     · have h1 : (A.H i).u a (t - 1 - algebraMap (PadicAlgCl 2) F (-1)) < 1 := by
-        have : t - 1 - algebraMap (PadicAlgCl 2) F (-1) = g := by simp [hg, hNonneg6]
+        have : t - 1 - algebraMap (PadicAlgCl 2) F (-1) = g := by simp [hg, hCoeffNeZero10]
         rw [this]
-        exact hGH2
+        exact hULtOne
       have h2 := (hE (t - 1) hTs.2.2).2.2 (-1) (neg_ne_zero.2 one_ne_zero) h1
       apply dim_nonpos_of_le_one2
       have : t = (t - 1) + 1 := by ring
@@ -2073,22 +2051,22 @@ theorem exists_lam_nonneg_of_place_residues {F : Type} [Field F] [Algebra (Padic
       · rw [h2]
         simp
       · simp
-    · have h2 := (hE t hTs.2.1).2.2 b hNonneg6 hGH2
+    · have h2 := (hE t hTs.2.1).2.2 b hCoeffNeZero10 hULtOne
       rw [h2, hS]
       apply dim_nonpos_of_le_one2
       have := ((hn e.1) b 1).2 (by simpa using hb)
       simpa using this
   unfold lam
-  rw [max_eq_left hPos12, mul_zero, sub_zero]
+  rw [max_eq_left hTNeZero8, mul_zero, sub_zero]
   exact hs0
 
 theorem direction_le_one_of_zero_order {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {D : Derivation (PadicAlgCl 2) F F} {S : DirectionalValuationSystem 2 (PadicAlgCl 2) F D} (d : S.Dir) {g : F}
     (h : S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) : S.w d g ≤ 1 := by
-  by_cases hStepAux5 : g = 0
-  · simp [hStepAux5]
-  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
-  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
+  by_cases hGZero12 : g = 0
+  · simp [hGZero12]
+  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hGZero12
+  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hGZero12
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx0 one_ne_zero] at h
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx one_ne_zero, S.size d g, ho]
   rcases h with h | ⟨h, h'⟩
@@ -2097,13 +2075,12 @@ theorem direction_le_one_of_zero_order {F : Type} [Field F] [Algebra (PadicAlgCl
 
 theorem direction_dichotomy_of_failed_gauss {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {D : Derivation (PadicAlgCl 2) F F} (S : DirectionalValuationSystem 2 (PadicAlgCl 2) F D) {t : F}
-    (homogeneous_eq_span_variable_pow : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : PadicAlgCl 2,
-        ¬ S.projectedUnitValuation (t - algebraMap (PadicAlgCl 2) F c) < 1)) :
+    (hNotTrivial : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : PadicAlgCl 2, ¬ S.projectedUnitValuation (t - algebraMap (PadicAlgCl 2) F c) < 1)) :
     (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
   rcases lt_trichotomy (S.projectedUnitValuation t) 1 with h | h | h
   · exact Or.inl fun d => (dir_lt_one_of_base_lt_one (S := S) d h).le
-  · push_neg at homogeneous_eq_span_variable_pow
-    obtain ⟨c, hc⟩ := homogeneous_eq_span_variable_pow h
+  · push_neg at hNotTrivial
+    obtain ⟨c, hc⟩ := hNotTrivial h
     left
     intro d
     have hc1 : S.projectedUnitValuation (algebraMap (PadicAlgCl 2) F c) ≤ 1 := by
@@ -2113,25 +2090,23 @@ theorem direction_dichotomy_of_failed_gauss {F : Type} [Field F] [Algebra (Padic
     have := (S.w d).map_add (t - algebraMap (PadicAlgCl 2) F c) (algebraMap (PadicAlgCl 2) F c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one (S := S) d hc).le (direction_le_one_of_zero_order d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 <
-      S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
 
 theorem exists_gauss_vertex2 {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
-    {base : Set F} {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base T) (hF :
-        RegularDerivationWithConstantKernel D) (t : F)
-    (hStepError : Transcendental (PadicAlgCl 2) t) (h1 : (1 : F) ∈ base) (htBound5 : t ∈ base)
+    {base : Set F} {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base T) (hF : RegularDerivationWithConstantKernel D) (t : F)
+    (hTranscendental17 : Transcendental (PadicAlgCl 2) t) (h1 : (1 : F) ∈ base) (hTBase2 : t ∈ base)
     (hT : ∀ σ, t ∈ T σ) : ∃ x, IsGaussPoint (N.S x) t := by
   have hD : D t ≠ 0 := by
     intro h
     obtain ⟨c, hc⟩ := hF.ker t h
-    exact hStepError (by rw [hc]; exact isAlgebraic_algebraMap c)
+    exact hTranscendental17 (by rw [hc]; exact isAlgebraic_algebraMap c)
   have t0 : t ≠ 0 := fun h => hD (by rw [h, map_zero])
   by_contra hno
   have sg : ∀ x, (∀ d, (N.S x).w d t ≤ 1) ∨ ∀ d, 1 < (N.S x).w d t :=
     fun x => direction_dichotomy_of_failed_gauss (N.S x) fun h => hno ⟨x, h⟩
-  obtain ⟨x, d, hx⟩ := N.full t htBound5 1 h1 (by rwa [div_one])
-  obtain ⟨x', d', hx'⟩ := N.full 1 h1 t htBound5 (by
+  obtain ⟨x, d, hx⟩ := N.full t hTBase2 1 h1 (by rwa [div_one])
+  obtain ⟨x', d', hx'⟩ := N.full 1 h1 t hTBase2 (by
     intro h
     have := D.leibniz t (1 / t)
     rw [mul_one_div_cancel t0, D.map_one_eq_zero, h, smul_zero, zero_add, smul_eq_mul] at this
@@ -2147,14 +2122,14 @@ theorem exists_gauss_vertex2 {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
       exact (sg z).resolve_right fun h => not_le.2 (h e2) (key.1 (hy e1))
     · intro hz
       exact (sg y).resolve_right fun h => not_le.2 (h e1) (key.2 (hz e2))
-  have imported_bound_spec : ∀ z, ((∀ d, (N.S N.root).w d t ≤ 1) ↔ ∀ d, (N.S z).w d t ≤ 1) := by
+  have hIffAll : ∀ z, ((∀ d, (N.S N.root).w d t ≤ 1) ↔ ∀ d, (N.S z).w d t ≤ 1) := by
     intro z
     have hz := N.conn z
     induction hz with
     | refl => exact Iff.rfl
     | tail _ hyz ih => exact ih.trans (step _ _ hyz)
-  have projectiveNumerator : ∀ d, (N.S x).w d t ≤ 1 := (sg x).resolve_right fun h => lt_asymm hx (h d)
-  exact not_lt.2 ((imported_bound_spec x').1 ((imported_bound_spec x).2 projectiveNumerator) d') hx'
+  have hAllLe : ∀ d, (N.S x).w d t ≤ 1 := (sg x).resolve_right fun h => lt_asymm hx (h d)
+  exact not_lt.2 ((hIffAll x').1 ((hIffAll x).2 hAllLe) d') hx'
 
 theorem dim_nonneg_of_one_lt {γ : Γ} (h : 1 < γ) : 0 ≤ size2 γ := by
   have h0 : γ ≠ 0 := (zero_lt_one.trans h).ne'
@@ -2166,10 +2141,10 @@ theorem dim_nonneg_of_one_lt {γ : Γ} (h : 1 < γ) : 0 ≤ size2 γ := by
 theorem direction_le_one_of_base_and_order {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {D : Derivation (PadicAlgCl 2) F F} (S : DirectionalValuationSystem 2 (PadicAlgCl 2) F D) (d : S.Dir) {g : F}
     (h : S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) : S.w d g ≤ 1 := by
-  by_cases hStepAux5 : g = 0
-  · simp [hStepAux5]
-  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
-  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
+  by_cases hGZero12 : g = 0
+  · simp [hGZero12]
+  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hGZero12
+  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hGZero12
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx0 one_ne_zero] at h
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx one_ne_zero, S.size d g, ho]
   rcases h with h | ⟨h, h'⟩
@@ -2178,13 +2153,13 @@ theorem direction_le_one_of_base_and_order {F : Type} [Field F] [Algebra (PadicA
 
 theorem direction_dichotomy_of_not_gauss {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {D : Derivation (PadicAlgCl 2) F F} (S : DirectionalValuationSystem 2 (PadicAlgCl 2) F D) {t : F}
-    (homogeneous_eq_span_variable_pow : ¬ IsGaussPoint S t) : (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
+    (hNotTrivial : ¬ IsGaussPoint S t) : (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
   rcases lt_trichotomy (S.projectedUnitValuation t) 1 with h | h | h
   · exact Or.inl fun d => (dir_lt_one_of_base_lt_one S d h).le
   · have hc : ∃ c : PadicAlgCl 2, S.projectedUnitValuation (t - algebraMap (PadicAlgCl 2) F c) < 1 := by
       by_contra hn
       push_neg at hn
-      exact homogeneous_eq_span_variable_pow ⟨h, fun c => not_lt.2 (hn c)⟩
+      exact hNotTrivial ⟨h, fun c => not_lt.2 (hn c)⟩
     obtain ⟨c, hc⟩ := hc
     left
     intro d
@@ -2195,8 +2170,7 @@ theorem direction_dichotomy_of_not_gauss {F : Type} [Field F] [Algebra (PadicAlg
     have := (S.w d).map_add (t - algebraMap (PadicAlgCl 2) F c) (algebraMap (PadicAlgCl 2) F c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one S d hc).le (direction_le_one_of_base_and_order S d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 S d (show S.projectedUnitValuation 1 <
-      S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 S d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
 
 theorem valuation_order_mul_neg_pow {F : Type} [Field F] (w : Valuation F Γ) {s t : F} (hs : s ≠ 0)
     (ht : t ≠ 0) (k : ℕ) : secondaryOrder (w (s * t ^ (-(k : ℤ)))) = secondaryOrder (w s) - k * secondaryOrder (w t) := by
@@ -2227,17 +2201,16 @@ theorem lam_edge_of_direction_le_one {F : Type} [Field F] [Algebra (PadicAlgCl 2
     ∃ len : ℝ, 0 < len ∧
       lam (N.S e'.1) s t k = lam (N.S x) s t k - len * secondaryOrder ((N.S x).w d s) := by
   obtain ⟨-, len, hlen, hg⟩ := N.edge _ _ he
-  obtain ⟨-, hSqrtLe4, -⟩ := hg s (hT _).1
-  obtain ⟨-, -, hCube2⟩ := hg t (hT _).2.1
+  obtain ⟨-, hSBound13, -⟩ := hg s (hT _).1
+  obtain ⟨-, -, hTBound13⟩ := hg t (hT _).2.1
   refine ⟨len, hlen, ?_⟩
   have ex : size2 ((N.S x).projectedUnitValuation t) ≤ 0 := by rw [← (N.S x).size d t]; exact dim_nonpos_of_le_one2 h1
-  have hScale8 : size2 ((N.S e'.1).projectedUnitValuation t) ≤ 0 := by
-    rw [← (N.S e'.1).size e'.2 t]; exact dim_nonpos_of_le_one2 (hCube2.1 h1)
-  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len *
-      secondaryOrder ((N.S x).w d s) := by
-    rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSqrtLe4
+  have hDimNonpos : size2 ((N.S e'.1).projectedUnitValuation t) ≤ 0 := by
+    rw [← (N.S e'.1).size e'.2 t]; exact dim_nonpos_of_le_one2 (hTBound13.1 h1)
+  have hDimEq21 : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len * secondaryOrder ((N.S x).w d s) := by
+    rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSBound13
   unfold lam
-  rw [max_eq_left ex, max_eq_left hScale8, hNegS]
+  rw [max_eq_left ex, max_eq_left hDimNonpos, hDimEq21]
   ring
 
 theorem lam_edge_of_direction_gt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
@@ -2248,51 +2221,49 @@ theorem lam_edge_of_direction_gt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2
     ∃ len : ℝ, 0 < len ∧ lam (N.S e'.1) s t k =
       lam (N.S x) s t k - len * (secondaryOrder ((N.S x).w d s) - k * secondaryOrder ((N.S x).w d t)) := by
   obtain ⟨-, len, hlen, hg⟩ := N.edge _ _ he
-  obtain ⟨-, hSqrtLe4, -⟩ := hg s (hT _).1
-  obtain ⟨-, hSq, hCube2⟩ := hg t (hT _).2.1
+  obtain ⟨-, hSBound13, -⟩ := hg s (hT _).1
+  obtain ⟨-, hlenSpec, hTBound13⟩ := hg t (hT _).2.1
   refine ⟨len, hlen, ?_⟩
-  have hFirst : 1 < (N.S e'.1).w e'.2 t := lt_of_not_ge fun h => not_le.2 h1 (hCube2.2 h)
+  have hValOne41 : 1 < (N.S e'.1).w e'.2 t := lt_of_not_ge fun h => not_le.2 h1 (hTBound13.2 h)
   have ex : 0 ≤ size2 ((N.S x).projectedUnitValuation t) := by
     rw [← (N.S x).size d t]; exact dim_nonneg_of_one_lt h1
-  have hScale8 : 0 ≤ size2 ((N.S e'.1).projectedUnitValuation t) := by
-    rw [← (N.S e'.1).size e'.2 t]; exact dim_nonneg_of_one_lt hFirst
-  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len *
-      secondaryOrder ((N.S x).w d s) := by
-    rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSqrtLe4
-  have intervalProjection2 : size2 ((N.S e'.1).projectedUnitValuation t) = size2 ((N.S x).projectedUnitValuation t) -
-      len * secondaryOrder ((N.S x).w d t) := by
-    rw [← (N.S e'.1).size e'.2 t, ← (N.S x).size d t]; exact hSq
+  have hDimNonpos : 0 ≤ size2 ((N.S e'.1).projectedUnitValuation t) := by
+    rw [← (N.S e'.1).size e'.2 t]; exact dim_nonneg_of_one_lt hValOne41
+  have hDimEq21 : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len * secondaryOrder ((N.S x).w d s) := by
+    rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSBound13
+  have hDimEq : size2 ((N.S e'.1).projectedUnitValuation t) = size2 ((N.S x).projectedUnitValuation t) - len * secondaryOrder ((N.S x).w d t) := by
+    rw [← (N.S e'.1).size e'.2 t, ← (N.S x).size d t]; exact hlenSpec
   unfold lam
-  rw [max_eq_right ex, max_eq_right hScale8, hNegS, intervalProjection2]
+  rw [max_eq_right ex, max_eq_right hDimNonpos, hDimEq21, hDimEq]
   ring
 
 theorem lam_eq_neighbor_of_non_gauss_max {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
     {base : Set F} {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base T) (s t : F) (k : ℕ)
-    (hs0 : s ≠ 0) (hPos12 : t ≠ 0) (hsb : s ∈ base) (htBound5 : t ∈ base)
-    (hT : ∀ σ, s ∈ T σ ∧ t ∈ T σ ∧ t - 1 ∈ T σ) (hMulHeight : s ∈ degreeBounded (PadicAlgCl 2) t k) (x : N.V)
-    (hmax : ∀ y, lam (N.S y) s t k ≤ lam (N.S x) s t k) (homogeneous_eq_span_variable_pow : ¬ IsGaussPoint (N.S x) t) :
+    (hs0 : s ≠ 0) (hTNeZero8 : t ≠ 0) (hSBase3 : s ∈ base) (hTBase2 : t ∈ base)
+    (hT : ∀ σ, s ∈ T σ ∧ t ∈ T σ ∧ t - 1 ∈ T σ) (hSMem11 : s ∈ degreeBounded (PadicAlgCl 2) t k) (x : N.V)
+    (hmax : ∀ y, lam (N.S y) s t k ≤ lam (N.S x) s t k) (hNotTrivial : ¬ IsGaussPoint (N.S x) t) :
     ∀ d y d', N.Edge ⟨x, d⟩ ⟨y, d'⟩ → lam (N.S y) s t k = lam (N.S x) s t k := by
   intro d y d' he
-  have hLabelBound : ∀ (i : A.I) (a : PadicAlgCl 2), InOpenDiscOrAnnulus (A.c i) a → IsGeometricValuation (PadicAlgCl 2) ((A.H i).u a) :=
+  have hPlaceProp2 : ∀ (i : A.I) (a : PadicAlgCl 2), InOpenDiscOrAnnulus (A.c i) a → IsGeometricValuation (PadicAlgCl 2) ((A.H i).u a) :=
     fun i a h => ((A.H i).place a h).1
-  rcases direction_dichotomy_of_not_gauss (N.S x) homogeneous_eq_span_variable_pow with h1 | h1
+  rcases direction_dichotomy_of_not_gauss (N.S x) hNotTrivial with h1 | h1
   · have hnn : ∀ d0, 0 ≤ secondaryOrder ((N.S x).w d0 s) := by
       intro d0
-      rcases N.kinds ⟨x, d0⟩ with ⟨e', heBound2⟩ | ⟨P, hP, hw⟩ | ⟨hIn, hT'⟩
-      · obtain ⟨len, hlen, hl⟩ := lam_edge_of_direction_le_one N hT heBound2 (h1 d0)
+      rcases N.kinds ⟨x, d0⟩ with ⟨e', hEdge2⟩ | ⟨P, hP, hw⟩ | ⟨hIn, hT'⟩
+      · obtain ⟨len, hlen, hl⟩ := lam_edge_of_direction_le_one N hT hEdge2 (h1 d0)
         have hm := hmax e'.1
         by_contra hneg
         push_neg at hneg
-        have hNegReal : ((secondaryOrder ((N.S x).w d0 s) : ℤ) : ℝ) < 0 := by exact_mod_cast hneg
-        linarith [mul_neg_of_pos_of_neg hlen hNegReal]
-      · exact hw s fun b hb => (valuation_eq_one_of_order_eq_zero2 (hLabelBound _ b (hP b hb).1) hs0 ((hP b hb).2 s hsb)).le
-      · have hu := hLabelBound _ _ hIn
-        obtain ⟨toHeightOne, -, -⟩ := hT' s (hT _).1
+        have hOrderNeg6 : ((secondaryOrder ((N.S x).w d0 s) : ℤ) : ℝ) < 0 := by exact_mod_cast hneg
+        linarith [mul_neg_of_pos_of_neg hlen hOrderNeg6]
+      · exact hw s fun b hb => (valuation_eq_one_of_order_eq_zero2 (hPlaceProp2 _ b (hP b hb).1) hs0 ((hP b hb).2 s hSBase3)).le
+      · have hu := hPlaceProp2 _ _ hIn
+        obtain ⟨hSFirst, -, -⟩ := hT' s (hT _).1
         obtain ⟨-, hut, -⟩ := hT' t (hT _).2.1
-        have hus := hMulHeight _ hu
+        have hus := hSMem11 _ hu
         rw [max_eq_left (hut (h1 d0)), one_pow] at hus
-        have hValS2 : secondaryOrder ((N.S x).w d0 s) = _ := toHeightOne
+        have hValS2 : secondaryOrder ((N.S x).w d0 s) = _ := hSFirst
         rw [hValS2]
         exact (le_one_iff_order_nonneg_of_dim_zero _ (hu.1 s)).1 hus
     have h0 := eq_zero_of_nonneg_finsum_zero _ ((N.S x).fin s) ((N.S x).sum s) hnn d
@@ -2300,49 +2271,49 @@ theorem lam_eq_neighbor_of_non_gauss_max {F : Type} [Field F] [Algebra (PadicAlg
     rw [h0, Int.cast_zero, mul_zero, sub_zero] at hl
     exact hl
   · have hf : ∀ w : Valuation F Γ, secondaryOrder (w (s * t ^ (-(k : ℤ)))) = secondaryOrder (w s) - k * secondaryOrder (w t) :=
-      fun w => valuation_order_mul_neg_pow w hs0 hPos12 k
+      fun w => valuation_order_mul_neg_pow w hs0 hTNeZero8 k
     have hnn : ∀ d0, 0 ≤ secondaryOrder ((N.S x).w d0 (s * t ^ (-(k : ℤ)))) := by
       intro d0
-      rcases N.kinds ⟨x, d0⟩ with ⟨e', heBound2⟩ | ⟨P, hP, hw⟩ | ⟨hIn, hT'⟩
+      rcases N.kinds ⟨x, d0⟩ with ⟨e', hEdge2⟩ | ⟨P, hP, hw⟩ | ⟨hIn, hT'⟩
       · rw [hf]
-        obtain ⟨len, hlen, hl⟩ := lam_edge_of_direction_gt_one N hT heBound2 (h1 d0)
+        obtain ⟨len, hlen, hl⟩ := lam_edge_of_direction_gt_one N hT hEdge2 (h1 d0)
         have hm := hmax e'.1
         by_contra hneg
         push_neg at hneg
-        have hNegReal : ((secondaryOrder ((N.S x).w d0 s) - k * secondaryOrder ((N.S x).w d0 t) : ℤ) : ℝ) < 0 := by
+        have hOrderNeg6 : ((secondaryOrder ((N.S x).w d0 s) - k * secondaryOrder ((N.S x).w d0 t) : ℤ) : ℝ) < 0 := by
           exact_mod_cast hneg
-        push_cast at hNegReal
-        linarith [mul_neg_of_pos_of_neg hlen hNegReal]
+        push_cast at hOrderNeg6
+        linarith [mul_neg_of_pos_of_neg hlen hOrderNeg6]
       · refine hw _ fun b hb => ?_
-        have hu := hLabelBound _ b (hP b hb).1
-        rw [map_mul, map_zpow₀, valuation_eq_one_of_order_eq_zero2 hu hs0 ((hP b hb).2 s hsb),
-          valuation_eq_one_of_order_eq_zero2 hu hPos12 ((hP b hb).2 t htBound5)]
+        have hu := hPlaceProp2 _ b (hP b hb).1
+        rw [map_mul, map_zpow₀, valuation_eq_one_of_order_eq_zero2 hu hs0 ((hP b hb).2 s hSBase3),
+          valuation_eq_one_of_order_eq_zero2 hu hTNeZero8 ((hP b hb).2 t hTBase2)]
         simp
-      · have hu := hLabelBound _ _ hIn
-        obtain ⟨toHeightOne, -, -⟩ := hT' s (hT _).1
-        obtain ⟨hCoeffZero2, -, -⟩ := hT' t (hT _).2.1
-        obtain ⟨hoLeOne, -, -⟩ := hT' (t - 1) (hT _).2.2
-        have hValS2 : secondaryOrder ((N.S x).w d0 s) = _ := toHeightOne
-        have hValT : secondaryOrder ((N.S x).w d0 t) = _ := hCoeffZero2
-        have hValTSub : secondaryOrder ((N.S x).w d0 (t - 1)) = _ := hoLeOne
-        have htLower : 1 ≤ (A.H (N.src ⟨x, d0⟩).1).u (N.src ⟨x, d0⟩).2 t := by
+      · have hu := hPlaceProp2 _ _ hIn
+        obtain ⟨hSFirst, -, -⟩ := hT' s (hT _).1
+        obtain ⟨hOrderT, -, -⟩ := hT' t (hT _).2.1
+        obtain ⟨hOrderTSub, -, -⟩ := hT' (t - 1) (hT _).2.2
+        have hValS2 : secondaryOrder ((N.S x).w d0 s) = _ := hSFirst
+        have hValT : secondaryOrder ((N.S x).w d0 t) = _ := hOrderT
+        have hOrderTSubEq : secondaryOrder ((N.S x).w d0 (t - 1)) = _ := hOrderTSub
+        have hOneLeU : 1 ≤ (A.H (N.src ⟨x, d0⟩).1).u (N.src ⟨x, d0⟩).2 t := by
           by_contra hlt
           push_neg at hlt
           have e1 : (A.H (N.src ⟨x, d0⟩).1).u (N.src ⟨x, d0⟩).2 (t - 1) = 1 := by
             rw [Valuation.map_sub_eq_of_lt_right _ (by rwa [map_one]), map_one]
           have e2 : (N.S x).w d0 (t - 1) = (N.S x).w d0 t :=
             Valuation.map_sub_eq_of_lt_left _ (by rw [map_one]; exact h1 d0)
-          refine hlt.ne (valuation_eq_one_of_order_eq_zero2 hu hPos12 ?_)
-          rw [← hValT, ← e2, hValTSub, e1, one_eq_mk_zero_zero, valuation_order_mk]
+          refine hlt.ne (valuation_eq_one_of_order_eq_zero2 hu hTNeZero8 ?_)
+          rw [← hValT, ← e2, hOrderTSubEq, e1, one_eq_mk_zero_zero, valuation_order_mk]
         rw [hf, hValS2, hValT]
-        have hus := hMulHeight _ hu
-        rw [max_eq_right htLower] at hus
-        linarith [order_bound_of_place_le_pow hu hs0 hPos12 hus]
+        have hus := hSMem11 _ hu
+        rw [max_eq_right hOneLeU] at hus
+        linarith [order_bound_of_place_le_pow hu hs0 hTNeZero8 hus]
     have h0 := eq_zero_of_nonneg_finsum_zero _ ((N.S x).fin _) ((N.S x).sum _) hnn d
     rw [hf] at h0
     obtain ⟨len, -, hl⟩ := lam_edge_of_direction_gt_one N hT he (h1 d)
-    have hAtZero : ((secondaryOrder ((N.S x).w d s) : ℝ) - k * secondaryOrder ((N.S x).w d t)) = 0 := by exact_mod_cast h0
-    rw [hAtZero, mul_zero, sub_zero] at hl
+    have hDiffZero : ((secondaryOrder ((N.S x).w d s) : ℝ) - k * secondaryOrder ((N.S x).w d t)) = 0 := by exact_mod_cast h0
+    rw [hDiffZero, mul_zero, sub_zero] at hl
     exact hl
 
 theorem refl_trans_gen_symm_of_symmetric {V : Type} (R : V → V → Prop) (hsymm : ∀ x y, R x y → R y x)
@@ -2354,7 +2325,7 @@ theorem refl_trans_gen_symm_of_symmetric {V : Type} (R : V → V → Prop) (hsym
 theorem exists_max_on_of_neighbor_eq {V : Type} [Finite V] (R : V → V → Prop) (root : V)
     (hsymm : ∀ x y, R x y → R y x) (hconn : ∀ x, Relation.ReflTransGen R root x) (f : V → ℝ)
     (G : V → Prop) (hG : ∃ x, G x)
-    (hStep17 : ∀ x, (∀ y, f y ≤ f x) → ¬ G x → ∀ y, R x y → f y = f x) :
+    (hMaxStable : ∀ x, (∀ y, f y ≤ f x) → ¬ G x → ∀ y, R x y → f y = f x) :
     ∃ x, G x ∧ ∀ y, f y ≤ f x := by
   classical
   obtain ⟨x0, hx0⟩ := hG
@@ -2364,17 +2335,17 @@ theorem exists_max_on_of_neighbor_eq {V : Type} [Finite V] (R : V → V → Prop
     exact ⟨m, fun y => hm y (Finset.mem_univ _)⟩
   by_contra hno
   have key : ∀ x, (∀ y, f y ≤ f x) → ¬ G x := fun x hx hg => hno ⟨x, hg, hx⟩
-  have hCont5 : Relation.ReflTransGen R m x0 :=
+  have hReach2 : Relation.ReflTransGen R m x0 :=
     (refl_trans_gen_symm_of_symmetric R hsymm (hconn m)).trans (hconn x0)
-  have imported_bound_spec : ∀ z, Relation.ReflTransGen R m z → ∀ y, f y ≤ f z := by
+  have hIffAll : ∀ z, Relation.ReflTransGen R m z → ∀ y, f y ≤ f z := by
     intro z hz
     induction hz with
     | refl => exact hm
     | tail _ hbc ih =>
       intro y
-      rw [hStep17 _ ih (key _ ih) _ hbc]
+      rw [hMaxStable _ ih (key _ ih) _ hbc]
       exact ih y
-  exact key x0 (imported_bound_spec x0 hCont5) hx0
+  exact key x0 (hIffAll x0 hReach2) hx0
 
 theorem padic_alg_cl_two_norm_two : ‖(2 : PadicAlgCl 2)‖ = 1 / 2 := by
   have h := PadicAlgCl.norm_extends (p := 2) ((2 : ℕ) : ℚ_[2])
@@ -2386,11 +2357,9 @@ end complex_existence_reduction
 
 namespace complex_existence_reduction
 
-theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : LabeledRadiusGraphExistence)
-    (hSBound2 : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F]
+theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : LabeledRadiusGraphExistence) (hExamples : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F]
     [Algebra (PadicAlgCl 2) F] {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F}
-    (A : SquareStepRayCover l D) (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D)
-        (hC : IsCurveFunctionField (PadicAlgCl 2) F) : ComplexExists D := by
+    (A : SquareStepRayCover l D) (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D) (hC : IsCurveFunctionField (PadicAlgCl 2) F) : ComplexExists D := by
   classical
   intro base pairing_radical_bound hb ht
   let ι := algebraMap (PadicAlgCl 2) F
@@ -2413,93 +2382,92 @@ theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : La
     ⋃ g ∈ pairing_radical_bound ((A.H σ.1).δ σ.2), (fun c => g - ι c) '' (cand σ g : Set (PadicAlgCl 2))
   have hT : ∀ σ, (T σ).Finite := fun σ => ((ht _).union hX).union ((ht _).biUnion fun g _ =>
     (cand σ g).finite_toSet.image _)
-  have hSubset27 : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ := fun σ g hg => Or.inl (Or.inl hg)
-  have hTLe2 : ∀ σ, X ⊆ T σ := fun σ g hg => Or.inl (Or.inr hg)
+  have hSepSub : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ := fun σ g hg => Or.inl (Or.inl hg)
+  have hXSub : ∀ σ, X ⊆ T σ := fun σ g hg => Or.inl (Or.inr hg)
   obtain ⟨N⟩ := hN 2 F D l A hF base' T hb' hT
   have hn : ∀ x, isNormCompatible (PadicAlgCl 2) (N.S x).projectedUnitValuation := fun x => vertex_respects_constant_norm N x
-  have hUpper : ∀ (x : N.V) (d : (N.S x).Dir) (c : PadicAlgCl 2), ‖c‖ < 1 → (N.S x).w d (ι c) < 1 := by
+  have hSmallLt : ∀ (x : N.V) (d : (N.S x).Dir) (c : PadicAlgCl 2), ‖c‖ < 1 → (N.S x).w d (ι c) < 1 := by
     intro x d c hc
     refine dir_lt_one_of_base_lt_one (N.S x) d ?_
-    have : ¬ (N.S x).projectedUnitValuation (ι 1) ≤ (N.S x).projectedUnitValuation (ι c) := fun h =>
-        (not_le.2 hc) (by simpa using (hn x 1 c).1 h)
+    have : ¬ (N.S x).projectedUnitValuation (ι 1) ≤ (N.S x).projectedUnitValuation (ι c) := fun h => (not_le.2 hc) (by simpa using (hn x 1 c).1 h)
     simpa [ι] using lt_of_not_ge this
-  refine ⟨restrictedComplex hF hsub hSubset27 N, ⟨restrictedCore hF hsub hSubset27 N⟩,
-    fun x => ⟨vertex_deriv_bounds_empty hSBound2 A hA hF N x, hn x⟩, ?_, ?_⟩
+  refine ⟨restrictedComplex hF hsub hSepSub N, ⟨restrictedCore hF hsub hSepSub N⟩,
+    fun x => ⟨vertex_deriv_bounds_empty hExamples A hA hF N x, hn x⟩, ?_, ?_⟩
   · intro g hg h hh w hw
-    have hLocalAux4 : g / h ∈ Q := ⟨(g, h), ⟨hg, hh⟩, rfl⟩
-    by_cases hStepError : Transcendental (PadicAlgCl 2) (g / h)
+    have hDivMem : g / h ∈ Q := ⟨(g, h), ⟨hg, hh⟩, rfl⟩
+    by_cases hTranscendental17 : Transcendental (PadicAlgCl 2) (g / h)
     swap
-    · obtain ⟨c, hc⟩ := hC.2 (g / h) (not_not.1 hStepError)
+    · obtain ⟨c, hc⟩ := hC.2 (g / h) (not_not.1 hTranscendental17)
       rw [← hc] at hw
       exact (not_gauss_at_constant hw).elim
     set t := g / h with htDef
-    obtain ⟨q, hqAux6, hqLower, hTwoLe7, hq3, hq4⟩ := (finite_gauss_separators hC t hStepError).choose_spec w hw
-    have hqMem11 : q ∈ E t := by simp only [E, dif_pos hStepError]; exact hqAux6
+    obtain ⟨q, hqAux, hCharBound, hNormInvLe, hq3, hq4⟩ := (finite_gauss_separators hC t hTranscendental17).choose_spec w hw
+    have hqMem11 : q ∈ E t := by simp only [E, dif_pos hTranscendental17]; exact hqAux
     have h2 : ‖(2 : PadicAlgCl 2)‖ = 1 / 2 := padic_alg_cl_two_norm_two
     have hspec : Spec (PadicAlgCl 2) t := by
-      have := hSp (PadicAlgCl 2) F D ![t, t, t, t] 0 h2 hC (by simpa using hStepError)
+      have := hSp (PadicAlgCl 2) F D ![t, t, t, t] 0 h2 hC (by simpa using hTranscendental17)
       simpa using this
     have hnlt : ¬ StrictLe (PadicAlgCl 2) t q.2 1 := by
       rintro ⟨r, hr, hle⟩
-      obtain ⟨c, hc1, hcBound3⟩ := exists_norm_ge_lt_one h2 hr
+      obtain ⟨c, hc1, hcSpec⟩ := exists_norm_ge_lt_one h2 hr
       have h3 := hle w hw c hc1
       rw [hq3] at h3
-      have h4 : ¬ w (ι 1) ≤ w (ι c) := fun h' => (not_le.2 hcBound3) (by simpa using (hw.1 1 c).1 h')
+      have h4 : ¬ w (ι 1) ≤ w (ι c) := fun h' => (not_le.2 hcSpec) (by simpa using (hw.1 1 c).1 h')
       exact h4 (by simpa [ι] using h3)
-    obtain ⟨u0, prodB, c0, hu0, hut, hNonneg6, hus, hc0⟩ := hspec.residue_structure q.1 q.2 hqLower hnlt
+    obtain ⟨u0, hBNeZero7, c0, hu0, hut, hCoeffNeZero10, hus, hc0⟩ := hspec.residue_structure q.1 q.2 hCharBound hnlt
     have hExists14 : ∃ b : PadicAlgCl 2, ∃ (u : Valuation F Γ) (c : PadicAlgCl 2), IsGeometricValuation (PadicAlgCl 2) u ∧
         u (t - ι b) < 1 ∧ ‖b‖ ≤ 1 ∧ u (q.2 - ι c) < 1 ∧ 1 ≤ ‖c‖ :=
-      ⟨prodB, u0, c0, hu0, hut, hNonneg6, hus, hc0⟩
+      ⟨hBNeZero7, u0, c0, hu0, hut, hCoeffNeZero10, hus, hc0⟩
     have hPickEq2 : pick2 t q.2 = hExists14.choose := by simp only [pick2, dif_pos hExists14]
     obtain ⟨u1, c1, hu1, hbVal3, hb1, hcNorm, hc1⟩ := hExists14.choose_spec
     rw [← hPickEq2] at hbVal3 hb1
     have hXm : ∀ y ∈ ({t, q.2, t - ι (pick2 t q.2), t - 1} : Set F), y ∈ X := fun y hy =>
-      Set.mem_iUnion₂.2 ⟨t, hLocalAux4, Set.mem_iUnion₂.2 ⟨q, hqMem11, hy⟩⟩
-    have hXAux6 : t ∈ X := hXm _ (by simp)
+      Set.mem_iUnion₂.2 ⟨t, hDivMem, Set.mem_iUnion₂.2 ⟨q, hqMem11, hy⟩⟩
+    have htMem : t ∈ X := hXm _ (by simp)
     have hXs : q.2 ∈ X := hXm _ (by simp)
-    have hBAux2 : t - ι (pick2 t q.2) ∈ X := hXm _ (by simp)
+    have hSubMem : t - ι (pick2 t q.2) ∈ X := hXm _ (by simp)
     have hX1 : t - 1 ∈ X := hXm _ (by simp)
     have hB : ∀ y ∈ X, y ∈ base' := fun y hy => Set.mem_insert_of_mem _ (Or.inr hy)
     have hTm : ∀ σ, q.2 ∈ T σ ∧ t ∈ T σ ∧ t - 1 ∈ T σ := fun σ =>
-      ⟨hTLe2 σ hXs, hTLe2 σ hXAux6, hTLe2 σ hX1⟩
-    have hPos12 : t ≠ 0 := fun h0 => hStepError (by rw [h0]; exact isAlgebraic_zero)
-    have hSubNe4 : t - ι (pick2 t q.2) ≠ 0 := fun h0 => hStepError (by
+      ⟨hXSub σ hXs, hXSub σ htMem, hXSub σ hX1⟩
+    have hTNeZero8 : t ≠ 0 := fun h0 => hTranscendental17 (by rw [h0]; exact isAlgebraic_zero)
+    have hSubNe : t - ι (pick2 t q.2) ≠ 0 := fun h0 => hTranscendental17 (by
       rw [sub_eq_zero.1 h0]; exact isAlgebraic_algebraMap _)
     have hs0 : q.2 ≠ 0 := fun h0 => by rw [h0, map_zero] at hq3; exact zero_ne_one hq3
     obtain ⟨x1, hx1⟩ := exists_lam_nonneg_of_place_residues N hn q.2 t q.1 (pick2 t q.2) c1 u1 hu1 hb1 hc1 hbVal3 hcNorm
-      (hB _ hBAux2) hSubNe4 hTm
+      (hB _ hSubMem) hSubNe hTm
     haveI := N.finite
-    obtain ⟨x, hxs, hMax6⟩ := exists_max_on_of_neighbor_eq (fun y z => ∃ d d', N.Edge ⟨y, d⟩ ⟨z, d'⟩) N.root
+    obtain ⟨x, hxs, hReach⟩ := exists_max_on_of_neighbor_eq (fun y z => ∃ d d', N.Edge ⟨y, d⟩ ⟨z, d'⟩) N.root
       (fun y z ⟨d, d', he⟩ => ⟨d', d, N.symm _ _ he⟩) N.conn (fun y => lam (N.S y) q.2 t q.1)
       (fun y => IsGaussPoint (N.S y) t)
-      (exists_gauss_vertex2 N hF t hStepError (Set.mem_insert _ _) (hB _ hXAux6) fun σ => hTLe2 σ hXAux6)
-      (fun y hy hny z ⟨d, d', he⟩ => lam_eq_neighbor_of_non_gauss_max N q.2 t q.1 hs0 hPos12 (hB _ hXs) (hB _ hXAux6) hTm hqLower
+      (exists_gauss_vertex2 N hF t hTranscendental17 (Set.mem_insert _ _) (hB _ htMem) fun σ => hXSub σ htMem)
+      (fun y hy hny z ⟨d, d', he⟩ => lam_eq_neighbor_of_non_gauss_max N q.2 t q.1 hs0 hTNeZero8 (hB _ hXs) (hB _ htMem) hTm hCharBound
         y hy hny d z d' he)
     have hgx : (N.S x).projectedUnitValuation ∈ gaussValuations (PadicAlgCl 2) t := mem_centered_of_sub_not_lt_one _ (hn x) hxs.1 hxs.2
-    have hLamBound : lam (N.S x) q.2 t q.1 = size2 ((N.S x).projectedUnitValuation q.2) := by
+    have hLamEq : lam (N.S x) q.2 t q.1 = size2 ((N.S x).projectedUnitValuation q.2) := by
       simp [lam, hxs.1, one_eq_mk_zero_zero, dim_mk]
-    have hLeOne2 : (N.S x).projectedUnitValuation q.2 ≤ 1 := by
-      have := hTwoLe7 _ hgx 1 (by simp)
+    have hIntegralLe2 : (N.S x).projectedUnitValuation q.2 ≤ 1 := by
+      have := hNormInvLe _ hgx 1 (by simp)
       simpa using this
     have hlg : size2 ((N.S x).projectedUnitValuation q.2) = 0 :=
-      le_antisymm (dim_nonpos_of_le_one2 hLeOne2) (by have := hMax6 x1; linarith)
-    have hFirst : (N.S x).projectedUnitValuation q.2 = 1 :=
+      le_antisymm (dim_nonpos_of_le_one2 hIntegralLe2) (by have := hReach x1; linarith)
+    have hValOne41 : (N.S x).projectedUnitValuation q.2 = 1 :=
       eq_one_of_dim_order_zero7 ((Valuation.ne_zero_iff _).2 hs0) hlg ((N.S x).real2 _)
-    exact ⟨x, hq4 _ hgx hFirst⟩
+    exact ⟨x, hq4 _ hgx hValOne41⟩
   · intro e e' hE g hg c hle hlt
     obtain ⟨hs, len, hlen, hl⟩ := N.edge e e' hE
-    have hδ : (N.S e.1).δ e.2 = (A.H (N.src e).1).δ (N.src e).2 := (N.upperRay e).2.1
+    have hδ : (N.S e.1).δ e.2 = (A.H (N.src e).1).δ (N.src e).2 := (N.edgeCompat e).2.1
     have hg' : g ∈ pairing_radical_bound ((A.H (N.src e).1).δ (N.src e).2) := by rw [← hδ]; exact hg
-    obtain ⟨c', hcPrimeMem, hcc, hwNe2⟩ := (exists_finite_residue_representatives A hA (N.src e) g).choose_spec ((N.S e.1).w e.2)
-      (N.upperRay e).1 ((N.S e.1).const e.2) (hUpper e.1 e.2) ((N.S e.1).value e.2) hle c hlt
+    obtain ⟨c', hcMem, hcc, hwNe⟩ := (exists_finite_residue_representatives A hA (N.src e) g).choose_spec ((N.S e.1).w e.2)
+      (N.edgeCompat e).1 ((N.S e.1).const e.2) (hSmallLt e.1 e.2) ((N.S e.1).value e.2) hle c hlt
     have hmem : g - ι c' ∈ T (N.src e) :=
-      Or.inr (Set.mem_iUnion₂.2 ⟨g, hg', ⟨c', hcPrimeMem, rfl⟩⟩)
+      Or.inr (Set.mem_iUnion₂.2 ⟨g, hg', ⟨c', hcMem, rfl⟩⟩)
     have hlt' : (N.S e'.1).w e'.2 (g - ι c') < 1 := by
       by_cases h0 : g - ι c' = 0
       · rw [h0, map_zero]; exact zero_lt_one
-      obtain ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩ := hl _ hmem
-      exact lt_one_of_edge_transport len ((Valuation.ne_zero_iff _).2 h0) one_le_I_one three_le_two_pow_I_one one_le_Co hwNe2
-    have hcs : (N.S e'.1).w e'.2 (ι (c' - c)) < 1 := hUpper e'.1 e'.2 _ (by rwa [norm_sub_rev])
+      obtain ⟨hLenBound2, hThreeLe, hOneLeCo⟩ := hl _ hmem
+      exact lt_one_of_edge_transport len ((Valuation.ne_zero_iff _).2 h0) hLenBound2 hThreeLe hOneLeCo hwNe
+    have hcs : (N.S e'.1).w e'.2 (ι (c' - c)) < 1 := hSmallLt e'.1 e'.2 _ (by rwa [norm_sub_rev])
     have he : g - ι c = (g - ι c') + ι (c' - c) := by rw [map_sub]; ring
     show (N.S e'.1).w e'.2 (g - ι c) < 1
     rw [he]
@@ -2508,8 +2476,8 @@ theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : La
 end complex_existence_reduction
 
 theorem complex_existence_reduction : AtlasReductionFromGraphAndDiscriminant := by
-  intro hSp hN hSBound2 p _ F _ _ D hp l A hA hF hC
+  intro hSp hN hExamples p _ F _ _ D hp l A hA hF hC
   subst hp
-  exact complex_existence_reduction.complex_existence_of_atlas hSp hN hSBound2 A hA hF hC
+  exact complex_existence_reduction.complex_existence_of_atlas hSp hN hExamples A hA hF hC
 
 end ArithmeticCore.GaussNorm

@@ -29,12 +29,12 @@ theorem exists_indep_ratios_of_algebraic (hE : FiniteAtlasExistence) (hD : DualB
     {f | ∃ m, 0 < m ∧ ∃ s s', A.PoleOrderAtMost m s ∧ A.PoleOrderAtMost m s' ∧ s' ≠ 0 ∧ f = s / s'}
   have hK : Algebra.IsAlgebraic (Algebra.adjoin k S) V.K :=
     IntermediateField.isAlgebraic_adjoin_iff_top.mp h
-  obtain ⟨u, hScaleBound7, hu⟩ := exists_isTranscendenceBasis_subset (R := k) S
+  obtain ⟨u, hBasis, hu⟩ := exists_isTranscendenceBasis_subset (R := k) S
   obtain ⟨e⟩ := Cardinal.eq.mp (hτ.cardinalMk_eq hu)
-  choose m hm s s' hs hs' h0 he using fun i => hScaleBound7 (e i).2
+  choose m hm s s' hs hs' h0 he using fun i => hBasis (e i).2
   refine ⟨m, s, s', fun i => ⟨hm i, hs i, hs' i, h0 i⟩, ?_⟩
-  have hFun : (fun i => s i / s' i) = ((↑) : u → V.K) ∘ e := funext fun i => (he i).symm
-  rw [hFun]
+  have hRatioEq : (fun i => s i / s' i) = ((↑) : u → V.K) ∘ e := funext fun i => (he i).symm
+  rw [hRatioEq]
   exact hu.1.comp e e.injective
 
 end ArithmeticCore.Complete2.BigByReduction

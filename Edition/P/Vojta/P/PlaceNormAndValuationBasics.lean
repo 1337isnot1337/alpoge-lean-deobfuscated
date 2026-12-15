@@ -34,11 +34,11 @@ theorem algOfSize_zero9 [Nontrivial K] {g : ℕ} (hg : 1 ≤ g) : AlgOfSize2 g y
 
 theorem algOfSize_map_iff {L : Type} [CommRing L] (f : K →+* L) (hf : Function.Injective f) {g : ℕ} {x : K} :
     AlgOfSize2 g (f ∘ y) (f x) ↔ AlgOfSize2 g y x := by
-  have hFun : (fun o : Option τ => o.elim (f x) (f ∘ y)) = fun o => f.toIntAlgHom (o.elim x y) := by
+  have hElimEq : (fun o : Option τ => o.elim (f x) (f ∘ y)) = fun o => f.toIntAlgHom (o.elim x y) := by
     funext o
     cases o <;> rfl
   unfold AlgOfSize2 Exceptional2
-  rw [hFun]
+  rw [hElimEq]
   refine exists_congr fun H => and_congr_right fun _ => and_congr_right fun _ => ?_
   rw [← comp_aeval_apply]
   exact ⟨fun h => hf ((show f _ = 0 from h).trans (map_zero f).symm), fun h => by rw [h, map_zero]⟩
@@ -116,7 +116,7 @@ theorem placeNorm_nat_eq_one_of_lt {q : Nat.Primes} {N : ℕ} (hN : 0 < N) (hq :
 
 end IndexSet
 
-section nonvanishingMinorIndex
+section IntermediateSpan
 variable {K : Type} [Field K] [CharZero K] (κ : IntermediateField ℚ K) {s : ℕ} {ξ : Fin s → K}
   {D : Fin s → Derivation ℚ K K}
 
@@ -124,18 +124,18 @@ theorem derivation_eq_sum_logDerivative (ext : DerivationBasisExtensionality) (h
     [Field L] [CharZero L] [Algebra K L] (d : Derivation ℚ K L) (hd : ∀ x ∈ κ, d x = 0) (y : K) :
     d y = ∑ j, d (ξ j) / algebraMap K L (ξ j) * algebraMap K L (D j y) := by
   have hXiNeZero : ∀ j, ξ j ≠ 0 := hξ.1.ne_zero
-  have hDXi : ∀ j k, D j (ξ k) = if j = k then ξ k else 0 := by
+  have hDerivDiag : ∀ j k, D j (ξ k) = if j = k then ξ k else 0 := by
     intro j k
     have h := hD.2 j k
     split_ifs at h ⊢ with hjk
     · exact (div_eq_one_iff_eq (hXiNeZero k)).1 h
     · exact (div_eq_zero_iff.1 h).resolve_right (hXiNeZero k)
-  have hSumDerivApply : ∀ (f : Fin s → Derivation ℚ K L) (y : K), (∑ j, f j) y = ∑ j, f j y := fun f y => by
+  have hSumApply : ∀ (f : Fin s → Derivation ℚ K L) (y : K), (∑ j, f j) y = ∑ j, f j y := fun f y => by
     rw [← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
     rfl
   have happ : ∀ y, (d - ∑ j, (d (ξ j) / algebraMap K L (ξ j)) • (Algebra.linearMap K L).compDer (D j)) y =
       d y - ∑ j, d (ξ j) / algebraMap K L (ξ j) * algebraMap K L (D j y) := fun y => by
-    rw [Derivation.sub_apply, hSumDerivApply]
+    rw [Derivation.sub_apply, hSumApply]
     rfl
   have h0 := ext K κ L (Fin s) ξ hξ
     (d - ∑ j, (d (ξ j) / algebraMap K L (ξ j)) • (Algebra.linearMap K L).compDer (D j)) ?_ ?_
@@ -147,7 +147,7 @@ theorem derivation_eq_sum_logDerivative (ext : DerivationBasisExtensionality) (h
     simp [hD.1 _ x hx]
   · intro k
     rw [happ]
-    simp only [hDXi, apply_ite, map_zero, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    simp only [hDerivDiag, apply_ite, map_zero, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [div_mul_cancel₀ _ ((map_ne_zero _).2 (hXiNeZero k)), sub_self]
 
 theorem det_logDerivative_eq_sum (ext : DerivationBasisExtensionality) (hξ : IsTranscendenceBasis κ ξ) (hD : relativeDerivationSpace κ D ξ) {L : Type}
@@ -158,13 +158,13 @@ theorem det_logDerivative_eq_sum (ext : DerivationBasisExtensionality) (hξ : Is
         algebraMap K L (logJacobianDet (D ∘ B) u) := by
   let P : Matrix (Fin b) (Fin s) L := Matrix.of fun a j => Δ a (ξ j) / algebraMap K L (ξ j)
   let C : Matrix (Fin s) (Fin b) L := Matrix.of fun j i => algebraMap K L (D j (u i) / u i)
-  have hTrans : P * C = Matrix.of fun a i => Δ a (u i) / algebraMap K L (u i) := by
+  have hMatrixEq : P * C = Matrix.of fun a i => Δ a (u i) / algebraMap K L (u i) := by
     ext a i
     simp only [Matrix.mul_apply, Matrix.of_apply, P, C, map_div₀]
     rw [derivation_eq_sum_logDerivative κ ext hξ hD (Δ a) (hΔ a) (u i), Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_div_assoc]
-  rw [← hTrans, det_mul_eq_sum_submatrix_det]
+  rw [← hMatrixEq, det_mul_eq_sum_submatrix_det]
   refine Finset.sum_congr rfl fun B _ => ?_
   congr 1
   simp only [logJacobianDet]
@@ -172,7 +172,7 @@ theorem det_logDerivative_eq_sum (ext : DerivationBasisExtensionality) (hξ : Is
   congr 1
 
 theorem exists_logJacobian_valuation_gt_one (ext : DerivationBasisExtensionality) (hξ : IsTranscendenceBasis κ ξ) (hD : relativeDerivationSpace κ D ξ)
-    (O : ValuationSubring (AlgebraicClosure K)) {b : ℕ} (τ : Fin b → K) (hTauNonneg : ∀ i, τ i ≠ 0) (S : Fin b → Prop)
+    (O : ValuationSubring (AlgebraicClosure K)) {b : ℕ} (τ : Fin b → K) (hTauNe7 : ∀ i, τ i ≠ 0) (S : Fin b → Prop)
     (D'' : Fin b → Derivation ℚ (AlgebraicClosure K) (AlgebraicClosure K))
     (hκ : ∀ a, ∀ x ∈ κ, D'' a (algebraMap K _ x) = 0)
     (hτ : ∀ a i, D'' a (algebraMap K _ (τ i)) = if a = i then algebraMap K _ (τ i) else 0)
@@ -183,13 +183,13 @@ theorem exists_logJacobian_valuation_gt_one (ext : DerivationBasisExtensionality
   let Δ : Fin b → Derivation ℚ K (AlgebraicClosure K) := fun a => Derivation.compAlgebraMap K (D'' a)
   have hΔ : ∀ a y, Δ a y = D'' a (algebraMap K _ y) := fun _ _ => rfl
   have hsum := det_logDerivative_eq_sum κ ext hξ hD Δ (fun a x hx => by rw [hΔ]; exact hκ a x hx) τ
-  have hBase4 : (Matrix.of fun a i => Δ a (τ i) / algebraMap K (AlgebraicClosure K) (τ i)) = 1 := by
+  have hMatrixOne : (Matrix.of fun a i => Δ a (τ i) / algebraMap K (AlgebraicClosure K) (τ i)) = 1 := by
     ext a i
     rw [Matrix.of_apply, hΔ, hτ, Matrix.one_apply]
     split_ifs with h
-    · exact div_self ((map_ne_zero _).2 (hTauNonneg i))
+    · exact div_self ((map_ne_zero _).2 (hTauNe7 i))
     · exact zero_div _
-  rw [hBase4, Matrix.det_one] at hsum
+  rw [hMatrixOne, Matrix.det_one] at hsum
   refine ⟨?_, fun a₀ ha₀ hunit => ?_⟩
   · exact exists_one_le_valuation_of_sum_one O.valuation Finset.univ _ _
       (fun B => by rw [map_prod]; exact Finset.prod_le_one fun a _ => (hL a (B a)).1) hsum.symm
@@ -198,7 +198,7 @@ theorem exists_logJacobian_valuation_gt_one (ext : DerivationBasisExtensionality
       exact (mul_le_of_le_one_right' (Finset.prod_le_one fun a _ => (hL a (B a)).1)).trans_lt
         ((hL a₀ (B a₀)).2 ha₀ (hunit _))) hsum.symm
 
-end nonvanishingMinorIndex
+end IntermediateSpan
 
 end Frames2
 

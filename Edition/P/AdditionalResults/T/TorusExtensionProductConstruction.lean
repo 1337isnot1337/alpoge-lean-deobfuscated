@@ -78,7 +78,7 @@ def torusProduct : AbelianGroupModel K where
   base := A
   proj := fst _ _
   t := t
-  torusElement i := prodHomMulEquiv.symm.toMonoidHom.comp ((MonoidHom.inr _ _).comp (torusPointsEquiv t i).toMonoidHom)
+  embed16 i := prodHomMulEquiv.symm.toMonoidHom.comp ((MonoidHom.inr _ _).comp (torusPointsEquiv t i).toMonoidHom)
   baseChange6 {R S} _ _ i f u := by
     let h : Over.mk (specMap2 (f.comp i)) ⟶ Over.mk (specMap2 i) := Over.homMk (specMap2 f)
       (Spec.map_comp (CommRingCat.ofHom i) (CommRingCat.ofHom f)).symm
@@ -102,7 +102,7 @@ def torusProduct : AbelianGroupModel K where
       exact Prod.ext hP.symm rfl
     · rintro ⟨u, rfl⟩
       exact congrArg Prod.fst (prodHomMulEquiv.apply_symm_apply ((1 : _ ⟶ A.X), torusPointsEquiv t i u))
-  exists_local_section x := ⟨⊤, (⊤ : A.X.left.Opens).ι ≫ (lift (𝟙 A.X) (toUnit A.X ≫ η[splitTorus2 t K])).left, trivial, by
+  hLocal62 x := ⟨⊤, (⊤ : A.X.left.Opens).ι ≫ (lift (𝟙 A.X) (toUnit A.X ≫ η[splitTorus2 t K])).left, trivial, by
     change _ ≫ _ ≫ (fst A.X (splitTorus2 t K)).left = _
     rw [← Over.comp_left, lift_fst, Over.id_left, Category.comp_id]⟩
 

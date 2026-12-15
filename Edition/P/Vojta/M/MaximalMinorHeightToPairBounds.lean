@@ -77,12 +77,12 @@ private theorem logHeight_det_ratio_le {ν : Type} [Fintype ν] {m : ℕ} (B : M
   rw [logHeight₁_div_eq_logHeight]
   let R : Fin 2 → Matrix ν (Fin m) ℤ := ![R₁, R₂]
   let A : Fin 2 × (Fin m → ν) → ℤ := fun jPrime => ∏ t, R jPrime.1 (jPrime.2 t) t
-  have hWitness : ![(B * R₁.map ((↑) : ℤ → ℚ)).det, (B * R₂.map ((↑) : ℤ → ℚ)).det] =
+  have hDetVec : ![(B * R₁.map ((↑) : ℤ → ℚ)).det, (B * R₂.map ((↑) : ℤ → ℚ)).det] =
       fun j => ∑ σ, (((↑) : ℤ → ℚ) ∘ A) (j, σ) *
         (fun σ : Fin m → ν => (B.submatrix id σ).det) σ := by
     ext j
     fin_cases j <;> simp [A, R, det_mul_eq_sum_prod_submatrix_det]
-  rw [hWitness]
+  rw [hDetVec]
   refine (logHeight_linearMap_apply_le _ _).trans ?_
   have hA : logHeight (((↑) : ℤ → ℚ) ∘ A) ≤ Real.log ((K ^ m : ℕ) : ℝ) := by
     refine logHeight_int_vector_le A (K ^ m) (Nat.one_le_pow _ _ hK) fun jPrime => ?_
@@ -155,7 +155,7 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
       ∀ a l, padicNorm p (((B * (wittSubstitutionMatrix (m := m) e i).map ((↑) : ℤ → ℚ))⁻¹ * B) a l) ≤ 1 := by
   classical
   have hDetUnit2 : IsUnit (B.submatrix id I).det := isUnit_iff_ne_zero.mpr hI
-  have hCAux6 : ∀ a b, ((B.submatrix id I)⁻¹ * B) a (I b) = if a = b then 1 else 0 := by
+  have hInvMulEntry : ∀ a b, ((B.submatrix id I)⁻¹ * B) a (I b) = if a = b then 1 else 0 := by
     intro a b
     have h : ((B.submatrix id I)⁻¹ * B).submatrix id I = 1 := by
       have : ((B.submatrix id I)⁻¹ * B).submatrix id I =
@@ -170,23 +170,23 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
     intro a b
     apply Subtype.ext
     change ((((B.submatrix id I)⁻¹ * B) a (I b) : ℚ) : ℚ_[p]) = _
-    rw [hCAux6]
+    rw [hInvMulEntry]
     split_ifs <;> simp
-  have hLin2 : LinearIndependent (ZMod p) ((C'.map PadicInt.toZMod).submatrix id e.symm).row := by
+  have hRowsIndep : LinearIndependent (ZMod p) ((C'.map PadicInt.toZMod).submatrix id e.symm).row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg b
     have := congrFun hg (e (I b))
     simpa [row, hDelta12, Finset.sum_apply, apply_ite] using this
   have hc : ∀ c : ℕ, 0 < c → c ≤ card ν ^ 2 → (c : ZMod p) ≠ 0 := by
-    intro c hc0 hComparison5 h
+    intro c hc0 hcLt h
     rw [ZMod.natCast_eq_zero_iff] at h
     have := Nat.le_of_dvd hc0 h
     omega
-  obtain ⟨i, hi, hProp11⟩ := hWitt2 (ZMod p) m (card ν) _ hLin2 hc
+  obtain ⟨i, hi, hProp11⟩ := hWitt2 (ZMod p) m (card ν) _ hRowsIndep hc
   refine ⟨i, hi, ?_⟩
   let embMat : Matrix ν (Fin m) ℚ := (wittSubstitutionMatrix (m := m) e i).map ((↑) : ℤ → ℚ)
   let M' : Matrix (Fin m) (Fin m) ℤ_[p] := C' * (wittSubstitutionMatrix (m := m) e i).map ((↑) : ℤ → ℤ_[p])
-  have hFrob : (C'.map PadicInt.toZMod).submatrix id e.symm * (Matrix.of fun (l : Fin (card ν))
+  have hMulEq : (C'.map PadicInt.toZMod).submatrix id e.symm * (Matrix.of fun (l : Fin (card ν))
       (j : Fin m) => ((l : ℕ) : ZMod p) ^ (j : ℕ) * (i : ZMod p) ^ (l : ℕ)) =
       M'.map PadicInt.toZMod := by
     simp only [M']
@@ -197,14 +197,14 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
     simp [wittSubstitutionMatrix]
   have hunit : IsUnit M'.det := by
     have h0 : PadicInt.toZMod M'.det ≠ 0 := by
-      rw [RingHom.map_det, RingHom.mapMatrix_apply, ← hFrob]
+      rw [RingHom.map_det, RingHom.mapMatrix_apply, ← hMulEq]
       exact hProp11
     by_contra hUnit
     apply h0
     have hmem : M'.det ∈ IsLocalRing.maximalIdeal ℤ_[p] := (IsLocalRing.mem_maximalIdeal _).mpr hUnit
     rw [← PadicInt.ker_toZMod] at hmem
     exact hmem
-  have hMapEq12 : M'.map PadicInt.Coe.ringHom =
+  have hMapEq : M'.map PadicInt.Coe.ringHom =
       ((B.submatrix id I)⁻¹ * B * embMat).map (Rat.castHom ℚ_[p]) := by
     simp only [M']
     rw [Matrix.map_mul, Matrix.map_mul]
@@ -212,18 +212,18 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
   have hDetInvMul : ((B.submatrix id I)⁻¹ * B * embMat).det ≠ 0 := by
     intro h
     have h1 : PadicInt.Coe.ringHom M'.det = 0 := by
-      rw [RingHom.map_det, RingHom.mapMatrix_apply, hMapEq12, ← RingHom.mapMatrix_apply,
+      rw [RingHom.map_det, RingHom.mapMatrix_apply, hMapEq, ← RingHom.mapMatrix_apply,
         ← RingHom.map_det, h, map_zero]
     exact (hunit.map PadicInt.Coe.ringHom).ne_zero h1
-  have hMulDet : (B * embMat).det ≠ 0 := by
+  have hDetNe : (B * embMat).det ≠ 0 := by
     rw [Matrix.mul_assoc, det_mul] at hDetInvMul
     exact right_ne_zero_of_mul hDetInvMul
   have hX : ((B.submatrix id I)⁻¹ * B * embMat)⁻¹ * ((B.submatrix id I)⁻¹ * B) = (B * embMat)⁻¹ * B := by
     rw [Matrix.mul_assoc, Matrix.mul_inv_rev, nonsing_inv_nonsing_inv _ hDetUnit2, Matrix.mul_assoc,
       mul_nonsing_inv_cancel_left _ _ hDetUnit2]
-  refine ⟨hMulDet, fun a l => ?_⟩
+  refine ⟨hDetNe, fun a l => ?_⟩
   rw [← hX]
-  have hNSpec2 : IsUnit (((B.submatrix id I)⁻¹ * B * embMat).map (Rat.castHom ℚ_[p])).det := by
+  have hDetUnit : IsUnit (((B.submatrix id I)⁻¹ * B * embMat).map (Rat.castHom ℚ_[p])).det := by
     rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
     exact isUnit_iff_ne_zero.mpr ((map_ne_zero _).mpr hDetInvMul)
   have hXY : (((B.submatrix id I)⁻¹ * B * embMat)⁻¹ * ((B.submatrix id I)⁻¹ * B)).map
@@ -235,12 +235,12 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
     have h2 : ((B.submatrix id I)⁻¹ * B * embMat).map (Rat.castHom ℚ_[p]) *
         (M'⁻¹ * C').map PadicInt.Coe.ringHom =
           ((B.submatrix id I)⁻¹ * B).map (Rat.castHom ℚ_[p]) := by
-      rw [← hMapEq12, ← Matrix.map_mul, mul_nonsing_inv_cancel_left _ _ hunit]
+      rw [← hMapEq, ← Matrix.map_mul, mul_nonsing_inv_cancel_left _ _ hunit]
       ext a l
       rfl
     rw [← nonsing_inv_mul_cancel_left _ ((((B.submatrix id I)⁻¹ * B * embMat)⁻¹ *
-      ((B.submatrix id I)⁻¹ * B)).map (Rat.castHom ℚ_[p])) hNSpec2, h1, ← h2,
-      nonsing_inv_mul_cancel_left _ _ hNSpec2]
+      ((B.submatrix id I)⁻¹ * B)).map (Rat.castHom ℚ_[p])) hDetUnit, h1, ← h2,
+      nonsing_inv_mul_cancel_left _ _ hDetUnit]
   have h3 := congrFun (congrFun hXY a) l
   simp only [map_apply] at h3
   have h4 : ‖((((((B.submatrix id I)⁻¹ * B * embMat)⁻¹ * ((B.submatrix id I)⁻¹ * B)) a l : ℚ)) :
@@ -255,8 +255,8 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
 
 private theorem log_substitution_cost_le_cubic (m n : ℕ) (hm : m ≤ n) :
     m * Real.log n + m * Real.log ((2 ^ (3 * n ^ 2) : ℕ) : ℝ) ≤ 5 * (n : ℝ) ^ 3 := by
-  have hOneLe3 : (m : ℝ) ≤ n := by exact_mod_cast hm
-  have hLogN2 : Real.log n ≤ n := Real.log_le_self (Nat.cast_nonneg _)
+  have hmLeN : (m : ℝ) ≤ n := by exact_mod_cast hm
+  have hLogLeSelf : Real.log n ≤ n := Real.log_le_self (Nat.cast_nonneg _)
   have hLogN5 : 0 ≤ Real.log n := Real.log_natCast_nonneg _
   have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   have hLog2_3 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -270,34 +270,34 @@ private theorem log_substitution_cost_le_cubic (m n : ℕ) (hm : m ≤ n) :
     · simp [h]
     · have : (1 : ℝ) ≤ n := by exact_mod_cast h
       nlinarith
-  have t₁ : (m : ℝ) * Real.log n ≤ n * n := mul_le_mul hOneLe3 hLogN2 hLogN5 (Nat.cast_nonneg _)
+  have t₁ : (m : ℝ) * Real.log n ≤ n * n := mul_le_mul hmLeN hLogLeSelf hLogN5 (Nat.cast_nonneg _)
   have t₂ : (m : ℝ) * (3 * (n : ℝ) ^ 2 * Real.log 2) ≤ n * (3 * (n : ℝ) ^ 2 * 1) :=
-    mul_le_mul hOneLe3 (by gcongr) (by positivity) (Nat.cast_nonneg _)
+    mul_le_mul hmLeN (by gcongr) (by positivity) (Nat.cast_nonneg _)
   rw [hLogBound28]
   nlinarith
 
 theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
-  intro hPL hSubsetF hWitt2 ν _ m B hB
+  intro hPL hBound hWitt2 ν _ m B hB
   classical
   have hm : m ≤ card ν := by
     have := hB.fintype_card_le_finrank
     simpa [Module.finrank_fintype_fun_eq_card] using this
   choose I hISpec4 hBoundAt5 using fun w : Option Nat.Primes =>
-    hSubsetF ℚ ν (Fin m) (stages2.stageFactor w) (fun _ => 1) B (fun _ => one_ne_zero) hB
+    hBound ℚ ν (Fin m) (stages2.stageFactor w) (fun _ => 1) B (fun _ => one_ne_zero) hB
   have hLogBound28 : ∀ w, ratioMinorMatrix (fun _ : ν => (1 : ℚ)) B (I w) = B.submatrix id (I w) := by
     intro w
     ext a b
     simp [ratioMinorMatrix]
-  have hDetAux2 : ∀ w, (B.submatrix id (I w)).det ≠ 0 := fun w => by simpa [hLogBound28] using hISpec4 w
+  have hMinorDet : ∀ w, (B.submatrix id (I w)).det ≠ 0 := fun w => by simpa [hLogBound28] using hISpec4 w
   have hEntryLe : ∀ w a l, placeNorm w (((B.submatrix id (I w))⁻¹ * B) a l) ≤ 1 := by
     intro w a l
     have := hBoundAt5 w a l
     simp only [hLogBound28, div_one] at this
     rwa [hPL.1] at this
   let e : ν ≃ Fin (card ν) := Fintype.equivFin ν
-  let primeAux : ℕ → Option Nat.Primes := fun k => if h : k.Prime then some ⟨k, h⟩ else none
+  let primeOpt : ℕ → Option Nat.Primes := fun k => if h : k.Prime then some ⟨k, h⟩ else none
   let coord : Finset (Matrix ν (Fin m) ℤ) :=
-    (Finset.range (card ν ^ 2 + 1)).image fun k => columnSelectionMatrix (I (primeAux k))
+    (Finset.range (card ν ^ 2 + 1)).image fun k => columnSelectionMatrix (I (primeOpt k))
   let power : Finset (Matrix ν (Fin m) ℤ) :=
     (Finset.range (card ν ^ 2 + 1)).image fun i => wittSubstitutionMatrix e i
   have hbound : ∀ Q ∈ coord ∪ power, ∀ l i, |Q l i| ≤ 2 ^ (3 * card ν ^ 2) := by
@@ -312,11 +312,11 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
         positivity
     · obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hQ
       exact witt_substitution_entry_abs_le hm e k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) l i
-  have hHeightBound4 : ∀ Q ∈ coord ∪ power, ∀ a l,
+  have hHeightBound : ∀ Q ∈ coord ∪ power, ∀ a l,
       logHeight₁ (((B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B) a l) ≤ maximalMinorLogHeight B + 5 * card ν ^ 3 := by
     intro Q hQ a l
     rw [inv_mul_entry_eq_det_ratio]
-    have hUpdate : (Q.map ((↑) : ℤ → ℚ)).updateCol a (Pi.single l 1) =
+    have hUpdateCol : (Q.map ((↑) : ℤ → ℚ)).updateCol a (Pi.single l 1) =
         (Q.updateCol a (Pi.single l 1)).map ((↑) : ℤ → ℚ) := by
       ext l' j
       by_cases hj : j = a
@@ -326,7 +326,7 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
           simp
         · simp [hl]
       · simp [hj]
-    rw [hUpdate]
+    rw [hUpdateCol]
     have hK : 1 ≤ 2 ^ (3 * card ν ^ 2) := Nat.one_le_two_pow
     refine (logHeight_det_ratio_le B _ Q (2 ^ (3 * card ν ^ 2)) hK ?_ ?_).trans ?_
     · intro l' j
@@ -352,16 +352,16 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
       _ = 2 * card ν ^ 2 + 2 := by ring
   · intro Q hQ
     obtain ⟨hQ, hProp11⟩ := Finset.mem_filter.mp hQ
-    exact ⟨hbound Q hQ, hProp11, hHeightBound4 Q hQ⟩
-  · have hCoord : ∀ k ≤ card ν ^ 2, ∃ Q ∈ (coord ∪ power).filter
+    exact ⟨hbound Q hQ, hProp11, hHeightBound Q hQ⟩
+  · have hExistsQ : ∀ k ≤ card ν ^ 2, ∃ Q ∈ (coord ∪ power).filter
         (fun Q => (B * Q.map ((↑) : ℤ → ℚ)).det ≠ 0),
-        (∀ i l, placeNorm (primeAux k) (((B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B) i l) ≤ 1) ∧
-          (primeAux k = none → ∀ i, ∑ l, |Q l i| ≤ 1) := by
+        (∀ i l, placeNorm (primeOpt k) (((B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B) i l) ≤ 1) ∧
+          (primeOpt k = none → ∀ i, ∑ l, |Q l i| ≤ 1) := by
       intro k hk
-      refine ⟨columnSelectionMatrix (I (primeAux k)), Finset.mem_filter.mpr ⟨Finset.mem_union_left _
+      refine ⟨columnSelectionMatrix (I (primeOpt k)), Finset.mem_filter.mpr ⟨Finset.mem_union_left _
         (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (Nat.lt_succ_of_le hk), rfl⟩), ?_⟩, ?_, ?_⟩
       · rw [mul_column_selection_eq_submatrix]
-        exact hDetAux2 _
+        exact hMinorDet _
       · intro i l
         rw [mul_column_selection_eq_submatrix]
         exact hEntryLe _ i l
@@ -371,18 +371,18 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
         simp
     intro w
     rcases w with _ | q
-    · have := hCoord 0 (Nat.zero_le _)
-      simpa [primeAux, Nat.not_prime_zero] using this
+    · have := hExistsQ 0 (Nat.zero_le _)
+      simpa [primeOpt, Nat.not_prime_zero] using this
     · by_cases hQLe22 : (q : ℕ) ≤ card ν ^ 2
-      · have hw : primeAux q = some q := by
-          simp only [primeAux, q.2, dite_true]
+      · have hw : primeOpt q = some q := by
+          simp only [primeOpt, q.2, dite_true]
           exact congrArg some (Subtype.ext rfl)
-        have := hCoord q hQLe22
+        have := hExistsQ q hQLe22
         rw [hw] at this
         exact this
       · have : Fact (q : ℕ).Prime := ⟨q.2⟩
         obtain ⟨i, hi, hProp11, hint⟩ := exists_padic_witt_substitution hWitt2 e (q : ℕ) (by omega) B (I (some q))
-          (hDetAux2 _) fun a l => by
+          (hMinorDet _) fun a l => by
             have := hEntryLe (some q) a l
             simp only [placeNorm, Option.elim] at this
             exact_mod_cast this

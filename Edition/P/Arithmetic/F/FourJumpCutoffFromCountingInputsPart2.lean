@@ -18,11 +18,11 @@ theorem four_jump_cutoff_bound : FourJumpCutoffBound := by
   have pole : RationalRowTransformBound (jump2^[3] A)^[99 ^ (0 + 1)] :=
     t.pole s.mono k.ext k.slot_optional_label_card_le s.level _ _ _ _ (two_stage_lift_of_iterate_bound hA 0 fun _ => le_rfl) (loc _ fun _ => le_rfl).1.1
       (loc _ fun _ => le_rfl).2.1 (free _ fun _ => le_rfl) (bounded_extension_of_local t hA loc)
-  obtain ⟨⟨la, -⟩, va, -, -, -, -, -, -, -, -, -, -, -, cf, le, hbStep⟩ := (holds_above_iterate_one (holds_above_iterated_jump hA loc 3)).at h₃ (0 + 1)
+  obtain ⟨⟨la, -⟩, va, -, -, -, -, -, -, -, -, -, -, -, cf, le, hBound⟩ := (holds_above_iterate_one (holds_above_iterated_jump hA loc 3)).at h₃ (0 + 1)
   have top : ∀ b, jump2 (jump2^[3] A) b ≤ G' b := fun b => by
     rw [← Function.iterate_succ_apply' jump2 3 A]
     exact hG' b
   exact t.expTower s.mono _ _ (h₃.lift_of_iterate_bound (0 + 1) fun b => (h₃.iterate_le_of_le_ninety_nine (by norm_num) b).trans (top b)) la va cf
-    le pole hbStep
+    le pole hBound
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

@@ -159,7 +159,7 @@ theorem exists_symmetry_of_theta_transform (d : 2 ∣ r) (z : r ≠ 0) (T : Rati
   refine ⟨M, ⟨⟨Equiv.ofBijective π (Finite.injective_iff_bijective.1 inj), fun b => expPiI (ψ b),
     fun b => ?_, fun b b' h => (k b b' 4).1 h, fun y b => rfl⟩, ?_⟩, e⟩
   · obtain ⟨u, hu⟩ := h₃ _ (level_smul_bounded_mem_lattice b z)
-    obtain ⟨v, hWitness⟩ :=
+    obtain ⟨v, hvSpec⟩ :=
       mem_lattice_iff_exists_int_pair.1 (level_smul_bounded_mem_lattice (π b) z)
     have : r * rationalSymplecticPairing (intPairToRat3 (l b)) (boundedToRationalPair (π b)) =
       ((l b).1 ⬝ᵥ v.2 - (l b).2 ⬝ᵥ v.1 : ℤ) := by
@@ -168,7 +168,7 @@ theorem exists_symmetry_of_theta_transform (d : 2 ∣ r) (z : r ≠ 0) (T : Rati
         rw [rationalSymplecticPairing, rationalSymplecticPairing, Prod.smul_fst, Prod.smul_snd, dotProduct_smul,
           dotProduct_smul, nsmul_eq_mul,
           nsmul_eq_mul, mul_sub]
-      rw [this, hWitness]
+      rw [this, hvSpec]
       simp [rationalSymplecticPairing, intPairToRat3, dotProduct]
     refine phase_pow_eq_one_of_integral_multiple _ _ (u + r ^ 2 * ((l b).1 ⬝ᵥ (l b).2) - r *
       ((l b).1 ⬝ᵥ v.2 - (l b).2 ⬝ᵥ v.1)) ?_
@@ -311,7 +311,7 @@ theorem exists_partial_theta_inversion (s : IsPeriodMatrix Ω) (i : Fin g) :
     · have := s.2.posSemidef.dotProduct_mulVec_nonneg (x + l.re • Pi.single i 1)
       positivity
   have c₀ : (-Complex.I * τ) ^ (1 / 2 : ℂ) ≠ 0 := by simp [τ₀]
-  have exceptionRateNNReal : ∀ z, thetaSeries3 W (z - (z i / τ) • (Ω *ᵥ e - e)) =
+  have hCorrectionEq : ∀ z, thetaSeries3 W (z - (z i / τ) • (Ω *ᵥ e - e)) =
       (-Complex.I * τ) ^ (1 / 2 : ℂ) * expPiI (z i ^ 2 / τ) * thetaSeries3 Ω z := fun z => by
     rw [theta_series_eq_sum_jacobi_theta S _ i, theta_series_eq_sum_jacobi_theta s _ i, ← tsum_mul_left]
     refine tsum_congr fun m => ?_
@@ -348,7 +348,7 @@ theorem exists_partial_theta_inversion (s : IsPeriodMatrix Ω) (i : Fin g) :
   have z₂ : W *ᵥ p + q = z - (z i / τ) • (Ω *ᵥ e - e) := by
     rw [z₁, add_div, mul_div_cancel_right₀ _ τ₀, w₁, hz, mulVec_add, mulVec_smul]
     module
-  rw [← hz, z₂, exceptionRateNNReal, mul_assoc, mul_left_comm, ← mul_assoc (expPiI _), ← exp_pi_i_add]
+  rw [← hz, z₂, hCorrectionEq, mul_assoc, mul_left_comm, ← mul_assoc (expPiI _), ← exp_pi_i_add]
   congr 3
   simp only [add_dotProduct, dotProduct_sub, dotProduct_smul, smul_dotProduct, e₁, e₁', e₂,
     smul_eq_mul, z₁]

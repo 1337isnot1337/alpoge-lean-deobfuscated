@@ -22,10 +22,10 @@ private theorem aeval_smul_of_homogeneous {R T σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_rep_eq_zero_iff_of_homogeneous2 {k : Type} [Field k] {r : ℕ} {ι : Type}
@@ -50,8 +50,7 @@ private theorem aeval_aeval_eq_aeval_bind {A : Type} [CommRing A] [Algebra S.k A
     aeval (fun l => aeval z (a l)) F = aeval z (bind₁ a (map (algebraMap S.k S.E) F)) := by
   rw [aeval_bind₁, aeval_map_algebraMap]
 
-theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)}
-    (h : S.specialisations P = H) :
+theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.specialisations P = H) :
     S.specialisationStabilizer P = H := by
   ext b
   rw [S.mem_stabilizer_iff2 P b]
@@ -65,8 +64,7 @@ theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddS
     rw [h] at hp ⊢
     exact H.add_mem hp hb
 
-theorem eval_eq_zero_of_specialises {Z : S.G.RationalPoint2 K₀} {p : S.G.RationalPoint2 S.E} {ζ : Fin (S.r + 1) →
-    K₀} {x : Fin (S.r + 1) → S.E}
+theorem eval_eq_zero_of_specialises {Z : S.G.RationalPoint2 K₀} {p : S.G.RationalPoint2 S.E} {ζ : Fin (S.r + 1) → K₀} {x : Fin (S.r + 1) → S.E}
     {o : Fin (S.r + 1)} (hDataZ : Z.Has2 ζ) (hp : p.Has2 x) (hζ : ζ o = 1) (hx : x o = 1) (h : Z.Specialises2 S.E p)
     {F : MvPolynomial (Fin (S.r + 1)) S.E} (hF : aeval ζ F = 0) : eval x F = 0 := by
   rw [eval_eq_aeval_self]
@@ -74,7 +72,7 @@ theorem eval_eq_zero_of_specialises {Z : S.G.RationalPoint2 K₀} {p : S.G.Ratio
 
 theorem exists_specialisation_correspondence {Z : S.G.RationalPoint2 K₀} {ζ : Fin (S.r + 1) → K₀} {o : Fin (S.r + 1)} (hDataZ : Z.Has2 ζ)
     (hζ : ζ o = 1) {p : S.G.RationalPoint2 S.E} {x : Fin (S.r + 1) → S.E} (hp : p.Has2 x) (hx : x o = 1)
-    (hZPow : Z.Specialises2 S.E p) : ∃ J : AddSubgroup (S.G.RationalPoint2 K₀ × S.G.RationalPoint2 S.E),
+    (hSpecialises10 : Z.Specialises2 S.E p) : ∃ J : AddSubgroup (S.G.RationalPoint2 K₀ × S.G.RationalPoint2 S.E),
       (∀ (Q : S.G.RationalPoint2 K₀) (a : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E),
         Q.Has2 (fun l => aeval ζ (a l)) → ∀ b, S.ω.Λ b = ∅ → eval x (a b) ≠ 0 →
           ∃ q : S.G.RationalPoint2 S.E, q.Has2 (fun l => eval x (a l)) ∧ (Q, q) ∈ J) ∧
@@ -84,28 +82,28 @@ theorem exists_specialisation_correspondence {Z : S.G.RationalPoint2 K₀} {ζ :
   classical
   set ψ := (aeval ζ : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] K₀).rangeRestrict
   have hψ : Function.Surjective ψ := AlgHom.rangeRestrict_surjective _
-  have hSumCoord : ∀ F, ((ψ F : K₀)) = aeval ζ F := fun F => rfl
-  have hKer : ∀ F ∈ RingHom.ker ψ, (aeval x : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E) F = 0 := by
+  have hPsiEval : ∀ F, ((ψ F : K₀)) = aeval ζ F := fun F => rfl
+  have hKerEval : ∀ F ∈ RingHom.ker ψ, (aeval x : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E) F = 0 := by
     intro F hF
     rw [RingHom.mem_ker] at hF
-    have h0 : aeval ζ F = 0 := by rw [← hSumCoord, hF]; rfl
+    have h0 : aeval ζ F = 0 := by rw [← hPsiEval, hF]; rfl
     rw [← eval_eq_aeval_self]
-    exact eval_eq_zero_of_specialises S hDataZ hp hζ hx hZPow h0
-  let φ := (Ideal.Quotient.liftₐ (RingHom.ker ψ) (aeval x) hKer).comp
+    exact eval_eq_zero_of_specialises S hDataZ hp hζ hx hSpecialises10 h0
+  let φ := (Ideal.Quotient.liftₐ (RingHom.ker ψ) (aeval x) hKerEval).comp
     (Ideal.quotientKerAlgEquivOfSurjective hψ).symm.toAlgHom
   have hφ : ∀ F, φ (ψ F) = eval x F := by
     intro F
     have he : (Ideal.quotientKerAlgEquivOfSurjective hψ).symm (ψ F) = Ideal.Quotient.mk _ F := by
       rw [AlgEquiv.symm_apply_eq]; rfl
-    change Ideal.Quotient.liftₐ (RingHom.ker ψ) (aeval x) hKer
+    change Ideal.Quotient.liftₐ (RingHom.ker ψ) (aeval x) hKerEval
       ((Ideal.quotientKerAlgEquivOfSurjective hψ).symm (ψ F)) = eval x F
     rw [he, Ideal.Quotient.liftₐ_apply]
     rfl
-  obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling (K := K₀) (L := S.E) (Subalgebra.val _) Subtype.val_injective φ
+  obtain ⟨J, hJProp, -⟩ := S.exists_coupling (K := K₀) (L := S.E) (Subalgebra.val _) Subtype.val_injective φ
   have hb : ∀ Q q, (Q, q) ∈ J → ∃ a : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E,
       Q.Has2 (fun l => aeval ζ (a l)) ∧ q.Has2 fun l => eval x (a l) := by
     intro Q q hQq
-    obtain ⟨z, hQz, hqz⟩ := (hIndexJ Q q).1 hQq
+    obtain ⟨z, hQz, hqz⟩ := (hJProp Q q).1 hQq
     choose a ha using fun l => hψ (z l)
     refine ⟨a, ?_, ?_⟩
     · convert hQz using 2 with l
@@ -113,17 +111,17 @@ theorem exists_specialisation_correspondence {Z : S.G.RationalPoint2 K₀} {ζ :
     · convert hqz using 2 with l
       rw [← ha l, hφ]
   refine ⟨J, ?_, hb, ?_⟩
-  · intro Q a hQ b hNonneg6 hNonzero
+  · intro Q a hQ b hB hNonzero
     have heq : ∀ i, aeval (fun l => eval x (a l)) (S.ρ i) = 0 := by
       intro i
       have h0 := importedLogForms.RationalPoint2.Has2.satisfies_equations S.homogeneous hQ i
       rw [aeval_aeval_eq_aeval_bind] at h0
-      have h1 := eval_eq_zero_of_specialises S hDataZ hp hζ hx hZPow h0
+      have h1 := eval_eq_zero_of_specialises S hDataZ hp hζ hx hSpecialises10 h0
       rw [eval_eq_aeval_self, ← aeval_aeval_eq_aeval_bind] at h1
       exact h1
     obtain ⟨q, hq⟩ : ∃ q : S.G.RationalPoint2 S.E, q.Has2 fun l => eval x (a l) :=
-      importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous heq ⟨b, hNonneg6, hNonzero⟩
-    refine ⟨q, hq, (hIndexJ Q q).2 ⟨fun l => ψ (a l), ?_, ?_⟩⟩
+      importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous heq ⟨b, hB, hNonzero⟩
+    refine ⟨q, hq, (hJProp Q q).2 ⟨fun l => ψ (a l), ?_, ?_⟩⟩
     · exact hQ
     · convert hq using 2 with l
       exact hφ (a l)
@@ -134,7 +132,7 @@ theorem exists_specialisation_correspondence {Z : S.G.RationalPoint2 K₀} {ζ :
     rw [aeval_rep_eq_zero_iff_of_homogeneous2 hQ hF] at h0
     rw [aeval_rep_eq_zero_iff_of_homogeneous2 hq hF]
     have h1 : aeval ζ (bind₁ a F) = 0 := by rw [aeval_bind₁]; exact h0
-    have h2 := eval_eq_zero_of_specialises S hDataZ hp hζ hx hZPow h1
+    have h2 := eval_eq_zero_of_specialises S hDataZ hp hζ hx hSpecialises10 h1
     rw [eval_eq_aeval_self, aeval_bind₁] at h2
     exact h2
 
@@ -178,10 +176,10 @@ theorem exists_homogeneous_coords_of_generated {ζ : Fin (S.r + 1) → K₀} {o 
       aeval ζ s ≠ 0 ∧ y * aeval ζ s = aeval ζ p := by
     intro y
     have hy : y ∈ IntermediateField.adjoin S.E (Set.range ζ) := by rw [hgen]; exact IntermediateField.mem_top
-    obtain ⟨u, hu, v, hWitness, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hy
-    rw [Algebra.adjoin_range_eq_range_aeval] at hu hWitness
+    obtain ⟨u, hu, v, hV, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hy
+    rw [Algebra.adjoin_range_eq_range_aeval] at hu hV
     obtain ⟨p, rfl⟩ := hu
-    obtain ⟨s, rfl⟩ := hWitness
+    obtain ⟨s, rfl⟩ := hV
     by_cases hs : aeval ζ s = 0
     · exact ⟨0, 1, by simp, by simp [hs]⟩
     · exact ⟨p, s, hs, div_mul_cancel₀ _ hs⟩
@@ -209,22 +207,22 @@ theorem exists_specialisation_nonvanishing {Z : S.G.RationalPoint2 K₀} {ζ : F
   classical
   by_contra hcon
   push_neg at hcon
-  have hClosed4 : S.zariskiDominated (S.specialisations Z) Z := (S.locus_vanishing_iff_specialises Z Z).2 (by intro q e hq h0; exact h0)
-  have hXPoly : (X o * F).IsHomogeneous (1 + d) := (isHomogeneous_X _ o).mul hF
-  have hEvalZero : ∀ p ∈ S.specialisations Z, aeval p.1.rep (X o * F) = 0 := by
+  have hSelf : S.zariskiDominated (S.specialisations Z) Z := (S.locus_vanishing_iff_specialises Z Z).2 (by intro q e hq h0; exact h0)
+  have hHomog : (X o * F).IsHomogeneous (1 + d) := (isHomogeneous_X _ o).mul hF
+  have hVanish : ∀ p ∈ S.specialisations Z, aeval p.1.rep (X o * F) = 0 := by
     intro p hp
     by_cases hpo : p.1.rep o = 0
     · simp [hpo]
     · have hx : p.Has2 ((p.1.rep o)⁻¹ • p.1.rep) := (importedLogForms.RationalPoint2.has_rep p).smul (inv_ne_zero hpo)
       have h1 := hcon p hp _ hx (by simp [hpo])
-      rw [aeval_rep_eq_zero_iff_of_homogeneous2 hx hXPoly, map_mul, ← eval_eq_aeval_self S _ F, h1, mul_zero]
-  have h1 := hClosed4 (X o * F) _ hXPoly hEvalZero
-  rw [aeval_rep_eq_zero_iff_of_homogeneous2 hDataZ hXPoly, map_mul, aeval_X, hζ, one_mul] at h1
+      rw [aeval_rep_eq_zero_iff_of_homogeneous2 hx hHomog, map_mul, ← eval_eq_aeval_self S _ F, h1, mul_zero]
+  have h1 := hSelf (X o * F) _ hHomog hVanish
+  rw [aeval_rep_eq_zero_iff_of_homogeneous2 hDataZ hHomog, map_mul, aeval_X, hζ, one_mul] at h1
   exact h h1
 
 theorem exists_coords_translate_specialises {Z : S.G.RationalPoint2 K₀} {ζ : Fin (S.r + 1) → K₀} {o : Fin (S.r + 1)} (hDataZ : Z.Has2 ζ)
     (hζ : ζ o = 1) {p : S.G.RationalPoint2 S.E} {x : Fin (S.r + 1) → S.E} (hp : p.Has2 x) (hx : x o = 1)
-    (hZPow : Z.Specialises2 S.E p) (c : S.G.RationalPoint2 S.E) : ∃ w : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E,
+    (hSpecialises10 : Z.Specialises2 S.E p) (c : S.G.RationalPoint2 S.E) : ∃ w : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E,
       (Z + S.const K₀ c).Has2 (fun l => aeval ζ (w l)) ∧ (p + c).Has2 fun l => eval x (w l) := by
   classical
   set y := (-c : S.G.RationalPoint2 S.E).1.rep
@@ -232,34 +230,34 @@ theorem exists_coords_translate_specialises {Z : S.G.RationalPoint2 K₀} {ζ : 
   obtain ⟨j, l₀, hjl⟩ := S.G.complete S.E p (-c) x y hp hy
   let w : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E := fun l =>
     bind₁ (Sum.elim X fun m => C (y m)) (map (algebraMap S.k S.E) (S.G.law j l))
-  have hRealization : ∀ {A : Type} [Field A] [Algebra S.k A] [Algebra S.E A] [IsScalarTower S.k S.E A]
+  have hGeneric : ∀ {A : Type} [Field A] [Algebra S.k A] [Algebra S.E A] [IsScalarTower S.k S.E A]
       (z : Fin (S.r + 1) → A) (l : Fin (S.r + 1)),
       aeval z (w l) = aeval (Sum.elim z fun m => algebraMap S.E A (y m)) (S.G.law j l) := by
     intro A _ _ _ _ z l
-    have hFun : (fun t => aeval z (Sum.elim X (fun m => C (y m)) t)) = Sum.elim z fun m => algebraMap S.E A (y m) := by
+    have hElimEq : (fun t => aeval z (Sum.elim X (fun m => C (y m)) t)) = Sum.elim z fun m => algebraMap S.E A (y m) := by
       funext t
       cases t <;> simp
-    simp only [w, aeval_bind₁, aeval_map_algebraMap, hFun]
-  have hEvalComp5 : ∀ l, eval x (w l) = aeval (Sum.elim x y) (S.G.law j l) := by
+    simp only [w, aeval_bind₁, aeval_map_algebraMap, hElimEq]
+  have hEvalLaw : ∀ l, eval x (w l) = aeval (Sum.elim x y) (S.G.law j l) := by
     intro l
-    (rw [eval_eq_aeval_self, hRealization]) <;> rfl
+    (rw [eval_eq_aeval_self, hGeneric]) <;> rfl
   have hc' : (S.const K₀ (-c)).Has2 fun m => algebraMap S.E K₀ (y m) :=
     S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E K₀) hy
   have hNonzero : aeval (Sum.elim ζ fun m => algebraMap S.E K₀ (y m)) (S.G.law j l₀) ≠ 0 := by
     intro h0
-    rw [← hRealization] at h0
-    exact hjl (by rw [← hEvalComp5]; exact eval_eq_zero_of_specialises S hDataZ hp hζ hx hZPow h0)
+    rw [← hGeneric] at h0
+    exact hjl (by rw [← hEvalLaw]; exact eval_eq_zero_of_specialises S hDataZ hp hζ hx hSpecialises10 h0)
   refine ⟨w, ?_, ?_⟩
   · have h1 : (Z - S.const K₀ (-c)).Has2 fun l =>
         aeval (Sum.elim ζ fun m => algebraMap S.E K₀ (y m)) (S.G.law j l) :=
       S.G.sound K₀ Z (S.const K₀ (-c)) _ _ hDataZ hc' j l₀ hNonzero
     rw [map_neg, sub_neg_eq_add] at h1
     convert h1 using 2 with l
-    exact hRealization ζ l
+    exact hGeneric ζ l
   · have h1 : (p - -c).Has2 fun l => aeval (Sum.elim x y) (S.G.law j l) := S.G.sound S.E p (-c) x y hp hy j l₀ hjl
     rw [sub_neg_eq_add] at h1
     convert h1 using 2 with l
-    exact hEvalComp5 l
+    exact hEvalLaw l
 
 theorem map_has_coords_bind {Z Ψ : S.G.RationalPoint2 K₀} {ζ : Fin (S.r + 1) → K₀} (hDataZ : Z.Has2 ζ) (f : K₀ →ₐ[S.E] K₀)
     {w : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.E}

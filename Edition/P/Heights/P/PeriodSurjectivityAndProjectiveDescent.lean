@@ -27,9 +27,9 @@ theorem perm_apply_eq_of_fixes_torsion {w : ι → AlgebraicClosure ℚ} (n : w 
 theorem chain_of_normal {F : Type} [Field F] (γ : F ≃+* F) {ξ midPoint z z' : ι → F} (a : ∃ c : F, c ≠ 0 ∧ midPoint = c • z') (b : ∃ c : F, c ≠ 0 ∧ midPoint = c • (γ ∘ ξ)) (d : ∃ c : F, c ≠ 0 ∧ ξ = c • z) :
     ∃ c : F, c ≠ 0 ∧ z' = c • (γ ∘ z) := by
   obtain ⟨a, a0, rfl⟩ := a
-  obtain ⟨b, prodB, e⟩ := b
+  obtain ⟨b, hb, e⟩ := b
   obtain ⟨d, d0, rfl⟩ := d
-  refine ⟨a⁻¹ * (b * γ d), by simp [a0, prodB, d0], funext fun i => ?_⟩
+  refine ⟨a⁻¹ * (b * γ d), by simp [a0, hb, d0], funext fun i => ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq₀ a0]
   simpa [mul_assoc] using congrFun e i
 end CanonicalHeights2.P.PeriodsAndProjectiveDescent

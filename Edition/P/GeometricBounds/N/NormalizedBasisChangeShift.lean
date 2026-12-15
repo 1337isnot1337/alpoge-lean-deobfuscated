@@ -37,24 +37,24 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
     (hD' : D.IsNormalizedBasisChange D.order_nonpos_and_gap_encard_eq β D') (h : Fin (2 * g)) (hh : h.1 ∉ D.order_nonpos_and_gap_encard_eq) :
     (2 * g - h.1 < n → D'.residualTerm h.1 = D.residualTerm h.1) ∧
       (2 * g - h.1 = n → (2 * g : ℕ) * D'.residualTerm h.1 = (2 * g : ℕ) * D.residualTerm h.1 - (D.top + n : ℕ) * β h) := by
-  obtain ⟨hBetaZero, hStandardPrime, hData3, Φ, ⟨hΦ, hMulEq⟩, hermitian_pairing_neg_left⟩ := hD'
+  obtain ⟨hBetaZero, hStandardPrime, hData, Φ, ⟨hΦ, hMulEq⟩, hPairingNeg⟩ := hD'
   have hTwoGUnit : IsUnit ((2 * g : ℕ) : R) :=
     is_unit_nat_cast_of_le_of_small hSmallUnit5 (by omega) (le_trans (by omega) (Nat.le_self_pow (by norm_num) _))
-  have hAux : ∀ m : ℤ, (Φ (single (-(2 * g : ℕ) : ℤ) 1) - single (-(2 * g : ℕ) : ℤ) 1).coeff m =
+  have hCoeffSingle : ∀ m : ℤ, (Φ (single (-(2 * g : ℕ) : ℤ) 1) - single (-(2 * g : ℕ) : ℤ) 1).coeff m =
       -∑ h' : Fin (2 * g), β h' * (Φ (D.f h')).coeff m := by
     intro m
-    have := congrArg (fun y : R⸨X⸩ => y.coeff m) hermitian_pairing_neg_left
+    have := congrArg (fun y : R⸨X⸩ => y.coeff m) hPairingNeg
     simp only [SaturatedFiltration.subst_computed_inputs, map_add, map_sum, algEquiv_smul, h2g, HahnSeries.coeff_add, HahnSeries.coeff_sum,
       HahnSeries.coeff_smul, smul_eq_mul] at this
     rw [HahnSeries.coeff_sub]
     linear_combination this
-  have hEvalZero : ∀ h' : Fin (2 * g), ∀ m < -(h'.1 : ℤ), (Φ (D.f h')).coeff m = 0 :=
+  have hCoeffVanish : ∀ h' : Fin (2 * g), ∀ m < -(h'.1 : ℤ), (Φ (D.f h')).coeff m = 0 :=
     fun h' m hm => (coeff_map_of_leading_one hΦ (-(h'.1 : ℤ)) _ (basis_coeff_eq_zero_of_lt_neg hE h'.1)).1 m hm
   have hy : ∀ m < -((2 * g : ℕ) : ℤ), (single (-((2 * g : ℕ) : ℤ)) (1 : R)).coeff m = 0 :=
     fun m hm => HahnSeries.coeff_single_of_ne (by omega)
 
   set s : R⸨X⸩ := single 1 1 with hsDef2
-  have hStep17 : ∀ m : ℕ, 1 ≤ m → m ≤ n → ∀ m' : ℤ, m' < (m : ℤ) + 1 → (Φ s - s).coeff m' = 0 := by
+  have hCoeffZero : ∀ m : ℕ, 1 ≤ m → m ≤ n → ∀ m' : ℤ, m' < (m : ℤ) + 1 → (Φ s - s).coeff m' = 0 := by
     intro m hm1 hmn
     induction m, hm1 using Nat.le_induction with
     | base =>
@@ -70,13 +70,13 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
       rcases lt_or_eq_of_le (show m' ≤ (m : ℤ) + 1 by omega) with hlt | rfl
       · exact ih' m' hlt
       have hc := (AutomorphismFirstVariation.first_coeff_of_auto_sub_id Φ hΦ m (by exact_mod_cast hm1) ih' _ _ hy).2
-      rw [hAux, HahnSeries.coeff_single_same, mul_one] at hc
+      rw [hCoeffSingle, HahnSeries.coeff_single_same, mul_one] at hc
       have hsum : ∑ h' : Fin (2 * g), β h' * (Φ (D.f h')).coeff (-((2 * g : ℕ) : ℤ) + m) = 0 := by
         refine Finset.sum_eq_zero fun h' _ => ?_
         by_cases hb : β h' = 0
         · rw [hb, zero_mul]
         · have : ¬ 2 * g - h'.1 < n := fun hlt => hb (hβ h' hlt)
-          rw [hEvalZero h' _ (by have := h'.2; omega), mul_zero]
+          rw [hCoeffVanish h' _ (by have := h'.2; omega), mul_zero]
       rw [hsum, neg_zero] at hc
       have ha : (Φ s).coeff ((m : ℤ) + 1) = 0 := by
         have h0 : ((2 * g : ℕ) : R) * (Φ s).coeff ((m : ℤ) + 1) = 0 := by
@@ -87,32 +87,32 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
         exact (hTwoGUnit.mul_right_eq_zero).mp h0
       rw [HahnSeries.coeff_sub, ha, HahnSeries.coeff_single_of_ne (by omega), sub_zero]
 
-  have hPrimePowLe := hStep17 n hn le_rfl
+  have hBase := hCoeffZero n hn le_rfl
   have htop : D.top ∈ D.order_nonpos_and_gap_encard_eq := by
     have hNonzero : D.order_nonpos_and_gap_encard_eq.Nonempty := Finset.card_pos.mp (by rw [hD.card]; exact hg)
-    obtain ⟨i, hi, his2⟩ := Finset.exists_mem_eq_sup D.order_nonpos_and_gap_encard_eq hNonzero id
+    obtain ⟨i, hi, hiMax⟩ := Finset.exists_mem_eq_sup D.order_nonpos_and_gap_encard_eq hNonzero id
     unfold SaturatedFiltration.top
-    rw [his2]
+    rw [hiMax]
     exact hi
   have hle : ∀ i ∈ D.order_nonpos_and_gap_encard_eq, i ≤ D.top := fun i hi => Finset.le_sup (f := id) hi
-  have hWeightSpan : D'.top = D.top := by unfold SaturatedFiltration.top; rw [hData3]
-  have hhAux := h.2
+  have hTopEq : D'.top = D.top := by unfold SaturatedFiltration.top; rw [hData]
+  have hHSecond := h.2
   set J := D.top + 2 * g - h.1 with hJDef3
-  have hJNotMem3 : J ∉ D.order_nonpos_and_gap_encard_eq := fun hIndexJ => by have := hle J hIndexJ; omega
-  have hEPrime : D'.IsAdmissibleZeta := AdmissibleBasisChange.admissible_zeta_of_equivariant_basis_changes hS hD hE hStandardPrime hData3 ⟨hΦ, hMulEq⟩
-  have hImageMem18 : Φ (D.f J) ∈ D'.ring := by
+  have hJNotMem : J ∉ D.order_nonpos_and_gap_encard_eq := fun hJMem => by have := hle J hJMem; omega
+  have hDPrime : D'.IsAdmissibleZeta := AdmissibleBasisChange.admissible_zeta_of_equivariant_basis_changes hS hD hE hStandardPrime hData ⟨hΦ, hMulEq⟩
+  have hPhiMem : Φ (D.f J) ∈ D'.ring := by
     rw [← hMulEq]
     exact Subalgebra.mem_map.mpr ⟨D.f J, Algebra.subset_adjoin ⟨J, rfl⟩, rfl⟩
-  have hFRel : (D.f J).coeff (-(J : ℤ)) = 1 := by
-    have := hD.coeffSingle J hJNotMem3 J hJNotMem3
+  have hCoeffOne : (D.f J).coeff (-(J : ℤ)) = 1 := by
+    have := hD.coeffSingle J hJNotMem J hJNotMem
     simpa using this
-  obtain ⟨hMapOrder, hJComparison⟩ := coeff_map_of_leading_one hΦ (-(J : ℤ)) (D.f J) (basis_coeff_eq_zero_of_lt_neg hE J)
-  rw [hFRel] at hJComparison
-  have hδ := AutomorphismFirstVariation.first_coeff_of_auto_sub_id Φ hΦ n (by exact_mod_cast hn) hPrimePowLe (-(J : ℤ)) (D.f J) (basis_coeff_eq_zero_of_lt_neg hE J)
+  obtain ⟨hMapOrder, hPhiCoeff⟩ := coeff_map_of_leading_one hΦ (-(J : ℤ)) (D.f J) (basis_coeff_eq_zero_of_lt_neg hE J)
+  rw [hCoeffOne] at hPhiCoeff
+  have hδ := AutomorphismFirstVariation.first_coeff_of_auto_sub_id Φ hΦ n (by exact_mod_cast hn) hBase (-(J : ℤ)) (D.f J) (basis_coeff_eq_zero_of_lt_neg hE J)
   simp only [← hsDef2] at hδ
-  have hExp : 2 * g - h.1 ≤ n → (Φ (D.f J)).coeff (-(D.top : ℤ)) = D'.residualTerm h.1 := by
+  have hTopCoeff : 2 * g - h.1 ≤ n → (Φ (D.f J)).coeff (-(D.top : ℤ)) = D'.residualTerm h.1 := by
     intro hw
-    have hb := ((hS.hReduce R g D' hStandardPrime).1 (Φ (D.f J))).mp hImageMem18
+    have hb := ((hS.hReduce R g D' hStandardPrime).1 (Φ (D.f J))).mp hPhiMem
     have hsupp : Function.support (fun l : ℕ => (Φ (D.f J)).coeff (-(l : ℤ)) • D'.f l) ⊆
         ↑(Finset.range (J + 1)) := by
       intro l hl
@@ -125,15 +125,15 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
     have hc := congrArg (fun y : R⸨X⸩ => y.coeff (-(D.top : ℤ))) hb
     simp only [HahnSeries.coeff_sum, HahnSeries.coeff_smul, smul_eq_mul] at hc
     rw [hc, Finset.sum_eq_single J]
-    · rw [hJComparison, one_mul]
-      simp only [SaturatedFiltration.residualTerm, hWeightSpan]
+    · rw [hPhiCoeff, one_mul]
+      simp only [SaturatedFiltration.residualTerm, hTopEq]
       rfl
-    · intro l hl hLamJ
-      have hlBound2 : l < J := by simp only [Finset.mem_range] at hl; omega
+    · intro l hl hlCond
+      have hlLtJ : l < J := by simp only [Finset.mem_range] at hl; omega
       by_cases hlg : l ∈ D.order_nonpos_and_gap_encard_eq
-      · rw [hStandardPrime.zero l (hData3 ▸ hlg), HahnSeries.coeff_zero, mul_zero]
+      · rw [hStandardPrime.zero l (hData ▸ hlg), HahnSeries.coeff_zero, mul_zero]
       by_cases hlt : l < D.top
-      · rw [basis_coeff_eq_zero_of_lt_neg hEPrime l _ (by omega), mul_zero]
+      · rw [basis_coeff_eq_zero_of_lt_neg hDPrime l _ (by omega), mul_zero]
       have hlt' : D.top < l := by
         rcases lt_or_eq_of_le (not_lt.mp hlt) with h' | h'
         · exact h'
@@ -142,18 +142,18 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
         have := hδ.1 (-(l : ℤ)) (by omega)
         rw [HahnSeries.coeff_sub] at this
         exact sub_eq_zero.mp this
-      rw [h1, hD.coeffSingle J hJNotMem3 l hlg]
+      rw [h1, hD.coeffSingle J hJNotMem l hlg]
       simp [show l ≠ J by omega]
-    · intro hJEq5
-      simp at hJEq5
+    · intro hFalse
+      simp at hFalse
   have hCoeffDecomp : (Φ (D.f J)).coeff (-(D.top : ℤ)) = D.residualTerm h.1 + (Φ (D.f J) - D.f J).coeff (-(D.top : ℤ)) := by
     rw [HahnSeries.coeff_sub, SaturatedFiltration.residualTerm]
     ring
   refine ⟨fun hlt => ?_, fun heq => ?_⟩
-  · rw [← hExp (by omega), hCoeffDecomp, hδ.1 _ (by omega), add_zero]
+  · rw [← hTopCoeff (by omega), hCoeffDecomp, hδ.1 _ (by omega), add_zero]
   have ha : ((2 * g : ℕ) : R) * (Φ s).coeff ((n : ℤ) + 1) = β h := by
-    have hc := (AutomorphismFirstVariation.first_coeff_of_auto_sub_id Φ hΦ n (by exact_mod_cast hn) hPrimePowLe _ _ hy).2
-    rw [hAux, HahnSeries.coeff_single_same, mul_one] at hc
+    have hc := (AutomorphismFirstVariation.first_coeff_of_auto_sub_id Φ hΦ n (by exact_mod_cast hn) hBase _ _ hy).2
+    rw [hCoeffSingle, HahnSeries.coeff_single_same, mul_one] at hc
     have hsum : ∑ h' : Fin (2 * g), β h' * (Φ (D.f h')).coeff (-((2 * g : ℕ) : ℤ) + n) = β h := by
       rw [Finset.sum_eq_single h]
       · have he : -((2 * g : ℕ) : ℤ) + n = -(h.1 : ℤ) := by omega
@@ -165,14 +165,14 @@ theorem normalized_change_coord_shift (hS : FiltrationProperties) {D D' : Satura
         · have : ¬ 2 * g - h'.1 < n := fun hlt => hb (hβ h' hlt)
           have hne' : h'.1 ≠ h.1 := fun e => hNonzero (Fin.ext e)
           have := h'.2
-          rw [hEvalZero h' _ (by omega), mul_zero]
+          rw [hCoeffVanish h' _ (by omega), mul_zero]
       · intro habs
         exact absurd (Finset.mem_univ h) habs
     rw [hsum, ← hsDef2] at hc
     push_cast at hc ⊢
     linear_combination hc
-  have hNotConstant : J = D.top + n := by omega
-  rw [← hExp (by omega), hCoeffDecomp, show -(D.top : ℤ) = -(J : ℤ) + (n : ℤ) by omega, hδ.2, hFRel, ← ha, hNotConstant]
+  have hJEq : J = D.top + n := by omega
+  rw [← hTopCoeff (by omega), hCoeffDecomp, show -(D.top : ℤ) = -(J : ℤ) + (n : ℤ) by omega, hδ.2, hCoeffOne, ← ha, hJEq]
   push_cast
   ring
 

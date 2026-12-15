@@ -66,7 +66,7 @@ theorem half_theta_translate_double_period (h : IsPeriodMatrix Ω) {u l : Ration
   ring
 
 theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily Ω Ω' φ N) (hPeriod12 : IsPeriodMatrix Ω)
-    (hPeriodLower : IsPeriodMatrix Ω') : ∃ T : ι → RealCoordinatePair n → RealCoordinatePair n',
+    (hPeriodTarget : IsPeriodMatrix Ω') : ∃ T : ι → RealCoordinatePair n → RealCoordinatePair n',
     (∀ i a, T i (rationalToRealPair a) = rationalToRealPair (φ i a)) ∧ ∀ u : ι → RationalCoordinatePair n',
       (∀ i, 2 • u i ∈ integerLattice2 n') →
       IsThetaForm Ω 1 (fun a => ∏ i, twisted_translate 1 (rationalToRealPair (u i)) (theta7 Ω')
@@ -83,15 +83,15 @@ theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily �
       simp only [hT, symplectic_real_pair_cast]
       exact_mod_cast h.sum a b) x y
   refine ⟨fun i => T i, hT, fun u hu => ⟨IsThetaForm.abelianProd hPeriod12 (l := fun _ => 1) (fun _ =>
-    hPeriodLower)
-    (fun _ => hPeriodLower.theta_is_theta_form.twisted_translate hPeriodLower _) (fun i =>
+    hPeriodTarget)
+    (fun _ => hPeriodTarget.theta_is_theta_form.twisted_translate hPeriodTarget _) (fun i =>
       (T i).toLinearMap) A (fun i x => denseRange_real_pair_cast.induction_on
       (p := fun x => periodMap Ω' (T i x) = A i *ᵥ periodMap Ω x) x
       (isClosed_eq (by unfold periodMap complexifyVector; fun_prop) (by
         unfold periodMap complexifyVector; fun_prop)) fun a => by
         rw [hT, hA]) (by simpa using s), fun l => funext fun x => ?_⟩⟩
   obtain ⟨w, hw⟩ := exists_rational_pair_of_torsion (lattice_cast_is_torsion l)
-  have hWidthBound := mem_lattice_iff_real_int_pair.2 ⟨l, hw⟩
+  have hMemAux := mem_lattice_iff_real_int_pair.2 ⟨l, hw⟩
   rw [twisted_translate, ← s, ← hw, ← real_pair_cast_nsmul, Complex.ofReal_sum,
     Finset.mul_sum,
     show ∀ f : ι → ℂ, expPiI (∑ i, f i) = ∏ i, expPiI (f i) from fun f => by
@@ -99,7 +99,7 @@ theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily �
   refine Finset.prod_congr rfl fun i _ => ?_
   beta_reduce
   rw [map_add, hT, map_nsmul, mul_smul]
-  exact congrFun (half_theta_translate_double_period hPeriodLower (hu i) (h.den i w hWidthBound)) _
+  exact congrFun (half_theta_translate_double_period hPeriodTarget (hu i) (h.den i w hMemAux)) _
 
 noncomputable def algebraicThetaTranslate2 (E : ℚ → RationalAlgebraicClosure) (θ : RationalCoordinatePair n →
     RationalAlgebraicClosure) (b a : RationalCoordinatePair n) : RationalAlgebraicClosure := E (rationalSymplecticPairing b a) * θ (a + b)
@@ -312,7 +312,7 @@ theorem exists_conjugate_theta_realization (h : IsPeriodMatrix Ω) (σ : RingAut
   obtain ⟨Ω', F, s, f, k⟩ :=
     Torsion7.exists_rational_conjugate_theta_lifts (siegel_reindex2 q.symm h) σ
   refine ⟨_, _, siegel_reindex2 q s, signed_theta_section_reindex q f, fun N hN => ?_⟩
-  obtain ⟨U, u1, hLeMul3⟩ := k N hN
+  obtain ⟨U, u1, hU⟩ := k N hN
   have m : ∀ a, N • a ∈ integerLattice2 n → N • reindexRatPair q.symm a ∈ integerLattice2 _ :=
     fun a ha => by
     rw [← map_nsmul]
@@ -321,9 +321,9 @@ theorem exists_conjugate_theta_realization (h : IsPeriodMatrix Ω) (σ : RingAut
     reindex_rat_pair_mem_lattice _ (u1 _ (reindex_rat_pair_mem_lattice _ hl)), fun a ha =>
     ⟨?_, fun b hb => ?_⟩⟩
   · rw [← theta_reindex q.symm]
-    refine (hLeMul3 _ (m a ha)).1.trans (congrArg F ?_)
+    refine (hU _ (m a ha)).1.trans (congrArg F ?_)
     exact (reindex_real_pair_symm q.symm _).symm
-  · rw [← symplectic_reindex_rat_pair q.symm, (hLeMul3 _ (m a ha)).2 _ (m b hb)]
+  · rw [← symplectic_reindex_rat_pair q.symm, (hU _ (m a ha)).2 _ (m b hb)]
     simp only [LinearMap.comp_apply, symplectic_reindex_rat_pair]
 
 theorem theta_model_of_action_and_inertia {c : ℂ} {θ : RationalCoordinatePair n →
@@ -340,12 +340,12 @@ theorem theta_model_of_action_and_inertia {c : ℂ} {θ : RationalCoordinatePair
     have : Algebra.IsAlgebraic ℚ QBar := AlgebraicClosure.isAlgebraic ℚ
     exact (Algebra.IsAlgebraic.cardinalMk_le_max ℚ QBar).trans (by simp))
   obtain ⟨σ, hσ⟩ := exists_complex_aut_of_countable_field e e'
-  obtain ⟨Ω', F, s, ⟨f1, f2⟩, hCombined3⟩ := exists_conjugate_theta_realization h.sg σ
+  obtain ⟨Ω', F, s, ⟨f1, f2⟩, hSpec⟩ := exists_conjugate_theta_realization h.sg σ
   refine ⟨Ω', (σ c)⁻¹ • F, s, ⟨f1.smul _, fun b hb => (f2 b hb).imp fun ε q =>
     ⟨q.1, funext fun a => by
     have := congrFun q.2 a
     simp only [twisted_translate, Pi.smul_apply, smul_eq_mul] at this ⊢
-    linear_combination (σ c)⁻¹ * this⟩⟩, fun N hN => (hCombined3 N hN).imp fun U q => ⟨q.1, fun a ha =>
+    linear_combination (σ c)⁻¹ * this⟩⟩, fun N hN => (hSpec N hN).imp fun U q => ⟨q.1, fun a ha =>
       ⟨?_, fun b hb => by rw [← hσ, h.ex, (q.2 a ha).2 b hb]⟩⟩⟩
   rw [Pi.smul_apply, ← (q.2 a ha).1, h.hFourier, map_mul, hσ, smul_eq_mul,
     inv_mul_cancel_left₀ ((map_ne_zero σ).2 hc)]

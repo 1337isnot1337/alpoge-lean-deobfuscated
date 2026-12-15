@@ -221,12 +221,12 @@ theorem normalized_pow_le_abs_eval_zero_right {a b δ : ℕ} {Φ : MvPolynomial 
   push_cast at h2
   rwa [abs_pow] at h2
 
-theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ} (ha : 0 < a) (hab : a ≤ b) (hPowLe : a + b < δ)
+theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ} (ha : 0 < a) (hab : a ≤ b) (hSumLt5 : a + b < δ)
     (hDeltaLe10 : δ ≤ k) (hKLe10 : K ≤ k) (hμ : 0 < μ) (hβ : 0 < β) (hDeltaMuLe : (δ : ℝ) * μ ≤ a * K + e)
     (hExpLe13 : e + 4 * ((max δ b : ℕ) : ℝ) / k ≤ μ * (sqrtDegreeSum a b δ + β))
     (hN : AuxiliaryConstructionExists a b δ k K e μ) (hC : PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q)
     {Φ : MvPolynomial (Fin 2) ℤ} (hΦ : Data2 a b δ Φ) {x y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0)
-    (hm : evalBinary Φ x y ≠ 0) (hLBound2 : 1 ≤ binaryCoeffNorm Φ) (hJLe8 : (J₀ : ℝ) + 1 ≤ Real.log (weightedPairHeight a b x y))
+    (hm : evalBinary Φ x y ≠ 0) (hOneLe66 : 1 ≤ binaryCoeffNorm Φ) (hJLe8 : (J₀ : ℝ) + 1 ≤ Real.log (weightedPairHeight a b x y))
     (hQ : (Q : ℝ) * Real.log (binaryCoeffNorm Φ) ≤ Real.log (weightedPairHeight a b x y))
     (hLogLe23 : 1 + Real.log (binaryCoeffNorm Φ) ≤ Real.log (weightedPairHeight a b x y))
     (i : Fin 2) (hai : a ≤ wt a b i) (hib : wt a b i ≤ b)
@@ -253,16 +253,16 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
     push_neg at hc
     have := Real.log_nonpos hXPos3.le hc.le
     linarith
-  have hLogHeightNonneg : 0 ≤ Real.log (binaryCoeffNorm Φ) := Real.log_nonneg hLBound2
-  have hHeightXLe : integerLogHeight x ≤ a * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsXLePow
-  have hHeightYLe : integerLogHeight y ≤ b * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsYLePow
+  have hLogNonneg77 : 0 ≤ Real.log (binaryCoeffNorm Φ) := Real.log_nonneg hOneLe66
+  have hLogYLe : integerLogHeight x ≤ a * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsXLePow
+  have hChartLe : integerLogHeight y ≤ b * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsYLePow
   have hAbsEvalPos : 0 < |(evalBinary Φ x y : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 hm)
   have hSqrtNonneg6 : 0 ≤ sqrtDegreeSum a b δ := Real.sqrt_nonneg _
   have hAbsEvalLePow : |(evalBinary Φ x y : ℝ)| ≤ X ^ δ := by
     rw [← Real.rpow_natCast]
     exact hSmall17.trans (Real.rpow_le_rpow_of_exponent_le hX1 (by linarith))
-  have hHeightAux3 : integerLogHeight (evalBinary Φ x y) ≤ δ * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsEvalLePow
-  have hLogM : integerLogHeight (evalBinary Φ x y) ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX := by
+  have hChartStrict : integerLogHeight (evalBinary Φ x y) ≤ δ * logX := hLogXEq ▸ integer_log_height_le_of_abs_le_pow2 hX1 hAbsEvalLePow
+  have hTauDef : integerLogHeight (evalBinary Φ x y) ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX := by
     rw [integer_log_height_eq_log_abs_of_ne_zero4 hm, hLogXEq, ← Real.log_rpow hXPos3]
     exact Real.log_le_log hAbsEvalPos hSmall17
   obtain ⟨B, hBEq⟩ : ∃ B : ℝ, B = ((max δ b : ℕ) : ℝ) := ⟨_, rfl⟩
@@ -280,21 +280,21 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
     rw [hJEq]
     linarith
   obtain ⟨s, hsEq⟩ : ∃ s : ℝ, s = logX / J := ⟨_, rfl⟩
-  obtain ⟨τ, hDiffAt⟩ : ∃ τ : Fin 3 → ℝ, τ = fun l => integerLogHeight (binaryEvalTriple Φ x y l) / J := ⟨_, rfl⟩
+  obtain ⟨τ, hTauMul⟩ : ∃ τ : Fin 3 → ℝ, τ = fun l => integerLogHeight (binaryEvalTriple Φ x y l) / J := ⟨_, rfl⟩
   obtain ⟨γ, hGammaEq⟩ : ∃ γ : ℝ, γ = s * ((wt a b i : ℝ) * K + e) - (s * δ - τ 2) * μ := ⟨_, rfl⟩
   have hsMulJ : s * J = logX := by rw [hsEq, div_mul_cancel₀ _ hJNeZero]
-  have hTauEstimate2 : ∀ l, τ l * J = integerLogHeight (binaryEvalTriple Φ x y l) := fun l => by rw [hDiffAt, div_mul_cancel₀ _ hJNeZero]
+  have hCoordLog : ∀ l, τ l * J = integerLogHeight (binaryEvalTriple Φ x y l) := fun l => by rw [hTauMul, div_mul_cancel₀ _ hJNeZero]
   have hzZero : binaryEvalTriple Φ x y 0 = x := rfl
   have hzOne : binaryEvalTriple Φ x y 1 = y := rfl
   have hz2 : binaryEvalTriple Φ x y 2 = evalBinary Φ x y := rfl
   have hzb : ∀ l, integerLogHeight (binaryEvalTriple Φ x y l) ≤ B * logX := by
     intro l
     fin_cases l
-    · exact hHeightXLe.trans (mul_le_mul_of_nonneg_right (hab'.trans hbLeB) hLogXNonneg)
-    · exact hHeightYLe.trans (mul_le_mul_of_nonneg_right hbLeB hLogXNonneg)
-    · exact hHeightAux3.trans (mul_le_mul_of_nonneg_right hDeltaLeB hLogXNonneg)
+    · exact hLogYLe.trans (mul_le_mul_of_nonneg_right (hab'.trans hbLeB) hLogXNonneg)
+    · exact hChartLe.trans (mul_le_mul_of_nonneg_right hbLeB hLogXNonneg)
+    · exact hChartStrict.trans (mul_le_mul_of_nonneg_right hDeltaLeB hLogXNonneg)
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => by
-    rw [hDiffAt]
+    rw [hTauMul]
     exact div_nonneg (Real.log_nonneg (le_max_left _ _)) hJPos.le
   obtain ⟨D, hD0, hDProp, hND⟩ := hN Φ hΦ
   have hCoordNeZero : (![x, y] i : ℤ) ≠ 0 := by fin_cases i <;> assumption
@@ -307,7 +307,7 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
     intro j f
     simp only [hJoint4, eval_mul, eval_C, eval_X]
     rw [hzi, hSigmaMulEqAbs]
-  have hWeightedHeight : integerLogHeight |(![x, y] i : ℤ)| = (wt a b i : ℝ) * logX := by
+  have hProdLe : integerLogHeight |(![x, y] i : ℤ)| = (wt a b i : ℝ) * logX := by
     rw [integer_log_height_eq_log_abs_of_ne_zero4 (abs_ne_zero.2 hCoordNeZero), Int.cast_abs, abs_abs, hWitness, Real.log_pow, hLogXEq]
   have hwB : ((wt a b i : ℕ) : ℝ) ≤ B := (by exact_mod_cast hib : ((wt a b i : ℕ) : ℝ) ≤ b).trans hbLeB
   have hwa : (a : ℝ) ≤ ((wt a b i : ℕ) : ℝ) := by exact_mod_cast hai
@@ -325,7 +325,7 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
   have hKPos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   have hGammaAddInvLe : γ + 1 / (k : ℝ) ≤ (K : ℝ) * ((wt a b i : ℝ) * logX / J) := by
     have e1 : (γ + 1 / (k : ℝ)) * J = logX * ((wt a b i : ℝ) * K + e) - (logX * δ - integerLogHeight (evalBinary Φ x y)) * μ + J / k := by
-      have h := hTauEstimate2 2
+      have h := hCoordLog 2
       rw [hz2] at h
       rw [hGammaEq, ← hsMulJ, ← h]
       ring
@@ -333,14 +333,13 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
       rw [mul_assoc, div_mul_cancel₀ _ hJNeZero]
       ring
     have g1 : logX * (e + 4 * B / k) ≤ logX * (μ * (sqrtDegreeSum a b δ + β)) := mul_le_mul_of_nonneg_left hExpLe13 hLogXNonneg
-    have g2 : integerLogHeight (evalBinary Φ x y) * μ ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX * μ :=
-        mul_le_mul_of_nonneg_right hLogM hμ.le
+    have g2 : integerLogHeight (evalBinary Φ x y) * μ ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX * μ := mul_le_mul_of_nonneg_right hTauDef hμ.le
     have hJDivK : J / k = logX * (4 * B / k) := by rw [hJEq]; ring
     refine le_of_mul_le_mul_right ?_ hJPos
     rw [e1, e2, hJDivK]
     linarith
   have hProdNeZero : x * y * evalBinary Φ x y * D ≠ 0 := mul_ne_zero (mul_ne_zero (mul_ne_zero hx hy) hm) hD0
-  have hBaseEq : integerLogHeight (x * y * evalBinary Φ x y * D) ≤ k * J := by
+  have hTauScaled : integerLogHeight (x * y * evalBinary Φ x y * D) ≤ k * J := by
     have h1 := integer_log_height_mul_le4 (x * y * evalBinary Φ x y) D
     have h2 := integer_log_height_mul_le4 (x * y) (evalBinary Φ x y)
     have h3 := integer_log_height_mul_le4 x y
@@ -351,14 +350,14 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
     linarith
   obtain ⟨p, hp, hpM, hkp, hF⟩ := hC J (binaryEvalTriple Φ x y) (graphRelationPoly Φ) (hJoint4 i σ) (fun _ _ => K) τ (fun _ => γ)
     (x * y * evalBinary Φ x y * D) (by linarith)
-    (fun l => ⟨(hTauEstimate2 l).ge, by
-      rw [hDiffAt]
+    (fun l => ⟨(hCoordLog l).ge, by
+      rw [hTauMul]
       rw [div_le_iff₀ hJPos]
       have := hzb l
       rw [hJEq]
       linarith⟩)
     (fun j => ⟨⟨(graph_relation_total_degree_le ha hb (by omega) hΦ.iso j).trans hDeltaLe10, fun d => by
-      have h1 := integer_log_height_le_log_of_abs_le3 hLBound2 (abs_graph_relation_coeff_le_padded_tensor Φ hLBound2 d j)
+      have h1 := integer_log_height_le_log_of_abs_le3 hOneLe66 (abs_graph_relation_coeff_le_padded_tensor Φ hOneLe66 d j)
       have h2 : (Q : ℝ) * integerLogHeight ((graphRelationPoly Φ j).coeff d) ≤ Q * Real.log (binaryCoeffNorm Φ) :=
         mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
       linarith⟩, by
@@ -380,36 +379,36 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
         exact hJPos.le⟩, hKLe10, by
         rw [hEvalJoint]
         exact abs_pos.2 hCoordNeZero, by
-        rw [hEvalJoint, hWeightedHeight, hJEq]
+        rw [hEvalJoint, hProdLe, hJEq]
         have := mul_le_mul_of_nonneg_right hwB hLogXNonneg
         linarith⟩,
       fun f f' h => absurd (Subsingleton.elim f f') h, hGammaNonneg, by
-        rw [Fintype.sum_unique, hEvalJoint, hWeightedHeight]
+        rw [Fintype.sum_unique, hEvalJoint, hProdLe]
         exact hGammaAddInvLe⟩)
-    hProdNeZero hBaseEq
+    hProdNeZero hTauScaled
   have hs0 : 0 ≤ s := by rw [hsEq]; exact div_nonneg hLogXNonneg hJPos.le
-  have heSmall : ∀ l, ∀ c : ℕ, integerLogHeight (binaryEvalTriple Φ x y l) ≤ c * logX → τ l ≤ c * s := fun l c h => by
-    rw [hDiffAt, hsEq, ← mul_div_assoc]
+  have hFormExists : ∀ l, ∀ c : ℕ, integerLogHeight (binaryEvalTriple Φ x y l) ≤ c * logX → τ l ≤ c * s := fun l c h => by
+    rw [hTauMul, hsEq, ← mul_div_assoc]
     exact (div_le_div_iff_of_pos_right hJPos).2 h
-  obtain ⟨F, hFAux2, hDenNeZero⟩ := hND i σ x y hσ hx hy hm p hp hkp hpM s τ hs0 (hTauNonneg 0) (heSmall 0 a hHeightXLe) (hTauNonneg 1)
-    (heSmall 1 b hHeightYLe) (hTauNonneg 2) (heSmall 2 δ hHeightAux3)
-  rw [← hGammaEq] at hFAux2
-  exact hDenNeZero (hF F hFAux2)
+  obtain ⟨F, hFormSpec, hSumXNeZero⟩ := hND i σ x y hσ hx hy hm p hp hkp hpM s τ hs0 (hTauNonneg 0) (hFormExists 0 a hLogYLe) (hTauNonneg 1)
+    (hFormExists 1 b hChartLe) (hTauNonneg 2) (hFormExists 2 δ hChartStrict)
+  rw [← hGammaEq] at hFormSpec
+  exact hSumXNeZero (hF F hFormSpec)
 
 end Liouville
 
 open Liouville in
 theorem parameters_imply_lower_bound : AuxiliaryConstructionImpliesWeightedBound := by
-  intro a b δ n k K J₀ Q e μ ha hab hPowLe hG hN hC Φ hΦ x y hm hX
+  intro a b δ n k K J₀ Q e μ ha hab hSumLt5 hG hN hC Φ hΦ x y hm hX
   obtain ⟨hGParam, hDeltaLe10, hKLe10, hμ, hDeltaMuLe, hExpLe13⟩ := hG
   have hb : 0 < b := lt_of_lt_of_le ha hab
   have hβ : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
   have hPhiNeZero : Φ ≠ 0 := by
     rintro rfl
     exact hm (by simp [evalBinary])
-  have hLBound2 : 1 ≤ binaryCoeffNorm Φ := one_le_padded_tensor_of_ne_zero2 hPhiNeZero
-  have hLogHeightNonneg : 0 ≤ Real.log (binaryCoeffNorm Φ) := Real.log_nonneg hLBound2
-  have hQMulLogNonneg : (0 : ℝ) ≤ Q * Real.log (binaryCoeffNorm Φ) := mul_nonneg (Nat.cast_nonneg _) hLogHeightNonneg
+  have hOneLe66 : 1 ≤ binaryCoeffNorm Φ := one_le_padded_tensor_of_ne_zero2 hPhiNeZero
+  have hLogNonneg77 : 0 ≤ Real.log (binaryCoeffNorm Φ) := Real.log_nonneg hOneLe66
+  have hQMulLogNonneg : (0 : ℝ) ≤ Q * Real.log (binaryCoeffNorm Φ) := mul_nonneg (Nat.cast_nonneg _) hLogNonneg77
   have hJZeroNonneg2 : (0 : ℝ) ≤ J₀ := Nat.cast_nonneg _
   push_cast at hX
   have hJLe8 : (J₀ : ℝ) + 1 ≤ Real.log (weightedPairHeight a b x y) := by linarith
@@ -439,14 +438,12 @@ theorem parameters_imply_lower_bound : AuxiliaryConstructionImpliesWeightedBound
   push_neg at hcon
   by_cases hxy : |(y : ℝ)| ^ ((1 : ℝ) / b) ≤ |(x : ℝ)| ^ ((1 : ℝ) / a)
   · have hHeightEqXPow : weightedPairHeight a b x y = |(x : ℝ)| ^ ((1 : ℝ) / a) := max_eq_left hxy
-    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ
-        hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 0
+    refine false_of_eval_le_of_parameters ha hab hSumLt5 hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hOneLe66 hJLe8 hQ hLogLe23 0
       le_rfl hab ?_ hcon
     show |(x : ℝ)| = weightedPairHeight a b x y ^ a
     rw [hHeightEqXPow, one_div, Real.rpow_inv_natCast_pow (abs_nonneg _) ha.ne']
   · have hHeightEqYPow : weightedPairHeight a b x y = |(y : ℝ)| ^ ((1 : ℝ) / b) := max_eq_right (not_le.1 hxy).le
-    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ
-        hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 1
+    refine false_of_eval_le_of_parameters ha hab hSumLt5 hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hOneLe66 hJLe8 hQ hLogLe23 1
       hab le_rfl ?_ hcon
     show |(y : ℝ)| = weightedPairHeight a b x y ^ b
     rw [hHeightEqYPow, one_div, Real.rpow_inv_natCast_pow (abs_nonneg _) hb.ne']

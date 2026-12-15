@@ -33,11 +33,11 @@ theorem exists_extended_automorphism_action : ∃ act : (k ≃ₐ[F] k) →* (L 
       (h₁ := AlgHom.ext fun c => h c) (h₂ := AlgHom.ext fun x => by simp)
   have hmul (s t : k ≃ₐ[F] k) : φ (s * t) = (φ s).comp (φ t) :=
     ext _ _ fun c => by simp only [hφ, AlgHom.comp_apply, AlgEquiv.mul_apply]
-  have hBase4 : φ 1 = AlgHom.id K L := ext _ _ fun c => by simp only [hφ, AlgEquiv.one_apply, AlgHom.id_apply]
-  have inv (s : k ≃ₐ[F] k) : (φ s).comp (φ s⁻¹) = AlgHom.id K L := by rw [← hmul, mul_inv_cancel, hBase4]
-  have inv' (s : k ≃ₐ[F] k) : (φ s⁻¹).comp (φ s) = AlgHom.id K L := by rw [← hmul, inv_mul_cancel, hBase4]
+  have hPhiOne : φ 1 = AlgHom.id K L := ext _ _ fun c => by simp only [hφ, AlgEquiv.one_apply, AlgHom.id_apply]
+  have inv (s : k ≃ₐ[F] k) : (φ s).comp (φ s⁻¹) = AlgHom.id K L := by rw [← hmul, mul_inv_cancel, hPhiOne]
+  have inv' (s : k ≃ₐ[F] k) : (φ s⁻¹).comp (φ s) = AlgHom.id K L := by rw [← hmul, inv_mul_cancel, hPhiOne]
   exact ⟨{ toFun s := AlgEquiv.ofAlgHom (φ s) (φ s⁻¹) (inv s) (inv' s)
-           map_one' := AlgEquiv.ext fun x => DFunLike.congr_fun hBase4 x
+           map_one' := AlgEquiv.ext fun x => DFunLike.congr_fun hPhiOne x
            map_mul' s t := AlgEquiv.ext fun x => DFunLike.congr_fun (hmul s t) x }, hφ⟩
 
 variable (F K k L) in
@@ -63,8 +63,7 @@ private theorem act_smul (s : k ≃ₐ[F] k) (c : k) (x : L) : act s (c • x) =
 private theorem repr_automorphism_action (s : k ≃ₐ[F] k) (u : L) :
     (baseChangeBasis F K k L).repr (act s u) =
       Finsupp.mapRange s (map_zero s) ((baseChangeBasis F K k L).repr u) := by
-  suffices act s u = Finsupp.linearCombination k (baseChangeBasis F K k L) (Finsupp.mapRange s (map_zero s)
-      ((baseChangeBasis F K k L).repr u)) by
+  suffices act s u = Finsupp.linearCombination k (baseChangeBasis F K k L) (Finsupp.mapRange s (map_zero s) ((baseChangeBasis F K k L).repr u)) by
     rw [this, Module.Basis.repr_linearCombination]
   conv_lhs => rw [← (baseChangeBasis F K k L).linearCombination_repr u]
   simp [Finsupp.linearCombination_apply, Finsupp.sum_mapRange_index, map_finsuppSum,

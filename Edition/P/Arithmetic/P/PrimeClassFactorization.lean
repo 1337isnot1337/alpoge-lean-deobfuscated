@@ -48,8 +48,7 @@ theorem finsum_factorization_log {n : ℕ} (hn : n ≠ 0) :
     (Function.support fun q : Nat.Primes => (n.factorization q : ℝ) * Real.log (q : ℕ)).Finite ∧
       ∑ᶠ q : Nat.Primes, (n.factorization q : ℝ) * Real.log (q : ℕ) = Real.log n := by
   have hs : (Function.support fun q : Nat.Primes => (n.factorization q : ℝ) * Real.log (q : ℕ)) ⊆
-      ↑(n.primeFactors.preimage (fun q : Nat.Primes => (q : ℕ)) (Function.Injective.injOn (f := fun q : Nat.Primes =>
-          (q : ℕ)) fun _ _ h => Subtype.ext h)) := by
+      ↑(n.primeFactors.preimage (fun q : Nat.Primes => (q : ℕ)) (Function.Injective.injOn (f := fun q : Nat.Primes => (q : ℕ)) fun _ _ h => Subtype.ext h)) := by
     intro q hq
     rw [Finset.mem_coe]
     refine Finset.mem_preimage.mpr ?_
@@ -162,72 +161,69 @@ theorem prime_dvd_classFactor {p : ℕ} (hp : p.Prime) (h : p ∣ coordinateSubm
   rw [Finsupp.filter_apply, if_pos ⟨hp, hc⟩, Finsupp.tsub_apply] at h1 ⊢
   exact ⟨hc, by omega, rfl⟩
 
-theorem spec (d : φ → ℤ) (hb : b ≠ 0) (ha : a f ≠ 0) (hDf2 : d f ≠ 0)
+theorem spec (d : φ → ℤ) (hb : b ≠ 0) (ha : a f ≠ 0) (hdNeZero8 : d f ≠ 0)
     (hd : ∀ q : Nat.Primes, ¬ ((q : ℕ) : ℤ) ∣ d (cls q)) :
     0 < (coordinateSubmodule cls a b f : ℤ) ∧
       reducedNumerator3 cls a b f * coordinateSubmodule cls a b f * b = reducedDenominator3 cls a b f * a f ∧
       modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f) * reducedDenominator3 cls a b f * d f +
           bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f) * coordinateSubmodule cls a b f = 1 ∧
-      integerLogHeight (coordinateSubmodule cls a b f) ≤ integerLogHeight (a f) ∧
-          integerLogHeight (reducedNumerator3 cls a b f) ≤ integerLogHeight (a f) ∧
+      integerLogHeight (coordinateSubmodule cls a b f) ≤ integerLogHeight (a f) ∧ integerLogHeight (reducedNumerator3 cls a b f) ≤ integerLogHeight (a f) ∧
       integerLogHeight (reducedDenominator3 cls a b f) ≤ integerLogHeight b ∧
       integerLogHeight (modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤ integerLogHeight (a f) ∧
-      integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤
-          integerLogHeight b + integerLogHeight (d f) + 1 := by
+      integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤ integerLogHeight b + integerLogHeight (d f) + 1 := by
   have hu := factor_group_pos cls a b f
   have hu' : (0 : ℤ) < coordinateSubmodule cls a b f := by exact_mod_cast hu
   have hCoordDvd : (coordinateSubmodule cls a b f : ℤ) ∣ a f := Int.ofNat_dvd_left.mpr (factor_group_dvd ha)
-  have hKappaBound : classQuotient cls a b f * coordinateSubmodule cls a b f = a f := Int.ediv_mul_cancel hCoordDvd
+  have hMulEq : classQuotient cls a b f * coordinateSubmodule cls a b f = a f := Int.ediv_mul_cancel hCoordDvd
   have hg : 0 < denominatorGcd cls a b f := Int.gcd_pos_of_ne_zero_right _ hb
   have hg' : ((denominatorGcd cls a b f : ℕ) : ℤ) ≠ 0 := by exact_mod_cast hg.ne'
   have hA : reducedNumerator3 cls a b f * denominatorGcd cls a b f = classQuotient cls a b f :=
     Int.ediv_mul_cancel (Int.gcd_dvd_left _ _)
   have hB : reducedDenominator3 cls a b f * denominatorGcd cls a b f = b := Int.ediv_mul_cancel (Int.gcd_dvd_right _ _)
-  have hQuotNeZero : classQuotient cls a b f ≠ 0 := by
+  have hFiberNeZero : classQuotient cls a b f ≠ 0 := by
     rintro h0
-    rw [h0, zero_mul] at hKappaBound
-    exact ha hKappaBound.symm
+    rw [h0, zero_mul] at hMulEq
+    exact ha hMulEq.symm
   have hB0 : reducedDenominator3 cls a b f ≠ 0 := by
     rintro h0
     rw [h0, zero_mul] at hB
     exact hb hB.symm
   have heq : reducedNumerator3 cls a b f * coordinateSubmodule cls a b f * b = reducedDenominator3 cls a b f * a f := by
     apply mul_right_cancel₀ hg'
-    linear_combination ((coordinateSubmodule cls a b f : ℤ) * b) * hA - a f * hB + b * hKappaBound
+    linear_combination ((coordinateSubmodule cls a b f : ℤ) * b) * hA - a f * hB + b * hMulEq
   have hcop : IsCoprime (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f : ℤ) := by
     rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_eq_natAbs, Int.natAbs_natCast]
     refine Nat.Coprime.symm (Nat.coprime_of_dvd fun p hp hpu hpDvdProduct => ?_)
-    obtain ⟨hc, hlt, hSlice⟩ := prime_dvd_classFactor hp hpu
+    obtain ⟨hc, hlt, hPSpec⟩ := prime_dvd_classFactor hp hpu
     rw [Int.natAbs_mul] at hpDvdProduct
-    rcases (Nat.Prime.dvd_mul hp).mp hpDvdProduct with hMonic | hpd
+    rcases (Nat.Prime.dvd_mul hp).mp hpDvdProduct with hpDvdB | hpd
     ·
-      have e1 := congrArg (fun F => F p) (Nat.factorization_mul (Int.natAbs_ne_zero.mpr hQuotNeZero)
+      have e1 := congrArg (fun F => F p) (Nat.factorization_mul (Int.natAbs_ne_zero.mpr hFiberNeZero)
         (factor_group_pos cls a b f).ne')
       have e2 := congrArg (fun F => F p) (Nat.factorization_mul (Int.natAbs_ne_zero.mpr hB0)
         hg.ne')
-      have e3 := congrArg (fun F => F p) (Nat.factorization_gcd (Int.natAbs_ne_zero.mpr hQuotNeZero)
+      have hFactorGcd := congrArg (fun F => F p) (Nat.factorization_gcd (Int.natAbs_ne_zero.mpr hFiberNeZero)
         (Int.natAbs_ne_zero.mpr hb))
-      have hNatAbsMul : (classQuotient cls a b f).natAbs * coordinateSubmodule cls a b f = (a f).natAbs := by
-        rw [← hKappaBound, Int.natAbs_mul, Int.natAbs_natCast]
-      have hB5 : (reducedDenominator3 cls a b f).natAbs * denominatorGcd cls a b f = b.natAbs := by
+      have hAbsMulEq : (classQuotient cls a b f).natAbs * coordinateSubmodule cls a b f = (a f).natAbs := by
+        rw [← hMulEq, Int.natAbs_mul, Int.natAbs_natCast]
+      have hAbsMulEqB : (reducedDenominator3 cls a b f).natAbs * denominatorGcd cls a b f = b.natAbs := by
         have h := congrArg Int.natAbs hB
         rwa [Int.natAbs_mul, Int.natAbs_natCast] at h
       have hgn : denominatorGcd cls a b f = Nat.gcd (classQuotient cls a b f).natAbs b.natAbs := rfl
-      simp only [Finsupp.add_apply, Finsupp.inf_apply] at e1 e2 e3
-      rw [hNatAbsMul] at e1
-      rw [hB5] at e2
-      rw [← hgn] at e3
-      have hBFactorizationPos := hp.factorization_pos_of_dvd (Int.natAbs_ne_zero.mpr hB0) hMonic
-      have hRelBound : min ((classQuotient cls a b f).natAbs.factorization p) (b.natAbs.factorization p) =
-          (denominatorGcd cls a b f).factorization p := e3.symm
+      simp only [Finsupp.add_apply, Finsupp.inf_apply] at e1 e2 hFactorGcd
+      rw [hAbsMulEq] at e1
+      rw [hAbsMulEqB] at e2
+      rw [← hgn] at hFactorGcd
+      have hBFactorizationPos := hp.factorization_pos_of_dvd (Int.natAbs_ne_zero.mpr hB0) hpDvdB
+      have hMinFactor : min ((classQuotient cls a b f).natAbs.factorization p) (b.natAbs.factorization p) =
+          (denominatorGcd cls a b f).factorization p := hFactorGcd.symm
       omega
     · exact hd ⟨p, hp⟩ (by rw [hc]; exact Int.ofNat_dvd_left.mpr hpd)
-  obtain ⟨hbz, hNonneg22, hLt3, hCoprimeEstimate⟩ := bezout_normalized (mul_ne_zero hB0 hDf2) hu hcop
+  obtain ⟨hbz, hNonneg22, hLt3, hCoprimeEstimate⟩ := bezout_normalized (mul_ne_zero hB0 hdNeZero8) hu hcop
   have hua : |(coordinateSubmodule cls a b f : ℤ)| ≤ |a f| := abs_le_abs_of_dvd hCoordDvd ha
   rw [abs_of_pos hu'] at hua
   refine ⟨hu', heq, by linear_combination hbz, height_mono_abs (by rw [abs_of_pos hu']; exact hua),
-    height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f *
-        coordinateSubmodule cls a b f, by linear_combination -hKappaBound - (coordinateSubmodule cls a b f : ℤ) * hA⟩ ha),
+    height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f * coordinateSubmodule cls a b f, by linear_combination -hMulEq - (coordinateSubmodule cls a b f : ℤ) * hA⟩ ha),
     height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f, hB.symm⟩ hb),
     height_mono_abs (by rw [abs_of_nonneg hNonneg22]; linarith), ?_⟩
   calc integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f))
@@ -292,11 +288,10 @@ theorem classFactor_coprime {f f' : φ} (h : f ≠ f') :
 end ArithmeticCore.UniformSelection.HasSmallRelation3.ClassFactorization
 
 open ArithmeticCore.UniformSelection.HasSmallRelation3.ClassFactorization in
-theorem ArithmeticCore.UniformSelection.HasSmallRelation3.rounding_balance_identity :
-    ArithmeticCore.UniformSelection.HasSmallRelation3.ScaledLevelEstimates := by
-  intro φ _ cls a d b hb hDep2 hd
+theorem ArithmeticCore.UniformSelection.HasSmallRelation3.rounding_balance_identity : ArithmeticCore.UniformSelection.HasSmallRelation3.ScaledLevelEstimates := by
+  intro φ _ cls a d b hb hAHyp hd
   refine ⟨fun f => (coordinateSubmodule cls a b f : ℤ), reducedNumerator3 cls a b, reducedDenominator3 cls a b,
     fun f => modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f),
     fun f => bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f),
-    fun f => spec d hb (hDep2 f).1 (hDep2 f).2 hd, fun f f' h => classFactor_coprime h,
-    padic_sum_le_sum_classHeights hb fun f => (hDep2 f).1⟩
+    fun f => spec d hb (hAHyp f).1 (hAHyp f).2 hd, fun f f' h => classFactor_coprime h,
+    padic_sum_le_sum_classHeights hb fun f => (hAHyp f).1⟩

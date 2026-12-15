@@ -19,7 +19,7 @@ open StatementData
 def descFactorialThreshold (k : ℕ) : ℕ := 16 ^ (3 * 16 ^ 100 + 198 * k) * k ^ 2 + 1
 
 theorem descFactorialThreshold_mono : Monotone descFactorialThreshold := by
-  intro k l hCeil
+  intro k l hkl
   unfold descFactorialThreshold
   gcongr
 
@@ -29,12 +29,12 @@ private theorem iterate_mul_one (a m : ℕ) : (fun x => a * x)^[m] 1 = a ^ m := 
   | succ m ih => rw [Function.iterate_succ_apply', ih, pow_succ, mul_comm]
 
 theorem primrec_descFactorialThreshold : Primrec descFactorialThreshold := by
-  have hExp : Primrec fun k : ℕ => 3 * 16 ^ 100 + 198 * k :=
+  have hPrimrecExp : Primrec fun k : ℕ => 3 * 16 ^ 100 + 198 * k :=
     Primrec.nat_add.comp (Primrec.const _) (Primrec.nat_mul.comp (Primrec.const 198) Primrec.id)
-  have hPowBound8 : Primrec fun k : ℕ => 16 ^ (3 * 16 ^ 100 + 198 * k) :=
-    (Primrec.nat_iterate hExp (Primrec.const 1)
+  have hPrimrecPow : Primrec fun k : ℕ => 16 ^ (3 * 16 ^ 100 + 198 * k) :=
+    (Primrec.nat_iterate hPrimrecExp (Primrec.const 1)
       (Primrec.nat_mul.comp₂ (Primrec₂.const 16) Primrec₂.right)).of_eq fun k => iterate_mul_one _ _
-  exact (Primrec.nat_add.comp (Primrec.nat_mul.comp hPowBound8 (Primrec.nat_mul.comp Primrec.id Primrec.id))
+  exact (Primrec.nat_add.comp (Primrec.nat_mul.comp hPrimrecPow (Primrec.nat_mul.comp Primrec.id Primrec.id))
     (Primrec.const 1)).of_eq fun k => by simp [descFactorialThreshold, sq]
 
 private theorem div_three_pow_le_factorial (b : ℕ) : (b / 3) ^ b ≤ b.factorial := by
@@ -50,25 +50,25 @@ private theorem div_three_pow_le_factorial (b : ℕ) : (b / 3) ^ b ≤ b.factori
   have h5 : ((b / 3 : ℕ) : ℝ) ^ b * 3 ^ b ≤ 3 ^ b * b.factorial := by
     rw [← mul_pow]
     exact (pow_le_pow_left₀ (by positivity) h4 b).trans h3
-  have h6 : ((b / 3 : ℕ) : ℝ) ^ b ≤ b.factorial := by
+  have hFactLower : ((b / 3 : ℕ) : ℝ) ^ b ≤ b.factorial := by
     rw [mul_comm] at h5
     exact le_of_mul_le_mul_left h5 (by positivity)
-  exact_mod_cast h6
+  exact_mod_cast hFactLower
 
 theorem not_factorial_dvd_descFactorial_large {K : ℕ → ℕ → ℕ → ℕ} (hK : IntegerEvaluationRadicalBound K) (n m b : ℕ)
     (hn : descFactorialThreshold (K 2 2 1) ≤ n) (hm : 2 ≤ m) (hmCase : m < 100) (hmn : 2 * m < n)
     (hp : ∀ p : ℕ, p.Prime → p ∣ n.descFactorial m → p ≤ b) (hdvd : b.factorial ∣ n.descFactorial m) : False := by
   set k := K 2 2 1 with hk
   have h2n : 2 ≤ n := by lia
-  have hTwoM : n.descFactorial 2 ∣ n.descFactorial m :=
+  have hDvdFact : n.descFactorial 2 ∣ n.descFactorial m :=
     Dvd.intro_left _ (Nat.descFactorial_mul_descFactorial (n := n) hm)
-  have hMemRadical : abcRadical (n.descFactorial 2) ≤ 4 ^ b :=
-    radical_le_four_pow_of_smooth fun p hp' hpd => hp p hp' (hpd.trans hTwoM)
+  have hRadLe : abcRadical (n.descFactorial 2) ≤ 4 ^ b :=
+    radical_le_four_pow_of_smooth fun p hp' hpd => hp p hp' (hpd.trans hDvdFact)
   have hle : √(n : ℝ) ≤ (k : ℝ) * (4 : ℝ) ^ b := by
     have h1 := radical_descFactorial_lower_bound hK (j := 2) (by norm_num) n h2n
     have e : ((2 : ℕ) : ℝ) - 3 / 2 = 1 / 2 := by norm_num
     rw [e, ← Real.sqrt_eq_rpow, Nat.factorial_two] at h1
-    exact h1.trans (by gcongr; exact_mod_cast hMemRadical)
+    exact h1.trans (by gcongr; exact_mod_cast hRadLe)
   have hsq : n ≤ k ^ 2 * 16 ^ b := by
     have h1 := pow_le_pow_left₀ (by positivity) hle 2
     rw [Real.sq_sqrt (by positivity), mul_pow, ← pow_mul, mul_comm b 2, pow_mul] at h1
@@ -89,18 +89,18 @@ theorem not_factorial_dvd_descFactorial_large {K : ℕ → ℕ → ℕ → ℕ} 
   · replace hb := not_lt.mp hb
     have h3 : 16 ^ 100 ≤ b / 3 := by
       rw [Nat.le_div_iff_mul_le (by norm_num)]; lia
-    have hkBound6 : k ^ 198 < 16 ^ b := by
+    have hkPow : k ^ 198 < 16 ^ b := by
       calc k ^ 198 < (2 ^ k) ^ 198 := Nat.pow_lt_pow_left k.lt_two_pow_self (by norm_num)
         _ = 2 ^ (198 * k) := by rw [← pow_mul, mul_comm]
         _ ≤ 2 ^ b := Nat.pow_le_pow_right (by norm_num) (by lia)
         _ ≤ 16 ^ b := Nat.pow_le_pow_left (by norm_num) b
-    have hLow4 : k ^ 198 * 16 ^ (99 * b) < b.factorial := by
+    have hProdLt : k ^ 198 * 16 ^ (99 * b) < b.factorial := by
       calc k ^ 198 * 16 ^ (99 * b) < 16 ^ b * 16 ^ (99 * b) :=
-            Nat.mul_lt_mul_of_pos_right hkBound6 (by positivity)
+            Nat.mul_lt_mul_of_pos_right hkPow (by positivity)
         _ = (16 ^ 100) ^ b := by rw [← pow_mul, ← pow_add]; ring_nf
         _ ≤ (b / 3) ^ b := Nat.pow_le_pow_left h3 b
         _ ≤ b.factorial := div_three_pow_le_factorial b
-    have hInd2 : n ^ 99 ≤ k ^ 198 * 16 ^ (99 * b) := by
+    have hnPowLe : n ^ 99 ≤ k ^ 198 * 16 ^ (99 * b) := by
       calc n ^ 99 ≤ (k ^ 2 * 16 ^ b) ^ 99 := Nat.pow_le_pow_left hsq 99
         _ = k ^ 198 * 16 ^ (99 * b) := by rw [mul_pow, ← pow_mul, ← pow_mul]; ring_nf
     lia

@@ -42,7 +42,7 @@ theorem identity_pullback_boundary_eq (T : ResolutionProblem.{u}) : identityPull
 
 noncomputable abbrev identityBlowupTransformIdeal (T : ResolutionProblem.{u}) (j : ℕ) (hj : j < T.boundary.length) :
     T.scheme.IdealSheafData :=
-  frobeniusRootMatrix ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
+  divideByIdealPower ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
     (exceptionalIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) T.mult
 
 noncomputable abbrev identityBlowupBoundary (T : ResolutionProblem.{u}) (j : ℕ) (hj : j < T.boundary.length) :
@@ -95,7 +95,7 @@ theorem boundary_step_of_component_eq_top (hres : BlowupRestrictionProperty.{u})
       (identityPullbackBoundary T)) hdn.1)).toBlowupSequenceData.CentersAvoidComponents)
     (hMarkedAdmissible : (liftRestrictedResolution hres hno T alg j hj (identityPullbackIdeal T) (identityPullbackBoundary T) hdn hpr).MarkedAdmissible
       T.structureMap2 T.ideal T.mult T.boundary) :
-    exists_power_series_correction hres hno T alg j =
+    buildResolution hres hno T alg j =
       ((liftRestrictedResolution hres hno T alg j hj (identityPullbackIdeal T) (identityPullbackBoundary T) hdn hpr).toMarked
         T.structureMap2 T.ideal T.mult T.boundary hMarkedAdmissible).toPrincipalization2 := by
   have := hdn.2
@@ -117,7 +117,7 @@ theorem boundary_step_of_component_ne_top (hres : BlowupRestrictionProperty.{u})
     (hMarkedAdmissible : (BlowupSequenceData.prependIdentityBlowup (boundaryComponentIdeal T j hj) hb
         (liftRestrictedResolution hres hno T alg j hj (identityBlowupTransformIdeal T j hj) (identityBlowupBoundary T j hj)
           hdn hpr)).MarkedAdmissible T.structureMap2 T.ideal T.mult T.boundary) :
-    exists_power_series_correction hres hno T alg j =
+    buildResolution hres hno T alg j =
       ((BlowupSequenceData.prependIdentityBlowup (boundaryComponentIdeal T j hj) hb
           (liftRestrictedResolution hres hno T alg j hj (identityBlowupTransformIdeal T j hj) (identityBlowupBoundary T j hj)
             hdn hpr)).toMarked

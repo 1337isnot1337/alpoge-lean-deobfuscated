@@ -154,11 +154,11 @@ theorem GaloisThetaSystem2.IsAdapted6.exists_bounded_height_relation_basis (s : 
     have val (u) : e (φ u) = ∑ μ, e (u μ) * e (φ fun j => if μ = j then 1 else 0) := by
       rw [φ.pi_apply_eq_sum_univ, map_sum]
       simp only [smul_eq_mul, map_mul]
-    obtain ⟨u, u₀, u₁, secondVolume⟩ := s.exists_bounded_separating_relation M₀ hM h low (e.comp (algebraMap K AlgebraicClosureRat))
+    obtain ⟨u, u₀, u₁, huSpec⟩ := s.exists_bounded_separating_relation M₀ hM h low (e.comp (algebraMap K AlgebraicClosureRat))
       (fun _ => mem_range_of_fixed_by_fixingSubgroup e) z (val v ▸ (map_ne_zero e).2 φ₀)
-    rw [Fintype.card_fin] at secondVolume
+    rw [Fintype.card_fin] at huSpec
     exact u₁ ((val fun μ => u μ).symm.trans ((map_eq_zero e).2 (φ₁.le ⟨_, Submodule.subset_span
-      ⟨u₀, fun μ => ⟨_, rfl, secondVolume μ⟩⟩, rfl⟩)))
+      ⟨u₀, fun μ => ⟨_, rfl, huSpec μ⟩⟩, rfl⟩)))
   · induction q using Submodule.span_induction with
     | mem _ h => exact h.1 x
     | zero => simp
@@ -273,7 +273,7 @@ theorem exists_small_standard_certificate (frames : HasGaloisTorsionLaws) (linea
     ((s.isLatticeTheta_conjugate_self σ i).eval_eq_of_fixed_torsion M₀ (h.fixed σ q) (tor l)).symm
   obtain ⟨S, len, rat, ker⟩ := s.exists_bounded_height_relation_basis M₀ dvd_rfl h hψ
   have t0 : scaledLatticePoint (ν := Fin g) (certificateDenominator g k) 0 = 0 := by ext <;> simp [scaledLatticePoint, integerToRealPair]
-  have bound_of_combined_polynomial_families (a : BoundedCoordinatePair (Fin g) 8) (a') (q : integerRepresentatives a' = (2 * k) • integerRepresentatives a) :
+  have hShift (a : BoundedCoordinatePair (Fin g) 8) (a') (q : integerRepresentatives a' = (2 * k) • integerRepresentatives a) :
     e (w 0 a') = c * thetaNullValue 8 X.Ω a := by
     have : boundedToRealPair a' = boundedToRealPair a := by
       rw [torsion_point_eq_inv_smul_lattice, torsion_point_eq_inv_smul_lattice, q,
@@ -286,7 +286,7 @@ theorem exists_small_standard_certificate (frames : HasGaloisTorsionLaws) (linea
       thetaNullValue, this]
   have lt (a : Fin 8) : 2 * k * a < 16 * k := by nlinarith [a.2, k₀.bot_lt]
   choose y hy using fun a : BoundedCoordinatePair (Fin g) 8 =>
-    (⟨_, bound_of_combined_polynomial_families a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
+    (⟨_, hShift a (fun i => ⟨_, lt (a.1 i)⟩, fun i => ⟨_, lt (a.2 i)⟩)
     (by ext <;> simp [integerRepresentatives])⟩ : ∃ y, e y = c * thetaNullValue 8 X.Ω a)
   let R := LinearMap.funLeft ℂ ℂ fun l : BoundedCoordinatePair (Fin g) (16 * k * certificateDenominator g k) =>
     scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)
@@ -352,7 +352,7 @@ theorem exists_small_standard_certificate (frames : HasGaloisTorsionLaws) (linea
     simpa [v₂] using congrArg e (z l)
   · exact e.injective (by simpa [v₂] using z _)
   · exact ⟨fun i => e.injective (by simpa [v₂, q, t0] using (ho i).symm),
-      fun a a' p => e.injective (((congrArg (e <| w · a') q).trans (bound_of_combined_polynomial_families a a' p)).trans (hy a).symm)⟩
+      fun a a' p => e.injective (((congrArg (e <| w · a') q).trans (hShift a a' p)).trans (hy a).symm)⟩
   · have n₁ : 1 ≤ finrank ℚ K := finrank_pos
     have hDegreeBound : (m ^ relationDegree2 g (16 * k)) ^ 2 *
       (nestedBound3 B (relationDegree2 g (16 * k) * nestedBound3 B B) + 1) *

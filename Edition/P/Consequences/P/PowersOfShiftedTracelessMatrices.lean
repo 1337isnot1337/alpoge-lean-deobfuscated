@@ -36,19 +36,19 @@ private theorem powerCoeffPolys_degree (d : ZMod p) (k : ℕ) :
   induction k with
   | zero => simp [powerCoeffPolys]
   | succ k ih =>
-    obtain ⟨hP, hPc, hQ, hDenPos⟩ := ih
+    obtain ⟨hP, hPc, hQ, hQc⟩ := ih
     rcases k with _ | m
     · simp [powerCoeffPolys]
     · have hX : ∀ f : Polynomial (ZMod p), (X * f).natDegree ≤ f.natDegree + 1 := fun f =>
         (natDegree_mul_le).trans (by have := natDegree_X_le (R := ZMod p); omega)
-      simp only [Nat.add_sub_cancel] at hQ hDenPos ⊢
+      simp only [Nat.add_sub_cancel] at hQ hQc ⊢
       refine ⟨?_, ?_, ?_, ?_⟩
       · exact natDegree_add_le_of_degree_le ((hX _).trans (by omega))
           ((natDegree_C_mul_le _ _).trans (by omega))
       · rw [powerCoeffPolys, coeff_add, coeff_X_mul, hPc, coeff_C_mul,
           coeff_eq_zero_of_natDegree_lt (by omega), mul_zero, add_zero]
       · exact natDegree_add_le_of_degree_le hP ((hX _).trans (by omega))
-      · rw [powerCoeffPolys, coeff_add, coeff_X_mul, hPc, hDenPos]
+      · rw [powerCoeffPolys, coeff_add, coeff_X_mul, hPc, hQc]
         push_cast
         ring
 

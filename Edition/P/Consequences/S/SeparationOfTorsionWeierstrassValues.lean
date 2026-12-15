@@ -11,7 +11,7 @@ public import P.Consequences.W.WeierstrassPSurjectiveEvenFibers
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -56,10 +56,10 @@ theorem torsion_wp_ne_of_ne_and_ne_neg (p : ℕ) [Fact (1 < p)] (a b : Fin 2 →
   have : NeZero p := ⟨(level_bounds_of_one_lt p).ne_zero⟩
   set L := periodPairOf τ
   have hnot : ∀ v : Fin 2 → ZMod p, v ≠ 0 → torsionPoint p v τ ∉ L.lattice := by
-    intro v hWitness hmem
+    intro v hvSpec hmem
     rw [torsion_point_eq_period_combination_div, period_combination_div_mem_lattice_iff] at hmem
     simp only [Int.cast_neg, int_cast_val_eq, neg_eq_zero] at hmem
-    exact hWitness (eq_zero_of_coords_eq_zero hmem.1 hmem.2)
+    exact hvSpec (eq_zero_of_coords_eq_zero hmem.1 hmem.2)
   intro h
   rcases sub_or_add_mem_lattice_of_wp_eq L _ _ (hnot a ha) (hnot b hb) h with hm | hm
   · have e : torsionPoint p a τ - torsionPoint p b τ =
@@ -79,4 +79,4 @@ theorem torsion_wp_ne_of_ne_and_ne_neg (p : ℕ) [Fact (1 < p)] (a b : Fin 2 →
       fin_cases i
       exacts [eq_neg_of_add_eq_zero_left hm.1, eq_neg_of_add_eq_zero_left hm.2])
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

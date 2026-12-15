@@ -64,7 +64,7 @@ theorem alg_of_size_map_iff2 (X Y : DifferentialField n) (ι : X.K →+* Y.K) (h
     cases o with
     | none => rfl
     | some l => exact (congrFun h l).symm
-  have hWitness : ∀ H : MvPolynomial (Option (Fin n)) ℤ,
+  have hAevalEq : ∀ H : MvPolynomial (Option (Fin n)) ℤ,
       aeval (fun o : Option (Fin n) => o.elim (ι a) Y.τ) H =
         ι (aeval (fun o : Option (Fin n) => o.elim a X.τ) H) := by
     intro H
@@ -72,46 +72,45 @@ theorem alg_of_size_map_iff2 (X Y : DifferentialField n) (ι : X.K →+* Y.K) (h
       RingHom.ext_int (ι.comp (algebraMap ℤ X.K)) (algebraMap ℤ Y.K)]
     rfl
   unfold AlgOfSize2 Exceptional2
-  simp only [hWitness, map_eq_zero_iff ι ι.injective]
+  simp only [hAevalEq, map_eq_zero_iff ι ι.injective]
 
 theorem exists_valuation_subring_comap_eq5 (X Y : DifferentialField n) (ι : X.K →+* Y.K) (O : ValuationSubring X.K) :
     ∃ O' : ValuationSubring Y.K, O'.comap ι = O := by
   obtain ⟨V, hV⟩ := LocalSubring.exists_le_valuationSubring (LocalSubring.map ι O.toLocalSubring)
   obtain ⟨hle, hloc⟩ := LocalSubring.le_def.1 hV
-  have hMapEq12 : ∀ z, z ∈ O → ι z ∈ (LocalSubring.map ι O.toLocalSubring).toSubring := by
+  have hIotaMemMap : ∀ z, z ∈ O → ι z ∈ (LocalSubring.map ι O.toLocalSubring).toSubring := by
     intro z hz
     rw [LocalSubring.map_toSubring]
     exact ⟨z, hz, rfl⟩
-  refine ⟨V, le_antisymm ?_ fun z hz => ValuationSubring.mem_comap.2 (hle (hMapEq12 z hz))⟩
+  refine ⟨V, le_antisymm ?_ fun z hz => ValuationSubring.mem_comap.2 (hle (hIotaMemMap z hz))⟩
   intro x hx
   rw [ValuationSubring.mem_comap] at hx
-  by_contra hXIntegral
-  have hx0 : x ≠ 0 := fun h => hXIntegral (h ▸ O.zero_mem)
-  have hinv : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hXIntegral
-  have hIotaX2 : ι x ≠ 0 := (map_ne_zero ι).2 hx0
-  have hunit : IsUnit (Subring.inclusion hle ⟨ι x⁻¹, hMapEq12 _ hinv⟩) := by
+  by_contra hxNotMem6
+  have hx0 : x ≠ 0 := fun h => hxNotMem6 (h ▸ O.zero_mem)
+  have hinv : x⁻¹ ∈ O := (O.mem_or_inv_mem x).resolve_left hxNotMem6
+  have hIotaXNeZero : ι x ≠ 0 := (map_ne_zero ι).2 hx0
+  have hunit : IsUnit (Subring.inclusion hle ⟨ι x⁻¹, hIotaMemMap _ hinv⟩) := by
     refine isUnit_iff_exists_inv.2 ⟨⟨ι x, hx⟩, ?_⟩
     apply Subtype.ext
     show ι x⁻¹ * ι x = 1
-    rw [map_inv₀, inv_mul_cancel₀ hIotaX2]
+    rw [map_inv₀, inv_mul_cancel₀ hIotaXNeZero]
   have hu := isUnit_of_map_unit (Subring.inclusion hle) _ hunit
   obtain ⟨b, hb⟩ := hu.exists_right_inv
   have hb' : (b : Y.K) = ι x := by
     have h1 := congrArg Subtype.val hb
     change ι x⁻¹ * (b : Y.K) = 1 at h1
     rw [eq_inv_of_mul_eq_one_right h1, map_inv₀, inv_inv]
-  have hSizeEq2 : (b : Y.K) ∈ Subring.map ι O.toLocalSubring.toSubring := by
+  have hbMemMap : (b : Y.K) ∈ Subring.map ι O.toLocalSubring.toSubring := by
     rw [← LocalSubring.map_toSubring]
     exact b.2
-  obtain ⟨z, hz, hzb⟩ := hSizeEq2
-  exact hXIntegral (ι.injective (hzb.trans hb') ▸ hz)
+  obtain ⟨z, hz, hzb⟩ := hbMemMap
+  exact hxNotMem6 (ι.injective (hzb.trans hb') ▸ hz)
 
-theorem exists_dual_derivation_basis5 (dual : LogJacobianBounds.DualDerivationsExist2) (ext :
-    LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_dual_derivation_basis5 (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality)
     {F : Type} [Field F] [CharZero F] (τ : Fin n → F) (hb : IsTranscendenceBasis ℚ τ) :
     ∃ D : Basis (Fin n) F (Derivation ℚ F F), IsDualToCoordinates D τ := by
-  obtain ⟨D', -, hDual⟩ := dual F ⊥ (Fin n) τ (is_transcendence_basis_over_bot2 hb)
-  have hSpan : ∀ d : Derivation ℚ F F, d = ∑ i, d (τ i) • D' i := by
+  obtain ⟨D', -, hDualSpec⟩ := dual F ⊥ (Fin n) τ (is_transcendence_basis_over_bot2 hb)
+  have hDerivExpand : ∀ d : Derivation ℚ F F, d = ∑ i, d (τ i) • D' i := by
     intro d
     have h := ext F ⊥ F (Fin n) τ (is_transcendence_basis_over_bot2 hb) (d - ∑ i, d (τ i) • D' i) ?_ ?_
     · exact sub_eq_zero.mp h
@@ -119,19 +118,19 @@ theorem exists_dual_derivation_basis5 (dual : LogJacobianBounds.DualDerivationsE
       obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.mp hx
       rw [Derivation.sub_apply, Derivation.map_algebraMap, Derivation.map_algebraMap, sub_zero]
     · intro i
-      simp [Derivation.smul_apply, hDual]
+      simp [Derivation.smul_apply, hDualSpec]
   have hli : LinearIndependent F D' := by
     rw [Fintype.linearIndependent_iff]
     intro g hg j
     have h' := congrArg (fun d : Derivation ℚ F F => d (τ j)) hg
-    simpa [Derivation.smul_apply, hDual] using h'
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span F (Set.range D') := by
+    simpa [Derivation.smul_apply, hDualSpec] using h'
+  have hTopLeSpan : ⊤ ≤ Submodule.span F (Set.range D') := by
     intro d _
-    rw [hSpan d]
+    rw [hDerivExpand d]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  refine ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun i j => ?_⟩
+  refine ⟨Basis.mk hli hTopLeSpan, fun i j => ?_⟩
   rw [Basis.coe_mk]
-  exact hDual i j
+  exact hDualSpec i j
 
 theorem intermediate_field_fg_of_basis_mem (Y : DifferentialField n) (K : IntermediateField ℚ Y.K) (hK : ∀ l, Y.τ l ∈ K) : K.FG := by
   let F₀ := IntermediateField.adjoin ℚ (Set.range Y.τ)
@@ -141,13 +140,12 @@ theorem intermediate_field_fg_of_basis_mem (Y : DifferentialField n) (K : Interm
   have : Algebra.IsAlgebraic F₀ Y.K := Y.basis.isAlgebraic_field
   have : Module.Finite F₀ Y.K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   obtain ⟨t, ht⟩ := IntermediateField.fg_of_noetherian (IntermediateField.extendScalars hAdjoinLe4)
-  have hHeightPos3 : K = IntermediateField.adjoin ℚ (Set.range Y.τ ∪ ↑t) := by
+  have hKEqAdjoin : K = IntermediateField.adjoin ℚ (Set.range Y.τ ∪ ↑t) := by
     rw [← IntermediateField.adjoin_adjoin_left, ht, IntermediateField.extendScalars_restrictScalars]
-  rw [hHeightPos3]
+  rw [hKEqAdjoin]
   exact IntermediateField.fg_adjoin_of_finite ((Set.finite_range _).union t.finite_toSet)
 
-theorem exists_chart_embedding_range_eq (dual : LogJacobianBounds.DualDerivationsExist2) (ext :
-    LogJacobianBounds.DerivationBasisExtensionality) (Y : DifferentialField n)
+theorem exists_chart_embedding_range_eq (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality) (Y : DifferentialField n)
     (K : IntermediateField ℚ Y.K) (hK : ∀ l, Y.τ l ∈ K) :
     ∃ (X : DifferentialField n) (ι : X.K →+* Y.K), ι ∘ X.τ = Y.τ ∧ Set.range ι = K := by
   let τ' : Fin n → K := fun l => ⟨Y.τ l, hK l⟩
@@ -165,8 +163,7 @@ theorem embedding_facts_of_dual_derivations : EmbeddingFactsFromDualDerivations 
   intro dual ext n Y
   refine ⟨fun X ι h => ?_, fun K hK => embedding_facts_of_dual_derivations.exists_chart_embedding_range_eq dual ext Y K hK⟩
   have hD := embedding_facts_of_dual_derivations.map_derivation_of_map_params ext X Y ι h
-  exact ⟨hD, embedding_facts_of_dual_derivations.map_jacobian_of_commute X Y ι hD,
-      embedding_facts_of_dual_derivations.alg_of_size_map_iff2 X Y ι h,
+  exact ⟨hD, embedding_facts_of_dual_derivations.map_jacobian_of_commute X Y ι hD, embedding_facts_of_dual_derivations.alg_of_size_map_iff2 X Y ι h,
     embedding_facts_of_dual_derivations.exists_valuation_subring_comap_eq5 X Y ι⟩
 
 end ArithmeticCore.MilnorWood2.Cone

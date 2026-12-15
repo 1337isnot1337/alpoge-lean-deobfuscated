@@ -65,11 +65,11 @@ theorem exists_pos_integral_multiple (x : F) : ∃ d : ℕ, 0 < d ∧ IsIntegral
 theorem finite_place_eq_one_of_dvd (w : FinitePlace F) {d R : ℕ} (hd : d ∣ R) (hR : w (R : F) = 1) :
     w (d : F) = 1 := by
   obtain ⟨e, rfl⟩ := hd
-  have hBasicBound : w (d : F) ≤ 1 := finite_place_le_one_of_is_integral5 w (by simpa using isIntegral_algebraMap (R := ℤ) (A := F) (x := (d : ℤ)))
+  have hdValLe : w (d : F) ≤ 1 := finite_place_le_one_of_is_integral5 w (by simpa using isIntegral_algebraMap (R := ℤ) (A := F) (x := (d : ℤ)))
   have he1 : w (e : F) ≤ 1 := finite_place_le_one_of_is_integral5 w (by simpa using isIntegral_algebraMap (R := ℤ) (A := F) (x := (e : ℤ)))
   push_cast at hR
   rw [map_mul] at hR
-  refine le_antisymm hBasicBound ?_
+  refine le_antisymm hdValLe ?_
   calc (1 : ℝ) = w (d : F) * w (e : F) := hR.symm
     _ ≤ w (d : F) * 1 := mul_le_mul_of_nonneg_left he1 (apply_nonneg w _)
     _ = w (d : F) := mul_one _
@@ -80,47 +80,47 @@ theorem finite_place_mul_aeval_le_one {k σ : Type} [Field k] [Algebra k F] (w :
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq, Finset.mul_sum]
   refine finite_place_sum_le w _ _ zero_le_one fun m _ => ?_
   rw [← mul_assoc, map_mul]
-  have hMon : w (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
+  have hMonoLe4 : w (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
     rw [map_prod]
     exact Finset.prod_le_one₀ (fun l _ => apply_nonneg w _)
       fun l _ => by rw [map_pow]; exact pow_le_one₀ (apply_nonneg w _) (hx l)
-  exact mul_le_one₀ (hc m) (apply_nonneg w _) hMon
+  exact mul_le_one₀ (hc m) (apply_nonneg w _) hMonoLe4
 
 theorem infinite_place_aeval_le_coeff_sum {k σ : Type} [Field k] [Algebra k F] (v : InfinitePlace F) (c : MvPolynomial σ k)
     (x : σ → F) (hx : ∀ l, v (x l) ≤ 1) : v (aeval x c) ≤ ∑ m ∈ c.support, v (algebraMap k F (c.coeff m)) := by
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
   refine (AbsoluteValue.sum_le v.1 _ _).trans (Finset.sum_le_sum fun m _ => ?_)
   rw [← InfinitePlace.coe_apply, map_mul]
-  have hMon : v (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
+  have hMonoLe4 : v (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
     rw [map_prod]
     exact Finset.prod_le_one₀ (fun l _ => apply_nonneg v _)
       fun l _ => by rw [map_pow]; exact pow_le_one₀ (apply_nonneg v _) (hx l)
-  exact mul_le_of_le_one_right (apply_nonneg v _) hMon
+  exact mul_le_of_le_one_right (apply_nonneg v _) hMonoLe4
 
 theorem exists_finite_place_dominating_term (w : FinitePlace F) {Θ S : Type} [Fintype Θ] [Nonempty Θ] (f : S → F)
     (a : S → Θ → F) (L : Θ → F) (ha : ∀ s θ, w (a s θ) ≤ 1) (hf : ∀ s, f s = ∑ θ, a s θ * L θ) :
     ∃ θ, ∀ s, w (f s) ≤ w (L θ) := by
-  obtain ⟨thetaZero, -, hθ₀⟩ := Finset.exists_max_image Finset.univ (fun θ => w (L θ)) Finset.univ_nonempty
-  refine ⟨thetaZero, fun s => ?_⟩
+  obtain ⟨maxIndex5, -, hθ₀⟩ := Finset.exists_max_image Finset.univ (fun θ => w (L θ)) Finset.univ_nonempty
+  refine ⟨maxIndex5, fun s => ?_⟩
   rw [hf s]
   refine finite_place_sum_le w _ _ (apply_nonneg w _) fun θ _ => ?_
   rw [map_mul]
-  calc w (a s θ) * w (L θ) ≤ 1 * w (L thetaZero) :=
+  calc w (a s θ) * w (L θ) ≤ 1 * w (L maxIndex5) :=
         mul_le_mul (ha s θ) (hθ₀ θ (Finset.mem_univ θ)) (apply_nonneg w _) zero_le_one
-    _ = w (L thetaZero) := one_mul _
+    _ = w (L maxIndex5) := one_mul _
 
 theorem exists_infinite_place_dominating_term (v : InfinitePlace F) {Θ S : Type} [Fintype Θ] [Nonempty Θ] (f : S → F)
     (a : S → Θ → F) (L : Θ → F) (B : ℝ) (ha : ∀ s θ, v (a s θ) ≤ B) (hf : ∀ s, f s = ∑ θ, a s θ * L θ) :
     ∃ θ, ∀ s, v (f s) ≤ Fintype.card Θ * B * v (L θ) := by
-  obtain ⟨thetaZero, -, hθ₀⟩ := Finset.exists_max_image Finset.univ (fun θ => v (L θ)) Finset.univ_nonempty
-  refine ⟨thetaZero, fun s => ?_⟩
+  obtain ⟨maxIndex5, -, hθ₀⟩ := Finset.exists_max_image Finset.univ (fun θ => v (L θ)) Finset.univ_nonempty
+  refine ⟨maxIndex5, fun s => ?_⟩
   rw [hf s]
   calc v (∑ θ, a s θ * L θ) ≤ ∑ θ, v (a s θ * L θ) := AbsoluteValue.sum_le v.1 _ _
-    _ ≤ ∑ coordSum : Θ, B * v (L thetaZero) := Finset.sum_le_sum fun θ _ => by
+    _ ≤ ∑ index14 : Θ, B * v (L maxIndex5) := Finset.sum_le_sum fun θ _ => by
         rw [map_mul]
-        calc v (a s θ) * v (L θ) ≤ v (a s θ) * v (L thetaZero) :=
+        calc v (a s θ) * v (L θ) ≤ v (a s θ) * v (L maxIndex5) :=
               mul_le_mul_of_nonneg_left (hθ₀ θ (Finset.mem_univ θ)) (apply_nonneg v _)
-          _ ≤ B * v (L thetaZero) := mul_le_mul_of_nonneg_right (ha s θ) (apply_nonneg v _)
-    _ = Fintype.card Θ * B * v (L thetaZero) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
+          _ ≤ B * v (L maxIndex5) := mul_le_mul_of_nonneg_right (ha s θ) (apply_nonneg v _)
+    _ = Fintype.card Θ * B * v (L maxIndex5) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
 
 end ArithmeticResults.LogCotangent2.SimultaneousNonintegrality

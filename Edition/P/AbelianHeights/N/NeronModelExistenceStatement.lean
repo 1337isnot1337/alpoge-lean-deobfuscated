@@ -5,7 +5,7 @@ whose base change to every extension admits a smooth model with the Néron prope
 
 import P.AbelianHeights.S.SmoothModelsAndFormConductors
 
-namespace ArithmeticCore.AbelianHeights2.TensorValuationExtension
+namespace ArithmeticCore.AbelianHeights2.LocalStructure4
 open AlgebraicGeometry NumberField Neron2
 
 def neronModelsExist : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K)
@@ -13,4 +13,4 @@ def neronModelsExist : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicC
     ∃ (A' : AbelianVariety2 L) (ψ : A.functionField2 →+* A'.functionField2) (𝒩 : ImportedSmoothModel A' (𝓞 L)),
       IsCompositum2 a (algebraMap K _) (algebraMap L _) ψ ∧ 𝒩.IsNeron2
 
-end ArithmeticCore.AbelianHeights2.TensorValuationExtension
+end ArithmeticCore.AbelianHeights2.LocalStructure4

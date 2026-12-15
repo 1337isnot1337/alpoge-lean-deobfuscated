@@ -78,7 +78,7 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
   choose a e he using fun l => exists_zpow_uniformizer_mul_unit O hπ (hu l)
   let ε : Fin n → K := fun l => ((e l : O) : K)
   have hε0 : ∀ l, ε l ≠ 0 := fun l h => (e l).ne_zero (Subtype.ext h)
-  have hUnitVal : ∀ l, O.valuation (ε l) = 1 := fun l => O.valuation_unit (e l)
+  have hValEpsilonEqOne : ∀ l, O.valuation (ε l) = 1 := fun l => O.valuation_unit (e l)
   let r : Fin n → Fin n → K := fun l j => D j (ε l) / ε l
   let p : Fin n → K := fun j => D j (π : K) / π
   let c : Fin n → K := fun l => (a l : K)
@@ -102,7 +102,7 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
       · simp [w, h, r, Finset.piecewise]
       · simp [w, h, p, Finset.piecewise]
     exact congrArg (fun f => Matrix.det (Matrix.of f)) h
-  have hPointwise : ∀ s : Finset (Fin n), O.valuation (π : K) *
+  have hValPiMulDetLe : ∀ s : Finset (Fin n), O.valuation (π : K) *
       O.valuation (Matrix.det (Matrix.of (s.piecewise r fun l => c l • p))) ≤ O.valuation (base_scale_input D (w s)) := by
     intro s
     by_cases h2 : ∃ l₁ l₂, l₁ ≠ l₂ ∧ l₁ ∉ s ∧ l₂ ∉ s
@@ -110,10 +110,10 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
       have hr1 : Matrix.of (s.piecewise r fun l => c l • p) l₁ = c l₁ • p := by
         funext j
         simp [Finset.piecewise, h1]
-      have hR5 : Matrix.of (s.piecewise r fun l => c l • p) l₂ = c l₂ • p := by
+      have hPiecewiseRowEq : Matrix.of (s.piecewise r fun l => c l • p) l₂ = c l₂ • p := by
         funext j
         simp [Finset.piecewise, h2']
-      rw [det_eq_zero_of_proportional_rows h12 hr1 hR5, map_zero, mul_zero]
+      rw [det_eq_zero_of_proportional_rows h12 hr1 hPiecewiseRowEq, map_zero, mul_zero]
       exact zero_le
     · push Not at h2
       by_cases hs : ∀ l, l ∈ s
@@ -125,18 +125,18 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
           simp [w, hs l]
         rw [hM, hws]
         change O.valuation (π : K) * O.valuation (volume3 D ε) ≤ _
-        rw [valuation_volume_eq_of_units O D hUnitVal]
+        rw [valuation_volume_eq_of_units O D hValEpsilonEqOne]
         exact mul_le_of_le_one_left' (O.valuation_le_one π)
       · push Not at hs
         obtain ⟨l₀, hl₀⟩ := hs
-        have hBounds2 : ∀ l, l ≠ l₀ → l ∈ s := fun l hl => h2 l₀ l (Ne.symm hl) hl₀
+        have hMemOfNe : ∀ l, l ≠ l₀ → l ∈ s := fun l hl => h2 l₀ l (Ne.symm hl) hl₀
         have hM : Matrix.of (s.piecewise r fun l => c l • p) =
             (Matrix.of (s.piecewise r fun _ => p)).updateRow l₀ (c l₀ • p) := by
           ext l j
           by_cases hl : l = l₀
           · subst hl
             simp [Finset.piecewise, hl₀]
-          · simp [Finset.piecewise, hBounds2 l hl, Matrix.updateRow_ne hl]
+          · simp [Finset.piecewise, hMemOfNe l hl, Matrix.updateRow_ne hl]
         have hN : (Matrix.of (s.piecewise r fun _ => p)).updateRow l₀ p =
             Matrix.of (s.piecewise r fun _ => p) := by
           ext l j
@@ -145,18 +145,18 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
             simp [Finset.piecewise, hl₀]
           · simp [Matrix.updateRow_ne hl]
         rw [hM, Matrix.det_updateRow_smul, hN, ← hDetPiecewise s, log_det_eq_det_mul_prod_inv]
-        have hProdBound : ∏ l, w s l = (π : K) * ∏ l ∈ Finset.univ.erase l₀, ε l := by
+        have hProdWEq : ∏ l, w s l = (π : K) * ∏ l ∈ Finset.univ.erase l₀, ε l := by
           rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ l₀)]
           congr 1
           · simp [w, hl₀]
-          · exact Finset.prod_congr rfl fun l hl => by simp [w, hBounds2 l (Finset.ne_of_mem_erase hl)]
+          · exact Finset.prod_congr rfl fun l hl => by simp [w, hMemOfNe l (Finset.ne_of_mem_erase hl)]
         have hv1 : O.valuation (∏ l ∈ Finset.univ.erase l₀, ε l) = 1 := by
           rw [map_prod]
-          exact Finset.prod_eq_one fun l _ => hUnitVal l
+          exact Finset.prod_eq_one fun l _ => hValEpsilonEqOne l
         have hc : O.valuation (c l₀) ≤ 1 := (O.valuation_le_one_iff _).2 (intCast_mem O (a l₀))
-        have hUniformizerVal : O.valuation (π : K) ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
-        rw [hProdBound, map_mul, map_mul, map_inv₀, map_mul, hv1, mul_one, mul_left_comm,
-          mul_left_comm (O.valuation (π : K)), mul_inv_cancel₀ hUniformizerVal, mul_one]
+        have hValPiNeZero : O.valuation (π : K) ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
+        rw [hProdWEq, map_mul, map_mul, map_inv₀, map_mul, hv1, mul_one, mul_left_comm,
+          mul_left_comm (O.valuation (π : K)), mul_inv_cancel₀ hValPiNeZero, mul_one]
         exact mul_le_of_le_one_left' hc
   obtain ⟨s₀, -, hs₀⟩ := Finset.exists_max_image Finset.univ (fun s => O.valuation (base_scale_input D (w s)))
     Finset.univ_nonempty
@@ -168,7 +168,7 @@ theorem exists_integral_tuple_volume_bound [IsDiscreteValuationRing O] {π : O} 
   rw [← map_mul, hsum, Finset.mul_sum]
   refine Valuation.map_sum_le _ fun s _ => ?_
   rw [map_mul]
-  exact (hPointwise s).trans (hs₀ s (Finset.mem_univ s))
+  exact (hValPiMulDetLe s).trans (hs₀ s (Finset.mem_univ s))
 
 end MinpolyCoeffs
 

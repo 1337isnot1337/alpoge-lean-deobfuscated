@@ -141,11 +141,11 @@ private theorem exists_common_bound_le_excess_complexity {g T : ℕ} (hg : 1 ≤
   · rw [pow_succ]; nlinarith
   · rw [pow_succ]; nlinarith
   · exact Nat.one_le_pow _ _ (by omega)
-  · have hThreeLtFour : 34 ≤ (g + 2) ^ 12 := le_trans (by norm_num) (Nat.pow_le_pow_left (by omega : 2 ≤ g + 2) 12)
+  · have h34Le : 34 ≤ (g + 2) ^ 12 := le_trans (by norm_num) (Nat.pow_le_pow_left (by omega : 2 ≤ g + 2) 12)
     have : eliminationGrowthBound g = (g + 2) ^ 12 * ((g + 2) ^ (g + 1)) ^ 4 := by
       unfold eliminationGrowthBound; rw [← pow_mul, ← pow_add]; ring_nf
     rw [this]
-    exact Nat.mul_le_mul_right _ hThreeLtFour
+    exact Nat.mul_le_mul_right _ h34Le
 
 theorem card_incidence_le_size_bound {g : ℕ} {σ : ι' → MvPolynomial (Fin (r + 1)) F} (hcard : Fintype.card ι' ≤ g) (hr : r + 1 ≤ g)
     (hIndexWeightEq : ∀ i, (σ i).totalDegree ≤ g) : Fintype.card (NonunitCoeffIndex σ) ≤ eliminationGrowthBound g := by
@@ -155,38 +155,35 @@ theorem card_incidence_le_size_bound {g : ℕ} {σ : ι' → MvPolynomial (Fin (
 theorem data_of_size_incidence [NumberField k] {g : ℕ} {θ : k} [Fintype ι] {ω : importedLogForms ρ} (h : DataOfSize2 g θ ρ ω)
     {σ : ι' → MvPolynomial (Fin (r + 1)) F} (hcard : Fintype.card ι' ≤ g)
     (hIndexWeightEq : ∀ i, (σ i).totalDegree ≤ g) :
-    DataOfSize2 (eliminationGrowthBound g) θ (Sum.elim (eqns ρ) (liftedEquation k σ)) (restrict2 (liftedForms
-        (NonunitCoeffIndex σ) ω) (liftedEquation k σ)) := by
-  obtain ⟨h1, ⟨μ, hμ, hSpan5, hRelBound4⟩, hι, hr, hM, hg, hρ, hc⟩ := h
-  obtain ⟨Q, hUnitEval, hPowLeT, hPQ, hQLower, hQ⟩ := exists_common_bound_le_excess_complexity (by omega)
-      (card_incidence_le_of_degree hcard hr hIndexWeightEq)
-  have hQLe3 : Q ≤ Q * Q := Nat.le_mul_of_pos_right _ hQLower
-  have hQFourth : Q * Q ≤ Q ^ 4 := by
+    DataOfSize2 (eliminationGrowthBound g) θ (Sum.elim (eqns ρ) (liftedEquation k σ)) (restrict2 (liftedForms (NonunitCoeffIndex σ) ω) (liftedEquation k σ)) := by
+  obtain ⟨h1, ⟨μ, hμ, hMuSpec, hMuBound⟩, hι, hr, hM, hg, hρ, hc⟩ := h
+  obtain ⟨Q, hgLeQ, hPowLeT, hPQ, hQPos, hQ⟩ := exists_common_bound_le_excess_complexity (by omega) (card_incidence_le_of_degree hcard hr hIndexWeightEq)
+  have hQLeSq : Q ≤ Q * Q := Nat.le_mul_of_pos_right _ hQPos
+  have hSqLeFourth : Q * Q ≤ Q ^ 4 := by
     rw [show Q ^ 4 = Q * Q * (Q * Q) by ring]
-    exact Nat.le_mul_of_pos_right _ (Nat.mul_pos hQLower hQLower)
-  have hExcessLower : 34 ≤ eliminationGrowthBound g := by linarith only [hQ, hQFourth, hQLe3, hQLower]
-  have importedConstantH : g ≤ eliminationGrowthBound g := by linarith only [hQ, hQFourth, hQLe3, hUnitEval]
+    exact Nat.le_mul_of_pos_right _ (Nat.mul_pos hQPos hQPos)
+  have hExcessLower : 34 ≤ eliminationGrowthBound g := by linarith only [hQ, hSqLeFourth, hQLeSq, hQPos]
+  have hgLeG : g ≤ eliminationGrowthBound g := by linarith only [hQ, hSqLeFourth, hQLeSq, hgLeQ]
   have hN : (r + 1) * (Fintype.card (NonunitCoeffIndex σ) * 4 + 1) ≤ Q * (5 * Q) := Nat.mul_le_mul (by omega) (by omega)
-  refine ⟨h1, ⟨μ, hμ, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit Unit g _ μ μ).1 importedConstantH hSpan5,
-      hRelBound4⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨h1, ⟨μ, hμ, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit Unit g _ μ μ).1 hgLeG hMuSpec, hMuBound⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
     have hNN := Nat.mul_le_mul hN hN
     have h2 : Fintype.card ι * (Fintype.card (NonunitCoeffIndex σ) * 4 + 1) ≤ Q * (5 * Q) := Nat.mul_le_mul (by omega) (by omega)
     have h3 : (r + 1) * (Fintype.card (NonunitCoeffIndex σ) * 3) ≤ Q * (3 * Q) := Nat.mul_le_mul (by omega) (by omega)
     have h4 : (r + 1) * Fintype.card ι' ≤ Q * Q := Nat.mul_le_mul (by omega) (by omega)
-    linarith only [hNN, h2, h3, h4, hQFourth, hQ]
+    linarith only [hNN, h2, h3, h4, hSqLeFourth, hQ]
   · rw [dim, Nat.sub_add_cancel Fintype.card_pos]
     simp only [Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
-    linarith only [hN, hQFourth, hQ]
+    linarith only [hN, hSqLeFourth, hQ]
   · show ω.M + 1 ≤ eliminationGrowthBound g
     omega
   · show ω.g + Fintype.card (NonunitCoeffIndex σ × Fin 2) ≤ eliminationGrowthBound g
     rw [Fintype.card_prod, Fintype.card_fin]
-    linarith only [hg, hUnitEval, hPowLeT, hQLe3, hQFourth, hQ]
+    linarith only [hg, hgLeQ, hPowLeT, hQLeSq, hSqLeFourth, hQ]
   · rintro ((⟨p, q⟩ | ⟨i, κ⟩ | ⟨l, s, t⟩) | p)
     · exact sized_mono (sized_sub (sized_mul (sized_X θ _) (sized_X θ _)) (sized_mul (sized_X θ _) (sized_X θ _)))
         (by omega)
-    · exact sized_mono (sized_rename _ (hρ i)) importedConstantH
+    · exact sized_mono (sized_rename _ (hρ i)) hgLeG
     · refine sized_mono (?_ : Sized2 3 θ (inverseComplementRelation (k := k) l s t)) (by omega)
       fin_cases t
       · show Sized2 3 θ (Y (l, some (s, 0)) * Y (l, some (s, 1)) - Y (l, none) ^ 2 : MvPolynomial _ k)
@@ -204,8 +201,8 @@ theorem data_of_size_incidence [NumberField k] {g : ℕ} {θ : k} [Fintype ι] {
       · rw [Fintype.card_coe, Fintype.card_fin]
         have hs := card_support_le_of_total_degree_le (σ p.2) (hIndexWeightEq p.2)
         have hs' : (g + 1) ^ (r + 1) ≤ Q := (Nat.pow_le_pow_right (by omega) hr).trans hPQ
-        have hLogEq : (r + 1) * g ≤ Q * Q := Nat.mul_le_mul (by omega) hUnitEval
-        linarith only [hs, hs', hLogEq, hQLe3, hQFourth, hQ, hQLower]
+        have hRgLeSq : (r + 1) * g ≤ Q * Q := Nat.mul_le_mul (by omega) hgLeQ
+        linarith only [hs, hs', hRgLeSq, hQLeSq, hSqLeFourth, hQ, hQPos]
   · intro a j j'
     show Sized2 _ θ (coeff (S := NonunitCoeffIndex σ) ω a j j')
     unfold coeff

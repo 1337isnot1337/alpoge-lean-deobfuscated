@@ -54,20 +54,20 @@ theorem lifted_basis_exists : BoundedQuotientBasisLifting := by
   choose s hSqrtM hsq using hlift
   choose t ht using hN
   choose α hα using fun a => hκ fun w => t w (s a)
-  obtain ⟨v, hvDef2⟩ : ∃ v : ι → E, v = fun a => s a - (α a : K) • f := ⟨_, rfl⟩
-  have hvAux : ∀ a, (Submodule.span K {f}).mkQ (v a) = b' a := fun a => by
+  obtain ⟨v, hvDef⟩ : ∃ v : ι → E, v = fun a => s a - (α a : K) • f := ⟨_, rfl⟩
+  have hvMkQ : ∀ a, (Submodule.span K {f}).mkQ (v a) = b' a := fun a => by
     rw [← hsq a]
-    simp [hvDef2, (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_span_singleton_self f)]
-  obtain ⟨hli, homogeneous_eq_span_variable_pow⟩ := option_family_basis hf v b' hvAux
-  refine ⟨Basis.mk hli homogeneous_eq_span_variable_pow, by simp, fun a => by simpa using hvAux a, fun o => ?_, fun a w => ?_⟩
+    simp [hvDef, (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_span_singleton_self f)]
+  obtain ⟨hli, hSpanTop⟩ := option_family_basis hf v b' hvMkQ
+  refine ⟨Basis.mk hli hSpanTop, by simp, fun a => by simpa using hvMkQ a, fun o => ?_, fun a w => ?_⟩
   · cases o with
     | none => simpa using hfM
     | some a =>
-      have hAlphaEq6 : (α a : K) • f = α a • f := algebraMap_smul K (α a) f
-      simp only [Basis.mk_apply, Option.elim_some, hvDef2, hAlphaEq6]
+      have hSmulEq : (α a : K) • f = α a • f := algebraMap_smul K (α a) f
+      simp only [Basis.mk_apply, Option.elim_some, hvDef, hSmulEq]
       exact M.sub_mem (hSqrtM a) (M.smul_mem (α a) hfM)
   · have hsplit : v a = (s a - t w (s a) • f) + (t w (s a) - α a) • f := by
-      rw [sub_smul, sub_add_sub_cancel, hvDef2]
+      rw [sub_smul, sub_add_sub_cancel, hvDef]
     simp only [Basis.mk_apply, Option.elim_some]
     calc N.toFun w (v a)
         ≤ N.toFun w (s a - t w (s a) • f) + w (t w (s a) - α a) * N.toFun w f := by

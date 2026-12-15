@@ -24,16 +24,16 @@ end SquarefreeDivisorRadicalBound
 open SquarefreeDivisorRadicalBound in
 theorem mul_radical_le_of_sq_dvd : SquarefreeDivisorRadicalBound := by
   intro M q hM hq hdvd
-  have hMBound3 : q ∣ M := (Dvd.intro_left _ (sq q).symm).trans hdvd
-  have hq' := squarefree_eq_prod_filtered_primes hq (Nat.primeFactors_mono hMBound3 hM.ne')
-  have hMemRadical : abcRadical M = (∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p) *
+  have hqDvd : q ∣ M := (Dvd.intro_left _ (sq q).symm).trans hdvd
+  have hq' := squarefree_eq_prod_filtered_primes hq (Nat.primeFactors_mono hqDvd hM.ne')
+  have hRadSplit : abcRadical M = (∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p) *
       ∏ p ∈ M.primeFactors with p ∉ q.primeFactors, p :=
     (Finset.prod_filter_mul_prod_filter_not _ _ _).symm
   have hM' : M = (∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p ^ M.factorization p) *
       ∏ p ∈ M.primeFactors with p ∉ q.primeFactors, p ^ M.factorization p := by
     rw [Finset.prod_filter_mul_prod_filter_not]
     exact (Nat.prod_factorization_pow_eq_self hM.ne').symm
-  have hBounds2 : ∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p ^ 2 ≤
+  have hProdSqLe : ∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p ^ 2 ≤
       ∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p ^ M.factorization p := by
     apply Finset.prod_le_prod
     intro p hp
@@ -54,13 +54,13 @@ theorem mul_radical_le_of_sq_dvd : SquarefreeDivisorRadicalBound := by
       = (∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p) *
         ((∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p) *
           ∏ p ∈ M.primeFactors with p ∉ q.primeFactors, p) := by
-        rw [hMemRadical]
+        rw [hRadSplit]
         exact congrArg (· * _) hq'
     _ = (∏ p ∈ M.primeFactors with p ∈ q.primeFactors, p ^ 2) *
         ∏ p ∈ M.primeFactors with p ∉ q.primeFactors, p := by
         rw [← mul_assoc, ← Finset.prod_mul_distrib]
         simp only [sq]
-    _ ≤ _ := Nat.mul_le_mul hBounds2 hout
+    _ ≤ _ := Nat.mul_le_mul hProdSqLe hout
     _ = M := hM'.symm
 
 end ArithmeticCore.ExplicitTowerInstances

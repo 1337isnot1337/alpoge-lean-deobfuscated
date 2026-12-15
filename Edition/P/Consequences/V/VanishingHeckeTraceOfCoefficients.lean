@@ -27,12 +27,12 @@ private lemma slash_diag_translate_apply (f : ℍ → ℂ) (p : ℕ) [NeZero p] 
       f (diagOneP p • ((ModularGroup.T ^ j) • τ)) / p := by
   rw [← zpow_natCast, ModularForm.SL_slash_apply, ModularForm.slash_apply]
   generalize f _ = c
-  have hCardLe : ∀ z : ℂ, denom ((ModularGroup.T ^ (j : ℤ) : SL(2, ℤ)) : GL (Fin 2) ℝ) z = 1 := by
+  have hDenomOne : ∀ z : ℂ, denom ((ModularGroup.T ^ (j : ℤ) : SL(2, ℤ)) : GL (Fin 2) ℝ) z = 1 := by
     intro z
     simp only [denom, Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.map_apply_coe,
       RingHom.mapMatrix_apply, Matrix.map_apply, ModularGroup.coe_T_zpow]
     simp
-  rw [hCardLe]
+  rw [hDenomOne]
   simp [σ, Nat.pos_of_neZero p, denom, coe_diagOneP, Matrix.GeneralLinearGroup.val_det_apply,
     Matrix.det_fin_two]
   field_simp
@@ -54,7 +54,7 @@ theorem sum_slash_diag_translates_eq_zero {M p : ℕ} [NeZero p] (hp : p.Prime)
     convert ModularForm.hasSum_qExpansion f one_pos hΓ τ using 3 with n
     exact (hf n).symm
   set ζ : ℂ := Complex.exp (2 * π * Complex.I / p) with hζ
-  have hCharPow : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p (NeZero.ne p)
+  have hZetaPrim : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p (NeZero.ne p)
   funext τ
   rw [Finset.sum_apply, Pi.zero_apply]
   simp_rw [slash_diag_translate_apply]
@@ -68,7 +68,7 @@ theorem sum_slash_diag_translates_eq_zero {M p : ℕ} [NeZero p] (hp : p.Prime)
     congr 1
     push_cast
     field_simp
-  have hPointwise : ∀ n : ℕ, ∑ j ∈ Finset.range p,
+  have hSumQParam : ∀ n : ℕ, ∑ j ∈ Finset.range p,
       ((a n : ℤ) : ℂ) * Function.Periodic.qParam 1 ((diagOneP p • ((ModularGroup.T ^ j) • τ) : ℍ) : ℂ) ^ n
       = 0 := by
     intro n
@@ -76,11 +76,11 @@ theorem sum_slash_diag_translates_eq_zero {M p : ℕ} [NeZero p] (hp : p.Prime)
     · obtain ⟨m, rfl⟩ := hn
       simp [ha m]
     · have hcop : n.Coprime p := (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp).mpr hn))
-      have hZetaNorm : IsPrimitiveRoot (ζ ^ n) p := hCharPow.pow_of_coprime n hcop
+      have hZetaPowPrim : IsPrimitiveRoot (ζ ^ n) p := hZetaPrim.pow_of_coprime n hcop
       simp_rw [hq, mul_pow, ← pow_mul, mul_comm _ n, pow_mul, ← Finset.mul_sum]
-      rw [hZetaNorm.geom_sum_eq_zero hp.one_lt, mul_zero, mul_zero]
+      rw [hZetaPowPrim.geom_sum_eq_zero hp.one_lt, mul_zero, mul_zero]
   have H := hasSum_sum (s := Finset.range p) (fun j _ => hsum (diagOneP p • ((ModularGroup.T ^ j) • τ)))
-  simp_rw [hPointwise] at H
+  simp_rw [hSumQParam] at H
   exact (hasSum_zero.unique H).symm
 
 end ArithmeticResults

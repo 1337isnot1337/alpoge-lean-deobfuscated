@@ -32,17 +32,16 @@ private theorem exists_kernel_decomposition_over_base {E L : Type} [Field E] [Fi
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [Algebra.smul_def, mul_comm]
 
-theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecomposition) (S : ProductCompatibility)
-    {Ω₁ : Type} [Field Ω₁] [IsAlgClosed Ω₁]
+theorem is_algebraic_over_log_basis_entries (hBaseInput19 : InvariantDifferentialDecomposition) (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [IsAlgClosed Ω₁]
     [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁] [IsScalarTower S.k S.E Ω₁] {n p : ℕ} (hn : 0 < n)
     (lam : Fin p → Fin S.ω.g → S.E) (CoordinateFamily : Fin n → S.G.RationalPoint2 Ω₁)
     (hframe : ∀ v : Fin S.ω.g → S.E, (∀ b, ∑ a, lam b a * v a = 0) ↔
       ∃ D : Derivation S.E Ω₁ Ω₁, S.logDerivative D (CoordinateFamily ⟨0, hn⟩) = fun a => algebraMap S.E Ω₁ (v a))
-    {q : ℕ} (e : Fin q → Fin n × Fin p → Ω₁) (hMatrixAux8 : Fin q → Fin n × Fin p)
-    (hCombMem : ∀ t, e t ∈ Submodule.span Ω₁ (Set.range fun (D : Derivation S.E Ω₁ Ω₁) (ib : Fin n × Fin p) =>
+    {q : ℕ} (e : Fin q → Fin n × Fin p → Ω₁) (indexMap18 : Fin q → Fin n × Fin p)
+    (hSpanMem17 : ∀ t, e t ∈ Submodule.span Ω₁ (Set.range fun (D : Derivation S.E Ω₁ Ω₁) (ib : Fin n × Fin p) =>
         ∑ a, lam ib.2 a • S.logDerivative D (CoordinateFamily ib.1) a))
     (hSpan : ∀ v ∈ Submodule.span Ω₁ (Set.range fun (D : Derivation S.E Ω₁ Ω₁) (ib : Fin n × Fin p) =>
-        ∑ a, lam ib.2 a • S.logDerivative D (CoordinateFamily ib.1) a), v = ∑ t, v (hMatrixAux8 t) • e t)
+        ∑ a, lam ib.2 a • S.logDerivative D (CoordinateFamily ib.1) a), v = ∑ t, v (indexMap18 t) • e t)
     (z : Ω₁) (hz : ∀ D : Derivation S.E Ω₁ Ω₁, (∀ b, ∑ a, lam b a • S.logDerivative D (CoordinateFamily ⟨0, hn⟩) a = 0) → D z = 0) :
     IsAlgebraic (gen fun idx18 : Fin q × (Fin n × Fin p) => e idx18.1 idx18.2) z := by
   classical
@@ -63,13 +62,13 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
     change v ∈ Submodule.span Ω₁ (Set.range W) at hWitness
     rw [← LinearMap.coe_range, Submodule.span_eq] at hWitness
     exact hWitness
-  obtain ⟨Y, hYBound, hYAux⟩ := hGenus S Ω₁ n p CoordinateFamily lam
-  have hAlg9 : ∀ y ∈ Y, IsAlgebraic (gen fun idx18 : Fin q × (Fin n × Fin p) => e idx18.1 idx18.2) y := by
+  obtain ⟨Y, hYFin, hYSpec⟩ := hBaseInput19 S Ω₁ n p CoordinateFamily lam
+  have hYAlg : ∀ y ∈ Y, IsAlgebraic (gen fun idx18 : Fin q × (Fin n × Fin p) => e idx18.1 idx18.2) y := by
     intro y hy
-    refine is_algebraic_of_fixed_by_stabilizer _ y fun s hs => hYBound s (fun D => ?_) y hy
+    refine is_algebraic_of_fixed_by_stabilizer _ y fun s hs => hYFin s (fun D => ?_) y hy
     have hsum := hSpan (W D) (Submodule.subset_span ⟨D, rfl⟩)
-    obtain ⟨D', hD'⟩ := hW (∑ t, s (W D (hMatrixAux8 t)) • e t)
-      (Submodule.sum_mem _ fun t _ => Submodule.smul_mem _ _ (hCombMem t))
+    obtain ⟨D', hD'⟩ := hW (∑ t, s (W D (indexMap18 t)) • e t)
+      (Submodule.sum_mem _ fun t _ => Submodule.smul_mem _ _ (hSpanMem17 t))
     refine ⟨D', ?_⟩
     funext i
     change s (W D i) = W D' i
@@ -77,11 +76,10 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
     conv_lhs => rw [hsum]
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul]
     exact Finset.sum_congr rfl fun t _ => by rw [hs (t, i)]
-  have hUniform2 : ∀ (D : Derivation S.E Ω₁ Ω₁) (v : Fin p → S.E),
+  have hDerivVec : ∀ (D : Derivation S.E Ω₁ Ω₁) (v : Fin p → S.E),
       (∀ b, ∑ a, lam b a • S.logDerivative D (CoordinateFamily i0) a = algebraMap S.E Ω₁ (v b)) → ∀ b, v b = 0 := by
     intro D v hWitness b
-    obtain ⟨u', hu'⟩ := ArithmeticPeriodReduction.exists_solution_of_extension_solution lam v (S.logDerivative D
-        (CoordinateFamily i0)) hWitness
+    obtain ⟨u', hu'⟩ := ArithmeticPeriodReduction.exists_solution_of_extension_solution lam v (S.logDerivative D (CoordinateFamily i0)) hWitness
     have hk : ∀ b, ∑ a, lam b a • (S.logDerivative D (CoordinateFamily i0) a - algebraMap S.E Ω₁ (u' a)) = 0 := by
       intro b
       have h1 : ∑ a, lam b a • algebraMap S.E Ω₁ (u' a) = algebraMap S.E Ω₁ (v b) := by
@@ -90,12 +88,12 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
       simp only [smul_sub, Finset.sum_sub_distrib, hWitness b, h1, sub_self]
     obtain ⟨ι, _, c, y, hy, hxy⟩ :=
       exists_kernel_decomposition_over_base lam (fun a => S.logDerivative D (CoordinateFamily i0) a - algebraMap S.E Ω₁ (u' a)) hk
-    choose levelExponent hDiffAux2 using fun j => (hframe (y j)).1 (hy j)
-    have hconst : S.logDerivative (D - ∑ j, c j • levelExponent j) (CoordinateFamily i0) = fun a => algebraMap S.E Ω₁ (u' a) := by
-      change ArithmeticPeriodReduction.logDerivativeLinearMap S (CoordinateFamily i0) (D - ∑ j, c j • levelExponent j) = _
+    choose liftDeriv hDiffAux2 using fun j => (hframe (y j)).1 (hy j)
+    have hconst : S.logDerivative (D - ∑ j, c j • liftDeriv j) (CoordinateFamily i0) = fun a => algebraMap S.E Ω₁ (u' a) := by
+      change ArithmeticPeriodReduction.logDerivativeLinearMap S (CoordinateFamily i0) (D - ∑ j, c j • liftDeriv j) = _
       rw [map_sub, map_sum]
       simp only [map_smul]
-      change S.logDerivative D (CoordinateFamily i0) - ∑ j, c j • S.logDerivative (levelExponent j) (CoordinateFamily i0) = _
+      change S.logDerivative D (CoordinateFamily i0) - ∑ j, c j • S.logDerivative (liftDeriv j) (CoordinateFamily i0) = _
       simp only [hDiffAux2]
       funext a
       have h := congrFun hxy a
@@ -107,15 +105,15 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
       ∑ i, (fun i' => if i' = (i0, b) then (1 : S.E) else 0) i * v i = 0 := by
     rintro b v ⟨D, hD⟩
     simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    exact hUniform2 D (fun b' => v (i0, b')) (fun b' => congrFun hD (i0, b')) b
-  choose N tb yb halg hrep using fun b => hYAux _ (hμ b)
-  set cubicWronskian := fun idx18 : Fin q × (Fin n × Fin p) => e idx18.1 idx18.2
-  have : CharZero (gen cubicWronskian) := charZero_of_injective_algebraMap (algebraMap ℚ (gen cubicWronskian)).injective
+    exact hDerivVec D (fun b' => v (i0, b')) (fun b' => congrFun hD (i0, b')) b
+  choose N tb yb halg hrep using fun b => hYSpec _ (hμ b)
+  set eFlat := fun idx18 : Fin q × (Fin n × Fin p) => e idx18.1 idx18.2
+  have : CharZero (gen eFlat) := charZero_of_injective_algebraMap (algebraMap ℚ (gen eFlat)).injective
   have : Algebra.IsAlgebraic ℚ S.E := Algebra.IsAlgebraic.trans ℚ S.k S.E
   refine FieldDerivations.isAlgebraic_of_derivations_zero fun D => ?_
   have hE : ∀ c : S.E, D (algebraMap S.E Ω₁ c) = 0 := fun c =>
     FieldDerivations.derivation_eq_zero_of_isAlgebraic D
-      (((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) c).algebraMap (A := Ω₁)).tower_top (gen cubicWronskian))
+      (((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) c).algebraMap (A := Ω₁)).tower_top (gen eFlat))
   let D' : Derivation S.E Ω₁ Ω₁ :=
     { toFun := D
       map_add' := D.map_add
@@ -124,9 +122,9 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
           smul_eq_mul]
       map_one_eq_zero' := D.map_one_eq_zero
       leibniz' := D.leibniz }
-  have hYNonneg : ∀ y ∈ (Y : Set Ω₁), D' y = 0 := fun y hy => FieldDerivations.derivation_eq_zero_of_isAlgebraic D (hAlg9 y hy)
+  have hDYZero : ∀ y ∈ (Y : Set Ω₁), D' y = 0 := fun y hy => FieldDerivations.derivation_eq_zero_of_isAlgebraic D (hYAlg y hy)
   have hy0 : ∀ b j, D' (yb b j) = 0 := fun b j =>
-    FieldDerivations.derivation_zero_of_algebraic_adjoin D' hYNonneg (halg b j).2
+    FieldDerivations.derivation_zero_of_algebraic_adjoin D' hDYZero (halg b j).2
   refine hz D' fun b => ?_
   have h := hrep b D'
   simp only [ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h

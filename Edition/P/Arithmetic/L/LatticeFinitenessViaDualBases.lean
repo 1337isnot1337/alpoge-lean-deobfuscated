@@ -27,15 +27,15 @@ theorem exists_basis_subset_with_integral_repr {D : Type} [AddCommGroup D] [Modu
     have := hWitness fun i => ⟨_, hc i⟩
     rw [z, map_zero, le_zero_iff, map_eq_zero] at this
     exact (b₀.isUnit_det c').ne_zero this
-  obtain ⟨li, htPos2⟩ := (b₀.is_basis_iff_det).2 h0.isUnit
-  refine ⟨Basis.mk li htPos2.ge, fun i => by simp, fun w hw i => ?_⟩
-  have e := LinearMap.congr_fun (b₀.det_smul_mk_coord_eq_det_update li htPos2.ge i) w
+  obtain ⟨li, hLi⟩ := (b₀.is_basis_iff_det).2 h0.isUnit
+  refine ⟨Basis.mk li hLi.ge, fun i => by simp, fun w hw i => ?_⟩
+  have e := LinearMap.congr_fun (b₀.det_smul_mk_coord_eq_det_update li hLi.ge i) w
   have u : Function.update (fun i => (v i : D)) i w = fun j => (Function.update v i ⟨w, hw⟩ j : D) := by
     funext j
     by_cases h : j = i
     · subst h; simp
     · simp [h]
-  have e' : b₀.det (fun i => (v i : D)) * (Basis.mk li htPos2.ge).repr w i =
+  have e' : b₀.det (fun i => (v i : D)) * (Basis.mk li hLi.ge).repr w i =
       b₀.det fun j => (Function.update v i ⟨w, hw⟩ j : D) := by rw [← u]; exact e
   have := hWitness (Function.update v i ⟨w, hw⟩)
   rw [← e', map_mul] at this
@@ -64,7 +64,7 @@ theorem exists_scalar_eq (hf : Transcendental K f) (ne : (residualTranscendenceL
     (hG : ∀ V ∈ residualTranscendenceLocus W f, ∀ p : K[X], aeval f p ∈ V.V ↔ ∀ n, p.coeff n ∈ W) {p : K[X]} (p0 : p ≠ 0) :
     ∃ a : K, ∀ V ∈ residualTranscendenceLocus W f, V.V.valuation (aeval f (C a * p)) = 1 := by
   obtain ⟨V₀, h₀⟩ := ne
-  have hAtZero3 : aeval f p ≠ 0 := fun z => hf ⟨p, p0, z⟩
+  have hEvalNe : aeval f p ≠ 0 := fun z => hf ⟨p, p0, z⟩
   have ev : ∀ a : K, aeval f (C a⁻¹ * p) = aeval f p / algebraMap K L a := fun a => by
     rw [map_mul, aeval_C, map_inv₀, mul_comm, div_eq_mul_inv]
   have tr : ∀ V ∈ residualTranscendenceLocus W f, ∀ V' ∈ residualTranscendenceLocus W f, ∀ a : K, aeval f p / algebraMap K L a ∈ V.V →
@@ -72,18 +72,18 @@ theorem exists_scalar_eq (hf : Transcendental K f) (ne : (residualTranscendenceL
     rw [← ev] at m ⊢
     exact (hG _ h' _).2 ((hG _ h _).1 m)
   obtain ⟨a, ha⟩ := hWitness V₀ (aeval f p)
-  have a0 : algebraMap K L a ≠ 0 := fun z => hAtZero3 (by simpa [z] using ha)
+  have a0 : algebraMap K L a ≠ 0 := fun z => hEvalNe (by simpa [z] using ha)
   refine ⟨a⁻¹, fun V h => ?_⟩
   obtain ⟨c, hc⟩ := hWitness V (aeval f p)
-  have c0 : algebraMap K L c ≠ 0 := fun z => hAtZero3 (by simpa [z] using hc)
+  have c0 : algebraMap K L c ≠ 0 := fun z => hEvalNe (by simpa [z] using hc)
   have m1 := tr _ h₀ _ h a (div_mem_of_valuation_eq _ ha)
   have hMem153 := mul_mem (div_mem_of_valuation_eq _ ha.symm) (tr _ h _ h₀ c (div_mem_of_valuation_eq _ hc))
-  rw [div_mul_div_cancel₀ hAtZero3, ← map_div₀, V₀.above, ← V.above, map_div₀] at hMem153
-  have hBound2_2 := mul_mem hMem153 (div_mem_of_valuation_eq _ hc.symm)
+  rw [div_mul_div_cancel₀ hEvalNe, ← map_div₀, V₀.above, ← V.above, map_div₀] at hMem153
+  have hMem := mul_mem hMem153 (div_mem_of_valuation_eq _ hc.symm)
   rw [div_mul_div_cancel₀ c0, ← inv_div, ← V.V.valuation_le_one_iff, map_inv₀,
-    inv_le_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 (div_ne_zero hAtZero3 a0)))] at hBound2_2
+    inv_le_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 (div_ne_zero hEvalNe a0)))] at hMem
   rw [ev]
-  exact le_antisymm ((V.V.valuation_le_one_iff _).2 m1) hBound2_2
+  exact le_antisymm ((V.V.valuation_le_one_iff _).2 m1) hMem
 
 theorem exists_common_denominator24 {ι : Type} [Fintype ι] (y : ι → K⟮f⟯) :
     ∃ p : K[X], p ≠ 0 ∧ ∀ i, ∃ q : K[X], aeval f q = aeval f p * y i := by
@@ -164,8 +164,8 @@ theorem linear_independent_of_cover {A : Set (ResidualTranscendentalValuation L 
   · rw [show c i = 0 from Subtype.ext (Fintype.linearIndependent_iff.1 li _ x0 i), map_zero]
   choose a ha using fun V => hWitness V x
   have a0 : ∀ V, algebraMap K L (a V) ≠ 0 := fun V z => x0 (by simpa [z] using ha V)
-  obtain ⟨V₀, h₀, hMax2⟩ := Set.exists_max_image A (fun V => W.valuation (a V)) fin ne
-  have prodB : a V₀ ≠ 0 := (_root_.map_ne_zero _).1 (a0 V₀)
+  obtain ⟨V₀, h₀, hMax⟩ := Set.exists_max_image A (fun V => W.valuation (a V)) fin ne
+  have hNe : a V₀ ≠ 0 := (_root_.map_ne_zero _).1 (a0 V₀)
   have lt : V₀.V.valuation x < 1 := by
     rw [← V₀.reduce_eq_zero_iff2 ((h _).1 (fun j => (c j).2) _ h₀), residue_sum_smul V₀ (he _ h₀)]
     simpa [hc] using congrFun hg ⟨V₀, h₀⟩
@@ -173,13 +173,13 @@ theorem linear_independent_of_cover {A : Set (ResidualTranscendentalValuation L 
     refine (h fun j => c j / a V₀).2 (fun V hV => ?_) i
     have m1 : a V / a V₀ ∈ W := by
       rw [← W.valuation_le_one_iff, map_div₀]
-      exact div_le_one_of_le₀ (hMax2 V hV) zero_le'
+      exact div_le_one_of_le₀ (hMax V hV) zero_le'
     have hMem153 := mul_mem (div_mem_of_valuation_eq _ (ha V)) ((V.above _).2 m1)
     rw [map_div₀, div_mul_div_cancel₀ (a0 V), hx, Finset.sum_div] at hMem153
     convert hMem153 using 2 with j
     rw [Algebra.smul_def, Algebra.smul_def, map_div₀, div_mul_eq_mul_div]
   apply (algebraMap (ResidueField W) V₀.residueField4).injective
-  rw [map_zero, ← V₀.reduce_algebraMap3, V₀.reduce_eq_zero_iff2 ((V₀.above _).2 (c i).2), ← div_mul_cancel₀ (c i : K) prodB, map_mul,
+  rw [map_zero, ← V₀.reduce_algebraMap3, V₀.reduce_eq_zero_iff2 ((V₀.above _).2 (c i).2), ← div_mul_cancel₀ (c i : K) hNe, map_mul,
     map_mul, ← ha]
   exact (mul_le_of_le_one_left' ((V₀.V.valuation_le_one_iff _).2 ((V₀.above _).2 m))).trans_lt lt
 
@@ -189,7 +189,7 @@ open LatticeFiniteness
 theorem scaled_periods_of_frame (h : HypFrame) : AdaptedResidueBasisExistence := by
   intro K L _ _ _ _ _ _ W hW f hf E _
   have hB := (h.basic K L W hW).2.2.1
-  obtain ⟨fin, ne, -, -, hClosed4, -⟩ := h.closure K L W hW f hf
+  obtain ⟨fin, ne, -, -, hClosure, -⟩ := h.closure K L W hW f hf
   obtain ⟨-, -, β, -, -, hβ, -, -, hr⟩ := h.frame K L W hW f hf
   have hWitness := fun V => (hB V).2.1
   obtain ⟨S, hS, sep, hx⟩ := exists_finite_dual_set_detecting_repr_mem hf ne hWitness (fun V hV => ((hB V).2.2.2 f hV).2) β E
@@ -198,17 +198,17 @@ theorem scaled_periods_of_frame (h : HypFrame) : AdaptedResidueBasisExistence :=
     rw [he, hx]
     refine ⟨fun m V hV => ?_, hr x⟩
     rw [← β.sum_repr x]
-    exact sum_mem fun a _ => mul_mem (m a V hV) (((hClosed4 _).1 (hβ a)).2 V hV)
+    exact sum_mem fun a _ => mul_mem (m a V hV) (((hClosure _).1 (hβ a)).2 V hV)
   have li : LinearIndependent K fun i => (e i : L) := e.linearIndependent.map' E.subtype E.ker_subtype
-  have hChar6 : ∀ c : _ → K, (∀ i, c i ∈ W) ↔ ∀ V ∈ residualTranscendenceLocus W f, ∑ i, c i • (e i : L) ∈ V.V := fun c => by
+  have hCoordIff : ∀ c : _ → K, (∀ i, c i ∈ W) ↔ ∀ V ∈ residualTranscendenceLocus W f, ∑ i, c i • (e i : L) ∈ V.V := fun c => by
     have := ball (∑ i, c i • e i)
     rw [e.repr_sum_self] at this
     simpa using this
-  refine ⟨fun i => e i, li, ?_, linear_independent_of_cover fin ne hWitness li hChar6, fun x => ⟨?_, fun ⟨m, m'⟩ => ?_⟩⟩
+  refine ⟨fun i => e i, li, ?_, linear_independent_of_cover fin ne hWitness li hCoordIff, fun x => ⟨?_, fun ⟨m, m'⟩ => ?_⟩⟩
   · have := congrArg (Submodule.map E.subtype) e.span_eq
     rwa [Submodule.map_span, ← Set.range_comp, Submodule.map_subtype_top] at this
   · rintro ⟨c, hc, rfl⟩
-    exact ⟨sum_mem fun i _ => E.smul_mem _ (e i).2, (hChar6 c).1 hc⟩
+    exact ⟨sum_mem fun i _ => E.smul_mem _ (e i).2, (hCoordIff c).1 hc⟩
   · refine ⟨e.repr ⟨x, m⟩, (ball _).2 m', ?_⟩
     refine (congrArg E.subtype (e.sum_repr ⟨x, m⟩)).symm.trans ?_
     rw [map_sum]

@@ -10,7 +10,7 @@ import Mathlib.Data.Set.Card.Arithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Module
 
 namespace NearPlaceCountOfSingle
@@ -45,4 +45,4 @@ theorem point_bound_of_fiber_bound : NearPlaceCountOfSingle := by
   rintro O ⟨hO, a, ha, htMemO, hSignBit⟩
   exact Set.mem_biUnion ha ⟨hO, htMemO, hSignBit⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

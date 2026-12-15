@@ -132,8 +132,7 @@ theorem mul_complex_equality_le_auxiliary_offset {j : ℕ} (hj : j < s) : 240 * 
     linarith
 
 omit hk in
-theorem tail_bound_eq_succ_add_offset {j : ℕ} (hj : j < s) : tailOffsetBound k s j = tailOffsetBound k s (j +
-    1) + quadraticFactor k * growthScale k s (j + 1) := by
+theorem tail_bound_eq_succ_add_offset {j : ℕ} (hj : j < s) : tailOffsetBound k s j = tailOffsetBound k s (j + 1) + quadraticFactor k * growthScale k s (j + 1) := by
   have e : Finset.Ioc j s = insert (j + 1) (Finset.Ioc (j + 1) s) := by
     ext i; simp only [Finset.mem_Ioc, Finset.mem_insert]; omega
   rw [tailOffsetBound, tailOffsetBound, e, Finset.sum_insert (by simp)]
@@ -159,7 +158,7 @@ theorem tail_offset_bound_le_two_thirds (hs : 0 < s) {j : ℕ} (hj : j ≤ s) : 
   have h5 : 1 ≤ quadraticFactor k := by
     have h : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
     unfold quadraticFactor; nlinarith
-  have h6 := le_mul_of_one_le_left (auxiliary_offset_pos2 (s := s) hk 0).le h5
+  have hLeLeftMul := le_mul_of_one_le_left (auxiliary_offset_pos2 (s := s) hk 0).le h5
   rw [tailOffsetBound, e]
   linarith
 

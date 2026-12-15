@@ -18,8 +18,7 @@ namespace Data2
 variable {ι κ μ ν F : Type} [Field F] [NumberField F] (D : Data2 ι κ μ ν F)
   [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
 
-theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
-    (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
+theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
     aeval D.t (D.den l.1) * D.x l = aeval D.t (D.numerator5 l.1) ∧ aeval D.t (D.den l.1) ≠ 0 := by
   obtain ⟨hN, hD⟩ := hom l.1
   have hx := D.x_mul_den_eq_num l
@@ -28,24 +27,23 @@ theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomoge
   refine ⟨mul_left_cancel₀ hc (by linear_combination hx), fun h => l.2.2 ?_⟩
   rw [D.aeval_eq_base_pow_mul hD, h, mul_zero]
 
-theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
-    (D.den c).IsHomogeneous (D.indexWeight c))
+theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c))
     {G : ℕ → ℕ} {g : ℕ} (hQ : QuotientHeightBound G) (hg1 : 1 ≤ g)
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j) ∧ Bounded2 g (D.p j k))
     (hf : ∀ i, Bounded2 g (D.f i).1 ∧ Bounded2 g (D.f i).2) (hι : card ι ≤ g) (hIndexWeightEq : finrank ℚ F ≤ g)
     (l : D.T) : logHeight₁ (D.x l) ≤ g * G g * (1 + logHeight D.y) := by
-  obtain ⟨hxt, hDNe⟩ := D.den_mul_x_eq_num_and_den_ne_zero hom l
+  obtain ⟨hxt, hPoint⟩ := D.den_mul_x_eq_num_and_den_ne_zero hom l
   have hb := D.num_den_bounded hg1 hp hf l.1 (D.num_ne_zero2 l)
-  have hq := hQ g F ι D.t (D.x l) ⟨_, _, hb.1, hb.2, hDNe, hxt⟩
+  have hq := hQ g F ι D.t (D.x l) ⟨_, _, hb.1, hb.2, hPoint, hxt⟩
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have hdNonneg : (finrank ℚ F : ℝ) ≠ 0 := hd.ne'
-  have hPowAux4 : ∀ a, ht (D.t a) ≤ logHeight D.y / finrank ℚ F := fun a => by
+  have hFinrankNe : (finrank ℚ F : ℝ) ≠ 0 := hd.ne'
+  have hHeightLe : ∀ a, ht (D.t a) ≤ logHeight D.y / finrank ℚ F := fun a => by
     have h := log_height_div_le_log_height3 D.y a D.b₀
     rw [← D.t_apply, log_height_eq_finrank_mul_ht4] at h
     rw [le_div_iff₀ hd]
     linarith
   have hsum : ∑ a, ht (D.t a) ≤ card ι * (logHeight D.y / finrank ℚ F) := by
-    have h := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hPowAux4 a
+    have h := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hHeightLe a
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
     exact h
   have hG : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
@@ -53,7 +51,7 @@ theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (
   have hι' : (card ι : ℝ) ≤ g := by exact_mod_cast hι
   have hd' : (finrank ℚ F : ℝ) ≤ g := by exact_mod_cast hIndexWeightEq
   have hc : (card ι : ℝ) * (logHeight D.y / finrank ℚ F) * finrank ℚ F = card ι * logHeight D.y := by
-    rw [mul_assoc, div_mul_cancel₀ _ hdNonneg]
+    rw [mul_assoc, div_mul_cancel₀ _ hFinrankNe]
   rw [log_height_eq_finrank_mul_ht4]
   calc (finrank ℚ F : ℝ) * ht (D.x l)
       ≤ finrank ℚ F * (G g * (1 + card ι * (logHeight D.y / finrank ℚ F))) := by
@@ -66,8 +64,7 @@ theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (
         linarith
     _ = g * G g * (1 + logHeight D.y) := by ring
 
-theorem sum_coordinate_log_heights_le (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
-    (D.den c).IsHomogeneous (D.indexWeight c))
+theorem sum_coordinate_log_heights_le (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c))
     {G : ℕ → ℕ} {g : ℕ} (hQ : QuotientHeightBound G) (hg1 : 1 ≤ g)
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j) ∧ Bounded2 g (D.p j k))
     (hf : ∀ i, Bounded2 g (D.f i).1 ∧ Bounded2 g (D.f i).2) (hι : card ι ≤ g) (hIndexWeightEq : finrank ℚ F ≤ g) :

@@ -25,38 +25,38 @@ theorem normalize_with_positions [Finite σ] [Algebra (MvPolynomial σ k) K] [Fa
     (ia : IsIntegral (MvPolynomial σ k) a) (a0 : a ≠ 0) (h : a⁻¹ ∉ Algebra.adjoin (MvPolynomial σ k) {a}) :
     ∃ (O : ValuationSubring K) (i : σ), (∀ r, algebraMap (MvPolynomial σ k) K r ∈ O) ∧ O.valuation a < 1 ∧
       ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (algebraMap _ K P) = 1 := by
-  have hAtZero3 := (minpoly.monic ia).ne_zero
+  have hMinpolyNeZero := (minpoly.monic ia).ne_zero
   have fd := fun p => minpoly.isIntegrallyClosed_dvd ia (p := p)
   have e := minpoly.aeval (MvPolynomial σ k) a
-  generalize minpoly (MvPolynomial σ k) a = f at hAtZero3 fd e
+  generalize minpoly (MvPolynomial σ k) a = f at hMinpolyNeZero fd e
   rw [← Polynomial.X_mul_divX_add f, map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C] at e
   have c0 : f.coeff 0 ≠ 0 := fun c => by
     rw [c, map_zero, add_zero] at e
-    have := Polynomial.eq_zero_of_dvd_of_degree_lt (fd _ ((mul_eq_zero.1 e).resolve_left a0)) (Polynomial.degree_divX_lt hAtZero3)
-    exact hAtZero3 (by rw [← Polynomial.X_mul_divX_add f, this, c, map_zero, mul_zero, add_zero])
-  have hAdmissible4 : ¬ IsUnit (f.coeff 0) := fun c => by
+    have := Polynomial.eq_zero_of_dvd_of_degree_lt (fd _ ((mul_eq_zero.1 e).resolve_left a0)) (Polynomial.degree_divX_lt hMinpolyNeZero)
+    exact hMinpolyNeZero (by rw [← Polynomial.X_mul_divX_add f, this, c, map_zero, mul_zero, add_zero])
+  have hCoeffNotUnit : ¬ IsUnit (f.coeff 0) := fun c => by
     obtain ⟨d, hd⟩ := c.exists_right_inv
     have hd' := congrArg (algebraMap _ K) hd
     rw [map_mul, map_one] at hd'
     rw [inv_eq_of_mul_eq_one_right (b := -(Polynomial.aeval a f.divX * algebraMap _ K d))
       (by linear_combination hd' - algebraMap _ K d * e)] at h
     exact h (neg_mem (mul_mem (Polynomial.aeval_mem_adjoin_singleton _ _) (Subalgebra.algebraMap_mem _ _)))
-  obtain ⟨P, hLocal2, hCofWeight⟩ := WfDvdMonoid.exists_irreducible_factor hAdmissible4 c0
-  have := (Ideal.span_singleton_prime hLocal2.ne_zero).2 hLocal2.prime
+  obtain ⟨P, hIrreducible, hDvd⟩ := WfDvdMonoid.exists_irreducible_factor hCoeffNotUnit c0
+  have := (Ideal.span_singleton_prime hIrreducible.ne_zero).2 hIrreducible.prime
   obtain ⟨O, hO⟩ := exists_valuationSubring_center_prime (Polynomial.aeval a : Polynomial (MvPolynomial σ k) →ₐ[_] K).toRingHom
     ((Ideal.span {P}).comap Polynomial.constantCoeff) fun g hg =>
-      Ideal.mem_span_singleton.2 (hCofWeight.trans (map_dvd Polynomial.constantCoeff (fd g hg)))
+      Ideal.mem_span_singleton.2 (hDvd.trans (map_dvd Polynomial.constantCoeff (fd g hg)))
   obtain ⟨i, hi⟩ : P.vars.Nonempty := Finset.nonempty_iff_ne_empty.2 fun v => by
     have q := vars_eq_empty_iff_eq_C.1 v
-    refine hLocal2.not_isUnit (q ▸ (Ne.isUnit fun z => hLocal2.ne_zero ?_).map C)
+    refine hIrreducible.not_isUnit (q ▸ (Ne.isUnit fun z => hIrreducible.ne_zero ?_).map C)
     rw [q, z, map_zero]
   have hC : ∀ r, algebraMap _ K r ∈ O ∧ (O.valuation (algebraMap _ K r) = 1 ↔ ¬ P ∣ r) := fun r => by
     simpa [Ideal.mem_span_singleton] using hO (Polynomial.C r)
   have hX : a ∈ O ∧ O.valuation a ≠ 1 := by simpa using hO Polynomial.X
-  refine ⟨O, i, fun r => (hC r).1, lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hX.1) hX.2, fun Q hQZero2 v => (hC Q).2.2 ?_⟩
+  refine ⟨O, i, fun r => (hC r).1, lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hX.1) hX.2, fun Q hQProp v => (hC Q).2.2 ?_⟩
   rintro ⟨T, rfl⟩
   rw [mem_vars_iff_degreeOf_ne_zero] at hi v
-  rw [degreeOf_mul_eq hLocal2.ne_zero (right_ne_zero_of_mul hQZero2)] at v
+  rw [degreeOf_mul_eq hIrreducible.ne_zero (right_ne_zero_of_mul hQProp)] at v
   omega
 
 variable [Algebra k K] [Finite σ] [DecidableEq σ]
@@ -81,7 +81,7 @@ theorem update_transcendence_basis_center {y : σ → K} (hy : IsTranscendenceBa
       exact h' P (fun z => hNeZero67 (by rw [z, map_zero])) fun v => mem_supported.1 m v rfl
     rw [Function.update_self] at al
     obtain ⟨t, mt, r, hNeZero67, e⟩ := al.exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero a0)
-    have hOAux3 : t ∈ O := by
+    have htMem : t ∈ O := by
       refine Algebra.adjoin_induction (fun x hx => ?_) (fun x => ?_) (fun _ _ _ _ => add_mem) (fun _ _ _ _ => mul_mem) mt
       · rw [Set.mem_singleton_iff.1 hx]; exact (O.valuation_le_one_iff _).1 va.le
       · by_cases x0 : (x : K) = 0
@@ -89,7 +89,7 @@ theorem update_transcendence_basis_center {y : σ → K} (hy : IsTranscendenceBa
         · exact (O.valuation_le_one_iff _).1 (u x x.2 x0).le
     have v1 : O.valuation (a * t) = 1 := e ▸ u r r.2 fun z => hNeZero67 (Subtype.ext z)
     rw [map_mul] at v1
-    exact ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hOAux3)).trans_lt va).ne v1
+    exact ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 htMem)).trans_lt va).ne v1
 
 theorem mid {B : Type} [CommRing B] [Algebra k B] [Algebra B K] [IsScalarTower k B K] [Algebra.FiniteType k B]
     [FaithfulSMul B K] [Algebra.IsAlgebraic B K] {z : σ → K} (hz : IsTranscendenceBasis k z) {a : K}
@@ -140,9 +140,9 @@ theorem reduction_main {z : σ → K} (A : Subalgebra k K) {a : K} (hz : IsTrans
     Algebra.FiniteType.trans (S := A) (A.fg_iff_finiteType.1 fg) (Algebra.FiniteType.adjoin_of_finite (Set.finite_range _))
   obtain ⟨O, u, i, h, hO, va⟩ := mid (B := Algebra.adjoin A (Set.range ((↑) : w → K))) hz
     ⟨algebraMap A _ ⟨a, ha⟩, rfl⟩ a0 (by
-      rintro ⟨⟨b, hMeasB⟩, hb⟩
-      rw [Algebra.adjoin_range_eq_range_aeval] at hMeasB
-      obtain ⟨p, rfl⟩ := hMeasB
+      rintro ⟨⟨b, hbAdjoin⟩, hb⟩
+      rw [Algebra.adjoin_range_eq_range_aeval] at hbAdjoin
+      obtain ⟨p, rfl⟩ := hbAdjoin
       have hb' : aeval ((↑) : w → K) p = a⁻¹ := hb
       have e : C ⟨a, ha⟩ * p = 1 := hw.1 (by
         rw [map_mul, map_one, aeval_C, hb']; exact mul_inv_cancel₀ a0)

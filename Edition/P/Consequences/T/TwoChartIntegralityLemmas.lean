@@ -47,8 +47,8 @@ theorem nat_degree_le_of_aeval_eq_inv_mul_pow {t : K} (ht : Transcendental k t) 
     (h : aeval t p = aeval t⁻¹ q * t ^ D) : p.natDegree ≤ D := by
   by_cases hp : p = 0
   · simp [hp]
-  have hPos12 := ne_zero_of_transcendental ht
-  have h1 := aeval_mul_inv_pow_eq_aeval_reflect3 (inv_ne_zero hPos12) (le_refl q.natDegree)
+  have hTNeZero := ne_zero_of_transcendental ht
+  have h1 := aeval_mul_inv_pow_eq_aeval_reflect3 (inv_ne_zero hTNeZero) (le_refl q.natDegree)
   rw [inv_inv] at h1
   have key : aeval t (p * X ^ q.natDegree) = aeval t (reflect q.natDegree q * X ^ D) := by
     rw [map_mul, map_mul, map_pow, map_pow, aeval_X, h, ← h1]
@@ -68,7 +68,7 @@ theorem adjoin_simple_inv_eq (t : K) : k⟮t⁻¹⟯ = k⟮t⟯ :=
 theorem exists_pow_mul_integral_inv {u f : K} (hu : u ≠ 0)
     (hf : IsIntegral (Algebra.adjoin k {u}) f) :
     ∃ D : ℕ, IsIntegral (Algebra.adjoin k {u⁻¹}) (f * u⁻¹ ^ D) := by
-  obtain ⟨p, hpPow, hp⟩ := hf
+  obtain ⟨p, hPMonic2, hp⟩ := hf
   have hc : ∀ i, ∃ q : k[X], ((p.coeff i : Algebra.adjoin k {u}) : K) = aeval u q := by
     intro i
     obtain ⟨q, hq⟩ := (SetLike.ext_iff.1 (Algebra.adjoin_singleton_eq_range_aeval k u) _).1
@@ -79,8 +79,8 @@ theorem exists_pow_mul_integral_inv {u f : K} (hu : u ≠ 0)
   set D := (Finset.range n).sup fun i => (q i).natDegree
   refine ⟨D, ?_⟩
   set P : K[X] := p.map (algebraMap (Algebra.adjoin k {u}) K)
-  have hPm : P.Monic := hpPow.map _
-  have hPrimePowLe : P.natDegree = n := hpPow.natDegree_map _
+  have hPMonic : P.Monic := hPMonic2.map _
+  have hPDegreeEq : P.natDegree = n := hPMonic2.natDegree_map _
   have hP : aeval f P = 0 := by
     rw [aeval_def, eval₂_map]
     exact hp
@@ -88,10 +88,10 @@ theorem exists_pow_mul_integral_inv {u f : K} (hu : u ≠ 0)
   have hQ : aeval (u⁻¹ ^ D * f) Q = 0 := by
     have h := scaleRoots_aeval_eq_zero (r := u⁻¹ ^ D) hP
     rwa [Algebra.algebraMap_self, RingHom.id_apply] at h
-  have hQ2 : Q.Monic := (monic_scaleRoots_iff _).2 hPm
+  have hQMonic : Q.Monic := (monic_scaleRoots_iff _).2 hPMonic
   have hmem : ∀ i, Q.coeff i ∈ Algebra.adjoin k {u⁻¹} := by
     intro i
-    rw [coeff_scaleRoots, hPrimePowLe]
+    rw [coeff_scaleRoots, hPDegreeEq]
     rcases lt_trichotomy i n with hi | rfl | hi
     · have hIndexWeightEq : (q i).natDegree ≤ D := Finset.le_sup (f := fun i => (q i).natDegree)
         (Finset.mem_range.2 hi)
@@ -104,15 +104,15 @@ theorem exists_pow_mul_integral_inv {u f : K} (hu : u ≠ 0)
       rw [hci, he, hsplit, aeval_mul_inv_pow_eq_aeval_reflect3 hu hIndexWeightEq]
       exact Subalgebra.mul_mem _ (aeval_mem_adjoin_singleton k _)
         (Subalgebra.pow_mem _ (Subalgebra.pow_mem _ (Algebra.self_mem_adjoin_singleton k _) _) _)
-    · rw [Nat.sub_self, pow_zero, mul_one, ← hPrimePowLe, hPm.coeff_natDegree]
+    · rw [Nat.sub_self, pow_zero, mul_one, ← hPDegreeEq, hPMonic.coeff_natDegree]
       exact Subalgebra.one_mem _
-    · rw [coeff_eq_zero_of_natDegree_lt (hPrimePowLe ▸ hi), zero_mul]
+    · rw [coeff_eq_zero_of_natDegree_lt (hPDegreeEq ▸ hi), zero_mul]
       exact Subalgebra.zero_mem _
   have hlift : Q ∈ lifts (algebraMap (Algebra.adjoin k {u⁻¹}) K) := by
     rw [lifts_iff_coeff_lifts]
     exact fun i => ⟨⟨_, hmem i⟩, rfl⟩
-  obtain ⟨Q', hQMap2, -, hQPrimeMonic⟩ := lifts_and_natDegree_eq_and_monic hlift hQ2
-  refine ⟨Q', hQPrimeMonic, ?_⟩
+  obtain ⟨Q', hQMap2, -, hLiftMonic⟩ := lifts_and_natDegree_eq_and_monic hlift hQMonic
+  refine ⟨Q', hLiftMonic, ?_⟩
   rw [eval₂_eq_eval_map, hQMap2, mul_comm, ← coe_aeval_eq_eval]
   exact hQ
 
@@ -158,7 +158,7 @@ theorem exists_integral_basis [CharZero k] {t : K} (ht : Transcendental k t)
   have := principal_ideal_ring_adjoin_transcendental ht
   let R := Algebra.adjoin k {t}
   let C := integralClosure R K
-  have hVanish : Module.Free R C := IsIntegralClosure.module_free R k⟮t⟯ K C
+  have hCFree : Module.Free R C := IsIntegralClosure.module_free R k⟮t⟯ K C
   have hfin : Module.Finite R C := IsIntegralClosure.finite R k⟮t⟯ K C
   have hrank : Module.finrank R C = Module.finrank k⟮t⟯ K := IsIntegralClosure.rank R k⟮t⟯ K C
   let b := Module.finBasisOfFinrankEq R C hrank
@@ -207,9 +207,9 @@ theorem exists_derivation_apply_eq_one [CharZero k] {t : K} (ht : Transcendental
       (RingHom.ext fun c => rfl)
     rintro ⟨y, c, rfl⟩
     exact ⟨c, rfl⟩
-  obtain ⟨E, hENonneg, hEBound⟩ :=
+  obtain ⟨E, hESpec, hEBound⟩ :=
     ArithmeticCore.V.TensorValuationExtension.ForwardStep.exists_derivation_of_transcendental ArithmeticCore.V.LogJacobianBounds.dual_derivations_exist K₀ hT
-  have hk : ∀ c : k, E (algebraMap k K c) = 0 := fun c => hENonneg _ ⟨c, rfl⟩
+  have hk : ∀ c : k, E (algebraMap k K c) = 0 := fun c => hESpec _ ⟨c, rfl⟩
   let L : K →ₗ[k] K :=
     { toFun := E
       map_add' := E.map_add
@@ -221,17 +221,17 @@ theorem exists_derivation_apply_eq_one [CharZero k] {t : K} (ht : Transcendental
 theorem finite_dimensional_adjoin_transcendental (hK : IsCurveFunctionField k K) {t : K} (ht : Transcendental k t) :
     FiniteDimensional k⟮t⟯ K := by
   obtain ⟨⟨t₀, ht₀, hfd⟩, -⟩ := hK
-  have hAlgIndep10 : AlgebraicIndependent k ![t₀] := algebraicIndependent_iff_transcendental.2 ht₀
+  have hSingletonIndependent : AlgebraicIndependent k ![t₀] := algebraicIndependent_iff_transcendental.2 ht₀
   have hr₀ : Set.range ![t₀] = {t₀} := by simp
   have hb₀ : IsTranscendenceBasis k ![t₀] := by
-    rw [hAlgIndep10.isTranscendenceBasis_iff_isAlgebraic, hr₀]
+    rw [hSingletonIndependent.isTranscendenceBasis_iff_isAlgebraic, hr₀]
     have : Algebra.IsAlgebraic k⟮t₀⟯ K := Algebra.IsAlgebraic.of_finite _ _
     open scoped IntermediateField.algebraAdjoinAdjoin in
     exact Algebra.IsAlgebraic.trans (Algebra.adjoin k {t₀}) k⟮t₀⟯ K
-  have hStepError : Algebra.trdeg k K = 1 := by rw [← hb₀.cardinalMk_eq_trdeg]; simp
+  have hTrdegOne : Algebra.trdeg k K = 1 := by rw [← hb₀.cardinalMk_eq_trdeg]; simp
   have hind : AlgebraicIndependent k ![t] := algebraicIndependent_iff_transcendental.2 ht
   have hb : IsTranscendenceBasis k ![t] :=
-    hind.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [hStepError]; simp)
+    hind.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [hTrdegOne]; simp)
   have halg := hb.isAlgebraic_field
   rw [show Set.range ![t] = {t} by simp] at halg
   let b := Module.finBasis k⟮t₀⟯ K
@@ -248,7 +248,7 @@ theorem finite_dimensional_adjoin_transcendental (hK : IsCurveFunctionField k K)
     rw [Algebra.smul_def]
     exact mul_mem (hle (b.repr x i).2)
       (IntermediateField.subset_adjoin k⟮t⟯ S (Set.mem_insert_of_mem _ ⟨i, rfl⟩))
-  have hExtension17 : FiniteDimensional k⟮t⟯ (IntermediateField.adjoin k⟮t⟯ S) :=
+  have hAdjoinFiniteDimensional : FiniteDimensional k⟮t⟯ (IntermediateField.adjoin k⟮t⟯ S) :=
     IntermediateField.finiteDimensional_adjoin fun x _ =>
       (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
   exact ((IntermediateField.equivOfEq htop).trans

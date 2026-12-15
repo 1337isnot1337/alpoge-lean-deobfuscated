@@ -45,17 +45,17 @@ theorem exists_embedding_mapping_to_root {K : Type} [Field K] [CharZero K] {n : 
     simpa using Algebra.IsAlgebraic.cardinalMk_le_max ℚ (IntermediateField.adjoin ℚ {t})
   have : FaithfulSMul (IntermediateField.adjoin ℚ {t}) ℂ :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr ψ.toRingHom.injective
-  obtain ⟨ι, v, hWitness⟩ := exists_isTranscendenceBasis' (IntermediateField.adjoin ℚ {t}) ℂ
+  obtain ⟨ι, v, hBasis⟩ := exists_isTranscendenceBasis' (IntermediateField.adjoin ℚ {t}) ℂ
   have hι : ℵ₀ < #ι := by
     by_contra h
-    have h1 := IsAlgClosed.cardinal_le_max_transcendence_basis' v hWitness
+    have h1 := IsAlgClosed.cardinal_le_max_transcendence_basis' v hBasis
     rw [mk_complex] at h1
     exact (not_le.mpr aleph0_lt_continuum)
       (h1.trans (max_le (max_le hE (not_lt.mp h)) le_rfl))
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis (IntermediateField.adjoin ℚ {t}) K
   obtain ⟨e⟩ : Nonempty (s ↪ ι) := (Cardinal.le_def _ _).mp
     ((mk_subtype_le _).trans ((countable_of_finite_transcendence_basis hx).trans hι.le))
-  have hz : AlgebraicIndependent (IntermediateField.adjoin ℚ {t}) (v ∘ e) := hWitness.1.comp e e.injective
+  have hz : AlgebraicIndependent (IntermediateField.adjoin ℚ {t}) (v ∘ e) := hBasis.1.comp e e.injective
   let ρ := (IsFractionRing.liftAlgHom
     (K := FractionRing (MvPolynomial s (IntermediateField.adjoin ℚ {t})))
     (algebraicIndependent_iff_injective_aeval.mp hz)).comp hs.1.aevalEquivField.symm.toAlgHom

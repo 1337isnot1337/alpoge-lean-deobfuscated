@@ -1,0 +1,37 @@
+/- Reading edition
+Combines filtration, Witt frame and orbit estimates to establish core auxiliary estimates
+and deduces existence of the interval combination system.
+-/
+
+import P.NumberFields.P.PrimePowerFiltrationApproximationPart3
+import P.NumberFields.W.WittTransvectionGenerationModPowPart3
+import P.NumberFields.D.DeterminantOneWittFrameCompletionPart3
+import P.NumberFields.W.WittWordCongruenceViaDefectIdealsPart3
+import P.NumberFields.F.FrobeniusWordDepthCauchyEstimatePart3
+import P.NumberFields.W.WittWordOrbitPointConstructionPart3
+import P.NumberFields.O.OrbitLinesFromOrbitPointsPart7
+import P.NumberFields.O.OrbitLineRenamingEquivariancePart3
+import P.NumberFields.F.FrameGradingsFromOrbitLineLawsPart3
+import P.NumberFields.F.FrameTransportFromAuxiliaryEstimatesPart3
+import P.NumberFields.F.FrameCombinationLawsFromTransportPart3
+import P.NumberFields.W.WittFrameContinuityFromCombinationLawsPart3
+import P.NumberFields.T.TwoCoordinateLevelCompatibilityAssemblyPart3
+import P.NumberFields.W.WittRowCompatibilityByAveragingPart3
+import P.NumberFields.B.BlockTorusFromLevelCompatibilityPart3
+import P.NumberFields.R.RowGramBoundFromBlockTorusPart4
+import P.NumberFields.T.TwoRowBoundFromRowGramEstimatesPart3
+import P.NumberFields.C.CorePushforwardOfWittFramesPart3
+import P.NumberFields.I.IntervalUnionMomentsAndTensorBoundsPart3
+
+noncomputable section
+namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
+open ArithmeticCore.NumberFields
+
+theorem combined_auxiliary_estimate : CoreAuxiliaryEstimatesExist :=
+  core_auxiliary_estimates_of_orbit_laws filtration_approximation_laws witt_matrix_generation_mod_pow witt_frame_completion packed_of_teichmuller_word_congr uniform_tensorPow_depth_approximation orbit_points_of_word_estimates orbit_lines_of_orbit_points
+    orbit_line_renaming_compat frame_gradings_of_orbit_lines transport_frames_hold combination_laws_of_transport frame_continuity_of_combination two_coordinate_level_compatibility row_compatibility_of_two_coord block_torus_of_level_compatibility row_gram_bound_of_block_torus
+    two_row_bound_of_row_gram_bound core_pushforward_preservation
+
+theorem combination_system_existence : combinationSystemExistence := interval_combination_of_scheme combined_auxiliary_estimate
+
+end ArithmeticCore.NumberFields.AuxiliaryEstimates

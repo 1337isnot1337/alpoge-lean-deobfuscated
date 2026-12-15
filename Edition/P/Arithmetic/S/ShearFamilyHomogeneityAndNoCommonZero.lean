@@ -45,13 +45,13 @@ open ShearFamilyNoCommonZero in
 theorem shear_family_no_common_zero : ShearFamilyNoCommonZero := by
   intro N F _ _ Λ G hN hG hS
   refine ⟨shear_value_is_homogeneous hG, fun t ht => ?_⟩
-  by_contra hPos12
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hPos12
+  by_contra htNeZero18
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp htNeZero18
   have hj' : t j ≠ 0 := hj
-  have hWitness := pderiv_mul_eq_zero_of_shear_vanish ht hj'
+  have hPartialEval := pderiv_mul_eq_zero_of_shear_vanish ht hj'
   have hsum : ∑ c, t c * aeval t (pderiv c G) = 0 := by
     refine Finset.sum_eq_zero fun c _ => ?_
-    have h := hWitness c
+    have h := hPartialEval c
     by_cases hc : c ∈ Λ
     · rw [ite_eq_left hc] at h
       rw [mul_comm]
@@ -59,14 +59,14 @@ theorem shear_family_no_common_zero : ShearFamilyNoCommonZero := by
     · rw [ite_eq_right hc, mul_one] at h
       rw [h, mul_zero]
   have : CharZero (AlgebraicClosure F) := charZero_of_injective_algebraMap (algebraMap F _).injective
-  have hGNonneg : aeval t G = 0 := by
+  have hEvalGZero : aeval t G = 0 := by
     rw [sum_mul_aeval_pderiv_eq_degree_mul_aeval hG t] at hsum
     exact (mul_eq_zero.mp hsum).resolve_left (Nat.cast_ne_zero.mpr hN.ne')
-  obtain ⟨c, hc0, hCardLe18⟩ := hS t hPos12 hGNonneg
-  have h := hWitness c
+  obtain ⟨c, hc0, hCoordSpec⟩ := hS t htNeZero18 hEvalGZero
+  have h := hPartialEval c
   by_cases hc : c ∈ Λ
   · rw [ite_eq_left hc] at h
-    exact (mul_ne_zero hc0 (hCardLe18 hc)) h
+    exact (mul_ne_zero hc0 (hCoordSpec hc)) h
   · rw [ite_eq_right hc, mul_one] at h
     exact hc0 h
 

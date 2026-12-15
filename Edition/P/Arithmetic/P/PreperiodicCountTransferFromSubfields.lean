@@ -43,7 +43,7 @@ end SubfieldCountTransferReduction
 
 open SubfieldCountTransferReduction in
 theorem subfield_count_transfer_reduction : SubfieldCountTransferReduction := by
-  intro hAction hMulClosure F _ _ E δ f h c hc hf hE B hB
+  intro degBound heightBound F _ _ E δ f h c hc hf hE B hB
   have key : ∀ (x : Fin 2 → E) (hx : x ≠ 0), f.isPreperiodic (includeVector E x) →
       Projectivization.mk F (includeVector E x) (includeVector_ne_zero E hx) ∈
         includeProjectivePoint E '' {Q : Projectivization E (Fin 2 → E) | h.isPreperiodic Q.rep} := by
@@ -51,7 +51,7 @@ theorem subfield_count_transfer_reduction : SubfieldCountTransferReduction := by
     refine ⟨Projectivization.mk E x hx, ?_, includeProjectivePoint_mk E x hx⟩
     obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep E x hx
     show h.isPreperiodic (Projectivization.mk E x hx).rep
-    rw [← ha, Units.smul_def, hMulClosure _ _ h _ _ a.ne_zero, hAction F E δ f h c hc hf x]
+    rw [← ha, Units.smul_def, heightBound _ _ h _ _ a.ne_zero, degBound F E δ f h c hc hf x]
     exact hfx
   have hsub : {P : Projectivization F (Fin 2 → F) | f.isPreperiodic P.rep} ⊆
       includeProjectivePoint E '' {Q : Projectivization E (Fin 2 → E) | h.isPreperiodic Q.rep} := by
@@ -72,7 +72,7 @@ theorem subfield_count_transfer_reduction : SubfieldCountTransferReduction := by
         funext i
         fin_cases i <;> simp [includeVector]
       have hfx : f.isPreperiodic (includeVector E ![1, 0]) := by
-        rw [hc', ← hMulClosure _ _ f _ _ h0, ← hWitness]
+        rw [hc', ← heightBound _ _ f _ _ h0, ← hWitness]
         exact hP'
       convert key _ hx hfx using 1
       rw [← Projectivization.mk_rep P, Projectivization.mk_eq_mk_iff']
@@ -82,14 +82,14 @@ theorem subfield_count_transfer_reduction : SubfieldCountTransferReduction := by
         funext i
         fin_cases i <;> simp [ht, mul_div_cancel₀ _ h1]
       have htp : f.isPreperiodic ![t, 1] := by
-        rw [← hMulClosure _ _ f _ _ h1, ← hWitness]
+        rw [← heightBound _ _ f _ _ h1, ← hWitness]
         exact hP'
-      have hTMem := hE t htp
-      have hx : (![⟨t, hTMem⟩, 1] : Fin 2 → E) ≠ 0 := fun h0 => one_ne_zero (congrFun h0 1)
-      have hc' : includeVector E ![⟨t, hTMem⟩, 1] = ![t, 1] := by
+      have htMem := hE t htp
+      have hx : (![⟨t, htMem⟩, 1] : Fin 2 → E) ≠ 0 := fun h0 => one_ne_zero (congrFun h0 1)
+      have hc' : includeVector E ![⟨t, htMem⟩, 1] = ![t, 1] := by
         funext i
         fin_cases i <;> simp [includeVector]
-      have hfx : f.isPreperiodic (includeVector E ![⟨t, hTMem⟩, 1]) := by
+      have hfx : f.isPreperiodic (includeVector E ![⟨t, htMem⟩, 1]) := by
         rw [hc']
         exact htp
       convert key _ hx hfx using 1

@@ -68,8 +68,8 @@ theorem exists_denominator_mem_adjoin {S : Set K} (hS : IntermediateField.adjoin
 theorem exists_common_denominator_mem_adjoin {S : Set K} (hS : IntermediateField.adjoin κ S = ⊤) {ι : Type} [Fintype ι]
     (y : ι → K) : ∃ Q ∈ Algebra.adjoin κ S, Q ≠ 0 ∧ ∀ i, y i * Q ∈ Algebra.adjoin κ S := by
   classical
-  choose q hq hqPos2 hBnd using fun i => exists_denominator_mem_adjoin hS (y i)
-  refine ⟨∏ i, q i, Subalgebra.prod_mem _ fun i _ => hq i, Finset.prod_ne_zero_iff.2 fun i _ => hqPos2 i,
+  choose q hq hqNe22 hBnd using fun i => exists_denominator_mem_adjoin hS (y i)
+  refine ⟨∏ i, q i, Subalgebra.prod_mem _ fun i _ => hq i, Finset.prod_ne_zero_iff.2 fun i _ => hqNe22 i,
     fun i => ?_⟩
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← mul_assoc]
   exact Subalgebra.mul_mem _ (hBnd i) (Subalgebra.prod_mem _ fun j _ => hq j)
@@ -80,39 +80,39 @@ theorem exists_finite_derivation_stable_generators (hfg : (⊤ : IntermediateFie
       ∀ a i, ∃ P : MvPolynomial σ κ, aeval G P = v a (G i) := by
   classical
   obtain ⟨S, hS⟩ := hfg
-  obtain ⟨Q, hQ, hQNonneg, hQAux24⟩ :=
+  obtain ⟨Q, hQ, hQRep, hQAux⟩ :=
     exists_common_denominator_mem_adjoin (κ := κ) hS (Sum.elim (fun p : Fin r × S => v p.1 p.2) t)
   let G : Option (S ⊕ Fin n) → K := fun o => o.elim Q⁻¹ (Sum.elim (fun g => (g : K)) t)
   let B := Algebra.adjoin κ (insert Q⁻¹ (S : Set K))
   have hSB : Algebra.adjoin κ (S : Set K) ≤ B := Algebra.adjoin_mono (Set.subset_insert _ _)
-  have hLeG : B ≤ Algebra.adjoin κ (Set.range G) := by
+  have hBLe : B ≤ Algebra.adjoin κ (Set.range G) := by
     refine Algebra.adjoin_mono ?_
     rintro x (rfl | hx)
     · exact ⟨none, rfl⟩
     · exact ⟨some (Sum.inl ⟨x, hx⟩), rfl⟩
-  have hInv12 : Q⁻¹ ∈ B := Algebra.subset_adjoin (Set.mem_insert _ _)
-  have hDivEq2 : ∀ y, y * Q ∈ Algebra.adjoin κ (S : Set K) → y ∈ B := fun y hy => by
-    have := B.mul_mem (hSB hy) hInv12
-    rwa [mul_inv_cancel_right₀ hQNonneg] at this
-  have hMem : ∀ a, ∀ g ∈ (S : Set K), v a g ∈ B := fun a g hg => hDivEq2 _ (hQAux24 (Sum.inl (a, ⟨g, hg⟩)))
-  have hvAux7 : ∀ a, ∀ x ∈ Algebra.adjoin κ (S : Set K), v a x ∈ B := fun a x hx =>
-    derivation_mem_of_mem_adjoin2 B hSB (v a) (hWitness a) (hMem a) hx
-  have hQEval2 : ∀ a, v a Q⁻¹ ∈ B := fun a => by
+  have hQInvMem : Q⁻¹ ∈ B := Algebra.subset_adjoin (Set.mem_insert _ _)
+  have hMulMem : ∀ y, y * Q ∈ Algebra.adjoin κ (S : Set K) → y ∈ B := fun y hy => by
+    have := B.mul_mem (hSB hy) hQInvMem
+    rwa [mul_inv_cancel_right₀ hQRep] at this
+  have hDerivGen : ∀ a, ∀ g ∈ (S : Set K), v a g ∈ B := fun a g hg => hMulMem _ (hQAux (Sum.inl (a, ⟨g, hg⟩)))
+  have hDerivAdjoin : ∀ a, ∀ x ∈ Algebra.adjoin κ (S : Set K), v a x ∈ B := fun a x hx =>
+    derivation_mem_of_mem_adjoin2 B hSB (v a) (hWitness a) (hDerivGen a) hx
+  have hDerivInv : ∀ a, v a Q⁻¹ ∈ B := fun a => by
     rw [Derivation.leibniz_inv, smul_eq_mul, neg_mul]
-    exact B.neg_mem (B.mul_mem (B.pow_mem hInv12 2) (hvAux7 a Q hQ))
-  have hBMem : ∀ a, ∀ x ∈ B, v a x ∈ B := fun a x hx => by
+    exact B.neg_mem (B.mul_mem (B.pow_mem hQInvMem 2) (hDerivAdjoin a Q hQ))
+  have hDerivMem : ∀ a, ∀ x ∈ B, v a x ∈ B := fun a x hx => by
     refine derivation_mem_of_mem_adjoin2 B le_rfl (v a) (hWitness a) (fun g hg => ?_) hx
     rcases hg with rfl | hg
-    · exact hQEval2 a
-    · exact hMem a g hg
-  have ht : ∀ l, t l ∈ B := fun l => hDivEq2 _ (hQAux24 (Sum.inr l))
+    · exact hDerivInv a
+    · exact hDerivGen a g hg
+  have ht : ∀ l, t l ∈ B := fun l => hMulMem _ (hQAux (Sum.inr l))
   refine ⟨Option (S ⊕ Fin n), inferInstance, G, fun l => some (Sum.inr l), fun l => rfl, fun a i => ?_⟩
   have hmem : v a (G i) ∈ B := by
     rcases i with _ | g | l
-    · exact hQEval2 a
-    · exact hMem a g g.2
-    · exact hBMem a _ (ht l)
-  have := hLeG hmem
+    · exact hDerivInv a
+    · exact hDerivGen a g g.2
+    · exact hDerivMem a _ (ht l)
+  have := hBLe hmem
   rw [Algebra.adjoin_range_eq_range_aeval] at this
   exact (AlgHom.mem_range _).1 this
 
@@ -153,7 +153,7 @@ theorem monomial_derivative_model_of_fg (hfg : (⊤ : IntermediateField κ K).FG
   let P₀ : MvPolynomial σ κ := ∏ l, X (j l) ^ (b l : ℕ)
   have hP₀ : aeval G P₀ = power2 t b := by
     simp only [P₀, power2, map_prod, map_pow, aeval_X, hj]
-  have hDegreeBound5 : P₀.totalDegree ≤ n * k := by
+  have hPZeroDeg : P₀.totalDegree ≤ n * k := by
     refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ l, (X (j l) ^ (b l : ℕ) : MvPolynomial σ κ).totalDegree
         ≤ ∑ _l : Fin n, k := Finset.sum_le_sum fun l _ => by

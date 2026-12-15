@@ -182,11 +182,11 @@ def ExistsSlopeBound : Prop := ∀ (L Ω : Type) [Field L] [Field Ω] [Algebra L
 def SlopeBoundOfBilinear : Prop := ∀ (L Ω : Type) [Field L] [Field Ω] [Algebra L Ω] (t : Ω), FunctionFieldBase L t →
   ∀ (V V' V'' : Type) [AddCommGroup V] [Module Ω V] [AddCommGroup V'] [Module Ω V'] [AddCommGroup V'']
     [Module Ω V''],
-  ∀ (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (extendedNorm : NormalizedPlace L t → V'' → ℝ≥0)
+  ∀ (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (baseSpace : NormalizedPlace L t → V'' → ℝ≥0)
     (f : V →ₗ[Ω] V' →ₗ[Ω] V'') (W : Submodule Ω V) (W' : Submodule Ω V') (a a' : ℝ), HasGaloisOrthonormalBasis ν W → HasGaloisOrthonormalBasis ν' W' →
-    HasGaloisOrthonormalBasis extendedNorm (Submodule.map₂ f W W') →
-    (∀ b, ∀ v ∈ W, ∀ v' ∈ W', extendedNorm b (f v v') ≤ ν b v * ν' b v') → IsSlopeBounded ν W a → IsSlopeBounded ν' W' a' →
-      IsSlopeBounded extendedNorm (Submodule.map₂ f W W') (a + a')
+    HasGaloisOrthonormalBasis baseSpace (Submodule.map₂ f W W') →
+    (∀ b, ∀ v ∈ W, ∀ v' ∈ W', baseSpace b (f v v') ≤ ν b v * ν' b v') → IsSlopeBounded ν W a → IsSlopeBounded ν' W' a' →
+      IsSlopeBounded baseSpace (Submodule.map₂ f W W') (a + a')
 
 def LocalBasisChangeInField : Prop := ∀ (L Ω : Type) [Field L] [Field Ω] [Algebra L Ω] (t : Ω), FunctionFieldBase L t →
   ∀ (V V' V'' : Type) [AddCommGroup V] [Module Ω V] [AddCommGroup V'] [Module Ω V'] [AddCommGroup V'']
@@ -352,6 +352,6 @@ structure AdelicFoundations : Prop where
   glue3 : SiegelLemmaStep
   assemble8 : RankTwoStep
   conclude : VectorNearAverageStep
-  residueKernelDifferential : BilinearSlopeStep
+  step10 : BilinearSlopeStep
 
 end ArithmeticCore.ValuedFunctionFields

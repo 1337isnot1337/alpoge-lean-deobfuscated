@@ -77,16 +77,16 @@ theorem HasLocalExpansion2.int_smul {p : PowerSeries ℂ} {f : ℂ → ℂ} (hf 
 theorem HasLocalExpansion2.mul {p p' : PowerSeries ℂ} {f g : ℂ → ℂ} (hf : HasLocalExpansion2 p f)
     (hg : HasLocalExpansion2 p' g) : HasLocalExpansion2 (p * p') (fun q ↦ f q * g q) := by
   filter_upwards [hf, hg] with q hq hq'
-  have hPointwise : ∀ n, PowerSeries.coeff n (p * p') * q ^ n =
+  have hCoeffMul : ∀ n, PowerSeries.coeff n (p * p') * q ^ n =
       ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
         (PowerSeries.coeff kl.1 p * q ^ kl.1) * (PowerSeries.coeff kl.2 p' * q ^ kl.2) := by
     intro n
     rw [PowerSeries.coeff_mul, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun kl hCeil ↦ ?_
-    rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hCeil, pow_add]
+    refine Finset.sum_congr rfl fun kl hkl ↦ ?_
+    rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hkl, pow_add]
     ring
   have hs := summable_norm_sum_mul_antidiagonal_of_summable_norm hq.1 hq'.1
-  simp_rw [hPointwise]
+  simp_rw [hCoeffMul]
   refine ⟨hs, ?_⟩
   rw [← hq.2.tsum_eq, ← hq'.2.tsum_eq,
     tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hq.1 hq'.1]
@@ -118,7 +118,7 @@ theorem analyticOnNhd_of_hasSum_ball (ρ : ℝ) (a : ℕ → ℂ) (f : ℂ → �
   intro q₀ hq₀
   have hρ : 0 < ρ := lt_of_le_of_lt (norm_nonneg q₀) (mem_ball_zero_iff.mp hq₀)
   set p := FormalMultilinearSeries.ofScalars ℂ a
-  have hMemRadical : ENNReal.ofReal ρ ≤ p.radius := by
+  have hRadius : ENNReal.ofReal ρ ≤ p.radius := by
     refine ENNReal.le_of_forall_nnreal_lt fun t ht ↦ ?_
     have ht' : (t : ℝ) < ρ := by
       have := (ENNReal.coe_lt_ofReal).mp ht
@@ -128,7 +128,7 @@ theorem analyticOnNhd_of_hasSum_ball (ρ : ℝ) (a : ℕ → ℂ) (f : ℂ → �
     have := hs.summable.tendsto_atTop_zero.norm
     simpa [p, FormalMultilinearSeries.ofScalars_norm] using this
   have hball : HasFPowerSeriesOnBall f p 0 (ENNReal.ofReal ρ) :=
-    { r_le := hMemRadical
+    { r_le := hRadius
       r_pos := ENNReal.ofReal_pos.mpr hρ
       hasSum := fun {y} hy ↦ by
         have hy' : ‖y‖ < ρ := by

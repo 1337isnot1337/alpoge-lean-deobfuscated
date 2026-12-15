@@ -29,14 +29,14 @@ theorem pairing_form_constants_eq (E : ℕ × ℕ ≃ ℕ) (G c H : ℤ) (hH : 1
     have h := hE 0 0
     norm_num at h
     omega
-  have hHEstimate : H = 1 ∧ 1 ≤ c := by
+  have hHOne : H = 1 ∧ 1 ≤ c := by
     by_contra hNonzero
-    have hOrderCond : c ≤ 0 ∨ 2 ≤ H := by omega
+    have hCases : c ≤ 0 ∨ 2 ≤ H := by omega
     obtain ⟨t, ht⟩ : ∃ t : ℕ, (t : ℤ) = |c| := ⟨c.natAbs, Int.natCast_natAbs c⟩
     have hct : c ≤ (t : ℤ) := ht ▸ le_abs_self c
-    have hPos12 : (0 : ℤ) ≤ (t : ℤ) := by positivity
+    have htNonneg : (0 : ℤ) ≤ (t : ℤ) := by positivity
     have hm0 : 0 ≤ (H - 1) * (t : ℤ) - c := by
-      rcases hOrderCond with h | h
+      rcases hCases with h | h
       · nlinarith
       · nlinarith
     obtain ⟨m, hm⟩ : ∃ m : ℕ, (m : ℤ) = (H - 1) * (t : ℤ) - c :=
@@ -52,7 +52,7 @@ theorem pairing_form_constants_eq (E : ℕ × ℕ ≃ ℕ) (G c H : ℤ) (hH : 1
     have h4 := congrArg Prod.snd (E.injective hcol)
     simp only at h4
     omega
-  obtain ⟨rfl, hc⟩ := hHEstimate
+  obtain ⟨rfl, hc⟩ := hHOne
   have hc1 : c ≤ 1 := by
     by_contra hcBound3
     obtain ⟨⟨x, y⟩, hxy⟩ := E.surjective (G + 1).toNat
@@ -83,10 +83,10 @@ theorem quadratic_pairing_coeffs_of_snd_lt_fst (E : ℕ × ℕ ≃ ℕ) (d e g :
   obtain ⟨G, hG⟩ : ∃ G : ℤ, (G : ℚ) = E (0, 0) := ⟨E (0, 0), by simp⟩
   obtain ⟨c, hc⟩ : ∃ c : ℤ, (c : ℚ) = E (0, 1) - E (0, 0) := ⟨(E (0, 1) : ℤ) - E (0, 0), by simp⟩
   obtain ⟨H, hH⟩ : ∃ H : ℤ, (H : ℚ) = E (1, 0) - E (0, 1) := ⟨(E (1, 0) : ℤ) - E (0, 1), by simp⟩
-  have hZeroAux := hE 0 0
-  have hPair2 := hE 0 1
-  have hAux2 := hE 1 0
-  norm_num at hZeroAux hPair2 hAux2
+  have hEZero := hE 0 0
+  have hZeroOne2 := hE 0 1
+  have hOneZero2 := hE 1 0
+  norm_num at hEZero hZeroOne2 hOneZero2
   have hg : g = 2 * G := by linarith
   have he : e = 2 * c - 1 := by linarith
   have hd : d = e + 2 * H := by linarith
@@ -126,9 +126,9 @@ theorem quadratic_bijection_coefficients : PairingCoefficientValues := by
         ring
     exact ⟨hg, Or.inr ⟨hd, he⟩⟩
   · exfalso
-    have hAux2 := h 1 0
-    have hPair2 := h 0 1
-    norm_num at hAux2 hPair2
+    have hOneZero2 := h 1 0
+    have hZeroOne2 := h 0 1
+    norm_num at hOneZero2 hZeroOne2
     have h3 : (E (1, 0) : ℚ) = E (0, 1) := by
       subst heq
       linarith

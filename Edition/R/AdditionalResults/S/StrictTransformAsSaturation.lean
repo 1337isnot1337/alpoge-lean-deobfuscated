@@ -85,7 +85,7 @@ theorem quasiCompact_restrict_off_support {Y : Scheme.{u}} (F T : Y.IdealSheafDa
   have hg' := Scheme.Hom.isEmbedding
     (f := Scheme.Opens.ι (offSupportOpen (restrictIdeal2 F V) (restrictIdeal2 T V)) ≫
       (restrictIdeal2 T V).subschemeι)
-  have hRangeBound2 : Set.range ⇑(offSupportInclusion (restrictIdeal2 F V) (restrictIdeal2 T V))
+  have hRangeEq : Set.range ⇑(offSupportInclusion (restrictIdeal2 F V) (restrictIdeal2 T V))
       = ⇑(Scheme.Opens.ι V) ⁻¹' ((T.support : Set ↥Y) \ (F.support : Set ↥Y)) := by
     rw [range_off_support_inclusion, restrict_ideal_eq_comap, restrict_ideal_eq_comap, Set.preimage_sdiff]
     ext x
@@ -95,20 +95,20 @@ theorem quasiCompact_restrict_off_support {Y : Scheme.{u}} (F T : Y.IdealSheafDa
     obtain ⟨W, hW, hWU⟩ := hV.toIsInducing.isOpen_iff.mp hU
     rw [← hWU, Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
     exact hW.inter V.isOpen
-  have hNondegX2 : IsCompact (⇑(Scheme.Opens.ι V) '' U) := hUc.image hV.continuous
-  have hMainBound : IsCompact (⇑(offSupportInclusion F T) ⁻¹' (⇑(Scheme.Opens.ι V) '' U)) :=
-    QuasiCompact.isCompact_preimage _ hUo hNondegX2
-  have hCompat : IsCompact (⇑(offSupportInclusion F T) ''
-      (⇑(offSupportInclusion F T) ⁻¹' (⇑(Scheme.Opens.ι V) '' U))) := hMainBound.image hg.continuous
-  rw [Set.image_preimage_eq_inter_range, range_off_support_inclusion] at hCompat
+  have hImageCompact : IsCompact (⇑(Scheme.Opens.ι V) '' U) := hUc.image hV.continuous
+  have hPreimageCompact : IsCompact (⇑(offSupportInclusion F T) ⁻¹' (⇑(Scheme.Opens.ι V) '' U)) :=
+    QuasiCompact.isCompact_preimage _ hUo hImageCompact
+  have hImagePreCompact : IsCompact (⇑(offSupportInclusion F T) ''
+      (⇑(offSupportInclusion F T) ⁻¹' (⇑(Scheme.Opens.ι V) '' U))) := hPreimageCompact.image hg.continuous
+  rw [Set.image_preimage_eq_inter_range, range_off_support_inclusion] at hImagePreCompact
   have h2 : IsCompact (⇑(Scheme.Opens.ι V) '' (U ∩ ⇑(Scheme.Opens.ι V) ⁻¹'
       ((T.support : Set ↥Y) \ (F.support : Set ↥Y)))) := by
     rw [Set.image_inter_preimage]
-    exact hCompat
+    exact hImagePreCompact
   have h3 := hV.toIsInducing.isCompact_iff.mpr h2
   have hIneq : IsCompact (⇑(offSupportInclusion (restrictIdeal2 F V) (restrictIdeal2 T V)) ''
       (⇑(offSupportInclusion (restrictIdeal2 F V) (restrictIdeal2 T V)) ⁻¹' U)) := by
-    rw [Set.image_preimage_eq_inter_range, hRangeBound2]
+    rw [Set.image_preimage_eq_inter_range, hRangeEq]
     exact h3
   exact hg'.toIsInducing.isCompact_iff.mpr hIneq
 
@@ -140,13 +140,13 @@ private theorem isCompact_of_subset_compact {Y : Scheme.{u}} [IsLocallyNoetheria
   choose V hVopen hNotMem68 hVcomp using key
   obtain ⟨t, ht⟩ := hK.elim_finite_subcover V hVopen
     (fun y _ => Set.mem_iUnion.2 ⟨y, hNotMem68 y⟩)
-  have hExpandEq : S = ⋃ y ∈ (t : Set ↥Y), (S ∩ V y) := by
+  have hSUnion : S = ⋃ y ∈ (t : Set ↥Y), (S ∩ V y) := by
     refine Set.Subset.antisymm (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (hS hx))
       exact Set.mem_iUnion₂.2 ⟨y, Finset.mem_coe.2 hy, hx, hxy⟩
     · obtain ⟨y, -, hx1, -⟩ := Set.mem_iUnion₂.1 hx
       exact hx1
-  rw [hExpandEq]
+  rw [hSUnion]
   exact t.finite_toSet.isCompact_biUnion fun y _ => hVcomp y _ Set.inter_subset_right
 
 theorem quasiCompact_off_support_locally_noetherian {Y : Scheme.{u}}
@@ -241,12 +241,12 @@ private theorem subscheme_restrict_factor {Y : Scheme.{u}} (T : Y.IdealSheafData
       (∃ q : (T.subschemeι ⁻¹ᵁ V).toScheme ⟶ ((T.comap V.ι).subscheme),
         q ≫ (T.comap V.ι).subschemeι = T.subschemeι ∣_ V) := by
   have : IsClosedImmersion (T.subschemeι ∣_ V) := inferInstance
-  have hKer : (T.subschemeι ∣_ V).ker = ((T.comap V.ι).subschemeι).ker := by
+  have hKerEq : (T.subschemeι ∣_ V).ker = ((T.comap V.ι).subschemeι).ker := by
     rw [Scheme.IdealSheafData.ker_subschemeι, ← ker_comap_restrict,
       Scheme.IdealSheafData.ker_subschemeι]
-  refine ⟨⟨IsClosedImmersion.lift (T.subschemeι ∣_ V) ((T.comap V.ι).subschemeι) hKer.le,
+  refine ⟨⟨IsClosedImmersion.lift (T.subschemeι ∣_ V) ((T.comap V.ι).subschemeι) hKerEq.le,
       by simp⟩,
-    ⟨IsClosedImmersion.lift ((T.comap V.ι).subschemeι) (T.subschemeι ∣_ V) hKer.ge, by simp⟩⟩
+    ⟨IsClosedImmersion.lift ((T.comap V.ι).subschemeι) (T.subschemeι ∣_ V) hKerEq.ge, by simp⟩⟩
 
 private theorem exists_factor_to_restrict {Y : Scheme.{u}}
     (F T : Y.IdealSheafData) (V : Y.Opens) :
@@ -254,7 +254,7 @@ private theorem exists_factor_to_restrict {Y : Scheme.{u}}
         (offSupportInclusion F T ⁻¹ᵁ V).toScheme,
       a ≫ (offSupportInclusion F T ∣_ V) = offSupportInclusion (F.comap V.ι) (T.comap V.ι) := by
   obtain ⟨⟨p, hp⟩, -⟩ := subscheme_restrict_factor T V
-  have hCardLe : (Scheme.Opens.ι (offSupportOpen (F.comap V.ι) (T.comap V.ι)) ≫ p ≫
+  have hCompEq : (Scheme.Opens.ι (offSupportOpen (F.comap V.ι) (T.comap V.ι)) ≫ p ≫
         Scheme.Opens.ι (T.subschemeι ⁻¹ᵁ V)) ≫ T.subschemeι
       = offSupportInclusion (F.comap V.ι) (T.comap V.ι) ≫ V.ι := by
     rw [Category.assoc, Category.assoc, ← morphismRestrict_ι T.subschemeι V,
@@ -272,7 +272,7 @@ private theorem exists_factor_to_restrict {Y : Scheme.{u}}
     have key : T.subschemeι
           ((Scheme.Opens.ι (offSupportOpen (F.comap V.ι) (T.comap V.ι)) ≫ p ≫
             Scheme.Opens.ι (T.subschemeι ⁻¹ᵁ V)) x)
-        = V.ι (offSupportInclusion (F.comap V.ι) (T.comap V.ι) x) := hom_apply_congr hCardLe x
+        = V.ι (offSupportInclusion (F.comap V.ι) (T.comap V.ι) x) := hom_apply_congr hCompEq x
     rw [key]
     intro hcon
     refine (mem_off_support_open_iff (F.comap V.ι) (T.comap V.ι) _).mp hx ?_
@@ -291,10 +291,10 @@ private theorem exists_factor_to_restrict {Y : Scheme.{u}}
     have h0 : (c ≫ Scheme.Opens.ι (offSupportOpen F T)) ≫ T.subschemeι
         = offSupportInclusion (F.comap V.ι) (T.comap V.ι) ≫ V.ι := by
       rw [hc]
-      exact hCardLe
+      exact hCompEq
     rw [off_support_inclusion_def F T, ← Category.assoc]
     exact h0
-  have hRangeSubset3 : Set.range ⇑c
+  have hRangeSub2 : Set.range ⇑c
       ⊆ Set.range ⇑(Scheme.Opens.ι (offSupportInclusion F T ⁻¹ᵁ V)) := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
@@ -306,7 +306,7 @@ private theorem exists_factor_to_restrict {Y : Scheme.{u}}
   obtain ⟨a, ha⟩ : ∃ a : (offSupportOpen (F.comap V.ι) (T.comap V.ι)).toScheme ⟶
       (offSupportInclusion F T ⁻¹ᵁ V).toScheme,
       a ≫ Scheme.Opens.ι (offSupportInclusion F T ⁻¹ᵁ V) = c :=
-    ⟨IsOpenImmersion.lift (Scheme.Opens.ι (offSupportInclusion F T ⁻¹ᵁ V)) c hRangeSubset3, by simp⟩
+    ⟨IsOpenImmersion.lift (Scheme.Opens.ι (offSupportInclusion F T ⁻¹ᵁ V)) c hRangeSub2, by simp⟩
   refine ⟨a, ?_⟩
   rw [← cancel_mono V.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, ha]
   exact hc'
@@ -354,14 +354,14 @@ private theorem exists_factor_from_restrict {Y : Scheme.{u}}
       have e2 : V.ι ((T.subschemeι ∣_ V) (w y))
           = T.subschemeι (Scheme.Opens.ι (T.subschemeι ⁻¹ᵁ V) (w y)) :=
         hom_apply_congr (morphismRestrict_ι T.subschemeι V) (w y)
-      have e3 : Scheme.Opens.ι (T.subschemeι ⁻¹ᵁ V) (w y)
+      have hPointEq : Scheme.Opens.ι (T.subschemeι ⁻¹ᵁ V) (w y)
           = Scheme.Opens.ι (offSupportOpen F T)
               (Scheme.Opens.ι (offSupportInclusion F T ⁻¹ᵁ V) y) :=
         hom_apply_congr hw y
-      rw [e1, e2, e3]
+      rw [e1, e2, hPointEq]
     rw [key]
     exact (mem_off_support_open_iff F T _).mp hy
-  obtain ⟨b, hNonneg6⟩ : ∃ b : (offSupportInclusion F T ⁻¹ᵁ V).toScheme ⟶
+  obtain ⟨b, hbSpec⟩ : ∃ b : (offSupportInclusion F T ⁻¹ᵁ V).toScheme ⟶
       (offSupportOpen (F.comap V.ι) (T.comap V.ι)).toScheme,
       b ≫ Scheme.Opens.ι (offSupportOpen (F.comap V.ι) (T.comap V.ι)) = w ≫ q :=
     ⟨IsOpenImmersion.lift (Scheme.Opens.ι (offSupportOpen (F.comap V.ι) (T.comap V.ι)))
@@ -373,7 +373,7 @@ private theorem exists_factor_from_restrict {Y : Scheme.{u}}
       Category.assoc]
   refine ⟨b, ?_⟩
   rw [← cancel_mono V.ι, off_support_inclusion_def (F.comap V.ι) (T.comap V.ι),
-    ← Category.assoc b, hNonneg6, Category.assoc, morphismRestrict_ι]
+    ← Category.assoc b, hbSpec, Category.assoc, morphismRestrict_ι]
   exact hb'
 
 theorem restrict_saturated_ideal {Y : Scheme.{u}} (F T : Y.IdealSheafData)
@@ -385,7 +385,7 @@ theorem restrict_saturated_ideal {Y : Scheme.{u}} (F T : Y.IdealSheafData)
   obtain ⟨b, hb⟩ := exists_factor_from_restrict F T V
   exact ker_eq_of_factor_both _ _ inferInstance hRestrict9 b a hb ha
 
-private theorem mem_basic_open_iff_not_mem_prime {Y : Scheme.{u}} (V : Y.affineOpens)
+private theorem mem_basic_open_iff_not_mem_prime_ideal3 {Y : Scheme.{u}} (V : Y.affineOpens)
     (t : Γ(Y, V.1)) {x : ↥Y} (hx : x ∈ V.1) :
     x ∈ Y.basicOpen t ↔ t ∉ (V.2.primeIdealOf ⟨x, hx⟩).asIdeal := by
   have h1 : V.2.fromSpec.base (V.2.primeIdealOf ⟨x, hx⟩) = x := V.2.fromSpec_primeIdealOf ⟨x, hx⟩
@@ -470,8 +470,8 @@ theorem mem_saturated_ideal_iff {Y : Scheme.{u}} (F T : Y.IdealSheafData)
     [QuasiCompact (offSupportInclusion F T)] (V : Y.affineOpens) (t : Γ(Y, V.1))
     (ht : F.ideal V = Ideal.span {t}) (f : Γ(Y, V.1)) :
     f ∈ (saturatedIdeal F T).ideal V ↔ ∃ n : ℕ, t ^ n * f ∈ T.ideal V := by
-  have hAffinePre : IsAffineOpen (T.subschemeι ⁻¹ᵁ V.1) := V.2.preimage T.subschemeι
-  have hRestriction3 : Scheme.Opens.ι (offSupportOpen F T) ''ᵁ
+  have hPreAffine : IsAffineOpen (T.subschemeι ⁻¹ᵁ V.1) := V.2.preimage T.subschemeι
+  have hImagePreEq : Scheme.Opens.ι (offSupportOpen F T) ''ᵁ
         (Scheme.Opens.ι (offSupportOpen F T) ⁻¹ᵁ (T.subschemeι ⁻¹ᵁ V.1)) =
       T.subscheme.basicOpen ((T.subschemeι.app V.1).hom t) := by
     have h1 : (T.subschemeι ⁻¹ᵁ F.support.compl) ⊓ (T.subschemeι ⁻¹ᵁ V.1)
@@ -479,7 +479,7 @@ theorem mem_saturated_ideal_iff {Y : Scheme.{u}} (F T : Y.IdealSheafData)
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
     show (T.subschemeι ⁻¹ᵁ F.support.compl) ⊓ (T.subschemeι ⁻¹ᵁ V.1) = _
     rw [h1, support_compl_inf_eq_basicOpen F V t ht, Scheme.preimage_basicOpen]
-  have hEq2 : ∀ z : Γ(T.subscheme, T.subschemeι ⁻¹ᵁ V.1),
+  have hSectionSpec : ∀ z : Γ(T.subscheme, T.subschemeι ⁻¹ᵁ V.1),
       ((Scheme.Opens.ι (offSupportOpen F T)).app (T.subschemeι ⁻¹ᵁ V.1)).hom z = 0 ↔
       (T.subscheme.presheaf.map (homOfLE
         (T.subscheme.basicOpen_le ((T.subschemeι.app V.1).hom t))).op).hom z = 0 := by
@@ -488,7 +488,7 @@ theorem mem_saturated_ideal_iff {Y : Scheme.{u}} (F T : Y.IdealSheafData)
         = (T.subscheme.presheaf.map (homOfLE
             (image_preimage_le (offSupportOpen F T) (T.subschemeι ⁻¹ᵁ V.1))).op).hom z := rfl
     rw [e1]
-    exact restrict_eq_zero_iff_of_eq hRestriction3 _ _ z
+    exact restrict_eq_zero_iff_of_eq hImagePreEq _ _ z
   have hS : f ∈ (saturatedIdeal F T).ideal V ↔ ((offSupportInclusion F T).app V.1).hom f = 0 := by
     rw [saturated_ideal_def, Scheme.Hom.ker_apply]
     exact RingHom.mem_ker
@@ -503,8 +503,8 @@ theorem mem_saturated_ideal_iff {Y : Scheme.{u}} (F T : Y.IdealSheafData)
     rw [map_mul, map_pow]
   have main : ((Scheme.Opens.ι (offSupportOpen F T)).app (T.subschemeι ⁻¹ᵁ V.1)).hom
       ((T.subschemeι.app V.1).hom f) = 0 ↔ ∃ n : ℕ, t ^ n * f ∈ T.ideal V := by
-    rw [hEq2 ((T.subschemeι.app V.1).hom f),
-      restrict_basicOpen_eq_zero_iff hAffinePre ((T.subschemeι.app V.1).hom t)
+    rw [hSectionSpec ((T.subschemeι.app V.1).hom f),
+      restrict_basicOpen_eq_zero_iff hPreAffine ((T.subschemeι.app V.1).hom t)
         ((T.subschemeι.app V.1).hom f)]
     constructor
     · rintro ⟨n, hn⟩
@@ -525,7 +525,7 @@ theorem saturated_ideal_eq_of_factor {Y : Scheme.{u}} (F T : Y.IdealSheafData)
     (saturatedIdeal F T).ideal V = J := by
   have hsub : Ideal.span {t} * J ≤ J :=
     Ideal.mul_le.2 (fun r _ s hs => J.mul_mem_left r hs)
-  have hCompare2 : ∀ (n : ℕ) (g : Γ(Y, V.1)), t ^ n * g ∈ J → g ∈ J := by
+  have hSaturated : ∀ (n : ℕ) (g : Γ(Y, V.1)), t ^ n * g ∈ J → g ∈ J := by
     intro n
     induction n with
     | zero =>
@@ -542,7 +542,7 @@ theorem saturated_ideal_eq_of_factor {Y : Scheme.{u}} (F T : Y.IdealSheafData)
   constructor
   · rintro ⟨n, hn⟩
     rw [hTAux4] at hn
-    exact hCompare2 n f (hsub hn)
+    exact hSaturated n f (hsub hn)
   · intro hf
     refine ⟨1, ?_⟩
     rw [hTAux4, pow_one]

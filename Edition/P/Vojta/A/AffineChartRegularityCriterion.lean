@@ -111,7 +111,7 @@ theorem affine_chart_local_rings : AffineChartLocalRings := by
     refine ⟨t, fun h ↦ hs (by rw [← hψ]; exact Ideal.mem_comap.1 h), ?_⟩
     rw [show V.X.germToFunctionField (V.chart2 b).1 t = (s : V.K) from ht]
     exact (hrange _).2 hsy
-  · rintro ⟨t, ht, hScaledY⟩
-    exact ⟨ψ t, fun h ↦ ht (Ideal.mem_comap.2 h), (hrange _).1 hScaledY⟩
+  · rintro ⟨t, ht, htMem⟩
+    exact ⟨ψ t, fun h ↦ ht (Ideal.mem_comap.2 h), (hrange _).1 htMem⟩
 
 end ArithmeticCore.V.SchemeSetting2

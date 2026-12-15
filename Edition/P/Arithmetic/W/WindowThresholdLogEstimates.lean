@@ -47,16 +47,15 @@ theorem window_threshold_log_bounds : WindowThresholdLogBounds := by
   have h2' := Real.log_two_gt_d9
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hA : (0 : ℝ) ≤ A := by positivity
-  set hCoordBounds := Real.log 3
-  set productCompat := Real.log (((r + 1) * (H + 1) : ℕ) : ℝ)
+  set logThree := Real.log 3
+  set logRH := Real.log (((r + 1) * (H + 1) : ℕ) : ℝ)
   set L2 := Real.log 2
   constructor
   · nlinarith [mul_nonneg hA hP, mul_nonneg (mul_nonneg hA hP) (sub_nonneg.mpr hr'),
       mul_nonneg hA (sub_nonneg.mpr hr'), mul_le_mul_of_nonneg_left h3.le (mul_nonneg (by linarith : (0:ℝ) ≤ r) hA),
       mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r)) (by linarith : (0:ℝ) ≤ 0.7 - L2),
-      mul_pos (by linarith : (0:ℝ) < r) (by linarith : (0:ℝ) < hCoordBounds)]
-  · nlinarith [mul_nonneg hP (sub_nonneg.mpr hr'), mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r))
-      (by linarith : (0:ℝ) ≤ hCoordBounds + productCompat),
+      mul_pos (by linarith : (0:ℝ) < r) (by linarith : (0:ℝ) < logThree)]
+  · nlinarith [mul_nonneg hP (sub_nonneg.mpr hr'), mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r)) (by linarith : (0:ℝ) ≤ logThree + logRH),
       mul_le_mul_of_nonneg_left h3.le (by linarith : (0:ℝ) ≤ r)]
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

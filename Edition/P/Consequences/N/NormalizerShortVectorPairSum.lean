@@ -74,12 +74,12 @@ theorem two_ne_zero_of_five_le2 (hp : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
 
 theorem two_div_le_inv_log (hp : hugePrimeThreshold ≤ p) : 2 / (p : ℝ) ≤ 1 / log p := by
   have hL := log_ge_two_pow_150 hp
-  have hLower2 : 0 < log p := lt_of_lt_of_le (by positivity) hL
+  have hLogPos9 : 0 < log p := lt_of_lt_of_le (by positivity) hL
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hs := Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hp0)
   rw [Real.log_sqrt hp0.le] at hs
   have hsq := Real.sq_sqrt hp0.le
-  rw [div_le_div_iff₀ hp0 hLower2]
+  rw [div_le_div_iff₀ hp0 hLogPos9]
   clear hp hL
   nlinarith [sq_nonneg (√(p : ℝ) - 2)]
 
@@ -89,11 +89,11 @@ theorem small_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
       1 / log p := by
   have hL := log_ge_two_pow_150 hp
   set L := log (p : ℝ) with hLDef
-  have hLogBound11 : (10 : ℝ) ^ 5 ≤ L := le_trans (by norm_num) hL
-  have hLower2 : 0 < L := lt_of_lt_of_le (by norm_num) hLogBound11
+  have hLLower6 : (10 : ℝ) ^ 5 ≤ L := le_trans (by norm_num) hL
+  have hLogPos9 : 0 < L := lt_of_lt_of_le (by norm_num) hLLower6
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
   have hp0 : (0 : ℝ) < p := by linarith
-  have hFifth : (5 : ℝ) ≤ p := by exact_mod_cast five_le_of_huge hp
+  have hFiveLeP5 : (5 : ℝ) ≤ p := by exact_mod_cast five_le_of_huge hp
   have hy0 : 0 < y := lt_of_lt_of_le (by positivity) hy1
   clear hp hL
   have hyp : y ≤ p := by
@@ -103,24 +103,24 @@ theorem small_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
       _ = p := Real.rpow_one _
   set a := √(p : ℝ) with ha
   set b := √y with hb
-  have hNonneg6 : 0 < b := Real.sqrt_pos.2 hy0
+  have hBNonzero2 : 0 < b := Real.sqrt_pos.2 hy0
   have hba : b ≤ a := Real.sqrt_le_sqrt hyp
-  have hbLower2 : L ^ 10 ≤ b := by
+  have hLPowLeB : L ^ 10 ≤ b := by
     rw [hb, Real.le_sqrt (by positivity) hy0.le]
     calc (L ^ 10) ^ 2 = L ^ 20 := by ring
       _ ≤ y := hy1
   have hpy : √((p : ℝ) / y) = a / b := Real.sqrt_div' _ hy0.le
   have he1 : 100 * (1 + √((p : ℝ) / y)) / a ≤ 200 / L ^ 10 := by
-    rw [hpy, div_le_div_iff₀ (lt_of_lt_of_le hNonneg6 hba) (by positivity)]
+    rw [hpy, div_le_div_iff₀ (lt_of_lt_of_le hBNonzero2 hba) (by positivity)]
     have h1 : L ^ 10 * (a / b) ≤ a := by
       calc L ^ 10 * (a / b) ≤ b * (a / b) :=
-            mul_le_mul_of_nonneg_right hbLower2 (div_nonneg (Real.sqrt_nonneg _) hNonneg6.le)
+            mul_le_mul_of_nonneg_right hLPowLeB (div_nonneg (Real.sqrt_nonneg _) hBNonzero2.le)
         _ = a := by field_simp
-    nlinarith [hbLower2, hba]
-  have hProduct3 : (10 ^ 11 * p * L ^ 6 + 2 * p * (2 / (p : ℝ) ^ 7)) / p ≤ 10 ^ 11 * L ^ 6 + 1 := by
+    nlinarith [hLPowLeB, hba]
+  have hAveragedBound : (10 ^ 11 * p * L ^ 6 + 2 * p * (2 / (p : ℝ) ^ 7)) / p ≤ 10 ^ 11 * L ^ 6 + 1 := by
     have h7 : (4 : ℝ) ≤ (p : ℝ) ^ 7 := by
       calc (4 : ℝ) ≤ 5 ^ 7 := by norm_num
-        _ ≤ (p : ℝ) ^ 7 := pow_le_pow_left₀ (by norm_num) hFifth 7
+        _ ≤ (p : ℝ) ^ 7 := pow_le_pow_left₀ (by norm_num) hFiveLeP5 7
     have : (10 ^ 11 * p * L ^ 6 + 2 * p * (2 / (p : ℝ) ^ 7)) / p = 10 ^ 11 * L ^ 6 + 4 / (p : ℝ) ^ 7 := by
       field_simp
       ring
@@ -130,18 +130,18 @@ theorem small_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
   have hnn : 0 ≤ (10 ^ 11 * p * L ^ 6 + 2 * p * (2 / (p : ℝ) ^ 7)) / p := by positivity
   calc 100 * (1 + √((p : ℝ) / y)) / a * ((10 ^ 11 * p * L ^ 6 + 2 * p * (2 / (p : ℝ) ^ 7)) / p)
         ≤ 200 / L ^ 10 * (10 ^ 11 * L ^ 6 + 1) :=
-        mul_le_mul he1 hProduct3 hnn (by positivity)
+        mul_le_mul he1 hAveragedBound hnn (by positivity)
     _ ≤ 1 / L := by
-        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hLower2]
-        have hCubeLower : (4 * 10 ^ 13 : ℝ) ≤ L ^ 3 := by
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hLogPos9]
+        have hLCubeLower : (4 * 10 ^ 13 : ℝ) ≤ L ^ 3 := by
           calc (4 * 10 ^ 13 : ℝ) ≤ (10 ^ 5) ^ 3 := by norm_num
-            _ ≤ L ^ 3 := pow_le_pow_left₀ (by norm_num) hLogBound11 3
-        have hLogDouble : 1 ≤ L ^ 6 := one_le_pow₀ (by linarith)
-        have hLSeven : 0 ≤ L ^ 7 := by positivity
+            _ ≤ L ^ 3 := pow_le_pow_left₀ (by norm_num) hLLower6 3
+        have hOneLeLSix : 1 ≤ L ^ 6 := one_le_pow₀ (by linarith)
+        have hLSevenNonneg : 0 ≤ L ^ 7 := by positivity
         calc 200 * (10 ^ 11 * L ^ 6 + 1) * L ≤ 200 * (2 * 10 ^ 11 * L ^ 6) * L := by
               nlinarith
           _ = 4 * 10 ^ 13 * L ^ 7 := by ring
-          _ ≤ L ^ 3 * L ^ 7 := mul_le_mul_of_nonneg_right hCubeLower hLSeven
+          _ ≤ L ^ 3 * L ^ 7 := mul_le_mul_of_nonneg_right hLCubeLower hLSevenNonneg
           _ = 1 * L ^ 10 := by ring
 
 theorem large_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : (p : ℝ) ^ (9 / 10 : ℝ) < y) :
@@ -149,32 +149,32 @@ theorem large_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
   have hL := log_ge_two_pow_150 hp
   have ht := log_sq_le_rpow_one_twentieth hp
   set L := log (p : ℝ) with hLDef
-  have hLogBound11 : (10 : ℝ) ^ 5 ≤ L := le_trans (by norm_num) hL
-  have hLower2 : 0 < L := lt_of_lt_of_le (by norm_num) hLogBound11
+  have hLLower6 : (10 : ℝ) ^ 5 ≤ L := le_trans (by norm_num) hL
+  have hLogPos9 : 0 < L := lt_of_lt_of_le (by norm_num) hLLower6
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
   have hp0 : (0 : ℝ) < p := by linarith
   set t := (p : ℝ) ^ (1 / 20 : ℝ) with htDef2
-  have hPos12 : 0 < t := Real.rpow_pos_of_pos hp0 _
-  have hPowBound8 : ∀ k : ℕ, t ^ k = (p : ℝ) ^ ((k : ℝ) / 20) := by
+  have hTPos : 0 < t := Real.rpow_pos_of_pos hp0 _
+  have hTPowEq : ∀ k : ℕ, t ^ k = (p : ℝ) ^ ((k : ℝ) / 20) := by
     intro k
     rw [htDef2, ← Real.rpow_natCast, ← Real.rpow_mul hp0.le]
     congr 1
     ring
-  have hp20 : (p : ℝ) = t ^ 20 := by rw [hPowBound8]; norm_num
-  have hSqrtLe : √(p : ℝ) = t ^ 10 := by rw [Real.sqrt_eq_rpow, hPowBound8]; norm_num
-  have hPow18 : (p : ℝ) ^ (9 / 10 : ℝ) = t ^ 18 := by rw [hPowBound8]; norm_num
+  have hPAsTPow : (p : ℝ) = t ^ 20 := by rw [hTPowEq]; norm_num
+  have hSqrtBound8 : √(p : ℝ) = t ^ 10 := by rw [Real.sqrt_eq_rpow, hTPowEq]; norm_num
+  have hPNineTenths : (p : ℝ) ^ (9 / 10 : ℝ) = t ^ 18 := by rw [hTPowEq]; norm_num
   have hy0 : 0 < y := lt_trans (by positivity) hy
-  have htLower : 1 ≤ t := Real.one_le_rpow hp1 (by norm_num)
+  have hOneLeT : 1 ≤ t := Real.one_le_rpow hp1 (by norm_num)
   clear hp hL
   set s := √((p : ℝ) / y) with hs
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   have hst : s ≤ t := by
-    rw [hs, Real.sqrt_le_left hPos12.le]
-    rw [div_le_iff₀ hy0, hp20]
-    rw [hPow18] at hy
-    nlinarith [pow_pos hPos12 18]
-  rw [hSqrtLe, hp20]
-  have hAux : (100 * (1 + s) / t ^ 10) ^ 3 ≤ 8 * 10 ^ 6 / t ^ 27 := by
+    rw [hs, Real.sqrt_le_left hTPos.le]
+    rw [div_le_iff₀ hy0, hPAsTPow]
+    rw [hPNineTenths] at hy
+    nlinarith [pow_pos hTPos 18]
+  rw [hSqrtBound8, hPAsTPow]
+  have hCubeRatioLe : (100 * (1 + s) / t ^ 10) ^ 3 ≤ 8 * 10 ^ 6 / t ^ 27 := by
     rw [div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
     have h1 : 100 * (1 + s) ≤ 200 * t := by linarith
     have h2 : (100 * (1 + s)) ^ 3 ≤ (200 * t) ^ 3 := pow_le_pow_left₀ (by positivity) h1 3
@@ -182,14 +182,14 @@ theorem large_height_error_le_inv_log (hp : hugePrimeThreshold ≤ p) {y : ℝ} 
           mul_le_mul_of_nonneg_right h2 (by positivity)
       _ = 8 * 10 ^ 6 * (t ^ 10) ^ 3 := by ring
   calc 2 * t ^ 20 * (100 * (1 + s) / t ^ 10) ^ 3 ≤ 2 * t ^ 20 * (8 * 10 ^ 6 / t ^ 27) :=
-        mul_le_mul_of_nonneg_left hAux (by positivity)
+        mul_le_mul_of_nonneg_left hCubeRatioLe (by positivity)
     _ = 16 * 10 ^ 6 / t ^ 7 := by field_simp; ring
     _ ≤ 1 / L := by
-        rw [div_le_div_iff₀ (by positivity) hLower2]
+        rw [div_le_div_iff₀ (by positivity) hLogPos9]
         have h1 : 16 * 10 ^ 6 * L ≤ t := by
           calc 16 * 10 ^ 6 * L ≤ 10 ^ 6 * L ^ 2 := by nlinarith
             _ ≤ t := ht
-        have h2 : t ≤ t ^ 7 := le_self_pow₀ htLower (by norm_num)
+        have h2 : t ≤ t ^ 7 := le_self_pow₀ hOneLeT (by norm_num)
         linarith
 
 
@@ -233,11 +233,11 @@ theorem scaled_swapped_quadratic_form_apply (J : Matrix (Fin 2) (Fin 2) (ZMod p)
 
 theorem scaledTwistedQuadForm_nondegenerate (hp : hugePrimeThreshold ≤ p) {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
     {a b : Fin 2 → ZMod p} {c : ZMod p} (hc : c ≠ 0) (haJ : a ᵥ* J = c • a)
-    (hNotMem2 : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hNonneg6 : b 0 ≠ 0) :
+    (hBNegEigen : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hBNonzero2 : b 0 ≠ 0) :
     (∀ v, (∀ u, QuadraticMap.polar (scaledSwappedQuadraticForm J) v u = 0) → v = 0) ∧ scaledSwappedQuadraticForm J ![0, 1] ≠ 0 := by
-  have hFifth : 5 ≤ p := by have := million_lt_of_huge hp; omega
-  have hIndexJ := lower_left_ne_zero_of_opposite_eigenvalues hFifth hc haJ hNotMem2 ha0 hNonneg6
-  obtain ⟨hStepError, hDetAux4⟩ := trace_zero_and_det_neg_sq hFifth hc haJ hNotMem2 ha0 hNonneg6
+  have hFiveLeP5 : 5 ≤ p := by have := million_lt_of_huge hp; omega
+  have hDiscrBound := lower_left_ne_zero_of_opposite_eigenvalues hFiveLeP5 hc haJ hBNegEigen ha0 hBNonzero2
+  obtain ⟨hTraceHeight, hDetNeg⟩ := trace_zero_and_det_neg_sq hFiveLeP5 hc haJ hBNegEigen ha0 hBNonzero2
   have hK : (36864 : ZMod p) ≠ 0 := by
     exact_mod_cast nat_cast_ne_zero_of_pos_of_lt (p := p) (n := 36864) (by norm_num)
       (by have := million_lt_of_huge hp; omega)
@@ -248,11 +248,11 @@ theorem scaledTwistedQuadForm_nondegenerate (hp : hugePrimeThreshold ≤ p) {J :
     simp only [QuadraticMap.polar, scaledSwappedQuadraticForm, _root_.add_apply, QuadraticMap.smul_apply,
       QuadraticMap.proj_apply, Pi.add_apply, smul_eq_mul, Matrix.cons_val_zero,
       Matrix.cons_val_one] at e0 e1
-    rw [hStepError] at e0 e1 hDetAux4
+    rw [hTraceHeight] at e0 e1 hDetNeg
     have hs : (36864 * c ^ 2) * v 0 = 0 := by
-      linear_combination (-2 * J 1 0) * e0 + (-192 * J 0 0) * e1 + 36864 * v 0 * hDetAux4
+      linear_combination (-2 * J 1 0) * e0 + (-192 * J 0 0) * e1 + 36864 * v 0 * hDetNeg
     have ht : (36864 * c ^ 2) * v 1 = 0 := by
-      linear_combination (-192 * J 0 0) * e0 + (18432 * J 0 1) * e1 + 36864 * v 1 * hDetAux4
+      linear_combination (-192 * J 0 0) * e0 + (18432 * J 0 1) * e1 + 36864 * v 1 * hDetNeg
     funext i
     fin_cases i
     · exact (mul_eq_zero.1 hs).resolve_left hD
@@ -260,7 +260,7 @@ theorem scaledTwistedQuadForm_nondegenerate (hp : hugePrimeThreshold ≤ p) {J :
   · rw [scaled_swapped_quadratic_form_apply]
     simp only [detVecMulVec, mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
       Matrix.cons_val_one]
-    simpa using hIndexJ
+    simpa using hDiscrBound
 
 theorem mem_Icc_of_abs_le_lt_succ {a' : ℤ} {N : ℕ} {x : ℝ} (h1 : |(a' : ℝ)| ≤ x) (h2 : x < N + 1) :
     a' ∈ Finset.Icc (-N : ℤ) N := by
@@ -303,8 +303,8 @@ theorem lifted_pair_count_le_box_count (hp : hugePrimeThreshold ≤ p) (J : Matr
     (fun z => (![(z.2.2 : ZMod p) / 2, 48 * z.2.1], ![(z.1.2 : ZMod p) / 2, 48 * z.1.1])) ?_
   rintro ⟨v, w⟩ hvw
   simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hvw
-  obtain ⟨⟨a₁, b₁, hv1, hNz2, ha₁, hb₁⟩, ⟨a₂, b₂, hw1, hw0, ha₂, hb₂⟩, hQ⟩ := hvw
-  have hWitness := vec_eq_of_lift_coords h2 hv1 hNz2
+  obtain ⟨⟨a₁, b₁, hv1, hVZero, ha₁, hb₁⟩, ⟨a₂, b₂, hw1, hw0, ha₂, hb₂⟩, hQ⟩ := hvw
+  have hWitness := vec_eq_of_lift_coords h2 hv1 hVZero
   have hw := vec_eq_of_lift_coords h2 hw1 hw0
   refine ⟨((a₂, b₂), (a₁, b₁)), ?_, ?_⟩
   · simp only [Finset.coe_filter, Finset.mem_product, Set.mem_setOf_eq]
@@ -317,7 +317,7 @@ theorem lifted_pair_count_le_box_count (hp : hugePrimeThreshold ≤ p) (J : Matr
 open Classical in
 theorem normalizer_sum_le_pair_counts (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
     {a b : Fin 2 → ZMod p} {c : ZMod p} (hc : c ≠ 0) (haJ : a ᵥ* J = c • a)
-    (hNotMem2 : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hNonneg6 : b 0 ≠ 0) (y : ℝ) :
+    (hBNegEigen : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hBNonzero2 : b 0 ≠ 0) (y : ℝ) :
     ∑ g ∈ cartanNormalizer J, shortPairCount y g ≤ (cartanNormalizer J).card +
       2 * ((Finset.univ.filter fun z : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) =>
           HasShortLift p y z.1 ∧ HasShortLift p y z.2 ∧
@@ -340,7 +340,7 @@ theorem normalizer_sum_le_pair_counts (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2)
         (t := Finset.univ.filter fun w => R v w)]
       · calc _ ≤ ∑ w ∈ Finset.univ.filter (fun w => R v w), 2 := by
               refine Finset.sum_le_sum fun w _ => ?_
-              refine le_trans (Finset.card_le_card ?_) (card_cartan_normalizer_fiber_le_two hp hc haJ hNotMem2 ha0 hNonneg6 h0 w)
+              refine le_trans (Finset.card_le_card ?_) (card_cartan_normalizer_fiber_le_two hp hc haJ hBNegEigen ha0 hBNonzero2 h0 w)
               intro g hg
               simp only [Finset.mem_filter] at hg ⊢
               exact ⟨hg.1.1, hg.2⟩
@@ -353,11 +353,11 @@ theorem normalizer_sum_le_pair_counts (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2)
     unfold shortPairCount
     simp only [Finset.card_filter]
     exact Finset.sum_comm
-  have hBlockEstimate2 : ∑ v : Fin 2 → ZMod p, (Finset.univ.filter fun w => R v w).card =
+  have hSumFiberCard : ∑ v : Fin 2 → ZMod p, (Finset.univ.filter fun w => R v w).card =
       (Finset.univ.filter fun z : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) => R z.1 z.2).card := by
     simp only [Finset.card_filter]
     rw [← Finset.univ_product_univ, Finset.sum_product]
-  have hOrderCond : (Finset.univ.filter fun z : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) => R z.1 z.2).card ≤
+  have hPairCardLe : (Finset.univ.filter fun z : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) => R z.1 z.2).card ≤
       (Finset.univ.filter fun z : (Fin 2 → ZMod p) × (Fin 2 → ZMod p) =>
           HasShortLift p y z.1 ∧ HasShortLift p y z.2 ∧
             detVecMulVec J z.2 = (((1 : ℤˣ) : ℤ) : ZMod p) * detVecMulVec J z.1).card +
@@ -376,7 +376,7 @@ theorem normalizer_sum_le_pair_counts (hp : 5 ≤ p) {J : Matrix (Fin 2) (Fin 2)
         rw [Finset.sum_add_distrib, Finset.sum_ite_eq', ← Finset.mul_sum]
         simp
     _ ≤ _ := by
-        rw [hBlockEstimate2]
+        rw [hSumFiberCard]
         gcongr
 
 theorem floor_bounds_for_quad_count (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy1 : log p ^ 20 ≤ y)
@@ -391,34 +391,34 @@ theorem floor_bounds_for_quad_count (hp : hugePrimeThreshold ≤ p) {y : ℝ} (h
   set L := log (p : ℝ) with hLDef
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
   have hp0 : (0 : ℝ) < p := by linarith
-  have hLBound2 : 1 ≤ L := le_trans (by norm_num) hL
+  have hOneLeLog3 : 1 ≤ L := le_trans (by norm_num) hL
   clear hL
-  have hL2 : 1 ≤ L ^ 2 := one_le_pow₀ hLBound2
-  have hyAux16 : 1 ≤ y := le_trans (one_le_pow₀ hLBound2) hy1
+  have hL2 : 1 ≤ L ^ 2 := one_le_pow₀ hOneLeLog3
+  have hOneLeY : 1 ≤ y := le_trans (one_le_pow₀ hOneLeLog3) hy1
   have hy0 : 0 < y := by linarith
   have hyp : y ≤ p := hy2.trans (by
     simpa using Real.rpow_le_rpow_of_exponent_le hp1 (show (9 / 10 : ℝ) ≤ 1 by norm_num))
   set X := L * √(p / y) with hLiftEq
   set Y := 100 * L * √(p * y) with hYDef
   have hOneLeDiv : 1 ≤ p / y := by rw [le_div_iff₀ hy0]; linarith
-  have hSqrtLe2 : 1 ≤ √(p / y) := Real.one_le_sqrt.2 hOneLeDiv
-  have hX1 : 1 ≤ X := one_le_mul_of_one_le_of_one_le hLBound2 hSqrtLe2
+  have hOneLeSqrt : 1 ≤ √(p / y) := Real.one_le_sqrt.2 hOneLeDiv
+  have hX1 : 1 ≤ X := one_le_mul_of_one_le_of_one_le hOneLeLog3 hOneLeSqrt
   have hXY : X ≤ Y := by
     have h1 : √(p / y) ≤ √(p * y) := Real.sqrt_le_sqrt (by
       rw [div_le_iff₀ hy0, mul_assoc]
-      simpa using mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hyAux16 hyAux16) hp0.le)
+      simpa using mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hOneLeY hOneLeY) hp0.le)
     have h0 : 0 ≤ √(p * y) := Real.sqrt_nonneg _
     calc X = L * √(p / y) := rfl
       _ ≤ L * √(p * y) := by gcongr
       _ ≤ 100 * L * √(p * y) := by
-        have := mul_nonneg (le_trans zero_le_one hLBound2) h0
+        have := mul_nonneg (le_trans zero_le_one hOneLeLog3) h0
         linarith
   have hA1 : 1 ≤ ⌊X⌋₊ := Nat.le_floor (by exact_mod_cast hX1)
   have hAB : ⌊X⌋₊ ≤ ⌊Y⌋₊ := Nat.floor_le_floor hXY
   have hYNonneg : 0 ≤ Y := by positivity
-  have hBDef2 : (⌊Y⌋₊ : ℝ) ≤ Y := Nat.floor_le hYNonneg
-  have hAX : (⌊X⌋₊ : ℝ) ≤ X := Nat.floor_le (by linarith)
-  have hSqrtLe : √(p * y) ≤ (p : ℝ) ^ (19 / 20 : ℝ) := by
+  have hFloorYLe : (⌊Y⌋₊ : ℝ) ≤ Y := Nat.floor_le hYNonneg
+  have hFloorXLe : (⌊X⌋₊ : ℝ) ≤ X := Nat.floor_le (by linarith)
+  have hSqrtBound8 : √(p * y) ≤ (p : ℝ) ^ (19 / 20 : ℝ) := by
     rw [Real.sqrt_le_left (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul hp0.le]
     have e : (p : ℝ) ^ ((19 / 20 : ℝ) * ((2 : ℕ) : ℝ)) = p * p ^ (9 / 10 : ℝ) := by
       rw [show (19 / 20 : ℝ) * ((2 : ℕ) : ℝ) = 1 + 9 / 10 by norm_num, Real.rpow_add hp0,
@@ -427,17 +427,17 @@ theorem floor_bounds_for_quad_count (hp : hugePrimeThreshold ≤ p) {y : ℝ} (h
     gcongr
   have hsplit : (p : ℝ) = p ^ (1 / 20 : ℝ) * p ^ (19 / 20 : ℝ) := by
     rw [← Real.rpow_add hp0]; norm_num
-  have hBSq : 4 * ⌊Y⌋₊ < p := by
+  have hFourFloorYLtP : 4 * ⌊Y⌋₊ < p := by
     have hq : 0 < (p : ℝ) ^ (19 / 20 : ℝ) := by positivity
-    have hBig : 400 * L < (p : ℝ) ^ (1 / 20 : ℝ) := by
-      have hPairNondeg : L ≤ L ^ 2 := by
-        rw [sq]; simpa using mul_le_mul_of_nonneg_left hLBound2 (le_trans zero_le_one hLBound2)
+    have hLScaleLt : 400 * L < (p : ℝ) ^ (1 / 20 : ℝ) := by
+      have hLLeSq : L ≤ L ^ 2 := by
+        rw [sq]; simpa using mul_le_mul_of_nonneg_left hOneLeLog3 (le_trans zero_le_one hOneLeLog3)
       linarith
     have : 4 * (⌊Y⌋₊ : ℝ) < p := by
       calc 4 * (⌊Y⌋₊ : ℝ) ≤ 4 * Y := by linarith
         _ = 400 * L * √(p * y) := by rw [hYDef]; ring
         _ ≤ 400 * L * p ^ (19 / 20 : ℝ) := by gcongr
-        _ < p ^ (1 / 20 : ℝ) * p ^ (19 / 20 : ℝ) := mul_lt_mul_of_pos_right hBig hq
+        _ < p ^ (1 / 20 : ℝ) * p ^ (19 / 20 : ℝ) := mul_lt_mul_of_pos_right hLScaleLt hq
         _ = p := hsplit.symm
     exact_mod_cast this
   have hXY2 : X * Y = 100 * L ^ 2 * p := by
@@ -447,22 +447,22 @@ theorem floor_bounds_for_quad_count (hp : hugePrimeThreshold ≤ p) {y : ℝ} (h
       exact Real.sqrt_sq hp0.le
     calc X * Y = 100 * L ^ 2 * (√(p / y) * √(p * y)) := by rw [hLiftEq, hYDef]; ring
       _ = _ := by rw [this]
-  have hSqrtAux3 : L ≤ √p := by
+  have hLLeSqrtP : L ≤ √p := by
     rw [Real.le_sqrt (by linarith) hp0.le]
     have : (p : ℝ) ^ (1 / 20 : ℝ) ≤ p := by
       simpa using Real.rpow_le_rpow_of_exponent_le hp1 (show (1 / 20 : ℝ) ≤ 1 by norm_num)
     linarith [sq_nonneg L]
-  have hPowAux2 : X ≤ p := by
-    have h1 : √(p / y) ≤ √p := Real.sqrt_le_sqrt (div_le_self hp0.le hyAux16)
+  have hXLeP : X ≤ p := by
+    have h1 : √(p / y) ≤ √p := Real.sqrt_le_sqrt (div_le_self hp0.le hOneLeY)
     calc X = L * √(p / y) := rfl
-      _ ≤ √p * √p := mul_le_mul hSqrtAux3 h1 (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      _ ≤ √p * √p := mul_le_mul hLLeSqrtP h1 (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
       _ = p := Real.mul_self_sqrt hp0.le
-  have hNonneg : (1 : ℝ) ≤ ⌊X⌋₊ := by exact_mod_cast hA1
-  have hLogA : log (⌊X⌋₊ : ℝ) ≤ L := Real.log_le_log (by linarith) (hAX.trans hPowAux2)
-  have hLogNonneg44 : 0 ≤ log (⌊X⌋₊ : ℝ) := Real.log_nonneg hNonneg
-  have hProdBound : (⌊X⌋₊ : ℝ) * ⌊Y⌋₊ ≤ 100 * L ^ 2 * p := by
-    rw [← hXY2]; exact mul_le_mul hAX hBDef2 (by positivity) (by linarith)
-  refine ⟨hA1, hAB, hBSq, ?_⟩
+  have hFloorX1 : (1 : ℝ) ≤ ⌊X⌋₊ := by exact_mod_cast hA1
+  have hLogFloorXLe : log (⌊X⌋₊ : ℝ) ≤ L := Real.log_le_log (by linarith) (hFloorXLe.trans hXLeP)
+  have hLogFloorXNonneg : 0 ≤ log (⌊X⌋₊ : ℝ) := Real.log_nonneg hFloorX1
+  have hFloorProdLe : (⌊X⌋₊ : ℝ) * ⌊Y⌋₊ ≤ 100 * L ^ 2 * p := by
+    rw [← hXY2]; exact mul_le_mul hFloorXLe hFloorYLe (by positivity) (by linarith)
+  refine ⟨hA1, hAB, hFourFloorYLtP, ?_⟩
   have t1 : 1 + (⌊X⌋₊ : ℝ) * ⌊Y⌋₊ / p ≤ 101 * L ^ 2 := by
     have : (⌊X⌋₊ : ℝ) * ⌊Y⌋₊ / p ≤ 100 * L ^ 2 := by rw [div_le_iff₀ hp0]; linarith
     linarith
@@ -470,33 +470,33 @@ theorem floor_bounds_for_quad_count (hp : hugePrimeThreshold ≤ p) {y : ℝ} (h
     have h := pow_le_pow_left₀ (by positivity) (show 1 + log (⌊X⌋₊ : ℝ) ≤ 2 * L by linarith) 2
     calc _ ≤ (2 * L) ^ 2 := h
       _ = 4 * L ^ 2 := by ring
-  have h6 : 0 ≤ (p : ℝ) * L ^ 6 := by positivity
+  have hPLogPowLower : 0 ≤ (p : ℝ) * L ^ 6 := by positivity
   calc 10 ^ 5 * (1 + (⌊X⌋₊ : ℝ) * ⌊Y⌋₊ / p) * ((⌊X⌋₊ : ℝ) * ⌊Y⌋₊) * (1 + log (⌊X⌋₊ : ℝ)) ^ 2
       ≤ 10 ^ 5 * (101 * L ^ 2) * (100 * L ^ 2 * p) * (4 * L ^ 2) := by gcongr
     _ = 4040000000 * ((p : ℝ) * L ^ 6) := by ring
     _ ≤ 5 * 10 ^ 9 * p * L ^ 6 := by linarith
 
-theorem normalizer_short_pair_sum_le (hMainApp : SignedQuadraticBoxPairBound) (hp : hugePrimeThreshold ≤ p)
+theorem normalizer_short_pair_sum_le (hQuadraticCount : SignedQuadraticBoxPairBound) (hp : hugePrimeThreshold ≤ p)
     {J : Matrix (Fin 2) (Fin 2) (ZMod p)} {a b : Fin 2 → ZMod p} {c : ZMod p} (hc : c ≠ 0)
-    (haJ : a ᵥ* J = c • a) (hNotMem2 : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hNonneg6 : b 0 ≠ 0) {y : ℝ}
+    (haJ : a ᵥ* J = c • a) (hBNegEigen : b ᵥ* J = -c • b) (ha0 : a 0 ≠ 0) (hBNonzero2 : b 0 ≠ 0) {y : ℝ}
     (hy1 : log p ^ 20 ≤ y) (hy2 : y ≤ (p : ℝ) ^ (9 / 10 : ℝ)) :
     ∑ g ∈ cartanNormalizer J, (shortPairCount y g : ℝ) ≤ 10 ^ 11 * p * log p ^ 6 := by
-  have hFifth : 5 ≤ p := by have := million_lt_of_huge hp; omega
-  have hLBound2 : (1 : ℝ) ≤ log p := le_trans (by norm_num) (log_ge_two_pow_150 hp)
-  obtain ⟨hA1, hAB, hBSq, hE⟩ := floor_bounds_for_quad_count hp hy1 hy2
-  have hnd := scaledTwistedQuadForm_nondegenerate hp hc haJ hNotMem2 ha0 hNonneg6
-  have hKPow := hMainApp p (scaledSwappedQuadraticForm J) _ _ 1 hnd.1 hnd.2 hA1 hAB hBSq
-  have E2 := hMainApp p (scaledSwappedQuadraticForm J) _ _ (-1) hnd.1 hnd.2 hA1 hAB hBSq
-  have hMulBound6 := (Nat.cast_le (α := ℝ)).2 (lifted_pair_count_le_box_count hp J y _ _ (Nat.lt_floor_add_one _)
+  have hFiveLeP5 : 5 ≤ p := by have := million_lt_of_huge hp; omega
+  have hOneLeLog3 : (1 : ℝ) ≤ log p := le_trans (by norm_num) (log_ge_two_pow_150 hp)
+  obtain ⟨hA1, hAB, hFourFloorYLtP, hE⟩ := floor_bounds_for_quad_count hp hy1 hy2
+  have hnd := scaledTwistedQuadForm_nondegenerate hp hc haJ hBNegEigen ha0 hBNonzero2
+  have hCountBound := hQuadraticCount p (scaledSwappedQuadraticForm J) _ _ 1 hnd.1 hnd.2 hA1 hAB hFourFloorYLtP
+  have E2 := hQuadraticCount p (scaledSwappedQuadraticForm J) _ _ (-1) hnd.1 hnd.2 hA1 hAB hFourFloorYLtP
+  have hCastFloorLe := (Nat.cast_le (α := ℝ)).2 (lifted_pair_count_le_box_count hp J y _ _ (Nat.lt_floor_add_one _)
     (Nat.lt_floor_add_one _) 1)
-  have BinaryPolynomial2 := (Nat.cast_le (α := ℝ)).2 (lifted_pair_count_le_box_count hp J y _ _ (Nat.lt_floor_add_one _)
+  have hCastFloorLe2 := (Nat.cast_le (α := ℝ)).2 (lifted_pair_count_le_box_count hp J y _ _ (Nat.lt_floor_add_one _)
     (Nat.lt_floor_add_one _) (-1))
-  have hCount2 := (Nat.cast_le (α := ℝ)).2 (normalizer_sum_le_pair_counts hFifth hc haJ hNotMem2 ha0 hNonneg6 y)
-  have hN := (Nat.cast_le (α := ℝ)).2 (card_normalizer_le_two_mul hFifth hc haJ hNotMem2 ha0 hNonneg6)
-  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sum, Nat.cast_ofNat] at hCount2
+  have hCastCountLe := (Nat.cast_le (α := ℝ)).2 (normalizer_sum_le_pair_counts hFiveLeP5 hc haJ hBNegEigen ha0 hBNonzero2 y)
+  have hN := (Nat.cast_le (α := ℝ)).2 (card_normalizer_le_two_mul hFiveLeP5 hc haJ hBNegEigen ha0 hBNonzero2)
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_sum, Nat.cast_ofNat] at hCastCountLe
   push_cast at hN
-  have h6 : (p : ℝ) ≤ p * log p ^ 6 := by
-    have : (1 : ℝ) ≤ log p ^ 6 := one_le_pow₀ hLBound2
+  have hPLogPowLower : (p : ℝ) ≤ p * log p ^ 6 := by
+    have : (1 : ℝ) ≤ log p ^ 6 := one_le_pow₀ hOneLeLog3
     have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg _
     calc (p : ℝ) = p * 1 := (mul_one _).symm
       _ ≤ p * log p ^ 6 := mul_le_mul_of_nonneg_left this hp0

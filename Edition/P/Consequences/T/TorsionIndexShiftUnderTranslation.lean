@@ -65,8 +65,8 @@ private lemma real_mul_period_not_mem (Λ : PeriodPair) (i : Fin 2) {r : ℝ} (h
         (by simp only [Complex.real_smul]; push_cast; simp at e; linear_combination e)
       exact ⟨n, by linarith [this.2]⟩
   obtain ⟨k, hk⟩ := hm
-  have hkReal : (0 : ℤ) < k := by exact_mod_cast hk ▸ h0
-  have hkBound5 : k < 1 := by exact_mod_cast hk ▸ h1
+  have hkPos : (0 : ℤ) < k := by exact_mod_cast hk ▸ h0
+  have hkLtOne : k < 1 := by exact_mod_cast hk ▸ h1
   omega
 
 theorem translate_shifts_torsion_index : TranslateShiftsTorsionIndex := by
@@ -94,7 +94,7 @@ theorem translate_shifts_torsion_index : TranslateShiftsTorsionIndex := by
   by_cases hz : ω / 2 + t * ω / p + torsionLift Λ b ∈ Λ.lattice
   swap
   · exact key t ht hz
-  have hApproxDist : ∀ δ : ℝ, 0 < δ → δ < 1 → G a (t + δ + 1) = G b (t + δ) := by
+  have hShift : ∀ δ : ℝ, 0 < δ → δ < 1 → G a (t + δ + 1) = G b (t + δ) := by
     intro δ h0 h1
     have hδ : |(t + δ).im| ≤ Y + 1 := by simpa using ht
     refine key _ hδ fun h => ?_
@@ -122,7 +122,7 @@ theorem translate_shifts_torsion_index : TranslateShiftsTorsionIndex := by
     exact (hc.tendsto.comp hl).mono_left nhdsWithin_le_nhds
   have ev : (fun δ : ℝ => G a (t + δ + 1)) =ᶠ[𝓝[>] 0] fun δ => G b (t + δ) := by
     filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with δ hδ
-    exact hApproxDist δ hδ.1 hδ.2
+    exact hShift δ hδ.1 hδ.2
   exact tendsto_nhds_unique (fa.congr' ev) fb
 
 end ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality

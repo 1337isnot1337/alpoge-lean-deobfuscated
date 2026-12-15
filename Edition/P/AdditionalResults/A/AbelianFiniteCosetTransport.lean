@@ -25,14 +25,14 @@ end AbelianFiniteCosetTransfer
 
 open AbelianFiniteCosetTransfer in
 theorem abelian_finite_coset_transfer : AbelianFiniteCosetTransfer := by
-  intro toImportedCharts hProjModel cut presentation projective K _ A X hX Γ hΓ
-  obtain ⟨m, ⟨c⟩⟩ := toImportedCharts K A
+  intro chartData fiberData cut presentation projective K _ A X hX Γ hΓ
+  obtain ⟨m, ⟨c⟩⟩ := chartData K A
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (ne_zero_of_ne_zero c)
-  obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut K A r c X hX
-  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model hProjModel presentation c
+  obtain ⟨n', σ, cutMap, hσ⟩ := cut K A r c X hX
+  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model fiberData presentation c
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
   obtain ⟨s, hs⟩ := projective K r (Fin n) (Fin n') ρ hρ ω G span closed hΛ Algebraic2
-    (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
+    (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (cutMap i).imp fun _ h => h.map _)
     (Γ.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hΓ)
   classical
   refine ⟨s.image fun a => ((f.symm a.1).toMul, comapAdditiveEquiv f a.2), fun P => ?_⟩

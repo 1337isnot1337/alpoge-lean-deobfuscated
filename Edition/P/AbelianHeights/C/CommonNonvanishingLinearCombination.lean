@@ -12,14 +12,14 @@ namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem exists_common_nonvanishing_combination : GenericLinearCombinationNonzero := by
   classical
-  intro k Λ D _ _ _ _ S _ _ v hWitness
-  have hNonzero : ∀ j, LinearMap.ker (Fintype.linearCombination k (v j)) ≠ ⊤ := by
+  intro k Λ D _ _ _ _ S _ _ v hvIndep
+  have hKerNe : ∀ j, LinearMap.ker (Fintype.linearCombination k (v j)) ≠ ⊤ := by
     intro j htop
-    obtain ⟨l, hl⟩ := Function.ne_iff.mp (hWitness j)
+    obtain ⟨l, hl⟩ := Function.ne_iff.mp (hvIndep j)
     have hmem : Pi.single l (1 : k) ∈ LinearMap.ker (Fintype.linearCombination k (v j)) :=
       htop ▸ Submodule.mem_top
     exact hl (by simpa [Fintype.linearCombination_apply_single] using hmem)
-  obtain ⟨c, hc⟩ := Submodule.exists_forall_notMem_of_forall_ne_top _ hNonzero
+  obtain ⟨c, hc⟩ := Submodule.exists_forall_notMem_of_forall_ne_top _ hKerNe
   exact ⟨c, fun j => by simpa [Fintype.linearCombination_apply] using hc j⟩
 
 end ArithmeticCore.AbelianHeights2.SlotRelation

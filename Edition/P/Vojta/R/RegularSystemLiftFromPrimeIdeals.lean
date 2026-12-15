@@ -11,7 +11,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.HeightBounds3.SubstMap
-open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+open ArithmeticCore.ExtendedVars.Variant.RegularSystemPrimeLifting
 
 theorem regular_system_lift_holds : RegularSystemExtension :=
   regular_system_lift_reduction jacobian_eval_ne_zero_of_regular exists_prime_below_of_jacobian_not_mem prime_point_specialization

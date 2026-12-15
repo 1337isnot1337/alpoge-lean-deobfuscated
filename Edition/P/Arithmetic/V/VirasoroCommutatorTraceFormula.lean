@@ -29,7 +29,7 @@ theorem PowerSum.six_mul_sum_eq_neg_cubic_mul (n : ℤ) (m : ℕ) : 6 * ∑ l �
   ring
 
 theorem tau_commutator_formula_of_inputs : VirasoroCommutatorStep := by
-  intro shiftedVertexProduct co k A B _ _ _ Y s n T T' α α' hs h h'
+  intro hClosure co k A B _ _ _ Y s n T T' α α' hs h h'
   obtain ⟨D, N, b⟩ := h.hExistsBound6
   obtain ⟨D', N', b'⟩ := h'.hExistsBound6
   obtain ⟨E, M, hE⟩ : ∃ (E : Finset B) (M : ℕ), ∀ β (m : ℕ), β ∉ E ∨ M < m → ((m : k) ^ 3 - m) * α β (1 - m) = 0 ∧
@@ -46,12 +46,12 @@ theorem tau_commutator_formula_of_inputs : VirasoroCommutatorStep := by
     have z : α β (negativeSucc m) = 0 ∧ α' β (negativeSucc m) = 0 := by simpa using this
     simp [z]
   rw [(co k A B Y s T T' (D ∪ D' ∪ E) (N + N' + M) hs
-    (((shiftedVertexProduct k A B Y).2.2 _ _ _ b).1 _ _ (fun x hx => by simp [hx]) (by omega))
-    (((shiftedVertexProduct k A B Y).2.2 _ _ _ b').1 _ _ (fun x hx => by simp [hx]) (by omega))).2, cubicAlternatingPairing,
+    (((hClosure k A B Y).2.2 _ _ _ b).1 _ _ (fun x hx => by simp [hx]) (by omega))
+    (((hClosure k A B Y).2.2 _ _ _ b').1 _ _ (fun x hx => by simp [hx]) (by omega))).2, cubicAlternatingPairing,
     finsum_eq_sum_of_support_subset (s := (D ∪ D' ∪ E) ×ˢ Finset.range (M + 1)) _ fun x hx => by
       by_contra c
-      obtain ⟨hOneLeZ2, topGram, -⟩ := hE x.1 x.2 (by simp at c; by_contra! e; exact absurd (c.2.2 e.1) (by omega))
-      exact Function.mem_support.1 hx (by rw [mul_sub, ← mul_assoc, ← mul_assoc, hOneLeZ2, topGram]; simp), Finset.sum_product, Finset.mul_sum,
+      obtain ⟨hEFirst, hESecond, -⟩ := hE x.1 x.2 (by simp at c; by_contra! e; exact absurd (c.2.2 e.1) (by omega))
+      exact Function.mem_support.1 hx (by rw [mul_sub, ← mul_assoc, ← mul_assoc, hEFirst, hESecond]; simp), Finset.sum_product, Finset.mul_sum,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
   have := sum_range_mul_eq_sum_antidiagonal (fun m => α' β (1 - m) * α β (1 + m) - α β (1 - m) * α' β (1 + m))

@@ -22,7 +22,7 @@ private theorem map_aeval_int {A B : Type} [CommRing A] [CommRing B] [Algebra �
 private theorem prime_mul_carry_sum_eq_pow_add_pow_sub [hp : Fact p.Prime] {R : Type} [CommRing R] (a b : R) :
     (p : R) * ∑ i ∈ Finset.Ico 1 p, ((-((p.choose i : ℤ) / p) : ℤ) : R) * (a ^ i * b ^ (p - i)) =
       a ^ p + b ^ p - (a + b) ^ p := by
-  have hPointwise : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
+  have hChooseDiv : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
       (a ^ i * b ^ (p - i))) = -(a ^ i * b ^ (p - i) * p.choose i) := by
     intro i hi
     rw [Finset.mem_Ico] at hi
@@ -32,7 +32,7 @@ private theorem prime_mul_carry_sum_eq_pow_add_pow_sub [hp : Fact p.Prime] {R : 
       exact_mod_cast congrArg (Int.cast (R := R)) (Int.mul_ediv_cancel' hd)
     rw [Int.cast_neg]
     linear_combination (-(a ^ i * b ^ (p - i))) * hc
-  rw [Finset.mul_sum, Finset.sum_congr rfl hPointwise, add_pow, Finset.sum_range_succ,
+  rw [Finset.mul_sum, Finset.sum_congr rfl hChooseDiv, add_pow, Finset.sum_range_succ,
     Finset.sum_range_eq_add_Ico _ hp.out.pos, Finset.sum_neg_distrib]
   simp only [pow_zero, Nat.sub_zero, Nat.choose_zero_right, Nat.sub_self, Nat.choose_self,
     Nat.cast_one, one_mul, mul_one]
@@ -132,13 +132,13 @@ theorem shift_relation_congruence : ShiftRelationCongruence := by
       (wittEvalPoly p K (X (.inr (some i)) : MvPolynomial (ι ⊕ Option κ) ℤ)).coeff 0) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
-  have hMapEq12 : (Y ^ p ⊔ Ideal.span {X (.inr none) * rename .inl S.Δ - 1}).map φ =
+  have hMapEq : (Y ^ p ⊔ Ideal.span {X (.inr none) * rename .inl S.Δ - 1}).map φ =
       S.shiftRelationIdeal K := by
     rw [Ideal.map_sup, Ideal.map_pow, hY, Ideal.map_span, Set.image_singleton]
     rfl
   have h₀ : (aeval x (S.ρ i)).coeff 0 - ((wittEvalPoly p K (rename .inl (S.ρ i))).coeff 0 -
       φ (X (.inr (some i)))) ∈ S.shiftRelationIdeal K := by
-    rw [← hMapEq12]
+    rw [← hMapEq]
     convert Ideal.mem_map_of_mem φ (S.hRhoCongr i) using 1
     rw [map_sub, map_sub, map_aeval_int φ, ← hφ, ← WittVector.constantCoeff_apply,
       map_aeval_int]
@@ -155,7 +155,7 @@ theorem shift_relation_congruence : ShiftRelationCongruence := by
     exact ⟨_, ⟨k, rfl⟩, hk⟩
   let π := Ideal.Quotient.mk (S.shiftRelationIdeal K)
   have hIndexJ : ((Y.map φ).map π) ^ p = ⊥ := by
-    rw [← Ideal.map_pow, ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker, ← hMapEq12]
+    rw [← Ideal.map_pow, ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker, ← hMapEq]
     exact Ideal.map_mono le_sup_left
   let a : ι → WittVector p _ := fun l => WittVector.map π (u (.inl l))
   let e : ι → WittVector p _ := fun l => WittVector.teichmuller p (π (φ (S.η l)))

@@ -43,12 +43,12 @@ theorem logHeight_eval_le_uniform (p : F[X]) {n : ℕ} {c b J : ℝ} (hp : p.nat
     (hc : ∀ j, logHeight₁ (p.coeff j) ≤ c) {x : F} (hx : logHeight₁ x ≤ b) (he : (finrank ℚ F : ℝ) ≤ n)
     (hIndexJ : 1 ≤ J) : logHeight₁ (p.eval x) ≤ (n + 1) * ((n + 1) * J + c + n * b) := by
   have h := logHeight_eval_le2 p hp hc x
-  have hlog : log ((n : ℝ) + 1) ≤ n := by
+  have hLogSuccLeN : log ((n : ℝ) + 1) ≤ n := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < n + 1 by positivity)
     linarith
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
   have h1 : (finrank ℚ F : ℝ) * log (n + 1) ≤ (n + 1) * ((n + 1) * J) := by
-    have := mul_le_mul he hlog (Real.log_nonneg (by linarith)) hn
+    have := mul_le_mul he hLogSuccLeN (Real.log_nonneg (by linarith)) hn
     nlinarith
   have h2 : ((n : ℝ) + 1) * (c + n * logHeight₁ x) ≤ (n + 1) * (c + n * b) := by gcongr
   nlinarith
@@ -58,19 +58,19 @@ theorem logHeight_ratio_le {n d : ℕ} {J : ℝ} {A : F[X][X]} {B : F[X]}
     (hAB : FractionBounds (fun c : F => logHeight₁ c ≤ J) d n A B) (hd : d ≤ n) (he : (finrank ℚ F : ℝ) ≤ n)
     (hIndexJ : 1 ≤ J) {x y : F} (hx : logHeight₁ x ≤ n * J) (hy : logHeight₁ y ≤ n * J) :
     logHeight₁ (A.evalEval x y / B.eval x) ≤ 8 * (n + 1) ^ 4 * J := by
-  obtain ⟨hAConditions, hCeilBound3, -, hBAux, hAEstimate, hBS⟩ := hAB
+  obtain ⟨hABFst, hCoeffDegLe6, -, hBDegLe, hAS, hBS⟩ := hAB
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
   have hc : ∀ i, logHeight₁ ((A.map (evalRingHom x)).coeff i) ≤
       (n + 1) * ((n + 1) * J + J + n * (n * J)) := by
     intro i
     rw [coeff_map, coe_evalRingHom]
-    exact logHeight_eval_le_uniform _ (hCeilBound3 i) (hAEstimate i) hx he hIndexJ
+    exact logHeight_eval_le_uniform _ (hCoeffDegLe6 i) (hAS i) hx he hIndexJ
   have hA : logHeight₁ (A.evalEval x y) ≤
       (n + 1) * ((n + 1) * J + (n + 1) * ((n + 1) * J + J + n * (n * J)) + n * (n * J)) := by
     rw [← map_evalRingHom_eval]
     exact logHeight_eval_le_uniform _ (natDegree_map_le.trans (by omega)) hc hy he hIndexJ
   have hB : logHeight₁ (B.eval x) ≤ (n + 1) * ((n + 1) * J + J + n * (n * J)) :=
-    logHeight_eval_le_uniform _ hBAux hBS hx he hIndexJ
+    logHeight_eval_le_uniform _ hBDegLe hBS hx he hIndexJ
   rw [div_eq_mul_inv]
   refine (logHeight₁_mul_le _ _).trans ?_
   rw [logHeight₁_inv]
@@ -140,7 +140,7 @@ theorem card_fiber_value_le (common : CommonZeroBound) (hP : P.Monic) (hirr : Ir
     (hnc : ∀ c, A ≠ C (C c * B)) {s : Finset (Fin 2 → ℤ)} (hs : s ⊆ T)
     (hB : ∀ z ∈ s, B.eval (z 0 : F) ≠ 0) (c : F) :
     (s.filter fun z => evalFraction A B z = c).card ≤ 16 * n ^ 3 := by
-  obtain ⟨hAConditions, hCeilBound3, -, hBAux, -, -⟩ := hAB
+  obtain ⟨hABFst, hCoeffDegLe6, -, hBDegLe, -, -⟩ := hAB
   refine le_trans (Finset.card_le_card ?_) (card_zero_locus_le_of_lower_degree common hP hirr hIndexWeightEq hT
     (H := A - C (C c * B)) (sub_ne_zero.mpr (hnc c)) ?_ ?_)
   · intro z hz
@@ -152,12 +152,12 @@ theorem card_fiber_value_le (common : CommonZeroBound) (hP : P.Monic) (hirr : Ir
     simp
   · refine (natDegree_sub_le _ _).trans_lt ?_
     rw [natDegree_C]
-    exact max_lt hAConditions (by omega)
+    exact max_lt hABFst (by omega)
   · intro i
     rw [coeff_sub, coeff_C]
-    refine (natDegree_sub_le _ _).trans (max_le (hCeilBound3 i) ?_)
+    refine (natDegree_sub_le _ _).trans (max_le (hCoeffDegLe6 i) ?_)
     split_ifs
-    · exact (natDegree_C_mul_le c B).trans hBAux
+    · exact (natDegree_C_mul_le c B).trans hBDegLe
     · simp
 
 theorem growth_cubic_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n : ℕ) :
@@ -166,9 +166,9 @@ theorem growth_cubic_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n : ℕ) :
   have h1 : n + 1 ≤ G^[2] n := g.up (i := 1) (g.lowerTail n) (by norm_num)
   have h5 : 5 ≤ G^[2] n := le_trans (by norm_num) (g.thousand_le_iterate n)
   have h3 : (n + 1) ^ 5 ≤ G^[3] n := g.twice_pow_le h1 h5
-  have hPow20 : 20 ≤ G^[3] n := g.up (le_trans (by norm_num) (g.thousand_le_iterate n)) (by norm_num)
-  have h4 : 20 * (n + 1) ^ 5 ≤ G^[4] n := g.val_prod_le_add hPow20 h3
-  have hLeGFifth : G (20 * (n + 1) ^ 5) ≤ G^[5] n := g.growth_le_step h4
+  have hTwentyLeThirdIterate : 20 ≤ G^[3] n := g.up (le_trans (by norm_num) (g.thousand_le_iterate n)) (by norm_num)
+  have h4 : 20 * (n + 1) ^ 5 ≤ G^[4] n := g.val_prod_le_add hTwentyLeThirdIterate h3
+  have hGrowthLeFifthIterate : G (20 * (n + 1) ^ 5) ≤ G^[5] n := g.growth_le_step h4
   have hn : n ≤ G^[5] n := g.le_growth_iterate 5 n
   have h80 : 80 ≤ G^[5] n := g.up (le_trans (by norm_num) (g.thousand_le_iterate n)) (by norm_num)
   refine hG.le (i := 6) ?_ (by norm_num)
@@ -186,67 +186,67 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
     (line : PrimeSupportCountingBound G) : PlaneDataCountingBound G' SplitCubicData := by
   classical
   intro n J P T F _ _ hIndexJ hP hirr hIndexWeightEq hT hF hD
-  obtain ⟨A, A', B, e, E, hA, -, hnc, he, hEraseSumLe, hE, hTE⟩ := hD
+  obtain ⟨A, A', B, e, E, hA, -, hnc, he, hAuxCondition, hE, hFinalCondition⟩ := hD
   have hpos : 0 < P.natDegree := lt_of_le_of_lt (Nat.zero_le _) hA.1
   have hfin : (finrank ℚ F : ℝ) ≤ n := by exact_mod_cast hF.1
   have hJNonneg : (0 : ℝ) ≤ J := by linarith
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  have hLogTwo : log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
-  have hRankLogLe : (finrank ℚ F : ℝ) * log 2 ≤ n := by
-    simpa using mul_le_mul hfin hLogTwo (log_nonneg (by norm_num)) hn
-  have hzBound3 : ∀ z ∈ T, ∀ i, logHeight₁ ((z i : ℤ) : F) ≤ n * J := fun z hz i =>
+  have hLogTwoLe : log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
+  have hRankLogTwoLe : (finrank ℚ F : ℝ) * log 2 ≤ n := by
+    simpa using mul_le_mul hfin hLogTwoLe (log_nonneg (by norm_num)) hn
+  have hCoordHeightBound : ∀ z ∈ T, ∀ i, logHeight₁ ((z i : ℤ) : F) ≤ n * J := fun z hz i =>
     (ArithmeticCore.Heights6.CubicCrossRatioHeightBound.logHeight_intCast_le3 (F := F) (z i) (one_le_exp hJNonneg)
       ((hT z hz).1 i)).trans (by rw [log_exp]; exact mul_le_mul_of_nonneg_right hfin hJNonneg)
-  have hdNonneg : e 1 - e 0 ≠ 0 := sub_ne_zero.mpr (he.ne (by decide))
-  have hHeightSub : ∀ x a, logHeight₁ (x - e a) ≤ n + logHeight₁ x + J := fun x a => by
+  have hEDiffNeZero : e 1 - e 0 ≠ 0 := sub_ne_zero.mpr (he.ne (by decide))
+  have hSubHeightLe : ∀ x a, logHeight₁ (x - e a) ≤ n + logHeight₁ x + J := fun x a => by
     have := logHeight₁_sub_le x (e a)
     rw [totalWeight_eq_finrank] at this
-    linarith [hEraseSumLe a]
-  have hHeightDiv : ∀ x y : F, logHeight₁ (x / y) ≤ logHeight₁ x + logHeight₁ y := fun x y => by
+    linarith [hAuxCondition a]
+  have hDivHeightLe : ∀ x y : F, logHeight₁ (x / y) ≤ logHeight₁ x + logHeight₁ y := fun x y => by
     rw [div_eq_mul_inv]
     exact (logHeight₁_mul_le _ _).trans_eq (by rw [logHeight₁_inv])
   obtain ⟨J', hJ'⟩ : ∃ J', J' = 20 * ((n : ℝ) + 1) ^ 4 * J := ⟨_, rfl⟩
   obtain ⟨n', hn'⟩ : ∃ n', n' = 20 * (n + 1) ^ 5 := ⟨_, rfl⟩
-  have hA7 : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 4 := one_le_pow₀ (by linarith)
-  have hCtl : (n : ℝ) ≤ ((n : ℝ) + 1) ^ 4 * J := by
+  have hOneLeFourthPow : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 4 := one_le_pow₀ (by linarith)
+  have hNLeFourthPowerMulJ : (n : ℝ) ≤ ((n : ℝ) + 1) ^ 4 * J := by
     have : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ 4 := le_self_pow₀ (by linarith) (by norm_num)
     nlinarith
-  have hJLe : J ≤ ((n : ℝ) + 1) ^ 4 * J := le_mul_of_one_le_left hJNonneg hA7
+  have hJLe : J ≤ ((n : ℝ) + 1) ^ 4 * J := le_mul_of_one_le_left hJNonneg hOneLeFourthPow
   have hφ : ∀ z ∈ T, logHeight₁ ((evalFraction A B z - e 0) / (e 1 - e 0)) ≤ J' := by
     intro z hz
     have hu : logHeight₁ (evalFraction A B z) ≤ 8 * ((n : ℝ) + 1) ^ 4 * J :=
-      logHeight_ratio_le hA hIndexWeightEq.1 hfin hIndexJ (hzBound3 z hz 0) (hzBound3 z hz 1)
-    have h1 := hHeightSub (evalFraction A B z) 0
-    have h2 := hHeightSub (e 1) 0
-    have h3 := hHeightDiv (evalFraction A B z - e 0) (e 1 - e 0)
+      logHeight_ratio_le hA hIndexWeightEq.1 hfin hIndexJ (hCoordHeightBound z hz 0) (hCoordHeightBound z hz 1)
+    have h1 := hSubHeightLe (evalFraction A B z) 0
+    have h2 := hSubHeightLe (e 1) 0
+    have h3 := hDivHeightLe (evalFraction A B z - e 0) (e 1 - e 0)
     rw [hJ']
-    linarith [hEraseSumLe 1]
-  have hLamBound : logHeight₁ ((e 2 - e 0) / (e 1 - e 0)) ≤ J' := by
-    have h1 := hHeightSub (e 2) 0
-    have h2 := hHeightSub (e 1) 0
-    have h3 := hHeightDiv (e 2 - e 0) (e 1 - e 0)
+    linarith [hAuxCondition 1]
+  have hRatioHeightLe : logHeight₁ ((e 2 - e 0) / (e 1 - e 0)) ≤ J' := by
+    have h1 := hSubHeightLe (e 2) 0
+    have h2 := hSubHeightLe (e 1) 0
+    have h3 := hDivHeightLe (e 2 - e 0) (e 1 - e 0)
     rw [hJ']
-    linarith [hEraseSumLe 1, hEraseSumLe 2]
+    linarith [hAuxCondition 1, hAuxCondition 2]
   obtain ⟨T₁, hT₁⟩ : ∃ s, s = T.filter fun z => z 0 ∉ E := ⟨_, rfl⟩
   obtain ⟨T₂, hT₂⟩ : ∃ s, s = T₁.filter fun z => ∏ a, (evalFraction A B z - e a) ≠ 0 := ⟨_, rfl⟩
   have hm₁ : ∀ z, z ∈ T₁ ↔ z ∈ T ∧ z 0 ∉ E := fun z => by rw [hT₁, Finset.mem_filter]
   have hm₂ : ∀ z, z ∈ T₂ ↔ z ∈ T₁ ∧ ∏ a, (evalFraction A B z - e a) ≠ 0 := fun z => by rw [hT₂, Finset.mem_filter]
   have hsq : ∀ z ∈ T₁, evalFraction A' B z ^ 2 = ∏ a, (evalFraction A B z - e a) := fun z hz =>
-    (hTE z ((hm₁ z).1 hz).1 ((hm₁ z).1 hz).2).2
-  have hB₁ : ∀ z ∈ T₁, B.eval (z 0 : F) ≠ 0 := fun z hz => (hTE z ((hm₁ z).1 hz).1 ((hm₁ z).1 hz).2).1
-  have hRoot5 : ∀ z ∈ T₂, rootDifferenceProduct4 ![1, (e 2 - e 0) / (e 1 - e 0)] ((evalFraction A B z - e 0) / (e 1 - e 0)) =
+    (hFinalCondition z ((hm₁ z).1 hz).1 ((hm₁ z).1 hz).2).2
+  have hB₁ : ∀ z ∈ T₁, B.eval (z 0 : F) ≠ 0 := fun z hz => (hFinalCondition z ((hm₁ z).1 hz).1 ((hm₁ z).1 hz).2).1
+  have hNormalizedValueEq : ∀ z ∈ T₂, rootDifferenceProduct4 ![1, (e 2 - e 0) / (e 1 - e 0)] ((evalFraction A B z - e 0) / (e 1 - e 0)) =
       evalFraction A' B z ^ 2 / (e 1 - e 0) ^ 3 := fun z hz => by
-    rw [cubic_normalize_eq e hdNonneg, hsq z ((hm₂ z).1 hz).1]
-  have hWitness : ∀ z ∈ T₂, evalFraction A' B z ≠ 0 := fun z hz h0 => by
+    rw [cubic_normalize_eq e hEDiffNeZero, hsq z ((hm₂ z).1 hz).1]
+  have hModifiedValueNeZero : ∀ z ∈ T₂, evalFraction A' B z ≠ 0 := fun z hz h0 => by
     apply ((hm₂ z).1 hz).2
     rw [← hsq z ((hm₂ z).1 hz).1, h0]
     simp
   have hrn : ∀ z ∈ T₂, rootDifferenceProduct4 ![1, (e 2 - e 0) / (e 1 - e 0)] ((evalFraction A B z - e 0) / (e 1 - e 0)) ≠ 0 :=
-    fun z hz => by rw [hRoot5 z hz]; exact div_ne_zero (pow_ne_zero _ (hWitness z hz)) (pow_ne_zero _ hdNonneg)
+    fun z hz => by rw [hNormalizedValueEq z hz]; exact div_ne_zero (pow_ne_zero _ (hModifiedValueNeZero z hz)) (pow_ne_zero _ hEDiffNeZero)
   have hnn' : n + 1 ≤ n' := by
     have : n + 1 ≤ (n + 1) ^ 5 := Nat.le_self_pow (by norm_num) _
     omega
-  have hCoordNondeg : ((T₂.image fun z => (evalFraction A B z - e 0) / (e 1 - e 0)).card : ℝ) ≤ G n' * exp (J' / (n' + 1)) := by
+  have hNormalizedImageCardBound : ((T₂.image fun z => (evalFraction A B z - e 0) / (e 1 - e 0)).card : ℝ) ≤ G n' * exp (J' / (n' + 1)) := by
     refine line 1 n' J' F ![1, (e 2 - e 0) / (e 1 - e 0)] (fun _ => 0) _ (by omega) ⟨hF.1.trans (by omega), ?_⟩
       ?_ (admissible_of_injective e he) ?_ ?_ ?_
     · rw [hJ']; linarith [hF.2]
@@ -255,7 +255,7 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
       fin_cases j
       · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, logHeight₁_one]
         rw [hJ']; positivity
-      · simpa using hLamBound
+      · simpa using hRatioHeightLe
     · intro _
       rw [logHeight₁_zero, hJ']
       positivity
@@ -264,14 +264,14 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
       refine ⟨hrn z hz, hφ z ((hm₁ z).1 ((hm₂ z).1 hz).1).1, fun x₀ hx₀ => ?_⟩
       obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hx₀
       have hm := meet F 2 1 _ _ _ (evalFraction A' B z / evalFraction A' B w) (admissible_of_injective e he) (hrn z hz) (hrn w hw)
-        (by rw [hRoot5 z hz, hRoot5 w hw]; field_simp [hWitness w hw, hdNonneg])
+        (by rw [hNormalizedValueEq z hz, hNormalizedValueEq w hw]; field_simp [hModifiedValueNeZero w hw, hEDiffNeZero])
       norm_num [Nat.choose] at hm
       refine (ArithmeticCore.ReciprocalDifferenceHeights.HeightBoundFromPrimeEstimates.prime_log_sum_mono
         ((ArithmeticCore.ReciprocalDifferenceHeights.HeightBoundFromPrimeEstimates.finite_difference_support ArithmeticCore.ProjectiveVanishingOrders.finite_vanishing_order_support _ (hrn z hz)).subset
           Set.sdiff_subset) (Set.sdiff_subset_sdiff_right Set.subset_union_left)).trans ?_
       have : (n : ℝ) ≤ n' := by exact_mod_cast (Nat.le_succ n).trans hnn'
       linarith
-  have hExp : exp (J' / (n' + 1)) ≤ exp (J / (n + 1)) := by
+  have hExpLe : exp (J' / (n' + 1)) ≤ exp (J / (n + 1)) := by
     rw [exp_le_exp, hJ', hn', div_le_div_iff₀ (by positivity) (by positivity)]
     push_cast
     nlinarith
@@ -287,7 +287,7 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
       intro c hc
       obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hc
       exact (Finset.mem_filter.mp hz).2
-  have hcBound3 : (T₁.filter fun z => ¬∏ a, (evalFraction A B z - e a) ≠ 0).card ≤ 16 * n ^ 3 * 3 := by
+  have hZeroProductCardBound : (T₁.filter fun z => ¬∏ a, (evalFraction A B z - e a) ≠ 0).card ≤ 16 * n ^ 3 * 3 := by
     refine (Finset.card_le_mul_card_image (f := fun z => evalFraction A B z) _ (16 * n ^ 3) fun c _ => ?_).trans ?_
     · refine card_fiber_value_le common hP hirr hIndexWeightEq hT hA hnc ?_ ?_ c
       · intro z hz
@@ -310,24 +310,24 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
     rw [Finset.mem_filter] at hz ⊢
     refine ⟨((hm₂ z).1 hz.1).1, ?_⟩
     have h := hz.2
-    rwa [div_left_inj' hdNonneg, sub_left_inj] at h
+    rwa [div_left_inj' hEDiffNeZero, sub_left_inj] at h
   have hs1 : (T.filter fun z => z 0 ∈ E).card + T₁.card = T.card := by
     rw [hT₁]; exact Finset.card_filter_add_card_filter_not _
-  have hSqrtLe4 : (T₁.filter fun z => ¬∏ a, (evalFraction A B z - e a) ≠ 0).card + T₂.card = T₁.card := by
+  have hCardPartition : (T₁.filter fun z => ¬∏ a, (evalFraction A B z - e a) ≠ 0).card + T₂.card = T₁.card := by
     rw [hT₂, add_comm]; exact Finset.card_filter_add_card_filter_not _
   have hN : (T.card : ℝ) ≤ 16 * n ^ 3 * n + 16 * n ^ 3 * 3 +
       16 * n ^ 3 * (T₂.image fun z => (evalFraction A B z - e 0) / (e 1 - e 0)).card := by
     have : T.card ≤ 16 * n ^ 3 * n + 16 * n ^ 3 * 3 +
         16 * n ^ 3 * (T₂.image fun z => (evalFraction A B z - e 0) / (e 1 - e 0)).card := by linarith
     exact_mod_cast this
-  have hGStep : ((16 * n ^ 3 * n + 16 * n ^ 3 * 3 + 16 * n ^ 3 * G (20 * (n + 1) ^ 5) : ℕ) : ℝ) ≤ G' n := by
+  have hTotalLeG : ((16 * n ^ 3 * n + 16 * n ^ 3 * 3 + 16 * n ^ 3 * G (20 * (n + 1) ^ 5) : ℕ) : ℝ) ≤ G' n := by
     exact_mod_cast growth_cubic_le_lift hG n
-  push_cast at hGStep
-  rw [hn'] at hCoordNondeg
-  have hEBound : 1 ≤ exp (J / (n + 1)) := one_le_exp (by positivity)
-  have hX := hCoordNondeg.trans (mul_le_mul_of_nonneg_left (hn' ▸ hExp) (Nat.cast_nonneg _))
+  push_cast at hTotalLeG
+  rw [hn'] at hNormalizedImageCardBound
+  have hExpGe : 1 ≤ exp (J / (n + 1)) := one_le_exp (by positivity)
+  have hX := hNormalizedImageCardBound.trans (mul_le_mul_of_nonneg_left (hn' ▸ hExpLe) (Nat.cast_nonneg _))
   have hc : (0 : ℝ) ≤ 16 * n ^ 3 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hX hc, mul_le_mul_of_nonneg_right hGStep (exp_pos (J / (n + 1))).le,
-    mul_le_mul_of_nonneg_left hEBound (by positivity : (0 : ℝ) ≤ 16 * n ^ 3 * n + 16 * n ^ 3 * 3)]
+  nlinarith [mul_le_mul_of_nonneg_left hX hc, mul_le_mul_of_nonneg_right hTotalLeG (exp_pos (J / (n + 1))).le,
+    mul_le_mul_of_nonneg_left hExpGe (by positivity : (0 : ℝ) ≤ 16 * n ^ 3 * n + 16 * n ^ 3 * 3)]
 
 end ArithmeticResults.IntegralPointCounting

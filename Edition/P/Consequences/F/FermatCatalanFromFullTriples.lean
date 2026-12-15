@@ -36,7 +36,7 @@ private theorem mem_symmetric_icc_of_abs_mul_le {A u : ℤ} {b : ℝ} (hA : A �
     exact le_mul_of_one_le_left (abs_nonneg _) (by exact_mod_cast Int.one_le_abs hA)
   exact_mod_cast (hu.trans h).trans (Nat.le_ceil b)
 
-private theorem weighted_power_height_le (hGapLe : ReciprocalTripleGap) {K : ℝ} (hK : WeightedFullTripleInequalityAt (1 / 83) K)
+private theorem weighted_power_height_le (hExponentBound12 : ReciprocalTripleGap) {K : ℝ} (hK : WeightedFullTripleInequalityAt (1 / 83) K)
     {A B C x y z : ℤ} {p q r : ℕ} (hA : A ≠ 0) (hB : B ≠ 0) (hC : C ≠ 0) (hp : 0 < p)
     (hq : 0 < q) (hr : 0 < r) (hs : (1 : ℚ) / p + 1 / q + 1 / r < 1) (hxyz : x * y * z ≠ 0)
     (hg : Int.gcd (Int.gcd x y) z = 1) (he : A * x ^ p + B * y ^ q = C * z ^ r) :
@@ -58,24 +58,24 @@ private theorem weighted_power_height_le (hGapLe : ReciprocalTripleGap) {K : ℝ
     exact one_le_mul_of_one_le_of_one_le (by exact_mod_cast Int.one_le_abs hA)
       (by exact_mod_cast Int.one_le_abs (pow_ne_zero p hx))
   have hsum : (1 : ℝ) / p + 1 / q + 1 / r ≤ 41 / 42 := by
-    have h := (Rat.cast_le (K := ℝ)).mpr (hGapLe p q r hp hq hr hs)
+    have h := (Rat.cast_le (K := ℝ)).mpr (hExponentBound12 p q r hp hq hr hs)
     push_cast at h
     exact h
-  have hExp : (1 : ℝ) / 83 ≤ 1 - (1 + 1 / 83) * ((1 : ℝ) / p + 1 / q + 1 / r) := by linarith
-  have hRoot5 : M ^ ((1 : ℝ) / 83) ≤ K * |(A : ℝ) * B * C| ^ (2 + 1 / 83 : ℝ) :=
-    (Real.rpow_le_rpow_of_exponent_le hM hExp).trans hbound
+  have hExpLower : (1 : ℝ) / 83 ≤ 1 - (1 + 1 / 83) * ((1 : ℝ) / p + 1 / q + 1 / r) := by linarith
+  have hMPowLe : M ^ ((1 : ℝ) / 83) ≤ K * |(A : ℝ) * B * C| ^ (2 + 1 / 83 : ℝ) :=
+    (Real.rpow_le_rpow_of_exponent_le hM hExpLower).trans hbound
   calc M = (M ^ ((1 : ℝ) / 83)) ^ 83 := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
         norm_num
-    _ ≤ _ := pow_le_pow_left₀ (by positivity) hRoot5 83
+    _ ≤ _ := pow_le_pow_left₀ (by positivity) hMPowLe 83
 
 theorem fermat_catalan_of_full_triple_bound : FermatCatalanOfFullTripleBound := by
-  rintro hGapLe ⟨K, hK⟩ A B C hA hB hC
+  rintro hExponentBound12 ⟨K, hK⟩ A B C hA hB hC
   set b := (K * |(A : ℝ) * B * C| ^ (2 + 1 / 83 : ℝ)) ^ 83
-  have hProduct3 := Set.finite_Icc (-(⌈b⌉₊ : ℤ)) ⌈b⌉₊
-  refine (hProduct3.prod (hProduct3.prod hProduct3)).subset ?_
+  have hFinite := Set.finite_Icc (-(⌈b⌉₊ : ℤ)) ⌈b⌉₊
+  refine (hFinite.prod (hFinite.prod hFinite)).subset ?_
   rintro _ ⟨x, y, z, p, q, r, hp, hq, hr, hs, hxyz, hg, he, rfl⟩
-  have hmax := weighted_power_height_le hGapLe hK hA hB hC hp hq hr hs hxyz hg he
+  have hmax := weighted_power_height_le hExponentBound12 hK hA hB hC hp hq hr hs hxyz hg he
   exact ⟨mem_symmetric_icc_of_abs_mul_le hA ((le_max_left _ _).trans hmax),
     mem_symmetric_icc_of_abs_mul_le hB (((le_max_left _ _).trans (le_max_right _ _)).trans hmax),
     mem_symmetric_icc_of_abs_mul_le hC (((le_max_right _ _).trans (le_max_right _ _)).trans hmax)⟩

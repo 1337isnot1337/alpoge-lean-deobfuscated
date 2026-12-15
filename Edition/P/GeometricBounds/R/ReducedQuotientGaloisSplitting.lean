@@ -26,7 +26,7 @@ private theorem card_algHom_eq_finrank_of_reduced (F A Ω : Type*) [Field F] [Ch
   have hrank : finrank F A = ∑ m : MaximalSpectrum A, finrank F (A ⧸ m.asIdeal) := by
     rw [((IsArtinianRing.equivPi A).restrictScalars F).toLinearEquiv.finrank_eq,
       Module.finrank_pi_fintype]
-  have hKer (m : MaximalSpectrum A) (φ : A ⧸ m.asIdeal →ₐ[F] Ω) :
+  have hQuotEval (m : MaximalSpectrum A) (φ : A ⧸ m.asIdeal →ₐ[F] Ω) :
       RingHom.ker (φ.comp (Ideal.Quotient.mkₐ F m.asIdeal)) = m.asIdeal := by
     ext x
     rw [RingHom.mem_ker, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk,
@@ -37,7 +37,7 @@ private theorem card_algHom_eq_finrank_of_reduced (F A Ω : Type*) [Field F] [Ch
     rintro ⟨m, φ⟩ ⟨m', ψ⟩ h
     have hm : m = m' := by
       have := congrArg (fun g : A →ₐ[F] Ω => RingHom.ker g) h
-      simp only [f, hKer] at this
+      simp only [f, hQuotEval] at this
       exact MaximalSpectrum.ext this
     subst hm
     have hφψ : φ = ψ := by
@@ -56,7 +56,7 @@ private theorem card_algHom_eq_finrank_of_reduced (F A Ω : Type*) [Field F] [Ch
 theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients := by
   intro F R _ _ _ _ I hI hfin
   classical
-  have hReductionBound : IsReduced (R ⧸ I) := (Ideal.isRadical_iff_quotient_reduced I).mp hI
+  have hReduced : IsReduced (R ⧸ I) := (Ideal.isRadical_iff_quotient_reduced I).mp hI
   set n := finrank F (R ⧸ I)
   let Ω := AlgebraicClosure F
   let H := (R ⧸ I) →ₐ[F] Ω
@@ -74,7 +74,7 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     rw [map_smul]
     exact K.smul_mem (IntermediateField.subset_adjoin F T (hT φ j))
   have : Finite T := Set.finite_range _ |>.to_subtype
-  have hKFinite3 : FiniteDimensional F K :=
+  have hFinDim : FiniteDimensional F K :=
     IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   have : NumberField K := NumberField.of_module_finite F K
   have hnormal : Normal F K := by
@@ -83,13 +83,13 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     rw [IntermediateField.adjoin_map, IntermediateField.adjoin_le_iff]
     rintro _ ⟨_, ⟨⟨φ, j⟩, rfl⟩, rfl⟩
     exact IntermediateField.subset_adjoin F T (hT (σ.comp φ) j)
-  have hGalois2 : IsGalois F K := isGalois_iff.mpr ⟨inferInstance, hnormal⟩
+  have hGalois : IsGalois F K := isGalois_iff.mpr ⟨inferInstance, hnormal⟩
   let θ : H → ((R ⧸ I) →ₐ[F] K) := fun φ => φ.codRestrict K.toSubalgebra (hmem φ)
   let χ : Fin n → R →ₐ[F] K := fun i => (θ (e i)).comp (Ideal.Quotient.mkₐ F I)
   have hχ : ∀ i f, ((χ i f : K) : Ω) = e i (Ideal.Quotient.mk I f) := fun _ _ => rfl
-  have hLimit4 : ∀ σ τ : K ≃ₐ[F] K, (∀ i f, σ (χ i f) = τ (χ i f)) → σ = τ := by
+  have hExt : ∀ σ τ : K ≃ₐ[F] K, (∀ i f, σ (χ i f) = τ (χ i f)) → σ = τ := by
     intro σ τ h
-    have hVal2 : ∀ (φ : H) a, σ (θ φ a) = τ (θ φ a) := by
+    have hAgree : ∀ (φ : H) a, σ (θ φ a) = τ (θ φ a) := by
       intro φ a
       obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective a
       have := h (e.symm φ) f
@@ -103,7 +103,7 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     induction hx' using Algebra.adjoin_induction with
     | mem y hy =>
       obtain ⟨⟨φ, j⟩, rfl⟩ := hy
-      exact congrArg Subtype.val (hVal2 φ (b j))
+      exact congrArg Subtype.val (hAgree φ (b j))
     | algebraMap r =>
       have := (σ.commutes r).trans (τ.commutes r).symm
       exact congrArg Subtype.val this
@@ -127,7 +127,7 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     rw [hχ]
     simp only [p, Equiv.apply_symm_apply]
     rfl
-  have hInj27 : ∀ σ, Function.Injective (p σ) := by
+  have hInj : ∀ σ, Function.Injective (p σ) := by
     intro σ i j hij
     apply e.injective
     ext a
@@ -137,18 +137,18 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     rw [hij, ← h2] at h1
     exact congrArg Subtype.val (σ.injective h1)
   let P : (K ≃ₐ[F] K) → Equiv.Perm (Fin n) := fun σ =>
-    Equiv.ofBijective (p σ) (Finite.injective_iff_bijective.mp (hInj27 σ))
-  have hInjective21 : Function.Injective P := by
+    Equiv.ofBijective (p σ) (Finite.injective_iff_bijective.mp (hInj σ))
+  have hPInj : Function.Injective P := by
     intro σ τ h
-    apply hLimit4
+    apply hExt
     intro i f
     rw [hp, hp]
     have := congrArg (fun π : Equiv.Perm (Fin n) => π i) h
     simp only [P, Equiv.ofBijective_apply] at this
     rw [this]
-  refine ⟨K, inferInstance, inferInstance, inferInstance, χ, hGalois2, ?_, ?_, ?_, ?_⟩
+  refine ⟨K, inferInstance, inferInstance, inferInstance, χ, hGalois, ?_, ?_, ?_, ?_⟩
   · rw [← IsGalois.card_aut_eq_finrank]
-    calc Nat.card (K ≃ₐ[F] K) ≤ Nat.card (Equiv.Perm (Fin n)) := Nat.card_le_card_of_injective P hInjective21
+    calc Nat.card (K ≃ₐ[F] K) ≤ Nat.card (Equiv.Perm (Fin n)) := Nat.card_le_card_of_injective P hPInj
       _ = n.factorial := by rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
   · intro i j hij
     apply e.injective
@@ -160,7 +160,7 @@ theorem exists_galois_splitting_factorial : GaloisSplittingOfRadicalQuotients :=
     rw [hχ, Ideal.Quotient.eq_zero_iff_mem.mpr hf, map_zero]
     rfl
   · intro σ
-    refine ⟨fun i => ⟨p σ i, hp σ i⟩, fun h => hLimit4 σ 1 fun i f => ?_⟩
+    refine ⟨fun i => ⟨p σ i, hp σ i⟩, fun h => hExt σ 1 fun i f => ?_⟩
     rw [h i f]
     rfl
 

@@ -34,8 +34,8 @@ theorem reverse_square_relation {K : Type} [Field K] [Algebra ℚ K] (a : ℚ[X]
   have _i : Invertible x := invertibleOfNonzero hx
   have h := Polynomial.eval₂_reverse_mul_pow (algebraMap ℚ K) x a
   rw [invOf_eq_inv, ha] at h
-  have hAuxBound : x ^ 8 ≠ 0 := pow_ne_zero _ hx
-  rw [div_pow, ← pow_mul, aeval_def, div_eq_iff hAuxBound, hy2, aeval_def, ← h]
+  have hPowNeZero : x ^ 8 ≠ 0 := pow_ne_zero _ hx
+  rw [div_pow, ← pow_mul, aeval_def, div_eq_iff hPowNeZero, hy2, aeval_def, ← h]
 
 
 theorem is_algebraic_rat_map {A B : Type} [Field A] [Field B] {iA : Algebra ℚ A} {instB : Algebra ℚ B}
@@ -67,7 +67,7 @@ theorem differential_mem_forms_of_mem {K : Type} [Field K] [Algebra ℚ K] (a : 
     (x ^ i / y) • D ℚ K x ∈ SmoothCurveData.formsOn2 ℚ (W : Set K) := by
   obtain ⟨u, v, huv⟩ := (PerfectField.separable_iff_squarefree.2 hsq : a.Separable)
   have hW' : ∀ c : ℚ, algebraMap ℚ K c ∈ W.toSubring := hW
-  have hyAux8 : y ∈ W := mem_of_sq_mem W (hy2 ▸ aeval_mem_of_rat_mem W.toSubring hW' hx a)
+  have hYMemW : y ∈ W := mem_of_sq_mem W (hy2 ▸ aeval_mem_of_rat_mem W.toSubring hW' hx a)
   have hP : aeval x u ∈ W := aeval_mem_of_rat_mem W.toSubring hW' hx u
   have hQ : aeval x v ∈ W := aeval_mem_of_rat_mem W.toSubring hW' hx v
   have h1 : aeval x u * aeval x a + aeval x v * aeval x (derivative a) = 1 := by
@@ -91,8 +91,8 @@ theorem differential_mem_forms_of_mem {K : Type} [Field K] [Algebra ℚ K] (a : 
     rw [smul_add, smul_smul, smul_smul, c1, c2]
   rw [e2]
   refine Submodule.add_mem _ (Submodule.subset_span ⟨_, ?_, x, hx, rfl⟩)
-    (Submodule.subset_span ⟨_, ?_, y, hyAux8, rfl⟩)
-  · exact W.mul_mem _ _ (W.mul_mem _ _ (W.pow_mem hx i) hP) hyAux8
+    (Submodule.subset_span ⟨_, ?_, y, hYMemW, rfl⟩)
+  · exact W.mul_mem _ _ (W.mul_mem _ _ (W.pow_mem hx i) hP) hYMemW
   · exact W.mul_mem _ _ (W.mul_mem _ _ (by simp) (W.pow_mem hx i)) hQ
 
 theorem valuation_eq_one_of_mem_of_inv_mem12 {K : Type} [Field K] (W : ValuationSubring K) {z : K} (hz : z ≠ 0)
@@ -114,15 +114,15 @@ theorem differential_mem_forms_of_not_mem {K : Type} [Field K] [Algebra ℚ K] (
   have ht : x⁻¹ ∈ W := (W.mem_or_inv_mem x).resolve_left hx
   set t := x⁻¹ with htDef
   set w := y / x ^ 4 with hwInv
-  have hWeightAux4 : w ^ 2 = aeval t a.reverse := reverse_square_relation a ha hx0 hy2
+  have hWSq : w ^ 2 = aeval t a.reverse := reverse_square_relation a ha hx0 hy2
   have hw0 : w ≠ 0 := div_ne_zero hy (pow_ne_zero _ hx0)
-  have hwW : w ∈ W := mem_of_sq_mem W (hWeightAux4 ▸ aeval_mem_of_rat_mem W.toSubring hW' ht _)
-  have htLower : W.valuation t < 1 := by
+  have hWMemW : w ∈ W := mem_of_sq_mem W (hWSq ▸ aeval_mem_of_rat_mem W.toSubring hW' ht _)
+  have hValLtOne : W.valuation t < 1 := by
     refine lt_of_le_of_ne ((W.valuation_le_one_iff t).2 ht) fun h => hx ?_
     have : W.valuation t⁻¹ ≤ 1 := by rw [map_inv₀, h, inv_one]
     rwa [W.valuation_le_one_iff, htDef, inv_inv] at this
   obtain ⟨q, hq⟩ := Polynomial.X_dvd_sub_C (p := a.reverse)
-  have hDecomp : aeval t a.reverse = algebraMap ℚ K a.leadingCoeff + t * aeval t q := by
+  have hReverseEval : aeval t a.reverse = algebraMap ℚ K a.leadingCoeff + t * aeval t q := by
     have := congrArg (aeval t) hq
     rw [coeff_zero_reverse] at this
     simp only [map_sub, aeval_C, map_mul, aeval_X] at this
@@ -132,26 +132,26 @@ theorem differential_mem_forms_of_not_mem {K : Type} [Field K] [Algebra ℚ K] (
   have hv1 : W.valuation (algebraMap ℚ K a.leadingCoeff) = 1 :=
     valuation_eq_one_of_mem_of_inv_mem12 W ((map_ne_zero (algebraMap ℚ K)).2 hlc) (hW _)
       (by rw [← map_inv₀]; exact hW _)
-  have hVSpec3 : W.valuation (t * aeval t q) < 1 := by
+  have hValMulLtOne : W.valuation (t * aeval t q) < 1 := by
     rw [map_mul]
-    exact mul_lt_one_of_lt_of_le htLower
+    exact mul_lt_one_of_lt_of_le hValLtOne
       ((W.valuation_le_one_iff _).2 (aeval_mem_of_rat_mem W.toSubring hW' ht q))
   have hvw : W.valuation (w ^ 2) = 1 := by
-    rw [hWeightAux4, hDecomp, Valuation.map_add_eq_of_lt_left _ (by rw [hv1]; exact hVSpec3), hv1]
+    rw [hWSq, hReverseEval, Valuation.map_add_eq_of_lt_left _ (by rw [hv1]; exact hValMulLtOne), hv1]
   have hInvSqMem2 : (w ^ 2)⁻¹ ∈ W := by
     rw [← W.valuation_le_one_iff, map_inv₀, hvw, inv_one]
   have hc : -(t ^ (2 - i) * (w * (w ^ 2)⁻¹)) ∈ W :=
-    W.neg_mem _ (W.mul_mem _ _ (W.pow_mem ht _) (W.mul_mem _ _ hwW hInvSqMem2))
-  have hCoeff2 : D ℚ K x = (-(x ^ 2)) • D ℚ K t := by
+    W.neg_mem _ (W.mul_mem _ _ (W.pow_mem ht _) (W.mul_mem _ _ hWMemW hInvSqMem2))
+  have hDerivX : D ℚ K x = (-(x ^ 2)) • D ℚ K t := by
     rw [htDef, Derivation.leibniz_inv, smul_smul]
     field_simp
     simp
-  have hCoeffBound : x ^ i / y * -(x ^ 2) = -(t ^ (2 - i) * (w * (w ^ 2)⁻¹)) := by
+  have hTermEq : x ^ i / y * -(x ^ 2) = -(t ^ (2 - i) * (w * (w ^ 2)⁻¹)) := by
     have hww : w * (w ^ 2)⁻¹ = x ^ 4 / y := by
       rw [hwInv]; field_simp
     rw [hww, htDef]
     interval_cases i <;> simp only [inv_pow] <;> field_simp <;> ring_nf
-  rw [hCoeff2, smul_smul, hCoeffBound]
+  rw [hDerivX, smul_smul, hTermEq]
   exact Submodule.subset_span ⟨_, hc, t, ht, rfl⟩
 
 theorem octic_presentations_and_regular_differentials (hB : CurveArithmeticPrerequisites) {K : Type} [Field K] [Algebra ℚ K] (a : ℚ[X]) (hsq : Squarefree a)
@@ -179,12 +179,12 @@ theorem octic_presentations_and_regular_differentials (hB : CurveArithmeticPrere
       exact hz
     rw [htop] at h1
     exact Module.Finite.equiv IntermediateField.topEquiv.toLinearEquiv
-  have hExt2 : IsOneVariableFunctionField ℚ K := ⟨x, hT, hfin⟩
+  have hSeparating : IsOneVariableFunctionField ℚ K := ⟨x, hT, hfin⟩
   have hsep : IsSeparatingTranscendental ℚ x := ⟨hT, inferInstance⟩
-  have hbij := (hB.hExtension12 ℚ K hExt2).2.2 x hsep
+  have hbij := (hB.hExtension12 ℚ K hSeparating).2.2 x hsep
   refine ⟨⟨hT, hA, hy2, hN⟩,
     ⟨fun h => hT (IsAlgebraic.inv_iff.1 h), ?_, reverse_square_relation a ha hx0 hy2, ?_⟩,
-    ⟨hExt2, hC⟩, ?_, ?_⟩
+    ⟨hSeparating, hC⟩, ?_, ?_⟩
   · set S := IntermediateField.adjoin ℚ {x⁻¹, y / x ^ 4}
     have h1 : x⁻¹ ∈ S := IntermediateField.subset_adjoin ℚ _ (Set.mem_insert _ _)
     have h2 : y / x ^ 4 ∈ S := IntermediateField.subset_adjoin ℚ _ (Set.mem_insert_of_mem _ rfl)
@@ -237,12 +237,12 @@ theorem sq_ne_map_const_mul_squarefree (s : ℚ[X]) (hs : Squarefree s) (hd : 0 
   obtain ⟨p, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
   rw [← map_pow] at hr
   have hp := IsFractionRing.injective ℚ[X] (RatFunc ℚ) hr
-  have homogeneous_eq_span_variable_pow : s = C c⁻¹ * p ^ 2 := by
+  have hSEq : s = C c⁻¹ * p ^ 2 := by
     rw [hp, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul]
-  have hu : IsUnit p := hs p ⟨C c⁻¹, by rw [homogeneous_eq_span_variable_pow, sq, mul_comm]⟩
-  have hsu : IsUnit s := by
-    rw [homogeneous_eq_span_variable_pow]; exact (isUnit_C.2 (inv_ne_zero hc).isUnit).mul (hu.pow 2)
-  have := natDegree_eq_zero_of_isUnit hsu
+  have hu : IsUnit p := hs p ⟨C c⁻¹, by rw [hSEq, sq, mul_comm]⟩
+  have hSUnit : IsUnit s := by
+    rw [hSEq]; exact (isUnit_C.2 (inv_ne_zero hc).isUnit).mul (hu.pow 2)
+  have := natDegree_eq_zero_of_isUnit hSUnit
   omega
 
 noncomputable def quadraticPolynomial (a : ℚ[X]) : (RatFunc ℚ)[X] :=
@@ -263,11 +263,11 @@ theorem exists_octic_function_field (hB : CurveArithmeticPrerequisites) (a : ℚ
           ∀ i : Fin 3, (x ^ i.1 / y) • D ℚ K x ∈ regularFormsAtAllValuationRings ℚ K := by
   have hd : 0 < a.natDegree := by omega
   have : Fact (Irreducible (quadraticPolynomial a)) := ⟨doubleCoverPoly_irreducible a hsq hd⟩
-  have hMon : (quadraticPolynomial a).Monic := monic_X_pow_sub_C _ two_ne_zero
+  have hMonic : (quadraticPolynomial a).Monic := monic_X_pow_sub_C _ two_ne_zero
   set c : RatFunc ℚ := algebraMap ℚ[X] (RatFunc ℚ) a with hcDef
   set x : AdjoinRoot (quadraticPolynomial a) := algebraMap (RatFunc ℚ) _ RatFunc.X with hxDef3
   set y : AdjoinRoot (quadraticPolynomial a) := AdjoinRoot.root (quadraticPolynomial a) with hyDef
-  have hPolyBound4 : ∀ p : ℚ[X], algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a))
+  have hAlgebraMapEval : ∀ p : ℚ[X], algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a))
       (algebraMap ℚ[X] (RatFunc ℚ) p) = aeval x p := by
     intro p
     have hx : x = ((IsScalarTower.toAlgHom ℚ (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a))).comp
@@ -279,17 +279,17 @@ theorem exists_octic_function_field (hB : CurveArithmeticPrerequisites) (a : ℚ
     have := AdjoinRoot.eval₂_root (quadraticPolynomial a)
     rw [quadraticPolynomial, eval₂_sub, eval₂_X_pow, eval₂_C, sub_eq_zero, ← AdjoinRoot.algebraMap_eq] at this
     exact this
-  have hy2 : y ^ 2 = aeval x a := by rw [hyc, hcDef, hPolyBound4]
+  have hy2 : y ^ 2 = aeval x a := by rw [hyc, hcDef, hAlgebraMapEval]
   have hinj := (algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a))).injective
   have ha0 : a ≠ 0 := by rintro rfl; simp at ha
   have hc0 : c ≠ 0 := by
     rw [hcDef, Ne, map_eq_zero_iff _ (IsFractionRing.injective ℚ[X] (RatFunc ℚ))]; exact ha0
   have hq : ∀ q : ℚ, algebraMap ℚ (AdjoinRoot (quadraticPolynomial a)) q =
       algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) (RatFunc.C q) := by
-    intro q; rw [← RatFunc.algebraMap_C, hPolyBound4, aeval_C]
+    intro q; rw [← RatFunc.algebraMap_C, hAlgebraMapEval, aeval_C]
   have hT : Transcendental ℚ x := by
     rintro ⟨p, hp, hpx⟩
-    rw [← hPolyBound4, ← map_zero (algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)))] at hpx
+    rw [← hAlgebraMapEval, ← map_zero (algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)))] at hpx
     exact hp (IsFractionRing.injective ℚ[X] (RatFunc ℚ) ((hinj hpx).trans (map_zero _).symm))
   have hN : y ∉ ℚ⟮x⟯ := by
     intro h
@@ -298,8 +298,8 @@ theorem exists_octic_function_field (hB : CurveArithmeticPrerequisites) (a : ℚ
         fun q => ⟨RatFunc.C q, (hq q).symm⟩
     have hle : ℚ⟮x⟯ ≤ R := IntermediateField.adjoin_simple_le_iff.2 ⟨RatFunc.X, rfl⟩
     obtain ⟨l, hl⟩ := hle h
-    have hLogTwo3 : l ^ 2 = c := hinj (by rw [map_pow, hl, hyc])
-    exact sq_ne_map_const_mul_squarefree a hsq hd 1 one_ne_zero l (by simpa using hLogTwo3)
+    have hLSq : l ^ 2 = c := hinj (by rw [map_pow, hl, hyc])
+    exact sq_ne_map_const_mul_squarefree a hsq hd 1 one_ne_zero l (by simpa using hLSq)
   have hA : IntermediateField.adjoin ℚ {x, y} = ⊤ := by
     set S := IntermediateField.adjoin ℚ {x, y}
     have hxS : x ∈ S := IntermediateField.subset_adjoin ℚ _ (Set.mem_insert _ _)
@@ -311,7 +311,7 @@ theorem exists_octic_function_field (hB : CurveArithmeticPrerequisites) (a : ℚ
       refine RatFunc.induction_on
         (P := fun l => algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) l ∈ S) l
         fun p q _ => ?_
-      rw [map_div₀, hPolyBound4, hPolyBound4]
+      rw [map_div₀, hAlgebraMapEval, hAlgebraMapEval]
       exact S.div_mem (hpS p) (hpS q)
     rw [eq_top_iff]
     intro z _
@@ -325,60 +325,60 @@ theorem exists_octic_function_field (hB : CurveArithmeticPrerequisites) (a : ℚ
   intro z hz
   obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
   set r := g %ₘ (quadraticPolynomial a)
-  have hMulLe := modByMonic_add_div g (quadraticPolynomial a)
+  have hModDiv := modByMonic_add_div g (quadraticPolynomial a)
   have hgr : AdjoinRoot.mk (quadraticPolynomial a) g = AdjoinRoot.mk (quadraticPolynomial a) r :=
-    AdjoinRoot.mk_eq_mk.2 ⟨g /ₘ (quadraticPolynomial a), by linear_combination (-1 : (RatFunc ℚ)[X]) * hMulLe⟩
-  have hNatDegLe : r.natDegree ≤ 1 := by
+    AdjoinRoot.mk_eq_mk.2 ⟨g /ₘ (quadraticPolynomial a), by linear_combination (-1 : (RatFunc ℚ)[X]) * hModDiv⟩
+  have hDegLeOne : r.natDegree ≤ 1 := by
     by_cases hr0 : r = 0
     · rw [hr0]; simp
-    · have := natDegree_lt_natDegree hr0 (degree_modByMonic_lt g hMon)
+    · have := natDegree_lt_natDegree hr0 (degree_modByMonic_lt g hMonic)
       have h2 : (quadraticPolynomial a).natDegree = 2 := by unfold quadraticPolynomial; exact natDegree_X_pow_sub_C
       omega
-  set hEstimate14 := algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) (r.coeff 0)
+  set constCoeffImage := algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) (r.coeff 0)
   set e := algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) (r.coeff 1) * y
-  have hz' : AdjoinRoot.mk (quadraticPolynomial a) g = e + hEstimate14 := by
-    rw [hgr, ← AdjoinRoot.aeval_eq, eq_X_add_C_of_natDegree_le_one hNatDegLe]
-    simp [e, hEstimate14, hyDef]
-  have hSigma : eval₂ (AdjoinRoot.of (quadraticPolynomial a)) (-y) (quadraticPolynomial a) = 0 := by
+  have hz' : AdjoinRoot.mk (quadraticPolynomial a) g = e + constCoeffImage := by
+    rw [hgr, ← AdjoinRoot.aeval_eq, eq_X_add_C_of_natDegree_le_one hDegLeOne]
+    simp [e, constCoeffImage, hyDef]
+  have hNegRoot : eval₂ (AdjoinRoot.of (quadraticPolynomial a)) (-y) (quadraticPolynomial a) = 0 := by
     show eval₂ _ _ (Polynomial.X ^ 2 - C (algebraMap ℚ[X] (RatFunc ℚ) a)) = 0
     rw [eval₂_sub, eval₂_X_pow, eval₂_C, neg_sq, ← AdjoinRoot.algebraMap_eq, hyc, sub_self]
-  set σ := AdjoinRoot.lift (AdjoinRoot.of (quadraticPolynomial a)) (-y) hSigma
-  have hSigmaAux8 : ∀ l, σ (algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) l) =
+  set σ := AdjoinRoot.lift (AdjoinRoot.of (quadraticPolynomial a)) (-y) hNegRoot
+  have hSigmaAlgebraMap : ∀ l, σ (algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) l) =
       algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) l := by
     intro l; rw [AdjoinRoot.algebraMap_eq, AdjoinRoot.lift_of]
-  have hSigmaY : σ y = -y := AdjoinRoot.lift_root hSigma
-  have hScale17 : σ (e + hEstimate14) = -e + hEstimate14 := by
-    simp only [e, hEstimate14, map_add, map_mul, hSigmaAux8, hSigmaY]; ring
+  have hSigmaY : σ y = -y := AdjoinRoot.lift_root hNegRoot
+  have hSigmaSum : σ (e + constCoeffImage) = -e + constCoeffImage := by
+    simp only [e, constCoeffImage, map_add, map_mul, hSigmaAlgebraMap, hSigmaY]; ring
   rw [hz'] at hz ⊢
-  have hz2 : IsAlgebraic ℚ (-e + hEstimate14) := hScale17 ▸ is_algebraic_rat_map σ hz
+  have hz2 : IsAlgebraic ℚ (-e + constCoeffImage) := hSigmaSum ▸ is_algebraic_rat_map σ hz
   have : CharZero (AdjoinRoot (quadraticPolynomial a)) := algebraRat.charZero _
   have h2 : (2 : AdjoinRoot (quadraticPolynomial a)) ≠ 0 := two_ne_zero
-  have hHalf2 : IsAlgebraic ℚ ((2 : AdjoinRoot (quadraticPolynomial a))⁻¹) := by
+  have hInvTwoAlg : IsAlgebraic ℚ ((2 : AdjoinRoot (quadraticPolynomial a))⁻¹) := by
     have := isAlgebraic_algebraMap (R := ℚ) (A := AdjoinRoot (quadraticPolynomial a)) ((2 : ℚ)⁻¹)
     simpa using this
-  have hNonneg : IsAlgebraic ℚ hEstimate14 := by
-    have := hHalf2.mul (hz.add hz2)
-    have e1 : (2 : AdjoinRoot (quadraticPolynomial a))⁻¹ * (e + hEstimate14 + (-e + hEstimate14)) = hEstimate14 := by field_simp; ring
+  have hAlgebraic : IsAlgebraic ℚ constCoeffImage := by
+    have := hInvTwoAlg.mul (hz.add hz2)
+    have e1 : (2 : AdjoinRoot (quadraticPolynomial a))⁻¹ * (e + constCoeffImage + (-e + constCoeffImage)) = constCoeffImage := by field_simp; ring
     rwa [e1] at this
   have he : IsAlgebraic ℚ e := by
-    have := hHalf2.mul (hz.sub hz2)
-    have e1 : (2 : AdjoinRoot (quadraticPolynomial a))⁻¹ * (e + hEstimate14 - (-e + hEstimate14)) = e := by field_simp; ring
+    have := hInvTwoAlg.mul (hz.sub hz2)
+    have e1 : (2 : AdjoinRoot (quadraticPolynomial a))⁻¹ * (e + constCoeffImage - (-e + constCoeffImage)) = e := by field_simp; ring
     rwa [e1] at this
-  obtain ⟨q0, hqPos2⟩ := ratFunc_const_of_isAlgebraic _ hinj _ hNonneg
+  obtain ⟨q0, hConstEq⟩ := ratFunc_const_of_isAlgebraic _ hinj _ hAlgebraic
   have hESq : e ^ 2 = algebraMap (RatFunc ℚ) (AdjoinRoot (quadraticPolynomial a)) (r.coeff 1 ^ 2 * c) := by
     simp only [e, mul_pow, hyc, map_mul, map_pow]
-  obtain ⟨hFirstProduct, hqLower⟩ := ratFunc_const_of_isAlgebraic _ hinj _ (hESq ▸ he.pow 2)
+  obtain ⟨constSq, hConstSqEq⟩ := ratFunc_const_of_isAlgebraic _ hinj _ (hESq ▸ he.pow 2)
   by_cases hCoeffZero39 : r.coeff 1 = 0
   · refine ⟨q0, ?_⟩
-    rw [hq, ← hqPos2]
-    simp [e, hEstimate14, hCoeffZero39]
+    rw [hq, ← hConstEq]
+    simp [e, constCoeffImage, hCoeffZero39]
   · exfalso
-    have hQPowerBound : hFirstProduct ≠ 0 := by
+    have hConstNeZero : constSq ≠ 0 := by
       rintro rfl
-      rw [map_zero] at hqLower
-      exact mul_ne_zero (pow_ne_zero 2 hCoeffZero39) hc0 hqLower
-    refine sq_ne_map_const_mul_squarefree a hsq hd hFirstProduct hQPowerBound (r.coeff 1 * c) ?_
-    rw [map_mul, RatFunc.algebraMap_C, ← hqLower, ← hcDef]
+      rw [map_zero] at hConstSqEq
+      exact mul_ne_zero (pow_ne_zero 2 hCoeffZero39) hc0 hConstSqEq
+    refine sq_ne_map_const_mul_squarefree a hsq hd constSq hConstNeZero (r.coeff 1 * c) ?_
+    rw [map_mul, RatFunc.algebraMap_C, ← hConstSqEq, ← hcDef]
     ring
 
 end octic_hyperelliptic_model_exists

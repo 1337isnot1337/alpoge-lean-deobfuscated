@@ -42,19 +42,19 @@ theorem exists_int_eq_factorial_mul_coord_ratio {n T : ℕ} (hT : 1 ≤ T) (hΛ 
     simp only [Fintype.card_fin] at this
     nlinarith
   push Not at hnot
-  obtain ⟨k, k', hk, hKLe⟩ := hnot
+  obtain ⟨k, k', hk, hPairRel⟩ := hnot
   set d : ℤ := (k : ℕ) - (k' : ℕ)
-  have hd : d ≠ 0 := fun h => hKLe (Fin.ext (by omega))
+  have hd : d ≠ 0 := fun h => hPairRel (Fin.ext (by omega))
   have hdn : d ∣ (n.factorial : ℤ) :=
     Int.dvd_natCast.2 (Nat.dvd_factorial (Int.natAbs_pos.2 hd) (by omega))
   obtain ⟨e, he⟩ := hdn
   have hcast : (n.factorial : ℂ) = d * e := by exact_mod_cast he
-  have hVal2 : ℓ ⬝ᵥ (Pi.single j ((k : ℕ) * ω) - Pi.single j ((k' : ℕ) * ω)) / ℓ i = d * (ℓ j * ω / ℓ i) := by
+  have hDotDivEq : ℓ ⬝ᵥ (Pi.single j ((k : ℕ) * ω) - Pi.single j ((k' : ℕ) * ω)) / ℓ i = d * (ℓ j * ω / ℓ i) := by
     rw [← Pi.single_sub, dotProduct_single]
     simp only [d]
     push_cast
     ring
-  rw [hVal2] at hk
+  rw [hDotDivEq] at hk
   have := Λ.lattice.smul_mem e hk
   rw [zsmul_eq_mul] at this
   convert this using 1
@@ -109,7 +109,7 @@ theorem sq_mul_image_card_mul_le_of_separation [Fact p.Prime] {n T : ℕ} {ℓ :
   let x : W × Fin m × Fin m → Fin 2 → ℂ := fun γ j =>
     torsionLift Λ (a γ.1 j) + (u j : ℂ) * (((γ.2.1 : ℕ) : ℂ) * Λ.ω₁ + ((γ.2.2 : ℕ) : ℂ) * Λ.ω₂)
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hNuNe : (ν k : ℂ) ≠ 0 := by exact_mod_cast hk
+  have hNuCastNeZero : (ν k : ℂ) ≠ 0 := by exact_mod_cast hk
   have hu' : (u₀ : ℂ) * ν 0 + u₁ * ν 1 = 1 := by exact_mod_cast hu
   have hx : ∀ γ, ℓ ⬝ᵥ x γ = κ * (((intLiftVecMul ν (a γ.1) 0 + p * (γ.2.1 : ℕ) : ℤ) : ℂ) * Λ.ω₁ +
       ((intLiftVecMul ν (a γ.1) 1 + p * (γ.2.2 : ℕ) : ℤ) : ℂ) * Λ.ω₂) / p := by
@@ -166,26 +166,26 @@ theorem sq_mul_image_card_mul_le_of_separation [Fact p.Prime] {n T : ℕ} {ℓ :
 end IntegralProjectionBound
 
 theorem integral_projection_bound : IntegralProjectionBound := by
-  intro p _ Λ A T n hΛ hT ⟨ℓ, hEllNonneg, hF⟩
+  intro p _ Λ A T n hΛ hT ⟨ℓ, hEllNeZero, hF⟩
   obtain ⟨i, hi⟩ : ∃ i, ℓ i ≠ 0 := by
     by_contra h
     push Not at h
-    exact hEllNonneg (funext h)
+    exact hEllNeZero (funext h)
   choose c hc using IntegralProjectionBound.exists_int_eq_factorial_mul_coord_ratio hT hΛ (hF i hi)
   obtain ⟨κ, hκ, ν, hν, hℓ⟩ := IntegralProjectionBound.exists_primitive_integral_direction hi (Nat.factorial_ne_zero n) hc
   refine ⟨ν, hν, ?_⟩
   have key : ∀ k, ν k ≠ 0 → (ν k).natAbs ^ 2 *
       {v | ∃ a ∈ A, v = vecMul (fun i => (ν i : ZMod p)) a}.ncard * T ≤ n := fun k hk =>
     IntegralProjectionBound.sq_mul_image_card_mul_le_of_separation hκ hν hℓ hk (hF k (by rw [hℓ]; exact mul_ne_zero hκ (by exact_mod_cast hk)))
-  have hPair2 : ν 0 ≠ 0 ∨ ν 1 ≠ 0 := by
+  have hNuSomeNeZero : ν 0 ≠ 0 ∨ ν 1 ≠ 0 := by
     by_contra h
     push Not at h
     rw [h.1, h.2] at hν
     exact not_isCoprime_zero_zero hν
   rcases le_total (ν 0).natAbs (ν 1).natAbs with h | h
   · rw [max_eq_right h]
-    exact key 1 fun h1 => hPair2.elim (fun h0 => h0 (by simp_all)) fun hFirst => hFirst h1
+    exact key 1 fun h1 => hNuSomeNeZero.elim (fun h0 => h0 (by simp_all)) fun hNuOneNeZero => hNuOneNeZero h1
   · rw [max_eq_left h]
-    exact key 0 fun h0 => hPair2.elim (fun hAtZero => hAtZero h0) fun h1 => h1 (by simp_all)
+    exact key 0 fun h0 => hNuSomeNeZero.elim (fun hNuZeroNeZero => hNuZeroNeZero h0) fun h1 => h1 (by simp_all)
 
 end ArithmeticResults.EllipticTorsionTheory

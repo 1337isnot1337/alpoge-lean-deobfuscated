@@ -100,7 +100,7 @@ private theorem exists_functionField_coord_ratio_map [IsIntegral projectiveLine]
       ι affineCoordinate =
         algebraMap (MvPolynomial (Fin 2) ℚ) HomogeneousFractionField (X 1) /
           algebraMap (MvPolynomial (Fin 2) ℚ) HomogeneousFractionField (X 0) := by
-  obtain ⟨ψ, hψ, hAlgebraMapEq⟩ := exists_injective_away_coord_ratio
+  obtain ⟨ψ, hψ, hPsiSpec⟩ := exists_injective_away_coord_ratio
   have hU : IsAffineOpen (chartOpen 0) :=
     Proj.isAffineOpen_basicOpen gradedPieces (X 0) (X_mem_degree_one 0) one_pos
   let _ := functionField_isFractionRing_of_isAffineOpen projectiveLine (chartOpen 0) hU
@@ -108,7 +108,7 @@ private theorem exists_functionField_coord_ratio_map [IsIntegral projectiveLine]
     one_pos).commRingCatIsoToRingEquiv
   refine ⟨IsFractionRing.lift (A := Γ(projectiveLine, chartOpen 0))
     (g := ψ.comp e.symm.toRingHom) (hψ.comp e.symm.injective), ?_⟩
-  rw [← hAlgebraMapEq]
+  rw [← hPsiSpec]
   change IsFractionRing.lift _ (algebraMap Γ(projectiveLine, chartOpen 0)
     projectiveLine.functionField (e (HomogeneousLocalization.Away.mk gradedPieces
       (X_mem_degree_one 0) 1 (X 1) (by simpa using X_mem_degree_one 1)))) = _

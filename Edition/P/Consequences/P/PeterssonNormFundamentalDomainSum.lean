@@ -35,18 +35,18 @@ theorem petersson_norm_eq_tsum_square_integrals {M : ℕ} (hM : 1 ≤ M) (f : Cu
       (volume.restrict (((↑) : ℍ → ℂ) '' ModularGroup.fd)) :=
     (hcont.aestronglyMeasurable isOpen_upperHalfPlaneSet.measurableSet).mono_measure
       (Measure.restrict_mono hsub le_rfl)
-  have hNormSq9 : ∀ z : ℂ, ENNReal.ofReal (‖g (ofComplex z)‖ ^ 2) = ‖g (ofComplex z)‖ₑ ^ 2 :=
+  have hOfRealSq : ∀ z : ℂ, ENNReal.ofReal (‖g (ofComplex z)‖ ^ 2) = ‖g (ofComplex z)‖ₑ ^ 2 :=
     fun z => by
       rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
   have hint : Integrable (fun z : ℂ => ‖g (ofComplex z)‖ ^ 2)
       (volume.restrict (((↑) : ℍ → ℂ) '' ModularGroup.fd)) := by
     refine ⟨hmeas, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun _ => by positivity)]
-    simp_rw [hNormSq9]
+    simp_rw [hOfRealSq]
     exact lt_top_iff_ne_top.mpr (hfin σ)
   rw [ofReal_integral_eq_lintegral_ofReal hint
     (Filter.Eventually.of_forall fun _ => by positivity)]
-  simp_rw [hNormSq9]
+  simp_rw [hOfRealSq]
   rfl
 
 end ArithmeticResults

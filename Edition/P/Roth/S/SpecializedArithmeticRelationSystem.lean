@@ -53,10 +53,10 @@ structure BoundedMultiIndexPresentation (N q d t u : ℕ) (B : Fin q → Matrix 
   coeff : ∀ x a, HeightElimination.logHouse ((presentationRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x).coeff a) ≤ o
   size : ∀ l, HeightElimination.logHouse (z l) ≤ variableWeightBound N q d t c h' l * J
   weight : ∀ l, variableWeightBound N q d t c h' l ≤ totalSize N q d t u
-  finalCost : ∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1
+  hcRange : ∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1
   hb : 0 ≤ h'
-  hDegreeLe5 : shiftCoeff2 ≤ d
-  derivation_det_ne_zero : j₁ ≠ j₂
+  hCountLe5 : shiftCoeff2 ≤ d
+  hjNe6 : j₁ ≠ j₂
   sum_product_of_injective_placement : ∀ j ≤ d, integerLogHeight (Algebra.norm ℤ (z (alternatingVariable2 j))) ≤ (totalSize N q d t u : ℝ) * J ∧ 0 ≤ slotHeightSeq N q d t u h' j ∧
     slotHeightSeq N q d t u h' j + 1 / (totalSize N q d t u : ℝ) ≤ shiftedSlotDegree N q d t u j * (integerLogHeight (Algebra.norm ℤ (z (alternatingVariable2 j))) / J)
   ne : presentationNormProduct2 z B M M₀ ≠ 0

@@ -37,10 +37,10 @@ theorem function_field_of_plane_equation {Ω : Type} [Field Ω] [Algebra AlgNumb
   have e : AlgNumbers⟮x⟯⟮y⟯ = ⊤ := restrictScalars_injective AlgNumbers (by rw [adjoin_simple_adjoin_simple, top]; rfl)
   exact ⟨x, tr, ((equivOfEq e).trans topEquiv).toLinearEquiv.finiteDimensional⟩
 
-theorem plane_genus_of_curve_comparison (T : ExplicitBoundsAndTwoVarietyInputs) : PlaneGenusModelEquivalence := fun G => and_congr_right fun exists_torsion_mul_eval_ne_zero => by
+theorem plane_genus_of_curve_comparison (T : ExplicitBoundsAndTwoVarietyInputs) : PlaneGenusModelEquivalence := fun G => and_congr_right fun hG => by
   constructor
   · rintro ⟨Ω, _, _, x, y, g, tr, top, zero, two, gen⟩
-    have fn : IsFunctionField2 AlgNumbers Ω := ⟨function_field_of_plane_equation exists_torsion_mul_eval_ne_zero.ne_zero tr top zero, fun a ha =>
+    have fn : IsFunctionField2 AlgNumbers Ω := ⟨function_field_of_plane_equation hG.ne_zero tr top zero, fun a ha =>
       minpoly.mem_range_of_degree_eq_one AlgNumbers a
         (IsAlgClosed.degree_eq_one_of_irreducible AlgNumbers (minpoly.irreducible ha.isIntegral))⟩
     obtain ⟨C, ⟨e⟩⟩ := T.reduction_input AlgNumbers Ω fn

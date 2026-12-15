@@ -49,12 +49,12 @@ private lemma level_set_subset (y : K × K) : σ.productFiber C y ⊆ σ.A' ×ˢ
 
 private lemma snd_inj_on_level_set (h0 : (0 : K) ∉ C) (y : K × K) : Set.InjOn Prod.snd (σ.productFiber C y : Set (K × K)) := by
   intro p hp p' hp' e
-  obtain ⟨hCp, h1, -⟩ := (σ.mem_level_set_iff C).1 hp
-  obtain ⟨-, hFirst, -⟩ := (σ.mem_level_set_iff C).1 hp'
-  have hc : p.2 ≠ 0 := fun h => h0 (h ▸ (mem_product.1 hCp).2)
+  obtain ⟨hProdMem16, h1, -⟩ := (σ.mem_level_set_iff C).1 hp
+  obtain ⟨-, hPairCondition, -⟩ := (σ.mem_level_set_iff C).1 hp'
+  have hc : p.2 ≠ 0 := fun h => h0 (h ▸ (mem_product.1 hProdMem16).2)
   have : p.1 = p'.1 := by
-    rw [← e] at hFirst
-    exact mul_right_cancel₀ hc (h1.trans hFirst.symm)
+    rw [← e] at hPairCondition
+    exact mul_right_cancel₀ hc (h1.trans hPairCondition.symm)
   exact Prod.ext this e
 
 private lemma card_candidates_eq_card_level_set (h0 : (0 : K) ∉ C) (y : K × K) : #(σ.productFiberSeconds C y) = #(σ.productFiber C y) :=
@@ -69,8 +69,8 @@ private lemma candidates_eq_of_mem {y p : K × K} (hp : p ∈ σ.productFiber C 
 
 private lemma mem_candidates_spec {y : K × K} {c : K} (hc : c ∈ σ.productFiberSeconds C y) : c ∈ C ∧ σ.mu.r y.2 c := by
   obtain ⟨p, hp, rfl⟩ := mem_image.1 hc
-  obtain ⟨hCp, -, -, h⟩ := (σ.mem_level_set_iff C).1 hp
-  exact ⟨(mem_product.1 hCp).2, h⟩
+  obtain ⟨hProdMem16, -, -, h⟩ := (σ.mem_level_set_iff C).1 hp
+  exact ⟨(mem_product.1 hProdMem16).2, h⟩
 
 private lemma sum_level_set_average (h : K × K → ℝ) :
     ∑ y ∈ σ.A' ×ˢ C, (∑ p ∈ σ.productFiber C y, h p) / #(σ.productFiber C y) = ∑ y ∈ σ.A' ×ˢ C, h y := by
@@ -159,11 +159,11 @@ private lemma copy_prob_eq_candidate_average {B : Finset K} (hB : B.Nonempty) (h
     have hcpos : (0 : ℝ) < #(σ.productFiber C (ω.1, ω.2.2)) := by
       exact_mod_cast (card_pos.2 ⟨_, σ.self_mem_level_set C hy⟩)
     refine Eq.trans (b := ∑ ω' ∈ X, if (ω'.1, ω'.2.2) ∈ σ.productFiber C (ω.1, ω.2.2) ∧ E ω.1 ω.2.2 ω'.2.2 then v else 0)
-      (sum_congr rfl fun ω' hOmega => ?_) ?_
+      (sum_congr rfl fun ω' hOmegaMem => ?_) ?_
     · have hw : ((σ.extendedGroupLaw B C).copyFiltration σ.hIncl).w (ω, ω') = v := by
         show (σ.extendedGroupLaw B C).w ω * (σ.extendedGroupLaw B C).w ω' / (σ.extendedGroupLaw B C).hProb2 (fun x => σ.hIncl x = σ.hIncl ω) = v
         rw [hpr ω hω]; rfl
-      have e1 : σ.hIncl ω = σ.hIncl ω' ↔ (ω'.1, ω'.2.2) ∈ σ.productFiber C (ω.1, ω.2.2) := eq_comm.trans (σ.key_eq_iff_mem_level_set C hOmega)
+      have e1 : σ.hIncl ω = σ.hIncl ω' ↔ (ω'.1, ω'.2.2) ∈ σ.productFiber C (ω.1, ω.2.2) := eq_comm.trans (σ.key_eq_iff_mem_level_set C hOmegaMem)
       by_cases h1 : (ω'.1, ω'.2.2) ∈ σ.productFiber C (ω.1, ω.2.2) <;> by_cases h2 : E ω.1 ω.2.2 ω'.2.2 <;>
         simp [h1, h2, hw, e1]
     rw [σ.sum_triple_eq_card_mul C B (fun a c => if (a, c) ∈ σ.productFiber C (ω.1, ω.2.2) ∧ E ω.1 ω.2.2 c then v else 0)]
@@ -185,9 +185,9 @@ private lemma copy_prob_eq_candidate_average {B : Finset K} (hB : B.Nonempty) (h
   field_simp
 
 private lemma card_le_four_mul_large_fibers {B : Finset K} (hB : B.Nonempty) {κ : ℝ} (hκ : κ ≤ 1 / 2) {R₀ : ℕ}
-    (hBadCard : (#(σ.badLocus B C R₀) : ℝ) < κ / 2 * #σ.A') :
+    (hSmallCard : (#(σ.badLocus B C R₀) : ℝ) < κ / 2 * #σ.A') :
     (#(σ.A' ×ˢ C) : ℝ) ≤ 4 * #((σ.A' ×ˢ C).filter fun y => R₀ ≤ #(σ.productFiber C y)) := by
-  have hBPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
+  have hBCardPos : (0 : ℝ) < #B := by exact_mod_cast hB.card_pos
   have key : ∀ a ∈ σ.A', (#(C.filter fun c => #(σ.productFiber C (a, c)) < R₀) : ℝ) ≤
       #C / 2 + (if a ∈ σ.badLocus B C R₀ then (#C : ℝ) / 2 else 0) := by
     intro a ha
@@ -208,23 +208,23 @@ private lemma card_le_four_mul_large_fibers {B : Finset K} (hB : B.Nonempty) {κ
       have e : #(C.filter fun c => #(σ.productFiber C (a, c)) < R₀) = #(C.filter fun c => σ.hRep4 C a c < R₀) := rfl
       rw [e]
       nlinarith
-  have hLeading : #((σ.A' ×ˢ C).filter fun y => #(σ.productFiber C y) < R₀) =
+  have hSmallLevelCardEq : #((σ.A' ×ˢ C).filter fun y => #(σ.productFiber C y) < R₀) =
       ∑ a ∈ σ.A', #(C.filter fun c => #(σ.productFiber C (a, c)) < R₀) := by
     simp only [card_filter]
     rw [sum_product]
   have hsum : (#((σ.A' ×ˢ C).filter fun y => #(σ.productFiber C y) < R₀) : ℝ) ≤
       #σ.A' * #C / 2 + #(σ.badLocus B C R₀) * #C / 2 := by
-    rw [hLeading, Nat.cast_sum]
+    rw [hSmallLevelCardEq, Nat.cast_sum]
     refine (sum_le_sum key).trans (le_of_eq ?_)
     have hsub : σ.badLocus B C R₀ ⊆ σ.A' := filter_subset _ _
     rw [sum_add_distrib, sum_ite_mem, inter_eq_right.2 hsub]
     simp only [sum_const, nsmul_eq_mul]
     ring
-  have hDegree := card_filter_add_card_filter_not (s := σ.A' ×ˢ C) (fun y => R₀ ≤ #(σ.productFiber C y))
-  simp_rw [not_le] at hDegree
-  have hCardAux9 : (#((σ.A' ×ˢ C).filter fun y => R₀ ≤ #(σ.productFiber C y)) : ℝ) +
+  have hLevelCardPartition := card_filter_add_card_filter_not (s := σ.A' ×ˢ C) (fun y => R₀ ≤ #(σ.productFiber C y))
+  simp_rw [not_le] at hLevelCardPartition
+  have hLevelCardSumCast : (#((σ.A' ×ˢ C).filter fun y => R₀ ≤ #(σ.productFiber C y)) : ℝ) +
       #((σ.A' ×ˢ C).filter fun y => #(σ.productFiber C y) < R₀) = #σ.A' * #C := by
-    rw [← Nat.cast_mul, ← card_product]; exact_mod_cast hDegree
+    rw [← Nat.cast_mul, ← card_product]; exact_mod_cast hLevelCardPartition
   rw [card_product, Nat.cast_mul]
   have hC : (0 : ℝ) ≤ #C := Nat.cast_nonneg _
   have hA : (0 : ℝ) ≤ #σ.A' := Nat.cast_nonneg _
@@ -262,11 +262,11 @@ private lemma place_lt_two_mul_of_dyadic_rel {c c' : K} (hc : c ≠ 0) (hc' : c'
   linarith
 
 theorem local_concentration_of_stuck : ConcentrationOfStuck := by
-  intro ε κ κ₁ K₁ κ₃ R₀ K _ _ P A B C σ hκ hCeilBound hR₀ hB hC hU0Lt hZero7 hP hmAux hst hFourK
-  obtain ⟨hVal2, -, hBadCard, -⟩ := hst
+  intro ε κ κ₁ K₁ κ₃ R₀ K _ _ P A B C σ hκ hCeilBound hR₀ hB hC hBAux hCAux hP hPrecond hst hFourK
+  obtain ⟨hStFirst, -, hSmallCard, -⟩ := hst
   choose! Δ m hFourK using hFourK
-  have hNeBot3 : (σ.A' ×ˢ C).Nonempty := hVal2.2.1.product hC
-  have hYPos2 : (0 : ℝ) < #(σ.A' ×ˢ C) := by exact_mod_cast hNeBot3.card_pos
+  have hProdNonempty : (σ.A' ×ˢ C).Nonempty := hStFirst.2.1.product hC
+  have hProdCardPos : (0 : ℝ) < #(σ.A' ×ˢ C) := by exact_mod_cast hProdNonempty.card_pos
   have key : ∀ F : Finset K → ℝ, ∑ Γ ∈ (σ.A' ×ˢ C).image (σ.productFiberSeconds C),
       (#((σ.A' ×ˢ C).filter fun y => σ.productFiberSeconds C y = Γ) : ℝ) / #(σ.A' ×ˢ C) * F Γ =
       (∑ y ∈ σ.A' ×ˢ C, F (σ.productFiberSeconds C y)) / #(σ.A' ×ˢ C) := by
@@ -275,64 +275,64 @@ theorem local_concentration_of_stuck : ConcentrationOfStuck := by
     refine sum_congr rfl fun Γ _ => ?_
     rw [nsmul_eq_mul]
     ring
-  have hNonzero : ∀ y ∈ σ.A' ×ˢ C, (σ.productFiberSeconds C y).Nonempty := fun y hy =>
+  have hCandNonempty : ∀ y ∈ σ.A' ×ˢ C, (σ.productFiberSeconds C y).Nonempty := fun y hy =>
     ⟨y.2, mem_image_of_mem _ (σ.self_mem_level_set C hy)⟩
   refine ⟨(σ.A' ×ˢ C).image (σ.productFiberSeconds C), fun Γ => #((σ.A' ×ˢ C).filter fun y => σ.productFiberSeconds C y = Γ) / #(σ.A' ×ˢ C),
     σ.badPrimes2 P C, Δ, fun q Γ => m q (chooseOrZero Γ), ?_, fun Γ => by positivity, ?_, ?_, ?_, ?_⟩
   · intro Γ hΓ
     obtain ⟨y, hy, rfl⟩ := mem_image.1 hΓ
-    exact ⟨hNonzero y hy, fun h => hZero7 (σ.mem_candidates_spec C h).1⟩
+    exact ⟨hCandNonempty y hy, fun h => hCAux (σ.mem_candidates_spec C h).1⟩
   · have e := key fun _ => 1
     simp only [mul_one, sum_const, nsmul_eq_mul] at e
     rw [e]
     field_simp
   · intro Γ hΓ c hc c' hc'
     obtain ⟨y, hy, rfl⟩ := mem_image.1 hΓ
-    obtain ⟨hConstBound2, h1⟩ := σ.mem_candidates_spec C hc
-    obtain ⟨hCBound5, h2⟩ := σ.mem_candidates_spec C hc'
+    obtain ⟨repC, h1⟩ := σ.mem_candidates_spec C hc
+    obtain ⟨repOther, h2⟩ := σ.mem_candidates_spec C hc'
     have hr : σ.mu.r c c' := σ.mu.iseqv.trans (σ.mu.iseqv.symm h1) h2
-    refine ⟨fun q hq => ?_, place_lt_two_mul_of_dyadic_rel (ne_of_mem_of_not_mem hConstBound2 hZero7) (ne_of_mem_of_not_mem hCBound5 hZero7)
-      (hmAux hr)⟩
-    by_cases hqAux2 : q ∈ P
+    refine ⟨fun q hq => ?_, place_lt_two_mul_of_dyadic_rel (ne_of_mem_of_not_mem repC hCAux) (ne_of_mem_of_not_mem repOther hCAux)
+      (hPrecond hr)⟩
+    by_cases hqMem41 : q ∈ P
     · simp only [SumProductState.badPrimes2, mem_filter, not_and, not_or, not_not] at hq
-      exact (hq hqAux2).2 c hConstBound2 c' hCBound5 hr
-    · rw [hP q hqAux2 c (mem_union_right _ hConstBound2), hP q hqAux2 c' (mem_union_right _ hCBound5)]
+      exact (hq hqMem41).2 c repC c' repOther hr
+    · rw [hP q hqMem41 c (mem_union_right _ repC), hP q hqMem41 c' (mem_union_right _ repOther)]
   · rw [sum_filter]
     have e := key fun Γ => if R₀ ≤ #Γ then 1 else 0
     simp only [mul_ite, mul_one, mul_zero] at e
-    rw [e, sum_boole, le_div_iff₀ hYPos2]
-    have h4 := σ.card_le_four_mul_large_fibers C hB hCeilBound hBadCard
+    rw [e, sum_boole, le_div_iff₀ hProdCardPos]
+    have h4 := σ.card_le_four_mul_large_fibers C hB hCeilBound hSmallCard
     have : ((σ.A' ×ˢ C).filter fun y => R₀ ≤ #(σ.productFiberSeconds C y)) =
         (σ.A' ×ˢ C).filter fun y => R₀ ≤ #(σ.productFiber C y) :=
-      filter_congr fun y _ => by rw [σ.card_candidates_eq_card_level_set C hZero7]
+      filter_congr fun y _ => by rw [σ.card_candidates_eq_card_level_set C hCAux]
     rw [this]
     linarith
   · intro q hq
-    obtain ⟨⟨hΔ, hm, hExp, -⟩, hMatch⟩ := hFourK q hq
+    obtain ⟨⟨hΔ, hm, hExp, -⟩, hQSpec⟩ := hFourK q hq
     refine ⟨hΔ, ?_, ?_⟩
     · have e := key fun Γ => (∑ c ∈ Γ, |(valuationOrder2 q c : ℝ) - m q (chooseOrZero Γ)|) / #Γ
       simp only [mul_div_assoc]
-      rw [e, σ.sum_candidates_average C hZero7 fun Γ c => |(valuationOrder2 q c : ℝ) - m q (chooseOrZero Γ)|]
+      rw [e, σ.sum_candidates_average C hCAux fun Γ c => |(valuationOrder2 q c : ℝ) - m q (chooseOrZero Γ)|]
       rw [σ.expect_uniform_triple C hB fun _ c => |(valuationOrder2 q c : ℝ) - m q c|] at hExp
       refine le_trans (le_of_eq ?_) hExp
       congr 1
       refine sum_congr rfl fun y hy => ?_
-      obtain ⟨hCp, h1⟩ := σ.mem_candidates_spec C (choose_or_zero_mem (hNonzero y hy))
-      rw [← hm _ (mem_product.1 hy).2 _ hCp h1]
+      obtain ⟨hProdMem16, h1⟩ := σ.mem_candidates_spec C (choose_or_zero_mem (hCandNonempty y hy))
+      rw [← hm _ (mem_product.1 hy).2 _ hProdMem16 h1]
     · rw [sum_filter]
       have e := key fun Γ => if R₀ ≤ #Γ then
         (#((Γ ×ˢ Γ).filter fun p => p.1 = p.2 ∨ (Δ q : ℤ) ≤ 3 * valuationOrder2 q (p.2 / p.1 - 1)) : ℝ) / (#Γ : ℝ) ^ 2 else 0
       simp only [mul_ite, mul_zero, ← mul_div_assoc] at e
       rw [e]
-      refine hMatch.trans (le_of_eq ?_)
-      rw [SumProductState.nearPairMass, σ.copy_prob_eq_candidate_average C hB hZero7 fun a c c' =>
+      refine hQSpec.trans (le_of_eq ?_)
+      rw [SumProductState.nearPairMass, σ.copy_prob_eq_candidate_average C hB hCAux fun a c c' =>
         R₀ ≤ σ.hRep4 C a c ∧ (c = c' ∨ (Δ q : ℤ) ≤ 3 * valuationOrder2 q (c' / c - 1))]
       congr 1
       let G : Finset K → K → ℝ := fun Γ c =>
         if R₀ ≤ #Γ then (#(Γ.filter fun c' => c = c' ∨ (Δ q : ℤ) ≤ 3 * valuationOrder2 q (c' / c - 1)) : ℝ) / #Γ else 0
       refine Eq.trans (b := ∑ y ∈ σ.A' ×ˢ C, G (σ.productFiberSeconds C y) y.2) (sum_congr rfl fun y _ => ?_)
-        (Eq.trans (σ.sum_candidates_average C hZero7 G).symm (sum_congr rfl fun y _ => ?_))
-      · have hrx : σ.hRep4 C y.1 y.2 = #(σ.productFiberSeconds C y) := (σ.card_candidates_eq_card_level_set C hZero7 y).symm
+        (Eq.trans (σ.sum_candidates_average C hCAux G).symm (sum_congr rfl fun y _ => ?_))
+      · have hrx : σ.hRep4 C y.1 y.2 = #(σ.productFiberSeconds C y) := (σ.card_candidates_eq_card_level_set C hCAux y).symm
         simp only [G, hrx]
         split_ifs with h
         · simp only [h, true_and]

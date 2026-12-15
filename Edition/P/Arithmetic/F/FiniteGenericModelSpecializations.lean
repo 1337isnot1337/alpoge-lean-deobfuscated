@@ -11,7 +11,7 @@ public import P.Arithmetic.G.GenericModelSpecialisation
 noncomputable section
 namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Height4 MvPolynomial
-namespace relativeGrowthStatement
+namespace AuxiliaryResults16
 
 section Multivariate
 variable {γ ι : Type} [Fintype ι] [DecidableEq ι] {b : ℕ}
@@ -269,8 +269,8 @@ theorem generic_model_specialises (h : SmallModel3 X b 𝓜) : IsModelSpecializa
       specialise_monic_model_poly h (.inr (f, true)) (𝓜.monic.2 f) (h.2.2.1 f).2.1⟩,
     fun β => specialise_generic_poly _ (h.2.2.2 β).1 fun _ => rfl⟩
 
-end relativeGrowthStatement
-open relativeGrowthStatement
+end AuxiliaryResults16
+open AuxiliaryResults16
 
 theorem finite_generic_model_family : FiniteGenericModelCover := by
   intro Φ B _ _ s b

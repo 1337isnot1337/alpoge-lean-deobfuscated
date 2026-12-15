@@ -31,7 +31,7 @@ theorem threshold_reduction2 : NaturalInequalityReduction := by
   have hRPos : 0 < R := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
   have hR1 : (1 : ℝ) ≤ R := by exact_mod_cast hRPos
   have hε : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
-  have hPowBound8 : (1 : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) := Real.one_le_rpow hR1 (by linarith)
+  have hOneLeRpow : (1 : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) := Real.one_le_rpow hR1 (by linarith)
   have hK : (4 : ℝ) ^ B ≤ (K : ℝ) := by exact_mod_cast four_pow_le_tower_of_le_tower B x hB
   have hK1 : (1 : ℝ) ≤ (K : ℝ) := (one_le_pow₀ (by norm_num)).trans hK
   have hc : (c : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) ∨ (c : ℝ) ≤ K := by

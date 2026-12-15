@@ -37,9 +37,9 @@ theorem scale2 {π : K} (p0 : π ≠ 0) (u : ∀ a, O.valuation a < 1 → O.valu
     intro x m h
     rcases ((O.valuation_le_one_iff x).2 m).eq_or_lt with e | l
     · exact ⟨0, e.trans (pow_zero _).symm⟩
-    obtain ⟨r, e⟩ := ih (x / π) ((valuation_le_of_comap_le O p0).1 (u x l)) (by rwa [map_div₀, le_div_iff₀ (valuation_pos p0), ← pow_succ])
+    obtain ⟨r, e⟩ := ih (x / π) ((valuation_le_comparison O p0).1 (u x l)) (by rwa [map_div₀, le_div_iff₀ (valuation_pos p0), ← pow_succ])
     exact ⟨r + 1, by rwa [map_div₀, div_eq_iff (valuation_pos p0).ne', ← pow_succ] at e⟩
-theorem dense_torsion (h : ∀ π ≠ 0, O.valuation π < 1 → ∃ a, O.valuation a < 1 ∧ O.valuation π < O.valuation a) (m : ℕ) {G : K} (g : G ≠ 0) (l : O.valuation G < 1) :
+theorem has_dense_range_of_ne_zero (h : ∀ π ≠ 0, O.valuation π < 1 → ∃ a, O.valuation a < 1 ∧ O.valuation π < O.valuation a) (m : ℕ) {G : K} (g : G ≠ 0) (l : O.valuation G < 1) :
     ∃ a ≠ 0, O.valuation a < 1 ∧ O.valuation G ≤ O.valuation a ^ m := by
   induction m with
   | zero => exact ⟨G, g, l, l.le.trans_eq (pow_zero _).symm⟩
@@ -47,19 +47,19 @@ theorem dense_torsion (h : ∀ π ≠ 0, O.valuation π < 1 → ∃ a, O.valuati
     rcases m.eq_zero_or_pos with rfl | p
     · exact ⟨G, g, l, (pow_one _).ge⟩
     obtain ⟨a, a0, a1, e⟩ := ih
-    obtain ⟨b, b1, q⟩ := h a a0 a1
-    have prodB := (Valuation.pos_iff _).1 (zero_le.trans_lt q)
+    obtain ⟨b, hb, q⟩ := h a a0 a1
+    have hbNeZero := (Valuation.pos_iff _).1 (zero_le.trans_lt q)
     have f : ∀ c ≠ 0, O.valuation c < 1 → O.valuation b ≤ O.valuation c → O.valuation (a / b) ≤ O.valuation c → ∃ a ≠ 0, O.valuation a < 1 ∧
-        O.valuation G ≤ O.valuation a ^ (m + 1) := fun c c0 c1 x y => ⟨c, c0, c1, e.trans ((pow_le_pow_left' (((congrArg _ (mul_div_cancel₀ a prodB).symm).trans
+        O.valuation G ≤ O.valuation a ^ (m + 1) := fun c c0 c1 x y => ⟨c, c0, c1, e.trans ((pow_le_pow_left' (((congrArg _ (mul_div_cancel₀ a hbNeZero).symm).trans
       (map_mul _ _ _)).trans_le (mul_le_mul' x y)) m).trans (by rw [← pow_two, ← pow_mul]; exact pow_le_pow_right_of_le_one' c1.le (by omega)))⟩
-    exact (le_total (O.valuation (a / b)) (O.valuation b)).elim (f b prodB b1 le_rfl) fun x =>
-      f _ (div_ne_zero a0 prodB) (by rwa [map_div₀, div_lt_one₀ (valuation_pos prodB)]) x le_rfl
+    exact (le_total (O.valuation (a / b)) (O.valuation b)).elim (f b hbNeZero hb le_rfl) fun x =>
+      f _ (div_ne_zero a0 hbNeZero) (by rwa [map_div₀, div_lt_one₀ (valuation_pos hbNeZero)]) x le_rfl
 theorem indicator2 {u : Fin (n + 1) → K} (u0 : u 0 ≠ 0) (p : O.valuation (u 0) < 1)
     (q : ∀ P : MvPolynomial (Fin n) k, P ≠ 0 → O.valuation (aeval (fun i => u i.succ) P) = 1) :
     AlgebraicIndependent k u ∧ ∀ P : MvPolynomial (Fin (n + 1)) k, P ≠ 0 → 0 ∉ P.vars → O.valuation (aeval u P) = 1 := by
   refine ⟨?_, fun P z h => ?_⟩
   · have a : AlgebraicIndependent k fun i : Fin n => u i.succ := algebraicIndependent_iff.2 fun P e => by_contra fun z => by simpa [e] using q P z
-    have t := (a.option_iff_transcendental (u 0)).2 fun h => ((valuation_le_of_comap_le O u0).2 (one_div (u 0) ▸ isAlgebraic_adjoin_of_isTranscendenceBasis O (fun c => by
+    have t := (a.option_iff_transcendental (u 0)).2 fun h => ((valuation_le_comparison O u0).2 (one_div (u 0) ▸ isAlgebraic_adjoin_of_isTranscendenceBasis O (fun c => by
       obtain ⟨P, Q, e⟩ := (mem_adjoin_range_iff k _ c.1).1 c.2
       rw [← O.valuation_le_one_iff, show algebraMap _ K c = _ from e, map_div₀]
       by_cases x : P = 0 <;> by_cases y : Q = 0 <;> simp [x, y, q]) (isAlgebraic_adjoin_iff.2 h).inv)).not_gt (by rwa [map_one])
@@ -80,9 +80,9 @@ theorem agreeOn {O₁ : ValuationSubring K} (htPos2 : ∀ b ≠ 0, O₁.valuatio
   obtain ⟨a0, h0⟩ := mul_ne_zero_iff.1 (ne_zero_pow m0.ne' z)
   obtain ⟨c, c0, c1, e⟩ : ∃ c ≠ 0, O₁.valuation c < 1 ∧ O.valuation g ≤ (O.valuation c * O.valuation (hLabel D h)) ^ m := by
     by_cases b : g / (a * hLabel D h) ^ m ∈ O
-    · exact ⟨a, a0, a1, by simpa only [map_pow, map_mul] using (valuation_le_of_comap_le O z).2 b⟩
+    · exact ⟨a, a0, a1, by simpa only [map_pow, map_mul] using (valuation_le_comparison O z).2 b⟩
     refine ⟨a * (g / (a * hLabel D h) ^ m), mul_ne_zero a0 (div_ne_zero hStepAux5 z), (map_mul _ _ _).trans_lt
-      (mul_lt_one_of_lt_of_le a1 ((O₁.valuation_le_one_iff _).2 ((valuation_le_of_comap_le O₁ z).1 l))), ?_⟩
+      (mul_lt_one_of_lt_of_le a1 ((O₁.valuation_le_one_iff _).2 ((valuation_le_comparison O₁ z).1 l))), ?_⟩
     rw [map_mul, mul_right_comm, ← map_mul, mul_pow, ← map_pow]
     exact ((congrArg _ (mul_div_cancel₀ g z).symm).trans (map_mul _ _ _)).trans_le
       (mul_le_mul_right (le_self_pow₀ (not_le.1 (mt (O.valuation_le_one_iff _).1 b)).le m0.ne') _)
@@ -96,9 +96,9 @@ theorem exists_valuation_lt_logJacobian_pow_descend [CharZero k] [IsAlgClosed L]
     ∃ h, O.valuation g < O.valuation (hLabel D h ^ m) := by
   have := charZero_of_injective_algebraMap (algebraMap k L).injective
   obtain ⟨U, e⟩ := exists_valuationSubring_extending (algebraMap K L) O.valuation
-  have hMeetEq : ∀ x, algebraMap K L x ∈ U ↔ x ∈ O := fun x => (U.valuation_le_one_iff _).symm.trans (e.le_one_iff_le_one.trans (O.valuation_le_one_iff _))
-  have o' : ∀ c, algebraMap k L c ∈ U := fun c => IsScalarTower.algebraMap_apply k K L c ▸ (hMeetEq _).2 (o c)
-  obtain ⟨ζ, z, l⟩ := h U o' fun t => ne (eq_top_iff.2 fun x _ => (hMeetEq x).1 (t.ge (ValuationSubring.mem_top _)))
+  have hValIff : ∀ x, algebraMap K L x ∈ U ↔ x ∈ O := fun x => (U.valuation_le_one_iff _).symm.trans (e.le_one_iff_le_one.trans (O.valuation_le_one_iff _))
+  have o' : ∀ c, algebraMap k L c ∈ U := fun c => IsScalarTower.algebraMap_apply k K L c ▸ (hValIff _).2 (o c)
+  obtain ⟨ζ, z, l⟩ := h U o' fun t => ne (eq_top_iff.2 fun x _ => (hValIff x).1 (t.ge (ValuationSubring.mem_top _)))
   obtain ⟨h, -, l'⟩ := hermitianDomain2 (O := U) (T := (univ : Set K)) (fun a => generatorPencil D' (algebraMap K L a)) (generatorPencil D' ∘ ζ) (fun i => pairModel_property (K := K)
     (fun m => by simpa using o' (m : k)⁻¹) (fun a => Submodule.subset_span ⟨a, trivial, rfl⟩) (Algebra.IsAlgebraic.isAlgebraic (ζ i))) z
   refine ⟨h, e.lt_iff_lt.1 (l.trans_le ((pow_le_pow_left' (l'.trans_eq (congrArg _ ?_)) m).trans_eq (map_pow (U.valuation.comap (algebraMap K L)) _ m).symm))⟩

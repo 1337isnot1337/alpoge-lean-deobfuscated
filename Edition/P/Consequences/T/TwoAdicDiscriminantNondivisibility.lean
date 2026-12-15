@@ -72,24 +72,24 @@ theorem even_index_two_adic_bound : TwoEvenTypeIStarBoundsOfB8 := by
   obtain ⟨i, rfl⟩ : ∃ i, n = 2 * i + 2 := by
     obtain ⟨r, rfl⟩ := hn
     exact ⟨r - 1, by omega⟩
-  obtain ⟨hst, hActionAux⟩ := hW
-  obtain ⟨⟨w, hbEightVal⟩, hw⟩ := hAuxBound 2 W _ hn1 hst hActionAux
-  obtain ⟨⟨⟨α, h1⟩, ⟨β, h2⟩, ⟨γ, h3⟩, ⟨δ, h4⟩, ⟨ε, h6⟩⟩, h2'⟩ := hst
+  obtain ⟨hst, hWRest⟩ := hW
+  obtain ⟨⟨w, hwVal⟩, hw⟩ := hAuxBound 2 W _ hn1 hst hWRest
+  obtain ⟨⟨⟨α, h1⟩, ⟨β, h2⟩, ⟨γ, h3⟩, ⟨δ, h4⟩, ⟨ε, hFifth⟩⟩, h2'⟩ := hst
   rw [show (2 * i + 2 + 4) / 2 = i + 3 by omega] at h3
   rw [show (2 * i + 2 + 5) / 2 = i + 3 by omega] at h4
-  simp only [Nat.cast_ofNat, pow_one] at h1 h2 h2' h3 h4 h6 hbEightVal hw hΔ
+  simp only [Nat.cast_ofNat, pow_one] at h1 h2 h2' h3 h4 hFifth hwVal hw hΔ
   have hβ : Odd β := by
     refine (padic_two_even_or_odd β).resolve_left fun h ↦ h2' ?_
     rw [h2, pow_two]
     exact mul_dvd_mul_left 2 (even_iff_two_dvd.1 h)
   have hw' : Odd w := by
     refine (padic_two_even_or_odd w).resolve_left fun h ↦ hw ?_
-    rw [hbEightVal, show 2 * i + 2 + 5 = 2 * i + 2 + 4 + 1 by omega, two_pow_succ_dvd_mul_iff]
+    rw [hwVal, show 2 * i + 2 + 5 = 2 * i + 2 + 4 + 1 by omega, two_pow_succ_dvd_mul_iff]
     exact even_iff_two_dvd.1 h
   have hrel : w = (α ^ 2 + 2 * β) * (γ ^ 2 + 2 * ε) - (δ + α * γ) ^ 2 := by
     have h := W.b_relation
-    rw [hbEightVal] at h
-    simp only [b₂, b₄, b₆, h1, h2, h3, h4, h6] at h
+    rw [hwVal] at h
+    simp only [b₂, b₄, b₆, h1, h2, h3, h4, hFifth] at h
     have h' : (2 : ℤ_[2]) ^ (2 * i + 8) *
         (w - ((α ^ 2 + 2 * β) * (γ ^ 2 + 2 * ε) - (δ + α * γ) ^ 2)) = 0 := by
       linear_combination h
@@ -98,8 +98,8 @@ theorem even_index_two_adic_bound : TwoEvenTypeIStarBoundsOfB8 := by
   refine pow_five_not_dvd_discriminant_expr i hβ hw' hrel
     ((mul_dvd_mul_iff_left (pow_ne_zero (2 * i + 10) two_ne_zero)).1 ?_)
   convert hΔ using 1
-  rw [Δ, hbEightVal]
-  simp only [b₂, b₄, b₆, h1, h2, h3, h4, h6]
+  rw [Δ, hwVal]
+  simp only [b₂, b₄, b₆, h1, h2, h3, h4, hFifth]
   ring
 
 end ArithmeticResults

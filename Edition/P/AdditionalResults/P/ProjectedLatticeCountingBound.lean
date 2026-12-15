@@ -526,7 +526,7 @@ theorem index_bound_of_projection_counts : DoublingFromDerivBound := by
   have hK : 1 ≤ K := by
     by_contra hK0
     have hKZero : K = 0 := by omega
-    obtain ⟨hJ8, h0⟩ := exists_embedding_complement V
+    obtain ⟨hJ8, h0⟩ := exists_coordinate_complement V
     have hCardNe : hJ8.card ≠ 0 := by
       intro hc
       rw [Finset.card_eq_zero] at hc
@@ -558,7 +558,7 @@ theorem index_bound_of_projection_counts : DoublingFromDerivBound := by
       have hVEq7 : V = LinearMap.ker ℓ := Submodule.eq_of_le_of_finrank_le hle (by omega)
       subst hVEq7
       exact index_le_sq_of_hyperplane_count Λ hN hE ℓ hℓ hWV K H
-  · obtain ⟨hJ8, h0⟩ := exists_embedding_complement V
+  · obtain ⟨hJ8, h0⟩ := exists_coordinate_complement V
     have hs := one_le_sig_of_not_le Λ h0 hWV
     have hb := H hJ8 h0 {0}
       (fun γ hγ => ⟨0, Λ.productPeriodLattice.zero_mem, by rw [Finset.mem_singleton.mp hγ, map_zero]⟩)

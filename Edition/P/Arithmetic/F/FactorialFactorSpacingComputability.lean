@@ -58,22 +58,22 @@ theorem computable_factorial_bound_sum {K : ℕ → ℕ} (hK : Computable K) :
   have hbound : Computable fun r : ℕ × ℕ × ℕ => factorialProductBound2 r.1 r.2.1 r.2.2 :=
     (primrec_factorial_product_bound Primrec.fst (Primrec.fst.comp Primrec.snd)
       (Primrec.snd.comp Primrec.snd)).to_comp
-  have hRatioBound2 : Computable fun q : ℕ × ℕ => (q.1, q.2, K (q.2 - 1)) :=
+  have hPairComp : Computable fun q : ℕ × ℕ => (q.1, q.2, K (q.2 - 1)) :=
     Computable.pair Computable.fst (Computable.pair Computable.snd
       (hK.comp (Primrec.nat_sub.comp Primrec.snd (Primrec.const 1)).to_comp))
-  have hPointwise : Computable fun q : ℕ × ℕ => factorialProductBound2 q.1 q.2 (K (q.2 - 1)) :=
+  have hComputableBound : Computable fun q : ℕ × ℕ => factorialProductBound2 q.1 q.2 (K (q.2 - 1)) :=
     Computable.comp (f := fun r : ℕ × ℕ × ℕ => factorialProductBound2 r.1 r.2.1 r.2.2)
-      (g := fun q : ℕ × ℕ => (q.1, q.2, K (q.2 - 1))) hbound hRatioBound2
-  have hNondeg : Computable fun x : (ℕ × ℕ) × ℕ × ℕ => (x.1.1, x.2.1) :=
+      (g := fun q : ℕ × ℕ => (q.1, q.2, K (q.2 - 1))) hbound hPairComp
+  have hComputableProj : Computable fun x : (ℕ × ℕ) × ℕ × ℕ => (x.1.1, x.2.1) :=
     Computable.pair (Computable.fst.comp Computable.fst) (Computable.fst.comp Computable.snd)
-  have hStep17 : Computable fun x : (ℕ × ℕ) × ℕ × ℕ =>
+  have hComputableAux : Computable fun x : (ℕ × ℕ) × ℕ × ℕ =>
       x.2.2 + factorialProductBound2 x.1.1 x.2.1 (K (x.2.1 - 1)) :=
     Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd)
       (Computable.comp (f := fun q : ℕ × ℕ => factorialProductBound2 q.1 q.2 (K (q.2 - 1)))
-        (g := fun x : (ℕ × ℕ) × ℕ × ℕ => (x.1.1, x.2.1)) hPointwise hNondeg)
+        (g := fun x : (ℕ × ℕ) × ℕ × ℕ => (x.1.1, x.2.1)) hComputableBound hComputableProj)
   refine (Computable.nat_rec (f := fun p : ℕ × ℕ => p.2) (g := fun _ => 0)
     (h := fun p q => q.2 + factorialProductBound2 p.1 q.1 (K (q.1 - 1)))
-    Computable.snd (Computable.const 0) hStep17.to₂).of_eq ?_
+    Computable.snd (Computable.const 0) hComputableAux.to₂).of_eq ?_
   rintro ⟨m, n⟩
   induction n with
   | zero => simp
@@ -88,13 +88,13 @@ theorem factorial_spacing_bounds_computable : FactorialSpacingBoundsComputable :
   refine ⟨primrec_factorial_product_bound Primrec.fst (Primrec.fst.comp Primrec.snd)
     (Primrec.snd.comp Primrec.snd), fun K hK => ?_⟩
   have hsum := computable_factorial_bound_sum hK
-  have hRatioBound2 : Computable fun m : ℕ => (m, m + 2) :=
+  have hPairComp : Computable fun m : ℕ => (m, m + 2) :=
     Computable.pair Computable.id (Primrec.nat_add.comp Primrec.id (Primrec.const 2)).to_comp
-  have hSlice : Computable fun m : ℕ =>
+  have hComputableSum : Computable fun m : ℕ =>
       ∑ k ∈ Finset.range (m + 2), factorialProductBound2 m k (K (k - 1)) :=
     Computable.comp (f := fun p : ℕ × ℕ =>
       ∑ k ∈ Finset.range p.2, factorialProductBound2 p.1 k (K (k - 1)))
-      (g := fun m : ℕ => (m, m + 2)) hsum hRatioBound2
-  exact Primrec.nat_add.to_comp.comp (Computable.const 1) hSlice
+      (g := fun m : ℕ => (m, m + 2)) hsum hPairComp
+  exact Primrec.nat_add.to_comp.comp (Computable.const 1) hComputableSum
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

@@ -17,15 +17,15 @@ private theorem formsLe_mono {F : Type} [Field F] [NumberField F] {m : ℕ} {A :
   fun η θ hη hθ hfin => (hh η θ hη hθ hfin).trans hle
 
 theorem point_height_from_pair_height : PointHeightFromPairHeight := by
-  intro hBase2 hRatCase g r ε B hg hAssume F E _ _ _ _ _ hr A S hA hS m hm
-  obtain ⟨hChiSpec5, hHeightBound4⟩ := hBase2 F E g A
+  intro hBase hAux g r ε B hg hEps F E _ _ _ _ _ hr A S hA hS m hm
+  obtain ⟨baseData, hBaseSpec⟩ := hBase F E g A
     ((1 + ε) * (primeSum2 (S : Set (FinitePlace F)) + Real.log |(NumberField.discr F : ℝ)|) + B) ⟨hA.2.1, hA.2.2⟩
-  refine formsLe_mono (hRatCase E g m (extend2 A E) _ hg hm hChiSpec5 (hHeightBound4 (hAssume F hr A S hA hS))) ?_
+  refine formsLe_mono (hAux E g m (extend2 A E) _ hg hm baseData (hBaseSpec (hEps F hr A S hA hS))) ?_
   have hr' : (finrank ℚ F : ℝ) ≤ r := by exact_mod_cast hr
-  have hFinrank2 : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
+  have hFinrankMul : (finrank ℚ E : ℝ) = finrank ℚ F * finrank F E := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ F E).symm
   have h0 : 0 ≤ (m : ℝ) * finrank F E := by positivity
-  rw [hFinrank2]
+  rw [hFinrankMul]
   nlinarith [mul_le_mul_of_nonneg_left hr' h0]
 
 end ArithmeticCore.MilnorWood2.Approximation3

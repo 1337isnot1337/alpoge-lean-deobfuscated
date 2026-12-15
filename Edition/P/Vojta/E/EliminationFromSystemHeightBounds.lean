@@ -37,12 +37,12 @@ end EliminationBound
 
 open EliminationBound in
 theorem elimination_of_system_height : EliminationOfSystemHeight := by
-  intro hSetup8 G G' hL hN n σ ν B _ _ _ _ _ _ β ρ hn hρ F _ _ x v h0 hDetAux4 hWitness hvRho
+  intro hSetup G G' hL hN n σ ν B _ _ _ _ _ _ β ρ hn hρ F _ _ x v h0 hDetLe hv hvRho
   let S : System := { σ := σ, ν := ν, B := B, β := β, ρ := ρ, homogeneous := fun i => (hρ i).1 }
   have hB : S.UniformCoordinateBounds (1 / (n + 1)) (G n) fun d => (G (n + d) : ℝ) :=
-    hSetup8 S _ _ _ (by positivity) ((Nat.one_le_pow _ _ (by omega)).trans (hL.1.2 n)) (fun d => by positivity)
+    hSetup S _ _ _ (by positivity) ((Nat.one_le_pow _ _ (by omega)).trans (hL.1.2 n)) (fun d => by positivity)
       fun lead hlead => hN S lead n hlead hn hρ
-  rcases hB F x v ⟨h0, hDetAux4, hWitness, hvRho⟩ with ⟨H, hH, hs, hx⟩ | hle
+  rcases hB F x v ⟨h0, hDetLe, hv, hvRho⟩ with ⟨H, hH, hs, hx⟩ | hle
   · exact Or.inl ⟨H, hH, small_mono17 hs (growth_le_lift5 hL n), hx⟩
   · refine Or.inr (hle.trans ?_)
     simp only [System.rhs, growthValue]

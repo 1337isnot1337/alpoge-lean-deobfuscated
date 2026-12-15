@@ -195,7 +195,7 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
   rw [hUpEq]
   have hE : Uniform2 fun ω (_ : Unit) => coordForm ι (basisVector 0 : LevelVector p o) ω :=
     PrimeCoordinates.Uniform2.comp (nondegenerate_of_primitive basisVector_is_basis_image) (PrimeCoordinates.uniform_fibers_equiv (Equiv.funUnique Unit _).symm)
-  have hMap : (fun (α : Unit) ω => ∑ β, (((Matrix.of fun (_ : Unit) (b : Bool) =>
+  have hUnitMatrixSum : (fun (α : Unit) ω => ∑ β, (((Matrix.of fun (_ : Unit) (b : Bool) =>
       if b then (0 : ℤ) else 1) α β :
       ℤ) : ZMod (p ^ (o + 1))) * shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 β ω) =
       fun _ => coordForm ι (basisVector 0 : LevelVector p o) := by
@@ -208,7 +208,7 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
     (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0)
     (Matrix.of fun _ b => if b then 0 else 1) 1 (Pi.single ((), Fin.last o) 1)
         (embedded_pair_zero_nondegenerate ι)
-    (by rw [funext fun ω => funext fun α => congrFun (congrFun hMap α) ω]; exact hE) hframe
+    (by rw [funext fun ω => funext fun α => congrFun (congrFun hUnitMatrixSum α) ω]; exact hE) hframe
   have hOneMul : (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) *
       (Matrix.of fun (_ : Unit) (b : Bool) => if b then (0 : ℤ) else 1).map
       (Int.cast : ℤ → ResidueClosureWittVectors p) = pairRow 0 := by
@@ -220,7 +220,7 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
     refine (hξ.2.base _ _ hE).trans ?_
     rw [S.weightedGeneratorSum_single ok.pf hE, Fin.val_last]
   refine hbase.symm.trans ((congrArg (fun Z : Unit → SampleDomain → ZMod (p ^ (o + 1)) =>
-    ξ Z (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) (Pi.single ((), Fin.last o) 1)) hMap.symm).trans
+    ξ Z (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) (Pi.single ((), Fin.last o) 1)) hUnitMatrixSum.symm).trans
         (hPull.trans ?_))
   exact congrArg (fun w : Matrix Unit Bool (ResidueClosureWittVectors p) =>
     ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0) w
@@ -346,7 +346,7 @@ theorem block_torus_of_uniform_models : BlockTorusOfUniformModels := by
     hLevelProp.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom (AddMonoidHom.pi fun b : Bool =>
       Pi.evalAddMonoidHom (fun _ : σ × Bool => ZMod (p ^ (j β + 1))) (β, b)) fun c =>
         ⟨fun α => if α.1 = β then c α.2 else 0, funext fun b => by simp⟩)
-  have hScale4 : ∀ b ω, shearedPair (coordForm (ι β) (basisVector 0 : LevelVector p (j β))) (coordForm (ι β) (basisVector 1 : LevelVector p (j β))) 0 b
+  have hBoundaryAtZero : ∀ b ω, shearedPair (coordForm (ι β) (basisVector 0 : LevelVector p (j β))) (coordForm (ι β) (basisVector 1 : LevelVector p (j β))) 0 b
       (g.1.symm ω) =
       PrimeCoordinates.reduce2 p (j β + 1) (E (β, b) ω) := fun b ω => by
     have := congrFun (hg β b) ω
@@ -355,7 +355,7 @@ theorem block_torus_of_uniform_models : BlockTorusOfUniformModels := by
       (coordForm (ι β) (basisVector 1 : LevelVector p (j β))) 0 b ω := by
     convert hLevelPropPair.rename2 g⁻¹ using 1
     funext ω b
-    simp [← hScale4, Equiv.Perm.inv_def]
+    simp [← hBoundaryAtZero, Equiv.Perm.inv_def]
   have rhs : ξ E (blockPairRow β z) (Pi.single ((), ⟨j β, hj β⟩) 1) =
       g • hFullLevel (shearedPair (coordForm (ι β) (basisVector 0 : LevelVector p (j β))) (coordForm (ι β) (basisVector 1 : LevelVector p (j β))) 0) (pairRow z)
         (Pi.single ((), Fin.last (j β)) 1) := by
@@ -378,7 +378,7 @@ theorem block_torus_of_uniform_models : BlockTorusOfUniformModels := by
           congr 1
           funext b ω
           exact (sum_pair_selection_matrix_mul β (fun α ω => PrimeCoordinates.reduce2 p (j β + 1) (E α ω)) b ω).trans
-              (hScale4 b ω).symm
+              (hBoundaryAtZero b ω).symm
       _ = _ := (hFullSpec.2.hEquivariant _ _ _ g hV0 (is_frame_pair_row5 z)).symm
   refine ⟨c, hc.mono fun D hD x hx => ?_⟩
   have hActDimMem := (approx_mapFilt_iff (W.hActDim g)).2 (hD x hx)

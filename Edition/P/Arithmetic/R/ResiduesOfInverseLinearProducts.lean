@@ -27,24 +27,24 @@ private lemma residue_inv_product_of_length {k K : Type} [Field k] [Field K] [Al
   · have hrep : b :: M = List.replicate (M.length + 1) b :=
       List.eq_replicate_iff.2 ⟨rfl, by simpa using hM⟩
     rw [hrep, List.map_replicate, List.prod_replicate, List.length_replicate]
-    by_cases hMBound : M = []
-    · subst hMBound
+    by_cases hNil : M = []
+    · subst hNil
       simpa using hR.one b hb
     · have h2 : 2 ≤ M.length + 1 := by
-        have := List.length_pos_of_ne_nil hMBound
+        have := List.length_pos_of_ne_nil hNil
         omega
       rw [hR.high b hb _ h2]
-      simp [hMBound]
+      simp [hNil]
   · push Not at hM
-    obtain ⟨b', hFirstProperty, hNonzero⟩ := hM
+    obtain ⟨b', hbMem, hMEq⟩ := hM
     set f : k → K := fun c => x - algebraMap k K c
-    obtain ⟨s, t, rfl⟩ := List.append_of_mem hFirstProperty
+    obtain ⟨s, t, rfl⟩ := List.append_of_mem hbMem
     set M' := s ++ t
-    have hRewrite2 : List.Perm (b :: s ++ b' :: t) (b :: b' :: M') := List.perm_middle.cons b
+    have hPermMiddle : List.Perm (b :: s ++ b' :: t) (b :: b' :: M') := List.perm_middle.cons b
     have hlen : (b :: s ++ b' :: t).length = M'.length + 2 := by simp [M']; omega
     have hB' : ∀ c ∈ M', c ∈ B := fun c hc => hB c (by simp [M'] at hc ⊢; tauto)
-    have hbPrimeB : b' ∈ B := hB b' (by simp)
-    have hVal2 (c : k) (hc : c ∈ B) : R (f c * (M'.map f).prod)⁻¹ =
+    have hbMemB : b' ∈ B := hB b' (by simp)
+    have hRInvEq (c : k) (hc : c ∈ B) : R (f c * (M'.map f).prod)⁻¹ =
         if M'.length + 1 = 1 then 1 else 0 := by
       have := ih (M'.length + 1) (by simp [M'] at hn ⊢; omega) (c :: M') rfl (List.cons_ne_nil _ _)
         (by simpa [hc] using hB')
@@ -53,18 +53,18 @@ private lemma residue_inv_product_of_length {k K : Type} [Field k] [Field K] [Al
       simp only [List.mem_map, not_exists, not_and]
       exact fun c _ => sub_algebra_map_ne_zero_of_transcendental hR.transcendental c)
     have hfb : f b ≠ 0 := sub_algebra_map_ne_zero_of_transcendental hR.transcendental b
-    have hLinearApproach2 : f b' ≠ 0 := sub_algebra_map_ne_zero_of_transcendental hR.transcendental b'
+    have hfbNe : f b' ≠ 0 := sub_algebra_map_ne_zero_of_transcendental hR.transcendental b'
     have hsplit : (f b * (f b' * (M'.map f).prod))⁻¹ =
         (b - b')⁻¹ • ((f b * (M'.map f).prod)⁻¹ - (f b' * (M'.map f).prod)⁻¹) := by
       have hd : algebraMap k K (b - b') ≠ 0 := by
         rw [map_ne_zero]
-        exact sub_ne_zero.2 hNonzero.symm
+        exact sub_ne_zero.2 hMEq.symm
       rw [Algebra.smul_def, map_inv₀]
       field_simp
       simp only [f, map_sub]
       ring
-    rw [← List.cons_append, (hRewrite2.map f).prod_eq, List.map_cons, List.map_cons,
-      List.prod_cons, List.prod_cons, hsplit, map_smul, map_sub, hVal2 b hb, hVal2 b' hbPrimeB,
+    rw [← List.cons_append, (hPermMiddle.map f).prod_eq, List.map_cons, List.map_cons,
+      List.prod_cons, List.prod_cons, hsplit, map_smul, map_sub, hRInvEq b hb, hRInvEq b' hbMemB,
       sub_self, smul_zero, hlen]
     simp
 

@@ -17,20 +17,20 @@ private theorem sum_eq_sum_compl_of_eq_zero {ι F : Type} [Fintype ι] [Decidabl
   simp [hf]
 
 theorem complement_jacobian_det_ne_zero2 : RegularJacobianNonvanishing2 := by
-  intro ι F _ _ _ T ρ x hx hDetAux4
+  intro ι F _ _ _ T ρ x hx hXCondition
   set M := (restrictedJacobian2 T ρ).map (aeval x) with hM
   have hMdet : M.det = 0 := by
-    rw [← hDetAux4, hM]
+    rw [← hXCondition, hM]
     exact (AlgHom.map_det (aeval x) _).symm
   obtain ⟨v, hvNeZero, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hMdet
   let w : ι → F := fun l => if h : l ∈ T then 0 else v ⟨l, h⟩
   have hw : w = 0 := by
     refine hx.2 w (fun l hl => by simp [w, hl]) fun i hi => ?_
     rw [sum_eq_sum_compl_of_eq_zero T _ fun l hl => by simp [w, hl]]
-    have hNormLe := congrFun hMulVecZero ⟨i, hi⟩
+    have hVecEntry := congrFun hMulVecZero ⟨i, hi⟩
     simp only [Matrix.mulVec, dotProduct, hM, Matrix.map_apply, restrictedJacobian2, Matrix.of_apply,
-      Pi.zero_apply] at hNormLe
-    rw [← hNormLe]
+      Pi.zero_apply] at hVecEntry
+    rw [← hVecEntry]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [w, j.2, mul_comm]
   refine hvNeZero (funext fun j => ?_)

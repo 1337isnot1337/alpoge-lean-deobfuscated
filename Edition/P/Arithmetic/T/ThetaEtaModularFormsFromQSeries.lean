@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicEmbeddingsConjugate
 
 noncomputable section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults UpperHalfPlane CongruenceSubgroup Filter Topology Function
 open scoped MatrixGroups ModularForm Manifold
@@ -21,9 +21,9 @@ lemma summable_norm_coeff_mul_pow {f : ℍ → ℂ} {c : ℕ → ℂ} {h : ℝ} 
     (hf : ∀ τ : ℍ, HasSum (fun m ↦ c m * Periodic.qParam h τ ^ m) (f τ)) {r : ℝ} (hr0 : 0 < r) (hr : r < 1) :
     Summable fun m ↦ ‖c m‖ * r ^ m := by
   have hq : ‖(r : ℂ)‖ < 1 := by simpa [abs_of_pos hr0] using hr
-  have hqLower : (r : ℂ) ≠ 0 := by exact_mod_cast hr0.ne'
-  let τ : ℍ := ⟨Periodic.invQParam h r, Periodic.im_invQParam_pos_of_norm_lt_one hh hq hqLower⟩
-  have hτ : Periodic.qParam h τ = r := Periodic.qParam_right_inv hh.ne' hqLower
+  have hNeZero96 : (r : ℂ) ≠ 0 := by exact_mod_cast hr0.ne'
+  let τ : ℍ := ⟨Periodic.invQParam h r, Periodic.im_invQParam_pos_of_norm_lt_one hh hq hNeZero96⟩
+  have hτ : Periodic.qParam h τ = r := Periodic.qParam_right_inv hh.ne' hNeZero96
   simpa [hτ, norm_mul, norm_pow, abs_of_pos hr0] using (hf τ).summable.norm
 
 lemma one_le_radius_of_qexp2 {f : ℍ → ℂ} {c : ℕ → ℂ} {h : ℝ} (hh : 0 < h)
@@ -87,7 +87,7 @@ lemma tendsto_div_q_param_pow_of_coeffs_zero {f : ℍ → ℂ} {c : ℕ → ℂ}
 lemma coeffs_of_tendsto_div_q_param_pow {f : ℍ → ℂ} {c : ℕ → ℂ} {h : ℝ} (hh : 0 < h)
     (hf : ∀ τ : ℍ, HasSum (fun m ↦ c m * Periodic.qParam h τ ^ m) (f τ)) {N : ℕ} {L : ℂ}
     (hL : Tendsto (fun τ ↦ f τ / Periodic.qParam h τ ^ N) atImInfty (𝓝 L)) : (∀ m < N, c m = 0) ∧ c N = L := by
-  have hLow4 : ∀ m ≤ N, ∀ i < m, c i = 0 := by
+  have hLowCoeffZero2 : ∀ m ≤ N, ∀ i < m, c i = 0 := by
     intro m
     induction m with
     | zero => intro _ i hi; exact absurd hi (Nat.not_lt_zero _)
@@ -106,7 +106,7 @@ lemma coeffs_of_tendsto_div_q_param_pow {f : ℍ → ℂ} {c : ℕ → ℂ} {h :
           field_simp
         rw [zero_pow (by omega), mul_zero] at h2
         exact tendsto_nhds_unique h1 h2
-  exact ⟨fun m hm ↦ hLow4 N le_rfl m hm, tendsto_nhds_unique (tendsto_div_q_param_pow_of_coeffs_zero hh hf (hLow4 N le_rfl)) hL⟩
+  exact ⟨fun m hm ↦ hLowCoeffZero2 N le_rfl m hm, tendsto_nhds_unique (tendsto_div_q_param_pow_of_coeffs_zero hh hf (hLowCoeffZero2 N le_rfl)) hL⟩
 
 lemma tendsto_eta_product_one : Tendsto (fun τ : ℍ ↦ ∏' n, (1 - ModularForm.eta_q n τ)) atImInfty (𝓝 1) := by
   have hc : ContinuousAt (fun q : ℂ ↦ ∏' n, (1 - q ^ (n + 1))) 0 :=
@@ -128,7 +128,7 @@ lemma qParam_theta_mul_eta_pow {p n s N : ℕ} (hp : 0 < p) (hN : n + s * p = 24
   linear_combination τ * h
 
 lemma twenty_four_dvd_of_admissible_params {p n s k : ℕ} (h : admissibleParams p n s k) : 24 ∣ n + s * p := by
-  obtain ⟨hn, hAuxBound, hs⟩ := h
+  obtain ⟨hn, hCond, hs⟩ := h
   rcases hs with ⟨hp, rfl, -⟩ | ⟨hp, rfl, -⟩ <;> omega
 
 lemma tensor_action_one_apply {p : ℕ} [Fact p.Prime] (ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ)
@@ -165,11 +165,11 @@ def thetaEtaModularForm {p s k : ℕ} [Fact p.Prime] {κ : (Fin 3 → ℤ) → �
       rintro _ ⟨γ, -, rfl⟩
       exact ⟨γ, rfl⟩
     refine (OnePoint.isBoundedAt_iff_forall_SL2Z (hc.mono hle)).mpr fun γ _ ↦ ?_
-    have hFun : (fun τ ↦ etaTwist κ s τ x) ∣[(k : ℤ)] γ =
+    have hSlash : (fun τ ↦ etaTwist κ s τ x) ∣[(k : ℤ)] γ =
         fun τ ↦ tensorAction ρ (Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)
           (etaTwist κ s τ) x := funext fun τ ↦ hSlash2 γ τ x
     change IsBoundedAtImInfty ((fun τ ↦ etaTwist κ s τ x) ∣[(k : ℤ)] γ)
-    rw [hFun]
+    rw [hSlash]
     simp only [tensorAction]
     exact (tendsto_finsetSum _ fun y _ ↦ (tendsto_qexp_constant_at_im_infty
       (Nat.cast_pos.mpr (Fact.out : p.Prime).pos) (ha y)).const_mul _).isBigO_one ℝ
@@ -198,20 +198,20 @@ theorem theta_eta_forms_of_transformation : ThetaEtaConstructionOfTransformation
     have := (coeffs_of_tendsto_div_q_param_pow (N := m) (L := 0) hp hd (by simp)).2
     exact sub_eq_zero.mp this
   obtain ⟨N, hN⟩ := twenty_four_dvd_of_admissible_params hθ
-  have hQuotientN : (n + s * p) / 24 = N := by omega
+  have hNDiv : (n + s * p) / 24 = N := by omega
   have hL : Tendsto (fun τ ↦ etaTwist κ s τ x / Periodic.qParam p τ ^ N) atImInfty (𝓝 (b x 0 : ℂ)) := by
     have h1 := (tendsto_qexp_constant_at_im_infty hp fun τ ↦ (hab x τ).2).mul (tendsto_eta_product_one.pow s)
     rw [one_pow, mul_one] at h1
     refine h1.congr fun τ ↦ ?_
-    have hqAux17 : Periodic.qParam (24 * p) τ ≠ 0 := Periodic.qParam_ne_zero _
-    have hqLower : Periodic.qParam 24 τ ≠ 0 := Periodic.qParam_ne_zero _
+    have hQNeZero : Periodic.qParam (24 * p) τ ≠ 0 := Periodic.qParam_ne_zero _
+    have hNeZero96 : Periodic.qParam 24 τ ≠ 0 := Periodic.qParam_ne_zero _
     rw [← qParam_theta_mul_eta_pow (Fact.out : p.Prime).pos hN, etaTwist, ModularForm.eta, mul_pow]
     field_simp
-  obtain ⟨hLow4, hlead⟩ := coeffs_of_tendsto_div_q_param_pow hp (fun τ ↦ (hab x τ).1) hL
+  obtain ⟨hLowCoeffZero2, hlead⟩ := coeffs_of_tendsto_div_q_param_pow hp (fun τ ↦ (hab x τ).1) hL
   refine ⟨F, fun τ ↦ rfl, fun m ↦ ⟨a x m, hcoeff m⟩, fun m hm ↦ ?_, ?_⟩
-  · rw [hcoeff, hLow4 m (hQuotientN ▸ hm)]
-  · rw [hQuotientN, hcoeff, hlead, hNonneg6 x]
+  · rw [hcoeff, hLowCoeffZero2 m (hNDiv ▸ hm)]
+  · rw [hNDiv, hcoeff, hlead, hNonneg6 x]
     exact ((Int.castAddHom ℂ).map_finsum_of_injective Int.cast_injective _).trans
       (finsum_congr fun v ↦ (Int.castAddHom ℂ).map_finsum_of_injective Int.cast_injective _)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

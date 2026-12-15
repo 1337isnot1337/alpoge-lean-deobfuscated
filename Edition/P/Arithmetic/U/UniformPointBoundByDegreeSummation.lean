@@ -34,7 +34,7 @@ end UniformPointBoundReduction
 
 open UniformPointBoundReduction in
 theorem uniform_bound_of_restricted_bound : UniformPointBoundReduction := by
-  intro hGaloisCompat hMin hExistsCoeff3 hResult2 hCount4 hMatchedGen B H δ hδ d F _ _ hF f
+  intro hGaloisCompat hMin hExistsCoeff hResult hCount2 hMatchedGen B H δ hδ d F _ _ hF f
   classical
   by_cases hf : f.preperiodicCountAtMost (2 * δ + 2)
   · exact preperiodicCountAtMost_mono hf (two_mul_degree_add_two_le_transform B δ d)
@@ -44,12 +44,12 @@ theorem uniform_bound_of_restricted_bound : UniformPointBoundReduction := by
   have hg2 : ¬ g.preperiodicCountAtMost (2 * δ + 2) := fun h => hf ((hGaloisCompat F δ f g M _ hfg).1 h)
   set E := IntermediateField.adjoin ℚ {t : F | g.isPreperiodic ![t, 1]}
   have hsub : ∀ t : F, g.isPreperiodic ![t, 1] → t ∈ E := fun t ht => IntermediateField.subset_adjoin ℚ _ ht
-  obtain ⟨c, hc, hcBound⟩ := hExistsCoeff3 F E.toSubfield δ g hsub hg2
-  obtain ⟨h, hh⟩ := hResult2 F E δ g c hc hcBound
+  obtain ⟨c, hc, hCoeff⟩ := hExistsCoeff F E.toSubfield δ g hsub hg2
+  obtain ⟨h, hh⟩ := hResult F E δ g c hc hCoeff
   have hnorm : h.MatchedGenerated := hMatchedGen F δ g c h hg hc hh
   have : NumberField E := NumberField.of_intermediateField E
-  have hFinrankPos : finrank ℚ E ≤ d := hF ▸ intermediateField_finrank_le E
+  have hDeg : finrank ℚ E ≤ d := hF ▸ intermediateField_finrank_le E
   have hCount : h.preperiodicCountAtMost (B δ (finrank ℚ E)) := H δ hδ (finrank ℚ E) E rfl h hnorm
-  exact preperiodicCountAtMost_mono (hCount4 F E δ g h c hc hh hsub _ hCount) (bound_le_transform_of_degree_le B hFinrankPos)
+  exact preperiodicCountAtMost_mono (hCount2 F E δ g h c hc hh hsub _ hCount) (bound_le_transform_of_degree_le B hDeg)
 
 end ArithmeticCore.UniformDegreeBound2.ExplicitInequalities2

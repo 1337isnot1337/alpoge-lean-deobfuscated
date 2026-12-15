@@ -31,31 +31,31 @@ lemma encard_le_twice_scaled_x_encard {F : Type} [Field F] (S : Set (F × F)) (f
     _ ≤ X.encard + X.encard := add_le_add (Set.encard_image_le _ _) (Set.encard_image_le _ _)
 
 theorem fixed_field_bound_of_small_mass : SmallMassImpliesFixedFieldBound := by
-  intro importedMixedShimuraHeightsProof facts d sum F _ _ c hd hc
-  obtain ⟨N₁, hN₁⟩ := exists_small_scaling_of_small_mass importedMixedShimuraHeightsProof sum 1 one_pos
-  obtain ⟨C, C', hImported⟩ := hN₁ d (Set.mem_singleton d)
+  intro hBase facts d sum F _ _ c hd hc
+  obtain ⟨N₁, hN₁⟩ := exists_small_scaling_of_small_mass hBase sum 1 one_pos
+  obtain ⟨C, C', hCBounds⟩ := hN₁ d (Set.mem_singleton d)
   obtain ⟨N₂, hN₂⟩ := sum 1 one_pos
   obtain ⟨C₂, hsum⟩ := hN₂ d (Set.mem_singleton d)
-  obtain ⟨LocalAlgebraicChart, hCBound, hh⟩ := importedMixedShimuraHeightsProof
+  obtain ⟨hHeightsFst, hHeightsSnd, hh⟩ := hBase
   obtain ⟨L, hL⟩ : ∃ L : ℝ, L = Real.log |(discr F : ℝ)| := ⟨_, rfl⟩
   obtain ⟨B₀, hB₀⟩ : ∃ B₀ : ℝ, B₀ = ht c + max 0 (C * (1 + L)) + C' := ⟨_, rfl⟩
   obtain ⟨B₁, hB₁⟩ : ∃ B₁ : ℝ, B₁ = B₀ + ht c + max 0 (C₂ * (1 + L)) + N₂ := ⟨_, rfl⟩
-  obtain ⟨B, hB⟩ := facts.2.1 d (LocalAlgebraicChart * (1 + B₀ + B₁))
+  obtain ⟨B, hB⟩ := facts.2.1 d (hHeightsFst * (1 + B₀ + B₁))
   refine ⟨max N₁ (N₂ + (B + B)), fun a b hΔ => ?_⟩
-  by_cases hUpper : (integralPointsAwayFrom a b c).encard ≤ N₁
-  · exact hUpper.trans (by exact_mod_cast le_max_left _ _)
-  obtain ⟨u, hu, hab⟩ := hImported F a b c hd hc hΔ (not_le.1 hUpper)
+  by_cases hNotLe10 : (integralPointsAwayFrom a b c).encard ≤ N₁
+  · exact hNotLe10.trans (by exact_mod_cast le_max_left _ _)
+  obtain ⟨u, hu, hab⟩ := hCBounds F a b c hd hc hΔ (not_le.1 hNotLe10)
   rw [← hL, one_mul] at hab
   have hab' : ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤ B₀ := by rw [hB₀]; exact hab
-  have hDeltaEq9 : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 = u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) := by ring
-  have hDeltaAux : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 ≠ 0 := by
-    rw [hDeltaEq9]; exact mul_ne_zero (pow_ne_zero _ hu) hΔ
-  have hDist8 : ∀ p ∈ integralPointsAwayFrom a b c, (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) +
+  have hDiscrScale : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 = u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) := by ring
+  have hDiscScaled : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 ≠ 0 := by
+    rw [hDiscrScale]; exact mul_ne_zero (pow_ne_zero _ hu) hΔ
+  have hScaledPoint : ∀ p ∈ integralPointsAwayFrom a b c, (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) +
       u ^ 6 * b ∧ weightedPointHeight2 (u ^ 4 * a) (u ^ 6 * b) (u ^ 2 * p.1) = weightedPointHeight2 a b p.1 := by
     intro p hp
-    have hReduction : (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) + u ^ 6 * b := by
+    have hOnCurve : (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) + u ^ 6 * b := by
       linear_combination u ^ 6 * hp.1
-    exact ⟨hReduction, (hh F a b p.1 p.2 hp.1 hΔ).2.2.1 u hu⟩
+    exact ⟨hOnCurve, (hh F a b p.1 p.2 hp.1 hΔ).2.2.1 u hu⟩
   have hsplit : integralPointsAwayFrom a b c ⊆ {p ∈ integralPointsAwayFrom a b c | B₁ < weightedPointHeight2 a b p.1} ∪
       {p ∈ integralPointsAwayFrom a b c | weightedPointHeight2 a b p.1 ≤ B₁} := fun p hp =>
     (lt_or_ge B₁ (weightedPointHeight2 a b p.1)).elim (fun h => Or.inl ⟨hp, h⟩) fun h => Or.inr ⟨hp, h⟩
@@ -68,28 +68,27 @@ theorem fixed_field_bound_of_small_mass : SmallMassImpliesFixedFieldBound := by
       rw [mul_left_cancel₀ (pow_ne_zero 2 hu) h.1, mul_left_cancel₀ (pow_ne_zero 3 hu) h.2]
     obtain ⟨p, hpT, hp⟩ := hsum F (u ^ 4 * a) (u ^ 6 * b) c
       ((fun p : F × F => (u ^ 2 * p.1, u ^ 3 * p.2)) '' {p ∈ integralPointsAwayFrom a b c | B₁ < weightedPointHeight2 a b p.1})
-      hd hc hDeltaAux (by
+      hd hc hDiscScaled (by
         rintro _ ⟨q, hq, rfl⟩
-        refine ⟨(hDist8 q hq.1).1, fun w h6 hc' ha hb hw => hq.1.2 w u h6 hc' ha hb ?_⟩
-        rwa [← hDeltaEq9])
+        refine ⟨(hScaledPoint q hq.1).1, fun w hUnitU hc' ha hb hw => hq.1.2 w u hUnitU hc' ha hb ?_⟩
+        rwa [← hDiscrScale])
       (by rw [hinj.encard_image]; exact not_le.1 hlt)
     obtain ⟨q, hq, rfl⟩ := hpT
     rw [← hL, one_mul] at hp
     dsimp only at hp
-    rw [(hDist8 q hq.1).2] at hp
+    rw [(hScaledPoint q hq.1).2] at hp
     have := hq.2
     linarith
   have hlo : {p ∈ integralPointsAwayFrom a b c | weightedPointHeight2 a b p.1 ≤ B₁}.encard ≤ B + B := by
-    refine (encard_le_twice_scaled_x_encard _ (fun x => x ^ 3 + a * x + b) {x : F | ht x ≤ LocalAlgebraicChart * (1 + B₀ + B₁)}
+    refine (encard_le_twice_scaled_x_encard _ (fun x => x ^ 3 + a * x + b) {x : F | ht x ≤ hHeightsFst * (1 + B₀ + B₁)}
       (pow_ne_zero 2 hu) fun p hp => ⟨hp.1.1, ?_⟩).trans (add_le_add (hB F hd.le) (hB F hd.le))
-    obtain ⟨hReduction, hw⟩ := hDist8 p hp.1
-    have h2 := ((hh F _ _ _ _ hReduction hDeltaAux).2.1)
+    obtain ⟨hOnCurve, hw⟩ := hScaledPoint p hp.1
+    have h2 := ((hh F _ _ _ _ hOnCurve hDiscScaled).2.1)
     rw [hw] at h2
-    have h3 : LocalAlgebraicChart * (1 + ht (u ^ 4 * a) + ht (u ^ 6 * b) + weightedPointHeight2 a b p.1) ≤
-        LocalAlgebraicChart * (1 + B₀ + B₁) :=
-      mul_le_mul_of_nonneg_left (by linarith [hp.2]) hCBound
+    have h3 : hHeightsFst * (1 + ht (u ^ 4 * a) + ht (u ^ 6 * b) + weightedPointHeight2 a b p.1) ≤ hHeightsFst * (1 + B₀ + B₁) :=
+      mul_le_mul_of_nonneg_left (by linarith [hp.2]) hHeightsSnd
     have := ht_nonneg4 (u ^ 3 * p.2)
-    show ht (u ^ 2 * p.1) ≤ LocalAlgebraicChart * (1 + B₀ + B₁)
+    show ht (u ^ 2 * p.1) ≤ hHeightsFst * (1 + B₀ + B₁)
     linarith
   calc (integralPointsAwayFrom a b c).encard
       ≤ {p ∈ integralPointsAwayFrom a b c | B₁ < weightedPointHeight2 a b p.1}.encard +

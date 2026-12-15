@@ -38,36 +38,36 @@ end unramified_transfer_assembly
 
 theorem unramified_transfer_assembly : IntegralPoleDataOfCharts := by
   intro b hFBound hRefinement F K _ _ _ _ g w O j hO hg ht hg0 T I hI hD
-  obtain ⟨ι, μ, O', B, hdisc, hOAux, hB, hSpan, hOff2, hfin, huAux⟩ := hD
+  obtain ⟨ι, μ, O', B, hdisc, hOAux, hB, hSpan, hEvalSmul, hfin, huAux⟩ := hD
   have e : O' = O.toSubring := Subring.ext fun a => (hOAux a).trans (hO a).symm
   subst e
-  obtain ⟨V, φ, hfoc, hV⟩ := hRefinement F K g w O j hO hg ht hg0 ι μ B hdisc hB hSpan hOff2
-  obtain ⟨hClosed4, -, -, -⟩ := hFBound F K g w O j hO hg ht V φ hfoc
+  obtain ⟨V, φ, hfoc, hV⟩ := hRefinement F K g w O j hO hg ht hg0 ι μ B hdisc hB hSpan hEvalSmul
+  obtain ⟨hFirstBound, -, -, -⟩ := hFBound F K g w O j hO hg ht V φ hfoc
   have hreg := (b.place_properties F K g j hg ht).1
   refine ⟨V, φ, hfoc, ?_⟩
   have hmem : ∀ c : integralClosureAdjoin O φ.1, j c.1 ∈ regularOff2 j := fun c =>
-    (hreg _).2 ⟨c.1, ((hClosed4 c.1).1 c.2).1, rfl⟩
-  have hPreserved2 : ∀ c : integralClosureAdjoin O φ.1, (⟨j c.1, hmem c⟩ : regularOff2 j) ∈ B := fun c =>
-    (hV c.1 _ rfl).2 ((hClosed4 c.1).1 c.2).2
-  let chart_reciprocal_coord : integralClosureAdjoin O φ.1 →+* B :=
-    { toFun := fun c => ⟨⟨j c.1, hmem c⟩, hPreserved2 c⟩
+    (hreg _).2 ⟨c.1, ((hFirstBound c.1).1 c.2).1, rfl⟩
+  have hMemB : ∀ c : integralClosureAdjoin O φ.1, (⟨j c.1, hmem c⟩ : regularOff2 j) ∈ B := fun c =>
+    (hV c.1 _ rfl).2 ((hFirstBound c.1).1 c.2).2
+  let closureHom : integralClosureAdjoin O φ.1 →+* B :=
+    { toFun := fun c => ⟨⟨j c.1, hmem c⟩, hMemB c⟩
       map_one' := by ext; simp
       map_mul' := fun x y => by ext; simp
       map_zero' := by ext; simp
       map_add' := fun x y => by ext; simp }
-  have hinj : Function.Injective chart_reciprocal_coord := fun x y hxy => by
+  have hinj : Function.Injective closureHom := fun x y hxy => by
     have := congrArg (fun z : B => z.1.1) hxy
     exact Subtype.ext (j.toRingHom.injective this)
-  have hsurj : Function.Surjective chart_reciprocal_coord := by
+  have hsurj : Function.Surjective closureHom := by
     intro z
     obtain ⟨f, hf, hfz⟩ := (hreg z.1.1).1 z.1.2
-    have hMapAux2 : f ∈ V := (hV f z.1 hfz).1 z.2
-    exact ⟨⟨f, (hClosed4 f).2 ⟨hf, hMapAux2⟩⟩, Subtype.ext (Subtype.ext hfz)⟩
-  let ψ := RingEquiv.ofBijective chart_reciprocal_coord ⟨hinj, hsurj⟩
+    have hfV : f ∈ V := (hV f z.1 hfz).1 z.2
+    exact ⟨⟨f, (hFirstBound f).2 ⟨hf, hfV⟩⟩, Subtype.ext (Subtype.ext hfz)⟩
+  let ψ := RingEquiv.ofBijective closureHom ⟨hinj, hsurj⟩
   let J : Ideal (integralClosureAdjoin O φ.1) := (I.comap B.val).comap (ψ : integralClosureAdjoin O φ.1 →+* B)
-  have hIndexJ : I.comap B.val = J.map (ψ : integralClosureAdjoin O φ.1 →+* B) :=
+  have hComapEq : I.comap B.val = J.map (ψ : integralClosureAdjoin O φ.1 →+* B) :=
     (Ideal.map_comap_of_surjective (ψ : integralClosureAdjoin O φ.1 →+* B) ψ.surjective _).symm
-  let Q := Ideal.quotientEquiv J (I.comap B.val) ψ hIndexJ
+  let Q := Ideal.quotientEquiv J (I.comap B.val) ψ hComapEq
   let e : O ≃+* O.toSubring :=
     { toFun := fun a => ⟨a.1, a.2⟩, invFun := fun a => ⟨a.1, a.2⟩,
       left_inv := fun _ => rfl, right_inv := fun _ => rfl,

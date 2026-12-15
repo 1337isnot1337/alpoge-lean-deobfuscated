@@ -17,7 +17,7 @@ section ArithmeticBounds3
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-private lemma deriv_mul_div_deriv (D : Derivation k K K) {u : K} (hEst : D u ≠ 0) (g : K) :
+private lemma deriv_mul_div_deriv (D : Derivation k K K) {u : K} (hDuNeZero : D u ≠ 0) (g : K) :
     D (u * g) / D u = g + u * (D g / D u) := by
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   field_simp
@@ -30,7 +30,7 @@ private lemma deriv_div_eq_inv_mul_sub (D : Derivation k K K) (r : K) {h : K} (h
   rw [e, add_sub_cancel_left, ← mul_assoc, inv_mul_cancel₀ h0, one_mul]
 
 private theorem normalized_deriv_mem_of_power_bound (D : Derivation k K K) (O : Subring K) (S : Set K) (u : K)
-    (hu : u ∈ O) (hEst : D u ≠ 0) (hSubring : S ⊆ O)
+    (hu : u ∈ O) (hDuNeZero : D u ≠ 0) (hSSubO : S ⊆ O)
     (hgen : ∀ f ∈ O, ∃ r ∈ S, ∃ h ∈ S, h ≠ 0 ∧ h⁻¹ ∈ O ∧ f = r / h)
     (hres : ∀ r ∈ S, ∃ q : k[X], (∃ g ∈ O, aeval r q = u * g) ∧ aeval r (derivative q) ≠ 0 ∧
       (aeval r (derivative q))⁻¹ ∈ O)
@@ -41,9 +41,9 @@ private theorem normalized_deriv_mem_of_power_bound (D : Derivation k K K) (O : 
     intro n hn
     have hS : ∀ r ∈ S, u ^ n * (D r / D u) ∈ O := by
       intro r hr
-      obtain ⟨q, ⟨g, hg, hqAux14⟩, hqPos2, hMemO2⟩ := hres r hr
-      have h2 := deriv_mul_div_deriv D hEst g
-      rw [← hqAux14, Derivation.map_aeval, smul_eq_mul] at h2
+      obtain ⟨q, ⟨g, hg, hgEq11⟩, hqProp, hqDeg⟩ := hres r hr
+      have h2 := deriv_mul_div_deriv D hDuNeZero g
+      rw [← hgEq11, Derivation.map_aeval, smul_eq_mul] at h2
       have e : u ^ n * (D r / D u) =
           (aeval r (derivative q))⁻¹ * (u ^ n * g + u ^ (n + 1) * (D g / D u)) := by
         have e2 : u ^ n * g + u ^ (n + 1) * (D g / D u) =
@@ -52,7 +52,7 @@ private theorem normalized_deriv_mem_of_power_bound (D : Derivation k K K) (O : 
         rw [e2]
         field_simp
       rw [e]
-      exact O.mul_mem hMemO2 (O.add_mem (O.mul_mem (O.pow_mem hu n) hg) (hn g hg))
+      exact O.mul_mem hqDeg (O.add_mem (O.mul_mem (O.pow_mem hu n) hg) (hn g hg))
     intro f hf
     obtain ⟨r, hr, h, hh, h0, hinv, rfl⟩ := hgen f hf
     have e : u ^ n * (D (r / h) / D u) =
@@ -61,8 +61,8 @@ private theorem normalized_deriv_mem_of_power_bound (D : Derivation k K K) (O : 
       field_simp
     rw [e]
     exact O.sub_mem (O.mul_mem hinv (hS r hr))
-      (O.mul_mem (O.mul_mem (O.mul_mem (hSubring hr) hinv) hinv) (hS h hh))
-  have imported_bound_spec : ∀ j : ℕ, ∀ f ∈ O, u ^ (N - j) * (D f / D u) ∈ O := by
+      (O.mul_mem (O.mul_mem (O.mul_mem (hSSubO hr) hinv) hinv) (hS h hh))
+  have hDerivMem : ∀ j : ℕ, ∀ f ∈ O, u ^ (N - j) * (D f / D u) ∈ O := by
     intro j
     induction j with
     | zero => simpa using hN
@@ -75,7 +75,7 @@ private theorem normalized_deriv_mem_of_power_bound (D : Derivation k K K) (O : 
         rw [e]
         exact ih
   intro f hf
-  simpa using imported_bound_spec N f hf
+  simpa using hDerivMem N f hf
 
 end ArithmeticBounds3
 
@@ -154,11 +154,11 @@ private theorem inv_transcendental_not_isIntegral {t : K} (ht : Transcendental k
   obtain ⟨g, hg⟩ := hy2
   change aeval t g = (y : K) at hg
   have hy' : (y : K) = t⁻¹ := congrArg Subtype.val hy
-  have hRoot5 : aeval t (X * g - 1) = 0 := by
+  have hAevalZero : aeval t (X * g - 1) = 0 := by
     rw [map_sub, map_mul, aeval_X, map_one, hg, hy', mul_inv_cancel₀ ht.ne_zero, sub_self]
   have h0 : X * g - 1 = 0 := by
     by_contra hNonzero
-    exact ht ⟨_, hNonzero, hRoot5⟩
+    exact ht ⟨_, hNonzero, hAevalZero⟩
   simpa using congrArg (coeff · 0) h0
 
 private theorem exists_dedekind_integral_closure [CharZero k] (hK : IsCurveFunctionField k K) {t : K}
@@ -175,10 +175,10 @@ private theorem exists_dedekind_integral_closure [CharZero k] (hK : IsCurveFunct
   have : FiniteDimensional k⟮t⟯ K := finiteDimensional_adjoin_transcendental hK ht
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   have : Algebra.IsSeparable k⟮t⟯ K := Algebra.IsAlgebraic.isSeparable_of_perfectField
-  have hClosure19 : IsDedekindDomain (integralClosure A K) := integralClosure.isDedekindDomain A k⟮t⟯ K
-  have hRatioBound : IsFractionRing (integralClosure A K) K :=
+  have hDedekind2 : IsDedekindDomain (integralClosure A K) := integralClosure.isDedekindDomain A k⟮t⟯ K
+  have hFractionRing2 : IsFractionRing (integralClosure A K) K :=
     integralClosure.isFractionRing_of_finite_extension k⟮t⟯ K
-  refine ⟨(integralClosure A K).restrictScalars k, fun f => Iff.rfl, hClosure19, hRatioBound, ?_, ?_⟩
+  refine ⟨(integralClosure A K).restrictScalars k, fun f => Iff.rfl, hDedekind2, hFractionRing2, ?_, ?_⟩
   · rw [← Subalgebra.fg_iff_finiteType]
     refine ⟨insert t (Finset.univ.image ω), ?_⟩
     apply le_antisymm
@@ -198,11 +198,11 @@ private theorem exists_dedekind_integral_closure [CharZero k] (hK : IsCurveFunct
       · exact Algebra.subset_adjoin (Finset.mem_coe.mpr
           (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _))))
   · rintro p hp rfl
-    have hField : IsField ((integralClosure A K).restrictScalars k) :=
+    have hIsField : IsField ((integralClosure A K).restrictScalars k) :=
       Ring.isField_iff_maximal_bot.mpr hp
-    have htReal : t ∈ (integralClosure A K).restrictScalars k :=
+    have htMem : t ∈ (integralClosure A K).restrictScalars k :=
       isIntegral_algebraMap (R := A) (x := (⟨t, Algebra.self_mem_adjoin_singleton k t⟩ : A))
-    obtain ⟨b, hb⟩ := hField.mul_inv_cancel (a := ⟨t, htReal⟩)
+    obtain ⟨b, hb⟩ := hIsField.mul_inv_cancel (a := ⟨t, htMem⟩)
       (by intro h; exact ht.ne_zero (congrArg Subtype.val h))
     have hbt : (b : K) = t⁻¹ :=
       (inv_eq_of_mul_eq_one_right (congrArg Subtype.val hb)).symm
@@ -234,7 +234,7 @@ private theorem exists_local_valuation_uniformizer (R : Subalgebra k K) [IsDedek
   have : IsDiscreteValuationRing L :=
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain R hp L
   have hcoe : ∀ r : R, ((algebraMap R L r : L) : K) = (r : K) := fun r => rfl
-  have hSizeAux : ∀ r : R, (r : K) ∈ L := fun r => (algebraMap R L r).2
+  have hRMem : ∀ r : R, (r : K) ∈ L := fun r => (algebraMap R L r).2
   let O : ValuationSubring K :=
     { L.toSubring with
       mem_or_inv_mem' := fun x => by
@@ -245,7 +245,7 @@ private theorem exists_local_valuation_uniformizer (R : Subalgebra k K) [IsDedek
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible L
   have hmax : IsLocalRing.maximalIdeal L = Ideal.span {ϖ} :=
     (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).1 hϖ
-  have hDivEq2 : ∀ y : L, ¬ IsUnit y → ∃ g : L, y = ϖ * g := by
+  have hNonUnitDvd : ∀ y : L, ¬ IsUnit y → ∃ g : L, y = ϖ * g := by
     intro y hy
     have : y ∈ Ideal.span {ϖ} := hmax ▸ (IsLocalRing.mem_maximalIdeal y).2 hy
     obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.1 this
@@ -254,40 +254,40 @@ private theorem exists_local_valuation_uniformizer (R : Subalgebra k K) [IsDedek
     intro h hh
     rw [hO, hL, mem_field_localization_iff]
     exact ⟨1, h, hh, by simp⟩
-  have hVarpiPos : (ϖ : K) ≠ 0 := fun h => hϖ.ne_zero (Subtype.ext h)
-  refine ⟨O, fun c => ?_, fun r => hSizeAux r, hinv, fun f hf => ?_, (ϖ : K), ϖ.2, hVarpiPos, ?_, ?_, ?_, ?_⟩
+  have hPiNeZero : (ϖ : K) ≠ 0 := fun h => hϖ.ne_zero (Subtype.ext h)
+  refine ⟨O, fun c => ?_, fun r => hRMem r, hinv, fun f hf => ?_, (ϖ : K), ϖ.2, hPiNeZero, ?_, ?_, ?_, ?_⟩
   · rw [hO]
-    simpa using hSizeAux (algebraMap k R c)
+    simpa using hRMem (algebraMap k R c)
   · rw [hO, hL, mem_field_localization_iff] at hf
     obtain ⟨a, s, hs, rfl⟩ := hf
     exact ⟨a, s, hs, by rw [div_eq_mul_inv]; rfl⟩
   · intro h
     apply hϖ.not_isUnit
-    exact ⟨⟨ϖ, ⟨(ϖ : K)⁻¹, h⟩, Subtype.ext (by simp [hVarpiPos]), Subtype.ext (by simp [hVarpiPos])⟩, rfl⟩
+    exact ⟨⟨ϖ, ⟨(ϖ : K)⁻¹, h⟩, Subtype.ext (by simp [hPiNeZero]), Subtype.ext (by simp [hPiNeZero])⟩, rfl⟩
   · intro f hf hf'
-    obtain ⟨g, hg⟩ := hDivEq2 ⟨f, hf⟩ fun hu => hf' (by
+    obtain ⟨g, hg⟩ := hNonUnitDvd ⟨f, hf⟩ fun hu => hf' (by
       obtain ⟨v, hWitness⟩ := hu
       have hfv : f = ((v : L) : K) := by rw [hWitness]
-      have hVControl : ((v : L) : K) * (((v⁻¹ : Lˣ) : L) : K) = 1 := by
+      have hMulInv18 : ((v : L) : K) * (((v⁻¹ : Lˣ) : L) : K) = 1 := by
         rw [← Subalgebra.coe_mul, Units.mul_inv, Subalgebra.coe_one]
       have : f⁻¹ = ((v⁻¹ : Lˣ) : L) := by
         rw [hfv]
-        exact (eq_inv_of_mul_eq_one_right hVControl).symm
+        exact (eq_inv_of_mul_eq_one_right hMulInv18).symm
       exact this ▸ (((v⁻¹ : Lˣ) : L)).2)
     exact ⟨g, g.2, by simpa using congrArg Subtype.val hg⟩
   · intro x
     obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := L) x
-    have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-    obtain ⟨n, v, hWitness⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hNonneg6 hϖ
+    have hbNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
+    obtain ⟨n, v, hWitness⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hbNe hϖ
     refine ⟨n, ?_⟩
-    have hVControl : ((v : L) : K) * (((v⁻¹ : Lˣ) : L) : K) = 1 := by
+    have hMulInv18 : ((v : L) : K) * (((v⁻¹ : Lˣ) : L) : K) = 1 := by
       rw [← Subalgebra.coe_mul, Units.mul_inv, Subalgebra.coe_one]
     have : (ϖ : K) ^ n * (algebraMap L K a / algebraMap L K b) =
         ((a * ((v⁻¹ : Lˣ) : L) : L) : K) := by
       change (ϖ : K) ^ n * ((a : K) / (b : K)) = _
       rw [hWitness, Subalgebra.coe_mul, Subalgebra.coe_mul, Subalgebra.coe_pow]
-      have hNz2 : ((v : L) : K) ≠ 0 := fun h => by simp [h] at hVControl
-      rw [eq_inv_of_mul_eq_one_right hVControl]
+      have hvNe : ((v : L) : K) ≠ 0 := fun h => by simp [h] at hMulInv18
+      rw [eq_inv_of_mul_eq_one_right hMulInv18]
       field_simp
     rw [this]
     exact Subtype.property _
@@ -301,28 +301,28 @@ private theorem exists_local_valuation_uniformizer (R : Subalgebra k K) [IsDedek
     have hint : IsIntegral k (Ideal.Quotient.mk p r) := Algebra.IsIntegral.isIntegral _
     set q := minpoly k (Ideal.Quotient.mk p r)
     have hsep : q.Separable := (minpoly.irreducible hint).separable
-    have hAuxBound6 : ∀ P : k[X], Ideal.Quotient.mk p (aeval r P) = aeval (Ideal.Quotient.mk p r) P := by
+    have hQuotAeval : ∀ P : k[X], Ideal.Quotient.mk p (aeval r P) = aeval (Ideal.Quotient.mk p r) P := by
       intro P
       rw [← Ideal.Quotient.mkₐ_eq_mk k, Polynomial.aeval_algHom_apply]
     have hq : aeval r q ∈ p := by
-      rw [← Ideal.Quotient.eq_zero_iff_mem, hAuxBound6]
+      rw [← Ideal.Quotient.eq_zero_iff_mem, hQuotAeval]
       exact minpoly.aeval k _
     have hq' : aeval r (derivative q) ∉ p := by
-      rw [← Ideal.Quotient.eq_zero_iff_mem, hAuxBound6]
+      rw [← Ideal.Quotient.eq_zero_iff_mem, hQuotAeval]
       exact hsep.aeval_derivative_ne_zero (minpoly.aeval k _)
-    have hVal2 : ∀ P : k[X], aeval (r : K) P = ((aeval r P : R) : K) := fun P =>
+    have hAevalCoe : ∀ P : k[X], aeval (r : K) P = ((aeval r P : R) : K) := fun P =>
       Polynomial.aeval_algHom_apply R.val r P
     refine ⟨q, ?_, ?_, ?_⟩
-    · have hUnit : ¬ IsUnit (algebraMap R L (aeval r q)) := by
+    · have hNotUnit : ¬ IsUnit (algebraMap R L (aeval r q)) := by
         rw [IsLocalization.AtPrime.isUnit_to_map_iff L p]
         exact fun h => h hq
-      obtain ⟨g, hg⟩ := hDivEq2 _ hUnit
+      obtain ⟨g, hg⟩ := hNonUnitDvd _ hNotUnit
       refine ⟨g, g.2, ?_⟩
-      rw [hVal2, ← hcoe, hg, Subalgebra.coe_mul]
-    · rw [hVal2]
+      rw [hAevalCoe, ← hcoe, hg, Subalgebra.coe_mul]
+    · rw [hAevalCoe]
       intro h
       exact hq' (by rw [show aeval r (derivative q) = 0 from Subtype.ext h]; exact p.zero_mem)
-    · rw [hVal2]
+    · rw [hAevalCoe]
       exact hinv _ hq'
 
 end IndexSet
@@ -341,35 +341,35 @@ private theorem mul_three_mem_span_triple_products {ι : Type} (O : ValuationSub
   exact ⟨(i, j, l), rfl⟩
 
 theorem basis_derivative_triple_product_span : WronskianExpansion := by
-  intro k K _ _ _ _ t m ω D s s' hK ht hDNe hω hs hs'
+  intro k K _ _ _ _ t m ω D s s' hK ht hDeriv hω hs hs'
   set e : Option (Fin (m + 1)) → K := fun j => j.elim 1 fun l' => D (ω l') with he
-  obtain ⟨R, hR, hDedekind, hFractionRing, hNormBound3, hbot⟩ := exists_dedekind_integral_closure hK ht ω hω
-  have hA4 : ∀ q : k[X], aeval t q ∈ R := fun q => (hR _).2 (by
+  obtain ⟨R, hR, hDedekind, hFractionRing, hNormBound, hbot⟩ := exists_dedekind_integral_closure hK ht ω hω
+  have hAevalMem : ∀ q : k[X], aeval t q ∈ R := fun q => (hR _).2 (by
     have hq : aeval t q ∈ Algebra.adjoin k {t} := Polynomial.aeval_mem_adjoin_singleton k t
     exact isIntegral_algebraMap (x := (⟨_, hq⟩ : Algebra.adjoin k {t})))
-  have hOmegaMem8 : ∀ l, ω l ∈ R := fun l => (hR _).2 ((hω _).2 ⟨Pi.single l 1, by
+  have hOmegaMem : ∀ l, ω l ∈ R := fun l => (hR _).2 ((hω _).2 ⟨Pi.single l 1, by
     simp [Pi.single_apply]⟩)
-  have hDAux8 : ∀ O : ValuationSubring K, (∀ r : R, (r : K) ∈ O) → ∀ r ∈ R,
+  have hValSubring : ∀ O : ValuationSubring K, (∀ r : R, (r : K) ∈ O) → ∀ r ∈ R,
       D r ∈ Submodule.span O (Set.range e) := by
-    intro O hIndepAux r hr
+    intro O hGenMem13 r hr
     obtain ⟨c, rfl⟩ := (hω r).1 ((hR r).1 hr)
     have hmem : ∀ x ∈ O, ∀ j, x * e j ∈ Submodule.span O (Set.range e) := fun x hx j =>
       Submodule.smul_mem _ (⟨x, hx⟩ : O) (Submodule.subset_span ⟨j, rfl⟩)
     rw [map_sum]
     refine Submodule.sum_mem _ fun l _ => ?_
-    have h1 := hmem _ (hIndepAux ⟨_, hA4 (c l)⟩) (some l)
-    have h2 := hmem _ (mul_mem (hIndepAux ⟨_, hOmegaMem8 l⟩) (hIndepAux ⟨_, hA4 (derivative (c l))⟩)) none
+    have h1 := hmem _ (hGenMem13 ⟨_, hAevalMem (c l)⟩) (some l)
+    have h2 := hmem _ (mul_mem (hGenMem13 ⟨_, hOmegaMem l⟩) (hGenMem13 ⟨_, hAevalMem (derivative (c l))⟩)) none
     have h3 : D (aeval t (c l) * ω l) =
         aeval t (c l) * e (some l) + ω l * aeval t (derivative (c l)) * e none := by
-      simp [e, Derivation.leibniz, Derivation.map_aeval, hDNe]
+      simp [e, Derivation.leibniz, Derivation.map_aeval, hDeriv]
     rw [h3]
     exact Submodule.add_mem _ h1 h2
   have := hDedekind
   have := hFractionRing
-  have := hNormBound3
-  set htPos2 := tripleProduct e with htp
-  set HasUniformBound := s * D s' - s' * D s with hWr
-  suffices hW : HasUniformBound ∈ Submodule.span R (Set.range htPos2) by
+  have := hNormBound
+  set topPair := tripleProduct e with htp
+  set wronsk := s * D s' - s' * D s with hWr
+  suffices hW : wronsk ∈ Submodule.span R (Set.range topPair) by
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 hW
     choose c hc using fun i => (hω (a i)).1 ((hR _).1 (a i).2)
     refine ⟨fun l i => c i l, ?_⟩
@@ -377,55 +377,55 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
     simp only [Subalgebra.smul_def, smul_eq_mul, hc, Finset.sum_mul]
     rw [Finset.sum_comm]
   by_contra hW
-  set M := Submodule.span R (Set.range htPos2) with hM
-  let I : Ideal R := M.comap (LinearMap.toSpanSingleton R K HasUniformBound)
+  set M := Submodule.span R (Set.range topPair) with hM
+  let I : Ideal R := M.comap (LinearMap.toSpanSingleton R K wronsk)
   have hI : I ≠ ⊤ := by
     intro h
     apply hW
     have h1 : (1 : R) ∈ I := h ▸ Submodule.mem_top
     simpa [I] using h1
-  obtain ⟨p, hpPow, hIp⟩ := Ideal.exists_le_maximal I hI
-  have := hpPow
-  obtain ⟨O, hConstantsIntegral, hIndepAux, hinv, hgen, u, huMem2, hu0, hInvMem22, hDivEq2, hMinBound, hres⟩ :=
-    exists_local_valuation_uniformizer R p (hbot p hpPow)
-  suffices hloc : ∃ h : R, h ∉ p ∧ (h : K) * HasUniformBound ∈ M by
+  obtain ⟨p, hpMax, hIp⟩ := Ideal.exists_le_maximal I hI
+  have := hpMax
+  obtain ⟨O, hConstantsIntegral, hGenMem13, hinv, hgen, u, huMem, hu0, hInvMem, hNonUnitDvd, hMinBound, hres⟩ :=
+    exists_local_valuation_uniformizer R p (hbot p hpMax)
+  suffices hloc : ∃ h : R, h ∉ p ∧ (h : K) * wronsk ∈ M by
     obtain ⟨h, hp, hh⟩ := hloc
     exact hp (hIp (by simpa [I, Subalgebra.smul_def] using hh))
   have hNonzero : ∀ h : R, h ∉ p → (h : K) ≠ 0 := fun h hp h0 => hp (by
     have : h = 0 := Subtype.ext h0
     rw [this]
     exact p.zero_mem)
-  have htMemO : t ∈ O := by simpa using hIndepAux ⟨_, hA4 X⟩
-  have hWMem3 : 1 + t * u ∈ O := add_mem (one_mem O) (mul_mem htMemO huMem2)
-  obtain ⟨v, w, hwMem9, hw0, hwInvMem, hvw, hDSpec⟩ : ∃ v w : K, w ∈ O ∧ w ≠ 0 ∧ w⁻¹ ∈ O ∧ v = u * w ∧
+  have htO : t ∈ O := by simpa using hGenMem13 ⟨_, hAevalMem X⟩
+  have hOnePlusMem : 1 + t * u ∈ O := add_mem (one_mem O) (mul_mem htO huMem)
+  obtain ⟨v, w, hwMem9, hw0, hwInvMem, hvw, hvProps⟩ : ∃ v w : K, w ∈ O ∧ w ≠ 0 ∧ w⁻¹ ∈ O ∧ v = u * w ∧
       D v ≠ 0 := by
     by_cases h : D u = 0
     · have hw0 : 1 + t * u ≠ 0 := by
         intro h0
-        apply hInvMem22
+        apply hInvMem
         have : u⁻¹ = -t := by
           field_simp
           linear_combination h0
         rw [this]
-        exact neg_mem htMemO
-      refine ⟨u * (1 + t * u), 1 + t * u, hWMem3, hw0, ?_, rfl, ?_⟩
+        exact neg_mem htO
+      refine ⟨u * (1 + t * u), 1 + t * u, hOnePlusMem, hw0, ?_, rfl, ?_⟩
       · by_contra hc
-        obtain ⟨g, hg, hgu⟩ := hDivEq2 _ hWMem3 hc
-        apply hInvMem22
+        obtain ⟨g, hg, hgu⟩ := hNonUnitDvd _ hOnePlusMem hc
+        apply hInvMem
         have : u⁻¹ = g - t := by
           field_simp
           linear_combination hgu
         rw [this]
-        exact sub_mem hg htMemO
-      · simp [Derivation.leibniz, h, hDNe, hu0]
+        exact sub_mem hg htO
+      · simp [Derivation.leibniz, h, hDeriv, hu0]
     · exact ⟨u, 1, (one_mem O), one_ne_zero, by simp, by ring, h⟩
-  have hValuation7 : v ∈ O := hvw ▸ mul_mem huMem2 hwMem9
+  have hvMem : v ∈ O := hvw ▸ mul_mem huMem hwMem9
   have hExistsPoly : ∀ r : R, ∃ q : k[X], (∃ g ∈ O, aeval (r : K) q = v * g) ∧
       aeval (r : K) (derivative q) ≠ 0 ∧ (aeval (r : K) (derivative q))⁻¹ ∈ O := by
     intro r
-    obtain ⟨q, ⟨g, hg, hqAux14⟩, h1, h2⟩ := hres r
+    obtain ⟨q, ⟨g, hg, hgEq11⟩, h1, h2⟩ := hres r
     refine ⟨q, ⟨w⁻¹ * g, mul_mem hwInvMem hg, ?_⟩, h1, h2⟩
-    rw [hqAux14, hvw]
+    rw [hgEq11, hvw]
     field_simp
   have hClearDenominators6 : ∀ x : K, ∃ N : ℕ, v ^ N * x ∈ O := by
     intro x
@@ -434,18 +434,18 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
     have : v ^ N * x = w ^ N * (u ^ N * x) := by rw [hvw]; ring
     rw [this]
     exact mul_mem (pow_mem hwMem9 N) hN
-  have hOff2 : ∀ a ∈ O, ∀ x ∈ Submodule.span O (Set.range e),
+  have hSpanMul : ∀ a ∈ O, ∀ x ∈ Submodule.span O (Set.range e),
       a * x ∈ Submodule.span O (Set.range e) := fun a ha x hx =>
     Submodule.smul_mem _ (⟨a, ha⟩ : O) hx
-  have hStandard : ∀ f ∈ O, D f ∈ Submodule.span O (Set.range e) := by
+  have hDSpan : ∀ f ∈ O, D f ∈ Submodule.span O (Set.range e) := by
     intro f hf
     obtain ⟨r, h, hp, rfl⟩ := hgen f hf
     have hi := hinv h hp
     rw [Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, mul_sub, ← mul_assoc,
       ← mul_assoc]
     exact Submodule.sub_mem _
-      (hOff2 _ (mul_mem (pow_mem hi 2) (hIndepAux h)) _ (hDAux8 O hIndepAux _ r.2))
-      (hOff2 _ (mul_mem (pow_mem hi 2) (hIndepAux r)) _ (hDAux8 O hIndepAux _ h.2))
+      (hSpanMul _ (mul_mem (pow_mem hi 2) (hGenMem13 h)) _ (hValSubring O hGenMem13 _ r.2))
+      (hSpanMul _ (mul_mem (pow_mem hi 2) (hGenMem13 r)) _ (hValSubring O hGenMem13 _ h.2))
   have hbound : ∃ N : ℕ, ∀ f ∈ O, v ^ N * (D f / D v) ∈ O := by
     choose N hN using fun j => hClearDenominators6 (e j / D v)
     refine ⟨∑ j, N j, fun f hf => ?_⟩
@@ -459,7 +459,7 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
         have : v ^ (∑ j, N j) = v ^ (∑ j, N j - N j) * v ^ N j := by
           rw [← pow_add, Nat.sub_add_cancel hle]
         rw [this, mul_assoc]
-        exact mul_mem (pow_mem hValuation7 _) (hN j)
+        exact mul_mem (pow_mem hvMem _) (hN j)
       | zero => simp
       | add x y _ _ hx hy =>
         rw [add_div, mul_add]
@@ -470,9 +470,9 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
           ring
         rw [this]
         exact mul_mem a.2 hx
-    exact key _ (hStandard f hf)
-  have hδ : ∀ f ∈ O, D f / D v ∈ O := normalized_deriv_mem_of_power_bound D O.toSubring {x | x ∈ R} v hValuation7 hDSpec
-    (fun x hx => hIndepAux ⟨x, hx⟩)
+    exact key _ (hDSpan f hf)
+  have hδ : ∀ f ∈ O, D f / D v ∈ O := normalized_deriv_mem_of_power_bound D O.toSubring {x | x ∈ R} v hvMem hvProps
+    (fun x hx => hGenMem13 ⟨x, hx⟩)
     (fun f hf => by
       obtain ⟨r, h, hp, rfl⟩ := hgen f hf
       exact ⟨r, r.2, h, h.2, hNonzero h hp, hinv h hp, rfl⟩)
@@ -493,25 +493,25 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
       (fun a y _ hy => by
         rw [LinearMap.map_smul_of_tower, Algebra.smul_def, mul_div_assoc]
         exact mul_mem (hConstantsIntegral a) hy) hx'
-    simpa [Derivation.liftKaehlerDifferential_comp_D, hDNe] using key
+    simpa [Derivation.liftKaehlerDifferential_comp_D, hDeriv] using key
   obtain ⟨σ, hσ⟩ : ∃ σ, σ = s / D v := ⟨_, rfl⟩
   obtain ⟨σ', hσ'⟩ : ∃ σ', σ' = s' / D v := ⟨_, rfl⟩
-  have hSigmaMem6 : σ ∈ O := hσ ▸ hreg s hs
+  have hSigmaMem : σ ∈ O := hσ ▸ hreg s hs
   have hSigmaPrimeMem : σ' ∈ O := hσ' ▸ hreg s' hs'
-  have hWEq10 : HasUniformBound = (σ * (D σ' / D v) - σ' * (D σ / D v)) * (D v * D v * D v) := by
+  have hWronskEq : wronsk = (σ * (D σ' / D v) - σ' * (D σ / D v)) * (D v * D v * D v) := by
     have hs1 : s = σ * D v := by rw [hσ]; field_simp
-    have hSqrtLe4 : s' = σ' * D v := by rw [hσ']; field_simp
-    rw [hWr, hs1, hSqrtLe4]
+    have hsPrime : s' = σ' * D v := by rw [hσ']; field_simp
+    rw [hWr, hs1, hsPrime]
     simp only [Derivation.leibniz, smul_eq_mul]
     field_simp
     ring
-  have hIneq2 := mul_three_mem_span_triple_products O e (hStandard v hValuation7) (hStandard v hValuation7) (hStandard v hValuation7)
-  have hWIntegral2 : HasUniformBound ∈ Submodule.span O (Set.range htPos2) := by
-    rw [hWEq10]
-    exact Submodule.smul_mem _ (⟨_, sub_mem (mul_mem hSigmaMem6 (hδ σ' hSigmaPrimeMem))
-      (mul_mem hSigmaPrimeMem (hδ σ hSigmaMem6))⟩ : O) hIneq2
-  have hp1 : (1 : R) ∉ p := fun h1 => hpPow.ne_top ((Ideal.eq_top_iff_one _).2 h1)
-  have hEvalFamily : ∀ x ∈ Submodule.span O (Set.range htPos2), ∃ h : R, h ∉ p ∧ (h : K) * x ∈ M := by
+  have hSpanAux := mul_three_mem_span_triple_products O e (hDSpan v hvMem) (hDSpan v hvMem) (hDSpan v hvMem)
+  have hWronskSpan : wronsk ∈ Submodule.span O (Set.range topPair) := by
+    rw [hWronskEq]
+    exact Submodule.smul_mem _ (⟨_, sub_mem (mul_mem hSigmaMem (hδ σ' hSigmaPrimeMem))
+      (mul_mem hSigmaPrimeMem (hδ σ hSigmaMem))⟩ : O) hSpanAux
+  have hp1 : (1 : R) ∉ p := fun h1 => hpMax.ne_top ((Ideal.eq_top_iff_one _).2 h1)
+  have hLocalize : ∀ x ∈ Submodule.span O (Set.range topPair), ∃ h : R, h ∉ p ∧ (h : K) * x ∈ M := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx => exact ⟨1, hp1, by simpa using Submodule.subset_span hx⟩
@@ -519,7 +519,7 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
     | add x y _ _ hx hy =>
       obtain ⟨a, ha, hax⟩ := hx
       obtain ⟨b, hb, hby⟩ := hy
-      refine ⟨a * b, fun hab => (hpPow.isPrime.mem_or_mem hab).elim ha hb, ?_⟩
+      refine ⟨a * b, fun hab => (hpMax.isPrime.mem_or_mem hab).elim ha hb, ?_⟩
       have : ((a * b : R) : K) * (x + y) = b • ((a : K) * x) + a • ((b : K) * y) := by
         simp only [Subalgebra.smul_def, smul_eq_mul, MulMemClass.coe_mul]
         ring
@@ -528,14 +528,14 @@ theorem basis_derivative_triple_product_span : WronskianExpansion := by
     | smul c x _ hx =>
       obtain ⟨a, ha, hax⟩ := hx
       obtain ⟨r, h, hp, hc⟩ := hgen c c.2
-      refine ⟨h * a, fun hUpperBound10 => (hpPow.isPrime.mem_or_mem hUpperBound10).elim hp ha, ?_⟩
+      refine ⟨h * a, fun hMemProd => (hpMax.isPrime.mem_or_mem hMemProd).elim hp ha, ?_⟩
       have : ((h * a : R) : K) * (c • x) = r • ((a : K) * x) := by
         rw [show c • x = (c : K) * x from rfl, hc, Subalgebra.smul_def, smul_eq_mul,
           MulMemClass.coe_mul]
         field_simp [hNonzero h hp]
       rw [this]
       exact M.smul_mem _ hax
-  exact hEvalFamily HasUniformBound hWIntegral2
+  exact hLocalize wronsk hWronskSpan
 end Main
 
 end ArithmeticResults.Curves2

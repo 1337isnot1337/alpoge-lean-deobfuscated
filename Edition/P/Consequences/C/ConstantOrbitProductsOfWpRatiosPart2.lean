@@ -42,9 +42,9 @@ theorem wp_ratio_orbit_product_constant (hS : orbitPolynomialIntegral) (hIndexJ 
       c ≠ 0 ∧ y ∈ cyclotomicIntegers p ∧ c * y = (p : ℂ) ^ m ∧
       ∀ τ, (∏ x ∈ s, (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) ^ k = c := by
   classical
-  obtain ⟨s, k, c, has_transfer, hk, hs, hc⟩ := exists_wp_ratio_prod_pow_constant hS hIndexJ p a b ha hb hab hab'
+  obtain ⟨s, k, c, hProdConst, hk, hs, hc⟩ := exists_wp_ratio_prod_pow_constant hS hIndexJ p a b ha hb hab hab'
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hExp : ∀ x : (Fin 2 → ZMod p) × (Fin 2 → ZMod p), ∃ (β : PowerSeries ℂ) (r m : ℕ) (y : ℂ),
+  have hLocalExpansion : ∀ x : (Fin 2 → ZMod p) × (Fin 2 → ZMod p), ∃ (β : PowerSeries ℂ) (r m : ℕ) (y : ℂ),
       x ∈ s → (∀ n, PowerSeries.coeff n β ∈ cyclotomicIntegers p) ∧
         hasShiftedQExpansion p (2 * p) (fun τ => (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) β ∧
         y ∈ cyclotomicIntegers p ∧ (∀ N < r, PowerSeries.coeff N β = 0) ∧
@@ -55,7 +55,7 @@ theorem wp_ratio_orbit_product_constant (hS : orbitPolynomialIntegral) (hIndexJ 
       obtain ⟨β, r, m, y, H⟩ := exists_cyclotomic_q_expansion_wp_ratio p x.1 x.2 h1 h2 h3 h4
       exact ⟨β, r, m, y, fun _ => H⟩
     · exact ⟨0, 0, 0, 0, fun h => absurd h hx⟩
-  choose β r m y hβ using hExp
+  choose β r m y hβ using hLocalExpansion
   have hfac : ∀ x, ∃ γ : PowerSeries ℂ, x ∈ s → β x = PowerSeries.X ^ r x * γ := by
     intro x
     by_cases hx : x ∈ s
@@ -69,7 +69,7 @@ theorem wp_ratio_orbit_product_constant (hS : orbitPolynomialIntegral) (hIndexJ 
     have := PowerSeries.coeff_X_pow_mul (γ x) (r x) 0
     rw [zero_add] at this
     exact this.symm
-  have hNonzero : ∀ x ∈ s, PowerSeries.coeff (r x) (β x) ≠ 0 := by
+  have hLeadingCoeffNe : ∀ x ∈ s, PowerSeries.coeff (r x) (β x) ≠ 0 := by
     intro x hx h0
     have := (hβ x hx).2.2.2.2
     rw [h0, zero_mul] at this
@@ -80,38 +80,38 @@ theorem wp_ratio_orbit_product_constant (hS : orbitPolynomialIntegral) (hIndexJ 
   have hFG : (∏ x ∈ s, β x) ^ k = PowerSeries.X ^ R * G := by
     rw [Finset.prod_congr rfl hγ, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, mul_pow,
       ← pow_mul, mul_comm (∑ x ∈ s, r x) k]
-  have hGNonneg : PowerSeries.coeff 0 G = (∏ x ∈ s, PowerSeries.coeff (r x) (β x)) ^ k := by
+  have hConstCoeffEq : PowerSeries.coeff 0 G = (∏ x ∈ s, PowerSeries.coeff (r x) (β x)) ^ k := by
     rw [hG, PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow, map_prod,
       Finset.prod_congr rfl fun x hx => by
         rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hlead x hx]]
-  have hGZeroNe2 : PowerSeries.coeff 0 G ≠ 0 := by
-    rw [hGNonneg]
-    exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 hNonzero)
+  have hConstCoeffNe : PowerSeries.coeff 0 G ≠ 0 := by
+    rw [hConstCoeffEq]
+    exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 hLeadingCoeffNe)
   have h1 : hasShiftedQExpansion p B (fun _ => c) ((∏ x ∈ s, β x) ^ k) := by
     have H := (hasPowerSeries_prod hp s (fun x τ => (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) β
       fun x hx => (hβ x hx).2.1).pow hp k
-    have hFun : (fun τ => (∏ x ∈ s, (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) ^ k) = fun _ => c :=
+    have hProdConstFun : (fun τ => (∏ x ∈ s, (p : ℂ) ^ 24 * wpDifferenceRatio p x.1 x.2 τ) ^ k) = fun _ => c :=
       funext hc
-    rw [hFun] at H
+    rw [hProdConstFun] at H
     exact H
   have h2 : hasShiftedQExpansion p B (fun _ => c) (PowerSeries.X ^ B * PowerSeries.C c) := by
     have H := (hasPowerSeries_const p c).X_pow_mul2 B
     rwa [zero_add] at H
   have heq := h1.unique2 hp h2
   rw [hFG] at heq
-  have hCoeffBound := congrArg (PowerSeries.coeff R) heq
-  rw [PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C] at hCoeffBound
-  simp only [le_refl, ite_true, Nat.sub_self] at hCoeffBound
-  have hMonoEq : c = PowerSeries.coeff 0 G := by
-    split_ifs at hCoeffBound
-    · exact hCoeffBound.symm
-    · exact absurd hCoeffBound hGZeroNe2
-    · exact absurd hCoeffBound hGZeroNe2
-  refine ⟨s, k, k * ∑ x ∈ s, m x, c, (∏ x ∈ s, y x) ^ k, has_transfer, hk, hs, ?_, ?_, ?_, hc⟩
-  · rw [hMonoEq]
-    exact hGZeroNe2
+  have hCoeffEq := congrArg (PowerSeries.coeff R) heq
+  rw [PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C] at hCoeffEq
+  simp only [le_refl, ite_true, Nat.sub_self] at hCoeffEq
+  have hcEqCoeff : c = PowerSeries.coeff 0 G := by
+    split_ifs at hCoeffEq
+    · exact hCoeffEq.symm
+    · exact absurd hCoeffEq hConstCoeffNe
+    · exact absurd hCoeffEq hConstCoeffNe
+  refine ⟨s, k, k * ∑ x ∈ s, m x, c, (∏ x ∈ s, y x) ^ k, hProdConst, hk, hs, ?_, ?_, ?_, hc⟩
+  · rw [hcEqCoeff]
+    exact hConstCoeffNe
   · exact pow_mem (prod_mem fun x hx => (hβ x hx).2.2.1) k
-  · rw [hMonoEq, hGNonneg, ← mul_pow, ← Finset.prod_mul_distrib,
+  · rw [hcEqCoeff, hConstCoeffEq, ← mul_pow, ← Finset.prod_mul_distrib,
       Finset.prod_congr rfl fun x hx => (hβ x hx).2.2.2.2, Finset.prod_pow_eq_pow_sum, ← pow_mul,
       mul_comm]
 

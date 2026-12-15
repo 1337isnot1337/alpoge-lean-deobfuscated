@@ -28,10 +28,10 @@ theorem summable_norm_mul_pow_of_qseries {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ
   intro r hr0 hr1
   set r₀ : ℝ := (1 + r) / 2 with hr0Def
   have hr₀ : 0 < r₀ := by positivity
-  have hr0Lt : r₀ < 1 := by linarith
-  have hrLe4 : r ≤ r₀ := by linarith
+  have hr0LtOne : r₀ < 1 := by linarith
+  have hrLe : r ≤ r₀ := by linarith
   set t : ℝ := -(h / (2 * π)) * Real.log r₀ with htDef
-  have hlog : Real.log r₀ < 0 := Real.log_neg hr₀ hr0Lt
+  have hLogNeg : Real.log r₀ < 0 := Real.log_neg hr₀ hr0LtOne
   have ht : 0 < t := by
     have : 0 < h / (2 * π) := by positivity
     rw [htDef]
@@ -39,8 +39,8 @@ theorem summable_norm_mul_pow_of_qseries {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ
   let τ : ℍ := ⟨t * Complex.I, by simpa using ht⟩
   have hq : ‖Periodic.qParam h (τ : ℂ)‖ = r₀ := by
     rw [Periodic.norm_qParam]
-    have hMapAux4 : (τ : ℂ).im = t := by simp [τ]
-    rw [hMapAux4, show -2 * π * t / h = Real.log r₀ by rw [htDef]; field_simp]
+    have hTauIm : (τ : ℂ).im = t := by simp [τ]
+    rw [hTauIm, show -2 * π * t / h = Real.log r₀ by rw [htDef]; field_simp]
     exact Real.exp_log hr₀
   have hs := summable_norm_iff.mpr (hc τ)
   refine Summable.of_nonneg_of_le (fun n ↦ by positivity) (fun n ↦ ?_) hs
@@ -85,7 +85,7 @@ theorem has_deriv_integrated_series {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ} (hc
       (2 * π * Complex.I / h * ∑' n : ℕ, c n * Periodic.qParam h z ^ n) z := by
   set s : ℝ := z.im / 2 with hsDef2
   have hs : 0 < s := by positivity
-  have hAtomCount2 : s < z.im := by linarith
+  have hsLtIm : s < z.im := by linarith
   set r : ℝ := Real.exp (-2 * π * s / h) with hrDef
   have hr0 : 0 ≤ r := (Real.exp_pos _).le
   have hr1 : r < 1 := by
@@ -99,7 +99,7 @@ theorem has_deriv_integrated_series {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ} (hc
   have hopen : IsOpen {w : ℂ | s < w.im} := isOpen_lt continuous_const Complex.continuous_im
   have key := hasDerivAt_tsum_of_isPreconnected (u := fun n ↦ 2 * π / h * (‖c n‖ * r ^ n))
     ((hc r hr0 hr1).mul_left _) hopen (convex_halfSpace_im_gt s).isPreconnected
-    (fun n w _ ↦ has_deriv_integrated_term (h := h) hc0 n w) (fun n w hw ↦ ?_) hAtomCount2 ?_ hAtomCount2
+    (fun n w _ ↦ has_deriv_integrated_term (h := h) hc0 n w) (fun n w hw ↦ ?_) hsLtIm ?_ hsLtIm
   · rwa [tsum_mul_left] at key
   · have hw' := hbound w hw
     rw [norm_mul, norm_mul, norm_pow]
@@ -113,7 +113,7 @@ theorem has_deriv_integrated_series {h : ℝ} (hh : 0 < h) {c : ℕ → ℂ} (hc
     rw [norm_mul, norm_pow]
     gcongr
     · exact norm_div_nat_le _ _
-    · exact hbound z hAtomCount2
+    · exact hbound z hsLtIm
 
 theorem eq_of_deriv_zero_upper_half {F : ℂ → ℂ} (hF : ∀ z : ℂ, 0 < z.im → HasDerivAt F 0 z)
     (τ τ' : ℍ) : F τ = F τ' :=
@@ -173,16 +173,16 @@ theorem has_deriv_eichler_slash (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ} (h
   have hc := summable_norm_mul_pow_of_qseries one_pos (fun τ ↦ (has_sum_qexpansion f ha τ).summable)
   have hD := has_deriv_integrated_series one_pos (cusp_form_constant_coeff_eq_zero f ha) hc
     (z := ((σ • τ : ℍ) : ℂ)) (σ • τ).im_pos
-  have hDetOne6 : (Matrix.SpecialLinearGroup.mapGL ℝ σ).val.det = 1 := by
+  have hDetOne : (Matrix.SpecialLinearGroup.mapGL ℝ σ).val.det = 1 := by
     rw [← Matrix.GeneralLinearGroup.val_det_apply, Matrix.SpecialLinearGroup.det_mapGL,
       Units.val_one]
-  have hDeriv15 := (hasStrictDerivAt_smul (hDetOne6 ▸ one_pos) τ).hasDerivAt
-  have key := HasDerivAt.comp_of_eq (hh₂ := hD) (hh := hDeriv15) (hy := by rw [ofComplex_apply]; rfl)
+  have hDerivAt := (hasStrictDerivAt_smul (hDetOne ▸ one_pos) τ).hasDerivAt
+  have key := HasDerivAt.comp_of_eq (hh₂ := hD) (hh := hDerivAt) (hy := by rw [ofComplex_apply]; rfl)
   rw [(has_sum_qexpansion f ha _).tsum_eq] at key
   refine key.congr_deriv ?_
   rw [ModularForm.SL_slash_apply]
   have hden : denom (Matrix.SpecialLinearGroup.mapGL ℝ σ) τ ≠ 0 := denom_ne_zero _ τ
-  rw [hDetOne6, Complex.ofReal_one, zpow_neg, zpow_ofNat]
+  rw [hDetOne, Complex.ofReal_one, zpow_neg, zpow_ofNat]
   field_simp
   rfl
 
@@ -192,14 +192,14 @@ theorem period_independent_of_point (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ
   have hinv : ((f : ℍ → ℂ) ∣[(2 : ℤ)] γ) = f := by
     rw [ModularForm.SL_slash]
     exact SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hγ)
-  have hBase4 : ((f : ℍ → ℂ) ∣[(2 : ℤ)] (1 : SL(2, ℤ))) = f := SlashAction.slash_one _ _
+  have hSlashOne : ((f : ℍ → ℂ) ∣[(2 : ℤ)] (1 : SL(2, ℤ))) = f := SlashAction.slash_one _ _
   have key := eq_of_deriv_zero_upper_half
     (F := fun z ↦ eichlerIntegral a (γ • ofComplex z) - eichlerIntegral a ((1 : SL(2, ℤ)) • ofComplex z))
     (fun z hz ↦ ?_) τ τ'
   · simpa only [ofComplex_apply, one_smul] using key
   · have h := (has_deriv_eichler_slash f ha γ ⟨z, hz⟩).sub
       (has_deriv_eichler_slash f ha 1 ⟨z, hz⟩)
-    rw [hinv, hBase4, sub_self] at h
+    rw [hinv, hSlashOne, sub_self] at h
     exact h
 
 theorem eichler_tendsto_at_cusp (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ} (ha : hasIntegralQCoefficients f a)
@@ -211,7 +211,7 @@ theorem eichler_tendsto_at_cusp (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ} (h
       (Matrix.SpecialLinearGroup.mapGL ℝ σ)⁻¹ • (Gamma0 M : Subgroup (GL (Fin 2) ℝ)))) :=
     ⟨Subgroup.isCusp_of_mem_strictPeriods hh hmem⟩
   set b : ℕ → ℂ := fun n ↦ (qExpansion (M : ℝ) F).coeff n with hbDef2
-  have hNonneg6 : b 0 = 0 := CuspFormClass.qExpansion_coeff_zero F hh hmem
+  have hb0Zero : b 0 = 0 := CuspFormClass.qExpansion_coeff_zero F hh hmem
   have hsum : ∀ τ : ℍ,
       HasSum (fun n ↦ b n * Periodic.qParam M τ ^ n) (((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) τ) :=
     fun τ ↦ ModularForm.hasSum_qExpansion (f := F) hh hmem τ
@@ -221,7 +221,7 @@ theorem eichler_tendsto_at_cusp (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ} (h
   have hK : ∀ z : ℂ, 0 < z.im → HasDerivAt K 0 z := by
     intro z hz
     have h1 := has_deriv_eichler_slash f ha σ ⟨z, hz⟩
-    have h2 := (has_deriv_integrated_series hh hNonneg6 hb hz).const_mul (M : ℂ)
+    have h2 := (has_deriv_integrated_series hh hb0Zero hb hz).const_mul (M : ℂ)
     rw [(hsum ⟨z, hz⟩).tsum_eq] at h2
     convert h1.sub h2 using 1
     have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
@@ -230,13 +230,13 @@ theorem eichler_tendsto_at_cusp (f : CuspForm (Gamma0 M) 2) {a : ℕ → ℤ} (h
     ring
   have hQ := (analytic_on_integrated_series hb 0
     (Metric.mem_ball_self one_pos)).continuousAt
-  have hQNonneg : (∑' n : ℕ, b n / n * (0 : ℂ) ^ n) = 0 := by
+  have hTsumZero : (∑' n : ℕ, b n / n * (0 : ℂ) ^ n) = 0 := by
     rw [tsum_eq_single 0 (fun n hn ↦ by simp [hn])]
     simp
   refine ⟨K (I : ℍ), ?_⟩
   have hlim := ((hQ.tendsto.comp (qParam_tendsto_atImInfty hh)).const_mul (M : ℂ)).const_add
     (K (I : ℍ))
-  rw [hQNonneg, mul_zero, add_zero] at hlim
+  rw [hTsumZero, mul_zero, add_zero] at hlim
   refine hlim.congr (fun τ ↦ ?_)
   have := eq_of_deriv_zero_upper_half hK τ I
   simp only [hKDef7, ofComplex_apply] at this

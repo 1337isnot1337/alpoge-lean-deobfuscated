@@ -45,50 +45,50 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
     (cg : ∀ i j, v (x a i * x b j - x a j * x b i) < (⨆ i, v (x a i)) * ⨆ i, v (x b i)) : ∃ c : K, c ≠ 0 ∧ x (a - b) = c • x 0 := by
   have : Nonempty ι := (Function.ne_iff.1 (ne 0)).nonempty
   let P : T → (ι → K) → Prop := fun a y => ∃ c : K, c ≠ 0 ∧ y = c • x a
-  have projectiveNumerator : ∀ a, P a (x a) := fun a => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
-  have weights_div : ∀ {a b y z s t}, P a y → P b z → P (a + b) s → P (a - b) t → ∃ c : K, ∀ k l, hFiltrationEq2 (L (k, l)) y z = c * s k * t l := by
-    rintro a b _ _ _ _ ⟨c1, -, rfl⟩ ⟨c2, -, rfl⟩ ⟨finiteness_branch_of_auxiliary_results, sampleDegrees, rfl⟩ ⟨slotLabels, hPeriod2, rfl⟩
+  have hPTrivial : ∀ a, P a (x a) := fun a => ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+  have hBiquadFactor : ∀ {a b y z s t}, P a y → P b z → P (a + b) s → P (a - b) t → ∃ c : K, ∀ k l, hFiltrationEq2 (L (k, l)) y z = c * s k * t l := by
+    rintro a b _ _ _ _ ⟨c1, -, rfl⟩ ⟨c2, -, rfl⟩ ⟨c3, hc3NeZero, rfl⟩ ⟨c4, hc4NeZero, rfl⟩
     obtain ⟨c, h⟩ := add a b
-    refine ⟨c1 ^ 2 * c2 ^ 2 * c / (finiteness_branch_of_auxiliary_results * slotLabels), fun k l => ?_⟩
+    refine ⟨c1 ^ 2 * c2 ^ 2 * c / (c3 * c4), fun k l => ?_⟩
     simp only [biquadratic_eval_smul, h, Pi.smul_apply, smul_eq_mul]
     field_simp
   have le : ∀ a i, v (x a i) ≤ ⨆ i, v (x a i) := fun a => Finite.le_ciSup fun i => v (x a i)
-  have hOrderAux : ∀ a, 0 < ⨆ i, v (x a i) := fun a => (Function.ne_iff.1 (ne a)).elim fun i h => (v.pos h).trans_le (le a i)
-  have hProd5 : ∀ a j, v (x a j) = ⨆ i, v (x a i) → ∃ y, P a y ∧ y j = 1 ∧ (∀ i, v (y i) ≤ 1 ∧ x a i = x a j * y i) ∧ ∃ k l, 1 ≤ v (hFiltrationEq2 (L (k, l)) y y) := fun a j h => by
-    have p := h ▸ hOrderAux a
-    have hInvJNonneg := v.pos_iff.1 p
+  have hSupPos : ∀ a, 0 < ⨆ i, v (x a i) := fun a => (Function.ne_iff.1 (ne a)).elim fun i h => (v.pos h).trans_le (le a i)
+  have hNormalize : ∀ a j, v (x a j) = ⨆ i, v (x a i) → ∃ y, P a y ∧ y j = 1 ∧ (∀ i, v (y i) ≤ 1 ∧ x a i = x a j * y i) ∧ ∃ k l, 1 ≤ v (hFiltrationEq2 (L (k, l)) y y) := fun a j h => by
+    have p := h ▸ hSupPos a
+    have hPos := v.pos_iff.1 p
     obtain ⟨q, hq⟩ := exists_eq_ciSup_of_finite (f := fun q => v (hFiltrationEq2 (L q) (x a) (x a)))
-    refine ⟨(x a j)⁻¹ • x a, ⟨_, inv_ne_zero hInvJNonneg, rfl⟩, inv_mul_cancel₀ hInvJNonneg, fun i => ⟨?_, (mul_inv_cancel_left₀ hInvJNonneg _).symm⟩, q.1, q.2, ?_⟩
+    refine ⟨(x a j)⁻¹ • x a, ⟨_, inv_ne_zero hPos, rfl⟩, inv_mul_cancel₀ hPos, fun i => ⟨?_, (mul_inv_cancel_left₀ hPos _).symm⟩, q.1, q.2, ?_⟩
     · rw [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀, inv_mul_le_one₀ p, h]
       exact le a i
     · rw [biquadratic_eval_smul, ← pow_add, map_mul, map_pow, map_inv₀, inv_pow, one_le_inv_mul₀ (pow_pos p _), h]
       exact (hSupPow a).trans_eq hq.symm
   obtain ⟨o, ho⟩ := exists_eq_ciSup_of_finite (f := fun i => v (x 0 i))
-  obtain ⟨e, e0, hPt, he, k₀, l₀, g₀⟩ := hProd5 0 o ho
+  obtain ⟨e, e0, heOne, he, k₀, l₀, g₀⟩ := hNormalize 0 o ho
   replace he := fun i => (he i).1
   have z : ∀ {r : ℝ} (y : ι → K), 0 ≤ r → ∀ i, v (y i - y i) ≤ r := fun y h i => by simpa using h
-  have hMax2 : ∀ y : ι → K, (∀ i, v (y i) < 1) → ∃ j, ∀ i, v (y i) ≤ v (y j) := fun y _ => Finite.exists_max fun i => v (y i)
-  obtain ⟨p, pp, polyOfCoeffs, hp⟩ : ∃ p, P (a - b) p ∧ p o = 1 ∧ ∀ i, v (p i - e i) < 1 := by
+  have hMaxExists : ∀ y : ι → K, (∀ i, v (y i) < 1) → ∃ j, ∀ i, v (y i) ≤ v (y j) := fun y _ => Finite.exists_max fun i => v (y i)
+  obtain ⟨p, pp, hpOne, hp⟩ : ∃ p, P (a - b) p ∧ p o = 1 ∧ ∀ i, v (p i - e i) < 1 := by
     obtain ⟨j, hj⟩ := exists_eq_ciSup_of_finite (f := fun i => v (x b i))
     obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun i => v (x a i))
-    have hj3 : v (x a j) = ⨆ i, v (x a i) := (le a j).antisymm (not_lt.1 fun q => by
-      have c := (hNonarch4 _ _).trans_lt (max_lt (cg i j) ((abs_mul_le_mul le_rfl (le b i)).trans_lt (mul_lt_mul_of_pos_right q (hOrderAux b))))
+    have hSupAttained : v (x a j) = ⨆ i, v (x a i) := (le a j).antisymm (not_lt.1 fun q => by
+      have c := (hNonarch4 _ _).trans_lt (max_lt (cg i j) ((abs_mul_le_mul le_rfl (le b i)).trans_lt (mul_lt_mul_of_pos_right q (hSupPos b))))
       rw [sub_add_cancel, map_mul, hi, hj] at c
       exact c.false)
-    obtain ⟨α, pα, -, hα, k, l, g⟩ := hProd5 a j hj3
-    obtain ⟨β, pβ, -, hβ, -⟩ := hProd5 b j hj
+    obtain ⟨α, pα, -, hα, k, l, g⟩ := hNormalize a j hSupAttained
+    obtain ⟨β, pβ, -, hβ, -⟩ := hNormalize b j hj
     have d : ∀ i, v (β i - α i) < 1 := fun i => by
       have c := cg j i
-      rwa [(hα i).2, (hβ i).2, ← hj3, ← hj, show x a j * (x b j * β i) - x a j * α i * x b j = x a j * x b j * (β i - α i) by ring, map_mul, map_mul,
-        mul_lt_iff_lt_one_right (mul_pos (hj3 ▸ hOrderAux a) (hj ▸ hOrderAux b))] at c
-    obtain ⟨m, hm⟩ := hMax2 _ d
-    obtain ⟨c, hc⟩ := weights_div pα pα (projectiveNumerator _) (sub_self a ▸ e0)
-    obtain ⟨c', hc'⟩ := weights_div pα pβ (projectiveNumerator _) (projectiveNumerator _)
+      rwa [(hα i).2, (hβ i).2, ← hSupAttained, ← hj, show x a j * (x b j * β i) - x a j * α i * x b j = x a j * x b j * (β i - α i) by ring, map_mul, map_mul,
+        mul_lt_iff_lt_one_right (mul_pos (hSupAttained ▸ hSupPos a) (hj ▸ hSupPos b))] at c
+    obtain ⟨m, hm⟩ := hMaxExists _ d
+    obtain ⟨c, hc⟩ := hBiquadFactor pα pα (hPTrivial _) (sub_self a ▸ e0)
+    obtain ⟨c', hc'⟩ := hBiquadFactor pα pβ (hPTrivial _) (hPTrivial _)
     have D := fun l => (biquadratic_eval_difference_bounds hNonarch4 (hL (k, l)) (fun i => (hα i).1) (v.nonneg _) (d m).le (z α (v.nonneg _)) hm).2.2.1
     have D1 := (biquadratic_eval_difference_bounds hNonarch4 (hL (k, o)) (fun i => (hα i).1) le_rfl zero_le_one (z α le_rfl) (z α le_rfl)).1
-    simp only [hc, hc', hPt, mul_one] at D D1 g
+    simp only [hc, hc', heOne, mul_one] at D D1 g
     have Do := D o
-    rw [hPt, mul_one] at Do
+    rw [heOne, mul_one] at Do
     have u := abs_eq_one_of_sub_lt_one hNonarch4 (D1.antisymm (g.trans ((abs_mul_le_mul le_rfl (he l)).trans_eq (mul_one _)))) Do (d m)
     have u0 := v.pos_iff.1 (one_pos.trans_eq u.symm)
     have u1 := right_ne_zero_of_mul u0
@@ -97,28 +97,28 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
     congr 1
     field_simp
     ring
-  obtain ⟨m, hm⟩ := hMax2 _ hp
+  obtain ⟨m, hm⟩ := hMaxExists _ hp
   obtain ⟨r, hr⟩ : ∃ r, v (p m - e m) = r := ⟨_, rfl⟩
   have hRNonneg12 : 0 ≤ r := hr ▸ v.nonneg _
   have r1 : r < 1 := hr ▸ hp m
   rw [hr] at hm
-  obtain ⟨c₀, h₀⟩ := weights_div e0 e0 ((add_zero (0 : T)).symm ▸ e0) ((sub_zero (0 : T)).symm ▸ e0)
-  have u₀ : v c₀ = 1 := le_antisymm (by simpa [h₀, hPt] using (biquadratic_eval_difference_bounds hNonarch4 (hL (o, o)) he hRNonneg12 r1.le (z e hRNonneg12) (z e hRNonneg12)).1)
+  obtain ⟨c₀, h₀⟩ := hBiquadFactor e0 e0 ((add_zero (0 : T)).symm ▸ e0) ((sub_zero (0 : T)).symm ▸ e0)
+  have u₀ : v c₀ = 1 := le_antisymm (by simpa [h₀, heOne] using (biquadratic_eval_difference_bounds hNonarch4 (hL (o, o)) he hRNonneg12 r1.le (z e hRNonneg12) (z e hRNonneg12)).1)
     (g₀.trans (h₀ k₀ l₀ ▸ (abs_mul_le_mul (abs_mul_le_mul le_rfl (he _)) (he _)).trans_eq (by simp)))
   have key : ∀ j : ℕ, ∃ y, P (j • (a - b)) y ∧ y o = 1 ∧ ∀ i, v (y i - e i - j * (p i - e i)) ≤ r * r := fun j => by
     induction j with
-    | zero => exact ⟨e, (zero_nsmul (a - b)).symm ▸ e0, hPt, fun i => by simpa using mul_self_nonneg r⟩
+    | zero => exact ⟨e, (zero_nsmul (a - b)).symm ▸ e0, heOne, fun i => by simpa using mul_self_nonneg r⟩
     | succ j ih =>
-      obtain ⟨y, projectiveDenominator, yo, hy⟩ := ih
+      obtain ⟨y, hyP, yo, hy⟩ := ih
       have hy' : ∀ i, v (y i - e i) ≤ r := fun i => sub_add_cancel (y i - e i) (j * (p i - e i)) ▸
         ad hNonarch4 ((hy i).trans (mul_le_of_le_one_left hRNonneg12 r1.le)) ((abs_mul_le_mul (IsNonarchimedean.apply_natCast_le_one_of_isNonarchimedean (by simp) v.map_one hNonarch4) (hm i)).trans_eq (one_mul _))
-      obtain ⟨μ, hμ⟩ := weights_div projectiveDenominator e0 ((add_zero (j • (a - b))).symm ▸ projectiveDenominator) ((sub_zero (j • (a - b))).symm ▸ projectiveDenominator)
-      obtain ⟨ν, hν⟩ := weights_div e0 pp ((zero_add (a - b)).symm ▸ pp) (projectiveNumerator _)
-      obtain ⟨κ, hκ⟩ := weights_div projectiveDenominator pp (projectiveNumerator _) (projectiveNumerator _)
+      obtain ⟨μ, hμ⟩ := hBiquadFactor hyP e0 ((add_zero (j • (a - b))).symm ▸ hyP) ((sub_zero (j • (a - b))).symm ▸ hyP)
+      obtain ⟨ν, hν⟩ := hBiquadFactor e0 pp ((zero_add (a - b)).symm ▸ pp) (hPTrivial _)
+      obtain ⟨κ, hκ⟩ := hBiquadFactor hyP pp (hPTrivial _) (hPTrivial _)
       have D := fun i => (biquadratic_eval_difference_bounds hNonarch4 (hL (i, o)) he hRNonneg12 r1.le hy' hm).2
       have D' := (biquadratic_eval_difference_bounds hNonarch4 (hL (o, o)) he hRNonneg12 r1.le hy' (z e hRNonneg12)).2.1
       have Do := D o
-      simp only [hμ, hν, hκ, h₀, yo, hPt, polyOfCoeffs, mul_one] at D D' Do
+      simp only [hμ, hν, hκ, h₀, yo, heOne, hpOne, mul_one] at D D' Do
       have u := abs_eq_one_of_sub_lt_one hNonarch4 (abs_eq_one_of_sub_lt_one hNonarch4 u₀ D' r1) Do.2.1 r1
       have u1 := right_ne_zero_of_mul (left_ne_zero_of_mul (v.pos_iff.1 (one_pos.trans_eq u.symm)))
       rw [succ_nsmul]
@@ -129,10 +129,10 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
       field_simp
       ring
   obtain ⟨y, ⟨c, c0, rfl⟩, yo, hy⟩ := key n
-  obtain ⟨c', hCNeZero, rfl⟩ := e0
+  obtain ⟨c', hcPrimeNeZero, rfl⟩ := e0
   obtain ⟨d, d0, rfl⟩ := pp
   rw [hn] at yo hy
-  obtain rfl : c = c' := mul_right_cancel₀ (right_ne_zero_of_mul_eq_one yo) (yo.trans hPt.symm)
+  obtain rfl : c = c' := mul_right_cancel₀ (right_ne_zero_of_mul_eq_one yo) (yo.trans heOne.symm)
   have q := hy m
   rw [sub_self, zero_sub, v.map_neg, map_mul, hValN, one_mul, hr] at q
   have q' : d • x (a - b) = c • x 0 := funext fun i => sub_eq_zero.1 (v.nonpos_iff.1 ((hm i).trans (by nlinarith)))

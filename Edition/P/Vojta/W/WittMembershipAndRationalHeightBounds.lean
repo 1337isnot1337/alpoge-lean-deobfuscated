@@ -18,7 +18,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.Vojta.TransferCertificate
-open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.WeightedChartLifting
+open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.Denominators2
 
 open ArithmeticCore.UniformSelection.IsSplitGadget in
 private theorem quantitative_inputs : QuantitativeInputs :=
@@ -31,7 +31,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
     [CharP K p] [Finite α] [Finite β] (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K))
     (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ t₀ : ℝ) (hden : den.totalDegree ≤ N)
-    (hnum : ∀ l, (num l).totalDegree ≤ N) (hFrob : denominatorFrobeniusPower p K n (β := β) den ≠ 0)
+    (hnum : ∀ l, (num l).totalDegree ≤ N) (hDenNe18 : denominatorFrobeniusPower p K n (β := β) den ≠ 0)
     (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hSetup22 : WeightedCopyFamily p K n den num e u τ γ κ k) :
     IsLiftData p K n den num e u τ (a * γ + t₀ * (((n * N + N + 1) * 1 : ℕ) : ℝ)) a a κ
       (n * (b - 1) + n + a) (b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1) := by
@@ -43,7 +43,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
   classical
   obtain ⟨m, P, R, A, h, hPR, hARel, hhom, hY⟩ := hSetup22
   obtain ⟨hRegular, -, -, hIterRegular, -⟩ := jump_iterate_property p K n
-  obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hFrob
+  obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hDenNe18
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := denominatorFrobeniusPower p K n (β := β) den with hDDef
   set H : JetCoeffIndex K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
@@ -70,7 +70,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
   let 𝒳 : Submodule K (JetCoeffIndex K n (α ⊕ β)) :=
       Submodule.span K (Set.range fun f : Fin a → Fin m => T (∏ j, P (f j)))
   have hgen : ∀ f : Fin a → Fin m, T (∏ j, P (f j)) ∈ 𝒳 := fun f => Submodule.subset_span ⟨f, rfl⟩
-  have hWeightStep2 : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) =
+  have hRelCoeff : ∀ c : ℕ, squareThickening p K n ((1 : ℕ) : ℝ) c (rel p K n den num) =
       relationSpace p K n c (rel p K n den num) :=
     fun c => by simp only [squareThickening, relationSpace, Nat.cast_one]
   refine ⟨𝒳, ?_, ?_, ?_, h, hARel, hhom, ?_⟩
@@ -98,7 +98,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
           push_cast at h' ⊢
           linarith [h']
       have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
-      rw [hWeightStep2] at hT
+      rw [hRelCoeff] at hT
       have hTDiff : T (∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j)) =
           T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j)) := by
         rw [map_sub, hxb, left_variable_frobenius_power_eq_pull, ← map_pow, hTAdd]
@@ -152,15 +152,15 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
       · exact_mod_cast hab (N + κ) (by omega)
       · exact_mod_cast hab (k + k) (by omega)
     have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
-    rw [hWeightStep2] at hT
-    have hDProp : (D * H) ^ a = pull p K n Sum.inl
+    rw [hRelCoeff] at hT
+    have hPullEq : (D * H) ^ a = pull p K n Sum.inl
         (((evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) * wittFrobeniusSubstitution p _ K
             (rename e h)) ^ a) := by
       rw [map_pow, map_mul, (hIterRegular Sum.inl Sum.inl_injective).2.2.2.1, rename_rename,
           ← denominator_frobenius_power_eq_pull]
       rfl
     have hTProdPow : T ((D * H) ^ a) = (D * H) ^ a * D ^ (n * 1) := by
-      conv_lhs => rw [← mul_one ((D * H) ^ a), hDProp, hTAdd, hFirst, ← hDProp]
+      conv_lhs => rw [← mul_one ((D * H) ^ a), hPullEq, hTAdd, hFirst, ← hPullEq]
     have hTY : T (Y ^ a) = ∑ f : Fin a → Fin m,
         pull p K n Sum.inl (∏ j, A (f j)) * T (∏ j, P (f j)) := by
       rw [hYPow, map_sum]
@@ -198,19 +198,19 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
 
 private theorem add_add_two_pow_nine_le_forward_step {A : ℕ} {G G' : ℕ → ℕ} (hG : ForwardStep A G G') (x : ℕ) :
     (A + x + 2) ^ 9 ≤ G' x := by
-  have hGrowth2 : ∀ y, (A + y + 2) ^ (A + 10) ^ 2 ≤ G y := hG.1.2
+  have hSqLe32 : ∀ y, (A + y + 2) ^ (A + 10) ^ 2 ≤ G y := hG.1.2
   have hpos : (A + 10) ^ 2 ≠ 0 := by positivity
-  have auxiliaryBlockCompatibility : id ≤ G := fun y =>
+  have hIdLe8 : id ≤ G := fun y =>
     (Nat.le_add_left y A).trans ((Nat.le_succ _).trans ((Nat.le_succ _).trans
-      ((Nat.le_self_pow hpos _).trans (hGrowth2 y))))
-  have hLeIter : x ≤ G^[8] x := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 x
+      ((Nat.le_self_pow hpos _).trans (hSqLe32 y))))
+  have hLeIter : x ≤ G^[8] x := Function.id_le_iterate_of_id_le hIdLe8 8 x
   have hPowerStep2 : G x ≤ G^[9] x := by
     rw [Function.iterate_succ_apply']
     exact hG.1.1 hLeIter
   have hNineLe : 9 ≤ (A + 10) ^ 2 :=
     (by norm_num : 9 ≤ 10 ^ 2).trans (Nat.pow_le_pow_left (Nat.le_add_left 10 A) 2)
   calc (A + x + 2) ^ 9 ≤ (A + x + 2) ^ (A + 10) ^ 2 := Nat.pow_le_pow_right (by omega) hNineLe
-    _ ≤ G x := hGrowth2 x
+    _ ≤ G x := hSqLe32 x
     _ ≤ G^[9] x := hPowerStep2
     _ ≤ G' x := hG.2 x
 
@@ -242,9 +242,9 @@ theorem ArithmeticBoundInputs.witt_membership_bound : holdsAfterForwardStep Weig
     nlinarith
   refine ⟨n * (a * (N + κ + 2 * k + 1) + 1 - 1) + n + a,
     (a * (N + κ + 2 * k + 1) + 1) + n * N * (a * (N + κ + 2 * k + 1) + 1) + (a + n) * N + a * k +
-      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hFrob hτ hSetup22 =>
+      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hDenNe18 hτ hSetup22 =>
       denominator_bound_of_quantitative_inputs quantitative_inputs N hn k κ a _ rfl p K α β σ den num e u τ γ t₀ hden hnum
-        hFrob hτ hSetup22⟩
+        hDenNe18 hτ hSetup22⟩
   refine le_trans ?_ (add_add_two_pow_nine_le_forward_step hG (n + N + k + κ + a))
   set S := A + (n + N + k + κ + a) + 2 with hS4
   have hS : 2 ≤ S := by omega
@@ -435,18 +435,18 @@ private theorem log_height_div_aeval_le {K : Type} [Field K] [AdmissibleAbsValue
 
 private theorem two_mul_add_one_le_of_forward_step {a : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep a G G') (b : ℕ) :
     2 * b + 1 ≤ G' b := by
-  have hGrowth2 (c : ℕ) : (c + 2) ^ 2 ≤ baseGrowth a c := by
+  have hSqLe32 (c : ℕ) : (c + 2) ^ 2 ≤ baseGrowth a c := by
     unfold baseGrowth
     calc (c + 2) ^ 2 ≤ (a + c + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       _ ≤ (a + c + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) (by
         calc 2 ≤ 10 ^ 2 := by norm_num
           _ ≤ (a + 10) ^ 2 := Nat.pow_le_pow_left (by omega) 2)
-  have auxiliaryBlockCompatibility : id ≤ G := fun c => by
+  have hIdLe8 : id ≤ G := fun c => by
     have : c ≤ (c + 2) ^ 2 := by nlinarith
-    exact this.trans ((hGrowth2 c).trans (h.1.2 c))
+    exact this.trans ((hSqLe32 c).trans (h.1.2 c))
   calc 2 * b + 1 ≤ (b + 2) ^ 2 := by nlinarith
-    _ ≤ G b := (hGrowth2 b).trans (h.1.2 b)
-    _ ≤ G^[8] (G b) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 (G b)
+    _ ≤ G b := (hSqLe32 b).trans (h.1.2 b)
+    _ ≤ G^[8] (G b) := Function.id_le_iterate_of_id_le hIdLe8 8 (G b)
     _ = G^[9] b := (Function.iterate_succ_apply G 8 b).symm
     _ ≤ G' b := h.2 b
 

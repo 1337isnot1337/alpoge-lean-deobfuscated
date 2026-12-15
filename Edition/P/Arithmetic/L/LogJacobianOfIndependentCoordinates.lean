@@ -30,8 +30,8 @@ theorem derivation_eq_zero_of_is_algebraic4 (L : IntermediateField ℚ K) (D : D
   have h0 : Polynomial.aeval a (minpoly L a) = 0 := minpoly.aeval L a
   have hD' := D'.map_aeval (minpoly L a) a
   rw [h0, map_zero, smul_eq_mul] at hD'
-  have hNonzero := (minpoly.irreducible ha.isIntegral).separable.aeval_derivative_ne_zero h0
-  exact (mul_eq_zero.mp hD'.symm).resolve_left hNonzero
+  have hDerivNe := (minpoly.irreducible ha.isIntegral).separable.aeval_derivative_ne_zero h0
+  exact (mul_eq_zero.mp hD'.symm).resolve_left hDerivNe
 
 theorem derivation_zero_on_adjoin {ι : Type} (x : ι → K) (D : Derivation ℚ K K)
     (hD : ∀ i, D (x i) = 0) :
@@ -57,18 +57,18 @@ theorem derivation_zero_on_adjoin {ι : Type} (x : ι → K) (D : Derivation ℚ
 theorem is_algebraic_of_exceptional_cons {ι : Type} {x : ι → K} (hx : AlgebraicIndependent ℚ x) {a : K}
     {e : ℕ} (ha : Exceptional2 e fun o : Option ι => o.elim a x) :
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) a := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := ha
-  have hOneLe : ¬ AlgebraicIndependent ℚ fun o : Option ι => o.elim a x := by
+  obtain ⟨H, hHNeZero, -, hH⟩ := ha
+  have hNotIndep : ¬ AlgebraicIndependent ℚ fun o : Option ι => o.elim a x := by
     intro hind
-    have hMapEq12 : map (Int.castRingHom ℚ) H ≠ 0 := by
+    have hMapHNe : map (Int.castRingHom ℚ) H ≠ 0 := by
       intro h
-      exact hHNonneg (map_injective _ (Int.castRingHom ℚ).injective_int (h.trans (map_zero _).symm))
-    refine hMapEq12 (hind.eq_zero_of_aeval_eq_zero _ ?_)
+      exact hHNeZero (map_injective _ (Int.castRingHom ℚ).injective_int (h.trans (map_zero _).symm))
+    refine hMapHNe (hind.eq_zero_of_aeval_eq_zero _ ?_)
     change aeval _ (map (algebraMap ℤ ℚ) H) = 0
     rw [aeval_map_algebraMap]
     exact hH
-  rw [hx.option_iff_transcendental, Transcendental, not_not] at hOneLe
-  exact hOneLe.tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ _)
+  rw [hx.option_iff_transcendental, Transcendental, not_not] at hNotIndep
+  exact hNotIndep.tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ _)
 
 theorem derivation_eq_zero_of_vanish_on_coordinates {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T)
     (D : Derivation ℚ P.K P.K) (hD : ∀ i, D (P.x (T i)) = 0) : D = 0 := by
@@ -87,7 +87,7 @@ theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n �
   intro h0
   obtain ⟨c, hc0, hc⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   set D : Derivation ℚ P.K P.K := ∑ j, c j • P.shiftDerivation j
-  have hDerivDef : ∀ a, D a = ∑ j, c j * P.shiftDerivation j a := by
+  have hDEq : ∀ a, D a = ∑ j, c j * P.shiftDerivation j a := by
     intro a
     let ev : Derivation ℚ P.K P.K →+ P.K :=
       { toFun := fun d => d a, map_zero' := rfl, map_add' := fun _ _ => rfl }
@@ -99,7 +99,7 @@ theorem log_jacobian_ne_zero_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n �
     have hi := congrFun hc i
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Function.comp_apply, Pi.zero_apply] at hi
     have hx := P.x_ne (T i)
-    rw [hDerivDef]
+    rw [hDEq]
     have : ∑ j, c j * P.shiftDerivation j (P.x (T i)) =
         P.x (T i) * ∑ j, P.shiftDerivation j (P.x (T i)) / P.x (T i) * c j := by
       rw [Finset.mul_sum]

@@ -287,7 +287,7 @@ theorem deriv_mem_left_sub_of_generators (d : Derivation k P.L P.L)
 theorem partial_deriv_mem_left_sub (i : 𝓑.Index2 ⊕ ι) {y : P.L} (hy : y ∈ P.sub2 (Set.range Sum.inl)) :
     P.pd i y ∈ P.sub2 (Set.range Sum.inl) := by
   refine deriv_mem_left_sub_of_generators P _ (fun j f => ?_) hy
-  rw [P.pd_apply_x]
+  rw [P.pdOnVars]
   split_ifs with h
   · subst h; exact x_inl_mem_sub P j _
   · exact zero_mem _
@@ -321,10 +321,8 @@ theorem taylor_hom_and_hankel_properties : TaylorHomAndHankelProperties := by
   refine ⟨⟨taylorHom (directionalDerivation2 (coordinateDerivation P)), fun f m => coeff_taylor_hom _ f m,
     fun f => derivative_directional_taylor (coordinateDerivation P) f⟩, fun e D => ⟨?_, fun β => ?_⟩⟩
   · exact hankel_det_is_homogeneous (fun m => divided_iterate_C_is_homogeneous (coordinateDerivation P) _ m) D
-  · have hf : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ P.sub2 (Set.range Sum.inl) :=
-      div_mem (shifted_product_mem_left_sub P e) (shifted_product_mem_left_sub P 0)
+  · have hf : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ P.sub2 (Set.range Sum.inl) := div_mem (shifted_product_mem_left_sub P e) (shifted_product_mem_left_sub P 0)
     exact (mem_map_range_iff_coeff_mem2 _ _).1
-      (hankel_det_mem_map_range _ (fun m => divided_iterate_C_mem_map_range _ (coordinateDerivation P) (fun a _ hy =>
-          dual_derivation_mem_left_sub P a hy) hf m) D) β
+      (hankel_det_mem_map_range _ (fun m => divided_iterate_C_mem_map_range _ (coordinateDerivation P) (fun a _ hy => dual_derivation_mem_left_sub P a hy) hf m) D) β
 
 end ArithmeticResults.Curves2

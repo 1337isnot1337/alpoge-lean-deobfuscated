@@ -20,7 +20,7 @@ theorem exists_monic_separable_radical (R : BivariateRatPolynomial) (hm : R.Moni
   classical
   have hf : Function.Injective (algebraMap ℚ[X] (FractionRing ℚ[X])) :=
     IsFractionRing.injective _ _
-  have hRBound : R.map (algebraMap ℚ[X] (FractionRing ℚ[X])) ≠ 0 := (hm.map _).ne_zero
+  have hRMapNe : R.map (algebraMap ℚ[X] (FractionRing ℚ[X])) ≠ 0 := (hm.map _).ne_zero
   have hgm : (UniqueFactorizationMonoid.radical
       (R.map (algebraMap ℚ[X] (FractionRing ℚ[X])))).Monic := by
     unfold UniqueFactorizationMonoid.radical
@@ -31,9 +31,9 @@ theorem exists_monic_separable_radical (R : BivariateRatPolynomial) (hm : R.Moni
   obtain ⟨G, hG⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd (FractionRing ℚ[X]) hm
     UniqueFactorizationMonoid.radical_dvd_self
   rw [hgm.leadingCoeff, C_1, mul_one] at hG
-  have hGAux2 : G.Monic := monic_of_injective hf (hG ▸ hgm)
-  obtain ⟨k, hk⟩ := UniqueFactorizationMonoid.exists_dvd_radical_self_pow hRBound
-  refine ⟨G, hGAux2, (map_dvd_map _ hf hGAux2).1 (hG ▸ UniqueFactorizationMonoid.radical_dvd_self),
+  have hGMonic3 : G.Monic := monic_of_injective hf (hG ▸ hgm)
+  obtain ⟨k, hk⟩ := UniqueFactorizationMonoid.exists_dvd_radical_self_pow hRMapNe
+  refine ⟨G, hGMonic3, (map_dvd_map _ hf hGMonic3).1 (hG ▸ UniqueFactorizationMonoid.radical_dvd_self),
     ⟨k, ?_⟩, ?_⟩
   · rw [← map_dvd_map _ hf hm, Polynomial.map_pow, hG]
     exact hk
@@ -76,8 +76,8 @@ end SeparableSpecialization
 theorem reduce (R : BivariateRatPolynomial) (hm : R.Monic) (hq : ∀ q : ℚ[X], R.eval q ≠ 0) : ∃ G : BivariateRatPolynomial, G.Monic ∧
     (∀ q : ℚ[X], G.eval q ≠ 0) ∧ (∃ a : ℚ, (G.map (evalRingHom a)).Separable) ∧
     ∀ s θ : ℚ, R.evalEval s θ = 0 → G.evalEval s θ = 0 := by
-  obtain ⟨G, hGAux2, ⟨H, hH⟩, ⟨k, K, hK⟩, hsep⟩ := SeparableSpecialization.exists_monic_separable_radical R hm
-  refine ⟨G, hGAux2, fun q hG => hq q (by rw [hH, eval_mul, hG, zero_mul]),
+  obtain ⟨G, hGMonic3, ⟨H, hH⟩, ⟨k, K, hK⟩, hsep⟩ := SeparableSpecialization.exists_monic_separable_radical R hm
+  refine ⟨G, hGMonic3, fun q hG => hq q (by rw [hH, eval_mul, hG, zero_mul]),
     SeparableSpecialization.exists_separable_rat_specialization hsep, fun s θ h => ?_⟩
   have := congrArg (evalEval s θ) hK
   rw [evalEval_pow, evalEval_mul, h, zero_mul] at this

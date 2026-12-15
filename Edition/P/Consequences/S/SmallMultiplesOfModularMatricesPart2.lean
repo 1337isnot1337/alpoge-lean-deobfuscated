@@ -14,11 +14,11 @@ public import P.AdditionalResults.T.TracelessTwistWitnesses
 namespace ArithmeticResults
 
 theorem exists_matrix_with_small_multiples : intertwinerCompatibleMultiples := by
-  intro p hp l hLogHeight2 A₁ A₂ hA₁ hA₂ hs₁ hs₂ τ₁ τ₂ hτ₁ hτ₂ ψ hψ hPsi9
-  exact ModularAction.exists_compatible_witness_multiples hp.out hLogHeight2 hA₁ hA₂ hs₁ hs₂ hτ₁ hτ₂ hψ hPsi9
+  intro p hp l hLCondition A₁ A₂ hA₁ hA₂ hs₁ hs₂ τ₁ τ₂ hτ₁ hτ₂ ψ hψ hPsiCondition
+  exact ModularAction.exists_compatible_witness_multiples hp.out hLCondition hA₁ hA₂ hs₁ hs₂ hτ₁ hτ₂ hψ hPsiCondition
 
 theorem traceless_part_small_multiples : twistedCommutatorCompatibleMultiples := by
-  intro p hp l _ A hA hs τ hτ J c hIndexJ hc hDvd a
-  exact ModularAction.traceless_twist_witness hp.out hA hs hτ hIndexJ hc hDvd a
+  intro p hp l _ A hA hs τ hτ J c hJ hc hDvd a
+  exact ModularAction.traceless_twist_witness hp.out hA hs hτ hJ hc hDvd a
 
 end ArithmeticResults

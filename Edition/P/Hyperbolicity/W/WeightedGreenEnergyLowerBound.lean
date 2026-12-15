@@ -54,10 +54,10 @@ private lemma energy_smul_eq (hF : FormRepresentationInput) (C : MetricCone3 N n
 private lemma exists_smul_disc_center_eq (hP : PairFrameProperties) (C : MetricCone3 N n) (x : ComplexVec N) (X : ℂ → ComplexVec N)
     (hX : C.IsAdmissibleDisc x X) : ∃ c : ℂ, c ≠ 0 ∧ C.IsAdmissibleDisc x (fun z => c • X z) ∧ c • X 0 = x := by
   obtain ⟨hdisc, ⟨c0, hc0⟩, hint⟩ := hX
-  have hXZero : X 0 ∈ C.openLocus := hdisc.2 0 (mem_ball_self one_pos)
+  have hX0Mem : X 0 ∈ C.openLocus := hdisc.2 0 (mem_ball_self one_pos)
   have hc0NeZero : c0 ≠ 0 := by
     rintro rfl
-    exact hXZero.1.1 (by simpa using hc0)
+    exact hX0Mem.1.1 (by simpa using hc0)
   have hcx : c0⁻¹ • X 0 = x := by rw [hc0, smul_smul, inv_mul_cancel₀ hc0NeZero, one_smul]
   refine ⟨c0⁻¹, inv_ne_zero hc0NeZero, ⟨⟨hdisc.1.const_smul c0⁻¹, fun z hz => ?_⟩, ⟨1, by rw [one_smul]; exact hcx⟩, ?_⟩,
     hcx⟩
@@ -148,44 +148,44 @@ theorem weighted_green_energy_bounded_below (hG : GramExistenceAndDeterminantCha
       simp only [mem_closedBall, dist_zero_right] at hz
       nlinarith [hr.1, hr.2, norm_nonneg z]
     obtain ⟨T, hT'⟩ := hT N n C.toPair _ hRescaled hMapsBall
-    obtain ⟨finalCost, L, hPartitionAux⟩ := hT' r hr
+    obtain ⟨finalCost, L, hLSpec⟩ := hT' r hr
     have hCompScale : (fun z : ℂ => Y (↑(r * r) * z)) = fun z => (fun z => Y (↑r * z)) (↑r * z) := by
       funext z
       simp only [Complex.ofReal_mul, mul_assoc]
-    rw [← hCompScale] at hPartitionAux
+    rw [← hCompScale] at hLSpec
     set W : ℂ → ComplexVec N := fun z => Y (↑(r * r) * z) with hCast2
-    have hca : AnalyticOnNhd ℂ finalCost (closedBall 0 1) := hPartitionAux.2.2.1.1
-    have hWAnalytic : AnalyticOnNhd ℂ W (closedBall 0 1) := hPartitionAux.2.1.1
-    have hBallData : ∀ z ∈ closedBall (0 : ℂ) 1, C.IsPolyBasis (W z) (finalCost z) := fun z hz =>
-      ⟨(hPartitionAux.1 z hz).1, linearIndependent_of_dual_family _ (L z) (hPartitionAux.1 z hz).2⟩
+    have hca : AnalyticOnNhd ℂ finalCost (closedBall 0 1) := hLSpec.2.2.1.1
+    have hWAnalytic : AnalyticOnNhd ℂ W (closedBall 0 1) := hLSpec.2.1.1
+    have hCost : ∀ z ∈ closedBall (0 : ℂ) 1, C.IsPolyBasis (W z) (finalCost z) := fun z hz =>
+      ⟨(hLSpec.1 z hz).1, linearIndependent_of_dual_family _ (L z) (hLSpec.1 z hz).2⟩
     have hW0 : W 0 = x := by
       show Y (↑(r * r) * 0) = x
       rw [mul_zero]
       exact hc0
-    have hLow4 := hLRight W finalCost hWAnalytic hca hW0 hBallData
-    have hchar := hFAux.2.2.2 W finalCost hWAnalytic hca hBallData
+    have hAux := hLRight W finalCost hWAnalytic hca hW0 hCost
+    have hchar := hFAux.2.2.2 W finalCost hWAnalytic hca hCost
     have hWCont : ContinuousOn W (closedBall 0 1) := hWAnalytic.continuousOn
     have hcc : ContinuousOn finalCost (closedBall 0 1) := hca.continuousOn
     have hp0 : CircleIntegrable (fun z => C.weightedLogGramPotential δ 0 (W z) (finalCost z)) 0 1 :=
-      ((continuousOn_proj_comp hG C.toPair δ 0 continuousOn_const W finalCost _ hWCont hcc hBallData).mono
+      ((continuousOn_proj_comp hG C.toPair δ 0 continuousOn_const W finalCost _ hWCont hcc hCost).mono
         sphere_subset_closedBall).circleIntegrable zero_le_one
-    have hNonzero : ∀ z ∈ closedBall (0 : ℂ) 1, W z ≠ 0 := fun z hz => (hBallData z hz).1.1
+    have hNonzero : ∀ z ∈ closedBall (0 : ℂ) 1, W z ≠ 0 := fun z hz => (hCost z hz).1.1
     have hφc : CircleIntegrable (fun z => φ (W z)) 0 1 :=
       ((hφ.1.continuousOn.comp hWCont fun z hz => hNonzero z hz).mono sphere_subset_closedBall).circleIntegrable
         zero_le_one
     have hsplit : (fun z => C.weightedLogGramPotential δ φ (W z) (finalCost z)) = fun z => C.weightedLogGramPotential δ 0 (W z) (finalCost z) + φ (W z) := by
       funext z
       simp only [Pair.weightedLogGramPotential, Pi.zero_apply, add_zero]
-    have hValueAdd : C.weightedLogGramPotential δ φ (W 0) (finalCost 0) = C.weightedLogGramPotential δ 0 (W 0) (finalCost 0) + φ (W 0) := by
+    have hShift : C.weightedLogGramPotential δ φ (W 0) (finalCost 0) = C.weightedLogGramPotential δ 0 (W 0) (finalCost 0) + φ (W 0) := by
       simp only [Pair.weightedLogGramPotential, Pi.zero_apply, add_zero]
-    rw [hchar, hsplit, Real.circleAverage_fun_add hp0 hφc, hValueAdd]
+    rw [hchar, hsplit, Real.circleAverage_fun_add hp0 hφc, hShift]
     have hAvgLower : -hFAuxLeft ≤ Real.circleAverage (fun z => φ (W z)) 0 1 := by
       calc -hFAuxLeft = Real.circleAverage (fun _ => -hFAuxLeft) 0 1 := (Real.circleAverage_const _ _ _).symm
         _ ≤ _ := by
           refine Real.circleAverage_mono (circleIntegrable_const _ _ _) hφc fun z hz => ?_
           rw [abs_one] at hz
-          exact (abs_le.1 (hFAuxRight (W z) (hBallData z (sphere_subset_closedBall hz)).1).1).1
-    have hPhiW0Le : φ (W 0) ≤ hFAuxLeft := (abs_le.1 (hFAuxRight (W 0) (hBallData 0 (mem_closedBall_self zero_le_one)).1).1).2
+          exact (abs_le.1 (hFAuxRight (W z) (hCost z (sphere_subset_closedBall hz)).1).1).1
+    have hPhiW0Le : φ (W 0) ≤ hFAuxLeft := (abs_le.1 (hFAuxRight (W 0) (hCost 0 (mem_closedBall_self zero_le_one)).1).1).2
     rw [hW0] at hPhiW0Le ⊢
     linarith
   have hE : 0 ≤ diskEnergy Y := setIntegral_nonneg measurableSet_ball fun z _ =>

@@ -44,29 +44,29 @@ theorem componentEntropy_mono {F : Type} [Field F] (v : AbsoluteValue F ℝ) {M 
 end ValuationTransferReduction
 
 theorem lift_transfers_bound : ValuationTransferReduction := by
-  intro _ G G' hLift2 hEstimates hWeightEq3 E g α β _ _ a b ha hb hO F _ _ z w hz hw
-  have hG := hLift2.1
+  intro _ G G' hLift hEstimates hWeightEq E g α β _ _ a b ha hb hO F _ _ z w hz hw
+  have hG := hLift.1
   have hle : ∀ i, i ≤ 99 → G^[i] g ≤ G' g := fun i hi =>
-    (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.iterate_mono_in_count hG hi g).trans (hLift2.2 g)
+    (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.iterate_mono_in_count hG hi g).trans (hLift.2 g)
   set c : ℚ := scale_transfer_props g w with hcDef
   have hc0 : c ≠ 0 := by
     rcases scale_eq_factorial_or_inv g w with h | h <;> rw [hcDef, h] <;> positivity
-  obtain ⟨hFrameCond, hSizeBound39⟩ := graded_family_factorial_scale hG hEstimates.1 E g a ha c (scale_eq_factorial_or_inv g w)
+  obtain ⟨polyQBasis, hSizeBound⟩ := graded_family_factorial_scale hG hEstimates.1 E g a ha c (scale_eq_factorial_or_inv g w)
   have hg₁ : g ≤ G^[4] g := ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.iterate_mono_in_count hG (Nat.zero_le 4) g
   have hb₁ : E.StructuralData (G^[4] g) b := gradedFamily_mono3 E hg₁ hb
   have h5 : G (G^[4] g) = G^[5] g := (Function.iterate_succ_apply' G 4 g).symm
   have hz₁ : ContainsAlgebraicElementsOfSize (G (G^[4] g)) E.y z := contains_bounded_elements_antitone (h5 ▸ hle 5 (by norm_num)) hz
-  have hcMem2 : (c : E.K) ∈ z.A := hz _ (alg_of_size_mono2 (hle 4 (by norm_num)) hSizeBound39)
-  have haMem7 : ∀ i, a i ∈ z.A := fun i => hz _ (alg_of_size_mono2 ((hle 0 (by norm_num)).trans' le_rfl) (ha.2.2 i))
-  have hUpper : ∀ i, placeAbsoluteValue2 w (z.val (a i * c)) ≤ 1 := by
+  have hcMem : (c : E.K) ∈ z.A := hz _ (alg_of_size_mono2 (hle 4 (by norm_num)) hSizeBound)
+  have haMem : ∀ i, a i ∈ z.A := fun i => hz _ (alg_of_size_mono2 ((hle 0 (by norm_num)).trans' le_rfl) (ha.2.2 i))
+  have hValLe : ∀ i, placeAbsoluteValue2 w (z.val (a i * c)) ≤ 1 := by
     intro i
-    rw [ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.mem_and_val_mul z (haMem7 i) hcMem2, val_ratCast2 z c hcMem2]
+    rw [ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.mem_and_val_mul z (haMem i) hcMem, val_ratCast2 z c hcMem]
     exact abs_scaled_le_one_of_norm_bound w g _ (hw i)
-  obtain ⟨N, hN, hNBound, k, hk⟩ := hWeightEq3 E (G^[4] g) α β (fun i => a i * c) b hFrameCond hb₁
-    (fun O hRatMem2 ha' => exists_valuation_ge_one_of_scaled a b c hc0 hO O hRatMem2 ha') F z (placeAbsoluteValue2 w) hz₁
-    hUpper
+  obtain ⟨N, hN, hNSpec, k, hk⟩ := hWeightEq E (G^[4] g) α β (fun i => a i * c) b polyQBasis hb₁
+    (fun O hOMem ha' => exists_valuation_ge_one_of_scaled a b c hc0 hO O hOMem ha') F z (placeAbsoluteValue2 w) hz₁
+    hValLe
   have hM : G (G^[4] g) ≤ G' g := h5 ▸ hle 5 (by norm_num)
-  refine ⟨k, one_le_factorial_bound_mul_norm w hNBound (hN.trans hM) _ (hk.trans ?_)⟩
+  refine ⟨k, one_le_factorial_bound_mul_norm w hNSpec (hN.trans hM) _ (hk.trans ?_)⟩
   exact mul_le_mul_of_nonneg_right (componentEntropy_mono _ (by exact_mod_cast hM)) (AbsoluteValue.nonneg _ _)
 
 end ArithmeticCore.Complete2

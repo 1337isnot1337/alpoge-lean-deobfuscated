@@ -62,20 +62,20 @@ theorem padic_val_norm_eq_sum_multiplicity {x : 𝓞 K} (hx : x ≠ 0) {l : ℕ}
     Finset.sum_subset (Finset.subset_union_left (s₂ := T)),
     Finset.sum_subset (Finset.subset_union_right (s₁ := S.toFinset) (s₂ := T))]
   · exact Finset.sum_congr rfl fun q _ => by simp [mul_comm]
-  · intro q hq hQLeT
-    have hq2 : q ∈ S := by
-      simpa [hQLeT] using (Finset.mem_union.mp hq)
-    have hprime : q.IsPrime := (Ideal.mem_normalizedFactors_iff hI).mp hq2 |>.1
-    have hqPos2 : q ≠ ⊥ := ne_zero_of_mem_normalizedFactors hq2
+  · intro q hq hqIn
+    have hqMem44 : q ∈ S := by
+      simpa [hqIn] using (Finset.mem_union.mp hq)
+    have hprime : q.IsPrime := (Ideal.mem_normalizedFactors_iff hI).mp hqMem44 |>.1
+    have hqNeBot : q ≠ ⊥ := ne_zero_of_mem_normalizedFactors hqMem44
     have hnd : ¬ l ∣ Ideal.absNorm q := by
       intro hd
-      apply hQLeT
+      apply hqIn
       rw [hT, Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff hL]
       exact ⟨hprime, (Ideal.span_singleton_le_iff_mem _).mpr
-        (prime_mem_of_dvd_abs_norm hqPos2 hl hd)⟩
+        (prime_mem_of_dvd_abs_norm hqNeBot hl hd)⟩
     simp [padicValNat.eq_zero_of_not_dvd hnd]
-  · intro q _ hq2
-    simp [Multiset.count_eq_zero.mpr (fun h => hq2 (Multiset.mem_toFinset.mpr h))]
+  · intro q _ hqMem44
+    simp [Multiset.count_eq_zero.mpr (fun h => hqMem44 (Multiset.mem_toFinset.mpr h))]
 
 theorem sum_multiplicity_val_eq_finrank {l : ℕ} (hl : l.Prime) :
     ∑ q ∈ (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(l : 𝓞 K)})).toFinset,

@@ -47,8 +47,8 @@ theorem exists_max_logJacobian (P : Pair) {t : ℕ} (u : Fin t → P.K) (ι : Fi
 end HasBoundedGaussianWitness
 
 theorem gaussian_rank_step : GaussianRankStep := by
-  intro _ _ G G' hL additionLawsExistIff alg_of_size_finite_card_le2 alg unit g P T m k N f hP hf
-  obtain ⟨t, ht, u, hu, ⟨ι, hι⟩, hlist⟩ := HasBoundedGaussianWitness.exists_enumeration_of_small hL additionLawsExistIff alg_of_size_finite_card_le2 hP
+  intro _ _ G G' hL hAddLaws hSecondLaw alg unit g P T m k N f hP hf
+  obtain ⟨t, ht, u, hu, ⟨ι, hι⟩, hlist⟩ := HasBoundedGaussianWitness.exists_enumeration_of_small hL hAddLaws hSecondLaw hP
   refine ⟨t, ht, u, hu, fun O b hQ hx => ?_⟩
   by_cases hD : ∃ j, O.valuation (aeval (fun i => P.x i / P.x b) (P.g j)) = 1
   · obtain ⟨j, hj⟩ := hD
@@ -69,7 +69,7 @@ theorem gaussian_rank_step : GaussianRankStep := by
   rw [← div_div, heq, HasBoundedGaussianWitness.sum_mul_prod_div_pow]
   refine sum_mem fun a _ =>
     mul_mem (regular_mem_valuation_ring P O b hQ hx q hq (hc a)) (prod_mem fun e _ => ?_)
-  exact HasBoundedGaussianWitness.log_jacobian_ratio_mem_of_deriv_bound hL.1 additionLawsExistIff alg unit hP O b hQ hx q hq _ h₀ hbound
+  exact HasBoundedGaussianWitness.log_jacobian_ratio_mem_of_deriv_bound hL.1 hAddLaws alg unit hP O b hQ hx q hq _ h₀ hbound
     (w a e) (hw a e)
 
 end ArithmeticCore.EffectiveDerivationBounds

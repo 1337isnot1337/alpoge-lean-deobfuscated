@@ -35,13 +35,13 @@ private lemma mem_eball_of_norm_lt_one {q : ℂ} (hq : ‖q‖ < 1) : q ∈ Metr
 private lemma mdiff_of_has_sum_q_expansion {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} {c : ℕ → ℂ}
     (hf : ∀ τ : ℍ, HasSum (fun m ↦ c m * Function.Periodic.qParam h τ ^ m) (f τ)) : MDiff f := by
   set P := FormalMultilinearSeries.ofScalars ℂ c
-  have hMemRadical : 1 ≤ P.radius := by
+  have hRadius : 1 ≤ P.radius := by
     refine ENNReal.le_of_forall_pos_nnreal_lt fun r hr hr1 => ?_
-    have hrAux5 : (r : ℝ) < 1 := by exact_mod_cast hr1
+    have hrLt : (r : ℝ) < 1 := by exact_mod_cast hr1
     have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
     set t : ℝ := -h * Real.log r / (2 * Real.pi)
     have ht : 0 < t := by
-      have := Real.log_neg hr0 hrAux5
+      have := Real.log_neg hr0 hrLt
       have : 0 < -h * Real.log r := by nlinarith
       positivity
     let τ : ℍ := ⟨Complex.I * t, by simpa using ht⟩
@@ -58,13 +58,13 @@ private lemma mdiff_of_has_sum_q_expansion {h : ℝ} (hh : 0 < h) {f : ℍ → �
     simp only [norm_mul, norm_pow, hq, norm_zero] at this
     simpa [P, FormalMultilinearSeries.ofScalars_norm] using this
   have hP : HasFPowerSeriesOnBall P.sum P 0 P.radius :=
-    P.hasFPowerSeriesOnBall (lt_of_lt_of_le zero_lt_one hMemRadical)
-  have hVal2 : ∀ z : ℂ, 0 < z.im → P.sum (Function.Periodic.qParam h z) =
+    P.hasFPowerSeriesOnBall (lt_of_lt_of_le zero_lt_one hRadius)
+  have hSumEq : ∀ z : ℂ, 0 < z.im → P.sum (Function.Periodic.qParam h z) =
       f (ofComplex z) := by
     intro z hz
     have hz' : (ofComplex z : ℂ) = z := by simp [UpperHalfPlane.ofComplex_apply_of_im_pos hz]
     have hmem : Function.Periodic.qParam h z ∈ Metric.eball (0 : ℂ) P.radius := by
-      refine Metric.eball_subset_eball hMemRadical ?_
+      refine Metric.eball_subset_eball hRadius ?_
       exact mem_eball_of_norm_lt_one (Function.Periodic.norm_qParam_lt_one hh hz)
     have h1 := hP.hasSum hmem
     simp only [zero_add, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, P] at h1
@@ -75,25 +75,25 @@ private lemma mdiff_of_has_sum_q_expansion {h : ℝ} (hh : 0 < h) {f : ℍ → �
   refine DifferentiableOn.congr (f := fun z => P.sum (Function.Periodic.qParam h z)) ?_ ?_
   · intro z hz
     have hmem : Function.Periodic.qParam h z ∈ Metric.eball (0 : ℂ) P.radius := by
-      refine Metric.eball_subset_eball hMemRadical ?_
+      refine Metric.eball_subset_eball hRadius ?_
       exact mem_eball_of_norm_lt_one (Function.Periodic.norm_qParam_lt_one hh hz)
     exact ((hP.differentiableOn _ hmem).differentiableAt
       (Metric.isOpen_eball.mem_nhds hmem)).comp z
       (Function.Periodic.differentiable_qParam z) |>.differentiableWithinAt
   · intro z hz
-    exact (hVal2 z hz).symm
+    exact (hSumEq z hz).symm
 
 theorem theta_lift_is_modular_form (hMod : ThetaEtaTransformationAndExpansion) (p n s k : ℕ) [Fact p.Prime]
     (κ : (Fin 3 → ℤ) → ℤ) (ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ) (hp : 20 ≤ p)
     (hT : admissibleParams p n s k) (hκ : IsTernaryThetaKernel n κ) (hρ : IsWeilRepresentation ρ) (x : Fin 3 → ZMod p) :
     ∃ f : ModularForm (Gamma p) k, (⇑f = fun τ => etaTwist κ s τ x) ∧
       ∀ m, ∃ c : ℤ, (qExpansion p f).coeff m = c := by
-  obtain ⟨hSlash2, hExp⟩ := hMod p n s k κ ρ hp hT hκ hρ
+  obtain ⟨hModular, hModSpec⟩ := hMod p n s k κ ρ hp hT hκ hρ
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hsum : ∀ y : Fin 3 → ZMod p, ∃ a : ℕ → ℤ, ∀ τ : ℍ,
       HasSum (fun m => (a m : ℂ) * Function.Periodic.qParam p τ ^ m) (etaTwist κ s τ y) :=
     fun y => by
-      obtain ⟨a, b, h, -⟩ := hExp y
+      obtain ⟨a, b, h, -⟩ := hModSpec y
       exact ⟨a, fun τ => (h τ).1⟩
   have hbdd : ∀ y : Fin 3 → ZMod p, IsBoundedAtImInfty (fun τ => etaTwist κ s τ y) := fun y => by
     obtain ⟨a, ha⟩ := hsum y
@@ -106,18 +106,18 @@ theorem theta_lift_is_modular_form (hMod : ThetaEtaTransformationAndExpansion) (
         obtain ⟨A, hA, rfl⟩ := hγ
         ext τ
         calc _ = ((fun τ => etaTwist κ s τ x) ∣[(k : ℤ)] A) τ := rfl
-          _ = _ := by rw [hSlash2 A τ x, Gamma_mem'.mp hA, tensorAction_one_apply]
+          _ = _ := by rw [hModular A τ x, Gamma_mem'.mp hA, tensorAction_one_apply]
       holo' := mdiff_of_has_sum_q_expansion hp0 ha
       bdd_at_cusps' := by
         intro c hc
         rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
         rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
         intro γ _
-        have hFun : (fun τ => etaTwist κ s τ x) ∣[(k : ℤ)] γ = fun τ =>
+        have hSlash : (fun τ => etaTwist κ s τ x) ∣[(k : ℤ)] γ = fun τ =>
             ∑ y, (∏ i, ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) (x i) (y i)) *
-              etaTwist κ s τ y := funext fun τ => hSlash2 γ τ x
+              etaTwist κ s τ y := funext fun τ => hModular γ τ x
         change IsBoundedAtImInfty ((fun τ => etaTwist κ s τ x) ∣[(k : ℤ)] γ)
-        rw [hFun]
+        rw [hSlash]
         exact Asymptotics.IsBigO.fun_sum fun y _ => (hbdd y).const_mul_left _ }
   refine ⟨f, rfl, fun m => ⟨a m, ?_⟩⟩
   have hΓ : (p : ℝ) ∈ (Gamma p : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by

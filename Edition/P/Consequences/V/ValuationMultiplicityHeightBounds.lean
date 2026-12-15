@@ -73,8 +73,8 @@ private lemma two_input_sub_le_ht_eval (P : F[X]) {x : F} (hx : P.eval x ≠ 0) 
       (hQ : ∀ v, Q v → v.valuation F y < 1) :
       (fun v => if Q v then log (Ideal.absNorm v.asIdeal) else 0).support ⊆ ha.toFinset := by
     intro v hWitness
-    have hQAux2 : Q v := by_contra fun h => hWitness (ite_eq_right_iff.2 fun h' => (h h').elim)
-    have := mul_log_abs_norm_le_pos_log_inv v hx 1 (by simpa using valuation_le_exp_neg_one_of_lt_one v (hQ v hQAux2))
+    have hQv : Q v := by_contra fun h => hWitness (ite_eq_right_iff.2 fun h' => (h h').elim)
+    have := mul_log_abs_norm_le_pos_log_inv v hx 1 (by simpa using valuation_le_exp_neg_one_of_lt_one v (hQ v hQv))
     have hN : (0 : ℝ) < log (Ideal.absNorm v.asIdeal) :=
       log_pos (mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v)
     simp only [Set.Finite.coe_toFinset, Function.mem_support]
@@ -105,12 +105,12 @@ private lemma bound_le_pole_add_input (P : F[X]) {x : F} (hx : P.eval x ≠ 0) :
   let A : HeightOneSpectrum (𝓞 F) → ℝ := fun v => log (Ideal.absNorm v.asIdeal)
   have hA (v : HeightOneSpectrum (𝓞 F)) : 0 ≤ A v := log_natCast_nonneg _
   let s := valuationSupport x ∪ valuationSupport (P.eval x)
-  have hUpperEstimate (v : HeightOneSpectrum (𝓞 F)) (h : 1 < v.valuation F x) : v ∈ s := by
+  have hMemS17 (v : HeightOneSpectrum (𝓞 F)) (h : 1 < v.valuation F x) : v ∈ s := by
     have hx0 : x ≠ 0 := by
       rintro rfl
       simp at h
     exact Finset.mem_union_left _ ((mem_valuationSupport_iff hx0).2 h.ne')
-  have hZeroTerm (v : HeightOneSpectrum (𝓞 F)) (h : v.valuation F (P.eval x) < 1) : v ∈ s :=
+  have hMemS (v : HeightOneSpectrum (𝓞 F)) (h : v.valuation F (P.eval x) < 1) : v ∈ s :=
     Finset.mem_union_right _ ((mem_valuationSupport_iff hx).2 h.ne)
   have hfin (Q : HeightOneSpectrum (𝓞 F) → Prop) (hQ : ∀ v, Q v → v ∈ s) :
       (Function.support fun v => ∑ᶠ (_ : Q v), A v).Finite := by
@@ -118,11 +118,11 @@ private lemma bound_le_pole_add_input (P : F[X]) {x : F} (hx : P.eval x ≠ 0) :
     by_contra h
     exact hWitness (show ∑ᶠ (_ : Q v), A v = 0 by rw [finsum_eq_if, ite_eq_right fun hv' => h (hQ v hv')])
   have hT := hfin (fun v => 1 < v.valuation F x ∨ v.valuation F (P.eval x) < 1)
-    fun v h => h.elim (hUpperEstimate v) (hZeroTerm v)
-  have hP := hfin (fun v => 1 < v.valuation F x) hUpperEstimate
+    fun v h => h.elim (hMemS17 v) (hMemS v)
+  have hP := hfin (fun v => 1 < v.valuation F x) hMemS17
   have hR := hfin (fun v => v.valuation F x ≤ 1 ∧ v.valuation F (P.eval x) < 1)
-    fun v h => hZeroTerm v h.2
-  have hPoint4 (v : HeightOneSpectrum (𝓞 F)) :
+    fun v h => hMemS v h.2
+  have hFinsumLe (v : HeightOneSpectrum (𝓞 F)) :
       ∑ᶠ (_ : 1 < v.valuation F x ∨ v.valuation F (P.eval x) < 1), A v ≤
         ∑ᶠ (_ : 1 < v.valuation F x), A v +
           ∑ᶠ (_ : v.valuation F x ≤ 1 ∧ v.valuation F (P.eval x) < 1), A v := by
@@ -133,7 +133,7 @@ private lemma bound_le_pole_add_input (P : F[X]) {x : F} (hx : P.eval x ≠ 0) :
   rw [polynomialPrimeSum, logDenominatorSupport, normalizedLogRadicalAtIntegralPlaces, ← add_div]
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   rw [← finsum_add_distrib hP hR]
-  exact finsum_le_finsum hT ((hP.union hR).subset (Function.support_add _ _)) hPoint4
+  exact finsum_le_finsum hT ((hP.union hR).subset (Function.support_add _ _)) hFinsumLe
 
 private lemma growth_square_bound {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     2 * G g + (g + 1) ^ 2 ≤ G' g := by
@@ -148,21 +148,21 @@ private lemma growth_square_bound {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ
   exact Lift.le hG this (by norm_num)
 
 theorem lift_separable_eval_bound : PrimeSumBoundsFromPolynomialGap := by
-  intro G G' hG hVal2 F _ _ g₀ hSAux g P hg hP hsep x hx
+  intro G G' hG hMultBound F _ _ g₀ hSAux g P hg hP hsep x hx
   have hSepBound2 := hSAux g P hg hP hsep x hx
-  have hDivEq2 := bound_le_pole_add_input P hx
-  have hUpperEstimate := finite_pole_support_le_height F x
-  have hHeight := ht_nonneg x
+  have hRootBound := bound_le_pole_add_input P hx
+  have hMemS17 := finite_pole_support_le_height F x
+  have hHtNonneg := ht_nonneg x
   have hε : 1 / ((g : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
     linarith [g.cast_nonneg (α := ℝ)]
-  have hMulLe39 := mul_le_mul_of_nonneg_right hε hHeight
+  have hMulEps := mul_le_mul_of_nonneg_right hε hHtNonneg
   have hC : (2 * G g + (g + 1) ^ 2 : ℝ) ≤ G' g := by exact_mod_cast growth_square_bound hG g
-  have hgGrowth : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
-  have hRoot5 : ((P.natDegree : ℝ) - 3) * ht x ≤ normalizedLogRadicalAtIntegralPlaces P x + G g := by nlinarith
+  have hGNonneg : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
+  have hDegHtBound : ((P.natDegree : ℝ) - 3) * ht x ≤ normalizedLogRadicalAtIntegralPlaces P x + G g := by nlinarith
   refine ⟨by nlinarith [sq_nonneg ((g : ℝ) + 1)], ?_⟩
   have hAux := two_input_sub_le_ht_eval P hx
-  have hEventually21 := hVal2 F P P.natDegree g x le_rfl fun k => hP.2 k
+  have hMultBoundApp := hMultBound F P P.natDegree g x le_rfl fun k => hP.2 k
   have hn : (P.natDegree : ℝ) ≤ g := by exact_mod_cast hP.1
   have hsq : ((P.natDegree : ℝ) + 1) * ((g : ℝ) + 1) ≤ ((g : ℝ) + 1) ^ 2 := by
     rw [sq]

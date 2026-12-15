@@ -31,7 +31,7 @@ theorem scalar_of_affine_compatible_self {F : Type} [Field F] (W : WeierstrassCu
     push_cast
     linear_combination ((m : ℂ) * Λ.ω₂) * hc
   obtain ⟨k, hk⟩ := h Λ hΛ _ hmul
-  have hMapAux4 := τ.im_pos
+  have hImPos := τ.im_pos
   have hc0 : X 1 0 = 0 := by
     have := congrArg Complex.im hk
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
@@ -39,7 +39,7 @@ theorem scalar_of_affine_compatible_self {F : Type} [Field F] (W : WeierstrassCu
     have h' : (X 1 0 : ℝ) = 0 := by
       rcases mul_eq_zero.mp this with h' | h'
       · exact h'
-      · exact absurd h' hMapAux4.ne'
+      · exact absurd h' hImPos.ne'
     exact_mod_cast h'
   rw [hc0] at hk hc
   have hd : X 1 1 = k := by
@@ -51,7 +51,7 @@ theorem scalar_of_affine_compatible_self {F : Type} [Field F] (W : WeierstrassCu
     have := congrArg Complex.im hc
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
       UpperHalfPlane.coe_im, zero_mul, add_zero] at this
-    have h' : (X 0 0 : ℝ) = k := mul_right_cancel₀ hMapAux4.ne' this
+    have h' : (X 0 0 : ℝ) = k := mul_right_cancel₀ hImPos.ne' this
     exact_mod_cast h'
   rw [ha] at hc
   have hb : X 0 1 = 0 := by
@@ -65,23 +65,23 @@ theorem good_approx_ne_zero_diagonal {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A 
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
-    (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (hStepError : ψ.trace ≠ 0)
+    (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (hTraceZero10 : ψ.trace ≠ 0)
     (hns : ∀ s : ZMod p, ψ ≠ s • 1) (τ : ℍ)
     (hτ : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X τ τ → ∃ k : ℤ, X = k • 1) : R ψ τ τ ≠ 0 := by
   refine hR.ne_zero ψ τ τ hψ fun X hX hM => ?_
   obtain ⟨k, rfl⟩ := hτ X hX
-  have hMapEq12 : (k • (1 : Matrix (Fin 2) (Fin 2) ℤ)).map ((↑) : ℤ → ZMod p) =
+  have hScalarMap : (k • (1 : Matrix (Fin 2) (Fin 2) ℤ)).map ((↑) : ℤ → ZMod p) =
       (k : ZMod p) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
     ext i j
     simp only [Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     split_ifs <;> simp
   have hk : (k : ZMod p) = 0 := by
-    rw [IsTraceOrthogonalOrScalarMod, hMapEq12] at hM
+    rw [IsTraceOrthogonalOrScalarMod, hScalarMap] at hM
     rcases hM with h | ⟨s, hs⟩
     · rw [smul_mul_assoc, one_mul, trace_smul, smul_eq_mul] at h
       rcases mul_eq_zero.mp h with h | h
       · exact h
-      · refine absurd ?_ hStepError
+      · refine absurd ?_ hTraceZero10
         rw [trace_fin_two]
         rw [adjugate_fin_two, trace_fin_two] at h
         simpa [add_comm] using h

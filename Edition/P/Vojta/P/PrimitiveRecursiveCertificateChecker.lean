@@ -217,49 +217,46 @@ private lemma primrec_cone_generators : Primrec ChartCertificate.coneGenerators 
   (list_append.comp fst (fst.comp snd)).of_eq fun _ => rfl
 
 private lemma primrec_chart_check : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.bounded_coordinate_chart x.2.1 x.2.2 := by
-  have curveParamPoint : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.1 := fst.comp (snd.comp fst)
-  have normalize_permutation_endpoints : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1 := fst.comp (snd.comp (snd.comp fst))
+  have primFirst : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.1 := fst.comp (snd.comp fst)
+  have primSecond : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1 := fst.comp (snd.comp (snd.comp fst))
   have pj : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.1 :=
     fst.comp (snd.comp (snd.comp (snd.comp fst)))
   have pt : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2 :=
     snd.comp (snd.comp (snd.comp (snd.comp fst)))
-  have hgProfile : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.coneGenerators := primrec_cone_generators.comp fst
+  have hConeGeneratorsPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.coneGenerators := primrec_cone_generators.comp fst
   have pa : Primrec fun x : ChartCertificate × ℕ × ℕ => x.2.1 := fst.comp snd
-  have shiftedPoint : Primrec fun x : ChartCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
+  have primThird : Primrec fun x : ChartCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
   have c1 : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.1.length + x.2.1 == x.2.2 :=
-    primrec_beq.comp (nat_add.comp (list_length.comp (fst.comp fst)) pa) shiftedPoint
+    primrec_beq.comp (nat_add.comp (list_length.comp (fst.comp fst)) pa) primThird
   have c2 : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1.length == x.1.2.1.length :=
-    primrec_beq.comp (list_length.comp normalize_permutation_endpoints) (list_length.comp curveParamPoint)
-  have finiteness_branch_of_auxiliary_results : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.2.1.length :=
-    primrec_beq.comp (list_length.comp pj) (list_length.comp curveParamPoint)
-  have slotLabels : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.2.2 + 1 :=
-    primrec_beq.comp (list_length.comp pt) (succ.comp shiftedPoint)
-  have widthFactor : Primrec fun x : ChartCertificate × ℕ × ℕ =>
+    primrec_beq.comp (list_length.comp primSecond) (list_length.comp primFirst)
+  have hChartLengthsPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.2.1.length :=
+    primrec_beq.comp (list_length.comp pj) (list_length.comp primFirst)
+  have hLastLengthPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.2.2 + 1 :=
+    primrec_beq.comp (list_length.comp pt) (succ.comp primThird)
+  have hGeneratorsCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ =>
       x.1.coneGenerators.all fun i => decide (x.2.2 < i) && x.1.coneGenerators.count i == 1 :=
-    primrec_list_all hgProfile (Primrec.and.comp (nat_lt.decide.comp (shiftedPoint.comp fst) snd)
-      (primrec_beq.comp (primrec_list_count.comp (hgProfile.comp fst) snd) (const 1))).to₂
-  have hPowerLower2 : Primrec fun x : ChartCertificate × ℕ × ℕ =>
-      x.1.2.2.1.all (SearchProcedure2.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
-    primrec_list_all normalize_permutation_endpoints (primrec_variables_allowed.comp (pair (pa.comp fst)
-        (pair (hgProfile.comp fst) snd))).to₂
-  have hLowerBound6 : Primrec fun x : ChartCertificate × ℕ × ℕ =>
+    primrec_list_all hConeGeneratorsPrimrec (Primrec.and.comp (nat_lt.decide.comp (primThird.comp fst) snd)
+      (primrec_beq.comp (primrec_list_count.comp (hConeGeneratorsPrimrec.comp fst) snd) (const 1))).to₂
+  have hEntriesCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1.all (SearchProcedure2.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
+    primrec_list_all primSecond (primrec_variables_allowed.comp (pair (pa.comp fst) (pair (hConeGeneratorsPrimrec.comp fst) snd))).to₂
+  have hRowsCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ =>
       x.1.2.2.2.1.all fun c => c.all (SearchProcedure2.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
     primrec_list_all pj (primrec_list_all snd (primrec_variables_allowed.comp
-      (pair (pa.comp (fst.comp fst)) (pair (hgProfile.comp (fst.comp fst)) snd))).to₂).to₂
-  have hC8Le : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2.all fun t =>
+      (pair (pa.comp (fst.comp fst)) (pair (hConeGeneratorsPrimrec.comp (fst.comp fst)) snd))).to₂).to₂
+  have hTermsCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2.all fun t =>
       x.1.coneGenerators.contains t.1 && x.1.coneGenerators.contains t.2.1 && x.1.coneGenerators.contains t.2.2 :=
     primrec_list_all pt (Primrec.and.comp (Primrec.and.comp
-      (primrec_list_contains.comp (hgProfile.comp fst) (fst.comp snd))
-      (primrec_list_contains.comp (hgProfile.comp fst) (fst.comp (snd.comp snd))))
-      (primrec_list_contains.comp (hgProfile.comp fst) (snd.comp (snd.comp snd)))).to₂
+      (primrec_list_contains.comp (hConeGeneratorsPrimrec.comp fst) (fst.comp snd))
+      (primrec_list_contains.comp (hConeGeneratorsPrimrec.comp fst) (fst.comp (snd.comp snd))))
+      (primrec_list_contains.comp (hConeGeneratorsPrimrec.comp fst) (snd.comp (snd.comp snd)))).to₂
   exact (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp
-    (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp c1 c2) finiteness_branch_of_auxiliary_results)
-        slotLabels) widthFactor) hPowerLower2) hLowerBound6) hC8Le).of_eq
+    (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp c1 c2) hChartLengthsPrimrec) hLastLengthPrimrec) hGeneratorsCheckPrimrec) hEntriesCheckPrimrec) hRowsCheckPrimrec) hTermsCheckPrimrec).of_eq
     fun _ => rfl
 
 private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := by
-  have curveParamPoint : Primrec fun C : ChartCertificate => C.2.1 := fst.comp snd
-  have normalize_permutation_endpoints : Primrec fun C : ChartCertificate => C.2.2.1 := fst.comp (snd.comp snd)
+  have primFirst : Primrec fun C : ChartCertificate => C.2.1 := fst.comp snd
+  have primSecond : Primrec fun C : ChartCertificate => C.2.2.1 := fst.comp (snd.comp snd)
   have pj : Primrec fun C : ChartCertificate => C.2.2.2.1 := fst.comp (snd.comp (snd.comp snd))
   have pt : Primrec fun C : ChartCertificate => C.2.2.2.2 := snd.comp (snd.comp (snd.comp snd))
   have hA : Primrec fun C : ChartCertificate =>
@@ -271,9 +268,9 @@ private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := 
       C.2.2.1.zipIdx.flatMap fun r => C.2.2.2.1.zipIdx.map fun c =>
         (SearchProcedure2.dotProduct2 (C.2.1.map fun l => r.1.partialDerivative l) c.1).sub2
           (if r.2 = c.2 then [(false, [])] else []) :=
-    list_flatMap (primrec_list_zipIdx.comp normalize_permutation_endpoints) (list_map (primrec_list_zipIdx.comp (pj.comp fst))
+    list_flatMap (primrec_list_zipIdx.comp primSecond) (list_map (primrec_list_zipIdx.comp (pj.comp fst))
       (primrec_polynomial_sub.comp
-        (primrec_dot_product.comp (list_map (curveParamPoint.comp (fst.comp fst))
+        (primrec_dot_product.comp (list_map (primFirst.comp (fst.comp fst))
           (primrec_polynomial_pderiv.comp snd (fst.comp (snd.comp (fst.comp fst)))).to₂) (fst.comp snd))
         (Primrec.ite (Primrec.eq.comp (snd.comp (snd.comp fst)) (snd.comp snd))
           (const [(false, [])]) (const []))).to₂).to₂
@@ -285,7 +282,7 @@ private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := 
       (list_cons.comp (pair (const true) (list_cons.comp (fst.comp (fst.comp snd)) (const [])))
         (list_cons.comp (pair (const false)
           (list_cons.comp (snd.comp (snd.comp (fst.comp snd))) (const []))) (const [])))).to₂
-  exact (list_append.comp (list_append.comp (list_append.comp hA normalize_permutation_endpoints) hD) hE).of_eq fun _ => rfl
+  exact (list_append.comp (list_append.comp (list_append.comp hA primSecond) hD) hE).of_eq fun _ => rfl
 
 private lemma primrec_certificate_equations : Primrec fun x : FactorCertificate × ℕ => x.1.equations x.2 := by
   have h : Primrec fun x : FactorCertificate × ℕ => x.1.1 :: x.1.2.1.zipIdx.map fun d =>
@@ -313,61 +310,58 @@ private lemma primrec_certificate_relations : Primrec FactorCertificate.constrai
 
 private lemma primrec_certificate_check : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.check x.2.1 x.2.2 := by
   have pa : Primrec fun x : FactorCertificate × ℕ × ℕ => x.2.1 := fst.comp snd
-  have shiftedPoint : Primrec fun x : FactorCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
+  have primThird : Primrec fun x : FactorCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
   have pE : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.1 :=
     fst.comp (snd.comp (snd.comp (snd.comp fst)))
-  have hProjection7 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2 :=
+  have hLastFieldPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2 :=
     snd.comp (snd.comp (snd.comp (snd.comp fst)))
-  have hOrthBox : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.inverseVariableSelections := primrec_generator_choices.comp fst
-  have hPlaceLPos : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.constraints := primrec_certificate_relations.comp fst
+  have hSelectionsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.inverseVariableSelections := primrec_generator_choices.comp fst
+  have hConstraintsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.constraints := primrec_certificate_relations.comp fst
   have d1 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.1.usesAllowedVariables (x.2.2 + 1) [] :=
-    primrec_variables_allowed.comp (pair (succ.comp shiftedPoint) (pair (const []) (fst.comp fst)))
+    primrec_variables_allowed.comp (pair (succ.comp primThird) (pair (const []) (fst.comp fst)))
   have d2 : Primrec fun x : FactorCertificate × ℕ × ℕ =>
       x.1.2.1.all fun d => d.1.isNonzeroBelow x.2.2 && d.2.usesAllowedVariables (x.2.2 + 1) [] :=
     primrec_list_all (fst.comp (snd.comp fst)) (Primrec.and.comp
-      (primrec_nonzero_bounded_polynomial.comp (shiftedPoint.comp fst) (fst.comp snd))
-      (primrec_variables_allowed.comp (pair (succ.comp (shiftedPoint.comp fst)) (pair (const []) (snd.comp snd))))).to₂
+      (primrec_nonzero_bounded_polynomial.comp (primThird.comp fst) (fst.comp snd))
+      (primrec_variables_allowed.comp (pair (succ.comp (primThird.comp fst)) (pair (const []) (snd.comp snd))))).to₂
   have d3 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.1.all (·.bounded_coordinate_chart x.2.1 x.2.2) :=
     primrec_list_all (fst.comp (snd.comp (snd.comp fst)))
-      (primrec_chart_check.comp (pair snd (pair (pa.comp fst) (shiftedPoint.comp fst)))).to₂
-  have twice_combined_width_bound : Primrec fun x : FactorCertificate × ℕ × ℕ =>
-      x.1.2.2.2.1.length == x.1.inverseVariableSelections.length :=
-    primrec_beq.comp (list_length.comp pE) (list_length.comp hOrthBox)
-  have combined_cost_le_second_height : Primrec fun x : FactorCertificate × ℕ × ℕ =>
-      (x.1.2.2.2.1.zip x.1.inverseVariableSelections).all fun c =>
+      (primrec_chart_check.comp (pair snd (pair (pa.comp fst) (primThird.comp fst)))).to₂
+  have hSelectionLengthsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.inverseVariableSelections.length :=
+    primrec_beq.comp (list_length.comp pE) (list_length.comp hSelectionsPrimrec)
+  have hSelectionPairsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => (x.1.2.2.2.1.zip x.1.inverseVariableSelections).all fun c =>
       c.1.1.isNonzeroBelow x.2.1 && c.1.2.usesAllowedVariables x.2.1 c.2 && c.1.2.all fun m => m.2.any (x.2.1 ≤ ·) :=
-    primrec_list_all (primrec_list_zip.comp pE hOrthBox) (Primrec.and.comp (Primrec.and.comp
+    primrec_list_all (primrec_list_zip.comp pE hSelectionsPrimrec) (Primrec.and.comp (Primrec.and.comp
       (primrec_nonzero_bounded_polynomial.comp (pa.comp fst) (fst.comp (fst.comp snd)))
       (primrec_variables_allowed.comp (pair (pa.comp fst) (pair (snd.comp snd) (snd.comp (fst.comp snd))))))
       (primrec_list_all (snd.comp (fst.comp snd)) (primrec_list_any (snd.comp snd)
         (nat_le.decide.comp (pa.comp (fst.comp (fst.comp fst))) snd).to₂).to₂)).to₂
-  have derivation_six_eq_zero : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.1.constraints.length :=
-    primrec_beq.comp (list_length.comp hProjection7) (list_length.comp hPlaceLPos)
-  have hData7 : Primrec fun x : FactorCertificate × ℕ × ℕ => (x.1.2.2.2.2.zip x.1.constraints).all fun q =>
+  have hConstraintLengthsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.1.constraints.length :=
+    primrec_beq.comp (list_length.comp hLastFieldPrimrec) (list_length.comp hConstraintsPrimrec)
+  have hConstraintPairsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => (x.1.2.2.2.2.zip x.1.constraints).all fun q =>
       q.1.1.isNonzeroBelow x.2.2 &&
         ((q.1.1.mul q.2).sub2 (SearchProcedure2.dotProduct2 q.1.2 (x.1.equations x.2.2))).isZero2 :=
-    primrec_list_all (primrec_list_zip.comp hProjection7 hPlaceLPos) (Primrec.and.comp
-      (primrec_nonzero_bounded_polynomial.comp (shiftedPoint.comp fst) (fst.comp (fst.comp snd)))
+    primrec_list_all (primrec_list_zip.comp hLastFieldPrimrec hConstraintsPrimrec) (Primrec.and.comp
+      (primrec_nonzero_bounded_polynomial.comp (primThird.comp fst) (fst.comp (fst.comp snd)))
       (primrec_polynomial_is_zero.comp (primrec_polynomial_sub.comp (primrec_polynomial_mul.comp (fst.comp (fst.comp snd))
         (snd.comp snd)) (primrec_dot_product.comp (snd.comp (fst.comp snd))
-          (primrec_certificate_equations.comp (pair (fst.comp fst) (shiftedPoint.comp fst))))))).to₂
+          (primrec_certificate_equations.comp (pair (fst.comp fst) (primThird.comp fst))))))).to₂
   exact (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp
-    (Primrec.and.comp (Primrec.and.comp d1 d2) d3) twice_combined_width_bound) combined_cost_le_second_height)
-        derivation_six_eq_zero) hData7).of_eq fun _ => rfl
+    (Primrec.and.comp (Primrec.and.comp d1 d2) d3) hSelectionLengthsPrimrec) hSelectionPairsPrimrec) hConstraintLengthsPrimrec) hConstraintPairsPrimrec).of_eq fun _ => rfl
 
 private lemma primrec_check_certificate_list : Primrec₂ checkFactorization := by
   have p1 : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate => x.1.1 := fst.comp fst
-  have shiftedPoint : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate => x.1.1 + x.1.2.1 :=
+  have primThird : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate => x.1.1 + x.1.2.1 :=
     nat_add.comp p1 (fst.comp (snd.comp fst))
   have h : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate =>
       ((SearchProcedure2.monicPolynomial (x.1.1 + x.1.2.1) x.1.2.2).sub2
         (x.2.foldr (fun P q => P.1.mul q) [(false, [])])).isZero2 &&
         x.2.all (·.check x.1.1 (x.1.1 + x.1.2.1)) :=
     Primrec.and.comp (primrec_polynomial_is_zero.comp (primrec_polynomial_sub.comp
-      (primrec_monic_polynomial.comp shiftedPoint (snd.comp (snd.comp fst)))
+      (primrec_monic_polynomial.comp primThird (snd.comp (snd.comp fst)))
       (list_foldr snd (const [(false, [])])
         (primrec_polynomial_mul.comp (fst.comp (fst.comp snd)) (snd.comp snd)).to₂)))
-      (primrec_list_all snd (primrec_certificate_check.comp (pair snd (pair (p1.comp fst) (shiftedPoint.comp fst)))).to₂)
+      (primrec_list_all snd (primrec_certificate_check.comp (pair snd (pair (p1.comp fst) (primThird.comp fst)))).to₂)
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
 theorem primrec_encoded_certificate_check : CertificateCheckPrimrec := by

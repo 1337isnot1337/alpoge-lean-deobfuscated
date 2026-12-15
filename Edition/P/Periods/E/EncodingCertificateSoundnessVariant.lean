@@ -46,7 +46,7 @@ theorem isEncoding_encodeOriginAndForms {g k m j : ℕ} {c : ThetaCertificate2 g
 
 include table δ₀ int
 
-theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 ∣ k) (exists_bad_primes : ∀ z ∈ K,
+theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 ∣ k) (hBounded33 : ∀ z ∈ K,
     InertiaFixesTorsionAbove ν z)
     (unit : ∀ (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosureRat →+* PadicAlgCl p), ν < p → ‖ι (2 * encodingCode β δ)‖ = 1)
       (b : ℕ) {H B : ℕ}
@@ -76,20 +76,20 @@ theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 
   · rintro _ ⟨⟨g, m, j⟩, ⟨hg, -⟩, ⟨o, F⟩, ⟨-, s, -, f, -, κ, -, split, ζ, -, y, -, c, v, -, a⟩, rfl⟩
     obtain ⟨φ, real, hκ, -⟩ := split.exists_galoisEmbedding table
     have := a.valid real hκ (ne hκ) (num hκ δ ▸ int) k₀ nine ⟨fun _ => num hκ _ ▸ Subtype.mem _,
-      fun _ _ => num hκ _ ▸ Subtype.mem _⟩ exists_bad_primes (num hκ δ ▸ unit)
+      fun _ _ => num hκ _ ▸ Subtype.mem _⟩ hBounded33 (num hκ δ ▸ unit)
     rw [num hκ] at this
     exact ⟨g, hg, m, _, this.1, this.2.1, this.2.2, isEncoding_encodeOriginAndForms (funext fun _ => num hκ _)
       (congrArg List.ofFn (funext₂ fun _ _ => num hκ _))⟩
-  obtain ⟨s, hs, f, hf, κ, hKappaAux12, split, -⟩ := field
+  obtain ⟨s, hs, f, hf, κ, hKappa, split, -⟩ := field
   obtain ⟨φ, real, hκ, short⟩ := split.exists_galoisEmbedding table
   have M₀ : certificateDenominator g k ≠ 0 := by simp [certificateDenominator, relationDegree2, k₀]
   have : NeZero (16 * k * certificateDenominator g k) := ⟨by simp [M₀, k₀]⟩
-  obtain ⟨ζ', y', one, hy, null, of_has_mono⟩ := isThetaValueTable_of_thetaNull
+  obtain ⟨ζ', y', one, hy, null, hShort⟩ := isThetaValueTable_of_thetaNull
     (theta_level_le_certificate_denom g (le_trans (by decide) (Nat.le_of_dvd k₀.bot_lt nine)))
     (.mul_right (.mul_right (by decide) _) _) (dvd_mul_right _ _) (Nat.le_mul_of_pos_left _ (by
       positivity)) valid.isThetaValueTable
   have pos : 0 < 2 * certificateDenominator g k ^ 2 := by positivity
-  obtain ⟨ζ, hMeanZero2, rfl⟩ := short ζ' ⟨_, Polynomial.X_pow_sub_C_ne_zero pos 1,
+  obtain ⟨ζ, hZeta, rfl⟩ := short ζ' ⟨_, Polynomial.X_pow_sub_C_ne_zero pos 1,
     Polynomial.natDegree_X_pow_sub_C.trans_le root, fun i => by
       rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C]
       split_ifs <;> omega, by simp [one]⟩
@@ -98,7 +98,7 @@ theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 
   obtain rfl : φ ∘ y = y' := funext e₁
   choose v mv e₂ using fun i l => short _ (small.2 _ (.inr (.inl ⟨i, l, rfl⟩)))
   have coord {z} (m : z ∈ K) (h : IsHeightBounded2 H z) :
-    ∃ u ∈ FrameGramIdentities.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
+    ∃ u ∈ hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
     have e := congrArg Subtype.val (β.sum_repr ⟨z, m⟩)
     exact ⟨_, coords_mem_bounded_of_height table (by rwa [e]), e⟩
   obtain ⟨z₁, z₂⟩ := valid.zero 0 rfl
@@ -107,18 +107,18 @@ theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 
     (small.2 _ (.inr (.inr ⟨_, c.forms2.get_mem i, μ, rfl⟩)))
   have forms2 : c.forms2 = List.ofFn fun i => encodingCode β ∘ F i :=
     (List.ofFn_get _).symm.trans (congrArg _ (funext fun i => funext fun μ => (e₄ i μ).symm))
-  have target_matches : toCertificate2 φ ζ y c.classes.toFinset v (fun a => ∑ i, o a i • κ i) (fun a μ => ∑ i,
+  have hTable : toCertificate2 φ ζ y c.classes.toFinset v (fun a => ∑ i, o a i • κ i) (fun a μ => ∑ i,
     F a μ i • κ i) = c := by
     have lt {i : Fin 8} : 2 * k * i < 16 * k := by nlinarith [i.2, k₀.bot_lt]
     refine (ThetaCertificate2.mk.injEq ..).mpr ⟨Set.coe_toFinset _, funext₂ fun l a =>
-      (map_twistedThetaSum2 ..).trans (of_has_mono l a).symm,
+      (map_twistedThetaSum2 ..).trans (hShort l a).symm,
       funext fun a => ?_, funext₂ e₂, funext fun i => (num hκ _).trans (e₃ i),
       .trans (congrArg _ (funext₂ fun _ _ => num hκ _)) forms2.symm⟩
     obtain ⟨a', q⟩ :
       ∃ a' : BoundedCoordinatePair (Fin g) (16 * k), integerRepresentatives a' = (2 * k) • integerRepresentatives a :=
       ⟨(fun i => ⟨_, lt (i := a.1 i)⟩, fun i => ⟨_, lt (i := a.2 i)⟩), by
         simp [integerRepresentatives, funext_iff]⟩
-    rw [← z₂ a a' q, of_has_mono, q, smul_smul, thetaValue2, map_twistedThetaSum2,
+    rw [← z₂ a a' q, hShort, q, smul_smul, thetaValue2, map_twistedThetaSum2,
       show certificateDenominator g k / 8 = certificateDenominator g k / (16 * k) * (2 * k) by
       rw [certificateDenominator, Nat.mul_div_cancel_left _ (by positivity)]
       exact Nat.div_eq_of_eq_mul_left (by decide) (by ring)]
@@ -126,11 +126,11 @@ theorem boundedEncodings_sound_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine : 9 
   have size := small.1
   refine ⟨_, ⟨(g, m, c.forms2.length), ⟨hg, le_add_self.trans (le_self_add.trans size),
     le_add_self.trans size⟩, (o, F),
-    ⟨⟨normExponent, mF⟩, s, hs, f, hf, κ, hKappaAux12, split, ζ, hMeanZero2, y,
+    ⟨⟨normExponent, mF⟩, s, hs, f, hf, κ, hKappa, split, ζ, hZeta, y,
     Fintype.mem_piFinset.2 my, _, v, Fintype.mem_piFinset.2 fun i => Fintype.mem_piFinset.2 (mv i),
     tests_of_valid_certificate real hκ (ne hκ) (num hκ δ ▸ int) ((theta_criterion_map_injective_iff real.injective).1 null)
-      (target_matches.symm ▸ valid) ?_ ?_⟩,
+      (hTable.symm ▸ valid) ?_ ?_⟩,
     rfl⟩, isEncoding_encodeOriginAndForms (funext e₃).symm forms2⟩
-  all_goals rwa [target_matches, num hκ]
+  all_goals rwa [hTable, num hκ]
 
 end Reduction24.PeriodEncodingEnumeration

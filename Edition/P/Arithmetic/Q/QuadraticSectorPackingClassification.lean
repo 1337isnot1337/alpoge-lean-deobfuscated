@@ -56,26 +56,26 @@ private theorem line_family_of_sign_change {α : ℝ} {c p q d e g : ℚ} (hα :
     · simp only [A, B]; simp; ring
     · simp only [A, B]; simp; linear_combination X 1 * h1
   let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 := AlgEquiv.ofAlgHom A B hAB hBA
-  have hSigma : σ (X 0) = -(C q) * X 0 + X 1 := by simp [σ, A]
+  have hSigmaX0 : σ (X 0) = -(C q) * X 0 + X 1 := by simp [σ, A]
   have hσ1 : σ (X 1) = C p * X 0 := by simp [σ, A]
-  have hConstantMap : ∀ r : ℚ, σ (C r) = C r := fun r => σ.commutes r
+  have hSigmaC : ∀ r : ℚ, σ (C r) = C r := fun r => σ.commutes r
   refine ⟨σ, 0, ?_, ?_, ?_⟩
-  · simp [automorphismPointMap, ev, hSigma, hσ1]
+  · simp [automorphismPointMap, ev, hSigmaX0, hσ1]
   · have : σ (C c * (C p * X 0 + C q * X 1) ^ 2 + C d * X 0 + C e * X 1 + C g) =
         C (c * p ^ 2) * X 1 ^ 2 + C (e * p - d * q) * X 0 + C d * X 1 + C g := by
-      simp only [map_add, map_mul, map_pow, map_sub, hSigma, hσ1, hConstantMap]
+      simp only [map_add, map_mul, map_pow, map_sub, hSigmaX0, hσ1, hSigmaC]
       ring
     rw [this]
     exact degree_first_le_one_of_square_second _ _ _ _
   · intro c' hc'
     refine ⟨0, fun t ht => ?_⟩
-    have hcAux2 : (0 : ℝ) < c' := by exact_mod_cast hc'
+    have hcPos : (0 : ℝ) < c' := by exact_mod_cast hc'
     have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-    simp only [automorphismPointMap, ev, hSigma, hσ1, slopeSector]
+    simp only [automorphismPointMap, ev, hSigmaX0, hσ1, slopeSector]
     simp
     constructor
     · positivity
-    · nlinarith [mul_pos ht' (neg_pos.2 hq), mul_pos hα hcAux2]
+    · nlinarith [mul_pos ht' (neg_pos.2 hq), mul_pos hα hcPos]
 
 private theorem nonpos_of_quadratic_le_affine {a b d R₀ : ℝ} (h : ∀ R, R₀ ≤ R → a * R ^ 2 ≤ b * R + d) :
     a ≤ 0 := by
@@ -114,14 +114,14 @@ private theorem square_coeff_eq_counting_constant {Z : Set (ℤ × ℤ)} {v l : 
       have hn : x < ⌊x⌋₊ + 1 := Nat.lt_floor_add_one x
       have hn' : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx0
       have hsub : {z | z ∈ Z ∧ l z ≤ R} ⊆ {z | z ∈ Z ∧ v z ≤ (⌊x⌋₊ : ℕ)} := by
-        rintro z ⟨hz, hzStep⟩
+        rintro z ⟨hz, hzCond⟩
         refine ⟨hz, ?_⟩
         obtain ⟨h1, h2⟩ := hl' z hz
         have h3 := (abs_le.1 h2).2
         have h4 : c * l z ^ 2 ≤ max c 0 * R ^ 2 :=
           le_trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))
-            (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h1 hzStep 2) hc0)
-        nlinarith [mul_le_mul_of_nonneg_left hzStep hK0, mul_le_mul_of_nonneg_left hR hK0]
+            (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h1 hzCond 2) hc0)
+        nlinarith [mul_le_mul_of_nonneg_left hzCond hK0, mul_le_mul_of_nonneg_left hR hK0]
       have hle := Set.ncard_le_ncard hsub (hWitness _).1
       rw [(hWitness _).2] at hle
       have hle' : (({z | z ∈ Z ∧ l z ≤ R}.ncard : ℕ) : ℝ) ≤ (⌊x⌋₊ : ℝ) + 1 := by exact_mod_cast hle
@@ -142,7 +142,7 @@ private theorem square_coeff_eq_counting_constant {Z : Set (ℤ × ℤ)} {v l : 
       have hRK : K₀ ≤ c * R := by
         have : K₀ / c ≤ R := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hR
         rw [div_le_iff₀ hc] at this; linarith
-      have hRRestrict : B ≤ c * R := by
+      have hBLe : B ≤ c * R := by
         have : B / c ≤ R := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hR
         rw [div_le_iff₀ hc] at this; linarith
       set x := c * R ^ 2 - B * R
@@ -150,7 +150,7 @@ private theorem square_coeff_eq_counting_constant {Z : Set (ℤ × ℤ)} {v l : 
       have hn : x < ⌊x⌋₊ + 1 := Nat.lt_floor_add_one x
       have hn' : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx0
       have hsub : {z | z ∈ Z ∧ v z ≤ (⌊x⌋₊ : ℕ)} ⊆ {z | z ∈ Z ∧ l z ≤ R} := by
-        rintro z ⟨hz, hValNe⟩
+        rintro z ⟨hz, hzCond2⟩
         refine ⟨hz, ?_⟩
         obtain ⟨h1, h2⟩ := hl' z hz
         have h3 := (abs_le.1 h2).1
@@ -170,23 +170,23 @@ private theorem packing_sublevel_ncard {s : Set (ℤ × ℤ)} {v : ℤ × ℤ �
     (h : Set.BijOn v s (Set.range (Nat.cast : ℕ → ℚ))) (n : ℕ) :
     {z | z ∈ s ∧ v z ≤ n}.Finite ∧ {z | z ∈ s ∧ v z ≤ n}.ncard = n + 1 := by
   have hsub : Set.InjOn v {z | z ∈ s ∧ v z ≤ n} := h.injOn.mono (fun z hz => hz.1)
-  have hCompat : v '' {z | z ∈ s ∧ v z ≤ n} =
+  have hImageEq : v '' {z | z ∈ s ∧ v z ≤ n} =
       ((Finset.range (n + 1)).image (Nat.cast : ℕ → ℚ) : Set ℚ) := by
     ext y
     simp only [Set.mem_image, Set.mem_ofPred_eq, Finset.coe_image, Finset.coe_range, Set.mem_Iio]
     constructor
-    · rintro ⟨z, ⟨hz, hzBound⟩, rfl⟩
+    · rintro ⟨z, ⟨hz, hvLe⟩, rfl⟩
       obtain ⟨k, hk⟩ := h.mapsTo hz
-      rw [← hk] at hzBound
-      have : k ≤ n := by exact_mod_cast hzBound
+      rw [← hk] at hvLe
+      have : k ≤ n := by exact_mod_cast hvLe
       exact ⟨k, by omega, hk⟩
     · rintro ⟨k, hk, rfl⟩
-      obtain ⟨z, hz, hSizeBound18⟩ := h.surjOn ⟨k, rfl⟩
-      exact ⟨z, ⟨hz, by rw [hSizeBound18]; exact_mod_cast (by omega : k ≤ n)⟩, hSizeBound18⟩
+      obtain ⟨z, hz, hvz⟩ := h.surjOn ⟨k, rfl⟩
+      exact ⟨z, ⟨hz, by rw [hvz]; exact_mod_cast (by omega : k ≤ n)⟩, hvz⟩
   have hfin : {z | z ∈ s ∧ v z ≤ n}.Finite :=
-    Set.Finite.of_finite_image (by rw [hCompat]; exact Finset.finite_toSet _) hsub
+    Set.Finite.of_finite_image (by rw [hImageEq]; exact Finset.finite_toSet _) hsub
   refine ⟨hfin, ?_⟩
-  rw [← hsub.ncard_image, hCompat, Set.ncard_coe_finset,
+  rw [← hsub.ncard_image, hImageEq, Set.ncard_coe_finset,
     Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
 
 private theorem affine_remainder_bound_on_sector {α p q d e g : ℝ} (hα : 0 < α) (hp : 0 < p) (hpos : 0 < p + q * α) :
@@ -205,8 +205,8 @@ private theorem affine_remainder_bound_on_sector {α p q d e g : ℝ} (hα : 0 <
       nlinarith [mul_nonneg hq hy]
     · have : κ ≤ p + q * α := min_le_right _ _
       nlinarith [mul_le_mul_of_nonpos_left hyx hq.le]
-  have hLowerBound : 0 ≤ p * x + q * y := le_trans (mul_nonneg hKappaPos.le hx) hl
-  refine ⟨hLowerBound, ?_⟩
+  have hLinNonneg : 0 ≤ p * x + q * y := le_trans (mul_nonneg hKappaPos.le hx) hl
+  refine ⟨hLinNonneg, ?_⟩
   have h1 : |d * x + e * y + g| ≤ (|d| + |e| * α) * x + |g| := by
     calc |d * x + e * y + g| ≤ |d * x| + |e * y| + |g| := abs_add_three _ _ _
       _ = |d| * x + |e| * y + |g| := by
@@ -216,15 +216,15 @@ private theorem affine_remainder_bound_on_sector {α p q d e g : ℝ} (hα : 0 <
     rw [div_mul_eq_mul_div, le_div_iff₀ hKappaPos, mul_assoc, mul_comm x κ]
     exact mul_le_mul_of_nonneg_left hl (by positivity)
   have h3 : 0 ≤ (|d| + |e| * α) / κ := by positivity
-  nlinarith [abs_nonneg g, mul_nonneg (abs_nonneg g) hLowerBound]
+  nlinarith [abs_nonneg g, mul_nonneg (abs_nonneg g) hLinNonneg]
 
 theorem low_degree_packing_classification : LowDegreeClassificationReduction := by
-  intro hcol hconj hTriangle f α hStructure2 hdeg
-  have hα : 0 < α := hStructure2.1
-  have hinj := hStructure2.2.injOn
+  intro hcol hconj hTriangle f α hStructure hRelation
+  have hα : 0 < α := hStructure.1
+  have hinj := hStructure.2.injOn
   have hx : ¬ f.degreeOf 0 ≤ 1 := fun h => hcol f _ (line_family_of_degree_first_le_one hα h) hinj
-  refine ⟨le_antisymm hdeg (by have := degreeOf_le_totalDegree f 0; omega), ?_⟩
-  obtain ⟨c, p, q, d, e, g, hf⟩ := hconj f α hStructure2 hdeg
+  refine ⟨le_antisymm hRelation (by have := degreeOf_le_totalDegree f 0; omega), ?_⟩
+  obtain ⟨c, p, q, d, e, g, hf⟩ := hconj f α hStructure hRelation
   have hcp : c ≠ 0 ∧ p ≠ 0 := by
     rw [← not_or]
     rintro (rfl | rfl)
@@ -243,17 +243,17 @@ theorem low_degree_packing_classification : LowDegreeClassificationReduction := 
     · exact ⟨-p, -q, by linarith, by rw [hf]; simp only [map_neg]; ring⟩
     · exact ⟨p, q, h, hf⟩
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp
-  rcases lt_trichotomy ((p : ℝ) + q * α) 0 with hneg | hZeroTerm | hpos
+  rcases lt_trichotomy ((p : ℝ) + q * α) 0 with hneg | hZero62 | hpos
   · subst hf
     exact (hcol _ _ (line_family_of_sign_change (c := c) (d := d) (e := e) (g := g) hα hp hneg) hinj).elim
   · have hq : (q : ℝ) ≠ 0 := by
-      rintro hq; rw [hq, zero_mul, add_zero] at hZeroTerm; linarith
+      rintro hq; rw [hq, zero_mul, add_zero] at hZero62; linarith
     intro h
     exact h ⟨-p / q, by push_cast; field_simp; linarith⟩
   · set Z : Set (ℤ × ℤ) := {z | 0 ≤ z.2 ∧ (z.2 : ℝ) ≤ α * z.1} with hZDef
-    have hDataZ : {z : ℤ × ℤ | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α} = Z := by
+    have hSectorEq : {z : ℤ × ℤ | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α} = Z := by
       ext z; simp [slopeSector, Z]
-    have hVal2 : ∀ z : ℤ × ℤ, (val f z : ℝ) =
+    have hValFormula : ∀ z : ℤ × ℤ, (val f z : ℝ) =
         c * (p * z.1 + q * z.2) ^ 2 + d * z.1 + e * z.2 + g := by
       intro z; simp [val, ev, hf]
     obtain ⟨K, hK⟩ := affine_remainder_bound_on_sector (d := d) (e := e) (g := g) hα hp' hpos
@@ -263,24 +263,24 @@ theorem low_degree_packing_classification : LowDegreeClassificationReduction := 
       refine square_coeff_eq_counting_constant (Z := Z) (v := fun z => (val f z : ℝ))
         (l := fun z => p * z.1 + q * z.2) (K := K) (M := M) hA ?_ ?_ ?_
       · intro n
-        have := packing_sublevel_ncard (hDataZ ▸ hStructure2.2) n
-        have hLevelSet : {z | z ∈ Z ∧ (val f z : ℝ) ≤ n} = {z | z ∈ Z ∧ val f z ≤ n} := by
+        have := packing_sublevel_ncard (hSectorEq ▸ hStructure.2) n
+        have hSetEq20 : {z | z ∈ Z ∧ (val f z : ℝ) ≤ n} = {z | z ∈ Z ∧ val f z ≤ n} := by
           ext z; simp only [Set.mem_ofPred_eq]
           rw [show ((n : ℝ)) = ((n : ℚ) : ℝ) by push_cast; rfl, Rat.cast_le]
-        rw [hLevelSet]; exact this
+        rw [hSetEq20]; exact this
       · intro z hz
         obtain ⟨h1, h2⟩ := hK z.1 z.2 (by exact_mod_cast hz.1) hz.2
         refine ⟨h1, ?_⟩
-        rw [hVal2]
+        rw [hValFormula]
         convert h2 using 2
         ring
       · intro R hR
         obtain ⟨h1, h2⟩ := hM R hR
-        have hLevelSet : {z | z ∈ Z ∧ (p : ℝ) * z.1 + q * z.2 ≤ R} =
+        have hSetEq20 : {z | z ∈ Z ∧ (p : ℝ) * z.1 + q * z.2 ≤ R} =
             {z : ℤ × ℤ | 0 ≤ z.2 ∧ (z.2 : ℝ) ≤ α * z.1 ∧ p * z.1 + q * z.2 ≤ R} := by
           ext z; simp [Z, and_assoc]
-        refine ⟨hLevelSet ▸ h1, ?_⟩
-        rw [hLevelSet]
+        refine ⟨hSetEq20 ▸ h1, ?_⟩
+        rw [hSetEq20]
         convert h2 using 3
         ring
     have hc' : (c : ℝ) ≠ 0 := by exact_mod_cast hcp.1

@@ -23,9 +23,9 @@ private theorem sum_range_eq_nat_rec2 (h : ℕ → ℕ) (k : ℕ) :
 private theorem computable_sum_range8 {h : ℕ → ℕ} (hh : Computable h) :
     Computable fun k => ∑ j ∈ Finset.range k, h j := by
   simp only [sum_range_eq_nat_rec2]
-  have hStep17 : Computable₂ fun (_ : ℕ) (p : ℕ × ℕ) => p.2 + h p.1 :=
+  have hComputableAdd : Computable₂ fun (_ : ℕ) (p : ℕ × ℕ) => p.2 + h p.1 :=
     Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd) (hh.comp (Computable.fst.comp Computable.snd))
-  exact Computable.nat_rec Computable.id (Computable.const 0) hStep17
+  exact Computable.nat_rec Computable.id (Computable.const 0) hComputableAdd
 
 private theorem computable_imported_base_bound {B importedBlockSize : ℕ → ℕ} (hB : Computable B) (hs : Computable importedBlockSize) :
     Computable (importedBaseBound B importedBlockSize) := by
@@ -48,10 +48,9 @@ end EffectiveHeightComputability
 
 open EffectiveHeightComputability in
 theorem imported_bound_computable : EffectiveHeightComputability := by
-  intro hj B importedBlockSize hB hs imported_bound_spec
-  have hWitness : Computable (importedVojtaBound B importedBlockSize) := computable_iterate_jump3 hj
-      (computable_imported_base_bound hB hs) 7
-  exact ⟨hWitness, importedVojtaBound B importedBlockSize, growthValue (importedVojtaBound B importedBlockSize), hWitness,
-    hWitness.comp₂ Primrec.nat_add.to_comp, imported_bound_spec.2.1⟩
+  intro hj B importedBlockSize hB hs hCompArg
+  have hComputable : Computable (importedVojtaBound B importedBlockSize) := computable_iterate_jump3 hj (computable_imported_base_bound hB hs) 7
+  exact ⟨hComputable, importedVojtaBound B importedBlockSize, growthValue (importedVojtaBound B importedBlockSize), hComputable,
+    hComputable.comp₂ Primrec.nat_add.to_comp, hCompArg.2.1⟩
 
 end ArithmeticCore.V.Vojta

@@ -15,7 +15,7 @@ private theorem log_abs_discriminant_nonneg (F : Type) [Field F] [NumberField F]
   Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
 theorem radical_discriminant_estimate : ExcessOfHeightInequalityFailure := by
-  intro F _ _ n x₀ Y hYNonneg hWitness
+  intro F _ _ n x₀ Y hYProp hv
   have hS : 0 ≤ logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / finrank ℚ F :=
     add_nonneg (logarithmic_radical_nonneg x₀) (div_nonneg (log_abs_discriminant_nonneg F) (Nat.cast_nonneg _))
   have hP : 0 ≤ (1 + 1 / ((n : ℝ) + 1)) * (logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / finrank ℚ F) := by

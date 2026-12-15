@@ -33,9 +33,9 @@ private theorem aeval_mapCoeffsLinear_eq_apply {σ F A : Type} [Field F] [Field 
   conv_rhs => rw [G.as_sum]
   simp only [map_sum, aeval_monomial, Algebra.algebraMap_self, RingHom.id_apply]
   refine Finset.sum_congr rfl fun α _ => ?_
-  have hProdBound : (α.prod fun l k => algebraMap F A (c l) ^ k) = algebraMap F A (α.prod fun l k => c l ^ k) := by
+  have hProdMap2 : (α.prod fun l k => algebraMap F A (c l) ^ k) = algebraMap F A (α.prod fun l k => c l ^ k) := by
     simp [Finsupp.prod, map_prod, map_pow]
-  rw [hProdBound, mul_comm (G.coeff α), ← Algebra.smul_def, LinearMap.map_smul, smul_eq_mul, mul_comm]
+  rw [hProdMap2, mul_comm (G.coeff α), ← Algebra.smul_def, LinearMap.map_smul, smul_eq_mul, mul_comm]
 
 private theorem aeval_map_eq_zero_of_coord {σ F A B C : Type} [Field F] [Field A] [Field B] [Field C] [Algebra F A]
     [Algebra F B] [Algebra F C] (i : A →ₐ[F] C) (j : B →ₐ[F] C) (G : MvPolynomial σ A) (y : σ → B)
@@ -49,10 +49,10 @@ private theorem aeval_map_eq_zero_of_coord {σ F A B C : Type} [Field F] [Field 
     have := h β
     rw [aeval_mapCoeffsLinear] at this
     simpa [hT, map_sum, TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply, Algebra.smul_def] using this
-  have hT0 : T = 0 := (TensorProduct.equivFinsuppOfBasisLeft b).injective (by rw [h0, map_zero])
-  have hProdBound := congrArg (Algebra.TensorProduct.productMap i j) hT0
-  rw [map_zero] at hProdBound
-  rw [← hProdBound]
+  have hTZero : T = 0 := (TensorProduct.equivFinsuppOfBasisLeft b).injective (by rw [h0, map_zero])
+  have hProdMap2 := congrArg (Algebra.TensorProduct.productMap i j) hTZero
+  rw [map_zero] at hProdMap2
+  rw [← hProdMap2]
   conv_lhs => rw [G.as_sum]
   simp [hT, map_sum, aeval_monomial, Algebra.TensorProduct.productMap_apply_tmul, Finsupp.prod, map_prod, map_pow]
   exact eval₂_eq _ _ _
@@ -82,35 +82,35 @@ private theorem specialises_add_of_mem_stabilizer {P : S.G.RationalPoint2 K} {b 
     P.Specialises2 S.E (P + S.const K b) := by
   have h0 : S.zariskiDominated (S.specialisations P) P := (S.locus_vanishing_iff_specialises P P).2 fun q e hq h => h
   have h1 := StabilizerClosureAndAvoidance.zariskiClosure_translate S h0 b
-  refine (S.locus_vanishing_iff_specialises P _).1 fun q e hq hEvalZero => h1 q e hq ?_
+  refine (S.locus_vanishing_iff_specialises P _).1 fun q e hq hVanish59 => h1 q e hq ?_
   rintro _ ⟨p, hp, rfl⟩
-  exact hEvalZero _ ((S.mem_stabilizer_iff2 P b).1 hb p hp)
+  exact hVanish59 _ ((S.mem_stabilizer_iff2 P b).1 hb p hp)
 
 theorem specialises_add_of_stabilizer_closure (P : S.G.RationalPoint2 K) (δ : S.G.RationalPoint2 L)
     (hδ : S.zariskiDominated (S.specialisationStabilizer P) δ) (i : K →ₐ[S.E] M) (j : L →ₐ[S.E] M) :
     P.Specialises2 S.E (S.G.map S.homogeneous (i.restrictScalars S.k) P +
       S.G.map S.homogeneous (j.restrictScalars S.k) δ) := by
   classical
-  have hDeltaPos : S.zariskiDominated (S.specialisationStabilizer P) (-δ) := by
-    intro q e hq hEvalZero
+  have hNegDelta : S.zariskiDominated (S.specialisationStabilizer P) (-δ) := by
+    intro q e hq hVanish59
     have h := SelfStepsFromUnitMultiplier.zariskiClosure_zsmul S hδ (-1) q e hq (by
       rintro _ ⟨p, hp, rfl⟩
-      exact hEvalZero _ (zsmul_mem hp _))
+      exact hVanish59 _ (zsmul_mem hp _))
     simpa using h
   set ξ := P.1.rep
   set y := (-δ).1.rep
-  have hPoint12 : (S.G.map S.homogeneous (i.restrictScalars S.k) P).Has2 fun l => i (ξ l) :=
+  have hPHas : (S.G.map S.homogeneous (i.restrictScalars S.k) P).Has2 fun l => i (ξ l) :=
     S.G.map_has_coords S.homogeneous _ (RationalPoint2.has_rep P)
-  have hHas3 : (S.G.map S.homogeneous (j.restrictScalars S.k) (-δ)).Has2 fun l => j (y l) :=
+  have hDeltaHas : (S.G.map S.homogeneous (j.restrictScalars S.k) (-δ)).Has2 fun l => j (y l) :=
     S.G.map_has_coords S.homogeneous _ (RationalPoint2.has_rep (-δ))
-  obtain ⟨j₀, l₀, hjl⟩ := S.G.complete M _ _ _ _ hPoint12 hHas3
-  have hCoord : (S.G.map S.homogeneous (i.restrictScalars S.k) P -
+  obtain ⟨j₀, l₀, hjl⟩ := S.G.complete M _ _ _ _ hPHas hDeltaHas
+  have hDiffHas : (S.G.map S.homogeneous (i.restrictScalars S.k) P -
       S.G.map S.homogeneous (j.restrictScalars S.k) (-δ)).Has2 fun l =>
         aeval (Sum.elim (fun l => i (ξ l)) fun l => j (y l)) (S.G.law j₀ l) :=
-    S.G.sound M _ _ _ _ hPoint12 hHas3 j₀ l₀ hjl
-  rw [map_neg, sub_neg_eq_add] at hCoord
-  intro q e hq hqAux2
-  refine (StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) hCoord hq).2 ?_
+    S.G.sound M _ _ _ _ hPHas hDeltaHas j₀ l₀ hjl
+  rw [map_neg, sub_neg_eq_add] at hDiffHas
+  intro q e hq hValid
+  refine (StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) hDiffHas hq).2 ?_
   set G := pull S q ξ j₀
   have hScale32 : ∀ p ∈ S.specialisationStabilizer P, ∀ t : S.E, t ≠ 0 →
       aeval (fun l => algebraMap S.E K ((t • p.1.rep) l)) G = 0 := by
@@ -126,19 +126,19 @@ theorem specialises_add_of_stabilizer_closure (P : S.G.RationalPoint2 K) (δ : S
     by_cases hz : ∃ l, aeval (Sum.elim ξ fun l => algebraMap S.E K ((t • p.1.rep) l)) (S.G.law j₀ l) ≠ 0
     · obtain ⟨l, hl⟩ := hz
       have hs := S.G.sound K P (S.const K p) _ _ (RationalPoint2.has_rep P) hw j₀ l hl
-      have homogeneous_eq_span_variable_pow : P.Specialises2 S.E (P - S.const K p) := by
+      have hShifted : P.Specialises2 S.E (P - S.const K p) := by
         have := specialises_add_of_mem_stabilizer S (neg_mem hp)
         rwa [map_neg, ← sub_eq_add_neg] at this
-      exact (StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) hs hq).1 (homogeneous_eq_span_variable_pow q e hq hqAux2)
+      exact (StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) hs hq).1 (hShifted q e hq hValid)
     · push_neg at hz
       rw [show (fun l => aeval (Sum.elim ξ fun l => algebraMap S.E K ((t • p.1.rep) l)) (S.G.law j₀ l)) = 0 from
         funext hz]
       have h0 := SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq (0 : K) ξ
-      rwa [zero_smul, hqAux2, mul_zero] at h0
+      rwa [zero_smul, hValid, mul_zero] at h0
   have hcomp : ∀ β, aeval y (mapCoeffsLinear ((Module.Basis.ofVectorSpace S.E K).coord β) G) = 0 := by
     intro β
     rw [← sum_homogeneousComponent (mapCoeffsLinear _ G), map_sum]
-    refine Finset.sum_eq_zero fun d _ => hDeltaPos _ d (homogeneousComponent_isHomogeneous d _) fun p hp => ?_
+    refine Finset.sum_eq_zero fun d _ => hNegDelta _ d (homogeneousComponent_isHomogeneous d _) fun p hp => ?_
     refine StabilizerClosureAndAvoidance.aeval_homogeneousComponent_eq_zero _ _ (fun t ht => ?_) d
     rw [aeval_mapCoeffsLinear_eq_apply, hScale32 p hp t ht, map_zero]
   have hfin := aeval_map_eq_zero_of_coord i j G y hcomp

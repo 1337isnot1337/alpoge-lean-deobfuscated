@@ -41,8 +41,8 @@ local notation "A" => nuUnitBall K t
 local notation "T" => encoding_of_combined_input K t
 
 structure NormalForm2 (C : CurveData K t) (μ φ a δ : A) : Prop where
-  hMuAux : IsConstant μ
-  hLiftId : IsConstant φ
+  hNormSpec4 : IsConstant μ
+  smulCancels : IsConstant φ
   ga : HasLevel 1 a
   hMem40 : HasLevel 1 δ
   hz : C.z = 1 + μ * a
@@ -60,20 +60,20 @@ theorem CurveData.exists_eighth_power_relation (C : CurveData K t) {u d : A} (h 
   generalize a * (1 + T) + d * (T + μ * a) = q at hr ⊢
   linear_combination C.eq - 2 * hr - (C.x ^ 4 + 1 - T ^ 4 - C.z ^ 4 + μ ^ 4 * d ^ 4 + 2 * μ ^ 2 * r') * hr' -
     (μ ^ 4 * q ^ 4 + (2 + μ ^ 4 * u) * μ ^ 2 * (r + μ ^ 4 * d ^ 4 * r' + μ ^ 2 * r' ^ 2)) * h
-theorem CurveData.exists_normalization [IsAlgClosed K] (C : CurveData K t) (hMuAux : IsConstant μ) (h : o153732 (2 : A) ≤ o153732 (μ ^ 4)) (hz : o153732 (C.z - 1) ≤ o153732 μ)
+theorem CurveData.exists_normalization [IsAlgClosed K] (C : CurveData K t) (hNormSpec4 : IsConstant μ) (h : o153732 (2 : A) ≤ o153732 (μ ^ 4)) (hz : o153732 (C.z - 1) ≤ o153732 μ)
     (hx : o153732 (C.x - T) ≤ o153732 μ) : ∃ φ a δ, NormalForm2 C μ φ a δ := by
-  have chainAction := C.chainAction
-  have mappedLift := C.mappedLift
-  obtain ⟨u, hu, hAdmissible4, -⟩ := (hMuAux.pow 4).exists_factor_of_le h
-  obtain ⟨φ, hLiftId, rfl⟩ := (hAdmissible4 (IsConstant.ofNat_mem2 2)).root4 (n := 8) (by norm_num)
-  obtain ⟨a, ha, -, ga⟩ := hMuAux.exists_factor_of_le hz
-  obtain ⟨d, hd, -, hRelation3⟩ := hMuAux.exists_factor_of_le (size_sub_le2 hx hz)
+  have xRenaming := C.xRenaming
+  have zRenaming := C.zRenaming
+  obtain ⟨u, hu, hPowRoot, -⟩ := (hNormSpec4.pow 4).exists_factor_of_le h
+  obtain ⟨φ, smulCancels, rfl⟩ := (hPowRoot (IsConstant.ofNat_mem2 2)).root4 (n := 8) (by norm_num)
+  obtain ⟨a, ha, -, ga⟩ := hNormSpec4.exists_factor_of_le hz
+  obtain ⟨d, hd, -, hdSpec⟩ := hNormSpec4.exists_factor_of_le (size_sub_le2 hx hz)
   have e1 : C.z = 1 + μ * a := by linear_combination ha
   have e2 : C.x = T + μ * (a + d) := by linear_combination ha + hd
   obtain ⟨r, hr⟩ := C.exists_eighth_power_relation hu e1 e2
-  obtain ⟨δ, rfl, -, hMem40⟩ := hLiftId.exists_factor_of_le (g := d) (le_of_pow_le_pow_left₀ (n := 8) (by norm_num) (val_nonneg2 _) (by
+  obtain ⟨δ, rfl, -, hMem40⟩ := smulCancels.exists_factor_of_le (g := d) (le_of_pow_le_pow_left₀ (n := 8) (by norm_num) (val_nonneg2 _) (by
     rw [← size_pow, ← size_pow, hr]; exact size_mul_le_left _ _))
-  exact ⟨φ, a, δ, hMuAux, hLiftId, ga 1 (by gg), hMem40 1 (hRelation3 1 (by gg)), e1, e2, hu⟩
+  exact ⟨φ, a, δ, hNormSpec4, smulCancels, ga 1 (by gg), hMem40 1 (hdSpec 1 (by gg)), e1, e2, hu⟩
 namespace NormalForm2
 variable (N : NormalForm2 C μ φ a δ)
 include N
@@ -87,24 +87,24 @@ theorem fourth_pow_error_factorization : ∃ r, (δ ^ 2 - (a * (1 + T) + φ * δ
   exact ⟨r + μ ^ 2 * (-2 * δ ^ 6 * q + 3 * δ ^ 4 * q ^ 2 - 2 * δ ^ 2 * q ^ 3), by
     linear_combination this + (-2 * δ ^ 6 * q + 3 * δ ^ 4 * q ^ 2 - 2 * δ ^ 2 * q ^ 3) * N.two⟩
 theorem up (n : ℕ) {f g : A} (h : o153732 f < o153732 g) : o153732 (μ ^ n * f) < o153732 (μ ^ n * g) := by
-  rw [(N.hMuAux.pow n).size_mul3, (N.hMuAux.pow n).size_mul3]
+  rw [(N.hNormSpec4.pow n).size_mul3, (N.hNormSpec4.pow n).size_mul3]
   exact mul_lt_mul_of_pos_left h (size_pos_of_ne_zero (pow_ne_zero n N.hMuPos2))
-theorem exists_reduction_of_quartic_approx (L : List (ℕ × A)) {π s y₀ y₁ : A} (hL : L.Forall fun q => HasLevel q.1 q.2) (hProduct13 : IsConstant π)
+theorem exists_reduction_of_quartic_approx (L : List (ℕ × A)) {π s y₀ y₁ : A} (hL : L.Forall fun q => HasLevel q.1 q.2) (hPiCancels : IsConstant π)
     (h1 : o153732 (φ ^ 8 * μ ^ 2) < o153732 π) (g₀ : HasLevel 3 y₀) (g₁ : HasLevel 3 y₁)
     (h : o153732 ((a * (1 + T) + φ * δ * (T + μ * a)) ^ 4 * C.p - π * s - T ^ 7 * y₀ - y₁) < o153732 π) :
     ∃ R : ReductionSystem K t, R.SupportsList L ∧ ∃ y y', R.Good 3 y ∧ R.Good 3 y' ∧ ∀ v, R.ρ v s = R.T v ^ 7 * y v + y' v := by
-  have hMuAux := N.hMuAux
+  have hNormSpec4 := N.hNormSpec4
   obtain ⟨r, hr⟩ := quartic_auxiliary_expansion μ _ a (φ * δ) T N.two
   rw [← N.hz, ← N.hx] at hr
   have e : 2 * μ ^ 2 = μ ^ 4 * (φ ^ 8 * μ ^ 2) := by linear_combination μ ^ 2 * N.two
-  refine C.joinShiftedUnit L μ (μ ^ 4 * π) s (μ ^ 4 * y₀) (μ ^ 4 * y₁) hL (by cn) ((congrArg o153732 N.two).le.trans (size_mul_le_left _ _))
+  refine C.list_bound L μ (μ ^ 4 * π) s (μ ^ 4 * y₀) (μ ^ 4 * y₁) hL (by cn) ((congrArg o153732 N.two).le.trans (size_mul_le_left _ _))
     (by rw [N.hz, add_sub_cancel_left]; exact size_mul_le_left _ _) (by rw [N.hx, add_sub_cancel_left]; exact size_mul_le_left _ _)
     ((congrArg o153732 e).trans_lt (N.up 4 h1)) (by gg) (by gg) ?_
   exact (congrArg o153732 (by rw [quarticPolynomial, hr, e]; ring)).trans_lt (N.up 4 (size_add_lt h ((size_mul_le_left _ (r * C.p)).trans_lt h1)))
-theorem exists_cubic_residues_of_product_approx {π s y y' : A} (hProduct13 : IsConstant π) (h1 : o153732 (φ ^ 16 * μ ^ 2) < o153732 π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y')
+theorem exists_cubic_residues_of_product_approx {π s y y' : A} (hPiCancels : IsConstant π) (h1 : o153732 (φ ^ 16 * μ ^ 2) < o153732 π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y')
     (h : o153732 ((a ^ 8 + φ ^ 8 * a ^ 4) * C.p - π * s - T ^ 7 * y - y') < o153732 π) :
     ∃ u u', HasLevel 3 u ∧ HasLevel 3 u' ∧ ∀ (R : ReductionSystem K t) v, R.ρ v s = R.T v ^ 7 * R.ρ v u + R.ρ v u' := by
-  have hMuAux := N.hMuAux
+  have hNormSpec4 := N.hNormSpec4
   obtain ⟨r, hr⟩ := one_add_eighth_scaled_expansion μ _ a N.two
   rw [← N.hz] at hr
   refine C.exists_cubic_residues_of_product_approx (π := μ ^ 8 * π) (y := μ ^ 8 * y) (y' := μ ^ 8 * y') (by cn) (by gg) (by gg) ?_

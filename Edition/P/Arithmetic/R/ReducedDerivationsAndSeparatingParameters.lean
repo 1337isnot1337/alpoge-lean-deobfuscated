@@ -38,8 +38,8 @@ private theorem IsGoodReductionParameter.deriv_lt_one_of_lt_one {t : L} (ht : R.
     have h := congrArg R.valuation4 e
     rw [Algebra.smul_def c⁻¹, map_mul, hc, mul_one] at h
     exact h.symm
-  have hDf2 : d f = c⁻¹ • d (c • f) := by rw [← d.map_smul, ← e]
-  rw [hDf2, Algebra.smul_def, map_mul, hvc]
+  have hDScale : d f = c⁻¹ • d (c • f) := by rw [← d.map_smul, ← e]
+  rw [hDScale, Algebra.smul_def, map_mul, hvc]
   calc R.valuation4 f * R.valuation4 (d (c • f)) ≤ R.valuation4 f * 1 :=
         mul_le_mul_of_nonneg_left (mem_iff_valuation_le_one.1 (hd _ hcf)) zero_le
     _ < 1 := by rwa [mul_one]
@@ -58,7 +58,7 @@ private theorem IsGoodReductionParameter.reduce_deriv_congr {t : L} (ht : R.IsGo
 omit [IsAlgClosed k] [IsAlgClosed residueField6] in
 theorem IsGoodReductionParameter.exists_reduced_derivation {t : L} (ht : R.IsGoodReductionParameter t) (d : Derivation k L L)
     (hd : ∀ f ∈ R.W, d f ∈ R.W) :
-    ∃ hDistBound5 : Derivation residueField6 boundedField boundedField, ∀ f ∈ R.W, R.residueMap8 (d f) = hDistBound5 (R.residueMap8 f) := by
+    ∃ evalMap12 : Derivation residueField6 boundedField boundedField, ∀ f ∈ R.W, R.residueMap8 (d f) = evalMap12 (R.residueMap8 f) := by
   choose lift hLiftMem2 hlift using R.reduce_surjective
   have hφ : ∀ f ∈ R.W, R.residueMap8 (d (lift (R.residueMap8 f))) = R.residueMap8 (d f) :=
     fun f hf => ht.reduce_deriv_congr d hd (hLiftMem2 _) hf (hlift _)
@@ -90,10 +90,10 @@ theorem IsGoodReductionParameter.isSeparatingReduction_of_good {x : L} (hx : R.I
   obtain ⟨y, hy, hfr⟩ := hx.exists_power_frame_of_separating hs'
   have hmem : ∀ f ∈ R.W, derivativeWrt k x f ∈ R.W := fun f hf =>
     hfr.deriv_mem_of_power_frame hy hs' (derivativeWrt k x) (by rw [derivative_self hs]; exact one_mem _) hf
-  obtain ⟨hDistBound5, hdb⟩ := hx.exists_reduced_derivation (derivativeWrt k x) hmem
-  have h1 : hDistBound5 (R.residueMap8 x) = 1 := by rw [← hdb x hx.mem, derivative_self hs, reduce_one2]
+  obtain ⟨evalMap12, hdb⟩ := hx.exists_reduced_derivation (derivativeWrt k x) hmem
+  have h1 : evalMap12 (R.residueMap8 x) = 1 := by rw [← hdb x hx.mem, derivative_self hs, reduce_one2]
   refine ⟨hx.mem, hs, hs', hmem, fun f hf => ?_⟩
-  rw [hdb f hf, derivation_eq_smul_derivative hs' hDistBound5, Derivation.smul_apply, h1, one_smul]
+  rw [hdb f hf, derivation_eq_smul_derivative hs' evalMap12, Derivation.smul_apply, h1, one_smul]
 
 private theorem degree_le_of_le {X : Type} {D E : X →₀ ℤ} (h : D ≤ E) : D.degree ≤ E.degree := by
   have h0 : 0 ≤ (E - D).degree := by
@@ -107,40 +107,40 @@ theorem IsGoodReduction.exists_good_param_separating (h : R.IsGoodReduction) :
   classical
   obtain ⟨t, ht⟩ := h.exists_base_element
   obtain ⟨Q, hQ⟩ := exists_place_valuation_sub_constant_lt_one ht.transcendental (0 : residueField6)
-  have hQLe2 : Q.1 (R.residueMap8 t) ≤ 1 := by simpa using hQ.le
-  obtain ⟨m₀, hm₀⟩ := eventually_exists_simple_zero_section ht.transcendental hQLe2
+  have hValLe : Q.1 (R.residueMap8 t) ≤ 1 := by simpa using hQ.le
+  obtain ⟨m₀, hm₀⟩ := eventually_exists_simple_zero_section ht.transcendental hValLe
   obtain ⟨m₁, hm₁⟩ := ht.exists_lift_riemannRoch h.genusEq
   set m := max m₀ m₁
-  obtain ⟨b, hbL, hNonneg6, hqAux5, hUniform⟩ := hm₀ m (le_max_left _ _) (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻.support
-  obtain ⟨a, hLimitEq, haCondition, hab⟩ := hm₁ m (le_max_right _ _) b hbL
+  obtain ⟨b, hbL, hBProp, hqAux, hUniform⟩ := hm₀ m (le_max_left _ _) (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻.support
+  obtain ⟨a, hAMem, hAProp, hab⟩ := hm₁ m (le_max_right _ _) b hbL
   have hBTrans : Transcendental residueField6 b := by
     rw [transcendental_iff_not_constant]
     rintro ⟨c, rfl⟩
-    rw [Place2.order_algebraMap] at hqAux5
-    exact zero_ne_one hqAux5
+    rw [Place2.order_algebraMap] at hqAux
+    exact zero_ne_one hqAux
   have hle : m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻ ≤ (principalDivisorOfFunction residueField6 b)⁻ := by
     intro P
     by_cases hP : P ∈ (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻.support
     · have hPQ : P ≠ Q := by
         rintro rfl
-        exact (Finsupp.mem_support_iff.1 hP) ((pole_divisor_eq_zero_iff).2 hQLe2)
-      have hValEq := hUniform P hP hPQ
-      rw [← principal_divisor_apply] at hValEq
-      rw [negPart_def (principalDivisorOfFunction residueField6 b), Finsupp.sup_apply, Finsupp.neg_apply, hValEq, neg_neg]
+        exact (Finsupp.mem_support_iff.1 hP) ((pole_divisor_eq_zero_iff).2 hValLe)
+      have hUniformP := hUniform P hP hPQ
+      rw [← principal_divisor_apply] at hUniformP
+      rw [negPart_def (principalDivisorOfFunction residueField6 b), Finsupp.sup_apply, Finsupp.neg_apply, hUniformP, neg_neg]
       exact le_sup_left
     · rw [Finsupp.smul_apply, Finsupp.notMem_support_iff.1 hP, smul_zero]
       exact (negPart_nonneg (principalDivisorOfFunction residueField6 b)) P
-  refine ⟨a, good_parameter_of_pole_degree_le (hab ▸ hBTrans) (nsmul_nonneg (negPart_nonneg _) m) hLimitEq ?_, ?_⟩
+  refine ⟨a, good_parameter_of_pole_degree_le (hab ▸ hBTrans) (nsmul_nonneg (negPart_nonneg _) m) hAMem ?_, ?_⟩
   · rw [hab, map_nsmul, ← ht.pole_degree_eq, ← map_nsmul]
     exact degree_le_of_le hle
   · rw [hab]
-    exact ⟨hBTrans, separable_of_order_eq_one Q hqAux5⟩
+    exact ⟨hBTrans, separable_of_order_eq_one Q hqAux⟩
 
 theorem IsGoodReduction.exists_separating_reduction [CharZero k] (h : R.IsGoodReduction) : ∃ x, R.IsSeparatingReduction x := by
   obtain ⟨x, hx, hs'⟩ := h.exists_good_param_separating
-  have hStepError := transcendental_of_residue_transcendental hx.transcendental
-  have := finite_dimensional_over_parameter hStepError
-  exact ⟨x, hx.isSeparatingReduction_of_good ⟨hStepError, inferInstance⟩ hs'⟩
+  have hTrans := transcendental_of_residue_transcendental hx.transcendental
+  have := finite_dimensional_over_parameter hTrans
+  exact ⟨x, hx.isSeparatingReduction_of_good ⟨hTrans, inferInstance⟩ hs'⟩
 
 end FrobeniusPointReduction
 

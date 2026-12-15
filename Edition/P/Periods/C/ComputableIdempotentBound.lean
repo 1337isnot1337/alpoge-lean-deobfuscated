@@ -99,11 +99,11 @@ theorem IsPrincipalPolarization.exists_adjoint_embedding2 (h : IsPrincipalPolari
   let φ : endomorphismRing j →+* Matrix κ κ ℝ :=
     (MulSemiringAction.toRingHom _ _ (ConjAct.toConjAct U)).comp (c.comp (endomorphismRing j).subtype)
   have hφ : ∀ a, φ a = U * c a * (U⁻¹ :) := fun _ => rfl
-  have hStepError : ∀ a, (φ a).trace = (a : Matrix κ κ ℤ).trace := fun a => by
+  have hTrace : ∀ a, (φ a).trace = (a : Matrix κ κ ℤ).trace := fun a => by
     rw [hφ, trace_mul_cycle, Units.inv_mul, Matrix.one_mul]
     simp [c, trace]
   refine (exists_traceEmbedding_of_injective φ (fun a b hab => ?_) (fun a => ⟨_, hadj a⟩) (fun a => ?_)
-    fun a => ⟨_, hStepError a⟩).imp fun F ⟨hF, hn⟩ => ⟨fun a => by rw [hF], fun a => by rw [hn, hStepError]; rfl⟩
+    fun a => ⟨_, hTrace a⟩).imp fun F ⟨hF, hn⟩ => ⟨fun a => by rw [hF], fun a => by rw [hn, hTrace]; rfl⟩
   · rw [hφ, hφ, Units.mul_left_inj, Units.mul_right_inj] at hab
     exact Subtype.ext (map_injective Int.cast_injective hab)
   · refine ((isUnit_transpose _).2 U.isUnit).mul_left_cancel ?_
@@ -147,7 +147,7 @@ theorem idempotent_bounded : IdempotentSplittingBound := by
     computable_combinedBound2.comp (BasicComputability.computable_nat_mul4 .id .id),
     fun κ _ _ j E t hκ hE hS e he heSpec => ?_⟩
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
-  have homogeneousImage : F.GeneratedByShort (t * t) := fun a => by
+  have hSquare : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
     refine ⟨n, n₀,
       (AddSubgroup.mem_map_iff_mem (f := (endomorphismRing j).subtype.toAddMonoidHom)
@@ -158,7 +158,7 @@ theorem idempotent_bounded : IdempotentSplittingBound := by
       rfl⟩
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans
       (Nat.le_self_pow two_ne_zero _)))
-  obtain ⟨r, x, w, hx, hw⟩ := homogeneousImage.exists_adjoint_sum_of_idempotent
+  obtain ⟨r, x, w, hx, hw⟩ := hSquare.exists_adjoint_sum_of_idempotent
     (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) (e := ⟨e, he⟩) (Subtype.ext heSpec)
   have key : (w : Matrix κ κ ℤ) * E⁻¹ * ∑ k, (x k : Matrix κ κ ℤ)ᵀ * E * x k =
       (finalCoordinateBound (t * t)).factorial • e := by

@@ -38,34 +38,34 @@ private theorem invariant_size_le_max_j_mul_disc {W : WeierstrassCurve ℂ} (hΔ
     calc ‖W.c₆‖ ^ 2 = ‖W.c₄ ^ 3 - 1728 * W.Δ‖ := by rw [← norm_pow, h]
       _ ≤ ‖W.c₄ ^ 3‖ + ‖1728 * W.Δ‖ := norm_sub_le _ _
       _ = ‖W.c₄‖ ^ 3 + 1728 * ‖W.Δ‖ := by rw [norm_pow, norm_mul]; norm_num
-  have hDEq : ‖W.Δ‖ ≤ max 1 ‖W.c₄ ^ 3 / W.Δ‖ * ‖W.Δ‖ := le_mul_of_one_le_left hD hM
+  have hDeltaLeMax : ‖W.Δ‖ ≤ max 1 ‖W.c₄ ^ 3 / W.Δ‖ * ‖W.Δ‖ := le_mul_of_one_le_left hD hM
   exact max_le (by nlinarith) (by nlinarith)
 
 theorem product_lower_bound_of_cyclic_identity : CyclicIdentityToProductLowerBound := by
-  rintro hU hR ⟨C₀, hC₀⟩ hMinimal
+  rintro hU hR ⟨C₀, hC₀⟩ hAuxEstimate
   refine ⟨1729 * |C₀|, fun W p T hΔ hp hp3 hT => ?_⟩
   obtain ⟨L, hL⟩ := hU W hΔ
-  obtain ⟨L', hpCastNe, hL'⟩ := hR W L p T hΔ hL hp hp3 hT
+  obtain ⟨L', hLatticeRel, hL'⟩ := hR W L p T hΔ hL hp hp3 hT
   have hS := invariantSize_pos hΔ
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
   have ha : 0 < invariantSize W ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hS _
-  have hInvPow3 : (invariantSize W ^ (-(1 / 12 : ℝ))) ^ 12 = (invariantSize W)⁻¹ := by
+  have hInvariantPow : (invariantSize W ^ (-(1 / 12 : ℝ))) ^ 12 = (invariantSize W)⁻¹ := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hS.le]
     norm_num [Real.rpow_neg_one]
-  have hLatticeNorm : ∀ ω ∈ L'.lattice, ω ≠ 0 → invariantSize W ^ (-(1 / 12 : ℝ)) / p ≤ ‖ω‖ := by
-    intro ω hω hOmega2
-    have h := hMinimal W L hL _ (hpCastNe ω hω) (mul_ne_zero (by exact_mod_cast hp.ne_zero) hOmega2)
+  have hLatticeLowerBound : ∀ ω ∈ L'.lattice, ω ≠ 0 → invariantSize W ^ (-(1 / 12 : ℝ)) / p ≤ ‖ω‖ := by
+    intro ω hω hOmegaNeZero
+    have h := hAuxEstimate W L hL _ (hLatticeRel ω hω) (mul_ne_zero (by exact_mod_cast hp.ne_zero) hOmegaNeZero)
     rw [norm_mul, Complex.norm_natCast] at h
     rw [div_le_iff₀ hp0]
     linarith
   have hdisc : ‖latticeDiscriminant2 L'‖ ≤ |C₀| * (p : ℝ) ^ 12 * invariantSize W :=
     calc ‖latticeDiscriminant2 L'‖ ≤ C₀ / (invariantSize W ^ (-(1 / 12 : ℝ)) / p) ^ 12 :=
-          hC₀ L' _ (div_pos ha hp0) hLatticeNorm
+          hC₀ L' _ (div_pos ha hp0) hLatticeLowerBound
       _ ≤ |C₀| / (invariantSize W ^ (-(1 / 12 : ℝ)) / p) ^ 12 :=
           div_le_div_of_nonneg_right (le_abs_self _) (by positivity)
       _ = |C₀| * (p : ℝ) ^ 12 * invariantSize W := by
-          rw [div_pow, hInvPow3, div_div_eq_mul_div, div_inv_eq_mul]
-  have hValPos5 : 0 < ‖W.Δ‖ := norm_pos_iff.2 hΔ
+          rw [div_pow, hInvariantPow, div_div_eq_mul_div, div_inv_eq_mul]
+  have hDeltaNormPos : 0 < ‖W.Δ‖ := norm_pos_iff.2 hΔ
   have h : 1 * ‖W.Δ‖ ≤ 1729 * |C₀| * (p : ℝ) ^ 12 * max 1 ‖W.c₄ ^ 3 / W.Δ‖ *
       ‖normalizedTorsionProduct W p T‖ * ‖W.Δ‖ :=
     calc 1 * ‖W.Δ‖ = ‖latticeDiscriminant2 L'‖ * ‖normalizedTorsionProduct W p T‖ := by
@@ -74,6 +74,6 @@ theorem product_lower_bound_of_cyclic_identity : CyclicIdentityToProductLowerBou
       _ ≤ |C₀| * (p : ℝ) ^ 12 * (1729 * max 1 ‖W.c₄ ^ 3 / W.Δ‖ * ‖W.Δ‖) *
           ‖normalizedTorsionProduct W p T‖ := by gcongr; exact invariant_size_le_max_j_mul_disc hΔ
       _ = _ := by ring
-  exact le_of_mul_le_mul_right h hValPos5
+  exact le_of_mul_le_mul_right h hDeltaNormPos
 
 end ArithmeticResults

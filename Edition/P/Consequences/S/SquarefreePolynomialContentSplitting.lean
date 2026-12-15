@@ -131,17 +131,17 @@ theorem squarefree_content_decomposition : SquarefreeContentDecomposition := by
   obtain ⟨F₁, hF₁⟩ : ∃ F₁, finSuccEquiv ℤ n F₁ = (finSuccEquiv ℤ n F).primPart :=
     ⟨_, (finSuccEquiv ℤ n).apply_symm_apply _⟩
   have hprim : (finSuccEquiv ℤ n F₁).IsPrimitive := hF₁ ▸ Polynomial.isPrimitive_primPart _
-  have hDecomp : F = rename Fin.succ c * F₁ := by
+  have hFFactor : F = rename Fin.succ c * F₁ := by
     apply (finSuccEquiv ℤ n).injective
     rw [map_mul, fin_succ_equiv_rename_succ5, hF₁, hc]
     exact Polynomial.eq_C_content_mul_primPart _
-  have hMapEq12 : F.map (Int.castRingHom ℚ) =
+  have hFMap : F.map (Int.castRingHom ℚ) =
       rename Fin.succ (c.map (Int.castRingHom ℚ)) * F₁.map (Int.castRingHom ℚ) := by
-    conv_lhs => rw [hDecomp]
+    conv_lhs => rw [hFFactor]
     rw [map_mul, map_rename]
   have hsq := hF
-  rw [hMapEq12] at hsq
-  refine ⟨c, F₁, hDecomp, ?_, hsq.of_mul_right, ?_, ?_⟩
+  rw [hFMap] at hsq
+  refine ⟨c, F₁, hFFactor, ?_, hsq.of_mul_right, ?_, ?_⟩
   · intro x hx
     apply is_unit_of_rename_succ_is_unit
     apply hsq.of_mul_left
@@ -152,26 +152,26 @@ theorem squarefree_content_decomposition : SquarefreeContentDecomposition := by
     have h1 := hq 1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
     rw [map_rename] at h0
-    exact hF q (by rw [hMapEq12]; exact mul_dvd_mul h0 h1)
+    exact hF q (by rw [hFMap]; exact mul_dvd_mul h0 h1)
   · intro q hq
-    have hFOneNeZero : F₁.map (Int.castRingHom ℚ) ≠ 0 := by
+    have hF1Ne : F₁.map (Int.castRingHom ℚ) ≠ 0 := by
       intro h0
       rw [h0, mul_zero] at hsq
       exact not_squarefree_zero hsq
     have hQNeZero : q ≠ 0 := by
       rintro rfl
       rw [map_zero, zero_dvd_iff] at hq
-      exact hFOneNeZero hq
+      exact hF1Ne hq
     obtain ⟨N, q', hN, hq'⟩ := exists_positive_nat_clear_denominators q
-    have hqBound3 : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
-    have hqPrimePos : q' ≠ 0 := by
+    have hNNe : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
+    have hqNe : q' ≠ 0 := by
       rintro rfl
       rw [map_zero, eq_comm, mul_eq_zero, C_eq_zero] at hq'
-      exact hq'.elim hqBound3 hQNeZero
-    obtain ⟨g, r, hg, rfl, hr⟩ := exists_integer_mul_primitive_part hqPrimePos
+      exact hq'.elim hNNe hQNeZero
+    obtain ⟨g, r, hg, rfl, hr⟩ := exists_integer_mul_primitive_part hqNe
     rw [map_mul, map_C, eq_intCast] at hq'
     have hgq : (g : ℚ) ≠ 0 := by exact_mod_cast hg
-    have hRenameDvd : rename Fin.succ r ∣ F₁ := by
+    have hrDvd : rename Fin.succ r ∣ F₁ := by
       apply dvd_of_map_rat_dvd_of_primitive
       · intro p hp h0
         rw [map_rename] at h0
@@ -181,11 +181,11 @@ theorem squarefree_content_decomposition : SquarefreeContentDecomposition := by
             rename Fin.succ (C (g : ℚ) * r.map (Int.castRingHom ℚ)) :=
           map_dvd _ (dvd_mul_left _ _)
         rw [hq', map_mul, rename_C] at this
-        exact ((Ne.isUnit hqBound3).map C).dvd_mul_left.mp (this.trans (mul_dvd_mul_left _ hq))
-    have hCAux2 := map_dvd (finSuccEquiv ℤ n) hRenameDvd
-    rw [fin_succ_equiv_rename_succ5] at hCAux2
-    have hRelation5 : IsUnit (r.map (Int.castRingHom ℚ)) := (hprim r hCAux2).map _
-    have hunit : IsUnit (C (N : ℚ) * q) := hq' ▸ ((Ne.isUnit hgq).map C).mul hRelation5
+        exact ((Ne.isUnit hNNe).map C).dvd_mul_left.mp (this.trans (mul_dvd_mul_left _ hq))
+    have hMapDvd := map_dvd (finSuccEquiv ℤ n) hrDvd
+    rw [fin_succ_equiv_rename_succ5] at hMapDvd
+    have hrUnit : IsUnit (r.map (Int.castRingHom ℚ)) := (hprim r hMapDvd).map _
+    have hunit : IsUnit (C (N : ℚ) * q) := hq' ▸ ((Ne.isUnit hgq).map C).mul hrUnit
     exact (IsUnit.mul_iff.mp hunit).2
 
 end ArithmeticResults.PolynomialSieveBounds

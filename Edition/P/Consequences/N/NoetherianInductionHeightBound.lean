@@ -27,7 +27,7 @@ private lemma idealHeightBound.mono {N k d t : ℕ} {I : Ideal (MvPolynomial (Fi
     (h : idealHeightBound N k d t I n C) (hn : n ≤ n') (hC : C ≤ C') : idealHeightBound N k d t I n' C' := by
   intro L _ _ hd e he hz
   obtain ⟨G, hGNonneg, hGStep, hG⟩ := h L hd e he hz
-  refine ⟨G, hGNonneg, hGStep.trans hn, fun x hx hGAtX => (hG x hx hGAtX).trans ?_⟩
+  refine ⟨G, hGNonneg, hGStep.trans hn, fun x hx hxCond => (hG x hx hxCond).trans ?_⟩
   gcongr
 
 private lemma ideal_height_bound_of_empty {N k d t : ℕ} {I : Ideal (MvPolynomial (Fin N) ℚ)}
@@ -53,13 +53,13 @@ private lemma ideal_height_bound_step (hPL : VojtaTypeInequality sharpError) {N 
     (ih : ∀ J, I < J → ∃ n C : ℕ, idealHeightBound N k d t J n C) :
     ∃ n C : ℕ, idealHeightBound N k d t I n C := by
   obtain ⟨G, C₀, ⟨μ, hμ⟩, hG⟩ := hPL N k d I hI (1 / ((t : ℝ) + 1)) (by positivity)
-  obtain ⟨n, C, hIndexJ⟩ := ih _ (lt_sup_span_of_not_mem hμ)
+  obtain ⟨n, C, hBound⟩ := ih _ (lt_sup_span_of_not_mem hμ)
   refine ⟨max n G.totalDegree, max C ⌈C₀⌉₊, fun L _ _ hd e he hz => ?_⟩
   by_cases hc : aeval e (G.coeff μ) = 0
-  · exact (hIndexJ.mono (le_max_left _ _) (le_max_left _ _)) L hd e he (vanishes_on_sup_span hz hc)
+  · exact (hBound.mono (le_max_left _ _) (le_max_left _ _)) L hd e he (vanishes_on_sup_span hz hc)
   set φ := (aeval e : MvPolynomial (Fin N) ℚ →ₐ[ℚ] L).toRingHom
   refine ⟨map φ G, fun h => hc ?_, (Finset.sup_mono (support_map_subset _ _)).trans
-    (le_max_right _ _), fun x hx hGAtX => ?_⟩
+    (le_max_right _ _), fun x hx hxCond => ?_⟩
   · simpa [coeff_map, φ] using congrArg (fun p => p.coeff μ) h
   have hle := hG L hd e x hz he hx (by rwa [evalWithParameters, ← eval_map])
   have hC : C₀ ≤ (max C ⌈C₀⌉₊ : ℕ) :=

@@ -63,54 +63,53 @@ theorem prime_le_of_inertia_fixes_torsion_x (hD : InertiaScalarActionData p v P 
   classical
   have : Module.Finite F L := Module.Finite.of_restrictScalars_finite ℚ F L
   set H := inertiaSubgroup2 F P ⊓ MulAction.stabilizer (L ≃ₐ[F] L) u
-  have hPositive : 0 < Nat.card H := Nat.card_pos
-  have hAbsNormPos4 : 0 < Nat.card (inertiaSubgroup2 F P) := Nat.card_pos
-  have hOrderPos := hD.vanishingOrder_pos_of_lt_one
+  have hCardHPos : 0 < Nat.card H := Nat.card_pos
+  have hInertiaCardPos : 0 < Nat.card (inertiaSubgroup2 F P) := Nat.card_pos
+  have hDProperty := hD.pOrderPos
   obtain ⟨c0, hc0⟩ : ∃ c, projectiveVanishingOrder v (ρ c) < 0 := by
     by_contra hn
     push Not at hn
     have hs := Finset.sum_nonneg (s := Finset.univ) fun c _ => hn c
     rw [hD.hOrderSum2] at hs
     omega
-  have hLow4 : -12 * projectiveVanishingOrder v (p : F) ≤ projectiveVanishingOrder v (ρ c0) := by
+  have hRhoOrderLower : -12 * projectiveVanishingOrder v (p : F) ≤ projectiveVanishingOrder v (ρ c0) := by
     rw [← hD.hOrderSum2, ← Finset.add_sum_erase _ _ (Finset.mem_univ c0)]
     have hs : ∑ c ∈ Finset.univ.erase c0, projectiveVanishingOrder v (ρ c) ≤ 0 :=
-      Finset.sum_nonpos fun c _ => hD.projectiveVanishingOrder_le c
+      Finset.sum_nonpos fun c _ => hD.rhoOrderNonpos c
     omega
   set g := projectiveLineRep p c0
-  have hDivBound : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) =
-      Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v (ρ c0) := by
-    rw [← hD.ratio, hD.order_algebraMap_eq_ramification_mul]
-  have hNeg5 : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) < 0 := by
-    rw [hDivBound]
-    exact mul_neg_of_pos_of_neg (by exact_mod_cast hAbsNormPos4) hc0
+  have hTorsionOrderEq : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) = Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v (ρ c0) := by
+    rw [← hD.ratio, hD.orderAlgebraMap]
+  have hTorsionOrderNeg : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) < 0 := by
+    rw [hTorsionOrderEq]
+    exact mul_neg_of_pos_of_neg (by exact_mod_cast hInertiaCardPos) hc0
   obtain ⟨k, hk, hkx⟩ : ∃ k ∈ Finset.Ico 1 p, 1 < P.valuation L ((k • e g).xRep 0) := by
     by_contra hn
     push Not at hn
-    exact (valuation_torsion_product_le_one hD.good hn).not_gt (one_lt_valuation_of_order_neg2 hNeg5)
-  have hkReal := cast_ne_zero_of_mem_ico_one_prime hk
-  have imported_bound_spec : ∀ m ∈ Finset.Ico 1 p, 1 < P.valuation L ((m • e g).xRep 0) := by
+    exact (valuation_torsion_product_le_one hD.good hn).not_gt (one_lt_valuation_of_order_neg2 hTorsionOrderNeg)
+  have hKConsequence := cast_ne_zero_of_mem_ico_one_prime hk
+  have hXValGtOne : ∀ m ∈ Finset.Ico 1 p, 1 < P.valuation L ((m • e g).xRep 0) := by
     intro m hm
     have hm0 := cast_ne_zero_of_mem_ico_one_prime hm
     have hmul : m • e g = ((m : ZMod p) / k).val • (k • e g) := by
       rw [← map_nsmul, ← map_nsmul, ← map_nsmul, smul_smul, ← Nat.cast_smul_eq_nsmul (ZMod p),
         ← Nat.cast_smul_eq_nsmul (ZMod p) (_ * _), Nat.cast_mul, ZMod.natCast_zmod_val,
-        div_mul_cancel₀ _ hkReal]
+        div_mul_cancel₀ _ hKConsequence]
     rcases reduces_to_infinity_nsmul hD.good (Or.inr hkx) ((m : ZMod p) / k).val with h0 | h1
     · rw [← hmul, ← map_nsmul, ← map_zero e] at h0
       exact absurd (hD.injective h0) (by
         rw [← Nat.cast_smul_eq_nsmul (ZMod p)]
         exact smul_projective_line_rep_ne_zero c0 hm0)
     · rwa [hmul]
-  have hExp : ∀ m ∈ Finset.Ico 1 p,
+  have hExpCardLeXVal : ∀ m ∈ Finset.Ico 1 p,
       WithZero.exp (Nat.card H : ℤ) ≤ P.valuation L ((m • e g).xRep 0) := by
     intro m hm
     have hdvd : (Nat.card H : ℤ) ∣ projectiveVanishingOrder P ((m • e g).xRep 0) := by
       refine card_subgroup_dvd_vanishing_order P H inf_le_left fun σ hσ => ?_
-      have hSigmaBound : σ u = u := MulAction.mem_stabilizer_iff.1 hσ.2
+      have hSigmaFixesU : σ u = u := MulAction.mem_stabilizer_iff.1 hσ.2
       rw [← map_nsmul]
-      exact h σ hσ.1 hSigmaBound _
-    have hneg := imported_bound_spec m hm
+      exact h σ hσ.1 hSigmaFixesU _
+    have hneg := hXValGtOne m hm
     have h0 : P.valuation L ((m • e g).xRep 0) ≠ 0 := ne_of_gt (zero_lt_one.trans hneg)
     have hlt : 0 < WithZero.log (P.valuation L ((m • e g).xRep 0)) := by
       rw [← WithZero.log_one]
@@ -118,26 +117,26 @@ theorem prime_le_of_inertia_fixes_torsion_x (hD : InertiaScalarActionData p v P 
     rw [← WithZero.le_log_iff_exp_le h0]
     obtain ⟨q, hq⟩ := hdvd
     unfold projectiveVanishingOrder at hq
-    have hqPos2 : q < 0 := by nlinarith
+    have hQNeg : q < 0 := by nlinarith
     nlinarith
-  have hProdBound := Finset.prod_le_prod fun m hm => pow_le_pow_left' (hExp m hm) 6
-  rw [← valuation_torsion_product_eq_prod_pow hD.good imported_bound_spec, Finset.prod_const, Nat.card_Ico, ← pow_mul,
-    ← WithZero.exp_nsmul] at hProdBound
-  have hlog := WithZero.le_log_of_exp_le hProdBound
+  have hProdPowLe := Finset.prod_le_prod fun m hm => pow_le_pow_left' (hExpCardLeXVal m hm) 6
+  rw [← valuation_torsion_product_eq_prod_pow hD.good hXValGtOne, Finset.prod_const, Nat.card_Ico, ← pow_mul,
+    ← WithZero.exp_nsmul] at hProdPowLe
+  have hLeLogValuation := WithZero.le_log_of_exp_le hProdPowLe
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
-  rw [nsmul_eq_mul, Nat.cast_mul, Nat.cast_sub hp1] at hlog
-  push_cast at hlog
-  have hValEq : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) ≤ -(6 * ((p : ℤ) - 1) * Nat.card H) := by
+  rw [nsmul_eq_mul, Nat.cast_mul, Nat.cast_sub hp1] at hLeLogValuation
+  push_cast at hLeLogValuation
+  have hTorsionOrderUpper : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) ≤ -(6 * ((p : ℤ) - 1) * Nat.card H) := by
     unfold projectiveVanishingOrder
     linarith
-  rw [hDivBound] at hValEq
+  rw [hTorsionOrderEq] at hTorsionOrderUpper
   have hcard : (Nat.card (inertiaSubgroup2 F P) : ℤ) ≤ 12 * Nat.card H := by exact_mod_cast hD.card_le
   have hI0 : (0 : ℤ) ≤ Nat.card (inertiaSubgroup2 F P) := by positivity
-  have hHNonneg : (0 : ℤ) < Nat.card H := by exact_mod_cast hPositive
+  have hIntCardHPos : (0 : ℤ) < Nat.card H := by exact_mod_cast hCardHPos
   by_contra hlt
   rw [not_le] at hlt
   nlinarith [mul_nonneg hI0 (show 0 ≤ projectiveVanishingOrder v (ρ c0) + 12 * projectiveVanishingOrder v (p : F) by linarith),
-    mul_nonneg (show (0 : ℤ) ≤ 12 * Nat.card H - Nat.card (inertiaSubgroup2 F P) by linarith) hOrderPos.le,
-    mul_pos hHNonneg (show (0 : ℤ) < p - 1 - 24 * projectiveVanishingOrder v (p : F) by linarith)]
+    mul_nonneg (show (0 : ℤ) ≤ 12 * Nat.card H - Nat.card (inertiaSubgroup2 F P) by linarith) hDProperty.le,
+    mul_pos hIntCardHPos (show (0 : ℤ) < p - 1 - 24 * projectiveVanishingOrder v (p : F) by linarith)]
 
 end ArithmeticResults

@@ -20,11 +20,11 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
     (R B : Subalgebra ℚ K) (e : Finset K)
     (hR : ∀ x, x ∈ R ↔ ∃ a b : MvPolynomial (Fin s) κ, ¬ q ∣ b ∧ x * aeval T b = aeval T a)
     (hRLeB2 : R ≤ B) (hBe : ∀ x, x ∈ B ↔ x ∈ Submodule.span R (e : Set K))
-    (hBMem : ∀ b ∈ B, v b ≤ 1) :
+    (hBoundOne7 : ∀ b ∈ B, v b ≤ 1) :
     ∃ d : Derivation ℚ K K, (∀ r ∈ R, v (d r) ≤ 1) ∧ (∃ N, ∀ b ∈ B, v (d b) ≤ N) ∧
       v (d (aeval T q)) = 1 := by
   classical
-  obtain ⟨D, hAuxiliary2, hDT⟩ := ArithmeticCore.V.LogJacobianBounds.dual_derivations_exist K κ (Fin s) T hT
+  obtain ⟨D, hDMem, hDBound⟩ := ArithmeticCore.V.LogJacobianBounds.dual_derivations_exist K κ (Fin s) T hT
   have hinj : ∀ p : MvPolynomial (Fin s) κ, aeval T p = 0 → p = 0 := fun p h =>
     hT.1 (h.trans (map_zero _).symm)
   have hNonDivNe : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → aeval T b ≠ 0 := fun b hb h =>
@@ -33,17 +33,17 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
     (hR _).mpr ⟨p, 1, fun h => hq.not_isUnit (isUnit_of_dvd_one h), by rw [map_one, mul_one]⟩
   have hInvMem : ∀ b : MvPolynomial (Fin s) κ, ¬ q ∣ b → (aeval T b)⁻¹ ∈ R := fun b hb =>
     (hR _).mpr ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (hNonDivNe b hb)]⟩
-  have hValLeOne : ∀ r ∈ R, v r ≤ 1 := fun r hr => hBMem r (hRLeB2 hr)
+  have hValLeOne : ∀ r ∈ R, v r ≤ 1 := fun r hr => hBoundOne7 r (hRLeB2 hr)
   have hDerivPderiv : ∀ i (p : MvPolynomial (Fin s) κ), D i (aeval T p) = aeval T (pderiv i p) := by
     intro i p
     induction p using MvPolynomial.induction_on
     next a =>
       rw [aeval_C, pderiv_C, map_zero]
-      exact hAuxiliary2 i _ a.2
+      exact hDMem i _ a.2
     next p p' hp hp' =>
       rw [map_add, map_add, map_add, map_add, hp, hp']
     next p j hp =>
-      simp only [map_mul, map_add, aeval_X, Derivation.leibniz, smul_eq_mul, hp, hDT, pderiv_X]
+      simp only [map_mul, map_add, aeval_X, Derivation.leibniz, smul_eq_mul, hp, hDBound, pderiv_X]
       by_cases h : i = j
       · subst h; simp
       · simp [h, Ne.symm h]
@@ -75,7 +75,7 @@ theorem exists_bounded_deriv_at_prime {K : Type} [Field K] [CharZero K]
           _ = _ := one_mul _
       · rw [map_mul]
         calc v x * v (D i (algebraMap R K r)) ≤ 1 * 1 :=
-              mul_le_mul' (hBMem x ((hBe x).mpr hx)) (hValLeOne _ (hdR _ r.2))
+              mul_le_mul' (hBoundOne7 x ((hBe x).mpr hx)) (hValLeOne _ (hdR _ r.2))
           _ = 1 := one_mul _
           _ ≤ _ := le_max_left _ _
   · rw [hDerivPderiv]

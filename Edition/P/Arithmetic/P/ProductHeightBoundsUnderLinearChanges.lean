@@ -52,7 +52,7 @@ private theorem linear_change_factor_le_iterate {G : ℕ → ℕ} (hG : Good G) 
   have h3 : n ^ m * (m + 2) ≤ G^[i + 5] b := hG.up (hG.val_prod_le_add h1 h2) (by omega)
   have h4 : ((n ^ m * (m + 2) : ℕ) : ℝ) ≤ (G^[i + 5] b : ℕ) := by exact_mod_cast h3
   have hpos : (0 : ℝ) ≤ (n : ℝ) ^ m := by positivity
-  have hlog : Real.log ((n : ℝ) ^ m) ≤ (n : ℝ) ^ m := Real.log_le_self hpos
+  have hLogLe : Real.log ((n : ℝ) ^ m) ≤ (n : ℝ) ^ m := Real.log_le_self hpos
   push_cast at h4
   nlinarith
 

@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AveragedThetaValueStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults NumberField UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm Classical
@@ -37,7 +37,7 @@ theorem card_cartan_normalizer_le_pow_four (J : Matrix (Fin 2) (Fin 2) (ZMod p))
     simp [ZMod.card, ← pow_mul]
   exact_mod_cast h1.trans h2.le
 
-theorem norm_tensorAction_le (hWeightedCoeffBound : WeilEntriesConjugateBounded) {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ}
+theorem norm_tensorAction_le (hWeilConjugateBounds : WeilEntriesConjugateBounded) {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ}
     (hw : IsWeilRepresentation ρ) (g : SL(2, ZMod p)) {φ : (Fin 3 → ZMod p) → ℂ} {M : ℝ} (hφ : ∀ y, ‖φ y‖ ≤ M)
     (x : Fin 3 → ZMod p) : ‖tensorAction ρ g φ x‖ ≤ (p : ℝ) ^ 3 * M := by
   have h := norm_finset_sum_le_card_mul Finset.univ (fun y => (∏ i, ρ g (x i) (y i)) * φ y) M
@@ -45,39 +45,39 @@ theorem norm_tensorAction_le (hWeightedCoeffBound : WeilEntriesConjugateBounded)
       rw [norm_mul, norm_prod]
       calc (∏ i, ‖ρ g (x i) (y i)‖) * ‖φ y‖ ≤ 1 * M :=
             mul_le_mul (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => by
-              simpa using hWeightedCoeffBound p ρ hw (RingEquiv.refl ℂ) g (x i) (y i)) (hφ y) (norm_nonneg _)
+              simpa using hWeilConjugateBounds p ρ hw (RingEquiv.refl ℂ) g (x i) (y i)) (hφ y) (norm_nonneg _)
               zero_le_one
         _ = M := one_mul M)
   rwa [Finset.card_univ, card_vectors_zmod, Nat.cast_pow] at h
 
-theorem galois_conj_span_cover (hTLower : ThetaEtaTransformationAndExpansion) (hC : ModularValueGaloisCompatibility) (hAuxThm : ThetaEtaModularFormWithExpansion) {n s k : ℕ}
+theorem galois_conj_span_cover (hModularity : ThetaEtaTransformationAndExpansion) (hC : ModularValueGaloisCompatibility) (hAuxThm : ThetaEtaModularFormWithExpansion) {n s k : ℕ}
     {κ : (Fin 3 → ℤ) → ℤ} {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hp : 20 ≤ p)
     (ht : admissibleParams p n s k) (hs : IsTernaryThetaKernel n κ) (hw : IsWeilRepresentation ρ) (σ : ℂ ≃+* ℂ) {c₄ c₆ μ μ' : ℂ}
-    {τ τ' : ℍ} (hCongr3 : IsScaledEisensteinPair c₄ c₆ τ μ) (hxSpec : IsScaledEisensteinPair (σ c₄) (σ c₆) τ' μ') :
+    {τ τ' : ℍ} (hModulus : IsScaledEisensteinPair c₄ c₆ τ μ) (hxSpec : IsScaledEisensteinPair (σ c₄) (σ c₆) τ' μ') :
     ∃ γ : SL(2, ℤ), ∀ y, σ (μ ^ k * etaTwist κ s τ y) =
       μ' ^ k * tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) (etaTwist κ s τ') y := by
   have hF := fun x => hAuxThm p n s k κ ρ hp ht hs hw x
   choose g hg hint _ _ using hF
   have hGEq16 : ∀ x, (g x : ℍ → ℂ) = fun τ => etaTwist κ s τ x := fun x => funext (hg x)
-  have hDistEq := (hTLower p n s k κ ρ hp ht hs hw).1
-  have hSlash2 : ∀ (γ : SL(2, ℤ)) x, (g x : ℍ → ℂ) ∣[(k : ℤ)] γ =
+  have hTLowerAux := (hModularity p n s k κ ρ hp ht hs hw).1
+  have hSlashG : ∀ (γ : SL(2, ℤ)) x, (g x : ℍ → ℂ) ∣[(k : ℤ)] γ =
       ∑ y, (∏ i, ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) (x i) (y i)) • (g y : ℍ → ℂ) := by
     intro γ x
     funext τ
-    rw [hGEq16, hDistEq γ τ x]
+    rw [hGEq16, hTLowerAux γ τ x]
     simp [tensorAction, Finset.sum_apply, hg]
   obtain ⟨γ, hγ⟩ := hC p (Fin 3 → ZMod p) (fun _ => k) g σ (Equiv.refl _) (by omega) (fun _ => rfl)
     (fun x γ => by
-      rw [hSlash2 γ x]
+      rw [hSlashG γ x]
       exact Submodule.sum_mem _ fun y _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨y, rfl, rfl⟩))
     (fun x m => by obtain ⟨a, ha⟩ := hint x m; simp [ha])
-    c₄ c₆ τ τ' μ μ' hCongr3 hxSpec
+    c₄ c₆ τ τ' μ μ' hModulus hxSpec
   refine ⟨γ, fun y => ?_⟩
   have h := hγ y
   simp only [Equiv.refl_apply] at h
-  rw [← hg y, h, hGEq16, hDistEq γ τ' y]
+  rw [← hg y, h, hGEq16, hTLowerAux γ τ' y]
 
-theorem norm_conj_average_le (hWeightedCoeffBound : WeilEntriesConjugateBounded) {s k : ℕ} {κ : (Fin 3 → ℤ) → ℤ}
+theorem norm_conj_average_le (hWeilConjugateBounds : WeilEntriesConjugateBounded) {s k : ℕ} {κ : (Fin 3 → ℤ) → ℤ}
     {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hw : IsWeilRepresentation ρ) (J : Matrix (Fin 2) (Fin 2) (ZMod p))
     (σ : ℂ ≃+* ℂ) {μ μ' : ℂ} {τ τ' : ℍ} (γ : SL(2, ZMod p)) {M : ℝ}
     (hM : ∀ y : Fin 3 → ZMod p, ‖etaTwist κ s τ' y‖ ≤ M)
@@ -85,7 +85,7 @@ theorem norm_conj_average_le (hWeightedCoeffBound : WeilEntriesConjugateBounded)
     (x : Fin 3 → ZMod p) :
     ‖σ (μ ^ k * averageOverNormalizer ρ J (etaTwist κ s τ) x)‖ ≤
       (p : ℝ) ^ 4 * ((p : ℝ) ^ 3 * (‖μ'‖ ^ k * ((p : ℝ) ^ 3 * M))) := by
-  have hMBound : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  have hMNonneg : 0 ≤ M := (norm_nonneg _).trans (hM 0)
   have hsum : μ ^ k * averageOverNormalizer ρ J (etaTwist κ s τ) x =
       ∑ h ∈ cartanNormalizer J, ∑ y, (∏ i, ρ h (x i) (y i)) * (μ ^ k * etaTwist κ s τ y) := by
     simp only [averageOverNormalizer, tensorAction, Finset.sum_apply, Finset.mul_sum]
@@ -102,8 +102,8 @@ theorem norm_conj_average_le (hWeightedCoeffBound : WeilEntriesConjugateBounded)
         calc (∏ i, ‖σ (ρ h (x i) (y i))‖) * (‖μ'‖ ^ k * ‖tensorAction ρ γ (etaTwist κ s τ') y‖)
             ≤ 1 * (‖μ'‖ ^ k * ((p : ℝ) ^ 3 * M)) :=
               mul_le_mul (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ =>
-                  hWeightedCoeffBound p ρ hw σ h (x i) (y i))
-                (mul_le_mul_of_nonneg_left (norm_tensorAction_le hWeightedCoeffBound hw γ hM y) (by positivity))
+                  hWeilConjugateBounds p ρ hw σ h (x i) (y i))
+                (mul_le_mul_of_nonneg_left (norm_tensorAction_le hWeilConjugateBounds hw γ hM y) (by positivity))
                 (by positivity) zero_le_one
           _ = ‖μ'‖ ^ k * ((p : ℝ) ^ 3 * M) := one_mul _)
     rwa [Finset.card_univ, card_vectors_zmod, Nat.cast_pow] at hb
@@ -114,9 +114,9 @@ theorem norm_conj_average_le (hWeightedCoeffBound : WeilEntriesConjugateBounded)
 
 theorem discriminant_eq_scaled {d c₄ c₆ μ : ℂ} {τ : ℍ} (hd : 1728 * d = c₄ ^ 3 - c₆ ^ 2)
     (h : IsScaledEisensteinPair c₄ c₆ τ μ) : d = μ ^ 12 * ModularForm.discriminant τ := by
-  obtain ⟨-, h4, h6⟩ := h
+  obtain ⟨-, h4, hDisc⟩ := h
   rw [ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq]
-  subst h4 h6
+  subst h4 hDisc
   linear_combination hd / 1728
 
 theorem inv_discriminant_le (hDL : DiscriminantOrE4Lower) {τ : ℍ} (hτ : τ ∈ ModularGroup.fd) :
@@ -133,8 +133,8 @@ theorem inv_discriminant_le (hDL : DiscriminantOrE4Lower) {τ : ℍ} (hτ : τ �
           rw [mul_div_assoc', div_le_div_iff_of_pos_right hpos]; linarith
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
-theorem archimedean_assembly_bound {k s : ℕ} (hEqOn : s = 1 ∧ k = 2 ∨ s = 17 ∧ k = 10) {P Z m e D M : ℝ}
-    (hP : 10 ^ 7 ≤ P) (hZPos : 0 ≤ Z)
+theorem archimedean_assembly_bound {k s : ℕ} (hParams24 : s = 1 ∧ k = 2 ∨ s = 17 ∧ k = 10) {P Z m e D M : ℝ}
+    (hP : 10 ^ 7 ≤ P) (hZNonneg12 : 0 ≤ Z)
     (hDataZ : Z ≤ P ^ 4 * (P ^ 3 * (m ^ k * (P ^ 3 * (1000 * P ^ 2 * e ^ s))))) (hm : 0 < m) (he : 0 < e)
     (hD : D = e ^ 24) (hinv : 1 / D ≤ 1000 * M) (hM : 1 ≤ M) :
     Z ^ 24 / (m ^ 12 * D) ^ (2 * k) ≤ P ^ 300 * M ^ 3 := by
@@ -142,17 +142,17 @@ theorem archimedean_assembly_bound {k s : ℕ} (hEqOn : s = 1 ∧ k = 2 ∨ s = 
   have hP0 : 0 < P := lt_of_lt_of_le (by norm_num) hP
   set A : ℝ := 1000 * P ^ 12 with hA
   have hZ' : Z ≤ A * (m ^ k * e ^ s) := by rw [hA]; convert hDataZ using 1; ring
-  have hDivBound : Z ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k) ≤ A ^ 24 * (1 / e ^ 24) ^ 3 := by
+  have hZBound : Z ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k) ≤ A ^ 24 * (1 / e ^ 24) ^ 3 := by
     calc Z ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k)
         ≤ (A * (m ^ k * e ^ s)) ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k) := by
           gcongr
       _ = A ^ 24 * (1 / e ^ 24) ^ 3 := by
           have hm' : m ≠ 0 := hm.ne'
-          have heBound2 : e ≠ 0 := he.ne'
-          rcases hEqOn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> field_simp <;> ring
-  have hInvPos : 0 ≤ 1 / e ^ 24 := by positivity
-  have hIneq2 : (1 / e ^ 24) ^ 3 ≤ (1000 * M) ^ 3 := pow_le_pow_left₀ hInvPos hinv 3
-  have hCombo12 : (10 : ℝ) ^ 84 ≤ P ^ 12 := by
+          have heNe : e ≠ 0 := he.ne'
+          rcases hParams24 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> field_simp <;> ring
+  have hInvNonneg : 0 ≤ 1 / e ^ 24 := by positivity
+  have hInvCubeLe : (1 / e ^ 24) ^ 3 ≤ (1000 * M) ^ 3 := pow_le_pow_left₀ hInvNonneg hinv 3
+  have hPPow : (10 : ℝ) ^ 84 ≤ P ^ 12 := by
     calc (10 : ℝ) ^ 84 = ((10 : ℝ) ^ 7) ^ 12 := by norm_num
       _ ≤ P ^ 12 := pow_le_pow_left₀ (by norm_num) hP 12
   have hconst : A ^ 24 * 1000 ^ 3 ≤ P ^ 300 := by
@@ -161,7 +161,7 @@ theorem archimedean_assembly_bound {k s : ℕ} (hEqOn : s = 1 ∧ k = 2 ∨ s = 
     calc (1000 * P ^ 12) ^ 24 * 1000 ^ 3 = 10 ^ 81 * P ^ 288 := by ring
       _ ≤ P ^ 12 * P ^ 288 := by nlinarith
       _ = P ^ 300 := by ring
-  calc Z ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k) ≤ A ^ 24 * (1 / e ^ 24) ^ 3 := hDivBound
+  calc Z ^ 24 / (m ^ 12 * e ^ 24) ^ (2 * k) ≤ A ^ 24 * (1 / e ^ 24) ^ 3 := hZBound
     _ ≤ A ^ 24 * (1000 * M) ^ 3 := by gcongr
     _ = A ^ 24 * 1000 ^ 3 * M ^ 3 := by ring
     _ ≤ P ^ 300 * M ^ 3 := by gcongr
@@ -178,9 +178,9 @@ end ArchimedeanBoundAssembly
 
 open ArchimedeanBoundAssembly in
 theorem archimedean_bound_assembly : ArchimedeanBoundAssembly := by
-  intro hTLower hC hExtension3 hAuxThm hExpMul hWeightedCoeffBound hLast5 hDL F _ _ W p n s k _ κ ρ J L _ _ _ z hΔ hp ht hs hw hz σ x
-  obtain ⟨ι, τ, μ, hCongr3, hzFormula⟩ := hz
-  obtain ⟨σ', hσ'⟩ := hExpMul L ι σ
+  intro hModularity hC hCAux hAuxThm hInputAux hWeilConjugateBounds hAuxBound hDL F _ _ W p n s k _ κ ρ J L _ _ _ z hΔ hp ht hs hw hz σ x
+  obtain ⟨ι, τ, μ, hModulus, hzFormula⟩ := hz
+  obtain ⟨σ', hσ'⟩ := hInputAux L ι σ
   have hSeventh := ten_million_le_of_huge_prime_threshold_le hp
   have hp20 : 20 ≤ p := le_trans (by norm_num) hSeventh
   have hP : (10 : ℝ) ^ 7 ≤ p := by exact_mod_cast hSeventh
@@ -189,44 +189,44 @@ theorem archimedean_bound_assembly : ArchimedeanBoundAssembly := by
     have h := congrArg (fun t => ι (algebraMap F L t)) W.c_relation
     simp only [map_mul, map_sub, map_pow, map_ofNat] at h
     exact h
-  have hSumZero3 : 1728 * σ' (ι (algebraMap F L W.Δ)) =
+  have hDiscRel : 1728 * σ' (ι (algebraMap F L W.Δ)) =
       σ' (ι (algebraMap F L W.c₄)) ^ 3 - σ' (ι (algebraMap F L W.c₆)) ^ 2 := by
     have h := congrArg σ' hrel
     simp only [map_mul, map_sub, map_pow, map_ofNat] at h
     exact h
-  have hdNonneg : σ' (ι (algebraMap F L W.Δ)) ≠ 0 := by
+  have hDiscNe : σ' (ι (algebraMap F L W.Δ)) ≠ 0 := by
     rw [hσ']; exact (map_ne_zero σ).2 ((map_ne_zero _).2 hΔ)
-  have hSingle4 : σ' (ι (algebraMap F L W.c₄)) ^ 3 ≠ σ' (ι (algebraMap F L W.c₆)) ^ 2 := by
+  have hCubeNeSq : σ' (ι (algebraMap F L W.c₄)) ^ 3 ≠ σ' (ι (algebraMap F L W.c₆)) ^ 2 := by
     intro h
-    apply hdNonneg
-    have h' := hSumZero3
+    apply hDiscNe
+    have h' := hDiscRel
     rw [h, sub_self] at h'
     simpa using h'
-  obtain ⟨τ', μ', hfd, hxSpec, -, -⟩ := hExtension3 _ _ hSingle4
-  obtain ⟨γ, hγ⟩ := galois_conj_span_cover hTLower hC hAuxThm hp20 ht hs hw σ' hCongr3 hxSpec
+  obtain ⟨τ', μ', hfd, hxSpec, -, -⟩ := hCAux _ _ hCubeNeSq
+  obtain ⟨γ, hγ⟩ := galois_conj_span_cover hModularity hC hAuxThm hp20 ht hs hw σ' hModulus hxSpec
   have hκ : ∀ v, κ v ^ 2 ≤ 1 := fun v => by rw [hs.1 v]; split_ifs <;> norm_num
   have hθ : ∀ y : Fin 3 → ZMod p, ‖etaTwist κ s τ' y‖ ≤ 1000 * (p : ℝ) ^ 2 * ‖ModularForm.eta τ'‖ ^ s := by
     intro y
     rw [etaTwist, norm_mul, norm_pow]
-    exact mul_le_mul_of_nonneg_right ((hLast5 p κ τ' hκ hfd).2 y) (by positivity)
-  have hnum := norm_conj_average_le hWeightedCoeffBound hw J σ' _ hθ hγ x
-  have hScale17 : σ (z x) = σ' (μ ^ k * averageOverNormalizer ρ J (etaTwist κ s τ) x) := by rw [← hσ', hzFormula]
-  have hSigmaEq : σ (algebraMap F L W.Δ) = μ' ^ 12 * ModularForm.discriminant τ' := by
-    rw [← hσ']; exact discriminant_eq_scaled hSumZero3 hxSpec
-  have hSigmaNeZero : σ (algebraMap F L (jInv2 W)) =
+    exact mul_le_mul_of_nonneg_right ((hAuxBound p κ τ' hκ hfd).2 y) (by positivity)
+  have hnum := norm_conj_average_le hWeilConjugateBounds hw J σ' _ hθ hγ x
+  have hSigmaZ : σ (z x) = σ' (μ ^ k * averageOverNormalizer ρ J (etaTwist κ s τ) x) := by rw [← hσ', hzFormula]
+  have hSigmaDisc : σ (algebraMap F L W.Δ) = μ' ^ 12 * ModularForm.discriminant τ' := by
+    rw [← hσ']; exact discriminant_eq_scaled hDiscRel hxSpec
+  have hSigmaJ : σ (algebraMap F L (jInv2 W)) =
       ModularForm.E₄ τ' ^ 3 / ModularForm.discriminant τ' := by
     have e1 : σ (algebraMap F L (jInv2 W)) =
         σ' (ι (algebraMap F L W.c₄)) ^ 3 / σ (algebraMap F L W.Δ) := by
       simp only [jInv2, map_div₀, map_pow, hσ']
     have hμ' := hxSpec.1
-    rw [e1, hxSpec.2.1, hSigmaEq]
+    rw [e1, hxSpec.2.1, hSigmaDisc]
     field_simp
   have hm : 0 < ‖μ'‖ := norm_pos_iff.2 hxSpec.1
   have he : 0 < ‖ModularForm.eta τ'‖ := norm_pos_iff.2 (ModularForm.eta_ne_zero τ'.im_pos)
   have hD : ‖ModularForm.discriminant τ'‖ = ‖ModularForm.eta τ'‖ ^ 24 := by
     rw [ModularForm.discriminant, norm_pow]
-  rw [map_div₀, map_pow, map_pow, norm_div, norm_pow, norm_pow, hScale17, hSigmaEq, hSigmaNeZero, norm_mul, norm_pow]
+  rw [map_div₀, map_pow, map_pow, norm_div, norm_pow, norm_pow, hSigmaZ, hSigmaDisc, hSigmaJ, norm_mul, norm_pow]
   exact archimedean_assembly_bound (ht.2.2.imp (fun h => h.2) (fun h => h.2)) hP (norm_nonneg _) hnum hm he hD
     (inv_discriminant_le hDL hfd) (le_max_left _ _)
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

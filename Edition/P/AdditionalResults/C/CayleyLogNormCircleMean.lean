@@ -39,15 +39,15 @@ theorem log_norm_le_circleAverage_cayley {F : ℍ → ℂ} (hF : MDifferentiable
     {z : ℍ} (hz : F z ≠ 0) {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
     Real.log ‖F z‖ ≤
       Real.circleAverage (fun w ↦ Real.log ‖F (ofComplex (centeredCayley z w))‖) 0 r := by
-  have hVal2 : F (ofComplex (centeredCayley z 0)) = F z := by rw [centeredCayley_zero, ofComplex_apply]
+  have hFCayley : F (ofComplex (centeredCayley z 0)) = F z := by rw [centeredCayley_zero, ofComplex_apply]
   rcases hr₀.eq_or_lt with rfl | hr
   · refine (Real.circleAverage_const_on_circle fun x hx ↦ ?_).ge
     simp only [abs_zero, Metric.sphere_zero, Set.mem_singleton_iff] at hx
-    rw [hx, hVal2]
+    rw [hx, hFCayley]
   have hA := (analyticOnNhd_centeredCayley_comp hF z).mono (closedBall_abs_subset_unit_ball hr₀ hr₁)
-  have hg0 : (fun w ↦ F (ofComplex (centeredCayley z w))) 0 ≠ 0 := by simpa only [hVal2] using hz
+  have hg0 : (fun w ↦ F (ofComplex (centeredCayley z w))) 0 ≠ 0 := by simpa only [hFCayley] using hz
   rw [hA.circleAverage_log_norm hr.ne' hg0]
-  simp only [hVal2]
+  simp only [hFCayley]
   refine le_add_of_nonneg_left (finsum_nonneg fun u ↦ ?_)
   by_cases hd : MeromorphicOn.divisor (fun w ↦ F (ofComplex (centeredCayley z w)))
       (Metric.closedBall 0 |r|) u = 0
@@ -55,11 +55,11 @@ theorem log_norm_le_circleAverage_cayley {F : ℍ → ℂ} (hF : MDifferentiable
   have hu : u ∈ Metric.closedBall (0 : ℂ) |r| :=
     (MeromorphicOn.divisor _ _).supportWithinDomain hd
   refine mul_nonneg (by exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA u) ?_
-  by_cases hAux4 : u = 0
-  · simp [hAux4]
+  by_cases hLatticePoints : u = 0
+  · simp [hLatticePoints]
   rw [mem_closedBall_zero_iff, abs_of_nonneg hr₀] at hu
   apply Real.log_nonneg
-  rw [zero_sub, norm_neg, le_mul_inv_iff₀ (norm_pos_iff.mpr hAux4), one_mul]
+  rw [zero_sub, norm_neg, le_mul_inv_iff₀ (norm_pos_iff.mpr hLatticePoints), one_mul]
   exact hu
 
 end UpperHalfPlane

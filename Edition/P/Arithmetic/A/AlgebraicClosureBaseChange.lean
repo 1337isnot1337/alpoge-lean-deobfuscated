@@ -40,8 +40,8 @@ omit [CharZero K] in
 theorem exists_extension_valuationSubring (O : ValuationSubring K) :
     ∃ O' : ValuationSubring (AlgebraicClosure K), ∀ a : K, algebraMap K _ a ∈ O' ↔ a ∈ O := by
   set f := algebraMap K (AlgebraicClosure K)
-  obtain ⟨O', hOAux⟩ := (O.toLocalSubring.map f).exists_le_valuationSubring
-  obtain ⟨hle, hloc⟩ := LocalSubring.le_def.1 hOAux
+  obtain ⟨O', hLe⟩ := (O.toLocalSubring.map f).exists_le_valuationSubring
+  obtain ⟨hle, hloc⟩ := LocalSubring.le_def.1 hLe
   refine ⟨O', fun a => ⟨fun ha => ?_, fun ha => hle (Subring.mem_map.2 ⟨a, ha, rfl⟩)⟩⟩
   by_contra ha₀
   have hNonzero : a ≠ 0 := by
@@ -88,17 +88,17 @@ theorem algOfSize_algebraMap_iff {L : Type} [Field L] [Algebra K L] {τ : Type} 
 
 theorem isAlgebraic_of_algOfSize7 {τ : Type} {g : ℕ} {y : τ → K} {a : K} (hy : AlgebraicIndependent ℚ y)
     (h : AlgOfSize2 g y a) : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) a := by
-  obtain ⟨H, hH, -, hHLocal⟩ := h
-  have hOneLe : ¬ AlgebraicIndependent ℚ fun o : Option τ => o.elim a y := by
+  obtain ⟨H, hH, -, hHSpec⟩ := h
+  have hNotIndep : ¬ AlgebraicIndependent ℚ fun o : Option τ => o.elim a y := by
     intro hind
     refine hH (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int ?_)
     rw [map_zero]
     refine (algebraicIndependent_iff.1 hind) _ ?_
     rw [MvPolynomial.aeval_map_algebraMap]
-    exact hHLocal
+    exact hHSpec
   rw [IntermediateField.isAlgebraic_adjoin_iff]
   by_contra hna
-  exact hOneLe ((hy.option_iff_transcendental a).2 hna)
+  exact hNotIndep ((hy.option_iff_transcendental a).2 hna)
 
 theorem transcendenceBasis_algClosure {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
     (h : PairBounded2 g P T) : IsTranscendenceBasis ℚ (algebraMap P.K (AlgebraicClosure P.K) ∘ P.x ∘ T) := by

@@ -216,7 +216,7 @@ theorem irreducible_lift_masked_pushforward {N : ℕ} {G : MvPolynomial (Fin 3) 
     (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) : Irreducible (lift (AlgebraicClosure F) (normalizedSpecialization G u v)) := by
   have hc' : algebraMap F (AlgebraicClosure F) (MvPolynomial.eval ![u, 1, v] G) ≠ 0 :=
     (_root_.map_ne_zero _).mpr hc
-  have hMapEq : lift (AlgebraicClosure F) (normalizedSpecialization G u v) =
+  have hLiftEq : lift (AlgebraicClosure F) (normalizedSpecialization G u v) =
       Polynomial.C (MvPolynomial.C (algebraMap F (AlgebraicClosure F) (MvPolynomial.eval ![u, 1, v] G))⁻¹) *
         chartEquiv (algebraMap F (AlgebraicClosure F) u) (algebraMap F (AlgebraicClosure F) v)
           (MvPolynomial.map (algebraMap F (AlgebraicClosure F)) G) := by
@@ -224,7 +224,7 @@ theorem irreducible_lift_masked_pushforward {N : ℕ} {G : MvPolynomial (Fin 3) 
   have hu : IsUnit (Polynomial.C (MvPolynomial.C
       (algebraMap F (AlgebraicClosure F) (MvPolynomial.eval ![u, 1, v] G))⁻¹) : (BinaryPolynomial (AlgebraicClosure F))[X]) :=
     ((isUnit_iff_ne_zero.mpr (inv_ne_zero hc')).map MvPolynomial.C).map Polynomial.C
-  rw [hMapEq, irreducible_isUnit_mul hu, MulEquiv.irreducible_iff]
+  rw [hLiftEq, irreducible_isUnit_mul hu, MulEquiv.irreducible_iff]
   exact irreducible_of_gradient_ne_zero (hS.1.map _) hS.2
 
 end ArithmeticCore.ControlledApproximation.heights

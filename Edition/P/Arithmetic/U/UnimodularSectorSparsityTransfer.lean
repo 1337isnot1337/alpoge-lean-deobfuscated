@@ -32,8 +32,7 @@ theorem eval_aeval_eq_eval_comp3 {K : Type*} [CommRing K] (x : Fin 2 → K) (T :
 theorem linear_aeval_comp_eq_id {K : Type*} [CommRing K] [IsDomain K] [Infinite K] (a b c d a' b' c' d' : K)
     (h : ∀ x y : K, a * (a' * x + b' * y) + b * (c' * x + d' * y) = x ∧
       c * (a' * x + b' * y) + d * (c' * x + d' * y) = y) :
-    (aeval (linearSubstitutionImages a' b' c' d')).comp (aeval (linearSubstitutionImages a b c d)) =
-        AlgHom.id K (MvPolynomial (Fin 2) K) := by
+    (aeval (linearSubstitutionImages a' b' c' d')).comp (aeval (linearSubstitutionImages a b c d)) = AlgHom.id K (MvPolynomial (Fin 2) K) := by
   refine MvPolynomial.algHom_ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     refine MvPolynomial.funext fun x => ?_ <;>
     simp only [AlgHom.comp_apply, aeval_X, AlgHom.id_apply, eval_aeval_eq_eval_comp3, eval_linear_pair_first,
@@ -77,8 +76,7 @@ def inverseLatticeMap (p : UnimodularSectorPiece) (w : ℤ × ℤ) : ℤ × ℤ 
   ((p.a * p.d - p.b * p.c) * (p.d * w.1 - p.b * w.2), (p.a * p.d - p.b * p.c) * (p.a * w.2 - p.c * w.1))
 
 theorem forward_inverse_lattice_map (p : UnimodularSectorPiece) (w : ℤ × ℤ) :
-    p.a * (inverseLatticeMap p w).1 + p.b * (inverseLatticeMap p w).2 = w.1 ∧ p.c * (inverseLatticeMap p w).1 +
-        p.d * (inverseLatticeMap p w).2 = w.2 :=
+    p.a * (inverseLatticeMap p w).1 + p.b * (inverseLatticeMap p w).2 = w.1 ∧ p.c * (inverseLatticeMap p w).1 + p.d * (inverseLatticeMap p w).2 = w.2 :=
   ⟨by simp only [inverseLatticeMap]; linear_combination w.1 * det_mul_det_eq_one p,
     by simp only [inverseLatticeMap]; linear_combination w.2 * det_mul_det_eq_one p⟩
 
@@ -103,29 +101,25 @@ def inverseLinearPair (p : UnimodularSectorPiece) : Fin 2 → BinaryPolynomial2 
   linearSubstitutionImages (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.d) (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.b))
     (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.c)) (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.a)
 
-theorem inverse_aeval_comp_forward (p : UnimodularSectorPiece) : (aeval (inverseLinearPair p)).comp (aeval
-    (forwardLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
+theorem inverse_aeval_comp_forward (p : UnimodularSectorPiece) : (aeval (inverseLinearPair p)).comp (aeval (forwardLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
   linear_aeval_comp_eq_id _ _ _ _ _ _ _ _ fun x y => by
     push_cast
     exact ⟨by linear_combination x * cast_det_mul_det_eq_one (R := ℚ) p,
       by linear_combination y * cast_det_mul_det_eq_one (R := ℚ) p⟩
 
-theorem forward_aeval_comp_inverse (p : UnimodularSectorPiece) : (aeval (forwardLinearPair p)).comp (aeval
-    (inverseLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
+theorem forward_aeval_comp_inverse (p : UnimodularSectorPiece) : (aeval (forwardLinearPair p)).comp (aeval (inverseLinearPair p)) = AlgHom.id ℚ BinaryPolynomial2 :=
   linear_aeval_comp_eq_id _ _ _ _ _ _ _ _ fun x y => by
     push_cast
     exact ⟨by linear_combination x * cast_det_mul_det_eq_one (R := ℚ) p,
       by linear_combination y * cast_det_mul_det_eq_one (R := ℚ) p⟩
 
 def subst (p : UnimodularSectorPiece) : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 :=
-  AlgEquiv.ofAlgHom (aeval (inverseLinearPair p)) (aeval (forwardLinearPair p)) (inverse_aeval_comp_forward p)
-      (forward_aeval_comp_inverse p)
+  AlgEquiv.ofAlgHom (aeval (inverseLinearPair p)) (aeval (forwardLinearPair p)) (inverse_aeval_comp_forward p) (forward_aeval_comp_inverse p)
 
 theorem subst_point_formula (p : UnimodularSectorPiece) (z : ℚ × ℚ) : automorphismPointMap (subst p) z =
     ((((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.d) * z.1 + (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.b)) * z.2,
       (-(((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.c)) * z.1 + (((p.a * p.d - p.b * p.c : ℤ) : ℚ) * p.a) * z.2) := by
-  simp only [automorphismPointMap, subst, AlgEquiv.ofAlgHom_apply, aeval_X, ev, inverseLinearPair,
-      eval_linear_pair_first, eval_linear_pair_second]
+  simp only [automorphismPointMap, subst, AlgEquiv.ofAlgHom_apply, aeval_X, ev, inverseLinearPair, eval_linear_pair_first, eval_linear_pair_second]
   simp
 
 theorem subst_point_int_cast (p : UnimodularSectorPiece) (w : ℤ × ℤ) :
@@ -137,8 +131,7 @@ theorem subst_total_degree (p : UnimodularSectorPiece) (f : BinaryPolynomial2) :
   refine le_antisymm (total_degree_aeval_le_of_degree_le_one8 _ (linear_pair_total_degree_le_one _ _ _ _) f) ?_
   have h : aeval (forwardLinearPair p) (subst p f) = f := AlgHom.congr_fun (forward_aeval_comp_inverse p) f
   calc f.totalDegree = (aeval (forwardLinearPair p) (subst p f)).totalDegree := by rw [h]
-    _ ≤ (subst p f).totalDegree := total_degree_aeval_le_of_degree_le_one8 _
-        (linear_pair_total_degree_le_one                     _ _ _ _) _
+    _ ≤ (subst p f).totalDegree := total_degree_aeval_le_of_degree_le_one8 _ (linear_pair_total_degree_le_one                     _ _ _ _) _
 
 theorem subst_point_zero (p : UnimodularSectorPiece) : automorphismPointMap (subst p) 0 = 0 := by
   rw [subst_point_formula]
@@ -160,25 +153,24 @@ theorem piece_subset_subst_sector_image (p : UnimodularSectorPiece) : p.set ⊆ 
   · linear_combination z.1 * cast_det_mul_det_eq_one (R := ℚ) p
   · linear_combination z.2 * cast_det_mul_det_eq_one (R := ℚ) p
 
-theorem slope_sector_mono {q α : ℝ} (hq : 0 < q) (hqAux15 : q ≤ α) : slopeSector q ⊆ slopeSector α := by
+theorem slope_sector_mono {q α : ℝ} (hq : 0 < q) (hQLeAlpha : q ≤ α) : slopeSector q ⊆ slopeSector α := by
   rintro z ⟨h0, h1⟩
-  have hAtZero : (0 : ℝ) ≤ z.2 := by exact_mod_cast h0
+  have hZSndNonneg : (0 : ℝ) ≤ z.2 := by exact_mod_cast h0
   have hx : (0 : ℝ) ≤ z.1 := by nlinarith
-  exact ⟨h0, h1.trans (mul_le_mul_of_nonneg_right hqAux15 hx)⟩
+  exact ⟨h0, h1.trans (mul_le_mul_of_nonneg_right hQLeAlpha hx)⟩
 
 theorem power_saving_on_rational_subsector (hR : RationalSectorDichotomy) (hC : LineFamilyNotInjective) {g : BinaryPolynomial2} {α : ℝ}
     (hinj : Set.InjOn (val g) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α})
     (hnn : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α → 0 ≤ val g z) (hnt : ¬ IsCompositeOrQuadraticNorm g)
-    (hd : 3 ≤ g.totalDegree) {q : ℚ} (hq : 0 < q) (hqAux15 : (q : ℝ) ≤ α) : HasPowerSavingCount g (slopeSector q) := by
-  have hsub := slope_sector_mono (by exact_mod_cast hq) hqAux15
+    (hd : 3 ≤ g.totalDegree) {q : ℚ} (hq : 0 < q) (hQLeAlpha : (q : ℝ) ≤ α) : HasPowerSavingCount g (slopeSector q) := by
+  have hsub := slope_sector_mono (by exact_mod_cast hq) hQLeAlpha
   rcases hR g q hq hd with h | h | h | ⟨-, hb⟩
   · exact h
   · exact (hC g _ h (hinj.mono fun z hz => hsub hz)).elim
   · exact absurd h hnt
   · exact absurd ⟨1, 0, one_pos, fun z hz _ _ => hnn z (hsub hz)⟩ hb
 
-theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
-    (hC : LineFamilyNotInjective)
+theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy) (hC : LineFamilyNotInjective)
     {g : BinaryPolynomial2} {α : ℝ} (hα : 0 < α)
     (hinj : Set.InjOn (val g) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α})
     (hnn : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α → 0 ≤ val g z) (hnt : ¬ IsCompositeOrQuadraticNorm g)
@@ -186,7 +178,7 @@ theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDic
   by_cases hirr : Irrational α
   · obtain ⟨κ, c, hκ, hc, hs⟩ := (hY g α⁻¹ hd (inv_pos.2 hα) hirr.inv).resolve_right hnt
     have hak : 0 < α⁻¹ + κ := by positivity
-    obtain ⟨q, hqLower, hTwoLe7⟩ := exists_rat_btwn
+    obtain ⟨q, hqLower, hqLtAlpha⟩ := exists_rat_btwn
       (show (α⁻¹ + κ)⁻¹ < α by rw [inv_lt_comm₀ hak hα]; linarith)
     obtain ⟨A, hA⟩ := exists_rat_gt c
     have hq : (0 : ℝ) < q := (inv_pos.2 hak).trans hqLower
@@ -194,10 +186,10 @@ theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDic
       have := mul_lt_mul_of_pos_right hqLower hak
       rwa [inv_mul_cancel₀ hak.ne'] at this
     refine (hL g).1 _ _ ?_ ((hL g).2.1 _ _
-      (power_saving_on_rational_subsector hR hC hinj hnn hnt hd (by exact_mod_cast hq) hTwoLe7.le)
+      (power_saving_on_rational_subsector hR hC hinj hnn hnt hd (by exact_mod_cast hq) hqLtAlpha.le)
       ((hL g).2.1 _ _ hs ((hL g).2.2 A).2))
     rintro z ⟨h0, h1⟩
-    have hAtZero : (0 : ℝ) ≤ z.2 := by exact_mod_cast h0
+    have hZSndNonneg : (0 : ℝ) ≤ z.2 := by exact_mod_cast h0
     by_cases hz : (z.2 : ℝ) ≤ c
     · refine Or.inr (Or.inr ?_)
       show |z.2| ≤ A
@@ -210,7 +202,7 @@ theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDic
     simp only [Rat.cast_one, Real.rpow_one]
     have e1 : α⁻¹ * z.2 ≤ z.1 := by rwa [inv_mul_le_iff₀ hα]
     have e2 : (q : ℝ) * (z.1 - (α⁻¹ + κ) * z.2) < 0 := by nlinarith
-    have e3 : (z.1 : ℝ) - (α⁻¹ + κ) * z.2 < 0 := by
+    have hNeg : (z.1 : ℝ) - (α⁻¹ + κ) * z.2 < 0 := by
       by_contra h
       rw [not_lt] at h
       nlinarith
@@ -219,31 +211,30 @@ theorem sparse_on_slope_sector (hL : PowerSavingClosure) (hR : RationalSectorDic
   · obtain ⟨q, rfl⟩ : ∃ q : ℚ, (q : ℝ) = α := Set.mem_range.1 (not_not.1 hirr)
     exact power_saving_on_rational_subsector hR hC hinj hnn hnt hd (by exact_mod_cast hα) le_rfl
 
-theorem sparse_on_unimodular_piece (hL : PowerSavingClosure) (hTRpow : CoordinateChangeTransport) (hR :
-    RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
+theorem sparse_on_unimodular_piece (hL : PowerSavingClosure) (hTransport22 : CoordinateChangeTransport) (hR : RationalSectorDichotomy) (hY : IrrationalSlopeDichotomy)
     (hC : LineFamilyNotInjective) {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hnt : ¬ IsCompositeOrQuadraticNorm f)
     (hinj : Set.InjOn (val f) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ S})
     (hnn : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S → 0 ≤ val f z) (hd : 3 ≤ f.totalDegree)
     (p : UnimodularSectorPiece) (hp : p.set ⊆ S) : HasPowerSavingCount f p.set := by
-  obtain ⟨hRealization, -, -, hThin, -, -, homogeneous_eq_span_variable_pow⟩ := hTRpow (subst p) f (slopeSector p.α) (subst_point_zero p)
-  have hVal2 : ∀ w : ℤ × ℤ, val (subst p f) w = val f (inverseLatticeMap p w) := fun w => by
+  obtain ⟨hEval, -, -, hThin, -, -, hSpan⟩ := hTransport22 (subst p) f (slopeSector p.α) (subst_point_zero p)
+  have hValSubst : ∀ w : ℤ × ℤ, val (subst p f) w = val f (inverseLatticeMap p w) := fun w => by
     show ev (subst p f) _ = ev f _
-    rw [hRealization, subst_point_int_cast]
-  refine (hL f).1 _ _ (piece_subset_subst_sector_image p) (homogeneous_eq_span_variable_pow (subst_point_surjective_on_lattice p)
+    rw [hEval, subst_point_int_cast]
+  refine (hL f).1 _ _ (piece_subset_subst_sector_image p) (hSpan (subst_point_surjective_on_lattice p)
     (sparse_on_slope_sector hL hR hY hC p.pos ?_ ?_ (fun h => hnt (hThin h)) (by rw [subst_total_degree]; exact hd)))
   · intro w hw w' hw' h
-    rw [hVal2, hVal2] at h
+    rw [hValSubst, hValSubst] at h
     exact inverse_lattice_map_injective p (hinj (hp (inverse_lattice_map_mem_piece hw)) (hp (inverse_lattice_map_mem_piece hw')) h)
   · intro w hw
-    rw [hVal2]
+    rw [hValSubst]
     exact hnn _ (hp (inverse_lattice_map_mem_piece hw))
 
 end UnimodularSparsity
 
 open UnimodularSparsity in
 theorem packing_sparsity_on_sector_union : SectorUnionSparsityReduction := by
-  intro hL hTRpow hR hY hC hT hF f S hS hP hd
-  obtain ⟨P, -, hPIn⟩ := hS
+  intro hL hTransport22 hR hY hC hT hF f S hS hP hd
+  obtain ⟨P, -, hPSpec⟩ := hS
   have hnt : ¬ IsCompositeOrQuadraticNorm f := fun ht => by
     obtain ⟨n, hn⟩ := hF f (hT f ht)
     obtain ⟨z, -, hz⟩ := hP.surjOn ⟨n, rfl⟩
@@ -258,12 +249,12 @@ theorem packing_sparsity_on_sector_union : SectorUnionSparsityReduction := by
     | nil => exact fun _ => (hL f).1 _ _ (fun z hz => by simp at hz) ((hL f).2.2 0).1
     | cons p Q ih =>
       intro hQ
-      refine (hL f).1 _ _ ?_ ((hL f).2.1 _ _ (sparse_on_unimodular_piece hL hTRpow hR hY hC hnt hP.injOn hnn hd p
+      refine (hL f).1 _ _ ?_ ((hL f).2.1 _ _ (sparse_on_unimodular_piece hL hTransport22 hR hY hC hnt hP.injOn hnn hd p
         (hQ p List.mem_cons_self)) (ih fun q hq => hQ q (List.mem_cons_of_mem _ hq)))
       rintro z ⟨q, hq, hz⟩
       rcases List.mem_cons.1 hq with rfl | hq
       · exact Or.inl hz
       · exact Or.inr ⟨q, hq, hz⟩
-  exact (hL f).1 _ _ (fun z hz => (hPIn z).1 hz) (hU P fun p hp z hz => (hPIn z).2 ⟨p, hp, hz⟩)
+  exact (hL f).1 _ _ (fun z hz => (hPSpec z).1 hz) (hU P fun p hp z hz => (hPSpec z).2 ⟨p, hp, hz⟩)
 
 end ArithmeticCore.Deduction2.SectorPacking2

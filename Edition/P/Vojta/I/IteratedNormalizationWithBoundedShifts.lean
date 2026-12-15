@@ -21,8 +21,8 @@ theorem bounded_mono90 {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hH, hb, hWitness⟩ := hx
-  exact ⟨H, hH, bounded_mono90 h hb, hWitness⟩
+  obtain ⟨H, hH, hb, hMemH⟩ := hx
+  exact ⟨H, hH, bounded_mono90 h hb, hMemH⟩
 
 theorem graded_family_mono6 (E : IndependentParameterField) {ι : Type} [Fintype ι] {w : ι → E.K} {g g' : ℕ} (h : g ≤ g') (hw : E.StructuralData g w) :
     E.StructuralData g' w :=
@@ -31,9 +31,9 @@ theorem graded_family_mono6 (E : IndependentParameterField) {ι : Type} [Fintype
 theorem is_integral_trans_of_forall_mem {k K : Type} [Field k] [Field K] [Algebra k K] {S T : Subalgebra k K} {x : K}
     (hT : ∀ y ∈ T, IsIntegral S y) (hx : IsIntegral T x) : IsIntegral S x := by
   let M := integralClosure S K
-  have hTLower : ∀ y ∈ T, y ∈ M := fun y hy => (mem_integralClosure_iff S K).2 (hT y hy)
+  have hIntegral : ∀ y ∈ T, y ∈ M := fun y hy => (mem_integralClosure_iff S K).2 (hT y hy)
   let φ : T →+* M :=
-    { toFun := fun y => ⟨y, hTLower y y.2⟩
+    { toFun := fun y => ⟨y, hIntegral y y.2⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
@@ -73,7 +73,7 @@ open iteratedNormalizationStatement
 theorem iterated_normalization_holds : iteratedNormalizationStatement := by
   classical
   intro F hF hle E step g γ ι _ _ c z hc hz
-  have hIterate : ∀ n b, b ≤ F^[n] b := fun n b => Function.id_le_iterate_of_id_le hle n b
+  have hLeIterate : ∀ n b, b ≤ F^[n] b := fun n b => Function.id_le_iterate_of_id_le hle n b
   suffices key : ∀ (m g : ℕ) (ι : Type) [Fintype ι] (z : ι → E.K), Fintype.card ι = m → E.StructuralData g c → E.StructuralData g z →
       ∃ (r : ℕ) (ℓ : Fin r → ι → ℤ), E.StructuralData (F^[m] g) (fun k => ∑ i, ℓ k i * z i) ∧
         AlgebraicIndependent (gen c) (fun k => ∑ i, ℓ k i * z i) ∧
@@ -84,47 +84,47 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
   | zero =>
     intro g ι _ z hcard hc hz
     have : IsEmpty ι := Fintype.card_eq_zero_iff.1 hcard
-    exact independent_family_base_case E (hIterate 0 g) hz algebraicIndependent_empty_type
+    exact independent_family_base_case E (hLeIterate 0 g) hz algebraicIndependent_empty_type
   | succ m ih =>
     intro g ι _ z hcard hc hz
     by_cases hi : AlgebraicIndependent (gen c) z
-    · exact independent_family_base_case E (hIterate _ g) hz hi
-    have hNonzero : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
-    obtain ⟨j⟩ := hNonzero
+    · exact independent_family_base_case E (hLeIterate _ g) hz hi
+    have hNonempty : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
+    obtain ⟨j⟩ := hNonempty
     obtain ⟨n, hn, hj⟩ := step g γ ι c z j hc hz hi
     let z' : {i // i ≠ j} → E.K := fun i => z i - (n i : E.K) * z j
-    have hCardCast : Fintype.card {i // i ≠ j} = m := by
+    have hCardCompl : Fintype.card {i // i ≠ j} = m := by
       rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, hcard]
       simp
     have hc' : E.StructuralData (F g) c := graded_family_mono6 E (hle g) hc
     have hz' : E.StructuralData (F g) z' :=
       ⟨hz.1.trans (hle g), (Fintype.card_subtype_le _).trans (hz.2.1.trans (hle g)), fun i => (hn i).2⟩
-    obtain ⟨r, scaledForm, hFrameCond, hind, hint⟩ := ih (F g) {i // i ≠ j} z' hCardCast hc' hz'
+    obtain ⟨r, hrPos, hrSpan, hind, hint⟩ := ih (F g) {i // i ≠ j} z' hCardCompl hc' hz'
     let ℓ : Fin r → ι → ℤ := fun k i =>
-      if h : i = j then -∑ i' : {i // i ≠ j}, scaledForm k i' * (n i' : ℤ) else scaledForm k ⟨i, h⟩
-    have hSumEq47 : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ i, (scaledForm k i : E.K) * z' i := by
+      if h : i = j then -∑ i' : {i // i ≠ j}, hrPos k i' * (n i' : ℤ) else hrPos k ⟨i, h⟩
+    have hSumEq47 : (fun k => ∑ i, (ℓ k i : E.K) * z i) = fun k => ∑ i, (hrPos k i : E.K) * z' i := by
       funext k
       rw [Fintype.sum_eq_add_sum_subtype_ne _ j]
       simp only [ℓ, z', ↓reduceDIte]
-      have : ∀ i : {i // i ≠ j}, (if h : (i : ι) = j then -∑ i' : {i // i ≠ j}, scaledForm k i' * (n i' : ℤ)
-          else scaledForm k ⟨i, h⟩) = scaledForm k i := fun i => by simp [i.2]
+      have : ∀ i : {i // i ≠ j}, (if h : (i : ι) = j then -∑ i' : {i // i ≠ j}, hrPos k i' * (n i' : ℤ)
+          else hrPos k ⟨i, h⟩) = hrPos k i := fun i => by simp [i.2]
       simp only [this]
       push_cast
       simp only [mul_sub, Finset.sum_sub_distrib]
-      have e : ∑ x : {i // i ≠ j}, (scaledForm k x : E.K) * ((n x : E.K) * z j) =
-          (∑ x : {i // i ≠ j}, (scaledForm k x : E.K) * (n x : E.K)) * z j := by
+      have e : ∑ x : {i // i ≠ j}, (hrPos k x : E.K) * ((n x : E.K) * z j) =
+          (∑ x : {i // i ≠ j}, (hrPos k x : E.K) * (n x : E.K)) * z j := by
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun _ _ => by ring
       rw [e]
       ring
     refine ⟨r, ℓ, ?_, ?_, ?_⟩
     · rw [hSumEq47, Function.iterate_succ_apply]
-      exact hFrameCond
+      exact hrSpan
     · rw [hSumEq47]
       exact hind
     · rw [hSumEq47]
-      set A := Algebra.adjoin (gen c) (Set.range fun k => ∑ i, (scaledForm k i : E.K) * z' i)
-      have hValMem2 : IsIntegral A (z j) := by
+      set A := Algebra.adjoin (gen c) (Set.range fun k => ∑ i, (hrPos k i : E.K) * z' i)
+      have hIntegralJ : IsIntegral A (z j) := by
         refine is_integral_trans_of_forall_mem (T := Algebra.adjoin (gen c) (Set.range z')) ?_ hj
         intro y hy
         have hle' : Algebra.adjoin (gen c) (Set.range z') ≤ (integralClosure A E.K).restrictScalars (gen c) := by
@@ -135,10 +135,10 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
       intro i
       by_cases hij : i = j
       · subst hij
-        exact hValMem2
+        exact hIntegralJ
       · have hzi : z i = z' ⟨i, hij⟩ + (n i : E.K) * z j := by simp [z']
         rw [hzi]
-        refine (hint ⟨i, hij⟩).add (IsIntegral.mul ?_ hValMem2)
+        refine (hint ⟨i, hij⟩).add (IsIntegral.mul ?_ hIntegralJ)
         simpa using isIntegral_algebraMap (R := A) (A := E.K) (x := (n i : A))
 
 end ArithmeticCore.V.Vojta.Size2

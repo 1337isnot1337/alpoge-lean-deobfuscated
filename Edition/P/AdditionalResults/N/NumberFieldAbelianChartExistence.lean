@@ -13,9 +13,9 @@ open NumberField
 
 theorem abelian_charts_exist : AbelianChartsExist := by
   intro K _ A
-  obtain ⟨cmFieldPropertiesProof, lists⟩ := mainStatement_holds2
-  obtain ⟨⟨⟨n, β, T, table⟩, divisors⟩, coneVariety⟩ := cmFieldPropertiesProof.1 K
-  obtain ⟨δ, δ₀, hδ⟩ := divisors (coneVariety A).2.2.1.toFinset
+  obtain ⟨tableData, lists⟩ := mainStatement_holds2
+  obtain ⟨⟨⟨n, β, T, table⟩, divisors⟩, hTableSpec⟩ := tableData.1 K
+  obtain ⟨δ, δ₀, hδ⟩ := divisors (hTableSpec A).2.2.1.toFinset
   have good : A.HasGoodReductionAwayFrom A.dimension7 δ :=
     ⟨le_rfl, fun w hw => by_contra fun h => hw ((hδ w).1 (by simpa using h))⟩
   obtain ⟨_, -, trivialPeriodEncoding⟩ :=

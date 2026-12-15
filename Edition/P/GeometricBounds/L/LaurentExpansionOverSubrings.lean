@@ -19,14 +19,14 @@ open Genus2 Genus2.LaurentFiltrations
 theorem exists_series_lift_of_division {F K : Type} [Field F] [Field K] (J : K →+* F⸨X⸩) (O : Subring F) (R : Subring K) {s u : K}
     (hs : J s = HahnSeries.single 1 1) (hu : u ∈ R) (hu0 : ∃ e ∈ O, e * (J u).coeff 0 = 1)
     (hR : ∀ f ∈ R, 0 ≤ (J f).order ∧ (J f).coeff 0 ∈ O) (hO : ∀ a ∈ O, ∃ c ∈ R, J c = HahnSeries.single 0 a)
-    (hDivEq2 : ∀ f ∈ R, (J f).coeff 0 = 0 → u * f / s ∈ R) :
+    (hDivMem6 : ∀ f ∈ R, (J f).coeff 0 = 0 → u * f / s ∈ R) :
     ∃ E : R →+* O⸨X⸩, ∀ f, (E f).map O.subtype = J f := by
   obtain ⟨e, he, he1⟩ := hu0
   obtain ⟨b, hb, hbe⟩ := hO e he
   have hs0 : s ≠ 0 := fun h => by simpa [h] using hs.symm
   have hneg : ∀ f ∈ R, ∀ n < 0, (J f).coeff n = 0 := fun f hf n hn =>
     HahnSeries.coeff_eq_zero_of_lt_order (hn.trans_le (hR f hf).1)
-  have hWitness : Valued.v (J (1 - b * u)) ≤ WithZero.exp (-1 : ℤ) :=
+  have hValLe : Valued.v (J (1 - b * u)) ≤ WithZero.exp (-1 : ℤ) :=
     LaurentSeries.valuation_le_iff_coeff_lt_eq_zero F |>.2 fun n hn => by
       rcases (show n ≤ 0 by omega).eq_or_lt with rfl | h
       · simp [hbe, he1]
@@ -39,12 +39,12 @@ theorem exists_series_lift_of_division {F K : Type} [Field F] [Field K] (J : K �
       obtain ⟨c, hc, hcf⟩ := hO _ (hR f hf).2
       have hg := R.sub_mem hf hc
       have h1 := ih _ (R.mul_mem (R.mul_mem (R.sum_mem fun i (_ : i ∈ Finset.range (n + 2)) =>
-        R.pow_mem (R.sub_mem R.one_mem (R.mul_mem hb hu)) i) hb) (hDivEq2 _ hg (by simp [hcf])))
+        R.pow_mem (R.sub_mem R.one_mem (R.mul_mem hb hu)) i) hb) (hDivMem6 _ hg (by simp [hcf])))
       have h2 : (J (f - c) * J (1 - b * u) ^ (n + 2)).coeff (n + 1) = 0 :=
         (LaurentSeries.valuation_le_iff_coeff_lt_eq_zero F (D := (n + 2 : ℕ))).1 (by
           rw [map_mul, map_pow]
           refine (mul_le_mul' ((LaurentSeries.valuation_le_iff_coeff_lt_eq_zero F (D := 0)).2 (hneg _ hg))
-            (pow_le_pow_left' hWitness _)).trans_eq ?_
+            (pow_le_pow_left' hValLe _)).trans_eq ?_
           rw [← WithZero.exp_nsmul, ← WithZero.exp_add]
           simp) _ (by omega)
       have h3 := geom_sum_mul_neg (1 - b * u) (n + 2)

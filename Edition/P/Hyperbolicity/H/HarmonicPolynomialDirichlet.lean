@@ -110,11 +110,11 @@ private lemma laplacianMulDefining_injective (hd : 0 < d) {r : ℝ} (hr : 0 < r)
   refine eq_zero_of_eval_zero_on_ball2 hr Q fun y hy => ?_
   have h := hF y (ball_subset_closedBall hy)
   rw [eval_mul, eval_ballDefiningPoly] at h
-  have hNonzero : r ^ 2 - ‖y‖ ^ 2 ≠ 0 := by
+  have hDenomNe : r ^ 2 - ‖y‖ ^ 2 ≠ 0 := by
     have : ‖y‖ < r := mem_ball_zero_iff.1 hy
     have : 0 ≤ ‖y‖ := norm_nonneg y
     nlinarith
-  exact (mul_eq_zero.1 h).resolve_left hNonzero
+  exact (mul_eq_zero.1 h).resolve_left hDenomNe
 
 theorem exists_harmonic_poly_eq_on_sphere (hd : 0 < d) (P : MvPolynomial (Fin d) ℝ) {r : ℝ} (hr : 0 < r) :
     ∃ h : MvPolynomial (Fin d) ℝ, ∑ j, pderiv j (pderiv j h) = 0 ∧

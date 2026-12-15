@@ -61,32 +61,32 @@ theorem unramified_extension_dvr_proof : UnramifiedSimpleExtension := by
   refine ⟨(hm.irreducible_iff_irreducible_map_fraction_map (K := F)).1 hI, ?_⟩
   have hdom : IsDomain (AdjoinRoot h) := AdjoinRoot.isDomain_of_prime hI.prime
   set J := (IsLocalRing.maximalIdeal O).map (AdjoinRoot.of h) with hIndexJ
-  have hJ4 : J.IsMaximal := unramified_extension_dvr_proof.map_maximalIdeal_isMaximal hr
+  have hJMax : J.IsMaximal := unramified_extension_dvr_proof.map_maximalIdeal_isMaximal hr
   have hloc : IsLocalRing (AdjoinRoot h) :=
-    IsLocalRing.of_unique_max_ideal ⟨J, hJ4, fun M hM => unramified_extension_dvr_proof.unique2 hm hr M hM⟩
-  have hScaledSymbolEq : J = IsLocalRing.maximalIdeal (AdjoinRoot h) := IsLocalRing.eq_maximalIdeal hJ4
+    IsLocalRing.of_unique_max_ideal ⟨J, hJMax, fun M hM => unramified_extension_dvr_proof.unique2 hm hr M hM⟩
+  have hJEqMax : J = IsLocalRing.maximalIdeal (AdjoinRoot h) := IsLocalRing.eq_maximalIdeal hJMax
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible O
   have hinj := AdjoinRoot.of.injective_of_degree_ne_zero (unramified_extension_dvr_proof.degree_ne_zero_of_irreducible_map hm hr)
   have hmem : AdjoinRoot.of h ϖ ∈ J := Ideal.mem_map_of_mem _ hϖ.not_isUnit
-  have hParamBound2 : ¬IsField (AdjoinRoot h) := by
+  have hNotField : ¬IsField (AdjoinRoot h) := by
     intro hf
-    have hNonzero : AdjoinRoot.of h ϖ ≠ 0 := by
+    have hUniformizerNe : AdjoinRoot.of h ϖ ≠ 0 := by
       rw [← map_zero (AdjoinRoot.of h)]
       exact hinj.ne hϖ.ne_zero
-    obtain ⟨y, hy⟩ := hf.mul_inv_cancel hNonzero
-    exact hJ4.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem (IsUnit.of_mul_eq_one _ hy))
-  have hPrincipal : (IsLocalRing.maximalIdeal (AdjoinRoot h)).IsPrincipal := by
-    rw [← hScaledSymbolEq, hIndexJ, (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).1 hϖ,
+    obtain ⟨y, hy⟩ := hf.mul_inv_cancel hUniformizerNe
+    exact hJMax.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem (IsUnit.of_mul_eq_one _ hy))
+  have hMaxPrincipal : (IsLocalRing.maximalIdeal (AdjoinRoot h)).IsPrincipal := by
+    rw [← hJEqMax, hIndexJ, (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).1 hϖ,
       Ideal.map_span, Set.image_singleton]
     exact ⟨⟨_, rfl⟩⟩
   have hDVR : IsDiscreteValuationRing (AdjoinRoot h) :=
-    ((IsDiscreteValuationRing.TFAE (AdjoinRoot h) hParamBound2).out 5 1).1 hPrincipal
-  refine ⟨hdom, hDVR, hScaledSymbolEq, fun hp => ?_⟩
+    ((IsDiscreteValuationRing.TFAE (AdjoinRoot h) hNotField).out 5 1).1 hMaxPrincipal
+  refine ⟨hdom, hDVR, hJEqMax, fun hp => ?_⟩
   have : Fact (Irreducible (h.map (IsLocalRing.residue O))) := ⟨hr⟩
   have := (AdjoinRoot.powerBasis hr.ne_zero).finite
   have : PerfectField (AdjoinRoot (h.map (IsLocalRing.residue O))) :=
     Algebra.IsAlgebraic.perfectField (IsLocalRing.ResidueField O)
   exact PerfectField.of_ringEquiv
-    ((unramified_extension_dvr_proof.quotientEquivAdjoinRootResidue h).symm.trans (Ideal.quotEquivOfEq hScaledSymbolEq))
+    ((unramified_extension_dvr_proof.quotientEquivAdjoinRootResidue h).symm.trans (Ideal.quotEquivOfEq hJEqMax))
 
 end ArithmeticCore.SmoothCurveData

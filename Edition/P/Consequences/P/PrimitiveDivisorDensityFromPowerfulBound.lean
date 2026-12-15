@@ -68,7 +68,7 @@ private lemma sum_primeReciprocalSum_le (N : ℕ) :
     _ = 2 / 3 * N := by ring
 
 private lemma exists_primeFactor_dvd_pow_div {a n p : ℕ} (ha : 1 ≤ a) (hn : n ≠ 0)
-    (hp : p ∣ a ^ n - 1) (hValEq : orderOf (a : ZMod p) ≠ n) :
+    (hp : p ∣ a ^ n - 1) (hOrderNe2 : orderOf (a : ZMod p) ≠ n) :
     ∃ l ∈ n.primeFactors, p ∣ a ^ (n / l) - 1 := by
   have hcast (k : ℕ) : p ∣ a ^ k - 1 ↔ orderOf (a : ZMod p) ∣ k := by
     rw [orderOf_dvd_iff_pow_eq_one, ← ZMod.natCast_eq_zero_iff,
@@ -78,7 +78,7 @@ private lemma exists_primeFactor_dvd_pow_div {a n p : ℕ} (ha : 1 ≤ a) (hn : 
   obtain ⟨k, hk⟩ := (hcast n).1 hp
   have hkNeOne : k ≠ 1 := by
     rintro rfl
-    exact hValEq (by rw [hk, mul_one])
+    exact hOrderNe2 (by rw [hk, mul_one])
   obtain ⟨l, hl, j, rfl⟩ := Nat.exists_prime_and_dvd hkNeOne
   refine ⟨l, Nat.mem_primeFactors.2 ⟨hl, ⟨orderOf (a : ZMod p) * j, by rw [hk]; ring⟩, hn⟩, ?_⟩
   rw [hcast, hk, mul_left_comm, Nat.mul_div_cancel_left _ hl.pos]
@@ -104,9 +104,9 @@ private lemma radical_le_of_no_primitive {a n : ℕ} (ha : 2 ≤ a) (hn : n ≠ 
         have hsq : ¬p ^ 2 ∣ a ^ n - 1 := by
           rw [hpp.pow_dvd_iff_le_factorization (Nat.mem_primeFactors.1 hp).2.2, hp1]
           omega
-        obtain ⟨l, hl, hLabelBound⟩ :=
+        obtain ⟨l, hl, hlSpec⟩ :=
           exists_primeFactor_dvd_pow_div (by omega) hn hdvd (h p hpp hdvd hsq)
-        exact hLabelBound.trans (dvd_prod_of_mem _ hl)
+        exact hlSpec.trans (dvd_prod_of_mem _ hl)
     _ ≤ ∏ l ∈ n.primeFactors, a ^ (n / l) := prod_le_prod fun _ _ => Nat.sub_le _ _
     _ = a ^ ∑ l ∈ n.primeFactors, n / l := prod_pow_eq_pow_sum _ _ _
 
@@ -119,9 +119,9 @@ private lemma exists_primitive_prime_divisor {K : ℝ} (hK : PowerMinusOnePowerf
   have hn1 : 1 ≤ n := by
     have : (0 : ℝ) < n := lt_of_le_of_lt (by positivity) hn
     exact_mod_cast this
-  have hA7 : (1 : ℝ) ≤ a := by exact_mod_cast (by omega : 1 ≤ a)
+  have hOneLeA : (1 : ℝ) ≤ a := by exact_mod_cast (by omega : 1 ≤ a)
   have ha0 : (0 : ℝ) < a := by linarith
-  have hExp : ((∑ l ∈ n.primeFactors, n / l : ℕ) : ℝ) = n * primeReciprocalSum n := by
+  have hSumDivEq : ((∑ l ∈ n.primeFactors, n / l : ℕ) : ℝ) = n * primeReciprocalSum n := by
     rw [primeReciprocalSum, mul_sum, Nat.cast_sum]
     refine sum_congr rfl fun l hl => ?_
     rw [Nat.cast_div (Nat.dvd_of_mem_primeFactors hl)
@@ -130,15 +130,15 @@ private lemma exists_primitive_prime_divisor {K : ℝ} (hK : PowerMinusOnePowerf
     calc (simplePrimePart (a ^ n - 1) : ℝ) ≤ ((a ^ ∑ l ∈ n.primeFactors, n / l : ℕ) : ℝ) := by
           exact_mod_cast radical_le_of_no_primitive ha (by omega) h
       _ = (a : ℝ) ^ ((n : ℝ) * primeReciprocalSum n) := by
-          rw [← hExp, Real.rpow_natCast]
+          rw [← hSumDivEq, Real.rpow_natCast]
           push_cast
           rfl
-      _ ≤ (a : ℝ) ^ ((n : ℝ) * (5 / 6)) := Real.rpow_le_rpow_of_exponent_le hA7 (by gcongr)
-  have hWitness := hK a n ha hn1
+      _ ≤ (a : ℝ) ^ ((n : ℝ) * (5 / 6)) := Real.rpow_le_rpow_of_exponent_le hOneLeA (by gcongr)
+  have hKBound := hK a n ha hn1
   have hm : ((a ^ n - 1 : ℕ) : ℝ) =
       simplePrimePart (a ^ n - 1) * (((a ^ n - 1) / simplePrimePart (a ^ n - 1) : ℕ) : ℝ) := by
     rw [← Nat.cast_mul, Nat.mul_div_cancel' (partialRadical_dvd _)]
-  have hLow4 : (a : ℝ) ^ (n : ℝ) ≤ 2 * ((a ^ n - 1 : ℕ) : ℝ) := by
+  have hPowLe : (a : ℝ) ^ (n : ℝ) ≤ 2 * ((a ^ n - 1 : ℕ) : ℝ) := by
     have h2 : 2 ≤ a ^ n := ha.trans (Nat.le_self_pow (by omega) a)
     rw [Real.rpow_natCast, Nat.cast_sub (by omega)]
     push_cast
@@ -149,23 +149,23 @@ private lemma exists_primitive_prime_divisor {K : ℝ} (hK : PowerMinusOnePowerf
         (a : ℝ) ^ ((n : ℝ) / 12) := by
     rw [← Real.rpow_add ha0, ← Real.rpow_add ha0]
     ring_nf
-  have hAux : (a : ℝ) ^ ((n : ℝ) / 12) ≤ 2 * C := by
-    have hMainBound : (a : ℝ) ^ (n : ℝ) ≤
+  have hPowTwelfthLe : (a : ℝ) ^ ((n : ℝ) / 12) ≤ 2 * C := by
+    have hPowSplitLe : (a : ℝ) ^ (n : ℝ) ≤
         2 * ((a : ℝ) ^ ((n : ℝ) * (5 / 6)) * (C * (a : ℝ) ^ (2 * (1 / 24) * (n : ℝ)))) := by
-      refine hLow4.trans ?_
+      refine hPowLe.trans ?_
       rw [hm]
       gcongr
-    rw [hsplit] at hMainBound
+    rw [hsplit] at hPowSplitLe
     have hpos : 0 < (a : ℝ) ^ ((n : ℝ) * (5 / 6)) * (a : ℝ) ^ (2 * (1 / 24) * (n : ℝ)) := by
       positivity
     nlinarith
-  have hlog : (n : ℝ) / 24 ≤ (a : ℝ) ^ ((n : ℝ) / 12) := by
+  have hNLePow : (n : ℝ) / 24 ≤ (a : ℝ) ^ ((n : ℝ) / 12) := by
     rw [Real.rpow_def_of_pos ha0]
-    have hLogTwo3 : (1 : ℝ) / 2 ≤ Real.log a :=
+    have hLogAGe : (1 : ℝ) / 2 ≤ Real.log a :=
       (by linarith [Real.log_two_gt_d9] : (1 : ℝ) / 2 ≤ Real.log 2).trans
         (Real.log_le_log (by norm_num) (by exact_mod_cast ha))
     have := Real.add_one_le_exp (Real.log a * ((n : ℝ) / 12))
-    have hnNonneg : (0 : ℝ) ≤ n := by positivity
+    have hNNonneg : (0 : ℝ) ≤ n := by positivity
     nlinarith
   linarith
 
@@ -188,7 +188,7 @@ theorem primitive_density_of_powerful_bound : PrimitiveDensityOfPowerfulPartBoun
           sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun n _ _ =>
             sum_nonneg fun l _ => by positivity
       _ ≤ 2 / 3 * N := sum_primeReciprocalSum_le N
-  have hUpper : (#small : ℝ) ≤ 48 * C := by
+  have hSmallCard : (#small : ℝ) ≤ 48 * C := by
     have hsub : small ⊆ Ioc 0 ⌊48 * C⌋₊ := fun n hn => by
       simp only [small, mem_filter, mem_Ioc] at hn ⊢
       exact ⟨hn.1.1, Nat.le_floor hn.2⟩
@@ -208,7 +208,7 @@ theorem primitive_density_of_powerful_bound : PrimitiveDensityOfPowerfulPartBoun
       _ ≤ #badLocus + #small + #good := by
           exact_mod_cast (card_union_le (badLocus ∪ small) good).trans
             (add_le_add_left (card_union_le badLocus small) _)
-  have hGood : (good : Set ℕ) ⊆ {n : ℕ | 1 ≤ n ∧ n ≤ N ∧ ∃ p : ℕ, p.Prime ∧ p ∣ a ^ n - 1 ∧
+  have hGoodSub : (good : Set ℕ) ⊆ {n : ℕ | 1 ≤ n ∧ n ≤ N ∧ ∃ p : ℕ, p.Prime ∧ p ∣ a ^ n - 1 ∧
       ¬p ^ 2 ∣ a ^ n - 1 ∧ orderOf (a : ZMod p) = n} := fun n hn => by
     simp only [good, coe_filter, mem_Ioc] at hn
     exact ⟨hn.1.1, hn.1.2, exists_primitive_prime_divisor hK ha hn.2.1 hn.2.2⟩
@@ -217,6 +217,6 @@ theorem primitive_density_of_powerful_bound : PrimitiveDensityOfPowerfulPartBoun
     (Set.finite_Iic N).subset fun n hn => hn.2.1
   calc 1 / 10 * (N : ℝ) ≤ #good := by linarith
     _ = (good : Set ℕ).ncard := by rw [Set.ncard_coe_finset]
-    _ ≤ _ := by exact_mod_cast Set.ncard_le_ncard hGood hfin
+    _ ≤ _ := by exact_mod_cast Set.ncard_le_ncard hGoodSub hfin
 
 end ArithmeticResults

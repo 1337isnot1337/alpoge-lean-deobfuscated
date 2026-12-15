@@ -32,22 +32,22 @@ private lemma aeval_isIntegral_adjoin (t : K) (p : k[X]) :
 
 theorem genus_lower_bound_assembly : EllipticObstructionReduction := by
   classical
-  intro hsmooth hForms hdisc hSecondAux8 k K _ _ _ _ t A hK ht hA hRam
-  obtain ⟨𝓑, rfl, hClosed19⟩ := hsmooth k K hK t ht
-  obtain ⟨hω, Δ, hΔ, hdeg, hc⟩ := hdisc k K 𝓑
-  have hGenusAux := (hForms k K 𝓑).2.2.2.1 hClosed19
+  intro hsmooth hForms hdisc hSecondAux k K _ _ _ _ t A hK ht hA hRam
+  obtain ⟨𝓑, rfl, hSmooth⟩ := hsmooth k K hK t ht
+  obtain ⟨hω, Δ, hΔ, hDeltaDegree, hc⟩ := hdisc k K 𝓑
+  have hFormsApplied := (hForms k K 𝓑).2.2.2.1 hSmooth
   have hfin : FiniteDimensional k⟮𝓑.t⟯ K := 𝓑.ω.finiteDimensional_of_finite
-  have hRoot5 : ∀ c ∈ A, Δ.eval c = 0 := by
+  have hDeltaVanishes : ∀ c ∈ A, Δ.eval c = 0 := by
     intro c hc'
-    obtain ⟨O, y, hO, hy, hScaledY⟩ := hRam c hc'
-    refine hSecondAux8 k K 𝓑.t Δ ht hfin (fun s hs => ?_) c O y hO hy hScaledY
+    obtain ⟨O, y, hO, hy, hRamAtPoint⟩ := hRam c hc'
+    refine hSecondAux k K 𝓑.t Δ ht hfin (fun s hs => ?_) c O y hO hy hRamAtPoint
     obtain ⟨c, hsum⟩ := hc s fun l => hs _ (hω l)
     rw [hsum]
     exact IsIntegral.sum _ fun l _ => (aeval_isIntegral_adjoin _ _).mul (hω l)
   have hcard : A.card ≤ Δ.natDegree := by
     refine (Finset.card_le_card fun c hc' => ?_).trans
       ((Multiset.toFinset_card_le _).trans (card_roots' Δ))
-    exact Multiset.mem_toFinset.2 ((mem_roots hΔ).2 (hRoot5 c hc'))
+    exact Multiset.mem_toFinset.2 ((mem_roots hΔ).2 (hDeltaVanishes c hc'))
   rw [finrank_eq_card_basis 𝓑.ω, Fintype.card_fin] at hA
   have := sum_degrees_eq 𝓑
   omega

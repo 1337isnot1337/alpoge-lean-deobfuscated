@@ -234,11 +234,11 @@ theorem exists_pow_eq_sq_mul_of_trace_dvd [IsIntegrallyClosed A] [IsFractionRing
   set t := v σ₀
   set s := (Finset.univ : Finset (L →ₐ[K] E)).val.map v
   have hProdBound := congrArg (Polynomial.eval t) (Multiset.prod_X_sub_X_eq_sum_esymm s)
-  have hZeroTerm : Polynomial.eval t (s.map fun r => Polynomial.X - Polynomial.C r).prod = 0 := by
+  have hEvalProdZero : Polynomial.eval t (s.map fun r => Polynomial.X - Polynomial.C r).prod = 0 := by
     rw [Polynomial.eval_multiset_prod, Multiset.map_map, Multiset.map_map]
     exact Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨σ₀, Finset.mem_univ_val _, by simp [t]⟩)
   have he0 : s.esymm 0 = 1 := by simp [Multiset.esymm]
-  rw [hZeroTerm, Polynomial.eval_finsetSum, Finset.sum_range_succ'] at hProdBound
+  rw [hEvalProdZero, Polynomial.eval_finsetSum, Finset.sum_range_succ'] at hProdBound
   simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_neg, Polynomial.eval_one,
     Polynomial.eval_C, Polynomial.eval_X, he0, pow_zero, one_mul, Nat.sub_zero] at hProdBound
   have htm : t ^ Multiset.card s ∈ I.radical := by
@@ -283,20 +283,20 @@ theorem trace_pderiv_criterion_holds : RadicalTraceCriterion := by
   intro τ L _ _ _ _ _ _ O D hO hD hint x hx
   have : CharZero (FractionRing (MvPolynomial τ ℚ)) :=
     charZero_of_injective_algebraMap (IsFractionRing.injective (MvPolynomial τ ℚ) _)
-  have hOAux : ∀ u ∈ O, IsIntegral (MvPolynomial τ ℚ) u := fun u hu =>
+  have hIntegralO : ∀ u ∈ O, IsIntegral (MvPolynomial τ ℚ) u := fun u hu =>
     IsIntegral.of_mem_of_fg O hO u hu
   constructor
   · rintro ⟨-, n, y, hy, hxy⟩ z hz i
-    have hxz := hOAux _ (O.mul_mem hx hz)
+    have hxz := hIntegralO _ (O.mul_mem hx hz)
     obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp
       (Algebra.isIntegral_trace (L := FractionRing (MvPolynomial τ ℚ)) hxz)
     obtain ⟨N, hN⟩ := dvd_pow_trace_of_pow_eq_mul (AlgebraicClosure L) hD hxz
-      (hOAux _ (O.mul_mem hy (O.pow_mem hz n))) (n := n)
+      (hIntegralO _ (O.mul_mem hy (O.pow_mem hz n))) (n := n)
       (by rw [mul_pow, hxy, Algebra.smul_def, mul_assoc]) ha
     obtain ⟨c, hc⟩ := dvd_mul_pderiv_of_dvd_pow i hN
     exact ⟨c, by rw [← ha, ← map_mul, hc]⟩
   · intro h
-    obtain ⟨n, w, hw, hxw⟩ := exists_pow_eq_sq_mul_of_trace_dvd (AlgebraicClosure L) hD (hOAux x hx)
+    obtain ⟨n, w, hw, hxw⟩ := exists_pow_eq_sq_mul_of_trace_dvd (AlgebraicClosure L) hD (hIntegralO x hx)
       fun j hj a ha => by
         have hxj : x * x ^ (j - 1) = x ^ j := by
           rw [← pow_succ']

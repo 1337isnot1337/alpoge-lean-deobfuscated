@@ -164,7 +164,7 @@ private theorem exists_weighted_pseudodivision (hPowBound8 : pseudoDivisionBound
       R ∈ weightAtMost p _ K 1 (D + (g * (g + 2) : ℕ)) ∧ ∀ a ∈ R.support, a (zeroCoordIdx8 u) < ν.natDegree ∧
         ∃ m ∈ B.support, ∀ w, w ≠ u → (∀ s, f s ≠ w) → a (zeroCoordIdx8 w) = m (zeroCoordIdx8 w) := by
   classical
-  have hDivEq2 : ∀ j, ∃ q r : Polynomial (MvPolynomial σ ℤ), j ≤ g * p →
+  have hDivision : ∀ j, ∃ q r : Polynomial (MvPolynomial σ ℤ), j ≤ g * p →
       Polynomial.C ν.leadingCoeff ^ (g * p) * Polynomial.X ^ j = q * ν + r ∧
         r.natDegree < ν.natDegree ∧ q.natDegree ≤ j ∧
         ∀ k, Bounded2 (g * p * (g + 1)) (q.coeff k) ∧ Bounded2 (g * p * (g + 1)) (r.coeff k) := by
@@ -173,13 +173,13 @@ private theorem exists_weighted_pseudodivision (hPowBound8 : pseudoDivisionBound
     · obtain ⟨q, r, h₁, h₂, h₃, h₄, -⟩ := hPowBound8 σ g (g * p) j ν hν hN hj
       exact ⟨q, r, fun _ => ⟨h₁, h₂, h₃, h₄⟩⟩
     · exact ⟨0, 0, fun h => absurd h hj⟩
-  choose q r hqr using hDivEq2
+  choose q r hqr using hDivision
   have hgp : g ≤ g * p := Nat.le_mul_of_pos_right g (Fact.out : p.Prime).pos
   have hsize : g * p * (g + 1) + g * p = g * (g + 2) * p := by ring
-  have hNonzero : ∀ (P : Polynomial (MvPolynomial σ ℤ)) i n, n ∈ (P.coeff i).support →
+  have hSupport2 : ∀ (P : Polynomial (MvPolynomial σ ℤ)) i n, n ∈ (P.coeff i).support →
       i ≤ P.natDegree := fun P i n hn =>
     Polynomial.le_natDegree_of_ne_zero fun h0 => by simp [h0] at hn
-  have hCoeffBound : ∀ (P : Polynomial (MvPolynomial σ ℤ)) i n, n ∈ (P.coeff i).support →
+  have hSupport : ∀ (P : Polynomial (MvPolynomial σ ℤ)) i n, n ∈ (P.coeff i).support →
       Bounded2 (g * p * (g + 1)) (P.coeff i) → n.degree ≤ g * p * (g + 1) := fun P i n hn hb =>
     (le_totalDegree hn).trans hb.1
   refine ⟨replace f u B q, replace f u B r, ?_, replace_mem_weightAtMost hf u hB fun m hm i n hn => ?_,
@@ -195,17 +195,17 @@ private theorem exists_weighted_pseudodivision (hPowBound8 : pseudoDivisionBound
       Polynomial.eval₂_C, Polynomial.eval₂_X] at key
     rw [hm', monomial_add_single, smul_eq_C_mul, smul_eq_C_mul]
     linear_combination (C (B.coeff m) * monomial (m.erase (zeroCoordIdx8 u)) (1 : K)) * key
-  · have h₁ := hCoeffBound _ i n hn ((hqr _ (he m hm)).2.2.2 i).1
-    have h₂ := (hNonzero _ i n hn).trans (hqr _ (he m hm)).2.2.1
+  · have h₁ := hSupport _ i n hn ((hqr _ (he m hm)).2.2.2 i).1
+    have h₂ := (hSupport2 _ i n hn).trans (hqr _ (he m hm)).2.2.1
     linarith [he m hm]
-  · have h₁ := hCoeffBound _ i n hn ((hqr _ (he m hm)).2.2.2 i).2
-    have h₂ := (hNonzero _ i n hn).trans_lt (hqr _ (he m hm)).2.1
+  · have h₁ := hSupport _ i n hn ((hqr _ (he m hm)).2.2.2 i).2
+    have h₂ := (hSupport2 _ i n hn).trans_lt (hqr _ (he m hm)).2.1
     linarith [hν.1]
   · obtain ⟨m, hm, i, n, hn, rfl⟩ := (mem_restrictSupport_iff K).1 (replace_mem_restrictSupport hf u B r) ha
     have hrange : ∀ w, (∀ s, f s ≠ w) → zeroCoordIdx8 w ∉ Set.range fun s => zeroCoordIdx8 (f s) :=
       fun w hw ⟨s, hs⟩ => hw s (zeroCoord_injective hs)
     refine ⟨?_, m, hm, fun w hw hwf => ?_⟩
-    · have hi := (hNonzero _ i n hn).trans_lt (hqr _ (he m hm)).2.1
+    · have hi := (hSupport2 _ i n hn).trans_lt (hqr _ (he m hm)).2.1
       simpa [Finsupp.mapDomain_of_notMem_range _ _ (hrange u hu)] using hi
     · have hvw : zeroCoordIdx8 u ≠ zeroCoordIdx8 w := fun h => hw (zeroCoord_injective h).symm
       simp [Finsupp.erase_ne hvw.symm, Finsupp.mapDomain_of_notMem_range _ _ (hrange w hwf), hvw]
@@ -272,13 +272,13 @@ private theorem exists_bounded_remainder_mod_zero_coeffs [Fintype ι] [Decidable
 
 private theorem cubic_remainder_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     g + g * (g * (g + 2)) ≤ G' g := by
-  have hGrowthLe3 : ∀ b, b ≤ G b := fun b =>
+  have hGe : ∀ b, b ≤ G b := fun b =>
     (Nat.le_self_pow (by omega) (b + 2)).trans' (by omega) |>.trans (hG.1.2 b)
   have hLeIterate : ∀ n b, b ≤ G^[n] b := by
     intro n
     induction n with
     | zero => exact fun b => le_rfl
-    | succ n ih => exact fun b => (hGrowthLe3 b).trans (by rw [Function.iterate_succ_apply]; exact ih _)
+    | succ n ih => exact fun b => (hGe b).trans (by rw [Function.iterate_succ_apply]; exact ih _)
   have hPowBound8 : g + g * (g * (g + 2)) ≤ (g + 2) ^ (g + 2) := by
     rcases Nat.eq_zero_or_pos g with rfl | hg
     · simp

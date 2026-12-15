@@ -103,7 +103,7 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
   have hErrorTenPos := hN.errorBound_pos 10
   have hProdPos := mul_pos hErrorTenPos hNProp
   change -(K.invLogPow 2 * K.J) ≤ A.constrainedValue a.q (a.mv z • a.Λ) (A.actOnSub (a.mv x.y) T₀)
-  rcases hExtra with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hOff2⟩
+  rcases hExtra with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hSmall44⟩
   · rw [hy, hinv]
     nlinarith
   · rw [hy, hTransferZero]
@@ -128,7 +128,7 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
     clear hv1 hStepZ hStepZero hlip hdist hinv hIndexWeightEq hvol hTransferZero hT0Prop
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]
-    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hOff2
+    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hSmall44
     have hOffFst := (hv1 h x.y x.s x.t l hW hoff).1
     have hAdmFst := (hv1 (a.mv x.y) x.y x.s x.t l hW (a.hAdapted9 x.y (hadm _ hxa))).1
     have hd : ValuedLattice.dist2 (A.actOnSub h T₀) (A.actOnSub (a.mv x.y) T₀) ≤ 1 / (K.Q : ℝ) ^ 30 :=

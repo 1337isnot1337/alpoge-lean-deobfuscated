@@ -76,7 +76,7 @@ private lemma scaled_root_candidates_card_le (F : Type) [Field F] [DecidableEq F
 private lemma mem_scaled_roots_of_height_le {F : Type} [Field F] [NumberField F] [DecidableEq F] {d J : ℕ}
     (hd : finrank ℚ F = d) {t : F} (ht : logHeight₁ t ≤ J) :
     t ∈ scaledRootCandidates F d J (2 ^ d * 9 ^ (d * J)) := by
-  obtain ⟨n, hnNonneg, hnle, hint⟩ := NumberField.exists_nat_le_mulHeight₁ t
+  obtain ⟨n, hNPos, hnle, hint⟩ := NumberField.exists_nat_le_mulHeight₁ t
   have hH : mulHeight₁ t ≤ (3 : ℝ) ^ J := by
     rw [logHeight₁_eq_log_mulHeight₁, Real.log_le_iff_le_exp (mulHeight₁_pos t)] at ht
     exact ht.trans (exp_nat_le_three_pow J)
@@ -88,7 +88,7 @@ private lemma mem_scaled_roots_of_height_le {F : Type} [Field F] [NumberField F]
     exact mul_le_mul (hnle.trans hH) ((norm_embedding_le_mul_height φ t).trans hH)
       (norm_nonneg _) (by positivity)
   have hq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
-  have hdeg : (minpoly ℤ s).natDegree ≤ d := by
+  have hMinpolyDegLe : (minpoly ℤ s).natDegree ≤ d := by
     rw [← (minpoly.monic hint).natDegree_map (algebraMap ℤ ℚ), ← hq, ← hd]
     exact minpoly.natDegree_le s
   have hcoeff (i : ℕ) : |((minpoly ℤ s).coeff i : ℝ)| ≤ ((2 ^ d * 9 ^ (d * J) : ℕ) : ℝ) := by
@@ -102,15 +102,15 @@ private lemma mem_scaled_roots_of_height_le {F : Type} [Field F] [NumberField F]
     exact_mod_cast Nat.choose_le_two_pow d (d / 2)
   simp only [scaledRootCandidates, mem_biUnion, mem_Icc, Fintype.mem_piFinset, mem_image,
     Multiset.mem_toFinset]
-  refine ⟨n, ⟨Nat.one_le_iff_ne_zero.mpr hnNonneg, hn3⟩, fun i ↦ (minpoly ℤ s).coeff i,
+  refine ⟨n, ⟨Nat.one_le_iff_ne_zero.mpr hNPos, hn3⟩, fun i ↦ (minpoly ℤ s).coeff i,
     fun i ↦ ?_, s, ?_, ?_⟩
   · have h := hcoeff i
     rw [← Int.cast_abs] at h
     have h' : |(minpoly ℤ s).coeff i| ≤ ((2 ^ d * 9 ^ (d * J) : ℕ) : ℤ) := by exact_mod_cast h
     exact abs_le.mp h'
-  · rw [polynomial_of_coeffs_eq_self hdeg, mem_aroots]
+  · rw [polynomial_of_coeffs_eq_self hMinpolyDegLe, mem_aroots]
     exact ⟨minpoly.ne_zero hint, minpoly.aeval ℤ s⟩
-  · rw [hsDef2, mul_div_cancel_left₀ t (by exact_mod_cast hnNonneg)]
+  · rw [hsDef2, mul_div_cancel_left₀ t (by exact_mod_cast hNPos)]
 
 theorem bounded_height_cardinality_bound : BoundedHeightCountHolds := by
   intro d J F _ _ hd

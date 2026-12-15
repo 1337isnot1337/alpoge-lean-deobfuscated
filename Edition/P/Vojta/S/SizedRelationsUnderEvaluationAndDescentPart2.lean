@@ -96,11 +96,11 @@ theorem sized_of_injective_reindex2 {σ τ K : Type} [CommRing K] {X L : ℕ} {z
 theorem sized_of_finset_covered {V β K : Type} [CommRing K] {X L : ℕ} (U : Finset V) (x : V → K) {g : β → V}
     (hU : ∀ v ∈ U, ∃ b, g b = v) {f : K} (h : Sized2 X L (fun t : U => x t) f) :
     Sized2 X L (x ∘ g) f := by
-  refine sized_of_injective_reindex2 (φ := fun t : U => Classical.choose (hU t.1 t.2)) (fun t t' hTMul => ?_)
+  refine sized_of_injective_reindex2 (φ := fun t : U => Classical.choose (hU t.1 t.2)) (fun t t' hPair => ?_)
     (fun t => ?_) h
   · have h1 := Classical.choose_spec (hU t.1 t.2)
     have h2 := Classical.choose_spec (hU t'.1 t'.2)
-    exact Subtype.ext (h1.symm.trans ((congrArg g hTMul).trans h2))
+    exact Subtype.ext (h1.symm.trans ((congrArg g hPair).trans h2))
   · simp only [Function.comp_apply, Classical.choose_spec (hU t.1 t.2)]
 
 theorem sized_drop_independent_parameters {α ι K S : Type} [Field K] [CommRing S] [Algebra S K] {X L : ℕ} {w : α → K}
@@ -128,22 +128,22 @@ theorem sized_drop_independent_parameters {α ι K S : Type} [Field K] [CommRing
       rcases n with i | j
       · simp [sumAlgEquiv_X_inl]
       · simp [sumAlgEquiv_X_inr]
-  have hZeroTerm : map (aeval lift).toRingHom P₂ = 0 := by
+  have hMapZero : map (aeval lift).toRingHom P₂ = 0 := by
     refine algebraicIndependent_iff_injective_aeval.mp hw ?_
     have hc : (Sum.elim w fun o => algebraMap S K (lift o)) ∘ e = fun o => o.elim f (Sum.elim w y) := by
       funext o
       rcases o with _ | a | l <;> simp [e, hlift]
     rw [key, map_zero, aeval_rename, hc]
     exact hWitness
-  have hVal2 : ∀ c : MvPolynomial (Option ι) ℤ, aeval (fun o => o.elim f y) c = algebraMap S K (aeval lift c) := by
+  have hAevalLift : ∀ c : MvPolynomial (Option ι) ℤ, aeval (fun o => o.elim f y) c = algebraMap S K (aeval lift c) := by
     intro c
     induction c using MvPolynomial.induction_on with
     | C a => simp
     | add p q hp hq => simp only [map_add, hp, hq]
     | mul_X p n hp => simp only [map_mul, hp, aeval_X, hlift]
   refine ⟨P₂.coeff m, hm, small_sum_alg_equiv_coeff (poly_bound_rename_of_injective2 hs he) m, ?_⟩
-  rw [hVal2]
-  have := congrArg (fun q => q.coeff m) hZeroTerm
+  rw [hAevalLift]
+  have := congrArg (fun q => q.coeff m) hMapZero
   have h0 : aeval lift (P₂.coeff m) = 0 := by simpa [coeff_map] using this
   rw [h0, map_zero]
 
@@ -172,38 +172,38 @@ theorem size_pow_mul_pow_le_pow_size_succ {X L k : ℕ} (hX : 2 ≤ X) (hk : k �
 theorem exists_nonvanishing_pderiv_at_root {σ K : Type} [Field K] [CharZero K] {X L : ℕ} {T : σ → K} (hT : AlgebraicIndependent ℚ T) (hX : 2 ≤ X)
     {g : K} (h : Sized2 X L T g) : ∃ Q : MvPolynomial (Option σ) ℤ, Small2 X (size (L + 1)) Q ∧
       aeval (fun o : Option σ => o.elim g T) Q = 0 ∧ aeval (fun o : Option σ => o.elim g T) (pderiv none Q) ≠ 0 := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := h
+  obtain ⟨H, hHMem, hHNe, hHx⟩ := h
   set q := Size2.HasFiniteDegreeSteps.specializeToUnivariate4 T H with hq
   have hinj : Function.Injective (aeval T : MvPolynomial σ ℤ →ₐ[ℤ] K) :=
     algebraicIndependent_iff_injective_aeval.mp (hT.restrictScalars (K := ℚ) Int.cast_injective)
-  have hqNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
-  have hRoot5 : q.IsRoot g := by rw [Polynomial.IsRoot, hq, Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3]; exact hHx
+  have hqNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHMem)
+  have hRoot : q.IsRoot g := by rw [Polynomial.IsRoot, hq, Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3]; exact hHx
   set m := q.rootMultiplicity g with hmDef
-  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqNeZero).mpr hRoot5
-  have hNonzero : (Polynomial.derivative^[m] q).eval g ≠ 0 := by
+  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqNeZero).mpr hRoot
+  have hDerivNe : (Polynomial.derivative^[m] q).eval g ≠ 0 := by
     rw [hmDef, Polynomial.eval_iterate_derivative_rootMultiplicity]
     exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero g hqNeZero)
-  have hProductBound3 : m ≤ size L := by
+  have hMLeSize : m ≤ size L := by
     have hIndexWeightEq : m ≤ q.natDegree := by
       by_contra h
-      exact hNonzero (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
+      exact hDerivNe (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
     refine hIndexWeightEq.trans (Polynomial.natDegree_map_le.trans ?_)
     rw [natDegree_optionEquivLeft]
-    exact (degreeOf_le_totalDegree H none).trans hErrorBound.1
-  have hIterate : ∀ k, Size2.HasFiniteDegreeSteps.specializeToUnivariate4 T ((pderiv none)^[k] H) = Polynomial.derivative^[k] q := by
+    exact (degreeOf_le_totalDegree H none).trans hHNe.1
+  have hDerivUnivariate : ∀ k, Size2.HasFiniteDegreeSteps.specializeToUnivariate4 T ((pderiv none)^[k] H) = Polynomial.derivative^[k] q := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Size2.HasFiniteDegreeSteps.specialize_to_univariate_pderiv_none3, ih]
   refine ⟨(pderiv none)^[m - 1] H, ?_, ?_, ?_⟩
-  · obtain ⟨h1, h2⟩ := small_iterated_pderiv3 none hErrorBound (m - 1)
+  · obtain ⟨h1, h2⟩ := small_iterated_pderiv3 none hHNe (m - 1)
     refine ⟨h1.trans (size_mono10 (Nat.le_succ L)), h2.trans (size_pow_mul_pow_le_pow_size_succ hX (by omega))⟩
-  · rw [← Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3, hIterate]
+  · rw [← Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3, hDerivUnivariate]
     exact Polynomial.isRoot_iterate_derivative_of_lt_rootMultiplicity (by omega)
   · have hsucc : m - 1 + 1 = m := by omega
-    rw [← Function.iterate_succ_apply' (pderiv none), ← Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3, hIterate, Nat.succ_eq_add_one, hsucc]
-    exact hNonzero
+    rw [← Function.iterate_succ_apply' (pderiv none), ← Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3, hDerivUnivariate, Nat.succ_eq_add_one, hsucc]
+    exact hDerivNe
 
 theorem derivation_aeval_eq_sum_pderiv13 {σ K : Type} [Fintype σ] [Field K] [CharZero K] (d : Derivation ℚ K K) (z : σ → K)
     (Q : MvPolynomial σ ℤ) : d (aeval z Q) = ∑ i, aeval z (pderiv i Q) * d (z i) := by
@@ -310,9 +310,9 @@ theorem sized_aeval_of_small (hRegularBound3 : RegularSystemValueBound) {a X L s
   have hSolves : IsRegularSystemAt U ρ x := by
     refine ⟨fun v _ => ?_, fun c hc0 hc => ?_⟩
     · rcases v with _ | j | l
-      · have hPsiEq2 : x ∘ ψ = y := rfl
+      · have hComp : x ∘ ψ = y := rfl
         show aeval x (MvPolynomial.X none - rename ψ P) = 0
-        rw [map_sub, aeval_X, aeval_rename, hPsiEq2]
+        rw [map_sub, aeval_X, aeval_rename, hComp]
         exact sub_self _
       · show aeval x 0 = 0
         exact map_zero _
@@ -359,7 +359,7 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
     AlgebraicIndependent.matroid_spanning_iff.mp
       ((AlgebraicIndependent.matroid_spanning_iff.mpr hT.isAlgebraic).superset Set.subset_union_right
         (Set.subset_univ _))
-  obtain ⟨u, hY2, hut, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ) (Set.range y)
+  obtain ⟨u, hSubset, hut, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ) (Set.range y)
     (Set.range y ∪ Set.range T) Set.subset_union_left hyi.to_subtype_range
   set B : Set (Fin s) := {j | T j ∈ u ∧ T j ∉ Set.range y}
   set w : B → K := fun b => T b
@@ -372,7 +372,7 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
     constructor
     · rintro (⟨b, rfl⟩ | ⟨l, rfl⟩)
       · exact b.2.1
-      · exact hY2 ⟨l, rfl⟩
+      · exact hSubset ⟨l, rfl⟩
     · intro hz
       by_cases hzy : z ∈ Set.range y
       · exact Or.inr hzy
@@ -380,30 +380,30 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
         · exact absurd h hzy
         · exact Or.inl ⟨⟨j, hz, hzy⟩, rfl⟩
   have hbasis : IsTranscendenceBasis ℚ (Sum.elim w y) := (isTranscendenceBasis_subtype_range hginj).1 (hrange ▸ hu)
-  have hCard9 : card B + card ι = s := by
+  have hCardSum : card B + card ι = s := by
     have h := hbasis.cardinalMk_eq hT
     rw [Cardinal.mk_fintype, Cardinal.mk_fintype, Fintype.card_sum, Fintype.card_fin] at h
     exact_mod_cast h
-  have hCard6 : card {j // j ∉ B} = card ι := by
+  have hCardCompl : card {j // j ∉ B} = card ι := by
     have h1 := Fintype.card_subtype_compl (p := (· ∈ B))
     have h2 : card {j // j ∈ B} = card B := Fintype.card_congr (Equiv.refl _)
     rw [Fintype.card_fin] at h1
     omega
-  have e : {j // j ∉ B} ≃ ι := Fintype.equivOfCardEq hCard6
+  have e : {j // j ∉ B} ≃ ι := Fintype.equivOfCardEq hCardCompl
   have hbot : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) T :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 hT
   have hgbot : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) (Sum.elim w y) :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 hbasis
   obtain ⟨D, -, hD⟩ := hDualDerivs K ⊥ s T hbot
   choose Q hQs hQNonneg hQLower using fun l => exists_nonvanishing_pderiv_at_root hT.1 hX (hy l)
-  obtain ⟨IsQuadraticBound, hFSpec9, hFNonneg3, hFBound7⟩ := exists_nonvanishing_pderiv_at_root hT.1 hX hf
+  obtain ⟨witness, hFSpec9, hSpec, hFBound7⟩ := exists_nonvanishing_pderiv_at_root hT.1 hX hf
   set x : Option (Fin s ⊕ ι) → K := fun v => v.elim f (Sum.elim T y)
   have hxe : ∀ l, x ∘ embedOptionIndex l = fun o => o.elim (y l) T := fun l => by
     funext o; cases o <;> rfl
   have hφ : Function.Injective (Option.map (Sum.inl : Fin s → Fin s ⊕ ι)) := Option.map_injective Sum.inl_injective
   have hxf : x ∘ Option.map Sum.inl = fun o => o.elim f T := by
     funext o; cases o <;> rfl
-  set ρ : Option (Fin s ⊕ ι) → MvPolynomial (Option (Fin s ⊕ ι)) ℤ := fun v => v.elim (rename (Option.map Sum.inl) IsQuadraticBound)
+  set ρ : Option (Fin s ⊕ ι) → MvPolynomial (Option (Fin s ⊕ ι)) ℤ := fun v => v.elim (rename (Option.map Sum.inl) witness)
     (Sum.elim (fun j => if h : j ∈ B then 0 else rename (embedOptionIndex (e ⟨j, h⟩)) (Q (e ⟨j, h⟩))) fun _ => 0)
   set U : Finset (Option (Fin s ⊕ ι)) :=
     Finset.univ.filter fun v => v.elim False (Sum.elim (fun j => j ∈ B) fun _ => True)
@@ -415,27 +415,27 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
       · exact boundedStructure_zero _ _
       · exact poly_bound_rename_of_injective2 (hQs _) (relation_variable_embedding_injective _)
     · exact boundedStructure_zero _ _
-  have hRhoAux16 : ∀ j (hj : j ∉ B), ρ (some (Sum.inl j)) = rename (embedOptionIndex (e ⟨j, hj⟩)) (Q (e ⟨j, hj⟩)) := fun j hj => by
+  have hRhoInl : ∀ j (hj : j ∉ B), ρ (some (Sum.inl j)) = rename (embedOptionIndex (e ⟨j, hj⟩)) (Q (e ⟨j, hj⟩)) := fun j hj => by
     simp [ρ, hj]
   have hSolves : IsRegularSystemAt U ρ x := by
     refine ⟨fun v _ => ?_, fun c hc0 hc => ?_⟩
     · rcases v with _ | j | l
-      · show aeval x (rename (Option.map Sum.inl) IsQuadraticBound) = 0
+      · show aeval x (rename (Option.map Sum.inl) witness) = 0
         rw [aeval_rename, hxf]
-        exact hFNonneg3
+        exact hSpec
       · by_cases hj : j ∈ B
         · simp [ρ, hj]
-        · rw [hRhoAux16 j hj, aeval_rename, hxe]
+        · rw [hRhoInl j hj, aeval_rename, hxe]
           exact hQNonneg _
       · show aeval x 0 = 0
         exact map_zero _
     · have hinr : ∀ l, c (some (Sum.inr l)) = 0 := fun l => hc0 _ (by simp [U])
       have hLeftCoeffZero : ∀ j ∈ B, c (some (Sum.inl j)) = 0 := fun j hj => hc0 _ (by simp [U, hj])
-      have hAction4 : ∀ l, ∑ j, c (some (Sum.inl j)) * D j (y l) = 0 := by
+      have hDerivSum : ∀ l, ∑ j, c (some (Sum.inl j)) * D j (y l) = 0 := by
         intro l
         obtain ⟨⟨j, hj⟩, rfl⟩ := e.surjective l
         have h := hc (some (Sum.inl j)) (by simp [U, hj])
-        rw [hRhoAux16 j hj, directional_deriv_renamed_relation, hxe, hinr, zero_mul, zero_add] at h
+        rw [hRhoInl j hj, directional_deriv_renamed_relation, hxe, hinr, zero_mul, zero_add] at h
         simp only [aeval_pderiv_of_dual_derivation D hD (hQNonneg _)] at h
         have h2 : -aeval (fun o : Option (Fin s) => o.elim (y (e ⟨j, hj⟩)) T) (pderiv none (Q (e ⟨j, hj⟩))) *
             ∑ j', c (some (Sum.inl j')) * D j' (y (e ⟨j, hj⟩)) = 0 := by
@@ -445,7 +445,7 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
       set d : Derivation ℚ K K := ∑ j, c (some (Sum.inl j)) • D j
       have hd : ∀ z, d z = ∑ j, c (some (Sum.inl j)) * D j z := fun z => by
         simp [d]
-      have hdNonneg : d = 0 := by
+      have hDZero : d = 0 := by
         refine hJacobianExt K ⊥ K (B ⊕ ι) (Sum.elim w y) hgbot d (fun z hz => ?_) (fun i => ?_)
         · obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.mp hz
           exact d.map_algebraMap q
@@ -453,16 +453,16 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
           · show d (T b) = 0
             rw [hd]
             simp [hD, hLeftCoeffZero b.1 b.2]
-          · exact (hd _).trans (hAction4 l)
+          · exact (hd _).trans (hDerivSum l)
       have hinl : ∀ j, c (some (Sum.inl j)) = 0 := by
         intro j
         have h := hd (T j)
-        rw [hdNonneg] at h
+        rw [hDZero] at h
         simp [hD] at h
         exact h.symm
       have hnone : c none = 0 := by
         have h := hc none (by simp [U])
-        change ∑ v, c v * aeval x (pderiv v (rename (Option.map Sum.inl) IsQuadraticBound)) = 0 at h
+        change ∑ v, c v * aeval x (pderiv v (rename (Option.map Sum.inl) witness)) = 0 at h
         rw [sum_mul_aeval_pderiv_rename2 hφ, Fintype.sum_option, hxf] at h
         simp only [Option.map_none, Option.map_some, hinl, zero_mul, Finset.sum_const_zero, add_zero] at h
         exact (mul_eq_zero.mp h).resolve_right hFBound7
@@ -484,11 +484,11 @@ theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist)
     funext i; rcases i with b | l <;> rfl
   rw [hxg] at hS'
   set R := Algebra.adjoin ℚ (Set.range y)
-  have hW6 : AlgebraicIndependent R w := (AlgebraicIndependent.sumElim_iff.mp hbasis.1).2
+  have hIndepW : AlgebraicIndependent R w := (AlgebraicIndependent.sumElim_iff.mp hbasis.1).2
   have : Algebra.IsAlgebraic R (Algebra.adjoin R {f}) :=
     (Subalgebra.isAlgebraic_iff _).mp (Algebra.isAlgebraic_adjoin_singleton_iff.mpr hfAlgebraic)
-  have hwAux4 : AlgebraicIndependent (Algebra.adjoin R {f}) w := hW6.extendScalars _
-  have hT' := sized_drop_independent_parameters hwAux4
+  have hIndepAdjoin : AlgebraicIndependent (Algebra.adjoin R {f}) w := hIndepW.extendScalars _
+  have hT' := sized_drop_independent_parameters hIndepAdjoin
     (fun o => o.elim ⟨f, Algebra.self_mem_adjoin_singleton R f⟩
       fun l => algebraMap R _ ⟨y l, Algebra.subset_adjoin ⟨l, rfl⟩⟩)
     (by rintro (_ | l) <;> rfl) hS'

@@ -15,7 +15,7 @@ open MvPolynomial
 
 variable {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
   {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
-variable {k : Type} [Field k] [Algebra k F] {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
+variable {k : Type} [Field k] [Algebra k F] {Rel2 : Type} {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k}
 
 omit [Fintype ι] in
 private theorem aeval_mapped_coords_eq_map_aeval (indexedWittVariables : Fin (r + 1) → ι)

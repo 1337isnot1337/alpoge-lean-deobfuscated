@@ -13,14 +13,14 @@ namespace ArithmeticCore.Complete2
 private theorem exists_valuation_bound_of_integral {k K ι : Type} [Field k] [Field K] [Algebra k K] {b : ι → K}
     {f : K} (hf : IsIntegral (Algebra.adjoin k (Set.range b)) f) : ∃ e, IsValuativelyBounded k b e f := by
   classical
-  obtain ⟨p, hpPow, hp⟩ := hf
+  obtain ⟨p, hpNeZero, hp⟩ := hf
   have hc : ∀ j, ∃ e, IsValuativelyBounded k b e ((p.map (algebraMap (Algebra.adjoin k (Set.range b)) K)).coeff j) :=
     fun j => by
       rw [Polynomial.coeff_map]
       exact TranscendenceDenominatorExists.exists_valuation_bound_of_mem_adjoin (p.coeff j).2
   choose e he using hc
   refine ⟨(Finset.range (p.natDegree + 1)).sup e,
-    TranscendenceDenominatorExists.valuation_bound_of_monic_root (hpPow.map (algebraMap _ K)) ?_ fun j => ?_⟩
+    TranscendenceDenominatorExists.valuation_bound_of_monic_root (hpNeZero.map (algebraMap _ K)) ?_ fun j => ?_⟩
   · rw [Polynomial.eval_map]
     exact hp
   · by_cases hj : j ≤ p.natDegree

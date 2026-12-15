@@ -50,8 +50,8 @@ private theorem identity_extension_span (X : GaussianRayAgreement) (g r : ℕ) (
     exact Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
 
 theorem volume_excess_subset_holds : SubsetBoundFromExtension := by
-  intro G tagCoordMap X E Φ Φ' r g v J hX hΦ hPhiAux hsub hWitness
-  exact tagCoordMap X X (identityExtension X) E Φ Φ' r r g g v v J le_rfl hX hX hΦ hPhiAux
+  intro G hGrowth X E Φ Φ' r g v J hX hΦ hXSpec hsub hWitness
+  exact hGrowth X X (identityExtension X) E Φ Φ' r r g g v v J le_rfl hX hX hΦ hXSpec
     (fun f hf => hsub hf) hWitness hWitness (identity_extension_span X g r v hWitness)
 
 end ArithmeticCore.V.Main7.stages2

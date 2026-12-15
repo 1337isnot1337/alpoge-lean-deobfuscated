@@ -72,7 +72,7 @@ def CongruencePlaces.primeWeight (Λ : CongruencePlaces s s' p₀) (w : FinitePl
 
 def CongruencePlaces.wt (Λ : CongruencePlaces s s' p₀) : ℝ := ∑ w ∈ Λ.S, Λ.primeWeight w
 
-def CongruencePlaces.dist_eq3 (Λ : CongruencePlaces s s' p₀) (D : ℕ) (c c' : FinitePlace L → L) : ℝ :=
+def CongruencePlaces.averageDistance (Λ : CongruencePlaces s s' p₀) (D : ℕ) (c c' : FinitePlace L → L) : ℝ :=
   ∑ w ∈ Λ.S, logChordalDist D w (Λ.p w) ![c w, 1] ![c' w, 1]
 
 structure AffineShift (K L : Type) [Field K] [Field L] [NumberField L] where
@@ -82,7 +82,7 @@ structure AffineShift (K L : Type) [Field K] [Field L] [NumberField L] where
 
 def AffineShift.u (τ : AffineShift K L) (s : K →+* L) (x : L) : FinitePlace L → L := fun w => (x - s (τ.a w)) / s (τ.c w)
 
-def HasUniformSpreadGain (σ σ' : K →+* AlgNumbers) (p₀ : ℕ) (θ : ℝ) : Prop :=
+def AdelicallyClose (σ σ' : K →+* AlgNumbers) (p₀ : ℕ) (θ : ℝ) : Prop :=
   ∀ Y : Finset AlgNumbers, ∃ (L : Type) (_ : Field L) (_ : NumberField L) (j : L →+* AlgNumbers) (s s' : K →+* L),
     j.comp s = σ ∧ j.comp s' = σ' ∧ (∀ y ∈ Y, y ∈ j.range) ∧ ∃ Λ : CongruencePlaces s s' p₀, θ * finrank ℚ L ≤ Λ.wt
 
@@ -160,9 +160,9 @@ variable (S : PairedEmbeddingData K L)
 
 def degree4 (x : K) : L × L := (S.s x, S.s' x)
 
-def unitB (τ : AffineShift K L) (z : L × L) : ℝ := S.Λ.dist_eq3 S.P.D (τ.u S.s z.1) (τ.u S.s' z.2)
+def pairDistance (τ : AffineShift K L) (z : L × L) : ℝ := S.Λ.averageDistance S.P.D (τ.u S.s z.1) (τ.u S.s' z.2)
 
-def shiftDist (τ : AffineShift K L) (x x' : L) : ℝ := S.Λ.dist_eq3 S.P.D (τ.u S.s x) (τ.u S.s x')
+def shiftDist (τ : AffineShift K L) (x x' : L) : ℝ := S.Λ.averageDistance S.P.D (τ.u S.s x) (τ.u S.s x')
 
 open Classical in
 def on (G : L[X][X]) : Finset K := S.X.filter fun x => ev G (S.degree4 x) = 0
@@ -174,7 +174,7 @@ def IsBalancedSubset (τ : AffineShift K L) (A : Finset K) : Prop :=
 
 def hasFewClosePoints (τ : AffineShift K L) : Prop :=
   ∀ (c : FinitePlace L → L) (T : Finset L),
-    (∀ x ∈ T, S.P.s₀ * S.A.hh x ≤ S.U ∧ 8 * S.Λ.dist_eq3 S.P.D (τ.u S.s x) c ≤ S.Λ.wt) → T.card ≤ S.P.m
+    (∀ x ∈ T, S.P.s₀ * S.A.hh x ≤ S.U ∧ 8 * S.Λ.averageDistance S.P.D (τ.u S.s x) c ≤ S.Λ.wt) → T.card ≤ S.P.m
 
 def IsVanishingRelation (thetaChar : L[X][X]) : Prop :=
   thetaChar ≠ 0 ∧ thetaChar ∈ box S.P.m S.P.m ∧ ∀ x ∈ S.X, ev thetaChar (S.degree4 x) = 0 ∧ ev thetaChar (S.degree4 (S.t x)) = 0
@@ -198,11 +198,11 @@ def IsOrderedComponentPair (thetaChar O₁ O₂ : L[X][X]) (ρ₁ ρ₂ : ℝ) :
 
 def IsGoodPoint2 (τ₁ τ₂ : AffineShift K L) (ρ : ℝ) (z : L × L) : Prop :=
   S.SatisfiesHeightComparison ρ z ∧ (S.P.s₁ * S.A.hh z.1 ≤ S.U → S.P.s₁ * S.A'.hh z.2 ≤ S.U →
-    S.P.T * S.unitB τ₁ z ≤ S.Λ.wt ∧ S.P.T * S.unitB τ₂ z ≤ S.Λ.wt)
+    S.P.T * S.pairDistance τ₁ z ≤ S.Λ.wt ∧ S.P.T * S.pairDistance τ₂ z ≤ S.Λ.wt)
 
-def IsOrbitClosure (O₁ O₂ : L[X][X]) (τ : AffineShift K L) (x : L) (approxClosure : Finset L) : Prop :=
-  (∀ v, v ∈ approxClosure ↔ Relation.ReflTransGen (SharesFiber O₁ O₂) x v) ∧ approxClosure.card ≤ S.P.m ∧
-    ∀ v ∈ approxClosure, Full2 O₁ O₂ v ∧ (∃ v', SharesFiber O₁ O₂ v v' ∧ v' ≠ v) ∧ S.P.T * S.shiftDist τ x v ≤ 2 * S.P.m * S.Λ.wt
+def IsOrbitClosure (O₁ O₂ : L[X][X]) (τ : AffineShift K L) (x : L) (IsRelativelyClose : Finset L) : Prop :=
+  (∀ v, v ∈ IsRelativelyClose ↔ Relation.ReflTransGen (SharesFiber O₁ O₂) x v) ∧ IsRelativelyClose.card ≤ S.P.m ∧
+    ∀ v ∈ IsRelativelyClose, Full2 O₁ O₂ v ∧ (∃ v', SharesFiber O₁ O₂ v v' ∧ v' ≠ v) ∧ S.P.T * S.shiftDist τ x v ≤ 2 * S.P.m * S.Λ.wt
 
 end PairedEmbeddingData
 end Setup

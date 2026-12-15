@@ -9,8 +9,7 @@ public import P.Consequences.S.SpecializationPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
 
 section Values
 variable {L L' F : Type} [Field L] [Field L'] [Field F]
@@ -40,18 +39,18 @@ private theorem val_one2 (z : RationalPoint2 L F) : z.val 1 = 1 := by
 private theorem val_inv7 {z : RationalPoint2 L F} {a : L} (ha : a ∈ z.A) (ha' : a⁻¹ ∈ z.A)
     (h0 : z.val a ≠ 0) :
     z.val a⁻¹ = (z.val a)⁻¹ := by
-  have hNonzero : a ≠ 0 := by rintro rfl; exact h0 (val_zero2 z)
+  have haNe : a ≠ 0 := by rintro rfl; exact h0 (val_zero2 z)
   have h := val_mul10 ha ha'
-  rw [mul_inv_cancel₀ hNonzero, val_one2] at h
+  rw [mul_inv_cancel₀ haNe, val_one2] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 
 private theorem val_det3 {ι : Type} [Fintype ι] [DecidableEq ι] (z : RationalPoint2 L F) (N : Matrix ι ι L)
     (h : ∀ i j, N i j ∈ z.A) : z.val N.det = (Matrix.of fun i j => z.val (N i j)).det := by
   let N₀ : Matrix ι ι z.A := Matrix.of fun i j => ⟨N i j, h i j⟩
   have hN : N = z.A.subtype.mapMatrix N₀ := by ext i j; rfl
-  have hWitness : (Matrix.of fun i j => z.val (N i j)) = z.φ.mapMatrix N₀ := by
+  have hMatrixEq : (Matrix.of fun i j => z.val (N i j)) = z.φ.mapMatrix N₀ := by
     ext i j; exact val_of_mem2 (h i j)
-  rw [hWitness, ← RingHom.map_det, hN, ← RingHom.map_det]
+  rw [hMatrixEq, ← RingHom.map_det, hN, ← RingHom.map_det]
   exact val_coe z _
 
 private theorem val_prod {ι : Type} [Fintype ι] (z : RationalPoint2 L F) (f : ι → L) (h : ∀ i, f i ∈ z.A) :
@@ -83,11 +82,11 @@ private theorem inv_mem_evaluation_agreement {z : RationalPoint2 L F} {z' : Rati
     (hz : ∀ a ∈ z.A, z.val a ≠ 0 → a⁻¹ ∈ z.A) (hz' : ∀ a ∈ z'.A, z'.val a ≠ 0 → a⁻¹ ∈ z'.A)
     {a : L} (ha : a ∈ evaluationAgreementSubring z z' ψ) (h0 : z.val a ≠ 0) : a⁻¹ ∈ evaluationAgreementSubring z z' ψ := by
   obtain ⟨h1, h2, h3⟩ := mem_evaluation_agreement_subring.1 ha
-  have hAtZero : z'.val (ψ a) ≠ 0 := h3 ▸ h0
-  have one_le_I_two := hz a h1 h0
-  have alpha_add_three_le_two_pow_I_two := hz' _ h2 hAtZero
-  refine mem_evaluation_agreement_subring.2 ⟨one_le_I_two, by rw [map_inv₀]; exact alpha_add_three_le_two_pow_I_two, ?_⟩
-  rw [map_inv₀, val_inv7 h2 alpha_add_three_le_two_pow_I_two hAtZero, val_inv7 h1 one_le_I_two h0, h3]
+  have hPsiNe : z'.val (ψ a) ≠ 0 := h3 ▸ h0
+  have hzBound := hz a h1 h0
+  have hzPrimeBound := hz' _ h2 hPsiNe
+  refine mem_evaluation_agreement_subring.2 ⟨hzBound, by rw [map_inv₀]; exact hzPrimeBound, ?_⟩
+  rw [map_inv₀, val_inv7 h2 hzPrimeBound hPsiNe, val_inv7 h1 hzBound h0, h3]
 
 end Values
 
@@ -226,8 +225,7 @@ private theorem map_parameter_difference_product (hx : ∀ j f, ψ (P.x (.inl j)
 private theorem hankel_polynomial_eq_map (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f)
     (hpd : ∀ j g, P'.pd (.inl j) (ψ g) = ψ (P.pd (.inl j) g)) (e D : ℕ) :
     taylorHankelDet P' e D = MvPolynomial.map ψ (taylorHankelDet P e D) := by
-  rw [taylorHankelDet, taylorHankelDet, shiftedHankelDet, shiftedHankelDet, RingHom.map_det,
-      ← map_parameter_difference_product ψ hx, ← map_parameter_difference_product ψ hx,
+  rw [taylorHankelDet, taylorHankelDet, shiftedHankelDet, shiftedHankelDet, RingHom.map_det, ← map_parameter_difference_product ψ hx, ← map_parameter_difference_product ψ hx,
     ← map_div₀]
   congr 1
   ext i j
@@ -249,8 +247,7 @@ private def pointRingGenerators : Set P.L :=
 private def pointSubring : Subring P.L := Subring.closure (pointRingGenerators P q)
 
 private def localizedPointSubring : Subring P.L :=
-  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹,
-      (shiftedParameterProduct P 0)⁻¹})
+  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹, (shiftedParameterProduct P 0)⁻¹})
 
 variable {P q}
 
@@ -275,7 +272,7 @@ private theorem partial_mem_point_subring (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D
     ∀ g ∈ pointSubring P q, P.pd (.inl j) g ∈ pointSubring P q := by
   refine deriv_mem_closure_of_generators _ _ ?_
   rintro g (⟨j', f, hf, rfl⟩ | ⟨c, rfl⟩)
-  · rw [P.pd_apply_x]
+  · rw [P.pdOnVars]
     split_ifs with h
     · obtain rfl := Sum.inl_injective h
       exact embedding_mem_point_subring (hD j f hf)
@@ -306,8 +303,7 @@ private theorem coord_deriv_mem_localized_point_ring (hs : ∀ j b, 𝓑.s b ∈
     (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) (a : 𝓑.Index2) {g : P.L} (hg : g ∈ localizedPointSubring P q) :
     coordinateDerivation P a g ∈ localizedPointSubring P q := by
   rw [coordinateDerivation, sum_smul_derivation_apply2]
-  exact sum_mem fun j _ => mul_mem (inv_entry_mem_localized_point_ring hs a j)
-      (partialDerivative_mem_localizedPointSubring hs ht hD j g hg)
+  exact sum_mem fun j _ => mul_mem (inv_entry_mem_localized_point_ring hs a j) (partialDerivative_mem_localizedPointSubring hs ht hD j g hg)
 
 private theorem polynomial_deriv_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (ht : ∀ j, 𝓑.t ∈ (q j).1)
     (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) {p : MvPolynomial 𝓑.Index2 P.L}
@@ -331,7 +327,7 @@ private theorem taylorCoeff_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (
     rw [h]
     exact pointSubring_le_localizedPointSubring (constant_mem_point_subring _)
   rw [taylorCoeff, MvPolynomial.smul_eq_C_mul]
-  have CanMatch : ∀ n, (directionalDerivation P)^[n] (MvPolynomial.C g) ∈
+  have hIterMem : ∀ n, (directionalDerivation P)^[n] (MvPolynomial.C g) ∈
       (MvPolynomial.map (localizedPointSubring P q).subtype).range := by
     intro n
     induction n with
@@ -339,15 +335,14 @@ private theorem taylorCoeff_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (
     | succ n ih =>
       rw [Function.iterate_succ_apply']
       exact polynomial_deriv_mem_map_range hs ht hD ih
-  exact mul_mem (hC _ hfac) (CanMatch m)
+  exact mul_mem (hC _ hfac) (hIterMem m)
 
 private theorem hankel_polynomial_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (ht : ∀ j, 𝓑.t ∈ (q j).1)
     (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) (e D : ℕ) :
     taylorHankelDet P e D ∈ (MvPolynomial.map (localizedPointSubring P q).subtype).range := by
   have hg : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ localizedPointSubring P q := by
     rw [div_eq_mul_inv]
-    exact mul_mem (pointSubring_le_localizedPointSubring (parameter_product_mem_point_subring ht e))
-        (Subring.subset_closure (Or.inr (Or.inr rfl)))
+    exact mul_mem (pointSubring_le_localizedPointSubring (parameter_product_mem_point_subring ht e)) (Subring.subset_closure (Or.inr (Or.inr rfl)))
   exact det_mem_subring2 _ _ fun i j => taylorCoeff_mem_map_range hs ht hD hg _
 
 end Branching
@@ -374,8 +369,7 @@ private theorem point_subring_le_agreement (hx : ∀ j f, ψ (P.x (.inl j) f) = 
     · simpa [(hz.const c).2] using (hz'.const c).2
 
 private theorem localized_point_subring_le_agreement (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f)
-    (hz : CompatibleSpecialization P z (Sum.elim q r)) (hz' : CompatibleSpecialization P' z' (Sum.elim q r'))
-        (hN : IsAdmissiblePointFamily 𝓑 q)
+    (hz : CompatibleSpecialization P z (Sum.elim q r)) (hz' : CompatibleSpecialization P' z' (Sum.elim q r')) (hN : IsAdmissiblePointFamily 𝓑 q)
     (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (ht : ∀ j, 𝓑.t ∈ (q j).1) :
     localizedPointSubring P q ≤ evaluationAgreementSubring z z' ψ.toRingHom := by
   have hb := point_subring_le_agreement ψ hx hz hz'
@@ -407,38 +401,38 @@ private def extendEmptyRight (ι M : Type) : ι ⊕ Empty ↪ ι ⊕ M :=
   Function.Embedding.sumMap (Function.Embedding.refl ι) ⟨Empty.elim, fun a => a.elim⟩
 
 public theorem specialized_hankel_coeff_invariant : SpecializedHankelCoeffCompatibility := by
-  intro F K _ _ _ _ 𝓑 q M _ _ x P z P' z' hValuationData hD hN hs hsx hz hz' e D β
-  obtain ⟨ψ, hPsiImage, hPderiv, -⟩ := hValuationData F K 𝓑.D (𝓑.Index2 ⊕ Empty) (𝓑.Index2 ⊕ M) P P'
+  intro F K _ _ _ _ 𝓑 q M _ _ x P z P' z' hPrel hD hN hs hsx hz hz' e D β
+  obtain ⟨ψ, hPsiMap, hPsiVal, -⟩ := hPrel F K 𝓑.D (𝓑.Index2 ⊕ Empty) (𝓑.Index2 ⊕ M) P P'
     (extendEmptyRight 𝓑.Index2 M)
-  have hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f := fun j f => hPsiImage (.inl j) f
-  have hpd : ∀ j g, P'.pd (.inl j) (ψ g) = ψ (P.pd (.inl j) g) := fun j g => hPderiv (.inl j) g
+  have hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f := fun j f => hPsiMap (.inl j) f
+  have hpd : ∀ j g, P'.pd (.inl j) (ψ g) = ψ (P.pd (.inl j) g) := fun j g => hPsiVal (.inl j) g
   have ht : ∀ j, 𝓑.t ∈ (q j).1 := fun j =>
     mem_of_value_ne_zero (by simpa using hN.2.1 j 0 (Nat.zero_le _))
   have hle := localized_point_subring_le_agreement ψ hx hz hz' hN hs ht
-  obtain ⟨H₀, hHeightEq⟩ := hankel_polynomial_mem_map_range hs ht hD e D (P := P)
-  let liftMap : localizedPointSubring P q →+* z'.A :=
+  obtain ⟨H₀, hH0⟩ := hankel_polynomial_mem_map_range hs ht hD e D (P := P)
+  let psiRestrict : localizedPointSubring P q →+* z'.A :=
     (ψ.toRingHom.comp (localizedPointSubring P q).subtype).codRestrict z'.A
       fun g => (mem_evaluation_agreement_subring.1 (hle g.2)).2.1
   let w : M → 𝓑.Index2 → z'.A := fun i a => ⟨mul_vec_eq_of_cm_fixed_torsion P' (.inr i) a, (hz'.mem (.inr i) _ (hsx i a)).1⟩
-  have hP' : taylorHankelDet P' e D = MvPolynomial.map z'.A.subtype (MvPolynomial.map liftMap H₀) := by
-    rw [hankel_polynomial_eq_map ψ.toRingHom hx hpd, ← hHeightEq, MvPolynomial.map_map, MvPolynomial.map_map]
+  have hP' : taylorHankelDet P' e D = MvPolynomial.map z'.A.subtype (MvPolynomial.map psiRestrict H₀) := by
+    rw [hankel_polynomial_eq_map ψ.toRingHom hx hpd, ← hH0, MvPolynomial.map_map, MvPolynomial.map_map]
     rfl
   have hL : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P' (.inr i)) (taylorHankelDet P' e D) = MvPolynomial.map z'.A.subtype
       (MvPolynomial.eval₂ MvPolynomial.C (fun a => ∑ i, MvPolynomial.C (w i a) * MvPolynomial.X i)
-        (MvPolynomial.map liftMap H₀)) := by
+        (MvPolynomial.map psiRestrict H₀)) := by
     rw [hP']
     exact segmentPoint_map z'.A.subtype w _
   have hR : segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 z (taylorHankelDet P e D)) =
       MvPolynomial.map z'.φ
       (MvPolynomial.eval₂ MvPolynomial.C (fun a => ∑ i, MvPolynomial.C (w i a) * MvPolynomial.X i)
-        (MvPolynomial.map liftMap H₀)) := by
+        (MvPolynomial.map psiRestrict H₀)) := by
     rw [← segmentPoint_map z'.φ w, MvPolynomial.map_map]
     congr 1
     · funext i a
       rw [← val_coe]
       exact ((hz'.mem (.inr i) _ (hsx i a)).2).symm
     · ext γ
-      rw [projectiveForm_coeff2, ← hHeightEq, MvPolynomial.coeff_map, MvPolynomial.coeff_map,
+      rw [projectiveForm_coeff2, ← hH0, MvPolynomial.coeff_map, MvPolynomial.coeff_map,
         RingHom.comp_apply, ← val_coe]
       exact ((mem_evaluation_agreement_subring.1 (hle (H₀.coeff γ).2)).2.2).symm
   rw [hL, hR, MvPolynomial.coeff_map, MvPolynomial.coeff_map]

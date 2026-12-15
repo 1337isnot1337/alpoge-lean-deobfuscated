@@ -86,52 +86,52 @@ private theorem log_jacobian_mul_prod_eq (P : Pair) (u : Fin P.n → P.K) (hu : 
   rw [jacobianDet4, h, h', Pair.logJacobian2, mul_comm]
 
 theorem truncated_log_jacobian_transfer_holds : TruncatedLogJacobianTransfer := by
-  intro hL G G' hG hS hT g P T s t b hP hD hs ht hb hO F _ _ z w hz hBounded3
-  obtain ⟨hFBound2, hF2, hsum, hbs, htSpec, hFormula⟩ := algOfSize_shift_bounds hG hS hP hD hs ht hb
+  intro hL G G' hG hS hT g P T s t b hP hD hs ht hb hO F _ _ z w hz hzProp
+  obtain ⟨hFBound, hFProp, hsum, hbs, hTMem, hFormula⟩ := algOfSize_shift_bounds hG hS hP hD hs ht hb
   set g₁ := G^[3] g
-  have hgLeG1 : g ≤ g₁ := hG.1.le_growth_iterate 3 g
-  have hGg1Le : G g₁ ≤ G' g := by omega
+  have hGLeG1 : g ≤ g₁ := hG.1.le_growth_iterate 3 g
+  have hGg1LeGPrime : G g₁ ≤ G' g := by omega
   have hgen : ContainsAlgebraicElementsOfSize (G g₁) (independentParameterFieldOfPair P T hP.2.1).y z := fun f hf =>
     hz f ((show AlgOfSize2 (G g₁) (P.x ∘ T) f from hf).elim fun H hH =>
-      ⟨H, hH.1, ⟨hH.2.1.1.trans hGg1Le, hH.2.1.2.trans (Nat.pow_le_pow_right (by norm_num) hGg1Le)⟩, hH.2.2⟩)
-  have hNormBound26 : ∀ j, w.norm (z.val (t j)) ≤ w.bound (factorialPNat g₁) := fun j =>
-    (hBounded3 j).trans (bound_le_bound_of_dvd hL w (by simpa [factorialPNat] using Nat.factorial_dvd_factorial hgLeG1))
-  obtain ⟨I, hI⟩ := hT (independentParameterFieldOfPair P T hP.2.1) g₁ (Fin s) (Fin P.n → Fin s) t _ hFBound2 hF2 hO F z w hgen hNormBound26
+      ⟨H, hH.1, ⟨hH.2.1.1.trans hGg1LeGPrime, hH.2.1.2.trans (Nat.pow_le_pow_right (by norm_num) hGg1LeGPrime)⟩, hH.2.2⟩)
+  have hTNormBound : ∀ j, w.norm (z.val (t j)) ≤ w.bound (factorialPNat g₁) := fun j =>
+    (hzProp j).trans (bound_le_bound_of_dvd hL w (by simpa [factorialPNat] using Nat.factorial_dvd_factorial hGLeG1))
+  obtain ⟨I, hI⟩ := hT (independentParameterFieldOfPair P T hP.2.1) g₁ (Fin s) (Fin P.n → Fin s) t _ hFBound hFProp hO F z w hgen hTNormBound
   set J := jacobianDet4 P.shiftDerivation (t ∘ I) with hIndexJ
   set y : Fin P.n → F := fun i => z.val (t (I i))
-  have hLamBound2 := (hL F).1 w
-  have hLogTwo3 := (hL F).2.1 w
-  have hScaleEq : b ∈ z.A := hz b hbs
-  have htA : ∀ j, t j ∈ z.A := fun j => hz _ (htSpec j)
-  have hExists5 : J ∈ z.A := hz _ (hFormula I ∅).2.1
-  have hNotMem2 : 1 ≤ w.bound (factorialPNat (G g₁)) * w.norm (z.val b * z.val J) := by
-    rw [← val_mul_of_mem6 z hScaleEq hExists5]
+  have hLFirst := (hL F).1 w
+  have hLSecond := (hL F).2.1 w
+  have hbMem : b ∈ z.A := hz b hbs
+  have htA : ∀ j, t j ∈ z.A := fun j => hz _ (hTMem j)
+  have hJMem : J ∈ z.A := hz _ (hFormula I ∅).2.1
+  have hOneLeBound : 1 ≤ w.bound (factorialPNat (G g₁)) * w.norm (z.val b * z.val J) := by
+    rw [← val_mul_of_mem6 z hbMem hJMem]
     exact hI
   have hValMulNe : z.val b * z.val J ≠ 0 := fun h0 => by
-    rw [h0, ((hLamBound2 0 0).2.2.2.1).2 rfl, mul_zero] at hNotMem2
-    exact absurd hNotMem2 (by norm_num)
+    rw [h0, ((hLFirst 0 0).2.2.2.1).2 rfl, mul_zero] at hOneLeBound
+    exact absurd hOneLeBound (by norm_num)
   have hzJ : z.val J ≠ 0 := right_ne_zero_of_mul hValMulNe
-  have hJNonneg : J ≠ 0 := fun h0 => hzJ (by rw [h0, val_zero2])
-  have hPos12 : ∀ i, t (I i) ≠ 0 := fun i h0 => hJNonneg (Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0])
-  have hLogA : P.logJacobian2 (t ∘ I) ∈ z.A := by
+  have hJNe : J ≠ 0 := fun h0 => hzJ (by rw [h0, val_zero2])
+  have hTINe : ∀ i, t (I i) ≠ 0 := fun i h0 => hJNe (Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0])
+  have hLogJacMem : P.logJacobian2 (t ∘ I) ∈ z.A := by
     have h := (hFormula I ∅).2.2
     have he : shift t I ∅ = t ∘ I := funext fun i => by simp [shift]
     rw [he] at h
     exact hz _ h
   have hy0 : ∀ i, y i ≠ 0 := by
-    have hProdBound : z.val J = z.val (P.logJacobian2 (t ∘ I)) * ∏ i, y i := by
-      have hpAux2 : (∏ i, (t ∘ I) i) ∈ z.A := z.A.prod_mem fun i _ => htA (I i)
-      rw [hIndexJ, ← log_jacobian_mul_prod_eq P (t ∘ I) hPos12, val_mul_of_mem6 z hLogA hpAux2,
+    have hValJEq : z.val J = z.val (P.logJacobian2 (t ∘ I)) * ∏ i, y i := by
+      have hProdMem : (∏ i, (t ∘ I) i) ∈ z.A := z.A.prod_mem fun i _ => htA (I i)
+      rw [hIndexJ, ← log_jacobian_mul_prod_eq P (t ∘ I) hTINe, val_mul_of_mem6 z hLogJacMem hProdMem,
         val_prod_of_mem2 z (t ∘ I) fun i => htA _]
       rfl
     have h := hzJ
-    rw [hProdBound] at h
+    rw [hValJEq] at h
     exact fun i => Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul h) i (Finset.mem_univ i)
   obtain ⟨S, hS1, hS2⟩ := exists_shift_weighted_dist_le hL w y (z.val J) (z.val b) (factorialPNat g) (factorialPNat (G g₁))
-    (fun i => hBounded3 (I i)) hy0 hNotMem2
+    (fun i => hzProp (I i)) hy0 hOneLeBound
   set u := shift t I S with hu
-  have hUAux : ∀ i, u i ∈ z.A := fun i => hz _ ((hFormula I S).1 i)
-  have hVal2 : ∀ i, z.val (u i) = if i ∈ S then 1 + y i else y i := by
+  have hUMem : ∀ i, u i ∈ z.A := fun i => hz _ ((hFormula I S).1 i)
+  have hValU : ∀ i, z.val (u i) = if i ∈ S then 1 + y i else y i := by
     intro i
     simp only [hu, shift]
     split_ifs
@@ -139,34 +139,34 @@ theorem truncated_log_jacobian_transfer_holds : TruncatedLogJacobianTransfer := 
     · rfl
   have hu0 : ∀ i, u i ≠ 0 := by
     intro i h0
-    have h := hVal2 i
+    have h := hValU i
     rw [h0, val_zero2] at h
     split_ifs at h with hi
     · exact hS1 i hi h.symm
     · exact hy0 i h.symm
-  have hJac : jacobianDet4 P.shiftDerivation u = J := by
+  have hBinaryEq : jacobianDet4 P.shiftDerivation u = J := by
     rw [hIndexJ, jacobianDet4, jacobianDet4]
     congr 1
     ext i j
     simp only [Matrix.of_apply, hu, shift, Function.comp_apply]
     split_ifs <;> simp
-  have hAux : P.logJacobian2 u * ∏ i, u i = J := (log_jacobian_mul_prod_eq P u hu0).trans hJac
-  have hLogNonneg : P.logJacobian2 u ≠ 0 := fun h0 => hJNonneg (by rw [← hAux, h0, zero_mul])
-  have hAEstimate3 : P.logJacobian2 u ∈ z.A := hz _ (hFormula I S).2.2
+  have hJFactor : P.logJacobian2 u * ∏ i, u i = J := (log_jacobian_mul_prod_eq P u hu0).trans hBinaryEq
+  have hLogJacNe : P.logJacobian2 u ≠ 0 := fun h0 => hJNe (by rw [← hJFactor, h0, zero_mul])
+  have hLogJacUMem : P.logJacobian2 u ∈ z.A := hz _ (hFormula I S).2.2
   have hzu : ∏ i, z.val (u i) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => by
-    rw [hVal2 i]
+    rw [hValU i]
     split_ifs with hi
     · exact hS1 i hi
     · exact hy0 i
-  have hLogJac : z.val (P.logJacobian2 u) = z.val J / ∏ i, z.val (u i) := by
-    rw [eq_div_iff hzu, ← val_prod_of_mem2 z _ hUAux, ← val_mul_of_mem6 z hAEstimate3 (z.A.prod_mem fun i _ => hUAux i), hAux]
+  have hValLogJac : z.val (P.logJacobian2 u) = z.val J / ∏ i, z.val (u i) := by
+    rw [eq_div_iff hzu, ← val_prod_of_mem2 z _ hUMem, ← val_mul_of_mem6 z hLogJacUMem (z.A.prod_mem fun i _ => hUMem i), hJFactor]
   have hnorm : w.norm (z.val (P.logJacobian2 u)) =
       w.norm (z.val J) / ∏ i, w.norm (if i ∈ S then 1 + y i else y i) := by
-    rw [hLogJac, div_eq_mul_inv, (hLamBound2 _ _).1, (hLamBound2 _ 0).2.1, norm_prod2 hL w, ← div_eq_mul_inv]
-    simp only [hVal2]
-  have hLocalTerm : nonUnitLogNorm w (z.val ∘ u) = nonUnitLogNorm w fun i => if i ∈ S then 1 + y i else y i := by
+    rw [hValLogJac, div_eq_mul_inv, (hLFirst _ _).1, (hLFirst _ 0).2.1, norm_prod2 hL w, ← div_eq_mul_inv]
+    simp only [hValU]
+  have hFunEq : nonUnitLogNorm w (z.val ∘ u) = nonUnitLogNorm w fun i => if i ∈ S then 1 + y i else y i := by
     congr 1
-    exact funext hVal2
+    exact funext hValU
   have hdvd : ((factorialPNat g ^ (P.n + 1) * factorialPNat (G g₁) : ℕ+) : ℕ) ∣ (factorialPNat (G' g) : ℕ) := by
     rw [PNat.mul_coe, PNat.pow_coe]
     simp only [factorialPNat, PNat.mk_coe]
@@ -175,9 +175,9 @@ theorem truncated_log_jacobian_transfer_holds : TruncatedLogJacobianTransfer := 
     linarith
   have hB : Real.log (w.bound (factorialPNat g ^ (P.n + 1) * factorialPNat (G g₁))) ≤
       Real.log (w.bound (factorialPNat (G' g))) :=
-    Real.log_le_log (zero_lt_one.trans_le (hLogTwo3 _ 1).1) (bound_le_bound_of_dvd hL w hdvd)
-  refine ⟨u, (hFormula I S).1, hLogNonneg, ?_⟩
-  rw [hnorm, hLocalTerm]
+    Real.log_le_log (zero_lt_one.trans_le (hLSecond _ 1).1) (bound_le_bound_of_dvd hL w hdvd)
+  refine ⟨u, (hFormula I S).1, hLogJacNe, ?_⟩
+  rw [hnorm, hFunEq]
   linarith
 
 end ArithmeticCore.Complete2

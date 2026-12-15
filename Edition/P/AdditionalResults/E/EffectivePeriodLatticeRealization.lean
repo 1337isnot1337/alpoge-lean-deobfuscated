@@ -102,14 +102,14 @@ theorem IsPrincipalPolarization.exists_bounded_idempotent_form_sum (hE : IsPrinc
       (∀ i, x i ∈ endomorphismRing j) ∧ (∀ i, x i * e = x i) ∧
         w * ∑ i, (x i)ᵀ * E * x i = (finalCoordinateBound (t * t)).factorial • e := by
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
-  have homogeneousImage : F.GeneratedByShort (t * t) := fun a => by
+  have hSquare : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
     refine ⟨n, n₀, (AddSubgroup.mem_map_iff_mem (f := (endomorphismRing j).subtype.toAddMonoidHom) Subtype.val_injective).1 ?_⟩
     rw [AddMonoidHom.map_closure]
     refine AddSubgroup.closure_mono (fun b hb => ?_) hn
     refine ⟨⟨b, hb.1⟩, (sq_le_sq₀ (norm_nonneg _) (Nat.cast_nonneg _)).1 ((norm _).trans_le ?_), rfl⟩
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans (Nat.le_self_pow two_ne_zero _)))
-  obtain ⟨r, x, w, hr, hx, hw⟩ := homogeneousImage.exists_bounded_idempotent_adjoint_sum
+  obtain ⟨r, x, w, hr, hx, hw⟩ := hSquare.exists_bounded_idempotent_adjoint_sum
     (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) (e := ⟨e, he⟩) (Subtype.ext hIdem4)
   refine ⟨r, hr, fun i => x i, w * E⁻¹, fun i => (x i).2, fun i => congrArg Subtype.val (hx i), ?_⟩
   rw [mul_assoc, Finset.mul_sum]
@@ -184,21 +184,21 @@ theorem exists_retract_period_basis {h : ℕ} {Λ : AddSubgroup (Fin g → ℂ)}
   obtain ⟨e, hIdem4, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
     rw [← mulVec_mulVec]; exact (hM _).1 (hQ z hz)
   set P := periodMatrix Ω with hP
-  have heAux9 : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
+  have hProjFix : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
     rw [Matrix.mul_assoc, he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLeftInv10, Matrix.one_mul]
   have idem : e * e = e := by
     refine Matrix.map_injective (Int.cast_injective (α := ℝ)) (p.real_matrix_eq_of_mul_eq ?_)
     change _ * Matrix.map (Matrix.map _ _) _ = _ * Matrix.map (Matrix.map _ _) _
     rw [ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, map_intCast_mul5, ← Matrix.mul_assoc, he, Matrix.mul_assoc M,
-      Matrix.mul_assoc M, heAux9]
-  obtain ⟨r, A, B, mem_top_of_mem_bot, AB⟩ := exists_integral_idempotent_splitting idem
-  have eB : e * B = B := by rw [← mem_top_of_mem_bot, Matrix.mul_assoc, AB, Matrix.mul_one]
-  have hABLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
+      Matrix.mul_assoc M, hProjFix]
+  obtain ⟨r, A, B, hEB, AB⟩ := exists_integral_idempotent_splitting idem
+  have eB : e * B = B := by rw [← hEB, Matrix.mul_assoc, AB, Matrix.mul_one]
+  have hLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, ← map_intCast_mul5, AB, Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
   have remaining_condition : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
     refine ⟨?_, fun x y hxy => ?_, fun z => ?_⟩
     · rw [map_ofReal_mul5, map_ofReal_mul5, ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9, Matrix.mul_assoc Q, p.1,
+        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix, Matrix.mul_assoc Q, p.1,
         Matrix.mul_smul, Matrix.smul_mul]
     · have key : ∀ x : Fin r → ℝ, M *ᵥ (Q * P * B.map ((↑) : ℤ → ℂ)) *ᵥ (fun i => (x i : ℂ)) =
           P *ᵥ fun i => ((B.map ((↑) : ℤ → ℝ) *ᵥ x) i : ℂ) := fun x => by
@@ -206,20 +206,20 @@ theorem exists_retract_period_basis {h : ℕ} {Λ : AddSubgroup (Fin g → ℂ)}
           ← mulVec_mulVec, intCast_mulVec_ofReal]
       have := congrArg (M *ᵥ ·) hxy
       simp only [key] at this
-      rw [← hABLeftInv x, ← hABLeftInv y, p.2.1 this]
+      rw [← hLeftInv x, ← hLeftInv y, p.2.1 this]
     · obtain ⟨y, hy⟩ := p.2.2 (M *ᵥ z)
       refine ⟨A.map ((↑) : ℤ → ℝ) *ᵥ y, ?_⟩
       have hy' : P *ᵥ (fun i => (y i : ℂ)) = M *ᵥ z := hy
       change _ *ᵥ (fun i => ((A.map ((↑) : ℤ → ℝ) *ᵥ y) i : ℂ)) = z
-      rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9,
+      rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix,
         ← mulVec_mulVec, hy', mulVec_mulVec, hLeftInv10, one_mulVec]
-  refine ⟨r, A, B, _, mem_top_of_mem_bot ▸ hIdem4, AB, remaining_condition, ?_, fun z => ?_⟩
+  refine ⟨r, A, B, _, hEB ▸ hIdem4, AB, remaining_condition, ?_, fun z => ?_⟩
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← he, Matrix.mul_assoc, ← map_intCast_mul5, eB]
   · constructor
     · intro hz
       obtain ⟨m, hm⟩ := mem_periodLattice_iff5.1 ((hM z).1 hz)
       refine ⟨A *ᵥ m, ?_⟩
-      rw [← intCast_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, mem_top_of_mem_bot, heAux9,
+      rw [← intCast_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix,
         ← mulVec_mulVec]
       exact (congrArg (Q *ᵥ ·) hm).trans (by simp only [mulVec_mulVec, hLeftInv10, one_mulVec])
     · rintro ⟨m, rfl⟩
@@ -231,8 +231,8 @@ theorem effective_period_lattice_realization : ComputableLatticeNormalization :=
     fun g h t Λ W j ht ⟨hW, M, Q, hLeftInv10, hQ, hM⟩ p hS => ?_⟩
   obtain ⟨j', p', hE⟩ := exists_polarized_complex_structure hW
   obtain rfl : j = j' := p.real_matrix_eq_of_mul_eq (p.1.trans p'.1.symm)
-  obtain ⟨n, A, B, P, hIdem4, AB, remaining_condition, hPrimeData, localShiftPoint⟩ := exists_retract_period_basis hLeftInv10 hQ hM p
-  obtain ⟨r, hr, x, w, hx, phaseExponent, hw⟩ := hE.exists_bounded_idempotent_form_sum (by simpa [two_mul] using ht) hS hIdem4
+  obtain ⟨n, A, B, P, hIdem4, AB, remaining_condition, hPRel, hPSpec⟩ := exists_retract_period_basis hLeftInv10 hQ hM p
+  obtain ⟨r, hr, x, w, hx, hxw, hw⟩ := hE.exists_bounded_idempotent_form_sum (by simpa [two_mul] using ht) hS hIdem4
     (by rw [Matrix.mul_assoc, ← Matrix.mul_assoc A, AB, Matrix.one_mul])
   replace hr := hr.trans (le_combined_bound_factorial _)
   have hPosSemidef2 := hE.posSemidef_sum_pullback_forms hx
@@ -242,9 +242,9 @@ theorem effective_period_lattice_realization : ComputableLatticeNormalization :=
   have alt : Gᵀ = -G := by simp [← hG, transpose_sum, mul_assoc]
   have AE : Aᵀ * (Bᵀ * G * B) = G * B := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, ← hG, Finset.mul_sum]
-    simp only [← mul_assoc, ← transpose_mul, phaseExponent]
+    simp only [← mul_assoc, ← transpose_mul, hxw]
   rw [hG] at hw hPosSemidef2
-  obtain ⟨Ω, N, C, D, hPos22, hN, hP, hC, IsCurveDerivation⟩ := remaining_condition.exists_normalized_period_factorization (E := Bᵀ * G * B) (S := A * w * Aᵀ)
+  obtain ⟨Ω, N, C, D, hPos22, hN, hP, hC, hD⟩ := remaining_condition.exists_normalized_period_factorization (E := Bᵀ * G * B) (S := A * w * Aᵀ)
     (by rw [transpose_mul, transpose_mul, transpose_transpose, alt, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc])
     (by
       have := hPosSemidef2.conjTranspose_mul_mul_same (B.map ((↑) : ℤ → ℝ))
@@ -256,25 +256,25 @@ theorem effective_period_lattice_realization : ComputableLatticeNormalization :=
   have inj : Function.Injective N.mulVec := mulVec_injective_iff_isUnit.2
     ((isUnit_iff_isUnit_det N).2 (isUnit_iff_ne_zero.2 hN))
   have PD : P * D.map ((↑) : ℤ → ℂ) = k • (N * periodMatrix Ω) := by
-    rw [← hP, Matrix.mul_assoc, Matrix.mul_assoc, ← map_intCast_mul5, IsCurveDerivation]
+    rw [← hP, Matrix.mul_assoc, Matrix.mul_assoc, ← map_intCast_mul5, hD]
     change N * (_ * (Int.castRingHom ℂ).mapMatrix _) = _
     rw [map_nsmul, map_one, Matrix.mul_smul, Matrix.mul_one, Matrix.mul_smul]
   choose T hT using fun i => p.exists_linear_period_map (hx i)
   refine ⟨Ω, N, hPos22, hN, fun z hz => ?_, fun z hz => ?_, r, hr, fun i => k • (T i * M * N), fun i => x i * B * D,
     fun i => ?_, ?_⟩
-  · obtain ⟨m, hm⟩ := (localShiftPoint _).1 hz
+  · obtain ⟨m, hm⟩ := (hPSpec _).1 hz
     rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, intCast_matrix_mulVec] at hm
     exact ⟨C *ᵥ m, inj hm⟩
   · obtain ⟨m, rfl⟩ := mem_periodLattice_iff5.1 hz
-    refine (localShiftPoint _).2 ⟨D *ᵥ m, ?_⟩
+    refine (hPSpec _).2 ⟨D *ᵥ m, ?_⟩
     rw [← intCast_matrix_mulVec, mulVec_mulVec, PD, mulVec_mulVec, smul_mulVec]
     rfl
   · rw [map_intCast_mul5, map_intCast_mul5, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hT, Matrix.mul_assoc (T i) _ (B.map _),
-      ← hPrimeData, Matrix.mul_assoc (T i) _ (D.map _), Matrix.mul_assoc M, PD]
+      ← hPRel, Matrix.mul_assoc (T i) _ (D.map _), Matrix.mul_assoc M, PD]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
   · have sum : ∑ i, (x i * B * D)ᵀ * -J (Fin h) ℤ * (x i * B * D) = Dᵀ * (Bᵀ * G * B) * D := by
       simp only [← hG, Matrix.mul_sum, Matrix.sum_mul, transpose_mul, Matrix.mul_assoc]
-    rw [← hC, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, Matrix.mul_assoc, IsCurveDerivation, transpose_smul,
+    rw [← hC, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, Matrix.mul_assoc, hD, transpose_smul,
       transpose_one, smul_mul_assoc, one_mul, mul_smul_comm, mul_one, smul_smul, ← pow_two] at sum
     refine neg_injective ?_
     simpa only [Matrix.mul_neg, Matrix.neg_mul, Finset.sum_neg_distrib, smul_neg] using sum

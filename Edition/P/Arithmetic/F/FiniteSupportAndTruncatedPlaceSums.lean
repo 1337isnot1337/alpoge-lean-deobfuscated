@@ -58,8 +58,8 @@ private theorem finite_support_selected_neg_log_norm (hL : ProductFormulaPropert
     exact ((hL F).1 w 0 0).2.2.2.1.2 rfl
 
 theorem truncated_bounds_from_place_facts : TruncatedBoundsFromPlaceFacts := by
-  intro hL e err hA g j k _ _ V q s 𝒜 K D A φ κ h a m σ hS hK hφ hκ hD hh hAStep hm hσ ha F _ _ _ P hP
-  refine (hA g j k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hAStep hm hσ ha F P hP).imp id fun H c S hc => ?_
+  intro hL e err hA g j k _ _ V q s 𝒜 K D A φ κ h a m σ hS hK hφ hκ hD hh hParam hm hσ ha F _ _ _ P hP
+  refine (hA g j k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hParam hm hσ ha F P hP).imp id fun H c S hc => ?_
   have hn : ∀ w : IndexSet F, 0 ≤ w.logNorm2 := fun w => ((hL F).2.1 w 1 1).2.2.1
   have hfin := finite_support_selected_neg_log_norm hL (fun i => P.value2 (h i)) c
   obtain ⟨T₁, T, hT₁, hle⟩ := exists_finset_finsum_sub_le (n := fun w : IndexSet F => w.logNorm2) hfin hn

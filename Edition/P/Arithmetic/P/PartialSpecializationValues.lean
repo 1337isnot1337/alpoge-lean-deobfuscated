@@ -77,9 +77,9 @@ theorem exists_aeval_polynomial_relation {K₀ : Type} [Field K₀] [CharZero K�
   have hb : IsTranscendenceBasis ℚ g :=
     hg.isTranscendenceBasis_of_trdeg_le_of_finite (by rw [← hτ.cardinalMk_eq_trdeg])
   have := hb.isAlgebraic
-  obtain ⟨q, hqPos2, hEvalQ2⟩ := Algebra.IsAlgebraic.isAlgebraic (R := Algebra.adjoin ℚ (Set.range g)) x
-  have hdeg : 0 < q.natDegree :=
-    Polynomial.natDegree_pos_of_aeval_root hqPos2 hEvalQ2 fun a ha => Subtype.ext (by simpa using ha)
+  obtain ⟨q, hqNeZero, hEvalQ⟩ := Algebra.IsAlgebraic.isAlgebraic (R := Algebra.adjoin ℚ (Set.range g)) x
+  have hqDegPos : 0 < q.natDegree :=
+    Polynomial.natDegree_pos_of_aeval_root hqNeZero hEvalQ fun a ha => Subtype.ext (by simpa using ha)
   obtain ⟨N, hN⟩ : ∃ N, q.natDegree = N + 1 := ⟨q.natDegree - 1, by omega⟩
   have hmem : ∀ j : Fin (N + 2), ∃ R : MvPolynomial (Fin n) ℚ, MvPolynomial.aeval g R = (q.coeff j : K₀) := fun j => by
     have h2 : ((q.coeff j : Algebra.adjoin ℚ (Set.range g)) : K₀) ∈ (MvPolynomial.aeval (R := ℚ) g).range := by
@@ -92,10 +92,10 @@ theorem exists_aeval_polynomial_relation {K₀ : Type} [Field K₀] [CharZero K�
   · rw [hR]
     have : q.coeff (N + 1) ≠ 0 := by
       rw [← hN]
-      exact Polynomial.leadingCoeff_ne_zero.mpr hqPos2
+      exact Polynomial.leadingCoeff_ne_zero.mpr hqNeZero
     simpa using this
-  · rw [Polynomial.aeval_eq_sum_range, hN] at hEvalQ2
-    rw [← hEvalQ2, Finset.sum_range (fun i => q.coeff i • x ^ i)]
+  · rw [Polynomial.aeval_eq_sum_range, hN] at hEvalQ
+    rw [← hEvalQ, Finset.sum_range (fun i => q.coeff i • x ^ i)]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [hR, Algebra.smul_def]
     rfl

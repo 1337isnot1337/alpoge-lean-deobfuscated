@@ -14,7 +14,7 @@ namespace ArithmeticResults.IntegralPointCounting.QuotientClosure
 open Polynomial ArithmeticResults.IntegralPointCounting.CommonZeroBound
 
 theorem common_zero_bound : CommonZeroBound := by
-  intro k _ _ n P H _ hP hPrimePowLe hH hProductAux5 hH2
+  intro k _ _ n P H _ hP hPrimePowLe hH hProductAux hH3
   classical
   obtain ⟨i, hi⟩ : ∃ i, H.coeff i ≠ 0 := by
     by_contra h
@@ -28,20 +28,19 @@ theorem common_zero_bound : CommonZeroBound := by
     by_contra h
     push Not at h
     exact hj ((Module.forall_dual_apply_eq_zero_iff ℚ _).1 h)
-  set G := projectBivariate φ H with hGEq2
-  have hGNonneg : G ≠ 0 := fun h => hφ (by rw [← coeff_coeff_projectBivariate, ← hGEq2, h]; simp)
-  have hDegreeEq : G.natDegree ≤ H.natDegree := natDegree_projectBivariate_le φ H
-  have hGAux : ∀ i, (G.coeff i).natDegree ≤ n := fun i => (natDegree_projectBivariate_coeff_le φ H i).trans (hH2 i)
+  set G := projectBivariate φ H with hGDef10
+  have hGNe : G ≠ 0 := fun h => hφ (by rw [← coeff_coeff_projectBivariate, ← hGDef10, h]; simp)
+  have hDegLe : G.natDegree ≤ H.natDegree := natDegree_projectBivariate_le φ H
+  have hCoeffDeg : ∀ i, (G.coeff i).natDegree ≤ n := fun i => (natDegree_projectBivariate_coeff_le φ H i).trans (hH3 i)
   have hdvd : ¬ P ∣ G := fun h => by
-    have := natDegree_le_of_dvd h hGNonneg
+    have := natDegree_le_of_dvd h hGNe
     omega
-  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 *
-      n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
-    (total_degree_le_twice_bidegree (by have := hPrimePowLe.1; omega) hGAux)
+  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 * n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
+    (total_degree_le_twice_bidegree (by have := hPrimePowLe.1; omega) hCoeffDeg)
   refine (Set.encard_le_encard ?_).trans (key.trans ?_)
-  · rintro z ⟨hLt, hz2⟩
-    refine ⟨hLt, ?_⟩
-    simp only [hGEq2, evalEval_projectBivariate φ H hH2, hz2, map_zero]
+  · rintro z ⟨hz1, hz2⟩
+    refine ⟨hz1, ?_⟩
+    simp only [hGDef10, evalEval_projectBivariate φ H hH3, hz2, map_zero]
   · norm_num
     ring_nf
     rfl

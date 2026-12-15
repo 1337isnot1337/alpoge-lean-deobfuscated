@@ -25,7 +25,7 @@ open PairHeightBudget in
 theorem pair_height_budget : PairHeightBudget := by
   intro hP γ _ N g A τ y J hτ hy hIndexJ hN hA
   have hJNonneg : (0 : ℝ) ≤ J := le_trans zero_le_one hIndexJ
-  have hPointwise : ∀ l, logHeight₁ (aeval y (τ l)) ≤ (g * (1 + 2 * card γ) : ℝ) * J := fun l => by
+  have hLogHeightLe : ∀ l, logHeight₁ (aeval y (τ l)) ≤ (g * (1 + 2 * card γ) : ℝ) * J := fun l => by
     have h1 := hP γ g (τ l) y (hτ l)
     have h2 := one_add_sum_logHeight_le γ y J hy hIndexJ
     calc logHeight₁ (aeval y (τ l)) ≤ g * (1 + ∑ k, logHeight₁ (y k)) := h1
@@ -33,15 +33,15 @@ theorem pair_height_budget : PairHeightBudget := by
       _ = (g * (1 + 2 * card γ) : ℝ) * J := by ring
   have hsum : ∑ l, logHeight₁ (aeval y (τ l)) ≤ N * ((g * (1 + 2 * card γ) : ℝ) * J) := by
     calc ∑ l, logHeight₁ (aeval y (τ l)) ≤ ∑ _l : Fin N, (g * (1 + 2 * card γ) : ℝ) * J :=
-          Finset.sum_le_sum fun l _ => hPointwise l
+          Finset.sum_le_sum fun l _ => hLogHeightLe l
       _ = N * ((g * (1 + 2 * card γ) : ℝ) * J) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hControl : (N * (g * (1 + 2 * card γ)) : ℝ) ≤ A := by
+  have hNBound : (N * (g * (1 + 2 * card γ)) : ℝ) ≤ A := by
     have : N * (g * (1 + 2 * card γ)) ≤ A :=
       le_trans (Nat.mul_le_mul_right _ hN) (by rw [← mul_assoc]; exact hA)
     exact_mod_cast this
   calc ∑ l, logHeight₁ (aeval y (τ l)) ≤ N * ((g * (1 + 2 * card γ) : ℝ) * J) := hsum
     _ = (N * (g * (1 + 2 * card γ)) : ℝ) * J := by ring
-    _ ≤ A * J := mul_le_mul_of_nonneg_right hControl hJNonneg
+    _ ≤ A * J := mul_le_mul_of_nonneg_right hNBound hJNonneg
 
 end ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer

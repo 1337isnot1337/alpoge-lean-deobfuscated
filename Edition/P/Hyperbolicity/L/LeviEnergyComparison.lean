@@ -41,13 +41,13 @@ theorem levi_form_le_const_mul_sq_norm {E : Type} [NormedAddCommGroup E] [Normed
     rw [← Real.norm_eq_abs]
     have := D.le_opNorm₂ (I • v) (I • v)
     rwa [norm_smul, Complex.norm_I, one_mul] at this
-  have hDTerm : ‖D‖ ≤ max C 0 := hD.trans (le_max_left _ _)
-  have hWitness : 0 ≤ ‖v‖ * ‖v‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
+  have hNormDLe : ‖D‖ ≤ max C 0 := hD.trans (le_max_left _ _)
+  have hNormSqNonneg : 0 ≤ ‖v‖ * ‖v‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
   unfold leviForm2
   rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
   have := abs_add_le (D v v) (D (I • v) (I • v))
   have h3 : ‖D‖ * ‖v‖ * ‖v‖ ≤ max C 0 * ‖v‖ ^ 2 := by
-    rw [sq, mul_assoc]; exact mul_le_mul_of_nonneg_right hDTerm hWitness
+    rw [sq, mul_assoc]; exact mul_le_mul_of_nonneg_right hNormDLe hNormSqNonneg
   have h4 : 0 ≤ max C 0 * ‖v‖ ^ 2 := mul_nonneg (le_max_right _ _) (sq_nonneg _)
   rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 4)]
   linarith
@@ -57,13 +57,13 @@ theorem integral_levi_le_const_mul_energy (hL : leviFormCalculus) {E : Type} [No
     ∃ c ≥ 0, ∀ g : ℂ → E, AnalyticOnNhd ℂ g (closedBall 0 1) → (∀ z ∈ closedBall (0 : ℂ) 1, g z ∈ K) →
       ∫ z in ball (0 : ℂ) 1, leviForm2 (fun t => f (g t)) z 1 ≤ c * ∫ z in ball (0 : ℂ) 1, ‖deriv g z‖ ^ 2 := by
   obtain ⟨c, hc, hbound⟩ := levi_form_le_const_mul_sq_norm hK hf
-  refine ⟨c, hc, fun g hg hKAux6 => ?_⟩
-  have hPoint4 : ∀ z ∈ ball (0 : ℂ) 1, leviForm2 (fun t => f (g t)) z 1 ≤ c * ‖deriv g z‖ ^ 2 := by
+  refine ⟨c, hc, fun g hg hgMap => ?_⟩
+  have hLeviBound : ∀ z ∈ ball (0 : ℂ) 1, leviForm2 (fun t => f (g t)) z 1 ≤ c * ‖deriv g z‖ ^ 2 := by
     intro z hz
     have hz' : z ∈ closedBall (0 : ℂ) 1 := ball_subset_closedBall hz
-    have h := hL.2.1 ℂ E f g z 1 (hf (g z) (hKAux6 z hz')) (hg z hz')
+    have h := hL.2.1 ℂ E f g z 1 (hf (g z) (hgMap z hz')) (hg z hz')
     rw [show (fun t => f (g t)) = f ∘ g from rfl, h, fderiv_apply_one_eq_deriv]
-    exact (le_abs_self _).trans (hbound (g z) (hKAux6 z hz') _)
+    exact (le_abs_self _).trans (hbound (g z) (hgMap z hz') _)
   have hderiv : ContinuousOn (deriv g) (closedBall (0 : ℂ) 1) := hg.deriv.continuousOn
   have hR : IntegrableOn (fun z => c * ‖deriv g z‖ ^ 2) (ball (0 : ℂ) 1) := by
     have : ContinuousOn (fun z => c * ‖deriv g z‖ ^ 2) (closedBall (0 : ℂ) 1) :=
@@ -71,7 +71,7 @@ theorem integral_levi_le_const_mul_energy (hL : leviFormCalculus) {E : Type} [No
     exact (this.integrableOn_compact (isCompact_closedBall 0 1)).mono_set ball_subset_closedBall
   by_cases hint : IntegrableOn (fun z => leviForm2 (fun t => f (g t)) z 1) (ball (0 : ℂ) 1)
   · calc ∫ z in ball (0 : ℂ) 1, leviForm2 (fun t => f (g t)) z 1
-        ≤ ∫ z in ball (0 : ℂ) 1, c * ‖deriv g z‖ ^ 2 := setIntegral_mono_on hint hR measurableSet_ball hPoint4
+        ≤ ∫ z in ball (0 : ℂ) 1, c * ‖deriv g z‖ ^ 2 := setIntegral_mono_on hint hR measurableSet_ball hLeviBound
       _ = c * ∫ z in ball (0 : ℂ) 1, ‖deriv g z‖ ^ 2 := integral_const_mul c _
   · rw [integral_undef hint]
     exact mul_nonneg hc (setIntegral_nonneg measurableSet_ball fun _ _ => sq_nonneg _)

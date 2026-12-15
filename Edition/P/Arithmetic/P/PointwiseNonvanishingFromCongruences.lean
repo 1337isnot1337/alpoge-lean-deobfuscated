@@ -139,7 +139,7 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
     have := (Fact.out : p.Prime).one_lt
     omega
   have hp1 : ((p - 1 : ℕ) : ℤ) = p - 1 := by omega
-  have hOmega2 : (p : ℤ) ≤ pPlusCeilDivTwice p N := by exact_mod_cast Nat.le_add_right p _
+  have hpLe : (p : ℤ) ≤ pPlusCeilDivTwice p N := by exact_mod_cast Nat.le_add_right p _
   have hk : ((k1_2 p N + 2 * a * N : ℕ) : ℤ) = (k1_2 p N : ℤ) + 2 * a * N := by push_cast; ring
   have hN1 : ((N - 1 : ℕ) : ℤ) = (N : ℤ) - 1 := by
     have := hA.N2
@@ -179,8 +179,8 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   have d2 : G ∣ A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R' := by
     rw [hA2_2, ← sub_neg_eq_add]
     exact dvd_modByMonic_sub_self _
-  have hRepAux := hRep q qs qDouble R R' hrep
-  have hrZeroCond := degreeCompatible_modByMonic (hsum _ _ _ _ _ _ _ _ _ _ (hsum _ _ _ _ _ _ _ _ _ _ hHouseOneLe (hLin (-m1) _ _ _ _ _ hRepAux))
+  have hRepBound := hRep q qs qDouble R R' hrep
+  have hSumBound := degreeCompatible_modByMonic (hsum _ _ _ _ _ _ _ _ _ _ (hsum _ _ _ _ _ _ _ _ _ _ hHouseOneLe (hLin (-m1) _ _ _ _ _ hRepBound))
     (hLin (-m2) _ _ _ _ _ hrep))
   have dX : G ∣ C h * (C (Δ ^ p) + -m1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + -m2 * R) -
       (hM1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + hRhoMulLe * R) := by
@@ -209,8 +209,8 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   · exact ⟨q, qs, qDouble, R, R', hrep, And.intro (hmono _ _ _ (by linarith) hInvMem) (hmono _ _ _ (by linarith) hInvMemR), hWitness⟩
   by_cases hEvalZero49 : evalBivariate8 (cast_finrank_pos G R - derivative G * htPos2 p * R') t0 s0 + evalBivariate8 (cast_finrank_pos G R') t0 s0 * t1 = 0
   swap
-  · exact ⟨_, _, _, _, _, hRepAux, And.intro (hmono _ _ _ (by linarith) hHeightLe) (hmono _ _ _ (by linarith) hInvR), hEvalZero49⟩
-  refine ⟨_, _, _, _, _, hrZeroCond, And.intro (hmono _ _ _ (by linarith) hReduceOne) (hmono _ _ _ (by linarith) hReduceTwo), ?_⟩
+  · exact ⟨_, _, _, _, _, hRepBound, And.intro (hmono _ _ _ (by linarith) hHeightLe) (hmono _ _ _ (by linarith) hInvR), hEvalZero49⟩
+  refine ⟨_, _, _, _, _, hSumBound, And.intro (hmono _ _ _ (by linarith) hReduceOne) (hmono _ _ _ (by linarith) hReduceTwo), ?_⟩
   rw [eval_modByMonic_of_eval_zero hSOne, eval_modByMonic_of_eval_zero hSOne]
   intro hz
   apply pow_ne_zero p hΔ

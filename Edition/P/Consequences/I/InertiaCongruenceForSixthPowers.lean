@@ -54,10 +54,10 @@ private lemma abs_prod_sub_pow_lt_one {L : Type} [Field L] {v : AbsoluteValue L 
   | zero => simp
   | succ n ih =>
     rw [Finset.prod_range_succ, pow_succ]
-    have hOneLe12 : v (b ^ n) ≤ 1 := by
+    have hValPowLe : v (b ^ n) ≤ 1 := by
       rw [map_pow]
       exact pow_le_one₀ (v.nonneg _) hb
-    exact abs_mul_sub_mul_lt_one hWitness (abs_le_one_of_sub_lt_one hWitness hOneLe12 ih) hb ih (hf n)
+    exact abs_mul_sub_mul_lt_one hWitness (abs_le_one_of_sub_lt_one hWitness hValPowLe ih) hb ih (hf n)
 
 open scoped Classical in
 private lemma xRep_galoisAction {F : Type} [Field F] (W : WeierstrassCurve F)
@@ -83,12 +83,12 @@ open scoped Classical in
 theorem sixth_power_inertia_congruence : InertiaScalarSixthPowerCongruence := by
   intro F _ _ W v δ p σ P c hWitness hΔ _ _ _ hδ hσ hP hX
   set W' := W.baseChange (AlgebraicClosure F) with hW'
-  have hDeltaAux : W'.Δ = algebraMap F _ W.Δ := by simp [W', WeierstrassCurve.baseChange]
+  have hDiscMap : W'.Δ = algebraMap F _ W.Δ := by simp [W', WeierstrassCurve.baseChange]
   have hb₂ : W'.b₂ = algebraMap F _ W.b₂ := by simp [W', WeierstrassCurve.baseChange]
   have hDeltaPowNe : δ ^ 12 ≠ 0 := by
-    rw [hδ, hDeltaAux]
+    rw [hδ, hDiscMap]
     exact (map_ne_zero _).mpr hΔ
-  have hDeltaNonneg : δ ^ 2 ≠ 0 := by
+  have hDeltaSqNeZero : δ ^ 2 ≠ 0 := by
     intro h0
     apply hDeltaPowNe
     rw [show 12 = 2 * 6 by norm_num, pow_mul, h0, zero_pow (by norm_num)]
@@ -99,9 +99,9 @@ theorem sixth_power_inertia_congruence : InertiaScalarSixthPowerCongruence := by
     | zero => simp
     | succ n ih =>
       rw [pow_succ, AlgEquiv.mul_apply, show σ (δ ^ 2) = η * δ ^ 2 from
-        (div_mul_cancel₀ _ hDeltaNonneg).symm, map_mul, ih, Finset.prod_range_succ]
+        (div_mul_cancel₀ _ hDeltaSqNeZero).symm, map_mul, ih, Finset.prod_range_succ]
       ring
-  have hfix : σ (δ ^ 12) = δ ^ 12 := by rw [hδ, hDeltaAux, AlgEquiv.commutes]
+  have hfix : σ (δ ^ 12) = δ ^ 12 := by rw [hδ, hDiscMap, AlgEquiv.commutes]
   have hEtaSix : η ^ 6 = 1 := by
     rw [hEtaDef2, div_pow, ← map_pow, ← pow_mul, show 2 * 6 = 12 from rfl, hfix, div_self hDeltaPowNe]
   have hη : v η ≤ 1 := by
@@ -114,17 +114,17 @@ theorem sixth_power_inertia_congruence : InertiaScalarSixthPowerCongruence := by
       36 * ((c ^ 6) • P).xRep 0 + 3 * W'.b₂ := by
     rw [x_rep_pow_smul_eq_galois_pow W σ P c hP 6, hb₂, map_add, map_mul, map_mul, AlgEquiv.commutes,
       map_ofNat, map_ofNat]
-  have hSigmaDeltaNe : (σ ^ 6) (δ ^ 2) ≠ 0 := (map_ne_zero _).mpr hDeltaNonneg
-  have hPowSucc : normalizedX W' δ ((c ^ 6) • P) =
+  have hSigmaDeltaNe : (σ ^ 6) (δ ^ 2) ≠ 0 := (map_ne_zero _).mpr hDeltaSqNeZero
+  have hNormalizedSmul : normalizedX W' δ ((c ^ 6) • P) =
       (σ ^ 6) (normalizedX W' δ P) * ∏ j ∈ Finset.range 6, (σ ^ j) η := by
     rw [show ∏ j ∈ Finset.range 6, (σ ^ j) η = (σ ^ 6) (δ ^ 2) / δ ^ 2 by
-      rw [hSigmaIter, mul_div_cancel_right₀ _ hDeltaNonneg]]
+      rw [hSigmaIter, mul_div_cancel_right₀ _ hDeltaSqNeZero]]
     simp only [normalizedX]
     rw [map_div₀, hN]
     field_simp
-  rw [hPowSucc]
-  have hSigmaX2 := inertia_congruence_pow hWitness hσ 6 _ hX
-  have h := abs_mul_sub_mul_lt_one hWitness (abs_le_one_of_sub_lt_one hWitness hX hSigmaX2) (by simp) hSigmaX2 hu
+  rw [hNormalizedSmul]
+  have hStep := inertia_congruence_pow hWitness hσ 6 _ hX
+  have h := abs_mul_sub_mul_lt_one hWitness (abs_le_one_of_sub_lt_one hWitness hX hStep) (by simp) hStep hu
   simpa using h
 
 end ArithmeticResults

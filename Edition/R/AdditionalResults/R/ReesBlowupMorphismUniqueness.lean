@@ -34,7 +34,7 @@ theorem spec_sections_hom_restrict {A : Type u} [CommRing A] {W : Scheme.{u}}
     (g : W ⟶ Spec (CommRingCat.of A)) {V V' : W.Opens} (hV : V' ≤ V) (r : A) :
     specSectionsHom g V' r =
       (W.presheaf.map (homOfLE hV).op).hom (specSectionsHom g V r) := by
-  have hMapEq12 : W.presheaf.map
+  have hRestrictEq : W.presheaf.map
         (homOfLE (le_top.trans (Scheme.Hom.preimage_top g).ge : V' ≤ g ⁻¹ᵁ ⊤)).op
       = W.presheaf.map
           (homOfLE (le_top.trans (Scheme.Hom.preimage_top g).ge : V ≤ g ⁻¹ᵁ ⊤)).op ≫
@@ -50,7 +50,7 @@ theorem spec_sections_hom_restrict {A : Type u} [CommRing A] {W : Scheme.{u}}
         = (g.app ⊤ ≫ W.presheaf.map
             (homOfLE (le_top.trans (Scheme.Hom.preimage_top g).ge : V ≤ g ⁻¹ᵁ ⊤)).op) ≫
           W.presheaf.map (homOfLE hV).op
-    rw [Category.assoc, ← hMapEq12]
+    rw [Category.assoc, ← hRestrictEq]
   exact congrArg
     (fun φ : Γ(Spec (CommRingCat.of A), (⊤ : (Spec (CommRingCat.of A)).Opens)) ⟶ Γ(W, V') =>
       φ.hom ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom r)) key
@@ -69,7 +69,7 @@ private theorem localization_mk_pow {A : Type u} [CommRing A] (S : Submonoid A) 
     Localization.mk x (1 : S) ^ n = Localization.mk (x ^ n) (1 : S) := by
   rw [Localization.mk_one_eq_algebraMap, Localization.mk_one_eq_algebraMap, map_pow]
 
-private theorem chart_ring_map_val {R : Type u} [CommRing R] (I : Ideal R) (a : ↥I) (r : R) :
+private theorem polynomial_map_val2 {R : Type u} [CommRing R] (I : Ideal R) (a : ↥I) (r : R) :
     (polynomialMap I a r).val =
       Localization.mk ((reesDegreeZeroEquiv I r : ↥(reesComponent I 0)) : ↥(reesAlgebra I))
         (1 : ↥(Submonoid.powers (reesGenerator I a))) := by
@@ -81,7 +81,7 @@ theorem exists_pow_mul_eq_rees_chart {R : Type u} [CommRing R] (I : Ideal R) (a 
     ∃ (n : ℕ) (r : R), z * polynomialMap I a (a : R) ^ n = polynomialMap I a r := by
   obtain ⟨k, hk⟩ := z.den_mem
   obtain ⟨s, hs, hnum⟩ := (mem_rees_component_iff_monomial I z.deg z.num).mp z.num_mem_deg
-  have hDenPolynomial : ((z.den : ↥(reesAlgebra I)) : Polynomial R)
+  have hDenEq : ((z.den : ↥(reesAlgebra I)) : Polynomial R)
       = Polynomial.monomial k ((a : R) ^ k) := by
     rw [← hk]
     simp [coe_rees_generator, Polynomial.monomial_pow]
@@ -92,28 +92,28 @@ theorem exists_pow_mul_eq_rees_chart {R : Type u} [CommRing R] (I : Ideal R) (a 
         = z.den * ((reesDegreeZeroEquiv I s : ↥(reesComponent I 0)) : ↥(reesAlgebra I)) := by
       apply Subtype.ext
       push_cast
-      rw [hnum, hDenPolynomial, hik, coe_rees_degree_zero_equiv, coe_rees_degree_zero_equiv,
+      rw [hnum, hDenEq, hik, coe_rees_degree_zero_equiv, coe_rees_degree_zero_equiv,
         ← Polynomial.C_pow, ← Polynomial.monomial_zero_left, ← Polynomial.monomial_zero_left,
         Polynomial.monomial_mul_monomial, Polynomial.monomial_mul_monomial, mul_comm]
     simp only [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_pow,
-      z.eq_num_div_den, chart_ring_map_val, localization_mk_pow, Localization.mk_mul, mul_one]
+      z.eq_num_div_den, polynomial_map_val2, localization_mk_pow, Localization.mk_mul, mul_one]
     rw [Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     exact ⟨1, by simpa using key⟩
   · refine ⟨0, 0, ?_⟩
     apply HomogeneousLocalization.val_injective
     have hak : (a : R) ^ k = 0 := by
       have h0 := (mem_rees_component_iff_coeff_zero I z.deg z.den).mp z.den_mem_deg k (Ne.symm hik)
-      rw [hDenPolynomial] at h0
+      rw [hDenEq] at h0
       simpa using h0
-    have hDenAux : (z.den : ↥(reesAlgebra I)) = 0 := by
+    have hDenZero : (z.den : ↥(reesAlgebra I)) = 0 := by
       apply Subtype.ext
-      rw [hDenPolynomial, hak]
+      rw [hDenEq, hak]
       simp
-    have hZeroMem : (0 : ↥(reesAlgebra I)) ∈ Submonoid.powers (reesGenerator I a) := ⟨k, hk.trans hDenAux⟩
+    have hZeroMem : (0 : ↥(reesAlgebra I)) ∈ Submonoid.powers (reesGenerator I a) := ⟨k, hk.trans hDenZero⟩
     simp only [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_pow,
-      z.eq_num_div_den, chart_ring_map_val, localization_mk_pow, Localization.mk_mul, mul_one]
+      z.eq_num_div_den, polynomial_map_val2, localization_mk_pow, Localization.mk_mul, mul_one]
     rw [Localization.mk_eq_mk_iff, Localization.r_iff_exists]
-    exact ⟨⟨0, hZeroMem⟩, by simp [hDenAux]⟩
+    exact ⟨⟨0, hZeroMem⟩, by simp [hDenZero]⟩
 
 def chartSectionsHom {R : Type u} [CommRing R] (I : Ideal R) {W : Scheme.{u}}
     (h : W ⟶ blowup I) (b : ↥I) (V : W.Opens)
@@ -164,7 +164,7 @@ private theorem mem_nonZeroDivisors_of_span_eq {B : Type u} [CommRing B] {s t : 
     (hs : s ∈ nonZeroDivisors B)
     (hst : Ideal.span ({s} : Set B) = Ideal.span ({t} : Set B)) :
     t ∈ nonZeroDivisors B := by
-  obtain ⟨hs1, hSqrtLe4⟩ := mem_nonZeroDivisors_iff.mp hs
+  obtain ⟨hs1, hsRight⟩ := mem_nonZeroDivisors_iff.mp hs
   have h1 : t ∈ Ideal.span ({s} : Set B) := by
     rw [hst]; exact Ideal.mem_span_singleton_self t
   have h2 : s ∈ Ideal.span ({t} : Set B) := by
@@ -178,8 +178,8 @@ private theorem mem_nonZeroDivisors_of_span_eq {B : Type u} [CommRing B] {s t : 
   have key : ∀ y : B, t * y = 0 → y = 0 := by
     intro y hy
     have h5 : s * (u * y) = 0 := by linear_combination hy + y * hu
-    have h6 : u * y = 0 := hs1 _ h5
-    linear_combination v * h6 - y * hvu
+    have huyZero : u * y = 0 := hs1 _ h5
+    linear_combination v * huyZero - y * hvu
   rw [mem_nonZeroDivisors_iff]
   exact ⟨key, fun y hy => key y (by rw [mul_comm]; exact hy)⟩
 
@@ -276,11 +276,11 @@ private theorem basicOpen_chart_ratio_le_range {R : Type u} [CommRing R] (I : Id
       ≤ chartInclusion I c ''ᵁ ⊤ := Scheme.basicOpen_le _ _
   obtain ⟨q, -, hq⟩ := hsub hp
   rw [← hq] at hp
-  have hTwoLe7 : q ∈ chartInclusion I c ⁻¹ᵁ
+  have hqMem : q ∈ chartInclusion I c ⁻¹ᵁ
       ((blowup I).basicOpen ((reesChartSectionsIso I c).hom.hom (chartRatio2 I c a))) := hp
-  rw [chart_preimage_basicOpen, ← hpre] at hTwoLe7
+  rw [chart_preimage_basicOpen, ← hpre] at hqMem
   rw [← hq]
-  exact hTwoLe7
+  exact hqMem
 
 private theorem basicOpen_chart_sections_hom {R : Type u} [CommRing R] (I : Ideal R) {W : Scheme.{u}}
     (h : W ⟶ blowup I) (c : ↥I) (V : W.Opens)
@@ -298,9 +298,9 @@ private theorem base_mem_range_of_ratio_basicOpen {R : Type u} [CommRing R]
     (hw : w ∈ W.basicOpen (chartSectionsHom I h c V hV (chartRatio2 I c a))) :
     h.base w ∈ (chartInclusion I a).opensRange := by
   rw [basicOpen_chart_sections_hom I h c V hV (chartRatio2 I c a)] at hw
-  have hWeightAux4 : h.base w ∈
+  have hBaseMem : h.base w ∈
       (blowup I).basicOpen ((reesChartSectionsIso I c).hom.hom (chartRatio2 I c a)) := hw.2
-  exact basicOpen_chart_ratio_le_range I c a hWeightAux4
+  exact basicOpen_chart_ratio_le_range I c a hBaseMem
 
 theorem base_mem_chart_range_of_principal {R : Type u} [CommRing R]
     (I : Ideal R) {W : Scheme.{u}} (h : W ⟶ blowup I)
@@ -311,59 +311,59 @@ theorem base_mem_chart_range_of_principal {R : Type u} [CommRing R]
         Ideal.span
           {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R)}) :
     h.base w ∈ (chartInclusion I a).opensRange := by
-  obtain ⟨V, hwV, hSpanIff⟩ := hex
+  obtain ⟨V, hwV, hVSpec⟩ := hex
   obtain ⟨c, hc⟩ := exists_chart_containing2 I (h.base w)
-  obtain ⟨affineOpen, g, hMemOpen4, hNonZeroDiv, hRepresentation9⟩ := hCartier2 w
-  have hwMemOpen : w ∈ ((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens) := by
+  obtain ⟨affineOpen, g, hMemOpen4, hgGen, hgLocal⟩ := hCartier2 w
+  have hwMem2 : w ∈ ((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens) := by
     refine ⟨hwV, ?_⟩
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact hc
-  obtain ⟨r, hRLe10, hwr⟩ := affineOpen.2.exists_basicOpen_le
-    (⟨w, hwMemOpen⟩ : ↥((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens)) hMemOpen4
+  obtain ⟨r, hrLe, hwr⟩ := affineOpen.2.exists_basicOpen_le
+    (⟨w, hwMem2⟩ : ↥((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens)) hMemOpen4
   have hBasicRAffine : IsAffineOpen (W.basicOpen r) := affineOpen.2.basicOpen r
-  have hVAux5 : W.basicOpen r ≤ (V : W.Opens) := le_trans hRLe10 inf_le_left
-  have hVc : W.basicOpen r ≤ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) := le_trans hRLe10 inf_le_right
+  have hBasicLe : W.basicOpen r ≤ (V : W.Opens) := le_trans hrLe inf_le_left
+  have hVc : W.basicOpen r ≤ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) := le_trans hrLe inf_le_right
   have hVU : W.basicOpen r ≤ (affineOpen : W.Opens) := W.basicOpen_le r
-  have hB9 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
+  have hMapIdeal3 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R)} := by
     have e1 := spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I)
       (⟨W.basicOpen r, hBasicRAffine⟩ : W.affineOpens)
     have e2 := comap_ideal_eq_span_generator I h c
       (⟨W.basicOpen r, hBasicRAffine⟩ : W.affineOpens) hVc
     exact e1.symm.trans e2
-  have hMulBound4 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
+  have hMapIdeal : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (a : R)} := by
     have e1 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens)) I
         = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R)} :=
-      (spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) V).symm.trans hSpanIff
-    rw [map_spec_sections_restrict I (h ≫ ReesBlowup.structureMap3 I) hVAux5, e1, Ideal.map_span,
-      Set.image_singleton, ← spec_sections_hom_restrict (h ≫ ReesBlowup.structureMap3 I) hVAux5 (a : R)]
-  have hPartition3 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
+      (spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) V).symm.trans hVSpec
+    rw [map_spec_sections_restrict I (h ≫ ReesBlowup.structureMap3 I) hBasicLe, e1, Ideal.map_span,
+      Set.image_singleton, ← spec_sections_hom_restrict (h ≫ ReesBlowup.structureMap3 I) hBasicLe (a : R)]
+  have hMapIdeal2 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r)) I
       = Ideal.span {(W.presheaf.map (homOfLE hVU).op).hom g} := by
     have e1 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (affineOpen : W.Opens)) I
         = Ideal.span {g} :=
-      (spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) affineOpen).symm.trans hRepresentation9
+      (spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) affineOpen).symm.trans hgLocal
     rw [map_spec_sections_restrict I (h ≫ ReesBlowup.structureMap3 I) hVU, e1, Ideal.map_span,
       Set.image_singleton]
   have hSectionC : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R)
       ∈ nonZeroDivisors ↥Γ(W, W.basicOpen r) :=
-    mem_nonZeroDivisors_of_span_eq (restrict_basicOpen_nonZeroDivisor affineOpen.2 r hNonZeroDiv hVU)
-      (hPartition3.symm.trans hB9)
-  have hAux : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (a : R)
+    mem_nonZeroDivisors_of_span_eq (restrict_basicOpen_nonZeroDivisor affineOpen.2 r hgGen hVU)
+      (hMapIdeal2.symm.trans hMapIdeal3)
+  have haImage : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (a : R)
       = chartSectionsHom I h c (W.basicOpen r) hVc (chartRatio2 I c a) *
         specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R) := by
     rw [← chart_sections_hom_ring_elem I h c (W.basicOpen r) hVc (a : R),
       ← chart_sections_hom_ring_elem I h c (W.basicOpen r) hVc (c : R), ← map_mul,
       chart_ring_map_eq_ratio_mul I c a]
-  have hMem37 : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R)
+  have hcImage : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R)
       ∈ Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (a : R)} := by
-    rw [← hMulBound4]
+    rw [← hMapIdeal]
     exact Ideal.mem_map_of_mem _ c.2
-  obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hMem37
+  obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hcImage
   have hnz := mem_nonZeroDivisors_iff.mp hSectionC
   have h1 : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen r) (c : R) *
       (1 - d * chartSectionsHom I h c (W.basicOpen r) hVc (chartRatio2 I c a)) = 0 := by
-    linear_combination -hd + d * hAux
+    linear_combination -hd + d * haImage
   have h2 : (1 : ↥Γ(W, W.basicOpen r)) -
       d * chartSectionsHom I h c (W.basicOpen r) hVc (chartRatio2 I c a) = 0 := hnz.1 _ h1
   have hunit : IsUnit (chartSectionsHom I h c (W.basicOpen r) hVc (chartRatio2 I c a)) :=
@@ -385,13 +385,13 @@ private theorem mem_chart_preimage_iff_principal {R : Type u} [CommRing R] (I : 
   constructor
   · intro hw
     have hw' : w ∈ ((h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) : W.Opens) : Set ↥W) := hw
-    obtain ⟨v, hWitness, hwV, hVLeRange⟩ :=
+    obtain ⟨v, hWitness, hwV, hvSubset⟩ :=
       (W.isBasis_affineOpens).exists_subset_of_mem_open hw'
         (TopologicalSpace.Opens.isOpen (h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤)))
-    obtain ⟨V, hNotSupp, rfl⟩ := hWitness
-    have hle : ((⟨V, hNotSupp⟩ : W.affineOpens) : W.Opens)
-        ≤ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := SetLike.coe_subset_coe.mp hVLeRange
-    exact ⟨⟨V, hNotSupp⟩, hwV, comap_ideal_eq_span_generator I h a ⟨V, hNotSupp⟩ hle⟩
+    obtain ⟨V, hVAffine, rfl⟩ := hWitness
+    have hle : ((⟨V, hVAffine⟩ : W.affineOpens) : W.Opens)
+        ≤ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := SetLike.coe_subset_coe.mp hvSubset
+    exact ⟨⟨V, hVAffine⟩, hwV, comap_ideal_eq_span_generator I h a ⟨V, hVAffine⟩ hle⟩
   · intro hex
     have hmem := base_mem_chart_range_of_principal I h hCartier2 w a hex
     rw [Scheme.Hom.image_top_eq_opensRange]
@@ -403,14 +403,14 @@ theorem chart_preimage_eq_of_comp_eq {R : Type u} [CommRing R] {I : Ideal R} {W 
     (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I)))
     (a : ↥I) :
     h₁ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) = h₂ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := by
-  have hIdealProperty : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₂ ≫ ReesBlowup.structureMap3 I)) := by
+  have hPrincipal : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₂ ≫ ReesBlowup.structureMap3 I)) := by
     rw [← he]
     exact hCartier2
   apply TopologicalSpace.Opens.ext
   apply Set.ext
   intro w
   have e1 := mem_chart_preimage_iff_principal I h₁ hCartier2 a w
-  have e2 := mem_chart_preimage_iff_principal I h₂ hIdealProperty a w
+  have e2 := mem_chart_preimage_iff_principal I h₂ hPrincipal a w
   rw [he] at e1
   exact e1.trans e2.symm
 
@@ -423,53 +423,53 @@ theorem exists_chart_affine_nonZeroDivisor {R : Type u} [CommRing R] (I : Ideal 
       specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (V : W.Opens) (a : R) ∈
         nonZeroDivisors ↥Γ(W, (V : W.Opens)) := by
   obtain ⟨a, ha⟩ := exists_chart_containing2 I (h.base w)
-  have hwMemPreimage : w ∈ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := by
+  have hwMem : w ∈ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := by
     have h1 := ha
     rw [← Scheme.Hom.image_top_eq_opensRange (chartInclusion I a)] at h1
     exact h1
-  obtain ⟨U, c, hMemOpen4, hSectionC, hIdealEq⟩ := hCartier2 w
-  have hAffine2 : IsAffineOpen (U : W.Opens) := U.2
-  obtain ⟨t, hLe2, hwt⟩ :=
-    hAffine2.exists_basicOpen_le (V := h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤)) ⟨w, hwMemPreimage⟩ hMemOpen4
-  have hLocalBound11 : w ∈ W.basicOpen t := hwt
-  have : IsLocalization.Away t ↥Γ(W, W.basicOpen t) := hAffine2.isLocalization_basicOpen t
+  obtain ⟨U, c, hMemOpen4, hSectionC, hgSpec⟩ := hCartier2 w
+  have hUAffine : IsAffineOpen (U : W.Opens) := U.2
+  obtain ⟨t, htLe, hwt⟩ :=
+    hUAffine.exists_basicOpen_le (V := h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤)) ⟨w, hwMem⟩ hMemOpen4
+  have hwBasic : w ∈ W.basicOpen t := hwt
+  have : IsLocalization.Away t ↥Γ(W, W.basicOpen t) := hUAffine.isLocalization_basicOpen t
   have hres : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t)
       = RingHom.comp (algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)))
           (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (U : W.Opens)) := by
     ext r
     exact spec_sections_hom_restrict (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen_le t) r
-  have hMapEq45 : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (U : W.Opens)) I
+  have hMapU : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (U : W.Opens)) I
       = Ideal.span {c} := by
     rw [← spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) U]
-    exact hIdealEq
-  have hIdealMap : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t)) I
+    exact hgSpec
+  have hMapBasic : Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t)) I
       = Ideal.span {algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c} := by
-    rw [hres, ← Ideal.map_map, hMapEq45, Ideal.map_span, Set.image_singleton]
+    rw [hres, ← Ideal.map_map, hMapU, Ideal.map_span, Set.image_singleton]
   have e1 : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal
-        ⟨W.basicOpen t, hAffine2.basicOpen t⟩
+        ⟨W.basicOpen t, hUAffine.basicOpen t⟩
       = Ideal.map (specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t)) I :=
-    spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) ⟨W.basicOpen t, hAffine2.basicOpen t⟩
+    spec_ideal_comap_ideal I (h ≫ ReesBlowup.structureMap3 I) ⟨W.basicOpen t, hUAffine.basicOpen t⟩
   have e2 : ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal
-        ⟨W.basicOpen t, hAffine2.basicOpen t⟩
+        ⟨W.basicOpen t, hUAffine.basicOpen t⟩
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t) (a : R)} :=
-    comap_ideal_eq_span_generator I h a ⟨W.basicOpen t, hAffine2.basicOpen t⟩ hLe2
-  have hSpan : Ideal.span {algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c}
+    comap_ideal_eq_span_generator I h a ⟨W.basicOpen t, hUAffine.basicOpen t⟩ htLe
+  have hSpanEq : Ideal.span {algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c}
       = Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t) (a : R)} :=
-    hIdealMap.symm.trans (e1.symm.trans e2)
-  have hMembership2 : algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c
+    hMapBasic.symm.trans (e1.symm.trans e2)
+  have hAlgMapEq : algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c
       ∈ Ideal.span {specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t) (a : R)} := by
-    rw [← hSpan]
+    rw [← hSpanEq]
     exact Ideal.mem_span_singleton_self _
-  obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hMembership2
-  have hRestrictC : algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c
+  obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hAlgMapEq
+  have hAlgMapEq2 : algebraMap (↥Γ(W, (U : W.Opens))) (↥Γ(W, W.basicOpen t)) c
       ∈ nonZeroDivisors ↥Γ(W, W.basicOpen t) :=
     IsLocalization.nonZeroDivisors_le_comap (Submonoid.powers t)
       ↥Γ(W, W.basicOpen t) hSectionC
   have hMulSectionA : d * specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t) (a : R)
       ∈ nonZeroDivisors ↥Γ(W, W.basicOpen t) := by
     rw [hd]
-    exact hRestrictC
-  exact ⟨a, ⟨W.basicOpen t, hAffine2.basicOpen t⟩, hLocalBound11, hLe2,
+    exact hAlgMapEq2
+  exact ⟨a, ⟨W.basicOpen t, hUAffine.basicOpen t⟩, hwBasic, htLe,
     (mul_mem_nonZeroDivisors.mp hMulSectionA).2⟩
 
 private theorem chart_sections_mul_pow_eq {R : Type u} [CommRing R] (I : Ideal R) {W : Scheme.{u}}
@@ -479,12 +479,12 @@ private theorem chart_sections_mul_pow_eq {R : Type u} [CommRing R] (I : Ideal R
     (hnr : z * polynomialMap I a (a : R) ^ n = polynomialMap I a r) :
     chartSectionsHom I h a V hV z * specSectionsHom (h ≫ ReesBlowup.structureMap3 I) V (a : R) ^ n
       = specSectionsHom (h ≫ ReesBlowup.structureMap3 I) V r := by
-  have hPowBound8 : chartSectionsHom I h a V hV (polynomialMap I a (a : R) ^ n)
+  have hPowEq : chartSectionsHom I h a V hV (polynomialMap I a (a : R) ^ n)
       = chartSectionsHom I h a V hV (polynomialMap I a (a : R)) ^ n :=
     map_pow (chartSectionsHom I h a V hV) (polynomialMap I a (a : R)) n
   have h0 : chartSectionsHom I h a V hV (z * polynomialMap I a (a : R) ^ n)
       = chartSectionsHom I h a V hV (polynomialMap I a r) := by rw [hnr]
-  rw [map_mul, hPowBound8, chart_sections_hom_ring_elem, chart_sections_hom_ring_elem] at h0
+  rw [map_mul, hPowEq, chart_sections_hom_ring_elem, chart_sections_hom_ring_elem] at h0
   exact h0
 
 private def affineOpenCoverOf {W : Scheme.{u}} (affineNbhd : ↥W → W.Opens)
@@ -515,11 +515,11 @@ private theorem fromSpec_comp_eq_of_nonZeroDivisor {R : Type u} [CommRing R] {I 
   have hcp : chartSectionsHom I h₁ a V hle = chartSectionsHom I h₂ a V hle₂ := by
     refine RingHom.ext fun z => ?_
     obtain ⟨n, r, hnr⟩ := exists_pow_mul_eq_rees_chart I a z
-    have k1_2 := chart_sections_mul_pow_eq I h₁ a V hle z n r hnr
-    have k2 := chart_sections_mul_pow_eq I h₂ a V hle₂ z n r hnr
-    rw [← he] at k2
-    exact (mul_cancel_right_mem_nonZeroDivisors (pow_mem hnzd n)).mp (k1_2.trans k2.symm)
-  have hCompatEq : (reesChartSectionsIso I a).hom ≫ h₁.appLE (chartInclusion I a ''ᵁ ⊤) V hle
+    have hChartLeft := chart_sections_mul_pow_eq I h₁ a V hle z n r hnr
+    have hChartRight := chart_sections_mul_pow_eq I h₂ a V hle₂ z n r hnr
+    rw [← he] at hChartRight
+    exact (mul_cancel_right_mem_nonZeroDivisors (pow_mem hnzd n)).mp (hChartLeft.trans hChartRight.symm)
+  have hCompEq : (reesChartSectionsIso I a).hom ≫ h₁.appLE (chartInclusion I a ''ᵁ ⊤) V hle
       = (reesChartSectionsIso I a).hom ≫ h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ :=
     CommRingCat.hom_ext hcp
   have happ : h₁.appLE (chartInclusion I a ''ᵁ ⊤) V hle
@@ -529,7 +529,7 @@ private theorem fromSpec_comp_eq_of_nonZeroDivisor {R : Type u} [CommRing R] {I 
             h₁.appLE (chartInclusion I a ''ᵁ ⊤) V hle := by
           rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
       _ = (reesChartSectionsIso I a).inv ≫ (reesChartSectionsIso I a).hom ≫
-            h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ := by rw [hCompatEq]
+            h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ := by rw [hCompEq]
       _ = h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ := by
           rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   have E₁ := IsAffineOpen.SpecMap_appLE_fromSpec h₁ hChartImageAffine hAffineBasic2 hle

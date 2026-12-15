@@ -114,19 +114,19 @@ private lemma IsAdmissibleFunction.inverse {f : ℂ → A} (hf : IsAdmissibleFun
     have := NormedRing.inverse_continuousAt u
     rw [hu'] at this
     exact this.comp_continuousWithinAt (hf.1 z hz)
-  have hDerivative : ∀ z ∈ ball (0 : ℂ) 1, HasDerivAt (fun w => Ring.inverse (f w))
+  have hInvDeriv : ∀ z ∈ ball (0 : ℂ) 1, HasDerivAt (fun w => Ring.inverse (f w))
       (-(Ring.inverse (f z) * deriv f z * Ring.inverse (f z))) z := fun z hz => by
     obtain ⟨u, hu'⟩ := hu z (ball_subset_closedBall hz)
     have hd := (hf.2.1.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
     have h0 := hasFDerivAt_ringInverse (𝕜 := ℂ) u
     rw [← Ring.inverse_unit u, hu'] at h0
     exact (h0.comp_hasDerivAt z hd).congr_deriv (by simp [ContinuousLinearMap.mulLeftRight_apply])
-  refine ⟨hcont, fun z hz => (hDerivative z hz).differentiableAt.differentiableWithinAt, ?_⟩
+  refine ⟨hcont, fun z hz => (hInvDeriv z hz).differentiableAt.differentiableWithinAt, ?_⟩
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_bound_of_continuousOn hcont
   refine integrableOn_deriv_sq_of_le (hf.2.2.const_mul (M ^ 4)) fun z hz => ?_
   have hzClosed2 := ball_subset_closedBall hz
   have hMNonneg28 : 0 ≤ M := (norm_nonneg _).trans (hM z hzClosed2)
-  rw [(hDerivative z hz).deriv, norm_neg]
+  rw [(hInvDeriv z hz).deriv, norm_neg]
   have h : ‖Ring.inverse (f z) * deriv f z * Ring.inverse (f z)‖ ≤ M * ‖deriv f z‖ * M := by
     refine (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_right (hM z hzClosed2) (norm_nonneg _))) (hM z hzClosed2) (norm_nonneg _) ?_)
@@ -174,11 +174,11 @@ private theorem exists_idempotent_trivialization (P : ℂ → A) (hP : IsAdmissi
     ((isCompact_closedBall (0 : ℂ) 1).uniformContinuousOn_of_continuous hP.1) (1 / K) (by positivity)
   obtain ⟨m, hm⟩ := exists_nat_gt (1 / δ)
   have hm0 : (0 : ℝ) < m := (by positivity : (0 : ℝ) < 1 / δ).trans hm
-  have hmDelta : 1 / (m : ℝ) < δ := by
+  have hInvLt : 1 / (m : ℝ) < δ := by
     rw [div_lt_iff₀ hm0]; rw [div_lt_iff₀ hδ] at hm; linarith
   set t : ℕ → ℝ := fun i => min (i / m) 1 with htDef
-  have hPos12 : ∀ i, 0 ≤ t i := fun i => le_min (by positivity) zero_le_one
-  have htLower : ∀ i, t i ≤ 1 := fun i => min_le_right _ _
+  have htNonneg : ∀ i, 0 ≤ t i := fun i => le_min (by positivity) zero_le_one
+  have htLeOne : ∀ i, t i ≤ 1 := fun i => min_le_right _ _
   have hStepSize : ∀ i, |t (i + 1) - t i| ≤ 1 / m := fun i => by
     refine (abs_min_sub_min_le_max _ _ _ _).trans ?_
     simp only [sub_self, abs_zero]
@@ -187,17 +187,17 @@ private theorem exists_idempotent_trivialization (P : ℂ → A) (hP : IsAdmissi
     rw [← sub_div, Nat.cast_succ, add_sub_cancel_left, abs_of_pos (by positivity)]
   have hmem : ∀ i, ∀ z ∈ closedBall (0 : ℂ) 1, (t i : ℂ) * z ∈ closedBall (0 : ℂ) 1 := fun i z hz => by
     rw [mem_closedBall_zero_iff] at hz ⊢
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hPos12 i)]
-    nlinarith [hPos12 i, htLower i, norm_nonneg z]
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (htNonneg i)]
+    nlinarith [htNonneg i, htLeOne i, norm_nonneg z]
   set Q : ℕ → ℂ → A := fun i z => P (t i * z) with hQEq2
   set T : ℕ → ℂ → A := fun i z => Q (i + 1) z * Q i z + (1 - Q (i + 1) z) * (1 - Q i z)
-  have hNonvan : ∀ i, IsAdmissibleFunction (Q i) := fun i => hP.comp_mul2 (hPos12 i) (htLower i)
-  have hIdem6 : ∀ i, ∀ z ∈ closedBall (0 : ℂ) 1, Q i z * Q i z = Q i z := fun i z hz => hIdempotent3 _ (hmem i z hz)
-  have hNonvanT : ∀ i, IsAdmissibleFunction (T i) := fun i =>
+  have hNonvan : ∀ i, IsAdmissibleFunction (Q i) := fun i => hP.comp_mul2 (htNonneg i) (htLeOne i)
+  have hQIdem : ∀ i, ∀ z ∈ closedBall (0 : ℂ) 1, Q i z * Q i z = Q i z := fun i z hz => hIdempotent3 _ (hmem i z hz)
+  have hTSmooth : ∀ i, IsAdmissibleFunction (T i) := fun i =>
     ((hNonvan (i + 1)).mul (hNonvan i)).add
       (((sobolevDisk_const 1).sub2 (hNonvan (i + 1))).mul ((sobolevDisk_const 1).sub2 (hNonvan i)))
-  have hUnit7 : ∀ i, ∀ z ∈ closedBall (0 : ℂ) 1, IsUnit (T i z) := fun i z hz => by
-    refine isUnit_conjugator_of_close (hIdem6 i z hz) (K := K) ?_ ?_
+  have hTUnit : ∀ i, ∀ z ∈ closedBall (0 : ℂ) 1, IsUnit (T i z) := fun i z hz => by
+    refine isUnit_conjugator_of_close (hQIdem i z hz) (K := K) ?_ ?_
     · have := hM _ (hmem i z hz)
       simp only [hQEq2, hKDef7]
       linarith [le_abs_self M]
@@ -206,7 +206,7 @@ private theorem exists_idempotent_trivialization (P : ℂ → A) (hP : IsAdmissi
         rw [mem_closedBall_zero_iff] at hz
         calc |t (i + 1) - t i| * ‖z‖ ≤ 1 / m * 1 :=
               mul_le_mul (hStepSize i) hz (norm_nonneg _) (by positivity)
-          _ < δ := by rw [mul_one]; exact hmDelta
+          _ < δ := by rw [mul_one]; exact hInvLt
       have := hunif _ (hmem (i + 1) z hz) _ (hmem i z hz) hd
       rw [dist_eq_norm, ← norm_neg, neg_sub] at this
       calc ‖Q i z - Q (i + 1) z‖ * K < 1 / K * K := mul_lt_mul_of_pos_right this hK
@@ -219,9 +219,9 @@ private theorem exists_idempotent_trivialization (P : ℂ → A) (hP : IsAdmissi
       refine ⟨sobolevDisk_const 1, fun z _ => ⟨isUnit_one, ?_⟩⟩
       simp [partialProduct2, hQEq2, htDef]
     | succ i ih =>
-      refine ⟨(hNonvanT i).mul ih.1, fun z hz => ⟨(hUnit7 i z hz).mul (ih.2 z hz).1, ?_⟩⟩
+      refine ⟨(hTSmooth i).mul ih.1, fun z hz => ⟨(hTUnit i z hz).mul (ih.2 z hz).1, ?_⟩⟩
       simp only [partialProduct2]
-      rw [← mul_assoc, idempotent_intertwine (hIdem6 i z hz) (hIdem6 (i + 1) z hz), mul_assoc, (ih.2 z hz).2,
+      rw [← mul_assoc, idempotent_intertwine (hQIdem i z hz) (hQIdem (i + 1) z hz), mul_assoc, (ih.2 z hz).2,
         mul_assoc]
   refine ⟨partialProduct2 T m, fun z => Ring.inverse (partialProduct2 T m z), (hchain m).1,
     (hchain m).1.inverse fun z hz => ((hchain m).2 z hz).1, fun z hz => ⟨?_, ?_⟩⟩

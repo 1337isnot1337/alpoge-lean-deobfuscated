@@ -109,28 +109,28 @@ theorem differential_base_change {x : K} (hx : Transcendental F x) (f : K) :
     algebraMap K L (derivativeWrt F x f) = derivativeWrt k (algebraMap K L x) (algebraMap K L f) := by
   have hsep := separating_of_transcendental_map k L hx
   have := finite_dimensional_over_simple_adjoin k L hx
-  set hDepL := derivativeWrt k (algebraMap K L x)
+  set xImg := derivativeWrt k (algebraMap K L x)
   obtain ⟨act, hact⟩ := exists_extended_automorphism_action F K k L
-  have hfix (f : K) : ∃ g : K, algebraMap K L g = hDepL (algebraMap K L f) := by
+  have hfix (f : K) : ∃ g : K, algebraMap K L g = xImg (algebraMap K L f) := by
     refine (fixed_iff_mem_algebraMap_range hact).1 fun s => ?_
     set φ := act s
     have hφ (c : k) : φ.symm (algebraMap k L c) = algebraMap k L (s.symm c) :=
       φ.injective (by rw [AlgEquiv.apply_symm_apply, hact, AlgEquiv.apply_symm_apply])
     have hφ' (c : k) : φ (algebraMap k L c) = algebraMap k L (s c) := hact s c
     let d' : Derivation k L L := Derivation.mk'
-      { toFun := fun u => φ (hDepL (φ.symm u))
+      { toFun := fun u => φ (xImg (φ.symm u))
         map_add' := fun u v => by simp
         map_smul' := fun c u => by
           simp [Algebra.smul_def, hφ, hφ', Derivation.leibniz] }
       (fun a b => by simp [Derivation.leibniz, smul_eq_mul])
-    have h1 : d' = hDepL := by
+    have h1 : d' = xImg := by
       have h0 : d' (algebraMap K L x) = 1 := by
-        simp [d', AlgEquiv.commutes, hDepL, derivative_self hsep]
+        simp [d', AlgEquiv.commutes, xImg, derivative_self hsep]
       rw [derivation_eq_smul_derivative hsep d', h0, one_smul]
-    have h2 : d' (algebraMap K L f) = hDepL (algebraMap K L f) := by rw [h1]
+    have h2 : d' (algebraMap K L f) = xImg (algebraMap K L f) := by rw [h1]
     simpa [d', AlgEquiv.commutes] using h2
   choose g hg using hfix
-  have hc (c : F) : hDepL (algebraMap K L (algebraMap F K c)) = 0 := by
+  have hc (c : F) : xImg (algebraMap K L (algebraMap F K c)) = 0 := by
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply F k L, Derivation.map_algebraMap]
   let D : Derivation F K K := Derivation.mk'
     { toFun := g
@@ -138,7 +138,7 @@ theorem differential_base_change {x : K} (hx : Transcendental F x) (f : K) :
       map_smul' := fun c a => (algebraMap K L).injective (by
         simp [hg, Algebra.smul_def, Derivation.leibniz, hc]) }
     (fun a b => (algebraMap K L).injective (by simp [hg, Derivation.leibniz, smul_eq_mul]))
-  have hD : D x = 1 := (algebraMap K L).injective (by simp [D, hg, hDepL, derivative_self hsep])
+  have hD : D x = 1 := (algebraMap K L).injective (by simp [D, hg, xImg, derivative_self hsep])
   have hex : ∃ d : Derivation F K K, d x = 1 := ⟨D, hD⟩
   have hdx : derivativeWrt F x = D := by
     rw [derivativeWrt, dite_eq_left_of_eq_true (eq_true hex)]
@@ -161,11 +161,11 @@ theorem mem_regularFunctions_change_parameter {x z : K} (hx : Transcendental F x
   rcases eq_or_ne (algebraMap K L h) 0 with h0 | h0
   · rw [h0, zero_mul]
     exact iff_of_true (zero_mem _) (zero_mem _)
-  have hOneLe12 : b ^ n ≠ 0 := pow_ne_zero _ hb
+  have hbPowNeZero : b ^ n ≠ 0 := pow_ne_zero _ hb
   have e1 : principalDivisorOfFunction k (b ^ n) = (n : ℤ) • principalDivisorOfFunction k b := by rw [← zpow_natCast, principal_divisor_zpow]
   have e2 : principalDivisorOfFunction k b⁻¹ = -principalDivisorOfFunction k b := by rw [← zpow_neg_one, principal_divisor_zpow, neg_one_smul]
   unfold pluricanonicalSpace
-  rw [mem_riemann_roch_iff_effective h0, mem_riemann_roch_iff_effective (mul_ne_zero h0 hOneLe12), principal_divisor_mul h0 hOneLe12, differentialDivisor_change hxs hzs,
+  rw [mem_riemann_roch_iff_effective h0, mem_riemann_roch_iff_effective (mul_ne_zero h0 hbPowNeZero), principal_divisor_mul h0 hbPowNeZero, differentialDivisor_change hxs hzs,
     eq_inv_of_mul_eq_one_right hab, e1, e2, smul_add, smul_neg, add_add_add_comm, add_neg_cancel, add_zero]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

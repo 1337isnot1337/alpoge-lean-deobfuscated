@@ -56,11 +56,11 @@ theorem field {F K : Type} [Field F] [Field K] [Algebra F K] {φ : K} (G : Auxil
   have := hA.fraction
   let gp := genericPoint (Spec (.of (integralClosureAdjoin F φ)))
   have hgp : G.a gp = genericPoint G.X := genericPoint_eq_of_isOpenImmersion G.a
-  have homogeneous_eq_span_variable_pow : G.a gp ⤳ genericPoint G.X := hgp ▸ specializes_rfl
-  have : IsIso (G.X.presheaf.stalkSpecializes homogeneous_eq_span_variable_pow) :=
+  have hSpecializes : G.a gp ⤳ genericPoint G.X := hgp ▸ specializes_rfl
+  have : IsIso (G.X.presheaf.stalkSpecializes hSpecializes) :=
     (G.X.presheaf.stalkCongr (.of_eq hgp.symm)).isIso_hom
   let ψ : G.X.functionField ⟶ (Spec (.of (integralClosureAdjoin F φ))).functionField :=
-    G.X.presheaf.stalkSpecializes homogeneous_eq_span_variable_pow ≫ G.a.stalkMap gp
+    G.X.presheaf.stalkSpecializes hSpecializes ≫ G.a.stalkMap gp
   let e1 : G.X.functionField ≃+* (Spec (.of (integralClosureAdjoin F φ))).functionField :=
     (asIso ψ).commRingCatIsoToRingEquiv
   have : IsDomain (CommRingCat.of (integralClosureAdjoin F φ)) := inferInstanceAs (IsDomain (integralClosureAdjoin F φ))
@@ -94,17 +94,17 @@ theorem field {F K : Type} [Field F] [Field K] [Algebra F K] {φ : K} (G : Auxil
 end SmoothCurveOfIntegralClosureModel
 
 theorem smooth_curve_of_integral_closure : ModelAssemblyOfSmoothCharts := by
-  intro hE hPairs hReductionInput4 hSR hG3 hIdealMem F K _ _ _ _ φ G hK hφ
+  intro hE hPairs hReductionInput hSR hG hIdealMem F K _ _ _ _ φ G hK hφ
   have hV : IsOneVariableFunctionField F K := hK.1
-  have hPhiNonneg : φ ≠ 0 := hφ.ne_zero
-  have hVanish4 : Transcendental F φ⁻¹ := fun h => hφ (by simpa using h.inv)
-  have hcov := (hReductionInput4 F K hV φ hφ).1
+  have hPhiNe : φ ≠ 0 := hφ.ne_zero
+  have hInvTransc : Transcendental F φ⁻¹ := fun h => hφ (by simpa using h.inv)
+  have hcov := (hReductionInput F K hV φ hφ).1
   have hfin : ∀ ψ ∈ ({φ, φ⁻¹} : Set K), Module.Finite (Algebra.adjoin F {ψ})
       (integralClosure (Algebra.adjoin F {ψ}) K) := by
     rintro ψ (rfl | rfl)
     · exact (hE.closure F K _ hφ ((hPairs F K hV).1 _ hφ)).1
-    · exact (hE.closure F K _ hVanish4 ((hPairs F K hV).1 _ hVanish4)).1
-  have : AlgebraicGeometry.IsProper G.t := (hG3 F K φ G hPhiNonneg).1 hfin
+    · exact (hE.closure F K _ hInvTransc ((hPairs F K hV).1 _ hInvTransc)).1
+  have : AlgebraicGeometry.IsProper G.t := (hG F K φ G hPhiNe).1 hfin
   have : AlgebraicGeometry.SmoothOfRelativeDimension 1 G.t :=
     SmoothCurveOfIntegralClosureModel.contDiff_mollify G (hSR F K hV _ hcov.1).2 (hSR F K hV _ hcov.2.1).2
   have : AlgebraicGeometry.GeometricallyIntegral G.t := hIdealMem F K φ G hK hφ

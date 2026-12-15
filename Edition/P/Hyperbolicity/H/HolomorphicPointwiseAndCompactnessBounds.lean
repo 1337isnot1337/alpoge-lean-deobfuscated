@@ -17,8 +17,8 @@ open ComplexBranchEstimates.holomorphicMeanValueAndMontel in
 private theorem analyticOnNhd_of_differentiableOn4 {n : ℕ} {Ω : Set (ComplexVec n)} (hOpen26 : IsOpen Ω)
     {f : ComplexVec n → ℂ} (hf : DifferentiableOn ℂ f Ω) : AnalyticOnNhd ℂ f Ω := by
   intro y hy
-  obtain ⟨R, hR, hRAux10⟩ := nhds_basis_closedBall.mem_iff.1 (hOpen26.mem_nhds hy)
-  have hd := hf.mono hRAux10
+  obtain ⟨R, hR, hBallSubset⟩ := nhds_basis_closedBall.mem_iff.1 (hOpen26.mem_nhds hy)
+  have hd := hf.mono hBallSubset
   exact AnalyticityFromTorusRepresentation.analyticOnNhd_of_torus_representation hR hd.continuousOn
     (fun z hz => PolydiscCauchyIntegralFormula.eq_cauchy_torus_integral hR hd hz) y (mem_ball_self hR)
 

@@ -30,8 +30,8 @@ end LowDegreeRadicalBound
 
 open LowDegreeRadicalBound in
 theorem low_degree_radical_bound : LowDegreeRadicalBound := by
-  intro f hd n a b hNonzero
-  have hb : b ≠ 0 := (mul_ne_zero_iff.mp hNonzero).1
+  intro f hd n a b hab
+  have hb : b ≠ 0 := (mul_ne_zero_iff.mp hab).1
   calc max |(a : ℝ)| |(b : ℝ)| ^ ((f.natDegree : ℝ) - 1 - 1 / ((n : ℝ) + 1)) ≤ 1 :=
         Real.rpow_le_one_of_one_le_of_nonpos (one_le_max_abs_of_ne_zero hb) (height_exponent_nonpos hd n)
     _ ≤ _ := one_le_naturalRadical3 _

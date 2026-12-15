@@ -52,14 +52,14 @@ private theorem differential_repr_of_mem [CharZero k] {O : ValuationSubring K}
       y⁻¹ • KaehlerDifferential.D k K t = c • KaehlerDifferential.D k K u := by
   by_cases hyi : y⁻¹ ∈ O
   · exact ⟨y⁻¹, hyi, t, ht, mul_mem ht hyi, rfl⟩
-  have hY5 : y ∈ O := (O.mem_or_inv_mem y).resolve_right hyi
+  have hyMem : y ∈ O := (O.mem_or_inv_mem y).resolve_right hyi
   obtain ⟨A, B, hAB⟩ : IsCoprime f (derivative f) := PerfectField.separable_iff_squarefree.2 hf
   have hABt := congrArg (aeval t) hAB
   rw [map_add, map_mul, map_mul, map_one] at hABt
-  have hAAux5 : O.valuation (aeval t A * aeval t f) < 1 := by
+  have hValLt : O.valuation (aeval t A * aeval t f) < 1 := by
     rw [map_mul, ← hy, map_pow]
     exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring6 hk ht A))).trans_lt
-      (pow_lt_one₀ zero_le (valuation_lt_one_of_inv_not_mem2 hY5 hyi) two_ne_zero)
+      (pow_lt_one₀ zero_le (valuation_lt_one_of_inv_not_mem2 hyMem hyi) two_ne_zero)
   have he : O.valuation (aeval t B * aeval t (derivative f)) = 1 := by
     refine (O.valuation.map_eq_of_sub_lt ?_).trans (map_one _)
     rwa [map_one, show aeval t B * aeval t (derivative f) - 1 = -(aeval t A * aeval t f) by
@@ -71,7 +71,7 @@ private theorem differential_repr_of_mem [CharZero k] {O : ValuationSubring K}
       add_smul]
   have hc : 2 * aeval t B * (aeval t B * aeval t (derivative f))⁻¹ ∈ O :=
     mul_mem (mul_mem (by simp) (aeval_mem_valuation_subring6 hk ht B)) (inv_mem_of_valuation_eq_one he)
-  refine ⟨_, hc, y, hY5, mul_mem ht hc, ?_⟩
+  refine ⟨_, hc, y, hyMem, mul_mem ht hc, ?_⟩
   rw [← inv_smul_smul₀ he0 (KaehlerDifferential.D k K t), hD, smul_smul, smul_smul]
   congr 1
   field_simp
@@ -81,42 +81,42 @@ private theorem differential_repr_of_not_mem {O : ValuationSubring K}
     (hy : y ^ 2 = aeval t f) (ht : t ∉ O) : ∃ c ∈ O, ∃ u ∈ O, t * c ∈ O ∧
       y⁻¹ • KaehlerDifferential.D k K t = c • KaehlerDifferential.D k K u := by
   have hu : t⁻¹ ∈ O := (O.mem_or_inv_mem t).resolve_left ht
-  have hPos12 : t ≠ 0 := by rintro rfl; exact ht O.zero_mem
-  have hfNeZero2 : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hf)
-  have hWeightAux4 : (y * t⁻¹ ^ 3) ^ 2 = aeval t⁻¹ (reflect 6 f) := by
-    rw [← IntegralBasisCharts.aeval_mul_inv_pow_eq_aeval_reflect3 hPos12 hf.le, ← hy]
+  have htNe : t ≠ 0 := by rintro rfl; exact ht O.zero_mem
+  have hLeadNe : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hf)
+  have hReflectEq : (y * t⁻¹ ^ 3) ^ 2 = aeval t⁻¹ (reflect 6 f) := by
+    rw [← IntegralBasisCharts.aeval_mul_inv_pow_eq_aeval_reflect3 htNe hf.le, ← hy]
     ring
-  have hRevSub : aeval t⁻¹ (reflect 6 f) - algebraMap k K f.leadingCoeff =
+  have hReflectSub : aeval t⁻¹ (reflect 6 f) - algebraMap k K f.leadingCoeff =
       t⁻¹ * aeval t⁻¹ (reflect 6 f).divX := by
     conv_lhs => rw [← X_mul_divX_add (reflect 6 f)]
     simp [coeff_reflect, leadingCoeff, hf]
   have hR : O.valuation (aeval t⁻¹ (reflect 6 f)) = 1 := by
-    refine (O.valuation.map_eq_of_sub_lt ?_).trans (valuation_algebra_map_eq_one_of_mem hk hfNeZero2)
-    rw [hRevSub, map_mul, valuation_algebra_map_eq_one_of_mem hk hfNeZero2]
+    refine (O.valuation.map_eq_of_sub_lt ?_).trans (valuation_algebra_map_eq_one_of_mem hk hLeadNe)
+    rw [hReflectSub, map_mul, valuation_algebra_map_eq_one_of_mem hk hLeadNe]
     exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring6 hk hu _))).trans_lt
       (valuation_lt_one_of_inv_not_mem2 hu (by rwa [inv_inv]))
   have hw : (y * t⁻¹ ^ 3)⁻¹ ∈ O := by
     rw [← O.valuation_le_one_iff]
     refine (pow_le_one_iff two_ne_zero).1 ?_
-    rw [← map_pow, inv_pow, hWeightAux4, map_inv₀, hR, inv_one]
-  have hDNe : KaehlerDifferential.D k K t = (-t ^ 2) • KaehlerDifferential.D k K t⁻¹ := by
-    rw [Derivation.leibniz_inv, smul_smul, neg_mul_neg, ← mul_pow, mul_inv_cancel₀ hPos12, one_pow,
+    rw [← map_pow, inv_pow, hReflectEq, map_inv₀, hR, inv_one]
+  have hDtEq : KaehlerDifferential.D k K t = (-t ^ 2) • KaehlerDifferential.D k K t⁻¹ := by
+    rw [Derivation.leibniz_inv, smul_smul, neg_mul_neg, ← mul_pow, mul_inv_cancel₀ htNe, one_pow,
       one_smul]
   refine ⟨-(t⁻¹ * (y * t⁻¹ ^ 3)⁻¹), neg_mem (mul_mem hu hw), t⁻¹, hu, ?_, ?_⟩
-  · rw [mul_neg, ← mul_assoc, mul_inv_cancel₀ hPos12, one_mul]
+  · rw [mul_neg, ← mul_assoc, mul_inv_cancel₀ htNe, one_mul]
     exact neg_mem hw
-  · rw [hDNe, smul_smul]
+  · rw [hDtEq, smul_smul]
     congr 1
     field_simp
 
 theorem sextic_differentials_regular : SexticRegularDifferentials := by
-  intro k K _ _ _ _ f t y hf hdeg hy hy0
+  intro k K _ _ _ _ f t y hf htHyp hy hy0
   have key (O : ValuationSubring K) (hk : ∀ c : k, algebraMap k K c ∈ O) :
       ∃ c ∈ O, ∃ u ∈ O, t * c ∈ O ∧
         y⁻¹ • KaehlerDifferential.D k K t = c • KaehlerDifferential.D k K u := by
     by_cases ht : t ∈ O
     · exact differential_repr_of_mem hk hf hy hy0 ht
-    · exact differential_repr_of_not_mem hk hdeg hy ht
+    · exact differential_repr_of_not_mem hk htHyp hy ht
   constructor <;> simp only [Curves2.IsRegularDifferentialCoeff, regularDifferentials, Submodule.mem_iInf] <;> intro O hk <;>
     obtain ⟨c, hc, u, hu, htc, h⟩ := key O hk <;> apply Submodule.subset_span
   · exact ⟨c, hc, u, hu, h⟩

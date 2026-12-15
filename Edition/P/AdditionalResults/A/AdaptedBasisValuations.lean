@@ -136,15 +136,15 @@ variable {k Ω R ι : Type} [Field k] [Field Ω] [Field R] [Algebra k Ω] [Algeb
 theorem up (x : ι → O) (h : AlgebraicIndependent (ResidueField valSubring3) (algebraMap O (ResidueField O) ∘ x)) :
     AlgebraicIndependent Ω (algebraMap O R ∘ x) := by
   refine algebraicIndependent_iff.2 fun P e => by_contra fun n => ?_
-  obtain ⟨a, ha, hMax2⟩ := P.support.exists_max_image (fun α => valSubring3.valuation (P.coeff α)) (support_nonempty.2 n)
+  obtain ⟨a, ha, hMax⟩ := P.support.exists_max_image (fun α => valSubring3.valuation (P.coeff α)) (support_nonempty.2 n)
   have c := mem_support_iff.1 ha
   obtain ⟨Q, hQ⟩ := exists_map_eq_of_coeff_mem_range4 (algebraMap valSubring3 Ω) (C (P.coeff a)⁻¹ * P) fun α => by
     rw [coeff_C_mul]
     by_cases m : α ∈ P.support
-    · obtain ⟨b, hb⟩ := (valSubring3.valuation_le_iff _ _).1 (hMax2 α m)
+    · obtain ⟨b, hb⟩ := (valSubring3.valuation_le_iff _ _).1 (hMax α m)
       exact ⟨b, by rw [← hb, mul_comm (b : Ω), inv_mul_cancel_left₀ c]; rfl⟩
     · exact ⟨0, by rw [notMem_support_iff.1 m, mul_zero, map_zero]⟩
-  have hFirstProduct : Q.coeff a = 1 := Subtype.ext (by
+  have hCoeffOne : Q.coeff a = 1 := Subtype.ext (by
     show algebraMap valSubring3 Ω _ = 1
     rw [← coeff_map, hQ, coeff_C_mul, inv_mul_cancel₀ c])
   have q0 : aeval x Q = 0 := Subtype.ext (by
@@ -153,7 +153,7 @@ theorem up (x : ι → O) (h : AlgebraicIndependent (ResidueField valSubring3) (
   have := algebraicIndependent_iff.1 h (map (algebraMap valSubring3 (ResidueField valSubring3)) Q) (by
     rw [aeval_map_algebraMap, aeval_algebraMap_apply, q0, map_zero])
   have := congrArg (fun P => P.coeff a) this
-  simp only [coeff_map, hFirstProduct, map_one] at this
+  simp only [coeff_map, hCoeffOne, map_one] at this
   exact one_ne_zero (this.trans (by simp))
 
 theorem algebraMap_coe_eq (a : valSubring3) : (algebraMap valSubring3 O a : R) = algebraMap Ω R a := (IsScalarTower.algebraMap_apply valSubring3 O R a).symm
@@ -161,7 +161,7 @@ theorem algebraMap_coe_eq (a : valSubring3) : (algebraMap valSubring3 O a : R) =
 theorem exists_uniformizer_of_not_mem [IsDiscreteValuationRing O] (t : Ω) (ht : t ∉ valSubring3) : ∃ π : valSubring3, (π : Ω) ≠ 0 ∧ valSubring3.valuation π < 1 ∧
     O.valuation (algebraMap Ω R π) < 1 ∧ ∀ a, valSubring3.valuation a < 1 → valSubring3.valuation a ≤ valSubring3.valuation π := by
   have t0 : t ≠ 0 := fun e => ht (e ▸ zero_mem valSubring3)
-  obtain ⟨π, ⟨p0, p1⟩, combinedGeneratorSystem⟩ := (InvImage.wf (algebraMap valSubring3 O) wellFounded_dvdNotUnit).has_min
+  obtain ⟨π, ⟨p0, p1⟩, hMinimal⟩ := (InvImage.wf (algebraMap valSubring3 O) wellFounded_dvdNotUnit).has_min
     {x : valSubring3 | (x : Ω) ≠ 0 ∧ ¬IsUnit x} ⟨⟨t⁻¹, (valSubring3.mem_or_inv_mem t).resolve_left ht⟩, inv_ne_zero t0, fun e => by
       have := (valSubring3.valuation_eq_one_iff _).1 e
       rw [map_inv₀, inv_eq_one] at this
@@ -175,7 +175,7 @@ theorem exists_uniformizer_of_not_mem [IsDiscreteValuationRing O] (t : Ω) (ht :
     exact not_lt_zero g
   obtain ⟨c, hc⟩ := (valSubring3.valuation_le_iff _ _).1 g.le
   lift a to valSubring3 using (valSubring3.valuation_le_one_iff _).1 ha.le
-  refine combinedGeneratorSystem a ⟨a0, (valSubring3.valuation_lt_one_iff a).2 ha⟩ ⟨fun e => a0 ?_, algebraMap valSubring3 O c, fun e => g.ne ?_, ?_⟩
+  refine hMinimal a ⟨a0, (valSubring3.valuation_lt_one_iff a).2 ha⟩ ⟨fun e => a0 ?_, algebraMap valSubring3 O c, fun e => g.ne ?_, ?_⟩
   · have := algebraMap_coe_eq (O := O) a
     rw [e] at this
     exact (map_eq_zero _).1 this.symm
@@ -195,14 +195,14 @@ theorem normalize_with_positions [IsDiscreteValuationRing O] [Algebra k valSubri
         valSubring3.valuation (aeval u₀ P) = 1) ∧ (u₀ i₀ ≠ 0 ∧ valSubring3.valuation (u₀ i₀) < 1 ∧
           ∀ a, valSubring3.valuation a < 1 → valSubring3.valuation a ≤ valSubring3.valuation (u₀ i₀)) ∧ IsTranscendenceBasis Ω w := by
   classical
-  obtain ⟨π, p0, p1, p2, hStep16⟩ := exists_uniformizer_of_not_mem (O := O) s hs
+  obtain ⟨π, p0, p1, p2, hPiProp⟩ := exists_uniformizer_of_not_mem (O := O) s hs
   obtain ⟨A, a, ta⟩ := exists_isTranscendenceBasis' k (ResidueField valSubring3)
   obtain ⟨B, b, tb⟩ := exists_isTranscendenceBasis' (ResidueField valSubring3) (ResidueField O)
   choose x hx using fun j => residue_surjective (a j)
   choose y hy using fun j => residue_surjective (b j)
   obtain rfl : algebraMap valSubring3 (ResidueField valSubring3) ∘ x = a := funext hx
   obtain rfl : algebraMap O (ResidueField O) ∘ y = b := funext hy
-  have hrZeroCond := (residue_algIndependent_iff_valuation_one x).1 ta.1
+  have hIndep := (residue_algIndependent_iff_valuation_one x).1 ta.1
   have r1 := (residue_algIndependent_iff_valuation_one (k := k) (Sum.elim y (algebraMap valSubring3 O ∘ x))).1 (by
     convert ta.1.sumElim_comp tb.1 using 1
     funext j
@@ -211,9 +211,9 @@ theorem normalize_with_positions [IsDiscreteValuationRing O] [Algebra k valSubri
     · exact (IsScalarTower.algebraMap_apply valSubring3 O (ResidueField O) (x j)).symm.trans
         (IsScalarTower.algebraMap_apply valSubring3 (ResidueField valSubring3) (ResidueField O) (x j)))
   let v : Option A → Ω := fun o => o.elim π (algebraMap valSubring3 Ω ∘ x)
-  have lift2 : AlgebraicIndependent k v := algebraicIndependent_of_ne_zero (O := valSubring3) (i := none) p1 (upper_companion some (Option.some_injective A)
-    (fun j n => (Option.ne_none_iff_exists.1 n)) hrZeroCond) p0
-  have hYAux5 := up y tb.1
+  have hAlgIndep : AlgebraicIndependent k v := algebraicIndependent_of_ne_zero (O := valSubring3) (i := none) p1 (upper_companion some (Option.some_injective A)
+    (fun j n => (Option.ne_none_iff_exists.1 n)) hIndep) p0
+  have hUp := up y tb.1
   have hLinearIndep := (residue_algIndependent_iff_valuation_one (k := k) fun j : {j // j ≠ i} => (⟨u j.1, coord_mem_valuationSubring l h j.1⟩ : O)).2 fun P n => by
     have := h (rename Subtype.val P) (fun z => n (rename_injective _ Subtype.val_injective (z.trans (map_zero _).symm)))
       fun m => by
@@ -224,28 +224,28 @@ theorem normalize_with_positions [IsDiscreteValuationRing O] [Algebra k valSubri
     have := trdeg_add_eq k Ω (A := R)
     rw [← tt.cardinalMk_eq_trdeg, ← hBasisU2.cardinalMk_eq_trdeg, mk_sum, lift_id, lift_id] at this
     exact Cardinal.eq_of_add_eq_add_left this (lt_aleph0_of_finite τ)
-  have c1 := lift2.cardinalMk_le_trdeg
-  have c2 := hYAux5.cardinalMk_le_trdeg
-  have finiteness_branch_of_auxiliary_results := hLinearIndep.cardinalMk_le_trdeg
+  have c1 := hAlgIndep.cardinalMk_le_trdeg
+  have c2 := hUp.cardinalMk_le_trdeg
+  have hCardLe := hLinearIndep.cardinalMk_le_trdeg
   rw [← tt.cardinalMk_eq_trdeg] at c1
   rw [e1] at c2
-  rw [← trdeg_add_eq k (ResidueField valSubring3), ← ta.cardinalMk_eq_trdeg, ← tb.cardinalMk_eq_trdeg] at finiteness_branch_of_auxiliary_results
+  rw [← trdeg_add_eq k (ResidueField valSubring3), ← ta.cardinalMk_eq_trdeg, ← tb.cardinalMk_eq_trdeg] at hCardLe
   have : Finite (Option A) := lt_aleph0_iff_finite.1 (c1.trans_lt (lt_aleph0_of_finite τ))
   have : Finite A := .of_injective _ (Option.some_injective A)
   have : Finite B := lt_aleph0_iff_finite.1 (c2.trans_lt (lt_aleph0_of_finite κ))
   let _ := Fintype.ofFinite A
   let _ := Fintype.ofFinite B
-  have slotLabels := Fintype.card_congr (Equiv.optionSubtypeNe i)
-  rw [Fintype.card_option, Fintype.card_sum] at slotLabels
+  have hCardEq := Fintype.card_congr (Equiv.optionSubtypeNe i)
+  rw [Fintype.card_option, Fintype.card_sum] at hCardEq
   rw [mk_fintype, mk_fintype, Nat.cast_le] at c1 c2
-  rw [mk_fintype, mk_fintype, mk_fintype, ← Nat.cast_add, Nat.cast_le] at finiteness_branch_of_auxiliary_results
-  have widthFactor : Fintype.card (Option A) = Fintype.card A + 1 := Fintype.card_option
+  rw [mk_fintype, mk_fintype, mk_fintype, ← Nat.cast_add, Nat.cast_le] at hCardLe
+  have hCardOption : Fintype.card (Option A) = Fintype.card A + 1 := Fintype.card_option
   let α : τ ≃ Option A := Fintype.equivOfCardEq (by omega)
   let β : κ ≃ B := Fintype.equivOfCardEq (by omega)
   have t0 : IsTranscendenceBasis k (v ∘ α) :=
-    (lift2.comp _ α.injective).isTranscendenceBasis_of_trdeg_le_of_finite tt.cardinalMk_eq_trdeg.ge
+    (hAlgIndep.comp _ α.injective).isTranscendenceBasis_of_trdeg_le_of_finite tt.cardinalMk_eq_trdeg.ge
   have t1 : IsTranscendenceBasis Ω ((algebraMap O R ∘ y) ∘ β) :=
-    (hYAux5.comp _ β.injective).isTranscendenceBasis_of_trdeg_le_of_finite e1.le
+    (hUp.comp _ β.injective).isTranscendenceBasis_of_trdeg_le_of_finite e1.le
   have e0 : (v ∘ α) (α.symm none) = π := congrArg v (α.apply_symm_apply none)
   have sj : ∀ j ≠ α.symm none, j ∈ range (α.symm ∘ some) := fun j n => by
     obtain ⟨c, hc⟩ := Option.ne_none_iff_exists.1 fun e => n (α.eq_symm_apply.2 e)
@@ -266,11 +266,11 @@ theorem normalize_with_positions [IsDiscreteValuationRing O] [Algebra k valSubri
       · exact congrArg (algebraMap O R ∘ y) (β.apply_symm_apply j)
       · exact (congrArg (algebraMap Ω R ∘ v) (α.apply_symm_apply (some j))).trans (algebraMap_coe_eq (O := O) (x j)).symm
   · refine upper_companion (α.symm ∘ some) (α.symm.injective.comp (Option.some_injective A)) sj ?_
-    convert hrZeroCond using 6
+    convert hIndep using 6
     funext j
     exact congrArg v (α.apply_symm_apply (some j))
   · rw [e0]
-    exact ⟨p0, p1, hStep16⟩
+    exact ⟨p0, p1, hPiProp⟩
 end three
 
 theorem exists_adapted_basis_restriction {k Ω R : Type} [Field k] [Field Ω] [Field R] [Algebra k Ω] [Algebra Ω R] [Algebra k R] [IsScalarTower k Ω R]
@@ -287,8 +287,8 @@ theorem exists_adapted_basis_restriction {k Ω R : Type} [Field k] [Field Ω] [F
   have m : ∀ a, a ∈ valSubring3 ↔ algebraMap Ω R a ∈ O := fun a => by rw [e, ValuationSubring.mem_comap]
   let _ : Algebra valSubring3 O := (((algebraMap Ω R).comp valSubring3.subtype).codRestrict O fun a => (m a).1 a.2).toAlgebra
   have : IsScalarTower valSubring3 O R := .of_algebraMap_eq fun _ => rfl
-  have : IsLocalHom (algebraMap valSubring3 O) := ⟨fun a ua => by
-    have v : O.valuation (algebraMap Ω R a) = 1 := (O.valuation_eq_one_iff _).1 ua
+  have : IsLocalHom (algebraMap valSubring3 O) := ⟨fun a hIsUnit => by
+    have v : O.valuation (algebraMap Ω R a) = 1 := (O.valuation_eq_one_iff _).1 hIsUnit
     have a0 : (a : Ω) ≠ 0 := fun z => by
       rw [z, map_zero, map_zero] at v
       exact zero_ne_one v

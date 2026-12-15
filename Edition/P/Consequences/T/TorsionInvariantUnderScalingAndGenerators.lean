@@ -24,11 +24,11 @@ private lemma nonsingular_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
   rw [Affine.nonsingular_iff, Affine.equation_iff] at h ⊢
   rw [h₁, h₂, h₃] at h ⊢
   obtain ⟨he, hn⟩ := h
-  have hse : σ y ^ 2 = σ x ^ 3 + σ W.a₄ * σ x + σ W.a₆ := by
+  have hSigmaEq : σ y ^ 2 = σ x ^ 3 + σ W.a₄ * σ x + σ W.a₆ := by
     have := congrArg σ he
     simp only [map_add, map_mul, map_pow, zero_mul, add_zero] at this
     linear_combination this
-  refine ⟨by linear_combination α ^ 3 * hse + σ y ^ 2 * hαβ - α * σ x * h₄ - h₆, ?_⟩
+  refine ⟨by linear_combination α ^ 3 * hSigmaEq + σ y ^ 2 * hαβ - α * σ x * h₄ - h₆, ?_⟩
   rcases hn with hn | hn
   · left
     intro hc
@@ -36,9 +36,9 @@ private lemma nonsingular_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
     have h0 : α ^ 2 * σ (3 * x ^ 2 + W.a₄) = 0 := by
       simp only [map_add, map_mul, map_pow, map_ofNat]
       linear_combination -hc - (h₄ : W.toAffine.a₄ = α ^ 2 * σ W.a₄)
-    have hAtZero : σ (3 * x ^ 2 + W.a₄) = 0 :=
+    have hSigmaZero4 : σ (3 * x ^ 2 + W.a₄) = 0 :=
       (mul_eq_zero.mp h0).resolve_left (pow_ne_zero 2 hα)
-    have hTwoYZero : 3 * x ^ 2 + W.a₄ = 0 := σ.injective (by rw [hAtZero, map_zero])
+    have hTwoYZero : 3 * x ^ 2 + W.a₄ = 0 := σ.injective (by rw [hSigmaZero4, map_zero])
     linear_combination -hTwoYZero
   · right
     intro hc
@@ -46,8 +46,8 @@ private lemma nonsingular_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
     have h0 : β * σ (2 * y) = 0 := by
       simp only [map_mul, map_ofNat]
       linear_combination hc
-    have hAtZero : σ (2 * y) = 0 := (mul_eq_zero.mp h0).resolve_left hβ
-    have hTwoYZero : 2 * y = 0 := σ.injective (by rw [hAtZero, map_zero])
+    have hSigmaZero4 : σ (2 * y) = 0 := (mul_eq_zero.mp h0).resolve_left hβ
+    have hTwoYZero : 2 * y = 0 := σ.injective (by rw [hSigmaZero4, map_zero])
     linear_combination hTwoYZero
 
 open Classical in
@@ -87,7 +87,7 @@ private lemma scaled_point_map_add {F : Type} [Field F] (W : WeierstrassCurve F)
       have hx' : x₁ = x₂ := σ.injective (mul_left_cancel₀ hα hx)
       rw [hNegYMap] at hy
       exact hxy ⟨hx', σ.injective (mul_left_cancel₀ hβ hy)⟩
-    have hFactor : W.toAffine.slope (α * σ x₁) (α * σ x₂) (β * σ y₁) (β * σ y₂) =
+    have hSlope : W.toAffine.slope (α * σ x₁) (α * σ x₂) (β * σ y₁) (β * σ y₂) =
         β / α * σ (W.toAffine.slope x₁ x₂ y₁ y₂) := by
       by_cases hx : x₁ = x₂
       · subst hx
@@ -127,7 +127,7 @@ private lemma scaled_point_map_add {F : Type} [Field F] (W : WeierstrassCurve F)
       Affine.Point.some _ _ _ + Affine.Point.some _ _ _
     rw [Affine.Point.add_some hxy, Affine.Point.add_some hxy']
     change Affine.Point.some _ _ _ = Affine.Point.some _ _ _
-    rw [Affine.Point.some.injEq, hFactor]
+    rw [Affine.Point.some.injEq, hSlope]
     simp only [Affine.addX, Affine.addY, Affine.negAddY, Affine.negY, h₁, h₂, h₃, map_add,
       map_sub, map_mul, map_pow, map_neg, zero_mul, add_zero, sub_zero]
     constructor
@@ -158,14 +158,14 @@ theorem torsion_invariant_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
     (hx : ∀ k ∈ Finset.Ico 1 p, (k • P').xRep 0 = α * σ ((k • P).xRep 0)) :
     torsionInvariant W p P' = σ (torsionInvariant W p P) := by
   have hb₂ : W.b₂ = 0 := by simp [WeierstrassCurve.b₂, h₁, h₂]
-  have hB4 : W.b₄ = 2 * W.a₄ := by simp [WeierstrassCurve.b₄, h₁, h₃]
-  have hB6_2 : W.b₆ = 4 * W.a₆ := by simp [WeierstrassCurve.b₆, h₃]
+  have hb4 : W.b₄ = 2 * W.a₄ := by simp [WeierstrassCurve.b₄, h₁, h₃]
+  have hb6 : W.b₆ = 4 * W.a₆ := by simp [WeierstrassCurve.b₆, h₃]
   have hc₄ : W.c₄ = α ^ 2 * σ W.c₄ := by
-    rw [WeierstrassCurve.c₄, hb₂, hB4]
+    rw [WeierstrassCurve.c₄, hb₂, hb4]
     simp only [map_sub, map_mul, map_pow, map_ofNat, map_zero]
     linear_combination -48 * h₄
   have hΔ : σ W.Δ = W.Δ := by
-    rw [WeierstrassCurve.Δ, hb₂, hB4, hB6_2]
+    rw [WeierstrassCurve.Δ, hb₂, hb4, hb6]
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_neg, map_zero]
     linear_combination (64 * (W.a₄ ^ 2 + W.a₄ * α ^ 2 * σ W.a₄ + α ^ 4 * σ W.a₄ ^ 2)) * h₄ +
       432 * (W.a₆ + α ^ 3 * σ W.a₆) * h₆ + (64 * σ W.a₄ ^ 3 + 432 * σ W.a₆ ^ 2) * hα
@@ -174,15 +174,15 @@ theorem torsion_invariant_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
         σ (∑ k ∈ Finset.Ico 1 p, (6 * (k • P).xRep 0 ^ 2 + W.b₂ * (k • P).xRep 0 + W.b₄)) := by
     rw [map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
-    rw [hx k hk, hb₂, hB4]
+    rw [hx k hk, hb₂, hb4]
     simp only [map_add, map_mul, map_pow, map_ofNat, zero_mul, add_zero]
     linear_combination 2 * h₄
-  have hProdBound : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • P').xRep 0) =
+  have hProdEq49 : ∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • P').xRep 0) =
       (α ^ 3) ^ (Finset.Ico 1 p).card * σ (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • P).xRep 0)) := by
     rw [map_prod, ← Finset.prod_const, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun k hk => ?_
     rw [hx k hk]
-    simp only [importedTwoCubic, hb₂, hB4, hB6_2, map_add, map_mul, map_pow, map_ofNat, zero_mul, add_zero]
+    simp only [importedTwoCubic, hb₂, hb4, hb6, map_add, map_mul, map_pow, map_ofNat, zero_mul, add_zero]
     linear_combination 4 * α * σ ((k • P).xRep 0) * h₄ + 4 * h₆
   have hAlphaPow : ((α ^ 3) ^ (Finset.Ico 1 p).card) ^ 2 = 1 := by
     calc ((α ^ 3) ^ (Finset.Ico 1 p).card) ^ 2 = (α ^ 6) ^ (Finset.Ico 1 p).card := by ring
@@ -194,7 +194,7 @@ theorem torsion_invariant_scaled_map {F : Type} [Field F] (W : WeierstrassCurve 
     rw [mul_pow, mul_pow, hm, show (α ^ 2) ^ 3 = α ^ 6 by ring, hα]
     ring
   unfold torsionInvariant normalizedTorsionProduct
-  rw [hsum, hProdBound]
+  rw [hsum, hProdEq49]
   conv_lhs => rw [hc₄, mul_left_comm 120 (α ^ 2), ← mul_add, key _ _ _ _ hAlphaPow]
   simp only [map_div₀, map_mul, map_pow, map_add, map_ofNat, hΔ]
 
@@ -213,10 +213,10 @@ private lemma zmultiples_symm_of_prime_order {G : Type} [AddCommGroup G] {p : �
   have hcop : IsCoprime (p : ℤ) m :=
     (Irreducible.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hp).irreducible).mpr hm
   obtain ⟨u, v, huv⟩ := hcop
-  have hCp : (p : ℤ) • C = 0 := by rw [natCast_zsmul, ← hC, addOrderOf_nsmul_eq_zero]
+  have hpC : (p : ℤ) • C = 0 := by rw [natCast_zsmul, ← hC, addOrderOf_nsmul_eq_zero]
   refine AddSubgroup.mem_zmultiples_iff.mpr ⟨v, ?_⟩
   calc v • m • C = (u * p + v * m) • C := by
-        rw [add_smul, mul_smul, hCp, smul_zero, zero_add, mul_smul]
+        rw [add_smul, mul_smul, hpC, smul_zero, zero_add, mul_smul]
     _ = C := by rw [huv, one_smul]
 
 private lemma mem_image_iff_nonzero_zmultiple {G : Type} [AddCommGroup G] [DecidableEq G] {p : ℕ}
@@ -235,42 +235,42 @@ private lemma mem_image_iff_nonzero_zmultiple {G : Type} [AddCommGroup G] [Decid
     have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
     have h1 := Int.emod_nonneg m hp0.ne'
     have h2 := Int.emod_lt_of_pos m hp0
-    have hCongr3 : ((m % p).toNat : ℕ) • P = m • P := by
+    have hModSmul : ((m % p).toNat : ℕ) • P = m • P := by
       rw [← natCast_zsmul, Int.toNat_of_nonneg h1, ← hP, mod_addOrderOf_zsmul]
-    refine Finset.mem_image.mpr ⟨(m % p).toNat, ?_, hCongr3⟩
+    refine Finset.mem_image.mpr ⟨(m % p).toNat, ?_, hModSmul⟩
     rw [Finset.mem_Ico]
     refine ⟨?_, by omega⟩
     by_contra hc
     have hz : (m % p).toNat = 0 := by omega
-    rw [hz, zero_smul] at hCongr3
-    exact h0 hCongr3.symm
+    rw [hz, zero_smul] at hModSmul
+    exact h0 hModSmul.symm
 
 open Classical in
 theorem torsion_invariant_eq_of_mem_zmultiples {F : Type} [Field F] (W : WeierstrassCurve F) {p : ℕ}
     (hp : p.Prime) {P Q : W.toAffine.Point} (hP : addOrderOf P = p) (hQ : addOrderOf Q = p)
     (h : Q ∈ AddSubgroup.zmultiples P) : torsionInvariant W p Q = torsionInvariant W p P := by
-  have hFirstMoment : AddSubgroup.zmultiples Q = AddSubgroup.zmultiples P :=
+  have hZmultEq : AddSubgroup.zmultiples Q = AddSubgroup.zmultiples P :=
     le_antisymm (AddSubgroup.zmultiples_le_of_mem h)
       (AddSubgroup.zmultiples_le_of_mem (zmultiples_symm_of_prime_order hp hQ hP h))
   have himage : (Finset.Ico 1 p).image (· • Q) = (Finset.Ico 1 p).image (· • P) := by
     ext x
-    rw [mem_image_iff_nonzero_zmultiple hp hQ, mem_image_iff_nonzero_zmultiple hp hP, hFirstMoment]
+    rw [mem_image_iff_nonzero_zmultiple hp hQ, mem_image_iff_nonzero_zmultiple hp hP, hZmultEq]
   have hinj : ∀ R : W.toAffine.Point, addOrderOf R = p →
       Set.InjOn (· • R) (Finset.Ico 1 p : Set ℕ) := by
-    intro R hR k hk l hl hCeil
+    intro R hR k hk l hl hNeKL
     rw [Finset.coe_Ico, Set.mem_Ico] at hk hl
-    exact nsmul_injOn_Iio_addOrderOf (x := R) (by rw [hR]; exact hk.2) (by rw [hR]; exact hl.2) hCeil
+    exact nsmul_injOn_Iio_addOrderOf (x := R) (by rw [hR]; exact hk.2) (by rw [hR]; exact hl.2) hNeKL
   have hsum : ∀ g : W.toAffine.Point → F,
       ∑ k ∈ Finset.Ico 1 p, g (k • Q) = ∑ k ∈ Finset.Ico 1 p, g (k • P) := by
     intro g
     rw [← Finset.sum_image (f := g) (hinj Q hQ), ← Finset.sum_image (f := g) (hinj P hP), himage]
-  have hProdBound : ∀ g : W.toAffine.Point → F,
+  have hProdEq49 : ∀ g : W.toAffine.Point → F,
       ∏ k ∈ Finset.Ico 1 p, g (k • Q) = ∏ k ∈ Finset.Ico 1 p, g (k • P) := by
     intro g
     rw [← Finset.prod_image (f := g) (hinj Q hQ), ← Finset.prod_image (f := g) (hinj P hP),
       himage]
   unfold torsionInvariant normalizedTorsionProduct
   rw [hsum (fun R => 6 * R.xRep 0 ^ 2 + W.b₂ * R.xRep 0 + W.b₄),
-    hProdBound (fun R => importedTwoCubic W (R.xRep 0))]
+    hProdEq49 (fun R => importedTwoCubic W (R.xRep 0))]
 
 end ArithmeticResults

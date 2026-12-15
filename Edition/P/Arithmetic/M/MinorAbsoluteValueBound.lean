@@ -36,26 +36,26 @@ end MinorAbsBoundReduction
 
 open MinorAbsBoundReduction in
 theorem minor_abs_bound_reduction_holds : MinorAbsBoundReduction := by
-  intro hEstimate16 coeff_bound2 hCoeffAux20 F _ v r n f j B hn hB hdeg hcoeff m importedIteratedJumpAckermannBound sigmaMatrices hm
+  intro hEstimate coeff_bound2 hCoeffAux20 F _ v r n f j B hn hB hMonicRel hcoeff m hAckBound hSigmaMat hm
   have hA : (1 : ℝ) ≤ (coeffBound4 n : ℝ) * B ^ n := one_le_coeff_bound_mul_pow hn hB
-  refine ⟨?_, fun hna hCoeffEq5 => ?_⟩
+  refine ⟨?_, fun hna hBoundArg => ?_⟩
   · set x : ℝ := ((n + 1) ^ r * ((coeffBound4 n : ℝ) * B ^ n)) ^ (r * degreeBound13 r n) with hxDef
     have hx : 1 ≤ x := one_le_pow₀ (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) hA)
-    have hEntryBound : ∀ i k, v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices i k) ≤ x :=
-      fun i k => hEstimate16 F v r n f j _ hA hdeg hcoeff _ _
-    have hDetAux4 := Matrix.det_le hEntryBound
-    rw [Fintype.card_fin] at hDetAux4
-    refine hDetAux4.trans ((factorial_smul_pow_le hx hm).trans (le_of_eq ?_))
+    have hEntryLe4 : ∀ i k, v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix hAckBound hSigmaMat i k) ≤ x :=
+      fun i k => hEstimate F v r n f j _ hA hMonicRel hcoeff _ _
+    have hDetLe := Matrix.det_le hEntryLe4
+    rw [Fintype.card_fin] at hDetLe
+    refine hDetLe.trans ((factorial_smul_pow_le hx hm).trans (le_of_eq ?_))
     simp only [hxDef, minorConstant, minorExponent]
     push_cast
     rw [← pow_mul, mul_pow, mul_pow, ← pow_mul, ← mul_assoc, ← mul_assoc]
     ring
   · set y : ℝ := (B ^ n) ^ (r * degreeBound13 r n) with hyDef2
-    have hB5 : (1 : ℝ) ≤ B ^ n := one_le_pow₀ hB
-    have hy : 1 ≤ y := one_le_pow₀ hB5
-    have hEntryBound : ∀ i k, v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices i k) ≤ y :=
-      fun i k => coeff_bound2 F v r n f j _ hna hB5 hCoeffEq5 _ _
-    refine (hCoeffAux20 F v m _ y hna hy hEntryBound).trans ((pow_le_pow_right₀ hy hm).trans (le_of_eq ?_))
+    have hBPowGe : (1 : ℝ) ≤ B ^ n := one_le_pow₀ hB
+    have hy : 1 ≤ y := one_le_pow₀ hBPowGe
+    have hEntryLe4 : ∀ i k, v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix hAckBound hSigmaMat i k) ≤ y :=
+      fun i k => coeff_bound2 F v r n f j _ hna hBPowGe hBoundArg _ _
+    refine (hCoeffAux20 F v m _ y hna hy hEntryLe4).trans ((pow_le_pow_right₀ hy hm).trans (le_of_eq ?_))
     simp only [hyDef2, minorExponent, ← pow_mul]
     ring_nf
 

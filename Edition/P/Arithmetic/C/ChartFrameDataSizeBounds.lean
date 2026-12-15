@@ -46,17 +46,17 @@ theorem ChartExpressionBounds.numerator_mod_equation_size_le {f : WeightedBasisI
       _ = f a * C.chartDerivative2 A ^ (a.1.1 * s.σ.chartDegree2) * derivativeWrt X.F (C.chartX3 A) X.x ^ a.1.1 := by rw [h1]
       _ = _ := by rw [mul_pow, ← pow_mul, mul_comm s.σ.chartDegree2]; ring
   have hk : a.1.1 ≤ G^[5] b := index_le_iterate2 hG (i := 0) hs.model.genus2 a.1
-  have hMulLe3 : b ≤ G^[5] b := hG.le_growth_iterate 5 b
-  have trivialData2 := ChartExpressionBounds.triv hG (hs.mono hMulLe3) (h.mono hMulLe3) A (.inl A) hk ((hf a).mono hMulLe3)
+  have hMulLe : b ≤ G^[5] b := hG.le_growth_iterate 5 b
+  have hTriv := ChartExpressionBounds.triv hG (hs.mono hMulLe) (h.mono hMulLe) A (.inl A) hk ((hf a).mono hMulLe)
   have hH := hG.jump_iterate_step_bounded 3
   have h5 : G^[5] b ≤ jump2^[3] G b := hG.le_jump_iterate_of_le_count (k := 1) (hG.le_jump_of_billion_iterates (n := 5) (by norm_num) le_rfl) (by norm_num)
   have hmono : jump2^[3] G (G^[5] b) ≤ (jump2^[3] G)^[2] b := by
     exact hH.1 h5
-  have hUpper : C.HasBoundedChartExpression J A ((jump2^[3] G)^[2] b) (aevalAeval (C.chartX3 A) (C.chartY3 A) N) := by
+  have hRel : C.HasBoundedChartExpression J A ((jump2^[3] G)^[2] b) (aevalAeval (C.chartX3 A) (C.chartY3 A) N) := by
     rw [hu]
-    exact trivialData2.mono hmono
-  have hReductionBound := ChartExpressionBounds.size_rep_le_jump hG (h.mono (hH.le_growth_iterate 2 b)) (C.mod_by_monic_represents_eval A N) hUpper
-  exact hG.le_next_jump_of_billion_iterates (n := 3) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k := 1) (by norm_num) hReductionBound)
+    exact hTriv.mono hmono
+  have hWronsk2 := ChartExpressionBounds.size_rep_le_jump hG (h.mono (hH.le_growth_iterate 2 b)) (C.mod_by_monic_represents_eval A N) hRel
+  exact hG.le_next_jump_of_billion_iterates (n := 3) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k := 1) (by norm_num) hWronsk2)
 
 include hP
 
@@ -80,19 +80,19 @@ theorem ChartExpressionBounds.auxiliary_poly_size_le : (scaledHeightSize X.F J).
       (aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) P.den P.num)) :=
     HasBoundedRationalExpression2.eval hW
   have hd := HasBoundedRationalExpression2.isBetweenAt_of_affine hH (HasBoundedRationalExpression2.up hH ha (by norm_num : 1 + 1 + 5 ≤ 1 + 20)) hw
-  have hReductionBound := ChartExpressionBounds.size_rep_le_jump hG (h.mono (hH.le_growth_iterate _ b)) hP.wronskian hd
-  exact hG.le_next_jump_of_billion_iterates (n := 1 + 20 + 1 + 1) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k := 1) (by norm_num) hReductionBound)
+  have hWronsk2 := ChartExpressionBounds.size_rep_le_jump hG (h.mono (hH.le_growth_iterate _ b)) hP.wronskian hd
+  exact hG.le_next_jump_of_billion_iterates (n := 1 + 20 + 1 + 1) (by norm_num) (hG.le_succ_iterate_of_le_jump_level (k := 1) (by norm_num) hWronsk2)
 
 theorem ChartExpressionBounds.normalized_poly_size_le (hm : (C.normalizedConstantCoeff2 A B).Monic) : (scaledHeightSize X.F J).doubleCoverPoly.size P.a ≤ jump2^[5] G b := by
   have hH := hG.jump_iterate_step_bounded 4
-  have hMon : (P.normalizedConstantCoeff ^ s.coverExponent).Monic := by
+  have hMonic : (P.normalizedConstantCoeff ^ s.coverExponent).Monic := by
     rw [hP.normalized_constant_coeff_eq]
     exact hm.pow _
   have hn : (scaledHeightSize X.F J).doubleCoverPoly.size P.n ≤ (jump2^[4] G)^[1] b :=
     hG.le_jump_iterate_of_le_count (k := 1) (ChartExpressionBounds.size_n_le_jump hG hs h hP) (by norm_num)
   have hpn : (scaledHeightSize X.F J).doubleCoverPoly.size (P.normalizedConstantCoeff ^ s.coverExponent) ≤ (jump2^[4] G)^[1] b :=
     ChartExpressionBounds.size_constCoeff_pow_le_jump_four hG hs h hP
-  exact hG.le_next_jump_of_billion_iterates (n := 1 + 16) (by norm_num) (mod_inverse_size_le hH hMon hP.degree_lt hP.hCoeffDvd2 hpn hn)
+  exact hG.le_next_jump_of_billion_iterates (n := 1 + 16) (by norm_num) (mod_inverse_size_le hH hMonic hP.degree_lt hP.hCoeffDvd2 hpn hn)
 
 end ChartFrameData
 

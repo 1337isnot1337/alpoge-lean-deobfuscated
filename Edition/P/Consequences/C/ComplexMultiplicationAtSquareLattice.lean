@@ -62,7 +62,7 @@ theorem not_no_cm_of_y_sq_eq_x_cube_sub_x : ¬ NoComplexMultiplication (⟨0, 0,
     push_cast
     linear_combination -(n : ℂ) * μ * Complex.I_sq
   obtain ⟨n, hn⟩ := h (algebraMap ℚ ℂ) L hper Complex.I hmul
-  have hMapAux4 := congrArg Complex.im hn
-  simp at hMapAux4
+  have hIm := congrArg Complex.im hn
+  simp at hIm
 
 end ArithmeticResults

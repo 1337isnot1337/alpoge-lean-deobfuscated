@@ -75,26 +75,26 @@ theorem exists_algebraic_function_representation [IsFractionRing A E] {τ : Fin 
     obtain ⟨b, c⟩ := hEvalMem15 T
     rw [he, ← c q hq]
     exact congrArg (ev q) (Subtype.ext a.symm)
-  have k1_2 : ∀ q ∈ W, ∀ i, e q (τ i) = q.1 i := fun q hq i => by simpa using key (Polynomial.C (X i)) (τ i) (by simp) q hq
+  have hEvalTau : ∀ q ∈ W, ∀ i, e q (τ i) = q.1 i := fun q hq i => by simpa using key (Polynomial.C (X i)) (τ i) (by simp) q hq
   have hS' : ∀ i, (S i).eval₂ (aeval fun i => (τ i : E) : _ →ₐ[ℂ] E).toRingHom t = (y i * aeval τ Δ : A) := fun i => by
     rw [hS, Subalgebra.coe_mul, coe_aeval_subalgebra3, mul_comm]
   have dl : ∀ φ : A →ₐ[ℂ] ℂ, φ (aeval τ Δ) = eval (fun i => φ (τ i)) Δ := fun φ => comp_aeval_apply τ φ Δ
-  have k2 : ∀ q ∈ W, ∀ i, e q (y i) * eval q.1 Δ = (S i).eval₂ (eval q.1) q.2 := fun q hq i => by
-    rw [← key _ _ (hS' i) q hq, map_mul, dl, funext (k1_2 q hq)]
-  refine ⟨e, he, fun q hq => ⟨?_, k1_2 q hq, k2 q hq⟩, ?_, fun T => ?_⟩
+  have hEvalY : ∀ q ∈ W, ∀ i, e q (y i) * eval q.1 Δ = (S i).eval₂ (eval q.1) q.2 := fun q hq i => by
+    rw [← key _ _ (hS' i) q hq, map_mul, dl, funext (hEvalTau q hq)]
+  refine ⟨e, he, fun q hq => ⟨?_, hEvalTau q hq, hEvalY q hq⟩, ?_, fun T => ?_⟩
   · have : Subalgebra.inclusion h g₀ * ⟨_, gi⟩ = 1 := Subtype.ext (mul_inv_cancel₀ fun z => hGNeZero5 (Subtype.ext z))
     rw [he]
     exact left_ne_zero_of_mul_eq_one (by rw [← map_mul, this, map_one])
-  · obtain ⟨a, b, hBNeZero2, exists_fourth_roots⟩ := rescaleUnit A t
+  · obtain ⟨a, b, hBNeZero2, hRepr⟩ := rescaleUnit A t
     refine ⟨b * aeval τ Δ, mul_ne_zero hBNeZero2 fun z => hDeltaNeZero3 (by rw [← coe_aeval_subalgebra3, z]; rfl), fun φ hφ => ?_⟩
     rw [map_mul, mul_ne_zero_iff, dl] at hφ
-    have hq := (hW (fun i => φ (τ i), φ a / φ b)).2 ⟨(transfer τ exists_fourth_roots φ hφ.1 P 0 P0).trans (map_zero φ), hφ.2⟩
+    have hq := (hW (fun i => φ (τ i), φ a / φ b)).2 ⟨(transfer τ hRepr φ hφ.1 P 0 P0).trans (map_zero φ), hφ.2⟩
     refine ⟨_, hq, AlgHom.ext fun x => ?_⟩
     obtain ⟨x, rfl⟩ := exists_mvPolynomial_aeval_eq2 gen x
     rw [comp_aeval_apply, comp_aeval_apply]
     congr 2
     funext i
-    exact mul_right_cancel₀ hφ.2 ((k2 _ hq i).trans ((transfer τ exists_fourth_roots φ hφ.1 _ _ (hS' i)).trans (by rw [map_mul, dl])))
+    exact mul_right_cancel₀ hφ.2 ((hEvalY _ hq i).trans ((transfer τ hRepr φ hφ.1 _ _ (hS' i)).trans (by rw [map_mul, dl])))
   · obtain ⟨b, c⟩ := hEvalMem15 T
     obtain ⟨f, g, hGNeZero5, fg⟩ := rescaleUnit A (T.eval₂ (aeval fun i => (τ i : E) : _ →ₐ[ℂ] E).toRingHom t)
     refine ⟨f, g, hGNeZero5, fun q hq => ?_, fun z q hq => ?_⟩

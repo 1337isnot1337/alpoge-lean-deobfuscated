@@ -12,7 +12,7 @@ section
 
 open scoped NNReal
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory MetricCone
 
 namespace halfScaleEstimate
@@ -50,7 +50,7 @@ theorem half_scale_distance : halfScaleEstimate := fun x y e c hd hc hx => by
   have := halfScaleEstimate.dist_half_le_norm_sub_add_error x y e c hd hc hx
   linarith
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
@@ -60,7 +60,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
 
@@ -230,7 +230,7 @@ theorem choose_test_family : testFamilyEstimate := by
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left main (by positivity)
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
@@ -240,7 +240,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
 
@@ -321,7 +321,7 @@ theorem control_sum_defect : normDefectOfTestAndHalf := by
   rw [hBoundExpansion]
   linarith
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
@@ -331,7 +331,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
 
@@ -397,7 +397,7 @@ theorem tail_distance : twoNodeEstimate := by
                                                                     zero_add]
   exact sum
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 
@@ -407,7 +407,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PrimeLifting
+namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 namespace levelWitnessLift
@@ -422,24 +422,24 @@ end levelWitnessLift
 theorem approximate_weighted_points : levelWitnessLift := by
   intro K A d C n j s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hs hj hFirstBound hSecondBound
   have ok := hs.ok
-  obtain ⟨C', rfl, hMeasurable2⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 1
-      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  have hMeasurable2 := ArithmeticCore.Scales.eventually_scale_iff.1 hMeasurable2 s ok
-  have hw := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_unitIntervalModel s ok
-  have hEventually := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
-    (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s ok
-  obtain ⟨ht, hScalePos, hScaleSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s ok
+  obtain ⟨C', rfl, hMeasurable2⟩ := ArithmeticCore.Scale3.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 1
+      (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
+  have hMeasurable2 := ArithmeticCore.Scale3.eventually_scale_iff.1 hMeasurable2 s ok
+  have hw := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_unitIntervalModel s ok
+  have hEventually := ArithmeticCore.Scale3.eventually_scale_iff.1 (ArithmeticCore.Scale3.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))
+    (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))) s ok
+  obtain ⟨ht, hScalePos, hScaleSpec⟩ := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_scale_pos s ok
   rw [pow_one] at hEventually
-  have hlo : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [hw.lamLower]
-  have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam :=
+  have hlo : 0 ≤ lo (ArithmeticCore.Scale3.etaOfScale s) s.lam := by linarith [hw.lamLower]
+  have e : (lowerScaleNN (ArithmeticCore.Scale3.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scale3.etaOfScale s) s.lam :=
       Real.coe_toNNReal _ hlo
   have hJGeOne : 1 ≤ s.J := by linarith
   obtain ⟨w, hw₀, -, hReductionBound⟩ := hMeasurable2 U.y₁ U.y₂ _ _ _ _ U.hRatOne U.hRatTwo (by linarith) (by linarith)
     (by nlinarith) (by nlinarith)
-  set c := lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam
+  set c := lowerScaleNN (ArithmeticCore.Scale3.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
-  set R := ⌈(c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 + (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) + 2⌉₊
-  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scales.encoding_of_combined_input s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
+  set R := ⌈(c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) + 2⌉₊
+  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scale3.encoding_of_combined_input s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
       d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v • c • w) ≤
           2 ∧ |u.mean2| ≤ 2 := by
     intro v
@@ -447,7 +447,7 @@ theorem approximate_weighted_points : levelWitnessLift := by
     obtain ⟨u, fin, hUBounded, hD, controlled_approx_of_same_point, mean⟩ := (hz.smul hA (exists_rounded_average v)).discretize hA one_pos
       (R' := R) (by
         refine le_trans ?_ (Nat.le_ceil _)
-        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 + (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) := by positivity
+        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) := by positivity
         nlinarith [(exists_rounded_average v).2])
     exact ⟨u, fin, hUBounded, hD, by simpa using controlled_approx_of_same_point, by simpa using mean⟩
   choose u fin hUBounded hD controlled_approx_of_same_point mean using round
@@ -471,21 +471,21 @@ theorem approximate_weighted_points : levelWitnessLift := by
         rw [← Finset.sum_mul, levelWitnessLift.sum_eq_two_add_half, e, total_layout_size_le]
         push_cast
         ring
-  · have hti : lo (ArithmeticCore.Scales.etaOfScale s) s.lam * s.invLambdaPow 1 ≤ 1 := by
+  · have hti : lo (ArithmeticCore.Scale3.etaOfScale s) s.lam * s.invLambdaPow 1 ≤ 1 := by
       rw [Sc.invLambdaPow, pow_one, ← div_eq_mul_inv, div_le_one (by linarith)]
       exact hw.lo_le
     refine ((U.hApproxFirst.conj2 U.lift₂).conj2 hReductionBound).mono le_rfl fun p ⟨⟨h₁, h₂⟩, h₃⟩ v => ?_
     rw [reduce_smul_action]
-    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18 (fun E E' hE hEPrime => ?_) _
+    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18 (fun E E' hE hESecond => ?_) _
         (U.hat p v).1
       (U.hat p v).2
     rw [LevelStepLifting.component2, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
     have h₄ := (dist_triangle _ _ _).trans
         (add_le_add h₃ (dist_box_eq_of_compatible _ _ ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j 1 E))
       ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E'))))
-    nlinarith [mul_le_mul_of_nonneg_left h₄ hlo, h₁ E hE, h₂ E' hEPrime]
+    nlinarith [mul_le_mul_of_nonneg_left h₄ hlo, h₁ E hE, h₂ E' hESecond]
 
-end ArithmeticCore.E.PrimeLifting
+end ArithmeticCore.E.Lifting6
 
 end
 

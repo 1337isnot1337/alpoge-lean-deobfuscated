@@ -29,7 +29,7 @@ private lemma finite_mulSupport_max_one3 {K : Type} [Field K] [AdmissibleAbsValu
 
 private lemma mul_height_le_prod_of_local_bounds {K ι : Type} [Field K] [AdmissibleAbsValues K]
     (s : Finset ι) (z : ι → K) (x : K) {N : ℝ} (hN : 0 ≤ N)
-    (hSup4 : ∀ v : AbsoluteValue K ℝ, max (v x) 1 ≤ N * ∏ i ∈ s, max (v (z i)) 1)
+    (hMaxBound15 : ∀ v : AbsoluteValue K ℝ, max (v x) 1 ≤ N * ∏ i ∈ s, max (v (z i)) 1)
     (hnon : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v →
       max (v x) 1 ≤ ∏ i ∈ s, max (v (z i)) 1) :
     mulHeight₁ x ≤ N ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (z i) := by
@@ -42,7 +42,7 @@ private lemma mul_height_le_prod_of_local_bounds {K ι : Type} [Field K] [Admiss
   gcongr
   · exact finprod_nonneg fun _ ↦ by positivity
   · exact Multiset.prod_map_nonneg fun _ _ ↦ by positivity
-  · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) fun v _ ↦ hSup4 v
+  · exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ ↦ by positivity) fun v _ ↦ hMaxBound15 v
   · exact finprod_le_finprod₀ (finite_mulSupport_max_one3 x) (fun _ ↦ by positivity)
       (Function.HasFiniteMulSupport.prod (fun i ↦ finite_mulSupport_max_one3 (z i)) _)
       fun v ↦ hnon v.val (isNonarchimedean _ v.prop)
@@ -54,7 +54,7 @@ private lemma ht_sum_le_log_card_add_sum2 {F α ι : Type} [Field F] [NumberFiel
   have hP : ∀ v : AbsoluteValue F ℝ, 1 ≤ ∏ i ∈ s, max (v (z i)) 1 :=
     fun v ↦ Finset.one_le_prod₀ fun _ _ ↦ le_max_right _ _
   have hS1 : (1 : ℝ) ≤ #S := by exact_mod_cast hS.card_pos
-  have hSup4 : ∀ v : AbsoluteValue F ℝ,
+  have hMaxBound15 : ∀ v : AbsoluteValue F ℝ,
       max (v (∑ a ∈ S, y a)) 1 ≤ #S * ∏ i ∈ s, max (v (z i)) 1 := by
     intro v
     refine max_le ?_ ?_
@@ -67,7 +67,7 @@ private lemma ht_sum_le_log_card_add_sum2 {F α ι : Type} [Field F] [NumberFiel
     intro v hWitness
     refine max_le ?_ (hP v)
     exact (hWitness.apply_sum_le_sup hS).trans (Finset.sup'_le hS _ fun a ha ↦ hy v a ha)
-  have hmul := mul_height_le_prod_of_local_bounds s z (∑ a ∈ S, y a) (by positivity) hSup4 hnon
+  have hmul := mul_height_le_prod_of_local_bounds s z (∑ a ∈ S, y a) (by positivity) hMaxBound15 hnon
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hw : (totalWeight F : ℝ) = finrank ℚ F := by rw [NumberField.totalWeight_eq_finrank]
   have hLogBound28 : logHeight₁ (∑ a ∈ S, y a) ≤
@@ -91,13 +91,13 @@ private lemma coeff_det_eq_sum_permutations {R : Type} [CommRing R] (r e : ℕ) 
       if ∑ i, p.2 i = n then
         ((Equiv.Perm.sign p.1 : ℤ) : R) * ∏ i, (A (p.1 i) i).coeff (p.2 i)
       else 0 := by
-  have hExp : ∀ i j, A i j = ∑ k ∈ range (e + 1), C ((A i j).coeff k) * X ^ k := by
+  have hExpand32 : ∀ i j, A i j = ∑ k ∈ range (e + 1), C ((A i j).coeff k) * X ^ k := by
     intro i j
     conv_lhs => rw [(A i j).as_sum_range' (e + 1) (Nat.lt_succ_of_le (hA i j))]
     simp_rw [← C_mul_X_pow_eq_monomial]
   rw [Matrix.det_apply, finsetSum_coeff, Finset.sum_product]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [Finset.prod_congr rfl fun i _ ↦ hExp (σ i) i, Finset.prod_univ_sum, Finset.smul_sum,
+  rw [Finset.prod_congr rfl fun i _ ↦ hExpand32 (σ i) i, Finset.prod_univ_sum, Finset.smul_sum,
     finsetSum_coeff]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Finset.prod_mul_distrib, ← map_prod, Finset.prod_pow_eq_pow_sum, Units.smul_def,
@@ -117,9 +117,9 @@ private lemma abs_det_summand_le_prod_coeffs {F : Type} [Field F] (r e : ℕ) (A
   split_ifs with h
   swap
   · simp only [map_zero]; linarith
-  have hSign : v ((Equiv.Perm.sign p.1 : ℤ) : F) = 1 := by
+  have hSignVal : v ((Equiv.Perm.sign p.1 : ℤ) : F) = 1 := by
     rcases Int.units_eq_one_or (Equiv.Perm.sign p.1) with h | h <;> simp [h]
-  rw [map_mul, hSign, one_mul, map_prod]
+  rw [map_mul, hSignVal, one_mul, map_prod]
   let g : Fin r → Fin r × Fin r × ℕ := fun i ↦ (p.1 i, i, p.2 i)
   have hg : ∀ i ∈ (univ : Finset (Fin r)), ∀ j ∈ (univ : Finset (Fin r)), g i = g j → i = j :=
     fun i _ j _ h ↦ congrArg (fun t : Fin r × Fin r × ℕ ↦ t.2.1) h
@@ -138,7 +138,7 @@ private lemma abs_det_summand_le_prod_coeffs {F : Type} [Field F] (r e : ℕ) (A
 
 private theorem det_degree_and_height_bounds {F : Type} [Field F] [NumberField F] (r e : ℕ)
     (A : Matrix (Fin r) (Fin r) F[X]) (H : ℝ) (hH : 0 ≤ H)
-    (hIndexWeightEq : ∀ i j, (A i j).natDegree ≤ e) (hHeight : ∀ i j n, ht ((A i j).coeff n) ≤ H) :
+    (hIndexWeightEq : ∀ i j, (A i j).natDegree ≤ e) (hCoeffHeight14 : ∀ i j n, ht ((A i j).coeff n) ≤ H) :
     A.det.natDegree ≤ r * e ∧ ∀ n, ht (A.det.coeff n) ≤ (r + e + 2) ^ 4 * (1 + H) := by
   have hk : ∀ p ∈ (univ : Finset (Equiv.Perm (Fin r))) ×ˢ
       Fintype.piFinset (fun _ : Fin r ↦ range (e + 1)), ∀ i, p.2 i ≤ e := by
@@ -166,9 +166,9 @@ private theorem det_degree_and_height_bounds {F : Type} [Field F] [NumberField F
     refine (ht_sum_le_log_card_add_sum2 _ hS _ (univ ×ˢ univ ×ˢ range (e + 1))
       (fun t : Fin r × Fin r × ℕ ↦ (A t.1 t.2.1).coeff t.2.2)
       fun v p hp ↦ abs_det_summand_le_prod_coeffs r e A n v p hp).trans ?_
-    have hSum6 : ∑ t ∈ (univ ×ˢ univ ×ˢ range (e + 1) : Finset (Fin r × Fin r × ℕ)),
+    have hSumBound : ∑ t ∈ (univ ×ˢ univ ×ˢ range (e + 1) : Finset (Fin r × Fin r × ℕ)),
         ht ((A t.1 t.2.1).coeff t.2.2) ≤ ((r * r * (e + 1) : ℕ) : ℝ) * H := by
-      refine (Finset.sum_le_sum fun t _ ↦ hHeight t.1 t.2.1 t.2.2).trans (le_of_eq ?_)
+      refine (Finset.sum_le_sum fun t _ ↦ hCoeffHeight14 t.1 t.2.1 t.2.2).trans (le_of_eq ?_)
       simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_product, Finset.card_univ,
         Fintype.card_fin, Finset.card_range]
       push_cast
@@ -183,7 +183,7 @@ private theorem det_degree_and_height_bounds {F : Type} [Field F] [NumberField F
             Nat.mul_le_mul ((Nat.factorial_le_pow r).trans (Nat.pow_le_pow_left (by omega) r))
               (Nat.pow_le_pow_left (by omega) r)
         _ = (r + e + 2) ^ (2 * r) := by ring
-    have hOneLeCard2 : (0 : ℝ) < #((univ : Finset (Equiv.Perm (Fin r))) ×ˢ
+    have hCardPos : (0 : ℝ) < #((univ : Finset (Equiv.Perm (Fin r))) ×ˢ
         Fintype.piFinset (fun _ : Fin r ↦ range (e + 1))) := by exact_mod_cast hS.card_pos
     have hLogBound28 : Real.log #((univ : Finset (Equiv.Perm (Fin r))) ×ˢ
         Fintype.piFinset (fun _ : Fin r ↦ range (e + 1))) ≤
@@ -191,7 +191,7 @@ private theorem det_degree_and_height_bounds {F : Type} [Field F] [NumberField F
       calc Real.log #((univ : Finset (Equiv.Perm (Fin r))) ×ˢ
             Fintype.piFinset (fun _ : Fin r ↦ range (e + 1)))
           ≤ Real.log (((r + e + 2 : ℕ) : ℝ) ^ (2 * r)) :=
-            Real.log_le_log hOneLeCard2 (by exact_mod_cast hcard)
+            Real.log_le_log hCardPos (by exact_mod_cast hcard)
         _ = (2 * r : ℕ) * Real.log ((r + e + 2 : ℕ) : ℝ) := by rw [Real.log_pow]
         _ ≤ (2 * r : ℕ) * ((r + e + 2 : ℕ) : ℝ) :=
             mul_le_mul_of_nonneg_left (Real.log_le_self (by positivity)) (by positivity)
@@ -209,15 +209,15 @@ private theorem det_degree_and_height_bounds {F : Type} [Field F] [NumberField F
         _ ≤ (r + e + 2) * (r + e + 2) * (r + e + 2) * (r + e + 2) :=
             Nat.le_mul_of_pos_right _ (by omega)
         _ = (r + e + 2) ^ 4 := by ring
-    have hFirst : ((2 * r * (r + e + 2) : ℕ) : ℝ) ≤ ((r : ℝ) + e + 2) ^ 4 := by
+    have hDimBound : ((2 * r * (r + e + 2) : ℕ) : ℝ) ≤ ((r : ℝ) + e + 2) ^ 4 := by
       exact_mod_cast h1
     have h2' : ((r * r * (e + 1) : ℕ) : ℝ) * H ≤ ((r : ℝ) + e + 2) ^ 4 * H :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast h2) hH
     nlinarith
 
 theorem det_adjugate_degree_height_bounds : DetAdjugateHeightBound := by
-  intro F _ _ r e A H hH hIndexWeightEq hHeight
-  obtain ⟨h1, h2⟩ := det_degree_and_height_bounds r e A H hH hIndexWeightEq hHeight
+  intro F _ _ r e A H hH hIndexWeightEq hCoeffHeight14
+  obtain ⟨h1, h2⟩ := det_degree_and_height_bounds r e A H hH hIndexWeightEq hCoeffHeight14
   refine ⟨h1, h2, fun i j ↦ ?_⟩
   rw [Matrix.adjugate_apply]
   refine det_degree_and_height_bounds r e _ H hH (fun k l ↦ ?_) (fun k l n ↦ ?_)
@@ -228,14 +228,14 @@ theorem det_adjugate_degree_height_bounds : DetAdjugateHeightBound := by
     · exact hIndexWeightEq k l
   · rw [Matrix.updateRow_apply]
     split_ifs
-    · have hPair2 : ((Pi.single i (1 : F[X]) : Fin r → F[X]) l).coeff n = 0 ∨
+    · have hSingleCoeff : ((Pi.single i (1 : F[X]) : Fin r → F[X]) l).coeff n = 0 ∨
           ((Pi.single i (1 : F[X]) : Fin r → F[X]) l).coeff n = 1 := by
         rw [Pi.single_apply]
         split_ifs
         · rw [coeff_one]
           split_ifs <;> simp
         · simp
-      rcases hPair2 with h | h <;> rw [h] <;> simp [ht, hH]
-    · exact hHeight k l n
+      rcases hSingleCoeff with h | h <;> rw [h] <;> simp [ht, hH]
+    · exact hCoeffHeight14 k l n
 
 end ArithmeticResults.Curves2

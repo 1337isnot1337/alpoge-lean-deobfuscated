@@ -48,15 +48,15 @@ section Base
 variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of k)}
 
 @[simp]
-theorem JacobianChart.restrict_map3 {U : X.Opens} {n : ℕ} (c : JacobianChart p U n)
+theorem EtaleCoordinateChart.restrict_map3 {U : X.Opens} {n : ℕ} (c : EtaleCoordinateChart p U n)
     {V : X.Opens} (hVU : V ≤ U) :
     (c.restrict2 hVU).map = X.homOfLE hVU ≫ c.map :=
-  c.restrictScalars_map hVU
+  c.restrict_map4 hVU
 
-theorem JacobianChart.restrict_coordinate_ideal {U : X.Opens} {n : ℕ} (c : JacobianChart p U n)
+theorem EtaleCoordinateChart.restrict_coordinate_ideal {U : X.Opens} {n : ℕ} (c : EtaleCoordinateChart p U n)
     {V : X.Opens} (hVU : V ≤ U) (S : Finset (Fin n)) :
     (c.restrict2 hVU).coordinateIdeal S = (c.coordinateIdeal S).comap (X.homOfLE hVU) := by
-  rw [JacobianChart.coordinate_ideal_eq_comap, JacobianChart.coordinate_ideal_eq_comap, c.restrictScalars_map hVU]
+  rw [EtaleCoordinateChart.coordinate_ideal_eq_comap, EtaleCoordinateChart.coordinate_ideal_eq_comap, c.restrict_map4 hVU]
   simp only [Scheme.IdealSheafData.comap_comp]
 
 private theorem list_nil_append.{v} {α : Type v} (L₂ : List α) :
@@ -82,8 +82,8 @@ theorem CenterHasNormalCrossings.of_append_right {Z : X.IdealSheafData} {L₁ L�
     (h : CenterHasNormalCrossings p Z (L₁ ++ L₂)) : CenterHasNormalCrossings p Z L₂ := by
   refine center_normal_crossings_of_charts ?_
   intro x hx
-  obtain ⟨U, hxU, m, c, a, S, hinj, hnone, hsome, hDataZ⟩ := h.local_model_log_estimate hx
-  refine ⟨U, hxU, m, c, fun i => a (L₁.length + i), S, ?_, ?_, ?_, hDataZ⟩
+  obtain ⟨U, hxU, m, c, a, S, hinj, hnone, hsome, hSpec⟩ := h.exists_adapted_coordinates hx
+  refine ⟨U, hxU, m, c, fun i => a (L₁.length + i), S, ?_, ?_, ?_, hSpec⟩
   · intro i hi j hj t hti htNe6
     have hi' : L₁.length + i < (L₁ ++ L₂).length := by
       rw [List.length_append]; omega
@@ -108,13 +108,13 @@ private theorem normal_crossings_cons_of_disjoint {Z : X.IdealSheafData}
     CenterHasNormalCrossings p Z (D :: M) := by
   refine center_normal_crossings_of_charts ?_
   intro x hx
-  obtain ⟨U, hxU, m, c, a, S, hinj, hnone, hsome, hZU⟩ := h.local_model_log_estimate hx
+  obtain ⟨U, hxU, m, c, a, S, hinj, hnone, hsome, hZU⟩ := h.exists_adapted_coordinates hx
   have hxD : x ∉ (D.support : Set ↥X) := by
     intro hxD
     have hmem : x ∈ (D.support : Set ↥X) ∩ (Z.support : Set ↥X) := ⟨hxD, hx⟩
     rw [hD] at hmem
     exact hmem
-  obtain ⟨V, hVU, hxV, hVBound⟩ :
+  obtain ⟨V, hVU, hxV, hVDisjoint⟩ :
       ∃ V : X.Opens, V ≤ U ∧ x ∈ V ∧ ∀ y : ↥X, y ∈ V → y ∉ D.support := by
     refine ⟨⟨(U : Set ↥X) ∩ ((D.support : Set ↥X))ᶜ,
         U.2.inter D.support.2.isOpen_compl⟩, ?_, ⟨hxU, hxD⟩, ?_⟩
@@ -137,16 +137,16 @@ private theorem normal_crossings_cons_of_disjoint {Z : X.IdealSheafData}
         have hj' : j' < M.length := by
           simp only [List.length_cons] at hj
           omega
-        have haSome : a i' = some t := by simpa using hti
+        have haiEq : a i' = some t := by simpa using hti
         have haEqSome : a j' = some t := by simpa using htNe6
-        have heq := hinj i' hi' j' hj' t haSome haEqSome
+        have heq := hinj i' hi' j' hj' t haiEq haEqSome
         omega
   · intro i hi hni
     cases i with
     | zero =>
       refine (restrict_ideal_eq_top_iff _ V).mpr ?_
       intro y hy
-      exact hVBound y hy
+      exact hVDisjoint y hy
     | succ i' =>
       have hi' : i' < M.length := by
         simp only [List.length_cons] at hi
@@ -166,8 +166,8 @@ private theorem normal_crossings_cons_of_disjoint {Z : X.IdealSheafData}
       have ha : a i' = some t := by simpa using hti
       have key : restrictIdeal2 (M[i']'hi') U = c.coordinateIdeal {t} := hsome i' hi' t ha
       show restrictIdeal2 (M[i']'hi') V = (c.restrict2 hVU).coordinateIdeal {t}
-      rw [restrict_ideal_of_le _ hVU, key, JacobianChart.restrict_coordinate_ideal]
-  · rw [restrict_ideal_of_le _ hVU, hZU, JacobianChart.restrict_coordinate_ideal]
+      rw [restrict_ideal_of_le _ hVU, key, EtaleCoordinateChart.restrict_coordinate_ideal]
+  · rw [restrict_ideal_of_le _ hVU, hZU, EtaleCoordinateChart.restrict_coordinate_ideal]
 
 theorem CenterHasNormalCrossings.prepend_disjoint_boundary {Z : X.IdealSheafData} {N : List X.IdealSheafData}
     (h : CenterHasNormalCrossings p Z N) {L : List X.IdealSheafData}
@@ -191,7 +191,7 @@ namespace MarkedBlowupSequenceData
 variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of k)}
   {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
 
-theorem transformed_boundary_length (u : MarkedBlowupSequenceData p I m E) (t : ℕ) (ht : t ≤ u.length) :
+theorem boundary_length (u : MarkedBlowupSequenceData p I m E) (t : ℕ) (ht : t ≤ u.length) :
     (u.boundary t).length = E.length + t := by
   revert ht
   induction t with
@@ -207,7 +207,7 @@ theorem transformed_boundary_length (u : MarkedBlowupSequenceData p I m E) (t : 
 
 theorem initial_index_lt_boundary_length (u : MarkedBlowupSequenceData p I m E) {t : ℕ} (ht : t ≤ u.length)
     {i : ℕ} (hi : i < E.length) : i < (u.boundary t).length := by
-  rw [u.transformed_boundary_length t ht]
+  rw [u.boundary_length t ht]
   omega
 
 theorem boundary_succ_drop (u : MarkedBlowupSequenceData p I m E) {t : ℕ} (ht : t < u.length)
@@ -224,7 +224,7 @@ theorem preimage_boundary_support_subset (u : MarkedBlowupSequenceData p I m E)
     (hN : ∀ i ≤ u.length, IsLocallyNoetherian (u.obj i)) {t : ℕ} (ht : t < u.length) :
     ⇑(u.map t) ⁻¹' (⋃ D ∈ u.boundary t, (D.support : Set ↥(u.obj t))) ⊆
       ⋃ D ∈ u.boundary (t + 1), (D.support : Set ↥(u.obj (t + 1))) := by
-  have hLocalData8 : IsLocallyNoetherian (u.obj (t + 1)) := hN (t + 1) ht
+  have hLocNoetherian : IsLocallyNoetherian (u.obj (t + 1)) := hN (t + 1) ht
   intro x hx
   obtain ⟨D, hD, hMemD2⟩ := Set.mem_iUnion₂.mp (Set.mem_preimage.mp hx)
   have hxD : ⇑(u.map t) x ∈ ((D.support : Set ↥(u.obj t))) := hMemD2
@@ -234,10 +234,10 @@ theorem preimage_boundary_support_subset (u : MarkedBlowupSequenceData p I m E)
       exact Or.inr (List.mem_singleton_self _)
     have h2 : x ∈ ((exceptionalIdeal (u.map t) (u.center t)).support : Set ↥(u.obj (t + 1))) := by
       rw [exceptional_ideal_eq_comap]
-      have hExpandEq : ((((u.center t).comap (u.map t)).support) : Set ↥(u.obj (t + 1)))
+      have hSupportComap : ((((u.center t).comap (u.map t)).support) : Set ↥(u.obj (t + 1)))
           = ⇑(u.map t) ⁻¹' ((u.center t).support : Set ↥(u.obj t)) := by
         simp
-      rw [hExpandEq]
+      rw [hSupportComap]
       exact hc
     exact Set.mem_iUnion₂.mpr ⟨_, hmem, h2⟩
   · have hmem : strictTransformIdeal (u.map t) (u.center t) D ∈ u.boundary (t + 1) := by
@@ -284,16 +284,16 @@ private theorem controlled_ideal_eq_ideal (u : MarkedBlowupSequenceData p I m E)
   | succ j ih =>
       intro hj
       have hjLt : j < u.length := hj
-      have hIAux3 : u.toBlowupSequenceData.controlledIdeal I m j = u.ideal j := ih (le_of_lt hjLt)
+      have hIdealEq : u.toBlowupSequenceData.controlledIdeal I m j = u.ideal j := ih (le_of_lt hjLt)
       have hex : ∃ B : (u.obj (j + 1)).IdealSheafData,
           exceptionalIdeal (u.map j) (u.center j) ^ m * B =
             (u.toBlowupSequenceData.controlledIdeal I m j).comap (u.map j) := by
         refine ⟨u.ideal (j + 1), ?_⟩
-        rw [hIAux3]
+        rw [hIdealEq]
         exact u.idealStep j hjLt
       have key := u.toBlowupSequenceData.exceptional_pow_mul_controlledIdeal_succ I m j hex
       refine cancel_exceptional_pow_mul (u.stepSpec j hjLt) m ?_
-      rw [key, hIAux3]
+      rw [key, hIdealEq]
       exact (u.idealStep j hjLt).symm
 
 theorem underlying_marked_admissible (u : MarkedBlowupSequenceData p I m E) : u.toBlowupSequenceData.MarkedAdmissible p I m E := by
@@ -349,39 +349,39 @@ theorem order_locus_separation_persists (u : MarkedBlowupSequenceData p I m E)
       orderLocus (u.ideal t) m ∩
         ((((u.boundary t)[i]'(u.initial_index_lt_boundary_length ht hi)).support :
           Set ↥(u.obj t))) = ∅ := by
-  intro t hrNeTop
-  induction t, hrNeTop using Nat.le_induction with
+  intro t htLe
+  induction t, htLe using Nat.le_induction with
   | base =>
       intro ht
       exact hsep
-  | succ t hrNeTop ih =>
+  | succ t htLe ih =>
       intro ht
-      have hTLt : t < u.length := ht
-      have ihy := ih (le_of_lt hTLt)
+      have htLt : t < u.length := ht
+      have ihy := ih (le_of_lt htLt)
       have hxl : i < (u.boundary t).length :=
-        u.initial_index_lt_boundary_length (le_of_lt hTLt) hi
-      have hLenEq : i < (List.map (strictTransformIdeal (u.map t) (u.center t)) (u.boundary t)
+        u.initial_index_lt_boundary_length (le_of_lt htLt) hi
+      have hiLt : i < (List.map (strictTransformIdeal (u.map t) (u.center t)) (u.boundary t)
           ++ [exceptionalIdeal (u.map t) (u.center t)]).length := by
         rw [List.length_append, List.length_map]
         omega
-      have hFormula5 : (u.boundary (t + 1))[i]'(u.initial_index_lt_boundary_length ht hi)
+      have hBoundaryGet : (u.boundary (t + 1))[i]'(u.initial_index_lt_boundary_length ht hi)
           = strictTransformIdeal (u.map t) (u.center t) ((u.boundary t)[i]'hxl) := by
-        refine Eq.trans (List.getElem_of_eq (u.boundaryStep t hTLt)
+        refine Eq.trans (List.getElem_of_eq (u.boundaryStep t htLt)
           (u.initial_index_lt_boundary_length ht hi)) ?_
         exact list_map_aux (strictTransformIdeal (u.map t) (u.center t))
-          (u.boundary t) [exceptionalIdeal (u.map t) (u.center t)] i hxl hLenEq
+          (u.boundary t) [exceptionalIdeal (u.map t) (u.center t)] i hxl hiLt
       refine Set.eq_empty_of_subset_empty ?_
       rintro x ⟨hx1, hx2⟩
-      rw [hFormula5] at hx2
-      have hxLower : ⇑(u.map t) x ∈ orderLocus (u.ideal t) m :=
-        Set.mem_preimage.mp (hdesc t hTLt hx1)
-      have hiAux4 : ⇑(u.map t) x ∈ ((((u.boundary t)[i]'hxl).support : Set ↥(u.obj t))) :=
+      rw [hBoundaryGet] at hx2
+      have hMapMem : ⇑(u.map t) x ∈ orderLocus (u.ideal t) m :=
+        Set.mem_preimage.mp (hdesc t htLt hx1)
+      have hMapMemBoundary : ⇑(u.map t) x ∈ ((((u.boundary t)[i]'hxl).support : Set ↥(u.obj t))) :=
         Set.mem_preimage.mp
           (strict_transform_support_subset (u.map t) (u.center t)
             ((u.boundary t)[i]'hxl) hx2)
       have hfalse : (⇑(u.map t) x) ∈ (∅ : Set ↥(u.obj t)) := by
         rw [← ihy]
-        exact Set.mem_inter hxLower hiAux4
+        exact Set.mem_inter hMapMem hMapMemBoundary
       simp at hfalse
 
 end MarkedBlowupSequenceData

@@ -122,9 +122,9 @@ private theorem neg_log_summand_weight_le (hδ : δ ≤ 1 / 4) (hu : 0 ≤ u) (h
       1 * ((if v ≤ δ then 2 * v else 0) + Real.log 3 * (if v ≤ δ ∧ y ≠ m₂ then 1 else 0)) +
       2 * -Real.log (c₁ g) * (if v ≤ δ ∧ y ≠ m₂ then 1 else 0) := by
   have l1 : 0 ≤ -Real.log (c₁ g) := by have := Real.log_nonpos hg.le hg1; linarith
-  have routing_lower_bound : 0 ≤ -Real.log (c₂ y) := by have := Real.log_nonpos hy.le hy1; linarith
-  have routing_index_count_le_two_pow_T : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
-  have hDimEq13_2 : -Real.log (1 / 3) = Real.log 3 := by rw [one_div, Real.log_inv, neg_neg]
+  have hNegLogNonneg2 : 0 ≤ -Real.log (c₂ y) := by have := Real.log_nonpos hy.le hy1; linarith
+  have hLogThree3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have hNegLogThird : -Real.log (1 / 3) = Real.log 3 := by rw [one_div, Real.log_inv, neg_neg]
   unfold summandWeight
   by_cases hu' : u ≤ δ
   swap
@@ -138,12 +138,12 @@ private theorem neg_log_summand_weight_le (hδ : δ ≤ 1 / 4) (hu : 0 ≤ u) (h
   by_cases hs : g + y = m₁ + m₂
   · simp only [hs, ite_true]
     by_cases hgm : g = m₁
-    · have hMean : y = m₂ := by rw [hgm] at hs; exact add_left_cancel hs
-      simp only [hgm, hMean, ite_true, ne_eq, not_true_eq_false, ite_false]
+    · have hyEq12 : y = m₂ := by rw [hgm] at hs; exact add_left_cancel hs
+      simp only [hgm, hyEq12, ite_true, ne_eq, not_true_eq_false, ite_false]
       have := neg_log_one_sub_le_two_mul              (add_nonneg hu hWitness) (by linarith)
       nlinarith
-    · have hMean : y ≠ m₂ := fun h => hgm (add_right_cancel (h ▸ hs))
-      simp only [hgm, hMean, ite_false, ne_eq, not_false_eq_true, ite_true]
+    · have hyEq12 : y ≠ m₂ := fun h => hgm (add_right_cancel (h ▸ hs))
+      simp only [hgm, hyEq12, ite_false, ne_eq, not_false_eq_true, ite_true]
       have hcu := hgu hgm
       have hτ : 0 < u + v := by linarith
       rw [Real.log_mul hτ.ne' hg.ne']
@@ -151,21 +151,21 @@ private theorem neg_log_summand_weight_le (hδ : δ ≤ 1 / 4) (hu : 0 ≤ u) (h
       nlinarith
   · simp only [hs, ite_false]
     by_cases h5 : g = g + y - m₂
-    · have hMean : y = m₂ := by
+    · have hyEq12 : y = m₂ := by
         have h' : y - m₂ = 0 := by
           calc y - m₂ = (g + y - m₂) - g := by abel
             _ = 0 := by rw [← h5, sub_self]
         exact sub_eq_zero.mp h'
-      have hgm : g ≠ m₁ := fun h => hs (by rw [h, hMean])
+      have hgm : g ≠ m₁ := fun h => hs (by rw [h, hyEq12])
       simp only [← h5, ite_true, hgm, ne_eq, not_false_eq_true]
-      rw [hDimEq13_2]
+      rw [hNegLogThird]
       split_ifs
       nlinarith
-    · have hMean : y ≠ m₂ := fun h => h5 (by rw [h]; abel)
-      simp only [h5, hMean, ite_false, ne_eq, not_false_eq_true, ite_true]
+    · have hyEq12 : y ≠ m₂ := fun h => h5 (by rw [h]; abel)
+      simp only [h5, hyEq12, ite_false, ne_eq, not_false_eq_true, ite_true]
       by_cases hgm : g = m₁
       · simp only [hgm, ite_true, not_true_eq_false, ite_false]
-        rw [hDimEq13_2]
+        rw [hNegLogThird]
         rw [hgm] at l1
         nlinarith
       · simp only [hgm, ite_false, not_false_eq_true, ite_true]
@@ -174,26 +174,26 @@ private theorem neg_log_summand_weight_le (hδ : δ ≤ 1 / 4) (hu : 0 ≤ u) (h
 
 end Kernel
 
-private theorem small_entropy_error_bound {ε L δ H₁ H₂ p₁ p₂ q₁ q₂ : ℝ} (hLEps : L * ε = 7) (hL : 1 ≤ L) (hDeltaNonneg : 0 < δ)
+private theorem small_entropy_error_bound {ε L δ H₁ H₂ p₁ p₂ q₁ q₂ : ℝ} (hLEps : L * ε = 7) (hL : 1 ≤ L) (hDeltaPos22 : 0 < δ)
     (hδ1 : δ ≤ 1) (hδ2 : δ ^ 2 ≤ ε / 14) (hH₁ : 0 ≤ H₁) (hH₂ : 0 ≤ H₂) (hs : H₁ + H₂ < δ ^ 3)
     (hp₁ : L * p₁ ≤ H₁) (hp₂ : L * p₂ ≤ H₂) (hq₁ : δ * q₁ ≤ H₁) (hq₂ : δ * q₂ ≤ H₂) (hLeft12 : 0 ≤ p₁)
     (hRightNonneg2 : 0 ≤ p₂) :
     q₁ * H₂ + H₁ * q₂ + (2 + Real.log 3) * p₁ + (2 + Real.log 3) * p₂ + 2 * H₁ * p₂ ≤ ε * (H₁ + H₂) := by
-  have routing_index_count_le_two_pow_T : Real.log 3 ≤ 2 := by
+  have hLogThree3 : Real.log 3 ≤ 2 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num); linarith
   have hLogThreeNonneg : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
   set S := H₁ + H₂ with hS
   have hS0 : 0 ≤ S := by linarith
-  have hDeltaBound2 : δ ^ 3 ≤ δ ^ 2 := by nlinarith [sq_nonneg δ]
+  have hDeltaCube2 : δ ^ 3 ≤ δ ^ 2 := by nlinarith [sq_nonneg δ]
   have e1 : δ * (q₁ * H₂ + H₁ * q₂) ≤ 2 * H₁ * H₂ := by nlinarith
   have e2 : 2 * H₁ * H₂ ≤ S * δ ^ 3 / 2 := by nlinarith [sq_nonneg (H₁ - H₂)]
-  have e3 : q₁ * H₂ + H₁ * q₂ ≤ S * δ ^ 2 / 2 := by
-    refine le_of_mul_le_mul_left ?_ hDeltaNonneg
+  have hCrossLe : q₁ * H₂ + H₁ * q₂ ≤ S * δ ^ 2 / 2 := by
+    refine le_of_mul_le_mul_left ?_ hDeltaPos22
     nlinarith
-  have hEstimate12 : 7 * (p₁ + p₂) ≤ S * ε := by nlinarith
-  have hRelBound : p₂ ≤ H₂ := by nlinarith
-  have hSix2 : 2 * H₁ * p₂ ≤ S * δ ^ 2 / 2 := by nlinarith
-  have hSeven : (2 + Real.log 3) * p₁ + (2 + Real.log 3) * p₂ ≤ 4 * (p₁ + p₂) := by nlinarith
+  have hSumLe56 : 7 * (p₁ + p₂) ≤ S * ε := by nlinarith
+  have hpLeH2 : p₂ ≤ H₂ := by nlinarith
+  have hSecondTerm : 2 * H₁ * p₂ ≤ S * δ ^ 2 / 2 := by nlinarith
+  have hLogCoeffBound : (2 + Real.log 3) * p₁ + (2 + Real.log 3) * p₂ ≤ 4 * (p₁ + p₂) := by nlinarith
   nlinarith
 
 private theorem expectation_indicator_eq_prob {Ω : Type} (μ : FiniteDistribution Ω) (E : Ω → Prop) :
@@ -203,19 +203,19 @@ private theorem expectation_indicator_eq_prob {Ω : Type} (μ : FiniteDistributi
 
 
 private theorem prod_expectation_error_terms {Ω₁ Ω₂ : Type} {μ₁ : FiniteDistribution Ω₁} {μ₂ : FiniteDistribution Ω₂} (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability)
-    (F₁ ellFirst A₁ : Ω₁ → ℝ) (ellSecond F₂ A₂ E₂ : Ω₂ → ℝ) :
+    (F₁ negLogLeft A₁ : Ω₁ → ℝ) (negLogRight F₂ A₂ E₂ : Ω₂ → ℝ) :
     ∑ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω *
-      (F₁ ω.1 * ellSecond ω.2 + ellFirst ω.1 * F₂ ω.2 + A₁ ω.1 + A₂ ω.2 + 2 * ellFirst ω.1 * E₂ ω.2) =
-    (∑ a ∈ μ₁.supp, μ₁.w a * F₁ a) * (∑ b ∈ μ₂.supp, μ₂.w b * ellSecond b) +
-      (∑ a ∈ μ₁.supp, μ₁.w a * ellFirst a) * (∑ b ∈ μ₂.supp, μ₂.w b * F₂ b) + ∑ a ∈ μ₁.supp, μ₁.w a * A₁ a +
-      ∑ b ∈ μ₂.supp, μ₂.w b * A₂ b + 2 * (∑ a ∈ μ₁.supp, μ₁.w a * ellFirst a) * (∑ b ∈ μ₂.supp, μ₂.w b * E₂ b) := by
-  have e1 := prod_expectation_mul μ₁ μ₂ F₁ ellSecond
-  have e2 := prod_expectation_mul μ₁ μ₂ ellFirst F₂
-  have e3 := prod_expectation_mul μ₁ μ₂ A₁ (fun _ => 1)
-  have hEstimate12 := prod_expectation_mul μ₁ μ₂ (fun _ => 1) A₂
-  have hRelBound := prod_expectation_mul μ₁ μ₂ ellFirst E₂
-  simp only [mul_one, one_mul, h₁.2, h₂.2] at e3 hEstimate12
-  rw [← e1, ← e2, ← e3, ← hEstimate12, mul_assoc, ← hRelBound, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
+      (F₁ ω.1 * negLogRight ω.2 + negLogLeft ω.1 * F₂ ω.2 + A₁ ω.1 + A₂ ω.2 + 2 * negLogLeft ω.1 * E₂ ω.2) =
+    (∑ a ∈ μ₁.supp, μ₁.w a * F₁ a) * (∑ b ∈ μ₂.supp, μ₂.w b * negLogRight b) +
+      (∑ a ∈ μ₁.supp, μ₁.w a * negLogLeft a) * (∑ b ∈ μ₂.supp, μ₂.w b * F₂ b) + ∑ a ∈ μ₁.supp, μ₁.w a * A₁ a +
+      ∑ b ∈ μ₂.supp, μ₂.w b * A₂ b + 2 * (∑ a ∈ μ₁.supp, μ₁.w a * negLogLeft a) * (∑ b ∈ μ₂.supp, μ₂.w b * E₂ b) := by
+  have e1 := prod_expectation_mul μ₁ μ₂ F₁ negLogRight
+  have e2 := prod_expectation_mul μ₁ μ₂ negLogLeft F₂
+  have hCrossLe := prod_expectation_mul μ₁ μ₂ A₁ (fun _ => 1)
+  have hSumLe56 := prod_expectation_mul μ₁ μ₂ (fun _ => 1) A₂
+  have hpLeH2 := prod_expectation_mul μ₁ μ₂ negLogLeft E₂
+  simp only [mul_one, one_mul, h₁.2, h₂.2] at hCrossLe hSumLe56
+  rw [← e1, ← e2, ← hCrossLe, ← hSumLe56, mul_assoc, ← hpLeH2, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun ω _ => by ring
 
@@ -231,14 +231,14 @@ private theorem scaled_rare_nonmode_prob_le_entropy (hδ : δ = Real.exp (-L)) :
   rcases (hμ.1 a).eq_or_lt with h0 | h0
   · rw [← h0]; simp
   have hc := conditionalProb_pos_of_weight_pos μ hμ x al ha h0
-  have hLowerBound : 0 ≤ -Real.log (conditionalProb μ x al (x a) (al a)) := by
+  have hNegLogNonneg : 0 ≤ -Real.log (conditionalProb μ x al (x a) (al a)) := by
     have := Real.log_nonpos hc.le (conditionalProb_mem_unit_interval μ hμ x al _ _).2; linarith
-  unfold conditionalProb at hc hLowerBound
+  unfold conditionalProb at hc hNegLogNonneg
   split_ifs with hE
   · have hcu := conditionalProb_le_error_of_ne_mode μ hμ x al hE.2
     unfold conditionalProb at hcu
-    have hlog := Real.log_le_log hc (hcu.trans hE.1)
-    rw [hδ, Real.log_exp] at hlog
+    have hLogLe := Real.log_le_log hc (hcu.trans hE.1)
+    rw [hδ, Real.log_exp] at hLogLe
     nlinarith
   · nlinarith
 
@@ -249,15 +249,15 @@ private theorem scaled_large_defect_prob_le_entropy :
   rcases (hμ.1 a).eq_or_lt with h0 | h0
   · rw [← h0]; simp
   have hc := conditionalProb_pos_of_weight_pos μ hμ x al ha h0
-  have hLowerBound : 0 ≤ -Real.log (conditionalProb μ x al (x a) (al a)) := by
+  have hNegLogNonneg : 0 ≤ -Real.log (conditionalProb μ x al (x a) (al a)) := by
     have := Real.log_nonpos hc.le (conditionalProb_mem_unit_interval μ hμ x al _ _).2; linarith
-  have hExpFactor := conditionalProb_le_one_sub_error μ x al ha
-  unfold conditionalProb at hc hLowerBound hExpFactor
+  have hAux := conditionalProb_le_one_sub_error μ x al ha
+  unfold conditionalProb at hc hNegLogNonneg hAux
   split_ifs with hF
   · nlinarith
   · have hu1 : conditionalModeError μ x al (al a) < 1 := by linarith
     have h1 := le_neg_log_one_sub hu1
-    have h2 := Real.log_le_log hc hExpFactor
+    have h2 := Real.log_le_log hc hAux
     nlinarith
 
 private theorem expected_small_defect_cost_eq :
@@ -278,28 +278,28 @@ private theorem expected_small_defect_cost_eq :
 
 end Side
 
-private theorem cond_entropy_given_sum_le_of_small {Ω₁ Ω₂ G α β : Type} [AddCommGroup G] {ε : ℝ} (hε0 : 0 < ε) (hLeOne : ε ≤ 1)
+private theorem cond_entropy_given_sum_le_of_small {Ω₁ Ω₂ G α β : Type} [AddCommGroup G] {ε : ℝ} (hε0 : 0 < ε) (hEpsLe14 : ε ≤ 1)
     (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (x : Ω₁ → G) (al : Ω₁ → α) (y : Ω₂ → G) (be : Ω₂ → β)
     (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) (hH₁ : 0 ≤ μ₁.condEntropy x al) (hH₂ : 0 ≤ μ₂.condEntropy y be)
     (hs : μ₁.condEntropy x al + μ₂.condEntropy y be < Real.exp (-21 / ε)) :
     (μ₁.abelianProd μ₂).condEntropy (fun ω => x ω.1) (fun ω => (al ω.1, be ω.2, x ω.1 + y ω.2)) ≤
       ε * (μ₁.condEntropy x al + μ₂.condEntropy y be) := by
-  obtain ⟨L, hLDef⟩ : ∃ L : ℝ, L = 7 / ε := ⟨_, rfl⟩
-  obtain ⟨δ, hDeltaDef⟩ : ∃ δ : ℝ, δ = Real.exp (-L) := ⟨_, rfl⟩
-  have hLSeven : 7 ≤ L := by rw [hLDef, le_div_iff₀ hε0]; linarith
-  have hLEps : L * ε = 7 := by rw [hLDef]; field_simp
-  have hDeltaNonneg : 0 < δ := hDeltaDef ▸ Real.exp_pos _
+  obtain ⟨L, hL2⟩ : ∃ L : ℝ, L = 7 / ε := ⟨_, rfl⟩
+  obtain ⟨δ, hDelta⟩ : ∃ δ : ℝ, δ = Real.exp (-L) := ⟨_, rfl⟩
+  have hSevenLeL : 7 ≤ L := by rw [hL2, le_div_iff₀ hε0]; linarith
+  have hLEps : L * ε = 7 := by rw [hL2]; field_simp
+  have hDeltaPos22 : 0 < δ := hDelta ▸ Real.exp_pos _
   have hδ1 : δ ≤ 1 / 4 := by
     have := exp_neg_le_one_div (show (0 : ℝ) < L by linarith)
-    have : 1 / L ≤ 1 / 7 := one_div_le_one_div_of_le (by norm_num) hLSeven
-    rw [hDeltaDef]; linarith
-  have hDeltaBound2 : Real.exp (-21 / ε) = δ ^ 3 := by
-    rw [hDeltaDef, ← Real.exp_nat_mul]; congr 1; rw [hLDef]; push_cast; ring
+    have : 1 / L ≤ 1 / 7 := one_div_le_one_div_of_le (by norm_num) hSevenLeL
+    rw [hDelta]; linarith
+  have hDeltaCube2 : Real.exp (-21 / ε) = δ ^ 3 := by
+    rw [hDelta, ← Real.exp_nat_mul]; congr 1; rw [hL2]; push_cast; ring
   have hδ2 : δ ^ 2 ≤ ε / 14 := by
-    have h2 : δ ^ 2 = Real.exp (-(2 * L)) := by rw [hDeltaDef, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+    have h2 : δ ^ 2 = Real.exp (-(2 * L)) := by rw [hDelta, ← Real.exp_nat_mul]; congr 1; push_cast; ring
     rw [h2]
     have := exp_neg_le_one_div (show (0 : ℝ) < 2 * L by linarith)
-    have : 1 / (2 * L) = ε / 14 := by rw [hLDef]; field_simp; ring
+    have : 1 / (2 * L) = ε / 14 := by rw [hL2]; field_simp; ring
     linarith
   have hc₁ := conditionalProb_mem_unit_interval μ₁ h₁ x al
   have hc₂ := conditionalProb_mem_unit_interval μ₂ h₂ y be
@@ -319,38 +319,38 @@ private theorem cond_entropy_given_sum_le_of_small {Ω₁ Ω₂ G α β : Type} 
     (fun p => sum_summand_weights_le_one hδ1 (hu _) (hWitness _) (fun g => (hc₁ g _).1)
       (fun T => sum_conditionalProb_le_one μ₁ h₁ x al T _) (fun T => sum_conditionalProb_le_one μ₂ h₂ y be T _) _ _)
     (fun ω hω hpos => by
-      obtain ⟨h1, h2, hw1, hWeightAux4⟩ := hw ω hω hpos
-      exact summand_weight_pos hδ1 (hWitness _) (conditionalProb_pos_of_weight_pos μ₁ h₁ x al h1 hw1) (conditionalProb_pos_of_weight_pos μ₂ h₂ y be h2 hWeightAux4)
+      obtain ⟨h1, h2, hw1, hRightBound3⟩ := hw ω hω hpos
+      exact summand_weight_pos hδ1 (hWitness _) (conditionalProb_pos_of_weight_pos μ₁ h₁ x al h1 hw1) (conditionalProb_pos_of_weight_pos μ₂ h₂ y be h2 hRightBound3)
         (fun hNonzero => conditionalProb_le_error_of_ne_mode μ₁ h₁ x al hNonzero))
-  obtain ⟨ellFirst, hℓ₁⟩ : ∃ f : Ω₁ → ℝ, f = fun a => -Real.log (conditionalProb μ₁ x al (x a) (al a)) := ⟨_, rfl⟩
-  obtain ⟨ellSecond, hℓ₂⟩ : ∃ f : Ω₂ → ℝ, f = fun b => -Real.log (conditionalProb μ₂ y be (y b) (be b)) := ⟨_, rfl⟩
+  obtain ⟨negLogLeft, hℓ₁⟩ : ∃ f : Ω₁ → ℝ, f = fun a => -Real.log (conditionalProb μ₁ x al (x a) (al a)) := ⟨_, rfl⟩
+  obtain ⟨negLogRight, hℓ₂⟩ : ∃ f : Ω₂ → ℝ, f = fun b => -Real.log (conditionalProb μ₂ y be (y b) (be b)) := ⟨_, rfl⟩
   obtain ⟨F₁, hF₁⟩ : ∃ f : Ω₁ → ℝ, f = fun a => if conditionalModeError μ₁ x al (al a) ≤ δ then 0 else 1 := ⟨_, rfl⟩
   obtain ⟨F₂, hF₂⟩ : ∃ f : Ω₂ → ℝ, f = fun b => if conditionalModeError μ₂ y be (be b) ≤ δ then 0 else 1 := ⟨_, rfl⟩
-  obtain ⟨E₁, hWithin⟩ : ∃ f : Ω₁ → ℝ,
+  obtain ⟨E₁, hE1⟩ : ∃ f : Ω₁ → ℝ,
       f = fun a => if conditionalModeError μ₁ x al (al a) ≤ δ ∧ x a ≠ conditionalMode μ₁ x al (al a) then 1 else 0 := ⟨_, rfl⟩
-  obtain ⟨E₂, hESecond⟩ : ∃ f : Ω₂ → ℝ,
+  obtain ⟨E₂, hE2⟩ : ∃ f : Ω₂ → ℝ,
       f = fun b => if conditionalModeError μ₂ y be (be b) ≤ δ ∧ y b ≠ conditionalMode μ₂ y be (be b) then 1 else 0 := ⟨_, rfl⟩
   obtain ⟨A₁, hA₁⟩ : ∃ f : Ω₁ → ℝ, f = fun a =>
       (if conditionalModeError μ₁ x al (al a) ≤ δ then 2 * conditionalModeError μ₁ x al (al a) else 0) + Real.log 3 * E₁ a := ⟨_, rfl⟩
   obtain ⟨A₂, hA₂⟩ : ∃ f : Ω₂ → ℝ, f = fun b =>
       (if conditionalModeError μ₂ y be (be b) ≤ δ then 2 * conditionalModeError μ₂ y be (be b) else 0) + Real.log 3 * E₂ b := ⟨_, rfl⟩
   refine hG.trans ((Finset.sum_le_sum (g := fun ω : Ω₁ × Ω₂ => (μ₁.abelianProd μ₂).w ω *
-      (F₁ ω.1 * ellSecond ω.2 + ellFirst ω.1 * F₂ ω.2 + A₁ ω.1 + A₂ ω.2 + 2 * ellFirst ω.1 * E₂ ω.2)) fun ω hω => ?_).trans ?_)
+      (F₁ ω.1 * negLogRight ω.2 + negLogLeft ω.1 * F₂ ω.2 + A₁ ω.1 + A₂ ω.2 + 2 * negLogLeft ω.1 * E₂ ω.2)) fun ω hω => ?_).trans ?_)
   · rcases ((prod_is_probability2 h₁ h₂).1 ω).eq_or_lt with h0 | h0
     · simp only [← h0, zero_mul, le_refl]
-    obtain ⟨h1, h2, hw1, hWeightAux4⟩ := hw ω hω h0
+    obtain ⟨h1, h2, hw1, hRightBound3⟩ := hw ω hω h0
     refine mul_le_mul_of_nonneg_left ?_ h0.le
     have := neg_log_summand_weight_le hδ1 (hu _) (hWitness _) (conditionalProb_pos_of_weight_pos μ₁ h₁ x al h1 hw1) (hc₁ _ _).2
-      (conditionalProb_pos_of_weight_pos μ₂ h₂ y be h2 hWeightAux4) (hc₂ _ _).2 (fun hNonzero => conditionalProb_le_error_of_ne_mode μ₁ h₁ x al hNonzero)
+      (conditionalProb_pos_of_weight_pos μ₂ h₂ y be h2 hRightBound3) (hc₂ _ _).2 (fun hNonzero => conditionalProb_le_error_of_ne_mode μ₁ h₁ x al hNonzero)
       (δ := δ) (m₁ := conditionalMode μ₁ x al (al ω.1)) (m₂ := conditionalMode μ₂ y be (be ω.2)) (u := conditionalModeError μ₁ x al (al ω.1))
       (v := conditionalModeError μ₂ y be (be ω.2)) (c₁ := fun g => conditionalProb μ₁ x al g (al ω.1))
       (c₂ := fun h => conditionalProb μ₂ y be h (be ω.2)) (g := x ω.1) (y := y ω.2)
-    subst hℓ₁ hℓ₂ hF₁ hF₂ hWithin hESecond hA₁ hA₂
+    subst hℓ₁ hℓ₂ hF₁ hF₂ hE1 hE2 hA₁ hA₂
     simp only [mul_one, one_mul] at this
     exact this
   · rw [prod_expectation_error_terms h₁ h₂]
-    have hp₁ := scaled_rare_nonmode_prob_le_entropy μ₁ h₁ x al hDeltaDef
-    have hp₂ := scaled_rare_nonmode_prob_le_entropy μ₂ h₂ y be hDeltaDef
+    have hp₁ := scaled_rare_nonmode_prob_le_entropy μ₁ h₁ x al hDelta
+    have hp₂ := scaled_rare_nonmode_prob_le_entropy μ₂ h₂ y be hDelta
     have hq₁ := scaled_large_defect_prob_le_entropy (δ := δ) μ₁ h₁ x al
     have hq₂ := scaled_large_defect_prob_le_entropy (δ := δ) μ₂ h₂ y be
     have hCostLeft := expected_small_defect_cost_eq (δ := δ) μ₁ h₁ x al
@@ -358,21 +358,21 @@ private theorem cond_entropy_given_sum_le_of_small {Ω₁ Ω₂ G α β : Type} 
     have hEntropyLeft := (cond_entropy_eq_sum_neg_log_cond_prob μ₁ h₁.1 x al).symm
     have hEntropyRight := (cond_entropy_eq_sum_neg_log_cond_prob μ₂ h₂.1 y be).symm
     have hLeft12 : 0 ≤ ∑ a ∈ μ₁.supp, μ₁.w a * E₁ a :=
-      Finset.sum_nonneg fun a _ => mul_nonneg (h₁.1 a) (by rw [hWithin]; dsimp only; split_ifs <;> norm_num)
+      Finset.sum_nonneg fun a _ => mul_nonneg (h₁.1 a) (by rw [hE1]; dsimp only; split_ifs <;> norm_num)
     have hRightNonneg2 : 0 ≤ ∑ b ∈ μ₂.supp, μ₂.w b * E₂ b :=
-      Finset.sum_nonneg fun b _ => mul_nonneg (h₂.1 b) (by rw [hESecond]; dsimp only; split_ifs <;> norm_num)
-    subst hℓ₁ hℓ₂ hF₁ hF₂ hWithin hESecond hA₁ hA₂
+      Finset.sum_nonneg fun b _ => mul_nonneg (h₂.1 b) (by rw [hE2]; dsimp only; split_ifs <;> norm_num)
+    subst hℓ₁ hℓ₂ hF₁ hF₂ hE1 hE2 hA₁ hA₂
     unfold conditionalProb at *
     rw [hCostLeft, hCostRight, hEntropyLeft, hEntropyRight]
-    have key := small_entropy_error_bound hLEps (by linarith) hDeltaNonneg (by linarith) hδ2 hH₁ hH₂ (hDeltaBound2 ▸ hs) hp₁ hp₂ hq₁ hq₂
+    have key := small_entropy_error_bound hLEps (by linarith) hDeltaPos22 (by linarith) hδ2 hH₁ hH₂ (hDeltaCube2 ▸ hs) hp₁ hp₂ hq₁ hq₂
       hLeft12 hRightNonneg2
     linarith
 
 theorem small_entropy_summand_recovery : SmallEntropyFromBasics := by
-  intro liftingProperty ε hε0 hLeOne Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hs
-  have hmono := (liftingProperty (μ₁.abelianProd μ₂) (fun ω => x ω.1) (fun ω => (al ω.1, be ω.2, x ω.1 + y ω.2)) W
+  intro hAssump ε hε0 hEpsLe14 Ω₁ Ω₂ G α β γ _ μ₁ μ₂ x al y be W h₁ h₂ hW hs
+  have hmono := (hAssump (μ₁.abelianProd μ₂) (fun ω => x ω.1) (fun ω => (al ω.1, be ω.2, x ω.1 + y ω.2)) W
     (prod_is_probability2 h₁ h₂)).2.2.2.1 hW
   exact hmono.trans
-    (cond_entropy_given_sum_le_of_small hε0 hLeOne μ₁ μ₂ x al y be h₁ h₂ (liftingProperty μ₁ x al al h₁).1 (liftingProperty μ₂ y be be h₂).1 hs)
+    (cond_entropy_given_sum_le_of_small hε0 hEpsLe14 μ₁ μ₂ x al y be h₁ h₂ (hAssump μ₁ x al al h₁).1 (hAssump μ₂ y be be h₂).1 hs)
 
 end ArithmeticResults.SumProduct2

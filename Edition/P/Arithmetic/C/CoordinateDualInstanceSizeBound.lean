@@ -22,17 +22,17 @@ end InstanceSizeBelow
 
 theorem instance_size_below : InstanceSizeBelow := by
   intro d q t _ hm hκ
-  obtain ⟨hsAux7, hrAux, hLogNonneg4⟩ := InstanceSizeBelow.auxiliary_length_lower_bounds q t
+  obtain ⟨hExpBound, hrAux, hAuxBound⟩ := InstanceSizeBelow.auxiliary_length_lower_bounds q t
   have e : dimensionBound2 d q t = annihilatingPolynomialDegreeBound d q (exponentR2 q t) (LocalCertificateExistence.rootAuxiliaryOffset q) (auxiliaryLength2 q t) (specializedCertificateDepth q t)
       (specializedEliminationBound q t) := rfl
-  have hScale8 : towerInput2 d q t = d + q + auxiliaryLength2 q t := rfl
+  have hSizeEq : towerInput2 d q t = d + q + auxiliaryLength2 q t := rfl
   rw [e]
-  generalize towerInput2 d q t = y at hm hκ hScale8 ⊢
+  generalize towerInput2 d q t = y at hm hκ hSizeEq ⊢
   generalize specializedEliminationBound q t = κ at hκ ⊢
   generalize specializedCertificateDepth q t = m at hm ⊢
-  generalize auxiliaryLength2 q t = l at hsAux7 hrAux hLogNonneg4 hScale8 ⊢
+  generalize auxiliaryLength2 q t = l at hExpBound hrAux hAuxBound hSizeEq ⊢
   generalize exponentR2 q t = r at hrAux ⊢
-  generalize LocalCertificateExistence.rootAuxiliaryOffset q = s at hsAux7 ⊢
+  generalize LocalCertificateExistence.rootAuxiliaryOffset q = s at hExpBound ⊢
   have hy : 20 ≤ y := by omega
   have n₀ := @tower_bound_of_le_two_pow_twenty 0 y hy
   have n := @tower_bound_of_le_two_pow_twenty 1 y hy
@@ -43,10 +43,10 @@ theorem instance_size_below : InstanceSizeBelow := by
   have S : ImportedBelow 0 y 0 s := Y.of_le2 (by omega)
   have R : ImportedBelow 0 y 0 r := Y.of_le2 (by omega)
   have M : ImportedBelow 0 y 6 m := tower_bound_of_le_two_pow (by omega)
-  have hSqLeCube := M.add (n₀ 1)
-  have T := (n₀ 8).mul (hSqLeCube.pow 2)
-  have K' := ((n₀ 4).mul Q).mul hSqLeCube
-  have C := hSqLeCube.mul (((n₀ 2).mul T).mul (L.add S))
+  have hSum := M.add (n₀ 1)
+  have T := (n₀ 8).mul (hSum.pow 2)
+  have K' := ((n₀ 4).mul Q).mul hSum
+  have C := hSum.mul (((n₀ 2).mul T).mul (L.add S))
   have G : ImportedBelow 0 y 14 (initialVanishingOrder s l m) :=
     ((T.mul L).of_le2 (Nat.mul_le_mul_left _ (Nat.sub_le _ _))).mono (by decide)
   have A : ImportedBelow 0 y 16 (initialNumeratorDegree q s l m) := (K'.mul G).mono (by decide)

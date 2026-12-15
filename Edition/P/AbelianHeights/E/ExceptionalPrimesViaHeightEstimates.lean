@@ -213,10 +213,10 @@ private lemma logHeight_minpoly_derivative_le {L : Type} [Field L] [NumberField 
       ((minpoly.natDegree_le θ).trans hd))
   have hw : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  have hlog : 0 ≤ Real.log ((d : ℝ) + 1) := Real.log_nonneg (by linarith)
+  have hLogNonneg2 : 0 ≤ Real.log ((d : ℝ) + 1) := Real.log_nonneg (by linarith)
   refine (log_height_one_aeval_rat_polynomial_le p θ).trans ?_
   have hN' : (p.natDegree : ℝ) ≤ d := by exact_mod_cast hN
-  have hPointwise : ∀ i ∈ Finset.range (p.natDegree + 1),
+  have hCoeffTermBound : ∀ i ∈ Finset.range (p.natDegree + 1),
       2 * (finrank ℚ L : ℝ) * logHeight₁ (p.coeff i) + i * logHeight₁ θ ≤
         2 * finrank ℚ L * (SubmoduleSystems + Real.log (d + 1)) + d * B := by
     intro i hi
@@ -230,10 +230,10 @@ private lemma logHeight_minpoly_derivative_le {L : Type} [Field L] [NumberField 
       rw [Module.finrank_self, Nat.cast_one, one_mul] at h1
       push_cast at h1
       exact h1.trans (Real.log_le_log (by positivity) (by linarith))
-    have hInt2 : (i : ℝ) * logHeight₁ θ ≤ d * B :=
+    have hDegTermLe : (i : ℝ) * logHeight₁ θ ≤ d * B :=
       mul_le_mul hi' hθ (zero_le_logHeight₁ θ) hdNonneg
     nlinarith [mul_le_mul_of_nonneg_left hcoeff (by positivity : (0 : ℝ) ≤ 2 * finrank ℚ L)]
-  have hsum := Finset.sum_le_sum hPointwise
+  have hsum := Finset.sum_le_sum hCoeffTermBound
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
   have hτ : 0 ≤ 2 * (finrank ℚ L : ℝ) * (SubmoduleSystems + Real.log (d + 1)) + d * B := by positivity
   have h1 : (finrank ℚ L : ℝ) * Real.log (p.natDegree + 1) ≤ finrank ℚ L * Real.log (d + 1) :=
@@ -254,13 +254,13 @@ private lemma derivative_bound_arith {w d T P C' size2 : ℝ} (hw : 0 ≤ w) (hW
     refine mul_le_mul_of_nonneg_left ?_ hC'
     have := mul_le_mul_of_nonneg_right hWLe15 hPTNonneg
     linarith
-  have e3 : 2 * w * (C' * (w * (P * T) + 1) + size2) ≤ 2 * w * (C' * ((d * P + 1) * T) + size2 * T) :=
+  have hMulBound : 2 * w * (C' * (w * (P * T) + 1) + size2) ≤ 2 * w * (C' * ((d * P + 1) * T) + size2 * T) :=
     mul_le_mul_of_nonneg_left (add_le_add e2 (le_mul_of_one_le_right hlg hT)) (by linarith)
-  have hEstimate12 := mul_le_mul_of_nonneg_left (add_le_add_left e3 (d * (w * (P * T))))
+  have hAddBound := mul_le_mul_of_nonneg_left (add_le_add_left hMulBound (d * (w * (P * T))))
     (by linarith : (0 : ℝ) ≤ d + 1)
-  have hRelBound : w * (size2 * T) + (d + 1) * (d * (w * (P * T)) + 2 * w * (C' * ((d * P + 1) * T) +
+  have hSumBound : w * (size2 * T) + (d + 1) * (d * (w * (P * T)) + 2 * w * (C' * ((d * P + 1) * T) +
       size2 * T)) = w * ((size2 + (d + 1) * (2 * (C' * (d * P + 1) + size2) + d * P)) * T) := by ring
-  have hSix2 : (d + 1) * (2 * w * (C' * (w * (P * T) + 1) + size2) + d * (w * (P * T))) =
+  have hExpandEq : (d + 1) * (2 * w * (C' * (w * (P * T) + 1) + size2) + d * (w * (P * T))) =
       (d + 1) * (d * (w * (P * T)) + 2 * w * (C' * (w * (P * T) + 1) + size2)) := by ring
   linarith
 
@@ -313,36 +313,36 @@ theorem exceptional_primes_from_heights : ExceptionalPrimesFromHeights := by
       by linarith only [hP, hAAux]⟩
   have hA : 0 ≤ A := hP.trans hPLeA
   refine ⟨P + d * A * (Fintype.card (Fin 4 ⊕ ((𝒞.θ ⊕ 𝒞.η) ⊕ 𝒞.Φ)) + 2), ?_⟩
-  intro L L' _ _ _ _ _ t y D n hGood hvalid hbdd hProdAux2 hProd hx hG hn hLogN2
+  intro L L' _ _ _ _ _ t y D n hGood hvalid hbdd hProdAux hProd hx hG hn hLogN
   classical
-  have hIndexJ : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
+  have hHeightRatioNonneg : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
   generalize hTDef : normalizedLogHeight3 t + 1 = T at *
-  have hT : 1 ≤ T := by linarith only [hIndexJ, hTDef]
-  have hT0 : 0 ≤ T := by linarith only [hT]
-  have hATNonneg : 0 ≤ A * T := mul_nonneg hA hT0
-  have hPTNonneg : 0 ≤ P * T := mul_nonneg hP hT0
-  have hDegreeBound11 : finrank ℚ L' ≤ d := hGood.1
-  have hFieldL : finrank ℚ L ≤ finrank ℚ L' := by
+  have hT : 1 ≤ T := by linarith only [hHeightRatioNonneg, hTDef]
+  have hTNonneg : 0 ≤ T := by linarith only [hT]
+  have hATNonneg : 0 ≤ A * T := mul_nonneg hA hTNonneg
+  have hPTNonneg : 0 ≤ P * T := mul_nonneg hP hTNonneg
+  have hDegLe : finrank ℚ L' ≤ d := hGood.1
+  have hFinrankLe : finrank ℚ L ≤ finrank ℚ L' := by
     rw [← Module.finrank_mul_finrank ℚ L L']
     exact Nat.le_mul_of_pos_right _ finrank_pos
-  have hWLe15 : finrank ℚ L ≤ d := hFieldL.trans hDegreeBound11
-  have hCastDegreeBound : (finrank ℚ L' : ℝ) ≤ d := by exact_mod_cast hDegreeBound11
+  have hWLe15 : finrank ℚ L ≤ d := hFinrankLe.trans hDegLe
+  have hFinrankLeD : (finrank ℚ L' : ℝ) ≤ d := by exact_mod_cast hDegLe
   have hwr : (finrank ℚ L : ℝ) ≤ d := by exact_mod_cast hWLe15
   have hw' : (0 : ℝ) ≤ finrank ℚ L' := Nat.cast_nonneg _
   have hw : (0 : ℝ) ≤ finrank ℚ L := Nat.cast_nonneg _
-  have hCP : C₀ * T ≤ P * T := mul_le_mul_of_nonneg_right hConstantLe hT0
-  have hRankMulLe : (finrank ℚ L' : ℝ) * (P * T) ≤ finrank ℚ L' * (A * T) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hPLeA hT0) hw'
+  have hC0TLePT : C₀ * T ≤ P * T := mul_le_mul_of_nonneg_right hConstantLe hTNonneg
+  have hFinrankMulLe : (finrank ℚ L' : ℝ) * (P * T) ≤ finrank ℚ L' * (A * T) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hPLeA hTNonneg) hw'
   have hxH : ∀ v, logHeight₁ (D.trivialAbelianVariety t y v) ≤ finrank ℚ L' * (P * T) := fun v =>
-    logHeight_le_of_projective_bound ((hx v).trans hCP)
-  have hGH : logHeight₁ D.G ≤ finrank ℚ L' * (P * T) := logHeight_le_of_projective_bound (hG.trans hCP)
-  have hElementHeight : logHeight₁ D.primElt ≤ finrank ℚ L * (P * T) :=
-    logHeight_le_of_projective_bound (hProd.trans hCP)
-  have hWLe2 : ∀ f, logHeight₁ (MvPolynomial.aeval (D.trivialAbelianVariety t y) (𝒞.W f)) ≤
+    logHeight_le_of_projective_bound ((hx v).trans hC0TLePT)
+  have hGH : logHeight₁ D.G ≤ finrank ℚ L' * (P * T) := logHeight_le_of_projective_bound (hG.trans hC0TLePT)
+  have hRateHeight : logHeight₁ D.primElt ≤ finrank ℚ L * (P * T) :=
+    logHeight_le_of_projective_bound (hProd.trans hC0TLePT)
+  have hEvalHeight : ∀ f, logHeight₁ (MvPolynomial.aeval (D.trivialAbelianVariety t y) (𝒞.W f)) ≤
       finrank ℚ L' * (A * T) := fun f =>
     (logHeight_mvPoly_aeval_le (𝒞.W f) (D.trivialAbelianVariety t y) _ hxH).trans
       (linear_bound_arith hw' (hK1 f) hT ((hSupportLogBound f).trans hAuxLeA))
-  have hCoeffBound : ∀ k, logHeight₁ ((minpoly ℚ D.primElt).coeff k) ≤
+  have hMinpolyCoeff : ∀ k, logHeight₁ ((minpoly ℚ D.primElt).coeff k) ≤
       C' * (finrank ℚ L * (P * T) + 1) := by
     intro k
     have h := (hCProp L hWLe15 D.primElt hvalid.2.1).1 k
@@ -350,22 +350,22 @@ theorem exceptional_primes_from_heights : ExceptionalPrimesFromHeights := by
       ← logHeight₁_eq_logHeight] at h
     have h0 : 0 ≤ logHeight₁ D.primElt + 1 := by linarith only [zero_le_logHeight₁ D.primElt]
     exact h.trans ((mul_le_mul_of_nonneg_right hDigitSumLe h0).trans
-      (mul_le_mul_of_nonneg_left (by linarith only [hElementHeight]) hC'))
-  have hDerivativeBound2 : logHeight₁ (Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt))) ≤
+      (mul_le_mul_of_nonneg_left (by linarith only [hRateHeight]) hC'))
+  have hDerivHeight : logHeight₁ (Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt))) ≤
       finrank ℚ L * (A * T) := by
-    have h := (logHeight_minpoly_derivative_le hWLe15 hElementHeight hCoeffBound (mul_nonneg hw hPTNonneg)
+    have h := (logHeight_minpoly_derivative_le hWLe15 hRateHeight hMinpolyCoeff (mul_nonneg hw hPTNonneg)
       (mul_nonneg hC' (add_nonneg (mul_nonneg hw hPTNonneg) zero_le_one))).trans
       (derivative_bound_arith hw hwr hT hP hC' hlg)
     rw [hLogCeilBound2] at h
-    exact h.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hSystemLeA hT0) hw)
-  have hcPrime : Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt)) ≠ 0 :=
+    exact h.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hSystemLeA hTNonneg) hw)
+  have hDerivNe : Polynomial.aeval D.primElt (Polynomial.derivative (minpoly ℚ D.primElt)) ≠ 0 :=
     (Algebra.IsSeparable.isSeparable ℚ D.primElt).aeval_derivative_ne_zero (minpoly.aeval ℚ D.primElt)
-  have hGNonneg : D.G ≠ 0 := hvalid.2.2.2.1
+  have hGNe : D.G ≠ 0 := hvalid.2.2.2.1
   have hx0 : D.trivialAbelianVariety t y (Sum.inl a₀) ≠ 0 := by
     have h : D.trivialAbelianVariety t y (Sum.inl a₀) = algebraMap L L' (D.s * t a₀) := rfl
     rw [h]
     exact (map_ne_zero _).2 (mul_ne_zero hvalid.2.2.1 hGood.2.2.2.2.1)
-  obtain ⟨f₀, hWNeZero⟩ : ∃ f₀, MvPolynomial.aeval (D.trivialAbelianVariety t y) (𝒞.W f₀) ≠ 0 := by
+  obtain ⟨f₀, hEvalNe⟩ : ∃ f₀, MvPolynomial.aeval (D.trivialAbelianVariety t y) (𝒞.W f₀) ≠ 0 := by
     let φ : L' →+* ℂ := (IsAlgClosed.lift : L' →ₐ[ℚ] ℂ).toRingHom
     obtain ⟨⟨f₀, hf₀⟩, -⟩ := hbdd.2.2.2.2.2.1 φ
     refine ⟨f₀, fun h => ?_⟩
@@ -382,67 +382,67 @@ theorem exceptional_primes_from_heights : ExceptionalPrimesFromHeights := by
   have heH : ∀ i, logHeight₁ (e i) ≤ finrank ℚ L' * (A * T) := by
     rintro (i | (v | f))
     · fin_cases i
-      · exact hGH.trans hRankMulLe
-      · exact (logHeight₁_inv D.G).le.trans (hGH.trans hRankMulLe)
-      · exact (logHeight₁_inv _).le.trans ((hxH _).trans hRankMulLe)
-      · exact (logHeight₁_inv _).le.trans (hWLe2 f₀)
-    · exact (hxH v).trans hRankMulLe
-    · exact hWLe2 f
-  have hBasisHeight : ∀ i, logHeight₁ (e₂ i) ≤ finrank ℚ L * (A * T) := by
+      · exact hGH.trans hFinrankMulLe
+      · exact (logHeight₁_inv D.G).le.trans (hGH.trans hFinrankMulLe)
+      · exact (logHeight₁_inv _).le.trans ((hxH _).trans hFinrankMulLe)
+      · exact (logHeight₁_inv _).le.trans (hEvalHeight f₀)
+    · exact (hxH v).trans hFinrankMulLe
+    · exact hEvalHeight f
+  have hE2Height : ∀ i, logHeight₁ (e₂ i) ≤ finrank ℚ L * (A * T) := by
     intro i
     fin_cases i
-    · exact hDerivativeBound2
-    · exact (logHeight₁_inv _).le.trans hDerivativeBound2
+    · exact hDerivHeight
+    · exact (logHeight₁_inv _).le.trans hDerivHeight
   refine ⟨(n.natAbs.primeFactors ∪ Finset.univ.biUnion fun i => denominatorPrimes (e i)) ∪
     Finset.univ.biUnion fun i => denominatorPrimes (e₂ i), ?_, ?_, ?_⟩
   · intro q hq
     simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and] at hq
     rcases hq with (h | ⟨i, h⟩) | ⟨i, h⟩ <;> exact Nat.prime_of_mem_primeFactors h
   · unfold AuxiliaryPointData.GoodOutsidePrimes AuxiliaryPointData.isPrimitiveAbove AuxiliaryPointData.isIntegralAbove
-    refine ⟨fun q hq hBranchBound => ?_, fun q hq hNotPrimeFactor => ?_⟩
+    refine ⟨fun q hq hqNotMem => ?_, fun q hq hNotPrimeFactor => ?_⟩
     · exact Finset.mem_union_left _ (Finset.mem_union_left _
-        (Nat.mem_primeFactors.2 ⟨hq, Int.natCast_dvd.1 hBranchBound, Int.natAbs_ne_zero.2 hn.ne'⟩))
+        (Nat.mem_primeFactors.2 ⟨hq, Int.natCast_dvd.1 hqNotMem, Int.natAbs_ne_zero.2 hn.ne'⟩))
     have hE : ∀ i, q ∉ denominatorPrimes (e i) := fun i h => hNotPrimeFactor (Finset.mem_union_left _
       (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h⟩)))
-    have hESecond : ∀ i, q ∉ denominatorPrimes (e₂ i) := fun i h => hNotPrimeFactor (Finset.mem_union_right _
+    have hqNotDenom : ∀ i, q ∉ denominatorPrimes (e₂ i) := fun i h => hNotPrimeFactor (Finset.mem_union_right _
       (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h⟩))
-    have hWitness : ∀ w : HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal → ∀ i,
+    have hPrimeIdeal : ∀ w : HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal → ∀ i,
         w.valuation L' (e i) ≤ 1 := fun w hw i => valuation_le_one_of_good_prime w hq hw (hE i)
     have hv₂ : ∀ w : HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal → ∀ i,
         w.valuation L' (algebraMap L L' (e₂ i)) ≤ 1 := fun w hw i =>
-      valuation_algebraMap_le_one5 w hq hw (hESecond i)
-    refine ⟨fun w hw => ⟨?_, ?_⟩, fun w hw => ⟨fun a => hWitness w hw (Sum.inr (Sum.inl (Sum.inl a))),
-      a₀, ?_⟩, fun j w hw => hWitness w hw (Sum.inr (Sum.inl (Sum.inr j))),
-      fun w hw => ⟨fun f => hWitness w hw (Sum.inr (Sum.inr f)), f₀, ?_⟩⟩
-    · refine valuation_eq_one_of_both_le_one w ((map_ne_zero _).2 hcPrime) (hv₂ w hw 0) ?_
+      valuation_algebraMap_le_one5 w hq hw (hqNotDenom i)
+    refine ⟨fun w hw => ⟨?_, ?_⟩, fun w hw => ⟨fun a => hPrimeIdeal w hw (Sum.inr (Sum.inl (Sum.inl a))),
+      a₀, ?_⟩, fun j w hw => hPrimeIdeal w hw (Sum.inr (Sum.inl (Sum.inr j))),
+      fun w hw => ⟨fun f => hPrimeIdeal w hw (Sum.inr (Sum.inr f)), f₀, ?_⟩⟩
+    · refine valuation_eq_one_of_both_le_one w ((map_ne_zero _).2 hDerivNe) (hv₂ w hw 0) ?_
       rw [← map_inv₀]
       exact hv₂ w hw 1
-    · exact valuation_eq_one_of_both_le_one w hGNonneg (hWitness w hw (Sum.inl 0)) (hWitness w hw (Sum.inl 1))
-    · exact valuation_eq_one_of_both_le_one w hx0 (hWitness w hw (Sum.inr (Sum.inl (Sum.inl a₀))))
-        (hWitness w hw (Sum.inl 2))
-    · exact valuation_eq_one_of_both_le_one w hWNeZero (hWitness w hw (Sum.inr (Sum.inr f₀))) (hWitness w hw (Sum.inl 3))
-  · have hLogQBound : ∀ q : ℕ, 0 ≤ Real.log q := fun q => Real.log_natCast_nonneg q
+    · exact valuation_eq_one_of_both_le_one w hGNe (hPrimeIdeal w hw (Sum.inl 0)) (hPrimeIdeal w hw (Sum.inl 1))
+    · exact valuation_eq_one_of_both_le_one w hx0 (hPrimeIdeal w hw (Sum.inr (Sum.inl (Sum.inl a₀))))
+        (hPrimeIdeal w hw (Sum.inl 2))
+    · exact valuation_eq_one_of_both_le_one w hEvalNe (hPrimeIdeal w hw (Sum.inr (Sum.inr f₀))) (hPrimeIdeal w hw (Sum.inl 3))
+  · have hLogNonneg : ∀ q : ℕ, 0 ≤ Real.log q := fun q => Real.log_natCast_nonneg q
     have s1 := sum_union_le_add_of_nonneg
       (s := n.natAbs.primeFactors ∪ Finset.univ.biUnion fun i => denominatorPrimes (e i))
-      (t := Finset.univ.biUnion fun i => denominatorPrimes (e₂ i)) hLogQBound
+      (t := Finset.univ.biUnion fun i => denominatorPrimes (e₂ i)) hLogNonneg
     have s2 := sum_union_le_add_of_nonneg (s := n.natAbs.primeFactors)
-      (t := Finset.univ.biUnion fun i => denominatorPrimes (e i)) hLogQBound
-    have hSumEstimate3 := sum_biUnion_le_sum_of_nonneg Finset.univ (fun i => denominatorPrimes (e i)) hLogQBound
-    have hFrame6 := sum_biUnion_le_sum_of_nonneg Finset.univ (fun i => denominatorPrimes (e₂ i)) hLogQBound
-    have hFrame7 : ∑ q ∈ n.natAbs.primeFactors, Real.log q ≤ Real.log n := by
+      (t := Finset.univ.biUnion fun i => denominatorPrimes (e i)) hLogNonneg
+    have hDenomBound := sum_biUnion_le_sum_of_nonneg Finset.univ (fun i => denominatorPrimes (e i)) hLogNonneg
+    have hE2Denom := sum_biUnion_le_sum_of_nonneg Finset.univ (fun i => denominatorPrimes (e₂ i)) hLogNonneg
+    have hLogPrimeSum : ∑ q ∈ n.natAbs.primeFactors, Real.log q ≤ Real.log n := by
       have := sum_log_prime_factors_le_log (Int.natAbs_ne_zero.2 hn.ne')
       rwa [Nat.cast_natAbs, Int.cast_abs, abs_of_pos (by exact_mod_cast hn)] at this
-    have hFrame8 : ∑ i, ∑ q ∈ denominatorPrimes (e i), Real.log q ≤
+    have hSumLogE : ∑ i, ∑ q ∈ denominatorPrimes (e i), Real.log q ≤
         Fintype.card (Fin 4 ⊕ ((𝒞.θ ⊕ 𝒞.η) ⊕ 𝒞.Φ)) * (finrank ℚ L' * (A * T)) := by
       refine (Finset.sum_le_sum fun i _ => (sum_log_denominatorPrimes_le (e i)).trans (heH i)).trans ?_
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    have inv_seven_mem_valuation_subring : ∑ i, ∑ q ∈ denominatorPrimes (e₂ i), Real.log q ≤ 2 * (finrank ℚ L * (A * T)) := by
-      refine (Finset.sum_le_sum fun i _ => (sum_log_denominatorPrimes_le (e₂ i)).trans (hBasisHeight i)).trans ?_
+    have hSumLogE2 : ∑ i, ∑ q ∈ denominatorPrimes (e₂ i), Real.log q ≤ 2 * (finrank ℚ L * (A * T)) := by
+      refine (Finset.sum_le_sum fun i _ => (sum_log_denominatorPrimes_le (e₂ i)).trans (hE2Height i)).trans ?_
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       norm_num
-    have hYNonneg4 := combined_bound_arith (hLogN2.trans hCP) hATNonneg hCastDegreeBound hwr
+    have hMainBound := combined_bound_arith (hLogN.trans hC0TLePT) hATNonneg hFinrankLeD hwr
       (Nat.cast_nonneg (Fintype.card (Fin 4 ⊕ ((𝒞.θ ⊕ 𝒞.η) ⊕ 𝒞.Φ))))
-    linarith only [s1, s2, hSumEstimate3, hFrame6, hFrame7, hFrame8, inv_seven_mem_valuation_subring, hYNonneg4]
+    linarith only [s1, s2, hDenomBound, hE2Denom, hLogPrimeSum, hSumLogE, hSumLogE2, hMainBound]
 
 end Main
 

@@ -197,8 +197,8 @@ theorem witt_index_bound_add_mul (hSub : WittFiltrationCriterion) :
     ∀ γ γ' (a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)), WittIndexBound p m Γ K γ a →
       WittIndexBound p m Γ K γ' b → WittIndexBound p m Γ K (γ + γ') (a * b) := by
   obtain ⟨hmono, h1, hmul⟩ := trivial_filtration_properties (K := K) (S := S)
-  obtain ⟨hAdd2, hProdBound, -⟩ := hSub p m K S κ (trivialFiltration K S) (coordIndexWeight2 p m Γ) hmono h1 hmul
-  exact ⟨fun γ a b ha hb => (hAdd2 γ a b ha hb).1, hProdBound⟩
+  obtain ⟨hFiltMono, hFiltMul, -⟩ := hSub p m K S κ (trivialFiltration K S) (coordIndexWeight2 p m Γ) hmono h1 hmul
+  exact ⟨fun γ a b ha hb => (hFiltMono γ a b ha hb).1, hFiltMul⟩
 
 theorem witt_index_bound_sum (hSub : WittFiltrationCriterion) {α : Type} (s : Finset α)
     (f : α → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (γ : ℤ)
@@ -241,15 +241,15 @@ theorem witt_index_bound_eval_of_degree_ge (hSub : WittFiltrationCriterion) {α 
   classical
   rw [eval₂_eq]
   refine witt_index_bound_sum hSub _ _ _ fun e he => ?_
-  have hPointwise := (witt_index_bound_add_mul hSub).2 _ _ _ _ (witt_index_bound_map_constant (P.coeff e))
+  have hCoeffMem := (witt_index_bound_add_mul hSub).2 _ _ _ _ (witt_index_bound_map_constant (P.coeff e))
     (witt_index_bound_prod hSub e.support (fun i => z i ^ e i) _ fun i _ => witt_index_bound_pow hSub (hz i) (e i))
-  refine hPointwise.mono ?_
-  have hdeg : (D : ℤ) ≤ ∑ i ∈ e.support, (e i : ℤ) := by
+  refine hCoeffMem.mono ?_
+  have hDegLeSum : (D : ℤ) ≤ ∑ i ∈ e.support, (e i : ℤ) := by
     have := hP e he
     rw [Finsupp.degree_apply] at this
     exact_mod_cast this
   rw [zero_add, ← Finset.sum_mul]
-  exact mul_le_mul_of_nonneg_right hdeg (Int.natCast_nonneg Γ)
+  exact mul_le_mul_of_nonneg_right hDegLeSum (Int.natCast_nonneg Γ)
 
 theorem witt_index_bound_linear_form (hSub : WittFiltrationCriterion) {σ ν : Type} [Fintype κ]
     (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (l : σ ⊕ ν) :
@@ -277,7 +277,7 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
     rw [hr, eval₂_sub, eval₂_X, e]
     show _ = _ + (eval₂ _ (translatedCoordinateDirections p m ρ x v) (g l) - _)
     abel
-  have hrLe3 : ∀ l, ∀ j < m + 1, (r l).coeff j ∈ indexAtLeastIdeal p m Γ ((θ + 1) * p ^ m) S κ := by
+  have hCoeffMemAll : ∀ l, ∀ j < m + 1, (r l).coeff j ∈ indexAtLeastIdeal p m Γ ((θ + 1) * p ^ m) S κ := by
     intro l j hj
     rw [mem_high_index_ideal_iff]
     intro I' hI'
@@ -289,17 +289,17 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
     rw [hr]
     refine hm ?_
     have hP : 1 ≤ p ^ m := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
-    have hkLe4 : k ≤ k * p ^ m := Nat.le_mul_of_pos_right _ hP
+    have hKLeMul : k ≤ k * p ^ m := Nat.le_mul_of_pos_right _ hP
     have h2 : ((θ + k + 1) * p ^ m + 1) * 2 ≤ ((θ + k + 1) * p ^ m + 1) * Γ :=
       Nat.mul_le_mul_left _ (by omega)
     have h0 := Nat.zero_le (θ * p ^ m)
-    have hPowLe : (θ + 1) * p ^ m + 2 * m ≤ ((θ + k + 1) * p ^ m + 1) * Γ := by nlinarith
+    have hIndexBound : (θ + 1) * p ^ m + 2 * m ≤ ((θ + k + 1) * p ^ m + 1) * Γ := by nlinarith
     have hjm : (j : ℤ) ≤ m := by exact_mod_cast Nat.lt_succ_iff.1 hj
     have hpj : (1 : ℤ) ≤ (p : ℤ) ^ j :=
       one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
-    have hGeomLe : (((θ + 1) * p ^ m : ℕ) : ℤ) + 2 * m ≤
-        (((θ + k + 1) * p ^ m + 1 : ℕ) : ℤ) * Γ := by exact_mod_cast hPowLe
-    have hIntAux : (index p m Γ I' : ℤ) < (((θ + 1) * p ^ m : ℕ) : ℤ) := by exact_mod_cast hI'
+    have hIndexBoundInt : (((θ + 1) * p ^ m : ℕ) : ℤ) + 2 * m ≤
+        (((θ + k + 1) * p ^ m + 1 : ℕ) : ℤ) * Γ := by exact_mod_cast hIndexBound
+    have hIndexLt : (index p m Γ I' : ℤ) < (((θ + 1) * p ^ m : ℕ) : ℤ) := by exact_mod_cast hI'
     have hD : (0 : ℤ) ≤ (((θ + k + 1) * p ^ m + 1 : ℕ) : ℤ) * Γ - 2 * j := by
       have := Int.natCast_nonneg ((θ + 1) * p ^ m)
       linarith
@@ -311,7 +311,7 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
       with hψ
     have hPsiC : ∀ s : S, ψ (C s) = C s := fun s => by
       simp [hψ, ev, algebraMap_eq]
-    have hMapEq9 : (WittVector.map (p := p) ψ.toRingHom).comp
+    have hMapComp : (WittVector.map (p := p) ψ.toRingHom).comp
         (WittVector.map (C : S →+* CoordPolynomial S fun _ : σ ⊕ ν => m + 1)) =
           WittVector.map (p := p) (C : S →+* CoordPolynomial S fun _ : κ => m + 1) := by
       ext s n
@@ -321,7 +321,7 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
     refine ev_eq_of_truncate_eq (fun l j hj => ?_) Q
     have e1 : WittVector.map ψ.toRingHom (WittVector.map C (x l)) =
         WittVector.map (p := p) (C : S →+* CoordPolynomial S fun _ : κ => m + 1) (x l) := by
-      rw [← RingHom.comp_apply, hMapEq9]
+      rw [← RingHom.comp_apply, hMapComp]
     have e2 : WittVector.truncate (m + 1) (eval₂ (WittVector.map C)
         (fun i => WittVector.map ψ.toRingHom (wittVariables p (fun _ : σ ⊕ ν => m + 1) S i)) (g l)) =
         WittVector.truncate (m + 1)
@@ -334,7 +334,7 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
       exact aeval_X _ (⟨(l', i), hi⟩ : CoordIndex fun _ : σ ⊕ ν => m + 1)
     rw [← hgy l]
     refine (truncate_eq_iff_coeff (n := m + 1)).1 ?_ j hj
-    rw [map_add, map_add, map_add, coe_eval₂Hom, MvPolynomial.hom_eval₂, hMapEq9, e1, e2]
+    rw [map_add, map_add, map_add, coe_eval₂Hom, MvPolynomial.hom_eval₂, hMapComp, e1, e2]
   have hD : ev K (fun _ : σ ⊕ ν => m + 1) (fun l => WittVector.map C (x l) +
       (linearWittDirections p m v l + r l)) Q - segmentPoint p m x v Q ∈ indexAtLeastIdeal p m Γ ((θ + 1) * p ^ m) S κ := by
     rw [← Ideal.Quotient.eq, ← Ideal.Quotient.mkₐ_eq_mk K, show segmentPoint p m x v Q =
@@ -348,7 +348,7 @@ theorem linear_substitution_index_bound : LinearSubstitutionIndexBound := by
           (r l)) = WittVector.truncate (m + 1) 0 := by
       rw [truncate_eq_iff_coeff]
       intro i hi
-      simp [WittVector.map_coeff, Ideal.Quotient.eq_zero_iff_mem.2 (hrLe3 l i hi)]
+      simp [WittVector.map_coeff, Ideal.Quotient.eq_zero_iff_mem.2 (hCoeffMemAll l i hi)]
     rw [h0, map_zero, add_zero]
   have hc := (mem_high_index_ideal_iff.1 hD) I hI
   rw [coeff_sub, sub_eq_zero] at hc

@@ -62,7 +62,7 @@ private lemma periodic_count_error_le {P : ℕ → Prop} [DecidablePred P] {q : 
   set c := ((Finset.range q).filter P).card
   obtain ⟨a, r, hr, rfl⟩ : ∃ a r, r < q ∧ N = a * q + r :=
     ⟨N / q, N % q, Nat.mod_lt N hq, (Nat.div_add_mod' N q).symm⟩
-  have hcAux : c ≤ q := (Finset.card_filter_le _ _).trans (Finset.card_range q).le
+  have hCLeQ : c ≤ q := (Finset.card_filter_le _ _).trans (Finset.card_range q).le
   have hG : ((Finset.range (a * q + r + 1)).filter P).card ≤ a * c + (r + 1) := by
     have := card_filter_range_add_le P (a * q) (r + 1)
     rwa [card_filter_range_mul_period hP, ← Nat.add_assoc] at this
@@ -70,12 +70,12 @@ private lemma periodic_count_error_le {P : ℕ → Prop} [DecidablePred P] {q : 
     rw [← card_filter_range_mul_period hP]
     exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_subset_range.2 (by omega)))
   obtain ⟨hF, hF'⟩ := card_filter_icc_range_bounds P (a * q + r)
-  have hQPos3 : (0 : ℝ) < q := by exact_mod_cast hq
-  have hNReal : (c : ℝ) / q * ((a * q + r : ℕ) : ℝ) = a * c + r * c / q := by
+  have hQCastPos : (0 : ℝ) < q := by exact_mod_cast hq
+  have hRatioMulDecomp : (c : ℝ) / q * ((a * q + r : ℕ) : ℝ) = a * c + r * c / q := by
     push_cast; field_simp
   have hrc : (r : ℝ) * c / q ≤ r := by
-    rw [div_le_iff₀ hQPos3]
-    exact mul_le_mul_of_nonneg_left (by exact_mod_cast hcAux) (by positivity)
+    rw [div_le_iff₀ hQCastPos]
+    exact mul_le_mul_of_nonneg_left (by exact_mod_cast hCLeQ) (by positivity)
   have hrcDivNonneg : 0 ≤ (r : ℝ) * c / q := by positivity
   have e1 : ((a * c : ℕ) : ℝ) ≤ (((Finset.Icc 1 (a * q + r)).filter P).card : ℝ) + 1 := by
     exact_mod_cast hG'.trans hF'
@@ -83,7 +83,7 @@ private lemma periodic_count_error_le {P : ℕ → Prop} [DecidablePred P] {q : 
     exact_mod_cast hF.trans hG
   have hrR : (r : ℝ) + 1 ≤ q := by exact_mod_cast hr
   push_cast at e1 e2
-  rw [hNReal, abs_le]
+  rw [hRatioMulDecomp, abs_le]
   constructor <;> linarith
 
 end PeriodicCountingEstimate
@@ -92,14 +92,14 @@ open PeriodicCountingEstimate in
 theorem periodic_counting_estimate_proof : PeriodicCountingEstimate := by
   classical
   intro P q hq hP N
-  have hLevelSet : {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ P m} = ↑((Finset.Icc 1 N).filter P) := by
+  have hSetEqFilteredIcc : {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ P m} = ↑((Finset.Icc 1 N).filter P) := by
     ext m; simp [Finset.mem_Icc, and_assoc]
-  have hSetEq6 : {m : ℕ | m < q ∧ P m} = ↑((Finset.range q).filter P) := by
+  have hSetEqFilteredRange : {m : ℕ | m < q ∧ P m} = ↑((Finset.range q).filter P) := by
     ext m; simp
-  rw [hLevelSet, hSetEq6, Set.ncard_coe_finset, Set.ncard_coe_finset]
-  have hqLower : (q : ℝ) ≤ 2 * q := by
+  rw [hSetEqFilteredIcc, hSetEqFilteredRange, Set.ncard_coe_finset, Set.ncard_coe_finset]
+  have hQLeTwiceQ : (q : ℝ) ≤ 2 * q := by
     have : (0 : ℝ) ≤ q := Nat.cast_nonneg q
     linarith
-  exact (periodic_count_error_le hq hP N).trans hqLower
+  exact (periodic_count_error_le hq hP N).trans hQLeTwiceQ
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

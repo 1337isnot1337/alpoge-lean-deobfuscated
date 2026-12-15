@@ -19,13 +19,13 @@ theorem mass_le_one (N : ℕ) : Main7.mass2 ((Finset.range (N + 1)).subtype Nat.
   calc ∑ q ∈ (Finset.range (N + 1)).subtype Nat.Prime, Real.log ((q : ℕ) : ℝ)
       ≤ ∑ q ∈ (Finset.range (N + 1)).subtype Nat.Prime, (N : ℝ) := by
         refine Finset.sum_le_sum fun q hq => ?_
-        have hqAux3 : (q : ℕ) ≤ N := by
+        have hqLeN : (q : ℕ) ≤ N := by
           have h := Finset.mem_subtype.1 hq
           rw [Finset.mem_range] at h
           omega
-        have hqPos2 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
-        have hNBound18 : ((q : ℕ) : ℝ) ≤ N := by exact_mod_cast hqAux3
-        linarith [Real.log_le_sub_one_of_pos hqPos2]
+        have hqPos : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
+        have hqLeNReal : ((q : ℕ) : ℝ) ≤ N := by exact_mod_cast hqLeN
+        linarith [Real.log_le_sub_one_of_pos hqPos]
     _ = ((Finset.range (N + 1)).subtype Nat.Prime).card * N := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (N + 1) * N := by
         have h : ((Finset.range (N + 1)).subtype Nat.Prime).card ≤ N + 1 := by
@@ -36,10 +36,10 @@ theorem mass_le_one (N : ℕ) : Main7.mass2 ((Finset.range (N + 1)).subtype Nat.
 
 theorem add_div_le_div_of_mul_le {J A : ℝ} {g g₂ : ℕ} (hg : g + 1 ≤ g₂) (hANonneg18 : 0 ≤ A)
     (hA : ((g + 1) * (g + 2) : ℝ) * A ≤ J) : A + J / (g₂ + 1) ≤ J / (g + 1) := by
-  have hIndexJ : 0 ≤ J := le_trans (by positivity) hA
+  have hJNonneg : 0 ≤ J := le_trans (by positivity) hA
   have hg' : ((g + 1 : ℕ) : ℝ) ≤ g₂ := by exact_mod_cast hg
   push_cast at hg'
-  have h1 : J / (g₂ + 1) ≤ J / (g + 2) := div_le_div_of_nonneg_left hIndexJ (by positivity) (by linarith)
+  have h1 : J / (g₂ + 1) ≤ J / (g + 2) := div_le_div_of_nonneg_left hJNonneg (by positivity) (by linarith)
   have h2 : A ≤ J / ((g + 1) * (g + 2)) := by
     rw [le_div_iff₀ (by positivity)]
     linarith [mul_comm (((g : ℝ) + 1) * (g + 2)) A]
@@ -57,8 +57,8 @@ theorem quadratic_size_bound_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') {g g'
   have h3 : 2 * N ≤ G^[4] g := by rw [two_mul]; exact hG.val_add_le hN hN
   have h4 : (N + 1) * N + 2 * N ≤ G^[6] g := hG.val_add_le h2 (hG.up h3 (by norm_num))
   have h5 : (N + 1) * N + 2 * N + c ≤ G^[7] g := hG.val_add_le h4 (hG.up hc (by norm_num))
-  have h6 : (g + 1) * (g + 2) ≤ G^[4] g := hG.val_prod_le_add (by omega) (by omega)
-  have h7 : (g + 1) * (g + 2) * ((N + 1) * N + 2 * N + c) ≤ G^[8] g := hG.val_prod_le_add (hG.up h6 (by norm_num)) h5
+  have hProdLeIter : (g + 1) * (g + 2) ≤ G^[4] g := hG.val_prod_le_add (by omega) (by omega)
+  have h7 : (g + 1) * (g + 2) * ((N + 1) * N + 2 * N + c) ≤ G^[8] g := hG.val_prod_le_add (hG.up hProdLeIter (by norm_num)) h5
   exact hL.le (h7.trans (hG.iterate_growth_le_tower le_rfl hg)) (by norm_num)
 
 end SpecializedTangentFrame

@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticResults.GeneratedCotangent2
 open NumberField Height Module MvPolynomial
 
-variable {k : Type} [Field k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
+variable {k : Type} [Field k] {r : ℕ} {Rel2 : Type} {ρ : Rel2 → MvPolynomial (Fin (r + 1)) k}
   (ω : CotangentGenerators ρ) (o : Fin (r + 1)) {ι F : Type} [Fintype ι] [Field F]
   [Algebra k F] {T : Finset ι} {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F}
   (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)

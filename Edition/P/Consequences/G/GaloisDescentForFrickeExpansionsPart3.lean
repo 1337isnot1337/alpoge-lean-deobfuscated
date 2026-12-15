@@ -146,8 +146,7 @@ theorem map_std_add_char_eq_std_add_char_mul {s : ZMod p} (hσ : σ (rootOfUnity
 theorem GaloisPairedQExpansions.std_add_char {s : ZMod p} (hσ : σ (rootOfUnity p) = rootOfUnity p ^ s.val)
     (a : ZMod p) :
     GaloisPairedQExpansions p σ (fun _ => (ZMod.stdAddChar a : ℂ)) (fun _ => ZMod.stdAddChar (s * a)) :=
-  GaloisPairedQExpansions.const one_pos (by simpa using std_add_char_mem_cyclotomic_integers a)
-      (map_std_add_char_eq_std_add_char_mul hσ a)
+  GaloisPairedQExpansions.const one_pos (by simpa using std_add_char_mem_cyclotomic_integers a) (map_std_add_char_eq_std_add_char_mul hσ a)
 
 theorem fricke_galois_paired_expansions (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) {s : ZMod p} (hs : s ≠ 0)
     (hσ : σ (rootOfUnity p) = rootOfUnity p ^ s.val) (k : Fin 3) {u : Fin 2 → ZMod p}
@@ -210,18 +209,18 @@ theorem fricke_sum_galois_paired_expansions (hE : frickeIntegralExpansion) (hG :
     (Y₀ : Matrix (Fin 2) (Fin 2) (ZMod p)) (k : ZMod p) (Y : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     GaloisPairedQExpansions p σ (fun τ => twistedFrickeOrbitSum f Y₀ k Y τ)
       (fun τ => twistedFrickeOrbitSum f Y₀ k (Y * !![1, 0; 0, s]) τ) := by
-  have hNondeg : GaloisPairedQExpansions p σ (fun τ => twistedFrickeOrbitSum f Y₀ k Y τ)
+  have hPaired3 : GaloisPairedQExpansions p σ (fun τ => twistedFrickeOrbitSum f Y₀ k Y τ)
       (fun τ => ∑ h : GL (Fin 2) (ZMod p), if Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) then
         ZMod.stdAddChar (s * (k * (h : Matrix (Fin 2) (Fin 2) (ZMod p)).det)) *
-          MvPolynomial.aeval (fun lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
-            frickeFunction lift2.1 p ![s * ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec lift2.2.1) 0,
-              ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec lift2.2.1) 1] τ) f
+          MvPolynomial.aeval (fun indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} =>
+            frickeFunction indexPair9.1 p ![s * ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec indexPair9.2.1) 0,
+              ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate.mulVec indexPair9.2.1) 1] τ) f
         else 0) := by
     unfold twistedFrickeOrbitSum
     refine GaloisPairedQExpansions.sum2 _ fun h _ => GaloisPairedQExpansions.ite_zero _ fun _ => ?_
-    exact (GaloisPairedQExpansions.std_add_char hσ _).mul (GaloisPairedQExpansions.aeval f fun lift2 =>
-      fricke_galois_paired_expansions hE hG hs hσ lift2.1 (gl_adjugate_mul_vec_ne_zero h lift2.2.2))
-  convert hNondeg using 1
+    exact (GaloisPairedQExpansions.std_add_char hσ _).mul (GaloisPairedQExpansions.aeval f fun indexPair9 =>
+      fricke_galois_paired_expansions hE hG hs hσ indexPair9.1 (gl_adjugate_mul_vec_ne_zero h indexPair9.2.2))
+  convert hPaired3 using 1
   funext τ
   unfold twistedFrickeOrbitSum
   have hd : (!![1, 0; 0, s] : Matrix (Fin 2) (Fin 2) (ZMod p)).det ≠ 0 := by simp [hs]
@@ -255,7 +254,7 @@ theorem transformed_fricke_sum_galois_fixed (hE : frickeIntegralExpansion) (hG :
     (f : MvPolynomial (Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) ℚ)
     (Y₀ : Matrix (Fin 2) (Fin 2) (ZMod p)) (k : ZMod p) (X : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     GaloisPairedQExpansions p σ (fun τ => fourierFrickeOrbitSum f Y₀ k X τ) (fun τ => fourierFrickeOrbitSum f Y₀ k X τ) := by
-  have hNondeg : GaloisPairedQExpansions p σ (fun τ => fourierFrickeOrbitSum f Y₀ k X τ)
+  have hPaired3 : GaloisPairedQExpansions p σ (fun τ => fourierFrickeOrbitSum f Y₀ k X τ)
       (fun τ => (p : ℂ)⁻¹ * ∑ v : Fin 2 → ZMod p,
         twistedFrickeOrbitSum f Y₀ k (!![X 0 0, v 0; X 1 0, v 1] * !![1, 0; 0, s]) τ *
           ZMod.stdAddChar (s * (v 0 * X 1 1 - v 1 * X 0 1))) := by
@@ -266,7 +265,7 @@ theorem transformed_fricke_sum_galois_fixed (hE : frickeIntegralExpansion) (hG :
     · rw [mul_inv_cancel₀ (by exact_mod_cast (Fact.out : p.Prime).ne_zero)]
       exact one_mem _
     · simp [map_inv₀, map_natCast]
-  convert hNondeg using 1
+  convert hPaired3 using 1
   funext τ
   simp only [fourierFrickeOrbitSum, secondColumnFourierTransform]
   congr 1
@@ -329,11 +328,11 @@ theorem coeff_zero_of_translation_mismatch {g : ℍ → ℂ} {A : ℕ} {ψ : Pow
 
 theorem galois_fixed_of_other_shift_fixed {g : ℍ → ℂ} {A A' : ℕ} {χ ψ : PowerSeries ℂ}
     (hχ : hasShiftedQExpansion p A g χ) (hψ : hasShiftedQExpansion p A' g ψ)
-    (hPsiProperty : hasShiftedQExpansion p A' g (PowerSeries.map (σ : ℂ →+* ℂ) ψ)) :
+    (hPaired2 : hasShiftedQExpansion p A' g (PowerSeries.map (σ : ℂ →+* ℂ) ψ)) :
     PowerSeries.map (σ : ℂ →+* ℂ) χ = χ := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have h1 := hψ.X_pow_mul2 A
-  have h2 := hPsiProperty.X_pow_mul2 A
+  have h2 := hPaired2.X_pow_mul2 A
   rw [Nat.add_comm A' A] at h1 h2
   have e1 := (hχ.X_pow_mul2 A').unique2 hp h1
   have e2 := (hχ.X_pow_mul2 A').unique2 hp h2
@@ -389,7 +388,7 @@ theorem transformed_fricke_sum_rational_data (hW : frickeInvariance) (hE : frick
     IsBoundedDenominatorMatrixForm (fourierFrickeOrbitSum f Y₀ k) := by
   classical
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hNondeg : ∀ {ρ : ℂ ≃+* ℂ} {s : ZMod p}, s ≠ 0 → ρ (rootOfUnity p) = rootOfUnity p ^ s.val →
+  have hPaired3 : ∀ {ρ : ℂ ≃+* ℂ} {s : ZMod p}, s ≠ 0 → ρ (rootOfUnity p) = rootOfUnity p ^ s.val →
       ∀ X, GaloisPairedQExpansions p ρ (fourierFrickeOrbitSum f Y₀ k X) (fourierFrickeOrbitSum f Y₀ k X) :=
     fun hs hρ X => transformed_fricke_sum_galois_fixed hE hG hs hρ f Y₀ k X
   have hBase4 : (RingEquiv.refl ℂ) (rootOfUnity p) = rootOfUnity p ^ (1 : ZMod p).val := by
@@ -400,7 +399,7 @@ theorem transformed_fricke_sum_rational_data (hW : frickeInvariance) (hE : frick
       hasShiftedQExpansion p A (fourierFrickeOrbitSum f Y₀ k X) φ ∧
       hasShiftedQExpansion p A (fourierFrickeOrbitSum f Y₀ k X)
         (PowerSeries.map ((RingEquiv.refl ℂ : ℂ ≃+* ℂ) : ℂ →+* ℂ) φ) :=
-    fun X => hNondeg one_ne_zero hBase4 X
+    fun X => hPaired3 one_ne_zero hBase4 X
   choose A D φ hD hφ hq _hq' using h0
   set A₀ := ∑ X, A X with hA₀
   set D₀ := ∏ X, D X with hDAux
@@ -424,7 +423,7 @@ theorem transformed_fricke_sum_rational_data (hW : frickeInvariance) (hE : frick
       ρ (rootOfUnity p) = rootOfUnity p ^ s.val →
       ρ (PowerSeries.coeff n (ψ X)) = PowerSeries.coeff n (ψ X) := by
     intro X n ρ s hs hρ
-    obtain ⟨A', -, φ', -, -, h1, h2⟩ := hNondeg hs hρ X
+    obtain ⟨A', -, φ', -, -, h1, h2⟩ := hPaired3 hs hρ X
     have h3 := congrArg (PowerSeries.coeff n) (galois_fixed_of_other_shift_fixed (hψ X) h1 h2)
     rwa [PowerSeries.coeff_map] at h3
   have hcong : ∀ X (n : ℕ), (n : ZMod p) - A₀ ≠ -X.det → PowerSeries.coeff n (ψ X) = 0 :=

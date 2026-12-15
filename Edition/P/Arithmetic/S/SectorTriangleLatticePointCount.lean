@@ -25,9 +25,9 @@ private lemma int_interval_count_error_le_one (u v : ℝ) (h : u ≤ v) :
   have h5 : ⌈u⌉ < ⌊v⌋ + 2 := by
     have : (⌈u⌉ : ℝ) < ((⌊v⌋ + 2 : ℤ) : ℝ) := by push_cast; linarith
     exact_mod_cast this
-  have h6 : ((Finset.Icc ⌈u⌉ ⌊v⌋).card : ℤ) = ⌊v⌋ + 1 - ⌈u⌉ := Int.card_Icc_of_le _ _ (by omega)
+  have hIccCardEq : ((Finset.Icc ⌈u⌉ ⌊v⌋).card : ℤ) = ⌊v⌋ + 1 - ⌈u⌉ := Int.card_Icc_of_le _ _ (by omega)
   have h7 : ((Finset.Icc ⌈u⌉ ⌊v⌋).card : ℝ) = ((⌊v⌋ + 1 - ⌈u⌉ : ℤ) : ℝ) := by
-    rw [← h6]; norm_cast
+    rw [← hIccCardEq]; norm_cast
   rw [h7, abs_le]
   push_cast
   constructor <;> linarith
@@ -36,7 +36,7 @@ theorem sector_triangle_lattice_estimate : SectorTriangleLatticeEstimate := by
   intro α p q hα hp hpq
   set k := α / (p + q * α) with hk
   set c := (p + q * α) / (p * α) with hc
-  have hkReal : 0 < k := div_pos hα hpq
+  have hKPos : 0 < k := div_pos hα hpq
   have hc0 : 0 < c := div_pos hpq (mul_pos hp hα)
   refine ⟨(k + 1) * (1 + c), fun R hR => ?_⟩
   set Y := k * R with hY
@@ -80,35 +80,35 @@ theorem sector_triangle_lattice_estimate : SectorTriangleLatticeEstimate := by
     exact hab (by exact_mod_cast hba.symm)
   simp only [Finset.card_map]
   push_cast
-  have hAction4 : ∀ n ∈ Finset.range (N + 1),
+  have hRowCountApprox : ∀ n ∈ Finset.range (N + 1),
       |((Finset.Icc ⌈(n : ℝ) / α⌉ ⌊(R - q * n) / p⌋).card : ℝ) - c * (Y - n)| ≤ 1 := by
     intro n hn
-    have hNormY : (n : ℝ) ≤ Y :=
+    have hnLeY : (n : ℝ) ≤ Y :=
       (Nat.cast_le.2 (Nat.lt_succ_iff.1 (Finset.mem_range.1 hn))).trans (Nat.floor_le hYNonneg)
     have hlen : (R - q * n) / p - n / α = c * (Y - n) := by
       rw [hc, hY, hk]; field_simp; ring
     rw [← hlen]
     refine int_interval_count_error_le_one _ _ ?_
     rw [← sub_nonneg, hlen]
-    exact mul_nonneg hc0.le (sub_nonneg.2 hNormY)
+    exact mul_nonneg hc0.le (sub_nonneg.2 hnLeY)
   have hA : |∑ n ∈ Finset.range (N + 1), ((Finset.Icc ⌈(n : ℝ) / α⌉ ⌊(R - q * n) / p⌋).card : ℝ) -
       ∑ n ∈ Finset.range (N + 1), c * (Y - n)| ≤ N + 1 := by
     rw [← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    refine (Finset.sum_le_sum hAction4).trans ?_
+    refine (Finset.sum_le_sum hRowCountApprox).trans ?_
     simp
   have hL : ∑ n ∈ Finset.range (N + 1), c * (Y - n) = c * ((N + 1) * Y - N * (N + 1) / 2) := by
     rw [← Finset.mul_sum, sum_range_sub_index]
   have hT : α * R ^ 2 / (2 * p * (p + q * α)) = c * Y ^ 2 / 2 := by
     rw [hc, hY, hk]; field_simp
-  have hTheta : 0 ≤ Y - N := sub_nonneg.2 (Nat.floor_le hYNonneg)
-  have hThetaLe : Y - N < 1 := by have := Nat.lt_floor_add_one Y; linarith
-  have hRpowLe : c * ((N + 1) * Y - N * (N + 1) / 2) - c * Y ^ 2 / 2 =
+  have hFracNonneg : 0 ≤ Y - N := sub_nonneg.2 (Nat.floor_le hYNonneg)
+  have hFracLtOne : Y - N < 1 := by have := Nat.lt_floor_add_one Y; linarith
+  have hSumIdentity : c * ((N + 1) * Y - N * (N + 1) / 2) - c * Y ^ 2 / 2 =
       c * (Y / 2 + ((Y - N) - (Y - N) ^ 2) / 2) := by ring
-  have hqPos2 : 0 ≤ (Y - N) - (Y - N) ^ 2 := by nlinarith
-  have hqLower : (Y - N) - (Y - N) ^ 2 ≤ 1 := by nlinarith
-  have hNY : (N : ℝ) + 1 ≤ Y + 1 := by linarith
-  have hPairNondeg3 : Y + 1 ≤ (k + 1) * R := by rw [hY]; nlinarith
+  have hFracQuadNonneg : 0 ≤ (Y - N) - (Y - N) ^ 2 := by nlinarith
+  have hFracQuadLeOne : (Y - N) - (Y - N) ^ 2 ≤ 1 := by nlinarith
+  have hNSuccLe : (N : ℝ) + 1 ≤ Y + 1 := by linarith
+  have hYSuccLe : Y + 1 ≤ (k + 1) * R := by rw [hY]; nlinarith
   rw [hT]
   rw [hL] at hA
   have hB : 0 ≤ c * (Y / 2 + ((Y - N) - (Y - N) ^ 2) / 2) := by positivity

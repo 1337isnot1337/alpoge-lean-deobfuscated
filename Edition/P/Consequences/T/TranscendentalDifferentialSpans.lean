@@ -15,7 +15,7 @@ open IntermediateField
 
 theorem surjective_smul_differential : DifferentialsGeneratedByDt := by
   intro k K _ _ _ _ t ht _
-  obtain ⟨δ, -, hD⟩ := ArithmeticResults.Curves2.IntegralBasisCharts.CorrectionSumBoundedByDisc.exists_derivation_spanning_differentials k K t ht
+  obtain ⟨δ, -, hD⟩ := ArithmeticResults.Curves2.IntegralBasisCharts.LocalChart6.exists_derivation_spanning_differentials k K t ht
   intro ω
   have hω : ω ∈ Submodule.span K (Set.range (KaehlerDifferential.D k K)) := by
     rw [KaehlerDifferential.span_range_derivation]

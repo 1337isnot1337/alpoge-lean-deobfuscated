@@ -41,9 +41,9 @@ theorem exists_regular_function_with_residues (h : HypImportedCharts) {t : L} (h
   refine ⟨x, fun P hP => ?_⟩
   have h0 : (n • (principalDivisorOfFunction K t)⁻) P = 0 := by
     rw [Finsupp.smul_apply, negPart_apply, principal_divisor_apply, max_eq_right (neg_nonpos.2 ((P.order_nonneg_iff_valuation_le_one2 t).2 hP)), smul_zero]
-  refine ⟨by simpa [h0] using mem_riemann_roch_iff_valuation_le.1 hx P, fun hPIn => ?_⟩
+  refine ⟨by simpa [h0] using mem_riemann_roch_iff_valuation_le.1 hx P, fun hConverse => ?_⟩
   have h1 : P.1 (algebraMap K L (a P) - x) ≤ WithZero.exp ((n • (principalDivisorOfFunction K t)⁻ - ∑ R ∈ S, point2 R : Divisor3 K L) P) := hx' P
-  rw [Finsupp.sub_apply, h0, hS, ite_eq_left hPIn, Valuation.map_sub_swap] at h1
+  rw [Finsupp.sub_apply, h0, hS, ite_eq_left hConverse, Valuation.map_sub_swap] at h1
   refine h1.trans_lt ?_
   rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
   norm_num
@@ -74,18 +74,18 @@ theorem exists_many_distinct_residues (h : HypImportedCharts) (W : ValuationSubr
   have hc := h.closure K L W hW g hg
   have hb := h.basic K L W hW
   have hfin := hc.1
-  have hcPow := hc.2.2.2.2.1
+  have hcProp3 := hc.2.2.2.2.1
   have := hb.1
   have := hb.2.1
-  have hMemV := hb.2.2.1
+  have hbAux2 := hb.2.2.1
   have hbSq := hb.2.2.2.1
   have hfr := (h.frame K L W hW g hg).1
   have hon := (h.surjective_to_field K L W hW g m Q ν).1
   clear hc hb
-  have hFn : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hMemV V).1
-  have hStepError : ∀ V ∈ residualTranscendenceLocus W g, Transcendental (ResidueField W) (V.reduce2 g) := fun V hV => ((hMemV V).2.2.1 g).1 hV
-  have hz := fun V hV => pole_support_card_eq_finrank (hStepError V hV) fun P => hν.2 ⟨V, P⟩ hV
-  obtain ⟨Z, hDataZ, hZc⟩ : ∃ Z : Finset (GoodReductionData L W), (∀ b, b ∈ Z ↔ b.1 ∈ residualTranscendenceLocus W g ∧ b.2.1 (b.1.reduce2 g) < 1) ∧
+  have hFn : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hbAux2 V).1
+  have hResidueTranscendental : ∀ V ∈ residualTranscendenceLocus W g, Transcendental (ResidueField W) (V.reduce2 g) := fun V hV => ((hbAux2 V).2.2.1 g).1 hV
+  have hz := fun V hV => pole_support_card_eq_finrank (hResidueTranscendental V hV) fun P => hν.2 ⟨V, P⟩ hV
+  obtain ⟨Z, hMemZIff, hZc⟩ : ∃ Z : Finset (GoodReductionData L W), (∀ b, b ∈ Z ↔ b.1 ∈ residualTranscendenceLocus W g ∧ b.2.1 (b.1.reduce2 g) < 1) ∧
       Z.card = finrank K⟮g⟯ L := by
     refine ⟨hfin.toFinset.sigma fun V => (principalDivisorOfFunction (ResidueField W) (V.reduce2 g))⁺.support, fun b => ?_, ?_⟩
     · rw [Finset.mem_sigma, Set.Finite.mem_toFinset]
@@ -93,17 +93,17 @@ theorem exists_many_distinct_residues (h : HypImportedCharts) (W : ValuationSubr
     · rw [Finset.card_sigma, ← hfr, finsum_mem_eq_finite_toFinset_sum _ hfin]
       exact Finset.sum_congr rfl fun V hV => (hz V (hfin.mem_toFinset.1 hV)).1
   have hN : ∀ b ∈ ν.N, b.2.1 (b.1.reduce2 g) = 1 := by
-    intro b hbAux
-    obtain ⟨a, ha, ho⟩ := hν.1 b (.inl hbAux)
-    have haCondition : a ∈ W := (W.valuation_le_one_iff a).1 ha.le
-    have hgV : g ∈ b.1.V := (ν.on b hbAux).1
-    rw [b.1.reduce_sub5 hgV ((b.1.above a).2 haCondition), b.1.reduce_algebraMap3 ⟨a, haCondition⟩] at ho
-    have hrZeroCond : residue W ⟨a, haCondition⟩ ≠ 0 := by
+    intro b hbMem37
+    obtain ⟨a, ha, ho⟩ := hν.1 b (.inl hbMem37)
+    have haMemW : a ∈ W := (W.valuation_le_one_iff a).1 ha.le
+    have hgV : g ∈ b.1.V := (ν.on b hbMem37).1
+    rw [b.1.reduce_sub5 hgV ((b.1.above a).2 haMemW), b.1.reduce_algebraMap3 ⟨a, haMemW⟩] at ho
+    have hResidueANeZero : residue W ⟨a, haMemW⟩ ≠ 0 := by
       rw [Ne, residue_eq_zero_iff, W.valuation_lt_one_iff]
       exact ha.not_lt
-    have n0 : b.1.reduce2 g - algebraMap _ _ (residue W ⟨a, haCondition⟩) ≠ 0 := fun e => by simp [e, Place2.ord2] at ho
+    have n0 : b.1.reduce2 g - algebraMap _ _ (residue W ⟨a, haMemW⟩) ≠ 0 := fun e => by simp [e, Place2.ord2] at ho
     have hlt := (b.2.order_pos_iff_valuation_lt_one n0).1 (by omega)
-    have h1 := b.2.2.2 _ hrZeroCond
+    have h1 := b.2.2.2 _ hResidueANeZero
     exact (Valuation.map_eq_of_sub_lt _ (hlt.trans_eq h1.symm)).trans h1
   obtain ⟨e, he⟩ : ∃ e : GoodReductionData L W → ℕ, Set.InjOn e Z :=
     Set.countable_iff_exists_injOn.1 Z.finite_toSet.countable
@@ -112,32 +112,32 @@ theorem exists_many_distinct_residues (h : HypImportedCharts) (W : ValuationSubr
       P.1 y ≤ 1 ∧ ((⟨V, P⟩ : GoodReductionData L W) ∈ Z ∪ ν.N → P.1 (y - algebraMap _ _ (c ⟨V, P⟩)) < 1) := by
     intro V
     by_cases hV : V ∈ residualTranscendenceLocus W g
-    · obtain ⟨y, hy⟩ := exists_regular_function_with_residues h (hStepError V hV) ((Z ∪ ν.N).preimage (fun P => (⟨V, P⟩ : GoodReductionData L W))
+    · obtain ⟨y, hy⟩ := exists_regular_function_with_residues h (hResidueTranscendental V hV) ((Z ∪ ν.N).preimage (fun P => (⟨V, P⟩ : GoodReductionData L W))
         fun _ _ _ _ e => eq_of_heq (Sigma.mk.inj e).2) fun P => c ⟨V, P⟩
       exact ⟨y, fun _ P hP => ⟨(hy P hP).1, fun hm => (hy P hP).2 (Finset.mem_preimage.2 hm)⟩⟩
     · exact ⟨0, fun hV' => absurd hV' hV⟩
   choose y hy using hy
-  have hClosed3 : ∀ b ∈ ν.N, b.2.ev (y b.1) = 0 := by
-    intro b hbAux
-    have h1 := (hy b.1 (ν.on b hbAux) b.2 (hN b hbAux).le).2 (Finset.mem_union_right _ hbAux)
-    have h2 : c b = 0 := ite_eq_right fun hm => ((hDataZ b).1 hm).2.ne (hN b hbAux)
+  have hEvalZero : ∀ b ∈ ν.N, b.2.ev (y b.1) = 0 := by
+    intro b hbMem37
+    have h1 := (hy b.1 (ν.on b hbMem37) b.2 (hN b hbMem37).le).2 (Finset.mem_union_right _ hbMem37)
+    have h2 : c b = 0 := ite_eq_right fun hm => ((hMemZIff b).1 hm).2.ne (hN b hbMem37)
     exact (b.2.ev_eq_of_residue h1).trans h2
-  obtain ⟨z, hInput5, hzy⟩ := hon y (fun b hV hgb => (hy b.1 hV b.2 (((hbSq b).2 g).2.1.1 hgb).2).1)
-    fun b hbAux b' hCardN _ _ => by rw [hClosed3 b hbAux, hClosed3 b' hCardN]
-  refine ⟨z, hInput5, Z.image c, ?_, fun s hs => ?_⟩
+  obtain ⟨z, hzSpec, hzy⟩ := hon y (fun b hV hgb => (hy b.1 hV b.2 (((hbSq b).2 g).2.1.1 hgb).2).1)
+    fun b hbMem37 b' hbOtherMem _ _ => by rw [hEvalZero b hbMem37, hEvalZero b' hbOtherMem]
+  refine ⟨z, hzSpec, Z.image c, ?_, fun s hs => ?_⟩
   · rw [← hZc]
     refine Finset.card_image_of_injOn fun b hb b' hb' hcc => he hb hb' ?_
     simp only [c, ite_eq_left (Finset.mem_coe.1 hb), ite_eq_left (Finset.mem_coe.1 hb')] at hcc
     exact_mod_cast hcc
-  · obtain ⟨b, hbAux11, rfl⟩ := Finset.mem_image.1 hs
-    obtain ⟨hV, hlt⟩ := (hDataZ b).1 hbAux11
+  · obtain ⟨b, hbMemZ, rfl⟩ := Finset.mem_image.1 hs
+    obtain ⟨hV, hlt⟩ := (hMemZIff b).1 hbMemZ
     obtain ⟨a, ha⟩ := residue_surjective (R := W) (c b)
-    have hzV : z ∈ b.1.V := ((hcPow z).1 hInput5).2 _ hV
-    have haMemV : algebraMap K L a ∈ b.1.V := (b.1.above a).2 a.2
+    have hzV : z ∈ b.1.V := ((hcProp3 z).1 hzSpec).2 _ hV
+    have hMapAMemV : algebraMap K L a ∈ b.1.V := (b.1.above a).2 a.2
     refine ⟨b.ring, a, (hbSq b).1, ((hbSq b).2 g).2.2.2 ⟨hV.1, hlt⟩,
-      ((hbSq b).2 _).2.2.2 ⟨sub_mem hzV haMemV, ?_⟩, ha⟩
-    rw [b.1.reduce_sub5 hzV haMemV, b.1.reduce_algebraMap3, ha, hzy _ hV]
-    exact (hy b.1 hV b.2 hlt.le).2 (Finset.mem_union_left _ hbAux11)
+      ((hbSq b).2 _).2.2.2 ⟨sub_mem hzV hMapAMemV, ?_⟩, ha⟩
+    rw [b.1.reduce_sub5 hzV hMapAMemV, b.1.reduce_algebraMap3, ha, hzy _ hV]
+    exact (hy b.1 hV b.2 hlt.le).2 (Finset.mem_union_left _ hbMemZ)
 
 theorem exists_pow_mul_mem (h : HypImportedCharts) (W : ValuationSubring K) (hW : ∀ q : ℚ, (q : K) ∈ W) {f : L}
     (hf : Transcendental K f) (hg : Transcendental K f⁻¹) {z : L} (hz : z ∈ hScaleBound10 W.toSubring f⁻¹) :
@@ -145,26 +145,26 @@ theorem exists_pow_mul_mem (h : HypImportedCharts) (W : ValuationSubring K) (hW 
   have hc := h.closure K L W hW f hf
   have hc' := h.closure K L W hW f⁻¹ hg
   have hc3 := hc.2.2.1
-  have hcFour := hc.2.2.2.1
-  have hcPow := hc.2.2.2.2.1
-  obtain ⟨hLt, hz2⟩ := (hc'.2.2.2.2.1 z).1 hz
-  replace hLt := (hc'.2.2.2.1 z).1 hLt
+  have hcCore := hc.2.2.2.1
+  have hcProp3 := hc.2.2.2.2.1
+  obtain ⟨hzLeft, hz2⟩ := (hc'.2.2.2.2.1 z).1 hz
+  replace hzLeft := (hc'.2.2.2.1 z).1 hzLeft
   clear hc hc'
   rcases eq_or_ne z 0 with rfl | z0
   · exact ⟨0, by simp⟩
-  have hAtZero3 : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
+  have hfNe : f ≠ 0 := fun e => hf (e ▸ isAlgebraic_zero)
   obtain ⟨S, hS⟩ : ∃ S : Finset (Place2 K L), ∀ P : Place2 K L, P.1 f ≠ 1 → P ∈ S :=
-    ⟨(finite_valuation_ne_one3 hAtZero3).toFinset, fun P hP =>
+    ⟨(finite_valuation_ne_one3 hfNe).toFinset, fun P hP =>
       (Set.Finite.mem_toFinset _).2 (show P ∈ {P : Place2 K L | P.1 f ≠ 1} from hP)⟩
   obtain ⟨n, hn⟩ : ∃ n : ℕ, n = S.sup fun P => (-P.ord2 z).toNat := ⟨_, rfl⟩
-  refine ⟨n, (hcPow _).2 ⟨(hcFour _).2 fun P hP => ?_, fun V hV =>
+  refine ⟨n, (hcProp3 _).2 ⟨(hcCore _).2 fun P hP => ?_, fun V hV =>
     mul_mem (pow_mem hV.1 _) (hz2 V (hc3 ▸ hV))⟩⟩
   by_cases hP1 : P.1 f = 1
   · rw [map_mul, map_pow, hP1, one_pow, one_mul]
-    exact hLt P (by rw [map_inv₀, hP1, inv_one])
-  · have h1 : 0 < P.ord2 f := (P.order_pos_iff_valuation_lt_one hAtZero3).2 (lt_of_le_of_ne hP hP1)
+    exact hzLeft P (by rw [map_inv₀, hP1, inv_one])
+  · have h1 : 0 < P.ord2 f := (P.order_pos_iff_valuation_lt_one hfNe).2 (lt_of_le_of_ne hP hP1)
     have h2 : (-P.ord2 z).toNat ≤ n := hn ▸ Finset.le_sup (f := fun P => (-P.ord2 z).toNat) (hS P hP1)
-    rw [← P.order_nonneg_iff_valuation_le_one2, P.order_mul3 (pow_ne_zero _ hAtZero3) z0, ← zpow_natCast, P.order_zpow2]
+    rw [← P.order_nonneg_iff_valuation_le_one2, P.order_mul3 (pow_ne_zero _ hfNe) z0, ← zpow_natCast, P.order_zpow2]
     have h3 : ((-P.ord2 z).toNat : ℤ) ≤ n := by exact_mod_cast h2
     have h4 : -P.ord2 z ≤ ((-P.ord2 z).toNat : ℤ) := Int.self_le_toNat _
     nlinarith

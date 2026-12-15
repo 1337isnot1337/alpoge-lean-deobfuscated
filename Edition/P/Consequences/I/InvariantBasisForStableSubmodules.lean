@@ -20,18 +20,18 @@ private lemma exists_bijective_coordinate_projection {K : Type} [Field K] {n : �
     (Finset.univ.filter fun S : Finset (Fin n) => ∀ t : Fin n → K, ∃ w ∈ N, ∀ i ∈ S, w i = t i)
     Finset.card ⟨∅, by simpa using ⟨0, N.zero_mem⟩⟩
   rw [Finset.mem_filter] at hS
-  refine ⟨S, hS.2, fun v hWitness hMem => ?_⟩
+  refine ⟨S, hS.2, fun v hWitness hvProp => ?_⟩
   by_contra hNonzero
   obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := Function.ne_iff.mp hNonzero
-  have hiS : i ∉ S := fun h => hi (hMem i h)
+  have hiS : i ∉ S := fun h => hi (hvProp i h)
   have hP : ∀ t : Fin n → K, ∃ w ∈ N, ∀ j ∈ insert i S, w j = t j := by
     intro t
-    obtain ⟨w, hw, hwAux4⟩ := hS.2 t
+    obtain ⟨w, hw, hwCoord⟩ := hS.2 t
     refine ⟨w + ((t i - w i) / v i) • v, N.add_mem hw (N.smul_mem _ hWitness), fun j hj => ?_⟩
     rcases Finset.mem_insert.mp hj with rfl | hj
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hi]
       ring
-    · simp [hwAux4 j hj, hMem j hj]
+    · simp [hwCoord j hj, hvProp j hj]
   have hle := hmax (insert i S) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hP⟩)
   rw [Finset.card_insert_of_notMem hiS] at hle
   omega
@@ -44,32 +44,32 @@ theorem exists_invariant_coordinate_basis {K : Type} [Field K] [CharZero K] {n :
       ∀ v ∈ N, ∀ s p, ∑ l, v l * D l (e s p) = 0 := by
   classical
   obtain ⟨S, hsurj, hinj⟩ := exists_bijective_coordinate_projection N
-  obtain ⟨σ, hInjective20, hSigmaSpec16, hLeS⟩ : ∃ σ : Fin S.card → Fin n, Function.Injective σ ∧
+  obtain ⟨σ, hSigmaInj, hSigmaSpec, hSigmaRest⟩ : ∃ σ : Fin S.card → Fin n, Function.Injective σ ∧
       (∀ s, σ s ∈ S) ∧ ∀ i ∈ S, ∃ s, σ s = i :=
     ⟨fun s => (S.equivFin.symm s : Fin n), fun a b h => S.equivFin.symm.injective (Subtype.ext h),
       fun s => (S.equivFin.symm s).2, fun i hi => ⟨S.equivFin ⟨i, hi⟩, by simp⟩⟩
-  have hRestrictInj : ∀ v ∈ N, (∀ s, v (σ s) = 0) → v = 0 := fun v hWitness h => hinj v hWitness fun i hi => by
-    obtain ⟨s, rfl⟩ := hLeS i hi
+  have hVanish : ∀ v ∈ N, (∀ s, v (σ s) = 0) → v = 0 := fun v hWitness h => hinj v hWitness fun i hi => by
+    obtain ⟨s, rfl⟩ := hSigmaRest i hi
     exact h s
   choose e he hSectionEq using fun s : Fin S.card => hsurj fun i => if i = σ s then 1 else 0
   have hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0 := by
     intro s s'
-    rw [hSectionEq s (σ s') (hSigmaSpec16 s')]
-    exact if_congr (hInjective20.eq_iff.trans eq_comm) rfl rfl
-  have hSpan : ∀ v ∈ N, v = ∑ s, v (σ s) • e s := by
+    rw [hSectionEq s (σ s') (hSigmaSpec s')]
+    exact if_congr (hSigmaInj.eq_iff.trans eq_comm) rfl rfl
+  have hExpand : ∀ v ∈ N, v = ∑ s, v (σ s) • e s := by
     intro v hWitness
     have hmem : v - ∑ s, v (σ s) • e s ∈ N :=
       N.sub_mem hWitness (N.sum_mem fun s _ => N.smul_mem _ (he s))
-    refine sub_eq_zero.mp (hRestrictInj _ hmem fun s' => ?_)
+    refine sub_eq_zero.mp (hVanish _ hmem fun s' => ?_)
     simp [Finset.sum_apply, hδ]
-  refine ⟨S.card, e, σ, he, hδ, hSpan, fun v hWitness s p => ?_⟩
-  have hKronecker : ∀ s', ∑ l, v l * D l (e s (σ s')) = 0 := by
+  refine ⟨S.card, e, σ, he, hδ, hExpand, fun v hWitness s p => ?_⟩
+  have hSumZero : ∀ s', ∑ l, v l * D l (e s (σ s')) = 0 := by
     intro s'
     rw [hδ]
     split_ifs <;> simp
   have h0 : (fun p => ∑ l, v l * D l (e s p)) = 0 := by
-    rw [hSpan _ (hN v hWitness (e s) (he s))]
-    exact Finset.sum_eq_zero fun s' _ => by simp only [hKronecker, zero_smul]
+    rw [hExpand _ (hN v hWitness (e s) (he s))]
+    exact Finset.sum_eq_zero fun s' _ => by simp only [hSumZero, zero_smul]
   exact congrFun h0 p
 
 end ArithmeticResults.GeneratedCotangent2

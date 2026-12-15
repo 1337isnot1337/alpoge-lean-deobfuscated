@@ -19,7 +19,7 @@ theorem modular_fiber_bound_of_estimates : PeriodDegreeBoundOfAreaFormula := by
   intro hE hO hC hA hL hT M f a c L hM hc ha hf hP
   obtain ⟨B, hBc, hB⟩ := hC M f a c L hM hc ha hf hP
   set K : ℝ := 4 * π ^ 2 * (c : ℝ) ^ 2 * peterssonNormSquared f with hK
-  have hCovolumePos2 : 0 < periodCovolume L := (hL L (fun _ => 0) 0 aemeasurable_const).2.2
+  have hCovolPos : 0 < periodCovolume L := (hL L (fun _ => 0) 0 aemeasurable_const).2.2
   have key : ∀ (k : ℕ) (w₀ : ℂ), hasDistinctPeriodPreimages M a c L k w₀ → (k : ℝ) * periodCovolume L ≤ K := by
     intro k w₀ h₀
     have hsub : Bᶜ ⊆ {w | hasDistinctPeriodPreimages M a c L k w} :=
@@ -43,7 +43,7 @@ theorem modular_fiber_bound_of_estimates : PeriodDegreeBoundOfAreaFormula := by
       exact Order.add_one_le_of_lt hlt
     have h2 := key (N + 1) w (distinct_preimages_of_orbit_encard h1)
     have h3 : ((N + 1 : ℕ) : ℝ) ≤ K / periodCovolume L := by
-      rw [le_div_iff₀ hCovolumePos2]
+      rw [le_div_iff₀ hCovolPos]
       exact h2
     have h4 := Nat.lt_floor_add_one (K / periodCovolume L)
     push_cast at h3 h4
@@ -59,6 +59,6 @@ theorem modular_fiber_bound_of_estimates : PeriodDegreeBoundOfAreaFormula := by
     _ ≤ K / periodCovolume L * periodCovolume L := by
       gcongr
       exact Nat.floor_le hK0
-    _ = K := div_mul_cancel₀ K hCovolumePos2.ne'
+    _ = K := div_mul_cancel₀ K hCovolPos.ne'
 
 end ArithmeticResults

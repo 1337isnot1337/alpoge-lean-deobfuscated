@@ -42,8 +42,8 @@ private lemma is_of_fin_order_of_small_height {F : Type} [Field F] [NumberField 
     have hle : M + 1 ≤ M := by exact_mod_cast hcard
     omega
   simp only [Set.InjOn, not_forall] at hinj
-  obtain ⟨i, -, j, -, hij, hNonzero⟩ := hinj
-  rcases lt_or_gt_of_ne hNonzero with h | h
+  obtain ⟨i, -, j, -, hij, hNe⟩ := hinj
+  rcases lt_or_gt_of_ne hNe with h | h
   · exact is_of_fin_order_of_pow_eq_pow hx0 h hij
   · exact is_of_fin_order_of_pow_eq_pow hx0 h hij.symm
 
@@ -58,29 +58,29 @@ theorem height_gap_of_counting_bound : LehmerFromNorthcott := by
   by_contra hlt
   rw [not_le] at hlt
   apply hfin
-  have hCardLeM : B (finrank ℚ F) 1 ≤ M :=
+  have hBLe : B (finrank ℚ F) 1 ≤ M :=
     Finset.single_le_sum (f := fun e => B e 1) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.mpr (Nat.lt_succ_of_le hF))
-  have hCount : {t : F | logHeight₁ t ≤ 1}.encard ≤ B (finrank ℚ F) 1 := by
+  have hEncard : {t : F | logHeight₁ t ≤ 1}.encard ≤ B (finrank ℚ F) 1 := by
     have h := hB (finrank ℚ F) 1 F rfl
     simpa only [Nat.cast_one] using h
   have hM : {t : F | logHeight₁ t ≤ 1}.encard ≤ M :=
-    hCount.trans (by exact_mod_cast hCardLeM)
+    hEncard.trans (by exact_mod_cast hBLe)
   refine is_of_fin_order_of_small_height hM hx0 ?_
   have hn : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hnd : (finrank ℚ F : ℝ) ≤ d := by exact_mod_cast hF
   have hlh : logHeight₁ x < 1 / (((d : ℝ) + 1) * ((M : ℝ) + 1)) * finrank ℚ F := by
     rwa [ht, div_lt_iff₀ hn] at hlt
-  have hAux : ((M : ℝ) + 1) * (1 / (((d : ℝ) + 1) * ((M : ℝ) + 1)) * finrank ℚ F) =
+  have hArith : ((M : ℝ) + 1) * (1 / (((d : ℝ) + 1) * ((M : ℝ) + 1)) * finrank ℚ F) =
       finrank ℚ F / (d + 1) := by
     field_simp
-  have hStrict3 : (finrank ℚ F : ℝ) / (d + 1) < 1 := by
+  have hRatioLt : (finrank ℚ F : ℝ) / (d + 1) < 1 := by
     rw [div_lt_one (by positivity)]
     linarith
   calc ((M : ℝ) + 1) * logHeight₁ x
       < ((M : ℝ) + 1) * (1 / (((d : ℝ) + 1) * ((M : ℝ) + 1)) * finrank ℚ F) := by
         gcongr
-    _ = finrank ℚ F / (d + 1) := hAux
-    _ < 1 := hStrict3
+    _ = finrank ℚ F / (d + 1) := hArith
+    _ < 1 := hRatioLt
 
 end ArithmeticResults

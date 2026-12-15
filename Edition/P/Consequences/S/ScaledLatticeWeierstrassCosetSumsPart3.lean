@@ -30,15 +30,15 @@ theorem scaled_wp_and_deriv_coset_sums {L₁ L₂ L' : PeriodPair} {a : ℂ} (ha
         (L₁.weierstrassP z + ∑ t ∈ s, (L₁.weierstrassP (z - t) - L₁.weierstrassP t)) ∧
       L₂.derivWeierstrassP (a * z) =
         a⁻¹ ^ 3 * (L₁.derivWeierstrassP z + ∑ t ∈ s, L₁.derivWeierstrassP (z - t)) := by
-  obtain ⟨L₀, hLogEstimate, -, -, hP⟩ := exists_rescaled_period_pair L₂ ha
-  have hM4 : L₀.lattice = L'.lattice := by
+  obtain ⟨L₀, hL0, -, -, hP⟩ := exists_rescaled_period_pair L₂ ha
+  have hLatticeEq : L₀.lattice = L'.lattice := by
     ext w
-    rw [hLogEstimate, hL']
+    rw [hL0, hL']
   obtain ⟨h₁, h₂⟩ := hP z
   constructor
-  · rw [← wp_eq_add_sum_coset_translates hs z, ← wp_eq_of_lattice_eq hM4, h₁, ← mul_assoc,
+  · rw [← wp_eq_add_sum_coset_translates hs z, ← wp_eq_of_lattice_eq hLatticeEq, h₁, ← mul_assoc,
       ← mul_pow, inv_mul_cancel₀ ha, one_pow, one_mul]
-  · rw [← wp_deriv_eq_add_sum_coset_translates hs z, ← deriv_wp_eq_of_lattice_eq hM4, h₂,
+  · rw [← wp_deriv_eq_add_sum_coset_translates hs z, ← deriv_wp_eq_of_lattice_eq hLatticeEq, h₂,
       ← mul_assoc, ← mul_pow, inv_mul_cancel₀ ha, one_pow, one_mul]
 
 end ArithmeticResults

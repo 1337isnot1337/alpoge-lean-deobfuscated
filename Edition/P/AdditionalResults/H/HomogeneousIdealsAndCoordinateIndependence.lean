@@ -68,11 +68,11 @@ theorem eq_zero_of_endomorphism_eq_zero {A : Type} [CommRing A] [IsDomain A] [Al
   have i : AlgebraicIndependent Q (φ ∘ x) := (funext e : φ ∘ x = _) ▸ b.1
   have := ((AlgebraicIndependent.of_comp φ i).isTranscendenceBasis_of_trdeg_le_of_finite c.ge).isAlgebraic
   by_contra a0
-  obtain ⟨⟨r, m⟩, hrZeroCond, y, q⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := Algebra.adjoin Q (Set.range x)) a).exists_nonzero_dvd
+  obtain ⟨⟨r, m⟩, hmNe, y, q⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := Algebra.adjoin Q (Set.range x)) a).exists_nonzero_dvd
     (mem_nonZeroDivisors_of_ne_zero a0)
   obtain ⟨p, rfl⟩ := (Algebra.adjoin_range_eq_range_aeval Q x).le m
   obtain rfl := i.eq_zero_of_aeval_eq_zero p ((algHom_aeval3 φ x p).symm.trans ((congrArg φ q).trans (by rw [map_mul, z, zero_mul])))
-  exact hrZeroCond (Subtype.ext (map_zero _))
+  exact hmNe (Subtype.ext (map_zero _))
 variable [Fintype ι]
 theorem hermitianDomain2 {I : Ideal (MvPolynomial ι Q)} [I.IsPrime] {n t δ : ℕ} (d : Algebra.trdeg Q (MvPolynomial ι Q ⧸ I) = n) (δ0 : 0 < δ)
     {F : ι → MvPolynomial ι Q} (m : ∀ P ∈ I, bind₁ F P ∈ I) {G : ι → ι → MvPolynomial ι Q}

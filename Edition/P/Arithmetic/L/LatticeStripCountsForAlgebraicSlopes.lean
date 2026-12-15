@@ -14,23 +14,23 @@ namespace ArithmeticCore.Deduction2.BinaryValues2
 
 namespace AlgebraicSlopeStripCount
 
-theorem liouville_bound_pos_denominator {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hdeg : (minpoly ℚ θ).natDegree = e + 1) :
+theorem liouville_bound_pos_denominator {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hDegSucc : (minpoly ℚ θ).natDegree = e + 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ p q : ℤ, 0 < q → c ≤ (q : ℝ) ^ e * |q * θ - p| := by
   set f : ℤ[X] := IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ θ) with hf
   have hm0 : minpoly ℚ θ ≠ 0 := by
     intro h
-    rw [h] at hdeg
-    simp at hdeg
-  have hAtZero3 : f ≠ 0 := by
+    rw [h] at hDegSucc
+    simp at hDegSucc
+  have hFNeZero : f ≠ 0 := by
     rwa [hf, Ne, IsFractionRing.integerNormalization_eq_zero_iff]
   have fa : eval θ (map (algebraMap ℤ ℝ) f) = 0 := by
     rw [eval_map, ← aeval_def]
     exact IsLocalization.integerNormalization_aeval_eq_zero _ _ (minpoly.aeval ℚ θ)
   have residueDegree2 : f.natDegree ≤ e + 1 := by
-    rw [← hdeg]
+    rw [← hDegSucc]
     exact le_natDegree_of_mem_supp _
-      (IsLocalization.integerNormalization_support _ _ (natDegree_mem_support_of_nonzero hAtZero3))
-  obtain ⟨A, hA, h⟩ := Liouville.exists_pos_real_of_irrational_root hθ hAtZero3 fa
+      (IsLocalization.integerNormalization_support _ _ (natDegree_mem_support_of_nonzero hFNeZero))
+  obtain ⟨A, hA, h⟩ := Liouville.exists_pos_real_of_irrational_root hθ hFNeZero fa
   refine ⟨A⁻¹, inv_pos.2 hA, fun p q hq => ?_⟩
   obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = b + 1 := ⟨q.toNat - 1, by omega⟩
   have hb := h p b
@@ -54,9 +54,9 @@ theorem liouville_bound_pos_denominator {θ : ℝ} {e : ℕ} (hθ : Irrational �
       field_simp
       ring
 
-theorem exists_diophantine_lower_bound {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hdeg : (minpoly ℚ θ).natDegree = e + 1) :
+theorem exists_diophantine_lower_bound {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hDegSucc : (minpoly ℚ θ).natDegree = e + 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ p q : ℤ, q ≠ 0 → c ≤ |(q : ℝ)| ^ e * |q * θ - p| := by
-  obtain ⟨c, hc, h⟩ := liouville_bound_pos_denominator hθ hdeg
+  obtain ⟨c, hc, h⟩ := liouville_bound_pos_denominator hθ hDegSucc
   refine ⟨c, hc, fun p q hq => ?_⟩
   rcases lt_or_gt_of_ne hq with hq | hq
   · have := h (-p) (-q) (by omega)
@@ -71,10 +71,10 @@ theorem exists_diophantine_lower_bound {θ : ℝ} {e : ℕ} (hθ : Irrational θ
   · have := h p q hq
     rwa [abs_of_pos (by exact_mod_cast hq : (0 : ℝ) < q)]
 
-theorem degree_pred_ne_zero_of_irrational {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hdeg : (minpoly ℚ θ).natDegree = e + 1) :
+theorem degree_pred_ne_zero_of_irrational {θ : ℝ} {e : ℕ} (hθ : Irrational θ) (hDegSucc : (minpoly ℚ θ).natDegree = e + 1) :
     e ≠ 0 := by
   rintro rfl
-  obtain ⟨r, hr⟩ := minpoly.natDegree_eq_one_iff.1 hdeg
+  obtain ⟨r, hr⟩ := minpoly.natDegree_eq_one_iff.1 hDegSucc
   exact hθ ⟨r, by simpa using hr⟩
 
 theorem card_le_of_interval_separation {ι : Type*} (T : Finset ι) (g : ι → ℝ) (a L δ : ℝ) (hδ : 0 < δ)
@@ -115,7 +115,7 @@ theorem card_lattice_strip_elementary (θ s t w l : ℝ) (T : Finset (ℤ × ℤ
     (hT : ∀ z ∈ T, |(z.1 : ℝ) - θ * z.2 - s| ≤ w ∧ |(z.2 : ℝ) - t| ≤ l) :
     (T.card : ℝ) ≤ (2 * w + 1) * (2 * l + 1) := by
   classical
-  have hFiberSum : ∀ y ∈ T.image Prod.snd, ((T.filter fun z => z.2 = y).card : ℝ) ≤ 2 * w + 1 := by
+  have hSndFiberCardLe : ∀ y ∈ T.image Prod.snd, ((T.filter fun z => z.2 = y).card : ℝ) ≤ 2 * w + 1 := by
     intro y _
     refine le_of_le_of_eq (card_le_of_interval_separation (T.filter fun z => z.2 = y) (fun z : ℤ × ℤ => (z.1 : ℝ))
       (θ * y + s - w) (2 * w) 1 one_pos (by linarith) ?_ ?_) (by rw [div_one])
@@ -129,7 +129,7 @@ theorem card_lattice_strip_elementary (θ s t w l : ℝ) (T : Finset (ℤ × ℤ
       have h' : |z.1 - z'.1| < (1 : ℤ) := by exact_mod_cast h
       have := Int.abs_lt_one_iff.1 h'
       exact Prod.ext (by omega) (hz.2.trans hz'.2.symm)
-  have hCompat : ((T.image Prod.snd).card : ℝ) ≤ 2 * l + 1 := by
+  have hSndImageCardLe : ((T.image Prod.snd).card : ℝ) ≤ 2 * l + 1 := by
     apply card_int_interval_le_length_add_one _ (t - l) (2 * l) (by linarith)
     intro n hn
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hn
@@ -138,7 +138,7 @@ theorem card_lattice_strip_elementary (θ s t w l : ℝ) (T : Finset (ℤ × ℤ
   rw [Finset.card_eq_sum_card_image Prod.snd T]
   push_cast
   calc ∑ y ∈ T.image Prod.snd, ((T.filter fun z => z.2 = y).card : ℝ)
-      ≤ ∑ _y ∈ T.image Prod.snd, (2 * w + 1) := Finset.sum_le_sum hFiberSum
+      ≤ ∑ _y ∈ T.image Prod.snd, (2 * w + 1) := Finset.sum_le_sum hSndFiberCardLe
     _ = ((T.image Prod.snd).card : ℝ) * (2 * w + 1) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (2 * l + 1) * (2 * w + 1) := by gcongr
     _ = _ := by ring
@@ -147,16 +147,16 @@ end AlgebraicSlopeStripCount
 
 open AlgebraicSlopeStripCount in
 theorem algebraic_slope_strip_count : IrrationalLineCount := by
-  intro θ e hθ hdeg
-  obtain ⟨c, hc, hGap⟩ := exists_diophantine_lower_bound hθ hdeg
-  have he := degree_pred_ne_zero_of_irrational hθ hdeg
+  intro θ e hθ hDegSucc
+  obtain ⟨c, hc, hApproxBound⟩ := exists_diophantine_lower_bound hθ hDegSucc
+  have he := degree_pred_ne_zero_of_irrational hθ hDegSucc
   set K : ℝ := (2 / c) ^ (1 / e : ℝ) with hK
   have hK0 : 0 ≤ K := Real.rpow_nonneg (by positivity) _
   refine ⟨12 + 2 * K, fun s t w l T hw hl hT => ?_⟩
   have hW : 0 ≤ w ^ (1 / e : ℝ) := Real.rpow_nonneg hw _
-  have hLogAux : 0 ≤ (12 + 2 * K) * (l * w) := by positivity
-  have hLProductBound : 0 ≤ l * w ^ (1 / e : ℝ) := mul_nonneg (by linarith) hW
-  have hExp : (12 + 2 * K) * (1 + l * (w + w ^ (1 / e : ℝ))) =
+  have hScaledAreaNonneg : 0 ≤ (12 + 2 * K) * (l * w) := by positivity
+  have hRootTermNonneg : 0 ≤ l * w ^ (1 / e : ℝ) := mul_nonneg (by linarith) hW
+  have hBoundExpansion : (12 + 2 * K) * (1 + l * (w + w ^ (1 / e : ℝ))) =
       (12 + 2 * K) + (12 + 2 * K) * (l * w) + (12 + 2 * K) * (l * w ^ (1 / e : ℝ)) := by ring
   rcases lt_or_ge (2 * w) 1 with hw1 | hw1
   · rcases hw.eq_or_lt with hw0 | hw0
@@ -177,27 +177,27 @@ theorem algebraic_slope_strip_count : IrrationalLineCount := by
           linear_combination e1 - e2
       have h1 : (T.card : ℝ) ≤ 1 := by exact_mod_cast Finset.card_le_one.2 key
       have h2 : 0 ≤ (12 + 2 * K) * (l * (0:ℝ) ^ (1 / e : ℝ)) := by positivity
-      rw [hExp]
+      rw [hBoundExpansion]
       nlinarith
     · set δ : ℝ := (c / (2 * w)) ^ (1 / e : ℝ) with hδ
-      have hDeltaNonneg : 0 < δ := Real.rpow_pos_of_pos (by positivity) _
-      have hDeltaMul : δ ^ e = c / (2 * w) := by
+      have hDeltaPos : 0 < δ := Real.rpow_pos_of_pos (by positivity) _
+      have hDeltaPow : δ ^ e = c / (2 * w) := by
         rw [hδ, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
           one_div_mul_cancel (by exact_mod_cast he), Real.rpow_one]
       have hinv : δ⁻¹ = K * w ^ (1 / e : ℝ) := by
         rw [hδ, ← Real.inv_rpow (by positivity), inv_div, hK, ← Real.mul_rpow (by positivity) hw]
         congr 1
         field_simp
-      have hcard := card_le_of_interval_separation T (fun z => (z.2 : ℝ)) (t - l) (2 * l) δ hDeltaNonneg (by linarith) ?_ ?_
+      have hcard := card_le_of_interval_separation T (fun z => (z.2 : ℝ)) (t - l) (2 * l) δ hDeltaPos (by linarith) ?_ ?_
       · rw [div_eq_mul_inv, hinv] at hcard
-        rw [hExp]
+        rw [hBoundExpansion]
         nlinarith
       · intro z hz
         obtain ⟨-, h2⟩ := hT z hz
         constructor <;> linarith [(abs_le.1 h2).1, (abs_le.1 h2).2]
       · intro z hz z' hz' hlt
         obtain ⟨h1, -⟩ := hT z hz
-        obtain ⟨hFirst, -⟩ := hT z' hz'
+        obtain ⟨hOtherApprox, -⟩ := hT z' hz'
         have hh : |((z.2 - z'.2 : ℤ) : ℝ) * θ - ((z.1 - z'.1 : ℤ) : ℝ)| ≤ 2 * w := by
           have : ((z.2 - z'.2 : ℤ) : ℝ) * θ - ((z.1 - z'.1 : ℤ) : ℝ) =
               -(((z.1 : ℝ) - θ * z.2 - s) - ((z'.1 : ℝ) - θ * z'.2 - s)) := by push_cast; ring
@@ -210,23 +210,23 @@ theorem algebraic_slope_strip_count : IrrationalLineCount := by
           have h' : |z.1 - z'.1| < (1 : ℤ) := by exact_mod_cast h3
           have := Int.abs_lt_one_iff.1 h'
           exact Prod.ext (by omega) (by omega)
-        · have hL := hGap (z.1 - z'.1) (z.2 - z'.2) hq
+        · have hL := hApproxBound (z.1 - z'.1) (z.2 - z'.2) hq
           have hlt' : |((z.2 - z'.2 : ℤ) : ℝ)| < δ := by push_cast; simpa using hlt
-          have hPowBound8 : |((z.2 - z'.2 : ℤ) : ℝ)| ^ e < δ ^ e :=
+          have hDiffPowLt : |((z.2 - z'.2 : ℤ) : ℝ)| ^ e < δ ^ e :=
             pow_lt_pow_left₀ hlt' (abs_nonneg _) he
           have : |((z.2 - z'.2 : ℤ) : ℝ)| ^ e *
               |((z.2 - z'.2 : ℤ) : ℝ) * θ - ((z.1 - z'.1 : ℤ) : ℝ)| < c := by
             calc _ ≤ |((z.2 - z'.2 : ℤ) : ℝ)| ^ e * (2 * w) := by gcongr
               _ < δ ^ e * (2 * w) := by gcongr
-              _ = c := by rw [hDeltaMul]; field_simp
+              _ = c := by rw [hDeltaPow]; field_simp
           linarith
-  · have hProduct3 := card_lattice_strip_elementary θ s t w l T hw (by linarith) hT
+  · have hBoxCardLe := card_lattice_strip_elementary θ s t w l T hw (by linarith) hT
     have h4 : (2 * w + 1) * (2 * l + 1) ≤ (4 * w) * (3 * l) := by
       gcongr <;> linarith
     have h5 : 12 * (l * w) ≤ (12 + 2 * K) * (l * w) := by
       have : 0 ≤ l * w := by positivity
       nlinarith
-    rw [hExp]
+    rw [hBoundExpansion]
     nlinarith
 
 end ArithmeticCore.Deduction2.BinaryValues2

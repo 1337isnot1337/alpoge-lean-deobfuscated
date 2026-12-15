@@ -71,40 +71,40 @@ private lemma point_conj_of_values_conj (hF : WeierstrassPFiberDescription) (τ 
 theorem isogeny_commutes_with_conj (hF : WeierstrassPFiberDescription) {W₁ W₂ : WeierstrassCurve ℂ}
     (τ : ℂ ≃+* ℂ) (hτ₁ : W₁.map (τ : ℂ →+* ℂ) = W₁) (hτ₂ : W₂.map (τ : ℂ →+* ℂ) = W₂)
     {L₁ L₂ : PeriodPair} (hL₁ : IsCompatiblePeriodPair W₁ L₁) (hL₂ : IsCompatiblePeriodPair W₂ L₂) {β : ℂ}
-    (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) {Ψ auxMap : W₁.toAffine.Point →+ W₂.toAffine.Point}
+    (hβ : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice) {Ψ endoPhi : W₁.toAffine.Point →+ W₂.toAffine.Point}
     (hΨ : ∀ z, Ψ (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (β * z))
-    (hTransform2 : ∀ z, auxMap (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (τ β * z))
+    (hPsiPoint : ∀ z, endoPhi (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (τ β * z))
     (P : W₁.toAffine.Point) :
-    mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂ (Ψ P) = auxMap (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ P) := by
+    mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂ (Ψ P) = endoPhi (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ P) := by
   have h0 : ∀ {W : WeierstrassCurve ℂ} {L : PeriodPair}, IsCompatiblePeriodPair W L →
       ∀ w ∈ L.lattice, weierstrassPoint W L w = 0 := fun hL w hw ↦
     (weierstrassPoint_eq_zero_iff hF hL w).2 hw
   obtain ⟨z, rfl⟩ := weierstrassPoint_surjective hF hL₁ P
-  obtain ⟨z', hZPrime⟩ := weierstrassPoint_surjective hF hL₁
+  obtain ⟨z', hZImage⟩ := weierstrassPoint_surjective hF hL₁
     (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ (weierstrassPoint W₁ L₁ z))
-  rw [← hZPrime, hΨ, hTransform2]
-  rcases eq_or_ne β 0 with rfl | hBeta
+  rw [← hZImage, hΨ, hPsiPoint]
+  rcases eq_or_ne β 0 with rfl | hBetaNe18
   · rw [map_zero, zero_mul, zero_mul, h0 hL₂ 0 (zero_mem _), map_zero]
-  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBeta
+  obtain ⟨L', hL', -⟩ := exists_rescaled_period_pair L₂ hBetaNe18
   obtain ⟨s, hs⟩ := exists_nonzero_lattice_coset_reps (L := L₁) (L' := L') fun ω hω ↦ (hL' ω).mpr (hβ ω hω)
-  obtain ⟨L'', s'', hCompression, hs'', e, he⟩ := exists_conjugate_lattice_coset_reps τ hF hτ₁ hτ₂ hL₁ hL₂ hBeta hL' hs
+  obtain ⟨L'', s'', hLatticeSpec, hs'', e, he⟩ := exists_conjugate_lattice_coset_reps τ hF hτ₁ hτ₂ hL₁ hL₂ hBetaNe18 hL' hs
   have hinj := map_affine_point_to_injective (τ : ℂ →+* ℂ) hτ₁
   have hsub : ∀ t : s, weierstrassPoint W₁ L₁ (z' - e t) =
       mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ (weierstrassPoint W₁ L₁ (z - t)) := fun t ↦ by
-    rw [weierstrassPoint_sub hF hL₁, weierstrassPoint_sub hF hL₁, map_sub, hZPrime, he]
-  have hKer : z ∈ L'.lattice ↔ z' ∈ L''.lattice := by
+    rw [weierstrassPoint_sub hF hL₁, weierstrassPoint_sub hF hL₁, map_sub, hZImage, he]
+  have hLatticeIff2 : z ∈ L'.lattice ↔ z' ∈ L''.lattice := by
     constructor
     · intro hz
-      rcases hs.2.2.2 z hz with hLt | ⟨t, ht, hzt⟩
-      · have h1 : weierstrassPoint W₁ L₁ z' = 0 := by rw [hZPrime, h0 hL₁ z hLt, map_zero]
+      rcases hs.2.2.2 z hz with hzNotMem13 | ⟨t, ht, hzt⟩
+      · have h1 : weierstrassPoint W₁ L₁ z' = 0 := by rw [hZImage, h0 hL₁ z hzNotMem13, map_zero]
         exact hs''.1 ((weierstrassPoint_eq_zero_iff hF             hL₁ z').1 h1)
       · have h1 : weierstrassPoint W₁ L₁ (z' - e ⟨t, ht⟩) = 0 := by
           rw [hsub, h0 hL₁ _ hzt, map_zero]
         have h2 := hs''.1 ((weierstrassPoint_eq_zero_iff hF hL₁ _).1 h1)
         simpa using add_mem h2 (hs''.2.1 _ (e ⟨t, ht⟩).2).1
     · intro hz
-      rcases hs''.2.2.2 z' hz with hLt | ⟨t'', ht'', hzt⟩
-      · have h1 : weierstrassPoint W₁ L₁ z = 0 := hinj (by rw [← hZPrime, h0 hL₁ _ hLt, map_zero])
+      rcases hs''.2.2.2 z' hz with hzNotMem13 | ⟨t'', ht'', hzt⟩
+      · have h1 : weierstrassPoint W₁ L₁ z = 0 := hinj (by rw [← hZImage, h0 hL₁ _ hzNotMem13, map_zero])
         exact hs.1 ((weierstrassPoint_eq_zero_iff hF hL₁ z).1 h1)
       · obtain ⟨t, ht⟩ : ∃ t : s, e t = ⟨t'', ht''⟩ := e.surjective _
         have h1 : weierstrassPoint W₁ L₁ (z - t) = 0 := by
@@ -114,24 +114,24 @@ theorem isogeny_commutes_with_conj (hF : WeierstrassPFiberDescription) {W₁ W�
         have h2 := hs.1 ((weierstrassPoint_eq_zero_iff hF hL₁ _).1 h1)
         simpa using add_mem h2 (hs.2.1 _ t.2).1
   by_cases hz : z ∈ L'.lattice
-  · rw [h0 hL₂ _ ((hL' z).1 hz), h0 hL₂ _ ((hCompression z').1 (hKer.1 hz)), map_zero]
-  have hLt : z ∉ L₁.lattice := fun h ↦ hz (hs.1 h)
+  · rw [h0 hL₂ _ ((hL' z).1 hz), h0 hL₂ _ ((hLatticeSpec z').1 (hLatticeIff2.1 hz)), map_zero]
+  have hzNotMem13 : z ∉ L₁.lattice := fun h ↦ hz (hs.1 h)
   have hzt : ∀ t : s, z - t ∉ L₁.lattice := fun t h ↦
     hz (by simpa using add_mem (hs.1 h) (hs.2.1 _ t.2).1)
-  obtain ⟨-, hP0, hD0⟩ := values_conj_of_point_conj hF τ hτ₁ hL₁ hLt hZPrime
-  have hPAux : ∀ t : s, L₁.weierstrassP (z' - e t) = τ (L₁.weierstrassP (z - t)) := fun t ↦
+  obtain ⟨-, hP0, hD0⟩ := values_conj_of_point_conj hF τ hτ₁ hL₁ hzNotMem13 hZImage
+  have hWeierstrassPImage : ∀ t : s, L₁.weierstrassP (z' - e t) = τ (L₁.weierstrassP (z - t)) := fun t ↦
     (values_conj_of_point_conj hF τ hτ₁ hL₁ (hzt t) (hsub t)).2.1
-  have hDNe : ∀ t : s, L₁.derivWeierstrassP (z' - e t) = τ (L₁.derivWeierstrassP (z - t)) :=
+  have hDerivWeierstrassPImage : ∀ t : s, L₁.derivWeierstrassP (z' - e t) = τ (L₁.derivWeierstrassP (z - t)) :=
     fun t ↦ (values_conj_of_point_conj hF τ hτ₁ hL₁ (hzt t) (hsub t)).2.2
   have hPe : ∀ t : s, L₁.weierstrassP (e t) = τ (L₁.weierstrassP t) := fun t ↦
     (values_conj_of_point_conj hF τ hτ₁ hL₁ (hs.2.1 _ t.2).2 (he t)).2.1
-  obtain ⟨A₁, A₂⟩ := scaled_wp_and_deriv_coset_sums hBeta hL' hs z
-  obtain ⟨B₁, B₂⟩ := scaled_wp_and_deriv_coset_sums ((map_ne_zero τ).2 hBeta) hCompression hs'' z'
-  refine (point_conj_of_values_conj hF τ hτ₂ hL₂ (fun h ↦ hKer.not.mp hz
-    ((hCompression z').2 h)) (fun h ↦ hz ((hL' z).2 h)) ?_ ?_).symm
+  obtain ⟨A₁, A₂⟩ := scaled_wp_and_deriv_coset_sums hBetaNe18 hL' hs z
+  obtain ⟨B₁, B₂⟩ := scaled_wp_and_deriv_coset_sums ((map_ne_zero τ).2 hBetaNe18) hLatticeSpec hs'' z'
+  refine (point_conj_of_values_conj hF τ hτ₂ hL₂ (fun h ↦ hLatticeIff2.not.mp hz
+    ((hLatticeSpec z').2 h)) (fun h ↦ hz ((hL' z).2 h)) ?_ ?_).symm
   · rw [B₁, A₁, ← Finset.sum_coe_sort s'', ← e.sum_comp, ← Finset.sum_coe_sort s]
-    simp only [map_mul, map_pow, map_inv₀, map_add, map_sum, map_sub, hP0, hPAux, hPe]
+    simp only [map_mul, map_pow, map_inv₀, map_add, map_sum, map_sub, hP0, hWeierstrassPImage, hPe]
   · rw [B₂, A₂, ← Finset.sum_coe_sort s'', ← e.sum_comp, ← Finset.sum_coe_sort s]
-    simp only [map_mul, map_pow, map_inv₀, map_add, map_sum, hD0, hDNe]
+    simp only [map_mul, map_pow, map_inv₀, map_add, map_sum, hD0, hDerivWeierstrassPImage]
 
 end ArithmeticResults

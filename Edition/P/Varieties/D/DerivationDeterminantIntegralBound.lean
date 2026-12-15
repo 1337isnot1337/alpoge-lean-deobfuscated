@@ -82,14 +82,14 @@ theorem sum_lintegral_jacobian_det_sq_le {k B ι : Type} [Field k] [Algebra k �
     rw [tsum_fintype]
     exact ENNReal.sum_ne_top.2 fun _ _ => ENNReal.mul_ne_top hc (ENNReal.mul_ne_top (ENNReal.natCast_ne_top m) (isCompact_closedBall _ _).measure_lt_top.ne)
   refine ⟨_, fun V Θ H => le_trans ?_ (ENNReal.coe_toNNReal fin).ge⟩
-  have hAnalytic2 : ∀ i, ∀ w ∈ V i, ∀ x, AnalyticAt ℂ (fun w' => Θ i w' x) w := fun i w o => ((H i).2 w o).1.self_of_nhds
-  have co : ∀ i x, ContinuousOn (fun w' => Θ i w' x) (V i) := fun i x w o => (hAnalytic2 i w o x).continuousAt.continuousWithinAt
+  have hAnalytic : ∀ i, ∀ w ∈ V i, ∀ x, AnalyticAt ℂ (fun w' => Θ i w' x) w := fun i w o => ((H i).2 w o).1.self_of_nhds
+  have co : ∀ i x, ContinuousOn (fun w' => Θ i w' x) (V i) := fun i x w o => (hAnalytic i w o x).continuousAt.continuousWithinAt
   obtain ⟨W, hW⟩ : ∃ W : Fin q → ℕ → Set (ι → ℂ), ∀ h i, W h i =
       {w | w ∈ V i ∧ Θ i w δ ≠ 0 ∧ ‖Θ i w (a h) / Θ i w δ‖ ≤ R ∧ ∀ j, ‖Θ i w (u h j) / Θ i w δ‖ ≤ R} := ⟨_, fun _ _ => rfl⟩
-  have hWMeasurable : ∀ h i, MeasurableSet (W h i) := fun h i => by
+  have hMeasW : ∀ h i, MeasurableSet (W h i) := fun h i => by
     rw [hW]
     exact measurableSet_bounded_ratios (H i).1 R (co i δ) (co i _) fun j => co i _
-  have hIndep12 : ∀ h i w, w ∈ W h i ↔ w ∈ V i ∧ Θ i w δ ≠ 0 ∧ ‖Θ i w (a h) / Θ i w δ‖ ≤ R ∧ ∀ j, ‖Θ i w (u h j) / Θ i w δ‖ ≤ R := fun h i w => by
+  have hMemW : ∀ h i w, w ∈ W h i ↔ w ∈ V i ∧ Θ i w δ ≠ 0 ∧ ‖Θ i w (a h) / Θ i w δ‖ ≤ R ∧ ∀ j, ‖Θ i w (u h j) / Θ i w δ‖ ≤ R := fun h i w => by
     rw [hW]
     rfl
   have pi : ∀ (f : ι → (ι → ℂ) → ℂ) (w : ι → ℂ), (∀ j, AnalyticAt ℂ (f j) w) →
@@ -98,17 +98,17 @@ theorem sum_lintegral_jacobian_det_sq_le {k B ι : Type} [Field k] [Algebra k �
     rfl
   have one : ∀ i, ∫⁻ w in V i, ‖Θ i w g * (Matrix.of fun s t => fderiv ℂ (fun w' => Θ i w' (z t)) w (Pi.single s 1)).det‖ₑ ^ 2 ≤ ∑' h, ENNReal.ofReal R ^ 2 *
       ∫⁻ w in W h i, ‖(Matrix.of fun s t => fderiv ℂ (fun w' j => Θ i w' (u h j) / Θ i w' δ) w (Pi.single s 1) t).det‖ₑ ^ 2 := fun i => by
-    refine lintegral_le_tsum_of_cover volume hc (H i).1 (fun h => hWMeasurable h i) (null fun w j => Θ i w (z j)) (fun w o n hAtZero3 => ?_) fun h w o => ?_
-    · have d0 : Θ i w δ ≠ 0 := fun e => n ⟨analyticAt_pi_iff.2 fun j => hAnalytic2 i w o _, fun e' => hAtZero3 (by
-        rw [pi _ w fun j => hAnalytic2 i w o (z j)] at e'
+    refine lintegral_le_tsum_of_cover volume hc (H i).1 (fun h => hMeasW h i) (null fun w j => Θ i w (z j)) (fun w o n hwAux => ?_) fun h w o => ?_
+    · have d0 : Θ i w δ ≠ 0 := fun e => n ⟨analyticAt_pi_iff.2 fun j => hAnalytic i w o _, fun e' => hwAux (by
+        rw [pi _ w fun j => hAnalytic i w o (z j)] at e'
         simp [e']), (hδ _).trans e⟩
-      exact (fr _ d0).1.imp fun h b => (hIndep12 h i w).2 ⟨o, d0, b⟩
-    · obtain ⟨o, d0, b, -⟩ := (hIndep12 h i w).1 o
-      choose v v1 v2 using fun s : ι => exists_derivation_fderiv (Θ i) w (Pi.single s 1) fun x => (hAnalytic2 i w o x).differentiableAt
+      exact (fr _ d0).1.imp fun h b => (hMemW h i w).2 ⟨o, d0, b⟩
+    · obtain ⟨o, d0, b, -⟩ := (hMemW h i w).1 o
+      choose v v1 v2 using fun s : ι => exists_derivation_fderiv (Θ i) w (Pi.single s 1) fun x => (hAnalytic i w o x).differentiableAt
       have e := (fr _ d0).2 h v v2
       simp only [v1] at e
-      rw [e, pi _ w fun j => (hAnalytic2 i w o (u h j)).fun_div (hAnalytic2 i w o δ) d0, enorm_mul, mul_pow]
-      simp only [fun s j => fderiv_div_apply4 (Pi.single s 1 : ι → ℂ) (hAnalytic2 i w o (u h j)).differentiableAt (hAnalytic2 i w o δ).differentiableAt d0]
+      rw [e, pi _ w fun j => (hAnalytic i w o (u h j)).fun_div (hAnalytic i w o δ) d0, enorm_mul, mul_pow]
+      simp only [fun s j => fderiv_div_apply4 (Pi.single s 1 : ι → ℂ) (hAnalytic i w o (u h j)).differentiableAt (hAnalytic i w o δ).differentiableAt d0]
       refine mul_le_mul' (pow_le_pow_left' ?_ 2) le_rfl
       rw [← ofReal_norm_eq_enorm]
       exact ENNReal.ofReal_le_ofReal b
@@ -116,12 +116,12 @@ theorem sum_lintegral_jacobian_det_sq_le {k B ι : Type} [Field k] [Algebra k �
   rw [ENNReal.tsum_comm]
   refine ENNReal.tsum_le_tsum fun h => ?_
   rw [ENNReal.tsum_mul_left]
-  refine mul_le_mul' le_rfl (tsum_lintegral_jacobian_sq_le_mul_volume (W h) (fun i w j => Θ i w (u h j) / Θ i w δ) (fun i => ⟨hWMeasurable h i, fun w o => ?_⟩) fun w => le_trans ?_ (cd h w))
-  · obtain ⟨o, d0, b, b'⟩ := (hIndep12 h i w).1 o
-    exact ⟨analyticAt_pi_iff.2 fun j => (hAnalytic2 i w o (u h j)).fun_div (hAnalytic2 i w o δ) d0,
+  refine mul_le_mul' le_rfl (tsum_lintegral_jacobian_sq_le_mul_volume (W h) (fun i w j => Θ i w (u h j) / Θ i w δ) (fun i => ⟨hMeasW h i, fun w o => ?_⟩) fun w => le_trans ?_ (cd h w))
+  · obtain ⟨o, d0, b, b'⟩ := (hMemW h i w).1 o
+    exact ⟨analyticAt_pi_iff.2 fun j => (hAnalytic i w o (u h j)).fun_div (hAnalytic i w o δ) d0,
       mem_closedBall_zero_iff.2 ((pi_norm_le_iff_of_nonneg ((norm_nonneg _).trans b)).2 b')⟩
-  · refine Set.encard_le_encard_of_injOn (f := fun s : ℕ × (ι → ℂ) => Θ s.1 s.2) (fun s o => ⟨((hIndep12 h _ _).1 o.1).2.1, congrFun o.2⟩) fun s o t o' e => ?_
-    obtain ⟨e1, e2⟩ := ((H t.1).2 t.2 ((hIndep12 h _ _).1 o'.1).1).2 s.1 s.2 ((hIndep12 h _ _).1 o.1).1 e
+  · refine Set.encard_le_encard_of_injOn (f := fun s : ℕ × (ι → ℂ) => Θ s.1 s.2) (fun s o => ⟨((hMemW h _ _).1 o.1).2.1, congrFun o.2⟩) fun s o t o' e => ?_
+    obtain ⟨e1, e2⟩ := ((H t.1).2 t.2 ((hMemW h _ _).1 o'.1).1).2 s.1 s.2 ((hMemW h _ _).1 o.1).1 e
     exact Prod.ext e1 e2
 
 end ProjectiveVarieties2.DerivationDeterminantIntegral

@@ -21,14 +21,14 @@ theorem exists_alg_of_size_of_transcendence_basis (P : Pair) {T : Fin P.n → Fi
     rintro ⟨-, ht⟩
     have := hT.isAlgebraic
     exact ht (Algebra.IsAlgebraic.isAlgebraic (P.x b))
-  have hDataZ : ¬ AlgebraicIndependent ℤ fun o : Option (Fin P.n) => o.elim (P.x b) (P.x ∘ T) := by
+  have hNotIndep : ¬ AlgebraicIndependent ℤ fun o : Option (Fin P.n) => o.elim (P.x b) (P.x ∘ T) := by
     intro h
     have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
     exact hQ (h.extendScalars ℚ)
-  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hDataZ
-  push Not at hDataZ
-  obtain ⟨H, hH, hNonzero⟩ := hDataZ
+  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hNotIndep
+  push Not at hNotIndep
+  obtain ⟨H, hH, hHProp⟩ := hNotIndep
   obtain ⟨g, hg⟩ := exists_bounded3 H
-  exact ⟨g, H, hNonzero, hg, hH⟩
+  exact ⟨g, H, hHProp, hg, hH⟩
 
 end ArithmeticCore.EffectiveHeights.LogFormBoundedPresentation

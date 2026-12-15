@@ -21,10 +21,10 @@ theorem abs_eval_homogeneous_le_norm_mul_pow {d : ℕ} {F : MvPolynomial (Fin 2)
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun a ha => ?_)
   rw [abs_mul, Finset.abs_prod]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  have hdeg : a.degree = d := by
+  have haDeg : a.degree = d := by
     by_contra h
     exact (mem_support_iff.mp ha) (hF.coeff_eq_zero h)
-  rw [← hdeg, Finsupp.degree_eq_sum, ← Finset.prod_pow_eq_pow_sum]
+  rw [← haDeg, Finsupp.degree_eq_sum, ← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => ?_)
   rw [abs_pow]
   refine pow_le_pow_left₀ (abs_nonneg _) ?_ _
@@ -33,8 +33,7 @@ theorem abs_eval_homogeneous_le_norm_mul_pow {d : ℕ} {F : MvPolynomial (Fin 2)
   · simpa using hy
 
 theorem polynomial_bound_factor_relations {d k Q R : ℕ} {J : ℝ} {F : MvPolynomial (Fin 2) ℤ} (hF : F.IsHomogeneous d) (hdk : d ≤ k)
-    (hRBound2 : R ≤ k) (hk : 2 ≤ k) (hL : 1 ≤ binaryCoeffNorm F) (hQ : (Q : ℝ) * Real.log (binaryCoeffNorm F) ≤
-        J) (j : FactorRelationIdx R) :
+    (hRKBound : R ≤ k) (hk : 2 ≤ k) (hL : 1 ≤ binaryCoeffNorm F) (hQ : (Q : ℝ) * Real.log (binaryCoeffNorm F) ≤ J) (j : FactorRelationIdx R) :
     SmallHeight k Q J (factorRelations F R j) := by
   have hIndexJ : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hL)) hQ
   have small : ∀ P : MvPolynomial (FactorSystemVar R) ℤ, P.totalDegree ≤ k → (∀ a, |P.coeff a| ≤ 1) →
@@ -66,11 +65,11 @@ theorem polynomial_bound_factor_relations {d k Q R : ℕ} {J : ℝ} {F : MvPolyn
           have hr : (Sum.inl 2 : FactorSystemVar R) ∉ Set.range (binaryVarEmbedding R) := by
             rintro ⟨i, hi⟩
             fin_cases i <;> simp [binaryVarEmbedding] at hi
-          have hNonzero : Finsupp.single (Sum.inl 2 : FactorSystemVar R) 1 ≠ u.mapDomain (binaryVarEmbedding R) := by
+          have hSingleNe : Finsupp.single (Sum.inl 2 : FactorSystemVar R) 1 ≠ u.mapDomain (binaryVarEmbedding R) := by
             intro h'
             have := congrArg (fun f => f (Sum.inl 2)) h'
             simp [Finsupp.mapDomain_of_notMem_range _ _ hr] at this
-          simp only [hNonzero, ↓reduceIte, zero_sub, Int.cast_neg, abs_neg]
+          simp only [hSingleNe, ↓reduceIte, zero_sub, Int.cast_neg, abs_neg]
           exact Liouville.abs_coeff_le_padded_tensor F u
         · push Not at h
           rw [coeff_rename_eq_zero _ _ _ (fun u hu => absurd hu (h u)), sub_zero]

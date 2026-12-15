@@ -44,15 +44,15 @@ private theorem IsPlaneModel.finite_order_bounds_and_differential {x y : K} {G :
     0 < P.ord2 (x - algebraMap k K (P.ev x)) ∧ P.ord2 (x - algebraMap k K (P.ev x)) ≤ G.natDegree ∧
       differentialOrder k x P = P.ord2 (x - algebraMap k K (P.ev x)) - 1 := by
   set t := x - algebraMap k K (P.ev x)
-  have hPos12 : t ≠ 0 := fun e => h.transcendental (by
+  have htNeZero : t ≠ 0 := fun e => h.transcendental (by
     rw [show x = algebraMap k K (P.ev x) by rw [← sub_eq_zero]; exact e]; exact isAlgebraic_algebraMap _)
-  have hpos : 0 < P.ord2 t := (P.order_pos_iff_valuation_lt_one hPos12).2 (Place2.valuation_sub_ev_lt_one P hx)
+  have hpos : 0 < P.ord2 t := (P.order_pos_iff_valuation_lt_one htNeZero).2 (Place2.valuation_sub_ev_lt_one P hx)
   have hle : P.ord2 t ≤ G.natDegree := by
     rw [h.natDegree_eq]; exact order_sub_const_le_finrank h.transcendental P _
   refine ⟨hpos, hle, ?_⟩
   have hd : derivativeWrt k P.u x = derivativeWrt k P.u t := by
     rw [map_sub, Derivation.map_algebraMap, sub_zero]
-  rw [differentialOrder, hd, (valuation_derivative_eq_sub_one P hPos12 (int_cast_ne_zero_of_pos_le hk hpos hle)).2]
+  rw [differentialOrder, hd, (valuation_derivative_eq_sub_one P htNeZero (int_cast_ne_zero_of_pos_le hk hpos hle)).2]
 
 private theorem IsPlaneModel.pole_order_bounds_and_differential {x y : K} {G : k[X][Y]} (h : IsPlaneModel x y G)
     (hk : NonzeroNatCastsThrough k G.natDegree) {P : Place2 k K} (hx : ¬P.1 x ≤ 1) :
@@ -78,19 +78,19 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
   set g := aevalAeval x y (derivative G)
   have hg : g ≠ 0 := h.derivative_ne_zero_iff_separating.2 hsep
   have hx0 : x ≠ 0 := fun e => h.transcendental (e ▸ isAlgebraic_zero)
-  have hgSpec : g ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) :=
+  have hgMem : g ∈ combinedStageValue (((n - 1 : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) :=
     aevalAeval_mem_weighted_space hx0 (mem_weighted_space_of_monic_relation hx0 h.monic hd h.aeval_eq_zero) hd.derivative2
   rcases eq_or_ne s 0 with rfl | hs0
   · simp
   refine (mem_riemann_roch_iff_neg_le_order (mul_ne_zero hs0 (pow_ne_zero _ hg))).2 fun P => ?_
   have h1 := (mem_riemann_roch_iff_neg_le_order hs0).1 hs P
-  have h2 := (mem_riemann_roch_iff_neg_le_order hg).1 hgSpec P
-  have hnNonneg : 0 < n := h.nat_degree_pos
+  have h2 := (mem_riemann_roch_iff_neg_le_order hg).1 hgMem P
+  have hnPos10 : 0 < n := h.nat_degree_pos
   set W := w * n - 1 with hW
   simp only [Finsupp.smul_apply, smul_eq_mul, differentialDivisor_apply hsep, neg_part_coord_weight_apply] at h1 h2 ⊢
   rw [P.order_mul3 hs0 (pow_ne_zero _ hg), ← zpow_natCast, P.order_zpow2]
   have hn1 : ((n - 1 : ℕ) : ℤ) = n - 1 := by omega
-  have hWNeZero : (0 : ℤ) ≤ W := by positivity
+  have hWNonneg : (0 : ℤ) ≤ W := by positivity
   rw [hn1] at h2
   push_cast [hn1]
   by_cases hx : P.1 x ≤ 1
@@ -98,24 +98,24 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
     rw [max_eq_right (by omega)]
     have hy := valuation_root_le_one_of_monic P h.monic h.aeval_eq_zero hx
     have hg1 : 0 ≤ P.ord2 g := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_aevalAeval_le_one P hx hy _)
-    obtain ⟨he0, hElim2, hdx⟩ := h.finite_order_bounds_and_differential hk hx
+    obtain ⟨he0, hOrderEq16, hdx⟩ := h.finite_order_bounds_and_differential hk hx
     rcases hg1.eq_or_lt with hg0 | hg0
-    · have hGood : IsRegularChartAt x y G P := ⟨hx, by rw [P.v_eq_sum_V hg, ← hg0, neg_zero, WithZero.exp_zero]⟩
-      have := hGood.differentialOrder_eq_zero h.monic h.aeval_eq_zero h.heightBound22
+    · have hValCond : IsRegularChartAt x y G P := ⟨hx, by rw [P.v_eq_sum_V hg, ← hg0, neg_zero, WithZero.exp_zero]⟩
+      have := hValCond.differentialOrder_eq_zero h.monic h.aeval_eq_zero h.heightBound22
       rw [this] at h1
       rw [← hg0]
       simp only [mul_zero, neg_zero, add_zero] at h1 ⊢
       exact h1
-    · have hWAux3 : (W : ℤ) = w * n - 1 := by
-        have : 1 ≤ w * n := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hw.ne' hnNonneg.ne')
+    · have hWEq : (W : ℤ) = w * n - 1 := by
+        have : 1 ≤ w * n := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hw.ne' hnPos10.ne')
         omega
       rw [hdx] at h1
-      nlinarith [mul_nonneg hWNeZero (show (0:ℤ) ≤ P.ord2 g - 1 by omega),
+      nlinarith [mul_nonneg hWNonneg (show (0:ℤ) ≤ P.ord2 g - 1 by omega),
         mul_nonneg (show (0:ℤ) ≤ w by positivity) (show (0:ℤ) ≤ n - P.ord2 (x - algebraMap k K (P.ev x)) by omega)]
-  · obtain ⟨he0, hElim2, hdx⟩ := h.pole_order_bounds_and_differential hk hx
+  · obtain ⟨he0, hOrderEq16, hdx⟩ := h.pole_order_bounds_and_differential hk hx
     rw [max_eq_left (by omega)] at h2 ⊢
     rw [hdx] at h1
-    nlinarith [mul_le_mul_of_nonneg_left h2 hWNeZero, show (0:ℤ) ≤ w by positivity]
+    nlinarith [mul_le_mul_of_nonneg_left h2 hWNonneg, show (0:ℤ) ≤ w by positivity]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 private theorem pow_mem_scaled_pole_space {A : Divisor3 k K} {u : K} (hu : u ∈ combinedStageValue A) (j : ℕ) : u ^ j ∈ combinedStageValue ((j : ℤ) • A) := by
@@ -152,8 +152,8 @@ private theorem neg_twice_pole_le_differential_order {x : K} (hx : IsSeparatingE
   · have hneg : P.ord2 x < 0 := by have := (P.order_nonneg_iff_valuation_le_one2 x).not.2 h1; omega
     have hx0 : x ≠ 0 := fun e => h1    (by simp [e])
     have hd : derivativeWrt k P.u x ≠ 0 :=   (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 hx
-    have hWitness := valuation_derivative_le            P hx0
-    rw [P.v_eq_sum_V hd, WithZero.exp_le_exp] at hWitness
+    have hDegLe := valuation_derivative_le            P hx0
+    rw [P.v_eq_sum_V hd, WithZero.exp_le_exp] at hDegLe
     rw [max_eq_left (by omega), differentialOrder]
     omega
 
@@ -161,14 +161,14 @@ theorem IsPlaneModel.exists_bounded_section_numerator {x y : K} {G : k[X][Y]} {n
     (hn : G.natDegree = n) (hd : TotalDegreeLE n G) (hk : NonzeroNatCastsThrough k n) {w : ℕ} (hw : 0 < w) {s : K}
     (hs : s ∈ pluricanonicalSpace k x w) : ∃ u : k[X][Y], u.degree < n ∧ TotalDegreeLE (w * n ^ 2) u ∧ s = normalizedEval x y G n w u := by
   subst hn
-  have hnNonneg := h.nat_degree_pos
+  have hnPos10 := h.nat_degree_pos
   have hsep : IsSeparatingElement k x := separating_of_finrank_ne_zero h.transcendental h.heightBound22
-    (by rw [← h.natDegree_eq]; exact hk _ hnNonneg le_rfl)
+    (by rw [← h.natDegree_eq]; exact hk _ hnPos10 le_rfl)
   have hg := h.derivative_ne_zero_iff_separating.2 hsep
-  obtain ⟨q, hqBound, hqt, hq⟩ := h.exists_reduced_derivative_numerator hd hsep (h.mul_derivative_pow_mem_pole_space hd hk hsep hw hs)
-  have hwn : 1 ≤ w * G.natDegree := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hw.ne' hnNonneg.ne')
-  refine ⟨q, hqBound, hqt.mono ?_, ?_⟩
-  · obtain ⟨b, hb⟩ : ∃ b, G.natDegree = b + 1 := ⟨_, (Nat.sub_add_cancel hnNonneg).symm⟩
+  obtain ⟨q, hqMem, hqt, hq⟩ := h.exists_reduced_derivative_numerator hd hsep (h.mul_derivative_pow_mem_pole_space hd hk hsep hw hs)
+  have hwn : 1 ≤ w * G.natDegree := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hw.ne' hnPos10.ne')
+  refine ⟨q, hqMem, hqt.mono ?_, ?_⟩
+  · obtain ⟨b, hb⟩ : ∃ b, G.natDegree = b + 1 := ⟨_, (Nat.sub_add_cancel hnPos10).symm⟩
     rw [hb] at hwn ⊢
     obtain ⟨a, ha⟩ : ∃ a, w * (b + 1) = a + 1 := ⟨_, (Nat.sub_add_cancel hwn).symm⟩
     rw [ha]
@@ -202,7 +202,7 @@ private theorem IsPlaneAtlas.fourth_derivative_ratio_mem_pole_space (h : σ.IsPl
   refine (mem_riemann_roch_iff_neg_le_order (div_ne_zero (pow_ne_zero _ hD) hs0)).2 fun P => ?_
   have e1 := congrArg (· P) hc.chart_x_pole_divisor_eq
   have e2 := congrArg (· P) (differentialDivisor_change hξ hxc)
-  have e3 := neg_twice_pole_le_differential_order hxc P
+  have hEval := neg_twice_pole_le_differential_order hxc P
   simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply, differentialDivisor_apply hxc] at e1 e2 ⊢
   rw [div_eq_mul_inv, P.order_mul3 (pow_ne_zero _ hD) (inv_ne_zero hs0), ← zpow_natCast, P.order_zpow2,
     ← zpow_neg_one, P.order_zpow2]
@@ -263,15 +263,15 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc0 := h.chart2 σ.baseChart
   have hs0 := hc0.ne_zero_of_ne_zero.1
-  have hPrincipalSpec := hc0.chart_x_pole_divisor_eq
+  have hAdmissible := hc0.chart_x_pole_divisor_eq
   have hx : chartX (σ.chartTriple ξ υ G N σ.baseChart) = ξ := h.xEq
-  rw [hx] at hPrincipalSpec
+  rw [hx] at hAdmissible
   set W := differentialDivisor k ξ with hCast2
   set s0 := σ.chartTriple ξ υ G N σ.baseChart 0 with hSymbolDef
   have hloc : ∀ P : Place2 k K, (P.1 ξ ≤ 1 → 0 ≤ W P ∧ P.ord2 s0 = -(4 * W P)) ∧
       (¬P.1 ξ ≤ 1 → W P = -2 ∧ P.ord2 s0 = 1 - 4 * W P) := by
     intro P
-    have e := congrArg (· P) hPrincipalSpec
+    have e := congrArg (· P) hAdmissible
     have hW : W P = differentialOrder k ξ P := differentialDivisor_apply hξ P
     simp only [neg_part_coord_weight_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply] at e
     push_cast at e
@@ -287,8 +287,8 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
       have hXiNeZero : ξ ≠ 0 := fun e0 => hx1 (by simp [e0])
       have hd := (valuation_derivative_eq_sub_one P hXiNeZero (by rw [h1]; simp)).2
       rw [max_eq_left (by omega)] at e
-      have hMulLe2 : W P = -2 := by rw [hW, differentialOrder, hd, h1]; norm_num
-      exact ⟨hMulLe2, by omega⟩
+      have hWAtP : W P = -2 := by rw [hW, differentialOrder, hd, h1]; norm_num
+      exact ⟨hWAtP, by omega⟩
   have ord_pow : ∀ (P : Place2 k K) (m : ℕ), P.ord2 (s0 ^ m) = m * P.ord2 s0 := fun P m => by
     rw [← zpow_natCast, P.order_zpow2]
   have hmem : ∀ m : ℕ, 8 ≤ m → m ≤ 9 → s0 ^ m ∈ combinedStageValue ((36 : ℤ) • W) := fun m hm hm' =>
@@ -303,7 +303,7 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
         rw [h1, h0]
         have : (8 : ℤ) ≤ m := by exact_mod_cast hm
         nlinarith
-  have hVanish : ∀ P, AttainsDivisorBound ((36 : ℤ) • W) (s0 ^ 9) P ∨ AttainsDivisorBound ((36 : ℤ) • W) (s0 ^ 8) P := fun P => by
+  have hPowCases : ∀ P, AttainsDivisorBound ((36 : ℤ) • W) (s0 ^ 9) P ∨ AttainsDivisorBound ((36 : ℤ) • W) (s0 ^ 8) P := fun P => by
     rw [nonvanishing_iff_order_eq (pow_ne_zero _ hs0), nonvanishing_iff_order_eq (pow_ne_zero _ hs0), ord_pow, ord_pow,
       Finsupp.smul_apply, smul_eq_mul]
     by_cases hx1 : P.1 ξ ≤ 1
@@ -319,7 +319,7 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
     have := hc0.natDegree_eq3
     rw [h.natDegree_eq] at this
     exact this.symm
-  have hdeg : 2 * (genus2 k K : ℤ) - 1 ≤ ((76 : ℤ) • W - (36 : ℤ) • W - (36 : ℤ) • W).degree := by
+  have hDegLower : 2 * (genus2 k K : ℤ) - 1 ≤ ((76 : ℤ) • W - (36 : ℤ) • W - (36 : ℤ) • W).degree := by
     have e : (76 : ℤ) • W - (36 : ℤ) • W - (36 : ℤ) • W = ((4 : ℕ) : ℤ) • W := by
       rw [← sub_smul, ← sub_smul]
       norm_num
@@ -331,11 +331,11 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
     rwa [smul_smul] at this
   obtain ⟨_, ⟨f, hf, rfl⟩, _, ⟨f', hf', rfl⟩, e⟩ := Submodule.mem_sup.1
     ((riemann_roch_eq_sup_of_no_common_zero (hmem 9 (by norm_num) le_rfl) (hmem 8 le_rfl (by norm_num)) (pow_ne_zero _ hs0) (pow_ne_zero _ hs0)
-      hVanish hdeg).le hw)
-  have hForty : (76 : ℤ) • W - (36 : ℤ) • W = ((40 : ℕ) : ℤ) • W := by
+      hPowCases hDegLower).le hw)
+  have hSmulSub : (76 : ℤ) • W - (36 : ℤ) • W = ((40 : ℕ) : ℤ) • W := by
     rw [← sub_smul]
     norm_num
-  rw [hForty] at hf hf'
+  rw [hSmulSub] at hf hf'
   refine ⟨f, hf, f', hf', ?_⟩
   rw [← e]
   simp only [LinearMap.mulLeft_apply]

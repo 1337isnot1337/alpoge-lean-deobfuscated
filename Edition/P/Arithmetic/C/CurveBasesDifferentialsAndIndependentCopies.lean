@@ -11,7 +11,7 @@ public import P.Consequences.W.WeightedFiltrationsAndHankelCriteria
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Module Polynomial IntermediateField ArithmeticCore.V Finset ArithmeticResults.Curves2
 
 structure IntegralBasisData2 (k K : Type) [Field k] [Field K] [Algebra k K] where
@@ -20,15 +20,15 @@ structure IntegralBasisData2 (k K : Type) [Field k] [Field K] [Algebra k K] wher
   m : ℕ
   ω : Basis (Fin (m + 1)) k⟮t⟯ K
   d : Fin (m + 1) → ℕ
-  s_zero : ω 0 = 1
+  hOmegaZero4 : ω 0 = 1
   d_zero : d 0 = 0
   d_pos : ∀ l, l ≠ 0 → 0 < d l
-  trace_pow_eq : ∀ l, l ≠ 0 → Algebra.trace k⟮t⟯ K (ω l) = 0
+  hTraceZero9 : ∀ l, l ≠ 0 → Algebra.trace k⟮t⟯ K (ω l) = 0
   table : Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → k[X]
   mul_eq : ∀ l l', ω l * ω l' = ∑ a, aeval t (table l l' a) * ω a
-  tableBound : ∀ l l' a, table l l' a ≠ 0 → (table l l' a).natDegree + d a ≤ d l + d l'
+  hTableDegree2 : ∀ l l' a, table l l' a ≠ 0 → (table l l' a).natDegree + d a ≤ d l + d l'
   dual : Fin (m + 1) → K
-  trace_dualBasis_mul : ∀ l l', Algebra.trace k⟮t⟯ K (ω l * dual l') = if l = l' then 1 else 0
+  hTraceDual6 : ∀ l l', Algebra.trace k⟮t⟯ K (ω l * dual l') = if l = l' then 1 else 0
   D : Derivation k K K
   hTrans4 : D t = 1
 
@@ -54,7 +54,7 @@ structure IndependentDerivationModel (D : Derivation k K K) (ι : Type) [Decidab
     LinearIndependent (adjoin k (⋃ j ∈ ({i}ᶜ : Set ι), Set.range (x j))) (x i ∘ f)
   adjoin_eq : adjoin k (⋃ j, Set.range (x j)) = ⊤
   pd : ι → Derivation k L L
-  pd_apply_x : ∀ i j f, pd i (x j f) = if i = j then x i (D f) else 0
+  hPartialDerivX : ∀ i j f, pd i (x j f) = if i = j then x i (D f) else 0
 
 attribute [instance] IndependentDerivationModel.field IndependentDerivationModel.charZero IndependentDerivationModel.algebra
 
@@ -130,4 +130,4 @@ def TrdegFromDualBasis : Prop := RegularDualBasisExistence → DifferentialBasis
 def BridgeImplication : Prop := CurveBaseChangeWithDerivations → IndependentCurveCopiesExistence
 def DifferentialBasisImplication : Prop := TwoChartIntegralBasisExistence → TraceDualCriterion → DifferentialBasisProperties → HyperellipticGenusFormula ∧ PoleSpaceDimensionFormula
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -134,17 +134,17 @@ private lemma exists_shortest_period (L : PeriodPair) {latticePoint2 : ℂ} (h�
   have hfin : (Metric.closedBall (0 : ℂ) ‖latticePoint2‖ ∩ (L.lattice : Set ℂ)).Finite :=
     Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete
       Metric.isBounded_closedBall L.isClosed_lattice
-  obtain ⟨ω, ⟨⟨hIntegralBound13, hOmegaMem13⟩, hOmegaNeZero⟩, hMin2⟩ :=
+  obtain ⟨ω, ⟨⟨hIntegralBound, hOmegaMem13⟩, hOmegaNeZero⟩, hOmegaMin⟩ :=
     Set.exists_min_image ((Metric.closedBall (0 : ℂ) ‖latticePoint2‖ ∩ (L.lattice : Set ℂ)) \ {0})
       (‖·‖) (hfin.subset Set.sdiff_subset) ⟨latticePoint2, ⟨by simp, h₀⟩, h₀'⟩
-  have hOmegaNormLe : ‖ω‖ ≤ ‖latticePoint2‖ := by simpa using hIntegralBound13
-  refine ⟨ω, hOmegaMem13, hOmegaNeZero, hOmegaNormLe, fun l hl hLowerBound => ?_⟩
+  have hNormLe : ‖ω‖ ≤ ‖latticePoint2‖ := by simpa using hIntegralBound
+  refine ⟨ω, hOmegaMem13, hOmegaNeZero, hNormLe, fun l hl hLAux => ?_⟩
   by_cases hle : ‖l‖ ≤ ‖latticePoint2‖
-  · exact hMin2 l ⟨⟨by simpa using hle, hl⟩, hLowerBound⟩
-  · exact hOmegaNormLe.trans (le_of_not_ge hle)
+  · exact hOmegaMin l ⟨⟨by simpa using hle, hl⟩, hLAux⟩
+  · exact hNormLe.trans (le_of_not_ge hle)
 
 theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
-  intro hrec W L hL latticePoint2 hOmegaAux8 hLattice
+  intro hrec W L hL latticePoint2 hOmegaAux hLattice
   obtain ⟨h₂, h₃⟩ := hL
   have hS0 : 0 ≤ invariantSize W := le_max_of_le_left (by positivity)
   rcases hS0.eq_or_lt with hS | hSPos
@@ -155,38 +155,38 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
   set S := invariantSize W
   set u := S ^ (1 / 12 : ℝ) with hu
   have hu0 : 0 < u := Real.rpow_pos_of_pos hSPos _
-  have hPowTwelve : u ^ 12 = S := by
+  have hUPow : u ^ 12 = S := by
     rw [hu, ← Real.rpow_natCast, ← Real.rpow_mul hSPos.le]
     norm_num
   have h₄ : ‖W.c₄‖ ≤ u ^ 4 := by
     have h : ‖W.c₄‖ ^ 3 ≤ (u ^ 4) ^ 3 := by
       rw [← pow_mul]
       norm_num
-      rw [hPowTwelve]
+      rw [hUPow]
       exact le_max_left _ _
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) h
   have h₆ : ‖W.c₆‖ ≤ u ^ 6 := by
     have h : ‖W.c₆‖ ^ 2 ≤ (u ^ 6) ^ 2 := by
       rw [← pow_mul]
       norm_num
-      rw [hPowTwelve]
+      rw [hUPow]
       exact le_max_right _ _
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) h
-  obtain ⟨ω, hOmegaMem13, hOmegaNeZero, hNormFromZeroLe, hShortest⟩ := exists_shortest_period L hOmegaAux8 hLattice
+  obtain ⟨ω, hOmegaMem13, hOmegaNeZero, hShortest2, hMinimal⟩ := exists_shortest_period L hOmegaAux hLattice
   set a := ‖ω‖
   have ha0 : 0 < a := norm_pos_iff.mpr hOmegaNeZero
   have hneg : S ^ (-(1 / 12 : ℝ)) = u⁻¹ := Real.rpow_neg hSPos.le _
   have hua : u * a < 1 := by
-    have h1 : a < u⁻¹ := hneg ▸ hNormFromZeroLe.trans_lt hlt
+    have h1 : a < u⁻¹ := hneg ▸ hShortest2.trans_lt hlt
     calc u * a < u * u⁻¹ := mul_lt_mul_of_pos_left h1 hu0
       _ = 1 := mul_inv_cancel₀ hu0.ne'
   set M := u ^ 2 / 200 * (1 - u * a)⁻¹
-  have hMBound : 0 ≤ M := mul_nonneg (by positivity) (inv_nonneg.mpr (by linarith))
-  have hBounded3 : ∀ z : ℂ, ‖z‖ < a → ‖L.weierstrassPExcept 0 z‖ ≤ M := fun z hz =>
-    weierstrassPExcept_norm_le hrec hu0.le h₂ h₃ h₄ h₆ hua hShortest hz
+  have hMNonneg : 0 ≤ M := mul_nonneg (by positivity) (inv_nonneg.mpr (by linarith))
+  have hWeierBound : ∀ z : ℂ, ‖z‖ < a → ‖L.weierstrassPExcept 0 z‖ ≤ M := fun z hz =>
+    weierstrassPExcept_norm_le hrec hu0.le h₂ h₃ h₄ h₆ hua hMinimal hz
   set K := 2 * M * a ^ 2 + 4 with hK
-  have hKLower : 4 ≤ K := by
-    have := mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hMBound) (sq_nonneg a)
+  have hFourLeK : 4 ≤ K := by
+    have := mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hMNonneg) (sq_nonneg a)
     linarith
   set s : ℝ := (K + 1)⁻¹ with hs
   have hs0 : 0 < s := inv_pos.mpr (by linarith)
@@ -208,12 +208,12 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
     simpa using L.weierstrassPExcept_add 0 z₁
   have e₂ : L.weierstrassPExcept 0 z₂ + 1 / z₂ ^ 2 = L.weierstrassP z₂ := by
     simpa using L.weierstrassPExcept_add 0 z₂
-  have hWeierstrassPEq : L.weierstrassP z₂ = L.weierstrassP z₁ := by
+  have hWeierEq : L.weierstrassP z₂ = L.weierstrassP z₁ := by
     rw [← hsub]
     exact L.weierstrassP_sub_coe z₁ ⟨ω, hOmegaMem13⟩
   have key : 1 / z₂ ^ 2 =
       L.weierstrassPExcept 0 z₁ - L.weierstrassPExcept 0 z₂ + 1 / z₁ ^ 2 := by
-    linear_combination e₂ - e₁ + hWeierstrassPEq
+    linear_combination e₂ - e₁ + hWeierEq
   have hA : 1 / (s * a) ^ 2 ≤ 2 * M + 1 / ((1 - s) * a) ^ 2 := by
     have hnorm := congrArg norm key
     rw [norm_div, norm_one, norm_pow, hn₂] at hnorm
@@ -223,8 +223,8 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
           (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
       _ ≤ M + M + 1 / ((1 - s) * a) ^ 2 := by
           rw [norm_div, norm_one, norm_pow, hn₁]
-          have b₁ := hBounded3 z₁ (by rw [hn₁, sub_mul, one_mul]; linarith [mul_pos hs0 ha0])
-          have b₂ := hBounded3 z₂ (by
+          have b₁ := hWeierBound z₁ (by rw [hn₁, sub_mul, one_mul]; linarith [mul_pos hs0 ha0])
+          have b₂ := hWeierBound z₂ (by
             rw [hn₂]
             have := mul_le_mul_of_nonneg_right hs1 ha0.le
             linarith)
@@ -233,7 +233,7 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
   have hB : 1 / ((1 - s) * a) ^ 2 ≤ 4 / a ^ 2 := by
     rw [div_le_div_iff₀ (pow_pos (mul_pos (by linarith) ha0) 2) (by positivity)]
     have h12 : (1 / 2 : ℝ) ≤ 1 - s := by linarith
-    have hFour : (1 / 4 : ℝ) ≤ (1 - s) ^ 2 := by
+    have hQuarterLe : (1 / 4 : ℝ) ≤ (1 - s) ^ 2 := by
       calc (1 / 4 : ℝ) = (1 / 2) ^ 2 := by norm_num
         _ ≤ (1 - s) ^ 2 := pow_le_pow_left₀ (by norm_num) h12 2
     calc 1 * a ^ 2 = 4 * (1 / 4) * a ^ 2 := by ring
@@ -244,14 +244,14 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
     rw [hs]
     field_simp
   have h5 : (K + 1) ^ 2 / a ^ 2 ≤ 2 * M + 4 / a ^ 2 := by linarith
-  have h6 := mul_le_mul_of_nonneg_left h5 (sq_nonneg a)
+  have hMulBound := mul_le_mul_of_nonneg_left h5 (sq_nonneg a)
   have e₃ : a ^ 2 * ((K + 1) ^ 2 / a ^ 2) = (K + 1) ^ 2 := by field_simp
   have e₄ : a ^ 2 * (2 * M + 4 / a ^ 2) = K := by
     rw [hK]
     field_simp
   have h7 : (K + 1) ^ 2 ≤ K := by
     calc (K + 1) ^ 2 = a ^ 2 * ((K + 1) ^ 2 / a ^ 2) := e₃.symm
-      _ ≤ a ^ 2 * (2 * M + 4 / a ^ 2) := h6
+      _ ≤ a ^ 2 * (2 * M + 4 / a ^ 2) := hMulBound
       _ = K := e₄
   linarith [sq_nonneg K, show (K + 1) ^ 2 = K ^ 2 + 2 * K + 1 by ring]
 

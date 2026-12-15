@@ -19,14 +19,14 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 private theorem rational_root_num_den_le_height {g : ℤ[X]} {H : ℕ} (hg : g ≠ 0) (hH : ∀ j, |g.coeff j| ≤ (H : ℤ))
     {q : ℚ} (hq : (g.map (Int.castRingHom ℚ)).IsRoot q) : |q.num| ≤ (H : ℤ) ∧ (q.den : ℤ) ≤ H := by
   set p : ℤ[X] := Polynomial.C (q.den : ℤ) * X + Polynomial.C (-q.num) with hp
-  have hDenAux : (q.den : ℤ) ≠ 0 := by exact_mod_cast q.den_ne_zero
-  have hMapEq12 : p.map (Int.castRingHom ℚ) = Polynomial.C (q.den : ℚ) * (X - Polynomial.C q) := by
+  have hDenNe : (q.den : ℤ) ≠ 0 := by exact_mod_cast q.den_ne_zero
+  have hMapEq : p.map (Int.castRingHom ℚ) = Polynomial.C (q.den : ℚ) * (X - Polynomial.C q) := by
     have hn : (q.num : ℚ) = q.den * q := by rw [mul_comm, Rat.mul_den_eq_num]
     rw [hp, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_C, Polynomial.map_X]
     simp only [eq_intCast, Int.cast_neg, Int.cast_natCast]
     rw [hn, mul_sub, ← C_mul, C_neg, ← sub_eq_add_neg]
   have hdvd : p.map (Int.castRingHom ℚ) ∣ g.map (Int.castRingHom ℚ) := by
-    rw [hMapEq12, (isUnit_C.mpr (by exact_mod_cast q.den_ne_zero : (q.den : ℚ) ≠ 0).isUnit).mul_left_dvd]
+    rw [hMapEq, (isUnit_C.mpr (by exact_mod_cast q.den_ne_zero : (q.den : ℚ) ≠ 0).isUnit).mul_left_dvd]
     exact dvd_iff_isRoot.mpr hq
   have hprim : p.IsPrimitive := by
     rw [isPrimitive_iff_isUnit_of_C_dvd]
@@ -45,22 +45,22 @@ private theorem rational_root_num_den_le_height {g : ℤ[X]} {H : ℕ} (hg : g �
   obtain ⟨h, rfl⟩ := (IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast p g hprim).mpr hdvd
   have hh : h ≠ 0 := right_ne_zero_of_mul hg
   have hlc : (p * h).leadingCoeff = q.den * h.leadingCoeff := by
-    rw [leadingCoeff_mul, hp, leadingCoeff_linear hDenAux]
-  have hBase4 : 1 ≤ |h.leadingCoeff| := Int.one_le_abs (leadingCoeff_ne_zero.mpr hh)
+    rw [leadingCoeff_mul, hp, leadingCoeff_linear hDenNe]
+  have hLeadOne : 1 ≤ |h.leadingCoeff| := Int.one_le_abs (leadingCoeff_ne_zero.mpr hh)
   have hnn : (0 : ℤ) ≤ q.den := by positivity
   refine ⟨?_, ?_⟩
   · rcases eq_or_ne q.num 0 with h0 | h0
     · rw [h0, abs_zero]; positivity
-    have hStepError : (p * h).trailingCoeff = -q.num * h.trailingCoeff := by
+    have hTrailing : (p * h).trailingCoeff = -q.num * h.trailingCoeff := by
       rw [trailingCoeff_mul]
       congr 1
       rw [trailingCoeff, natTrailingDegree_eq_zero.mpr (Or.inr (by simpa [hp] using h0))]
       simp [hp]
-    have hOneLeAbs : 1 ≤ |h.trailingCoeff| := Int.one_le_abs (trailingCoeff_nonzero_iff_nonzero.mpr hh)
-    calc |q.num| ≤ |q.num| * |h.trailingCoeff| := le_mul_of_one_le_right (abs_nonneg _) hOneLeAbs
-      _ = |(p * h).trailingCoeff| := by rw [hStepError, abs_mul, abs_neg]
+    have hTrailOne : 1 ≤ |h.trailingCoeff| := Int.one_le_abs (trailingCoeff_nonzero_iff_nonzero.mpr hh)
+    calc |q.num| ≤ |q.num| * |h.trailingCoeff| := le_mul_of_one_le_right (abs_nonneg _) hTrailOne
+      _ = |(p * h).trailingCoeff| := by rw [hTrailing, abs_mul, abs_neg]
       _ ≤ H := hH _
-  · calc (q.den : ℤ) ≤ q.den * |h.leadingCoeff| := le_mul_of_one_le_right hnn hBase4
+  · calc (q.den : ℤ) ≤ q.den * |h.leadingCoeff| := le_mul_of_one_le_right hnn hLeadOne
       _ = |(p * h).leadingCoeff| := by rw [hlc, abs_mul, abs_of_nonneg hnn]
       _ ≤ H := hH _
 
@@ -68,31 +68,31 @@ theorem split_of_no_nonrational_roots_height {f : ℚ[X]} {e H : ℕ} (hf : f.Se
     (hs : RationalPolynomialSize f e H) :
     ∃ (c : ℚ) (l : Finset ℚ), c ≠ 0 ∧ f = Polynomial.C c * ∏ i ∈ l, (X - Polynomial.C i) ∧ l.card ≤ e ∧
       ∀ i ∈ l, RationalPolynomialSize (X - Polynomial.C i) 1 H := by
-  obtain ⟨m, hm0, hHAux10, hdeg, hcoeff⟩ := hs
+  obtain ⟨m, hm0, hmLe, hDegreeEq, hcoeff⟩ := hs
   have hm : (m : ℚ) ≠ 0 := by exact_mod_cast hm0.ne'
   have hlift : Polynomial.C (m : ℚ) * f ∈ lifts (Int.castRingHom ℚ) :=
     (lifts_iff_coeff_lifts _).mpr fun n =>
       let ⟨z, _, hz⟩ := hcoeff n; ⟨z, by rw [eq_intCast]; exact hz⟩
   obtain ⟨g, hg⟩ := (mem_lifts _).mp hlift
-  have hGH2 : ∀ j, |g.coeff j| ≤ (H : ℤ) := by
+  have hCoeffBound : ∀ j, |g.coeff j| ≤ (H : ℤ) := by
     intro j
-    obtain ⟨z, hHEval2, hz⟩ := hcoeff j
+    obtain ⟨z, hzBound, hz⟩ := hcoeff j
     have : (g.coeff j : ℚ) = z := by rw [hz, ← hg, coeff_map]; rfl
     rw [Int.cast_inj.mp this]
-    exact hHEval2
+    exact hzBound
   have hg0 : g ≠ 0 := by
     rintro rfl
     rw [Polynomial.map_zero, eq_comm, mul_eq_zero, C_eq_zero] at hg
     exact hg.elim hm hf.ne_zero
   obtain ⟨c, l, hc, hfl⟩ := rational_root_factorization f hf h0
   refine ⟨c, l, hc, hfl, ?_, ?_⟩
-  · rw [natDegree_C_mul hm, hfl, natDegree_C_mul hc, natDegree_finsetProd_X_sub_C_eq_card] at hdeg
-    exact hdeg
+  · rw [natDegree_C_mul hm, hfl, natDegree_C_mul hc, natDegree_finsetProd_X_sub_C_eq_card] at hDegreeEq
+    exact hDegreeEq
   intro i hi
-  have hRoot5 : (g.map (Int.castRingHom ℚ)).IsRoot i := by
+  have hRoot : (g.map (Int.castRingHom ℚ)).IsRoot i := by
     rw [hg, IsRoot.def, eval_mul, hfl, eval_mul, eval_prod,
       Finset.prod_eq_zero hi (by simp), mul_zero, mul_zero]
-  obtain ⟨hnum, hden⟩ := rational_root_num_den_le_height hg0 hGH2 hRoot5
+  obtain ⟨hnum, hden⟩ := rational_root_num_den_le_height hg0 hCoeffBound hRoot
   refine ⟨i.den, i.den_pos, by exact_mod_cast hden, ?_, ?_⟩
   · exact (natDegree_C_mul_le _ _).trans (natDegree_X_sub_C_le _)
   · intro j

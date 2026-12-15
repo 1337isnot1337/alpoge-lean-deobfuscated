@@ -66,7 +66,7 @@ end transform_reduction
 theorem transform_reduction : TransformReduction := by
   intro hD f d x y V α hd hr hxy hV hV0
   have hf := transform_reduction.eval_homogenize_eq_prod (S := ℂ) f d α hd hr (x : ℂ) (y : ℂ)
-  have hCoverSupport : (V : ℂ) = f.leadingCoeff * ∏ i, ((x : ℂ) - α i * y) := by
+  have hFactor : (V : ℂ) = f.leadingCoeff * ∏ i, ((x : ℂ) - α i * y) := by
     have h := MvPolynomial.eval₂_comp_left (Int.castRingHom ℂ) (RingHom.id ℤ) ![x, y]
       (f.homogenize d)
     have e1 : (Int.castRingHom ℂ).comp (RingHom.id ℤ) = Int.castRingHom ℂ := RingHom.ext_int _ _
@@ -79,12 +79,12 @@ theorem transform_reduction : TransformReduction := by
   have hCastVNe : (V : ℂ) ≠ 0 := by exact_mod_cast hV0
   have hl : ∀ i, (x : ℂ) - α i * y ≠ 0 := by
     have h := hCastVNe
-    rw [hCoverSupport] at h
+    rw [hFactor] at h
     intro i
     exact Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul h) i (Finset.mem_univ _)
   have hlc : (f.leadingCoeff : ℂ) ≠ 0 := by
     have h := hCastVNe
-    rw [hCoverSupport] at h
+    rw [hFactor] at h
     exact left_ne_zero_of_mul h
   have hfNeZero : f ≠ 0 := by
     intro h
@@ -112,7 +112,7 @@ theorem transform_reduction : TransformReduction := by
       ext1 i; fin_cases i <;> simp
     rw [e1, e2, transform_reduction.eval_homogenize_eq_prod (S := ℂ[X]) f d α hd hr] at h
     rw [Polynomial.coe_mapRingHom] at h
-    rw [hgDef, h, hCoverSupport, map_mul, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
+    rw [hgDef, h, hFactor, map_mul, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
     simp only [Polynomial.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply, eq_intCast]
     congr 1
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -129,19 +129,19 @@ theorem transform_reduction : TransformReduction := by
     rw [← natDegree_map_eq_of_injective hinj, hg, natDegree_C_mul hCastVNe,
       natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C _]
     simp
-  have hgAux12 : g.leadingCoeff = V := by
+  have hLeadEq : g.leadingCoeff = V := by
     apply hinj
     rw [← leadingCoeff_map_of_injective hinj, hg, leadingCoeff_mul, leadingCoeff_C,
       hmonic.leadingCoeff, mul_one, eq_intCast]
-  have hg0 : g ≠ 0 := leadingCoeff_ne_zero.mp (hgAux12 ▸ hV0)
-  have hLogEq : IsRootFactorization g β := by
+  have hg0 : g ≠ 0 := leadingCoeff_ne_zero.mp (hLeadEq ▸ hV0)
+  have hRootFact : IsRootFactorization g β := by
     unfold IsRootFactorization
-    rw [hgAux12, hg, eq_intCast]
-  refine ⟨hCoverSupport, g, β, hgd, hgAux12, ?_, ?_, hβ⟩
+    rw [hLeadEq, hg, eq_intCast]
+  refine ⟨hFactor, g, β, hgd, hLeadEq, ?_, ?_, hβ⟩
   · apply hinj
-    rw [(hD ℤ ℂ g d β hg0 hLogEq).2, (hD ℤ ℂ f d α hfNeZero hr).2, hgAux12]
+    rw [(hD ℤ ℂ g d β hg0 hRootFact).2, (hD ℤ ℂ f d α hfNeZero hr).2, hLeadEq]
     simp_rw [hβ, div_pow, Finset.prod_div_distrib]
-    rw [transform_reduction.prod_pairs_sq_eq_pow (fun i => (x : ℂ) - α i * y), eq_intCast, hCoverSupport, mul_pow]
+    rw [transform_reduction.prod_pairs_sq_eq_pow (fun i => (x : ℂ) - α i * y), eq_intCast, hFactor, mul_pow]
     have hP : (∏ i, ((x : ℂ) - α i * y)) ^ (2 * d - 2) ≠ 0 :=
       pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun i _ => hl i)
     rw [mul_assoc, mul_div_assoc', mul_div_cancel_left₀ _ hP]

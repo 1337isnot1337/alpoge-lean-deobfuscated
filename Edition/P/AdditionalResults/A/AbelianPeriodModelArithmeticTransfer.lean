@@ -19,7 +19,7 @@ open CategoryTheory AlgebraicGeometry MonoidalCategory CartesianMonoidalCategory
 
 namespace AbelianSetting2
 
-open AbelianVarietyEnumeration (enumerationCountBound)
+open Enumeration (enumerationCountBound)
 
 variable {K : Ground2} {A B : AbelianVariety2 K} {b n m g : ℕ}
 
@@ -119,7 +119,7 @@ theorem theta_bounds_of_retract_and_refinement {D E D' E' : ℕ × ℕ × ℕ �
       theta_bound_of_level_coordinates z M₀ hBound104 (by positivity) hL h₄ le_self_add⟩
   · obtain ⟨M, M₀, hBound104, h⟩ := h' A.dimension7
     obtain ⟨L, _, z, e, hL, h₄⟩ := h _ k k₀ K A.toPeriodVariety S σ U t u Ω.1 N le_rfl rfl
-      (fun w hw => goodReduction_iff.1 (good w hw)) hu Ω.2 N₀ (fun v hWitness => (h₁ v hWitness).imp fun _ => Eq.symm)
+      (fun w hw => goodReduction_iff.1 (good w hw)) hu Ω.2 N₀ (fun v hv => (h₁ v hv).imp fun _ => Eq.symm)
       fun n => (map_nsmul u _ _).symm.trans (h₂ _ ⟨n, rfl⟩)
     obtain rfl : ⟨z.Ω, z.isPeriodMatrix⟩ = Ω := Subtype.ext e
     exact theta_bound_of_level_coordinates z M₀ hBound104 (by positivity) hL h₄ le_add_self
@@ -251,8 +251,8 @@ theorem cmFieldPropertiesProof : StructuralFacts := by
       fun i j => ?_⟩
     simpa only [β, map_sum, map_zsmul, map_mul, Basis.reindex_apply, integralBasis_apply] using
       (congrArg (algebraMap _ K) (β.sum_repr (β i * β j))).symm
-  · obtain ⟨K, _, A, σ, U, t, u, Ω, N, d, hu, hOmegaPos, N₀, h⟩ := exists_period_lattice_realization g
-    exact ⟨K, ‹_›, ofPeriodVariety A, d, σ, _, ⟨Ω, hOmegaPos⟩, period_lattice_realization_iff.2 ⟨U, t, u, hu, rfl⟩, N, N₀,
+  · obtain ⟨K, _, A, σ, U, t, u, Ω, N, d, hu, hdBound, N₀, h⟩ := exists_period_lattice_realization g
+    exact ⟨K, ‹_›, ofPeriodVariety A, d, σ, _, ⟨Ω, hdBound⟩, period_lattice_realization_iff.2 ⟨U, t, u, hu, rfl⟩, N, N₀,
       fun z hz => ((h z).1 hz).imp fun _ => Eq.symm, fun z ⟨n, e⟩ =>
         nsmul_mem ((h z).2 ⟨n, e.symm⟩) 1⟩
   · obtain ⟨K, _, A, w, d, h⟩ := exists_nontrivial_inertia_every_dim _ g.succ_ne_zero

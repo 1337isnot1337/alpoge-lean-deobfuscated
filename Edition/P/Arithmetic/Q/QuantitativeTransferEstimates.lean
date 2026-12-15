@@ -29,7 +29,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
     (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
-    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
+    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkPos24 : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
     (hρ : (ρ : ℝ) ≤ X ^ (b + 16)) (hD : d.D y ≤ J ^ (5 / 4 : ℝ)) (htSpec : ht s ≤ J ^ (3 / 2 : ℝ))
     (hLogSum5 : mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) ≤ n * S.κ)
     (hfin : d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s)
@@ -37,7 +37,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s)
         ((k * e + √(4 * (k * ρ) * S.η)) / k +
             √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
-          + S.rhoRight2 k (∑ x, (a x : ℝ))) / k)) (p - π')
+          + S.sizeBound21 k (∑ x, (a x : ℝ))) / k)) (p - π')
               (m + 4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T)) :
     F.UpperStack S ≤ J ^ (3 / 2 : ℝ) ∧ d.D (F.eval2 s) ≤ J ^ 2 ∧ ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s) (e + 1 + S.lam * √(n / k)) (p - π')
@@ -60,7 +60,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
   have hJ2 : J ^ 2 = u ^ 40 := by rw [hJEq]; ring
   have hJFive : J ^ 5 = u ^ 100 := by rw [hJEq]; ring
   have hJTen : J ^ 10 = u ^ 200 := by rw [hJEq]; ring
-  have hTPowLe : t ^ (10 * (b + 30)) ≤ u ^ 20 := by rw [← hJEq]; exact hB.hTPowLargeLeJ
+  have hTPowLe : t ^ (10 * (b + 30)) ≤ u ^ 20 := by rw [← hJEq]; exact hB.powLeJ
   have hTPowLeSq : t ^ (b + 30) ≤ u ^ 2 := by
     have h1 : (t ^ (b + 30)) ^ 10 ≤ (u ^ 2) ^ 10 := by
       calc (t ^ (b + 30)) ^ 10 = t ^ (10 * (b + 30)) := by ring
@@ -68,7 +68,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
         _ = (u ^ 2) ^ 10 := by ring
     exact (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num)).mp h1
   have htu : t ^ 25 ≤ u := by
-    have hb20 : 20 ≤ b := hB.hTwentyLeB
+    have hb20 : 20 ≤ b := hB.twentyLeB
     have h1 : (t ^ 25) ^ 20 ≤ u ^ 20 := by
       calc (t ^ 25) ^ 20 = t ^ 500 := by ring
         _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ hOneLeT (by omega)
@@ -150,8 +150,8 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
   have hR := hrep _ le_rfl ⟨hp1, hp2⟩
   refine ⟨hUpperStackLeJ, hDLeJSq, hKRhoLeJ, witt_representation_mono S hR ?_ ?_⟩
   ·
-    have hKPos : (0 : ℝ) < k := Nat.cast_pos.mpr hkReal
-    have hOneLeK : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hkReal
+    have hKPos : (0 : ℝ) < k := Nat.cast_pos.mpr hkPos24
+    have hOneLeK : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hkPos24
     have hη : S.η = (u ^ 40)⁻¹ := by rw [hN.η, hJEq, inv_pow, ← pow_mul]
     have hr : √(4 * (k * ρ) * S.η) ≤ 1 := by
       rw [Real.sqrt_le_one, hη, ← div_eq_mul_inv, div_le_one (by positivity)]
@@ -166,7 +166,7 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
       rw [h1]
       linarith only [hr, hOneLeK]
     obtain ⟨-, hκκ', -, hκ'⟩ := hN.ackermannBound2
-    obtain ⟨-, hcb⟩ := hN.rhoRight2 k (∑ x, (a x : ℝ))
+    obtain ⟨-, hcb⟩ := hN.sizeBound21 k (∑ x, (a x : ℝ))
         (hku.trans (by rw [hJEq]; simpa using hUPowMono 1 20 (by norm_num)))
       (Finset.sum_nonneg fun x _ => (a x).coe_nonneg)
           (hau.trans (by rw [hJEq]; simpa using hUPowMono 1 20 (by norm_num)))
@@ -175,14 +175,14 @@ theorem exists_transvection_witt_representation {A : ArithmeticModel} {σ : Type
     have hNLamSqNonneg : 0 ≤ (n : ℝ) * (S.lam : ℝ) ^ 2 := mul_nonneg hNNonneg hL2
     have hc1 : (n : ℝ) * (S.lam : ℝ) ^ 2 / (2 * t ^ 2) ≤ n * (S.lam : ℝ) ^ 2 / 800 := by
       gcongr; nlinarith only [hTGe]
-    have hcBound3 : (n : ℝ) * S.κ ≤ n * (2 / 5 * (S.lam : ℝ) ^ 2) :=
+    have hNKappaLe : (n : ℝ) * S.κ ≤ n * (2 / 5 * (S.lam : ℝ) ^ 2) :=
         mul_le_mul_of_nonneg_left (hκκ'.trans hκ') hNNonneg
-    have hμ : 2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.rhoRight2 k
+    have hμ : 2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.sizeBound21 k
         (∑ x, (a x : ℝ)))
         ≤ (S.lam : ℝ) ^ 2 * n := by
-      linarith only [hLogSum5, hcb, hc1, hcBound3, hNLamSqNonneg]
+      linarith only [hLogSum5, hcb, hc1, hNKappaLe, hNLamSqNonneg]
     have hsq : √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
-          + S.rhoRight2 k (∑ x, (a x : ℝ))) / k) ≤ S.lam * √(n / k) := by
+          + S.sizeBound21 k (∑ x, (a x : ℝ))) / k) ≤ S.lam * √(n / k) := by
       calc _ ≤ √((S.lam : ℝ) ^ 2 * n / k) := Real.sqrt_le_sqrt (by gcongr)
         _ = √((S.lam : ℝ) ^ 2 * (n / k)) := by rw [mul_div_assoc]
         _ = S.lam * √(n / k) := by rw [Real.sqrt_mul (by positivity),

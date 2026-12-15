@@ -22,7 +22,7 @@ theorem card_inertia_le_mul_stabilizer_card (P : HeightOneSpectrum (𝓞 L)) (u 
   classical
   obtain ⟨a, ha⟩ := hu
   set H := inertiaSubgroup2 F P
-  have hConjugates : MulAction.orbit H u ⊆ ((Polynomial.nthRoots n (u ^ n)).toFinset : Set L) := by
+  have hOrbitSubsetRoots : MulAction.orbit H u ⊆ ((Polynomial.nthRoots n (u ^ n)).toFinset : Set L) := by
     rintro _ ⟨σ, rfl⟩
     rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_nthRoots hn]
     change ((σ : L ≃ₐ[F] L) u) ^ n = u ^ n
@@ -31,7 +31,7 @@ theorem card_inertia_le_mul_stabilizer_card (P : HeightOneSpectrum (𝓞 L)) (u 
     rw [Nat.card_coe_set_eq]
     calc (MulAction.orbit H u).ncard
         ≤ ((Polynomial.nthRoots n (u ^ n)).toFinset : Set L).ncard :=
-          Set.ncard_le_ncard hConjugates (Finset.finite_toSet _)
+          Set.ncard_le_ncard hOrbitSubsetRoots (Finset.finite_toSet _)
       _ = (Polynomial.nthRoots n (u ^ n)).toFinset.card := Set.ncard_coe_finset _
       _ ≤ Multiset.card (Polynomial.nthRoots n (u ^ n)) := Multiset.toFinset_card_le _
       _ ≤ n := Polynomial.card_nthRoots n _

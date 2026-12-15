@@ -111,17 +111,17 @@ theorem one_eq_sum_log_jacobians [CharZero k] (hρ : Homogeneous2 ρ) (Φ : ω.G
   classical
   haveI := rat_scalar_tower_of_char_zero (k := k) (K := K)
   let shiftDerivation : Fin Φ.n → Derivation ℚ K K := fun t => (Φ.D t).restrictScalars ℚ
-  have hDerivative : ∀ t x, shiftDerivation t x = Φ.D t x := fun _ _ => rfl
+  have hDerivEq35 : ∀ t x, shiftDerivation t x = Φ.D t x := fun _ _ => rfl
   have h := SimultaneousNonintegrality.det_log_derivative_expansion shiftDerivation
     (fun s D => ∑ l, augmentedChartCoeff ω lam ξ b β s l * (D (augmentedChartCoords ξ b β u₀ l) / augmentedChartCoords ξ b β u₀ l)) 1
     (augmentedChartCoeff ω lam ξ b β) (augmentedChartCoords ξ b β u₀) (fun _ _ => by rw [one_mul]) Fin.succ
-  simp only [one_pow, one_mul, hDerivative] at h
+  simp only [one_pow, one_mul, hDerivEq35] at h
   rw [← h]
-  have hMapEq2 : (Matrix.of fun (m t : Fin Φ.n) => ∑ l, augmentedChartCoeff ω lam ξ b β m.succ l *
+  have hMatrixEq8 : (Matrix.of fun (m t : Fin Φ.n) => ∑ l, augmentedChartCoeff ω lam ξ b β m.succ l *
       (Φ.D t (augmentedChartCoords ξ b β u₀ l) / augmentedChartCoords ξ b β u₀ l)) = 1 := by
     ext m t
     rw [Matrix.of_apply, succ_row_frame_deriv_eq_delta hρ Φ lam hLamLowerBound hb β hβ u₀ m t, Matrix.one_apply]
-  rw [hMapEq2, Matrix.det_one]
+  rw [hMatrixEq8, Matrix.det_one]
 
 theorem log_derivative_eq_sum_mul_log_jacobian [CharZero k] (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ξ) (lam : Fin Φ.n → Fin ω.g → k)
     (hLamLowerBound : ∀ j m, ∑ a, lam j a * Φ.e m a = if j = m then 1 else 0) {b : Fin (r + 1)} (hb : ξ b ≠ 0)
@@ -132,14 +132,14 @@ theorem log_derivative_eq_sum_mul_log_jacobian [CharZero k] (hρ : Homogeneous2 
   classical
   haveI := rat_scalar_tower_of_char_zero (k := k) (K := K)
   let shiftDerivation : Fin Φ.n → Derivation ℚ K K := fun t => (Φ.D t).restrictScalars ℚ
-  have hDerivative : ∀ t x, shiftDerivation t x = Φ.D t x := fun _ _ => rfl
+  have hDerivEq35 : ∀ t x, shiftDerivation t x = Φ.D t x := fun _ _ => rfl
   have h := SimultaneousNonintegrality.det_log_derivative_expansion shiftDerivation
     (fun s D => ∑ l, augmentedChartCoeff ω lam ξ b β s l * (D (augmentedChartCoords ξ b β u l) / augmentedChartCoords ξ b β u l)) 1
     (augmentedChartCoeff ω lam ξ b β) (augmentedChartCoords ξ b β u) (fun _ _ => by rw [one_mul])
     (fun m => if m = i then 0 else m.succ)
-  simp only [one_pow, one_mul, hDerivative] at h
+  simp only [one_pow, one_mul, hDerivEq35] at h
   rw [← h]
-  have hMapEq2 : (Matrix.of fun (m t : Fin Φ.n) => ∑ l, augmentedChartCoeff ω lam ξ b β (if m = i then 0 else m.succ) l *
+  have hMatrixEq8 : (Matrix.of fun (m t : Fin Φ.n) => ∑ l, augmentedChartCoeff ω lam ξ b β (if m = i then 0 else m.succ) l *
       (Φ.D t (augmentedChartCoords ξ b β u l) / augmentedChartCoords ξ b β u l)) =
       (1 : Matrix (Fin Φ.n) (Fin Φ.n) K).updateRow i (fun t => Φ.D t u / u) := by
     ext m t
@@ -148,7 +148,7 @@ theorem log_derivative_eq_sum_mul_log_jacobian [CharZero k] (hρ : Homogeneous2 
       rw [Matrix.of_apply, if_pos rfl, zero_row_eq_log_deriv, Matrix.updateRow_self]
     · rw [Matrix.of_apply, if_neg hm, succ_row_frame_deriv_eq_delta hρ Φ lam hLamLowerBound hb β hβ u m t,
         Matrix.updateRow_ne hm, Matrix.one_apply]
-  rw [hMapEq2, ← Matrix.transpose_one, Matrix.updateRow_transpose, Matrix.det_transpose, ← Matrix.cramer_apply,
+  rw [hMatrixEq8, ← Matrix.transpose_one, Matrix.updateRow_transpose, Matrix.det_transpose, ← Matrix.cramer_apply,
     Matrix.cramer_one]
   rfl
 

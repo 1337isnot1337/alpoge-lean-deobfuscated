@@ -60,7 +60,7 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
   refine ⟨e, he, ?_⟩
   intro p _ W T θ B t g k K S η _ _ _ _ _ s r φ P ρ Q z w 𝔅 hc hG hk hzSpec
   have hs := hc.size
-  have hp : G m (D + 1) < p := hG.trans_lt hc.degree_lt2
+  have hp : G m (D + 1) < p := hG.trans_lt hc.genusLt
   have hgk : ((g + 1) * (g * (g + 1)) : ℕ) ≤ k := by
     refine le_trans ?_ hk
     calc (g + 1) * (g * (g + 1)) ≤ (g + 2) * ((g + 2) * (g + 2)) :=
@@ -286,15 +286,15 @@ section Spaces
 variable {p : ℕ} [Fact p.Prime] {K S : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S]
 
 omit [CharP K p] in
-theorem relation_space_mono (hSqrtBound2 : FilteredSpanReindexMono) {s r m k k' : ℕ} {φ : Type}
+theorem relation_space_mono (hReindexMono3 : FilteredSpanReindexMono) {s r m k k' : ℕ} {φ : Type}
     (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (z : SystemData2 s r φ (WittVector p S))
     (h : k ≤ k') :
     differenceEquationSpan p m k ρ z ≤ differenceEquationSpan p m k' ρ z := by
   unfold differenceEquationSpan
-  exact hSqrtBound2 p K S (Fin r × Option (Fin s)) (Fin r × Option (Fin s)) (m + 1) k k'
+  exact hReindexMono3 p K S (Fin r × Option (Fin s)) (Fin r × Option (Fin s)) (m + 1) k k'
     (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z) id h
 
-theorem combined_span_mono (hL : weightedSpanLawsStatement) (hSqrtBound2 : FilteredSpanReindexMono) {s r m c k k' : ℕ} {φ η ξ : Type}
+theorem combined_span_mono (hL : weightedSpanLawsStatement) (hReindexMono3 : FilteredSpanReindexMono) {s r m c k k' : ℕ} {φ η ξ : Type}
     (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (z : SystemData2 s r φ (WittVector p S))
     (w : η → WittVector p S) (y : ξ → WittVector p S) (b : S) (𝔄 : Submodule K S) (hc : c ≤ k)
     (hk : k' ≤ k) :
@@ -303,19 +303,19 @@ theorem combined_span_mono (hL : weightedSpanLawsStatement) (hSqrtBound2 : Filte
       Submodule.span K {b} * evalSpace p K (m + 1) y k ⊔ (𝔄 ⊔ differenceEquationSpan p m k ρ z) * evalSpace p K
           (m + 1) w k :=
   sup_le_sup (mul_le_mul' le_rfl (eval_space_monotone hL _ (by exact_mod_cast hc)))
-    (mul_le_mul' (sup_le_sup_left (relation_space_mono hSqrtBound2 ρ z hk) _)
+    (mul_le_mul' (sup_le_sup_left (relation_space_mono hReindexMono3 ρ z hk) _)
         (eval_space_monotone hL w (by exact_mod_cast hc)))
 
-theorem combined_span_mul_le (hL : weightedSpanLawsStatement) {n hC5 c₄ k : ℕ} {η ξ : Type} (w : η → WittVector p S)
+theorem combined_span_mul_le (hL : weightedSpanLawsStatement) {n width13 c₄ k : ℕ} {η ξ : Type} (w : η → WittVector p S)
     (y : ξ → WittVector p S)
-    (b : S) (𝔄 𝓡 : Submodule K S) (hc : hC5 + c₄ ≤ k) :
-    Submodule.span K {b} * evalSpace p K n y c₄ ⊔ 𝔄 * evalSpace p K n w hC5 * evalSpace p K n w c₄ ≤
+    (b : S) (𝔄 𝓡 : Submodule K S) (hc : width13 + c₄ ≤ k) :
+    Submodule.span K {b} * evalSpace p K n y c₄ ⊔ 𝔄 * evalSpace p K n w width13 * evalSpace p K n w c₄ ≤
       Submodule.span K {b} * evalSpace p K n y k ⊔ (𝔄 ⊔ 𝓡) * evalSpace p K n w k := by
   refine sup_le_sup (mul_le_mul' le_rfl (eval_space_monotone hL _
       (by exact_mod_cast (show c₄ ≤ k by omega)))) ?_
   rw [mul_assoc]
   refine mul_le_mul' le_sup_left (Submodule.mul_le.mpr fun y hy y' hy' => ?_)
-  exact eval_space_monotone hL w (show (hC5 : ℝ) + c₄ ≤ k by exact_mod_cast hc)
+  exact eval_space_monotone hL w (show (width13 : ℝ) + c₄ ≤ k by exact_mod_cast hc)
       (mul_mem_filtration hL w hy hy')
 
 end Spaces
@@ -323,7 +323,7 @@ end Spaces
 end StageSequenceBound
 
 theorem stage_sequence_component : StageSequenceBound := by
-  intro hChain hL hDomainAux hAEstimate hSqrtBound2 _ hEnergy hAddStep G hGlobal m D
+  intro hChain hL hDomainAux hAEstimate hReindexMono3 _ hEnergy hAddStep G hGlobal m D
   obtain ⟨e, he, hE⟩ := hGlobal m D
   refine ⟨e, he, fun s r W T θ B t g φ P hN hStageAux hB hg => ?_⟩
   have hj₁ : 1 ≤ P.j₁ := hN.1
@@ -331,20 +331,20 @@ theorem stage_sequence_component : StageSequenceBound := by
   set Γ := stageWeightParameter m D (s + r)
   set Θ := stageThresholdBound m D (s + r)
   set L := s + 1 - P.j₁
-  have hLBound : 0 < L := by omega
+  have hLPos : 0 < L := by omega
   refine ⟨(Θ + 1) * L + 1, StageSequenceBound.stage_sequence_length_le (by omega) (by omega),
       StageSequenceBound.stageSlot s L Θ, ?_, ?_⟩
   · intro a j h
     unfold StageSequenceBound.stageSlot at h
     split_ifs at h with ha
     cases h
-    have := Nat.mod_lt a hLBound
+    have := Nat.mod_lt a hLPos
     simp only
     omega
   intro p _ hp K S η _ _ _ _ _ ρ Q z w hρ hAuxiliaryPolynomials hAnalyticOn hDir hSizeParams hBase hInvSize hSpanBounds k hk
   have hC : P.StageHypotheses p m D W T θ B e t g K S η ρ Q z w :=
     ⟨hN, hStageAux, hB, by omega, hp, hρ, hAuxiliaryPolynomials, hAnalyticOn, hDir, hSizeParams, hBase, hInvSize, hSpanBounds⟩
-  have hExistsE : ∀ l, WittWeightBound p K (m + 1) w g (z.x l) ∧ ∀ levelStepCount,
+  have hXCondition : ∀ l, WittWeightBound p K (m + 1) w g (z.x l) ∧ ∀ levelStepCount,
       WittWeightBound p K (m + 1) w g (z.ν l levelStepCount) := hSpanBounds.1
   obtain ⟨-, hDegBound, -⟩ := hAuxiliaryPolynomials
   set kw := m + Γ + Θ + (g + 1) ^ 3 with hWeightAux2
@@ -367,22 +367,22 @@ theorem stage_sequence_component : StageSequenceBound := by
     have hf : WittWeightBound p K (m + 1) w g (P.eventual_base_mem z j l levelStepCount) := by
       unfold Wiring.eventual_base_mem
       split_ifs
-      · exact (hExistsE l).2 _
+      · exact (hXCondition l).2 _
       · exact weighted_span_bound_one hL w g
       · exact weighted_span_bound_zero hL w g
     rw [two_mul]
-    exact weighted_span_bound_mul3 hL w (hExistsE l).1 hf
+    exact weighted_span_bound_mul3 hL w (hXCondition l).1 hf
   have hSubset : ∀ θ' j, stageSpace p m Γ T θ' j P z Q ⊆ (evalSpace p K (m + 1) w k : Set S) := by
     rintro θ' j _ ⟨I, -, -, rfl⟩
     have hx : ∀ l, WittWeightBound p K (m + 1) w (2 * g : ℕ) (z.x l) := fun l =>
-      weighted_span_bound_mono7 hL w (by exact_mod_cast (show g ≤ 2 * g by omega)) (hExistsE l).1
+      weighted_span_bound_mono7 hL w (by exact_mod_cast (show g ≤ 2 * g by omega)) (hXCondition l).1
     refine eval_space_monotone hL w ?_ (hAEstimate p m (2 * g) ((s + r) * (D + 1)) K S _ _ η z.x
         (P.auxiliary z j) w Q I hQ hx
       fun l levelStepCount => hcols j l levelStepCount)
     exact_mod_cast StageSequenceBound.le_of_power_le_hundred
         (StageSequenceBound.twice_mul_product_le_fourth_power (by omega) (by omega)) (by norm_num) hk
   have hCoeffMem : (z.x P.l₁).coeff 0 ^ (e * p ^ m) ∈ evalSpace p K (m + 1) w k := by
-    have h0 := pow_mem_evaluated_filtration hL w ((hExistsE P.l₁).1 0 (by omega)) (e * p ^ m)
+    have h0 := pow_mem_evaluated_filtration hL w ((hXCondition P.l₁).1 0 (by omega)) (e * p ^ m)
     refine eval_space_monotone hL w ?_ h0
     have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
     have e1 : ((e * p ^ m : ℕ) : ℝ) * ((g : ℝ) * (p : ℝ) ^ (0 + 1) / (p : ℝ) ^ (m + 1)) =
@@ -397,16 +397,16 @@ theorem stage_sequence_component : StageSequenceBound := by
     StageSequenceBound.le_of_power_le_hundred (StageSequenceBound.power_sum_le_power_thirty_six hKwBound) (by norm_num) hk
   refine hChain K S φ (evalSpace p K (m + 1) w k) (differenceEquationSpan p m k ρ z) _ _ gen hOneMem ?_ ?_
   · intro a ha y hy
-    by_cases hLimitEq : a < (Θ + 1) * L
+    by_cases hCase27 : a < (Θ + 1) * L
     · have hy' : y ∈ stageSpace p m Γ T (a / L) (s - a % L) P z Q := by
-        simpa only [hgen, StageSequenceBound.stageSequence, hLimitEq, ↓reduceIte] using hy
+        simpa only [hgen, StageSequenceBound.stageSequence, hCase27, ↓reduceIte] using hy
       refine ⟨hSubset _ _ hy', fun f => ?_⟩
-      have hMod3 := Nat.mod_lt a hLBound
+      have hMod3 := Nat.mod_lt a hLPos
       have hθ : a / L ≤ Θ := Nat.lt_succ_iff.mp
-          (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hLimitEq))
+          (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hCase27))
       have hdm : a / L * L + a % L = a := Nat.div_add_mod' a L
       have hSlot4 : StageSequenceBound.stageSlot s L Θ a = some ⟨s - a % L, by omega⟩ := by
-        simp [StageSequenceBound.stageSlot, hLimitEq]
+        simp [StageSequenceBound.stageSlot, hCase27]
       have hSpanProp : ActiveKeysBounded p m Γ (a / L) z.x Q (Submodule.span K (⋃ b < a, gen b) * filtration) := by
         obtain ⟨q, hq⟩ : ∃ q, a / L = q := ⟨_, rfl⟩
         rw [hq] at hdm hθ ⊢
@@ -428,15 +428,15 @@ theorem stage_sequence_component : StageSequenceBound := by
       show y ∈ Submodule.span K {(z.β (StageSequenceBound.stageSlot s L Θ a) f).coeff 0 ^ p ^ m} *
           evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
       rw [hSlot4]
-      exact StageSequenceBound.combined_span_mono hL hSqrtBound2 ρ z w _ _ _ hkLarge
+      exact StageSequenceBound.combined_span_mono hL hReindexMono3 ρ z w _ _ _ hkLarge
         (StageSequenceBound.le_of_power_le_hundred hKwBound (by norm_num) hk) hst
     · have haEq : a = (Θ + 1) * L := by omega
       have hy' : y = (z.x P.l₁).coeff 0 ^   (e * p ^ m) := by
-        simpa only [hgen, StageSequenceBound.stageSequence,  hLimitEq, ↓reduceIte, Set.mem_singleton_iff]
+        simpa only [hgen, StageSequenceBound.stageSequence,  hCase27, ↓reduceIte, Set.mem_singleton_iff]
             using hy
       subst hy'
       refine ⟨hCoeffMem, fun f => ?_⟩
-      have hSlot4 : StageSequenceBound.stageSlot s      L Θ a = none := by simp [StageSequenceBound.stageSlot, hLimitEq]
+      have hSlot4 : StageSequenceBound.stageSlot s      L Θ a = none := by simp [StageSequenceBound.stageSlot, hCase27]
       obtain ⟨h1, -⟩ := hE p W T θ B t g    ((g + 2) ^ 4) K S η s r φ P ρ Q z w
         (Submodule.span K (⋃ b < a, gen b)  * filtration) hC (by omega) le_rfl
         (hCutMem a Θ le_rfl (by rw [haEq, Nat.succ_mul]; omega))

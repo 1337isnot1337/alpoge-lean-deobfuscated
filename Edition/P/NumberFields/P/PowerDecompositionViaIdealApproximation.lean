@@ -29,7 +29,7 @@ theorem log_house_le_log_of_places_le (x : 𝓞 F) {B : ℝ} (hB : 1 ≤ B)
 
 theorem place_le_exp_logHouse (w : InfinitePlace F) (x : 𝓞 F) : w (x : F) ≤ Real.exp (logHouse x) := by
   rw [logHouse, Real.exp_log (by positivity), ← InfinitePlace.norm_embedding_eq]
-  exact (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ _).trans (le_max_right _ _)
+  exact (ArithmeticCore.F.HeightLemmas3.norm_embedding_le_house4 _ _).trans (le_max_right _ _)
 
 theorem abs_norm_span_le_pow_of_places_le (x : 𝓞 F) {B : ℝ} (h : ∀ w : InfinitePlace F, w (x : F) ≤ B) :
     (Ideal.absNorm (Ideal.span {x}) : ℝ) ≤ B ^ finrank ℚ F := by
@@ -166,12 +166,12 @@ theorem bounded_power_decomposition_of_bounds : fractionalIdealPlaceBounds → A
   have hSpanProdEq : Ideal.span {∏ j, u j ^ ex r j} = (∏ j, U j ^ ex r j) * m' := by
     rw [← Ideal.prod_span_singleton, hIdealProd, ← Finset.prod_mul_distrib]
     simp only [← Ideal.span_singleton_pow, hum, mul_pow]
-  have hDvd8 : (∏ j, u j ^ ex r j) ∣ n₀ * y := by
+  have hProdPowDvd : (∏ j, u j ^ ex r j) ∣ n₀ * y := by
     rw [← Ideal.span_singleton_dvd_span_singleton_iff_dvd, hSpanProdEq,
         ← Ideal.span_singleton_mul_span_singleton,
       mul_comm (Ideal.span {n₀})]
     exact mul_dvd_mul hdvd (by rw [hScaledPairEq]; exact dvd_mul_right _ _)
-  obtain ⟨y', hy'⟩ := hDvd8
+  obtain ⟨y', hy'⟩ := hProdPowDvd
   have hwy' : ∀ w : InfinitePlace F, w (y' : F) ≤ Real.exp (logHouse n₀) * Real.exp (logHouse y) := by
     intro w
     have hP := one_le_place_prod_pow w u (fun j => ex r j) fun j => hw1 j w

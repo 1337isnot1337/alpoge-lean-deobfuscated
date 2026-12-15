@@ -26,14 +26,14 @@ private theorem fixes_adjoin_of_fixes_set {F E : Type} [Field F] [Field E] [Alge
 theorem exists_galois_extension_of_kernel : FiniteSetKernelGaloisExtension := by
   intro F _ _ G _ r S hS hr
   have : Finite S := hS
-  have hKer : (IntermediateField.adjoin F S).fixingSubgroup = r.ker := by
+  have hFixingEq : (IntermediateField.adjoin F S).fixingSubgroup = r.ker := by
     ext σ
     rw [MonoidHom.mem_ker, hr, IntermediateField.mem_fixingSubgroup_iff]
     exact ⟨fun h x hx ↦ h x (IntermediateField.subset_adjoin F S hx), fixes_adjoin_of_fixes_set⟩
   refine ⟨_, IntermediateField.finiteDimensional_adjoin fun x _ ↦
-    Algebra.IsIntegral.isIntegral x, ?_, ?_, hKer⟩
-  · rw [← InfiniteGalois.normal_iff_isGalois, hKer]
+    Algebra.IsIntegral.isIntegral x, ?_, ?_, hFixingEq⟩
+  · rw [← InfiniteGalois.normal_iff_isGalois, hFixingEq]
     infer_instance
-  · rw [IntermediateField.finrank_eq_fixingSubgroup_index, hKer, Subgroup.index_ker]
+  · rw [IntermediateField.finrank_eq_fixingSubgroup_index, hFixingEq, Subgroup.index_ker]
 
 end ArithmeticResults

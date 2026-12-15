@@ -53,8 +53,8 @@ private theorem aeval_int_ne_zero_of_algebraic_independent5 {σ K : Type} [Field
 theorem exists_model_avoiding_exceptional (P : Pair) {N : ℕ} (f : Fin N → P.K) {n : ℕ}
     (T : Fin n → Fin (P.M + 1))
     (hT : AlgebraicIndependent ℚ (P.x ∘ T)) (e : ℕ) {q : P.K} (hq : q ≠ 0) :
-    ∃ (U : P.SpecializationModel f) (hSizeEstimate : q ∈ U.A), ∀ (F : Type) [Field F] [Algebra ℚ F] (φ : U.A →ₐ[ℚ] F),
-      φ ⟨q, hSizeEstimate⟩ ≠ 0 ∧ ¬ Exceptional2 e fun i => φ ⟨P.x (T i), U.mapped_mem_singleton_field (T i)⟩ := by
+    ∃ (U : P.SpecializationModel f) (hqMem30 : q ∈ U.A), ∀ (F : Type) [Field F] [Algebra ℚ F] (φ : U.A →ₐ[ℚ] F),
+      φ ⟨q, hqMem30⟩ ≠ 0 ∧ ¬ Exceptional2 e fun i => φ ⟨P.x (T i), U.mapped_mem_singleton_field (T i)⟩ := by
   classical
   set S := {H : MvPolynomial (Fin n) ℤ | Bounded2 e H}
   have hS : S.Finite := finite_set_of_bounded2 (Fin n) e
@@ -67,15 +67,15 @@ theorem exists_model_avoiding_exceptional (P : Pair) {N : ℕ} (f : Fin N → P.
   refine ⟨Pair.SpecializationModel.evalChartPolynomial P g fun i => mem _ (by simp [G]), mem q (by simp [G]),
     fun F _ _ φ => ⟨?_, ?_⟩⟩
   · exact algHom_ne_zero_of_unit φ (b := ⟨q⁻¹, mem _ (by simp [G])⟩) (Subtype.ext (mul_inv_cancel₀ hq))
-  · rintro ⟨H, hHNonneg, hHNonneg2, hH⟩
-    have hInitial3 : v H ∈ P.adjoinCoordinatesAndInv g := mem _ (Or.inl (Or.inr ⟨H, hHNonneg2, rfl⟩))
-    have hInvMem17 : (v H)⁻¹ ∈ P.adjoinCoordinatesAndInv g := mem _ (Or.inr ⟨H, hHNonneg2, rfl⟩)
-    have hy : aeval (fun i => (⟨P.x (T i), P.coordinate_mem_space g (T i)⟩ : P.adjoinCoordinatesAndInv g)) H = ⟨v H, hInitial3⟩ := by
+  · rintro ⟨H, hHFirst, hHNonneg3, hH⟩
+    have hVHMem : v H ∈ P.adjoinCoordinatesAndInv g := mem _ (Or.inl (Or.inr ⟨H, hHNonneg3, rfl⟩))
+    have hInvMem17 : (v H)⁻¹ ∈ P.adjoinCoordinatesAndInv g := mem _ (Or.inr ⟨H, hHNonneg3, rfl⟩)
+    have hy : aeval (fun i => (⟨P.x (T i), P.coordinate_mem_space g (T i)⟩ : P.adjoinCoordinatesAndInv g)) H = ⟨v H, hVHMem⟩ := by
       apply Subtype.val_injective
       rw [coe_aeval_subalgebra]
       rfl
-    refine algHom_ne_zero_of_unit φ (a := ⟨v H, hInitial3⟩) (b := ⟨(v H)⁻¹, hInvMem17⟩)
-      (Subtype.ext (mul_inv_cancel₀ (aeval_int_ne_zero_of_algebraic_independent5 hT hHNonneg))) ?_
+    refine algHom_ne_zero_of_unit φ (a := ⟨v H, hVHMem⟩) (b := ⟨(v H)⁻¹, hInvMem17⟩)
+      (Subtype.ext (mul_inv_cancel₀ (aeval_int_ne_zero_of_algebraic_independent5 hT hHFirst))) ?_
     exact (congrArg φ hy.symm).trans ((aeval_algHom_comp φ _ H).symm.trans hH)
 
 end ArithmeticCore.EffectiveHeights.HeightBoundSpecialization

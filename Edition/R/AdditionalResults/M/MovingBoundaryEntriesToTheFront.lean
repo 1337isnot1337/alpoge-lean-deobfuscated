@@ -148,7 +148,7 @@ theorem mem_move_to_front_of_mem (E : List α) (j : ℕ) (hj : j < E.length) (D 
 
 theorem boundary_chart_reindex {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {U : X.Opens} {m : ℕ}
-    (c : JacobianChart p U m) (a : ℕ → Option (Fin m))
+    (c : EtaleCoordinateChart p U m) (a : ℕ → Option (Fin m))
     (E E' : List X.IdealSheafData) (σ : ℕ → ℕ)
     (hinj : Function.Injective σ)
     (hlt : ∀ i, i < E'.length → σ i < E.length)
@@ -163,9 +163,9 @@ theorem boundary_chart_reindex {X : Scheme.{u}} {k : Type u} [Field k]
       (∀ i, ∀ h : i < E'.length, ∀ t : Fin m, (a ∘ σ) i = some t →
         restrictIdeal2 (E'[i]'h) U = c.coordinateIdeal {t}) := by
   refine ⟨?_, ?_, ?_⟩
-  · intro i hi j hj t CanMatch hjAux
-    simp only [Function.comp_apply] at CanMatch hjAux
-    exact hinj (hainj (σ i) (hlt i hi) (σ j) (hlt j hj) t CanMatch hjAux)
+  · intro i hi j hj t hti2 htj
+    simp only [Function.comp_apply] at hti2 htj
+    exact hinj (hainj (σ i) (hlt i hi) (σ j) (hlt j hj) t hti2 htj)
   · intro i h hn
     simp only [Function.comp_apply] at hn
     rw [hGetEq4 i h]
@@ -201,16 +201,16 @@ theorem snc_of_move_to_front {X : Scheme.{u}} {k : Type u} [Field k]
     (p : X ⟶ Spec (CommRingCat.of k)) (E : List X.IdealSheafData) (j : ℕ)
     (hj : j < E.length) (hE : IsSimpleNormalCrossings p (moveToFront E j)) :
     IsSimpleNormalCrossings p E := by
-  obtain ⟨hOff2, hPoint4⟩ := hE
+  obtain ⟨hProp, hPoint⟩ := hE
   refine ⟨?_, ?_⟩
   · intro D hD
-    exact hOff2 D (mem_move_to_front_of_mem E j hj D hD)
+    exact hProp D (mem_move_to_front_of_mem E j hj D hD)
   · intro x
-    obtain ⟨U, hxU, m, c, a, h1, h2, h3⟩ := hPoint4 x
+    obtain ⟨U, hxU, m, c, a, h1, h2, h3⟩ := hPoint x
     refine ⟨U, hxU, m, c, a ∘ movedIndex j, ?_, ?_, ?_⟩
-    · intro i hi i' hi' t hti haSome
+    · intro i hi i' hi' t hti htEq
       have hb := h1 (movedIndex j i) (moved_index_lt_length E j hj i hi) (movedIndex j i')
-        (moved_index_lt_length E j hj i' hi') t hti haSome
+        (moved_index_lt_length E j hj i' hi') t hti htEq
       exact moved_index_injective j hb
     · intro i hi hnone
       rw [get_elem_eq_get_elem_moved_index E j hj i hi]
@@ -234,10 +234,10 @@ theorem center_normal_crossings_move_to_front {X : Scheme.{u}} {k : Type u} [Fie
       ((moveToFront E j)[i]'h) = E[originalIndex j i]'(hlt i h) := by
     intro i h
     exact get_elem_move_to_front E j hj i h
-  obtain ⟨hFirstProduct, hSecondProduct, hDeltaLe4⟩ :=
+  obtain ⟨hChartCoord, hChartNone, hChartSome⟩ :=
     boundary_chart_reindex c a E (moveToFront E j) (originalIndex j) (original_index_injective j)
       hlt hGetEq4 h1 h2 h3
-  exact ⟨U, hxU, m, c, a ∘ originalIndex j, S, hFirstProduct, hSecondProduct, hDeltaLe4, hZU⟩
+  exact ⟨U, hxU, m, c, a ∘ originalIndex j, S, hChartCoord, hChartNone, hChartSome, hZU⟩
 
 theorem center_crossings_of_move_to_front {X : Scheme.{u}} {k : Type u} [Field k]
     (p : X ⟶ Spec (CommRingCat.of k)) (Z : X.IdealSheafData)

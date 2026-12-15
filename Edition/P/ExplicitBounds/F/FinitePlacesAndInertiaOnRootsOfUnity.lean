@@ -16,7 +16,7 @@ variable {K : AlgebraicIntermediateField} [NumberField K]
 
 theorem nonempty_padic_embedding_above (w : IndexSet K) : Nonempty (PadicEmbeddingAbove w) := by
   have := w.isMaximal
-  obtain ⟨p, -, -, hAux3, hp, -⟩ := Ideal.exists_prime_and_absNorm_eq_pow w.asIdeal
+  obtain ⟨p, -, -, hPrime, hp, -⟩ := Ideal.exists_prime_and_absNorm_eq_pow w.asIdeal
   have := Fact.mk hp
   have : Algebra.IsAlgebraic ℚ RationalAlgebraicClosure := AlgebraicClosure.isAlgebraic ℚ
   let e : RationalAlgebraicClosure →+* PadicAlgCl p :=
@@ -27,21 +27,21 @@ theorem nonempty_padic_embedding_above (w : IndexSet K) : Nonempty (PadicEmbeddi
       (𝓞 RationalAlgebraicClosure))]
     exact bot_le)
   have key : ∀ R : Ideal (𝓞 RationalAlgebraicClosure), R.IsPrime → (p : 𝓞 RationalAlgebraicClosure) ∈ R → ∀ n : ℤ,
-      (n : 𝓞 RationalAlgebraicClosure) ∈ R ↔ (p : ℤ) ∣ n := fun R h5 h6 n => by
+      (n : 𝓞 RationalAlgebraicClosure) ∈ R ↔ (p : ℤ) ∣ n := fun R h5 hRSpec n => by
     have h3 : (Ideal.span {(p : ℤ)}).IsMaximal := Int.ideal_span_isMaximal_of_prime p
     have h4 := h3.eq_of_le (Ideal.IsPrime.under ℤ R).ne_top
-      ((Ideal.span_singleton_le_iff_mem _).2 (by simpa [Ideal.mem_comap] using h6))
+      ((Ideal.span_singleton_le_iff_mem _).2 (by simpa [Ideal.mem_comap] using hRSpec))
     rw [← Ideal.mem_span_singleton, h4, Ideal.mem_comap, eq_intCast]
   have m1 : (p : 𝓞 RationalAlgebraicClosure) ∈ IndexSet.openUnitIdeal e := by
     change ‖e ((p : 𝓞 RationalAlgebraicClosure) : RationalAlgebraicClosure)‖ < 1
     rw [show ((p : 𝓞 RationalAlgebraicClosure) : RationalAlgebraicClosure) = p from map_natCast
       (algebraMap (𝓞 RationalAlgebraicClosure) RationalAlgebraicClosure) p, map_natCast,
       torsionInput.norm_natCast_lt_one_iff_dvd]
-  have rho_inv_mul_rho : (p : 𝓞 RationalAlgebraicClosure) ∈ Q := by rwa [← h2, Ideal.mem_comap, map_natCast] at hAux3
+  have hpMemQ : (p : 𝓞 RationalAlgebraicClosure) ∈ Q := by rwa [← h2, Ideal.mem_comap, map_natCast] at hPrime
   obtain ⟨g, hg⟩ := exists_galois_conj_of_primes_same_under ℚ (IndexSet.openUnitIdeal e) Q (Ideal.ext fun x => by
     obtain ⟨n, rfl⟩ := Rat.ringOfIntegersEquiv.symm.surjective x
     rw [Ideal.mem_comap, Ideal.mem_comap, eq_intCast, map_intCast, key _ inferInstance m1,
-      key _ h1.isPrime rho_inv_mul_rho])
+      key _ h1.isPrime hpMemQ])
   exact ⟨⟨p, e.comp (g : RationalAlgebraicClosure →+* RationalAlgebraicClosure), fun z => by
     rw [← h2, Ideal.mem_comap, hg]; rfl⟩⟩
 

@@ -14,7 +14,7 @@ namespace ArithmeticResults
 open UpperHalfPlane Matrix Real
 open scoped MatrixGroups
 
-theorem exists_monic_polynomial_root_of_j_mem (hTranslate2 : orbitPolynomialIntegral) {p : ℕ} [Fact p.Prime] {ι : Type}
+theorem exists_monic_polynomial_root_of_j_mem (hOrbitIntegral : orbitPolynomialIntegral) {p : ℕ} [Fact p.Prime] {ι : Type}
     [Finite ι] [MulAction SL(2, ℤ) ι] (f : ι → ℍ → ℂ) (M : ℕ)
     (hf : ∀ a, ∃ β : ℕ → ℂ, (∀ k, β k ∈ cyclotomicIntegers p) ∧ HasShiftedQExpansion p M (f a) β)
     (hinv : ∀ (g : SL(2, ℤ)) a τ, f (g • a) (g • τ) = f a τ) (F : Subfield ℂ)
@@ -22,7 +22,7 @@ theorem exists_monic_polynomial_root_of_j_mem (hTranslate2 : orbitPolynomialInte
     ∃ P : Polynomial ℂ, P.Monic ∧ (∀ i, P.coeff i ∈ F) ∧ P.eval (f a τ) = 0 := by
   classical
   have := Fintype.ofFinite ι
-  obtain ⟨H, hH⟩ := hTranslate2 (cyclotomicIntegers p) ι p M f (Fact.out : p.Prime).pos hf hinv
+  obtain ⟨H, hH⟩ := hOrbitIntegral (cyclotomicIntegers p) ι p M f (Fact.out : p.Prime).pos hf hinv
   let φ : MvPolynomial (Option ι) ℂ →ₐ[ℂ] Polynomial ℂ :=
     MvPolynomial.aeval fun o => Option.elim o Polynomial.X fun b => if b = a then 1 else 0
   let Q := MvPolynomial.map (Polynomial.eval₂RingHom (cyclotomicIntegers p).subtype (modularJ τ)) H

@@ -126,17 +126,17 @@ theorem inertia_preserves_valuation {g : L ≃ₐ[ℚ] L} (hg : ActsTriviallyOnR
     exact exp_ne_zero hπ.symm
   rcases eq_or_ne y 0 with rfl | hy
   · simp
-  have hPullback8 := inertia_valuation_uniformizer hg hπ
+  have hPiProp := inertia_valuation_uniformizer hg hπ
   obtain ⟨j, hj⟩ := exists_exp_of_ne_zero ((Valuation.ne_zero_iff _).2 hy)
   obtain ⟨c, hc⟩ := exists_exp_of_ne_zero ((Valuation.ne_zero_iff _).2 ((map_ne_zero g).2 hy))
-  have hPowBound8 : (exp (-1 : ℤ) : ℤᵐ⁰) ^ j = exp (-j) := by
+  have hPowEq42 : (exp (-1 : ℤ) : ℤᵐ⁰) ^ j = exp (-j) := by
     have hNonzero : (exp (-1 : ℤ) : ℤᵐ⁰) ^ j ≠ 0 := zpow_ne_zero j exp_ne_zero
     rw [← exp_log hNonzero, log_zpow, log_exp, smul_eq_mul, mul_neg_one]
   have hu : w.valuation L (y * π ^ j) = 1 := by
-    rw [map_mul, map_zpow₀, hj, hπ, hPowBound8, ← exp_add]
+    rw [map_mul, map_zpow₀, hj, hπ, hPowEq42, ← exp_add]
     exact (congrArg exp (by ring : j + -j = 0) : exp (j + -j) = exp 0)
   have hgu := inertia_valuation_eq_one hg hu
-  rw [map_mul, map_zpow₀, map_mul, map_zpow₀, hc, hPullback8, hPowBound8, ← exp_add] at hgu
+  rw [map_mul, map_zpow₀, map_mul, map_zpow₀, hc, hPiProp, hPowEq42, ← exp_add] at hgu
   have h5 : c + -j = 0 := exp_injective (hgu : exp (c + -j) = exp 0)
   rw [hc, hj, show c = j by omega]
 
@@ -217,8 +217,8 @@ theorem cyclic_average_fixed {h : L ≃ₐ[ℚ] L} {m : ℕ} (hm : h ^ m = 1) (y
   have e1 := Finset.sum_range_succ (fun j => (h ^ j) y) m
   have e2 := Finset.sum_range_succ' (fun j => (h ^ j) y) m
   simp only [hm, pow_zero, AlgEquiv.one_apply] at e1 e2
-  have e3 : ∀ j : ℕ, h ((h ^ j) y) = (h ^ (j + 1)) y := fun j => by rw [pow_succ', AlgEquiv.mul_apply]
-  simp only [e3]
+  have hIterSucc : ∀ j : ℕ, h ((h ^ j) y) = (h ^ (j + 1)) y := fun j => by rw [pow_succ', AlgEquiv.mul_apply]
+  simp only [hIterSucc]
   linear_combination e1 - e2
 
 theorem sub_cyclic_average_eq_sum {h : L ≃ₐ[ℚ] L} {m : ℕ} (hm : (m : L) ≠ 0) (y : L) :
@@ -231,56 +231,56 @@ theorem inertia_residue_character_injective {q : ℕ} (hw : Over w q) (hcard : N
     (hπ : w.valuation L π = exp (-1)) (hPiNeZero : π ≠ 0) : Function.Injective (inertiaResidueCharacter2 w π hPiNeZero) := by
   rw [injective_iff_map_eq_one]
   intro h hχ
-  have hPreserve2 : ActsTriviallyOnResidueField2 w (h : L ≃ₐ[ℚ] L) := mem_inertia_subgroup_iff.1 h.2
+  have hPlaceProp : ActsTriviallyOnResidueField2 w (h : L ≃ₐ[ℚ] L) := mem_inertia_subgroup_iff.1 h.2
   have hm0 : 0 < orderOf (h : L ≃ₐ[ℚ] L) := orderOf_pos _
-  have hRatioBound5 : orderOf (h : L ≃ₐ[ℚ] L) < q :=
+  have hOrderLt : orderOf (h : L ≃ₐ[ℚ] L) < q :=
     lt_of_le_of_lt (Nat.le_of_dvd Nat.card_pos (orderOf_dvd_natCard _)) hcard
-  have hMapEq : w.valuation L ((orderOf (h : L ≃ₐ[ℚ] L) : L)⁻¹) = 1 := by
+  have hValInvOrder : w.valuation L ((orderOf (h : L ≃ₐ[ℚ] L) : L)⁻¹) = 1 := by
     rw [map_inv₀, ArithmeticCore.UniformSelection.Loc.valuation_nat_cast_eq_one_of_coprime2 hw
-      (Nat.coprime_of_lt_prime hm0.ne' hRatioBound5 hw.1), inv_one]
-  have hLogQLe : (orderOf (h : L ≃ₐ[ℚ] L) : L) ≠ 0 := Nat.cast_ne_zero.2 hm0.ne'
-  have hPowBound8 : (h : L ≃ₐ[ℚ] L) ^ orderOf (h : L ≃ₐ[ℚ] L) = 1 := pow_orderOf_eq_one _
-  have hApprox2 : ∀ y, w.valuation L y ≤ 1 →
+      (Nat.coprime_of_lt_prime hm0.ne' hOrderLt hw.1), inv_one]
+  have hOrderNeZero : (orderOf (h : L ≃ₐ[ℚ] L) : L) ≠ 0 := Nat.cast_ne_zero.2 hm0.ne'
+  have hPowEq42 : (h : L ≃ₐ[ℚ] L) ^ orderOf (h : L ≃ₐ[ℚ] L) = 1 := pow_orderOf_eq_one _
+  have hValSubLt : ∀ y, w.valuation L y ≤ 1 →
       w.valuation L (y - cyclicAverage (h : L ≃ₐ[ℚ] L) (orderOf (h : L ≃ₐ[ℚ] L)) y) < 1 := by
     intro y hy
-    rw [sub_cyclic_average_eq_sum hLogQLe, map_mul, hMapEq, one_mul]
+    rw [sub_cyclic_average_eq_sum hOrderNeZero, map_mul, hValInvOrder, one_mul]
     refine (w.valuation L).map_sum_lt one_ne_zero fun j _ => ?_
     rw [Valuation.map_sub_swap]
-    exact is_inertia_pow hPreserve2 j y hy
-  have hDivBound : ∀ j : ℕ, w.valuation L (((h : L ≃ₐ[ℚ] L) ^ j) π / π - 1) < 1 := by
+    exact is_inertia_pow hPlaceProp j y hy
+  have hValRatioLt : ∀ j : ℕ, w.valuation L (((h : L ≃ₐ[ℚ] L) ^ j) π / π - 1) < 1 := by
     intro j
     have := valuation_ratio_sub_one_lt_one π hPiNeZero (g := h ^ j) (by rw [map_pow, hχ, one_pow])
     simpa using this
   set p := cyclicAverage (h : L ≃ₐ[ℚ] L) (orderOf (h : L ≃ₐ[ℚ] L)) π with hp
   have hValPiSubP : w.valuation L (π - p) ≤ exp (-1) * exp (-1) := by
-    rw [hp, sub_cyclic_average_eq_sum hLogQLe, map_mul, hMapEq, one_mul]
+    rw [hp, sub_cyclic_average_eq_sum hOrderNeZero, map_mul, hValInvOrder, one_mul]
     refine (w.valuation L).map_sum_le fun j _ => ?_
     have e : π - ((h : L ≃ₐ[ℚ] L) ^ j) π = π * -(((h : L ≃ₐ[ℚ] L) ^ j) π / π - 1) := by
       field_simp
       ring
     rw [e, map_mul, Valuation.map_neg, hπ]
-    exact mul_le_mul' le_rfl (le_exp_neg_one_of_lt_one (hDivBound j))
+    exact mul_le_mul' le_rfl (le_exp_neg_one_of_lt_one (hValRatioLt j))
   have hlt : w.valuation L (p - π) < w.valuation L π := by
     rw [Valuation.map_sub_swap, hπ]
     exact lt_of_le_of_lt hValPiSubP (show exp (-1) * exp (-1) < exp (-1) from
       (exp_lt_exp.2 (by norm_num) : exp (-1 + -1 : ℤ) < exp (-1)))
-  have hvAux6 : w.valuation L p = exp (-1) := by
+  have hValP : w.valuation L p = exp (-1) := by
     have e : p = π + (p - π) := by ring
     rw [e, valuation_add_eq_of_lt _ hlt, hπ]
   have hp0 : p ≠ 0 := fun h0 => by
-    rw [h0, map_zero] at hvAux6
-    exact exp_ne_zero hvAux6.symm
-  have hFixP2 : (h : L ≃ₐ[ℚ] L) p = p := cyclic_average_fixed hPowBound8 π
-  have hStep17 : ∀ n : ℕ, ∀ y, w.valuation L y ≤ 1 →
+    rw [h0, map_zero] at hValP
+    exact exp_ne_zero hValP.symm
+  have hFixP2 : (h : L ≃ₐ[ℚ] L) p = p := cyclic_average_fixed hPowEq42 π
+  have hValDiffLe : ∀ n : ℕ, ∀ y, w.valuation L y ≤ 1 →
       w.valuation L ((h : L ≃ₐ[ℚ] L) y - y) ≤ exp (-(n : ℤ)) := by
     intro n
     induction n with
-    | zero => intro y hy; simpa using (hPreserve2 y hy).le
+    | zero => intro y hy; simpa using (hPlaceProp y hy).le
     | succ n ih =>
       intro y hy
       set a := cyclicAverage (h : L ≃ₐ[ℚ] L) (orderOf (h : L ≃ₐ[ℚ] L)) y with ha
-      have hFixA3 : (h : L ≃ₐ[ℚ] L) a = a := cyclic_average_fixed hPowBound8 y
-      have hy1 := valuation_div_uniformizer_le_one2 (w.valuation L) hvAux6 (hApprox2 y hy)
+      have hFixA3 : (h : L ≃ₐ[ℚ] L) a = a := cyclic_average_fixed hPowEq42 y
+      have hy1 := valuation_div_uniformizer_le_one2 (w.valuation L) hValP (hValSubLt y hy)
       have e : p * ((y - a) / p) = y - a := by field_simp
       calc w.valuation L ((h : L ≃ₐ[ℚ] L) y - y)
           = w.valuation L (p * ((h : L ≃ₐ[ℚ] L) ((y - a) / p) - (y - a) / p)) := by
@@ -289,7 +289,7 @@ theorem inertia_residue_character_injective {q : ℕ} (hw : Over w q) (hcard : N
             rw [map_add, map_mul, hFixA3, hFixP2]
             ring
         _ = exp (-1) * w.valuation L ((h : L ≃ₐ[ℚ] L) ((y - a) / p) - (y - a) / p) := by
-            rw [map_mul, hvAux6]
+            rw [map_mul, hValP]
         _ ≤ exp (-1) * exp (-(n : ℤ)) := mul_le_mul' le_rfl (ih _ hy1)
         _ = exp (-((n + 1 : ℕ) : ℤ)) := by
             rw [← exp_add]
@@ -300,7 +300,7 @@ theorem inertia_residue_character_injective {q : ℕ} (hw : Over w q) (hcard : N
     intro y hy
     by_contra hNonzero
     obtain ⟨c, hc⟩ := exists_exp_of_ne_zero ((Valuation.ne_zero_iff _).2 (sub_ne_zero.2 hNonzero))
-    have h1 := hStep17 ((-c).toNat + 1) y hy
+    have h1 := hValDiffLe ((-c).toNat + 1) y hy
     rw [hc] at h1
     have h2 := exp_le_exp.1 h1
     push_cast at h2

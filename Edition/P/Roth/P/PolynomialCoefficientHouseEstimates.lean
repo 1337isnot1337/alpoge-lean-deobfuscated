@@ -10,7 +10,7 @@ public import P.Roth.A.ArithmeticAuxiliaryDataRequirements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Roth2.Subspace2.WeightBudget
+namespace ArithmeticCore.Roth2.Subspace2.HouseBound
 open NumberField ArithmeticCore MvPolynomial
 
 variable {F : Type} [Field F] [NumberField F]
@@ -192,8 +192,7 @@ theorem max_one_house_eq_exp_logHouse (x : 𝓞 F) : max 1 (house (x : F)) = Rea
 theorem house_le_exp_logHouse (x : 𝓞 F) : house (x : F) ≤ Real.exp (HeightElimination.logHouse x) :=
   (max_one_house_eq_exp_logHouse x) ▸ le_max_right _ _
 
-theorem log_house_le_of_house_le_exp5 (x : 𝓞 F) {L : ℝ} (hL : 0 ≤ L) (h : house (x : F) ≤ Real.exp L) :
-    HeightElimination.logHouse x ≤ L := by
+theorem log_house_le_of_house_le_exp5 (x : 𝓞 F) {L : ℝ} (hL : 0 ≤ L) (h : house (x : F) ≤ Real.exp L) : HeightElimination.logHouse x ≤ L := by
   unfold HeightElimination.logHouse
   rw [← Real.log_exp L]
   exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _))
@@ -203,8 +202,7 @@ theorem log_house_zero : HeightElimination.logHouse (0 : 𝓞 F) = 0 := by
   unfold HeightElimination.logHouse
   rw [house_integral_zero, max_eq_left zero_le_one, Real.log_one]
 
-theorem log_house_mul_le8 (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x +
-    HeightElimination.logHouse y := by
+theorem log_house_mul_le8 (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x + HeightElimination.logHouse y := by
   refine log_house_le_of_house_le_exp5 _ (add_nonneg (logHouse_nonneg2 x) (logHouse_nonneg2 y)) ?_
   rw [Real.exp_add]
   exact (house_integral_mul_le x y).trans (mul_le_mul (house_le_exp_logHouse x) (house_le_exp_logHouse y)
@@ -219,8 +217,7 @@ theorem log_house_pow_le6 (x : 𝓞 F) (n : ℕ) : HeightElimination.logHouse (x
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact (log_house_mul_le8 _ _).trans (by linarith)
 
-theorem logHouse_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) : HeightElimination.logHouse (∏ i ∈ s,
-    f i) ≤ ∑ i ∈ s, HeightElimination.logHouse (f i) := by
+theorem logHouse_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) : HeightElimination.logHouse (∏ i ∈ s, f i) ≤ ∑ i ∈ s, HeightElimination.logHouse (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -250,8 +247,7 @@ theorem integer_log_height_mul_le5 (M M' : ℤ) : integerLogHeight (M * M') ≤ 
     exact mul_le_mul (le_max_right _ _) (le_max_right _ _) (abs_nonneg _)
       (le_trans zero_le_one (le_max_left _ _))
 
-theorem integerLogHeight_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → ℤ) : integerLogHeight (∏ i ∈ s,
-    f i) ≤ ∑ i ∈ s, integerLogHeight (f i) := by
+theorem integerLogHeight_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → ℤ) : integerLogHeight (∏ i ∈ s, f i) ≤ ∑ i ∈ s, integerLogHeight (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [integerLogHeight]
@@ -262,4 +258,4 @@ theorem integerLogHeight_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → ℤ
 theorem house_intCast_le_exp_integerLogHeight (M : ℤ) : house (((M : 𝓞 F) : F)) ≤ Real.exp (integerLogHeight M) :=
   (house_int_cast_le_abs2 M).trans ((le_max_right _ _).trans (max_one_abs_eq_exp_integer_log_height M).le)
 
-end ArithmeticCore.Roth2.Subspace2.WeightBudget
+end ArithmeticCore.Roth2.Subspace2.HouseBound

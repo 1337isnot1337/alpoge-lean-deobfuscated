@@ -51,11 +51,11 @@ theorem exponent_fits_height_constant_holds : ExponentFitsHeightConstant := by
       calc 2 * n * (n + 1) ≤ (n + 2) * (n + 2) * (n + 2) := by nlinarith
         _ = (n + 2) ^ 3 := by ring
     have hX : 1 ≤ (n + 2) ^ ((2 * n + 3) * n + 2 * n + 4) := Nat.one_le_pow _ _ (by omega)
-    have hT1 : minorSizeBound r n * (r * (rowDegreeBound r n + 1)) ≤ (n + 2) ^ ((2 * n + 3) * n + 2 * n + 4) :=
+    have hRowBound : minorSizeBound r n * (r * (rowDegreeBound r n + 1)) ≤ (n + 2) ^ ((2 * n + 3) * n + 2 * n + 4) :=
       calc minorSizeBound r n * (r * (rowDegreeBound r n + 1))
           ≤ (n + 2) ^ ((2 * n + 3) * n) * ((n + 2) * (n + 2) ^ (2 * n + 3)) := by gcongr
         _ = (n + 2) ^ ((2 * n + 3) * n + 2 * n + 4) := by ring
-    have hUpperBound : r * degreeBound13 r n * minorSizeBound r n * (2 * n * (n + 1)) ≤
+    have hDegProdBound : r * degreeBound13 r n * minorSizeBound r n * (2 * n * (n + 1)) ≤
         (n + 2) ^ ((2 * n + 3) * n + 2 * n + 4) :=
       calc r * degreeBound13 r n * minorSizeBound r n * (2 * n * (n + 1))
           ≤ (n + 2) * (n + 2) ^ (2 * n) * (n + 2) ^ ((2 * n + 3) * n) * (n + 2) ^ 3 := by gcongr

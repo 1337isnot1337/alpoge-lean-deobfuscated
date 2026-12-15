@@ -141,28 +141,28 @@ theorem normalize_with_positions {C₁ : R →+ R} (hWeightShift3 : ∀ a b, C�
     (lt : m * l + l' < q + 1) (hMemPow3 : d' ∈ V ^ l') {P : MvPolynomial (Option κ) Ω} (P0 : P ≠ 0) (hP : P.IsHomogeneous (m * l + l')) (hProdEq26 : d * d' = aeval f P) :
     ∃ g ∈ (span Ω {θ ^ a} * W * V) ^ J * span Ω {θ ^ (m * l) * d}, ∀ c : Ω, C₁ (c • g) = C₁ (c • Y) * (θ ^ a * w * v) := by
   obtain ⟨s, hs⟩ := Nat.exists_eq_add_of_le hl
-  have hRewrite6 : J = e * s + 1 := by
+  have hJEq : J = e * s + 1 := by
     rw [mul_assoc, hs, mul_add] at hIndexJ; omega
-  obtain ⟨β, slotCell⟩ := support_nonempty.2 P0
+  obtain ⟨β, hBetaMem⟩ := support_nonempty.2 P0
   have dg : J + s * (e * (Fintype.card κ + 1) + 1) = l' + (q + 1) + ∑ b, (q - β b) := by
-    have c := sum_complement_exponents_eq (sum_eq_of_mem_support_homogeneous hP slotCell) lt
+    have c := sum_complement_exponents_eq (sum_eq_of_mem_support_homogeneous hP hBetaMem) lt
     rw [Fintype.card_option] at c
     have c' : m * (l + s) = (Fintype.card κ + 1) * q + q := by rw [← hs, hq, ha]; ring
     have c'' : m * (l + s) = m * l + (e * s + s * (e * (Fintype.card κ + 1) + 1)) := by rw [mul_add, add_right_inj, hm, ha]; ring
     omega
-  have hDelta5 : (θ ^ a) ^ (q + 1) = (θ ^ a) ^ J * θ ^ s * θ ^ (m * l) := by
+  have hThetaPow : (θ ^ a) ^ (q + 1) = (θ ^ a) ^ J * θ ^ s * θ ^ (m * l) := by
     have : a * q = m * (l + s) := by rw [← hs, hq]; ring
-    rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add, mul_add_one, this, hRewrite6, hm]
+    rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add, mul_add_one, this, hJEq, hm]
     congr 1
     ring
-  have hMove2 : d' * v ^ (q + 1) * ∏ b, f b ^ (q - β b) ∈ V ^ (J + s * (e * (Fintype.card κ + 1) + 1)) := by
+  have hMemPow : d' * v ^ (q + 1) * ∏ b, f b ^ (q - β b) ∈ V ^ (J + s * (e * (Fintype.card κ + 1) + 1)) := by
     rw [dg, pow_add _ (l' + _), pow_add _ l']
     exact mul_mem_mul (mul_mem_mul hMemPow3 (pow_mem_pow _ mv _)) (pm _ _ _ hMemV8)
-  refine ⟨_, smul_mem _ (P.coeff β)⁻¹ (mul_mem_mul (pow_mul_mem_span_pow2 cert hRewrite6 hN hMemW11 hMove2 (θ ^ a)) (mem_span_singleton_self _)), fun c => ?_⟩
-  have o := one2 lin mixRows hf hP lt slotCell (c * (P.coeff β)⁻¹)
-  rw [inv_mul_cancel_right₀ (mem_support_iff.1 slotCell), ← hProdEq26] at o
+  refine ⟨_, smul_mem _ (P.coeff β)⁻¹ (mul_mem_mul (pow_mul_mem_span_pow2 cert hJEq hN hMemW11 hMemPow (θ ^ a)) (mem_span_singleton_self _)), fun c => ?_⟩
+  have o := one2 lin mixRows hf hP lt hBetaMem (c * (P.coeff β)⁻¹)
+  rw [inv_mul_cancel_right₀ (mem_support_iff.1 hBetaMem), ← hProdEq26] at o
   have o' := hWeightShift3 (θ ^ a * v) ((c * (P.coeff β)⁻¹) • (d * d' * (∏ b, f b ^ (q - β b)) * f none ^ (Fintype.card κ + 1)) * ω)
-  rw [hMulOmega, o, mul_pow, hDelta5] at o'
+  rw [hMulOmega, o, mul_pow, hThetaPow] at o'
   rw [htPos2, hWEq18]
   generalize (θ ^ a) ^ J = A, θ ^ s = B, θ ^ (m * l) = B', f none ^ (Fintype.card κ + 1) = F, v ^ (q + 1) = G, ∏ b, f b ^ (q - β b) = H, (P.coeff β)⁻¹ = c' at o' ⊢
   refine Eq.trans (congrArg C₁ ?_) (o'.trans (by ring))

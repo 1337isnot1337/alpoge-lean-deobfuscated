@@ -130,11 +130,11 @@ theorem exists_small_separable_specialization2 (G₀ : MvPolynomial (Fin 2) (�
     exact resultant_ne_zero _ _ hMapBSeparable (by rw [h1, h0, map_zero])
   obtain ⟨P, Q, -, -, hPQ⟩ := exists_mul_add_mul_eq_C_resultant B (derivative B) le_rfl le_rfl
     (Or.inl (by omega))
-  have hCoeffDegree : ∀ k, (A.coeff k).natDegree ≤ δ := fun k => (nat_degree_coeff_as_polynomial_in_y_le G₀ k).trans hδ
+  have hCoeffDeg2 : ∀ k, (A.coeff k).natDegree ≤ δ := fun k => (nat_degree_coeff_as_polynomial_in_y_le G₀ k).trans hδ
   have hADegreeLe : A.natDegree ≤ δ := (nat_degree_to_bivariate_le_total_degree G₀).trans hδ
   have hBCoeffDegree : ∀ k, (B.coeff k).natDegree ≤ δ := fun k => by
     rw [hB, coeff_map, coe_mapRingHom]
-    exact natDegree_map_le.trans (hCoeffDegree k)
+    exact natDegree_map_le.trans (hCoeffDeg2 k)
   have hDerivativeCoeffDegree : ∀ k, ((derivative B).coeff k).natDegree ≤ δ := fun k => by
     rw [coeff_derivative]
     have : ((k : AlgNumbers[X]) + 1).natDegree = 0 := by rw [← Nat.cast_succ, natDegree_natCast]

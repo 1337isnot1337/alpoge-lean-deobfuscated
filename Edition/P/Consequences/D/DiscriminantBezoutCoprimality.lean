@@ -46,12 +46,12 @@ private theorem squarefree_map_fraction_ring {R L : Type*} [CommRing R] [IsDomai
   let : NormalizedGCDMonoid R := Classical.choice inferInstance
   have hinj := IsFractionRing.injective R L
   intro h hh
-  have hHNonneg : H.map (algebraMap R L) ≠ 0 :=
+  have hMapNe : H.map (algebraMap R L) ≠ 0 :=
     (Polynomial.map_ne_zero_iff hinj).2 hprim.ne_zero
   have h0 : h ≠ 0 := by
     rintro rfl
-    exact hHNonneg (by simpa using hh)
-  obtain ⟨b, hb3, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) h
+    exact hMapNe (by simpa using hh)
+  obtain ⟨b, hbMem, hb⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) h
   set g := IsLocalization.integerNormalization (nonZeroDivisors R) h
   have hg0 : g ≠ 0 := fun hg =>
     h0 ((IsLocalization.integerNormalization_eq_zero_iff le_rfl h).1 hg)
@@ -60,19 +60,19 @@ private theorem squarefree_map_fraction_ring {R L : Type*} [CommRing R] [IsDomai
     Polynomial.isUnit_C.2 (IsUnit.mk0 _ ((map_ne_zero_iff _ hinj).2 hc))
   have hu2 : IsUnit (Polynomial.C (algebraMap R L b)) :=
     Polynomial.isUnit_C.2 (IsUnit.mk0 _ ((map_ne_zero_iff _ hinj).2
-      (nonZeroDivisors.ne_zero hb3)))
+      (nonZeroDivisors.ne_zero hbMem)))
   have hph : g.primPart.map (algebraMap R L) * Polynomial.C (algebraMap R L g.content) =
       Polynomial.C (algebraMap R L b) * h := by
     rw [mul_comm, ← Polynomial.map_C, ← Polynomial.map_mul, ← g.eq_C_content_mul_primPart, hb,
       Algebra.smul_def, Polynomial.algebraMap_apply]
-  have hRes2 : Associated (g.primPart.map (algebraMap R L)) h := by
+  have hAssoc : Associated (g.primPart.map (algebraMap R L)) h := by
     refine (associated_mul_unit_right _ _ hu1).trans ?_
     rw [hph]
     exact associated_unit_mul_left _ _ hu2
   have hp := g.isPrimitive_primPart
   have hpp : g.primPart.map (algebraMap R L) * g.primPart.map (algebraMap R L) ∣
       H.map (algebraMap R L) :=
-    (hRes2.mul_mul hRes2).dvd_iff_dvd_left.2 hh
+    (hAssoc.mul_mul hAssoc).dvd_iff_dvd_left.2 hh
   obtain ⟨Q, hQ⟩ := hp.dvd_of_fraction_map_dvd_fraction_map (K := L)
     (dvd_trans (dvd_mul_right _ _) hpp)
   have hpQ : g.primPart ∣ Q := by
@@ -80,7 +80,7 @@ private theorem squarefree_map_fraction_ring {R L : Type*} [CommRing R] [IsDomai
     rw [hQ, Polynomial.map_mul] at hpp
     exact (mul_dvd_mul_iff_left ((Polynomial.map_ne_zero_iff hinj).2 hp.ne_zero)).1 hpp
   have hunit : IsUnit g.primPart := hsq _ (hQ ▸ mul_dvd_mul_left _ hpQ)
-  exact hRes2.isUnit (hunit.map (Polynomial.mapRingHom (algebraMap R L)))
+  exact hAssoc.isUnit (hunit.map (Polynomial.mapRingHom (algebraMap R L)))
 
 private theorem separable_fraction_ring_of_injective_map {A B K L : Type*} [CommRing A] [IsDomain A]
     [CommRing B] [IsDomain B] [Field K] [Field L] [Algebra A K] [IsFractionRing A K]
@@ -99,12 +99,12 @@ private theorem separable_fin_succ_equiv_fraction_ring {n : ℕ} (F₁ : MvPolyn
       MvPolynomial.rename Fin.succ q ∣ F₁.map (Int.castRingHom ℚ) → IsUnit q) :
     ((MvPolynomial.finSuccEquiv ℤ n F₁).map (algebraMap (MvPolynomial (Fin n) ℤ)
       (FractionRing (MvPolynomial (Fin n) ℤ)))).Separable := by
-  have hFinSuccSquarefree : Squarefree (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))) :=
+  have hSqfree : Squarefree (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))) :=
     fun x hx => by
       have hx' := map_dvd (MvPolynomial.finSuccEquiv ℚ n).symm hx
       rw [map_mul, AlgEquiv.symm_apply_apply] at hx'
       simpa using (hsq _ hx').map (MvPolynomial.finSuccEquiv ℚ n)
-  have hFinSuccPrimitive : (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).IsPrimitive :=
+  have hPrimitive : (MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).IsPrimitive :=
     fun r hr => by
       apply hprim
       have := map_dvd (MvPolynomial.finSuccEquiv ℚ n).symm hr
@@ -112,12 +112,12 @@ private theorem separable_fin_succ_equiv_fraction_ring {n : ℕ} (F₁ : MvPolyn
         AlgEquiv.symm_apply_apply] at this
   have : CharZero (FractionRing (MvPolynomial (Fin n) ℚ)) :=
     charZero_of_injective_algebraMap (IsFractionRing.injective (MvPolynomial (Fin n) ℚ) _)
-  have hSep : ((MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).map
+  have hMapEq : ((MvPolynomial.finSuccEquiv ℚ n (F₁.map (Int.castRingHom ℚ))).map
       (algebraMap (MvPolynomial (Fin n) ℚ) (FractionRing (MvPolynomial (Fin n) ℚ)))).Separable :=
-    PerfectField.separable_iff_squarefree.2 (squarefree_map_fraction_ring hFinSuccPrimitive hFinSuccSquarefree)
-  rw [fin_succ_equiv_map_int_cast] at hSep
+    PerfectField.separable_iff_squarefree.2 (squarefree_map_fraction_ring hPrimitive hSqfree)
+  rw [fin_succ_equiv_map_int_cast] at hMapEq
   exact separable_fraction_ring_of_injective_map _
-    (MvPolynomial.map_injective _ (Int.castRingHom ℚ).injective_int) _ hSep
+    (MvPolynomial.map_injective _ (Int.castRingHom ℚ).injective_int) _ hMapEq
 
 private theorem coprime_rename_succ_of_primitive {n : ℕ} (F₁ : MvPolynomial (Fin (n + 1)) ℤ)
     (c : MvPolynomial (Fin n) ℤ) (hc : c ≠ 0)
@@ -137,17 +137,17 @@ private theorem coprime_rename_succ_of_primitive {n : ℕ} (F₁ : MvPolynomial 
   obtain ⟨r, hr⟩ : MvPolynomial.finSuccEquiv ℚ n q ∣
       Polynomial.C (c.map (Int.castRingHom ℚ)) := by
     simpa [fin_succ_equiv_rename_succ2] using map_dvd (MvPolynomial.finSuccEquiv ℚ n) h0
-  have hNonzero : MvPolynomial.finSuccEquiv ℚ n q * r ≠ 0 := by
+  have hProdNe : MvPolynomial.finSuccEquiv ℚ n q * r ≠ 0 := by
     rw [← hr]
     exact Polynomial.C_ne_zero.2 hc'
-  have hdeg : (MvPolynomial.finSuccEquiv ℚ n q).natDegree = 0 := by
+  have hNatDegZero : (MvPolynomial.finSuccEquiv ℚ n q).natDegree = 0 := by
     have := congrArg Polynomial.natDegree hr
-    rw [Polynomial.natDegree_C, Polynomial.natDegree_mul (left_ne_zero_of_mul hNonzero)
-      (right_ne_zero_of_mul hNonzero)] at this
+    rw [Polynomial.natDegree_C, Polynomial.natDegree_mul (left_ne_zero_of_mul hProdNe)
+      (right_ne_zero_of_mul hProdNe)] at this
     omega
   have hq' : q = MvPolynomial.rename Fin.succ ((MvPolynomial.finSuccEquiv ℚ n q).coeff 0) := by
     apply (MvPolynomial.finSuccEquiv ℚ n).injective
-    rw [fin_succ_equiv_rename_succ2, ← Polynomial.eq_C_of_natDegree_eq_zero hdeg]
+    rw [fin_succ_equiv_rename_succ2, ← Polynomial.eq_C_of_natDegree_eq_zero hNatDegZero]
   rw [hq'] at h1 ⊢
   exact (hprim _ h1).map _
 

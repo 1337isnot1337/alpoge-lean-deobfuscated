@@ -69,24 +69,24 @@ theorem trimmed_length_eq_of_unit_iff {X' X : Scheme.{u}} (t : BlowupSequence2 X
     (trimmed_length_le_of_unit_iff s t hlen.symm (fun i hi => (centerCompat4 i (by omega)).symm))
 
 private theorem drop_unit_eq_eq_to_hom {X : Scheme.{u}} (s : BlowupSequence2 X) {a b : ℕ} (h : a ≤ b)
-    (h' : a = b) : s.dropUnit h = eqToHom (congrArg s.modelOver h'.symm) := by
+    (h' : a = b) : s.dropUnit h = eqToHom (congrArg s.obj2 h'.symm) := by
   subst h'
   rw [s.transition_refl h, eqToHom_refl]
 
 private theorem eq_to_hom_drop_unit_comm {X : Scheme.{u}} (s : BlowupSequence2 X) {a b a' b' : ℕ}
     (ha : a = a') (hb : b = b') (h : a ≤ b) (h' : a' ≤ b') :
-    eqToHom (congrArg s.modelOver hb) ≫ s.dropUnit h' = s.dropUnit h ≫ eqToHom (congrArg s.modelOver ha) := by
+    eqToHom (congrArg s.obj2 hb) ≫ s.dropUnit h' = s.dropUnit h ≫ eqToHom (congrArg s.obj2 ha) := by
   subst ha
   subst hb
   rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 private theorem eq_to_hom_comp_projection {X : Scheme.{u}} (s : BlowupSequence2 X) {a b : ℕ} (h : a = b) :
-    eqToHom (congrArg s.modelOver h) ≫ s.structureMap2 b = s.structureMap2 a := by
+    eqToHom (congrArg s.obj2 h) ≫ s.structureMap2 b = s.structureMap2 a := by
   subst h
   rw [eqToHom_refl, Category.id_comp]
 
 private theorem center_comap_eq_to_hom {X : Scheme.{u}} (s : BlowupSequence2 X) {a b : ℕ} (h : a = b) :
-    (s.center b).comap (eqToHom (congrArg s.modelOver h)) = s.center a := by
+    (s.center b).comap (eqToHom (congrArg s.obj2 h)) = s.center a := by
   subst h
   simp
 
@@ -107,22 +107,22 @@ theorem trim_iso_of_centers_ne_top {X : Scheme.{u}} (t : BlowupSequence2 X)
     have h2 := t.retained_trimmed_length_eq_length
     rw [hRetainedEq2] at h2
     exact h2
-  have h1 : (eqToIso (congrArg t.modelOver (hRetainedEq2 0))).hom ≫ t.isoZero.hom = t.trimUnitCenters.isoZero.hom := by
+  have h1 : (eqToIso (congrArg t.obj2 (hRetainedEq2 0))).hom ≫ t.isoZero.hom = t.trimUnitCenters.isoZero.hom := by
     rw [t.trim_unit_centers_iso_zero, t.trimmed_iso_zero_hom, t.stage_map_eq_transition_comp_iso,
       t.drop_unit_eq_eq_to_hom _ (hRetainedEq2 0).symm]
     rfl
   have h2 : ∀ i : ℕ, i < t.trimUnitCenters.length →
-      (eqToIso (congrArg t.modelOver (hRetainedEq2 (i + 1)))).hom ≫ t.stepMap2 i
-        = t.trimUnitCenters.stepMap2 i ≫ (eqToIso (congrArg t.modelOver (hRetainedEq2 i))).hom := by
+      (eqToIso (congrArg t.obj2 (hRetainedEq2 (i + 1)))).hom ≫ t.stepMap2 i
+        = t.trimUnitCenters.stepMap2 i ≫ (eqToIso (congrArg t.obj2 (hRetainedEq2 i))).hom := by
     intro i _
     rw [t.trim_unit_centers_step, t.step_eq_transition]
     exact t.eq_to_hom_drop_unit_comm (hRetainedEq2 i) (hRetainedEq2 (i + 1)) _ _
   have h3 : ∀ i : ℕ, i < t.trimUnitCenters.length →
-      (t.center i).comap (eqToIso (congrArg t.modelOver (hRetainedEq2 i))).hom = t.trimUnitCenters.center i := by
+      (t.center i).comap (eqToIso (congrArg t.obj2 (hRetainedEq2 i))).hom = t.trimUnitCenters.center i := by
     intro i _
     exact t.center_comap_eq_to_hom (hRetainedEq2 i)
   unfold BlowupSequence2.IsSequenceIso
-  exact ⟨hSequenceInvariantEq, fun i _ => eqToIso (congrArg t.modelOver (hRetainedEq2 i)), h1, h2, h3⟩
+  exact ⟨hSequenceInvariantEq, fun i _ => eqToIso (congrArg t.obj2 (hRetainedEq2 i)), h1, h2, h3⟩
 
 theorem trim_unit_centers_idempotent {X : Scheme.{u}} (t : BlowupSequence2 X) :
     t.trimUnitCenters.trimUnitCenters.IsSequenceIso t.trimUnitCenters :=
@@ -142,9 +142,9 @@ private theorem is_pullback_transport_right {P Y X Z X' Z' : Scheme.{u}}
   exact h
 
 private theorem center_comap_transport_target {X' X : Scheme.{u}} (t : BlowupSequence2 X')
-    (s : BlowupSequence2 X) {a b : ℕ} (hab : a = b) (f : t.modelOver a ⟶ s.modelOver a)
+    (s : BlowupSequence2 X) {a b : ℕ} (hab : a = b) (f : t.obj2 a ⟶ s.obj2 a)
     (hf : t.center a = (s.center a).comap f) :
-    t.center a = (s.center b).comap (f ≫ eqToHom (congrArg s.modelOver hab)) := by
+    t.center a = (s.center b).comap (f ≫ eqToHom (congrArg s.obj2 hab)) := by
   subst hab
   simp only [eqToHom_refl, Category.comp_id]
   exact hf
@@ -160,39 +160,39 @@ theorem IsSequencePullback.trimUnitCenters {X' X : Scheme.{u}} {g : X' ⟶ X}
   have hSequenceInvariantEq : t.trimmedLength = s.trimmedLength := BlowupSequence2.trimmed_length_eq_of_unit_iff t s hlen hiff
   unfold IsSequencePullback at h ⊢
   obtain ⟨-, σ, hResidualZero, hIndexLe9, centerCompat4⟩ := h
-  have hInitialComp := isPullback_projection g t s t.length σ hResidualZero hIndexLe9
-  have hCompare2 := isPullback_transition t s t.length σ hIndexLe9
+  have hProjPullback := isPullback_projection g t s t.length σ hResidualZero hIndexLe9
+  have hTransitionPullback := isPullback_transition t s t.length σ hIndexLe9
   have h1 : (σ (t.retainedIndex 0) (t.retained_index_le_length (Nat.zero_le _)) ≫
-        eqToHom (congrArg s.modelOver (hRetainedEq2 0))) ≫ s.trimUnitCenters.isoZero.hom
+        eqToHom (congrArg s.obj2 (hRetainedEq2 0))) ≫ s.trimUnitCenters.isoZero.hom
       = t.trimUnitCenters.isoZero.hom ≫ g := by
     rw [s.trim_unit_centers_iso_zero, t.trim_unit_centers_iso_zero, s.trimmed_iso_zero_hom, t.trimmed_iso_zero_hom,
       Category.assoc, BlowupSequence2.eq_to_hom_comp_projection s (hRetainedEq2 0)]
-    exact (hInitialComp (t.retainedIndex 0) (t.retained_index_le_length (Nat.zero_le _))).w
+    exact (hProjPullback (t.retainedIndex 0) (t.retained_index_le_length (Nat.zero_le _))).w
   have h2 : ∀ j : ℕ, ∀ hj : j < t.trimUnitCenters.length,
       IsPullback
         (σ (t.retainedIndex (j + 1)) (t.retained_index_le_length hj) ≫
-          eqToHom (congrArg s.modelOver (hRetainedEq2 (j + 1))))
+          eqToHom (congrArg s.obj2 (hRetainedEq2 (j + 1))))
         (t.trimUnitCenters.stepMap2 j) (s.trimUnitCenters.stepMap2 j)
         (σ (t.retainedIndex j) (t.retained_index_le_length (le_of_lt hj)) ≫
-          eqToHom (congrArg s.modelOver (hRetainedEq2 j))) := by
+          eqToHom (congrArg s.obj2 (hRetainedEq2 j))) := by
     intro j hj
     rw [t.trim_unit_centers_step, s.trim_unit_centers_step]
     exact is_pullback_transport_right
-      (hCompare2 (t.retainedIndex j) (t.retainedIndex (j + 1)) (t.monotone_retained_index (Nat.le_succ j))
+      (hTransitionPullback (t.retainedIndex j) (t.retainedIndex (j + 1)) (t.monotone_retained_index (Nat.le_succ j))
         (t.retained_index_le_length hj))
-      (congrArg s.modelOver (hRetainedEq2 (j + 1))) (congrArg s.modelOver (hRetainedEq2 j))
+      (congrArg s.obj2 (hRetainedEq2 (j + 1))) (congrArg s.obj2 (hRetainedEq2 j))
       (BlowupSequence2.eq_to_hom_drop_unit_comm s (hRetainedEq2 j) (hRetainedEq2 (j + 1))
         (t.monotone_retained_index (Nat.le_succ j)) (s.monotone_retained_index (Nat.le_succ j)))
   have h3 : ∀ j : ℕ, ∀ hj : j < t.trimUnitCenters.length,
       t.trimUnitCenters.center j = (s.trimUnitCenters.center j).comap
         (σ (t.retainedIndex j) (t.retained_index_le_length (le_of_lt hj)) ≫
-          eqToHom (congrArg s.modelOver (hRetainedEq2 j))) := by
+          eqToHom (congrArg s.obj2 (hRetainedEq2 j))) := by
     intro j hj
     exact center_comap_transport_target t s (hRetainedEq2 j)
       (σ (t.retainedIndex j) (t.retained_index_le_length (le_of_lt hj)))
       (centerCompat4 (t.retainedIndex j) (t.retained_index_lt_length hj))
   exact ⟨hSequenceInvariantEq, fun j hj => σ (t.retainedIndex j) (t.retained_index_le_length hj) ≫
-    eqToHom (congrArg s.modelOver (hRetainedEq2 j)), h1, h2, h3⟩
+    eqToHom (congrArg s.obj2 (hRetainedEq2 j)), h1, h2, h3⟩
 
 private theorem is_sequence_pullback_id_of_iso {X : Scheme.{u}} {B B' : BlowupSequence2 X}
     (h : B.IsSequenceIso B') : IsSequencePullback (𝟙 X) B B' := by
@@ -209,7 +209,7 @@ private theorem is_sequence_pullback_id_of_iso {X : Scheme.{u}} {B B' : BlowupSe
 
 theorem BlowupSequence2.IsSequenceIso.trimUnitCenters {X : Scheme.{u}} {t₁ t₂ : BlowupSequence2 X}
     (h : t₁.IsSequenceIso t₂) : t₁.trimUnitCenters.IsSequenceIso t₂.trimUnitCenters :=
-  ((is_sequence_pullback_id_of_iso h).trimUnitCenters).unique2
+  ((is_sequence_pullback_id_of_iso h).trimUnitCenters).unique_up_to_iso
     (is_sequence_pullback_id_of_iso (BlowupSequence2.sequenceIso_refl t₂.trimUnitCenters))
 
 end SchemeGeometry

@@ -8,7 +8,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 
 public section
 
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace DegenerateEnergyBound
 
@@ -25,8 +25,8 @@ private theorem energy_le_of_bijective_relation (hS : QuadrupleSumBoundOfFiberBo
     (hBackward : ∀ p q r s, R p q r s → (p, q) = backward r s) :
     quadrupleSum d n R a ≤ sphereL2NormSq d n a ^ 2 := by
   have hbound := hS d n R 1 a
-    (fun p _ q _ => ncard_le_one_of_eq_const (forward p q) fun project2 h => hForward3 p q project2.1 project2.2 h.2.2)
-    (fun r _ s _ => ncard_le_one_of_eq_const (backward r s) fun hpq2 h => hBackward hpq2.1 hpq2.2 r s h.2.2)
+    (fun p _ q _ => ncard_le_one_of_eq_const (forward p q) fun targetPair h => hForward3 p q targetPair.1 targetPair.2 h.2.2)
+    (fun r _ s _ => ncard_le_one_of_eq_const (backward r s) fun sourcePair h => hBackward sourcePair.1 sourcePair.2 r s h.2.2)
   simpa using hbound
 
 end DegenerateEnergyBound
@@ -34,7 +34,7 @@ end DegenerateEnergyBound
 open DegenerateEnergyBound in
 theorem degenerate_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hQ : quadrupleSumMonotoneFacts) : DegenerateEnergyBound := by
   intro d n a
-  have hAgreement : quadrupleSum d n (fun x₁ x₂ x₃ x₄ => x₁ = x₃ ∧ x₂ = x₄) a ≤ sphereL2NormSq d n a ^ 2 :=
+  have hDiagonalBound : quadrupleSum d n (fun x₁ x₂ x₃ x₄ => x₁ = x₃ ∧ x₂ = x₄) a ≤ sphereL2NormSq d n a ^ 2 :=
     energy_le_of_bijective_relation hS d n _ a (fun p q => (p, q)) (fun r s => (r, s))
       (fun p q r s h => by simp [h.1, h.2]) (fun p q r s h => by simp [h.1, h.2])
   have hswap : quadrupleSum d n (fun x₁ x₂ x₃ x₄ => x₁ = x₄ ∧ x₂ = x₃) a ≤ sphereL2NormSq d n a ^ 2 :=
@@ -52,10 +52,10 @@ theorem degenerate_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hQ 
       · exact Or.inr (Or.inr ⟨by linear_combination h, by linear_combination h - hsum⟩)
       · exact Or.inl ⟨h, by linear_combination hsum - h⟩
       · exact Or.inr (Or.inl ⟨h, by linear_combination hsum - h⟩))
-  have hAbsBound := (hQ d n (fun x₁ x₂ x₃ x₄ => x₁ = x₃ ∧ x₂ = x₄)
+  have hDirectPairing := (hQ d n (fun x₁ x₂ x₃ x₄ => x₁ = x₃ ∧ x₂ = x₄)
     (fun x₁ x₂ x₃ x₄ => (x₁ = x₄ ∧ x₂ = x₃) ∨ (x₂ = -x₁ ∧ x₄ = -x₃)) a).2.1
-  have hLogLe := (hQ d n (fun x₁ x₂ x₃ x₄ => x₁ = x₄ ∧ x₂ = x₃)
+  have hCrossPairing := (hQ d n (fun x₁ x₂ x₃ x₄ => x₁ = x₄ ∧ x₂ = x₃)
     (fun x₁ x₂ x₃ x₄ => x₂ = -x₁ ∧ x₄ = -x₃) a).2.1
   linarith
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

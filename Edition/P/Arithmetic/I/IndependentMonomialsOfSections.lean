@@ -73,7 +73,7 @@ theorem linear_independent_aeval_monomials {K : Type} [Field K] [CharZero K] {n 
 theorem monomial_section_criterion_holds : BasicProperties2 := by
   intro M r m B X f hn hm hf hind
   classical
-  have hfNeZero2 : f 0 ≠ 0 := fun h0 => hind.transcendental ⟨0, hn⟩ (by simp [h0, isAlgebraic_zero])
+  have hf0NeZero : f 0 ≠ 0 := fun h0 => hind.transcendental ⟨0, hn⟩ (by simp [h0, isAlgebraic_zero])
   intro L
   set j := L + 1 with hjInvDef
   set z : Fin X.n → X.K := fun i => f i.succ / f 0 with hz
@@ -93,7 +93,7 @@ theorem monomial_section_criterion_holds : BasicProperties2 := by
     simpa [mul_assoc] using h2
   · have h1 := ((linear_independent_aeval_monomials hind).comp _ he).comp _ σ.injective
     exact h1.map' (LinearMap.mulLeft ℚ (f 0 ^ (X.n * j)))
-      (LinearMap.ker_eq_bot.2 (mul_right_injective₀ (pow_ne_zero _ hfNeZero2)))
+      (LinearMap.ker_eq_bot.2 (mul_right_injective₀ (pow_ne_zero _ hf0NeZero)))
   · set a := σ t
     have hsum : ∑ i, (a i : ℕ) ≤ X.n * j := by
       calc ∑ i, (a i : ℕ) ≤ ∑ _i : Fin X.n, j := Finset.sum_le_sum fun i _ => (a i).2.le
@@ -103,7 +103,7 @@ theorem monomial_section_criterion_holds : BasicProperties2 := by
       rw [Finsupp.prod_fintype _ _ (fun i => pow_zero _)]
       simp only [e, z, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum]
       simp only [Finsupp.coe_equivFunOnFinite_symm]
-      rw [pow_sub₀ _ hfNeZero2 hsum]
+      rw [pow_sub₀ _ hf0NeZero hsum]
       field_simp
       exact mul_comm _ _
     have hs := CoordinateDomination.mul (CoordinateDomination.pow (hf 0) (X.n * j - ∑ i, (a i : ℕ)))

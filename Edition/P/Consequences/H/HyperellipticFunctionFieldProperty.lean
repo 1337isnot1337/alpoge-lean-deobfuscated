@@ -47,12 +47,12 @@ theorem hyperelliptic_function_field_property : SquarefreeQuadraticCurveModel :=
     simp only [eval₂_sub, eval₂_X_pow, eval₂_C] at this
     exact sub_eq_zero.1 this
   have : CharZero k⟮t⟯ := charZero_of_injective_algebraMap (algebraMap k k⟮t⟯).injective
-  let exists_finite_type_of_affine : k⟮t⟯ := aeval (AdjoinSimple.gen k t) f
-  have hft : (exists_finite_type_of_affine : K) = aeval t f := AdjoinSimple.coe_aeval_gen_apply ..
+  let fGen : k⟮t⟯ := aeval (AdjoinSimple.gen k t) f
+  have hft : (fGen : K) = aeval t f := AdjoinSimple.coe_aeval_gen_apply ..
   have hfNe : f ≠ 0 := by
     rintro rfl
     simp at hIndexWeightEq
-  have point_count_hypotheses_is_formula : y ∉ (algebraMap k⟮t⟯ K).range := by
+  have hYNotMem : y ∉ (algebraMap k⟮t⟯ K).range := by
     rintro ⟨c, hc⟩
     have htop : k⟮t⟯ = ⊤ := by
       rw [eq_top_iff, ← hM.adjoin_eq, adjoin_le_iff]
@@ -64,15 +64,15 @@ theorem hyperelliptic_function_field_property : SquarefreeQuadraticCurveModel :=
     rw [← htop] at h1
     omega
   have hint : IsIntegral k⟮t⟯ y := .of_finite _ _
-  have hRoot5 : aeval y (X ^ 2 - C exists_finite_type_of_affine) = 0 := by
+  have hYRoot : aeval y (X ^ 2 - C fGen) = 0 := by
     simp [hft, hy]
-  have hMin2 : minpoly k⟮t⟯ y = X ^ 2 - C exists_finite_type_of_affine := by
+  have hMinpoly : minpoly k⟮t⟯ y = X ^ 2 - C fGen := by
     refine (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint)
-      (monic_X_pow_sub_C _ two_ne_zero) (minpoly.dvd _ _ hRoot5) ?_).symm
+      (monic_X_pow_sub_C _ two_ne_zero) (minpoly.dvd _ _ hYRoot) ?_).symm
     rw [natDegree_X_pow_sub_C]
-    exact (minpoly.two_le_natDegree_iff hint).2 point_count_hypotheses_is_formula
-  have hStepError : Algebra.trace k⟮t⟯ K y = 0 := by
-    rw [trace_eq_finrank_mul_minpoly_nextCoeff, hMin2]
+    exact (minpoly.two_le_natDegree_iff hint).2 hYNotMem
+  have hTraceY : Algebra.trace k⟮t⟯ K y = 0 := by
+    rw [trace_eq_finrank_mul_minpoly_nextCoeff, hMinpoly]
     simp [nextCoeff]
   have hli : LinearIndependent k⟮t⟯ ![1, y] := by
     rw [LinearIndependent.pair_iff]
@@ -80,7 +80,7 @@ theorem hyperelliptic_function_field_property : SquarefreeQuadraticCurveModel :=
     by_cases hr : r = 0
     · subst hr
       simpa using h
-    · refine absurd ⟨-s / r, ?_⟩ point_count_hypotheses_is_formula
+    · refine absurd ⟨-s / r, ?_⟩ hYNotMem
       have h' : (s : K) + r * y = 0 := by simpa [Algebra.smul_def] using h
       have hr' : (r : K) ≠ 0 := by simpa using hr
       rw [IntermediateField.algebraMap_apply, IntermediateField.coe_div,
@@ -92,43 +92,43 @@ theorem hyperelliptic_function_field_property : SquarefreeQuadraticCurveModel :=
     conv_rhs => rw [← bs.sum_repr x]
     simp [bs, Fin.sum_univ_two, Algebra.smul_def]
   have hxi : IsIntegral k x := hx.isIntegral
-  have hTrace6 : Algebra.trace k⟮t⟯ K x = 2 * a := by
+  have hTraceX : Algebra.trace k⟮t⟯ K x = 2 * a := by
     have e : x = algebraMap k⟮t⟯ K a + b • y := by
       rw [Algebra.smul_def, ← hab]
       rfl
-    rw [e, map_add, Algebra.trace_algebraMap, LinearMap.map_smul, hStepError, h2, smul_zero, add_zero,
+    rw [e, map_add, Algebra.trace_algebraMap, LinearMap.map_smul, hTraceY, h2, smul_zero, add_zero,
       nsmul_eq_mul, Nat.cast_ofNat]
   have hai : IsIntegral k a := by
     have h := Algebra.isIntegral_trace (L := k⟮t⟯) hxi
-    rw [hTrace6] at h
+    rw [hTraceX] at h
     convert (isIntegral_algebraMap (R := k) (A := k⟮t⟯) (x := 2⁻¹)).mul h using 1
     rw [map_inv₀, map_ofNat, inv_mul_cancel_left₀ two_ne_zero]
   obtain ⟨c, hc⟩ := exists_algebra_map_eq_of_integral_adjoin ht hai
   have hz : x - algebraMap k K c = b * y := by
     rw [← hab, ← hc]
     simp
-  have hbIntegrable : IsIntegral k (b ^ 2 * exists_finite_type_of_affine) := by
+  have hIntegral : IsIntegral k (b ^ 2 * fGen) := by
     refine (isIntegral_algHom_iff (IntermediateField.val k⟮t⟯) Subtype.val_injective).1 ?_
-    have e : IntermediateField.val k⟮t⟯ (b ^ 2 * exists_finite_type_of_affine) = (x - algebraMap k K c) ^ 2 := by
+    have e : IntermediateField.val k⟮t⟯ (b ^ 2 * fGen) = (x - algebraMap k K c) ^ 2 := by
       simp [hz, hft, ← hy]
       ring
     rw [e]
     exact (hxi.sub isIntegral_algebraMap).pow 2
-  obtain ⟨d, hd⟩ := exists_algebra_map_eq_of_integral_adjoin ht hbIntegrable
+  obtain ⟨d, hd⟩ := exists_algebra_map_eq_of_integral_adjoin ht hIntegral
   by_cases hb : b = 0
   · exact ⟨c, by rw [← hab, hb, ← hc]; simp⟩
   exfalso
   have hK : (b : K) ^ 2 * aeval t f = algebraMap k K d := by
     simpa [hft] using (congrArg Subtype.val hd).symm
   have hb' : (b : K) ≠ 0 := by simpa using hb
-  have hfEvalNe : aeval t f ≠ 0 := fun h =>
+  have hEvalNeZero : aeval t f ≠ 0 := fun h =>
     hfNe (transcendental_iff_injective.1 ht (by rw [h, map_zero]))
   have hDNeZero : d ≠ 0 := by
     rintro rfl
-    simp [hb', hfEvalNe] at hK
+    simp [hb', hEvalNeZero] at hK
   have hinv : ((b : K) ^ 2)⁻¹ = (algebraMap k K d)⁻¹ * aeval t f := by
-    rw [← hK, mul_inv, inv_mul_cancel_right₀ hfEvalNe]
-  have hInvBMem : IsIntegral (Algebra.adjoin k {t}) b⁻¹ := by
+    rw [← hK, mul_inv, inv_mul_cancel_right₀ hEvalNeZero]
+  have hInvIntegral : IsIntegral (Algebra.adjoin k {t}) b⁻¹ := by
     refine IsIntegral.of_pow two_pos ?_
     have e : b⁻¹ ^ 2 = algebraMap (Algebra.adjoin k {t}) k⟮t⟯
         ⟨aeval t (C d⁻¹ * f), aeval_mem_adjoin_singleton k t⟩ := by
@@ -136,7 +136,7 @@ theorem hyperelliptic_function_field_property : SquarefreeQuadraticCurveModel :=
       simpa using hinv
     rw [e]
     exact isIntegral_algebraMap
-  obtain ⟨p, hp⟩ := exists_poly_of_integral_over_adjoin ht hInvBMem
+  obtain ⟨p, hp⟩ := exists_poly_of_integral_over_adjoin ht hInvIntegral
   have hpf : p ^ 2 = C d⁻¹ * f := transcendental_iff_injective.1 ht (by
     rw [map_pow, ← hp, map_mul, aeval_C, map_inv₀, ← hinv, IntermediateField.coe_inv,
       inv_pow])

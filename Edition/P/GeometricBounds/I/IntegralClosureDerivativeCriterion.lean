@@ -140,15 +140,15 @@ theorem ne_zero_and_order_of_isMonicPole2 {a : ℕ} {y : L⸨X⸩} (hy : IsMonic
   exact hNonzero (HahnSeries.coeff_order_eq_zero.1 (hy.2 _ hlt))
 
 theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPointCriterion)
-    (hCAux7 : IntegralClosureAndPointCriteria) {C : SaturatedFiltration L g} (hC : C.IsStandard) (hg : 0 < g) {N : ℕ}
-    (hN : ∀ i j : Fin (N + 1), ((i : ℕ) : L) = ((j : ℕ) : L) → i = j) (hgEq2 : 4 * g + 1 ≤ N)
+    (hBase80 : IntegralClosureAndPointCriteria) {C : SaturatedFiltration L g} (hC : C.IsStandard) (hg : 0 < g) {N : ℕ}
+    (hN : ∀ i j : Fin (N + 1), ((i : ℕ) : L) = ((j : ℕ) : L) → i = j) (hNLarge3 : 4 * g + 1 ≤ N)
     (F : (Fin (4 * g + 1) → Fin (N + 1)) → (Fin (4 * g) → Fin (N + 1)) → MvPolynomial (Fin 2) L)
     (hF : ∀ t u, IsMonicPairRelation (4 * g + 1) (4 * g) (perturbedPoleOdd C t) (perturbedPoleEven C u) (F t u)) :
     IsIntegrallyClosed C.ring ↔ ∀ χ : C.ring →ₐ[L] L, ∃ t u,
       MvPolynomial.eval ![χ ⟨perturbedPoleOdd C t, perturbedPoleOdd_mem_ring t⟩, χ ⟨perturbedPoleEven C u, perturbedPoleEven_mem_ring u⟩]
         (MvPolynomial.pderiv 1 (F t u)) ≠ 0 := by
   classical
-  obtain ⟨h1, h2, h3⟩ := (hCAux7 g).1 L C hC
+  obtain ⟨h1, h2, h3⟩ := (hBase80 g).1 L C hC
   have hcop : (4 * g + 1).Coprime (4 * g) := by simp
   have hSR' := fun t u => hSR L g (4 * g + 1) (4 * g) C ⟨perturbedPoleOdd C t, perturbedPoleOdd_mem_ring t⟩ ⟨perturbedPoleEven C u, perturbedPoleEven_mem_ring u⟩
     (F t u) hC (by omega) (by omega) hcop (perturbedPoleOdd_isMonicPole hC t) (perturbedPoleEven_isMonicPole hC u) (hF t u)
@@ -159,8 +159,8 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
     obtain ⟨t, u, htu⟩ := h χ
     obtain ⟨-, hk⟩ := ((hSR' t u).2 χ).1 htu
     exact ⟨_, by simp [RingHom.mem_ker], hk⟩
-  intro hComponentAux χ
-  obtain ⟨y₀, hy₀, hKernelEq⟩ := h1.1 hComponentAux χ
+  intro point χ
+  obtain ⟨y₀, hy₀, hKernelEq⟩ := h1.1 point χ
   set e : ℕ → C.ring := fun j => ringGenerator C j - algebraMap L C.ring (χ (ringGenerator C j)) with heDef2
   have he : ∀ j, e j ∈ RingHom.ker χ := fun j => by simp [e, RingHom.mem_ker]
   choose c hc using fun j => exists_cotangent_scalar χ hy₀ hKernelEq (he j)
@@ -187,7 +187,7 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
   set k := c (4 * g + 1) + ∑ j : Fin (4 * g + 1), c j * ((t j : ℕ) : L) with hkDef
   set y : C.ring := ⟨perturbedPoleOdd C t, perturbedPoleOdd_mem_ring t⟩ with hyDef
   set w := y - algebraMap L C.ring (χ y) with hwInv
-  have hVal2 : ∀ χ' : C.ring →ₐ[L] L, χ' y = χ' (ringGenerator C (4 * g + 1)) +
+  have hChiEval : ∀ χ' : C.ring →ₐ[L] L, χ' y = χ' (ringGenerator C (4 * g + 1)) +
       ∑ j : Fin (4 * g + 1), ((t j : ℕ) : L) * χ' (ringGenerator C j) := by
     intro χ'
     rw [hyDef, perturbedPoleOdd_mk_eq, map_add, map_sum]
@@ -200,7 +200,7 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by rw [map_mul]; ring
     have hwy : w = e (4 * g + 1) + ∑ j : Fin (4 * g + 1), algebraMap L C.ring ((t j : ℕ) : L) * e j := by
-      rw [hwInv, hVal2 χ, hyDef, perturbedPoleOdd_mk_eq]
+      rw [hwInv, hChiEval χ, hyDef, perturbedPoleOdd_mk_eq]
       simp only [e, Algebra.smul_def, map_add, map_sum, map_mul, mul_sub, Finset.sum_sub_distrib]
       ring
     rw [hsum, hwy, hkDef, map_add, map_sum]
@@ -209,22 +209,22 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
     rw [hwe]
     exact Ideal.add_mem _ (hc _) (Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (hc j))
   have hApply10 := cotangent_gen_of_nonzero_mul χ hy₀ hKernelEq hk hw
-  obtain ⟨hw1, hWeightAux4⟩ := ne_zero_and_order_of_isMonicPole2
+  obtain ⟨hw1, hwSpec⟩ := ne_zero_and_order_of_isMonicPole2
     (isMonicPole_sub_const (by omega) (perturbedPoleOdd_isMonicPole hC t) (χ y))
-  have hWNeZero2 : w ≠ 0 := fun h => hw1 (congrArg Subtype.val h)
-  have hQ := h3 (4 * g + 1) w hWNeZero2 hWeightAux4
-  have hZeroFinite : {χ' : C.ring →ₐ[L] L | χ' w = 0}.Finite := Set.finite_of_encard_le_coe hQ
-  set s := hZeroFinite.toFinset.erase χ with hsDef2
+  have hwNeZero : w ≠ 0 := fun h => hw1 (congrArg Subtype.val h)
+  have hQ := h3 (4 * g + 1) w hwNeZero hwSpec
+  have hZeroSetFinite : {χ' : C.ring →ₐ[L] L | χ' w = 0}.Finite := Set.finite_of_encard_le_coe hQ
+  set s := hZeroSetFinite.toFinset.erase χ with hsDef2
   have hs : s.card ≤ N := by
-    have h4 : hZeroFinite.toFinset.card ≤ 4 * g + 1 := by
-      rw [hZeroFinite.encard_eq_coe_toFinset_card] at hQ
+    have h4 : hZeroSetFinite.toFinset.card ≤ 4 * g + 1 := by
+      rw [hZeroSetFinite.encard_eq_coe_toFinset_card] at hQ
       exact_mod_cast hQ
-    calc s.card ≤ hZeroFinite.toFinset.card := Finset.card_erase_le
+    calc s.card ≤ hZeroSetFinite.toFinset.card := Finset.card_erase_le
       _ ≤ N := by omega
-  have hSizeImage : ∀ χ' : C.ring →ₐ[L] L, χ' w = χ' y - χ y := by
+  have hChiW : ∀ χ' : C.ring →ₐ[L] L, χ' w = χ' y - χ y := by
     intro χ'
     rw [hwInv, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply]
-  have hValAgree : ∀ (u : Fin (4 * g) → Fin (N + 1)) (χ' : C.ring →ₐ[L] L),
+  have hEvalU : ∀ (u : Fin (4 * g) → Fin (N + 1)) (χ' : C.ring →ₐ[L] L),
       χ' ⟨perturbedPoleEven C u, perturbedPoleEven_mem_ring u⟩ = χ' (ringGenerator C (4 * g)) +
         ∑ j : Fin (4 * g), ((u j : ℕ) : L) * χ' (ringGenerator C j) := by
     intro u χ'
@@ -236,9 +236,9 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
     by_contra! hZeroTerm
     obtain ⟨h4, hWitness⟩ := hZeroTerm
     obtain ⟨hNonzero, hmem⟩ := Finset.mem_erase.1 hχ'
-    rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, hSizeImage, sub_eq_zero] at hmem
+    rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, hChiW, sub_eq_zero] at hmem
     apply hNonzero
-    have hLow4 : ∀ j ≤ 4 * g, χ' (ringGenerator C j) = χ (ringGenerator C j) := by
+    have hChiGenEq : ∀ j ≤ 4 * g, χ' (ringGenerator C j) = χ (ringGenerator C j) := by
       intro j hj
       rcases lt_or_eq_of_le hj with hj | rfl
       · have := congrFun hWitness ⟨j, hj⟩
@@ -247,11 +247,11 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
     apply algHom_eq_of_eq_on_gens hC
     intro j hj
     rcases lt_or_eq_of_le hj with hj | rfl
-    · exact hLow4 j (by omega)
-    · rw [hVal2 χ', hVal2 χ] at hmem
+    · exact hChiGenEq j (by omega)
+    · rw [hChiEval χ', hChiEval χ] at hmem
       have hsum : ∑ j : Fin (4 * g + 1), ((t j : ℕ) : L) * χ' (ringGenerator C j) =
           ∑ j : Fin (4 * g + 1), ((t j : ℕ) : L) * χ (ringGenerator C j) :=
-        Finset.sum_congr rfl fun j _ => by rw [hLow4 j (by omega)]
+        Finset.sum_congr rfl fun j _ => by rw [hChiGenEq j (by omega)]
       rw [hsum] at hmem
       exact add_right_cancel hmem)
   have huniq : ∀ χ' : C.ring →ₐ[L] L, χ' y = χ y →
@@ -259,9 +259,9 @@ theorem isIntegrallyClosed_iff_pderiv_ne_zero [IsAlgClosed L] (hSR : SmoothPoint
     intro χ' hy' hz'
     by_contra hNonzero
     have hmem : χ' ∈ s := Finset.mem_erase.2 ⟨hNonzero, by
-      rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, hSizeImage, hy', sub_self]⟩
+      rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, hChiW, hy', sub_self]⟩
     apply hu χ' hmem
-    rw [hValAgree u χ', hValAgree u χ] at hz'
+    rw [hEvalU u χ', hEvalU u χ] at hz'
     have hsum : ∑ j : Fin (4 * g), (χ' (ringGenerator C j) - χ (ringGenerator C j)) * ((u j : ℕ) : L) =
         ∑ j : Fin (4 * g), ((u j : ℕ) : L) * χ' (ringGenerator C j) -
           ∑ j : Fin (4 * g), ((u j : ℕ) : L) * χ (ringGenerator C j) := by

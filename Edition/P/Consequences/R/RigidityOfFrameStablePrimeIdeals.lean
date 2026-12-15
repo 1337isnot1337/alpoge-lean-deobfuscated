@@ -29,27 +29,27 @@ private theorem linear_independent_of_coord_delta {L : Type} [Field L] {m g : �
 theorem linear_independent_map_base_change {L : Type} [Field L] [Algebra k L] {n g : ℕ} {e : Fin n → Fin g → k}
     (he : LinearIndependent k e) : LinearIndependent L fun i a => algebraMap k L (e i a) := by
   classical
-  obtain ⟨m, e', σ, heBound2, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span k (Set.range e))
+  obtain ⟨m, e', σ, hBasis, hδ, hCoordSpec⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span k (Set.range e))
   have hli : LinearIndependent k e' := linear_independent_of_coord_delta hδ
-  have hSpan : Submodule.span k (Set.range e') = Submodule.span k (Set.range e) := by
+  have hSpanEq : Submodule.span k (Set.range e') = Submodule.span k (Set.range e) := by
     refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
     · rintro _ ⟨s, rfl⟩
-      exact heBound2 s
+      exact hBasis s
     · rintro _ ⟨i, rfl⟩
-      rw [homogeneous_eq_span_variable_pow _ (Submodule.subset_span ⟨i, rfl⟩)]
+      rw [hCoordSpec _ (Submodule.subset_span ⟨i, rfl⟩)]
       exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
   have hmn : m = n := by
     have h1 := finrank_span_eq_card hli
     have h2 := finrank_span_eq_card he
-    rw [hSpan, h2] at h1
+    rw [hSpanEq, h2] at h1
     simpa using h1.symm
-  have hLinIndep : LinearIndependent L fun s a => algebraMap k L (e' s a) :=
+  have hLinIndepL : LinearIndependent L fun s a => algebraMap k L (e' s a) :=
     linear_independent_of_coord_delta (σ := σ) fun s s' => by rw [hδ]; split_ifs <;> simp
   have hN : Submodule.span L (Set.range fun s a => algebraMap k L (e' s a)) ≤
       Submodule.span L (Set.range fun i a => algebraMap k L (e i a)) := by
     rw [Submodule.span_le]
     rintro _ ⟨s, rfl⟩
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (heBound2 s)
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (hBasis s)
     have : (fun a => algebraMap k L (e' s a)) = ∑ i, algebraMap k L (c i) • fun a => algebraMap k L (e i a) := by
       rw [← hc]
       funext a
@@ -61,7 +61,7 @@ theorem linear_independent_map_base_change {L : Type} [Field L] [Algebra k L] {n
   refine le_antisymm ?_ ((finrank_range_le_card _).trans (by simp))
   calc n = m := hmn.symm
     _ = Module.finrank L (Submodule.span L (Set.range fun s a => algebraMap k L (e' s a))) := by
-      rw [finrank_span_eq_card hLinIndep, Fintype.card_fin]
+      rw [finrank_span_eq_card hLinIndepL, Fintype.card_fin]
     _ ≤ _ := Submodule.finrank_mono hN
 
 theorem exists_polynomial_derivations_of_empty_chart (Φ : ω.GenericFrame o ξ) {b : Fin (r + 1)} (hb : ω.Λ b = ∅) :
@@ -136,21 +136,21 @@ theorem stable_prime_le_chart_kernel [CharZero k] (hρ : Homogeneous2 ρ) (Φ : 
   classical
   obtain ⟨t, y', hy'⟩ := FieldDerivations.exists_finite_transcendence_basis (C := K) Φ.adjoin
   obtain ⟨b', -⟩ := FieldDerivations.exists_dual_derivation_basis2 (K := K) hy'
-  have htBound6 : t = Φ.n := by
+  have htEqN : t = Φ.n := by
     have := (Module.finrank_eq_card_basis b').symm.trans (Module.finrank_eq_card_basis Φ.D)
     simpa using this
-  have hXiBase : ξ o = 1 := Φ.inChart.2.1
-  have hAdjoinTop20 : IntermediateField.adjoin k (Set.range fun j => ξ j / ξ b) = ⊤ := by
+  have hXiOne : ξ o = 1 := Φ.inChart.2.1
+  have hAdjoinTop : IntermediateField.adjoin k (Set.range fun j => ξ j / ξ b) = ⊤ := by
     refine eq_top_iff.2 (Φ.adjoin ▸ IntermediateField.adjoin_le_iff.2 ?_)
     rintro _ ⟨l, rfl⟩
     have hl : ξ l = (ξ l / ξ b) / (ξ o / ξ b) := by
-      rw [hXiBase]
+      rw [hXiOne]
       field_simp
     rw [hl]
     exact div_mem (IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩) (IntermediateField.subset_adjoin _ _ ⟨o, rfl⟩)
   have ht : Algebra.trdeg k (IntermediateField.adjoin k (Set.range fun j => ξ j / ξ b)) ≤
       Algebra.trdeg k (IntermediateField.adjoin k (Set.range (genericCoords J))) := by
-    rw [hAdjoinTop20, IntermediateField.topEquiv.trdeg_eq, ← hy'.cardinalMk_eq_trdeg, Cardinal.mk_fin, htBound6]
+    rw [hAdjoinTop, IntermediateField.topEquiv.trdeg_eq, ← hy'.cardinalMk_eq_trdeg, Cardinal.mk_fin, htEqN]
     exact frame_card_le_trdeg_of_stable_prime hρ Φ hb hXiAux2 hd J hIndexJ hst
   intro q hq
   exact RingHom.mem_ker.2 (SpecialisationsClosedUnderSubAdd.aeval_eq_zero_of_transfer_of_trdeg_le _ _

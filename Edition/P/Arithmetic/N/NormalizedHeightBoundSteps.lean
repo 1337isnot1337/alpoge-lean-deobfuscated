@@ -62,10 +62,10 @@ def EliminationPolynomialExists : Prop := ∀ (F : Type) [Field F] (r n : ℕ) (
   (j : Fin r), 1 ≤ n → (∀ i, (f i).totalDegree ≤ n) → (∀ i, eval a (f i) = 0) →
   (Matrix.of fun i k => eval a (pderiv k (f i))).det ≠ 0 →
     ∃ p : Polynomial F, p ≠ 0 ∧ p.eval (a j) = 0 ∧ ∀ k, p.coeff k = 0 ∨
-      ∃ (m : ℕ) (importedIteratedJumpAckermannBound : Fin m → Fin r → Fin (rowDegreeBound r n + 1))
-        (sigmaMatrices : Fin m → (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1)), m ≤ minorSizeBound r n ∧
-        (p.coeff k = ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices).det ∨
-          p.coeff k = -((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices).det)
+      ∃ (m : ℕ) (rows : Fin m → Fin r → Fin (rowDegreeBound r n + 1))
+        (cols : Fin m → (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1)), m ≤ minorSizeBound r n ∧
+        (p.coeff k = ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix rows cols).det ∨
+          p.coeff k = -((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix rows cols).det)
 
 def EliminationPolynomialReduction : Prop := MonomialCountInequality → ExistsKernelVectorOfSignedMinors → vanishingCoefficientAtSimpleZero → EliminationPolynomialExists
 
@@ -82,11 +82,11 @@ def NonarchDetBound : Prop := ∀ (F : Type) [Field F] (v : AbsoluteValue F ℝ)
 
 def MinorAbsBound : Prop := ∀ (F : Type) [Field F] (v : AbsoluteValue F ℝ) (r n : ℕ) (f : Fin r → MvPolynomial (Fin r) F)
   (j : Fin r) (B : ℝ), 1 ≤ n → 1 ≤ B → (∀ i, (f i).totalDegree ≤ n) → (∀ i γ, v ((f i).coeff γ) ≤ coeffBound4 n * B ^ n) →
-  ∀ (m : ℕ) (importedIteratedJumpAckermannBound : Fin m → Fin r → Fin (rowDegreeBound r n + 1))
-    (sigmaMatrices : Fin m → (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1)), m ≤ minorSizeBound r n →
-    v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices).det ≤ minorConstant r n * B ^ minorExponent r n ∧
+  ∀ (m : ℕ) (rows : Fin m → Fin r → Fin (rowDegreeBound r n + 1))
+    (cols : Fin m → (Fin r → Fin (degreeBound13 r n + 1)) × Fin (degreeBound13 r n + 1)), m ≤ minorSizeBound r n →
+    v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix rows cols).det ≤ minorConstant r n * B ^ minorExponent r n ∧
       (IsNonarchimedean v → (∀ i γ, v ((f i).coeff γ) ≤ B ^ n) →
-        v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix importedIteratedJumpAckermannBound sigmaMatrices).det ≤ B ^ minorExponent r n)
+        v ((eliminationMatrix3 f j (degreeBound13 r n) (rowDegreeBound r n)).submatrix rows cols).det ≤ B ^ minorExponent r n)
 
 def MinorAbsBoundReduction : Prop := EliminationEntryNormBound → NonarchimedeanEliminationEntryBound → NonarchDetBound → MinorAbsBound
 

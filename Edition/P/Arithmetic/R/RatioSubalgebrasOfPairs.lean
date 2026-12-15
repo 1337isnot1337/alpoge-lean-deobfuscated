@@ -37,12 +37,12 @@ def stableQuotientAlgebra (U : Submodule k (F × F')) {s : F × F'} (hs : s ∈ 
 
 variable {U : Submodule k (F × F')} {s : F × F'}
 
-theorem prod_inv_mul_cancel (hs1 : s.1 ≠ 0) (hSqrtLe4 : s.2 ≠ 0) : s⁻¹ * s = 1 :=
-  Prod.ext (inv_mul_cancel₀ hs1) (inv_mul_cancel₀ hSqrtLe4)
+theorem prod_inv_mul_cancel (hs1 : s.1 ≠ 0) (hSecondNe3 : s.2 ≠ 0) : s⁻¹ * s = 1 :=
+  Prod.ext (inv_mul_cancel₀ hs1) (inv_mul_cancel₀ hSecondNe3)
 
-theorem mul_inv_pow_mem_quotient (hs : s ∈ U) (hs1 : s.1 ≠ 0) (hSqrtLe4 : s.2 ≠ 0) {q : F × F'}
+theorem mul_inv_pow_mem_quotient (hs : s ∈ U) (hs1 : s.1 ≠ 0) (hSecondNe3 : s.2 ≠ 0) {q : F × F'}
     {n : ℕ} (hq : q ∈ U ^ n) : q * s⁻¹ ^ n ∈ stableQuotientAlgebra U hs :=
-  ⟨n, by rwa [mul_assoc, ← mul_pow, prod_inv_mul_cancel hs1 hSqrtLe4, one_pow, mul_one]⟩
+  ⟨n, by rwa [mul_assoc, ← mul_pow, prod_inv_mul_cancel hs1 hSecondNe3, one_pow, mul_one]⟩
 
 theorem fst_eq_zero_of_snd_eq_zero (hsep : ∀ n : ℕ, ∀ p ∈ U ^ n, p.2 = 0 → p.1 = 0)
     (hs : s ∈ U) (hs1 : s.1 ≠ 0) {t : F × F'} (ht : t ∈ stableQuotientAlgebra U hs) (h2 : t.2 = 0) :
@@ -56,8 +56,8 @@ variable (U) in
 def ratioSubalgebra : Subalgebra k (F × F') where
   carrier := {p | ∃ n : ℕ, ∃ a ∈ U ^ n, ∃ b ∈ U ^ n, b.1 ≠ 0 ∧ b.2 ≠ 0 ∧ p * b = a}
   mul_mem' := by
-    rintro p p' ⟨n, a, ha, b, hb, hb1, hb2, hp⟩ ⟨m, a', ha', b', hb', hNormLe2, hb2', hp'⟩
-    refine ⟨n + m, a * a', ?_, b * b', ?_, mul_ne_zero hb1 hNormLe2, mul_ne_zero hb2 hb2', ?_⟩
+    rintro p p' ⟨n, a, ha, b, hb, hb1, hb2, hp⟩ ⟨m, a', ha', b', hb', hbPrimeNe2, hb2', hp'⟩
+    refine ⟨n + m, a * a', ?_, b * b', ?_, mul_ne_zero hb1 hbPrimeNe2, mul_ne_zero hb2 hb2', ?_⟩
     · rw [pow_add]
       exact Submodule.mul_mem_mul ha ha'
     · rw [pow_add]
@@ -65,8 +65,8 @@ def ratioSubalgebra : Subalgebra k (F × F') where
     · rw [← hp, ← hp']
       ring
   add_mem' := by
-    rintro p p' ⟨n, a, ha, b, hb, hb1, hb2, hp⟩ ⟨m, a', ha', b', hb', hNormLe2, hb2', hp'⟩
-    refine ⟨n + m, a * b' + a' * b, ?_, b * b', ?_, mul_ne_zero hb1 hNormLe2,
+    rintro p p' ⟨n, a, ha, b, hb, hb1, hb2, hp⟩ ⟨m, a', ha', b', hb', hbPrimeNe2, hb2', hp'⟩
+    refine ⟨n + m, a * b' + a' * b, ?_, b * b', ?_, mul_ne_zero hb1 hbPrimeNe2,
       mul_ne_zero hb2 hb2', ?_⟩
     · refine Submodule.add_mem _ ?_ ?_
       · rw [pow_add]

@@ -74,13 +74,13 @@ theorem cofactor_mul_kernel_coord_eq {R : Type} [CommRing R] {n : ℕ} (imported
     · simp [hA, Matrix.mulVec, dotProduct, hWitness r, Pi.single_apply, Fin.succ_ne_zero]
   have h := congrArg (fun u => (A.adjugate.mulVec u) k) hAv
   simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at h
-  have hUpdate : A.updateRow 0 (Pi.single k 1) =
+  have hUpdateRowEq : A.updateRow 0 (Pi.single k 1) =
       Matrix.of (Fin.cons (Pi.single k 1) importedIteratedJumpAckermannBound : Fin (n + 1) → Fin (n + 1) → R) := by
     ext r l
     refine Fin.cases ?_ (fun r => ?_) r
     · simp
     · simp [hA, Matrix.updateRow_ne (Fin.succ_ne_zero r)]
-  rw [← hUpdate, ← Matrix.adjugate_apply]
+  rw [← hUpdateRowEq, ← Matrix.adjugate_apply]
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply, mul_comm] using h
 
 theorem det_normalized_derivative_rows {R : Type} [CommRing R] {n : ℕ} (z : Fin (n + 2) → R)
@@ -121,7 +121,7 @@ theorem det_derivative_scaling_matrix {R : Type} [CommRing R] {n : ℕ} (c : R) 
     (Matrix.of (Fin.cons (Pi.single 0 1) (Fin.cons (c • Pi.single 1 1)
       fun a => d a • Pi.single 1 1 + c • Pi.single a.succ.succ 1) : Fin (n + 2) → Fin (n + 2) → R)).det =
       c ^ (n + 1) := by
-  have hBase4 : ∀ l : Fin (n + 1), Fin.succ l = 1 ↔ l = 0 := fun l => by
+  have hSuccEqOne : ∀ l : Fin (n + 1), Fin.succ l = 1 ↔ l = 0 := fun l => by
     rw [← Fin.succ_zero_eq_one, Fin.succ_inj]
   have e1 : (Matrix.of fun r l => (Fin.cons (c • Pi.single 1 1)
       fun a => d a • Pi.single 1 1 + c • Pi.single a.succ.succ 1 : Fin (n + 1) → Fin (n + 2) → R) r
@@ -130,8 +130,8 @@ theorem det_derivative_scaling_matrix {R : Type} [CommRing R] {n : ℕ} (c : R) 
         Fin (n + 1) → Fin (n + 1) → R) := by
     ext r l
     refine Fin.cases ?_ (fun a => ?_) r
-    · simp [Pi.single_apply, hBase4]
-    · simp [Pi.single_apply, hBase4, Fin.succ_inj]
+    · simp [Pi.single_apply, hSuccEqOne]
+    · simp [Pi.single_apply, hSuccEqOne, Fin.succ_inj]
   have e2 : (Matrix.of fun (a : Fin n) (l : Fin n) =>
       (d a • Pi.single 0 1 + c • Pi.single a.succ 1 : Fin (n + 1) → R) ((0 : Fin (n + 1)).succAbove l)) =
       c • (1 : Matrix (Fin n) (Fin n) R) := by
@@ -144,7 +144,7 @@ theorem det_derivative_scaling_matrix {R : Type} [CommRing R] {n : ℕ} (c : R) 
 theorem exists_alg_closure_map_killing_prime {K R : Type} [Field K] [NumberField K] [CommRing R] [Algebra ℚ R]
     [Algebra.FiniteType ℚ R] (ιR : K →+* R) (p : Ideal R) [hp : p.IsPrime] :
     ∃ ψ : R →+* AlgebraicClosure K, ψ.comp ιR = algebraMap K (AlgebraicClosure K) ∧ ∀ r ∈ p, ψ r = 0 := by
-  obtain ⟨m, hm, hpPow⟩ := Ideal.exists_le_maximal p hp.ne_top
+  obtain ⟨m, hm, hpLe⟩ := Ideal.exists_le_maximal p hp.ne_top
   letI : Field (R ⧸ m) := Ideal.Quotient.field m
   haveI : Algebra.FiniteType ℚ (R ⧸ m) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ ℚ m) (Ideal.Quotient.mkₐ_surjective ℚ m)
@@ -157,7 +157,7 @@ theorem exists_alg_closure_map_killing_prime {K R : Type} [Field K] [NumberField
   refine ⟨φ.toRingHom.comp (Ideal.Quotient.mk m), ?_, fun r hr => ?_⟩
   · ext c
     exact φ.commutes c
-  · simp [Ideal.Quotient.eq_zero_iff_mem.mpr (hpPow hr)]
+  · simp [Ideal.Quotient.eq_zero_iff_mem.mpr (hpLe hr)]
 
 theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms := by
   intro K _ _ P N F X hN hF hsmooth i b q
@@ -171,13 +171,13 @@ theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms :=
     exact right_ne_zero_of_mul h
   have hγ_ne : ∀ c, X.ι (X.γ c) ≠ 0 := fun c => left_ne_zero_of_mul (X.hXOneOrVar c ▸ P.x_ne c)
   obtain ⟨c0, hc0⟩ : ∃ c0, c0 = X.z (X.e b) := ⟨_, rfl⟩
-  have hConstCoeffNeZero : c0 ≠ 0 := hc0 ▸ hZNeZero2 _
+  have hc0NeZero : c0 ≠ 0 := hc0 ▸ hZNeZero2 _
   obtain ⟨w, hw⟩ : ∃ w : Fin (P.n + 2) → P.K, ∀ l, w l = X.z l / c0 := ⟨_, fun _ => rfl⟩
   have hzw : ∀ l, X.z l = c0 * w l := fun l => by rw [hw]; field_simp
-  have hZEq6 : X.z = fun l => c0 * w l := funext hzw
-  have hWPos2 : w (X.e b) = 1 := by rw [hw, ← hc0]; exact div_self hConstCoeffNeZero
+  have hzEq : X.z = fun l => c0 * w l := funext hzw
+  have hwOne : w (X.e b) = 1 := by rw [hw, ← hc0]; exact div_self hc0NeZero
   have hw0 : w 0 = c0⁻¹ := by rw [hw, X.z_zero, one_div]
-  have hMemBall : ∀ l, w l ∈ P.chart2 b := by
+  have hwMem : ∀ l, w l ∈ P.chart2 b := by
     intro l
     obtain ⟨c, hc⟩ := X.jet_block_map_eq_top l
     have h1 : P.x c / P.x b ∈ P.chart2 b := Algebra.subset_adjoin ⟨c, rfl⟩
@@ -190,166 +190,166 @@ theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms :=
   haveI : Algebra.FiniteType ℚ (P.chart2 b) :=
     (Subalgebra.fg_iff_finiteType _).mp ⟨Finset.univ.image (fun i => P.x i / P.x b), by simp [Pair.chart2]⟩
   let ιR : K →+* P.chart2 b := X.ι.codRestrict (P.chart2 b) (X.algebra_map_mem_gen_of_primitive_element b)
-  let wR : Fin (P.n + 2) → P.chart2 b := fun l => ⟨w l, hMemBall l⟩
-  have hVal2 : ∀ p : MvPolynomial (Fin (P.n + 2)) K, ((eval₂ ιR wR p : P.chart2 b) : P.K) = eval₂ X.ι w p := by
+  let chartPoint : Fin (P.n + 2) → P.chart2 b := fun l => ⟨w l, hwMem l⟩
+  have hEvalCoe : ∀ p : MvPolynomial (Fin (P.n + 2)) K, ((eval₂ ιR chartPoint p : P.chart2 b) : P.K) = eval₂ X.ι w p := by
     intro p
     have h1 : ((P.chart2 b).val.toRingHom).comp ιR = X.ι := RingHom.ext fun _ => rfl
-    have h2 : (P.chart2 b).val.toRingHom ∘ wR = w := rfl
-    have := MvPolynomial.eval₂_comp_left ((P.chart2 b).val.toRingHom) ιR wR p
+    have h2 : (P.chart2 b).val.toRingHom ∘ chartPoint = w := rfl
+    have := MvPolynomial.eval₂_comp_left ((P.chart2 b).val.toRingHom) ιR chartPoint p
     rw [h1, h2] at this
     exact this
-  have hW6 : wR (X.e b) = 1 := Subtype.ext (by simp [wR, hWPos2])
-  have hFAux4 : eval₂ X.ι X.z F = 0 := (X.generic2 _ F hF).mpr dvd_rfl
-  have hComm : eval₂ X.ι w F = 0 := by
+  have hwROne : chartPoint (X.e b) = 1 := Subtype.ext (by simp [chartPoint, hwOne])
+  have hFzZero : eval₂ X.ι X.z F = 0 := (X.generic2 _ F hF).mpr dvd_rfl
+  have hFwZero : eval₂ X.ι w F = 0 := by
     have h := eval2_homogeneous_mul hF X.ι c0 w
-    rw [← hZEq6, hFAux4] at h
-    exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ hConstCoeffNeZero)
-  have hEulerSumZero : ∑ l, wR l * eval₂ ιR wR (pderiv l F) = 0 := by
-    have h := congrArg (eval₂Hom ιR wR) hF.sum_X_mul_pderiv
+    rw [← hzEq, hFzZero] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ hc0NeZero)
+  have hEulerSumZero : ∑ l, chartPoint l * eval₂ ιR chartPoint (pderiv l F) = 0 := by
+    have h := congrArg (eval₂Hom ιR chartPoint) hF.sum_X_mul_pderiv
     simp only [map_sum, map_mul, map_nsmul, coe_eval₂Hom, eval₂_X] at h
     refine h.trans ?_
-    have : eval₂ ιR wR F = 0 := Subtype.ext (by rw [hVal2]; exact hComm)
+    have : eval₂ ιR chartPoint F = 0 := Subtype.ext (by rw [hEvalCoe]; exact hFwZero)
     rw [this, smul_zero]
-  obtain ⟨j, hj, hjValLeOne⟩ : ∃ j, j ≠ X.e b ∧ eval₂ ιR wR (pderiv j F) ∉ q.asIdeal := by
+  obtain ⟨j, hj, hDerivNotMem⟩ : ∃ j, j ≠ X.e b ∧ eval₂ ιR chartPoint (pderiv j F) ∉ q.asIdeal := by
     by_contra hcon
     push_neg at hcon
-    have imported_bound_spec : ∀ l, eval₂ ιR wR (pderiv l F) ∈ q.asIdeal := by
+    have hDerivMem : ∀ l, eval₂ ιR chartPoint (pderiv l F) ∈ q.asIdeal := by
       intro l
       rcases eq_or_ne l (X.e b) with rfl | hl
       · have hsum := hEulerSumZero
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (X.e b)), hW6, one_mul] at hsum
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (X.e b)), hwROne, one_mul] at hsum
         rw [eq_neg_of_add_eq_zero_left hsum]
         exact q.asIdeal.neg_mem_iff.mpr (q.asIdeal.sum_mem fun l' hl' =>
           q.asIdeal.mul_mem_left _ (hcon l' (Finset.ne_of_mem_erase hl')))
       · exact hcon l hl
-    obtain ⟨ψ, hCompEq13, hPsiLift2⟩ := exists_alg_closure_map_killing_prime ιR q.asIdeal
-    have hPoint4 := hsmooth (fun l => ψ (wR l)) (fun l => by
-      rw [aeval_def, ← hCompEq13]
-      exact (MvPolynomial.eval₂_comp_left ψ ιR wR (pderiv l F)).symm.trans (hPsiLift2 _ (imported_bound_spec l)))
-    have := congrFun hPoint4 (X.e b)
-    simp only [hW6, map_one, Pi.zero_apply] at this
+    obtain ⟨ψ, hPsiKernel, hPsiSpec⟩ := exists_alg_closure_map_killing_prime ιR q.asIdeal
+    have hPoint := hsmooth (fun l => ψ (chartPoint l)) (fun l => by
+      rw [aeval_def, ← hPsiKernel]
+      exact (MvPolynomial.eval₂_comp_left ψ ιR chartPoint (pderiv l F)).symm.trans (hPsiSpec _ (hDerivMem l)))
+    have := congrFun hPoint (X.e b)
+    simp only [hwROne, map_one, Pi.zero_apply] at this
     exact one_ne_zero this
-  obtain ⟨pivotIndex, hPivotNeZero⟩ := Fin.exists_succAbove_eq hj.symm
+  obtain ⟨preIndex, hSuccAbove⟩ := Fin.exists_succAbove_eq hj.symm
   have hPartialNeZero : eval₂ X.ι w (pderiv j F) ≠ 0 := by
     intro h0
-    apply hjValLeOne
-    have : eval₂ ιR wR (pderiv j F) = 0 := Subtype.ext (by rw [hVal2]; exact h0)
+    apply hDerivNotMem
+    have : eval₂ ιR chartPoint (pderiv j F) = 0 := Subtype.ext (by rw [hEvalCoe]; exact h0)
     rw [this]
     exact q.asIdeal.zero_mem
-  have hqLower : (1 : P.chart2 b) ∉ q.asIdeal := (Ideal.ne_top_iff_one _).mp q.isPrime.ne_top
-  let σ : Fin P.n → Fin (P.n + 2) := fun c => j.succAbove (pivotIndex.succAbove c)
-  let adjusted : Fin P.n → P.chart2 b := fun c => if wR (σ c) ∈ q.asIdeal then wR (σ c) + 1 else wR (σ c)
-  have hContainment : ∀ c, adjusted c ∉ q.asIdeal := by
+  have hOneNotMem : (1 : P.chart2 b) ∉ q.asIdeal := (Ideal.ne_top_iff_one _).mp q.isPrime.ne_top
+  let σ : Fin P.n → Fin (P.n + 2) := fun c => j.succAbove (preIndex.succAbove c)
+  let adjusted : Fin P.n → P.chart2 b := fun c => if chartPoint (σ c) ∈ q.asIdeal then chartPoint (σ c) + 1 else chartPoint (σ c)
+  have hAdjustedNotMem : ∀ c, adjusted c ∉ q.asIdeal := by
     intro c
-    by_cases h : wR (σ c) ∈ q.asIdeal
+    by_cases h : chartPoint (σ c) ∈ q.asIdeal
     · simp only [adjusted, if_pos h]
       intro h'
-      exact hqLower (by simpa using q.asIdeal.sub_mem h' h)
+      exact hOneNotMem (by simpa using q.asIdeal.sub_mem h' h)
     · simpa [adjusted, if_neg h] using h
   let U : Fin P.n → P.K := fun c => (adjusted c : P.K)
-  have hNeZero8 : ∀ c, U c ≠ 0 := fun c h => hContainment c (by
+  have hUNeZero : ∀ c, U c ≠ 0 := fun c h => hAdjustedNotMem c (by
     have : adjusted c = 0 := Subtype.ext h
     rw [this]
     exact q.asIdeal.zero_mem)
-  have hUProp : ∀ a c, P.shiftDerivation a (U c) = P.shiftDerivation a (w (σ c)) := by
+  have hDerivEq : ∀ a c, P.shiftDerivation a (U c) = P.shiftDerivation a (w (σ c)) := by
     intro a c
-    by_cases h : wR (σ c) ∈ q.asIdeal <;> simp [U, adjusted, h, wR, Derivation.map_one_eq_zero]
-  have hInvPos2 : ∀ a c, P.shiftDerivation a (X.ι c) = 0 := fun a c => derivation_number_field_map_eq_zero _ _ _
-  have hStrict2 : ∀ r, ∑ l, (Fin.cons X.z (fun a l => P.shiftDerivation a (X.z l)) : Fin (P.n + 1) → Fin (P.n + 2) → P.K) r l *
+    by_cases h : chartPoint (σ c) ∈ q.asIdeal <;> simp [U, adjusted, h, chartPoint, Derivation.map_one_eq_zero]
+  have hDerivConst : ∀ a c, P.shiftDerivation a (X.ι c) = 0 := fun a c => derivation_number_field_map_eq_zero _ _ _
+  have hRowSum : ∀ r, ∑ l, (Fin.cons X.z (fun a l => P.shiftDerivation a (X.z l)) : Fin (P.n + 1) → Fin (P.n + 2) → P.K) r l *
       eval₂ X.ι X.z (pderiv l F) = 0 := by
     intro r
     refine Fin.cases ?_ (fun a => ?_) r
     · have h := congrArg (eval₂Hom X.ι X.z) hF.sum_X_mul_pderiv
       simp only [map_sum, map_mul, map_nsmul, coe_eval₂Hom, eval₂_X] at h
-      simpa [hFAux4] using h
-    · have h := derivation_eval2 (P.shiftDerivation a) X.ι (hInvPos2 a) X.z F
-      rw [hFAux4, map_zero] at h
+      simpa [hFzZero] using h
+    · have h := derivation_eval2 (P.shiftDerivation a) X.ι (hDerivConst a) X.z F
+      rw [hFzZero, map_zero] at h
       simpa [mul_comm] using h.symm
   have hadj := cofactor_mul_kernel_coord_eq (Fin.cons X.z (fun a l => P.shiftDerivation a (X.z l)))
-    (fun l => eval₂ X.ι X.z (pderiv l F)) hStrict2 j (Fin.last _)
-  have hDetLe2 := det_normalized_derivative_rows X.z (fun a l => P.shiftDerivation a (X.z l)) X.z_zero
+    (fun l => eval₂ X.ι X.z (pderiv l F)) hRowSum j (Fin.last _)
+  have hDetZRel := det_normalized_derivative_rows X.z (fun a l => P.shiftDerivation a (X.z l)) X.z_zero
     (fun a => by rw [X.z_zero]; exact Derivation.map_one_eq_zero _) (fun a c => X.dual c a)
-  have hLProperty := scaled_derivative_matrix_factorization (Pi.single j 1) X.z w (fun a l => P.shiftDerivation a (X.z l)) (fun a l => P.shiftDerivation a (w l)) c0
+  have hDetRel := scaled_derivative_matrix_factorization (Pi.single j 1) X.z w (fun a l => P.shiftDerivation a (X.z l)) (fun a l => P.shiftDerivation a (w l)) c0
     (fun a => P.shiftDerivation a c0) hzw (fun a l => by rw [hzw l, Derivation.leibniz, smul_eq_mul, smul_eq_mul]; ring)
-  have hDetRelation := det_derivative_scaling_matrix c0 (fun a => P.shiftDerivation a c0)
+  have hDetConst := det_derivative_scaling_matrix c0 (fun a => P.shiftDerivation a c0)
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = (Matrix.of fun a c => P.shiftDerivation a (w (σ c))).det := ⟨_, rfl⟩
-  have hDetSpec : (Matrix.of (Fin.cons (Pi.single j 1) (Fin.cons w fun a l => P.shiftDerivation a (w l)) :
-      Fin (P.n + 2) → Fin (P.n + 2) → P.K)).det = (-1) ^ (j : ℕ) * ((-1) ^ (pivotIndex : ℕ) * Δ) := by
-    rw [det_cons_single_row, det_of_unit_column _ pivotIndex, hΔ, mul_one]
+  have hMatrixEq : (Matrix.of (Fin.cons (Pi.single j 1) (Fin.cons w fun a l => P.shiftDerivation a (w l)) :
+      Fin (P.n + 2) → Fin (P.n + 2) → P.K)).det = (-1) ^ (j : ℕ) * ((-1) ^ (preIndex : ℕ) * Δ) := by
+    rw [det_cons_single_row, det_of_unit_column _ preIndex, hΔ, mul_one]
     · congr 3
-    · simp [hPivotNeZero, hWPos2]
+    · simp [hSuccAbove, hwOne]
     · intro a
-      simp [hPivotNeZero, hWPos2, Derivation.map_one_eq_zero]
-  have hJRel : P.logJacobian2 U = (∏ c, U c)⁻¹ * Δ := by
+      simp [hSuccAbove, hwOne, Derivation.map_one_eq_zero]
+  have hWronskEq : P.logJacobian2 U = (∏ c, U c)⁻¹ * Δ := by
     rw [hΔ, ← Matrix.det_transpose, ← Finset.prod_inv_distrib, ← Matrix.det_mul_column]
     unfold Pair.logJacobian2
     congr 1
     ext c a
-    simp [hUProp, div_eq_inv_mul]
-  have hvAux4 : eval₂ X.ι X.z (pderiv j F) = c0 ^ (P.n + 2 + k) * eval₂ X.ι w (pderiv j F) := by
+    simp [hDerivEq, div_eq_inv_mul]
+  have hDerivScale : eval₂ X.ι X.z (pderiv j F) = c0 ^ (P.n + 2 + k) * eval₂ X.ι w (pderiv j F) := by
     have h := eval2_homogeneous_mul (hF.pderiv (i := j)) X.ι c0 w
-    rw [← hZEq6, show P.n + 3 + k - 1 = P.n + 2 + k by omega] at h
+    rw [← hzEq, show P.n + 3 + k - 1 = P.n + 2 + k by omega] at h
     exact h
-  have hAux : (-1 : P.K) ^ (P.n + 1) * eval₂ X.ι X.z (pderiv j F) =
-      c0 ^ (P.n + 1) * ((-1) ^ (j : ℕ) * ((-1) ^ (pivotIndex : ℕ) * Δ)) * eval₂ X.ι X.z (pderiv (Fin.last _) F) := by
+  have hSignedDeriv : (-1 : P.K) ^ (P.n + 1) * eval₂ X.ι X.z (pderiv j F) =
+      c0 ^ (P.n + 1) * ((-1) ^ (j : ℕ) * ((-1) ^ (preIndex : ℕ) * Δ)) * eval₂ X.ι X.z (pderiv (Fin.last _) F) := by
     have h := hadj
-    rw [hDetLe2, hLProperty, Matrix.det_mul, hDetRelation, hDetSpec] at h
+    rw [hDetZRel, hDetRel, Matrix.det_mul, hDetConst, hMatrixEq] at h
     linear_combination h
-  have hEvalEq : eval₂ X.ι X.z (pderiv (Fin.last _) F) ≠ 0 := by
+  have hLastDerivNeZero : eval₂ X.ι X.z (pderiv (Fin.last _) F) ≠ 0 := by
     intro h0
-    rw [h0, mul_zero, hvAux4] at hAux
-    have : c0 ^ (P.n + 2 + k) * eval₂ X.ι w (pderiv j F) = 0 := by simpa using hAux
-    exact mul_ne_zero (pow_ne_zero _ hConstCoeffNeZero) hPartialNeZero this
+    rw [h0, mul_zero, hDerivScale] at hSignedDeriv
+    have : c0 ^ (P.n + 2 + k) * eval₂ X.ι w (pderiv j F) = 0 := by simpa using hSignedDeriv
+    exact mul_ne_zero (pow_ne_zero _ hc0NeZero) hPartialNeZero this
   have hsq : ∀ m : ℕ, ((-1 : P.K) ^ m) * (-1) ^ m = 1 := fun m => by rw [← mul_pow]; norm_num
-  obtain ⟨ε, hε⟩ : ∃ ε : P.K, ε = (-1) ^ (P.n + 1) * (-1) ^ (j : ℕ) * (-1) ^ (pivotIndex : ℕ) := ⟨_, rfl⟩
-  have hEpsLe6 : ε * ε = 1 := by
+  obtain ⟨ε, hε⟩ : ∃ ε : P.K, ε = (-1) ^ (P.n + 1) * (-1) ^ (j : ℕ) * (-1) ^ (preIndex : ℕ) := ⟨_, rfl⟩
+  have hEpsSq : ε * ε = 1 := by
     rw [hε]
-    linear_combination ((-1 : P.K) ^ (j : ℕ) * (-1) ^ (j : ℕ) * (-1) ^ (pivotIndex : ℕ) * (-1) ^ (pivotIndex : ℕ)) * hsq (P.n + 1) +
-      ((-1 : P.K) ^ (pivotIndex : ℕ) * (-1) ^ (pivotIndex : ℕ)) * hsq j + hsq pivotIndex
-  have hε_ne : ε ≠ 0 := fun h => by simp [h] at hEpsLe6
+    linear_combination ((-1 : P.K) ^ (j : ℕ) * (-1) ^ (j : ℕ) * (-1) ^ (preIndex : ℕ) * (-1) ^ (preIndex : ℕ)) * hsq (P.n + 1) +
+      ((-1 : P.K) ^ (preIndex : ℕ) * (-1) ^ (preIndex : ℕ)) * hsq j + hsq preIndex
+  have hε_ne : ε ≠ 0 := fun h => by simp [h] at hEpsSq
   have hPartialIdentity : Δ * eval₂ X.ι X.z (pderiv (Fin.last _) F) = ε * c0 ^ (k + 1) * eval₂ X.ι w (pderiv j F) := by
-    apply mul_left_cancel₀ (pow_ne_zero (P.n + 1) hConstCoeffNeZero)
+    apply mul_left_cancel₀ (pow_ne_zero (P.n + 1) hc0NeZero)
     rw [hε]
-    linear_combination (-((-1 : P.K) ^ (j : ℕ) * (-1) ^ (pivotIndex : ℕ))) * hAux +
-      ((-1 : P.K) ^ (P.n + 1) * (-1) ^ (j : ℕ) * (-1) ^ (pivotIndex : ℕ)) * hvAux4 -
+    linear_combination (-((-1 : P.K) ^ (j : ℕ) * (-1) ^ (preIndex : ℕ))) * hSignedDeriv +
+      ((-1 : P.K) ^ (P.n + 1) * (-1) ^ (j : ℕ) * (-1) ^ (preIndex : ℕ)) * hDerivScale -
       (c0 ^ (P.n + 1) * Δ * eval₂ X.ι X.z (pderiv (Fin.last _) F)) * hsq j -
-      (c0 ^ (P.n + 1) * Δ * eval₂ X.ι X.z (pderiv (Fin.last _) F) * ((-1 : P.K) ^ (j : ℕ)) ^ 2) * hsq pivotIndex
+      (c0 ^ (P.n + 1) * Δ * eval₂ X.ι X.z (pderiv (Fin.last _) F) * ((-1 : P.K) ^ (j : ℕ)) ^ 2) * hsq preIndex
   have hneg : ∀ m : ℕ, ((-1 : P.K) ^ m) ∈ P.chart2 b := fun m =>
     Subalgebra.pow_mem _ (Subalgebra.neg_mem _ (Subalgebra.one_mem _)) m
-  have hUNondegenerate : ∀ c, (adjusted c : P.K) * (U c)⁻¹ = 1 := fun c => mul_inv_cancel₀ (hNeZero8 c)
-  have hP : (∏ c, U c) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun c _ => hNeZero8 c
+  have hMulInv : ∀ c, (adjusted c : P.K) * (U c)⁻¹ = 1 := fun c => mul_inv_cancel₀ (hUNeZero c)
+  have hP : (∏ c, U c) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun c _ => hUNeZero c
   refine ⟨1, fun _ => w i * w 0 ^ k * (∏ c, U c) / (ε * eval₂ X.ι w (pderiv j F)), fun _ _ => U, ?_, ?_, ?_⟩
   · intro _
     unfold Pair.RegularAt2
-    refine ⟨eval₂ ιR wR (pderiv j F), hjValLeOne, ?_⟩
-    rw [hVal2]
+    refine ⟨eval₂ ιR chartPoint (pderiv j F), hDerivNotMem, ?_⟩
+    rw [hEvalCoe]
     have : eval₂ X.ι w (pderiv j F) * (w i * w 0 ^ k * (∏ c, U c) / (ε * eval₂ X.ι w (pderiv j F))) =
         w i * w 0 ^ k * (∏ c, U c) * ε := by
-      rw [div_eq_mul_inv, mul_inv, inv_eq_of_mul_eq_one_right hEpsLe6]
+      rw [div_eq_mul_inv, mul_inv, inv_eq_of_mul_eq_one_right hEpsSq]
       field_simp <;> ring
     rw [this]
-    refine Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (hMemBall i)
-      (Subalgebra.pow_mem _ (hMemBall 0) _)) (Subalgebra.prod_mem _ fun c _ => (adjusted c).2)) ?_
+    refine Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (hwMem i)
+      (Subalgebra.pow_mem _ (hwMem 0) _)) (Subalgebra.prod_mem _ fun c _ => (adjusted c).2)) ?_
     rw [hε]
     exact Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (hneg _) (hneg _)) (hneg _)
   · intro _ _ c
     show P.UnitOff2 b q (U c)
     unfold Pair.UnitOff2 Pair.RegularAt2
-    refine ⟨hNeZero8 c, fun j' => ⟨0, ⟨1, hqLower, ?_⟩, ⟨adjusted c, hContainment c, ?_⟩⟩⟩
+    refine ⟨hUNeZero c, fun j' => ⟨0, ⟨1, hOneNotMem, ?_⟩, ⟨adjusted c, hAdjustedNotMem c, ?_⟩⟩⟩
     · rw [pow_zero, one_mul]
       exact Subalgebra.mul_mem _ (1 : P.chart2 b).2 (adjusted c).2
-    · simp only [pow_zero, one_mul, hUNondegenerate]
+    · simp only [pow_zero, one_mul, hMulInv]
       exact Subalgebra.one_mem _
   · simp only [pow_zero, div_one, Finset.univ_unique, Finset.sum_singleton, Finset.prod_singleton]
-    rw [hJRel, hzw i, hw0, div_eq_iff hEvalEq]
+    rw [hWronskEq, hzw i, hw0, div_eq_iff hLastDerivNeZero]
     have e1 : c0⁻¹ ^ k * c0 ^ (k + 1) = c0 := by
-      rw [inv_pow, pow_succ, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hConstCoeffNeZero), one_mul]
+      rw [inv_pow, pow_succ, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hc0NeZero), one_mul]
     have e2 : (∏ c, U c) * (∏ c, U c)⁻¹ = 1 := mul_inv_cancel₀ hP
-    have e3 : (ε * eval₂ X.ι w (pderiv j F))⁻¹ * (ε * eval₂ X.ι w (pderiv j F)) = 1 :=
+    have hInvMul : (ε * eval₂ X.ι w (pderiv j F))⁻¹ * (ε * eval₂ X.ι w (pderiv j F)) = 1 :=
       inv_mul_cancel₀ (mul_ne_zero hε_ne hPartialNeZero)
     calc c0 * w i = w i * (c0⁻¹ ^ k * c0 ^ (k + 1)) * ((∏ c, U c) * (∏ c, U c)⁻¹) *
           ((ε * eval₂ X.ι w (pderiv j F))⁻¹ * (ε * eval₂ X.ι w (pderiv j F))) := by
-            rw [e1, e2, e3]; ring
+            rw [e1, e2, hInvMul]; ring
       _ = w i * c0⁻¹ ^ k * (∏ c, U c) / (ε * eval₂ X.ι w (pderiv j F)) * (∏ c, U c)⁻¹ *
           (ε * c0 ^ (k + 1) * eval₂ X.ι w (pderiv j F)) := by rw [div_eq_mul_inv]; ring
       _ = _ := by rw [← hPartialIdentity]; ring

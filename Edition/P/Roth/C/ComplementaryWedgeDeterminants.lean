@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix Function
 
-namespace ComplementaryWedges
+namespace ResidueBounds
 
 variable {K : Type} [Field K] {n k m : ℕ}
 
@@ -344,9 +344,9 @@ theorem linear_independent_wedges_of_subsets (h : k + m = n) {u : Fin n → Fin 
   · intro hS
     exact absurd (Finset.mem_univ S) hS
 
-end ComplementaryWedges
+end ResidueBounds
 
-open ComplementaryWedges in
+open ResidueBounds in
 theorem complementary_wedge_normal : ComplementaryWedgeNormal := by
   intro K _ _ n k hk u hu
   classical

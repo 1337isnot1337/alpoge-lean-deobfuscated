@@ -33,18 +33,18 @@ theorem partialShift_univ2 [Fintype 𝒜] [DecidableEq 𝒜] (f : (𝒜 → ℤ)
   simp [partialShift2, map_mem2]
 
 theorem partialShift_eq_of_not_mem_support [DecidableEq 𝒜] {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
+    (hVanishOutside : ∀ v, ∀ α ∉ s, f v α = 0)
     (Z : 𝒜 → IntegerObservable) (t : Finset 𝒜) (ω : SampleDomain) {β : 𝒜} (hβ : β ∉ s) : partialShift2 f Z t β ω = Z β ω := by
-  simp [partialShift2, hfNeZero2 _ β hβ]
+  simp [partialShift2, hVanishOutside _ β hβ]
 
 theorem partialShift_insert [DecidableEq 𝒜] {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hVanishOutside : ∀ v, ∀ α ∉ s, f v α = 0)
     (Z : 𝒜 → IntegerObservable) {a : 𝒜} {t : Finset 𝒜} (ha : a ∉ t) :
     partialShift2 f Z (insert a t) = Function.update (partialShift2 f Z t) a
       (fun ω => partialShift2 f Z t a ω + f (fun β => partialShift2 f Z t β ω) a) := by
   funext α ω
   have key : f (fun β => partialShift2 f Z t β ω) a = f (fun β => Z β ω) a :=
-    hDepends10 a fun β hβ => partialShift_eq_of_not_mem_support hfNeZero2 Z t ω hβ
+    hDepends10 a fun β hβ => partialShift_eq_of_not_mem_support hVanishOutside Z t ω hβ
   by_cases h : α = a
   · subst h
     simp only [Function.update_self]
@@ -53,19 +53,19 @@ theorem partialShift_insert [DecidableEq 𝒜] {s : Set 𝒜} {f : (𝒜 → ℤ
   · simp [partialShift2, h]
 
 theorem dependsOn_compl_singleton {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0) (a : 𝒜) :
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hVanishOutside : ∀ v, ∀ α ∉ s, f v α = 0) (a : 𝒜) :
     DependsOn (fun v => f v a) ({a}ᶜ : Set 𝒜) := by
   by_cases ha : a ∈ s
   · refine (hDepends10 a).mono fun β hβ => ?_
     rintro rfl
     exact hβ ha
   · intro v w _
-    simp only [hfNeZero2 v a ha, hfNeZero2 w a ha]
+    simp only [hVanishOutside v a ha, hVanishOutside w a ha]
 
 theorem profile_partialShift [Fintype 𝒜] [DecidableEq 𝒜] (hAdd : profileBoundedCoordinateShift) {Z : 𝒜 → IntegerObservable} {z : 𝒜 → ℝ} {x : ℝ}
     (hDataZ : JointLawApproximation Z z 0)
     {s : Set 𝒜} {f : (𝒜 → ℤ) → 𝒜 → ℤ}
-    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hfNeZero2 : ∀ v, ∀ α ∉ s, f v α = 0)
+    (hDepends10 : ∀ α, DependsOn (fun v => f v α) sᶜ) (hVanishOutside : ∀ v, ∀ α ∉ s, f v α = 0)
     (hMeasurable2 : ∀ v : 𝒜 → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (z β)) →
       ∀ α, |(f v α : ℝ)| ≤ Real.exp (z α - x))
     (t : Finset 𝒜) : JointLawApproximation (partialShift2 f Z t) z (t.card * (2 * Real.exp (-x))) := by
@@ -73,8 +73,8 @@ theorem profile_partialShift [Fintype 𝒜] [DecidableEq 𝒜] (hAdd : profileBo
   | empty => simpa [partialShift_empty] using hDataZ
   | insert a t ha ih =>
     have h := hAdd (partialShift2 f Z t) z _ ih a (fun v => f v a)
-      (dependsOn_compl_singleton hDepends10 hfNeZero2 a) (Real.exp (z a - x)) fun v hWitness => hMeasurable2 v hWitness a
-    rw [← partialShift_insert hDepends10 hfNeZero2 Z ha] at h
+      (dependsOn_compl_singleton hDepends10 hVanishOutside a) (Real.exp (z a - x)) fun v hWitness => hMeasurable2 v hWitness a
+    rw [← partialShift_insert hDepends10 hVanishOutside Z ha] at h
     have e : 2 * Real.exp (z a - x) / Real.exp (z a) = 2 * Real.exp (-x) := by
       rw [mul_div_assoc, ← Real.exp_sub]
       congr 2
@@ -118,7 +118,7 @@ theorem coordinate_shift_profile_estimates : CoordinateShiftProfileReduction := 
   obtain ⟨-, -, -, -, -, -, hAdd, -, -, -, -, -, -, -, hRule, hRuleNext, -, -, -, -, -, -, -, -, -, -, -,
     -, -, hExtend8⟩ := ArithmeticCore.E.witt_coordinate_laws
   intro 𝒜 _ _ Z z x hDataZ
-  refine ⟨fun {A} {n} S hx => ?_, fun s f hDepends10 hfNeZero2 hMeasurable2 => ?_⟩
+  refine ⟨fun {A} {n} S hx => ?_, fun s f hDepends10 hVanishOutside hMeasurable2 => ?_⟩
   · intro P hP
     have hp : 0 < (P.1 : ℕ) := P.1.2.pos
     have hR := hRule Z z 0 hDataZ (fun _ => (P.1 : ℕ) ^ n) fun _ => Nat.one_le_pow _ _ hp
@@ -128,7 +128,7 @@ theorem coordinate_shift_profile_estimates : CoordinateShiftProfileReduction := 
       rw [zero_add]
       exact sum_scaled_exp_ratio_le hx (nat_pow_le_exp_of_log_le hp (S.hP P hP).2 n)
     exact hRuleNext _ Z _ hDataZ.1 hR'
-  · obtain ⟨g, hg⟩ := hExtend8 Z _ z 0 _ hDataZ (profile_partialShift hAdd hDataZ hDepends10 hfNeZero2 hMeasurable2 Finset.univ)
+  · obtain ⟨g, hg⟩ := hExtend8 Z _ z 0 _ hDataZ (profile_partialShift hAdd hDataZ hDepends10 hVanishOutside hMeasurable2 Finset.univ)
     refine ⟨g, ?_⟩
     rw [partialShift_univ2] at hg
     unfold IsAdapted at hg ⊢
@@ -220,7 +220,7 @@ theorem tv_scaled_sum_uniform_le (z z₁ x : ℝ) {u : ℕ} (hu : 0 < u) (hx : 0
     exact exp_div_exp_le_exp_neg h₁
   have hUDivExpLe : (u : ℝ) / Real.exp z ≤ Real.exp (-x) :=
     (div_le_div_of_nonneg_right hu_le (Real.exp_pos z).le).trans hExpRatioLe
-  have hExp : Real.exp (z - Real.log u) = Real.exp z / u := by
+  have hExpEq11 : Real.exp (z - Real.log u) = Real.exp z / u := by
     rw [Real.exp_sub, Real.exp_log hUCastPos]
   have hA : totalVariationDistance ((p.prod q).map sh) (p.prod q) ≤ 4 * Real.exp (-x) := by
     have h := tvDist_skew_prod_le p p q (fun v y => y + v / (u : ℤ)) {v : ℤ | Real.exp z₁ < |(v : ℝ)|}
@@ -229,7 +229,7 @@ theorem tv_scaled_sum_uniform_le (z z₁ x : ℝ) {u : ℕ} (hu : 0 < u) (hx : 0
       exact h
     · simp only [Set.mem_ofPred_eq, not_lt] at hWitness
       refine (tvDist_box_translate_le _ _).trans ?_
-      rw [hExp, div_div_eq_mul_div, mul_assoc, mul_comm (|_|) (u : ℝ)]
+      rw [hExpEq11, div_div_eq_mul_div, mul_assoc, mul_comm (|_|) (u : ℝ)]
       have hm := mul_abs_int_div_le v hu
       calc 2 * ((u : ℝ) * |((v / (u : ℤ) : ℤ) : ℝ)|) / Real.exp z ≤
             2 * (Real.exp z₁ + Real.exp z₁) / Real.exp z := by
@@ -412,8 +412,8 @@ private theorem logHouse_sub_int_le (hF : LogNormAndHouseBounds) {F : Type} [Fie
   obtain ⟨-, -, -, -, hneg, -, hint, -⟩ := hF (N : 𝓞 F) s
   obtain ⟨-, -, -, hNegProp, -⟩ := hF s (-(N : 𝓞 F))
   have hAbsNLeH : |(N : ℝ)| ≤ (H : ℝ) := by exact_mod_cast hN
-  have hExp : (H : ℝ) ≤ Real.exp H := by linarith [Real.add_one_le_exp (H : ℝ)]
-  have hN' := hint N H (Nat.cast_nonneg H) (hAbsNLeH.trans hExp)
+  have hExpEq11 : (H : ℝ) ≤ Real.exp H := by linarith [Real.add_one_le_exp (H : ℝ)]
+  have hN' := hint N H (Nat.cast_nonneg H) (hAbsNLeH.trans hExpEq11)
   rw [sub_eq_add_neg]
   linarith
 

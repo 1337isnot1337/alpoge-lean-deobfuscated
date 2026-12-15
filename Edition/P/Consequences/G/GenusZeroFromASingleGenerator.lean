@@ -69,25 +69,25 @@ private lemma finrank_degreeLT_succ (n : ℕ) : finrank ℚ (degreeLT ℚ (n + 1
 
 private lemma transcendental_of_simple_generator {s : K} (hK : IsCurveFunctionField ℚ K) (hs : ℚ⟮s⟯ = ⊤) :
     Transcendental ℚ s := by
-  obtain ⟨⟨t, ht, -⟩, hClosed4⟩ := hK
+  obtain ⟨⟨t, ht, -⟩, hNotAlg⟩ := hK
   intro halg
-  obtain ⟨c, hc⟩ := hClosed4 s halg
+  obtain ⟨c, hc⟩ := hNotAlg s halg
   have hbot : ℚ⟮s⟯ = ⊥ := adjoin_simple_eq_bot_iff.mpr (hc ▸ IntermediateField.algebraMap_mem _ c)
   have htop : t ∈ (⊥ : IntermediateField ℚ K) := hbot ▸ hs ▸ mem_top
   obtain ⟨d, rfl⟩ := mem_bot.mp htop
   exact ht (isAlgebraic_algebraMap d)
 
-theorem genus_zero_of_pole_dimension_formula (pairing_curve_input : PoleSpaceDimensionFormula) : SimpleGeneratorImpliesGenusZero := by
+theorem genus_zero_of_pole_dimension_formula (hPoleDim : PoleSpaceDimensionFormula) : SimpleGeneratorImpliesGenusZero := by
   intro K _ _ s hK hs
-  have hStepError := transcendental_of_simple_generator hK hs
-  obtain ⟨n₀, hn₀⟩ := pairing_curve_input ℚ K hK s hStepError
+  have hsTrans := transcendental_of_simple_generator hK hs
+  obtain ⟨n₀, hn₀⟩ := hPoleDim ℚ K hK s hsTrans
   set n := max n₀ (genus2 ℚ K) with hn
   have key := hn₀ n (le_max_left _ _) (poleBoundSubmodule s n) fun f => mem_poleBoundSubmodule_iff s f n
   rw [finrank_eq_one_iff_eq_top.mpr hs, mul_one] at key
   have hg : genus2 ℚ K ≤ n := le_max_right _ _
   have hpos : 0 < finrank ℚ (poleBoundSubmodule s n) := by omega
   have : FiniteDimensional ℚ (poleBoundSubmodule s n) := Module.finite_of_finrank_pos hpos
-  have hle := LinearMap.finrank_le_finrank_of_injective (poleSpaceEvaluation_injective hStepError n)
+  have hle := LinearMap.finrank_le_finrank_of_injective (poleSpaceEvaluation_injective hsTrans n)
   rw [finrank_degreeLT_succ] at hle
   omega
 

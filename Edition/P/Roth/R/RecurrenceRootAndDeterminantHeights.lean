@@ -53,7 +53,7 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
   classical
   unfold formHeight2 absoluteLogProjectiveHeight
   set y : Fin (n + 1) → K := Fin.cons 1 x with hy
-  have hStep13 : ∀ v : FinitePlace K, finiteNorm2 v y = 1 := by
+  have hFinOne : ∀ v : FinitePlace K, finiteNorm2 v y = 1 := by
     intro v
     unfold finiteNorm2
     apply le_antisymm
@@ -64,7 +64,7 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
       · simpa [y] using hfin v i
     · have hb : BddAbove (Set.range fun i => v (y i)) := (Set.finite_range _).bddAbove
       exact le_ciSup_of_le hb 0 (by simp [y])
-  have hNormBounds : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w y ∧ infiniteNorm2 w y ≤ B := by
+  have hInfBound : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w y ∧ infiniteNorm2 w y ≤ B := by
     intro w
     unfold infiniteNorm2
     constructor
@@ -76,20 +76,20 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
       · simpa [y] using hB
       · simpa [y] using hinf w i
   have hfp : (∏ᶠ v : FinitePlace K, finiteNorm2 v y) = 1 := by
-    simp only [hStep13, finprod_one]
+    simp only [hFinOne, finprod_one]
   have hrel : relativeMultiplicativeHeight y ≤ B ^ Module.finrank ℚ K := by
     unfold relativeMultiplicativeHeight
     rw [hfp, mul_one, ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
-    have hnn : ∀ w : InfinitePlace K, 0 ≤ infiniteNorm2 w y := fun w => by linarith [(hNormBounds w).1]
+    have hnn : ∀ w : InfinitePlace K, 0 ≤ infiniteNorm2 w y := fun w => by linarith [(hInfBound w).1]
     gcongr with w hw <;>
-      first | exact (hNormBounds w).2 | exact hnn w | (intro i _; exact pow_nonneg (hnn i) _)
-  have hHeightPos2 : 0 < relativeMultiplicativeHeight y := by
+      first | exact (hInfBound w).2 | exact hnn w | (intro i _; exact pow_nonneg (hnn i) _)
+  have hHeightPos : 0 < relativeMultiplicativeHeight y := by
     unfold relativeMultiplicativeHeight
     rw [hfp, mul_one]
-    exact Finset.prod_pos (fun w _ => pow_pos (by linarith [(hNormBounds w).1]) _)
+    exact Finset.prod_pos (fun w _ => pow_pos (by linarith [(hInfBound w).1]) _)
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   rw [div_le_iff₀ hd]
-  calc Real.log (relativeMultiplicativeHeight y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos2 hrel
+  calc Real.log (relativeMultiplicativeHeight y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos hrel
     _ = Module.finrank ℚ K * Real.log B := Real.log_pow _ _
     _ = Real.log B * Module.finrank ℚ K := mul_comm _ _
 
@@ -152,15 +152,15 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
   classical
   obtain ⟨hrec, hsep, h0, ha, hu0⟩ := hu
   set f := recurrenceCharPoly2 a with hf
-  obtain ⟨hfm, hfDegree⟩ := recurrence_char_poly_monic_degree a
-  have hfNeZero2 : f ≠ 0 := hfm.ne_zero
+  obtain ⟨hfm, hfProp⟩ := recurrence_char_poly_monic_degree a
+  have hfNe : f ≠ 0 := hfm.ne_zero
   have hsplit : (f.map (algebraMap ℚ ℂ)).Splits := IsAlgClosed.splits _
   let M : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ (f.rootSet ℂ)
-  have hSAux5 : IsSplittingField ℚ M f := IntermediateField.adjoin_rootSet_isSplittingField hsplit
+  have hSplitField : IsSplittingField ℚ M f := IntermediateField.adjoin_rootSet_isSplittingField hsplit
   have : FiniteDimensional ℚ M := IsSplittingField.finiteDimensional M f
   have : NumberField M := NumberField.mk
-  have hcard : Fintype.card (f.rootSet ℂ) = k := (card_rootSet_eq_natDegree hsep hsplit).trans hfDegree
-  have hdeg : Module.finrank ℚ M ≤ k.factorial := by
+  have hcard : Fintype.card (f.rootSet ℂ) = k := (card_rootSet_eq_natDegree hsep hsplit).trans hfProp
+  have hFinrankLe : Module.finrank ℚ M ≤ k.factorial := by
     have : Fact ((f.map (algebraMap ℚ ℂ)).Splits) := ⟨hsplit⟩
     rw [(IsSplittingField.algEquiv M f).toLinearEquiv.finrank_eq,
       ← Polynomial.Gal.card_of_separable hsep]
@@ -169,46 +169,46 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
       _ = (Nat.card (f.rootSet ℂ)).factorial := Nat.card_perm
       _ = k.factorial := by rw [Nat.card_eq_fintype_card, hcard]
   let e : Fin k ≃ f.rootSet ℂ := (Fintype.equivFinOfCardEq hcard).symm
-  have hLeM2 : ∀ j, (e j : ℂ) ∈ M := fun j => IntermediateField.subset_adjoin ℚ _ (e j).2
-  let β : Fin k → M := fun j => ⟨e j, hLeM2 j⟩
-  have hRootPow2 : ∀ z ∈ f.rootSet ℂ, z ^ k = ∑ i : Fin k, (a i : ℂ) * z ^ (i : ℕ) := by
+  have heMem : ∀ j, (e j : ℂ) ∈ M := fun j => IntermediateField.subset_adjoin ℚ _ (e j).2
+  let β : Fin k → M := fun j => ⟨e j, heMem j⟩
+  have hRootPow : ∀ z ∈ f.rootSet ℂ, z ^ k = ∑ i : Fin k, (a i : ℂ) * z ^ (i : ℕ) := by
     intro z hz
     have h := (mem_rootSet.1 hz).2
     simp only [hf, recurrenceCharPoly2, map_intCast, aeval_sub, map_pow, aeval_X, map_sum,
       map_mul] at h
     exact sub_eq_zero.1 h
-  have hRoot5 : ∀ j, β j ^ k = ∑ i : Fin k, (a i : M) * β j ^ (i : ℕ) := by
+  have hBetaPow : ∀ j, β j ^ k = ∑ i : Fin k, (a i : M) * β j ^ (i : ℕ) := by
     intro j
     apply Subtype.ext
     push_cast
-    exact hRootPow2 _ (e j).2
+    exact hRootPow _ (e j).2
   have hinj : Function.Injective β := by
     intro i j h
     exact e.injective (Subtype.ext (congrArg (fun x : M => (x : ℂ)) h))
-  have hNonzero : ∀ j, β j ≠ 0 := by
+  have hBetaNe : ∀ j, β j ≠ 0 := by
     intro j hj
     have hz : (e j : ℂ) = 0 := congrArg Subtype.val hj
     have h := (mem_rootSet.1 (e j).2).2
     rw [hz, aeval_def, eval₂_at_zero] at h
     exact h0 ((algebraMap ℚ ℂ).injective (by simpa using h))
-  have hVal2 : ∀ x : M, ((aeval x f : M) : ℂ) = aeval (x : ℂ) f := fun x =>
+  have hAevalCast : ∀ x : M, ((aeval x f : M) : ℂ) = aeval (x : ℂ) f := fun x =>
     (Polynomial.aeval_algHom_apply (IntermediateField.val M) x f).symm
   have hrange : Set.range β = f.rootSet M := by
     ext x
     constructor
     · rintro ⟨j, rfl⟩
       rw [mem_rootSet]
-      refine ⟨hfNeZero2, ?_⟩
+      refine ⟨hfNe, ?_⟩
       apply Subtype.ext
-      rw [hVal2, IntermediateField.coe_zero]
+      rw [hAevalCast, IntermediateField.coe_zero]
       exact (mem_rootSet.1 (e j).2).2
     · intro hx
       rw [mem_rootSet] at hx
       have hxC : (x : ℂ) ∈ f.rootSet ℂ := by
         rw [mem_rootSet]
-        refine ⟨hfNeZero2, ?_⟩
+        refine ⟨hfNe, ?_⟩
         have h := congrArg Subtype.val hx.2
-        rwa [hVal2, IntermediateField.coe_zero] at h
+        rwa [hAevalCast, IntermediateField.coe_zero] at h
       refine ⟨e.symm ⟨x, hxC⟩, ?_⟩
       apply Subtype.ext
       simp [β]
@@ -222,53 +222,53 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
   let c : ℂ →ₐ[ℚ] ℂ := (starRingEnd ℂ).toRatAlgHom
   have hconj : ∀ x ∈ M, starRingEnd ℂ x ∈ M := by
     intro x hx
-    have hMapEq12 : M.map c ≤ M := by
+    have hMapLe : M.map c ≤ M := by
       change (IntermediateField.adjoin ℚ (f.rootSet ℂ)).map c ≤ _
       rw [IntermediateField.adjoin_map]
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨z, hz, rfl⟩
       apply IntermediateField.subset_adjoin
       rw [mem_rootSet] at hz ⊢
-      refine ⟨hfNeZero2, ?_⟩
+      refine ⟨hfNe, ?_⟩
       rw [Polynomial.aeval_algHom_apply, hz.2, map_zero]
-    exact hMapEq12 ⟨x, hx, rfl⟩
+    exact hMapLe ⟨x, hx, rfl⟩
   let σ : M →+* ℂ := (IntermediateField.val M).toRingHom
   let τ : M →+* M := ((starRingEnd ℂ).comp σ).codRestrict M (fun x => hconj _ x.2)
   have hστ : ∀ x, σ (τ x) = starRingEnd ℂ (σ x) := fun x => rfl
   set B : ℝ := (H : ℝ) + 1 with hBDef
   have hHNonneg : (0 : ℝ) ≤ H := Nat.cast_nonneg H
   have hB1 : 1 ≤ B := by linarith
-  have hLogB : Real.log B ≤ H := by
+  have hLogBLeH : Real.log B ≤ H := by
     linarith [Real.log_le_sub_one_of_pos (show 0 < B by linarith)]
-  have hBeta14 : ∀ (w : InfinitePlace M) j, w (β j) ≤ B := by
+  have hBetaAbsLe : ∀ (w : InfinitePlace M) j, w (β j) ≤ B := by
     intro w j
     rw [← InfinitePlace.norm_embedding_eq]
     apply recurrence_root_norm_le a ha
-    have h := congrArg w.embedding (hRoot5 j)
+    have h := congrArg w.embedding (hBetaPow j)
     simpa [map_sum, map_pow, map_mul, map_intCast] using h
   have hBetaIntegral : ∀ j, IsIntegral ℤ (β j) := by
     intro j
     refine ⟨X ^ k - ∑ i : Fin k, C (a i) * X ^ (i : ℕ), monic_X_pow_sub (degree_sum_fin_lt _), ?_⟩
     rw [eval₂_sub, eval₂_X_pow, eval₂_finsetSum]
     simp only [eval₂_mul, eval₂_C, eval₂_X_pow, algebraMap_int_eq, Int.coe_castRingHom]
-    rw [← hRoot5 j, sub_self]
-  have hBetaScaleLeH : ∀ j, scalarHeight (β j) ≤ H := fun j =>
+    rw [← hBetaPow j, sub_self]
+  have hBetaHeightLe : ∀ j, scalarHeight (β j) ≤ H := fun j =>
     (height_le_log_of_place_bounds _ (fun v => finite_place_le_one_of_integral v (hBetaIntegral j)) hB1
-      (fun w => hBeta14 w j)).trans hLogB
-  have hEvalEq6 : formHeight2 β ≤ k * H := by
+      (fun w => hBetaAbsLe w j)).trans hLogBLeH
+  have hBetaHeightBound : formHeight2 β ≤ k * H := by
     rcases Nat.eq_zero_or_pos k with hk | hk
     · have h := form_height_le_log_of_place_bounds β (fun v j => absurd j.2 (by omega)) le_rfl
         (fun w j => absurd j.2 (by omega))
       rw [Real.log_one] at h
-      have hkReal : (k : ℝ) = 0 := by exact_mod_cast hk
-      rw [hkReal, zero_mul]
+      have hkZero : (k : ℝ) = 0 := by exact_mod_cast hk
+      rw [hkZero, zero_mul]
       exact h
     · have h := (form_height_le_log_of_place_bounds β (fun v j => finite_place_le_one_of_integral v (hBetaIntegral j)) hB1
-        (fun w j => hBeta14 w j)).trans hLogB
+        (fun w j => hBetaAbsLe w j)).trans hLogBLeH
       have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
       nlinarith
   let V : Matrix (Fin k) (Fin k) M := Matrix.of fun m j => β j ^ (m : ℕ)
-  have hDetAux4 : V.det ≠ 0 := by
+  have hDetNe : V.det ≠ 0 := by
     have hV : V = (Matrix.vandermonde β).transpose := by
       ext m j
       simp [V, Matrix.vandermonde]
@@ -276,18 +276,18 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
     exact Matrix.det_vandermonde_ne_zero_iff.2 hinj
   let b : Fin k → M := fun m => (u m : M)
   let γ : Fin k → M := fun j => (V.det)⁻¹ * V.cramer b j
-  have hMulVec7 : V.mulVec γ = b := by
+  have hMulVec : V.mulVec γ = b := by
     have hγ : γ = (V.det)⁻¹ • V.cramer b := by
       ext j
       simp [γ, smul_eq_mul]
-    rw [hγ, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hDetAux4, one_smul]
+    rw [hγ, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hDetNe, one_smul]
   have hbase : ∀ m < k, (u m : M) = ∑ j, γ j * β j ^ m := by
     intro m hm
-    have h := congrFun hMulVec7 ⟨m, hm⟩
+    have h := congrFun hMulVec ⟨m, hm⟩
     simp only [Matrix.mulVec, dotProduct, V, Matrix.of_apply, b] at h
     rw [← h]
     exact Finset.sum_congr rfl (fun j _ => mul_comm _ _)
-  have imported_bound_spec : ∀ m, (u m : M) = ∑ j, γ j * β j ^ m := by
+  have hUFormula : ∀ m, (u m : M) = ∑ j, γ j * β j ^ m := by
     intro m
     induction m using Nat.strong_induction_on with
     | _ m ih =>
@@ -296,21 +296,21 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
       · obtain ⟨n, rfl⟩ : ∃ n, m = n + k := ⟨m - k, by omega⟩
         rw [hrec n]
         push_cast
-        have hStep17 : ∀ i : Fin k, ((u (n + i) : ℤ) : M) = ∑ j, γ j * β j ^ (n + (i : ℕ)) :=
+        have hUShift : ∀ i : Fin k, ((u (n + i) : ℤ) : M) = ∑ j, γ j * β j ^ (n + (i : ℕ)) :=
           fun i => ih _ (by omega)
-        simp only [hStep17, Finset.mul_sum]
+        simp only [hUShift, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun j _ => ?_)
-        rw [pow_add, hRoot5 j, Finset.mul_sum, Finset.mul_sum]
+        rw [pow_add, hBetaPow j, Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun i _ => ?_)
         rw [pow_add]
         ring
   have hentry : ∀ (w : InfinitePlace M) (m j : Fin k), w (V m j) ≤ B ^ k := by
     intro w m j
     simp only [V, Matrix.of_apply, map_pow]
-    calc w (β j) ^ (m : ℕ) ≤ B ^ (m : ℕ) := pow_le_pow_left₀ (by positivity) (hBeta14 w j) _
+    calc w (β j) ^ (m : ℕ) ≤ B ^ (m : ℕ) := pow_le_pow_left₀ (by positivity) (hBetaAbsLe w j) _
       _ ≤ B ^ k := pow_le_pow_right₀ hB1 m.2.le
-  have hIntegral47 : ∀ m j, IsIntegral ℤ (V m j) := fun m j => (hBetaIntegral j).pow _
+  have hVIntegral : ∀ m j, IsIntegral ℤ (V m j) := fun m j => (hBetaIntegral j).pow _
   have hbw : ∀ (w : InfinitePlace M) (m : Fin k), w (b m) ≤ B ^ k := by
     intro w m
     rw [← InfinitePlace.norm_embedding_eq]
@@ -323,16 +323,16 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
     simp only [b]
     rw [← eq_intCast (algebraMap ℤ M)]
     exact isIntegral_algebraMap
-  have hkMul : 1 ≤ B ^ k := one_le_pow₀ hB1
-  have hDet12 := det_height_le_log_factorial_mul_pow V hIntegral47 hkMul hentry
-  have hGamma12 : ∀ j, scalarHeight (γ j) ≤ recurrenceHeightConst k H := by
+  have hBPowGeOne : 1 ≤ B ^ k := one_le_pow₀ hB1
+  have hDetHeight := det_height_le_log_factorial_mul_pow V hVIntegral hBPowGeOne hentry
+  have hGammaHeight : ∀ j, scalarHeight (γ j) ≤ recurrenceHeightConst k H := by
     intro j
     have hcol := det_height_le_log_factorial_mul_pow (V.updateCol j b)
       (fun m l => by
         rw [Matrix.updateCol_apply]
         split_ifs
         · exact hbIntegral m
-        · exact hIntegral47 m l) hkMul
+        · exact hVIntegral m l) hBPowGeOne
       (fun w m l => by
         rw [Matrix.updateCol_apply]
         split_ifs
@@ -342,21 +342,21 @@ theorem simple_recurrence_height_bounds : SimpleRecurrenceExpSumSpec := by
     have hinv := height_zpow_of_logHeight_bridge normalized_log_height_identities M V.det (-1)
     rw [zpow_neg_one] at hinv
     have hinv' : scalarHeight (V.det)⁻¹ = scalarHeight V.det := by rw [hinv]; norm_num
-    have hlog : Real.log (k.factorial * (B ^ k) ^ k) ≤ k ^ 2 * B := log_factorial_power_le_square_mul k hHNonneg
-    have hCramer : γ j = (V.det)⁻¹ * (V.updateCol j b).det := by simp [γ, Matrix.cramer_apply]
-    have hKCube : (k : ℝ) ^ 2 ≤ k ^ 3 := by
+    have hLogFactBound : Real.log (k.factorial * (B ^ k) ^ k) ≤ k ^ 2 * B := log_factorial_power_le_square_mul k hHNonneg
+    have hGammaCramer : γ j = (V.det)⁻¹ * (V.updateCol j b).det := by simp [γ, Matrix.cramer_apply]
+    have hkSqLeCube : (k : ℝ) ^ 2 ≤ k ^ 3 := by
       rcases Nat.eq_zero_or_pos k with hk | hk
       · simp [hk]
       · exact pow_le_pow_right₀ (by exact_mod_cast hk) (by norm_num)
     have hB0 : (0 : ℝ) ≤ B := by linarith
-    have h3 := mul_le_mul_of_nonneg_right hKCube hB0
+    have h3 := mul_le_mul_of_nonneg_right hkSqLeCube hB0
     have h4 : 0 ≤ (k : ℝ) ^ 3 * B := by positivity
-    rw [hCramer]
+    rw [hGammaCramer]
     unfold recurrenceHeightConst
     push_cast
     rw [← hBDef]
     linarith
-  exact ⟨M, inferInstance, inferInstance, σ, τ, β, γ, hdeg, hστ, hinj, hNonzero, hadj, hBetaScaleLeH, hEvalEq6, hGamma12,
-    imported_bound_spec⟩
+  exact ⟨M, inferInstance, inferInstance, σ, τ, β, γ, hFinrankLe, hστ, hinj, hBetaNe, hadj, hBetaHeightLe, hBetaHeightBound, hGammaHeight,
+    hUFormula⟩
 
 end ArithmeticCore.Roth2.Subspace2

@@ -106,7 +106,7 @@ theorem IsGaloisEmbedding2.isIntegral_iff_mem_closure (h : IsGaloisEmbedding2 Z 
     rfl
   have d₀ : (traceDiscriminant f : ℤ) ≠ 0 := by rw [den]; positivity
   have d₁ : (traceDiscriminant f : ℚ) ≠ 0 := by exact_mod_cast d₀
-  have exists_bounded_coeffs_det_ne_zero : ∀ (v : Fin (s + 1) → Fin (traceDiscriminant f + 1)) y, y = ∑ i,
+  have hExpand : ∀ (v : Fin (s + 1) → Fin (traceDiscriminant f + 1)) y, y = ∑ i,
     ((v i : ℕ) / traceDiscriminant f : ℚ) • companionRoot f ^ i.1 →
       IsIntegral ℤ y → y ∈ AddSubgroup.closure (Set.range (filteredPowerBasisElement Z)) := fun v y e hy =>
     AddSubgroup.subset_closure ⟨v, by rw [filteredPowerBasisElement, ← e, ite_eq_left ((below y).2 hy)]⟩
@@ -119,9 +119,9 @@ theorem IsGaloisEmbedding2.isIntegral_iff_mem_closure (h : IsGaloisEmbedding2 Z 
     have := Int.emod_lt_of_pos (m i) (Int.natCast_nonneg _ |>.lt_of_ne' d₀)
     omega
   rw [← sub_add_cancel x (∑ i, (m i / traceDiscriminant f) • companionRoot f ^ i.1)]
-  refine add_mem (exists_bounded_coeffs_det_ne_zero (fun i => ⟨_, lt i⟩) _ ?_ (hx.sub (IsIntegral.sum _ fun i _ =>
+  refine add_mem (hExpand (fun i => ⟨_, lt i⟩) _ ?_ (hx.sub (IsIntegral.sum _ fun i _ =>
     (isIntegral_root.pow _).zsmul _)))
-    (sum_mem fun i _ => zsmul_mem (exists_bounded_coeffs_det_ne_zero (Pi.single i (Fin.last _)) _ ?_ (isIntegral_root.pow _)) _)
+    (sum_mem fun i _ => zsmul_mem (hExpand (Pi.single i (Fin.last _)) _ ?_ (isIntegral_root.pow _)) _)
   · rw [← b.sum_repr x]
     refine (Finset.sum_sub_distrib _ _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
     have sub (q : ℚ) (k : ℤ) (y : CompanionAlgebra f) : q • y - k • y = (q - k) • y :=

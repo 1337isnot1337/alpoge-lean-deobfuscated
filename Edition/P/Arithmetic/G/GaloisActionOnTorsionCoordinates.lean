@@ -8,7 +8,7 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults IntermediateField
 open scoped Classical
@@ -56,8 +56,8 @@ theorem torsion_coordinates_of_basis : TorsionCoordinateFieldConstruction := by
     intro a
     simp only [hS4, Finset.mem_biUnion, Finset.mem_univ, true_and]
     constructor
-    · rintro ⟨v, hWitness⟩
-      refine ⟨e v, ?_, hWitness⟩
+    · rintro ⟨v, hVanish⟩
+      refine ⟨e v, ?_, hVanish⟩
       rw [← map_nsmul]
       convert e.map_zero
       ext i
@@ -71,8 +71,8 @@ theorem torsion_coordinates_of_basis : TorsionCoordinateFieldConstruction := by
   · refine isGalois_iff.2 ⟨inferInstance, normal_iff_forall_map_le'.2 fun σ => ?_⟩
     rw [adjoin_map, adjoin_le_iff]
     rintro _ ⟨a, ha, rfl⟩
-    obtain ⟨T, hT, haSpec⟩ := (hS a).1 ha
-    refine subset_adjoin F _ (Finset.mem_coe.2 ((hS _).2 ⟨galoisAction W σ T, ?_, map_mem_coordinates_galois_action W σ T a haSpec⟩))
+    obtain ⟨T, hT, hMemT⟩ := (hS a).1 ha
+    refine subset_adjoin F _ (Finset.mem_coe.2 ((hS _).2 ⟨galoisAction W σ T, ?_, map_mem_coordinates_galois_action W σ T a hMemT⟩))
     rw [← map_nsmul, hT, map_zero]
   · rw [IntermediateField.mem_fixingSubgroup_iff]
     constructor
@@ -89,4 +89,4 @@ theorem torsion_coordinates_of_basis : TorsionCoordinateFieldConstruction := by
       | inv x _ hx => rw [map_inv₀, hx]
       | mul x y _ _ hx hy => rw [map_mul, hx, hy]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

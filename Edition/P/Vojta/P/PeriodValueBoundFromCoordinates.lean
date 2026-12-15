@@ -25,7 +25,7 @@ private theorem finite_setOf_bounded (σ : Type) [Finite σ] (e : ℕ) :
     {H : MvPolynomial σ ℤ | Bounded2 e H}.Finite := by
   classical
   let mon : (σ → Fin (e + 1)) → σ →₀ ℕ := fun v => Finsupp.equivFunOnFinite.symm fun i => v i
-  have hMon : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
+  have hMonomial : ∀ H : MvPolynomial σ ℤ, Bounded2 e H → ∀ a ∈ H.support, ∃ v, mon v = a :=
     fun H hH a ha => ⟨fun i => ⟨a i, Nat.lt_succ_of_le
       ((Finsupp.le_degree i a).trans ((le_totalDegree ha).trans hH.1))⟩,
       Finsupp.ext fun i => by simp [mon]⟩
@@ -36,15 +36,15 @@ private theorem finite_setOf_bounded (σ : Type) [Finite σ] (e : ℕ) :
     · simp [notMem_support_iff.1 ha]
   refine Set.Finite.of_injOn (f := fun H v => H.coeff (mon v))
     (t := Set.univ.pi fun _ => Set.Icc (-(2 ^ e : ℤ)) (2 ^ e)) (fun H hH v _ => ?_)
-    (fun H hH H' hHReal h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
+    (fun H hH H' hEq h => ?_) (Set.Finite.pi fun _ => Set.finite_Icc _ _)
   · have := hcoeff H hH (mon v)
     exact abs_le.1 (by rw [Int.abs_eq_natAbs]; exact_mod_cast this)
   · ext a
     by_cases ha : a ∈ H.support
-    · obtain ⟨v, rfl⟩ := hMon H hH a ha
+    · obtain ⟨v, rfl⟩ := hMonomial H hH a ha
       exact congrFun h v
     by_cases ha' : a ∈ H'.support
-    · obtain ⟨v, rfl⟩ := hMon H' hHReal a ha'
+    · obtain ⟨v, rfl⟩ := hMonomial H' hEq a ha'
       exact congrFun h v
     rw [notMem_support_iff.1 ha, notMem_support_iff.1 ha']
 
@@ -57,12 +57,12 @@ private theorem exists_int_poly_fraction {K ι : Type} [Field K] [CharZero K] {x
     IntermediateField.adjoin_le_iff.2 Subfield.subset_closure
   obtain ⟨r, hr, s, hs, rfl⟩ :=
     Subfield.mem_closure_iff.1 (hle (hx ▸ IntermediateField.mem_top (x := y)))
-  have hPolyBound4 : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w :=
+  have hSubringAeval : ∀ w ∈ Subring.closure (Set.range x), ∃ a : MvPolynomial ι ℤ, aeval x a = w :=
     fun w hw => by
     have : w ∈ Algebra.adjoin ℤ (Set.range x) := by rw [Algebra.adjoin_int]; exact hw
     rwa [Algebra.adjoin_range_eq_range_aeval] at this
-  obtain ⟨a, rfl⟩ := hPolyBound4 r hr
-  obtain ⟨b, rfl⟩ := hPolyBound4 s hs
+  obtain ⟨a, rfl⟩ := hSubringAeval r hr
+  obtain ⟨b, rfl⟩ := hSubringAeval s hs
   by_cases hb : aeval x b = 0
   · exact ⟨0, 1, by simp, by simp [hb]⟩
   · exact ⟨a, b, hb, mul_div_cancel₀ _ hb⟩
@@ -137,15 +137,15 @@ private theorem exists_algIndependent_subfamily_algebraic (P : Pair) :
       ∀ y : P.K, IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) y := by
   classical
   have := isAlgebraic_over_adjoin_of_adjoin_eq_top P.auxProof
-  obtain ⟨t, htSpec, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
-  have : Finite t := ((Set.finite_range P.x).subset htSpec).to_subtype
+  obtain ⟨t, htSubset, hT⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range P.x)
+  have : Finite t := ((Set.finite_range P.x).subset htSubset).to_subtype
   have := Fintype.ofFinite t
   have hcard : Nat.card t = P.n := by
     refine le_antisymm (not_lt.1 fun h => ?_) ?_
     · let emb : Fin (P.n + 1) → t := fun i => (Finite.equivFin t).symm (Fin.castLE h i)
-      have hEmbedding : Function.Injective emb := fun i j hij =>
+      have hEmbInj : Function.Injective emb := fun i j hij =>
         Fin.castLE_injective h ((Finite.equivFin t).symm.injective hij)
-      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbedding)
+      exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _ (hT.1.comp emb hEmbInj)
     · let ev : Derivation ℚ P.K P.K →ₗ[P.K] t → P.K :=
         { toFun := fun D u => D u, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
       have hinj : Function.Injective ev := by
@@ -158,17 +158,17 @@ private theorem exists_algIndependent_subfamily_algebraic (P : Pair) :
       have := LinearMap.finrank_le_finrank_of_injective hinj
       rwa [Module.finrank_eq_card_basis P.shiftDerivation, Fintype.card_fin, Module.finrank_fintype_fun_eq_card,
         ← Nat.card_eq_fintype_card] at this
-  choose idx hidx using fun u : t => htSpec u.2
+  choose idx hidx using fun u : t => htSubset u.2
   let e := (Finite.equivFinOfCardEq hcard).symm
-  have hxScale : P.x ∘ (idx ∘ e) = Subtype.val ∘ e := funext fun i => hidx (e i)
+  have hPxIdxComp : P.x ∘ (idx ∘ e) = Subtype.val ∘ e := funext fun i => hidx (e i)
   refine ⟨idx ∘ e, ?_, fun y => ?_⟩
-  · rw [hxScale]
+  · rw [hPxIdxComp]
     exact hT.1.comp e e.injective
-  · rw [hxScale, e.surjective.range_comp]
+  · rw [hPxIdxComp, e.surjective.range_comp]
     exact hT.isAlgebraic.isAlgebraic y
 
 theorem period_value_bound_implies_target : UniformPairHeightOfEffectiveBound := by
-  intro e constantLift hV P m k N f hf ε hε
+  intro e heSpec hV P m k N f hf ε hε
   classical
   obtain ⟨T, hind, halg⟩ := exists_algIndependent_subfamily_algebraic P
   let 𝒞 := (importedCharts.exists_period_representation P m k N f hf).some
@@ -178,15 +178,15 @@ theorem period_value_bound_implies_target : UniformPairHeightOfEffectiveBound :=
     exact ((eventually_bounded3 a).and (eventually_bounded3 a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by
-    obtain ⟨H, hHNonneg, hH⟩ := exists_int_poly_of_isAlgebraic_adjoin (halg (P.x l))
-    exact (eventually_bounded3 H).mono fun g h => ⟨H, hHNonneg, h, hH⟩
+    obtain ⟨H, hHSpec, hH⟩ := exists_int_poly_of_isAlgebraic_adjoin (halg (P.x l))
+    exact (eventually_bounded3 H).mono fun g h => ⟨H, hHSpec, h, hH⟩
   have hε' : ∀ᶠ g : ℕ in atTop, 1 / (g + 1 : ℝ) ≤ ε :=
     (eventually_ge_atTop ⌈ε⁻¹⌉₊).mono fun g hg => by
       rw [one_div]
       refine inv_le_of_inv_le₀ hε ?_
       have : (⌈ε⁻¹⌉₊ : ℝ) ≤ g := by exact_mod_cast hg
       linarith [Nat.le_ceil ε⁻¹]
-  obtain ⟨g, ⟨⟨hM, hrel, hgPower⟩, hC, hsr, hc, hu⟩, hpg, hGEps⟩ : ∃ g, ((P.M + P.r ≤ g ∧
+  obtain ⟨g, ⟨⟨hM, hrel, hCond⟩, hC, hsr, hc, hu⟩, hpg, hgSpec⟩ : ∃ g, ((P.M + P.r ≤ g ∧
       (∀ l, AlgOfSize2 g (P.x ∘ T) (P.x l)) ∧ ∀ j, Bounded2 g (P.g j)) ∧
       (m + k + N + 𝒞.hPair6 + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧
         (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧ (∀ t i a, Bounded2 g (𝒞.c t i a)) ∧
@@ -207,37 +207,37 @@ theorem period_value_bound_implies_target : UniformPairHeightOfEffectiveBound :=
     ((Set.finite_range _).union (Set.finite_range _)).union ((hS.image _).insert _)
   let U : P.SpecializationModel f := ⟨Algebra.adjoin ℚ gen, ⟨hgen.toFinset, by rw [hgen.coe_toFinset]⟩,
     fun i => Algebra.subset_adjoin (by simp [gen]), fun i => Algebra.subset_adjoin (by simp [gen])⟩
-  refine ⟨U, fun d => ⟨constantLift g d, fun F _ _ hd φ => ?_⟩⟩
+  refine ⟨U, fun d => ⟨heSpec g d, fun F _ _ hd φ => ?_⟩⟩
   subst hd
   let z : Fin (P.M + 1) → U.A := fun i => ⟨P.x i, U.mapped_mem_singleton_field i⟩
   let y : Fin (P.M + 1) → F := fun i => φ (z i)
-  have hVal2 : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, ((aeval z Q : U.A) : P.K) = aeval P.x Q :=
+  have hAevalCoe : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, ((aeval z Q : U.A) : P.K) = aeval P.x Q :=
     fun Q => comp_aeval_apply (f := z) (U.A.val.restrictScalars ℤ) Q
   have hφ : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, φ (aeval z Q) = aeval y Q :=
     fun Q => comp_aeval_apply (f := z) (φ.restrictScalars ℤ) Q
   have hunit : ∀ Q : MvPolynomial (Fin (P.M + 1)) ℤ, (aeval P.x Q)⁻¹ ∈ U.A →
       aeval P.x Q ≠ 0 → aeval y Q ≠ 0 := fun Q hmem hNonzero h => by
     have h1 : (⟨_, hmem⟩ : U.A) * aeval z Q = 1 :=
-      Subtype.ext (by simp [hVal2, inv_mul_cancel₀ hNonzero])
+      Subtype.ext (by simp [hAevalCoe, inv_mul_cancel₀ hNonzero])
     have h2 := congrArg φ h1
     rw [map_mul, hφ, h, mul_zero, map_one] at h2
     exact zero_ne_one h2
   have hspec : Specialises2 P.x y := fun Q hQ => by
-    rw [← hφ, show aeval z Q = 0 from Subtype.ext (by rw [hVal2, hQ]; rfl), map_zero]
-  rcases hV g P T m k N f 𝒞 p (aeval P.x b) ⟨hM, hind, hrel, hgPower⟩ ⟨hC, hsr, hc, hu⟩ hpg hp F y
-    hspec with ⟨H, hHNonneg, hEvalBound7, hH⟩ | hineq
+    rw [← hφ, show aeval z Q = 0 from Subtype.ext (by rw [hAevalCoe, hQ]; rfl), map_zero]
+  rcases hV g P T m k N f 𝒞 p (aeval P.x b) ⟨hM, hind, hrel, hCond⟩ ⟨hC, hsr, hc, hu⟩ hpg hp F y
+    hspec with ⟨H, hHSpec, hRenamed2, hH⟩ | hineq
   · refine absurd (by rwa [aeval_rename]) (hunit (rename T H) (Algebra.subset_adjoin ?_) ?_)
-    · exact Or.inr (Or.inr ⟨H, hEvalBound7, rfl⟩)
+    · exact Or.inr (Or.inr ⟨H, hRenamed2, rfl⟩)
     · rw [aeval_rename]
       have hDataZ := hind.restrictScalars (algebraMap ℤ ℚ).injective_int
-      exact fun h => hHNonneg (hDataZ.eq_zero_of_aeval_eq_zero H h)
+      exact fun h => hHSpec (hDataZ.eq_zero_of_aeval_eq_zero H h)
   · have hb' : aeval y b ≠ 0 := hunit b (Algebra.subset_adjoin (Or.inr (Or.inl rfl))) hb
-    have hFun : (fun i => aeval y (p i)) = aeval y b • fun i => φ ⟨f i, U.adjoinMem i⟩ :=
+    have hAevalEq : (fun i => aeval y (p i)) = aeval y b • fun i => φ ⟨f i, U.adjoinMem i⟩ :=
       funext fun i => by
         rw [Pi.smul_apply, smul_eq_mul, ← hφ, ← hφ, ← map_mul]
         congr 1
-        exact Subtype.ext (by rw [hVal2, MulMemClass.coe_mul, hVal2, hp])
-    rw [hFun, logHeight_smul_eq_logHeight _ hb'] at hineq
+        exact Subtype.ext (by rw [hAevalCoe, MulMemClass.coe_mul, hAevalCoe, hp])
+    rw [hAevalEq, logHeight_smul_eq_logHeight _ hb'] at hineq
     have h0 : 0 ≤ logHeight y / finrank ℚ F :=
       div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
     refine hineq.trans ?_

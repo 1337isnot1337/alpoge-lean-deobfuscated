@@ -20,20 +20,20 @@ variable {p : ℕ} [Fact p.Prime] {t : ZMod p} {N₀ m₀ : ℕ} {c : CoeffFamil
 
 private theorem triangular_coeff_nonneg (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t) {a d : ℕ}
     (ha : 1 ≤ a) (hd : 1 ≤ d) (b : ZMod p) : 0 ≤ triangularCoeff c ψ a b d := by
-  obtain ⟨-, -, -, hLow4, hcong, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hDecay, hcong, -, hQBound, -⟩ := H.2.2 ψ hψ
   unfold triangularCoeff
   have hm : -((a : ℤ) * d) = -((a * d : ℕ) : ℤ) := by push_cast; ring
   rw [hm]
   by_cases hle : a * d ≤ m₀
   · by_cases hc : ((a * d : ℕ) : ZMod p) = (upperTriangular (p := p) a b d).det
-    · have h := (mem_closure_int (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) hle hc).1
+    · have h := (hQBound (a * d) (upperTriangular a b d) (Nat.mul_pos ha hd) hle hc).1
       have hw : 0 ≤ periodExponentialWeights ψ (upperTriangular (p := p) (a : ℤ) b (d : ℤ)) (a * d) := by
         unfold periodExponentialWeights; positivity
       have h0 : (0 : ℝ) ≤ (c ψ (-((a * d : ℕ) : ℤ)) (upperTriangular a b d) : ℝ) :=
         le_trans (by positivity) h
       exact_mod_cast h0
     · rw [hcong _ _ (by intro h; apply hc; push_cast at h ⊢; exact neg_injective h)]
-  · rw [hLow4 _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
+  · rw [hDecay _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
 
 private theorem prod_roots_of_unity_eq_pow_sub_pow {n : ℕ} (hn : 0 < n) (x y : ℂ) :
     ∏ k ∈ Finset.range n, (x - Complex.exp (2 * π * Complex.I * k / n) * y) = x ^ n - y ^ n := by
@@ -139,12 +139,12 @@ private theorem prod_hecke_representatives_eq_box (m : ℕ) (G : ℕ × ℕ × �
     simp only [Sigma.mk.injEq, heq_eq_eq] at he
     obtain ⟨rfl, rfl, rfl⟩ := he
     rw [← h.2.2.1, ← h'.2.2.1]
-  · rintro ⟨d, a, b⟩ h hNonzero
+  · rintro ⟨d, a, b⟩ h hImage
     simp only [Finset.mem_sigma, Finset.mem_Icc, Finset.mem_range] at h
-    have h1 : a * d ≤ m := not_lt.1 fun hlt => hNonzero (hG _ _ _ h.2.1.1 h.2.2 hlt)
+    have h1 : a * d ≤ m := not_lt.1 fun hlt => hImage (hG _ _ _ h.2.1.1 h.2.2 hlt)
     have h2 : a ≤ a * d := Nat.le_mul_of_pos_right _ h.1.1
     have h3 : d ≤ a * d := Nat.le_mul_of_pos_left _ h.2.1.1
-    refine ⟨⟨a * d, a, b, d⟩, ?_, hNonzero, rfl⟩
+    refine ⟨⟨a * d, a, b, d⟩, ?_, hImage, rfl⟩
     simp only [heckeRepresentatives, Finset.mem_sigma, Finset.mem_Icc, Finset.mem_filter,
       Finset.mem_product, Finset.mem_range, true_and]
     omega
@@ -199,21 +199,21 @@ private theorem summed_coeff_eq_triangular_weight (H : IsAdmissibleData t N₀ m
     constructor
     · rintro ⟨k, g, hg⟩
       have e := fun i j => congrFun (congrFun hg i) j
-      have hZeroAux : (d : ℤ) = p * k * g 0 0 := by simpa using e 0 0
-      have hPair2 : -(b : ℤ) = p * k * g 0 1 := by simpa using e 0 1
-      have hEleven : (a : ℤ) = p * k * g 1 1 := by simpa using e 1 1
-      have hk : (p : ℤ) * k ≠ 0 := fun h => by rw [h] at hZeroAux; omega
-      have hAux2 : g 1 0 = 0 := (mul_eq_zero.1 (show (p * k : ℤ) * g 1 0 = 0 by
+      have hdEq : (d : ℤ) = p * k * g 0 0 := by simpa using e 0 0
+      have hbEq : -(b : ℤ) = p * k * g 0 1 := by simpa using e 0 1
+      have haEq : (a : ℤ) = p * k * g 1 1 := by simpa using e 1 1
+      have hk : (p : ℤ) * k ≠ 0 := fun h => by rw [h] at hdEq; omega
+      have hgLowerZero : g 1 0 = 0 := (mul_eq_zero.1 (show (p * k : ℤ) * g 1 0 = 0 by
         simpa only [Matrix.smul_apply, smul_eq_mul] using
           (e 1 0).symm.trans (by simp))).resolve_left hk
-      have hDetAux4 : g 0 0 * g 1 1 = 1 := by
+      have hDiagProd : g 0 0 * g 1 1 = 1 := by
         have := g.det_coe
-        rwa [Matrix.det_fin_two, hAux2, mul_zero, sub_zero] at this
+        rwa [Matrix.det_fin_two, hgLowerZero, mul_zero, sub_zero] at this
       have hdb : (d : ℤ) ∣ b := ⟨-(g 1 1 * g 0 1), by
-        rw [hZeroAux]; linear_combination -hPair2 + (p * k * g 0 1) * hDetAux4⟩
+        rw [hdEq]; linear_combination -hbEq + (p * k * g 0 1) * hDiagProd⟩
       refine ⟨Nat.eq_zero_of_dvd_of_lt (Int.natCast_dvd_natCast.1 hdb) hb, ?_,
-        Int.natCast_dvd_natCast.1 ⟨k * g 0 0, by rw [hZeroAux]; ring⟩⟩
-      rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDetAux4 with h | h <;> simp only [h] at hZeroAux hEleven <;>
+        Int.natCast_dvd_natCast.1 ⟨k * g 0 0, by rw [hdEq]; ring⟩⟩
+      rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDiagProd with h | h <;> simp only [h] at hdEq haEq <;>
         omega
     · rintro ⟨rfl, rfl, k, rfl⟩
       refine ⟨k, 1, ?_⟩
@@ -276,18 +276,18 @@ theorem triangular_product_eq_hecke_product (H : IsAdmissibleData t N₀ m₀ c 
       simp [ite_and, ha0, ha]
     rw [h1, ← Finset.prod_mul_distrib, Finset.prod_comm]
     refine Finset.prod_congr rfl fun d hd => ?_
-    have hdNonneg : 0 < d := (Finset.mem_Icc.1 hd).1
+    have hdPos : 0 < d := (Finset.mem_Icc.1 hd).1
     rw [← Finset.prod_mul_distrib, Finset.prod_comm]
     refine (Finset.prod_congr rfl fun b _ => ?_).trans ((weighted_qparam_product_identity ha0 d (triangularWeight t c a · d)
-      (fun b => (triangular_weight_properties H ha0 hdNonneg b).1)
-      (fun h b => (triangular_weight_properties H ha0 hdNonneg b).2.2 h) T σ).trans
+      (fun b => (triangular_weight_properties H ha0 hdPos b).1)
+      (fun h b => (triangular_weight_properties H ha0 hdPos b).2.2 h) T σ).trans
       (Finset.prod_congr rfl fun b hb => ?_))
     · rw [triangularWeight, ← Finset.prod_pow_eq_pow_sum]
       refine Finset.prod_congr rfl fun ψ hψ => ?_
       obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le
-        (triangular_coeff_nonneg H (Finset.mem_filter.1 hψ).2 ha0 hdNonneg b)
+        (triangular_coeff_nonneg H (Finset.mem_filter.1 hψ).2 ha0 hdPos b)
       rw [hn, zpow_natCast, Int.toNat_natCast, ← pow_mul, mul_comm n]
-    · rw [summed_coeff_eq_triangular_weight H hdNonneg (Finset.mem_range.1 hb)]
+    · rw [summed_coeff_eq_triangular_weight H hdPos (Finset.mem_range.1 hb)]
       split_ifs with h
       · obtain ⟨rfl, rfl, -⟩ := h
         simp [ha0.ne']

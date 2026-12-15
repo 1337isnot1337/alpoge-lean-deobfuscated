@@ -26,10 +26,10 @@ open Metric
 section
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {L : (E → F) → E → Prop}
   (congr : ∀ f f' x, L f x → f =ᶠ[𝓝 x] f' → L f' x)
-  (eventually_sizeParams_of_large_radius : ∀ f f' x, L f x → L f' x → ∃ f'', (∀ y, L f' y → L f'' y) ∧ f'' =ᶠ[𝓝 x] f)
+  (hGerm15 : ∀ f f' x, L f x → L f' x → ∃ f'', (∀ y, L f' y → L f'' y) ∧ f'' =ᶠ[𝓝 x] f)
   (ident : ∀ (U : Set E) f f' x, IsPreconnected U → (∀ y ∈ U, L f y ∧ L f' y) → x ∈ U →
     f =ᶠ[𝓝 x] f' → ∀ y ∈ U, f =ᶠ[𝓝 y] f')
-include congr eventually_sizeParams_of_large_radius ident
+include congr hGerm15 ident
 
 theorem extend_local_solutions_convex_cover {V G : Set E} {U : E → Set E} (hV : Convex ℝ V) (hU : ∀ y,
     Convex ℝ (U y))
@@ -42,7 +42,7 @@ theorem extend_local_solutions_convex_cover {V G : Set E} {U : E → Set E} (hV 
     · exact ⟨f, fun a => (hy a).elim⟩
     obtain ⟨f₁, a⟩ := (h₁ y hy).2
     obtain ⟨w, ⟨b, -⟩, c⟩ := (h₂ y hy).self_of_nhds.2.2
-    obtain ⟨f₂, d, e⟩ := eventually_sizeParams_of_large_radius f f₁ w (hf w c) (a w b)
+    obtain ⟨f₂, d, e⟩ := hGerm15 f f₁ w (hf w c) (a w b)
     exact ⟨f₂, fun _ => ⟨fun x hx => d x (a x hx), ident _ _ _ w ((hU y).inter hV).isPreconnected
       (fun x hx => ⟨d x (a x hx.1), hf x hx.2⟩) ⟨b, c⟩ e⟩⟩
   choose u hu using k
@@ -59,11 +59,11 @@ theorem exists_global_of_local_solutions [ProperSpace E] (ex : ∀ x, ∃ f, ∀
     obtain ⟨δ, δ0, hδ⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall (0 : E) (ρ + 1))
       (c := fun x => interior {y | L (f x) y}) (fun _ => isOpen_interior)
       fun x _ => Set.mem_iUnion.2 ⟨x, mem_interior_iff_mem_nhds.2 (hf x)⟩
-    obtain ⟨ε, ε0, hAvgFirst, epsSmall⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε + ε ≤ δ :=
+    obtain ⟨ε, ε0, hEpsLeOne, hTwoEpsLe⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε + ε ≤ δ :=
       ⟨min 1 (δ / 2), by positivity, min_le_left _ _, by linarith [min_le_right 1 (δ / 2)]⟩
     have a : ∀ y : E, ‖y‖ ≤ ρ + 1 → ∃ f, ∀ x ∈ ball y (ε + ε), L f x := fun y hy =>
       (hδ y (mem_closedBall_zero_iff.2 hy)).elim fun i hi =>
-        ⟨f i, fun x hx => interior_subset (hi (ball_subset_ball epsSmall hx))⟩
+        ⟨f i, fun x hx => interior_subset (hi (ball_subset_ball hTwoEpsLe hx))⟩
     have b : ∀ n : ℕ, (n + 1) * ε ≤ ρ + 1 → ∃ f, ∀ x ∈ ball (0 : E) ((n + 1) * ε), L f x := by
       intro n hn
       induction n with
@@ -73,7 +73,7 @@ theorem exists_global_of_local_solutions [ProperSpace E] (ex : ∀ x, ∃ f, ∀
       | succ n ih =>
         push_cast at hn ⊢
         obtain ⟨f, hf⟩ := ih (by linarith)
-        refine extend_local_solutions_convex_cover congr eventually_sizeParams_of_large_radius ident (convex_ball _ _) (fun y =>
+        refine extend_local_solutions_convex_cover congr hGerm15 ident (convex_ball _ _) (fun y =>
           convex_ball y (ε + ε)) hf
           (fun y hy => ⟨mem_ball_self (by positivity), a y ((mem_ball_zero_iff.1 hy).le.trans hn)⟩)
           fun y hy => ?_
@@ -89,7 +89,7 @@ theorem exists_global_of_local_solutions [ProperSpace E] (ex : ∀ x, ∃ f, ∀
     obtain ⟨f, hf⟩ := b ⌊ρ / ε⌋₊ (by linarith)
     exact ⟨f, fun x hx => hf x (ball_subset_ball d.le hx)⟩
   obtain ⟨f, hf⟩ := k 1 zero_le_one
-  obtain ⟨f', h'⟩ := extend_local_solutions_convex_cover congr eventually_sizeParams_of_large_radius ident (G := Set.univ) (convex_ball _ _)
+  obtain ⟨f', h'⟩ := extend_local_solutions_convex_cover congr hGerm15 ident (G := Set.univ) (convex_ball _ _)
     (fun y => convex_ball 0 (‖y‖ + 1)) hf (fun y _ => ⟨by simp, k _ (by positivity)⟩) fun y _ => by
       filter_upwards [isOpen_ball.mem_nhds (show y ∈ ball 0 (‖y‖ + 1) by simp)] with y' e
       exact ⟨trivial, e, 0, ⟨mem_ball_self (by positivity), mem_ball_self (by positivity)⟩,
@@ -191,7 +191,7 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
     ∃ H ϑ, IsThetaFunction Λ H ϑ ∧ ∀ W q, R W q →
     ∀ z ∈ W, ∃ c : ℂ, c ≠ 0 ∧ ϑ z = c • q z := by
   obtain ⟨φ, H, m, hH, fl⟩ := h.exists_weight_hermitian_local_form k
-  obtain ⟨ϑ, hComparisonStep⟩ := exists_global_of_local_solutions (L := IsNormalizedRepresentativeAt R H φ)
+  obtain ⟨ϑ, hThetaSpec⟩ := exists_global_of_local_solutions (L := IsNormalizedRepresentativeAt R H φ)
     (fun f f' x ⟨W, q, c, a, b⟩ e => ⟨W, q, c, a, (b.and e).mono fun z d => d.2 ▸ d.1⟩)
     (fun f f' x a a' => (a'.eventually_eq_up_to_unit_scalar h m a).elim fun u b =>
       ⟨_, fun y d => d.smul b.1, b.2⟩)
@@ -205,7 +205,7 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
       rw [norm_smul, Complex.norm_exp, c.2, mul_right_comm, ← Real.exp_add]
       simp
   refine ⟨H, ϑ, ⟨hH, fun x => ?_, fun l hl => ?_⟩, fun W q a z hz => ?_⟩
-  · obtain ⟨W, q, c, a, b⟩ := hComparisonStep x
+  · obtain ⟨W, q, c, a, b⟩ := hThetaSpec x
     obtain ⟨d, e, -⟩ := h.hTranslate6 W q a
     exact (b.self_of_nhds.2.1.smul (e.differentiableAt
       (d.mem_nhds b.self_of_nhds.1))).congr_of_eventuallyEq
@@ -213,7 +213,7 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
   · have a : ∀ x, IsNormalizedRepresentativeAt R H φ (fun z =>
       Complex.exp (-(Real.pi * (hermitianPairing H z l + hermitianPairing H l l / 2))) •
         ϑ (z + l)) x := fun x => by
-      obtain ⟨W, q, c, a, b⟩ := hComparisonStep (x + l)
+      obtain ⟨W, q, c, a, b⟩ := hThetaSpec (x + l)
       refine ⟨_, _, fun z =>
         Complex.exp (-(Real.pi * (hermitianPairing H z l + hermitianPairing H l l / 2))) * c (z + l),
         h.hPeriodic18 l hl W q a, ?_⟩
@@ -233,14 +233,14 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
         show Real.pi / 2 * (2 * (hermitianPairing H z l + hermitianPairing H l l / 2).re) =
         Real.pi * (hermitianPairing H z l + hermitianPairing H l l / 2).re by ring]
       field_simp
-    obtain ⟨u, b, c⟩ := (hComparisonStep 0).eventually_eq_up_to_unit_scalar h m (a 0)
+    obtain ⟨u, b, c⟩ := (hThetaSpec 0).eventually_eq_up_to_unit_scalar h m (a 0)
     refine ⟨u, b, fun z => ?_⟩
     have := (germ_eq_on_preconnected h m Set.univ _ _ 0 isPreconnected_univ (fun y _ =>
-      ⟨(hComparisonStep y).smul b, a y⟩) trivial c
+      ⟨(hThetaSpec y).smul b, a y⟩) trivial c
       z trivial).self_of_nhds
     rw [mul_comm, mul_smul, ← Pi.smul_apply u ϑ z, this, smul_smul, ← Complex.exp_add,
       add_neg_cancel, Complex.exp_zero, one_smul]
-  · obtain ⟨W', q', c, a', b⟩ := hComparisonStep z
+  · obtain ⟨W', q', c, a', b⟩ := hThetaSpec z
     obtain ⟨p₁, -, p₃, p₄, -⟩ := b.self_of_nhds
     obtain ⟨d, -, d₂⟩ := h.rel W q W' q' a a'
     obtain ⟨d', -, d₃⟩ := h.rel W' q' W q a' a
@@ -279,18 +279,18 @@ theorem frequently_maps_into_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B
     isOpen_setOfPred_eventually_nhds
   have cl : IsClosed {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).toSchemeHom ⁻¹ᵁ O} := by
     refine isClosed_of_closure_subset fun x hx => ?_
-    obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+    obtain ⟨W, hW, hWSpec19, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
       (x := (u x).toSchemeHom default) trivial
-    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.hTranslate6 W 0).1 x (top_le_preimage_iff_point_mem.2 hWidthBound)
-    obtain ⟨y, one_le_y, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
+    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.hTranslate6 W 0).1 x (top_le_preimage_iff_point_mem.2 hWSpec19)
+    obtain ⟨y, hyNonzero, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
     refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
     obtain ⟨s, s1, s2⟩ :=
       hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_point_mem.1 c⟩ (top_le_preimage_iff_point_mem.1 (hε hWitness))
     refine (basic_open_iff_section_value_ne_zero (hε hWitness) s).1 (top_le_preimage_iff_point_mem.2 s2)
       ((analyticOnNhd_of_scalar_diff Metric.isOpen_ball
       ((hu.hTranslate6 W s).2.mono hε)).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-        (convex_ball _ _).isPreconnected one_le_y ?_ hWitness)
-    filter_upwards [y2, Metric.isOpen_ball.mem_nhds one_le_y] with w a b
+        (convex_ball _ _).isPreconnected hyNonzero ?_ hWitness)
+    filter_upwards [y2, Metric.isOpen_ball.mem_nhds hyNonzero] with w a b
     exact by_contra fun e => a fun q hq =>
       s1 ((basic_open_iff_section_value_ne_zero (hε b) s).2 e hq)
   have := (IsClopen.eq_univ ⟨cl, op⟩ ⟨z, not_frequently.1 k⟩).ge
@@ -308,18 +308,18 @@ theorem exists_local_common_denominator2 (x : Fin g → ℂ) :
     ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ U ∧ p z = b z • fun k =>
       evalSection2 (u z).toSchemeHom U (t k) := by
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
-  obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+  obtain ⟨W, hW, hWSpec19, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).toSchemeHom default) trivial
-  obtain ⟨q, hHomogeneous15, hSecondProduct⟩ :=
-    nonempty_preirreducible_inter W.2 U.2 ⟨_, hWidthBound⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hHomogeneous15
+  obtain ⟨q, hHomogeneous15, hqSpec12⟩ :=
+    nonempty_preirreducible_inter W.2 U.2 ⟨_, hWSpec19⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hqSpec12⟩ hHomogeneous15
   have := hW.isLocalization_basicOpen s
   choose n p hp using fun k => IsLocalization.Away.surj s
     (B.X.left.presheaf.map (homOfLE s1).op (t k))
   have o := (hu.hTranslate6 W 0).1
   refine ⟨_, fun z => evalSection2 (u z).toSchemeHom W s ^ (∑ k, n k + 1), fun z k =>
     evalSection2 (u z).toSchemeHom W (p k) *
-    evalSection2 (u z).toSchemeHom W s ^ (∑ k, n k + 1 - n k), o, top_le_preimage_iff_point_mem.2 hWidthBound,
+    evalSection2 (u z).toSchemeHom W s ^ (∑ k, n k + 1 - n k), o, top_le_preimage_iff_point_mem.2 hWSpec19,
       (hu.hTranslate6 W s).2.pow _,
     differentiableOn_pi.2 fun k => (hu.hTranslate6 W _).2.mul ((hu.hTranslate6 W s).2.pow _), fun z hz =>
       (frequently_maps_into_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
@@ -393,17 +393,17 @@ private theorem exists_local_section_denominator (k : Fin g) (x : Fin g → ℂ)
     ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ U ∧
       p z = b z * evalSection2 (u z).toSchemeHom U (t k) := by
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
-  obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+  obtain ⟨W, hW, hWSpec19, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).toSchemeHom default) trivial
-  obtain ⟨q, hHomogeneous15, hSecondProduct⟩ :=
-    nonempty_preirreducible_inter W.2 U.2 ⟨_, hWidthBound⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hHomogeneous15
+  obtain ⟨q, hHomogeneous15, hqSpec12⟩ :=
+    nonempty_preirreducible_inter W.2 U.2 ⟨_, hWSpec19⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hqSpec12⟩ hHomogeneous15
   have := hW.isLocalization_basicOpen s
   obtain ⟨n, p, hp⟩ := IsLocalization.Away.surj s (B.X.left.presheaf.map (homOfLE s1).op (t k))
   have o := (hu.hTranslate6 W 0).1
   refine ⟨_, fun z => evalSection2 (u z).toSchemeHom W s ^ (n + 1), fun z =>
     evalSection2 (u z).toSchemeHom W p *
-    evalSection2 (u z).toSchemeHom W s, o, top_le_preimage_iff_point_mem.2 hWidthBound, (hu.hTranslate6 W s).2.pow _,
+    evalSection2 (u z).toSchemeHom W s, o, top_le_preimage_iff_point_mem.2 hWSpec19, (hu.hTranslate6 W s).2.pow _,
     (hu.hTranslate6 W _).2.mul (hu.hTranslate6 W s).2, fun z hz =>
       (frequently_maps_into_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((basic_open_iff_section_value_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1
@@ -445,33 +445,33 @@ private theorem periodic_ratio_chart_system {A : Set (Fin g → ℂ)} {τ : (Fin
   refine ⟨fun x => ?_, fun W q h => ⟨h.1, h.2.1, h.2.2.1⟩, fun W q W' q' h h' =>
     h.2.2.2.2 _ Set.inter_subset_left (h.1.inter h'.1) q' (h'.2.1.mono Set.inter_subset_right)
       fun z hz => h'.2.2.2.1 z hz.2, fun l hl W q ⟨h1, h2, h3, h4, h5⟩ => ?_⟩
-  · obtain ⟨V, b, p, v1, v2, b1, p1, b2, first_index_card_le_two_pow_T⟩ := hl x
-    obtain ⟨W, q, p', hWidthBound, two_mul_dist_le_of_geodesics, hMul7, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := exists_local_universal_denominator v1 v2 p1 b1 (b2 x v2)
+  · obtain ⟨V, b, p, v1, v2, hScaled, p1, hTagCap, hRest⟩ := hl x
+    obtain ⟨W, q, p', hWSpec19, hGeodesics, hTernary, hHomogeneous15, hqSpec12, hEvalNeg, hTensor⟩ := exists_local_universal_denominator v1 v2 p1 hScaled (hTagCap x v2)
     have key : ∀ z ∈ W, b z ≠ 0 → p' z = τ z * q z := fun z hz h =>
-      mul_right_cancel₀ h (by rw [← hDeltaLe4 z hz, (first_index_card_le_two_pow_T z (hMul7 hz) h).2]; ring)
-    obtain ⟨c₀, -, c2⟩ := fourCoordinateTensor W subset_rfl hWidthBound b p (b1.mono hMul7) (p1.mono hMul7) fun _ _ => rfl
-    refine ⟨W, fun z => ![q z, p' z], two_mul_dist_le_of_geodesics, hWidthBound, differentiableOn_pi.2 fun i => by
-      fin_cases i; exacts [hHomogeneous15, hSecondProduct], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
-    · refine ((b2 z (hMul7 hz)).and_eventually (hWidthBound.mem_nhds hz)).mono fun y hy e => hy.1 ?_
+      mul_right_cancel₀ h (by rw [← hEvalNeg z hz, (hRest z (hTernary hz) h).2]; ring)
+    obtain ⟨c₀, -, c2⟩ := hTensor W subset_rfl hWSpec19 b p (hScaled.mono hTernary) (p1.mono hTernary) fun _ _ => rfl
+    refine ⟨W, fun z => ![q z, p' z], hGeodesics, hWSpec19, differentiableOn_pi.2 fun i => by
+      fin_cases i; exacts [hHomogeneous15, hqSpec12], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
+    · refine ((hTagCap z (hTernary hz)).and_eventually (hWSpec19.mem_nhds hz)).mono fun y hy e => hy.1 ?_
       rw [c2 y hy.2, show q y = 0 from congrFun e 0, mul_zero]
-    · exact eq_on_open_of_dense_eq (hWidthBound.inter hA) (hSecondProduct.mono Set.inter_subset_left)
+    · exact eq_on_open_of_dense_eq (hWSpec19.inter hA) (hqSpec12.mono Set.inter_subset_left)
         ((hτ.mono Set.inter_subset_right).mul
-        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => b2 z (hMul7 hz.1)) (fun z hz => key z hz.1) z
+        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => hTagCap z (hTernary hz.1)) (fun z hz => key z hz.1) z
         ⟨hz, hz'⟩
     · have a0 := differentiableOn_pi.1 a1
-      have s' := s.trans hMul7
-      obtain ⟨c, c1, c2⟩ := fourCoordinateTensor W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
-        (eq_on_open_of_dense_eq o ((p1.mono s').mul (a0 0)) ((a0 1).mul (b1.mono s')) (fun z hz =>
-          b2 z (s' hz))
+      have s' := s.trans hTernary
+      obtain ⟨c, c1, c2⟩ := hTensor W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
+        (eq_on_open_of_dense_eq o ((p1.mono s').mul (a0 0)) ((a0 1).mul (hScaled.mono s')) (fun z hz =>
+          hTagCap z (s' hz))
           fun z hz h => by
-            rw [a2 z hz (first_index_card_le_two_pow_T z (s' hz) h).1, (first_index_card_le_two_pow_T z (s' hz) h).2]
+            rw [a2 z hz (hRest z (s' hz) h).1, (hRest z (s' hz) h).2]
             ring)
       refine ⟨c, c1, fun z hz => funext fun i => ?_⟩
       fin_cases i
       · exact c2 z hz
-      · exact eq_on_open_of_dense_eq o (a0 1) (c1.mul (hSecondProduct.mono s)) (fun z hz =>
-          b2 z (s' hz)) (fun z hz h => by
-          rw [a2 z hz (first_index_card_le_two_pow_T z (s' hz) h).1, Pi.mul_apply, key z (s hz) h, c2 z hz]
+      · exact eq_on_open_of_dense_eq o (a0 1) (c1.mul (hqSpec12.mono s)) (fun z hz =>
+          hTagCap z (s' hz)) (fun z hz h => by
+          rw [a2 z hz (hRest z (s' hz) h).1, Pi.mul_apply, key z (s hz) h, c2 z hz]
           ring) z hz
   · have d : ∀ l : Fin g → ℂ, Differentiable ℂ (· + l) := fun l => by fun_prop
     refine ⟨h1.preimage (d l).continuous, h2.comp (d l).differentiableOn fun _ h => h,
@@ -505,17 +505,17 @@ private theorem exists_semidefinite_form_for_ratio {A : Set (Fin g → ℂ)} {τ
     obtain ⟨c, c0, hc⟩ := h2 W q r y hy.2
     rw [hc]
     exact smul_ne_zero c0 hy.1
-  obtain ⟨p1, p2, hStep16⟩ := h1.posSemidef_integral_and_invariant k fun c => by simp [c] at f
+  obtain ⟨p1, p2, hpSpec⟩ := h1.posSemidef_integral_and_invariant k fun c => by simp [c] at f
   refine ⟨H, p1, p2, fun v hWitness h0 => ?_⟩
   have c : ContinuousAt (· + v) (0 : Fin g → ℂ) := by fun_prop
   have m : A ∈ 𝓝 (0 + v) := hA.mem_nhds (by rwa [zero_add])
   have := tendsto_nhds_unique_of_frequently_eq
     (ContinuousAt.comp (f := (· + v)) (hτ.continuousOn.continuousAt m) c)
     (hτ.continuousOn.continuousAt (hA.mem_nhds h₀))
-    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨one_le_y, y2⟩, hCubeAux⟩ => by
-      have a := e _ hCubeAux
-      rw [hStep16 v h0, e y y2] at a
-      refine (mul_right_cancel₀ (fun z => one_le_y (funext fun i => ?_)) a).symm
+    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨hyNonzero, y2⟩, hY3⟩ => by
+      have a := e _ hY3
+      rw [hpSpec v h0, e y y2] at a
+      refine (mul_right_cancel₀ (fun z => hyNonzero (funext fun i => ?_)) a).symm
       fin_cases i
       · exact z
       · exact (e y y2).trans (by rw [z, mul_zero]; rfl))
@@ -532,9 +532,9 @@ theorem exists_positive_integral_form {i : M →+* ℂ} {U : B.X.left.Opens} {t 
     (periodic_ratio_chart_system (Λ := u.ker) o (hu.hTranslate6 U (t a)).2 (fun l hl z => by
       have : u (z + l) = u z := by rw [map_add, show u l = 0 from hl, add_zero]
       simp only [Set.mem_ofPred_eq, this, and_self]) (exists_local_section_denominator hu a)) k
-  have hOrderAux : (∑ a, H a).PosSemidef := posSemidef_sum _ fun a _ => h1 a
-  refine ⟨∑ a, H a, posDef_iff_dotProduct_mulVec.2 ⟨hOrderAux.isHermitian, fun v hWitness =>
-    (hOrderAux.dotProduct_mulVec_nonneg v).lt_of_ne' fun c => hWitness ?_⟩, fun l hl l' hl' => ?_⟩
+  have hPSD : (∑ a, H a).PosSemidef := posSemidef_sum _ fun a _ => h1 a
+  refine ⟨∑ a, H a, posDef_iff_dotProduct_mulVec.2 ⟨hPSD.isHermitian, fun v hWitness =>
+    (hPSD.dotProduct_mulVec_nonneg v).lt_of_ne' fun c => hWitness ?_⟩, fun l hl l' hl' => ?_⟩
   · rw [sum_mulVec, dotProduct_sum, Finset.sum_eq_zero_iff_of_nonneg
       fun a _ => (h1 a).dotProduct_mulVec_nonneg v] at c
     have d : HasDerivAt (fun s : ℂ => s • v) v 0 := by

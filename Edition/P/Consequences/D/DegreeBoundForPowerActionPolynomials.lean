@@ -42,31 +42,31 @@ private theorem nsmul_map_bound_of_lt_two_pow {P : V → V} {d : ℕ} (hP : poly
   | succ t ih =>
     intro m hm
     set A := E ^ (4 * t + 1) * d with hA
-    have hdBound : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
-    have hEA : E * d ≤ A :=
+    have hdLeA : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
+    have hEdLe : E * d ≤ A :=
       Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEPos13 (show 1 ≤ 4 * t + 1 by omega))
-    have hAE : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos13
+    have hALe : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos13
     have hPowSplit11 : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
       rw [hA, show 4 * (t + 1) + 1 = 4 + (4 * t + 1) by ring, pow_add, mul_assoc]
     obtain ⟨k, hm'⟩ := Nat.even_or_odd' m
     have hk : k < 2 ^ t := by rcases hm' with rfl | rfl <;> (rw [pow_succ] at hm; omega)
     have hK := ih k hk
-    have hDataZ := (zero_map_bound hP).mono hEA
+    have hDataZ := (zero_map_bound hP).mono hEdLe
     have hneg : polyRepresentable c (fun v => -(k • P v)) (E * A) := by
       simpa using sub_map_bound hDataZ hK
     have heven : polyRepresentable c (fun v => (2 * k) • P v) (E * (E * A)) := by
-      have h := sub_map_bound (hK.mono hAE) hneg
+      have h := sub_map_bound (hK.mono hALe) hneg
       have hf : (fun v => (2 * k) • P v) = fun v => k • P v - -(k • P v) := by
         funext v; rw [sub_neg_eq_add, two_mul, add_nsmul]
       rw [hf]; exact h
-    have hTwentyFour : E * (E * A) ≤ E ^ 4 * A := by
+    have hE2Le : E * (E * A) ≤ E ^ 4 * A := by
       calc E * (E * A) = E ^ 2 * A := by ring
         _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos13 (by norm_num))
     rcases hm' with rfl | rfl
-    · rw [hPowSplit11]; exact heven.mono hTwentyFour
-    · have hNegBound2 : polyRepresentable c (fun v => -P v) (E * A) := by
-        simpa using sub_map_bound hDataZ (hP.mono hdBound)
-      have h := sub_map_bound heven (hNegBound2.mono (Nat.le_mul_of_pos_left _ hEPos13))
+    · rw [hPowSplit11]; exact heven.mono hE2Le
+    · have hNegRep : polyRepresentable c (fun v => -P v) (E * A) := by
+        simpa using sub_map_bound hDataZ (hP.mono hdLeA)
+      have h := sub_map_bound heven (hNegRep.mono (Nat.le_mul_of_pos_left _ hEPos13))
       have hf : (fun v => (2 * k + 1) • P v) = fun v => (2 * k) • P v - -P v := by
         funext v; rw [sub_neg_eq_add, add_nsmul, one_nsmul]
       rw [hf, hPowSplit11]
@@ -117,10 +117,10 @@ private theorem sum_range_map_bound {f : ℕ → V → V} {D : ℕ} :
         sub_map_bound hDataZ ((hf (n + 1) le_rfl).mono (Nat.le_mul_of_pos_left D hEPos13))
     have hB1 : E ^ (3 * n) * D ≤ E ^ (3 * n + 2) * D :=
       Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
-    have hTwoLe : E * (E * D) ≤ E ^ (3 * n + 2) * D := by
+    have hE2DLe : E * (E * D) ≤ E ^ (3 * n + 2) * D := by
       calc E * (E * D) = E ^ 2 * D := by ring
         _ ≤ E ^ (3 * n + 2) * D := Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
-    have h := sub_map_bound (hS.mono hB1) (hneg.mono hTwoLe)
+    have h := sub_map_bound (hS.mono hB1) (hneg.mono hE2DLe)
     have hf' : (fun v => ∑ i ∈ Finset.range (n + 1 + 1), f i v) =
         fun v => ∑ i ∈ Finset.range (n + 1), f i v - -f (n + 1) v := by
       funext v; rw [Finset.sum_range_succ, sub_neg_eq_add]
@@ -138,17 +138,17 @@ theorem polynomial_map_aeval_power_action {q : ℕ} (hq : 1 ≤ q) (π : Module.
     polyRepresentable c ⇑(Polynomial.aeval π φ)
       ((lawDegree law + 2) ^ (3 * K + 2) * q ^ K * ((lawDegree law + 2) ^ 4) ^ s) := by
   have hQ : 0 < q := hq
-  have hPointwise : ∀ i ≤ K, polyRepresentable c (fun v => φ.coeff i • (π ^ i) v)
+  have hCoeffRep : ∀ i ≤ K, polyRepresentable c (fun v => φ.coeff i • (π ^ i) v)
       ((lawDegree law + 2) ^ (4 * s + 2) * q ^ K) := fun i hi =>
     zsmul_map_bound_of_abs_lt_two_pow ((polyRepresentable_pow c π hπ i).mono (Nat.pow_le_pow_right hQ hi))
       (hCoeffLt3 i)
-  have hsum := sum_range_map_bound (f := fun i v => φ.coeff i • (π ^ i) v) K hPointwise
-  have hFun : ⇑(Polynomial.aeval π φ) =
+  have hsum := sum_range_map_bound (f := fun i v => φ.coeff i • (π ^ i) v) K hCoeffRep
+  have hAevalEq : ⇑(Polynomial.aeval π φ) =
       fun v => ∑ i ∈ Finset.range (K + 1), φ.coeff i • (π ^ i) v := by
     funext v
     rw [Polynomial.aeval_eq_sum_range' (Nat.lt_succ_of_le hK)]
     simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  rw [hFun]
+  rw [hAevalEq]
   refine hsum.mono (le_of_eq ?_)
   generalize lawDegree law + 2 = E
   rw [← pow_mul]

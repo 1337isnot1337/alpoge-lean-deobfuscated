@@ -10,7 +10,7 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore
-namespace BezoutDenominator
+namespace Places3
 open NumberField Polynomial
 
 variable {F : Type} [Field F] [NumberField F]
@@ -47,6 +47,6 @@ theorem house_pow_le2 (x : F) (e : ℕ) : house (x ^ e) ≤ house x ^ e := by
     rw [pow_succ, pow_succ]
     exact (house_mul_le2 _ _).trans (mul_le_mul_of_nonneg_right ih (house_nonneg3 _))
 
-end BezoutDenominator
+end Places3
 
 end ArithmeticCore

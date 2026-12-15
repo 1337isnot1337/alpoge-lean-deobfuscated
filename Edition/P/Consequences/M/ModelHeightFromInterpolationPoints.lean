@@ -69,7 +69,7 @@ lemma interpolation_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g N : �
       _ = 4 * (2 * u ^ 16) := by ring
       _ ≤ u ^ 2 * (u * u ^ 16) := by gcongr
       _ = u ^ 19 := by ring
-  have hNormAux : N * (2 * n * (g ^ 2 * n + 2 * g + 1)) + 1 ≤ u ^ 64 :=
+  have hSizeLePow : N * (2 * n * (g ^ 2 * n + 2 * g + 1)) + 1 ≤ u ^ 64 :=
     calc N * (2 * n * (g ^ 2 * n + 2 * g + 1)) + 1 ≤ u ^ 16 * u ^ 19 + u ^ 35 := by
           gcongr; exact hpos 35
       _ = 2 * u ^ 35 := by ring
@@ -80,8 +80,8 @@ lemma interpolation_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g N : �
     simpa [hu] using pow_two_pow_le_iterate hG 6 g (by norm_num)
   set Y := G^[6] g
   set Z := G^[7] g
-  have hZ3 : Y ≤ Z := hmono (by norm_num : 6 ≤ 7) g
-  have hNY : N ≤ Y := hN'.trans ((Nat.pow_le_pow_right hu1 (by norm_num)).trans hY)
+  have hYLeZ : Y ≤ Z := hmono (by norm_num : 6 ≤ 7) g
+  have hNLeY : N ≤ Y := hN'.trans ((Nat.pow_le_pow_right hu1 (by norm_num)).trans hY)
   have hNN : N ^ N ≤ Z :=
     calc N ^ N ≤ (Y + 2) ^ N := Nat.pow_le_pow_left (by omega) N
       _ ≤ (Y + 2) ^ (Y + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -89,11 +89,11 @@ lemma interpolation_bound_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g N : �
       _ = Z := by simp only [Z, Y, Function.iterate_succ_apply']
   calc N * N ^ N * (N * (2 * n * (g ^ 2 * n + 2 * g + 1)) + 1) ≤ Z * Z * Z := by
         gcongr
-        · exact hNY.trans hZ3
-        · exact (hNormAux.trans hY).trans hZ3
+        · exact hNLeY.trans hYLeZ
+        · exact (hSizeLePow.trans hY).trans hYLeZ
     _ ≤ (Z + 2) ^ 3 := by nlinarith
     _ ≤ (Z + 2) ^ (Z + 2) := by
-        have : 1 ≤ Z := (hpos 64).trans (hY.trans hZ3)
+        have : 1 ≤ Z := (hpos 64).trans (hY.trans hYLeZ)
         exact Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G Z := hG.2 Z
     _ = G^[8] g := by simp only [Z, Function.iterate_succ_apply']
@@ -160,7 +160,7 @@ private lemma ht_det_le {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι
       exact hp
     · rw [hs, Units.neg_smul, one_smul, ht_neg2]
       exact hp
-  have hFactor2 : ((Fintype.card (Equiv.Perm ι) : ℕ) : ℝ) ≤ (N : ℝ) ^ N := by
+  have hPermCardLe : ((Fintype.card (Equiv.Perm ι) : ℕ) : ℝ) ≤ (N : ℝ) ^ N := by
     rw [Fintype.card_perm]
     exact_mod_cast Nat.factorial_le_pow N
   rw [Matrix.det_apply]
@@ -171,21 +171,21 @@ private lemma ht_det_le {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι
       _ = _ := by simp
   have hl : Real.log (Finset.univ : Finset (Equiv.Perm ι)).card ≤ (N : ℝ) ^ N := by
     rw [Finset.card_univ]
-    exact (Real.log_le_self (Nat.cast_nonneg _)).trans hFactor2
-  have hNh : 0 ≤ (N : ℝ) * h := mul_nonneg (Nat.cast_nonneg _) h0
-  nlinarith [mul_le_mul_of_nonneg_right hFactor2 hNh]
+    exact (Real.log_le_self (Nat.cast_nonneg _)).trans hPermCardLe
+  have hNhNonneg : 0 ≤ (N : ℝ) * h := mul_nonneg (Nat.cast_nonneg _) h0
+  nlinarith [mul_le_mul_of_nonneg_right hPermCardLe hNhNonneg]
 
 lemma ht_weighted_power_sum_le (g n e : ℕ) (he : e ≤ n) (B : ℝ) (hB : 0 ≤ B) (q : F) (r : Fin g → F)
     (hq : ht q ≤ B) (hr : ∀ a, ht (r a) ≤ B) :
     ht (∑ a : Fin g, (e : F) ^ (a : ℕ) * (q * r a)) ≤ (g ^ 2 * n + 2 * g + 1 : ℕ) * (1 + B) := by
-  have hElim2 : ht (e : F) ≤ n := (ht_nat_cast_le10 e).trans (by exact_mod_cast he)
+  have heLe3 : ht (e : F) ≤ n := (ht_nat_cast_le10 e).trans (by exact_mod_cast he)
   have hValLe7 : ∀ a : Fin g, ht ((e : F) ^ (a : ℕ) * (q * r a)) ≤ g * n + 2 * B := by
     intro a
     refine (ht_mul_le2 _ _).trans ?_
     rw [ht_pow2]
     have h1 : (a : ℕ) * ht (e : F) ≤ g * n := by
       have ha : ((a : ℕ) : ℝ) ≤ g := by exact_mod_cast a.2.le
-      exact mul_le_mul ha hElim2 (ht_nonneg4 _) (Nat.cast_nonneg _)
+      exact mul_le_mul ha heLe3 (ht_nonneg4 _) (Nat.cast_nonneg _)
     linarith [ht_mul_le2 q (r a), hr a]
   refine (ht_sum_le2 _ _).trans ?_
   have hs : ∑ a : Fin g, ht ((e : F) ^ (a : ℕ) * (q * r a)) ≤ g * (g * n + 2 * B) := by
@@ -210,34 +210,34 @@ private lemma det_updateRow_eq_sum {ι : Type} [Fintype ι] [DecidableEq ι] (D 
 
 omit [NumberField F] in
 private lemma kernel_coordinates_as_determinants {m : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
-    (A : Matrix (Fin m) ι F) (v : ι → F) (hNz2 : v ≠ 0) (hAv : A.mulVec v = 0)
-    (hSAux : ∀ w, A.mulVec w = 0 → ∃ a : F, w = a • v) :
+    (A : Matrix (Fin m) ι F) (v : ι → F) (hvNe19 : v ≠ 0) (hAv : A.mulVec v = 0)
+    (hKernel25 : ∀ w, A.mulVec w = 0 → ∃ a : F, w = a • v) :
     ∃ c : F, c ≠ 0 ∧ ∀ β, ∃ D : Matrix ι ι F,
       (∀ i j, D i j = 0 ∨ D i j = 1 ∨ ∃ l, D i j = A l j) ∧ c * v β = D.det := by
   classical
-  obtain ⟨b, hUniform, hSpanAux8, hLinearIndependent3⟩ := exists_linearIndependent F (Set.range fun l => A l)
-  have hbFinite : b.Finite := (Set.finite_range _).subset hUniform
-  let _ : Fintype b := hbFinite.fintype
-  have hKer : LinearMap.ker A.mulVecLin = F ∙ v := by
+  obtain ⟨b, hBSubset, hBSpan, hBIndependent⟩ := exists_linearIndependent F (Set.range fun l => A l)
+  have hBFinite : b.Finite := (Set.finite_range _).subset hBSubset
+  let _ : Fintype b := hBFinite.fintype
+  have hKerEqSpan : LinearMap.ker A.mulVecLin = F ∙ v := by
     ext w
     simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Submodule.mem_span_singleton]
     constructor
     · intro hw
-      obtain ⟨a, rfl⟩ := hSAux w hw
+      obtain ⟨a, rfl⟩ := hKernel25 w hw
       exact ⟨a, rfl⟩
     · rintro ⟨a, rfl⟩
       rw [Matrix.mulVec_smul, hAv, smul_zero]
   have hrank : finrank F (Submodule.span F b) + 1 = Fintype.card ι := by
     have h1 := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [hKer, finrank_span_singleton hNz2, Module.finrank_fintype_fun_eq_card] at h1
+    rw [hKerEqSpan, finrank_span_singleton hvNe19, Module.finrank_fintype_fun_eq_card] at h1
     have h2 : finrank F (LinearMap.range A.mulVecLin) = finrank F (Submodule.span F b) := by
-      rw [hSpanAux8]
+      rw [hBSpan]
       exact A.rank_eq_finrank_span_row
     rw [← h2]
     exact h1
   have hcard : Fintype.card b + 1 = Fintype.card ι := by
-    rw [← hrank, finrank_span_set_eq_card (s := b) hLinearIndependent3, Set.toFinset_card]
-  obtain ⟨i₀, -⟩ := Function.ne_iff.mp hNz2
+    rw [← hrank, finrank_span_set_eq_card (s := b) hBIndependent, Set.toFinset_card]
+  obtain ⟨i₀, -⟩ := Function.ne_iff.mp hvNe19
   have hsub : Fintype.card {i // i ≠ i₀} = Fintype.card b := by
     have := Fintype.card_congr (Equiv.optionSubtypeNe i₀)
     rw [Fintype.card_option] at this
@@ -245,7 +245,7 @@ private lemma kernel_coordinates_as_determinants {m : ℕ} {ι : Type} [Fintype 
   let e : {i // i ≠ i₀} ≃ b := Fintype.equivOfCardEq hsub
   let R : (ι → F) → Matrix ι ι F := fun u => Matrix.of fun i =>
     Option.elim ((Equiv.optionSubtypeNe i₀).symm i) u fun k => (e k : ι → F)
-  have hRBound : ∀ u, R u i₀ = u := fun u => by
+  have hRowAtIndex : ∀ u, R u i₀ = u := fun u => by
     change Option.elim _ _ _ = _
     rw [Equiv.optionSubtypeNe_symm_self]
     rfl
@@ -257,32 +257,32 @@ private lemma kernel_coordinates_as_determinants {m : ℕ} {ι : Type} [Fintype 
     ext i j
     by_cases h : i = i₀
     · subst h
-      simp [hRBound]
+      simp [hRowAtIndex]
     · rw [Matrix.updateRow_ne h, hR1 _ _ h, hR1 _ _ h]
-  have hDetAux4 : ∀ u, (R u).det = ∑ β, u β * (R (Pi.single β 1)).det := fun u => by
+  have hDetExpansion : ∀ u, (R u).det = ∑ β, u β * (R (Pi.single β 1)).det := fun u => by
     rw [hUpdateRow u, det_updateRow_eq_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
     rw [← hUpdateRow]
   set w : ι → F := fun β => (R (Pi.single β 1)).det with hw
-  have hAction4 : ∀ r ∈ b, r ⬝ᵥ w = 0 := fun r hr => by
+  have hBasisDotZero : ∀ r ∈ b, r ⬝ᵥ w = 0 := fun r hr => by
     let i : {i // i ≠ i₀} := e.symm ⟨r, hr⟩
     have h0 : (R r).det = 0 := Matrix.det_zero_of_row_eq (Ne.symm i.2) (by
-      rw [hRBound, hR1 _ _ i.2]
+      rw [hRowAtIndex, hR1 _ _ i.2]
       simp [i])
-    rw [hDetAux4] at h0
+    rw [hDetExpansion] at h0
     simpa [dotProduct, w] using h0
-  have hSpan : ∀ u ∈ Submodule.span F b, u ⬝ᵥ w = 0 := fun u hu => by
+  have hSpanDotZero : ∀ u ∈ Submodule.span F b, u ⬝ᵥ w = 0 := fun u hu => by
     induction hu using Submodule.span_induction with
-    | mem x hx => exact hAction4 x hx
+    | mem x hx => exact hBasisDotZero x hx
     | zero => simp
     | add x y _ _ hx hy => rw [add_dotProduct, hx, hy, add_zero]
     | smul a x _ hx => rw [smul_dotProduct, hx, smul_zero]
-  have hUpper4 : A.mulVec w = 0 := funext fun l => by
+  have hMulVecZero : A.mulVec w = 0 := funext fun l => by
     have hl : (fun j => A l j) ∈ Submodule.span F b := by
-      rw [hSpanAux8]
+      rw [hBSpan]
       exact Submodule.subset_span ⟨l, rfl⟩
-    simpa [Matrix.mulVec] using hSpan _ hl
-  obtain ⟨c, hc⟩ := hSAux w hUpper4
+    simpa [Matrix.mulVec] using hSpanDotZero _ hl
+  obtain ⟨c, hc⟩ := hKernel25 w hMulVecZero
   have hnot : ∃ β₀, (Pi.single β₀ 1 : ι → F) ∉ Submodule.span F b := by
     by_contra imported_bound_spec
     simp only [not_exists, not_not] at imported_bound_spec
@@ -300,14 +300,14 @@ private lemma kernel_coordinates_as_determinants {m : ℕ} {ι : Type} [Fintype 
   have hw0 : w β₀ ≠ 0 := by
     have hli : LinearIndependent F fun i => R (Pi.single β₀ 1) i := by
       rw [← linearIndependent_equiv (Equiv.optionSubtypeNe i₀)]
-      have hFun : ((fun i => R (Pi.single β₀ 1) i) ∘ Equiv.optionSubtypeNe i₀) =
+      have hRowsReindexed : ((fun i => R (Pi.single β₀ 1) i) ∘ Equiv.optionSubtypeNe i₀) =
           fun o => Option.casesOn' o (Pi.single β₀ 1) fun k => (e k : ι → F) := by
         funext o
         cases o with
-        | none => simp [hRBound]
+        | none => simp [hRowAtIndex]
         | some k => simp [hR1 _ _ k.2]
-      rw [hFun, linearIndependent_option']
-      refine ⟨hLinearIndependent3.comp e e.injective, ?_⟩
+      rw [hRowsReindexed, linearIndependent_option']
+      refine ⟨hBIndependent.comp e e.injective, ?_⟩
       have hr : Set.range (fun k => (e k : ι → F)) = b := by
         rw [show (fun k => (e k : ι → F)) = Subtype.val ∘ e from rfl, EquivLike.range_comp,
           Subtype.range_coe]
@@ -322,13 +322,13 @@ private lemma kernel_coordinates_as_determinants {m : ℕ} {ι : Type} [Fintype 
   refine ⟨c, hc0, fun β => ⟨R (Pi.single β 1), fun i j => ?_, ?_⟩⟩
   · by_cases h : i = i₀
     · subst h
-      rw [hRBound]
+      rw [hRowAtIndex]
       by_cases hj : j = β
       · subst hj
         simp
       · simp [hj]
     · rw [hR1 _ _ h]
-      obtain ⟨l, hl⟩ := hUniform (e ⟨i, h⟩).2
+      obtain ⟨l, hl⟩ := hBSubset (e ⟨i, h⟩).2
       exact Or.inr (Or.inr ⟨l, by rw [← hl]⟩)
   · have := congrFun hc β
     simp only [Pi.smul_apply, smul_eq_mul] at this
@@ -350,17 +350,17 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
       height2 (C (C c) * G) ≤ N * ((N : ℝ) ^ N * (N * (2 * n * h) + 1)) := by
   classical
   set d := G.natDegree
-  have hGNonneg : G ≠ 0 := fun h => by simpa [h] using hM.natDegree_pos
+  have hGNe : G ≠ 0 := fun h => by simpa [h] using hM.natDegree_pos
   obtain ⟨i₀, hi₀, hmax⟩ :=
-    G.support.exists_max_image (fun i => (G.coeff i).natDegree) (support_nonempty.mpr hGNonneg)
+    G.support.exists_max_image (fun i => (G.coeff i).natDegree) (support_nonempty.mpr hGNe)
   set e := (G.coeff i₀).natDegree
   have he : ∀ i, (G.coeff i).natDegree ≤ e := fun i => by
     by_cases hi : i ∈ G.support
     · exact hmax i hi
     · simp [notMem_support_iff.mp hi]
-  have hElim2 : e ≤ n := hD.2 i₀
+  have heLe3 : e ≤ n := hD.2 i₀
   have hdn : d ≤ n := hD.1
-  have hdNonneg : d ≠ 0 := hM.natDegree_pos.ne'
+  have hDNe : d ≠ 0 := hM.natDegree_pos.ne'
   let A : Matrix (Fin (2 * n ^ 2 + 1)) (Fin ((d + 1) * (e + 1))) F := .of fun l c =>
     (p l).1 ^ ((finProdFinEquiv.symm c).2 : ℕ) * (p l).2 ^ ((finProdFinEquiv.symm c).1 : ℕ)
   have hA : ∀ w, A.mulVec w = fun l => (bivariateOfCoeffs d e w).evalEval (p l).1 (p l).2 := fun w => by
@@ -370,7 +370,7 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
     simp [A]
   let v : Fin ((d + 1) * (e + 1)) → F := fun c =>
     (G.coeff (finProdFinEquiv.symm c).1).coeff (finProdFinEquiv.symm c).2
-  have hWitness : bivariateOfCoeffs d e v = G := by
+  have hAsUnivariate : bivariateOfCoeffs d e v = G := by
     ext i j
     by_cases hi : i ≤ d
     · by_cases hj : j ≤ e
@@ -381,13 +381,13 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
           coeff_eq_zero_of_natDegree_lt ((he i).trans_lt (by omega))]
     · rw [coeff_eq_zero_of_natDegree_lt ((bivariate_poly_natDegree_le v).trans_lt (by omega)),
         coeff_eq_zero_of_natDegree_lt (show d < i by omega)]
-  have hNz2 : v ≠ 0 := fun h => hGNonneg (by rw [← hWitness, h]; simp [bivariateOfCoeffs])
-  have hSAux : ∀ w, A.mulVec w = 0 → ∃ a : F, w = a • v := by
+  have hvNe19 : v ≠ 0 := fun h => hGNe (by rw [← hAsUnivariate, h]; simp [bivariateOfCoeffs])
+  have hKernel25 : ∀ w, A.mulVec w = 0 → ∃ a : F, w = a • v := by
     intro w hw
     rw [hA] at hw
     have hR : resultant G (bivariateOfCoeffs d e w) d d = 0 := by
       refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hinj
-        (fun l => eval_resultant_eq_zero_of_common_root _ _ hdNonneg le_rfl (bivariate_poly_natDegree_le w) (hp l)
+        (fun l => eval_resultant_eq_zero_of_common_root _ _ hDNe le_rfl (bivariate_poly_natDegree_le w) (hp l)
           (congrFun hw l)) ?_
       calc (resultant G (bivariateOfCoeffs d e w) d d).natDegree ≤ (d + d) * e :=
             nat_degree_resultant_le2 _ _ _ _ he (bivariate_poly_coeff_natDegree_le w)
@@ -400,14 +400,14 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
     rw [Prod.mk.eta, Equiv.apply_symm_apply, ha] at this
     simpa [v, coeff_C_mul] using this.symm
   have hAv : A.mulVec v = 0 := by
-    rw [hA, hWitness]
+    rw [hA, hAsUnivariate]
     ext l
     exact hp l
-  obtain ⟨c, hc0, hc⟩ := kernel_coordinates_as_determinants A v hNz2 hAv hSAux
-  have hNormStep : 0 ≤ 2 * (n : ℝ) * h := by positivity
+  obtain ⟨c, hc0, hc⟩ := kernel_coordinates_as_determinants A v hvNe19 hAv hKernel25
+  have hEntryBoundNonneg : 0 ≤ 2 * (n : ℝ) * h := by positivity
   have hentry : ∀ l β, ht (A l β) ≤ 2 * n * h := fun l β => by
     have ha : (((finProdFinEquiv.symm β).2 : ℕ) : ℝ) ≤ n := by
-      exact_mod_cast (Nat.lt_succ_iff.mp (finProdFinEquiv.symm β).2.2).trans hElim2
+      exact_mod_cast (Nat.lt_succ_iff.mp (finProdFinEquiv.symm β).2.2).trans heLe3
     have hb : (((finProdFinEquiv.symm β).1 : ℕ) : ℝ) ≤ n := by
       exact_mod_cast (Nat.lt_succ_iff.mp (finProdFinEquiv.symm β).1.2).trans hdn
     refine (ht_mul_le2 _ _).trans ?_
@@ -418,14 +418,14 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
   have hbound : ∀ β, ht (c * v β) ≤ (((d + 1) * (e + 1) : ℕ) : ℝ) ^ ((d + 1) * (e + 1)) *
           (((d + 1) * (e + 1) : ℕ) * (2 * n * h) + 1) := by
     intro β
-    obtain ⟨D, hD', hDAux3⟩ := hc β
-    rw [hDAux3]
-    have := ht_det_le D (2 * n * h) hNormStep (fun i j => by
+    obtain ⟨D, hD', hCoeffEq⟩ := hc β
+    rw [hCoeffEq]
+    have := ht_det_le D (2 * n * h) hEntryBoundNonneg (fun i j => by
       rcases hD' i j with h1 | h1 | ⟨l, h1⟩
       · rw [h1, ht_zero5]
-        exact hNormStep
+        exact hEntryBoundNonneg
       · rw [h1, ht_one5]
-        exact hNormStep
+        exact hEntryBoundNonneg
       · rw [h1]
         exact hentry l j)
     simpa only [Fintype.card_fin] using this
@@ -435,7 +435,7 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
   have hsupp : (C (C c) * G).support ⊆ Finset.range (d + 1) := fun i hi =>
     Finset.mem_range.mpr (Nat.lt_succ_of_le
       ((le_natDegree_of_mem_supp i hi).trans (natDegree_C_mul_le _ _)))
-  have hSupportLe : ∀ i, ((C (C c) * G).coeff i).support ⊆ Finset.range (e + 1) := fun i j hj => by
+  have hCoeffSupport : ∀ i, ((C (C c) * G).coeff i).support ⊆ Finset.range (e + 1) := fun i j hj => by
     rw [coeff_C_mul] at hj
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le ((le_natDegree_of_mem_supp j hj).trans
       ((natDegree_C_mul_le _ _).trans (he i))))
@@ -457,7 +457,7 @@ lemma exists_rescaling_height_le_of_points {K : Type} [Field K] [Algebra F K] (G
     _ ≤ ∑ i ∈ Finset.range (d + 1), ∑ j ∈ Finset.range (e + 1),
           ht (((C (C c) * G).coeff i).coeff j) :=
         Finset.sum_le_sum fun i _ =>
-          Finset.sum_le_sum_of_subset_of_nonneg (hSupportLe i) fun j _ _ => ht_nonneg4 _
+          Finset.sum_le_sum_of_subset_of_nonneg (hCoeffSupport i) fun j _ _ => ht_nonneg4 _
     _ ≤ ∑ i ∈ Finset.range (d + 1), ∑ j ∈ Finset.range (e + 1),
           (((d + 1) * (e + 1) : ℕ) : ℝ) ^ ((d + 1) * (e + 1)) *
           (((d + 1) * (e + 1) : ℕ) * (2 * n * h) + 1) :=

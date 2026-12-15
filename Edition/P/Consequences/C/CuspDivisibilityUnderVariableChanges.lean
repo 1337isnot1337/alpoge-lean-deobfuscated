@@ -43,18 +43,18 @@ private lemma dvd_r_t_of_cusp_change {W : WeierstrassCurve ℤ_[p]} {r s t : ℤ
     (hW' : HasCuspAtOrigin2 ((⟨1, r, s, t⟩ : VariableChange ℤ_[p]) • W)) :
     (p : ℤ_[p]) ∣ r ∧ (p : ℤ_[p]) ∣ t := by
   have hp : Prime (p : ℤ_[p]) := PadicInt.prime_p
-  obtain ⟨hFourB, hSmall3, hbEightDvd⟩ := dvd_b4_b6_b8_of_cusp hW
+  obtain ⟨hFourB, hSmall, hbEightDvd⟩ := dvd_b4_b6_b8_of_cusp hW
   obtain ⟨-, hbSixPrimeDvd, hbEightPrimeDvd⟩ := dvd_b4_b6_b8_of_cusp hW'
   rw [b6_of_unit_scale_change] at hbSixPrimeDvd
   rw [b8_of_unit_scale_change] at hbEightPrimeDvd
   have h2 := hW.2.2.2
-  have hCube := (dvd_add_right ((hSmall3.add (hFourB.mul_left _)).add (h2.mul_left _))).mp hbSixPrimeDvd
-  have hrFourth := (dvd_add_right
-    (((hbEightDvd.add (hSmall3.mul_left _)).add (hFourB.mul_left _)).add (h2.mul_left _))).mp hbEightPrimeDvd
+  have hbSixDvd := (dvd_add_right ((hSmall.add (hFourB.mul_left _)).add (h2.mul_left _))).mp hbSixPrimeDvd
+  have hbEightDvd2 := (dvd_add_right
+    (((hbEightDvd.add (hSmall.mul_left _)).add (hFourB.mul_left _)).add (h2.mul_left _))).mp hbEightPrimeDvd
   have hr : (p : ℤ_[p]) ∣ r := by
     refine hp.dvd_of_dvd_pow (n := 4) ?_
     rw [show r ^ 4 = r * (4 * r ^ 3) - 3 * r ^ 4 by ring]
-    exact (hCube.mul_left r).sub hrFourth
+    exact (hbSixDvd.mul_left r).sub hbEightDvd2
   refine ⟨hr, hp.dvd_of_dvd_pow (n := 2) ?_⟩
   obtain ⟨⟨α, hα⟩, ⟨β, hβ⟩, ⟨γ, hγ⟩, -⟩ := hW
   obtain ⟨ρ, rfl⟩ := hr

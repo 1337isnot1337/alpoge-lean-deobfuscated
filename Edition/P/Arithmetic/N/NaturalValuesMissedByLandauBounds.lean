@@ -15,10 +15,10 @@ namespace LandauMissingValues
 theorem exists_landau_bound_lt_self (C : ℝ) : ∃ N : ℕ, 2 ≤ N ∧ C * N / Real.sqrt (Real.log N) < N := by
   obtain ⟨N, hN⟩ := exists_nat_gt (max 2 (Real.exp (C ^ 2 + 1)))
   have h2 : (2 : ℝ) < N := lt_of_le_of_lt (le_max_left _ _) hN
-  have hExp : Real.exp (C ^ 2 + 1) < N := lt_of_le_of_lt (le_max_right _ _) hN
+  have hExpLtN : Real.exp (C ^ 2 + 1) < N := lt_of_le_of_lt (le_max_right _ _) hN
   have hNPos : (0 : ℝ) < N := by linarith
-  have hlog : C ^ 2 + 1 < Real.log N := by
-    rw [Real.lt_log_iff_exp_lt hNPos]; exact hExp
+  have hLogGt : C ^ 2 + 1 < Real.log N := by
+    rw [Real.lt_log_iff_exp_lt hNPos]; exact hExpLtN
   have hC : |C| < Real.sqrt (Real.log N) := by
     rw [Real.lt_sqrt (abs_nonneg C), sq_abs]; linarith
   have hs : 0 < Real.sqrt (Real.log N) := lt_of_le_of_lt (abs_nonneg C) hC

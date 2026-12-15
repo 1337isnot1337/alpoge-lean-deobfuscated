@@ -64,7 +64,7 @@ private theorem exists_maximal_ideal_generators :
   choose z hz using fun j => hT.2 (b j)
   choose w hw using fun j => Ideal.toCotangent_surjective _ (z j)
   have hKerEq13 := ker_residue_eq_maximalIdeal O
-  have hSpan : Ideal.span (Set.range fun j => (w j : O)) = maximalIdeal O := by
+  have hSpanMax : Ideal.span (Set.range fun j => (w j : O)) = maximalIdeal O := by
     apply le_antisymm
     · rw [Ideal.span_le]
       rintro _ ⟨j, rfl⟩
@@ -103,7 +103,7 @@ private theorem exists_maximal_ideal_generators :
   have hr : Module.finrank (ResidueField O) (ResidueField O ⊗[O] Ω[O⁄k]) =
       Module.finrank O Ω[O⁄k] := Module.finrank_baseChange
   refine ⟨fun i => (w (Fin.cast hr.symm i) : O), ?_⟩
-  rw [← hSpan]
+  rw [← hSpanMax]
   congr 1
   exact (finCongr hr.symm).surjective.range_comp fun j => (w j : O)
 
@@ -114,10 +114,10 @@ private theorem exists_differential_expansion {K : Type} [Field K] [Algebra O K]
     ∃ e : Fin (Module.finrank O Ω[O⁄k]) → O,
       KaehlerDifferential.D k K (algebraMap O K a) =
         ∑ i, algebraMap O K (e i) • KaehlerDifferential.D k K (algebraMap O K (y i)) := by
-  have homogeneous_eq_span_variable_pow := span_tmul_D_eq_top_of_maximalIdeal (k := k) y hy
-  have hli := linearIndependent_of_top_le_span_of_card_eq_finrank homogeneous_eq_span_variable_pow.ge
+  have hSpan2 := span_tmul_D_eq_top_of_maximalIdeal (k := k) y hy
+  have hli := linearIndependent_of_top_le_span_of_card_eq_finrank hSpan2.ge
     (by rw [Fintype.card_fin, Module.finrank_baseChange])
-  let b := Module.Basis.mk hli homogeneous_eq_span_variable_pow.ge
+  let b := Module.Basis.mk hli hSpan2.ge
   have htop : Submodule.span O (Set.range fun i => KaehlerDifferential.D k O (y i)) = ⊤ :=
     span_eq_top_of_tmul_eq_basis _ b fun i => by simp [b]
   have hmem : KaehlerDifferential.D k O a ∈
@@ -165,7 +165,7 @@ end ClosedPointParametersExist
 open AlgebraicGeometry CategoryTheory IsLocalRing ClosedPointParametersExist in
 theorem closed_point_parameters_exist : ClosedPointParametersExist := by
   intro k _ _ V x hx
-  obtain ⟨U, -, W, hW, hxW, e, hDerivAux3⟩ :=
+  obtain ⟨U, -, W, hW, hxW, e, hStd⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := V.dim)
       (f := V.toBase) x
   have hU : U = ⊤ := by
@@ -179,7 +179,7 @@ theorem closed_point_parameters_exist : ClosedPointParametersExist := by
   let : Algebra k Γ(V.X, W) := φ.toAlgebra
   have : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) :=
     RingHom.isStandardSmoothOfRelativeDimension_respectsIso.2 _
-      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hDerivAux3
+      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hStd
   let : Algebra Γ(V.X, W) (V.X.presheaf.stalk x) :=
     TopCat.Presheaf.algebra_section_stalk V.X.presheaf (U := W) ⟨x, hxW⟩
   have : Algebra.IsStandardSmooth k Γ(V.X, W) :=

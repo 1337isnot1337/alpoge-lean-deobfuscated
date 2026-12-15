@@ -55,16 +55,16 @@ private lemma inv_sqrt_cubic_le_sum_roots {x y z : ℂ} (hxy : x ≠ y) (hxz : x
     (√v)⁻¹ ≤ √‖(4 * (x - y) * (x - z))⁻¹‖ * (√|t - x.re|)⁻¹ +
       √‖(4 * (y - x) * (y - z))⁻¹‖ * (√|t - y.re|)⁻¹ +
       √‖(4 * (z - x) * (z - y))⁻¹‖ * (√|t - z.re|)⁻¹ := by
-  have hNz2 : (v : ℂ) ≠ 0 := by exact_mod_cast hWitness.ne'
-  have hxBound3 : (t : ℂ) - x ≠ 0 := fun h ↦ hNz2 (by rw [hfv, h]; ring)
-  have hyBound2 : (t : ℂ) - y ≠ 0 := fun h ↦ hNz2 (by rw [hfv, h]; ring)
-  have hDist7 : (t : ℂ) - z ≠ 0 := fun h ↦ hNz2 (by rw [hfv, h]; ring)
-  have hxyAux : x - y ≠ 0 := sub_ne_zero.mpr hxy
-  have exists_int_matrix : x - z ≠ 0 := sub_ne_zero.mpr hxz
-  have hyzNe : y - z ≠ 0 := sub_ne_zero.mpr hyz
-  have hyxNe : y - x ≠ 0 := sub_ne_zero.mpr hxy.symm
-  have hzxNe : z - x ≠ 0 := sub_ne_zero.mpr hxz.symm
-  have hzyNe : z - y ≠ 0 := sub_ne_zero.mpr hyz.symm
+  have hvNe23 : (v : ℂ) ≠ 0 := by exact_mod_cast hWitness.ne'
+  have htSubX : (t : ℂ) - x ≠ 0 := fun h ↦ hvNe23 (by rw [hfv, h]; ring)
+  have htSubY : (t : ℂ) - y ≠ 0 := fun h ↦ hvNe23 (by rw [hfv, h]; ring)
+  have htSubZ : (t : ℂ) - z ≠ 0 := fun h ↦ hvNe23 (by rw [hfv, h]; ring)
+  have hXSubY : x - y ≠ 0 := sub_ne_zero.mpr hxy
+  have hXSubZ : x - z ≠ 0 := sub_ne_zero.mpr hxz
+  have hYSubZ : y - z ≠ 0 := sub_ne_zero.mpr hyz
+  have hYSubX : y - x ≠ 0 := sub_ne_zero.mpr hxy.symm
+  have hZSubX : z - x ≠ 0 := sub_ne_zero.mpr hxz.symm
+  have hZSubY : z - y ≠ 0 := sub_ne_zero.mpr hyz.symm
   have hsplit : (v : ℂ)⁻¹ = (4 * (x - y) * (x - z))⁻¹ / ((t : ℂ) - x) +
       (4 * (y - x) * (y - z))⁻¹ / ((t : ℂ) - y) + (4 * (z - x) * (z - y))⁻¹ / ((t : ℂ) - z) := by
     rw [hfv]
@@ -72,9 +72,9 @@ private lemma inv_sqrt_cubic_le_sum_roots {x y z : ℂ} (hxy : x ≠ y) (hxz : x
     ring
   have term : ∀ (w A : ℂ), (t : ℂ) - w ≠ 0 → t ≠ w.re →
       ‖A / ((t : ℂ) - w)‖ ≤ ‖A‖ / |t - w.re| := by
-    intro w A hw hSlotAdd
+    intro w A hw hwA
     rw [norm_div]
-    refine div_le_div_of_nonneg_left (norm_nonneg _) (abs_pos.mpr (sub_ne_zero.mpr hSlotAdd)) ?_
+    refine div_le_div_of_nonneg_left (norm_nonneg _) (abs_pos.mpr (sub_ne_zero.mpr hwA)) ?_
     have := Complex.abs_re_le_norm ((t : ℂ) - w)
     simpa using this
   have hnorm : v⁻¹ ≤ ‖(4 * (x - y) * (x - z))⁻¹‖ / |t - x.re| +
@@ -84,9 +84,9 @@ private lemma inv_sqrt_cubic_le_sum_roots {x y z : ℂ} (hxy : x ≠ y) (hxz : x
     rw [h1, hsplit]
     refine (norm_add₃_le).trans ?_
     gcongr
-    · exact term x _ hxBound3 htx
-    · exact term y _ hyBound2 hTNeY
-    · exact term z _ hDist7 hTNeZ
+    · exact term x _ htSubX htx
+    · exact term y _ htSubY hTNeY
+    · exact term z _ htSubZ hTNeZ
   have hs : ∀ (A : ℂ) (u : ℝ), √(‖A‖ / |u|) = √‖A‖ * (√|u|)⁻¹ := by
     intro A u
     rw [Real.sqrt_div' _ (abs_nonneg u), div_eq_mul_inv]
@@ -110,7 +110,7 @@ private lemma weierstrass_cubic_asymptotic_bounds (W : WeierstrassCurve ℝ) : �
       · rw [abs_of_neg h]; linarith
     have hxx : |x| ≤ x ^ 2 := by
       rw [← sq_abs]; nlinarith
-    have hRest : |W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆| ≤ B * x ^ 2 := by
+    have hQuadBound : |W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆| ≤ B * x ^ 2 := by
       calc |W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆|
           ≤ |W.b₂ * x ^ 2| + |2 * W.b₄ * x| + |W.b₆| := abs_add_three _ _ _
         _ = |W.b₂| * x ^ 2 + 2 * |W.b₄| * |x| + |W.b₆| := by
@@ -120,7 +120,7 @@ private lemma weierstrass_cubic_asymptotic_bounds (W : WeierstrassCurve ℝ) : �
           nlinarith [mul_le_mul_of_nonneg_left hxx (abs_nonneg W.b₄),
             mul_le_mul_of_nonneg_left hx2 (abs_nonneg W.b₆)]
         _ = B * x ^ 2 := by rw [hB]; ring
-    have hr := abs_le.mp hRest
+    have hr := abs_le.mp hQuadBound
     unfold importedTwoCubic
   · have hxn : x < 0 := by linarith
     have : B * x ^ 2 ≤ (-x - 1) * x ^ 2 := by nlinarith
@@ -156,7 +156,7 @@ theorem real_period_integrability : RealPeriodIntegrability := by
     have hd' := Cubic.d_eq_three_roots ha h3
     simp only [P, WeierstrassCurve.twoTorsionPolynomial, Complex.ofRealHom_eq_coe] at hb hc hd'
     push_cast at hb hc hd'
-    have hVal2 : ∀ t : ℝ, ((importedTwoCubic W t : ℝ) : ℂ) =
+    have hFactor : ∀ t : ℝ, ((importedTwoCubic W t : ℝ) : ℂ) =
         4 * ((t : ℂ) - x) * ((t : ℂ) - y) * ((t : ℂ) - z) := by
       intro t
       unfold importedTwoCubic
@@ -165,36 +165,36 @@ theorem real_period_integrability : RealPeriodIntegrability := by
     set G : ℝ → ℝ := fun t ↦ √‖(4 * (x - y) * (x - z))⁻¹‖ * (√|t - x.re|)⁻¹ +
       √‖(4 * (y - x) * (y - z))⁻¹‖ * (√|t - y.re|)⁻¹ +
       √‖(4 * (z - x) * (z - y))⁻¹‖ * (√|t - z.re|)⁻¹ with hG
-    have hMSq : -M ≤ M := by linarith
-    have hGMem : IntegrableOn G (Icc (-M) M) :=
-      (((integrable_on_inv_sqrt_abs_sub x.re hMSq).const_mul _).add
-        ((integrable_on_inv_sqrt_abs_sub y.re hMSq).const_mul _)).add
-        ((integrable_on_inv_sqrt_abs_sub z.re hMSq).const_mul _)
-    have hNonzero : ∀ a : ℝ, ∀ᵐ t ∂volume, t ≠ a := by
+    have hNegLe : -M ≤ M := by linarith
+    have hIntOn : IntegrableOn G (Icc (-M) M) :=
+      (((integrable_on_inv_sqrt_abs_sub x.re hNegLe).const_mul _).add
+        ((integrable_on_inv_sqrt_abs_sub y.re hNegLe).const_mul _)).add
+        ((integrable_on_inv_sqrt_abs_sub z.re hNegLe).const_mul _)
+    have hAeNe : ∀ a : ℝ, ∀ᵐ t ∂volume, t ≠ a := by
       intro a
       rw [ae_iff]
       simp
-    refine Integrable.mono' hGMem hmeas.restrict (ae_restrict_of_ae ?_)
-    filter_upwards [hNonzero x.re, hNonzero y.re, hNonzero z.re] with t htx hTNeY hTNeZ
+    refine Integrable.mono' hIntOn hmeas.restrict (ae_restrict_of_ae ?_)
+    filter_upwards [hAeNe x.re, hAeNe y.re, hAeNe z.re] with t htx hTNeY hTNeZ
     rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
     rcases le_or_gt (importedTwoCubic W t) 0 with hle | hgt
     · rw [Real.sqrt_eq_zero'.mpr hle, inv_zero, hG]
       positivity
-    · exact inv_sqrt_cubic_le_sum_roots hxy hxz hyz hgt (hVal2 t) htx hTNeY hTNeZ
-  · have hMBound : 0 < M := by linarith
-    refine Integrable.mono'     (integrableOn_Ioi_rpow_of_lt (by norm_num : (-(3 / 2) : ℝ) < -1) hMBound)
+    · exact inv_sqrt_cubic_le_sum_roots hxy hxz hyz hgt (hFactor t) htx hTNeY hTNeZ
+  · have hMPos : 0 < M := by linarith
+    refine Integrable.mono'     (integrableOn_Ioi_rpow_of_lt (by norm_num : (-(3 / 2) : ℝ) < -1) hMPos)
       hmeas.restrict (ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ ?_)
     have hx3 : x ^ 3 ≤ importedTwoCubic  W x := hpos x (le_of_lt hx)
-    replace hx : 0 < x := hMBound.trans hx
+    replace hx : 0 < x := hMPos.trans hx
     rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
-    have hPowBound8 : x ^ (-(3 / 2) : ℝ) = (x * √x)⁻¹ := by
+    have hRpowEq : x ^ (-(3 / 2) : ℝ) = (x * √x)⁻¹ := by
       rw [Real.rpow_neg hx.le,  show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hx,
         Real.rpow_one, Real.sqrt_eq_rpow]
-    have hRoot5 : x * √x = √(x ^ 2 * x) := by
+    have hSqrtEq : x * √x = √(x ^ 2 * x) := by
       rw [Real.sqrt_mul (sq_nonneg x), Real.sqrt_sq hx.le]
-    rw [hPowBound8]
+    rw [hRpowEq]
     refine inv_anti₀ (by positivity) ?_
-    rw [hRoot5]
+    rw [hSqrtEq]
     exact Real.sqrt_le_sqrt     (by nlinarith)
 
 end ArithmeticResults

@@ -56,13 +56,13 @@ theorem mem_ball_iff [NumberField F] (w : FinitePlace F) {O : Subring F} (hO : �
 
 theorem congr_of_square_le_of_unramified {O R : Type} [CommRing O] [CommRing R] [Algebra O R]
     [Algebra.FormallyUnramified O R]
-    (φ ψ : R →ₐ[O] O) (J hLambdaBounds : Ideal O) (hIndexJ : J ^ 2 ≤ hLambdaBounds) (h : ∀ r, φ r - ψ r ∈ J) :
-    ∀ r, φ r - ψ r ∈ hLambdaBounds := by
-  let K : Ideal (O ⧸ hLambdaBounds) := J.map (Ideal.Quotient.mk hLambdaBounds)
+    (φ ψ : R →ₐ[O] O) (J idealI : Ideal O) (hIndexJ : J ^ 2 ≤ idealI) (h : ∀ r, φ r - ψ r ∈ J) :
+    ∀ r, φ r - ψ r ∈ idealI := by
+  let K : Ideal (O ⧸ idealI) := J.map (Ideal.Quotient.mk idealI)
   have hK : K ^ 2 = ⊥ := by
     rw [← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker]; exact hIndexJ
   have := Algebra.FormallyUnramified.comp_injective (R := O) (A := R) K hK
-    (a₁ := (Ideal.Quotient.mkₐ O hLambdaBounds).comp φ) (a₂ := (Ideal.Quotient.mkₐ O hLambdaBounds).comp ψ) (by
+    (a₁ := (Ideal.Quotient.mkₐ O idealI).comp φ) (a₂ := (Ideal.Quotient.mkₐ O idealI).comp ψ) (by
       ext r
       simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
       rw [Ideal.Quotient.eq, ← map_sub]
@@ -112,32 +112,32 @@ theorem bounded_separated_of_unramified [NumberField F] {n : ℕ} {A : Subalgebr
     (I : Ideal A) (w : FinitePlace F) (hinj : Function.Injective χ)
     (hI : ∀ a, a ∈ I ↔ ∀ i, χ i a = 0)
     (O : Subring F) (B : Subalgebra O A) (hO : ∀ a, a ∈ O ↔ w a ≤ 1)
-    (hSpan : Submodule.span F (B : Set A) = ⊤) :
+    (hSpanTop23 : Submodule.span F (B : Set A) = ⊤) :
     (Module.Finite O (B ⧸ I.comap B.val) ∧ Algebra.FormallyUnramified O (B ⧸ I.comap B.val)) →
       (∀ i, (∀ f ∈ B, w (χ i f) ≤ 1) ∧ ∀ j ≠ i, ∃ f ∈ B, w (χ i f - χ j f) = 1) := by
   classical
   let chiRestrict : Fin n → (B →ₐ[O] F) := fun i => ((χ i).restrictScalars O).comp B.val
   have hChiEq3 : ∀ i x, chiRestrict i x = χ i x.1 := fun _ _ => rfl
-  have hKer : ∀ x : B, x ∈ I.comap B.val ↔ ∀ i, chiRestrict i x = 0 := fun x => hI x.1
+  have hMemIff30 : ∀ x : B, x ∈ I.comap B.val ↔ ∀ i, chiRestrict i x = 0 := fun x => hI x.1
   have hNonzero : ∀ i j, i ≠ j → ∃ f : B, χ i f.1 ≠ χ j f.1 := by
     intro i j hij
     by_contra hc
     push Not at hc
     apply hij
     apply hinj
-    have := LinearMap.ext_on hSpan (f := (χ i).toLinearMap) (g := (χ j).toLinearMap)
+    have := LinearMap.ext_on hSpanTop23 (f := (χ i).toLinearMap) (g := (χ j).toLinearMap)
       (fun y hy => hc ⟨y, hy⟩)
     exact AlgHom.ext fun x => LinearMap.congr_fun this x
   rintro ⟨hfin, hunr⟩
   let ψ : Fin n → ((B ⧸ I.comap B.val) →ₐ[O] F) := fun i =>
-    Ideal.Quotient.liftₐ _ (chiRestrict i) (fun x hx => (hKer x).1 hx i)
+    Ideal.Quotient.liftₐ _ (chiRestrict i) (fun x hx => (hMemIff30 x).1 hx i)
   have hψ : ∀ i x, ψ i (Ideal.Quotient.mk _ x) = χ i x.1 := fun _ _ => rfl
-  have hBounded3 : ∀ i (x : B), w (χ i x.1) ≤ 1 := by
+  have hValLeOne14 : ∀ i (x : B), w (χ i x.1) ≤ 1 := by
     intro i x
     apply le_one_of_isIntegral w hO
     rw [← hψ]
     exact (Algebra.IsIntegral.isIntegral (R := O) (Ideal.Quotient.mk _ x)).map (ψ i)
-  refine fun i => ⟨fun f hf => hBounded3 i ⟨f, hf⟩, fun j hji => ?_⟩
+  refine fun i => ⟨fun f hf => hValLeOne14 i ⟨f, hf⟩, fun j hji => ?_⟩
   by_contra hc
   push Not at hc
   obtain ⟨f, hf⟩ := hNonzero i j hji.symm
@@ -145,7 +145,7 @@ theorem bounded_separated_of_unramified [NumberField F] {n : ℕ} {A : Subalgebr
     intro k r
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective r
     rw [hψ]
-    exact (hO _).2 (hBounded3 k x)
+    exact (hO _).2 (hValLeOne14 k x)
   let θ : Fin n → ((B ⧸ I.comap B.val) →ₐ[O] O) := fun k => restrictToBaseSubring (ψ k) (hmem k)
   have hθ : ∀ k x, (θ k (Ideal.Quotient.mk _ x) : F) = χ k x.1 := fun _ _ => rfl
   have key : ∀ m : ℕ, ∀ r, θ i r - θ j r ∈ forall_mem_countable w hO ((1 / 2) ^ (m + 1)) (by positivity) := by
@@ -160,9 +160,9 @@ theorem bounded_separated_of_unramified [NumberField F] {n : ℕ} {A : Subalgebr
       apply le_half_of_lt_one
       refine lt_of_le_of_ne ?_ (hc x.1 x.2)
       rw [sub_eq_add_neg]
-      refine (FinitePlace.add_le w _ _).trans (max_le (hBounded3 i x) ?_)
+      refine (FinitePlace.add_le w _ _).trans (max_le (hValLeOne14 i x) ?_)
       rw [map_neg_eq_map]
-      exact hBounded3 j x
+      exact hValLeOne14 j x
     | succ m ih =>
       have := hunr
       refine congr_of_square_le_of_unramified (θ i) (θ j) _ _ ?_ ih
@@ -192,25 +192,25 @@ theorem unramified_of_bounded_separated [NumberField F] {n : ℕ} {A : Subalgebr
     (I : Ideal A) (w : FinitePlace F) (hinj : Function.Injective χ)
     (hI : ∀ a, a ∈ I ↔ ∀ i, χ i a = 0)
     (O : Subring F) (B : Subalgebra O A) (hO : ∀ a, a ∈ O ↔ w a ≤ 1)
-    (hSpan : Submodule.span F (B : Set A) = ⊤) :
+    (hSpanTop23 : Submodule.span F (B : Set A) = ⊤) :
     (∀ i, (∀ f ∈ B, w (χ i f) ≤ 1) ∧ ∀ j ≠ i, ∃ f ∈ B, w (χ i f - χ j f) = 1) →
       (Module.Finite O (B ⧸ I.comap B.val) ∧ Algebra.FormallyUnramified O (B ⧸ I.comap B.val)) := by
   classical
   let chiRestrict : Fin n → (B →ₐ[O] F) := fun i => ((χ i).restrictScalars O).comp B.val
   have hChiEq3 : ∀ i x, chiRestrict i x = χ i x.1 := fun _ _ => rfl
-  have hKer : ∀ x : B, x ∈ I.comap B.val ↔ ∀ i, chiRestrict i x = 0 := fun x => hI x.1
+  have hMemIff30 : ∀ x : B, x ∈ I.comap B.val ↔ ∀ i, chiRestrict i x = 0 := fun x => hI x.1
   have hNonzero : ∀ i j, i ≠ j → ∃ f : B, χ i f.1 ≠ χ j f.1 := by
     intro i j hij
     by_contra hc
     push Not at hc
     apply hij
     apply hinj
-    have := LinearMap.ext_on hSpan (f := (χ i).toLinearMap) (g := (χ j).toLinearMap)
+    have := LinearMap.ext_on hSpanTop23 (f := (χ i).toLinearMap) (g := (χ j).toLinearMap)
       (fun y hy => hc ⟨y, hy⟩)
     exact AlgHom.ext fun x => LinearMap.congr_fun this x
   intro hm
-  have hBounded3 : ∀ i (x : B), w (χ i x.1) ≤ 1 := fun i x => (hm i).1 x.1 x.2
-  let θ : Fin n → (B →ₐ[O] O) := fun k => restrictToBaseSubring (chiRestrict k) (fun x => (hO _).2 (hBounded3 k x))
+  have hValLeOne14 : ∀ i (x : B), w (χ i x.1) ≤ 1 := fun i x => (hm i).1 x.1 x.2
+  let θ : Fin n → (B →ₐ[O] O) := fun k => restrictToBaseSubring (chiRestrict k) (fun x => (hO _).2 (hValLeOne14 k x))
   have hcomp : ∀ k (c d : O) (x : B),
       chiRestrict k (c • (x - algebraMap O B d)) = (c : F) * (χ k x.1 - d) := by
     intro k c d x
@@ -225,9 +225,9 @@ theorem unramified_of_bounded_separated [NumberField F] {n : ℕ} {A : Subalgebr
       intro h
       rw [h, map_zero] at h1
       exact zero_ne_one h1
-    have hInvMem22 : (χ i f - χ j f)⁻¹ ∈ O := (hO _).2 (by rw [map_inv₀, h1]; simp)
-    have hjMem : χ j f ∈ O := (hO _).2 (hBounded3 j ⟨f, hf⟩)
-    refine ⟨(⟨_, hInvMem22⟩ : O) • (⟨f, hf⟩ - algebraMap O B ⟨χ j f, hjMem⟩), ?_, ?_⟩
+    have hInvMem : (χ i f - χ j f)⁻¹ ∈ O := (hO _).2 (by rw [map_inv₀, h1]; simp)
+    have hChiMem : χ j f ∈ O := (hO _).2 (hValLeOne14 j ⟨f, hf⟩)
+    refine ⟨(⟨_, hInvMem⟩ : O) • (⟨f, hf⟩ - algebraMap O B ⟨χ j f, hChiMem⟩), ?_, ?_⟩
     · rw [hcomp]
       exact inv_mul_cancel₀ hu0
     · rw [hcomp]
@@ -250,7 +250,7 @@ theorem unramified_of_bounded_separated [NumberField F] {n : ℕ} {A : Subalgebr
       rw [hSqrtLe4 l k hl.symm, smul_zero]
     · intro h
       exact absurd (Finset.mem_univ k) h
-  have hKerComap : RingHom.ker Φ = I.comap B.val := by
+  have hKerEq : RingHom.ker Φ = I.comap B.val := by
     ext x
     rw [RingHom.mem_ker, Ideal.mem_comap, hI]
     constructor
@@ -263,7 +263,7 @@ theorem unramified_of_bounded_separated [NumberField F] {n : ℕ} {A : Subalgebr
       apply Subtype.ext
       exact h k
   have e : (B ⧸ I.comap B.val) ≃ₐ[O] (Fin n → O) :=
-    (Ideal.quotientEquivAlgOfEq O hKerComap.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hsurj)
+    (Ideal.quotientEquivAlgOfEq O hKerEq.symm).trans (Ideal.quotientKerAlgEquivOfSurjective hsurj)
   exact finite_unramified_of_pi_equiv e
 
 
@@ -272,10 +272,10 @@ end step_bounds_of_prerequisites
 theorem step_bounds_of_prerequisites : StepBoundsOfPrerequisites := by
   intro _ F _ _ g n A χ I w hinj hI
   constructor
-  · rintro ⟨ι, μ, O, B, h1, h2, h3, h4, h5, h6, h7⟩
-    exact ⟨ι, μ, O, B, h1, h2, h3, h4, h5, step_bounds_of_prerequisites.bounded_separated_of_unramified χ I w hinj hI O B h2 h4 ⟨h6, h7⟩⟩
-  · rintro ⟨ι, μ, O, B, h1, h2, h3, h4, h5, h6⟩
-    obtain ⟨h7, hAuxBound⟩ := step_bounds_of_prerequisites.unramified_of_bounded_separated χ I w hinj hI O B h2 h4 h6
-    exact ⟨ι, μ, O, B, h1, h2, h3, h4, h5, h7, hAuxBound⟩
+  · rintro ⟨ι, μ, O, B, h1, h2, h3, h4, h5, hRest23, h7⟩
+    exact ⟨ι, μ, O, B, h1, h2, h3, h4, h5, step_bounds_of_prerequisites.bounded_separated_of_unramified χ I w hinj hI O B h2 h4 ⟨hRest23, h7⟩⟩
+  · rintro ⟨ι, μ, O, B, h1, h2, h3, h4, h5, hRest23⟩
+    obtain ⟨h7, hChiProp⟩ := step_bounds_of_prerequisites.unramified_of_bounded_separated χ I w hinj hI O B h2 h4 hRest23
+    exact ⟨ι, μ, O, B, h1, h2, h3, h4, h5, h7, hChiProp⟩
 
 end ArithmeticCore.SmoothCurveData

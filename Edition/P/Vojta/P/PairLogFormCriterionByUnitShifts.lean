@@ -21,9 +21,9 @@ private lemma regularAt_one : P.RegularAt2 b q 1 :=
 private lemma regular_at_mul {y y' : P.K} (h : P.RegularAt2 b q y) (h' : P.RegularAt2 b q y') :
     P.RegularAt2 b q (y * y') := by
   obtain ⟨s, hs, hsy⟩ := h
-  obtain ⟨s', hs', hValBound12⟩ := h'
+  obtain ⟨s', hs', hsMul⟩ := h'
   refine ⟨s * s', fun hm => (q.isPrime.mem_or_mem hm).elim hs hs', ?_⟩
-  have hmem := (P.chart2 b).mul_mem hsy hValBound12
+  have hmem := (P.chart2 b).mul_mem hsy hsMul
   convert hmem using 1
   push_cast
   ring
@@ -34,22 +34,22 @@ private lemma regular_at_prod {ι : Type} [Fintype ι] {y : ι → P.K}
 
 private lemma exists_unit_with_same_derivatives {z : P.K} (hz : P.RegularAt2 b q z) :
     ∃ u, P.UnitOff2 b q u ∧ P.RegularAt2 b q u ∧ ∀ j, P.shiftDerivation j z = P.shiftDerivation j u := by
-  obtain ⟨s, hs, hAtomCount2⟩ := hz
-  set a : P.chart2 b := ⟨s * z, hAtomCount2⟩ with haDef
+  obtain ⟨s, hs, hszMem⟩ := hz
+  set a : P.chart2 b := ⟨s * z, hszMem⟩ with haDef
   have ha : (a : P.K) = s * z := rfl
   by_cases haq : a ∈ q.asIdeal
-  · have has_transfer : a + s ∉ q.asIdeal := fun h => hs (by simpa using q.asIdeal.sub_mem h haq)
-    have hsu : (s : P.K) * (z + 1) = ((a + s : P.chart2 b) : P.K) := by
+  · have hasNotMem : a + s ∉ q.asIdeal := fun h => hs (by simpa using q.asIdeal.sub_mem h haq)
+    have hScaleEq : (s : P.K) * (z + 1) = ((a + s : P.chart2 b) : P.K) := by
       rw [Subalgebra.coe_add, ha]
       ring
     have hNonzero : z + 1 ≠ 0 := by
       intro h0
-      have h1 : (a + s : P.chart2 b) = 0 := Subtype.ext (by rw [← hsu, h0, mul_zero]; rfl)
-      exact has_transfer (h1 ▸ q.asIdeal.zero_mem)
-    have hreg : P.RegularAt2 b q (z + 1) := ⟨s, hs, hsu ▸ (a + s).2⟩
+      have h1 : (a + s : P.chart2 b) = 0 := Subtype.ext (by rw [← hScaleEq, h0, mul_zero]; rfl)
+      exact hasNotMem (h1 ▸ q.asIdeal.zero_mem)
+    have hreg : P.RegularAt2 b q (z + 1) := ⟨s, hs, hScaleEq ▸ (a + s).2⟩
     have hinv : P.RegularAt2 b q (z + 1)⁻¹ := by
-      refine ⟨a + s, has_transfer, ?_⟩
-      rw [← hsu, mul_inv_cancel_right₀ hNonzero]
+      refine ⟨a + s, hasNotMem, ?_⟩
+      rw [← hScaleEq, mul_inv_cancel_right₀ hNonzero]
       exact s.2
     refine ⟨z + 1, ⟨hNonzero, fun _ => ⟨0, ?_, ?_⟩⟩, hreg, fun j => ?_⟩
     · rwa [pow_zero, one_mul]
@@ -64,9 +64,9 @@ private lemma exists_unit_with_same_derivatives {z : P.K} (hz : P.RegularAt2 b q
       refine ⟨a, haq, ?_⟩
       rw [ha, mul_inv_cancel_right₀ hNonzero]
       exact s.2
-    refine ⟨z, ⟨hNonzero, fun _ => ⟨0, ?_, ?_⟩⟩, ⟨s, hs, hAtomCount2⟩, fun _ => rfl⟩
+    refine ⟨z, ⟨hNonzero, fun _ => ⟨0, ?_, ?_⟩⟩, ⟨s, hs, hszMem⟩, fun _ => rfl⟩
     · rw [pow_zero, one_mul]
-      exact ⟨s, hs, hAtomCount2⟩
+      exact ⟨s, hs, hszMem⟩
     · rwa [pow_zero, one_mul]
 
 private lemma jacobian_det_eq_prod_mul_logJacobian (u : Fin P.n → P.K) (hu : ∀ i, u i ≠ 0) :

@@ -17,10 +17,10 @@ private theorem eval_smul_of_isHomogeneous {p : MvPolynomial (Fin 2) F} (hp : p.
     (a : F) (x : Fin 2 → F) : eval (a • x) p = a ^ δ * eval x p := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i ∈ d.support, d i = δ := by
+  have hDegreeSum : ∑ i ∈ d.support, d i = δ := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegreeSum]
   ring
 
 private theorem HomogeneousMap2.lift_smul (f : HomogeneousMap2 F δ) (a : F) (x : Fin 2 → F) :

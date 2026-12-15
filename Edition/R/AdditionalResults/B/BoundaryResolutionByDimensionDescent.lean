@@ -140,7 +140,7 @@ noncomputable def restrictedBoundaryProblem (T : ResolutionProblem.{u}) (j : ℕ
     (((E₀.eraseIdx j).take (T.boundary.length - 1)).map
       (fun D => D.comap (T.boundary.get ⟨j, hj⟩).subschemeι))
 
-noncomputable def exists_factor_of_surjective (hres : BlowupRestrictionProperty.{u})
+noncomputable def descend5 (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ) (hj : j < T.boundary.length)
     (I₀ : T.scheme.IdealSheafData) (E₀ : List T.scheme.IdealSheafData)
@@ -172,7 +172,7 @@ theorem lift_boundary_eq_of_admissible (hres : BlowupRestrictionProperty.{u})
     (hMarkedAdmissible : (pre (pushforwardBlowupSequence (T.boundary.get ⟨j, hj⟩).subschemeι
         (MarkedBlowupSequenceData.ofMarkedSequence (alg (restrictedBoundaryProblem T j hj I₀ E₀) hdim)).toBlowupSequenceData
         hres hno hpr)).MarkedAdmissible T.structureMap2 T.ideal T.mult T.boundary) :
-    exists_factor_of_surjective hres hno T alg j hj I₀ E₀ pre =
+    descend5 hres hno T alg j hj I₀ E₀ pre =
       ((pre (pushforwardBlowupSequence (T.boundary.get ⟨j, hj⟩).subschemeι
           (MarkedBlowupSequenceData.ofMarkedSequence (alg (restrictedBoundaryProblem T j hj I₀ E₀) hdim)).toBlowupSequenceData
           hres hno hpr)).toMarked T.structureMap2 T.ideal T.mult T.boundary hMarkedAdmissible).toPrincipalization2 := by
@@ -187,9 +187,9 @@ theorem lift_boundary_of_failed_prerequisites (hres : BlowupRestrictionProperty.
     (pre : BlowupSequenceData T.scheme → BlowupSequenceData T.scheme)
     (h : ¬ ((restrictedBoundaryProblem T j hj I₀ E₀).dim < T.dim ∧
       AlgebraicGeometry.IsNoetherian T.scheme)) :
-    exists_factor_of_surjective hres hno T alg j hj I₀ E₀ pre =
+    descend5 hres hno T alg j hj I₀ E₀ pre =
       trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
-  unfold exists_factor_of_surjective
+  unfold descend5
   exact dif_neg h
 
 theorem lift_boundary_of_center_contains_comp (hres : BlowupRestrictionProperty.{u})
@@ -201,13 +201,13 @@ theorem lift_boundary_of_center_contains_comp (hres : BlowupRestrictionProperty.
     (hdim : (restrictedBoundaryProblem T j hj I₀ E₀).dim < T.dim)
     (hpr : ¬ (MarkedBlowupSequenceData.ofMarkedSequence
       (alg (restrictedBoundaryProblem T j hj I₀ E₀) hdim)).toBlowupSequenceData.CentersAvoidComponents) :
-    exists_factor_of_surjective hres hno T alg j hj I₀ E₀ pre =
+    descend5 hres hno T alg j hj I₀ E₀ pre =
       trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
   have hdn : (restrictedBoundaryProblem T j hj I₀ E₀).dim < T.dim ∧
       AlgebraicGeometry.IsNoetherian T.scheme := ⟨hdim, inferInstance⟩
   have hNotPred : ¬ (MarkedBlowupSequenceData.ofMarkedSequence
       (alg (restrictedBoundaryProblem T j hj I₀ E₀) hdn.1)).toBlowupSequenceData.CentersAvoidComponents := hpr
-  unfold exists_factor_of_surjective
+  unfold descend5
   rw [dif_pos hdn, dif_neg hNotPred]
 
 theorem lift_boundary_of_not_admissible (hres : BlowupRestrictionProperty.{u})
@@ -222,13 +222,13 @@ theorem lift_boundary_of_not_admissible (hres : BlowupRestrictionProperty.{u})
     (hMarkedAdmissible : ¬ (pre (pushforwardBlowupSequence (T.boundary.get ⟨j, hj⟩).subschemeι
         (MarkedBlowupSequenceData.ofMarkedSequence (alg (restrictedBoundaryProblem T j hj I₀ E₀) hdim)).toBlowupSequenceData
         hres hno hpr)).MarkedAdmissible T.structureMap2 T.ideal T.mult T.boundary) :
-    exists_factor_of_surjective hres hno T alg j hj I₀ E₀ pre =
+    descend5 hres hno T alg j hj I₀ E₀ pre =
       trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
   have h1 : (restrictedBoundaryProblem T j hj I₀ E₀).dim < T.dim ∧
       AlgebraicGeometry.IsNoetherian T.scheme := ⟨hdim, inferInstance⟩
   exact (dif_pos h1).trans ((dif_pos hpr).trans (dif_neg hMarkedAdmissible))
 
-noncomputable def exists_power_series_correction (hres : BlowupRestrictionProperty.{u})
+noncomputable def buildResolution (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ) : T.Resolution3 :=
   if hj : j < T.boundary.length then
@@ -236,12 +236,12 @@ noncomputable def exists_power_series_correction (hres : BlowupRestrictionProper
       trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary
     else
       if boundaryComponentIdeal T j hj = ⊤ then
-        exists_factor_of_surjective hres hno T alg j hj (T.ideal.comap (𝟙 T.scheme))
+        descend5 hres hno T alg j hj (T.ideal.comap (𝟙 T.scheme))
           (T.boundary.map (fun D => D.comap (𝟙 T.scheme))) id
       else
         if hb : isBlowup (𝟙 T.scheme) (boundaryComponentIdeal T j hj) then
-          exists_factor_of_surjective hres hno T alg j hj
-            (frobeniusRootMatrix ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
+          descend5 hres hno T alg j hj
+            (divideByIdealPower ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
               (exceptionalIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) T.mult)
             ((T.boundary.map (fun D => D.comap (𝟙 T.scheme))).map
                 (strictTransformIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) ++
@@ -254,16 +254,16 @@ theorem boundary_step_of_index_out_of_range (hres : BlowupRestrictionProperty.{u
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ)
     (hj : ¬ j < T.boundary.length) :
-    exists_power_series_correction hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
-  unfold exists_power_series_correction
+    buildResolution hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
+  unfold buildResolution
   exact dif_neg hj
 
 theorem boundary_step_of_empty_orderLocus (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ)
     (hj : j < T.boundary.length) (hcs : orderLocus T.ideal T.mult = (∅ : Set ↥T.scheme)) :
-    exists_power_series_correction hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
-  unfold exists_power_series_correction
+    buildResolution hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
+  unfold buildResolution
   rw [dif_pos hj, if_pos hcs]
 
 theorem boundary_step_of_componentIdeal_top (hres : BlowupRestrictionProperty.{u})
@@ -271,10 +271,10 @@ theorem boundary_step_of_componentIdeal_top (hres : BlowupRestrictionProperty.{u
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ)
     (hj : j < T.boundary.length) (hcs : orderLocus T.ideal T.mult ≠ (∅ : Set ↥T.scheme))
     (hDataZ : boundaryComponentIdeal T j hj = ⊤) :
-    exists_power_series_correction hres hno T alg j =
-      exists_factor_of_surjective hres hno T alg j hj (T.ideal.comap (𝟙 T.scheme))
+    buildResolution hres hno T alg j =
+      descend5 hres hno T alg j hj (T.ideal.comap (𝟙 T.scheme))
         (T.boundary.map (fun D => D.comap (𝟙 T.scheme))) id := by
-  unfold exists_power_series_correction
+  unfold buildResolution
   rw [dif_pos hj, if_neg hcs, if_pos hDataZ]
 
 theorem boundary_step_of_identity_blowup (hres : BlowupRestrictionProperty.{u})
@@ -282,15 +282,15 @@ theorem boundary_step_of_identity_blowup (hres : BlowupRestrictionProperty.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ)
     (hj : j < T.boundary.length) (hcs : orderLocus T.ideal T.mult ≠ (∅ : Set ↥T.scheme))
     (hDataZ : boundaryComponentIdeal T j hj ≠ ⊤) (hb : isBlowup (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) :
-    exists_power_series_correction hres hno T alg j =
-      exists_factor_of_surjective hres hno T alg j hj
-        (frobeniusRootMatrix ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
+    buildResolution hres hno T alg j =
+      descend5 hres hno T alg j hj
+        (divideByIdealPower ((T.ideal.comap (𝟙 T.scheme)).comap (𝟙 T.scheme))
           (exceptionalIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) T.mult)
         ((T.boundary.map (fun D => D.comap (𝟙 T.scheme))).map
             (strictTransformIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) ++
           [exceptionalIdeal (𝟙 T.scheme) (boundaryComponentIdeal T j hj)])
         (BlowupSequenceData.prependIdentityBlowup (boundaryComponentIdeal T j hj) hb) := by
-  unfold exists_power_series_correction
+  unfold buildResolution
   rw [dif_pos hj, if_neg hcs, if_neg hDataZ, dif_pos hb]
 
 theorem boundary_step_of_no_identity_blowup (hres : BlowupRestrictionProperty.{u})
@@ -298,19 +298,19 @@ theorem boundary_step_of_no_identity_blowup (hres : BlowupRestrictionProperty.{u
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ)
     (hj : j < T.boundary.length) (hcs : orderLocus T.ideal T.mult ≠ (∅ : Set ↥T.scheme))
     (hDataZ : boundaryComponentIdeal T j hj ≠ ⊤) (hb : ¬ isBlowup (𝟙 T.scheme) (boundaryComponentIdeal T j hj)) :
-    exists_power_series_correction hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
-  unfold exists_power_series_correction
+    buildResolution hres hno T alg j = trivialMarkedSequence T.structureMap2 T.ideal T.mult T.boundary := by
+  unfold buildResolution
   rw [dif_pos hj, if_neg hcs, if_neg hDataZ, dif_neg hb]
 
 noncomputable def resolveBoundaryStep (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ) : T.Resolution3 :=
-  exists_power_series_correction hres hno T alg j
+  buildResolution hres hno T alg j
 
 theorem resolveBoundaryStep_eq (hres : BlowupRestrictionProperty.{u})
     (hno : BlowupPreservesNoetherian.{u}) (T : ResolutionProblem.{u})
     (alg : ∀ S : ResolutionProblem.{u}, S.dim < T.dim → S.Resolution3) (j : ℕ) :
-    resolveBoundaryStep hres hno T alg j = exists_power_series_correction hres hno T alg j := rfl
+    resolveBoundaryStep hres hno T alg j = buildResolution hres hno T alg j := rfl
 
 end BoundaryStepCompatibility
 

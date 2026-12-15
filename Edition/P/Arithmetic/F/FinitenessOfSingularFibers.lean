@@ -196,7 +196,7 @@ theorem exists_nonzero_parameter_in_span (f : BivariateRatPolynomial) : ∃ w : 
   have : IsLocalization ((nonZeroDivisors ℚ[X]).map C) RationalFunctionField5[X] := Polynomial.isLocalization _ _
   have : IsLocalization (((nonZeroDivisors ℚ[X]).map C).map C) RationalFunctionField5[X][X] :=
     Polynomial.isLocalization _ _
-  have hMapEq12 : ∀ g, algebraMap ℚ[X][X][X] RationalFunctionField5[X][X] (extendByZero10 g) = extendToRationalFunctions g := by
+  have hAlgebraMapEq : ∀ g, algebraMap ℚ[X][X][X] RationalFunctionField5[X][X] (extendByZero10 g) = extendToRationalFunctions g := by
     intro g
     rw [Polynomial.algebraMap_def, Polynomial.algebraMap_def, coe_mapRingHom, extendByZero10, extendToRationalFunctions,
       Polynomial.map_map, mapRingHom_comp, RingHom.ext_rat ((algebraMap ℚ[X] RationalFunctionField5).comp C)]
@@ -204,8 +204,8 @@ theorem exists_nonzero_parameter_in_span (f : BivariateRatPolynomial) : ∃ w : 
     simp [Polynomial.algebraMap_def, genericParameter]
   have htop : Ideal.map (algebraMap ℚ[X][X][X] RationalFunctionField5[X][X])
       (Ideal.span {extendByZero10 (partialX f), extendByZero10 (derivative f), extendByZero10 f - C (C X)}) = ⊤ := by
-    rw [Ideal.map_span, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, hMapEq12, hMapEq12,
-      map_sub, hMapEq12, hX]
+    rw [Ideal.map_span, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, hAlgebraMapEq, hAlgebraMapEq,
+      map_sub, hAlgebraMapEq, hX]
     exact generic_fiber_jacobian_ideal_eq_top f
   have h1 : (1 : RationalFunctionField5[X][X]) ∈ Ideal.map (algebraMap ℚ[X][X][X] RationalFunctionField5[X][X])
       (Ideal.span {extendByZero10 (partialX f), extendByZero10 (derivative f), extendByZero10 f - C (C X)}) := by
@@ -244,15 +244,15 @@ theorem finite_singular_fibers : FiniteSingularFibers := by
     intro g
     rw [extendByZero10, RingHom.coe_mk]
     simp [Polynomial.map_map, mapRingHom_comp, h0]
-  have hSigmaX2 : σ (C (C X)) = C (C a) := by simp [σ]
+  have hSigmaX : σ (C (C X)) = C (C a) := by simp [σ]
   have hSigmaW : σ (C (C w)) = C (C (w.eval a)) := by simp [σ]
   have e := congrArg σ hsum
-  rw [map_add, map_add, map_mul, map_mul, map_mul, map_sub, hσ, hσ, hσ, hSigmaX2, hSigmaW] at e
-  have hNonzero : w.eval a ≠ 0 := hRoot5
+  rw [map_add, map_add, map_mul, map_mul, map_mul, map_sub, hσ, hσ, hσ, hSigmaX, hSigmaW] at e
+  have hEvalNe : w.eval a ≠ 0 := hRoot5
   refine ⟨C (C (w.eval a)⁻¹) * σ p, C (C (w.eval a)⁻¹) * σ q, C (C (w.eval a)⁻¹) * σ r, ?_⟩
   rw [partialX_sub2, partialX_rat_constant, sub_zero, derivative_sub, derivative_C, sub_zero]
   calc _ = C (C (w.eval a)⁻¹) * (σ p * partialX f + (σ q * derivative f + σ r * (f - C (C a)))) := by
           ring
-    _ = 1 := by rw [← e, ← map_mul, ← map_mul, inv_mul_cancel₀ hNonzero, map_one, map_one]
+    _ = 1 := by rw [← e, ← map_mul, ← map_mul, inv_mul_cancel₀ hEvalNe, map_one, map_one]
 
 end ArithmeticCore.Deduction2.RationalValues2

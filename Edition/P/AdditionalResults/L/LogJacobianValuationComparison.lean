@@ -129,16 +129,16 @@ theorem log_deriv_mem_of_mem_adjoin (D : ι → Derivation k L L) (N : Submodule
     (hw : ∀ P : MvPolynomial τ k, P ≠ 0 → O.valuation (MvPolynomial.aeval w P) = 1)
     (hN : ∀ s ∈ range w ∪ {t}, (fun i => D i s / s) ∈ N) (a : L) (ha : a ∈ IntermediateField.adjoin k (range w ∪ {t})) :
     (fun i => D i a / a) ∈ N := by
-  have scaleChain : ∀ x ∈ O, ∀ v ∈ N, x • v ∈ N := fun x h v m => N.smul_mem ⟨x, h⟩ m
+  have hSmulMem : ∀ x ∈ O, ∀ v ∈ N, x • v ∈ N := fun x h v m => N.smul_mem ⟨x, h⟩ m
   have h1 : ∀ x ∈ Algebra.adjoin k (range w ∪ {t}), x ∈ O ∧ (fun i => D i x) ∈ N := fun x hx => by
     induction hx using Algebra.adjoin_induction with
     | mem x hx =>
-      have xInO : x ∈ O := by
+      have hxMem : x ∈ O := by
         rcases hx with ⟨j, rfl⟩ | rfl
         · exact (O.valuation_le_one_iff _).1 (by simpa using (hw (.X j) (MvPolynomial.X_ne_zero j)).le)
         · exact (O.valuation_le_one_iff _).1 ht.le
-      refine ⟨xInO, ?_⟩
-      convert scaleChain x xInO _ (hN x hx) using 1
+      refine ⟨hxMem, ?_⟩
+      convert hSmulMem x hxMem _ (hN x hx) using 1
       funext i
       by_cases z : x = 0
       · simp [z]
@@ -146,7 +146,7 @@ theorem log_deriv_mem_of_mem_adjoin (D : ι → Derivation k L L) (N : Submodule
     | algebraMap c => exact ⟨hk c, by simp only [Derivation.map_algebraMap]; exact N.zero_mem⟩
     | add x y _ _ hx hy => exact ⟨add_mem hx.1 hy.1, by simp only [map_add]; exact N.add_mem hx.2 hy.2⟩
     | mul x y _ _ hx hy =>
-      exact ⟨mul_mem hx.1 hy.1, by simp only [Derivation.leibniz]; exact N.add_mem (scaleChain x hx.1 _ hy.2) (scaleChain y hy.1 _ hx.2)⟩
+      exact ⟨mul_mem hx.1 hy.1, by simp only [Derivation.leibniz]; exact N.add_mem (hSmulMem x hx.1 _ hy.2) (hSmulMem y hy.1 _ hx.2)⟩
   have e : ∀ x, x ∈ Algebra.adjoin k (range w ∪ {t}) ↔ ∃ Q : (Algebra.adjoin k (range w))[X], aeval t Q = x := fun x => by
     rw [Algebra.adjoin_union_eq_adjoin_adjoin, Subalgebra.mem_restrictScalars, Algebra.adjoin_singleton_eq_range_aeval]
     rfl
@@ -156,8 +156,8 @@ theorem log_deriv_mem_of_mem_adjoin (D : ι → Derivation k L L) (N : Submodule
     have h3 := (h1 _ ((e _).2 ⟨Q', rfl⟩)).2
     rw [q]
     generalize aeval t Q' = x' at v h3
-    have hxPrime3 : x' ≠ 0 := fun z => by simp [z] at v
-    convert N.add_mem (nsmul_mem (hN t (Or.inr rfl)) m) (scaleChain x'⁻¹ ((O.valuation_le_one_iff _).1 (by simp [v])) _ h3) using 1
+    have hxNe : x' ≠ 0 := fun z => by simp [z] at v
+    convert N.add_mem (nsmul_mem (hN t (Or.inr rfl)) m) (hSmulMem x'⁻¹ ((O.valuation_le_one_iff _).1 (by simp [v])) _ h3) using 1
     funext i
     simp only [Derivation.leibniz, Derivation.leibniz_pow, Pi.add_apply, Pi.smul_apply, smul_eq_mul, nsmul_eq_mul, Pi.mul_apply, Pi.natCast_apply]
     rcases m with _ | m
@@ -166,8 +166,8 @@ theorem log_deriv_mem_of_mem_adjoin (D : ι → Derivation k L L) (N : Submodule
   obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 ha
   by_cases z : r / s = 0
   · simp only [z, div_zero]; exact N.zero_mem
-  obtain ⟨hrZeroCond, s0⟩ := div_ne_zero_iff.1 z
-  convert N.sub_mem (h2 r hr hrZeroCond) (h2 s hs s0) using 1
+  obtain ⟨hr0, s0⟩ := div_ne_zero_iff.1 z
+  convert N.sub_mem (h2 r hr hr0) (h2 s hs s0) using 1
   funext i
   simp only [Derivation.leibniz_div, smul_eq_mul, Pi.sub_apply]
   field_simp
@@ -212,13 +212,13 @@ theorem upper_companion [Algebra k E] [IsScalarTower k E L] {τ' : Type} (hc : #
   have : Algebra.IsAlgebraic (Algebra.adjoin k T) (IsLocalRing.ResidueField O) := ⟨fun x => by
     obtain ⟨x, rfl⟩ : ∃ y, ρ y = x := IsLocalRing.residue_surjective x
     obtain ⟨P, P0, hP⟩ := Algebra.IsAlgebraic.isAlgebraic (R := E) (j x)
-    obtain ⟨m, hm, hMax2⟩ := P.support.exists_max_image (fun i => O.valuation (algebraMap E L (P.coeff i))) (support_nonempty.2 P0)
+    obtain ⟨m, hm, hmMax⟩ := P.support.exists_max_image (fun i => O.valuation (algebraMap E L (P.coeff i))) (support_nonempty.2 P0)
     have m0 := mem_support_iff.1 hm
     have hO : ∀ i, algebraMap E L (P.coeff i / P.coeff m) ∈ O := fun i => by
       by_cases z : P.coeff i = 0
       · simp [z]
       · rw [← O.valuation_le_one_iff, map_div₀, map_div₀]
-        exact div_le_one_of_le₀ (hMax2 i (mem_support_iff.2 z)) zero_le
+        exact div_le_one_of_le₀ (hmMax i (mem_support_iff.2 z)) zero_le
     let c : ℕ → O := fun i => ⟨_, hO i⟩
     refine ⟨∑ i ∈ P.support, monomial i ⟨ρ (c i), Algebra.subset_adjoin ⟨_, ⟨_, rfl⟩, rfl⟩⟩, fun z => ?_, ?_⟩
     · have h1 := congrArg (fun Q => (coeff Q m).1) z
@@ -237,18 +237,18 @@ theorem upper_companion [Algebra k E] [IsScalarTower k E L] {τ' : Type} (hc : #
       simp only [map_sum, aeval_monomial]
       exact h2⟩
   obtain ⟨B, hB, tb⟩ := exists_isTranscendenceBasis_subset (R := k) T
-  have liftO : ∀ i, w i ∈ O := fun i => (O.valuation_le_one_iff _).1 (by simpa using (hw (.X i) (MvPolynomial.X_ne_zero i)).le)
-  have one_le_I_two : AlgebraicIndependent k fun i => ρ ⟨w i, liftO i⟩ := algebraicIndependent_iff.2 fun P h => by
+  have hwMem : ∀ i, w i ∈ O := fun i => (O.valuation_le_one_iff _).1 (by simpa using (hw (.X i) (MvPolynomial.X_ne_zero i)).le)
+  have hAlgIndep : AlgebraicIndependent k fun i => ρ ⟨w i, hwMem i⟩ := algebraicIndependent_iff.2 fun P h => by
     by_contra z
-    exact (key (fun i => ⟨w i, liftO i⟩) P).2 (hw P z) h
-  obtain ⟨f⟩ : Nonempty (τ' ↪ B) := (Cardinal.le_def _ _).1 (hc.trans (one_le_I_two.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm))
+    exact (key (fun i => ⟨w i, hwMem i⟩) P).2 (hw P z) h
+  obtain ⟨f⟩ : Nonempty (τ' ↪ B) := (Cardinal.le_def _ _).1 (hc.trans (hAlgIndep.cardinalMk_le_trdeg.trans_eq tb.cardinalMk_eq_trdeg.symm))
   choose x hx hx' using fun i => hB (f i).2
   choose a ha using hx
   refine ⟨a, fun P z => ?_⟩
-  have alpha_add_three_le_two_pow_I_two : AlgebraicIndependent k fun i => ρ (x i) := by
+  have hAlgIndepX : AlgebraicIndependent k fun i => ρ (x i) := by
     simp only [hx']
     exact tb.1.comp f f.injective
-  have := (key x P).1 fun h => z (algebraicIndependent_iff.1 alpha_add_three_le_two_pow_I_two P h)
+  have := (key x P).1 fun h => z (algebraicIndependent_iff.1 hAlgIndepX P h)
   simp only [← ha] at this
   rwa [← MvPolynomial.aeval_algebraMap_apply]
 
@@ -298,10 +298,10 @@ theorem representativeOrZero [Algebra.IsAlgebraic E L] (hZBasis : IsTranscendenc
   let u' : σ → E := fun j => if h : j = e 0 then t else w ⟨j, h⟩
   have e0 : u' (e 0) = t := by simp [u']
   have e1 : ∀ j : {j // j ≠ e 0}, u' j.1 = w j := fun j => by simp [u', j.2]
-  have hSteps := q.lt_one_iff_lt_one.2 lt
+  have hLtOne := q.lt_one_iff_lt_one.2 lt
   have hw'' := fun P h => q.eq_one_iff_eq_one.2 (hw' P h)
   refine ⟨u', ((algebraicIndependent_equiv' (Equiv.optionSubtypeNe (e 0)) (f := u') (funext fun o => ?_)).1
-    (indicator2 t0 hSteps hw'')).isTranscendenceBasis_of_trdeg_le_of_finite hZBasis.cardinalMk_eq_trdeg.ge, e0 ▸ hSteps, ?_, ?_⟩
+    (indicator2 t0 hLtOne hw'')).isTranscendenceBasis_of_trdeg_le_of_finite hZBasis.cardinalMk_eq_trdeg.ge, e0 ▸ hLtOne, ?_, ?_⟩
   · cases o <;> simp [e0, e1]
   · simpa only [e1] using hw''
   · refine Finset.prod_eq_single 0 (fun b _ hb => ?_) (by simp)

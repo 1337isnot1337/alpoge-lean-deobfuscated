@@ -8,13 +8,13 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults
 
-theorem local_j_bound_and_discriminant_div (hUpperEstimate : JPoleOrderDivisibleByP) (hMemRadical : LogRadicalHeightBound)
+theorem local_j_bound_and_discriminant_div (hPoleOrder2 : JPoleOrderDivisibleByP) (hLogRadical3 : LogRadicalHeightBound)
     (hCompPrime : CartanImageDeltaThreeDivisible) : LocalJBoundAndDiscriminantDivisibility :=
-  fun F _ _ W p hΔ hp hp20 hN =>
-    ⟨hMemRadical F (jInv2 W) p hp (hUpperEstimate F W p hΔ hp hp20 hN), hCompPrime F W p hΔ hp hp20 hN⟩
+  fun F _ _ W p hΔ hp hCurveInput hN =>
+    ⟨hLogRadical3 F (jInv2 W) p hp (hPoleOrder2 F W p hΔ hp hCurveInput hN), hCompPrime F W p hΔ hp hCurveInput hN⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

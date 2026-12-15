@@ -22,7 +22,7 @@ theorem riemann_roch_eq_of_degree_ge {D : Divisor3 k L} (hD : 2 * (genus2 k L : 
     (divisorSpaceDimension D : ℤ) + genus2 k L = D.degree + 1 := by
   obtain ⟨_, W, hW⟩ := exists_differential_with_divisor (k := k) (F := L)
   have hc := hW.is_canonical_divisor
-  have hDomainAux : divisorSpaceDimension (W - D) = 0 := by
+  have hDimZero : divisorSpaceDimension (W - D) = 0 := by
     rw [divisorSpaceDimension, riemann_roch_eq_bot_of_degree_neg (by rw [map_sub, hc.indexWeight.1]; omega), finrank_bot]
   have := hc D
   omega
@@ -44,8 +44,7 @@ theorem nonvanishing_iff_not_mem_sub_point {A : Divisor3 k L} {s : L} (hs : s �
   ⟨not_mem_sub_point_of_valuation_eq, valuation_eq_of_mem_not_mem_sub_point hs⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-theorem AttainsDivisorBound.mul {A B : Divisor3 k L} {s t : L} {P : Place2 k L} (h : AttainsDivisorBound A s P)
-    (h' : AttainsDivisorBound B t P) :
+theorem AttainsDivisorBound.mul {A B : Divisor3 k L} {s t : L} {P : Place2 k L} (h : AttainsDivisorBound A s P) (h' : AttainsDivisorBound B t P) :
     AttainsDivisorBound (A + B) (s * t) P := by
   unfold AttainsDivisorBound at *
   rw [map_mul, h, h', Finsupp.add_apply, WithZero.exp_add]
@@ -70,16 +69,13 @@ theorem exists_zero_set_card_le_degree {A : Divisor3 k L} {s : L} (hs : s ∈ co
   · rw [Finsupp.mem_support_iff, nonvanishing_iff_order_eq h0, Finsupp.add_apply, principal_divisor_apply]
     exact not_congr ⟨fun h => by omega, fun h => by omega⟩
 
-theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s' : L} (hs : s ∈ combinedStageValue D₁)
-    (hs' : s' ∈ combinedStageValue D₂)
-    (h0 : s ≠ 0) (hAtZero : s' ≠ 0) (hVanish : ∀ P, AttainsDivisorBound D₁ s P ∨ AttainsDivisorBound D₂ s' P)
+theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s' : L} (hs : s ∈ combinedStageValue D₁) (hs' : s' ∈ combinedStageValue D₂)
+    (h0 : s ≠ 0) (hsNe10 : s' ≠ 0) (hAttains : ∀ P, AttainsDivisorBound D₁ s P ∨ AttainsDivisorBound D₂ s' P)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ (D - D₁ - D₂).degree) :
-    combinedStageValue D = (combinedStageValue (D - D₁)).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue (D -
-        D₂)).map (LinearMap.mulLeft k s') := by
-  have hdeg {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) (hScalarCondition : t ≠ 0) : 0 ≤ E.degree :=
+    combinedStageValue D = (combinedStageValue (D - D₁)).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue (D - D₂)).map (LinearMap.mulLeft k s') := by
+  have hDegNonneg {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) (hScalarCondition : t ≠ 0) : 0 ≤ E.degree :=
     not_lt.1 fun h => hScalarCondition (by simpa [riemann_roch_eq_bot_of_degree_neg h] using ht)
-  have hle {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) : (combinedStageValue (D - E)).map
-      (LinearMap.mulLeft k t) ≤ combinedStageValue D :=
+  have hle {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) : (combinedStageValue (D - E)).map (LinearMap.mulLeft k t) ≤ combinedStageValue D :=
     Submodule.map_le_iff_le_comap.2 fun f hf => by
       simpa using mul_mem_combinedStageValue ht hf
   have hrank {E : Divisor3 k L} {t : L} (hScalarCondition : t ≠ 0) :
@@ -90,9 +86,9 @@ theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s'
     rintro x ⟨⟨f, hf, rfl⟩, ⟨f', hf', hx⟩⟩
     simp only [LinearMap.mulLeft_apply] at hx ⊢
     have he : f' / s = f / s' := by
-      rw [div_eq_div_iff h0 hAtZero, mul_comm, hx, mul_comm]
+      rw [div_eq_div_iff h0 hsNe10, mul_comm, hx, mul_comm]
     refine ⟨f' / s, mem_riemann_roch_iff_valuation_le.2 fun P => ?_, by rw [LinearMap.mulLeft_apply, ← hx]; field_simp⟩
-    rcases hVanish P with h | h
+    rcases hAttains P with h | h
     · have e : (D - D₁ - D₂) P = (D - D₂) P - D₁ P := by simp only [Finsupp.sub_apply]; ring
       rw [e, WithZero.exp_sub, map_div₀, ← h, div_eq_mul_inv, div_eq_mul_inv]
       gcongr
@@ -103,9 +99,9 @@ theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s'
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq ((combinedStageValue (D - D₁)).map (LinearMap.mulLeft k s))
     ((combinedStageValue (D - D₂)).map (LinearMap.mulLeft k s'))
   have hi := (Submodule.finrank_mono hinf).trans (Submodule.finrank_map_le _ _)
-  rw [hrank h0, hrank hAtZero] at hsup
-  have d₁ := hdeg hs h0
-  have d₂ := hdeg hs' hAtZero
+  rw [hrank h0, hrank hsNe10] at hsup
+  have d₁ := hDegNonneg hs h0
+  have d₂ := hDegNonneg hs' hsNe10
   have e := riemann_roch_eq_of_degree_ge hD
   simp only [map_sub] at hD
   have e₁ := riemann_roch_eq_of_degree_ge (D := D - D₁) (by rw [map_sub]; omega)

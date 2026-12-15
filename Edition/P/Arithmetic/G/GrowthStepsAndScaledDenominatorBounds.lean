@@ -80,7 +80,7 @@ private theorem log_norm_zero (F : Type) [Field F] [NumberField F] : logNorm2 (0
   simp [logNorm2, ArithmeticCore.integerLogHeight]
 
 theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
-  intro hGrowthAux a G G' hS hGAux ι κ _ _ n s k hn hk
+  intro hGrowthAux2 a G G' hS hGAux ι κ _ _ n s k hn hk
   set y := card ι + card κ + n + s with hyDef
   set b := y + k with hbDef2
   set c := 4 * k with hC11
@@ -98,7 +98,7 @@ theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
   intro F _ _ J z r u g τ γ M hSmallBound hz hr hg hM hJBound2
   have scale : ∀ x : ℝ, x ≤ 1 / ((Q : ℝ) + 1) * J → ((Q : ℝ) + 1) * x ≤ J := fun x hx => by
     rwa [one_div_mul_eq_div, le_div_iff₀' hQ] at hx
-  obtain ⟨-, hLogDegreeSpec⟩ := hGrowthAux F
+  obtain ⟨-, hLogDegreeSpec⟩ := hGrowthAux2 F
   have hOneLeLogDeg : 1 ≤ logDegreeDiscScale (G y) F := (hLogDegreeSpec (G y)).1
   have hmono : logDegreeDiscScale (G y) F ≤ logDegreeDiscScale (G' y) F := (hLogDegreeSpec (G y)).2.2 _ (growth_le_next hS y)
   have hScaledLeJ := scale _ hSmallBound
@@ -116,7 +116,7 @@ theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
     rw [e]
     nlinarith
   have hC := hGAux F ι κ n s y (c * b) (c * J) le_rfl hYLeCB hn (by exact_mod_cast hPowMulLeCJ)
-  obtain ⟨p, hp, σ, hpM, hkp, hFinalBound⟩ :=
+  obtain ⟨p, hp, σ, hSpecialize9, hkp, hFinalBound⟩ :=
     hC z r u g (fun l => τ l / c) (fun j => γ j / c) M
     (fun l => by
       refine ⟨?_, ?_⟩
@@ -152,7 +152,7 @@ theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
       rw [hCastMul]
       have : (k : ℝ) * J ≤ (c * b) * (c * J) := mul_le_mul (by nlinarith) hJLeCJ hJNonneg.le (by positivity)
       linarith)
-  exact ⟨p, hp, σ, hpM, lt_of_le_of_lt hKLeCB hkp, fun P hP =>
+  exact ⟨p, hp, σ, hSpecialize9, lt_of_le_of_lt hKLeCB hkp, fun P hP =>
     hFinalBound P (ArithmeticCore.UniformSelection.Core.null_mono_of_rescale p _ n hKLeCB hcpos _ _ γ _ s hP)⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm
@@ -194,22 +194,22 @@ end DenominatorProductBound
 
 open DenominatorProductBound ArithmeticCore.V.Vojta.TransferCertificate.LiftingBoundStep in
 theorem denominator_product_bound : DenominatorProductBound := by
-  intro hL a G G' hStep17 hForward bound slope_one_ingredients γ α β σ _ _ _ _ den num e u n k κ g Q r hσ hn hk hg
+  intro hL a G G' hGrowthStep hGrowthAux bound hBoundAux γ α β σ _ _ _ _ den num e u n k κ g Q r hσ hn hk hg
       hden hnum hr
   classical
-  have hG := hStep17.1
+  have hG := hGrowthStep.1
   have hmono := hG.1
   have hDenDeg : ∀ (R : Type) [CommRing R] (c : γ → R), (specialize c den).totalDegree ≤ g :=
     (bound γ α den g hden).1
   have hNumDeg : ∀ l (R : Type) [CommRing R] (c : γ → R), (specialize c (num l)).totalDegree ≤ g :=
     fun l => (bound γ α (num l) g (hnum l)).1
-  obtain ⟨t, ht, htSpec⟩ := hForward n g hn
+  obtain ⟨t, ht, htSpec⟩ := hGrowthAux n g hn
   set A : ℕ := k * (k * t + 1) with hA
   obtain ⟨E, k', hEAddBound, hk'⟩ := htSpec k κ A
   set gShift : ℕ := g + (E + k') + 2 * A with hgs
   have hmax : max k k' ≤ k + k' := max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)
   have hsize : n + max k k' + A + A + κ + E + card γ + card α + card β + card σ ≤ gShift := by omega
-  obtain ⟨ρ, hρ, hRhoSpec⟩ := slope_one_ingredients γ α β σ den num e u n (max k k') A A κ E gShift Q r hσ hn hsize
+  obtain ⟨ρ, hρ, hRhoSpec⟩ := hBoundAux γ α β σ den num e u n (max k k') A A κ E gShift Q r hσ hn hsize
     (polynomial_bound_mono hden (by omega)) (fun l => polynomial_bound_mono (hnum l) (by omega)) hr
   have h1 := four_mul_le_growth hG g
   have h2 := four_mul_le_growth hG (G g)
@@ -226,7 +226,7 @@ theorem denominator_product_bound : DenominatorProductBound := by
   have hEKLe : E + k' ≤ G (G (G (G (G g)))) := hEAddBound.trans (hmono hsum)
   have hExpLe : gShift ≤ G (G (G (G (G (G g))))) := by omega
   have hGExpLe : G gShift ≤ G' g := by
-    refine (hmono hExpLe).trans (le_trans ?_ (hStep17.2 g))
+    refine (hmono hExpLe).trans (le_trans ?_ (hGrowthStep.2 g))
     have hNineIterEq : G^[9] g = G (G (G (G (G (G (G (G (G g)))))))) := by
       simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
     rw [hNineIterEq]
@@ -254,11 +254,11 @@ theorem denominator_product_bound : DenominatorProductBound := by
       ring
     rw [key]
     exact mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg _)
-  · intro p _ s hp hpM hSSecond
+  · intro p _ s hp hSpecialize9 hSSecond
     exact hasWeightedAuxiliarySubspace_mono2 (hk' p (PrimeCoordinates.PrimeFieldClosure p) α β σ (specialize (s ∘ c) den)
       (fun l => specialize (s ∘ c) (num l)) e u τ γ' (k : ℝ) (hDenDeg _ _)
           (fun l => hNumDeg l _ _) hSSecond hτ
-      (hScale p s (lt_of_le_of_lt (le_max_left _ _) hp) hpM)) (le_max_right _ _)
+      (hScale p s (lt_of_le_of_lt (le_max_left _ _) hp) hSpecialize9)) (le_max_right _ _)
 
 end ArithmeticCore.UniformExplicitBoundsForm
 

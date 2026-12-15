@@ -64,12 +64,12 @@ theorem rounded_error_height_le {F : Type} [Field F] [NumberField F] {n : ℕ}
     rw [NumberField.mulHeight_eq hne2]
     rfl
   have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by exact_mod_cast Module.finrank_pos
-  have hSlotAdd : (totalWeight F : ℝ) = Module.finrank ℚ F := by
+  have hTotalWeight : (totalWeight F : ℝ) = Module.finrank ℚ F := by
     exact_mod_cast totalWeight_eq_finrank F
   have h2B : (0 : ℝ) < 2 * intSupNorm x := by linarith
-  have hlog : Real.log (mulHeight a) ≤
+  have hLogMulHeightLe : Real.log (mulHeight a) ≤
       (Module.finrank ℚ F : ℝ) * Real.log (2 * intSupNorm x) + Real.log (mulHeight u) := by
-    rw [← hSlotAdd, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
+    rw [← hTotalWeight, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
     exact Real.log_le_log (mulHeight_pos a) hle
   show Real.log (relativeMultiplicativeHeight a) / (Module.finrank ℚ F : ℝ) ≤
     Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm x)
@@ -81,13 +81,13 @@ theorem rounded_coordinate_error_lower_bound : RoundingDistanceLowerBound := by
   have hβ := mul_sub_int_ne_zero_of_independent hα hq (roundedApproximationVector σ α q i.succ) i
   have hL := exp_neg_degree_mul_height_le_norm F (Complex.ofRealHom.comp σ) _ hβ
   have hH := rounded_error_height_le α σ hq i
-  have hSigmaBeta2 : σ ((q : F) * α i - (roundedApproximationVector σ α q i.succ : F)) =
+  have hSigmaError : σ ((q : F) * α i - (roundedApproximationVector σ α q i.succ : F)) =
       (q : ℝ) * σ (α i) - round ((q : ℝ) * σ (α i)) := by
     simp [roundedApproximationVector]
   have hσ : ‖(Complex.ofRealHom.comp σ) ((q : F) * α i - (roundedApproximationVector σ α q i.succ : F))‖ =
       distanceToNearestInteger (q * σ (α i)) := by
     rw [distanceToNearestInteger, RingHom.comp_apply, Complex.ofRealHom_eq_coe, Complex.norm_real, Real.norm_eq_abs,
-      hSigmaBeta2]
+      hSigmaError]
   rw [hσ] at hL
   refine le_trans (Real.exp_le_exp.mpr ?_) hL
   have hd : (0 : ℝ) ≤ Module.finrank ℚ F := Nat.cast_nonneg _

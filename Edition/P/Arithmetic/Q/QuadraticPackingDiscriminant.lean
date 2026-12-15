@@ -84,13 +84,13 @@ private theorem sector_collision_of_discr_ne_zero (a b c d e β : ℚ) (hβ : 0 
     have h := (div_lt_iff₀ hβ).mp (show (m - y₀) / β < n - x₀ by linarith)
     linarith
   obtain ⟨N, hN, X₀, Y₀, hX, hY⟩ := exists_common_integer_scaling x₀ y₀
-  have hqBound3 : (0 : ℚ) < N := by exact_mod_cast hN
+  have hNPos : (0 : ℚ) < N := by exact_mod_cast hN
   obtain ⟨A₁, hA₁⟩ : ∃ A₁ : ℤ, (A₁ : ℚ) = N * (n - x₀) := ⟨N * n - X₀, by push_cast; rw [hX]; ring⟩
   obtain ⟨A₂, hA₂⟩ : ∃ A₂ : ℤ, (A₂ : ℚ) = N * (m - y₀) := ⟨N * m - Y₀, by push_cast; rw [hY]; ring⟩
-  have hATwoPos : (0 : ℚ) < A₂ := by rw [hA₂]; exact mul_pos hqBound3 (by linarith)
+  have hATwoPos : (0 : ℚ) < A₂ := by rw [hA₂]; exact mul_pos hNPos (by linarith)
   have hBetaDiffPos : (0 : ℚ) < β * A₁ - A₂ := by
     rw [hA₁, hA₂]
-    nlinarith [mul_lt_mul_of_pos_left hr hqBound3]
+    nlinarith [mul_lt_mul_of_pos_left hr hNPos]
   have hn' : (n : ℚ) = x₀ + A₁ / N := by rw [hA₁]; field_simp; ring
   have hm' : (m : ℚ) = y₀ + A₂ / N := by rw [hA₂]; field_simp; ring
   have hu : -(b * A₁ + 2 * c * A₂) ≠ 0 ∨ 2 * a * A₁ + b * A₂ ≠ 0 := by
@@ -131,8 +131,8 @@ private theorem sector_collision_of_discr_ne_zero (a b c d e β : ℚ) (hβ : 0 
     ring
 
 theorem quadratic_packing_normal_form : QuadraticPackingNormalForm := by
-  intro f α hP hdeg
-  have hf := expand_binary_quadratic f hdeg
+  intro f α hP hfCond
+  have hf := expand_binary_quadratic f hfCond
   set a := f.coeff (Finsupp.single 0 2)
   set b := f.coeff (Finsupp.single 0 1 + Finsupp.single 1 1)
   set c := f.coeff (Finsupp.single 1 2)
@@ -146,10 +146,10 @@ theorem quadratic_packing_normal_form : QuadraticPackingNormalForm := by
     simp only [map_mul, map_pow, map_ofNat]
     ring
   · exfalso
-    obtain ⟨β, hBeta, hβα⟩ := exists_rat_btwn hP.1
-    have hβ : (0 : ℚ) < β := by exact_mod_cast hBeta
-    obtain ⟨z, w, hzw, hZero, hzNe3, hw0, hBetaVal, heq⟩ := sector_collision_of_discr_ne_zero a b c d e β hβ hD
-    have hVal2 : ∀ u : ℤ × ℤ, val f u =
+    obtain ⟨β, hBetaPos, hβα⟩ := exists_rat_btwn hP.1
+    have hβ : (0 : ℚ) < β := by exact_mod_cast hBetaPos
+    obtain ⟨z, w, hzw, hZero, hzNe, hw0, hBetaVal, heq⟩ := sector_collision_of_discr_ne_zero a b c d e β hβ hD
+    have hValFormula : ∀ u : ℤ × ℤ, val f u =
         a * (u.1 : ℚ) ^ 2 + b * u.1 * u.2 + c * (u.2 : ℚ) ^ 2 + d * u.1 + e * u.2 + g := by
       intro u
       simp only [val, ev]
@@ -159,16 +159,16 @@ theorem quadratic_packing_normal_form : QuadraticPackingNormalForm := by
     have hmem : ∀ u : ℤ × ℤ, 0 ≤ u.2 → (u.2 : ℚ) ≤ β * u.1 →
         u ∈ {z : ℤ × ℤ | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α} := by
       intro u h0 h1
-      have hAtZero : (0 : ℚ) ≤ u.2 := by exact_mod_cast h0
-      have hFirst : (0 : ℚ) ≤ u.1 := by
+      have hu2Nonneg : (0 : ℚ) ≤ u.2 := by exact_mod_cast h0
+      have hu1Nonneg : (0 : ℚ) ≤ u.1 := by
         by_contra hneg
         push Not at hneg
         nlinarith [mul_neg_of_pos_of_neg hβ hneg]
-      refine ⟨show (0 : ℚ) ≤ u.2 from hAtZero, ?_⟩
+      refine ⟨show (0 : ℚ) ≤ u.2 from hu2Nonneg, ?_⟩
       have : ((u.2 : ℚ) : ℝ) ≤ (β : ℝ) * ((u.1 : ℚ) : ℝ) := by exact_mod_cast h1
-      have h1r : (0 : ℝ) ≤ ((u.1 : ℚ) : ℝ) := by exact_mod_cast hFirst
+      have h1r : (0 : ℝ) ≤ ((u.1 : ℚ) : ℝ) := by exact_mod_cast hu1Nonneg
       calc ((u.2 : ℚ) : ℝ) ≤ (β : ℝ) * ((u.1 : ℚ) : ℝ) := this
         _ ≤ α * ((u.1 : ℚ) : ℝ) := mul_le_mul_of_nonneg_right hβα.le h1r
-    exact hzw (hP.2.injOn (hmem z hZero hzNe3) (hmem w hw0 hBetaVal) (by rw [hVal2, hVal2, heq]))
+    exact hzw (hP.2.injOn (hmem z hZero hzNe) (hmem w hw0 hBetaVal) (by rw [hValFormula, hValFormula, heq]))
 
 end ArithmeticCore.Deduction2.sourceSectorPacking

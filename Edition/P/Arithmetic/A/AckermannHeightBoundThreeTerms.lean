@@ -125,21 +125,21 @@ theorem height_le_comp_surj {F : Type} [Field F] [NumberField F] (x : Fin 4 → 
   rw [e]
   exact logHeight_comp_le _ _
 
-theorem three_term_property {F : Type} [Field F] [CharZero F] (ta tb tensor_map_ringHom : F) (hPowAux4 : ta ≠ 0) (htBound5 : tb ≠ 0)
-    (hte : tensor_map_ringHom ≠ 0) (hs : ta + tb + tensor_map_ringHom = 0) (hab : ta ≠ tb) (hae : ta ≠ tensor_map_ringHom) :
-    NondegenerateZeroSum ![2 * ta, -ta, tb, tensor_map_ringHom] := by
+theorem three_term_property {F : Type} [Field F] [CharZero F] (ta tb tc : F) (hTaNeZero : ta ≠ 0) (hTbNeZero2 : tb ≠ 0)
+    (hte : tc ≠ 0) (hs : ta + tb + tc = 0) (hab : ta ≠ tb) (hae : ta ≠ tc) :
+    NondegenerateZeroSum ![2 * ta, -ta, tb, tc] := by
   refine ⟨?_, ?_, ?_⟩
   · simp [Fin.sum_univ_four]; linear_combination hs
-  · intro j; fin_cases j <;> simp [hPowAux4, htBound5, hte]
+  · intro j; fin_cases j <;> simp [hTaNeZero, hTbNeZero2, hte]
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;>
     first
-    | (exact fun h => hPowAux4 (by linear_combination h))
+    | (exact fun h => hTaNeZero (by linear_combination h))
     | (exact fun h => hae (by linear_combination h - hs))
     | (exact fun h => hab (by linear_combination h - hs))
     | (exact fun h => hab (by linear_combination -h))
     | (exact fun h => hae (by linear_combination -h))
-    | (exact fun h => hPowAux4 (by linear_combination hs - h))
+    | (exact fun h => hTaNeZero (by linear_combination hs - h))
 
 theorem height_inv_scaled_le {F : Type} [Field F] [NumberField F] (c : Fin 4 → F)
     (a b e : Fin 4) :
@@ -154,7 +154,7 @@ theorem height_inv_scaled_le {F : Type} [Field F] [NumberField F] (c : Fin 4 →
   linarith
 
 theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
-    (hEightLower : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (a b e : Fin 4)
+    (hNNeEight : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (a b e : Fin 4)
     (hcov : ∀ j, x j ≠ 0 → j = a ∨ j = b ∨ j = e) (ha : c a * x a ^ N ≠ 0)
     (hb : c b * x b ^ N ≠ 0) (he : c e * x e ^ N ≠ 0)
     (hs : c a * x a ^ N + c b * x b ^ N + c e * x e ^ N = 0)
@@ -168,7 +168,7 @@ theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [
       ext j; fin_cases j <;> (simp [c', f]; try ring)
     rw [this]
     exact three_term_property _ _ _ ha hb he hs hab hae
-  have hH := hD F N hN hEightLower c' (x ∘ f) hP
+  have hH := hD F N hN hNNeEight c' (x ∘ f) hP
   unfold sourceHeightLe at hH ⊢
   have h1 : logHeight x ≤ logHeight (x ∘ f) := by
     refine height_le_comp_surj x f fun j hj => ?_
@@ -202,14 +202,14 @@ theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hK : (0 : ℝ) ≤ (ack 13 28 : ℕ) := Nat.cast_nonneg _
-  have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg _
-  have hx : (N : ℝ) * logHeight x ≤ N * logHeight (x ∘ f) := mul_le_mul_of_nonneg_left h1 hNBound
+  have hNNonneg15 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hx : (N : ℝ) * logHeight x ≤ N * logHeight (x ∘ f) := mul_le_mul_of_nonneg_left h1 hNNonneg15
   have hdl : (finrank ℚ F : ℝ) * Real.log 2 ≤ finrank ℚ F := by nlinarith
-  have hThree : ((ack 13 28 : ℕ) : ℝ) * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i,
+  have hAckBound : ((ack 13 28 : ℕ) : ℝ) * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i,
       v.valuation F (c' i) ≠ 1) ≤ (ack 13 28 : ℕ) * ((primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
         ∃ i, v.valuation F (c i) ≠ 1) + finrank ℚ F) :=
     mul_le_mul_of_nonneg_left (by linarith) hK
-  have hGapLe : ((ack 13 (finrank ℚ F + 29) : ℕ) - (ack 13 (finrank ℚ F + 28) : ℕ) : ℝ) * 1 ≤
+  have hAckDiff : ((ack 13 (finrank ℚ F + 29) : ℕ) - (ack 13 (finrank ℚ F + 28) : ℕ) : ℝ) * 1 ≤
       ((ack 13 (finrank ℚ F + 29) : ℕ) - (ack 13 (finrank ℚ F + 28) : ℕ) : ℝ) *
         (1 + Real.log |(discr F : ℝ)|) := by
     refine mul_le_mul_of_nonneg_left hdisc ?_
@@ -217,30 +217,30 @@ theorem normalize_with_positions (hD : FourNonzeroTermsHeightBound) {F : Type} [
   nlinarith
 
 theorem source_height_le_of_three_term_relation (hD : FourNonzeroTermsHeightBound) {F : Type} [Field F] [NumberField F] {N : ℕ} (hN : 7 ≤ N)
-    (hEightLower : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (p q r : Fin 4)
+    (hNNeEight : N ≠ 8) {c x : Fin 4 → F} (hc : ∀ i, c i ≠ 0) (p q r : Fin 4)
     (hcov : ∀ j, x j ≠ 0 → j = p ∨ j = q ∨ j = r) (hp : c p * x p ^ N ≠ 0)
     (hq : c q * x q ^ N ≠ 0) (hr : c r * x r ^ N ≠ 0)
     (hs : c p * x p ^ N + c q * x q ^ N + c r * x r ^ N = 0) : sourceHeightLe 29 N c x := by
   by_cases hpq : c p * x p ^ N = c q * x q ^ N
-  · refine normalize_with_positions hD hN hEightLower hc r p q (fun j hj => ?_) hr hp hq (by linear_combination hs) ?_ ?_
+  · refine normalize_with_positions hD hN hNNeEight hc r p q (fun j hj => ?_) hr hp hq (by linear_combination hs) ?_ ?_
     · rcases hcov j hj with h | h | h <;> simp [h]
     · intro h; apply hp; linear_combination (hs + hpq - h) / 3
     · intro h; apply hp; linear_combination (hs + 2 * hpq - h) / 3
   by_cases hpr : c p * x p ^ N = c r * x r ^ N
-  · refine normalize_with_positions hD hN hEightLower hc q p r (fun j hj => ?_) hq hp hr (by linear_combination hs) ?_ ?_
+  · refine normalize_with_positions hD hN hNNeEight hc q p r (fun j hj => ?_) hq hp hr (by linear_combination hs) ?_ ?_
     · rcases hcov j hj with h | h | h <;> simp [h]
     · intro h; apply hp; linear_combination (hs + hpr - h) / 3
     · intro h; apply hp; linear_combination (hs + 2 * hpr - h) / 3
-  exact normalize_with_positions hD hN hEightLower hc p q r hcov hp hq hr hs hpq hpr
+  exact normalize_with_positions hD hN hNNeEight hc p q r hcov hp hq hr hs hpq hpr
 
 end off_lines_bound_of_four_nonzero_terms
 
 theorem off_lines_bound_of_four_nonzero_terms : OffLinesFromFourNonzeroTerms := by
-  intro hD F _ _ N hN hEightLower c x hc hsum hNondeg
-  have hNBound : N ≠ 0 := by omega
+  intro hD F _ _ N hN hNNeEight c x hc hsum hNBound2
+  have hNNonneg15 : N ≠ 0 := by omega
   by_cases h0 : ∀ i, x i ≠ 0
-  · have hH := hD F N hN hEightLower c x
-      ⟨hsum, fun i => mul_ne_zero (hc i) (pow_ne_zero _ (h0 i)), hNondeg⟩
+  · have hH := hD F N hN hNNeEight c x
+      ⟨hsum, fun i => mul_ne_zero (hc i) (pow_ne_zero _ (h0 i)), hNBound2⟩
     unfold sourceHeightLe at hH ⊢
     have hdisc : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by
       have : (1 : ℝ) ≤ |(discr F : ℝ)| := by
@@ -254,25 +254,25 @@ theorem off_lines_bound_of_four_nonzero_terms : OffLinesFromFourNonzeroTerms := 
   obtain ⟨i, hi⟩ := h0
   have ht : ∀ j, j ≠ i → c j * x j ^ N ≠ 0 := by
     intro j hj h
-    apply hNondeg j i hj
-    rw [h, hi, zero_pow hNBound, mul_zero, add_zero]
+    apply hNBound2 j i hj
+    rw [h, hi, zero_pow hNNonneg15, mul_zero, add_zero]
   rw [Fin.sum_univ_four] at hsum
   fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue] at hi
-  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 1 2 3 (fun j hj => ?_) (ht 1 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 1 2 3 (fun j hj => ?_) (ht 1 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 2 3 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 2 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 3 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 1 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
-  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hEightLower hc 0 1 2 (fun j hj => ?_) (ht 0 (by decide))
+  · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 1 2 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 2 (by decide))
-      (by rw [hi, zero_pow hNBound] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
 
 end ArithmeticCore.PlaneOctic2

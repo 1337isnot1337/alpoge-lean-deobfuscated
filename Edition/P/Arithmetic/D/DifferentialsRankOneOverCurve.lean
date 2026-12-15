@@ -15,7 +15,7 @@ public import Mathlib.FieldTheory.Perfect
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace DifferentialsRankOne
 
 open Polynomial
@@ -29,7 +29,7 @@ theorem polynomialDifferentialBasis_apply {k : Type} [Field k] (u : Unit) :
 
 variable {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K]
 
-theorem exists_pair_det_eq_vanishingProduct (hStepError : Algebra.trdeg k K = 1) (t : K) (ht : Transcendental k t) :
+theorem exists_pair_det_eq_vanishingProduct (hAlg21 : Algebra.trdeg k K = 1) (t : K) (ht : Transcendental k t) :
     ∃ b : Module.Basis Unit K Ω[K⁄k], b () = KaehlerDifferential.D k K t := by
   let _ : Algebra k[X] K := (aeval t).toRingHom.toAlgebra
   have hinj : Function.Injective (algebraMap k[X] K) := (transcendental_iff_injective).1 ht
@@ -42,7 +42,7 @@ theorem exists_pair_det_eq_vanishingProduct (hStepError : Algebra.trdeg k K = 1)
       ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
   have hbasis : IsTranscendenceBasis k (fun _ : Unit => t) :=
     AlgebraicIndependent.isTranscendenceBasis_of_trdeg_le_of_finite
-      ((algebraicIndependent_singleton_iff ()).2 ht) (by simp [hStepError])
+      ((algebraicIndependent_singleton_iff ()).2 ht) (by simp [hAlg21])
   have : Algebra.IsAlgebraic (FractionRing k[X]) K := by
     refine (hbasis.isAlgebraic_iff).2 fun _ => ?_
     have : t = algebraMap (FractionRing k[X]) K (algebraMap k[X] (FractionRing k[X]) X) := by
@@ -72,4 +72,4 @@ theorem differentials_spanned_by_dt : DifferentialsRankOne := by
   conv_lhs => rw [← b.sum_repr w]
   simp
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

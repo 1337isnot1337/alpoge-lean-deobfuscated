@@ -21,14 +21,14 @@ open scoped MatrixGroups Classical
 namespace LargeGaloisImages.C
 variable {σ : ℂ ≃+* ℂ} {P Q P' Q' : SixthRootPoint} {X : EntrywiseBound} {τ : ℍ}
 
-theorem u_ne_zero (P : SixthRootPoint) : P.u ≠ 0 := fun h => latticeDisc_ne_zero P.τ (by rw [← P.additional_joint_input_proof, h]; simp)
+theorem u_ne_zero (P : SixthRootPoint) : P.u ≠ 0 := fun h => latticeDisc_ne_zero P.τ (by rw [← P.u_pow_six, h]; simp)
 
 theorem eq_of_valuation_le (P : SixthRootPoint) : modularJ P.τ = P.c₄ ^ 3 := by
-  rw [← j_invariant_full_properties.2.2.2.1, latticeJ, ← P.additional_joint_input_proof, SixthRootPoint.c₄, div_pow, ← pow_mul]
+  rw [← j_invariant_full_properties.2.2.2.1, latticeJ, ← P.u_pow_six, SixthRootPoint.c₄, div_pow, ← pow_mul]
 
 theorem c4_cube_sub_c6_sq (P : SixthRootPoint) : P.c₄ ^ 3 - P.c₆ ^ 2 = 1728 := by
   have := u_ne_zero P
-  have h := P.additional_joint_input_proof
+  have h := P.u_pow_six
   rw [latticeDiscriminant] at h
   rw [SixthRootPoint.c₄, SixthRootPoint.c₆]
   field_simp
@@ -47,7 +47,7 @@ theorem exists_point_of_invariants {a b : ℂ} (r : a ^ 3 - b ^ 2 = 1728) (h : m
     have := u_ne_zero ⟨τ, u, k⟩
     exact ⟨⟨τ, u, k⟩, rfl, (div_eq_iff (pow_ne_zero _ this)).2 e, (div_eq_iff (pow_ne_zero _ this)).2 e'⟩
   by_cases a0 : a = 0
-  · have prodB : b ≠ 0 := fun prodB => by simp [a0, prodB] at r
+  · have hBNeZero6 : b ≠ 0 := fun hBNeZero6 => by simp [a0, hBNeZero6] at r
     obtain ⟨u, e⟩ := IsAlgClosed.exists_pow_nat_eq (latticeC6 τ / b) three_pos
     exact ⟨u, by simpa [a0] using h,           by rw [e]; field_simp⟩
   obtain ⟨u, e⟩ := IsAlgClosed.exists_pow_nat_eq (latticeC4 τ / a) two_pos
@@ -63,10 +63,10 @@ theorem exists_frame_of_conjugate_j (h : σ (modularJ P.τ) = modularJ τ) : ∃
     (by rw [← map_pow, ← map_pow, ← map_sub, c4_cube_sub_c6_sq, map_ofNat]) (by rw [← h, eq_of_valuation_le, map_pow])
   exact ⟨P', a, b.symm, c.symm⟩
 
-theorem invariant_scaling_is_integer (c : WithoutComplexMultiplication2 τ) {β : ℂ} (hBetaPos : β ≠ 0) (h₂ : β ^ 4 * (periodPairOf τ).g₂ = (periodPairOf τ).g₂)
+theorem invariant_scaling_is_integer (c : WithoutComplexMultiplication2 τ) {β : ℂ} (hBetaNeZero4 : β ≠ 0) (h₂ : β ^ 4 * (periodPairOf τ).g₂ = (periodPairOf τ).g₂)
     (h₃ : β ^ 6 * (periodPairOf τ).g₃ = (periodPairOf τ).g₃) : ∃ k : ℤ, β = k := by
-  obtain ⟨L, m, a, b, -⟩ := exists_rescaled_period_pair (periodPairOf τ) hBetaPos
-  obtain ⟨X, h, e⟩ := exists_matrix_of_lattice_map (τ := τ) hBetaPos fun ω k =>
+  obtain ⟨L, m, a, b, -⟩ := exists_rescaled_period_pair (periodPairOf τ) hBetaNeZero4
+  obtain ⟨X, h, e⟩ := exists_matrix_of_lattice_map (τ := τ) hBetaNeZero4 fun ω k =>
     (m ω).1 (by rwa [lattice_eq_of_invariants_eq (a.trans h₂) (b.trans h₃)])
   obtain ⟨k, rfl⟩ := c X h
   exact ⟨k, by simpa [point2, smul_mulVec] using e ![1, 0]⟩
@@ -128,17 +128,17 @@ theorem exists_conjugate_period_pair (h₄ : σ P.c₄ = P'.c₄) (h₆ : σ P.c
   · rw [g₃, pow_mul c 2 3, e]; field_simp at h₆ ⊢; linear_combination -h₆
   · rw [(w z).1, e, map_div₀, div_eq_iff a, eq_comm]; ring_nf
 
-theorem exists_conjugate_isogeny (h : IsMobiusTransform X P.τ Q.τ) (p₄ : σ P.c₄ = P'.c₄) (p₆ : σ P.c₆ = P'.c₆) (intersectionTerm : σ Q.c₄ = Q'.c₄)
+theorem exists_conjugate_isogeny (h : IsMobiusTransform X P.τ Q.τ) (p₄ : σ P.c₄ = P'.c₄) (p₆ : σ P.c₆ = P'.c₆) (hQc4 : σ Q.c₄ = Q'.c₄)
     (hQOneSpec4 : σ Q.c₆ = Q'.c₆) : ∃ X', IsMobiusTransform X' P'.τ Q'.τ ∧ ∀ N M M', 1 < N → GaloisTorsionMatrix σ P P' N M → GaloisTorsionMatrix σ Q Q' N M' →
       reduceMod N X' * M = M' * reduceMod N X ∨ reduceMod N X' * M = -(M' * reduceMod N X) := by
   obtain ⟨c, M₁, c0, m₁, a₂, a₃, w₁⟩ := exists_conjugate_period_pair p₄ p₆
-  obtain ⟨d, M₂, d0, m₂, b₂, b₃, w₂⟩ := exists_conjugate_period_pair intersectionTerm hQOneSpec4
-  obtain ⟨β, hBetaPos, hβ⟩ := exists_scalar_of_compatible h
-  obtain ⟨k₁, k₂⟩ := galois_conjugate_lattice_map (σ : ℂ →+* ℂ) a₂ a₃ b₂ b₃ hBetaPos hβ.mul_mem_lattice
+  obtain ⟨d, M₂, d0, m₂, b₂, b₃, w₂⟩ := exists_conjugate_period_pair hQc4 hQOneSpec4
+  obtain ⟨β, hBetaNeZero4, hβ⟩ := exists_scalar_of_compatible h
+  obtain ⟨k₁, k₂⟩ := galois_conjugate_lattice_map (σ : ℂ →+* ℂ) a₂ a₃ b₂ b₃ hBetaNeZero4 hβ.mul_mem_lattice
   simp only [RingHom.coe_coe] at k₁ k₂
   have e : ∀ z, d * (σ β * (z / c)) = d * σ β / c * z := fun z => by ring
   have e' : ∀ z, c * (z / c) = z := fun z => by field_simp
-  obtain ⟨X', h', hβ'⟩ := exists_matrix_of_lattice_map (τ := P'.τ) (τ' := Q'.τ) (β := d * σ β / c) (by simp [c0, d0, hBetaPos])
+  obtain ⟨X', h', hβ'⟩ := exists_matrix_of_lattice_map (τ := P'.τ) (τ' := Q'.τ) (β := d * σ β / c) (by simp [c0, d0, hBetaNeZero4])
     fun ω k => by rw [← e, ← m₂]; exact k₁ _ (by rwa [m₁, e'])
   refine ⟨X', h', fun N M M' hNPos4 r r' => eq_or_eq_neg_of_mulVec fun a => ?_⟩
   have : Fact (1 < N) := ⟨hNPos4⟩
@@ -152,7 +152,7 @@ theorem exists_conjugate_isogeny (h : IsMobiusTransform X P.τ Q.τ) (p₄ : σ 
   · rw [k.1.1 z, z]; simp
   by_contra n
   rw [not_or] at n
-  exact recursiveStep.torsion_wp_ne_of_ne_and_ne_neg N _ _ (k.1.not.1 z) (mulVec_ne_zero_of_det_unit r'.2.2.1 z) n.1 n.2 Q'.τ
+  exact Modular2.torsion_wp_ne_of_ne_and_ne_neg N _ _ (k.1.not.1 z) (mulVec_ne_zero_of_det_unit r'.2.2.1 z) n.1 n.2 Q'.τ
     ((div_left_inj' (u_ne_zero Q')).1 ((k.2 z).symm.trans (r'.2.2.2 _ z)))
 
 theorem det_reduce_sl_eq_one (N : ℕ) (g : SL(2, ℤ)) : (reduceMod N g.1).det = 1 :=
@@ -162,7 +162,7 @@ theorem reduceMod_mul (N : ℕ) (X Y : EntrywiseBound) : reduceMod N (X * Y) = r
 
 theorem fricke_zero_eq_frame_product (P : SixthRootPoint) (N : ℕ) (a : Fin 2 → ZMod N) : frickeFunction 0 N a P.τ = P.c₄ * P.c₆ * P.x N a := by
   have := u_ne_zero P
-  simp only [frickeFunction, SixthRootPoint.c₄, SixthRootPoint.c₆, SixthRootPoint.x, ← P.additional_joint_input_proof]
+  simp only [frickeFunction, SixthRootPoint.c₄, SixthRootPoint.c₆, SixthRootPoint.x, ← P.u_pow_six]
   field_simp
 
 theorem isPrimitiveRoot_rootOfUnity2 (N : ℕ) [NeZero N] : IsPrimitiveRoot (rootOfUnity N) N := by
@@ -174,9 +174,9 @@ theorem isPrimitiveRoot_rootOfUnity2 (N : ℕ) [NeZero N] : IsPrimitiveRoot (roo
 theorem rel (n₄ : P.c₄ ≠ 0) (hSummable : P.c₆ ≠ 0) (h₄ : σ P.c₄ = P'.c₄) (h₆ : σ P.c₆ = P'.c₆) (N : ℕ) [NeZero N]
     (hNPos4 : 1 < N) : ∃ M, GaloisTorsionMatrix σ P P' N M ∧ σ (rootOfUnity N) = rootOfUnity N ^ M.det.val := by
   have : Fact (1 < N) := ⟨hNPos4⟩
-  obtain ⟨i, iN, co, chartData4⟩ := ((isPrimitiveRoot_rootOfUnity2 N).isPrimitiveRoot_iff).1 ((isPrimitiveRoot_rootOfUnity2 N).map_of_injective σ.injective)
-  obtain ⟨s, hNegS⟩ := (ZMod.isUnit_iff_coprime i N).2 co
-  have hs : σ (rootOfUnity N) = rootOfUnity N ^ (s : ZMod N).val := by rw [hNegS, ZMod.val_cast_of_lt iN, chartData4]
+  obtain ⟨i, iN, co, hRootPow⟩ := ((isPrimitiveRoot_rootOfUnity2 N).isPrimitiveRoot_iff).1 ((isPrimitiveRoot_rootOfUnity2 N).map_of_injective σ.injective)
+  obtain ⟨s, hsEq⟩ := (ZMod.isUnit_iff_coprime i N).2 co
+  have hs : σ (rootOfUnity N) = rootOfUnity N ^ (s : ZMod N).val := by rw [hsEq, ZMod.val_cast_of_lt iN, hRootPow]
   let ι := {a : Fin 2 → ZMod N // a ≠ 0}
   let : MulAction SL(2, ℤ) ι :=
     { smul g a := ⟨reduceMod N g.1 *ᵥ a.1, mulVec_ne_zero_of_det_unit (by simp [det_reduce_sl_eq_one]) a.2⟩
@@ -184,17 +184,17 @@ theorem rel (n₄ : P.c₄ ≠ 0) (hSummable : P.c₆ ≠ 0) (h₄ : σ P.c₄ =
       mul_smul g h a := Subtype.ext (show reduceMod N (g.1 * h.1) *ᵥ a.1 = reduceMod N g.1 *ᵥ reduceMod N h.1 *ᵥ a.1 by
         rw [reduceMod_mul, mulVec_mulVec]) }
   let D : (ZMod N)ˣ → ι → ι := fun t a => ⟨!![t.1, 0; 0, 1] *ᵥ a.1, mulVec_ne_zero_of_det_unit (by simp) a.2⟩
-  have meanDet : ∀ t a, D t⁻¹ (D t a) = a := fun t a => Subtype.ext (by
+  have hInvCancel : ∀ t a, D t⁻¹ (D t a) = a := fun t a => Subtype.ext (by
     simp only [D, mulVec_mulVec, mul_fin_two]; simp [← one_fin_two])
-  let l : ι ≃ ι := ⟨D s, D s⁻¹, meanDet s, fun a => meanDet s⁻¹ a⟩
-  choose β m ex using fun a : ι => recursiveStep.fricke_integral_expansion 0 N a.1 a.2
+  let l : ι ≃ ι := ⟨D s, D s⁻¹, hInvCancel s, fun a => hInvCancel s⁻¹ a⟩
+  choose β m ex using fun a : ι => Modular2.fricke_integral_expansion 0 N a.1 a.2
   let f : (⊤ : Subfield ℂ) →+* ℂ := (σ : ℂ →+* ℂ).comp (Subfield.subtype _)
-  obtain ⟨σ', e'⟩ := recursiveStep.exists_cyclotomic_aut_of_embedding (p := N) ⊤ (fun _ _ => trivial) f
-  obtain ⟨g, hg⟩ := recursiveStep.exists_sl2_matching_conjugate_values (orbit_polynomial_integral exists_polynomial_in_j)
+  obtain ⟨σ', e'⟩ := Modular2.exists_cyclotomic_aut_of_embedding (p := N) ⊤ (fun _ _ => trivial) f
+  obtain ⟨g, hg⟩ := Modular2.exists_sl2_matching_conjugate_values (orbit_polynomial_integral exists_polynomial_in_j)
     j_invariant_full_properties.2.2.2.2.1
     (fun (a : ι) τ => frickeScale 0 N * frickeFunction 0 N a.1 τ) (fun a k => ⟨β a k, m a k⟩) N ex
-    (fun g a τ => congrArg _ (recursiveStep.fricke_invariance 0 N g a.1 τ)) σ' l
-    (fun a k => Subtype.ext ((e' _ _).symm.trans (recursiveStep.fricke_galois_action 0 N a.1 s σ _ _ a.2 s.isUnit hs (ex a)
+    (fun g a τ => congrArg _ (Modular2.fricke_invariance 0 N g a.1 τ)) σ' l
+    (fun a k => Subtype.ext ((e' _ _).symm.trans (Modular2.fricke_galois_action 0 N a.1 s σ _ _ a.2 s.isUnit hs (ex a)
       (by convert ex (l a); ext j; fin_cases j <;> simp [l, D, dotProduct]) k)))
     ⊤ (fun _ _ => trivial) f e' P.τ P'.τ (fun _ => trivial) trivial
     (show modularJ P'.τ = σ (modularJ P.τ) by rw [eq_of_valuation_le, eq_of_valuation_le, map_pow, h₄])
@@ -249,29 +249,29 @@ theorem non_cm_of_affine_compatible2 {τ' : ℍ} (c : WithoutComplexMultiplicati
     simpa only [← Matrix.mul_assoc, mul_adjugate, Matrix.mul_assoc _ X, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.one_mul, Matrix.mul_one, smul_comm k] using this
   rw [smul_right_inj h.1.ne'] at e2
-  have e3 := fun i j => congrFun (congrFun e2 i) j
+  have hEntryEq := fun i j => congrFun (congrFun e2 i) j
   refine ⟨Y 0 0, (smul_right_inj h.1.ne').1 ?_⟩
   rw [e2, smul_smul]
-  simpa using congrArg (· • (1 : EntrywiseBound)) (e3 0 0).symm
+  simpa using congrArg (· • (1 : EntrywiseBound)) (hEntryEq 0 0).symm
 
-theorem conjugate_matrix_transport : GaloisTransportOfMatrices := fun σ P Q P' Q' X c h isAction_left polyEval2 => by
-  obtain ⟨P₁, eval_monomial_sum_zero_iff, p₄, p₆⟩ := exists_frame_of_conjugate_j isAction_left
-  obtain ⟨Q₁, bound_mul_of_mem_span_pow, intersectionTerm, hQOneSpec4⟩ := exists_frame_of_conjugate_j polyEval2
-  obtain ⟨X', h', k⟩ := exists_conjugate_isogeny h p₄ p₆ intersectionTerm hQOneSpec4
-  have goodPrimeCount := invariants_ne_zero_of_noCM c
-  have hNormEq2 := invariants_ne_zero_of_noCM (non_cm_of_affine_compatible2 c h)
+theorem conjugate_matrix_transport : GaloisTransportOfMatrices := fun σ P Q P' Q' X c h hPEq polyEval2 => by
+  obtain ⟨P₁, hPOneFrame, p₄, p₆⟩ := exists_frame_of_conjugate_j hPEq
+  obtain ⟨Q₁, hQOneFrame, hQc4, hQOneSpec4⟩ := exists_frame_of_conjugate_j polyEval2
+  obtain ⟨X', h', k⟩ := exists_conjugate_isogeny h p₄ p₆ hQc4 hQOneSpec4
+  have hCNeZero := invariants_ne_zero_of_noCM c
+  have hNonCmCNeZero := invariants_ne_zero_of_noCM (non_cm_of_affine_compatible2 c h)
   have s : ∀ N : ℕ, 1 < N → ∃ M M' : ModMatrix N, IsUnit M'.det ∧ M.det = M'.det ∧
       (reduceMod N X' * M = M' * reduceMod N X ∨ reduceMod N X' * M = -(M' * reduceMod N X)) := fun N hNPos4 => by
     have : NeZero N := ⟨by omega⟩
-    obtain ⟨M, r, d⟩ := rel goodPrimeCount.1 goodPrimeCount.2 p₄ p₆ N hNPos4
-    obtain ⟨M', r', d'⟩ := rel hNormEq2.1 hNormEq2.2 intersectionTerm hQOneSpec4 N hNPos4
+    obtain ⟨M, r, d⟩ := rel hCNeZero.1 hCNeZero.2 p₄ p₆ N hNPos4
+    obtain ⟨M', r', d'⟩ := rel hNonCmCNeZero.1 hNonCmCNeZero.2 hQc4 hQOneSpec4 N hNPos4
     exact ⟨M, M', r'.2.2.1, ZMod.val_injective N ((isPrimitiveRoot_rootOfUnity2 N).pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
       (d.symm.trans d')), k N M M' hNPos4 r r'⟩
-  refine ⟨X', eval_monomial_sum_zero_iff ▸ bound_mul_of_mem_span_pow ▸ h', int_eq_of_all_reductions_eq fun N hNPos4 => ?_, fun pr n Y e => ?_, fun N M M' hNPos4 r r' => ?_⟩
+  refine ⟨X', hPOneFrame ▸ hQOneFrame ▸ h', int_eq_of_all_reductions_eq fun N hNPos4 => ?_, fun pr n Y e => ?_, fun N M M' hNPos4 r r' => ?_⟩
   · obtain ⟨M, M', u, d, e⟩ := s N hNPos4
-    have gatherAt : ∀ Z : EntrywiseBound, (reduceMod N Z).det = Z.det := fun Z => ((Int.castRingHom (ZMod N)).map_det Z).symm
+    have hMapDet : ∀ Z : EntrywiseBound, (reduceMod N Z).det = Z.det := fun Z => ((Int.castRingHom (ZMod N)).map_det Z).symm
     refine u.mul_left_cancel ?_
-    rcases e with e | e <;> simpa [det_neg, gatherAt, d, mul_comm] using congrArg det e
+    rcases e with e | e <;> simpa [det_neg, hMapDet, d, mul_comm] using congrArg det e
   · by_contra nu
     have n0 : n ≠ 0 := by rintro rfl; simpa [e] using h'.1
     obtain ⟨M, M', u, -, r⟩ := s n.natAbs (by rw [Int.isUnit_iff] at nu; omega)
@@ -282,8 +282,8 @@ theorem conjugate_matrix_transport : GaloisTransportOfMatrices := fun σ P Q P' 
     choose Z hDataZ using fun i j => Int.natAbs_dvd.1
       ((ZMod.intCast_zmod_eq_zero_iff_dvd (X i j) n.natAbs).1 (congrFun (congrFun z' i) j))
     exact nu (pr n (of Z) (Matrix.ext hDataZ))
-  · obtain rfl := frame_eq_of_invariants (by simp [← p₄, goodPrimeCount.1]) (by simp [← p₆, goodPrimeCount.2]) eval_monomial_sum_zero_iff (p₄.symm.trans r.1) (p₆.symm.trans r.2.1)
-    obtain rfl := frame_eq_of_invariants (by simp [← intersectionTerm, hNormEq2.1]) (by simp [← hQOneSpec4, hNormEq2.2]) bound_mul_of_mem_span_pow (intersectionTerm.symm.trans r'.1) (hQOneSpec4.symm.trans r'.2.1)
+  · obtain rfl := frame_eq_of_invariants (by simp [← p₄, hCNeZero.1]) (by simp [← p₆, hCNeZero.2]) hPOneFrame (p₄.symm.trans r.1) (p₆.symm.trans r.2.1)
+    obtain rfl := frame_eq_of_invariants (by simp [← hQc4, hNonCmCNeZero.1]) (by simp [← hQOneSpec4, hNonCmCNeZero.2]) hQOneFrame (hQc4.symm.trans r'.1) (hQOneSpec4.symm.trans r'.2.1)
     exact k N M M' hNPos4 r r'
 
 end LargeGaloisImages.C

@@ -58,14 +58,14 @@ def nonvanishingTermSelection : Prop :=
             NoVanishingSubsum (Fin.cons (-(∑ l, selectedExponentialTerms α P ι k l)) (selectedExponentialTerms α P ι k) : Fin (m + 1) → K)
 
 def selectedTermHeightBounds : Prop :=
-  ∀ c1_2 : ℕ → ℕ, NonTorsionHeightLowerBound c1_2 →
+  ∀ discBound2 : ℕ → ℕ, NonTorsionHeightLowerBound discBound2 →
     ∀ (K : Type) [Field K] [NumberField K] (n e d : ℕ), Module.finrank ℚ K = d → 2 ≤ n →
       ∀ (α : Fin n → K) (P : Fin n → Polynomial K), hasNondegenerateBases α →
         (∀ i, (P i).natDegree ≤ e) → ∀ (k m : ℕ) (ι : Fin m → Fin n), Function.Injective ι →
           (∀ l, (P (ι l)).eval (k : K) ≠ 0) →
-          1 ≤ (c1_2 d : ℝ) * absoluteLogProjectiveHeight α ∧
+          1 ≤ (discBound2 d : ℝ) * absoluteLogProjectiveHeight α ∧
           absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m * polynomialEvalHeightBound e α P k ∧
-          (2 ≤ m → (k : ℝ) ≤ c1_2 d * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k)) ∧
+          (2 ≤ m → (k : ℝ) ≤ discBound2 d * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k)) ∧
           (∃ T : Finset (FinitePlace K),
             (∀ v : FinitePlace K, (∃ l l', v (selectedExponentialTerms α P ι k l) ≠ v (selectedExponentialTerms α P ι k l')) → v ∈ T) ∧
               Real.log (placesNormProduct T) ≤ 4 * d * m * polynomialEvalHeightBound e α P k) ∧
@@ -91,7 +91,7 @@ def exponentialSumErrorEstimate : Prop :=
 def maxAdjustedSubspaceBound (A : ℕ → ℕ → ℕ → ℕ) (n d t : ℕ) : ℕ :=
   (Finset.range (n + 1)).sup fun m => A m d (4 * d * (t + 1))
 
-def exponentialSumThreshold (A R : ℕ → ℕ → ℕ → ℕ) (c1_2 : ℕ → ℕ) (n e d t : ℕ) : ℕ :=
-  exponentialSumErrorThreshold (maxAdjustedSubspaceBound A n d t) (c1_2 d) n e d t + maxSubsumBound R n e d + 1
+def exponentialSumThreshold (A R : ℕ → ℕ → ℕ → ℕ) (discBound2 : ℕ → ℕ) (n e d t : ℕ) : ℕ :=
+  exponentialSumErrorThreshold (maxAdjustedSubspaceBound A n d t) (discBound2 d) n e d t + maxSubsumBound R n e d + 1
 
 end ArithmeticCore.Roth2.Subspace2

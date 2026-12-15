@@ -84,13 +84,13 @@ private theorem differentiableOn_numerator_snd {U : Set ℂ} (hU : U ⊆ {z | 0 
 
 private theorem eq_div_pow_of_eventually {B Y : ℝ} (hB : 0 ≤ B) {r n d : ℂ → ℂ} {e : ℤ}
     (hr : DifferentiableOn ℂ r {z | B < z.im}) (hn : DifferentiableOn ℂ n {z | B < z.im})
-    (hd : DifferentiableOn ℂ d {z | 0 < z.im}) (hdNonneg : ∃ z : ℂ, 0 < z.im ∧ d z ≠ 0)
+    (hd : DifferentiableOn ℂ d {z | 0 < z.im}) (hExistsNonzero5 : ∃ z : ℂ, 0 < z.im ∧ d z ≠ 0)
     (h : ∀ z : ℂ, B < z.im → Y < z.im → d z ≠ 0 → r z = n z / d z ^ e)
-    {z : ℂ} (hz : B < z.im) (hZAux2 : d z ≠ 0) : r z = n z / d z ^ e := by
+    {z : ℂ} (hz : B < z.im) (hDenomNeZero14 : d z ≠ 0) : r z = n z / d z ^ e := by
   set U : Set ℂ := {z | B < z.im} with hU
   have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
   have hH : IsOpen {z : ℂ | 0 < z.im} := isOpen_lt continuous_const Complex.continuous_im
-  have hUSub : U ⊆ {z : ℂ | 0 < z.im} := fun z hz => lt_of_le_of_lt hB hz
+  have hStripSubset : U ⊆ {z : ℂ | 0 < z.im} := fun z hz => lt_of_le_of_lt hB hz
   have key : ∀ z : ℂ, d z ≠ 0 →
       (r z = n z / d z ^ e ↔ r z * d z ^ e.toNat - n z * d z ^ (-e).toNat = 0) := by
     intro z hz
@@ -104,28 +104,28 @@ private theorem eq_div_pow_of_eventually {B Y : ℝ} (hB : 0 ≤ B) {r n d : ℂ
     by_contra hcon
     rw [Filter.not_eventually] at hcon
     have h0 := (hd.analyticOnNhd hH).eqOn_zero_of_preconnected_of_frequently_eq_zero
-      (convex_halfSpace_im_gt 0).isPreconnected (hUSub hz₀) (hcon.mono fun z hz => not_not.mp hz)
-    obtain ⟨z₁, hz₁, hNonzero⟩ := hdNonneg
+      (convex_halfSpace_im_gt 0).isPreconnected (hStripSubset hz₀) (hcon.mono fun z hz => not_not.mp hz)
+    obtain ⟨z₁, hz₁, hNonzero⟩ := hExistsNonzero5
     exact hNonzero (h0 hz₁)
   set G : ℂ → ℂ := fun z => r z * d z ^ e.toNat - n z * d z ^ (-e).toNat with hG
-  have hdU : DifferentiableOn ℂ d U := hd.mono hUSub
-  have hG2 : DifferentiableOn ℂ G U := (hr.mul (hdU.pow _)).sub (hn.mul (hdU.pow _))
+  have hdU : DifferentiableOn ℂ d U := hd.mono hStripSubset
+  have hGDiff : DifferentiableOn ℂ G U := (hr.mul (hdU.pow _)).sub (hn.mul (hdU.pow _))
   set z₀ : ℂ := ((max B Y + 1 : ℝ) : ℂ) * Complex.I with hzZeroDef
-  have hzZeroIm : z₀.im = max B Y + 1 := by simp [hzZeroDef]
+  have hzIm : z₀.im = max B Y + 1 := by simp [hzZeroDef]
   have hz₀ : z₀ ∈ U := by
     change B < z₀.im
-    rw [hzZeroIm]
+    rw [hzIm]
     linarith [le_max_left B Y]
-  have hRealization : ∀ᶠ w in 𝓝[≠] z₀, G w = 0 := by
+  have hEventZero : ∀ᶠ w in 𝓝[≠] z₀, G w = 0 := by
     have hV : {w : ℂ | max B Y < w.im} ∈ 𝓝 z₀ :=
       (isOpen_lt continuous_const Complex.continuous_im).mem_nhds
-        (by change max B Y < z₀.im; rw [hzZeroIm]; linarith)
+        (by change max B Y < z₀.im; rw [hzIm]; linarith)
     filter_upwards [hiso z₀ hz₀, mem_nhdsWithin_of_mem_nhds hV] with w hw hwV
     exact (key w hw).mp (h w (lt_of_le_of_lt (le_max_left _ _) hwV)
       (lt_of_le_of_lt (le_max_right _ _) hwV) hw)
-  have h0 := (hG2.analyticOnNhd hUo).eqOn_zero_of_preconnected_of_frequently_eq_zero
-    (convex_halfSpace_im_gt B).isPreconnected hz₀ hRealization.frequently
-  exact (key z hZAux2).mpr (h0 hz)
+  have h0 := (hGDiff.analyticOnNhd hUo).eqOn_zero_of_preconnected_of_frequently_eq_zero
+    (convex_halfSpace_im_gt B).isPreconnected hz₀ hEventZero.frequently
+  exact (key z hDenomNeZero14).mpr (h0 hz)
 
 private theorem im_ofComplex {z : ℂ} (hz : 0 < z.im) : (ofComplex z).im = z.im := by
   rw [ofComplex_apply_of_im_pos hz]
@@ -147,25 +147,25 @@ theorem IsAdmissibleData.eq_modularRatio_of_large_im_product (H : IsAdmissibleDa
   have hj := UpperHalfPlane.mdifferentiable_iff.mp mdiff_modularJ2
   have step : ∀ τ₁ τ₂ : ℍ, Y < τ₂.im → C < τ₁.im * τ₂.im → modularJ τ₁ ≠ modularJ τ₂ →
       R τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂ := by
-    intro τ₁ τ₂ hPos29 hτ hNonzero
+    intro τ₁ τ₂ hFirstIm hτ hNonzero
     have hy := τ₂.im_pos
     have hB : 0 ≤ C / τ₂.im := div_nonneg hCNonneg hy.le
     have hreg : ∀ z : ℂ, C / τ₂.im < z.im ↔ C < z.im * τ₂.im := fun z => div_lt_iff₀ hy
-    have hUSub : {z : ℂ | C / τ₂.im < z.im} ⊆ {z : ℂ | 0 < z.im} :=
+    have hStripSubset : {z : ℂ | C / τ₂.im < z.im} ⊆ {z : ℂ | 0 < z.im} :=
       fun z hz => lt_of_le_of_lt hB hz
     have hS : DifferentiableOn ℂ (fun z => normalizedProduct c ψ m₀ (ofComplex z) τ₂)
         {z | C / τ₂.im < z.im} :=
       (hC₁ τ₂).mono fun z hz => lt_of_le_of_lt hCOneLeC ((hreg z).mp hz)
-    have hr := (UpperHalfPlane.mdifferentiable_iff.mp (h₁ τ₂)).mono hUSub
+    have hr := (UpperHalfPlane.mdifferentiable_iff.mp (h₁ τ₂)).mono hStripSubset
     have hd : DifferentiableOn ℂ (fun z => modularJ (ofComplex z) - modularJ τ₂) {z | 0 < z.im} :=
       hj.sub (differentiableOn_const _)
-    obtain ⟨τ₀, hTauHalf⟩ := exists_modularJ_ne (modularJ τ₂)
+    obtain ⟨τ₀, hDetNe65⟩ := exists_modularJ_ne (modularJ τ₂)
     have key := eq_div_pow_of_eventually (Y := Y) (e := jExponent c ψ m₀) hB hr
-      (differentiableOn_numerator_fst (N₀ := N₀) hUSub τ₂ hS) hd
-      ⟨τ₀, τ₀.im_pos, by simpa [ofComplex_apply] using sub_ne_zero.mpr hTauHalf⟩
-      (fun z hNotMem hZIm hZAux2 => by
-        have hZero : 0 < z.im := lt_of_le_of_lt hB hNotMem
-        have := hY (ofComplex z) τ₂ (by rwa [im_ofComplex hZero]) hPos29 (sub_ne_zero.mp hZAux2)
+      (differentiableOn_numerator_fst (N₀ := N₀) hStripSubset τ₂ hS) hd
+      ⟨τ₀, τ₀.im_pos, by simpa [ofComplex_apply] using sub_ne_zero.mpr hDetNe65⟩
+      (fun z hImGtBound hImPos13 hDenomNeZero14 => by
+        have hImPosZ : 0 < z.im := lt_of_le_of_lt hB hImGtBound
+        have := hY (ofComplex z) τ₂ (by rwa [im_ofComplex hImPosZ]) hFirstIm (sub_ne_zero.mp hDenomNeZero14)
         simpa only [Function.comp_apply, modularRatio_eq_numerator_div] using this)
       (z := τ₁) ((hreg _).mpr hτ) (by simpa [ofComplex_apply] using sub_ne_zero.mpr hNonzero)
     simpa only [Function.comp_apply, ofComplex_apply, modularRatio_eq_numerator_div] using key
@@ -173,22 +173,22 @@ theorem IsAdmissibleData.eq_modularRatio_of_large_im_product (H : IsAdmissibleDa
   have hy := τ₁.im_pos
   have hB : 0 ≤ C / τ₁.im := div_nonneg hCNonneg hy.le
   have hreg : ∀ z : ℂ, C / τ₁.im < z.im ↔ C < τ₁.im * z.im := fun z => div_lt_iff₀' hy
-  have hUSub : {z : ℂ | C / τ₁.im < z.im} ⊆ {z : ℂ | 0 < z.im} :=
+  have hStripSubset : {z : ℂ | C / τ₁.im < z.im} ⊆ {z : ℂ | 0 < z.im} :=
     fun z hz => lt_of_le_of_lt hB hz
   have hS : DifferentiableOn ℂ (fun z => normalizedProduct c ψ m₀ τ₁ (ofComplex z))
       {z | C / τ₁.im < z.im} :=
     (hC₂ τ₁).mono fun z hz => lt_of_le_of_lt hCTwoLeC ((hreg z).mp hz)
-  have hr := (UpperHalfPlane.mdifferentiable_iff.mp (h₂ τ₁)).mono hUSub
+  have hr := (UpperHalfPlane.mdifferentiable_iff.mp (h₂ τ₁)).mono hStripSubset
   have hd : DifferentiableOn ℂ (fun z => modularJ τ₁ - modularJ (ofComplex z)) {z | 0 < z.im} :=
     (differentiableOn_const _).sub hj
-  obtain ⟨τ₀, hTauHalf⟩ := exists_modularJ_ne (modularJ τ₁)
+  obtain ⟨τ₀, hDetNe65⟩ := exists_modularJ_ne (modularJ τ₁)
   have key := eq_div_pow_of_eventually (Y := Y) (e := jExponent c ψ m₀) hB hr
-    (differentiableOn_numerator_snd (N₀ := N₀) hUSub τ₁ hS) hd
-    ⟨τ₀, τ₀.im_pos, by simpa [ofComplex_apply] using sub_ne_zero.mpr (Ne.symm hTauHalf)⟩
-    (fun z hNotMem hZIm hZAux2 => by
-      have hZero : 0 < z.im := lt_of_le_of_lt hB hNotMem
-      have := step τ₁ (ofComplex z) (by rwa [im_ofComplex hZero])
-        (by rw [im_ofComplex hZero]; exact (hreg z).mp hNotMem) (sub_ne_zero.mp hZAux2)
+    (differentiableOn_numerator_snd (N₀ := N₀) hStripSubset τ₁ hS) hd
+    ⟨τ₀, τ₀.im_pos, by simpa [ofComplex_apply] using sub_ne_zero.mpr (Ne.symm hDetNe65)⟩
+    (fun z hImGtBound hImPos13 hDenomNeZero14 => by
+      have hImPosZ : 0 < z.im := lt_of_le_of_lt hB hImGtBound
+      have := step τ₁ (ofComplex z) (by rwa [im_ofComplex hImPosZ])
+        (by rw [im_ofComplex hImPosZ]; exact (hreg z).mp hImGtBound) (sub_ne_zero.mp hDenomNeZero14)
       simpa only [Function.comp_apply, modularRatio_eq_numerator_div] using this)
     (z := τ₂) ((hreg _).mpr hτ) (by simpa [ofComplex_apply] using sub_ne_zero.mpr hNonzero)
   simpa only [Function.comp_apply, ofComplex_apply, modularRatio_eq_numerator_div] using key

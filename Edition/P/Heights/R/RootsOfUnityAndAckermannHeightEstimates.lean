@@ -64,34 +64,34 @@ lemma exists_aux_bound_of_ack_estimates {t : ℕ → ℕ → ℕ} (h1 : ∀ k k'
     (hAckBound2 : 4 * ((2 * d) ^ ack 13 g) ^ 3 + ack 31 g * (2 * d) ^ ack 13 g ≤ (2 * d) ^ ack 32 g) :
     ∃ Z : ℕ, 2 ≤ Z ∧ (2 * d) ^ ack 11 g ≤ Z ∧ (0 + 2 * d) ^ ack 8 g ≤ Z ∧ g ≤ Z ∧ D ≤ Z ^ 2 ∧ 4 * δ.factorial ≤ Z ∧
       c * δ + 6 ≤ Z ^ 2 ∧ t 1 (8 * g) ≤ Z ∧ 4 * Z ^ 33 + ack 31 g * Z ≤ (2 * d) ^ ack 32 g := by
-  have hDoubleBound : g ≤ 8 * g := by omega
+  have hgLe8g : g ≤ 8 * g := by omega
   have d2 : 1 < 2 * d := by omega
-  have e0 : ∀ j ≤ 11, ack j g ≤ ack 11 (8 * g) := fun j h => le_trans (ack_mono_left g h) (ack_mono_right 11 hDoubleBound)
+  have e0 : ∀ j ≤ 11, ack j g ≤ ack 11 (8 * g) := fun j h => le_trans (ack_mono_left g h) (ack_mono_right 11 hgLe8g)
   have up : ∀ y ≤ ack 11 (8 * g), y ≤ (2 * d) ^ ack 11 (8 * g) := fun y h => h.trans (Nat.lt_pow_self d2).le
-  have scale2 : ∀ y ≤ ack 11 (8 * g), (2 * d) ^ y ≤ (2 * d) ^ ack 11 (8 * g) := fun y h => Nat.pow_le_pow_right d2.le h
-  have u1 := up _ (le_trans (h5 1 (by norm_num) _ (hgPos3.trans_le hDoubleBound)) (ack_mono_left (8 * g) (by norm_num : 5 ≤ 11)))
-  have u0 := (h1 1 1 g (8 * g) le_rfl hDoubleBound).trans u1
-  have hDist7 : 2 * d ≤ (2 * d) ^ ack 11 (8 * g) := Nat.le_self_pow (ack_pos _ _).ne' _
-  have hRAux2 := up _ (hc.trans (e0 5 (by norm_num)))
+  have hPowMono : ∀ y ≤ ack 11 (8 * g), (2 * d) ^ y ≤ (2 * d) ^ ack 11 (8 * g) := fun y h => Nat.pow_le_pow_right d2.le h
+  have u1 := up _ (le_trans (h5 1 (by norm_num) _ (hgPos3.trans_le hgLe8g)) (ack_mono_left (8 * g) (by norm_num : 5 ≤ 11)))
+  have u0 := (h1 1 1 g (8 * g) le_rfl hgLe8g).trans u1
+  have hLePow : 2 * d ≤ (2 * d) ^ ack 11 (8 * g) := Nat.le_self_pow (ack_pos _ _).ne' _
+  have hFactBound := up _ (hc.trans (e0 5 (by norm_num)))
   have f1 : 4 * δ.factorial ≤ (δ + 3 + 1).factorial := by
     rw [Nat.factorial_succ]
     exact Nat.mul_le_mul (by omega) (Nat.factorial_le (by omega))
   have f2 : δ + 3 + 1 ≤ t 0 (ack 5 g) := le_trans (le_trans (by omega) hc) ((Nat.le_add_right _ _).trans (h2 0 _))
-  have hCombined3 := up _ (f1.trans ((Nat.factorial_le (Nat.le_self_pow (Nat.pow_pos (Nat.succ_pos _)).ne' _)).trans ((h3 0 _ _ f2).trans
+  have hUpBound := up _ (f1.trans ((Nat.factorial_le (Nat.le_self_pow (Nat.pow_pos (Nat.succ_pos _)).ne' _)).trans ((h3 0 _ _ f2).trans
     ((h5 _ (by norm_num) _ (ack_pos 5 g)).trans (ack_five_ack_five_le_ack_eight.trans (e0 8 (by norm_num)))))))
   have t1 := h2 1 g
   have a1 : ((2 * d) ^ ack 11 (8 * g)) ^ 11 ≤ (2 * d) ^ ack 13 g := by
     rw [← pow_mul, mul_comm (ack 11 (8 * g))]
     exact Nat.pow_le_pow_right d2.le (le_trans (Nat.mul_le_mul (by omega) (Nat.le_add_right _ _)) n1)
-  have p1 := scale2 _ (e0 11 le_rfl)
-  have p2 := scale2 _ (e0 8 (by norm_num))
+  have p1 := hPowMono _ (e0 11 le_rfl)
+  have p2 := hPowMono _ (e0 8 (by norm_num))
   rw [zero_add]
-  generalize (2 * d) ^ ack 11 (8 * g) = Z at u1 u0 hDist7 hRAux2 hCombined3 a1 p1 p2
-  refine ⟨Z, le_trans d2 hDist7, p1, p2, le_trans ((Nat.le_add_right _ _).trans t1) u0, ?_, hCombined3, ?_, u1, le_trans (Nat.add_le_add
+  generalize (2 * d) ^ ack 11 (8 * g) = Z at u1 u0 hLePow hFactBound hUpBound a1 p1 p2
+  refine ⟨Z, le_trans d2 hLePow, p1, p2, le_trans ((Nat.le_add_right _ _).trans t1) u0, ?_, hUpBound, ?_, u1, le_trans (Nat.add_le_add
     (Nat.mul_le_mul_left 4 ?_) (Nat.mul_le_mul_left _ ((Nat.le_self_pow (by norm_num) Z).trans a1))) hAckBound2⟩
   · rw [sq]
-    exact hD.trans (Nat.mul_le_mul u0 (le_trans (Nat.le_mul_of_pos_left d two_pos) hDist7))
-  · refine le_trans ?_ (Nat.pow_le_pow_left hRAux2 2)
+    exact hD.trans (Nat.mul_le_mul u0 (le_trans (Nat.le_mul_of_pos_left d two_pos) hLePow))
+  · refine le_trans ?_ (Nat.pow_le_pow_left hFactBound 2)
     rw [show (c + δ + 5) ^ 2 = c * δ + 6 + (c * c + δ * δ + c * δ + 10 * c + 10 * δ + 19) by ring]
     exact Nat.le_add_right _ _
   · rw [show Z ^ 33 = (Z ^ 11) ^ 3 by ring]
@@ -102,7 +102,7 @@ lemma fin {Z a b g D M κ u B c : ℕ} {t σ logHeight6 ln discTerm hy : ℝ} (h
     (hN : logHeight6 ≤ M + σ) (hdc : discTerm ≤ 2 * D ^ 2 * logHeight6) (hy' : hy ≤ D * (a * t)) (hn : ln ≤ u * D ^ 12 * (1 + hy)) :
     a * t + b + g * (discTerm + κ * ln) ≤ B * t := by
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hB) t0)
-  have hZAux11 : (2 : ℝ) ≤ Z := by exact_mod_cast hTwoLeZ3
+  have hTwoLeZ : (2 : ℝ) ≤ Z := by exact_mod_cast hTwoLeZ3
   have ha' : (a : ℝ) ≤ Z := Nat.cast_le.2 ha
   have hc' : (c : ℝ) ≤ Z := Nat.cast_le.2 hc
   have hg' : (g : ℝ) ≤ Z := Nat.cast_le.2 hg
@@ -110,12 +110,12 @@ lemma fin {Z a b g D M κ u B c : ℕ} {t σ logHeight6 ln discTerm hy : ℝ} (h
   have hu' : (u : ℝ) ≤ Z := Nat.cast_le.2 hu
   have hD' : (D : ℝ) ≤ Z ^ 2 := by exact_mod_cast hD
   have hκ' : (κ : ℝ) ≤ Z ^ 2 := by exact_mod_cast hκ
-  have TraceOrthogonalAndProjectionBounds : (1 : ℝ) ≤ Z := one_le_two.trans hZAux11
+  have hOneLeZ : (1 : ℝ) ≤ Z := one_le_two.trans hTwoLeZ
   have e : ((4 * Z ^ 33 + b * Z : ℕ) : ℝ) * t = 4 * (Z ^ 2 * (Z ^ 30 * (Z * t))) + b * (Z * t) := by
     push_cast
     ring
   have h1 : a * t ≤ Z * t := mul_le_mul_of_nonneg_right ha' t0
-  have h3 : t ≤ Z * t := le_mul_of_one_le_left t0 TraceOrthogonalAndProjectionBounds
+  have h3 : t ≤ Z * t := le_mul_of_one_le_left t0 hOneLeZ
   rw [e]
   generalize Z * t = h at h1 h3 ⊢
   have h2 : 1 ≤ h := a1.trans h1
@@ -127,24 +127,24 @@ lemma fin {Z a b g D M κ u B c : ℕ} {t σ logHeight6 ln discTerm hy : ℝ} (h
   have s2 : discTerm ≤ 2 * (Z ^ 2) ^ 2 * (4 * (Z * h)) :=
     hdc.trans ((mul_le_mul_of_nonneg_left s1 (by positivity)).trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg D) hD' 2) zero_le_two) (by positivity)))
-  have hSumEstimate3 : 1 + hy ≤ 2 * (Z ^ 2 * h) := by
+  have hHyBound : 1 + hy ≤ 2 * (Z ^ 2 * h) := by
     have hLeZPowMul := hy'.trans (mul_le_mul hD' h1 (zero_le_one.trans a1) (by positivity))
-    have hZPowMulLe := one_le_mul_of_one_le_of_one_le (one_le_pow₀ TraceOrthogonalAndProjectionBounds : (1 : ℝ) ≤ Z ^ 2) h2
+    have hZPowMulLe := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeZ : (1 : ℝ) ≤ Z ^ 2) h2
     linarith
-  have hFrame6 : ln ≤ Z * (Z ^ 2) ^ 12 * (2 * (Z ^ 2 * h)) :=
-    hn.trans ((mul_le_mul_of_nonneg_left hSumEstimate3 (by positivity)).trans (mul_le_mul_of_nonneg_right
+  have hLnBound : ln ≤ Z * (Z ^ 2) ^ 12 * (2 * (Z ^ 2 * h)) :=
+    hn.trans ((mul_le_mul_of_nonneg_left hHyBound (by positivity)).trans (mul_le_mul_of_nonneg_right
       (mul_le_mul hu' (pow_le_pow_left₀ (Nat.cast_nonneg D) hD' 12) (by positivity) (Nat.cast_nonneg Z)) (by positivity)))
-  have hFrame7 : κ * ln ≤ Z ^ 2 * (Z * (Z ^ 2) ^ 12 * (2 * (Z ^ 2 * h))) :=
-    (mul_le_mul_of_nonneg_left hFrame6 (Nat.cast_nonneg κ)).trans (mul_le_mul_of_nonneg_right hκ' (by positivity))
-  have hFrame8 := (mul_le_mul_of_nonneg_left (add_le_add s2 hFrame7) (Nat.cast_nonneg g)).trans (mul_le_mul_of_nonneg_right hg' (by positivity))
+  have hKappaLnBound : κ * ln ≤ Z ^ 2 * (Z * (Z ^ 2) ^ 12 * (2 * (Z ^ 2 * h))) :=
+    (mul_le_mul_of_nonneg_left hLnBound (Nat.cast_nonneg κ)).trans (mul_le_mul_of_nonneg_right hκ' (by positivity))
+  have hSumBound := (mul_le_mul_of_nonneg_left (add_le_add s2 hKappaLnBound) (Nat.cast_nonneg g)).trans (mul_le_mul_of_nonneg_right hg' (by positivity))
   have e2 : Z * (2 * (Z ^ 2) ^ 2 * (4 * (Z * h)) + Z ^ 2 * (Z * (Z ^ 2) ^ 12 * (2 * (Z ^ 2 * h)))) =
       8 * (Z ^ 6 * h) + 2 * (Z ^ 30 * h) := by ring
-  rw [e2] at hFrame8
-  have hLeZPowMul : h ≤ Z ^ 30 * h := le_mul_of_one_le_left h0 (one_le_pow₀ TraceOrthogonalAndProjectionBounds)
-  have hZPowMulLe : Z ^ 6 * h ≤ Z ^ 30 * h := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ TraceOrthogonalAndProjectionBounds (by norm_num)) h0
-  have hDeltaLe4 : 2 ^ 2 * (Z ^ 30 * h) ≤ Z ^ 2 * (Z ^ 30 * h) :=
-    mul_le_mul_of_nonneg_right (pow_le_pow_left₀ zero_le_two hZAux11 2) (h0.trans hLeZPowMul)
-  have fourCoordinateTensor : (b : ℝ) ≤ b * h := le_mul_of_one_le_right (Nat.cast_nonneg b) h2
+  rw [e2] at hSumBound
+  have hLeZPowMul : h ≤ Z ^ 30 * h := le_mul_of_one_le_left h0 (one_le_pow₀ hOneLeZ)
+  have hZPowMulLe : Z ^ 6 * h ≤ Z ^ 30 * h := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hOneLeZ (by norm_num)) h0
+  have hSqFactorLe : 2 ^ 2 * (Z ^ 30 * h) ≤ Z ^ 2 * (Z ^ 30 * h) :=
+    mul_le_mul_of_nonneg_right (pow_le_pow_left₀ zero_le_two hTwoLeZ 2) (h0.trans hLeZPowMul)
+  have hbLeMul : (b : ℝ) ≤ b * h := le_mul_of_one_le_right (Nat.cast_nonneg b) h2
   linarith
 
 end CanonicalHeights2.P.FieldPredicate

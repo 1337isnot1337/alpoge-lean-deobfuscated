@@ -34,16 +34,16 @@ theorem Sized2.constant_coeff_ne_zero {ι T F : Type} [Field F] {x : ι → F}
   have hj : IsUnit (aeval w J) := by
     rw [MvPowerSeries.isUnit_iff_constantCoeff, hj0]
     exact hIndexJ.isUnit
-  have hwAux5 : aeval w A ≠ 0 := by
+  have hEvalNeZero : aeval w A ≠ 0 := by
     rw [← hfA]
     exact fun h0 => hf ((hj.pow N).mul_left_eq_zero.mp h0)
   have hfr : aeval (fun i => algebraMap _ (FractionRing (MvPowerSeries T F)) (w i)) A ≠ 0 := by
-    have hMapEq12 : aeval (fun i => algebraMap _ (FractionRing (MvPowerSeries T F)) (w i)) A =
+    have hEvalMap : aeval (fun i => algebraMap _ (FractionRing (MvPowerSeries T F)) (w i)) A =
         algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w A) := by
       rw [← MvPolynomial.aeval_algebraMap_apply]
       rfl
-    rw [hMapEq12]
-    exact fun h0 => hwAux5 (IsFractionRing.injective _ _ (h0.trans (map_zero _).symm))
+    rw [hEvalMap]
+    exact fun h0 => hEvalNeZero (IsFractionRing.injective _ _ (h0.trans (map_zero _).symm))
   have hxA := hnew A hA hfr
   have hc := congrArg MvPowerSeries.constantCoeff hfA
   rw [map_mul, map_pow, hj0, constant_coeff_aeval_int hw0] at hc

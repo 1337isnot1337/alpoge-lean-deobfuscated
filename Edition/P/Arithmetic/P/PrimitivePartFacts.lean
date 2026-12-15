@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace PrimitivePartFacts
 
@@ -82,4 +82,4 @@ theorem primitive_part_facts_hold : PrimitivePartFacts := by
       have : 1 ≤ content2 x ^ 2 := one_le_pow₀ hg
       nlinarith
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

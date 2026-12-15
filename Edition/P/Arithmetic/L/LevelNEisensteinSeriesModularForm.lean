@@ -9,7 +9,7 @@ public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open UpperHalfPlane Matrix CongruenceSubgroup EisensteinSeries ModularForm Filter Complex
 open scoped MatrixGroups Manifold
@@ -43,10 +43,10 @@ lemma residueVecMul_one (a : Fin 2 → ZMod N) : residueVecMul a 1 = a := by
 lemma residueVecMul_of_mem_Gamma (a : Fin 2 → ZMod N) {γ : SL(2, ℤ)} (hγ : γ ∈ Γ(N)) :
     residueVecMul a γ = a := by
   rw [Gamma_mem] at hγ
-  obtain ⟨hZeroAux, hPair2, hAux2, hEleven⟩ := hγ
+  obtain ⟨hEntry00, hEntry01, hEntry10, hEntry11⟩ := hγ
   have h : (γ : Matrix (Fin 2) (Fin 2) ℤ).map (Int.castRingHom (ZMod N)) = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [hZeroAux, hPair2, hAux2, hEleven]
+    fin_cases i <;> fin_cases j <;> simp [hEntry00, hEntry01, hEntry10, hEntry11]
   rw [residueVecMul, h, vecMul_one]
 
 lemma coe_mul_coe_inv (γ : SL(2, ℤ)) :
@@ -101,13 +101,13 @@ lemma tendstoLocallyUniformly_partialSums {k : ℤ} (hk : 3 ≤ k) (a : Fin 2 �
     TendstoLocallyUniformly (fun (s : Finset (congruenceClass N a)) ↦ (∑ x ∈ s, eisSummand k x ·))
       (congruenceEisensteinSum a k ·) Filter.atTop := by
   have hk' : (2 : ℝ) < k := by norm_cast
-  have primrecRel_interleave : Summable fun x : congruenceClass N a ↦ ‖x.val‖ ^ (-k) :=
+  have hSummable : Summable fun x : congruenceClass N a ↦ ‖x.val‖ ^ (-k) :=
     mod_cast (summable_one_div_norm_rpow hk').subtype (· ∈ congruenceClass N a)
   simp only [tendstoLocallyUniformly_iff_forall_isCompact, congruenceEisensteinSum]
   intro K hK
-  obtain ⟨A, B, hB, hStrip⟩ := subset_verticalStrip_of_isCompact hK
-  refine (tendstoUniformlyOn_tsum (hu := primrecRel_interleave.mul_left <| r ⟨⟨A, B⟩, hB⟩ ^ (-k : ℝ))
-    (fun p z hz ↦ ?_)).mono hStrip
+  obtain ⟨A, B, hB, hKSub⟩ := subset_verticalStrip_of_isCompact hK
+  refine (tendstoUniformlyOn_tsum (hu := hSummable.mul_left <| r ⟨⟨A, B⟩, hB⟩ ^ (-k : ℝ))
+    (fun p z hz ↦ ?_)).mono hKSub
   simpa only [eisSummand, one_div, ← _root_.zpow_neg, norm_zpow, ← Real.rpow_intCast,
     Int.cast_neg] using summand_bound_of_mem_verticalStrip (by positivity) p hB hz
 
@@ -186,4 +186,4 @@ theorem congruence_eisenstein_is_modular : CongruenceEisensteinModular := by
   · simp [Set.indicator_of_mem (show v ∈ congruenceClass p a from hWitness), hWitness]
   · simp [Set.indicator_of_notMem (show v ∉ congruenceClass p a from hWitness), hWitness]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

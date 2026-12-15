@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open PowerSeries
 
-section Bounds16
+section Schwarzian
 
 variable {R : Type*} [CommRing R] (s r₁ r₀ c : R) (coeffs6 : ℕ → R)
 
@@ -80,8 +80,8 @@ private lemma X_pow_dvd_approximation_residual (k : ℕ) :
     · have := hd m hm'
       rw [map_sub, ih m hm', sub_zero] at this
       exact this
-    · have hAuxBound6 : m = k + 3 := by omega
-      subst hAuxBound6
+    · have hmEq : m = k + 3 := by omega
+      subst hmEq
       rw [hA, show k + 1 + 2 = k +    2 + 1 by ring,
         schwarzian_coeff_variation s r₁ r₀               c h0 h1 (by omega) δ]
       simp only [δ]
@@ -122,7 +122,7 @@ private lemma formal_solution_residual_eq_zero : schwarzianResidual2 s r₁ r₀
   rw [map_zero]; exact this
 
 private lemma normalized_solution_unique {ψ φ : R⟦X⟧} (hψ : X ^ 2 ∣ ψ - X) (hφ : X ^ 2 ∣ φ - X)
-    (hPsiSpec3 : schwarzianResidual2 s r₁ r₀ c ψ = 0) (hMapEq35 : schwarzianResidual2 s r₁ r₀ c φ = 0) : ψ = φ := by
+    (hPsiResidualZero : schwarzianResidual2 s r₁ r₀ c ψ = 0) (hPhiResidualZero : schwarzianResidual2 s r₁ r₀ c φ = 0) : ψ = φ := by
   have key : ∀ n, X ^ (n + 2) ∣ ψ - φ := by
     intro n
     induction n with
@@ -135,7 +135,7 @@ private lemma normalized_solution_unique {ψ φ : R⟦X⟧} (hψ : X ^ 2 ∣ ψ 
       have hφ' : X ^ 2 ∣ (φ + C δ * X ^ (n + 2)) - X := by
         have : (φ + C δ * X ^ (n + 2)) - X = (φ - X) + C δ * X ^ 2 * X ^ n := by ring
         rw [this]; exact dvd_add hφ (Dvd.dvd.mul_right (Dvd.intro_left _ rfl) _)
-      have hApprox2 : X ^ (n + 2 + 1) ∣ ψ - (φ + C δ * X ^ (n + 2)) := by
+      have hDvdNext : X ^ (n + 2 + 1) ∣ ψ - (φ + C δ * X ^ (n + 2)) := by
         rw [X_pow_dvd_iff] at ih ⊢
         intro m hm
         rcases Nat.lt_or_ge m (n + 2) with h | h
@@ -146,10 +146,10 @@ private lemma normalized_solution_unique {ψ φ : R⟦X⟧} (hψ : X ^ 2 ∣ ψ 
           rw [hm', map_sub, map_add, coeff_C_mul_X_pow, ite_eq_left rfl]
           simp only [δ, map_sub]
           ring
-      have hd := schwarzian_residual_congr_succ s r₁ r₀ c (X_dvd_of_normalized hψ) (X_dvd_of_normalized hφ') _ hApprox2
+      have hd := schwarzian_residual_congr_succ s r₁ r₀ c (X_dvd_of_normalized hψ) (X_dvd_of_normalized hφ') _ hDvdNext
       rw [X_pow_dvd_iff] at hd
       have h3 := hd (n + 2 + 1) (by omega)
-      rw [map_sub, hPsiSpec3, schwarzian_coeff_variation s r₁ r₀ c h0 h1 (by omega) δ, hMapEq35] at h3
+      rw [map_sub, hPsiResidualZero, schwarzian_coeff_variation s r₁ r₀ c h0 h1 (by omega) δ, hPhiResidualZero] at h3
       simp only [map_zero, zero_sub, zero_add, neg_eq_zero] at h3
       have hδ : δ = 0 := by
         have := hL (n + 2) (by omega)
@@ -165,7 +165,7 @@ private lemma normalized_solution_unique {ψ φ : R⟦X⟧} (hψ : X ^ 2 ∣ ψ 
   rw [X_pow_dvd_iff] at this
   exact sub_eq_zero.1 (by simpa using this m (by omega))
 
-end Bounds16
+end Schwarzian
 
 
 section Map
@@ -245,14 +245,14 @@ theorem exceptional_j_polynomial_solution : AdaptedLiftUniversalPolynomials := b
   set linearCoeffQ : ℚ := 2 * (j₀ : ℚ) - 1968 with hLinearCoeffQ
   set quadCoeffQ : ℚ := (j₀ : ℚ) ^ 2 - 1968 * j₀ + 2654208 with hCoeffEq14
   set q : ℕ → ℚ := fun n => (schwarzianVariationFactor sq quadCoeffQ n)⁻¹ with hq
-  have hCoeffSpec13 : ∀ n, schwarzianVariationFactor (Polynomial.C sq) (Polynomial.C quadCoeffQ) n =
+  have hRecurrence : ∀ n, schwarzianVariationFactor (Polynomial.C sq) (Polynomial.C quadCoeffQ) n =
       Polynomial.C (schwarzianVariationFactor sq quadCoeffQ n) := by
     intro n
     simp only [schwarzianVariationFactor, map_mul, map_sub, map_pow, map_add, map_natCast, map_ofNat, map_one]
   have hL : ∀ n, 2 ≤ n → schwarzianVariationFactor (Polynomial.C sq) (Polynomial.C quadCoeffQ) n *
       Polynomial.C (q n) = 1 := by
     intro n hn
-    rw [hCoeffSpec13, ← map_mul, hq, mul_inv_cancel₀ (exceptional_j_denominator_ne_zero hj hn), map_one]
+    rw [hRecurrence, ← map_mul, hq, mul_inv_cancel₀ (exceptional_j_denominator_ne_zero hj hn), map_one]
   set S := formalSolution (Polynomial.C sq) (Polynomial.C linearCoeffQ) (Polynomial.C quadCoeffQ) Polynomial.X
     (fun n => Polynomial.C (q n)) with hS
   refine ⟨fun n => Polynomial.X * coeff n S, fun n => ?_, ?_⟩
@@ -263,38 +263,38 @@ theorem exceptional_j_polynomial_solution : AdaptedLiftUniversalPolynomials := b
     exact approximation_coeff_high_terms_zero q n n N (by omega)
   · intro K _ _ u φ hu
     set f : Polynomial ℚ →+* K := (Polynomial.aeval u).toRingHom with hf
-    set phiMap := map f S with hPsiEq5
+    set mappedS := map f S with hMappedSeriesDef
     have hfC : ∀ a : ℚ, f (Polynomial.C a) = (a : K) := by
       intro a; simp [hf, Polynomial.aeval_C]
     have hfX : f Polynomial.X = u := by simp [hf]
-    have hKsub : X ^ 2 ∣ phiMap - X := by
+    have hKsub : X ^ 2 ∣ mappedS - X := by
       have := X_pow_dvd_map f (X_sq_dvd_solution_sub_X (Polynomial.C sq) (Polynomial.C linearCoeffQ)
         (Polynomial.C quadCoeffQ) Polynomial.X (fun n => Polynomial.C (q n)))
       simpa [map_sub, map_X] using this
-    set baseChangeSubmodule : K := 2 * (j₀ : K) - 1728 with hsK
+    set coeffK : K := 2 * (j₀ : K) - 1728 with hsK
     set linearCoeffK : K := 2 * (j₀ : K) - 1968 with hcFst
     set quadCoeffK : K := (j₀ : K) ^ 2 - 1968 * (j₀ : K) + 2654208 with hQuadCoeffK
-    have hMulEvalBound : f (Polynomial.C sq) = baseChangeSubmodule := by rw [hfC]; push_cast [hsq, hsK]; ring
+    have hfSq : f (Polynomial.C sq) = coeffK := by rw [hfC]; push_cast [hsq, hsK]; ring
     have hMapLinearCoeff : f (Polynomial.C linearCoeffQ) = linearCoeffK := by rw [hfC]; push_cast [hLinearCoeffQ, hcFst]; ring
     have hMapQuadCoeff : f (Polynomial.C quadCoeffQ) = quadCoeffK := by rw [hfC]; push_cast [hCoeffEq14, hQuadCoeffK]; ring
-    have hKDef : schwarzianResidual2 baseChangeSubmodule linearCoeffK quadCoeffK u phiMap = 0 := by
+    have hResidual : schwarzianResidual2 coeffK linearCoeffK quadCoeffK u mappedS = 0 := by
       have := congrArg (map f) (formal_solution_residual_eq_zero (Polynomial.C sq) (Polynomial.C linearCoeffQ)
         (Polynomial.C quadCoeffQ) Polynomial.X (fun n => Polynomial.C (q n)) hL)
-      rw [map_differential_residual, map_zero, hMulEvalBound, hMapLinearCoeff, hMapQuadCoeff, hfX] at this
+      rw [map_differential_residual, map_zero, hfSq, hMapLinearCoeff, hMapQuadCoeff, hfX] at this
       exact this
-    have hLK : ∀ n, 2 ≤ n → schwarzianVariationFactor baseChangeSubmodule quadCoeffK n * (q n : K) = 1 := by
+    have hLK : ∀ n, 2 ≤ n → schwarzianVariationFactor coeffK quadCoeffK n * (q n : K) = 1 := by
       intro n hn
-      have e : schwarzianVariationFactor baseChangeSubmodule quadCoeffK n = ((schwarzianVariationFactor sq quadCoeffQ n : ℚ) : K) := by
-        rw [← hMulEvalBound, ← hMapQuadCoeff, hfC, hfC]; simp [schwarzianVariationFactor]
+      have e : schwarzianVariationFactor coeffK quadCoeffK n = ((schwarzianVariationFactor sq quadCoeffQ n : ℚ) : K) := by
+        rw [← hfSq, ← hMapQuadCoeff, hfC, hfC]; simp [schwarzianVariationFactor]
       rw [e, hq]
       simp only [Rat.cast_inv]
       exact mul_inv_cancel₀ (Rat.cast_ne_zero.2 (exceptional_j_denominator_ne_zero hj hn))
-    have huniq := fun {ψ} (h1 : X ^ 2 ∣ ψ - X) (h2 : schwarzianResidual2 baseChangeSubmodule linearCoeffK quadCoeffK u ψ = 0) =>
-      normalized_solution_unique baseChangeSubmodule linearCoeffK quadCoeffK u (fun n => (q n : K)) hLK h1 hKsub h2 hKDef
-    have hcoeff : ∀ n, Polynomial.aeval u (Polynomial.X * coeff n S) = coeff n (C u * phiMap) := by
-      intro n; simp [coeff_C_mul, hPsiEq5, coeff_map, hf]
+    have huniq := fun {ψ} (h1 : X ^ 2 ∣ ψ - X) (h2 : schwarzianResidual2 coeffK linearCoeffK quadCoeffK u ψ = 0) =>
+      normalized_solution_unique coeffK linearCoeffK quadCoeffK u (fun n => (q n : K)) hLK h1 hKsub h2 hResidual
+    have hcoeff : ∀ n, Polynomial.aeval u (Polynomial.X * coeff n S) = coeff n (C u * mappedS) := by
+      intro n; simp [coeff_C_mul, hMappedSeriesDef, coeff_map, hf]
     simp only [hcoeff]
-    have hCPowBound : (C (u ^ 4) : K⟦X⟧) ≠ 0 := by
+    have hCNe : (C (u ^ 4) : K⟦X⟧) ≠ 0 := by
       intro h; apply hu
       have := congrArg (coeff 0) h
       simpa using this
@@ -303,25 +303,25 @@ theorem exceptional_j_polynomial_solution : AdaptedLiftUniversalPolynomials := b
       set ψ := C u⁻¹ * φ with hψ
       have hφ : φ = C u * ψ := by
         rw [hψ, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hu, map_one, one_mul]
-      have hExpansion : schwarzianResidual2 baseChangeSubmodule linearCoeffK quadCoeffK u ψ = 0 := by
+      have hResidualPsi : schwarzianResidual2 coeffK linearCoeffK quadCoeffK u ψ = 0 := by
         have e := scaled_exceptional_j_residual K hj u ψ _ _ φ hφ rfl rfl
         rw [heq _ _ rfl rfl, sub_self] at e
-        exact (mul_eq_zero.1 e.symm).resolve_left hCPowBound
+        exact (mul_eq_zero.1 e.symm).resolve_left hCNe
       have hsub : X ^ 2 ∣ ψ - X := by
         rw [X_pow_dvd_iff]
         intro m hm
         interval_cases m
         · simp [hψ, h0]
         · simp [hψ, coeff_C_mul, h1, hu]
-      rw [hφ, huniq hsub hExpansion]
+      rw [hφ, huniq hsub hResidualPsi]
       intro n; rfl
     · intro h
-      have hφ : φ = C u * phiMap := by ext n; exact h n
+      have hφ : φ = C u * mappedS := by ext n; exact h n
       obtain ⟨h0, h1⟩ := normalized_initial_coeffs hKsub
       refine ⟨by rw [hφ, map_mul, h0, mul_zero], by rw [hφ, coeff_C_mul, h1, mul_one], ?_⟩
       intro x y hx hy
-      have e := scaled_exceptional_j_residual K hj u phiMap x y φ hφ hx hy
-      rw [hKDef, mul_zero] at e
+      have e := scaled_exceptional_j_residual K hj u mappedS x y φ hφ hx hy
+      rw [hResidual, mul_zero] at e
       exact sub_eq_zero.1 e
 
 end ArithmeticResults

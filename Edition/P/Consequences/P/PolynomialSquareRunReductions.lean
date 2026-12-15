@@ -11,7 +11,7 @@ public import P.Consequences.H.HeightBoundsAndRationalDistanceReductions
 
 noncomputable section
 
-namespace ArithmeticResults.DiscriminantIdealSquareCriterion
+namespace ArithmeticResults.PolynomialGrowth3
 
 open NumberField IsDedekindDomain Module Polynomial StatementData IntermediateField
 
@@ -103,4 +103,4 @@ def MahlerBoundToSquareRun : Prop :=
   BoundedMahlerMeasureStatement → RatPolyPrimitiveDecomposition → SquarefreeMultiplierDividesFactorial → SquareProductImpliesPowerfulAway →
     SeparableImpliesDiscrNonzero → SeparableSquareRunBound
 
-end ArithmeticResults.DiscriminantIdealSquareCriterion
+end ArithmeticResults.PolynomialGrowth3

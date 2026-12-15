@@ -58,7 +58,7 @@ private lemma to_bivariate_degree_le {P : MvPolynomial (Fin 2) ℤ} {n : ℕ}
         ((MvPolynomial.monomial_le_degreeOf 0 hμ).trans (hP 0))
     · simp
 
-theorem exists_bivariate_of_int_poly : IntegerPolyAsBivariate := fun _ _ _ P _ hP hdeg ↦
-  ⟨toBivariate3 P, to_bivariate_ne_zero hP, to_bivariate_degree_le hdeg, to_bivariate_evalEval P⟩
+theorem exists_bivariate_of_int_poly : IntegerPolyAsBivariate := fun _ _ _ P _ hP hPAux ↦
+  ⟨toBivariate3 P, to_bivariate_ne_zero hP, to_bivariate_degree_le hPAux, to_bivariate_evalEval P⟩
 
 end ArithmeticResults.HyperellipticHeights

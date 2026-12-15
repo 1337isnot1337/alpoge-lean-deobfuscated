@@ -77,7 +77,7 @@ theorem initialProblem_isStandard (k : Type u) [Field k] [CharZero k] (X : Schem
     [AlgebraicGeometry.QuasiCompact p]
     (I : X.IdealSheafData) (hI : SupportContainsNoComponent I)
     (E : List X.IdealSheafData) (hE : IsSimpleNormalCrossings p E) :
-    (initialProblem k X p I E).IsStandard where
+    (initialProblem k X p I E).Valid3 where
   charZero := inferInstanceAs (CharZero k)
   locallyOfFiniteType := inferInstanceAs (AlgebraicGeometry.LocallyOfFiniteType p)
   ideal_ne_zero := hI
@@ -146,13 +146,13 @@ theorem builtSequence_centersReduced (B : InductiveBuilder.{u}) (hRadical8 : Smo
     (I : X.IdealSheafData) (_hI : SupportContainsNoComponent I)
     (E : List X.IdealSheafData) (hSnc5 : IsSimpleNormalCrossings p E) :
     centersReduced (B.builtSequence k X p I E) := by
-  intro i hi J hIndexJ
-  have hOff2 : AlgebraicGeometry.Smooth
+  intro i hi J hJSpec
+  have hCenterSmooth : AlgebraicGeometry.Smooth
       (((B.builtSequence k X p I E).center i).subschemeι ≫ (B.builtSequence k X p I E).stageStructureMap i) := by
     rw [MarkedBlowupSequence.stageStructureMap_eq]
     exact (B.builtSequence k X p I E).smooth_component_union_center i hi
-  exact hRadical8 k ((B.builtSequence k X p I E).modelOver i) ((B.builtSequence k X p I E).stageStructureMap i)
-    ((B.builtSequence k X p I E).center i) J hIndexJ
+  exact hRadical8 k ((B.builtSequence k X p I E).obj2 i) ((B.builtSequence k X p I E).stageStructureMap i)
+    ((B.builtSequence k X p I E).center i) J hJSpec
 
 def builtPrincipalization (B : InductiveBuilder.{u}) (hRadical8 : SmoothCenterRadical.{u})
     (k : Type u) [Field k] [CharZero k] (X : Scheme.{u})
@@ -165,8 +165,8 @@ def builtPrincipalization (B : InductiveBuilder.{u}) (hRadical8 : SmoothCenterRa
 
 def toAlgorithm (B : InductiveBuilder.{u}) (hRadical8 : SmoothCenterRadical.{u}) :
     PrincipalizationAlgorithm.{u} :=
-  fun k integrable_fderiv_smul instCharZero2 X p ism analytic_implicit_graph hBase17 I hI E hE =>
-    @builtPrincipalization B hRadical8 k integrable_fderiv_smul instCharZero2 X p ism analytic_implicit_graph hBase17 I hI E hE
+  fun k instField instCharZero X p ism hAnalytic hBase I hI E hE =>
+    @builtPrincipalization B hRadical8 k instField instCharZero X p ism hAnalytic hBase I hI E hE
 
 theorem toAlgorithm_sequence (B : InductiveBuilder.{u}) (hRadical8 : SmoothCenterRadical.{u})
     (k : Type u) [Field k] [CharZero k] (X : Scheme.{u})
@@ -399,10 +399,10 @@ theorem toAlgorithm_requirements (B : InductiveBuilder.{u}) (hB : B.IsValid)
     (hRadical8 : SmoothCenterRadical.{u}) (hClosedEmbed : BuilderPushforwardCompatible.{u} B) :
     PrincipalizationRequirements (B.toAlgorithm hRadical8) where
   pushforward := by
-    intro k _ _ S X pS p _ _ _ _ _ _ j _ hJLe6 c hc hcc I hI hIX hES hDetermined
+    intro k _ _ S X pS p _ _ _ _ _ _ j _ hJLe c hc hcc I hI hIX hES hDetermined
     rw [B.toAlgorithm_sequence hRadical8 k S pS I hI [] hES,
       B.toAlgorithm_sequence hRadical8 k X p (pushforwardIdeal j I) hIX [] hDetermined]
-    exact hClosedEmbed k S X pS p j hJLe6 c hc hcc I hI hIX hES hDetermined
+    exact hClosedEmbed k S X pS p j hJLe c hc hcc I hI hIX hES hDetermined
   base_change := by
     intro k _ _ X p _ _ _ I hI E hE K _ _ f _ _ _ hI' hSnc3
     rw [B.toAlgorithm_sequence hRadical8 K

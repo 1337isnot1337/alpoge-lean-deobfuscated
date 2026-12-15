@@ -50,39 +50,39 @@ theorem nested_bound_of_iterated_lifts {G G' G'' : ℕ → ℕ} (hIndexJ : Itera
   have hG := hIndexJ.1
   have hG' := hJ'.1
   have hGG' : ∀ x, G x ≤ G' x := fun x => (hG.le_jump x).trans (hIndexJ.2 x)
-  have hGLe12 : ∀ x, G' x ≤ G'' x := fun x => (hG'.le_jump x).trans (hJ'.2 x)
-  have hlog : Real.log (R : ℝ) ≤ R := (Real.log_le_sub_one_of_pos (by exact_mod_cast hR)).trans (by linarith)
+  have hGLe : ∀ x, G' x ≤ G'' x := fun x => (hG'.le_jump x).trans (hJ'.2 x)
+  have hLogLe : Real.log (R : ℝ) ≤ R := (Real.log_le_sub_one_of_pos (by exact_mod_cast hR)).trans (by linarith)
   have hY' : (d : ℝ) * Y ≤ (G^[10] m : ℝ) * (c + d * R) + (G (G^[10] m + d) : ℝ) * D :=
     hY.trans (by gcongr)
   have key := NestedHeightBounds.linear_bound_of_four_estimates hc hD (Nat.cast_nonneg _) (Nat.cast_nonneg e) (Nat.cast_nonneg n)
     (Nat.cast_nonneg a) (Nat.cast_nonneg d) (Nat.cast_nonneg R) (Nat.cast_nonneg _) hY' hU hV hL
-  obtain ⟨K, hHeightPos3⟩ : ∃ K, K = G^[10] m := ⟨_, rfl⟩
-  rw [← hHeightPos3] at key he ha hn hR'
-  have hK : 1000 ≤ K := hHeightPos3 ▸ (hG.thousand_le_iterate m).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
+  obtain ⟨K, hKDef⟩ : ∃ K, K = G^[10] m := ⟨_, rfl⟩
+  rw [← hKDef] at key he ha hn hR'
+  have hK : 1000 ≤ K := hKDef ▸ (hG.thousand_le_iterate m).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
   have hA : e * n * K * a * K * K ≤ G'' g := calc
     e * n * K * a * K * K ≤ K * K * K * K * K * K := by gcongr
     _ = K ^ 6 := by ring
     _ ≤ K ^ K := Nat.pow_le_pow_right (by omega) (by omega)
-    _ ≤ G^[10 + 1] m := hG.twice_pow_le (hHeightPos3 ▸ le_rfl) (hHeightPos3 ▸ le_rfl)
+    _ ≤ G^[10 + 1] m := hG.twice_pow_le (hKDef ▸ le_rfl) (hKDef ▸ le_rfl)
     _ ≤ G^[50] m := hG.iterate_growth_le_tower (by norm_num) le_rfl
     _ ≤ G' g := hm
-    _ ≤ G'' g := hGLe12 g
+    _ ≤ G'' g := hGLe g
   set b := g + d
   have hK1 : K ≤ G'^[1] b := calc
-    K ≤ G^[50] m := hHeightPos3 ▸ hG.iterate_growth_le_tower (by norm_num) le_rfl
+    K ≤ G^[50] m := hKDef ▸ hG.iterate_growth_le_tower (by norm_num) le_rfl
     _ ≤ G' g := hm
     _ ≤ G'^[1] b := hG'.1 (by omega)
-  have hBasicBound : d ≤ G'^[1] b := (by omega : d ≤ b).trans (hG'.le_growth_iterate 1 b)
-  have hYBound : G (K + d) ≤ G'^[2 + 1] b := (hGG' _).trans (hG'.growth_le_step (hG'.val_add_le hK1 hBasicBound))
+  have hdLe : d ≤ G'^[1] b := (by omega : d ≤ b).trans (hG'.le_growth_iterate 1 b)
+  have hGKdLe : G (K + d) ≤ G'^[2 + 1] b := (hGG' _).trans (hG'.growth_le_step (hG'.val_add_le hK1 hdLe))
   set M := G'^[3] b
   have hM1 : 1000 ≤ M := (hG'.thousand_le_iterate b).trans (hG'.iterate_growth_le_tower (by norm_num) le_rfl)
   have hKM : K ≤ M := hG'.up hK1 (by norm_num)
-  have hShiftLe : d ≤ M := hG'.up hBasicBound (by norm_num)
-  have hSmallBound3 : e ≤ M := he.trans hKM
-  have hMBound7 : n ≤ M := hn.trans hKM
+  have hdLeM : d ≤ M := hG'.up hdLe (by norm_num)
+  have heLeM : e ≤ M := he.trans hKM
+  have hnLeM : n ≤ M := hn.trans hKM
   have haM : a ≤ M := ha.trans hKM
-  have hSqrtBound2 : R ≤ M := hR'.trans hKM
-  have hyAux4 : G (K + d) ≤ M := hYBound
+  have hRLeM : R ≤ M := hR'.trans hKM
+  have hGKdLeM : G (K + d) ≤ M := hGKdLe
   have hB : e * n * K * d + e * n * K * a * K * d + e * n * K * a * K * K * d * R + e * n * K * a * K * G (K + d) ≤
       G'' b := calc
     _ ≤ M * M * M * M + M * M * M * M * M * M + M * M * M * M * M * M * M * M + M * M * M * M * M * M := by
@@ -90,7 +90,7 @@ theorem nested_bound_of_iterated_lifts {G G' G'' : ℕ → ℕ} (hIndexJ : Itera
     _ = M ^ 4 + M ^ 6 + M ^ 8 + M ^ 6 := by ring
     _ ≤ M ^ 8 + M ^ 8 + M ^ 8 + M ^ 8 := by
       have h4 : M ^ 4 ≤ M ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
-      have h6 : M ^ 6 ≤ M ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
+      have hPowLe : M ^ 6 ≤ M ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
       omega
     _ = 4 * M ^ 8 := by ring
     _ ≤ M * M ^ 8 := Nat.mul_le_mul_right _ (by omega)

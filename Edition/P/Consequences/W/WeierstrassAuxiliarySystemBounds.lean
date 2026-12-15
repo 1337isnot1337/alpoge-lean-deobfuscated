@@ -131,12 +131,12 @@ private lemma pderiv_ofNat_eq_zero {σ : Type} (i : σ) (n : ℕ) [n.AtLeastTwo]
     MvPolynomial.pderiv i (no_index (OfNat.ofNat n) : MvPolynomial σ ℤ) = 0 := by
   rw [← map_ofNat MvPolynomial.C n, MvPolynomial.pderiv_C]
 
-theorem curve_aux_system_holds [CharZero F] {a b x y : F} (c : F) (hReduction : y ^ 2 = x ^ 3 + a * x + b)
+theorem curve_aux_system_holds [CharZero F] {a b x y : F} (c : F) (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b)
     (hy : y ≠ 0) : IsRegularPointWithTangentBasis curveAuxPolynomials (curveParamValues a b c) (curvePointValues a x y) (curveDerivationValues a x y) := by
   unfold IsRegularPointWithTangentBasis
   refine ⟨fun i => ?_, ?_, fun s t => ?_, fun s i => ?_⟩
   · fin_cases i <;> simp [curveAuxPolynomials, curveParamValues, curvePointValues]
-    all_goals first | linear_combination hReduction | ring
+    all_goals first | linear_combination hOnCurve2 | ring
   · have hM : (Matrix.of fun i j => MvPolynomial.aeval (Sum.elim (curveParamValues a b c) (curvePointValues a x y))
         (MvPolynomial.pderiv (.inr (.inr j)) (curveAuxPolynomials i))) = Matrix.diagonal ![2 * y, 2, 1, 2 * y] := by
       ext i j

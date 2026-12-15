@@ -42,7 +42,7 @@ theorem sub_mean_value_of_test_condition : viscosityMeanValueInequality := by
   rw [integral_ball_eq_polar2 hd (fun y => eval (fun i => y i) P - w 0)
     (hPc.sub continuous_const)]
   refine setIntegral_nonneg measurableSet_Ioo fun t ht => mul_nonneg (pow_nonneg ht.1.le _) ?_
-  obtain ⟨h, hh, hMem19⟩ := exists_harmonic_poly_eq_on_sphere hd P ht.1
+  obtain ⟨h, hh, hSphereBound⟩ := exists_harmonic_poly_eq_on_sphere hd P ht.1
   have hS : ∀ x : sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
       t • x.1 ∈ sphere (0 : EuclideanSpace ℝ (Fin d)) t := by
     intro x; simp [norm_smul, abs_of_pos ht.1]
@@ -52,7 +52,7 @@ theorem sub_mean_value_of_test_condition : viscosityMeanValueInequality := by
       (fun y hy => hsub y (ball_subset_ball ht.2.le hy)) (contDiff_eval2 h)
       (fun y => by rw [laplacian_mvPolynomial_eval, hh, map_zero])
       (fun y hy => by
-        rw [hMem19 y hy]
+        rw [hSphereBound y hy]
         exact hP y (sphere_subset_closedBall.trans (closedBall_subset_closedBall ht.2.le) hy))
       0 (mem_closedBall_self ht.1.le)
   have hcont : Continuous fun x : sphere (0 : EuclideanSpace ℝ (Fin d)) 1 =>
@@ -68,7 +68,7 @@ theorem sub_mean_value_of_test_condition : viscosityMeanValueInequality := by
         (eval 0 h - w 0) := by
     calc _ = ∫ x : sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
           (eval (fun i => (t • x.1) i) h - w 0) ∂volume.toSphere :=
-          integral_congr_ae (ae_of_all _ fun x => by simp only [hMem19 _ (hS x)])
+          integral_congr_ae (ae_of_all _ fun x => by simp only [hSphereBound _ (hS x)])
       _ = _ := by
           rw [integral_sub hI (integrable_const _), sphere_integral_harmonic_poly hd h hh t,
             integral_const, smul_eq_mul]

@@ -57,7 +57,7 @@ theorem span_kaehlerD_eq_top {L : Type} [CommRing L] [IsLocalRing L] [Algebra k 
     rw [← hz] at this
     exact this
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun L).mp hy'
-  have hZero : ∀ i, z i • (1 : IsLocalRing.ResidueField L) = 0 := fun i => by
+  have hSmulZero : ∀ i, z i • (1 : IsLocalRing.ResidueField L) = 0 := fun i => by
     rw [Algebra.smul_def, mul_one, IsLocalRing.ResidueField.algebraMap_eq,
       IsLocalRing.residue_eq_zero_iff, ← hz]
     exact Ideal.subset_span ⟨i, rfl⟩
@@ -66,7 +66,7 @@ theorem span_kaehlerD_eq_top {L : Type} [CommRing L] [IsLocalRing L] [Algebra k 
   simp only [TensorProduct.mk_apply, map_sum, TensorProduct.tmul_sum, smul_eq_mul,
     Derivation.leibniz, TensorProduct.tmul_add]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← TensorProduct.smul_tmul (z i) (1 : IsLocalRing.ResidueField L), hZero,
+  rw [← TensorProduct.smul_tmul (z i) (1 : IsLocalRing.ResidueField L), hSmulZero,
     TensorProduct.zero_tmul, add_zero]
 
 omit [CharZero k] in
@@ -90,14 +90,14 @@ theorem cotangent_finrank_eq_differentials {L : Type} [CommRing L] [IsLocalRing 
   have hsurj := IsLocalRing.residue_surjective (R := L)
   have hinj := (Algebra.FormallySmooth.kerCotangentToTensor_injective_iff (R := k)
     (A := IsLocalRing.ResidueField L) hsurj).mpr inferInstance
-  have hAevalSurj : Function.Surjective
+  have hSurj : Function.Surjective
       (KaehlerDifferential.kerCotangentToTensor k L (IsLocalRing.ResidueField L)) := by
     rw [← LinearMap.range_eq_top,
       KaehlerDifferential.range_kerCotangentToTensor k _ _ hsurj, eq_top_iff]
     intro x _
     exact Subsingleton.elim _ _
   exact cotangent_finrank_of_bijective _
-    (by rw [IsLocalRing.ResidueField.algebraMap_eq, IsLocalRing.ker_residue]) _ ⟨hinj, hAevalSurj⟩
+    (by rw [IsLocalRing.ResidueField.algebraMap_eq, IsLocalRing.ker_residue]) _ ⟨hinj, hSurj⟩
 
 omit [CharZero k] in
 theorem differential_finrank_formallyEtale {A L F : Type} [CommRing A] [CommRing L]
@@ -142,10 +142,10 @@ theorem field_differential_eq_local_sum (Y : ImportedModel k K) (b : Fin (Y.M + 
   have := chart_finiteType Y b
   have := hq
   have := maximal_residueField_formallyEtale (k := k) q.asIdeal
-  have hSpan := span_kaehlerD_eq_top (k := k) z hz
+  have hKer := span_kaehlerD_eq_top (k := k) z hz
   have hw : KaehlerDifferential.D k _ w ∈
       Submodule.span (Localization.AtPrime q.asIdeal)
-        (Set.range fun i => KaehlerDifferential.D k _ (z i)) := hSpan ▸ Submodule.mem_top
+        (Set.range fun i => KaehlerDifferential.D k _ (z i)) := hKer ▸ Submodule.mem_top
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hw
   refine ⟨c, ?_⟩
   let _ : Algebra (Localization.AtPrime q.asIdeal) K := (localizationToField (Y.chart2 b) q).toAlgebra

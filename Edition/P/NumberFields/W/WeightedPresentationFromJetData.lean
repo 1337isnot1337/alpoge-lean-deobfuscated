@@ -15,7 +15,7 @@ structure WeightedPresentationTheory : Prop where
   infinite : boundedFrameDecompositionStatement
   kernel : integerKernelApproximationStatement
   jacobianMatrix : boundedPresentationReduction
-  dual_final_assembly : weightedPolynomialEstimates
+  shrink2 : weightedPolynomialEstimates
   extend : translatedPresentationExtension
   value : weightedValueLiftStatement
   generators : boundedKernelGeneratorsReduction
@@ -25,15 +25,15 @@ structure WeightedPresentationTheory : Prop where
   power : taylorVanishingReduction
   symbol : leadingJetLiftReduction
   germs : approximateJetLiftReduction
-  jets : exactJetLiftReduction
+  replicateShift : exactJetLiftReduction
   construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts
   presentation : shiftedPresentationReduction
   data : weightedPresentationReduction
 
 theorem weighted_presentation_of_inputs (h : WeightedPresentationTheory) : weightedPresentationStatement :=
-  h.data (h.presentation (h.jacobianMatrix h.code h.numerator7 h.denominator h.finite h.infinite h.kernel) h.code h.extend) h.dual_final_assembly
-    (h.jets h.dual_final_assembly (h.symbol h.dual_final_assembly h.value (h.generators h.dual_final_assembly h.value) (h.hPowerJet h.dual_final_assembly h.value)
-      (h.power (h.base17 h.maximal))) (h.germs h.dual_final_assembly))
+  h.data (h.presentation (h.jacobianMatrix h.code h.numerator7 h.denominator h.finite h.infinite h.kernel) h.code h.extend) h.shrink2
+    (h.replicateShift h.shrink2 (h.symbol h.shrink2 h.value (h.generators h.shrink2 h.value) (h.hPowerJet h.shrink2 h.value)
+      (h.power (h.base17 h.maximal))) (h.germs h.shrink2))
     h.construct_replicated_shift_flag
 
 end ArithmeticCore.NumberFields

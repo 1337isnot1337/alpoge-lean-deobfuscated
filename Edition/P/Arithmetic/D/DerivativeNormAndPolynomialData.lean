@@ -181,11 +181,11 @@ private lemma matrix_degree_root_matrix2 {G : (BinaryPolynomial F)[X]} {a : ℕ}
     · have e : (((i : ℕ) : ℤ)) = ((j : ℕ) : ℤ) + 1 := by exact_mod_cast hij
       exact totalDegreeAtMost_one.mono (le_of_eq (by rw [e]; ring))
     · exact totalDegreeAtMost_zero _
-  · have hJMem : (j : ℕ) + 1 = G.natDegree := by omega
-    rw [hJMem, X_pow_natDegree_modByMonic hG, coeff_sub,             coeff_X_pow, ite_eq_right (Nat.ne_of_lt hi), zero_sub]
+  · have hSuccDeg : (j : ℕ) + 1 = G.natDegree := by omega
+    rw [hSuccDeg, X_pow_natDegree_modByMonic hG, coeff_sub,             coeff_X_pow, ite_eq_right (Nat.ne_of_lt hi), zero_sub]
     refine (totalDegreeAtMost_of_isHomogeneous (hom i hi.le)).neg2.mono     (le_of_eq ?_)
     have e1 : (((G.natDegree - (i : ℕ) : ℕ)) : ℤ)   = (G.natDegree : ℤ) - (i : ℕ) := by omega
-    have e2 : (G.natDegree : ℤ) = ((j : ℕ) : ℤ)     + 1 := by exact_mod_cast hJMem.symm
+    have e2 : (G.natDegree : ℤ) = ((j : ℕ) : ℤ)     + 1 := by exact_mod_cast hSuccDeg.symm
     rw [Nat.cast_mul, e1, e2]
     ring
 
@@ -215,7 +215,7 @@ private lemma map_norm_adjoinRoot_mk {R S : Type*} [CommRing R] [CommRing S] [No
   rw [norm_mk_eq_det_aeval_companionMatrix hG, norm_mk_eq_det_aeval_companionMatrix (hG.map φ), RingHom.map_det]
   have hNatDegree3 : (G.map φ).natDegree = G.natDegree := hG.natDegree_map φ
   let e : Fin (G.map φ).natDegree ≃ Fin G.natDegree := finCongr hNatDegree3
-  have hExpFactor : φ.mapMatrix (companionMatrix5 G) = Matrix.reindex e e (companionMatrix5 (G.map φ)) := by
+  have hMapMatrix : φ.mapMatrix (companionMatrix5 G) = Matrix.reindex e e (companionMatrix5 (G.map φ)) := by
     ext i j
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply, companionMatrix5,
       Matrix.of_apply]
@@ -231,7 +231,7 @@ private lemma map_norm_adjoinRoot_mk {R S : Type*} [CommRing R] [CommRing S] [No
     rw [← map_pow]
     ext i j
     simp [Matrix.smul_apply]
-  rw [hMapEq12, hExpFactor, ← Matrix.coe_reindexAlgEquiv S S e, aeval_algHom_apply, Matrix.coe_reindexAlgEquiv,
+  rw [hMapEq12, hMapMatrix, ← Matrix.coe_reindexAlgEquiv S S e, aeval_algHom_apply, Matrix.coe_reindexAlgEquiv,
     Matrix.det_reindex_self]
 
 end Resultant
@@ -357,7 +357,7 @@ theorem planeModelNormBound_holds : DehomogenizedEquationBounds := by
           AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.commutes]
         rfl
       · simp [closureEval, baseHom]
-    have hCoeffBound2 : (G.map (MvPolynomial.map (algebraMap K (AlgebraicClosure K)))).Monic := hF.monic.map _
+    have hMapMonic : (G.map (MvPolynomial.map (algebraMap K (AlgebraicClosure K)))).Monic := hF.monic.map _
     have hirr : Irreducible (G.map baseHom) := hMapEqMinpoly ▸ minpoly.irreducible hsi
     have key : ∀ P : (BinaryPolynomial (AlgebraicClosure K))[X], IsUnit P.leadingCoeff → IsUnit (P.map closureEval) → IsUnit P := by
       intro P hu hPolySpec
@@ -371,7 +371,7 @@ theorem planeModelNormBound_holds : DehomogenizedEquationBounds := by
     · have := natDegree_eq_zero_of_isUnit hu
       rw [hF.monic.natDegree_map, hF.deg] at this
       omega
-    · have hlc : P.leadingCoeff * Q.leadingCoeff = 1 := by rw [← leadingCoeff_mul, ← hPQ, hCoeffBound2.leadingCoeff]
+    · have hlc : P.leadingCoeff * Q.leadingCoeff = 1 := by rw [← leadingCoeff_mul, ← hPQ, hMapMonic.leadingCoeff]
       have hMapEq12 : G.map baseHom = P.map closureEval * Q.map closureEval := by
         rw [← Polynomial.map_mul, ← hPQ, Polynomial.map_map, hcomp]
       rcases hirr.isUnit_or_isUnit hMapEq12 with h | h

@@ -126,7 +126,7 @@ theorem represents_few_optimal_holds : ExistsRepresentingFamily := by
       (Finset.card_univ.trans (Fintype.card_fin X.s))
     have h5 := (Finset.card_image_le (s := Finset.univ) (f := fun i => 1 + X.T i)).trans_eq
       (Finset.card_univ.trans (Fintype.card_fin X.s))
-    have h6 := (Finset.card_image_le (s := Finset.univ) (f := fun i => 1 + (X.T i)⁻¹)).trans_eq
+    have hCardImage := (Finset.card_image_le (s := Finset.univ) (f := fun i => 1 + (X.T i)⁻¹)).trans_eq
       (Finset.card_univ.trans (Fintype.card_fin X.s))
     omega
   have hle : 2 ≤ 4 * g + 2 := by omega
@@ -134,13 +134,13 @@ theorem represents_few_optimal_holds : ExistsRepresentingFamily := by
     intro f hf
     simp only [Φ, Finset.mem_union, Finset.mem_filter, Finset.mem_image, Finset.mem_univ,
       true_and] at hf
-    rcases hf with ⟨hMapLe2, -⟩ | ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩)
-    · exact algOfSize_mono8 (hS.2 f hMapLe2) (by omega)
+    rcases hf with ⟨hfMem, -⟩ | ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩)
+    · exact algOfSize_mono8 (hS.2 f hfMem) (by omega)
     · rw [← hy]; exact algOfSize_mono8 (alg_of_size_two_var _ _) hle
     · rw [← hy]; exact algOfSize_mono8 (alg_of_size_two_one_add_var _ _) hle
     · rw [← hy]
       exact algOfSize_mono8 (alg_of_size_two_one_add_inv _ _ (by rw [hy]; exact (hT i).1)) hle
-  have hNonzero : ∀ f ∈ Φ, f ≠ 0 := by
+  have hPhiNeZero : ∀ f ∈ Φ, f ≠ 0 := by
     intro f hf
     simp only [Φ, Finset.mem_union, Finset.mem_filter, Finset.mem_image, Finset.mem_univ,
       true_and] at hf
@@ -153,7 +153,7 @@ theorem represents_few_optimal_holds : ExistsRepresentingFamily := by
       apply (hT i).2
       have h' : (X.T i)⁻¹ = -1 := eq_neg_of_add_eq_zero_right h
       rw [← inv_inv (X.T i), h', inv_neg, inv_one]
-  refine ⟨Φ, ⟨⟨hcard, hsize⟩, hNonzero, fun i => ?_⟩, fun f hf hfNeZero2 => ?_⟩
+  refine ⟨Φ, ⟨⟨hcard, hsize⟩, hPhiNeZero, fun i => ?_⟩, fun f hf hfNeZero2 => ?_⟩
   · simp [Φ]
   · simp [Φ, hf, hfNeZero2]
 

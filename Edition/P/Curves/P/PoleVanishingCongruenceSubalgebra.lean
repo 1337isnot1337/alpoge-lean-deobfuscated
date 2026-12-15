@@ -83,13 +83,13 @@ theorem mem_congruence_of_mem_inv_ideal {A : Subalgebra M.O M.K} {ψ : M.K} {b :
 end pole_congruence_from_approximation
 
 theorem pole_congruence_from_approximation : SimultaneousPolesOfAssembly := by
-  intro hPairs hReductionInput4 hOrderBound3 hRepr2 hArithmeticInput hThirdStep M ι _ Γ Q A ψ hA hinj hψ a ha
+  intro hPairs hReductionInput hOrderBound hRepr hArithmeticInput hThirdStep M ι _ Γ Q A ψ hA hinj hψ a ha
   have hψ' : Transcendental M.F ψ⁻¹ := fun h => hψ (IsAlgebraic.inv_iff.mp h)
   let R := integralClosureAdjoin M.F ψ⁻¹
   let E := R ⧸ pole_congruence_from_approximation.I ψ
   have hfin : FiniteDimensional M.F E := by
     have hK := (hPairs M.F M.K M.function.1).1 _ hψ'
-    have hr := ((hReductionInput4 M.F M.K M.function.1) _ hψ').2.2.2.2
+    have hr := ((hReductionInput M.F M.K M.function.1) _ hψ').2.2.2.2
     have hpos : 0 < Module.finrank M.F (Quot (integralClosureAdjoin M.F ψ⁻¹).toSubmodule
         ((integralClosureAdjoin M.F ψ⁻¹).toSubmodule.map (LinearMap.mulLeft M.F ψ⁻¹))) := by
       rw [hr]; exact Module.finrank_pos
@@ -113,26 +113,25 @@ theorem pole_congruence_from_approximation : SimultaneousPolesOfAssembly := by
     exact ⟨Submodule.Quotient.mk ⟨b.1, b.2⟩, rfl⟩
   let C : ι → Subalgebra M.O E := fun i =>
     (pole_congruence_from_approximation.S (A i) ψ).map (Ideal.Quotient.mkₐ M.O (pole_congruence_from_approximation.I ψ))
-  have hInvSmul : ∀ i (b : integralClosureAdjoin M.F ψ⁻¹), Ideal.Quotient.mk (pole_congruence_from_approximation.I ψ) b ∈ C i →
+  have hQuotMem : ∀ i (b : integralClosureAdjoin M.F ψ⁻¹), Ideal.Quotient.mk (pole_congruence_from_approximation.I ψ) b ∈ C i →
       b ∈ pole_congruence_from_approximation.S (A i) ψ := by
     intro i b hb
-    obtain ⟨s, hs, hsb⟩ := Subalgebra.mem_map.mp hb
-    rw [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq] at hsb
-    have h1 := Subalgebra.sub_mem _ hs (pole_congruence_from_approximation.mem_congruence_of_mem_inv_ideal (A := A i) hsb)
+    obtain ⟨s, hs, hsEq⟩ := Subalgebra.mem_map.mp hb
+    rw [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq] at hsEq
+    have h1 := Subalgebra.sub_mem _ hs (pole_congruence_from_approximation.mem_congruence_of_mem_inv_ideal (A := A i) hsEq)
     rwa [sub_sub_cancel] at h1
-  have hSpan : ∀ i (e : E), ∃ c : M.O, c ≠ 0 ∧ c • e ∈ C i := by
+  have hTorsionMul : ∀ i (e : E), ∃ c : M.O, c ≠ 0 ∧ c • e ∈ C i := by
     intro i e
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective e
     obtain ⟨c, hc, a', ha', hWitness⟩ := (hArithmeticInput M (Γ i) (Q i) (A i) ψ (hA i) hψ).1 b.1 b.2
-    refine ⟨c, hc, Subalgebra.mem_map.mpr ⟨c • b, pole_congruence_from_approximation.mem_S_iff_exists_sub_vanishes_at_poles.mpr
-        ⟨a', ha', ?_⟩, ?_⟩⟩
+    refine ⟨c, hc, Subalgebra.mem_map.mpr ⟨c • b, pole_congruence_from_approximation.mem_S_iff_exists_sub_vanishes_at_poles.mpr ⟨a', ha', ?_⟩, ?_⟩⟩
     · rw [Subalgebra.coe_smul]; exact hWitness
     · exact map_smul (Ideal.Quotient.mkₐ M.O (pole_congruence_from_approximation.I ψ)) c b
-  have hNondeg : Pairwise fun i j => C i ⊔ C j = ⊤ := by
+  have hPairwiseSup : Pairwise fun i j => C i ⊔ C j = ⊤ := by
     intro i j hij
     by_contra hNonzero
-    obtain ⟨Ω, _, χ, w, hχ, hD, hm⟩ := hRepr2 M.O M.F E (C i ⊔ C j)
-      (fun e => (hSpan i e).imp fun c hc => ⟨hc.1, le_sup_left (a := C i) hc.2⟩) hNonzero
+    obtain ⟨Ω, _, χ, w, hχ, hD, hm⟩ := hRepr M.O M.F E (C i ⊔ C j)
+      (fun e => (hTorsionMul i e).imp fun c hc => ⟨hc.1, le_sup_left (a := C i) hc.2⟩) hNonzero
     apply hij; apply hinj
     refine hThirdStep M (Γ i) (Γ j) (Q i) (Q j) (A i) (A j) ψ Ω (χ.comp (Ideal.Quotient.mk _)) w
       (hA i) (hA j) hψ (hχ.comp Ideal.Quotient.mk_surjective) ?_ ?_ ?_ ?_
@@ -140,8 +139,7 @@ theorem pole_congruence_from_approximation : SimultaneousPolesOfAssembly := by
       have : b = ⟨ψ⁻¹, pole_congruence_from_approximation.inv_mem_closure_inv ψ⟩ := Subtype.ext hb
       subst this
       show χ (Ideal.Quotient.mk _ _) = 0
-      have h0 : Ideal.Quotient.mk (pole_congruence_from_approximation.I ψ) ⟨ψ⁻¹,
-          pole_congruence_from_approximation.inv_mem_closure_inv ψ⟩ = 0 :=
+      have h0 : Ideal.Quotient.mk (pole_congruence_from_approximation.I ψ) ⟨ψ⁻¹, pole_congruence_from_approximation.inv_mem_closure_inv ψ⟩ = 0 :=
         Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
       rw [h0, map_zero]
     · intro b c hc hb
@@ -158,11 +156,11 @@ theorem pole_congruence_from_approximation : SimultaneousPolesOfAssembly := by
   choose c hc hca using ha
   choose b hb hWitness _ using fun i =>
     (hArithmeticInput M (Γ i) (Q i) (A i) ψ (hA i) hψ).2 (a i) (c i) 0 (hc i) (hca i)
-  obtain ⟨e, he⟩ := hOrderBound3 M.O M.F E ι C hSpan hNondeg
+  obtain ⟨e, he⟩ := hOrderBound M.O M.F E ι C hTorsionMul hPairwiseSup
     (fun i => Ideal.Quotient.mk (pole_congruence_from_approximation.I ψ) ⟨b i, hb i⟩)
-  obtain ⟨prodB, rfl⟩ := Ideal.Quotient.mk_surjective e
-  refine ⟨prodB.1, prodB.2, fun i => ?_⟩
-  have h1 := hInvSmul i (prodB - ⟨b i, hb i⟩) (by rw [map_sub]; exact he i)
+  obtain ⟨eLift, rfl⟩ := Ideal.Quotient.mk_surjective e
+  refine ⟨eLift.1, eLift.2, fun i => ?_⟩
+  have h1 := hQuotMem i (eLift - ⟨b i, hb i⟩) (by rw [map_sub]; exact he i)
   obtain ⟨a', ha', hv'⟩ := pole_congruence_from_approximation.mem_S_iff_exists_sub_vanishes_at_poles.mp h1
   refine ⟨a', ha', ?_⟩
   have h2 := pole_congruence_from_approximation.vanishes_at_poles_add hv' (hWitness i)

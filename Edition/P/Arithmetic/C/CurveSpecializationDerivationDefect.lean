@@ -12,7 +12,7 @@ public import P.Arithmetic.S.SingularFibreResultantBound
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.V
 
 namespace CurveSpecializationDerivation
@@ -59,7 +59,7 @@ theorem eval_mem2 {S : Subsemiring K} {x : K} (hx : x ∈ S) (p : K[X]) (hp : �
 
 end Val
 
-section Specialization3
+section DerivationIterate
 variable {k K F : Type} [Field k] [Field K] [Algebra k K] [Field F] (D : Derivation k K K)
   (D' : Derivation ℤ F F) (z : RationalPoint2 K F) (s : F)
 
@@ -139,7 +139,7 @@ theorem defect_eval_of_flat_coeffs {y : K} (hy : y ∈ diffRegularSubsemiring D 
       push_cast
       ring
 
-end Specialization3
+end DerivationIterate
 
 section Model
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
@@ -276,4 +276,4 @@ theorem curve_specialization_derivation_spec : CurveSpecializationDerivation := 
     exact mul_mem (hEvalFlat _ hPc) hFlatAux
   exact sub_eq_zero.mp hgf.2
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

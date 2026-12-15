@@ -7,7 +7,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatementsPart3
 
 open scoped ENNReal
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace WeightedJoinDefectSummability
@@ -18,8 +18,7 @@ theorem local_map_defect_add_eq_rel_lift_sup (A : LocalExpansionData) (ℓ : Nat
   have cast : intMatrixCast A.F (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) =
       Matrix.fromCols (1 : Matrix Unit Unit A.F) (1 : Matrix Unit Unit A.F) := by
     ext k (i | i) <;> simp
-  rw [ArithmeticModel2.localMapDefect, cast, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols,
-      SubmoduleModel.Sub.map_blockSum_fromCols,
+  rw [ArithmeticModel2.localMapDefect, cast, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols,
       SubmoduleModel.Sub.map_one2,
     SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
 
@@ -40,4 +39,4 @@ theorem summable_log_mul_local_join_defect : WeightedJoinDefectSummability := by
     (SubmoduleModel.Generated.blockSum h h')
   simpa only [WeightedJoinDefectSummability.log_mul_join_defect_eq_to_real] using ENNReal.summable_toReal fin
 
-end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Splitting4

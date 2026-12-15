@@ -7,7 +7,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -63,10 +63,10 @@ theorem direction_lt_of_base_lt8 (S : DirectionalValuationSystem 2 K F D) {x y :
   have e2 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff S.projectedUnitValuation).mpr hy)
   rw [S.real2] at e1 e2
   rw [e1, e2, mk_lt_mk_iff] at h
-  have e3 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hx)
-  have hEstimate12 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hy)
-  rw [S.size] at e3 hEstimate12
-  rw [e3, hEstimate12, mk_lt_mk_iff]
+  have hValFactor := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hx)
+  have hSizeY := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hy)
+  rw [S.size] at hValFactor hSizeY
+  rw [hValFactor, hSizeY, mk_lt_mk_iff]
   rcases h with h | ⟨_, h⟩
   · exact Or.inl h
   · simp at h
@@ -75,9 +75,9 @@ theorem order_nonneg_of_direction_le_base (S : DirectionalValuationSystem 2 K F 
     (h : S.w d g ≤ S.projectedUnitValuation g) : 0 ≤ secondaryOrder (S.w d g) := by
   have e1 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff S.projectedUnitValuation).mpr hg)
   rw [S.real2] at e1
-  have e3 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hg)
-  rw [S.size] at e3
-  rw [e3, e1, mk_le_mk_iff2] at h
+  have hValFactor := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hg)
+  rw [S.size] at hValFactor
+  rw [hValFactor, e1, mk_le_mk_iff2] at h
   rcases h with h | ⟨_, h⟩
   · exact absurd h (lt_irrefl _)
   · omega
@@ -86,9 +86,9 @@ theorem direction_eq_base_of_valuation_order_zero (S : DirectionalValuationSyste
     S.w d g = S.projectedUnitValuation g := by
   have e1 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff S.projectedUnitValuation).mpr hg)
   rw [S.real2] at e1
-  have e3 := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hg)
-  rw [S.size] at e3
-  rw [e3, h]
+  have hValFactor := eq_mk_dim_neg_valuation_order ((Valuation.ne_zero_iff (S.w d)).mpr hg)
+  rw [S.size] at hValFactor
+  rw [hValFactor, h]
   exact e1.symm
 
 def firstPairMax (w : Valuation F Γ) (a : Fin 4 → F) : Γ := max (w (a 0)) (w (a 1))
@@ -151,8 +151,8 @@ theorem differentiate_octic_eq [CharZero F] {b : Fin 4 → F} (he : b 0 ^ 8 + b 
     b 0 ^ 7 * D (b 0) + b 3 ^ 7 * D (b 3) = b 1 ^ 7 * D (b 1) + b 2 ^ 7 * D (b 2) := by
   have h := congrArg D he
   simp only [map_add, Derivation.leibniz_pow, nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat] at h
-  have hAuxBound : (8 : F) ≠ 0 := by norm_num
-  apply mul_left_cancel₀ hAuxBound
+  have hEightNeZero : (8 : F) ≠ 0 := by norm_num
+  apply mul_left_cancel₀ hEightNeZero
   linear_combination h
 
 theorem weighted_minor_sub_eq_unit_b_mul_odd_minor {b : Fin 4 → F} (he : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8)
@@ -183,21 +183,21 @@ theorem both_eq_max_of_eighth_diff_lt (w : Valuation F Γ) {x y : F} {N : Γ} (h
   have hx : w x ≤ N := hmax ▸ le_max_left _ _
   have hy : w y ≤ N := hmax ▸ le_max_right _ _
   rcases max_choice (w x) (w y) with e | e
-  · have hxFamily : w x = N := e ▸ hmax
-    refine ⟨hxFamily, ?_⟩
+  · have hWxEq : w x = N := e ▸ hmax
+    refine ⟨hWxEq, ?_⟩
     by_contra hNonzero
     have hlt : w (y ^ 8) < w (x ^ 8) := by
-      rw [map_pow, map_pow, hxFamily]
+      rw [map_pow, map_pow, hWxEq]
       exact pow_lt_pow_left₀ (lt_of_le_of_ne hy hNonzero) zero_le (by norm_num)
-    rw [Valuation.map_sub_eq_of_lt_left w hlt, map_pow, hxFamily] at h
+    rw [Valuation.map_sub_eq_of_lt_left w hlt, map_pow, hWxEq] at h
     exact lt_irrefl _ h
-  · have hClosed3 : w y = N := e ▸ hmax
-    refine ⟨?_, hClosed3⟩
+  · have hWyEq : w y = N := e ▸ hmax
+    refine ⟨?_, hWyEq⟩
     by_contra hNonzero
     have hlt : w (x ^ 8) < w (y ^ 8) := by
-      rw [map_pow, map_pow, hClosed3]
+      rw [map_pow, map_pow, hWyEq]
       exact pow_lt_pow_left₀ (lt_of_le_of_ne hx hNonzero) zero_le (by norm_num)
-    rw [Valuation.map_sub_eq_of_lt_right w hlt, map_pow, hClosed3] at h
+    rw [Valuation.map_sub_eq_of_lt_right w hlt, map_pow, hWyEq] at h
     exact lt_irrefl _ h
 
 theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : n746359 w (swapPairs3 a) = n746359 w a := by
@@ -235,11 +235,11 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
   have hm1 : 0 < firstPairMax w b := lt_of_lt_of_le (hx 0) (le_max_left _ _)
   have hNe : n746359 w b = max (firstPairMax w b) (secondPairMax w b) := coordinate_sup_eq_max_pair_maxima w b
   have hN : 0 < n746359 w b := by rw [hNe]; exact lt_of_lt_of_le hm1 (le_max_left _ _)
-  have hRhoMulLe3 : firstPairMax w b ≤ n746359 w b := hNe ▸ le_max_left _ _
+  have hRhoLe : firstPairMax w b ≤ n746359 w b := hNe ▸ le_max_left _ _
   have hRhoInvLe : secondPairMax w b ≤ n746359 w b := hNe ▸ le_max_right _ _
   unfold IsAdmissibleBlock at hR
   split_ifs at hR with hem
-  · have hNorm4 : firstPairMax w b < n746359 w b := by
+  · have hRhoLt : firstPairMax w b < n746359 w b := by
       have h := hem
       unfold e721402 at h
       rw [div_lt_iff₀ hN, one_mul] at h
@@ -248,24 +248,24 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       have h := hR.1
       unfold normalizedFirstMinor e721402 f670928 at h
       exact (normalized_lt_iff_mul_lt hN).mp h
-    have hHalfBound : secondPairMax w b = n746359 w b := by
-      rcases lt_max_iff.mp (hNe ▸ hNorm4) with h | h
+    have hMaxEq20 : secondPairMax w b = n746359 w b := by
+      rcases lt_max_iff.mp (hNe ▸ hRhoLt) with h | h
       · exact absurd h (lt_irrefl _)
       · rw [hNe, max_eq_right h.le]
-    have hMulBound6 : w (derivativeBracket D b 0 1) < minorSup2 D w b :=
-      (mul_lt_mul_iff_of_pos_left hN).mp (h1.trans_le (mul_le_mul' hRhoMulLe3 le_rfl))
+    have hLeftLt : w (derivativeBracket D b 0 1) < minorSup2 D w b :=
+      (mul_lt_mul_iff_of_pos_left hN).mp (h1.trans_le (mul_le_mul' hRhoLe le_rfl))
     have hbe : w (octicDifference b) ≤ firstPairMax w b ^ 8 := by
       unfold octicDifference
       refine (w.map_sub _ _).trans (max_le ?_ ?_) <;> rw [map_pow]
       · exact pow_le_pow_left' (le_max_left _ _) 8
       · exact pow_le_pow_left' (le_max_right _ _) 8
-    have hSpecial2 : firstPairMax w b ^ 8 < n746359 w b ^ 8 := pow_lt_pow_left₀ hNorm4 zero_le (by norm_num)
-    have hValEq24 := both_eq_max_of_eighth_diff_lt w (x := b 2) (y := b 3) (N := n746359 w b) hHalfBound (by
+    have hRhoPowLt : firstPairMax w b ^ 8 < n746359 w b ^ 8 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
+    have hPairBound := both_eq_max_of_eighth_diff_lt w (x := b 2) (y := b 3) (N := n746359 w b) hMaxEq20 (by
       rw [show b 2 ^ 8 - b 3 ^ 8 = octicDifference b by unfold octicDifference; linear_combination -he]
-      exact hbe.trans_lt hSpecial2)
+      exact hbe.trans_lt hRhoPowLt)
     have hD := differentiate_octic_eq (D := D) he
     have hB : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) ≤ firstPairMax w b ^ 8 * minorSup2 D w b := by
-      have hOff2 : firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) < firstPairMax w b ^ 8 * minorSup2 D w b := by
+      have hMulLt : firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) < firstPairMax w b ^ 8 * minorSup2 D w b := by
         rw [show firstPairMax w b ^ 8 * minorSup2 D w b = firstPairMax w b ^ 7 * (firstPairMax w b * minorSup2 D w b) by
           rw [pow_succ, mul_assoc]]
         exact mul_lt_mul_of_pos_left h1 (pow_pos hm1 7)
@@ -274,11 +274,11 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
         have e := weighted_minor_sub_eq_unit_b_mul_odd_minor he hD
         have hWitness := w.map_add (b 0 ^ 7 * b 3 * derivativeBracket D b 0 1) (octicDifference b * derivativeBracket D b 1 3)
         rw [← eq_add_of_sub_eq' e] at hWitness
-        simp only [map_mul, map_pow, hValEq24.1, hValEq24.2, hx1] at hWitness
+        simp only [map_mul, map_pow, hPairBound.1, hPairBound.2, hx1] at hWitness
         rw [show n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
           n746359 w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
         refine hWitness.trans (max_le ?_ ?_)
-        · refine le_trans ?_ hOff2.le
+        · refine le_trans ?_ hMulLt.le
           rw [show firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) =
             firstPairMax w b ^ 7 * n746359 w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
           exact mul_le_mul' (mul_le_mul' (pow_le_pow_left' (le_max_left _ _) 7) le_rfl) le_rfl
@@ -287,35 +287,35 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
         have e := weighted_minor_sub_eq_unit_b_mul_even_minor he hD
         have hWitness := w.map_add (b 1 ^ 7 * b 2 * derivativeBracket D b 0 1) (octicDifference b * derivativeBracket D b 0 2)
         rw [← eq_add_of_sub_eq' e] at hWitness
-        simp only [map_mul, map_pow, hValEq24.1, hValEq24.2, hx0] at hWitness
+        simp only [map_mul, map_pow, hPairBound.1, hPairBound.2, hx0] at hWitness
         rw [show n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
           n746359 w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
         refine hWitness.trans (max_le ?_ ?_)
-        · refine le_trans ?_ hOff2.le
+        · refine le_trans ?_ hMulLt.le
           rw [show firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) =
             firstPairMax w b ^ 7 * n746359 w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
           exact mul_le_mul' (mul_le_mul' (pow_le_pow_left' (le_max_right _ _) 7) le_rfl) le_rfl
         · exact mul_le_mul' hbe (minor_valuation_le_sup w b 0 2)
-    have hPowAux : 0 < n746359 w b ^ 7 := pow_pos hN 7
-    have hSevenBound2 : firstPairMax w b ^ 7 < n746359 w b ^ 7 := pow_lt_pow_left₀ hNorm4 zero_le (by norm_num)
-    have BinaryPolynomial2 : w (derivativeBracket D b 2 3) < minorSup2 D w b := by
+    have hNPow7Pos : 0 < n746359 w b ^ 7 := pow_pos hN 7
+    have hRhoPow7Lt : firstPairMax w b ^ 7 < n746359 w b ^ 7 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
+    have hRightLt : w (derivativeBracket D b 2 3) < minorSup2 D w b := by
       have h2 : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < n746359 w b ^ 7 * (firstPairMax w b * minorSup2 D w b) := by
         refine hB.trans_lt ?_
         rw [show firstPairMax w b ^ 8 * minorSup2 D w b = firstPairMax w b ^ 7 * (firstPairMax w b * minorSup2 D w b) by
           rw [pow_succ, mul_assoc]]
-        exact mul_lt_mul_of_pos_right hSevenBound2 (mul_pos hm1 hT)
-      exact (mul_lt_mul_iff_of_pos_left hm1).mp ((mul_lt_mul_iff_of_pos_left hPowAux).mp h2)
+        exact mul_lt_mul_of_pos_right hRhoPow7Lt (mul_pos hm1 hT)
+      exact (mul_lt_mul_iff_of_pos_left hm1).mp ((mul_lt_mul_iff_of_pos_left hNPow7Pos).mp h2)
     have A2 : firstPairMax w b * w (derivativeBracket D b 2 3) < secondPairMax w b * minorSup2 D w b := by
-      rw [hHalfBound]
+      rw [hMaxEq20]
       have h2 : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < n746359 w b ^ 7 * (n746359 w b * minorSup2 D w b) := by
         refine hB.trans_lt ?_
         rw [show n746359 w b ^ 7 * (n746359 w b * minorSup2 D w b) = n746359 w b ^ 8 * minorSup2 D w b by
           rw [pow_succ (n746359 w b) 7, mul_assoc]]
-        exact mul_lt_mul_of_pos_right hSpecial2 hT
-      exact (mul_lt_mul_iff_of_pos_left hPowAux).mp h2
-    exact ⟨by rw [hHalfBound]; exact h1, A2, hMulBound6, BinaryPolynomial2⟩
+        exact mul_lt_mul_of_pos_right hRhoPowLt hT
+      exact (mul_lt_mul_iff_of_pos_left hNPow7Pos).mp h2
+    exact ⟨by rw [hMaxEq20]; exact h1, A2, hLeftLt, hRightLt⟩
   · have hRhoMulEq : firstPairMax w b = n746359 w b := by
-      refine le_antisymm hRhoMulLe3 ?_
+      refine le_antisymm hRhoLe ?_
       have h := not_lt.mp hem
       unfold e721402 at h
       rw [le_div_iff₀ hN, one_mul] at h
@@ -329,10 +329,10 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       have h := hR.2.2.1
       unfold o153732 f670928 at h
       exact (div_lt_div_iff_of_pos_right (pow_pos hN 2)).mp h
-    have hMulBound6 := lt_of_le_of_lt (le_max_left _ _) hnn
-    have BinaryPolynomial2 := lt_of_le_of_lt (le_max_right _ _) hnn
+    have hLeftLt := lt_of_le_of_lt (le_max_left _ _) hnn
+    have hRightLt := lt_of_le_of_lt (le_max_right _ _) hnn
     rw [hRhoMulEq, hRhoEqMax]
-    exact ⟨mul_lt_mul_of_pos_left hMulBound6 hN, mul_lt_mul_of_pos_left BinaryPolynomial2 hN, hMulBound6, BinaryPolynomial2⟩
+    exact ⟨mul_lt_mul_of_pos_left hLeftLt hN, mul_lt_mul_of_pos_left hRightLt hN, hLeftLt, hRightLt⟩
 
 theorem localValuationBound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
     (s : Bool) (hR : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a)) :
@@ -376,11 +376,11 @@ theorem minor_valuation_symm2 (w : Valuation F Γ) (a : Fin 4 → F) (i j : Fin 
 theorem minor_sup_eq_maximal_cross_minor (w : Valuation F Γ) {a : Fin 4 → F} (hNonzero : ∀ i, a i ≠ 0) (hT : 0 < minorSup2 D w a)
     (A1 : secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a)
     (A2 : firstPairMax w a * w (derivativeBracket D a 2 3) < secondPairMax w a * minorSup2 D w a)
-    (hMulBound6 : w (derivativeBracket D a 0 1) < minorSup2 D w a) (BinaryPolynomial2 : w (derivativeBracket D a 2 3) < minorSup2 D w a)
+    (hLeftLt : w (derivativeBracket D a 0 1) < minorSup2 D w a) (hRightLt : w (derivativeBracket D a 2 3) < minorSup2 D w a)
     (k l : Fin 4) (hk : k = 0 ∨ k = 1) (hl : l = 2 ∨ l = 3) (hxk : w (a k) = firstPairMax w a)
     (hxl : w (a l) = secondPairMax w a) : minorSup2 D w a = w (derivativeBracket D a k l) := by
   have hm1 : 0 < firstPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hNonzero 0)) (le_max_left _ _)
-  have hHalfBound : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hNonzero 2)) (le_max_left _ _)
+  have hMaxEq20 : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hNonzero 2)) (le_max_left _ _)
   have hp1 : ∀ i j : Fin 4, (i = 0 ∨ i = 1) → (j = 0 ∨ j = 1) →
       w (derivativeBracket D a i j) ≤ w (derivativeBracket D a 0 1) := by
     rintro i j (rfl | rfl) (rfl | rfl)
@@ -417,11 +417,11 @@ theorem minor_sup_eq_maximal_cross_minor (w : Valuation F Γ) {a : Fin 4 → F} 
     · rcases s2 with s2 | s2
       · right
         have h3 : w (derivativeBracket D a k j) < minorSup2 D w a :=
-          (mul_lt_mul_iff_of_pos_left hHalfBound).mp (s2.trans_lt A2)
+          (mul_lt_mul_iff_of_pos_left hMaxEq20).mp (s2.trans_lt A2)
         exact (mul_lt_mul_iff_of_pos_left hm1).mp
           (s1.trans_lt (mul_lt_mul_of_pos_left h3 hm1))
       · left
-        have h3 : w (derivativeBracket D a k j) ≤ w (derivativeBracket D a k l) := le_of_mul_le_mul_left s2 hHalfBound
+        have h3 : w (derivativeBracket D a k j) ≤ w (derivativeBracket D a k l) := le_of_mul_le_mul_left s2 hMaxEq20
         exact le_of_mul_le_mul_left (s1.trans (mul_le_mul' le_rfl h3)) hm1
     · right
       exact (mul_lt_mul_iff_of_pos_left hm1).mp (s1.trans_lt A1)
@@ -430,33 +430,33 @@ theorem minor_sup_eq_maximal_cross_minor (w : Valuation F Γ) {a : Fin 4 → F} 
     intro i j hj hi
     rw [minor_valuation_symm2 w a j i]
     exact hc j i hj hi
-  have imported_bound_spec : ∀ i j : Fin 4, w (derivativeBracket D a i j) ≤ w (derivativeBracket D a k l) ∨ w (derivativeBracket D a i j) < minorSup2 D w a := by
+  have hMaxEntry : ∀ i j : Fin 4, w (derivativeBracket D a i j) ≤ w (derivativeBracket D a k l) ∨ w (derivativeBracket D a i j) < minorSup2 D w a := by
     intro i j
     rcases fin_four_cases i with rfl | rfl | rfl | rfl <;> rcases fin_four_cases j with rfl | rfl | rfl | rfl
     all_goals first
       | exact Or.inl (by rw [minor_self_eq_zero, map_zero]; exact zero_le)
-      | exact Or.inr hMulBound6
-      | exact Or.inr (by rw [minor_valuation_symm2 w a 0 1]; exact hMulBound6)
-      | exact Or.inr BinaryPolynomial2
-      | exact Or.inr (by rw [minor_valuation_symm2 w a 2 3]; exact BinaryPolynomial2)
+      | exact Or.inr hLeftLt
+      | exact Or.inr (by rw [minor_valuation_symm2 w a 0 1]; exact hLeftLt)
+      | exact Or.inr hRightLt
+      | exact Or.inr (by rw [minor_valuation_symm2 w a 2 3]; exact hRightLt)
       | exact hc _ _ (by decide) (by decide)
       | exact hc' _ _ (by decide) (by decide)
   obtain ⟨q, -, hq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2))
   have hq' : minorSup2 D w a = w (derivativeBracket D a q.1 q.2) := hq
   refine le_antisymm ?_ (minor_valuation_le_sup w a k l)
-  rcases imported_bound_spec q.1 q.2 with h | h
+  rcases hMaxEntry q.1 q.2 with h | h
   · rw [hq']; exact h
   · rw [← hq'] at h; exact absurd h (lt_irrefl _)
 
 theorem cross_bound_eq_normalized_minor (w : Valuation F Γ) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
     (A1 : secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a)
     (A2 : firstPairMax w a * w (derivativeBracket D a 2 3) < secondPairMax w a * minorSup2 D w a)
-    (hMulBound6 : w (derivativeBracket D a 0 1) < minorSup2 D w a) (BinaryPolynomial2 : w (derivativeBracket D a 2 3) < minorSup2 D w a)
+    (hLeftLt : w (derivativeBracket D a 0 1) < minorSup2 D w a) (hRightLt : w (derivativeBracket D a 2 3) < minorSup2 D w a)
     (k l : Fin 4) (hk : k = 0 ∨ k = 1) (hl : l = 2 ∨ l = 3) (hxk : w (a k) = firstPairMax w a)
     (hxl : w (a l) = secondPairMax w a) : pairNormalizedMinorBound D w a = w (logDerivDiff2 D a k l) := by
   rw [pair_normalized_minor_bound_eq_div w a hs.ne, logDerivDiff2, Valuation.map_div, map_mul, hxk, hxl,
-    minor_sup_eq_maximal_cross_minor w hs.ne (minor_sup_pos w hs) A1 A2 hMulBound6 BinaryPolynomial2 k l hk hl hxk hxl]
+    minor_sup_eq_maximal_cross_minor w hs.ne (minor_sup_pos w hs) A1 A2 hLeftLt hRightLt k l hk hl hxk hxl]
 
 def firstPairMaxIndex (w : Valuation F Γ) (a : Fin 4 → F) : Fin 4 := if w (a 0) ≤ w (a 1) then 1 else 0
 
@@ -478,56 +478,56 @@ theorem second_pair_argmax_spec (w : Valuation F Γ) (a : Fin 4 → F) :
 
 theorem normalized_cross_minor_ne_zero {a : Fin 4 → F} (hs : NondegenerateSolution D a) {k l : Fin 4} (hk : k = 0 ∨ k = 1)
     (hl : l = 2 ∨ l = 3) : logDerivDiff2 D a k l ≠ 0 := by
-  have hCeil : k ≠ l := by
+  have hKNeL : k ≠ l := by
     rcases hk with rfl | rfl <;> rcases hl with rfl | rfl <;> decide
-  exact div_ne_zero (hs.exists_nondegenerate_index k l hCeil) (mul_ne_zero (hs.ne k) (hs.ne l))
+  exact div_ne_zero (hs.exists_nondegenerate_index k l hKNeL) (mul_ne_zero (hs.ne k) (hs.ne l))
 
 theorem first_pair_minor_lt_cross_minor (w : Valuation F Γ) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
     (A1 : secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a)
     (A2 : firstPairMax w a * w (derivativeBracket D a 2 3) < secondPairMax w a * minorSup2 D w a)
-    (hMulBound6 : w (derivativeBracket D a 0 1) < minorSup2 D w a) (BinaryPolynomial2 : w (derivativeBracket D a 2 3) < minorSup2 D w a)
-    (hK6 k1_2 relativeMass : Fin 4) (hkReal : hK6 = 0 ∨ hK6 = 1) (hkBound5 : k1_2 = 0 ∨ k1_2 = 1) (hLowerBound : relativeMass = 2 ∨ relativeMass = 3)
-    (hx0 : w (a hK6) = firstPairMax w a) (hx1 : w (a k1_2) = firstPairMax w a) (hxl : w (a relativeMass) = secondPairMax w a) :
-    w (logDerivDiff2 D a hK6 k1_2) < w (logDerivDiff2 D a hK6 relativeMass) := by
-  have hpos : 0 < w (logDerivDiff2 D a hK6 relativeMass) := (Valuation.pos_iff w).mpr (normalized_cross_minor_ne_zero hs hkReal hLowerBound)
+    (hLeftLt : w (derivativeBracket D a 0 1) < minorSup2 D w a) (hRightLt : w (derivativeBracket D a 2 3) < minorSup2 D w a)
+    (rowIdx5 k1_2 colIdx2 : Fin 4) (hRowLow : rowIdx5 = 0 ∨ rowIdx5 = 1) (hSecondLow2 : k1_2 = 0 ∨ k1_2 = 1) (hColHigh : colIdx2 = 2 ∨ colIdx2 = 3)
+    (hx0 : w (a rowIdx5) = firstPairMax w a) (hx1 : w (a k1_2) = firstPairMax w a) (hxl : w (a colIdx2) = secondPairMax w a) :
+    w (logDerivDiff2 D a rowIdx5 k1_2) < w (logDerivDiff2 D a rowIdx5 colIdx2) := by
+  have hpos : 0 < w (logDerivDiff2 D a rowIdx5 colIdx2) := (Valuation.pos_iff w).mpr (normalized_cross_minor_ne_zero hs hRowLow hColHigh)
   have hm1 : 0 < firstPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 0)) (le_max_left _ _)
-  have hHalfBound : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 2)) (le_max_left _ _)
-  have hr : w (logDerivDiff2 D a hK6 relativeMass) = minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
-    rw [← cross_bound_eq_normalized_minor w hs A1 A2 hMulBound6 BinaryPolynomial2 hK6 relativeMass hkReal hLowerBound hx0 hxl, pair_normalized_minor_bound_eq_div w a hs.ne]
-  have hMainBound : w (derivativeBracket D a 0 1) / (firstPairMax w a * firstPairMax w a) < minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
-    rw [div_lt_div_iff₀ (mul_pos hm1 hm1) (mul_pos hm1 hHalfBound)]
+  have hMaxEq20 : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 2)) (le_max_left _ _)
+  have hr : w (logDerivDiff2 D a rowIdx5 colIdx2) = minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
+    rw [← cross_bound_eq_normalized_minor w hs A1 A2 hLeftLt hRightLt rowIdx5 colIdx2 hRowLow hColHigh hx0 hxl, pair_normalized_minor_bound_eq_div w a hs.ne]
+  have hRatioLt9 : w (derivativeBracket D a 0 1) / (firstPairMax w a * firstPairMax w a) < minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
+    rw [div_lt_div_iff₀ (mul_pos hm1 hm1) (mul_pos hm1 hMaxEq20)]
     have h := mul_lt_mul_of_pos_left A1 hm1
     calc w (derivativeBracket D a 0 1) * (firstPairMax w a * secondPairMax w a) = firstPairMax w a * (secondPairMax w a * w (derivativeBracket D a 0 1)) := by ac_rfl
       _ < firstPairMax w a * (firstPairMax w a * minorSup2 D w a) := h
       _ = minorSup2 D w a * (firstPairMax w a * firstPairMax w a) := by ac_rfl
-  rcases hkReal with rfl | rfl <;> rcases hkBound5 with rfl | rfl
+  rcases hRowLow with rfl | rfl <;> rcases hSecondLow2 with rfl | rfl
   · simp only [logDerivDiff2, minor_self_eq_zero, zero_div, map_zero]; exact hpos
-  · rw [logDerivDiff2, Valuation.map_div, map_mul, hx0, hx1, hr]; exact hMainBound
-  · rw [logDerivDiff2, Valuation.map_div, map_mul, hx0, hx1, hr, minor_valuation_symm2 w a 0 1]; exact hMainBound
+  · rw [logDerivDiff2, Valuation.map_div, map_mul, hx0, hx1, hr]; exact hRatioLt9
+  · rw [logDerivDiff2, Valuation.map_div, map_mul, hx0, hx1, hr, minor_valuation_symm2 w a 0 1]; exact hRatioLt9
   · simp only [logDerivDiff2, minor_self_eq_zero, zero_div, map_zero]; exact hpos
 
 theorem second_pair_log_minor_lt_cross_log_minor (w : Valuation F Γ) {a : Fin 4 → F} (hs : NondegenerateSolution D a)
     (A1 : secondPairMax w a * w (derivativeBracket D a 0 1) < firstPairMax w a * minorSup2 D w a)
     (A2 : firstPairMax w a * w (derivativeBracket D a 2 3) < secondPairMax w a * minorSup2 D w a)
-    (hMulBound6 : w (derivativeBracket D a 0 1) < minorSup2 D w a) (BinaryPolynomial2 : w (derivativeBracket D a 2 3) < minorSup2 D w a)
-    (hK6 relativeMass l1 : Fin 4) (hkReal : hK6 = 0 ∨ hK6 = 1) (hLowerBound : relativeMass = 2 ∨ relativeMass = 3) (hLamBound2 : l1 = 2 ∨ l1 = 3)
-    (hx0 : w (a hK6) = firstPairMax w a) (hy0 : w (a relativeMass) = secondPairMax w a) (hy1 : w (a l1) = secondPairMax w a) :
-    w (logDerivDiff2 D a relativeMass l1) < w (logDerivDiff2 D a hK6 relativeMass) := by
-  have hpos : 0 < w (logDerivDiff2 D a hK6 relativeMass) := (Valuation.pos_iff w).mpr (normalized_cross_minor_ne_zero hs hkReal hLowerBound)
+    (hLeftLt : w (derivativeBracket D a 0 1) < minorSup2 D w a) (hRightLt : w (derivativeBracket D a 2 3) < minorSup2 D w a)
+    (rowIdx5 colIdx2 l1 : Fin 4) (hRowLow : rowIdx5 = 0 ∨ rowIdx5 = 1) (hColHigh : colIdx2 = 2 ∨ colIdx2 = 3) (hThirdHigh : l1 = 2 ∨ l1 = 3)
+    (hx0 : w (a rowIdx5) = firstPairMax w a) (hy0 : w (a colIdx2) = secondPairMax w a) (hy1 : w (a l1) = secondPairMax w a) :
+    w (logDerivDiff2 D a colIdx2 l1) < w (logDerivDiff2 D a rowIdx5 colIdx2) := by
+  have hpos : 0 < w (logDerivDiff2 D a rowIdx5 colIdx2) := (Valuation.pos_iff w).mpr (normalized_cross_minor_ne_zero hs hRowLow hColHigh)
   have hm1 : 0 < firstPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 0)) (le_max_left _ _)
-  have hHalfBound : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 2)) (le_max_left _ _)
-  have hr : w (logDerivDiff2 D a hK6 relativeMass) = minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
-    rw [← cross_bound_eq_normalized_minor w hs A1 A2 hMulBound6 BinaryPolynomial2 hK6 relativeMass hkReal hLowerBound hx0 hy0, pair_normalized_minor_bound_eq_div w a hs.ne]
-  have hMainBound : w (derivativeBracket D a 2 3) / (secondPairMax w a * secondPairMax w a) < minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
-    rw [div_lt_div_iff₀ (mul_pos hHalfBound hHalfBound) (mul_pos hm1 hHalfBound)]
-    have h := mul_lt_mul_of_pos_left A2 hHalfBound
+  have hMaxEq20 : 0 < secondPairMax w a := lt_of_lt_of_le ((Valuation.pos_iff w).mpr (hs.ne 2)) (le_max_left _ _)
+  have hr : w (logDerivDiff2 D a rowIdx5 colIdx2) = minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
+    rw [← cross_bound_eq_normalized_minor w hs A1 A2 hLeftLt hRightLt rowIdx5 colIdx2 hRowLow hColHigh hx0 hy0, pair_normalized_minor_bound_eq_div w a hs.ne]
+  have hRatioLt9 : w (derivativeBracket D a 2 3) / (secondPairMax w a * secondPairMax w a) < minorSup2 D w a / (firstPairMax w a * secondPairMax w a) := by
+    rw [div_lt_div_iff₀ (mul_pos hMaxEq20 hMaxEq20) (mul_pos hm1 hMaxEq20)]
+    have h := mul_lt_mul_of_pos_left A2 hMaxEq20
     calc w (derivativeBracket D a 2 3) * (firstPairMax w a * secondPairMax w a) = secondPairMax w a * (firstPairMax w a * w (derivativeBracket D a 2 3)) := by ac_rfl
       _ < secondPairMax w a * (secondPairMax w a * minorSup2 D w a) := h
       _ = minorSup2 D w a * (secondPairMax w a * secondPairMax w a) := by ac_rfl
-  rcases hLowerBound with rfl | rfl <;> rcases hLamBound2 with rfl | rfl
+  rcases hColHigh with rfl | rfl <;> rcases hThirdHigh with rfl | rfl
   · simp only [logDerivDiff2, minor_self_eq_zero, zero_div, map_zero]; exact hpos
-  · rw [logDerivDiff2, Valuation.map_div, map_mul, hy0, hy1, hr]; exact hMainBound
-  · rw [logDerivDiff2, Valuation.map_div, map_mul, hy0, hy1, hr, minor_valuation_symm2 w a 2 3]; exact hMainBound
+  · rw [logDerivDiff2, Valuation.map_div, map_mul, hy0, hy1, hr]; exact hRatioLt9
+  · rw [logDerivDiff2, Valuation.map_div, map_mul, hy0, hy1, hr, minor_valuation_symm2 w a 2 3]; exact hRatioLt9
   · simp only [logDerivDiff2, minor_self_eq_zero, zero_div, map_zero]; exact hpos
 
 end cross_pair_approximation_bound
@@ -562,73 +562,73 @@ theorem cross_pair_approximation_bound : Hypotheses2 CrossPairApproximationBound
   intro _ _ _ K F _ _ _ _ _ D S a z X _ hs hF hmax
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   obtain ⟨_, _, ⟨⟨s, hR, _⟩, _⟩, _⟩ := hF
-  obtain ⟨A1, A2, hMulBound6, BinaryPolynomial2⟩ := cross_pair_approximation_bound.localValuationBound S.projectedUnitValuation S.δ0 hs s hR
+  obtain ⟨A1, A2, hLeftLt, hRightLt⟩ := cross_pair_approximation_bound.localValuationBound S.projectedUnitValuation S.δ0 hs s hR
   obtain ⟨hk, hxk⟩ := cross_pair_approximation_bound.first_pair_argmax_spec S.projectedUnitValuation a
   obtain ⟨hl, hxl⟩ := cross_pair_approximation_bound.second_pair_argmax_spec S.projectedUnitValuation a
   have hg0 := cross_pair_approximation_bound.normalized_cross_minor_ne_zero hs hk hl
   have hw0 : pairNormalizedMinorBound D S.projectedUnitValuation a =
       S.projectedUnitValuation (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a) (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a)) :=
-    cross_pair_approximation_bound.cross_bound_eq_normalized_minor S.projectedUnitValuation hs A1 A2 hMulBound6 BinaryPolynomial2 _ _ hk hl hxk hxl
-  have hAux : ∀ d, S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a) (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a)) ≤
+    cross_pair_approximation_bound.cross_bound_eq_normalized_minor S.projectedUnitValuation hs A1 A2 hLeftLt hRightLt _ _ hk hl hxk hxl
+  have hSubringLe : ∀ d, S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a) (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a)) ≤
       pairNormalizedMinorBound D (S.w d) a := by
     intro d
     obtain ⟨hk', hCongruence2⟩ := cross_pair_approximation_bound.first_pair_argmax_spec (S.w d) a
     obtain ⟨hl', hLogSumBound2⟩ := cross_pair_approximation_bound.second_pair_argmax_spec (S.w d) a
     have hm1 : 0 < cross_pair_approximation_bound.firstPairMax (S.w d) a :=
       lt_of_lt_of_le ((Valuation.pos_iff _).mpr (hs.ne 0)) (le_max_left _ _)
-    have hHalfBound : 0 < cross_pair_approximation_bound.secondPairMax (S.w d) a :=
+    have hMaxEq20 : 0 < cross_pair_approximation_bound.secondPairMax (S.w d) a :=
       lt_of_lt_of_le ((Valuation.pos_iff _).mpr (hs.ne 2)) (le_max_left _ _)
     have h1 : S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex (S.w d) a) (cross_pair_approximation_bound.secondPairMaxIndex (S.w d) a)) ≤
         pairNormalizedMinorBound D (S.w d) a := by
       rw [cross_pair_approximation_bound.pair_normalized_minor_bound_eq_div _ _ hs.ne, cross_pair_approximation_bound.logDerivDiff2, Valuation.map_div, map_mul, hCongruence2, hLogSumBound2]
-      exact (div_le_div_iff_of_pos_right (mul_pos hm1 hHalfBound)).mpr (cross_pair_approximation_bound.minor_valuation_le_sup _ _ _ _)
+      exact (div_le_div_iff_of_pos_right (mul_pos hm1 hMaxEq20)).mpr (cross_pair_approximation_bound.minor_valuation_le_sup _ _ _ _)
     refine le_of_eq_of_le ?_ h1
     apply Valuation.map_eq_of_sub_lt
     rw [cross_pair_approximation_bound.normalized_minor_sub_identity a hs.ne]
     refine lt_of_le_of_lt ((S.w d).map_sub _ _) (max_lt ?_ ?_)
-    · exact cross_pair_approximation_bound.direction_lt_of_base_lt8 S (cross_pair_approximation_bound.second_pair_log_minor_lt_cross_log_minor S.projectedUnitValuation hs A1 A2 hMulBound6 BinaryPolynomial2 _ _ _ hk' hl' hl
+    · exact cross_pair_approximation_bound.direction_lt_of_base_lt8 S (cross_pair_approximation_bound.second_pair_log_minor_lt_cross_log_minor S.projectedUnitValuation hs A1 A2 hLeftLt hRightLt _ _ _ hk' hl' hl
         (cross_pair_approximation_bound.first_argmax_attains_base_max S a d) (cross_pair_approximation_bound.second_argmax_attains_base_max S a d) hxl) d
-    · exact cross_pair_approximation_bound.direction_lt_of_base_lt8 S (cross_pair_approximation_bound.first_pair_minor_lt_cross_minor S.projectedUnitValuation hs A1 A2 hMulBound6 BinaryPolynomial2 _ _ _ hk' hk hl'
+    · exact cross_pair_approximation_bound.direction_lt_of_base_lt8 S (cross_pair_approximation_bound.first_pair_minor_lt_cross_minor S.projectedUnitValuation hs A1 A2 hLeftLt hRightLt _ _ _ hk' hk hl'
         (cross_pair_approximation_bound.first_argmax_attains_base_max S a d) hxk (cross_pair_approximation_bound.second_argmax_attains_base_max S a d)) d
-  have reduction_main2 : ∀ d, secondaryOrder (S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a)
+  have hOrderLocal : ∀ d, secondaryOrder (S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a)
       (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a))) = 0 := by
     have hnn : ∀ d, 0 ≤ secondaryOrder (S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a)
         (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a))) :=
-      fun d => cross_pair_approximation_bound.order_nonneg_of_direction_le_base S hg0 d ((hAux d).trans ((hmax d).trans hw0.le))
+      fun d => cross_pair_approximation_bound.order_nonneg_of_direction_le_base S hg0 d ((hSubringLe d).trans ((hmax d).trans hw0.le))
     intro d
     exact cross_pair_approximation_bound.eq_zero_of_nonneg_finsum_zero2 _ (S.fin _) (S.sum _) hnn d
   have heq : ∀ d, S.w d (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a) (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a)) =
       S.projectedUnitValuation (cross_pair_approximation_bound.logDerivDiff2 D a (cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a) (cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a)) :=
-    fun d => cross_pair_approximation_bound.direction_eq_base_of_valuation_order_zero S hg0 d (reduction_main2 d)
+    fun d => cross_pair_approximation_bound.direction_eq_base_of_valuation_order_zero S hg0 d (hOrderLocal d)
   refine ⟨rfl, fun d => le_antisymm (hmax d) ?_, ?_⟩
   · rw [hw0, ← heq d]
-    exact hAux d
-  intro hPair2 h23
-  have hRewrite7 : cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a = 1 := by
+    exact hSubringLe d
+  intro hCond h23
+  have hLevelOne : cross_pair_approximation_bound.firstPairMaxIndex S.projectedUnitValuation a = 1 := by
     unfold cross_pair_approximation_bound.firstPairMaxIndex
-    rw [if_pos hPair2.le]
+    rw [if_pos hCond.le]
   have el : cross_pair_approximation_bound.secondPairMaxIndex S.projectedUnitValuation a = 3 := by
     unfold cross_pair_approximation_bound.secondPairMaxIndex
     rw [if_pos h23.le]
-  rw [hRewrite7, el] at heq hg0
+  rw [hLevelOne, el] at heq hg0
   obtain ⟨c, hc⟩ := S.scale (cross_pair_approximation_bound.logDerivDiff2 D a 1 3)
   have hc0 : algebraMap K F c ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hc
     exact hg0 ((Valuation.zero_iff _).mp hc)
-  have hBaseC2 : S.projectedUnitValuation (algebraMap K F c) ≠ 0 := (Valuation.ne_zero_iff _).mpr hc0
+  have hCNe : S.projectedUnitValuation (algebraMap K F c) ≠ 0 := (Valuation.ne_zero_iff _).mpr hc0
   have hcd : ∀ d, S.w d (algebraMap K F c) = S.projectedUnitValuation (algebraMap K F c) :=
     fun d => cross_pair_approximation_bound.direction_eq_base_of_valuation_order_zero S hc0 d (S.const d c)
   have hreg : ∀ d, S.w d (cross_pair_approximation_bound.logDerivDiff2 D a 1 3 / algebraMap K F c) ≤ 1 := by
     intro d
-    rw [Valuation.map_div, heq d, hcd d, hc, div_self hBaseC2]
+    rw [Valuation.map_div, heq d, hcd d, hc, div_self hCNe]
   obtain ⟨c', hc'⟩ := S.regular _ hreg
-  have hLower : S.projectedUnitValuation (cross_pair_approximation_bound.logDerivDiff2 D a 1 3 / algebraMap K F c) = 1 := by
-    rw [Valuation.map_div, hc, div_self hBaseC2]
-  have hCPrime2 : S.projectedUnitValuation (algebraMap K F c') = 1 := by
-    rw [← hLower]
+  have hRatioOne : S.projectedUnitValuation (cross_pair_approximation_bound.logDerivDiff2 D a 1 3 / algebraMap K F c) = 1 := by
+    rw [Valuation.map_div, hc, div_self hCNe]
+  have hCOne : S.projectedUnitValuation (algebraMap K F c') = 1 := by
+    rw [← hRatioOne]
     apply Valuation.map_eq_of_sub_lt
-    rw [Valuation.map_sub_swap, hLower]
+    rw [Valuation.map_sub_swap, hRatioOne]
     exact hc'
   refine ⟨-(c * c'), ?_⟩
   have h1 := hs.ne 1
@@ -640,10 +640,10 @@ theorem cross_pair_approximation_bound : Hypotheses2 CrossPairApproximationBound
     field_simp
     ring
   rw [e]
-  simp only [Valuation.map_neg, map_neg, map_mul, hCPrime2, mul_one]
+  simp only [Valuation.map_neg, map_neg, map_mul, hCOne, mul_one]
   calc S.projectedUnitValuation (algebraMap K F c) * S.projectedUnitValuation (cross_pair_approximation_bound.logDerivDiff2 D a 1 3 / algebraMap K F c -
         algebraMap K F c') < S.projectedUnitValuation (algebraMap K F c) * 1 :=
-        mul_lt_mul_of_pos_left hc' (zero_lt_iff.mpr hBaseC2)
+        mul_lt_mul_of_pos_left hc' (zero_lt_iff.mpr hCNe)
     _ = S.projectedUnitValuation (algebraMap K F c) := mul_one _
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

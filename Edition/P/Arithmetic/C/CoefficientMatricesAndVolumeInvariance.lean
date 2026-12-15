@@ -146,23 +146,23 @@ theorem basis_props_of_galois_orthonormal (hN : ∀ b : Valuation Ω ℝ≥0, Lo
   obtain ⟨c, hc⟩ := exists_coeff_matrix_of_mem_span (u := u) fun i => by rw [hs]; exact Submodule.subset_span ⟨i, rfl⟩
   obtain ⟨d, hd⟩ := exists_coeff_matrix_of_mem_span (u := e) fun j => by rw [← hs]; exact Submodule.subset_span ⟨j, rfl⟩
   have hcd : c * d = 1 := coeff_matrix_unique he fun i => by rw [← coeff_matrix_mul hc hd i, one_matrix_smul_sum]
-  obtain ⟨N', hle, hBounds2, -⟩ := hM.level N (Finset.univ.image fun p : Fin r × Fin s => c p.1 p.2)
-  have hCoeffMem53 : ∀ i j, c i j ∈ N'.1 := fun i j => hBounds2 _ (Finset.mem_image.mpr ⟨(i, j), Finset.mem_univ _, rfl⟩)
+  obtain ⟨N', hle, hLevel, -⟩ := hM.level N (Finset.univ.image fun p : Fin r × Fin s => c p.1 p.2)
+  have hCoeffMem53 : ∀ i j, c i j ∈ N'.1 := fun i j => hLevel _ (Finset.mem_image.mpr ⟨(i, j), Finset.mem_univ _, rfl⟩)
   have hR : IsGaloisEquivariantNormFamily N' ν e := equivariant_of_coeffs_mem hle hr hc hCoeffMem53
-  have hNear : AlmostEverywhereOnPlaces fun b => IsOrthonormal2 b.1 (ν b) e := by
+  have hOrtho : AlmostEverywhereOnPlaces fun b => IsOrthonormal2 b.1 (ν b) e := by
     have h1 := cofiniteReduction_forall hM.both (fun p : Fin r × Fin s => fun b => b.1 (c p.1 p.2) ≤ 1)
       fun p => cofinite_val_le_one _
     have h2 := cofiniteReduction_forall hM.both (fun p : Fin s × Fin r => fun b => b.1 (d p.1 p.2) ≤ 1)
       fun p => cofinite_val_le_one _
     obtain ⟨x, hx, hp⟩ := hM.both _ _ ha (hM.both _ _ h1 h2)
     refine ⟨x, hx, fun b hb => ?_⟩
-    obtain ⟨hu, hc1, hBasicBound⟩ := hp b hb
-    exact orthonormal_of_integral_change hu hc hcd (fun i j => hc1 (i, j)) fun i j => hBasicBound (i, j)
-  refine ⟨⟨N', hR⟩, hNear, ⟨N', fun b b' hAgreement => ?_⟩, ?_⟩
-  · obtain ⟨γ, hm⟩ := hM.conj N' b b' hAgreement
+    obtain ⟨hu, hc1, hEntry⟩ := hp b hb
+    exact orthonormal_of_integral_change hu hc hcd (fun i j => hc1 (i, j)) fun i j => hEntry (i, j)
+  refine ⟨⟨N', hR⟩, hOrtho, ⟨N', fun b b' hMatch => ?_⟩, ?_⟩
+  · obtain ⟨γ, hm⟩ := hM.conj N' b b' hMatch
     show size2 (determinantNorm Ω (ν b) e) = size2 (determinantNorm Ω (ν b') e)
     rw [volume_eq_of_label_symmetry hR γ hm]
-  · obtain ⟨x, hx, hp⟩ := hNear
+  · obtain ⟨x, hx, hp⟩ := hOrtho
     refine ⟨x, hx, fun b hb => ?_⟩
     show size2 (determinantNorm Ω (ν b) e) = 0
     have h1 := (hN b.1).change2 (ν b) r e 1 (hp b hb)
@@ -185,21 +185,21 @@ theorem log_volume_diff_const (hN : ∀ b : Valuation Ω ℝ≥0, LocalNormPrope
     rw [hSpanE3, ← hSpanF2]; exact Submodule.subset_span ⟨i, rfl⟩
   obtain ⟨M, hM⟩ := exists_coeff_matrix_of_mem_span (u := f) fun i => by rw [hSpanF2, ← hSpanE3]; exact Submodule.subset_span ⟨i, rfl⟩
   refine ⟨M.det, det_ne_zero_of_span_eq he hM hfe, fun b => ?_⟩
-  obtain ⟨q, u, hsu, hu⟩ := hl b
+  obtain ⟨q, u, hQ2, hu⟩ := hl b
   have hq : q = s := by
     have h1 := finrank_span_eq_card hf
-    rw [hSpanF2, HasOrthogonalBasis.finrank_eq_of_span_eq hu hsu] at h1
+    rw [hSpanF2, HasOrthogonalBasis.finrank_eq_of_span_eq hu hQ2] at h1
     simpa using h1
   subst hq
-  obtain ⟨Q, hQ⟩ := exists_coeff_matrix_of_mem_span (u := u) fun i => by rw [hsu, ← hSpanF2]; exact Submodule.subset_span ⟨i, rfl⟩
-  have hQNonneg : Q.det ≠ 0 := det_ne_zero_of_span_eq hf hQ fun i => by
-    rw [hSpanF2, ← hsu]; exact Submodule.subset_span ⟨i, rfl⟩
+  obtain ⟨Q, hQ⟩ := exists_coeff_matrix_of_mem_span (u := u) fun i => by rw [hQ2, ← hSpanF2]; exact Submodule.subset_span ⟨i, rfl⟩
+  have hQDet : Q.det ≠ 0 := det_ne_zero_of_span_eq hf hQ fun i => by
+    rw [hSpanF2, ← hQ2]; exact Submodule.subset_span ⟨i, rfl⟩
   have h1 := (hN b.1).change2 (ν b) _ u (M * Q) hu
   have h2 := (hN b.1).change2 (ν b) _ u Q hu
   rw [← funext (coeff_matrix_mul hM hQ)] at h1
   rw [← funext hQ] at h2
   rw [h1, h2, Matrix.det_mul, map_mul, neg_log_mul ((b.1.ne_zero_iff).mpr (det_ne_zero_of_span_eq he hM hfe))
-    ((b.1.ne_zero_iff).mpr hQNonneg)]
+    ((b.1.ne_zero_iff).mpr hQDet)]
 
 end UniformGrowthWitnessExistence
 
@@ -212,20 +212,20 @@ open scoped NNReal
 
 theorem basis_degree_step_holds : BasisDegreeStep := by
   intro hN hM _ L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ ν r e hA he
-  have hEvalMem : ∀ b : Valuation Ω ℝ≥0, LocalNormProperties Ω V V b := hN Ω V V
+  have hValProp : ∀ b : Valuation Ω ℝ≥0, LocalNormProperties Ω V V b := hN Ω V V
   have hML := hM L Ω t hb
   have hfin : FiniteDimensional Ω (Submodule.span Ω (Set.range e)) :=
     FiniteDimensional.span_of_finite Ω (Set.finite_range e)
-  obtain ⟨hi, homogeneous_eq_span_variable_pow⟩ := linearIndependent_and_span_base (Submodule.span Ω (Set.range e))
-  obtain ⟨hBezout2, hPreimage5, hSizeBound30⟩ := BasisChange2.basis_props_of_galois_orthonormal hEvalMem hML hA he
-  obtain ⟨-, -, hFinite5⟩ := BasisChange2.basis_props_of_galois_orthonormal hEvalMem hML (homogeneous_eq_span_variable_pow ▸ hA) hi
-  obtain ⟨x, hx, hxe⟩ := BasisChange2.log_volume_diff_const hEvalMem hA.1 he hi rfl homogeneous_eq_span_variable_pow
+  obtain ⟨hi, hSpan⟩ := linearIndependent_and_span_base (Submodule.span Ω (Set.range e))
+  obtain ⟨hBezout, hPreimage, hSizeBound2⟩ := BasisChange2.basis_props_of_galois_orthonormal hValProp hML hA he
+  obtain ⟨-, -, hSizeBound⟩ := BasisChange2.basis_props_of_galois_orthonormal hValProp hML (hSpan ▸ hA) hi
+  obtain ⟨x, hx, hxe⟩ := BasisChange2.log_volume_diff_const hValProp hA.1 he hi rfl hSpan
   have hp := hML.product x hx
-  have hFun : (fun b => size2 (determinantNorm Ω (ν b) e)) =
+  have hDimSplit : (fun b => size2 (determinantNorm Ω (ν b) e)) =
       (fun b : NormalizedPlace L t => size2 (b.1 x)) + fun b => size2 (determinantNorm Ω (ν b) (base_proof (Submodule.span Ω (Set.range e)))) :=
     funext hxe
-  refine ⟨hSizeBound30, ?_, hBezout2, hPreimage5⟩
+  refine ⟨hSizeBound2, ?_, hBezout, hPreimage⟩
   unfold avgLogCovolume
-  rw [hFun, hML.linear2.add _ _ hp.1 hFinite5, hp.2, zero_add]
+  rw [hDimSplit, hML.linear2.add _ _ hp.1 hSizeBound, hp.2, zero_add]
 
 end ArithmeticCore.ValuedFunctionFields

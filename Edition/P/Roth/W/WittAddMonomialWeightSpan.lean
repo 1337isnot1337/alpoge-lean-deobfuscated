@@ -37,8 +37,7 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
     intro u s hu
     have hj : ∀ j : Fin n, (gen 0 + gen 1).coeff j ∈ (WittAuxiliary.weightFiltration2 ℤ u).F (s * (p : ℤ) ^ (j : ℕ)) :=
       fun j => ((hgen u s hu 0 j).add (hgen u s hu 1 j)) j le_rfl
-    have := WittAuxiliary.Filtration2.abelianProd (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ =>
-        WittAuxiliary.Filtration2.pow _ (hj j) (a j)
+    have := WittAuxiliary.Filtration2.abelianProd (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ => WittAuxiliary.Filtration2.pow _ (hj j) (a j)
     convert this using 2
     rw [hN]; push_cast; rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
@@ -48,12 +47,11 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
     have h2 := hQ (fun v => -(w v : ℤ)) (-1) (fun v => by simp [hw])
     rw [one_mul] at h1
     rw [neg_one_mul] at h2
-    exact le_antisymm (WittAuxiliary.mem_weightFiltration_iff_degree.1 h1 m hm)
-        (WittAuxiliary.mem_negWeightFiltration_iff_order.1 h2 m hm)
+    exact le_antisymm (WittAuxiliary.mem_weightFiltration_iff_degree.1 h1 m hm) (WittAuxiliary.mem_negWeightFiltration_iff_order.1 h2 m hm)
   let z : Fin 2 → WittVector p S := ![x, y]
   let g : Fin 2 × Fin n → S := fun v => (z v.1).coeff v.2
   let φ : MvPolynomial (Fin 2 × Fin n) ℤ →+* S := eval₂Hom (Int.castRingHom S) g
-  have hMapEq12 : ∀ t, WittVector.truncate n (WittVector.map φ (gen t)) = WittVector.truncate n (z t) := by
+  have hTruncEq : ∀ t, WittVector.truncate n (WittVector.map φ (gen t)) = WittVector.truncate n (z t) := by
     intro t
     refine TruncatedWittVector.ext fun i => ?_
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff]
@@ -61,14 +59,14 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
   have hcoeff : ∀ j : Fin n, (x + y).coeff j = φ ((gen 0 + gen 1).coeff j) := by
     intro j
     have e : WittVector.truncate n (WittVector.map φ (gen 0 + gen 1)) = WittVector.truncate n (x + y) := by
-      rw [map_add, map_add, hMapEq12 0, hMapEq12 1, map_add]
+      rw [map_add, map_add, hTruncEq 0, hTruncEq 1, map_add]
       rfl
     have h := congrArg (TruncatedWittVector.coeff j) e
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff] at h
     exact h.symm
-  have hProdBound : ∏ j : Fin n, (x + y).coeff j ^ a j = φ Q := by
+  have hProdCoeff : ∏ j : Fin n, (x + y).coeff j ^ a j = φ Q := by
     simp only [Q, map_prod, map_pow, hcoeff]
-  rw [hProdBound, Q.as_sum, map_sum]
+  rw [hProdCoeff, Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun m hm => ?_
   rw [coe_eval₂Hom, eval₂_monomial, eq_intCast, ← zsmul_eq_mul]
   refine zsmul_mem (Submodule.subset_span ?_) _

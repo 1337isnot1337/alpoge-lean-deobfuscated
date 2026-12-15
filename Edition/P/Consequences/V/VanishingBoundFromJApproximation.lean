@@ -89,89 +89,86 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t)
-    (ht : t ≠ 0) (ρ : L) (hρ : ι ρ = R ψ (τ 0) (τ 1)) (hBoundAux : ρ ≠ 0) (l : ℕ) (hl : l.Prime)
-    (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p)
+    (ht : t ≠ 0) (ρ : L) (hρ : ι ρ = R ψ (τ 0) (τ 1)) (hPointCondition : ρ ≠ 0) (l : ℕ) (hl : l.Prime)
+    (hlGe : 5 ≤ l) (hlSmall : l ≠ p)
     {M : Type} [Field M] [NumberField M] [Algebra L M] (ιM : M →+* ℂ)
     (hCardLt : ιM.comp (algebraMap L M) = ι)
     (hζ : ∃ z : M, ιM z = rootOfUnity p)
-    (hExpFactor : ∀ (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ), A.det = l → IsMobiusTransform A τ₀ τ₀ →
+    (hFixedMatrix : ∀ (τ₀ : ℍ) (A : Matrix (Fin 2) (Fin 2) ℤ), A.det = l → IsMobiusTransform A τ₀ τ₀ →
       (∃ x : M, ιM x = modularJ τ₀) ∧ ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 →
         ∃ x : M, ιM x = frickeScale k p * frickeFunction k p v τ₀)
     (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
-    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ :
-        projectiveVanishingOrder q ϖ = 1)
+    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ : projectiveVanishingOrder q ϖ = 1)
     (s g : Fin 2) (hsg : s ≠ g) (hjs : jInv2 (W s) = 0 ∨ jInv2 (W s) = 1728)
-    (τ₀ : Fin 2 → ℍ) (hTauLe5 : τ₀ s = τ s) (A₀ : Matrix (Fin 2) (Fin 2) ℤ) (hA₀ : A₀.det = l)
-    (hAffineCompat : IsMobiusTransform A₀ (τ₀ g) (τ₀ g)) (j₀ : M) (hjZero : ιM j₀ = modularJ (τ₀ g))
-    (hMatch : ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 → ∃ x : M,
+    (τ₀ : Fin 2 → ℍ) (hTauEq13 : τ₀ s = τ s) (A₀ : Matrix (Fin 2) (Fin 2) ℤ) (hA₀ : A₀.det = l)
+    (hCompatSelf : IsMobiusTransform A₀ (τ₀ g) (τ₀ g)) (j₀ : M) (hJValue : ιM j₀ = modularJ (τ₀ g))
+    (hFrickeLift2 : ∀ (k : Fin 3) (v : Fin 2 → ZMod p), v ≠ 0 → ∃ x : M,
       ιM x = frickeScale k p * frickeFunction k p v (τ₀ g) ∧
       w'.valuation M (algebraMap L M (algebraicFrickeValue k p (W g) (e g v)) - x) < 1)
-    (X₀ : Matrix (Fin 2) (Fin 2) ℤ) (hXZero2 : IsMobiusTransform X₀ (τ₀ 0) (τ₀ 1)) (K₀ : ℕ)
+    (X₀ : Matrix (Fin 2) (Fin 2) ℤ) (hCompat91 : IsMobiusTransform X₀ (τ₀ 0) (τ₀ 1)) (K₀ : ℕ)
     (hSetProp : ∀ k : ℕ, 1 ≤ k → k ≤ K₀ → IsSmallModularWitness ψ ((k : ℤ) • X₀))
     (hgen : jInv2 (W g) ≠ 0 ∧ jInv2 (W g) ≠ 1728 ∧ projectiveVanishingOrder q (jInv2 (W g)) = 0 ∧
       projectiveVanishingOrder q (jInv2 (W g) - 1728) = 0)
-    (hApprox2 : w'.valuation M ((algebraMap L M (algebraMap K L (jInv2 (W g))) - j₀) ^ 2) ≤
+    (hValuationSquareLe : w'.valuation M ((algebraMap L M (algebraMap K L (jInv2 (W g))) - j₀) ^ 2) ≤
       w'.valuation M (algebraMap L M (algebraMap K L ϖ))) :
     (N * K₀ * (w.asIdeal.ramificationIdx (𝓞 K) : ℝ) / 6) ≤ projectiveVanishingOrder w ρ := by
   have hwq : w.asIdeal.LiesOver q.asIdeal := ⟨hw.symm⟩
-  have hwPrimeSpec2 : w'.asIdeal.LiesOver w.asIdeal := ⟨hw'.symm⟩
-  have hValEqComp : ∀ x : K, w'.valuation M (algebraMap L M (algebraMap K L x)) =
+  have hLiesOver : w'.asIdeal.LiesOver w.asIdeal := ⟨hw'.symm⟩
+  have hValAlg : ∀ x : K, w'.valuation M (algebraMap L M (algebraMap K L x)) =
       (q.valuation K x ^ q.asIdeal.ramificationIdx' w.asIdeal) ^ w.asIdeal.ramificationIdx' w'.asIdeal := by
     intro x
     rw [← HeightOneSpectrum.valuation_liesOver M w w', ← HeightOneSpectrum.valuation_liesOver L q w]
   have hunit : ∀ x : K, x ≠ 0 → projectiveVanishingOrder q x = 0 →
       w'.valuation M (algebraMap L M (algebraMap K L x)) = 1 := by
     intro x hx h
-    rw [hValEqComp, valuation_eq_one_of_vanishing_order_eq_zero2 hx h, one_pow, one_pow]
-  set segmentProduct := algebraMap L M (algebraMap K L (jInv2 (W g))) with hxg
-  have hxu : w'.valuation M segmentProduct = 1 := hunit _ hgen.1 hgen.2.2.1
-  have hjMapSub1728Unit : w'.valuation M (segmentProduct - 1728) = 1 := by
+    rw [hValAlg, valuation_eq_one_of_vanishing_order_eq_zero2 hx h, one_pow, one_pow]
+  set xg := algebraMap L M (algebraMap K L (jInv2 (W g))) with hxg
+  have hxu : w'.valuation M xg = 1 := hunit _ hgen.1 hgen.2.2.1
+  have hValJSub : w'.valuation M (xg - 1728) = 1 := by
     have h := hunit _ (sub_ne_zero.2 hgen.2.1) hgen.2.2.2
     rwa [map_sub, map_sub, map_ofNat, map_ofNat] at h
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hPiNeZero : ϖ ≠ 0 := by
     rintro rfl
     simp [projectiveVanishingOrder] at hϖ
-  have hUniformizer2 : q.valuation K ϖ = WithZero.exp (-1) := by
-    have h0 : q.valuation K ϖ ≠ 0 := (Valuation.ne_zero_iff _).2 hVarpiPos
+  have hValPi : q.valuation K ϖ = WithZero.exp (-1) := by
+    have h0 : q.valuation K ϖ ≠ 0 := (Valuation.ne_zero_iff _).2 hPiNeZero
     rw [← WithZero.exp_log h0]
     unfold projectiveVanishingOrder at hϖ
     congr 1
     omega
-  have hValPiLtOne : w'.valuation M (algebraMap L M (algebraMap K L ϖ)) < 1 := by
-    rw [hValEqComp, hUniformizer2]
+  have hValPiLt : w'.valuation M (algebraMap L M (algebraMap K L ϖ)) < 1 := by
+    rw [hValAlg, hValPi]
     have h1 : (WithZero.exp (-1 : ℤ)) < 1 := by
       rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
       norm_num
     exact pow_lt_one₀ zero_le (pow_lt_one₀ zero_le h1
       (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver w.asIdeal q.ne_bot))
       (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver w'.asIdeal w.ne_bot)
-  have hdiff : w'.valuation M (segmentProduct - j₀) < 1 := by
-    have h2 : w'.valuation M (segmentProduct - j₀) ^ 2 < 1 := by
+  have hdiff : w'.valuation M (xg - j₀) < 1 := by
+    have h2 : w'.valuation M (xg - j₀) ^ 2 < 1 := by
       rw [← map_pow]
-      exact hApprox2.trans_lt hValPiLtOne
+      exact hValuationSquareLe.trans_lt hValPiLt
     by_contra hControl4
     exact absurd h2 (not_lt.2 (one_le_pow₀ (not_lt.1 hControl4)))
-  have hjUnit : w'.valuation M j₀ = 1 ∧ w'.valuation M (j₀ - 1728) = 1 := by
-    have e₁ : j₀ = segmentProduct - (segmentProduct - j₀) := by ring
-    have e₂ : j₀ - 1728 = (segmentProduct - 1728) - (segmentProduct - j₀) := by ring
+  have hUnitJ : w'.valuation M j₀ = 1 ∧ w'.valuation M (j₀ - 1728) = 1 := by
+    have e₁ : j₀ = xg - (xg - j₀) := by ring
+    have e₂ : j₀ - 1728 = (xg - 1728) - (xg - j₀) := by ring
     constructor
     · rw [e₁, Valuation.map_sub_eq_of_lt_left _ (by rw [hxu]; exact hdiff), hxu]
-    · rw [e₂, Valuation.map_sub_eq_of_lt_left _ (by rw [hjMapSub1728Unit]; exact hdiff), hjMapSub1728Unit]
-  obtain ⟨Q, eval_monomial_sum_zero_iff, hQ2, hIntegral8, htP, hRoot5, hbound⟩ :=
-      exists_auxiliary_polynomial_small_near hT ι p hp W hΔ e he τ hτ
-    hR ψ hψ ρ hρ l hl hLogBound10 hLogHeight2 ιM hCardLt hζ hExpFactor q hq w hw w' hw' s g hsg hjs τ₀ hTauLe5
-        A₀ hA₀ hAffineCompat j₀ hjZero
-    hMatch X₀ hXZero2 K₀ hSetProp hjUnit
-  have hTauHalf : ∀ _ : Fin 2, modularJ (τ₀ g) ≠ 0 ∧ modularJ (τ₀ g) ≠ 1728 := by
+    · rw [e₂, Valuation.map_sub_eq_of_lt_left _ (by rw [hValJSub]; exact hdiff), hValJSub]
+  obtain ⟨Q, hEvalZeroIff, hQ3, hIntegral, htP, hRoot, hbound⟩ := exists_auxiliary_polynomial_small_near hT ι p hp W hΔ e he τ hτ
+    hR ψ hψ ρ hρ l hl hlGe hlSmall ιM hCardLt hζ hFixedMatrix q hq w hw w' hw' s g hsg hjs τ₀ hTauEq13 A₀ hA₀ hCompatSelf j₀ hJValue
+    hFrickeLift2 X₀ hCompat91 K₀ hSetProp hUnitJ
+  have hJGen : ∀ _ : Fin 2, modularJ (τ₀ g) ≠ 0 ∧ modularJ (τ₀ g) ≠ 1728 := by
     intro _
-    rw [← hjZero]
+    rw [← hJValue]
     have a₀ : j₀ ≠ 0 := fun h => by
-      have h' := hjUnit.1
+      have h' := hUnitJ.1
       rw [h, map_zero] at h'
       exact zero_ne_one h'
     have a₁ : j₀ - 1728 ≠ 0 := fun h => by
-      have h' := hjUnit.2
+      have h' := hUnitJ.2
       rw [h, map_zero] at h'
       exact zero_ne_one h'
     refine ⟨(map_ne_zero ιM).2 a₀, fun h => a₁ (ιM.injective ?_)⟩
@@ -179,12 +176,12 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
   set φ : Polynomial M →+* MvPolynomial (Fin 2) M :=
     (Polynomial.aeval (MvPolynomial.X g : MvPolynomial (Fin 2) M)).toRingHom with hφ
   set Q' := Q.map φ with hQ'
-  have hQPrimeMonic : Q'.Monic := hQ2.map φ
-  have hdeg : Q'.natDegree = Q.natDegree := hQ2.natDegree_map φ
+  have hQPrimeMonic : Q'.Monic := hQ3.map φ
+  have hQPrimeDeg : Q'.natDegree = Q.natDegree := hQ3.natDegree_map φ
   have hcoeff : ∀ i, Q'.coeff i = Polynomial.aeval (MvPolynomial.X g : MvPolynomial (Fin 2) M) (Q.coeff i) :=
     fun i => Polynomial.coeff_map _ _
-  set x : Fin 2 → M := fun k => if k = g then segmentProduct else j₀ with hx
-  have hLow4 : ∀ i (t : Fin 2 →₀ ℕ), (MvPolynomial.aeval (fun k =>
+  set x : Fin 2 → M := fun k => if k = g then xg else j₀ with hx
+  have hAevalEq : ∀ i (t : Fin 2 →₀ ℕ), (MvPolynomial.aeval (fun k =>
       MvPolynomial.X k + MvPolynomial.C ((fun _ => j₀) k)) (Q'.coeff i)).coeff t ≠ 0 →
         (Q'.natDegree - i) * (N * K₀) ≤ t 0 + t 1 := by
     intro i t ht
@@ -192,43 +189,41 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
     apply ht
     apply ιM.injective
     rw [map_zero, ← MvPolynomial.coeff_map, map_aeval_translate]
-    simp only [hjZero]
-    refine translated_coeff_zero_of_j_growth hT _ (fun _ => τ₀ g) hTauHalf _ ?_ t (not_le.1 hlt)
+    simp only [hJValue]
+    refine translated_coeff_zero_of_j_growth hT _ (fun _ => τ₀ g) hJGen _ ?_ t (not_le.1 hlt)
     obtain ⟨C, δ, hδ, hb⟩ := hbound i
     refine ⟨C, δ, hδ, fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
-    rw [hcoeff, MvPolynomial.eval_map, eval_two_aeval_coordinate, hdeg]
+    rw [hcoeff, MvPolynomial.eval_map, eval_two_aeval_coordinate, hQPrimeDeg]
     obtain rfl | rfl : g = 0 ∨ g = 1 := by fin_cases g <;> simp
     · exact hb z₁ ε hε h₁
     · exact hb z₂ ε hε h₂
-  have hQPrimeEvalZero : (Q'.map (MvPolynomial.eval x)).eval (algebraMap L M ρ * eval_monomial_sum_zero_iff) = 0 := by
+  have hQPrimeEvalZero : (Q'.map (MvPolynomial.eval x)).eval (algebraMap L M ρ * hEvalZeroIff) = 0 := by
     rw [hQ', Polynomial.map_map]
-    convert hRoot5 using 3
+    convert hRoot using 3
     ext c
     · simp [φ, MvPolynomial.eval]
     · simp only [φ, MvPolynomial.eval]
       simp
       rw [hx]
       exact (ite_eq_left_iff.2 fun h => absurd rfl h).trans hxg
-  have hRhoAux18 : algebraMap L M ρ ≠ 0 := (map_ne_zero _).2 hBoundAux
-  have hFactorNe4 : eval_monomial_sum_zero_iff ≠ 0 := by
+  have hRhoNe : algebraMap L M ρ ≠ 0 := (map_ne_zero _).2 hPointCondition
+  have hNe : hEvalZeroIff ≠ 0 := by
     rintro rfl
     simp at htP
-  have hPiAux11 : algebraMap L M (algebraMap K L ϖ) ≠ 0 := (map_ne_zero _).2 ((map_ne_zero _).2 hVarpiPos)
-  have key := vanishing_order_root_lower_bound hT.puiseuxBound w' (N * K₀) (fun _ =>
-      j₀) x Q' (algebraMap L M ρ * eval_monomial_sum_zero_iff) hQPrimeMonic
-    (fun k => ⟨hjUnit.1.le, by simp only [hx]; split_ifs <;> simp [hxu, hjUnit.1]⟩)
+  have hPiNe : algebraMap L M (algebraMap K L ϖ) ≠ 0 := (map_ne_zero _).2 ((map_ne_zero _).2 hPiNeZero)
+  have key := vanishing_order_root_lower_bound hT.puiseuxBound w' (N * K₀) (fun _ => j₀) x Q' (algebraMap L M ρ * hEvalZeroIff) hQPrimeMonic
+    (fun k => ⟨hUnitJ.1.le, by simp only [hx]; split_ifs <;> simp [hxu, hUnitJ.1]⟩)
     (fun i t => valuation_translate_coeff_le_one w' (Q'.coeff i)
-      (fun t' => by rw [hcoeff]; exact valuation_aeval_X_coeff_le_one w' g _ (hIntegral8 i) t')
-      (fun _ => j₀) (fun _ => hjUnit.1.le) t)
-    hLow4 hQPrimeEvalZero _ hPiAux11
+      (fun t' => by rw [hcoeff]; exact valuation_aeval_X_coeff_le_one w' g _ (hIntegral i) t')
+      (fun _ => j₀) (fun _ => hUnitJ.1.le) t)
+    hAevalEq hQPrimeEvalZero _ hPiNe
     (fun k => by
       simp only [hx]
       split_ifs
-      · exact hApprox2
+      · exact hValuationSquareLe
       · simp)
-    (mul_ne_zero hRhoAux18 hFactorNe4)
-  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * eval_monomial_sum_zero_iff) =
-      projectiveVanishingOrder w' (algebraMap L M ρ) := by
+    (mul_ne_zero hRhoNe hNe)
+  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * hEvalZeroIff) = projectiveVanishingOrder w' (algebraMap L M ρ) := by
     simp only [projectiveVanishingOrder, Valuation.map_mul, htP, mul_one]
   rw [hy, vanishing_order_algebra_map2 w w' hw' (algebraMap K L ϖ), vanishing_order_algebra_map2 w w' hw' ρ,
     vanishing_order_algebra_map2 q w hw ϖ, hϖ] at key

@@ -61,7 +61,7 @@ private theorem maximalIdeal_spanFinrank_le_diff_rank :
   choose z hz using fun j => hT.2 (b j)
   choose w hw using fun j => Ideal.toCotangent_surjective _ (z j)
   have hKerEq13 := ker_residue_eq_maximalIdeal O
-  have hSpan : Ideal.span (Set.range fun j => (w j : O)) = maximalIdeal O := by
+  have hSpanMax : Ideal.span (Set.range fun j => (w j : O)) = maximalIdeal O := by
     apply le_antisymm
     · rw [Ideal.span_le]
       rintro _ ⟨j, rfl⟩
@@ -98,7 +98,7 @@ private theorem maximalIdeal_spanFinrank_le_diff_rank :
       refine Submodule.add_mem_sup hsum ?_
       simpa [sq, Ideal.smul_eq_mul] using heq2
   calc (maximalIdeal O).spanFinrank
-      = (Ideal.span (Set.range fun j => (w j : O))).spanFinrank := by rw [hSpan]
+      = (Ideal.span (Set.range fun j => (w j : O))).spanFinrank := by rw [hSpanMax]
     _ ≤ (Set.range fun j => (w j : O)).ncard :=
         Submodule.spanFinrank_span_le_ncard_of_finite (Set.finite_range _)
     _ ≤ (Set.univ : Set (Fin (Module.finrank (ResidueField O)
@@ -118,15 +118,15 @@ private theorem regular_params_rank_and_expansion {K : Type} [Field K] [Algebra 
     have h2 := maximalIdeal_spanFinrank_le_diff_rank (k := k) (O := O)
     have h3 : c ≤ (maximalIdeal O).spanFinrank := by exact_mod_cast h1
     omega
-  have homogeneous_eq_span_variable_pow := span_residue_differentials_eq_top (k := k) y hy.1
-  have hControl4 : Module.finrank O Ω[O⁄k] ≤ c := by
-    have := finrank_le_of_span_eq_top homogeneous_eq_span_variable_pow
+  have hDiff := span_residue_differentials_eq_top (k := k) y hy.1
+  have hFinrankLe : Module.finrank O Ω[O⁄k] ≤ c := by
+    have := finrank_le_of_span_eq_top hDiff
     rwa [Module.finrank_baseChange, Fintype.card_fin] at this
-  have hc : c = Module.finrank O Ω[O⁄k] := le_antisymm hle hControl4
+  have hc : c = Module.finrank O Ω[O⁄k] := le_antisymm hle hFinrankLe
   refine ⟨hc, fun a => ?_⟩
-  have hli := linearIndependent_of_top_le_span_of_card_eq_finrank homogeneous_eq_span_variable_pow.ge
+  have hli := linearIndependent_of_top_le_span_of_card_eq_finrank hDiff.ge
     (by rw [Fintype.card_fin, Module.finrank_baseChange, hc])
-  let b := Module.Basis.mk hli homogeneous_eq_span_variable_pow.ge
+  let b := Module.Basis.mk hli hDiff.ge
   have htop : Submodule.span O (Set.range fun i => KaehlerDifferential.D k O (y i)) = ⊤ :=
     span_eq_top_of_tmul_eq_basis _ b fun i => by simp [b]
   have hmem : KaehlerDifferential.D k O a ∈
@@ -172,7 +172,7 @@ private theorem residue_localization_surjective {A O : Type} [CommRing A] [CommR
 open AlgebraicGeometry CategoryTheory in
 theorem regular_params_span_differentials : RegularParamsSpanDifferentials := by
   intro k _ _ V x hx c y hy
-  obtain ⟨U, -, W, hW, hxW, e, hDerivAux3⟩ :=
+  obtain ⟨U, -, W, hW, hxW, e, hStd⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := V.dim)
       (f := V.toBase) x
   have hU : U = ⊤ := by
@@ -186,7 +186,7 @@ theorem regular_params_span_differentials : RegularParamsSpanDifferentials := by
   let : Algebra k Γ(V.X, W) := φ.toAlgebra
   have : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) :=
     RingHom.isStandardSmoothOfRelativeDimension_respectsIso.2 _
-      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hDerivAux3
+      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hStd
   let : Algebra Γ(V.X, W) (V.X.presheaf.stalk x) :=
     TopCat.Presheaf.algebra_section_stalk V.X.presheaf (U := W) ⟨x, hxW⟩
   have : Algebra.IsStandardSmooth k Γ(V.X, W) :=

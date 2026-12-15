@@ -21,7 +21,7 @@ variable {O K : Type} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] [Fie
 private theorem exists_factor_with_coeff_one {x : O⸨X⸩} (hx : x ≠ 0) :
     ∃ (c : O) (x' : O⸨X⸩), c ≠ 0 ∧ (∀ n, x.coeff n = c * x'.coeff n) ∧ ∃ n, x'.coeff n = 1 := by
   classical
-  obtain ⟨n₀, hn₀, hMin2⟩ : ∃ n₀ ∈ x.support, ∀ n ∈ x.support,
+  obtain ⟨n₀, hn₀, hN0Min⟩ : ∃ n₀ ∈ x.support, ∀ n ∈ x.support,
       ¬ IsDiscreteValuationRing.addVal O (x.coeff n) < IsDiscreteValuationRing.addVal O (x.coeff n₀) := by
     obtain ⟨v, ⟨n₀, hn₀, rfl⟩, hWitness⟩ := WellFounded.has_min wellFounded_lt
       ((fun n => IsDiscreteValuationRing.addVal O (x.coeff n)) '' x.support)
@@ -32,7 +32,7 @@ private theorem exists_factor_with_coeff_one {x : O⸨X⸩} (hx : x ≠ 0) :
     intro n
     by_cases hn : x.coeff n = 0
     · rw [hn]; exact dvd_zero _
-    · exact IsDiscreteValuationRing.addVal_le_iff_dvd.1 (not_lt.1 (hMin2 n ((HahnSeries.mem_support _ _).2 hn)))
+    · exact IsDiscreteValuationRing.addVal_le_iff_dvd.1 (not_lt.1 (hN0Min n ((HahnSeries.mem_support _ _).2 hn)))
   choose d hd using hdvd
   refine ⟨x.coeff n₀, ⟨d, x.isPWO_support.mono ?_⟩, hc0, hd, n₀, ?_⟩
   · intro n hn
@@ -57,95 +57,95 @@ private theorem span_of_finrank_ge : ∀ (d : ℕ) (W : Submodule K K⸨X⸩), d
   induction d with
   | zero => intro W _ _; exact ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | succ d ih =>
-    intro W hd homogeneous_eq_span_variable_pow
+    intro W hd hSpanEq54
     have hinj := IsFractionRing.injective O K
     have : FiniteDimensional K W := Module.finite_of_finrank_pos (by omega)
-    obtain ⟨y, ⟨hyAux8, hyi⟩, hy0⟩ : ∃ y ∈ integralElements2 (O := O) W, y ≠ 0 := by
+    obtain ⟨y, ⟨hYMem, hyi⟩, hy0⟩ : ∃ y ∈ integralElements2 (O := O) W, y ≠ 0 := by
       by_contra h
       push Not at h
       have hW : W = ⊥ := by
-        rw [← homogeneous_eq_span_variable_pow, Submodule.span_eq_bot]; exact h
+        rw [← hSpanEq54, Submodule.span_eq_bot]; exact h
       rw [hW, finrank_bot] at hd; omega
     obtain ⟨x, rfl⟩ := exists_map_eq_of_supported_in_range _ hinj hyi
     have hx0 : x ≠ 0 := by
       rintro rfl; exact hy0 (by ext; simp)
     obtain ⟨c, x', hc0, hcx, n₁, hn₁⟩ := exists_factor_with_coeff_one hx0
-    have hZero : x'.map (residue O) ≠ 0 := by
+    have hResNe : x'.map (residue O) ≠ 0 := by
       intro h
       have := congrArg (fun t => t.coeff n₁) h
       simp [hn₁] at this
     set o := (x'.map (residue O)).order with ho
-    have hzEq : (x'.map (residue O)).coeff o ≠ 0 := mt HahnSeries.coeff_order_eq_zero.1 hZero
+    have hResCoeffNe : (x'.map (residue O)).coeff o ≠ 0 := mt HahnSeries.coeff_order_eq_zero.1 hResNe
     have hu : IsUnit (x'.coeff o) := by
-      rw [← IsLocalRing.notMem_maximalIdeal, ← IsLocalRing.residue_eq_zero_iff]; exact hzEq
-    have hCoe : algebraMap O K c ≠ 0 := (map_ne_zero_iff _ hinj).2 hc0
+      rw [← IsLocalRing.notMem_maximalIdeal, ← IsLocalRing.residue_eq_zero_iff]; exact hResCoeffNe
+    have hCMapNe : algebraMap O K c ≠ 0 := (map_ne_zero_iff _ hinj).2 hc0
     have hXMem7 : x'.map (algebraMap O K) ∈ W := by
       have : x'.map (algebraMap O K) = (algebraMap O K c)⁻¹ • x.map (algebraMap O K) := by
         ext n
         simp only [HahnSeries.map_coeff, HahnSeries.coeff_smul, smul_eq_mul, hcx n, map_mul]
-        rw [← mul_assoc, inv_mul_cancel₀ hCoe, one_mul]
-      rw [this]; exact W.smul_mem _ hyAux8
-    set curveX := x'.map (algebraMap O K) with hxK
-    have hPhi3 : coeffLinear o curveX = algebraMap O K (x'.coeff o) := rfl
-    have hMapNe6 : coeffLinear o curveX ≠ 0 := by rw [hPhi3]; exact (map_ne_zero_iff _ hinj).2 hu.ne_zero
+        rw [← mul_assoc, inv_mul_cancel₀ hCMapNe, one_mul]
+      rw [this]; exact W.smul_mem _ hYMem
+    set xK := x'.map (algebraMap O K) with hxK
+    have hCoeffEq : coeffLinear o xK = algebraMap O K (x'.coeff o) := rfl
+    have hCoeffNe : coeffLinear o xK ≠ 0 := by rw [hCoeffEq]; exact (map_ne_zero_iff _ hinj).2 hu.ne_zero
     set ψ := (coeffLinear (K := K) o).domRestrict W
     set W' : Submodule K K⸨X⸩ := (LinearMap.ker ψ).map W.subtype with hW'
-    have hMem7 : ∀ t, t ∈ W' ↔ t ∈ W ∧ coeffLinear o t = 0 := by
+    have hMemW : ∀ t, t ∈ W' ↔ t ∈ W ∧ coeffLinear o t = 0 := by
       intro t; constructor
       · rintro ⟨v, hWitness, rfl⟩; exact ⟨v.2, hWitness⟩
-      · rintro ⟨htMemW, ht⟩; exact ⟨⟨t, htMemW⟩, ht, rfl⟩
+      · rintro ⟨htMem16, ht⟩; exact ⟨⟨t, htMem16⟩, ht, rfl⟩
     have hdim : d ≤ finrank K W' := by
       rw [hW', Submodule.finrank_map_subtype_eq]
       have h1 := LinearMap.finrank_range_add_finrank_ker ψ
       have h2 : finrank K (LinearMap.range ψ) ≤ 1 := (Submodule.finrank_le _).trans (by simp)
       omega
-    set P : K⸨X⸩ →ₗ[K] K⸨X⸩ := LinearMap.id - (coeffLinear o curveX)⁻¹ • (coeffLinear o).smulRight curveX with hPEq
-    have hP : ∀ t, P t = t - ((coeffLinear o curveX)⁻¹ * coeffLinear o t) • curveX := by
-      intro t; simp [hPEq, mul_smul]
-    have hSpanEq3 : Submodule.span K (integralElements2 (O := O) W') = W' := by
+    set P : K⸨X⸩ →ₗ[K] K⸨X⸩ := LinearMap.id - (coeffLinear o xK)⁻¹ • (coeffLinear o).smulRight xK with hPDef14
+    have hP : ∀ t, P t = t - ((coeffLinear o xK)⁻¹ * coeffLinear o t) • xK := by
+      intro t; simp [hPDef14, mul_smul]
+    have hSpanEq2 : Submodule.span K (integralElements2 (O := O) W') = W' := by
       apply le_antisymm
       · exact Submodule.span_le.2 fun t ht => ht.1
       · intro t ht
-        have htMemW := (hMem7 t).1 ht
+        have htMem16 := (hMemW t).1 ht
         have key : W ≤ (Submodule.span K (integralElements2 (O := O) W')).comap P := by
-          rw [← homogeneous_eq_span_variable_pow]
+          rw [← hSpanEq54]
           apply Submodule.span_le.2
-          rintro v ⟨hW2, hNormLe⟩
+          rintro v ⟨hVMemW, hVSpec⟩
           apply Submodule.subset_span
-          obtain ⟨lastSlotCoordinate, rfl⟩ := exists_map_eq_of_supported_in_range _ hinj hNormLe
-          refine ⟨(hMem7 _).2 ⟨?_, ?_⟩, ?_⟩
-          · rw [hP]; exact W.sub_mem hW2 (W.smul_mem _ hXMem7)
-          · rw [hP, map_sub, map_smul, smul_eq_mul, mul_assoc, mul_comm (coeffLinear o _) (coeffLinear o curveX), ← mul_assoc,
-              inv_mul_cancel₀ hMapNe6, one_mul, sub_self]
+          obtain ⟨lifted, rfl⟩ := exists_map_eq_of_supported_in_range _ hinj hVSpec
+          refine ⟨(hMemW _).2 ⟨?_, ?_⟩, ?_⟩
+          · rw [hP]; exact W.sub_mem hVMemW (W.smul_mem _ hXMem7)
+          · rw [hP, map_sub, map_smul, smul_eq_mul, mul_assoc, mul_comm (coeffLinear o _) (coeffLinear o xK), ← mul_assoc,
+              inv_mul_cancel₀ hCoeffNe, one_mul, sub_self]
           · intro n
             rw [hP]
-            refine ⟨lastSlotCoordinate.coeff n - (↑hu.unit⁻¹ * lastSlotCoordinate.coeff o) * x'.coeff n, ?_⟩
+            refine ⟨lifted.coeff n - (↑hu.unit⁻¹ * lifted.coeff o) * x'.coeff n, ?_⟩
             have hinv : algebraMap O K (↑hu.unit⁻¹ : O) = (algebraMap O K (x'.coeff o))⁻¹ := by
               apply eq_inv_of_mul_eq_one_left
               rw [← map_mul]; simp
             simp only [map_sub, map_mul, hinv, HahnSeries.coeff_sub, HahnSeries.coeff_smul, smul_eq_mul,
               HahnSeries.map_coeff, hxK]
             rfl
-        have := key htMemW.1
-        rw [Submodule.mem_comap, hP, htMemW.2, mul_zero, zero_smul, sub_zero] at this
+        have := key htMem16.1
+        rw [Submodule.mem_comap, hP, htMem16.2, mul_zero, zero_smul, sub_zero] at this
         exact this
-    obtain ⟨w', hw', hInjective⟩ := ih W' hdim hSpanEq3
+    obtain ⟨w', hw', hSpanEq⟩ := ih W' hdim hSpanEq2
     refine ⟨Fin.cons x' w', ?_, ?_⟩
     · intro i
       refine Fin.cases ?_ (fun j => ?_) i
-      · exact ⟨hXMem7, hZero⟩
-      · exact ⟨((hMem7 _).1 (hw' j).1).1, (hw' j).2⟩
+      · exact ⟨hXMem7, hResNe⟩
+      · exact ⟨((hMemW _).1 (hw' j).1).1, (hw' j).2⟩
     · have heq : (fun i => (((Fin.cons x' w' : Fin (d + 1) → O⸨X⸩) i).map (residue O)).order) =
           Fin.cons o (fun j => ((w' j).map (residue O)).order) := by
         funext i
         refine Fin.cases ?_ (fun j => ?_) i <;> simp [ho]
       rw [heq, Fin.cons_injective_iff]
-      refine ⟨?_, hInjective⟩
+      refine ⟨?_, hSpanEq⟩
       rintro ⟨j, hj⟩
       have h0 : (w' j).coeff o = 0 := by
         apply hinj
         rw [map_zero]
-        exact ((hMem7 _).1 (hw' j).1).2
+        exact ((hMemW _).1 (hw' j).1).2
       have h1 : ((w' j).map (residue O)).coeff o = 0 := by simp [h0]
       rw [← hj] at h1
       exact (hw' j).2 (HahnSeries.coeff_order_eq_zero.1 h1)
@@ -186,13 +186,13 @@ theorem exists_residue_family_card_genus {g : ℕ} (C : SaturatedFiltration K g)
       simpa [coeffLinear, hWitness, h2] using h1
     · intro j _ hji
       have h2 := hC.coeffSingle j.1 (hUg _ j.2).2 i.1 (hUg _ i.2).2
-      have hNonzero : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
-      simp [coeffLinear, hWitness, h2, hNonzero]
+      have hFstNe : i.1 ≠ j.1 := fun h => hji (Subtype.ext h.symm)
+      simp [coeffLinear, hWitness, h2, hFstNe]
     · intro h; exact absurd hi h
   set W := Submodule.span K (Set.range v) with hW
   have hrank : finrank K W = g := by
     rw [hW, finrank_span_eq_card hli, Fintype.card_coe, hUcard]
-  have homogeneous_eq_span_variable_pow : Submodule.span K (integralElements2 (O := O) W) = W := by
+  have hSpanEq54 : Submodule.span K (integralElements2 (O := O) W) = W := by
     apply le_antisymm (Submodule.span_le.2 fun t ht => ht.1)
     apply Submodule.span_le.2
     rintro _ ⟨h, rfl⟩
@@ -211,15 +211,15 @@ theorem exists_residue_family_card_genus {g : ℕ} (C : SaturatedFiltration K g)
     obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = -(m : ℤ) := ⟨(-n).toNat, by omega⟩
     have hh := hUg _ h.2
     have hm : 2 * g ≤ m := by omega
-    have hProductBound3 : m ∉ C.order_nonpos_and_gap_encard_eq := fun hProductBound3 => by have := (hC.range m hProductBound3).2; omega
-    have h2 := hC.coeffSingle h.1 hh.2 m hProductBound3
+    have hmNotMem : m ∉ C.order_nonpos_and_gap_encard_eq := fun hmNotMem => by have := (hC.range m hmNotMem).2; omega
+    have h2 := hC.coeffSingle h.1 hh.2 m hmNotMem
     rw [h2, ite_eq_right_iff]
     intro h; omega
-  obtain ⟨w, hw, hwo⟩ := span_of_finrank_ge g W hrank.ge homogeneous_eq_span_variable_pow
-  have hReductionBound : Function.Injective fun i => (w i).map (residue O) := fun i j hij =>
+  obtain ⟨w, hw, hwo⟩ := span_of_finrank_ge g W hrank.ge hSpanEq54
+  have hResInj : Function.Injective fun i => (w i).map (residue O) := fun i j hij =>
     hwo (congrArg HahnSeries.order hij)
   refine ⟨Finset.univ.image fun i => (w i).map (residue O), ?_, ?_, ?_⟩
-  · rw [Finset.card_image_of_injective _ hReductionBound, Finset.card_univ, Fintype.card_fin]
+  · rw [Finset.card_image_of_injective _ hResInj, Finset.card_univ, Fintype.card_fin]
   · intro z hz
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hz
     refine ⟨mem_residueEmbed_iff.2 ⟨w i, hWLe7 (hw i).1, rfl⟩, (hw i).2, fun n hn => ?_⟩

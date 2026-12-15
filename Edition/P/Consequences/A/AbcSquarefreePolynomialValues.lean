@@ -147,10 +147,10 @@ theorem squarefree_asymptotic_of_abc (hC : polyAbcImpliesNoThreeClose)
   fun hM => hA hR hK (hL (hD (hC hM))) hP hT
 
 theorem squarefree_primes_of_abc (hC : polyAbcImpliesNoThreeClose)
-    (hD : noThreeCloseImpliesDyadic) (hL : dyadicImpliesFullBound) (hCBound : primesInProgressionLogBound)
+    (hD : noThreeCloseImpliesDyadic) (hL : dyadicImpliesFullBound) (hInput72 : primesInProgressionLogBound)
     (hMid : progressionImpliesPrimeTail) (hB : tailImpliesDirichletBound) (hS : localSieveDensityPositive)
-    (hAConditions : densityImpliesDirichletLower) (hF : dirichletBoundsImplyInfinite) :
+    (hTransfer66 : densityImpliesDirichletLower) (hF : dirichletBoundsImplyInfinite) :
     polyAbcImpliesSquarefreePrimes :=
-  fun hM => hF (hB (hMid hCBound) (hL (hD (hC hM)))) (hAConditions hS)
+  fun hM => hF (hB (hMid hInput72) (hL (hD (hC hM)))) (hTransfer66 hS)
 
 end ArithmeticResults.SquarefreeValues

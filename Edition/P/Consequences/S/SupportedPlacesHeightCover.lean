@@ -72,11 +72,11 @@ private lemma mem_approachPlaces_of_supported {β : F} {x : Fin 2 → F} {v : He
   have hlt : v.valuation F (affineRatio x - β) < 1 := by
     rw [hy, map_div₀, div_lt_one₀ ((Valuation.pos_iff _).mpr h1)]
     exact hWitness
-  have hNonzero : affineRatio x - β ≠ 0 := by
+  have hDiffNeZero : affineRatio x - β ≠ 0 := by
     rw [hy]
     exact div_ne_zero (sub_ne_zero.mpr h0) h1
   simp only [approachPlaces, ne_eq, h1, h0, not_false_eq_true, and_self, ↓reduceIte,
-    Finset.mem_filter, mem_valuationSupport_iff hNonzero]
+    Finset.mem_filter, mem_valuationSupport_iff hDiffNeZero]
   exact ⟨hlt.ne, hlt⟩
 
 theorem exists_supported_places_cover : EarlierOrbitPrimeSupportBound := by
@@ -92,7 +92,7 @@ theorem exists_supported_places_cover : EarlierOrbitPrimeSupportBound := by
       have hN := normalized_approachPlaces_le β (x N)
       push_cast
       linarith
-  · intro v hWitness m hm h0 hInf
-    exact hWitness (Finset.mem_biUnion.mpr ⟨m, Finset.mem_range.mpr hm, mem_approachPlaces_of_supported h0 hInf⟩)
+  · intro v hWitness m hm h0 hValCond
+    exact hWitness (Finset.mem_biUnion.mpr ⟨m, Finset.mem_range.mpr hm, mem_approachPlaces_of_supported h0 hValCond⟩)
 
 end ArithmeticResults.HomogeneousMap

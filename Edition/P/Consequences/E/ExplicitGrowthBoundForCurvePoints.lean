@@ -81,7 +81,7 @@ private theorem height_add_sigma_explicit_bound {a e c κ h σ m w u E₁ p : �
     (hh : 0 ≤ h) (hσ : 0 ≤ σ) (hm0 : 0 ≤ m) (hw : 4 * (a + 2) * a * w ≤ 1 + h + σ)
     (hm : m ≤ w + e) (hκ : 4 * (a + 2) ^ 2 ≤ κ) (hu : u * κ = a * (1 + h + m) + h) (hE : E₁ = u + a
         * m + c)
-    (hPoint4 : σ ≤ a * h + E₁) (hCongr3 : h ≤ p + 1) (hp : p ≤ E₁) :
+    (hSigmaLe10 : σ ≤ a * h + E₁) (hHLe15 : h ≤ p + 1) (hp : p ≤ E₁) :
     h + σ ≤ 1 + 2 * (a * e + (a + 2) * (a * e + c) + a + 1) := by
   have hKappaPos : 0 < κ := by nlinarith
   have haw : a * w ≤ 1 + h + σ := by nlinarith
@@ -137,7 +137,7 @@ private theorem scaled_ratio_mul_le {a c γ X : ℝ} (hγ : 0 < γ) (hX : 0 ≤ 
   rw [mul_div_assoc', div_le_iff₀ hγ]
   nlinarith [mul_le_mul_of_nonneg_right h hX]
 
-private theorem max_zero_div_add_le {L c X γ e : ℝ} (hγ : 0 < γ) (hConstLe : 0 ≤ c * X) (he : 0 ≤ e)
+private theorem max_zero_div_add_le {L c X γ e : ℝ} (hγ : 0 < γ) (hCXNonneg : 0 ≤ c * X) (he : 0 ≤ e)
     (hL : L ≤ c * X) : max 0 (L / γ + e) ≤ c * X / γ + e :=
   max_le (by positivity) (by linarith [div_le_div_of_nonneg_right hL hγ.le])
 
@@ -152,7 +152,7 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
     (hB : BoundedDegreeDenseHeightBound G) {g : ℕ} (hg : 2 ≤ g) {E K₀ : Type} [Field E] [NumberField E] [Field K₀]
     [Algebra E K₀] (G₁ : E[X][X]) (t₀ y₀ : K₀) (hK₀ : IsCurveFunctionField E K₀) (hg₀ : genus2 E K₀ = g)
     (hm₀ : importedIsModel G₁ t₀ y₀) (hIndexWeightEq : DegreeLe2 G₁ (modelDegreeBound g)) {σ : ℝ} (hσ : 0 ≤ σ)
-    (hLBound3 : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + height2 G₁ + σ))
+    (hLogDiscr : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + height2 G₁ + σ))
     (hBelowFind : ∀ (P : E[X][X]) (t' y' : K₀), importedIsModel P t' y' → DegreeLe2 P (modelDegreeBound g) →
       height2 G₁ ≤ height2 P + 1) :
     ((fun O => residueValue O t₀) '' {O : points2 E K₀ | σ ≤ ht (residueValue O t₀) + ht (residueValue O y₀) ∧
@@ -171,7 +171,7 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
   set gNK := G (n + k') with hParamEq7
   set h := height2 G₁ with hDef2
   have h0 : 0 ≤ h := FixedDegreePointBoundReduction.height_nonneg16 G₁
-  have hPowLe : n + k' + k ≤ g' := (self_le_growth hG _).trans (Nat.le_add_right _ _)
+  have hSumLe55 : n + k' + k ≤ g' := (self_le_growth hG _).trans (Nat.le_add_right _ _)
   have hKLeG : k ≤ g' := by omega
   have hAuxLeG : gNK ≤ g' := (hG.1 (by omega : n + k' ≤ n + k' + k)).trans (Nat.le_add_right _ _)
   have hgg : 4 * (a + 2) * a * c ≤ g' := Nat.le_add_left _ _
@@ -198,10 +198,10 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
       have : ((4 * (a + 2) * a * c : ℕ) : ℝ) ≤ g' := by exact_mod_cast hgg
       push_cast at this
       linarith
-    have hConstLe : (0 : ℝ) ≤ c * (1 + h + σ) := mul_nonneg (Nat.cast_nonneg _) hX
+    have hCXNonneg : (0 : ℝ) ≤ c * (1 + h + σ) := mul_nonneg (Nat.cast_nonneg _) hX
     have hw := scaled_ratio_mul_le hγ hX hgg'
     have hmw : m ≤ c * (1 + h + σ) / ((g' : ℝ) + 1) + e :=
-      max_zero_div_add_le hγ hConstLe (Nat.cast_nonneg _) hLBound3
+      max_zero_div_add_le hγ hCXNonneg (Nat.cast_nonneg _) hLogDiscr
     have hκ : 4 * ((a : ℝ) + 2) ^ 2 ≤ (k' : ℝ) + 1 := by
       have : (k' : ℝ) = 4 * ((a : ℝ) + 2) ^ 2 := by simp [hk', heightScale3, growthAtModelDegreeBound, ha, hn]
       linarith
@@ -216,7 +216,7 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
       linarith
     have hm' : m ≤ c * (1 + h + σ) + e := by
       have : c * (1 + h + σ) / ((g' : ℝ) + 1) ≤ c * (1 + h + σ) :=
-        div_le_self hConstLe (by linarith [(Nat.cast_nonneg g' : (0 : ℝ) ≤ g')])
+        div_le_self hCXNonneg (by linarith [(Nat.cast_nonneg g' : (0 : ℝ) ≤ g')])
       linarith
     have hΛ : Λ₀ ≤ coordinateHeightBound G g k := by
       have hCoordEq : (coordinateHeightBound G g k : ℝ) = a * (1 + c) * (1 + heightSumBound G g k) + a * e := by
@@ -242,7 +242,7 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
     (hd : DegreeLe2 G₀ (modelDegreeBound g))
     (hBelowFind : ∀ (P : F[X][X]) (t' y' : K), importedIsModel P t' y' → DegreeLe2 P (modelDegreeBound g) →
       height2 G₀ ≤ height2 P + 1)
-    (hσ : 0 ≤ σ) (hT : ∀ x ∈ T, ht x ≤ height2 G₀ + σ) (hCoeffBound : ∀ i j, (G₀.coeff i).coeff j ∈ adjoin
+    (hσ : 0 ≤ σ) (hT : ∀ x ∈ T, ht x ≤ height2 G₀ + σ) (hCoeffMem68 : ∀ i j, (G₀.coeff i).coeff j ∈ adjoin
         ℚ T)
     (hQ : ∀ O ∈ Q, residueValue O t ∈ adjoin ℚ T ∧ residueValue O y ∈ adjoin ℚ T ∧ σ ≤ ht (residueValue O t) + ht (residueValue
         O y)) :
@@ -250,16 +250,16 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
   set E := adjoin ℚ T
   set f : E →+* F := algebraMap E F with hf
   have h3 : ∀ x : E, ht (f x) = ht x := hF.2.2 E F f
-  obtain ⟨G₁, hG₁⟩ := FixedDegreePointBoundReduction.exists_preimage_exactWeight E G₀ hCoeffBound
-  have hCongr3 : importedIsModel (G₁.map (mapRingHom (algebraMap E F))) t y := by rw [hG₁]; exact hm
+  obtain ⟨G₁, hG₁⟩ := FixedDegreePointBoundReduction.exists_preimage_exactWeight E G₀ hCoeffMem68
+  have hHLe15 : importedIsModel (G₁.map (mapRingHom (algebraMap E F))) t y := by rw [hG₁]; exact hm
   have hIndexWeightEq : DegreeLe2 G₁ (modelDegreeBound g) :=
     (FixedDegreePointBoundReduction.degree_le_map_iff f G₁ _).1 (by rw [hG₁]; exact hd)
   have hh₁ : height2 G₁ = height2 G₀ := by rw [← hG₁, FixedDegreePointBoundReduction.family_height_map_eq f h3]
   obtain ⟨K₀, _, _, t₀, y₀, B, hK₀, hm₀, hgen, hBc, hModelAux, hValLift⟩ :=
-    hSub E F K G₁ t y (modelDegreeBound g) hKc hIndexWeightEq hCongr3
+    hSub E F K G₁ t y (modelDegreeBound g) hKc hIndexWeightEq hHLe15
   have hg₀ : genus2 E K₀ = g := hgen.trans hGrowthBound7
   have h2 : 2 ≤ genus2 E K₀ := by rw [hg₀]; exact hg
-  have hLBound3 : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + height2 G₁ + σ) := by
+  have hLogDiscr : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + height2 G₁ + σ) := by
     have := (hW E).1 (((↑) : E → F) ⁻¹' T) (height2 G₀ + σ) (FixedDegreePointBoundReduction.adjoin_preimage_coe_eq_top
         T)
       (by linarith [FixedDegreePointBoundReduction.height_nonneg16 G₀]) fun x hx => by rw [← h3 x]; exact hT _ hx
@@ -271,12 +271,12 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
     obtain ⟨t'', y'', hModelSpec⟩ := hModelAux P t' y' hP
     have := hBelowFind _ t'' y'' hModelSpec ((FixedDegreePointBoundReduction.degree_le_map_iff f P _).2 hDeg)
     rwa [FixedDegreePointBoundReduction.family_height_map_eq f h3, ← hh₁] at this
-  have hPowLe : modelDegreeBound g + heightScale3 G g + finrank ℚ E ≤ discriminantScale G g (finrank ℚ E) :=
+  have hSumLe55 : modelDegreeBound g + heightScale3 G g + finrank ℚ E ≤ discriminantScale G g (finrank ℚ E) :=
     (self_le_growth hG _).trans (Nat.le_add_right _ _)
   have hGLeScale : G (modelDegreeBound g) ≤ discriminantScale G g (finrank ℚ E) :=
     (hG.1 (by omega)).trans (Nat.le_add_right _ _)
-  have hMainBound := encard_bound_of_discriminant_estimate hG hW hK hB hg G₁ t₀ y₀ hK₀ hg₀ hm₀ hIndexWeightEq hσ hLBound3 hModelBound
-  have hEstimate4 := hL G (fun g d => d ≤ g) (fun g _ L => L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀
+  have hMainBound := encard_bound_of_discriminant_estimate hG hW hK hB hg G₁ t₀ y₀ hK₀ hg₀ hm₀ hIndexWeightEq hσ hLogDiscr hModelBound
+  have hIterBound16 := hL G (fun g d => d ≤ g) (fun g _ L => L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀
       (modelDegreeBound g)
     (discriminantScale G g (finrank ℚ E)) hK₀ h2 hm₀ hIndexWeightEq hGLeScale (show finrank ℚ E ≤ _ by omega)
   set Λ₀ : ℝ := G (modelDegreeBound g) * (1 + height2 G₁ +
@@ -287,11 +287,11 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
       f '' ((fun O => residueValue O t₀) '' {O | Λ₀ < s O} ∪
         (fun O => residueValue O t₀) '' {O | σ ≤ s O ∧ s O ≤ Λ₀}) := by
     rintro _ ⟨O, hOMem, rfl⟩
-    by_cases hProp4 : O ∈ B
-    · exact Or.inl ⟨O, hProp4, rfl⟩
+    by_cases hOMemB : O ∈ B
+    · exact Or.inl ⟨O, hOMemB, rfl⟩
     · right
       obtain ⟨ht', hy', hQO⟩ := hQ O hOMem
-      obtain ⟨valuationRing4, e1, e2⟩ := hValLift O hProp4 ⟨residueValue O t, ht'⟩ ⟨residueValue O y, hy'⟩ rfl rfl
+      obtain ⟨valuationRing4, e1, e2⟩ := hValLift O hOMemB ⟨residueValue O t, ht'⟩ ⟨residueValue O y, hy'⟩ rfl rfl
       refine ⟨residueValue valuationRing4 t₀, ?_, by rw [e1]; rfl⟩
       have hSigmaLe : σ ≤ s valuationRing4 := by
         have hHtT : ht (residueValue valuationRing4 t₀) = ht (residueValue O t) := by rw [e1, ← h3]; rfl
@@ -305,7 +305,7 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
   refine (Set.encard_le_encard hsub).trans ((Set.encard_union_le _ _).trans ?_)
   refine (add_le_add ((Set.encard_image_le _ _).trans hBc)
     ((Set.encard_image_le _ _).trans ((Set.encard_union_le _ _).trans
-      (add_le_add ((Set.encard_image_le _ _).trans hEstimate4) hMainBound)))).trans ?_
+      (add_le_add ((Set.encard_image_le _ _).trans hIterBound16) hMainBound)))).trans ?_
   simp only [subfieldCountBound]
   push_cast
   exact le_rfl
@@ -314,7 +314,7 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
     (hSub : NumberFieldDescentModel G) (hL : LargeHeightPointCountBound G) (hK : SmallModelAndPointExistence G) (hB : BoundedDegreeDenseHeightBound G) {g : ℕ}
         (hg : 2 ≤ g)
     (d : ℕ) {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] (G₀ : F[X][X]) (t y : K)
-    (hDiff : finrank ℚ F = d) (hKc : IsCurveFunctionField F K) (hGrowthBound7 : genus2 F K = g) (hm : importedIsModel G₀ t y)
+    (hFinrank16 : finrank ℚ F = d) (hKc : IsCurveFunctionField F K) (hGrowthBound7 : genus2 F K = g) (hm : importedIsModel G₀ t y)
     (hd : DegreeLe2 G₀ (modelDegreeBound g))
     (hBelowFind : ∀ (P : F[X][X]) (t' y' : K), importedIsModel P t' y' → DegreeLe2 P (modelDegreeBound g) →
       height2 G₀ ≤ height2 P + 1)
@@ -331,7 +331,7 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
     adjoin.mono _ _ _ (Set.union_subset_union_right _ fun _ ⟨r, hr, hrs, hx⟩ => ⟨r, hr, hrs.trans
         hSLe, hx⟩)
   have hle : ∀ O, finrank ℚ (Φ O) ≤ d := fun O =>
-    (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hDiff)
+    (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hFinrank16)
   have hcov : (fun O => residueValue O t) '' S ⊆
       ⋃ k ∈ Finset.range (d + 1), (fun O => residueValue O t) '' {O ∈ S | finrank ℚ (Φ O) = k} := by
     rintro _ ⟨O, hO, rfl⟩
@@ -353,7 +353,7 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
     · linarith [FixedDegreePointBoundReduction.ht_coeff_coeff_le_height2 G₀ hx, hs0 valuationRing4]
     · linarith [FixedDegreePointBoundReduction.ht_nonneg (residueValue O y), FixedDegreePointBoundReduction.height_nonneg16 G₀]
     · linarith [FixedDegreePointBoundReduction.ht_nonneg (residueValue O t), FixedDegreePointBoundReduction.height_nonneg16 G₀]
-  have hCoeffBound : ∀ i j, (G₀.coeff i).coeff j ∈ Φ valuationRing4 := fun i j => by
+  have hCoeffMem68 : ∀ i j, (G₀.coeff i).coeff j ∈ Φ valuationRing4 := fun i j => by
     by_cases hx : (G₀.coeff i).coeff j = 0
     · rw [hx]
       exact zero_mem _
@@ -364,15 +364,15 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
       subset_adjoin ℚ _ (Or.inr ⟨O, hO.1, le_rfl, Or.inr rfl⟩)⟩
   have := parameter_image_bound_over_adjoin hG hF hW hSub hL hK hB hg G₀ t y (T valuationRing4) (s valuationRing4) R hKc hGrowthBound7 hm hd
       hBelowFind
-    (hs0 valuationRing4) hT hCoeffBound fun O hO => ⟨(hmem O hO).1, (hmem O hO).2, hValMin O hO⟩
+    (hs0 valuationRing4) hT hCoeffMem68 fun O hO => ⟨(hmem O hO).1, (hmem O hO).2, hValMin O hO⟩
   rwa [show finrank ℚ (adjoin ℚ (T valuationRing4)) = k from hValMem.2] at this
 
-private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : Good G) {g k b : ℕ} (hgb : g ≤ b) (hKindsBound : k ≤ b) :
+private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : Good G) {g k b : ℕ} (hgb : g ≤ b) (hkLeB : k ≤ b) :
     subfieldCountBound G g k ≤ G^[28] b := by
   have up : ∀ {i j x : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij => le_iterate_of_le_of_le3 hG
       hx hij
   have hg0 : g ≤ G^[0] b := hgb
-  have hKLeIter : k ≤ G^[0] b := hKindsBound
+  have hKLeIter : k ≤ G^[0] b := hkLeB
   have h4 : 4 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b le_rfl
   have h1 : 1 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b (by norm_num)
   have h2 : 2 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b (by norm_num)
@@ -402,7 +402,7 @@ private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : G
   have hg' : discriminantScale G g k ≤ G^[11] b :=
     add_le_iterate_succ5 hG (up (apply_le_iterate_succ3 hG hDegreeSumLe3) (by norm_num)) (up hDegreeProductMulLe (by norm_num))
   have he : G (discriminantScale G g k) ≤ G^[12] b := apply_le_iterate_succ3 hG hg'
-  have hEstimate4 : G (modelDegreeBound g + G (discriminantScale G g k)) ≤ G^[14] b :=
+  have hIterBound16 : G (modelDegreeBound g + G (discriminantScale G g k)) ≤ G^[14] b :=
     apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hn (by norm_num)) he)
   have hGSumLe : G (modelDegreeBound g + heightScale3 G g + G (discriminantScale G g k)) ≤ G^[14] b :=
     apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hSumLeIter (by norm_num)) he)
@@ -428,7 +428,7 @@ private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : G
   have hGLeIter : G (k + coordinateHeightBound G g k) ≤ G^[25] b :=
     apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hKLeIter (by norm_num)) hΛ)
   have hStepAux := add_le_iterate_succ5 hG (up hGSumLe (by norm_num)) hGLeIter
-  have hStepNext := add_le_iterate_succ5 hG (up hEstimate4 (by norm_num)) hStepAux
+  have hStepNext := add_le_iterate_succ5 hG (up hIterBound16 (by norm_num)) hStepAux
   exact add_le_iterate_succ5 hG (up ha (by norm_num)) hStepNext
 
 private theorem subfield_count_sum_mul_le_iterate {G : ℕ → ℕ} (hG : Good G) (g d : ℕ) :

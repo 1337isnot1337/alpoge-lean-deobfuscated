@@ -17,9 +17,9 @@ private noncomputable def latticeScaleEquiv (L L' : PeriodPair) (c : ℂ) (hc : 
     (hL : ∀ w, w ∈ L'.lattice ↔ ∃ v ∈ L.lattice, w = c * v) : L.lattice ≃ L'.lattice where
   toFun v := ⟨c * v, (hL _).mpr ⟨v, v.2, rfl⟩⟩
   invFun w := ⟨c⁻¹ * w, by
-    obtain ⟨v, hWitness, hw⟩ := (hL w).mp w.2
+    obtain ⟨v, hvMem, hw⟩ := (hL w).mp w.2
     rw [hw, ← mul_assoc, inv_mul_cancel₀ hc, one_mul]
-    exact hWitness⟩
+    exact hvMem⟩
   left_inv v := Subtype.ext (by simp [hc])
   right_inv w := Subtype.ext (by simp [hc])
 

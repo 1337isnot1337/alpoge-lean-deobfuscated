@@ -29,8 +29,7 @@ private theorem valuation_aeval_le_one2 (v : FunctionFieldPlace Ω) {x : Ω} (hx
   rw [map_pow]
   exact pow_le_one' hx k
 
-private theorem valuation_t_le_one_of_over {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness :
-    C.Over v b e) : v.1 C.t ≤ 1 := by
+private theorem valuation_t_le_one_of_over {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) : v.1 C.t ≤ 1 := by
   have h : C.t = (C.t - algebraMap AlgNumbers Ω b) + algebraMap AlgNumbers Ω b := by ring
   rw [h]
   refine (Valuation.map_add _ _ _).trans (max_le ?_ ?_)
@@ -39,8 +38,7 @@ private theorem valuation_t_le_one_of_over {v : FunctionFieldPlace Ω} {b : AlgN
   · have := valuation_smul_le v b (1 : Ω)
     rwa [← Algebra.algebraMap_eq_smul_one, map_one] at this
 
-private theorem exists_valuation_aeval_eq_exp_neg_mul {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e :
-    ℕ} (hWitness : C.Over v b e) {P : AlgNumbers[X]}
+private theorem exists_valuation_aeval_eq_exp_neg_mul {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) {P : AlgNumbers[X]}
     (hP : P ≠ 0) : ∃ m ≤ P.natDegree, v.1 (aeval C.t P) = exp (-(e * m : ℕ) : ℤ) := by
   obtain ⟨Q, hPQ, hQ⟩ := P.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hP b
   set m := P.rootMultiplicity b with hm
@@ -102,22 +100,20 @@ private theorem pole_cleared_combination_smul (a : AlgNumbers) (c : Fin (2 * δ 
   simp only [ImportedModel.poleClearedCombination, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum, smul_div_assoc]
   exact C.iteratedTwistedDerivative_smul _ _ _ _ _
 
-private theorem valuation_pole_cleared_combination_le_one (hPAux2 : FinitePlaceBoundsAndIntegrality) (hPK :
-    LocalFilterValuationBounds) (hU : RamifiedPlaceUniformizerRepresentation)
+private theorem valuation_pole_cleared_combination_le_one (hFinitePlace2 : FinitePlaceBoundsAndIntegrality) (hPK : LocalFilterValuationBounds) (hU : RamifiedPlaceUniformizerRepresentation)
     (hg : M.ForGenericSequence i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e)
     (c : Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) : v.1 (M.poleClearedCombination i C y c) ≤ 1 := by
   obtain ⟨hb, -⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
   have ht := valuation_t_le_one_of_over C hWitness
   have hy := C.valuation_le_one_of_isIntegral7 ht (M.is_integral_y_over_adjoin_t i C y hg)
-  have heLeDelta : e ≤ δ := ((hPAux2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
+  have heLeDelta : e ≤ δ := ((hFinitePlace2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
   unfold ImportedModel.poleClearedCombination
   rw [value_C_eq_aeval_map i M.R, value_C_eq_aeval_map i M.Δ]
-  refine (hPK Ω C v b e δ (2 * δ ^ 4) _ _ hWitness heLeDelta (eval_R_eq_zero_of_delta_zero M i hb)
-      (eval_derivative_R_ne_zero_of_delta_zero M i hb)).1 ?_
+  refine (hPK Ω C v b e δ (2 * δ ^ 4) _ _ hWitness heLeDelta (eval_R_eq_zero_of_delta_zero M i hb) (eval_derivative_R_ne_zero_of_delta_zero M i hb)).1 ?_
   have hinj : Function.Injective (i.comp (algebraMap (𝓞 K) K)) :=
     i.injective.comp (FaithfulSMul.algebraMap_injective _ _)
-  have hDiscNeZero : M.Δ.map (i.comp (algebraMap (𝓞 K) K)) ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr M.ne_zero
-  obtain ⟨m, hm, hMSpec⟩ := exists_valuation_aeval_eq_exp_neg_mul C hWitness hDiscNeZero
+  have hDeltaNe : M.Δ.map (i.comp (algebraMap (𝓞 K) K)) ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr M.ne_zero
+  obtain ⟨m, hm, hMSpec⟩ := exists_valuation_aeval_eq_exp_neg_mul C hWitness hDeltaNe
   have hDeltaDegreeBound : M.Δ.natDegree ≤ 2 * δ ^ 3 := by
     have := (M.sized.2.2.1.2 0).1
     rwa [coeff_C_zero] at this
@@ -134,14 +130,12 @@ private theorem valuation_pole_cleared_combination_le_one (hPAux2 : FinitePlaceB
       rw [one_mul, exp_le_exp]
       exact_mod_cast hem
 
-theorem ImportedModel.exists_proper_submodule_deriv_valuation_eq (hPAux2 : FinitePlaceBoundsAndIntegrality)
-    (hLocalAux2 : LocalDerivativeLeadingTermEstimate) (hPK : LocalFilterValuationBounds)
-    (hU : RamifiedPlaceUniformizerRepresentation) (hg : M.ForGenericSequence i C y) {v : FunctionFieldPlace Ω}
-        {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e) :
+theorem ImportedModel.exists_proper_submodule_deriv_valuation_eq (hFinitePlace2 : FinitePlaceBoundsAndIntegrality) (hLocalDeriv2 : LocalDerivativeLeadingTermEstimate) (hPK : LocalFilterValuationBounds)
+    (hU : RamifiedPlaceUniformizerRepresentation) (hg : M.ForGenericSequence i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e) :
     ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers), W ≠ ⊤ ∧
       ∀ c ∉ W, v.1 (C.d (M.poleClearedCombination i C y c)) = exp (e - 1 : ℤ) := by
   obtain ⟨hb, c₀, hc₀⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
-  have heLeDelta : e ≤ δ := ((hPAux2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
+  have heLeDelta : e ≤ δ := ((hFinitePlace2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
   let W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) :=
     { carrier := {c | v.1 (C.d (M.poleClearedCombination i C y c)) < exp (e - 1 : ℤ)}
       add_mem' := fun {c c'} hc hc' => by
@@ -168,11 +162,10 @@ theorem ImportedModel.exists_proper_submodule_deriv_valuation_eq (hPAux2 : Finit
   have hCZeroNotMem : c₀ ∉ W := by
     intro h
     have h' : v.1 (C.d (M.poleClearedCombination i C y c₀)) < exp (e - 1 : ℤ) := h
-    rw [C.valuation_derivation_of_uniformizer hLocalAux2 hWitness hk₀] at h'
+    rw [C.valuation_derivation_of_uniformizer hLocalDeriv2 hWitness hk₀] at h'
     exact lt_irrefl _ h'
   refine ⟨W, fun h => hCZeroNotMem (h ▸ Submodule.mem_top), fun c hc => ?_⟩
-  exact le_antisymm (C.valuation_derivation_le_of_integral hLocalAux2 hWitness
-      (valuation_pole_cleared_combination_le_one M i C y hPAux2 hPK hU hg hWitness he c))
+  exact le_antisymm (C.valuation_derivation_le_of_integral hLocalDeriv2 hWitness (valuation_pole_cleared_combination_le_one M i C y hFinitePlace2 hPK hU hg hWitness he c))
     (not_lt.mp fun h => hc h)
 
 end ArithmeticCore.PlaneModel2

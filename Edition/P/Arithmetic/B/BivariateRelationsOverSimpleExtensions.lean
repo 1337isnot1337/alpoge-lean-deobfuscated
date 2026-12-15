@@ -49,15 +49,15 @@ theorem mem_of_root {F : Type} [Field F] (U : ValuationSubring F) {p : F[X]} {z 
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {x y : L}
 
-def toIntegralAdjoints (x : L) : K[X] →+* K⟮x⟯ := (aeval (AdjoinSimple.gen K x)).toRingHom
+def toAdjoin2 (x : L) : K[X] →+* K⟮x⟯ := (aeval (AdjoinSimple.gen K x)).toRingHom
 
-theorem algebraMap_toAdjoin (p : K[X]) : algebraMap K⟮x⟯ L (toIntegralAdjoints x p) = aeval x p :=
+theorem algebraMap_toAdjoin (p : K[X]) : algebraMap K⟮x⟯ L (toAdjoin2 x p) = aeval x p :=
   (aeval_algebraMap_apply L (AdjoinSimple.gen K x) p).symm
 
-theorem toAdjoin_injective (h : Transcendental K x) : Function.Injective (toIntegralAdjoints (K := K) x) := fun a b e =>
+theorem toAdjoin_injective (h : Transcendental K x) : Function.Injective (toAdjoin2 (K := K) x) := fun a b e =>
   transcendental_iff_injective.1 h (by rw [← algebraMap_toAdjoin, ← algebraMap_toAdjoin, e])
 
-theorem aeval_map_toAdjoin (G : K[X][Y]) : aeval y (G.map (toIntegralAdjoints x)) = aevalAeval x y G := by
+theorem aeval_map_toAdjoin (G : K[X][Y]) : aeval y (G.map (toAdjoin2 x)) = aevalAeval x y G := by
   rw [aevalAeval_eq_eval_map2, aeval_def, eval₂_map, eval_map]
   congr 1
   exact RingHom.ext algebraMap_toAdjoin
@@ -67,8 +67,8 @@ theorem adjoin_adjoin_eq_top (h : K⟮x, y⟯ = ⊤) : K⟮x⟯⟮y⟯ = ⊤ :=
 
 theorem finrank_le_natDegree (top : K⟮x, y⟯ = ⊤) (tr : Transcendental K x) {p : K[X][Y]} (h0 : p ≠ 0)
     (h : aevalAeval x y p = 0) : finrank K⟮x⟯ L ≤ p.natDegree := by
-  have n : p.map (toIntegralAdjoints x) ≠ 0 := (Polynomial.map_ne_zero_iff (toAdjoin_injective tr)).2 h0
-  have r : aeval y (p.map (toIntegralAdjoints x)) = 0 := by rw [aeval_map_toAdjoin, h]
+  have n : p.map (toAdjoin2 x) ≠ 0 := (Polynomial.map_ne_zero_iff (toAdjoin_injective tr)).2 h0
+  have r : aeval y (p.map (toAdjoin2 x)) = 0 := by rw [aeval_map_toAdjoin, h]
   have i : IsIntegral K⟮x⟯ y := IsAlgebraic.isIntegral ⟨_, n, r⟩
   rw [← finrank_top', ← adjoin_adjoin_eq_top top, adjoin.finrank i, ← natDegree_map_eq_of_injective (toAdjoin_injective tr) p]
   exact natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ n r)

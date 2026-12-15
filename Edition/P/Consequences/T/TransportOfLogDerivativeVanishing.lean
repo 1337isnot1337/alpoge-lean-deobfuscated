@@ -72,21 +72,21 @@ theorem deriv_vanish_of_log_relations_map (S : ProductCompatibility) {Ω Ω' : T
     ⟨ho.1, Subtype.ext ho.2.1, fun i => Subtype.ext ((coe_aeval_intermediate_field S K hXiMem8 (S.ρ i)).trans (ho.2.2 i))⟩
   have hmem : KaehlerDifferential.D S.E K z ∈ Submodule.span K (Set.range (weightedKaehlerForm S K lam o x)) := by
     by_contra hz
-    obtain ⟨ℓ, hEllSpec4, hℓ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hz inferInstance
+    obtain ⟨ℓ, hlzNe, hℓ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hz inferInstance
     have hTripleFormZero : ∀ i, ℓ (weightedKaehlerForm S K lam o x i) = 0 := fun i => by
       have h := Submodule.mem_map_of_mem (f := ℓ) (Submodule.subset_span ⟨i, rfl⟩ :
         weightedKaehlerForm S K lam o x i ∈ Submodule.span K (Set.range (weightedKaehlerForm S K lam o x)))
       rwa [hℓ, Submodule.mem_bot] at h
-    obtain ⟨derivCoeffs3, hCoeff2⟩ := FieldDerivations.exists_derivation_extension4 (E := S.E) (C := K) (K := Ω)
+    obtain ⟨derivCoeffs, hCoeff⟩ := FieldDerivations.exists_derivation_extension4 (E := S.E) (C := K) (K := Ω)
       ((Algebra.linearMap K Ω).compDer (ℓ.compDer (KaehlerDifferential.D S.E K)))
-    have hWitness : ∀ y : K, derivCoeffs3 (y : Ω) = algebraMap K Ω (ℓ (KaehlerDifferential.D S.E K y)) := fun y => hCoeff2 y
-    apply hEllSpec4
+    have hCoeffEval : ∀ y : K, derivCoeffs (y : Ω) = algebraMap K Ω (ℓ (KaehlerDifferential.D S.E K y)) := fun y => hCoeff y
+    apply hlzNe
     apply (algebraMap K Ω).injective
-    rw [map_zero, ← hWitness]
-    refine hKill3 derivCoeffs3 fun i => ?_
-    rw [sum_log_deriv_eq_mapped_chart_sum S K K.val hxc hP derivCoeffs3 lam i, ← map_zero (algebraMap K Ω), ← hTripleFormZero i, linear_map_weighted_kaehler_form]
+    rw [map_zero, ← hCoeffEval]
+    refine hKill3 derivCoeffs fun i => ?_
+    rw [sum_log_deriv_eq_mapped_chart_sum S K K.val hxc hP derivCoeffs lam i, ← map_zero (algebraMap K Ω), ← hTripleFormZero i, linear_map_weighted_kaehler_form]
     simp only [map_sum, map_mul, smul_eq_mul]
-    exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => by rw [← hWitness]; rfl
+    exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => by rw [← hCoeffEval]; rfl
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1 hmem
   let _ : Algebra K Ω' := f.toRingHom.toAlgebra
   have : IsScalarTower S.E K Ω' := IsScalarTower.of_algebraMap_eq fun e => (f.commutes e).symm

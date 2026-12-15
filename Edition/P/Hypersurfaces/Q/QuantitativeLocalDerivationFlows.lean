@@ -11,9 +11,9 @@ namespace SmoothHypersurfaces2
 
 theorem exists_bounded_local_derivation_flow : PolynomialRadiusDerivationFlow := by
   intro k A ι _ _ _ _ _ y D t
-  obtain ⟨c, B, importedConstantZero, d⟩ := AnalyticDerivationFlows.all D t
+  obtain ⟨c, B, hBound, d⟩ := AnalyticDerivationFlows.all D t
   refine ⟨c, 2 * B * (c + 1), by positivity, fun φ R r l => AnalyticDerivationFlows.exists_flow_of_summable_derivatives (by positivity) φ fun a => ?_⟩
   obtain ⟨e, b, h⟩ := AnalyticDerivationFlows.ex t a
-  exact h.summable_norm_iterated_derivation importedConstantZero d φ r l
+  exact h.summable_norm_iterated_derivation hBound d φ r l
 
 end SmoothHypersurfaces2

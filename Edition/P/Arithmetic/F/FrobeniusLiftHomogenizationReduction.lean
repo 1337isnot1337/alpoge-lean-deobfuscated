@@ -273,14 +273,14 @@ theorem constraint_reduction_assembly : ConstraintReductionAssembly := by
     rw [Nat.cast_sub hGE]
     push_cast at h ⊢
     linarith
-  have hUpper4 := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 hA2
-  have hFrobeniusPowMem : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _)
+  have hLiftApplied := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 hA2
+  have hFrobeniusLift : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _)
       (rename (Sum.inl : ι → ExtendedIndex2 ι φ s) (u j f))) ^ g j f ∈
       scaledWeightAtMost p (PrimeCoordinates.PrimeFieldClosure p) n k τ (p ^ (n - 1) * (g j f * weightedDegree2 (ackermannBound2 n k τ) (u j f))) := by
     have h := pow_mem_weight_le hLiftBackward (g j f)
     rw [← Nat.cast_mul] at h
     exact (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 h
-  have hsplit := hHL.homogenize_mul2 hn τ hFrobeniusPowMem hUpper4
+  have hsplit := hHL.homogenize_mul2 hn τ hFrobeniusLift hLiftApplied
   rw [← mul_add, Nat.add_sub_cancel' hGE] at hsplit
   rw [hφ, show HeightNormalization p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (degreeBudget2 n k) =
       LocalModels p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * degreeBudget2 n k) from rfl,
@@ -319,23 +319,23 @@ theorem constraint_reduction_assembly : ConstraintReductionAssembly := by
   have hv1 := hX1 (hQBound8 ⟨j, hj⟩ f 0)
   have he1 := hX1 (hQBound8 ⟨j, hj⟩ f 1)
   generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) = bv at hv1 hCoordinateSpec ⊢
-  generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 (φ := φ) (ι := ι) ⟨j, hj⟩ f 1)) = boxFinset at he1 hCoordinateSpec ⊢
+  generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 (φ := φ) (ι := ι) ⟨j, hj⟩ f 1)) = scale40 at he1 hCoordinateSpec ⊢
   have hD0 : (0 : ℝ) ≤ k + weightedDegree2 (ackermannBound2 n k τ) (u j f) + 2 := by positivity
-  have hDegreeAux2 := WeightBounds.relax_weight_bound (fun _ => le_rfl) (by linarith) hWeightedDegreeLift
+  have hLinearBound := WeightBounds.relax_weight_bound (fun _ => le_rfl) (by linarith) hWeightedDegreeLift
       (γ' := k + weightedDegree2 (ackermannBound2 n k τ) (u j f) + 2)
   have hxD := WeightBounds.relax_weight_bound (fun _ => le_rfl)
     (by linarith [Nat.cast_nonneg (α := ℝ) (weightedDegree2 (ackermannBound2 n k τ) (u j f))]) (mul_mem_weightAtMost hv1 he1)
     (γ' := k + weightedDegree2 (ackermannBound2 n k τ) (u j f) + 2)
-  have hQ : (∑ i ∈ Finset.range (g j f), Y ^ i * (bv * boxFinset) ^ (g j f - 1 - i)) ∈
+  have hQ : (∑ i ∈ Finset.range (g j f), Y ^ i * (bv * scale40) ^ (g j f - 1 - i)) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (g j f * (k + weightedDegree2 (ackermannBound2 n k τ) (u j f) + 2)) := by
     refine Submodule.sum_mem _ fun i hi => ?_
     have hi' : i + (g j f - 1 - i) ≤ g j f := by have := Finset.mem_range.1 hi; omega
-    refine WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_ (mul_mem_weightAtMost (pow_mem_weight_le hDegreeAux2 i) (pow_mem_weight_le hxD _))
+    refine WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_ (mul_mem_weightAtMost (pow_mem_weight_le hLinearBound i) (pow_mem_weight_le hxD _))
     rw [← add_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hi') hD0
-  have hGeomSumMul := geom_sum₂_mul Y (bv * boxFinset) (g j f)
-  have heq : Y ^ g j f * H = bv ^ g j f * (boxFinset ^ g j f * H) +
-      (Y - bv * boxFinset) * ((∑ i ∈ Finset.range (g j f), Y ^ i * (bv * boxFinset) ^ (g j f - 1 - i)) * H) := by
+  have hGeomSumMul := geom_sum₂_mul Y (bv * scale40) (g j f)
+  have heq : Y ^ g j f * H = bv ^ g j f * (scale40 ^ g j f * H) +
+      (Y - bv * scale40) * ((∑ i ∈ Finset.range (g j f), Y ^ i * (bv * scale40) ^ (g j f - 1 - i)) * H) := by
     linear_combination (-H) * hGeomSumMul
   have hcs : ((degreeBudget2 n k - g j f * weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℕ) : ℝ) =
       degreeBudget2 n k - (g j f : ℝ) * weightedDegree2 (ackermannBound2 n k τ) (u j f) := by rw [Nat.cast_sub hGE, Nat.cast_mul]
@@ -437,9 +437,9 @@ theorem pivotTail_coeff_zero (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] (n
     (pivotTailWitt (ι := ι) (φ := φ) (s := s) p K n).coeff 0 = 0 := by
   simp [pivotTailWitt]
 
-theorem truncate_truncatedInversePow (p : ℕ) [Fact p.Prime] (n : ℕ) (hn : 0 < n) (levelStepCount : ℕ) :
-    WittVector.truncate n (truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n levelStepCount) *
-      WittVector.truncate n (1 + pivotTailWitt (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n) ^ levelStepCount = 1 := by
+theorem truncate_truncatedInversePow (p : ℕ) [Fact p.Prime] (n : ℕ) (hn : 0 < n) (level22 : ℕ) :
+    WittVector.truncate n (truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n level22) *
+      WittVector.truncate n (1 + pivotTailWitt (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n) ^ level22 = 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   set N := WittVector.truncate (m + 1) (pivotTailWitt (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p)
       (m + 1)) with hNSpec
@@ -448,24 +448,24 @@ theorem truncate_truncatedInversePow (p : ℕ) [Fact p.Prime] (n : ℕ) (hn : 0 
     refine TruncatedWittVector.ext fun i => ?_
     rw [WittVector.coeff_truncate, coeff_pow_eq_zero_of_coeff_zero_eq_zero _ (pivotTail_coeff_zero p _ _) (m + 1) i i.isLt]
     simp
-  have hB : ∀ levelStepCount, WittVector.truncate (m + 1)
-      (truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) levelStepCount) =
-      ∑ i ∈ Finset.range (m + 1), ((((-1 : ℤ) ^ i * ((levelStepCount + i - 1).choose i : ℤ) : ℤ)) :
+  have hB : ∀ level22, WittVector.truncate (m + 1)
+      (truncatedInversePow (ι := ι) (φ := φ) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) level22) =
+      ∑ i ∈ Finset.range (m + 1), ((((-1 : ℤ) ^ i * ((level22 + i - 1).choose i : ℤ) : ℤ)) :
         TruncatedWittVector p (m + 1) _) * N ^ i := by
-    intro levelStepCount
+    intro level22
     simp only [truncatedInversePow, map_sum, map_mul, map_intCast, map_pow, hNSpec]
   rw [map_add, map_one, ← hNSpec]
-  induction levelStepCount with
+  induction level22 with
   | zero =>
     rw [hB, pow_zero, mul_one, Finset.sum_range_succ']
     simp
-  | succ levelStepCount ih =>
+  | succ level22 ih =>
     rw [hB] at ih ⊢
     have step := sum_mul_one_add_of_pow_eq_zero N m hN
-        (fun i => (-1 : ℤ) ^ i * ((levelStepCount + 1 + i - 1).choose i : ℤ))
-      (fun i => (-1 : ℤ) ^ i * ((levelStepCount + i - 1).choose i : ℤ)) (by simp) (fun i => signed_choose_succ_identity levelStepCount i)
+        (fun i => (-1 : ℤ) ^ i * ((level22 + 1 + i - 1).choose i : ℤ))
+      (fun i => (-1 : ℤ) ^ i * ((level22 + i - 1).choose i : ℤ)) (by simp) (fun i => signed_choose_succ_identity level22 i)
     beta_reduce at step
-    rw [pow_succ, mul_comm ((1 + N) ^ levelStepCount), ← mul_assoc, step, ih]
+    rw [pow_succ, mul_comm ((1 + N) ^ level22), ← mul_assoc, step, ih]
 
 end
 

@@ -37,19 +37,19 @@ private lemma wp_coordinates_short_curve_equation (Λ : PeriodPair) {z : ℂ} (h
   linear_combination h / 4
 
 theorem wp_torsion_of_uniformization : TorsionFromUniformization := by
-  intro hKeyLe Λ z n hΔ hz hnz
-  have hDiscNe5 : (shortWeierstrassModel (Λ.g₂ / 108) (Λ.g₃ / 216)).Δ ≠ 0 := by rw [short_model_discriminant2]; exact hΔ
+  intro hInput Λ z n hΔ hz hnz
+  have hDeltaNe : (shortWeierstrassModel (Λ.g₂ / 108) (Λ.g₃ / 216)).Δ ≠ 0 := by rw [short_model_discriminant2]; exact hΔ
   have heq := wp_coordinates_short_curve_equation Λ hz
-  have hns := (Affine.equation_iff_nonsingular_of_Δ_ne_zero hDiscNe5).mp heq
+  have hns := (Affine.equation_iff_nonsingular_of_Δ_ne_zero hDeltaNe).mp heq
   refine ⟨hns, ?_⟩
-  obtain ⟨φ, -, hKer, hx⟩ := hKeyLe _ Λ (is_compatible_period_pair_short_model Λ)
+  obtain ⟨φ, -, hPhiSpec, hx⟩ := hInput _ Λ (is_compatible_period_pair_short_model Λ)
   have hnφ : n • φ z = 0 := by
-    rw [← map_nsmul, hKer, nsmul_eq_mul]
+    rw [← map_nsmul, hPhiSpec, nsmul_eq_mul]
     exact hnz
   have hxz := hx z hz
   rw [short_curve_b_two_eq_zero, zero_div, sub_zero] at hxz
   cases hφ : φ z with
-  | zero => exact absurd ((hKer z).1 hφ) hz
+  | zero => exact absurd ((hPhiSpec z).1 hφ) hz
   | some x' y' h' =>
     rw [hφ] at hxz hnφ
     simp only [Affine.Point.xRep_some, Matrix.cons_val_zero] at hxz

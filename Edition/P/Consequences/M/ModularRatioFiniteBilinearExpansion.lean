@@ -137,17 +137,17 @@ private noncomputable def doubleCoeff (S : ModMatrix p → MvPowerSeries (Fin 2)
 theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdentities) (H : IsAdmissibleData t N₀ m₀ c F)
     (hp : 1000 ≤ p) (ht : t ≠ 0) {A : ℕ}
     (hA : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k, secondCuspOrder k c ψ m₀ N₀ ≤ A) :
-    ∃ (degreeBound3 : ModMatrix p → ℕ → ℍ → ℂ) (S : ModMatrix p → MvPowerSeries (Fin 2) (cyclotomicIntegers p))
+    ∃ (basicSection : ModMatrix p → ℕ → ℍ → ℂ) (S : ModMatrix p → MvPowerSeries (Fin 2) (cyclotomicIntegers p))
       (K r : ℕ) (e : Fin r ≃ {ψ : ModMatrix p // ψ.det = t} × Fin (K + 1)) (n : ℕ)
       (m : ModMatrix p → Fin r → Fin r → cyclotomicIntegers p) (R : ModMatrix p → ℍ → ℍ → ℂ), 0 < n ∧
       ∀ ψ : ModMatrix p, ψ.det = t → HasDoubleQExpansion A (modularRatio c ψ m₀ N₀) (S ψ) ∧
-        (∀ k, HasShiftedQExpansion p A (degreeBound3 ψ k) fun j =>
+        (∀ k, HasShiftedQExpansion p A (basicSection ψ k) fun j =>
           ((MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 j) (S ψ) :
             cyclotomicIntegers p) : ℂ)) ∧
-        (∀ (g : SL(2, ℤ)) (k : ℕ) τ, degreeBound3 (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
+        (∀ (g : SL(2, ℤ)) (k : ℕ) τ, basicSection (g.1.map ((↑) : ℤ → ZMod p) * ψ) k (g • τ) =
           if (k : ℤ) < firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
             firstCuspOrder c ψ m₀ N₀ then 0
-          else degreeBound3 ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
+          else basicSection ψ ((k : ℤ) - (firstCuspOrder c (g.1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀ -
             firstCuspOrder c ψ m₀ N₀)).toNat τ) ∧
         (∀ k l, MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 l) (S ψ) =
           MvPowerSeries.coeff (Finsupp.single 0 l + Finsupp.single 1 k) (S ψ.adjugate)) ∧
@@ -157,19 +157,19 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
             MvPowerSeries.coeff (Finsupp.single 0 ((e i').2 : ℕ) + Finsupp.single 1 l)
               (S (e i').1.1) =
           n * MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 l) (S ψ)) ∧
-        (∀ τ₁ τ₂, n * R ψ τ₁ τ₂ = ∑ i, ∑ i', (m ψ i i' : ℂ) * degreeBound3 (e i).1.1 (e i).2 τ₁ *
-          degreeBound3 (e i').1.1 (e i').2 τ₂) ∧
-        (∀ τ₁ τ₂ : ℍ, HasSum (fun k => degreeBound3 ψ k τ₂ * qParam p τ₁ ^ k) (qParam p τ₁ ^ A * R ψ τ₁ τ₂)) ∧
-        (∀ τ₁ τ₂ : ℍ, HasSum (fun l => degreeBound3 ψ.adjugate l τ₁ * qParam p τ₂ ^ l)
+        (∀ τ₁ τ₂, n * R ψ τ₁ τ₂ = ∑ i, ∑ i', (m ψ i i' : ℂ) * basicSection (e i).1.1 (e i).2 τ₁ *
+          basicSection (e i').1.1 (e i').2 τ₂) ∧
+        (∀ τ₁ τ₂ : ℍ, HasSum (fun k => basicSection ψ k τ₂ * qParam p τ₁ ^ k) (qParam p τ₁ ^ A * R ψ τ₁ τ₂)) ∧
+        (∀ τ₁ τ₂ : ℍ, HasSum (fun l => basicSection ψ.adjugate l τ₁ * qParam p τ₂ ^ l)
           (qParam p τ₂ ^ A * R ψ τ₁ τ₂)) ∧
         ∃ C : ℝ, ∀ τ₁ τ₂ : ℍ, C < τ₁.im * τ₂.im → modularJ τ₁ ≠ modularJ τ₂ →
           R ψ τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂ := by
   classical
-  obtain ⟨degreeBound3, S, hS⟩ := H.modularRatio_hasSum_qExpansion2 hp ht hA
-  have hExpansion28 : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k,
-      HasShiftedQExpansion p A (degreeBound3 ψ k) fun j => (doubleCoeff S ψ k j : ℂ) := fun ψ hψ => (hS ψ hψ).2.1
-  have hSlashInvariant : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)) k,
-      ∃ φ : ℕ → ℂ, HasShiftedQExpansion p A (fun τ => degreeBound3 ψ k (g • τ)) φ := by
+  obtain ⟨basicSection, S, hS⟩ := H.modularRatio_hasSum_qExpansion2 hp ht hA
+  have hFourierAll : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k,
+      HasShiftedQExpansion p A (basicSection ψ k) fun j => (doubleCoeff S ψ k j : ℂ) := fun ψ hψ => (hS ψ hψ).2.1
+  have hGTransform : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)) k,
+      ∃ φ : ℕ → ℂ, HasShiftedQExpansion p A (fun τ => basicSection ψ k (g • τ)) φ := by
     intro ψ hψ g k
     have hψ' : ((g⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ).det = t := det_map_SL_mul_eq_of_det g⁻¹ hψ
     have h := (hS _ hψ').2.2.1 g k
@@ -177,68 +177,68 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
     by_cases hk : (k : ℤ) < firstCuspOrder c ψ m₀ N₀ -
         firstCuspOrder c ((g⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀
     · refine ⟨fun _ => 0, ?_⟩
-      have h0 : (fun τ => degreeBound3 ψ k (g • τ)) = fun _ => (0 : ℂ) :=
+      have h0 : (fun τ => basicSection ψ k (g • τ)) = fun _ => (0 : ℂ) :=
         funext fun τ => by rw [h τ, ite_eq_left hk]
       rw [h0]
       exact ⟨mdifferentiable_const, fun τ => by simp⟩
-    · have h0 : (fun τ => degreeBound3 ψ k (g • τ)) = degreeBound3 ((g⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ)
+    · have h0 : (fun τ => basicSection ψ k (g • τ)) = basicSection ((g⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ)
           ((k : ℤ) - (firstCuspOrder c ψ m₀ N₀ -
             firstCuspOrder c ((g⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ) m₀ N₀)).toNat :=
         funext fun τ => by rw [h τ, ite_eq_right hk]
       rw [h0]
       exact ⟨_, (hS _ hψ').2.1 _⟩
-  have hLevelAux : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)),
-      g.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ k τ, degreeBound3 ψ k (g • τ) = degreeBound3 ψ k τ := by
+  have hGInvariant : ∀ ψ : ModMatrix p, ψ.det = t → ∀ (g : SL(2, ℤ)),
+      g.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ k τ, basicSection ψ k (g • τ) = basicSection ψ k τ := by
     intro ψ hψ g hg k τ
     have h := (hS ψ hψ).2.2.1 g k τ
     rw [hg, Matrix.one_mul, sub_self, ite_eq_right (by omega), sub_zero, Int.toNat_natCast] at h
     exact h
-  let f : {ψ : ModMatrix p // ψ.det = t} × ℕ → ℍ → ℂ := fun x => degreeBound3 x.1.1 x.2
+  let f : {ψ : ModMatrix p // ψ.det = t} × ℕ → ℍ → ℂ := fun x => basicSection x.1.1 x.2
   have hfin : FiniteDimensional ℂ (Submodule.span ℂ (Set.range f)) :=
-    finite_dimensional_span_of_cusp_bound (p := p) f A (fun x g => hSlashInvariant x.1.1 x.1.2 g x.2)
-      (fun x g hg τ => hLevelAux x.1.1 x.1.2 g hg x.2 τ)
-  obtain ⟨B, hSubBase, hSpanEq17, hIndepB4⟩ := exists_linearIndependent ℂ (Set.range f)
-  have hFinite6 : B.Finite := by
+    finite_dimensional_span_of_cusp_bound (p := p) f A (fun x g => hGTransform x.1.1 x.1.2 g x.2)
+      (fun x g hg τ => hGInvariant x.1.1 x.1.2 g hg x.2 τ)
+  obtain ⟨B, hSubBase, hSpanEq, hIndepB⟩ := exists_linearIndependent ℂ (Set.range f)
+  have hBFinite : B.Finite := by
     have hli : LinearIndependent ℂ (fun x : B => (⟨x.1, Submodule.subset_span (hSubBase x.2)⟩ :
         Submodule.span ℂ (Set.range f))) :=
-      LinearIndependent.of_comp (Submodule.span ℂ (Set.range f)).subtype hIndepB4
+      LinearIndependent.of_comp (Submodule.span ℂ (Set.range f)).subtype hIndepB
     exact Set.finite_coe_iff.mp hli.finite
-  have hSurjB : ∀ a ∈ B, ∃ x, f x = a := fun a ha => hSubBase ha
-  choose idx hidx using hSurjB
-  set K : ℕ := hFinite6.toFinset.sup fun a => if h : a ∈ B then (idx a h).2 else 0 with hKDef
+  have hBMemRange : ∀ a ∈ B, ∃ x, f x = a := fun a ha => hSubBase ha
+  choose idx hidx using hBMemRange
+  set K : ℕ := hBFinite.toFinset.sup fun a => if h : a ∈ B then (idx a h).2 else 0 with hKDef
   have hK : ∀ a (h : a ∈ B), (idx a h).2 ≤ K := by
     intro a h
     have h1 := Finset.le_sup (f := fun a => if h : a ∈ B then (idx a h).2 else 0)
-      (hFinite6.mem_toFinset.mpr h)
+      (hBFinite.mem_toFinset.mpr h)
     simpa [h] using h1
   let e : Fin (Fintype.card ({ψ : ModMatrix p // ψ.det = t} × Fin (K + 1))) ≃
       {ψ : ModMatrix p // ψ.det = t} × Fin (K + 1) := (Fintype.equivFin _).symm
   let b : Fin (Fintype.card ({ψ : ModMatrix p // ψ.det = t} × Fin (K + 1))) → ℍ → ℂ :=
-    fun i => degreeBound3 (e i).1.1 (e i).2
+    fun i => basicSection (e i).1.1 (e i).2
   let β : Fin (Fintype.card ({ψ : ModMatrix p // ψ.det = t} × Fin (K + 1))) → ℕ → cyclotomicIntegers p :=
     fun i j => doubleCoeff S (e i).1.1 (e i).2 j
   have hb : ∀ i, HasShiftedQExpansion p A (b i) fun j => (β i j : ℂ) :=
-    fun i => hExpansion28 _ (e i).1.2 _
-  have hSpan : ∀ x, f x ∈ Submodule.span ℂ (Set.range b) := by
+    fun i => hFourierAll _ (e i).1.2 _
+  have hMemSpan : ∀ x, f x ∈ Submodule.span ℂ (Set.range b) := by
     intro x
-    have hx : f x ∈ Submodule.span ℂ B := hSpanEq17 ▸ Submodule.subset_span (Set.mem_range_self x)
+    have hx : f x ∈ Submodule.span ℂ B := hSpanEq ▸ Submodule.subset_span (Set.mem_range_self x)
     refine Submodule.span_le.mpr (fun a ha => ?_) hx
     refine Submodule.subset_span ⟨e.symm ((idx a ha).1,
       ⟨(idx a ha).2, Nat.lt_succ_of_le (hK a ha)⟩), ?_⟩
     simp only [b, Equiv.apply_symm_apply]
     exact hidx a ha
-  have hAction4 : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k, (fun l => (doubleCoeff S ψ k l : ℂ)) ∈
+  have hEntryMem : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k, (fun l => (doubleCoeff S ψ k l : ℂ)) ∈
       Submodule.span ℂ (Set.range fun i l => (β i l : ℂ)) :=
-    fun ψ hψ k => q_coeff_mem_span_of_mem_span hb (hExpansion28 ψ hψ k) (hSpan (⟨ψ, hψ⟩, k))
+    fun ψ hψ k => q_coeff_mem_span_of_mem_span hb (hFourierAll ψ hψ k) (hMemSpan (⟨ψ, hψ⟩, k))
   have hswap : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k l,
       doubleCoeff S ψ k l = doubleCoeff S ψ.adjugate l k := by
     intro ψ hψ k l
-    have hPsiSpec2 : ψ.adjugate.det = t := det_adjugate_eq_of_det hψ
+    have hAdjDet : ψ.adjugate.det = t := det_adjugate_eq_of_det hψ
     let E : (Fin 2 →₀ ℕ) ≃ (Fin 2 →₀ ℕ) := Finsupp.domCongr (Equiv.swap (0 : Fin 2) 1) |>.toEquiv
     let S' : MvPowerSeries (Fin 2) (cyclotomicIntegers p) := fun x =>
       MvPowerSeries.coeff (E x) (S ψ.adjugate)
     have hS' : HasDoubleQExpansion A (modularRatio c ψ m₀ N₀) S' := by
-      obtain ⟨Y, hY⟩ := (hS _ hPsiSpec2).1
+      obtain ⟨Y, hY⟩ := (hS _ hAdjDet).1
       refine ⟨Y, fun τ₁ τ₂ h₁ h₂ hj => ?_⟩
       have h := hY τ₂ τ₁ h₂ h₁ (Ne.symm hj)
       rw [← H.modularRatio_adjugate_swap hF hψ τ₁ τ₂, mul_comm (qParam p τ₂)] at h
@@ -260,10 +260,10 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
   have hcol : ∀ ψ : ModMatrix p, ψ.det = t → ∀ l, (fun k => (doubleCoeff S ψ k l : ℂ)) ∈
       Submodule.span ℂ (Set.range fun i k => (β i k : ℂ)) := by
     intro ψ hψ l
-    have h := hAction4 ψ.adjugate (det_adjugate_eq_of_det hψ) l
+    have h := hEntryMem ψ.adjugate (det_adjugate_eq_of_det hψ) l
     simpa only [hswap ψ hψ] using h
   obtain ⟨n, hn, m, hm⟩ := exists_uniform_tensor_denominator β
-    (fun x : {ψ : ModMatrix p // ψ.det = t} => doubleCoeff S x.1) (fun x k => hAction4 x.1 x.2 k)
+    (fun x : {ψ : ModMatrix p // ψ.det = t} => doubleCoeff S x.1) (fun x k => hEntryMem x.1 x.2 k)
     (fun x l => hcol x.1 x.2 l)
   let m' : ModMatrix p → Fin _ → Fin _ → cyclotomicIntegers p :=
     fun ψ => if h : ψ.det = t then m ⟨ψ, h⟩ else 0
@@ -272,7 +272,7 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
     intro ψ hψ k l
     simp only [m', dite_eq_left hψ]
     exact hm ⟨ψ, hψ⟩ k l
-  have hMeas : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k l,
+  have hBilinearSum : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k l,
       ∑ i, ∑ i', (m' ψ i i' : ℂ) * β i k * β i' l = n * (doubleCoeff S ψ k l : ℂ) := by
     intro ψ hψ k l
     have h := congrArg (fun x : cyclotomicIntegers p => (x : ℂ)) (hm' ψ hψ k l)
@@ -280,9 +280,9 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
     exact h
   let R : ModMatrix p → ℍ → ℍ → ℂ := fun ψ τ₁ τ₂ =>
     (n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * b i τ₁ * b i' τ₂
-  have hnNonneg : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hShiftK : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k τ,
-      (n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * β i k * b i' τ = degreeBound3 ψ k τ := by
+  have hNNeZero : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hLeftSum : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k τ,
+      (n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * β i k * b i' τ = basicSection ψ k τ := by
     intro ψ hψ k τ
     have h1 := (has_sum_bilinear_right hb (fun i i' => (m' ψ i i' : ℂ)) (fun i => (β i k : ℂ))
       τ).mul_left (n : ℂ)⁻¹
@@ -290,12 +290,12 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
         (qParam p τ ^ A * ((n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * β i k * b i' τ)) := by
       convert h1 using 1
       · funext l
-        rw [hMeas ψ hψ k l]
+        rw [hBilinearSum ψ hψ k l]
         field_simp
       · ring
-    exact mul_left_cancel₀ (pow_ne_zero _ (qParam_ne_zero _)) (h3.unique ((hExpansion28 ψ hψ k).2 τ))
-  have hShiftL : ∀ ψ : ModMatrix p, ψ.det = t → ∀ l τ,
-      (n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * b i τ * β i' l = degreeBound3 ψ.adjugate l τ := by
+    exact mul_left_cancel₀ (pow_ne_zero _ (qParam_ne_zero _)) (h3.unique ((hFourierAll ψ hψ k).2 τ))
+  have hRightSum : ∀ ψ : ModMatrix p, ψ.det = t → ∀ l τ,
+      (n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * b i τ * β i' l = basicSection ψ.adjugate l τ := by
     intro ψ hψ l τ
     have h1 := (has_sum_bilinear_left hb (fun i i' => (m' ψ i i' : ℂ)) (fun i' => (β i' l : ℂ))
       τ).mul_left (n : ℂ)⁻¹
@@ -303,65 +303,65 @@ theorem IsAdmissibleData.modularRatio_double_qExpansion (hF : MatrixFourierIdent
         (qParam p τ ^ A * ((n : ℂ)⁻¹ * ∑ i, ∑ i', (m' ψ i i' : ℂ) * b i τ * β i' l)) := by
       convert h1 using 1
       · funext k
-        rw [← hswap ψ hψ k l, hMeas ψ hψ k l]
+        rw [← hswap ψ hψ k l, hBilinearSum ψ hψ k l]
         field_simp
       · ring
     exact mul_left_cancel₀ (pow_ne_zero _ (qParam_ne_zero _))
-      (h3.unique ((hExpansion28 _ (det_adjugate_eq_of_det hψ) l).2 τ))
-  have hPairEq6 : ∀ ψ : ModMatrix p, ψ.det = t → ∀ τ₁ τ₂ : ℍ,
-      HasSum (fun k => degreeBound3 ψ k τ₂ * qParam p τ₁ ^ k) (qParam p τ₁ ^ A * R ψ τ₁ τ₂) := by
+      (h3.unique ((hFourierAll _ (det_adjugate_eq_of_det hψ) l).2 τ))
+  have hRelation2 : ∀ ψ : ModMatrix p, ψ.det = t → ∀ τ₁ τ₂ : ℍ,
+      HasSum (fun k => basicSection ψ k τ₂ * qParam p τ₁ ^ k) (qParam p τ₁ ^ A * R ψ τ₁ τ₂) := by
     intro ψ hψ τ₁ τ₂
     have h := (has_sum_bilinear_left hb (fun i i' => (m' ψ i i' : ℂ)) (fun i' => b i' τ₂) τ₁).mul_left
       (n : ℂ)⁻¹
     convert h using 1
     · funext k
-      rw [← hShiftK ψ hψ k τ₂]
+      rw [← hLeftSum ψ hψ k τ₂]
       ring
     · simp only [R]
       ring
-  have hPairBound10 : ∀ ψ : ModMatrix p, ψ.det = t → ∀ τ₁ τ₂ : ℍ,
-      HasSum (fun l => degreeBound3 ψ.adjugate l τ₁ * qParam p τ₂ ^ l) (qParam p τ₂ ^ A * R ψ τ₁ τ₂) := by
+  have hRelation : ∀ ψ : ModMatrix p, ψ.det = t → ∀ τ₁ τ₂ : ℍ,
+      HasSum (fun l => basicSection ψ.adjugate l τ₁ * qParam p τ₂ ^ l) (qParam p τ₂ ^ A * R ψ τ₁ τ₂) := by
     intro ψ hψ τ₁ τ₂
     have h := (has_sum_bilinear_right hb (fun i i' => (m' ψ i i' : ℂ)) (fun i => b i τ₁) τ₂).mul_left
       (n : ℂ)⁻¹
     convert h using 1
     · funext l
-      rw [← hShiftL ψ hψ l τ₁]
+      rw [← hRightSum ψ hψ l τ₁]
       ring
     · simp only [R]
       ring
-  have hApproxDist : ∀ ψ : ModMatrix p, ψ.det = t → ∃ Y : ℝ, ∀ τ₁ τ₂ : ℍ, Y < τ₁.im → Y < τ₂.im →
+  have hEventual : ∀ ψ : ModMatrix p, ψ.det = t → ∃ Y : ℝ, ∀ τ₁ τ₂ : ℍ, Y < τ₁.im → Y < τ₂.im →
       modularJ τ₁ ≠ modularJ τ₂ → R ψ τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂ := by
     intro ψ hψ
     obtain ⟨Y, hY⟩ := (hS ψ hψ).1
     refine ⟨Y, fun τ₁ τ₂ h₁ h₂ hj => ?_⟩
     have h := (natPairEquivFinsupp.hasSum_iff.mpr (hY τ₁ τ₂ h₁ h₂ hj)).prod_fiberwise
-      (g := fun k => qParam p τ₁ ^ k * (qParam p τ₂ ^ A * degreeBound3 ψ k τ₂)) (fun k => by
-        have h0 := ((hExpansion28 ψ hψ k).2 τ₂).mul_left (qParam p τ₁ ^ k)
+      (g := fun k => qParam p τ₁ ^ k * (qParam p τ₂ ^ A * basicSection ψ k τ₂)) (fun k => by
+        have h0 := ((hFourierAll ψ hψ k).2 τ₂).mul_left (qParam p τ₁ ^ k)
         convert h0 using 1
         funext l
         simp only [Function.comp_apply, natPairEquivFinsupp_apply, doubleCoeff, Finsupp.add_apply,
           Finsupp.single_apply]
         simp
         ring)
-    have h' := (hPairEq6 ψ hψ τ₁ τ₂).mul_left (qParam p τ₂ ^ A)
-    have hWitness := h.unique (by convert h' using 1; funext k; ring)
+    have h' := (hRelation2 ψ hψ τ₁ τ₂).mul_left (qParam p τ₂ ^ A)
+    have hUnique := h.unique (by convert h' using 1; funext k; ring)
     have hq : (qParam p τ₁ * qParam p τ₂) ^ A ≠ 0 :=
       pow_ne_zero _ (mul_ne_zero (qParam_ne_zero _) (qParam_ne_zero _))
     refine mul_left_cancel₀ hq ?_
-    rw [hWitness]
+    rw [hUnique]
     ring
-  have hMulLe : ∀ ψ : ModMatrix p, (∀ τ₂, MDiff fun τ₁ => R ψ τ₁ τ₂) ∧ ∀ τ₁, MDiff (R ψ τ₁) := by
+  have hMDiff : ∀ ψ : ModMatrix p, (∀ τ₂, MDiff fun τ₁ => R ψ τ₁ τ₂) ∧ ∀ τ₁, MDiff (R ψ τ₁) := by
     intro ψ
     refine ⟨fun τ₂ => ?_, fun τ₁ => ?_⟩
     · exact mdifferentiable_const.mul (mdifferentiable_double_sum fun i i' =>
         (mdifferentiable_const.mul (hb i).1).mul mdifferentiable_const)
     · exact mdifferentiable_const.mul (mdifferentiable_double_sum fun i i' =>
         mdifferentiable_const.mul (hb i').1)
-  refine ⟨degreeBound3, S, K, _, e, n, m', R, hn, fun ψ hψ => ⟨(hS ψ hψ).1, (hS ψ hψ).2.1, (hS ψ hψ).2.2.1,
-    hswap ψ hψ, hm' ψ hψ, fun τ₁ τ₂ => ?_, hPairEq6 ψ hψ, hPairBound10 ψ hψ,
-    H.eq_modularRatio_of_large_im_product hψ (hMulLe ψ).1 (hMulLe ψ).2 (hApproxDist ψ hψ)⟩⟩
-  exact mul_inv_cancel_left₀ hnNonneg _
+  refine ⟨basicSection, S, K, _, e, n, m', R, hn, fun ψ hψ => ⟨(hS ψ hψ).1, (hS ψ hψ).2.1, (hS ψ hψ).2.2.1,
+    hswap ψ hψ, hm' ψ hψ, fun τ₁ τ₂ => ?_, hRelation2 ψ hψ, hRelation ψ hψ,
+    H.eq_modularRatio_of_large_im_product hψ (hMDiff ψ).1 (hMDiff ψ).2 (hEventual ψ hψ)⟩⟩
+  exact mul_inv_cancel_left₀ hNNeZero _
 
 theorem IsAdmissibleData.modularRatio_eq_bilinear_sum (hF : MatrixFourierIdentities) (H : IsAdmissibleData t N₀ m₀ c F) (hp : 1000 ≤ p)
     (ht : t ≠ 0) {A : ℕ} (hA : ∀ ψ : ModMatrix p, ψ.det = t → ∀ k, secondCuspOrder k c ψ m₀ N₀ ≤ A) :
@@ -371,8 +371,8 @@ theorem IsAdmissibleData.modularRatio_eq_bilinear_sum (hF : MatrixFourierIdentit
       (∀ ψ τ₁ τ₂, ψ.det = t → n * R ψ τ₁ τ₂ = ∑ i, ∑ i', m ψ i i' * b i τ₁ * b i' τ₂) ∧
       ∀ ψ : ModMatrix p, ψ.det = t → ∃ C : ℝ, ∀ τ₁ τ₂ : ℍ, C < τ₁.im * τ₂.im → modularJ τ₁ ≠ modularJ τ₂ →
         R ψ τ₁ τ₂ = modularRatio c ψ m₀ N₀ τ₁ τ₂ := by
-  obtain ⟨degreeBound3, S, K, r, e, n, m, R, hn, h⟩ := H.modularRatio_double_qExpansion hF hp ht hA
-  refine ⟨r, fun i => degreeBound3 (e i).1.1 (e i).2, fun i j =>
+  obtain ⟨basicSection, S, K, r, e, n, m, R, hn, h⟩ := H.modularRatio_double_qExpansion hF hp ht hA
+  refine ⟨r, fun i => basicSection (e i).1.1 (e i).2, fun i j =>
     MvPowerSeries.coeff (Finsupp.single 0 ((e i).2 : ℕ) + Finsupp.single 1 j) (S (e i).1.1),
     n, m, R,
     hn, fun i => (h _ (e i).1.2).2.1 _, fun ψ τ₁ τ₂ hψ => (h ψ hψ).2.2.2.2.2.1 τ₁ τ₂,

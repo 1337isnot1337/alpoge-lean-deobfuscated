@@ -80,12 +80,12 @@ private lemma model_exists_over_left_generators {a n : ℕ} (Y : Fin a ⊕ Fin n
     (hgen : (gen fun o : Option _ => o.elim ϑ Y) = ⊤) : Nonempty (ImportedModel (gen (Y ∘ Sum.inl)) K) := by
   classical
   set t : K := if ϑ = 0 then 1 else ϑ with ht
-  have hPos12 : t ≠ 0 := by rw [ht]; split_ifs with h; exacts [one_ne_zero, h]
+  have htNe : t ≠ 0 := by rw [ht]; split_ifs with h; exacts [one_ne_zero, h]
   refine ⟨⟨n + 1, Fin.cons 1 (Fin.cons t (Y ∘ Sum.inr)), rfl, ?_, ?_⟩⟩
   · intro b
     refine Fin.cases one_ne_zero (fun b => ?_) b
     refine Fin.cases ?_ (fun i => ?_) b
-    · simpa using hPos12
+    · simpa using htNe
     · simpa using hY.ne_zero (Sum.inr i)
   · rw [eq_top_iff]
     intro w _
@@ -108,7 +108,7 @@ private lemma model_exists_over_left_generators {a n : ℕ} (Y : Fin a ⊕ Fin n
     exact hle hw
 
 private lemma gen_eq_top_of_fraction_representation {a N : ℕ} (y : Fin a → K) (z : Fin N → K)
-    (hAlgebraic : ∀ w : K, ∃ p q : K, p ∈ Algebra.adjoin (gen y) (Set.range z) ∧
+    (hFractionRepresentation2 : ∀ w : K, ∃ p q : K, p ∈ Algebra.adjoin (gen y) (Set.range z) ∧
       q ∈ Algebra.adjoin (gen y) (Set.range z) ∧ q ≠ 0 ∧ w = p / q) :
     gen (Sum.elim y z) = ⊤ := by
   have hy : gen y ≤ gen (Sum.elim y z) :=
@@ -125,23 +125,23 @@ private lemma gen_eq_top_of_fraction_representation {a N : ℕ} (y : Fin a → K
     | mul x w _ _ hx hw => exact mul_mem hx hw
   rw [eq_top_iff]
   intro w _
-  obtain ⟨p, q, hp, hq, -, rfl⟩ := hAlgebraic w
+  obtain ⟨p, q, hp, hq, -, rfl⟩ := hFractionRepresentation2 w
   exact div_mem (hsub p hp) (hsub q hq)
 
 omit [CharZero K] in
 private lemma exists_inv_mem_of_sum_mul_eq_one {k : Type} [Field k] [Algebra k K] (A : Subalgebra k K)
-    (O : ValuationSubring K) (hInO : ∀ x ∈ A, x ∈ O) {ι : Type} (s : Finset ι) (f c : ι → A)
+    (O : ValuationSubring K) (hASubsetO : ∀ x ∈ A, x ∈ O) {ι : Type} (s : Finset ι) (f c : ι → A)
     (h1 : ∑ i ∈ s, c i * f i = 1) : ∃ i ∈ s, ((f i : A) : K)⁻¹ ∈ O := by
   by_contra hNonzero
   push Not at hNonzero
   have hlt : ∀ i ∈ s, O.valuation ((c i : K) * (f i : K)) < 1 := by
     intro i hi
-    have hf : O.valuation (f i : K) ≤ 1 := (O.valuation_le_one_iff _).2 (hInO _ (f i).2)
-    have hc : O.valuation (c i : K) ≤ 1 := (O.valuation_le_one_iff _).2 (hInO _ (c i).2)
+    have hf : O.valuation (f i : K) ≤ 1 := (O.valuation_le_one_iff _).2 (hASubsetO _ (f i).2)
+    have hc : O.valuation (c i : K) ≤ 1 := (O.valuation_le_one_iff _).2 (hASubsetO _ (c i).2)
     have hf1 : O.valuation (f i : K) ≠ 1 := by
-      intro hFirst
+      intro hAbsurd
       apply hNonzero i hi
-      rw [← O.valuation_le_one_iff, map_inv₀, hFirst, inv_one]
+      rw [← O.valuation_le_one_iff, map_inv₀, hAbsurd, inv_one]
     rw [map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' hc) (lt_of_le_of_ne hf hf1)
   have hsum := Valuation.map_sum_lt O.valuation one_ne_zero hlt
@@ -153,7 +153,7 @@ private lemma exists_inv_mem_of_sum_mul_eq_one {k : Type} [Field k] [Algebra k K
 
 private lemma finite_jacobian_cover_of_algebra (hIndexJ : JacobianMinorAtRegularMaximal)
     (hE : JacobianChartOfNonzeroMinor) {a n : ℕ} (y : Fin a → K) (A : Subalgebra (gen y) K)
-    (hA : IsRegularAffineChart n A) (hStepError : HasTrdeg2 (gen y) K n) :
+    (hA : IsRegularAffineChart n A) (hLeftGenerators : HasTrdeg2 (gen y) K n) :
     ∃ (I : ℕ) (B : Fin I → JacobianChart y n), ∀ O : ValuationSubring K, (∀ c ∈ gen y, c ∈ O) →
       (∀ x ∈ A, x ∈ O) → ∃ i, ∀ l, (B i).x l ∈ O := by
   classical
@@ -167,14 +167,14 @@ private lemma finite_jacobian_cover_of_algebra (hIndexJ : JacobianMinorAtRegular
     · intro hw
       obtain ⟨i, hi⟩ := List.get_of_mem (Finset.mem_toList.2 hw)
       exact ⟨i, hi⟩
-  have hAnalyticAux : Algebra.adjoin (gen y) (Set.range z) = A := by rw [hrange, hs]
-  have hzFirstAux : ∀ i, z i ∈ A := fun i => hAnalyticAux ▸ Algebra.subset_adjoin ⟨i, rfl⟩
-  set a' : Fin s.toList.length → A := fun i => ⟨z i, hzFirstAux i⟩ with haPrimeDef
+  have hAdjoinEq : Algebra.adjoin (gen y) (Set.range z) = A := by rw [hrange, hs]
+  have hzMem : ∀ i, z i ∈ A := fun i => hAdjoinEq ▸ Algebra.subset_adjoin ⟨i, rfl⟩
+  set a' : Fin s.toList.length → A := fun i => ⟨z i, hzMem i⟩ with haPrimeDef
   have ha' : Algebra.adjoin (gen y) (Set.range a') = ⊤ := by
     apply Subalgebra.map_injective (f := A.val) Subtype.val_injective
     rw [AlgHom.map_adjoin, Algebra.map_top, Subalgebra.range_val, ← Set.range_comp]
-    exact hAnalyticAux
-  have htop : gen (Sum.elim y z) = ⊤ := gen_eq_top_of_fraction_representation y z (by rw [hAnalyticAux]; exact hA.2.1)
+    exact hAdjoinEq
+  have htop : gen (Sum.elim y z) = ⊤ := gen_eq_top_of_fraction_representation y z (by rw [hAdjoinEq]; exact hA.2.1)
   have hcoe : ∀ p : MvPolynomial (Fin s.toList.length) (gen y),
       ((aeval a' p : A) : K) = aeval z p :=
     fun p => MvPolynomial.comp_aeval_apply a' A.val p
@@ -182,39 +182,39 @@ private lemma finite_jacobian_cover_of_algebra (hIndexJ : JacobianMinorAtRegular
       ∀ O : ValuationSubring K, (∀ c ∈ gen y, c ∈ O) → (∀ i, z i ∈ O) → (f : K)⁻¹ ∈ O →
         ∀ l, B.x l ∈ O := by
     rintro ⟨m, hm⟩
-    obtain ⟨g, e, hg, hdm⟩ := hIndexJ (gen y) K n s.toList.length A a' ha' hStepError hA.2.1 m
+    obtain ⟨g, e, hg, hdm⟩ := hIndexJ (gen y) K n s.toList.length A a' ha' hLeftGenerators hA.2.1 m
       (hA.2.2.1 ⟨m, hm.isPrime⟩)
     have hg' : ∀ i, aeval z (g i) = 0 := fun i => by rw [← hcoe, hg i]; rfl
-    have hdNonneg : aeval z (Matrix.of fun i j => pderiv (e j) (g i)).det ≠ 0 := by
+    have hJacobianNe : aeval z (Matrix.of fun i j => pderiv (e j) (g i)).det ≠ 0 := by
       rw [← hcoe]
       intro h0
       apply hdm
       rw [show aeval a' (Matrix.of fun i j => pderiv (e j) (g i)).det = 0 from Subtype.ext h0]
       exact m.zero_mem
-    obtain ⟨B, hB⟩ := hE K a n s.toList.length y z htop g e hg' hdNonneg
+    obtain ⟨B, hB⟩ := hE K a n s.toList.length y z htop g e hg' hJacobianNe
     exact ⟨_, B, hdm, fun O hy hz hinv => hB O hy hz (by rw [← hcoe]; exact hinv)⟩
   choose f B hfm hB using hloc
-  have hSpan : Ideal.span (Set.range f) = ⊤ := by
+  have hSpanTop : Ideal.span (Set.range f) = ⊤ := by
     by_contra hNonzero
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hNonzero
     exact hfm ⟨m, hm⟩ (hle (Ideal.subset_span ⟨⟨m, hm⟩, rfl⟩))
-  have h1 : (1 : A) ∈ Ideal.span (Set.range f) := by rw [hSpan]; trivial
+  have h1 : (1 : A) ∈ Ideal.span (Set.range f) := by rw [hSpanTop]; trivial
   obtain ⟨c, hc⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).1 h1
   refine ⟨c.support.card, fun t => B (c.support.equivFin.symm t), ?_⟩
-  intro O hY5 hInO
-  obtain ⟨i, hi, hinv⟩ := exists_inv_mem_of_sum_mul_eq_one A O hInO c.support f c (by
+  intro O hO2 hASubsetO
+  obtain ⟨i, hi, hinv⟩ := exists_inv_mem_of_sum_mul_eq_one A O hASubsetO c.support f c (by
     rw [← hc, Finsupp.sum]; simp [smul_eq_mul])
   refine ⟨c.support.equivFin ⟨i, hi⟩, ?_⟩
   beta_reduce
   rw [Equiv.symm_apply_apply]
-  exact hB i O hY5 (fun j => hInO _ (hzFirstAux j)) hinv
+  exact hB i O hO2 (fun j => hASubsetO _ (hzMem j)) hinv
 
 theorem jacobian_chart_cover_reduction : AtlasExistenceOfJacobianCriteria := by
   intro hIndexJ hE hC K _ _ a n Y ϑ hY hTheta13 hgen
-  have hStepError := trdeg_over_left_generators Y ϑ hY hTheta13 hgen
-  obtain ⟨J, A, hA, hcov⟩ := hC (gen (Y ∘ Sum.inl)) K n hStepError (model_exists_over_left_generators Y ϑ hY hgen)
+  have hLeftGenerators := trdeg_over_left_generators Y ϑ hY hTheta13 hgen
+  obtain ⟨J, A, hA, hcov⟩ := hC (gen (Y ∘ Sum.inl)) K n hLeftGenerators (model_exists_over_left_generators Y ϑ hY hgen)
   choose I B hB using fun j =>
-    finite_jacobian_cover_of_algebra hIndexJ hE (Y ∘ Sum.inl) (A j) (hA j) hStepError
+    finite_jacobian_cover_of_algebra hIndexJ hE (Y ∘ Sum.inl) (A j) (hA j) hLeftGenerators
   refine ⟨∑ j, I j, fun t => B (finSigmaFinEquiv.symm t).1 (finSigmaFinEquiv.symm t).2, ?_⟩
   intro O hO
   obtain ⟨j, hj⟩ := hcov O fun c => hO c c.2

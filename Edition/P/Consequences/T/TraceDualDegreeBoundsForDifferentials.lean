@@ -74,26 +74,26 @@ private theorem mem_span_of_regular_differential {ω : Ω[K⁄k]} (hω : ω ∈ 
     ω ∈ Submodule.span k {r | ∃ c ∈ O, ∃ u ∈ O, r = c • KaehlerDifferential.D k K u} :=
   Submodule.mem_iInf _ |>.1 (Submodule.mem_iInf _ |>.1 hω O) hO
 
-private theorem trace_mem_degree_lt_of_regular [CharZero k] (hDual : TraceDualCriterion) {t s b : K} {N : ℕ}
+private theorem trace_mem_degree_lt_of_regular [CharZero k] (hTraceCrit : TraceDualCriterion) {t s b : K} {N : ℕ}
     (ht : Transcendental k t) [FiniteDimensional k⟮t⟯ K]
     (hs : s • KaehlerDifferential.D k K t ∈ regularDifferentials k K)
     (hb : IsIntegral (Algebra.adjoin k {t}) b)
-    (hbAux : IsIntegral (Algebra.adjoin k {t⁻¹}) (b / t ^ N)) :
+    (hIntegral97 : IsIntegral (Algebra.adjoin k {t⁻¹}) (b / t ^ N)) :
     (Algebra.trace k⟮t⟯ K (s * b) : K) ∈ (degreeLT k N).map (aeval t).toLinearMap := by
-  have hPos12 := ne_zero_of_transcendental ht
+  have hTInv := ne_zero_of_transcendental ht
   have hfd : FiniteDimensional k⟮t⁻¹⟯ K := (adjoin_inv_eq_adjoin2 (k := k) t) ▸ ‹FiniteDimensional k⟮t⟯ K›
   have hD : s • KaehlerDifferential.D k K t =
       (-(s * t ^ 2)) • KaehlerDifferential.D k K t⁻¹ := by
-    rw [(KaehlerDifferential.D k K).leibniz_of_mul_eq_one (mul_inv_cancel₀ hPos12), smul_smul,
+    rw [(KaehlerDifferential.D k K).leibniz_of_mul_eq_one (mul_inv_cancel₀ hTInv), smul_smul,
       mul_neg]
   obtain ⟨p, hp⟩ : ∃ p : k[X], aeval t p = (Algebra.trace k⟮t⟯ K (s * b) : K) := by
-    have h := (hDual k K t s ht ‹_›).1
+    have h := (hTraceCrit k K t s ht ‹_›).1
       (fun O hO _ => mem_span_of_regular_differential hs O hO) b hb
     rwa [Algebra.adjoin_singleton_eq_range_aeval] at h
   obtain ⟨q, hq⟩ : ∃ q : k[X],
       aeval t⁻¹ q = (Algebra.trace k⟮t⁻¹⟯ K (-(s * t ^ 2) * (b / t ^ N)) : K) := by
-    have h := (hDual k K t⁻¹ _ (transcendental_inv ht) hfd).1
-      (fun O hO _ => hD ▸ mem_span_of_regular_differential hs O hO) _ hbAux
+    have h := (hTraceCrit k K t⁻¹ _ (transcendental_inv ht) hfd).1
+      (fun O hO _ => hD ▸ mem_span_of_regular_differential hs O hO) _ hIntegral97
     rwa [Algebra.adjoin_singleton_eq_range_aeval] at h
   have hc : -(s * t ^ 2) * (b / t ^ N) =
       (-(AdjoinSimple.gen k t ^ 2 / AdjoinSimple.gen k t ^ N) : k⟮t⟯) • (s * b) := by
@@ -106,13 +106,13 @@ private theorem trace_mem_degree_lt_of_regular [CharZero k] (hDual : TraceDualCr
       IntermediateField.coe_mul, hp]
     simp only [IntermediateField.coe_neg, IntermediateField.coe_div, IntermediateField.coe_pow,
       AdjoinSimple.coe_gen]
-  have hdeg := nat_degree_le_of_aeval_inv_eq ht (p := p * X ^ 2) (q := -q) (D := N) (by
+  have hApplied := nat_degree_le_of_aeval_inv_eq ht (p := p * X ^ 2) (q := -q) (D := N) (by
     rw [map_mul, map_pow, aeval_X, map_neg, key]
     field_simp)
   refine ⟨p, mem_degreeLT.2 ?_, hp⟩
   by_cases hp0 : p = 0
   · simp [hp0]
-  rw [natDegree_mul hp0 (pow_ne_zero 2 X_ne_zero), natDegree_X_pow] at hdeg
+  rw [natDegree_mul hp0 (pow_ne_zero 2 X_ne_zero), natDegree_X_pow] at hApplied
   rw [degree_eq_natDegree hp0]
   exact_mod_cast (by omega : p.natDegree < N)
 
@@ -130,7 +130,7 @@ private theorem eq_zero_of_trace_basis_zero [CharZero k] {t s : K} {ι : Type} {
     simpa [Algebra.traceForm_apply] using LinearMap.congr_fun hle y
 
 theorem trace_dual_bound_assembly : GenusBoundReduction := by
-  intro hDual hForms k K _ _ _ _ t ι _ b N ht hSpan hint hIntegral29
+  intro hTraceCrit hForms k K _ _ _ _ t ι _ b N ht hSpan hint hIntegral
   classical
   have : FiniteDimensional k⟮t⟯ K :=
     ⟨⟨Finset.univ.image b, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, hSpan]⟩⟩
@@ -144,7 +144,7 @@ theorem trace_dual_bound_assembly : GenusBoundReduction := by
   have hW : finrank k W ≤ N := (Submodule.finrank_map_le _ _).trans
     ((degreeLTEquiv k N).finrank_eq.trans (Module.finrank_fin_fun k)).le
   have hmaps (s : V) (i : ι) : Φ s i ∈ W :=
-    trace_mem_degree_lt_of_regular hDual ht s.2 (hint i) (hIntegral29 i)
+    trace_mem_degree_lt_of_regular hTraceCrit ht s.2 (hint i) (hIntegral i)
   let Ψ : V →ₗ[k] ι → W := LinearMap.pi fun i =>
     ((LinearMap.proj i).comp (Φ.comp V.subtype)).codRestrict W fun s => hmaps s i
   have hΨ : Function.Injective Ψ := by

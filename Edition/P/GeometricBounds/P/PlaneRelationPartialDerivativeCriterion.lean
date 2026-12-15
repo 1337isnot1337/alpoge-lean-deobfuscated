@@ -45,33 +45,33 @@ theorem pderiv_ne_zero_iff_local_divisibility (y z : A) (F : MvPolynomial (Fin 2
     (χ : A →ₐ[L] L) :
     eval ![χ y, χ z] (pderiv 1 F) ≠ 0 ↔ ∃ s ∈ (aeval (R := L) ![y, z]).range, χ s ≠ 0 ∧
       ∃ u ∈ (aeval (R := L) ![y, z]).range, s * (z - algebraMap L A (χ z)) = (y - algebraMap L A (χ y)) * u := by
-  have hEvalAux3 : eval ![χ y, χ z] F = 0 := by rw [← character_aeval_pair_eq_eval, hF, map_zero]
+  have hEvalFZero : eval ![χ y, χ z] F = 0 := by rw [← character_aeval_pair_eq_eval, hF, map_zero]
   constructor
   · intro hd
     obtain ⟨G, H, hGH⟩ := exists_bivariate_point_decomposition F ![χ y, χ z]
-    have hDerivative : eval ![χ y, χ z] (pderiv 1 F) = eval ![χ y, χ z] H := by
+    have hEvalPderivF : eval ![χ y, χ z] (pderiv 1 F) = eval ![χ y, χ z] H := by
       rw [hGH]
       simp [Derivation.leibniz, pderiv_X]
     have h0 := congrArg (aeval (R := L) ![y, z]) hGH
-    simp only [hF, hEvalAux3, map_add, map_mul, map_sub, aeval_X, aeval_C, map_zero, zero_add,
+    simp only [hF, hEvalFZero, map_add, map_mul, map_sub, aeval_X, aeval_C, map_zero, zero_add,
       Matrix.cons_val_zero, Matrix.cons_val_one] at h0
     refine ⟨aeval ![y, z] H, ⟨H, rfl⟩, ?_, -aeval ![y, z] G, ⟨-G, map_neg _ _⟩, ?_⟩
-    · rw [character_aeval_pair_eq_eval, ← hDerivative]
+    · rw [character_aeval_pair_eq_eval, ← hEvalPderivF]
       exact hd
     · linear_combination -h0
-  · rintro ⟨s, hsAux2, hs, u, huReal, hsu⟩ hd
-    obtain ⟨S, hS⟩ := hsAux2
-    obtain ⟨U, hU⟩ := huReal
+  · rintro ⟨s, hExistsS, hs, u, hu, huAux⟩ hd
+    obtain ⟨S, hS⟩ := hExistsS
+    obtain ⟨U, hU⟩ := hu
     replace hS : aeval ![y, z] S = s := hS
     replace hU : aeval ![y, z] U = u := hU
     subst hS hU
     have hG : aeval ![y, z] (S * (X 1 - C (χ z)) - (X 0 - C (χ y)) * U) = 0 := by
       simp only [map_sub, map_mul, aeval_X, aeval_C, Matrix.cons_val_zero, Matrix.cons_val_one]
-      linear_combination hsu
+      linear_combination huAux
     obtain ⟨Q, hQ⟩ := hMinimal23 _ hG
     have h1 := congrArg (fun P => eval ![χ y, χ z] (pderiv 1 P)) hQ
     simp only [Derivation.leibniz, map_sub, map_mul, map_add, smul_eq_mul, pderiv_X, pderiv_C,
-      eval_X, eval_C, hEvalAux3, hd] at h1
+      eval_X, eval_C, hEvalFZero, hd] at h1
     rw [character_aeval_pair_eq_eval] at hs
     apply hs
     simpa using h1

@@ -42,7 +42,7 @@ theorem specialized_ratio_derivs_independent
     intro l
     have := congrFun hc l
     simpa [Finset.sum_apply] using this
-  have hRecover : ∀ w ∈ Y.chart2 b, ∑ m, c m * localEval2 ψ (derivs3 m w) = 0 := by
+  have hSumZero : ∀ w ∈ Y.chart2 b, ∑ m, c m * localEval2 ψ (derivs3 m w) = 0 := by
     intro w hw
     change w ∈ Algebra.adjoin k _ at hw
     induction hw using Algebra.adjoin_induction with
@@ -60,12 +60,12 @@ theorem specialized_ratio_derivs_independent
         (mem_localRing_of_mem_chart Y b q hw), hInductionStep, ihw, mul_zero, mul_zero, add_zero]
   have hloc : ∀ w ∈ Y.localRing2 b q, ∑ m, c m * localEval2 ψ (derivs3 m w) = 0 := by
     intro w hw
-    obtain ⟨t, hCeilLtSize, hSlotAdd⟩ := id hw
-    have h1 := hRecover _ hSlotAdd
-    have h2 := hRecover _ t.2
+    obtain ⟨t, htMem, hSlotAdd⟩ := id hw
+    have h1 := hSumZero _ hSlotAdd
+    have h2 := hSumZero _ t.2
     rw [specialized_derivation_sum_mul ψ hDerivMem15 c (mem_localRing_of_mem_chart Y b q t.2) hw, h2, mul_zero,
       add_zero] at h1
-    exact (mul_eq_zero.mp h1).resolve_left (hunit t hCeilLtSize)
+    exact (mul_eq_zero.mp h1).resolve_left (hunit t htMem)
   have := hloc _ (hz i)
   simp only [hDz, apply_ite (localEval2 ψ), local_eval_one, local_eval_zero, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at this

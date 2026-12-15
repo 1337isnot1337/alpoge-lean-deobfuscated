@@ -54,31 +54,31 @@ theorem compl_other_components_subset_sUnion (S : Set (Set α)) :
 theorem closure_compl_other_components [NoetherianSpace α]
     {S : Set (Set α)} (hS : S ⊆ irreducibleComponents α) :
     closure ((⋃₀ (irreducibleComponents α \ S))ᶜ) = ⋃₀ S := by
-  have hClosedUnion : IsClosed (⋃₀ (irreducibleComponents α \ S)) :=
+  have hUnionClosed : IsClosed (⋃₀ (irreducibleComponents α \ S)) :=
     isClosed_sUnion_components Set.sdiff_subset
   apply Set.Subset.antisymm
   · exact closure_minimal (compl_other_components_subset_sUnion S)
       (isClosed_sUnion_components hS)
   · rintro x ⟨C, hCS, hxC⟩
     have hComp14 : C ∈ irreducibleComponents α := hS hCS
-    have hCIrreducible : IsIrreducible C := hComp14.1
+    have hCIrred : IsIrreducible C := hComp14.1
     have hnot : ¬ C ⊆ ⋃₀ (irreducibleComponents α \ S) := by
       intro hsub
       have hfin : (irreducibleComponents α \ S).Finite :=
         Set.Finite.subset (by apply NoetherianSpace.finite_irreducibleComponents)
           Set.sdiff_subset
-      obtain ⟨D, hD, hCD⟩ := isIrreducible_iff_sUnion_isClosed.mp hCIrreducible hfin.toFinset
+      obtain ⟨D, hD, hCD⟩ := isIrreducible_iff_sUnion_isClosed.mp hCIrred hfin.toFinset
         (fun z hz => isClosed_of_mem_irreducibleComponents z (hfin.mem_toFinset.mp hz).1)
         (by rwa [hfin.coe_toFinset])
       have hD' : D ∈ irreducibleComponents α \ S := hfin.mem_toFinset.mp hD
       have hDC3 : D ⊆ C := hComp14.2 hD'.1.1 hCD
       exact hD'.2 (by rw [Set.Subset.antisymm hDC3 hCD]; exact hCS)
-    obtain ⟨y, hYMem, hyMemZ⟩ := Set.not_subset.mp hnot
+    obtain ⟨y, hyC, hyNotUnion⟩ := Set.not_subset.mp hnot
     rw [mem_closure_iff]
     intro o ho hxo
-    obtain ⟨z, hz, hzEq, hPointSupport⟩ := hCIrreducible.2 o (⋃₀ (irreducibleComponents α \ S))ᶜ ho
-      hClosedUnion.isOpen_compl ⟨x, hxC, hxo⟩ ⟨y, hYMem, hyMemZ⟩
-    exact ⟨z, hzEq, hPointSupport⟩
+    obtain ⟨z, hz, hzO, hzCompl⟩ := hCIrred.2 o (⋃₀ (irreducibleComponents α \ S))ᶜ ho
+      hUnionClosed.isOpen_compl ⟨x, hxC, hxo⟩ ⟨y, hyC, hyNotUnion⟩
+    exact ⟨z, hzO, hzCompl⟩
 
 theorem vanishing_ideal_eq_of_coe_eq {X : Scheme.{u}} {Z₁ Z₂ : Closeds ↥X}
     (h : (Z₁ : Set ↥X) = (Z₂ : Set ↥X)) :
@@ -127,51 +127,51 @@ theorem comap_vanishing_ideal_components {X X' : Scheme.{u}} (f : X' ⟶ X)
     {Z' : Closeds ↥X'} (hZ' : (Z' : Set ↥X') = f.base ⁻¹' (⋃₀ S)) :
     (Scheme.IdealSheafData.vanishingIdeal Z).comap f =
       Scheme.IdealSheafData.vanishingIdeal Z' := by
-  have hqLower : QuasiCompact (selectedComponentsOpen X S).ι :=
+  have hQuasiCompact : QuasiCompact (selectedComponentsOpen X S).ι :=
     ⟨fun _ _ _ => NoetherianSpace.isCompact _⟩
-  have hTwoLe7 : QuasiCompact (f ⁻¹ᵁ selectedComponentsOpen X S).ι :=
+  have hPreimageQC : QuasiCompact (f ⁻¹ᵁ selectedComponentsOpen X S).ι :=
     ⟨fun _ _ _ => NoetherianSpace.isCompact _⟩
-  have hClosure9 : closure ((selectedComponentsOpen X S : X.Opens) : Set ↥X) = (Z : Set ↥X) := by
+  have hClosureEq : closure ((selectedComponentsOpen X S : X.Opens) : Set ↥X) = (Z : Set ↥X) := by
     rw [coe_selected_components_open, hDataZ]
     exact closure_compl_other_components hS
   have h1 : (selectedComponentsOpen X S).ι.ker = Scheme.IdealSheafData.vanishingIdeal Z := by
     apply ker_eq_vanishing_ideal_of_support_eq
-    rw [Scheme.Hom.support_ker, ← hClosure9]
+    rw [Scheme.Hom.support_ker, ← hClosureEq]
     congr 1
     exact Scheme.Opens.range_ι _
   have hClosurePre :
       closure ((f ⁻¹ᵁ selectedComponentsOpen X S : X'.Opens) : Set ↥X') = (Z' : Set ↥X') := by
-    have hClosed4 : IsClosed (⇑f.base ⁻¹' (⋃₀ S)) := by
+    have hPreimageClosed : IsClosed (⇑f.base ⁻¹' (⋃₀ S)) := by
       rw [← hZ']; exact Z'.2
     rw [hZ']
     show closure (⇑f.base ⁻¹' ((⋃₀ (irreducibleComponents ↥X \ S))ᶜ))
         = ⇑f.base ⁻¹' (⋃₀ S)
     apply Set.Subset.antisymm
     · exact closure_minimal
-        (Set.preimage_mono (compl_other_components_subset_sUnion S)) hClosed4
+        (Set.preimage_mono (compl_other_components_subset_sUnion S)) hPreimageClosed
     · intro x' hx'
       have hx'' : f.base x' ∈ ⋃₀ S := hx'
       obtain ⟨C, hCS, hfx⟩ := hx''
       have hComp14 : C ∈ irreducibleComponents ↥X := hS hCS
       obtain ⟨η, hη⟩ :=
         QuasiSober.sober hComp14.1 (isClosed_of_mem_irreducibleComponents C hComp14)
-      have hGenMem3 : η ∈ (⋃₀ (irreducibleComponents ↥X \ S))ᶜ := by
-        rintro ⟨D, ⟨hDMem, hDLe2⟩, hGenMem⟩
+      have hEtaMemCompl : η ∈ (⋃₀ (irreducibleComponents ↥X \ S))ᶜ := by
+        rintro ⟨D, ⟨hDMem, hDNotS⟩, hEtaMemD⟩
         have hCD : C ⊆ D := by
           rw [← hη]
           exact (isClosed_of_mem_irreducibleComponents D hDMem).closure_subset_iff.mpr
-            (Set.singleton_subset_iff.mpr hGenMem)
+            (Set.singleton_subset_iff.mpr hEtaMemD)
         have hDC3 : D ⊆ C := hComp14.2 hDMem.1 hCD
-        exact hDLe2 (Set.Subset.antisymm hCD hDC3 ▸ hCS)
+        exact hDNotS (Set.Subset.antisymm hCD hDC3 ▸ hCS)
       have hspec : η ⤳ f.base x' := by
         rw [specializes_iff_mem_closure, hη]
         exact hfx
-      obtain ⟨y', hSpecY, hMapY3⟩ := AlgebraicGeometry.Flat.generalizingMap f hspec
+      obtain ⟨y', hySpecializes, hyImage⟩ := AlgebraicGeometry.Flat.generalizingMap f hspec
       have hImgCompl : f.base y' ∈ ((⋃₀ (irreducibleComponents ↥X \ S))ᶜ) := by
-        rw [hMapY3]; exact hGenMem3
+        rw [hyImage]; exact hEtaMemCompl
       have hPreCompl : y' ∈ (⇑f.base ⁻¹' ((⋃₀ (irreducibleComponents ↥X \ S))ᶜ)) := hImgCompl
       exact closure_mono (Set.singleton_subset_iff.mpr hPreCompl)
-        (specializes_iff_mem_closure.mp hSpecY)
+        (specializes_iff_mem_closure.mp hySpecializes)
   have h2 : (f ⁻¹ᵁ selectedComponentsOpen X S).ι.ker = Scheme.IdealSheafData.vanishingIdeal Z' := by
     apply ker_eq_vanishing_ideal_of_support_eq
     rw [Scheme.Hom.support_ker, ← hClosurePre]

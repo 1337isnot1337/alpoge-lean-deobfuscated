@@ -63,21 +63,21 @@ theorem exists_aut_add_one_of_transcendental2 {Ω C : Type} [Field Ω] [IsAlgClo
 theorem infinite_aut_orbit_of_transcendental {Ω C : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Field C] [Algebra C Ω] {x : Ω}
     (hx : Transcendental C x) : (Set.range fun φ : Ω ≃ₐ[C] Ω => φ x).Infinite := by
   obtain ⟨φ, hφ⟩ := exists_aut_add_one_of_transcendental2 hx
-  have hPowBound8 : ∀ n : ℕ, (φ ^ n) x = x + n := by
+  have hPhiIter : ∀ n : ℕ, (φ ^ n) x = x + n := by
     intro n
     induction n with
     | zero => simp
     | succ n ih => rw [pow_succ', AlgEquiv.mul_apply, ih, map_add, map_natCast, hφ]; push_cast; ring
-  refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ => x + n) (fun m n h => ?_) fun n => ⟨φ ^ n, hPowBound8 n⟩
+  refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ => x + n) (fun m n h => ?_) fun n => ⟨φ ^ n, hPhiIter n⟩
   simpa using h
 
 end AutomorphismOrbits
 
 open AutomorphismOrbits in
 theorem mem_range_of_finite_orbit {Ω C ι : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Field C] [Algebra C Ω]
-    (u : ι → C) (hClosed4 : ∀ x, x ∈ (algebraMap C Ω).range ↔ IsAlgebraic (gen fun i => algebraMap C Ω (u i)) x)
+    (u : ι → C) (hDominated4 : ∀ x, x ∈ (algebraMap C Ω).range ↔ IsAlgebraic (gen fun i => algebraMap C Ω (u i)) x)
     (x : Ω) (hx : (Set.range fun φ : Ω ≃ₐ[C] Ω => φ x).Finite) : x ∈ (algebraMap C Ω).range := by
-  haveI := isAlgClosed_of_range_eq_algebraic _ hClosed4
+  haveI := isAlgClosed_of_range_eq_algebraic _ hDominated4
   have halg : IsAlgebraic C x := by
     by_contra h
     exact infinite_aut_orbit_of_transcendental h hx

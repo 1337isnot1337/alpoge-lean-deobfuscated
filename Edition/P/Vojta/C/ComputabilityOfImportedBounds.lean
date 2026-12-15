@@ -40,11 +40,10 @@ private theorem computable_iterate_jump (hIndexJ : GrowthAmplificationComputable
     exact hIndexJ _ (computable_iterate_jump hIndexJ hG n)
 
 theorem imported_bound_computable : EffectiveHeightComputability := by
-  intro hIndexJ B importedBlockSize hB hs imported_bound_spec
+  intro hIndexJ B importedBlockSize hB hs hEnum
   have he : Computable (importedVojtaBound B importedBlockSize) :=
     computable_iterate_jump hIndexJ (computable_baseBound hB hs) 7
-  exact ⟨he, importedVojtaBound B importedBlockSize, growthValue (importedVojtaBound B importedBlockSize), he,
-      he.comp Primrec.nat_add.to_comp,
-    imported_bound_spec.2.1⟩
+  exact ⟨he, importedVojtaBound B importedBlockSize, growthValue (importedVojtaBound B importedBlockSize), he, he.comp Primrec.nat_add.to_comp,
+    hEnum.2.1⟩
 
 end ArithmeticCore.V.Vojta

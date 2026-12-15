@@ -24,14 +24,14 @@ private theorem aeval_mul_eq_gen_smul {k K : Type} [Field k] [Field K] [Algebra 
   rw [Algebra.smul_def, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
 
 theorem linearized_table_solution_eq_zero : TraceDerivationUniqueness := by
-  intro k K _ _ _ _ 𝓑 v hWitness
+  intro k K _ _ _ _ 𝓑 v hv
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   have : CharZero k⟮𝓑.t⟯ := (algebraMap k⟮𝓑.t⟯ K).charZero
   have : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   have : Algebra.IsSeparable k⟮𝓑.t⟯ K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   set δ : K →ₗ[k⟮𝓑.t⟯] K := 𝓑.ω.constr ℕ v with hδ
   have hω : ∀ l, δ (𝓑.ω l) = v l := fun l => 𝓑.ω.constr_basis ℕ v l
-  have hMulAux10 : (LinearMap.mul k⟮𝓑.t⟯ K).compr₂ δ =
+  have hLeibniz : (LinearMap.mul k⟮𝓑.t⟯ K).compr₂ δ =
       (LinearMap.mul k⟮𝓑.t⟯ K).compl₂ δ + (LinearMap.mul k⟮𝓑.t⟯ K).flip.comp δ := by
     refine LinearMap.ext_basis 𝓑.ω 𝓑.ω fun l l' => ?_
     simp only [LinearMap.compr₂_apply, LinearMap.compl₂_apply, LinearMap.add_apply,
@@ -39,10 +39,10 @@ theorem linearized_table_solution_eq_zero : TraceDerivationUniqueness := by
     rw [𝓑.mul_eq, map_sum]
     simp only [aeval_mul_eq_gen_smul, map_smul, hω]
     simp only [← aeval_mul_eq_gen_smul]
-    rw [← hWitness l l']
+    rw [← hv l l']
     ring
   let D : Derivation k⟮𝓑.t⟯ K K := Derivation.mk' δ fun x y => by
-    have := LinearMap.congr_fun₂ hMulAux10 x y
+    have := LinearMap.congr_fun₂ hLeibniz x y
     simp only [LinearMap.compr₂_apply, LinearMap.compl₂_apply, LinearMap.add_apply,
       LinearMap.comp_apply, LinearMap.flip_apply, LinearMap.mul_apply'] at this
     rw [this, smul_eq_mul, smul_eq_mul]

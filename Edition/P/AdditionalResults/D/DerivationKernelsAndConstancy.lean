@@ -66,9 +66,9 @@ theorem sum_dual_eq_zero_of_relation [Fintype I] [Fintype N] (ι : I → R →�
     (scale2 : ∀ (κ : Type) (ω : κ → R), LinearIndependent Ω ω → LinearIndependent Ω fun J : I → κ => ∏ i, ι i (ω (J i)))
     (v : N → R) (B : N → L) (h : ∀ z, ∑ p, B p * ι z (v p) = 0) (l : L →ₗ[Ω] Ω) : ∑ p, algebraMap Ω R (l (B p)) * v p = 0 := by
   classical
-  obtain ⟨κ, a, hActive, sp, li⟩ := exists_linearIndependent' Ω v
-  have : Fintype κ := Fintype.ofInjective a hActive
-  obtain ⟨e⟩ : Nonempty (κ ↪ I) := ⟨(⟨a, hActive⟩ : κ ↪ N).trans f⟩
+  obtain ⟨κ, a, hSubset, sp, li⟩ := exists_linearIndependent' Ω v
+  have : Fintype κ := Fintype.ofInjective a hSubset
+  obtain ⟨e⟩ : Nonempty (κ ↪ I) := ⟨(⟨a, hSubset⟩ : κ ↪ N).trans f⟩
   generalize v ∘ a = ω at sp li
   choose c hc using fun p => (Submodule.mem_span_range_iff_exists_fun Ω).1 (sp.ge (Submodule.subset_span ⟨p, rfl⟩))
   have dt : (Matrix.of fun s b : κ => ι (e b) (ω s)).det ≠ 0 := fun z => by

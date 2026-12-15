@@ -86,20 +86,20 @@ theorem power_free_moebius_identity : PowerFreeMoebiusIdentity := by
   have hsub : (powerDivisorRadical k n.natAbs).divisors ⊆
       {d ∈ Finset.Icc 1 B | ((d : ℕ) : ℤ) ^ k ∣ n} := by
     intro d hd
-    have hDerivZero := Nat.dvd_of_mem_divisors hd
-    have hdk : d ^ k ∣ n.natAbs := (pow_dvd_pow_of_dvd hDerivZero k).trans (powerDivisorRadical_pow_dvd k n.natAbs)
-    have hdNonneg : 0 < d := Nat.pos_of_mem_divisors hd
+    have hDvd := Nat.dvd_of_mem_divisors hd
+    have hdk : d ^ k ∣ n.natAbs := (pow_dvd_pow_of_dvd hDvd k).trans (powerDivisorRadical_pow_dvd k n.natAbs)
+    have hDPos : 0 < d := Nat.pos_of_mem_divisors hd
     have hle : d ≤ n.natAbs :=
       (Nat.le_self_pow (by omega) d).trans (Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hdk)
-    exact Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨hdNonneg, hle.trans hB⟩, (hcast d).2 hdk⟩
-  have hZeroTerm : ∀ d ∈ {d ∈ Finset.Icc 1 B | ((d : ℕ) : ℤ) ^ k ∣ n},
+    exact Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨hDPos, hle.trans hB⟩, (hcast d).2 hdk⟩
+  have hMemFilter : ∀ d ∈ {d ∈ Finset.Icc 1 B | ((d : ℕ) : ℤ) ^ k ∣ n},
       d ∉ (powerDivisorRadical k n.natAbs).divisors → moebius d = 0 := by
     intro d hd hnot
     by_contra hμ
     have hsq := moebius_ne_zero_iff_squarefree.1 hμ
     have hdk := (hcast d).1 (Finset.mem_filter.1 hd).2
     exact hnot (Nat.mem_divisors.2 ⟨squarefree_dvd_powerDivisorRadical hk hm hsq hdk, powerDivisorRadical_ne_zero k n.natAbs⟩)
-  rw [← Finset.sum_subset hsub hZeroTerm, sum_divisors_moebius]
+  rw [← Finset.sum_subset hsub hMemFilter, sum_divisors_moebius]
   have hiff : powerDivisorRadical k n.natAbs = 1 ↔ isPowerFree k n := by
     rw [powerDivisorRadical_eq_one_iff hk hm]
     refine ⟨fun h => ⟨hn, fun p hp hpk => h p hp ((hcast p).1 (by exact_mod_cast hpk))⟩,

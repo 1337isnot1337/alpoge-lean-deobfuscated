@@ -21,14 +21,14 @@ theorem place_le_inv_norm_of_lt_one (w : FinitePlace F) {x : F} (hx : w x < 1) :
     w x ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := by
   rcases eq_or_ne x 0 with rfl | h0
   · simp
-  have hWitness : w.maximalIdeal.valuation F x ≠ 0 := by simpa using h0
-  have key : w x = (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (WithZero.unzero hWitness).toAdd := by
+  have hValNe : w.maximalIdeal.valuation F x ≠ 0 := by simpa using h0
+  have key : w x = (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (WithZero.unzero hValNe).toAdd := by
     rw [← FinitePlace.norm_embedding_eq, NumberField.FinitePlace.norm_embedding',
-      WithZeroMulInt.toNNReal_neg_apply _ hWitness]
+      WithZeroMulInt.toNNReal_neg_apply _ hValNe]
     simp
   have h1 := one_lt_abs_norm_maximal_ideal3 w
   rw [key] at hx ⊢
-  have hn : (WithZero.unzero hWitness).toAdd < 0 := (zpow_lt_one_iff_right₀ h1).1 hx
+  have hn : (WithZero.unzero hValNe).toAdd < 0 := (zpow_lt_one_iff_right₀ h1).1 hx
   rw [← zpow_neg_one]
   exact zpow_le_zpow_right₀ h1.le (by omega)
 

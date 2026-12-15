@@ -124,11 +124,11 @@ theorem radical_bracket_closed (bracket : DerivationIndependence) (hW : IsLieClo
     IsLieClosed (bilinearRadical (pairingKernel W f g) (bracketCorrectionForm f g)) := by
   intro u hu x hx
   rw [mem_bilinearRadical] at hu hx ⊢
-  have huSpec := bracket_mem_pairingKernel bracket hW hu.1 hx.1 (hu.2 x hx.1)
-  refine ⟨huSpec, fun y hy => ?_⟩
+  have hBracket := bracket_mem_pairingKernel bracket hW hu.1 hx.1 (hu.2 x hx.1)
+  refine ⟨hBracket, fun y hy => ?_⟩
   have hxy := bracket_mem_pairingKernel bracket hW hx.1 hy (hx.2 y hy)
   have huy := bracket_mem_pairingKernel bracket hW hu.1 hy (hu.2 y hy)
-  rw [← pairing_bracket_eq_form bracket huSpec hy, lie_lie, ← pairingMap_apply, map_sub, pairingMap_apply,
+  rw [← pairing_bracket_eq_form bracket hBracket hy, lie_lie, ← pairingMap_apply, map_sub, pairingMap_apply,
     pairingMap_apply, pairing_bracket_eq_form bracket hu.1 hxy, pairing_bracket_eq_form bracket hx.1 huy, hu.2 _ hxy,
     hx.2 _ huy, sub_zero]
 
@@ -137,10 +137,10 @@ theorem radical_apply_eq_zero {i₀ : ι} (hi₀ : g i₀ = 1)
     (hu : u ∈ bilinearRadical (pairingKernel W f g) (bracketCorrectionForm f g)) (hdu : ∀ i, u (f i) / f i = 0) (j : ι) :
     u (g j) = 0 := by
   classical
-  obtain ⟨v, hW2, hWitness⟩ := hsurj (Pi.single j 1 - g j • Pi.single i₀ 1)
-  have hInitial3 : v ∈ pairingKernel W f g := mem_pairingKernel.2 ⟨hW2, by
+  obtain ⟨v, hvSpec, hWitness⟩ := hsurj (Pi.single j 1 - g j • Pi.single i₀ 1)
+  have hVMem : v ∈ pairingKernel W f g := mem_pairingKernel.2 ⟨hvSpec, by
     simp only [logDerivPairing, hWitness, sum_mul_single_sub_smul_single, hi₀, mul_one, sub_self]⟩
-  have h := (mem_bilinearRadical.1 hu).2 v hInitial3
+  have h := (mem_bilinearRadical.1 hu).2 v hVMem
   rw [bracketCorrectionForm_apply, logDifferentialPairing] at h
   simp only [hdu, hWitness, mul_zero, zero_sub, Finset.sum_neg_distrib, neg_eq_zero, sum_mul_single_sub_smul_single, hi₀,
     Derivation.map_one_eq_zero, sub_zero] at h
@@ -196,13 +196,13 @@ theorem chartMatrix_det_ne_zero (bracket : DerivationIndependence) {C : Submodul
     {h : Fin c → Derivation ℚ K K} (hh : LinearIndependent K h) (hSpanEq35 : Submodule.span K (Set.range h) = C) :
     (Matrix.of fun a a' => logDerivPairing f g ⁅h a, h a'⁆).det ≠ 0 := by
   have hmem : ∀ a, h a ∈ C := fun a => hSpanEq35 ▸ Submodule.subset_span (Set.mem_range_self a)
-  intro hDetAux4
-  obtain ⟨z, hz, hzM⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hDetAux4
+  intro hDetZero
+  obtain ⟨z, hz, hzMul⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hDetZero
   have hxC : ∑ a, z a • h a ∈ C := C.sum_mem fun a _ => C.smul_mem _ (hmem a)
   have hxh : ∀ a', bracketCorrectionForm f g (∑ a, z a • h a) (h a') = 0 := by
     intro a'
     have hcol : ∑ a, z a * logDerivPairing f g ⁅h a, h a'⁆ = 0 := by
-      simpa [Matrix.vecMul, dotProduct] using congrFun hzM a'
+      simpa [Matrix.vecMul, dotProduct] using congrFun hzMul a'
     calc bracketCorrectionForm f g (∑ a, z a • h a) (h a') = ∑ a, z a * bracketCorrectionForm f g (h a) (h a') := by
           simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
       _ = ∑ a, z a * logDerivPairing f g ⁅h a, h a'⁆ := Finset.sum_congr rfl fun a _ => by
@@ -231,63 +231,63 @@ theorem bracket_pairing_identity : DerivationIndependence := by
 theorem symplectic_decomposition_holds : DerivationImplication := by
   intro bracket K ι _ _ _ W f g hW ⟨i₀, hi₀⟩ hsurj hinj
   classical
-  obtain ⟨hFiniteBound2, hDimensionBound3⟩ := radical_finrank_lt_card hi₀ hsurj hinj
+  obtain ⟨hDecompL, hDecompR⟩ := radical_finrank_lt_card hi₀ hsurj hinj
   set H := pairingKernel W f g
   set R := bilinearRadical H (bracketCorrectionForm f g)
   obtain ⟨q, hq⟩ := Submodule.exists_isCompl (R.comap H.subtype)
   set C := q.map H.subtype
-  have hCAux4 : C ≤ H := Submodule.map_subtype_le H q
-  have hBalance : R ≤ H := bilinearRadical_le H _
-  have hHMem2 : H ≤ W := fun x hx => (mem_pairingKernel.1 hx).1
+  have hCLeH : C ≤ H := Submodule.map_subtype_le H q
+  have hRLeH : R ≤ H := bilinearRadical_le H _
+  have hHLeW : H ≤ W := fun x hx => (mem_pairingKernel.1 hx).1
   have hdisj : Disjoint R C := by
     rw [Submodule.disjoint_def]
-    rintro _ hxR ⟨y, hBnd, rfl⟩
-    have : y = 0 := Submodule.disjoint_def.1 hq.disjoint y hxR hBnd
+    rintro _ hxR ⟨y, hyMem, rfl⟩
+    have : y = 0 := Submodule.disjoint_def.1 hq.disjoint y hxR hyMem
     simp [this]
   have hsup : H ≤ R ⊔ C := by
     intro x hx
     have hmem : (⟨x, hx⟩ : H) ∈ R.comap H.subtype ⊔ q := hq.sup_eq_top ▸ Submodule.mem_top
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 hmem
     exact Submodule.mem_sup.2 ⟨a, ha, b, ⟨b, hb, rfl⟩, by rw [← Submodule.coe_add, hab]⟩
-  obtain ⟨hCFinite, hIndependentAux⟩ := finrank_add_two_le hi₀ hinj hCAux4
-  obtain ⟨e, heAux5, he⟩ := hsurj (Pi.single i₀ 1)
-  have hValueEq2 : logDerivPairing f g e = 1 := by
+  obtain ⟨hCFinite, hInjAux⟩ := finrank_add_two_le hi₀ hinj hCLeH
+  obtain ⟨e, heMem, he⟩ := hsurj (Pi.single i₀ 1)
+  have hPairingOne : logDerivPairing f g e = 1 := by
     simp only [logDerivPairing, he]
     simp [Pi.single_apply, hi₀]
   have he0 : e ≠ 0 := by
     rintro rfl
-    simp [logDerivPairing] at hValueEq2
-  let hRAuxiliary := Module.finBasis K R
-  let baseOffset := Module.finBasis K C
-  let u : Fin (finrank K R) → Derivation ℚ K K := fun a => hRAuxiliary a
-  let w : Fin (finrank K C) → Derivation ℚ K K := fun a => baseOffset a
-  have hu : Submodule.span K (Set.range u) = R := span_basis_coe_eq hRAuxiliary
-  have hw : Submodule.span K (Set.range w) = C := span_basis_coe_eq baseOffset
-  have hMemRange3 : ∀ a, u a ∈ R := fun a => (hRAuxiliary a).2
-  have hMem18 : ∀ a, w a ∈ C := fun a => (baseOffset a).2
-  have hDiffMem6 : ∀ x, Sum.elim u w x ∈ H := by
+    simp [logDerivPairing] at hPairingOne
+  let basisR := Module.finBasis K R
+  let basisC := Module.finBasis K C
+  let u : Fin (finrank K R) → Derivation ℚ K K := fun a => basisR a
+  let w : Fin (finrank K C) → Derivation ℚ K K := fun a => basisC a
+  have hu : Submodule.span K (Set.range u) = R := span_basis_coe_eq basisR
+  have hw : Submodule.span K (Set.range w) = C := span_basis_coe_eq basisC
+  have hUMem : ∀ a, u a ∈ R := fun a => (basisR a).2
+  have hWMem : ∀ a, w a ∈ C := fun a => (basisC a).2
+  have hSumMem : ∀ x, Sum.elim u w x ∈ H := by
     rintro (a | a)
-    exacts [hBalance (hMemRange3 a), hCAux4 (hMem18 a)]
-  have hUIndep : LinearIndependent K u := hRAuxiliary.linearIndependent.map' R.subtype R.ker_subtype
-  have hwLin : LinearIndependent K w := baseOffset.linearIndependent.map' C.subtype C.ker_subtype
+    exacts [hRLeH (hUMem a), hCLeH (hWMem a)]
+  have hUIndep : LinearIndependent K u := basisR.linearIndependent.map' R.subtype R.ker_subtype
+  have hWIndep : LinearIndependent K w := basisC.linearIndependent.map' C.subtype C.ker_subtype
   have hSpanSum : Submodule.span K (Set.range (Sum.elim u w)) = R ⊔ C := by
     rw [Set.Sum.elim_range, Submodule.span_union, hu, hw]
   have hDisjointSpan : Disjoint (R ⊔ C) (Submodule.span K {e}) := by
     rw [Submodule.disjoint_def]
     intro x hx hxe
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hxe
-    have h0 := (mem_pairingKernel.1 (sup_le hBalance hCAux4 hx)).2
-    rw [← pairingMap_apply, map_smul, pairingMap_apply, hValueEq2, smul_eq_mul, mul_one] at h0
+    have h0 := (mem_pairingKernel.1 (sup_le hRLeH hCLeH hx)).2
+    rw [← pairingMap_apply, map_smul, pairingMap_apply, hPairingOne, smul_eq_mul, mul_one] at h0
     rw [h0, zero_smul]
-  refine ⟨finrank K R, finrank K C, Sum.elim (Sum.elim u w) fun _ => e, hDimensionBound3, hIndependentAux, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine (hUIndep.sum_type hwLin (by rw [hu, hw]; exact hdisj)).sum_type (linearIndependent_unique_iff.2 he0) ?_
+  refine ⟨finrank K R, finrank K C, Sum.elim (Sum.elim u w) fun _ => e, hDecompR, hInjAux, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine (hUIndep.sum_type hWIndep (by rw [hu, hw]; exact hdisj)).sum_type (linearIndependent_unique_iff.2 he0) ?_
     rw [hSpanSum, Set.range_const]
     exact hDisjointSpan
   · rw [Set.Sum.elim_range, Submodule.span_union, hSpanSum, Set.range_const]
-    refine le_antisymm (sup_le (sup_le (hBalance.trans hHMem2) (hCAux4.trans hHMem2))
-      (Submodule.span_le.2 (Set.singleton_subset_iff.2 heAux5))) fun x hx => ?_
-    have hxH : x - logDerivPairing f g x • e ∈ H := mem_pairingKernel.2 ⟨W.sub_mem hx (W.smul_mem _ heAux5), by
-      rw [← pairingMap_apply, map_sub, map_smul, pairingMap_apply, pairingMap_apply, hValueEq2, smul_eq_mul, mul_one,
+    refine le_antisymm (sup_le (sup_le (hRLeH.trans hHLeW) (hCLeH.trans hHLeW))
+      (Submodule.span_le.2 (Set.singleton_subset_iff.2 heMem))) fun x hx => ?_
+    have hxH : x - logDerivPairing f g x • e ∈ H := mem_pairingKernel.2 ⟨W.sub_mem hx (W.smul_mem _ heMem), by
+      rw [← pairingMap_apply, map_sub, map_smul, pairingMap_apply, pairingMap_apply, hPairingOne, smul_eq_mul, mul_one,
         sub_self]⟩
     have hsum := Submodule.add_mem_sup (hsup hxH)
       (Submodule.mem_span_singleton.2 ⟨logDerivPairing f g x, rfl⟩ : logDerivPairing f g x • e ∈ Submodule.span K {e})
@@ -296,12 +296,12 @@ theorem symplectic_decomposition_holds : DerivationImplication := by
     rw [hu]
     exact radical_bracket_closed bracket hW
   · intro x
-    exact (mem_pairingKernel.1 (hDiffMem6 x)).2
+    exact (mem_pairingKernel.1 (hSumMem x)).2
   · show logDerivPairing f g e ≠ 0
-    rw [hValueEq2]
+    rw [hPairingOne]
     exact one_ne_zero
   · intro a x
-    exact (pairing_bracket_eq_form bracket (hBalance (hMemRange3 a)) (hDiffMem6 x)).trans ((mem_bilinearRadical.1 (hMemRange3 a)).2 _ (hDiffMem6 x))
-  · exact chartMatrix_det_ne_zero bracket hCAux4 hdisj hsup hwLin hw
+    exact (pairing_bracket_eq_form bracket (hRLeH (hUMem a)) (hSumMem x)).trans ((mem_bilinearRadical.1 (hUMem a)).2 _ (hSumMem x))
+  · exact chartMatrix_det_ne_zero bracket hCLeH hdisj hsup hWIndep hw
 
 end ArithmeticCore.V.AbcCriteria.stages2

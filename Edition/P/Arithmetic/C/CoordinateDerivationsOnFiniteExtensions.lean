@@ -17,27 +17,27 @@ theorem exists_coordinate_derivation {s : ℕ} {K : Type} [Field K] [Algebra (Ra
       D (algebraMap (RationalFunctionField4 s) K (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) (MvPolynomial.X j))) = if i = j then 1 else 0 := by
   classical
   let ι : IntegerPolynomialRing s →+* K := (algebraMap (RationalFunctionField4 s) K).comp (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s))
-  let hSigmaNonneg : IntegerPolynomialRing s →ₐ[ℤ] TrivSqZeroExt K K :=
+  let dualEval : IntegerPolynomialRing s →ₐ[ℤ] TrivSqZeroExt K K :=
     MvPolynomial.aeval fun j => inl (algebraMap (RationalFunctionField4 s) K (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) (MvPolynomial.X j))) + inr (if i = j then (1 : K) else 0)
-  have h0 : ∀ p, (hSigmaNonneg p).fst = ι p := by
-    have key : (fstHom ℤ K K).toRingHom.comp hSigmaNonneg.toRingHom = ι := by
+  have h0 : ∀ p, (dualEval p).fst = ι p := by
+    have key : (fstHom ℤ K K).toRingHom.comp dualEval.toRingHom = ι := by
       refine MvPolynomial.ringHom_ext (fun r => ?_) (fun j => ?_)
       · exact RingHom.congr_fun (RingHom.ext_int
-          (((fstHom ℤ K K).toRingHom.comp hSigmaNonneg.toRingHom).comp MvPolynomial.C) (ι.comp MvPolynomial.C)) r
-      · simp [hSigmaNonneg, ι]
+          (((fstHom ℤ K K).toRingHom.comp dualEval.toRingHom).comp MvPolynomial.C) (ι.comp MvPolynomial.C)) r
+      · simp [dualEval, ι]
         split_ifs <;> simp
     intro p
     exact RingHom.congr_fun key p
   have hinj : Function.Injective ι :=
     (algebraMap (RationalFunctionField4 s) K).injective.comp (IsFractionRing.injective (IntegerPolynomialRing s) (RationalFunctionField4 s))
-  have hunit : ∀ y : nonZeroDivisors (IntegerPolynomialRing s), IsUnit (hSigmaNonneg y) := by
+  have hunit : ∀ y : nonZeroDivisors (IntegerPolynomialRing s), IsUnit (dualEval y) := by
     intro y
     rw [isUnit_iff_isUnit_fst, h0, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hinj (by rw [h, map_zero]))
   let σ1 : RationalFunctionField4 s →+* TrivSqZeroExt K K :=
-    IsLocalization.lift (M := nonZeroDivisors (IntegerPolynomialRing s)) (g := hSigmaNonneg.toRingHom) hunit
-  have hσ1 : ∀ p, σ1 (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) p) = hSigmaNonneg p := fun p => IsLocalization.lift_eq _ _
+    IsLocalization.lift (M := nonZeroDivisors (IntegerPolynomialRing s)) (g := dualEval.toRingHom) hunit
+  have hσ1 : ∀ p, σ1 (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) p) = dualEval p := fun p => IsLocalization.lift_eq _ _
   have hfst : ∀ f : RationalFunctionField4 s, (σ1 f).fst = algebraMap (RationalFunctionField4 s) K f := by
     have key : (fstHom ℤ K K).toRingHom.comp σ1 = algebraMap (RationalFunctionField4 s) K := by
       refine IsLocalization.ringHom_ext (nonZeroDivisors (IntegerPolynomialRing s)) (RingHom.ext fun p => ?_)
@@ -79,7 +79,7 @@ theorem exists_coordinate_derivation {s : ℕ} {K : Type} [Field K] [Algebra (Ra
         σ1 (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) (MvPolynomial.X j)) :=
       σ.commutes (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) (MvPolynomial.X j))
     rw [h, hσ1]
-    simp [hSigmaNonneg]
+    simp [dualEval]
     split_ifs <;> simp
 
 theorem coordinate_derivations_exist : CoordinateDerivationsExist := by

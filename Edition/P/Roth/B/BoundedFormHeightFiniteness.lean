@@ -28,9 +28,9 @@ private theorem logHeightOne_le_logHeight_cons_one {K : Type} [Field K] [NumberF
 private theorem logHeight_coord_le_deg_mul_formHeight {K : Type} [Field K] [NumberField K] {m : ℕ}
     (x : Fin m → K) (i : Fin m) :
     logHeight₁ (x i) ≤ (Module.finrank ℚ K : ℝ) * formHeight2 x := by
-  have hNonzero : (Fin.cons 1 x : Fin (m + 1) → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+  have hConsNeZero : (Fin.cons 1 x : Fin (m + 1) → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
-  rw [formHeight2, normalized_log_height_identities.2 K _ _ hNonzero, mul_div_cancel₀ _ hd.ne']
+  rw [formHeight2, normalized_log_height_identities.2 K _ _ hConsNeZero, mul_div_cancel₀ _ hd.ne']
   exact logHeightOne_le_logHeight_cons_one x i
 
 theorem finite_of_formHeight_le : BoundedFormHeightFiniteness := by

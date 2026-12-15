@@ -37,20 +37,20 @@ end SpecialisationExistence
 
 open SpecialisationExistence in
 theorem exists_specialisation_of_finset : ExceptionalOrSpecializationPoint := by
-  intro G hG additionLawsExistIff hAuxPolynomial2 g σ ν _ _ _ _ S X c' x' 𝒢 hS hFewOpt F _ c x hspec
+  intro G hG hEstimates hAuxPolynomial2 g σ ν _ _ _ _ S X c' x' 𝒢 hS hFewOpt F _ c x hspec
   let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
-  have hThirtyLe : G g ≤ G^[30] g := iterate_growth_mono4 hG (i := 1) (by norm_num) g
+  have hGLeIter : G g ≤ G^[30] g := iterate_growth_mono4 hG (i := 1) (by norm_num) g
   have hcard := hS.card_le
-  have product_le_saturatedFamily : E.StructuralData (G^[30] g) (Sum.elim c' x') := by
+  have hGraded : E.StructuralData (G^[30] g) (Sum.elim c' x') := by
     refine ⟨?_, ?_, ?_⟩
     · change Fintype.card (S.U ⊕ S.T) ≤ _
       omega
     · rw [Fintype.card_sum]
       omega
     · rintro (j | l)
-      · exact exceptional_mono hThirtyLe (hS.size.1 j)
-      · exact exceptional_mono hThirtyLe (hS.size.2.1 l)
-  obtain ⟨h, hb, hNonzero, hPoint4⟩ := hAuxPolynomial2 E (G^[30] g) _ (Sum.elim c' x') 𝒢 product_le_saturatedFamily hS.top hFewOpt
+      · exact exceptional_mono hGLeIter (hS.size.1 j)
+      · exact exceptional_mono hGLeIter (hS.size.2.1 l)
+  obtain ⟨h, hb, hPairingNe, hExtend⟩ := hAuxPolynomial2 E (G^[30] g) _ (Sum.elim c' x') 𝒢 hGraded hS.top hFewOpt
   by_cases hz : aeval (Sum.elim c x) h = 0
   · left
     let T : S.U ⊕ S.T → S.γ ⊕ (σ ⊕ ν) := Sum.elim (fun j => .inl j.1) fun i => .inr (.inl i.1)
@@ -58,20 +58,20 @@ theorem exists_specialisation_of_finset : ExceptionalOrSpecializationPoint := by
       funext k
       rcases k with j | i <;> rfl
     have halg : ∀ l, AlgOfSize2 (G (G^[30] g)) E.y (Sum.elim c' x' l) := fun l =>
-      exceptional_mono (self_le_growth hG _) (product_le_saturatedFamily.2.2 l)
+      exceptional_mono (self_le_growth hG _) (hGraded.2.2 l)
     obtain ⟨H, hHNonneg, hErrorBound, hHSpec14⟩ :=
-      additionLawsExistIff.2.2.2.2.2.2.2.2.1 E (G (G^[30] g)) _ (Sum.elim c' x') T h hT halg hb hNonzero
+      hEstimates.2.2.2.2.2.2.2.2.1 E (G (G^[30] g)) _ (Sum.elim c' x') T h hT halg hb hPairingNe
     have h32 : G (G (G^[30] g)) ≤ G^[60] g := by
       have e : G (G (G^[30] g)) = G^[2 + 30] g := by rw [Function.iterate_add_apply]; rfl
       rw [e]
       exact iterate_growth_mono4 hG (by norm_num) g
     refine ⟨H, hHNonneg, bounded_mono125 h32 hErrorBound, ?_⟩
-    have hWitness := hHSpec14 F (Sum.elim c x) hspec hz
-    convert hWitness using 3
+    have hSpecApp := hHSpec14 F (Sum.elim c x) hspec hz
+    convert hSpecApp using 3
     funext k
     rcases k with j | i <;> rfl
   · right
-    obtain ⟨z, hGeneratorsMem2, hzw⟩ := hPoint4 F (Sum.elim c x) hspec hz
-    exact ⟨z, hGeneratorsMem2, fun j => hzw (.inl j), fun l => hzw (.inr l)⟩
+    obtain ⟨z, hzMem, hzw⟩ := hExtend F (Sum.elim c x) hspec hz
+    exact ⟨z, hzMem, fun j => hzw (.inl j), fun l => hzw (.inr l)⟩
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep

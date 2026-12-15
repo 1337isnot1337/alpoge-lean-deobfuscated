@@ -127,50 +127,50 @@ theorem exists_model_of_bounded_representation {J τ : Type} [IsAlgClosed Ω] [F
       [Algebra L R'] (ψ : A →+* L) (x' : σ → R'), T ⊆ A → (fun j => map A.subtype (G₀ j)) = G → map A.subtype χ₀ = χ →
         IsProjectiveGenericPoint L (fun j => map ψ (G₀ j)) x' → ∃ t' : τ → R', adjoin L (range t') = ⊤ ∧ aeval t' (map ψ χ₀) = 0 := by
   obtain ⟨l, n⟩ := Function.ne_iff.1 h.1.1
-  obtain ⟨y, one_le_y, y2, hCubeAux, hTripleLeQuadruple⟩ := exists_affine_generic_point hom h n
+  obtain ⟨y, hYSpec, y2, hY2Spec, hChart⟩ := exists_affine_generic_point hom h n
   obtain ⟨q, p, q0, hp⟩ := den ht y
-  obtain ⟨g, a, hStepAux5, ha⟩ := den y2 fun o : Option τ => o.elim (aeval t q)⁻¹ t
-  obtain ⟨Y, approxPoint, rfl⟩ : ∃ Y : Option σ → R, aeval y g * Y none = 1 ∧ Y ∘ some = y :=
-    ⟨fun o => o.elim (aeval y g)⁻¹ y, mul_inv_cancel₀ hStepAux5, rfl⟩
+  obtain ⟨g, a, hG, ha⟩ := den y2 fun o : Option τ => o.elim (aeval t q)⁻¹ t
+  obtain ⟨Y, hYInv, rfl⟩ : ∃ Y : Option σ → R, aeval y g * Y none = 1 ∧ Y ∘ some = y :=
+    ⟨fun o => o.elim (aeval y g)⁻¹ y, mul_inv_cancel₀ hG, rfl⟩
   have mem : ∀ F, aeval Y F = 0 → F ∈ Ideal.span (range (affineChartRelations G g l)) := fun F z => by
     have e : ∀ F, aeval (fun o => Ideal.Quotient.mkₐ Ω (Ideal.span (range (affineChartRelations G g l))) (X o)) F = 0 ↔ F ∈ Ideal.span (range (affineChartRelations G g l)) :=
       fun F => by
         rw [← comp_aeval_apply, aeval_X_left_apply]
         exact Ideal.Quotient.eq_zero_iff_mem
     obtain ⟨hNonzero38, hHomogeneous16, hDegreeLe14⟩ := (aeval_diagonal_equalizer_eq_zero_iff G g l _).1 fun i => (e _).2 (Ideal.subset_span ⟨i, rfl⟩)
-    exact (e F).1 (specialization_extends g (hTripleLeQuadruple _ _ hNonzero38 hDegreeLe14) approxPoint hHomogeneous16 F z)
+    exact (e F).1 (specialization_extends g (hChart _ _ hNonzero38 hDegreeLe14) hYInv hHomogeneous16 F z)
   have hF := (aeval_frame_domain_eq_zero_iff (a none) (fun i => a (some i)) p q χ Y (_root_.funext fun i => by
-    rw [← ha (some i), mul_assoc, approxPoint, mul_one]; rfl)).2 ⟨hp, by rw [← ha none, mul_assoc, approxPoint, mul_one]; exact mul_inv_cancel₀ q0, hχ⟩
-  obtain ⟨m, m1, rho_inv_mul_rho⟩ := Ideal.exists_le_maximal _ (RingHom.ker_ne_top (aeval Y : _ →ₐ[Ω] R))
+    rw [← ha (some i), mul_assoc, hYInv, mul_one]; rfl)).2 ⟨hp, by rw [← ha none, mul_assoc, hYInv, mul_one]; exact mul_inv_cancel₀ q0, hχ⟩
+  obtain ⟨m, m1, hKerLe⟩ := Ideal.exists_le_maximal _ (RingHom.ker_ne_top (aeval Y : _ →ₐ[Ω] R))
   obtain ⟨Z, rfl⟩ := isMaximal_iff_eq_vanishingIdeal_singleton.1 m1
   have hDataZ : ∀ i, eval Z (affineChartRelations G g l i) = 0 := fun i =>
-    (mem_vanishingIdeal_singleton_iff Z _).1 (rho_inv_mul_rho ((aeval_diagonal_equalizer_eq_zero_iff G g l Y).2 ⟨hCubeAux, approxPoint, one_le_y⟩ i))
-  obtain ⟨T, ⟨⟨t1, t2⟩, hEstimate13, zilber_pink_of_orthogonal_to_both⟩, all_statements_of_orthogonal_to_both, both_finiteness_of_orthogonality⟩ := ((((eventually_mvPolynomial_descends g).and (eventually_mvPolynomial_descends q)).and ((eventually_all.2 fun o => eventually_mvPolynomial_descends (a o)).and
+    (mem_vanishingIdeal_singleton_iff Z _).1 (hKerLe ((aeval_diagonal_equalizer_eq_zero_iff G g l Y).2 ⟨hY2Spec, hYInv, hYSpec⟩ i))
+  obtain ⟨T, ⟨⟨t1, t2⟩, hGEvent, hQEvent⟩, hAEvent, hRestEvent⟩ := ((((eventually_mvPolynomial_descends g).and (eventually_mvPolynomial_descends q)).and ((eventually_all.2 fun o => eventually_mvPolynomial_descends (a o)).and
     (eventually_all.2 fun j => eventually_mvPolynomial_descends (p j)))).and ((eventually_all.2 fun o => eventually_mem_subring (Z o)).and (eventually_all.2 fun i => subring_specialization_descent (mem _ (hF i))))).exists
   refine ⟨T, T.finite_toSet, ?_⟩
   rintro A G χ L R' _ _ _ ψ x' u rfl rfl h'
   obtain ⟨g, rfl⟩ := t1 A u
   obtain ⟨q, rfl⟩ := t2 A u
-  choose a' hFactorEq2 using fun o => hEstimate13 o A u
-  choose p' f670928 using fun j => zilber_pink_of_orthogonal_to_both j A u
-  obtain ⟨hOneLeZ2, topGram, three_term_ratio_bound⟩ := (aeval_diagonal_equalizer_eq_zero_iff (fun j => map ψ (G j)) (map ψ g) l (ψ ∘ fun o => ⟨Z o, all_statements_of_orthogonal_to_both o A u⟩)).1 fun i => by
+  choose a' hFactorEq2 using fun o => hGEvent o A u
+  choose p' f670928 using fun j => hQEvent j A u
+  obtain ⟨hEqualizer, hDiagEval, hDiagRest⟩ := (aeval_diagonal_equalizer_eq_zero_iff (fun j => map ψ (G j)) (map ψ g) l (ψ ∘ fun o => ⟨Z o, hAEvent o A u⟩)).1 fun i => by
     rw [← map_diagonal_equalizer, aeval_eq_eval, ← map_eval, A.subtype_injective (a₂ := 0) ((map_eval A.subtype _ _).trans (by
       rw [map_diagonal_equalizer]; exact hDataZ i)), map_zero]
-  generalize (ψ ∘ fun o => ⟨Z o, all_statements_of_orthogonal_to_both o A u⟩) = V at hOneLeZ2 topGram three_term_ratio_bound
+  generalize (ψ ∘ fun o => ⟨Z o, hAEvent o A u⟩) = V at hEqualizer hDiagEval hDiagRest
   have n' : x' l ≠ 0 := fun z => by
     obtain ⟨e, w⟩ := (h'.1.2 (X l) 1 (isHomogeneous_X L l)).2 ((aeval_X x' l).trans z) l
     have : aeval (V ∘ some) (X l ^ e * X l : MvPolynomial σ L) = 0 :=
-      (Ideal.span_le.2 (range_subset_iff.2 hOneLeZ2) : _ ≤ RingHom.ker (aeval (V ∘ some) : _ →ₐ[L] L)) w
-    simp [three_term_ratio_bound] at this
-  obtain ⟨y', hNonzero38, hHomogeneous16, hDegreeLe14, first_construction_cost_le_size⟩ := exists_affine_generic_point (fun j => (IsHomogeneous.of_map A.subtype_injective (hom j)).map ψ) h' n'
-  obtain ⟨Y', prodB, rfl⟩ : ∃ Y : Option σ → R', aeval y' (map ψ g) * Y none = 1 ∧ Y ∘ some = y' :=
-    ⟨fun o => o.elim (aeval y' (map ψ g))⁻¹ y', mul_inv_cancel₀ fun z => left_ne_zero_of_mul_eq_one topGram (first_construction_cost_le_size L _ hOneLeZ2 three_term_ratio_bound _ z), rfl⟩
-  obtain ⟨f1, f2, hCombined3⟩ := (aeval_frame_domain_eq_zero_iff (map ψ (a' none)) (fun i => map ψ (a' (some i))) (fun j => map ψ (p' j)) (map ψ q) (map ψ χ) Y' rfl).1
+      (Ideal.span_le.2 (range_subset_iff.2 hEqualizer) : _ ≤ RingHom.ker (aeval (V ∘ some) : _ →ₐ[L] L)) w
+    simp [hDiagRest] at this
+  obtain ⟨y', hNonzero38, hHomogeneous16, hDegreeLe14, hYPrimeSpec⟩ := exists_affine_generic_point (fun j => (IsHomogeneous.of_map A.subtype_injective (hom j)).map ψ) h' n'
+  obtain ⟨Y', hYPrimeInv, rfl⟩ : ∃ Y : Option σ → R', aeval y' (map ψ g) * Y none = 1 ∧ Y ∘ some = y' :=
+    ⟨fun o => o.elim (aeval y' (map ψ g))⁻¹ y', mul_inv_cancel₀ fun z => left_ne_zero_of_mul_eq_one hDiagEval (hYPrimeSpec L _ hEqualizer hDiagRest _ z), rfl⟩
+  obtain ⟨f1, f2, hF12⟩ := (aeval_frame_domain_eq_zero_iff (map ψ (a' none)) (fun i => map ψ (a' (some i))) (fun j => map ψ (p' j)) (map ψ q) (map ψ χ) Y' rfl).1
     fun i => by
       rw [← map_frame_domain]
       exact (Ideal.span_le.2 (range_subset_iff.2 fun o => (congrArg (aeval Y') (map_diagonal_equalizer G g l ψ o)).trans
-        ((aeval_diagonal_equalizer_eq_zero_iff _ _ l Y').2 ⟨hDegreeLe14, prodB, hNonzero38⟩ o)) : _ ≤ RingHom.ker ((aeval Y' : _ →ₐ[L] R').toRingHom.comp (map ψ)))
-        (both_finiteness_of_orthogonality i A u (affineChartRelations G g l) _ (map_diagonal_equalizer G g l _) (by simp only [map_frame_domain, hFactorEq2, f670928]))
-  refine ⟨_, top_unique (hHomogeneous16.ge.trans (IntermediateField.adjoin_le_iff.2 (range_subset_iff.2 fun j => ?_))), hCombined3⟩
+        ((aeval_diagonal_equalizer_eq_zero_iff _ _ l Y').2 ⟨hDegreeLe14, hYPrimeInv, hNonzero38⟩ o)) : _ ≤ RingHom.ker ((aeval Y' : _ →ₐ[L] R').toRingHom.comp (map ψ)))
+        (hRestEvent i A u (affineChartRelations G g l) _ (map_diagonal_equalizer G g l _) (by simp only [map_frame_domain, hFactorEq2, f670928]))
+  refine ⟨_, top_unique (hHomogeneous16.ge.trans (IntermediateField.adjoin_le_iff.2 (range_subset_iff.2 fun j => ?_))), hF12⟩
   exact (IntermediateField.mem_adjoin_range_iff L _ _).2 ⟨_, _, eq_div_of_mul_eq (left_ne_zero_of_mul_eq_one f2) (f1 j)⟩
 end ProjectiveVarieties2.B.hData20

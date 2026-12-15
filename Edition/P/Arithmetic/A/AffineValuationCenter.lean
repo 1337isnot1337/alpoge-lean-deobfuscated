@@ -42,10 +42,10 @@ private theorem dominates_center_stalk {U : X.Opens} (hU : IsAffineOpen U) [None
   let : Algebra Γ(X, U) (X.presheaf.stalk (x : X)) := (X.presheaf.germ U x x.2).hom.toAlgebra
   have : IsLocalization.AtPrime (X.presheaf.stalk (x : X)) p.asIdeal :=
     hU.isLocalization_stalk' p hy
-  have hMapEq12 : ∀ b : Γ(X, U), algebraMap (X.presheaf.stalk (x : X)) X.functionField
+  have hGermMem : ∀ b : Γ(X, U), algebraMap (X.presheaf.stalk (x : X)) X.functionField
       (algebraMap Γ(X, U) _ b) = X.germToFunctionField U b :=
     fun b => Scheme.algebraMap_germ_eq_germToFunctionField X hy b
-  have hVal2 : ∀ (r : Γ(X, U)) (s : p.asIdeal.primeCompl),
+  have hValuationLe : ∀ (r : Γ(X, U)) (s : p.asIdeal.primeCompl),
       O.valuation (algebraMap (X.presheaf.stalk (x : X)) X.functionField
         (IsLocalization.mk' _ r s)) = O.valuation (X.germToFunctionField U r) := by
     intro r s
@@ -56,15 +56,15 @@ private theorem dominates_center_stalk {U : X.Opens} (hU : IsAffineOpen U) [None
     have hspec := congrArg (fun a => O.valuation
       (algebraMap (X.presheaf.stalk (x : X)) X.functionField a))
       (IsLocalization.mk'_spec (X.presheaf.stalk (x : X)) r s)
-    simp only [map_mul, hMapEq12] at hspec
+    simp only [map_mul, hGermMem] at hspec
     rw [hs, mul_one] at hspec
     exact hspec
   refine ⟨fun a => ?_, fun a ha => ?_⟩
   · obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective p.asIdeal.primeCompl a
-    rw [← O.valuation_le_one_iff, hVal2]
+    rw [← O.valuation_le_one_iff, hValuationLe]
     exact O.valuation_le_one ⟨_, hO r⟩
   · obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective p.asIdeal.primeCompl a
-    rw [hVal2]
+    rw [hValuationLe]
     rw [IsLocalization.AtPrime.mk'_mem_maximal_iff (S := X.presheaf.stalk (x : X))
       (I := p.asIdeal)] at ha
     exact (mem_center_prime_iff O hO r).mp ha
@@ -76,12 +76,12 @@ namespace ArithmeticCore.Complete2
 theorem affine_valuation_center : AffineValuationCenter := by
   intro k _ V U O ⟨x₀, hx₀⟩ hO
   have : Nonempty U.1 := ⟨⟨x₀, hx₀⟩⟩
-  have hOAux : ∀ b : Γ(V.X, U.1), V.X.germToFunctionField U.1 b ∈ O := fun b =>
+  have hGermInO : ∀ b : Γ(V.X, U.1), V.X.germToFunctionField U.1 b ∈ O := fun b =>
     hO _ fun x hx => AffineValuationCenter.section_regular_at_point b hx
   have hU : IsAffineOpen U.1 := U.2
-  have hy : hU.fromSpec (AffineValuationCenter.valuationCenterPrime O hOAux) ∈ U.1 := by
+  have hy : hU.fromSpec (AffineValuationCenter.valuationCenterPrime O hGermInO) ∈ U.1 := by
     rw [← SetLike.mem_coe, ← hU.range_fromSpec]
     exact ⟨_, rfl⟩
-  exact ⟨_, hy, AffineValuationCenter.dominates_center_stalk hU O hOAux hy⟩
+  exact ⟨_, hy, AffineValuationCenter.dominates_center_stalk hU O hGermInO hy⟩
 
 end ArithmeticCore.Complete2

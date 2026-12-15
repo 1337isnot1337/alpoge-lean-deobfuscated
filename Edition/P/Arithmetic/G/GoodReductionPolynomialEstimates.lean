@@ -80,7 +80,7 @@ theorem map_homogenized_eval_sum {K : Type} [Field K] (ψ : R →+* K) (P : R[X]
   have hsplit : ψ w ^ (m * n) = ψ w ^ (m * (n - j)) * ψ w ^ (m * j) := by
     rw [← pow_add, ← Nat.mul_add, Nat.sub_add_cancel hj']
   rw [hsplit]
-  have hw2 : ψ w ^ (m * j) ≠ 0 := pow_ne_zero _ hw
+  have hPowNe : ψ w ^ (m * j) ≠ 0 := pow_ne_zero _ hw
   field_simp
 
 theorem map_mv_polynomial_eval {S σ : Type} [CommRing S] (φ : R →+* S) (g : σ → R) (P : MvPolynomial σ R) :
@@ -149,38 +149,37 @@ theorem derivative_log_house_bounds {a N l : ℕ} {G : (𝓞 F)[X][X]} {Λ : ℝ
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hb : base_proof a N 1 = 30 * a * N ^ 2 := by simp [base_proof]
-  have hNAux : (N : ℝ) ≤ base_proof a N 1 := by rw [hb]; nlinarith
+  have hNLeBase : (N : ℝ) ≤ base_proof a N 1 := by rw [hb]; nlinarith
   have hANLeBase : ((a * N : ℕ) : ℝ) ≤ base_proof a N 1 := by push_cast; rw [hb]; nlinarith
-  have hNonneg6 : 0 ≤ base_proof a N 1 := by rw [hb]; positivity
+  have hbNonneg8 : 0 ≤ base_proof a N 1 := by rw [hb]; positivity
   have hbe : base_proof a N 1 ≤ Real.exp (base_proof a N 1) := by linarith [Real.add_one_le_exp (base_proof a N 1)]
-  have hEBound : 1 ≤ Real.exp Λ := Real.one_le_exp hΛ
-  have hlAux2 : (l : ℝ) + 1 ≤ Real.exp Λ := by
+  have hOneLeExp : 1 ≤ Real.exp Λ := Real.one_le_exp hΛ
+  have hlLeExp : (l : ℝ) + 1 ≤ Real.exp Λ := by
     have := Real.exp_le_exp.2 hl
     rwa [Real.exp_log (by positivity)] at this
-  have hExp : Real.exp (2 * Λ + base_proof a N 1) = Real.exp Λ * Real.exp Λ * Real.exp (base_proof a N 1) := by
+  have hExpSplit : Real.exp (2 * Λ + base_proof a N 1) = Real.exp Λ * Real.exp Λ * Real.exp (base_proof a N 1) := by
     rw [two_mul, Real.exp_add, Real.exp_add]
-  have hLambdaBound : 0 ≤ 2 * Λ + base_proof a N 1 := by linarith
+  have hArgNonneg : 0 ≤ 2 * Λ + base_proof a N 1 := by linarith
   have hC := coeff_house_bound_of_log_bound hB
-  have hProduct3 : D.bidegreeAtMost N (a * N) G :=
+  have hWeighted : D.bidegreeAtMost N (a * N) G :=
     ⟨hG.deg.le, fun i => (hG.wt i).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _))⟩
-  have hDerivationAux := D.coeffHouseBound.derivative2 hProduct3 hC
-  have hCardLe := D.coeffHouseBound.innerDerivative2 hProduct3 hC
-  have hH := (coeff_house_bound_nat_cast_mul l hDerivationAux).sub2 hCardLe
-  have hEstimateAux : 1 ≤ Real.exp (base_proof a N 1) := Real.one_le_exp hNonneg6
-  have hENonneg : 0 ≤ Real.exp Λ := (Real.exp_pos Λ).le
-  refine ⟨log_bound_of_coeff_house_bound hLambdaBound (hH.mono ?_), log_bound_of_coeff_house_bound hLambdaBound
-      (hDerivationAux.mono ?_), log_bound_of_coeff_house_bound hLambdaBound (hC.mono ?_)⟩
-  · rw [hExp]
+  have hFirst := D.coeffHouseBound.derivative2 hWeighted hC
+  have hSecond := D.coeffHouseBound.innerDerivative2 hWeighted hC
+  have hH := (coeff_house_bound_nat_cast_mul l hFirst).sub2 hSecond
+  have hOneLeExpBase : 1 ≤ Real.exp (base_proof a N 1) := Real.one_le_exp hbNonneg8
+  have hExpNonneg : 0 ≤ Real.exp Λ := (Real.exp_pos Λ).le
+  refine ⟨log_bound_of_coeff_house_bound hArgNonneg (hH.mono ?_), log_bound_of_coeff_house_bound hArgNonneg (hFirst.mono ?_), log_bound_of_coeff_house_bound hArgNonneg (hC.mono ?_)⟩
+  · rw [hExpSplit]
     have h1 : (l : ℝ) * (N * Real.exp Λ) + ((a * N : ℕ) : ℝ) * Real.exp Λ ≤ ((l : ℝ) + 1) * base_proof a N 1 * Real.exp Λ := by
-      have hLowerBound : (0 : ℝ) ≤ l := Nat.cast_nonneg l
-      nlinarith [mul_le_mul_of_nonneg_left hNAux hLowerBound]
+      have hlNonneg : (0 : ℝ) ≤ l := Nat.cast_nonneg l
+      nlinarith [mul_le_mul_of_nonneg_left hNLeBase hlNonneg]
     have h2 : ((l : ℝ) + 1) * base_proof a N 1 * Real.exp Λ ≤ Real.exp Λ * Real.exp (base_proof a N 1) * Real.exp Λ := by
       gcongr
     linarith
-  · rw [hExp]
+  · rw [hExpSplit]
     have : (N : ℝ) ≤ Real.exp Λ * Real.exp (base_proof a N 1) := by nlinarith
     nlinarith
-  · rw [hExp]
+  · rw [hExpSplit]
     nlinarith
 
 end TranscendenceBasisAlgSize
@@ -203,64 +202,64 @@ theorem constant_coeff_ne_zero_of_norm {p : ℕ} [Fact p.Prime] (σ : 𝓞 F →
 
 end Reduction
 
-theorem good_reduction_combined_bound {c e Λ L hFrame10 : ℝ} (hc : 4 ≤ c) (he : 1 ≤ e) (hΛ : 0 ≤ Λ) (hL : 0 ≤ L)
-    (hAAux6 : hFrame10 = (30 * c) ^ 4 * (1 + (2 * Λ + 30 * c))) :
-    50 * e * (c + 1) ^ 2 * (1 + hFrame10) + (30 * c * e) ^ 10 * (1 + Λ) + e * L + e * L + e * Λ +
-      e * (hFrame10 + c * L + (c + 1)) ≤ (30 * c * e) ^ 12 * (1 + Λ) + 30 * c * e * L := by
+theorem good_reduction_combined_bound {c e Λ L constTerm3 : ℝ} (hc : 4 ≤ c) (he : 1 ≤ e) (hΛ : 0 ≤ Λ) (hL : 0 ≤ L)
+    (hConstDef9 : constTerm3 = (30 * c) ^ 4 * (1 + (2 * Λ + 30 * c))) :
+    50 * e * (c + 1) ^ 2 * (1 + constTerm3) + (30 * c * e) ^ 10 * (1 + Λ) + e * L + e * L + e * Λ +
+      e * (constTerm3 + c * L + (c + 1)) ≤ (30 * c * e) ^ 12 * (1 + Λ) + 30 * c * e * L := by
   have hb1 : 30 * c ≤ 30 * c * e := by nlinarith
-  have heAux2 : e ≤ 30 * c * e := by nlinarith
+  have heLeScaled : e ≤ 30 * c * e := by nlinarith
   have hc1 : c + 1 ≤ 30 * c * e := by nlinarith
   have hOneTwenty : 120 ≤ 30 * c * e := by nlinarith
-  have hConstNonneg5 : 0 ≤ hFrame10 := by rw [hAAux6]; exact mul_nonneg (by positivity) (by linarith)
-  have hAtomTight : e * L + e * L + e * (c * L) ≤ 30 * c * e * L := by
+  have hCoverNonneg : 0 ≤ constTerm3 := by rw [hConstDef9]; exact mul_nonneg (by positivity) (by linarith)
+  have hSumLe : e * L + e * L + e * (c * L) ≤ 30 * c * e * L := by
     have : 0 ≤ e * L := mul_nonneg (by linarith) hL
     nlinarith
   set b := 30 * c * e with hb
   set T := 1 + Λ with hT
-  have hT1 : 1 ≤ T := by linarith
-  have hNonneg6 : 0 < b := by linarith
+  have hOneLeT : 1 ≤ T := by linarith
+  have hbNonneg8 : 0 < b := by linarith
   have h4 : (30 * c) ^ 4 ≤ b ^ 4 := pow_le_pow_left₀ (by linarith) hb1 4
-  have hBounds2 : 1 + (2 * Λ + 30 * c) ≤ 3 * b * T := by nlinarith
-  have hConstLe8 : hFrame10 ≤ 3 * b ^ 5 * T := by
-    rw [hAAux6]
+  have hArgLe : 1 + (2 * Λ + 30 * c) ≤ 3 * b * T := by nlinarith
+  have hConstLe8 : constTerm3 ≤ 3 * b ^ 5 * T := by
+    rw [hConstDef9]
     calc (30 * c) ^ 4 * (1 + (2 * Λ + 30 * c)) ≤ b ^ 4 * (3 * b * T) :=
-          mul_le_mul h4 hBounds2 (by linarith) (by positivity)
+          mul_le_mul h4 hArgLe (by linarith) (by positivity)
       _ = 3 * b ^ 5 * T := by ring
-  have hMulLe3 : 1 ≤ b ^ 5 := one_le_pow₀ (by linarith)
+  have hOneLeB5 : 1 ≤ b ^ 5 := one_le_pow₀ (by linarith)
   have hBLePow : b ≤ b ^ 5 * T := by
     have : b ≤ b ^ 5 := by simpa using pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ b) (show 1 ≤ 5 by norm_num)
     nlinarith
-  have hpLarge : 0 < b ^ 8 := pow_pos hNonneg6 8
-  have hSixBound5 : 0 < b ^ 6 := pow_pos hNonneg6 6
-  have hPowFiveLeEight : b ^ 8 * 200 ≤ b ^ 10 := by
+  have hB8Pos : 0 < b ^ 8 := pow_pos hbNonneg8 8
+  have hB6Pos : 0 < b ^ 6 := pow_pos hbNonneg8 6
+  have hB8Le : b ^ 8 * 200 ≤ b ^ 10 := by
     have : b ^ 10 = b ^ 8 * b ^ 2 := by ring
     rw [this]
     have hb2 : 200 ≤ b ^ 2 := by nlinarith
-    exact mul_le_mul_of_nonneg_left hb2 hpLarge.le
-  have hScaledG : b ^ 6 * 4 ≤ b ^ 10 := by
+    exact mul_le_mul_of_nonneg_left hb2 hB8Pos.le
+  have hB6Le : b ^ 6 * 4 ≤ b ^ 10 := by
     have : b ^ 10 = b ^ 6 * b ^ 4 := by ring
     rw [this]
     have h2 : (2 : ℝ) ^ 4 ≤ b ^ 4 := pow_le_pow_left₀ (by norm_num) (show (2 : ℝ) ≤ b by linarith) 4
     have : (4 : ℝ) ≤ b ^ 4 := by norm_num at h2; linarith
-    exact mul_le_mul_of_nonneg_left this hSixBound5.le
+    exact mul_le_mul_of_nonneg_left this hB6Pos.le
   have p1 : b ≤ b ^ 10 := by simpa using pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ b) (show 1 ≤ 10 by norm_num)
-  have t1 : 50 * e * (c + 1) ^ 2 * (1 + hFrame10) ≤ b ^ 10 * T := by
-    have h1 : 1 + hFrame10 ≤ 4 * b ^ 5 * T := by nlinarith
+  have t1 : 50 * e * (c + 1) ^ 2 * (1 + constTerm3) ≤ b ^ 10 * T := by
+    have h1 : 1 + constTerm3 ≤ 4 * b ^ 5 * T := by nlinarith
     have h2 : e * (c + 1) ^ 2 ≤ b ^ 3 := by
       have : (c + 1) ^ 2 ≤ b ^ 2 := pow_le_pow_left₀ (by linarith) hc1 2
-      calc e * (c + 1) ^ 2 ≤ b * b ^ 2 := mul_le_mul heAux2 this (by positivity) hNonneg6.le
+      calc e * (c + 1) ^ 2 ≤ b * b ^ 2 := mul_le_mul heLeScaled this (by positivity) hbNonneg8.le
         _ = b ^ 3 := by ring
-    calc 50 * e * (c + 1) ^ 2 * (1 + hFrame10) = 50 * (e * (c + 1) ^ 2) * (1 + hFrame10) := by ring
+    calc 50 * e * (c + 1) ^ 2 * (1 + constTerm3) = 50 * (e * (c + 1) ^ 2) * (1 + constTerm3) := by ring
       _ ≤ 50 * b ^ 3 * (4 * b ^ 5 * T) := by
           apply mul_le_mul (by linarith) h1 (by linarith) (by positivity)
       _ = (b ^ 8 * 200) * T := by ring
-      _ ≤ b ^ 10 * T := mul_le_mul_of_nonneg_right hPowFiveLeEight (by linarith)
-  have hEstimate13 : e * Λ ≤ b ^ 10 * T := by nlinarith
-  have zilber_pink_of_orthogonal_to_both : e * (hFrame10 + (c + 1)) ≤ b ^ 10 * T := by
-    have h1 : hFrame10 + (c + 1) ≤ 4 * b ^ 5 * T := by nlinarith
-    calc e * (hFrame10 + (c + 1)) ≤ b * (4 * b ^ 5 * T) := mul_le_mul heAux2 h1 (by linarith) hNonneg6.le
+      _ ≤ b ^ 10 * T := mul_le_mul_of_nonneg_right hB8Le (by linarith)
+  have heLambdaLe : e * Λ ≤ b ^ 10 * T := by nlinarith
+  have heSumLe : e * (constTerm3 + (c + 1)) ≤ b ^ 10 * T := by
+    have h1 : constTerm3 + (c + 1) ≤ 4 * b ^ 5 * T := by nlinarith
+    calc e * (constTerm3 + (c + 1)) ≤ b * (4 * b ^ 5 * T) := mul_le_mul heLeScaled h1 (by linarith) hbNonneg8.le
       _ = (b ^ 6 * 4) * T := by ring
-      _ ≤ b ^ 10 * T := mul_le_mul_of_nonneg_right hScaledG (by linarith)
+      _ ≤ b ^ 10 * T := mul_le_mul_of_nonneg_right hB6Le (by linarith)
   have fin : 4 * (b ^ 10 * T) ≤ b ^ 12 * T := by
     have : b ^ 12 = b ^ 10 * b ^ 2 := by ring
     rw [this]
@@ -268,7 +267,7 @@ theorem good_reduction_combined_bound {c e Λ L hFrame10 : ℝ} (hc : 4 ≤ c) (
     have hb2 : 4 ≤ b ^ 2 := by nlinarith
     calc 4 * (b ^ 10 * T) ≤ b ^ 2 * (b ^ 10 * T) := mul_le_mul_of_nonneg_right hb2 h0
       _ = b ^ 10 * b ^ 2 * T := by ring
-  have split : e * (hFrame10 + c * L + (c + 1)) = e * (hFrame10 + (c + 1)) + e * (c * L) := by ring
+  have split : e * (constTerm3 + c * L + (c + 1)) = e * (constTerm3 + (c + 1)) + e * (c * L) := by ring
   rw [split]
   linarith
 

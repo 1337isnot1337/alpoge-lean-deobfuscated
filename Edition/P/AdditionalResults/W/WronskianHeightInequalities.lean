@@ -131,7 +131,7 @@ theorem height_le_of_linear_relation {r : ℕ} (m : Fin (r + 1) → Φ) (c : Fin
   have m0 : m 0 = ∑ j : Fin r, (-c j.succ / c 0) • m j.succ := by
     rw [Fin.sum_univ_succ, add_eq_zero_iff_eq_neg, ← eq_inv_smul_iff₀ (hc 0)] at hsum
     simp [hsum, Finset.smul_sum, smul_smul, div_eq_inv_mul]
-  have hInd2 : ∀ j : Fin r, wronskian3 (shiftDerivation k Φ) (Function.update (fun j : Fin r => m j.succ) j (m 0)) =
+  have hUpdateEq : ∀ j : Fin r, wronskian3 (shiftDerivation k Φ) (Function.update (fun j : Fin r => m j.succ) j (m 0)) =
       algebraMap k Φ (-c j.succ / c 0) * wronskian3 (shiftDerivation k Φ) fun j : Fin r => m j.succ := fun j => by
     refine Eq.trans (congrArg Matrix.det (Matrix.ext fun a b => ?_))
       (Matrix.det_updateCol_sum _ j fun i => algebraMap k Φ (-c i.succ / c 0))
@@ -151,8 +151,8 @@ theorem height_le_of_linear_relation {r : ℕ} (m : Fin (r + 1) → Φ) (c : Fin
       | zero => linarith [(ord_wronskian_lower_bounds v shift_derivation_ne_zero hW).2]
       | succ j =>
         have c0 : algebraMap k Φ (-c j.succ / c 0) ≠ 0 := by simp [hc]
-        have h1 := (ord_wronskian_lower_bounds v shift_derivation_ne_zero (hInd2 j ▸ mul_ne_zero c0 hW)).2
-        rw [hInd2, v.order_mul6 c0 hW, v.order_algebra_map] at h1
+        have h1 := (ord_wronskian_lower_bounds v shift_derivation_ne_zero (hUpdateEq j ▸ mul_ne_zero c0 hW)).2
+        rw [hUpdateEq, v.order_mul6 c0 hW, v.order_algebra_map] at h1
         simp only [Function.apply_update fun _ => v.ord2] at h1
         rw [Finset.sum_update_of_mem (Finset.mem_univ j), Finset.sum_sdiff_eq_sub (by simp),
           Finset.sum_singleton] at h1
@@ -164,18 +164,18 @@ theorem height_le_of_linear_relation {r : ℕ} (m : Fin (r + 1) → Φ) (c : Fin
   have f1 : Function.HasFiniteSupport fun v : IndexSet k Φ => -v.placeOrder3 m :=
     (finite_minOrd_ne_zero m).subset fun v hWitness => neg_ne_zero.1 hWitness
   have f2 : ∀ u, Function.HasFiniteSupport fun v : IndexSet k Φ => v.ord2 u := finite_ord_ne_zero
-  have hCombined3 : Function.HasFiniteSupport fun v : IndexSet k Φ => ∑ j, v.ord2 (m j) :=
+  have hSumFinSupp : Function.HasFiniteSupport fun v : IndexSet k Φ => ∑ j, v.ord2 (m j) :=
     (Set.finite_iUnion fun j => f2 (m j)).subset fun v hWitness =>
       let ⟨j, _, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero hWitness; Set.mem_iUnion.2 ⟨j, h⟩
-  have hConstraint : Function.HasFiniteSupport fun v : IndexSet k Φ => if v ∈ S then (1 : ℤ) else 0 :=
+  have hIndFinSupp : Function.HasFiniteSupport fun v : IndexSet k Φ => if v ∈ S then (1 : ℤ) else 0 :=
     S.finite_toSet.subset fun v hWitness => by simpa using hWitness
-  have hSpec12 : Function.HasFiniteSupport fun v : IndexSet k Φ => v.derivOrd (shiftDerivation k Φ) := finite_derivOrd_ne_zero _
-  have hWeight4 : Function.HasFiniteSupport fun v : IndexSet k Φ =>
+  have hValFinSupp : Function.HasFiniteSupport fun v : IndexSet k Φ => v.derivOrd (shiftDerivation k Φ) := finite_derivOrd_ne_zero _
+  have hFinSupp : Function.HasFiniteSupport fun v : IndexSet k Φ =>
       (r.choose 2 : ℤ) * ((if v ∈ S then 1 else 0) - v.derivOrd (shiftDerivation k Φ)) :=
-    (hConstraint.union hSpec12).subset fun v hWitness => Function.support_sub _ _ (right_ne_zero_of_mul hWitness)
-  have h := finsum_le_finsum (f := fun v => _) (g := fun v => _) (f1.add hCombined3) (hWeight4.add (f2 _)) key
+    (hIndFinSupp.union hValFinSupp).subset fun v hWitness => Function.support_sub _ _ (right_ne_zero_of_mul hWitness)
+  have h := finsum_le_finsum (f := fun v => _) (g := fun v => _) (f1.add hSumFinSupp) (hFinSupp.add (f2 _)) key
   simp only [Pi.add_apply] at h
-  rw [finsum_add_distrib f1 hCombined3, finsum_add_distrib hWeight4 (f2 _), ← mul_finsum, finsum_sub_distrib hConstraint hSpec12,
+  rw [finsum_add_distrib f1 hSumFinSupp, finsum_add_distrib hFinSupp (f2 _), ← mul_finsum, finsum_sub_distrib hIndFinSupp hValFinSupp,
     finsum_sum_comm _ _ fun j _ => f2 (m j),
     finsum_eq_sum_of_support_subset (s := S) (fun v => if v ∈ S then (1 : ℤ) else 0)
       fun v hWitness => by simpa using hWitness] at h

@@ -37,9 +37,9 @@ theorem exists_common_integral_denominator2 (hξ : IsTranscendenceBasis k ξ)
         (algebraMap (MvPolynomial (Fin n) k) K h * Y.x b) := by
   classical
   have : Algebra.IsAlgebraic (MvPolynomial (Fin n) k) K := ⟨is_algebraic_over_polynomial_ring hξ hφ⟩
-  obtain ⟨h, hhNonneg2, hh⟩ := Algebra.IsAlgebraic.exists_integral_multiples (MvPolynomial (Fin n) k)
+  obtain ⟨h, hNe, hh⟩ := Algebra.IsAlgebraic.exists_integral_multiples (MvPolynomial (Fin n) k)
     (Finset.univ.image Y.x)
-  exact ⟨h, hhNonneg2, fun b => by
+  exact ⟨h, hNe, fun b => by
     simpa [Algebra.smul_def] using hh (Y.x b) (Finset.mem_image_of_mem _ (Finset.mem_univ b))⟩
 
 variable {F : Type} [Field F] [Algebra (MvPolynomial (Fin n) k) F]

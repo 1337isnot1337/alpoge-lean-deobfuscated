@@ -30,21 +30,21 @@ theorem exists_matrix_of_torsion_map [Fintype ι] [DecidableEq ι] [Fintype κ]
     (hφ : ∀ P Q : C, P ^ (n : ℕ) = 1 → Q ^ (n : ℕ) = 1 → φ (P * Q) = φ P * φ Q) :
     ∃ M : Matrix κ ι (ZMod n), ∀ p,
       φ (t (Multiplicative.ofAdd p)) = t' (Multiplicative.ofAdd (M *ᵥ p)) := by
-  have hTorsion : ∀ p, t (Multiplicative.ofAdd p) ^ (n : ℕ) = 1 :=
+  have hPowOne : ∀ p, t (Multiplicative.ofAdd p) ^ (n : ℕ) = 1 :=
     fun p => (ht _).1 (MonoidHom.mem_range.2 ⟨_, rfl⟩)
   have hex : ∀ p : ι → ZMod n, ∃ q : κ → ZMod n,
       t' (Multiplicative.ofAdd q) = φ (t (Multiplicative.ofAdd p)) := by
     intro p
     obtain ⟨y, hy⟩ := MonoidHom.mem_range.1 ((htPrimeDef2 _).2
-      ((map_pow_of_torsion_mul hφ (hTorsion p) n).symm.trans (by rw [hTorsion p, map_one_of_torsion_mul hφ])))
+      ((map_pow_of_torsion_mul hφ (hPowOne p) n).symm.trans (by rw [hPowOne p, map_one_of_torsion_mul hφ])))
     exact ⟨Multiplicative.toAdd y, hy⟩
   choose g hg using hex
-  have hAdd2 : ∀ p q, g (p + q) = g p + g q := by
+  have hAdd : ∀ p q, g (p + q) = g p + g q := by
     intro p q
     have h : t' (Multiplicative.ofAdd (g (p + q))) = t' (Multiplicative.ofAdd (g p + g q)) := by
-      rw [hg, ofAdd_add, map_mul, hφ _ _ (hTorsion p) (hTorsion q), ofAdd_add, map_mul, hg, hg]
+      rw [hg, ofAdd_add, map_mul, hφ _ _ (hPowOne p) (hPowOne q), ofAdd_add, map_mul, hg, hg]
     exact Multiplicative.ofAdd.injective (ht' h)
-  refine ⟨LinearMap.toMatrix' (AddMonoidHom.toZModLinearMap (n : ℕ) (AddMonoidHom.mk' g hAdd2)),
+  refine ⟨LinearMap.toMatrix' (AddMonoidHom.toZModLinearMap (n : ℕ) (AddMonoidHom.mk' g hAdd)),
     fun p => ?_⟩
   rw [LinearMap.toMatrix'_mulVec]
   exact (hg p).symm

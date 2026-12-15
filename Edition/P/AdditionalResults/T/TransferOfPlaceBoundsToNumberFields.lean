@@ -25,15 +25,15 @@ theorem UltrafilterSpecialization2.transfer (hL : finitePlaceApproximationBound)
     simpa using (h.mono zero_le_one).add (v.ordGe_zero_algebraMap c)
   obtain ⟨c₀, haux⟩ := hAux62.exists_regular_vanishing_with_height_bound (σ := σ) ht
   obtain ⟨M, hM⟩ := exists_nat_gt (max 0 (c₀ / (ε / 3)))
-  have hMBound : (0 : ℝ) < M := (le_max_left _ _).trans_lt hM
+  have hMPos : (0 : ℝ) < M := (le_max_left _ _).trans_lt hM
   have hM1 : c₀ ≤ M * (ε / 3) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hM.le)
-  obtain ⟨A, G₁, hNonneg, hMAux8, hA⟩ := haux (S₀.filter fun v => v.OrderGE t 0) M fun v hWitness => (Finset.mem_filter.1 hWitness).2
+  obtain ⟨A, G₁, hASpec, hG1Spec, hA⟩ := haux (S₀.filter fun v => v.OrderGE t 0) M fun v hWitness => (Finset.mem_filter.1 hWitness).2
   obtain ⟨G₂, hG₂⟩ := hAux62.eventually_at_places_forall_finite fun c : C => (hAux62.exists_place_with_order_bounds (σ := σ) ht (hNonzero c) ((S ∪ S₀).filter fun v => v.OrderGE t 0)
     (fun v hWitness => Finset.mem_filter.2 ⟨Finset.mem_union.2 (hS v c c.2 hWitness), hfin v c hWitness⟩)
-    (fun v hWitness => (Finset.mem_filter.1 hWitness).2) (insert A G) (Finset.forall_mem_insert _ _ _ |>.2 ⟨hNonneg, hG⟩)).and4
+    (fun v hWitness => (Finset.mem_filter.1 hWitness).2) (insert A G) (Finset.forall_mem_insert _ _ _ |>.2 ⟨hASpec, hG⟩)).and4
     (hAux62.aeval_eq_of_int_polynomial_relation ![t, algebraMap Qbar Φ c, t - algebraMap Qbar Φ c] (X 2) (X 0 - X 1) (by simp))
   refine ⟨insert t (C.image (algebraMap Qbar Φ)) ∪ (G₁ ∪ G₂), fun K _ hK T₀ => ?_⟩
-  have hScaledK := hK t (Finset.mem_union_left _ (Finset.mem_insert_self _ _))
+  have hKt := hK t (Finset.mem_union_left _ (Finset.mem_insert_self _ _))
   have hKC : ∀ c ∈ C, c ∈ K := fun c hc => σ.algebraMap_mem_eventual_iff.1
     (hK _ (Finset.mem_union_left _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hc))))
   obtain ⟨c₁, h1⟩ := hA K fun g hg => hK g (Finset.mem_union_right _ (Finset.mem_union_left _ hg))
@@ -41,10 +41,10 @@ theorem UltrafilterSpecialization2.transfer (hL : finitePlaceApproximationBound)
   obtain ⟨c₂, h3⟩ := hL K (C.image (toSubfieldOrZero K)) (ε / 3) (by positivity)
   choose T₂ hT₂ using fun c : Qbar => hAux62.finite_place_le_one_outside_finset (toSubfieldOrZero K c)
   rw [Finset.card_image_of_injOn fun c hc c' hc' e => by rw [← toSubfield_coe_of_mem (hKC c hc), ← toSubfield_coe_of_mem (hKC c' hc'), e]] at h3
-  have hScaleAux2 := σ.tendsto_height_specialization ht K hScaledK
+  have hEvent := σ.tendsto_height_specialization ht K hKt
   filter_upwards [h1, h2, eventually_all.2 fun c : C => hAux62.eventually_val_in_subfield_algebra_map σ K c,
-    eventually_all.2 fun c : C => hScaleAux2.eventually_gt_atTop (logHeight₁ (toSubfieldOrZero K c)),
-    hScaleAux2.eventually_ge_atTop ((c₂ + mass2 (T₀ ∪ (T₁ ∪ C.biUnion T₂)) + c₁ / M) / (ε / 3))] with n e1 e2 hCoeff19 hNotEq2 hRelBound
+    eventually_all.2 fun c : C => hEvent.eventually_gt_atTop (logHeight₁ (toSubfieldOrZero K c)),
+    hEvent.eventually_ge_atTop ((c₂ + mass2 (T₀ ∪ (T₁ ∪ C.biUnion T₂)) + c₁ / M) / (ε / 3))] with n e1 e2 hCoeff19 hNotEq2 hRelBound
   obtain ⟨T, hT, hT'⟩ := h3 (σ.valInSubfield K n t) fun h => by
     obtain ⟨c, hc, e⟩ := Finset.mem_image.1 h
     exact (hNotEq2 ⟨c, hc⟩).ne (congrArg _ e)
@@ -63,24 +63,24 @@ theorem UltrafilterSpecialization2.transfer (hL : finitePlaceApproximationBound)
         have := w.add_le (σ.valInSubfield K n t - toSubfieldOrZero K c) (toSubfieldOrZero K c)
         rw [sub_add_cancel] at this
         exact this.trans (max_le hlt.le (hT₂ c w (hb.2.2 c hc)))
-      obtain ⟨k1_2, k2⟩ := e2 w hb.2.1 hint ⟨c, hc⟩
-      have hLower8 : σ.valInSubfield K n (t - algebraMap Qbar Φ c) = σ.valInSubfield K n t - σ.valInSubfield K n (algebraMap Qbar Φ c) := by simpa using k2
-      obtain ⟨v, hWitness, hValFormula2⟩ := k1_2 (by rwa [hLower8, hCoeff19 ⟨c, hc⟩])
-      obtain ⟨hv1, hVSpec3⟩ := Finset.mem_filter.1 hWitness
+      obtain ⟨hExists, hSubEq⟩ := e2 w hb.2.1 hint ⟨c, hc⟩
+      have hMapSub : σ.valInSubfield K n (t - algebraMap Qbar Φ c) = σ.valInSubfield K n t - σ.valInSubfield K n (algebraMap Qbar Φ c) := by simpa using hSubEq
+      obtain ⟨v, hWitness, hvSpec⟩ := hExists (by rwa [hMapSub, hCoeff19 ⟨c, hc⟩])
+      obtain ⟨hv1, hvDom⟩ := Finset.mem_filter.1 hWitness
       rcases Finset.mem_union.1 hv1 with h | h
-      · exact ⟨0, Finset.mem_univ _, (hmem w).2 ⟨hw, hb.1, v, h, fun g hg => hValFormula2 g (Finset.mem_insert_of_mem hg)⟩⟩
-      · exact ⟨2, Finset.mem_univ _, hValFormula2 A (Finset.mem_insert_self _ _) M (hMAux8 v (Finset.mem_filter.2 ⟨h, hVSpec3⟩))⟩)
+      · exact ⟨0, Finset.mem_univ _, (hmem w).2 ⟨hw, hb.1, v, h, fun g hg => hvSpec g (Finset.mem_insert_of_mem hg)⟩⟩
+      · exact ⟨2, Finset.mem_univ _, hvSpec A (Finset.mem_insert_self _ _) M (hG1Spec v (Finset.mem_filter.2 ⟨h, hvDom⟩))⟩)
     fun i _ T'' _ hp => by
       fin_cases i
-      exacts [mass_mono hp, mass_mono hp, (le_div_iff₀' hMBound).2 (mul_mass_le_scalar_log_height e1.1 M T'' hp)]
+      exacts [mass_mono hp, mass_mono hp, (le_div_iff₀' hMPos).2 (mul_mass_le_scalar_log_height e1.1 M T'' hp)]
   simp only [Fin.sum_univ_three, Matrix.cons_val] at k
   have hh := zero_le_logHeight₁ (σ.valInSubfield K n t)
-  have hFirstTerm : ((S₀.filter fun v => v.OrderGE t 0).card : ℝ) / indexWeight Qbar t ≤ S₀.card / indexWeight Qbar t :=
+  have hCardDiv : ((S₀.filter fun v => v.OrderGE t 0).card : ℝ) / indexWeight Qbar t ≤ S₀.card / indexWeight Qbar t :=
     div_le_div_of_nonneg_right (by exact_mod_cast Finset.card_filter_le _ _) (Nat.cast_nonneg _)
-  have hMulLe18 : logHeight₁ (σ.valInSubfield K n A) / M ≤ (S₀.card / indexWeight Qbar t + ε / 3) * logHeight₁ (σ.valInSubfield K n t) + c₁ / M := by
-    rw [div_le_iff₀' hMBound, mul_add, mul_div_cancel₀ _ hMBound.ne', ← mul_assoc, mul_add]
+  have hHeightBound : logHeight₁ (σ.valInSubfield K n A) / M ≤ (S₀.card / indexWeight Qbar t + ε / 3) * logHeight₁ (σ.valInSubfield K n t) + c₁ / M := by
+    rw [div_le_iff₀' hMPos, mul_add, mul_div_cancel₀ _ hMPos.ne', ← mul_assoc, mul_add]
     exact e1.2.trans (add_le_add (mul_le_mul_of_nonneg_right
-      (add_le_add (mul_le_mul_of_nonneg_left hFirstTerm hMBound.le) hM1) hh) le_rfl)
+      (add_le_add (mul_le_mul_of_nonneg_left hCardDiv hMPos.le) hM1) hh) le_rfl)
   rw [div_le_iff₀ (by positivity)] at hRelBound
   linarith
 
@@ -94,7 +94,7 @@ theorem UltrafilterSpecialization2.transfer_integral_places (hL : finitePlaceApp
   classical
   choose! r hr using fun v (hWitness : v ∈ S) => v.exists_const_order_sub_ge_one (hS v hWitness)
   have hNonzero : ∀ c, t - algebraMap Qbar Φ c ≠ 0 := fun c => sub_ne_zero.2 (transcendental_iff_ne_algebra_map.1 ht c)
-  have hDataZ : ∀ c, ∃ Z : Finset (IndexSet Qbar Φ), Z.card ≤ indexWeight Qbar t ∧ ∀ v, v.OrderGE (t - algebraMap Qbar Φ c) 1 → v ∈ Z :=
+  have hFiniteZ : ∀ c, ∃ Z : Finset (IndexSet Qbar Φ), Z.card ≤ indexWeight Qbar t ∧ ∀ v, v.OrderGE (t - algebraMap Qbar Φ c) 1 → v ∈ Z :=
     fun c => by
     have hfin : {v : IndexSet Qbar Φ | 1 ≤ v.ord2 (t - algebraMap Qbar Φ c)}.Finite :=
       (finite_ord_ne_zero (k := Qbar) _).subset fun v (hWitness : 1 ≤ _) => ne_of_gt (zero_lt_one.trans_le hWitness)
@@ -116,7 +116,7 @@ theorem UltrafilterSpecialization2.transfer_integral_places (hL : finitePlaceApp
       fun v hWitness => le_max_of_le_left (hfin.mem_toFinset.1 hWitness)
     rw [h1, nsmul_one] at h4
     exact_mod_cast h4
-  choose Z hZCard2 hZ2 using hDataZ
+  choose Z hZCard2 hZ2 using hFiniteZ
   have hsub : S ⊆ (S.image r).biUnion Z := fun v hWitness =>
     Finset.mem_biUnion.2 ⟨r v, Finset.mem_image_of_mem _ hWitness, hZ2 _ v (hr v hWitness)⟩
   have hcard := (Finset.card_sdiff_add_card_eq_card hsub).trans_le
@@ -133,7 +133,7 @@ theorem UltrafilterSpecialization2.transfer_integral_places (hL : finitePlaceApp
 
 theorem UltrafilterSpecialization2.canonicalDegree_nonneg (hL : finitePlaceApproximationBound) (σ : UltrafilterSpecialization2 U Φ) : 0 ≤ ratIndicator Qbar Φ := by
   classical
-  obtain ⟨t, C, S, ht, hS, hTransform4⟩ := exists_canonical_degree_formula (k := Qbar) (Φ := Φ)
+  obtain ⟨t, C, S, ht, hS, hBound⟩ := exists_canonical_degree_formula (k := Qbar) (Φ := Φ)
   have hδ : (0 : ℝ) < indexWeight Qbar t := by exact_mod_cast index_weight_pos_of_transcendental ht
   obtain ⟨G', h⟩ := σ.transfer hL ht C ∅ S (fun v c hc hWitness => .inr (hS v c hc hWitness)) ∅ (by simp)
     (ε := 1 / 2 / indexWeight Qbar t) (by positivity)
@@ -149,7 +149,7 @@ theorem UltrafilterSpecialization2.canonicalDegree_nonneg (hL : finitePlaceAppro
   have h5 : ((-1 : ℤ) : ℝ) < ((S.card - ((C.card : ℤ) - 2) * indexWeight Qbar t : ℤ) : ℝ) := by
     push_cast
     linarith
-  rw [hTransform4]
+  rw [hBound]
   exact Int.add_one_le_of_lt (Int.cast_lt.1 h5)
 
 end E291425

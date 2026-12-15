@@ -82,22 +82,22 @@ private theorem pow_mul_le_sixfold_iterate {G : ℕ → ℕ} (h : Good G) (g : �
     (8 * (2 * g + 3)) ^ (2 * g + 1) * (g + 1) ≤ G^[6] g := by
   have h₃ : g + 1000 ≤ G^[3] g := h.val_add_le (h.le_growth_iterate 2 g) (h.thousand_le_iterate g)
   have h₄ : 8 * (2 * g + 3) ≤ G^[4] g := le_trans (by nlinarith) (h.val_prod_le_add h₃ h₃)
-  have hIterLin : 2 * g + 1 ≤ G^[4] g := le_trans (by nlinarith) (h.val_prod_le_add h₃ h₃)
+  have hTwiceGAddOneLeFourth : 2 * g + 1 ≤ G^[4] g := le_trans (by nlinarith) (h.val_prod_le_add h₃ h₃)
   have h₅ : g + 1 ≤ G^[5] g := h.up (le_trans (by omega) h₃) (by norm_num)
-  exact h.val_prod_le_add (h.twice_pow_le h₄ hIterLin) h₅
+  exact h.val_prod_le_add (h.twice_pow_le h₄ hTwiceGAddOneLeFourth) h₅
 
 theorem bezout_coefficients_bound : BezoutFromLinearSystems := by
-  intro G G' hG hSystem4 g k F _ _ A B D hk hA hB hD ⟨u₀, v₀, hAux4, hv₀, h₀⟩
-  obtain ⟨x, hx, hxb⟩ := hSystem4 F _ _ (convolutionMatrix g k A B) (fun i => D.coeff i) g
+  intro G G' hG hLinearBound g k F _ _ A B D hk hA hB hD ⟨u₀, v₀, hInitialU, hv₀, h₀⟩
+  obtain ⟨x, hx, hxb⟩ := hLinearBound F _ _ (convolutionMatrix g k A B) (fun i => D.coeff i) g
     (Nat.cast_nonneg g) (convolution_entry_height hA hB) (fun i => hD.2 i)
     ⟨Sum.elim (fun j => u₀.coeff j) (fun j => v₀.coeff j), funext fun i => by
-      rw [convolution_mul_vec, Sum.elim_comp_inl, Sum.elim_comp_inr, polynomial_of_coeffs_eq_self4 hAux4,
+      rw [convolution_mul_vec, Sum.elim_comp_inl, Sum.elim_comp_inr, polynomial_of_coeffs_eq_self4 hInitialU,
         polynomial_of_coeffs_eq_self4 hv₀, h₀]⟩
   have hN := hG.le (pow_mul_le_sixfold_iterate hG.1 g) (by norm_num)
-  have hkLeG : k ≤ G' g := hk.trans (hG.le (hG.1.le_growth_iterate 0 g) (by norm_num))
+  have hKLeGPrime : k ≤ G' g := hk.trans (hG.le (hG.1.le_growth_iterate 0 g) (by norm_num))
   have hbound (j) : ht (x j) ≤ G' g := by
     refine (hxb j).trans ?_
-    have hCast : (k : ℝ) ≤ g := by exact_mod_cast hk
+    have hKCastLeG : (k : ℝ) ≤ g := by exact_mod_cast hk
     simp only [Fintype.card_sum, Fintype.card_fin]
     calc (8 * (((k + 1 + (k + 1) : ℕ) : ℝ) + 1)) ^ (2 * g + 1) * ((g : ℝ) + 1)
         ≤ (8 * (2 * g + 3)) ^ (2 * g + 1) * ((g : ℝ) + 1) := by
@@ -106,18 +106,18 @@ theorem bezout_coefficients_bound : BezoutFromLinearSystems := by
           linarith
       _ ≤ G' g := by exact_mod_cast hN
   refine ⟨polyOfCoeffs2 (x ∘ Sum.inl), polyOfCoeffs2 (x ∘ Sum.inr), degree_poly_of_coeffs_le _,
-    degree_poly_of_coeffs_le _, bounded_poly_of_coeffs _ hkLeG fun j => hbound _,
-    bounded_poly_of_coeffs _ hkLeG fun j => hbound _, ?_⟩
+    degree_poly_of_coeffs_le _, bounded_poly_of_coeffs _ hKLeGPrime fun j => hbound _,
+    bounded_poly_of_coeffs _ hKLeGPrime fun j => hbound _, ?_⟩
   ext n
   by_cases hn : n < 2 * g + 1
   · have := congrFun hx ⟨n, hn⟩
     rwa [convolution_mul_vec] at this
-  · have hdeg : (polyOfCoeffs2 (x ∘ Sum.inl) * A + polyOfCoeffs2 (x ∘ Sum.inr) * B).natDegree < n := by
+  · have hCombinationDegreeLtN : (polyOfCoeffs2 (x ∘ Sum.inl) * A + polyOfCoeffs2 (x ∘ Sum.inr) * B).natDegree < n := by
       refine lt_of_le_of_lt (natDegree_add_le_of_degree_le ?_ ?_) (by omega : 2 * g < n) <;>
         refine natDegree_mul_le.trans ?_
       · have := degree_poly_of_coeffs_le (x ∘ Sum.inl); have := hA.1; omega
       · have := degree_poly_of_coeffs_le (x ∘ Sum.inr); have := hB.1; omega
-    rw [coeff_eq_zero_of_natDegree_lt hdeg, coeff_eq_zero_of_natDegree_lt (by have := hD.1; omega)]
+    rw [coeff_eq_zero_of_natDegree_lt hCombinationDegreeLtN, coeff_eq_zero_of_natDegree_lt (by have := hD.1; omega)]
 
 end NumberField
 

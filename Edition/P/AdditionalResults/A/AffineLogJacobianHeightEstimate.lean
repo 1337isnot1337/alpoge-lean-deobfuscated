@@ -73,78 +73,78 @@ theorem affine_log_jacobian_sum_le_height (hV : LogJacobianHeightBound3 Set.univ
           placeLogSum (fun β => logJacobianDet2 x (p β)) (fun β i => aeval x (p β i)) a b ≤ logHeight x + c := by
   classical
   obtain ⟨K, _, _, ψ, hψ⟩ := exists_function_field_presentation 2 ⊥ Ideal.isPrime_bot
-  obtain ⟨shiftDerivation, hDerivative⟩ := plane_derivation_basis_reduction fraction_field_derivation_extension
+  obtain ⟨derivBasis, hBasisSpec⟩ := plane_derivation_basis_reduction fraction_field_derivation_extension
     derivation_vanishes_on_adjoin coordinates_generate_function_field K ψ hψ
   have hinj : ∀ q, ψ q = 0 → q = 0 := fun q h => Ideal.mem_bot.1 (hψ.1 ▸ h)
   obtain ⟨y, hy⟩ : ∃ y : Fin 3 → K, y = fun i => ψ (Fin.cons (α := fun _ => MvPolynomial (Fin 2) ℚ) 1 X i) := ⟨_, rfl⟩
-  have hyPos : y 0 = 1 := by simp [hy]
-  have cutAtSix : ∀ j : Fin 2, y j.succ = ψ (X j) := fun j => by simp [hy]
-  have hRename : ∀ q, aeval y (rename Fin.succ q) = ψ q := fun q => by
-    rw [aeval_rename, show y ∘ Fin.succ = fun j => ψ (X j) from funext cutAtSix, ← comp_aeval_apply, aeval_X_left_apply]
-  have hD : ∀ (j : Fin 2) (q : ArithmeticCompatibleForms ℚ 2), shiftDerivation j (aeval y q) = aeval y (pderiv j.succ q) := fun j q => by
+  have hY0Eq : y 0 = 1 := by simp [hy]
+  have hYSucc : ∀ j : Fin 2, y j.succ = ψ (X j) := fun j => by simp [hy]
+  have hAevalRename : ∀ q, aeval y (rename Fin.succ q) = ψ q := fun q => by
+    rw [aeval_rename, show y ∘ Fin.succ = fun j => ψ (X j) from funext hYSucc, ← comp_aeval_apply, aeval_X_left_apply]
+  have hD : ∀ (j : Fin 2) (q : ArithmeticCompatibleForms ℚ 2), derivBasis j (aeval y q) = aeval y (pderiv j.succ q) := fun j q => by
     induction q using MvPolynomial.induction_on with
     | C c => rw [aeval_C, Derivation.map_algebraMap, pderiv_C, map_zero]
     | add q q' h h' => simp only [map_add, h, h']
     | mul_X q i h =>
-      have : shiftDerivation j (y i) = aeval y (pderiv j.succ (X i : ArithmeticCompatibleForms ℚ 2)) := by
+      have : derivBasis j (y i) = aeval y (pderiv j.succ (X i : ArithmeticCompatibleForms ℚ 2)) := by
         cases i using Fin.cases with
-        | zero => rw [hyPos, Derivation.map_one_eq_zero, pderiv_X_of_ne (Fin.succ_ne_zero j).symm, map_zero]
+        | zero => rw [hY0Eq, Derivation.map_one_eq_zero, pderiv_X_of_ne (Fin.succ_ne_zero j).symm, map_zero]
         | succ i =>
-          rw [cutAtSix, hDerivative]
+          rw [hYSucc, hBasisSpec]
           split_ifs with e
           · rw [e, pderiv_X_self, map_one]
           · rw [pderiv_X_of_ne fun e' => e (Fin.succ_injective _ e').symm, map_zero]
       simp only [map_mul, Derivation.leibniz, map_add, aeval_X, h, this, smul_eq_mul]
   let P : StatementData.Pair :=
-    { K := K, M := 2, x := y, x_zero := hyPos
-      x_ne := Fin.cases (hyPos ▸ one_ne_zero) fun j h => X_ne_zero j (hinj _ ((cutAtSix j).symm.trans h))
+    { K := K, M := 2, x := y, x_zero := hY0Eq
+      x_ne := Fin.cases (hY0Eq ▸ one_ne_zero) fun j h => X_ne_zero j (hinj _ ((hYSucc j).symm.trans h))
       auxProof := eq_top_iff.2 ((coordinates_generate_function_field 2 ⊥ K ψ hψ).symm.le.trans
-        (IntermediateField.adjoin.mono _ _ _ (by rintro _ ⟨j, rfl⟩; exact ⟨j.succ, cutAtSix j⟩)))
-      n := 2, shiftDerivation := shiftDerivation, r := 1, g := fun _ => 1, deg := fun _ => 0
+        (IntermediateField.adjoin.mono _ _ _ (by rintro _ ⟨j, rfl⟩; exact ⟨j.succ, hYSucc j⟩)))
+      n := 2, derivBasis := derivBasis, r := 1, g := fun _ => 1, deg := fun _ => 0
       homogeneous := fun _ => isHomogeneous_one _ _
       proper := ⟨0, by rw [map_one]; exact one_ne_zero⟩ }
-  have hIndexJ : ∀ q : Fin 2 → ArithmeticCompatibleForms ℚ 2, P.logJacobian2 (fun i => aeval y (q i)) = logJacobianDet2 y q := fun q => by
-    change (Matrix.of fun i j : Fin 2 => shiftDerivation j (aeval y (q i)) / aeval y (q i)).det = _
+  have hJacobianEq : ∀ q : Fin 2 → ArithmeticCompatibleForms ℚ 2, P.logJacobian2 (fun i => aeval y (q i)) = logJacobianDet2 y q := fun q => by
+    change (Matrix.of fun i j : Fin 2 => derivBasis j (aeval y (q i)) / aeval y (q i)).det = _
     simp only [Matrix.det_fin_two, Matrix.of_apply, hD, logJacobianDet2, base_scale_input, map_sub, map_mul, Fin.succ_zero_eq_one,
       Fin.succ_one_eq_two]
     ring
-  have hNonzero : ∀ {L : Type} [Field L] [Algebra ℚ L] {x : Fin 3 → L} {q : Fin 2 → ArithmeticCompatibleForms ℚ 2}, logJacobianDet2 x q ≠ 0 →
+  have hJacNonzeroImp : ∀ {L : Type} [Field L] [Algebra ℚ L] {x : Fin 3 → L} {q : Fin 2 → ArithmeticCompatibleForms ℚ 2}, logJacobianDet2 x q ≠ 0 →
       ∀ i, aeval x (q i) ≠ 0 := fun h => by
     have := (div_ne_zero_iff.1 h).2
     rw [map_mul] at this
     exact Fin.forall_fin_two.2 (mul_ne_zero_iff.1 this)
-  obtain ⟨G, hG⟩ := hV P {β // logJacobianDet2 y (p β) ≠ 0} (fun β i => aeval y (p β i)) (fun β => hNonzero β.2)
-    (fun β => (hIndexJ _).symm ▸ β.2) 1 one_pos
+  obtain ⟨G, hG⟩ := hV P {β // logJacobianDet2 y (p β) ≠ 0} (fun β i => aeval y (p β i)) (fun β => hJacNonzeroImp β.2)
+    (fun β => (hJacobianEq _).symm ▸ β.2) 1 one_pos
   choose n d hd hn using hψ.2
-  obtain ⟨G', hG', hVal2⟩ := exists_homogeneous_chart_numerator (∏ g ∈ G, rename Fin.succ (d g)) hyPos (by
+  obtain ⟨G', hG', hGFactor⟩ := exists_homogeneous_chart_numerator (∏ g ∈ G, rename Fin.succ (d g)) hY0Eq (by
     rw [map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun g _ => (hRename _).symm ▸ hd g)
+    exact Finset.prod_ne_zero_iff.2 fun g _ => (hAevalRename _).symm ▸ hd g)
   refine ⟨G', hG', fun F _ _ => ?_⟩
   obtain ⟨c, hc⟩ := hG _ (Set.mem_univ (Module.finrank ℚ F))
-  refine ⟨c * (1 + Real.log |(discr F : ℝ)|), fun x hx hPairMem9 a b ha hb => ?_⟩
-  have hKer : ∀ q : ArithmeticCompatibleForms ℚ 2, aeval y q = 0 → aeval x q = 0 := fun q h => by
+  refine ⟨c * (1 + Real.log |(discr F : ℝ)|), fun x hx hxCond a b ha hb => ?_⟩
+  have hVanishTransfer : ∀ q : ArithmeticCompatibleForms ℚ 2, aeval y q = 0 → aeval x q = 0 := fun q h => by
     have e : x = fun i => aeval (x ∘ Fin.succ) (Fin.cons (α := fun _ => MvPolynomial (Fin 2) ℚ) 1 X i) :=
       funext (Fin.cases (by simp [hx]) fun j => by simp)
     rw [hy, ← comp_aeval_apply] at h
     rw [e, ← comp_aeval_apply, hinj _ h, map_zero]
-  obtain ⟨z, hz⟩ := exists_point_of_bounded (aeval y : ArithmeticCompatibleForms ℚ 2 →ₐ[ℚ] K).toRingHom (aeval x : ArithmeticCompatibleForms ℚ 2 →ₐ[ℚ] F).toRingHom hKer
+  obtain ⟨z, hz⟩ := exists_point_of_bounded (aeval y : ArithmeticCompatibleForms ℚ 2 →ₐ[ℚ] K).toRingHom (aeval x : ArithmeticCompatibleForms ℚ 2 →ₐ[ℚ] F).toRingHom hVanishTransfer
   replace hz : ∀ u (a b : ArithmeticCompatibleForms ℚ 2), aeval x b ≠ 0 → u * aeval y b = aeval y a →
     u ∈ z.A ∧ z.val u = aeval x a / aeval x b := hz
-  have hLt : ∀ q : ArithmeticCompatibleForms ℚ 2, aeval y q ∈ z.A ∧ z.val (aeval y q) = aeval x q := fun q => by
+  have hValuedEval : ∀ q : ArithmeticCompatibleForms ℚ 2, aeval y q ∈ z.A ∧ z.val (aeval y q) = aeval x q := fun q => by
     simpa using hz (aeval y q) q 1
   have hgen : ∀ β, logJacobianDet2 x (p β) ≠ 0 → logJacobianDet2 y (p β) ≠ 0 := fun β h =>
-    div_ne_zero (mt (hKer _) (div_ne_zero_iff.1 h).1) (mt (hKer _) (div_ne_zero_iff.1 h).2)
+    div_ne_zero (mt (hVanishTransfer _) (div_ne_zero_iff.1 h).1) (mt (hVanishTransfer _) (div_ne_zero_iff.1 h).2)
   have hzJ : ∀ β, logJacobianDet2 x (p β) ≠ 0 → z.val (logJacobianDet2 y (p β)) = logJacobianDet2 x (p β) := fun β h =>
     (hz _ _ _ (div_ne_zero_iff.1 h).2 (div_mul_cancel₀ _ (div_ne_zero_iff.1 (hgen β h)).2)).2
-  rw [hVal2 F x hx, map_prod] at hPairMem9
-  have key := hc F rfl z (fun g hg => (hz g (rename Fin.succ (n g)) _ (Finset.prod_ne_zero_iff.1 hPairMem9 g hg) (by
-      rw [hRename, hRename]
+  rw [hGFactor F x hx, map_prod] at hxCond
+  have key := hc F rfl z (fun g hg => (hz g (rename Fin.succ (n g)) _ (Finset.prod_ne_zero_iff.1 hxCond g hg) (by
+      rw [hAevalRename, hAevalRename]
       exact (eq_div_iff (hd g)).1 (hn g))).1)
-    (fun q => by simpa using (hLt (C q)).1) (fun v => ⟨a v, hgen _ (ha v)⟩) fun w => ⟨b w, hgen _ (hb w)⟩
-  have hx' : (fun i => z.val (P.x i)) = x := funext fun i => by simpa using (hLt (X i)).2
+    (fun q => by simpa using (hValuedEval (C q)).1) (fun v => ⟨a v, hgen _ (ha v)⟩) fun w => ⟨b w, hgen _ (hb w)⟩
+  have hx' : (fun i => z.val (P.x i)) = x := funext fun i => by simpa using (hValuedEval (X i)).2
   rw [hx', one_mul] at key
   refine le_trans (le_of_eq ?_) key
-  simp only [placeLogSum, hIndexJ, hzJ _ (ha _), hzJ _ (hb _), (hLt _).2]
+  simp only [placeLogSum, hJacobianEq, hzJ _ (ha _), hzJ _ (hb _), (hValuedEval _).2]
   congr!
 
 end

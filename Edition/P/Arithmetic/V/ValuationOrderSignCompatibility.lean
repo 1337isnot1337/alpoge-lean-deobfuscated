@@ -29,8 +29,8 @@ private theorem withZero_log_compare_one_iff {a : WithZero (Multiplicative ℤ)}
 
 theorem order_valuation_compat : orderValuationCompat := by
   intro F _ _ v x hx
-  have hWitness : v.valuation F x ≠ 0 := by simpa using hx
-  obtain ⟨h1, h2, h3⟩ := withZero_log_compare_one_iff hWitness
+  have hxValNe : v.valuation F x ≠ 0 := by simpa using hx
+  obtain ⟨h1, h2, h3⟩ := withZero_log_compare_one_iff hxValNe
   refine ⟨h1.trans ?_, h2.trans ?_, h3.trans ?_⟩ <;> simp [projectiveVanishingOrder]
 
 end ArithmeticCore.ProjectiveVanishingOrders

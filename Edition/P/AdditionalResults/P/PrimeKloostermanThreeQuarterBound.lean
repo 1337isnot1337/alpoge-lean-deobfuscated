@@ -24,14 +24,14 @@ private theorem kloosterman_pow_four_le_of_left_ne {p : ℕ} [Fact p.Prime]
     rw [this, ← mul_assoc, Units.mul_inv, one_mul]
   have hhk : kloostermanSum p h k = kloostermanSum p 1 (h * k) := by
     simpa using kloostermanSum_mul_unit p (Units.mk0 h hh) 1 k
-  have hCard17 : (Fintype.card (ZMod p)ˣ : ℝ) = (p : ℝ) - 1 := by
+  have hCardUnits : (Fintype.card (ZMod p)ˣ : ℝ) = (p : ℝ) - 1 := by
     rw [ZMod.card_units p, Nat.cast_sub hp.one_lt.le, Nat.cast_one]
   have key : ((p : ℝ) - 1) * ‖kloostermanSum p h k‖ ^ 4 ≤
       ∑ a : ZMod p, ∑ b : ZMod p, ‖kloostermanSum p a b‖ ^ 4 := by
     calc ((p : ℝ) - 1) * ‖kloostermanSum p h k‖ ^ 4
         = ∑ u : (ZMod p)ˣ,
             ‖kloostermanSum p u (((u⁻¹ : (ZMod p)ˣ) : ZMod p) * (h * k))‖ ^ 4 := by
-          simp only [hS, hhk, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hCard17]
+          simp only [hS, hhk, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hCardUnits]
       _ ≤ ∑ u : (ZMod p)ˣ, ∑ b : ZMod p, ‖kloostermanSum p u b‖ ^ 4 :=
           Finset.sum_le_sum fun u _ =>
             Finset.single_le_sum (f := fun b => ‖kloostermanSum p (u : ZMod p) b‖ ^ 4)
@@ -44,10 +44,10 @@ private theorem kloosterman_pow_four_le_of_left_ne {p : ℕ} [Fact p.Prime]
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun a _ _ =>
             Finset.sum_nonneg fun b _ => by positivity
   rw [kloosterman_fourth_moment] at key
-  have hQuadraticForm := card_equal_sum_inv_sum_le (ZMod p)
-  rw [ZMod.card] at hQuadraticForm
+  have hCard := card_equal_sum_inv_sum_le (ZMod p)
+  rw [ZMod.card] at hCard
   have hq : ((equalSumInvSumQuadruples (ZMod p)).card : ℝ) ≤ 3 * ((p : ℝ) - 1) ^ 2 := by
-    have := (Nat.cast_le (α := ℝ)).mpr hQuadraticForm
+    have := (Nat.cast_le (α := ℝ)).mpr hCard
     push_cast [Nat.cast_sub hp.one_lt.le] at this
     exact this
   have hp1 : (0 : ℝ) < p - 1 := by
@@ -72,15 +72,15 @@ theorem kloosterman_norm_pow_four_le {p : ℕ} [Fact p.Prime] {h k : ZMod p}
 theorem kloosterman_norm_le_three_quarters {p : ℕ} [Fact p.Prime] {h k : ZMod p} (hhk : h ≠ 0 ∨ k ≠ 0) :
     ‖kloostermanSum p h k‖ ≤ 2 * (p : ℝ) ^ ((3 : ℝ) / 4) := by
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
-  have hBase4 : (1 : ℝ) ≤ 2 * (p : ℝ) ^ ((3 : ℝ) / 4) := by
+  have hOneLe : (1 : ℝ) ≤ 2 * (p : ℝ) ^ ((3 : ℝ) / 4) := by
     have := Real.one_le_rpow hp1 (by norm_num : (0 : ℝ) ≤ 3 / 4)
     linarith
   rcases eq_or_ne h 0 with rfl | hh
   · rw [kloostermanSum_zero_left (hhk.resolve_left (not_not.mpr rfl))]
-    simpa using hBase4
+    simpa using hOneLe
   rcases eq_or_ne k 0 with rfl | hk
   · rw [kloostermanSum_zero_right hh]
-    simpa using hBase4
+    simpa using hOneLe
   have hpos : (0 : ℝ) ≤ p := Nat.cast_nonneg _
   have hr : (2 * (p : ℝ) ^ ((3 : ℝ) / 4)) ^ 4 = 16 * (p : ℝ) ^ 3 := by
     have he : (3 : ℝ) / 4 * ((4 : ℕ) : ℝ) = ((3 : ℕ) : ℝ) := by norm_num

@@ -113,14 +113,14 @@ theorem coeff_le_norm_sum {n : ℕ} {h : Fin n → V} (hh : IsOrthonormal2 b ν 
   exact Finset.le_sup (f := fun j => b (a j)) (Finset.mem_univ i)
 
 theorem orthonormal_of_coeff_bound (hW : ValuedFunctionFields.HasOrthogonalBasis b ν W) {n : ℕ} (h : Fin n → V) (hW' : ∀ i, h i ∈ W) (hle : ∀ i, ν (h i) ≤ 1)
-    (hControl4 : ∀ (a : Fin n → Ω) i, b (a i) ≤ ν (∑ j, a j • h j)) : IsOrthonormal2 b ν h := by
+    (hCoordLe3 : ∀ (a : Fin n → Ω) i, b (a i) ≤ ν (∑ j, a j • h j)) : IsOrthonormal2 b ν h := by
   intro a
   apply le_antisymm
   · refine (norm_sum_le_sup b hW _ _ fun j => W.smul_mem _ (hW' j)).trans (Finset.sup_le fun j _ => ?_)
     rw [norm_smul_of_mem b hW _ (hW' j)]
     exact (mul_le_of_le_one_right (zero_le) (hle j)).trans
       (Finset.le_sup (f := fun j => b (a j)) (Finset.mem_univ j))
-  · exact Finset.sup_le fun i _ => hControl4 a i
+  · exact Finset.sup_le fun i _ => hCoordLe3 a i
 
 theorem orthonormal_of_append_left2 {r s : ℕ} {e : Fin r → V} {e' : Fin s → V} (h : IsOrthonormal2 b ν (Fin.append e e')) : IsOrthonormal2 b ν e := by
   intro a
@@ -172,13 +172,13 @@ section Change
 
 variable {Ω V : Type} [Field Ω] [AddCommGroup V] [Module Ω V]
 
-theorem exists_transition_matrix_of_span {n : ℕ} (η η' : Fin n → V) (hind : LinearIndependent Ω η) (hIndep2 : LinearIndependent Ω η')
+theorem exists_transition_matrix_of_span {n : ℕ} (η η' : Fin n → V) (hind : LinearIndependent Ω η) (hIndepEta : LinearIndependent Ω η')
     (hsub : ∀ i, η' i ∈ Submodule.span Ω (Set.range η)) :
     ∃ m : Matrix (Fin n) (Fin n) Ω, m.det ≠ 0 ∧ (fun i => ∑ j, m i j • η j) = η' := by
   classical
   let B := Basis.span hind
   let v : Fin n → Submodule.span Ω (Set.range η) := fun i => ⟨η' i, hsub i⟩
-  have hWitness : LinearIndependent Ω v := LinearIndependent.of_comp (Submodule.span Ω (Set.range η)).subtype hIndep2
+  have hWitness : LinearIndependent Ω v := LinearIndependent.of_comp (Submodule.span Ω (Set.range η)).subtype hIndepEta
   refine ⟨Matrix.of fun i j => B.equivFun (v i) j, ?_, ?_⟩
   · have hrows : LinearIndependent Ω fun i => B.equivFun (v i) := hWitness.map' B.equivFun.toLinearMap B.equivFun.ker
     have hu := Matrix.linearIndependent_rows_iff_isUnit.1 hrows

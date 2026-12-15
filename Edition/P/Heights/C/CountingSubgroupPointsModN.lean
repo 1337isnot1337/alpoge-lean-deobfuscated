@@ -11,8 +11,7 @@ open Module
 theorem exists_mod_coloring_of_rank_le (M : Type) [AddCommGroup M] [Module.Finite ℤ M] {r : ℕ} (h : Module.rank ℤ M ≤ r) (n : ℕ) :
     ∃ r' ≤ r, ∃ f : M → Fin r' → ZMod n, ∀ a b, f a = f b → ∃ c, IsOfFinAddOrder (a - b - (n : ℤ) • c) := by
   have e := (finBasis ℤ (M ⧸ Submodule.torsion ℤ M)).equivFun
-  refine ⟨_, finrank_le_of_rank_le ((rank_quotient_le (Submodule.torsion ℤ M)).trans h), fun a i =>
-      e ((Submodule.torsion ℤ M).mkQ a) i, fun a b q => ?_⟩
+  refine ⟨_, finrank_le_of_rank_le ((rank_quotient_le (Submodule.torsion ℤ M)).trans h), fun a i => e ((Submodule.torsion ℤ M).mkQ a) i, fun a b q => ?_⟩
   choose d hd using fun i => (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun q i).symm
   obtain ⟨c, hc⟩ := (Submodule.torsion ℤ M).mkQ_surjective (e.symm d)
   have z : (Submodule.torsion ℤ M).mkQ (a - b - (n : ℤ) • c) = 0 := e.injective (funext fun i => by
@@ -22,8 +21,7 @@ theorem exists_mod_coloring_of_rank_le (M : Type) [AddCommGroup M] [Module.Finit
   exact ⟨c, isOfFinAddOrder_iff_zsmul_eq_zero.2 ⟨m, nonZeroDivisors.ne_zero m.2, hm⟩⟩
 
 variable {T : Type} [AddCommGroup T]
-theorem exists_residue_map_mod_torsion {Γ : AddSubgroup T} {r : ℕ} (h : Module.rank ℤ Γ ≤ r) (n : ℕ) {s :
-    Finset T} (hs : ↑s ⊆ (Γ : Set T)) :
+theorem exists_residue_map_mod_torsion {Γ : AddSubgroup T} {r : ℕ} (h : Module.rank ℤ Γ ≤ r) (n : ℕ) {s : Finset T} (hs : ↑s ⊆ (Γ : Set T)) :
     ∃ r' ≤ r, ∃ g : T → Fin r' → ZMod n, ∀ a ∈ s, ∀ b ∈ s, g a = g b → ∃ c, IsOfFinAddOrder (a - b - (n : ℤ) • c) := by
   classical
   have le := (AddSubgroup.closure_le Γ).2 hs
@@ -52,35 +50,32 @@ theorem low (a : T) (n : ¬ IsOfFinAddOrder a) : 1 ≤ B ^ 3 * q a := by
     (injective_nsmul_iff_not_isOfFinAddOrder.2 n).injOn).trans hB
   · rw [Set.encard_coe_eq_coe_finsetCard, Finset.card_range, Nat.cast_le] at e
     omega
-  have hB10 : (k : ℝ) ≤ B := Nat.cast_le.2 (Nat.le_of_lt_succ (Finset.mem_range.1 m))
+  have hKLeB : (k : ℝ) ≤ B := Nat.cast_le.2 (Nat.le_of_lt_succ (Finset.mem_range.1 m))
   show B * q (k • a) ≤ 1
   rw [← natCast_zsmul, hz, Int.cast_natCast]
   calc B * ((k : ℝ) ^ 2 * q a) ≤ B * (B ^ 2 * q a) := by have := h0 a; gcongr
     _ = B ^ 3 * q a := by ring
     _ ≤ 1 := (not_le.1 l).le
 
-theorem left_independent_input_proof (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b,
-    IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
+theorem left_independent_input_proof (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b, IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
     (h : Module.rank ℤ Γ ≤ r) : {a ∈ Γ | q a ≤ t}.encard ≤ (B * ((4 * B ^ 3 * t).sqrt + 1) ^ r : ℕ) := fin fun s hs => by
   classical
   have sq : ((4 * B ^ 3 * t : ℕ) : ℝ) < ((((4 * B ^ 3 * t).sqrt + 1) ^ 2 : ℕ) : ℝ) := Nat.cast_lt.2 (Nat.lt_succ_sqrt' _)
   generalize (4 * B ^ 3 * t).sqrt = n at sq ⊢
   obtain ⟨r', l, g, hg⟩ := exists_residue_map_mod_torsion h (n + 1) (s := s) fun a m => (hs m).1
-  refine (Finset.card_le_mul_card_image_of_maps_to (f := g) (t := Finset.univ) (fun _ _ => Finset.mem_univ _) B fun y _ =>
-      ?_).trans (Nat.mul_le_mul_left _ ?_)
+  refine (Finset.card_le_mul_card_image_of_maps_to (f := g) (t := Finset.univ) (fun _ _ => Finset.mem_univ _) B fun y _ => ?_).trans (Nat.mul_le_mul_left _ ?_)
   · rcases (s.filter (g · = y)).eq_empty_or_nonempty with e | ⟨b, hb⟩
     · rw [e]
       exact Nat.zero_le _
-    have e := (Set.encard_le_encard_of_injOn (s := (s.filter (g · = y) : Set T)) (f := (· - b)) (fun a ha =>
-        ?_) sub_left_injective.injOn).trans hB
+    have e := (Set.encard_le_encard_of_injOn (s := (s.filter (g · = y) : Set T)) (f := (· - b)) (fun a ha => ?_) sub_left_injective.injOn).trans hB
     · rwa [Set.encard_coe_eq_coe_finsetCard, Nat.cast_le] at e
-    obtain ⟨hMeasA2, hFactorEq2⟩ := Finset.mem_filter.1 ha
-    obtain ⟨hMeasB, hIdentity5⟩ := Finset.mem_filter.1 hb
-    obtain ⟨c, hc⟩ := hg a hMeasA2 b hMeasB (hFactorEq2.trans hIdentity5.symm)
+    obtain ⟨haMem, hFactorEq⟩ := Finset.mem_filter.1 ha
+    obtain ⟨hbMem, hIdentity⟩ := Finset.mem_filter.1 hb
+    obtain ⟨c, hc⟩ := hg a haMem b hbMem (hFactorEq.trans hIdentity.symm)
     have e := ht (((n + 1 : ℕ) : ℤ) • c) _ hc
     rw [add_sub_cancel, hz, Int.cast_natCast] at e
     have c0 : IsOfFinAddOrder c := by_contra fun z => by
-      have u : q (a - b) ≤ 4 * t := by linarith [hp a b, h0 (a + b), (hs hMeasA2).2, (hs hMeasB).2]
+      have u : q (a - b) ≤ 4 * t := by linarith [hp a b, h0 (a + b), (hs haMem).2, (hs hbMem).2]
       have v := mul_le_mul_of_nonneg_left (low h0 hz hB c z) (sq_nonneg ((n + 1 : ℕ) : ℝ))
       have w := mul_le_mul_of_nonneg_left u (pow_nonneg (Nat.cast_nonneg (α := ℝ) B) 3)
       rw [e] at w

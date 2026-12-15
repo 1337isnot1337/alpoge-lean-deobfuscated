@@ -144,11 +144,11 @@ theorem interp_det (closure7 : PolyFamilyClosure) {n : α → ℕ} {φ : α × �
 theorem definable_fintype_sum_and_prod {ι : α → Type} [∀ a, Fintype (ι a)] {e : ∀ a, ι a → β} {φ : α × β → (ℕ → ℂ) → ℂ}
     (he : IsComputableEnumeration2 e) (hφ : HasDefinableGraph φ) :
     (HasDefinableGraph fun a x => ∑ i, φ (a, e a i) x) ∧ HasDefinableGraph fun a x => ∏ i, φ (a, e a i) x := by
-  obtain ⟨L, hL, hMain3⟩ := he
+  obtain ⟨L, hL, hDefinable⟩ := he
   refine ⟨interp_congr2 (definable_list_sum D hφ hL) fun a x => ?_, interp_congr2 (definable_list_prod D hφ hL) fun a x => ?_⟩
-  · rw [Finset.sum_eq_multiset_sum, ← Multiset.sum_coe, ← Multiset.map_coe, hMain3, Multiset.map_map]
+  · rw [Finset.sum_eq_multiset_sum, ← Multiset.sum_coe, ← Multiset.map_coe, hDefinable, Multiset.map_map]
     rfl
-  · rw [Finset.prod_eq_multiset_prod, ← Multiset.prod_coe, ← Multiset.map_coe, hMain3, Multiset.map_map]
+  · rw [Finset.prod_eq_multiset_prod, ← Multiset.prod_coe, ← Multiset.map_coe, hDefinable, Multiset.map_map]
     rfl
 
 theorem definable_prepend {φ : α → (ℕ → ℂ) → ℂ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :

@@ -66,7 +66,7 @@ end IntegralRepresentation
 open IntegralRepresentation in
 theorem integral_representation_reduction : primeSelectionInputReduction := by
   intro hSlopeInput hLogHouseBounds hFirstConseq hStageInput hStageReduction hSecondConseq hIntermediateStep A n K hK σ _ _ _ Z z α γ a y hc
-    hzSpec4 hcard hNonzero hAddBound8 hGapLe hSubseq hrp hIL
+    hGamma19 hcard hNonzero hAddBound8 hGapLe hNodes3 hrp hIL
   have hM := hSlopeInput K.S
   have hStageSigma := (hStageInput K).1 σ
   have hReduced := (hStageReduction K hK).2 Z z hc hcard
@@ -86,7 +86,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     have := hK.hundred_mul_pow_le_pow_nat (i := 0) (j := 59) (by norm_num)
     rw [pow_zero] at this
     omega
-  have hSTenPi : K.S.StructuralData Z ((10 : ℕ) * K.π) := hReduced.1 hzSpec4 10 (by norm_num)
+  have hSTenPi : K.S.StructuralData Z ((10 : ℕ) * K.π) := hReduced.1 hGamma19 10 (by norm_num)
   let N : Fin K.k → ℤ := fun v => -((v : ℕ) : ℤ) - 1
   have hNNeg : ∀ v, N v < 0 := fun v => by simp only [N]; omega
   have hNInj : Function.Injective N := fun v w h => by simp only [N] at h; exact Fin.ext (by omega)
@@ -105,9 +105,9 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
           mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
       _ = Real.exp (z γ + 2 * K.hXAux) := by rw [← Real.exp_add]; ring_nf
       _ ≤ Real.exp (z α) := Real.exp_le_exp.2 hGapLe
-  choose g hg using fun v => hReduced.2.1 α γ (N v) hNonzero (hzSpec4 γ) (hNExpBound v)
+  choose g hg using fun v => hReduced.2.1 α γ (N v) hNonzero (hGamma19 γ) (hNExpBound v)
   obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.importedIteratedJumpAckermannBound σ) (K.importedIteratedJumpAckermannBound σ) α γ a y N g
-    (fun v => mapEmptyColumn (singleCoordinateShear α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hSubseq hrp hStageSigma.frame
+    (fun v => mapEmptyColumn (singleCoordinateShear α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hNodes3 hrp hStageSigma.frame
     fun v => ⟨le_trans (hg v) hπ, hStageSigma.add α γ (N v) hNonzero hAddBound8⟩
   obtain ⟨G, hGSpec, hGBound⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.step C hTwoLeK hNNeg
   rw [hCSpec] at hGSpec
@@ -121,7 +121,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       2 * (K.k * A.D y + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k) / (K.k / (4 * (K.ρ₀ + 1))) ≤ K.μ := by
     have hKDegBound := hK.D_pos2
     have h1 : K.k * A.D y + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k ≤ 2 * K.D₀ := by
-      have := mul_le_mul_of_nonneg_left hSubseq.2.2 hKPos.le
+      have := mul_le_mul_of_nonneg_left hNodes3.2.2 hKPos.le
       linarith [hK.nodes.2.2.1, hK.nodes.2.2.2.2.2.1, hK.low.2.2.1]
     have hKRhoLe : (K.k : ℝ) * K.ρ₀ ≤ K.ρ := by exact_mod_cast hK.nodes.2.1
     have hQPowBound : 100 * (K.Q : ℝ) ^ 0 ≤ (K.Q : ℝ) ^ 20 := hK.hundred_mul_pow_le_pow (by norm_num)
@@ -148,10 +148,10 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   have hPowExpBound : |((((P.1 : ℕ) : ℤ) ^ m : ℤ) : ℝ)| * Real.exp (z γ + K.hXAux) ≤ Real.exp (z α) := by
     rw [hu, ← Real.exp_add]
     exact Real.exp_le_exp.2 (by linarith)
-  obtain ⟨g', hg'⟩ := hReduced.2.1 α γ (((P.1 : ℕ) : ℤ) ^ m) hNonzero (hzSpec4 γ) hPowExpBound
+  obtain ⟨g', hg'⟩ := hReduced.2.1 α γ (((P.1 : ℕ) : ℤ) ^ m) hNonzero (hGamma19 γ) hPowExpBound
   refine ⟨g', hg', ?_⟩
   have hy : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
-    hL.hCardBound4 a y (K.invLogPow 60) 100 hSubseq hrp
+    hL.hCardBound4 a y (K.invLogPow 60) 100 hNodes3 hrp
   have hsN : ∀ u : ℤ, 0 ≤ u → ∀ v, (u : A.CoordPolynomial) ≠ (N v : A.CoordPolynomial) := fun u hu v h => by
     have := Int.cast_injective h
     linarith [hNNeg v]

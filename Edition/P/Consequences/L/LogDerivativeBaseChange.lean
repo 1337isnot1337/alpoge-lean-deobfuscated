@@ -45,8 +45,7 @@ theorem log_derivative_const (D : Derivation S.E K K) (c : S.G.RationalPoint2 S.
   have hx' := importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) hx
   funext a
   rw [show S.const K c = S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) c from rfl,
-    log_derivative_eq_sum_aeval_mul_derive S D (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ hx)
-        (in_chart_map S _ ho)]
+    log_derivative_eq_sum_aeval_mul_derive S D (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ hx) (in_chart_map S _ ho)]
   simp
 
 private theorem exists_derivation_extension2 (f : K →ₐ[S.E] L) (D : Derivation S.E K K) :
@@ -69,7 +68,7 @@ theorem derivation_values_span_iff (f : K →ₐ[S.E] L) {n : Type} [Finite n] (
   classical
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   choose o x ho hx using fun i => importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (P i)
-  have hLogDerivativeFormula : ∀ (D' : Derivation S.E L L) i a,
+  have hLogDerivMap : ∀ (D' : Derivation S.E L L) i a,
       S.logDerivative D' (S.G.map S.homogeneous (f.restrictScalars S.k) (P i)) a =
         ∑ l, f (aeval (x i) (S.ω.c a (o i) l)) * D' (f (x i l)) := by
     intro D' i a
@@ -78,7 +77,7 @@ theorem derivation_values_span_iff (f : K →ₐ[S.E] L) {n : Type} [Finite n] (
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [← MvPolynomial.comp_aeval_apply]
     rfl
-  have hLogDerivativeEq : ∀ (D : Derivation S.E K K) i a,
+  have hLogDerivImage : ∀ (D : Derivation S.E K K) i a,
       f (S.logDerivative D (P i) a) = ∑ l, f (aeval (x i) (S.ω.c a (o i) l)) * f (D (x i l)) := by
     intro D i a
     rw [log_derivative_eq_sum_aeval_mul_derive S D (hx i) (ho i), map_sum]
@@ -95,26 +94,26 @@ theorem derivation_values_span_iff (f : K →ₐ[S.E] L) {n : Type} [Finite n] (
       (by rw [AlgebraicIndependent.matroid_e]; exact Set.subset_univ _)
     obtain ⟨hind, hBt, halg⟩ := AlgebraicIndependent.matroid_isBasis_iff.1 hB
     haveI : Fintype B := ((Set.finite_range ξ).subset hBt).fintype
-    choose hScaled3 hDBound6 using fun b : B => FieldDerivations.exists_derivation_of_independent (C := K) (K := K) hind
+    choose dualCoord hDualSpec5 using fun b : B => FieldDerivations.exists_derivation_of_independent (C := K) (K := K) hind
       (fun b' : B => if b' = b then (1 : K) else 0)
-    have hAux : ∀ i l, D' (f (x i l)) = ∑ b : B, D' (f b) * f (hScaled3 b (x i l)) := by
+    have hDerivExpand : ∀ i l, D' (f (x i l)) = ∑ b : B, D' (f b) * f (dualCoord b (x i l)) := by
       let Δ : Derivation S.E K L :=
-        D'.compAlgebraMap K - ∑ b : B, D' (f b) • (Algebra.linearMap K L).compDer (hScaled3 b)
+        D'.compAlgebraMap K - ∑ b : B, D' (f b) • (Algebra.linearMap K L).compDer (dualCoord b)
       intro i l
       have h0 : Δ (x i l) = 0 := by
         refine FieldDerivations.derivation_zero_of_algebraic_adjoin Δ (S := B) (fun s hs => ?_)
           ((IntermediateField.isAlgebraic_adjoin_iff).2 (halg _ ⟨(i, l), rfl⟩))
-        have hs' : ∀ b : B, hScaled3 b s = if (⟨s, hs⟩ : B) = b then 1 else 0 := fun b => hDBound6 b ⟨s, hs⟩
+        have hs' : ∀ b : B, dualCoord b s = if (⟨s, hs⟩ : B) = b then 1 else 0 := fun b => hDualSpec5 b ⟨s, hs⟩
         simp [Δ, Derivation.compAlgebraMap_apply, hs', RingHom.algebraMap_toAlgebra]
       simpa [Δ, Derivation.compAlgebraMap_apply, sub_eq_zero, RingHom.algebraMap_toAlgebra] using h0
     have hsum : (fun i => S.logDerivative D' (S.G.map S.homogeneous (f.restrictScalars S.k) (P i))) =
-        ∑ b : B, D' (f b) • fun i a => f (S.logDerivative (hScaled3 b) (P i) a) := by
+        ∑ b : B, D' (f b) • fun i a => f (S.logDerivative (dualCoord b) (P i) a) := by
       funext i a
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hLogDerivativeFormula, hLogDerivativeEq, hAux, Finset.mul_sum]
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hLogDerivMap, hLogDerivImage, hDerivExpand, Finset.mul_sum]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun l _ => by ring
     rw [hsum]
-    exact Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨hScaled3 b, rfl⟩)
+    exact Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨dualCoord b, rfl⟩)
   · intro hWitness
     induction hWitness using Submodule.span_induction with
     | mem w hw =>
@@ -123,18 +122,18 @@ theorem derivation_values_span_iff (f : K →ₐ[S.E] L) {n : Type} [Finite n] (
       exact ⟨D', fun i => funext fun a => log_derivative_map_of_extension S f D D' hD' (P i) a⟩
     | zero =>
       refine ⟨0, fun i => funext fun a => ?_⟩
-      simp [hLogDerivativeFormula]
+      simp [hLogDerivMap]
     | add w w' _ _ hw hw' =>
       obtain ⟨D₁, h₁⟩ := hw
       obtain ⟨D₂, h₂⟩ := hw'
       refine ⟨D₁ + D₂, fun i => funext fun a => ?_⟩
       rw [Pi.add_apply, Pi.add_apply, ← h₁, ← h₂]
-      simp only [hLogDerivativeFormula, Pi.add_apply, Derivation.add_apply, mul_add, Finset.sum_add_distrib]
+      simp only [hLogDerivMap, Pi.add_apply, Derivation.add_apply, mul_add, Finset.sum_add_distrib]
     | smul c w _ hw =>
       obtain ⟨D₁, h₁⟩ := hw
       refine ⟨c • D₁, fun i => funext fun a => ?_⟩
       rw [Pi.smul_apply, Pi.smul_apply, ← h₁]
-      simp only [hLogDerivativeFormula, Pi.smul_apply, smul_eq_mul, Derivation.smul_apply, Finset.mul_sum]
+      simp only [hLogDerivMap, Pi.smul_apply, smul_eq_mul, Derivation.smul_apply, Finset.mul_sum]
       exact Finset.sum_congr rfl fun l _ => by ring
 
 theorem exists_derivation_map_iff (f : K →ₐ[S.E] L) (P : S.G.RationalPoint2 K) (v : Fin S.ω.g → S.E) :
@@ -145,17 +144,15 @@ theorem exists_derivation_map_iff (f : K →ₐ[S.E] L) (P : S.G.RationalPoint2 
   · rintro ⟨D', hD'⟩
     have hmem := (derivation_values_span_iff S f (n := Unit) (fun _ => P) (fun _ a => algebraMap S.E L (v a))).1
       ⟨D', fun _ => hD'⟩
-    obtain ⟨m, e, σ, he, -, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis
-        (LinearMap.range (logDerivativeLinearMap2 S P))
-    have auxiliaryBlockCompatibility : ∀ z ∈ Submodule.span L (Set.range fun (D : Derivation S.E K K) (_ : Unit) a =>
-        f (S.logDerivative D P a)),
+    obtain ⟨m, e, σ, he, -, hSpanning6⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range (logDerivativeLinearMap2 S P))
+    have hSpanMem : ∀ z ∈ Submodule.span L (Set.range fun (D : Derivation S.E K K) (_ : Unit) a => f (S.logDerivative D P a)),
         z () = ∑ s, z () (σ s) • fun a => f (e s a) := by
       intro z hz
       induction hz using Submodule.span_induction with
       | mem z hz =>
         obtain ⟨D, rfl⟩ := hz
         funext a
-        have ha := congrFun (homogeneous_eq_span_variable_pow _ (LinearMap.mem_range_self (logDerivativeLinearMap2 S P) D)) a
+        have ha := congrFun (hSpanning6 _ (LinearMap.mem_range_self (logDerivativeLinearMap2 S P) D)) a
         simp only [log_derivative_linear_map_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at ha ⊢
         rw [ha, map_sum]
         simp only [map_mul]
@@ -172,7 +169,7 @@ theorem exists_derivation_map_iff (f : K →ₐ[S.E] L) (P : S.G.RationalPoint2 
     rw [← log_derivative_linear_map_apply, hD]
     funext a
     refine f.toRingHom.injective ?_
-    have ha := congrFun (auxiliaryBlockCompatibility _ hmem) a
+    have ha := congrFun (hSpanMem _ hmem) a
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at ha
     change f _ = f _
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul, AlgHom.commutes]
@@ -207,19 +204,19 @@ theorem exists_derivation_value_basis (P : S.G.RationalPoint2 K) : ∃ (m p : �
         rw [← log_derivative_linear_map_apply, map_smul, log_derivative_linear_map_apply, hD]
         funext a
         simp }
-  obtain ⟨m, e, σ, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis N
+  obtain ⟨m, e, σ, he, hδ, hSpanning6⟩ := FieldDerivations.exists_coordinate_basis N
   let lam : Fin S.ω.g → Fin S.ω.g → S.E := fun i a =>
     (if a = i then 1 else 0) - ∑ s, e s i * if a = σ s then 1 else 0
   have hframe : ∀ (M : Type) [Field M] [Algebra S.E M] (v : Fin S.ω.g → M), (∀ i, ∑ a, lam i a • v a = 0) ↔
       v ∈ Submodule.span M (Set.range fun j a => algebraMap S.E M (e j a)) := by
     intro M _ _ v
-    have hLamBound : ∀ i, ∑ a, lam i a • v a = v i - ∑ s, e s i • v (σ s) := by
+    have hLamSum : ∀ i, ∑ a, lam i a • v a = v i - ∑ s, e s i • v (σ s) := by
       intro i
       simp only [lam, sub_smul, Finset.sum_sub_distrib, Finset.sum_smul, ite_smul, one_smul, zero_smul,
         Finset.sum_ite_eq', Finset.mem_univ, if_true, mul_ite, mul_one, mul_zero]
       rw [Finset.sum_comm]
       simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
-    simp only [hLamBound, sub_eq_zero]
+    simp only [hLamSum, sub_eq_zero]
     constructor
     · intro h
       have hWitness : v = ∑ s, v (σ s) • fun a => algebraMap S.E M (e s a) := by
@@ -244,7 +241,7 @@ theorem exists_derivation_value_basis (P : S.G.RationalPoint2 K) : ∃ (m p : �
   · change v ∈ N ↔ _
     constructor
     · intro hWitness
-      rw [homogeneous_eq_span_variable_pow v hWitness]
+      rw [hSpanning6 v hWitness]
       exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
     · intro hWitness
       exact (Submodule.span_le.2 (by rintro _ ⟨s, rfl⟩; exact he s)) hWitness

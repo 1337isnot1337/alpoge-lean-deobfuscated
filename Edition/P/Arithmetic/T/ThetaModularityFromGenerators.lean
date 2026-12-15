@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix UpperHalfPlane
 open scoped MatrixGroups ModularForm
@@ -46,27 +46,27 @@ def transformsBy (k : ℤ) (F : (Fin 3 → ZMod p) → ℍ → ℂ) (c : ℂ) (�
 theorem transformsBy.mul (hm : TensorActionMultiplicative) {k : ℤ} {F : (Fin 3 → ZMod p) → ℍ → ℂ} {c d : ℂ}
     {γ δ : SL(2, ℤ)} (hγ : transformsBy ρ k F c γ) (hδ : transformsBy ρ k F d δ) : transformsBy ρ k F (c * d) (γ * δ) := by
   intro x τ
-  have hFun : F x ∣[k] γ = fun τ =>
+  have hSlashGamma : F x ∣[k] γ = fun τ =>
       c * tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) (fun y => F y τ) x :=
     funext (hγ x)
-  rw [SlashAction.slash_mul, hFun, slash_action_smul]
+  rw [SlashAction.slash_mul, hSlashGamma, slash_action_smul]
   simp only [hδ _ τ, action_smul, map_mul, hm p ρ]
   ring
 
 theorem transformsBy.inv2 (hm : TensorActionMultiplicative) {k : ℤ} {F : (Fin 3 → ZMod p) → ℍ → ℂ} {γ : SL(2, ℤ)}
     (hγ : transformsBy ρ k F 1 γ) : transformsBy ρ k F 1 γ⁻¹ := by
   intro x τ
-  have hInvSmul : ∀ y, F y τ = tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)
+  have hSlashSInv : ∀ y, F y τ = tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)
       (fun z => (F z ∣[k] γ⁻¹) τ) y := by
     intro y
-    have hFun : F y ∣[k] γ = fun τ =>
+    have hSlashGamma : F y ∣[k] γ = fun τ =>
         1 * tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ) (fun z => F z τ) y :=
       funext (hγ y)
     have h1 : F y = (F y ∣[k] γ) ∣[k] γ⁻¹ := by
       rw [← SlashAction.slash_mul, mul_inv_cancel, SlashAction.slash_one]
-    rw [congrFun h1 τ, hFun, slash_action_smul, one_mul]
+    rw [congrFun h1 τ, hSlashGamma, slash_action_smul, one_mul]
   rw [one_mul, show (fun y => F y τ) = tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ)
-      (fun z => (F z ∣[k] γ⁻¹) τ) from funext hInvSmul, ← hm p ρ, ← map_mul, inv_mul_cancel, map_one,
+      (fun z => (F z ∣[k] γ⁻¹) τ) from funext hSlashSInv, ← hm p ρ, ← map_mul, inv_mul_cancel, map_one,
     tensor_action_one4]
 
 theorem st_cube_eq_s_sq : ModularGroup.S * ModularGroup.T * (ModularGroup.S * ModularGroup.T) *
@@ -96,14 +96,14 @@ theorem multiplier_eq_one (hm : TensorActionMultiplicative) {k : ℤ} {F : (Fin 
     rw [funext hcon, action_zero2] at e
     exact h₀ (congrFun e x₀).symm
   have e : C * 1 * (C * 1) * (C * 1) = C * C := mul_right_cancel₀ hx ((h3 x τ₀).symm.trans (h2 x τ₀))
-  have hPolyBound4 : C ^ 2 * (C - 1) = 0 := by linear_combination e
-  rcases mul_eq_zero.1 hPolyBound4 with h | h
+  have hCubic : C ^ 2 * (C - 1) = 0 := by linear_combination e
+  rcases mul_eq_zero.1 hCubic with h | h
   · have hC : C = 0 := pow_eq_zero_iff (two_ne_zero) |>.1 h
-    have hZeroTerm : F x₀ ∣[k] ModularGroup.S = 0 := funext fun τ => by rw [hS, hC, zero_mul]; rfl
-    have hInvSmul : F x₀ = (F x₀ ∣[k] ModularGroup.S) ∣[k] ModularGroup.S⁻¹ := by
+    have hSlashS : F x₀ ∣[k] ModularGroup.S = 0 := funext fun τ => by rw [hS, hC, zero_mul]; rfl
+    have hSlashSInv : F x₀ = (F x₀ ∣[k] ModularGroup.S) ∣[k] ModularGroup.S⁻¹ := by
       rw [← SlashAction.slash_mul, mul_inv_cancel, SlashAction.slash_one]
-    rw [hZeroTerm, SlashAction.zero_slash] at hInvSmul
-    exact absurd (congrFun hInvSmul τ₀) h₀
+    rw [hSlashS, SlashAction.zero_slash] at hSlashSInv
+    exact absurd (congrFun hSlashSInv τ₀) h₀
   · exact sub_eq_zero.1 h
 
 end ThetaModularity
@@ -111,25 +111,25 @@ end ThetaModularity
 open ThetaModularity in
 theorem invariance_of_generators (h : TensorActionMultiplicative) : ThetaModularity := by
   intro p _ k ρ F C hNonzero hT hS γ x τ
-  have hBasic2 : transformsBy ρ k F 1 ModularGroup.T := fun x τ => by rw [hT, one_mul]
-  have hLift25 : transformsBy ρ k F C ModularGroup.S := hS
-  obtain rfl := multiplier_eq_one ρ h hNonzero hBasic2 hLift25
-  have imported_bound_spec : ∀ γ : SL(2, ℤ), transformsBy ρ k F 1 γ := by
+  have hTransformT : transformsBy ρ k F 1 ModularGroup.T := fun x τ => by rw [hT, one_mul]
+  have hTransformS : transformsBy ρ k F C ModularGroup.S := hS
+  obtain rfl := multiplier_eq_one ρ h hNonzero hTransformT hTransformS
+  have hTransformAll : ∀ γ : SL(2, ℤ), transformsBy ρ k F 1 γ := by
     intro γ
     have hmem : γ ∈ Subgroup.closure {ModularGroup.S, ModularGroup.T} := by
       simp [SpecialLinearGroup.SL2Z_generators]
     induction hmem using Subgroup.closure_induction with
     | mem g hg =>
       rcases hg with rfl | rfl
-      · exact hLift25
-      · exact hBasic2
+      · exact hTransformS
+      · exact hTransformT
     | one =>
       intro x τ
       simp [tensor_action_one4]
     | mul g g' _ _ hg hg' =>
-      have hProdBound := hg.mul ρ h hg'
-      rwa [one_mul] at hProdBound
+      have hMul := hg.mul ρ h hg'
+      rwa [one_mul] at hMul
     | inv g _ hg => exact hg.inv2 ρ h
-  rw [imported_bound_spec γ x τ, one_mul]
+  rw [hTransformAll γ x τ, one_mul]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

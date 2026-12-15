@@ -34,7 +34,7 @@ private theorem coeff_mem_level_sub {n : ℕ} {G : A[X]} (hG : G ∈ polynomialL
 
 theorem polynomial_operations_of_closure : closureImpliesPolynomialOperations := by
   intro hF k A _ _ _ F
-  obtain ⟨hint, hPowBound8, -⟩ := hF k A F
+  obtain ⟨hint, hFSpec, -⟩ := hF k A F
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine mem_polynomial_level_iff.2 fun j => ⟨fun hj => ?_, fun hj => ?_⟩
     · rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
@@ -54,15 +54,15 @@ theorem polynomial_operations_of_closure : closureImpliesPolynomialOperations :=
   · intro n b G hb hG
     rw [eval_eq_sum_range' (Nat.lt_succ_of_le (nat_degree_le_of_mem_polynomial_level hG))]
     refine Submodule.sum_mem _ fun j hj => ?_
-    have h := F.mul_mem (coeff_mem_level_sub hG j) (hPowBound8 1 j b hb)
+    have h := F.mul_mem (coeff_mem_level_sub hG j) (hFSpec 1 j b hb)
     rwa [mul_one, Nat.sub_add_cancel (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))] at h
   · intro n b G hb hG
-    have hdeg := nat_degree_le_of_mem_polynomial_level hG
+    have hGSpec := nat_degree_le_of_mem_polynomial_level hG
     refine mem_polynomial_level_iff.2 fun j => ⟨fun _ => ?_, fun hj => ?_⟩
     · rw [coeff_divByMonic_X_sub_C]
       refine Submodule.sum_mem _ fun i hi => ?_
       obtain ⟨hi₁, hi₂⟩ := Finset.mem_Icc.1 hi
-      refine F.mono ?_ (F.mul_mem (hPowBound8 1 _ b hb) (coeff_mem_level_sub hG i))
+      refine F.mono ?_ (F.mul_mem (hFSpec 1 _ b hb) (coeff_mem_level_sub hG i))
       omega
     · rw [coeff_divByMonic_X_sub_C, Finset.Icc_eq_empty (by omega), Finset.sum_empty]
 

@@ -9,7 +9,7 @@ import P.Vojta.R.RegularSystemWeightCut
 section
 
 noncomputable section
-namespace ArithmeticCore.V.Vojta.QuantitativeMatrixDescent
+namespace ArithmeticCore.V.Vojta.Growth5
 open MvPolynomial
 
 namespace CutOutInWeight2
@@ -149,4 +149,4 @@ theorem cut2 : CutOutInWeight2 := by
     have := hsum i fun h => hi (Finset.mem_of_mem_erase h)
     rwa [Function.update_of_ne hij] at this
 
-end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent
+end ArithmeticCore.V.Vojta.Growth5

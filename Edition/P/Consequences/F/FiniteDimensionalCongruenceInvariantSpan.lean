@@ -21,14 +21,14 @@ variable {p : ℕ} [Fact p.Prime] {t : ZMod p} {N₀ m₀ : ℕ} {c : CoeffFamil
 theorem finite_dimensional_span_of_cusp_bound {ι : Type}
     (f : ι → ℍ → ℂ) (A : ℕ)
     (hf : ∀ i (g : SL(2, ℤ)), ∃ φ : ℕ → ℂ, HasShiftedQExpansion p A (fun τ => f i (g • τ)) φ)
-    (hComp2 : ∀ i (g : SL(2, ℤ)), g.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ τ, f i (g • τ) = f i τ) :
+    (hInvariance3 : ∀ i (g : SL(2, ℤ)), g.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ τ, f i (g • τ) = f i τ) :
     FiniteDimensional ℂ (Submodule.span ℂ (Set.range f)) := by
   classical
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hle : Submodule.span ℂ (Set.range f) ≤ ModularForm.boundedPoleModularFunctions p A := by
     rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    refine ⟨fun γ hγ τ => hComp2 i γ ?_ τ, fun γ => ?_⟩
+    refine ⟨fun γ hγ τ => hInvariance3 i γ ?_ τ, fun γ => ?_⟩
     · have h1 := congrArg Subtype.val (CongruenceSubgroup.Gamma_mem'.mp hγ)
       simpa using h1
     · obtain ⟨φ, -, hφ⟩ := hf i γ

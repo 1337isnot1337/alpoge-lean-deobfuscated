@@ -12,13 +12,11 @@ open NumberField Polynomial ArithmeticCore.D
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (BinaryPolynomial F)[X]) (α β :
-    F) (lam : BinaryPolynomial F) :
+theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
     ∃ m : 𝓞 F, m ≠ 0 ∧ ArithmeticCore.HeightElimination.logHouse m ≤ inputHeight G α β lam + 2 * fieldConstant2 F ∧
       (∀ i e, ∃ y : 𝓞 F, (y : F) = m * (G.coeff i).coeff e ∧
         ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
-      (∀ e, ∃ y : 𝓞 F, (y : F) = m * lam.coeff e ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam +
-          2 * fieldConstant2 F) ∧
+      (∀ e, ∃ y : 𝓞 F, (y : F) = m * lam.coeff e ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
       (∃ y : 𝓞 F, (y : F) = m * α ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) ∧
       (∃ y : 𝓞 F, (y : F) = m * β ∧ ArithmeticCore.HeightElimination.logHouse y ≤ inputHeight G α β lam + 2 * fieldConstant2 F) := by
   classical
@@ -39,12 +37,12 @@ theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (
   rw [hsum] at hml hy
   have h0 : ArithmeticCore.HeightElimination.logHouse (0 : 𝓞 F) = 0 := by
     simp [ArithmeticCore.HeightElimination.logHouse, ArithmeticCore.D.TranscendenceBasisAlgSize.house_zero2]
-  have hZeroTerm : ∀ z : F, z = 0 → ∃ y : 𝓞 F, (y : F) = m * z ∧ ArithmeticCore.HeightElimination.logHouse y ≤ B := fun z hz =>
+  have hZeroCase : ∀ z : F, z = 0 → ∃ y : 𝓞 F, (y : F) = m * z ∧ ArithmeticCore.HeightElimination.logHouse y ≤ B := fun z hz =>
     ⟨0, by rw [hz, mul_zero]; rfl, by rw [h0]; exact hB0⟩
   refine ⟨m, hm0, hml, fun i e => ?_, fun e => ?_, ?_, ?_⟩
   · by_cases hmem : (⟨i, e⟩ : Σ _ : ℕ, Fin 2 →₀ ℕ) ∈ G.support.sigma fun i => (G.coeff i).support
     · exact ⟨y (Sum.inl ⟨i, e⟩), hy _ (Finset.inl_mem_disjSum.2 hmem)⟩
-    · refine hZeroTerm _ ?_
+    · refine hZeroCase _ ?_
       simp only [Finset.mem_sigma, Polynomial.mem_support_iff, MvPolynomial.mem_support_iff, not_and_or,
         not_not] at hmem
       rcases hmem with h | h
@@ -52,7 +50,7 @@ theorem exists_bounded_common_multiplier2 (hb : IntegralScalingEstimates) (G : (
       · exact h
   · by_cases hmem : e ∈ lam.support
     · exact ⟨y (Sum.inr (Sum.inl e)), hy _ (Finset.inr_mem_disjSum.2 (Finset.inl_mem_disjSum.2 hmem))⟩
-    · exact hZeroTerm _ (by rwa [MvPolynomial.mem_support_iff, not_not] at hmem)
+    · exact hZeroCase _ (by rwa [MvPolynomial.mem_support_iff, not_not] at hmem)
   · exact ⟨y (Sum.inr (Sum.inr 0)), hy _ (Finset.inr_mem_disjSum.2 (Finset.inr_mem_disjSum.2 (Finset.mem_univ _)))⟩
   · exact ⟨y (Sum.inr (Sum.inr 1)), hy _ (Finset.inr_mem_disjSum.2 (Finset.inr_mem_disjSum.2 (Finset.mem_univ _)))⟩
 

@@ -36,15 +36,15 @@ private theorem exists_nonzero_univariate_of_bounded {m : ℕ} {H : MvPolynomial
 private theorem isIntegral_finrank_le_of_exceptional {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E]
     {m : ℕ} {t : E} (ht : Exceptional2 m fun _ : Unit => t) :
     IsIntegral k t ∧ finrank k (IntermediateField.adjoin k {t}) ≤ m := by
-  obtain ⟨H, hHNonneg, hb, hz⟩ := ht
-  obtain ⟨p, hp0, hpd, hRealization⟩ := exists_nonzero_univariate_of_bounded hHNonneg hb
+  obtain ⟨H, hHMem, hb, hz⟩ := ht
+  obtain ⟨p, hp0, hpd, hEval⟩ := exists_nonzero_univariate_of_bounded hHMem hb
   set q := p.map (algebraMap ℤ k)
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℤ k).injective_int).2 hp0
-  have hqt : Polynomial.aeval t q = 0 := by rw [Polynomial.aeval_map_algebraMap, ← hRealization, hz]
-  have hint : IsIntegral k t := IsAlgebraic.isIntegral ⟨q, hqPos2, hqt⟩
+  have hqNe : q ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℤ k).injective_int).2 hp0
+  have hqt : Polynomial.aeval t q = 0 := by rw [Polynomial.aeval_map_algebraMap, ← hEval, hz]
+  have hint : IsIntegral k t := IsAlgebraic.isIntegral ⟨q, hqNe, hqt⟩
   refine ⟨hint, ?_⟩
   rw [IntermediateField.adjoin.finrank hint]
-  exact (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero k t hqPos2 hqt)).trans
+  exact (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero k t hqNe hqt)).trans
     (Polynomial.natDegree_map_le.trans hpd)
 
 theorem adjoin_finrank_le_pow {k E : Type} [Field k] [CharZero k] [Field E] [Algebra k E] {e : ℕ}
@@ -63,7 +63,7 @@ theorem adjoin_finrank_le_pow {k E : Type} [Field k] [CharZero k] [Field E] [Alg
     | insert a s ha ih =>
       intro hs
       obtain ⟨hfin, hle⟩ := ih ((Finset.subset_insert a s).trans hs)
-      obtain ⟨hint, hdeg⟩ :=
+      obtain ⟨hint, hIntExt⟩ :=
         isIntegral_finrank_le_of_exceptional (k := k) (hV.2 a (hs (Finset.mem_insert_self a s)))
       have heq : IntermediateField.adjoin k ((insert a s : Finset E) : Set E) =
           IntermediateField.adjoin k {a} ⊔ IntermediateField.adjoin k (s : Set E) := by
@@ -71,7 +71,7 @@ theorem adjoin_finrank_le_pow {k E : Type} [Field k] [CharZero k] [Field E] [Alg
       have : FiniteDimensional k (IntermediateField.adjoin k {a}) :=
         IntermediateField.adjoin.finiteDimensional hint
       rw [heq, Finset.card_insert_of_notMem ha, pow_succ']
-      exact ⟨inferInstance, (IntermediateField.finrank_sup_le _ _).trans (Nat.mul_le_mul hdeg hle)⟩
+      exact ⟨inferInstance, (IntermediateField.finrank_sup_le _ _).trans (Nat.mul_le_mul hIntExt hle)⟩
   obtain ⟨hfin, hle⟩ := key V subset_rfl
   refine ⟨hfin, hle.trans ?_⟩
   rcases Nat.eq_zero_or_pos e with rfl | he
@@ -85,8 +85,8 @@ theorem sup_finrank_le_mul {k E : Type} [Field k] [Field E] [Algebra k E] (F F' 
   ⟨inferInstance, IntermediateField.finrank_sup_le F F'⟩
 
 theorem finrank_rat_le_of_bounded {S : ProductCompatibility} {g : ℕ} {θ : S.k} (h : S.DataAndLawsOfSize g θ) : finrank ℚ S.k ≤ g := by
-  obtain ⟨_, ⟨htop, ⟨μ, hμ0, hSpan5, hAtPoint3⟩, -⟩, -⟩ := h
+  obtain ⟨_, ⟨htop, ⟨μ, hμ0, hMuLe, hMuSpec⟩, -⟩, -⟩ := h
   rw [← IntermediateField.finrank_top', ← htop]
-  exact (isIntegral_finrank_le_of_exceptional (k := ℚ) ⟨μ, hμ0, hSpan5, hAtPoint3⟩).2
+  exact (isIntegral_finrank_le_of_exceptional (k := ℚ) ⟨μ, hμ0, hMuLe, hMuSpec⟩).2
 
 end ArithmeticResults.LogCotangent2.ArithmeticDifferencePolyStatement

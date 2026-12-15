@@ -75,24 +75,24 @@ theorem log_det_basis_ne_zero {n : ℕ} (X : DifferentialField n) : placeVolumeS
 theorem mul_inv_mem_iff_valuation_le {K : Type} [Field K] (O : ValuationSubring K) {x y : K} (hy : y ≠ 0) :
     x * y⁻¹ ∈ O ↔ O.valuation x ≤ O.valuation y := by
   rw [← O.valuation_le_one_iff, map_mul, map_inv₀]
-  have hWitness : O.valuation y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
+  have hValNe : O.valuation y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
   constructor
   · intro h
     calc O.valuation x = O.valuation x * (O.valuation y)⁻¹ * O.valuation y := by
-          rw [inv_mul_cancel_right₀ hWitness]
+          rw [inv_mul_cancel_right₀ hValNe]
       _ ≤ 1 * O.valuation y := mul_le_mul_left h _
       _ = O.valuation y := one_mul _
   · intro h
     calc O.valuation x * (O.valuation y)⁻¹ ≤ O.valuation y * (O.valuation y)⁻¹ :=
           mul_le_mul_left h _
-      _ = 1 := mul_inv_cancel₀ hWitness
+      _ = 1 := mul_inv_cancel₀ hValNe
 
 variable {G : ℕ → ℕ}
 
 theorem alg_of_size_log_det (hG : ArithmeticCore.V.Vojta.Good G) (hL : Size2.BoxEstimates G) {n s : ℕ} (X : DifferentialField n)
     (hn : n ≤ s) (u : Fin n → X.K) (hu : ∀ i, AlgOfSize2 (G s) X.τ (u i)) :
     AlgOfSize2 (G^[4] s) X.τ (placeVolumeSum X.D u) := by
-  obtain ⟨hMAux8, hR, -, -, -, -, -, hD, -⟩ := hL
+  obtain ⟨algOfSizeMono, hR, -, -, -, -, -, hD, -⟩ := hL
   have h2 : 2 ≤ G s := le_trans (Nat.le_add_left 2 s) (hG.add_two_le_growth s)
   have hn1 : n ≤ G s := hn.trans (hG.lowerTail s).le
   have hc : ∀ j i, AlgOfSize2 (G s) X.τ (X.D j (X.τ i)) := by
@@ -101,19 +101,19 @@ theorem alg_of_size_log_det (hG : ArithmeticCore.V.Vojta.Good G) (hL : Size2.Box
     split_ifs
     · simpa using alg_of_size_int_cast_of_nat_abs_le_two2 (y := X.τ) h2 1 (by norm_num)
     · simpa using alg_of_size_int_cast_of_nat_abs_le_two2 (y := X.τ) h2 0 (by norm_num)
-  have hDerivative : ∀ j i, AlgOfSize2 (G (G s)) X.τ (X.D j (u i)) := fun j i =>
+  have hDerivSize : ∀ j i, AlgOfSize2 (G (G s)) X.τ (X.D j (u i)) := fun j i =>
     hD (toIndependentParameterField9 X) (G s) (X.D j) (u i)
       ⟨by show Fintype.card (Fin n) ≤ _; simpa using hn1,
         by show Fintype.card (Fin n) ≤ _; simpa using hn1, fun l => hc j l⟩ (hu i)
-  have hEntryBound : ∀ j i, AlgOfSize2 (G (G (G s))) X.τ (X.D j (u i) / u i) := fun j i => by
-    have h1 := (hMAux8 (toIndependentParameterField9 X) (G s) (u i) (u i) (hu i) (hu i)).2.2.2.1
-    have h2 := (hMAux8 (toIndependentParameterField9 X) (G (G s)) (X.D j (u i)) (u i)⁻¹ (hDerivative j i)
+  have hLogDerivSize : ∀ j i, AlgOfSize2 (G (G (G s))) X.τ (X.D j (u i) / u i) := fun j i => by
+    have h1 := (algOfSizeMono (toIndependentParameterField9 X) (G s) (u i) (u i) (hu i) (hu i)).2.2.2.1
+    have h2 := (algOfSizeMono (toIndependentParameterField9 X) (G (G s)) (X.D j (u i)) (u i)⁻¹ (hDerivSize j i)
       (alg_of_size_mono2 (le_refl _) h1)).2.1
     rw [div_eq_mul_inv]
     exact h2
   have hn3 : n ≤ G (G (G s)) := hn.trans (hG.le_growth_iterate 3 s)
   exact (hR (toIndependentParameterField9 X) (G (G (G s))) (Fin n)).2 (Matrix.of fun a i => X.D a (u i) / u i)
-    (by simpa using hn3) (fun a i => hEntryBound a i)
+    (by simpa using hn3) (fun a i => hLogDerivSize a i)
 
 end separation_from_bounded_witnesses
 
@@ -121,38 +121,38 @@ theorem separation_from_bounded_witnesses : SeparationFromBoundedWitnesses := by
   classical
   have mono := @separation_from_bounded_witnesses.alg_of_size_mono2
   have mem_iff := @separation_from_bounded_witnesses.mul_inv_mem_iff_valuation_le
-  intro G G' hGG' hL hC hB2 hBoundAux12 s n m N r X e t b homogeneous_eq_span_variable_pow he ht hm hb
+  intro G G' hGG' hL hC hGenStep hBAux s n m N r X e t b hSpan he ht hm hb
   have hG : ArithmeticCore.V.Vojta.Good G := hGG'.1
-  obtain ⟨hMAux8, hR, -⟩ := id hL
-  have hn : n ≤ s := homogeneous_eq_span_variable_pow.2.1
+  obtain ⟨algOfSizeMono, hR, -⟩ := id hL
+  have hn : n ≤ s := hSpan.2.1
   have h2 : 2 ≤ G s := le_trans (Nat.le_add_left 2 s) (hG.add_two_le_growth s)
-  obtain ⟨valSub, -, ht₀, hNoLe⟩ : ∃ O, IsDivisorial2 n O ∧ ContainsRationalsAndCoordinates O t ∧ ∀ u, ¬ X.Le O m b u := by
+  obtain ⟨valSub, -, ht₀, hNotLe⟩ : ∃ O, IsDivisorial2 n O ∧ ContainsRationalsAndCoordinates O t ∧ ∀ u, ¬ X.Le O m b u := by
     unfold DifferentialField.HasDivisorialBound at hb
     push_neg at hb
     exact hb
   obtain ⟨hfin, hcard⟩ := hC (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G s)
     (by show Fintype.card (Fin n) ≤ _; simpa using hn.trans (hG.lowerTail s).le)
-  obtain ⟨Frame2, hFApplied, hFrameSpec⟩ : ∃ Frame2 : Finset (Fin n → X.K),
-      (∀ u, u ∈ Frame2 ↔ ∀ i, AlgOfSize2 (G s) X.τ (u i)) ∧ Frame2.card ≤ G^[3] s := by
+  obtain ⟨frameMatrix, hFrameAux, hFrameSpec⟩ : ∃ frameMatrix : Finset (Fin n → X.K),
+      (∀ u, u ∈ frameMatrix ↔ ∀ i, AlgOfSize2 (G s) X.τ (u i)) ∧ frameMatrix.card ≤ G^[3] s := by
     refine ⟨Fintype.piFinset fun _ => hfin.toFinset, fun u => ?_, ?_⟩
     · simp only [Fintype.mem_piFinset, Set.Finite.mem_toFinset]
       rfl
     · rw [Fintype.card_piFinset_const, ← Set.ncard_eq_toFinset_card _ hfin]
       exact hG.twice_pow_le (i := 2) hcard (hn.trans (hG.le_growth_iterate 2 s))
-  have hTauLe5 : ∀ i, AlgOfSize2 (G s) X.τ (X.τ i) := fun i =>
+  have hTau : ∀ i, AlgOfSize2 (G s) X.τ (X.τ i) := fun i =>
     separation_from_bounded_witnesses.alg_of_size_coord_of_two_le2 h2 i
-  have hTauMem8 : X.τ ∈ Frame2 := (hFApplied _).2 hTauLe5
-  obtain ⟨u₀, hAux4, hmax⟩ := Frame2.exists_max_image (fun u => valSub.valuation (placeVolumeSum X.D u))
-    ⟨_, hTauMem8⟩
+  have hTauMem : X.τ ∈ frameMatrix := (hFrameAux _).2 hTau
+  obtain ⟨u₀, hu0Mem, hmax⟩ := frameMatrix.exists_max_image (fun u => valSub.valuation (placeVolumeSum X.D u))
+    ⟨_, hTauMem⟩
   set J := placeVolumeSum X.D u₀ with hIndexJ
-  have hJNonneg : J ≠ 0 := by
+  have hJNe : J ≠ 0 := by
     intro h0
-    have h1 := hmax _ hTauMem8
+    have h1 := hmax _ hTauMem
     rw [h0, map_zero] at h1
     exact separation_from_bounded_witnesses.log_det_basis_ne_zero X
       ((Valuation.zero_iff _).1 (le_antisymm h1 zero_le))
   have hJs : AlgOfSize2 (G^[4] s) X.τ J :=
-    separation_from_bounded_witnesses.alg_of_size_log_det hG hL X hn u₀ ((hFApplied _).1 hAux4)
+    separation_from_bounded_witnesses.alg_of_size_log_det hG hL X hn u₀ ((hFrameAux _).1 hu0Mem)
   have hls : AlgOfSize2 (G^[5] s) X.τ (J ^ m)⁻¹ := by
     have hXm : Bounded2 (G^[4] s) (MvPolynomial.X 0 ^ m : MvPolynomial (Fin 1) ℤ) := by
       have h1 :=
@@ -164,20 +164,20 @@ theorem separation_from_bounded_witnesses : SeparationFromBoundedWitnesses := by
       have := (polynomial_bound_properties2 (Fin 1) PUnit (G^[4] s) 0 0 0).2.2.2.1 1 (Nat.one_le_two_pow)
       simpa using this
     have := (hR (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G^[4] s) (Fin 1)).1 (fun _ => J) (J ^ m)⁻¹
-      (fun _ => hJs) ⟨1, MvPolynomial.X 0 ^ m, h1, hXm, by simp [pow_ne_zero _ hJNonneg],
-        by simp [pow_ne_zero _ hJNonneg]⟩
+      (fun _ => hJs) ⟨1, MvPolynomial.X 0 ^ m, h1, hXm, by simp [pow_ne_zero _ hJNe],
+        by simp [pow_ne_zero _ hJNe]⟩
     exact this
   let tt : Fin n → X.K := fun i => if X.τ i ∈ valSub then X.τ i else (X.τ i)⁻¹
-  let wf : {u // u ∈ Frame2} ⊕ (Fin n ⊕ Fin r) → X.K :=
+  let wf : {u // u ∈ frameMatrix} ⊕ (Fin n ⊕ Fin r) → X.K :=
     Sum.elim (fun u => placeVolumeSum X.D u.1 * J⁻¹) (Sum.elim tt t)
-  let eqv := Fintype.equivFin ({u // u ∈ Frame2} ⊕ (Fin n ⊕ Fin r))
-  let w : Fin (Fintype.card ({u // u ∈ Frame2} ⊕ (Fin n ⊕ Fin r))) → X.K := wf ∘ eqv.symm
+  let eqv := Fintype.equivFin ({u // u ∈ frameMatrix} ⊕ (Fin n ⊕ Fin r))
+  let w : Fin (Fintype.card ({u // u ∈ frameMatrix} ⊕ (Fin n ⊕ Fin r))) → X.K := wf ∘ eqv.symm
   have hwf : ∀ c, ∃ k, w k = wf c := fun c => ⟨eqv c, by simp [w]⟩
   have hcont : ContainsRationalsAndCoordinates valSub w := by
     refine ⟨ht₀.1, fun k => ?_⟩
     show wf (eqv.symm k) ∈ valSub
     rcases eqv.symm k with u | i | j
-    · exact (mem_iff valSub hJNonneg).2 (hmax _ u.2)
+    · exact (mem_iff valSub hJNe).2 (hmax _ u.2)
     · show (if X.τ i ∈ valSub then X.τ i else (X.τ i)⁻¹) ∈ valSub
       split_ifs with h
       · exact h
@@ -200,41 +200,41 @@ theorem separation_from_bounded_witnesses : SeparationFromBoundedWitnesses := by
       exact hG.up (hG.val_add_le (i := 3) hFrameSpec (hG.up hnr (by norm_num))) (by norm_num)
     · show AlgOfSize2 _ X.τ (wf (eqv.symm k))
       rcases eqv.symm k with u | i | j
-      · have h1 := separation_from_bounded_witnesses.alg_of_size_log_det hG hL X hn u.1 ((hFApplied _).1 u.2)
-        have h2' := (hMAux8 (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G^[4] s) J J hJs hJs).2.2.2.1
-        exact (hMAux8 (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G^[5] s) _ _
+      · have h1 := separation_from_bounded_witnesses.alg_of_size_log_det hG hL X hn u.1 ((hFrameAux _).1 u.2)
+        have h2' := (algOfSizeMono (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G^[4] s) J J hJs hJs).2.2.2.1
+        exact (algOfSizeMono (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G^[5] s) _ _
           (mono (hG.iterate_growth_le_tower (by norm_num) le_rfl) h1) h2').2.1
-      · have h2' := (hMAux8 (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G s) _ _ (hTauLe5 i) (hTauLe5 i)).2.2.2.1
+      · have h2' := (algOfSizeMono (separation_from_bounded_witnesses.toIndependentParameterField9 X) (G s) _ _ (hTau i) (hTau i)).2.2.2.1
         show AlgOfSize2 _ X.τ (if X.τ i ∈ valSub then X.τ i else (X.τ i)⁻¹)
         split_ifs
-        · exact mono (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (hTauLe5 i)
+        · exact mono (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (hTau i)
         · exact mono (hG.iterate_growth_le_tower (i := 2) (by norm_num) le_rfl) h2'
       · exact mono (hG.le_growth_iterate 6 s) (ht.2 j)
   have hTauBound6 : HasBoundedFieldGenerators (G^[6] s) X.τ := by
-    obtain ⟨k, hk, w', hw', hGenAux2⟩ := homogeneous_eq_span_variable_pow.2.2
-    exact ⟨homogeneous_eq_span_variable_pow.1, hn.trans (hG.le_growth_iterate 6 s), k, hk.trans (hG.le_growth_iterate 6 s), w',
-      fun l => mono (hG.le_growth_iterate 6 s) (hw' l), hGenAux2⟩
+    obtain ⟨k, hk, w', hw', hwSpec⟩ := hSpan.2.2
+    exact ⟨hSpan.1, hn.trans (hG.le_growth_iterate 6 s), k, hk.trans (hG.le_growth_iterate 6 s), w',
+      fun l => mono (hG.le_growth_iterate 6 s) (hw' l), hwSpec⟩
   have hbl : b * (J ^ m)⁻¹ ∉ valSub := fun h =>
-    hNoLe u₀ ((mem_iff valSub (pow_ne_zero _ hJNonneg)).1 h |>.trans_eq (map_pow _ _ _))
-  obtain ⟨O', hUpper, hcont', hCoeffAux15⟩ :=
-    ((hB2 (G^[6] s) n X hTauBound6).2.2 _ w valSub hsize).1 hgen hcont _ hbl
+    hNotLe u₀ ((mem_iff valSub (pow_ne_zero _ hJNe)).1 h |>.trans_eq (map_pow _ _ _))
+  obtain ⟨O', hOSize, hcont', hOAux⟩ :=
+    ((hGenStep (G^[6] s) n X hTauBound6).2.2 _ w valSub hsize).1 hgen hcont _ hbl
   have h7 : G (G^[6] s) ≤ G' s := hGG'.le (i := 7) (le_of_eq rfl) (by norm_num)
-  refine ⟨O', (J ^ m)⁻¹, ?_, mono (hGG'.le le_rfl (by norm_num)) hls, hCoeffAux15, ?_⟩
-  · obtain ⟨z, hz, hzs, hind⟩ := hUpper
+  refine ⟨O', (J ^ m)⁻¹, ?_, mono (hGG'.le le_rfl (by norm_num)) hls, hOAux, ?_⟩
+  · obtain ⟨z, hz, hzs, hind⟩ := hOSize
     exact ⟨z, hz, fun i => mono h7 (hzs i), hind⟩
-  · rintro f ⟨hfe, hRankLogLe⟩
+  · rintro f ⟨hfe, hfAux⟩
     have hct : ContainsRationalsAndCoordinates O' t := ⟨hcont'.1, fun j => by
       obtain ⟨k, hk⟩ := hwf (Sum.inr (Sum.inr j))
       have := hcont'.2 k
       rw [hk] at this
       exact this⟩
-    obtain ⟨u, hu, hle⟩ := hBoundAux12 s n m N r X e t homogeneous_eq_span_variable_pow he ht hm f hfe hRankLogLe O' hct
-    obtain ⟨k, hk⟩ := hwf (Sum.inl ⟨u, (hFApplied _).2 hu.2⟩)
-    have hwAux7 := hcont'.2 k
-    rw [hk] at hwAux7
-    have hJPow := (mem_iff O' hJNonneg).1 hwAux7
-    refine (mem_iff O' (pow_ne_zero _ hJNonneg)).2 ?_
+    obtain ⟨u, hu, hle⟩ := hBAux s n m N r X e t hSpan he ht hm f hfe hfAux O' hct
+    obtain ⟨k, hk⟩ := hwf (Sum.inl ⟨u, (hFrameAux _).2 hu.2⟩)
+    have hcontK := hcont'.2 k
+    rw [hk] at hcontK
+    have hMemIff := (mem_iff O' hJNe).1 hcontK
+    refine (mem_iff O' (pow_ne_zero _ hJNe)).2 ?_
     rw [map_pow]
-    exact hle.trans (pow_le_pow_left' hJPow m)
+    exact hle.trans (pow_le_pow_left' hMemIff m)
 
 end ArithmeticCore.MilnorWood2.Cone

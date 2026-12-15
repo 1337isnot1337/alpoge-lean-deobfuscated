@@ -15,14 +15,14 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {Γ Δ : Type}
-private theorem _root_.ArithmeticCore.Scales.eventually_base_dominates_prime_powers (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.J ^ 20 ≤ s.base_proof n C₀ ∧
+private theorem _root_.ArithmeticCore.Scale3.eventually_base_dominates_prime_powers (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, s.J ^ 20 ≤ s.base_proof n C₀ ∧
     ∀ p : PowerOfTwoConstraints C₀ s.J, (((p.1 : ℕ) ^ n : ℕ) : ℝ) * s.J ^ 20 ≤ s.base_proof n C₀ := by
-  filter_upwards [ArithmeticCore.Scales.eventually_size_and_log_bounds n h,
-    ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs hIndexJ
+  filter_upwards [ArithmeticCore.Scale3.eventually_size_and_log_bounds n h,
+    ArithmeticCore.Scale3.eventually_le_J 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ
   have h1 : 1 ≤ 2 * s.J ^ C₀ := by linarith [one_le_pow₀ (n := C₀) hIndexJ]
   refine ⟨le_trans (le_mul_of_one_le_left (by positivity) (one_le_pow₀ h1)) hs.2.2, fun p =>
       le_trans ?_ hs.2.2⟩
@@ -38,12 +38,12 @@ private theorem ratio_bound_of_mul_pow_le {J a q : ℝ} (hIndexJ : 2 ≤ J) (ha 
   calc 64 * a * J ^ 5 ≤ J ^ 10 * a * J ^ 5 := by gcongr
     _ = a * J ^ 15 := by ring
     _ ≤ q := h
-private theorem _root_.ArithmeticCore.Scales.eventually_shifted_lift_mod_approx (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q)
+private theorem _root_.ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q)
     (c : ℤ), s.base_proof n C₀ ≤ q → Uniform2 X → ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧
       prob (fun ω => E ω ≠ project2 _ (fun ω => lift2 X ω - c) ω) ≤ s.J⁻¹ ^ 5 := by
-  filter_upwards [ArithmeticCore.Scales.eventually_base_dominates_prime_powers n h,
-    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X c hq hX p
+  filter_upwards [ArithmeticCore.Scale3.eventually_base_dominates_prime_powers n h,
+    ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X c hq hX p
   have hq' : (s.base_proof n C₀ : ℝ) ≤ q := by exact_mod_cast hq
   have hPowerBound13 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
   obtain ⟨hm, hτ⟩ := ratio_bound_of_mul_pow_le hIndexJ (Nat.cast_nonneg ((p.1 : ℕ) ^ n)) (q := q)
@@ -52,32 +52,32 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shifted_lift_mod_approx 
   refine ⟨fun ω => E ω - c, hE.comp (uniform_fibers_equiv (Equiv.subRight (c : ZMod ((p.1 : ℕ) ^ n)))),
     (FiniteProbability.prob_not_le_of_imp hEProp fun ω e => by simp [project2, lift2, e]).trans ?_⟩
   linarith [(by positivity : 0 ≤ (((p.1 : ℕ) ^ n : ℕ) : ℝ) / q)]
-theorem _root_.ArithmeticCore.Scales.eventually_integerLift_sizeParams (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q),
+theorem _root_.ArithmeticCore.Scale3.eventually_integerLift_sizeParams (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (q : ℕ) [NeZero q] (X : SampleDomain → ZMod q),
     s.base_proof n C₀ ≤ q → Uniform2 X → SizeParams s n C₀ (lift2 X) := by
-  filter_upwards [ArithmeticCore.Scales.eventually_shifted_lift_mod_approx n h,
-    ArithmeticCore.Scales.eventually_le_J 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X hq hX
+  filter_upwards [ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx n h,
+    ArithmeticCore.Scale3.eventually_le_J 0 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X hq hX
   refine ⟨hX.1.comp fun x => (x.val : ℤ), fun p => ?_⟩
   obtain ⟨E, hE, hτ⟩ := hs q X 0 hq hX p
   simp only [sub_zero] at hτ
   exact ⟨E, hE, hτ.trans (le_mul_of_one_le_left (by positivity) one_le_two)⟩
-theorem _root_.ArithmeticCore.Scales.eventually_exists_prime_power_approx : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {n C₀ : ℕ} {V : SampleDomain → ℤ},
+theorem _root_.ArithmeticCore.Scale3.eventually_exists_prime_power_approx : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {n C₀ : ℕ} {V : SampleDomain → ℤ},
     SizeParams s n C₀ V → ∀ p : PowerOfTwoConstraints C₀ s.J,
     ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), PrimePowerApproximation s E V := by
-  filter_upwards [ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ n C₀ V hV p
+  filter_upwards [ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hIndexJ n C₀ V hV p
   obtain ⟨E, hE, hτ⟩ := hV.2 p
   refine ⟨E, hE, hτ.trans ?_⟩
   calc 2 * s.J⁻¹ ^ 5 ≤ s.J * s.J⁻¹ ^ 5 := by gcongr
     _ = s.J⁻¹ ^ 4 := by field_simp
-theorem _root_.ArithmeticCore.Scales.eventually_entropy_error_le (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤
+theorem _root_.ArithmeticCore.Scale3.eventually_entropy_error_le (c : ℕ)
+    (hBeLe2 : 4 * c + 1 ≤ ArithmeticCore.Scale3.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤
         s.J⁻¹ ^ 3 → N ≤ s.J →
     s.lam ^ c * √(Real.binEntropy τ + τ * N) ≤ s.invLambdaPow c := by
-  filter_upwards [ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 (4 * c) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
-      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc hIndexJ hl τ N h0 hτ hN
-  clear hOffNe
+  filter_upwards [ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 3 (4 * c) (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))
+      (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scale3.eventually_le_J 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_le_lambda 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hc hIndexJ hl τ N h0 hτ hN
+  clear hBeLe2
   have hJNonneg : 0 < s.J := by linarith
   have hi : s.J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hIndexJ
   have h32 : s.J⁻¹ ^ 3 ≤ s.J⁻¹ ^ 2 := pow_le_pow_of_le_one (by positivity) hi (by norm_num)
@@ -135,12 +135,12 @@ private theorem centeredCoord_prob_eq_average {z : ℝ} (hz : 0 ≤ z) (l : ℕ)
 private theorem loc_uniform (z : ℝ) (l : ℕ) : Loc (centeredCoord z l) :=
   Loc.comp ⟨_, coord_dependsOn_singleton _ l⟩ fun x : ZMod (2 * ⌊Real.exp z⌋₊ + 1) =>
       (x.val : ℤ) - ⌊Real.exp z⌋₊
-theorem _root_.ArithmeticCore.Scales.eventually_box_law_size_params (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (z : ℝ) (L : SampleDomain → ℤ),
+theorem _root_.ArithmeticCore.Scale3.eventually_box_law_size_params (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (z : ℝ) (L : SampleDomain → ℤ),
     s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L → SizeParams s n C₀ L := by
-  filter_upwards [ArithmeticCore.Scales.eventually_shifted_lift_mod_approx n h,
-    ArithmeticCore.Scales.eventually_size_and_log_bounds n h,
-    ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs hD ht z L hz hL
+  filter_upwards [ArithmeticCore.Scale3.eventually_shifted_lift_mod_approx n h,
+    ArithmeticCore.Scale3.eventually_size_and_log_bounds n h,
+    ArithmeticCore.Scale3.eventually_le_log 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hs hD ht z L hz hL
   have hZNonneg : 0 ≤ z := by linarith [hD.1]
   refine ⟨hL.compare_of_coordinate_dependence, fun p => ?_⟩
   have hq : s.base_proof n C₀ ≤ 2 * ⌊Real.exp z⌋₊ + 1 := by
@@ -157,8 +157,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_box_law_size_params (n : ℕ) {C
       ((add_le_add hτ hg).trans_eq (by ring))⟩
   rw [project2, ← not_not.1 h₂]
   exact h₁
-theorem _root_.ArithmeticCore.Scales.eventually_split_scale_coords (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (z : ℝ) (l l' : ℕ),
+theorem _root_.ArithmeticCore.Scale3.eventually_split_scale_coords (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ (z : ℝ) (l l' : ℕ),
         30 * s.logSizeBound n C₀ ≤ z →
     centeredCoordIndex (z / 2 + s.logSizeBound n C₀) l ≠ centeredCoordIndex (z - Real.log (halfExpFloor z)) l' →
     let X := centeredCoord (z / 2 + s.logSizeBound n C₀) l
@@ -169,9 +169,9 @@ theorem _root_.ArithmeticCore.Scales.eventually_split_scale_coords (n : ℕ) {C�
       prob (fun ω => rename2 g (pair2 X Y) ω ≠ (X ω + v * Y ω, Y ω)) ≤ s.J⁻¹ ^ 5) ∧
     ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E ∧ Indep E L ∧
       prob (fun ω => E ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5 := by
-  filter_upwards [ArithmeticCore.Scales.eventually_base_dominates_prime_powers n h,
-    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_scale_pos] with s hs hIndexJ hpos z l l' hz ne X Y L
+  filter_upwards [ArithmeticCore.Scale3.eventually_base_dominates_prime_powers n h,
+    ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_scale_pos] with s hs hIndexJ hpos z l l' hz ne X Y L
   set D : ℝ := (s.base_proof n C₀ : ℝ)
   have hPowerBound13 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
     le_trans (by rw [show 20 = 5 + 15 from rfl, pow_add]; gcongr) hs.1

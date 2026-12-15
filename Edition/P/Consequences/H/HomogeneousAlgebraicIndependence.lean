@@ -36,8 +36,8 @@ private lemma aeval_linear_homog_deg_coeff {F A σ : Type*} [Field F] [CommRing 
       algebraMap F A (eval b Q) := by
   set L : σ → Polynomial A := fun s => Polynomial.C (algebraMap F A (b s)) * Polynomial.X + Polynomial.C (a s)
   have hL : ∀ s, (L s).natDegree ≤ 1 := fun s => Polynomial.natDegree_linear_le
-  have hLBound2 : ∀ s, (L s).coeff 1 = algebraMap F A (b s) := fun s => by simp [L]
-  have hMon : ∀ e : σ →₀ ℕ, e.degree = d →
+  have hLCoeffOne : ∀ s, (L s).coeff 1 = algebraMap F A (b s) := fun s => by simp [L]
+  have hProdDegCoeff : ∀ e : σ →₀ ℕ, e.degree = d →
       (∏ s, L s ^ e s).natDegree ≤ d ∧ (∏ s, L s ^ e s).coeff d = algebraMap F A (∏ s, b s ^ e s) := by
     intro e he
     rw [Finsupp.degree_eq_sum] at he
@@ -46,7 +46,7 @@ private lemma aeval_linear_homog_deg_coeff {F A σ : Type*} [Field F] [CommRing 
     · simpa using Polynomial.natDegree_pow_le_of_le (e s) (hL s)
     · have key := coeff_prod_sum_eq_prod_coeff Finset.univ (fun s => L s ^ e s) (fun s => e s * 1)
         (fun s _ => Polynomial.natDegree_pow_le_of_le (e s) (hL s))
-      simp only [Polynomial.coeff_pow_of_natDegree_le (hL _), hLBound2] at key
+      simp only [Polynomial.coeff_pow_of_natDegree_le (hL _), hLCoeffOne] at key
       simp only [mul_one] at key
       rw [key, map_prod]
       simp [map_pow]
@@ -56,22 +56,22 @@ private lemma aeval_linear_homog_deg_coeff {F A σ : Type*} [Field F] [CommRing 
     rw [map_sum]
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Polynomial.algebraMap_apply]
-  have hdeg : ∀ e ∈ Q.support, e.degree = d := fun e he => by
+  have hSupportDeg2 : ∀ e ∈ Q.support, e.degree = d := fun e he => by
     rw [Finsupp.degree_eq_weight_one]; exact hQ (mem_support_iff.mp he)
   rw [hsum]
   refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun e he => ?_, ?_⟩
-  · exact (Polynomial.natDegree_C_mul_le _ _).trans (hMon e (hdeg e he)).1
+  · exact (Polynomial.natDegree_C_mul_le _ _).trans (hProdDegCoeff e (hSupportDeg2 e he)).1
   · rw [Polynomial.finset_sum_coeff, eval_eq', map_sum]
     refine Finset.sum_congr rfl fun e he => ?_
-    rw [Polynomial.coeff_C_mul, (hMon e (hdeg e he)).2, map_mul]
+    rw [Polynomial.coeff_C_mul, (hProdDegCoeff e (hSupportDeg2 e he)).2, map_mul]
 
 private lemma exists_homog_annihilator_of_dep {F ι σ : Type*} [Field F] {m : ℕ} (hm : 1 ≤ m)
-    {v : σ → MvPolynomial ι F} (hWitness : ∀ s, (v s).IsHomogeneous m) (hOneLe : ¬ AlgebraicIndependent F v) :
+    {v : σ → MvPolynomial ι F} (hWitness : ∀ s, (v s).IsHomogeneous m) (hNotIndep6 : ¬ AlgebraicIndependent F v) :
     ∃ Q : MvPolynomial σ F, Q ≠ 0 ∧ aeval v Q = 0 ∧ ∃ d, d ≠ 0 ∧ Q.IsHomogeneous d := by
   classical
-  rw [algebraicIndependent_iff] at hOneLe
-  push_neg at hOneLe
-  obtain ⟨P, hP, hP0⟩ := hOneLe
+  rw [algebraicIndependent_iff] at hNotIndep6
+  push_neg at hNotIndep6
+  obtain ⟨P, hP, hP0⟩ := hNotIndep6
   have hcomp : ∀ j, aeval v (homogeneousComponent j P) = homogeneousComponent (m * j) (aeval v P) := by
     intro j
     conv_rhs => rw [← sum_homogeneousComponent P]
@@ -112,20 +112,20 @@ private lemma exists_indep_integral_in_submodule {F ι : Type} [Field F] [Infini
         ∀ i, IsIntegral (Algebra.adjoin F (Set.range u)) (X i : MvPolynomial ι F) := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  intro v hvV hint
+  intro v hvMemV hint
   by_cases hind : AlgebraicIndependent F v
-  · exact ⟨n, v, hvV, hind, hint⟩
-  obtain ⟨Q, hQNonneg, hQAux2, d, hdNonneg, hQ⟩ :=
-    exists_homog_annihilator_of_dep hm (fun s => (mem_homogeneousSubmodule _ _).mp (hV (hvV s))) hind
+  · exact ⟨n, v, hvMemV, hind, hint⟩
+  obtain ⟨Q, hQFirst, hQSecond, d, hdSpec, hQ⟩ :=
+    exists_homog_annihilator_of_dep hm (fun s => (mem_homogeneousSubmodule _ _).mp (hV (hvMemV s))) hind
   obtain ⟨c, hc⟩ : ∃ c : Fin n → F, eval c Q ≠ 0 := by
     by_contra! h
-    exact hQNonneg (MvPolynomial.funext fun x => by simp [h x])
+    exact hQFirst (MvPolynomial.funext fun x => by simp [h x])
   obtain ⟨s₀, hs₀⟩ : ∃ s₀, c s₀ ≠ 0 := by
     by_contra! h
     have hc0 : c = 0 := funext h
     apply hc
     rw [hc0, eval_zero, constantCoeff_eq]
-    exact hQ.coeff_eq_zero (by rw [map_zero]; exact Ne.symm hdNonneg)
+    exact hQ.coeff_eq_zero (by rw [map_zero]; exact Ne.symm hdSpec)
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by have := s₀.pos; omega⟩
   let g : Fin (n' + 1) → MvPolynomial ι F := fun s => v s - (c s / c s₀) • v s₀
   let v' : Fin n' → MvPolynomial ι F := fun j => g (s₀.succAbove j)
@@ -139,14 +139,14 @@ private lemma exists_indep_integral_in_submodule {F ι : Type} [Field F] [Infini
   have hVDecomp : ∀ s, v s = g s + c s • w := by
     intro s
     simp only [g, w, smul_smul, div_eq_mul_inv, sub_add_cancel]
-  have hwAux5 : IsIntegral A w := by
-    obtain ⟨hdeg, hcoeff⟩ := aeval_linear_homog_deg_coeff hQ (fun s => (⟨g s, hgA s⟩ : A)) c
+  have hIntegralW : IsIntegral A w := by
+    obtain ⟨hSupportDeg2, hcoeff⟩ := aeval_linear_homog_deg_coeff hQ (fun s => (⟨g s, hgA s⟩ : A)) c
     set p := aeval (fun s => Polynomial.C (algebraMap F A (c s)) * Polynomial.X +
       Polynomial.C (⟨g s, hgA s⟩ : A)) Q with hp
-    have hNonzero : algebraMap F A (eval c Q) ≠ 0 := fun h => hc ((algebraMap F A).injective (by rw [h, map_zero]))
-    have hEstimate20 : p.natDegree = d := Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hdeg (hcoeff ▸ hNonzero)
+    have hMapEvalNeZero : algebraMap F A (eval c Q) ≠ 0 := fun h => hc ((algebraMap F A).injective (by rw [h, map_zero]))
+    have hpNatDegree : p.natDegree = d := Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hSupportDeg2 (hcoeff ▸ hMapEvalNeZero)
     have hlead : p.leadingCoeff = algebraMap F A (eval c Q) := by
-      rw [Polynomial.leadingCoeff, hEstimate20, hcoeff]
+      rw [Polynomial.leadingCoeff, hpNatDegree, hcoeff]
     have key : ((Polynomial.aeval w).restrictScalars F).comp (aeval (fun s => Polynomial.C (algebraMap F A (c s)) *
         Polynomial.X + Polynomial.C (⟨g s, hgA s⟩ : A))) = aeval v := by
       ext s
@@ -154,32 +154,32 @@ private lemma exists_indep_integral_in_submodule {F ι : Type} [Field F] [Infini
         Polynomial.aeval_C, Polynomial.aeval_X]
       rw [hVDecomp s, Algebra.smul_def, IsScalarTower.algebraMap_apply F A (MvPolynomial ι F), add_comm]
       rfl
-    have hAux3 : Polynomial.aeval w p = 0 := by
+    have hAevalWZero : Polynomial.aeval w p = 0 := by
       have := DFunLike.congr_fun key Q
       simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply] at this
-      rw [hp, this, hQAux2]
+      rw [hp, this, hQSecond]
     refine ⟨Polynomial.C (algebraMap F A (eval c Q)⁻¹) * p,
       Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one ?_, ?_⟩
     · rw [hlead, ← map_mul, inv_mul_cancel₀ hc, map_one]
-    · rw [← Polynomial.aeval_def, map_mul, hAux3, mul_zero]
-  have hvAux7 : ∀ s, IsIntegral A (v s) := by
+    · rw [← Polynomial.aeval_def, map_mul, hAevalWZero, mul_zero]
+  have hIntegralV : ∀ s, IsIntegral A (v s) := by
     intro s
     rw [hVDecomp s, Algebra.smul_def]
-    refine IsIntegral.add ?_ (IsIntegral.mul ?_ hwAux5)
+    refine IsIntegral.add ?_ (IsIntegral.mul ?_ hIntegralW)
     · exact isIntegral_algebraMap (x := (⟨g s, hgA s⟩ : A))
     · rw [IsScalarTower.algebraMap_apply F A (MvPolynomial ι F)]
       exact isIntegral_algebraMap
   have hA₁ : ∀ x ∈ Algebra.adjoin F (Set.range v), IsIntegral A x := by
     intro x hx
     have hle : Algebra.adjoin F (Set.range v) ≤ (integralClosure A (MvPolynomial ι F)).restrictScalars F :=
-      Algebra.adjoin_le (Set.range_subset_iff.mpr hvAux7)
+      Algebra.adjoin_le (Set.range_subset_iff.mpr hIntegralV)
     exact hle hx
   have hle : A ≤ Algebra.adjoin F (Set.range v) :=
     Algebra.adjoin_le (Set.range_subset_iff.mpr fun j =>
       show v (s₀.succAbove j) - (c (s₀.succAbove j) / c s₀) • v s₀ ∈ Algebra.adjoin F (Set.range v) from
         Subalgebra.sub_mem _ (Algebra.subset_adjoin (Set.mem_range_self _))
           (Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_range_self _)) _))
-  exact ih n' (Nat.lt_succ_self n') v' (fun j => V.sub_mem (hvV _) (V.smul_mem _ (hvV _)))
+  exact ih n' (Nat.lt_succ_self n') v' (fun j => V.sub_mem (hvMemV _) (V.smul_mem _ (hvMemV _)))
     (fun i => isIntegral_trans_subalgebra hle hA₁ (hint i))
 
 theorem exists_homog_indep_integral_family {F ι κ : Type} [Field F] [Infinite F] [Fintype ι] [Fintype κ]
@@ -192,7 +192,7 @@ theorem exists_homog_indep_integral_family {F ι κ : Type} [Field F] [Infinite 
     Submodule.span_le.mpr (Set.range_subset_iff.mpr fun k => (mem_homogeneousSubmodule _ _).mpr (hf k))
   have hrange : Set.range (f ∘ (Fintype.equivFin κ).symm) = Set.range f :=
     (Fintype.equivFin κ).symm.surjective.range_comp f
-  obtain ⟨k, u, huV, hu, hIntegral24⟩ := exists_indep_integral_in_submodule hm _ hV _ (f ∘ (Fintype.equivFin κ).symm)
+  obtain ⟨k, u, huV, hu, huSpec⟩ := exists_indep_integral_in_submodule hm _ hV _ (f ∘ (Fintype.equivFin κ).symm)
     (fun j => Submodule.subset_span ⟨_, rfl⟩) (by rw [hrange]; exact hint)
   have hbasis : IsTranscendenceBasis F u := by
     refine isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic.mpr ⟨hu, ?_⟩
@@ -200,7 +200,7 @@ theorem exists_homog_indep_integral_family {F ι κ : Type} [Field F] [Infinite 
       refine ⟨fun x => ?_⟩
       have hle : Algebra.adjoin F (Set.range (X : ι → MvPolynomial ι F)) ≤
           (integralClosure (Algebra.adjoin F (Set.range u)) (MvPolynomial ι F)).restrictScalars F :=
-        Algebra.adjoin_le (Set.range_subset_iff.mpr hIntegral24)
+        Algebra.adjoin_le (Set.range_subset_iff.mpr huSpec)
       rw [MvPolynomial.adjoin_range_X] at hle
       exact hle Algebra.mem_top
     infer_instance
@@ -212,6 +212,6 @@ theorem exists_homog_indep_integral_family {F ι κ : Type} [Field F] [Infinite 
   refine ⟨u ∘ e, fun l => ⟨(mem_homogeneousSubmodule _ _).mp (hV (huV _)), huV _⟩,
     hu.comp e e.injective, ?_⟩
   rw [e.surjective.range_comp]
-  exact hIntegral24
+  exact huSpec
 
 end ArithmeticResults.LogCotangent2.CoefficientHeightEstimate

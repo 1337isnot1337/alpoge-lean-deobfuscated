@@ -363,7 +363,7 @@ private lemma chart_degree_and_weight_bound {n g l δ : ℕ} (hg : n ≤ g) (P :
   have a2 : 2 * W * (n * A) ≤ 2 * W * ((g + 1) * (A + 1)) := Nat.mul_le_mul_left _ hB
   have a3 : 4 * (n + 1) * (A + 1) * W ≤ 4 * (g + 1) * (A + 1) * W := by gcongr
   have hB1 : 1 ≤ (g + 1) * (A + 1) := Nat.one_le_iff_ne_zero.2 (by positivity)
-  have hMulLeftLe : W ≤ (g + 1) * (A + 1) * W := Nat.le_mul_of_pos_left _ hB1
+  have hWLe : W ≤ (g + 1) * (A + 1) * W := Nat.le_mul_of_pos_left _ hB1
   have inner : n + n * D + 2 * W * (n * A) + 4 * (n + 1) * (A + 1) * W + W ≤
       10 * (g + 1) * (A + 1) * W := by nlinarith
   calc n * P + (n * (D * P) + 2 * (W * P) * (n * A) + 4 * (n + 1) * (A + 1) * (W * P)) + W * P
@@ -390,33 +390,33 @@ private lemma eval_monomial_mem_thickening_mul {p : ℕ} [Fact p.Prime] {K σ ν
       ∑ s : σ, Finsupp.weight (rowPrimePowerWeight p (e (.inl s))) b +
         ∑ k' : ν, Finsupp.weight (rowPrimePowerWeight p (e (.inr k'))) b := by
     rw [← e.sum_comp, Fintype.sum_sum_type]
-  have hSigmaAux14 : ∑ s : σ, ∑ j : Fin M, b (e (.inl s), j) * p ^ ((j : ℕ) + 1) =
+  have hSumInl : ∑ s : σ, ∑ j : Fin M, b (e (.inl s), j) * p ^ ((j : ℕ) + 1) =
       ∑ s : σ, Finsupp.weight (rowPrimePowerWeight p (e (.inl s))) b := by simp only [weight_chartRowWeight_eq_sum]
-  have hSum12 : ∑ k' : ν, ∑ j : Fin M, b (e (.inr k'), j) * p ^ ((j : ℕ) + 1) =
+  have hSumInr : ∑ k' : ν, ∑ j : Fin M, b (e (.inr k'), j) * p ^ ((j : ℕ) + 1) =
       ∑ k' : ν, Finsupp.weight (rowPrimePowerWeight p (e (.inr k'))) b := by simp only [weight_chartRowWeight_eq_sum]
-  have hWeightSumLower : card ν * L * p ^ M ≤ ∑ k' : ν, Finsupp.weight (rowPrimePowerWeight p (e (.inr k'))) b := by
+  have hWeightLower : card ν * L * p ^ M ≤ ∑ k' : ν, Finsupp.weight (rowPrimePowerWeight p (e (.inr k'))) b := by
     calc card ν * L * p ^ M = ∑ idx10 : ν, L * p ^ M := by simp [Finset.card_univ]; ring
       _ ≤ _ := Finset.sum_le_sum fun k' _ => hL _
-  obtain ⟨hNormLe8, hWeightSpec2⟩ := higher_coord_prod_exact_weight (p := p) (K := K) (τ := ν) M (fun k' => k')
+  obtain ⟨coordPoly2, hWeightSpec⟩ := higher_coord_prod_exact_weight (p := p) (K := K) (τ := ν) M (fun k' => k')
     (fun k' j => b (e (.inr k'), j))
-  obtain ⟨hSigmaLe5, -⟩ := higher_coord_prod_exact_weight (p := p) (K := K) (τ := σ ⊕ ν) M Sum.inl
+  obtain ⟨coordPoly, -⟩ := higher_coord_prod_exact_weight (p := p) (K := K) (τ := σ ⊕ ν) M Sum.inl
     (fun s j => b (e (.inl s), j))
-  rw [hSum12] at hNormLe8 hWeightSpec2
-  rw [hSigmaAux14] at hSigmaLe5
+  rw [hSumInr] at coordPoly2 hWeightSpec
+  rw [hSumInl] at coordPoly
   rw [eval₂_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Fintype.prod_prod_type,
     ← e.prod_comp (fun i => ∏ j : Fin M, g (i, j) ^ b (i, j)), Fintype.prod_sum_type]
   simp only [hgν, hEvalInl]
-  have hRealization : ∏ k' : ν, ∏ j : Fin M, ((R k').coeff ((j : ℕ) + 1)) ^ b (e (.inr k'), j) =
+  have hProdEq : ∏ k' : ν, ∏ j : Fin M, ((R k').coeff ((j : ℕ) + 1)) ^ b (e (.inr k'), j) =
       ev K (fun _ : ν => M + 1) R
         (∏ k' : ν, ∏ j : Fin M, X (succCoordIdx M (k', j)) ^ b (e (.inr k'), j)) := by
     simp only [map_prod, map_pow, AuxiliaryTheory.CoordinateModels.WittPolynomials.ev_X]
     rfl
-  rw [hRealization, show ∀ x y z : JetCoeffIndex K (M + 1) (σ ⊕ ν), x * (y * z) = z * (x * y) from
+  rw [hProdEq, show ∀ x y z : JetCoeffIndex K (M + 1) (σ ⊕ ν), x * (y * z) = z * (x * y) from
     fun x y z => by ring]
-  refine Submodule.mul_mem_mul ⟨_, Submodule.mem_inf.2 ⟨mem_weightAtLeast_of_le ?_ hWeightSpec2, mem_weightAtMost_of_le6 ?_ hNormLe8⟩,
-    rfl⟩ (mem_weightAtMost_of_le6 ?_ (mul_mem_weightAtMost (hf c) hSigmaLe5))
+  refine Submodule.mul_mem_mul ⟨_, Submodule.mem_inf.2 ⟨mem_weightAtLeast_of_le ?_ hWeightSpec, mem_weightAtMost_of_le6 ?_ coordPoly2⟩,
+    rfl⟩ (mem_weightAtMost_of_le6 ?_ (mul_mem_weightAtMost (hf c) coordPoly))
   · rw [le_div_iff₀ hP]
-    exact_mod_cast hWeightSumLower
+    exact_mod_cast hWeightLower
   · rw [div_le_iff₀ hP]
     exact_mod_cast (show _ ≤ k * p ^ M by
       have := Nat.mul_le_mul_right (p ^ M) hVLeK
@@ -485,19 +485,19 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
       exact Nat.one_le_two_pow
     · simp only [Sum.elim_inr]
       exact (totalDegree_rename_le _ _).trans (hρ k)
-  have hIndexJ : (reductionDet (p := p) (reindexPolynomials e ρ)).totalDegree ≤
+  have hDegLe : (reductionDet (p := p) (reindexPolynomials e ρ)).totalDegree ≤
       card (σ ⊕ ν) * 2 ^ δ := by
     unfold reductionDet
     refine (totalDegree_map_le4 _ _).trans (totalDegree_det_le2 _ _ fun i j => ?_)
     exact (totalDegree_pderiv_le7 _ _).trans (hf i)
-  have hqDeg : ∀ b, (q.coeff b).totalDegree ≤ card (σ ⊕ ν) * p ^ 2 ^ l := by
+  have hCoeffDeg : ∀ b, (q.coeff b).totalDegree ≤ card (σ ⊕ ν) * p ^ 2 ^ l := by
     intro b
     have hmem := (mem_restrictSupport_iff K).1 (hq b)
     unfold totalDegree
     refine Finset.sup_le fun a ha => ?_
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
     exact (Finset.sum_le_sum (g := fun _ => p ^ 2 ^ l) fun i _ => hmem ha i).trans (by simp)
-  have hRAux5 : WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) R :=
+  have hR2 : WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) R :=
     weightedDegeneration_reducedCoeffs p K _ _ _ _ η q (fun v => (hBounds24 v).1) (fun b hb => hw b hb)
   have hfl : ∀ c : MvPolynomial (Fin (card (σ ⊕ ν))) K,
       (aeval fun l => (x l).coeff 0).toRingHom c ∈
@@ -521,17 +521,17 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
     2 * (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) by ring, hlift]
   rw [show R = ∑ b ∈ R.support, monomial b (R.coeff b) from R.as_sum, eval₂_sum]
   refine Submodule.sum_mem _ fun b hb => ?_
-  have imported_bound_spec : ¬ ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
+  have hNoSmallWeight : ¬ ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
     fun h => (mem_support_iff.1 hb) (hWeightLarge b h)
-  simp only [not_exists, not_lt] at imported_bound_spec
+  simp only [not_exists, not_lt] at hNoSmallWeight
   have h1 := totalDegree_coeff_reducedCoeffs_le p K (l + 10 * g + 10)
     (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) (card (σ ⊕ ν) * p ^ 2 ^ l)
-    (card (σ ⊕ ν) * 2 ^ δ) (4 * (card (σ ⊕ ν) + 1) * (2 ^ δ + 1)) _ η q hqDeg hIndexJ
+    (card (σ ⊕ ν) * 2 ^ δ) (4 * (card (σ ⊕ ν) + 1) * (2 ^ δ + 1)) _ η q hCoeffDeg hDegLe
     (fun v c => (hBounds24 v).2 c) (fun b hb => hw b hb) b
   have h2 := chart_degree_and_weight_bound (n := card (σ ⊕ ν)) (g := g) (l := l) (δ := δ) hg (p ^ 2 ^ l)
   refine eval_monomial_mem_thickening_mul e (fun i => evalWittPolynomial p K U (ρ i)) _ hfl _ (fun k j => ?_)
     (fun s j => ?_) (l - y - 4) (g * 2 ^ l * (l + 10 * g + 10)) _ b (R.coeff b) (fun i => ?_)
-    ((sum_row_weights_le_witt_weight b).trans (hRAux5 b hb)) (Nat.le_mul_of_pos_left _ ?_)
+    ((sum_row_weights_le_witt_weight b).trans (hR2 b hb)) (Nat.le_mul_of_pos_left _ ?_)
     ((Nat.add_le_add_right h1 _).trans h2)
   · simp only [hx]
     rw [show reindexPolynomials e ρ (e (.inr k)) = rename e (ρ k) by simp [reindexPolynomials],
@@ -541,7 +541,7 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
     simp only [evalWittPolynomial, coe_eval₂Hom, eval₂_X, Equiv.symm_apply_apply]
     exact wittVariables_coeff_succ (2 ^ l) (Sum.inl s) j
   · rw [Nat.sub_sub, Nat.sub_mul]
-    exact Nat.sub_le_iff_le_add.2 (imported_bound_spec i)
+    exact Nat.sub_le_iff_le_add.2 (hNoSmallWeight i)
   · exact Nat.mul_pos (Nat.mul_pos (by omega) (by positivity)) (by positivity)
 
 end ArithmeticCore.FixedDegree2

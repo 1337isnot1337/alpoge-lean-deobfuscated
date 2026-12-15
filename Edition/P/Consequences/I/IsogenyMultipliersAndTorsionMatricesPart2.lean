@@ -23,7 +23,7 @@ theorem kernel_contains_torsion_iff_div_mem_multipliers (hF : WeierstrassPFiberD
     (hΨ : ∀ z, Ψ (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (β * z)) :
     (∀ a, Ψ (e₁ a) = 0) ↔ β / p ∈ multiplierSubgroup L₁ L₂ := by
   have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  have hSmulCompat : ∀ z, p • weierstrassPoint W₁ L₁ z = weierstrassPoint W₁ L₁ (p * z) := fun z ↦ by
+  have hSmulWeier : ∀ z, p • weierstrassPoint W₁ L₁ z = weierstrassPoint W₁ L₁ (p * z) := fun z ↦ by
     rw [← nsmul_eq_mul]
     exact (map_nsmul (weierstrassUniformizationHom hF hL₁) p z).symm
   constructor
@@ -31,7 +31,7 @@ theorem kernel_contains_torsion_iff_div_mem_multipliers (hF : WeierstrassPFiberD
     change ∀ ω ∈ L₁.lattice, β / p * ω ∈ L₂.lattice
     intro ω hω
     have hT : p • weierstrassPoint W₁ L₁ (ω / p) = 0 := by
-      rw [hSmulCompat, mul_div_cancel₀ _ hp0]
+      rw [hSmulWeier, mul_div_cancel₀ _ hp0]
       exact (weierstrassPoint_eq_zero_iff hF hL₁ _).2 hω
     obtain ⟨a, ha⟩ := AddMonoidHom.mem_range.1 (he₁.2 _ hT)
     have h0 := h a
@@ -45,7 +45,7 @@ theorem kernel_contains_torsion_iff_div_mem_multipliers (hF : WeierstrassPFiberD
       funext i
       simp [nsmul_eq_mul]
     obtain ⟨z, hz⟩ := weierstrassPoint_surjective hF hL₁ (e₁ a)
-    rw [← hz, hSmulCompat, weierstrassPoint_eq_zero_iff hF hL₁] at hT
+    rw [← hz, hSmulWeier, weierstrassPoint_eq_zero_iff hF hL₁] at hT
     rw [← hz, hΨ, weierstrassPoint_eq_zero_iff hF hL₂]
     have h1 := hm' _ hT
     rwa [← mul_assoc, div_mul_cancel₀ β hp0] at h1
@@ -56,10 +56,10 @@ theorem torsion_matrix_conj_commutes (hF : WeierstrassPFiberDescription) (τ : �
     (he₁ : IsFullTorsionBasis W₁ p e₁) (he₂ : IsFullTorsionBasis W₂ p e₂)
     (hcong : ∀ a b, mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁ (e₁ a) = e₁ b →
       mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂ (e₂ a) = e₂ b) {β : ℂ} (hβ : β ∈ multiplierSubgroup L₁ L₂)
-    {Ψ auxMap : W₁.toAffine.Point →+ W₂.toAffine.Point}
+    {Ψ endoPhi : W₁.toAffine.Point →+ W₂.toAffine.Point}
     (hΨ : ∀ z, Ψ (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (β * z))
-    (hTransform2 : ∀ z, auxMap (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (τ β * z)) :
-    torsionHomMatrix e₁ e₂ auxMap * torsionHomMatrix e₁ e₁ (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁) =
+    (hPsiPoint : ∀ z, endoPhi (weierstrassPoint W₁ L₁ z) = weierstrassPoint W₂ L₂ (τ β * z)) :
+    torsionHomMatrix e₁ e₂ endoPhi * torsionHomMatrix e₁ e₁ (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁) =
       torsionHomMatrix e₁ e₁ (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁) * torsionHomMatrix e₁ e₂ Ψ := by
   have hβ' : ∀ ω ∈ L₁.lattice, β * ω ∈ L₂.lattice := hβ
   have hR : torsionHomMatrix e₂ e₂ (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂) =
@@ -70,8 +70,8 @@ theorem torsion_matrix_conj_commutes (hF : WeierstrassPFiberDescription) (τ : �
     have h₂ := torsion_matrix_apply2 (e₁ := e₂) he₂ (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂) (Pi.single j 1)
     rw [hcong _ _ h₁] at h₂
     simpa [Matrix.mulVec_single] using congrFun (he₂.1 h₂) i
-  have hcomp : (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂).comp Ψ = auxMap.comp (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁) :=
-    AddMonoidHom.ext (isogeny_commutes_with_conj hF τ hτ₁ hτ₂ hL₁ hL₂ hβ' hΨ hTransform2)
+  have hcomp : (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₂).comp Ψ = endoPhi.comp (mapAffinePointTo (τ : ℂ →+* ℂ) hτ₁) :=
+    AddMonoidHom.ext (isogeny_commutes_with_conj hF τ hτ₁ hτ₂ hL₁ hL₂ hβ' hΨ hPsiPoint)
   rw [← torsion_matrix_comp he₁ he₂, ← hcomp, torsion_matrix_comp he₂ he₂, hR]
 
 end ArithmeticResults

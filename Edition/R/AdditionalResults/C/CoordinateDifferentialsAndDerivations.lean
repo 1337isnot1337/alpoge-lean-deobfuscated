@@ -125,7 +125,7 @@ theorem partial_derivation_coord_of_ne (i j : ι) (h : i ≠ j) :
 
 omit [Algebra (MvPolynomial ι k) S] [IsScalarTower k (MvPolynomial ι k) S]
   [Algebra.FormallyEtale (MvPolynomial ι k) S] in
-private theorem sum_smul_derivations_apply (c : ι → S) (f : ι → Derivation k S S)
+private theorem sum_smul_derivation_apply13 (c : ι → S) (f : ι → Derivation k S S)
     (s : S) (t : Finset ι) :
     (∑ i ∈ t, c i • f i) s = ∑ i ∈ t, c i * f i s := by
   induction t using Finset.cons_induction_on
@@ -148,7 +148,7 @@ theorem span_partial_derivations_eq_top [Finite ι] :
         (∑ i : ι, partialDerivation2 k ι S i s • KaehlerDifferential.D k S (coord2 k ι S i))
         = D.liftKaehlerDifferential (KaehlerDifferential.D k S s) := by rw [h1]
     simp only [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D] at h2
-    rw [sum_smul_derivations_apply, ← h2]
+    rw [sum_smul_derivation_apply13, ← h2]
     exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul, mul_comm]
   rw [key]
   exact sum_mem fun i _ =>
@@ -159,7 +159,7 @@ theorem derivation_eq_sum_partials [Fintype ι] (D : Derivation k S S) :
   ext s
   have hsum : (∑ i : ι, D (coord2 k ι S i) • partialDerivation2 k ι S i) s
       = ∑ i : ι, D (coord2 k ι S i) * partialDerivation2 k ι S i s :=
-    sum_smul_derivations_apply k ι S (fun i => D (coord2 k ι S i))
+    sum_smul_derivation_apply13 k ι S (fun i => D (coord2 k ι S i))
       (partialDerivation2 k ι S) s Finset.univ
   rw [hsum]
   have h1 : D s = D.liftKaehlerDifferential (KaehlerDifferential.D k S s) := by
@@ -182,7 +182,7 @@ private theorem exists_derivation_basis [Fintype ι] [DecidableEq ι] :
     have h0 : (∑ i ∈ s, g i • partialDerivation2 k ι S i) (coord2 k ι S j) = 0 := by
       rw [hg]
       simp
-    rw [sum_smul_derivations_apply k ι S g (partialDerivation2 k ι S)
+    rw [sum_smul_derivation_apply13 k ι S g (partialDerivation2 k ι S)
       (coord2 k ι S j) s] at h0
     have key : ∑ i ∈ s, g i * partialDerivation2 k ι S i (coord2 k ι S j)
         = g j * partialDerivation2 k ι S j (coord2 k ι S j) := by
@@ -193,9 +193,9 @@ private theorem exists_derivation_basis [Fintype ι] [DecidableEq ι] :
         exact absurd hj hj'
     rw [key, partial_derivation_coord_self, mul_one] at h0
     exact h0
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span S (Set.range (partialDerivation2 k ι S)) :=
+  have hSpanTop : ⊤ ≤ Submodule.span S (Set.range (partialDerivation2 k ι S)) :=
     (span_partial_derivations_eq_top k ι S).ge
-  exact ⟨Module.Basis.mk hli homogeneous_eq_span_variable_pow, fun i => Module.Basis.mk_apply hli homogeneous_eq_span_variable_pow i⟩
+  exact ⟨Module.Basis.mk hli hSpanTop, fun i => Module.Basis.mk_apply hli hSpanTop i⟩
 
 noncomputable def derivationBasis3 [Fintype ι] [DecidableEq ι] :
     Module.Basis ι S (Derivation k S S) :=

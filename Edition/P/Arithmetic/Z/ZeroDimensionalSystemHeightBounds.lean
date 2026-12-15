@@ -64,19 +64,19 @@ theorem one_le_height2 [NumberField k] [Fintype γ] (c : γ → k) : 1 ≤ param
   linarith
 
 theorem growth_dominates_linear {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (n : ℕ) : n ≤ G n ∧ b * (n + 1) < G n := by
-  have hPowBound8 : (b + n + 2) ^ 2 ≤ baseGrowth b n :=
+  have hSqLeBaseGrowth : (b + n + 2) ^ 2 ≤ baseGrowth b n :=
     Nat.pow_le_pow_right (by omega) ((by norm_num : 2 ≤ 10 ^ 2).trans
         (Nat.pow_le_pow_left (by omega) 2))
   have hsq : n ≤ (b + n + 2) ^ 2 := (by omega : n ≤ b + n + 2).trans (Nat.le_self_pow two_ne_zero _)
   have hlt : b * (n + 1) < (b + n + 2) ^ 2 := by nlinarith
-  exact ⟨hsq.trans (hPowBound8.trans (hG.2 n)), hlt.trans_le (hPowBound8.trans (hG.2 n))⟩
+  exact ⟨hsq.trans (hSqLeBaseGrowth.trans (hG.2 n)), hlt.trans_le (hSqLeBaseGrowth.trans (hG.2 n))⟩
 
 theorem le_growth_iterate {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (n m : ℕ) : m ≤ G^[n] m := by
   induction n with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply']; exact ih.trans (growth_dominates_linear hG _).1
 
-theorem coordinate_height_of_no_free_vars [NumberField k] {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (hRoot5 : Lang2.ImplicitDerivativeHeightBound G)
+theorem coordinate_height_of_no_free_vars [NumberField k] {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (hRoot5 : Implicit.ImplicitDerivativeHeightBound G)
     (growthLabelVertex : boundedAlgebraicRelation b G) {d g : ℕ} {𝓛 : RationalPolynomialData (Fin d) 0} {c : 𝓛.γ → k} {a : Fin d → k}
     (hd : d ≤ b)
     (hsize : 𝓛.Size2 g) (hst : isRegularAtPoint 𝓛 c a) (hs : 𝓛.s = 0) (l : Fin d) :
@@ -162,7 +162,7 @@ theorem ht_le_of_mul_height_bound {K : Type} [Field K] [NumberField K] {ι : Typ
         mulHeight₁ (y i) ^ e) :
     ht x ≤ Real.log C + e * ∑ i ∈ s, ht (y i) := by
   have hw : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.mpr finrank_pos
-  have hlog : Real.log (mulHeight₁ x) ≤ totalWeight K * Real.log C + e * ∑ i ∈ s,
+  have hLogMulHeightLe : Real.log (mulHeight₁ x) ≤ totalWeight K * Real.log C + e * ∑ i ∈ s,
       Real.log (mulHeight₁ (y i)) := by
     have hpos : ∀ i ∈ s, 0 < mulHeight₁ (y i) ^ e := fun i _ => pow_pos (mulHeight₁_pos _) e
     refine (Real.log_le_log (mulHeight₁_pos x) h).trans (le_of_eq ?_)
@@ -175,7 +175,7 @@ theorem ht_le_of_mul_height_bound {K : Type} [Field K] [NumberField K] {ι : Typ
     simp only [hHeightEq7, totalWeight_eq_finrank, ← Finset.sum_div]
     field_simp
   rw [key, hHeightEq7]
-  exact div_le_div_of_nonneg_right hlog hw.le
+  exact div_le_div_of_nonneg_right hLogMulHeightLe hw.le
 
 end HeightEstimates
 
@@ -212,7 +212,7 @@ theorem charpoly_height_estimate : charpolyCoeffHeightComparison := by
     have h := ht_le_of_mul_height_bound Finset.univ a x₀ (Nat.cast_pos.mpr hdPos) 1 hH
     have hinv : ∀ l, ht (a l) = ht (lmulCharpolyCoeffs k d x₀ l) := fun l => ht_map (algebraMap k F) _
     simp only [hinv, Nat.cast_one, one_mul] at h
-    have hLogD : Real.log d ≤ d := (Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hdPos)).trans
+    have hLogDLe : Real.log d ≤ d := (Real.log_le_sub_one_of_pos (Nat.cast_pos.mpr hdPos)).trans
         (by linarith)
     linarith
   ·
@@ -232,7 +232,7 @@ theorem charpoly_height_estimate : charpolyCoeffHeightComparison := by
       rw [Fin.univ_val_map, hr, List.ofFn_get, Multiset.coe_toList]
     have hι : Fintype.card (Fin S.toList.length) = d := by
       rw [Fintype.card_fin, Multiset.length_toList, hcard]
-    have hHtConst : ∀ i, ht (r i) = ht x₀ := fun i => by
+    have hHeightEq : ∀ i, ht (r i) = ht x₀ := fun i => by
       refine ht_eq_of_minpoly_root (k := k) x₀ (r i)
           (is_root_minpoly_of_lmul_charpoly (k := k) x₀ (r i) ?_)
       have hm : r i ∈ S := Multiset.mem_toList.mp (List.get_mem _ _)
@@ -278,7 +278,7 @@ theorem charpoly_height_estimate : charpolyCoeffHeightComparison := by
         rw [Finset.prod_pow]
     have h := ht_le_of_mul_height_bound Finset.univ r _ (by positivity) e hH
     rw [hAevalMap, ht_map] at h
-    simp only [hHtConst, Finset.sum_const, Finset.card_univ, hι, nsmul_eq_mul] at h
+    simp only [hHeightEq, Finset.sum_const, Finset.card_univ, hι, nsmul_eq_mul] at h
     have hLogLe : Real.log (max N 1 * 2 ^ (d * e)) ≤ e + d * e := by
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
       have h1 : Real.log (max N 1) ≤ e * Real.log 2 := by
@@ -301,12 +301,12 @@ namespace ArithmeticCore.UniformExplicitBoundsForm
 theorem height_witness_bound_mono : TangentHeightMonotonicity2 := by
   intro k σ ι ι' _ _ _ _ f x V g g' hg ⟨S, o, o', hS, hsum, hC⟩
   refine ⟨S, o, o', hS, le_trans (mul_le_mul_of_nonneg_left hg (Nat.cast_nonneg _)) hsum,
-      fun C hDetAux4 => ⟨?_, ?_⟩⟩
+      fun C hC2 => ⟨?_, ?_⟩⟩
   · intro w hw
-    refine (hC C hDetAux4).1 w fun a => ?_
+    refine (hC C hC2).1 w fun a => ?_
     obtain ⟨c, hc, hl⟩ := hw a
     exact ⟨c, hc, fun l => hl (f l)⟩
   · intro w hw
-    exact (hC C hDetAux4).2 w fun a l => hw a (f l)
+    exact (hC C hC2).2 w fun a l => hw a (f l)
 
 end ArithmeticCore.UniformExplicitBoundsForm

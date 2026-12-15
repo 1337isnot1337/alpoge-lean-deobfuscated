@@ -24,7 +24,7 @@ section Coord
 variable {X : Scheme.{u}} {k : Type u} [Field k] {q : X ⟶ Spec (CommRingCat.of k)}
   {U : X.Opens} {m : ℕ}
 
-@[reducible] def JacobianChart.chartCoord2 (c : JacobianChart q U m) (j : Fin m) :
+@[reducible] def EtaleCoordinateChart.chartCoord2 (c : EtaleCoordinateChart q U m) (j : Fin m) :
     U.toScheme.presheaf.obj (op ⊤) :=
   c.map.appTop.hom (affineCoord k m j)
 
@@ -41,30 +41,30 @@ section Pair
 variable {P : Scheme.{u}} {k : Type u} [Field k] {q : P ⟶ Spec (CommRingCat.of k)}
   {V : P.Opens} {n : ℕ}
 
-abbrev chartOverlap (c₁ c₂ : JacobianChart q V n) : Scheme.{u} := pullback c₁.map c₂.map
+abbrev chartOverlap (c₁ c₂ : EtaleCoordinateChart q V n) : Scheme.{u} := pullback c₁.map c₂.map
 
-abbrev overlapFst (c₁ c₂ : JacobianChart q V n) : chartOverlap c₁ c₂ ⟶ P :=
+abbrev overlapFst (c₁ c₂ : EtaleCoordinateChart q V n) : chartOverlap c₁ c₂ ⟶ P :=
   pullback.fst c₁.map c₂.map ≫ V.ι
 
-abbrev overlapSnd (c₁ c₂ : JacobianChart q V n) : chartOverlap c₁ c₂ ⟶ P :=
+abbrev overlapSnd (c₁ c₂ : EtaleCoordinateChart q V n) : chartOverlap c₁ c₂ ⟶ P :=
   pullback.snd c₁.map c₂.map ≫ V.ι
 
-theorem etale_pullback_fst (c₁ c₂ : JacobianChart q V n) :
+theorem etale_pullback_fst (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (pullback.fst c₁.map c₂.map) := by
   have : AlgebraicGeometry.Etale c₂.map := c₂.etale2
   infer_instance
 
-instance instEtalePullbackFst (c₁ c₂ : JacobianChart q V n) :
+instance instEtalePullbackFst (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (pullback.fst c₁.map c₂.map) :=
   etale_pullback_fst c₁ c₂
 
-theorem etale_pullback_snd (c₁ c₂ : JacobianChart q V n) :
+theorem etale_pullback_snd (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (pullback.snd c₁.map c₂.map) := by
   have h1 : AlgebraicGeometry.Etale c₁.map := c₁.etale2
   have h2 : AlgebraicGeometry.Etale c₂.map := c₂.etale2
   exact inferInstance
 
-instance instEtalePullbackSnd (c₁ c₂ : JacobianChart q V n) :
+instance instEtalePullbackSnd (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (pullback.snd c₁.map c₂.map) :=
   etale_pullback_snd c₁ c₂
 
@@ -75,7 +75,7 @@ private theorem etale_comp3 {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
   have := hg
   infer_instance
 
-theorem etale_overlap_fst (c₁ c₂ : JacobianChart q V n) :
+theorem etale_overlap_fst (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (overlapFst c₁ c₂) := by
   have h₁ : AlgebraicGeometry.Etale (pullback.fst c₁.map c₂.map) :=
     etale_pullback_fst c₁ c₂
@@ -83,11 +83,11 @@ theorem etale_overlap_fst (c₁ c₂ : JacobianChart q V n) :
   show AlgebraicGeometry.Etale (pullback.fst c₁.map c₂.map ≫ V.ι)
   exact etale_comp3 _ _ h₁ h₂
 
-instance instEtaleOverlapFst (c₁ c₂ : JacobianChart q V n) :
+instance instEtaleOverlapFst (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (overlapFst c₁ c₂) :=
   etale_overlap_fst c₁ c₂
 
-theorem etale_overlap_snd (c₁ c₂ : JacobianChart q V n) :
+theorem etale_overlap_snd (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (overlapSnd c₁ c₂) := by
   have h₁ : AlgebraicGeometry.Etale (pullback.snd c₁.map c₂.map) :=
     etale_pullback_snd c₁ c₂
@@ -95,28 +95,28 @@ theorem etale_overlap_snd (c₁ c₂ : JacobianChart q V n) :
   show AlgebraicGeometry.Etale (pullback.snd c₁.map c₂.map ≫ V.ι)
   exact etale_comp3 _ _ h₁ h₂
 
-instance instEtaleOverlapSnd (c₁ c₂ : JacobianChart q V n) :
+instance instEtaleOverlapSnd (c₁ c₂ : EtaleCoordinateChart q V n) :
     AlgebraicGeometry.Etale (overlapSnd c₁ c₂) :=
   etale_overlap_snd c₁ c₂
 
-theorem overlap_pullback_condition (c₁ c₂ : JacobianChart q V n) :
+theorem overlap_pullback_condition (c₁ c₂ : EtaleCoordinateChart q V n) :
     pullback.fst c₁.map c₂.map ≫ c₁.map = pullback.snd c₁.map c₂.map ≫ c₂.map :=
   pullback.condition
 
-private theorem appTop_comp_apply {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
+private theorem comp_app_top_hom_apply {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
     (x : C.presheaf.obj (op ⊤)) :
     (f ≫ g).appTop.hom x = f.appTop.hom (g.appTop.hom x) := rfl
 
-theorem overlap_coords_agree (c₁ c₂ : JacobianChart q V n) (j : Fin n) :
+theorem overlap_coords_agree (c₁ c₂ : EtaleCoordinateChart q V n) (j : Fin n) :
     (pullback.fst c₁.map c₂.map).appTop.hom (c₁.chartCoord2 j) =
       (pullback.snd c₁.map c₂.map).appTop.hom (c₂.chartCoord2 j) := by
   have h : (pullback.fst c₁.map c₂.map ≫ c₁.map).appTop.hom (affineCoord k n j)
       = (pullback.snd c₁.map c₂.map ≫ c₂.map).appTop.hom (affineCoord k n j) := by
     rw [pullback.condition]
-  rw [appTop_comp_apply, appTop_comp_apply] at h
+  rw [comp_app_top_hom_apply, comp_app_top_hom_apply] at h
   exact h
 
-theorem overlap_proj_compatible (c₁ c₂ : JacobianChart q V n) :
+theorem overlap_proj_compatible (c₁ c₂ : EtaleCoordinateChart q V n) :
     overlapFst c₁ c₂ ≫ q = overlapSnd c₁ c₂ ≫ q := by
   have h : (pullback.fst c₁.map c₂.map ≫ c₁.map) ≫ affineSpaceProjection2 k n
       = (pullback.snd c₁.map c₂.map ≫ c₂.map) ≫ affineSpaceProjection2 k n := by
@@ -125,70 +125,70 @@ theorem overlap_proj_compatible (c₁ c₂ : JacobianChart q V n) :
   rw [c₁.map_comp2, c₂.map_comp2] at h
   simpa only [Category.assoc] using h
 
-theorem coordinate_ideal_comap_eq (c₁ c₂ : JacobianChart q V n) (S : Finset (Fin n)) :
+theorem coordinate_ideal_comap_eq (c₁ c₂ : EtaleCoordinateChart q V n) (S : Finset (Fin n)) :
     (c₁.coordinateIdeal S).comap (pullback.fst c₁.map c₂.map) =
       (c₂.coordinateIdeal S).comap (pullback.snd c₁.map c₂.map) := by
   rw [c₁.coordinate_ideal_eq_comap S, c₂.coordinate_ideal_eq_comap S, ← Scheme.IdealSheafData.comap_comp,
     ← Scheme.IdealSheafData.comap_comp, pullback.condition]
 
-abbrev ChartsAgreeAtResidue (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V) : Prop :=
+abbrev ChartsAgreeAtResidue (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V) : Prop :=
   V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ c₁.map =
     V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ c₂.map
 
-def residueToOverlap (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+def residueToOverlap (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     Spec (V.toScheme.residueField (toOpenPoint V p hp)) ⟶ chartOverlap c₁ c₂ :=
   pullback.lift (V.toScheme.fromSpecResidueField (toOpenPoint V p hp))
     (V.toScheme.fromSpecResidueField (toOpenPoint V p hp)) h
 
-@[simp] theorem residue_to_overlap_fst (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+@[simp] theorem residue_to_overlap_fst (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     residueToOverlap c₁ c₂ p hp h ≫ pullback.fst c₁.map c₂.map =
       V.toScheme.fromSpecResidueField (toOpenPoint V p hp) :=
   pullback.lift_fst _ _ _
 
-@[simp] theorem residue_to_overlap_snd (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+@[simp] theorem residue_to_overlap_snd (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     residueToOverlap c₁ c₂ p hp h ≫ pullback.snd c₁.map c₂.map =
       V.toScheme.fromSpecResidueField (toOpenPoint V p hp) :=
   pullback.lift_snd _ _ _
 
-@[simp] theorem residue_to_overlap_fst_comp {W : Scheme.{u}} (c₁ c₂ : JacobianChart q V n) (p : ↥P)
+@[simp] theorem residue_to_overlap_fst_comp {W : Scheme.{u}} (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P)
     (hp : p ∈ V) (h : ChartsAgreeAtResidue c₁ c₂ p hp) (g : V.toScheme ⟶ W) :
     residueToOverlap c₁ c₂ p hp h ≫ pullback.fst c₁.map c₂.map ≫ g =
       V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ g := by
   rw [← Category.assoc, residue_to_overlap_fst]
 
-@[simp] theorem residue_to_overlap_snd_comp {W : Scheme.{u}} (c₁ c₂ : JacobianChart q V n) (p : ↥P)
+@[simp] theorem residue_to_overlap_snd_comp {W : Scheme.{u}} (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P)
     (hp : p ∈ V) (h : ChartsAgreeAtResidue c₁ c₂ p hp) (g : V.toScheme ⟶ W) :
     residueToOverlap c₁ c₂ p hp h ≫ pullback.snd c₁.map c₂.map ≫ g =
       V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ g := by
   rw [← Category.assoc, residue_to_overlap_snd]
 
-def overlapPointOver (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+def overlapPointOver (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) : ↥(chartOverlap c₁ c₂) :=
   (residueToOverlap c₁ c₂ p hp h).base (residueSpecPoint (toOpenPoint V p hp))
 
-theorem overlap_fst_point_eq (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem overlap_fst_point_eq (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     (overlapFst c₁ c₂).base (overlapPointOver c₁ c₂ p hp h) = p := by
-  have hFrameEstimate : (V.toScheme.fromSpecResidueField (toOpenPoint V p hp)).base
+  have hResidueBase : (V.toScheme.fromSpecResidueField (toOpenPoint V p hp)).base
       (residueSpecPoint (toOpenPoint V p hp)) = toOpenPoint V p hp := by
     simp
   have e : (residueToOverlap c₁ c₂ p hp h ≫ pullback.fst c₁.map c₂.map).base
       (residueSpecPoint (toOpenPoint V p hp)) = toOpenPoint V p hp := by
     rw [residue_to_overlap_fst]
-    exact hFrameEstimate
+    exact hResidueBase
   have key : (pullback.fst c₁.map c₂.map).base (overlapPointOver c₁ c₂ p hp h)
       = toOpenPoint V p hp := e
-  have hRatioLe5 : V.ι.base ((pullback.fst c₁.map c₂.map).base (overlapPointOver c₁ c₂ p hp h))
+  have hImageEq : V.ι.base ((pullback.fst c₁.map c₂.map).base (overlapPointOver c₁ c₂ p hp h))
       = V.ι.base (toOpenPoint V p hp) := by rw [key]
-  exact hRatioLe5
+  exact hImageEq
 
 private theorem comp_base_apply {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
     (x : ↥A) : (f ≫ g).base x = g.base (f.base x) := rfl
 
-theorem overlap_snd_point_eq (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem overlap_snd_point_eq (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     (overlapSnd c₁ c₂).base (overlapPointOver c₁ c₂ p hp h) = p := by
   have key := residue_to_overlap_snd_comp c₁ c₂ p hp h V.ι
@@ -208,7 +208,7 @@ theorem overlap_snd_point_eq (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : 
     rw [key]
   exact hA.symm.trans (h3.trans (hB.trans ((congrArg (fun z => V.ι.base z) e1).trans e2)))
 
-theorem exists_field_point_equalizing (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem exists_field_point_equalizing (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     ∃ (K : CommRingCat.{u}), IsField K ∧
       ∃ (f : Spec K ⟶ chartOverlap c₁ c₂) (y : ↥(Spec K)),
@@ -244,13 +244,13 @@ private theorem eq_zero_of_not_isUnit_residue {X : Scheme.{u}} (x : ↥X)
     rw [CommRingCat.hom_comp, CommRingCat.hom_id] at e1
     exact DFunLike.congr_fun e1 t
   by_contra hNonzero
-  have hNeZero : (Scheme.ΓSpecIso (X.residueField x)).hom.hom t ≠ 0 := by
+  have htNeZero : (Scheme.ΓSpecIso (X.residueField x)).hom.hom t ≠ 0 := by
     intro h0
     apply hNonzero
     rw [← h2, h0]
     exact map_zero _
   have hu : IsUnit ((Scheme.ΓSpecIso (X.residueField x)).hom.hom t) :=
-    isUnit_iff_ne_zero.mpr hNeZero
+    isUnit_iff_ne_zero.mpr htNeZero
   have hu2 : IsUnit ((Scheme.ΓSpecIso (X.residueField x)).inv.hom
       ((Scheme.ΓSpecIso (X.residueField x)).hom.hom t)) :=
     hu.map (Scheme.ΓSpecIso (X.residueField x)).inv.hom
@@ -264,7 +264,7 @@ private theorem from_residue_eq_zero_of_maximal {X : Scheme.{u}} (x : ↥X)
   have hxb : x ∉ X.basicOpen s := fun hmem =>
     not_isUnit_of_mem_maximal hs ((X.mem_basicOpen_top s x).1 hmem)
   have hy : (X.fromSpecResidueField x).base (residueSpecPoint x) = x := by simp
-  have hNotMem13 : residueSpecPoint x ∉ (Spec (X.residueField x)).basicOpen
+  have hNotMemBasic : residueSpecPoint x ∉ (Spec (X.residueField x)).basicOpen
       ((X.fromSpecResidueField x).appTop.hom s) := by
     intro hmem
     have h1 : residueSpecPoint x ∈ (X.fromSpecResidueField x) ⁻¹ᵁ (X.basicOpen s) := by
@@ -273,32 +273,32 @@ private theorem from_residue_eq_zero_of_maximal {X : Scheme.{u}} (x : ↥X)
     have h2 : (X.fromSpecResidueField x).base (residueSpecPoint x) ∈ X.basicOpen s := h1
     rw [hy] at h2
     exact hxb h2
-  have hUnit : ¬ IsUnit ((X.fromSpecResidueField x).appTop.hom s) := by
+  have hNotUnit : ¬ IsUnit ((X.fromSpecResidueField x).appTop.hom s) := by
     intro hu
-    apply hNotMem13
+    apply hNotMemBasic
     rw [Scheme.mem_basicOpen_top]
     exact hu.map
       ((Spec (X.residueField x)).presheaf.germ ⊤ (residueSpecPoint x) (by trivial)).hom
-  exact eq_zero_of_not_isUnit_residue x _ hUnit
+  exact eq_zero_of_not_isUnit_residue x _ hNotUnit
 
-theorem charts_agree_of_coord_diff_maximal (c₁ c₂ : JacobianChart q V n) (p : ↥P)
+theorem charts_agree_of_coord_diff_maximal (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P)
     (hp : p ∈ V)
     (h : ∀ j : Fin n,
       (V.toScheme.presheaf.germ ⊤ (toOpenPoint V p hp) (by trivial)).hom
           (c₁.chartCoord2 j - c₂.chartCoord2 j) ∈
         IsLocalRing.maximalIdeal (V.toScheme.presheaf.stalk (toOpenPoint V p hp))) :
     ChartsAgreeAtResidue c₁ c₂ p hp := by
-  have hOver : (V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ c₁.map) ≫
+  have hCompEq : (V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ c₁.map) ≫
         affineSpaceProjection2 k n =
       (V.toScheme.fromSpecResidueField (toOpenPoint V p hp) ≫ c₂.map) ≫
         affineSpaceProjection2 k n := by
     rw [Category.assoc, Category.assoc, c₁.map_comp2, c₂.map_comp2]
-  refine affine_hom_ext_of_coords _ _ hOver ?_
+  refine affine_hom_ext_of_coords _ _ hCompEq ?_
   rintro ⟨j⟩
   have h0 := from_residue_eq_zero_of_maximal (toOpenPoint V p hp) (by trivial)
     (c₁.chartCoord2 j - c₂.chartCoord2 j) (h j)
   rw [map_sub, sub_eq_zero] at h0
-  rw [appTop_comp_apply, appTop_comp_apply]
+  rw [comp_app_top_hom_apply, comp_app_top_hom_apply]
   exact h0
 
 end Pair
@@ -327,35 +327,35 @@ section AffineEmbedding
 variable {P : Scheme.{u}} {k : Type u} [Field k] {q : P ⟶ Spec (CommRingCat.of k)}
   {V : P.Opens} {n : ℕ}
 
-def stalkMapFst (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+def stalkMapFst (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     P.presheaf.stalk p ⟶ (chartOverlap c₁ c₂).presheaf.stalk (overlapPointOver c₁ c₂ p hp h) :=
   eqToHom (congrArg (fun y : ↥P => P.presheaf.stalk y)
       (overlap_fst_point_eq c₁ c₂ p hp h).symm) ≫
     (overlapFst c₁ c₂).stalkMap (overlapPointOver c₁ c₂ p hp h)
 
-def stalkMapSnd (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+def stalkMapSnd (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     P.presheaf.stalk p ⟶ (chartOverlap c₁ c₂).presheaf.stalk (overlapPointOver c₁ c₂ p hp h) :=
   eqToHom (congrArg (fun y : ↥P => P.presheaf.stalk y)
       (overlap_snd_point_eq c₁ c₂ p hp h).symm) ≫
     (overlapSnd c₁ c₂).stalkMap (overlapPointOver c₁ c₂ p hp h)
 
-theorem stalk_map_fst_def (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem stalk_map_fst_def (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     stalkMapFst c₁ c₂ p hp h =
       eqToHom (congrArg (fun y : ↥P => P.presheaf.stalk y)
           (overlap_fst_point_eq c₁ c₂ p hp h).symm) ≫
         (overlapFst c₁ c₂).stalkMap (overlapPointOver c₁ c₂ p hp h) := rfl
 
-theorem stalk_map_snd_def (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem stalk_map_snd_def (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) :
     stalkMapSnd c₁ c₂ p hp h =
       eqToHom (congrArg (fun y : ↥P => P.presheaf.stalk y)
           (overlap_snd_point_eq c₁ c₂ p hp h).symm) ≫
         (overlapSnd c₁ c₂).stalkMap (overlapPointOver c₁ c₂ p hp h) := rfl
 
-theorem stalk_ideal_map_eq_of_diff (c₁ c₂ : JacobianChart q V n) (p : ↥P) (hp : p ∈ V)
+theorem stalk_ideal_map_eq_of_diff (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P) (hp : p ∈ V)
     (h : ChartsAgreeAtResidue c₁ c₂ p hp) (J : Ideal ↥(P.presheaf.stalk p))
     (h₁ : ∀ a ∈ J, (stalkMapFst c₁ c₂ p hp h).hom a
         - (stalkMapSnd c₁ c₂ p hp h).hom a
@@ -367,7 +367,7 @@ theorem stalk_ideal_map_eq_of_diff (c₁ c₂ : JacobianChart q V n) (p : ↥P) 
       = Ideal.map (stalkMapSnd c₁ c₂ p hp h).hom J :=
   map_eq_map_of_diff_mem _ _ J h₁ h₂
 
-theorem stalk_ideal_map_eq_of_mem_le (c₁ c₂ : JacobianChart q V n) (p : ↥P)
+theorem stalk_ideal_map_eq_of_mem_le (c₁ c₂ : EtaleCoordinateChart q V n) (p : ↥P)
     (hp : p ∈ V) (h : ChartsAgreeAtResidue c₁ c₂ p hp) (J : Ideal ↥(P.presheaf.stalk p))
     (M : Ideal ↥((chartOverlap c₁ c₂).presheaf.stalk (overlapPointOver c₁ c₂ p hp h)))
     (hM : ∀ a : ↥(P.presheaf.stalk p), (stalkMapFst c₁ c₂ p hp h).hom a

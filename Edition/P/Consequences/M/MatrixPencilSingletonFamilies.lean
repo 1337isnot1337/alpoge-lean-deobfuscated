@@ -45,24 +45,23 @@ private lemma commute_of_mem_cartan {g h : Matrix (Fin 2) (Fin 2) (ZMod p)} (hg 
   obtain ⟨s, t, rfl⟩ := hg
   exact ((Commute.one_left h).smul_left s).add_left ((commute_J_of_mem_pencil hh).smul_left t)
 
-private lemma det_ne_zero_of_ne_zero_linear_combination (hIndexJ : IsAnisotropicTraceless J) {s t : ZMod p} (h :
-    s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J ≠ 0) :
+private lemma det_ne_zero_of_ne_zero_linear_combination (hIndexJ : IsAnisotropicTraceless J) {s t : ZMod p} (h : s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J ≠ 0) :
     (s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J).det ≠ 0 := by
-  have hEleven := entry11_eq_neg_entry00 hIndexJ
+  have hTorus := entry11_eq_neg_entry00 hIndexJ
   rw [det_fin_two]
   simp only [smul_one_add_smul_apply, one_apply_eq, one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), hEleven]
+    one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), hTorus]
   by_cases ht : t = 0
   · subst ht
     have hs : s ≠ 0 := by
       rintro rfl
       simp at h
     simpa using hs
-  · intro hDetAux4
+  · intro hNe
     apply hIndexJ.2 (s / t)
-    rw [det_fin_two, hEleven]
+    rw [det_fin_two, hTorus]
     field_simp
-    linear_combination hDetAux4
+    linear_combination hNe
 
 private lemma quadratic_form_ne_zero_of_anisotropic (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) :
     J 0 1 * v 0 ^ 2 - 2 * J 0 0 * v 0 * v 1 - J 1 0 * v 1 ^ 2 ≠ 0 := by
@@ -82,28 +81,26 @@ private lemma quadratic_form_ne_zero_of_anisotropic (hIndexJ : IsAnisotropicTrac
 
 private lemma exists_pencil_vecMul_eq_basis (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) :
     ∃ k ∈ matrixPencil J, v ᵥ* k = basisVecFirst p := by
-  obtain ⟨D, hScoreEq⟩ : ∃ D, D = J 0 1 * v 0 ^ 2 - 2 * J 0 0 * v 0 * v 1 - J 1 0 * v 1 ^ 2 := ⟨_, rfl⟩
-  have hD : D ≠ 0 := hScoreEq ▸ quadratic_form_ne_zero_of_anisotropic hIndexJ hWitness
+  obtain ⟨D, hD2⟩ : ∃ D, D = J 0 1 * v 0 ^ 2 - 2 * J 0 0 * v 0 * v 1 - J 1 0 * v 1 ^ 2 := ⟨_, rfl⟩
+  have hD : D ≠ 0 := hD2 ▸ quadratic_form_ne_zero_of_anisotropic hIndexJ hWitness
   refine ⟨((J 0 1 * v 0 - J 0 0 * v 1) / D) • 1 + (-v 1 / D) • J, ⟨_, _, rfl⟩, ?_⟩
   ext i
   fin_cases i <;> simp [basisVecFirst, vecMul, dotProduct, Fin.sum_univ_two, entry11_eq_neg_entry00 hIndexJ] <;>
-    field_simp <;> rw [hScoreEq] <;> ring
+    field_simp <;> rw [hD2] <;> ring
 
-private lemma isUnit_of_pencil_vecMul_basis (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 →
-    ZMod p} {k : Matrix (Fin 2) (Fin 2) (ZMod p)}
-    (hk : k ∈ matrixPencil J) (hRepr3 : v ᵥ* k = basisVecFirst p) : IsUnit k := by
+private lemma isUnit_of_pencil_vecMul_basis (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 → ZMod p} {k : Matrix (Fin 2) (Fin 2) (ZMod p)}
+    (hk : k ∈ matrixPencil J) (hVecMulEqBasis : v ᵥ* k = basisVecFirst p) : IsUnit k := by
   obtain ⟨s, t, rfl⟩ := hk
   rw [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   refine det_ne_zero_of_ne_zero_linear_combination hIndexJ fun h => ?_
-  rw [h, vecMul_zero] at hRepr3
-  have h0 := congrFun hRepr3 0
+  rw [h, vecMul_zero] at hVecMulEqBasis
+  have h0 := congrFun hVecMulEqBasis 0
   simp [basisVecFirst] at h0
 
 private noncomputable def normalizedGenerator2 (J : Matrix (Fin 2) (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p) :=
   (J 0 1)⁻¹ • (J - J 0 0 • 1)
 
-private lemma basis_vecMul_normalizedJ (hIndexJ : IsAnisotropicTraceless J) : basisVecFirst p ᵥ* normalizedGenerator2 J =
-    Pi.single 1 1 := by
+private lemma basis_vecMul_normalizedJ (hIndexJ : IsAnisotropicTraceless J) : basisVecFirst p ᵥ* normalizedGenerator2 J = Pi.single 1 1 := by
   have h := entry01_ne_zero hIndexJ
   ext i
   fin_cases i <;> simp [basisVecFirst, normalizedGenerator2, vecMul, dotProduct, Fin.sum_univ_two, h]
@@ -139,7 +136,7 @@ private lemma pencilResidue_mul (m : Matrix (Fin 2) (Fin 2) (ZMod p)) {g : Matri
     (normalizedJ_commute_pencil hg).eq]
 
 private lemma matrixPencil_ncard (hIndexJ : IsAnisotropicTraceless J) : (matrixPencil J).ncard = p ^ 2 := by
-  have hLevelSet : matrixPencil J = Set.range fun st : ZMod p × ZMod p => st.1 • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + st.2 • J := by
+  have hRange : matrixPencil J = Set.range fun st : ZMod p × ZMod p => st.1 • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + st.2 • J := by
     ext a
     constructor
     · rintro ⟨s, t, rfl⟩
@@ -148,16 +145,16 @@ private lemma matrixPencil_ncard (hIndexJ : IsAnisotropicTraceless J) : (matrixP
       exact ⟨s, t, rfl⟩
   have hinj : Function.Injective fun st : ZMod p × ZMod p => st.1 • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + st.2 • J := by
     rintro ⟨s, t⟩ ⟨s', t'⟩ h
-    have hAux2 := congrFun (congrFun h 1) 0
-    have hZeroAux := congrFun (congrFun h 0) 0
-    simp only [smul_one_add_smul_apply, one_apply_eq, one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at hAux2 hZeroAux
+    have hEntry10 := congrFun (congrFun h 1) 0
+    have hEntry00 := congrFun (congrFun h 0) 0
+    simp only [smul_one_add_smul_apply, one_apply_eq, one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at hEntry10 hEntry00
     have ht : t = t' := by
       have h := entry10_ne_zero hIndexJ
-      simpa [h] using hAux2
+      simpa [h] using hEntry10
     subst ht
     simp only [Prod.mk.injEq, and_true]
-    linear_combination hZeroAux
-  rw [hLevelSet, Set.ncard_range_of_injective hinj, Nat.card_prod, Nat.card_zmod, sq]
+    linear_combination hEntry00
+  rw [hRange, Set.ncard_range_of_injective hinj, Nat.card_prod, Nat.card_zmod, sq]
 
 private lemma image_singleton_erase_zero {f : (Fin 2 → ZMod p) → Fin 2 → ZMod p} (hf : Function.Injective f)
     (h0 : f 0 = 0) (u : Fin 2 → ZMod p) : (({u} : Finset _).erase 0).image f = ({f u} : Finset _).erase 0 := by
@@ -176,15 +173,14 @@ private lemma pencilResidue_secondRowMatrix (w : Fin 2 → ZMod p) : pencilResid
 
 theorem pencil_singleton_family_holds : PencilSingletonFamilies := by
   intro p _ J _ hIndexJ
-  choose k hCast hk using fun v : {v : Fin 2 → ZMod p // v ≠ 0} => exists_pencil_vecMul_eq_basis hIndexJ v.2
-  have hunit : ∀ v, IsUnit (k v) := fun v => isUnit_of_pencil_vecMul_basis hIndexJ (hCast v) (hk v)
+  choose k hUnitChoice hk using fun v : {v : Fin 2 → ZMod p // v ≠ 0} => exists_pencil_vecMul_eq_basis hIndexJ v.2
+  have hunit : ∀ v, IsUnit (k v) := fun v => isUnit_of_pencil_vecMul_basis hIndexJ (hUnitChoice v) (hk v)
   refine ⟨fun v m => ({pencilResidue J m ᵥ* k v} : Finset _).erase 0, fun w => secondRowMatrix w.1,
-    matrixPencil_ncard hIndexJ, fun v m => Finset.notMem_erase 0 _,
-        fun v m a ha => by dsimp only; rw [pencilResidue_add_pencil hIndexJ m ha],
+    matrixPencil_ncard hIndexJ, fun v m => Finset.notMem_erase 0 _, fun v m a ha => by dsimp only; rw [pencilResidue_add_pencil hIndexJ m ha],
     fun v m g hg _ => ?_, fun v w w' hww' => ?_, fun v => ?_⟩
   · dsimp only
     rw [image_singleton_erase_zero (vecMul_injective_of_isUnit ‹IsUnit g›) (zero_vecMul g), pencilResidue_mul m hg,
-      vecMul_vecMul, vecMul_vecMul, (commute_of_mem_cartan hg (hCast v)).eq]
+      vecMul_vecMul, vecMul_vecMul, (commute_of_mem_cartan hg (hUnitChoice v)).eq]
   · refine Finset.disjoint_of_subset_left (Finset.erase_subset _ _)
       (Finset.disjoint_of_subset_right (Finset.erase_subset _ _) (Finset.disjoint_singleton.mpr ?_))
     rw [pencilResidue_secondRowMatrix, pencilResidue_secondRowMatrix]

@@ -28,9 +28,9 @@ theorem SzpiroNumberFieldProof.definitions_eq :
     @SzpiroConjecture.Corollaries.szpiroFieldSharpConst = @_root_.ArithmeticResults.szpiroFieldSharpConst2 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem SzpiroNumberFieldProof.sharpConstant_eq : @SzpiroConjecture.Arithmetic.ExplicitConstantsForm.sharpConstant = @_root_.ArithmeticCore.ExplicitConstantsForm2.importedSharpConstant := by
+theorem SzpiroNumberFieldProof.sharpConstant_eq : @SzpiroConjecture.Arithmetic.ExplicitConstantsForm.sharpConstant = @_root_.ArithmeticCore.ImportedConstants.importedSharpConstant := by
   funext d n
-  unfold SzpiroConjecture.Arithmetic.ExplicitConstantsForm.sharpConstant _root_.ArithmeticCore.ExplicitConstantsForm2.importedSharpConstant
+  unfold SzpiroConjecture.Arithmetic.ExplicitConstantsForm.sharpConstant _root_.ArithmeticCore.ImportedConstants.importedSharpConstant
   rw [SzpiroNumberFieldProof.tower_eq]
 
 theorem SzpiroNumberFieldProof.sharp_szpiro_field_predicate_eq : @SzpiroConjecture.Corollaries.SzpiroFieldSharpWith = @_root_.ArithmeticResults.ImportedSzpiroFieldSharpWith := rfl

@@ -86,9 +86,9 @@ private lemma rpow_sub_one_le_pow_eleven {σ t : ℝ} (h12 : σ ≤ 12) (ht : 1 
         Real.rpow_le_rpow_of_exponent_le ht (by push_cast; linarith)
     _ = t ^ 11 := Real.rpow_natCast t 11
 
-private lemma rpow_sub_one_le_inv {σ t : ℝ} (h0 : 0 ≤ σ) (hPos12 : 0 < t) (ht : t ≤ 1) :
+private lemma rpow_sub_one_le_inv {σ t : ℝ} (h0 : 0 ≤ σ) (htPos5 : 0 < t) (ht : t ≤ 1) :
     t ^ (σ - 1) ≤ t⁻¹ := by
-  calc t ^ (σ - 1) ≤ t ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hPos12 ht (by linarith)
+  calc t ^ (σ - 1) ≤ t ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_ge htPos5 ht (by linarith)
     _ = t⁻¹ := Real.rpow_neg_one t
 
 private noncomputable def mellinMajorantConstant (C B : ℝ) : ℝ :=
@@ -97,7 +97,7 @@ private noncomputable def mellinMajorantConstant (C B : ℝ) : ℝ :=
 private lemma weighted_cusp_norm_le_level_pow {C B : ℝ} {M : ℕ} (hM : 1 ≤ M) (F : ℍ → ℂ)
     (hax : ∀ (γ : SL(2, ℤ)) (τ : ℍ), 2 ≤ τ.im →
       ‖(F ∣[(2 : ℤ)] γ) τ‖ ≤ C * (M : ℝ) ^ 3 * exp (-τ.im / M))
-    (hSelection : ∀ t : ℝ, 1 / 2 ≤ t → ‖F (ofComplex (Complex.I * t))‖ ≤ B)
+    (hBoundedOnAxis : ∀ t : ℝ, 1 / 2 ≤ t → ‖F (ofComplex (Complex.I * t))‖ ≤ B)
     {σ t : ℝ} (h0 : 0 ≤ σ) (h12 : σ ≤ 12) (ht : 0 < t) :
     t ^ (σ - 1) * ‖F (ofComplex (Complex.I * t))‖ * (1 + t ^ 2) ≤
       mellinMajorantConstant C B * (M : ℝ) ^ 16 := by
@@ -107,12 +107,12 @@ private lemma weighted_cusp_norm_le_level_pow {C B : ℝ} {M : ℕ} (hM : 1 ≤ 
   have hrp : 0 ≤ t ^ (σ - 1) := Real.rpow_nonneg ht.le _
   have hC := abs_nonneg C
   have hB := abs_nonneg B
-  have hMEstimate5 : ∀ k ≤ 16, (M : ℝ) ^ k ≤ (M : ℝ) ^ 16 := fun k hk => pow_le_pow_right₀ hM1 hk
+  have hPowLe : ∀ k ≤ 16, (M : ℝ) ^ k ≤ (M : ℝ) ^ 16 := fun k hk => pow_le_pow_right₀ hM1 hk
   unfold mellinMajorantConstant
   rcases le_or_gt 2 t with h2 | h2
-  · have hMapAux4 : (ofComplex (Complex.I * t)).im = t := im_of_complex_I_mul ht
-    have hb := hax 1 _ (hMapAux4 ▸ h2)
-    rw [SlashAction.slash_one, hMapAux4] at hb
+  · have hImEq13 : (ofComplex (Complex.I * t)).im = t := im_of_complex_I_mul ht
+    have hb := hax 1 _ (hImEq13 ▸ h2)
+    rw [SlashAction.slash_one, hImEq13] at hb
     have hb' : ‖F (ofComplex (Complex.I * t))‖ ≤ |C| * (M : ℝ) ^ 3 * exp (-t / M) :=
       hb.trans (by gcongr; exact le_abs_self C)
     have hr := rpow_sub_one_le_pow_eleven h12 (by linarith : (1 : ℝ) ≤ t)
@@ -128,14 +128,14 @@ private lemma weighted_cusp_norm_le_level_pow {C B : ℝ} {M : ℕ} (hM : 1 ≤ 
           nlinarith
   rcases le_or_gt t (1 / 2) with h3 | h3
   · have hti : 0 < t⁻¹ := inv_pos.mpr ht
-    have hMapAux4 : (ofComplex (Complex.I * (t⁻¹ : ℝ))).im = t⁻¹ := im_of_complex_I_mul hti
+    have hImEq13 : (ofComplex (Complex.I * (t⁻¹ : ℝ))).im = t⁻¹ := im_of_complex_I_mul hti
     have h2' : 2 ≤ t⁻¹ := by
       rw [le_inv_comm₀ (by norm_num) ht]; linarith
-    have hb := hax ModularGroup.S _ (hMapAux4 ▸ h2')
-    rw [slash_S_norm_inv_imaginary F ht, hMapAux4] at hb
+    have hb := hax ModularGroup.S _ (hImEq13 ▸ h2')
+    rw [slash_S_norm_inv_imaginary F ht, hImEq13] at hb
     have hr := rpow_sub_one_le_inv h0 ht (by linarith)
     have hx := pow_mul_exp_neg_le_factorial (div_nonneg hti.le hMp.le : 0 ≤ t⁻¹ / M) 3
-    have h6 := hMEstimate5 6 (by norm_num)
+    have hDecay := hPowLe 6 (by norm_num)
     calc t ^ (σ - 1) * ‖F (ofComplex (Complex.I * t))‖ * (1 + t ^ 2)
         ≤ t⁻¹ * ‖F (ofComplex (Complex.I * t))‖ * 2 := by gcongr; nlinarith
       _ = 2 * t⁻¹ ^ 3 * (t ^ 2 * ‖F (ofComplex (Complex.I * t))‖) := by
@@ -151,7 +151,7 @@ private lemma weighted_cusp_norm_le_level_pow {C B : ℝ} {M : ℕ} (hM : 1 ≤ 
           have : 0 ≤ (2 * (Nat.factorial 13 : ℝ) * |C| + 10240 * |B|) * (M : ℝ) ^ 16 := by
             positivity
           rw [e]; nlinarith
-  · have hb := hSelection t h3.le
+  · have hb := hBoundedOnAxis t h3.le
     have hr : t ^ (σ - 1) ≤ 2 ^ 11 := by
       rcases le_or_gt 1 t with h1 | h1
       · exact (rpow_sub_one_le_pow_eleven h12 h1).trans (by gcongr)
@@ -185,44 +185,44 @@ private lemma norm_mellin_le_mul_pi {K : ℝ} (hK0 : 0 ≤ K) (g : ℝ → ℂ) 
     _ = K * π := by rw [integral_const_mul, integral_univ_inv_one_add_sq]
 
 theorem mellin_and_decay_imply_strip_bound : MellinAndDecayImplyStripBound := by
-  intro hMellin hax hZeroOff
+  intro hMellin hax hGrowth
   obtain ⟨C, hC⟩ := hax
-  obtain ⟨C₀, hC₀⟩ := hZeroOff
+  obtain ⟨C₀, hC₀⟩ := hGrowth
   have hK : 0 ≤ mellinMajorantConstant C (∑' n : ℕ, (n : ℝ) ^ 2 * exp (-π) ^ n) := by
     unfold mellinMajorantConstant; positivity
   set K := mellinMajorantConstant C (∑' n : ℕ, (n : ℝ) ^ 2 * exp (-π) ^ n)
   set A := (2 * π) ^ (12 : ℝ) * K * π with hA
-  have hNonneg : 0 ≤ A := by positivity
-  refine ⟨max C₀ 0 + A + 16, fun M f a G hM hf ha hG s hs0 hSumAux11 => ?_⟩
+  have hANonneg : 0 ≤ A := by positivity
+  refine ⟨max C₀ 0 + A + 16, fun M f a G hM hf ha hG s hs0 hsLe => ?_⟩
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hMp : (0 : ℝ) < M := by linarith
-  have hlog : 0 ≤ log M := Real.log_nonneg hM1
-  obtain ⟨-, hGProperty⟩ := (hMellin M f a hM hf).2 G hG s
-  rw [hGProperty, div_eq_mul_inv, norm_mul, norm_mul]
+  have hLogMNonneg : 0 ≤ log M := Real.log_nonneg hM1
+  obtain ⟨-, hLEq⟩ := (hMellin M f a hM hf).2 G hG s
+  rw [hLEq, div_eq_mul_inv, norm_mul, norm_mul]
   have hm : ‖mellin (fun t : ℝ => f (ofComplex (Complex.I * t))) s‖ ≤ K * (M : ℝ) ^ 16 * π :=
     norm_mellin_le_mul_pi (by positivity) _ s fun t ht =>
       weighted_cusp_norm_le_level_pow hM f (hC M f a hM hf ha) (fun t ht => cusp_norm_le_exp_series f a hf ha ht)
-        hs0 hSumAux11 ht
+        hs0 hsLe ht
   have h2π : ‖(2 * π : ℂ) ^ s‖ ≤ (2 * π) ^ (12 : ℝ) := by
     have e : (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) := by push_cast; ring
     rw [e, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity)]
-    exact Real.rpow_le_rpow_of_exponent_le (by linarith [pi_gt_three]) hSumAux11
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith [pi_gt_three]) hsLe
   have hΓ : ‖(Complex.Gamma s)⁻¹‖ ≤ exp (max C₀ 0 * (1 + |s.im|)) :=
-    (hC₀ s hs0 hSumAux11).trans (exp_le_exp.mpr (by gcongr; exact le_max_left _ _))
-  have hMAux2 : (M : ℝ) ^ 16 = exp (16 * log M) := by
+    (hC₀ s hs0 hsLe).trans (exp_le_exp.mpr (by gcongr; exact le_max_left _ _))
+  have hPowExp : (M : ℝ) ^ 16 = exp (16 * log M) := by
     rw [show (16 : ℝ) = ((16 : ℕ) : ℝ) by norm_num, Real.exp_nat_mul, Real.exp_log hMp]
-  have hProdLe : A ≤ exp A := by linarith [Real.add_one_le_exp A]
-  have hCZero2 : 0 ≤ max C₀ 0 := le_max_right _ _
+  have hALeExp : A ≤ exp A := by linarith [Real.add_one_le_exp A]
+  have hMaxNonneg : 0 ≤ max C₀ 0 := le_max_right _ _
   calc ‖(2 * π : ℂ) ^ s‖ * ‖(Complex.Gamma s)⁻¹‖ *
         ‖mellin (fun t : ℝ => f (ofComplex (Complex.I * t))) s‖
       ≤ (2 * π) ^ (12 : ℝ) * exp (max C₀ 0 * (1 + |s.im|)) * (K * (M : ℝ) ^ 16 * π) := by
         gcongr
-    _ = A * exp (max C₀ 0 * (1 + |s.im|)) * exp (16 * log M) := by rw [hA, ← hMAux2]; ring
+    _ = A * exp (max C₀ 0 * (1 + |s.im|)) * exp (16 * log M) := by rw [hA, ← hPowExp]; ring
     _ ≤ exp A * exp (max C₀ 0 * (1 + |s.im|)) * exp (16 * log M) := by gcongr
     _ = exp (A + max C₀ 0 * (1 + |s.im|) + 16 * log M) := by rw [Real.exp_add, Real.exp_add]
     _ ≤ exp ((max C₀ 0 + A + 16) * (1 + |s.im| + log M)) := by
         apply exp_le_exp.mpr
         have := abs_nonneg s.im
-        nlinarith [mul_nonneg hNonneg this, mul_nonneg hNonneg hlog, mul_nonneg hCZero2 hlog]
+        nlinarith [mul_nonneg hANonneg this, mul_nonneg hANonneg hLogMNonneg, mul_nonneg hMaxNonneg hLogMNonneg]
 
 end ArithmeticResults

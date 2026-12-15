@@ -43,7 +43,7 @@ theorem galois_displacement_mem_subgroup (reductionSubgroups2 : integralReductio
     (hsep : ∀ x ∈ A, ∀ x' ∈ A, ∀ u : S.G.RationalPoint2 S.E, p • u = 0 → x' - x - u ∈ H → u ∈ H) :
     ∀ x ∈ A, S.act2 τ x - x ∈ H := by
   classical
-  obtain ⟨H', H₁, hH, hH₁, hHSpec11⟩ := reductionSubgroups2 S O hGood
+  obtain ⟨H', H₁, hH, hH₁, hPowMem⟩ := reductionSubgroups2 S O hGood
   obtain ⟨-, hL⟩ := localGroupLaw2 S O hGood
   have hActMem : ∀ b ∈ H, S.act2 τ b ∈ H := fun b hb => (hActIff b).1 hb
   have h2 : ∀ y, p ^ 2 • y ∈ H → S.act2 τ y - y ∈ H := by
@@ -56,7 +56,7 @@ theorem galois_displacement_mem_subgroup (reductionSubgroups2 : integralReductio
       rw [← hfix]; abel
     rw [e]
     exact sub_mem (hActMem h hh) hh
-  have hPowActMem : ∀ j : ℕ, ∀ x ∈ A, (S.act2 τ ^ j) x ∈ A := by
+  have hResult : ∀ j : ℕ, ∀ x ∈ A, (S.act2 τ ^ j) x ∈ A := by
     intro j
     induction j with
     | zero => intro x hx; simpa using hx
@@ -64,7 +64,7 @@ theorem galois_displacement_mem_subgroup (reductionSubgroups2 : integralReductio
   intro x hx
   have hxi := integral_of_no_poles S hΛ O x
   have hd : S.act2 τ x - x ∈ H₁ :=
-    (hHSpec11 _ ((hH _).2 (kernelFrobeniusAssembly.integral_arithmetic_action S hInertia10 hxi)) x ((hH _).2 hxi)).2
+    (hPowMem _ ((hH _).2 (kernelFrobeniusAssembly.integral_arithmetic_action S hInertia10 hxi)) x ((hH _).2 hxi)).2
       (kernelFrobeniusAssembly.arithmetic_action_congruent_of_q_one S hInertia10 hxi)
   obtain ⟨n, hnpos, hn⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 (hTorsion2 x hx)
   obtain ⟨e, he⟩ := kernelFrobeniusAssembly.exists_p_pow_smul_eq_zero S hp hpLt2 hL hH₁ hd hnpos.ne' hn
@@ -74,7 +74,7 @@ theorem galois_displacement_mem_subgroup (reductionSubgroups2 : integralReductio
       (by rw [he]; exact zero_mem _) hns
   obtain ⟨h, hh, hph⟩ := hDivisible5 p hp.ne_zero _ hj2
   have hu : (S.act2 τ ^ j) x - x - h ∈ H :=
-    hsep x hx _ (hPowActMem j x hx) _ (by rw [smul_sub, hph, sub_self]) (by simpa using hh)
+    hsep x hx _ (hResult j x hx) _ (by rw [smul_sub, hph, sub_self]) (by simpa using hh)
   exact hj1 (by simpa using add_mem hu hh)
 
 end ArithmeticResults.LogCotangent2.ArithmeticDifferencePolyStatement

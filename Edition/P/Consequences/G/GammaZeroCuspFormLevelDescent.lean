@@ -16,10 +16,10 @@ open scoped MatrixGroups ModularForm
 private lemma is_cusp_gamma_zero_of_is_cusp {M : ℕ} (hM : 1 ≤ M) {Γ : Subgroup SL(2, ℤ)}
     {c : OnePoint ℝ} (hc : IsCusp c Γ) : IsCusp c (Gamma0 M) := by
   have : NeZero M := ⟨by omega⟩
-  have hSL : IsCusp c 𝒮ℒ := hc.mono (by
+  have hCuspSL : IsCusp c 𝒮ℒ := hc.mono (by
     rintro _ ⟨g, -, rfl⟩
     exact ⟨g, rfl⟩)
-  exact hSL.of_isFiniteRelIndex
+  exact hCuspSL.of_isFiniteRelIndex
 
 private noncomputable def changeLevelOfInvariant {M N : ℕ} (hM : 1 ≤ M)
     (f : CuspForm (Gamma0 M) 2)

@@ -8,8 +8,7 @@ public import P.Consequences.Q.QuantitativeIntegralAndThueAssembly
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 private theorem ht_nonneg4 {F : Type} [Field F] [NumberField F] (x : F) : 0 ≤ ht x :=
   div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
@@ -23,30 +22,29 @@ private theorem degree_le_mono {k : Type} [Field k] {P : k[X][X]} {g g' : ℕ} (
 
 private theorem degree_compatible_mono {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {t y : K} {g g' : ℕ}
     {H H' : ℝ} {f : K} (hg : g ≤ g') (hH : H ≤ H') (h : DegreeCompatible F t y g H f) : DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := h
-  exact ⟨A, B, hB, degree_le_mono hg hA, hBAux.trans hg, fun i j => (hAH i j).trans hH,
-    fun j => (hB8 j).trans hH, he⟩
+  obtain ⟨A, B, hB, hA, hHeightA4, hEntryLe, hBound, he⟩ := h
+  exact ⟨A, B, hB, degree_le_mono hg hA, hHeightA4.trans hg, fun i j => (hEntryLe i j).trans hH,
+    fun j => (hBound j).trans hH, he⟩
 
-private theorem function_arithmetic_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP :
-    FunctionArithmeticAndValueBounds G) : FunctionArithmeticAndValueBounds G' := by
+private theorem function_arithmetic_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : FunctionArithmeticAndValueBounds G) : FunctionArithmeticAndValueBounds G' := by
   intro F K _ _ _ _ P t y D g H hM hD hP0 hH
   have H0 : 0 ≤ H := (height_nonneg7 P).trans hH
-  have hgGrowth : (G g : ℝ) ≤ G' g := by exact_mod_cast h g
+  have hGLe23 : (G g : ℝ) ≤ G' g := by exact_mod_cast h g
   obtain ⟨h1, h2⟩ := hP F K P t y D g H hM hD hP0 hH
   refine ⟨h1.trans (by exact_mod_cast h g), fun a b ha hb => ?_⟩
-  obtain ⟨r1, r2, hImageEq2⟩ := h2 a b ha hb
-  refine ⟨fun f hf => degree_compatible_mono (h g) ?_ (r1 f hf), fun ha0 => ?_, fun hEvalNe => ?_⟩
-  · exact mul_le_mul_of_nonneg_right hgGrowth (by linarith)
+  obtain ⟨r1, r2, hRThird⟩ := h2 a b ha hb
+  refine ⟨fun f hf => degree_compatible_mono (h g) ?_ (r1 f hf), fun ha0 => ?_, fun hBZero => ?_⟩
+  · exact mul_le_mul_of_nonneg_right hGLe23 (by linarith)
   · refine (Set.encard_le_encard fun O hO => ?_).trans ((r2 ha0).trans (by exact_mod_cast h g))
     rcases hO with hO | hO
     · exact Or.inl hO
     · refine Or.inr (lt_of_le_of_lt ?_ hO)
-      exact mul_le_mul_of_nonneg_right hgGrowth
+      exact mul_le_mul_of_nonneg_right hGLe23
         (by have := ht_nonneg4 (residueValue O t); have := ht_nonneg4 (residueValue O y); linarith)
-  · refine (Set.encard_le_encard fun O hO => ?_).trans ((hImageEq2 hEvalNe).trans (by exact_mod_cast h g))
+  · refine (Set.encard_le_encard fun O hO => ?_).trans ((hRThird hBZero).trans (by exact_mod_cast h g))
     simp only [Set.mem_ofPred_eq] at hO ⊢
     refine lt_of_le_of_lt ?_ hO
-    exact mul_le_mul_of_nonneg_right hgGrowth (by have := ht_nonneg4 (residueValue O a); linarith)
+    exact mul_le_mul_of_nonneg_right hGLe23 (by have := ht_nonneg4 (residueValue O a); linarith)
 
 private theorem plane_point_and_genus_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : PointCountAndGenusBound G) :
     PointCountAndGenusBound G' := by
@@ -61,17 +59,16 @@ private theorem is_locally_bounded_mono {F : Type} [Field F] {w : AbsoluteValue 
   refine ⟨h.1.trans ?_, fun hw => (h.2 hw).trans hB⟩
   exact mul_le_mul (by exact_mod_cast hN) hB hB0 (Nat.cast_nonneg _)
 
-private theorem local_auxiliary_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : LocalAuxiliaryFunctionBounds G) :
-    LocalAuxiliaryFunctionBounds G' := by
+private theorem local_auxiliary_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : LocalAuxiliaryFunctionBounds G) : LocalAuxiliaryFunctionBounds G' := by
   intro F K _ _ _ _ 𝓑 P y g H hS
   have H0 : 0 ≤ H := (height_nonneg7 P).trans hS.height_le
-  have hgGrowth : (G g : ℝ) ≤ G' g := by exact_mod_cast h g
-  obtain ⟨Ξ, S, hcard, hFiltrationRelation, hSc, hMainBound⟩ := hP F K 𝓑 P y g H hS
+  have hGLe23 : (G g : ℝ) ≤ G' g := by exact_mod_cast h g
+  obtain ⟨Ξ, S, hcard, hFiltrationRelation, hSc, hSProp⟩ := hP F K 𝓑 P y g H hS
   refine ⟨Ξ, S, hcard.trans (h g), fun u hu => ⟨(hFiltrationRelation u hu).1, degree_compatible_mono (h g)
-    (mul_le_mul_of_nonneg_right hgGrowth (by linarith)) (hFiltrationRelation u hu).2⟩,
-    fun c hc => ⟨(hSc c hc).1, (hSc c hc).2.trans (mul_le_mul_of_nonneg_right hgGrowth (by linarith))⟩, ?_⟩
+    (mul_le_mul_of_nonneg_right hGLe23 (by linarith)) (hFiltrationRelation u hu).2⟩,
+    fun c hc => ⟨(hSc c hc).1, (hSc c hc).2.trans (mul_le_mul_of_nonneg_right hGLe23 (by linarith))⟩, ?_⟩
   intro O H' hPl hWitness w
-  obtain ⟨ha, hb⟩ := hMainBound O H' hPl hWitness w
+  obtain ⟨ha, hb⟩ := hSProp O H' hPl hWitness w
   refine ⟨fun ν hν hc => ?_, hb⟩
   obtain ⟨u, hu, hu'⟩ := ha ν hν hc
   refine ⟨u, hu, fun a => is_locally_bounded_mono (h g) ?_ ?_ (hu' a)⟩
@@ -86,12 +83,11 @@ private theorem model_height_nonneg {F : Type} [Field F] [NumberField F] (P : F[
 
 private theorem degree_compatible_mono2 {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {t y f : K} {g g' : ℕ}
     {H H' : ℝ} (hr : DegreeCompatible F t y g H f) (hg : g ≤ g') (hH : H ≤ H') : DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hCeilBound3, hBc, he⟩ := hr
-  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBAux.trans hg,
-    fun i j => (hCeilBound3 i j).trans hH, fun j => (hBc j).trans hH, he⟩
+  obtain ⟨A, B, hB, hA, hHeightA4, hAEntry, hBc, he⟩ := hr
+  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hHeightA4.trans hg,
+    fun i j => (hAEntry i j).trans hH, fun j => (hBc j).trans hH, he⟩
 
-private theorem specialized_common_zero_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : SpecializedFormsCommonZero G) :
-    SpecializedFormsCommonZero G' := by
+private theorem specialized_common_zero_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : SpecializedFormsCommonZero G) : SpecializedFormsCommonZero G' := by
   intro F K _ _ _ _ 𝓑 P₀ y g D₀ H q P z hS hPl hN hE v hWitness
   exact hP F K 𝓑 P₀ y g D₀ H q P z hS hPl hN hE v fun e he D h1 h2 => hWitness e he D h1 (h2.trans (h _))
 
@@ -118,16 +114,13 @@ private theorem scalar_height_nonneg {F : Type} [Field F] [NumberField F] (x : F
 private theorem polynomial_height_nonneg2 {F : Type} [Field F] [NumberField F] (P : F[X][X]) : 0 ≤ height2 P :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => scalar_height_nonneg _
 
-private theorem point_selection_error_bound_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP :
-    PointSelectionWithErrorBound G) : PointSelectionWithErrorBound G' := by
-  intro N Q err hPartitionAux F K _ _ _ _ P₀ t y D g g' H A M φ _ _ _ _ _ P q Φ 𝒰 S T hM hD hIndexWeightEq hH
-      hq hcard hComparison2 h𝒰 hS hg'
+private theorem point_selection_error_bound_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : PointSelectionWithErrorBound G) : PointSelectionWithErrorBound G' := by
+  intro N Q err hErr F K _ _ _ _ P₀ t y D g g' H A M φ _ _ _ _ _ P q Φ 𝒰 S T hM hD hIndexWeightEq hH hq hcard hCardAux h𝒰 hS hg'
     hQ hT
-  obtain ⟨x, z, hx, hz, hu, hFiltrationRelation⟩ := hP N Q err hPartitionAux F K P₀ t y D g g' H A M φ P q Φ
-      𝒰 S T hM hD hIndexWeightEq hH hq hcard
-    hComparison2 h𝒰 hS ((h g).trans hg') hQ (lt_of_le_of_lt (by exact_mod_cast h (g + N g')) hT)
-  refine ⟨x, z, hx, hz, hu, fun Ξ hSpec9 hXiProp => ?_⟩
-  have hS' := hFiltrationRelation Ξ hSpec9 hXiProp
+  obtain ⟨x, z, hx, hz, hu, hFiltrationRelation⟩ := hP N Q err hErr F K P₀ t y D g g' H A M φ P q Φ 𝒰 S T hM hD hIndexWeightEq hH hq hcard
+    hCardAux h𝒰 hS ((h g).trans hg') hQ (lt_of_le_of_lt (by exact_mod_cast h (g + N g')) hT)
+  refine ⟨x, z, hx, hz, hu, fun Ξ hXi hXiProp => ?_⟩
+  have hS' := hFiltrationRelation Ξ hXi hXiProp
   have hX : 0 ≤ 1 + H + ∑ i, (ht (residueValue (x i) t) + ht (residueValue (x i) y)) := by
     have h0 : 0 ≤ H := (polynomial_height_nonneg2 P₀).trans hH
     have : 0 ≤ ∑ i, (ht (residueValue (x i) t) + ht (residueValue (x i) y)) :=
@@ -143,8 +136,8 @@ private theorem point_selection_error_bound_mono {G G' : ℕ → ℕ} (h : ∀ b
 
 private theorem bounded_model_from_ratios_mono {G G' : ℕ → ℕ} (hpos : ∀ b, 0 < G b) (h : ∀ b, G b ≤ G' b)
     (hP : BoundedModelFromRatios G) : BoundedModelFromRatios G' := by
-  intro F K _ _ _ _ 𝓑 y H B q M _ _ P j o a₀ a₁ x z hC hS ho hM hPl hE hDetAux4 hDual hwAux7
-  obtain ⟨P', t', y', hm, hd, hh⟩ := hP F K 𝓑 y H B q M P j o a₀ a₁ x z hC hS ho hM hPl hE hDetAux4 hDual hwAux7
+  intro F K _ _ _ _ 𝓑 y H B q M _ _ P j o a₀ a₁ x z hC hS ho hM hPl hE hLeft hMid hRight
+  obtain ⟨P', t', y', hm, hd, hh⟩ := hP F K 𝓑 y H B q M P j o a₀ a₁ x z hC hS ho hM hPl hE hLeft hMid hRight
   refine ⟨P', t', y', hm, hd, ?_⟩
   by_cases hB : 0 ≤ 1 + B
   · exact hh.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast h _) hB)
@@ -157,8 +150,8 @@ private theorem bounded_model_from_ratios_mono {G G' : ℕ → ℕ} (hpos : ∀ 
 private theorem model_and_point_descent_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : NumberFieldDescentModel G) :
     NumberFieldDescentModel G' := by
   intro F₀ F K _ _ _ _ _ _ _ P t y g hC hD hM
-  obtain ⟨K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, t₀, y₀, B, h1, h2, h3, hB, h5, h6⟩ := hP F₀ F K P t y g hC hD hM
-  exact ⟨K₀, one_le_I_two, alpha_add_three_le_two_pow_I_two, t₀, y₀, B, h1, h2, h3, hB.trans (by exact_mod_cast h g), h5, h6⟩
+  obtain ⟨K₀, hKZero, hEmbed, t₀, y₀, B, h1, h2, h3, hB, h5, hFinal⟩ := hP F₀ F K P t y g hC hD hM
+  exact ⟨K₀, hKZero, hEmbed, t₀, y₀, B, h1, h2, h3, hB.trans (by exact_mod_cast h g), h5, hFinal⟩
 
 private theorem log_abs_discr_nonneg7 (F : Type) [Field F] [NumberField F] : 0 ≤ Real.log |(discr F : ℝ)| := by
   apply Real.log_nonneg
@@ -168,17 +161,16 @@ private theorem log_abs_discr_nonneg7 (F : Type) [Field F] [NumberField F] : 0 �
   simpa [Int.cast_abs] using h2
 
 private theorem bounds_mono_of_le_of_error_le {N N' : ℕ → ℕ} {Q : ℕ → ℕ → Prop} {err err' : ℕ → ℕ → ℝ → ℝ}
-    (hN : ∀ g, N g ≤ N' g) (hSumLe : ∀ g d L, 0 ≤ L → err g d L ≤ err' g d L) (hP : DenseRelativeHeightBound N Q err) :
+    (hN : ∀ g, N g ≤ N' g) (hErrMono3 : ∀ g d L, 0 ≤ L → err g d L ≤ err' g d L) (hP : DenseRelativeHeightBound N Q err) :
     DenseRelativeHeightBound N' Q err' := by
   intro g Z σ ν _ _ _ _ _ ρ hcard hB F _ _ hQ z T hV hD
   have hD' : HasDenseRange (N g) T := fun H hH hIndexWeightEq => hD H hH (hIndexWeightEq.trans (hN g))
   obtain ⟨p, hp, hs⟩ := hP g Z σ ν ρ hcard hB F hQ z T hV hD'
   refine ⟨p, hp, fun a b ha hb => (hs a b ha hb).trans ?_⟩
-  have := hSumLe g (finrank ℚ F) _ (log_abs_discr_nonneg7 F)
+  have := hErrMono3 g (finrank ℚ F) _ (log_abs_discr_nonneg7 F)
   linarith
 
-private theorem bounds_mono_of_pointwise_le {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : UnrestrictedDenseHeightBound G) :
-    UnrestrictedDenseHeightBound G' := by
+private theorem bounds_mono_of_pointwise_le {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : UnrestrictedDenseHeightBound G) : UnrestrictedDenseHeightBound G' := by
   refine bounds_mono_of_le_of_error_le h (fun g d L hL => ?_) hP
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast h _) (by linarith)
 
@@ -205,8 +197,8 @@ private theorem one_add_log_abs_discr_nonneg (F : Type) [Field F] [NumberField F
 
 private theorem conditional_model_bounds_mono {G G' : ℕ → ℕ} (h : ∀ b, G b ≤ G' b) (hP : BoundedModelOfManyPoints G) :
     BoundedModelOfManyPoints G' := by
-  intro F _ _ K _ _ hC hg hPeriod
-  obtain ⟨P, t, y, hM, hD, hH⟩ := hP F K hC hg (lt_of_le_of_lt (by exact_mod_cast h _) hPeriod)
+  intro F _ _ K _ _ hC hg hLt
+  obtain ⟨P, t, y, hM, hD, hH⟩ := hP F K hC hg (lt_of_le_of_lt (by exact_mod_cast h _) hLt)
   refine ⟨P, t, y, hM, ⟨hD.1.trans (h _), fun i => (hD.2 i).trans (h _)⟩, hH.trans ?_⟩
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast h _) (one_add_log_abs_discr_nonneg F)
 
@@ -221,30 +213,27 @@ private theorem indexed_model_bound_mono {G G' : ℕ → ℕ} (h : ∀ b, G b �
   exact (hP n F K P t y h1 h2 h3 h4 h5).trans (by exact_mod_cast h _)
 
 public theorem assemble_curve_reductions : QuantitativeIntegralAndThueAssembly := by
-  intro hB2 hBoundMonotone hVLoc hGAux3 hKr hExtension3 hF3 hGAux8 hModel10 hUpperEstimate3 hPowLe8 hRE hFAux
-      hSE hDetermined2 hUnique5 hChartInv hChartAux6 hFE hBE hBN hTLe4 hGEstimate2 hMapMem2
-    hAB hPolyRestrExtOf hHMem2 hPartition hComponentIndep hExpMul hPBound2 hSizeAux hOpenAux2 hCAux5 hFactsOfLift
-        hPointCountOf hDescentOf hSBasic hNF hTBound hSpecialization14 hHC hWMem hSAux3 hNM relativeDegreeError
-        hKW hUS hOutside4 hUPlace G G' hIndexJ
-  obtain ⟨hG, hBaseProductFormula⟩ := hIndexJ
-  have hPolyRestrExt : PolynomialRestrictionExtension := hPolyRestrExtOf hGAux3
-  have hHankelBound : HankelDetRestrictionBound := hHMem2 hGAux3
-  have hESpec3 : CompatibleSpecializationExistence := hExpMul hVLoc
-  have hModel12 : Constructions3 modelDegreeBound := hPBound2 hSE hFAux
-  obtain ⟨-, -, hGZpow, hBFourth, -, -, -, hLiftPow2, hDistBound8, hIterLift2, -⟩ := hB2 G hG
-  obtain ⟨-, -, hJumpZpow, -, -, -, -, -, hJumpDist, hJumpIterLift, -⟩ := hB2 (jump2 G) hGZpow
-  obtain ⟨-, -, -, hJJFourth, -, -, -, hJJLiftPow, hJJDist, -, -⟩ := hB2 (jump2 (jump2 G)) hJumpZpow
+  intro hB3 hBoundMonotone hVLoc hGAux2 hKr hExtension hF hGAux hModel hUpperEstimate hPowLe hRE hFAux hSE hDetermined hUnique5 hChartInv hChartAux6 hFE hBE hBN hTLe hGEstimate hMapMem
+    hAB hPolyRestrExtOf hGStep5 hGAuxIter hJumpStep2 hStepD hReductionOf hFunIter hJumpJump hFirstLevelOf hFactsOfLift hPointCountOf hDescentOf hBoundOfLift hNF hSquareIter2 hSpecialization14 hHC hSecondLevelOf hSAux3 hNM hJumpIter2 hKW hUS hOutside4 hFinalStep13 G G' hIndexJ
+  obtain ⟨hG, hGProp⟩ := hIndexJ
+  have hPolyRestrExt : PolynomialRestrictionExtension := hPolyRestrExtOf hGAux2
+  have hGDerived : HankelDetRestrictionBound := hGStep5 hGAux2
+  have hCompatSpec : CompatibleSpecializationExistence := hStepD hVLoc
+  have hBoundedModel : Constructions3 modelDegreeBound := hReductionOf hSE hFAux
+  obtain ⟨-, -, hGZpow, hBFourth, -, -, -, hLiftPow2, hDistBound, hIterLift2, -⟩ := hB3 G hG
+  obtain ⟨-, -, hJumpZpow, -, -, -, -, -, hJumpDist, hJumpIterLift, -⟩ := hB3 (jump2 G) hGZpow
+  obtain ⟨-, -, -, hJJFourth, -, -, -, hJJLiftPow, hJJDist, -, -⟩ := hB3 (jump2 (jump2 G)) hJumpZpow
   have hLift01 : Lift G G^[99 ^ 1] := by
     have h := hLiftPow2 0 1 (by norm_num)
     rwa [pow_zero, Function.iterate_one] at h
   have LieDomainTransportByIsomorphism : Lift G^[99 ^ 1] G^[99 ^ 2] := hLiftPow2 1 2 (by norm_num)
   have hLift23 : Lift G^[99 ^ 2] G^[99 ^ 3] := hLiftPow2 2 3 (by norm_num)
-  have valuation_aeval_le_one : ∀ b, G^[99 ^ 1] b ≤ G^[99 ^ 2] b := fun b => hBFourth _ _ b b (by norm_num) le_rfl
-  have hIter1LeJump : ∀ b, G^[99 ^ 1] b ≤ jump2 G b := fun b => hDistBound8 1 (by norm_num) b
-  have hIter2LeJump : ∀ b, G^[99 ^ 2] b ≤ jump2 G b := fun b => hDistBound8 2 (by norm_num) b
-  have hIter3LeJump : ∀ b, G^[99 ^ 3] b ≤ jump2 G b := fun b => hDistBound8 3 (by norm_num) b
+  have hIterMono : ∀ b, G^[99 ^ 1] b ≤ G^[99 ^ 2] b := fun b => hBFourth _ _ b b (by norm_num) le_rfl
+  have hIter1LeJump : ∀ b, G^[99 ^ 1] b ≤ jump2 G b := fun b => hDistBound 1 (by norm_num) b
+  have hIter2LeJump : ∀ b, G^[99 ^ 2] b ≤ jump2 G b := fun b => hDistBound 2 (by norm_num) b
+  have hIter3LeJump : ∀ b, G^[99 ^ 3] b ≤ jump2 G b := fun b => hDistBound 3 (by norm_num) b
   have hLeJump : ∀ b, G b ≤ jump2 G b := fun b => by
-    have h := hDistBound8 0 (by norm_num) b
+    have h := hDistBound 0 (by norm_num) b
     rwa [pow_zero, Function.iterate_one] at h
   have hIterLiftJump : IteratedLift 1 G (jump2 G) := by
     have h := hIterLift2 1 0
@@ -266,75 +255,63 @@ public theorem assemble_curve_reductions : QuantitativeIntegralAndThueAssembly :
   have hJJLeIter2 : ∀ b, jump2 (jump2 G) b ≤ (jump2 (jump2 G))^[99 ^ 2] b := fun b => by
     have h := hJJFourth 1 (99 ^ 2) b b (by norm_num) le_rfl
     rwa [Function.iterate_one] at h
-  have e3 : jump2^[3] G = jump2 (jump2 (jump2 G)) := rfl
+  have hJumpThree : jump2^[3] G = jump2 (jump2 (jump2 G)) := rfl
   have hJJJLe : ∀ b, jump2 (jump2 (jump2 G)) b ≤ G' b := fun b => by
     have h := (hIterLift2 3 2).2 b
-    rw [e3] at h
-    exact h.trans (hBaseProductFormula b)
+    rw [hJumpThree] at h
+    exact h.trans (hGProp b)
   have hJJIter2LeG : ∀ b, (jump2 (jump2 G))^[99 ^ 2] b ≤ G' b := fun b => (hJJDist 2 (by norm_num) b).trans (hJJJLe b)
   have hJJIter3LeG : ∀ b, (jump2 (jump2 G))^[99 ^ 3] b ≤ G' b := fun b => (hJJDist 3 (by norm_num) b).trans (hJJJLe b)
-  have hFunArith1 : FunctionArithmeticAndValueBounds G^[99 ^ 1] := hSizeAux hVLoc G _ hLift01
-  have hPade1 : SimultaneousPadeBound G^[99 ^ 1] := hPartition hGAux3 G _ hLift01
-  have hAlgSeries1 : AlgebraicPowerSeriesProperties G^[99 ^ 1] := hSBasic G _ hLift01
+  have hFunArith1 : FunctionArithmeticAndValueBounds G^[99 ^ 1] := hFunIter hVLoc G _ hLift01
+  have hPade1 : SimultaneousPadeBound G^[99 ^ 1] := hGAuxIter hGAux2 G _ hLift01
+  have hAlgSeries1 : AlgebraicPowerSeriesProperties G^[99 ^ 1] := hBoundOfLift G _ hLift01
   have hFacts1 : DiscriminantAndHeightCountBound G^[99 ^ 1] := hFactsOfLift G _ hLift01
-  have hPointCount1 : PointCountAndGenusBound G^[99 ^ 1] := hPointCountOf hPowLe8 G _ hLift01
-  have hDescent1 : NumberFieldDescentModel G^[99 ^ 1] := hDescentOf hVLoc hGAux8 hModel10 hUpperEstimate3 G _ hLift01
-  have hBoundedModel1 : BoundedModelFromRatios G^[99 ^ 1] := hNM hVLoc hFAux hModel12 G _ hLift01
-  have hLocalAux2_2 : LocalAuxiliaryFunctionBounds G^[99 ^ 2] := hCAux5 hVLoc hFAux _ _ LieDomainTransportByIsomorphism hFunArith1
-  have FiniteConstructions : NormalizedDualDerivativeHeightBound G^[99 ^ 2] :=
-      hTBound hVLoc _ _ LieDomainTransportByIsomorphism hFunArith1
-  have hCommonZero2 : SpecializedFormsCommonZero G^[99 ^ 2] :=
-      hNF hKr hAB hFAux hTLe4 hVLoc _ _ LieDomainTransportByIsomorphism hFunArith1 hAlgSeries1
+  have hPointCount1 : PointCountAndGenusBound G^[99 ^ 1] := hPointCountOf hPowLe G _ hLift01
+  have hDescent1 : NumberFieldDescentModel G^[99 ^ 1] := hDescentOf hVLoc hGAux hModel hUpperEstimate G _ hLift01
+  have hBoundedModel1 : BoundedModelFromRatios G^[99 ^ 1] := hNM hVLoc hFAux hBoundedModel G _ hLift01
+  have hLocalAux2_2 : LocalAuxiliaryFunctionBounds G^[99 ^ 2] := hFirstLevelOf hVLoc hFAux _ _ LieDomainTransportByIsomorphism hFunArith1
+  have FiniteConstructions : NormalizedDualDerivativeHeightBound G^[99 ^ 2] := hSquareIter2 hVLoc _ _ LieDomainTransportByIsomorphism hFunArith1
+  have hCommonZero2 : SpecializedFormsCommonZero G^[99 ^ 2] := hNF hKr hAB hFAux hTLe hVLoc _ _ LieDomainTransportByIsomorphism hFunArith1 hAlgSeries1
   have hSubstRestr2 : SubstitutedFormRestrictions G^[99 ^ 2] :=
-    hHC hDetermined2 hUnique5 hESpec3 hChartInv hChartAux6 hFE hBE hBN hTLe4 hGAux3 hPolyRestrExt hHankelBound
-        _ _ LieDomainTransportByIsomorphism hFunArith1 hPade1
-  have hPointSel2 : PointSelectionWithErrorBound G^[99 ^ 2] :=
-      hWMem hVLoc hESpec3 hBoundMonotone _ _ LieDomainTransportByIsomorphism hFunArith1
-  have BoundedSubspaceCount : FunctionArithmeticAndValueBounds G^[99 ^ 2] :=
-      function_arithmetic_bounds_mono valuation_aeval_le_one hFunArith1
-  have hCoeffHeight3_2 : SpecializedFormCoefficientHeight G^[99 ^ 3] :=
-      hSpecialization14 hVLoc _ _ hLift23 BoundedSubspaceCount FiniteConstructions
-  have hWeightedPowJump : WeightedCoordinatePowerBound (jump2 G) := hComponentIndep hB2 hGAux3 hPolyRestrExt G _ hIterLiftJump
+    hHC hDetermined hUnique5 hCompatSpec hChartInv hChartAux6 hFE hBE hBN hTLe hGAux2 hPolyRestrExt hGDerived _ _ LieDomainTransportByIsomorphism hFunArith1 hPade1
+  have hPointSel2 : PointSelectionWithErrorBound G^[99 ^ 2] := hSecondLevelOf hVLoc hCompatSpec hBoundMonotone _ _ LieDomainTransportByIsomorphism hFunArith1
+  have BoundedSubspaceCount : FunctionArithmeticAndValueBounds G^[99 ^ 2] := function_arithmetic_bounds_mono hIterMono hFunArith1
+  have hCoeffHeight3_2 : SpecializedFormCoefficientHeight G^[99 ^ 3] := hSpecialization14 hVLoc _ _ hLift23 BoundedSubspaceCount FiniteConstructions
+  have hWeightedPowJump : WeightedCoordinatePowerBound (jump2 G) := hJumpStep2 hB3 hGAux2 hPolyRestrExt G _ hIterLiftJump
   have hFunArithJump : FunctionArithmeticAndValueBounds (jump2 G) := function_arithmetic_bounds_mono hIter1LeJump hFunArith1
   have hLocalAuxJump : LocalAuxiliaryFunctionBounds (jump2 G) := local_auxiliary_bounds_mono hIter2LeJump hLocalAux2_2
   have hCommonZeroJump : SpecializedFormsCommonZero (jump2 G) := specialized_common_zero_mono hIter2LeJump hCommonZero2
   have hCoeffHeightJump : SpecializedFormCoefficientHeight (jump2 G) := specialized_coeff_height_mono hIter3LeJump hCoeffHeight3_2
   have hSubstRestrJump : SubstitutedFormRestrictions (jump2 G) := substituted_form_restrictions_mono hIter2LeJump hSubstRestr2
   have hRatioHeightJJ : AuxiliaryRatioHeightBounds (jump2 (jump2 G)) :=
-    hSAux3 hB2 hVLoc hDetermined2 hESpec3 hTLe4 hFAux hGEstimate2 hMapMem2 hGAux3 hPolyRestrExt hBoundMonotone
-        _ _ hIterLiftJJ hFunArithJump hLocalAuxJump hCommonZeroJump hCoeffHeightJump hSubstRestrJump hWeightedPowJump
-  have hSizedBasisJJ : SizedBasisExistence (jump2 (jump2 G)) := hOpenAux2 hB2 hRE hPowLe8 hFAux _ _ hIterLiftJJ hFunArithJump
+    hSAux3 hB3 hVLoc hDetermined hCompatSpec hTLe hFAux hGEstimate hMapMem hGAux2 hPolyRestrExt hBoundMonotone _ _ hIterLiftJJ hFunArithJump hLocalAuxJump hCommonZeroJump hCoeffHeightJump hSubstRestrJump hWeightedPowJump
+  have hSizedBasisJJ : SizedBasisExistence (jump2 (jump2 G)) := hJumpJump hB3 hRE hPowLe hFAux _ _ hIterLiftJJ hFunArithJump
   have hFunArithJJ : FunctionArithmeticAndValueBounds (jump2 (jump2 G)) := function_arithmetic_bounds_mono hJumpLeJJ hFunArithJump
   have hLocalAuxJJ : LocalAuxiliaryFunctionBounds (jump2 (jump2 G)) := local_auxiliary_bounds_mono hJumpLeJJ hLocalAuxJump
-  have hPointSelJJ : PointSelectionWithErrorBound (jump2 (jump2 G)) := point_selection_error_bound_mono (fun b =>
-      (hIter2LeJump b).trans (hJumpLeJJ b)) hPointSel2
-  have hTermNonneg : ∀ b, 0 < G^[99 ^ 1] b := fun b => by
+  have hPointSelJJ : PointSelectionWithErrorBound (jump2 (jump2 G)) := point_selection_error_bound_mono (fun b => (hIter2LeJump b).trans (hJumpLeJJ b)) hPointSel2
+  have hIterPos : ∀ b, 0 < G^[99 ^ 1] b := fun b => by
     have h1 : G b ≤ G^[99 ^ 1] b := by
       have h := hBFourth 1 (99 ^ 1) b b (by norm_num) le_rfl
       rwa [Function.iterate_one] at h
     exact lt_of_lt_of_le (lt_of_lt_of_le (by positivity) (hG.2 b)) h1
   have hBoundedModelJJ : BoundedModelFromRatios (jump2 (jump2 G)) :=
-    bounded_model_from_ratios_mono hTermNonneg (fun b => (hIter1LeJump b).trans (hJumpLeJJ b)) hBoundedModel1
-  have combinedParameterBound : SmallModelAndPointExistence (jump2 (jump2 G))^[99 ^ 1] :=
-      hKW hVLoc hFAux hDetermined2 _ _ hJJLift01 hFunArithJJ hSizedBasisJJ hPointSelJJ hRatioHeightJJ hBoundedModelJJ
-  have LatticeModel : LargeHeightPointCountBound (jump2 (jump2 G))^[99 ^ 1] :=
-      relativeDegreeError hVLoc hFAux _ _ hJJLift01 hFunArithJJ hSizedBasisJJ hLocalAuxJJ hPointSelJJ
+    bounded_model_from_ratios_mono hIterPos (fun b => (hIter1LeJump b).trans (hJumpLeJJ b)) hBoundedModel1
+  have combinedParameterBound : SmallModelAndPointExistence (jump2 (jump2 G))^[99 ^ 1] := hKW hVLoc hFAux hDetermined _ _ hJJLift01 hFunArithJJ hSizedBasisJJ hPointSelJJ hRatioHeightJJ hBoundedModelJJ
+  have hJumpTwoIter : LargeHeightPointCountBound (jump2 (jump2 G))^[99 ^ 1] := hJumpIter2 hVLoc hFAux _ _ hJJLift01 hFunArithJJ hSizedBasisJJ hLocalAuxJJ hPointSelJJ
   have hLeJJIter1 : ∀ b, G b ≤ (jump2 (jump2 G))^[99 ^ 1] b := fun b =>
     ((hLeJump b).trans (hJumpLeJJ b)).trans (hJJLeIter1 b)
   have hIter1LeJJIter1 : ∀ b, G^[99 ^ 1] b ≤ (jump2 (jump2 G))^[99 ^ 1] b := fun b =>
     ((hIter1LeJump b).trans (hJumpLeJJ b)).trans (hJJLeIter1 b)
   constructor
-  · intro hFiniteFibre
-    have US := hUS hExtension3 _ _ hJJLift12 LatticeModel combinedParameterBound (bounds_mono_of_pointwise_le hLeJJIter1 hFiniteFibre)
+  · intro hInput
+    have US := hUS hExtension _ _ hJJLift12 hJumpTwoIter combinedParameterBound (bounds_mono_of_pointwise_le hLeJJIter1 hInput)
     exact conditional_model_bounds_mono hJJIter2LeG US
   · intro hFibreEst
-    have hCountStep := hOutside4 hVLoc hExtension3 hF3 _ _ hJJLift12 (discr_and_height_count_bounds_mono
-        hIter1LeJJIter1 hFacts1) (model_and_point_descent_mono hIter1LeJJIter1 hDescent1) LatticeModel
-        combinedParameterBound
+    have hCountStep := hOutside4 hVLoc hExtension hF _ _ hJJLift12 (discr_and_height_count_bounds_mono hIter1LeJJIter1 hFacts1) (model_and_point_descent_mono hIter1LeJJIter1 hDescent1) hJumpTwoIter combinedParameterBound
       (bounds_mono_of_le hLeJJIter1 hFibreEst)
     have hIter1LeJJIter2 : ∀ b, G^[99 ^ 1] b ≤ (jump2 (jump2 G))^[99 ^ 2] b := fun b =>
       ((hIter1LeJump b).trans (hJumpLeJJ b)).trans (hJJLeIter2 b)
-    have DimensionUltraproduct := hUPlace _ _ hJJLift23 (plane_point_and_genus_bounds_mono hIter1LeJJIter2 hPointCount1) hCountStep
-    exact ⟨uniform_count_mono hJJIter2LeG hCountStep, indexed_model_bound_mono hJJIter3LeG DimensionUltraproduct⟩
+    have hResult := hFinalStep13 _ _ hJJLift23 (plane_point_and_genus_bounds_mono hIter1LeJJIter2 hPointCount1) hCountStep
+    exact ⟨uniform_count_mono hJJIter2LeG hCountStep, indexed_model_bound_mono hJJIter3LeG hResult⟩
 
 end ArithmeticResults.Curves2

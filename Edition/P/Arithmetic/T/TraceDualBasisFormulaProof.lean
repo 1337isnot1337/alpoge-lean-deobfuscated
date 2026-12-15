@@ -24,7 +24,7 @@ theorem trace_dual_basis_formula : TraceDualBasisFormula := by
   have hd : aeval θ (derivative (minpoly K θ)) ≠ 0 :=
     (Algebra.IsSeparable.isSeparable K θ).aeval_derivative_ne_zero (minpoly.aeval K θ)
   set z := aeval θ (derivative (minpoly K θ)) * y with hz
-  have hDecomp2 : ∀ i : Fin pb.dim, pb.basis.repr z i =
+  have hReprTrace : ∀ i : Fin pb.dim, pb.basis.repr z i =
       Algebra.trace K L (y * (minpolyDiv K θ).coeff i) := by
     intro i
     have h := Module.Basis.traceDual_repr_apply pb.basis.traceDual z i
@@ -36,6 +36,6 @@ theorem trace_dual_basis_formula : TraceDualBasisFormula := by
   rw [← key, ← hdim, ← Fin.sum_univ_eq_sum_range
     (fun i => algebraMap K L (Algebra.trace K L (y * (minpolyDiv K θ).coeff i)) * θ ^ i)]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hDecomp2, Algebra.smul_def, PowerBasis.coe_basis, hgen]
+  rw [hReprTrace, Algebra.smul_def, PowerBasis.coe_basis, hgen]
 
 end ArithmeticCore.UniformSelection.ExplicitInequalities2

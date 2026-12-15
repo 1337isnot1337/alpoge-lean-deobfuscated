@@ -55,7 +55,7 @@ private theorem exists_proper_closed_supset_support (D : V.Divisor2) : ∃ Z : C
     have h₁ := hU y hyU.1
     have h₂ := hU' (D.eqn_ne_zero _) y hyU.2
     have hy0 := D.eqn_ne_zero y
-    have hEta := D.eqn_ne_zero (genericPoint V.X)
+    have hEqnGeneric := D.eqn_ne_zero (genericPoint V.X)
     have heq : D.eqn y = D.eqn (genericPoint V.X) * (D.eqn (genericPoint V.X) / D.eqn y)⁻¹ := by
       field_simp
     rw [heq]

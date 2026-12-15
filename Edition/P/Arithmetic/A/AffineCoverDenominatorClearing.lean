@@ -51,12 +51,12 @@ theorem exists_finite_cover_clearing_powers (U : V.X.affineOpens) (W : V.X → V
   have hex : ∀ x : U.1, ∃ s : Γ(V.X, U.1), V.X.basicOpen s ≤ W x ∧ (x : V.X) ∈ V.X.basicOpen s :=
     fun x => hU.exists_basicOpen_le (V := W x) ⟨x, hW x x.2⟩ x.2
   choose σ hCover56 hMemBasic2 using hex
-  have hSpan : Ideal.span (Set.range σ) = ⊤ := by
+  have hSpanTop : Ideal.span (Set.range σ) = ⊤ := by
     rw [← hU.self_le_iSup_basicOpen_iff]
     intro y hy
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨σ ⟨y, hy⟩, ⟨y, hy⟩, rfl⟩, hMemBasic2 ⟨y, hy⟩⟩
   obtain ⟨n, c, s, hcs⟩ := Submodule.mem_span_set'.1
-    (hSpan ▸ Submodule.mem_top : (1 : Γ(V.X, U.1)) ∈ Ideal.span (Set.range σ))
+    (hSpanTop ▸ Submodule.mem_top : (1 : Γ(V.X, U.1)) ∈ Ideal.span (Set.range σ))
   choose p hp using fun a => (s a).2
   refine ⟨n, fun a => (p a : V.X), fun a => V.X.germToFunctionField U.1 (σ (p a)),
     fun a => V.X.germToFunctionField U.1 (c a), fun a => (p a).2,
@@ -69,8 +69,8 @@ theorem exists_finite_cover_clearing_powers (U : V.X.affineOpens) (W : V.X → V
 
 theorem exists_open_isRegularAt_of_finite {ι : Type} [Finite ι] {x : V.X} (f : ι → V.K)
     (hf : ∀ i, IsRegularAt2 x (f i)) : ∃ O : V.X.Opens, x ∈ O ∧ ∀ y ∈ O, ∀ i, IsRegularAt2 y (f i) := by
-  choose O hXIntegral hO using fun i => exists_open_regular_of_regularAt (hf i)
-  refine ⟨⟨⋂ i, (O i : Set V.X), isOpen_iInter_of_finite fun i => (O i).2⟩, Set.mem_iInter.2 hXIntegral,
+  choose O hxMem29 hO using fun i => exists_open_regular_of_regularAt (hf i)
+  refine ⟨⟨⋂ i, (O i : Set V.X), isOpen_iInter_of_finite fun i => (O i).2⟩, Set.mem_iInter.2 hxMem29,
     fun y hy i => hO i y (Set.mem_iInter.1 hy i)⟩
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.LocalWeilBoundReduction

@@ -97,75 +97,71 @@ private lemma aeval_basis_ne_zero {H : MvPolynomial (Fin n) ℤ} (hH : H ≠ 0) 
   have h2 := X.basis.1.eq_zero_of_aeval_eq_zero _ h1
   exact map_injective _ (algebraMap ℤ ℚ).injective_int (h2.trans (map_zero _).symm)
 
-private lemma alg_of_size_basis_elem {G : ℕ → ℕ} (hMAux8 : Size2.ArithmeticSizeBounds G) (l : Fin n) : AlgOfSize2 (G 1) X.τ (X.τ l) := by
+private lemma alg_of_size_basis_elem {G : ℕ → ℕ} (hArithSize : Size2.ArithmeticSizeBounds G) (l : Fin n) : AlgOfSize2 (G 1) X.τ (X.τ l) := by
   have h0 : AlgOfSize2 1 X.τ (0 : X.K) := ⟨MvPolynomial.X none, X_ne_zero _, bounded_X _, by simp⟩
-  exact (hMAux8 X.toIndependentParameterField8 1 0 0 h0 h0).2.2.2.2.1 l
+  exact (hArithSize X.toIndependentParameterField8 1 0 0 h0 h0).2.2.2.2.1 l
 
 variable {E : Type} [Field E] (z : ScaledPoint X.K E) {G : ℕ → ℕ} {e : ℕ}
 
-private lemma val_ne_zero_and_val_inv4 (hG : Good G) (hMAux8 : Size2.ArithmeticSizeBounds G) (hgen :
-    X.ContainsElementsOfSize z e) {g : ℕ} (hg : G g ≤ e)
+private lemma val_ne_zero_and_val_inv4 (hG : Good G) (hArithSize : Size2.ArithmeticSizeBounds G) (hgen : X.ContainsElementsOfSize z e) {g : ℕ} (hg : G g ≤ e)
     {x : X.K} (hx0 : x ≠ 0) (hx : AlgOfSize2 g X.τ x) : z.val x ≠ 0 ∧ z.val x⁻¹ = (z.val x)⁻¹ := by
-  have hinv : AlgOfSize2 (G g) X.τ x⁻¹ := (hMAux8 X.toIndependentParameterField8 g x x hx hx).2.2.2.1
+  have hinv : AlgOfSize2 (G g) X.τ x⁻¹ := (hArithSize X.toIndependentParameterField8 g x x hx hx).2.2.2.1
   have hxA := hgen x (algOfSize_mono50 (((Nat.le_succ g).trans (succ_le_growth5 hG g)).trans hg) hx)
-  have hiAux := hgen _ (algOfSize_mono50 hg hinv)
+  have hGenInv := hgen _ (algOfSize_mono50 hg hinv)
   have hmul : z.val x * z.val x⁻¹ = 1 := by
-    rw [← ScaledPoint.val_mul42 z hxA hiAux, mul_inv_cancel₀ hx0, ScaledPoint.val_one2]
+    rw [← ScaledPoint.val_mul42 z hxA hGenInv, mul_inv_cancel₀ hx0, ScaledPoint.val_one2]
   exact ⟨left_ne_zero_of_mul_eq_one hmul, eq_inv_of_mul_eq_one_right hmul⟩
 
-private lemma val_aeval_ne_zero (hG : Good G) (hMAux8 : Size2.ArithmeticSizeBounds G) (hR : Size2.QuotientClosure G)
-    (hgen : X.ContainsElementsOfSize z e)
+private lemma val_aeval_ne_zero (hG : Good G) (hArithSize : Size2.ArithmeticSizeBounds G) (hR : Size2.QuotientClosure G) (hgen : X.ContainsElementsOfSize z e)
     {g : ℕ} (hg : G (G g) ≤ e) {ι : Type} (w : ι → X.K) (hw : ∀ i, AlgOfSize2 g X.τ (w i))
     (p : MvPolynomial ι ℤ) (hp : Bounded2 g p) (hNonzero : aeval w p ≠ 0) : z.val (aeval w p) ≠ 0 := by
   have hq : QuotOfSize2 g w (aeval w p) := ⟨p, 1, hp, bounded_one g, by simp, by simp⟩
   have hx : AlgOfSize2 (G g) X.τ (aeval w p) := (hR X.toIndependentParameterField8 g ι).1 w _ hw hq
-  exact (X.val_ne_zero_and_val_inv4 z hG hMAux8 hgen hg hNonzero hx).1
+  exact (X.val_ne_zero_and_val_inv4 z hG hArithSize hgen hg hNonzero hx).1
 
 end DifferentialField
 
 theorem residueBounds_holds : ResidueBoundsFromBoxEstimates := by
   intro G G' hL hS s n X E _ z hns hgen
-  obtain ⟨hG, CanMatch⟩ := hL
-  obtain ⟨hMAux8, hR, -, -, hQ, -⟩ := hS
-  have hle : ∀ k ≤ 99, G^[k] s ≤ G' s := fun k hk => (iterate_growth_mono_in_count2 hG hk s).trans (CanMatch s)
+  obtain ⟨hG, hLSpec⟩ := hL
+  obtain ⟨hArithSize, hR, -, -, hQ, -⟩ := hS
+  have hle : ∀ k ≤ 99, G^[k] s ≤ G' s := fun k hk => (iterate_growth_mono_in_count2 hG hk s).trans (hLSpec s)
   have h1 : G s ≤ G' s := hle 1 (by norm_num)
   have h2 : G (G s) ≤ G' s := hle 2 (by norm_num)
   have h3 : G (G (G s)) ≤ G' s := hle 3 (by norm_num)
   have hs : ∀ x, AlgOfSize2 s X.τ x → x ∈ z.A := fun x hx =>
     hgen x (algOfSize_mono50 ((Nat.le_succ s).trans ((succ_le_growth5 hG s).trans h1)) hx)
   refine ⟨?_, ?_, ?_⟩
-  · rintro ⟨H, hHNonneg, hErrorBound, hEstimate11⟩
+  · rintro ⟨H, hHNonneg, hHBound, hHSpec⟩
     have hτ : ∀ l, AlgOfSize2 (G (s + 1)) X.τ (X.τ l) := fun l =>
-      algOfSize_mono50 (hG.1 (by omega)) (X.alg_of_size_basis_elem hMAux8 l)
+      algOfSize_mono50 (hG.1 (by omega)) (X.alg_of_size_basis_elem hArithSize l)
     have hg : G (G (G (s + 1))) ≤ G' s :=
       (hG.1 (hG.1 (hG.1 (succ_le_growth5 hG s)))).trans (hle 4 (by norm_num))
     have hgs : s ≤ G (s + 1) := (Nat.le_succ s).trans ((Nat.le_succ _).trans (succ_le_growth5 hG _))
-    have hTauMem12 : ∀ l, X.τ l ∈ z.A := fun l =>
+    have hTauMem : ∀ l, X.τ l ∈ z.A := fun l =>
       hgen _ (algOfSize_mono50 ((show G (s + 1) ≤ G (G (G (s + 1))) from le_iterate_growth4 hG 2 _).trans hg) (hτ l))
-    apply X.val_aeval_ne_zero z hG hMAux8 hR hgen hg X.τ hτ H (bounded_mono208 hgs hErrorBound) (X.aeval_basis_ne_zero hHNonneg)
-    rw [(ScaledPoint.aeval_mem_and_val_aeval31 z X.τ hTauMem12 H).2]
-    exact hEstimate11
-  · exact fun x hx0 hx => X.val_ne_zero_and_val_inv4 z hG hMAux8 hgen h1 hx0 hx
+    apply X.val_aeval_ne_zero z hG hArithSize hR hgen hg X.τ hτ H (bounded_mono208 hgs hHBound) (X.aeval_basis_ne_zero hHNonneg)
+    rw [(ScaledPoint.aeval_mem_and_val_aeval31 z X.τ hTauMem H).2]
+    exact hHSpec
+  · exact fun x hx0 hx => X.val_ne_zero_and_val_inv4 z hG hArithSize hgen h1 hx0 hx
   · intro ι _ w hw
-    have hwAux5 : ∀ i, w i ∈ z.A := fun i => hs _ (hw i)
-    refine ⟨fun p => ⟨(ScaledPoint.aeval_mem_and_val_aeval31 z w hwAux5 p).2, fun hp hz => ?_⟩, fun hcard x hx hxs => ?_⟩
+    have hwMem : ∀ i, w i ∈ z.A := fun i => hs _ (hw i)
+    refine ⟨fun p => ⟨(ScaledPoint.aeval_mem_and_val_aeval31 z w hwMem p).2, fun hp hz => ?_⟩, fun hcard x hx hxs => ?_⟩
     · by_contra hNonzero
-      exact X.val_aeval_ne_zero z hG hMAux8 hR hgen h2 w hw p hp hNonzero ((ScaledPoint.aeval_mem_and_val_aeval31
-          z w hwAux5 p).2.trans hz)
-    · obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ :=
-        (hQ X.toIndependentParameterField8 s ι w x ⟨(show Fintype.card X.toIndependentParameterField8.τ =
-            n from Fintype.card_eq_nat_card.trans
+      exact X.val_aeval_ne_zero z hG hArithSize hR hgen h2 w hw p hp hNonzero ((ScaledPoint.aeval_mem_and_val_aeval31 z w hwMem p).2.trans hz)
+    · obtain ⟨a, b, ha, hb, habEval, hab⟩ :=
+        (hQ X.toIndependentParameterField8 s ι w x ⟨(show Fintype.card X.toIndependentParameterField8.τ = n from Fintype.card_eq_nat_card.trans
           ((Nat.card_eq_fintype_card (α := Fin n)).trans (Fintype.card_fin n))).le.trans hns, hcard, hw⟩ hxs hx : QuotOfSize2 (G s) w x)
       have hwG : ∀ i, AlgOfSize2 (G s) X.τ (w i) := fun i =>
         algOfSize_mono50 ((Nat.le_succ s).trans (succ_le_growth5 hG s)) (hw i)
-      have hbv := X.val_aeval_ne_zero z hG hMAux8 hR hgen h3 w hwG b hb hNonneg6
-      obtain ⟨hScaleEq, hMapIdentity2⟩ := ScaledPoint.aeval_mem_and_val_aeval31 z w hwAux5 b
-      obtain ⟨-, hPlaceAux3⟩ := ScaledPoint.aeval_mem_and_val_aeval31 z w hwAux5 a
-      have hVal2 : z.val (aeval w b) * z.val x = z.val (aeval w a) := by
-        rw [← ScaledPoint.val_mul42 z hScaleEq (hs x hxs)]
+      have hbv := X.val_aeval_ne_zero z hG hArithSize hR hgen h3 w hwG b hb habEval
+      obtain ⟨hbMem, hbSpec⟩ := ScaledPoint.aeval_mem_and_val_aeval31 z w hwMem b
+      obtain ⟨-, hPlaceAux3⟩ := ScaledPoint.aeval_mem_and_val_aeval31 z w hwMem a
+      have hValMul : z.val (aeval w b) * z.val x = z.val (aeval w a) := by
+        rw [← ScaledPoint.val_mul42 z hbMem (hs x hxs)]
         exact congrArg z.val hab
       have hxv : z.val x = aeval (z.val ∘ w) a / aeval (z.val ∘ w) b := by
-        rw [← hPlaceAux3, ← hMapIdentity2, eq_div_iff hbv, mul_comm, hVal2]
+        rw [← hPlaceAux3, ← hbSpec, eq_div_iff hbv, mul_comm, hValMul]
       rw [hxv]
       exact div_mem (aeval_mem_closure_range2 _ a) (aeval_mem_closure_range2 _ b)
 

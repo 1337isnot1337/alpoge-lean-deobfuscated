@@ -51,14 +51,14 @@ private lemma squarefreeCount_eq (N H : ℕ) :
     exact Int.toNat_of_nonneg (by omega)
 
 theorem squarefree_intervals_of_power_free : SquarefreeIntervalsOfPowerFreeDensity := by
-  intro hLatticeNorm hVal2 η hη δ hδ
+  intro hMain hAux η hη δ hδ
   have hsep : ((X : ℤ[X]).map (Int.castRingHom ℚ)).Separable := by
     rw [Polynomial.map_X]
     exact separable_X
-  obtain ⟨N₀, hN₀⟩ := hLatticeNorm X hsep 2 le_rfl η hη δ hδ
-  refine ⟨N₀, fun N H hN hLow4 hHigh => ?_⟩
-  have h := hN₀ N H hN hLow4 hHigh
-  rw [squarefreeCount_eq, show univariatePowerFreeDensity X 2 = 6 / π ^ 2 from hVal2] at h
+  obtain ⟨N₀, hN₀⟩ := hMain X hsep 2 le_rfl η hη δ hδ
+  refine ⟨N₀, fun N H hN hLow hHigh => ?_⟩
+  have h := hN₀ N H hN hLow hHigh
+  rw [squarefreeCount_eq, show univariatePowerFreeDensity X 2 = 6 / π ^ 2 from hAux] at h
   convert h using 5
 
 end ArithmeticResults

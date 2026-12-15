@@ -16,11 +16,10 @@ open NumberField IsDedekindDomain
 
 private theorem min_order_le_of_valuation_le {F : Type} [Field F] [NumberField F]
     (v : HeightOneSpectrum (𝓞 F)) {x y z : F} (hy : y ≠ 0) (hz : z ≠ 0)
-    (h : v.valuation F z ≤ v.valuation F y) : min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y) ≤
-        projectiveVanishingOrder v z := by
-  have hlog : (v.valuation F z).log ≤ (v.valuation F y).log :=
+    (h : v.valuation F z ≤ v.valuation F y) : min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y) ≤ projectiveVanishingOrder v z := by
+  have hLogLe78 : (v.valuation F z).log ≤ (v.valuation F y).log :=
     (WithZero.log_le_log ((map_ne_zero _).mpr hz) ((map_ne_zero _).mpr hy)).2 h
-  exact (min_le_right _ _).trans (by unfold projectiveVanishingOrder; exact neg_le_neg hlog)
+  exact (min_le_right _ _).trans (by unfold projectiveVanishingOrder; exact neg_le_neg hLogLe78)
 
 theorem vanishing_order_sub2 : orderSubUltrametric := by
   intro F _ _ v x y hx hy hxy
@@ -34,15 +33,15 @@ theorem vanishing_order_sub2 : orderSubUltrametric := by
     · rw [min_comm]
       exact min_order_le_of_valuation_le v hx hd
         ((Valuation.map_sub _ x y).trans (max_eq_left h).le)
-  · intro hNonzero
-    have hne' : v.valuation F x ≠ v.valuation F y := fun h => hNonzero (by unfold projectiveVanishingOrder; rw [h])
+  · intro hOrdersNe
+    have hne' : v.valuation F x ≠ v.valuation F y := fun h => hOrdersNe (by unfold projectiveVanishingOrder; rw [h])
     rcases lt_or_gt_of_ne hne' with h | h
-    · have hlog := (WithZero.log_lt_log hvx hvy).2 h
-      rw [min_eq_right (by unfold projectiveVanishingOrder; exact (neg_lt_neg hlog).le)]
+    · have hLogLe78 := (WithZero.log_lt_log hvx hvy).2 h
+      rw [min_eq_right (by unfold projectiveVanishingOrder; exact (neg_lt_neg hLogLe78).le)]
       unfold projectiveVanishingOrder
       rw [Valuation.map_sub_eq_of_lt_right _ h]
-    · have hlog := (WithZero.log_lt_log hvy hvx).2 h
-      rw [min_eq_left (by unfold projectiveVanishingOrder; exact (neg_lt_neg hlog).le)]
+    · have hLogLe78 := (WithZero.log_lt_log hvy hvx).2 h
+      rw [min_eq_left (by unfold projectiveVanishingOrder; exact (neg_lt_neg hLogLe78).le)]
       unfold projectiveVanishingOrder
       rw [Valuation.map_sub_eq_of_lt_left _ h]
 

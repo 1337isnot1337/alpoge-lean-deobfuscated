@@ -118,14 +118,14 @@ theorem level_add_cut_succ_le (L a : ℕ) : L + 2 + endpointCutWeight (a + 1) 1 
   have h1 : endpointCutWeight (a + 1) 1 = 1000 * (a + 2) := by simp [endpointCutWeight]
   have h2 : endpointCutWeight a 2 = 1000 * (a + 1) * (1000 * (a + 1)) := by simp [endpointCutWeight, sq]
   rw [h1, h2, show 1000 * (a + 2) = 1000 * (a + 1) + 1000 by ring]
-  have htLower : 1000 ≤ 1000 * (a + 1) := Nat.le_mul_of_pos_right 1000 (Nat.succ_pos a)
-  exact level_add_le_of_large htLower (Nat.mul_le_mul_right _ htLower)
+  have hThousand : 1000 ≤ 1000 * (a + 1) := Nat.le_mul_of_pos_right 1000 (Nat.succ_pos a)
+  exact level_add_le_of_large hThousand (Nat.mul_le_mul_right _ hThousand)
 
 end ParameterEvaluationAssembly
 
 open ParameterEvaluationAssembly in
 theorem rational_param_eval_weight : ParameterEvaluationAssembly := by
-  intro hGrowthAux3 F γ ι _ _ _ _ 𝒢 a X L c y P hs hLimitEq hX hι hγ hc hy hP
+  intro hBound F γ ι _ _ _ _ 𝒢 a X L c y P hs hS hX hι hγ hc hy hP
   classical
   have hX1 : 1 ≤ X := by omega
   have hN2 : 2 ≤ size L := two_le_size3 L
@@ -133,23 +133,23 @@ theorem rational_param_eval_weight : ParameterEvaluationAssembly := by
   set D : ℕ := ∏ k, (c k).den
   have hDPos : 0 < D := Finset.prod_pos fun k _ => (c k).den_pos
   have hnd : ∀ k, (c k).num.natAbs ≤ X ^ N ∧ (c k).den ≤ X ^ N := fun k => num_den_le_pow_of_height_le hX1 (hc k)
-  have hDBound2 : D ≤ X ^ (N * N) := by
+  have hDLe : D ≤ X ^ (N * N) := by
     calc D ≤ ∏ _k : γ, X ^ N := Finset.prod_le_prod fun k _ => (hnd k).2
       _ = (X ^ N) ^ card γ := by rw [Finset.prod_const, Finset.card_univ]
       _ ≤ (X ^ N) ^ N := Nat.pow_le_pow_right (Nat.one_le_pow _ _ (by omega)) hγ
       _ = X ^ (N * N) := by rw [← pow_mul]
   choose m hm using fun k => exists_int_of_den_dvd2
     (Finset.dvd_prod_of_mem (fun k => (c k).den) (Finset.mem_univ k) : (c k).den ∣ D)
-  have hMaxBound2 : ∀ k, (m k).natAbs ≤ X ^ (N + N * N) := fun k => by
+  have hmBound : ∀ k, (m k).natAbs ≤ X ^ (N + N * N) := fun k => by
     calc (m k).natAbs ≤ (c k).num.natAbs * D := natAbs_le_num_mul (hm k)
-      _ ≤ X ^ N * X ^ (N * N) := Nat.mul_le_mul (hnd k).1 hDBound2
+      _ ≤ X ^ N * X ^ (N * N) := Nat.mul_le_mul (hnd k).1 hDLe
       _ = X ^ (N + N * N) := by rw [pow_add]
   set Q : γ ⊕ ι → MvPolynomial (Option ι) ℤ :=
     Sum.elim (fun k => C (m k) * MvPolynomial.X none) fun i => MvPolynomial.X (some i)
   have hb : 1 ≤ N + N * N := by omega
   have hQs : ∀ v, Small2 X (N + N * N) (Q v) := by
     rintro (k | i)
-    · exact small_const_mul_X hb (m k) (hMaxBound2 k) none
+    · exact small_const_mul_X hb (m k) (hmBound k) none
     · exact small_mono10 hX1 le_rfl hb (small_X2 hX1 (some i))
   have hPs : Small2 X N P := ⟨hP.1, hP.2.trans (Nat.pow_le_pow_left hX N)⟩
   have hR : Small2 X (N + N * (N + N * N)) (aeval Q P) :=
@@ -165,7 +165,7 @@ theorem rational_param_eval_weight : ParameterEvaluationAssembly := by
       rw [size_add_two_eq_pow_four, ← hN]
       have := add_mul_le_pow_four hN2
       nlinarith
-    calc D + 1 ≤ X ^ (N * N) + 1 := Nat.add_le_add_right hDBound2 1
+    calc D + 1 ≤ X ^ (N * N) + 1 := Nat.add_le_add_right hDLe 1
       _ ≤ X ^ (N * N + 1) := h1
       _ ≤ X ^ size (L + 2) := Nat.pow_le_pow_right (by omega) h2
   have hw : ∀ o : Option ι, 𝒢.weightedSimplex X (L + 2) (o.elim (D : 𝒢.K)⁻¹ y) := by
@@ -176,10 +176,10 @@ theorem rational_param_eval_weight : ParameterEvaluationAssembly := by
     rw [Fintype.card_option]
     have := @Nat.lt_two_pow_self (a + 1)
     omega
-  have hPolyBound4 := (hGrowthAux3 F 𝒢 (a + 1) X (L + 2)).2.2.2.1 (Option ι) (fun o => o.elim (D : 𝒢.K)⁻¹ y) (aeval Q P)
+  have hRel := (hBound F 𝒢 (a + 1) X (L + 2)).2.2.2.1 (Option ι) (fun o => o.elim (D : 𝒢.K)⁻¹ y) (aeval Q P)
     (by omega) (by omega) hX hcard hw hR'
   rw [eval_params_vars_eq_aeval_inv_denominator c y hDPos.ne' m hm P]
-  refine 𝒢.weightedSimplex_mono2 hX1 le_rfl ?_ hPolyBound4
+  refine 𝒢.weightedSimplex_mono2 hX1 le_rfl ?_ hRel
   exact level_add_cut_succ_le L a
 
 end ArithmeticCore.V.AtlasAssembly

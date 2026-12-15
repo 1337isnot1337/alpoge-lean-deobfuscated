@@ -23,8 +23,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
       (∀ i, (α i).coeff 0 ≠ 0) ∧ ∀ i j, i ≠ j → (α i * β j - α j * β i).coeff 0 ≠ 0 := by
   classical
   have hφ : ∀ x : WittVector p (PrimeCoordinates.PrimeFieldClosure p), WittVector.constantCoeff x = x.coeff 0 := fun _ => rfl
-  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+*
-      PrimeCoordinates.PrimeFieldClosure p).comp
+  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+* PrimeCoordinates.PrimeFieldClosure p).comp
       (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) :=
     RingHom.ext_int _ _
   have hc : (dehomogenize8 ℤ F).coeff d = evalBinary F 1 0 := by
@@ -33,17 +32,15 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   have hunit : Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinary F 1 0) ≠ 0 := by
     rw [eq_intCast, Ne, CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p]
     exact hp
-  obtain ⟨reducedPoly, hgMap⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g =
-      (dehomogenize8 ℤ F).map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
+  obtain ⟨reducedPoly, hReducedDef⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g = (dehomogenize8 ℤ F).map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
     ⟨_, rfl⟩
   have hMapFHomog : (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F).IsHomogeneous d := hF.map _
-  have hfNeZero : dehomogenize8 (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom
-      (PrimeCoordinates.PrimeFieldClosure p)) F) = reducedPoly := by
-    rw [dehomogenize_map2, hgMap]
-  have hGSquarefree : Squarefree reducedPoly := by rw [← hfNeZero]; exact squarefree_dehomogenize hMapFHomog hsq
-  have hGCoeffNe : reducedPoly.coeff d ≠ 0 := by rw [hgMap, Polynomial.coeff_map, hc]; exact hunit
-  have hNatDeg3 : reducedPoly.natDegree = d :=
-    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (by rw [← hfNeZero]; exact natDegree_dehomogenize_le4 hMapFHomog) hGCoeffNe
+  have hDehomEq : dehomogenize8 (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F) = reducedPoly := by
+    rw [dehomogenize_map2, hReducedDef]
+  have hGSquarefree : Squarefree reducedPoly := by rw [← hDehomEq]; exact squarefree_dehomogenize hMapFHomog hsq
+  have hGCoeffNe : reducedPoly.coeff d ≠ 0 := by rw [hReducedDef, Polynomial.coeff_map, hc]; exact hunit
+  have hDeg : reducedPoly.natDegree = d :=
+    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (by rw [← hDehomEq]; exact natDegree_dehomogenize_le4 hMapFHomog) hGCoeffNe
   have hsep : reducedPoly.Separable := by
     first
     | exact PerfectField.separable_iff_squarefree.mpr hGSquarefree
@@ -51,7 +48,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   have hnd : reducedPoly.roots.Nodup := Polynomial.nodup_roots hsep
   have hGNe : reducedPoly ≠ 0 := fun h => hGCoeffNe (by rw [h, Polynomial.coeff_zero])
   have hcard : Multiset.card reducedPoly.roots = d := by
-    rw [← hNatDeg3]
+    rw [← hDeg]
     first
     | exact IsAlgClosed.card_roots_eq_natDegree
     | exact Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits reducedPoly)
@@ -74,7 +71,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   obtain ⟨liftPoly, hLiftSpec⟩ : ∃ g : Polynomial (WittVector p (PrimeCoordinates.PrimeFieldClosure p)),
       g = (dehomogenize8 ℤ F).map (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) := ⟨_, rfl⟩
   have hMapConstantCoeff : liftPoly.map WittVector.constantCoeff = reducedPoly := by
-    rw [hLiftSpec, Polynomial.map_map, hφc, hgMap]
+    rw [hLiftSpec, Polynomial.map_map, hφc, hReducedDef]
   have hCoeffD : liftPoly.coeff d = Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (evalBinary F 1 0) := by
     rw [hLiftSpec, Polynomial.coeff_map, hc]
   have hCoeffDZero : (liftPoly.coeff d).coeff 0 = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinary F 1 0) := by
@@ -89,7 +86,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   have hLeadingCoeff : liftPoly.leadingCoeff = liftPoly.coeff d := by rw [Polynomial.leadingCoeff, hNatDegree]
   have hlift : ∀ i, ∃ ρ : WittVector p (PrimeCoordinates.PrimeFieldClosure p), liftPoly.eval ρ = 0 ∧ ρ.coeff 0 = r i := by
     intro i
-    refine WittReduction.exists_witt_root_of_simple_root2 p liftPoly (by rw [hLeadingCoeff]; exact hCoeffDUnit) (r i) ?_ ?_
+    refine PolyAux.exists_witt_root_of_simple_root2 p liftPoly (by rw [hLeadingCoeff]; exact hCoeffDUnit) (r i) ?_ ?_
     · rw [hMapConstantCoeff]; exact hRoots i
     · rw [hMapConstantCoeff]; exact hDerivativeNeZero i
   choose ρ hρ hρr using hlift
@@ -125,7 +122,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   have hProdAlpha : ∏ i, α i = liftPoly.coeff d := by
     rw [hα]
     simp [Finset.prod_ite_eq']
-  have hLin2 : ∀ i, dehomogenize8 (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (C (α i) * X 0 + C (-(α i * ρ i)) * X 1) =
+  have hLinFactor : ∀ i, dehomogenize8 (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (C (α i) * X 0 + C (-(α i * ρ i)) * X 1) =
       Polynomial.C (α i) * (Polynomial.X - Polynomial.C (ρ i)) := by
     intro i
     simp [dehomogenize8, Polynomial.algebraMap_apply] <;> ring
@@ -137,7 +134,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
         (fun i _ => (isHomogeneous_C_mul_X _ (0 : Fin 2)).add (isHomogeneous_C_mul_X _ (1 : Fin 2)))
       simpa using h
     · rw [dehomogenize_map2, ← hLiftSpec, map_prod]
-      simp only [hLin2]
+      simp only [hLinFactor]
       rw [Finset.prod_mul_distrib, ← map_prod Polynomial.C, hProdAlpha]
       exact hFactorization
   · intro i j hij

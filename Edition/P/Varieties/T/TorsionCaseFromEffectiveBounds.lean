@@ -1,0 +1,24 @@
+/- Reading edition
+Combines the effective main case with arithmetic, definability and height constant inputs
+to derive the torsion finiteness statement, an assembly whose content depends on the
+referenced imported predicates.
+-/
+
+import P.Varieties.A.AssemblyOfToolkitStructures
+import P.Varieties.T.TorsionFreeMainCorollaries
+import P.Hypersurfaces.E.EffectiveHeightBoundAssembly
+
+open SmoothHypersurfaces2.Vojta
+
+namespace ProjectiveVarieties2.EffectiveCase2
+
+theorem torsion_of_smooth_case : Torsion2 :=
+  have z := SmoothHypersurfaces2.explicit_bounds_of_ingredients
+  E.effective_case_main to_combined_input E.arithmetic_toolkit_holds E.definability_toolkit_holds E.height_constants_input (irred_of_directions_included to_combined_input) (valuation_model_implications.stabilizer4 to_combined_input.linearSubst4) (valuation_model_implications.stabilizerInput to_combined_input.toFormLaws to_combined_input.tangentInput)
+    ⟨matrix_traced_height_zero2, chart_cover_of_implications SmoothHypersurfaces2.algebraic_component_inputs (analytic_component_inputs.primaryReduction z.slopeOneCover
+      (ArithmeticCore.Hyperbolic2.slope_one_ingredients.paired_pointwise_condition z.pointwiseInput z.exists_local_sheets_of_covering)) equation_law_implications algebraic_component_inputs,
+      uniform_frame_exists SmoothHypersurfaces2.algebraic_component_inputs ProjectiveVarieties2.compactness_consequences.1 (SmoothHypersurfaces2.OperatorModel.schwarz_disk_bound_of_support_rules SmoothHypersurfaces2.OperatorModel.log_support_rules) ProjectiveVarieties2.compactness_consequences.2 equation_law_implications algebraic_component_inputs,
+      eventually_certificate_of_cells E.arithmetic_toolkit_holds.sized E.arithmetic_toolkit_holds.diagonalRestriction (cell_decomposition_from_height_tails ArithmeticCore.ImportedLogarithmicSpecialAck.local_normal_crossing_frame z.compactness)⟩
+    (primrec_parameter_height_bound arithmetic_computability word_polynomial_bounds (log_height_le_of_bounded_relation word_polynomial_bounds) (log_height_bound_of_local_estimates E.arithmetic_toolkit_holds.valuationCriterion) ArithmeticCore.PointBounds2.explicit_tangent_and_radical_bounds)
+
+end ProjectiveVarieties2.EffectiveCase2

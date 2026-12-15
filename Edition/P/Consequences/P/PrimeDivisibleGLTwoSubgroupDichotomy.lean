@@ -95,12 +95,12 @@ private lemma det_one_mem_of_unipotents_mem {K : Subgroup (GL (Fin 2) (ZMod p))}
   have hs' : (s : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := by
     simpa using congrArg Units.val hs
   by_cases hc : (s : Matrix (Fin 2) (Fin 2) (ZMod p)) 1 0 = 0
-  · have hDetAux4 := hs'
-    rw [det_fin_two, hc, mul_zero, sub_zero] at hDetAux4
+  · have hDet29 := hs'
+    rw [det_fin_two, hc, mul_zero, sub_zero] at hDet29
     have h1 : ((lowerUnipotent2 1 * s : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) 1 0
         ≠ 0 := by
       rw [Units.val_mul, coe_lower_unipotent, mul_apply, Fin.sum_univ_two, hc]
-      simpa using left_ne_zero_of_mul_eq_one hDetAux4
+      simpa using left_ne_zero_of_mul_eq_one hDet29
     have h2 := key _ (by rw [Units.val_mul, det_mul, hs', coe_lower_unipotent, det_fin_two_of]; ring)
       h1
     simpa using K.mul_mem (K.inv_mem (hL 1)) h2
@@ -114,18 +114,18 @@ private lemma matrix_two_cayley_hamilton (N : Matrix (Fin 2) (Fin 2) (ZMod p)) :
 private lemma sq_zero_of_prime_pow_zero {N : Matrix (Fin 2) (Fin 2) (ZMod p)} (hN : N ^ p = 0) :
     N * N = 0 := by
   have hp := (Fact.out : p.Prime)
-  have hDetAux4 : N.det = 0 := by
+  have hDet29 : N.det = 0 := by
     have h := congrArg det hN
     rw [det_pow, det_zero] at h
     exact eq_zero_of_pow_eq_zero h
   have hsq := matrix_two_cayley_hamilton N
-  rw [hDetAux4, zero_smul, sub_zero] at hsq
-  have hPowBound8 (k : ℕ) : N ^ (k + 1) = N.trace ^ k • N := by
+  rw [hDet29, zero_smul, sub_zero] at hsq
+  have hPowTrace (k : ℕ) : N ^ (k + 1) = N.trace ^ k • N := by
     induction k with
     | zero => simp
     | succ k ih => rw [pow_succ, ih, smul_mul_assoc, hsq, smul_smul, pow_succ]
   obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.one_le).symm⟩
-  have hk' := hPowBound8 k
+  have hk' := hPowTrace k
   rw [← hk, hN, eq_comm, smul_eq_zero] at hk'
   rcases hk' with h | h
   · rw [hsq, eq_zero_of_pow_eq_zero h, zero_smul]
@@ -137,10 +137,10 @@ private lemma exists_fixed_line_of_prime_order {M : Matrix (Fin 2) (Fin 2) (ZMod
       ∀ x, M *ᵥ x = x → ∃ c : ZMod p, c • v = x := by
   set N := M - 1 with hN
   have hMN (x : Fin 2 → ZMod p) : M *ᵥ x = x + N *ᵥ x := by simp [hN, sub_mulVec]
-  have hpBound : N ^ p = 0 := by
+  have hNilpotent : N ^ p = 0 := by
     have h := add_pow_char_of_commute p (Commute.one_left N)
     rwa [hN, add_sub_cancel, hMp, one_pow, left_eq_add] at h
-  have hNN := sq_zero_of_prime_pow_zero hpBound
+  have hNN := sq_zero_of_prime_pow_zero hNilpotent
   obtain ⟨x, hx⟩ : ∃ x, N *ᵥ x ≠ 0 := by
     by_contra! h
     exact sub_ne_zero.mpr hM1 <| toLin'.injective <| LinearMap.ext fun x => by
@@ -156,10 +156,10 @@ private lemma exists_fixed_line_of_prime_order {M : Matrix (Fin 2) (Fin 2) (ZMod
   have h2 := Submodule.finrank_mono hle
   rw [finrank_span_singleton hx] at h1
   rw [finrank_fin_fun] at hrank
-  have hKer : Submodule.span (ZMod p) {v} = LinearMap.ker (toLin' N) :=
+  have hSpanKer : Submodule.span (ZMod p) {v} = LinearMap.ker (toLin' N) :=
     Submodule.eq_of_le_of_finrank_eq (hWitness.trans hle) (by rw [finrank_span_singleton hx]; omega)
   have hmem (y : Fin 2 → ZMod p) (hy : N *ᵥ y = 0) : ∃ c : ZMod p, c • v = y := by
-    rw [← Submodule.mem_span_singleton, hKer, LinearMap.mem_ker, toLin'_apply]
+    rw [← Submodule.mem_span_singleton, hSpanKer, LinearMap.mem_ker, toLin'_apply]
     exact hy
   refine ⟨v, hx, ?_, fun y => ?_, fun y hy => hmem y ?_⟩
   · rw [hMN, show N *ᵥ v = 0 by rw [mulVec_mulVec, hNN, zero_mulVec], add_zero]
@@ -208,39 +208,39 @@ theorem invariant_line_or_contains_sl_two : GLTwoSubgroupDichotomy := by
     rw [hM, ← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow, hgp]
     rfl
   have hM1 : M ≠ 1 := fun h => hg1 (Subtype.ext (Units.ext h))
-  obtain ⟨v, hNz2, hMove, hDist8, hfix⟩ := exists_fixed_line_of_prime_order hMp hM1
-  by_cases imported_bound_spec : ∀ h ∈ G, ∃ c : ZMod p, (h : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ v = c • v
-  · exact Or.inl ⟨v, hNz2, imported_bound_spec⟩
+  obtain ⟨v, hvNeZero, hMove, hvAux, hfix⟩ := exists_fixed_line_of_prime_order hMp hM1
+  by_cases hTorsionRange2 : ∀ h ∈ G, ∃ c : ZMod p, (h : Matrix (Fin 2) (Fin 2) (ZMod p)) *ᵥ v = c • v
+  · exact Or.inl ⟨v, hvNeZero, hTorsionRange2⟩
   refine Or.inr ?_
-  push Not at imported_bound_spec
-  obtain ⟨h, hG, hw⟩ := imported_bound_spec
+  push Not at hTorsionRange2
+  obtain ⟨h, hG, hw⟩ := hTorsionRange2
   set H : Matrix (Fin 2) (Fin 2) (ZMod p) := (h : Matrix (Fin 2) (Fin 2) (ZMod p))
   set H' : Matrix (Fin 2) (Fin 2) (ZMod p) :=
     ((h⁻¹ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p))
-  have hMulInv8 : H * H' = 1 := Units.mul_inv h
-  have hInvAux9 : H' * H = 1 := Units.inv_mul h
+  have hMulInv : H * H' = 1 := Units.mul_inv h
+  have hInvMul : H' * H = 1 := Units.inv_mul h
   set w := H *ᵥ v
-  obtain ⟨a, ha⟩ := hDist8 w
+  obtain ⟨a, ha⟩ := hvAux w
   have ha0 : a ≠ 0 := by
     rintro rfl
     obtain ⟨c, hc⟩ := hfix w (by rw [ha, zero_smul, add_zero])
     exact hw c hc.symm
-  obtain ⟨b, hb⟩ := hDist8 (H' *ᵥ v)
-  have hVecAux : H *ᵥ (H' *ᵥ v) = v := by rw [mulVec_mulVec, hMulInv8, one_mulVec]
+  obtain ⟨b, hb⟩ := hvAux (H' *ᵥ v)
+  have hMulVecInv : H *ᵥ (H' *ᵥ v) = v := by rw [mulVec_mulVec, hMulInv, one_mulVec]
   have hBNeZero : b ≠ 0 := by
     rintro rfl
     obtain ⟨c, hc⟩ := hfix _ (by rw [hb, zero_smul, add_zero])
-    have hvw : v = c • w := by rw [← hVecAux, ← hc, mulVec_smul]
+    have hvw : v = c • w := by rw [← hMulVecInv, ← hc, mulVec_smul]
     have hc0 : c ≠ 0 := by
       rintro rfl
-      exact hNz2 (by simpa using hvw)
+      exact hvNeZero (by simpa using hvw)
     exact hw c⁻¹ (by rw [hvw, smul_smul, inv_mul_cancel₀ hc0, one_smul])
-  have hExchangeWeightedLe : (H * M * H') *ᵥ v = v + b • w := by
-    rw [← mulVec_mulVec, ← mulVec_mulVec, hb, mulVec_add, hVecAux, mulVec_smul]
-  have hMulVec : H' *ᵥ w = v := by rw [show w = H *ᵥ v from rfl, mulVec_mulVec, hInvAux9, one_mulVec]
-  have hConjugateAction : (H * M * H') *ᵥ w = w := by
-    rw [← mulVec_mulVec, ← mulVec_mulVec, hMulVec, hMove]
-  have hQ := column_pair_det_ne_zero hNz2 hw
+  have hConjV : (H * M * H') *ᵥ v = v + b • w := by
+    rw [← mulVec_mulVec, ← mulVec_mulVec, hb, mulVec_add, hMulVecInv, mulVec_smul]
+  have hInvW : H' *ᵥ w = v := by rw [show w = H *ᵥ v from rfl, mulVec_mulVec, hInvMul, one_mulVec]
+  have hConjW : (H * M * H') *ᵥ w = w := by
+    rw [← mulVec_mulVec, ← mulVec_mulVec, hInvW, hMove]
+  have hQ := column_pair_det_ne_zero hvNeZero hw
   set Q := GeneralLinearGroup.mkOfDetNeZero _ hQ
   set K := G.comap (MulAut.conj Q).toMonoidHom
   have hconj {s k : GL (Fin 2) (ZMod p)} (hk : k ∈ G)
@@ -256,7 +256,7 @@ theorem invariant_line_or_contains_sl_two : GLTwoSubgroupDichotomy := by
     matrix_eq_of_mul_vec_eq fun u => by
       rw [← mulVec_mulVec, ← mulVec_mulVec, column_pair_mul_vec, column_pair_mul_vec,
         show ((h * g * h⁻¹ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) = H * M * H'
-          from rfl, mulVec_add, mulVec_smul, mulVec_smul, hExchangeWeightedLe, hConjugateAction]
+          from rfl, mulVec_add, mulVec_smul, mulVec_smul, hConjV, hConjW]
       simp [coe_lower_unipotent, mulVec, dotProduct, Fin.sum_univ_two]
       module
   intro s

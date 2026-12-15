@@ -17,15 +17,15 @@ open NumberField IsDedekindDomain Real
 private theorem finite_place_eq_norm_pow_neg_order2 {F : Type} [Field F] [NumberField F]
     (v : HeightOneSpectrum (𝓞 F)) {x : F} (hx : x ≠ 0) :
     FinitePlace.mk v x = (Ideal.absNorm v.asIdeal : ℝ) ^ (-projectiveVanishingOrder v x) := by
-  have hVal2 : v.valuation F x ≠ 0 := by simpa using hx
+  have hValNe24 : v.valuation F x ≠ 0 := by simpa using hx
   rw [FinitePlace.mk_apply, FinitePlace.norm_embedding', projectiveVanishingOrder, neg_neg,
-    WithZeroMulInt.toNNReal_neg_apply _ hVal2]
+    WithZeroMulInt.toNNReal_neg_apply _ hValNe24]
   push_cast
   congr 1
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, WithZero.exp k = v.valuation F x := ⟨_, WithZero.exp_log hVal2⟩
-  revert hVal2
+  obtain ⟨k, hk⟩ : ∃ k : ℤ, WithZero.exp k = v.valuation F x := ⟨_, WithZero.exp_log hValNe24⟩
+  revert hValNe24
   rw [← hk]
-  intro hVal2
+  intro hValNe24
   rfl
 
 theorem poslog_eq_pole_order_mul_log_norm : FinitePlacePosLogFormula := by

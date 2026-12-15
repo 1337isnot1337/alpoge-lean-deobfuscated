@@ -20,8 +20,8 @@ private lemma intermediate_field_finrank_le (F : Type) [Field F] [NumberField F]
 private lemma is_of_fin_order_coe_intermediate {F : Type} [Field F] [NumberField F]
     {K : IntermediateField ℚ F} {z : K} (hz : IsOfFinOrder z) : IsOfFinOrder (z : F) := by
   rw [isOfFinOrder_iff_pow_eq_one] at hz ⊢
-  obtain ⟨m, hm, hFirstMoment⟩ := hz
-  exact ⟨m, hm, by rw [← IntermediateField.coe_pow, hFirstMoment, IntermediateField.coe_one]⟩
+  obtain ⟨m, hm, hPowEq⟩ := hz
+  exact ⟨m, hm, by rw [← IntermediateField.coe_pow, hPowEq, IntermediateField.coe_one]⟩
 
 theorem bound_of_four_generated_subfield : GeneralizedFromGenerated := by
   intro C hH hC d F _ _ hF a b x y ha hb n hn heq
@@ -36,12 +36,12 @@ theorem bound_of_four_generated_subfield : GeneralizedFromGenerated := by
     apply IntermediateField.lift_injective K
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top]
     simp only [Set.image_insert_eq, Set.image_singleton, a', b', x', y', K]
-  have hPowAux4 : ht a' = ht a := (hH K F a').symm
-  have htBound5 : ht b' = ht b := (hH K F b').symm
+  have hHtA : ht a' = ht a := (hH K F a').symm
+  have hHtB : ht b' = ht b := (hH K F b').symm
   have ha' : a' ≠ 0 := fun h => ha (congrArg Subtype.val h)
   have hb' : b' ≠ 0 := fun h => hb (congrArg Subtype.val h)
   have heq' : a' * x' ^ n + b' * y' ^ n = 1 := Subtype.ext (by simpa [a', b', x', y'] using heq)
-  rcases hC d K (hle.trans hF) a' b' x' y' hgen ha' hb' n (by rwa [hPowAux4, htBound5]) heq' with
+  rcases hC d K (hle.trans hF) a' b' x' y' hgen ha' hb' n (by rwa [hHtA, hHtB]) heq' with
     h | ⟨hx, hy⟩
   · left
     simpa [a', b', x', y'] using congrArg Subtype.val h

@@ -104,8 +104,8 @@ theorem range_integer_embedding_eq_span :
     LinearMap.range (integerLatticeEmbedding F n) = Submodule.span ℤ (Set.range (embeddingBasis F n)) := by
   apply le_antisymm
   · rintro _ ⟨y, rfl⟩
-    let integralBasis2 := Pi.basis fun _ : Fin n => RingOfIntegers.basis F
-    rw [← integralBasis2.sum_repr y, map_sum]
+    let piBasis := Pi.basis fun _ : Fin n => RingOfIntegers.basis F
+    rw [← piBasis.sum_repr y, map_sum]
     refine Submodule.sum_mem _ fun q _ => ?_
     rw [map_smul]
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨(basisIndexEquiv F q.2, q.1), ?_⟩)
@@ -119,12 +119,12 @@ theorem range_integer_embedding_eq_span :
 theorem mixed_embedding_coords_injective : Function.Injective (mixedEmbeddingCoords F n) := by
   refine (injective_iff_map_eq_zero (mixedEmbeddingCoords F n)).2 fun z hz => ?_
   funext k
-  have hIdentity2 : mixedEmbedding F (z k) = 0 := by
+  have hEmbZero : mixedEmbedding F (z k) = 0 := by
     apply (mixedEmbedding.stdBasis F).repr.injective
     ext τ
     have := congrFun hz (τ, k)
     simpa [mixed_coordinates_apply] using this
-  simpa using (map_eq_zero_iff _ (mixedEmbedding F).injective).1 hIdentity2
+  simpa using (map_eq_zero_iff _ (mixedEmbedding F).injective).1 hEmbZero
 
 theorem mixed_lattice_span_eq_map :
     (Submodule.span ℤ (Set.range (embeddingBasis F n))).toAddSubgroup =
@@ -144,7 +144,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
   intro F _ _ n Λ N hN hle hden
   set L₀ := Submodule.span ℤ (Set.range (embeddingBasis F n)) with hLogEstimate
   set L := (Λ.map (mixedEmbeddingCoords F n)).toIntSubmodule with hL
-  have hSubfieldLe2 : L₀ ≤ L := by
+  have hL0Le : L₀ ≤ L := by
     intro y hy
     have hy' : y ∈ L₀.toAddSubgroup := hy
     rw [hLogEstimate, mixed_lattice_span_eq_map] at hy'
@@ -167,7 +167,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
   have : IsZLattice ℝ L := ⟨by
     refine eq_top_iff.2 ?_
     rw [← (IsZLattice.span_top : Submodule.span ℝ (L₀ : Set (index F × Fin n → ℝ)) = ⊤)]
-    exact Submodule.span_mono hSubfieldLe2⟩
+    exact Submodule.span_mono hL0Le⟩
   refine ⟨L, inferInstance, inferInstance, ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact ⟨z, hz, rfl⟩
@@ -175,7 +175,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
         ((integralVectorSubgroup F n).addSubgroupOf Λ).index := by
       rw [mixed_lattice_span_eq_map]
       exact AddSubgroup.relIndex_map_map_of_injective _ _ (mixed_embedding_coords_injective F n)
-    have hcov := ZLattice.covolume_div_covolume_eq_relIndex L₀ L hSubfieldLe2
+    have hcov := ZLattice.covolume_div_covolume_eq_relIndex L₀ L hL0Le
     rw [hrel, div_eq_iff (ZLattice.covolume_pos L volume).ne'] at hcov
     rw [mul_comm, ← hcov, covolume_span_eq_det_pow, abs_det_stdBasis]
     refine pow_le_pow_left₀ (by positivity) ?_ _

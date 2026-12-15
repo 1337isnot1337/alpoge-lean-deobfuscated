@@ -1,0 +1,46 @@
+/- Reading edition
+Combines many previously established component lemmas into a single final statement giving
+uniform coordinate bounds, a bound on the moduli field, and existence of generic curves of
+every genus.
+-/
+
+import P.Arithmetic.M.ModuliAssemblyTheorem
+import P.Arithmetic.D.DerivationValueSpanning
+import P.Arithmetic.A.AutomorphismLiftHomomorphism
+import P.Arithmetic.D.DerivationsKillAlgebraicElements
+import P.Arithmetic.G.GenusTwoEmbeddingUniqueness
+import P.Arithmetic.F.FinitelyGeneratedFieldModels
+import P.Arithmetic.D.DerivationExtensionViaDualNumbers
+import P.Arithmetic.T.TransferableAutomorphisms
+import P.Arithmetic.D.DerivationExponentialSeries
+import P.Arithmetic.B.BaseChangeOfPlaces
+import P.Arithmetic.F.FrameIndexUnderBaseChange
+import P.Arithmetic.L.LaurentExpansionTransfer
+import P.Arithmetic.D.DerivationDescentToBase
+import P.Arithmetic.F.FunctionFieldScalarExtension
+import P.Arithmetic.T.TensorProductBaseChange
+import P.Arithmetic.T.TransferOrbitsAndGenericCurves
+import P.Arithmetic.P.PointEvaluationKernel
+import P.Arithmetic.M.ModuliFieldTranscendenceBound
+import P.Arithmetic.S.ScalarExtensionModuliField
+import P.Arithmetic.L.LabelSymmetryViaExponential
+import P.Arithmetic.A.AutomorphismRigidityHighGenus
+import P.Arithmetic.C.ChebyshevPlaneCurve
+import P.Arithmetic.C.ConstantEmbeddingRangeRigidity
+import P.Arithmetic.P.PlanePresentationConstruction
+import P.Arithmetic.P.PlaneCurveGenusBound
+import P.Arithmetic.P.PlaneCurveDegeneration
+import P.Arithmetic.D.DualFamilyNondegeneracy
+import P.Arithmetic.I.IntermediateFieldTowerFact
+import P.Arithmetic.T.TransferSequenceLimits
+import P.Arithmetic.G.GenericCurveTranscendenceDegree
+import P.Arithmetic.C.CurvesOfEveryGenus
+
+namespace ArithmeticCore.ValuedFunctionFields.curve2
+
+theorem done : FunctionFieldInputs → DerivationLiftProperty → (Core → IntegralityCriterion) ∧ ModuliFieldBound ∧ GenericCurvesExist :=
+  main_of_components3 derivation_extension_criterion curve_base_change_reduction base_change_properties frame_index_compatible expansion_transfer_fact derivation_descent_step_holds base_change_extension_holds base_extension_range_unique finite_field_model_exists moduli_field_invariance_holds exists_exponential_series bounded_block_shear
+    derivation_span_statement pairing_nondegeneracy_holds trivial_automorphism_step_holds valuation_domination_step_holds conclusion_of_fixed_element uniform_coordinate_bounds_reduction tower_extension_fact_holds moduli_trdeg_bound chebyshev_curve_step_holds point_kernel_maximal_holds plane_presentation_exists
+    plane_curve_genus_bound_holds genus_degeneration_step_holds curve_of_each_genus_exists rigid_model_existence_holds embedding_ranges_eq transfer_sequence_limit_holds generic_curves_exist_holds
+
+end ArithmeticCore.ValuedFunctionFields.curve2

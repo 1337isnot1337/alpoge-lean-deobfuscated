@@ -68,17 +68,17 @@ theorem index_card_add_one_le {s r K : ℕ} (hK : s + r ≤ K) : card (SystemVar
   simp only [SystemVarIndex, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_option]
   nlinarith
 
-theorem combined_size_le {K s r l D W len tableSize hLiftId countBound2 Y : ℕ} (hK : s + r ≤ K)
+theorem combined_size_le {K s r l D W len tableSize width14 countBound2 Y : ℕ} (hK : s + r ≤ K)
     (hY : Y = (2 ^ l + 1) * (11 * ((K + 1) * (D + 2)) ^ 3) +
       ((W + 2) ^ (4 * K) + 1) * ((K + 2) ^ 3 + (K + 2) * (5 * (K + 1) ^ 2)) + K * (K + 1))
     (hlen : len ≤ 10 * (2 ^ l + 1) * ((s + r + 1) * (D + 2)) ^ 3)
-    (hIndexCard2 : tableSize ≤ (hLiftId + 1) * (s + r + 2) ^ 3)
-    (hGammaLe16 : hLiftId ≤ (W + 2) ^ (4 * K)) (hThetaLe15 : countBound2 + 1 ≤ 5 * (K + 1) ^ 2) :
-    2 ^ l + 1 + len + tableSize + r * (s + 1) + (s + 1 + 1) * (hLiftId + 1) * (countBound2 + 1) ≤ Y := by
+    (hIotaLe : tableSize ≤ (width14 + 1) * (s + r + 2) ^ 3)
+    (hGammaLe16 : width14 ≤ (W + 2) ^ (4 * K)) (hThetaLe15 : countBound2 + 1 ≤ 5 * (K + 1) ^ 2) :
+    2 ^ l + 1 + len + tableSize + r * (s + 1) + (s + 1 + 1) * (width14 + 1) * (countBound2 + 1) ≤ Y := by
   have c1 : len ≤ 10 * (2 ^ l + 1) * ((K + 1) * (D + 2)) ^ 3 := hlen.trans (by gcongr)
-  have c2 : tableSize ≤ ((W + 2) ^ (4 * K) + 1) * (K + 2) ^ 3 := hIndexCard2.trans (by gcongr)
+  have c2 : tableSize ≤ ((W + 2) ^ (4 * K) + 1) * (K + 2) ^ 3 := hIotaLe.trans (by gcongr)
   have hProdLe : r * (s + 1) ≤ K * (K + 1) := by gcongr <;> omega
-  have slotLabels : (s + 1 + 1) * (hLiftId + 1) * (countBound2 + 1) ≤
+  have hTripleProductLe : (s + 1 + 1) * (width14 + 1) * (countBound2 + 1) ≤
       (K + 2) * ((W + 2) ^ (4 * K) + 1) * (5 * (K + 1) ^ 2) := by
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) hThetaLe15
   have hX : 2 ^ l + 1 ≤ (2 ^ l + 1) * ((K + 1) * (D + 2)) ^ 3 :=
@@ -225,8 +225,8 @@ end SmallParameterEstimate
 
 open SmallParameterEstimate SmallParameterEstimate.CutParameters in
 theorem small_component : SmallParameterEstimate := by
-  intro hSL hFoundation hSpan4 hAuxiliaryPolynomials hFixedDegree hPlain hPairConstruction hChain7 F _ _ K k L s r 𝓛 c x V A J hk hKLe4 hs hr hK
-      hSize2 hHeightBound53 hIndexJ hHeightEq7
+  intro hSL hFoundation hSpan hAuxiliaryPolynomials hFixedDegree hPlain hPairConstruction hChain F _ _ K k L s r 𝓛 c x V A J hk hKLe hs hr hK
+      hParams26 hHeightBound53 hIndexJ hHeightEq7
   by_contra hno
   obtain ⟨auxSize, hyA⟩ : ∃ n, n = 2 * L + 40 * (K + 1) ^ 2 := ⟨_, rfl⟩
   obtain ⟨l, hl⟩ : ∃ n, n = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * auxSize := ⟨_, rfl⟩
@@ -234,32 +234,32 @@ theorem small_component : SmallParameterEstimate := by
   obtain ⟨W, hW⟩ : ∃ n, n = K * 2 ^ l * (l + 10 * K + 10) := ⟨_, rfl⟩
   obtain ⟨T, hT⟩ : ∃ n, n = l + K * (10 * K + 15 + auxSize) + 1 := ⟨_, rfl⟩
   obtain ⟨typeSize, hTypeSize⟩ : ∃ n, n = K * (K * (10 * K + 15 + auxSize) + auxSize + 5) + 3 := ⟨_, rfl⟩
-  obtain ⟨hK1, general_type_specialization_of_inputs, hDT, hApproximation, hKW, hθ, hT2, hB, hDegreeAux19⟩ :=
-      cut_parameter_bounds hk hKLe4 hs hr hK hyA hl hD hW hT hTypeSize
+  obtain ⟨hK1, hSpecialization, hDT, hApproximation, hKW, hθ, hT3, hB, hDegreeAux⟩ :=
+      cut_parameter_bounds hk hKLe hs hr hK hyA hl hD hW hT hTypeSize
   obtain ⟨blockSize, hBlockSize⟩ : ∃ n, n = W + 2 ^ 2 ^ L := ⟨_, rfl⟩
   obtain ⟨controlBound, hControlBound2⟩ : ∃ n, n = importedProjectiveLevelBound (2 ^ l + 2) 2 (D + 1) := ⟨_, rfl⟩
   obtain ⟨G2, hG2Eq⟩ : ∃ n, n = importedProjectiveLevelBound 0 2 blockSize := ⟨_, rfl⟩
-  have hControlBound : controlBound ≤ (2 ^ l + 2 + (D + 1) + 2) ^ (2 ^ l + 2 + 11) ^ (2 * 9 ^ 2) :=
+  have hControlAssignmentLe : controlBound ≤ (2 ^ l + 2 + (D + 1) + 2) ^ (2 ^ l + 2 + 11) ^ (2 * 9 ^ 2) :=
       hControlBound2 ▸ (hFoundation _).2.1 _ _
-  have hGLower : G2 ≤ (0 + (W + 2 ^ 2 ^ L) + 2) ^ (0 + 11) ^ (2 * 9 ^ 2) :=
+  have hSecondGLe : G2 ≤ (0 + (W + 2 ^ 2 ^ L) + 2) ^ (0 + 11) ^ (2 * 9 ^ 2) :=
       hG2Eq ▸ hBlockSize ▸ (hFoundation _).2.1 _ _
-  obtain ⟨hFixX, hXAction⟩ : ∃ n, n = s + r + D + W + T + controlBound + G2 + (W + 2) ^ (4 * K) + 2 ^ 2 ^ L :=
+  obtain ⟨leftX, hLeftXEq⟩ : ∃ n, n = s + r + D + W + T + controlBound + G2 + (W + 2) ^ (4 * K) + 2 ^ 2 ^ L :=
       ⟨_, rfl⟩
-  obtain ⟨hShiftEq3, hgAux6⟩ : ∃ n, n = (hFixX + 2) ^ 20 + 10 * (K + 1) * (2 ^ 2 ^ L + 1) * W + 2 ^ l + 2 ^ l :=
+  obtain ⟨totalBound, hTotalBoundEq⟩ : ∃ n, n = (leftX + 2) ^ 20 + 10 * (K + 1) * (2 ^ 2 ^ L + 1) * W + 2 ^ l + 2 ^ l :=
       ⟨_, rfl⟩
   obtain ⟨Y, hY⟩ : ∃ n, n = (2 ^ l + 1) * (11 * ((K + 1) * (D + 2)) ^ 3) +
       ((W + 2) ^ (4 * K) + 1) * ((K + 2) ^ 3 + (K + 2) * (5 * (K + 1) ^ 2)) + K * (K + 1) :=
           ⟨_, rfl⟩
-  obtain ⟨qExponent, hQExponent⟩ : ∃ n, n = (hShiftEq3 + 2) ^ 100 + Y := ⟨_, rfl⟩
-  obtain ⟨hTop, hTopAux⟩ := expTower hk hKLe4 hs hr hK hyA hl hD hW hControlBound hGLower (hT ▸ hXAction) hgAux6 hY hQExponent
-  have hXC : hFixX + 2 ≤ hShiftEq3 := by
-    have := Nat.le_self_pow (by norm_num : (20 : ℕ) ≠ 0) (hFixX + 2); rw [hgAux6]; omega
-  have hCF : hShiftEq3 + 2 ≤ qExponent := by
-    have := Nat.le_self_pow (by norm_num : (100 : ℕ) ≠ 0) (hShiftEq3 + 2); rw [hQExponent]; omega
+  obtain ⟨qExponent, hQExponent⟩ : ∃ n, n = (totalBound + 2) ^ 100 + Y := ⟨_, rfl⟩
+  obtain ⟨hTop, hTopAux⟩ := expTower hk hKLe hs hr hK hyA hl hD hW hControlAssignmentLe hSecondGLe (hT ▸ hLeftXEq) hTotalBoundEq hY hQExponent
+  have hXC : leftX + 2 ≤ totalBound := by
+    have := Nat.le_self_pow (by norm_num : (20 : ℕ) ≠ 0) (leftX + 2); rw [hTotalBoundEq]; omega
+  have hCF : totalBound + 2 ≤ qExponent := by
+    have := Nat.le_self_pow (by norm_num : (100 : ℕ) ≠ 0) (totalBound + 2); rw [hQExponent]; omega
   have hQLe : qExponent + 2 ≤ 2 ^ 2 ^ mainScaleExponent K k L s :=
     (Nat.le_self_pow (pow_ne_zero _ (by norm_num)) _).trans hTop
-  have hG2LeX : G2 ≤ hFixX := by rw [hXAction]; omega
-  have hPowLeX : 2 ^ 2 ^ L ≤ hFixX := by rw [hXAction]; omega
+  have hG2LeX : G2 ≤ leftX := by rw [hLeftXEq]; omega
+  have hPowLeX : 2 ^ 2 ^ L ≤ leftX := by rw [hLeftXEq]; omega
   have hHtNonneg : ∀ y : F, 0 ≤ ht y := fun y =>
       div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have hHeightNonneg : 0 ≤ parameterHeight c := add_nonneg zero_le_one (Finset.sum_nonneg fun g _ => hHtNonneg _)
@@ -278,48 +278,48 @@ theorem small_component : SmallParameterEstimate := by
   obtain ⟨e, he, hFixedDegreeSpec⟩ := hFixedDegree (2 ^ l) D
   obtain ⟨φ, hφ, P, hLengthAux, hSumMul, hPairZero⟩ :=
       hPairConstruction F K k s r D W T (r * (l - auxSize - 4)) typeSize blockSize 𝓛 c x V A J hk hs hK hDT
-    hApproximation hKW hθ hT2 (hBlockSize ▸ Nat.le_add_right _ _)
-            (size_mono29 hSize2 (hBlockSize ▸ Nat.le_add_left _ _)) hHeightBound53 hScaledLeJ hHeightEq7 hno
+    hApproximation hKW hθ hT3 (hBlockSize ▸ Nat.le_add_right _ _)
+            (size_mono29 hParams26 (hBlockSize ▸ Nat.le_add_left _ _)) hHeightBound53 hScaledLeJ hHeightEq7 hno
   rw [← hG2Eq] at hSumMul
   obtain ⟨z₀, a₀, b₀, hzx, hAdmissible, hUnitAux, hUnitBound, hrel, hinf, hfin, horder⟩ := hPairZero e
   replace he : e ≤ controlBound := by rw [hControlBound2]; exact he
-  obtain ⟨ι, hι, 𝒜, hFamilyAux, h𝒜, hFamilySpec, hPowUpper⟩ := hPlain s r D W T (r * (l - auxSize - 4)) e G2 hFixX φ P 𝓛
-    (parameter_size_mono hSumMul hG2LeX) (size_mono29 hSize2 hPowLeX) (by rw [hXAction]; omega)
-  obtain ⟨len, hlen, weightedColumnBlocks, hBlocksAux, hBlocksSpec⟩ := hFixedDegreeSpec s r W T (r * (l - auxSize - 4)) (2 ^ l) G2 hShiftEq3 φ P
+  obtain ⟨ι, hι, 𝒜, hFamilyAux, h𝒜, hFamilySpec, hPowUpper⟩ := hPlain s r D W T (r * (l - auxSize - 4)) e G2 leftX φ P 𝓛
+    (parameter_size_mono hSumMul hG2LeX) (size_mono29 hParams26 hPowLeX) (by rw [hLeftXEq]; omega)
+  obtain ⟨len, hlen, weightedColumnBlocks, hBlocksAux, hBlocksSpec⟩ := hFixedDegreeSpec s r W T (r * (l - auxSize - 4)) (2 ^ l) G2 totalBound φ P
     (parameter_size_mono hSumMul (by omega)) hDT hB (by
-      beta_reduce; rw [← hControlBound2]; have := Nat.le_self_pow (by norm_num : (20 : ℕ) ≠ 0) (hFixX + 2); omega)
+      beta_reduce; rw [← hControlBound2]; have := Nat.le_self_pow (by norm_num : (20 : ℕ) ≠ 0) (leftX + 2); omega)
 
-  have hSubstTotalDegree : ∀ {R : Type} [CommRing R] (c' : 𝓛.γ → R) (i : Fin r),
+  have hParamAtIndex : ∀ {R : Type} [CommRing R] (c' : 𝓛.γ → R) (i : Fin r),
       (subst c' (𝓛.ρ i)).totalDegree ≤ 2 ^ 2 ^ L :=
-    fun c' i => (total_degree_subst_le c' _).trans (hSize2.2.2 i).1
+    fun c' i => (total_degree_subst_le c' _).trans (hParams26.2.2 i).1
   have hCA : ∀ (p : ℕ) [Fact p.Prime], qExponent < p → ∀ c', 𝒜.HasWittStageChain p (2 ^ l + 1) qExponent len weightedColumnBlocks c' := by
     intro p _ hp c' S _ _ hSAlg E
     dsimp only
     intro hE
-    have hOffsetLtP : hShiftEq3 < p := by omega
+    have hOffsetLtP : totalBound < p := by omega
     obtain ⟨z, hzWitness, hzAux, hzBound, hzSpec, hVanish, hRhoBound⟩ :=
       hFamilySpec (WittVector p S) (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S)
           (c' g)) hSAlg E hE
-    obtain ⟨Q, hQa, hQAux2, hQAux⟩ := hAuxiliaryPolynomials p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (Fin s) (Fin r)
+    obtain ⟨Q, hQa, hQSpec, hQAux⟩ := hAuxiliaryPolynomials p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (Fin s) (Fin r)
         (fun i => subst c' (𝓛.ρ i)) K (2 ^ L)
-      l auxSize (2 ^ l) (by simpa using hr) (by simpa using hK) (fun i => hSubstTotalDegree c' i)
-          (by omega) le_rfl general_type_specialization_of_inputs hDegreeAux19
-    rw [Fintype.card_fin, ← hW] at hQa hQAux2
+      l auxSize (2 ^ l) (by simpa using hr) (by simpa using hK) (fun i => hParamAtIndex c' i)
+          (by omega) le_rfl hSpecialization hDegreeAux
+    rw [Fintype.card_fin, ← hW] at hQa hQSpec
     rw [← hD] at hQa
     have hTSub : T - 1 = l + K * (10 * K + 15 + auxSize) := by omega
-    have hq : ∀ a, (∃ A : MvPolynomial (𝓛.γ ⊕ ι) ℤ, A.totalDegree ≤ (hFixX + 2) ^ 20 ∧
+    have hq : ∀ a, (∃ A : MvPolynomial (𝓛.γ ⊕ ι) ℤ, A.totalDegree ≤ (leftX + 2) ^ 20 ∧
         a = E * evalParamsVars (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg A) →
-        WittWeightBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (2 ^ l + 1) (fun o : Option ι => o.elim E hSAlg) (hShiftEq3 : ℝ) a := by
+        WittWeightBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (2 ^ l + 1) (fun o : Option ι => o.elim E hSAlg) (totalBound : ℝ) a := by
       rintro a ⟨A', hA', rfl⟩
-      exact witt_span_bound_mono hSpan4 (witt_span_bound_mul_eval hSpan4 p _ _ c' hSAlg E A') (by omega)
+      exact witt_span_bound_mono hSpan (witt_span_bound_mul_eval hSpan p _ _ c' hSAlg E A') (by omega)
     have hEvalEq : evalWittPolynomial p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) z.x (jacobianDet9 fun i => subst c' (𝓛.ρ i)) =
         eval z.x (jacobianDet9 fun i => subst
             (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g))
           (𝓛.ρ i)) := by
       simp only [evalWittPolynomial, coe_eval₂Hom, eval₂_eq_eval_map, map_polynomial_system, map_subst2]
     have hc := hBlocksSpec p hOffsetLtP (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S (Option ι) (fun i => subst c' (𝓛.ρ i)) Q z
-      (fun o : Option ι => o.elim E hSAlg) (fun i => (hSubstTotalDegree c' i).trans (by omega)) hQa
-      (polynomial_weight_bound_mono hQAux2 (by omega)) (by rw [hTSub]; exact hQAux) hzWitness
+      (fun o : Option ι => o.elim E hSAlg) (fun i => (hParamAtIndex c' i).trans (by omega)) hQa
+      (polynomial_weight_bound_mono hQSpec (by omega)) (by rw [hTSub]; exact hQAux) hzWitness
       (energy_bound_with_mono (fun a ⟨h1, a', h2, h3⟩ => ⟨hq a h1, a', h2, hq a' h3⟩) hzAux)
       (by obtain ⟨h1, a', h2, h3⟩ := hzBound; rw [hEvalEq]; exact ⟨hq _ h1, a', h2, hq _ h3⟩)
       (coordinate_bound_with_mono hq hzSpec) qExponent (by omega)
@@ -329,25 +329,25 @@ theorem small_component : SmallParameterEstimate := by
             (𝒜.ρ i) := by
       funext i; simp only [map_subst2]; exact hRhoBound i
     have hVanishFst := fun j f => (hVanish j f).1
-    have hBetaLower : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
+    have hEvalScaledByE : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
         E * evalParamsVars (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg
             (𝒜.z j f i) :=
       fun j f => funext (hVanish j f).2
     rw [e1] at hc
-    simp only [hVanishFst, hBetaLower] at hc
+    simp only [hVanishFst, hEvalScaledByE] at hc
     simpa only [add_tsub_cancel_right] using hc
 
   rw [← hG2Eq] at hAdmissible hUnitBound
   obtain ⟨t, htBound, hD0, hValBetaLt, htAux⟩ := hPowUpper F c z₀ (fun a => ht a ≤ (G2 : ℝ) * J) hAdmissible hUnitAux
-    (by rw [hzx]; simpa [MvPolynomial.coe_aeval_eq_eval] using hHeightBound53.hRoots) hUnitBound
+    (by rw [hzx]; simpa [MvPolynomial.coe_aeval_eq_eval] using hHeightBound53.hJacobianNe2) hUnitBound
   have hSizeSum : 2 ^ l + 1 + len + card ι + card (Fin r × Option (Fin s)) +
       card (Option (Fin (s + 1))) * (card φ + 1) * (card (SystemVarIndex s r) + 1) ≤ Y := by
     have := combined_size_le hK hY hlen hFamilyAux hLengthAux (index_card_add_one_le (s := s) (r := r) hK)
     simpa only [Fintype.card_prod, Fintype.card_option, Fintype.card_fin] using this
   have hG2LeQ : (G2 : ℝ) ≤ qExponent := by exact_mod_cast (by omega : G2 ≤ qExponent)
-  refine hChain7 𝓛.γ ι (SystemVarIndex s r) φ (Option (Fin (s + 1))) (Fin r × Option (Fin s)) 𝒜
+  refine hChain 𝓛.γ ι (SystemVarIndex s r) φ (Option (Fin (s + 1))) (Fin r × Option (Fin s)) 𝒜
       (2 ^ l + 1) len Y qExponent weightedColumnBlocks
-    (Nat.succ_pos _) hSizeSum (by omega) (by have := hSize2.1; omega)
+    (Nat.succ_pos _) hSizeSum (by omega) (by have := hParams26.1; omega)
         (auxiliary_polynomial_size_mono h𝒜 (by omega)) hCA F J c t
     (fun _ => a₀) (fun _ => b₀) ?_ (fun i =>
         (htBound i).trans (mul_le_mul_of_nonneg_right hG2LeQ hJNonneg)) hD0 ?_
@@ -366,9 +366,9 @@ theorem small_component : SmallParameterEstimate := by
   · intro j w i; rw [(hValBetaLt j _).2 i]; exact hinf j w i
   · intro j w i; rw [(hValBetaLt j _).2 i]; exact hfin j w i
   · intro i _
-    have hFun : (fun f => evalParamsVars c t (𝒜.β (weightedColumnBlocks i) f) / evalParamsVars c t 𝒜.D) = z₀.β (weightedColumnBlocks i) :=
+    have hEvalDivEqBeta : (fun f => evalParamsVars c t (𝒜.β (weightedColumnBlocks i) f) / evalParamsVars c t 𝒜.D) = z₀.β (weightedColumnBlocks i) :=
         funext fun f => (hValBetaLt _ f).1
-    rw [hFun]
+    rw [hEvalDivEqBeta]
     exact horder (weightedColumnBlocks i) fun j' h => hBlocksAux i j' h
 
 end ArithmeticCore.FixedDegree2
@@ -403,11 +403,11 @@ private lemma arith_bound_two_pow (m d k : ℕ) (hm : 1 ≤ m) :
     rw [pow_succ]; omega
   have e2 : (d + 11) ^ k ≤ 2 ^ (k * (d + 11)) :=
     (Nat.pow_le_pow_left Nat.lt_two_pow_self.le _).trans_eq (pow_mul' 2 k (d + 11)).symm
-  have e3 : d + 3 ≤ 2 ^ (d + 11) :=
+  have hDLePow : d + 3 ≤ 2 ^ (d + 11) :=
     le_trans (by omega) (Nat.lt_two_pow_self (n := d + 11)).le
   calc (2 ^ m + 2) * ((d + 11) ^ k * (d + 3))
       ≤ 2 ^ (m + 1) * (2 ^ (k * (d + 11)) * 2 ^ (d + 11)) :=
-        Nat.mul_le_mul e1 (Nat.mul_le_mul e2 e3)
+        Nat.mul_le_mul e1 (Nat.mul_le_mul e2 hDLePow)
     _ = 2 ^ (m + 1 + k * (d + 11) + (d + 11)) := by
         rw [← pow_add, ← pow_add]; congr 1; omega
     _ ≤ 2 ^ (m + (k + 2) * (d + 11)) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
@@ -426,7 +426,7 @@ theorem iteration_size_upper_bound : DescentLevelBoundFromGrowth := by
   have h1 := add_two_le_four_mul_pow _ _ _ _ (iteration_size_le_power hF d L) hB (hX 1458)
   have h4 : 4 * 2 ^ 2 ^ (L + 8 * (d + 3)) = 2 ^ (2 ^ (L + 8 * (d + 3)) + 2) := by
     rw [pow_add]; ring
-  have hGapLe : L + 8 * (d + 3) + (1458 + 2) * (d + 11) = L + descentLevelIncrement d := by
+  have hSumEq : L + 8 * (d + 3) + (1458 + 2) * (d + 11) = L + descentLevelIncrement d := by
     simp only [descentLevelIncrement]; omega
   calc (descentProjectiveBound d L + 2) ^ (d + 3)
       ≤ ((4 * 2 ^ 2 ^ (L + 8 * (d + 3))) ^ ((d + 11) ^ 1458)) ^ (d + 3) :=
@@ -435,7 +435,7 @@ theorem iteration_size_upper_bound : DescentLevelBoundFromGrowth := by
         rw [h4, ← pow_mul, ← pow_mul]
     _ ≤ 2 ^ 2 ^ (L + 8 * (d + 3) + (1458 + 2) * (d + 11)) :=
         Nat.pow_le_pow_right (by norm_num) (arith_bound_two_pow _ d 1458 (by omega))
-    _ = 2 ^ 2 ^ (L + descentLevelIncrement d) := by rw [hGapLe]
+    _ = 2 ^ 2 ^ (L + descentLevelIncrement d) := by rw [hSumEq]
 
 end ArithmeticCore.FixedDegree2
 
@@ -462,22 +462,22 @@ private theorem height_add_scaled_le (g d : ℕ) {h : ℝ} (hh : 0 ≤ h) :
   rw [pow_succ]
   nlinarith [mul_le_mul_of_nonneg_right h1 hh]
 
-private theorem double_exp_le_iteration_size (hComp2 : ProjectiveBoundDominatesInput) (d L : ℕ) : 2 ^ 2 ^ L ≤ descentProjectiveBound d L :=
+private theorem double_exp_le_iteration_size (hGrowth73 : ProjectiveBoundDominatesInput) (d L : ℕ) : 2 ^ 2 ^ L ≤ descentProjectiveBound d L :=
   (Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega))).trans
-    (hComp2 d _)
+    (hGrowth73 d _)
 
 end HeightIterationEstimate
 
 open HeightIterationEstimate in
 theorem height_iteration_component : HeightIterationEstimate := by
-  intro _ hnext hCompare2 hComp2 hDegTau hmono k F _ _ _ _ _ d n L s x₀ 𝓛 c hd h0 h1 hs hsize hCoeffCondition2 hL
+  intro _ hnext hStepAux hGrowth73 hCompAux hmono k F _ _ _ _ _ d n L s x₀ 𝓛 c hd h0 h1 hs hsize hSizeAux hL
       hErrorBound3 hPhiAux2
   have hrel : HasBoundedRelation (descentProjectiveBound d L) (descentProjectiveBound d L * parameterHeight c)
       (lmulCharpolyCoeffs k d x₀ ∘ 𝓛.e) :=
-    hCompare2 k F d n L x₀ 𝓛 c hd h0 h1 hsize hCoeffCondition2 (by omega) hL hErrorBound3 hPhiAux2
+    hStepAux k F d n L x₀ 𝓛 c hd h0 h1 hsize hSizeAux (by omega) hL hErrorBound3 hPhiAux2
   obtain ⟨hNextSize, c', hsz', hst', hs', hHeightEq7⟩ :=
-    hnext k d _ 𝓛 c _ _ (hmono _ _ 𝓛 _ _ (double_exp_le_iteration_size hComp2 d L) hsize) hCoeffCondition2 hrel
-  refine ⟨hNextSize, c', by omega, hmono _ _ hNextSize _ _ (hDegTau d L) hsz', hst', ?_⟩
+    hnext k d _ 𝓛 c _ _ (hmono _ _ 𝓛 _ _ (double_exp_le_iteration_size hGrowth73 d L) hsize) hSizeAux hrel
+  refine ⟨hNextSize, c', by omega, hmono _ _ hNextSize _ _ (hCompAux d L) hsz', hst', ?_⟩
   exact hHeightEq7.trans (height_add_scaled_le _ d (family_height_nonneg c))
 
 end ArithmeticCore.FixedDegree2

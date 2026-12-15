@@ -1,0 +1,32 @@
+/- Reading edition
+Combines the auxiliary arithmetic and Witt polynomial estimates to establish the integer
+vanishing reduction with the prescribed size function.
+-/
+
+import P.Arithmetic.I.IntegerVanishingReductionAssemblyPart2
+import P.Arithmetic.D.DimensionGainSubmoduleInequalitiesPart2
+import P.Arithmetic.W.WittConstraintDimensionGainPart2
+import P.Arithmetic.T.TranslatedFiltrationCongruencePart2
+import P.Arithmetic.V.VanishingPolynomialFinitenessArgumentPart2
+import P.Arithmetic.T.TowerConstantNumericalBoundsPart2
+import P.Arithmetic.S.StageExpressionAtomCountAndValidityPart2
+import P.Arithmetic.W.WeightSelectionInequalitiesPart2
+import P.Arithmetic.C.ConstantTupleHeightEstimatesPart2
+import P.Arithmetic.I.IntegerPolynomialEvaluationHeightPart3
+import P.Arithmetic.M.MonomialSupportSpanAssemblyPart2
+import P.Arithmetic.C.ConstantSizeWeightEstimatesPart2
+import P.Arithmetic.W.WittSubstitutionWeightBoundsPart2
+import P.Arithmetic.T.TranslatedWittPowerMembershipPart2
+import P.Arithmetic.C.ConstantTupleWittFiltrationBoundsPart2
+import P.Arithmetic.R.RelativeDimensionGainStageEstimatesPart2
+import P.Arithmetic.N.NullStageVanishingAssemblyPart2
+import P.Arithmetic.D.DefectSubstitutionWeightFiltrationsPart2
+
+namespace ArithmeticCore.ConstantTuple2
+
+theorem integer_reduction_of_y_estimate (h : RelationMonomialMembership) : IntegerVanishingReduction importedConstantSizeC :=
+  integer_reduction_of_aux_estimates pre_finiteness_statement_holds translation_length_lower_bound translated_monotone_statement_holds finiteness_statement_holds (constraint_size_statement_holds constant_statement_holds) weight_selection_statement_holds constant_tuple_valuation integer_polynomial_eval_height_bound final_assembly_holds weighted_rule_statement_holds copied_substitution_weight_bounds h frobenius_power_statement_holds constant_tuple_expression_membership hQPowBound2 vanishing_statement_holds constant_statement_holds
+
+theorem integer_vanishing_reduction : IntegerVanishingReduction importedConstantSizeC := integer_reduction_of_y_estimate substitution_statement_holds
+
+end ArithmeticCore.ConstantTuple2

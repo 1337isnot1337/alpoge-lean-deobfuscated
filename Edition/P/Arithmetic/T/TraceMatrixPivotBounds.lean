@@ -59,17 +59,17 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
     (hB : v z * s.scaledTraceBound Q ≤ B * lam ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩) :
     ∃ T : TraceMatrixPattern s, C.InfinitePlaceMatrixBounds f T (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33) z pivot v B := by
   classical
-  have hfMem4 : ∀ i, f i ∈ X.indexedComponent i.1.1 := fun i => by
+  have hfMem : ∀ i, f i ∈ X.indexedComponent i.1.1 := fun i => by
     rw [← (hf i.1).span_eq]
     exact Submodule.subset_span ⟨i.2, rfl⟩
   obtain ⟨c, γ, i, M, hc, hM, hMb⟩ := FrameSystem.exists_inverse_monomial_matrix (C.pluricanonical_frame_bounds hT 4)
     (hf (PluricanonicalIndex.four2 s.σ.g s.σ.two_le)) (v := v) (t := fun a => t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩)
     (fun a => hScalarCondition _) (fun a => ht' _)
-  obtain ⟨T, hTi, hDegreeEstimate, hTLe4, hCountBound, hTEstimate3, hETBound⟩ := TraceMatrixPattern.exists_pattern_of_exponents (s := s) true false
+  obtain ⟨T, hTi, hDegreeEstimate, hTLe, hCountBound, hTEstimate3, hETBound⟩ := TraceMatrixPattern.exists_pattern_of_exponents (s := s) true false
     (L := selectedBranchLines (C.infinitePlaceQuadruples v)) (c := c) (fun l => (hc l).1) (fun l => (hc l).2.1)
     (i := i) (fun l => (hc l).2.2.trans s.nodeErrorBound_bounds.1)
   refine ⟨T, ⟨hTi, fun η hη c' => ?_, ?_⟩⟩
-  · rw [hTLe4] at hη
+  · rw [hTLe] at hη
     have hr : (1 : ℝ) ≤ ((s.β.r : ℝ) + 2) ^ s.β.r := one_le_pow₀ (by linarith [(Nat.cast_nonneg s.β.r : (0 : ℝ) ≤ s.β.r)])
     rcases c' with j | b
     · have hScaled8 : v (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (.inl j)) * lam j ≤ 1 := by
@@ -94,7 +94,7 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
   · have hScaled8 : ∀ a, T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (s.pivotBasisIndex a) =
         (t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩)⁻¹ := fun a => by
       simp [TraceMatrixPattern.scale_transfer_props, hTi, PluricanonicalIndex.four2]
-    have hMapEq2 : (Matrix.of fun l a => ((C.eventual_base_mem (T.line l)).tracePoly
+    have hMatrixEq : (Matrix.of fun l a => ((C.eventual_base_mem (T.line l)).tracePoly
         ((C.eventual_base_mem (T.line l)).triv 4 (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
           ∏ c', (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 c' • C.extendedFrameValues f (T.line l) c') ^ (T.to_exp_poly l c' : ℕ))).coeff
             (T.index l)) =
@@ -106,8 +106,8 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
       rw [hETBound X.K (fun c' => T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 c' • C.extendedFrameValues f (T.line l) c') l, hTEstimate3 l, hCountBound]
       simp only [hScaled8, Frame.trivializedProductTraceCoeff, ChartFrameData.extendedFrameValues, map_smul]
       rfl
-    obtain ⟨N, hN, hNM⟩ := C.exists_inverse_traceCoefficientMatrix hfMem4 T
-      (fun a => by rw [hScaled8]; exact inv_ne_zero (hScalarCondition _)) (hMapEq2 ▸ hM)
+    obtain ⟨N, hN, hNM⟩ := C.exists_inverse_traceCoefficientMatrix hfMem T
+      (fun a => by rw [hScaled8]; exact inv_ne_zero (hScalarCondition _)) (hMatrixEq ▸ hM)
     refine ⟨N, hN, fun j => ?_⟩
     rw [mul_assoc, hNM, map_mul]
     have hd : v (M pivot j) * lam ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩ ≤ s.scaledTraceBound Q := hMb pivot j

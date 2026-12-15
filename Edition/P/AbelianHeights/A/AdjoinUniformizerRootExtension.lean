@@ -23,9 +23,9 @@ variable {L K Ω : Type} [Field L] [Field K] [Algebra L K] [Field Ω] [Algebra K
 
 private theorem natDegree_minpoly_le_of_algebraically_closed (hK : ∀ x : K, IsAlgebraic L x → x ∈ Set.range (algebraMap L K))
     {α : Ω} (hα : IsIntegral L α) : (minpoly L α).natDegree ≤ (minpoly K α).natDegree := by
-  have hAlphaProp : IsIntegral K α := hα.tower_top
+  have hIsIntegral : IsIntegral K α := hα.tower_top
   have hl := integralClosure.mem_lifts_of_monic_of_dvd_map K (minpoly.monic hα)
-    (minpoly.monic hAlphaProp) (minpoly.dvd_map_of_isScalarTower L K α)
+    (minpoly.monic hIsIntegral) (minpoly.dvd_map_of_isScalarTower L K α)
   have hl' : minpoly K α ∈ lifts (algebraMap L K) := by
     rw [lifts_iff_coeff_lifts] at hl ⊢
     intro n
@@ -37,10 +37,10 @@ private theorem natDegree_minpoly_le_of_algebraically_closed (hK : ∀ x : K, Is
   have hQNeZero : q ≠ 0 := by
     rintro rfl
     rw [Polynomial.map_zero] at hq
-    exact minpoly.ne_zero hAlphaProp hq.symm
-  have hAeval : aeval α q = 0 := by
+    exact minpoly.ne_zero hIsIntegral hq.symm
+  have hAevalZero : aeval α q = 0 := by
     rw [← aeval_map_algebraMap K, hq, minpoly.aeval]
-  calc (minpoly L α).natDegree ≤ q.natDegree := natDegree_le_of_dvd (minpoly.dvd L α hAeval) hQNeZero
+  calc (minpoly L α).natDegree ≤ q.natDegree := natDegree_le_of_dvd (minpoly.dvd L α hAevalZero) hQNeZero
     _ = (minpoly K α).natDegree := by
       rw [← hq, natDegree_map_eq_of_injective (algebraMap L K).injective]
 
@@ -64,7 +64,7 @@ private theorem exists_sum_repr_adjoin (E : IntermediateField L Ω) [FiniteDimen
   have halg : ∀ z ∈ (E : Set Ω), IsAlgebraic K z := fun z hz =>
     (((IsIntegral.of_finite L (⟨z, hz⟩ : E)).map E.val).tower_top (A := K)).isAlgebraic
   have hT := IntermediateField.adjoin_toSubalgebra_of_isAlgebraic halg
-  have hxScale : x ∈ IntermediateField.adjoin K (E : Set Ω) := by
+  have hMemAdjoin : x ∈ IntermediateField.adjoin K (E : Set Ω) := by
     induction hx using IntermediateField.adjoin_induction with
     | mem z hz =>
       obtain ⟨y, rfl⟩ := hz
@@ -75,7 +75,7 @@ private theorem exists_sum_repr_adjoin (E : IntermediateField L Ω) [FiniteDimen
     | mul _ _ _ _ h₁ h₂ => exact mul_mem h₁ h₂
   have hxA : x ∈ Subalgebra.toSubmodule (Algebra.adjoin K (E : Set Ω)) := by
     rw [← hT]
-    exact hxScale
+    exact hMemAdjoin
   have hsub : (Submonoid.closure (E : Set Ω) : Set Ω) ⊆ E := fun z hz => by
     induction hz using Submonoid.closure_induction with
     | mem z h => exact h
@@ -94,9 +94,9 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
   intro L K _ _ _ _ w N hN hK
   classical
   obtain ⟨π, hπ⟩ := w.valuation_exists_uniformizer L
-  have hPiNeZero : π ≠ 0 := by
+  have hPiNe : π ≠ 0 := by
     rintro rfl; rw [map_zero] at hπ; exact WithZero.exp_ne_zero hπ.symm
-  have hPiValue : w.valuation L π < 1 := by
+  have hPiLt : w.valuation L π < 1 := by
     rw [hπ, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
   have hValLeUniformizer : ∀ c : L, w.valuation L c < 1 → w.valuation L c ≤ w.valuation L π := by
     intro c hc
@@ -114,17 +114,17 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap L E).injective
   haveI : FiniteDimensional ℚ E := Module.Finite.trans L E
   haveI : NumberField E := ⟨⟩
-  let adjoinedField := IntermediateField.adjoin E (Set.range (algebraMap K Ω))
-  let φ : K →+* adjoinedField := (algebraMap K Ω).codRestrict adjoinedField (fun y => IntermediateField.subset_adjoin _ _ ⟨y, rfl⟩)
-  have hsum : ∀ x : adjoinedField, ∃ (n : ℕ) (e : Fin n → E) (y : Fin n → K),
-      x = ∑ i, algebraMap E adjoinedField (e i) * φ (y i) := by
+  let adjoinField := IntermediateField.adjoin E (Set.range (algebraMap K Ω))
+  let φ : K →+* adjoinField := (algebraMap K Ω).codRestrict adjoinField (fun y => IntermediateField.subset_adjoin _ _ ⟨y, rfl⟩)
+  have hsum : ∀ x : adjoinField, ∃ (n : ℕ) (e : Fin n → E) (y : Fin n → K),
+      x = ∑ i, algebraMap E adjoinField (e i) * φ (y i) := by
     intro x
     obtain ⟨n, e, y, h⟩ := exists_sum_repr_adjoin E x.2
     refine ⟨n, e, y, Subtype.ext ?_⟩
     rw [h]
     push_cast
     rfl
-  have hcomp : IsCompositum2 (algebraMap L E) (algebraMap L K) (algebraMap E adjoinedField) φ := by
+  have hcomp : IsCompositum2 (algebraMap L E) (algebraMap L K) (algebraMap E adjoinField) φ := by
     refine ⟨?_, ?_, ?_⟩
     · ext l
       show algebraMap K Ω (algebraMap L K l) = ((algebraMap L E l : E) : Ω)
@@ -132,14 +132,14 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
       rfl
     · rw [toAlgebra_algebraMap, toAlgebra_algebraMap]
       intro n x hx
-      exact LinearIndependent.of_comp adjoinedField.val.toLinearMap
+      exact LinearIndependent.of_comp adjoinField.val.toLinearMap
         ((linearDisjoint_of_relAlgClosed hK E).linearIndependent_right' hx)
     · rw [eq_top_iff]
       intro x _
       obtain ⟨n, e, y, rfl⟩ := hsum x
       exact sum_mem fun i _ => mul_mem (Subfield.subset_closure (Or.inl ⟨_, rfl⟩))
         (Subfield.subset_closure (Or.inr ⟨_, rfl⟩))
-  letI : Algebra K adjoinedField := φ.toAlgebra
+  letI : Algebra K adjoinField := φ.toAlgebra
   haveI : w.asIdeal.IsMaximal := w.isMaximal
   obtain ⟨Q, hQMaximal, hQLiesOver⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 E) w.asIdeal
   have hQNeBot : Q ≠ ⊥ := by
@@ -155,12 +155,12 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
       (Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver w'.asIdeal w.ne_bot)
   let t : E := ⟨α, IntermediateField.mem_adjoin_simple_self L α⟩
   have ht : t ^ N = algebraMap L E π := Subtype.ext (by rw [SubmonoidClass.coe_pow]; exact hα)
-  set t' : adjoinedField := algebraMap E adjoinedField t with ht'
-  have hAevalMap : ∀ p : L[X], ((aeval t' (p.map (algebraMap L K)) : adjoinedField) : Ω) = aeval α p := by
+  set t' : adjoinField := algebraMap E adjoinField t with ht'
+  have hAevalMap : ∀ p : L[X], ((aeval t' (p.map (algebraMap L K)) : adjoinField) : Ω) = aeval α p := by
     intro p
     rw [aeval_def, aeval_def]
-    have h1 := Polynomial.hom_eval₂ (p.map (algebraMap L K)) (algebraMap K adjoinedField) (adjoinedField.val : adjoinedField →+* Ω) t'
-    have h2 : (adjoinedField.val : adjoinedField →+* Ω).comp (algebraMap K adjoinedField) = algebraMap K Ω := RingHom.ext fun _ => rfl
+    have h1 := Polynomial.hom_eval₂ (p.map (algebraMap L K)) (algebraMap K adjoinField) (adjoinField.val : adjoinField →+* Ω) t'
+    have h2 : (adjoinField.val : adjoinField →+* Ω).comp (algebraMap K adjoinField) = algebraMap K Ω := RingHom.ext fun _ => rfl
     rw [h2] at h1
     refine h1.trans ?_
     rw [eval₂_map, ← IsScalarTower.algebraMap_eq L K Ω]
@@ -174,14 +174,14 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
     have hmem : ∀ p : L[X], aeval t' (p.map (algebraMap L K)) ∈ IntermediateField.adjoin K {t'} :=
       fun p => IntermediateField.algebra_adjoin_le_adjoin K _ (Polynomial.aeval_mem_adjoin_singleton K t')
     by_cases hs : aeval α s = 0
-    · have he : algebraMap E adjoinedField (e i) = 0 := by
+    · have he : algebraMap E adjoinField (e i) = 0 := by
         apply Subtype.ext
         show ((e i : E) : Ω) = 0
         rw [hrs, hs, div_zero]
       rw [he]
       exact zero_mem _
     · have hB : aeval t' (s.map (algebraMap L K)) ≠ 0 := fun h => hs (by rw [← hAevalMap, h]; rfl)
-      have he : algebraMap E adjoinedField (e i) = aeval t' (r.map (algebraMap L K)) / aeval t' (s.map (algebraMap L K)) := by
+      have he : algebraMap E adjoinField (e i) = aeval t' (r.map (algebraMap L K)) / aeval t' (s.map (algebraMap L K)) := by
         rw [eq_div_iff hB]
         apply Subtype.ext
         rw [MulMemClass.coe_mul, hAevalMap, hAevalMap]
@@ -189,7 +189,7 @@ public theorem adjoin_uniformizer_root_holds : adjoinUniformizerRoot := by
         rw [hrs, div_mul_cancel₀ _ hs]
       rw [he]
       exact div_mem (hmem r) (hmem s)
-  exact ⟨E, adjoinedField, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, w', π, t,
-    hcomp, hValCompat, hPiNeZero, hPiValue, hValLeUniformizer, ht, hgen⟩
+  exact ⟨E, adjoinField, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, w', π, t,
+    hcomp, hValCompat, hPiNe, hPiLt, hValLeUniformizer, ht, hgen⟩
 
 end ArithmeticCore.AbelianHeights2.Neron2.SmoothFrameFromGaussValuation

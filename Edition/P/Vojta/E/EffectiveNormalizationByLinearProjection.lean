@@ -19,10 +19,10 @@ theorem top_homogeneous_component_ne_zero {σ F : Type*} [CommSemiring F] {Q : M
     (hQ : Q ≠ 0) : homogeneousComponent Q.totalDegree Q ≠ 0 := by
   classical
   have hNonzero : Q.support.Nonempty := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hQ)
-  obtain ⟨α, hα, hdeg⟩ := Finset.exists_mem_eq_sup Q.support hNonzero (fun s => s.sum fun _ e => e)
+  obtain ⟨α, hα, hDegLe119⟩ := Finset.exists_mem_eq_sup Q.support hNonzero (fun s => s.sum fun _ e => e)
   intro h
   have := congrArg (fun p : MvPolynomial σ F => p.coeff α) h
-  have hd : α.degree = Q.totalDegree := by rw [totalDegree, hdeg]; rfl
+  have hd : α.degree = Q.totalDegree := by rw [totalDegree, hDegLe119]; rfl
   simp [coeff_homogeneousComponent, hd] at this
   exact (mem_support_iff.mp hα) this
 
@@ -64,7 +64,7 @@ theorem coeff_aeval_linear_eq_homogeneous {F R σ : Type*} [CommSemiring F] [Com
   rw [map_sum, Polynomial.finsetSum_coeff, homogeneousComponent_apply, map_sum, Finset.sum_filter]
   refine Finset.sum_congr rfl fun α hα => ?_
   rw [aeval_monomial, aeval_monomial, Polynomial.algebraMap_apply, Polynomial.coeff_C_mul]
-  have hdeg : α.degree ≤ d := (le_totalDegree hα).trans hd
+  have hDegLe119 : α.degree ≤ d := (le_totalDegree hα).trans hd
   obtain ⟨h1, h2⟩ := linear_prod_degree_and_coeff v hWitness α.support α
   have hsum : ∑ i ∈ α.support, α i = α.degree := rfl
   split_ifs with h
@@ -98,8 +98,8 @@ theorem exists_bounded_pos_nat_eval_ne_zero {F σ : Type*} [Field F] [CharZero F
   · rw [Finset.card_image_of_injective _ Nat.cast_injective, Nat.card_Icc]
     have := (degreeOf_le_totalDegree H i).trans hD
     omega
-  · choose u hu huSpec using fun i => Finset.mem_image.mp (hx i)
-    have : x = fun i => (u i : F) := funext fun i => (huSpec i).symm
+  · choose u hu hCoe6 using fun i => Finset.mem_image.mp (hx i)
+    have : x = fun i => (u i : F) := funext fun i => (hCoe6 i).symm
     subst this
     exact hNonzero u fun i => Finset.mem_Icc.mp (hu i)
 
@@ -119,17 +119,17 @@ theorem is_integral_of_adjoin_integral {F K : Type*} [Field F] [Field K] [Algebr
   exact isIntegral_trans x hT
 
 theorem exists_projection_integral_last {F K : Type*} [Field F] [CharZero F] [Field K] [CharZero K] [Algebra F K] {m : ℕ}
-    (w : Fin (m + 1) → K) (Q : MvPolynomial (Fin (m + 1)) F) (hQ : Q ≠ 0) (hPowNonnegQ : aeval w Q = 0) {D : ℕ}
+    (w : Fin (m + 1) → K) (Q : MvPolynomial (Fin (m + 1)) F) (hQ : Q ≠ 0) (hEvalZero104 : aeval w Q = 0) {D : ℕ}
     (hD : Q.totalDegree ≤ D) : ∃ u : Fin (m + 1) → ℕ, (∀ i, 1 ≤ u i ∧ u i ≤ D + 1) ∧
       IsIntegral (Algebra.adjoin F (Set.range fun j : Fin m =>
         (u (Fin.last m) : K) * w j.castSucc - (u j.castSucc : K) * w (Fin.last m)))
         ((u (Fin.last m) : K)⁻¹ * w (Fin.last m)) := by
   classical
   have hH := top_homogeneous_component_ne_zero hQ
-  have hHAux : (homogeneousComponent Q.totalDegree Q).totalDegree ≤ D := by
+  have hHomogDeg : (homogeneousComponent Q.totalDegree Q).totalDegree ≤ D := by
     rw [(homogeneousComponent_isHomogeneous _ Q).totalDegree hH]
     exact hD
-  obtain ⟨u, hu, hNonzero⟩ := exists_bounded_pos_nat_eval_ne_zero hH hHAux
+  obtain ⟨u, hu, hNonzero⟩ := exists_bounded_pos_nat_eval_ne_zero hH hHomogDeg
   refine ⟨u, hu, ?_⟩
   set S := Algebra.adjoin F (Set.range fun j : Fin m =>
     (u (Fin.last m) : K) * w j.castSucc - (u j.castSucc : K) * w (Fin.last m))
@@ -148,8 +148,7 @@ theorem exists_projection_integral_last {F K : Type*} [Field F] [CharZero F] [Fi
       exact (Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le
     | cast j =>
       simp only [v, Fin.lastCases_castSucc]
-      exact (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans
-          Polynomial.natDegree_X_le))
+      exact (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le))
   have hv1 : (fun i => (v i).coeff 1) = fun i => algebraMap F S (u i : F) := by
     funext i
     induction i using Fin.lastCases with
@@ -169,8 +168,8 @@ theorem exists_projection_integral_last {F K : Type*} [Field F] [CharZero F] [Fi
   have hp0 : Polynomial.aeval x (aeval v Q) = 0 := by
     have := MvPolynomial.comp_aeval_apply (R := F) v ((Polynomial.aeval x).restrictScalars F) Q
     simp only [AlgHom.coe_restrictScalars'] at this
-    rw [this, hvx, hPowNonnegQ]
-  have hdeg : (aeval v Q).natDegree ≤ Q.totalDegree := by
+    rw [this, hvx, hEvalZero104]
+  have hDegLe119 : (aeval v Q).natDegree ≤ Q.totalDegree := by
     rw [← MvPolynomial.aeval_map_algebraMap (A := S)]
     have hm : (map (algebraMap F S) Q).totalDegree ≤ Q.totalDegree := Finset.sup_mono (support_map_subset _ _)
     have h := MvPolynomial.aeval_natDegree_le (map (algebraMap F S) Q) hm v hWitness
@@ -182,7 +181,7 @@ theorem exists_projection_integral_last {F K : Type*} [Field F] [CharZero F] [Fi
   set e := eval (fun i => (u i : F)) (homogeneousComponent Q.totalDegree Q)
   refine ⟨Polynomial.C (algebraMap F S e⁻¹) * aeval v Q, ?_, ?_⟩
   · refine Polynomial.monic_of_natDegree_le_of_coeff_eq_one _
-      (Polynomial.natDegree_C_mul_le _ _ |>.trans hdeg) ?_
+      (Polynomial.natDegree_C_mul_le _ _ |>.trans hDegLe119) ?_
     rw [Polynomial.coeff_C_mul, hcoeff, ← map_mul, inv_mul_cancel₀ hNonzero, map_one]
   · rw [← Polynomial.aeval_def, map_mul, hp0, mul_zero]
 
@@ -193,8 +192,7 @@ theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g
   obtain ⟨H, hH, ⟨hd, hs⟩, he⟩ := hx
   exact ⟨H, hH, ⟨hd.trans h, hs.trans (Nat.pow_le_pow_right two_pos h)⟩, he⟩
 
-theorem graded_family_mono5 (E : IndependentParameterField) {g g' : ℕ} (h : g ≤ g') {ι : Type} [Fintype ι] {w : ι →
-    E.K} (hw : E.StructuralData g w) :
+theorem graded_family_mono5 (E : IndependentParameterField) {g g' : ℕ} (h : g ≤ g') {ι : Type} [Fintype ι] {w : ι → E.K} (hw : E.StructuralData g w) :
     E.StructuralData g' w :=
   ⟨hw.1.trans h, hw.2.1.trans h, fun l => alg_of_size_mono2 h (hw.2.2 l)⟩
 
@@ -204,16 +202,15 @@ theorem self_le_growth8 (hG : Good G) (b : ℕ) : b ≤ G b :=
 theorem growth_iterate_mono10 (hG : Good G) {i j : ℕ} (hij : i ≤ j) (b : ℕ) : G^[i] b ≤ G^[j] b :=
   Function.monotone_iterate_of_id_le (fun b => self_le_growth8 hG b) hij b
 
-theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : IndependentParameterField) {h :
-    ℕ} {a b : E.K} (ha : AlgOfSize2 h E.y a)
+theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : IndependentParameterField) {h : ℕ} {a b : E.K} (ha : AlgOfSize2 h E.y a)
     (hb : AlgOfSize2 h E.y b) {t s : ℕ} (ht : t ≤ 2 ^ G h) (hs : s ≤ 2 ^ G h) :
     AlgOfSize2 (G^[4] h) E.y ((t : E.K) * a - (s : E.K) * b) := by
   have h1 := self_le_growth8 hG h
   have h2 := h1.trans (self_le_growth8 hG (G h))
   have hab := hA E (G h) _ _ (alg_of_size_mono2 h1 ha) (alg_of_size_mono2 h1 hb)
-  have height_bound_of_offdiag := hab.2.2.2.2.2 (t : ℤ) (by simpa using ht)
+  have hCoeffT := hab.2.2.2.2.2 (t : ℤ) (by simpa using ht)
   have cs := hab.2.2.2.2.2 (-(s : ℤ)) (by simpa using hs)
-  have p1 := (hA E (G (G h)) _ _ height_bound_of_offdiag (alg_of_size_mono2 h2 ha)).2.1
+  have p1 := (hA E (G (G h)) _ _ hCoeffT (alg_of_size_mono2 h2 ha)).2.1
   have p2 := (hA E (G (G h)) _ _ cs (alg_of_size_mono2 h2 hb)).2.1
   have hsum := (hA E (G (G (G h))) _ _ p1 p2).1
   have heq : ((t : ℤ) : E.K) * a + ((-(s : ℤ) : ℤ) : E.K) * b = (t : E.K) * a - (s : E.K) * b := by
@@ -222,8 +219,7 @@ theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : 
   rw [heq] at hsum
   exact hsum
 
-theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type} (c : γ → E.K) {m h h' :
-    ℕ} (hh : h ≤ h') (w : Fin m → E.K)
+theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type} (c : γ → E.K) {m h h' : ℕ} (hh : h ≤ h') (w : Fin m → E.K)
     (hw : ∀ j, AlgOfSize2 h E.y (w j)) (hi : AlgebraicIndependent (gen c) w) :
     ∃ (r : ℕ) (ℓ : Fin r → Fin m → ℤ), r ≤ m ∧ (∀ k, AlgOfSize2 h' E.y (∑ j, ℓ k j * w j)) ∧
       AlgebraicIndependent (gen c) (fun k => ∑ j, ℓ k j * w j) ∧
@@ -240,8 +236,7 @@ theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type
   exact ⟨fun k => alg_of_size_mono2 hh (hw k), hi, fun j =>
     isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range w)) (x := ⟨w j, Algebra.subset_adjoin ⟨j, rfl⟩⟩)⟩
 
-theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSizeBounds G) (hD :
-    RelativeSimpleRelationBound G) (E : IndependentParameterField) {γ : Type} [Fintype γ]
+theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSizeBounds G) (hD : RelativeSimpleRelationBound G) (E : IndependentParameterField) {γ : Type} [Fintype γ]
     (c : γ → E.K) : ∀ (m h : ℕ) (w : Fin m → E.K), E.StructuralData h c → m ≤ h → (∀ j, AlgOfSize2 h E.y (w j)) →
       ∃ (r : ℕ) (ℓ : Fin r → Fin m → ℤ), r ≤ m ∧ (∀ k, AlgOfSize2 (G^[4 * m] h) E.y (∑ j, ℓ k j * w j)) ∧
         AlgebraicIndependent (gen c) (fun k => ∑ j, ℓ k j * w j) ∧
@@ -258,7 +253,7 @@ theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSize
     · exact normalization_of_independent2 E c (growth_iterate_mono10 hG (Nat.zero_le _) h) w hw hi
     obtain ⟨P, hPb, hP0, i, hPi⟩ := hD E h γ (Fin (m + 1)) c w hc ⟨hc.1, by simpa using hm, hw⟩ hi
     let a : γ → gen c := fun k => ⟨c k, IntermediateField.subset_adjoin _ _ ⟨k, rfl⟩⟩
-    have hRealization : ∀ P' : MvPolynomial (γ ⊕ Fin (m + 1)) ℤ,
+    have hTotalDeg : ∀ P' : MvPolynomial (γ ⊕ Fin (m + 1)) ℤ,
         aeval w (aeval (Sum.elim (fun k => C (a k)) X) P' : MvPolynomial (Fin (m + 1)) (gen c)) =
           aeval (Sum.elim c w) P' := by
       intro P'
@@ -270,24 +265,24 @@ theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSize
       funext s
       cases s <;> simp [a]
     set Q : MvPolynomial (Fin (m + 1)) (gen c) := aeval (Sum.elim (fun k => C (a k)) X) P with hQDef
-    have hPowNonnegQ : aeval w Q = 0 := by rw [hRealization, hP0]
+    have hEvalZero104 : aeval w Q = 0 := by rw [hTotalDeg, hP0]
     have hQ : Q ≠ 0 := by
       intro h0
       apply hPi
-      rw [← hRealization, ← pderiv_aeval_sum_elim_C_X, ← hQDef, h0, map_zero, map_zero]
-    have hQAux : Q.totalDegree ≤ G h :=
+      rw [← hTotalDeg, ← pderiv_aeval_sum_elim_C_X, ← hQDef, h0, map_zero, map_zero]
+    have hQDeg : Q.totalDegree ≤ G h :=
       (total_degree_aeval_le_of_degree_le_one4 _ (fun s => by cases s <;> simp) P).trans hPb.1
-    obtain ⟨u, hu, hint⟩ := exists_projection_integral_last w Q hQ hPowNonnegQ hQAux
+    obtain ⟨u, hu, hint⟩ := exists_projection_integral_last w Q hQ hEvalZero104 hQDeg
     set t := u (Fin.last m)
     let w' : Fin m → E.K := fun j => (t : E.K) * w j.castSucc - (u j.castSucc : E.K) * w (Fin.last m)
     have h2 : G h + 1 ≤ 2 ^ G h := Nat.lt_two_pow_self
     have hw' : ∀ j, AlgOfSize2 (G^[4] h) E.y (w' j) := fun j =>
       alg_of_size_scaled_sub hG hA E (hw _) (hw _) ((hu _).2.trans h2) ((hu _).2.trans h2)
     have h4 : h ≤ G^[4] h := growth_iterate_mono10 hG (Nat.zero_le 4) h
-    obtain ⟨r, scaledForm, hr, hAtomCount2, hind, hint'⟩ := ih (G^[4] h) w' (graded_family_mono5 E h4 hc) (by omega) hw'
+    obtain ⟨r, hrSpec, hr, hIndep96, hind, hint'⟩ := ih (G^[4] h) w' (graded_family_mono5 E h4 hc) (by omega) hw'
     let ℓ : Fin r → Fin (m + 1) → ℤ := fun k =>
-      Fin.lastCases (-(∑ j, scaledForm k j * (u j.castSucc : ℤ))) fun j => scaledForm k j * (t : ℤ)
-    have hEvalEq6 : (fun k => ∑ i, (ℓ k i : E.K) * w i) = fun k => ∑ j, (scaledForm k j : E.K) * w' j := by
+      Fin.lastCases (-(∑ j, hrSpec k j * (u j.castSucc : ℤ))) fun j => hrSpec k j * (t : ℤ)
+    have hCombEq3 : (fun k => ∑ i, (ℓ k i : E.K) * w i) = fun k => ∑ j, (hrSpec k j : E.K) * w' j := by
       funext k
       rw [Fin.sum_univ_castSucc]
       simp only [ℓ, Fin.lastCases_castSucc, Fin.lastCases_last, w']
@@ -295,31 +290,31 @@ theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSize
       rw [neg_mul, Finset.sum_mul, ← sub_eq_add_neg, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
     refine ⟨r, ℓ, hr.trans (Nat.le_succ m), ?_⟩
-    rw [hEvalEq6]
-    have CanMatch : G^[4 * m] (G^[4] h) = G^[4 * (m + 1)] h := by
+    rw [hCombEq3]
+    have hIterateEq : G^[4 * m] (G^[4] h) = G^[4 * (m + 1)] h := by
       rw [← Function.iterate_add_apply]
       ring_nf
     refine ⟨fun k => ?_, hind, ?_⟩
-    · rw [congrFun hEvalEq6 k, ← CanMatch]
-      exact hAtomCount2 k
-    set hRNonneg3 := Algebra.adjoin (gen c) (Set.range fun k => ∑ j, (scaledForm k j : E.K) * w' j)
-    have hEstimate20 : ∀ n : ℕ, IsIntegral hRNonneg3 (n : E.K) := fun n => by
-      simpa using isIntegral_algebraMap (R := hRNonneg3) (A := E.K) (x := (n : hRNonneg3))
-    have hPos12 : (t : E.K) ≠ 0 := by
+    · rw [congrFun hCombEq3 k, ← hIterateEq]
+      exact hIndep96 k
+    set ringAdjoin := Algebra.adjoin (gen c) (Set.range fun k => ∑ j, (hrSpec k j : E.K) * w' j)
+    have hNatIntegral : ∀ n : ℕ, IsIntegral ringAdjoin (n : E.K) := fun n => by
+      simpa using isIntegral_algebraMap (R := ringAdjoin) (A := E.K) (x := (n : ringAdjoin))
+    have htNe : (t : E.K) ≠ 0 := by
       have := (hu (Fin.last m)).1
       exact_mod_cast (by omega : t ≠ 0)
-    have hx := is_integral_of_adjoin_integral hRNonneg3 _ (by rintro _ ⟨j, rfl⟩; exact hint' j) hint
-    have hlast : IsIntegral hRNonneg3 (w (Fin.last m)) := by
-      have := (hEstimate20 t).mul hx
-      rwa [← mul_assoc, mul_inv_cancel₀ hPos12, one_mul] at this
-    have hinv : IsIntegral hRNonneg3 ((t : E.K)⁻¹) := by
-      have := isIntegral_algebraMap (R := hRNonneg3) (A := E.K) (x := algebraMap (gen c) hRNonneg3 ((t : gen c)⁻¹))
+    have hx := is_integral_of_adjoin_integral ringAdjoin _ (by rintro _ ⟨j, rfl⟩; exact hint' j) hint
+    have hlast : IsIntegral ringAdjoin (w (Fin.last m)) := by
+      have := (hNatIntegral t).mul hx
+      rwa [← mul_assoc, mul_inv_cancel₀ htNe, one_mul] at this
+    have hinv : IsIntegral ringAdjoin ((t : E.K)⁻¹) := by
+      have := isIntegral_algebraMap (R := ringAdjoin) (A := E.K) (x := algebraMap (gen c) ringAdjoin ((t : gen c)⁻¹))
       simpa [← IsScalarTower.algebraMap_apply] using this
     intro i
     induction i using Fin.lastCases with
     | last => exact hlast
     | cast j =>
-      have := hinv.mul ((hint' j).add ((hEstimate20 (u j.castSucc)).mul hlast))
+      have := hinv.mul ((hint' j).add ((hNatIntegral (u j.castSucc)).mul hlast))
       have heq : (t : E.K)⁻¹ * (w' j + (u j.castSucc : E.K) * w (Fin.last m)) = w j.castSucc := by
         simp only [w']
         field_simp
@@ -330,14 +325,13 @@ end IntegralNormalization2
 
 open IntegralNormalization2 in
 theorem effective_noether_normalization : NormalizationOfRelativeRelation := by
-  intro G G' hIndexJ hA hD E g γ ι _ _ c z hc hz
+  intro G G' hG2 hA hD E g γ ι _ _ c z hc hz
   classical
-  have hG := hIndexJ.1
+  have hG := hG2.1
   let e := Fintype.equivFin ι
-  obtain ⟨r, ℓ, hr, hAtomCount2, hind, hint⟩ := exists_bounded_integral_normalization hG hA hD E c (Fintype.card ι) g (z ∘
-      e.symm) hc hz.2.1
+  obtain ⟨r, ℓ, hr, hIndep96, hind, hint⟩ := exists_bounded_integral_normalization hG hA hD E c (Fintype.card ι) g (z ∘ e.symm) hc hz.2.1
     (fun j => hz.2.2 _)
-  have hEvalEq6 : (fun k => ∑ i, ((ℓ k (e i) : ℤ) : E.K) * z i) =
+  have hCombEq3 : (fun k => ∑ i, ((ℓ k (e i) : ℤ) : E.K) * z i) =
       fun k => ∑ j, (ℓ k j : E.K) * (z ∘ e.symm) j := by
     funext k
     rw [← e.sum_comp]
@@ -348,18 +342,18 @@ theorem effective_noether_normalization : NormalizationOfRelativeRelation := by
         have := hG.2 g
         have : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
         nlinarith
-      have hIterate2 : G^[1] g ≤ G^[99] g := growth_iterate_mono10 hG (by norm_num) g
+      have hIterOneLe : G^[1] g ≤ G^[99] g := growth_iterate_mono10 hG (by norm_num) g
       have := hz.2.1
-      simp only [Function.iterate_one] at hIterate2
+      simp only [Function.iterate_one] at hIterOneLe
       omega
-    exact (growth_iterate_mono10 hG h1 g).trans (hIndexJ.2 g)
-  have hgLe : g ≤ G' g := (growth_iterate_mono10 hG (Nat.zero_le _) g).trans hbound
+    exact (growth_iterate_mono10 hG h1 g).trans (hG2.2 g)
+  have hGLeGPrime : g ≤ G' g := (growth_iterate_mono10 hG (Nat.zero_le _) g).trans hbound
   refine ⟨r, fun k i => ℓ k (e i), ?_⟩
   beta_reduce
-  rw [hEvalEq6]
-  refine ⟨⟨hc.1.trans hgLe, ?_, fun k => ?_⟩, hind, fun i => ?_⟩
-  · simpa using hr.trans (hz.2.1.trans hgLe)
-  · exact alg_of_size_mono2 hbound (hAtomCount2 k)
+  rw [hCombEq3]
+  refine ⟨⟨hc.1.trans hGLeGPrime, ?_, fun k => ?_⟩, hind, fun i => ?_⟩
+  · simpa using hr.trans (hz.2.1.trans hGLeGPrime)
+  · exact alg_of_size_mono2 hbound (hIndep96 k)
   · simpa using hint (e i)
 
 end ArithmeticCore.V.Vojta.Size2

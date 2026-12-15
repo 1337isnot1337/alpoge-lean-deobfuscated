@@ -23,12 +23,12 @@ private theorem degreeLe_of_le4 {k : Type} [Field k] {W : k[X][X]} {a b : ℕ} (
 private theorem degreeCompatible_pow_mul {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
     {t y f : K} {g i : ℕ} {H : ℝ} (hf : DegreeCompatible F t y g H f) (hi : i ≤ g) :
     DegreeCompatible F t y (g + g) H (t ^ i * f) := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, heq⟩ := hf
+  obtain ⟨A, B, hB, hA, hBAux, hAH, hCoordinatesSpecialise, heq⟩ := hf
   have h0 : ht (0 : F) ≤ H := by
-    have := hB8 (B.natDegree + 1)
+    have := hCoordinatesSpecialise (B.natDegree + 1)
     rwa [Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _)] at this
   refine ⟨Polynomial.C (Polynomial.X ^ i) * A, B, hB, ⟨?_, fun k => ?_⟩, by omega, fun k j => ?_,
-    hB8, ?_⟩
+    hCoordinatesSpecialise, ?_⟩
   · exact (Polynomial.natDegree_C_mul_le _ _).trans (hA.1.trans (by omega))
   · rw [Polynomial.coeff_C_mul]
     refine Polynomial.natDegree_mul_le.trans ?_
@@ -76,24 +76,23 @@ private theorem iterated_growth_add_two_le_lift {G G' : ℕ → ℕ} (hL : Lift 
     _ ≤ G' (g + D₀) := hL.2 _
 
 public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
-  intro hPeriod5 hHeightEstimates exists_polynomial_data hDerivLemma derive_series_approximation supportFiberLimit
-      exists_pair_of_bounds hAlg _ hTLe4 hVLoc G G' hLift2 _ hApproximation11 F K
-    _ _ _ _ 𝓑 P₀ y g D₀ H q P z hSized2 hPlain hPBound9 hESpec3 v hHankelBound
+  intro hPeriod hRelationBoundsAndVanishing hExistsPolynomialData hDerivLemma derive_series_approximation hSupportFiberLimit exists_pair_of_bounds hAlg _ hTLe hVLoc G G' hLift _ hApproximation F K
+    _ _ _ _ 𝓑 P₀ y g D₀ H q P z hSized2 hPlain hPBound9 hPBound17 v hHankelBound
   classical
   have : CharZero (AlgebraicClosure F) :=
     charZero_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective
-  have hG := hLift2.1
+  have hG := hLift.1
   set n := Fintype.card 𝓑.Index2 with hn
   set D₁ := G' (g + D₀) with hDBound
-  have hDAux : D₀ ≤ D₁ :=
-    (by omega : D₀ ≤ g + D₀).trans ((self_le_iterate hG 99 _).trans (hLift2.2 _))
+  have hDZeroLeDOne : D₀ ≤ D₁ :=
+    (by omega : D₀ ≤ g + D₀).trans ((self_le_iterate hG 99 _).trans (hLift.2 _))
   have ht : ∀ j, 𝓑.t ∈ (q j).1 := fun j => ((hPlain j).2.2 𝓑.t (Or.inl rfl)).1
   have hy : ∀ j, y ∈ (q j).1 := fun j => ((hPlain j).2.2 y (Or.inr (Or.inl rfl))).1
   have hs : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b =>
     mul_mem (pow_mem (ht j) _) ((hPlain j).2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
-  obtain ⟨S, hSc, hSd⟩ := hPeriod5 hTLe4 F K 𝓑 y H q P z hPlain hPBound9 hESpec3 v
-  obtain ⟨ψ, u, φ, hAlgebraMapEq, hPsiNonneg, hPsiLocal, hψs, hφ, hPhiNeZero2⟩ :=
-    hHeightEstimates F K 𝓑 y H q P z v S hPlain hPBound9 hESpec3 hSc hSd
+  obtain ⟨S, hSc, hSd⟩ := hPeriod hTLe F K 𝓑 y H q P z hPlain hPBound9 hPBound17 v
+  obtain ⟨ψ, u, φ, hAlgebraMapEq, hPsiNonneg, hPsiLocal, hψs, hφ, hPhiNeZero⟩ :=
+    hRelationBoundsAndVanishing F K 𝓑 y H q P z v S hPlain hPBound9 hPBound17 hSc hSd
   have hu0 : ∀ j, PowerSeries.constantCoeff (u j) =
       algebraMap F (AlgebraicClosure F) (residueValue (q j) 𝓑.t) := by
     intro j
@@ -104,14 +103,14 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
       r.natDegree ≤ D₀ ∧ PowerSeries.X ^ D₁ ∣ (r : PowerSeries _) * φ e - (p : PowerSeries _) := by
     intro e
     by_cases he : e ≤ n
-    · obtain ⟨p, r, h⟩ := exists_pair_of_bounds _ (φ e) D₀ D₁ hDAux fun D h1 h2 => by
-        have := hPhiNeZero2 e he D
+    · obtain ⟨p, r, h⟩ := exists_pair_of_bounds _ (φ e) D₀ D₁ hDZeroLeDOne fun D h1 h2 => by
+        have := hPhiNeZero e he D
         rw [hHankelBound e he D h1 h2] at this
         exact this.symm
       exact ⟨p, r, fun _ => h⟩
     · exact ⟨0, 1, fun h => absurd h he⟩
   choose p r hpr using hK
-  obtain ⟨σ, hσ⟩ := exists_polynomial_data (AlgebraicClosure F) 𝓑.Index2 u D₀ D₁ p r
+  obtain ⟨σ, hσ⟩ := hExistsPolynomialData (AlgebraicClosure F) 𝓑.Index2 u D₀ D₁ p r
     (fun i j h => by
       simp only [hu0] at h
       exact hPBound9.1 ((algebraMap F (AlgebraicClosure F)).injective h))
@@ -130,21 +129,21 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
   choose W hW using fun j => (hσ j).2.2
   have hT := fun j => hDerivLemma hVLoc F K 𝓑 (q j) (AlgebraicClosure F) (ht j) (σ j) (hPlain j).1
     (by rw [(hσ j).2.1, hu0])
-  choose χ hCharpolyRoot hChiNeZero hChiSpec2 hAlgebraMapD hComponent10 hLocalLift5 using hT
-  have hAgree : ∀ j f, PowerSeries.X ^ D₁ ∣ ψ j f - χ j f := fun j =>
+  choose χ hBasisEq hChiNeZero hSmooth51 hAlgebraMapD hComponent10 hLocalLift5 using hT
+  have hXPowDvdPsiSubChi : ∀ j f, PowerSeries.X ^ D₁ ∣ ψ j f - χ j f := fun j =>
     hLocalLift5 j (ψ j) D₁ (hPsiNonneg j) (fun f h => by rw [hAlgebraMapEq j (ht j)]; exact hPsiLocal j f h)
       (by rw [hAlgebraMapEq j (ht j)]; exact dvd_sub_comm.mp (hσ j).1)
   set m := (n + 1) * (D₀ + 1) with hm
-  have hProductBound3 : m ≤ (g + 1) * (D₀ + 1) := Nat.mul_le_mul_right _ (by have := hSized2.card_le; omega)
+  have hMLeProduct : m ≤ (g + 1) * (D₀ + 1) := Nat.mul_le_mul_right _ (by have := hSized2.card_le; omega)
   set N := G^[3] (g + g + m) with hN
-  have hxFamily : g + g + m ≤ N := self_le_iterate hG 3 _
-  have hTwoPowBound : 2 ≤ N := by
-    have e3 : G^[3] (g + g + m) = G (G^[2] (g + g + m)) := Function.iterate_succ_apply' G 2 _
+  have hSumLeN : g + g + m ≤ N := self_le_iterate hG 3 _
+  have hTwoLeN : 2 ≤ N := by
+    have hIterateThreeEq : G^[3] (g + g + m) = G (G^[2] (g + g + m)) := Function.iterate_succ_apply' G 2 _
     have := add_two_le_growth4 hG (G^[2] (g + g + m))
     omega
   have hGmLeN : G m ≤ N :=
     (hG.1 (by omega : m ≤ g + g + m)).trans (iterate_le_iterate_of_le8 hG (by norm_num : 1 ≤ 3) _)
-  have hSA := derive_series_approximation G hG hApproximation11
+  have hSA := derive_series_approximation G hG hApproximation
   have hβ : ∀ b, ∑ j, χ j ⟨_, hs j b⟩ * PowerSeries.derivative (R := AlgebraicClosure F) (σ j) =
       PowerSeries.C (v b) := by
     intro b
@@ -162,10 +161,10 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
       rw [this]
       refine Finset.dvd_sum fun j _ => dvd_add (dvd_mul_of_dvd_left ?_ _)
         ((pow_pred_dvd_derivative2 (hσ j).1).mul_left _)
-      exact (pow_dvd_pow _ (Nat.sub_le D₁ 1)).trans (dvd_sub_comm.mp (hAgree j _))
-    obtain ⟨-, -, h3⟩ := hApproximation11 (AlgebraicClosure F) N
-    obtain ⟨-, h2, -⟩ := hApproximation11 (AlgebraicClosure F) m
-    obtain ⟨h1, -, -⟩ := hApproximation11 (AlgebraicClosure F) (G N)
+      exact (pow_dvd_pow _ (Nat.sub_le D₁ 1)).trans (dvd_sub_comm.mp (hXPowDvdPsiSubChi j _))
+    obtain ⟨-, -, h3⟩ := hApproximation (AlgebraicClosure F) N
+    obtain ⟨-, h2, -⟩ := hApproximation (AlgebraicClosure F) m
+    obtain ⟨h1, -, -⟩ := hApproximation (AlgebraicClosure F) (G N)
     let c : 𝓑.Index2 → PowerSeries (AlgebraicClosure F) := fun j =>
       if PowerSeries.derivative (R := AlgebraicClosure F) (σ j) = 0 then 0 else χ j ⟨_, hs j b⟩
     let d : 𝓑.Index2 → PowerSeries (AlgebraicClosure F) := fun j =>
@@ -187,11 +186,11 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
         · have := hSA F K P₀ 𝓑.t y (q j) (AlgebraicClosure F) (χ j) (g + g) m H (𝓑.s b) (ht j)
             (hs j b) (hy j) hSized2.model (degreeLe_of_le4 hSized2.degree (by omega))
             (degreeCompatible_pow_mul (hSized2.basis b.1).2 (by have := b.2.isLt; have := hSized2.hSuccDegreeLePow b.1; omega))
-            (hChiSpec2 j) (hComponent10 j hz) ⟨W j, (hW j).1, (hW j).2.1, by rw [hCharpolyRoot j]; exact (hW j).2.2⟩
+            (hSmooth51 j) (hComponent10 j hz) ⟨W j, (hW j).1, (hW j).2.1, by rw [hBasisEq j]; exact (hW j).2.2⟩
           simp only [Sum.elim_inl, c, hz, ↓reduceIte]
           exact this
-      · obtain ⟨V, hV0, hAuxEq6, hImage10⟩ := h2 (σ j) ⟨W j, (hW j).1, (hW j).2.1, (hW j).2.2⟩
-        exact ⟨V, hV0, degreeLe_of_le4 hAuxEq6 hGmLeN, hImage10⟩
+      · obtain ⟨V, hV0, hVCondition, hVConclusion⟩ := h2 (σ j) ⟨W j, (hW j).1, (hW j).2.1, (hW j).2.2⟩
+        exact ⟨V, hV0, degreeLe_of_le4 hVCondition hGmLeN, hVConclusion⟩
     let eqv := Fintype.equivFin (𝓑.Index2 ⊕ 𝓑.Index2)
     let a : Fin (Fintype.card (𝓑.Index2 ⊕ 𝓑.Index2)) → PowerSeries (AlgebraicClosure F) :=
       fun i => Sum.elim c d (eqv.symm i)
@@ -204,7 +203,7 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
       refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun j _ => ?_)
       refine (MvPolynomial.totalDegree_mul _ _).trans ?_
       simp [MvPolynomial.totalDegree_X]
-    have hBetaLeA := h3 _ a (Polynomial.X - Polynomial.C p₀) β
+    have hLinearFactorResult := h3 _ a (Polynomial.X - Polynomial.C p₀) β
       (by have := hSized2.card_le; rw [Fintype.card_sum]; omega) (fun i => hA (eqv.symm i))
       (by rw [Polynomial.natDegree_X_sub_C]; omega)
       (fun k => by
@@ -212,7 +211,7 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
         refine (MvPolynomial.totalDegree_sub _ _).trans (max_le ?_ ?_)
         · split_ifs <;> simp
         · split_ifs
-          · exact hpZeroDegree.trans hTwoPowBound
+          · exact hpZeroDegree.trans hTwoLeN
           · simp)
       (by
         rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
@@ -221,14 +220,14 @@ public theorem assemble_lifted_curve_bounds : EvaluationVanishingChain := by
         rw [Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C]
         change β - MvPolynomial.aeval a p₀ = 0
         rw [hp₀, hcd, sub_self])
-    refine h1 β hBetaLeA ((pow_dvd_pow _ ?_).trans hdvd)
-    have := iterated_growth_add_two_le_lift hLift2 g D₀ m hProductBound3
+    refine h1 β hLinearFactorResult ((pow_dvd_pow _ ?_).trans hdvd)
+    have := iterated_growth_add_two_le_lift hLift g D₀ m hMLeProduct
     rw [← hN, ← hDBound] at this
     omega
-  exact supportFiberLimit hAlg F K 𝓑 (AlgebraicClosure F) (fun j => (q j).1) χ v ht hs (fun j => (hPlain j).1)
-    hSized2.smooth hChiSpec2 (fun j f => by rw [hCharpolyRoot j]; exact hAlgebraMapD j f _)
-    (fun j => by rw [hCharpolyRoot j]; exact hComponent10 j)
-    (fun j => ⟨W j, (hW j).1, by rw [hCharpolyRoot j]; exact (hW j).2.2⟩)
-    (fun b => by simp only [hCharpolyRoot]; exact hβ b)
+  exact hSupportFiberLimit hAlg F K 𝓑 (AlgebraicClosure F) (fun j => (q j).1) χ v ht hs (fun j => (hPlain j).1)
+    hSized2.smooth hSmooth51 (fun j f => by rw [hBasisEq j]; exact hAlgebraMapD j f _)
+    (fun j => by rw [hBasisEq j]; exact hComponent10 j)
+    (fun j => ⟨W j, (hW j).1, by rw [hBasisEq j]; exact (hW j).2.2⟩)
+    (fun b => by simp only [hBasisEq]; exact hβ b)
 
 end ArithmeticResults.Curves2

@@ -89,14 +89,14 @@ theorem val_inv_properties (hz : InvMemOfValNeZero z) {f : K} (hf : f ∈ z.A) (
     f⁻¹ ∈ z.A ∧ z.val f⁻¹ = (z.val f)⁻¹ := by
   have hi := hz f hf h0
   refine ⟨hi, eq_inv_of_mul_eq_one_left ?_⟩
-  have hfNeZero2 : f ≠ 0 := by rintro rfl; exact h0 (val_zero2 z)
-  rw [← mem_and_val_mul z hi hf, inv_mul_cancel₀ hfNeZero2, val_one2]
+  have hFNe : f ≠ 0 := by rintro rfl; exact h0 (val_zero2 z)
+  rw [← mem_and_val_mul z hi hf, inv_mul_cancel₀ hFNe, val_one2]
 
 theorem div_mem_and_val_div5 (hz : InvMemOfValNeZero z) {f g : K} (hf : f ∈ z.A) (hg : g ∈ z.A) (h0 : z.val g ≠ 0) :
     f / g ∈ z.A ∧ z.val (f / g) = z.val f / z.val g := by
-  obtain ⟨hi, hWitness⟩ := val_inv_properties z hz hg h0
+  obtain ⟨hi, hInv⟩ := val_inv_properties z hz hg h0
   rw [div_eq_mul_inv, div_eq_mul_inv]
-  exact ⟨z.A.mul_mem hf hi, by rw [mem_and_val_mul z hf hi, hWitness]⟩
+  exact ⟨z.A.mul_mem hf hi, by rw [mem_and_val_mul z hf hi, hInv]⟩
 
 end Val
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly

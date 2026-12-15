@@ -122,14 +122,14 @@ theorem valuation_eq_one_of_sub_le_two (h2 : w 2 < 1) {x y : F} (a : w y = 1) (b
 variable (E u θ η w) in
 structure CoordinateFamily (x : F) : Prop extends Datum2 E u θ η where
   two : w 2 < 1
-  xInO : x ∈ w.valuationSubring
-  chainAction : w (normalizedRatio u 0) = w (x ^ 28)
+  xMem2 : x ∈ w.valuationSubring
+  valFirstEq : w (normalizedRatio u 0) = w (x ^ 28)
   g1 : w (normalizedRatio u 1) = 1
   g2 : w (normalizedRatio u 2) = 1
   un : ∀ i j, i ≠ j → w (θ i - θ j) = 1
   p1 : w (logDerivError E u θ 1 3) ≤ w 2
   p2 : w (logDerivError E u θ 2 3) ≤ w 2
-  hgProfile : w (x ^ 4 * alternatingLogDeriv E u) ≤ w 2
+  hGaussDerivLe : w (x ^ 4 * alternatingLogDeriv E u) ≤ w 2
 namespace CoordinateFamily
 variable [CharZero F] {x : F} (h : CoordinateFamily E u θ η w x)
 include h
@@ -143,34 +143,34 @@ theorem valuation_second_log_deriv_diff_eq_one : w (logDerivDiff E u 2 3) = 1 :=
 omit [CharZero F] in
 theorem valuation_pow_mul_log_deriv_error_le_two : w (x ^ 4 * logDerivError E u θ 0 3) ≤ w 2 := by
   rw [h.toDatum2.error_zero_three_decomposition, mul_sub, mul_add]
-  exact w.map_sub_le (w.map_add_le h.hgProfile ((valuation_le_of_eq_mul_mem (pow_mem h.xInO 4) (mul_comm _ _)).trans h.p1))
-    ((valuation_le_of_eq_mul_mem (pow_mem h.xInO 4) (mul_comm _ _)).trans h.p2)
+  exact w.map_sub_le (w.map_add_le h.hGaussDerivLe ((valuation_le_of_eq_mul_mem (pow_mem h.xMem2 4) (mul_comm _ _)).trans h.p1))
+    ((valuation_le_of_eq_mul_mem (pow_mem h.xMem2 4) (mul_comm _ _)).trans h.p2)
 variable (hz : w (x ^ 7 * correctedDifferentialForm E u θ) ≤ w 8)
 include hz
 theorem valuation_wronskian_error_le_two : w (logDerivWronskian E u - -(logDerivDiff E u 1 3 * logDerivDiff E u 2 3 * (logDerivDiff E u 2 3 - logDerivDiff E u 1 3))) ≤ w 2 := by
-  obtain ⟨r, hr, e1⟩ := exists_mul_of_valuation_le h.chainAction.le
+  obtain ⟨r, hr, e1⟩ := exists_mul_of_valuation_le h.valFirstEq.le
   obtain ⟨s, hs, e2⟩ := exists_mul_of_valuation_le h.valuation_pow_mul_log_deriv_error_le_two
-  obtain ⟨t, ht, e3⟩ := exists_mul_of_valuation_le hz
-  have := h.xInO; have := h.inv_seven_mem_valuation_subring
-  have basePoint7 : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
+  obtain ⟨t, ht, hValFactor⟩ := exists_mul_of_valuation_le hz
+  have := h.xMem2; have := h.inv_seven_mem_valuation_subring
+  have hEntryOneMem : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
   · rw [← one_mul (w _), ← h.g2, ← map_mul]
     refine valuation_le_of_eq_mul_mem (r := -(r * (4 * x ^ 21 * t + 12 * 7⁻¹ * logDerivDiff E u 1 3 * x ^ 20 * s ^ 2))) (by vr) ?_
-    simp only [correctedDifferentialForm, cubicWronskian, logDerivWronskian, wronskian6] at e3 ⊢
+    simp only [correctedDifferentialForm, cubicWronskian, logDerivWronskian, wronskian6] at hValFactor ⊢
     linear_combination logDerivDiff E u 1 3 * h.toDatum2.weighted_second_deriv_sum_eq_zero - (E (logDerivDiff E u 1 3) + logDerivDiff E u 1 3 ^ 2) * h.toDatum2.weighted_log_deriv_sum_eq_zero -
       (logDerivDiff E u 1 3 * E (logDerivDiff E u 0 3) - logDerivDiff E u 0 3 * E (logDerivDiff E u 1 3) + logDerivDiff E u 0 3 * logDerivDiff E u 1 3 * (logDerivDiff E u 0 3 - logDerivDiff E u 1 3)) * e1 -
-      r * x ^ 21 * e3 - r * x ^ 20 * (6 / 7 * logDerivDiff E u 1 3) * (x ^ 4 * logDerivError E u θ 0 3 + 2 * s) * e2
+      r * x ^ 21 * hValFactor - r * x ^ 20 * (6 / 7 * logDerivDiff E u 1 3) * (x ^ 4 * logDerivError E u θ 0 3 + 2 * s) * e2
 theorem valuation_log_deriv_wronskian_eq_one : w (logDerivWronskian E u) = 1 := valuation_eq_one_of_sub_le_two h.two (by
   rw [Valuation.map_neg, map_mul, map_mul, h.valuation_first_log_deriv_diff_eq_one, h.valuation_second_log_deriv_diff_eq_one, valuation_eq_one_of_sub_le_two h.two (h.un 2 1 (by decide))
     ((congrArg w (by simp only [logDerivError]; ring)).trans_le (w.map_sub_le h.p2 h.p1)), one_mul, one_mul]) (h.valuation_wronskian_error_le_two hz)
 theorem scaled_corrected_wronskians_mem : x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivDiff E u 1 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7) ∈ w.valuationSubring ∧
     x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - logDerivDiff E u 2 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7) ∈ w.valuationSubring := by
-  have := h.xInO; have := h.inv_seven_mem_valuation_subring; have := inv_mem_valuation_subring_of_eq_one h.valuation_first_log_deriv_diff_eq_one
-  have basePoint7 : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
-  have integralBasis2 : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
-  have MonomialOrd : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
-  have hMemOpen3 : x ^ 7 * correctedDifferentialForm E u θ ∈ w.valuationSubring := hz.trans (show (8 : F) ∈ w.valuationSubring by vr)
-  have mem_ring : x ^ 4 * alternatingLogDeriv E u ∈ w.valuationSubring := h.hgProfile.trans h.two.le
-  have hOAux3 : θ 0 - θ 3 ∈ w.valuationSubring := (h.un 0 3 (by decide)).le
+  have := h.xMem2; have := h.inv_seven_mem_valuation_subring; have := inv_mem_valuation_subring_of_eq_one h.valuation_first_log_deriv_diff_eq_one
+  have hEntryOneMem : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
+  have hEntryTwoMem : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
+  have hRelMem : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
+  have hMem : x ^ 7 * correctedDifferentialForm E u θ ∈ w.valuationSubring := hz.trans (show (8 : F) ∈ w.valuationSubring by vr)
+  have hDerivMem32 : x ^ 4 * alternatingLogDeriv E u ∈ w.valuationSubring := h.hGaussDerivLe.trans h.two.le
+  have hDiffMem : θ 0 - θ 3 ∈ w.valuationSubring := (h.un 0 3 (by decide)).le
   have a0 : logDerivDiff E u 1 3 ≠ 0 := fun z => by simpa [z] using h.valuation_first_log_deriv_diff_eq_one
   have c1 : x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivDiff E u 1 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7) ∈ w.valuationSubring := by
     rw [show x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivDiff E u 1 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7) = -(x ^ 7 * correctedDifferentialForm E u θ) -
@@ -192,16 +192,16 @@ theorem shift {δ' : F → F} {φ : F} (hc : ∀ g, w (δ' g - δ g - φ * E g) 
   obtain ⟨normalized_ratio_sum_eq_one, _, e0⟩ := f (alternatingLogDeriv E u)
   obtain ⟨r1, _, e1⟩ := f (logDerivError E u θ 1 3)
   obtain ⟨r2, _, e2⟩ := f (logDerivError E u θ 2 3)
-  obtain ⟨hImageEq2, _, e3⟩ := f (normalizedRatio u 0)
-  obtain ⟨evalFour, _, hEstimate12⟩ := f (normalizedRatio u 1)
+  obtain ⟨firstWitness2, _, hValFactor⟩ := f (normalizedRatio u 0)
+  obtain ⟨secondWitness, _, hSecondEq7⟩ := f (normalizedRatio u 1)
   obtain ⟨s1, _, f1⟩ := exists_mul_of_valuation_le h.p1
   obtain ⟨s2, _, f2⟩ := exists_mul_of_valuation_le h.p2
-  obtain ⟨s0, _, hAtZero3⟩ := exists_mul_of_valuation_le h.hgProfile
-  obtain ⟨n1, hFirstBound4⟩ := h.scaled_corrected_wronskians_mem hz
-  have := h.xInO; have := h.inv_seven_mem_valuation_subring; have := inv_mem_valuation_subring_of_eq_one (h.valuation_log_deriv_wronskian_eq_one hz)
-  have basePoint7 : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
-  have integralBasis2 : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
-  have MonomialOrd : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
+  obtain ⟨s0, _, hS0Mem⟩ := exists_mul_of_valuation_le h.hGaussDerivLe
+  obtain ⟨n1, hDecay8⟩ := h.scaled_corrected_wronskians_mem hz
+  have := h.xMem2; have := h.inv_seven_mem_valuation_subring; have := inv_mem_valuation_subring_of_eq_one (h.valuation_log_deriv_wronskian_eq_one hz)
+  have hEntryOneMem : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
+  have hEntryTwoMem : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
+  have hRelMem : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
   have M0 : logDerivWronskian E u ≠ 0 := fun z => by simpa [z] using h.valuation_log_deriv_wronskian_eq_one hz
   rw [h.toDatum2.deriv_log_deriv_error] at e1 e2
   have d1 : correctedDeltaDiff E u θ η δ' 1 3 = correctedDeltaDiff E u θ η δ 1 3 + φ * E (logDerivDiff E u 1 3) + 4 * s1 * r1 := by
@@ -212,57 +212,57 @@ theorem shift {δ' : F → F} {φ : F} (hc : ∀ g, w (δ' g - δ g - φ * E g) 
       δ' (normalizedRatio u i) / normalizedRatio u i = δ (normalizedRatio u i) / normalizedRatio u i + φ * logDerivDiff E u i 3 + 2 * r := fun {i r} e => by
     have := h.toDatum2.normalized_ratio_properties i
     rw [e, h.toDatum2.hRankEq]; field_simp
-  have minScale : mixedLogDet E u θ η δ' / logDerivWronskian E u = mixedLogDet E u θ η δ / logDerivWronskian E u + φ +
+  have hQuotientEq : mixedLogDet E u θ η δ' / logDerivWronskian E u = mixedLogDet E u θ η δ / logDerivWronskian E u + φ +
       4 * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * (logDerivWronskian E u)⁻¹ := by
     field_simp
     simp only [mixedLogDet, d1, d2, logDerivWronskian, wronskian6]; ring
-  have hDepL : alternatingWronskianCombination E u θ η δ' = alternatingWronskianCombination E u θ η δ + 2 * alternatingLogDeriv E u * normalized_ratio_sum_eq_one * logDerivWronskian E u - 4 * s1 * r1 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) +
+  have hCorrectionEq : alternatingWronskianCombination E u θ η δ' = alternatingWronskianCombination E u θ η δ + 2 * alternatingLogDeriv E u * normalized_ratio_sum_eq_one * logDerivWronskian E u - 4 * s1 * r1 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) +
       4 * s2 * r2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) := by simp only [alternatingWronskianCombination, e0, d1, d2, logDerivWronskian, wronskian6]; ring
-  refine ⟨valuation_le_of_eq_mul_mem (r := evalFour - 2 * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * (logDerivWronskian E u)⁻¹ * logDerivDiff E u 1 3) (by vr)
-    (by simp only [correctedLogDeriv, d3 hEstimate12, minScale]; ring), valuation_le_of_eq_mul_mem (r := x ^ 3 * s0 * logDerivWronskian E u * (normalized_ratio_sum_eq_one + hImageEq2 * 7⁻¹) - s1 * r1 *
+  refine ⟨valuation_le_of_eq_mul_mem (r := secondWitness - 2 * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * (logDerivWronskian E u)⁻¹ * logDerivDiff E u 1 3) (by vr)
+    (by simp only [correctedLogDeriv, d3 hSecondEq7, hQuotientEq]; ring), valuation_le_of_eq_mul_mem (r := x ^ 3 * s0 * logDerivWronskian E u * (normalized_ratio_sum_eq_one + firstWitness2 * 7⁻¹) - s1 * r1 *
       (x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - logDerivDiff E u 2 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7)) + s2 * r2 *
       (x ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivDiff E u 1 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7))) (by vr) ?_, ?_, ?_⟩
-  · simp only [yLow, correctedLogDeriv, d3 e3, minScale, hDepL]
-    linear_combination 2 * x ^ 3 * logDerivWronskian E u * (normalized_ratio_sum_eq_one + hImageEq2 * 7⁻¹) * hAtZero3 - 4 / 7 * x ^ 7 * alternatingLogDeriv E u * logDerivDiff E u 0 3 *
+  · simp only [yLow, correctedLogDeriv, d3 hValFactor, hQuotientEq, hCorrectionEq]
+    linear_combination 2 * x ^ 3 * logDerivWronskian E u * (normalized_ratio_sum_eq_one + firstWitness2 * 7⁻¹) * hS0Mem - 4 / 7 * x ^ 7 * alternatingLogDeriv E u * logDerivDiff E u 0 3 *
       (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * mul_inv_cancel₀ M0
   · rintro rfl
     refine valuation_le_of_eq_mul_mem (r := s0 * normalized_ratio_sum_eq_one * logDerivWronskian E u - s1 * r1 *
       (1 ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - logDerivDiff E u 2 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7)) + s2 * r2 *
       (1 ^ 7 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivDiff E u 1 3 * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7)) + 7⁻¹ * (2 * s0) *
       (2 * s0 + logDerivDiff E u 1 3 - logDerivDiff E u 2 3) * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1)) (by vr) ?_
-    rw [hDepL, ← hAtZero3]
+    rw [hCorrectionEq, ← hS0Mem]
     have : logDerivDiff E u 0 3 = alternatingLogDeriv E u + logDerivDiff E u 1 3 - logDerivDiff E u 2 3 := by rw [alternatingLogDeriv]; ring
-    linear_combination 2 * normalized_ratio_sum_eq_one * logDerivWronskian E u * hAtZero3 + 4 / 7 * alternatingLogDeriv E u * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * this
-  · rw [show mixedLogDerivDet E u δ' - mixedLogDerivDet E u δ = 2 * (hImageEq2 * logDerivDiff E u 1 3 - logDerivDiff E u 0 3 * evalFour) by simp only [mixedLogDerivDet, d3 e3, d3 hEstimate12]; ring, map_mul]
+    linear_combination 2 * normalized_ratio_sum_eq_one * logDerivWronskian E u * hS0Mem + 4 / 7 * alternatingLogDeriv E u * (logDerivDiff E u 1 3 * s2 * r2 - logDerivDiff E u 2 3 * s1 * r1) * this
+  · rw [show mixedLogDerivDet E u δ' - mixedLogDerivDet E u δ = 2 * (firstWitness2 * logDerivDiff E u 1 3 - logDerivDiff E u 0 3 * secondWitness) by simp only [mixedLogDerivDet, d3 hValFactor, d3 hSecondEq7]; ring, map_mul]
     exact mul_le_mul' le_rfl (w.map_sub_le (le_max_of_le_left (show _ ∈ w.valuationSubring by vr))
       (le_max_of_le_right (valuation_le_of_eq_mul_mem (by assumption) rfl)))
 end CoordinateFamily
 theorem CoordinateFamily.permuted_delta_det_sub_le_four [CharZero F] (h : CoordinateFamily E u θ η w 1) (hz : w (1 ^ 7 * correctedDifferentialForm E u θ) ≤ w 8) (ap : IsApproximateDerivation2 2 w δ) (m : Fin 4) :
     w (alternatingWronskianCombination E (permutePairs m u) (permutePairs m θ) (permutePairs m η) δ - alternatingWronskianCombination E u θ η δ) ≤ w 4 := by
-  have hgProfile : w (alternatingLogDeriv E u) ≤ w 2 := by simpa using h.hgProfile
+  have hGaussDerivLe : w (alternatingLogDeriv E u) ≤ w 2 := by simpa using h.hGaussDerivLe
   have := h.inv_seven_mem_valuation_subring
-  have basePoint7 : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
-  have integralBasis2 : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
-  have MonomialOrd : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
-  have mem_ring : alternatingLogDeriv E u ∈ w.valuationSubring := hgProfile.trans h.two.le
+  have hEntryOneMem : logDerivDiff E u 1 3 ∈ w.valuationSubring := h.valuation_first_log_deriv_diff_eq_one.le
+  have hEntryTwoMem : logDerivDiff E u 2 3 ∈ w.valuationSubring := h.valuation_second_log_deriv_diff_eq_one.le
+  have hRelMem : logDerivWronskian E u ∈ w.valuationSubring := (h.valuation_log_deriv_wronskian_eq_one hz).le
+  have hDerivMem32 : alternatingLogDeriv E u ∈ w.valuationSubring := hGaussDerivLe.trans h.two.le
   have n : ∀ {y}, y ∈ w.valuationSubring → 1 ^ 7 * (wronskian6 E (alternatingLogDeriv E u) y - y * alternatingLogDeriv E u * logDerivDiff E u 0 3 / 7) ∈ w.valuationSubring →
       wronskian6 E (alternatingLogDeriv E u) y ∈ w.valuationSubring := fun {y} a b => by
     have : y * alternatingLogDeriv E u * (alternatingLogDeriv E u + logDerivDiff E u 1 3 - logDerivDiff E u 2 3) * 7⁻¹ ∈ w.valuationSubring := by vr
     convert add_mem b this using 1
     simp only [alternatingLogDeriv]; ring
-  have n1 := n basePoint7 (h.scaled_corrected_wronskians_mem hz).1
-  have hFirstBound4 := n integralBasis2 (h.scaled_corrected_wronskians_mem hz).2
-  have hFirstProduct := w.map_sub_le hgProfile h.p2
-  have hSecondProduct := w.map_add_le hFirstProduct h.p1
-  have hDeltaLe4 := w.map_sub_le hSecondProduct h.p2
-  obtain ⟨r1, _, e1⟩ := sub_error_mem_two_mul ap hgProfile h.p2
-  obtain ⟨r2, _, e2⟩ := exists_add_error_mul_two ap hFirstProduct h.p1
-  obtain ⟨hImageEq2, _, e3⟩ := sub_error_mem_two_mul ap hSecondProduct h.p2
-  obtain ⟨evalFour, _, hEstimate12⟩ := neg_error_mem_two_mul ap hgProfile
-  obtain ⟨hRAux2, _, hRelBound⟩ := neg_error_mem_two_mul ap h.p1
-  obtain ⟨hGrowth4, _, hSix2⟩ := neg_error_mem_two_mul ap h.p2
-  obtain ⟨hCoordEq2, _, hSeven⟩ := neg_error_mem_two_mul ap hFirstProduct
-  obtain ⟨hThetaEstimate2, _, hProduct4⟩ := neg_error_mem_two_mul ap hDeltaLe4
+  have n1 := n hEntryOneMem (h.scaled_corrected_wronskians_mem hz).1
+  have hDecay8 := n hEntryTwoMem (h.scaled_corrected_wronskians_mem hz).2
+  have hSubLe := w.map_sub_le hGaussDerivLe h.p2
+  have hAddLe := w.map_add_le hSubLe h.p1
+  have hSubLe2 := w.map_sub_le hAddLe h.p2
+  obtain ⟨r1, _, e1⟩ := sub_error_mem_two_mul ap hGaussDerivLe h.p2
+  obtain ⟨r2, _, e2⟩ := exists_add_error_mul_two ap hSubLe h.p1
+  obtain ⟨firstWitness2, _, hValFactor⟩ := sub_error_mem_two_mul ap hAddLe h.p2
+  obtain ⟨secondWitness, _, hSecondEq7⟩ := neg_error_mem_two_mul ap hGaussDerivLe
+  obtain ⟨errP1, _, hErrP1⟩ := neg_error_mem_two_mul ap h.p1
+  obtain ⟨errP2, _, hErrP2⟩ := neg_error_mem_two_mul ap h.p2
+  obtain ⟨errP3, _, hErrP3⟩ := neg_error_mem_two_mul ap hSubLe
+  obtain ⟨errP4, _, hErrP4⟩ := neg_error_mem_two_mul ap hSubLe2
   have labelVector := h.labelVector
   have deltaLabelVector : η 0 = η 1 + η 3 - η 2 := by linear_combination h.deltaLabelVector
   have key : ∀ (m : Fin 4) (g p q r : F), r ∈ w.valuationSubring → alternatingLogDeriv E (permutePairs m u) = g → logDerivError E (permutePairs m u) (permutePairs m θ) 1 3 = p →
@@ -274,25 +274,25 @@ theorem CoordinateFamily.permuted_delta_det_sub_le_four [CharZero F] (h : Coordi
   revert m
   refine fin_four_elim (by simp [permutePairs]) ?_ ?_ ?_
   · refine key 1 (-alternatingLogDeriv E u) (alternatingLogDeriv E u - logDerivError E u θ 2 3 + logDerivError E u θ 1 3 - logDerivError E u θ 2 3) (-logDerivError E u θ 2 3)
-      (-(evalFour * (logDerivWronskian E u + wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) - (r1 + r2 + hImageEq2) * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) -
-        hGrowth4 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - 2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) (by vr)
+      (-(secondWitness * (logDerivWronskian E u + wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) - (r1 + r2 + firstWitness2) * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) -
+        errP2 * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - 2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) (by vr)
       (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivDiff]; ring) (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivError, logDerivDiff]; linear_combination -labelVector) (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, logDerivError, logDerivDiff]; ring) ?_
-    rw [hEstimate12, e3, e2, e1, hSix2, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
+    rw [hSecondEq7, hValFactor, e2, e1, hErrP2, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
     generalize δ (alternatingLogDeriv E u) = d0, δ (logDerivError E u θ 1 3) = d1, δ (logDerivError E u θ 2 3) = d2
     simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, logDerivWronskian, wronskian6, alternatingLogDeriv, logDerivDiff, deltaLabelVector, map_sub, map_add, map_neg]; ring
   · refine key 2 (alternatingLogDeriv E u) (-logDerivError E u θ 1 3) (alternatingLogDeriv E u - logDerivError E u θ 2 3)
-      (hRAux2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - r1 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3)) (by vr)
+      (errP1 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - r1 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3)) (by vr)
       (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivDiff]; ring) (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, logDerivError, logDerivDiff]; ring) (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivError, logDerivDiff]; linear_combination -labelVector) ?_
-    rw [hRelBound, e1, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
+    rw [hErrP1, e1, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
     generalize δ (alternatingLogDeriv E u) = d0, δ (logDerivError E u θ 1 3) = d1, δ (logDerivError E u θ 2 3) = d2
     simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, logDerivWronskian, wronskian6, alternatingLogDeriv, logDerivDiff, deltaLabelVector, map_sub, map_add, map_neg]; ring
   · refine key 3 (-alternatingLogDeriv E u) (-(alternatingLogDeriv E u - logDerivError E u θ 2 3 + logDerivError E u θ 1 3 - logDerivError E u θ 2 3)) (-(alternatingLogDeriv E u - logDerivError E u θ 2 3))
-      (evalFour * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivWronskian E u) +
-        (hThetaEstimate2 - r1 - r2 - hImageEq2) * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) +
-        (hCoordEq2 - r1) * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - 2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) (by vr)
+      (secondWitness * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) - wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - logDerivWronskian E u) +
+        (errP4 - r1 - r2 - firstWitness2) * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3) +
+        (errP3 - r1) * (wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 1 3) - 2 * wronskian6 E (alternatingLogDeriv E u) (logDerivDiff E u 2 3))) (by vr)
       (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivDiff]; ring) (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivError, logDerivDiff]; linear_combination labelVector)
       (by simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, alternatingLogDeriv, logDerivError, logDerivDiff]; linear_combination labelVector) ?_
-    rw [hEstimate12, hProduct4, hSeven, e3, e2, e1, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
+    rw [hSecondEq7, hErrP4, hErrP3, hValFactor, e2, e1, alternatingWronskianCombination, correctedDeltaDiff, correctedDeltaDiff]
     generalize δ (alternatingLogDeriv E u) = d0, δ (logDerivError E u θ 1 3) = d1, δ (logDerivError E u θ 2 3) = d2
     simp only [QuadrilateralBound.permutePairs, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, logDerivWronskian, wronskian6, alternatingLogDeriv, logDerivDiff, deltaLabelVector, map_sub, map_add, map_neg]; ring
 

@@ -128,7 +128,7 @@ theorem bounded_slope_input : SlopeInputs where
   geometryStep := representation_distance_transfer
   genericFiberReduction := bounded_integer_reduction_estimate
   intermediateOrder := row_shear_reduction
-  hBaseTransfer := modular_input_estimates
+  slope_transfer_bound := modular_input_estimates
   midpoint := busemann_dist_estimate
   slopeEstimate2 := local_approx_sum_holds
   baseInput12 := cone_halving_distance_bound
@@ -141,8 +141,8 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   transferStep3 := scale_assembly_reduction
   intermediate := centered_lift_estimate
   finalStep2 := lift_distance_reduction
-  hStepFinish := scaled_sum_lift_reduction
-  omega_exists := integral_basis_consequence
+  slope_finish_step := scaled_sum_lift_reduction
+  spanning_basis_exists := integral_basis_consequence
   stepLimit := order_weight_identities
   exponentStep := weight_vector_gram_consequence
   swapAt := local_row_operations_of_inputs
@@ -158,9 +158,9 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   finishStep := lift_doubling_step_holds
   pairedProcess := lift_iteration_step
   pairStep2 := ordered_lift_step
-  hOrderConclusion := lift_merge_step
+  shift_order_step := lift_merge_step
   baseProperty := weighted_shift_lift_step
-  hFinalOrder := lift_final_step
+  bounded_coeff_row_lift := lift_final_step
   relabel_preserves_independence := relabel_preserves_independence
   slope_estimate_of_combined_bounds := slope_estimate_of_combined_bounds
   structureProperty := good_primes_lift_holds
@@ -178,7 +178,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   expansionInput2 := bounded_witt_representatives_reduction
   slopeStep := arithmetic_shear_estimate_reduction
   integralRep2 := integral_representation_reduction
-  slope_transfer := disjoint_scale_transfer_reduction
+  filtration_slope_step := disjoint_scale_transfer_reduction
   replicate2 := disjoint_copy_system_of_inputs
   upperBound := upper_length_reduction
   initialData10 := local_liouville_inequality_holds
@@ -226,7 +226,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   presentation2 := parameter_consequence_step
   auxSizes := frobenius_counting_reduction
   liftCondition := parameter_assembly_step
-  hPullbackInput := frobenius_height_reduction
-  hStepConclusion3 := frobenius_lift_assembly_reduction
+  house_norm_step := frobenius_height_reduction
+  frame_representation_conditions := frobenius_lift_assembly_reduction
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

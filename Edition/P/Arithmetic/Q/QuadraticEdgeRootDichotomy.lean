@@ -17,10 +17,10 @@ open MvPolynomial ConjugateFactorReduction
 theorem quadratic_edge_root_dichotomy : EvenCaseReduction := by
   intro f k a htop ha hk hm
   obtain ⟨c, R, hc, hR, hfR⟩ := exists_quadratic_power_remainder f k a (by omega) htop ha hm
-  obtain ⟨K, τ, α, α', hαa, hαα', hTauAlpha, hTauAux13, hfix, hsum, hProdBound⟩ := exists_quadratic_conjugation a ha
+  obtain ⟨K, τ, α, α', hαa, hαα', hTauAlpha, hTauAux, hfix, hsum, hHeightBound⟩ := exists_quadratic_conjugation a ha
   have hq : map (algebraMap ℚ K) (homogenizedQuadraticMinpoly a) = (X 0 - C α * X 1) * (X 0 - C α' * X 1) := by
     have h1 : algebraMap ℚ K ((minpoly ℚ a).coeff 1) = -(α + α') := by rw [hsum, neg_neg]
-    simp only [homogenizedQuadraticMinpoly, map_add, map_mul, map_pow, map_X, map_C, h1, ← hProdBound]
+    simp only [homogenizedQuadraticMinpoly, map_add, map_mul, map_pow, map_X, map_C, h1, ← hHeightBound]
     simp only [C_neg, C_add]
     ring
   have hf : map (algebraMap ℚ K) f =
@@ -29,23 +29,22 @@ theorem quadratic_edge_root_dichotomy : EvenCaseReduction := by
     rw [hfR, map_add, map_mul, map_pow, map_C, hq]
   have hRK : (map (algebraMap ℚ K) R).totalDegree < 2 * k := by
     rwa [totalDegree, support_map_of_injective _ (algebraMap ℚ K).injective]
-  rcases exists_asymmetric_conjugate_normal_form τ α α' hαα' hTauAlpha hTauAux13 hfix f k hk c hc _ hRK hf with h | ⟨F,
-      b, hFf, hsupp, hKLe, hlt⟩
+  rcases exists_asymmetric_conjugate_normal_form τ α α' hαα' hTauAlpha hTauAux hfix f k hk c hc _ hRK hf with h | ⟨F, b, hFf, hsupp, hSuppMap, hlt⟩
   · exact Or.inl h
   · right
     set j : K →+* ℝ := (IntermediateField.val K).toRingHom with hjInvDef
     have hj : Function.Injective j := j.injective
-    have hajNe : j α = a := hαa
-    refine ⟨j b, map j F, j α', j (τ b), fun h => hαα' (hj (h.trans hajNe.symm).symm), ?_, ?_, ?_, ?_⟩
+    have hjAlpha : j α = a := hαa
+    refine ⟨j b, map j F, j α', j (τ b), fun h => hαα' (hj (h.trans hjAlpha.symm).symm), ?_, ?_, ?_, ?_⟩
     · have h1 : map (algebraMap ℚ ℝ) f = map j (map (algebraMap ℚ K) f) := by
         have : j.comp (algebraMap ℚ K) = algebraMap ℚ ℝ := RingHom.ext_rat _ _
         rw [map_map, this]
-      rw [h1, hFf, map_factor_substitution, hajNe]
+      rw [h1, hFf, map_factor_substitution, hjAlpha]
       rfl
     · intro m hm'
       rw [support_map_of_injective _ hj] at hm'
       exact hsupp m hm'
-    · rw [support_map_of_injective _ hj]; exact hKLe
+    · rw [support_map_of_injective _ hj]; exact hSuppMap
     · rw [support_map_of_injective _ hj]; exact hlt
 
 end ArithmeticCore.Deduction2.BinaryValues2

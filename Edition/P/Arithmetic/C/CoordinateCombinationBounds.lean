@@ -58,7 +58,7 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
   have hsum : ∑ v, dist (u v) (z v) ≤ k * e₀ := by
     refine (Finset.sum_le_sum fun v _ => hu v).trans_eq ?_
     rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-  have controlled_approx_of_same_point : dist x h ≤ k * e₀ + b := by
+  have hDistBound : dist x h ≤ k * e₀ + b := by
     have t := dist_triangle x (perfectFieldFiltration (K := AlgebraicClosure (ZMod p)) p
         (fun v => residueProjectivePoint (((N v : ℤ) : ZMod p))) u s) h
     linarith [hDistPair.1]
@@ -68,7 +68,7 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
           ((s₂ : ℤ) : ZMod (p ^ n)) * E α ω + ((s₁ : ℤ) : ZMod (p ^ n)) * E γ ω) a) := by
     have := bound
     linarith
-  have hResult := gram_and_dist_of_near_multiple hk hNormH hBound pairing2 controlled_approx_of_same_point
+  have hResult := gram_and_dist_of_near_multiple hk hNormH hBound pairing2 hDistBound
   refine ⟨hResult.1, hResult.2, ?_⟩
   have t := dist_triangle x h 0
   change dist x 0 ≤ _

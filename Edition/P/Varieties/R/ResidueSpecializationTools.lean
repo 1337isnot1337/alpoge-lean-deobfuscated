@@ -17,10 +17,10 @@ theorem exists_algClosed_lift_of_residue {σ K k : Type} [Field K] [Field k] (O 
   let L := AlgebraicClosure F
   let i : MvPolynomial σ K →+* L := (algebraMap F L).comp (algebraMap _ F)
   let j : MvPolynomial σ O →+* L := i.comp (map O.subtype)
-  have termIndex : Function.Injective j := ((algebraMap F L).injective.comp (IsFractionRing.injective _ F)).comp (map_injective _ Subtype.val_injective)
+  have hjInj : Function.Injective j := ((algebraMap F L).injective.comp (IsFractionRing.injective _ F)).comp (map_injective _ Subtype.val_injective)
   let p := RingHom.ker (eval₂Hom φ x)
   have : p.IsPrime := RingHom.ker_isPrime _
-  have u : ∀ s : p.primeCompl, IsUnit (j s) := fun s => IsUnit.mk0 _ fun q => s.2 (by rw [(map_eq_zero_iff j termIndex).1 q]; exact p.zero_mem)
+  have u : ∀ s : p.primeCompl, IsUnit (j s) := fun s => IsUnit.mk0 _ fun q => s.2 (by rw [(map_eq_zero_iff j hjInj).1 q]; exact p.zero_mem)
   obtain ⟨O', h, lo⟩ := exists_factor_valuationRing (IsLocalization.lift (S := Localization.AtPrime p) u)
   let r : Localization.AtPrime p →+* O' := RingHom.codRestrict _ O'.toSubring h
   have : IsLocalHom r := lo
@@ -43,28 +43,28 @@ theorem forms2 (f : A →+* B) {J : Ideal (MvPolynomial σ A)} {D q : ℕ} {G : 
     (hG : ∀ h ∈ J, homogeneousComponent D h ∈ Submodule.span A (Set.range G)) {g : MvPolynomial σ B} (hg : g ∈ J.map (map f)) (d : g.IsHomogeneous D) :
     ∃ c : Fin q → B, ∑ j, c j • map f (G j) = g := by
   let V := Submodule.span B (map f '' (J : Set (MvPolynomial σ A)))
-  have hMax2 : ∀ s, V ≤ V.comap (LinearMap.mulLeft B (X s)) := fun s => Submodule.span_le.2 (by
+  have hVStable : ∀ s, V ≤ V.comap (LinearMap.mulLeft B (X s)) := fun s => Submodule.span_le.2 (by
     rintro _ ⟨h, hh, rfl⟩
     exact Submodule.subset_span ⟨X s * h, J.mul_mem_left _ hh, by simp⟩)
-  have realSquareMatrix : ∀ r : MvPolynomial σ B, ∀ v ∈ V, r * v ∈ V := fun r => by
+  have hVMul : ∀ r : MvPolynomial σ B, ∀ v ∈ V, r * v ∈ V := fun r => by
     induction r using MvPolynomial.induction_on with
     | C a => exact fun v hWitness => smul_eq_C_mul v a ▸ V.smul_mem a hWitness
     | add p q a b => exact fun v hWitness => add_mul p q v ▸ V.add_mem (a v hWitness) (b v hWitness)
-    | mul_X p s a => exact fun v hWitness => mul_assoc p (X s) v ▸ a _ (hMax2 s hWitness)
-  have hRangeStable : g ∈ V := by
+    | mul_X p s a => exact fun v hWitness => mul_assoc p (X s) v ▸ a _ (hVStable s hWitness)
+  have hgMem : g ∈ V := by
     clear d
     induction hg using Submodule.span_induction with
     | mem _ h => exact Submodule.subset_span h
     | zero => exact V.zero_mem
     | add _ _ _ _ a b => exact V.add_mem a b
-    | smul r v _ a => exact realSquareMatrix r v a
+    | smul r v _ a => exact hVMul r v a
   have le : V ≤ (Submodule.span B (Set.range fun j => map f (G j))).comap (homogeneousComponent D) := Submodule.span_le.2 (by
     rintro _ ⟨h, hh, rfl⟩
     obtain ⟨c, e⟩ := (Submodule.mem_span_range_iff_exists_fun A).1 (hG h hh)
     refine (Submodule.mem_span_range_iff_exists_fun B).2 ⟨fun j => f (c j), ?_⟩
     rw [homogeneousComponent_map, ← e, map_sum]
     simp [smul_eq_C_mul])
-  have := (Submodule.mem_span_range_iff_exists_fun B).1 (le hRangeStable)
+  have := (Submodule.mem_span_range_iff_exists_fun B).1 (le hgMem)
   rwa [homogeneousComponent_of_mem (n := D) d, ite_eq_left rfl] at this
 
 theorem exists_nonzero_minor_of_mul_det_ne_zero {c q : ℕ} (a : Fin c → Fin q → A) (b : Fin q → Fin c → A) (h : (Matrix.of fun i j => ∑ l, a i l * b l j).det ≠ 0) :

@@ -80,58 +80,58 @@ theorem derivation_apply_eq_sum_basis_apply (𝒢 : Germ ℚ) (hDerivDecomp : �
 theorem span_eq_top_of_independent_card_eq_dim (𝒢 : Germ ℚ) (hDerivDecomp : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d = ∑ i, d (𝒢.T i) • 𝒢.D i)
     (hD : LinearIndependent 𝒢.K 𝒢.D) {μ : Type} [Fintype μ] (w : μ → Derivation ℚ 𝒢.K 𝒢.K)
     (hw : LinearIndependent 𝒢.K w) (hcard : card μ = 𝒢.s) : Submodule.span 𝒢.K (Set.range w) = ⊤ := by
-  let scaledDeriv : Module.Basis (Fin 𝒢.s) 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Basis.mk hD fun d _ => by
+  let derivBasis : Module.Basis (Fin 𝒢.s) 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Basis.mk hD fun d _ => by
     rw [hDerivDecomp d]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  have : Module.Finite 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Finite.of_basis scaledDeriv
+  have : Module.Finite 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Finite.of_basis derivBasis
   exact Submodule.eq_top_of_finrank_eq (by
-    rw [finrank_span_eq_card hw, Module.finrank_eq_card_basis scaledDeriv, Fintype.card_fin, hcard])
+    rw [finrank_span_eq_card hw, Module.finrank_eq_card_basis derivBasis, Fintype.card_fin, hcard])
 
 end GermDerivationEvaluation
 
 open GermDerivationEvaluation in
 theorem germ_derivation_evaluation : GermDerivationEvaluation := by
-  intro hWeight3 _ hSize5 𝒢 a X L ι κ β _ _ _ _ f v u hR hU hB hWitness hAction4
-  have hSizeAux := hWeight3 ℚ 𝒢 a X L
-  have hDerivDecomp := hSizeAux.2.2.1
-  have hLinearIndependent2 : LinearIndependent 𝒢.K 𝒢.D := (hSizeAux.2.1 hR.2.2.1).1.1
+  intro hWeight _ hSize 𝒢 a X L ι κ β _ _ _ _ f v u hR hU hB hv2 hHeightTensorLe
+  have weightData := hWeight ℚ 𝒢 a X L
+  have hDerivDecomp := weightData.2.2.1
+  have hLinearIndependent2 : LinearIndependent 𝒢.K 𝒢.D := (weightData.2.1 hR.2.2.1).1.1
   have hmem : ∀ b l, u b (f l) ∈ 𝒢.z.A := fun b l =>
-    (hSizeAux.2.2.2.2.2.1 (f l) (u b) hR (hU.2 l).1 fun i => hB.1.2 (Sum.inr b) i).1
+    (weightData.2.2.2.2.2.1 (f l) (u b) hR (hU.2 l).1 fun i => hB.1.2 (Sum.inr b) i).1
   have hrank : (𝒢.importedIteratedJumpAckermannBound u f)ᵀ.rank = card β := by
-    rw [rank_transpose, rank_eq_finrank_span_row, finrank_span_eq_card hAction4]
+    rw [rank_transpose, rank_eq_finrank_span_row, finrank_span_eq_card hHeightTensorLe]
   obtain ⟨I, hI⟩ := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.exists_submatrix_det_ne_zero_of_rank _ hrank
   have hInj := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.injective_of_submatrix_det_ne_zero _ I hI
-  have hDetAux4 : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det ≠ 0 := by
+  have hDetNe2 : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det ≠ 0 := by
     have : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)) = ((𝒢.importedIteratedJumpAckermannBound u f)ᵀ.submatrix I id)ᵀ := rfl
     rwa [this, det_transpose]
-  let MeasureStatement : Matrix β β 𝒢.z.A := Matrix.of fun b c => ⟨u b (f (I c)), hmem b (I c)⟩
-  let extendLie : Matrix β β 𝒢.K := Matrix.of fun b c => u b (f (I c))
-  have hMLe5 : extendLie.det ≠ 0 := by
+  let intMat : Matrix β β 𝒢.z.A := Matrix.of fun b c => ⟨u b (f (I c)), hmem b (I c)⟩
+  let fieldMat : Matrix β β 𝒢.K := Matrix.of fun b c => u b (f (I c))
+  have hDetNe : fieldMat.det ≠ 0 := by
     intro h0
-    have h1 : 𝒢.z.A.subtype MeasureStatement.det = extendLie.det := by rw [RingHom.map_det]; rfl
-    have h2 : MeasureStatement.det = 0 := Subtype.ext (by simpa using h1.trans h0)
-    apply hDetAux4
-    have h3 : 𝒢.z.φ MeasureStatement.det = (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det := by
+    have h1 : 𝒢.z.A.subtype intMat.det = fieldMat.det := by rw [RingHom.map_det]; rfl
+    have h2 : intMat.det = 0 := Subtype.ext (by simpa using h1.trans h0)
+    apply hDetNe2
+    have h3 : 𝒢.z.φ intMat.det = (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det := by
       rw [RingHom.map_det]
       congr 1
       ext b c
-      simp [MeasureStatement, Germ.importedIteratedJumpAckermannBound, val_eq_phi_of_mem6 _ (hmem b (I c))]
+      simp [intMat, Germ.importedIteratedJumpAckermannBound, val_eq_phi_of_mem6 _ (hmem b (I c))]
     rw [← h3, h2, map_zero]
   have hAI : AlgebraicIndependent ℚ (f ∘ I) := by
-    refine (hSize5 ℚ 𝒢 β (f ∘ I)).1.mpr (Fintype.linearIndependent_iff.mpr fun g hg => ?_)
+    refine (hSize ℚ 𝒢 β (f ∘ I)).1.mpr (Fintype.linearIndependent_iff.mpr fun g hg => ?_)
     have hgi : ∀ i, ∑ c, g c * 𝒢.D i (f (I c)) = 0 := fun i => by
       simpa using congrFun hg i
-    have hMg : extendLie *ᵥ g = 0 := by
+    have hMg : fieldMat *ᵥ g = 0 := by
       funext b
-      calc (extendLie *ᵥ g) b = ∑ c, (∑ i, u b (𝒢.T i) * 𝒢.D i (f (I c))) * g c :=
+      calc (fieldMat *ᵥ g) b = ∑ c, (∑ i, u b (𝒢.T i) * 𝒢.D i (f (I c))) * g c :=
             Finset.sum_congr rfl fun c _ => by rw [← derivation_apply_eq_sum_basis_apply 𝒢 hDerivDecomp (u b) (f (I c))]; rfl
         _ = ∑ i, u b (𝒢.T i) * ∑ c, g c * 𝒢.D i (f (I c)) := by
             simp only [Finset.sum_mul, Finset.mul_sum]
             rw [Finset.sum_comm]
             exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun c _ => by ring
         _ = 0 := by simp [hgi]
-    exact congrFun (eq_zero_of_mulVec_eq_zero hMLe5 hMg)
-  have hVanish2 : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, (∀ c, d (f (I c)) = 0) → ∀ l, d (f l) = 0 := by
+    exact congrFun (eq_zero_of_mulVec_eq_zero hDetNe hMg)
+  have hDerivVanish : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, (∀ c, d (f (I c)) = 0) → ∀ l, d (f l) = 0 := by
     intro d hd l
     have htop := span_eq_top_of_independent_card_eq_dim 𝒢 hDerivDecomp hLinearIndependent2 (Sum.elim v u) hB.1.1 (by rw [Fintype.card_sum, hB.2])
     obtain ⟨w, hw⟩ := (Submodule.mem_span_range_iff_exists_fun 𝒢.K).mp (htop ▸ Submodule.mem_top : d ∈ _)
@@ -139,34 +139,34 @@ theorem germ_derivation_evaluation : GermDerivationEvaluation := by
     have happ : ∀ y, (∀ k, v k y = 0) → d y = ∑ b, w (Sum.inr b) * u b y := fun y hy => by
       rw [← hw]
       simp [hy]
-    have hw0 : (fun b => w (Sum.inr b)) = 0 := eq_zero_of_vecMul_eq_zero hMLe5 (by
+    have hw0 : (fun b => w (Sum.inr b)) = 0 := eq_zero_of_vecMul_eq_zero hDetNe (by
       funext c
-      rw [Pi.zero_apply, ← hd c, happ _ fun k => hWitness k (I c)]
+      rw [Pi.zero_apply, ← hd c, happ _ fun k => hv2 k (I c)]
       rfl)
-    rw [happ _ fun k => hWitness k l]
+    rw [happ _ fun k => hv2 k l]
     simp [congrFun hw0]
-  choose P hP using fun l => (hSize5 ℚ 𝒢 β (f ∘ I)).2 a X L (f l) hR hAI (fun c => (hU.2 (I c)).1) (hU.2 l).1
-    fun d hd => hVanish2 d hd l
-  refine ⟨I, P, hInj, hDetAux4, hAI, fun l => ?_⟩
+  choose P hP using fun l => (hSize ℚ 𝒢 β (f ∘ I)).2 a X L (f l) hR hAI (fun c => (hU.2 (I c)).1) (hU.2 l).1
+    fun d hd => hDerivVanish d hd l
+  refine ⟨I, P, hInj, hDetNe2, hAI, fun l => ?_⟩
   obtain ⟨Y, hYDef⟩ : ∃ Y : Option β → 𝒢.K, Y = fun o => o.elim (f l) (f ∘ I) := ⟨_, rfl⟩
-  have hYPow : Y none = f l := by rw [hYDef]; rfl
-  have hYAux6 : ∀ c, Y (some c) = f (I c) := fun c => by rw [hYDef]; rfl
+  have hYNone : Y none = f l := by rw [hYDef]; rfl
+  have hYSome : ∀ c, Y (some c) = f (I c) := fun c => by rw [hYDef]; rfl
   have hY : ∀ o, Y o ∈ 𝒢.z.A := fun o => by
     cases o with
-    | none => rw [hYPow]; exact (hU.2 l).1.1
-    | some c => rw [hYAux6]; exact (hU.2 (I c)).1.1
-  have hEigen2 : (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I)) = 𝒢.z.val ∘ Y := by
+    | none => rw [hYNone]; exact (hU.2 l).1.1
+    | some c => rw [hYSome]; exact (hU.2 (I c)).1.1
+  have hValComp : (fun o : Option β => o.elim ((𝒢.z.val ∘ f) l) ((𝒢.z.val ∘ f) ∘ I)) = 𝒢.z.val ∘ Y := by
     rw [hYDef]
     funext o
     cases o <;> rfl
   obtain ⟨hS, h0, hd⟩ := hP l
   rw [← hYDef] at h0
-  rw [hEigen2]
+  rw [hValComp]
   refine ⟨hS, ?_, by rw [hYDef]; exact hd, fun b => ?_⟩
   · rw [← (aeval_mem_and_val_aeval13 𝒢.z Y hY (P l)).2, h0, val_zero2]
   · have hc := derivation_aeval_eq_sum_pderiv10 (u b) Y (P l)
-    rw [h0, map_zero, Fintype.sum_option, hYPow] at hc
-    simp only [hYAux6] at hc
+    rw [h0, map_zero, Fintype.sum_option, hYNone] at hc
+    simp only [hYSome] at hc
     have hm : ∀ o, aeval Y (pderiv o (P l)) ∈ 𝒢.z.A := fun o => (aeval_mem_and_val_aeval13 𝒢.z Y hY _).1
     have hv' := congrArg 𝒢.z.val hc
     rw [val_zero2, mem_and_val_add _ (mul_mem (hm _) (hmem b l)) (sum_mem fun c _ => mul_mem (hm _) (hmem b (I c))),

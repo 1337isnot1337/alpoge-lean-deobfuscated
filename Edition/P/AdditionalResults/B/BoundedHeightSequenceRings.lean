@@ -134,9 +134,9 @@ theorem CoordinateFamily.curveEq_dvd_of_many_zeros {k τ : Type} [Field k] [IsAl
     (hx : ∀ i j, i ≠ j → ∀ c : k, x i ≠ c • x j) (hH : ∀ j ∈ t, eval (x j) P.H = 0) (h : ∀ j ∈ t, eval (x j) A = 0) :
     P.H ∣ A := by
   classical
-  refine (P.homogeneous_aeval_eq_zero_iff hA).1 (by_contra fun hNonzero => ?_)
+  refine (P.homogeneous_aeval_eq_zero_iff hA).1 (by_contra fun hNotMem => ?_)
   choose v hWitness using fun j : t => P.exists_place (h0 j) (hH j j.2)
-  have h1 := card_vanishing_places_le hA hNonzero (Finset.univ.image v) fun w hw => by
+  have h1 := card_vanishing_places_le hA hNotMem (Finset.univ.image v) fun w hw => by
     obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hw
     exact ((hWitness j).vanishes_iff_zero_or_le_order hA).2 (h j j.2)
   rw [Finset.card_image_of_injective _ fun i j e => Subtype.ext (by_contra fun hij => by
@@ -153,17 +153,17 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
   push Not at hcon
   have hx0 : ∀ n, o.x n ≠ 0 := fun n e => o.notProportional n (n + 1) (by omega) 0 (by simp [e])
   choose β hβ using fun n => Function.ne_iff.1 (hx0 n)
-  obtain ⟨b, b₀, hRep⟩ : ∃ (b : ℕ) (b₀ : Fin 3), ∀ s, ∃ m l, s ≤ m ∧ l ≠ 0 ∧ eval (o.x m) (P 0).H = 0 ∧
+  obtain ⟨b, b₀, hEventual⟩ : ∃ (b : ℕ) (b₀ : Fin 3), ∀ s, ∃ m l, s ≤ m ∧ l ≠ 0 ∧ eval (o.x m) (P 0).H = 0 ∧
       eval (o.x (m + l)) (P 0).H = 0 ∧ (P l).e = b ∧ β (m + l) = b₀ := by
     by_contra h
     push Not at h
     choose s hs using h
     obtain ⟨S, hS⟩ := Finite.exists_le fun p : Fin (E + 1) × Fin 3 => s p.1 p.2
-    obtain ⟨m, hm, hS3⟩ := hR.exists_gt S
+    obtain ⟨m, hm, hmSpec⟩ := hR.exists_gt S
     obtain ⟨n, hn, hmn⟩ := hR.exists_gt m
     obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le hmn.le
-    exact hs _ _ m l ((hS (⟨_, Nat.lt_succ_of_le (hcon l)⟩, β (m + l))).trans hS3.le) (by omega) hm hn rfl rfl
-  choose m l aeval_smul_of_isHomogeneous25 hl hm hn hb hb₀ using hRep
+    exact hs _ _ m l ((hS (⟨_, Nat.lt_succ_of_le (hcon l)⟩, β (m + l))).trans hmSpec.le) (by omega) hm hn rfl rfl
+  choose m l aeval_smul_of_isHomogeneous25 hl hm hn hb hb₀ using hEventual
   set e := (P 0).e with he
   set r := e * (b + e + 2) with hr
   set μ := b + (r + e) with hμ
@@ -176,14 +176,14 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
   haveI := numberField_sup K₀ K₁
   set K := K₀ ⊔ K₁
   have hK : ∀ n i, o.x n i ∈ K := fun n i => le_sup_left (a := K₀) (hK₀ n i)
-  have hSelection : ∀ A : ArithmeticCompatibleForms Qbar 2, (∀ c ∈ A.coeffs, c ∈ K₁) → ∀ α, A.coeff α ∈ K := fun A h α => by
+  have hCoeffMem : ∀ A : ArithmeticCompatibleForms Qbar 2, (∀ c ∈ A.coeffs, c ∈ K₁) → ∀ α, A.coeff α ∈ K := fun A h α => by
     by_cases h0 : A.coeff α = 0
     · rw [h0]; exact zero_mem _
     · exact le_sup_right (a := K₀) (h _ (coeff_mem_coeffs α h0))
-  have hBK := fun i => hSelection (B i) fun c h => hK₁ c (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h⟩))
-  have hOmegaMap := fun i => hSelection (ω i).1 fun c h =>
+  have hBK := fun i => hCoeffMem (B i) fun c h => hK₁ c (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h⟩))
+  have hBasisAux := fun i => hCoeffMem (ω i).1 fun c h =>
     hK₁ c (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, h⟩))
-  obtain ⟨a₁, b₁, ha₁, hInd2, hLow4⟩ := o.exists_log_height_geometric_bounds K hK fun i α => le_sup_left (a := K₀) (hF₀ i α)
+  obtain ⟨a₁, b₁, ha₁, hB1Bound, hCardBound⟩ := o.exists_log_height_geometric_bounds K hK fun i α => le_sup_left (a := K₀) (hF₀ i α)
   have hd : (1 : ℝ) < f.d := by exact_mod_cast o.two_le
   have hIndexJ : ∀ s, (1 : ℝ) ≤ (f.d : ℝ) ^ l s := fun s => one_le_pow₀ hd.le
   let u : ℕ → Fin 3 → K := fun n i => toSubfieldOrZero K (o.x n i) / toSubfieldOrZero K (o.x n (β n))
@@ -201,8 +201,8 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
     exact ((f.pow l).aeval_pull (o.x n) _).symm.trans (hdvd h (hP l))
   obtain ⟨t, ht, htc⟩ := hR.exists_subset_card_eq (b * b + μ * e + 1)
   obtain ⟨c, hcb, hc'⟩ := (boundedHeightRing_closed K _ hIndexJ).kernel t (fun j i s => eval (z (j + l s)) (ω i).1)
-    (fun j i => eval_mem_boundedHeight _ hIndexJ (hOmegaMap i) fun i' => ⟨fun s => u (j + l s) i', b₁ * f.d ^ j, fun s => ⟨hzu _ _,
-      (ratio_height_le_log_height (fun i => toSubfieldOrZero K (o.x (j + l s) i)) _ _).trans ((hInd2 _).trans (by rw [pow_add, mul_assoc]))⟩⟩)
+    (fun j i => eval_mem_boundedHeight _ hIndexJ (hBasisAux i) fun i' => ⟨fun s => u (j + l s) i', b₁ * f.d ^ j, fun s => ⟨hzu _ _,
+      (ratio_height_le_log_height (fun i => toSubfieldOrZero K (o.x (j + l s) i)) _ _).trans ((hB1Bound _).trans (by rw [pow_add, mul_assoc]))⟩⟩)
     fun s => by
       have hH : (P (l s)).H.IsHomogeneous b := hb s ▸ (P (l s)).curveEq_isForm.2
       have e1 := congrArg Subtype.val (ω.sum_repr ⟨_, hH⟩)
@@ -211,17 +211,17 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
       rw [(hz _ hH).2 (hon j _ (ht hj))] at this
       simpa only [Submodule.coe_sum, Submodule.coe_smul, map_sum, smul_eval] using this
   set A : ℕ → ArithmeticCompatibleForms Qbar 2 := fun s => ∑ i, c i s • (ω i).1 with hA
-  have hAH : ∀ s, (A s).IsHomogeneous b := fun s =>
+  have hAHomog : ∀ s, (A s).IsHomogeneous b := fun s =>
     Submodule.sum_mem (homogeneousSubmodule (Fin 3) Qbar b) fun i _ => Submodule.smul_mem _ _ (ω i).2
   have hEvalA : ∀ s y, eval y (A s) = ∑ i, c i s * eval y (ω i).1 := fun s y => by simp [hA, smul_eval]
-  have hNonneg : ∀ s, A s ≠ 0 := fun s e => (hc' s).1 (funext (Fintype.linearIndependent_iff.1 ω.linearIndependent _
+  have hANe : ∀ s, A s ≠ 0 := fun s e => (hc' s).1 (funext (Fintype.linearIndependent_iff.1 ω.linearIndependent _
     (Subtype.ext (by simpa [hA] using e))))
-  have hAConditions : ∀ s, (P (l s)).H ∣ A s := fun s => (P (l s)).curveEq_dvd_of_many_zeros (hAH s) t (fun j => o.x (j + l s))
+  have hHDvdA : ∀ s, (P (l s)).H ∣ A s := fun s => (P (l s)).curveEq_dvd_of_many_zeros (hAHomog s) t (fun j => o.x (j + l s))
     (by rw [hb]; omega) (fun _ => hx0 _) (fun i j hij => o.notProportional _ _ (by omega)) (fun j hj => hon j _ (ht hj))
-    fun j hj => (hz _ (hAH s)).1 ((hEvalA s _).trans ((hc' s).2 j hj))
+    fun j hj => (hz _ (hAHomog s)).1 ((hEvalA s _).trans ((hc' s).2 j hj))
   have hAn : ∀ s, ¬ (P 0).H ∣ A s := fun s h => by
-    have h1 := totalDegree_le_of_dvd_of_isDomain ((hc _ (hl s)).mul_dvd h (hAConditions s)) (hNonneg s)
-    rw [totalDegree_mul_of_isDomain (P 0).curveEq_isForm.1 (P _).curveEq_isForm.1, (hAH s).totalDegree (hNonneg s)] at h1
+    have h1 := totalDegree_le_of_dvd_of_isDomain ((hc _ (hl s)).mul_dvd h (hHDvdA s)) (hANe s)
+    rw [totalDegree_mul_of_isDomain (P 0).curveEq_isForm.1 (P _).curveEq_isForm.1, (hAHomog s).totalDegree (hANe s)] at h1
     have h2 := hb s
     have h3 := (P 0).degree_pos4
     unfold CoordinateFamily.e at h2 h3
@@ -231,10 +231,10 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
       Sum.elim (fun p => A s * B p) fun q => X i ^ (q : ℕ) * X b₀ ^ (μ - q)
     have hΓ : ∀ s p, (Γ s p).IsHomogeneous μ := by
       rintro s (p | q)
-      · exact (hAH s).mul (hB p)
+      · exact (hAHomog s).mul (hB p)
       · have := (isHomogeneous_X_pow (R := Qbar) i q).mul (isHomogeneous_X_pow b₀ (μ - q))
         rwa [Nat.add_sub_cancel' (Nat.lt_succ_iff.1 q.2)] at this
-    have hRealization : ∀ s (g : Fin (e * r) ⊕ Fin (μ + 1) → Qbar) y, eval y (∑ p, g p • Γ s p) = ∑ p, g p * eval y (Γ s p) :=
+    have hEvalSum : ∀ s (g : Fin (e * r) ⊕ Fin (μ + 1) → Qbar) y, eval y (∑ p, g p • Γ s p) = ∑ p, g p * eval y (Γ s p) :=
       fun s g y => by simp only [map_sum, smul_eval]
     have hxb : ∀ j i, (fun _ : ℕ => o.x j i) ∈ heightBoundedSubring K _ hIndexJ := fun j i => const_mem_boundedHeight _ hIndexJ (hK j i)
     obtain ⟨g, hgb, hg⟩ := (boundedHeightRing_closed K _ hIndexJ).kernel t (fun j p s => eval (o.x j) (Γ s p)) (by
@@ -243,7 +243,7 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
             (∑ i, c i * fun _ => eval (o.x j) (ω i).1) * fun _ => eval (o.x j) (B p) :=
           funext fun s => by simp [Γ, hEvalA]
         rw [this]
-        exact mul_mem (sum_mem fun i _ => mul_mem (hcb i) (eval_mem_boundedHeight _ hIndexJ (hOmegaMap i) (hxb j))) (eval_mem_boundedHeight _ hIndexJ (hBK p) (hxb j))
+        exact mul_mem (sum_mem fun i _ => mul_mem (hcb i) (eval_mem_boundedHeight _ hIndexJ (hBasisAux i) (hxb j))) (eval_mem_boundedHeight _ hIndexJ (hBK p) (hxb j))
       · exact const_mem_boundedHeight _ hIndexJ (c := eval (o.x j) (X i ^ (q : ℕ) * X b₀ ^ (μ - q)))
           (by simpa using mul_mem (pow_mem (hK j i) _) (pow_mem (hK j b₀) _))) fun s => by
       obtain ⟨g, hg, hd⟩ := exists_dependence_mod_form (P 0).curveEq_isForm μ (Γ s) (hΓ s) (by
@@ -251,25 +251,25 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
         simp only [Fintype.card_sum, Fintype.card_fin]
         change e * (μ + 2) < _
         omega)
-      exact ⟨g, hg, fun j hj => (hRealization s g _).symm.trans (hdvd (ht hj) hd)⟩
-    have hWeightEq : ∀ s, (P 0).H ∣ ∑ p, g p s • Γ s p := fun s => (P 0).curveEq_dvd_of_many_zeros (r := μ)
+      exact ⟨g, hg, fun j hj => (hEvalSum s g _).symm.trans (hdvd (ht hj) hd)⟩
+    have hHDvdSum : ∀ s, (P 0).H ∣ ∑ p, g p s • Γ s p := fun s => (P 0).curveEq_dvd_of_many_zeros (r := μ)
       (IsHomogeneous.sum _ _ _ fun p _ => by rw [smul_eq_C_mul]; exact (hΓ s p).C_mul _) t o.x (by rw [← he]; omega) hx0 o.notProportional
-      (fun j hj => ht hj) fun j hj => (hRealization s _ _).trans ((hg s).2 j hj)
+      (fun j hj => ht hj) fun j hj => (hEvalSum s _ _).trans ((hg s).2 j hj)
     refine height_bound_of_polynomial_root _ hIndexJ (fun q => g (.inr q)) (fun q => hgb _) _ (fun s h0 => (hg s).1 ?_) fun s => ?_
     · have h1 : ∀ q, g (.inr q) s = 0 := congrFun h0
       have h2 : (P 0).H ∣ A s * ∑ p, g (.inl p) s • B p := by
-        simpa [Γ, h1, Finset.mul_sum] using hWeightEq s
+        simpa [Γ, h1, Finset.mul_sum] using hHDvdSum s
       have h3 := hind _ (((P 0).curveEq_prime.dvd_or_dvd h2).resolve_left (hAn s))
       funext p
       rcases p with p | q
       exacts [congrFun h3 p, h1 q]
-    · have h1 := hdvd ((hz _ (P 0).curveEq_isForm.2).2 (hn s)) (hWeightEq s)
-      have h2 : eval (z (m s + l s)) (A s) = 0 := (hz _ (hAH s)).2 (hdvd (hon _ _ (hm s)) (hAConditions s))
+    · have h1 := hdvd ((hz _ (P 0).curveEq_isForm.2).2 (hn s)) (hHDvdSum s)
+      have h2 : eval (z (m s + l s)) (A s) = 0 := (hz _ (hAHomog s)).2 (hdvd (hon _ _ (hm s)) (hHDvdA s))
       have h3 : z (m s + l s) b₀ = 1 := by rw [← hb₀ s]; exact inv_mul_cancel₀ (hβ _)
-      rw [hRealization] at h1
+      rw [hEvalSum] at h1
       simpa [Γ, h2, h3, ← hzu] using h1
   choose C hC using key
-  obtain ⟨s₀, hs₀⟩ := eventually_atTop.1 (hLow4.and
+  obtain ⟨s₀, hs₀⟩ := eventually_atTop.1 (hCardBound.and
     (((tendsto_pow_atTop_atTop_of_one_lt hd).const_mul_atTop ha₁).eventually_gt_atTop (∑ i, C i)))
   have h1 := (hs₀ (m s₀ + l s₀) ((aeval_smul_of_isHomogeneous25 s₀).trans (Nat.le_add_right _ _))).1
   have h2 := (hs₀ (m s₀) (aeval_smul_of_isHomogeneous25 s₀)).2

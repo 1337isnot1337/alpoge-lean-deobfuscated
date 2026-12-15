@@ -95,7 +95,7 @@ private theorem exists_strict_fderiv_equiv [DecidableEq ι] {κ : Type} [Fintype
 
 theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [DecidableEq ι] (h : IsProjectiveLatticeEmbedding f Λ) (h' : IsProjectiveLatticeEmbedding f' Λ')
     {e : Option (Fin g) → ι}
-    (hInj24 : Function.Injective e) {d : ℕ} {Q : ι → MvPolynomial ι ℂ} {w w' : Fin g →
+    (heInj2 : Function.Injective e) {d : ℕ} {Q : ι → MvPolynomial ι ℂ} {w w' : Fin g →
       ℂ} {c : ℂ} (hw : f w = c • f' w')
     (hQ : ∀ b ∉ Set.range e, (Q b).IsHomogeneous d ∧ (∀ i ∈ (Q b).vars, i = b ∨ i ∈ Set.range e) ∧
       (∀ z, eval (f z) (Q b) = 0) ∧ (∀ z, eval (f' z) (Q b) = 0) ∧
@@ -117,13 +117,13 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
   have hG : HasStrictFDerivAt G G' (c, w') :=
     (hasStrictFDerivAt_fst (𝕜 := ℂ) (p := (c, w'))).fun_smul
       (hf'.comp (c, w') (hasStrictFDerivAt_snd (𝕜 := ℂ) (p := (c, w'))))
-  have hGNonneg : G (c, w') = f w := hw.symm
-  have hPhiSpec6 : ∀ p, ∀ b ∉ Set.range e, Φ (G p) b = 0 := fun p b hb => by
+  have hGEq : G (c, w') = f w := hw.symm
+  have hPhiZero : ∀ p, ∀ b ∉ Set.range e, Φ (G p) b = 0 := fun p b hb => by
     simp only [hDeriv, ite_eq_right hb, G]
     rw [eval_smul_of_isHomogeneous (hQ b hb).1, (hQ b hb).2.2.2.1, mul_zero]
-  have hGEq3 : ∀ v, ∀ b ∉ Set.range e, D (G' v) b = 0 := fun v b hb => by
-    have h1 := (hasStrictFDerivAt_pi'.1 ((hGNonneg ▸ hΦ).comp (c, w') hG) b).hasFDerivAt
-    simp only [hPhiSpec6 _ b hb] at h1
+  have hDZero : ∀ v, ∀ b ∉ Set.range e, D (G' v) b = 0 := fun v b hb => by
+    have h1 := (hasStrictFDerivAt_pi'.1 ((hGEq ▸ hΦ).comp (c, w') hG) b).hasFDerivAt
+    simp only [hPhiZero _ b hb] at h1
     exact congrArg (· v) (h1.unique (hasFDerivAt_const _ _))
   let π : (ι → ℂ) →L[ℂ] (Option (Fin g) → ℂ) := .pi fun k => .proj (e k)
   have hinj : Function.Injective (π.comp G') := (injective_iff_map_eq_zero _).2 fun v hWitness => by
@@ -131,21 +131,21 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
       by_cases hb : b ∈ Set.range e
       · obtain ⟨k, rfl⟩ := hb
         exact (hD _ k).trans (congrFun hWitness k)
-      · exact hGEq3 v b hb
+      · exact hDZero v b hb
     replace h1 : c • fderiv ℂ f' w' v.2 + v.1 • f' w' = 0 := h1
     have h2 : v.2 = 0 := h'.hDerivNondeg w' v.2 (-(c⁻¹ * v.1)) <| by
       rw [← inv_smul_smul₀ hc (fderiv ℂ f' w' v.2), eq_neg_of_add_eq_zero_left h1, smul_neg,
         smul_smul, neg_smul]
     rw [h2, map_zero, smul_zero, zero_add] at h1
     exact Prod.ext ((smul_eq_zero.1 h1).resolve_right (h'.ne_zero w')) h2
-  have hMapEq12 := (π.hasStrictFDerivAt.comp (c, w') hG).map_nhds_eq_of_surj <| LinearMap.range_eq_top.2
+  have hNhdsEq := (π.hasStrictFDerivAt.comp (c, w') hG).map_nhds_eq_of_surj <| LinearMap.range_eq_top.2
     <|
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by simp [add_comm])).1 hinj
   have hL := hΦ.eventually_left_inverse
   have hcont : Tendsto f (𝓝 w) (𝓝 (f w)) := h.differentiable.continuous.continuousAt
-  have hGAux4 : Tendsto G (𝓝 (c, w')) (𝓝 (f w)) := hGNonneg ▸ hG.continuousAt.tendsto
-  have h1 := image_mem_map (m := fun p => π (G p)) (hGAux4.eventually hL)
-  rw [hMapEq12, hGNonneg] at h1
+  have hTendsto : Tendsto G (𝓝 (c, w')) (𝓝 (f w)) := hGEq ▸ hG.continuousAt.tendsto
+  have h1 := image_mem_map (m := fun p => π (G p)) (hTendsto.eventually hL)
+  rw [hNhdsEq, hGEq] at h1
   filter_upwards [hcont.eventually hL, (π.continuous.continuousAt.tendsto.comp hcont) h1] with z hz
     ⟨p, hp, hpz⟩
   refine ⟨p.2, p.1, ?_⟩
@@ -155,7 +155,7 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
   · obtain ⟨k, rfl⟩ := hb
     simp only [hDeriv, ite_eq_left (Set.mem_range_self k)]
     exact (congrFun hpz k).symm
-  · rw [hPhiSpec6 p b hb]
+  · rw [hPhiZero p b hb]
     simp only [hDeriv, ite_eq_right hb, (hQ b hb).2.2.1]
 
 end Reduction24

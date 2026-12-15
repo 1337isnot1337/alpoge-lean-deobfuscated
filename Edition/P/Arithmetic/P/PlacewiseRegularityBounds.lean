@@ -23,9 +23,9 @@ theorem small_unit_mono {g g' : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} 
 
 theorem regular_data_mono {g g' : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} {e s : ℕ} {t : Fin s → P.K}
     {b : P.K} (h : g ≤ g') (hr : isUnitStepSetup g P T e t b) : isUnitStepSetup g' P T e t b := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, hAuxBound⟩ := hr
+  obtain ⟨h1, h2, h3, h4, h5, hComp, h7, hTail⟩ := hr
   exact ⟨pair_bounded_mono h h1, h2, h3.trans h, h4.trans h, fun j => alg_of_size_mono2 h (h5 j),
-    alg_of_size_mono2 h h6, h7, hAuxBound⟩
+    alg_of_size_mono2 h hComp, h7, hTail⟩
 
 theorem point_condition_antitone {e e' : ℕ} {τ K F : Type} [Field K] [Field F] {y : τ → K} {z : RationalPoint2 K F} (h : e ≤ e')
     (hz : ContainsAlgebraicElementsOfSize e' y z) : ContainsAlgebraicElementsOfSize e y z :=
@@ -49,10 +49,10 @@ end PlacewiseRegularityBound
 
 open PlacewiseRegularityBound in
 theorem placewise_regularity_bound : PlacewiseRegularityBound := by
-  intro hP G G' hIndexJ hR g L P T e s t b u _ hL hreg hu F _ _ z w hz hw ht hu1
-  have hG := hIndexJ.1
-  have hJump : ∀ j ≤ g, G^[j] g ≤ G' g := fun j hj =>
-    (hG.iterate_le_jump (hj.trans (hG.le_growth_iterate 99 g))).trans (by simpa using hIndexJ.2 g)
+  intro hP G G' hG2 hR g L P T e s t b u _ hL hreg hu F _ _ z w hz hw ht hu1
+  have hG := hG2.1
+  have hIterLe : ∀ j ≤ g, G^[j] g ≤ G' g := fun j hj =>
+    (hG.iterate_le_jump (hj.trans (hG.le_growth_iterate 99 g))).trans (by simpa using hG2.2 g)
   have key : ∀ j ≤ L, ∃ u', IsFrame2 (G^[j] g) P T u' ∧ (∀ l, w (z.val (u' l)) = 1) ∧
       (1 ≤ w (z.val b) * w (z.val (P.logJacobian2 u')) ^ e ∨
         exp (j * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u)) ≤ w (z.val (P.logJacobian2 u'))) := by
@@ -61,19 +61,19 @@ theorem placewise_regularity_bound : PlacewiseRegularityBound := by
     | zero => intro _; exact ⟨u, hu, hu1, Or.inr (by simp)⟩
     | succ j ih =>
       intro hj
-      obtain ⟨v, hWitness, hv1, hAlternative⟩ := ih (by omega)
-      have hNotMem3 : j + 1 ≤ g := hj.trans hL
+      obtain ⟨v, hvSpec, hv1, hAlternative⟩ := ih (by omega)
+      have hSuccLe : j + 1 ≤ g := hj.trans hL
       have hmono : G^[j] g ≤ G^[j + 1] g := hG.iterate_growth_le_tower (by omega) le_rfl
       rcases hAlternative with hstop | hLeStep
-      · exact ⟨v, small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
-      · have hGammaPow : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
-        have hle : G (G^[j] g) ≤ G' g := hGammaPow ▸ hJump (j + 1) hNotMem3
-        have hGMul : g ≤ G^[j] g := hG.le_growth_iterate j g
-        obtain ⟨v', hv', hValSpec5, hDerivEq12⟩ := hR (G^[j] g) 1 P T e s t b v rfl (by omega)
-          (regular_data_mono hGMul hreg) hWitness F z w (point_condition_antitone hle hz)
+      · exact ⟨v, small_unit_mono hmono hvSpec, hv1, Or.inl hstop⟩
+      · have hIterSucc : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
+        have hle : G (G^[j] g) ≤ G' g := hIterSucc ▸ hIterLe (j + 1) hSuccLe
+        have hGrowth : g ≤ G^[j] g := hG.le_growth_iterate j g
+        obtain ⟨v', hv', hValSpec, hPeriodicLin⟩ := hR (G^[j] g) 1 P T e s t b v rfl (by omega)
+          (regular_data_mono hGrowth hreg) hvSpec F z w (point_condition_antitone hle hz)
           (place_bound_eq_one_of_le hP _ hle hw) ht hv1
-        refine ⟨v', hGammaPow ▸ hv', hValSpec5, ?_⟩
-        rcases hDerivEq12 with h | h
+        refine ⟨v', hIterSucc ▸ hv', hValSpec, ?_⟩
+        rcases hPeriodicLin with h | h
         · exact Or.inl h
         · right
           calc exp (((j + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u))
@@ -86,7 +86,7 @@ theorem placewise_regularity_bound : PlacewiseRegularityBound := by
             _ ≤ exp (((1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 v)) :=
                 mul_le_mul_of_nonneg_left hLeStep (exp_pos _).le
             _ ≤ w (z.val (P.logJacobian2 v')) := h
-  obtain ⟨u', hu', hUnitAlg, hAlternative⟩ := key L le_rfl
-  exact ⟨u', small_unit_mono (hJump L hL) hu', hUnitAlg, hAlternative⟩
+  obtain ⟨u', hu', huSpec, hAlternative⟩ := key L le_rfl
+  exact ⟨u', small_unit_mono (hIterLe L hL) hu', huSpec, hAlternative⟩
 
 end ArithmeticCore.ProofSteps

@@ -33,7 +33,7 @@ private lemma iterated_kernel_mem_of_pd_stable (S : Subalgebra P.L Y.E) (l : ι)
     (S.sub_mem hl (S.sum_mem fun j _ => S.smul_mem (hj j) _))
 
 private lemma kernel_regular_at_other_point (𝒪 : KernelLocalData Y) {p q : 𝓑.Index2 ⊕ ι} (h : q ≠ p) : Y.kernel q ∈ 𝒪.O (𝒪.pt p) :=
-  𝒪.kernelMem q _ (fun e => h (𝒪.pt.injective e).symm) (𝒪.pointToModel_ne_zero2 p)
+  𝒪.kernelMem q _ (fun e => h (𝒪.pt.injective e).symm) (𝒪.pt_ne_inf p)
 
 private lemma param_mul_kernel_regular (𝒪 : KernelLocalData Y) (p q : 𝓑.Index2 ⊕ ι) :
     Y.chartDisplacement p * Y.kernel q ∈ 𝒪.O (𝒪.pt p) := by
@@ -46,10 +46,10 @@ private lemma param_mul_kernel_regular (𝒪 : KernelLocalData Y) (p q : 𝓑.In
   · exact mul_mem (𝒪.paramValue_mem_coord_subalgebra p) (kernel_regular_at_other_point 𝒪 h)
 
 private lemma right_pd_own_param (i : ι) : Y.pd (.inr i) (Y.chartDisplacement (.inr i)) = -1 := by
-  simp [IndependentDifferentialExtension.chartDisplacement, Y.hPdYZero, Y.pd_algebraMap, P.pd_apply_x, 𝓑.hTrans4]
+  simp [IndependentDifferentialExtension.chartDisplacement, Y.hPdYZero, Y.pd_algebraMap, P.pdOnVars, 𝓑.hTrans4]
 
 private lemma pd_inr_param_value_inl (i : ι) (j : 𝓑.Index2) : Y.pd (.inr i) (Y.chartDisplacement (.inl j)) = 0 := by
-  simp [IndependentDifferentialExtension.chartDisplacement, Y.hPdYZero, Y.pd_algebraMap, P.pd_apply_x]
+  simp [IndependentDifferentialExtension.chartDisplacement, Y.hPdYZero, Y.pd_algebraMap, P.pdOnVars]
 
 private lemma iterate_derivation_add (D : Derivation k Y.E Y.E) (n : ℕ) (a b : Y.E) :
     (⇑D)^[n] (a + b) = (⇑D)^[n] a + (⇑D)^[n] b := by
@@ -72,18 +72,15 @@ private lemma basis_evaluation_det_ne_zero [CharZero k] (hF : DifferentialBasisP
   hG k K 𝓑.D (𝓑.Index2 ⊕ ι) 𝓑.Index2 P ⟨Sum.inl, Sum.inl_injective⟩ 𝓑.s (hF k K 𝓑).1
 
 private lemma correction_coeff_eq_vec_mul_inv (l : ι) (j : 𝓑.Index2) :
-    kernelCorrectionCoeff P l j = Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b =>
-        mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ j := by
+    kernelCorrectionCoeff P l j = Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ j := by
   simp only [kernelCorrectionCoeff, Matrix.vecMul, dotProduct]
   refine sum_congr rfl fun a _ => ?_
   congr 1
-  simp [coordinateDerivation, P.pd_apply_x, 𝓑.hTrans4]
+  simp [coordinateDerivation, P.pdOnVars, 𝓑.hTrans4]
 
-private lemma correction_coeffs_recover_eval [CharZero k] (hF : DifferentialBasisProperties) (hG :
-    IndependentEvaluationDetNonzero) (l : ι) :
+private lemma correction_coeffs_recover_eval [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) (l : ι) :
     ∑ j, kernelCorrectionCoeff P l j • mul_vec_eq_of_cm_fixed_torsion P (.inl j) = mul_vec_eq_of_cm_fixed_torsion P (.inr l) := by
-  have h : Matrix.vecMul (Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b =>
-      mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹)
+  have h : Matrix.vecMul (Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹)
       (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = mul_vec_eq_of_cm_fixed_torsion P (.inr l) := by
     rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (basis_evaluation_det_ne_zero hF hG)),
       Matrix.vecMul_one]
@@ -95,8 +92,7 @@ private lemma finsupp_sum_eq_linear_combination {M : Type} [AddCommGroup M] [Mod
     (r : 𝓑.Index2 ⊕ ι →₀ P.L) : (r.sum fun p c => c • v p) = Finsupp.linearCombination P.L v r :=
   (Finsupp.linearCombination_apply _ _).symm
 
-private lemma corrected_kernel_regular_at_infinity [CharZero k] (hF : DifferentialBasisProperties) (hG :
-    IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (l : ι) :
+private lemma corrected_kernel_regular_at_infinity [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (l : ι) :
     Y.kernel (.inr l) - ∑ j, kernelCorrectionCoeff P l j • Y.kernel (.inl j) ∈ 𝒪.O 𝒪.inf := by
   have h := 𝒪.kernel_sum_mem_iff (Finsupp.single (.inr l) 1 - ∑ j, Finsupp.single (.inl j) (kernelCorrectionCoeff P l j))
   rw [finsupp_sum_eq_linear_combination, finsupp_sum_eq_linear_combination] at h
@@ -122,14 +118,11 @@ private lemma kernel_remainder_regular_at_right (𝒪 : KernelLocalData Y) (l : 
         inv_mul_cancel₀ (by exact_mod_cast n.factorial_ne_zero), one_smul, add_sub_cancel_right]
     rw [key]
     exact rat_smul_mem_subalgebra _ _ hA
-  · have e : Y.regularKernelPart l n i = Y.normalizedKernelTaylorCoeff l
-      n := by simp [IndependentDifferentialExtension.regularKernelPart, hl]
+  · have e : Y.regularKernelPart l n i = Y.normalizedKernelTaylorCoeff l n := by simp [IndependentDifferentialExtension.regularKernelPart, hl]
     rw [e]
-    exact iterated_kernel_mem_of_pd_stable _ l n (fun f hf => 𝒪.bounded_images_form_sublattice _ _ f hf)
-        (kernel_regular_at_other_point 𝒪 (by simpa using hl)) hj
+    exact iterated_kernel_mem_of_pd_stable _ l n (fun f hf => 𝒪.bounded_images_form_sublattice _ _ f hf) (kernel_regular_at_other_point 𝒪 (by simpa using hl)) hj
 
-private lemma kernel_terms_regular_off_points [CharZero k] (hF : DifferentialBasisProperties) (hG :
-    IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (l : ι) (n : ℕ)
+private lemma kernel_terms_regular_off_points [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (l : ι) (n : ℕ)
     (v : 𝒪.Λ) (hWitness : v ∉ Set.range 𝒪.pt) : Y.normalizedKernelTaylorCoeff l n ∈ 𝒪.O v := by
   by_cases hinf : v = 𝒪.inf
   · subst hinf
@@ -143,8 +136,7 @@ private lemma corrected_kernel_left_regular_part (𝒪 : KernelLocalData Y) (l :
   have e : Y.normalizedKernelTaylorCoeff l 0 + kernelCorrectionCoeff P l j • (Y.chartDisplacement (.inl j))⁻¹ = Y.kernel (.inr l) -
       ∑ j' ∈ univ.erase j, kernelCorrectionCoeff P l j' • Y.kernel (.inl j') -
       kernelCorrectionCoeff P l j • (Y.kernel (.inl j) - (Y.chartDisplacement (.inl j))⁻¹) := by
-    simp only [IndependentDifferentialExtension.normalizedKernelTaylorCoeff, Nat.factorial_zero, Nat.cast_one,
-        inv_one, one_smul, Function.iterate_zero, id]
+    simp only [IndependentDifferentialExtension.normalizedKernelTaylorCoeff, Nat.factorial_zero, Nat.cast_one, inv_one, one_smul, Function.iterate_zero, id]
     rw [← add_sum_erase _ _ (mem_univ j), smul_sub]
     abel
   rw [e]
@@ -222,35 +214,31 @@ private lemma sub_principal_part_regular (𝒪 : KernelLocalData Y) (i : ι) (m 
   rw [e, ← sum_div, ← mul_div_cancel_left₀ f (pow_ne_zero m hNonzero), ← sub_div]
   simpa [a] using h
 
-private lemma exists_const_add_kernel_expansion [CharZero k] (hF : DifferentialBasisProperties) (hG :
-    IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (I : Finset ι) (m : ℕ)
+private lemma exists_const_add_kernel_expansion [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) (𝒪 : KernelLocalData Y) (I : Finset ι) (m : ℕ)
     (f : Y.E) (hWitness : ∀ v, v ∉ Set.range 𝒪.pt → f ∈ 𝒪.O v)
     (hq : ∀ j, Y.chartDisplacement (.inl j) * f ∈ 𝒪.O (𝒪.pt (.inl j))) (hout : ∀ i ∉ I, f ∈ 𝒪.O (𝒪.pt (.inr i)))
-    (hBounds2 : ∀ i ∈ I, Y.chartDisplacement (.inr i) ^ m * f ∈ 𝒪.O (𝒪.pt (.inr i))) : ∃ c : P.L, f = algebraMap P.L Y.E c +
-      ∑ i ∈ I, ∑ n ∈ range m, 𝒪.coeff (.inr i) (m - 1 - n) (Y.chartDisplacement (.inr i) ^ m * f) •
-          Y.normalizedKernelTaylorCoeff i n := by
+    (hPoleMem2 : ∀ i ∈ I, Y.chartDisplacement (.inr i) ^ m * f ∈ 𝒪.O (𝒪.pt (.inr i))) : ∃ c : P.L, f = algebraMap P.L Y.E c +
+      ∑ i ∈ I, ∑ n ∈ range m, 𝒪.coeff (.inr i) (m - 1 - n) (Y.chartDisplacement (.inr i) ^ m * f) • Y.normalizedKernelTaylorCoeff i n := by
   set a : ι → ℕ → P.L := fun i n => 𝒪.coeff (.inr i) (m - 1 - n) (Y.chartDisplacement (.inr i) ^ m * f)
   set g := f - ∑ i ∈ I, ∑ n ∈ range m, a i n • Y.normalizedKernelTaylorCoeff i n with hg
-  have hUpperEstimate : ∀ i i' n, i' ≠ i → Y.normalizedKernelTaylorCoeff i' n ∈ 𝒪.O (𝒪.pt (.inr i)) := fun i i' n h => by
-    have e : Y.regularKernelPart i' n i = Y.normalizedKernelTaylorCoeff i'
-        n := by simp [IndependentDifferentialExtension.regularKernelPart, h]
+  have hMemOther : ∀ i i' n, i' ≠ i → Y.normalizedKernelTaylorCoeff i' n ∈ 𝒪.O (𝒪.pt (.inr i)) := fun i i' n h => by
+    have e : Y.regularKernelPart i' n i = Y.normalizedKernelTaylorCoeff i' n := by simp [IndependentDifferentialExtension.regularKernelPart, h]
     exact e ▸ kernel_remainder_regular_at_right 𝒪 i' n i
   have hgx : ∀ i, g ∈ 𝒪.O (𝒪.pt (.inr i)) := by
     intro i
     by_cases hi : i ∈ I
     · have e : g = (f - ∑ n ∈ range m, a i n • (Y.chartDisplacement (.inr i))⁻¹ ^ (n + 1)) -
-          ∑ n ∈ range m, a i n • Y.regularKernelPart i n i - ∑ i' ∈ I.erase i, ∑ n ∈ range m,
-              a i' n • Y.normalizedKernelTaylorCoeff i' n := by
+          ∑ n ∈ range m, a i n • Y.regularKernelPart i n i - ∑ i' ∈ I.erase i, ∑ n ∈ range m, a i' n • Y.normalizedKernelTaylorCoeff i' n := by
         rw [hg, ← add_sum_erase _ _ hi]
         simp only [IndependentDifferentialExtension.regularKernelPart, ↓reduceIte, smul_sub, sum_sub_distrib]
         abel
       rw [e]
-      refine sub_mem (sub_mem (sub_principal_part_regular 𝒪 i m f (hBounds2 i hi))
+      refine sub_mem (sub_mem (sub_principal_part_regular 𝒪 i m f (hPoleMem2 i hi))
         (sum_mem fun n _ => Subalgebra.smul_mem _ (kernel_remainder_regular_at_right 𝒪 i n i) _))
-        (sum_mem fun i' hi' => sum_mem fun n _ => Subalgebra.smul_mem _ (hUpperEstimate i i' n (ne_of_mem_erase hi')) _)
+        (sum_mem fun i' hi' => sum_mem fun n _ => Subalgebra.smul_mem _ (hMemOther i i' n (ne_of_mem_erase hi')) _)
     · exact sub_mem (hout i hi) (sum_mem fun i' hi' => sum_mem fun n _ =>
-        Subalgebra.smul_mem _ (hUpperEstimate i i' n (fun e => hi (e ▸ hi'))) _)
-  have hgEq : ∀ v, v ∉ Set.range 𝒪.pt → g ∈ 𝒪.O v := fun v h =>
+        Subalgebra.smul_mem _ (hMemOther i i' n (fun e => hi (e ▸ hi'))) _)
+  have hMemOff : ∀ v, v ∉ Set.range 𝒪.pt → g ∈ 𝒪.O v := fun v h =>
     sub_mem (hWitness v h) (sum_mem fun i _ => sum_mem fun n _ =>
       Subalgebra.smul_mem _ (kernel_terms_regular_off_points hF hG 𝒪 i n v h) _)
   have hgq : ∀ j, Y.chartDisplacement (.inl j) * g ∈ 𝒪.O (𝒪.pt (.inl j)) := by
@@ -272,8 +260,7 @@ private lemma exists_const_add_kernel_expansion [CharZero k] (hF : DifferentialB
       | inl j =>
         have h1 := taylor_remainder_div_pow_regular 𝒪 (.inl j) 1 _ (hgq j)
         have e : h = (Y.chartDisplacement (.inl j) * g - ∑ k ∈ range 1, 𝒪.coeff (.inl j) k (Y.chartDisplacement (.inl j) * g) •
-            Y.chartDisplacement (.inl j) ^ k) / Y.chartDisplacement (.inl j) ^ 1 - r j • (Y.kernel (.inl j) -
-                (Y.chartDisplacement (.inl j))⁻¹) -
+            Y.chartDisplacement (.inl j) ^ k) / Y.chartDisplacement (.inl j) ^ 1 - r j • (Y.kernel (.inl j) - (Y.chartDisplacement (.inl j))⁻¹) -
             ∑ j' ∈ univ.erase j, r j' • Y.kernel (.inl j') := by
           have hNonzero := 𝒪.paramValue_ne_zero (.inl j)
           rw [hh, ← add_sum_erase _ _ (mem_univ j)]
@@ -283,40 +270,39 @@ private lemma exists_const_add_kernel_expansion [CharZero k] (hF : DifferentialB
         rw [e]
         refine sub_mem (sub_mem h1 (Subalgebra.smul_mem _ (𝒪.kernel_sub_inv_mem _) _)) (sum_mem fun j' hj' => ?_)
         exact Subalgebra.smul_mem _ (kernel_regular_at_other_point 𝒪 (by simpa using ne_of_mem_erase hj')) _
-    · exact sub_mem (hgEq l hr) (sum_mem fun j _ =>
+    · exact sub_mem (hMemOff l hr) (sum_mem fun j _ =>
         Subalgebra.smul_mem _ (𝒪.kernelMem _ l (fun e => hr ⟨_, e.symm⟩) hl) _)
-  have hinf : 𝒪.inf ∉ Set.range 𝒪.pt := fun ⟨p, hp⟩ => 𝒪.pointToModel_ne_zero2 p hp
+  have hinf : 𝒪.inf ∉ Set.range 𝒪.pt := fun ⟨p, hp⟩ => 𝒪.pt_ne_inf p hp
   have hlc : Finsupp.linearCombination P.L Y.kernel (∑ j, Finsupp.single (.inl j) (r j)) =
       ∑ j, r j • Y.kernel (.inl j) := by
     simp only [map_sum, Finsupp.linearCombination_single]
   obtain ⟨c, hc⟩ := 𝒪.inf_split (∑ j, Finsupp.single (.inl j) (r j)) h hfin
-    (by rw [finsupp_sum_eq_linear_combination, hlc, hh, add_sub_cancel]; exact hgEq _ hinf)
-  have thetaLevel := (𝒪.kernel_sum_mem_iff (∑ j, Finsupp.single (.inl j) (r j))).1 (by
+    (by rw [finsupp_sum_eq_linear_combination, hlc, hh, add_sub_cancel]; exact hMemOff _ hinf)
+  have hSumMem := (𝒪.kernel_sum_mem_iff (∑ j, Finsupp.single (.inl j) (r j))).1 (by
     rw [finsupp_sum_eq_linear_combination, hlc]
     have e : ∑ j, r j • Y.kernel (.inl j) = g - algebraMap P.L Y.E c := by rw [hc, hh]; abel
     rw [e]
-    exact sub_mem (hgEq _ hinf) (Subalgebra.algebraMap_mem _ c))
-  rw [finsupp_sum_eq_linear_combination] at thetaLevel
-  simp only [map_sum, Finsupp.linearCombination_single] at thetaLevel
+    exact sub_mem (hMemOff _ hinf) (Subalgebra.algebraMap_mem _ c))
+  rw [finsupp_sum_eq_linear_combination] at hSumMem
+  simp only [map_sum, Finsupp.linearCombination_single] at hSumMem
   have hr0 : r = 0 := by
     have hM : Matrix.vecMul r (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = 0 := by
       funext b
-      have := congrFun thetaLevel b
+      have := congrFun hSumMem b
       simpa [Matrix.vecMul, dotProduct, Finset.sum_apply] using this
     have h2 := congrArg (fun w => Matrix.vecMul w (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹) hM
     simp only [Matrix.vecMul_vecMul, Matrix.zero_vecMul] at h2
     rwa [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (basis_evaluation_det_ne_zero hF hG)), Matrix.vecMul_one] at h2
   refine ⟨c, ?_⟩
-  have hSign5 : g = algebraMap P.L Y.E c := by
+  have hgEq2 : g = algebraMap P.L Y.E c := by
     rw [hc, hh, hr0]
     simp
-  rw [← hSign5, hg]
+  rw [← hgEq2, hg]
   abel
 
 theorem corrected_kernel_properties : PrincipalPartsFromKernelHypotheses := by
   intro hF hG k K _ _ _ _ 𝓑 ι _ P Y 𝒪
-  exact ⟨fun l n i => kernel_remainder_regular_at_right 𝒪 l n i, fun l n v hWitness =>
-      kernel_terms_regular_off_points hF hG 𝒪 l n v hWitness,
+  exact ⟨fun l n i => kernel_remainder_regular_at_right 𝒪 l n i, fun l n v hWitness => kernel_terms_regular_off_points hF hG 𝒪 l n v hWitness,
     fun l j => corrected_kernel_left_regular_part 𝒪 l j, exists_const_add_kernel_expansion hF hG 𝒪⟩
 
 end ArithmeticResults.Curves2

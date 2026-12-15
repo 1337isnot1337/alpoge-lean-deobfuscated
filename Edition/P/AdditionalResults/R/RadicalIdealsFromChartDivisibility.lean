@@ -51,10 +51,10 @@ theorem is_radical_sup_span_of_chart_dvd (hρ : ArithmeticResults.LogCotangent2.
     by_cases hyb : y b = 0
     · rw [hyb, zero_mul]
     · have hy' := hy.smul hρ (inv_ne_zero hyb)
-      have hyOne : ((y b)⁻¹ • y) b = 1 := by simp [hyb]
+      have hNormalized : ((y b)⁻¹ • y) b = 1 := by simp [hyb]
       have hs' : aeval ((y b)⁻¹ • y) s = 0 := by rw [aeval_smul_of_isHomogeneous19 hs, hsy, mul_zero]
-      have hg' := h1 _ hy' hyOne hs'
-      rw [← hpg E _ hyOne, aeval_smul_of_isHomogeneous19 hp] at hg'
+      have hg' := h1 _ hy' hNormalized hs'
+      rw [← hpg E _ hNormalized, aeval_smul_of_isHomogeneous19 hp] at hg'
       rcases mul_eq_zero.1 hg' with h | h
       · exact absurd (pow_eq_zero_iff'.1 h).1 (inv_ne_zero hyb)
       · rw [h, mul_zero]

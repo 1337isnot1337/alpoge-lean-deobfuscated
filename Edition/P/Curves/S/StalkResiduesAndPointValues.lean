@@ -30,9 +30,9 @@ theorem is_unit_iff_is_unit_at_algebra_map (x : X) (a : X.presheaf.stalk x) :
       rw [← map_mul, hb, map_one]
     refine ⟨left_ne_zero_of_mul_eq_one h1, ⟨a, rfl⟩, ⟨b, ?_⟩⟩
     exact (eq_inv_of_mul_eq_one_right h1).symm ▸ rfl
-  · rintro ⟨hNonzero, -, ⟨b, hb⟩⟩
+  · rintro ⟨hMem, -, ⟨b, hb⟩⟩
     refine IsUnit.of_mul_eq_one b (inj x ?_)
-    rw [map_mul, map_one, hb, mul_inv_cancel₀ hNonzero]
+    rw [map_mul, map_one, hb, mul_inv_cancel₀ hMem]
 
 noncomputable def stalkEquivLocalRing2 (x : X) : X.presheaf.stalk x ≃+* localRing2 x :=
   RingEquiv.ofBijective (algebraMap (X.presheaf.stalk x) X.functionField).rangeRestrict
@@ -70,13 +70,13 @@ theorem hasValueAt_iff_exists_stalk_lift {L : Type} [Field L] (q : Spec (.of L) 
 
 theorem point_evaluation_properties : PointEvaluationProperties := by
   intro X _ L _ p
-  have hVal2 : ∀ f z, HasValueAt p f z ↔ ∃ a : X.presheaf.stalk (pointImage p),
+  have hIff : ∀ f z, HasValueAt p f z ↔ ∃ a : X.presheaf.stalk (pointImage p),
       algebraMap _ X.functionField a = f ∧ Scheme.stalkClosedPointTo p a = z := fun _ _ => Iff.rfl
   refine ⟨?_, ?_, ?_⟩
   · let e := stalkEquivLocalRing2 (pointImage p)
     refine ⟨(Scheme.stalkClosedPointTo p).hom.comp e.symm.toRingHom, ?_, ?_⟩
     · intro f z
-      rw [hVal2]
+      rw [hIff]
       constructor
       · rintro ⟨a, rfl, rfl⟩
         refine ⟨⟨a, rfl⟩, ?_⟩
@@ -91,7 +91,7 @@ theorem point_evaluation_properties : PointEvaluationProperties := by
       rw [hf, ← is_unit_iff_is_unit_at_algebra_map, RingHom.comp_apply, ← isUnit_iff_ne_zero]
       exact isUnit_map_iff _ _
   · intro U h a z hx
-    rw [hVal2]
+    rw [hIff]
     constructor
     · rintro ⟨b, hb, rfl⟩
       refine ⟨hx, congrArg _ (inj _ ?_)⟩
@@ -101,9 +101,9 @@ theorem point_evaluation_properties : PointEvaluationProperties := by
   · intro L' _ σ
     have : IsLocalHom σ := field_hom_is_local_hom σ
     have : IsLocalHom (CommRingCat.ofHom σ).hom := field_hom_is_local_hom σ
-    have hPoint4 : pointImage (spec σ ≫ p) = pointImage p :=
+    have hPointEq : pointImage (spec σ ≫ p) = pointImage p :=
       (Scheme.Hom.comp_apply (spec σ) p _).trans (congrArg p Spec_closedPoint)
-    refine ⟨hPoint4, fun f z' => ?_⟩
+    refine ⟨hPointEq, fun f z' => ?_⟩
     have : IsLocalHom (Scheme.stalkClosedPointTo p ≫ CommRingCat.ofHom σ).hom :=
       CommRingCat.isLocalHom_comp _ _
     have heq : spec σ ≫ p =
@@ -111,10 +111,10 @@ theorem point_evaluation_properties : PointEvaluationProperties := by
           X.fromSpecStalk (pointImage p) := by
       rw [Spec.map_comp, Category.assoc, Scheme.Spec_stalkClosedPointTo_fromSpecStalk]
     rw [hasValueAt_iff_exists_stalk_lift (spec σ ≫ p) (pointImage p)
-      (Scheme.stalkClosedPointTo p ≫ CommRingCat.ofHom σ) hPoint4
+      (Scheme.stalkClosedPointTo p ≫ CommRingCat.ofHom σ) hPointEq
       (fun U hU => (germ_comp_stalkClosedPointTo_congr _ _ heq U hU (heq ▸ hU)).trans
         (Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk _ U _))]
-    simp only [hVal2]
+    simp only [hIff]
     constructor
     · rintro ⟨a, rfl, rfl⟩
       exact ⟨_, ⟨a, rfl, rfl⟩, rfl⟩

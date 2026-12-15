@@ -33,9 +33,9 @@ theorem hundred_le_log_of_huge {p : ℕ} (hp : hugePrimeThreshold ≤ p) : 100 �
   linarith
 
 theorem linear_bound_le_pow_twenty_one {L : ℝ} (hL : 100 ≤ L) : 2400 * L + 80000 ≤ L ^ 21 := by
-  have hPow20 : (100 : ℝ) ^ 20 ≤ L ^ 20 := pow_le_pow_left₀ (by norm_num) hL 20
+  have hHundredPowLe : (100 : ℝ) ^ 20 ≤ L ^ 20 := pow_le_pow_left₀ (by norm_num) hL 20
   have hm : L * 100 ^ 20 ≤ L ^ 21 := by
-    calc L * 100 ^ 20 ≤ L * L ^ 20 := mul_le_mul_of_nonneg_left hPow20 (by linarith)
+    calc L * 100 ^ 20 ≤ L * L ^ 20 := mul_le_mul_of_nonneg_left hHundredPowLe (by linarith)
       _ = L ^ 21 := by ring
   norm_num at hm
   linarith
@@ -52,7 +52,7 @@ theorem ht_le_ht_div_1728_add (x : F) : ht x ≤ ht (x / 1728) + 1728 := by
   have h1728 : (1728 : F) ≠ 0 := by exact_mod_cast (show (1728 : ℕ) ≠ 0 by norm_num)
   have hn : logHeight₁ (1728 : F) ≤ finrank ℚ F * 1728 := by
     have h := log_height_nat_cast_le2 (F := F) 1728
-    have hlog := Real.log_le_sub_one_of_pos (x := (1728 : ℝ)) (by norm_num)
+    have hLogUpper6 := Real.log_le_sub_one_of_pos (x := (1728 : ℝ)) (by norm_num)
     rw [Nat.cast_ofNat, Nat.cast_ofNat] at h
     nlinarith
   have hmul : logHeight₁ x ≤ logHeight₁ (x / 1728) + logHeight₁ (1728 : F) := by
@@ -73,14 +73,14 @@ theorem le_sq_of_le_mul_log_pow {x K : ℝ} {m : ℕ} (hx : 1 ≤ x) (hK : 0 ≤
   · simp only [pow_zero, mul_one] at h ⊢
     nlinarith
   have hx0 : 0 ≤ x := by linarith
-  have hMBound2 : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  have hMPos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
   have hε : (0 : ℝ) < 1 / (2 * m) := by positivity
-  have hlog : Real.log x ≤ 2 * m * x ^ (1 / (2 * m : ℝ)) := by
+  have hLogUpper6 : Real.log x ≤ 2 * m * x ^ (1 / (2 * m : ℝ)) := by
     have := Real.log_le_rpow_div hx0 hε
     rwa [div_div_eq_mul_div, div_one, mul_comm] at this
-  have hLogNonneg : 0 ≤ Real.log x := Real.log_nonneg hx
-  have hPowBound8 : Real.log x ^ m ≤ (2 * m) ^ m * √x := by
-    calc Real.log x ^ m ≤ (2 * m * x ^ (1 / (2 * m : ℝ))) ^ m := pow_le_pow_left₀ hLogNonneg hlog m
+  have hLogXNonneg : 0 ≤ Real.log x := Real.log_nonneg hx
+  have hLogPowLe : Real.log x ^ m ≤ (2 * m) ^ m * √x := by
+    calc Real.log x ^ m ≤ (2 * m * x ^ (1 / (2 * m : ℝ))) ^ m := pow_le_pow_left₀ hLogXNonneg hLogUpper6 m
       _ = (2 * m) ^ m * √x := by
         rw [mul_pow, ← Real.rpow_natCast (x ^ _), ← Real.rpow_mul hx0, Real.sqrt_eq_rpow]
         congr 2
@@ -91,22 +91,22 @@ theorem le_sq_of_le_mul_log_pow {x K : ℝ} {m : ℕ} (hx : 1 ≤ x) (hK : 0 ≤
     have : √x * √x ≤ (K * (2 * m) ^ m) * √x := by
       rw [← hxs]
       calc x ≤ K * Real.log x ^ m := h
-        _ ≤ K * ((2 * m) ^ m * √x) := mul_le_mul_of_nonneg_left hPowBound8 hK
+        _ ≤ K * ((2 * m) ^ m * √x) := mul_le_mul_of_nonneg_left hLogPowLe hK
         _ = (K * (2 * m) ^ m) * √x := by ring
     exact le_of_mul_le_mul_right this hs
   calc x = √x ^ 2 := by rw [sq, ← hxs]
     _ ≤ (K * (2 * m) ^ m) ^ 2 := pow_le_pow_left₀ hs.le hle 2
 
 theorem height_bound_of_radical_alternative (hR : heightOrRadicalBound) : heightBoundStatement := by
-  intro d A hA F _ _ hd W p hΔ hp hT hTwoPow hN
-  have hDegreeAux20 : 2 * finrank ℚ F + 1 < p := by rw [hd]; exact hTwoPow
+  intro d A hA F _ _ hd W p hΔ hp hT hDegreeAux hN
+  have hDegreeBound : 2 * finrank ℚ F + 1 < p := by rw [hd]; exact hDegreeAux
   have hL := hundred_le_log_of_huge hT
-  have hLogBound40 := linear_bound_le_pow_twenty_one hL
+  have hLBound2 := linear_bound_le_pow_twenty_one hL
   have hD := one_add_log_abs_discr_nonneg (F := F)
   have hAD : 0 ≤ |A| * (1 + Real.log |(discr F : ℝ)|) := mul_nonneg (abs_nonneg A) hD
   have h0 := ht_nonneg (jInv2 W)
-  have hDivEq2 := ht_le_ht_div_1728_add (jInv2 W)
-  rcases hR F W p hΔ hp hT hDegreeAux20 hN with hUpper | hMemRadical
+  have hHeightJ := ht_le_ht_div_1728_add (jInv2 W)
+  rcases hR F W p hΔ hp hT hDegreeBound hN with hUpper | hMemRadical
   · linarith
   by_cases hx : jInv2 W / 1728 = 0 ∨ jInv2 W / 1728 = 1
   · have hz : ht (jInv2 W / 1728) = 0 := by
@@ -114,7 +114,7 @@ theorem height_bound_of_radical_alternative (hR : heightOrRadicalBound) : height
     linarith
   rw [not_or] at hx
   have habc := hA F hd (jInv2 W / 1728) hx.1 hx.2
-  have hAbsA : A * (1 + Real.log |(discr F : ℝ)|) ≤ |A| * (1 + Real.log |(discr F : ℝ)|) :=
+  have hMulAbsLe : A * (1 + Real.log |(discr F : ℝ)|) ≤ |A| * (1 + Real.log |(discr F : ℝ)|) :=
     mul_le_mul_of_nonneg_right (le_abs_self A) hD
   have hInvPLe : (1 : ℝ) / p ≤ 1 / 1200 :=
     one_div_le_one_div_of_le (by norm_num) (le_trans (by norm_num) (two_pow_two_hundred_le_of_huge hT))
@@ -123,17 +123,17 @@ theorem height_bound_of_radical_alternative (hR : heightOrRadicalBound) : height
   linarith
 
 theorem uniform_prime_bound_of_height_bound (hH : heightBoundStatement) : uniformPrimeBound := by
-  intro c γ d A hI hA F _ _ hd W p hΔ hcSpec2 hp hN
+  intro c γ d A hI hA F _ _ hd W p hΔ hCurveDegree hp hN
   have hD := one_add_log_abs_discr_nonneg (F := F)
   have hB : 0 ≤ 50 * |A| * (1 + Real.log |(discr F : ℝ)|) :=
     mul_nonneg (mul_nonneg (by norm_num) (abs_nonneg A)) hD
-  have hBBound2 : 0 ≤ (d : ℝ) + 50 * |A| * (1 + Real.log |(discr F : ℝ)|) := by positivity
+  have hBoundNonneg : 0 ≤ (d : ℝ) + 50 * |A| * (1 + Real.log |(discr F : ℝ)|) := by positivity
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   have hK2 : (0 : ℝ) ≤ (c * 2 ^ γ * (42 * γ) ^ (21 * γ)) ^ 2 := sq_nonneg _
   have hlast : (0 : ℝ) ≤ c * (2 * (d + 50 * |A| * (1 + Real.log |(discr F : ℝ)|))) ^ γ :=
     mul_nonneg hc0 (pow_nonneg (by linarith) γ)
-  have hT0 : (0 : ℝ) ≤ hugePrimeThreshold := Nat.cast_nonneg _
-  have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  have hThresholdNonneg : (0 : ℝ) ≤ hugePrimeThreshold := Nat.cast_nonneg _
+  have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   by_cases hT : hugePrimeThreshold ≤ p
   swap
   · have : (p : ℝ) ≤ hugePrimeThreshold := by exact_mod_cast (not_le.mp hT).le
@@ -142,33 +142,33 @@ theorem uniform_prime_bound_of_height_bound (hH : heightBoundStatement) : unifor
   swap
   · have : (p : ℝ) ≤ 2 * d + 1 := by exact_mod_cast not_lt.mp h2
     linarith
-  have hHeight := hH d A hA F hd W p hΔ hp hT h2 hN
-  have hCompat := hI F W p hΔ hcSpec2 hp hN
-  rw [hd] at hCompat
+  have hHApplied := hH d A hA F hd W p hΔ hp hT h2 hN
+  have hIApplied := hI F W p hΔ hCurveDegree hp hN
+  rw [hd] at hIApplied
   have h0 := ht_nonneg (jInv2 W)
-  have hLBound : 0 ≤ Real.log p ^ 21 := pow_nonneg (by linarith [hundred_le_log_of_huge hT]) 21
+  have hLogPowNonneg : 0 ≤ Real.log p ^ 21 := pow_nonneg (by linarith [hundred_le_log_of_huge hT]) 21
   have hmono : ((d : ℝ) + ht (jInv2 W)) ^ γ ≤
       ((d : ℝ) + Real.log p ^ 21 + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)) ^ γ :=
     pow_le_pow_left₀ (by linarith) (by linarith) γ
   have hp1 : (p : ℝ) ≤
       c * ((d : ℝ) + Real.log p ^ 21 + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)) ^ γ :=
-    hCompat.trans (mul_le_mul_of_nonneg_left hmono hc0)
-  by_cases hCases : Real.log p ^ 21 ≤ d + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)
+    hIApplied.trans (mul_le_mul_of_nonneg_left hmono hc0)
+  by_cases hLogPowLe6 : Real.log p ^ 21 ≤ d + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)
   · have hm : ((d : ℝ) + Real.log p ^ 21 + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)) ^ γ ≤
         (2 * (d + 50 * |A| * (1 + Real.log |(discr F : ℝ)|))) ^ γ :=
       pow_le_pow_left₀ (by linarith) (by linarith) γ
     have := mul_le_mul_of_nonneg_left hm hc0
     linarith
-  rw [not_le] at hCases
+  rw [not_le] at hLogPowLe6
   have hm : ((d : ℝ) + Real.log p ^ 21 + 50 * |A| * (1 + Real.log |(discr F : ℝ)|)) ^ γ ≤
       (2 * Real.log p ^ 21) ^ γ :=
     pow_le_pow_left₀ (by linarith) (by linarith) γ
   have hp2 : (p : ℝ) ≤ (c * 2 ^ γ) * Real.log p ^ (21 * γ) := by
     calc (p : ℝ) ≤ c * (2 * Real.log p ^ 21) ^ γ := hp1.trans (mul_le_mul_of_nonneg_left hm hc0)
       _ = (c * 2 ^ γ) * Real.log p ^ (21 * γ) := by rw [mul_pow, ← pow_mul]; ring
-  have hpReal : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
+  have hOneLeP : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
   have hK : (0 : ℝ) ≤ c * 2 ^ γ := mul_nonneg hc0 (pow_nonneg zero_le_two γ)
-  have key := le_sq_of_le_mul_log_pow hpReal hK hp2
+  have key := le_sq_of_le_mul_log_pow hOneLeP hK hp2
   have e : (2 * ((21 * γ : ℕ) : ℝ)) = 42 * γ := by push_cast; ring
   rw [e] at key
   linarith
@@ -176,8 +176,6 @@ theorem uniform_prime_bound_of_height_bound (hH : heightBoundStatement) : unifor
 end ConsequencesOfRadicalAlternative
 
 theorem consequences_of_radical_alternative : ConsequencesOfRadicalAlternative := fun hR =>
-  ⟨ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR,
-      ConsequencesOfRadicalAlternative.uniform_prime_bound_of_height_bound
-      (ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR)⟩
+  ⟨ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR, ConsequencesOfRadicalAlternative.uniform_prime_bound_of_height_bound (ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR)⟩
 
 end ArithmeticResults

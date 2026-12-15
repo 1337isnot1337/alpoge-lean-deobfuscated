@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta
 
-namespace HypersurfaceHeightBound
+namespace Encoding4
 
 def coeffL1Norm11 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
 
@@ -62,6 +62,6 @@ theorem bounded_rename22 {σ τ : Type} {g : ℕ} (e : σ → τ) {P : MvPolynom
 theorem bounded_neg2 {σ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P) : Bounded2 g (-P) :=
   ⟨(totalDegree_neg P).le.trans h.1, (coeff_l1_norm_neg7 P).le.trans h.2⟩
 
-end HypersurfaceHeightBound
+end Encoding4
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs

@@ -87,7 +87,7 @@ theorem injOn_centeredCayley (z : ℍ) : Set.InjOn (centeredCayley z) (Metric.ba
 theorem dist_centeredCayley_eq_artanh (z : ℍ) {w : ℂ} (hw : ‖w‖ < 1) :
     dist z (ofComplex (centeredCayley z w)) = 2 * Real.artanh ‖w‖ := by
   have h1 := one_sub_ne_zero_of_norm_lt_one hw
-  have hFirst : 0 < ‖1 - w‖ := norm_pos_iff.mpr h1
+  have hNormSubPos : 0 < ‖1 - w‖ := norm_pos_iff.mpr h1
   have hy := z.im_pos
   have hζ : ((ofComplex (centeredCayley z w) : ℍ) : ℂ) = centeredCayley z w := by
     rw [ofComplex_apply_of_im_pos (centeredCayley_im_pos z hw)]

@@ -26,18 +26,18 @@ theorem dbar_equivariant_under_pullback {X V : Type} [NormedAddCommGroup X] [Nor
   have s1 : ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z)) y := hSmooth20.contDiffAt.comp y (hτ.fderiv_right (le_of_eq rfl))
   have s2 : ∀ g : X → V, ContDiffAt ℝ ∞ g y → ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z) (g z)) y := fun g hg =>
     ((isBoundedBilinearMap_apply (𝕜 := ℂ) (E := V) (F := V)).contDiff.restrict_scalars ℝ).contDiffAt.comp y (s1.prodMk hg)
-  have hSumEstimate3 : ∀ u, ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z) u) y := fun u => s2 _ contDiffAt_const
+  have hContDiff : ∀ u, ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z) u) y := fun u => s2 _ contDiffAt_const
   have c0 : ∀ u, D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) u) y) = 0 := fun u => by
     let W : Submodule ℂ V := ⟨⟨⟨{u | D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) u) y) = 0}, fun {a b} p q => by
       simp only [Set.mem_ofPred_eq, map_add] at p q ⊢
-      rw [fderiv_fun_add ((hSumEstimate3 a).differentiableAt n0) ((hSumEstimate3 b).differentiableAt n0), map_add, p, q, add_zero]⟩, by simp⟩, fun c a p => by
+      rw [fderiv_fun_add ((hContDiff a).differentiableAt n0) ((hContDiff b).differentiableAt n0), map_add, p, q, add_zero]⟩, by simp⟩, fun c a p => by
       simp only [Set.mem_ofPred_eq, map_smul] at p ⊢
-      rw [fderiv_fun_const_smul ((hSumEstimate3 a).differentiableAt n0), map_smul, p, smul_zero]⟩
+      rw [fderiv_fun_const_smul ((hContDiff a).differentiableAt n0), map_smul, p, smul_zero]⟩
     refine (cyc W ?_ fun ξ u hu => ?_).ge (Submodule.mem_top (x := u))
     · change D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) pairing_gamma_eq_det_mul) y) = 0
       simp [h1]
     · change D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) (e ξ u)) y) = 0
-      have k := (law _ y (hSumEstimate3 u) (ξ ∘ τ) (ξ.contDiff.contDiffAt.comp y hτ)).2
+      have k := (law _ y (hContDiff u) (ξ ∘ τ) (ξ.contDiff.contDiffAt.comp y hτ)).2
       rw [show D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) u) y) = 0 from hu, map_zero, neg_zero] at k
       rw [← k]
       refine congrArg D (EventuallyEq.fderiv_eq ?_)
@@ -49,10 +49,10 @@ theorem dbar_equivariant_under_pullback {X V : Type} [NormedAddCommGroup X] [Nor
     ⟨fun k z => b.coord k (f z), fun k => (((b.coord k).toContinuousLinearMap.restrictScalars ℝ).contDiff.contDiffAt.comp _ hf :), funext fun z => (b.sum_repr _).symm⟩
   subst p2
   simp only [map_sum, map_smul]
-  rw [fderiv_fun_sum (A := fun k z => φ k (τ z) • Γ (fderiv ℝ τ z) (b k)) fun k _ => (((p1 k).comp y hτ).smul (hSumEstimate3 _)).differentiableAt n0,
+  rw [fderiv_fun_sum (A := fun k z => φ k (τ z) • Γ (fderiv ℝ τ z) (b k)) fun k _ => (((p1 k).comp y hτ).smul (hContDiff _)).differentiableAt n0,
     fderiv_fun_sum (A := fun k z => φ k z • b k) fun k _ => ((p1 k).smul contDiffAt_const).differentiableAt n0, map_sum, map_sum, map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [(law _ y (hSumEstimate3 (b k)) (fun z => φ k (τ z)) ((p1 k).comp y hτ)).1, (law (fun _ => b k) _ contDiffAt_const _ (p1 k)).1, c0, fderiv_fun_const, Pi.zero_apply, map_zero, smul_zero,
+  rw [(law _ y (hContDiff (b k)) (fun z => φ k (τ z)) ((p1 k).comp y hτ)).1, (law (fun _ => b k) _ contDiffAt_const _ (p1 k)).1, c0, fderiv_fun_const, Pi.zero_apply, map_zero, smul_zero,
     zero_add, zero_add, g2, fderiv_comp' y ((p1 k).differentiableAt n0) (hτ.differentiableAt n0)]
 
 end ProjectiveVarieties2.OperatorModel.EuclideanPlane

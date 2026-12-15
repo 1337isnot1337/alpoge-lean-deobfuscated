@@ -164,7 +164,7 @@ private lemma det_sl_map_mod_eq_one (g : SL(2, ℤ)) : (g.1.map ((↑) : ℤ →
   rw [show g.1.map ((↑) : ℤ → ZMod p) = (Int.castRingHom (ZMod p)).mapMatrix g.1 from rfl,
     ← RingHom.map_det, g.2, map_one]
 
-theorem ModularExpansionData.esymm_eq_bivariate_j_polynomial (hTwoBound : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {t : ZMod p}
+theorem ModularExpansionData.esymm_eq_bivariate_j_polynomial (hQExpansionPoly : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {t : ZMod p}
     {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
@@ -182,7 +182,7 @@ theorem ModularExpansionData.esymm_eq_bivariate_j_polynomial (hTwoBound : TwoVar
     intro γ τ σ
     have hc : (S.val.map fun ψ => R ψ (γ • τ) σ) =
         S.val.map fun ψ => R (ψ * γ.1.map ((↑) : ℤ → ZMod p)) τ σ :=
-      Multiset.map_congr rfl fun ψ hψ => (hL.center_equivariant ψ γ γ τ σ (hmem ψ hψ)).2
+      Multiset.map_congr rfl fun ψ hψ => (hL.transport7 ψ γ γ τ σ (hmem ψ hψ)).2
     rw [hc]
     rw [map_det_fiber_of_equiv (fun ψ => ψ * γ.1.map ((↑) : ℤ → ZMod p))
       (fun ψ => ψ * (γ⁻¹).1.map ((↑) : ℤ → ZMod p))
@@ -207,7 +207,7 @@ theorem ModularExpansionData.esymm_eq_bivariate_j_polynomial (hTwoBound : TwoVar
       refine Multiset.map_congr rfl fun ψ hψ => ?_
       have hd : ((γ⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ).det = t := by
         rw [Matrix.det_mul, det_sl_map_mod_eq_one, one_mul, hmem ψ hψ]
-      have := (hL.center_equivariant _ γ γ τ σ hd).1
+      have := (hL.transport7 _ γ γ τ σ hd).1
       rwa [hl] at this
     rw [hc]
     rw [map_det_fiber_of_equiv (fun ψ => (γ⁻¹).1.map ((↑) : ℤ → ZMod p) * ψ)
@@ -221,7 +221,7 @@ theorem ModularExpansionData.esymm_eq_bivariate_j_polynomial (hTwoBound : TwoVar
     refine HasIntegralDoubleQExpansion.finset_prod7 u (fun ψ => R ψ) A fun ψ hψ => ?_
     exact hL.exists_integral_double_q_expansion ψ (Finset.mem_filter.1 (hus hψ)).2
   obtain ⟨c, hc⟩ := hExp
-  obtain ⟨P, hP₀, hP₁, -, hP⟩ := hTwoBound (cyclotomicIntegers p) ⊤ p (k * A) (k * A)
+  obtain ⟨P, hP₀, hP₁, -, hP⟩ := hQExpansionPoly (cyclotomicIntegers p) ⊤ p (k * A) (k * A)
     (fun i j => c (i, j)) (fun τ₁ τ₂ => (S.val.map fun ψ => R ψ τ₁ τ₂).esymm k)
     (Fact.out : p.Prime).pos hFirstAux3 hSecondAux3 (fun _ _ => Submodule.mem_top) fun τ σ => (hc τ σ).2
   exact ⟨P, hP₀, hP₁, fun τ₁ τ₂ => hP τ₁ τ₂⟩

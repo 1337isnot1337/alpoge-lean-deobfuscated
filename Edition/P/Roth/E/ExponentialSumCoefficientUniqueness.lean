@@ -13,8 +13,8 @@ namespace ArithmeticCore.Roth2.Positivity2
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
 theorem exp_poly_coefficients_unique : ExpPolyVanishingUnique := by
-  intro s β Q hβ hBeta hQ
-  exact exp_poly_initial_vanishing ℂ (∑ i, ((Q i).natDegree + 1)) s β Q hβ hBeta le_rfl
+  intro s β Q hβ hS hQ
+  exact exp_poly_initial_vanishing ℂ (∑ i, ((Q i).natDegree + 1)) s β Q hβ hS le_rfl
     fun k _ => hQ k
 
 end ArithmeticCore.Roth2.Positivity2

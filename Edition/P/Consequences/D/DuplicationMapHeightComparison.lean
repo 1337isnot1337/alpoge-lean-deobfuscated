@@ -57,7 +57,7 @@ private theorem dup_numerator_abs_le {a b x z H M : ℝ} (hH : 1 ≤ H) (ha : |a
     (1 * a ^ 0 * b ^ 0 * x ^ 4 * z ^ 0 +
       (-2) * a ^ 1 * b ^ 0 * x ^ 2 * z ^ 2)
     ((-8) * a ^ 0 * b ^ 1 * x ^ 1 * z ^ 3)
-  have hSumEstimate3 := abs_add_le
+  have hAbsSum := abs_add_le
     (1 * a ^ 0 * b ^ 0 * x ^ 4 * z ^ 0 +
       (-2) * a ^ 1 * b ^ 0 * x ^ 2 * z ^ 2 +
       (-8) * a ^ 0 * b ^ 1 * x ^ 1 * z ^ 3)
@@ -176,25 +176,25 @@ private theorem aux_form_three_abs_le {a b x z H M : ℝ} (hH : 1 ≤ H) (ha : |
     (16 * a ^ 3 * b ^ 0 * x ^ 3 * z ^ 0 +
       108 * a ^ 0 * b ^ 2 * x ^ 3 * z ^ 0)
     ((-4) * a ^ 2 * b ^ 1 * x ^ 2 * z ^ 1)
-  have hSumEstimate3 := abs_add_le
+  have hAbsSum := abs_add_le
     (16 * a ^ 3 * b ^ 0 * x ^ 3 * z ^ 0 +
       108 * a ^ 0 * b ^ 2 * x ^ 3 * z ^ 0 +
       (-4) * a ^ 2 * b ^ 1 * x ^ 2 * z ^ 1)
     (12 * a ^ 4 * b ^ 0 * x ^ 1 * z ^ 2)
-  have hFrame6 := abs_add_le
+  have hAbsBound14 := abs_add_le
     (16 * a ^ 3 * b ^ 0 * x ^ 3 * z ^ 0 +
       108 * a ^ 0 * b ^ 2 * x ^ 3 * z ^ 0 +
       (-4) * a ^ 2 * b ^ 1 * x ^ 2 * z ^ 1 +
       12 * a ^ 4 * b ^ 0 * x ^ 1 * z ^ 2)
     (88 * a ^ 1 * b ^ 2 * x ^ 1 * z ^ 2)
-  have hFrame7 := abs_add_le
+  have hTriangle8 := abs_add_le
     (16 * a ^ 3 * b ^ 0 * x ^ 3 * z ^ 0 +
       108 * a ^ 0 * b ^ 2 * x ^ 3 * z ^ 0 +
       (-4) * a ^ 2 * b ^ 1 * x ^ 2 * z ^ 1 +
       12 * a ^ 4 * b ^ 0 * x ^ 1 * z ^ 2 +
       88 * a ^ 1 * b ^ 2 * x ^ 1 * z ^ 2)
     (12 * a ^ 3 * b ^ 1 * x ^ 0 * z ^ 3)
-  have hFrame8 := abs_add_le
+  have hAbsAdd := abs_add_le
     (16 * a ^ 3 * b ^ 0 * x ^ 3 * z ^ 0 +
       108 * a ^ 0 * b ^ 2 * x ^ 3 * z ^ 0 +
       (-4) * a ^ 2 * b ^ 1 * x ^ 2 * z ^ 1 +
@@ -246,25 +246,25 @@ private theorem aux_form_four_abs_le {a b x z H M : ℝ} (hH : 1 ≤ H) (ha : |a
     (1 * a ^ 2 * b ^ 1 * x ^ 3 * z ^ 0 +
       5 * a ^ 4 * b ^ 0 * x ^ 2 * z ^ 1)
     (32 * a ^ 1 * b ^ 2 * x ^ 2 * z ^ 1)
-  have hSumEstimate3 := abs_add_le
+  have hAbsSum := abs_add_le
     (1 * a ^ 2 * b ^ 1 * x ^ 3 * z ^ 0 +
       5 * a ^ 4 * b ^ 0 * x ^ 2 * z ^ 1 +
       32 * a ^ 1 * b ^ 2 * x ^ 2 * z ^ 1)
     (26 * a ^ 3 * b ^ 1 * x ^ 1 * z ^ 2)
-  have hFrame6 := abs_add_le
+  have hAbsBound14 := abs_add_le
     (1 * a ^ 2 * b ^ 1 * x ^ 3 * z ^ 0 +
       5 * a ^ 4 * b ^ 0 * x ^ 2 * z ^ 1 +
       32 * a ^ 1 * b ^ 2 * x ^ 2 * z ^ 1 +
       26 * a ^ 3 * b ^ 1 * x ^ 1 * z ^ 2)
     (192 * a ^ 0 * b ^ 3 * x ^ 1 * z ^ 2)
-  have hFrame7 := abs_add_le
+  have hTriangle8 := abs_add_le
     (1 * a ^ 2 * b ^ 1 * x ^ 3 * z ^ 0 +
       5 * a ^ 4 * b ^ 0 * x ^ 2 * z ^ 1 +
       32 * a ^ 1 * b ^ 2 * x ^ 2 * z ^ 1 +
       26 * a ^ 3 * b ^ 1 * x ^ 1 * z ^ 2 +
       192 * a ^ 0 * b ^ 3 * x ^ 1 * z ^ 2)
     ((-3) * a ^ 5 * b ^ 0 * x ^ 0 * z ^ 3)
-  have hFrame8 := abs_add_le
+  have hAbsAdd := abs_add_le
     (1 * a ^ 2 * b ^ 1 * x ^ 3 * z ^ 0 +
       5 * a ^ 4 * b ^ 0 * x ^ 2 * z ^ 1 +
       32 * a ^ 1 * b ^ 2 * x ^ 2 * z ^ 1 +
@@ -303,12 +303,12 @@ private theorem pow_four_le_of_dup_bounds {a b x z H M N : ℝ} (hd : 1 ≤ |4 *
     have h4 : |g| * |4 * z * (x ^ 3 + a * x * z ^ 2 + b * z ^ 3)| ≤ 619 * (H ^ 5 * M ^ 3) * N :=
       mul_le_mul hg hV (abs_nonneg _) (by positivity)
     linarith
-  have hSevenAux := key z (12 * x ^ 2 * z + 16 * a * z ^ 3)
+  have hKeyAtZ := key z (12 * x ^ 2 * z + 16 * a * z ^ 3)
     (-(3 * x ^ 3 - 5 * a * x * z ^ 2 - 27 * b * z ^ 3))
     ((aux_form_one_abs_le hH ha hb hx hz).trans (by linarith))
     ((abs_neg _).trans_le ((aux_form_two_abs_le hH ha hb hx hz).trans (by linarith)))
     (by ring)
-  have hXPowLt := key x
+  have hKeyAtX := key x
     (4 * (4 * a ^ 3 + 27 * b ^ 2) * x ^ 3 - 4 * a ^ 2 * b * x ^ 2 * z +
         4 * a * (3 * a ^ 3 + 22 * b ^ 2) * x * z ^ 2 + 12 * b * (a ^ 3 + 8 * b ^ 2) * z ^ 3)
     (a ^ 2 * b * x ^ 3 + a * (5 * a ^ 3 + 32 * b ^ 2) * x ^ 2 * z +
@@ -316,7 +316,7 @@ private theorem pow_four_le_of_dup_bounds {a b x z H M N : ℝ} (hd : 1 ≤ |4 *
     ((aux_form_three_abs_le hH ha hb hx hz).trans (by linarith))
     ((aux_form_four_abs_le hH ha hb hx hz).trans (by linarith))
     (by ring)
-  have hSeventhPower : M ^ 7 ≤ |x| ^ 7 + |z| ^ 7 := by
+  have hSeventhPowLeSum : M ^ 7 ≤ |x| ^ 7 + |z| ^ 7 := by
     rcases le_total |x| |z| with h | h
     · rw [max_eq_right h] at hmax
       have := pow_le_pow_left₀ hM.le hmax 7
@@ -383,12 +383,12 @@ theorem dup_map_lower_bound : DuplicationBoundHolds := by
   intro A B hD v hWitness
   rw [show ((duplicationConstant : ℕ) : ℝ) = 15 by norm_num [duplicationConstant]]
   have hM : 0 < ‖v‖ := norm_pos_iff.2 hWitness
-  have hAE : |(A : ℝ)| ≤ |(A : ℝ)| ^ 3 := by
+  have hAbsALeCube : |(A : ℝ)| ≤ |(A : ℝ)| ^ 3 := by
     rcases eq_or_ne A 0 with h | h
     · simp [h]
     · have h1 : (1 : ℝ) ≤ |(A : ℝ)| := by exact_mod_cast Int.one_le_abs h
       exact le_self_pow₀ h1 (by norm_num)
-  have hBE : |(B : ℝ)| ≤ (B : ℝ) ^ 2 := by
+  have hAbsBLeSquare : |(B : ℝ)| ≤ (B : ℝ) ^ 2 := by
     rcases eq_or_ne B 0 with h | h
     · simp [h]
     · have h1 : (1 : ℝ) ≤ |(B : ℝ)| := by exact_mod_cast Int.one_le_abs h
@@ -397,44 +397,44 @@ theorem dup_map_lower_bound : DuplicationBoundHolds := by
   obtain ⟨E, hE⟩ : ∃ E : ℝ, E = max (max (|(A : ℝ)| ^ 3) ((B : ℝ) ^ 2)) 2 := ⟨_, rfl⟩
   have hS : shortCurveHeight A B = Real.log E := by rw [hE]; rfl
   have hTwoLeE : 2 ≤ E := hE ▸ le_max_right _ _
-  have hENonneg : 0 < E := by linarith
-  obtain ⟨H, hHAux⟩ : ∃ H : ℝ, H = max (max |(A : ℝ)| |(B : ℝ)|) 1 := ⟨_, rfl⟩
-  have hH : 1 ≤ H := hHAux ▸ le_max_right _ _
-  have ha : |(A : ℝ)| ≤ H := hHAux ▸ (le_max_left _ _).trans (le_max_left _ _)
-  have hb : |(B : ℝ)| ≤ H := hHAux ▸ (le_max_right _ _).trans (le_max_left _ _)
-  have hE3 : H ≤ E := by
-    rw [hHAux, hE]
-    exact max_le (max_le (hAE.trans ((le_max_left _ _).trans (le_max_left _ _)))
-      (hBE.trans ((le_max_right _ _).trans (le_max_left _ _)))) (by norm_num)
-  have hFifthBound : H ^ 5 ≤ E ^ 5 := pow_le_pow_left₀ (by linarith) hE3 5
-  have hTwoPowTen : (1024 : ℝ) ≤ E ^ 10 :=
+  have hEPos : 0 < E := by linarith
+  obtain ⟨H, hHEqMax⟩ : ∃ H : ℝ, H = max (max |(A : ℝ)| |(B : ℝ)|) 1 := ⟨_, rfl⟩
+  have hH : 1 ≤ H := hHEqMax ▸ le_max_right _ _
+  have ha : |(A : ℝ)| ≤ H := hHEqMax ▸ (le_max_left _ _).trans (le_max_left _ _)
+  have hb : |(B : ℝ)| ≤ H := hHEqMax ▸ (le_max_right _ _).trans (le_max_left _ _)
+  have hHLeE : H ≤ E := by
+    rw [hHEqMax, hE]
+    exact max_le (max_le (hAbsALeCube.trans ((le_max_left _ _).trans (le_max_left _ _)))
+      (hAbsBLeSquare.trans ((le_max_right _ _).trans (le_max_left _ _)))) (by norm_num)
+  have hFifthPowLe : H ^ 5 ≤ E ^ 5 := pow_le_pow_left₀ (by linarith) hHLeE 5
+  have hTenTwentyFourLeEPowTen : (1024 : ℝ) ≤ E ^ 10 :=
     calc (1024 : ℝ) = 2 ^ 10 := by norm_num
       _ ≤ E ^ 10 := pow_le_pow_left₀ (by norm_num) hTwoLeE 10
-  have hInd2 := norm_dup_map_le hH ha hb v
-  have hLow4 := norm_pow_four_le_dup hD hH ha hb hWitness
-  have hNBound : 0 ≤ ‖duplicationForms A B v‖ := norm_nonneg _
-  have hMFourth2 : 0 < ‖v‖ ^ 4 := pow_pos hM 4
-  have hEpsBound2 : 0 < E ^ 5 := pow_pos hENonneg 5
-  have hPowFifteen : E ^ 15 = E ^ 10 * E ^ 5 := by ring
-  have hFix2 : ‖duplicationForms A B v‖ ≤ E ^ 15 * ‖v‖ ^ 4 := by
+  have hDupNormBound := norm_dup_map_le hH ha hb v
+  have hNormFourthLeDup := norm_pow_four_le_dup hD hH ha hb hWitness
+  have hDupNormNonneg : 0 ≤ ‖duplicationForms A B v‖ := norm_nonneg _
+  have hNormFourthPos : 0 < ‖v‖ ^ 4 := pow_pos hM 4
+  have hEFifthPos : 0 < E ^ 5 := pow_pos hEPos 5
+  have hEFifteenthSplit : E ^ 15 = E ^ 10 * E ^ 5 := by ring
+  have hDupNormUpper : ‖duplicationForms A B v‖ ≤ E ^ 15 * ‖v‖ ^ 4 := by
     have : 12 * (H ^ 5 * ‖v‖ ^ 4) ≤ E ^ 10 * (E ^ 5 * ‖v‖ ^ 4) :=
-      mul_le_mul (by linarith) (mul_le_mul_of_nonneg_right hFifthBound hMFourth2.le) (by positivity)
+      mul_le_mul (by linarith) (mul_le_mul_of_nonneg_right hFifthPowLe hNormFourthPos.le) (by positivity)
         (by linarith)
-    rw [hPowFifteen, mul_assoc]
+    rw [hEFifteenthSplit, mul_assoc]
     linarith
-  have hLow : ‖v‖ ^ 4 ≤ E ^ 15 * ‖duplicationForms A B v‖ := by
+  have hNormFourthUpper : ‖v‖ ^ 4 ≤ E ^ 15 * ‖duplicationForms A B v‖ := by
     have : 619 * (H ^ 5 * ‖duplicationForms A B v‖) ≤ E ^ 10 * (E ^ 5 * ‖duplicationForms A B v‖) :=
-      mul_le_mul (by linarith) (mul_le_mul_of_nonneg_right hFifthBound hNBound) (by positivity)
+      mul_le_mul (by linarith) (mul_le_mul_of_nonneg_right hFifthPowLe hDupNormNonneg) (by positivity)
         (by linarith)
-    rw [hPowFifteen, mul_assoc]
+    rw [hEFifteenthSplit, mul_assoc]
     linarith
-  have hNPos : 0 < ‖duplicationForms A B v‖ :=
-    pos_of_mul_pos_right (hMFourth2.trans_le hLow) (pow_pos hENonneg 15).le
-  have l1 := Real.log_le_log hNPos hFix2
-  have routing_lower_bound := Real.log_le_log hMFourth2 hLow
-  rw [Real.log_mul (pow_pos hENonneg 15).ne' hMFourth2.ne', Real.log_pow, Real.log_pow] at l1
-  rw [Real.log_mul (pow_pos hENonneg 15).ne' hNPos.ne', Real.log_pow, Real.log_pow] at routing_lower_bound
-  push_cast at l1 routing_lower_bound
+  have hDupNormPos : 0 < ‖duplicationForms A B v‖ :=
+    pos_of_mul_pos_right (hNormFourthPos.trans_le hNormFourthUpper) (pow_pos hEPos 15).le
+  have l1 := Real.log_le_log hDupNormPos hDupNormUpper
+  have hLogNormFourthLe := Real.log_le_log hNormFourthPos hNormFourthUpper
+  rw [Real.log_mul (pow_pos hEPos 15).ne' hNormFourthPos.ne', Real.log_pow, Real.log_pow] at l1
+  rw [Real.log_mul (pow_pos hEPos 15).ne' hDupNormPos.ne', Real.log_pow, Real.log_pow] at hLogNormFourthLe
+  push_cast at l1 hLogNormFourthLe
   rw [hS, abs_le]
   constructor <;> linarith
 

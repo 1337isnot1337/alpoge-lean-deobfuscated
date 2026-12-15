@@ -81,8 +81,8 @@ private lemma exists_common_denominator7 {K : Type} [Fintype K] (y : K → L) :
         (not_le.1 ha).le ?_
       rw [← map_mul, mul_inv_cancel₀ h0]
       simp
-  choose d hd hdNonneg hdy using h
-  refine ⟨∏ a, d a, prod_mem fun a _ => hd a, Finset.prod_ne_zero_iff.2 fun a _ => hdNonneg a,
+  choose d hd hFactorNeZero9 hdy using h
+  refine ⟨∏ a, d a, prod_mem fun a _ => hd a, Finset.prod_ne_zero_iff.2 fun a _ => hFactorNeZero9 a,
     fun a => ?_⟩
   rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ a), mul_assoc]
   exact mul_mem (prod_mem fun b _ => hd b) (hdy a)
@@ -104,26 +104,26 @@ theorem valuation_cyclotomic_nonneg2 {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ}
 
 private lemma eventually_le_valuation_pow_succ {ℓ : ℝ} (hℓ : 0 < ℓ) (Λ : ℝ) :
     ∃ D₀ : ℕ, ∀ x : Ω, ν x = ℓ → ∀ D, D₀ ≤ D → (Λ : WithTop ℝ) ≤ ν (x ^ (D + 1)) := by
-  obtain ⟨D₀, hDAux⟩ := exists_nat_gt (Λ / ℓ)
+  obtain ⟨D₀, hDGt⟩ := exists_nat_gt (Λ / ℓ)
   refine ⟨D₀, fun x hx D hD => ?_⟩
   rw [AddValuation.map_pow, hx, ← WithTop.coe_nsmul, nsmul_eq_mul, WithTop.coe_le_coe]
   have h1 : (D₀ : ℝ) ≤ D := by exact_mod_cast hD
-  have h2 := (div_lt_iff₀ hℓ).1 hDAux
+  have h2 := (div_lt_iff₀ hℓ).1 hDGt
   push_cast
   nlinarith
 
-theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVariableQExpansionPolynomialInJ) {N : ℕ}
+theorem exists_eventual_q_expansion_approximation [CharZero L] (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ) {N : ℕ}
     (hN : 0 < N) (ι : L →+* ℂ) {c : ℕ → ℤ} (hc : HasShiftedQExpansion 1 1 modularJ fun i => (c i : ℂ))
-    {τ₁ τ₂ : ℍ} {J₁ J₂ : L} (hJ₁ : ι J₁ = modularJ τ₁) (hNonempty : ι J₂ = modularJ τ₂) {E K : Type} [Fintype E]
+    {τ₁ τ₂ : ℍ} {J₁ J₂ : L} (hJ₁ : ι J₁ = modularJ τ₁) (hSecondJ : ι J₂ = modularJ τ₂) {E K : Type} [Fintype E]
     [Fintype K] (F : E → K → ℍ → ℍ → ℂ) (b₁ b₂ : K → ℕ) (s : E → K → ℕ × ℕ → L)
     (hs : ∀ e a q, 0 ≤ ν (algebraMap L Ω (s e a q)))
     (hF : ∀ e a (τ σ : ℍ), HasSum (fun q => ι (s e a q) * qParam N τ ^ q.1 * qParam N σ ^ q.2)
       (qParam N τ ^ b₁ a * qParam N σ ^ b₂ a * F e a τ σ))
-    (hRewrite2 : ∀ γ δ : SL(2, ℤ), ∃ θ : Equiv.Perm E, ∀ e a τ σ,
+    (hPermuteSlash : ∀ γ δ : SL(2, ℤ), ∃ θ : Equiv.Perm E, ∀ e a τ σ,
       F e a (γ • τ) (δ • σ) = F (θ e) a τ σ)
-    {e₀ : E} {y : K → L} (hy : ∀ a, ι (y a) = F e₀ a τ₁ τ₂) {ellFirst ellSecond : ℝ} (hℓ₁ : 0 < ellFirst)
-    (hℓ₂ : 0 < ellSecond) (Λ : ℝ) :
-    ∃ Λ' : ℝ, ∀ x₁ x₂ : Ω, ν x₁ = ellFirst → ν x₂ = ellSecond →
+    {e₀ : E} {y : K → L} (hy : ∀ a, ι (y a) = F e₀ a τ₁ τ₂) {lengthOne lengthTwo : ℝ} (hℓ₁ : 0 < lengthOne)
+    (hℓ₂ : 0 < lengthTwo) (Λ : ℝ) :
+    ∃ Λ' : ℝ, ∀ x₁ x₂ : Ω, ν x₁ = lengthOne → ν x₂ = lengthTwo →
       (∃ D₀ : ℕ, ∀ D, D₀ ≤ D → (Λ' : WithTop ℝ) ≤ ν (algebraMap L Ω J₁ * x₁ ^ N -
         ∑ i ∈ Finset.range (D + 1), (c i : Ω) * x₁ ^ (N * i))) →
       (∃ D₀ : ℕ, ∀ D, D₀ ≤ D → (Λ' : WithTop ℝ) ≤ ν (algebraMap L Ω J₂ * x₂ ^ N -
@@ -134,12 +134,12 @@ theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVar
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap L Ω).injective
   let A := valuationSubring5 ν L
   let : Algebra A ℂ := (ι.comp A.subtype).toAlgebra
-  have hAlgebraMapEq2 : ∀ a : A, algebraMap A ℂ a = ι a := fun _ => rfl
+  have hAlgMap : ∀ a : A, algebraMap A ℂ a = ι a := fun _ => rfl
   let κ : A →+* Ω := (algebraMap L Ω).comp A.subtype
   have hκ : ∀ a : A, κ a = algebraMap L Ω a := fun _ => rfl
-  obtain ⟨δ, hδ, hDeltaNonneg, hErrorAux⟩ := exists_common_denominator7 ν y
+  obtain ⟨δ, hδ, hDenomNe, hDenomMul⟩ := exists_common_denominator7 ν y
   obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.1
-    ((AddValuation.ne_top_iff ν).2 ((map_ne_zero (algebraMap L Ω)).2 hDeltaNonneg))
+    ((AddValuation.ne_top_iff ν).2 ((map_ne_zero (algebraMap L Ω)).2 hDenomNe))
   obtain ⟨B, n₁, n₂, hn₁, hn₂⟩ : ∃ (B : ℕ) (n₁ n₂ : K → ℕ),
       (∀ a, B = n₁ a + b₁ a) ∧ ∀ a, B = n₂ a + b₂ a := by
     have hb : ∀ a, b₁ a + b₂ a ≤ ∑ a, (b₁ a + b₂ a) := fun a =>
@@ -154,18 +154,18 @@ theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVar
     ring
   let u := (Fintype.equivFin K).symm
   obtain ⟨M, hM⟩ := exists_index_of_vandermonde_valuation ν E (Fintype.card K)
-  set M' : ℝ := r + B * ellFirst + B * ellSecond with hM'
+  set M' : ℝ := r + B * lengthOne + B * lengthTwo with hM'
   set Λ' : ℝ := max (max Λ 0) (Fintype.card E * (Λ + M' + M) + 1) with hLambdaBound
-  obtain ⟨D₁, hDBound⟩ := eventually_le_valuation_pow_succ ν hℓ₁ Λ'
-  obtain ⟨D₂, hNondeg3⟩ := eventually_le_valuation_pow_succ ν hℓ₂ Λ'
+  obtain ⟨D₁, hEventFirst⟩ := eventually_le_valuation_pow_succ ν hℓ₁ Λ'
+  obtain ⟨D₂, hEventSecond⟩ := eventually_le_valuation_pow_succ ν hℓ₂ Λ'
   refine ⟨Λ', fun x₁ x₂ hx₁ hx₂ hj₁ hj₂ => ?_⟩
-  have hx1Le : 0 ≤ ν x₁ := hx₁ ▸ WithTop.coe_nonneg.2 hℓ₁.le
+  have hNuNonneg : 0 ≤ ν x₁ := hx₁ ▸ WithTop.coe_nonneg.2 hℓ₁.le
   have hx₂' : 0 ≤ ν x₂ := hx₂ ▸ WithTop.coe_nonneg.2 hℓ₂.le
   have hLambdaNonneg : (0 : WithTop ℝ) ≤ Λ' :=
     WithTop.coe_nonneg.2 ((le_max_right _ _).trans (le_max_left _ _))
   set D := D₁ + D₂
-  have h : TruncationData ν κ x₁ x₂ Λ' D := ⟨fun z => z.2, hx1Le, hx₂', hDBound _ hx₁ _ (by omega),
-    hNondeg3 _ hx₂ _ (by omega), hLambdaNonneg⟩
+  have h : TruncationData ν κ x₁ x₂ Λ' D := ⟨fun z => z.2, hNuNonneg, hx₂', hEventFirst _ hx₁ _ (by omega),
+    hEventSecond _ hx₂ _ (by omega), hLambdaNonneg⟩
   have h' : TruncationData ν κ x₂ x₁ Λ' D := ⟨h.1, h.3, h.2, h.5, h.4, h.6⟩
   let s' : E → K → ℕ × ℕ → A := fun e a q => ⟨s e a q, hs e a q⟩
   let w : E → K → Ω := fun e a => algebraMap L Ω δ * x₁ ^ n₁ a * x₂ ^ n₂ a *
@@ -174,16 +174,16 @@ theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVar
     let f : ℍ → ℍ → ℂ := fun τ σ => ∏ e, ∑ i : Fin (Fintype.card K),
       (l : ℂ) ^ (i : ℕ) * (ι δ * (ι (y (u i)) - F e (u i) τ σ))
     have hinv : ∀ (γ γ' : SL(2, ℤ)) τ σ, f (γ • τ) (γ' • σ) = f τ σ := fun γ γ' τ σ => by
-      obtain ⟨θ, hθ⟩ := hRewrite2 γ γ'
+      obtain ⟨θ, hθ⟩ := hPermuteSlash γ γ'
       simp only [f, hθ]
       exact Equiv.prod_comp θ fun e => ∑ i : Fin (Fintype.card K),
         (l : ℂ) ^ (i : ℕ) * (ι δ * (ι (y (u i)) - F e (u i) τ σ))
-    have hApproxDist : IsTruncatedQExpansionValue ν κ x₁ x₂ Λ' D N (fun τ σ => qParam N τ ^ (B * Fintype.card E) *
+    have hKey : IsTruncatedQExpansionValue ν κ x₁ x₂ Λ' D N (fun τ σ => qParam N τ ^ (B * Fintype.card E) *
         qParam N σ ^ (B * Fintype.card E) * f τ σ)
         (∏ e, ∑ i : Fin (Fintype.card K), (l : Ω) ^ (i : ℕ) * w e (u i)) := by
       refine (IsTruncatedQExpansionValue.prod6 h Finset.univ fun e _ => IsTruncatedQExpansionValue.sum2 h Finset.univ
         fun (i : Fin (Fintype.card K)) _ =>
-          (approx_monomial h ((l : A) ^ (i : ℕ) * ⟨_, hErrorAux (u i)⟩) B B).add
+          (approx_monomial h ((l : A) ^ (i : ℕ) * ⟨_, hDenomMul (u i)⟩) B B).add
           ((approx_monomial h (-(l : A) ^ (i : ℕ) * ⟨δ, hδ⟩) (n₁ (u i)) (n₂ (u i))).mul h
             (show IsTruncatedQExpansionValue ν κ x₁ x₂ Λ' D N _ (evalTruncatedQExpansion κ x₁ x₂ D (s' e (u i))) from
               ⟨s' e (u i), hF e (u i), by simp⟩))).congr (fun τ σ => ?_) ?_
@@ -194,20 +194,20 @@ theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVar
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [mul_assoc (algebraMap A ℂ _), hB _ _ (u i)]
         simp only [map_mul, map_neg, map_pow, map_natCast]
-        simp only [hAlgebraMapEq2, map_mul]
+        simp only [hAlgMap, map_mul]
         ring
       · refine Finset.prod_congr rfl fun e _ => Finset.sum_congr rfl fun i _ => ?_
         rw [mul_assoc (κ _), hB _ _ (u i)]
         simp only [map_mul, map_neg, map_pow, map_natCast]
         simp only [w, hκ, map_mul]
         ring
-    have hle := IsTruncatedQExpansionValue.le_valuation_of_modular_invariant (f := f) hQBound (ι.injective.comp Subtype.val_injective) hN h
-      (is_truncated_value_q_param_pow_mul_j_left h hN hc hj₁) (is_truncated_value_q_param_pow_mul_j_left h' hN hc hj₂).swap hApproxDist
+    have hle := IsTruncatedQExpansionValue.le_valuation_of_modular_invariant (f := f) hTwoVarQExp (ι.injective.comp Subtype.val_injective) hN h
+      (is_truncated_value_q_param_pow_mul_j_left h hN hc hj₁) (is_truncated_value_q_param_pow_mul_j_left h' hN hc hj₂).swap hKey
       (fun γ τ σ => by simpa using hinv γ 1 τ σ) (fun γ τ σ => by simpa using hinv 1 γ τ σ)
       fun P hP => by
         have h1 : ι (MvPolynomial.eval₂ A.subtype ![J₁, J₂] P) = 0 := by
           rw [MvPolynomial.eval₂_comp_left, show ι ∘ ![J₁, J₂] = ![modularJ τ₁, modularJ τ₂] from
-            funext fun i => by fin_cases i <;> simp [hJ₁, hNonempty]]
+            funext fun i => by fin_cases i <;> simp [hJ₁, hSecondJ]]
           refine (hP τ₁ τ₂).symm.trans (Finset.prod_eq_zero (Finset.mem_univ e₀) ?_)
           simp [hy]
         have h2 := congrArg (algebraMap L Ω) ((map_eq_zero ι).1 h1)
@@ -228,11 +228,11 @@ theorem exists_eventual_q_expansion_approximation [CharZero L] (hQBound : TwoVar
     gcongr
     · exact (hn₁ a).ge.trans' (Nat.le_add_right _ _)
     · exact (hn₂ a).ge.trans' (Nat.le_add_right _ _)
-  have h6 := he (u.symm a)
-  rw [Equiv.apply_symm_apply] at h6
+  have hEq := he (u.symm a)
+  rw [Equiv.apply_symm_apply] at hEq
   have h7 := (WithTop.coe_le_coe.2 ((le_max_left Λ 0).trans (le_max_left _ _))).trans
     (h.le_boxSum_sub hD' (s' e a))
-  convert AddValuation.map_le_sub ν (le_valuation_of_mul_le h5 h6) h7 using 2
+  convert AddValuation.map_le_sub ν (le_valuation_of_mul_le h5 hEq) h7 using 2
   rw [sub_sub, add_sub_cancel]
   rfl
 

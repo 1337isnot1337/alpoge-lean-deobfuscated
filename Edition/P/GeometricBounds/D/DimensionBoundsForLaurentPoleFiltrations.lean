@@ -38,8 +38,8 @@ theorem mem_poleFiltration_iff {d : ℕ} {f : A} : f ∈ poleBoundedSubmodule3 A
 
 theorem exists_ne_zero_order_eq_neg (c : CellDecomposition) (h : IsGenusGapAlgebra g A) {e : ℕ} (he : 2 * g ≤ e) :
     ∃ f : A, f ≠ 0 ∧ f.1.order = -e := by
-  obtain ⟨C, hC, -, rfl⟩ := (c.polynomial_action.hMinimalVectors k g A).1 h.1 h.2
-  obtain ⟨h1, h2⟩ := (c.polynomial_action.hReduce k g C hC).2.1 e he
+  obtain ⟨C, hC, -, rfl⟩ := (c.order_zero_constant_coeff.hMinimalVectors k g A).1 h.1 h.2
+  obtain ⟨h1, h2⟩ := (c.order_zero_constant_coeff.hReduce k g C hC).2.1 e he
   have h0 : (C.f e).coeff (-(e : ℤ)) ≠ 0 := h1 ▸ one_ne_zero
   exact ⟨⟨C.f e, Algebra.subset_adjoin ⟨e, rfl⟩⟩, fun z => h0 (by rw [show C.f e = 0 from Subtype.ext_iff.1 z]; rfl),
     (HahnSeries.order_le_of_coeff_ne_zero h0).antisymm ((neg_le_order_iff_coeff_eq_zero _ _).2 h2)⟩

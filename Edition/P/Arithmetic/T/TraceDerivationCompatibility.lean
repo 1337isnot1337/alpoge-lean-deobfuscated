@@ -121,10 +121,10 @@ theorem exists_polynomial_of_transcendental {t r : L} (ht : Transcendental K t) 
           (t - algebraMap K L a) * aeval t p' by linear_combination -e - e']
         refine P.1.map_sub_lt ?_ ?_ <;> rw [map_mul]
         exacts [mul_lt_one_of_lt_of_le (h a P hP) (valuation_aeval_le_one6 P t1 q), mul_lt_one_of_lt_of_le hP (valuation_aeval_le_one6 P t1 p')]
-      have hFirstProduct : q ≠ 0 := right_ne_zero_of_mul q0
-      rw [natDegree_mul (X_sub_C_ne_zero a) hFirstProduct, natDegree_X_sub_C] at hq
+      have hQNeZero : q ≠ 0 := right_ne_zero_of_mul q0
+      rw [natDegree_mul (X_sub_C_ne_zero a) hQNeZero, natDegree_X_sub_C] at hq
       rw [z, map_zero] at e'
-      exact ih p' q (by omega) hFirstProduct (mul_left_cancel₀ s0 (by linear_combination e + e'))
+      exact ih p' q (by omega) hQNeZero (mul_left_cancel₀ s0 (by linear_combination e + e'))
   obtain ⟨p, q, e⟩ := (mem_adjoin_simple_iff K r).1 hr
   by_cases c : aeval t q = 0
   · exact ⟨0, by simp [e, c]⟩

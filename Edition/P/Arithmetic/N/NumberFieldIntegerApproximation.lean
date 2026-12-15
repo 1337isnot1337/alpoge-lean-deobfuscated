@@ -37,7 +37,7 @@ private theorem exists_small_primitive_integer2 (F : Type) [Field F] [NumberFiel
     ∃ θ : 𝓞 F, ℚ⟮(θ : F)⟯ = ⊤ ∧ ∀ w : InfinitePlace F,
       w θ ≤ Real.sqrt (discr F).natAbs * 2 ^ finrank ℚ F + 2 := by
   set B : ℝ≥0 := NNReal.sqrt (discr F).natAbs * 2 ^ finrank ℚ F + 1 with hB
-  have hBAux4 : (B : ℝ) = Real.sqrt (discr F).natAbs * 2 ^ finrank ℚ F + 1 := by simp [hB]
+  have hBEq : (B : ℝ) = Real.sqrt (discr F).natAbs * 2 ^ finrank ℚ F + 1 := by simp [hB]
   have h0 : 0 ≤ Real.sqrt (discr F).natAbs * 2 ^ finrank ℚ F := by positivity
   obtain ⟨w₀⟩ : Nonempty (InfinitePlace F) := inferInstance
   rcases w₀.isReal_or_isComplex with h | h

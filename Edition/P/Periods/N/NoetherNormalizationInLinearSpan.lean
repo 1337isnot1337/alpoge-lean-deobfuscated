@@ -215,12 +215,12 @@ theorem noether_normalization_in_span {R : Type} [CommRing R] [Nontrivial R] [Al
       refine Fin.cases ?_ int i
       simp only [ht, smul_smul, mul_inv_cancel₀ hz.1, one_smul, sub_self]
       exact isIntegral_zero
-    have hAll5 := isIntegral_trans_adjoin2 all (integral_after_linear_shift u t z le_rfl zero hz.2)
+    have hSpan := isIntegral_trans_adjoin2 all (integral_after_linear_shift u t z le_rfl zero hz.2)
     refine ⟨m, w, fun j => Submodule.span_le.2 ?_ (span j), free, fun i => ?_⟩
     · rintro _ ⟨i, rfl⟩
       exact Submodule.sub_mem _ (Submodule.subset_span ⟨_, rfl⟩)
         (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)))
-    · have := (all _ ⟨i, rfl⟩).add (hAll5.smul (algebraMap ℂ (Algebra.adjoin ℂ (Set.range w)) (z i)))
+    · have := (all _ ⟨i, rfl⟩).add (hSpan.smul (algebraMap ℂ (Algebra.adjoin ℂ (Set.range w)) (z i)))
       simpa using this
 
 theorem exists_homogeneous_degree_witness (a₀ : A)
@@ -255,17 +255,17 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     exact ne rfl
   let T : MvPolynomial ι ℂ := (y i₀)⁻¹ • X i₀
   have hT : T.IsHomogeneous 1 := (homogeneousSubmodule ι ℂ 1).smul_mem _ (isHomogeneous_X ℂ i₀)
-  have scaledProfile : eval y T = 1 := by simp [T, hi]
+  have hEvalT : eval y T = 1 := by simp [T, hi]
   have base : IsIntegral (Algebra.adjoin ℂ (Set.range fun i => π (X i) - y i • π T)) (π T) :=
     integral_after_linear_shift _ _ y hP.totalDegree_le (by rw [comp, aeval_X_left_apply]; exact form hP zero)
       (by rwa [homogeneousComponent_eq_self hP])
   obtain ⟨m, w, span, ind, int⟩ := noether_normalization_in_span (Fintype.card ι)
     fun k => π (X ((Fintype.equivFin ι).symm k)) - y ((Fintype.equivFin ι).symm k) • π T
-  have hIntGen : ∀ i, IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π (X i) - y i • π T) := fun i => by
+  have hXIntegral : ∀ i, IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π (X i) - y i • π T) := fun i => by
     simpa using int (Fintype.equivFin ι i)
-  have hIntegral3 : IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π T) :=
-    isIntegral_trans_adjoin2 (by rintro _ ⟨i, rfl⟩; exact hIntGen i) base
-  have hIntAll : ∀ x : MvPolynomial ι ℂ ⧸ I, IsIntegral (Algebra.adjoin ℂ (Set.range w)) x := by
+  have hTIntegral : IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π T) :=
+    isIntegral_trans_adjoin2 (by rintro _ ⟨i, rfl⟩; exact hXIntegral i) base
+  have hAllIntegral : ∀ x : MvPolynomial ι ℂ ⧸ I, IsIntegral (Algebra.adjoin ℂ (Set.range w)) x := by
     intro x
     obtain ⟨Q, rfl⟩ := Ideal.Quotient.mkₐ_surjective ℂ I x
     induction Q using MvPolynomial.induction_on with
@@ -275,7 +275,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     | mul_X Q i h =>
       rw [map_mul]
       refine IsIntegral.mul h ?_
-      have := (hIntGen i).add (hIntegral3.smul (algebraMap ℂ (Algebra.adjoin ℂ (Set.range w)) (y i)))
+      have := (hXIntegral i).add (hTIntegral.smul (algebraMap ℂ (Algebra.adjoin ℂ (Set.range w)) (y i)))
       rwa [algebraMap_smul, sub_add_cancel] at this
   have lift : ∀ j, ∃ W : MvPolynomial ι ℂ, W.IsHomogeneous 1 ∧ eval y W = 0 ∧ π W = w j := by
     intro j
@@ -286,12 +286,12 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
       obtain ⟨k, rfl⟩ := hx
       exact ⟨X ((Fintype.equivFin ι).symm k) - y ((Fintype.equivFin ι).symm k) • T,
         (isHomogeneous_X ℂ _).sub ((homogeneousSubmodule ι ℂ 1).smul_mem _ hT),
-        by rw [map_sub, smul_eval, scaledProfile, eval_X, mul_one, sub_self], by rw [map_sub, map_smul]⟩
+        by rw [map_sub, smul_eval, hEvalT, eval_X, mul_one, sub_self], by rw [map_sub, map_smul]⟩
     | zero => exact ⟨0, isHomogeneous_zero _ _ _, map_zero _, map_zero _⟩
     | add _ _ _ _ hx hy =>
       obtain ⟨U, h1, h2, h3⟩ := hx
-      obtain ⟨V, h4, h5, h6⟩ := hy
-      exact ⟨U + V, h1.add h4, by rw [map_add, h2, h5, add_zero], by rw [map_add, h3, h6]⟩
+      obtain ⟨V, h4, h5, hVEq⟩ := hy
+      exact ⟨U + V, h1.add h4, by rw [map_add, h2, h5, add_zero], by rw [map_add, h3, hVEq]⟩
     | smul c _ _ hx =>
       obtain ⟨U, h1, h2, h3⟩ := hx
       exact ⟨c • U, (homogeneousSubmodule ι ℂ 1).smul_mem _ h1, by rw [smul_eval, h2, mul_zero],
@@ -313,7 +313,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     simp only [hComp34] at h3
     exact h1 (algebraicIndependent_iff.1 (ind.comp f f.injective) Q h3)
   have ge : Fintype.card τ ≤ m := by
-    refine card_le_of_integral_over hIntAll (v := fun k => π (X (e k))) (algebraicIndependent_iff.2 fun Q h => ?_)
+    refine card_le_of_integral_over hAllIntegral (v := fun k => π (X (e k))) (algebraicIndependent_iff.2 fun Q h => ?_)
     rw [comp, ker] at h
     rw [← sum_homogeneousComponent Q]
     refine Finset.sum_eq_zero fun n _ => free _ n (homogeneousComponent_isHomogeneous n Q) fun a => ?_
@@ -340,9 +340,9 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     refine (Polynomial.hom_eval₂ G _ π.toRingHom T).trans ?_
     congr 1
     exact RingHom.ext fun b => ((comp _ b).symm.trans (by simp only [hComp34]; rfl))
-  have upperRay : ∀ c : ℂ, eval (c • y) F = (G.map (eval 0)).eval c := by
+  have hEvalScale : ∀ c : ℂ, eval (c • y) F = (G.map (eval 0)).eval c := by
     intro c
-    rw [Polynomial.hom_eval₂, Polynomial.eval_map, eval_smul_eq_pow_mul hT, scaledProfile, pow_one, mul_one]
+    rw [Polynomial.hom_eval₂, Polynomial.eval_map, eval_smul_eq_pow_mul hT, hEvalT, pow_one, mul_one]
     congr 1
     refine RingHom.ext fun b => (value _ b _).trans ?_
     simp only [eval_smul_eq_pow_mul (hW _), isType_fin_arrow, mul_zero]
@@ -352,7 +352,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     rwa [Nat.add_sub_cancel' deg] at this
   · rw [map_mul, homogeneousComponent_eq_coeff_of_ray (F := 0) fun c => ((ker F).1 hF a c).trans Polynomial.eval_zero.symm,
       Polynomial.coeff_zero, zero_mul]
-  · rw [map_mul, homogeneousComponent_eq_coeff_of_ray upperRay, Polynomial.coeff_map, monic.coeff_natDegree, map_one, one_mul,
+  · rw [map_mul, homogeneousComponent_eq_coeff_of_ray hEvalScale, Polynomial.coeff_map, monic.coeff_natDegree, map_one, one_mul,
       map_pow, eval_X]
     exact pow_ne_zero _ hi
 

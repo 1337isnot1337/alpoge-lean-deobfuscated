@@ -53,15 +53,15 @@ structure ModelIngredients : Prop where
   choice : LocalAgreementReduction2
   model : ColumnExchangeModelReduction2
   gate : TangentHeightAuxiliaryReduction2
-  torusElement : TowerExponentReduction2
+  torAction : TowerExponentReduction2
 
 structure LocalArithmeticIngredients : Prop where
   congruence : rootLogDerivExponentReduction
-  hRoots3 : ConjugateRootFactorization
+  splitting2 : ConjugateRootFactorization
   bounds2 : LocalLogFactorBound
   minor : LogFactorMinor
   slot_optional_label_card_le : PlaceRestrictionFormulas
-  hBoundsInput : RamificationDiscriminantBound
+  rowData2 : RamificationDiscriminantBound
   complementaryBound : ComplementaryHeightBound
   row : finitePlaceBoundReduction
   auxiliary_structure_of_components : LogDerivTangentHeightReduction2
@@ -69,7 +69,7 @@ structure LocalArithmeticIngredients : Prop where
 
 structure TangentIngredients : Prop where
   tangent : CharZeroFieldReduction
-  arithmetic_action_preserves_curve : PowerSeriesLifting
+  base26 : PowerSeriesLifting
   next : StateReductionOfLift
   zero : ZeroDimensionalHeightBound
   relation : TangentRelation
@@ -77,17 +77,17 @@ structure TangentIngredients : Prop where
   height : charpolyCoeffHeightComparison
   mono : TangentHeightMonotonicity2
   step : HeightIterationStep
-  construction : TowerHeightBound
+  chainBound : TowerHeightBound
   bounds2 : descentConstantsTowerBound
 
 theorem projective_level_seven_bound (s : LaurentFrameAuxiliaryInputs) (a : ℕ) :
     HoldsAbove (importedProjectiveLevelBound a 7) (LaurentFrameAuxiliaryBound a) := by
   have up : ∀ i j, i < j → ForwardStep a (importedProjectiveLevelBound a i) (importedProjectiveLevelBound a j) := fun _ _ h => forward_step_projective_level_of_lt growth_properties_hold3 h
-  have clear := WittConstruction.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
+  have clear := Lifts3.clearing_of_quantitative_inputs witt_polynomial_inputs_hold
   have root := simple_root_weight_step a _ _ (up 0 1 (by norm_num))
   exact laurent_frame_auxiliary_bound_of_inputs s explicit_prime_selection_bound_holds heightScale_properties_hold (large_norm_translate_holds fractional_ideal_approximation)
     (IntegralScaling.integral_scaling_of_ideal_bound small_ideal_element_of_approximation) ExplicitInequalities2.period_transfer_of_level_downward_closure
-        AuxiliaryTower.selected_place_height_bound growth_properties_hold3
+        Finite2.selected_place_height_bound growth_properties_hold3
     iterated_base_growth_add_bound ArithmeticBoundInputs.quotient_height_bound_of_forward_step ArithmeticBoundInputs.specialization_height_bound_step
         ArithmeticBoundInputs.witt_membership_bound
     ArithmeticBoundInputs.period_cover_bound_after_forward_step ArithmeticBoundInputs.degree_one_period_input ArithmeticBoundInputs.power_sum_polynomial_exists_after_step
@@ -111,7 +111,7 @@ theorem projective_level_eight_bound (f : LaurentFrameAuxiliaryInputs) (s : Mode
         adapted_rescaling_representation_holds) a _ _
     (forward_step_projective_level_of_lt (i := 7) growth_properties_hold3)
     (s.model polynomial_bound_properties2 growth_properties_hold3 a _ _ (forward_step_projective_level_of_lt (i := 4) growth_properties_hold3)
-      (point_model_from_relative_height_bounds (RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3) a HeightBounds3.SubstMap.regular_system_lift_holds
+      (point_model_from_relative_height_bounds (Fibre2.point_model_ingredients_of_growth_properties growth_properties_hold3) a HeightBounds3.SubstMap.regular_system_lift_holds
           FrameSpecialization.independent_relations_specialize
         FrameSpecialization.frame_relations_specialize _ fun _ => le_rfl))
     (projective_level_seven_bound f a _ fun _ => le_rfl)
@@ -122,11 +122,11 @@ theorem assemble_local_arithmetic (s : LocalArithmeticIngredients) : InvariantTa
   have roots := root_log_deriv_bounds_of_steps taylor_log_ratio_identity constant_coeff_ne_zero_of_nonzero_root rescaled_nearest_root shift_assembly max_one_inv_abs_factorial_mono
       root_valuation_of_coeff_valuations weighted_sum_log_deriv_congruence
     general_step root_log_deriv_integral_step_of_aux_bounds root_valuation_step_of_auxiliary_bounds split_companion_aeval_charpoly split coeff_bound_of_critical_points_away_from_one
-  have hRoots3 := s.hRoots3 reflected_auxiliary_list_properties split
-  have bounds2 := s.bounds2 reflected_auxiliary_list_properties hRoots3 roots.1 roots.2
+  have splitting2 := s.splitting2 reflected_auxiliary_list_properties split
+  have bounds2 := s.bounds2 reflected_auxiliary_list_properties splitting2 roots.1 roots.2
       (s.congruence split_companion_aeval_charpoly split coeff_bound_of_critical_points_away_from_one)
-  s.symbols reflected_auxiliary_list_properties (s.auxiliary_structure_of_components bounds2 (s.minor hRoots3) s.slot_optional_label_card_le s.complementaryBound
-      (s.row bounds2 s.hBoundsInput))
+  s.symbols reflected_auxiliary_list_properties (s.auxiliary_structure_of_components bounds2 (s.minor splitting2) s.slot_optional_label_card_le s.complementaryBound
+      (s.row bounds2 s.rowData2))
 
 theorem sourceRelativeAt.mono {r n C E C' E' : ℕ} (h : sourceRelativeAt r n C E) (hC : C ≤ C') (hE : E ≤ E') :
     sourceRelativeAt r n C' E' := fun k F _ _ _ _ _ hr x h₀ h₁ => by
@@ -138,15 +138,15 @@ theorem sourceRelativeAt.mono {r n C E C' E' : ℕ} (h : sourceRelativeAt r n C 
 
 theorem assemble_relative_height_inequalities (f : LaurentFrameAuxiliaryInputs) (g : ModelIngredients) (y : LocalArithmeticIngredients) (s : TangentIngredients) :
     (∀ r n, sourceRelativeAt r n (descentHeightConstant r n) (descentLevelConstant r n)) ∧ ExplicitRelativeHeightInequality :=
-  have fibre := RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3
-  have main := s.construction heightScale_properties_hold (s.next QuantitativeMatrixDescent.cut2)
+  have fibre := Fibre2.point_model_ingredients_of_growth_properties growth_properties_hold3
+  have main := s.chainBound heightScale_properties_hold (s.next Growth5.cut2)
     (fun d => s.zero d _ _ (forward_step_projective_level_of_lt (i := 2) growth_properties_hold3) (of_forward_step_at_succ_level fibre d fibre.root 1)
         (regular_system_elimination_at_level_add_two fibre d 0))
     s.height (s.step heightScale_properties_hold growth_properties_hold3 s.tangent
-      (fun d => s.relation s.arithmetic_action_preserves_curve d _ _ (forward_step_projective_level_of_lt (i := 2) growth_properties_hold3)
+      (fun d => s.relation s.base26 d _ _ (forward_step_projective_level_of_lt (i := 2) growth_properties_hold3)
           (of_forward_step_at_succ_level fibre d fibre.height 1)
         (regular_system_elimination_at_level_add_two fibre d 0))
-      s.jacobianMatrix s.height s.mono (assemble_local_arithmetic y) (g.torusElement heightScale_properties_hold growth_properties_hold3 (projective_level_eight_bound f g)))
+      s.jacobianMatrix s.height s.mono (assemble_local_arithmetic y) (g.torAction heightScale_properties_hold growth_properties_hold3 (projective_level_eight_bound f g)))
   ⟨main, fun r n => (main r n).mono (s.bounds2 growth_properties_hold3 r n).1 (s.bounds2 growth_properties_hold3 r n).2⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm

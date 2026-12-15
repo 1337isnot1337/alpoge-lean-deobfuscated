@@ -61,20 +61,20 @@ theorem infinite_height_base_change {ι : Type} (x : ι → F) :
 theorem finite_height_base_change {ι : Type} [Finite ι] (y : ι → 𝓞 F) (hy : y ≠ 0) :
     ∏ᶠ w : FinitePlace E, ⨆ i, w (algebraMap F E (y i)) =
       (∏ᶠ v : FinitePlace F, ⨆ i, v (y i)) ^ finrank F E := by
-  set wittVarsMapped : ι → 𝓞 E := fun i => algebraMap (𝓞 F) (𝓞 E) (y i) with hP3
-  have hNeZero25 : wittVarsMapped ≠ 0 := by
+  set liftedVec : ι → 𝓞 E := fun i => algebraMap (𝓞 F) (𝓞 E) (y i) with hP3
+  have hNeZero25 : liftedVec ≠ 0 := by
     intro h
     apply hy
     funext i
     have := congrFun h i
     simp only [hP3, Pi.zero_apply] at this
     exact (FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 E)) (by simpa using this)
-  have hcoe : ∀ i, algebraMap F E (y i) = ((wittVarsMapped i : 𝓞 E) : E) := by
+  have hcoe : ∀ i, algebraMap F E (y i) = ((liftedVec i : 𝓞 E) : E) := by
     intro i
     simp [hP3, ← IsScalarTower.algebraMap_apply]
   have hF := NumberField.absNorm_mul_finprod_finitePlace_eq_one hy
   have hE := NumberField.absNorm_mul_finprod_finitePlace_eq_one hNeZero25
-  have hI : Ideal.span (Set.range wittVarsMapped) =
+  have hI : Ideal.span (Set.range liftedVec) =
       (Ideal.span (Set.range y)).map (algebraMap (𝓞 F) (𝓞 E)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
@@ -82,7 +82,7 @@ theorem finite_height_base_change {ι : Type} [Finite ι] (y : ι → 𝓞 F) (h
   simp_rw [hcoe]
   set a : ℝ := ((Ideal.span (Set.range y)).absNorm : ℝ)
   set P := ∏ᶠ v : FinitePlace F, ⨆ i, v (y i)
-  set Q := ∏ᶠ w : FinitePlace E, ⨆ i, w ((wittVarsMapped i : 𝓞 E) : E)
+  set Q := ∏ᶠ w : FinitePlace E, ⨆ i, w ((liftedVec i : 𝓞 E) : E)
   have hd : finrank (𝓞 F) (𝓞 E) = finrank F E :=
     (IsFractionRing.finrank_eq (𝓞 F) F (𝓞 E) E).symm
   rw [hd] at hE
@@ -121,23 +121,23 @@ theorem height_base_change : HeightBaseChange2 := by
   have hxE : algebraMap F E ∘ (c • x) = algebraMap F E c • (algebraMap F E ∘ x) := by
     funext i
     simp
-  have hENonneg : algebraMap F E c ≠ 0 := by simpa using hc0
+  have hCMapNe : algebraMap F E c ≠ 0 := by simpa using hc0
   have key : mulHeight (algebraMap F E ∘ (c • x)) = mulHeight (c • x) ^ finrank F E := by
-    have hZero : (c • x) ≠ 0 := by
+    have hSmulNe : (c • x) ≠ 0 := by
       intro h
       exact hx (by simpa [hc0] using h)
     have hMapNe7 : algebraMap F E ∘ (c • x) ≠ 0 := by
       intro h
-      apply hZero
+      apply hSmulNe
       funext i
       have := congrFun h i
       simpa using this
-    rw [NumberField.mulHeight_eq hMapNe7, NumberField.mulHeight_eq hZero, mul_pow]
+    rw [NumberField.mulHeight_eq hMapNe7, NumberField.mulHeight_eq hSmulNe, mul_pow]
     congr 1
     · exact height_base_change.infinite_height_base_change (E := E) (c • x)
     · rw [hcx]
       exact height_base_change.finite_height_base_change (E := E) y hy0
-  rw [hxE, mulHeight_smul_eq_mulHeight _ hENonneg, mulHeight_smul_eq_mulHeight _ hc0] at key
+  rw [hxE, mulHeight_smul_eq_mulHeight _ hCMapNe, mulHeight_smul_eq_mulHeight _ hc0] at key
   rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, key, Real.log_pow]
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

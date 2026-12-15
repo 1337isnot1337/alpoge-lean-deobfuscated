@@ -39,25 +39,25 @@ theorem schemeDimNat_le_of_krullDim_le (X Y : Scheme.{u})
   rcases eq_or_ne (topologicalKrullDim ↥X) ⊥ with hX | hX
   · simp [schemeDimNat_eq, hX, krullDimToNat_bot]
   · obtain ⟨a, ha⟩ := WithBot.ne_bot_iff_exists.mp hX
-    have hNeBot3 : topologicalKrullDim ↥Y ≠ ⊥ := by
-      intro hNonneg6
-      rw [hNonneg6, le_bot_iff] at h
+    have hDimNeBot : topologicalKrullDim ↥Y ≠ ⊥ := by
+      intro hEq
+      rw [hEq, le_bot_iff] at h
       exact hX h
-    obtain ⟨b, hb⟩ := WithBot.ne_bot_iff_exists.mp hNeBot3
+    obtain ⟨b, hb⟩ := WithBot.ne_bot_iff_exists.mp hDimNeBot
     have hab : a ≤ b := by
       rw [← ha, ← hb] at h
       exact_mod_cast h
-    have hbTop : b ≠ ⊤ := by
+    have hbNeTop : b ≠ ⊤ := by
       intro hbt
       rw [← hb, hbt] at hY
       exact lt_irrefl _ hY
-    have haLimit : a ≠ ⊤ := by
+    have haNeTop : a ≠ ⊤ := by
       intro hat
       rw [hat, top_le_iff] at hab
-      exact hbTop hab
+      exact hbNeTop hab
     have hle : a.toNat ≤ b.toNat := by
-      lift a to ℕ using haLimit
-      lift b to ℕ using hbTop
+      lift a to ℕ using haNeTop
+      lift b to ℕ using hbNeTop
       simpa using hab
     rw [schemeDimNat_eq X, schemeDimNat_eq Y, ← ha, ← hb, krullDimToNat_coe, krullDimToNat_coe]
     omega
@@ -73,7 +73,7 @@ structure ResolutionProblem : Type (u + 1) where
 
 attribute [instance] ResolutionProblem.instField
 
-theorem ResolutionProblem.mk_eq_iff_scaled_dist_tendsto_zero {k : Type u} [instField9 : Field k] (X : Scheme.{u}) (m : ℕ)
+theorem ResolutionProblem.mk_congr2 {k : Type u} [instField9 : Field k] (X : Scheme.{u}) (m : ℕ)
     {p p' : X ⟶ Spec (CommRingCat.of k)} {I I' : X.IdealSheafData}
     {E E' : List X.IdealSheafData} (hp : p = p') (hI : I = I') (hE : E = E') :
     @ResolutionProblem.mk k instField9 X p I m E = @ResolutionProblem.mk k instField9 X p' I' m E' := by
@@ -84,9 +84,9 @@ theorem ResolutionProblem.mk_eq_iff_scaled_dist_tendsto_zero {k : Type u} [instF
 
 abbrev ResolutionProblem.dim (T : ResolutionProblem.{u}) : ℕ := schemeDimNat T.scheme
 
-theorem ResolutionProblem.dim_eq_num_coordinates (T : ResolutionProblem.{u}) : T.dim = schemeDimNat T.scheme := rfl
+theorem ResolutionProblem.dim_eq_scheme_dim (T : ResolutionProblem.{u}) : T.dim = schemeDimNat T.scheme := rfl
 
-structure ResolutionProblem.IsStandard (T : ResolutionProblem.{u}) : Prop where
+structure ResolutionProblem.Valid3 (T : ResolutionProblem.{u}) : Prop where
   charZero : CharZero T.base
   locallyOfFiniteType : AlgebraicGeometry.LocallyOfFiniteType T.structureMap2
   ideal_ne_zero : SupportContainsNoComponent T.ideal
@@ -95,32 +95,32 @@ structure ResolutionProblem.IsStandard (T : ResolutionProblem.{u}) : Prop where
   smooth : AlgebraicGeometry.Smooth T.structureMap2
   hChart8 : IsSimpleNormalCrossings T.structureMap2 T.boundary
 
-theorem ResolutionProblem.IsStandard.charZero_base {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.charZero_base {T : ResolutionProblem.{u}} (h : T.Valid3) :
     CharZero T.base := h.charZero
 
-theorem ResolutionProblem.IsStandard.smooth_structureMap {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.smooth_structureMap {T : ResolutionProblem.{u}} (h : T.Valid3) :
     AlgebraicGeometry.Smooth T.structureMap2 := h.smooth
 
-theorem ResolutionProblem.IsStandard.locallyOfFiniteType_structureMap {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.locallyOfFiniteType_structureMap {T : ResolutionProblem.{u}} (h : T.Valid3) :
     AlgebraicGeometry.LocallyOfFiniteType T.structureMap2 := h.locallyOfFiniteType
 
-theorem ResolutionProblem.IsStandard.quasiCompact_structureMap {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.quasiCompact_structureMap {T : ResolutionProblem.{u}} (h : T.Valid3) :
     AlgebraicGeometry.QuasiCompact T.structureMap2 := h.valid6
 
-theorem ResolutionProblem.IsStandard.ideal_not_contains_component {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.ideal_not_contains_component {T : ResolutionProblem.{u}} (h : T.Valid3) :
     SupportContainsNoComponent T.ideal := h.ideal_ne_zero
 
-theorem ResolutionProblem.IsStandard.boundary_normalCrossings {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.boundary_normalCrossings {T : ResolutionProblem.{u}} (h : T.Valid3) :
     IsSimpleNormalCrossings T.structureMap2 T.boundary := h.hChart8
 
-theorem ResolutionProblem.IsStandard.one_le_mult2 {T : ResolutionProblem.{u}} (h : T.IsStandard) :
+theorem ResolutionProblem.Valid3.one_le_mult2 {T : ResolutionProblem.{u}} (h : T.Valid3) :
     1 ≤ T.mult := h.one_le_mult
 
 structure MarkedBlowupSequence {k : Type u} [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (CommRingCat.of k)) (I : X.IdealSheafData) (m : ℕ)
     (E : List X.IdealSheafData) extends BlowupSequence2 X where
-  ideal : ∀ i : ℕ, (toBlowupSequence2.modelOver i).IdealSheafData
-  boundary : ∀ i : ℕ, List (toBlowupSequence2.modelOver i).IdealSheafData
+  ideal : ∀ i : ℕ, (toBlowupSequence2.obj2 i).IdealSheafData
+  boundary : ∀ i : ℕ, List (toBlowupSequence2.obj2 i).IdealSheafData
   boundary5 : ideal 0 = I.comap toBlowupSequence2.isoZero.hom
   boundary_zero : boundary 0 = E.map (fun D => D.comap toBlowupSequence2.isoZero.hom)
   smooth_component_union_center : ∀ i, i < toBlowupSequence2.length →
@@ -129,7 +129,7 @@ structure MarkedBlowupSequence {k : Type u} [Field k] {X : Scheme.{u}}
   component_union_has_normal_crossings : ∀ i, i < toBlowupSequence2.length →
     CenterHasNormalCrossings (toBlowupSequence2.structureMap2 i ≫ p) (toBlowupSequence2.center i) (boundary i)
   stepValid : ∀ i, i < toBlowupSequence2.length →
-    ((toBlowupSequence2.center i).support : Set ↥(toBlowupSequence2.modelOver i)) ⊆ orderLocus (ideal i) m
+    ((toBlowupSequence2.center i).support : Set ↥(toBlowupSequence2.obj2 i)) ⊆ orderLocus (ideal i) m
   idealStep : ∀ i, i < toBlowupSequence2.length →
     exceptionalIdeal (toBlowupSequence2.stepMap2 i) (toBlowupSequence2.center i) ^ m * ideal (i + 1) =
       (ideal i).comap (toBlowupSequence2.stepMap2 i)
@@ -144,28 +144,28 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of
   {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
 
 def stageStructureMap (s : MarkedBlowupSequence p I m E) (i : ℕ) :
-    s.toBlowupSequence2.modelOver i ⟶ Spec (CommRingCat.of k) :=
+    s.toBlowupSequence2.obj2 i ⟶ Spec (CommRingCat.of k) :=
   s.toBlowupSequence2.structureMap2 i ≫ p
 
 theorem stageStructureMap_eq (s : MarkedBlowupSequence p I m E) (i : ℕ) :
     s.stageStructureMap i = s.toBlowupSequence2.structureMap2 i ≫ p := rfl
 
-def exceptional2 (s : MarkedBlowupSequence p I m E) (i : ℕ) :
-    (s.toBlowupSequence2.modelOver (i + 1)).IdealSheafData :=
+def exceptionalIdeal2 (s : MarkedBlowupSequence p I m E) (i : ℕ) :
+    (s.toBlowupSequence2.obj2 (i + 1)).IdealSheafData :=
   exceptionalIdeal (s.toBlowupSequence2.stepMap2 i) (s.toBlowupSequence2.center i)
 
 theorem exceptional_eq_comap (s : MarkedBlowupSequence p I m E) (i : ℕ) :
-    s.exceptional2 i = (s.toBlowupSequence2.center i).comap (s.toBlowupSequence2.stepMap2 i) := rfl
+    s.exceptionalIdeal2 i = (s.toBlowupSequence2.center i).comap (s.toBlowupSequence2.stepMap2 i) := rfl
 
 def finalIdeal (s : MarkedBlowupSequence p I m E) :
-    (s.toBlowupSequence2.modelOver s.toBlowupSequence2.length).IdealSheafData :=
+    (s.toBlowupSequence2.obj2 s.toBlowupSequence2.length).IdealSheafData :=
   s.ideal s.toBlowupSequence2.length
 
 theorem final_ideal_def (s : MarkedBlowupSequence p I m E) :
     s.finalIdeal = s.ideal s.toBlowupSequence2.length := rfl
 
 def finalBoundary (s : MarkedBlowupSequence p I m E) :
-    List (s.toBlowupSequence2.modelOver s.toBlowupSequence2.length).IdealSheafData :=
+    List (s.toBlowupSequence2.obj2 s.toBlowupSequence2.length).IdealSheafData :=
   s.boundary s.toBlowupSequence2.length
 
 theorem final_boundary_def (s : MarkedBlowupSequence p I m E) :
@@ -234,9 +234,9 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {p : X ⟶ Spec (CommRingCat.of
   {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
 
 def centersReduced (s : MarkedBlowupSequence p I m E) : Prop :=
-  ∀ i, i < s.toBlowupSequence2.length → ∀ J : (s.toBlowupSequence2.modelOver i).IdealSheafData,
-    ((s.toBlowupSequence2.center i).support : Set ↥(s.toBlowupSequence2.modelOver i)) ⊆
-        (J.support : Set ↥(s.toBlowupSequence2.modelOver i)) →
+  ∀ i, i < s.toBlowupSequence2.length → ∀ J : (s.toBlowupSequence2.obj2 i).IdealSheafData,
+    ((s.toBlowupSequence2.center i).support : Set ↥(s.toBlowupSequence2.obj2 i)) ⊆
+        (J.support : Set ↥(s.toBlowupSequence2.obj2 i)) →
       J ≤ s.toBlowupSequence2.center i
 
 theorem ideal_zero_eq_comap (s : MarkedBlowupSequence p I m E) :

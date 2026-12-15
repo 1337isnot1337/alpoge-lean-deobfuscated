@@ -27,11 +27,11 @@ theorem degreeOf_pderiv_le (i j : Fin 2) (P : MvPolynomial (Fin 2) K) :
 
 theorem irreducible_not_dvd_pderiv_y [CharZero K] {A : MvPolynomial (Fin 2) K} (hA : Irreducible A)
     (h : 0 < A.degreeOf 1) : ¬ A ∣ MvPolynomial.pderiv 1 A := by
-  have hNonneg : A ≠ 0 := hA.ne_zero
+  have hANe : A ≠ 0 := hA.ne_zero
   obtain ⟨m, hm, hmn⟩ : ∃ m ∈ A.support, m 1 = A.degreeOf 1 := by
     rw [MvPolynomial.degreeOf_eq_sup]
     obtain ⟨m, hm, he⟩ := Finset.exists_mem_eq_sup A.support
-      (MvPolynomial.support_nonempty.mpr hNonneg) (fun m => m 1)
+      (MvPolynomial.support_nonempty.mpr hANe) (fun m => m 1)
     exact ⟨m, hm, he.symm⟩
   have hle : Finsupp.single (1 : Fin 2) 1 ≤ m := by
     rw [Finsupp.single_le_iff]; omega
@@ -55,8 +55,8 @@ theorem irreducible_not_dvd_pderiv_y [CharZero K] {A : MvPolynomial (Fin 2) K} (
     simp at this
     omega
   rintro ⟨C, hC⟩
-  have hCNonneg : C ≠ 0 := by rintro rfl; exact hD0 (by rw [hC, mul_zero])
-  have := MvPolynomial.degreeOf_mul_eq (n := 1) hNonneg hCNonneg
+  have hCNe : C ≠ 0 := by rintro rfl; exact hD0 (by rw [hC, mul_zero])
+  have := MvPolynomial.degreeOf_mul_eq (n := 1) hANe hCNe
   rw [← hC] at this
   omega
 
@@ -107,7 +107,7 @@ private theorem degreeOf_y_aeval_x_eq_zero (q : Polynomial K) :
 private theorem iterated_polynomial_degree_bounds (P : MvPolynomial (Fin 2) K) :
     (toIteratedPolynomial3 P).natDegree ≤ P.degreeOf 1 ∧
       ∀ k, ((toIteratedPolynomial3 P).coeff k).natDegree ≤ P.degreeOf 0 := by
-  have hMon : ∀ s : Fin 2 →₀ ℕ, toIteratedPolynomial3 (MvPolynomial.monomial s (P.coeff s)) =
+  have hMonomial : ∀ s : Fin 2 →₀ ℕ, toIteratedPolynomial3 (MvPolynomial.monomial s (P.coeff s)) =
       Polynomial.C (Polynomial.C (P.coeff s) * Polynomial.X ^ s 0) * Polynomial.X ^ s 1 := by
     intro s
     simp [toIteratedPolynomial3, MvPolynomial.aeval_monomial, Finsupp.prod_fintype, Fin.prod_univ_two,
@@ -117,12 +117,12 @@ private theorem iterated_polynomial_degree_bounds (P : MvPolynomial (Fin 2) K) :
     rw [map_sum]
   rw [e]
   refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun s hs => ?_, fun k => ?_⟩
-  · rw [hMon]
+  · rw [hMonomial]
     exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
       (MvPolynomial.monomial_le_degreeOf 1 hs)
   · rw [Polynomial.finsetSum_coeff]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun s hs => ?_
-    rw [hMon, Polynomial.coeff_C_mul_X_pow]
+    rw [hMonomial, Polynomial.coeff_C_mul_X_pow]
     split_ifs
     · exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
         (MvPolynomial.monomial_le_degreeOf 0 hs)
@@ -154,11 +154,11 @@ private theorem natDegree_resultant_le2 {f g : Polynomial (Polynomial K)} {a b :
     _ = m * b + n * a := by simp [Fin.sum_univ_add]
 
 private theorem is_coprime_map_fraction_of_not_dvd {f g : Polynomial (Polynomial K)} (hf : Irreducible f)
-    (hfNeZero2 : f.natDegree ≠ 0) (hg : g ≠ 0) (hfg : ¬ f ∣ g) :
+    (hDegNe5 : f.natDegree ≠ 0) (hg : g ≠ 0) (hfg : ¬ f ∣ g) :
     IsCoprime (f.map (algebraMap (Polynomial K) (FractionRing (Polynomial K))))
       (g.map (algebraMap (Polynomial K) (FractionRing (Polynomial K)))) := by
   classical
-  have hp := hf.isPrimitive hfNeZero2
+  have hp := hf.isPrimitive hDegNe5
   have hirr := (hp.irreducible_iff_irreducible_map_fraction_map
     (K := FractionRing (Polynomial K))).mp hf
   refine (hirr.coprime_iff_not_dvd).mpr fun h => hfg ?_
@@ -181,23 +181,23 @@ theorem exists_nonzero_eliminant_degree_le {A B : MvPolynomial (Fin 2) K} {a b :
       Polynomial.aeval (MvPolynomial.X 0) R = U * A + V * B := by
   set f := toIteratedPolynomial3 A with hF4
   set g := toIteratedPolynomial3 B with hgDef
-  have hAAux5 : fromIteratedPolynomial2 f = A := from_to_iterated_polynomial A
+  have hfEq : fromIteratedPolynomial2 f = A := from_to_iterated_polynomial A
   have hBg : fromIteratedPolynomial2 g = B := from_to_iterated_polynomial B
   have hf : Irreducible f := by
     change Irreducible ((iteratedPolynomialEquiv2 (K := K)).toMulEquiv A)
     exact (MulEquiv.irreducible_iff _).mpr hA
-  have hfNeZero2 : f.natDegree ≠ 0 := by
+  have hDegNe5 : f.natDegree ≠ 0 := by
     intro h0
-    rw [Polynomial.eq_C_of_natDegree_eq_zero h0] at hAAux5
-    rw [← hAAux5, fromIteratedPolynomial2, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C] at hA1
+    rw [Polynomial.eq_C_of_natDegree_eq_zero h0] at hfEq
+    rw [← hfEq, fromIteratedPolynomial2, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C] at hA1
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hA1
     rw [degreeOf_y_aeval_x_eq_zero] at hA1
     exact lt_irrefl 0 hA1
   have hg0 : g ≠ 0 := by
     rintro h0
     exact hAB (by rw [← hBg, h0, map_zero]; exact dvd_zero A)
-  have hfg : ¬ f ∣ g := fun h => hAB (by rw [← hAAux5, ← hBg]; exact map_dvd fromIteratedPolynomial2 h)
-  have hcop := is_coprime_map_fraction_of_not_dvd hf hfNeZero2 hg0 hfg
+  have hfg : ¬ f ∣ g := fun h => hAB (by rw [← hfEq, ← hBg]; exact map_dvd fromIteratedPolynomial2 h)
+  have hcop := is_coprime_map_fraction_of_not_dvd hf hDegNe5 hg0 hfg
   have hinj : Function.Injective (algebraMap (Polynomial K) (FractionRing (Polynomial K))) :=
     IsFractionRing.injective _ _
   have hR : f.resultant g ≠ 0 := by
@@ -209,7 +209,7 @@ theorem exists_nonzero_eliminant_degree_le {A B : MvPolynomial (Fin 2) K} {a b :
       rw [Polynomial.resultant_map_map, h0, map_zero]
     exact (Polynomial.resultant_eq_zero_iff.mp h1).2 hcop
   obtain ⟨p, q, -, -, hpq⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant f g le_rfl le_rfl
-    (Or.inl hfNeZero2)
+    (Or.inl hDegNe5)
   refine ⟨f.resultant g, hR, ?_, fromIteratedPolynomial2 p, fromIteratedPolynomial2 q, ?_⟩
   · have hfd := iterated_polynomial_degree_bounds A
     have hgd := iterated_polynomial_degree_bounds B
@@ -220,7 +220,7 @@ theorem exists_nonzero_eliminant_degree_le {A B : MvPolynomial (Fin 2) K} {a b :
     calc f.natDegree * b + g.natDegree * a ≤ a * b + b * a := by gcongr
       _ = 2 * a * b := by ring
   · have := congrArg fromIteratedPolynomial2 hpq
-    rw [map_add, map_mul, map_mul, hAAux5, hBg, fromIteratedPolynomial2, Polynomial.coe_eval₂RingHom,
+    rw [map_add, map_mul, map_mul, hfEq, hBg, fromIteratedPolynomial2, Polynomial.coe_eval₂RingHom,
       Polynomial.eval₂_C] at this
     simpa [fromIteratedPolynomial2, mul_comm] using this.symm
 
@@ -239,7 +239,7 @@ theorem pow_dvd_shift_le_natDegree (j₀ : K) {R : Polynomial K} (hR : R ≠ 0) 
   by_contra hN
   push Not at hN
   rw [aeval_shift_eq_coe_comp, PowerSeries.X_pow_dvd_iff] at h
-  have hdeg : (R.comp (Polynomial.C j₀ + Polynomial.X)).natDegree = R.natDegree := by
+  have hShiftDeg : (R.comp (Polynomial.C j₀ + Polynomial.X)).natDegree = R.natDegree := by
     rw [Polynomial.natDegree_comp, add_comm, Polynomial.natDegree_X_add_C, mul_one]
   have hS : R.comp (Polynomial.C j₀ + Polynomial.X) = 0 := by
     ext n
@@ -261,12 +261,12 @@ theorem exists_pow_mul_unit_of_not_dvd {f : K⟦X⟧} {n : ℕ} (h : ¬ (X : K�
   push Not at h
   classical
   have hex : ∃ m, coeff m f ≠ 0 := let ⟨m, _, hm⟩ := h; ⟨m, hm⟩
-  have hMin2 : ∀ m < Nat.find hex, coeff m f = 0 := fun m hm => by
+  have hCoeffBelowFind : ∀ m < Nat.find hex, coeff m f = 0 := fun m hm => by
     simpa using Nat.find_min hex hm
   obtain ⟨m, hmn, hm⟩ := h
   have hk : Nat.find hex ≤ n := (Nat.find_min' hex hm).trans (by omega)
   have hspec : coeff (Nat.find hex) f ≠ 0 := Nat.find_spec hex
-  obtain ⟨w, hw⟩ := PowerSeries.X_pow_dvd_iff.mpr hMin2
+  obtain ⟨w, hw⟩ := PowerSeries.X_pow_dvd_iff.mpr hCoeffBelowFind
   generalize Nat.find hex = k at hk hspec hw
   refine ⟨k, hk, w, ?_, hw⟩
   rw [PowerSeries.isUnit_iff_constantCoeff, ← PowerSeries.coeff_zero_eq_constantCoeff_apply]

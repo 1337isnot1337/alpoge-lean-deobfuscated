@@ -58,15 +58,15 @@ theorem collisionPlaces_subset_bad (hFacts : FinitePlaceFacts) (good : GoodReduc
   have hvu : v ∈ four_point_height_bound K (Set.univ : Set (FinitePlace F)) := by
     rw [(hFacts.2.2.1 F K).1]; trivial
   obtain ⟨w, -, hw⟩ := hvu
-  have hGauge : HasGoodReductionAt4 f w := by
+  have hGood27 : HasGoodReductionAt4 f w := by
     by_contra hg
     exact hMem ⟨w, hg, hw⟩
-  obtain ⟨c, e, hc, hce⟩ := (good F K d f β hNonzero hIs hinj).2 w hGauge
+  obtain ⟨c, e, hc, hce⟩ := (good F K d f β hNonzero hIs hinj).2 w hGood27
   have hv' : v ∈ four_point_height_bound K {w} := ⟨w, rfl, hw⟩
   have hc' : algebraMap F K c ≠ 0 := (_root_.map_ne_zero _).2 hc
   have key : ∀ k l, k ≠ l → v (β k - β l) = v (algebraMap F K c) := by
-    intro k l hCeil
-    have h1 := (hce v hv' k).2 l hCeil
+    intro k l hMem2
+    have h1 := (hce v hv' k).2 l hMem2
     rw [← div_mul_cancel₀ (β k - β l) hc', map_mul, h1, one_mul]
   by_cases hab : a = b
   · subst hab
@@ -77,12 +77,12 @@ theorem collisionPlaces_subset_bad (hFacts : FinitePlaceFacts) (good : GoodReduc
 
 theorem exists_bad_primes (good : GoodReductionRootFacts) (hRootBound2 : UnramifiedOfIntegralRoots) [IsGalois F K] {d : ℕ}
     {f : F[X]} {β : Fin d → K} (hNonzero : f ≠ 0) (hIs : IsRootFactorization f β) (hinj : Function.Injective β)
-    (hMapEq12 : f.map (algebraMap F K) = ∏ i, (X - C (β i)))
+    (hSplits2 : f.map (algebraMap F K) = ∏ i, (X - C (β i)))
     (htop : IntermediateField.adjoin F (Set.range β) = ⊤) (w : FinitePlace F)
     (hw : w ∉ {w : FinitePlace F | ¬ HasGoodReductionAt4 f w}) :
     Algebra.IsUnramifiedIn (𝓞 K) w.maximalIdeal.asIdeal := by
-  have hGauge : HasGoodReductionAt4 f w := not_not.mp hw
-  obtain ⟨a, b, ha, hab⟩ := (good F K d f β hNonzero hIs hinj).2 w hGauge
+  have hGood27 : HasGoodReductionAt4 f w := not_not.mp hw
+  obtain ⟨a, b, ha, hab⟩ := (good F K d f β hNonzero hIs hinj).2 w hGood27
   have ha' : algebraMap F K a ≠ 0 := (_root_.map_ne_zero _).2 ha
   let γ : Fin d → K := fun i => (β i - algebraMap F K b) / algebraMap F K a
   have hβ : ∀ i, β i = algebraMap F K a * γ i + algebraMap F K b := by
@@ -96,7 +96,7 @@ theorem exists_bad_primes (good : GoodReductionRootFacts) (hRootBound2 : Unramif
     exact add_mem (mul_mem (IntermediateField.algebraMap_mem _ _)
       (IntermediateField.subset_adjoin F _ ⟨i, rfl⟩)) (IntermediateField.algebraMap_mem _ _)
   · intro σ i
-    obtain ⟨j, hj⟩ := exists_aut_root_eq_root hMapEq12 σ i
+    obtain ⟨j, hj⟩ := exists_aut_root_eq_root hSplits2 σ i
     exact ⟨j, by simp only [γ, map_div₀, map_sub, AlgEquiv.commutes, hj]⟩
   · intro v hWitness i
     refine ⟨(hab v hWitness i).1, fun j hij => ?_⟩
@@ -112,88 +112,88 @@ theorem diffHeight_div_finrank_le (hFacts : FinitePlaceFacts) (sharp_inequalitie
         diffHeight2 y ≤ (1 + ε) * (primeSum2 (collisionPlaces y) + Real.log |(NumberField.discr L : ℝ)|) + B')
     [NumberField F] [NumberField K] [IsGalois F K] (hF : finrank ℚ F ≤ r) (f : F[X])
     (β : Fin d → K) (hinj : Function.Injective β)
-    (hMapEq12 : f.map (algebraMap F K) = ∏ i, (X - C (β i)))
+    (hSplits2 : f.map (algebraMap F K) = ∏ i, (X - C (β i)))
     (htop : IntermediateField.adjoin F (Set.range β) = ⊤) :
     diffHeight2 β / finrank F K ≤ (1 + ε) * (primeSum2 {w : FinitePlace F | ¬ HasGoodReductionAt4 f w} +
       Real.log |(NumberField.discr F : ℝ)|) + ((1 + ε) * r * Real.log ((d : ℝ) ^ d) + |B'|) := by
   have : FiniteDimensional F K := Module.Finite.of_restrictScalars_finite ℚ F K
-  have hMon : f.Monic := by
-    rw [← monic_map_iff (f := algebraMap F K), hMapEq12]
+  have hMonic : f.Monic := by
+    rw [← monic_map_iff (f := algebraMap F K), hSplits2]
     exact monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
-  have hNonzero : f ≠ 0 := hMon.ne_zero
+  have hNonzero : f ≠ 0 := hMonic.ne_zero
   have hIs : IsRootFactorization f β := by
     unfold IsRootFactorization
-    rw [hMon.leadingCoeff, map_one, C_1, one_mul, hMapEq12]
+    rw [hMonic.leadingCoeff, map_one, C_1, one_mul, hSplits2]
   obtain ⟨hfin, -⟩ := good F K d f β hNonzero hIs hinj
-  have hdeg := finrank_le_of_exceptional_generator hMapEq12 htop
-  have hFinrank2 : finrank ℚ K = finrank ℚ F * finrank F K := (Module.finrank_mul_finrank ℚ F K).symm
-  have h1 := hB' K (by rw [hFinrank2]; exact Nat.mul_le_mul hF hdeg) β hinj
+  have hHeightTop := finrank_le_of_exceptional_generator hSplits2 htop
+  have hFinrankMul : finrank ℚ K = finrank ℚ F * finrank F K := (Module.finrank_mul_finrank ℚ F K).symm
+  have h1 := hB' K (by rw [hFinrankMul]; exact Nat.mul_le_mul hF hHeightTop) β hinj
   have h2 : primeSum2 (collisionPlaces β) ≤ primeSum2 (four_point_height_bound K {w : FinitePlace F | ¬ HasGoodReductionAt4 f w}) :=
     (hFacts.1 K _ _).2 ((hFacts.2.2.1 F K).2.1 _ hfin) (collisionPlaces_subset_bad hFacts good hNonzero hIs hinj)
-  have h3 := sharp_inequalities_and_all_degrees F K _ hfin (fun w hw => exists_bad_primes good hRootBound2 hNonzero hIs hinj hMapEq12 htop w hw)
+  have h3 := sharp_inequalities_and_all_degrees F K _ hfin (fun w hw => exists_bad_primes good hRootBound2 hNonzero hIs hinj hSplits2 htop w hw)
   have hn1 : 1 ≤ finrank F K := Module.finrank_pos
   have hn' : (1 : ℝ) ≤ finrank F K := by exact_mod_cast hn1
-  have hLogN2 : 0 ≤ Real.log (finrank F K) := Real.log_nonneg hn'
-  have hxBound2 : Real.log (finrank F K) ≤ Real.log ((d : ℝ) ^ d) :=
-    Real.log_le_log (by linarith) (by exact_mod_cast hdeg)
-  have hFApplied : (finrank ℚ F : ℝ) ≤ r := by exact_mod_cast hF
-  have hq : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by rw [hFinrank2]; push_cast; ring
+  have hLogNonneg : 0 ≤ Real.log (finrank F K) := Real.log_nonneg hn'
+  have hLogLe : Real.log (finrank F K) ≤ Real.log ((d : ℝ) ^ d) :=
+    Real.log_le_log (by linarith) (by exact_mod_cast hHeightTop)
+  have hFinrankLe : (finrank ℚ F : ℝ) ≤ r := by exact_mod_cast hF
+  have hq : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by rw [hFinrankMul]; push_cast; ring
   rw [hq] at h3
   rw [div_le_iff₀ (by linarith)]
   have e1 : (finrank ℚ F : ℝ) * Real.log (finrank F K) ≤ r * Real.log ((d : ℝ) ^ d) :=
-    mul_le_mul hFApplied hxBound2 hLogN2 (by positivity)
+    mul_le_mul hFinrankLe hLogLe hLogNonneg (by positivity)
   have e2 := mul_le_mul_of_nonneg_left e1 (by positivity : (0 : ℝ) ≤ (1 + ε) * finrank F K)
-  have e3 : |B'| ≤ |B'| * finrank F K := le_mul_of_one_le_right (abs_nonneg _) hn'
-  have hEstimate12 := le_abs_self B'
-  have hRelBound := mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℝ) ≤ 1 + ε)
-  have hSix2 := mul_le_mul_of_nonneg_left h3 (by linarith : (0 : ℝ) ≤ 1 + ε)
+  have hAbsMul : |B'| ≤ |B'| * finrank F K := le_mul_of_one_le_right (abs_nonneg _) hn'
+  have hLeAbs := le_abs_self B'
+  have hMulLe2 := mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℝ) ≤ 1 + ε)
+  have hMulLe3 := mul_le_mul_of_nonneg_left h3 (by linarith : (0 : ℝ) ≤ 1 + ε)
   linarith
 
 end difference_height_bound
 
 theorem difference_height_bound : DifferenceHeightReduction := by
-  intro hLimit4 hPairSumEq2 hAdditionEstimate hGood hUnramified4 hRootBound6 d r ε hε
-  obtain ⟨B', hB'⟩ := hRootBound6 d (r * d ^ d) ε hε
+  intro grpHomExt hPairSumEq hAdditionEstimate hGood hUnramified hRootBound d r ε hε
+  obtain ⟨B', hB'⟩ := hRootBound d (r * d ^ d) ε hε
   refine ⟨(1 + ε) * r * Real.log ((d : ℝ) ^ d) + |B'|, ?_⟩
   intro F E _ _ _ _ _ hF f α hinj hf
   classical
-  have hProdBound : (∏ i, (X - C (α i))).Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
+  have hProdMonic : (∏ i, (X - C (α i))).Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
   have hne' : f ≠ 0 := by
     rintro rfl
     rw [Polynomial.map_zero] at hf
-    exact hProdBound.ne_zero hf.symm
-  have hRoot5 : f.rootSet E = Set.range α := by
+    exact hProdMonic.ne_zero hf.symm
+  have hRootSet : f.rootSet E = Set.range α := by
     ext x
     rw [mem_rootSet_of_ne hne', aeval_def, eval₂_eq_eval_map, hf, eval_prod,
       Finset.prod_eq_zero_iff]
     simp [sub_eq_zero, eq_comm]
   set K : IntermediateField F E := IntermediateField.adjoin F (f.rootSet E) with hK
-  have hmem : ∀ i, α i ∈ K := fun i => IntermediateField.subset_adjoin F _ (hRoot5 ▸ ⟨i, rfl⟩)
+  have hmem : ∀ i, α i ∈ K := fun i => IntermediateField.subset_adjoin F _ (hRootSet ▸ ⟨i, rfl⟩)
   let β : Fin d → K := fun i => ⟨α i, hmem i⟩
   have hBetaInj : Function.Injective β := fun i j h => hinj (congrArg Subtype.val h)
   have : NumberField K := NumberField.of_intermediateField K
   have : IsSplittingField F K f := IntermediateField.adjoin_rootSet_isSplittingField
     (by rw [hf]; exact Splits.prod fun i _ => Splits.X_sub_C _)
-  have hPoly6 : f.map (algebraMap F K) = ∏ i, (X - C (β i)) := by
+  have hSplitEq : f.map (algebraMap F K) = ∏ i, (X - C (β i)) := by
     apply map_injective (algebraMap K E) (algebraMap K E).injective
     rw [map_map, ← IsScalarTower.algebraMap_eq, hf, Polynomial.map_prod]
     simp [β]
   have : IsGalois F K := IsGalois.of_separable_splitting_field (p := f)
-    ((separable_map (algebraMap F K)).1 (by rw [hPoly6]; exact separable_prod_X_sub_C_iff.2 hBetaInj))
+    ((separable_map (algebraMap F K)).1 (by rw [hSplitEq]; exact separable_prod_X_sub_C_iff.2 hBetaInj))
   have htop : IntermediateField.adjoin F (Set.range β) = ⊤ := by
     apply IntermediateField.lift_injective
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     change IntermediateField.adjoin F (Set.range α) = K
-    rw [← hRoot5]
-  have hMainBound := difference_height_bound.diffHeight_div_finrank_le hPairSumEq2 hAdditionEstimate hGood hUnramified4 hε hB' hF f β hBetaInj hPoly6 htop
+    rw [← hRootSet]
+  have hEstimate := difference_height_bound.diffHeight_div_finrank_le hPairSumEq hAdditionEstimate hGood hUnramified hε hB' hF f β hBetaInj hSplitEq htop
   have hh : diffHeight2 α = finrank K E * diffHeight2 β := by
     unfold diffHeight2
-    rw [← hLimit4 K E (Fin d × Fin d)]
+    rw [← grpHomExt K E (Fin d × Fin d)]
     congr 1
   have : FiniteDimensional K E := Module.Finite.of_restrictScalars_finite ℚ K E
   have hm : (0 : ℝ) < finrank K E := by exact_mod_cast Module.finrank_pos
   rw [hh, ← Module.finrank_mul_finrank F K E, Nat.cast_mul, mul_comm (finrank F K : ℝ),
     mul_div_mul_left _ _ hm.ne']
-  exact hMainBound
+  exact hEstimate
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

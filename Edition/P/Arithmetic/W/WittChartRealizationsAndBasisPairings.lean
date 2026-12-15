@@ -56,7 +56,7 @@ structure WittChartRealization (b : ChartBranchData s A) (x : WittPoint p A) : T
   M : WittCurveModel p (PrimeCoordinates.PrimeFieldClosure p) saturated_of_lift_base.K B
   z : B
   base_val_eq_origin : M.base_proof = saturated_of_lift_base.ξ
-  decomp_eq_reduce : M.red z = saturated_of_lift_base.υ
+  redEq : M.red z = saturated_of_lift_base.υ
   representation3 : RectangleRepresentation.LiftedChartData (b.filtrationRingMap x.truncatedRealization).core M z
   family : RegularLiftFamily M (RectangleRepresentation.evaluatedSection (b.filtrationRingMap x.truncatedRealization).core M.coord z)
 
@@ -74,9 +74,9 @@ theorem ChartBranchData.Valid2.exists_witt_chart_realization (hb : b.Valid2) (hp
   have hA : RectangleRepresentation.RealizesPlaneAtlas (RectangleRepresentation.firstCoeffs (b.filtrationRingMap x.truncatedRealization).core) C.ξ C.υ := by
     rw [reduce_truncated_core]
     exact C.realizes_atlas_of_plane_model
-  obtain ⟨B, _, _, M, z, hbase, hReductionBound, hw⟩ := (hb.map x.truncatedRealization).core.exists_lifted_chart_data hA
+  obtain ⟨B, _, _, M, z, hbase, hStepBound, hw⟩ := (hb.map x.truncatedRealization).core.exists_lifted_chart_data hA
   obtain ⟨F⟩ := hw.nonempty_of_separating_chart_cover
-  exact ⟨{ saturated_of_lift_base := C, B := B, M := M, z := z, base_val_eq_origin := hbase, decomp_eq_reduce := hReductionBound, representation3 := hw, family := F }⟩
+  exact ⟨{ saturated_of_lift_base := C, B := B, M := M, z := z, base_val_eq_origin := hbase, redEq := hStepBound, representation3 := hw, family := F }⟩
 
 namespace WittChartRealization
 

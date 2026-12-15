@@ -8,7 +8,7 @@ import P.Curves.C.CurveValuationCorrespondenceAndSeparation
 noncomputable section
 namespace ArithmeticCore.SmoothCurveData.MainAssembly
 open CategoryTheory AlgebraicGeometry Polynomial IntermediateField WeightedCopyFamily KaehlerDifferential
-namespace EquivariantFiltrationPair
+namespace DerivationExtension5
 
 theorem isUnit_ratio (r : AffineFiberEvaluationProperties) (Φ : NodalFamily2) (E : Type) [Field E] [CharZero E] (φ : Φ.RelativeHeightBounds E) :
     adjoin E {z | ∃ f, HasValueAt φ.q f z} = ⊤ := by
@@ -117,13 +117,13 @@ theorem Construction4.pullback_unique (s : SectionEvaluationProperties) {t t' : 
   obtain ⟨τ, hτ⟩ := (Finite.injective_iff_surjective.1 inj).hasRightInverse
   obtain ⟨a, h1, h2, -, h4⟩ := w.exists_generator_of_three_points w' hF v r hu h0 (Spec.preimage t).hom i g (fun k => (y (τ k)).centre2)
     fun k => by simpa only [hτ k] using h (τ k)
-  obtain ⟨b, k1_2, k2, hLower8, hFirstTerm⟩ := w.exists_generator_of_three_points w' hF v r hu h0 (Spec.preimage t).hom i' g' (fun k => (y (τ k)).centre2)
+  obtain ⟨b, hChartBounds, hkAddTwo, hProjector, hWeightedMul⟩ := w.exists_generator_of_three_points w' hF v r hu h0 (Spec.preimage t).hom i' g' (fun k => (y (τ k)).centre2)
     fun k => by simpa only [hτ k] using h' (τ k)
-  obtain ⟨c, hc⟩ := (w'.const _).1 (div_mem2 h2 k2 (w'.base _) (w'.base _) (h4 0) (hFirstTerm 0) (h4 2) (hFirstTerm 2))
-  rw [eq_div_iff hLower8] at hc
+  obtain ⟨c, hc⟩ := (w'.const _).1 (div_mem2 h2 hkAddTwo (w'.base _) (w'.base _) (h4 0) (hWeightedMul 0) (h4 2) (hWeightedMul 2))
+  rw [eq_div_iff hProjector] at hc
   have c1 : c = 1 := pairwise_first_rows_independent (u := a) (w'.base (y (τ 1)).centre2) (by
     rw [← hc, ← mul_sub_one, map_mul]
-    exact (mul_le_of_le_one_left' ((ValuationSubring.valuation_le_one_iff _ _).2 (w'.base _ c))).trans_lt (hFirstTerm 1))
+    exact (mul_le_of_le_one_left' ((ValuationSubring.valuation_le_one_iff _ _).2 (w'.base _ c))).trans_lt (hWeightedMul 1))
       (by simpa [threeUnits] using h4 1)
   obtain rfl : b = a := by simpa [c1] using hc
   have : IsDominant (genericFieldPoint C'.X) := by
@@ -132,7 +132,7 @@ theorem Construction4.pullback_unique (s : SectionEvaluationProperties) {t t' : 
     exact ⟨_, Scheme.fromSpecStalk_closedPoint⟩
   have e : t = t' := by
     rw [← Spec.map_preimage t, ← Spec.map_preimage t', CommRingCat.hom_ext ((hF K).elim (Spec.preimage t).hom _)]
-  exact ext_of_isDominant_of_isSeparated C.hom (by rw [p.w, p'.w, e]) _ (w.ext hF v s hu h1 k1_2)
+  exact ext_of_isDominant_of_isSeparated C.hom (by rw [p.w, p'.w, e]) _ (w.ext hF v s hu h1 hChartBounds)
 
 omit w' in
 theorem Construction4.base_change_iso [CharZero F] (b : BaseIngredients) (s : SectionEvaluationProperties) (g : ∀ [CharZero K] t (i : C'.X ⟶ C.X),
@@ -176,13 +176,13 @@ theorem Construction4.chartRatio {x₀ : C.X} (pole : u ∉ W x₀) (h1 : u - 1 
   have ht : D F C.field t ≠ 0 := fun h => pole ((w.mem _ _).1 (by
     have := ((hc.2 x₀).2 (u * c x₀)).1 (by rw [h, smul_zero]; exact zero_mem _)
     rwa [mul_div_cancel_right₀ _ (hc.2 _).1] at this))
-  obtain ⟨τ, -, hτ⟩ := EquivariantFiltrationPair.exists_derivative_eq_smul (W := ⊤) hu (fun _ => trivial) trivial (f := t) trivial
+  obtain ⟨τ, -, hτ⟩ := DerivationExtension5.exists_derivative_eq_smul (W := ⊤) hu (fun _ => trivial) trivial (f := t) trivial
   exact ⟨_, inv_ne_zero (mul_ne_zero (fun h => ht (by rw [hτ, h, zero_smul])) (mul_ne_zero h0 h1)),
     fun x => valuation_log_differential_ratio hu (w.base x) h0 h1 ht hτ (hc.2 x).1 fun s => by
       rw [← w.mem, ← (hc.2 x).2, show (W x : Set C.field) = localRing2 x from Set.ext fun f => (w.mem x f).symm]⟩
 
 omit w' v r hu in
-theorem Construction4.pair2 (l : LocalRingProperties) (curveParamPoint : CurvePointEvaluationProperties) (A : Algebra F F) (y : Fin 3 → C.RationalPoint2) (inj : Function.Injective y)
+theorem Construction4.pair2 (l : LocalRingProperties) (hInput66 : CurvePointEvaluationProperties) (A : Algebra F F) (y : Fin 3 → C.RationalPoint2) (inj : Function.Injective y)
     (hy : ∀ x, x ∈ Set.range (fun j => (y j).centre2) ↔ ∃ k, (W x).valuation (threeUnits u k) < 1) {η : C.field} (n : η ≠ 0)
     {a : F} (a0 : a ≠ 0) (a1 : a ≠ 1) (x : C.RationalPoint2) (hx : (W x.centre2).valuation (u - algebraMap F C.field a) < 1) :
     ∃ (P : Pair F) (σ : P.Split2 F 3) (t : _) (i : σ.C.X ⟶ C.X), P.C.genus2 = C.genus2 ∧ IsPullback i σ.C.hom C.hom t ∧
@@ -199,7 +199,7 @@ theorem Construction4.pair2 (l : LocalRingProperties) (curveParamPoint : CurvePo
     exact (isClosedImmersion_isClosed (y j)).2
   · exact ((hy _).1 (D.le hp)).elim (three_coord_not_small_of_residue (w.base _) h0 a0 a1 hx)
   · have m := (w.mem _ _).2 (mem_of_valuation_lt_one3 hx)
-    have e : HasValueAt x.1 u a := ((curveParamPoint F C).2.2 x u a).2 (not_not.1 (mt (((l C.X).1 _).2.2 _ m).2 ((w.valuation_lt_one_iff3 m).1 hx)))
+    have e : HasValueAt x.1 u a := ((hInput66 F C).2.2 x u a).2 (not_not.1 (mt (((l C.X).1 _).2.2 _ m).2 ((w.valuation_lt_one_iff3 m).1 hx)))
     fin_cases i
     · change HasValueAt (x.1 ≫ 𝟙 _) (η⁻¹ * (η * u)) a
       rwa [Category.comp_id, inv_mul_cancel_left₀ n]
@@ -217,15 +217,15 @@ theorem final_consequence [NumberField F] (b : BaseIngredients) (S : WeightedCop
   have s := S.box_estimate2 b
   have v := S.point_evaluation_fiber b l
   have r := S.column_bound b l v
-  have curveParamPoint := S.gram_det b l v
+  have hInput66 := S.gram_det b l v
   obtain ⟨P, u, hP⟩ := (b.genus_zero_monic_model F).2 1 monic_one (Polynomial.separable_one (R := F))
-  have hStepAux5 := ((b.genus_zero_monic_model F).1 P).1.2 ⟨u, _, hP⟩
+  have hPart := ((b.genus_zero_monic_model F).1 P).1.2 ⟨u, _, hP⟩
   obtain ⟨W, w⟩ := valuationRingsAt b P.C
   have pole := mt (w.mem _ _).2 hP.2.1
   obtain ⟨h0, h1, pt, y, inj, hy⟩ := w.three_points_of_pole hP.1 pole
   obtain ⟨Z, z, _, _, _, hz⟩ := w.ofBase y inj
   obtain ⟨t, c, hc, ne, ch⟩ := S.frame_solution b (S.height_upper b (S.base_change2 b)) l F P.C
-  obtain ⟨η, n, size2⟩ := w.chartRatio hP.1 h0 pole h1 hc
+  obtain ⟨η, n, hEta⟩ := w.chartRatio hP.1 h0 pole h1 hc
   have : GeometricallyConnected P.C.hom := ⟨fun _ _ _ _ _ _ h =>
     have := GeometricallyIrreducible.geometrically_irreducibleSpace _ _ _ h
     inferInstance⟩
@@ -234,18 +234,18 @@ theorem final_consequence [NumberField F] (b : BaseIngredients) (S : WeightedCop
   let Ψ : NodalFamily2 := ⟨P.C.X, _, P.C.hom, β, _, ne, c, ch⟩
   let Φ : PointedFamily2 := ⟨Ψ, Z, z, _, w.equations l b.sections' hP.1 h0 h1 z hz'⟩
   refine ⟨Φ, ![η * u, η], ?_, fun K _ C' x y' hy' _ => ?_, ?_, fun a a0 a1 => ?_⟩
-  · exact w.isAmple hP.1 n size2
-  · exact w.base_change_iso hF v r hP.1 h0 b s (fun t i p => isUnit_ratio (S.sign_condition b l v s r curveParamPoint) Ψ K ⟨C', t, i, p⟩) x y' hy' _
+  · exact w.isAmple hP.1 n hEta
+  · exact w.base_change_iso hF v r hP.1 h0 b s (fun t i p => isUnit_ratio (S.sign_condition b l v s r hInput66) Ψ K ⟨C', t, i, p⟩) x y' hy' _
       hz'
-  · exact w.exists_presentation n size2
+  · exact w.exists_presentation n hEta
   · obtain ⟨x, hx⟩ := pt a
-    have := w.pair2 hF h0 l curveParamPoint A y inj hy n a0 a1 x hx
-    rw [hStepAux5, ← hz] at this
+    have := w.pair2 hF h0 l hInput66 A y inj hy n a0 a1 x hx
+    rw [hPart, ← hz] at this
     exact this
 
-end EquivariantFiltrationPair
+end DerivationExtension5
 
 theorem three_point_line_family_exists (b : BaseIngredients) (S : WeightedCopyFamily.AuxiliaryParameterEstimates) : ThreePointLineFamilyExists :=
-  EquivariantFiltrationPair.final_consequence (fun _ _ => inferInstance) b S _ (𝟙 _)
+  DerivationExtension5.final_consequence (fun _ _ => inferInstance) b S _ (𝟙 _)
 
 end ArithmeticCore.SmoothCurveData.MainAssembly

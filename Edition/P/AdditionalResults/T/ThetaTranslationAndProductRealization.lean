@@ -84,7 +84,7 @@ theorem exists_holomorphic_periodic_product (h : EquivariantBasisChanges Ω Ω' 
 noncomputable def algebraicThetaTranslate (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers) (b a : RatCharSpace n) : AlgNumbers := E (hyPolar b a) * θ (a + b)
 
 omit [DecidableEq n] in
-theorem theta_translate_eq_algebraic (k : termModel e Ω c E θ) (b a : RatCharSpace n) :
+theorem theta_translate_eq_algebraic (k : ArithmeticThetaValues e Ω c E θ) (b a : RatCharSpace n) :
     translateWitt 1 (withTensor b) (thetaChar Ω) (withTensor a) = c * e (algebraicThetaTranslate E θ b a) := by
   rw [translateWitt, ← withTensor_add, k.exceptionRateNNReal, algebraicThetaTranslate, map_mul, k.ex, sym_withTensor, Complex.ofReal_one, one_mul,
     Complex.ofReal_ratCast, mul_left_comm]
@@ -92,15 +92,15 @@ theorem theta_translate_eq_algebraic (k : termModel e Ω c E θ) (b a : RatCharS
 omit [Fintype n] [DecidableEq n] in
 theorem withTensor_ratTorsionRep2 {m : ℕ} (b : LayeredIndex n m) : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
 
-theorem level_two_eval_eq_theta_translate (k : termModel e Ω c E θ) (a : RatCharSpace n) (b : LayeredIndex n 2) :
+theorem level_two_eval_eq_theta_translate (k : ArithmeticThetaValues e Ω c E θ) (a : RatCharSpace n) (b : LayeredIndex n 2) :
     Transcendence.K.mul_vec_eq_of_cm_fixed_torsion 2 Ω (withTensor ((2 : ℚ)⁻¹ • a)) b = c * e (algebraicThetaTranslate E θ (hpq2 b) a) := by
   rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, ← withTensor_nsmul, ← withTensor_ratTorsionRep2, theta_translate_eq_algebraic k, two_nsmul, ← add_smul]
   norm_num
 
-theorem exists_nonzero_half_translate (k : termModel e Ω c E θ) (a : RatCharSpace n) : ∃ b : LayeredIndex n 2, c * e (algebraicThetaTranslate E θ (hpq2 b) a) ≠ 0 :=
+theorem exists_nonzero_half_translate (k : ArithmeticThetaValues e Ω c E θ) (a : RatCharSpace n) : ∃ b : LayeredIndex n 2, c * e (algebraicThetaTranslate E θ (hpq2 b) a) ≠ 0 :=
   (Function.ne_iff.1 (k.sg.thetaTorsion_ne_zero even_two two_ne_zero _)).imp fun b h => level_two_eval_eq_theta_translate k a b ▸ h
 
-theorem EquivariantBasisChanges.left_common_of_level_four_rigidity (h : EquivariantBasisChanges Ω Ω' φ N) (hPos22 : CellAssignment Ω) (k' : termModel e Ω' c' E θ') :
+theorem EquivariantBasisChanges.left_common_of_level_four_rigidity (h : EquivariantBasisChanges Ω Ω' φ N) (hPos22 : CellAssignment Ω) (k' : ArithmeticThetaValues e Ω' c' E θ') :
     ∃ (y : RatCharSpace n) (u : RatCharSpace n') (d : ℂ), (2 * N) • y ∈ Torsion5.intLattice n ∧ 2 • u ∈ Torsion5.intLattice n' ∧
       ∀ a, thetaChar Ω (withTensor a) = d * e (∑ b : LayeredIndex n (2 * N),
         let x := (2 * N) • hpq2 b

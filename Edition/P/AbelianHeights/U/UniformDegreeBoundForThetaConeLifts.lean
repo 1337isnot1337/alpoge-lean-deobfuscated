@@ -66,79 +66,79 @@ theorem exists_uniform_theta_lift_degree_bound : BoundedDegreeThetaConeLift := b
   obtain ⟨-, hTProp, hTBound, value, c, hc, H⟩ := hT
   choose q hqm hQNotMem using 𝒞.integral
   refine ⟨∏ j, (q j).natDegree, ?_⟩
-  rintro τ hτ ⟨f₀, hf₀⟩ L _ _ i y ⟨scale14, hKappaTower⟩
+  rintro τ hτ ⟨f₀, hf₀⟩ L _ _ i y ⟨scale, hScale2⟩
   obtain ⟨hrel, ⟨α, hα⟩, -, hW⟩ := H τ hτ
   have hθ : thetaConstant M τ ≠ 0 := by
     intro h0
     apply hf₀
     refine Matrix.det_eq_zero_of_column_eq_zero none fun s => ?_
     simp [h0]
-  have hKappaPos : scale14 ≠ 0 := by
+  have hScaleNe : scale ≠ 0 := by
     rintro rfl
-    exact hθ (by rw [hKappaTower, zero_smul])
+    exact hθ (by rw [hScale2, zero_smul])
   have hy0 : y ≠ 0 := by
     rintro rfl
     apply hθ
-    rw [hKappaTower]
+    rw [hScale2]
     ext
     simp
-  obtain ⟨xs2, hzs⟩ : ∃ xs2 : 𝒞.θ ⊕ 𝒞.η → ℂ, xs2 = fun u =>
-      scale14⁻¹ ^ Sum.elim (fun _ => 1) 𝒞.wt u * 𝒞.thetaConePoint hTProp (fun j => value j τ) τ u := ⟨_, rfl⟩
-  have hCompInl : xs2 ∘ Sum.inl = i ∘ (y ∘ hTProp) := by
+  obtain ⟨point, hzs⟩ : ∃ point : 𝒞.θ ⊕ 𝒞.η → ℂ, point = fun u =>
+      scale⁻¹ ^ Sum.elim (fun _ => 1) 𝒞.wt u * 𝒞.thetaConePoint hTProp (fun j => value j τ) τ u := ⟨_, rfl⟩
+  have hPointInl : point ∘ Sum.inl = i ∘ (y ∘ hTProp) := by
     funext a
     rw [hzs]
-    simp only [Function.comp_apply, Sum.elim_inl, pow_one, Cone.thetaConePoint, hKappaTower, Pi.smul_apply,
+    simp only [Function.comp_apply, Sum.elim_inl, pow_one, Cone.thetaConePoint, hScale2, Pi.smul_apply,
       smul_eq_mul]
-    exact inv_mul_cancel_left₀ hKappaPos _
-  have hRelation2 : ∀ G ∈ 𝒞.I, aeval xs2 G = 0 := fun G hG => by
+    exact inv_mul_cancel_left₀ hScaleNe _
+  have hIdealVanish : ∀ G ∈ 𝒞.I, aeval point G = 0 := fun G hG => by
     rw [hzs]
     exact aeval_weighted_scale_eq_zero _ 𝒞.I 𝒞.blockOfSubmodules _ hrel _ hG
-  have hDeltaEvalNeZero : aeval xs2 (𝒞.Δ α) ≠ 0 := by
+  have hDeltaNe : aeval point (𝒞.Δ α) ≠ 0 := by
     obtain ⟨m, hm⟩ := 𝒞.homogeneous2 α
     rw [hzs, aeval_weighted_scale_complex hm]
-    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hKappaPos)) hα
-  have hScale : ∀ f, aeval xs2 (𝒞.W f) = scale14⁻¹ ^ 𝒞.k₁ * (c * thetaFrameDeterminant M τ (hTBound f)) := fun f => by
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hScaleNe)) hα
+  have hWEval : ∀ f, aeval point (𝒞.W f) = scale⁻¹ ^ 𝒞.k₁ * (c * thetaFrameDeterminant M τ (hTBound f)) := fun f => by
     rw [hzs, aeval_weighted_scale_complex (𝒞.weightedHomogeneous f), hW f]
   let _ : Algebra L ℂ := i.toAlgebra
-  have hCoeffBound : (aeval (R := ℤ) xs2).toRingHom.comp (rename Sum.inl).toRingHom =
+  have hAevalComp : (aeval (R := ℤ) point).toRingHom.comp (rename Sum.inl).toRingHom =
       i.comp (aeval (R := ℤ) (y ∘ hTProp)).toRingHom := by
     refine RingHom.ext fun P => ?_
-    change aeval xs2 (rename Sum.inl P) = i (aeval (y ∘ hTProp) P)
-    rw [aeval_rename, map_aeval_int, hCompInl]
-  have hRoot5 : ∀ j, Polynomial.aeval (xs2 (Sum.inr j))
+    change aeval point (rename Sum.inl P) = i (aeval (y ∘ hTProp) P)
+    rw [aeval_rename, map_aeval_int, hPointInl]
+  have hInrRoot : ∀ j, Polynomial.aeval (point (Sum.inr j))
       ((q j).map (aeval (R := ℤ) (y ∘ hTProp)).toRingHom) = 0 := by
     intro j
-    have h1 : (aeval (R := ℤ) xs2).toRingHom
-        ((q j).eval₂ (rename Sum.inl).toRingHom (X (Sum.inr j))) = 0 := hRelation2 _ (hQNotMem j)
-    rw [Polynomial.hom_eval₂, hCoeffBound] at h1
+    have h1 : (aeval (R := ℤ) point).toRingHom
+        ((q j).eval₂ (rename Sum.inl).toRingHom (X (Sum.inr j))) = 0 := hIdealVanish _ (hQNotMem j)
+    rw [Polynomial.hom_eval₂, hAevalComp] at h1
     rw [Polynomial.aeval_def, Polynomial.eval₂_map]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X] at h1
     exact h1
-  let L' := IntermediateField.adjoin L (Set.range fun j => xs2 (Sum.inr j))
+  let L' := IntermediateField.adjoin L (Set.range fun j => point (Sum.inr j))
   have : FiniteDimensional L L' := IntermediateField.finiteDimensional_adjoin
-    (by rintro _ ⟨j, rfl⟩; exact ⟨_, (hqm j).map _, by rw [← Polynomial.aeval_def]; exact hRoot5 j⟩)
+    (by rintro _ ⟨j, rfl⟩; exact ⟨_, (hqm j).map _, by rw [← Polynomial.aeval_def]; exact hInrRoot j⟩)
   have : NumberField L' := NumberField.of_module_finite L L'
   let i' : L' →+* ℂ := L'.val.toRingHom
-  let y' : 𝒞.η → L' := fun j => ⟨xs2 (Sum.inr j), IntermediateField.subset_adjoin L _ ⟨j, rfl⟩⟩
-  have hPoint4 : i' ∘ 𝒞.combineConeCoordinates (y ∘ hTProp) y' = xs2 := by
+  let y' : 𝒞.η → L' := fun j => ⟨point (Sum.inr j), IntermediateField.subset_adjoin L _ ⟨j, rfl⟩⟩
+  have hPointEq : i' ∘ 𝒞.combineConeCoordinates (y ∘ hTProp) y' = point := by
     funext u
     rcases u with a | j
-    · exact (congrFun hCompInl a).symm
+    · exact (congrFun hPointInl a).symm
     · rfl
-  refine ⟨L', inferInstance, inferInstance, inferInstance, i', hTProp, hTBound, y', c * scale14⁻¹ ^ 𝒞.k₁,
-    rfl, ?_, mul_ne_zero hc (pow_ne_zero _ (inv_ne_zero hKappaPos)), hy0, ?_, ⟨α, ?_⟩, ?_⟩
-  · have := finrank_adjoin_le_prod_degrees (K := L) (fun j => xs2 (Sum.inr j)) (fun j => (q j).natDegree)
-      (fun j => ⟨_, (hqm j).map _, Polynomial.natDegree_map_le, hRoot5 j⟩) Finset.univ
+  refine ⟨L', inferInstance, inferInstance, inferInstance, i', hTProp, hTBound, y', c * scale⁻¹ ^ 𝒞.k₁,
+    rfl, ?_, mul_ne_zero hc (pow_ne_zero _ (inv_ne_zero hScaleNe)), hy0, ?_, ⟨α, ?_⟩, ?_⟩
+  · have := finrank_adjoin_le_prod_degrees (K := L) (fun j => point (Sum.inr j)) (fun j => (q j).natDegree)
+      (fun j => ⟨_, (hqm j).map _, Polynomial.natDegree_map_le, hInrRoot j⟩) Finset.univ
     rwa [Finset.coe_univ, Set.image_univ] at this
   · intro G hG
     refine (map_eq_zero_iff i' i'.injective).mp ?_
-    rw [map_aeval_int, hPoint4]
-    exact hRelation2 G hG
+    rw [map_aeval_int, hPointEq]
+    exact hIdealVanish G hG
   · intro h
-    apply hDeltaEvalNeZero
-    rw [← hPoint4, ← map_aeval_int, h, map_zero]
+    apply hDeltaNe
+    rw [← hPointEq, ← map_aeval_int, h, map_zero]
   · intro f
-    rw [map_aeval_int, hPoint4, hScale f]
+    rw [map_aeval_int, hPointEq, hWEval f]
     ring
 
 end ArithmeticCore.AbelianHeights2

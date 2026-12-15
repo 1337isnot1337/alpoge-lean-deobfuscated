@@ -25,27 +25,25 @@ end FramePeriodReduction
 
 open FramePeriodReduction in
 theorem combine_iterated_endomorphism_bounds : FramePeriodReduction := by
-  intro hUsesSteps hGenus G G' G'' hIndexJ hJ' hT hGEstimate hCut hRpowLe hMLe4 hCurveAux S g θ hS Ω _ _ _ _
-      _ _ P o ξ T Ψ σ Φ x w hSigmaImage hΦ hΦs
-    hxw hgen hAevalZero15
+  intro hUsesSteps hGenus G G' G'' hTorusMulJ hJ' hT hGEstimate hCut hRpowLe hMLe hCurveAux S g θ hS Ω _ _ _ _ _ _ P o ξ T Ψ σ Φ x w hSigmaImage hΦ hΦs
+    hxw hgen hAevalMem10
   have hH : ∀ b, b ∈ Ψ.H ↔ S.act2 σ b ∈ Ψ.H := fun b => (Ψ.has_finite_field_model σ hSigmaImage b).2
   obtain ⟨Φ₁, hn, h0, hs₁, hΦ₁⟩ := exists_poly_coeff_zero_ne_zero (S.act2 σ) Ψ.H hH hΦ hΦs
-  obtain ⟨q, N, hxq, hN, hNBound2, hq⟩ := exists_periodic_rep_mod_subgroup hUsesSteps hGenus hIndexJ hJ' hT
-      hGEstimate hCut hRpowLe hMLe4 hCurveAux S g θ hS Ω P
-    o ξ T Ψ σ hSigmaImage Φ₁ hn h0 hs₁ x w hxw hgen (hΦ₁ x hAevalZero15)
-  obtain ⟨c, hc⟩ := hNBound2
-  have hMBound3 : (S.act2 σ ^ (G'' g).factorial) q = q := by
+  obtain ⟨q, N, hxq, hN, hFactorialFix, hq⟩ := exists_periodic_rep_mod_subgroup hUsesSteps hGenus hTorusMulJ hJ' hT hGEstimate hCut hRpowLe hMLe hCurveAux S g θ hS Ω P
+    o ξ T Ψ σ hSigmaImage Φ₁ hn h0 hs₁ x w hxw hgen (hΦ₁ x hAevalMem10)
+  obtain ⟨c, hc⟩ := hFactorialFix
+  have hPowFix : (S.act2 σ ^ (G'' g).factorial) q = q := by
     rw [hc, pow_mul]
     clear hc
     induction c with
     | zero => simp
     | succ c ih => rw [pow_succ, Module.End.mul_apply, hq, ih]
-  have hUnfold := (mem_iff_pow_endomorphism_mem (S.act2 σ) Ψ.H hH (G'' g).factorial (x - q)).1 hxq
+  have hQuotStep := (mem_iff_pow_endomorphism_mem (S.act2 σ) Ψ.H hH (G'' g).factorial (x - q)).1 hxq
   have key : (S.act2 σ ^ (G'' g).factorial) x - x =
       (S.act2 σ ^ (G'' g).factorial) (x - q) - (x - q) := by
-    rw [map_sub, hMBound3]
+    rw [map_sub, hPowFix]
     abel
   rw [key]
-  exact Ψ.H.sub_mem hUnfold hxq
+  exact Ψ.H.sub_mem hQuotStep hxq
 
 end ArithmeticResults.LogCotangent2

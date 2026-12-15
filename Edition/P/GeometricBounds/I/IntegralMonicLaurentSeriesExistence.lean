@@ -18,15 +18,15 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {g : ℕ
 
 theorem FrobeniusPointReduction.IsCompatibleExpansion.exists_supported_monic_pole {D : FrobeniusPointReduction F K g} {j : K →ₐ[F] F⸨X⸩} {μ : Fˣ} {Φ : F⸨X⸩ ≃ₐ[F] F⸨X⸩}
     {τ : D.O →+* D.κ} {j' : D.L →ₐ[D.κ] D.κ⸨X⸩} (hE : D.IsCompatibleExpansion j Φ τ j') (c : CellDecomposition) (pl : PlaceProperties) (gp : RegularRingFacts)
-    (hFlatRep : LocalAlgebraProperties) (complexDimension2 : ReductionPreservesDimension) (hΦ : IsLeadingScaledAuto μ Φ) (hτ : Function.Surjective τ) (hj : ∃ t, (j t).order = 1)
+    (hRegular54 : LocalAlgebraProperties) (hDimBound9 : ReductionPreservesDimension) (hΦ : IsLeadingScaledAuto μ Φ) (hτ : Function.Surjective τ) (hj : ∃ t, (j t).order = 1)
     (hj' : ∃ t, (j' t).order = 1) {d : ℕ} (hd : 2 * g ≤ d) : ∃ y ∈ (regularOff2 j).map (Φ : F⸨X⸩ →ₐ[F] F⸨X⸩),
       IsMonicPole d y ∧ SupportedIn (algebraMap D.O F).range y := by
-  have := (hFlatRep F K g D).1
+  have := (hRegular54 F K g D).1
   have hP := (pl F K g j D.genus2.1 hj).1
   obtain ⟨hf, e, -⟩ := poleBoundedFunctions_dimension_monic c j hP (gp F K g j D.genus2.1 hj).1 hd
   obtain ⟨_, e', z, hz, hm⟩ :=
     poleBoundedFunctions_dimension_monic c j' (pl _ _ g j' D.genus2.2 hj').1 (gp _ _ g j' D.genus2.2 hj').1 hd
-  obtain ⟨W, hW, hdim⟩ := complexDimension2 F K g D _ hf
+  obtain ⟨W, hW, hdim⟩ := hDimBound9 F K g D _ hf
   have low : ∀ {f : D.V} {y : D.O⸨X⸩}, f.1 ∈ poleBoundedFunctions j d → y.map D.O.subtype = Φ (j f.1) →
       ∀ n < -(d : ℤ), y.coeff n = 0 := fun hf hy n hn =>
     Subtype.ext ((congrArg (HahnSeries.coeff · n) hy).trans ((hΦ _ _ hf.2).1 n hn))

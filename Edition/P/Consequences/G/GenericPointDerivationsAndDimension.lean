@@ -48,8 +48,7 @@ theorem adjoin_generic_point_eq_top : IntermediateField.adjoin k (Set.range (gen
   exact div_mem (hmem a) (hmem b)
 
 private theorem exists_derivation_of_tangent_vector [CharZero k] {L : Type} [Field L] [Algebra k L]
-    [Algebra (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsScalarTower k (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
-        [IsFractionRing (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
+    [Algebra (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsScalarTower k (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsFractionRing (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
     (x : Fin (r + 1) → L) (hxl : ∀ l, x l = algebraMap _ L (Ideal.Quotient.mk J (X l))) (φ : Fin (r + 1) → L)
     (h : ∀ s ∈ J, ∑ l, aeval x (pderiv l s) * φ l = 0) :
     ∃ D : Derivation k L L, ∀ l, D (x l) = φ l := by
@@ -59,7 +58,7 @@ private theorem exists_derivation_of_tangent_vector [CharZero k] {L : Type} [Fie
       algHom_ext fun l => by simp [hxl]
     exact fun p => DFunLike.congr_fun h' p
   let σ₀ : MvPolynomial (Fin (r + 1)) k →ₐ[k] TrivSqZeroExt L L := aeval fun l => inl (x l) + inr (φ l)
-  have hSigmaFst : ∀ p, (σ₀ p).fst = algebraMap _ L (Ideal.Quotient.mk J p) := by
+  have hFst : ∀ p, (σ₀ p).fst = algebraMap _ L (Ideal.Quotient.mk J p) := by
     have hcomp : (fstHom k L L).comp σ₀ = aeval x := algHom_ext fun l => by simp [σ₀]
     exact fun p => (DFunLike.congr_fun hcomp p).trans (hx p)
   have hSigmaSnd : ∀ p, (σ₀ p).snd = ∑ l, aeval x (pderiv l p) * φ l := by
@@ -75,48 +74,48 @@ private theorem exists_derivation_of_tangent_vector [CharZero k] {L : Type} [Fie
         rw [Derivation.leibniz, pderiv_X, Pi.single_apply, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul,
           aeval_X]
         split_ifs <;> simp [mul_comm]
-      rw [map_mul, snd_mul, hp, hSigmaFst, hSigmaFst, hX, ← hx, ← hxl, op_smul_eq_mul, smul_eq_mul, Finset.sum_mul]
+      rw [map_mul, snd_mul, hp, hFst, hFst, hX, ← hx, ← hxl, op_smul_eq_mul, smul_eq_mul, Finset.sum_mul]
       simp only [hd, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
         if_true]
       exact congrArg _ (Finset.sum_congr rfl fun l _ => by ring)
-  have hKer : ∀ s ∈ J, σ₀ s = 0 := fun s hs => by
+  have hVanish : ∀ s ∈ J, σ₀ s = 0 := fun s hs => by
     ext
-    · rw [hSigmaFst, fst_zero, Ideal.Quotient.eq_zero_iff_mem.mpr hs, map_zero]
+    · rw [hFst, fst_zero, Ideal.Quotient.eq_zero_iff_mem.mpr hs, map_zero]
     · rw [hSigmaSnd, snd_zero]
       exact h s hs
-  let σA : (MvPolynomial (Fin (r + 1)) k ⧸ J) →ₐ[k] TrivSqZeroExt L L := Ideal.Quotient.liftₐ J σ₀ hKer
-  have hSigmaAux4 : ∀ p, σA (Ideal.Quotient.mk J p) = σ₀ p := fun p => rfl
+  let σA : (MvPolynomial (Fin (r + 1)) k ⧸ J) →ₐ[k] TrivSqZeroExt L L := Ideal.Quotient.liftₐ J σ₀ hVanish
+  have hSigmaEq : ∀ p, σA (Ideal.Quotient.mk J p) = σ₀ p := fun p => rfl
   have hunit : ∀ y : nonZeroDivisors (MvPolynomial (Fin (r + 1)) k ⧸ J), IsUnit (σA y) := by
     intro y
     obtain ⟨p, hp⟩ := Ideal.Quotient.mk_surjective (y : MvPolynomial (Fin (r + 1)) k ⧸ J)
-    rw [isUnit_iff_isUnit_fst, ← hp, hSigmaAux4, hSigmaFst, isUnit_iff_ne_zero, hp]
+    rw [isUnit_iff_isUnit_fst, ← hp, hSigmaEq, hFst, isUnit_iff_ne_zero, hp]
     exact (map_ne_zero_iff _ (IsFractionRing.injective _ L)).mpr (nonZeroDivisors.coe_ne_zero y)
-  let sigmaLift : L →+* TrivSqZeroExt L L :=
+  let liftHom : L →+* TrivSqZeroExt L L :=
     IsLocalization.lift (M := nonZeroDivisors (MvPolynomial (Fin (r + 1)) k ⧸ J)) (g := σA.toRingHom) hunit
-  have hLAux5 : ∀ a, sigmaLift (algebraMap _ L a) = σA a := fun a => IsLocalization.lift_eq _ _
-  have hfst : ∀ z, (sigmaLift z).fst = z := by
-    have key : (fstHom k L L).toRingHom.comp sigmaLift = RingHom.id _ := by
+  have hLiftEq : ∀ a, liftHom (algebraMap _ L a) = σA a := fun a => IsLocalization.lift_eq _ _
+  have hfst : ∀ z, (liftHom z).fst = z := by
+    have key : (fstHom k L L).toRingHom.comp liftHom = RingHom.id _ := by
       refine IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial (Fin (r + 1)) k ⧸ J)) (RingHom.ext fun a => ?_)
       obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
-      change (sigmaLift (algebraMap _ L _)).fst = algebraMap _ L _
-      rw [hLAux5, hSigmaAux4, hSigmaFst]
+      change (liftHom (algebraMap _ L _)).fst = algebraMap _ L _
+      rw [hLiftEq, hSigmaEq, hFst]
     exact fun z => RingHom.congr_fun key z
-  have hk : ∀ c : k, sigmaLift (algebraMap k L c) = inl (algebraMap k L c) := by
+  have hk : ∀ c : k, liftHom (algebraMap k L c) = inl (algebraMap k L c) := by
     intro c
-    rw [IsScalarTower.algebraMap_apply k (MvPolynomial (Fin (r + 1)) k ⧸ J) L, hLAux5, σA.commutes, algebraMap_eq_inl']
+    rw [IsScalarTower.algebraMap_apply k (MvPolynomial (Fin (r + 1)) k ⧸ J) L, hLiftEq, σA.commutes, algebraMap_eq_inl']
     exact congrArg inl (IsScalarTower.algebraMap_apply k _ L c)
   let f : L →ₗ[k] L :=
-    { toFun := fun z => (sigmaLift z).snd
+    { toFun := fun z => (liftHom z).snd
       map_add' := fun a b => by simp
       map_smul' := fun c z => by
-        change (sigmaLift (c • z)).snd = c • (sigmaLift z).snd
+        change (liftHom (c • z)).snd = c • (liftHom z).snd
         rw [Algebra.smul_def, map_mul, hk, snd_mul, fst_inl, snd_inl, smul_zero, add_zero, smul_eq_mul,
           Algebra.smul_def] }
   refine ⟨Derivation.mk' f fun a b => ?_, fun l => ?_⟩
   · simp [f, snd_mul, hfst, smul_eq_mul]
     ring
-  · change (sigmaLift (x l)).snd = φ l
-    rw [hxl, hLAux5, hSigmaAux4]
+  · change (liftHom (x l)).snd = φ l
+    rw [hxl, hLiftEq, hSigmaEq]
     simp [σ₀]
 
 theorem exists_derivation_of_tangent_relations [CharZero k] (φ : Fin (r + 1) → CoordinateFractionField J)

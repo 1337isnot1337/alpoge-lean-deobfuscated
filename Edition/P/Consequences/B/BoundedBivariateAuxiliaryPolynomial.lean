@@ -93,42 +93,42 @@ private lemma auxiliary_coeff_power_le (p : ℕ) (hp : 2 ≤ p) (a : ℝ)
         Real.rpow_le_rpow_of_exponent_le hx (by norm_num)
     _ = 10 ^ 10 * max 1 a := Real.rpow_one _
     _ ≤ (p : ℝ) ^ 34 * (p : ℝ) ^ (10 * 10 ^ 9) := by
-        have hThreeLtFour : (10 ^ 10 : ℝ) ≤ (p : ℝ) ^ 34 :=
+        have hTenPowLePPow : (10 ^ 10 : ℝ) ≤ (p : ℝ) ^ 34 :=
           le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hp2 34)
-        exact mul_le_mul hThreeLtFour hmax (le_trans zero_le_one (le_max_left 1 a))
+        exact mul_le_mul hTenPowLePPow hmax (le_trans zero_le_one (le_max_left 1 a))
           (pow_nonneg (Nat.cast_nonneg p) _)
     _ = (p : ℝ) ^ (34 + 10 * 10 ^ 9) := (pow_add _ _ _).symm
     _ ≤ (p : ℝ) ^ 10 ^ 11 := pow_le_pow_right₀ hp1 (by norm_num)
 
 theorem exists_bounded_auxiliary_polynomial : SmallAuxiliaryPolynomialExists := by
-  intro hCoeffBound hNondeg hMapEq2 p hp hpSize
-  obtain ⟨A, hA, hKer⟩ := hMapEq2 hCoeffBound hNondeg p 99999 (10 ^ 9) hp hpSize (by norm_num) (by norm_num)
-  have hCardTarget : Fintype.card (Fin (4 * 10 ^ 9)) = 4 * 10 ^ 9 := Fintype.card_fin _
-  have hCardSource : Fintype.card (Fin (99999 + 1) × Fin (99999 + 1)) = 10 ^ 10 := by
+  intro hCoeffBound hNondeg hMapEq p hp hpSize
+  obtain ⟨A, hA, hASpec⟩ := hMapEq hCoeffBound hNondeg p 99999 (10 ^ 9) hp hpSize (by norm_num) (by norm_num)
+  have hRowCard : Fintype.card (Fin (4 * 10 ^ 9)) = 4 * 10 ^ 9 := Fintype.card_fin _
+  have hColCard : Fintype.card (Fin (99999 + 1) × Fin (99999 + 1)) = 10 ^ 10 := by
     simp only [Fintype.card_prod, Fintype.card_fin]; norm_num
-  obtain ⟨t, hPos12, htA, htBound6⟩ :=
-    Int.Matrix.exists_ne_zero_int_vec_norm_le A (by rw [hCardTarget, hCardSource]; norm_num)
-      (by rw [hCardTarget]; norm_num)
-  rw [hCardTarget, hCardSource] at htBound6
+  obtain ⟨t, hTNeZero, htA, hTNormLe⟩ :=
+    Int.Matrix.exists_ne_zero_int_vec_norm_le A (by rw [hRowCard, hColCard]; norm_num)
+      (by rw [hRowCard]; norm_num)
+  rw [hRowCard, hColCard] at hTNormLe
   have hAn : ‖A‖ ≤ (p : ℝ) ^ (10 * 10 ^ 9) :=
     (Matrix.norm_le_iff (pow_nonneg (Nat.cast_nonneg p) _)).mpr fun i k => by
       rw [Int.norm_eq_abs]; exact hA i k
   have hbound : ∀ k, |(t k : ℝ)| ≤ (p : ℝ) ^ 10 ^ 11 := fun k => by
     rw [← Int.norm_eq_abs]
-    refine (norm_le_pi_norm t k).trans (htBound6.trans ?_)
+    refine (norm_le_pi_norm t k).trans (hTNormLe.trans ?_)
     exact auxiliary_coeff_power_le p hp.two_le _ hAn
   refine ⟨bivariateOfCoeffs3 99999 fun k => (t k : ℚ), ?_, fun i => ?_,
     coeff_bound_of_integer_grid 99999 t _ (pow_nonneg (Nat.cast_nonneg p) _) hbound, ?_⟩
   · obtain ⟨k, hk⟩ : ∃ k, t k ≠ 0 := by
       by_contra h
       push Not at h
-      exact hPos12 (funext h)
+      exact hTNeZero (funext h)
     intro h
     have := coeff_at_bivariate_exponent_pair 99999 (fun k => (t k : ℚ)) k
     rw [h] at this
     exact hk (by simpa using this.symm)
   · exact lt_of_le_of_lt (degreeOf_bivariatePoly_le2 99999 _ i) (by norm_num)
-  · refine (hKer _).mp (funext fun i => ?_)
+  · refine (hASpec _).mp (funext fun i => ?_)
     have := congrArg (Int.castRingHom ℚ) (congrFun htA i)
     rw [RingHom.map_mulVec] at this
     simpa [Function.comp_def] using this

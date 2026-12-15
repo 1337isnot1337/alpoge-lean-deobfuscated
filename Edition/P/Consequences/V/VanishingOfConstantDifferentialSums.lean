@@ -17,19 +17,19 @@ open Polynomial KaehlerDifferential IntermediateField HankelRigidityReduction
 section Valuation
 variable {E M : Type} [Field E] [CharZero E] [Field M] [CharZero M] [IsAlgClosed M] [Algebra E M]
 
-private theorem valuation_inv_mul_euler_deriv_lt_one (alg : ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl) (auxHeight2 : Derivation ℚ M M)
+private theorem valuation_inv_mul_euler_deriv_lt_one (alg : ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl) (derivation10 : Derivation ℚ M M)
     {O : ValuationSubring M} (hE : ∀ a : E, algebraMap E M a ∈ O) {τ : M} (hτ : τ ≠ 0)
-    (hσ : O.valuation τ⁻¹ < 1) (hD0 : ∀ a : E, auxHeight2 (algebraMap E M a) = 0) (hDTau2 : auxHeight2 τ = τ) {m : M}
-    (hm : m ∈ O) (halg : IsAlgebraic E⟮τ⟯ m) : O.valuation (τ⁻¹ * auxHeight2 m) < 1 := by
-  obtain ⟨candidates, hXiSpec, himp⟩ := alg M O (fun q => by rw [← map_ratCast (algebraMap E M)]; exact hE q)
+    (hσ : O.valuation τ⁻¹ < 1) (hD0 : ∀ a : E, derivation10 (algebraMap E M a) = 0) (hDerivTau3 : derivation10 τ = τ) {m : M}
+    (hm : m ∈ O) (halg : IsAlgebraic E⟮τ⟯ m) : O.valuation (τ⁻¹ * derivation10 m) < 1 := by
+  obtain ⟨hAlgFirst, hAlgSecond, himp⟩ := alg M O (fun q => by rw [← map_ratCast (algebraMap E M)]; exact hE q)
     (E⟮τ⟯.restrictScalars ℚ) m halg
-  have hModelFalse : ArithmeticCore.V.TensorValuationExtension.LogDerivBounded O False auxHeight2 m := himp False auxHeight2 fun z hz =>
+  have hModelFalse : ArithmeticCore.V.TensorValuationExtension.LogDerivBounded O False derivation10 m := himp False derivation10 fun z hz =>
     ⟨(O.valuation_le_one_iff _).2
-      (log_derivative_mem_of_mem_adjoin hE hσ hτ auxHeight2 hD0 hDTau2 ((mem_restrictScalars ℚ).1 (hXiSpec z hz))),
+      (log_derivative_mem_of_mem_adjoin hE hσ hτ derivation10 hD0 hDerivTau3 ((mem_restrictScalars ℚ).1 (hAlgSecond z hz))),
       False.elim⟩
   by_cases hm0 : m = 0
   · simp [hm0]
-  have hd : τ⁻¹ * auxHeight2 m = τ⁻¹ * (auxHeight2 m / m * m) := by rw [div_mul_cancel₀ _ hm0]
+  have hd : τ⁻¹ * derivation10 m = τ⁻¹ * (derivation10 m / m * m) := by rw [div_mul_cancel₀ _ hm0]
   rw [hd, map_mul, map_mul]
   have h1 := hModelFalse.1
   have h2 := (O.valuation_le_one_iff _).2 hm
@@ -70,18 +70,18 @@ private theorem extend_endo_algebra_map [Algebra F E] (ιM : PowerSeries E →�
 
 private theorem extend_endo_euler_derivation [CharZero E] [CharZero M] (ιM : PowerSeries E →ₐ[E] M)
     (hι : Function.Injective ιM)
-    (auxHeight2 : Derivation ℚ M M) (hDAux6 : ∀ r, auxHeight2 (ιM r) = ιM (eulerDeriv2 E r)) {Q : ValuationSubring K}
-    (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hLocalAux4 : 𝓑.t ∈ Q)
-    (hDAux7 : ∀ f ∈ Q, 𝓑.D f ∈ Q) (hDerivative : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =
-      φ ⟨_, hDAux7 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩)) (u : K) :
-    auxHeight2 (powerSeriesFieldEmbedding ιM hι φ hinj u) = ιM PowerSeries.X *
-      (powerSeriesFieldEmbedding ιM hι φ hinj (𝓑.D u) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))) := by
+    (derivation10 : Derivation ℚ M M) (hDerivEuler : ∀ r, derivation10 (ιM r) = ιM (eulerDeriv2 E r)) {Q : ValuationSubring K}
+    (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (htMem25 : 𝓑.t ∈ Q)
+    (hDMem5 : ∀ f ∈ Q, 𝓑.D f ∈ Q) (hDerivComp : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =
+      φ ⟨_, hDMem5 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩)) (u : K) :
+    derivation10 (powerSeriesFieldEmbedding ιM hι φ hinj u) = ιM PowerSeries.X *
+      (powerSeriesFieldEmbedding ιM hι φ hinj (𝓑.D u) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩))) := by
   set Ψ := powerSeriesFieldEmbedding ιM hι φ hinj
-  have hQ : ∀ f : Q, auxHeight2 (Ψ (algebraMap Q K f)) = ιM PowerSeries.X *
-      (Ψ (𝓑.D (algebraMap Q K f)) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))) :=
+  have hQ : ∀ f : Q, derivation10 (Ψ (algebraMap Q K f)) = ιM PowerSeries.X *
+      (Ψ (𝓑.D (algebraMap Q K f)) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩))) :=
       fun f => by
-    change auxHeight2 (Ψ (f : K)) = ιM PowerSeries.X * (Ψ ((⟨_, hDAux7 f f.2⟩ : Q) : K) * _)
-    rw [extend_endo_apply_subring, extend_endo_apply_subring, hDAux6, eulerDeriv_apply, hDerivative, map_mul, map_mul]
+    change derivation10 (Ψ (f : K)) = ιM PowerSeries.X * (Ψ ((⟨_, hDMem5 f f.2⟩ : Q) : K) * _)
+    rw [extend_endo_apply_subring, extend_endo_apply_subring, hDerivEuler, eulerDeriv_apply, hDerivComp, map_mul, map_mul]
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Q) u
   have hBNe : algebraMap Q K b ≠ 0 :=
     IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
@@ -93,9 +93,9 @@ private theorem extend_endo_euler_derivation [CharZero E] [CharZero M] (ιM : Po
 
 private theorem extend_endo_is_algebraic [Algebra F E] (ιM : PowerSeries E →ₐ[E] M)
     (hι : Function.Injective ιM)
-    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hLocalAux4 : 𝓑.t ∈ Q)
+    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (htMem25 : 𝓑.t ∈ Q)
     (hc : ∀ c (h : algebraMap F K c ∈ Q), φ ⟨_, h⟩ = PowerSeries.C (algebraMap F E c))
-    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, hLocalAux4⟩) = 0)
+    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, htMem25⟩) = 0)
     (u : K) :
     IsAlgebraic E⟮ιM PowerSeries.X⟯ (powerSeriesFieldEmbedding ιM hι φ hinj u) := by
   set Ψ := powerSeriesFieldEmbedding ιM hι φ hinj
@@ -120,7 +120,7 @@ private theorem extend_endo_is_algebraic [Algebra F E] (ιM : PowerSeries E →�
     refine ⟨W.map liftHom, (Polynomial.map_ne_zero_iff hLiftInj).2 hWNe, ?_⟩
     have h0 := congrArg (ιM : PowerSeries E →+* M) hW
     rw [Polynomial.hom_eval₂, map_zero, ← hcomp, ← eval₂_map] at h0
-    rw [show Ψ 𝓑.t = ιM (φ ⟨_, hLocalAux4⟩) from extend_endo_apply_subring ιM hι φ hinj ⟨_, hLocalAux4⟩, aeval_def]
+    rw [show Ψ 𝓑.t = ιM (φ ⟨_, htMem25⟩) from extend_endo_apply_subring ιM hι φ hinj ⟨_, htMem25⟩, aeval_def]
     exact h0
   let C : IntermediateField A M := algebraicClosure A M
   have hCE : ∀ e : E, algebraMap E M e ∈ C := fun e => C.algebraMap_mem ⟨_, A.algebraMap_mem e⟩
@@ -148,38 +148,38 @@ private theorem extend_endo_is_algebraic [Algebra F E] (ιM : PowerSeries E →�
 
 private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsAlgClosed M] [Algebra F E]
     (alg : ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl) (ιM : PowerSeries E →ₐ[E] M) (hι : Function.Injective ιM)
-    (auxHeight2 : Derivation ℚ M M) (hDAux6 : ∀ r, auxHeight2 (ιM r) = ιM (eulerDeriv2 E r)) {O : ValuationSubring M}
-    (hEMaps : ∀ a : E, algebraMap E M a ∈ O) (hσ : O.valuation (ιM PowerSeries.X)⁻¹ < 1)
-    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hLocalAux4 : 𝓑.t ∈ Q)
-    (hDAux7 : ∀ f ∈ Q, 𝓑.D f ∈ Q)
+    (derivation10 : Derivation ℚ M M) (hDerivEuler : ∀ r, derivation10 (ιM r) = ιM (eulerDeriv2 E r)) {O : ValuationSubring M}
+    (hConstMem7 : ∀ a : E, algebraMap E M a ∈ O) (hσ : O.valuation (ιM PowerSeries.X)⁻¹ < 1)
+    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (htMem25 : 𝓑.t ∈ Q)
+    (hDMem5 : ∀ f ∈ Q, 𝓑.D f ∈ Q)
     (hc : ∀ c (h : algebraMap F K c ∈ Q), φ ⟨_, h⟩ = PowerSeries.C (algebraMap F E c))
-    (hDerivative : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =
-      φ ⟨_, hDAux7 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))
-    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, hLocalAux4⟩) = 0)
-    {s : K} (hsAux4 : s ∈ Q) (hreg : IsRegularDifferentialCoeff F 𝓑.t s) :
-    O.valuation (ιM (φ ⟨s, hsAux4⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))) < 1 := by
+    (hDerivComp : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =
+      φ ⟨_, hDMem5 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩))
+    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, htMem25⟩) = 0)
+    {s : K} (hsMem28 : s ∈ Q) (hreg : IsRegularDifferentialCoeff F 𝓑.t s) :
+    O.valuation (ιM (φ ⟨s, hsMem28⟩ * PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩))) < 1 := by
   set Ψ := powerSeriesFieldEmbedding ιM hι φ hinj
   set τ := ιM PowerSeries.X
-  set w := ιM (PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))
+  set w := ιM (PowerSeries.derivative (R := E) (φ ⟨_, htMem25⟩))
   have hTauNe : τ ≠ 0 := fun h => PowerSeries.X_ne_zero (hι (h.trans (map_zero ιM).symm))
-  have hD : ∀ r, auxHeight2 (ιM r) = τ * ιM (PowerSeries.derivative (R := E) r) := fun r => by
-    rw [hDAux6, eulerDeriv_apply, map_mul]
-  have hD0 : ∀ a : E, auxHeight2 (algebraMap E M a) = 0 := fun a => by
+  have hD : ∀ r, derivation10 (ιM r) = τ * ιM (PowerSeries.derivative (R := E) r) := fun r => by
+    rw [hDerivEuler, eulerDeriv_apply, map_mul]
+  have hD0 : ∀ a : E, derivation10 (algebraMap E M a) = 0 := fun a => by
     rw [← ιM.commutes, hD, Derivation.map_algebraMap, map_zero, mul_zero]
-  have hDTau2 : auxHeight2 τ = τ := by rw [hD, PowerSeries.derivative_X, map_one, mul_one]
+  have hDerivTau3 : derivation10 τ = τ := by rw [hD, PowerSeries.derivative_X, map_one, mul_one]
   have hValLtOne : ∀ u : K, Ψ u ∈ O → O.valuation (Ψ (𝓑.D u) * w) < 1 := fun u hu => by
-    have h := valuation_inv_mul_euler_deriv_lt_one alg auxHeight2 hEMaps hTauNe hσ hD0 hDTau2 hu
-      (extend_endo_is_algebraic 𝓑 ιM hι φ hinj hLocalAux4 hc halg u)
-    rwa [extend_endo_euler_derivation 𝓑 ιM hι auxHeight2 hDAux6 φ hinj hLocalAux4 hDAux7 hDerivative u, ← mul_assoc,
+    have h := valuation_inv_mul_euler_deriv_lt_one alg derivation10 hConstMem7 hTauNe hσ hD0 hDerivTau3 hu
+      (extend_endo_is_algebraic 𝓑 ιM hι φ hinj htMem25 hc halg u)
+    rwa [extend_endo_euler_derivation 𝓑 ιM hι derivation10 hDerivEuler φ hinj htMem25 hDMem5 hDerivComp u, ← mul_assoc,
       inv_mul_cancel₀ hTauNe, one_mul] at h
   have hk : ∀ c : F, algebraMap F K c ∈ O.comap Ψ := fun c => by
     rw [ValuationSubring.mem_comap, extend_endo_algebra_map ιM hι φ hinj hc]
-    exact hEMaps _
+    exact hConstMem7 _
   simp only [IsRegularDifferentialCoeff, regularDifferentials, Submodule.mem_iInf] at hreg
   have hRegComap := hreg (O.comap Ψ) hk
   let lam : Ω[K⁄F] →ₗ[K] K := 𝓑.D.liftKaehlerDifferential
   have hLamApply : lam (s • KaehlerDifferential.D F K 𝓑.t) = s := by simp [lam, 𝓑.hTrans4]
-  have hPsiSEq : Ψ s = ιM (φ ⟨s, hsAux4⟩) := extend_endo_apply_subring ιM hι φ hinj ⟨s, hsAux4⟩
+  have hPsiSEq : Ψ s = ιM (φ ⟨s, hsMem28⟩) := extend_endo_apply_subring ιM hι φ hinj ⟨s, hsMem28⟩
   suffices h : ∀ ω ∈ Submodule.span F
       {r | ∃ c ∈ O.comap Ψ, ∃ u ∈ O.comap Ψ, r = c • KaehlerDifferential.D F K u},
       O.valuation (Ψ (lam ω) * w) < 1 by
@@ -208,9 +208,9 @@ private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsA
 end Term
 
 theorem constant_differential_sums_eq_zero : AlgebraicDifferentialSumVanishing := by
-  intro alg F K _ _ _ _ 𝓑 E _ _ _ _ q ψ v ht hs hD hPsiHyp hc hDerivative hinj halg hsum
-  obtain ⟨M, _, _, _, _, ιM, auxHeight2, hι, hDAux6⟩ := exists_algClosed_embedding_with_deriv E
-  obtain ⟨O, hEMaps, hσ⟩ := exists_valuation_subring_at_infinity (transcendental_map_power_series_x E ιM hι)
+  intro alg F K _ _ _ _ 𝓑 E _ _ _ _ q ψ v ht hs hD hPsiHyp hc hDerivComp hinj halg hsum
+  obtain ⟨M, _, _, _, _, ιM, derivation10, hι, hDerivEuler⟩ := exists_algClosed_embedding_with_deriv E
+  obtain ⟨O, hConstMem7, hσ⟩ := exists_valuation_subring_at_infinity (transcendental_map_power_series_x E ιM hι)
   funext b
   change v b = 0
   by_contra hb
@@ -219,13 +219,13 @@ theorem constant_differential_sums_eq_zero : AlgebraicDifferentialSumVanishing :
     intro j
     by_cases hw : PowerSeries.derivative (R := E) (ψ j ⟨_, ht j⟩) = 0
     · simp [hw]
-    · exact valuation_bound_for_embedded_diff 𝓑 alg ιM hι auxHeight2 hDAux6 hEMaps hσ (ψ j) (hinj j hw) (ht j) (hD j) (hc j)
-        (hDerivative j) (halg j) (hs j b) (hPsiHyp b)
+    · exact valuation_bound_for_embedded_diff 𝓑 alg ιM hι derivation10 hDerivEuler hConstMem7 hσ (ψ j) (hinj j hw) (ht j) (hD j) (hc j)
+        (hDerivComp j) (halg j) (hs j b) (hPsiHyp b)
   have hlt : O.valuation (ιM (PowerSeries.C (v b))) < 1 := by
     rw [← hsum b, map_sum]
     exact Valuation.map_sum_lt _ one_ne_zero fun j _ => key j
   have hC : ιM (PowerSeries.C (v b)) = algebraMap E M (v b) := ιM.commutes (v b)
-  rw [hC, valuation_algebra_map_eq_one7 hEMaps hb] at hlt
+  rw [hC, valuation_algebra_map_eq_one7 hConstMem7 hb] at hlt
   exact lt_irrefl _ hlt
 
 end ArithmeticResults.Curves2

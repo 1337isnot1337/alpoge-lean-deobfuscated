@@ -136,8 +136,8 @@ theorem ht_le_of_place_bounds {x u : F} {B : ℝ} (hu : u ≠ 0) (hB : 0 ≤ B)
 theorem ten_iterates_growth_bounds (hF : GrowthIterationProperties) (g : ℕ) :
     1000 ≤ (baseGrowth 0)^[10] g ∧ g ≤ (baseGrowth 0)^[10] g ∧ importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) ≤ (baseGrowth 0)^[10] g ∧
       ((baseGrowth 0)^[10] g) ^ 16 ≤ importedProjectiveLevelBound 0 2 g := by
-  obtain ⟨hGrowth2, -, hDistEq⟩ := hF 0
-  obtain ⟨hmono, hPowBound8, hmul, -⟩ := hDistEq (baseGrowth 0) hGrowth2
+  obtain ⟨hGrowth, -, hDistEq⟩ := hF 0
+  obtain ⟨hmono, heightBoundPow, hmul, -⟩ := hDistEq (baseGrowth 0) hGrowth
   have hQ : ∀ i j, i ≤ j → (baseGrowth 0)^[i] g ≤ (baseGrowth 0)^[j] g := fun i j h =>
     hmono i j g g h le_rfl
   have hsq : ∀ i x, x ≤ (baseGrowth 0)^[i] g → x ^ 2 ≤ (baseGrowth 0)^[i + 1] g := fun i x hx => by
@@ -149,20 +149,20 @@ theorem ten_iterates_growth_bounds (hF : GrowthIterationProperties) (g : ℕ) :
     have e : 1000 * (0 + 0 + 0 * 0 + 1) = 1000 := by norm_num
     rw [e] at h
     exact h
-  have hIneq2 : (g + 1) ^ 3 ≤ (baseGrowth 0)^[1] g := by
-    refine hPowBound8 0 g (g + 1) 3 ?_ (by norm_num)
+  have hCubeLe : (g + 1) ^ 3 ≤ (baseGrowth 0)^[1] g := by
+    refine heightBoundPow 0 g (g + 1) 3 ?_ (by norm_num)
     rw [Function.iterate_zero, id]
     omega
   have hH : importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) ≤ (baseGrowth 0)^[10] g := by
     calc importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) = (baseGrowth 0)^[9] ((g + 1) ^ 3) := rfl
-      _ ≤ (baseGrowth 0)^[9] ((baseGrowth 0)^[1] g) := hmono _ _ _ _ le_rfl hIneq2
+      _ ≤ (baseGrowth 0)^[9] ((baseGrowth 0)^[1] g) := hmono _ _ _ _ le_rfl hCubeLe
       _ = (baseGrowth 0)^[9 + 1] g := (Function.iterate_add_apply _ 9 1 g).symm
   refine ⟨hLarge12.trans (hQ 1 10 (by norm_num)), hQ 0 10 (by norm_num), hH, ?_⟩
-  have hSixteenLe := hsq 13 _ (hsq 12 _ (hsq 11 _ (hsq 10 _ le_rfl)))
+  have hSq := hsq 13 _ (hsq 12 _ (hsq 11 _ (hsq 10 _ le_rfl)))
   have e : ((baseGrowth 0)^[10] g) ^ 16 = (((((baseGrowth 0)^[10] g) ^ 2) ^ 2) ^ 2) ^ 2 := by
     rw [← pow_mul, ← pow_mul, ← pow_mul]
   rw [e]
-  exact hSixteenLe.trans (hQ 14 81 (by norm_num))
+  exact hSq.trans (hQ 14 81 (by norm_num))
 
 omit [NumberField F] in
 theorem ceil_div_mul_le_add {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : (⌈a / b⌉₊ : ℝ) * b ≤ a + b := by
@@ -186,18 +186,18 @@ theorem matrix_factor_entry_heights_le (hQ : QuotientHeightBound (importedProjec
       ht x ≤ importedProjectiveLevelBound 0 1 ((n + 1) ^ 2) * (1 + card ι * n * B) + B := fun x hx =>
     ((hQ _ F (ι × Fin n) _ x hx).trans (mul_le_mul_of_nonneg_left (by linarith) hG)).trans
       (le_add_of_nonneg_right hB)
-  have hB3 : (0 : ℝ) ≤ 1 + card ι * n * B := by
+  have hNonneg : (0 : ℝ) ≤ 1 + card ι * n * B := by
     have := mul_nonneg (mul_nonneg (Nat.cast_nonneg (card ι)) (Nat.cast_nonneg n)) hB
     linarith
-  have hLow4 : ∀ x : F, ht x ≤ B → ht x ≤ importedProjectiveLevelBound 0 1 ((n + 1) ^ 2) * (1 + card ι * n * B) + B :=
-    fun x hx => hx.trans (le_add_of_nonneg_left (mul_nonneg hG hB3))
+  have hHtBound : ∀ x : F, ht x ≤ B → ht x ≤ importedProjectiveLevelBound 0 1 ((n + 1) ^ 2) * (1 + card ι * n * B) + B :=
+    fun x hx => hx.trans (le_add_of_nonneg_left (mul_nonneg hG hNonneg))
   unfold reductionPair
   split_ifs with h
-  · obtain ⟨Y, B', hYBound3⟩ := hFactor38 F _ _ M τ h
+  · obtain ⟨Y, B', hYSpec⟩ := hFactor38 F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F =>
-      PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B'), hYBound3⟩
+      PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B'), hYSpec⟩
     exact ⟨fun l i => hquot _ (hF.2.2.2.1 l i), fun i k => hquot _ (hF.2.2.2.2.1 i k)⟩
-  · refine ⟨fun l i => hLow4 _ (hM l i), fun i k => hLow4 _ ?_⟩
+  · refine ⟨fun l i => hHtBound _ (hM l i), fun i k => hHtBound _ ?_⟩
     change ht ((1 : Matrix (Fin n) (Fin n) F) i k) ≤ B
     rw [Matrix.one_apply]
     split_ifs <;> simp [ht_one, ht_zero, hB]
@@ -208,7 +208,7 @@ theorem rectangle_matrix_entry_ht_le {ι : Type} [Fintype ι] [DecidableEq ι] {
   have he : ∀ l, ht (κ.e l : F) ≤ W := fun l =>
     (ht_int_cast_le_nat_abs _).trans (by exact_mod_cast hShape4.1 l)
   have hW : (0 : ℝ) ≤ W := Nat.cast_nonneg _
-  have hBase4 : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ ht u + 2 * W := by
+  have hHtZeroOne : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ ht u + 2 * W := by
     rintro x (rfl | rfl) <;> simp [ht_zero, ht_one] <;> positivity
   by_cases hk : κ.kind = 1
   · have hM := update_col_mul_column_inverse (Int.cast_ne_zero.2 (hShape4.2.2 hk) : (κ.e κ.i₀ : F) ≠ 0) hu
@@ -218,16 +218,16 @@ theorem rectangle_matrix_entry_ht_le {ι : Type} [Fintype ι] [DecidableEq ι] {
     · linarith [ht_div_le u (κ.e κ.i₀ : F), he κ.i₀]
     · linarith [ht_div_le (-(κ.e a : F)) (κ.e κ.i₀ : F), ht_neg (κ.e a : F), he a, he κ.i₀]
     · rw [Matrix.one_apply]
-      exact hBase4 _ (by split_ifs <;> simp)
+      exact hHtZeroOne _ (by split_ifs <;> simp)
   · simp only [rectanglePlaceMatrix, hk, ↓reduceIte, Matrix.one_apply]
-    exact hBase4 _ (by split_ifs <;> simp)
+    exact hHtZeroOne _ (by split_ifs <;> simp)
 
 variable {s r : ℕ} {φ : Type}
 
 theorem log_scale_bounds (d : HeightSetup F s r) (hIndexJ : 0 ≤ d.J) (hOneLe55 : 1 ≤ 10 * (d.K : ℝ) * d.T) :
     0 ≤ d.logScale5 ∧ d.logScale5 ≤ d.J + Real.log 2 := by
   have hy0 : 0 ≤ d.J / (10 * d.K * d.T) := div_nonneg hIndexJ (by linarith)
-  have hJAux6 : d.J / (10 * d.K * d.T) ≤ d.J := div_le_self hIndexJ hOneLe55
+  have hDivLe : d.J / (10 * d.K * d.T) ≤ d.J := div_le_self hIndexJ hOneLe55
   have hpos : 0 < d.scale_transfer_props := Nat.ceil_pos.2 (Real.exp_pos _)
   have hle : (d.scale_transfer_props : ℝ) ≤ 2 * Real.exp (d.J / (10 * d.K * d.T)) := by
     have h1 := Nat.ceil_lt_add_one (Real.exp_pos (d.J / (10 * d.K * d.T))).le
@@ -252,8 +252,8 @@ theorem scale_power_ht_le (d : HeightSetup F s r) (b : Bool) (j : ℕ) (k : Fin 
     linarith
   · simp only [HeightSetup.inverseScale2, ↓reduceIte]
     rw [ht_pow, ht_inv]
-    have hFourK : ht (d.scale_transfer_props : F) ≤ d.logScale5 := ht_nat_cast_le_log6 (F := F) d.scale_transfer_props
-    have hAtomCount2 : (d.size j k : ℝ) * d.logScale5 ≤ Λ + ((s + r) ^ 2 : ℕ) * Real.log 2 + d.logScale5 := by
+    have hHtLogScale : ht (d.scale_transfer_props : F) ≤ d.logScale5 := ht_nat_cast_le_log6 (F := F) d.scale_transfer_props
+    have hSizeLog : (d.size j k : ℝ) * d.logScale5 ≤ Λ + ((s + r) ^ 2 : ℕ) * Real.log 2 + d.logScale5 := by
       unfold HeightSetup.size
       split_ifs with h
       · refine (ceil_div_mul_le_add (add_nonneg (le_max_right _ _) hLogNonneg64) hS).trans ?_
@@ -261,8 +261,8 @@ theorem scale_power_ht_le (d : HeightSetup F s r) (b : Bool) (j : ℕ) (k : Fin 
         linarith
       · exact (ceil_div_mul_le_add hLogNonneg64 hS).trans (by linarith)
     calc (d.size j k : ℝ) * ht (d.scale_transfer_props : F) ≤ d.size j k * d.logScale5 :=
-          mul_le_mul_of_nonneg_left hFourK (Nat.cast_nonneg _)
-      _ ≤ _ := hAtomCount2
+          mul_le_mul_of_nonneg_left hHtLogScale (Nat.cast_nonneg _)
+      _ ≤ _ := hSizeLog
 
 theorem column_choice_entry_ht_le (d : HeightSetup F s r) (π : Fin (s + r) → Fin s ⊕ Fin r) (j : ℕ) {B : ℝ}
     (hB : 0 ≤ B) (hν : ∀ l a, ht (d.ν l a) ≤ B) (l : Fin s ⊕ Fin r) (k : Fin (s + r)) :
@@ -345,23 +345,23 @@ open TorsionCoordinateHeightBound
 
 theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
   intro hF hQ hFactor38 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e
-  obtain ⟨hk, hs, -, hK, hDT, -, hKW, -, -, hNatDeg2, -, -, hIndexJ, hsum, -, hCastVEq, hPBound5, hMin, hL, -⟩ := hP
-  obtain ⟨hLarge12, hgEq2, hHN, hNG⟩ := ten_iterates_growth_bounds hF g
-  generalize (baseGrowth 0)^[10] g = sizeCeiling at hLarge12 hgEq2 hHN hNG
-  obtain ⟨N, hNSpec⟩ : ∃ N : ℝ, N = sizeCeiling := ⟨_, rfl⟩
-  have hN : (1000 : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hLarge12
-  have hNBound : (0 : ℝ) ≤ N := by linarith
+  obtain ⟨hk, hs, -, hK, hDT, -, hKW, -, -, hNatDeg, -, -, hIndexJ, hsum, -, hCastVEq, hPBound, hMin, hL, -⟩ := hP
+  obtain ⟨hLarge12, hgEq, hHN, hSizeSpec⟩ := ten_iterates_growth_bounds hF g
+  generalize (baseGrowth 0)^[10] g = sizeCeiling at hLarge12 hgEq hHN hSizeSpec
+  obtain ⟨N, hNEq⟩ : ∃ N : ℝ, N = sizeCeiling := ⟨_, rfl⟩
+  have hN : (1000 : ℝ) ≤ N := by rw [hNEq]; exact_mod_cast hLarge12
+  have hNNonneg : (0 : ℝ) ≤ N := by linarith
   have hN1 : (1 : ℝ) ≤ N := by linarith
-  have hG : N ^ 16 ≤ (importedProjectiveLevelBound 0 2 g : ℝ) := by rw [hNSpec]; exact_mod_cast hNG
-  have hGrowthBound7 : d.K ≤ g := (Nat.lt_pow_self (by omega : 1 < d.K + 1)).le.trans (hKW.trans hNatDeg2)
-  have hKN : (d.K : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hGrowthBound7.trans hgEq2
-  have hWBound2 : (d.W : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hNatDeg2.trans hgEq2
-  have hnN : (s : ℝ) + r ≤ N := by rw [hNSpec]; exact_mod_cast (hK.trans hGrowthBound7).trans hgEq2
-  have hnNonneg : (0 : ℝ) ≤ s + r := add_nonneg (Nat.cast_nonneg s) (Nat.cast_nonneg r)
+  have hG : N ^ 16 ≤ (importedProjectiveLevelBound 0 2 g : ℝ) := by rw [hNEq]; exact_mod_cast hSizeSpec
+  have hKLeG : d.K ≤ g := (Nat.lt_pow_self (by omega : 1 < d.K + 1)).le.trans (hKW.trans hNatDeg)
+  have hKN : (d.K : ℝ) ≤ N := by rw [hNEq]; exact_mod_cast hKLeG.trans hgEq
+  have hWLeN : (d.W : ℝ) ≤ N := by rw [hNEq]; exact_mod_cast hNatDeg.trans hgEq
+  have hnN : (s : ℝ) + r ≤ N := by rw [hNEq]; exact_mod_cast (hK.trans hKLeG).trans hgEq
+  have hSRNonneg : (0 : ℝ) ≤ s + r := add_nonneg (Nat.cast_nonneg s) (Nat.cast_nonneg r)
   have hsN : (s : ℝ) ≤ N := by
     have : (s : ℝ) ≤ s + r := by linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
     linarith
-  have hHLeNReal : (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hHN
+  have hHLeN : (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) : ℝ) ≤ N := by rw [hNEq]; exact_mod_cast hHN
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hfe : 0 ≤ fieldConstant2 F := by
     have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -375,65 +375,65 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     have h : 0 ≤ ∑ i, ht (c i) := Finset.sum_nonneg fun i _ => ht_nonneg (c i)
     unfold height2
     linarith
-  have hGOne : (1 : ℝ) ≤ importedProjectiveLevelBound 0 2 g := le_trans (one_le_pow₀ hN1) hG
-  have hCoeffBound3 : height2 c + fieldConstant2 F ≤ d.J :=
-    le_trans (le_mul_of_one_le_left (by linarith) hGOne) hIndexJ
+  have hOneLe : (1 : ℝ) ≤ importedProjectiveLevelBound 0 2 g := le_trans (one_le_pow₀ hN1) hG
+  have hHtSumLe : height2 c + fieldConstant2 F ≤ d.J :=
+    le_trans (le_mul_of_one_le_left (by linarith) hOneLe) hIndexJ
   have hJ1 : 1 ≤ d.J := by linarith
   have hJNonneg : 0 ≤ d.J := by linarith
   have hst : ∀ a b : ℕ, a + 1 = b → 1000 * (N ^ a * d.J) ≤ N ^ b * d.J := fun a b h =>
     h ▸ thousand_mul_pow_le_succ_pow hN hJNonneg a
   have hmo : ∀ {a b : ℕ}, a ≤ b → N ^ a * d.J ≤ N ^ b * d.J := fun h =>
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hN1 h) hJNonneg
-  have hP0 : ∀ a : ℕ, 0 ≤ N ^ a * d.J := fun a => mul_nonneg (pow_nonneg hNBound a) hJNonneg
-  have hUpper6 : ∀ a : ℕ, d.J ≤ N ^ a * d.J := fun a => by simpa using hmo (Nat.zero_le a)
+  have hP0 : ∀ a : ℕ, 0 ≤ N ^ a * d.J := fun a => mul_nonneg (pow_nonneg hNNonneg a) hJNonneg
+  have hJLePow : ∀ a : ℕ, d.J ≤ N ^ a * d.J := fun a => by simpa using hmo (Nat.zero_le a)
   have hxs : ∑ l, ht (d.x l) ≤ N ^ 1 * d.J :=
     hsum.trans (by rw [pow_one]; exact mul_le_mul_of_nonneg_right hKN hJNonneg)
   have hx : ∀ l, ht (d.x l) ≤ N ^ 1 * d.J := fun l =>
     (Finset.single_le_sum (fun i _ => ht_nonneg (d.x i)) (Finset.mem_univ l)).trans hxs
   have hu : ∀ a, ht (d.u a) ≤ N ^ 2 * d.J := by
     intro a
-    have h := (hPBound5.1 a).2
-    have h6 := mul_le_mul_of_nonneg_right hKN hJNonneg
+    have h := (hPBound.1 a).2
+    have hMulLe := mul_le_mul_of_nonneg_right hKN hJNonneg
     have e : (6 * (d.K : ℝ) + 1) * d.J = 6 * (d.K * d.J) + d.J := by ring
-    linarith [hst 1 2 rfl, hP0 1, hUpper6 1]
-  have hVSpec : ∀ a l, ht (V a l) ≤ N ^ 3 * d.J := by
+    linarith [hst 1 2 rfl, hP0 1, hJLePow 1]
+  have hVHt : ∀ a l, ht (V a l) ≤ N ^ 3 * d.J := by
     intro a l
     have hq := hQ _ F _ _ _ (hCastVEq a l)
     rw [Fintype.sum_sum_type] at hq
     simp only [Sum.elim_inl, Sum.elim_inr] at hq
-    have hc : 1 + ∑ i, ht (c i) ≤ d.J := by unfold height2 at hCoeffBound3; linarith
+    have hc : 1 + ∑ i, ht (c i) ≤ d.J := by unfold height2 at hHtSumLe; linarith
     have hB : 1 + (∑ i, ht (c i) + ∑ l, ht (d.x l)) ≤ N ^ 1 * d.J + N ^ 1 * d.J := by
-      linarith [hUpper6 1]
+      linarith [hJLePow 1]
     have h0 : 0 ≤ 1 + (∑ i, ht (c i) + ∑ l, ht (d.x l)) := by
       linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => ht_nonneg (c i),
         Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => ht_nonneg (d.x i)]
-    have h1 := mul_le_mul hHLeNReal hB h0 hNBound
+    have h1 := mul_le_mul hHLeN hB h0 hNNonneg
     have h2 : N * (N ^ 1 * d.J + N ^ 1 * d.J) = 2 * (N ^ 2 * d.J) := by ring
     linarith [hst 2 3 rfl, hP0 2]
   have hlc : ∀ l b, ht (logTangentMatrix d.x V l b) ≤ N ^ 4 * d.J := fun l b => by
     have := ht_div_le (V b l) (d.x l)
     unfold logTangentMatrix
-    linarith [hVSpec b l, hx l, hmo (show 1 ≤ 3 by norm_num), hst 3 4 rfl, hP0 3]
-  have hLBound : ∀ a, 0 ≤ d.L a := fun a =>
+    linarith [hVHt b l, hx l, hmo (show 1 ≤ 3 by norm_num), hst 3 4 rfl, hP0 3]
+  have hLNonneg : ∀ a, 0 ≤ d.L a := fun a =>
     le_trans (div_nonneg hJNonneg (Nat.cast_nonneg k)) (hL a).le
-  have hLUpper : ∀ a, d.L a ≤ N ^ 7 * d.J := by
+  have hLBound2 : ∀ a, d.L a ≤ N ^ 7 * d.J := by
     intro a
     have h := hMin.2.2.2.1 a
     have hs1 : ∀ l, ∑ b, ht (logTangentMatrix d.x V l b) ≤ N * (N ^ 4 * d.J) := fun l =>
       (Finset.sum_le_sum fun b _ => hlc l b).trans (by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right hsN (hP0 4))
-    have hSqrtLe4 : ∑ l, ∑ b, ht (logTangentMatrix d.x V l b) ≤ N * (N * (N ^ 4 * d.J)) :=
+    have hSumHt : ∑ l, ∑ b, ht (logTangentMatrix d.x V l b) ≤ N * (N * (N ^ 4 * d.J)) :=
       (Finset.sum_le_sum fun l _ => hs1 l).trans (by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
           nsmul_eq_mul]
         push_cast
-        exact mul_le_mul_of_nonneg_right hnN (mul_nonneg hNBound (hP0 4)))
-    have hSix2 : N * (N * (N ^ 4 * d.J)) = N ^ 6 * d.J := by ring
-    linarith [hst 6 7 rfl, hUpper6 6, hP0 6]
+        exact mul_le_mul_of_nonneg_right hnN (mul_nonneg hNNonneg (hP0 4)))
+    have hPowSix : N * (N * (N ^ 4 * d.J)) = N ^ 6 * d.J := by ring
+    linarith [hst 6 7 rfl, hJLePow 6, hP0 6]
   have hν : ∀ l a, ht (d.ν l a) ≤ N ^ 8 * d.J := fun l a => by
-    have := nu_entry_ht_le hPBound5 hMin hLBound l a
-    linarith [hLUpper a, hu false, hmo (show 2 ≤ 7 by norm_num), hst 7 8 rfl, hP0 7]
+    have := nu_entry_ht_le hPBound hMin hLNonneg l a
+    linarith [hLBound2 a, hu false, hmo (show 2 ≤ 7 by norm_num), hst 7 8 rfl, hP0 7]
   have hOneLe55 : 1 ≤ 10 * (d.K : ℝ) * d.T := by
     have h1 : (1 : ℝ) ≤ d.K := by exact_mod_cast (show 1 ≤ d.K by omega)
     have h2 : (1 : ℝ) ≤ d.T := by exact_mod_cast (show 1 ≤ d.T by omega)
@@ -449,20 +449,20 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     · simp only [HeightSetup.inverseScale2, ↓reduceIte, ht_inv]
       have := ht_nat_cast_le_log6 (F := F) d.scale_transfer_props
       have : Real.log d.scale_transfer_props = d.logScale5 := rfl
-      linarith [hUpper6 0, hst 0 1 rfl, hP0 0]
+      linarith [hJLePow 0, hst 0 1 rfl, hP0 0]
   have hvp : ∀ b j levelStepCount, ht (d.inverseScale2 b ^ d.size j levelStepCount) ≤ N ^ 8 * d.J := by
     intro b j levelStepCount
-    have h := scale_power_ht_le d b j levelStepCount hLUpper (hP0 7) hS0
+    have h := scale_power_ht_le d b j levelStepCount hLBound2 (hP0 7) hS0
     have hsq : (((s + r) ^ 2 : ℕ) : ℝ) ≤ N ^ 2 := by
-      push_cast; exact pow_le_pow_left₀ hnNonneg hnN 2
+      push_cast; exact pow_le_pow_left₀ hSRNonneg hnN 2
     have h2 : (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤ N ^ 2 * d.J :=
       mul_le_mul hsq (hLogNonneg64.trans hJ1) (Real.log_nonneg (by norm_num)) (by positivity)
-    linarith [hmo (show 2 ≤ 7 by norm_num), hUpper6 7, hst 7 8 rfl, hP0 7]
+    linarith [hmo (show 2 ≤ 7 by norm_num), hJLePow 7, hst 7 8 rfl, hP0 7]
   have hsF : ∀ f a b, ht (rectanglePlaceMatrix (ch.shape f) (d.u (ch.shape f).real) a b) ≤ N ^ 3 * d.J := by
     intro f a b
-    have := rectangle_matrix_entry_ht_le (hPBound5.1 (ch.shape f).real).1 (hC.1 f) a b
-    have hMulLe2 : 2 * (d.W : ℝ) ≤ 2 * (N ^ 1 * d.J) := by
-      have h := mul_le_mul_of_nonneg_right hWBound2 hJNonneg
+    have := rectangle_matrix_entry_ht_le (hPBound.1 (ch.shape f).real).1 (hC.1 f) a b
+    have hTwoW : 2 * (d.W : ℝ) ≤ 2 * (N ^ 1 * d.J) := by
+      have h := mul_le_mul_of_nonneg_right hWLeN hJNonneg
       have h' : (d.W : ℝ) ≤ d.W * d.J := le_mul_of_one_le_right (Nat.cast_nonneg _) hJ1
       linarith
     linarith [hu (ch.shape f).real, hmo (show 1 ≤ 2 by norm_num), hst 2 3 rfl, hP0 2]
@@ -470,9 +470,9 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     intro f j l levelStepCount
     have h := scaled_chart_matrix_entry_ht_le d ch (ch.shape f) j (hP0 8) (hsF f) hν (hvp _ j) l levelStepCount
     have hB : N ^ 3 * d.J + N ^ 8 * d.J + Real.log 2 ≤ 3 * (N ^ 8 * d.J) := by
-      linarith [hmo (show 3 ≤ 8 by norm_num), hUpper6 8]
-    have h1 := mul_le_mul hnN hB (by linarith [hP0 3, hP0 8, hLogTwoNonneg]) hNBound
-    have hScaleEstimate2 : N * (3 * (N ^ 8 * d.J)) = 3 * (N ^ 9 * d.J) := by ring
+      linarith [hmo (show 3 ≤ 8 by norm_num), hJLePow 8]
+    have h1 := mul_le_mul hnN hB (by linarith [hP0 3, hP0 8, hLogTwoNonneg]) hNNonneg
+    have hPowNine : N * (3 * (N ^ 8 * d.J)) = 3 * (N ^ 9 * d.J) := by ring
     linarith [hmo (show 8 ≤ 9 by norm_num), hst 9 10 rfl, hP0 9]
   have hfac : ∀ f (j : ℕ), (∀ l i, ht ((d.stageFactorization ch f j).1 l i) ≤ N ^ 14 * d.J) ∧
       ∀ i levelStepCount, ht ((d.stageFactorization ch f j).2 i levelStepCount) ≤ N ^ 14 * d.J := by
@@ -480,7 +480,7 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     have h := matrix_factor_entry_heights_le hQ hFactor38 (d.scaledStageMatrix ch (ch.shape f) j)
       (ch.order f (Fin.ofNat _ j)) (hP0 10) (hM f j)
     have hlv : (importedProjectiveLevelBound 0 1 ((s + r + 1) ^ 2) : ℝ) ≤ N := by
-      refine le_trans ?_ hHLeNReal
+      refine le_trans ?_ hHLeN
       have : (s + r + 1) ^ 2 ≤ (g + 1) ^ 3 := by
         have h1 : s + r + 1 ≤ g + 1 := by omega
         calc (s + r + 1) ^ 2 ≤ (g + 1) ^ 2 := Nat.pow_le_pow_left h1 2
@@ -490,20 +490,20 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
         N ^ 12 * d.J := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       push_cast
-      have := mul_le_mul (mul_le_mul hnN hnN hnNonneg hNBound) (le_refl (N ^ 10 * d.J))
-        (hP0 10) (mul_nonneg hNBound hNBound)
+      have := mul_le_mul (mul_le_mul hnN hnN hSRNonneg hNNonneg) (le_refl (N ^ 10 * d.J))
+        (hP0 10) (mul_nonneg hNNonneg hNNonneg)
       have e : N * N * (N ^ 10 * d.J) = N ^ 12 * d.J := by ring
       linarith
     have hB : (importedProjectiveLevelBound 0 1 ((s + r + 1) ^ 2) : ℝ) *
         (1 + card (Fin s ⊕ Fin r) * ((s + r : ℕ) : ℝ) * (N ^ 10 * d.J)) + N ^ 10 * d.J ≤
         N ^ 14 * d.J := by
       have h1 : 1 + (card (Fin s ⊕ Fin r) : ℝ) * ((s + r : ℕ) : ℝ) * (N ^ 10 * d.J) ≤
-          2 * (N ^ 12 * d.J) := by linarith [hUpper6 12, hP0 12]
+          2 * (N ^ 12 * d.J) := by linarith [hJLePow 12, hP0 12]
       have hc0 : (0 : ℝ) ≤ 1 + card (Fin s ⊕ Fin r) * ((s + r : ℕ) : ℝ) * (N ^ 10 * d.J) := by
         have := mul_nonneg (mul_nonneg (Nat.cast_nonneg (card (Fin s ⊕ Fin r)))
           (Nat.cast_nonneg (s + r))) (hP0 10)
         linarith
-      have h2 := mul_le_mul hlv h1 hc0 hNBound
+      have h2 := mul_le_mul hlv h1 hc0 hNNonneg
       have e : N * (2 * (N ^ 12 * d.J)) = 2 * (N ^ 13 * d.J) := by ring
       linarith [hmo (show 10 ≤ 13 by norm_num), hst 13 14 rfl, hP0 13]
     unfold HeightSetup.stageFactorization
@@ -519,9 +519,9 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     have h1 := ht_mul_le (d.x l) (d.u (ch.shape f).real ^ (-(ch.shape f).e l))
     have h2 := ht_zpow_le (d.u (ch.shape f).real) (-(ch.shape f).e l)
     have h3 : ((-(ch.shape f).e l).natAbs : ℝ) ≤ N := by
-      rw [Int.natAbs_neg]; exact le_trans (by exact_mod_cast hShape4.1 l) hWBound2
-    have h4 := mul_le_mul h3 (hu (ch.shape f).real) (ht_nonneg _) hNBound
-    have e3 : N * (N ^ 2 * d.J) = N ^ 3 * d.J := by ring
+      rw [Int.natAbs_neg]; exact le_trans (by exact_mod_cast hShape4.1 l) hWLeN
+    have h4 := mul_le_mul h3 (hu (ch.shape f).real) (ht_nonneg _) hNNonneg
+    have hPowThree : N * (N ^ 2 * d.J) = N ^ 3 * d.J := by ring
     linarith [hmo (show 1 ≤ 3 by norm_num), hst 3 4 rfl, hx l, hP0 3]
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
   · refine key 2 (by norm_num) _ ?_

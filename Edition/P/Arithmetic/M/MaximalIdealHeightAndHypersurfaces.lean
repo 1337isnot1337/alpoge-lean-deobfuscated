@@ -48,23 +48,23 @@ theorem irreducible_hypersurface_dimension : IrreducibleHypersurfaceDimension :=
   refine ⟨hI, ?_⟩
   have hdim : ringKrullDim (MvPolynomial (Fin m) ℚ) = m := by
     simp [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field]
-  have hInd2 := ringKrullDim_quotient_succ_le_of_nonZeroDivisor
+  have hKrullDimLe := ringKrullDim_quotient_succ_le_of_nonZeroDivisor
     (mem_nonZeroDivisors_of_ne_zero hprime.ne_zero)
-  rw [hdim] at hInd2
-  obtain ⟨M, hM, hStep12⟩ := Ideal.exists_le_maximal _ hI.ne_top
-  have hLow4 : ((m : ℕ∞) : WithBot ℕ∞) ≤ ringKrullDim (MvPolynomial (Fin m) ℚ ⧸ Ideal.span {F}) + 1 :=
+  rw [hdim] at hKrullDimLe
+  obtain ⟨M, hM, hMaxLe⟩ := Ideal.exists_le_maximal _ hI.ne_top
+  have hKrullDimBound : ((m : ℕ∞) : WithBot ℕ∞) ≤ ringKrullDim (MvPolynomial (Fin m) ℚ ⧸ Ideal.span {F}) + 1 :=
     (WithBot.coe_le_coe.mpr (num_vars_le_maximal_ideal_height m M hM)).trans
-      (Ideal.height_le_ringKrullDim_quotient_add_one (hStep12 (Ideal.mem_span_singleton_self F)))
+      (Ideal.height_le_ringKrullDim_quotient_add_one (hMaxLe (Ideal.mem_span_singleton_self F)))
   have : Nontrivial (MvPolynomial (Fin m) ℚ ⧸ Ideal.span {F}) :=
     Ideal.Quotient.nontrivial_iff.mpr hI.ne_top
   obtain ⟨d, hd⟩ : ∃ d : ℕ∞, ringKrullDim (MvPolynomial (Fin m) ℚ ⧸ Ideal.span {F}) = d :=
     WithBot.ne_bot_iff_exists.mp (ringKrullDim_nonneg_of_nontrivial.trans_lt' (WithBot.bot_lt_coe 0)).ne'
       |>.imp fun _ h => h.symm
-  rw [hd] at hInd2 hLow4 ⊢
+  rw [hd] at hKrullDimLe hKrullDimBound ⊢
   have heq : d + 1 = m := by
     apply le_antisymm
-    · exact_mod_cast hInd2
-    · exact_mod_cast hLow4
+    · exact_mod_cast hKrullDimLe
+    · exact_mod_cast hKrullDimBound
   cases m with
   | zero => simp at heq
   | succ n =>

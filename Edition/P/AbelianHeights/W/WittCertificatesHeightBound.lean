@@ -53,31 +53,31 @@ private theorem polynomialBound_X {ι : Type} (K Q : ℕ) (hK : 1 ≤ K) {J : �
   split_ifs <;> simpa [integerLogHeight] using hIndexJ
 
 theorem witt_certificates_imply_height_bound : WittCertificatesImplyHeightBound := by
-  intro hCApplied hGroupEstimate2 hDerivLemma ι _ _ V k hk η hη
-  obtain ⟨T, k₁, p₀, hIndexJ⟩ := hGroupEstimate2 ι V (k + 1)
-  obtain ⟨C₀, p₁, hT⟩ := hDerivLemma ι V (k + 1) T k₁
+  intro hBase hGroupEstimate hStep ι _ _ V k hk η hη
+  obtain ⟨T, k₁, p₀, hIndexJ⟩ := hGroupEstimate ι V (k + 1)
+  obtain ⟨C₀, p₁, hT⟩ := hStep ι V (k + 1) T k₁
   set C : ℝ := max C₀ 0 with hC
   set a : ℕ := ⌈(C + 1) / η⌉₊ + 1 with ha
   have ha0 : 0 < a := Nat.succ_pos _
-  have hEtaBound15 : C + 1 ≤ a * η := by
+  have hCLe : C + 1 ≤ a * η := by
     have h1 : (C + 1) / η ≤ a := by
       rw [ha]; push_cast; exact (Nat.le_ceil _).trans (by linarith)
     rwa [div_le_iff₀ hη] at h1
   obtain ⟨k', hk'⟩ := hT a ha0
   set D : ℕ := ∑ i, (V.eqn i).totalDegree with hD
   set K : ℕ := k + k' + a + p₀ + p₁ + Fintype.card ι + Fintype.card V.dependent + D + 2 with hKEq
-  obtain ⟨J₀', Q, hQ⟩ := hCApplied ι V.dependent Unit 2 1 K (by omega) (by omega)
+  obtain ⟨J₀', Q, hQ⟩ := hBase ι V.dependent Unit 2 1 K (by omega) (by omega)
     (by simp; omega) (by norm_num) (by omega) (by omega)
   set L : ℝ := ∑ i, ∑ m ∈ (V.eqn i).support, integerLogHeight ((V.eqn i).coeff m) with hL
-  have hLBound : 0 ≤ L := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun m _ => integer_log_height_nonneg6 _
+  have hLNonneg : 0 ≤ L := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun m _ => integer_log_height_nonneg6 _
   refine ⟨max (max (J₀' : ℝ) (Q * L)) 1, ?_⟩
-  intro J z τ u γ M hJ₀ hτ hz hzu hγ hM hDeltaM hLeJ hP
+  intro J z τ u γ M hJ₀ hτ hz hzu hγ hM hzBound hzStep hP
   have hJ1 : 1 ≤ J := (le_max_right _ _).trans hJ₀
-  have hJNonneg : 0 < J := by linarith
+  have hJPos : 0 < J := by linarith
   have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast (show 1 ≤ K by omega)
   by_contra hlt
   push Not at hlt
-  have hPolyBound : ∀ i, SmallHeight K Q J (V.eqn i) ∧ eval z (V.eqn i) = 0 := by
+  have hEqnSpec : ∀ i, SmallHeight K Q J (V.eqn i) ∧ eval z (V.eqn i) = 0 := by
     intro i
     refine ⟨⟨?_, fun m => ?_⟩, hz i⟩
     · have : (V.eqn i).totalDegree ≤ D :=
@@ -92,39 +92,38 @@ theorem witt_certificates_imply_height_bound : WittCertificatesImplyHeightBound 
             _ ≤ L := Finset.single_le_sum
                 (f := fun i => ∑ m ∈ (V.eqn i).support, integerLogHeight ((V.eqn i).coeff m))
                 (fun _ _ => Finset.sum_nonneg fun _ _ => integer_log_height_nonneg6 _) (Finset.mem_univ i)
-        · rw [notMem_support_iff.1 hm]; simpa [integerLogHeight] using hLBound
+        · rw [notMem_support_iff.1 hm]; simpa [integerLogHeight] using hLNonneg
       calc (Q : ℝ) * integerLogHeight ((V.eqn i).coeff m) ≤ Q * L :=
             mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg _)
         _ ≤ J := (le_max_right _ _).trans ((le_max_left _ _).trans hJ₀)
-  have hHeightQuarter : integerLogHeight (z u) ≤ J / 4 := by
+  have hHeightLe : integerLogHeight (z u) ≤ J / 4 := by
     have := (hτ u).1
     have := (hτ u).2.2
     nlinarith
-  have hDivBound : a * γ + C + 1 / (K : ℝ) ≤ a * (integerLogHeight (z u) / J) := by
-    have h1 : γ + η < integerLogHeight (z u) / J := by rw [lt_div_iff₀ hJNonneg]; exact hlt
+  have hMainIneq : a * γ + C + 1 / (K : ℝ) ≤ a * (integerLogHeight (z u) / J) := by
+    have h1 : γ + η < integerLogHeight (z u) / J := by rw [lt_div_iff₀ hJPos]; exact hlt
     have h2 : 1 / (K : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hK1
     have h3 : (a : ℝ) * (γ + η) ≤ a * (integerLogHeight (z u) / J) :=
       mul_le_mul_of_nonneg_left h1.le (Nat.cast_nonneg _)
     nlinarith
-  obtain ⟨p, hp, hpM, hIndexLeZ, hMeasureZero⟩ := hQ J z V.eqn (fun _ _ => X u) (fun _ _ => a) τ
+  obtain ⟨p, hp, hpM, hpVanish, hMeasureZero⟩ := hQ J z V.eqn (fun _ _ => X u) (fun _ _ => a) τ
     (fun _ => a * γ + C) M ((le_max_left _ _).trans ((le_max_left _ _).trans hJ₀))
-    (fun l => ⟨(hτ l).1, (hτ l).2.2⟩) hPolyBound
-    (fun j _ => ⟨fun _ => ⟨polynomialBound_X K Q (by omega) hJNonneg.le u, show a ≤ K by omega, by simpa using hzu,
-        by simpa using hHeightQuarter⟩, fun x y h => (h (Subsingleton.elim x y)).elim,
-      by positivity, by simpa using hDivBound⟩)
-    hM (hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (show k ≤ K by omega)) hJNonneg.le))
-  obtain ⟨P, R, hPBound4, hRBound2, hGammaAux6, hPz, hPR⟩ := hP p (by omega) hpM
-  have hA : P - wittFrobeniusSubstitution p _ _ (X u) * R ∈ weightAtMost p (fun _ : ι =>
-      2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k + 1 : ℕ) := by
-    refine Submodule.sub_mem _ (weight_at_most_mono27 (by push_cast; linarith) hPBound4) ?_
-    exact weight_at_most_mono27 (by push_cast; linarith) (mul_mem_weightAtMost (frobenius_lift_x_mem_weight_at_most_one2 p u) hRBound2)
-  obtain ⟨B, hB, hBEq⟩ := hIndexJ p (by omega) _ hA fun S _ _ x hx => by
+    (fun l => ⟨(hτ l).1, (hτ l).2.2⟩) hEqnSpec
+    (fun j _ => ⟨fun _ => ⟨polynomialBound_X K Q (by omega) hJPos.le u, show a ≤ K by omega, by simpa using hzu,
+        by simpa using hHeightLe⟩, fun x y h => (h (Subsingleton.elim x y)).elim,
+      by positivity, by simpa using hMainIneq⟩)
+    hM (hzStep.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (show k ≤ K by omega)) hJPos.le))
+  obtain ⟨P, R, hPBound, hRBound, hGammaAux, hPz, hPR⟩ := hP p (by omega) hpM
+  have hA : P - wittFrobeniusSubstitution p _ _ (X u) * R ∈ weightAtMost p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k + 1 : ℕ) := by
+    refine Submodule.sub_mem _ (weight_at_most_mono27 (by push_cast; linarith) hPBound) ?_
+    exact weight_at_most_mono27 (by push_cast; linarith) (mul_mem_weightAtMost (frobenius_lift_x_mem_weight_at_most_one2 p u) hRBound)
+  obtain ⟨B, hB, hBSpec⟩ := hIndexJ p (by omega) _ hA fun S _ _ x hx => by
     rw [map_sub, hPR S x hx, sub_self]
-  have hΔ : ¬ (p : ℤ) ∣ eval z V.Δ := fun h => hpM (h.trans hDeltaM)
-  obtain ⟨P', hP', hPPrimeAux3⟩ := hk' p (by omega) τ (fun l => ⟨(hτ l).2.1, by linarith [(hτ l).2.2]⟩)
-    u γ P R B (weight_at_most_mono27 (by push_cast; linarith) hPBound4)
-    (weight_at_most_mono27 (by push_cast; linarith) hRBound2) hGammaAux6 hB hBEq z hz hΔ hPz
-  apply hPPrimeAux3
+  have hΔ : ¬ (p : ℤ) ∣ eval z V.Δ := fun h => hpM (h.trans hzBound)
+  obtain ⟨P', hP', hPSpec⟩ := hk' p (by omega) τ (fun l => ⟨(hτ l).2.1, by linarith [(hτ l).2.2]⟩)
+    u γ P R B (weight_at_most_mono27 (by push_cast; linarith) hPBound)
+    (weight_at_most_mono27 (by push_cast; linarith) hRBound) hGammaAux hB hBSpec z hz hΔ hPz
+  apply hPSpec
   apply hMeasureZero
   have hmono := null_mono_of_le3 p (PrimeCoordinates.PrimeFieldClosure p) 2 (show k' ≤ K by omega) (V.differenceChartEquations p) τ
     (γ := fun _ => a * γ + C₀) (γ' := fun _ => a * γ + C)

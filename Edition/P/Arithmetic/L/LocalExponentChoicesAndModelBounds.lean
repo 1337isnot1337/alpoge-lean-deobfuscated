@@ -32,9 +32,9 @@ namespace ArithmeticCore.UniformExplicitBoundsForm.ScaledLevelEstimates
 theorem scaled_level_estimate : DegreeOnePeriodReduction :=
   assemble_scaled_level_bound forward_step_growth_bound cut_out_in_weight_proof
 
-theorem assemble_row_estimate : finitePlaceBoundReduction := fun bounds2 hBoundsInput =>
+theorem assemble_row_estimate : finitePlaceBoundReduction := fun bounds2 hSecondInput =>
   residue_ratio_bound_assembly extension_place_properties place_norm_facts_hold residue_characteristic_facts (local_residue_estimate_reduction bounds2 place_norm_facts_hold) small_prime_cost_bound
-      (finite_place_bound_of_radical_bound hBoundsInput) (ramification_cost_bound_holds hBoundsInput)
+      (finite_place_bound_of_radical_bound hSecondInput) (ramification_cost_bound_holds hSecondInput)
 
 theorem assemble_minor_and_row_bounds : LogDerivTangentHeightReduction2 := fun bounds2 minor hMinorData hColumnData row =>
   tangent_height_reduction_from_place_bounds minor hMinorData row (nonarchimedean_minor_bound_holds nonarchimedean_det_bound extension_place_properties)
@@ -130,7 +130,7 @@ theorem sum_abs_log_le_twice_degree_height (y : F) (T : Finset (FinitePlace F)) 
   have one : ∀ t : F, ∑ v : InfinitePlace F, (v.mult : ℝ) * posLog (v t) + ∑ w ∈ T, posLog (w t) ≤
       Height.logHeight₁ t := fun t => by
     classical
-    obtain ⟨fin, le⟩ := AuxiliaryTower.selected_place_height_bound F Unit (fun _ => t) (fun _ => ()) fun _ => ()
+    obtain ⟨fin, le⟩ := Finite2.selected_place_height_bound F Unit (fun _ => t) (fun _ => ()) fun _ => ()
     rw [finsum_eq_sum_of_support_subset (s := T ∪ fin.toFinset) _ fun w
         h => by simpa using Or.inr (by simpa using h),
       Fintype.sum_unique fun _ : Unit => Height.logHeight₁ t] at le
@@ -149,7 +149,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : Ration
   {V : Matrix σ (σ ⊕ Fin r) F} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
   {ν : Matrix (Fin r') (σ ⊕ Fin r) F}
 
-theorem local_model_log_estimate (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r)
+theorem local_model_log_estimate (hHeight35 : FieldInequalityAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r)
     (u : Bool × Bool → Fˣ) (D l' : ℕ)
     {W : ℕ} (coordinateSetoid : integerShift.IsAdmissible12 W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1)
     (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
@@ -167,10 +167,10 @@ theorem local_model_log_estimate (hApprox : FieldInequalityAt 𝓛 c₀ x V A) (
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
           (integerShift.sideLength2 D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
-  have x0 := hApprox.ne_zero
+  have x0 := hHeight35.ne_zero
   have hV : ∀ a b, (normalizedColumnExchange2 ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange2 ε x V A ν).V (.inl (ε b)) a =
       if a = b then 1 else 0 :=
-    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hApprox.dual _ _).trans (by simp))
+    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hHeight35.dual _ _).trans (by simp))
   have base : integerShift.base_proof (normalizedColumnExchange2 ε x V A ν) ≠ 0 := by
     refine ne_of_eq_of_ne ?_ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) =>
       inv_ne_zero (x0 (integerShift.B i))) hB.1)
@@ -279,14 +279,14 @@ end
 
 theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
   classical
-  rintro transferCost additionLawsExistIff hCBound hSections a G G' ⟨baseGrowth, up⟩ hM hF F _ _ σ _ _ r 𝓛 c₀ K k δ l y g Q x V A J Λ hr hs
-      hk hK hδ hy hl ha hg hApprox
+  rintro transferCost additionLawsExistIff hTransferAux hGrowthAux a G G' ⟨baseGrowth, up⟩ hM hF F _ _ σ _ _ r 𝓛 c₀ K k δ l y g Q x V A J Λ hr hs
+      hk hK hδ hy hl ha hg hHeight35
     ⟨γ', _, c', r', ν, hComm2, hc', hr', hq, hN⟩ hIndexJ hH hTrace4
   obtain ⟨mono, hGrowth, add, -⟩ := (additionLawsExistIff a).2.2 G baseGrowth
   obtain ⟨l', e₁, e₂, e₃, e₄⟩ := exists_adjusted_length_with_bounds hr (by omega : r ≤ K) hk hl
   have lt : l < 2 ^ l := Nat.lt_two_pow_self
   rw [pow_succ] at ha
-  have sec := fun γ Φ ψ 𝓜 𝒩 j I => hSections σ γ Φ ψ
+  have sec := fun γ Φ ψ 𝓜 𝒩 j I => hGrowthAux σ γ Φ ψ
       (Fintype.card σ) r r' K δ l y l' 𝓛 𝓜 𝒩 j I hr hK hy e₁
   have hLeMul : l + 10 * K + 10 ≤ K * 2 ^ l * (l + 10 * K + 10) :=
       Nat.le_mul_of_pos_left _ (Nat.mul_pos (by omega) (by omega))
@@ -319,24 +319,24 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
   have E₁ : fieldConstant2 F ≤ logDegreeDiscScale (G' g) F := (transferCost F).1 ▸ ((transferCost F).2 1).2.2 _ (by omega)
   have E₃ : logDegreeDiscScale g₃ F ≤ logDegreeDiscScale (G' g) F := ((transferCost F).2 g₃).2.2 _ (by omega)
   have E₀ := ((transferCost F).2 (G' g)).1
-  have hCardT : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (parameterHeight c₀ + Λ + logDegreeDiscScale (G' g) F) ≤ J :=
+  have hMulLeJ : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (parameterHeight c₀ + Λ + logDegreeDiscScale (G' g) F) ≤ J :=
       fun t h => by
     refine le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ
     exact_mod_cast h.trans ((Nat.mul_le_mul_left _
         (Nat.lt_pow_self (by omega : 1 < Q + 2)).le).trans
       ((pow_add _ _ _).ge.trans (Nat.pow_le_pow_right (by omega) (by omega))))
   have hTBoundNoScale : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (parameterHeight c₀ + Λ) ≤ J := fun t h =>
-    (mul_le_mul_of_nonneg_left (by linarith) t.cast_nonneg).trans (hCardT t h)
+    (mul_le_mul_of_nonneg_left (by linarith) t.cast_nonneg).trans (hMulLeJ t h)
   have hQLePow : Q + 2 ≤ (Q + 2) ^ g₃ := Nat.le_self_pow (by omega) _
   have HJ : parameterHeight c₀ + Λ ≤ J := by simpa using hTBoundNoScale 1 (Nat.mul_pos (by omega) (by omega))
   have hJNonneg : 0 ≤ J := by linarith
   obtain ⟨u, integerShift, κ₁, u₁, secondVolume, u₃, u₄, u₅⟩ :=
-      hCBound F σ r r' _ K k D W l' 𝓛 c₀ (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂
-    hLeMul e₃ hApprox hN ((mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)).trans
-      (hCardT _ (le_trans (by rw [mul_assoc, mul_comm (K + 1)]; omega)
+      hTransferAux F σ r r' _ K k D W l' 𝓛 c₀ (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂
+    hLeMul e₃ hHeight35 hN ((mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)).trans
+      (hMulLeJ _ (le_trans (by rw [mul_assoc, mul_comm (K + 1)]; omega)
           (Nat.le_mul_of_pos_left _ (by omega))))) hH hTrace4
   rcases hM F σ γ' _ r r' δ g D W l' 𝓛 c₀ (Fintype.equivFin σ).symm c' x V A ν Λ hs
-      (by omega) hr' e₂ hLeMul hLeCube hg hComm2 hc' hδ hApprox
+      (by omega) hr' e₂ hLeMul hLeCube hg hComm2 hc' hδ hHeight35
     hN hq with h | ⟨γ, Φ, ψ, _, _, _, 𝓜, I, c, j, 𝒩, ϑ, v, val, size, sat, hc, eventually_sizeParams_of_large_radius, pt, hWitness, hz, all⟩
   · refine has_small_aux_polynomial_mono10 h (by omega) ((le_div_iff₀' (by positivity)).2 ?_)
     have := hTBoundNoScale ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
@@ -346,7 +346,7 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
   choose f₁ hf₁ using fun w => all _ (secondVolume _ (.inr ⟨w, rfl⟩))
   obtain ⟨-, -, rep⟩ := eventually_sizeParams_of_large_radius F c _ ϑ v sat pt
   rw [hz] at rep
-  have hRepVal := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hApprox.ne_zero i)
+  have hRepVal := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hHeight35.ne_zero i)
   have auxiliary_structure_of_components := fun f => option_eval_eq_of_representation (rep f).2.1 u (pow_ne_zero _ ((rep f).1.2.2 _).ne_zero)
   have le : G g ≤ g₂ := by omega
   have hBoundedMono : ∀ {ι : Type} {P : MvPolynomial ι ℤ}, Bounded2 (G g) P → Bounded2 g₂ P := fun h =>
@@ -369,7 +369,7 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
     (by omega) le_rfl
   · obtain ⟨P, P₁, P₂, P₃⟩ := sec γ Φ ψ 𝓜 𝒩 j I eventually_sizeParams_of_large_radius p (by omega) c hc Ω T Θ v h₁ h₂
     exact ⟨P, deg P₁, P₂, fun f => let ⟨R, R₁, R₂⟩ := P₃ f; ⟨R, deg R₁, R₂⟩⟩
-  · have := hCardT ((Q + 2) ^ g₃) (Nat.le_mul_of_pos_right _ (by omega))
+  · have := hMulLeJ ((Q + 2) ^ g₃) (Nat.le_mul_of_pos_right _ (by omega))
     rw [hIter3]
     push_cast at this
     exact (mul_le_mul_of_nonneg_left (by linarith) (by positivity)).trans this
@@ -411,7 +411,7 @@ private theorem total_degree_subst_le {γ ι F : Type} [Field F] (c : γ → F)
   rcases i with i | i <;> simp
 
 theorem bound_of_arithmetic_model_gate : TowerExponentReduction2 := by
-  intro transferCost additionLawsExistIff gate F _ _ K k L Q s r 𝓛 c x V A J hk hKLe hs hr hK hs' size hApprox hIndexJ hsum hTrace4
+  intro transferCost additionLawsExistIff gate F _ _ K k L Q s r 𝓛 c x V A J hk hKLe hs hr hK hs' size hHeight35 hIndexJ hsum hTrace4
   obtain ⟨l, hl⟩ : ∃ l, l = 100 * k * (K + 1) ^ 2 * (2 * L + 4 * K + 40 + K + 1) := ⟨_, rfl⟩
   have le : importedProjectiveLevelBound (2 ^ (l + 1)) 8 (2 ^ 2 ^ L) ≤ 2 ^ 2 ^ towerExponent K k L :=
     (growth_iterate_upper_bound additionLawsExistIff l _ _ (le_trans (by omega) (extensionSup_le L K l))).trans
@@ -420,21 +420,21 @@ theorem bound_of_arithmetic_model_gate : TowerExponentReduction2 := by
       (2 ^ 2 ^ L) Q x V A J 0 hr
     (hs.trans_eq hs'.symm) hk ((congrArg (· + r) (Fintype.card_fin s)).trans_le hK)
     (fun i => (total_degree_subst_le _ _).trans (size.2.2 i).1) (hl ▸ parameter_product_le_two_pow K k L hKLe) hl.ge le_rfl
-    size hApprox
+    size hHeight35
   generalize importedProjectiveLevelBound (2 ^ (l + 1)) 8 (2 ^ 2 ^ L) = E at le gate
   generalize 2 ^ 2 ^ towerExponent K k L = κ at le hIndexJ ⊢
   have hSurj : Function.Surjective 𝓛.e :=
     ((Fintype.bijective_iff_injective_and_card _).2 ⟨𝓛.e.injective, by simp [hs']⟩).2
   have red : ∀ q, HasPivotedQuotientProperty x A (Fin.elim0 : Matrix (Fin 0) _ F) q :=
       fun q => ⟨fun j => .inl (𝓛.e j), by
-    rw [show A.submatrix id (fun j => Sum.inl (𝓛.e j)) = 1 from Matrix.ext fun i j => hApprox.A_inl i j,
+    rw [show A.submatrix id (fun j => Sum.inl (𝓛.e j)) = 1 from Matrix.ext fun i j => hHeight35.A_inl i j,
         Matrix.det_one]
     exact one_ne_zero, fun b => b.elim0⟩
   obtain ⟨H, H0, deg, coeffs, ev⟩ := gate
       ⟨Empty, inferInstance, Empty.elim, 0, Fin.elim0, by simp, fun j => j.elim, by simp,
     fun b => b.elim0, fun b => b.elim0, fun z => ⟨z ∘ 𝓛.e, 0, fun i => by
       obtain ⟨j, rfl⟩ := hSurj i
-      simp [Matrix.vecMul, dotProduct, hApprox.A_inl]⟩, 1, one_ne_zero, by
+      simp [Matrix.vecMul, dotProduct, hHeight35.A_inl]⟩, 1, one_ne_zero, by
       have : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
       simp [HeightElimination.logHouse, this], fun _ => red _, fun _ => red _⟩ (le_trans (by
       have h₀ : 0 ≤ parameterHeight c := add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ =>

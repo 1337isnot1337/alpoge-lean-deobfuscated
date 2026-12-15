@@ -14,9 +14,9 @@ namespace PointBoundTransformPrimrec
 
 theorem primrec_sum_range_right {B : ℕ → ℕ → ℕ} (hB : Primrec₂ B) :
     Primrec₂ fun δ n => ∑ d' ∈ Finset.range n, B δ d' := by
-  have hStep17 : Primrec₂ fun (δ : ℕ) (p : ℕ × ℕ) => p.2 + B δ p.1 :=
+  have hPrimrec : Primrec₂ fun (δ : ℕ) (p : ℕ × ℕ) => p.2 + B δ p.1 :=
     Primrec.nat_add.comp (Primrec.snd.comp Primrec.snd) (hB.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-  have hrec := Primrec.nat_rec (Primrec.const 0) hStep17
+  have hrec := Primrec.nat_rec (Primrec.const 0) hPrimrec
   refine hrec.of_eq fun δ n => ?_
   induction n with
   | zero => simp

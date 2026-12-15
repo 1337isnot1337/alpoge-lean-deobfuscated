@@ -20,17 +20,17 @@ theorem mem_range_of_fixed_by_aut {F : Type} [Field F] [NumberField F] (σ : F �
   by_contra hNonzero
   have hint : IsIntegral F β := hβ.isIntegral.tower_top
   have hrange : β ∉ (algebraMap F ℂ).range := hNonzero
-  have hdeg : 2 ≤ (minpoly F β).natDegree := (minpoly.two_le_natDegree_iff hint).2 hrange
+  have hDegGeTwo : 2 ≤ (minpoly F β).natDegree := (minpoly.two_le_natDegree_iff hint).2 hrange
   have hp : minpoly F β ≠ 0 := minpoly.ne_zero hint
-  have hNodup2 : ((minpoly F β).aroots ℂ).Nodup :=
+  have hRootsNodup : ((minpoly F β).aroots ℂ).Nodup :=
     (Polynomial.nodup_aroots_iff_of_splits hp (IsAlgClosed.splits _)).2
       (minpoly.irreducible hint).separable
   have hcard : ((minpoly F β).aroots ℂ).card = (minpoly F β).natDegree :=
     IsAlgClosed.card_roots_map_eq_natDegree_from_simpleRing (algebraMap F ℂ) _
   obtain ⟨β', hβ', hne'⟩ : ∃ β' ∈ (minpoly F β).aroots ℂ, β' ≠ β := by
-    by_contra! imported_bound_spec
-    have hCount := Multiset.count_eq_card.2 fun x hx ↦ (imported_bound_spec x hx).symm
-    have := Multiset.nodup_iff_count_le_one.1 hNodup2 β
+    by_contra! hTorsionRange2
+    have hCountEq := Multiset.count_eq_card.2 fun x hx ↦ (hTorsionRange2 x hx).symm
+    have := Multiset.nodup_iff_count_le_one.1 hRootsNodup β
     omega
   set φ := (IntermediateField.algHomAdjoinIntegralEquiv F hint).symm ⟨β', hβ'⟩
   have hφ : φ (IntermediateField.AdjoinSimple.gen F β) = β' :=

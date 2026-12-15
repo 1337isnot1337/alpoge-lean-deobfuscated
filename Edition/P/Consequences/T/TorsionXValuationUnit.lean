@@ -20,11 +20,11 @@ variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algeb
   [FiniteDimensional F L] [IsGalois F L]
 
 theorem exists_torsion_x_valuation_unit
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hWAux4 : frickeRelations) (hScale : wpDifferenceUnits)
-    (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits) (hIndexJ : latticeJEqJ)
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeRel : frickeRelations) (hWpUnits : wpDifferenceUnits)
+    (hOrbitPoly : orbitPolynomialIntegral) (hRigidity5 : matrixAgreementRigidity) (hJSurj : jSurjectiveOrbits) (hIndexJ : latticeJEqJ)
     {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) {p : ℕ} [Fact p.Prime] (hp : 1000 ≤ p) {ι : L →+* ℂ} {ζ : L}
     (hζ : IsPrimitiveRoot ζ p) (P : CompatibleTorsionBasis F L W p ι ζ) {w : HeightOneSpectrum (𝓞 L)}
-    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     (hj : 0 ≤ projectiveVanishingOrder v (jInv2 W)) :
     ∃ a : Fin 2 → ZMod p, a ≠ 0 ∧
       w.valuation L (((P.e a).xRep 0 + algebraMap F L W.b₂ / 12) ^ 12 / algebraMap F L W.Δ ^ 2) = 1 := by
@@ -34,7 +34,7 @@ theorem exists_torsion_x_valuation_unit
   have h₀ : e₀ ≠ 0 := fun h => h1 (by simpa [he₀] using congrFun h 0)
   have h₁ : e₁ ≠ 0 := fun h => h1 (by simpa [he₁] using congrFun h 1)
   have h₀₁ : e₀ ≠ e₁ := fun h => h1 (by simpa [he₀, he₁] using congrFun h 0)
-  have heZeroNeNeg : e₀ ≠ -e₁ := fun h => h1 (by simpa [he₀, he₁] using congrFun h 0)
+  have hNeNeg : e₀ ≠ -e₁ := fun h => h1 (by simpa [he₀, he₁] using congrFun h 0)
   set X : (Fin 2 → ZMod p) → L := fun a => (P.e a).xRep 0 + algebraMap F L W.b₂ / 12 with hX
   set D : L := algebraMap F L W.Δ ^ 2 with hD
   have hD0 : w.valuation L D ≠ 0 :=
@@ -43,16 +43,16 @@ theorem exists_torsion_x_valuation_unit
   push Not at hNonzero
   have hlt : ∀ a, a ≠ 0 → w.valuation L (X a ^ 12) < w.valuation L D := by
     intro a ha
-    have h := lt_of_le_of_ne (normalized_torsion_x_integral hW8 hWBound hWAux4 hScale hTranslate2 hHoms hGen4 hIndexJ hΔ hp
-      hζ P hwv hvSix hj a ha) (hNonzero a ha)
+    have h := lt_of_le_of_ne (normalized_torsion_x_integral hFrickeInv hFrickeExp hFrickeRel hWpUnits hOrbitPoly hRigidity5 hJSurj hIndexJ hΔ hp
+      hζ P hwv hOrdZero3 hj a ha) (hNonzero a ha)
     rw [map_div₀] at h
     calc w.valuation L (X a ^ 12)
         = w.valuation L (X a ^ 12) / w.valuation L D * w.valuation L D := by
           rw [div_mul_cancel₀ _ hD0]
       _ < 1 * w.valuation L D := mul_lt_mul_of_pos_right h (zero_lt_iff.2 hD0)
       _ = w.valuation L D := one_mul _
-  have hU := normalized_torsion_x_diff_unit hW8 hWBound hWAux4 hScale hTranslate2 hHoms hGen4 hIndexJ hΔ hp hζ P hwv hvSix hj
-    e₀ e₁ h₀ h₁ h₀₁ heZeroNeNeg
+  have hU := normalized_torsion_x_diff_unit hFrickeInv hFrickeExp hFrickeRel hWpUnits hOrbitPoly hRigidity5 hJSurj hIndexJ hΔ hp hζ P hwv hOrdZero3 hj
+    e₀ e₁ h₀ h₁ h₀₁ hNeNeg
   have hsub : (P.e e₀).xRep 0 - (P.e e₁).xRep 0 = X e₀ - X e₁ := by
     simp only [hX]; ring
   rw [hsub, map_div₀, div_eq_one_iff_eq hD0] at hU

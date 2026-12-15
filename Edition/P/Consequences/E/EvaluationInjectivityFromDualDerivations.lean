@@ -58,7 +58,7 @@ theorem eval2Hom_injective_of_dual_derivations {E F K : Type} [Field E] [CharZer
   induction hd : P.totalDegree using Nat.strong_induction_on generalizing P with
   | _ d ih =>
     have hP' : eval₂ (i : F →+* K) t P = 0 := hP
-    have hDerivative : ∀ s, pderiv s P = 0 := by
+    have hPderivZero : ∀ s, pderiv s P = 0 := by
       intro s
       by_contra hNonzero
       have hlt : (pderiv s P).totalDegree < d := by
@@ -69,7 +69,7 @@ theorem eval2Hom_injective_of_dual_derivations {E F K : Type} [Field E] [CharZer
           exact absurd (by rw [hC, pderiv_C]) hNonzero
         · omega
       exact hNonzero (ih _ hlt _ (by simpa [← chain, hP'] using (rfl : (0 : K) = 0)) rfl)
-    have hC := totalDegree_eq_zero_iff_eq_C.mp (total_degree_zero_of_pderiv_zero P hDerivative)
+    have hC := totalDegree_eq_zero_iff_eq_C.mp (total_degree_zero_of_pderiv_zero P hPderivZero)
     rw [hC] at hP' ⊢
     rw [eval₂_C] at hP'
     rw [(i : F →+* K).injective (hP'.trans (map_zero _).symm), C_0]

@@ -40,21 +40,21 @@ theorem adelic_degree_submodular : SubmodularityStep := by
   have hI := (hM L Ω t hb).linear2
   have hA : HasGaloisOrthonormalBasis ν A := hS L Ω t hb V V V ν (A ⊔ B) A hAB le_sup_left
   have hB : HasGaloisOrthonormalBasis ν B := hS L Ω t hb V V V ν (A ⊔ B) B hAB le_sup_right
-  obtain ⟨hW, hTotalDegLe⟩ := hP L Ω t hb V V V ν ν A B hA hB
+  obtain ⟨hW, hPRest⟩ := hP L Ω t hb V V V ν ν A B hA hB
   set μ : NormalizedPlace L t → V × V → ℝ≥0 := fun b p => ν b p.1 ⊔ ν b p.2
   let f : V × V →ₗ[Ω] V := LinearMap.coprod LinearMap.id LinearMap.id
   have hf : ∀ p : V × V, f p = p.1 + p.2 := fun p => by simp [f]
-  have hMapEq12 : (A.prod B).map f = A ⊔ B := by
+  have hMapProd : (A.prod B).map f = A ⊔ B := by
     rw [LinearMap.map_coprod_prod, Submodule.map_id, Submodule.map_id]
-  have hSimple : IsAdmissiblePlaceFunction (fun _ : NormalizedPlace L t => size2 1) := by simp only [neg_log_one]; exact hasFiniteDegreeSteps_zero
+  have hConstOne : IsAdmissiblePlaceFunction (fun _ : NormalizedPlace L t => size2 1) := by simp only [neg_log_one]; exact hasFiniteDegreeSteps_zero
   have hsum : ∀ b, ∀ v ∈ A.prod B, ν b (f v) ≤ 1 * μ b v := by
     rintro b ⟨x, y⟩ hWitness
     obtain ⟨hx, hy⟩ := Submodule.mem_prod.mp hWitness
     obtain ⟨r, e, hs, hon⟩ := hAB.1 b
     rw [one_mul, hf]
     exact hon.norm_add_le_max6 (hs ▸ Submodule.mem_sup_left hx) (hs ▸ Submodule.mem_sup_right hy)
-  have h1 := hL L Ω t hb (V × V) V V'' μ ν f (A.prod B) (fun _ => 1) hW (hMapEq12 ▸ hAB)
-    (fun _ => one_pos) hSimple hsum
+  have h1 := hL L Ω t hb (V × V) V V'' μ ν f (A.prod B) (fun _ => 1) hW (hMapProd ▸ hAB)
+    (fun _ => one_pos) hConstOne hsum
   set K := A.prod B ⊓ LinearMap.ker f
   have hKW : HasGaloisOrthonormalBasis μ K := hS L Ω t hb (V × V) V V μ (A.prod B) K hW inf_le_left
   have hMapFst : K.map (LinearMap.fst Ω V V) = A ⊓ B := by
@@ -88,8 +88,8 @@ theorem adelic_degree_submodular : SubmodularityStep := by
     rw [one_mul]
     exact le_sup_left
   have h2 := hL L Ω t hb (V × V) V V'' μ ν (LinearMap.fst Ω V V) K (fun _ => 1) hKW
-    (hMapFst ▸ hS L Ω t hb V V V ν (A ⊔ B) (A ⊓ B) hAB inf_le_sup) (fun _ => one_pos) hSimple hfst
-  rw [hMapEq12, integral_neg_log_one_eq_zero hI, mul_zero, add_zero] at h1
+    (hMapFst ▸ hS L Ω t hb V V V ν (A ⊔ B) (A ⊓ B) hAB inf_le_sup) (fun _ => one_pos) hConstOne hfst
+  rw [hMapProd, integral_neg_log_one_eq_zero hI, mul_zero, add_zero] at h1
   rw [hMapFst, hInfKerFst, degree_bot7 hI, integral_neg_log_one_eq_zero hI, mul_zero, add_zero, sub_zero] at h2
   linarith
 

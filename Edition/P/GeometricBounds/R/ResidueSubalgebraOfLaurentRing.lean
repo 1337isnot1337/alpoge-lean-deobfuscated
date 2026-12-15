@@ -44,16 +44,16 @@ theorem is_monic_pole_mul4 {R : Type} [CommRing R] {a b : ℕ} {y z : R⸨X⸩} 
   rcases subsingleton_or_nontrivial R with hR | hR
   · exact ⟨Subsingleton.elim _ _, fun _ _ => Subsingleton.elim _ _⟩
   have hy0 : y ≠ 0 := fun h => by simp [h] at hy; exact zero_ne_one hy.1
-  have hZero : z ≠ 0 := fun h => by simp [h] at hz; exact zero_ne_one hz.1
+  have hzNe : z ≠ 0 := fun h => by simp [h] at hz; exact zero_ne_one hz.1
   have hyo : y.order = -(a : ℤ) := le_antisymm
     (HahnSeries.order_le_of_coeff_ne_zero (by rw [hy.1]; exact one_ne_zero))
     (by by_contra h; exact (mt HahnSeries.coeff_order_eq_zero.mp hy0) (hy.2 _ (lt_of_not_ge h)))
-  have hzEq : z.order = -(b : ℤ) := le_antisymm
+  have hzOrder : z.order = -(b : ℤ) := le_antisymm
     (HahnSeries.order_le_of_coeff_ne_zero (by rw [hz.1]; exact one_ne_zero))
-    (by by_contra h; exact (mt HahnSeries.coeff_order_eq_zero.mp hZero) (hz.2 _ (lt_of_not_ge h)))
+    (by by_contra h; exact (mt HahnSeries.coeff_order_eq_zero.mp hzNe) (hz.2 _ (lt_of_not_ge h)))
   constructor
   · have := HahnSeries.coeff_mul_order_add_order y z
-    rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, hyo, hzEq, hy.1, hz.1, one_mul] at this
+    rw [HahnSeries.leadingCoeff_eq, HahnSeries.leadingCoeff_eq, hyo, hzOrder, hy.1, hz.1, one_mul] at this
     rw [← this]
     congr 1
     push_cast
@@ -115,27 +115,27 @@ theorem exists_integral_monic_pole_of_two_genus_le {g : ℕ} (C : SaturatedFiltr
     (m : ℕ) (hm : 2 * g ≤ m) : ∃ u : O⸨X⸩, u.map (algebraMap O K) ∈ C.ring ∧ IsMonicPole m u := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-  by_cases hmFour : m ≤ 4 * g
-  · obtain ⟨y, hyA, hMean, hY5⟩ := hy m ⟨hm, hmFour⟩
-    obtain ⟨u, rfl⟩ := exists_map_eq_of_supported_in_range (algebraMap O K) (IsFractionRing.injective O K) hY5
+  by_cases hMLe22 : m ≤ 4 * g
+  · obtain ⟨y, hyA, hySpec, hyProp⟩ := hy m ⟨hm, hMLe22⟩
+    obtain ⟨u, rfl⟩ := exists_map_eq_of_supported_in_range (algebraMap O K) (IsFractionRing.injective O K) hyProp
     refine ⟨u, hyA, ?_, ?_⟩
     · apply IsFractionRing.injective O K
-      simpa using hMean.1
+      simpa using hySpec.1
     · intro n hn
       apply IsFractionRing.injective O K
-      simpa using hMean.2 n hn
+      simpa using hySpec.2 n hn
   · obtain ⟨u, hu, hum⟩ := ih (m - 2 * g) (by omega) (by omega)
-    obtain ⟨v, hWitness, hvm⟩ := ih (2 * g) (by omega) le_rfl
+    obtain ⟨v, hvMem, hvm⟩ := ih (2 * g) (by omega) le_rfl
     refine ⟨u * v, ?_, ?_⟩
     · rw [← laurent_series_map_apply, map_mul]
-      exact C.ring.mul_mem hu hWitness
+      exact C.ring.mul_mem hu hvMem
     · have := is_monic_pole_mul4 hum hvm
       rwa [Nat.sub_add_cancel (by omega)] at this
 
 theorem residue_reduction_of_mem {g : ℕ} (C : SaturatedFiltration K g) (hg : 0 < g)
     (hy : ∀ j ∈ Set.Icc (2 * g) (4 * g), ∃ y ∈ C.ring, IsMonicPole j y ∧ SupportedIn (algebraMap O K).range y)
     {z : (ResidueField O)⸨X⸩} (hz : z ∈ reductionSubalgebra (O := O) C.ring) (N : ℕ) (hN : 2 * g ≤ N + 1)
-    (hZBound2 : ∀ n < -(N : ℤ), z.coeff n = 0) :
+    (hCoeffZero48 : ∀ n < -(N : ℤ), z.coeff n = 0) :
     ∃ y : O⸨X⸩, y.map (algebraMap O K) ∈ C.ring ∧ y.map (residue O) = z ∧ ∀ n < -(N : ℤ), y.coeff n = 0 := by
   obtain ⟨y₀, hyZeroMem2, rfl⟩ := hz
   suffices H : ∀ (d : ℕ) (y : O⸨X⸩), y.map (algebraMap O K) ∈ C.ring →
@@ -154,15 +154,15 @@ theorem residue_reduction_of_mem {g : ℕ} (C : SaturatedFiltration K g) (hg : 0
     exact ⟨y, hyA, hyr, by simpa using hyStep⟩
   | succ d ih =>
     intro y hyA hyr hyStep
-    obtain ⟨u, hUAux, hum⟩ := exists_integral_monic_pole_of_two_genus_le C hg hy (N + (d + 1)) (by omega)
+    obtain ⟨u, huMem, hum⟩ := exists_integral_monic_pole_of_two_genus_le C hg hy (N + (d + 1)) (by omega)
     have hc : residue O (y.coeff (-((N + (d + 1) : ℕ) : ℤ))) = 0 := by
       have := congrArg (fun w => w.coeff (-((N + (d + 1) : ℕ) : ℤ))) hyr
       simp only [HahnSeries.map_coeff] at this
       rw [this]
-      exact hZBound2 _ (by push_cast; omega)
+      exact hCoeffZero48 _ (by push_cast; omega)
     refine ih (y - HahnSeries.single 0 (y.coeff (-((N + (d + 1) : ℕ) : ℤ))) * u) ?_ ?_ ?_
     · rw [← laurent_series_map_apply, map_sub, map_mul, laurentMap_single_zero, ← algebraMap_eq_single_zero]
-      exact C.ring.sub_mem hyA (C.ring.mul_mem (C.ring.algebraMap_mem _) hUAux)
+      exact C.ring.sub_mem hyA (C.ring.mul_mem (C.ring.algebraMap_mem _) huMem)
     · rw [← laurent_series_map_apply, map_sub, map_mul, laurentMap_single_zero, hc, HahnSeries.single_eq_zero,
         zero_mul, sub_zero]
       exact hyr

@@ -125,8 +125,7 @@ theorem integral_normalization_coeff_bound {g : ℕ} {H : MvPolynomial (Option �
     exact (Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans hn)
 
 theorem eval_two_option_equiv_left2 {K : Type} [CommRing K] (y : σ → K) (x : K) (H : MvPolynomial (Option σ) ℤ) :
-    (optionEquivLeft ℤ σ H).eval₂ ((aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) : MvPolynomial σ ℤ →+* K) x =
-        aeval (fun o : Option σ => o.elim x y) H := by
+    (optionEquivLeft ℤ σ H).eval₂ ((aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) : MvPolynomial σ ℤ →+* K) x = aeval (fun o : Option σ => o.elim x y) H := by
   induction H using MvPolynomial.induction_on with
   | C c => rw [optionEquivLeft_C, Polynomial.eval₂_C]; simp
   | add p q hp hq => rw [map_add, Polynomial.eval₂_add, hp, hq, map_add]
@@ -195,25 +194,25 @@ end ParameterFieldQuotientBound
 
 open ParameterFieldQuotientBound in
 theorem base_quotient_bound_of_root_bound : ParameterQuotientOfMonicRootBound := by
-  intro G G' hL hRoot5 E g x hcard hx hxs
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hxs
+  intro G G' hL hGrowthBound E g x hcard hx hxs
+  obtain ⟨H, hHNeZero, hHBounded, hHEvalZero⟩ := hxs
   have hψ := aeval_base_injective E
   have hP0 : optionEquivLeft ℤ E.τ H ≠ 0 := fun h =>
-    hHNonneg ((optionEquivLeft ℤ E.τ).injective (h.trans (map_zero _).symm))
-  have hPx := (eval_two_option_equiv_left2 E.y x H).trans hHx
-  have hdeg : 1 ≤ (optionEquivLeft ℤ E.τ H).natDegree := by
+    hHNeZero ((optionEquivLeft ℤ E.τ).injective (h.trans (map_zero _).symm))
+  have hPx := (eval_two_option_equiv_left2 E.y x H).trans hHEvalZero
+  have hNatDegreePos : 1 ≤ (optionEquivLeft ℤ E.τ H).natDegree := by
     by_contra h
     have hC := Polynomial.eq_C_of_natDegree_eq_zero (Nat.lt_one_iff.mp (Nat.lt_of_not_le h))
     rw [hC, Polynomial.eval₂_C] at hPx
     exact hP0 (by rw [hC, hψ (hPx.trans (map_zero _).symm), map_zero])
   have ha : aeval E.y (optionEquivLeft ℤ E.τ H).leadingCoeff ≠ 0 := fun h =>
     hP0 (Polynomial.leadingCoeff_eq_zero.mp (hψ (h.trans (map_zero _).symm)))
-  obtain ⟨q, hWitness29, hq⟩ := exists_polynomial_root_of_monic E hx (Polynomial.monic_integralNormalization hP0)
+  obtain ⟨q, hqSpec, hq⟩ := exists_polynomial_root_of_monic E hx (Polynomial.monic_integralNormalization hP0)
     (optionEquivLeft ℤ E.τ H).leadingCoeff
-    ((Polynomial.integralNormalization_eval₂_leadingCoeff_mul hdeg _ x).trans (by rw [hPx, mul_zero]))
-  have hqb := hRoot5 (g + g * g) E.τ _ q (hcard.trans (Nat.le_add_right _ _))
-    (Polynomial.monic_integralNormalization hP0) (integral_normalization_coeff_bound hErrorBound) hWitness29
+    ((Polynomial.integralNormalization_eval₂_leadingCoeff_mul hNatDegreePos _ x).trans (by rw [hPx, mul_zero]))
+  have hqb := hGrowthBound (g + g * g) E.τ _ q (hcard.trans (Nat.le_add_right _ _))
+    (Polynomial.monic_integralNormalization hP0) (integral_normalization_coeff_bound hHBounded) hqSpec
   obtain ⟨hg, hG⟩ := self_and_growth_add_sq_le_lift hL g
-  exact ⟨q, _, bounded_mono93 hqb hG, bounded_mono93 (bounded_coeff_option_equiv_left5 hErrorBound _) hg, ha, hq⟩
+  exact ⟨q, _, bounded_mono93 hqb hG, bounded_mono93 (bounded_coeff_option_equiv_left5 hHBounded _) hg, ha, hq⟩
 
 end ArithmeticCore.V.Vojta.Size2

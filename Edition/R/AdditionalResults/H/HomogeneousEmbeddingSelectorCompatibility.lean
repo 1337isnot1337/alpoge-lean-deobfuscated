@@ -48,7 +48,7 @@ theorem field_extension_compatible_selector (R : EmbeddedBlowupAlgorithm.{u})
       (q : A ⟶ Spec (CommRingCat.of k)), AlgebraicGeometry.Smooth q → IsSimpleNormalCrossings q []) :
     IsFieldExtensionCompatible (R.withEmbeddingSelector C.embeddingData4) := by
   intro k _ _ Y p _ _ _ _ K _ _ _ _ _
-  have hLocallyFiniteType6 : AlgebraicGeometry.LocallyOfFiniteType (baseChangeStructureMap p K) :=
+  have hFiniteType : AlgebraicGeometry.LocallyOfFiniteType (baseChangeStructureMap p K) :=
     locally_finite_type_base_change p K
   have hBaseChangeQC : AlgebraicGeometry.QuasiCompact (baseChangeStructureMap p K) :=
     quasi_compact_base_change p K
@@ -61,10 +61,10 @@ theorem field_extension_compatible_selector (R : EmbeddedBlowupAlgorithm.{u})
   have hsq : IsPullback (baseChangeProjection p K) ((C.embeddingData4 k Y p).baseChangeEmbedding K)
       (C.embeddingData4 k Y p).emb (baseChangeProjection (C.embeddingData4 k Y p).ambientStructureMap K) :=
     (EmbeddingDatum.is_pullback_base_change_embedding (C.embeddingData4 k Y p) K).flip
-  have hFlat3 : AlgebraicGeometry.Flat (baseChangeProjection (C.embeddingData4 k Y p).ambientStructureMap K) :=
+  have hFlat : AlgebraicGeometry.Flat (baseChangeProjection (C.embeddingData4 k Y p).ambientStructureMap K) :=
     inferInstance
-  have hEmbQC : AlgebraicGeometry.QuasiCompact (C.embeddingData4 k Y p).emb := inferInstance
-  have hRestrictQC : AlgebraicGeometry.QuasiCompact ((C.embeddingData4 k Y p).baseChangeEmbedding K) :=
+  have hQuasiCompact : AlgebraicGeometry.QuasiCompact (C.embeddingData4 k Y p).emb := inferInstance
+  have hQuasiCompact2 : AlgebraicGeometry.QuasiCompact ((C.embeddingData4 k Y p).baseChangeEmbedding K) :=
     quasi_compact_of_pullback hsq
   have hKerProperty : SupportContainsNoComponent (Scheme.Hom.ker ((C.embeddingData4 k Y p).baseChangeEmbedding K)) := by
     rw [ker_eq_comap_of_flat_pullback hsq]

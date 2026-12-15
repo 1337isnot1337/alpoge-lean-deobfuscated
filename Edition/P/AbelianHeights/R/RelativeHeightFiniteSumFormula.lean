@@ -60,11 +60,11 @@ public theorem rel_height_formula_holds : relHeightFormula := by
     unfold ImportedTopFormModel.finLogNormSum2
     simp only [hF]
     exact tsum_pos_sub_neg_eq_finsum t ht
-  have hSup4 : ∀ s : L →+* ℂ, ((1 / 2 : ℝ) : EReal) * ENNReal.log (m.archSqNorm2 s) =
+  have hLogHalf : ∀ s : L →+* ℂ, ((1 / 2 : ℝ) : EReal) * ENNReal.log (m.archSqNorm2 s) =
       (((1 / 2 : ℝ) * Real.log (m.archSqNorm2 s).toReal : ℝ) : EReal) := fun s => by
     rw [ENNReal.log_pos_real (hreg s).1.ne' (hreg s).2.ne, ← EReal.coe_mul]
   unfold ImportedTopFormModel.relFaltingsHeight2
-  rw [hDegEq, Finset.sum_congr rfl fun s _ => hSup4 s, ← ereal_coe_finset_sum3, ← EReal.coe_add,
+  rw [hDegEq, Finset.sum_congr rfl fun s _ => hLogHalf s, ← ereal_coe_finset_sum3, ← EReal.coe_add,
     ← EReal.coe_neg]
 
 end ArithmeticCore.AbelianHeights2

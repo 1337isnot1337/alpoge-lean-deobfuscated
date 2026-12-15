@@ -83,7 +83,7 @@ theorem partialShear_add_single3 [DecidableEq ι] (u : ℤ) (c : SignedDigitExpa
       refine if_congr ?_ rfl rfl
       by_cases hb : x.1 = β
       · subst hb
-        have hNonzero : top K τ (G.SignedDigitExpansion.slot x.1) ≠ c x.1 + 1 + x.2 := fun he => hx (by
+        have hTopNe : top K τ (G.SignedDigitExpansion.slot x.1) ≠ c x.1 + 1 + x.2 := fun he => hx (by
           rw [← additionLawsExistIff.hTop13 x (by omega), he, Nat.add_sub_cancel])
         simp only [Pi.add_apply, Pi.single_eq_same]
         omega
@@ -123,16 +123,16 @@ theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hDecomp
       have := hsum
       rw [hsplit] at this
       simpa [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] using this
-    have hcZeroLe : ∀ β', c₀ β' ≤ top K τ (G.SignedDigitExpansion.slot β') := by
+    have hTopGe : ∀ β', c₀ β' ≤ top K τ (G.SignedDigitExpansion.slot β') := by
       intro β'
       by_cases hb : β' = β
       · subst hb; simp only [c₀, Function.update_self]; exact (Nat.sub_le _ _).trans (hle _)
       · simp only [c₀, Function.update_of_ne hb]; exact hle β'
-    have hDigitSucc : c₀ β + 1 = c β := by simp [c₀]; omega
-    have htop : c₀ β + 1 ≤ top K τ (G.SignedDigitExpansion.slot β) := hDigitSucc ▸ hle β
-    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hcZeroLe hSumReduced) (hStepDistLe β (c₀ β) htop)
-    rw [← empty_slot_lift_comp, ← partialShear_add_single3 additionLawsExistIff u c₀ β htop, ← hsplit] at hMapEq
-    convert hMapEq using 1 <;> push_cast <;> ring
+    have hSucc : c₀ β + 1 = c β := by simp [c₀]; omega
+    have htop : c₀ β + 1 ≤ top K τ (G.SignedDigitExpansion.slot β) := hSucc ▸ hle β
+    have hComp38 := hcomp _ _ _ _ _ _ (ih c₀ hTopGe hSumReduced) (hStepDistLe β (c₀ β) htop)
+    rw [← empty_slot_lift_comp, ← partialShear_add_single3 additionLawsExistIff u c₀ β htop, ← hsplit] at hComp38
+    convert hComp38 using 1 <;> push_cast <;> ring
 
 end LayeredContractionConclusion
 
@@ -148,10 +148,10 @@ theorem layered_contraction_reduction : partialShearReduction := by
       _ ≤ K.Q ^ 15 := additionLawsExistIff.card.2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, top K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hMapEq := hasSmallDisplacement_partialShear hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
+  have hComp38 := hasSmallDisplacement_partialShear hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
     (fun β => top K τ (G.SignedDigitExpansion.slot β)) (fun _ => le_rfl) rfl
-  rw [partialTransfer_top_eq_chainPowerSum] at hMapEq
-  exact hmono _ _ _ _ _ hMapEq (mul_le_mul_of_nonneg_right hN' hp)
+  rw [partialTransfer_top_eq_chainPowerSum] at hComp38
+  exact hmono _ _ _ _ _ hComp38 (mul_le_mul_of_nonneg_right hN' hp)
     (mul_le_mul_of_nonneg_right hN' hδ)
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

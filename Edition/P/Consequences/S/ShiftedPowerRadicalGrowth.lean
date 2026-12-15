@@ -17,7 +17,7 @@ theorem shifted_power_radical_lower_of_inequality : ShiftedPowerRadicalLowerOfIn
   intro h a ha b hb δ hδ
   obtain ⟨K, hK⟩ := h δ hδ
   have hb' : 0 < |(b : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hb)
-  have hA7 : (1 : ℝ) ≤ a := by exact_mod_cast (by omega : 1 ≤ a)
+  have hOneLeA : (1 : ℝ) ≤ a := by exact_mod_cast (by omega : 1 ≤ a)
   have hK1 : 0 < max K 1 := lt_max_of_lt_right one_pos
   have hD : 0 < max K 1 * |(b : ℝ)| * ((a : ℝ) * |(b : ℝ)|) ^ (1 + δ) := by positivity
   refine ⟨(max K 1 * |(b : ℝ)| * ((a : ℝ) * |(b : ℝ)|) ^ (1 + δ)) ^ (-(1 + δ)⁻¹),
@@ -36,9 +36,9 @@ theorem shifted_power_radical_lower_of_inequality : ShiftedPowerRadicalLowerOfIn
   rw [← Real.rpow_le_rpow_iff (by positivity) hr hδ1, Real.mul_rpow (by positivity) (by positivity),
     ← Real.rpow_mul hD.le, ← Real.rpow_mul (by positivity),
     show -(1 + δ)⁻¹ * (1 + δ) = -1 by field_simp, Real.rpow_neg_one, inv_mul_le_iff₀ hD]
-  have hnNonneg : (0 : ℝ) ≤ n * δ ^ 2 := by positivity
+  have hNDeltaNonneg : (0 : ℝ) ≤ n * δ ^ 2 := by positivity
   calc (a : ℝ) ^ ((n : ℝ) * (1 - δ) * (1 + δ)) ≤ (a : ℝ) ^ (n : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le hA7 (by nlinarith)
+        Real.rpow_le_rpow_of_exponent_le hOneLeA (by nlinarith)
     _ = (a : ℝ) ^ n := Real.rpow_natCast _ _
     _ ≤ _ := key
 

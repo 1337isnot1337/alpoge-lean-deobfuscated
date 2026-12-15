@@ -82,10 +82,10 @@ theorem log_derivative_mem_constant_span (hCK : StableDerivationsAndConstants) (
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   set K := IntermediateField.adjoin S.E (Set.range ξ) with hKEq
-  have hVG := (hCK S.k S.r S.ι S.ρ S.homogeneous S.ω S.spanning S.closed S.E K o (adjoinCoords S ξ)
+  have hCK2 := (hCK S.k S.r S.ι S.ρ S.homogeneous S.ω S.spanning S.closed S.E K o (adjoinCoords S ξ)
     (in_chart_restrict_coordinates S ho) (adjoin_restrict_coordinates_eq_top S ξ)).1
-  obtain ⟨m, f, hf⟩ := hVG
-  refine ⟨m, f, fun j => ?_, fun D hD hVanish2 => ?_⟩
+  obtain ⟨m, f, hf⟩ := hCK2
+  refine ⟨m, f, fun j => ?_, fun D hD hDVanish => ?_⟩
   · obtain ⟨D', -, hD'⟩ := (hf fun a => algebraMap S.E K (f j a)).2
       (Submodule.subset_span ⟨j, rfl⟩)
     obtain ⟨D, hD⟩ := FieldDerivations.exists_derivation_extension (K := Ω) D'
@@ -97,30 +97,30 @@ theorem log_derivative_mem_constant_span (hCK : StableDerivationsAndConstants) (
     have hwe : ∀ s a, ((S.ω.value2 a o (adjoinCoords S ξ) (restrict2 S (basisDerivation s) (hDs s).1) : K) : Ω) = e s a :=
       fun s a => (coe_value_restrict_coordinates S (basisDerivation s) _ (fun _ => rfl) a o).trans
         ((log_derivative_eq_chart_value S hP ho (basisDerivation s) a).symm.trans (congrFun (hDs s).2 a))
-    have hRestrict10 : PreservesFormImage (fun (D : Derivation S.E K K) a => S.ω.value2 a o (adjoinCoords S ξ) D) D' := by
+    have hDerivRel : PreservesFormImage (fun (D : Derivation S.E K K) a => S.ω.value2 a o (adjoinCoords S ξ) D) D' := by
       intro U
       obtain ⟨U', hU'⟩ := FieldDerivations.exists_derivation_extension (K := Ω) U
-      have hUProp : ∀ b, ((D' (S.ω.value2 b o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P b) := by
+      have hDerivEq : ∀ b, ((D' (S.ω.value2 b o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P b) := by
         intro b
         rw [coe_restrict_derivation_apply, coe_value_restrict_coordinates S U' U (fun x => (hU' x).symm) b o, log_derivative_eq_chart_value S hP ho]
       refine ⟨∑ s, D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (basisDerivation s) (hDs s).1, funext fun a => ?_⟩
-      have hLin2 := congrFun (map_sum (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o (adjoinCoords S ξ))
+      have hMapSum := congrFun (map_sum (ExactFormsToStableDerivations.logFormLinearMap (E := S.E) S.ω o (adjoinCoords S ξ))
         (fun s => D' (S.ω.value2 (σ s) o (adjoinCoords S ξ) U) • restrict2 S (basisDerivation s) (hDs s).1) Finset.univ) a
       simp only [map_smul, ExactFormsToStableDerivations.log_form_linear_map_apply, Finset.sum_apply, Pi.smul_apply,
-        smul_eq_mul] at hLin2
-      have homogeneous_eq_span_variable_pow := congrFun (hSpanExpansion U') a
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at homogeneous_eq_span_variable_pow
+        smul_eq_mul] at hMapSum
+      have hCoord := congrFun (hSpanExpansion U') a
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hCoord
       apply Subtype.ext
-      calc ((D' (S.ω.value2 a o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P a) := hUProp a
-        _ = D (∑ s, S.logDerivative U' P (σ s) * e s a) := by rw [homogeneous_eq_span_variable_pow]
+      calc ((D' (S.ω.value2 a o (adjoinCoords S ξ) U) : K) : Ω) = D (S.logDerivative U' P a) := hDerivEq a
+        _ = D (∑ s, S.logDerivative U' P (σ s) * e s a) := by rw [hCoord]
         _ = ∑ s, D (S.logDerivative U' P (σ s)) * e s a := by
-          simp [map_sum, Derivation.leibniz, hVanish2, mul_comm]
+          simp [map_sum, Derivation.leibniz, hDVanish, mul_comm]
         _ = _ := by
           beta_reduce
-          rw [hLin2, IntermediateField.coe_sum]
+          rw [hMapSum, IntermediateField.coe_sum]
           refine Finset.sum_congr rfl fun s _ => ?_
-          rw [IntermediateField.coe_mul, hUProp, hwe]
-    have hmem := (hf fun a => S.ω.value2 a o (adjoinCoords S ξ) D').1 ⟨D', hRestrict10, rfl⟩
+          rw [IntermediateField.coe_mul, hDerivEq, hwe]
+    have hmem := (hf fun a => S.ω.value2 a o (adjoinCoords S ξ) D').1 ⟨D', hDerivRel, rfl⟩
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1 hmem
     refine (Submodule.mem_span_range_iff_exists_fun Ω).2 ⟨fun j => (c j : Ω), funext fun a => ?_⟩
     have hca := congrArg (fun v : Fin S.ω.g → K => (v a : Ω)) hc

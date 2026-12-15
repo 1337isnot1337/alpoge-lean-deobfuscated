@@ -21,8 +21,8 @@ theorem exists_submatrix_det_ne_zero_of_rank [Fintype ι] [Fintype β] [Decidabl
     (hA : A.rank = Fintype.card β) : ∃ f : β → ι, (A.submatrix f id).det ≠ 0 := by
   have htop : Submodule.span F (Set.range A.row) = ⊤ := Submodule.eq_top_of_finrank_eq (by
     rw [← rank_eq_finrank_span_row, hA, Module.finrank_fintype_fun_eq_card])
-  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' F A.row
-  let b : Basis κ F (β → F) := Basis.mk hli (hSpan.trans htop).ge
+  obtain ⟨κ, a, -, hSpanEq, hli⟩ := exists_linearIndependent' F A.row
+  let b : Basis κ F (β → F) := Basis.mk hli (hSpanEq.trans htop).ge
   let e : κ ≃ β := b.indexEquiv (Pi.basisFun F β)
   refine ⟨a ∘ e.symm, ?_⟩
   have hLinIndep : LinearIndependent F fun i => (A.submatrix (a ∘ e.symm) id) i :=
@@ -45,11 +45,11 @@ theorem mul_inv_apply_eq_updateRow_det [Fintype β] [DecidableEq β] (A : Matrix
 theorem cramer_entry_le_one_of_max_minor [Fintype β] [DecidableEq β] (w : AbsoluteValue F ℝ) (A : Matrix ι β F) (f : β → ι)
     (hmax : ∀ g : β → ι, w (A.submatrix g id).det ≤ w (A.submatrix f id).det)
     (hNonzero : (A.submatrix f id).det ≠ 0) (i : ι) (j : β) : w ((A * (A.submatrix f id)⁻¹) i j) ≤ 1 := by
-  have hInd2 : (A.submatrix f id).updateRow j (A i) = A.submatrix (Function.update f j i) id := by
+  have hUpdateRow : (A.submatrix f id).updateRow j (A i) = A.submatrix (Function.update f j i) id := by
     ext k l
     simp only [updateRow_apply, submatrix_apply, Function.update_apply, id_eq]
     split_ifs <;> rfl
-  rw [mul_inv_apply_eq_updateRow_det, map_div₀, hInd2, div_le_one (w.pos hNonzero)]
+  rw [mul_inv_apply_eq_updateRow_det, map_div₀, hUpdateRow, div_le_one (w.pos hNonzero)]
   exact hmax _
 
 end MaximalMinorFactorization

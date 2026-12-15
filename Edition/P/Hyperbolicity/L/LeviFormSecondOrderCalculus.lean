@@ -43,14 +43,14 @@ theorem second_deriv_nonneg_of_isLocalMin {w : E → ℝ} {y : E} (hw : ContDiff
   rw [not_le] at hneg
   obtain ⟨A, hA⟩ : ∃ A, fderiv ℝ (fderiv ℝ w) y e e = A := ⟨_, rfl⟩
   rw [hA] at hneg
-  have hSAux : Tendsto (fun s : ℝ => y + s • e) (𝓝 0) (𝓝 y) := by
+  have hTendsto : Tendsto (fun s : ℝ => y + s • e) (𝓝 0) (𝓝 y) := by
     have : Continuous fun s : ℝ => y + s • e := continuous_const.add (continuous_id.smul continuous_const)
     simpa using this.tendsto 0
   have hLineDeriv2 : ∀ s : ℝ, HasDerivAt (fun s : ℝ => y + s • e) e s := fun s => by
     simpa using ((hasDerivAt_id s).smul_const e).const_add y
   have hderiv : ∀ᶠ s in 𝓝 (0 : ℝ), HasDerivAt (fun s : ℝ => w (y + s • e) - A / 4 * s ^ 2)
       (fderiv ℝ w (y + s • e) e - A / 4 * (2 * s)) s := by
-    filter_upwards [hSAux.eventually (eventually_differentiableAt_of_contDiffAt_two hw)] with s hs
+    filter_upwards [hTendsto.eventually (eventually_differentiableAt_of_contDiffAt_two hw)] with s hs
     have h1 : HasDerivAt (fun s : ℝ => w (y + s • e)) (fderiv ℝ w (y + s • e) e) s :=
       hs.hasFDerivAt.comp_hasDerivAt s (hLineDeriv2 s)
     have h2 : HasDerivAt (fun s : ℝ => A / 4 * s ^ 2) (A / 4 * (2 * s)) s := by
@@ -64,25 +64,25 @@ theorem second_deriv_nonneg_of_isLocalMin {w : E → ℝ} {y : E} (hw : ContDiff
   have h3 : HasDerivAt (fun s : ℝ => fderiv ℝ w (y + s • e) e) A 0 := by
     have h3a : HasDerivAt (fun s : ℝ => fderiv ℝ w (y + s • e)) (fderiv ℝ (fderiv ℝ w) y e) 0 :=
       hF.comp_hasDerivAt (0 : ℝ) (hLineDeriv2 0)
-    have hEstimate5 := (ContinuousLinearMap.apply ℝ ℝ e).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h3a
+    have hDerivComp := (ContinuousLinearMap.apply ℝ ℝ e).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h3a
     rw [← hA]
-    exact hEstimate5
+    exact hDerivComp
   have h4 : HasDerivAt (fun s : ℝ => A / 4 * (2 * s)) (A / 2) 0 := by
     have := ((hasDerivAt_id (0 : ℝ)).const_mul 2).const_mul (A / 4)
     convert this using 1 <;> first | rfl | ring
-  have hBoundD : deriv (deriv fun s : ℝ => w (y + s • e) - A / 4 * s ^ 2) 0 = A - A / 2 := by
+  have hSecondDeriv : deriv (deriv fun s : ℝ => w (y + s • e) - A / 4 * s ^ 2) 0 = A - A / 2 := by
     have heq : deriv (fun s : ℝ => w (y + s • e) - A / 4 * s ^ 2) =ᶠ[𝓝 0]
         fun s => fderiv ℝ w (y + s • e) e - A / 4 * (2 * s) :=
       hderiv.mono fun s hs => hs.deriv
     rw [heq.deriv_eq]
     exact (h3.sub h4).deriv
   have hmax : IsLocalMax (fun s : ℝ => w (y + s • e) - A / 4 * s ^ 2) 0 :=
-    isLocalMax_of_deriv_deriv_neg (by rw [hBoundD]; linarith) hD1 hderiv.self_of_nhds.continuousAt
-  have hMinAlong : ∀ᶠ s in 𝓝 (0 : ℝ), w y ≤ w (y + s • e) := hSAux.eventually hLocalMin3
-  obtain ⟨s, ⟨hs1, hSqrtLe4⟩, hs0⟩ :=
-    (((hmax.and hMinAlong).filter_mono nhdsWithin_le_nhds).and
+    isLocalMax_of_deriv_deriv_neg (by rw [hSecondDeriv]; linarith) hD1 hderiv.self_of_nhds.continuousAt
+  have hEventuallyGe : ∀ᶠ s in 𝓝 (0 : ℝ), w y ≤ w (y + s • e) := hTendsto.eventually hLocalMin3
+  obtain ⟨s, ⟨hs1, hs2⟩, hs0⟩ :=
+    (((hmax.and hEventuallyGe).filter_mono nhdsWithin_le_nhds).and
       (self_mem_nhdsWithin : {(0 : ℝ)}ᶜ ∈ 𝓝[≠] (0 : ℝ))).exists
-  have hsPos : s ≠ 0 := hs0
+  have hsNe : s ≠ 0 := hs0
   have hpos : 0 < s ^ 2 := by positivity
   simp only [zero_smul, add_zero] at hs1
   nlinarith
@@ -121,9 +121,9 @@ theorem abs_levi_comp_clm_le {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ 
           mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm₂ _ _ _) (norm_nonneg _)
       _ = ‖L‖ * ‖fderiv ℝ (fderiv ℝ f) y‖ * ‖u‖ ^ 2 := by ring
   have hI : ‖(I • v : E)‖ = ‖v‖ := by rw [norm_smul, Complex.norm_I, one_mul]
-  have hWitness := hb v
-  have hIndicator := hb (I • v)
-  rw [hI] at hIndicator
+  have hbV := hb v
+  have hbIV := hb (I • v)
+  rw [hI] at hbIV
   unfold leviForm2
   rw [key, key, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
   have hK : 0 ≤ ‖L‖ * ‖fderiv ℝ (fderiv ℝ f) y‖ * ‖v‖ ^ 2 := by positivity

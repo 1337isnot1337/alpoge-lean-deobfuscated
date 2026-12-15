@@ -53,14 +53,14 @@ theorem is_fraction_ring_polynomial_adjoin (hx : Transcendental F x) : IsFractio
     (faithfulSMul_iff_algebraMap_injective _ _).mpr (injective_algebra_map_polynomial_adjoin O x hx)
   refine IsFractionRing.of_field _ _ fun w => ?_
   obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff (F := F) (α := x) (w : K)).mp w.2
-  obtain ⟨b1, hb1, h1⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) r
-  obtain ⟨b2, hb2, h2⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) s
-  refine ⟨C b2 * IsLocalization.integerNormalization (nonZeroDivisors O) r,
-    C b1 * IsLocalization.integerNormalization (nonZeroDivisors O) s, ?_⟩
+  obtain ⟨denomR, hb1, h1⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) r
+  obtain ⟨denomS, hb2, h2⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors O) s
+  refine ⟨C denomS * IsLocalization.integerNormalization (nonZeroDivisors O) r,
+    C denomR * IsLocalization.integerNormalization (nonZeroDivisors O) s, ?_⟩
   apply Subtype.val_injective
   have e : ∀ t : O[X], aeval x t = aeval x (t.map (algebraMap O F)) :=
     fun t => (aeval_map_algebraMap F x t).symm
-  have hNonzero : ∀ b ∈ nonZeroDivisors O, algebraMap F K (algebraMap O F b) ≠ 0 := by
+  have hDenomNeZero : ∀ b ∈ nonZeroDivisors O, algebraMap F K (algebraMap O F b) ≠ 0 := by
     intro b hb
     rw [map_ne_zero_iff _ (algebraMap F K).injective,
       map_ne_zero_iff _ (IsFractionRing.injective O F)]
@@ -69,12 +69,12 @@ theorem is_fraction_ring_polynomial_adjoin (hx : Transcendental F x) : IsFractio
   simp only [map_mul, aeval_C]
   rw [e (IsLocalization.integerNormalization _ r), e (IsLocalization.integerNormalization _ s),
     h1, h2, hrs]
-  rw [← algebraMap_smul F b1 r, ← algebraMap_smul F b2 s, map_smul, map_smul,
+  rw [← algebraMap_smul F denomR r, ← algebraMap_smul F denomS s, map_smul, map_smul,
     Algebra.smul_def, Algebra.smul_def]
   simp only [IsScalarTower.algebraMap_apply O F K]
   rw [show ∀ u v A B : K, u * (v * A) / (v * (u * B)) = (u * v) * A / ((u * v) * B) by
     intros; ring_nf]
-  rw [mul_div_mul_left _ _ (mul_ne_zero (hNonzero b2 hb2) (hNonzero b1 hb1))]
+  rw [mul_div_mul_left _ _ (mul_ne_zero (hDenomNeZero denomS hb2) (hDenomNeZero denomR hb1))]
 
 theorem curve_coordinates_integral_over_x {z : K} (hz : z ∈ integralClosureAdjoin O x) : letI := polynomialAlgebraViaAdjoin O x; IsIntegral O[X] z := by
   letI := polynomialAlgebraViaAdjoin O x
@@ -108,7 +108,7 @@ theorem exists_eq_add_mul_of_sq_mem_adjoin {y : K} (hxy : F⟮x, y⟯ = ⊤) (c 
   rw [← mem_toSubalgebra, adjoin_simple_toSubalgebra_of_isAlgebraic hy.isAlgebraic,
     Algebra.adjoin_singleton_eq_range_aeval] at hz
   obtain ⟨f, rfl⟩ := hz
-  have hdeg : (f %ₘ (Polynomial.X ^ 2 - C c)).natDegree < 2 := by
+  have hDegree41 : (f %ₘ (Polynomial.X ^ 2 - C c)).natDegree < 2 := by
     have := natDegree_modByMonic_lt f hg (by
       intro h; have := congrArg natDegree h; simp [natDegree_X_pow_sub_C] at this)
     rwa [natDegree_X_pow_sub_C] at this
@@ -117,7 +117,7 @@ theorem exists_eq_add_mul_of_sq_mem_adjoin {y : K} (hxy : F⟮x, y⟯ = ⊤) (c 
     conv_lhs => rw [← modByMonic_add_div f (Polynomial.X ^ 2 - C c)]
     simp only [map_add, map_mul, hgy, zero_mul, add_zero]
   show aeval y f = _
-  rw [e, aeval_eq_sum_range' hdeg]
+  rw [e, aeval_eq_sum_range' hDegree41]
   simp [Finset.sum_range_succ, Algebra.smul_def]
 
 
@@ -139,14 +139,14 @@ theorem conj (hx : Transcendental F x) (h2 : IsUnit (2 : O)) {y z : K} (hyL : y 
       with hgDef
     have hgm : g.Monic := by rw [hgDef]; monicity!
     have hgd : g.natDegree = 2 := by rw [hgDef]; compute_degree!
-    have hzSpec3 : aeval z g = 0 := by
+    have hgEval : aeval z g = 0 := by
       rw [hgDef]
       have two : ((2 : F⟮x⟯) : K) = 2 := map_ofNat (algebraMap F⟮x⟯ K) 2
       simp only [map_add, map_sub, map_mul, map_pow, aeval_X, aeval_C,
         IntermediateField.algebraMap_apply, two]
       rw [hzEq2]
       linear_combination (q : K) ^ 2 * hc
-    have hzi : IsIntegral F⟮x⟯ z := ⟨g, hgm, by simpa [aeval_def] using hzSpec3⟩
+    have hzi : IsIntegral F⟮x⟯ z := ⟨g, hgm, by simpa [aeval_def] using hgEval⟩
     have hnot : z ∉ (algebraMap F⟮x⟯ K).range := by
       rintro ⟨w, hw⟩
       apply hyL
@@ -159,27 +159,27 @@ theorem conj (hx : Transcendental F x) (h2 : IsUnit (2 : O)) {y z : K} (hyL : y 
         ring
       rw [hy]
       exact SetLike.coe_mem _
-    have hdeg : 2 ≤ (minpoly F⟮x⟯ z).natDegree := by
+    have hDegree41 : 2 ≤ (minpoly F⟮x⟯ z).natDegree := by
       have h1 := minpoly.natDegree_pos hzi
-      have hFirst : (minpoly F⟮x⟯ z).natDegree ≠ 1 :=
+      have hDegNeOne : (minpoly F⟮x⟯ z).natDegree ≠ 1 :=
         fun h => hnot (minpoly.natDegree_eq_one_iff.mp h)
       omega
-    have hMin2 : g = minpoly F⟮x⟯ z :=
-      eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hzi) hgm (minpoly.dvd _ _ hzSpec3)
-        (by rw [hgd]; exact hdeg)
-    have hMapEq12 := minpoly.isIntegrallyClosed_eq_field_fractions' F⟮x⟯ hz
-    rw [← hMin2] at hMapEq12
-    have c1 := congrArg (fun f => f.coeff 1) hMapEq12
-    have c0 := congrArg (fun f => f.coeff 0) hMapEq12
+    have hgMinpoly : g = minpoly F⟮x⟯ z :=
+      eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hzi) hgm (minpoly.dvd _ _ hgEval)
+        (by rw [hgd]; exact hDegree41)
+    have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' F⟮x⟯ hz
+    rw [← hgMinpoly] at hMinpolyEq
+    have c1 := congrArg (fun f => f.coeff 1) hMinpolyEq
+    have c0 := congrArg (fun f => f.coeff 0) hMinpolyEq
     simp only [hgDef, coeff_map, coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow, coeff_X,
       coeff_C, coeff_X_one] at c1 c0
     norm_num at c1 c0
     have h2' : IsUnit (2 : O[X]) := by
       have h := h2.map (C : O →+* O[X])
       rwa [map_ofNat] at h
-    obtain ⟨v, hWitness⟩ := h2'.exists_left_inv
+    obtain ⟨v, hLeftInv⟩ := h2'.exists_left_inv
     have hv' : algebraMap O[X] F⟮x⟯ v * 2 = 1 := by
-      have h := congrArg (algebraMap O[X] F⟮x⟯) hWitness
+      have h := congrArg (algebraMap O[X] F⟮x⟯) hLeftInv
       rwa [map_mul, map_ofNat, map_one] at h
     refine ⟨⟨-(v * (minpoly O[X] z).coeff 1), ?_⟩, ⟨(minpoly O[X] z).coeff 0, ?_⟩⟩
     · rw [map_neg, map_mul]
@@ -192,9 +192,9 @@ theorem exists_lift_of_sq_mul_squarefree {A L : Type} [CommRing A] [IsDomain A] 
     [Field L] [Algebra A L] [IsFractionRing A L] {a s : A} (ha : Squarefree a) {q : L}
     (h : q ^ 2 * algebraMap A L a = algebraMap A L s) : ∃ Q, algebraMap A L Q = q := by
   have key := IsFractionRing.mk'_num_den' A q
-  have hdNonneg : algebraMap A L (IsFractionRing.den A q) ≠ 0 :=
+  have hDenNe : algebraMap A L (IsFractionRing.den A q) ≠ 0 :=
     IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (IsFractionRing.den A q).2
-  rw [← key, div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hdNonneg)] at h
+  rw [← key, div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero _ hDenNe)] at h
   have h' : IsFractionRing.num A q ^ 2 * a = s * (IsFractionRing.den A q : A) ^ 2 :=
     IsFractionRing.injective A L (by simpa [map_mul, map_pow] using h)
   have hdvd : (IsFractionRing.den A q : A) ^ 2 ∣ IsFractionRing.num A q ^ 2 * a :=
@@ -218,20 +218,20 @@ theorem hyperelliptic_integral_closure : ClosureDescriptionInput := by
     have hzi := hyperelliptic_integral_closure.curve_coordinates_integral_over_x O x hz
     obtain ⟨p, q, hpq⟩ := hyperelliptic_integral_closure.exists_eq_add_mul_of_sq_mem_adjoin x hxy _ hc z
     obtain ⟨⟨P, hP⟩, N, hN⟩ := hyperelliptic_integral_closure.conj O x hx h2 hyL _ p q hc hzi hpq
-    have hSqrtNonneg : q ^ 2 * algebraMap O[X] F⟮x⟯ a = algebraMap O[X] F⟮x⟯ (P ^ 2 - N) := by
+    have hSqEq : q ^ 2 * algebraMap O[X] F⟮x⟯ a = algebraMap O[X] F⟮x⟯ (P ^ 2 - N) := by
       rw [map_sub, map_pow, hP, hN]; ring
-    obtain ⟨Q, hQ⟩ := exists_lift_of_sq_mul_squarefree hsq hSqrtNonneg
+    obtain ⟨Q, hQ⟩ := exists_lift_of_sq_mul_squarefree hsq hSqEq
     refine ⟨P, Q, ?_⟩
     rw [hpq, ← hP, ← hQ, hyperelliptic_integral_closure.coe_algebraMap_adjoin_eq_aeval, hyperelliptic_integral_closure.coe_algebraMap_adjoin_eq_aeval]
   · rintro ⟨p, q, rfl⟩
-    have hBounds2 : ∀ r : O[X], aeval x r ∈ Algebra.adjoin O {x} := fun r => by
+    have hAdjoin : ∀ r : O[X], aeval x r ∈ Algebra.adjoin O {x} := fun r => by
       rw [Algebra.adjoin_singleton_eq_range_aeval]; exact ⟨r, rfl⟩
     have hmem : ∀ r : O[X], aeval x r ∈ integralClosureAdjoin O x := fun r => by
       show IsIntegral (Algebra.adjoin O {x}) (aeval x r)
-      exact isIntegral_algebraMap (x := (⟨aeval x r, hBounds2 r⟩ : Algebra.adjoin O {x}))
+      exact isIntegral_algebraMap (x := (⟨aeval x r, hAdjoin r⟩ : Algebra.adjoin O {x}))
     have hyc : y ∈ integralClosureAdjoin O x := by
       show IsIntegral (Algebra.adjoin O {x}) y
-      refine ⟨Polynomial.X ^ 2 - C ⟨aeval x a, hBounds2 a⟩, monic_X_pow_sub_C _ two_ne_zero, ?_⟩
+      refine ⟨Polynomial.X ^ 2 - C ⟨aeval x a, hAdjoin a⟩, monic_X_pow_sub_C _ two_ne_zero, ?_⟩
       simp [ha]
     exact (integralClosureAdjoin O x).add_mem (hmem p) ((integralClosureAdjoin O x).mul_mem (hmem q) hyc)
 

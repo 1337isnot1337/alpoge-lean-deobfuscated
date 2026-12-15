@@ -76,28 +76,28 @@ theorem chart2 (hB : GoodReductionData) {F K : Type} [Field F] [NumberField F] [
       (∀ χ : embeddingsOver K σ, χ.1 t ∈ U → χ.1 y ∈ V → χ.1 y = yFun (χ.1 t) ∧
         χ.1 u = uFun (χ.1 t) ∧ χ.1 d = deriv uFun (χ.1 t) ∧ χ.1 s = fs (χ.1 t)) ∧
       ∀ z ∈ U, z ∈ generic2 σ → ∃ χ : embeddingsOver K σ, χ.1 t = z ∧ χ.1 y ∈ V := by
-  obtain ⟨hNeg, halfSupportIntegral, f1, hStepLe2, hV1, htLower, hy1, hf1, h1, e1⟩ := hB F K hK σ t y y dy χ₀ ht hAdjoinTop27 hy
-  obtain ⟨hSq2, hTransformEq, f2, hScaledSum4, hV2, hSq, hy2, hf2, h2, -⟩ := hB F K hK σ t y u d χ₀ ht hAdjoinTop27 hu
-  obtain ⟨ScaledFormElimination, ChartMaximality, hCombined3, hJoint3, hV3, hCube2, hCubeBound3, hDerivEq9, h3, -⟩ := hB F K hK σ t y s ds χ₀ ht hAdjoinTop27 hs
-  have hdNonneg : deriv f2 (χ₀.1 t) ≠ 0 := by
-    rw [← (h2 χ₀ hSq hy2).2]
+  obtain ⟨val1, hHalfSupport, f1, hStepLe, hV1, hSeparation, hy1, hf1, h1, e1⟩ := hB F K hK σ t y y dy χ₀ ht hAdjoinTop27 hy
+  obtain ⟨val2, hSInteger, f2, hDoubleBound, hV2, hAllPlaces, hy2, hf2, h2, -⟩ := hB F K hK σ t y u d χ₀ ht hAdjoinTop27 hu
+  obtain ⟨val3, hMaximal, hFactorialLe, hJoint, hV3, hCoeffHeight, hCubeBound, hDerivEq, h3, -⟩ := hB F K hK σ t y s ds χ₀ ht hAdjoinTop27 hs
+  have hDerivNe : deriv f2 (χ₀.1 t) ≠ 0 := by
+    rw [← (h2 χ₀ hAllPlaces hy2).2]
     exact (map_ne_zero_iff _ χ₀.1.injective).2 hd
-  have hstrict := (hf2.analyticAt (hScaledSum4.mem_nhds hSq)).hasStrictDerivAt
-  obtain ⟨W, hWRange, hOpenW, hWAux2⟩ := mem_nhds_iff.1 (hstrict.eventually_left_inverse hdNonneg)
-  have hV : IsOpen (halfSupportIntegral ∩ hTransformEq ∩ ChartMaximality) := (hV1.inter hV2).inter hV3
-  have hUo : IsOpen (hNeg ∩ f1 ⁻¹' (halfSupportIntegral ∩ hTransformEq ∩ ChartMaximality) ∩ hSq2 ∩ ScaledFormElimination ∩ W) :=
-    (((hf1.continuousOn.isOpen_inter_preimage hStepLe2 hV).inter hScaledSum4).inter hJoint3).inter hOpenW
-  have hFixedEq : f1 (χ₀.1 t) = χ₀.1 y := (h1 χ₀ htLower hy1).1.symm
-  refine ⟨hNeg ∩ f1 ⁻¹' (halfSupportIntegral ∩ hTransformEq ∩ ChartMaximality) ∩ hSq2 ∩ ScaledFormElimination ∩ W, halfSupportIntegral ∩ hTransformEq ∩ ChartMaximality, f1, f2, hCombined3, hUo, hV,
-    ⟨⟨⟨⟨htLower, ?_⟩, hSq⟩, hCube2⟩, hWAux2⟩, ⟨⟨hy1, hy2⟩, hCubeBound3⟩,
+  have hstrict := (hf2.analyticAt (hDoubleBound.mem_nhds hAllPlaces)).hasStrictDerivAt
+  obtain ⟨W, hWRange, hOpenW, hWMem⟩ := mem_nhds_iff.1 (hstrict.eventually_left_inverse hDerivNe)
+  have hV : IsOpen (hHalfSupport ∩ hSInteger ∩ hMaximal) := (hV1.inter hV2).inter hV3
+  have hUo : IsOpen (val1 ∩ f1 ⁻¹' (hHalfSupport ∩ hSInteger ∩ hMaximal) ∩ val2 ∩ val3 ∩ W) :=
+    (((hf1.continuousOn.isOpen_inter_preimage hStepLe hV).inter hDoubleBound).inter hJoint).inter hOpenW
+  have hFixedEq : f1 (χ₀.1 t) = χ₀.1 y := (h1 χ₀ hSeparation hy1).1.symm
+  refine ⟨val1 ∩ f1 ⁻¹' (hHalfSupport ∩ hSInteger ∩ hMaximal) ∩ val2 ∩ val3 ∩ W, hHalfSupport ∩ hSInteger ∩ hMaximal, f1, f2, hFactorialLe, hUo, hV,
+    ⟨⟨⟨⟨hSeparation, ?_⟩, hAllPlaces⟩, hCoeffHeight⟩, hWMem⟩, ⟨⟨hy1, hy2⟩, hCubeBound⟩,
     hf1.continuousOn.mono fun z hz => hz.1.1.1.1, hf2.mono fun z hz => hz.1.1.2,
-    hDerivEq9.continuousOn.mono fun z hz => hz.1.2, ?_, ?_, ?_⟩
-  · show f1 (χ₀.1 t) ∈ halfSupportIntegral ∩ hTransformEq ∩ ChartMaximality
+    hDerivEq.continuousOn.mono fun z hz => hz.1.2, ?_, ?_, ?_⟩
+  · show f1 (χ₀.1 t) ∈ hHalfSupport ∩ hSInteger ∩ hMaximal
     rw [hFixedEq]
-    exact ⟨⟨hy1, hy2⟩, hCubeBound3⟩
+    exact ⟨⟨hy1, hy2⟩, hCubeBound⟩
   · intro a ha b hb hab
-    have hA : hstrict.localInverse f2 _ _ hdNonneg (f2 a) = a := hWRange ha.2
-    have hB' : hstrict.localInverse f2 _ _ hdNonneg (f2 b) = b := hWRange hb.2
+    have hA : hstrict.localInverse f2 _ _ hDerivNe (f2 a) = a := hWRange ha.2
+    have hB' : hstrict.localInverse f2 _ _ hDerivNe (f2 b) = b := hWRange hb.2
     rw [← hA, hab, hB']
   · intro χ hChiMem4 hChiY
     exact ⟨(h1 χ hChiMem4.1.1.1.1 hChiY.1.1).1, (h2 χ hChiMem4.1.1.2 hChiY.1.2).1,
@@ -139,19 +139,19 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
       fun n => ⟨MeasurableSet.empty, Set.injOn_empty _, continuousOn_empty _,
         continuousOn_empty _, fun z hz => (Set.notMem_empty _ hz).elim⟩, fun χ => hE.elim χ⟩
   rw [not_isEmpty_iff] at hE
-  obtain ⟨T, hCountBound, hTU⟩ := TopologicalSpace.isOpen_iUnion_countable (fun χ₀ => U χ₀ ×ˢ V χ₀)
+  obtain ⟨T, hTCount, hTU⟩ := TopologicalSpace.isOpen_iUnion_countable (fun χ₀ => U χ₀ ×ˢ V χ₀)
     fun χ₀ => (hUo χ₀).prod (hVo χ₀)
   have hcov : ∀ χ : embeddingsOver K σ, ∃ χ₀ ∈ T, χ.1 t ∈ U χ₀ ∧ χ.1 y ∈ V χ₀ := by
     intro χ
     have h : (χ.1 t, χ.1 y) ∈ ⋃ χ₀, U χ₀ ×ˢ V χ₀ := Set.mem_iUnion.2 ⟨χ, htU χ, hyV χ⟩
     rw [← hTU] at h
-    obtain ⟨i, hiAux2, hi⟩ := Set.mem_iUnion₂.1 h
-    exact ⟨i, hiAux2, hi.1, hi.2⟩
-  have hTNeZero : T.Nonempty := by
+    obtain ⟨i, hiT, hi⟩ := Set.mem_iUnion₂.1 h
+    exact ⟨i, hiT, hi.1, hi.2⟩
+  have hTNonempty : T.Nonempty := by
     obtain ⟨χ⟩ := hE
     obtain ⟨χ₀, h, -⟩ := hcov χ
     exact ⟨χ₀, h⟩
-  obtain ⟨g, hg⟩ := hCountBound.exists_eq_range hTNeZero
+  obtain ⟨g, hg⟩ := hTCount.exists_eq_range hTNonempty
   have hcov' : ∀ χ : embeddingsOver K σ, ∃ n, χ.1 t ∈ U (g n) ∧ χ.1 y ∈ V (g n) := by
     intro χ
     obtain ⟨χ₀, hT, h⟩ := hcov χ
@@ -187,7 +187,7 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
         have hc := Classical.choose_spec (hex (g n) z hz.1 hz.2.1)
         set χ := Classical.choose (hex (g n) z hz.1 hz.2.1)
         have hP : χ.1 t ∈ U (g n) ∧ χ.1 y ∈ V (g n) := ⟨by rw [hc.1]; exact hz.1, hc.2⟩
-        have hAbsBound : Nat.find (hcov' χ) = n := by
+        have hFindEq : Nat.find (hcov' χ) = n := by
           refine le_antisymm (Nat.find_min' _ hP) ?_
           by_contra hle
           have hlt := not_le.1 hle
@@ -195,7 +195,7 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
           refine hz.2.2 _ hlt ⟨by rw [← hc.1]; exact sp.1, ?_⟩
           rw [← hc.1, ← (hVal2 _ χ hP.1 hP.2).1]
           exact sp.2
-        exact Sigma.subtype_ext hAbsBound hc.1 }
+        exact Sigma.subtype_ext hFindEq hc.1 }
   refine ⟨M, fun n => uFun (g n), fun n => deriv (uFun (g n)), fun n => fs (g n), e, ?_, ?_⟩
   · intro n
     have hM : M n = U (g n) ∩ complex_embedding_charts.generic2 σ ∩

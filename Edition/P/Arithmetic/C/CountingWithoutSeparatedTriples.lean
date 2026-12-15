@@ -20,36 +20,36 @@ theorem card_short_window_le (P : ℕ → Prop) [DecidablePred P] (η : ℝ) (l�
     {m ∈ Finset.Icc a (a + L) | P m}.card ≤ 2 * (l₀ + 1) := by
   classical
   set W := {m ∈ Finset.Icc a (a + L) | P m} with hCast2
-  by_cases hIdentity : ∃ b, b ∈ W ∧ a + l₀ < b
-  · obtain ⟨hProdNe3, hb⟩ := Nat.find_spec hIdentity
-    set b := Nat.find hIdentity
-    have hB7 := Finset.mem_Icc.1 (Finset.mem_filter.1 hProdNe3).1
+  by_cases hExists43 : ∃ b, b ∈ W ∧ a + l₀ < b
+  · obtain ⟨hbRange, hb⟩ := Nat.find_spec hExists43
+    set b := Nat.find hExists43
+    have hRange := Finset.mem_Icc.1 (Finset.mem_filter.1 hbRange).1
     have hsub : W ⊆ Finset.Icc a (a + l₀) ∪ Finset.Icc b (b + l₀) := by
       intro m hm
       have hm' := Finset.mem_filter.1 hm
-      have hIntegralAux := Finset.mem_Icc.1 hm'.1
+      have hMemIcc2 := Finset.mem_Icc.1 hm'.1
       simp only [Finset.mem_union, Finset.mem_Icc]
       by_cases h1 : m ≤ a + l₀
-      · exact Or.inl ⟨hIntegralAux.1, h1⟩
+      · exact Or.inl ⟨hMemIcc2.1, h1⟩
       · right
-        have hSizeEq2 : b ≤ m := Nat.find_min' hIdentity ⟨hm, by omega⟩
-        refine ⟨hSizeEq2, ?_⟩
+        have hbLeM : b ≤ m := Nat.find_min' hExists43 ⟨hm, by omega⟩
+        refine ⟨hbLeM, ?_⟩
         by_contra h2
         apply hP a (b - a) (m - a) ha (by omega) (by omega)
         · calc ((m - a : ℕ) : ℝ) ≤ L := by exact_mod_cast (by omega : m - a ≤ L)
             _ ≤ _ := hL
         · refine ⟨hPa, ?_, ?_⟩
-          · rw [show a + (b - a) = b by omega]; exact (Finset.mem_filter.1 hProdNe3).2
+          · rw [show a + (b - a) = b by omega]; exact (Finset.mem_filter.1 hbRange).2
           · rw [show a + (m - a) = m by omega]; exact hm'.2
     calc W.card ≤ (Finset.Icc a (a + l₀) ∪ Finset.Icc b (b + l₀)).card := Finset.card_le_card hsub
       _ ≤ (Finset.Icc a (a + l₀)).card + (Finset.Icc b (b + l₀)).card := Finset.card_union_le _ _
       _ = 2 * (l₀ + 1) := by simp only [Nat.card_Icc]; omega
-  · simp only [not_exists, not_and, not_lt] at hIdentity
+  · simp only [not_exists, not_and, not_lt] at hExists43
     calc W.card ≤ (Finset.Icc a (a + l₀)).card := by
           apply Finset.card_le_card
           intro m hm
           have := Finset.mem_Icc.1 (Finset.mem_filter.1 hm).1
-          exact Finset.mem_Icc.2 ⟨this.1, hIdentity m hm⟩
+          exact Finset.mem_Icc.2 ⟨this.1, hExists43 m hm⟩
       _ ≤ 2 * (l₀ + 1) := by simp only [Nat.card_Icc]; omega
 
 theorem card_interval_le_block_count (P : ℕ → Prop) [DecidablePred P] (η : ℝ) (l₀ M : ℕ) (hη : 0 < η)
@@ -70,31 +70,31 @@ theorem card_interval_le_block_count (P : ℕ → Prop) [DecidablePred P] (η : 
     rcases T.eq_empty_or_nonempty with hT | hT
     · rw [hT]; simp
     set a := T.min' hT
-    have haSpec : a ∈ T := T.min'_mem hT
-    have haI := Finset.mem_Icc.1 (Finset.mem_filter.1 haSpec).1
-    have haAux2 : (L : ℝ) ≤ (a : ℝ) ^ η :=
+    have haMem : a ∈ T := T.min'_mem hT
+    have haI := Finset.mem_Icc.1 (Finset.mem_filter.1 haMem).1
+    have hLLe : (L : ℝ) ≤ (a : ℝ) ^ η :=
       hL.trans (Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast (by omega : lo ≤ a)) hη.le)
     have hsub : T ⊆ {m ∈ Finset.Icc a (a + L) | P m} ∪ {m ∈ Finset.Icc (a + L + 1) X | P m} := by
       intro m hm
       have ham : a ≤ m := T.min'_le m hm
       have hm' := Finset.mem_filter.1 hm
-      have hIntegralAux := Finset.mem_Icc.1 hm'.1
+      have hMemIcc2 := Finset.mem_Icc.1 hm'.1
       simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
       by_cases h : m ≤ a + L
       · exact Or.inl ⟨⟨ham, h⟩, hm'.2⟩
-      · exact Or.inr ⟨⟨by omega, hIntegralAux.2⟩, hm'.2⟩
-    have h1 := card_short_window_le P η l₀ M hP (a := a) (L := L) (by omega) (Finset.mem_filter.1 haSpec).2 haAux2
+      · exact Or.inr ⟨⟨by omega, hMemIcc2.2⟩, hm'.2⟩
+    have h1 := card_short_window_le P η l₀ M hP (a := a) (L := L) (by omega) (Finset.mem_filter.1 haMem).2 hLLe
     have h2 := ih (a + L + 1) (by omega) (by rw [Nat.succ_mul] at hX; omega)
     calc T.card ≤ _ := Finset.card_le_card hsub
       _ ≤ _ := Finset.card_union_le _ _
       _ ≤ 2 * (l₀ + 1) + 2 * (l₀ + 1) * n := Nat.add_le_add h1 h2
       _ = 2 * (l₀ + 1) * (n + 1) := by ring
 
-theorem rpow_le_twice_half_rpow {η : ℝ} (hη : 0 < η) (hEtaSmall2 : η ≤ 1 / 2) {X : ℕ} (hX : 2 ≤ X) :
+theorem rpow_le_twice_half_rpow {η : ℝ} (hη : 0 < η) (hEtaLeHalf2 : η ≤ 1 / 2) {X : ℕ} (hX : 2 ≤ X) :
     (X : ℝ) ^ η ≤ 2 * ((X / 2 : ℕ) : ℝ) ^ η := by
   have h4 : (X : ℝ) ≤ 4 * ((X / 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : X ≤ 4 * (X / 2))
-  have hFour2 : (4 : ℝ) ^ η ≤ 2 := by
-    calc (4 : ℝ) ^ η ≤ (4 : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hEtaSmall2
+  have hFourPow : (4 : ℝ) ^ η ≤ 2 := by
+    calc (4 : ℝ) ^ η ≤ (4 : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hEtaLeHalf2
       _ = 2 := by
         rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
         norm_num
@@ -104,13 +104,13 @@ theorem rpow_le_twice_half_rpow {η : ℝ} (hη : 0 < η) (hEtaSmall2 : η ≤ 1
     _ ≤ 2 * ((X / 2 : ℕ) : ℝ) ^ η := by
         gcongr
 
-theorem half_rpow_one_sub_le {η : ℝ} (hEtaSmall2 : η ≤ 1 / 2) (X : ℕ) :
+theorem half_rpow_one_sub_le {η : ℝ} (hEtaLeHalf2 : η ≤ 1 / 2) (X : ℕ) :
     ((X / 2 : ℕ) : ℝ) ^ (1 - η) ≤ 3 / 4 * (X : ℝ) ^ (1 - η) := by
   have hY : ((X / 2 : ℕ) : ℝ) ≤ (1 / 2 : ℝ) * X := by
     have := Nat.cast_div_le (α := ℝ) (m := X) (n := 2)
     push_cast at this
     linarith
-  have hHalf2 : (1 / 2 : ℝ) ^ (1 - η) ≤ 3 / 4 := by
+  have hHalfPow : (1 / 2 : ℝ) ^ (1 - η) ≤ 3 / 4 := by
     calc (1 / 2 : ℝ) ^ (1 - η) ≤ (1 / 2 : ℝ) ^ (1 / 2 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) (by linarith)
       _ = √(1 / 2) := (Real.sqrt_eq_rpow _).symm
@@ -121,7 +121,7 @@ theorem half_rpow_one_sub_le {η : ℝ} (hEtaSmall2 : η ≤ 1 / 2) (X : ℕ) :
     _ ≤ 3 / 4 * (X : ℝ) ^ (1 - η) := by gcongr
 
 theorem card_upper_half_le_rpow (P : ℕ → Prop) [DecidablePred P] (η : ℝ) (l₀ M : ℕ) (hη : 0 < η)
-    (hEtaSmall2 : η ≤ 1 / 2)
+    (hEtaLeHalf2 : η ≤ 1 / 2)
     (hP : ∀ m s t : ℕ, M ≤ m → l₀ < s → s + l₀ < t → (t : ℝ) ≤ (m : ℝ) ^ η →
       ¬ (P m ∧ P (m + s) ∧ P (m + t)))
     {X : ℕ} (hX : 2 * M + 2 ≤ X) :
@@ -133,33 +133,33 @@ theorem card_upper_half_le_rpow (P : ℕ → Prop) [DecidablePred P] (η : ℝ) 
   have hL : (L : ℝ) ≤ ((Y + 1 : ℕ) : ℝ) ^ η :=
     (Nat.floor_le (by positivity)).trans
       (Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast (by omega : Y ≤ Y + 1)) hη.le)
-  set n := (X + 1) / (L + 1) + 1 with hnEq2
+  set n := (X + 1) / (L + 1) + 1 with hNDef11
   have hcover : X + 1 ≤ (Y + 1) + n * (L + 1) := by
     have h1 := Nat.div_add_mod (X + 1) (L + 1)
     have h2 := Nat.mod_lt (X + 1) (by omega : 0 < L + 1)
-    have h3 : n * (L + 1) = (L + 1) * ((X + 1) / (L + 1)) + (L + 1) := by rw [hnEq2]; ring
+    have h3 : n * (L + 1) = (L + 1) * ((X + 1) / (L + 1)) + (L + 1) := by rw [hNDef11]; ring
     omega
   have hcard := card_interval_le_block_count P η l₀ M hη hP (lo := Y + 1) (L := L) (X := X) (by omega) hL n
     (Y + 1) le_rfl hcover
-  have hLocFamily : ((Y : ℝ) ^ η) < (L : ℝ) + 1 := Nat.lt_floor_add_one _
-  have hHalf2 := rpow_le_twice_half_rpow hη hEtaSmall2 (X := X) (by omega)
-  have hProdBound : (X : ℝ) ^ (1 - η) * (X : ℝ) ^ η = X := by
+  have hLtFloor : ((Y : ℝ) ^ η) < (L : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hHalfPow := rpow_le_twice_half_rpow hη hEtaLeHalf2 (X := X) (by omega)
+  have hPowMul : (X : ℝ) ^ (1 - η) * (X : ℝ) ^ η = X := by
     rw [← Real.rpow_add hXRealPos]; simp
-  have hBase4 : (1 : ℝ) ≤ (X : ℝ) ^ (1 - η) :=
+  have hOneLeRpow : (1 : ℝ) ≤ (X : ℝ) ^ (1 - η) :=
     Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ X)) (by linarith)
   have hq : (((X + 1) / (L + 1) : ℕ) : ℝ) ≤ 4 * (X : ℝ) ^ (1 - η) := by
-    have hLower2 : (0 : ℝ) < (L : ℝ) + 1 := by positivity
+    have hLPos : (0 : ℝ) < (L : ℝ) + 1 := by positivity
     calc (((X + 1) / (L + 1) : ℕ) : ℝ) ≤ ((X + 1 : ℕ) : ℝ) / ((L + 1 : ℕ) : ℝ) := Nat.cast_div_le
       _ ≤ 4 * (X : ℝ) ^ (1 - η) := by
         push_cast
-        rw [div_le_iff₀ hLower2]
+        rw [div_le_iff₀ hLPos]
         have hX1 : ((X : ℝ) + 1) ≤ 2 * X := by
           have : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
           linarith
         have hpos : 0 ≤ (X : ℝ) ^ (1 - η) := by positivity
         nlinarith
   calc ({m ∈ Finset.Icc (Y + 1) X | P m}.card : ℝ) ≤ ((K * n : ℕ) : ℝ) := by exact_mod_cast hcard
-    _ = (K : ℝ) * (((X + 1) / (L + 1) : ℕ) : ℝ) + K := by rw [hnEq2]; push_cast; ring
+    _ = (K : ℝ) * (((X + 1) / (L + 1) : ℕ) : ℝ) + K := by rw [hNDef11]; push_cast; ring
     _ ≤ (K : ℝ) * (4 * (X : ℝ) ^ (1 - η)) + K * (X : ℝ) ^ (1 - η) := by
         have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg _
         gcongr
@@ -170,7 +170,7 @@ end SeparatedTripleDensityBound
 
 open SeparatedTripleDensityBound in
 theorem integer_window_counting : SeparatedTripleDensityBound := by
-  intro P η l₀ M hη hEtaSmall2 hP
+  intro P η l₀ M hη hEtaLeHalf2 hP
   classical
   set K := 2 * (l₀ + 1) with hKEq
   set X₀ := 2 * M + 2 with hXZeroEq
@@ -181,7 +181,7 @@ theorem integer_window_counting : SeparatedTripleDensityBound := by
     rcases Nat.eq_zero_or_pos X with rfl | hpos
     · have h0 : (1 - η) ≠ 0 := by linarith
       simp [Real.zero_rpow h0]
-    have hBase4 : (1 : ℝ) ≤ (X : ℝ) ^ (1 - η) :=
+    have hOneLeRpow : (1 : ℝ) ≤ (X : ℝ) ^ (1 - η) :=
       Real.one_le_rpow (by exact_mod_cast hpos) (by linarith)
     by_cases hX : X < X₀
     · have h1 : ({m ∈ Finset.Icc 1 X | P m}.card : ℝ) ≤ X := by
@@ -190,7 +190,7 @@ theorem integer_window_counting : SeparatedTripleDensityBound := by
         exact_mod_cast this
       have h2 : (X : ℝ) ≤ X₀ := by exact_mod_cast hX.le
       have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg _
-      have hXZero : (0 : ℝ) ≤ X₀ := Nat.cast_nonneg _
+      have hNonneg74 : (0 : ℝ) ≤ X₀ := Nat.cast_nonneg _
       nlinarith
     · replace hX := not_lt.1 hX
       have hY : X / 2 < X := Nat.div_lt_self hpos (by norm_num)
@@ -198,19 +198,19 @@ theorem integer_window_counting : SeparatedTripleDensityBound := by
           {m ∈ Finset.Icc 1 (X / 2) | P m} ∪ {m ∈ Finset.Icc (X / 2 + 1) X | P m} := by
         intro m hm
         have hm' := Finset.mem_filter.1 hm
-        have hIntegralAux := Finset.mem_Icc.1 hm'.1
+        have hMemIcc2 := Finset.mem_Icc.1 hm'.1
         simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
         by_cases h : m ≤ X / 2
-        · exact Or.inl ⟨⟨hIntegralAux.1, h⟩, hm'.2⟩
-        · exact Or.inr ⟨⟨by omega, hIntegralAux.2⟩, hm'.2⟩
-      have hLow4 := ih (X / 2) hY
-      have hInd2 := card_upper_half_le_rpow P η l₀ M hη hEtaSmall2 hP (X := X) hX
-      have hHalf2 := half_rpow_one_sub_le hEtaSmall2 X
+        · exact Or.inl ⟨⟨hMemIcc2.1, h⟩, hm'.2⟩
+        · exact Or.inr ⟨⟨by omega, hMemIcc2.2⟩, hm'.2⟩
+      have hIH := ih (X / 2) hY
+      have hCardBound := card_upper_half_le_rpow P η l₀ M hη hEtaLeHalf2 hP (X := X) hX
+      have hHalfPow := half_rpow_one_sub_le hEtaLeHalf2 X
       have hcard : ({m ∈ Finset.Icc 1 X | P m}.card : ℝ) ≤
           {m ∈ Finset.Icc 1 (X / 2) | P m}.card + {m ∈ Finset.Icc (X / 2 + 1) X | P m}.card := by
         exact_mod_cast (Finset.card_le_card hsplit).trans (Finset.card_union_le _ _)
-      have hXZero : (0 : ℝ) ≤ X₀ := Nat.cast_nonneg _
-      have hPowBound8 : (0 : ℝ) ≤ (X : ℝ) ^ (1 - η) := by positivity
+      have hNonneg74 : (0 : ℝ) ≤ X₀ := Nat.cast_nonneg _
+      have hRpowNonneg : (0 : ℝ) ≤ (X : ℝ) ^ (1 - η) := by positivity
       calc ({m ∈ Finset.Icc 1 X | P m}.card : ℝ)
           ≤ (20 * (K : ℝ) + 2 * X₀) * ((X / 2 : ℕ) : ℝ) ^ (1 - η) + 5 * (K : ℝ) * (X : ℝ) ^ (1 - η) := by
             linarith

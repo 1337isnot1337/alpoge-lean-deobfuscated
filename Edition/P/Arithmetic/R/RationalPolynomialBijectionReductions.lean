@@ -278,8 +278,8 @@ theorem RationalValuesReductionInputs.top (h : RationalValuesReductionInputs) (L
     obtain ⟨a, ha⟩ := hfin.exists_notMem
     obtain ⟨b, hb'⟩ := (hfin.insert a).exists_notMem
     simp only [Set.mem_insert_iff, Set.mem_setOf_eq, not_or, not_not] at ha hb'
-    obtain ⟨H, h0, hHReal⟩ := h.cube_twist_finiteness_reduction L (h.cubic_cover_regularity_reduction h.simple (h.matAct I h.lift h.exists_uniformizer_with_algebraic_generation)
+    obtain ⟨H, h0, hHSpec⟩ := h.cube_twist_finiteness_reduction L (h.cubic_cover_regularity_reduction h.simple (h.matAct I h.lift h.exists_uniformizer_with_algebraic_generation)
       (h.vertical_expansion h.simple) (h.horizontal_expansion_reduction h.simple)) h.cover h.independent g a b hm hd' (Ne.symm hb'.1) ha hb'.2
-    exact h.nonbijectivity_reduction hH h.curve_image_trichotomy h.cubic_substitution_rigidity g H a b (Ne.symm hb'.1) h0 hHReal hb
+    exact h.nonbijectivity_reduction hH h.curve_image_trichotomy h.cubic_substitution_rigidity g H a b (Ne.symm hb'.1) h0 hHSpec hb
 
 end ArithmeticCore.Deduction2.RationalValues2

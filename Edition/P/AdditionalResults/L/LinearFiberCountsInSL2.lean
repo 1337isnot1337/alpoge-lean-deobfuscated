@@ -35,12 +35,12 @@ theorem Matrix.SpecialLinearGroup.card_fiber_le_two_mul_sq {F : Type*} [Field F]
   set δ := f (Matrix.single 1 1 1)
   have key : ∀ M, f M = α * M 0 0 + β * M 0 1 + γ * M 1 0 + δ * M 1 1 :=
     linear_map_eq_sum_single2 f
-  have hNonzero : α ≠ 0 ∨ β ≠ 0 ∨ γ ≠ 0 ∨ δ ≠ 0 := by
+  have hSomeNeZero : α ≠ 0 ∨ β ≠ 0 ∨ γ ≠ 0 ∨ δ ≠ 0 := by
     by_contra h
     push Not at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     exact hf (LinearMap.ext fun M ↦ by rw [key, h1, h2, h3, h4]; simp)
-  refine le_trans ?_ (card_det_linear_fiber_le α β γ δ 1 t hNonzero)
+  refine le_trans ?_ (card_det_linear_fiber_le α β γ δ 1 t hSomeNeZero)
   refine card_le_card_of_injOn
     (fun g : Matrix.SpecialLinearGroup (Fin 2) F ↦
       ((g : Matrix (Fin 2) (Fin 2) F) 0 0, (g : Matrix (Fin 2) (Fin 2) F) 0 1,

@@ -76,24 +76,24 @@ end NormalizerExclusion
 
 open NormalizerExclusion in
 theorem normalizer_case_excluded : ArithmeticResults.EllipticTorsionTheory.NormalizerExclusion := by
-  intro F _ _ W p hp hFifth hN hB
+  intro F _ _ W p hp hpCond hN hB
   have := Fact.mk hp
-  obtain ⟨e, J, ⟨he, hEOverT⟩, hIndexJ, hcomm⟩ := hN
-  obtain ⟨e', ⟨heBound2, exists_preimage2⟩, hPowLe⟩ := hB
-  obtain ⟨σ, hσ⟩ := hPowLe unipotentGenerator
+  obtain ⟨e, J, ⟨he, hJSpec⟩, hIndexJ, hcomm⟩ := hN
+  obtain ⟨e', ⟨hBEmb, exists_preimage2⟩, hExistsSigma⟩ := hB
+  obtain ⟨σ, hσ⟩ := hExistsSigma unipotentGenerator
   obtain ⟨s, hs⟩ := hcomm σ
-  obtain ⟨a, ha⟩ := hEOverT (e' firstBasisVector2) (p_smul_torsion_eq_zero (M := ArithmeticResults.GeometricPoints W) e' _)
+  obtain ⟨a, ha⟩ := hJSpec (e' firstBasisVector2) (p_smul_torsion_eq_zero (M := ArithmeticResults.GeometricPoints W) e' _)
   have hfix : ArithmeticResults.galoisAction W σ (e a) = e a := by
     rw [ha, hσ, unipotent_fixes_first]
   obtain ⟨w, hw⟩ := exists_preimage2 (e (a ᵥ* J)) (p_smul_torsion_eq_zero (M := ArithmeticResults.GeometricPoints W) e _)
   have hQ := hs a a hfix
   rw [← hw, hσ, ← map_zsmul] at hQ
-  have hw1 := eigenvector_second_coord_zero hFifth w s (heBound2 hQ)
+  have hw1 := eigenvector_second_coord_zero hpCond w s (hBEmb hQ)
   rw [eq_smul_first_of_coord_zero w hw1, map_nsmul, ← ha, ← map_nsmul] at hw
   have ha0 : a ≠ 0 := by
     rintro rfl
     rw [map_zero] at ha
-    have := heBound2 (ha.symm.trans (map_zero e').symm)
+    have := hBEmb (ha.symm.trans (map_zero e').symm)
     simpa using congrFun this 0
   apply no_left_eigenvector_anisotropic hIndexJ ha0 (w 0)
   rw [← he hw, ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]

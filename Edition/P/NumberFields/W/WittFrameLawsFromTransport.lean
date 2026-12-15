@@ -68,21 +68,21 @@ end FrameGramOfTransport
 
 open FrameGramOfTransport in
 theorem frame_gram_of_transport : FrameGramOfTransport := by
-  intro hNLe p _ _ W n ζ ξ κ _ _ hex hPushforward hStepError A σ _ _ _ _ Z w a b hDataZ hw
-  obtain ⟨κ₁, l, hZetaHeight⟩ := hex.zeta
-  obtain ⟨E, hE, hApproxDist⟩ := hStepError (I := Bool) (τ := fun _ => σ) Z w
+  intro reductionLemma3 p _ _ W n ζ ξ κ _ _ hex hOrder29 hStepError A σ _ _ _ _ Z w a b hDataZ hw
+  obtain ⟨κ₁, l, hZeta⟩ := hex.zeta
+  obtain ⟨E, hE, hApprox77⟩ := hStepError (I := Bool) (τ := fun _ => σ) Z w
       (fun _ => (1 : Matrix σ σ (ResidueClosureWittVectors p)))
     (fun i => if i then a else b) hDataZ hw fun _ => isFrame_one σ
-  have hG := hZetaHeight.gram E a b hE
+  have hG := hZeta.gram E a b hE
   set G := ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
   have key : ∀ ε > 0, ε ≤ 1 → |pairing2 (ξ Z w a) (ξ Z w b) - G| ≤
       (norm2 (ξ Z w a) + norm2 (ξ Z w b)) * ε + 1 * ε * ε := by
     intro ε hε _
-    obtain ⟨Φ, Ψ, hΦ, hΨ, _, hN⟩ := hApproxDist ε hε
+    obtain ⟨Φ, Ψ, hΦ, hΨ, _, hN⟩ := hApprox77 ε hε
     have hApproxTransfer : ∀ c : σ × Fin n → ℝ≥0, ControlledApprox (mapFilt hΦ (ξ E 1 c)) (ξ Z w c) ε →
         dist (mapFilt hΦ (ζ E c)) (ξ Z w c) ≤ ε := fun c h => by
-      rw [hPushforward.base E c hE] at h
-      exact (hNLe p W.M fun _ => mapFilt hΦ (ζ E c)).2.2 _ _ ε W.mass hε.le h
+      rw [hOrder29.base E c hE] at h
+      exact (reductionLemma3 p W.M fun _ => mapFilt hΦ (ζ E c)).2.2 _ _ ε W.mass hε.le h
     have hCoeffA := hApproxTransfer a (by simpa using hN true)
     have hCoeffB := hApproxTransfer b (by simpa using hN false)
     have hip : pairing2 (mapFilt hΦ (ζ E a)) (mapFilt hΦ (ζ E b)) = G := by
@@ -112,8 +112,7 @@ namespace RowRestrictionOfTransport
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem eq_of_forall_controlled_approx3 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0,
-    ControlledApprox x y ε) : x = y := by
+theorem eq_of_forall_controlled_approx3 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
   have le : ∀ {x y : Filtration2 L}, (∀ ε > 0, ControlledApprox x y ε) → ∀ a, x.step a ≤ y.step a := fun {x y} h a => by
     rw [y.left a]
     exact le_iInf₂ fun b hb => by simpa [sub_sub_cancel] using (h (a - b) (sub_pos.2 hb)).1 a
@@ -158,11 +157,11 @@ theorem row_restriction_of_transport : RowRestrictionOfTransport := by
     | true => a'
   have hCastFrame : IsFrame2 (S.map (Int.cast : ℤ → ResidueClosureWittVectors p)) := is_frame_of_coeff_zero_pivots i _ fun k α => by
     by_cases h : α = i k <;> simp [S, Matrix.one_apply, h, eq_comm]
-  have frame_one : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ], IsFrame2 (1 : Matrix ρ ρ (ResidueClosureWittVectors p)) :=
+  have hOneMatrix : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ], IsFrame2 (1 : Matrix ρ ρ (ResidueClosureWittVectors p)) :=
       fun {ρ} _ _ =>
     is_frame_of_coeff_zero_pivots (Function.Embedding.refl ρ) _ fun k α => by
       by_cases h : α = k <;> simp [Matrix.one_apply, h, Ne.symm]
-  obtain ⟨E, hE, hESpec⟩ := tr Z w L b hDataZ hw fun b => by cases b; exacts [frame_one, hCastFrame]
+  obtain ⟨E, hE, hESpec⟩ := tr Z w L b hDataZ hw fun b => by cases b; exacts [hOneMatrix, hCastFrame]
   have hNondegSubfamily : Uniform2 fun ω k => E (i k) ω := nondegenerate_comp_embedding hE i
   have hSumEqSubfamily : (fun k ω => ∑ β, ((S k β : ℤ) : ZMod (p ^ n)) * E β ω) = fun k => E (i k) := by
     funext k ω
@@ -170,7 +169,7 @@ theorem row_restriction_of_transport : RowRestrictionOfTransport := by
   have hU : Uniform2 fun ω k => ∑ β, ((S k β : ℤ) : ZMod (p ^ n)) * E β ω := by
     convert hNondegSubfamily using 3 with ω k
     exact congrFun (congrFun hSumEqSubfamily k) ω
-  have pulled := rule.pull E S (1 : Matrix τ τ (ResidueClosureWittVectors p)) a' hE hU frame_one
+  have pulled := rule.pull E S (1 : Matrix τ τ (ResidueClosureWittVectors p)) a' hE hU hOneMatrix
   rw [hSumEqSubfamily, rule.base _ a' hNondegSubfamily, Matrix.one_mul] at pulled
   have base := rule.base E a hE
   have hMulEqSubmatrix : S.map (Int.cast : ℤ → ResidueClosureWittVectors p) * w = w.submatrix i id := by
@@ -215,29 +214,28 @@ theorem is_frame_of_is_unit_det2 {σ : Type} [Fintype σ] [DecidableEq σ] (M : 
     exact hM.map _
   exact Matrix.linearIndependent_rows_of_isUnit unit
 
-theorem eq_of_forall_controlled_approx3 (hNLe : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
-    (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
+theorem eq_of_forall_controlled_approx3 (reductionLemma3 : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
     (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
   have hx : HasGeometricApproximation p (fun _ => x) x := ⟨0, Eventually.of_forall fun _ => by
     simpa using CoordinateModels.ControlledApprox.refl2 x le_rfl⟩
   have hy : HasGeometricApproximation p (fun _ => x) y := ⟨1, Eventually.of_forall fun D =>
     h _ (by have : (0 : ℝ) < (p : ℝ) ^ D :=
               pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) D; positivity)⟩
-  exact (hNLe p M (fun _ => x)).2.1 x y hx hy
+  exact (reductionLemma3 p M (fun _ => x)).2.1 x y hx hy
 
 end LeftInvarianceOfTransport
 
 open LeftInvarianceOfTransport in
 theorem left_invariance_of_transport : LeftInvarianceOfTransport := by
-  intro hNLe p _ _ W n ζ ξ κ _ _ _ hPushforward hT σ _ _ M a hM hbase A _ _ Z w hDataZ hw
-  obtain ⟨E, hE, hApproxDist⟩ := hT (I := Bool) (τ := fun _ => σ) Z w (fun b => bif b then M else 1)
+  intro reductionLemma3 p _ _ W n ζ ξ κ _ _ _ hOrder29 hT σ _ _ M a hM hbase A _ _ Z w hDataZ hw
+  obtain ⟨E, hE, hApprox77⟩ := hT (I := Bool) (τ := fun _ => σ) Z w (fun b => bif b then M else 1)
       (fun _ => a) hDataZ hw
     (fun b => by cases b
                  · exact is_frame_of_is_unit_det2 1 (by simp)
                  · exact is_frame_of_is_unit_det2 M hM)
-  have hXiEq : ξ E M a = ξ E 1 a := (hbase E hE).trans (hPushforward.base E a hE).symm
-  refine eq_of_forall_controlled_approx3 hNLe fun ε hε => ?_
-  obtain ⟨Φ, Ψ, hΦ, hΨ, -, hi⟩ := hApproxDist (ε / 2) (half_pos hε)
+  have hXiEq : ξ E M a = ξ E 1 a := (hbase E hE).trans (hOrder29.base E a hE).symm
+  refine eq_of_forall_controlled_approx3 reductionLemma3 fun ε hε => ?_
+  obtain ⟨Φ, Ψ, hΦ, hΨ, -, hi⟩ := hApprox77 (ε / 2) (half_pos hε)
   have top := hi true
   have bot := hi false
   simp only [Bool.cond_true, Bool.cond_false, Matrix.one_mul] at top bot
@@ -306,8 +304,7 @@ theorem isFrame_partial_diagonal [NeZero p] {σ : Type} [Fintype σ] [DecidableE
   rw [e]
   exact (Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ).linearIndependent.units_smul u
 
-theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
-    (PrimeCoordinates.PrimeFieldClosure p)} (N : GradingRep M) {y z : M.F}
+theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} (N : GradingRep M) {y z : M.F}
     (hy : N.CancelsOnSteps y)
     (s : ℕ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) (h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (s D)) • y) z) :
         z = y := by
@@ -327,7 +324,7 @@ theorem teichmuller_diagonal_of_transport : TeichmullerDiagonalOfTransport := by
     induction s using Finset.induction_on with
     | empty => rw [partial_diagonal_empty]; exact hR.base E a hE
     | insert β s hβ ih =>
-      obtain ⟨N, hNSpec, hTorsion⟩ := hR.torusElement E β hE
+      obtain ⟨N, hNSpec, hTorsion⟩ := hR.torAction E β hE
       have h := hTorsion (partialTeichmullerDiagonal s t) a (t β) (isFrame_partial_diagonal s t)
       beta_reduce at h hNSpec
       rw [ih, ← partial_diagonal_insert hβ] at h
@@ -376,14 +373,14 @@ theorem updateRow_eq_rowShearMatrix_mul {R σ A : Type} [CommRing R] [Fintype σ
 end AdmissibleRowAdditionInvariance
 
 theorem admissible_row_addition_invariance : AdmissibleRowAdditionInvariance := by
-  intro hN hSqrtBound hSB p _ _ W n ζ ξ κ hn hp hex hPushforward hT hU A σ _ _ _ _ Z w a α γ i χ hPowNeZero hDataZ hw hComp
+  intro hN hSqrtBound hSB p _ _ W n ζ ξ κ hn hp hex hOrder29 hT hU A σ _ _ _ _ Z w a α γ i χ hPowNeZero hDataZ hw hComp
   rw [AdmissibleRowAdditionInvariance.updateRow_eq_rowShearMatrix_mul]
-  refine hSqrtBound hN p W n ζ ξ κ hn hp hex hPushforward hT
+  refine hSqrtBound hN p W n ζ ξ κ hn hp hex hOrder29 hT
       (AdmissibleRowAdditionInvariance.rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i * χ)) a ?_ ?_ Z w hDataZ hw
   · rw [AdmissibleRowAdditionInvariance.det_rowShearMatrix hPowNeZero]
     exact isUnit_one
   · intro E hE
-    exact hSB hN p W n ζ ξ κ hn hp hex hPushforward hT hU E a α γ i χ hPowNeZero hE hComp
+    exact hSB hN p W n ζ ξ κ hn hp hex hOrder29 hT hU E a α γ i χ hPowNeZero hE hComp
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 

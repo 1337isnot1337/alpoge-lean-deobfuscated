@@ -23,15 +23,15 @@ private lemma aeval_map_rat_eq_aeval (K : Type) [Field K] [CharZero K] (u : K) (
 
 theorem special_j_series_assembly : AdaptedLiftCoefficientReduction := by
   intro hP hI j₀ hj
-  obtain ⟨p, hdeg, hiff⟩ := hP j₀ hj
-  have imported_bound_spec : ∀ (K : Type) [Field K] [CharZero K] (u : K), u ≠ 0 →
+  obtain ⟨p, hpSpec, hiff⟩ := hP j₀ hj
+  have hScaling : ∀ (K : Type) [Field K] [CharZero K] (u : K), u ≠ 0 →
       IsNormalizedSchwarzianSolution (j₀ : K) u (PowerSeries.mk fun n => Polynomial.aeval u (p n)) :=
     fun K _ _ u hu => (hiff K u _ hu).2 fun n => by rw [coeff_mk]
-  choose Q hQ hQb using hI j₀ p hj hdeg imported_bound_spec
+  choose Q hQ hQb using hI j₀ p hj hpSpec hScaling
   refine ⟨Q, fun n => ⟨?_, hQb n⟩, ?_⟩
   · rw [← Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int (Int.castRingHom ℚ)),
       hQ n]
-    exact (Polynomial.natDegree_smul_le _ _).trans (hdeg n)
+    exact (Polynomial.natDegree_smul_le _ _).trans (hpSpec n)
   · intro K _ _ u φ hu
     rw [hiff K u φ hu]
     refine forall_congr' fun n => ?_

@@ -47,9 +47,9 @@ private lemma derivWeierstrassP_not_eqOn_zero (Λ : PeriodPair) :
   have h2 : ∀ᶠ w in 𝓝[≠] (0 : ℂ), w ^ 3 * Λ.derivWeierstrassPExcept 0 w = 2 := by
     filter_upwards [self_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Λ.compl_lattice_sdiff_singleton_mem_nhds 0)] with w hw0 hw
-    have hFieldL : w ∉ Λ.lattice := fun hm => hw ⟨hm, hw0⟩
+    have hwNotMem : w ∉ Λ.lattice := fun hm => hw ⟨hm, hw0⟩
     have := Λ.derivWeierstrassPExcept_def 0 w
-    simp only [ZeroMemClass.coe_zero, sub_zero, h hFieldL, Pi.zero_apply, zero_add] at this
+    simp only [ZeroMemClass.coe_zero, sub_zero, h hwNotMem, Pi.zero_apply, zero_add] at this
     have hwNeZero : w ≠ 0 := hw0
     rw [this]
     field_simp
@@ -70,13 +70,13 @@ theorem has_sum_six_div_sub_pow_four : WeierstrassPFourthPowerSum := by
   rcases (Λ.analyticOnNhd_derivWeierstrassP z hz).eventually_eq_zero_or_eventually_ne_zero with h | h
   · exact absurd (Λ.analyticOnNhd_derivWeierstrassP.eqOn_zero_of_preconnected_of_eventuallyEq_zero
       hconn hz h) (derivWeierstrassP_not_eqOn_zero Λ)
-  have hkReal : ∀ᶠ w in 𝓝[≠] z,
+  have hDiffEqEventually : ∀ᶠ w in 𝓝[≠] z,
       2 * deriv Λ.derivWeierstrassP w - 12 * Λ.weierstrassP w ^ 2 + Λ.g₂ = 0 := by
     filter_upwards [h, mem_nhdsWithin_of_mem_nhds (hU.mem_nhds hz)] with w hw hUnitAt
     exact (mul_eq_zero.mp (deriv_weierstrass_p_mul_equation_eq_zero Λ hUnitAt)).resolve_left hw
-  have hZero := tendsto_nhds_unique (hk.tendsto.mono_left nhdsWithin_le_nhds)
-    (tendsto_const_nhds.congr' (hkReal.mono fun _ h => h.symm))
+  have hLimitEq := tendsto_nhds_unique (hk.tendsto.mono_left nhdsWithin_le_nhds)
+    (tendsto_const_nhds.congr' (hDiffEqEventually.mono fun _ h => h.symm))
   convert hasSum_deriv_derivWeierstrassP Λ hz using 1
-  linear_combination (-1 / 2 : ℂ) * hZero
+  linear_combination (-1 / 2 : ℂ) * hLimitEq
 
 end ArithmeticResults.EllipticTorsionTheory.SecondDerivSumIndependence

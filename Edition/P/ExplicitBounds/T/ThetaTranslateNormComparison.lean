@@ -229,7 +229,7 @@ theorem exists_uniform_nonzero_theta_shift (h : IsPeriodMatrix Ω) {r : ℕ} (hr
     ∃ j, ∀ a : RealCoordinatePair n, ∃ b : RationalCoordinatePair n, r ^ j • b ∈ integerLattice2 n ∧
       theta7 Ω (a + rationalToRealPair b) ≠ 0 := by
   obtain ⟨K, hEval65, hApplied8⟩ := exists_compact_lattice_representatives (n := n)
-  have height_bound_of_offdiag := h.theta_is_theta_form.continuous2
+  have hBounded := h.theta_is_theta_form.continuous2
   have up : ∀ {i j : ℕ} {b : RationalCoordinatePair n}, i ≤ j → r ^ i • b ∈ integerLattice2 n →
     r ^ j • b ∈ integerLattice2 n := by
     intro i j b e hb
@@ -241,9 +241,9 @@ theorem exists_uniform_nonzero_theta_shift (h : IsPeriodMatrix Ω) {r : ℕ} (hr
     (fun j => by
       simp only [Set.ofPred_forall]
       exact isClosed_iInter fun b => isClosed_iInter fun _ =>
-        isClosed_eq (height_bound_of_offdiag.comp (continuous_id.add continuous_const)) continuous_const)
+        isClosed_eq (hBounded.comp (continuous_id.add continuous_const)) continuous_const)
     (Set.disjoint_left.2 fun a _ ha => h.theta_ne_zero (by
-      have := Continuous.ext_on (dense_pow_division_points (n := n) hr) (height_bound_of_offdiag.comp (continuous_const_add a))
+      have := Continuous.ext_on (dense_pow_division_points (n := n) hr) (hBounded.comp (continuous_const_add a))
         (continuous_const (y := 0)) (by
           rintro _ ⟨b, ⟨j, hb⟩, rfl⟩
           exact Set.mem_iInter.1 ha j b hb)
@@ -274,7 +274,7 @@ theorem exists_projective_theta_equations (h : IsPeriodMatrix Ω) {m : ℕ} (hm 
         ∃ u ∈ Set.univ, ∀ j, ∃ c : ℂ, P j = c • holomorphicThetaCoordinates m Ω u) := by
   obtain ⟨P, hP⟩ := h.exists_period_map_equiv
   obtain ⟨K, hEval65, hApplied8⟩ := exists_compact_lattice_representatives (n := n)
-  have hAnalytic2 : ∀ m, AnalyticOnNhd ℂ (holomorphicThetaCoordinates m Ω) Set.univ := fun m =>
+  have hAnalytic : ∀ m, AnalyticOnNhd ℂ (holomorphicThetaCoordinates m Ω) Set.univ := fun m =>
     analytic_theta_coordinates (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ =>
       differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m
@@ -282,7 +282,7 @@ theorem exists_projective_theta_equations (h : IsPeriodMatrix Ω) {m : ℕ} (hm 
     obtain ⟨a, rfl⟩ := P.surjective u
     rw [hP, theta_coords_eq_phase_smul_translates h]
     exact smul_ne_zero (inv_ne_zero (exp_pi_i_ne_zero _)) (h.theta_coordinates_ne_zero e e0 a)
-  have normalize_permutation_endpoints : ∀ m, Even m → ∀ x l, ∃ c : ℂ,
+  have hQuasiPeriodic : ∀ m, Even m → ∀ x l, ∃ c : ℂ,
     holomorphicThetaCoordinates m Ω (P (x + integerToRealPair l)) = c • holomorphicThetaCoordinates m Ω (P x) :=
     fun m e x l => ⟨_, by
       rw [hP, theta_coords_eq_phase_smul_translates h, h.theta_coords_add_lattice_of_even e,
@@ -293,16 +293,16 @@ theorem exists_projective_theta_equations (h : IsPeriodMatrix Ω) {m : ℕ} (hm 
     ⟨P '' K, hEval65.image P.continuous, Set.subset_univ _, fun u _ => by
       obtain ⟨a, rfl⟩ := P.surjective u
       obtain ⟨x, hx, l, rfl⟩ := hApplied8 a
-      exact ⟨_, ⟨x, hx, rfl⟩, fun _ => normalize_permutation_endpoints m hm x l, fun _ => normalize_permutation_endpoints 2 even_two x l⟩⟩
+      exact ⟨_, ⟨x, hx, rfl⟩, fun _ => hQuasiPeriodic m hm x l, fun _ => hQuasiPeriodic 2 even_two x l⟩⟩
   obtain ⟨S, hS⟩ :=
     AnalyticConeFamilies.exists_defining_set_with_auxiliary (K := Unit) (J := Unit) (g := fun _ =>
     holomorphicThetaCoordinates 2 Ω)
-    (f := fun _ => holomorphicThetaCoordinates m Ω) ⟨isOpen_univ, isPreconnected_univ, fun _ => hAnalytic2 2,
+    (f := fun _ => holomorphicThetaCoordinates m Ω) ⟨isOpen_univ, isPreconnected_univ, fun _ => hAnalytic 2,
       fun u _ _ => ne 2 even_two two_ne_zero u,
       cp.imp fun C k => ⟨k.1, k.2.1, fun u hu => (k.2.2 u hu).imp fun x hx => ⟨hx.1, hx.2.2⟩⟩,
-      fun u _ t k => (k ()).elim fun c hc => h.eq_zero_of_theta_two_deriv_smul hc⟩ (fun _ => hAnalytic2 m)
+      fun u _ t k => (k ()).elim fun c hc => h.eq_zero_of_theta_two_deriv_smul hc⟩ (fun _ => hAnalytic m)
     (fun u _ _ => ne m hm m0 u) cp
-  exact vanishesUnderScaling.exists_integral_defining_set (fun _ => hAnalytic2 m) (fun u _ _ => ne m hm m0 u) hS ι
+  exact vanishesUnderScaling.exists_integral_defining_set (fun _ => hAnalytic m) (fun u _ _ => ne m hm m0 u) hS ι
     (T := P '' (rationalToRealPair '' {b : RationalCoordinatePair n | ∃ j, 2 ^ j • b ∈ integerLattice2 n}))
       (Set.subset_univ _)
     (fun g hg z y _ => congrFun (Continuous.ext_on
@@ -336,11 +336,11 @@ theorem theta_translate_norm_bound_of_model (h : IsPeriodMatrix Ω) {r : ℕ} (h
   have up : ∀ b : RationalCoordinatePair n, r ^ (j + 1) • b ∈ integerLattice2 n → m • b ∈ integerLattice2 n :=
     fun b hb => by
     rw [hm, mul_smul]; exact nsmul_mem hb _
-  have periodPoints2 : ∀ a : RationalCoordinatePair n, ∃ (d : ℂ) (w : BoundedCoordinatePair n m → RationalAlgebraicClosure), d ≠ 0 ∧
+  have hScalarExists : ∀ a : RationalCoordinatePair n, ∃ (d : ℂ) (w : BoundedCoordinatePair n m → RationalAlgebraicClosure), d ≠ 0 ∧
     (∀ i, ‖e (w i)‖ = 1) ∧
       holomorphicThetaCoordinates m Ω (periodMap Ω (rationalToRealPair a)) = d • fun i =>
         ι (w i * θ (m • a + boundedToRationalPair i)) := fun a => by
-    choose w hWidthBound hNotMemRange using fun i : BoundedCoordinatePair n m =>
+    choose w hWSpec19 hNotMemRange using fun i : BoundedCoordinatePair n m =>
       exists_exp_pi_i_lift_norm_one ι e (rationalSymplecticPairing (boundedToRationalPair i) (m • a))
     refine ⟨_, w, mul_ne_zero (inv_ne_zero (exp_pi_i_ne_zero
       (m ^ 2 * (complexifyVector (rationalToRealPair a).1 ⬝ᵥ periodMap Ω (rationalToRealPair a))))) c0, hNotMemRange, ?_⟩
@@ -349,13 +349,13 @@ theorem theta_translate_norm_bound_of_model (h : IsPeriodMatrix Ω) {r : ℕ} (h
     funext i
     simp only [thetaCoordinates, twisted_translate, Pi.smul_apply, smul_eq_mul]
     rw [← cast_rat_pair_nsmul, ← real_cast_torsion_representative, ← real_pair_cast_add, hθ,
-      real_symplectic_cast_rat, map_mul, hWidthBound]
+      real_symplectic_cast_rat, map_mul, hWSpec19]
     simp only [Complex.ofReal_one, one_mul, Complex.ofReal_ratCast]
     ring
   obtain ⟨S, hS⟩ := exists_projective_theta_equations h hmEven m0 ι fun a => by
-    obtain ⟨d, w, -, -, k⟩ := periodPoints2 a
+    obtain ⟨d, w, -, -, k⟩ := hScalarExists a
     exact ⟨d, _, k⟩
-  have hMemSet : ∀ x : (Σ _ : Unit, BoundedCoordinatePair n m) → RationalAlgebraicClosure, (∀ c : RationalAlgebraicClosure, ∀ p ∈ S,
+  have hPointExists : ∀ x : (Σ _ : Unit, BoundedCoordinatePair n m) → RationalAlgebraicClosure, (∀ c : RationalAlgebraicClosure, ∀ p ∈ S,
       eval₂ (algebraMap AlgebraicIntegers2 RationalAlgebraicClosure) (fun i => c * x i) p = 0) ↔
       vanishesUnderScaling (ι.comp (algebraMap AlgebraicIntegers2 RationalAlgebraicClosure)) S fun u i => ι (x ⟨u, i⟩) :=
         scaled_vanishing_iff_complex_image ι S
@@ -366,28 +366,28 @@ theorem theta_translate_norm_bound_of_model (h : IsPeriodMatrix Ω) {r : ℕ} (h
     exists_coordinate_bound_on_cone e (algebraMap AlgebraicIntegers2 RationalAlgebraicClosure) S (fun i =>
     r ^ j • boundedToRationalPair i.2 ∈ integerLattice2 n)
     fun x hx hIndexJ => by_contra fun x0 => by
-      obtain ⟨u, -, k⟩ := (hS _ (nz x x0)).1 ((hMemSet x).1 hx)
+      obtain ⟨u, -, k⟩ := (hS _ (nz x x0)).1 ((hPointExists x).1 hx)
       obtain ⟨d, hd⟩ := k ()
       obtain ⟨P, hP⟩ := h.exists_period_map_equiv
       obtain ⟨a, rfl⟩ := P.surjective u
-      obtain ⟨b, b1, b2⟩ := hj ((m : ℝ) • a)
+      obtain ⟨b, hbMem, hbEq⟩ := hj ((m : ℝ) • a)
       obtain ⟨i, l, rfl⟩ :=
         exists_torsion_rep_add_lattice m0 (up b (by
-          rw [pow_succ', mul_smul]; exact nsmul_mem b1 _))
+          rw [pow_succ', mul_smul]; exact nsmul_mem hbMem _))
       rw [real_pair_cast_add, real_cast_int_pair_to_rat, real_cast_torsion_representative, ← add_assoc,
-        theta_add_lattice2 h] at b2
-      rw [smul_add] at b1
+        theta_add_lattice2 h] at hbEq
+      rw [smul_add] at hbMem
       have hEval65 := congrFun hd i
       rw [hIndexJ ⟨(), i⟩ ((add_mem_cancel_right (nsmul_mem (mem_lattice_iff_exists_int_pair.2 ⟨l,
-        rfl⟩) _)).1 b1), map_zero, hP,
+        rfl⟩) _)).1 hbMem), map_zero, hP,
         theta_coords_eq_phase_smul_translates h] at hEval65
       simp only [Pi.smul_apply, smul_eq_mul, thetaCoordinates, twisted_translate, zero_eq_mul,
         mul_eq_zero, inv_eq_zero,
-        exp_pi_i_ne_zero, right_ne_zero_of_mul b2, or_false] at hEval65
+        exp_pi_i_ne_zero, right_ne_zero_of_mul hbEq, or_false] at hEval65
       exact nz x x0 () (by rw [hd, hEval65, zero_smul])
   refine ⟨j, C, fun a b hb => ?_⟩
   obtain ⟨i, l, rfl⟩ := exists_torsion_rep_add_lattice m0 (up b hb)
-  obtain ⟨d, w, d0, hWidthBound, k⟩ := periodPoints2 ((m : ℚ)⁻¹ • a)
+  obtain ⟨d, w, d0, hWSpec19, k⟩ := hScalarExists ((m : ℚ)⁻¹ • a)
   rw [← Nat.cast_smul_eq_nsmul ℚ m, smul_inv_smul₀ (Nat.cast_ne_zero.2 m0)] at k
   have x0 : (fun i : Σ _ : Unit, BoundedCoordinatePair n m => w i.2 * θ (a + boundedToRationalPair i.2)) ≠ 0 :=
     fun z => by
@@ -400,9 +400,9 @@ theorem theta_translate_norm_bound_of_model (h : IsPeriodMatrix Ω) {r : ℕ} (h
     ⟨d⁻¹, by rw [k, inv_smul_smul₀ d0]⟩⟩
   obtain ⟨i', h1, h2, h3⟩ :=
     hC (fun i : Σ _ : Unit, BoundedCoordinatePair n m => w i.2 * θ (a + boundedToRationalPair i.2))
-    ((hMemSet _).2 x1) x0 ⟨(), i⟩
+    ((hPointExists _).2 x1) x0 ⟨(), i⟩
   refine ⟨boundedToRationalPair i'.2, h1, (map_ne_zero e).2 (right_ne_zero_of_mul h2), ?_⟩
-  simp only [map_mul, norm_mul, hWidthBound, one_mul] at h3
+  simp only [map_mul, norm_mul, hWSpec19, one_mul] at h3
   obtain ⟨v, v1, v2⟩ :=
     exists_exp_pi_i_lift_norm_one ι e ((l.1 ⬝ᵥ l.2 : ℤ) - rationalSymplecticPairing (intPairToRat3 l)
     (a + boundedToRationalPair i))

@@ -212,7 +212,7 @@ end PairedRepresentation
 
 theorem paired_representation_reduction : transferChainReduction := by
   intro hSlopeInput hSlopeBase hFirstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hDataZ hf hint hab
-    hZeroTerm hrep
+    hZeroOffDiag hrep
   have hrows := (hStageInput K).1 σ
   have hsub : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ ∘ f) b y e i c := by
     have h := (hFirstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
@@ -220,7 +220,7 @@ theorem paired_representation_reduction : transferChainReduction := by
       (hrows.comp f hf hint) hrep
     rwa [one_smul] at h
   refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hPExtra => ⟨hrows.frame P, fun E hE => ?_⟩⟩
-  rw [((hSlopeBase K.S P (K.importedIteratedJumpAckermannBound σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroTerm).2]
+  rw [((hSlopeBase K.S P (K.importedIteratedJumpAckermannBound σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroOffDiag).2]
   exact hPExtra.2 E hE
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
@@ -373,9 +373,9 @@ theorem profile_renaming_reduction : laminationConsequence := by
       · simp only [hl, ite_true]
         rw [hvw (γ, l.2) (by simpa using fun h => hαγ h.symm)]
       · simp [hl]
-    have hZeroTerm : ∀ (v : σ × K.C → ℤ), ∀ l ∉ {l : σ × K.C | l.1 = α},
+    have hZeroOffDiag : ∀ (v : σ × K.C → ℤ), ∀ l ∉ {l : σ × K.C | l.1 = α},
         (if l.1 = α then u * v (γ, l.2) else 0) = 0 := fun _ _ hl => ite_eq_right hl
-    have hBounded3 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.shiftedHeight z β)) → ∀ l : σ × K.C,
+    have hExpBound37 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.shiftedHeight z β)) → ∀ l : σ × K.C,
         |((if l.1 = α then u * v (γ, l.2) else 0 : ℤ) : ℝ)| ≤ Real.exp (K.shiftedHeight z l - K.hXAux) := by
       intro v hWitness l
       by_cases hl : l.1 = α
@@ -391,7 +391,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
               rw [← Real.exp_add]; congr 1; simp only [ValueContext.shiftedHeight, hl]; ring
       · simpa [hl] using (Real.exp_pos _).le
     obtain ⟨g, hg⟩ := (hB Z (K.shiftedHeight z) K.hXAux hDataZ).2 {l | l.1 = α}
-      (fun v l => if l.1 = α then u * v (γ, l.2) else 0) hCoordinateDependence hZeroTerm hBounded3
+      (fun v l => if l.1 = α then u * v (γ, l.2) else 0) hCoordinateDependence hZeroOffDiag hExpBound37
     refine ⟨g, ?_⟩
     have he : (fun v => v + fun l : σ × K.C => if l.1 = α then u * v (γ, l.2) else 0) =
         hSumEstimate4 (addCoordinateMultiple α γ u) := by
@@ -420,7 +420,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
       split_ifs
       · rw [hvw (bot β, ∅) (by simpa using fun β' => hs.2 β' β)]
       · rfl
-    have hBounded3 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.shiftedHeight z β)) → ∀ l : σ × K.C,
+    have hExpBound37 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.shiftedHeight z β)) → ∀ l : σ × K.C,
         |((∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0 : ℤ) : ℝ)| ≤
           Real.exp (K.shiftedHeight z l - K.hXAux) := by
       intro v hWitness l
@@ -445,7 +445,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
       · rw [hnone v l hl]; simpa using (Real.exp_pos _).le
     obtain ⟨g, hg⟩ := (hB Z (K.shiftedHeight z) K.hXAux hDataZ).2 {l | ∃ β, top β = l.1}
       (fun v l => ∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0) hCoordinateDependence
-      (fun v l hl => hnone v l hl) hBounded3
+      (fun v l hl => hnone v l hl) hExpBound37
     exact ⟨g, hg.trans ((shift_error_le_pi_div_q_pow hK hcard).trans (pi_div_q_pow_le_quarter_pi hK))⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

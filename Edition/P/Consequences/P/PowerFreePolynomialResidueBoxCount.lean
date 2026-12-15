@@ -64,7 +64,7 @@ private lemma card_residue_box_coprime_mul {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
   rw [← card_product, ← filter_product, ← himage, filter_image,
     card_image_of_injOn (hinj.mono (filter_subset _ _))]
 
-private lemma dvd_eval_mod_iff (F : MvPolynomial (Fin n) ℤ) {m q : ℕ} (hRatioBound5 : m ∣ q)
+private lemma dvd_eval_mod_iff (F : MvPolynomial (Fin n) ℤ) {m q : ℕ} (hDvd51 : m ∣ q)
     (x : Fin n → ℤ) :
     (m : ℤ) ∣ MvPolynomial.eval (fun i => x i % (q : ℤ)) F ↔
       (m : ℤ) ∣ MvPolynomial.eval x F := by
@@ -74,7 +74,7 @@ private lemma dvd_eval_mod_iff (F : MvPolynomial (Fin n) ℤ) {m q : ℕ} (hRati
   have hres : (fun i => ((x i % (q : ℤ) : ℤ) : ZMod m)) = fun i => (x i : ZMod m) := by
     funext i
     rw [← ZMod.intCast_mod (x i % (q : ℤ)) m,
-      Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hRatioBound5), ZMod.intCast_mod]
+      Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hDvd51), ZMod.intCast_mod]
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd, key, key, hres]
 
 private lemma pow_dvd_eval_mod_iff (F : MvPolynomial (Fin n) ℤ) {p k q : ℕ} (h : p ^ k ∣ q)

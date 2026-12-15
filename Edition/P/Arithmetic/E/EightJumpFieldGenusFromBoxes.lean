@@ -26,10 +26,9 @@ private theorem three_jump_iterate_le_eight_jump {G : ℕ → ℕ} (hG : Good G)
 end EightJumpFieldGenusBound
 
 theorem of_three_jump_box (size : ThreeJumpBoxEstimates) : EightJumpFieldGenusBound := by
-  intro G hG hRelation G' hG'
-  exact Field.sum_product_lift_of_regular_system ArithmeticCore.V.LogJacobianBounds.finite_dual_derivations_exist
-      Field.regular_system_generic_lift Field.regularity_of_specialisation (jump2^[3] G) G'
+  intro G hG hGBound G' hG'
+  exact Field.sum_product_lift_of_regular_system ArithmeticCore.V.LogJacobianBounds.finite_dual_derivations_exist Field.regular_system_generic_lift Field.regularity_of_specialisation (jump2^[3] G) G'
     ⟨hG.jump_iterate_step_bounded 3, fun b => (EightJumpFieldGenusBound.three_jump_iterate_le_eight_jump hG b).trans (hG' b)⟩
-    (size G hG hRelation _ fun _ => le_rfl)
+    (size G hG hGBound _ fun _ => le_rfl)
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

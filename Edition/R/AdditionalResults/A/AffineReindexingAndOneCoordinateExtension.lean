@@ -131,10 +131,10 @@ theorem ambient_succ_coordinate_cut (hSmooth31 : AffineSpaceProjectionSmooth.{u}
     h1.postcomp_iso (affineSpaceReindexIso (uliftFinSumOneEquivSucc.{u} n) (Spec (CommRingCat.of k)))
       (affineSpaceProjection k (ULift.{u, 0} (Fin (n + 1))))
       (reindex_iso_hom_comp_field_projection k (uliftFinSumOneEquivSucc.{u} n))
-  have hExpansion : ambientSuccInclusion G n φ =
+  have hMapEq : ambientSuccInclusion G n φ =
       φ.hom ≫ leftBlockInclusion k n 1 ≫
         (affineSpaceReindexIso (uliftFinSumOneEquivSucc.{u} n) (Spec (CommRingCat.of k))).hom := rfl
-  rw [hExpansion]
+  rw [hMapEq]
   exact h2.precomp_iso φ
 
 def affineLiftOfAmbientIso (hSmooth31 : AffineSpaceProjectionSmooth.{u}) {k : Type u} [Field k] [CharZero k]

@@ -43,16 +43,16 @@ private lemma one_le_normSq_denom {w : ℍ} (hw : w ∈ ModularGroup.fd)
   have hint := one_le_quadratic_form hcd
   set c : ℤ := g 1 0
   set d : ℤ := g 1 1
-  have hNormProd : (1 : ℝ) ≤ (c : ℝ) ^ 2 - |(c : ℝ)| * |(d : ℝ)| + (d : ℝ) ^ 2 := by
+  have hQuadLower : (1 : ℝ) ≤ (c : ℝ) ^ 2 - |(c : ℝ)| * |(d : ℝ)| + (d : ℝ) ^ 2 := by
     exact_mod_cast hint
   have hN : 1 ≤ normSq (w : ℂ) := hw.1
-  have hTailBound : |w.re| ≤ 1 / 2 := hw.2
+  have hReAbsLe : |w.re| ≤ 1 / 2 := hw.2
   have hden : normSq (denom g w) =
       (c : ℝ) ^ 2 * normSq (w : ℂ) + 2 * c * d * w.re + (d : ℝ) ^ 2 := by
     simp only [denom, normSq_apply]
     simp [c, d]
     ring
-  have hIdem : -(|(c : ℝ)| * |(d : ℝ)|) ≤ 2 * c * d * w.re := by
+  have hCrossLower : -(|(c : ℝ)| * |(d : ℝ)|) ≤ 2 * c * d * w.re := by
     have h1 : |2 * (c : ℝ) * d * w.re| ≤ |(c : ℝ)| * |(d : ℝ)| := by
       rw [show 2 * (c : ℝ) * d * w.re = (c * d) * (2 * w.re) by ring, abs_mul, abs_mul,
         abs_mul]
@@ -60,7 +60,7 @@ private lemma one_le_normSq_denom {w : ℍ} (hw : w ∈ ModularGroup.fd)
       nlinarith [abs_nonneg (c : ℝ), abs_nonneg (d : ℝ),
         mul_nonneg (abs_nonneg (c : ℝ)) (abs_nonneg (d : ℝ))]
     linarith [neg_abs_le (2 * (c : ℝ) * d * w.re)]
-  have hcBound3 : (c : ℝ) ^ 2 ≤ (c : ℝ) ^ 2 * normSq (w : ℂ) :=
+  have hcSqLe : (c : ℝ) ^ 2 ≤ (c : ℝ) ^ 2 * normSq (w : ℂ) :=
     le_mul_of_one_le_right (sq_nonneg _) hN
   rw [hden]
   linarith
@@ -71,9 +71,9 @@ private lemma im_smul_le_of_mem_fd {w : ℍ} (hw : w ∈ ModularGroup.fd) (g : S
   exact div_le_self w.im_pos.le (one_le_normSq_denom hw g)
 
 theorem exists_smul_im_eq_orbitHeight (τ : ℍ) : ∃ γ : SL(2, ℤ), (γ • τ).im = orbitHeight τ := by
-  obtain ⟨γ₀, hGammaProp⟩ := ModularGroup.exists_smul_mem_fd τ
+  obtain ⟨γ₀, hFundDom⟩ := ModularGroup.exists_smul_mem_fd τ
   have hle : ∀ γ : SL(2, ℤ), (γ • τ).im ≤ (γ₀ • τ).im := fun γ => by
-    have := im_smul_le_of_mem_fd hGammaProp (γ * γ₀⁻¹)
+    have := im_smul_le_of_mem_fd hFundDom (γ * γ₀⁻¹)
     rwa [mul_smul, inv_smul_smul] at this
   exact ⟨γ₀, le_antisymm (le_ciSup ⟨_, Set.forall_mem_range.2 hle⟩ γ₀) (ciSup_le hle)⟩
 

@@ -16,23 +16,23 @@ open scoped MatrixGroups Manifold
 private lemma summable_pow_of_ne_zero_norm_lt_one {b : ℕ → ℂ}
     (hb : ∀ τ : ℍ, Summable fun n ↦ b n * qParam 1 τ ^ n) {w : ℂ} (hw : ‖w‖ < 1) (hw0 : w ≠ 0) :
     Summable fun n ↦ b n * w ^ n := by
-  have hMapAux4 := im_invQParam_pos_of_norm_lt_one one_pos hw hw0
-  simpa [qParam_right_inv one_ne_zero hw0] using hb ⟨invQParam 1 w, hMapAux4⟩
+  have hImPos := im_invQParam_pos_of_norm_lt_one one_pos hw hw0
+  simpa [qParam_right_inv one_ne_zero hw0] using hb ⟨invQParam 1 w, hImPos⟩
 
 private lemma summable_norm_pow_of_norm_lt_one {b : ℕ → ℂ}
     (hb : ∀ τ : ℍ, Summable fun n ↦ b n * qParam 1 τ ^ n) {w : ℂ} (hw : ‖w‖ < 1) :
     Summable fun n ↦ ‖b n * w ^ n‖ := by
   set ρ : ℝ := (‖w‖ + 1) / 2 with hρ
   have hRhoPos : 0 < ρ := by positivity
-  have hRhoIneq : ρ < 1 := by linarith
-  have hRhoAux17 : ‖w‖ < ρ := by linarith
+  have hRhoLt : ρ < 1 := by linarith
+  have hwLt : ‖w‖ < ρ := by linarith
   have hs := summable_pow_of_ne_zero_norm_lt_one hb (w := (ρ : ℂ))
-    (by simpa [abs_of_pos hRhoPos] using hRhoIneq) (by exact_mod_cast hRhoPos.ne')
+    (by simpa [abs_of_pos hRhoPos] using hRhoLt) (by exact_mod_cast hRhoPos.ne')
   obtain ⟨M, hM⟩ := hs.tendsto_atTop_zero.norm.bddAbove_range
   have hM' : ∀ n, ‖b n * (ρ : ℂ) ^ n‖ ≤ M := fun n ↦ hM ⟨n, rfl⟩
   refine Summable.of_nonneg_of_le (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
     ((summable_geometric_of_lt_one (div_nonneg (norm_nonneg w) hRhoPos.le)
-      ((div_lt_one hRhoPos).mpr hRhoAux17)).mul_left M)
+      ((div_lt_one hRhoPos).mpr hwLt)).mul_left M)
   calc ‖b n * w ^ n‖ = ‖b n * (ρ : ℂ) ^ n‖ * (‖w‖ / ρ) ^ n := by
         rw [norm_mul, norm_mul, norm_pow, norm_pow, div_pow, Complex.norm_real,
           Real.norm_of_nonneg hRhoPos.le]
@@ -92,10 +92,10 @@ theorem exists_form_discriminant_pow_mul {f : ℍ → ℂ} {a : ℕ} {c : ℕ �
     funext τ
     simp only [hPEq, ModularForm.coe_pow, Pi.pow_apply]
     rfl
-  set D : PowerSeries ℂ := qExpansion 1 fun τ ↦ discriminant τ ^ a with hDDef
-  have hLow4 : ∀ n < a, D.coeff n = 0 := by
+  set D : PowerSeries ℂ := qExpansion 1 fun τ ↦ discriminant τ ^ a with hD
+  have hCoeffZero : ∀ n < a, D.coeff n = 0 := by
     intro n hn
-    rw [hDDef, ← hP, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
+    rw [hD, ← hP, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
     apply PowerSeries.coeff_of_lt_order
     rw [PowerSeries.order_pow]
     change (n : ℕ∞) < a • (qExpansion 1 discriminant).order
@@ -108,12 +108,12 @@ theorem exists_form_discriminant_pow_mul {f : ℍ → ℂ} {a : ℕ} {c : ℕ �
     have h1 := ModularForm.hasSum_qExpansion one_pos one_mem_strictPeriods_SL (f := P) τ
     rw [hP] at h1
     have h2 := (hasSum_nat_add_iff' a).mpr h1
-    rw [Finset.sum_eq_zero fun i hi ↦ by rw [hLow4 i (Finset.mem_range.mp hi), zero_mul],
+    rw [Finset.sum_eq_zero fun i hi ↦ by rw [hCoeffZero i (Finset.mem_range.mp hi), zero_mul],
       sub_zero] at h2
     convert h2.div_const (qParam 1 (τ : ℂ) ^ a) using 1
     funext k
     rw [pow_add, ← mul_assoc, mul_div_cancel_right₀ _ hq]
-  have hTauSpec14 : ∀ τ : ℍ, HasSum (fun n ↦ c n * qParam 1 τ ^ n) (qParam 1 τ ^ a * f τ) := by
+  have hHasSum : ∀ τ : ℍ, HasSum (fun n ↦ c n * qParam 1 τ ^ n) (qParam 1 τ ^ a * f τ) := by
     intro τ
     simpa using hc τ
   have hg : ∀ τ : ℍ, HasSum (fun n ↦ (∑ k ∈ Finset.range (n + 1), D.coeff (k + a) * c (n - k)) *
@@ -122,17 +122,17 @@ theorem exists_form_discriminant_pow_mul {f : ℍ → ℂ} {a : ℕ} {c : ℕ �
     have hq : qParam 1 (τ : ℂ) ≠ 0 := qParam_ne_zero _
     have hnorm := norm_qParam_lt_one one_pos τ.im_pos
     have hA := summable_norm_pow_of_norm_lt_one (fun τ ↦ (hd τ).summable) hnorm
-    have hB := summable_norm_pow_of_norm_lt_one (fun τ ↦ (hTauSpec14 τ).summable) hnorm
+    have hB := summable_norm_pow_of_norm_lt_one (fun τ ↦ (hHasSum τ).summable) hnorm
     have h := (summable_norm_sum_mul_range_of_summable_norm hA hB).of_norm.hasSum
     rw [← tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hA hB, (hd τ).tsum_eq,
-      (hTauSpec14 τ).tsum_eq] at h
+      (hHasSum τ).tsum_eq] at h
     convert h using 1
     · funext n
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun k hk ↦ ?_
-      have hUpper13 : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+      have hkLe : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       have e : qParam 1 (τ : ℂ) ^ n = qParam 1 (τ : ℂ) ^ k * qParam 1 (τ : ℂ) ^ (n - k) := by
-        rw [← pow_add, Nat.add_sub_cancel' hUpper13]
+        rw [← pow_add, Nat.add_sub_cancel' hkLe]
       rw [e]
       ring
     · field_simp

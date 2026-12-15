@@ -110,9 +110,9 @@ private theorem prime_selection_nonzero_row (basic : BasicLiftProperties) (hBasi
     L.AbcCriteria (fun _ : Unit => 3 * L.x) (fun _ _ : Unit => δ) (fun _ => m) 0 2 := by
   have h := prime_selection_one_row basic hBasicBound2 hU hB m hm
   have hx := x_pos hU
-  have hDetAux4 : (Matrix.of fun _ _ : Unit => δ).det = δ := by simp [Matrix.det_unique]
+  have hDetUnit20 : (Matrix.of fun _ _ : Unit => δ).det = δ := by simp [Matrix.det_unique]
   have h2 := ((hBasicBound2 L hU _ _ _ 0 1).2 h).2.2.1 (Matrix.of fun _ _ => δ) (fun _ => hm)
-    (by rw [hDetAux4]; exact hδ) (by rw [hDetAux4]; exact hLogBound28)
+    (by rw [hDetUnit20]; exact hδ) (by rw [hDetUnit20]; exact hLogBound28)
     (fun _ _ _ => le_rfl) (fun _ => by linarith) (by simpa using hN)
   have he : (Matrix.of (fun _ _ : Unit => δ) * Matrix.of fun _ _ : Unit => (1 : A.CoordPolynomial)) =
       fun _ _ => δ := by
@@ -181,7 +181,7 @@ theorem lift_combination_step : liftCombinationStep := by
     cases x <;> rfl
   unfold LiftParameters.AbcCriteria at hg
   rw [hrows] at hg
-  have hDetAux4 : (Matrix.of fun b b' : Unit => tripleForm (fun b => blockDiagWeights w (fun _ _ : Unit => δ)
+  have hDetUnit20 : (Matrix.of fun b b' : Unit => tripleForm (fun b => blockDiagWeights w (fun _ _ : Unit => δ)
       (Sum.inr b)) b ((fun _ : Unit => (Pi.single (Sum.inr ()) 1 : 𝒜 ⊕ Unit → ℤ)) b')).det = δ := by
     simp [Matrix.det_unique, tripleForm, Fintype.sum_sum_type, blockDiagWeights]
   have hSwapSumLeU :
@@ -199,8 +199,8 @@ theorem lift_combination_step : liftCombinationStep := by
     (orderIndicator (Sum.elim o (fun _ : Unit => m) ∘ Equiv.swap (Sum.inl α) (Sum.inr ())))
     (fun _ => Pi.single (Sum.inr ()) 1) _ _ hAux2 (by simp only [Fintype.card_unit]; omega)
     (fun β b => by simp [tripleForm, Fintype.sum_sum_type, blockDiagWeights])
-    (by rw [hDetAux4]; exact hδ)
-    (by rw [hDetAux4]; nlinarith)
+    (by rw [hDetUnit20]; exact hδ)
+    (by rw [hDetUnit20]; nlinarith)
     (by
       rintro b (l | l)
       · simp only [Pi.single_apply, reduceCtorEq, ↓reduceIte, Int.cast_zero, abs_zero, zero_mul]
@@ -322,7 +322,7 @@ private theorem nonneg_and_le_two_mul_J_of_size {A : LocalExpansionData} {n : �
     subst hz
     constructor <;> linarith
   | false =>
-    obtain ⟨i, hi, rfl⟩ : ∃ i : ℕ, i ≤ K.Q ^ 13 + 1 ∧ z = K.zInW + i * K.L := by
+    obtain ⟨i, hi, rfl⟩ : ∃ i : ℕ, i ≤ K.Q ^ 13 + 1 ∧ z = K.offset26 + i * K.L := by
       simpa [ValueContext.Size2] using h
     have hL := hN.L_pos
     have hiLe : (i : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hi

@@ -22,7 +22,7 @@ noncomputable section
 
 namespace SchemeGeometry
 
-theorem isBlowup.of_eq2 {A A' B B' : Scheme.{u}} {π : A ⟶ B} {J : B.IdealSheafData}
+theorem isBlowup.congr9 {A A' B B' : Scheme.{u}} {π : A ⟶ B} {J : B.IdealSheafData}
     (h : isBlowup π J) (hA : A = A') (hB : B = B') :
     isBlowup (eqToHom hA.symm ≫ π ≫ eqToHom hB) (J.comap (eqToHom hB.symm)) := by
   subst hA
@@ -34,7 +34,7 @@ namespace BlowupSequenceData
 
 variable {X : Scheme.{u}}
 
-theorem proj_eq_of_inner_eq_on_subcone (d : BlowupSequenceData X) {n n' : ℕ} (h : n = n') :
+theorem proj_eq_eq_to_hom_comp (d : BlowupSequenceData X) {n n' : ℕ} (h : n = n') :
     proj d n = eqToHom (congrArg d.obj h) ≫ proj d n' := by
   subst h
   rw [eqToHom_refl, Category.id_comp]
@@ -94,7 +94,7 @@ theorem appendMap_isBlowup (i : ℕ) (hi : i < s.length + t.length) :
     have hCenterEq4 : appendCenter s t i =
         (s.center i).comap (eqToHom (appendObj_of_le s t (le_of_lt h))) := dif_pos h
     rw [hStepEq13, hCenterEq4]
-    exact isBlowup.of_eq2 (s.stepSpec i h) (appendObj_succ_of_lt s t h).symm
+    exact isBlowup.congr9 (s.stepSpec i h) (appendObj_succ_of_lt s t h).symm
       (appendObj_of_le s t (le_of_lt h)).symm
   · subst h
     have ht : 0 < t.length := by omega
@@ -108,7 +108,7 @@ theorem appendMap_isBlowup (i : ℕ) (hi : i < s.length + t.length) :
           (eqToHom (appendObj_of_eq_length s t (rfl : s.length = s.length))) :=
       (dif_neg (lt_irrefl s.length)).trans (dif_neg (lt_irrefl s.length))
     rw [hStepEq13, hCenterEq4, ← Category.assoc (t.map 0) t.isoZero.hom]
-    exact isBlowup.of_eq2 (isBlowup.comp_iso2 (t.stepSpec 0 ht) t.isoZero)
+    exact isBlowup.congr9 (isBlowup.comp_iso2 (t.stepSpec 0 ht) t.isoZero)
       (appendObj_succ_of_eq_length s t (rfl : s.length = s.length)).symm
       (appendObj_of_eq_length s t (rfl : s.length = s.length)).symm
   · have hlt : i - s.length < t.length := by omega
@@ -120,7 +120,7 @@ theorem appendMap_isBlowup (i : ℕ) (hi : i < s.length + t.length) :
         (t.center (i - s.length)).comap (eqToHom (appendObj_of_gt s t h)) :=
       (dif_neg (not_lt.2 (le_of_lt h))).trans (dif_pos h)
     rw [hStepEq13, hCenterEq4]
-    exact isBlowup.of_eq2 (t.stepSpec (i - s.length) hlt)
+    exact isBlowup.congr9 (t.stepSpec (i - s.length) hlt)
       (appendObj_succ_of_gt s t h).symm (appendObj_of_gt           s t h).symm
 
 def append4 : BlowupSequenceData X where
@@ -234,7 +234,7 @@ private theorem append_map_eq_second_succ {Y : Scheme.{u}} (a : BlowupSequenceDa
   rw [append_map_of_gt a b hgt, map_eq_eqToHom_conj b hsub (by rw [hsub]) (by rw [hsub])]
   simp
 
-private theorem append_proj_tail {Y : Scheme.{u}} (a : BlowupSequenceData Y)
+private theorem append_proj_add_succ {Y : Scheme.{u}} (a : BlowupSequenceData Y)
     (b : BlowupSequenceData (a.obj a.length)) :
     ∀ (j i : ℕ), i = a.length + j + 1 → ∀ (e : (a.append4 b).obj i = b.obj (j + 1)),
       proj (a.append4 b) i = eqToHom e ≫ proj b (j + 1) ≫ proj a a.length := by
@@ -264,8 +264,8 @@ theorem proj_append_of_gt {i : ℕ} (h : s.length < i) :
       eqToHom (append_obj_of_gt s t h) ≫ proj t (i - s.length) ≫ proj s s.length := by
   obtain ⟨j, rfl⟩ : ∃ j, i = s.length + j + 1 := ⟨i - s.length - 1, by omega⟩
   have hsub : s.length + j + 1 - s.length = j + 1 := by omega
-  rw [proj_eq_of_inner_eq_on_subcone t hsub,
-    append_proj_tail s t j (s.length + j + 1) rfl
+  rw [proj_eq_eq_to_hom_comp t hsub,
+    append_proj_add_succ s t j (s.length + j + 1) rfl
       (append_obj_eq_second_succ s t (s.length + j + 1) j rfl)]
   simp
 

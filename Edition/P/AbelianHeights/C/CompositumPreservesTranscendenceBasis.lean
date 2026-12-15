@@ -90,7 +90,7 @@ private theorem algebraMap_mem_adjoin_of_compositum
   exact hle hf
 
 public theorem compositum_preserves_transcendence_degree : compositumPreservesTranscBasis := by
-  intro L K L' K' _ _ _ _ _ _ _ _ g δ u h hu hfin hdeg
+  intro L K L' K' _ _ _ _ _ _ _ _ g δ u h hu hfin hFinAux
   classical
   set F := IntermediateField.adjoin L (Set.range u)
   set F' := IntermediateField.adjoin L' (Set.range (algebraMap K K' ∘ u))
@@ -114,19 +114,19 @@ public theorem compositum_preserves_transcendence_degree : compositumPreservesTr
   let T : Subalgebra F' K' := V.toSubalgebra h1 hmul
   haveI hVFinite2 : FiniteDimensional F' V := FiniteDimensional.span_of_finite F' (Set.finite_range _)
   haveI : FiniteDimensional F' T := Subalgebra.finiteDimensional_toSubmodule.1 hVFinite2
-  have hField : IsField T :=
+  have hTField : IsField T :=
     (Algebra.IsIntegral.isField_iff_isField (algebraMap F' T).injective).1 (Field.toIsField F')
-  let E := T.toIntermediateField' hField
-  have imported_bound_spec : ∀ x : K', x ∈ V := by
+  let E := T.toIntermediateField' hTField
+  have hMemV : ∀ x : K', x ∈ V := by
     have htop : (⊤ : Subfield K') ≤ E.toSubfield := by
       rw [← h.2.2, Subfield.closure_le]
       rintro _ (⟨a, rfl⟩ | ⟨k, rfl⟩)
       · exact E.algebraMap_mem (⟨algebraMap L' K' a, F'.algebraMap_mem a⟩ : F')
       · exact hK k
     exact fun x => htop (Subfield.mem_top x)
-  have hV : V = ⊤ := eq_top_iff.2 fun x _ => imported_bound_spec x
+  have hV : V = ⊤ := eq_top_iff.2 fun x _ => hMemV x
   refine ⟨algebraicIndependent_map_of_compositum h hu, Module.Finite.equiv (LinearEquiv.ofTop V hV), ?_⟩
   rw [← (LinearEquiv.ofTop V hV).finrank_eq]
-  exact (finrank_range_le_card _).trans (by simpa using hdeg)
+  exact (finrank_range_le_card _).trans (by simpa using hFinAux)
 
 end ArithmeticCore.AbelianHeights2.Neron2.SmoothFrameFromGaussValuation

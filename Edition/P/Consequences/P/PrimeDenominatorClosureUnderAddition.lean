@@ -48,25 +48,25 @@ private lemma padic_norm_monomial_lt_product_sq {p : ℕ} [Fact p.Prime] {a b u 
     padicNorm p (c * a ^ i * b ^ j * u ^ k) < padicNorm p ((a * b) ^ 2) := by
   simp only [padicNorm.mul, IsAbsoluteValue.abv_pow (padicNorm p)]
   have ha0 : 0 < padicNorm p a := by linarith
-  have hNonneg6 : 0 < padicNorm p b := by linarith
+  have hNormPos : 0 < padicNorm p b := by linarith
   have hc := padicNorm.of_int (p := p) c
   have hk : padicNorm p u ^ k ≤ 1 := pow_le_one₀ (padicNorm.nonneg u) hu
-  have hkReal : 0 ≤ padicNorm p u ^ k := pow_nonneg (padicNorm.nonneg u) k
+  have hPowNonneg : 0 ≤ padicNorm p u ^ k := pow_nonneg (padicNorm.nonneg u) k
   have hai : padicNorm p a ^ i ≤ padicNorm p a ^ 2 := pow_le_pow_right₀ ha.le hi
   have hbj : padicNorm p b ^ j ≤ padicNorm p b ^ 2 := pow_le_pow_right₀ hb.le hj
-  have hPos32 : 0 < padicNorm p a ^ i := pow_pos ha0 i
-  have hProductNonzero : 0 < padicNorm p b ^ j := pow_pos hNonneg6 j
+  have haPowPos : 0 < padicNorm p a ^ i := pow_pos ha0 i
+  have hbPowPos : 0 < padicNorm p b ^ j := pow_pos hNormPos j
   have hmono : padicNorm p a ^ i * padicNorm p b ^ j < padicNorm p a ^ 2 * padicNorm p b ^ 2 := by
     rcases Nat.lt_or_ge i 2 with h | h
     · have h' := pow_lt_pow_right₀ ha h
       nlinarith [mul_le_mul_of_nonneg_left hbj (pow_pos ha0 2).le]
     · have h' := pow_lt_pow_right₀ hb (show j < 2 by omega)
-      nlinarith [mul_le_mul_of_nonneg_right hai hProductNonzero.le]
+      nlinarith [mul_le_mul_of_nonneg_right hai hbPowPos.le]
   calc padicNorm p c * padicNorm p a ^ i * padicNorm p b ^ j * padicNorm p u ^ k
       = (padicNorm p c * padicNorm p u ^ k) * (padicNorm p a ^ i * padicNorm p b ^ j) := by ring
     _ ≤ 1 * (padicNorm p a ^ i * padicNorm p b ^ j) :=
-        mul_le_mul_of_nonneg_right (by simpa using mul_le_mul hc hk hkReal zero_le_one)
-          (mul_pos hPos32 hProductNonzero).le
+        mul_le_mul_of_nonneg_right (by simpa using mul_le_mul hc hk hPowNonneg zero_le_one)
+          (mul_pos haPowPos hbPowPos).le
     _ < (padicNorm p a * padicNorm p b) ^ 2 := by rw [one_mul, mul_pow]; exact hmono
 
 private lemma one_lt_padic_norm_of_add_quadratic {p : ℕ} [Fact p.Prime] {A B : ℤ} {a b u : ℚ}
@@ -117,13 +117,13 @@ private lemma short_curve_add_x_quadratic {A B : ℤ} {a b y₁ y₂ : ℚ}
       + ((a * b - A) ^ 2 - 4 * B * (a + b)) = 0 := by
   rw [short_curve_add_x]
   rcases eq_or_ne a b with rfl | hab
-  · have hNonzero : y₁ ≠ (shortWeierstrassCurve A B).toAffine.negY a y₂ := fun h => hxy ⟨rfl, h⟩
-    have hne' : y₁ ≠ -y₂ := by rwa [short_curve_neg_y2] at hNonzero
+  · have hyNeNeg : y₁ ≠ (shortWeierstrassCurve A B).toAffine.negY a y₂ := fun h => hxy ⟨rfl, h⟩
+    have hne' : y₁ ≠ -y₂ := by rwa [short_curve_neg_y2] at hyNeNeg
     have hy : y₁ = y₂ := (sq_eq_sq_iff_eq_or_eq_neg.mp (h₁.trans h₂.symm)).resolve_right hne'
     subst hy
     have hy0 : y₁ ≠ 0 := fun h => hne' (by rw [h, neg_zero])
     have hℓ : (shortWeierstrassCurve A B).toAffine.slope a a y₁ y₁ * (2 * y₁) = 3 * a ^ 2 + A := by
-      rw [Affine.slope_of_Y_ne rfl hNonzero, short_curve_neg_y2,
+      rw [Affine.slope_of_Y_ne rfl hyNeNeg, short_curve_neg_y2,
         show y₁ - -y₁ = 2 * y₁ by ring, div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hy0)]
       simp [shortWeierstrassCurve]
     generalize (shortWeierstrassCurve A B).toAffine.slope a a y₁ y₁ = ℓ at hℓ ⊢

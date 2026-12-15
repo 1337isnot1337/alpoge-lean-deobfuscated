@@ -25,9 +25,9 @@ private theorem ht_nonneg9 (x : ℚ) : 0 ≤ ht x :=
 
 private theorem admissible_antitone_right {X : GaussianRayAgreement} {g e e' : ℕ} {J : ℝ} (h : e' ≤ e) (hX : X.Admissible4 g e J) :
     X.Admissible4 g e' J := by
-  obtain ⟨hsize, hLowerBound16, ⟨hIndexJ, hc⟩, hgen⟩ := hX
+  obtain ⟨hsize, hXSpec, ⟨hBound, hc⟩, hgen⟩ := hX
   have h' : (e' : ℝ) ≤ e := Nat.cast_le.2 h
-  exact ⟨hsize, hLowerBound16, ⟨h'.trans hIndexJ, fun k =>
+  exact ⟨hsize, hXSpec, ⟨h'.trans hBound, fun k =>
     (mul_le_mul_of_nonneg_right h' (ht_nonneg9 _)).trans (hc k)⟩,
     fun f hf => hgen f (alg_of_size_mono2 h hf)⟩
 
@@ -48,8 +48,8 @@ private theorem det_norm_mul_local_volume_le (slot_optional_label_card_le : Prod
   · rw [← map_mul, mul_comm, ← det_transpose e, ← det_mul]
     refine ArithmeticCore.V.AbcCriteria.Main9.VolumeStabilizationOfBoundedRowTransforms.det_le_component_entropy_factorial_mul_pow (stageFactor w) _ fun b c => ?_
     rw [← hw]
-    have hAction4 := hRowBound5 _ (f b).2 (imported_bound_spec b) c
-    convert hAction4 using 2
+    have hNorm := hRowBound5 _ (f b).2 (imported_bound_spec b) c
+    convert hNorm using 2
     simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.transpose_apply, Matrix.mulVec, dotProduct,
       imported_bound_spec b, ↓reduceIte]
     exact Finset.sum_congr rfl fun a _ => mul_comm _ _
@@ -61,13 +61,13 @@ private theorem det_norm_mul_local_volume_le (slot_optional_label_card_le : Prod
 
 theorem volume_estimate_of_row_bounds : VolumeUpperBoundStep := by
   intro slot_optional_label_card_le sum G G' hlift limitData X E Φ r g v Λ J hStageBound hLevelAux hVanish hRowBound5
-  obtain ⟨e, he, hFormula⟩ := hRowBound5
-  have hgGrowth : G g ≤ G' g := hlift.le (i := 1) le_rfl (by norm_num)
-  obtain ⟨hloc, hsupp, -, -⟩ := limitData X E Φ g (Fin r) v J (admissible_antitone_right hgGrowth hStageBound) hLevelAux hVanish
+  obtain ⟨e, he, hENorm⟩ := hRowBound5
+  have hGLeLift : G g ≤ G' g := hlift.le (i := 1) le_rfl (by norm_num)
+  obtain ⟨hloc, hsupp, -, -⟩ := limitData X E Φ g (Fin r) v J (admissible_antitone_right hGLeLift hStageBound) hLevelAux hVanish
   have key := sum (X.localVolume E Φ v) (fun _ => 1) Λ (r.factorial : ℝ) r e.det he hsupp (by simp)
-    fun w => ⟨(hloc w).1, one_pos, det_norm_mul_local_volume_le slot_optional_label_card_le X E Φ v e Λ w (hFormula w)⟩
+    fun w => ⟨(hloc w).1, one_pos, det_norm_mul_local_volume_le slot_optional_label_card_le X E Φ v e Λ w (hENorm w)⟩
   have hfac : r.factorial ≤ G' r := hlift.le (hlift.1.factorial_le_growth (i := 0) le_rfl) (by norm_num)
-  have hFactorialAux2 : (r.factorial : ℝ) ≤ G' r := by exact_mod_cast hfac
+  have hFacLe : (r.factorial : ℝ) ≤ G' r := by exact_mod_cast hfac
   simp only [Real.log_one, finsum_zero, zero_add] at key
   exact key.trans (by linarith)
 

@@ -18,10 +18,10 @@ theorem exists_mul_pow_mem_of_minimal_prime {A : Type*} [CommRing A] {I q : Idea
     (ha : a ∈ q) : ∃ s ∉ q, ∃ n : ℕ, s * a ^ n ∈ I := by
   by_contra h
   push Not at h
-  have hqLower : (1 : A) ∉ q := (Ideal.ne_top_iff_one q).mp hq.1.1.ne_top
+  have hOneNotMem : (1 : A) ∉ q := (Ideal.ne_top_iff_one q).mp hq.1.1.ne_top
   let M : Submonoid A :=
     { carrier := {y | ∃ s ∉ q, ∃ n : ℕ, y = s * a ^ n}
-      one_mem' := ⟨1, hqLower, 0, by simp⟩
+      one_mem' := ⟨1, hOneNotMem, 0, by simp⟩
       mul_mem' := by
         rintro _ _ ⟨s, hs, n, rfl⟩ ⟨s', hs', n', rfl⟩
         exact ⟨s * s', fun h' => (hq.1.1.mem_or_mem h').elim hs hs', n + n', by ring⟩ }
@@ -29,12 +29,12 @@ theorem exists_mul_pow_mem_of_minimal_prime {A : Type*} [CommRing A] {I q : Idea
     rw [Set.disjoint_left]
     rintro _ hy ⟨s, hs, n, rfl⟩
     exact h s hs n hy
-  obtain ⟨p, hp, hIp, hpM⟩ := Ideal.exists_le_prime_disjoint I M hdisj
+  obtain ⟨p, hp, hIp, hDisjoint⟩ := Ideal.exists_le_prime_disjoint I M hdisj
   have hpq : p ≤ q := fun y hy => by
     by_contra hBnd
-    exact Set.disjoint_left.mp hpM hy ⟨y, hBnd, 0, by simp⟩
+    exact Set.disjoint_left.mp hDisjoint hy ⟨y, hBnd, 0, by simp⟩
   have hqp : q ≤ p := hq.2 ⟨hp, hIp⟩ hpq
-  exact Set.disjoint_left.mp hpM (hqp ha) ⟨1, hqLower, 1, by simp⟩
+  exact Set.disjoint_left.mp hDisjoint (hqp ha) ⟨1, hOneNotMem, 1, by simp⟩
 
 theorem deriv_mem_prime_of_mul_pow_mem {A : Type*} [CommRing A] [Algebra ℚ A] {I q : Ideal A} [q.IsPrime]
     (hIq : I ≤ q) (D : Derivation ℚ A A) (hD : ∀ b ∈ I, D b ∈ I) (a : A) :
@@ -46,11 +46,11 @@ theorem deriv_mem_prime_of_mul_pow_mem {A : Type*} [CommRing A] [Algebra ℚ A] 
     exact absurd (hIq (by simpa using h)) hs
   | succ n ih =>
     intro s hs h
-    by_contra hEvalNe
+    by_contra hMemI5
     have hs' : s ^ 2 * D a ∉ q := fun h' =>
       (Ideal.IsPrime.mem_or_mem inferInstance h').elim (fun h'' => hs (Ideal.IsPrime.mem_of_pow_mem
-        inferInstance 2 h'')) hEvalNe
-    refine hEvalNe (ih _ hs' ?_)
+        inferInstance 2 h'')) hMemI5
+    refine hMemI5 (ih _ hs' ?_)
     have key : ((n + 1 : ℕ) : A) * (s ^ 2 * D a * a ^ n) ∈ I := by
       have h1 : s * D (s * a ^ (n + 1)) - D s * (s * a ^ (n + 1)) ∈ I :=
         sub_mem (I.mul_mem_left _ (hD _ h)) (I.mul_mem_left _ h)
@@ -133,8 +133,7 @@ def scaledTangentDerivation (t : ι) : Derivation ℚ (MvPolynomial ι ℚ) (MvP
   (dependentJacobian T ρ).det • pderiv t -
     ∑ l, Matrix.mulVec (dependentJacobian T ρ).adjugate (fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))) l • pderiv l.1
 
-theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTangentDerivation T ρ t p =
-    (dependentJacobian T ρ).det * pderiv t p -
+theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTangentDerivation T ρ t p = (dependentJacobian T ρ).det * pderiv t p -
     ∑ l, Matrix.mulVec (dependentJacobian T ρ).adjugate (fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))) l * pderiv l.1 p := by
   have hs : ∀ (f : {i // i ∉ T} → Derivation ℚ (MvPolynomial ι ℚ) (MvPolynomial ι ℚ)),
       (∑ l, f l) p = ∑ l, f l p := fun f => by
@@ -143,11 +142,9 @@ theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTange
   rw [scaledTangentDerivation, Derivation.sub_apply, Derivation.smul_apply, hs]
   simp only [Derivation.smul_apply, smul_eq_mul]
 
-theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scaledTangentDerivation T ρ t (map
-    (Int.castRingHom ℚ) (ρ i.1)) = 0 := by
+theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scaledTangentDerivation T ρ t (map (Int.castRingHom ℚ) (ρ i.1)) = 0 := by
   set c : {i // i ∉ T} → MvPolynomial ι ℚ := fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))
-  have h : Matrix.mulVec (dependentJacobian T ρ) (Matrix.mulVec (dependentJacobian T ρ).adjugate c) =
-      (dependentJacobian T ρ).det • c := by
+  have h : Matrix.mulVec (dependentJacobian T ρ) (Matrix.mulVec (dependentJacobian T ρ).adjugate c) = (dependentJacobian T ρ).det • c := by
     rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec]
   have hi := congrFun h i
   simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hi
@@ -157,8 +154,7 @@ theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scale
   refine Finset.sum_congr rfl fun l _ => ?_
   simp [dependentJacobian, c, mul_comm]
 
-theorem cramer_derivation_mem_equations (t : ι) (b : MvPolynomial ι ℚ) (hb : b ∈ equations T ρ) :
-    scaledTangentDerivation T ρ t b ∈ equations T ρ :=
+theorem cramer_derivation_mem_equations (t : ι) (b : MvPolynomial ι ℚ) (hb : b ∈ equations T ρ) : scaledTangentDerivation T ρ t b ∈ equations T ρ :=
   deriv_mem_span_of_zero_on_generators _ _ (by rintro _ ⟨i, rfl⟩; exact cramer_derivation_equation_eq_zero T ρ t i) b hb
 
 theorem cramer_derivation_rename (t : T) (q : MvPolynomial T ℚ) :
@@ -187,7 +183,7 @@ theorem eq_zero_of_rename_mem_minimal_prime {q : Ideal (MvPolynomial ι ℚ)} (h
     induction n with
     | zero => intro p h; omega
     | succ n ih =>
-      intro p hdeg hp
+      intro p hPoly hp
       have h0 : ∀ t, pderiv t p = 0 := fun t => by
         by_contra hNonzero
         exact hNonzero (ih _ (by have := total_degree_pderiv_lt_of_ne_zero hNonzero; omega) (hpd p hp t))
@@ -204,11 +200,10 @@ theorem eq_zero_of_rename_mem_minimal_prime {q : Ideal (MvPolynomial ι ℚ)} (h
   exact hind _ p (Nat.lt_succ_self _) hp
 
 
-theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] {x : ι →
-    F} (hx : IsRegularSystemAt T ρ x) : aeval x (dependentJacobian T ρ).det ≠ 0 := by
+theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] {x : ι → F} (hx : IsRegularSystemAt T ρ x) : aeval x (dependentJacobian T ρ).det ≠ 0 := by
   rw [AlgHom.map_det]
   intro h0
-  obtain ⟨v, hWitness, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
+  obtain ⟨v, hvNe, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   let v' : ι → F := fun l => if h : l ∈ T then 0 else v ⟨l, h⟩
   have hv' := hx.2 v' (fun l hl => by simp [v', hl]) fun i hi => by
     rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
@@ -224,7 +219,7 @@ theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] 
     have h3 := congrArg₂ (fun a b : F => a + b) h1 h2
     simp only [add_zero] at h3
     convert h3
-  apply hWitness
+  apply hvNe
   ext l
   simpa [v', l.2] using congrFun hv' l.1
 
@@ -251,9 +246,9 @@ theorem regular_system_generic_lift : charZeroPolynomialStatement := by
   have hIP : equations T ρ ≤ P := Ideal.span_le.mpr (by
     rintro _ ⟨i, rfl⟩
     simp [P, RingHom.mem_ker, aeval_map_int_cast2, hx.1 i.1 i.2])
-  obtain ⟨q, hq, hqAux2⟩ := Ideal.exists_minimalPrimes_le hIP
+  obtain ⟨q, hq, hqLe⟩ := Ideal.exists_minimalPrimes_le hIP
   have := hq.1.1
-  have hΔ : (dependentJacobian T ρ).det ∉ q := fun h => aeval_dependent_jacobian_det_ne_zero3 T ρ hx (hqAux2 h)
+  have hΔ : (dependentJacobian T ρ).det ∉ q := fun h => aeval_dependent_jacobian_det_ne_zero3 T ρ hx (hqLe h)
   let K := FractionRing (MvPolynomial ι ℚ ⧸ q)
   let ψ : MvPolynomial ι ℚ →+* K := (algebraMap (MvPolynomial ι ℚ ⧸ q) K).comp (Ideal.Quotient.mk q)
   have hψ : ∀ p, ψ p = 0 ↔ p ∈ q := fun p => by
@@ -274,7 +269,7 @@ theorem regular_system_generic_lift : charZeroPolynomialStatement := by
     exact div_mem (hmem a) (hmem b)
   · intro f hf
     rw [aeval_int_comp_X_eq_map, hψ] at hf
-    have := hqAux2 hf
+    have := hqLe hf
     rwa [RingHom.mem_ker, aeval_map_int_cast2] at this
   · intro i hi
     rw [aeval_int_comp_X_eq_map, hψ]

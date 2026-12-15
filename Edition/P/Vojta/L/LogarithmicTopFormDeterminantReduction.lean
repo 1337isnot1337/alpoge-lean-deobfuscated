@@ -75,23 +75,23 @@ private theorem eval_log_wedge_eq_logJacobian {k K : Type} [Field k] [Field K] [
   simp [div_eq_inv_mul]
 
 theorem top_form_log_reduction : TopFormLogReduction := by
-  intro hCS exists_closed_specialization hLAuxiliary2 k _ _ V D hD d E hE a ω hω j q
+  intro hCS exists_closed_specialization hRegular k _ _ V D hD d E hE a ω hω j q
   obtain ⟨x, hx, hreg⟩ := hCS k V D d j q
   have hj : j.val / 2 < V.M + 1 := by have : j.val < 2 * V.M + 1 + 1 := j.isLt; omega
-  obtain ⟨x', hx', hxx', hClosed4⟩ := exists_closed_specialization k V x (V.chart2 ⟨j / 2, hj⟩).1 hx
-  obtain ⟨T, c, u, hc, hu, hsum⟩ := hLAuxiliary2 k V D hD a ω hω x' ⟨j / 2, hj⟩ hClosed4 hx'
+  obtain ⟨x', hx', hxx', hClosed⟩ := exists_closed_specialization k V x (V.chart2 ⟨j / 2, hj⟩).1 hx
+  obtain ⟨T, c, u, hc, hu, hsum⟩ := hRegular k V D hD a ω hω x' ⟨j / 2, hj⟩ hClosed hx'
   have hθ : algebraMap k V.K (d.θ : k) ≠ 0 := (map_ne_zero _).2 (by exact_mod_cast d.hThetaNe3)
   refine ⟨T, fun τ => algebraMap k V.K (((d.θ : k) ^ (j.val % 2)) ^ a)⁻¹ * c τ, fun τ _ => u τ,
     fun τ => ?_, fun τ _ i => ?_, ?_⟩
   · rw [hreg]
     exact (regularAt_base_scalar hx _).mul' (regularAt_of_specializes hxx' (hc τ))
-  · obtain ⟨hNonzero, hUnitPow, hoff⟩ := hu τ i
+  · obtain ⟨hPairingNe, hPairing, hoff⟩ := hu τ i
     have hf := regularAt_theta_chart d.θ j hx'
-    refine ⟨hNonzero, fun j' => ⟨1, (hreg _).2 ?_, (hreg _).2 ?_⟩⟩ <;> rw [pow_one]
-    · exact regularAt_of_specializes hxx' ((hf (d.g j')).mul' hUnitPow)
-    · exact regularAt_of_specializes hxx' (hoff _ (hf (d.g j')) fun z hz hDV =>
-        d.gensVanish j' z hDV j (hz.mem_open (V.chart2 ⟨j / 2, hj⟩).1.isOpen hx'))
-  · have hEPrime : (V.coord 0 / V.coord ⟨j / 2, hj⟩) ^ a * E ω =
+    refine ⟨hPairingNe, fun j' => ⟨1, (hreg _).2 ?_, (hreg _).2 ?_⟩⟩ <;> rw [pow_one]
+    · exact regularAt_of_specializes hxx' ((hf (d.g j')).mul' hPairing)
+    · exact regularAt_of_specializes hxx' (hoff _ (hf (d.g j')) fun z hz hzNe =>
+        d.gensVanish j' z hzNe j (hz.mem_open (V.chart2 ⟨j / 2, hj⟩).1.isOpen hx'))
+  · have hCoordPow : (V.coord 0 / V.coord ⟨j / 2, hj⟩) ^ a * E ω =
         ∑ τ, c τ * (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det := by
       have h := congrArg E hsum
       rw [map_smul, smul_eq_mul, map_sum] at h
@@ -103,7 +103,7 @@ theorem top_form_log_reduction : TopFormLogReduction := by
     change E ω / V.thetaInterleavedCoords d.θ j ^ a =
       ∑ τ, algebraMap k V.K (((d.θ : k) ^ (j.val % 2)) ^ a)⁻¹ * c τ *
         ∏ _e : Fin 1, (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det
-    simp only [Fin.prod_univ_one, mul_assoc, ← Finset.mul_sum, ← hEPrime, thetaInterleavedCoords, interleaveWithTheta, map_inv₀,
+    simp only [Fin.prod_univ_one, mul_assoc, ← Finset.mul_sum, ← hCoordPow, thetaInterleavedCoords, interleaveWithTheta, map_inv₀,
       map_pow]
     field_simp
     rw [mul_assoc, ← mul_pow]

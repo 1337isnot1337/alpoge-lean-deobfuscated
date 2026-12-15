@@ -165,7 +165,7 @@ private theorem image_preimage_open_of_le2 {Y' : Scheme.{u}} (U : Y'.Opens) (D :
     range_open_inclusion]
   exact Set.inter_eq_self_of_subset_left hD
 
-private theorem basic_open_app_le {X' Y' : Scheme.{u}} (f : X' ⟶ Y') {U : Y'.Opens}
+private theorem basic_open_app_le_eq_inf_preimage {X' Y' : Scheme.{u}} (f : X' ⟶ Y') {U : Y'.Opens}
     {V : X'.Opens} (h : V ≤ f ⁻¹ᵁ U) (r : Γ(Y', U)) :
     X'.basicOpen ((f.appLE U V h).hom r) = V ⊓ f ⁻¹ᵁ (Y'.basicOpen r) := by
   have h1 : (f.appLE U V h).hom r
@@ -208,7 +208,7 @@ theorem isEffectiveCartierIdeal.comap_open_inclusion {F : Y.IdealSheafData} (hF 
   have hBasicOpenPre : U.toScheme.basicOpen
       ((U.ι.appLE (W : Y.Opens) (V₀ : U.toScheme.Opens) hV0LeW).hom a)
       = U.ι ⁻¹ᵁ (Y.basicOpen a) := by
-    rw [basic_open_app_le]
+    rw [basic_open_app_le_eq_inf_preimage]
     exact inf_eq_right.mpr hPreimageLe2
   have hPreimageAffine : IsAffineOpen (U.ι ⁻¹ᵁ (Y.basicOpen a)) := by
     rw [← hBasicOpenPre]
@@ -459,7 +459,7 @@ theorem isEffectiveCartierIdeal.mul_colon_ideal_sheaf_of_le [IsLocallyNoetherian
     obtain ⟨n, hn⟩ := exists_pow_mul_mem_mul_colon F I' hIdealLe2 U x hx (r : Γ(Y, U)) f hf
     exact ⟨n, by rw [smul_eq_mul]; exact hn⟩
 
-theorem isEffectiveCartierIdeal.exists_mul_mem_adjoin [IsLocallyNoetherian Y]
+theorem isEffectiveCartierIdeal.exists_mul_eq_of_le [IsLocallyNoetherian Y]
     {F I' : Y.IdealSheafData} (hF : isEffectiveCartierIdeal F) (hI : I' ≤ F) :
     ∃ J : Y.IdealSheafData, F * J = I' :=
   ⟨colonIdealSheaf I' F, hF.mul_colon_ideal_sheaf_of_le hI⟩

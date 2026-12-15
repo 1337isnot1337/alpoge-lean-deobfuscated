@@ -19,19 +19,19 @@ def doubleExpBound2 (N : ℕ) : ℕ := 2 ^ 2 ^ (21 * N + 200)
 def SmallPointCountBound : Prop := ∀ N δ, 1 ≤ N → 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupportingContext.ProjectiveEndomorphism K N δ),
   ∃ (G : MvPolynomial (Fin (N + 1)) K) (e : ℕ), G ≠ 0 ∧ G.IsHomogeneous e ∧
     e ≤ const (N + δ) * Module.finrank ℚ K ^ doubleExpBound2 N ∧
-    ∀ x, x ≠ 0 → (const (N + δ) * Module.finrank ℚ K ^ doubleExpBound2 N : ℕ) * f.canon2 x ≤ 1 → eval x G = 0
+    ∀ x, x ≠ 0 → (const (N + δ) * Module.finrank ℚ K ^ doubleExpBound2 N : ℕ) * f.canonicalHeight8 x ≤ 1 → eval x G = 0
 def UniformPreperiodicHypersurface : Prop := ∀ N δ, 1 ≤ N → 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupportingContext.ProjectiveEndomorphism K N δ),
   ∃ (G : MvPolynomial (Fin (N + 1)) K) (e : ℕ), G ≠ 0 ∧ G.IsHomogeneous e ∧
     e ≤ const (N + δ) * Module.finrank ℚ K ^ doubleExpBound2 N ∧ ∀ x, x ≠ 0 → f.FrameReduction x → eval x G = 0
 def LowerHeightBound : Prop := ∀ δ, 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupportingContext.ProjectiveEndomorphism K 2 δ) (x : Fin 3 → K),
-  x ≠ 0 → ¬ f.FrameReduction x → 1 ≤ (δ : ℝ) ^ (const δ * Module.finrank ℚ K ^ δ ^ 2 ^ 250) * f.canon2 x
+  x ≠ 0 → ¬ f.FrameReduction x → 1 ≤ (δ : ℝ) ^ (const δ * Module.finrank ℚ K ^ δ ^ 2 ^ 250) * f.canonicalHeight8 x
 def ApproxPrimeShiftPointCountBound : Prop := ∀ δ, 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupplementaryConditions.ProjectiveEndomorphism K δ)
-  (T : Finset (Projectivization K (Fin 3 → K))), (∀ P ∈ T, f.ApproxPrimeShift P.rep) →
+  (T : Finset (Projectivization K (Fin 3 → K))), (∀ P ∈ T, f.IsPeriodic3 P.rep) →
     T.card ≤ const δ * Module.finrank ℚ K ^ δ ^ 2 ^ 250
 def Uniform3 : Prop := ∀ δ, 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupplementaryConditions.ProjectiveEndomorphism K δ)
   (T : Finset (Projectivization K (Fin 3 → K))), (∀ P ∈ T, f.FrameReduction P.rep) →
     T.card ≤ δ ^ (const δ * Module.finrank ℚ K ^ δ ^ 2 ^ 250)
-def PreperiodicPoints : Prop := ∀ δ, 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupplementaryConditions.ProjectiveEndomorphism K δ)
+def PeriodicPointCountBound : Prop := ∀ δ, 2 ≤ δ → ∀ (K : Type) [Field K] [NumberField K] (f : SupplementaryConditions.ProjectiveEndomorphism K δ)
   (T : Finset (Projectivization K (Fin 3 → K))), (∀ P ∈ T, f.FrameReduction P.rep) →
     T.card ≤ slotDegree (slotDegree (250 * δ) 1) 1 * Module.finrank ℚ K ^ slotDegree (250 * δ) 1
 

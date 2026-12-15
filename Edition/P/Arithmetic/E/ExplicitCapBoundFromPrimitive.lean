@@ -71,14 +71,14 @@ private theorem primitive_cap_card_le (hPair6 : CapColoringExists) {m₀ : ℝ �
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hg2 : 1 ≤ g ^ 2 := one_le_pow₀ hg
   have hmn : (m : ℝ) ≤ n := by rw [hn]; nlinarith
-  have hnNonneg : (0 : ℝ) < n := by linarith
+  have hnPos17 : (0 : ℝ) < n := by linarith
   have hn1 : (1 : ℝ) ≤ n := by
-    have h : 0 < n := by exact_mod_cast hnNonneg
+    have h : 0 < n := by exact_mod_cast hnPos17
     exact_mod_cast h
   have hX : 1 ≤ 1 + r ^ 2 / √(n : ℝ) := le_add_of_nonneg_right (by positivity)
   have hB : (1 : ℝ) ≤ (2 * m₀ δ + 1) ^ 3 :=
     one_le_pow₀ (by linarith [(Nat.cast_nonneg (m₀ δ) : (0 : ℝ) ≤ m₀ δ)])
-  have hNCubeLe : 1 ≤ (n : ℝ) ^ (3 * δ) := Real.one_le_rpow hn1 (by positivity)
+  have hOneLePow : 1 ≤ (n : ℝ) ^ (3 * δ) := Real.one_le_rpow hn1 (by positivity)
   rcases lt_or_ge m (m₀ δ) with hlt | hNegOne2
   · have hmM : (m : ℝ) ≤ m₀ δ := by exact_mod_cast hlt.le
     calc (T.card : ℝ) ≤ (2 * m + 1) ^ 3 := card_sphere_subset_le_box T fun x hx => (hT x hx).1
@@ -87,34 +87,34 @@ private theorem primitive_cap_card_le (hPair6 : CapColoringExists) {m₀ : ℝ �
       _ ≤ 204 * (2 * m₀ δ + 1) ^ 3 * (n : ℝ) ^ (3 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by gcongr; norm_num
   · set t : ℝ := (m : ℝ) ^ (1 / 4 - δ) with htDef
     have ht : 0 < t := Real.rpow_pos_of_pos hm' _
-    have hFourLe4 : t ^ 4 * (m : ℝ) ^ (4 * δ) = m := by
+    have hTFourth : t ^ 4 * (m : ℝ) ^ (4 * δ) = m := by
       rw [htDef, ← Real.rpow_natCast, ← Real.rpow_mul hm'.le, ← Real.rpow_add hm',
         show (1 / 4 - δ) * ((4 : ℕ) : ℝ) + 4 * δ = 1 by push_cast; ring, Real.rpow_one]
-    have hSq : t ^ 2 * (m : ℝ) ^ (2 * δ) = √(m : ℝ) := by
+    have hTSquare : t ^ 2 * (m : ℝ) ^ (2 * δ) = √(m : ℝ) := by
       rw [htDef, ← Real.rpow_natCast, ← Real.rpow_mul hm'.le, ← Real.rpow_add hm', Real.sqrt_eq_rpow]
       congr 1
       push_cast
       ring
     obtain ⟨gradedPiece, hUpper, hCount⟩ := hPair6 m (t / 4) (by positivity)
-    have hFiberSum : ∀ p ∈ T.image gradedPiece, (({x ∈ T | gradedPiece x = p}).card : ℝ) ≤ (n : ℝ) ^ δ := by
+    have hFiberCard : ∀ p ∈ T.image gradedPiece, (({x ∈ T | gradedPiece x = p}).card : ℝ) ≤ (n : ℝ) ^ δ := by
       intro p _
       have hcap := small δ hδ m hNegOne2 {x ∈ T | gradedPiece x = p} (fun x hx => hT x (Finset.mem_filter.1 hx).1) (by
         intro x hx y hy i
-        obtain ⟨hxScale, hxp⟩ := Finset.mem_filter.1 hx
+        obtain ⟨hxT, hxp⟩ := Finset.mem_filter.1 hx
         obtain ⟨hyT, hyp⟩ := Finset.mem_filter.1 hy
         have h4 : |((x i - y i : ℤ) : ℝ)| ≤ t := by
-          have h := hUpper x y (hT x hxScale).1 (hT y hyT).1 (hxp.trans hyp.symm) i
+          have h := hUpper x y (hT x hxT).1 (hT y hyT).1 (hxp.trans hyp.symm) i
           linarith
         calc ((x i - y i : ℤ) : ℝ) ^ 4 * (m : ℝ) ^ (4 * δ)
             = |((x i - y i : ℤ) : ℝ)| ^ 4 * (m : ℝ) ^ (4 * δ) := by rw [Even.pow_abs ⟨2, rfl⟩]
           _ ≤ t ^ 4 * (m : ℝ) ^ (4 * δ) := by gcongr
-          _ = m := hFourLe4)
+          _ = m := hTFourth)
       calc _ ≤ (m : ℝ) ^ δ := hcap
         _ ≤ (n : ℝ) ^ δ := Real.rpow_le_rpow hm'.le hmn hδ.le
     have hsum : (T.card : ℝ) ≤ ((T.image gradedPiece).card : ℝ) * (n : ℝ) ^ δ := by
       rw [Finset.card_eq_sum_card_image gradedPiece T, Nat.cast_sum]
       calc ∑ p ∈ T.image gradedPiece, (({x ∈ T | gradedPiece x = p}).card : ℝ) ≤ ∑ p ∈ T.image gradedPiece, (n : ℝ) ^ δ :=
-            Finset.sum_le_sum hFiberSum
+            Finset.sum_le_sum hFiberCard
         _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
     have hg0 : 0 < g := by linarith
     have hpc := hCount (r / g) T (div_nonneg hr hg0.le) (fun x hx => (hT x hx).1) hd
@@ -122,12 +122,12 @@ private theorem primitive_cap_card_le (hPair6 : CapColoringExists) {m₀ : ℝ �
     have hAMulEq2 : a * (g * t) = 4 * r := by
       rw [haDef]
       field_simp
-    have hSqrtLe : √(n : ℝ) = g * √(m : ℝ) := by
+    have hSqrtN : √(n : ℝ) = g * √(m : ℝ) := by
       rw [hn, Real.sqrt_mul (by positivity), Real.sqrt_sq hg0.le]
-    have hAux : a ^ 2 * √(n : ℝ) ≤ 16 * r ^ 2 * (n : ℝ) ^ (2 * δ) := by
-      have hTransBound3 : (m : ℝ) ^ (2 * δ) ≤ (n : ℝ) ^ (2 * δ) := Real.rpow_le_rpow hm'.le hmn (by positivity)
+    have hASqBound : a ^ 2 * √(n : ℝ) ≤ 16 * r ^ 2 * (n : ℝ) ^ (2 * δ) := by
+      have hPowMono : (m : ℝ) ^ (2 * δ) ≤ (n : ℝ) ^ (2 * δ) := Real.rpow_le_rpow hm'.le hmn (by positivity)
       have h1 : √(n : ℝ) ≤ g ^ 2 * t ^ 2 * (n : ℝ) ^ (2 * δ) := by
-        calc √(n : ℝ) = g * (t ^ 2 * (m : ℝ) ^ (2 * δ)) := by rw [hSqrtLe, hSq]
+        calc √(n : ℝ) = g * (t ^ 2 * (m : ℝ) ^ (2 * δ)) := by rw [hSqrtN, hTSquare]
           _ ≤ g ^ 2 * (t ^ 2 * (m : ℝ) ^ (2 * δ)) :=
             mul_le_mul_of_nonneg_right (by nlinarith) (by positivity)
           _ ≤ g ^ 2 * (t ^ 2 * (n : ℝ) ^ (2 * δ)) := by gcongr
@@ -135,28 +135,28 @@ private theorem primitive_cap_card_le (hPair6 : CapColoringExists) {m₀ : ℝ �
       calc a ^ 2 * √(n : ℝ) ≤ a ^ 2 * (g ^ 2 * t ^ 2 * (n : ℝ) ^ (2 * δ)) := by gcongr
         _ = (a * (g * t)) ^ 2 * (n : ℝ) ^ (2 * δ) := by ring
         _ = 16 * r ^ 2 * (n : ℝ) ^ (2 * δ) := by rw [hAMulEq2]; ring
-    have hErrNonneg : 0 < √(n : ℝ) := Real.sqrt_pos.2 hnNonneg
+    have hSqrtPos : 0 < √(n : ℝ) := Real.sqrt_pos.2 hnPos17
     have hN2 : 1 ≤ (n : ℝ) ^ (2 * δ) := Real.one_le_rpow hn1 (by positivity)
-    have haAux6 : a ^ 2 ≤ 16 * (n : ℝ) ^ (2 * δ) * (r ^ 2 / √(n : ℝ)) := by
-      rw [mul_div_assoc', le_div_iff₀ hErrNonneg]
+    have hASqLe : a ^ 2 ≤ 16 * (n : ℝ) ^ (2 * δ) * (r ^ 2 / √(n : ℝ)) := by
+      rw [mul_div_assoc', le_div_iff₀ hSqrtPos]
       linarith
     have hq : 0 ≤ r ^ 2 / √(n : ℝ) := by positivity
-    have hUpperEstimate7 : ((T.image gradedPiece).card : ℝ) ≤ 192 * (n : ℝ) ^ (2 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by
+    have hImageCard : ((T.image gradedPiece).card : ℝ) ≤ 192 * (n : ℝ) ^ (2 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by
       calc ((T.image gradedPiece).card : ℝ) ≤ 6 * (a + 2) ^ 2 := hpc
         _ ≤ 12 * a ^ 2 + 48 := by nlinarith [sq_nonneg (a - 2)]
         _ ≤ 192 * (n : ℝ) ^ (2 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by nlinarith
-    have hOneNinetyTwo : (192 : ℝ) ≤ 204 * (2 * m₀ δ + 1) ^ 3 := by linarith
+    have hConstLe : (192 : ℝ) ≤ 204 * (2 * m₀ δ + 1) ^ 3 := by linarith
     calc (T.card : ℝ) ≤ ((T.image gradedPiece).card : ℝ) * (n : ℝ) ^ δ := hsum
       _ ≤ 192 * (n : ℝ) ^ (2 * δ) * (1 + r ^ 2 / √(n : ℝ)) * (n : ℝ) ^ δ := by gcongr
       _ = 192 * (n : ℝ) ^ (3 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by
-        rw [show 3 * δ = 2 * δ + δ by ring, Real.rpow_add hnNonneg]
+        rw [show 3 * δ = 2 * δ + δ by ring, Real.rpow_add hnPos17]
         ring
       _ ≤ 204 * (2 * m₀ δ + 1) ^ 3 * (n : ℝ) ^ (3 * δ) * (1 + r ^ 2 / √(n : ℝ)) := by gcongr
 
 theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
   intro divisors hPair6 m₀ small ε hε n hn r hr S hS hd
   have hδ : 0 < ε / 8 := by positivity
-  have hnNonneg : (0 : ℝ) < n := by exact_mod_cast hn
+  have hnPos17 : (0 : ℝ) < n := by exact_mod_cast hn
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hx0 : ∀ x ∈ S, x ≠ 0 := by
     intro x hx h0
@@ -173,8 +173,8 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
       unfold normSq4 dotProduct
       exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
     set m : ℕ := (normSq4 (primitivePart x₀)).toNat
-    have hZBound : (m : ℤ) = normSq4 (primitivePart x₀) := Int.toNat_of_nonneg hs0
-    have hnm : (n : ℤ) = g ^ 2 * m := by rw [hZBound]; exact hnorm x₀ hx₀ hImageEq17
+    have hmNorm : (m : ℤ) = normSq4 (primitivePart x₀) := Int.toNat_of_nonneg hs0
+    have hnm : (n : ℤ) = g ^ 2 * m := by rw [hmNorm]; exact hnorm x₀ hx₀ hImageEq17
     have hm : 0 < m := by
       rcases Nat.eq_zero_or_pos m with h | h
       · rw [h] at hnm
@@ -194,7 +194,7 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
         _ = content2 y * primitivePart y i := by rw [hxg, hyg, hxy]
         _ = y i := content_mul_primitive y i
     rw [← Finset.card_image_of_injOn hinj]
-    have hgAux : (0 : ℝ) < g := by exact_mod_cast hgPos
+    have hgPosReal : (0 : ℝ) < g := by exact_mod_cast hgPos
     refine primitive_cap_card_le hPair6 small hδ (g := (g : ℝ)) (by exact_mod_cast hgPos) ?_ hm hr _ ?_ ?_
     · have h := congrArg (Int.cast : ℤ → ℝ) hnm
       push_cast at h
@@ -213,8 +213,8 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
         push_cast
         ring
       have h := hd x hxS y hyS i
-      rw [he, abs_mul, abs_of_pos hgAux] at h
-      rw [le_div_iff₀ hgAux]
+      rw [he, abs_mul, abs_of_pos hgPosReal] at h
+      rw [le_div_iff₀ hgPosReal]
       linarith
   have hG : ((S.image content2).card : ℝ) ≤ divisorBoundConstant (ε / 8) * (n : ℝ) ^ (ε / 8) := by
     have hle : (S.image content2).card ≤ n.divisors.card := by
@@ -244,7 +244,7 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
   have hC : 0 ≤ capCountConstant m₀ ε := by
     unfold capCountConstant
     positivity
-  have hPowBound8 : (n : ℝ) ^ (4 * (ε / 8)) ≤ (n : ℝ) ^ ε := Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
+  have hRpowLe : (n : ℝ) ^ (4 * (ε / 8)) ≤ (n : ℝ) ^ ε := Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
   calc (S.card : ℝ) = ∑ g ∈ S.image content2, (({x ∈ S | content2 x = g}).card : ℝ) := by
         rw [Finset.card_eq_sum_card_image content2 S, Nat.cast_sum]
     _ ≤ ∑ g ∈ S.image content2,
@@ -257,7 +257,7 @@ theorem explicit_cap_bound_holds : ExplicitCapBoundFromPrimitive := by
           (204 * (2 * m₀ (ε / 8) + 1) ^ 3 * (n : ℝ) ^ (3 * (ε / 8)) * (1 + r ^ 2 / √(n : ℝ))) := by
         gcongr
     _ = capCountConstant m₀ ε * (n : ℝ) ^ (4 * (ε / 8)) * (1 + r ^ 2 / √(n : ℝ)) := by
-        rw [capCountConstant, show 4 * (ε / 8) = ε / 8 + 3 * (ε / 8) by ring, Real.rpow_add hnNonneg]
+        rw [capCountConstant, show 4 * (ε / 8) = ε / 8 + 3 * (ε / 8) by ring, Real.rpow_add hnPos17]
         ring
     _ ≤ capCountConstant m₀ ε * (n : ℝ) ^ ε * (1 + r ^ 2 / √(n : ℝ)) := by gcongr
 

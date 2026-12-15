@@ -21,14 +21,14 @@ private lemma sum_inv_sum_eq_cases {F : Type*} [Field F] {a b c d : F}
   · exact Or.inr (Or.inr ⟨by linear_combination hs, by linear_combination hs - h1⟩)
   have ia : a * a⁻¹ = 1 := mul_inv_cancel₀ ha
   have ib : b * b⁻¹ = 1 := mul_inv_cancel₀ hb
-  have hMem01 : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
-  have degreeGenerated_of_boundedGenerated : d * d⁻¹ = 1 := mul_inv_cancel₀ hd
+  have hcInv : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
+  have hdInv : d * d⁻¹ = 1 := mul_inv_cancel₀ hd
   have hsum : (a + b) * (c * d) = (a + b) * (a * b) := by
-    linear_combination (a * b * c * d) * h2 - b * c * d * ia - a * c * d * ib + a * b * d * hMem01 +
-      a * b * c * degreeGenerated_of_boundedGenerated - (a * b) * h1
-  have hProdBound : a * b = c * d := (mul_left_cancel₀ hs hsum).symm
-  have hZeroTerm : (c - a) * (c - b) = 0 := by linear_combination (-c) * h1 + hProdBound
-  rcases mul_eq_zero.1 hZeroTerm with h | h
+    linear_combination (a * b * c * d) * h2 - b * c * d * ia - a * c * d * ib + a * b * d * hcInv +
+      a * b * c * hdInv - (a * b) * h1
+  have hProdEq : a * b = c * d := (mul_left_cancel₀ hs hsum).symm
+  have hFactorZero : (c - a) * (c - b) = 0 := by linear_combination (-c) * h1 + hProdEq
+  rcases mul_eq_zero.1 hFactorZero with h | h
   · have hca : c = a := sub_eq_zero.1 h
     exact Or.inl ⟨hca, by linear_combination -h1 - hca⟩
   · have hcb : c = b := sub_eq_zero.1 h

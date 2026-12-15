@@ -8,5 +8,5 @@ import P.Hypersurfaces.I.InertiaAutomorphismLifting
 set_option autoImplicit false
 
 namespace SmoothHypersurfaces2
-theorem lift_valuation_and_automorphism : InertiaLift := fun K _ _ _ _ _ _ _ _ _ _ _ valSub σ₀ h => DescentLift.lift K valSub σ₀ h
+theorem lift_valuation_and_automorphism : InertiaLift := fun K _ _ _ _ _ _ _ _ _ _ _ hEmbed σ₀ h => DescentLift.lift K hEmbed σ₀ h
 end SmoothHypersurfaces2

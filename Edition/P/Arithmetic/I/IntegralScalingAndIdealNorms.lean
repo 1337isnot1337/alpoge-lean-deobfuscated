@@ -191,11 +191,11 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
       Finset.prod_pos fun w _ => pow_pos (by linarith [hM1 w]) _
     have hAbsNormPos : (0 : ℝ) < A.absNorm := by
       exact_mod_cast Nat.pos_of_ne_zero fun h => hANeBot (Ideal.absNorm_eq_zero_iff.1 h)
-    have hProdBound : ∏ w, N w ^ w.mult = Real.exp H ^ finrank ℚ F / ∏ w : InfinitePlace F,
+    have hProdNPowMult : ∏ w, N w ^ w.mult = Real.exp H ^ finrank ℚ F / ∏ w : InfinitePlace F,
         M w ^ w.mult := by
       simp_rw [hN, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum,
           InfinitePlace.sum_mult_eq]
-    rw [hProdBound, div_le_div_iff₀ hAbsNormPos hP, scaled_place_prod_eq_height_mul_norm s x hn y hy, hExpPowEq]
+    rw [hProdNPowMult, div_le_div_iff₀ hAbsNormPos hP, scaled_place_prod_eq_height_mul_norm s x hn y hy, hExpPowEq]
     exact mul_le_mul_of_nonneg_right (mulHeight_coordinatesWithOne_le s x) hAbsNormPos.le
   obtain ⟨u, hu, hUnitSpec⟩ := hE F J⁻¹ N (inv_ne_zero hJNeZero) hNPos hnorm
   have hIntegralLift : ∀ o, ∃ b : 𝓞 F, (b : F) = u * z o := fun o => by
@@ -214,7 +214,7 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
       _ = 3 * NumberFields.idealApproximationConstant F * Real.exp H := by rw [hN]; field_simp
   have hB1 : 1 ≤ 3 * NumberFields.idealApproximationConstant F * Real.exp H := by
     nlinarith [Real.one_le_exp hH]
-  have hlog : Real.log (3 * NumberFields.idealApproximationConstant F * Real.exp H) ≤
+  have hLogScaledExpLe : Real.log (3 * NumberFields.idealApproximationConstant F * Real.exp H) ≤
       H + 2 * NumberFields.fieldConstant2 F := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_exp]
     linarith [log_three_mul_scaling_constant_le (F := F)]
@@ -226,13 +226,13 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
     have := (hUnitSpec w).1
     rw [hu0, map_zero] at this
     exact absurd this (not_le.2 (mul_pos (by linarith) (hNPos w)))
-  · refine (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hlog
+  · refine (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hLogScaledExpLe
     rw [hBNoneEq]
     exact (le_mul_of_one_le_right (by positivity) (hM1 w)).trans (hwu w)
   · intro i hi
     simp only [hi, dite_true]
     have hxi : (b (some ⟨i, hi⟩) : F) = u * x i := by rw [hb]; simp [z, coordinatesWithOne]
-    refine ⟨by rw [hxi, hBNoneEq], (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hlog⟩
+    refine ⟨by rw [hxi, hBNoneEq], (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hLogScaledExpLe⟩
     rw [hxi, map_mul]
     have := hWeightLeMax w (some ⟨i, hi⟩)
     simp only [z, coordinatesWithOne, Option.elim_some] at this

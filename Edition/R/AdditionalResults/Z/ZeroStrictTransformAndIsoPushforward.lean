@@ -64,10 +64,10 @@ private theorem restrict_zero_of_inclusion_zero {X : Scheme.{u}} (W V V' : X.Ope
   have hle : V' ≤ W.ι ''ᵁ W.ι ⁻¹ᵁ V := by
     intro y hy
     exact ⟨⟨y, h2 y hy⟩, h1 hy, rfl⟩
-  have hZeroTerm : X.presheaf.map (homOfLE hT).op s = 0 := by
+  have hRestrictZero : X.presheaf.map (homOfLE hT).op s = 0 := by
     rw [Scheme.Opens.ι_app] at hs
     exact hs
-  rw [← restrict_restrict_section hT hle s, hZeroTerm, map_zero]
+  rw [← restrict_restrict_section hT hle s, hRestrictZero, map_zero]
 
 private theorem basicOpen_algebraMap_eq_restrict {X : Scheme.{u}} {U : X.Opens} (f : Γ(X, U)) (t : Γ(X, U)) :
     algebraMap Γ(X, U) Γ(X, X.basicOpen f) t
@@ -90,7 +90,7 @@ private theorem restrict_zero_of_regular_basicOpen {X : Scheme.{u}} (W V U₀ : 
     (hBasicSub2 : ∀ y : ↥X, y ∈ X.basicOpen f → y ∈ W)
     (b : Γ(X, U₀)) (hBasicLe8 : X.basicOpen b ≤ V) :
     X.presheaf.map (homOfLE hBasicLe8).op s = 0 := by
-  have hAffineSpace : IsAffineOpen (X.basicOpen b) := hU₀.basicOpen b
+  have hBasicAffine : IsAffineOpen (X.basicOpen b) := hU₀.basicOpen b
   have := hU₀.isLocalization_basicOpen b
   have hBasicLe : X.basicOpen b ≤ U₀ := X.basicOpen_le b
   have hNonZeroDiv : X.presheaf.map (homOfLE hBasicLe).op f ∈ nonZeroDivisors Γ(X, X.basicOpen b) := by
@@ -108,8 +108,8 @@ private theorem restrict_zero_of_regular_basicOpen {X : Scheme.{u}} (W V U₀ : 
     intro y hy
     rw [hbg] at hy
     exact hBasicSub2 y hy.2
-  have := hAffineSpace.isLocalization_basicOpen (X.presheaf.map (homOfLE hBasicLe).op f)
-  have hResidue8 : algebraMap Γ(X, X.basicOpen b)
+  have := hBasicAffine.isLocalization_basicOpen (X.presheaf.map (homOfLE hBasicLe).op f)
+  have hAlgebraMapEq : algebraMap Γ(X, X.basicOpen b)
       Γ(X, X.basicOpen (X.presheaf.map (homOfLE hBasicLe).op f))
       (X.presheaf.map (homOfLE hBasicLe8).op s) = 0 := by
     rw [basicOpen_algebraMap_eq_restrict, restrict_restrict_section]
@@ -117,7 +117,7 @@ private theorem restrict_zero_of_regular_basicOpen {X : Scheme.{u}} (W V U₀ : 
   obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff
     (Submonoid.powers (X.presheaf.map (homOfLE hBasicLe).op f))
     Γ(X, X.basicOpen (X.presheaf.map (homOfLE hBasicLe).op f))
-    (X.presheaf.map (homOfLE hBasicLe8).op s)).mp hResidue8
+    (X.presheaf.map (homOfLE hBasicLe8).op s)).mp hAlgebraMapEq
   obtain ⟨n, hn⟩ := m.2
   have hmem : (m : Γ(X, X.basicOpen b)) ∈ nonZeroDivisors Γ(X, X.basicOpen b) := by
     rw [← hn]
@@ -135,12 +135,12 @@ theorem isEffectiveCartierIdeal.support_compl_inclusion_ker_bot {X : Scheme.{u}}
   rw [show (⊥ : X.IdealSheafData).ideal U = ⊥ from by simp, Ideal.mem_bot]
   refine section_eq_zero_of_locally_zero2 U.1 s ?_
   intro x hx
-  obtain ⟨U₀, f, hxMemUZero, hAffineU2, hIf⟩ := h x
-  obtain ⟨a, b, hab, hxa⟩ := exists_basicOpen_le_affine_inter U.2 U₀.2 x ⟨hx, hxMemUZero⟩
+  obtain ⟨U₀, f, hxUZero, hfSpec, hIf⟩ := h x
+  obtain ⟨a, b, hab, hxa⟩ := exists_basicOpen_le_affine_inter U.2 U₀.2 x ⟨hx, hxUZero⟩
   have hBasicLe8 : X.basicOpen b ≤ U.1 := hab ▸ X.basicOpen_le a
   refine ⟨X.basicOpen b, hBasicLe8, hab ▸ hxa, ?_⟩
   refine restrict_zero_of_regular_basicOpen I.support.compl U.1 U₀.1 U₀.2 s
-    (RingHom.mem_ker.mp hs') f hAffineU2 ?_ b hBasicLe8
+    (RingHom.mem_ker.mp hs') f hfSpec ?_ b hBasicLe8
   intro y hy
   show y ∉ I.support
   refine basicOpen_notMem_support I U₀ f ?_ y hy
@@ -157,14 +157,14 @@ theorem strictTransformIdeal_bot {X X' : Scheme.{u}} {π : X' ⟶ X}
 theorem IsSequencePushforward.of_pullback_iso {X' X : Scheme.{u}} (φ : X' ⟶ X)
     [IsIso φ] [IsClosedImmersion φ] {B' : BlowupSequence2 X'} {B : BlowupSequence2 X}
     (h : IsSequencePullback φ B' B) : IsSequencePushforward φ B' B := by
-  obtain ⟨hlen, σ, hSigma, hsq, hc⟩ := h
+  obtain ⟨hlen, σ, hSigmaBase, hsq, hc⟩ := h
   have hiso : ∀ (i : ℕ) (hi : i ≤ B'.length), IsIso (σ i hi) := by
     intro i
     induction i with
     | zero =>
         intro hi
         have hz : σ 0 hi = B'.isoZero.hom ≫ φ ≫ B.isoZero.inv := by
-          rw [← Category.assoc, ← hSigma]
+          rw [← Category.assoc, ← hSigmaBase]
           simp
         rw [hz]
         infer_instance
@@ -173,7 +173,7 @@ theorem IsSequencePushforward.of_pullback_iso {X' X : Scheme.{u}} (φ : X' ⟶ X
         have hn : n < B'.length := hi
         have := ih hn.le
         exact (hsq n hn).isIso_fst_of_isIso
-  refine ⟨hlen, σ, ?_, hSigma, fun i hi => (hsq i hi).w, ?_, ?_⟩
+  refine ⟨hlen, σ, ?_, hSigmaBase, fun i hi => (hsq i hi).w, ?_, ?_⟩
   · intro i hi
     have := hiso i hi
     infer_instance

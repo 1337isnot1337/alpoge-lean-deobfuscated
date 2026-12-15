@@ -177,9 +177,9 @@ theorem exists_mul_dvd_of_flat_base_change [IsNoetherianRing S] {B K : Type} [Co
         change tensorProductMap2 A k S T _ ∣ tensorProductMap2 A k S T _
         simpa [tensor_product_map_tmul] using H G G.2)
     obtain ⟨τ, h5⟩ := Ideal.mem_span_singleton'.mp h4
-    have h6 : m ⟨F, hF⟩ τ = m G σ := inj (by rw [hm, hm, h5])
+    have hmEq : m ⟨F, hF⟩ τ = m G σ := inj (by rw [hm, hm, h5])
     have h7 := hψ G σ
-    rw [← h6, hψ, h0, mul_zero] at h7
+    rw [← hmEq, hψ, h0, mul_zero] at h7
     exact (mul_eq_zero.mp h7.symm).resolve_left h3
   refine ⟨s, h1, fun G hG => ?_⟩
   have := h2 (Submodule.Quotient.mk ⟨G, hG⟩)

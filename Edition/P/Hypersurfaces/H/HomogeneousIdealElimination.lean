@@ -36,7 +36,7 @@ theorem one2 {U : Fin n → MvPolynomial (Fin n) R} (hU : ∀ j, (U j).IsHomogen
   have hT : ∀ v, T v = ∑ α, monomial α.1 (v α) := fun v => LinearMap.sum_apply _ _ _
   obtain ⟨φ, genericFiberComparison, hφ⟩ := exists_eval_det_ne_zero_of_indep (((Ideal.span (range U)).restrictScalars R).comap T) f (by
     intro W hW
-    have k1_2 : ∀ j (G : MvPolynomial (Fin n) L), (fun α => (G * map f (U j)).coeff α.1) ∈ W := fun j G => by
+    have hMemW : ∀ j (G : MvPolynomial (Fin n) L), (fun α => (G * map f (U j)).coeff α.1) ∈ W := fun j G => by
       induction G using MvPolynomial.induction_on' with
       | monomial β c =>
         have := W.smul_mem c (hW (fun α => (monomial β 1 * U j).coeff α.1) (by
@@ -53,7 +53,7 @@ theorem one2 {U : Fin n → MvPolynomial (Fin n) R} (hU : ∀ j, (U j).IsHomogen
     obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt (s := Finset.univ) (f := fun _ => N) (g := α.1) (by rw [← Finsupp.degree_eq_sum, mem_finsupp_antidiag_iff_degree.1 α.2]; simp)
     obtain ⟨G, hG⟩ := Ideal.mem_span_range_iff_exists_fun.1 (Ideal.mul_mem_left _ (monomial (α.1 - Finsupp.single i (k i)) 1) (hk i))
     rw [X_pow_eq_monomial, monomial_mul_monomial, tsub_add_cancel_of_le (Finsupp.single_le_iff.2 ((hN i).trans hi.le)), mul_one] at hG
-    have := W.sum_mem fun j (_ : j ∈ Finset.univ) => k1_2 j (G j)
+    have := W.sum_mem fun j (_ : j ∈ Finset.univ) => hMemW j (G j)
     rw [SetLike.mem_coe]
     convert this using 1
     funext β

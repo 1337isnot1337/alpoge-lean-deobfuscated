@@ -57,9 +57,8 @@ theorem exists_prime_support_log_norm_le {p : ℕ} (hp : 1 ≤ p) : ∃ S : Fins
 theorem log_norm_le_of_dvd_pole_order {x : F} (hx : x ≠ 0) {p : ℕ} (hp : 1 ≤ p) (w : HeightOneSpectrum (𝓞 F))
     (hw : 1 < w.valuation F x) (hdvd : (p : ℤ) ∣ projectiveVanishingOrder w x) :
     ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w ≤
-      1 / p * (max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :
-          ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w) := by
-  have hValEq : projectiveVanishingOrder w x < 0 := by
+      1 / p * (max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w) := by
+  have hOrderNeg : projectiveVanishingOrder w x < 0 := by
     have h1 := ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).not
     push Not at h1
     exact h1.1 hw
@@ -71,14 +70,14 @@ theorem log_norm_le_of_dvd_pole_order {x : F} (hx : x ≠ 0) {p : ℕ} (hp : 1 �
     push Not at hc
     have : (0 : ℤ) ≤ (p : ℤ) * k := mul_nonneg (by positivity) (by omega)
     omega
-  have hOrderBound4 : (ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ) = (p : ℝ) * k := by
+  have hOrderEqMul : (ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ) = (p : ℝ) * k := by
     change ((projectiveVanishingOrder w x : ℤ) : ℝ) = _
     rw [hk]
     push_cast
     ring
-  have hpAux3 : (1 : ℝ) ≤ p := by exact_mod_cast hp
-  have hCast : (k : ℝ) ≤ -1 := by exact_mod_cast hk'
-  rw [hOrderBound4]
+  have hOneLeP : (1 : ℝ) ≤ p := by exact_mod_cast hp
+  have hKLeNegOne : (k : ℝ) ≤ -1 := by exact_mod_cast hk'
+  rw [hOrderEqMul]
   have hmax : max 0 (-((p : ℝ) * k)) = (p : ℝ) * (-k) := by
     rw [max_eq_right (by nlinarith)]
     ring
@@ -91,8 +90,8 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     logDenominatorRadical x ≤ 1 / p * ht x + log p := by
   classical
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have hLogP3 : 0 ≤ log p := Real.log_nonneg (by exact_mod_cast hp)
-  have hHeight : 0 ≤ ht x := div_nonneg (Height.zero_le_logHeight₁ x) hd.le
+  have hLogPNonneg : 0 ≤ log p := Real.log_nonneg (by exact_mod_cast hp)
+  have hHeightNonneg : 0 ≤ ht x := div_nonneg (Height.zero_le_logHeight₁ x) hd.le
   by_cases hx : x = 0
   · subst hx
     have : logDenominatorRadical (0 : F) = 0 := by simp [logDenominatorRadical]
@@ -100,8 +99,7 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     positivity
   obtain ⟨S, hS, hprime⟩ := exists_prime_support_log_norm_le (F := F) hp
   set g : HeightOneSpectrum (𝓞 F) → ℝ := fun w =>
-    max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :
-        ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w with hg
+    max 0 (-(ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x : ℝ)) * ArithmeticCore.ProjectiveVanishingOrders.logNorm2 w with hg
   have hQ : {w : HeightOneSpectrum (𝓞 F) | 1 < w.valuation F x}.Finite := by
     refine (ArithmeticCore.ProjectiveVanishingOrders.finite_vanishing_order_support F x hx).subset fun w hw => ?_
     intro h0
@@ -115,29 +113,27 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     rw [Function.mem_support] at hw
     by_contra hc
     push Not at hc
-    have h0 : 0 ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x :=
-        ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).1 hc
+    have h0 : 0 ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x := ((ArithmeticCore.ProjectiveVanishingOrders.order_valuation_compat F w x hx).1).1 hc
     apply hw
     simp only [hg]
     rw [max_eq_left (by have : (0 : ℝ) ≤ ArithmeticCore.ProjectiveVanishingOrders.projectiveVanishingOrder w x := by exact_mod_cast h0
                         linarith), zero_mul]
-  have hLogSum : ∑ w ∈ hQ.toFinset, g w ≤ Height.logHeight₁ x := by
+  have hSumGLeLogHeight : ∑ w ∈ hQ.toFinset, g w ≤ Height.logHeight₁ x := by
     rw [← finsum_eq_sum_of_support_subset g hsupp]
-    exact ArithmeticCore.ProjectiveVanishingOrders.pole_order_sum_le_height
-        ArithmeticCore.ProjectiveVanishingOrders.poslog_eq_pole_order_mul_log_norm F x
-  have hPoint4 : ∀ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) ≤
+    exact ArithmeticCore.ProjectiveVanishingOrders.pole_order_sum_le_height ArithmeticCore.ProjectiveVanishingOrders.poslog_eq_pole_order_mul_log_norm F x
+  have hLogNormLe : ∀ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) ≤
       (if w ∈ S then log (Ideal.absNorm w.asIdeal) else 0) + 1 / p * g w := by
     intro w hw
     rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hw
-    have hMain : 0 ≤ g w := mul_nonneg (le_max_left _ _)
+    have hGNonneg : 0 ≤ g w := mul_nonneg (le_max_left _ _)
       (Real.log_nonneg (by exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w).le))
-    by_cases hwAux4 : w ∈ S
-    · simp only [hwAux4, ↓reduceIte]
-      have : 0 ≤ 1 / (p : ℝ) * g w := mul_nonneg (by positivity) hMain
+    by_cases hwMem25 : w ∈ S
+    · simp only [hwMem25, ↓reduceIte]
+      have : 0 ≤ 1 / (p : ℝ) * g w := mul_nonneg (by positivity) hGNonneg
       linarith
-    · simp only [hwAux4, ↓reduceIte, zero_add]
+    · simp only [hwMem25, ↓reduceIte, zero_add]
       have hp1 : w.valuation F (p : F) = 1 :=
-        le_antisymm (valuation_nat_cast_le_one w p) (not_lt.1 fun hlt => hwAux4 ((hS w).2 hlt))
+        le_antisymm (valuation_nat_cast_le_one w p) (not_lt.1 fun hlt => hwMem25 ((hS w).2 hlt))
       exact log_norm_le_of_dvd_pole_order hx hp w hw (h w hw hp1)
   have hnum : (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : 1 < v.valuation F x),
       log (Ideal.absNorm v.asIdeal)) = ∑ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) :=
@@ -147,12 +143,12 @@ theorem log_denominator_radical_le (x : F) {p : ℕ} (hp : 1 ≤ p)
     rw [Finset.sum_ite_mem]
     exact Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun w _ _ =>
       Real.log_nonneg (by exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w).le)
-  have hDegree : ∑ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) ≤
+  have hSumLogNormLe : ∑ w ∈ hQ.toFinset, log (Ideal.absNorm w.asIdeal) ≤
       ∑ w ∈ S, log (Ideal.absNorm w.asIdeal) + 1 / p * Height.logHeight₁ x := by
     calc _ ≤ ∑ w ∈ hQ.toFinset, ((if w ∈ S then log (Ideal.absNorm w.asIdeal) else 0) + 1 / p * g w) :=
-          Finset.sum_le_sum hPoint4
+          Finset.sum_le_sum hLogNormLe
       _ = _ + 1 / p * ∑ w ∈ hQ.toFinset, g w := by rw [Finset.sum_add_distrib, Finset.mul_sum]
-      _ ≤ _ := add_le_add hLogSumLe9 (mul_le_mul_of_nonneg_left hLogSum (by positivity))
+      _ ≤ _ := add_le_add hLogSumLe9 (mul_le_mul_of_nonneg_left hSumGLeLogHeight (by positivity))
   unfold logDenominatorRadical
   rw [hnum, div_le_iff₀ hd]
   unfold ht

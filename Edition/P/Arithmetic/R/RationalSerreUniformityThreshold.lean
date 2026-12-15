@@ -6,7 +6,7 @@ statements for rational Weierstrass curves at the explicit threshold 2^(2^161).
 import P.Arithmetic.F.FullImageFromSlContainmentPart2
 import P.Consequences.A.AbcBoundForIntegerTriples
 
-namespace ArithmeticCore.EllipticCurves.UniformityBounds
+namespace ArithmeticCore.Numerics.UniformityBounds
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Module Real Rat.HeightOneSpectrum
 
@@ -79,8 +79,8 @@ theorem rational_abc_of_natural_inequality {ε : ℝ} {A : ℕ} (hε : 0 ≤ ε)
   have hmax : ((max x.num.natAbs x.den : ℕ) : ℝ) ≤ ((max (max |x.num| |x.den - x.num|) |(x.den : ℤ)| : ℤ) : ℝ) := by
     rw [← Int.cast_natCast, Int.cast_le, Nat.cast_max, Int.natCast_natAbs]
     exact max_le_max (le_max_left _ _) (le_abs_self _)
-  have hlog := log_le_log (Nat.cast_pos.2 (lt_max_of_lt_right x.den_pos)) (hmax.trans hb)
-  rw [log_mul (by positivity) (by positivity), log_rpow hR, Nat.cast_pow, log_pow] at hlog
+  have hLogMaxLe := log_le_log (Nat.cast_pos.2 (lt_max_of_lt_right x.den_pos)) (hmax.trans hb)
+  rw [log_mul (by positivity) (by positivity), log_rpow hR, Nat.cast_pow, log_pow] at hLogMaxLe
   have h2 : log ((2 : ℕ) : ℝ) ≤ 1 := by
     have := log_two_lt_d9
     push_cast
@@ -114,13 +114,13 @@ theorem rational_uniformity_and_curve_relation {k l : ℕ} (hk : 12 * 5 + 90 = k
       p.Prime → 2 ^ 2 ^ l < p → HasCompatibleTorsionBases W₁ W₂ p → HasGaloisEquivariantIsogeny W₁ W₂ := by
   have habc := rational_abc_of_natural_inequality (by positivity) (natural_inequality_at_double_exp hk)
   have hle := rational_threshold_le_double_exp (k := k) (by omega) hl
-  refine ⟨fun W p hΔ hcSpec2 hp hB => ?_, fun W₁ W₂ p h₁ h₂ hp hB hC =>
+  refine ⟨fun W p hΔ hWCondition hp hB => ?_, fun W₁ W₂ p h₁ h₂ hp hB hC =>
     isogeny_of_large_prime_condition ℚ _ _ (by norm_num) (by norm_num) (Nat.cast_nonneg _) habc W₁ W₂ p h₁ h₂ hp
       (hle.trans_lt (Nat.cast_lt.2 hB)) hC⟩
-  have hPow20 : 2 ^ 2 ^ 3 ≤ 2 ^ 2 ^ l := Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (by omega))
-  refine sl_containment_implies_full_image ℚ W p hΔ hp (le_trans (by norm_num) (hPow20.trans hB.le)) (fun h => ?_)
+  have hDoublePowLe : 2 ^ 2 ^ 3 ≤ 2 ^ 2 ^ l := Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (by omega))
+  refine sl_containment_implies_full_image ℚ W p hΔ hp (le_trans (by norm_num) (hDoublePowLe.trans hB.le)) (fun h => ?_)
     (large_prime_reduction_property ℚ _ _ (by norm_num) (by norm_num) (Nat.cast_nonneg _) habc W
-      (Rat.castHom ℂ) p hΔ (hcSpec2 _) hp (hle.trans_lt (Nat.cast_lt.2 hB)))
+      (Rat.castHom ℂ) p hΔ (hWCondition _) hp (hle.trans_lt (Nat.cast_lt.2 hB)))
   rw [discr_rat] at h
   exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h)
 
@@ -131,4 +131,4 @@ theorem curve_relation_above_explicit_bound : ∀ (W₁ W₂ : WeierstrassCurve 
     p.Prime → 2 ^ 2 ^ 161 < p → HasCompatibleTorsionBases W₁ W₂ p → HasGaloisEquivariantIsogeny W₁ W₂ :=
   (rational_uniformity_and_curve_relation (k := 150) (l := 161) (by norm_num) (by norm_num)).2
 
-end ArithmeticCore.EllipticCurves.UniformityBounds
+end ArithmeticCore.Numerics.UniformityBounds

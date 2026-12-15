@@ -69,7 +69,7 @@ theorem one_le_norm_sub_of_distinct_roots2 {ζ ξ : PadicAlgCl p} {N : ℕ} (hN 
   have h4 : ‖ζ / ξ - 1‖ < 1 := by rwa [div_sub_one h0, norm_div, h2, div_one, ← not_le]
   have h5 : ζ / ξ - 1 ≠ 0 := fun h => hNonzero ((div_eq_one_iff_eq h0).1 (sub_eq_zero.1 h))
   generalize ζ / ξ = η at *
-  have h6 : ∀ i : ℕ, ‖η ^ i - 1‖ < 1 := by
+  have hNeZero82 : ∀ i : ℕ, ‖η ^ i - 1‖ < 1 := by
     intro i
     induction i with
     | zero => simp
@@ -80,7 +80,7 @@ theorem one_le_norm_sub_of_distinct_roots2 {ζ ξ : PadicAlgCl p} {N : ℕ} (hN 
     have := geom_sum_mul η N
     rw [h3, sub_self] at this
     exact (mul_eq_zero.1 this).resolve_right h5
-  have hBound104 := norm_sum_lt (Finset.range N) one_pos fun i _ => h6 i
+  have hBound104 := norm_sum_lt (Finset.range N) one_pos fun i _ => hNeZero82 i
   rw [Finset.sum_sub_distrib, h7] at hBound104
   exact hN (torsionInput.norm_natCast_lt_one_iff_dvd.1 (by simpa using hBound104))
 
@@ -138,9 +138,9 @@ theorem norm_mem_adjoin_roots_eq_norm_base (E : IntermediateField ℚ_[p] (Padic
     by_contra h5
     refine h1 ⟨⟨⟨t, hsub ht⟩, N, h2, h4⟩, ?_⟩
     rw [one_mul]
-    have h6 : ∀ σ : L →ₐ[E] PadicAlgCl p, σ ⟨t, hsub ht⟩ ^ N = 1 := fun σ =>
+    have hNeZero82 : ∀ σ : L →ₐ[E] PadicAlgCl p, σ ⟨t, hsub ht⟩ ^ N = 1 := fun σ =>
       (map_pow σ _ N).symm.trans ((congrArg σ h4).trans (map_one σ))
-    exact one_le_norm_sub_of_distinct_roots2 h2 (h6 σ) (h6 τ) h5
+    exact one_le_norm_sub_of_distinct_roots2 h2 (hNeZero82 σ) (hNeZero82 τ) h5
   · change ‖∑ σ : L →ₐ[E] PadicAlgCl p, σ ⟨x, hx⟩ * σ y‖ < _
     refine lt_of_le_of_ne (norm_sum_le3 _ (norm_nonneg _) fun σ _ => ?_) fun h1 => h ?_
     · rw [norm_mul, hM, mul_one, iso]
@@ -199,13 +199,13 @@ theorem inertia_fixed_norm_descent : InertiaFixedNormDescent2 := by
   rcases hx.eq_or_lt with h5 | h5
   · have : FiniteDimensional ℚ ℚ⟮x⟯ := adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
     have : NumberField ℚ⟮x⟯ := ⟨⟩
-    obtain ⟨N, h6, h7, -, hBound104⟩ :=
+    obtain ⟨N, hNeZero82, h7, -, hBound104⟩ :=
       exists_exponent_pow_near_one (e.comp (algebraMap ℚ⟮x⟯ RationalAlgebraicClosure))
-    obtain ⟨ζ, hGrowth, hAux2⟩ :=
-      exists_root_close_of_pow_near_one h6 (hBound104 ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
-    replace hAux2 : ‖e x - ζ‖ < 1 := hAux2
-    have hEleven := norm_sub_lt ((iso _).trans_lt hAux2) hAux2
-    rwa [map_sub, hγ ζ (subset_adjoin _ _ ⟨N, h7, hGrowth⟩), sub_sub_sub_cancel_right] at hEleven
+    obtain ⟨ζ, hGrowth, hAux⟩ :=
+      exists_root_close_of_pow_near_one hNeZero82 (hBound104 ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
+    replace hAux : ‖e x - ζ‖ < 1 := hAux
+    have hDiffBound := norm_sub_lt ((iso _).trans_lt hAux) hAux
+    rwa [map_sub, hγ ζ (subset_adjoin _ _ ⟨N, h7, hGrowth⟩), sub_sub_sub_cancel_right] at hDiffBound
   · exact norm_sub_lt ((iso _).trans_lt h5) h5
 
 end ArithBounds.Embedding6.IndexSet
@@ -252,10 +252,10 @@ theorem exists_defined_generators_of_galois_vanishing {σ : Type} (k : Algebraic
   · rw [Finset.forall_mem_image]
     refine linearIndepOn_finset_iff.1 (FixedPoints.linearIndependent_smul_of_linearIndependent
       (absoluteFixingGroup k) RationalAlgebraicClosure h3) (fun a => eval x (F a)) (funext fun g => ?_)
-    have h6 := congrArg g.1 (hx g⁻¹)
-    rw [h5, map_zero, map_sum, map_sum] at h6
+    have hNeZero82 := congrArg g.1 (hx g⁻¹)
+    rw [h5, map_zero, map_sum, map_sum] at hNeZero82
     rw [Finset.sum_apply]
-    refine (Finset.sum_congr rfl fun a _ => ?_).trans h6
+    refine (Finset.sum_congr rfl fun a _ => ?_).trans hNeZero82
     have h7 : ∀ d, g.1 (c d a) = c d a := fun d => (c d a).2 g
     have hBound104 : ∀ y, g.1 (g⁻¹.1 y) = y := fun y => g.1.apply_symm_apply y
     simp only [F, map_mul, eval_C, map_sum, eval_monomial, Finsupp.prod, map_prod, map_pow, h7, hBound104]

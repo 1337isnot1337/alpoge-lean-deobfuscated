@@ -22,11 +22,11 @@ theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
     rw [mul_inv_cancel₀ (hw _).1] at h2
     have h3 := functional_graph_snd_unique hΓ h2 Γ.one_mem
     exact ⟨functional_graph_snd_unique hΓ (hw _).2 h, left_ne_zero_of_mul_eq_one h3, eq_inv_of_mul_eq_one_right h3 ▸ h1⟩
-  have hBoxOrth : (ζ, w rootOfUnityIndex) ∈ Γ := (hw rootOfUnityIndex).2
-  have projectiveNumerator : ∀ i, (x i, w (conjIndex i)) ∈ Γ := fun i => (hw (conjIndex i)).2
-  have finiteIndex := fun i => inv (.inr (.inr (.inr (.inl (i, false))))) rfl (projectiveNumerator i)
-  have hInvEq5 := fun i => inv (.inr (.inr (.inr (.inl (i, true))))) (a := 1 - x i) (c := 1 - w (conjIndex i)) rfl
-    (Γ.sub_mem Γ.one_mem (projectiveNumerator i))
+  have hZetaMem : (ζ, w rootOfUnityIndex) ∈ Γ := (hw rootOfUnityIndex).2
+  have hxMem : ∀ i, (x i, w (conjIndex i)) ∈ Γ := fun i => (hw (conjIndex i)).2
+  have hInvFalse := fun i => inv (.inr (.inr (.inr (.inl (i, false))))) rfl (hxMem i)
+  have hInvTrue := fun i => inv (.inr (.inr (.inr (.inl (i, true))))) (a := 1 - x i) (c := 1 - w (conjIndex i)) rfl
+    (Γ.sub_mem Γ.one_mem (hxMem i))
   have eg : ∀ i j, ∃ c, (𝒟.D j (x i), c) ∈ Γ := fun i j => by
     by_cases h : 𝒟.D j (x i) = 0
     · exact ⟨0, h ▸ Γ.zero_mem⟩
@@ -34,10 +34,10 @@ theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
       rw [nonzeroOrOne, if_neg h] at h1
       exact ⟨_, h1⟩
   choose g hg using eg
-  generalize w rootOfUnityIndex = ζ' at hζ' hBoxOrth ⊢
+  generalize w rootOfUnityIndex = ζ' at hζ' hZetaMem ⊢
   generalize hx' : (fun i => w (conjIndex i)) = x'
-  simp only [congrFun hx'] at projectiveNumerator finiteIndex hInvEq5
-  obtain ⟨t1, t2⟩ := hT K L Γ ζ ζ' x x' (fun i j => 𝒟.D j (x i)) g hBoxOrth fun i => ⟨projectiveNumerator i, (finiteIndex i).2.2, hg i⟩
+  simp only [congrFun hx'] at hxMem hInvFalse hInvTrue
+  obtain ⟨t1, t2⟩ := hT K L Γ ζ ζ' x x' (fun i j => 𝒟.D j (x i)) g hZetaMem fun i => ⟨hxMem i, (hInvFalse i).2.2, hg i⟩
   obtain ⟨g1, g2⟩ := hG K 𝒟.D ζ x hζ
   have bs : ∀ c : OrbitIndex d, c.orbitDerivativeRow ζ' x' g ≠ 0 →
       c.base_proof ζ x ≠ 0 ∧ c.base_proof ζ' x' ≠ 0 ∧ ((c.base_proof ζ x)⁻¹, (c.base_proof ζ' x')⁻¹) ∈ Γ := fun c hc => by
@@ -48,7 +48,7 @@ theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
   obtain ⟨A, hA⟩ := hM L g fun j => by
     obtain ⟨P, hP⟩ := hx j
     refine ⟨fun i => aeval x' (pderiv i P), funext fun l => ?_⟩
-    have h1 := Γ.sum_mem (t := Finset.univ) fun i _ => Γ.mul_mem (aeval_pair_mem2 projectiveNumerator (pderiv i P)) (hg i l)
+    have h1 := Γ.sum_mem (t := Finset.univ) fun i _ => Γ.mul_mem (aeval_pair_mem2 hxMem (pderiv i P)) (hg i l)
     have h2 := hC K _ (𝒟.D l) x P
     rw [hP, 𝒟.coord] at h2
     refine functional_graph_snd_unique hΓ (a := if l = j then 1 else 0) ?_ ?_
@@ -57,28 +57,28 @@ theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
     · rw [Pi.single_apply]
       split_ifs
       exacts [Γ.one_mem, Γ.zero_mem]
-  refine ⟨g, A, ⟨hζ', fun i => ⟨(finiteIndex i).2.1, fun h => (hInvEq5 i).2.1 (by rw [h, sub_self])⟩, fun c hc => (bs c hc).2.1⟩,
+  refine ⟨g, A, ⟨hζ', fun i => ⟨(hInvFalse i).2.1, fun h => (hInvTrue i).2.1 (by rw [h, sub_self])⟩, fun c hc => (bs c hc).2.1⟩,
     hA, fun H hH => ?_⟩
   have hb := fun a => bs (H a) fun h => hH (Matrix.det_eq_zero_of_row_eq_zero a fun j => by
     rw [Matrix.of_apply, h, smul_zero, Pi.zero_apply])
   have pj := t2 H fun a => (hb a).2.2
-  have hInvJNonneg : jacobian5 ζ x (fun i j => 𝒟.D j (x i)) H ≠ 0 := fun h => hH (hΓ _ (h ▸ pj))
+  have hDetNe : jacobian5 ζ x (fun i j => 𝒟.D j (x i)) H ≠ 0 := fun h => hH (hΓ _ (h ▸ pj))
   have v0 : ∀ a, (H a).val ζ x ≠ 0 := fun a => pow_ne_zero _ (hb a).1
-  have firstCost : ∀ a, frameValue ζ x (H a) = (H a).val ζ x := fun a => if_neg (v0 a)
+  have hFrameEval : ∀ a, frameValue ζ x (H a) = (H a).val ζ x := fun a => if_neg (v0 a)
   have p0 : ∏ a, (H a).val ζ x ≠ 0 := Finset.prod_ne_zero_iff.2 fun a _ => v0 a
-  have hHAux7 : 𝒟.det (fun a => frameValue ζ x (H a)) =
+  have hDetFactor : 𝒟.det (fun a => frameValue ζ x (H a)) =
       (∏ a, (H a).val ζ x) * jacobian5 ζ x (fun i j => 𝒟.D j (x i)) H := by
-    simp only [firstCost]
+    simp only [hFrameEval]
     exact g2 H fun a => (hb a).1
-  obtain ⟨π, hπ⟩ := 𝒯.full H (hHAux7 ▸ mul_ne_zero p0 hInvJNonneg)
-  refine ⟨⟨_, hπ⟩, π, fun a => (inv (.inr (.inl (H (π a)))) (firstCost _) (t1 _).2.1).1, ?_⟩
+  obtain ⟨π, hπ⟩ := 𝒯.full H (hDetFactor ▸ mul_ne_zero p0 hDetNe)
+  refine ⟨⟨_, hπ⟩, π, fun a => (inv (.inr (.inl (H (π a)))) (hFrameEval _) (t1 _).2.1).1, ?_⟩
   have h1 : ((∏ i, frameValue ζ x (H (π i))) / 𝒟.det fun i => frameValue ζ x (H (π i)), _) ∈ Γ :=
     (hw (treeAuxIndex ⟨_, hπ⟩ 2)).2
   have h2 : (𝒟.det fun i => frameValue ζ x (H (π i))) =
       ((Equiv.Perm.sign π : ℤ) : K) * 𝒟.det fun a => frameValue ζ x (H a) :=
     Matrix.det_permute π (Matrix.of fun a i => 𝒟.D i (frameValue ζ x (H a)))
-  rw [h2, hHAux7, Equiv.prod_comp π fun a => frameValue ζ x (H a)] at h1
-  simp only [firstCost] at h1
+  rw [h2, hDetFactor, Equiv.prod_comp π fun a => frameValue ζ x (H a)] at h1
+  simp only [hFrameEval] at h1
   refine functional_graph_snd_unique hΓ (a := 1) ?_ Γ.one_mem
   convert Γ.pow_mem (Γ.mul_mem h1 pj) 2 using 1
   refine Prod.ext ?_ rfl

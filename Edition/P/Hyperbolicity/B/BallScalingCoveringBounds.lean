@@ -40,17 +40,17 @@ theorem volume_le_of_local_average_exceeds {n : ℕ} (f : ComplexVec n → ENNRe
     (fun p hp => nonempty_ball.2 hp.2.1.1)
   have hu : u.Countable := hud.countable_of_isOpen (fun p _ => isOpen_ball)
     (fun p hp => nonempty_ball.2 (hut hp).2.1.1)
-  have hSumNondeg : S ⊆ ⋃ p ∈ u, ball p.1 (3 * p.2) := by
+  have hSCover : S ⊆ ⋃ p ∈ u, ball p.1 (3 * p.2) := by
     intro y hy
-    obtain ⟨τ, hτ, hRegular20⟩ := h y hy
-    obtain ⟨q, hQLower2, ⟨x, hx1, hx2⟩, hle⟩ := hcov (y, τ) ⟨hy, hτ, hRegular20⟩
-    refine mem_biUnion hQLower2 ?_
+    obtain ⟨τ, hτ, hTauProp⟩ := h y hy
+    obtain ⟨q, hqMem, ⟨x, hx1, hx2⟩, hle⟩ := hcov (y, τ) ⟨hy, hτ, hTauProp⟩
+    refine mem_biUnion hqMem ?_
     rw [mem_ball] at hx1 hx2 ⊢
     calc dist y q.1 ≤ dist y x + dist x q.1 := dist_triangle _ _ _
       _ < τ + q.2 := by rw [dist_comm]; exact add_lt_add hx1 hx2
       _ ≤ 3 * q.2 := by simp only at hle; linarith
   calc Λ * volume S ≤ Λ * ∑' p : u, volume (ball p.1.1 (3 * p.1.2)) :=
-        by gcongr; exact (measure_mono hSumNondeg).trans (measure_biUnion_le volume hu _)
+        by gcongr; exact (measure_mono hSCover).trans (measure_biUnion_le volume hu _)
     _ = ENNReal.ofReal (3 ^ (2 * n)) * ∑' p : u, Λ * volume (ball p.1.1 p.1.2) := by
         rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
         congr 1; ext p

@@ -51,10 +51,10 @@ private theorem norm_different_rad_le_discr_sq : (Ideal.absNorm (differentTimesR
   have hD : Ideal.absNorm (differentIdeal ℤ (𝓞 F)) = (discr F).natAbs := absNorm_differentIdeal F (𝓞 F)
   have hNonzero : Ideal.absNorm (differentIdeal ℤ (𝓞 F)) ≠ 0 := by
     rw [hD]; exact Int.natAbs_ne_zero.2 (discr_ne_zero F)
-  have hMemRadical : Ideal.absNorm (differentIdeal ℤ (𝓞 F)).radical ≤ Ideal.absNorm (differentIdeal ℤ (𝓞 F)) :=
+  have hNormRadicalLe : Ideal.absNorm (differentIdeal ℤ (𝓞 F)).radical ≤ Ideal.absNorm (differentIdeal ℤ (𝓞 F)) :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero hNonzero) (Ideal.absNorm_dvd_absNorm_of_le Ideal.le_radical)
   have h : Ideal.absNorm (differentTimesRadical F) ≤ (discr F).natAbs ^ 2 := by
-    rw [differentTimesRadical, map_mul, ← hD, sq]; exact Nat.mul_le_mul_left _ hMemRadical
+    rw [differentTimesRadical, map_mul, ← hD, sq]; exact Nat.mul_le_mul_left _ hNormRadicalLe
   calc (Ideal.absNorm (differentTimesRadical F) : ℝ) ≤ (((discr F).natAbs ^ 2 : ℕ) : ℝ) := by exact_mod_cast h
     _ = |(discr F : ℝ)| ^ 2 := by push_cast [Nat.cast_natAbs, Int.cast_abs]; rfl
 
@@ -73,7 +73,7 @@ private theorem discr_log_bound_le_finrank_mul_half_theta {θ : ℝ} (hθ : tayl
     2 * Real.log |(discr F : ℝ)| + finrank ℚ F * Real.log (3 * idealApproximationConstant F) ≤ finrank ℚ F * (θ / 2) := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLogDegree : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hOneLeFinrank
+  have hLogDegNonneg : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hOneLeFinrank
   have hR : 0 ≤ logRootDiscriminant F := div_nonneg (Real.log_nonneg one_le_abs_discr) hd.le
   have hc : Real.log (3 * idealApproximationConstant F) = Real.log 6 + 2 * Real.log (finrank ℚ F) + logRootDiscriminant F := by
     unfold idealApproximationConstant
@@ -82,13 +82,13 @@ private theorem discr_log_bound_le_finrank_mul_half_theta {θ : ℝ} (hθ : tayl
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) (by positivity), Real.log_pow,
       Real.log_exp]
     push_cast; ring
-  have h6 : Real.log 6 ≤ 5 := by linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 6 by norm_num)]
-  have hlog : Real.log |(discr F : ℝ)| = finrank ℚ F * logRootDiscriminant F := by
+  have hLogSixLe : Real.log 6 ≤ 5 := by linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 6 by norm_num)]
+  have hLogDiscrEq : Real.log |(discr F : ℝ)| = finrank ℚ F * logRootDiscriminant F := by
     unfold logRootDiscriminant; field_simp
   unfold taylorJetHeightBound at hθ
   push_cast at hθ
   have key : 3 * logRootDiscriminant F + Real.log 6 + 2 * Real.log (finrank ℚ F) ≤ θ / 2 := by nlinarith
-  rw [hc, hlog]
+  rw [hc, hLogDiscrEq]
   nlinarith [mul_le_mul_of_nonneg_left key hd.le]
 
 private theorem exists_nonzero_ideal_mem_in_place_bounds (hB : fractionalIdealPlaceBounds) (T : InfinitePlace F → ℝ) (hT : ∀ v, 0 < T v)
@@ -100,22 +100,22 @@ private theorem exists_nonzero_ideal_mem_in_place_bounds (hB : fractionalIdealPl
   have h3μ : (0 : ℝ) < 3 * idealApproximationConstant F := by positivity
   set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hConstDef7
   have hN : ∀ v, 0 < N v := fun v => div_pos (hT v) h3μ
-  have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
+  have hSumMult6 : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hProdBound : ((Ideal.absNorm (differentTimesRadical F) : ℚ) : ℝ) ≤ ∏ w, N w ^ w.mult := by
+  have hNormLeProd : ((Ideal.absNorm (differentTimesRadical F) : ℚ) : ℝ) ≤ ∏ w, N w ^ w.mult := by
     have h1 : ∏ w, N w ^ w.mult = Real.exp (∑ w, (w.mult : ℝ) * Real.log (N w)) := by
       rw [Real.exp_sum]; refine Finset.prod_congr rfl fun w _ => ?_
       rw [Real.exp_nat_mul, Real.exp_log (hN w)]
     have h2 : ∑ w, (w.mult : ℝ) * Real.log (N w) =
         ∑ w, (w.mult : ℝ) * Real.log (T w) - finrank ℚ F * Real.log (3 * idealApproximationConstant F) := by
-      simp only [hConstDef7, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [hConstDef7, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMult6]
     push_cast
     calc (Ideal.absNorm (differentTimesRadical F) : ℝ) ≤ |(discr F : ℝ)| ^ 2 := norm_different_rad_le_discr_sq
       _ ≤ _ := by
         rw [h1, h2, ← Real.exp_log (pow_pos (one_pos.trans_le one_le_abs_discr) 2), Real.log_pow]
         exact Real.exp_le_exp.2 (by push_cast; linarith)
   obtain ⟨u, hu, hw⟩ := hB F ((differentTimesRadical F : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) N
-    (FractionalIdeal.coeIdeal_ne_zero.2 different_times_radical_ne_bot) hN (by rw [FractionalIdeal.coeIdeal_absNorm]; exact hProdBound)
+    (FractionalIdeal.coeIdeal_ne_zero.2 different_times_radical_ne_bot) hN (by rw [FractionalIdeal.coeIdeal_absNorm]; exact hNormLeProd)
   obtain ⟨y, hy, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   have hb : ∀ v : InfinitePlace F, T v / 3 ≤ v (y : F) ∧ v (y : F) ≤ T v := by
     intro v
@@ -177,22 +177,22 @@ private theorem base_pair_bounds_at_minimum {x : F} {θ : ℝ} {a b : 𝓞 F} (h
     ∀ v : InfinitePlace F, (∀ i, v ((![a, b, a + b] j : 𝓞 F) : F) ≤ v ((![a, b, a + b] i : 𝓞 F) : F)) →
       v ((![a, b, a + b] j : 𝓞 F) : F) ≤ v ((![b, a, a] j : 𝓞 F) : F) ∧
       Real.exp (θ - 4) ≤ v ((![b, a, a] j : 𝓞 F) : F) := by
-  obtain ⟨⟨_, hNonzero⟩, ⟨ha, hb'⟩, ⟨hla, hlb, hPointEq, _⟩, hControl4⟩ := hb
+  obtain ⟨⟨_, hNonzero⟩, ⟨ha, hb'⟩, ⟨hla, hlb, hLogBound, _⟩, hPairSpec⟩ := hb
   have ha0 : a ≠ 0 := fun h => hNonzero (by rw [h]; ring)
-  have hNonneg6 : b ≠ 0 := fun h => hNonzero (by rw [h]; ring)
-  have hSumNe : a + b ≠ 0 := fun h => hNonzero (by rw [h]; ring)
+  have hBNeZero : b ≠ 0 := fun h => hNonzero (by rw [h]; ring)
+  have hSumNeZero : a + b ≠ 0 := fun h => hNonzero (by rw [h]; ring)
   have hAddMem5 : a + b ∈ differentTimesRadical F := Ideal.add_mem _ ha hb'
-  have e3 : Real.exp (θ - 4) ≤ Real.exp (θ - 3) := Real.exp_le_exp.2 (by linarith)
+  have hExpLe : Real.exp (θ - 4) ≤ Real.exp (θ - 3) := Real.exp_le_exp.2 (by linarith)
   fin_cases j
-  · refine ⟨ha0, hNonneg6, hla, hlb, ha, hb', fun v hWitness => ?_⟩
+  · refine ⟨ha0, hBNeZero, hla, hlb, ha, hb', fun v hWitness => ?_⟩
     have h1 : v (a : F) ≤ v (b : F) := hWitness 1
-    exact ⟨h1, e3.trans ((hControl4 v).trans (max_eq_right h1).le)⟩
-  · refine ⟨hNonneg6, ha0, hlb, hla, hb', ha, fun v hWitness => ?_⟩
+    exact ⟨h1, hExpLe.trans ((hPairSpec v).trans (max_eq_right h1).le)⟩
+  · refine ⟨hBNeZero, ha0, hlb, hla, hb', ha, fun v hWitness => ?_⟩
     have h1 : v (b : F) ≤ v (a : F) := hWitness 0
-    exact ⟨h1, e3.trans ((hControl4 v).trans (max_eq_left h1).le)⟩
-  · refine ⟨hSumNe, ha0, hPointEq, hla, hAddMem5, ha, fun v hWitness => ?_⟩
+    exact ⟨h1, hExpLe.trans ((hPairSpec v).trans (max_eq_left h1).le)⟩
+  · refine ⟨hSumNeZero, ha0, hLogBound, hla, hAddMem5, ha, fun v hWitness => ?_⟩
     have h0 : v ((a + b : 𝓞 F) : F) ≤ v (a : F) := hWitness 0
-    have hTriangle : v (b : F) ≤ v ((a + b : 𝓞 F) : F) + v (a : F) := by
+    have hValLeSum : v (b : F) ≤ v ((a + b : 𝓞 F) : F) + v (a : F) := by
       have h := v.1.add_le ((a + b : 𝓞 F) : F) (-(a : F))
       have e : ((a + b : 𝓞 F) : F) + -(a : F) = (b : F) := by push_cast; ring
       rw [e, AbsoluteValue.map_neg] at h
@@ -204,7 +204,7 @@ private theorem base_pair_bounds_at_minimum {x : F} {θ : ℝ} {a b : 𝓞 F} (h
     have hmax : max (v (a : F)) (v (b : F)) ≤ 2 * v (a : F) := max_le (by linarith [apply_nonneg v (a : F)])
       (by linarith)
     refine ⟨h0, ?_⟩
-    have := (hControl4 v).trans hmax
+    have := (hPairSpec v).trans hmax
     show Real.exp (θ - 4) ≤ v (a : F)
     linarith
 
@@ -221,30 +221,30 @@ private theorem sum_mult_mul_log_infinite_place_nonneg2 {l : 𝓞 F} (hl : l ≠
   exact Real.log_nonneg (by push_cast; exact hn')
 
 theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction := by
-  intro hR hT hL hB F _ _ x θ a b r j hr hThetaCoe hb
-  obtain ⟨hLowerBound, hlNonempty, hll, hll', hlm, hIndep43, hMin2⟩ := base_pair_bounds_at_minimum hb j
-  have hTheta16 : taylorJetHeightBound 2 F ≤ θ := hb.le.2.2.2
-  have hEvalEq6 := fun t => (aeval_inr_forms_and_relation (F := F) a b r j t).1
+  intro hR hT hL hB F _ _ x θ a b r j hr hIndexBound hb
+  obtain ⟨hLowerBound, hLNonempty, hll, hll', hlm, hIndep, hSemisimpleExists⟩ := base_pair_bounds_at_minimum hb j
+  have hLeTheta : taylorJetHeightBound 2 F ≤ θ := hb.le.2.2.2
+  have hForms := fun t => (aeval_inr_forms_and_relation (F := F) a b r j t).1
   have hrel := fun t => (aeval_inr_forms_and_relation (F := F) a b r j t).2
   set l : 𝓞 F := ![a, b, a + b] j
   set l' : 𝓞 F := ![b, a, a] j
   have hr0 : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
-  have hR5 : (2 : ℝ) ≤ r := by exact_mod_cast hr
-  have hTheta : 0 ≤ θ := by linarith
+  have hTwoLeR : (2 : ℝ) ≤ r := by exact_mod_cast hr
+  have hThetaNonneg : 0 ≤ θ := by linarith
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
+  have hSumMult6 : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hA : ∀ v : InfinitePlace F, Real.log (v (l : F)) ≤ θ := fun v =>
     (Real.log_le_iff_le_exp (infinite_place_pos_of_ne_zero3 hLowerBound v)).2 (infinite_place_le_exp_of_log_house_le hll v)
   have hA' : ∀ v : InfinitePlace F, Real.log (v (l' : F)) ≤ θ := fun v =>
-    (Real.log_le_iff_le_exp (infinite_place_pos_of_ne_zero3 hlNonempty v)).2 (infinite_place_le_exp_of_log_house_le hll' v)
-  have hDivLeHalf : θ / r ≤ θ / 2 := div_le_div_of_nonneg_left hTheta (by norm_num) hR5
-  have hSum6 : finrank ℚ F * (θ / 2) ≤
+    (Real.log_le_iff_le_exp (infinite_place_pos_of_ne_zero3 hLNonempty v)).2 (infinite_place_le_exp_of_log_house_le hll' v)
+  have hDivLeHalf : θ / r ≤ θ / 2 := div_le_div_of_nonneg_left hThetaNonneg (by norm_num) hTwoLeR
+  have hSumLogLower : finrank ℚ F * (θ / 2) ≤
       ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (Real.exp (θ - (θ - Real.log (v (l : F))) / r)) := by
     simp only [Real.log_exp]
     have e : ∑ v : InfinitePlace F, (v.mult : ℝ) * (θ - (θ - Real.log (v (l : F))) / r) =
         finrank ℚ F * (θ - θ / r) + (∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (l : F))) / r := by
-      rw [Finset.sum_div, ← hMult, Finset.sum_mul, ← Finset.sum_add_distrib]
+      rw [Finset.sum_div, ← hSumMult6, Finset.sum_mul, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun v _ => ?_
       field_simp
       ring
@@ -253,36 +253,36 @@ theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction
       div_nonneg (sum_mult_mul_log_infinite_place_nonneg2 hLowerBound) hr0.le
     have h3 := mul_le_mul_of_nonneg_left (show θ / 2 ≤ θ - θ / r by linarith) hd.le
     linarith
-  have hSumBound11 : finrank ℚ F * (θ / 2) ≤
+  have hSumLogBound : finrank ℚ F * (θ / 2) ≤
       ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (Real.exp (2 * θ - Real.log (v (l : F)))) := by
     simp only [Real.log_exp]
     calc finrank ℚ F * (θ / 2) ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * θ := by
-          rw [← Finset.sum_mul, hMult]; nlinarith
+          rw [← Finset.sum_mul, hSumMult6]; nlinarith
       _ ≤ _ := Finset.sum_le_sum fun v _ =>
           mul_le_mul_of_nonneg_left (by linarith [hA v]) (Nat.cast_nonneg _)
-  obtain ⟨t0, hValT0Upper, htNeZero, hPos12⟩ := exists_nonzero_ideal_mem_in_place_bounds hB (fun v => Real.exp (θ - (θ - Real.log (v (l : F))) / r))
-    (fun v => Real.exp_pos _) ((discr_log_bound_le_finrank_mul_half_theta hTheta16).trans hSum6)
+  obtain ⟨t0, hValUpper, hTNeZero, hLogHeightNonneg⟩ := exists_nonzero_ideal_mem_in_place_bounds hB (fun v => Real.exp (θ - (θ - Real.log (v (l : F))) / r))
+    (fun v => Real.exp_pos _) ((discr_log_bound_le_finrank_mul_half_theta hLeTheta).trans hSumLogLower)
   obtain ⟨μ, hμm, hMuNeZero, hμ⟩ := exists_nonzero_ideal_mem_in_place_bounds hB (fun v => Real.exp (2 * θ - Real.log (v (l : F))))
-    (fun v => Real.exp_pos _) ((discr_log_bound_le_finrank_mul_half_theta hTheta16).trans hSumBound11)
+    (fun v => Real.exp_pos _) ((discr_log_bound_le_finrank_mul_half_theta hLeTheta).trans hSumLogBound)
   have hτ : ∀ v : InfinitePlace F, θ - (θ - Real.log (v (l : F))) / r - Real.log 3 ≤ Real.log (v (t0 : F)) ∧
       Real.log (v (t0 : F)) ≤ θ - (θ - Real.log (v (l : F))) / r := fun v =>
-    log_bounds_of_exp_div_three_le (infinite_place_pos_of_ne_zero3 htNeZero v) (hPos12 v)
+    log_bounds_of_exp_div_three_le (infinite_place_pos_of_ne_zero3 hTNeZero v) (hLogHeightNonneg v)
   have hm : ∀ v : InfinitePlace F, 2 * θ - Real.log (v (l : F)) - Real.log 3 ≤ Real.log (v (μ : F)) ∧
       Real.log (v (μ : F)) ≤ 2 * θ - Real.log (v (l : F)) := fun v => log_bounds_of_exp_div_three_le (infinite_place_pos_of_ne_zero3 hMuNeZero v) (hμ v)
   have hq : ∀ v : InfinitePlace F, 0 ≤ (θ - Real.log (v (l : F))) / r := fun v =>
     div_nonneg (by linarith [hA v]) hr0.le
   have hqr : ∀ v : InfinitePlace F, (r : ℝ) * ((θ - Real.log (v (l : F))) / r) = θ - Real.log (v (l : F)) :=
     fun v => mul_div_cancel₀ _ hr0.ne'
-  have hENonneg : μ * l ≠ 0 := mul_ne_zero hMuNeZero hLowerBound
-  have hnNonneg : μ * t0 ^ r * l' ≠ 0 := mul_ne_zero (mul_ne_zero hMuNeZero (pow_ne_zero _ htNeZero)) hlNonempty
-  have hLog3 : ∀ v : InfinitePlace F,
+  have hProdNeZero : μ * l ≠ 0 := mul_ne_zero hMuNeZero hLowerBound
+  have hScaledNeZero : μ * t0 ^ r * l' ≠ 0 := mul_ne_zero (mul_ne_zero hMuNeZero (pow_ne_zero _ hTNeZero)) hLNonempty
+  have hLogMulEq : ∀ v : InfinitePlace F,
       Real.log (v ((μ * l : 𝓞 F) : F)) = Real.log (v (μ : F)) + Real.log (v (l : F)) := fun v =>
     log_infinite_place_mul v hMuNeZero hLowerBound
-  have hLogN2 : ∀ v : InfinitePlace F, Real.log (v ((μ * t0 ^ r * l' : 𝓞 F) : F)) =
+  have hLogScaledEq : ∀ v : InfinitePlace F, Real.log (v ((μ * t0 ^ r * l' : 𝓞 F) : F)) =
       Real.log (v (μ : F)) + r * Real.log (v (t0 : F)) + Real.log (v (l' : F)) := fun v => by
-    rw [log_infinite_place_mul v (mul_ne_zero hMuNeZero (pow_ne_zero _ htNeZero)) hlNonempty, log_infinite_place_mul v hMuNeZero (pow_ne_zero _ htNeZero),
+    rw [log_infinite_place_mul v (mul_ne_zero hMuNeZero (pow_ne_zero _ hTNeZero)) hLNonempty, log_infinite_place_mul v hMuNeZero (pow_ne_zero _ hTNeZero),
       log_infinite_place_pow]
-  have hSizeAux16 : ∀ v : InfinitePlace F, (r : ℝ) * Real.log (v (t0 : F)) ≤ r * θ - (θ - Real.log (v (l : F))) ∧
+  have hLogTBounds : ∀ v : InfinitePlace F, (r : ℝ) * Real.log (v (t0 : F)) ≤ r * θ - (θ - Real.log (v (l : F))) ∧
       r * θ - (θ - Real.log (v (l : F))) - r * Real.log 3 ≤ r * Real.log (v (t0 : F)) := by
     intro v
     have h1 := mul_le_mul_of_nonneg_left (hτ v).2 hr0.le
@@ -290,15 +290,15 @@ theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction
     rw [mul_sub, hqr v] at h1
     rw [mul_sub, mul_sub, hqr v] at h2
     exact ⟨h1, h2⟩
-  have hAuxBound15 : logHouse t0 ≤ θ := log_house_le_of_log_infinite_place_le htNeZero hTheta fun v => by linarith [(hτ v).2, hq v]
-  have hlAux2 : logHouse (μ * l) ≤ 2 * θ := log_house_le_of_log_infinite_place_le hENonneg (by linarith) fun v => by
-    rw [hLog3]; linarith [(hm v).2]
-  have hln : logHouse (μ * t0 ^ r * l') ≤ (r + 2) * θ := log_house_le_of_log_infinite_place_le hnNonneg (mul_nonneg (by positivity) hTheta) fun v => by
-    rw [hLogN2]; nlinarith [(hm v).2, (hSizeAux16 v).1, hA' v]
-  have hBase4 : ∀ v : InfinitePlace F, v ((1 : 𝓞 F) : F) ≤ Real.exp (((7 : ℕ) : ℝ) * θ) := fun v => by
+  have hHouseLe : logHouse t0 ≤ θ := log_house_le_of_log_infinite_place_le hTNeZero hThetaNonneg fun v => by linarith [(hτ v).2, hq v]
+  have hHouseMulLe : logHouse (μ * l) ≤ 2 * θ := log_house_le_of_log_infinite_place_le hProdNeZero (by linarith) fun v => by
+    rw [hLogMulEq]; linarith [(hm v).2]
+  have hln : logHouse (μ * t0 ^ r * l') ≤ (r + 2) * θ := log_house_le_of_log_infinite_place_le hScaledNeZero (mul_nonneg (by positivity) hThetaNonneg) fun v => by
+    rw [hLogScaledEq]; nlinarith [(hm v).2, (hLogTBounds v).1, hA' v]
+  have hValOneLe : ∀ v : InfinitePlace F, v ((1 : 𝓞 F) : F) ≤ Real.exp (((7 : ℕ) : ℝ) * θ) := fun v => by
     have e : ((1 : 𝓞 F) : F) = 1 := by norm_cast
     rw [e, map_one]; exact Real.one_le_exp (by positivity)
-  have hZeroTerm : ∀ v : InfinitePlace F, v ((0 : 𝓞 F) : F) ≤ Real.exp (((7 : ℕ) : ℝ) * θ) := fun v => by
+  have hValZeroLe : ∀ v : InfinitePlace F, v ((0 : 𝓞 F) : F) ≤ Real.exp (((7 : ℕ) : ℝ) * θ) := fun v => by
     have e : ((0 : 𝓞 F) : F) = 0 := by norm_cast
     rw [e, map_zero]; exact (Real.exp_pos _).le
   refine ⟨![t0, μ * l, μ * t0 ^ r * l', 1, 0], ⟨⟨rfl, ?_⟩, ?_, ?_⟩, ?_⟩
@@ -306,41 +306,41 @@ theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction
     rw [inr_auxiliary_weights]
     fin_cases i
     · show HasConstantTaylorJet 2 t0 ∧ logHouse t0 ≤ ((1 : ℕ) : ℝ) * θ
-      exact ⟨constant_two_jet_of_mem_different_rad hT hL hValT0Upper, by rw [Nat.cast_one, one_mul]; exact hAuxBound15⟩
+      exact ⟨constant_two_jet_of_mem_different_rad hT hL hValUpper, by rw [Nat.cast_one, one_mul]; exact hHouseLe⟩
     · show HasConstantTaylorJet 2 (μ * l) ∧ logHouse (μ * l) ≤ ((2 : ℕ) : ℝ) * θ
-      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.mul_mem_left _ _ hlm), by push_cast; exact hlAux2⟩
+      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.mul_mem_left _ _ hlm), by push_cast; exact hHouseMulLe⟩
     · show HasConstantTaylorJet 2 (μ * t0 ^ r * l') ∧ logHouse (μ * t0 ^ r * l') ≤ ((r + 2 : ℕ) : ℝ) * θ
-      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.mul_mem_left _ _ hIndep43), by push_cast; exact hln⟩
+      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.mul_mem_left _ _ hIndep), by push_cast; exact hln⟩
     · show HasConstantTaylorJet 2 (1 : 𝓞 F) ∧ logHouse (1 : 𝓞 F) ≤ ((7 : ℕ) : ℝ) * θ
-      exact ⟨by simpa using (hR (𝓞 F) 2).1 1, log_house_le_of_infinite_place_le_exp3 (by positivity) hBase4⟩
+      exact ⟨by simpa using (hR (𝓞 F) 2).1 1, log_house_le_of_infinite_place_le_exp3 (by positivity) hValOneLe⟩
     · show HasConstantTaylorJet 2 (0 : 𝓞 F) ∧ logHouse (0 : 𝓞 F) ≤ ((7 : ℕ) : ℝ) * θ
-      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.zero_mem _), log_house_le_of_infinite_place_le_exp3 (by positivity) hZeroTerm⟩
+      exact ⟨constant_two_jet_of_mem_different_rad hT hL (Ideal.zero_mem _), log_house_le_of_infinite_place_le_exp3 (by positivity) hValZeroLe⟩
   · rw [hrel]
     show μ * t0 ^ r * l' * l - t0 ^ r * (μ * l * l') = 0
     ring
   · intro s
-    rw [hEvalEq6, inr_form_weights]
+    rw [hForms, inr_form_weights]
     fin_cases s
     · show l ≠ 0 ∧ logHouse l ≤ ((1 : ℕ) : ℝ) * θ
       exact ⟨hLowerBound, by rw [Nat.cast_one, one_mul]; exact hll⟩
     · show l' ≠ 0 ∧ logHouse l' ≤ ((1 : ℕ) : ℝ) * θ
-      exact ⟨hlNonempty, by rw [Nat.cast_one, one_mul]; exact hll'⟩
+      exact ⟨hLNonempty, by rw [Nat.cast_one, one_mul]; exact hll'⟩
     · show l ≠ 0 ∧ logHouse l ≤ ((1 : ℕ) : ℝ) * θ
       exact ⟨hLowerBound, by rw [Nat.cast_one, one_mul]; exact hll⟩
     · show t0 ≠ 0 ∧ logHouse t0 ≤ ((1 : ℕ) : ℝ) * θ
-      exact ⟨htNeZero, by rw [Nat.cast_one, one_mul]; exact hAuxBound15⟩
+      exact ⟨hTNeZero, by rw [Nat.cast_one, one_mul]; exact hHouseLe⟩
     · show μ * l ≠ 0 ∧ logHouse (μ * l) ≤ ((2 : ℕ) : ℝ) * θ
-      exact ⟨hENonneg, by push_cast; exact hlAux2⟩
+      exact ⟨hProdNeZero, by push_cast; exact hHouseMulLe⟩
     · show μ * t0 ^ r * l' ≠ 0 ∧ logHouse (μ * t0 ^ r * l') ≤ ((r + 2 : ℕ) : ℝ) * θ
-      exact ⟨hnNonneg, by push_cast; exact hln⟩
+      exact ⟨hScaledNeZero, by push_cast; exact hln⟩
   · intro v hWitness o
-    obtain ⟨hValLe11, hFourth2⟩ := hMin2 v hWitness
+    obtain ⟨hValLe11, hExpLower⟩ := hSemisimpleExists v hWitness
     have hAB : Real.log (v (l : F)) ≤ Real.log (v (l' : F)) := Real.log_le_log (infinite_place_pos_of_ne_zero3 hLowerBound v) hValLe11
-    have hBSq : θ - 4 ≤ Real.log (v (l' : F)) := (Real.le_log_iff_exp_le (infinite_place_pos_of_ne_zero3 hlNonempty v)).2 hFourth2
-    have hLogThree : Real.log 3 ≤ 2 := by linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num)]
+    have hLogLowerBound : θ - 4 ≤ Real.log (v (l' : F)) := (Real.le_log_iff_exp_le (infinite_place_pos_of_ne_zero3 hLNonempty v)).2 hExpLower
+    have hLogThreeLe : Real.log 3 ≤ 2 := by linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num)]
     have hLogThreeNonneg : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
-    have hrAux : (r : ℝ) * Real.log 3 ≤ 2 * r := by nlinarith
-    have hFloorLe : (θ - Real.log (v (l : F))) / r ≤ θ - Real.log (v (l : F)) := by
+    have hRLogThreeLe : (r : ℝ) * Real.log 3 ≤ 2 * r := by nlinarith
+    have hDivLe : (θ - Real.log (v (l : F))) / r ≤ θ - Real.log (v (l : F)) := by
       nlinarith [hqr v, hq v, mul_nonneg (show (0 : ℝ) ≤ r - 1 by linarith) (hq v)]
     have ho : ∀ s, o s = ![θ - Real.log (v (l : F)), θ - Real.log (v (l' : F)), θ - Real.log (v (l : F)),
         θ - Real.log (v (t0 : F)), 2 * θ - (Real.log (v (μ : F)) + Real.log (v (l : F))),
@@ -348,7 +348,7 @@ theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction
       intro s
       show infiniteOrders (.inr j : RelationIndex3 r) θ a b ![t0, μ * l, μ * t0 ^ r * l', 1, 0] v s = _
       unfold infiniteOrders
-      rw [hEvalEq6, inr_form_weights]
+      rw [hForms, inr_form_weights]
       fin_cases s
       · show ((1 : ℕ) : ℝ) * θ - Real.log (v (l : F)) = θ - Real.log (v (l : F)); push_cast; ring
       · show ((1 : ℕ) : ℝ) * θ - Real.log (v (l' : F)) = θ - Real.log (v (l' : F)); push_cast; ring
@@ -356,22 +356,22 @@ theorem infinite_place_estimate_of_auxiliary_data : InfinitePlaceTripleReduction
       · show ((1 : ℕ) : ℝ) * θ - Real.log (v (t0 : F)) = θ - Real.log (v (t0 : F)); push_cast; ring
       · show ((2 : ℕ) : ℝ) * θ - Real.log (v ((μ * l : 𝓞 F) : F)) =
           2 * θ - (Real.log (v (μ : F)) + Real.log (v (l : F)))
-        rw [hLog3]; push_cast; ring
+        rw [hLogMulEq]; push_cast; ring
       · show ((r + 2 : ℕ) : ℝ) * θ - Real.log (v ((μ * t0 ^ r * l' : 𝓞 F) : F)) =
           (r + 2) * θ - (Real.log (v (μ : F)) + r * Real.log (v (t0 : F)) + Real.log (v (l' : F)))
-        rw [hLogN2]; push_cast; ring
+        rw [hLogScaledEq]; push_cast; ring
     have h0 : o 0 = θ - Real.log (v (l : F)) := ho 0
     have h1 : o 1 = θ - Real.log (v (l' : F)) := ho 1
     have h2 : o 2 = θ - Real.log (v (l : F)) := ho 2
     have h3 : o 3 = θ - Real.log (v (t0 : F)) := ho 3
     have h4 : o 4 = 2 * θ - (Real.log (v (μ : F)) + Real.log (v (l : F))) := ho 4
     have h5 : o 5 = (r + 2) * θ - (Real.log (v (μ : F)) + r * Real.log (v (t0 : F)) + Real.log (v (l' : F))) := ho 5
-    have hValuation := hτ v
-    have hMapEq := hm v
-    have hAtPlace := hSizeAux16 v
+    have hTauAt := hτ v
+    have hMAt := hm v
+    have hAtPlace := hLogTBounds v
     have hqv := hq v
     have hAv := hA v
-    have hAAtPlace := hA' v
+    have hAAt := hA' v
     refine ⟨⟨fun s => ?_, ⟨?_, ?_, fun _ => ?_⟩, ?_, ⟨?_, ?_, ?_, fun h => (Bool.false_ne_true h).elim⟩⟩, ?_, ?_⟩
     · fin_cases s
       · show 0 ≤ o 0; rw [h0]; linarith

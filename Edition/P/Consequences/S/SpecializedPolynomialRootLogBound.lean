@@ -74,24 +74,24 @@ theorem log_norm_specialized_root_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ 
           ∏ ψ ∈ Finset.univ.filter (fun ψ : Matrix (Fin 2) (Fin 2) (ZMod p) => ψ.det = t),
             (X - C (R (φ ψ) z₁ z₂)))
     (E : Subfield ℂ) (hE : ∀ x ∈ cyclotomicIntegers p, x ∈ E) (x₀ x₁ y : E) (e : ℕ)
-    (hDivEq2 : ∀ i, (X - C x₁) ^ ((Q.natDegree - i) * e) ∣
+    (hDividesPower : ∀ i, (X - C x₁) ^ ((Q.natDegree - i) * e) ∣
       (specializeFirstVariable (cyclotomicToSubfield p E hE) Q x₀).coeff i)
     (hy : (normalizedSpecialization2 (specializeFirstVariable (cyclotomicToSubfield p E hE) Q x₀) x₁ e).IsRoot y) (s : E →+* ℂ) :
     log ‖s y‖ ≤ 10 ^ 30 * ((2 * N : ℕ) : ℝ) * (log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖ + log p ^ 3) := by
   classical
   obtain ⟨σ, hσ⟩ := exists_cyclotomic_aut_of_embedding E hE s
-  obtain ⟨φ, hPhiSpec20, hMemR⟩ := hφ σ
+  obtain ⟨φ, hPhiSpec20, hPhiProp⟩ := hφ σ
   set S := Finset.univ.filter (fun ψ : Matrix (Fin 2) (Fin 2) (ZMod p) => ψ.det = t) with hS4
   set P := specializeFirstVariable (cyclotomicToSubfield p E hE) Q x₀ with hPEq
-  have hPm : P.Monic := hQ.map _
+  have hPMonic : P.Monic := hQ.map _
   have hPdeg : P.natDegree = Q.natDegree := hQ.natDegree_map _
   set P' := P.map (mapRingHom s) with hPPrimeDef
-  have hPPrimeMonic : P'.Monic := hPm.map _
-  have hPPrimeDegree : P'.natDegree = Q.natDegree := by rw [hPm.natDegree_map, hPdeg]
+  have hPrimeMonic : P'.Monic := hPMonic.map _
+  have hPrimeDeg : P'.natDegree = Q.natDegree := by rw [hPMonic.natDegree_map, hPdeg]
   have hy' : (normalizedSpecialization2 P' (s x₁) e).IsRoot (s y) := by
     have := hy.map (f := s)
     rwa [map_normalized_specialization] at this
-  have hRealization : ∀ u : ℂ, (Polynomial.evalRingHom u).comp ((mapRingHom s).comp
+  have hEvalComp : ∀ u : ℂ, (Polynomial.evalRingHom u).comp ((mapRingHom s).comp
       (MvPolynomial.eval₂Hom (Polynomial.C.comp (cyclotomicToSubfield p E hE))
         ![Polynomial.C x₀, Polynomial.X])) =
       MvPolynomial.eval₂Hom ((cyclotomicIntegers p).subtype.comp σ.toRingHom) ![s x₀, u] := by
@@ -104,12 +104,12 @@ theorem log_norm_specialized_root_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ 
   have hcoeff : ∀ i (z₀ z : ℍ), modularJ z₀ = s x₀ →
       (P'.coeff i).eval (modularJ z) = (∏ ψ ∈ S, (X - C (R (φ ψ) z₀ z))).coeff i := by
     intro i z₀ z h0
-    rw [← hMemR z₀ z, coeff_map, h0, ← hRealization (modularJ z)]
+    rw [← hPhiProp z₀ z, coeff_map, h0, ← hEvalComp (modularJ z)]
     rw [coeff_map, hPEq, specializeFirstVariable, coeff_map]
     rfl
   obtain ⟨z₀, hz₀⟩ := j_surjective_and_orbits.1 (s x₀)
-  have hQProp : Q.natDegree = S.card := by
-    have h := congrArg Polynomial.natDegree (hMemR z₀ z₀)
+  have hQDeg : Q.natDegree = S.card := by
+    have h := congrArg Polynomial.natDegree (hPhiProp z₀ z₀)
     rwa [hQ.natDegree_map, natDegree_finsetProd_X_sub_C_eq_card] at h
   have hSp : (S.card : ℝ) ≤ (p : ℝ) ^ 4 := by
     have : S.card ≤ p ^ 4 := by
@@ -120,12 +120,12 @@ theorem log_norm_specialized_root_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ 
     exact_mod_cast this
   set L := log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖ + log 2 + log p ^ 3 with hLDef
   set M := exp (10 ^ 30 * N * L) with hMDef
-  have hMBound : 0 ≤ M := (exp_pos _).le
+  have hMNonneg : 0 ≤ M := (exp_pos _).le
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  have hSqrtBound2 : ∀ z : ℍ, ‖modularJ z - s x₁‖ = 1 → ∀ ψ ∈ S, ‖R (φ ψ) z₀ z‖ ≤ M := by
+  have hRBound : ∀ z : ℍ, ‖modularJ z - s x₁‖ = 1 → ∀ ψ ∈ S, ‖R (φ ψ) z₀ z‖ ≤ M := by
     intro z hz ψ hψ
-    have hDetAux4 : (φ ψ).det = t := hPhiSpec20 ψ (Finset.mem_filter.1 hψ).2
-    have hAtomCount2 := hR.size (φ ψ) z₀ z hDetAux4
+    have hDetEq : (φ ψ).det = t := hPhiSpec20 ψ (Finset.mem_filter.1 hψ).2
+    have hSize := hR.size (φ ψ) z₀ z hDetEq
     have hu : log⁺ ‖modularJ z‖ ≤ log⁺ ‖s x₁‖ + log 2 := by
       have hle : ‖modularJ z‖ ≤ ‖s x₁‖ + 1 := by
         calc ‖modularJ z‖ = ‖(modularJ z - s x₁) + s x₁‖ := by rw [sub_add_cancel]
@@ -137,43 +137,43 @@ theorem log_norm_specialized_root_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ 
         _ = log⁺ ‖s x₁‖ + log 2 := by rw [posLog_one]; ring
     by_cases h0 : R (φ ψ) z₀ z = 0
     · rw [h0, norm_zero]
-      exact hMBound
+      exact hMNonneg
     · rw [← exp_log (norm_pos_iff.2 h0), hMDef]
       apply exp_le_exp.2
-      rw [hz₀] at hAtomCount2
-      refine hAtomCount2.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+      rw [hz₀] at hSize
+      refine hSize.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
       rw [hLDef]
       linarith
-  have hUnitRelation : ∀ i, (X - C (s x₁)) ^ ((P'.natDegree - i) * e) ∣ P'.coeff i := by
+  have hDvdCoeff : ∀ i, (X - C (s x₁)) ^ ((P'.natDegree - i) * e) ∣ P'.coeff i := by
     intro i
-    rw [hPPrimeDegree, hPPrimeDef, coeff_map, coe_mapRingHom]
-    simpa [Polynomial.map_pow, Polynomial.map_sub] using Polynomial.map_dvd s (hDivEq2 i)
-  have hBoundary3 : ∀ i (u : ℂ), ‖u - s x₁‖ = 1 →
+    rw [hPrimeDeg, hPPrimeDef, coeff_map, coe_mapRingHom]
+    simpa [Polynomial.map_pow, Polynomial.map_sub] using Polynomial.map_dvd s (hDividesPower i)
+  have hCoeffBound : ∀ i (u : ℂ), ‖u - s x₁‖ = 1 →
       ‖(P'.coeff i).eval u‖ ≤ (P'.natDegree.choose i : ℝ) * M ^ (P'.natDegree - i) := by
     intro i u hu
     obtain ⟨z, rfl⟩ := j_surjective_and_orbits.1 u
-    rw [hcoeff i z₀ z hz₀, hPPrimeDegree, hQProp]
-    exact norm_coeff_prod_linear_factors_le S _ hMBound (hSqrtBound2 z hu) i
-  have hbound := norm_root_normalized_specialization_le hPPrimeMonic (s x₁) e M hMBound hUnitRelation hBoundary3 (s y) hy'
-  rw [hPPrimeDegree, hQProp] at hbound
-  have hpLarge : (8 : ℝ) ≤ p := by
+    rw [hcoeff i z₀ z hz₀, hPrimeDeg, hQDeg]
+    exact norm_coeff_prod_linear_factors_le S _ hMNonneg (hRBound z hu) i
+  have hbound := norm_root_normalized_specialization_le hPrimeMonic (s x₁) e M hMNonneg hDvdCoeff hCoeffBound (s y) hy'
+  rw [hPrimeDeg, hQDeg] at hbound
+  have hP8 : (8 : ℝ) ≤ p := by
     have : 8 ≤ p := le_trans (by norm_num) hp
     exact_mod_cast this
-  have hLogP3 : 2 ≤ log p := by
-    have hAuxBound : log 8 = 3 * log 2 := by
+  have hLogP : 2 ≤ log p := by
+    have hLog8 : log 8 = 3 * log 2 := by
       rw [show (8 : ℝ) = 2 ^ 3 by norm_num, log_pow]; norm_num
-    have := log_le_log (by norm_num) hpLarge
+    have := log_le_log (by norm_num) hP8
     linarith [log_two_gt_d9]
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hR.pos.1
   have hA : 0 ≤ log⁺ ‖s x₀‖ := posLog_nonneg
   have hB : 0 ≤ log⁺ ‖s x₁‖ := posLog_nonneg
-  have hLogTwo3 : log 2 < 1 := by linarith [log_two_lt_d9]
-  have hLogProdQPrime : 0 < log 2 := by linarith [log_two_gt_d9]
-  have hNAux3 : 0 ≤ 10 ^ 30 * ((2 * N : ℕ) : ℝ) * (log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖ + log p ^ 3) := by
+  have hLog2Lt : log 2 < 1 := by linarith [log_two_lt_d9]
+  have hLog2Pos : 0 < log 2 := by linarith [log_two_gt_d9]
+  have hBoundNonneg : 0 ≤ 10 ^ 30 * ((2 * N : ℕ) : ℝ) * (log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖ + log p ^ 3) := by
     positivity
   by_cases hsy : s y = 0
   · rw [hsy, norm_zero, log_zero]
-    exact hNAux3
+    exact hBoundNonneg
   have hpos : 0 < ‖s y‖ := norm_pos_iff.2 hsy
   have hp0 : (0 : ℝ) < p := by linarith
   calc log ‖s y‖ ≤ log (2 * (p : ℝ) ^ 4 * M) := by
@@ -196,9 +196,9 @@ theorem log_norm_specialized_root_le {p : ℕ} [Fact p.Prime] (hp : 10 ^ 40 ≤ 
         have hK0 : (0 : ℝ) ≤ 10 ^ 30 * N := by linarith
         have f1 := mul_le_mul_of_nonneg_left hp3 hK0
         have f2 := mul_le_mul_of_nonneg_left hLogCube2 hK0
-        have hCombined3 := mul_le_mul_of_nonneg_right hK (by linarith : (0 : ℝ) ≤ log p)
-        have hConstraint := mul_le_mul_of_nonneg_left hLogTwo3.le hK0
-        have hSpec12 : 0 ≤ 10 ^ 30 * (N : ℝ) * (log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖) := by positivity
+        have hMulLog := mul_le_mul_of_nonneg_right hK (by linarith : (0 : ℝ) ≤ log p)
+        have hMulLe := mul_le_mul_of_nonneg_left hLog2Lt.le hK0
+        have hPartNonneg : 0 ≤ 10 ^ 30 * (N : ℝ) * (log⁺ ‖s x₀‖ + log⁺ ‖s x₁‖) := by positivity
         nlinarith
 
 end ArithmeticResults.DegreeTheory

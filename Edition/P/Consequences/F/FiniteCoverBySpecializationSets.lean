@@ -36,21 +36,21 @@ private theorem exists_field_point_of_vanishingIdeal_le_prime (A : Set (S.G.Rati
     rfl
   have hξ : ∀ q, aeval ξ q = 0 ↔ q ∈ P := fun q => by
     rw [h1, map_eq_zero_iff _ (IsFractionRing.injective B (FractionRing B)), Ideal.Quotient.eq_zero_iff_mem]
-  have hEvalZero : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E,
+  have hVanish : ∀ q : MvPolynomial (Fin (S.r + 1)) S.E,
       (∀ p ∈ A, ∀ x : Fin (S.r + 1) → S.E, p.Has2 x → x o = 1 → aeval x q = 0) → aeval ξ q = 0 :=
     fun q hq => (hξ q).2 (hA fun x ⟨hxo, p, hp, hx⟩ => hq p hp x hx hxo)
-  have hXiBase : ξ o = 1 := by
-    have := hEvalZero (X o - 1) fun p _ x _ hxo => by simp [hxo]
+  have hXiO : ξ o = 1 := by
+    have := hVanish (X o - 1) fun p _ x _ hxo => by simp [hxo]
     simpa [sub_eq_zero] using this
-  have hXiRoot : ∀ i, aeval ξ (S.ρ i) = 0 := fun i => by
+  have hRhoZero : ∀ i, aeval ξ (S.ρ i) = 0 := fun i => by
     rw [← aeval_map_algebraMap S.E]
-    exact hEvalZero _ fun p _ x hx _ => by rw [aeval_map_algebraMap]; exact hx.satisfies_equations S.homogeneous i
-  obtain ⟨η, hη⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hXiRoot ⟨o, ho, by rw [hXiBase]; exact one_ne_zero⟩
+    exact hVanish _ fun p _ x hx _ => by rw [aeval_map_algebraMap]; exact hx.satisfies_equations S.homogeneous i
+  obtain ⟨η, hη⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hRhoZero ⟨o, ho, by rw [hXiO]; exact one_ne_zero⟩
   refine ⟨FractionRing B, inferInstance, inferInstance, inferInstance, inferInstance, η,
     fun q e hq hA' => ?_, fun p x hx hxo hP => ?_⟩
   · rw [aeval_rep_eq_zero_iff_of_isHomogeneous3 S hη hq]
-    exact hEvalZero q fun p hp x hx _ => (aeval_rep_eq_zero_iff_of_isHomogeneous3 S hx hq).1 (hA' p hp)
-  · exact (RationalPoint2.specialises_iff_normalized_aeval hη hx hXiBase hxo).2 fun q hq => RingHom.mem_ker.1 (hP ((hξ q).1 hq))
+    exact hVanish q fun p hp x hx _ => (aeval_rep_eq_zero_iff_of_isHomogeneous3 S hx hq).1 (hA' p hp)
+  · exact (RationalPoint2.specialises_iff_normalized_aeval hη hx hXiO hxo).2 fun q hq => RingHom.mem_ker.1 (hP ((hξ q).1 hq))
 
 theorem exists_embedInterval_eq (A : Set (S.G.RationalPoint2 S.E)) : ∃ (n : ℕ) (C : Fin n → Set (S.G.RationalPoint2 S.E)),
     (∀ p ∈ A, ∃ j, p ∈ C j) ∧ ∀ j, ∃ (K : Type) (_ : Field K) (_ : Algebra S.k K) (_ : Algebra S.E K)
@@ -71,11 +71,11 @@ theorem exists_embedInterval_eq (A : Set (S.G.RationalPoint2 S.E)) : ∃ (n : �
         t.1.2 ≤ RingHom.ker (aeval x : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E) → p ∈ S.specialisations η := fun t =>
     haveI := t.2.2.1.1
     exists_field_point_of_vanishingIdeal_le_prime S A t.1.1 t.2.1 t.1.2 t.2.2.1.2
-  choose K hK hk hE hT η hClosed4 hloc using hgen
+  choose K hK hk hE hT η hEta18 hloc using hgen
   haveI := hs.to_subtype
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin s
   refine ⟨n, fun j => S.specialisations (η (e.symm j)), fun p hp => ?_,
-    fun j => ⟨K (e.symm j), hK _, hk _, hE _, hT _, η (e.symm j), hClosed4 _, rfl⟩⟩
+    fun j => ⟨K (e.symm j), hK _, hk _, hE _, hT _, η (e.symm j), hEta18 _, rfl⟩⟩
   obtain ⟨o, x, ⟨ho, hxo, -⟩, hx⟩ := RationalPoint2.exists_normalized_rep S.homogeneous p
   haveI : (RingHom.ker (aeval x : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E)).IsPrime := RingHom.ker_isPrime _
   have hle : I o ≤ RingHom.ker (aeval x : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E) :=

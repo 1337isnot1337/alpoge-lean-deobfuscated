@@ -21,8 +21,8 @@ theorem exists_algOfSize_of_transcendenceBasis {K ι : Type} [Field K] [CharZero
     exact ht (Algebra.IsAlgebraic.isAlgebraic f)
   rw [algebraicIndependent_iff] at hnot
   push Not at hnot
-  obtain ⟨H, hH, hHNonneg⟩ := hnot
-  refine ⟨H.totalDegree + ∑ a ∈ H.support, (H.coeff a).natAbs, H, hHNonneg, ⟨Nat.le_add_right _ _, ?_⟩, hH⟩
+  obtain ⟨H, hH, hHSpec⟩ := hnot
+  refine ⟨H.totalDegree + ∑ a ∈ H.support, (H.coeff a).natAbs, H, hHSpec, ⟨Nat.le_add_right _ _, ?_⟩, hH⟩
   exact (Nat.le_add_left _ _).trans Nat.lt_two_pow_self.le
 
 end ArithmeticCore.Complete2.DualDerivationBasisReduction

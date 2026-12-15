@@ -18,10 +18,10 @@ theorem radical_factorization_bounds (m q : ℕ) (hm : m ≠ 0) :
     unfold StatementData.abcRadical
     rw [Nat.factorization_prod (fun p hp => (Nat.prime_of_mem_primeFactors hp).ne_zero),
       Finsupp.finsetSum_apply]
-  have hPointwise : ∀ p ∈ m.primeFactors, p.factorization q = if p = q then 1 else 0 := by
+  have hFactorization : ∀ p ∈ m.primeFactors, p.factorization q = if p = q then 1 else 0 := by
     intro p hp
     rw [(Nat.prime_of_mem_primeFactors hp).factorization, Finsupp.single_apply]
-  rw [hsum, Finset.sum_congr rfl hPointwise, Finset.sum_ite_eq']
+  rw [hsum, Finset.sum_congr rfl hFactorization, Finset.sum_ite_eq']
   split_ifs with hq
   · exact ⟨le_rfl, (Nat.prime_of_mem_primeFactors hq).factorization_pos_of_dvd hm
       (Nat.dvd_of_mem_primeFactors hq)⟩

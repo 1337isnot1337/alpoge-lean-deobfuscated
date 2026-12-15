@@ -7,7 +7,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatementsPart3
 
 open scoped BigOperators ENNReal
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates Matrix
 
 private theorem int_matrix_cast_mul3 (R : Type) [CommRing R] {ι κ μ : Type} [Fintype κ] (s : Matrix μ κ ℤ)
@@ -175,4 +175,4 @@ theorem index_weight_join_meet_lower_bound : IndexWeightJoinMeetBound := by
   push_cast at hCut
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Splitting4

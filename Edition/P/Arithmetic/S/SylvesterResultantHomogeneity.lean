@@ -33,10 +33,10 @@ theorem det_homogeneous_of_weight_differences {σ : Type} {n : ℕ} (M : Matrix 
     rw [Finset.prod_eq_zero (f := fun i => M (τ i) i) (Finset.mem_univ c) hc]
     exact isHomogeneous_zero _ _ _
   · push Not at hz
-    have hProdBound := IsHomogeneous.prod Finset.univ (fun c => M (τ c) c) (fun c => b c - a (τ c))
+    have hProdHomog := IsHomogeneous.prod Finset.univ (fun c => M (τ c) c) (fun c => b c - a (τ c))
       fun c _ => (hM (τ c) c (hz c)).2
-    convert hProdBound using 1
-    have hRewrite2 : ∑ c, a (τ c) = ∑ r, a r := Equiv.sum_comp τ a
+    convert hProdHomog using 1
+    have hSumPerm : ∑ c, a (τ c) = ∑ r, a r := Equiv.sum_comp τ a
     have hsum : ∑ c, (b c - a (τ c)) + ∑ c, a (τ c) = ∑ c, b c := by
       rw [← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun c _ => Nat.sub_add_cancel (hM (τ c) c (hz c)).1

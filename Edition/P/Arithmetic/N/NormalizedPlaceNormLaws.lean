@@ -52,12 +52,12 @@ theorem norm_add_le_bound_two_mul_max (w : IndexSet F) (x y : F) : w.norm (x + y
       rcases max_choice (v x) (v y) with h | h <;> rw [h]
       · exact le_max_left _ _
       · exact le_max_right _ _
-    have hTriangle : v (x + y) ≤ 2 * max (v x) (v y) := by
+    have hAddLe : v (x + y) ≤ 2 * max (v x) (v y) := by
       calc v (x + y) ≤ v x + v y := v.1.add_le x y
         _ ≤ max (v x) (v y) + max (v x) (v y) := add_le_add (le_max_left _ _) (le_max_right _ _)
         _ = 2 * max (v x) (v y) := by ring
     calc IndexSet.norm (.inl v : IndexSet F) (x + y) = v (x + y) ^ v.mult := rfl
-      _ ≤ (2 * max (v x) (v y)) ^ v.mult := pow_le_pow_left₀ (apply_nonneg v _) hTriangle _
+      _ ≤ (2 * max (v x) (v y)) ^ v.mult := pow_le_pow_left₀ (apply_nonneg v _) hAddLe _
       _ = 2 ^ v.mult * max (v x) (v y) ^ v.mult := mul_pow _ _ _
       _ ≤ IndexSet.bound (.inl v : IndexSet F) 2 * max (v x ^ v.mult) (v y ^ v.mult) :=
         mul_le_mul hb hmax (pow_nonneg (le_max_of_le_left hx) _)

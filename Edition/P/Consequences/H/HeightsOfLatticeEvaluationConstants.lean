@@ -47,11 +47,11 @@ theorem value_pow_of_mem (O : points2 F K) {f : K} (hf : f ∈ O.1) (n : ℕ) :
 
 theorem ht_basis_function_value_le {𝓑 : IntegralBasisData F K} {y : K} {H : ℝ} {O : points2 F K}
     (hO : IsGoodPoint 𝓑 y H O) (a : 𝓑.Index2) : ht (residueValue O (𝓑.s a)) ≤ (a.2 + 1 : ℕ) * H := by
-  obtain ⟨htm, hProd⟩ := hO.2.2 𝓑.t (Or.inl rfl)
-  obtain ⟨hdm, hDerivAux⟩ := hO.2.2 (𝓑.dual a.1) (Or.inr (Or.inr (Or.inr ⟨a.1, rfl⟩)))
-  have hpPow : 𝓑.t ^ (a.2 : ℕ) ∈ O.1 := pow_mem htm _
+  obtain ⟨htm, htHeight⟩ := hO.2.2 𝓑.t (Or.inl rfl)
+  obtain ⟨hdm, hDualHeight⟩ := hO.2.2 (𝓑.dual a.1) (Or.inr (Or.inr (Or.inr ⟨a.1, rfl⟩)))
+  have htPowMem : 𝓑.t ^ (a.2 : ℕ) ∈ O.1 := pow_mem htm _
   unfold IntegralBasisData.s
-  rw [value_mul_of_mem2 O hpPow hdm, value_pow_of_mem O htm]
+  rw [value_mul_of_mem2 O htPowMem hdm, value_pow_of_mem O htm]
   refine (ht_mul_le _ _).trans ?_
   rw [ht_pow]
   push_cast
@@ -80,14 +80,14 @@ theorem ht_table_eval_natCast_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]}
     ht ((𝓑.table l l' a).eval (e : F)) ≤
       (2 * g + 1) * H + g * (2 * g + 1) * Real.log e + Real.log (2 * g + 1) := by
   set p := 𝓑.table l l' a with hp
-  have hdeg : p.natDegree < 2 * g + 1 := by
+  have hpDegLt : p.natDegree < 2 * g + 1 := by
     by_cases h0 : p = 0
     · rw [h0]; simp
-    · have hle : p.natDegree + 𝓑.d a ≤ 𝓑.d l + 𝓑.d l' := 𝓑.tableBound l l' a h0
+    · have hle : p.natDegree + 𝓑.d a ≤ 𝓑.d l + 𝓑.d l' := 𝓑.tableIntegral l l' a h0
       have := hS.hSuccDegreeLePow l
       have := hS.hSuccDegreeLePow l'
       omega
-  rw [eval_eq_sum_range' hdeg]
+  rw [eval_eq_sum_range' hpDegLt]
   refine (ht_sum_le_log_card_add_sum _ _).trans ?_
   have hValLe7 : ∀ i ∈ Finset.range (2 * g + 1),
       ht (p.coeff i * (e : F) ^ i) ≤ H + i * Real.log e := by
@@ -99,7 +99,7 @@ theorem ht_table_eval_natCast_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]}
     linarith
   have hsum := Finset.sum_le_sum hValLe7
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, ← Finset.sum_mul] at hsum
-  have auxiliaryBlockCompatibility : (∑ i ∈ Finset.range (2 * g + 1), (i : ℝ)) = g * (2 * g + 1) := by
+  have hRangeSum : (∑ i ∈ Finset.range (2 * g + 1), (i : ℝ)) = g * (2 * g + 1) := by
     have h := Finset.sum_range_id_mul_two (2 * g + 1)
     have h' : (∑ i ∈ Finset.range (2 * g + 1), i) = g * (2 * g + 1) := by
       have : (2 * g + 1 - 1) = 2 * g := by omega
@@ -108,7 +108,7 @@ theorem ht_table_eval_natCast_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]}
     have h'' := congrArg (Nat.cast : ℕ → ℝ) h'
     push_cast at h''
     exact h''
-  rw [auxiliaryBlockCompatibility, nsmul_eq_mul] at hsum
+  rw [hRangeSum, nsmul_eq_mul] at hsum
   simp only [Finset.card_range]
   push_cast at hsum ⊢
   linarith
@@ -130,7 +130,7 @@ theorem ht_evaluation_entry_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {
   have hnr : (Fintype.card 𝓑.Index2 : ℝ) ≤ g := by exact_mod_cast hn
   unfold inverseEvaluationMatrix
   refine (ht_inv_entry_le _ a j).trans ?_
-  have hEntryBound : ∀ i b : 𝓑.Index2,
+  have hEntryHeight : ∀ i b : 𝓑.Index2,
       ht ((Matrix.of fun j b => residueValue (q j) (𝓑.s b)) i b) ≤ g * H := by
     intro i b
     simp only [Matrix.of_apply]
@@ -145,9 +145,9 @@ theorem ht_evaluation_entry_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {
       ht ((Matrix.of fun j b => residueValue (q j) (𝓑.s b)) i b) ≤
         (Fintype.card 𝓑.Index2 : ℝ) * ((Fintype.card 𝓑.Index2 : ℝ) * (g * H)) := by
     calc _ ≤ ∑ i : 𝓑.Index2, ∑ b : 𝓑.Index2, (g : ℝ) * H :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun b _ => hEntryBound i b
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun b _ => hEntryHeight i b
       _ = _ := by simp [Finset.sum_const, Finset.card_univ]
-  have hGH2 : (0 : ℝ) ≤ g * H := mul_nonneg (Nat.cast_nonneg _) hH
+  have hgHNonneg : (0 : ℝ) ≤ g * H := mul_nonneg (Nat.cast_nonneg _) hH
   have h1 : (Fintype.card 𝓑.Index2 : ℝ) * ((Fintype.card 𝓑.Index2 : ℝ) * (g * H)) ≤ g ^ 3 * H := by
     have hc0 : (0 : ℝ) ≤ Fintype.card 𝓑.Index2 := Nat.cast_nonneg _
     calc _ ≤ (g : ℝ) * ((g : ℝ) * (g * H)) := by gcongr
@@ -156,7 +156,7 @@ theorem ht_evaluation_entry_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {
     apply Real.log_le_log (by positivity)
     push_cast
     linarith
-  have hLogNonneg : 0 ≤ Real.log ((Fintype.card 𝓑.Index2 + 1 : ℕ) : ℝ) :=
+  have hLogCardNonneg : 0 ≤ Real.log ((Fintype.card 𝓑.Index2 + 1 : ℕ) : ℝ) :=
     Real.log_nonneg (by push_cast; linarith [(Nat.cast_nonneg (Fintype.card 𝓑.Index2) : (0 : ℝ) ≤ _)])
   have h2 : (Fintype.card 𝓑.Index2 : ℝ) * Real.log ((Fintype.card 𝓑.Index2 + 1 : ℕ) : ℝ) ≤
       g * Real.log (g + 1) := by
@@ -220,21 +220,21 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
   have hm := basis_rank_le_of_sized hS
   have hH := height_bound_nonneg_of_sized hS
   have hg1 : 1 ≤ g := by omega
-  have hgAux : (1 : ℝ) ≤ g := by exact_mod_cast hg1
-  have hMBound2 : ((𝓑.m : ℝ) + 1) ≤ g := by exact_mod_cast hm
+  have hOneLeG : (1 : ℝ) ≤ g := by exact_mod_cast hg1
+  have hmLeG : ((𝓑.m : ℝ) + 1) ≤ g := by exact_mod_cast hm
   have hn : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
   set L := Real.log (2 * g + 2) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg (by linarith)
+  have hLNonneg : 0 ≤ L := Real.log_nonneg (by linarith)
   have hLogBound28 : ∀ x : ℝ, 0 ≤ x → x ≤ 2 * g + 2 → Real.log x ≤ L := by
     intro x hx0 hx
     rcases hx0.eq_or_lt with rfl | hx0
-    · simpa using hLBound
+    · simpa using hLNonneg
     · exact Real.log_le_log hx0 hx
   have hLogBound39 : ∀ e : ℕ, e ≤ g → Real.log e ≤ L := fun e he =>
     hLogBound28 e (Nat.cast_nonneg e) (by have : (e : ℝ) ≤ g := by exact_mod_cast he
                                           linarith)
-  have hLogTwo : Real.log 2 ≤ L := hLogBound28 2 (by norm_num) (by linarith)
-  have hEstimate20 : ∀ e : ℕ, e ≤ g → ht ((e : ℕ) : F) ≤ L := by
+  have hLogTwoLeL : Real.log 2 ≤ L := hLogBound28 2 (by norm_num) (by linarith)
+  have hNatHeight : ∀ e : ℕ, e ≤ g → ht ((e : ℕ) : F) ≤ L := by
     intro e he
     have h := ht_intCast2 (F := F) (e : ℤ)
     rw [Int.cast_natCast] at h
@@ -243,23 +243,23 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
     have : (e : ℝ) ≤ g := by exact_mod_cast he
     simp only [Int.cast_natCast, Nat.abs_cast]
     exact max_le (by linarith) (by linarith)
-  have hCeilLtSize : ∀ j, ht (residueValue (q j) 𝓑.t) ≤ H := fun j => ((hq j).2.2 𝓑.t (Or.inl rfl)).2
+  have htValHeight : ∀ j, ht (residueValue (q j) 𝓑.t) ≤ H := fun j => ((hq j).2.2 𝓑.t (Or.inl rfl)).2
   have hdiff : ∀ (j : 𝓑.Index2) (e : ℕ), e ≤ g → ht ((e : F) - residueValue (q j) 𝓑.t) ≤ 2 * L + H := by
     intro j e he
     have h1 := ht_sub_le ((e : F)) (residueValue (q j) 𝓑.t)
-    have h3 := hEstimate20 e he
-    have h2 := hCeilLtSize j
+    have h3 := hNatHeight e he
+    have h2 := htValHeight j
     linarith
   have hfin : ∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α ≤ 2 * g ^ 3 + 2 * g ^ 2 + 2 * g + 1 →
       β ≤ 2 * g ^ 3 + g ^ 2 + 2 * g + 3 → α * H + β * L ≤ evaluationConstantHeightBound g H := by
     intro α β _ _ hα hβ
     unfold evaluationConstantHeightBound
-    exact add_le_add (mul_le_mul_of_nonneg_right hα hH) (mul_le_mul_of_nonneg_right hβ hLBound)
+    exact add_le_add (mul_le_mul_of_nonneg_right hα hH) (mul_le_mul_of_nonneg_right hβ hLNonneg)
   have hg2 : (0 : ℝ) ≤ g ^ 2 := by positivity
-  have hg3 : (1 : ℝ) ≤ g ^ 3 := one_le_pow₀ hgAux
+  have hg3 : (1 : ℝ) ≤ g ^ 3 := one_le_pow₀ hOneLeG
   rcases hc with ⟨j, f, hf, rfl⟩ | ⟨a, j, rfl⟩ | ⟨e, he, (⟨j, rfl⟩ | rfl | rfl)⟩
   · rcases hf with rfl | ⟨l, rfl | rfl⟩ | ⟨a, rfl⟩ | ⟨e, he, a, b, rfl⟩
-    · refine (hCeilLtSize j).trans ?_
+    · refine (htValHeight j).trans ?_
       have := hfin 1 0 zero_le_one le_rfl (by nlinarith) (by nlinarith)
       linarith
     · refine ((hq j).2.2 (𝓑.ω l) (Or.inr (Or.inr (Or.inl ⟨l, rfl⟩)))).2.trans ?_
@@ -273,24 +273,24 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
         have h1 := a.2.isLt
         have h2 := hS.hSuccDegreeLePow a.1
         omega
-      have haReal : ((a.2.1 + 1 : ℕ) : ℝ) ≤ g := by exact_mod_cast ha
+      have haLeG : ((a.2.1 + 1 : ℕ) : ℝ) ≤ g := by exact_mod_cast ha
       have := hfin ((a.2.1 + 1 : ℕ) : ℝ) 0 (Nat.cast_nonneg _) le_rfl (by nlinarith) (by nlinarith)
       linarith
-    · have heBound2 : e ≤ g := he.trans hn
+    · have heLeG : e ≤ g := he.trans hn
       by_cases hmem : residueKernelEntry 𝓑 e a b ∈ (q j).1
-      · have htMemO : 𝓑.t ∈ (q j).1 := ((hq j).2.2 _ (Or.inl rfl)).1
-        have hDualIn : ∀ l, 𝓑.dual l ∈ (q j).1 := fun l =>
+      · have htMem : 𝓑.t ∈ (q j).1 := ((hq j).2.2 _ (Or.inl rfl)).1
+        have hDualMem : ∀ l, 𝓑.dual l ∈ (q j).1 := fun l =>
           ((hq j).2.2 _ (Or.inr (Or.inr (Or.inr ⟨l, rfl⟩)))).1
         have hConstIn : ∀ c : F, algebraMap F K c ∈ (q j).1 := (q j).2.1
-        have huMem2 : algebraMap F K (e : F) - 𝓑.t ∈ (q j).1 := sub_mem (hConstIn _) htMemO
+        have hSubMem : algebraMap F K (e : F) - 𝓑.t ∈ (q j).1 := sub_mem (hConstIn _) htMem
         have hvu : residueValue (q j) (algebraMap F K (e : F) - 𝓑.t) = (e : F) - residueValue (q j) 𝓑.t := by
-          rw [value_sub2 _ (hConstIn _) htMemO, value_algebraMap2]
-        have hSubNe5 : residueValue (q j) (algebraMap F K (e : F) - 𝓑.t) ≠ 0 := by
+          rw [value_sub2 _ (hConstIn _) htMem, value_algebraMap2]
+        have hValNe : residueValue (q j) (algebraMap F K (e : F) - 𝓑.t) ≠ 0 := by
           rw [hvu, sub_ne_zero]
           exact (hN.2.1 j e he).symm
         have hu0 : algebraMap F K (e : F) - 𝓑.t ≠ 0 := by
           intro h
-          apply hSubNe5
+          apply hValNe
           rw [h]
           simpa using value_algebraMap2 (q j) 0
         have hnum : (∑ l, 𝓑.dual l * algebraMap F K ((𝓑.table l b a).eval (e : F))) =
@@ -299,14 +299,14 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
           rw [div_mul_cancel₀ _ hu0]
         have hEvalSum4 : residueValue (q j) (∑ l, 𝓑.dual l * algebraMap F K ((𝓑.table l b a).eval (e : F))) =
             ∑ l, residueValue (q j) (𝓑.dual l) * (𝓑.table l b a).eval (e : F) := by
-          rw [value_sum _ _ _ (fun l _ => mul_mem (hDualIn l) (hConstIn _))]
+          rw [value_sum _ _ _ (fun l _ => mul_mem (hDualMem l) (hConstIn _))]
           refine Finset.sum_congr rfl fun l _ => ?_
-          rw [value_mul3 _ (hDualIn l) (hConstIn _), value_algebraMap2]
-        have hVal2 : residueValue (q j) (residueKernelEntry 𝓑 e a b) =
+          rw [value_mul3 _ (hDualMem l) (hConstIn _), value_algebraMap2]
+        have hResidueEq : residueValue (q j) (residueKernelEntry 𝓑 e a b) =
             (∑ l, residueValue (q j) (𝓑.dual l) * (𝓑.table l b a).eval (e : F)) /
               ((e : F) - residueValue (q j) 𝓑.t) := by
-          rw [← hvu, eq_div_iff hSubNe5, ← value_mul3 _ hmem huMem2, ← hnum, hEvalSum4]
-        rw [hVal2]
+          rw [← hvu, eq_div_iff hValNe, ← value_mul3 _ hmem hSubMem, ← hnum, hEvalSum4]
+        rw [hResidueEq]
         refine (ht_div_le _ _).trans ?_
         have hsum := ht_sum_le_log_card_add_sum (Finset.univ : Finset (Fin (𝓑.m + 1)))
           (fun l => residueValue (q j) (𝓑.dual l) * (𝓑.table l b a).eval (e : F))
@@ -316,12 +316,12 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
           refine (ht_mul_le _ _).trans ?_
           have h1 := ((hq j).2.2 (𝓑.dual l) (Or.inr (Or.inr (Or.inr ⟨l, rfl⟩)))).2
           have h2 := ht_table_eval_natCast_le hS l b a e
-          have h3 := hLogBound39 e heBound2
+          have h3 := hLogBound39 e heLeG
           have h4 : Real.log (2 * g + 1) ≤ L := hLogBound28 _ (by positivity) (by linarith)
           have h5 : g * (2 * g + 1) * Real.log e ≤ g * (2 * g + 1) * L := by
             apply mul_le_mul_of_nonneg_left h3; positivity
           linarith
-        have hCancelSum : ∑ l : Fin (𝓑.m + 1), ht (residueValue (q j) (𝓑.dual l) * (𝓑.table l b a).eval (e : F)) ≤
+        have hSumHeightLe : ∑ l : Fin (𝓑.m + 1), ht (residueValue (q j) (𝓑.dual l) * (𝓑.table l b a).eval (e : F)) ≤
             (𝓑.m + 1) * (H + ((2 * g + 1) * H + g * (2 * g + 1) * L + L)) := by
           refine (Finset.sum_le_sum fun l _ => hValLe7 l).trans ?_
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -330,11 +330,11 @@ theorem ht_admissible_constant_le {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]
         have hcard : Real.log ((Finset.univ : Finset (Fin (𝓑.m + 1))).card) ≤ L := by
           rw [Finset.card_univ, Fintype.card_fin]
           exact hLogBound28 _ (by positivity) (by push_cast; linarith)
-        have hd := hdiff j e heBound2
+        have hd := hdiff j e heLeG
         have hinner : 0 ≤ H + ((2 * g + 1) * H + g * (2 * g + 1) * L + L) := by positivity
         have hmul : ((𝓑.m : ℝ) + 1) * (H + ((2 * g + 1) * H + g * (2 * g + 1) * L + L)) ≤
             g * (H + ((2 * g + 1) * H + g * (2 * g + 1) * L + L)) :=
-          mul_le_mul_of_nonneg_right hMBound2 hinner
+          mul_le_mul_of_nonneg_right hmLeG hinner
         have := hfin (2 * g ^ 2 + 2 * g + 1) (2 * g ^ 3 + g ^ 2 + g + 3) (by positivity)
           (by positivity) (by nlinarith) (by nlinarith)
         nlinarith

@@ -33,18 +33,18 @@ theorem moebius_density_summand_const (c : ℤ) (hc : c ≠ 0) (k : ℕ) (hk : 1
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp
   have hdk : ((d : ℝ) ^ k) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hd.ne')
-  by_cases hDivEq2 : ((d : ℕ) : ℤ) ^ k ∣ c
+  by_cases hPowDvd2 : ((d : ℕ) : ℤ) ^ k ∣ c
   · have hle : d ≤ c.natAbs := by
       have h1 : d ^ k ∣ c.natAbs := by
-        have := Int.natAbs_dvd_natAbs.mpr hDivEq2
+        have := Int.natAbs_dvd_natAbs.mpr hPowDvd2
         simpa [Int.natAbs_pow] using this
       exact (Nat.le_self_pow (by omega) d).trans (Nat.le_of_dvd (Int.natAbs_pos.mpr hc) h1)
     have hmem : d ∈ Finset.Icc 1 c.natAbs := Finset.mem_Icc.mpr ⟨hd, hle⟩
-    have hcast : (((d ^ k : ℕ) : ℤ)) ∣ c := by exact_mod_cast hDivEq2
-    simp only [hcast, hmem, hDivEq2, and_self, ↓reduceIte]
+    have hcast : (((d ^ k : ℕ) : ℤ)) ∣ c := by exact_mod_cast hPowDvd2
+    simp only [hcast, hmem, hPowDvd2, and_self, ↓reduceIte]
     push_cast
     field_simp
-  · simp [hDivEq2]
+  · simp [hPowDvd2]
 
 open scoped Classical in
 theorem power_free_density_series_const (hM : PowerFreeMoebiusIdentity) (c : ℤ) (hc : c ≠ 0) (k : ℕ) (hk : 1 ≤ k) :
@@ -68,8 +68,8 @@ end ConstantPowerFreeCountIdentity
 
 open Polynomial ConstantPowerFreeCountIdentity in
 theorem constant_power_free_count_identity (hM : PowerFreeMoebiusIdentity) : ConstantPowerFreeCountIdentity := by
-  intro f hsep hdeg k hk X
-  have hf : f = C (f.coeff 0) := eq_C_of_natDegree_eq_zero hdeg
+  intro f hsep hNatDegZero k hk X
+  have hf : f = C (f.coeff 0) := eq_C_of_natDegree_eq_zero hNatDegZero
   set c := f.coeff 0
   have hc : c ≠ 0 := by
     intro h0

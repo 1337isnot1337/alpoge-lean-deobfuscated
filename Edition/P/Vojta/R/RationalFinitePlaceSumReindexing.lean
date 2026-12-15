@@ -16,11 +16,11 @@ private lemma finite_primes_place_norm_ne_one (primeDivisors : RationalFinitePla
     {q : Nat.Primes | placeNorm (some q) x ≠ 1}.Finite := by
   obtain ⟨e, he⟩ := primeDivisors
   have h : (Function.mulSupport fun w : FinitePlace ℚ => w x).Finite := FinitePlace.hasFiniteMulSupport hx
-  have hLevelSet : {q : Nat.Primes | placeNorm (some q) x ≠ 1} = e.symm ⁻¹' Function.mulSupport fun w : FinitePlace ℚ => w x := by
+  have hSuppEq : {q : Nat.Primes | placeNorm (some q) x ≠ 1} = e.symm ⁻¹' Function.mulSupport fun w : FinitePlace ℚ => w x := by
     ext q
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Function.mem_mulSupport, (he (e.symm q)).2 x,
       Equiv.apply_symm_apply]
-  rw [hLevelSet]
+  rw [hSuppEq]
   exact h.preimage e.symm.injective.injOn
 
 theorem place_sum_of_prime_equivalence : PlaceLogJacobianSumReduction := by
@@ -41,11 +41,11 @@ theorem place_sum_of_prime_equivalence : PlaceLogJacobianSumReduction := by
     apply hq
     simp only [Set.mem_iUnion, Set.mem_union, Set.mem_ofPred_eq, not_exists, not_or, not_and, not_not] at hq'
     obtain ⟨h1, h2⟩ := hq' (b (some q))
-    have hlog : Real.log (placeNorm (some q) (j (b (some q)))) = 0 := by
+    have hLogZero : Real.log (placeNorm (some q) (j (b (some q)))) = 0 := by
       by_cases h0 : j (b (some q)) = 0
       · simp [h0, placeNorm]
       · rw [h1 h0, Real.log_one]
-    simp [hlog, h2]
+    simp [hLogZero, h2]
   have key := finsum_option (M := ℝ) (f := fun w : Option Nat.Primes =>
     Real.log (placeNorm w (j (b w))) - w.elim 0 fun q =>
       if ∃ k, placeNorm w (u (b w) k) ≠ 1 then Real.log (q : ℕ) else 0) hfin

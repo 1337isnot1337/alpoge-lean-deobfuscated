@@ -1,0 +1,31 @@
+/- Reading edition
+Combines tangent bounds from Cramer’s rule, nonsingular row selection, chart counting, and
+regular box transfer to establish the arithmetic model encoding reduction.
+-/
+
+import P.Arithmetic.N.NonsingularCombinedRowSelectionPart2
+import P.Arithmetic.T.TangentQuotientBoundsFromCramerPart2
+import P.Arithmetic.S.SpecializedPolynomialEquationTransferPart2
+import P.Arithmetic.N.NormalizedTangentDataTransferPart2
+import P.Arithmetic.N.NamedBoxRatioTransferPart3
+import P.Arithmetic.R.RegularBoxQuotientSizeBoundsPart3
+import P.Arithmetic.L.LiftedEquationSystemRegularityPart2
+import P.Arithmetic.Q.QuotientSymbolSpecializationTransferPart2
+import P.Arithmetic.R.RegularBoxTransferEstimatesPart2
+import P.Arithmetic.Q.QuotientSubstitutionByHomogenizationPart2
+import P.Arithmetic.V.VanishingTransferThroughQuotientsPart2
+import P.Arithmetic.C.CramerSolutionQuotientEstimatesPart2
+import P.Arithmetic.B.BoxExpressionRingMapNaturalityPart2
+import P.Arithmetic.U.UniversalBoxPolynomialEstimatesPart2
+import P.Arithmetic.B.BoundedAgreementChartCountingPart2
+import P.Arithmetic.T.TransferComplexityPowerEstimatesPart3
+
+namespace ArithmeticCore.UniformExplicitBoundsForm
+open ImportedModel ExtendedVars.PrimeDefects.TransferCertificate
+
+theorem assemble_arithmetic_model : ColumnExchangeModelReduction := fun bounded =>
+  column_exchange_model_construction_reduction lifted_equations_bounded_and_regular
+    (point_size_bound_reduction_holds (implicit_derivative_bound_of_cramer bounded cramer_solution_bound) quotient_transfer_certificate certificate_map_compatibility certificate_size_bounds admissible_finite_and_card_le) exists_nonzero_minor_of_spanning_rows
+    admissible_finite_and_card_le (model_transfer_of_quotient_vanishing bounded bounded_vanishing_extension equations_and_jacobian_transfer tangent_and_span_transfer chart_class_value_transfer certificate_map_compatibility) explicit_bound_gate bounded
+
+end ArithmeticCore.UniformExplicitBoundsForm

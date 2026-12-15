@@ -124,11 +124,11 @@ private lemma ht_root_le_of_monic_relation {N : ℕ} (hN : 1 ≤ N) (b : ℕ →
   have hm := mul_height_root_le_of_pos_degree2 hN b h
   have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
   have hpos : 0 < (N : ℝ) ^ totalWeight F := pow_pos hNPos _
-  have hProdBound : 0 < ∏ l ∈ Finset.range N, mulHeight₁ (b l) := Finset.prod_pos fun l _ => mulHeight₁_pos _
+  have hProdPos : 0 < ∏ l ∈ Finset.range N, mulHeight₁ (b l) := Finset.prod_pos fun l _ => mulHeight₁_pos _
   have hl : logHeight₁ s ≤ (totalWeight F : ℝ) * Real.log N + ∑ l ∈ Finset.range N, logHeight₁ (b l) := by
     simp only [logHeight₁_eq_log_mulHeight₁]
     rw [← Real.log_pow, ← Real.log_prod (fun l _ => (mulHeight₁_pos _).ne'),
-      ← Real.log_mul hpos.ne' hProdBound.ne']
+      ← Real.log_mul hpos.ne' hProdPos.ne']
     exact Real.log_le_log (mulHeight₁_pos _) hm
   rw [slotDegree] at hl
   unfold StatementData.ht
@@ -206,9 +206,9 @@ theorem ht_affine_root_le [NumberField F] {N : ℕ} {G : (BinaryPolynomial F)[X]
   have hCoeffHt : ∀ l ∈ Finset.range N, StatementData.ht (MvPolynomial.eval ![1, t] (G.coeff l)) ≤
       ((N : ℝ) + 1) + multivariateCoeffHeightSum (G.coeff l) + ((N : ℝ) + 1) * N * StatementData.ht t := fun l hl =>
     ht_eval_one_le_of_is_homogeneous (hF.hom l (Finset.mem_range.1 hl).le) (by omega) t
-  have hSumEq := Finset.sum_le_sum hCoeffHt
+  have hSumLe := Finset.sum_le_sum hCoeffHt
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const, Finset.card_range,
-    nsmul_eq_mul, nsmul_eq_mul] at hSumEq
+    nsmul_eq_mul, nsmul_eq_mul] at hSumLe
   have hSourceLe : ∑ l ∈ Finset.range N, multivariateCoeffHeightSum (G.coeff l) ≤ nestedCoeffHeightSum G := by
     have hFilterSum : ∑ l ∈ (Finset.range N).filter (· ∈ G.support), multivariateCoeffHeightSum (G.coeff l) =
         ∑ l ∈ Finset.range N, multivariateCoeffHeightSum (G.coeff l) :=

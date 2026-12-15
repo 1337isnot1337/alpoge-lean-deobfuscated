@@ -60,7 +60,7 @@ private lemma sum_log_norm_mul_support_le {F : Type} [Field F] [NumberField F] {
 
 theorem exists_bad_places_boundary_count_bound {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     (ω : importedLogForms ρ) {F : Type} [Field F] [NumberField F] (z : Fin (r + 1) → F) {o : Fin (r + 1)} (ho : ω.Λ o = ∅)
-    (hzEq : z o ≠ 0) (R : ℕ) (hR : 0 < R) :
+    (hzoNeZero : z o ≠ 0) (R : ℕ) (hR : 0 < R) :
     ∃ T : Finset (FinitePlace F), (∀ v ∉ T, v R = 1 ∧ IntegralAtFinitePlace ω.Λ v fun l => z l / z o) ∧
       ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ω.boundaryCount2 z + finrank ℚ F * Real.log R := by
   classical
@@ -77,33 +77,33 @@ theorem exists_bad_places_boundary_count_bound {k : Type} [Field k] {r : ℕ} {�
       have hlt : w (z o) < w (z j) := by
         rw [lt_iff_not_ge, finite_place_le_iff_valuation_le2, not_le]
         exact hj
-      have hpos : 0 < w (z o) := FinitePlace.pos_iff.mpr hzEq
-      have hMapZ : z j ≠ 0 := FinitePlace.pos_iff.mp (hpos.trans hlt)
+      have hpos : 0 < w (z o) := FinitePlace.pos_iff.mpr hzoNeZero
+      have hzNeZero : z j ≠ 0 := FinitePlace.pos_iff.mp (hpos.trans hlt)
       simp only [Set.mem_iUnion, Set.mem_setOf_eq]
       by_cases h1 : w (z o) = 1
-      · exact ⟨j, hMapZ, (h1 ▸ hlt).ne'⟩
-      · exact ⟨o, hzEq, h1⟩
+      · exact ⟨j, hzNeZero, (h1 ▸ hlt).ne'⟩
+      · exact ⟨o, hzoNeZero, h1⟩
   refine ⟨hA.toFinset ∪ hB.toFinset, fun w hw => ?_, ?_⟩
   · simp only [Finset.mem_union, Set.Finite.mem_toFinset, Set.mem_setOf_eq, Function.mem_mulSupport, not_or,
       not_not] at hw
-    obtain ⟨hwAux5, hwB⟩ := hw
+    obtain ⟨hwMem, hwB⟩ := hw
     refine ⟨hwB, ?_⟩
-    simp only [not_forall, not_exists, not_lt] at hwAux5
-    obtain ⟨o', ho', hle⟩ := hwAux5
+    simp only [not_forall, not_exists, not_lt] at hwMem
+    obtain ⟨o', ho', hle⟩ := hwMem
     have hle' : ∀ j, w (z j) ≤ w (z o') := fun j => (finite_place_le_iff_valuation_le2 w _ _).mpr (hle j)
-    have hzoNe : z o' ≠ 0 := by
+    have hzONeZero : z o' ≠ 0 := by
       intro h
       have := hle' o
       rw [h, map_zero] at this
-      exact (FinitePlace.pos_iff.mpr hzEq).not_ge this
-    refine ⟨o', ho', div_ne_zero hzoNe hzEq, fun l => ?_⟩
+      exact (FinitePlace.pos_iff.mpr hzoNeZero).not_ge this
+    refine ⟨o', ho', div_ne_zero hzONeZero hzoNeZero, fun l => ?_⟩
     rw [map_div₀, map_div₀]
     exact div_le_div_of_nonneg_right (hle' l) (apply_nonneg w _)
   · have hsum : ∑ w ∈ hA.toFinset, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) = ω.boundaryCount2 z := by
       rw [importedLogForms.boundaryCount2, ← finsum_mem_eq_finite_toFinset_sum _ hA]
       exact finsum_mem_eq_of_bijOn (fun w => w.maximalIdeal)
         ⟨fun w hw => hw, FinitePlace.maximalIdeal_injective.injOn,
-          fun v hWitness => ⟨FinitePlace.mk v, by simp only [Set.mem_setOf_eq, FinitePlace.maximalIdeal_mk]; exact hWitness,
+          fun v hMem => ⟨FinitePlace.mk v, by simp only [Set.mem_setOf_eq, FinitePlace.maximalIdeal_mk]; exact hMem,
             FinitePlace.maximalIdeal_mk v⟩⟩ fun w _ => rfl
     have hnn := Finset.sum_nonneg (s := hA.toFinset ∩ hB.toFinset)
       (f := fun w : FinitePlace F => Real.log (Ideal.absNorm w.maximalIdeal.asIdeal))

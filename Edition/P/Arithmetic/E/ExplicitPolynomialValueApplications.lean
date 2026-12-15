@@ -20,35 +20,32 @@ namespace ArithmeticCore.Effective.PolynomialValueApplications
 
 open StatementData ArithmeticResults ArithmeticResults.PolynomialSieveBounds NumberField Module
 
-def polynomialValueExponent : ℕ → ℕ → ℕ := PolynomialValues2.ExplicitInequalities2.uniformRadicalExponent
-    ExplicitTowerInstances.ExplicitInequalities2.paramTowerBound
+def polynomialValueExponent : ℕ → ℕ → ℕ := PolynomialValues2.ExplicitInequalities2.uniformRadicalExponent ExplicitTowerInstances.ExplicitInequalities2.paramTowerBound
 
 def polynomialValueBound (e H n : ℕ) : ℕ := (H + 2) ^ polynomialValueExponent e n
 
 def polynomialValueBoundSucc (e H n : ℕ) : ℕ := polynomialValueBound e H n + 1
 
 def fieldPolynomialValueConstant (d D : ℕ) : ℕ → ℕ → ℕ → ℕ :=
-  composedConstField polynomialTransferDenominator polynomialTransferConstant fun n => ExplicitConstantsForm2.abcVariantConstant d n * D
+  composedConstField polynomialTransferDenominator polynomialTransferConstant fun n => ImportedConstants.abcVariantConstant d n * D
 
 theorem abc_bound_with_discriminant (F : Type) [Field F] [NumberField F] :
-    NumberFieldHeightRadicalBound F fun n => ExplicitConstantsForm2.abcVariantConstant (finrank ℚ F) n * (discr F).natAbs := by
+    NumberFieldHeightRadicalBound F fun n => ImportedConstants.abcVariantConstant (finrank ℚ F) n * (discr F).natAbs := by
   intro n x hx0 hx1
   have hD : (0 : ℝ) < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
-  have hlog : 1 + Real.log |(discr F : ℝ)| ≤ ((discr F).natAbs : ℝ) := by
+  have hLogDiscLe : 1 + Real.log |(discr F : ℝ)| ≤ ((discr F).natAbs : ℝ) := by
     rw [Nat.cast_natAbs, Int.cast_abs]
     linarith [Real.log_le_sub_one_of_pos hD]
-  refine (ExplicitConstantsForm2.abc_variant_holds _ n F rfl x hx0 hx1).trans ?_
+  refine (ImportedConstants.abc_variant_holds _ n F rfl x hx0 hx1).trans ?_
   rw [Nat.cast_mul]
   gcongr
 
-theorem joinedRays : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator
-    polynomialTransferConstant ExplicitConstantsForm2.abcVariantConstant) :=
-  linear_disc_poly_bound_of_abc ExplicitConstantsForm2.abc_variant_holds
+theorem joinedRays : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator polynomialTransferConstant ImportedConstants.abcVariantConstant) :=
+  linear_disc_poly_bound_of_abc ImportedConstants.abc_variant_holds
 
 theorem sharp_composed_bound :
-    NormalizedDiscriminantPolyBound (composedConstSharp polynomialTransferDenominator polynomialTransferConstant
-        ExplicitConstantsForm2.importedSharpConstant) :=
-  normalized_disc_poly_bound_of_sharp ExplicitConstantsForm2.sharp_inequality_holds
+    NormalizedDiscriminantPolyBound (composedConstSharp polynomialTransferDenominator polynomialTransferConstant ImportedConstants.importedSharpConstant) :=
+  normalized_disc_poly_bound_of_sharp ImportedConstants.sharp_inequality_holds
 
 theorem field_polynomial_value_bound (F : Type) [Field F] [NumberField F] :
     FixedFieldPolynomialHeightBound F (fieldPolynomialValueConstant (finrank ℚ F) (discr F).natAbs) :=
@@ -59,10 +56,10 @@ theorem field_degree_adjusted_bound (F : Type) [Field F] [NumberField F] :
   multiplicity_height_bound F (field_polynomial_value_bound F)
 
 theorem explicit_polynomial_value_bound : HomogeneousRadicalWithDenominator polynomialValueBound :=
-  fun f hf H n hH a b hab hNonzero => by
+  fun f hf H n hH a b hab hEq => by
     rw [polynomialValueBound, Nat.cast_pow]
     exact PolynomialValues2.ExplicitInequalities2.tower_binary_form_radical_bound _ n f hf rfl (H + 2) (Nat.le_add_left 2 H)
-      (fun i => (hH i).trans (Int.ofNat_le.2 (Nat.le_add_right H 2))) a b hab hNonzero
+      (fun i => (hH i).trans (Int.ofNat_le.2 (Nat.le_add_right H 2))) a b hab hEq
 
 theorem polynomial_value_bound_succ : HomogeneousRadicalBound polynomialValueBoundSucc :=
   homogeneous_bound_of_den_radical explicit_polynomial_value_bound
@@ -85,9 +82,8 @@ theorem companion_polynomial_value_estimate : EffectiveIrrationalityMeasure (app
   effective_measure_of_aux explicit_polynomial_value_bound
 
 theorem natural_and_powerful_value_bound :
-    GeometricSumSolutionBound (geometricSumBoundConst ExplicitConstantsForm2.importedIntegerConstant
-        (powerfulValueBound polynomialValueBound)) :=
-  geometric_sum_solution_bound ExplicitConstantsForm2.natural_inequality_holds explicit_powerful_value_bound
+    GeometricSumSolutionBound (geometricSumBoundConst ImportedConstants.importedIntegerConstant (powerfulValueBound polynomialValueBound)) :=
+  geometric_sum_solution_bound ImportedConstants.natural_inequality_holds explicit_powerful_value_bound
 
 theorem factorial_product_index_bound {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, 2 ≤ a ∧ a + 2 ≤ n)
     (hProductSqBound : (l.map Nat.factorial).prod = n.factorial) :
@@ -95,8 +91,7 @@ theorem factorial_product_index_bound {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l
   lt_factorial_product_bound polynomial_value_bound_consequence hl hProductSqBound
 
 theorem progression_power_parameters_bound {n d k y l : ℕ} (h : IsPerfectPowerProgression n d k y l) (hkLeLam : 5 ≤ k ∨ (k = 4 ∧ 3 ≤ l)) :
-    n ≤ progressionPowerBound polynomialValueBoundSucc ∧ d ≤ progressionPowerBound polynomialValueBoundSucc ∧
-        k ≤ progressionPowerBound polynomialValueBoundSucc ∧
+    n ≤ progressionPowerBound polynomialValueBoundSucc ∧ d ≤ progressionPowerBound polynomialValueBoundSucc ∧ k ≤ progressionPowerBound polynomialValueBoundSucc ∧
       y ≤ progressionPowerBound polynomialValueBoundSucc ∧ l ≤ progressionPowerBound polynomialValueBoundSucc :=
   progression_power_parameters_le polynomial_value_bound_succ h hkLeLam
 

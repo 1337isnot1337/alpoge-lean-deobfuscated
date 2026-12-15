@@ -18,19 +18,19 @@ variable {R : Type} [CommRing R]
 private theorem mul_coeff_at_lower_bound {u v : R⸨X⸩} {p q : ℤ} (hu : ∀ m < p, u.coeff m = 0)
     (hWitness : ∀ m < q, v.coeff m = 0) :
     (∀ m < p + q, (u * v).coeff m = 0) ∧ (u * v).coeff (p + q) = u.coeff p * v.coeff q := by
-  have hle : ∀ {m : ℤ} {ij : ℤ × ℤ},
-      ij ∈ Finset.antidiagonal u.isPWO_support v.isPWO_support m → p ≤ ij.1 ∧ q ≤ ij.2 ∧ ij.1 + ij.2 = m := by
-    intro m ij h
+  have hle : ∀ {m : ℤ} {idxPair5 : ℤ × ℤ},
+      idxPair5 ∈ Finset.antidiagonal u.isPWO_support v.isPWO_support m → p ≤ idxPair5.1 ∧ q ≤ idxPair5.2 ∧ idxPair5.1 + idxPair5.2 = m := by
+    intro m idxPair5 h
     rw [Finset.mem_antidiagonal] at h
     obtain ⟨h1, h2, h3⟩ := h
     exact ⟨not_lt.1 fun hlt => h1 (hu _ hlt), not_lt.1 fun hlt => h2 (hWitness _ hlt), h3⟩
   refine ⟨fun m hm => ?_, ?_⟩
   · rw [HahnSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun ij hij => ?_
+    refine Finset.sum_eq_zero fun idxPair5 hij => ?_
     obtain ⟨h1, h2, h3⟩ := hle hij
     omega
   · rw [HahnSeries.coeff_mul]
-    refine Finset.sum_eq_single (p, q) (fun ij hij hNonzero => ?_) (fun hnot => ?_)
+    refine Finset.sum_eq_single (p, q) (fun idxPair5 hij hNonzero => ?_) (fun hnot => ?_)
     · obtain ⟨h1, h2, h3⟩ := hle hij
       exact absurd (Prod.ext (by omega) (by omega)) hNonzero
     · by_contra h
@@ -56,7 +56,7 @@ private theorem geom_sum_coeff_at_lower_bound {u v : R⸨X⸩} {p : ℤ} (hu : �
     (hWitness : ∀ m < p, v.coeff m = 0) (hu1 : u.coeff p = 1) (hv1 : v.coeff p = 1) (k : ℕ) :
     (∀ m < ((k : ℤ) - 1) * p, (∑ i ∈ Finset.range k, u ^ i * v ^ (k - 1 - i)).coeff m = 0) ∧
       (∑ i ∈ Finset.range k, u ^ i * v ^ (k - 1 - i)).coeff (((k : ℤ) - 1) * p) = k := by
-  have hPointwise : ∀ i ∈ Finset.range k, (∀ m < ((k : ℤ) - 1) * p, (u ^ i * v ^ (k - 1 - i)).coeff m = 0) ∧
+  have hCoeffVanish : ∀ i ∈ Finset.range k, (∀ m < ((k : ℤ) - 1) * p, (u ^ i * v ^ (k - 1 - i)).coeff m = 0) ∧
       (u ^ i * v ^ (k - 1 - i)).coeff (((k : ℤ) - 1) * p) = 1 := by
     intro i hi
     have hik : i < k := Finset.mem_range.1 hi
@@ -71,15 +71,15 @@ private theorem geom_sum_coeff_at_lower_bound {u v : R⸨X⸩} {p : ℤ} (hu : �
       one_mul]
   refine ⟨fun m hm => ?_, ?_⟩
   · rw [HahnSeries.coeff_sum]
-    exact Finset.sum_eq_zero fun i hi => (hPointwise i hi).1 m hm
-  · rw [HahnSeries.coeff_sum, Finset.sum_congr rfl fun i hi => (hPointwise i hi).2]
+    exact Finset.sum_eq_zero fun i hi => (hCoeffVanish i hi).1 m hm
+  · rw [HahnSeries.coeff_sum, Finset.sum_congr rfl fun i hi => (hCoeffVanish i hi).2]
     simp
 
 private def seriesOverSubring2 (S : Subring R) : Subring R⸨X⸩ where
   carrier := {u | SupportedIn (S : Set R) u}
   mul_mem' {u v} hu hWitness n := by
     rw [HahnSeries.coeff_mul]
-    exact S.sum_mem fun ij _ => S.mul_mem (hu _) (hWitness _)
+    exact S.sum_mem fun idxPair5 _ => S.mul_mem (hu _) (hWitness _)
   one_mem' n := by
     rw [HahnSeries.coeff_one]
     split_ifs
@@ -115,7 +115,7 @@ private theorem pair_relation_top_and_weight_lt {a b : ℕ} {y z : R⸨X⸩} {F 
     have := congrArg (fun d : Fin 2 →₀ ℕ => d 1) h
     simp at this
     omega
-  refine ⟨?_, fun d hd hBasicBound hda => ?_⟩
+  refine ⟨?_, fun d hd hdNe10 hda => ?_⟩
   · have h : Finsupp.single 1 a ∉ (F - MvPolynomial.X 1 ^ a + MvPolynomial.X 0 ^ b).support := by
       intro hmem
       have := hF.2 _ hmem
@@ -126,15 +126,15 @@ private theorem pair_relation_top_and_weight_lt {a b : ℕ} {y z : R⸨X⸩} {F 
   · apply hF.2
     have hdb : Finsupp.single 0 b ≠ d := by
       intro h
-      apply hBasicBound
+      apply hdNe10
       rw [← h]
       simp
     rw [MvPolynomial.mem_support_iff]
     simpa [MvPolynomial.coeff_X_pow, Ne.symm hda, hdb] using MvPolynomial.mem_support_iff.1 hd
 
 private theorem exponent_mul_coeff_mem_subring {S : Subring R} {a b : ℕ} {y z : R⸨X⸩} {F : MvPolynomial (Fin 2) R}
-    (ha : 0 < a) (hy : IsMonicPole a y) (hz : IsMonicPole b z) (hF : IsMonicPairRelation a b y z F) (hFAux : ∀ m, F.coeff m ∈ S)
-    (hyS : SupportedIn (S : Set R) y) {n : ℤ} (hn : -(b : ℤ) < n) (hzLeS : ∀ m < n, z.coeff m ∈ S) :
+    (ha : 0 < a) (hy : IsMonicPole a y) (hz : IsMonicPole b z) (hF : IsMonicPairRelation a b y z F) (hFCoeffMem : ∀ m, F.coeff m ∈ S)
+    (hyS : SupportedIn (S : Set R) y) {n : ℤ} (hn : -(b : ℤ) < n) (hCoeffMem59 : ∀ m < n, z.coeff m ∈ S) :
     (a : R) * z.coeff n ∈ S := by
   classical
   set t : R⸨X⸩ := HahnSeries.truncLT n z with ht
@@ -142,21 +142,21 @@ private theorem exponent_mul_coeff_mem_subring {S : Subring R} {a b : ℕ} {y z 
     intro m
     rw [ht, HahnSeries.coeff_truncLT]
     split_ifs with h
-    exacts [hzLeS m h, S.zero_mem]
+    exacts [hCoeffMem59 m h, S.zero_mem]
   have htv : ∀ m < -(b : ℤ), t.coeff m = 0 := by
     intro m hm
     rw [ht, HahnSeries.coeff_truncLT]
     split_ifs
     exacts [hz.2 m hm, rfl]
-  have htLower : t.coeff (-(b : ℤ)) = 1 := by rw [ht, HahnSeries.coeff_truncLT_of_lt hn, hz.1]
-  have hRealization : ∀ m < n, (z - t).coeff m = 0 := by
+  have htCoeffOne : t.coeff (-(b : ℤ)) = 1 := by rw [ht, HahnSeries.coeff_truncLT_of_lt hn, hz.1]
+  have hCoeffZero : ∀ m < n, (z - t).coeff m = 0 := by
     intro m hm
     rw [HahnSeries.coeff_sub, ht, HahnSeries.coeff_truncLT_of_lt hm, sub_self]
-  have hElim2 : (z - t).coeff n = z.coeff n := by
+  have hCoeffSub : (z - t).coeff n = z.coeff n := by
     rw [HahnSeries.coeff_sub, ht, HahnSeries.coeff_truncLT_of_le le_rfl, sub_zero]
   have hyv : ∀ m < -(a : ℤ), y.coeff m = 0 := hy.2
   let G : ℕ → R⸨X⸩ := fun k => ∑ i ∈ Finset.range k, z ^ i * t ^ (k - 1 - i)
-  have hG := geom_sum_coeff_at_lower_bound hz.2 htv hz.1 htLower
+  have hG := geom_sum_coeff_at_lower_bound hz.2 htv hz.1 htCoeffOne
   have hdiff : MvPolynomial.aeval ![y, z] F - MvPolynomial.aeval ![y, t] F =
       ∑ d ∈ F.support, algebraMap R R⸨X⸩ (F.coeff d) * (y ^ d 0 * G (d 1) * (z - t)) := by
     simp only [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', Fin.prod_univ_two, Matrix.cons_val_zero,
@@ -166,21 +166,21 @@ private theorem exponent_mul_coeff_mem_subring {S : Subring R} {a b : ℕ} {y z 
     ring
   set N : ℤ := n - ((a : ℤ) - 1) * b with hN
   have hcoeff : (MvPolynomial.aeval ![y, z] F - MvPolynomial.aeval ![y, t] F).coeff N = a * z.coeff n := by
-    obtain ⟨hFa, hLow4⟩ := pair_relation_top_and_weight_lt ha hF
+    obtain ⟨hFa, hCoeffSum⟩ := pair_relation_top_and_weight_lt ha hF
     rw [hdiff, HahnSeries.coeff_sum]
     simp only [algebraMap_eq_single_zero, HahnSeries.coeff_single_zero_mul]
     rw [Finset.sum_eq_single (Finsupp.single 1 a)]
-    · have h := mul_coeff_at_lower_bound (hG a).1 hRealization
+    · have h := mul_coeff_at_lower_bound (hG a).1 hCoeffZero
       have e : N = ((a : ℤ) - 1) * (-(b : ℤ)) + n := by rw [hN]; ring
       have h0 : (Finsupp.single 1 a : Fin 2 →₀ ℕ) 0 = 0 := by simp
       rw [hFa, one_mul, h0, pow_zero, one_mul, Finsupp.single_eq_same, e]
-      exact h.2.trans (by rw [(hG a).2, hElim2])
+      exact h.2.trans (by rw [(hG a).2, hCoeffSub])
     · intro d hd hda
-      by_cases hBasicBound : d 1 = 0
-      · simp [G, hBasicBound]
-      · have hw := hLow4 d hd hBasicBound hda
+      by_cases hdNe10 : d 1 = 0
+      · simp [G, hdNe10]
+      · have hw := hCoeffSum d hd hdNe10 hda
         have h := mul_coeff_at_lower_bound
-          (mul_coeff_at_lower_bound (pow_coeff_at_lower_bound hyv (d 0)).1 (hG (d 1)).1).1 hRealization
+          (mul_coeff_at_lower_bound (pow_coeff_at_lower_bound hyv (d 0)).1 (hG (d 1)).1).1 hCoeffZero
         have hlt : N < (d 0 : ℤ) * -(a : ℤ) + ((d 1 : ℤ) - 1) * -(b : ℤ) + n := by
           have hw' : ((d 0 : ℤ) * a + (d 1 : ℤ) * b) < (a : ℤ) * b := by exact_mod_cast hw
           rw [hN]
@@ -190,10 +190,10 @@ private theorem exponent_mul_coeff_mem_subring {S : Subring R} {a b : ℕ} {y z 
       rw [MvPolynomial.notMem_support_iff.1 hnot, zero_mul]
   have h0 : (MvPolynomial.aeval ![y, z] F).coeff N = 0 := by rw [hF.1]; rfl
   rw [← hcoeff, HahnSeries.coeff_sub, h0, zero_sub]
-  exact S.neg_mem (supported_in_aeval_pair hFAux hyS htS N)
+  exact S.neg_mem (supported_in_aeval_pair hFCoeffMem hyS htS N)
 
 theorem pair_coeff_subring_descent : Pair := by
-  intro R _ S a b y z F ha haS hy hz hF hFAux hyS
+  intro R _ S a b y z F ha haS hy hz hF hFCoeffMem hyS
   obtain ⟨u, hu⟩ := haS.exists_left_inv
   have hu' : (u : R) * a = 1 := by simpa using congrArg Subtype.val hu
   have key : ∀ k : ℕ, ∀ m < -(b : ℤ) + k, z.coeff m ∈ S := by
@@ -211,7 +211,7 @@ theorem pair_coeff_subring_descent : Pair := by
       · subst h
         rcases Nat.eq_zero_or_pos k with rfl | hk
         · simp [hz.1]
-        · have hmem := exponent_mul_coeff_mem_subring ha hy hz hF hFAux hyS (by omega) ih
+        · have hmem := exponent_mul_coeff_mem_subring ha hy hz hF hFCoeffMem hyS (by omega) ih
           have e : z.coeff (-(b : ℤ) + k) = (u : R) * ((a : R) * z.coeff (-(b : ℤ) + k)) := by
             rw [← mul_assoc, hu', one_mul]
           rw [e]

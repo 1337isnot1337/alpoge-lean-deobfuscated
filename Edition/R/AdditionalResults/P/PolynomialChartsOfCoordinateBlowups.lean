@@ -80,11 +80,11 @@ theorem coordinate_chart_ranges_cover (R : Type u) [CommRing R] {σ : Type v}
   refine le_antisymm le_top ?_
   rw [SetLike.le_def]
   intro x _
-  have hAdjoinTop6 : x ∈ (⨆ a : ↥(coordinateIdeal R S),
+  have hxMemSup : x ∈ (⨆ a : ↥(coordinateIdeal R S),
       Proj.basicOpen (reesComponent (coordinateIdeal R S)) (reesGenerator (coordinateIdeal R S) a)) := by
     rw [iSup_generator_basic_opens_eq_top]
     trivial
-  obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp hAdjoinTop6
+  obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp hxMemSup
   by_contra hxn
   refine (Proj.mem_basicOpen ..).mp ha ?_
   refine rees_homogeneous_mem_of_generators
@@ -107,7 +107,7 @@ theorem X_mem_non_zero_divisors (R : Type u) [CommRing R] {σ : Type v} (i : σ)
   rw [mem_nonZeroDivisors_iff]
   exact ⟨fun x hx => key x (by rw [mul_comm]; exact hx), key⟩
 
-def chartPolynomial (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Finset σ) (s : σ) :
+def coordinateBlowupSubstitution (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Finset σ) (s : σ) :
     MvPolynomial σ R →ₐ[R] MvPolynomial σ R :=
   MvPolynomial.aeval fun i =>
     if i ∈ S ∧ i ≠ s then (MvPolynomial.X i : MvPolynomial σ R) * MvPolynomial.X s
@@ -115,59 +115,59 @@ def chartPolynomial (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S 
 
 theorem chart_substitution_X (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Finset σ)
     (s : σ) (i : σ) :
-    chartPolynomial R S s (MvPolynomial.X i) =
+    coordinateBlowupSubstitution R S s (MvPolynomial.X i) =
       if i ∈ S ∧ i ≠ s then (MvPolynomial.X i : MvPolynomial σ R) * MvPolynomial.X s
       else MvPolynomial.X i :=
   MvPolynomial.aeval_X _ i
 
 @[simp] theorem chart_substitution_X_of_mem_ne (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) {i : σ} (hi : i ∈ S) (hNonzero : i ≠ s) :
-    chartPolynomial R S s (MvPolynomial.X i) =
+    coordinateBlowupSubstitution R S s (MvPolynomial.X i) =
       (MvPolynomial.X i : MvPolynomial σ R) * MvPolynomial.X s := by
   rw [chart_substitution_X, if_pos ⟨hi, hNonzero⟩]
 
 @[simp] theorem chart_substitution_X_self (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) :
-    chartPolynomial R S s (MvPolynomial.X s) = (MvPolynomial.X s : MvPolynomial σ R) := by
+    coordinateBlowupSubstitution R S s (MvPolynomial.X s) = (MvPolynomial.X s : MvPolynomial σ R) := by
   rw [chart_substitution_X, if_neg]
   rintro ⟨-, h⟩
   exact h rfl
 
 @[simp] theorem chart_substitution_X_of_unchanged (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) {i : σ} (h : ¬ (i ∈ S ∧ i ≠ s)) :
-    chartPolynomial R S s (MvPolynomial.X i) = (MvPolynomial.X i : MvPolynomial σ R) := by
+    coordinateBlowupSubstitution R S s (MvPolynomial.X i) = (MvPolynomial.X i : MvPolynomial σ R) := by
   rw [chart_substitution_X, if_neg h]
 
 theorem chart_substitution_C (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (r : R) :
-    chartPolynomial R S s (MvPolynomial.C r) = (MvPolynomial.C r : MvPolynomial σ R) := by
+    coordinateBlowupSubstitution R S s (MvPolynomial.C r) = (MvPolynomial.C r : MvPolynomial σ R) := by
   rw [← MvPolynomial.algebraMap_eq]
-  exact (chartPolynomial R S s).commutes r
+  exact (coordinateBlowupSubstitution R S s).commutes r
 
 theorem map_coordinate_ideal_eq_span_X (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
-    Ideal.map (chartPolynomial R S s).toRingHom (coordinateIdeal R S)
+    Ideal.map (coordinateBlowupSubstitution R S s).toRingHom (coordinateIdeal R S)
       = Ideal.span {(MvPolynomial.X s : MvPolynomial σ R)} := by
   apply le_antisymm
   · rw [coordinate_ideal_eq_span, Ideal.map_span, Ideal.span_le]
     rintro y ⟨x, ⟨i, hi, rfl⟩, rfl⟩
-    show (chartPolynomial R S s).toRingHom (MvPolynomial.X i) ∈
+    show (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X i) ∈
       Ideal.span {(MvPolynomial.X s : MvPolynomial σ R)}
     by_cases h : i ∈ S ∧ i ≠ s
-    · rw [show (chartPolynomial R S s).toRingHom (MvPolynomial.X i)
+    · rw [show (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X i)
           = (MvPolynomial.X i : MvPolynomial σ R) * MvPolynomial.X s from
         chart_substitution_X_of_mem_ne R S s h.1 h.2]
       exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
-    · have his2 : i = s := by
+    · have hiEqS : i = s := by
         by_contra hNonzero
         exact h ⟨Finset.mem_coe.mp hi, hNonzero⟩
-      rw [show (chartPolynomial R S s).toRingHom (MvPolynomial.X i)
-          = (MvPolynomial.X i : MvPolynomial σ R) from chart_substitution_X_of_unchanged R S s h, his2]
+      rw [show (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X i)
+          = (MvPolynomial.X i : MvPolynomial σ R) from chart_substitution_X_of_unchanged R S s h, hiEqS]
       exact Ideal.mem_span_singleton_self _
   · rw [Ideal.span_le, Set.singleton_subset_iff]
     have h1 : (MvPolynomial.X s : MvPolynomial σ R) ∈ coordinateIdeal R S := X_mem_coordinate_ideal R S hs
-    have h2 := Ideal.mem_map_of_mem ((chartPolynomial R S s).toRingHom) h1
-    rw [show (chartPolynomial R S s).toRingHom (MvPolynomial.X s)
+    have h2 := Ideal.mem_map_of_mem ((coordinateBlowupSubstitution R S s).toRingHom) h1
+    rw [show (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X s)
         = (MvPolynomial.X s : MvPolynomial σ R) from chart_substitution_X_self R S s] at h2
     exact h2
 
@@ -181,20 +181,20 @@ private theorem coe_rees_degree_zero_eq_algebra_map {A : Type u} [CommRing A] (I
 private def reesToPolynomial (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
     ↥(reesAlgebra (coordinateIdeal R S)) →+* MvPolynomial σ R :=
-  reesEvalHom (coordinateIdeal R S) (chartPolynomial R S s).toRingHom (MvPolynomial.X s)
+  reesEvalHom (coordinateIdeal R S) (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X s)
     (map_coordinate_ideal_eq_span_X R S s hs) (X_mem_non_zero_divisors R s)
 
 private theorem rees_to_polynomial_algebra_map (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) (r : MvPolynomial σ R) :
     reesToPolynomial R S s hs (algebraMap (MvPolynomial σ R) ↥(reesAlgebra (coordinateIdeal R S)) r)
-      = chartPolynomial R S s r :=
-  rees_eval_hom_algebra_map (coordinateIdeal R S) (chartPolynomial R S s).toRingHom (MvPolynomial.X s)
+      = coordinateBlowupSubstitution R S s r :=
+  rees_eval_hom_algebra_map (coordinateIdeal R S) (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X s)
     (map_coordinate_ideal_eq_span_X R S s hs) (X_mem_non_zero_divisors R s) r
 
 private theorem rees_to_polynomial_generator_self (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
     reesToPolynomial R S s hs (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs)) = 1 :=
-  rees_eval_generator_eq_one (coordinateIdeal R S) (chartPolynomial R S s).toRingHom (MvPolynomial.X s)
+  rees_eval_generator_eq_one (coordinateIdeal R S) (coordinateBlowupSubstitution R S s).toRingHom (MvPolynomial.X s)
     (map_coordinate_ideal_eq_span_X R S s hs) (X_mem_non_zero_divisors R s)
     (coordinateGenerator R S s hs) (by rw [coe_coordinate_generator]; exact chart_substitution_X_self R S s)
 
@@ -219,7 +219,7 @@ private theorem chart_to_localization_apply {A : Type u} [CommRing A] (I : Ideal
     chartToLocalization I a z = HomogeneousLocalization.val z :=
   HomogeneousLocalization.algebraMap_apply ..
 
-private def chartLift3 (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
+private def coordinateChartToPolynomial (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
     HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
         (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs)) →+* MvPolynomial σ R :=
@@ -230,7 +230,7 @@ private theorem chart_to_polynomial_apply (R : Type u) [CommRing R] {σ : Type v
     (S : Finset σ) (s : σ) (hs : s ∈ S)
     (z : HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
       (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs))) :
-    chartLift3 R S s hs z =
+    coordinateChartToPolynomial R S s hs z =
       IsLocalization.lift (rees_to_polynomial_powers_is_unit R S s hs) (HomogeneousLocalization.val z) := by
   show IsLocalization.lift (rees_to_polynomial_powers_is_unit R S s hs)
       (chartToLocalization (coordinateIdeal R S) (coordinateGenerator R S s hs) z) = _
@@ -238,12 +238,12 @@ private theorem chart_to_polynomial_apply (R : Type u) [CommRing R] {σ : Type v
 
 private theorem chart_to_polynomial_base_map (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) (r : MvPolynomial σ R) :
-    chartLift3 R S s hs (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) r)
-      = chartPolynomial R S s r := by
-  have hVal2 : HomogeneousLocalization.val (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) r)
+    coordinateChartToPolynomial R S s hs (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) r)
+      = coordinateBlowupSubstitution R S s r := by
+  have hValEq : HomogeneousLocalization.val (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) r)
       = Localization.mk
           ((reesDegreeZeroEquiv (coordinateIdeal R S) r : ↥(reesAlgebra (coordinateIdeal R S)))) 1 := rfl
-  rw [chart_to_polynomial_apply, hVal2, Localization.mk_eq_mk', IsLocalization.mk'_one,
+  rw [chart_to_polynomial_apply, hValEq, Localization.mk_eq_mk', IsLocalization.mk'_one,
     IsLocalization.lift_eq, coe_rees_degree_zero_eq_algebra_map, rees_to_polynomial_algebra_map]
 
 private def polynomialToChart (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
@@ -281,16 +281,16 @@ private theorem polynomial_to_chart_X_self (R : Type u) [CommRing R] {σ : Type 
 
 private theorem polynomial_to_chart_substitution (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) (f : MvPolynomial σ R) :
-    polynomialToChart R S s hs (chartPolynomial R S s f)
+    polynomialToChart R S s hs (coordinateBlowupSubstitution R S s f)
       = polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) f := by
-  have key : (polynomialToChart R S s hs).comp ((chartPolynomial R S s).toRingHom)
+  have key : (polynomialToChart R S s hs).comp ((coordinateBlowupSubstitution R S s).toRingHom)
       = polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) := by
     refine MvPolynomial.ringHom_ext ?_ ?_
     · intro r
-      show polynomialToChart R S s hs (chartPolynomial R S s (MvPolynomial.C r)) = _
+      show polynomialToChart R S s hs (coordinateBlowupSubstitution R S s (MvPolynomial.C r)) = _
       rw [chart_substitution_C, polynomial_to_chart_C]
     · intro i
-      show polynomialToChart R S s hs (chartPolynomial R S s (MvPolynomial.X i)) = _
+      show polynomialToChart R S s hs (coordinateBlowupSubstitution R S s (MvPolynomial.X i)) = _
       by_cases h : i ∈ S ∧ i ≠ s
       · rw [chart_substitution_X_of_mem_ne R S s h.1 h.2, map_mul, polynomial_to_chart_X, dif_pos h, polynomial_to_chart_X_self]
         have hb := chart_ring_map_eq_ratio_mul (coordinateIdeal R S) (coordinateGenerator R S s hs)
@@ -302,20 +302,20 @@ private theorem polynomial_to_chart_substitution (R : Type u) [CommRing R] {σ :
 
 private theorem chart_to_polynomial_left_inverse (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) (f : MvPolynomial σ R) :
-    chartLift3 R S s hs (polynomialToChart R S s hs f) = f := by
-  have key : (chartLift3 R S s hs).comp (polynomialToChart R S s hs) = RingHom.id (MvPolynomial σ R) := by
+    coordinateChartToPolynomial R S s hs (polynomialToChart R S s hs f) = f := by
+  have key : (coordinateChartToPolynomial R S s hs).comp (polynomialToChart R S s hs) = RingHom.id (MvPolynomial σ R) := by
     refine MvPolynomial.ringHom_ext ?_ ?_
     · intro r
-      show chartLift3 R S s hs (polynomialToChart R S s hs (MvPolynomial.C r)) = MvPolynomial.C r
+      show coordinateChartToPolynomial R S s hs (polynomialToChart R S s hs (MvPolynomial.C r)) = MvPolynomial.C r
       rw [polynomial_to_chart_C, chart_to_polynomial_base_map, chart_substitution_C]
     · intro i
-      show chartLift3 R S s hs (polynomialToChart R S s hs (MvPolynomial.X i)) = MvPolynomial.X i
+      show coordinateChartToPolynomial R S s hs (polynomialToChart R S s hs (MvPolynomial.X i)) = MvPolynomial.X i
       by_cases h : i ∈ S ∧ i ≠ s
       · rw [polynomial_to_chart_X, dif_pos h]
         have hb := chart_ring_map_eq_ratio_mul (coordinateIdeal R S) (coordinateGenerator R S s hs)
           (coordinateGenerator R S i h.1)
         rw [coe_coordinate_generator, coe_coordinate_generator] at hb
-        have h2 := congrArg (chartLift3 R S s hs) hb
+        have h2 := congrArg (coordinateChartToPolynomial R S s hs) hb
         rw [chart_to_polynomial_base_map, map_mul, chart_to_polynomial_base_map,
           chart_substitution_X_of_mem_ne R S s h.1 h.2, chart_substitution_X_self] at h2
         have hnzd := X_mem_non_zero_divisors R s
@@ -327,33 +327,33 @@ private theorem polynomial_to_chart_surjective (R : Type u) [CommRing R] {σ : T
     (S : Finset σ) (s : σ) (hs : s ∈ S) : Function.Surjective (polynomialToChart R S s hs) := by
   intro z
   obtain ⟨n, r, hr⟩ := exists_pow_mul_eq_rees_chart (coordinateIdeal R S) (coordinateGenerator R S s hs) z
-  have hLc : chartLift3 R S s hs
+  have hLc : coordinateChartToPolynomial R S s hs
       (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs)
         ((coordinateGenerator R S s hs : ↥(coordinateIdeal R S)) : MvPolynomial σ R))
       = (MvPolynomial.X s : MvPolynomial σ R) := by
     rw [chart_to_polynomial_base_map, coe_coordinate_generator, chart_substitution_X_self]
-  have hpL : chartLift3 R S s hs
+  have hpL : coordinateChartToPolynomial R S s hs
       (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs)
         ((coordinateGenerator R S s hs : ↥(coordinateIdeal R S)) : MvPolynomial σ R) ^ n)
-      = chartLift3 R S s hs
+      = coordinateChartToPolynomial R S s hs
         (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs)
           ((coordinateGenerator R S s hs : ↥(coordinateIdeal R S)) : MvPolynomial σ R)) ^ n :=
-    map_pow (chartLift3 R S s hs)
+    map_pow (coordinateChartToPolynomial R S s hs)
       (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs)
         ((coordinateGenerator R S s hs : ↥(coordinateIdeal R S)) : MvPolynomial σ R)) n
-  have h2 : chartLift3 R S s hs z * (MvPolynomial.X s : MvPolynomial σ R) ^ n
-      = chartPolynomial R S s r := by
-    have hcg := congrArg (chartLift3 R S s hs) hr
+  have h2 : coordinateChartToPolynomial R S s hs z * (MvPolynomial.X s : MvPolynomial σ R) ^ n
+      = coordinateBlowupSubstitution R S s r := by
+    have hcg := congrArg (coordinateChartToPolynomial R S s hs) hr
     rw [map_mul, hpL, hLc, chart_to_polynomial_base_map] at hcg
     exact hcg
-  have hpAux5 : polynomialToChart R S s hs ((MvPolynomial.X s : MvPolynomial σ R) ^ n)
+  have hPowEq : polynomialToChart R S s hs ((MvPolynomial.X s : MvPolynomial σ R) ^ n)
       = polynomialToChart R S s hs (MvPolynomial.X s) ^ n :=
     map_pow (polynomialToChart R S s hs) (MvPolynomial.X s) n
-  have h3 : polynomialToChart R S s hs (chartLift3 R S s hs z) *
+  have h3 : polynomialToChart R S s hs (coordinateChartToPolynomial R S s hs z) *
       polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) (MvPolynomial.X s) ^ n
       = polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) r := by
     have hcg := congrArg (polynomialToChart R S s hs) h2
-    rw [map_mul, hpAux5, polynomial_to_chart_X_self, polynomial_to_chart_substitution] at hcg
+    rw [map_mul, hPowEq, polynomial_to_chart_X_self, polynomial_to_chart_substitution] at hcg
     exact hcg
   have hVariableMem : polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) (MvPolynomial.X s) ∈
       nonZeroDivisors (HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
@@ -363,8 +363,8 @@ private theorem polynomial_to_chart_surjective (R : Type u) [CommRing R] {σ : T
       nonZeroDivisors (HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
         (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs))) :=
     pow_mem hVariableMem n
-  refine ⟨chartLift3 R S s hs z, ?_⟩
-  have h : polynomialToChart R S s hs (chartLift3 R S s hs z) *
+  refine ⟨coordinateChartToPolynomial R S s hs z, ?_⟩
+  have h : polynomialToChart R S s hs (coordinateChartToPolynomial R S s hs z) *
       polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) (MvPolynomial.X s) ^ n
       = z * polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) (MvPolynomial.X s) ^ n := by
     rw [h3]
@@ -375,9 +375,9 @@ private theorem exists_chart_equiv_compatible (R : Type u) [CommRing R] {σ : Ty
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
     ∃ e : HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
         (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs)) ≃+* MvPolynomial σ R,
-      e.symm.toRingHom.comp (chartPolynomial R S s).toRingHom
+      e.symm.toRingHom.comp (coordinateBlowupSubstitution R S s).toRingHom
         = polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) := by
-  have hL : Function.LeftInverse (chartLift3 R S s hs) (polynomialToChart R S s hs) :=
+  have hL : Function.LeftInverse (coordinateChartToPolynomial R S s hs) (polynomialToChart R S s hs) :=
     fun f => chart_to_polynomial_left_inverse R S s hs f
   refine ⟨(RingEquiv.ofBijective (polynomialToChart R S s hs)
       ⟨hL.injective, polynomial_to_chart_surjective R S s hs⟩).symm, ?_⟩
@@ -385,7 +385,7 @@ private theorem exists_chart_equiv_compatible (R : Type u) [CommRing R] {σ : Ty
   refine RingHom.ext fun f => ?_
   exact polynomial_to_chart_substitution R S s hs f
 
-def chartEquiv (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Finset σ) (s : σ)
+def coordinateBlowupChartEquiv (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Finset σ) (s : σ)
     (hs : s ∈ S) :
     HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
         (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs)) ≃+* MvPolynomial σ R :=
@@ -393,14 +393,14 @@ def chartEquiv (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ] (S : Fin
 
 theorem chart_equiv_symm_comp_substitution (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) :
-    (chartEquiv R S s hs).symm.toRingHom.comp (chartPolynomial R S s).toRingHom
+    (coordinateBlowupChartEquiv R S s hs).symm.toRingHom.comp (coordinateBlowupSubstitution R S s).toRingHom
       = polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) :=
   (exists_chart_equiv_compatible R S s hs).choose_spec
 
 theorem chart_equiv_base_map (R : Type u) [CommRing R] {σ : Type v} [DecidableEq σ]
     (S : Finset σ) (s : σ) (hs : s ∈ S) (f : MvPolynomial σ R) :
-    chartEquiv R S s hs (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) f)
-      = chartPolynomial R S s f := by
+    coordinateBlowupChartEquiv R S s hs (polynomialMap (coordinateIdeal R S) (coordinateGenerator R S s hs) f)
+      = coordinateBlowupSubstitution R S s f := by
   have h := congrArg (fun g : MvPolynomial σ R →+*
       HomogeneousLocalization.Away (reesComponent (coordinateIdeal R S))
         (reesGenerator (coordinateIdeal R S) (coordinateGenerator R S s hs)) => g f)
@@ -408,6 +408,6 @@ theorem chart_equiv_base_map (R : Type u) [CommRing R] {σ : Type v} [DecidableE
   simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     RingEquiv.toRingHom_eq_coe] at h
   rw [← h]
-  exact (chartEquiv R S s hs).apply_symm_apply _
+  exact (coordinateBlowupChartEquiv R S s hs).apply_symm_apply _
 
 end SchemeGeometry

@@ -23,20 +23,20 @@ private lemma sq_le_pow_four (x : ℤ) : x ^ 2 ≤ x ^ 4 := by
   · have : 0 < x ^ 2 := by positivity
     nlinarith
 
-private lemma low_order_cyclotomic_factor_eq_zero {p : ℕ} [Fact p.Prime] {a : ZMod p} (hA7 : a ≠ 1) (haAux6 : a ≠ -1)
+private lemma low_order_cyclotomic_factor_eq_zero {p : ℕ} [Fact p.Prime] {a : ZMod p} (haNeOne2 : a ≠ 1) (haNeNegOne : a ≠ -1)
     (hn : ∃ n ∈ Finset.Icc 1 5, a ^ n = 1 ∨ a ^ n = -1) :
     a ^ 2 + 1 = 0 ∨ a ^ 2 + a + 1 = 0 ∨ a ^ 2 - a + 1 = 0 ∨ a ^ 4 + 1 = 0 ∨
       a ^ 4 + a ^ 3 + a ^ 2 + a + 1 = 0 ∨ a ^ 4 - a ^ 3 + a ^ 2 - a + 1 = 0 := by
-  have h1 : a - 1 ≠ 0 := sub_ne_zero.2 hA7
+  have h1 : a - 1 ≠ 0 := sub_ne_zero.2 haNeOne2
   have h2 : a + 1 ≠ 0 := by
-    intro h; exact haAux6 (eq_neg_of_add_eq_zero_left h)
+    intro h; exact haNeNegOne (eq_neg_of_add_eq_zero_left h)
   obtain ⟨n, hn, h⟩ := hn
   rw [Finset.mem_Icc] at hn
-  obtain ⟨hn1, hFifthPowerBound⟩ := hn
+  obtain ⟨hn1, hnUpper⟩ := hn
   interval_cases n
   · rcases h with h | h
-    · exact absurd (by rw [pow_one] at h; exact h) hA7
-    · exact absurd (by rw [pow_one] at h; exact h) haAux6
+    · exact absurd (by rw [pow_one] at h; exact h) haNeOne2
+    · exact absurd (by rw [pow_one] at h; exact h) haNeNegOne
   · rcases h with h | h
     · have : (a - 1) * (a + 1) = 0 := by linear_combination h
       rcases mul_eq_zero.1 this with h' | h'
@@ -62,16 +62,16 @@ private lemma low_order_cyclotomic_factor_eq_zero {p : ℕ} [Fact p.Prime] {a : 
     · have : (a + 1) * (a ^ 4 - a ^ 3 + a ^ 2 - a + 1) = 0 := by linear_combination h
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ((mul_eq_zero.1 this).resolve_left h2)))))
 
-theorem small_ints_zero_of_low_order_ratio (p : ℕ) [Fact p.Prime] (a : ZMod p) (hA7 : a ≠ 1)
-    (haAux6 : a ≠ -1) (hn : ∃ n ∈ Finset.Icc 1 5, a ^ n = 1 ∨ a ^ n = -1) (d d' : ℤ)
+theorem small_ints_zero_of_low_order_ratio (p : ℕ) [Fact p.Prime] (a : ZMod p) (haNeOne2 : a ≠ 1)
+    (haNeNegOne : a ≠ -1) (hn : ∃ n ∈ Finset.Icc 1 5, a ^ n = 1 ∨ a ^ n = -1) (d d' : ℤ)
     (hd : (d : ZMod p) = a * d') (h1 : 16 * d ^ 4 ≤ p) (h2 : 16 * d' ^ 4 ≤ p) :
     d = 0 ∧ d' = 0 := by
   have hsq := sq_le_pow_four d
-  have hSqrtNonneg := sq_le_pow_four d'
+  have hdAux := sq_le_pow_four d'
   have e2 := sq_nonneg (d ^ 2 - d' ^ 2)
-  have e3 := sq_nonneg (d + d')
-  have hEstimate12 := sq_nonneg (d - d')
-  rcases low_order_cyclotomic_factor_eq_zero hA7 haAux6 hn with h | h | h | h | h | h
+  have hSumSq := sq_nonneg (d + d')
+  have hDiffSq := sq_nonneg (d - d')
+  rcases low_order_cyclotomic_factor_eq_zero haNeOne2 haNeNegOne hn with h | h | h | h | h | h
   · have hF : (((d ^ 2 + d' ^ 2 : ℤ)) : ZMod p) = 0 := by
       push_cast; rw [hd]; linear_combination (d' : ZMod p) ^ 2 * h
     have := eq_zero_of_dvd_small hF (by positivity) (by nlinarith)

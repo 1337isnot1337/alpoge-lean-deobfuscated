@@ -91,19 +91,19 @@ theorem SymplecticLatticeFamily.extend_of_projection_ne_zero (alt : ∀ x y, β 
       (hΛ : w ∈ Λ)
     (hw : symplecticComplementProjection β u v w ≠ 0) :
       ∃ u' v' : Option κ → W, SymplecticLatticeFamily β Λ u' v' := by
-  have valuation_eq_one_iff_unit : ∀ i j, β (v i) (u j) = if j = i then -1 else 0 := fun i j => by
+  have hDualVU : ∀ i j, β (v i) (u j) = if j = i then -1 else 0 := fun i j => by
     rw [alt, G.pairingUV]; split_ifs <;> simp
-  have trace_zero_on_real_span : ∀ w j, β (symplecticComplementProjection β u v w) (u j) = 0 ∧
+  have hOrth : ∀ w j, β (symplecticComplementProjection β u v w) (u j) = 0 ∧
     β (symplecticComplementProjection β u v w) (v j) = 0 := fun w j => by
-    constructor <;> simp [symplecticComplementProjection, LinearMap.sum_apply, G.pairingUU, G.pairingVV, G.pairingUV, valuation_eq_one_iff_unit]
-  have scaleChain : ∀ {a b c}, a ∈ Λ → b ∈ Λ → c ∈ Λ → β a b • c ∈ Λ := fun ha hb hc => by
+    constructor <;> simp [symplecticComplementProjection, LinearMap.sum_apply, G.pairingUU, G.pairingVV, G.pairingUV, hDualVU]
+  have hTripleMem : ∀ {a b c}, a ∈ Λ → b ∈ Λ → c ∈ Λ → β a b • c ∈ Λ := fun ha hb hc => by
     obtain ⟨z, hz⟩ := (du _).1 ha _ hb
     rw [hz, Int.cast_smul_eq_zsmul]
     exact zsmul_mem hc z
   have mem : ∀ w ∈ Λ, symplecticComplementProjection β u v w ∈ Λ := fun w hw => sub_mem hw (sub_mem
-    (sum_mem fun i _ => scaleChain hw (G.mem i).2 (G.mem i).1)
-    (sum_mem fun i _ => scaleChain hw (G.mem i).1 (G.mem i).2))
-  have hx := trace_zero_on_real_span w
+    (sum_mem fun i _ => hTripleMem hw (G.mem i).2 (G.mem i).1)
+    (sum_mem fun i _ => hTripleMem hw (G.mem i).1 (G.mem i).2))
+  have hx := hOrth w
   have hx' := mem w hΛ
   generalize symplecticComplementProjection β u v w = x at hw hx hx'
   obtain ⟨d, hd⟩ := Int.subgroup_cyclic
@@ -113,19 +113,19 @@ theorem SymplecticLatticeFamily.extend_of_projection_ne_zero (alt : ∀ x y, β 
     obtain ⟨t, rfl⟩ := AddSubgroup.mem_closure_singleton.1 (hd.le (show z ∈ _ from ⟨b, hb, hz⟩))
     exact ⟨t, by simpa using hz⟩
   have d0 : (d : ℚ) ≠ 0 := fun e => hw (nd x fun y hy => by simpa [e] using k y hy)
-  obtain ⟨y, one_le_y, y2⟩ := hd.ge (AddSubgroup.mem_closure_singleton_self d)
+  obtain ⟨y, hYMem, y2⟩ := hd.ge (AddSubgroup.mem_closure_singleton_self d)
   replace y2 : β x y = d := y2
-  have hy := trace_zero_on_real_span y
+  have hy := hOrth y
   have a : β x (symplecticComplementProjection β u v y) = d := by simp [symplecticComplementProjection, hx, y2]
-  have hy' := mem y one_le_y
+  have hy' := mem y hYMem
   generalize symplecticComplementProjection β u v y = y at hy a hy'
   have z0 : ∀ x, β x x = 0 := fun x => by have := alt x x; linarith
-  have swapLabel : ∀ {x}, (∀ j, β x (u j) = 0 ∧ β x (v j) = 0) → ∀ j, β (u j) x = 0 ∧ β (v j) x = 0 :=
+  have hSymm : ∀ {x}, (∀ j, β x (u j) = 0 ∧ β x (v j) = 0) → ∀ j, β (u j) x = 0 ∧ β (v j) x = 0 :=
     fun h j => by rw [alt (u j), alt (v j)]; simp [h]
   refine ⟨fun i => i.elim ((d : ℚ)⁻¹ • x) u, fun i => i.elim y v, ?_, ?_, ?_, ?_⟩
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx, swapLabel hx, G.pairingUU]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy, swapLabel hy, G.pairingVV]
-  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, swapLabel hy, G.pairingUV]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx, hSymm hx, G.pairingUU]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy, hSymm hy, G.pairingVV]
+  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, hSymm hy, G.pairingUV]
   · rintro (_ | i)
     · refine ⟨(du _).2 fun b hb => (k b hb).imp fun z hz => ?_, hy'⟩
       simp [hz, mul_comm (z : ℚ), d0]

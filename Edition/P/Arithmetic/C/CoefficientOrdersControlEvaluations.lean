@@ -45,21 +45,20 @@ theorem valuation_int_cast_eq_pow_padic_val {w : pairConsistencyIndicator L} {q 
 
 theorem valuation_rat_cast_eq_zpow_padic_val {w : pairConsistencyIndicator L} {q : ℕ} (hq : Over w q) {r : ℚ} (hr : r ≠ 0) :
     w.valuation L (r : L) = w.valuation L (q : L) ^ padicValRat q r := by
-  have hqPos2 : w.valuation L (q : L) ≠ 0 :=
+  have hValQNeZero : w.valuation L (q : L) ≠ 0 :=
     (Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hq.1.ne_zero)
-  rw [Rat.cast_def, map_div₀, valuation_int_cast_eq_pow_padic_val hq (Rat.num_ne_zero.2 hr),
-      valuation_nat_cast_eq_pow_padic_val hq r.den_nz,
-    ← zpow_natCast, ← zpow_natCast, ← zpow_sub₀ hqPos2]
+  rw [Rat.cast_def, map_div₀, valuation_int_cast_eq_pow_padic_val hq (Rat.num_ne_zero.2 hr), valuation_nat_cast_eq_pow_padic_val hq r.den_nz,
+    ← zpow_natCast, ← zpow_natCast, ← zpow_sub₀ hValQNeZero]
   rfl
 
 theorem eval_bound_of_coeff_padicVal : coeffValuationImpliesEvalBound := by
-  intro L _ _ ι _ Φ w q B N a hq hB hdeg hcoeff i
-  have hPos12 : w.valuation L (q : L) ≠ 0 :=
+  intro L _ _ ι _ Φ w q B N a hq hB hADegree hcoeff i
+  have hValQNeZero2 : w.valuation L (q : L) ≠ 0 :=
     (Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hq.1.ne_zero)
-  have htLower : w.valuation L (q : L) ≤ 1 := by
+  have hValQLeOne : w.valuation L (q : L) ≤ 1 := by
     simpa using w.valuation_le_one (K := L) (q : 𝓞 L)
   have anti : ∀ {m n : ℤ}, m ≤ n → w.valuation L (q : L) ^ n ≤ w.valuation L (q : L) ^ m :=
-    fun h => zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 hPos12) htLower h
+    fun h => zpow_le_zpow_right_of_le_one₀ (zero_lt_iff.2 hValQNeZero2) hValQLeOne h
   have hρ : w.valuation L (Φ.ρ i) ≤ w.valuation L (q : L) ^ (-(B : ℤ)) := by
     have := hB.1 i
     unfold ValuationAtMostPow at this
@@ -69,10 +68,10 @@ theorem eval_bound_of_coeff_padicVal : coeffValuationImpliesEvalBound := by
   refine Valuation.map_sum_le _ fun k _ => ?_
   by_cases hk : a.coeff k = 0
   · simp [hk]
-  · have hFactorBound : k < Fintype.card ι := by
-      have := (le_degree_of_ne_zero hk).trans_lt hdeg
+  · have hKLtCard : k < Fintype.card ι := by
+      have := (le_degree_of_ne_zero hk).trans_lt hADegree
       exact_mod_cast this
-    have hkz : (k : ℤ) ≤ Fintype.card ι := by exact_mod_cast hFactorBound.le
+    have hKLeCard : (k : ℤ) ≤ Fintype.card ι := by exact_mod_cast hKLtCard.le
     have hB0 : (0 : ℤ) ≤ B := Nat.cast_nonneg B
     rw [Rat.smul_def, map_mul, map_pow, valuation_rat_cast_eq_zpow_padic_val hq hk]
     calc w.valuation L (q : L) ^ padicValRat q (a.coeff k) * w.valuation L (Φ.ρ i) ^ k
@@ -80,7 +79,7 @@ theorem eval_bound_of_coeff_padicVal : coeffValuationImpliesEvalBound := by
             (w.valuation L (q : L) ^ (-(B : ℤ))) ^ k :=
           mul_le_mul' (anti (hcoeff k hk)) (pow_le_pow_left' hρ k)
       _ = w.valuation L (q : L) ^ (N + Fintype.card ι * B + -(B : ℤ) * k) := by
-          rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ hPos12]
+          rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ hValQNeZero2]
       _ ≤ w.valuation L (q : L) ^ N := anti (by nlinarith)
 
 end ArithmeticCore.UniformSelection.Loc

@@ -87,11 +87,11 @@ theorem HasQExpansionIn.pow_sub_twist_of_shifted_qexp (p l : ℕ) [Fact p.Prime]
   refine ⟨l * A, fun n => coeff n (mk β ^ l) - if l ∣ n then σ (β (n / l)) else 0, fun n => ?_,
     hg.1.sub hg'.1, fun τ => ?_⟩
   · set β' : ℕ → S := fun m => ⟨β m, hβ m⟩
-    have hAuxBound6 : mk β = map S.subtype (mk β') := by
+    have hMkEq : mk β = map S.subtype (mk β') := by
       ext m
       simp [β']
     have hc : coeff n (mk β ^ l) = ((coeff n (mk β' ^ l) : S) : ℂ) := by
-      rw [hAuxBound6, ← map_pow, coeff_map]
+      rw [hMkEq, ← map_pow, coeff_map]
       rfl
     have hmem := coe_mem_multiple_subgroup_of_span (coeff_pow_prime_sub_mem_span hl (mk β') n)
     beta_reduce

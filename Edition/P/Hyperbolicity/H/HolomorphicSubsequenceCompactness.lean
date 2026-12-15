@@ -18,8 +18,8 @@ namespace ArithmeticCore.Hyperbolic2.ComplexBranchEstimates.holomorphicMeanValue
 theorem norm_fderiv_le_bound_div_radius {n : ℕ} {f : (Fin n → ℂ) → ℂ} {z : Fin n → ℂ}
     {r b : ℝ} (hr : 0 < r) (hf : DifferentiableOn ℂ f (closedBall z r))
     (hb : ∀ w ∈ closedBall z r, ‖f w‖ ≤ b) : ‖fderiv ℂ f z‖ ≤ b / r := by
-  have hNonneg6 : 0 ≤ b := (norm_nonneg _).trans (hb z (mem_closedBall_self hr.le))
-  refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hNonneg6 hr.le) fun v => ?_
+  have hBNonneg : 0 ≤ b := (norm_nonneg _).trans (hb z (mem_closedBall_self hr.le))
+  refine ContinuousLinearMap.opNorm_le_bound _ (div_nonneg hBNonneg hr.le) fun v => ?_
   rcases eq_or_ne v 0 with rfl | hWitness
   · simp
   have hv' : 0 < ‖v‖ := norm_pos_iff.2 hWitness
@@ -83,13 +83,13 @@ theorem tendsto_weighted_torus_integral {n : ℕ} {F : ℕ → (Fin n → ℂ) �
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : Fin n → ℝ)) (b := fun _ => 2 * Real.pi)).exists_bound_of_continuousOn
     ((hP.mul hK).continuousOn)
   obtain ⟨G, hG⟩ := (isCompact_closedBall c R).exists_bound_of_continuousOn hContOn2
-  have hMBound : 0 ≤ M := (norm_nonneg _).trans (hM 0 ⟨le_rfl, fun _ => by positivity⟩)
-  have hApprox2 := Metric.tendstoUniformlyOn_iff.1 hFg 1 one_pos
+  have hMNonneg : 0 ≤ M := (norm_nonneg _).trans (hM 0 ⟨le_rfl, fun _ => by positivity⟩)
+  have hUnif := Metric.tendstoUniformlyOn_iff.1 hFg 1 one_pos
   simp only [torusIntegral]
   refine tendsto_integral_filter_of_dominated_convergence (fun _ => M * (G + 1)) ?_ ?_ ?_ ?_
   · filter_upwards [hF] with k hk
     exact (hP.smul (hK.mul (hk.comp_continuous hT hmem))).aestronglyMeasurable
-  · filter_upwards [hApprox2] with k hk
+  · filter_upwards [hUnif] with k hk
     refine ae_restrict_of_forall_mem measurableSet_Icc fun θ hθ => ?_
     have h1 : ‖F k (torusMap c (fun _ => R) θ)‖ ≤ G + 1 := by
       have := hk _ (hmem θ)
@@ -101,7 +101,7 @@ theorem tendsto_weighted_torus_integral {n : ℕ} {F : ℕ → (Fin n → ℂ) �
     calc ‖P θ • (K (torusMap c (fun _ => R) θ) * F k (torusMap c (fun _ => R) θ))‖
         = ‖P θ * K (torusMap c (fun _ => R) θ)‖ * ‖F k (torusMap c (fun _ => R) θ)‖ := by
           rw [smul_eq_mul, ← mul_assoc, norm_mul]
-      _ ≤ M * (G + 1) := mul_le_mul (hM θ hθ) h1 (norm_nonneg _) hMBound
+      _ ≤ M * (G + 1) := mul_le_mul (hM θ hθ) h1 (norm_nonneg _) hMNonneg
   · exact continuous_const.integrableOn_Icc
   · refine ae_of_all _ fun θ => ?_
     exact tendsto_const_nhds.smul (tendsto_const_nhds.mul (hFg.tendsto_at (hmem θ)))
@@ -145,29 +145,29 @@ theorem exists_locally_uniform_holo_subseq {n : ℕ} {Ω : Set (Fin n → ℂ)} 
   · exact ⟨0, id, strictMono_id, differentiableOn_empty,
       tendstoLocallyUniformlyOn_of_forall_exists_nhds fun x hx => hx.elim⟩
   choose! s hs b hKindsBound using hb
-  obtain ⟨T, hRangeSubset, hCountBound, hTU⟩ := TopologicalSpace.isOpen_biUnion_countable Ω
+  obtain ⟨T, hTSub, hTCount, hTU⟩ := TopologicalSpace.isOpen_biUnion_countable Ω
     (fun y => ball y (s y / 3)) fun _ _ => isOpen_ball
-  have hGrowthLe3 : ∀ x ∈ Ω, x ∈ ⋃ y ∈ T, ball y (s y / 3) := fun x hx => by
+  have hCover : ∀ x ∈ Ω, x ∈ ⋃ y ∈ T, ball y (s y / 3) := fun x hx => by
     rw [hTU]; exact mem_biUnion hx (mem_ball_self (by linarith [hs x hx]))
-  obtain ⟨c, rfl⟩ := hCountBound.exists_eq_range (by
+  obtain ⟨c, rfl⟩ := hTCount.exists_eq_range (by
     obtain ⟨x, hx⟩ := hNonzero
-    obtain ⟨y, hy, -⟩ := mem_iUnion₂.1 (hGrowthLe3 x hx)
+    obtain ⟨y, hy, -⟩ := mem_iUnion₂.1 (hCover x hx)
     exact ⟨y, hy⟩)
   have hcover : ∀ x ∈ Ω, ∃ m, x ∈ ball (c m) (s (c m) / 3) := by
     intro x hx
-    obtain ⟨y, ⟨m, rfl⟩, hy⟩ := mem_iUnion₂.1 (hGrowthLe3 x hx)
+    obtain ⟨y, ⟨m, rfl⟩, hy⟩ := mem_iUnion₂.1 (hCover x hx)
     exact ⟨m, hy⟩
-  have hConstCoords : ∀ m, c m ∈ Ω := fun m => hRangeSubset (mem_range_self m)
+  have hCMem : ∀ m, c m ∈ Ω := fun m => hTSub (mem_range_self m)
   set r : ℕ → ℝ := fun m => s (c m) / 3 with hRadius12
-  have hr : ∀ m, 0 < r m := fun m => by have := hs _ (hConstCoords m); simp only [hRadius12]; positivity
-  have hGood : ∀ m, ∀ᶠ k in atTop, DifferentiableOn ℂ (h k) (ball (c m) (3 * r m)) ∧
+  have hr : ∀ m, 0 < r m := fun m => by have := hs _ (hCMem m); simp only [hRadius12]; positivity
+  have hEventDiff : ∀ m, ∀ᶠ k in atTop, DifferentiableOn ℂ (h k) (ball (c m) (3 * r m)) ∧
       ∀ z ∈ ball (c m) (3 * r m), ‖h k z‖ ≤ b (c m) := by
     intro m
     have : 3 * r m = s (c m) := by simp only [hRadius12]; ring
-    rw [this]; exact hKindsBound _ (hConstCoords m)
+    rw [this]; exact hKindsBound _ (hCMem m)
   have hsub : ∀ m, closedBall (c m) (r m) ⊆ ball (c m) (3 * r m) :=
     fun m => closedBall_subset_ball (by linarith [hr m])
-  have hCompact4 : ∀ m, CompactSpace (closedBall (c m) (r m)) :=
+  have hCompact : ∀ m, CompactSpace (closedBall (c m) (r m)) :=
     fun m => isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   let Φ : ℕ → ∀ m, (closedBall (c m) (r m) →ᵇ ℂ) := fun k m =>
     if hk : ContinuousOn (h k) (closedBall (c m) (r m)) then
@@ -179,7 +179,7 @@ theorem exists_locally_uniform_holo_subseq {n : ℕ} {Ω : Set (Fin n → ℂ)} 
     simp [Φ, hk]
   have hcomp : ∀ m, IsCompact (closure (range fun k => Φ k m)) := by
     intro m
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (hGood m)
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (hEventDiff m)
     have hsplit : (range fun k => Φ k m) =
         ((fun k => Φ k m) '' Iio N) ∪ ((fun k => Φ k m) '' Ici N) := by
       rw [← image_union, Iio_union_Ici, image_univ]
@@ -209,24 +209,24 @@ theorem exists_locally_uniform_holo_subseq {n : ℕ} {Ω : Set (Fin n → ℂ)} 
   have hunif : ∀ m, TendstoUniformlyOn (fun k => h (σ k)) g atTop (closedBall (c m) (r m)) := by
     intro m
     have hm := BoundedContinuousFunction.tendsto_iff_tendstoUniformly.1 (tendsto_pi_nhds.1 hlim m)
-    have hRealization : ∀ᶠ k in atTop, ContinuousOn (h (σ k)) (closedBall (c m) (r m)) :=
-      (hσ.tendsto_atTop.eventually (hGood m)).mono fun k hk => (hk.1.mono (hsub m)).continuousOn
-    have hPoint4 : ∀ x : closedBall (c m) (r m),
+    have hContOn : ∀ᶠ k in atTop, ContinuousOn (h (σ k)) (closedBall (c m) (r m)) :=
+      (hσ.tendsto_atTop.eventually (hEventDiff m)).mono fun k hk => (hk.1.mono (hsub m)).continuousOn
+    have hPointwise : ∀ x : closedBall (c m) (r m),
         Tendsto (fun k => h (σ k) x) atTop (𝓝 (a m x)) := by
       intro x
       refine (hm.tendsto_at x).congr' ?_
-      filter_upwards [hRealization] with k hk
+      filter_upwards [hContOn] with k hk
       exact hΦ _ m hk x
-    have hga : g ∘ (↑) = ⇑(a m) := funext fun x => (hPoint4 x).limUnder_eq
+    have hga : g ∘ (↑) = ⇑(a m) := funext fun x => (hPointwise x).limUnder_eq
     rw [tendstoUniformlyOn_iff_tendstoUniformly_comp_coe, hga, ← tendstoUniformlyOn_univ]
     refine (tendstoUniformlyOn_univ.2 hm).congr ?_
-    filter_upwards [hRealization] with k hk
+    filter_upwards [hContOn] with k hk
     intro x _
     exact hΦ _ m hk x
   refine ⟨g, σ, hσ, fun x hx => ?_, tendstoLocallyUniformlyOn_of_forall_exists_nhds fun x hx => ?_⟩
   · obtain ⟨m, hm⟩ := hcover x hx
     have hd := differentiableOn_of_uniform_limit (hr m)
-      ((hσ.tendsto_atTop.eventually (hGood m)).mono fun k hk => hk.1.mono (hsub m)) (hunif m)
+      ((hσ.tendsto_atTop.eventually (hEventDiff m)).mono fun k hk => hk.1.mono (hsub m)) (hunif m)
     exact (hd.differentiableAt (isOpen_ball.mem_nhds hm)).differentiableWithinAt
   · obtain ⟨m, hm⟩ := hcover x hx
     exact ⟨closedBall (c m) (r m), mem_nhdsWithin_of_mem_nhds

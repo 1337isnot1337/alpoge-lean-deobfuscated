@@ -11,50 +11,47 @@ public import P.Consequences.E.EffectivePolynomialSieveStatements
 
 namespace ArithmeticResults.PolynomialSieveBounds
 
-theorem reduction_holds_all_dimensions (hProductSqBound : PolynomialProductSizeBound) (hHeightTransfer2 : PolynomialFactorSizeBound)
-    (hNondeg : PairEliminationFromProductBound) (helim : FamilyEliminationFromPairBounds)
-    (hPointSet : EffectivePolynomialZeroCounts) (hprimes : FiberSieveFromZeroCounts)
+theorem reduction_holds_all_dimensions (hProductSqBound : PolynomialProductSizeBound) (hFactorSize : PolynomialFactorSizeBound)
+    (hPairElim : PairEliminationFromProductBound) (helim : FamilyEliminationFromPairBounds)
+    (hZeroCounts : EffectivePolynomialZeroCounts) (hprimes : FiberSieveFromZeroCounts)
     (hbase : CommonPrimeSieveBase) (hStep17 : CommonPrimeStepFromElimination) :
     EffectiveCommonPrimeSieve := by
   intro n
   induction n with
   | zero => exact hbase
-  | succ n ih => exact hStep17 (helim hProductSqBound hHeightTransfer2 (hNondeg hProductSqBound)) (hprimes hPointSet) n ih
+  | succ n ih => exact hStep17 (helim hProductSqBound hFactorSize (hPairElim hProductSqBound)) (hprimes hZeroCounts) n ih
 
-theorem combine_reductions_to_main (heAux4 : EffectiveCommonPrimeSieve) (hProductSqBound : PolynomialProductSizeBound)
-    (hHeightTransfer2 : PolynomialFactorSizeBound) (hUniformBound16 : ShiftValuationBoundFromIndex) (hRoot5 : EffectiveRootHeightBound2)
-    (hdisc : EffectiveFieldDiscriminantBound) (hLatticeNorm : ShiftBoundFromValuationsAndHeights)
-    (hCombine7 : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hUniform2 : ArithmeticProgressionCountingBound)
-    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime)
-        (hSeparable7 : ContentSplitFromFactorBound)
+theorem combine_reductions_to_main (hCommon5 : EffectiveCommonPrimeSieve) (hProductSqBound : PolynomialProductSizeBound)
+    (hFactorSize : PolynomialFactorSizeBound) (hUniformBound16 : ShiftValuationBoundFromIndex) (hRootHeight : EffectiveRootHeightBound2)
+    (hdisc : EffectiveFieldDiscriminantBound) (hShiftBound7 : ShiftBoundFromValuationsAndHeights)
+    (hGoodTail : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hShifted3 : ArithmeticProgressionCountingBound)
+    (hValGap2 : RootValuationBoundOfPrimeSquareDvd) (hPrimeRoot : IrreducibleFactorWithRootAbovePrime) (hContentSplit : ContentSplitFromFactorBound)
     (hsep : DerivativeBezoutFromProductBound) (hbase : LargeSquareTailBase) (hStep17 : SquareTailStepFromSieveBounds) :
     EffectiveSquareTailFromIndex := by
   intro C hC n
   induction n with
   | zero => exact hbase C
   | succ n ih =>
-    exact hStep17 C heAux4
-      (hCombine7 C hmid hUniform2 (hLatticeNorm C hGrowthLin hLiesOver (hUniformBound16 C hC) hRoot5 hdisc))
-      (hSeparable7 hHeightTransfer2) (hsep hProductSqBound) n ih
+    exact hStep17 C hCommon5
+      (hGoodTail C hmid hShifted3 (hShiftBound7 C hValGap2 hPrimeRoot (hUniformBound16 C hC) hRootHeight hdisc))
+      (hContentSplit hFactorSize) (hsep hProductSqBound) n ih
 
-theorem main_theorem_of_components2 (hProductSqBound : PolynomialProductSizeBound) (hHeightTransfer2 : PolynomialFactorSizeBound)
-    (hNondeg : PairEliminationFromProductBound) (helim : FamilyEliminationFromPairBounds)
-    (hPointSet : EffectivePolynomialZeroCounts) (hprimes : FiberSieveFromZeroCounts)
+theorem main_theorem_of_components2 (hProductSqBound : PolynomialProductSizeBound) (hFactorSize : PolynomialFactorSizeBound)
+    (hPairElim : PairEliminationFromProductBound) (helim : FamilyEliminationFromPairBounds)
+    (hZeroCounts : EffectivePolynomialZeroCounts) (hprimes : FiberSieveFromZeroCounts)
     (hbase : CommonPrimeSieveBase) (hStep17 : CommonPrimeStepFromElimination)
-    (hUniformBound16 : ShiftValuationBoundFromIndex) (hRoot5 : EffectiveRootHeightBound2)
-    (hdisc : EffectiveFieldDiscriminantBound) (hLatticeNorm : ShiftBoundFromValuationsAndHeights)
-    (hCombine7 : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hUniform2 : ArithmeticProgressionCountingBound)
-    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime)
-        (hSeparable7 : ContentSplitFromFactorBound)
+    (hUniformBound16 : ShiftValuationBoundFromIndex) (hRootHeight : EffectiveRootHeightBound2)
+    (hdisc : EffectiveFieldDiscriminantBound) (hShiftBound7 : ShiftBoundFromValuationsAndHeights)
+    (hGoodTail : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hShifted3 : ArithmeticProgressionCountingBound)
+    (hValGap2 : RootValuationBoundOfPrimeSquareDvd) (hPrimeRoot : IrreducibleFactorWithRootAbovePrime) (hContentSplit : ContentSplitFromFactorBound)
     (hsep : DerivativeBezoutFromProductBound) (hSepAux4 : LargeSquareTailBase)
-    (hAux34 : SquareTailStepFromSieveBounds) (hAtOne : EulerProductErrorFromSquareTail)
+    (hSquareTail : SquareTailStepFromSieveBounds) (hTail36 : EulerProductErrorFromSquareTail)
     (hres : SiftedResidueBoxCardinality) (hper : PeriodicBoxCountingBound) (htop : EffectiveDensityFromSieveBounds) :
     BoxDensityFromEffectiveIndex :=
-  htop hres hper hAtOne
+  htop hres hper hTail36
     (combine_reductions_to_main
-      (reduction_holds_all_dimensions hProductSqBound hHeightTransfer2 hNondeg helim hPointSet hprimes hbase hStep17)
-      hProductSqBound hHeightTransfer2 hUniformBound16 hRoot5 hdisc hLatticeNorm hCombine7 hmid hUniform2
-          hGrowthLin hLiesOver hSeparable7 hsep
-      hSepAux4 hAux34)
+      (reduction_holds_all_dimensions hProductSqBound hFactorSize hPairElim helim hZeroCounts hprimes hbase hStep17)
+      hProductSqBound hFactorSize hUniformBound16 hRootHeight hdisc hShiftBound7 hGoodTail hmid hShifted3 hValGap2 hPrimeRoot hContentSplit hsep
+      hSepAux4 hSquareTail)
 
 end ArithmeticResults.PolynomialSieveBounds

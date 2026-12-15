@@ -37,14 +37,14 @@ private theorem sizeBound_of_rename {σ τ : Type*} {f : σ → τ} (hf : Functi
 
 theorem factor_size_bound_via_content : ContentSplitFromFactorBound := by
   intro hG n F e H hF hsize
-  obtain ⟨c, F₁, hDecomp, hc, hF₁, hcop, hprim⟩ := squarefree_content_decomposition n F hF
+  obtain ⟨c, F₁, hc0, hc, hF₁, hcop, hprim⟩ := squarefree_content_decomposition n F hF
   have hF0 : F ≠ 0 := by
     rintro rfl
     rw [map_zero] at hF
     exact not_squarefree_zero hF
-  refine ⟨c, F₁, hDecomp, hc, hF₁, hcop, hprim, ?_, ?_⟩
+  refine ⟨c, F₁, hc0, hc, hF₁, hcop, hprim, ?_, ?_⟩
   · exact sizeBound_of_rename (Fin.succ_injective n)
-      (hG (n + 1) F (rename Fin.succ c) F₁ e H hDecomp hF0 hsize)
-  · exact hG (n + 1) F F₁ (rename Fin.succ c) e H (hDecomp.trans (mul_comm _ _)) hF0 hsize
+      (hG (n + 1) F (rename Fin.succ c) F₁ e H hc0 hF0 hsize)
+  · exact hG (n + 1) F F₁ (rename Fin.succ c) e H (hc0.trans (mul_comm _ _)) hF0 hsize
 
 end ArithmeticResults.PolynomialSieveBounds

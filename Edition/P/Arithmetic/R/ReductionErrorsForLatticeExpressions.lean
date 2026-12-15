@@ -29,10 +29,8 @@ private theorem val_red_sup_sub_val_sup_red_le2 (A : ArithmeticModel) (d : Degre
     fun K _ => by ext i (j | j) <;> simp
   obtain ⟨le, index⟩ := A.red_shift_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
   have bound := ENNReal.toReal_mono fin index
-  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal,
-      ← ArithmeticModel.joinDefect_eq_localDefect] at bound
-  simpa only [ArithmeticModel.blockSum2, cast, A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols,
-      SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim]
+  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal, ← ArithmeticModel.joinDefect_eq_localDefect] at bound
+  simpa only [ArithmeticModel.blockSum2, cast, A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim]
       using bound
 
 theorem reduction_sup_inf_dist_le : ReductionSupInfDistBound := by
@@ -76,7 +74,7 @@ theorem eval_reduction_bound_of_sup_inf : evalReductionFromSupInf := by
       (x.eval V ⊔ y.eval V)
     have s := dist_sup_sup_le_add4 (A.red P (x.eval f)) (A.red P (y.eval f)) (x.eval V) (y.eval V)
     have one_le_I_two := ih hx.1
-    have alpha_add_three_le_two_pow_I_two := ih' hx.2
+    have hTail39 := ih' hx.2
     show dist2 (A.red P (x.eval f ⊔ y.eval f)) (x.eval V ⊔ y.eval V) ≤
       (atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) x + atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) y) +
       (evalDefect A P f x + evalDefect A P f y + A.localJoinDefect P (x.eval f) (y.eval f))
@@ -87,7 +85,7 @@ theorem eval_reduction_bound_of_sup_inf : evalReductionFromSupInf := by
       (x.eval V ⊓ y.eval V)
     have s := dist_inf_inf_le_add4 (A.red P (x.eval f)) (A.red P (y.eval f)) (x.eval V) (y.eval V)
     have one_le_I_two := ih hx.1
-    have alpha_add_three_le_two_pow_I_two := ih' hx.2
+    have hTail39 := ih' hx.2
     show dist2 (A.red P (x.eval f ⊓ y.eval f)) (x.eval V ⊓ y.eval V) ≤
       (atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) x + atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) y) +
       (evalDefect A P f x + evalDefect A P f y + A.localJoinDefect P (x.eval f) (y.eval f))

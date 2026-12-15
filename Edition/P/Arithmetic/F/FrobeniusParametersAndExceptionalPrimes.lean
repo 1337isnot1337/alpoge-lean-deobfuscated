@@ -39,20 +39,20 @@ structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) whe
   controlled_approx_of_same_point : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n))
       (a : σ × Fin n → ℝ≥0),
     Uniform2 (fun ω α => E α ω) → dist (ζ' P E a) (ζ P E a) ≤ firstStandardForm * ∑ q, (a q : ℝ)
-  rhoRight2 : ℕ → ℝ → ℝ
-  finalCost : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ) (a : σ × Fin n → ℝ≥0)
+  sizeBound21 : ℕ → ℝ → ℝ
+  mem8 : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ) (a : σ × Fin n → ℝ≥0)
       (k : ℕ), α ≠ γ →
     InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 2 * k + 8 ≤ pmin →
-        CoordinateUpdateGramBound (ζ P) κ α γ a k (rhoRight2 k (∑ q, (a q : ℝ)))
+        CoordinateUpdateGramBound (ζ P) κ α γ a k (sizeBound21 k (∑ q, (a q : ℝ)))
   sizes : Finset ℝ
-  sqLe : ∀ z ∈ sizes, 0 ≤ z
-  rhoLeft : ℕ
+  hNonnegSq : ∀ z ∈ sizes, 0 ≤ z
+  floorLe : ℕ
   hL : ℝ
   bounds_spec : ℝ
   eL : ℝ
   scale25 : ℝ
   lift : ℝ → Fin n → A.M.F
-  lift_spec3 : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) rhoLeft ∧
+  lift_spec3 : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) floorLe ∧
     d.D (lift z j) ≤ (1 + hL) * ((j : ℕ) + 1) * κ * z + bounds_spec ∧
     ∀ P ∈ W, ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E scale25 ∧
       dist (A.restrictValue P (lift z j)) (ζ P E (Pi.single ((), j) 1)) ≤ eL
@@ -84,9 +84,9 @@ structure ParameterSet (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) : Prop wher
   ackermannBound2 : (S.lam : ℝ) ^ 2 / 3 ≤ S.κ ∧ S.κ ≤ S.κ' ∧ S.κ' ≤ (1 + 3 / t ^ 2) * S.κ ∧ S.κ' ≤
           2 / 5 * (S.lam : ℝ) ^ 2
   firstStandardForm : 0 ≤ S.firstStandardForm ∧ S.firstStandardForm ≤ √(2 * n) * S.lam / t ^ 2
-  rhoRight2 : ∀ (k : ℕ) (s : ℝ), k ≤ J → 0 ≤ s → s ≤ J → 0 ≤ S.rhoRight2 k s ∧ S.rhoRight2 k s ≤
+  sizeBound21 : ∀ (k : ℕ) (s : ℝ), k ≤ J → 0 ≤ s → s ≤ J → 0 ≤ S.sizeBound21 k s ∧ S.sizeBound21 k s ≤
           n * (S.lam : ℝ) ^ 2 / (2 * t ^ 2)
-  rhoLeft : (S.rhoLeft : ℝ) ≤ t ^ (b + 5)
+  floorLe : (S.floorLe : ℝ) ≤ t ^ (b + 5)
   hL : S.hL = 3 / √(t)
   bounds_spec : 0 ≤ S.bounds_spec ∧ S.bounds_spec ≤ (S.lam : ℝ) ^ 2 * J / t ^ 17
   eL : S.eL ≤ S.lam * (4 / t ^ 3 + 1 / t ^ 5)

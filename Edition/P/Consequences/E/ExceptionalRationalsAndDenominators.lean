@@ -22,9 +22,9 @@ private theorem bounded_rename_of_injective4 {σ τ : Type} {a : ℕ} {f : σ �
 
 theorem exceptional_of_comp_injective {σ τ K : Type} [CommRing K] {s : ℕ} {f : σ → τ} (hf : Function.Injective f)
     {t : τ → K} (h : Exceptional2 s (t ∘ f)) : Exceptional2 s t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := h
-  refine ⟨rename f H, ?_, bounded_rename_of_injective4 hf hErrorBound, by rwa [aeval_rename]⟩
-  exact fun h0 => hHNonneg (rename_injective f hf (by rw [h0, map_zero]))
+  obtain ⟨H, hHNe14, hHProp5, hAeval2⟩ := h
+  refine ⟨rename f H, ?_, bounded_rename_of_injective4 hf hHProp5, by rwa [aeval_rename]⟩
+  exact fun h0 => hHNe14 (rename_injective f hf (by rw [h0, map_zero]))
 
 private theorem nat_abs_coeff_le_of_bounded2 {σ : Type} {s : ℕ} {H : MvPolynomial σ ℤ} (hH : Bounded2 s H)
     (d : σ →₀ ℕ) : (H.coeff d).natAbs ≤ 2 ^ s := by
@@ -43,46 +43,46 @@ private theorem aeval_eq_aeval_unique_alg_equiv {σ K : Type} [Unique σ] [CommR
 theorem exceptional_rat_factorial_bound {σ K : Type} [Unique σ] [Field K] [CharZero K] {s : ℕ} {q : ℚ}
     (hq : Exceptional2 s fun _ : σ => (q : K)) :
     ∃ m : ℤ, ((2 ^ s).factorial : ℚ) * q = m ∧ m.natAbs ≤ (2 ^ s).factorial * 2 ^ (s + 1) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHAux3⟩ := hq
+  obtain ⟨H, hHNe14, hHProp5, hAeval⟩ := hq
   set p : Polynomial ℤ := uniqueAlgEquiv ℤ σ H with hp
-  have hp0 : p ≠ 0 := fun h => hHNonneg ((uniqueAlgEquiv ℤ σ).injective (by rw [← hp, h, map_zero]))
+  have hp0 : p ≠ 0 := fun h => hHNe14 ((uniqueAlgEquiv ℤ σ).injective (by rw [← hp, h, map_zero]))
   have hcoeff : ∀ i, (p.coeff i).natAbs ≤ 2 ^ s := fun i => by
     rw [hp, coeff_uniqueAlgEquiv]
-    exact nat_abs_coeff_le_of_bounded2 hErrorBound _
-  have hRoot5 : Polynomial.aeval q p = 0 := by
+    exact nat_abs_coeff_le_of_bounded2 hHProp5 _
+  have hAevalZero : Polynomial.aeval q p = 0 := by
     have h1 : algebraMap ℚ K (Polynomial.aeval q p) = 0 := by
       rw [← Polynomial.aeval_algebraMap_apply, eq_ratCast, ← aeval_eq_aeval_unique_alg_equiv]
-      exact hHAux3
+      exact hAeval
     exact (map_eq_zero_iff _ (algebraMap ℚ K).injective).1 h1
   set d : ℤ := (IsFractionRing.den ℤ q : ℤ) with hd
-  have hdNonneg : d ≠ 0 := nonZeroDivisors.coe_ne_zero _
-  have hCoeffAux2 : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hp0
-  have hDenDvd6 : d ∣ p.leadingCoeff := den_dvd_of_is_root hRoot5
-  have hdBound2 : d.natAbs ≤ 2 ^ s :=
-    (Nat.le_of_dvd (Int.natAbs_pos.2 hCoeffAux2) (Int.natAbs_dvd_natAbs.2 hDenDvd6)).trans (hcoeff _)
-  have hDf2 : d ∣ ((2 ^ s).factorial : ℤ) :=
-    Int.dvd_natCast.2 (Nat.dvd_factorial (Int.natAbs_pos.2 hdNonneg) hdBound2)
-  obtain ⟨c, hc⟩ := hDf2
+  have hDNe : d ≠ 0 := nonZeroDivisors.coe_ne_zero _
+  have hLeadNe : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hp0
+  have hDenDvd6 : d ∣ p.leadingCoeff := den_dvd_of_is_root hAevalZero
+  have hDLe : d.natAbs ≤ 2 ^ s :=
+    (Nat.le_of_dvd (Int.natAbs_pos.2 hLeadNe) (Int.natAbs_dvd_natAbs.2 hDenDvd6)).trans (hcoeff _)
+  have hDDvd : d ∣ ((2 ^ s).factorial : ℤ) :=
+    Int.dvd_natCast.2 (Nat.dvd_factorial (Int.natAbs_pos.2 hDNe) hDLe)
+  obtain ⟨c, hc⟩ := hDDvd
   have hnd : ((IsFractionRing.num ℤ q : ℤ) : ℚ) / (d : ℚ) = q := IsFractionRing.mk'_num_den' ℤ q
   have hm : ((2 ^ s).factorial : ℚ) * q = ((c * IsFractionRing.num ℤ q : ℤ) : ℚ) := by
-    have hdCastNe : (d : ℚ) ≠ 0 := by exact_mod_cast hdNonneg
+    have hDCastNe : (d : ℚ) ≠ 0 := by exact_mod_cast hDNe
     have hc' : ((2 ^ s).factorial : ℚ) = (d : ℚ) * c := by exact_mod_cast hc
-    have hqAux : (d : ℚ) * q = (IsFractionRing.num ℤ q : ℤ) := by
+    have hDenMul : (d : ℚ) * q = (IsFractionRing.num ℤ q : ℤ) := by
       conv_lhs => rw [← hnd]
       field_simp
-    rw [hc', mul_comm (d : ℚ), mul_assoc, hqAux]
+    rw [hc', mul_comm (d : ℚ), mul_assoc, hDenMul]
     push_cast
     ring
   refine ⟨_, hm, ?_⟩
   set pr : Polynomial ℝ := p.map (Int.castRingHom ℝ) with hpr
-  have hNeZero3 : pr ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom ℝ).injective_int).2 hp0
+  have hPrNe : pr ≠ 0 := (Polynomial.map_ne_zero_iff (Int.castRingHom ℝ).injective_int).2 hp0
   have hRealRoot : pr.IsRoot (q : ℝ) := by
     have h1 : Polynomial.aeval (algebraMap ℚ ℝ q) p = 0 := by
-      rw [Polynomial.aeval_algebraMap_apply, hRoot5, map_zero]
+      rw [Polynomial.aeval_algebraMap_apply, hAevalZero, map_zero]
     rw [eq_ratCast, Polynomial.aeval_def] at h1
     rw [Polynomial.IsRoot, hpr, Polynomial.eval_map]
     convert h1
-  have hlt := Polynomial.IsRoot.norm_lt_cauchyBound hNeZero3 hRealRoot
+  have hlt := Polynomial.IsRoot.norm_lt_cauchyBound hPrNe hRealRoot
   have hcb : (Polynomial.cauchyBound pr : ℝ) ≤ 2 ^ s + 1 := by
     have hsup : (Finset.range pr.natDegree).sup (fun i => ‖pr.coeff i‖₊) ≤ 2 ^ s := by
       refine Finset.sup_le fun i _ => ?_
@@ -93,7 +93,7 @@ theorem exceptional_rat_factorial_bound {σ K : Type} [Unique σ] [Field K] [Cha
       rw [← NNReal.coe_le_coe, coe_nnnorm, hpr,
         Polynomial.leadingCoeff_map_of_injective (Int.castRingHom ℝ).injective_int, eq_intCast,
         Real.norm_eq_abs, NNReal.coe_one, ← Int.cast_abs]
-      exact_mod_cast Int.one_le_abs hCoeffAux2
+      exact_mod_cast Int.one_le_abs hLeadNe
     have : Polynomial.cauchyBound pr ≤ 2 ^ s + 1 := by
       unfold Polynomial.cauchyBound
       gcongr

@@ -30,7 +30,7 @@ theorem dist_le_of_exact_fiber_bound {b : ℝ} (inj : Function.Injective fun v =
     (exact : dist (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => exists_rounded_average v • z v) (wittResiduePoint t))
       ((∑ v : Fin (K + 2), exists_rounded_average v) • z') ≤ b) :
     dist x ((∑ v : Fin (K + 2), exists_rounded_average v) • z') ≤ (2 + K / 2) * e + (1 + 2 * (K + 2) + b) := by
-  have profile_le_add_abs := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 (N := fun v => residueProjectivePoint (N v : ZMod P.1))
+  have hMassAux := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 (N := fun v => residueProjectivePoint (N v : ZMod P.1))
       (ClassWordReduction.residue_point_injective.comp inj) u
     (fun v => exists_rounded_average v • z v) (wittResiduePoint t)).1
   have sum : ∑ v, dist (u v) (exists_rounded_average v • z v) ≤ (2 + K / 2) * e + 2 * (K + 2) := by
@@ -42,7 +42,7 @@ theorem dist_le_of_exact_fiber_bound {b : ℝ} (inj : Function.Injective fun v =
     · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_weights_eq_two_add_half]
       simp
       ring
-  exact (dist_triangle4 _ _ _ _).trans ((add_le_add (add_le_add hx (profile_le_add_abs.trans sum)) exact).trans_eq
+  exact (dist_triangle4 _ _ _ _).trans ((add_le_add (add_le_add hx (hMassAux.trans sum)) exact).trans_eq
       (by ring))
 
 theorem centered_norm_lower_of_gram_bound (cellsFromWires : midpointContractionStatement) {r ρ μ : ℝ} (hLowerPos : 0 < r) (he : 2 * e ≤ r)

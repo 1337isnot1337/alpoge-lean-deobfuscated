@@ -17,11 +17,11 @@ private noncomputable def gridIndex2 (ρ : ℝ) (z : ℂ) : Fin 2 → ℤ :=
 
 private lemma norm_sub_lt_of_grid_index_eq {ρ : ℝ} (hρ : 0 < ρ) {z w : ℂ}
     (h : gridIndex2 ρ z = gridIndex2 ρ w) : ‖z - w‖ < ρ := by
-  have hTailBound := Int.abs_sub_lt_one_of_floor_eq_floor (congrFun h 0)
-  have hMapAux4 := Int.abs_sub_lt_one_of_floor_eq_floor (congrFun h 1)
-  rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_of_pos hρ, div_lt_one hρ] at hTailBound hMapAux4
+  have hAbsSubFirst := Int.abs_sub_lt_one_of_floor_eq_floor (congrFun h 0)
+  have hAbsSubSecond := Int.abs_sub_lt_one_of_floor_eq_floor (congrFun h 1)
+  rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_of_pos hρ, div_lt_one hρ] at hAbsSubFirst hAbsSubSecond
   calc ‖z - w‖ ≤ |(z - w).re| + |(z - w).im| := Complex.norm_le_abs_re_add_abs_im _
-    _ < ρ := by simp only [Complex.sub_re, Complex.sub_im]; norm_num at hTailBound hMapAux4; linarith
+    _ < ρ := by simp only [Complex.sub_re, Complex.sub_im]; norm_num at hAbsSubFirst hAbsSubSecond; linarith
 
 private lemma abs_floor_le_abs_add_one2 (x : ℝ) : |(⌊x⌋ : ℝ)| ≤ |x| + 1 := by
   rw [abs_le]
@@ -58,12 +58,12 @@ private lemma norm_G_le_of_lattice_norm_lower_bound (L : PeriodPair) {ρ : ℝ} 
     exact (hL _ hmem hne').not_gt (norm_sub_lt_of_grid_index_eq hρ h)
   have he0 : e 0 = 0 := by ext i; fin_cases i <;> simp [e, gridIndex2]
   have hg := summable_inv_norm_pow_int_pair hk
-  have hPointwise (l : L.lattice) : (‖(l : ℂ)‖ ^ k)⁻¹ ≤ (3 / ρ) ^ k * (‖e l‖ ^ k)⁻¹ := by
+  have hInvNormLe (l : L.lattice) : (‖(l : ℂ)‖ ^ k)⁻¹ ≤ (3 / ρ) ^ k * (‖e l‖ ^ k)⁻¹ := by
     rcases eq_or_ne l 0 with rfl | hl
     · rw [ZeroMemClass.coe_zero, norm_zero, zero_pow (by omega), inv_zero]
       positivity
     have hl' : (l : ℂ) ≠ 0 := by simpa using hl
-    have hLogAux15 := hL _ l.2 hl'
+    have hLatticeBound := hL _ l.2 hl'
     have hn : 0 < ‖e l‖ := norm_pos_iff.mpr fun h ↦ hl (he (h.trans he0.symm))
     have hle : ρ * ‖e l‖ / 3 ≤ ‖(l : ℂ)‖ := by
       linarith [mul_norm_grid_index_le hρ (l : ℂ)]
@@ -73,22 +73,22 @@ private lemma norm_G_le_of_lattice_norm_lower_bound (L : PeriodPair) {ρ : ℝ} 
         congr 1
         field_simp
   have hf : Summable fun l : L.lattice ↦ (‖(l : ℂ)‖ ^ k)⁻¹ :=
-    .of_nonneg_of_le (fun _ ↦ by positivity) hPointwise ((hg.comp_injective he).mul_left _)
+    .of_nonneg_of_le (fun _ ↦ by positivity) hInvNormLe ((hg.comp_injective he).mul_left _)
   calc ‖L.G k‖ ≤ ∑' l : L.lattice, ‖((l : ℂ) ^ k)⁻¹‖ :=
         norm_tsum_le_tsum_norm (by simpa using hf)
     _ = ∑' l : L.lattice, (‖(l : ℂ)‖ ^ k)⁻¹ := by simp
     _ ≤ ∑' n, (3 / ρ) ^ k * (‖n‖ ^ k)⁻¹ :=
-        hf.tsum_le_tsum_of_inj e he (fun _ _ ↦ by positivity) hPointwise (hg.mul_left _)
+        hf.tsum_le_tsum_of_inj e he (fun _ _ ↦ by positivity) hInvNormLe (hg.mul_left _)
     _ = (3 / ρ) ^ k * ∑' n : Fin 2 → ℤ, (‖n‖ ^ k)⁻¹ := tsum_mul_left
 
 public theorem lattice_bound_of_integer_pair_sum : LatticeBoundFromIntegerPairSum := by
   intro hS L ρ hρ hL
   set S : ℕ → ℝ := fun k ↦ ∑' n : Fin 2 → ℤ, (‖n‖ ^ k)⁻¹
   have h4 := norm_G_le_of_lattice_norm_lower_bound L hρ hL (k := 4) (by norm_num)
-  have h6 := norm_G_le_of_lattice_norm_lower_bound L hρ hL (k := 6) (by norm_num)
-  have hSFour : S 4 ≤ 25 := hS 4 (by norm_num)
-  have hLeSix : S 6 ≤ 25 := hS 6 (by norm_num)
-  have hSFour2 : 0 ≤ S 4 := tsum_nonneg fun _ ↦ by positivity
+  have hBound6 := norm_G_le_of_lattice_norm_lower_bound L hρ hL (k := 6) (by norm_num)
+  have hS4Le : S 4 ≤ 25 := hS 4 (by norm_num)
+  have hS6Le : S 6 ≤ 25 := hS 6 (by norm_num)
+  have hS4Nonneg : 0 ≤ S 4 := tsum_nonneg fun _ ↦ by positivity
   have hSSixNonneg2 : 0 ≤ S 6 := tsum_nonneg fun _ ↦ by positivity
   calc ‖L.g₂ ^ 3 - 27 * L.g₃ ^ 2‖ ≤ ‖L.g₂‖ ^ 3 + 27 * ‖L.g₃‖ ^ 2 := by
         refine (norm_sub_le _ _).trans_eq ?_

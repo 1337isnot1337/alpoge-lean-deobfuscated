@@ -24,7 +24,7 @@ theorem pow_dvd_pderiv_of_pow_succ_dvd {R : Type*} [CommRing R] {h x : MvPolynom
   rw [this]
   exact dvd_mul_right _ _
 
-theorem divisible_expansion_twisted_derivative (hReduction29 : TwistedDerivativeLaws) : DivisibleExpansionDerivativeStep := by
+theorem divisible_expansion_twisted_derivative (hTwistedLaws2 : TwistedDerivativeLaws) : DivisibleExpansionDerivativeStep := by
   intro p _ a b r h om Q hG hI
   obtain ⟨s, w, n, c, hs, hwCond, hc, hQ⟩ := hI
   obtain ⟨u, v, g, w', -, -, -, hom⟩ := hG
@@ -34,8 +34,8 @@ theorem divisible_expansion_twisted_derivative (hReduction29 : TwistedDerivative
       | (letI := UniqueFactorizationMonoid.toGCDMonoid (BivariatePolynomial p); exact inferInstance)
       | (letI := UniqueFactorizationMonoid.toNormalizedGCDMonoid (BivariatePolynomial p); exact inferInstance)
   have hL : ∀ f g : AuxiliaryPolynomial2 p, twistedDerivative p b (f * g) = twistedDerivative p b f * g + f * twistedDerivative p b g :=
-    fun f g => (hReduction29 p a b 0 f g).2.2.1
-  let derivHom : AuxiliaryPolynomial2 p →+ AuxiliaryPolynomial2 p := AddMonoidHom.mk' (twistedDerivative p b) (fun f g => (hReduction29 p a b 0 f g).2.2.2)
+    fun f g => (hTwistedLaws2 p a b 0 f g).2.2.1
+  let derivHom : AuxiliaryPolynomial2 p →+ AuxiliaryPolynomial2 p := AddMonoidHom.mk' (twistedDerivative p b) (fun f g => (hTwistedLaws2 p a b 0 f g).2.2.2)
   have hDerivC : ∀ x : BivariatePolynomial p, twistedDerivative p b (Polynomial.C x) = Polynomial.C (pderiv 0 x) := by
     intro x
     simp [twistedDerivative, Polynomial.sum_C_index, Polynomial.monomial_zero_left]

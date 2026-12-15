@@ -35,7 +35,7 @@ theorem specialization_bound_of_projective_level {m₀ : ℕ → ℕ} (levels : 
   have hG := hL.1
   have hn := X.basis_card_le_coord_count
   have two : g + 2 ≤ G^[1] g := hG.add_two_le_growth g
-  have hTwo : g + 2 ≤ G^[2] g := hG.up two (by norm_num)
+  have hAddTwoLeIterate : g + 2 ≤ G^[2] g := hG.up two (by norm_num)
   obtain ⟨m, f, m₁, m₂, sec, ind⟩ : ∃ (m : ℕ) (f : Fin (X.n + 1) → X.K), 0 < m ∧ m ≤ G^[2] g ∧
       (∀ i, X.CoordinateDomination B m 0 (f i)) ∧ AlgebraicIndependent ℚ fun i : Fin X.n => f i.succ / f 0 := by
     rcases Nat.eq_zero_or_pos X.n with n₀ | n₀

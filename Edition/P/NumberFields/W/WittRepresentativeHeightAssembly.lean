@@ -66,7 +66,7 @@ private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPoint
 
 private theorem nonneg_and_le_two_mul_J_of_size {A : LocalExpansionData} {n : ℕ} {K : ValueContext A n} (hN : K.Admissible6) {b : Bool} {z : ℝ}
     (h : K.Size2 b z) : 0 ≤ z ∧ z ≤ 2 * K.J := by
-  obtain ⟨hX1, hLogP2, hJAux4, hW, hMulLe2, -⟩ := hN.xs2
+  obtain ⟨hX1, hZpowAux, hSumAux2, hW, hWeightAux, -⟩ := hN.xs2
   have hIndexJ := hN.j_pos
   have h12 : 100 * (K.J / (K.Q : ℝ) ^ 12) ≤ K.J / (K.Q : ℝ) ^ 0 := hN.hundred_mul_div_pow_le hIndexJ.le (by norm_num)
   have hJDivLe : K.J / (K.Q : ℝ) ^ 60 ≤ K.J := div_le_self hIndexJ.le (hN.one_le_lam_pow 60)

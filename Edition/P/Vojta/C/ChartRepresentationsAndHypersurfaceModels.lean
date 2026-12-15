@@ -41,12 +41,12 @@ structure ImportedModel {K : Type} [Field K] (P : Pair) (F : MvPolynomial (Fin (
   e : Fin (P.M + 1) → Fin (P.n + 2)
   γ : Fin (P.M + 1) → K
   aeval_sum_eq_zero_iff_coeffs_eq_zero : e 0 = 0
-  hCoordOrOne : ∀ b, P.x b = ι (γ b) * z (e b)
+  xEq2 : ∀ b, P.x b = ι (γ b) * z (e b)
   jet_block_map_eq_top : ∀ i, ∃ b, e b = i
-  base_scalar_mem_local_ring : ∀ b c, ι c ∈ P.chart2 b
+  memSpan : ∀ b c, ι c ∈ P.chart2 b
   empty : ∀ j, P.g j = 1
   generic2 : ∀ (d : ℕ) (p : MvPolynomial (Fin (P.n + 2)) K), p.IsHomogeneous d →
       (eval₂ ι z p = 0 ↔ F ∣ p)
-  dual : ∀ i j : Fin P.n, P.shiftDerivation j (z i.succ.castSucc) = if i = j then 1 else 0
+  dual : ∀ i j : Fin P.n, P.derivBasis2 j (z i.succ.castSucc) = if i = j then 1 else 0
 
 end ArithmeticCore.V.importedCharts

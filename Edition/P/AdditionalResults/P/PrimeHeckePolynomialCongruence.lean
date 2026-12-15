@@ -46,8 +46,7 @@ def heckeCorrectionSeries (hl : l.Prime) (c : ℕ → ℤ) (ζ : R) (k : ℕ) : 
 
 theorem map_heckeCorrectionSeries (hl : l.Prime) (c : ℕ → ℤ) (ζ : R) (k : ℕ) (φ : R →+* S) :
     PowerSeries.map φ (heckeCorrectionSeries hl c ζ k) = heckeCorrectionSeries hl c (φ ζ) k := by
-  simp only [heckeCorrectionSeries, map_tensor_coeff, PowerSeries.map_expand, PowerSeries.map_X, map_intCoeffSeries,
-      map_twistedCoeffSeries]
+  simp only [heckeCorrectionSeries, map_tensor_coeff, PowerSeries.map_expand, PowerSeries.map_X, map_intCoeffSeries, map_twistedCoeffSeries]
 
 theorem correction_coeff_mem_one_sub_zeta (hl : l.Prime) (c : ℕ → ℤ) {ζ : integralClosure ℤ ℂ}
     (hζ : (ζ : ℂ) = Complex.exp (2 * Real.pi * Complex.I / l)) (k n : ℕ) :
@@ -57,7 +56,7 @@ theorem correction_coeff_mem_one_sub_zeta (hl : l.Prime) (c : ℕ → ℤ) {ζ :
   have hPiZeta : π ζ = 1 := by
     rw [← map_one π]
     exact (Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton_self _)).symm
-  have hReal : (l : integralClosure ℤ ℂ ⧸ I) = 0 := by
+  have hlZero : (l : integralClosure ℤ ℂ ⧸ I) = 0 := by
     have hsum : ∑ i ∈ Finset.range l, ζ ^ i = 0 := Subtype.ext <| by
       push_cast [hζ]
       exact (Complex.isPrimitiveRoot_exp l hl.ne_zero).geom_sum_eq_zero hl.one_lt
@@ -66,7 +65,7 @@ theorem correction_coeff_mem_one_sub_zeta (hl : l.Prime) (c : ℕ → ℤ) {ζ :
   rcases subsingleton_or_nontrivial (integralClosure ℤ ℂ ⧸ I) with hR | hR
   · exact Subsingleton.elim _ _
   have := Fact.mk hl
-  have : CharP (integralClosure ℤ ℂ ⧸ I) l := (CharP.charP_iff_prime_eq_zero hl).mpr hReal
+  have : CharP (integralClosure ℤ ℂ ⧸ I) l := (CharP.charP_iff_prime_eq_zero hl).mpr hlZero
   let ι : ZMod l →+* integralClosure ℤ ℂ ⧸ I := ZMod.castHom (dvd_refl l) _
   have h0 : heckeCorrectionSeries hl c (1 : ZMod l) k = 0 := by
     simp only [heckeCorrectionSeries, twistedCoeffSeries_one, tensor_expand_eq_zero_mod_prime hl, coeff_zero]
@@ -98,62 +97,62 @@ theorem hasSum_heckeCorrectionSeries (hl : l.Prime) {c : ℕ → ℤ}
     ∃ h, HasSum (fun n ↦ PowerSeries.coeff n (heckeCorrectionSeries hl c (Complex.exp (2 * Real.pi * Complex.I / l)) k) *
           Function.Periodic.qParam l τ ^ n) h ∧ h * Function.Periodic.qParam l τ ^ k =
       Function.Periodic.qParam l τ ^ (l * l + l) * (modularPolyError l τ).coeff k := by
-  have hLowerBound := hl.ne_zero
-  have hprim := Complex.isPrimitiveRoot_exp l hLowerBound
+  have hlNe := hl.ne_zero
+  have hprim := Complex.isPrimitiveRoot_exp l hlNe
   set ζ := Complex.exp (2 * Real.pi * Complex.I / l)
   set T := Function.Periodic.qParam l τ with hTDef
-  have hCastNe : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hLowerBound
+  have hlCastNe : (l : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hlNe
   have hT : ‖T‖ < 1 :=
     Function.Periodic.norm_qParam_lt_one (by exact_mod_cast hl.pos) τ.im_pos
   have hIndexJ : intCoeffSeries ℂ c ∈ unitDiskSeries := mem_unitDiskSeries_of_q_summable fun τ ↦ (hc τ).summable
-  have hE := expand_mem_unitDiskSeries hLowerBound hIndexJ
-  have hExpMul := expand_mem_unitDiskSeries hLowerBound hE
+  have hE := expand_mem_unitDiskSeries hlNe hIndexJ
+  have hPowMem := expand_mem_unitDiskSeries hlNe hE
   have hW (b : ℕ) : twistedCoeffSeries c ζ l b ∈ unitDiskSeries :=
     mem_unitDiskSeries_of_coeff_le hIndexJ fun n ↦ by
-      simp [twistedCoeffSeries, intCoeffSeries, hprim.norm'_eq_one hLowerBound]
-  let profileFamily : unitDiskSeries := (auxiliaryPolynomial l ⟨_, X_mem_unitDiskSeries⟩ ⟨_, hE⟩ ⟨_, hExpMul⟩
+      simp [twistedCoeffSeries, intCoeffSeries, hprim.norm'_eq_one hlNe]
+  let localField : unitDiskSeries := (auxiliaryPolynomial l ⟨_, X_mem_unitDiskSeries⟩ ⟨_, hE⟩ ⟨_, hPowMem⟩
     fun b ↦ ⟨_, hW b⟩).coeff k
-  have hKS := map_tensor_coeff (l := l) unitDiskSeries.subtype ⟨_, X_mem_unitDiskSeries⟩
-    ⟨_, hE⟩ ⟨_, hExpMul⟩ (fun b ↦ ⟨_, hW b⟩) k
-  simp only [Subring.subtype_apply] at hKS
-  refine ⟨unitDiskEval T hT profileFamily, by rw [heckeCorrectionSeries, ← hKS]; exact hasSum_unitDiskEval hT profileFamily, ?_⟩
-  have hMembership6 : ((l, 0, 1) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
-    mem_heckeReps_iff.mpr ⟨mul_one l, hLowerBound, zero_lt_one⟩
-  have hPreserved2 {b : ℕ} (hb : b < l) : ((1, b, l) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
-    mem_heckeReps_iff.mpr ⟨one_mul l, hLowerBound, hb⟩
-  have hqLower : Function.Periodic.qParam 1 τ = T ^ l := by
+  have hSubtype := map_tensor_coeff (l := l) unitDiskSeries.subtype ⟨_, X_mem_unitDiskSeries⟩
+    ⟨_, hE⟩ ⟨_, hPowMem⟩ (fun b ↦ ⟨_, hW b⟩) k
+  simp only [Subring.subtype_apply] at hSubtype
+  refine ⟨unitDiskEval T hT localField, by rw [heckeCorrectionSeries, ← hSubtype]; exact hasSum_unitDiskEval hT localField, ?_⟩
+  have hTopMem : ((l, 0, 1) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
+    mem_heckeReps_iff.mpr ⟨mul_one l, hlNe, zero_lt_one⟩
+  have hBottomMem {b : ℕ} (hb : b < l) : ((1, b, l) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
+    mem_heckeReps_iff.mpr ⟨one_mul l, hlNe, hb⟩
+  have hQParam : Function.Periodic.qParam 1 τ = T ^ l := by
     simp only [hTDef, Function.Periodic.qParam, ← Complex.exp_nat_mul]
     congr 1
     push_cast
     field_simp
-  have hqAux4 : Function.Periodic.qParam 1 (heckeAct (l, 0, 1) τ) = (T ^ l) ^ l := by
-    simp only [hTDef, Function.Periodic.qParam, coe_heckeAct hMembership6, ← Complex.exp_nat_mul]
+  have hQParamTop : Function.Periodic.qParam 1 (heckeAct (l, 0, 1) τ) = (T ^ l) ^ l := by
+    simp only [hTDef, Function.Periodic.qParam, coe_heckeAct hTopMem, ← Complex.exp_nat_mul]
     congr 1
     push_cast
     field_simp
     simp
-  have hQLe (b : ℕ) (hb : b < l) :
+  have hQParamBot (b : ℕ) (hb : b < l) :
       Function.Periodic.qParam 1 (heckeAct (1, b, l) τ) = ζ ^ b * T := by
-    simp only [hTDef, ζ, Function.Periodic.qParam, coe_heckeAct (hPreserved2 hb),
+    simp only [hTDef, ζ, Function.Periodic.qParam, coe_heckeAct (hBottomMem hb),
       ← Complex.exp_nat_mul, ← Complex.exp_add]
     congr 1
     push_cast
     field_simp
     ring
-  have firstSixCoordinate : unitDiskEval T hT ⟨_, X_mem_unitDiskSeries⟩ = T :=
+  have hEvalX : unitDiskEval T hT ⟨_, X_mem_unitDiskSeries⟩ = T :=
     (hasSum_unitDiskEval hT _).unique hasSum_X
-  have inputCoord : unitDiskEval T hT ⟨_, hE⟩ = T ^ l * jInvariant τ :=
-    (hasSum_unitDiskEval hT _).unique <| hasSum_expand hLowerBound <| by
-      simpa [intCoeffSeries, hqLower] using hc τ
-  have hTermEq4 : unitDiskEval T hT ⟨_, hExpMul⟩ = (T ^ l) ^ l * jInvariant (heckeAct (l, 0, 1) τ) :=
-    (hasSum_unitDiskEval hT _).unique <| hasSum_expand hLowerBound <| hasSum_expand hLowerBound <| by
-      simpa [intCoeffSeries, hqAux4] using hc (heckeAct (l, 0, 1) τ)
+  have hEvalE : unitDiskEval T hT ⟨_, hE⟩ = T ^ l * jInvariant τ :=
+    (hasSum_unitDiskEval hT _).unique <| hasSum_expand hlNe <| by
+      simpa [intCoeffSeries, hQParam] using hc τ
+  have hEvalTop : unitDiskEval T hT ⟨_, hPowMem⟩ = (T ^ l) ^ l * jInvariant (heckeAct (l, 0, 1) τ) :=
+    (hasSum_unitDiskEval hT _).unique <| hasSum_expand hlNe <| hasSum_expand hlNe <| by
+      simpa [intCoeffSeries, hQParamTop] using hc (heckeAct (l, 0, 1) τ)
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := Nat.exists_eq_add_one.mpr hl.pos
-  have queryGateVar (b : ℕ) (hb : b < m + 1) :
+  have hEvalBot (b : ℕ) (hb : b < m + 1) :
       unitDiskEval T hT ⟨_, hW b⟩ = T * jInvariant (heckeAct (1, b, m + 1) τ) := by
     refine (hasSum_unitDiskEval hT _).unique ?_
     have := (hc (heckeAct (1, b, m + 1) τ)).mul_left (ζ ^ (b * m))
-    rw [hQLe b hb] at this
+    rw [hQParamBot b hb] at this
     convert this using 1
     · funext n
       have e : n + (m + 1) - 1 = n + m := by omega
@@ -162,18 +161,18 @@ theorem hasSum_heckeCorrectionSeries (hl : l.Prime) {c : ℕ → ℤ}
     · rw [show ζ ^ (b * m) * (ζ ^ b * T * jInvariant (heckeAct (1, b, m + 1) τ)) =
           (ζ ^ (m + 1)) ^ b * (T * jInvariant (heckeAct (1, b, m + 1) τ)) by ring,
         hprim.pow_eq_one, one_pow, one_mul]
-  rw [map_tensor_coeff, firstSixCoordinate, inputCoord, hTermEq4, ← comp_C_mul_X_coeff, ← coeff_C_mul]
+  rw [map_tensor_coeff, hEvalX, hEvalE, hEvalTop, ← comp_C_mul_X_coeff, ← coeff_C_mul]
   refine congrArg (fun P : ℂ[X] ↦ P.coeff k) (Polynomial.funext fun z ↦ ?_)
   have e : (m + 1) * (m + 1) - 1 = m * (m + 2) := by
     rw [show (m + 1) * (m + 1) = m * (m + 2) + 1 by ring, Nat.add_sub_cancel]
   simp only [auxiliaryPolynomial, modularPolyError, modularPoly, eval_comp, eval_mul, eval_sub, eval_C, eval_X, eval_pow, eval_prod, e]
   rw [prod_prime_representatives hl]
-  have hProdBound : ∏ b ∈ Finset.range (m + 1), (T * z - unitDiskEval T hT ⟨_, hW b⟩) =
+  have hProdEq : ∏ b ∈ Finset.range (m + 1), (T * z - unitDiskEval T hT ⟨_, hW b⟩) =
       T ^ (m + 1) * ∏ b ∈ Finset.range (m + 1), (z - jInvariant (heckeAct (1, b, m + 1) τ)) := by
     calc _ = ∏ b ∈ Finset.range (m + 1), T * (z - jInvariant (heckeAct (1, b, m + 1) τ)) :=
-          Finset.prod_congr rfl fun b hb ↦ by rw [queryGateVar b (Finset.mem_range.mp hb)]; ring
+          Finset.prod_congr rfl fun b hb ↦ by rw [hEvalBot b (Finset.mem_range.mp hb)]; ring
       _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
-  rw [hProdBound]
+  rw [hProdEq]
   ring
 
 theorem exists_coeff_modularPolyError (hl : l.Prime) {k : ℕ} (hk : k ≤ l) : ∃ e : ℕ → ℤ, (k = l → e l = 0) ∧
@@ -187,8 +186,8 @@ theorem exists_coeff_modularPolyError (hl : l.Prime) {k : ℕ} (hk : k ≤ l) : 
     congr 1
     rw [eval_map, ← coe_eval₂RingHom, ← coeff_map]
     simp
-  have routing_lower_bound := hl.two_le
-  have routing_index_count_le_two_pow_T : 0 < l * l := by positivity
+  have hTwoLe := hl.two_le
+  have hLSqPos : 0 < l * l := by positivity
   obtain ⟨a, ha⟩ : ∃ a, l * l + l = a + 1 + k := ⟨l * l + l - 1 - k, by omega⟩
   have hE : HasQExpansionWithPole l a (fun n ↦ PowerSeries.coeff (n + 1) (heckeCorrectionSeries hl c ζ k))
       fun τ ↦ (modularPolyError l τ).coeff k := by
@@ -206,21 +205,21 @@ theorem exists_coeff_modularPolyError (hl : l.Prime) {k : ℕ} (hk : k ≤ l) : 
       rw [mul_right_cancel₀ (pow_ne_zero k hT) h2]
       field_simp
       ring
-  obtain ⟨P, hMulBound6, BinaryPolynomial2, hErrorNonneg2⟩ := exists_polynomial_in_j_of_invariant (Ideal.span {1 - ζ}) hl.pos
+  obtain ⟨P, hPMem, hPRoot, hPInv⟩ := exists_polynomial_in_j_of_invariant (Ideal.span {1 - ζ}) hl.pos
     (fun γ τ ↦ by simp only [hD, jInvariant_smul]) (fun n ↦ correction_coeff_mem_one_sub_zeta hl c rfl k _) hE
   have hP : D.map (Int.castRingHom ℂ) = P.map (algebraMap _ ℂ) :=
-    eq_of_eval_j_eq fun τ ↦ by rw [← hD, hErrorNonneg2, eval_map_algebraMap]
+    eq_of_eval_j_eq fun τ ↦ by rw [← hD, hPInv, eval_map_algebraMap]
   have hc' (i : ℕ) : ((D.coeff i : ℤ) : integralClosure ℤ ℂ) = P.coeff i := Subtype.ext <| by
     simpa using congrArg (coeff · i) hP
-  have hdvd (i : ℕ) : (l : ℤ) ∣ D.coeff i := prime_dvd_of_mem_span_one_sub_zeta hl (ζ := ζ) rfl (hc' i ▸ BinaryPolynomial2 i)
+  have hdvd (i : ℕ) : (l : ℤ) ∣ D.coeff i := prime_dvd_of_mem_span_one_sub_zeta hl (ζ := ζ) rfl (hc' i ▸ hPRoot i)
   choose e he using hdvd
   refine ⟨e, fun h ↦ ?_, fun τ ↦ ?_⟩
-  · have : P.natDegree < l := hMulBound6.trans_lt (Nat.div_lt_of_lt_mul (by omega))
+  · have : P.natDegree < l := hPMem.trans_lt (Nat.div_lt_of_lt_mul (by omega))
     have h1 := hc' l
     rw [coeff_eq_zero_of_natDegree_lt this, he, Int.cast_eq_zero] at h1
     simpa [hl.ne_zero] using h1
-  · have : P.natDegree < l + 1 := hMulBound6.trans_lt (Nat.div_lt_of_lt_mul (by rw [mul_add]; omega))
-    rw [hErrorNonneg2, aeval_eq_sum_range' this, Finset.mul_sum]
+  · have : P.natDegree < l + 1 := hPMem.trans_lt (Nat.div_lt_of_lt_mul (by rw [mul_add]; omega))
+    rw [hPInv, aeval_eq_sum_range' this, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← hc', he, Algebra.smul_def]
     simp [mul_assoc]
@@ -236,12 +235,12 @@ theorem heckeCorrection_natDegree_lt (hl : l.Prime) (τ : ℍ) : (modularPolyErr
     rw [Finset.prod_const, Finset.prod_const, Finset.card_range, ← pow_succ'] at this
     exact Nat.pow_right_injective (le_refl 2) (by exact_mod_cast this)
   have m1 := modularPoly_monic l τ
-  have rho_inv_mul_rho := (monic_X_sub_C (jInvariant τ ^ l)).mul (monic_X_pow_sub_C (jInvariant τ) hl.ne_zero)
+  have hMonicProd := (monic_X_sub_C (jInvariant τ ^ l)).mul (monic_X_pow_sub_C (jInvariant τ) hl.ne_zero)
   have d1 : (modularPoly l τ).degree = (l + 1 : ℕ) := by
     rw [degree_eq_natDegree m1.ne_zero, natDegree_modularPoly, hc]
   have := degree_sub_lt_left (q := (X - C (jInvariant τ ^ l)) * (X ^ l - C (jInvariant τ)))
     (by rw [d1, degree_mul, degree_X_sub_C, degree_X_pow_sub_C hl.pos]; push_cast; rw [add_comm]) m1.ne_zero
-    (by rw [m1, rho_inv_mul_rho])
+    (by rw [m1, hMonicProd])
   rw [d1] at this
   by_cases h : modularPolyError l τ = 0
   · simp [h]

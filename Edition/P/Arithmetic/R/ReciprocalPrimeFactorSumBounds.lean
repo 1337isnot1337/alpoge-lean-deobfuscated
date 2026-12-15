@@ -73,7 +73,7 @@ theorem reciprocal_prime_factor_level_bound : ReciprocalPrimeFactorLevelBound :=
   classical
   intro N
   set f : ℕ → ℝ := fun n => ∑ l ∈ n.primeFactors, (1 / l : ℝ) with hf
-  have hLevelSet : {n : ℕ | 1 ≤ n ∧ n ≤ N ∧ (7 / 8 : ℝ) ≤ f n} =
+  have hSetEq : {n : ℕ | 1 ≤ n ∧ n ≤ N ∧ (7 / 8 : ℝ) ≤ f n} =
       ((Ioc 0 N).filter fun n => (7 / 8 : ℝ) ≤ f n : Finset ℕ) := by
     ext n
     simp only [Set.mem_ofPred_eq, coe_filter, mem_Ioc]
@@ -82,8 +82,8 @@ theorem reciprocal_prime_factor_level_bound : ReciprocalPrimeFactorLevelBound :=
       exact ⟨⟨h1, h2⟩, h3⟩
     · rintro ⟨⟨h1, h2⟩, h3⟩
       exact ⟨h1, h2, h3⟩
-  rw [hLevelSet, Set.ncard_coe_finset]
-  have hTermNonneg3 : ∀ n ∈ Ioc 0 N, 0 ≤ f n := fun n _ => sum_nonneg fun l _ => by positivity
+  rw [hSetEq, Set.ncard_coe_finset]
+  have hFNonneg : ∀ n ∈ Ioc 0 N, 0 ≤ f n := fun n _ => sum_nonneg fun l _ => by positivity
   have hFilterCardBound : (7 / 8 : ℝ) * #((Ioc 0 N).filter fun n => (7 / 8 : ℝ) ≤ f n) ≤
       ∑ n ∈ Ioc 0 N, f n := by
     calc (7 / 8 : ℝ) * #((Ioc 0 N).filter fun n => (7 / 8 : ℝ) ≤ f n)
@@ -92,8 +92,8 @@ theorem reciprocal_prime_factor_level_bound : ReciprocalPrimeFactorLevelBound :=
       _ ≤ ∑ n ∈ (Ioc 0 N).filter (fun n => (7 / 8 : ℝ) ≤ f n), f n :=
           sum_le_sum fun n hn => (mem_filter.1 hn).2
       _ ≤ ∑ n ∈ Ioc 0 N, f n :=
-          sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun n hn _ => hTermNonneg3 n hn
-  have hTotalWeight := ReciprocalPrimeFactorLevelBound.sum_prime_factor_reciprocals_le N
+          sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun n hn _ => hFNonneg n hn
+  have hBound := ReciprocalPrimeFactorLevelBound.sum_prime_factor_reciprocals_le N
   linarith
 
 end ArithmeticCore.ExplicitTowerInstances

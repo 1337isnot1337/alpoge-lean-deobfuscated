@@ -37,12 +37,12 @@ private lemma global_weight_prime_pow (f : ℕ → ℤ → ℤ → ℕ) {p : ℕ
     (A B : ℤ) : discriminantScale2 f (p ^ e) A B = localDiscriminantScale f p e A B := by
   rw [discriminantScale2, hp.factorization_pow, Finsupp.prod_single_index (by simp [localDiscriminantScale])]
 
-private lemma large_prime_local_weight (f : ℕ → ℤ → ℤ → ℕ) {p : ℕ} (hFifth : 5 ≤ p) (k : ℕ) (A B : ℤ) :
+private lemma large_prime_local_weight (f : ℕ → ℤ → ℤ → ℕ) {p : ℕ} (hpGeFive2 : 5 ≤ p) (k : ℕ) (A B : ℤ) :
     localDiscriminantScale f p (k + 2) A B = (p : ℝ) ^ k := by
   simp [localDiscriminantScale, show ¬ p < 5 by omega]
 
-private lemma local_correction_average (hProduct3 : CoefficientDivisibilityDensity) (hStarEq : ScaledUnitADiscriminantDensity) {p : ℕ}
-    (hp : p.Prime) (hFifth : 5 ≤ p) (k : ℕ) :
+private lemma local_correction_average (hDivDensity : CoefficientDivisibilityDensity) (hDiscDensity : ScaledUnitADiscriminantDensity) {p : ℕ}
+    (hp : p.Prime) (hpGeFive2 : 5 ≤ p) (k : ℕ) :
     residuePairAverage (p ^ ((k + 2) * 6)) (fun A B => exceptionalExcessWeight p A B k) =
       if k = 1 ∨ k = 2 then (1 - 1 / (p : ℝ)) / (p : ℝ) ^ (k + 2)
       else if k = 4 ∨ k = 6 ∨ k = 7 ∨ k = 8 then (1 - 1 / (p : ℝ)) / (p : ℝ) ^ (k + 1)
@@ -51,7 +51,7 @@ private lemma local_correction_average (hProduct3 : CoefficientDivisibilityDensi
   rcases (show k ≤ 8 ∨ 9 ≤ k by omega) with hk | hk
   · interval_cases k <;>
       simp (disch := omega) [exceptionalExcessWeight, residue_average_sub, residue_average_zero,
-        hProduct3 p hp.one_lt.le, hStarEq p hp hFifth]
+        hDivDensity p hp.one_lt.le, hDiscDensity p hp hpGeFive2]
     all_goals field_simp
     all_goals ring
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 9 := ⟨k - 9, by omega⟩
@@ -61,24 +61,22 @@ private lemma local_correction_average (hProduct3 : CoefficientDivisibilityDensi
     · exact residue_average_zero _
 
 private lemma large_prime_sieve_coeff_average (hsplit : LargePrimeLocalWeightExpansion) (hNodal2 : UnitADiscriminantDensity)
-    (hProduct3 : CoefficientDivisibilityDensity) (hStarEq : ScaledUnitADiscriminantDensity) {p : ℕ} (hp :
-        p.Prime) (hFifth : 5 ≤ p) (k : ℕ) :
+    (hDivDensity : CoefficientDivisibilityDensity) (hDiscDensity : ScaledUnitADiscriminantDensity) {p : ℕ} (hp : p.Prime) (hpGeFive2 : 5 ≤ p) (k : ℕ) :
     residuePairAverage (p ^ ((k + 2) * 6)) (fun A B => (localSignedWeight p (k + 2) A B : ℝ)) =
       positiveExcessDensity p k := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp [(hsplit p hp hFifth _ _).2.1, residuePairAverage, positiveExcessDensity]
-  have hSign : (fun A B => (localSignedWeight p (k + 2) A B : ℝ)) = fun A B =>
-      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator
-          (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
+  · simp [(hsplit p hp hpGeFive2 _ _).2.1, residuePairAverage, positiveExcessDensity]
+  have hWeightEq18 : (fun A B => (localSignedWeight p (k + 2) A B : ℝ)) = fun A B =>
+      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
       ((if 5 ≤ k then
         realIndicator (HasScaledDiscriminantDivisibility p (k - 4) A B) - realIndicator (HasScaledDiscriminantDivisibility p (k - 3) A B)
       else 0) + exceptionalExcessWeight p A B k) := by
     funext A B
-    rw [(hsplit p hp hFifth A B).2.2 k hk, add_assoc]
-  rw [hSign, residue_average_add, residue_average_sub, residue_average_add,
-    local_correction_average hProduct3 hStarEq hp hFifth,
-    hNodal2 p hp hFifth _ _ (by omega) (by omega), hNodal2 p hp hFifth _ _ (by omega) (by omega)]
+    rw [(hsplit p hp hpGeFive2 A B).2.2 k hk, add_assoc]
+  rw [hWeightEq18, residue_average_add, residue_average_sub, residue_average_add,
+    local_correction_average hDivDensity hDiscDensity hp hpGeFive2,
+    hNodal2 p hp hpGeFive2 _ _ (by omega) (by omega), hNodal2 p hp hpGeFive2 _ _ (by omega) (by omega)]
   rcases lt_or_ge k 5 with h5 | h5
   · simp only [not_le.mpr h5, hk.ne', ↓reduceIte, residue_average_zero, positiveExcessDensity]
     field_simp
@@ -86,28 +84,28 @@ private lemma large_prime_sieve_coeff_average (hsplit : LargePrimeLocalWeightExp
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 5 := ⟨k - 5, by omega⟩
     rw [show j + 5 - 4 = j + 1 by omega, show j + 5 - 3 = j + 2 by omega]
     simp only [h5, hk.ne', ↓reduceIte, residue_average_sub, positiveExcessDensity,
-      hStarEq p hp hFifth (j + 1) ((j + 5 + 2) * 6) (by omega) (by omega),
-      hStarEq p hp hFifth (j + 2) ((j + 5 + 2) * 6) (by omega) (by omega)]
+      hDiscDensity p hp hpGeFive2 (j + 1) ((j + 5 + 2) * 6) (by omega) (by omega),
+      hDiscDensity p hp hpGeFive2 (j + 2) ((j + 5 + 2) * 6) (by omega) (by omega)]
     field_simp
     ring
 
 theorem large_prime_coefficients_of_densities : LargePrimeFormulaFromDensities := by
-  intro hsplit hNodal2 hProduct3 hStarEq f p hp hFifth
+  intro hsplit hNodal2 hDivDensity hDiscDensity f p hp hpGeFive2
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   refine ⟨?_, fun k => ?_⟩
   · have hcoeff : weightedResidueAverage f p = weightedResidueAverage f (p ^ 1) := by rw [pow_one]
-    have hSign : (fun A B => (localSignedWeight p 1 A B : ℝ)) = fun A B =>
+    have hWeightEq18 : (fun A B => (localSignedWeight p 1 A B : ℝ)) = fun A B =>
         -(realIndicator (HasUnitAAndDiscriminantDivisibility p 2 A B) + realIndicator (HasCoefficientDivisibility   p 1 2 A B)) :=
-      funext₂ fun A B => (hsplit p hp hFifth A B).1
+      funext₂ fun A B => (hsplit p hp hpGeFive2 A B).1
     rw [hcoeff, weightedResidueAverage]
     simp only [sieve_coeff_prime_pow hp, global_weight_prime_pow f hp]
-    simp only [localDiscriminantScale, Nat.one_lt_two, ↓reduceIte, Real.one_rpow, mul_one, ← pow_mul, hSign,
-      residue_average_neg, residue_average_add, hNodal2 p hp hFifth 2 (1 *      6) (by omega) (by omega),
-      hProduct3 p hp.one_lt.le 1 2 (1 * 6) (by omega) (by omega)]
+    simp only [localDiscriminantScale, Nat.one_lt_two, ↓reduceIte, Real.one_rpow, mul_one, ← pow_mul, hWeightEq18,
+      residue_average_neg, residue_average_add, hNodal2 p hp hpGeFive2 2 (1 *      6) (by omega) (by omega),
+      hDivDensity p hp.one_lt.le 1 2 (1 * 6) (by omega) (by omega)]
     field_simp
     ring
   · simp only [weightedResidueAverage, sieve_coeff_prime_pow hp, global_weight_prime_pow f hp,
-      large_prime_local_weight f hFifth, residue_average_mul_const, ← pow_mul,
-      large_prime_sieve_coeff_average hsplit hNodal2 hProduct3 hStarEq hp hFifth]
+      large_prime_local_weight f hpGeFive2, residue_average_mul_const, ← pow_mul,
+      large_prime_sieve_coeff_average hsplit hNodal2 hDivDensity hDiscDensity hp hpGeFive2]
 
 end ArithmeticResults.ConductorCount2

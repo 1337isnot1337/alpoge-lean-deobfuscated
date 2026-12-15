@@ -16,10 +16,10 @@ theorem degree_difference_step : DegreeDifferenceStep := by
     obtain ⟨-, N, r, e, hs, -, -⟩ := hν
     rw [← hs]
     exact FiniteDimensional.span_of_finite Ω (Set.finite_range e)
-  obtain ⟨hi, homogeneous_eq_span_variable_pow⟩ := linearIndependent_and_span_base W
-  have hNu2 : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range (base_proof W))) := by rw [homogeneous_eq_span_variable_pow]; exact hν
-  have hNuPrime2 : HasGaloisOrthonormalBasis ν' (Submodule.span Ω (Set.range (base_proof W))) := by rw [homogeneous_eq_span_variable_pow]; exact hν'
-  have h1 := hB L Ω t hb V V' V'' ν (finrank Ω W) (base_proof W) hNu2 hi
+  obtain ⟨hi, hSpanEq⟩ := linearIndependent_and_span_base W
+  have hOrthoBasis : HasGaloisOrthonormalBasis ν (Submodule.span Ω (Set.range (base_proof W))) := by rw [hSpanEq]; exact hν
+  have hNuPrime2 : HasGaloisOrthonormalBasis ν' (Submodule.span Ω (Set.range (base_proof W))) := by rw [hSpanEq]; exact hν'
+  have h1 := hB L Ω t hb V V' V'' ν (finrank Ω W) (base_proof W) hOrthoBasis hi
   have h2 := hB L Ω t hb V V' V'' ν' (finrank Ω W) (base_proof W) hNuPrime2 hi
   have hML := hM L Ω t hb
   refine ⟨IsAdmissiblePlaceFunction.map₂ hML.both (fun x y => x - y) (by simp) h1.1 h2.1, ?_⟩

@@ -68,12 +68,12 @@ theorem log_jacobian_ratio_mem_of_deriv_bound {G : ℕ → ℕ} (hG : Good G) (a
     P.logJacobian2 w / P.logJacobian2 v ∈ O := by
   classical
   let φ : P.K →ₐ[ℚ] AlgebraicClosure P.K := IsScalarTower.toAlgHom ℚ P.K (AlgebraicClosure P.K)
-  obtain ⟨O', hOAux⟩ := exists_extension_valuationSubring O
-  have hTB := transcendenceBasis_algClosure hP
-  let E : IndependentParameterField := ⟨AlgebraicClosure P.K, Fin P.n, algebraMap P.K _ ∘ P.x ∘ T, hTB.1⟩
+  obtain ⟨O', hOPrimeSpec⟩ := exists_extension_valuationSubring O
+  have hProp := transcendenceBasis_algClosure hP
+  let E : IndependentParameterField := ⟨AlgebraicClosure P.K, Fin P.n, algebraMap P.K _ ∘ P.x ∘ T, hProp.1⟩
   have : IsAlgClosed E.K := inferInstanceAs (IsAlgClosed (AlgebraicClosure P.K))
   let E₀ : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hP.2.1⟩
-  obtain ⟨j₀, hjZero⟩ := P.proper
+  obtain ⟨j₀, hj0⟩ := P.proper
   have hr : 1 ≤ P.r := Fin.pos j₀
   have hM : P.M + 1 ≤ g := by have := hP.1; omega
   have hn : P.n ≤ g := by
@@ -84,11 +84,11 @@ theorem log_jacobian_ratio_mem_of_deriv_bound {G : ℕ → ℕ} (hG : Good G) (a
   have hg₁ : g ≤ G g := (hG.lowerTail g).le
   have hg₂ : G g ≤ G (G g) := hG.1 hg₁
   have hQ' : ∀ q : ℚ, (q : E.K) ∈ O' := fun q => by
-    rw [show (q : E.K) = algebraMap P.K _ q from (map_ratCast _ q).symm, hOAux]
+    rw [show (q : E.K) = algebraMap P.K _ q from (map_ratCast _ q).symm, hOPrimeSpec]
     exact hQ q
   have hsize : ∀ a, QuotOfSize2 g P.x a → AlgOfSize2 (G g) E.y (algebraMap P.K _ a) := fun a ha =>
     (algOfSize_algebraMap_iff _ _ _).2 ((additionLawsExistIff.2.1 E₀ g (Fin (P.M + 1))).1 P.x a hP.2.2.1 ha)
-  have product_le_saturatedFamily : E.StructuralData (G (G g)) (algebraMap P.K E.K ∘ P.x) := by
+  have hEProp : E.StructuralData (G (G g)) (algebraMap P.K E.K ∘ P.x) := by
     refine ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
       fun l => ?_⟩
     exact (algOfSize_algebraMap_iff _ _ _).2 (alg_of_size_mono2 (hP.2.2.1 l) (hg₁.trans hg₂))
@@ -107,40 +107,40 @@ theorem log_jacobian_ratio_mem_of_deriv_bound {G : ℕ → ℕ} (hG : Good G) (a
     | C a => simp
     | add p p' hp hp' => simp only [map_add]; exact add_mem hp hp'
     | mul_X p i hp => simpa using mul_mem hp (Algebra.subset_adjoin ⟨i, rfl⟩)
-  have hAH : ∀ a ∈ insert (algebraMap P.K E.K h₀) A, AlgOfSize2 (G g) E.y a ∧ a ∈ O' := by
+  have hInsertMem : ∀ a ∈ insert (algebraMap P.K E.K h₀) A, AlgOfSize2 (G g) E.y a ∧ a ∈ O' := by
     rintro a (rfl | ⟨i, rfl⟩)
-    · exact ⟨hsize _ (quotOfSize_aeval_dehomogenized P b (hP.2.2.2 j₀) hjZero),
-        (hOAux _).2 (mem_valuation_of_mem_chart P O b hQ hx hh₀)⟩
-    · exact ⟨hsize _ (quotOfSize_ratio P (by omega) i b), (hOAux _).2 (hx i)⟩
+    · exact ⟨hsize _ (quotOfSize_aeval_dehomogenized P b (hP.2.2.2 j₀) hj0),
+        (hOPrimeSpec _).2 (mem_valuation_of_mem_chart P O b hQ hx hh₀)⟩
+    · exact ⟨hsize _ (quotOfSize_ratio P (by omega) i b), (hOPrimeSpec _).2 (hx i)⟩
   have hNonzero : algebraMap P.K E.K h₀ ≠ 0 := by
     rw [ne_eq, map_eq_zero, show h₀ = _ from aeval_chart_eq_inv_pow_mul P b j₀]
-    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero (P.x_ne b))) hjZero
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero (P.x_ne b))) hj0
   have key : ∀ l i, dualLogDerivation P v i (w l) / w l ∈ O := by
     intro l i
     obtain ⟨D, hD⟩ := exists_derivation_extension_algClosure (dualLogDerivation P v i)
-    have hBoundG : DerivativeGrowthOnSizedElements E O' False D (gen (algebraMap P.K E.K ∘ P.x)) (G (G (G g))) := by
+    have hDeduction : DerivativeGrowthOnSizedElements E O' False D (gen (algebraMap P.K E.K ∘ P.x)) (G (G (G g))) := by
       intro a ha hs
       obtain ⟨a₀, rfl⟩ := exists_preimage_of_mem_gen P ha
       refine ⟨?_, fun h => h.elim⟩
-      rw [hD, ← map_div₀, O'.valuation_le_one_iff, hOAux]
+      rw [hD, ← map_div₀, O'.valuation_le_one_iff, hOPrimeSpec]
       exact hbound i a₀ ((algOfSize_algebraMap_iff _ _ _).1 hs)
     have hB₂ : DerivativeGrowthOnSizedElements E O' False D Set.univ (G (G g)) := fun a _ ha =>
-      alg E O' (G (G g)) (Fin (P.M + 1)) (algebraMap P.K E.K ∘ P.x) hQ' product_le_saturatedFamily False D hBoundG a
+      alg E O' (G (G g)) (Fin (P.M + 1)) (algebraMap P.K E.K ∘ P.x) hQ' hEProp False D hDeduction a
         (isAlgebraic_algebraicClosure P a) ha
-    obtain ⟨N, ⟨s, hs, hSwap⟩, ⟨s', hs', hGramEstimate2⟩⟩ := (hw l).2 j₀
+    obtain ⟨N, ⟨s, hs, hsSpec⟩, ⟨s', hs', hsPrimeSpec⟩⟩ := (hw l).2 j₀
     have hu := unit E O' (G g) A (algebraMap P.K E.K h₀) (algebraMap P.K E.K (w l))
-      (algebraMap P.K E.K s) (algebraMap P.K E.K s') N D hQ' hTB
-      (by simp only [E, Fintype.card_fin]; omega) hAH hNonzero
-      (valuation_algebraMap_eq_one6 hOAux (hq s hs))
-      (valuation_algebraMap_eq_one6 hOAux (hq s' hs')) ?_ hB₂
-    · rwa [hD, ← map_div₀, hOAux] at hu
+      (algebraMap P.K E.K s) (algebraMap P.K E.K s') N D hQ' hProp
+      (by simp only [E, Fintype.card_fin]; omega) hInsertMem hNonzero
+      (valuation_algebraMap_eq_one6 hOPrimeSpec (hq s hs))
+      (valuation_algebraMap_eq_one6 hOPrimeSpec (hq s' hs')) ?_ hB₂
+    · rwa [hD, ← map_div₀, hOPrimeSpec] at hu
     · rintro a (rfl | rfl | rfl | rfl)
       · exact hA _ s.2
       · exact hA _ s'.2
       · rw [← map_pow, ← map_mul, ← map_mul]
-        exact hA _ hSwap
+        exact hA _ hsSpec
       · rw [← map_inv₀, ← map_pow, ← map_mul, ← map_mul]
-        exact hA _ hGramEstimate2
+        exact hA _ hsPrimeSpec
   rw [log_jacobian_eq_det_mul P v hWitness w, mul_div_assoc, div_self hWitness, mul_one]
   let B : Matrix (Fin P.n) (Fin P.n) O := Matrix.of fun l i => ⟨_, key l i⟩
   have hB : (Matrix.of fun l i => dualLogDerivation P v i (w l) / w l) = O.subtype.mapMatrix B := by

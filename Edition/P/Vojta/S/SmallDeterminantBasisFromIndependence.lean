@@ -23,7 +23,7 @@ private theorem exists_congruent_log_house_le (d : ℕ) (F : Type) [Field F] [Nu
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 additionLawsExistIff
   have hK : logHouse θ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.hθ
   have hΔ : integerLogHeight Δ ≤ (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F := hT.discHeight3
-  have hmAux4 : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
+  have hDeltaMNe : Δ * m ≠ 0 := mul_ne_zero hT.ne hm
   set q : Fin d → ℤ := fun a => co x a / (Δ * m) with hq
   set y : 𝓞 F := x - (m : 𝓞 F) * ∑ a : Fin d, q a • θ ^ (a : ℕ) with hy
   refine ⟨y, ⟨∑ a : Fin d, q a • θ ^ (a : ℕ), by rw [hy]; ring⟩, ?_⟩
@@ -43,35 +43,35 @@ private theorem exists_congruent_log_house_le (d : ℕ) (F : Type) [Field F] [Nu
       ring
     rw [e1, ← hT.coord x, e2, hy]
     ring
-  have hDiscNeZero : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
-  have h1 := logHouse_le_mul_add_of_ne_zero additionLawsExistIff y hDiscNeZero
+  have hDeltaNe : (Δ : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
+  have h1 := logHouse_le_mul_add_of_ne_zero additionLawsExistIff y hDeltaNe
   rw [hd, logHouse_intCast additionLawsExistIff] at h1
-  have hPointwise : ∀ a ∈ (Finset.univ : Finset (Fin d)),
+  have hTermBound : ∀ a ∈ (Finset.univ : Finset (Fin d)),
       logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     intro a _
     have r1 := log_house_zsmul_le additionLawsExistIff (co x a % (Δ * m)) (θ ^ (a : ℕ))
     have r2 : integerLogHeight (co x a % (Δ * m)) ≤ integerLogHeight (Δ * m) := by
       apply integer_log_height_mono
-      have hn := Int.emod_nonneg (co x a) hmAux4
-      have hl := Int.emod_lt (co x a) hmAux4
+      have hn := Int.emod_nonneg (co x a) hDeltaMNe
+      have hl := Int.emod_lt (co x a) hDeltaMNe
       have : |co x a % (Δ * m)| ≤ |Δ * m| := by
         rw [abs_of_nonneg hn, ← Int.natCast_natAbs]; exact hl.le
       exact_mod_cast this
-    have hImageEq2 := logHeight_mul_le2 Δ m
-    have evalFour := log_house_pow_le5 additionLawsExistIff θ a
-    have hRAux2 : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
+    have hLogHeight := logHeight_mul_le2 Δ m
+    have hLogHouse := log_house_pow_le5 additionLawsExistIff θ a
+    have hMulLe : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (logHouse_nonneg2 additionLawsExistIff θ)
     linarith
   have hB : 0 ≤ integerLogHeight Δ + integerLogHeight m + d * logHouse θ := by
     have := integerLogHeight_nonneg Δ; have := integerLogHeight_nonneg m
     have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (logHouse_nonneg2 additionLawsExistIff θ)
     linarith
-  have h2 := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hB hPointwise
+  have h2 := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hB hTermBound
   rw [← key, Finset.card_univ, Fintype.card_fin] at h2
-  have hBasicBound : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
-  have hdAux2 : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hDLe : ((d : ℝ) - 1) * integerLogHeight Δ ≤ d * integerLogHeight Δ := by nlinarith [integerLogHeight_nonneg Δ]
+  have hDeltaBound : (d : ℝ) * integerLogHeight Δ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hΔ (Nat.cast_nonneg d)
-  have hFinrank3 : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
   have hDLeDMul : (d : ℝ) ≤ d * onePlusLogAbsDiscriminant F := le_mul_of_one_le_right (Nat.cast_nonneg d) hD
   nlinarith
@@ -102,11 +102,11 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
           logHouse (t b) ≤ 2 * Real.log w ∧ logHouse (v b i) ≤ 2 * Real.log w := by
   classical
   have additionLawsExistIff := period_height_bounds
-  set CoordStepRel : ℝ := 2 * (d : ℝ) * (importedPrimitiveElementConstant d : ℝ) + d with hRawConstantDef
+  set primConst : ℝ := 2 * (d : ℝ) * (importedPrimitiveElementConstant d : ℝ) + d with hRawConstantDef
   set M : ℕ := Fintype.card (μ × Fin d) with hM
   set K : ℝ := (importedPrimitiveElementConstant d : ℝ) with hK
   set C1 : ℝ := (d + 1) * K + 2 * d + M + 2 with hOneLe2
-  set nonnegCoeff : ℝ := max CoordStepRel 0 with hC2Def
+  set nonnegCoeff : ℝ := max primConst 0 with hC2Def
   refine ⟨C1 + d * K + 3 * M + 2 * d + nonnegCoeff + 3, ?_, ?_⟩
   · have hMk : M = card μ * d := by rw [hM, Fintype.card_prod, Fintype.card_fin]
     rw [hOneLe2, hMk]
@@ -119,7 +119,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
   have hMNonneg : (0 : ℝ) ≤ M := Nat.cast_nonneg _
   have hDCastNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hCoeffNonneg : 0 ≤ nonnegCoeff := le_max_right _ _
-  have hLeNonnegCoeff : CoordStepRel ≤ nonnegCoeff := le_max_left _ _
+  have hLeNonnegCoeff : primConst ≤ nonnegCoeff := le_max_left _ _
   have hSumLeCOneMulD : (d + 1) * K * D + (2 * d + M + 2) ≤ C1 * D := by
     have := mul_le_mul_of_nonneg_left hD (show (0 : ℝ) ≤ 2 * d + M + 2 by positivity)
     rw [hOneLe2]
@@ -134,7 +134,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
   have hMLeMulD : (M : ℝ) ≤ M * D := le_mul_of_one_le_right hMNonneg hD
   have hDLeDMul : (d : ℝ) ≤ d * D := le_mul_of_one_le_right hDCastNonneg hD
   have hDKDNonneg : 0 ≤ d * K * D := mul_nonneg (mul_nonneg hDCastNonneg hK0) (by linarith)
-  have hCoeffMulDLe : CoordStepRel * D ≤ nonnegCoeff * D := mul_le_mul_of_nonneg_right hLeNonnegCoeff (by linarith)
+  have hCoeffMulDLe : primConst * D ≤ nonnegCoeff * D := mul_le_mul_of_nonneg_right hLeNonnegCoeff (by linarith)
   have hCoeffMulDNonneg : 0 ≤ nonnegCoeff * D := mul_nonneg hCoeffNonneg (by linarith)
   rcases isEmpty_or_nonempty μ with hμ | ⟨⟨i0⟩⟩
   · refine ⟨fun _ => 0, fun _ _ => 0, ?_, fun b => isEmptyElim b⟩
@@ -194,9 +194,9 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
   have hLogBUpper : Real.log B ≤ L - C1 * D := (Real.log_le_iff_le_exp (by linarith)).mpr hBLeExp
   obtain ⟨θ, f, Δ, co, hT⟩ := exists_integral_generator_data F d hd
   have hθ : logHouse θ ≤ K * D := hT.hθ
-  have hTheta := logHouse_nonneg2 additionLawsExistIff θ
+  have hLogHouseNonneg := logHouse_nonneg2 additionLawsExistIff θ
   have hind := BezoutDenominator.powers_independent_rat_of_int d θ hT.indep
-  have hUpper : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L := by
+  have hLogBLe : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L := by
     have : Real.log B + (d + 1) * K * D + 2 * d ≤ L := by linarith
     exact this
   have hsize :
@@ -213,7 +213,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
           rw [← Real.exp_add, ← Real.exp_add]
       _ < Real.exp (Real.log w) := Real.exp_lt_exp.mpr h3
       _ = w := hExpLogW
-  have hRelationBound := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hUpper hrel
+  have hMain := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hLogBLe hrel
   have hU : ∀ m : μ × Fin d → ℤ,
       (w : ℤ) • m ∈ (congruenceLattice y w).comap (powerBasisSum (d := d) θ) := by
     intro m
@@ -224,11 +224,11 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
     rw [Pi.smul_apply, smul_eq_mul, zsmul_eq_mul, zsmul_eq_mul]
     push_cast
     ring
-  obtain ⟨v, hvMem, hDetAux4, hvAlgOfSize⟩ :=
+  obtain ⟨v, hvMem, hDetLe, hvAlgSize⟩ :=
     indep (μ × Fin d) ((congruenceLattice y w).comap (powerBasisSum (d := d) θ)) w B
-    (by omega) (by omega) hU hRelationBound
-  rw [← hM] at hvAlgOfSize
-  obtain ⟨e, he⟩ := exists_nonzero_det_power_basis_sum hind hd v hDetAux4
+    (by omega) (by omega) hU hMain
+  rw [← hM] at hvAlgSize
+  obtain ⟨e, he⟩ := exists_nonzero_det_power_basis_sum hind hd v hDetLe
   have hExistsCoeffs : ∀ k : μ, ∃ t : 𝓞 F, ∃ u : μ → 𝓞 F,
       ∀ i, t * y i + (w : 𝓞 F) * u i = powerBasisSum θ (v (e k)) i := by
     intro k
@@ -236,7 +236,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
     rwa [AddSubgroup.mem_comap, mem_congruence_lattice_iff] at this
   choose P U hP using hExistsCoeffs
   have hres : ∀ k : μ, ∃ t : 𝓞 F,
-      ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + CoordStepRel * D :=
+      ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + primConst * D :=
     fun k => exists_congruent_log_house_le d F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
   choose T hTSpec3 hTProp5 using hres
   choose Q hQ using hTSpec3
@@ -250,7 +250,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
     linear_combination (-(y i)) * h2
   have hVAbsBound : ∀ k p, |(v (e k) p : ℝ)| ≤ Real.exp (Real.log w + 2 * M + (C1 * D - L) / 2) := by
     intro k p
-    refine (hvAlgOfSize (e k) p).trans ?_
+    refine (hvAlgSize (e k) p).trans ?_
     set z : ℝ := M + (C1 * D - L) / 2 with hz
     have hsq : Real.sqrt ((M : ℝ) / B) ≤ Real.exp z := by
       rw [← Real.sqrt_sq (Real.exp_pos z).le]
@@ -294,7 +294,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
           congr 1
           rw [hz]
           ring
-  have hCoordLogBound : ∀ k i, logHouse (powerBasisSum θ (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) * D := by
+  have hLogHouseLe : ∀ k i, logHouse (powerBasisSum θ (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) * D := by
     intro k i
     have hExponentNonneg : 0 ≤ Real.log w + 2 * M + (C1 * D - L) / 2 := by linarith
     have h1 := log_house_power_basis_sum_le additionLawsExistIff θ (v (e k)) i hExponentNonneg (fun a => hVAbsBound k (i, a))
@@ -308,14 +308,14 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
     rw [hMatrixEq]
     exact he
   · intro k i
-    have hLogHouseT : logHouse (T k) ≤ Real.log w + CoordStepRel * D := by
+    have hLogHouseT : logHouse (T k) ≤ Real.log w + primConst * D := by
       have := hTProp5 k
       rwa [integer_log_height_nat_cast_of_pos2 hw1] at this
-    have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + CoordStepRel * D + Y := by
+    have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + primConst * D + Y := by
       linarith [log_house_mul_le7 additionLawsExistIff (T k) (y i), hY i]
     refine ⟨?_, ?_, ?_⟩
     · rw [hentry]
-      have := hCoordLogBound k i
+      have := hLogHouseLe k i
       have h3 : (C - 1) * D = C * D - D := by ring
       linarith
     · linarith
@@ -325,14 +325,14 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
         ring
       have h1 := log_house_add_le3 additionLawsExistIff (powerBasisSum θ (v (e k)) i) (-(T k * y i))
       rw [log_house_neg3 additionLawsExistIff] at h1
-      have h2 := hCoordLogBound k i
+      have h2 := hLogHouseLe k i
       have h3 : (C - 1) * D = C * D - D := by ring
       have h4 : max (logHouse (powerBasisSum θ (v (e k)) i)) (logHouse (T k * y i)) ≤
-          max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) := max_le_max h2 hLogHouseTY
+          max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + primConst * D + Y) := max_le_max h2 hLogHouseTY
       rw [hsub] at hmul
-      have h5 : max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) + 1 ≤
+      have h5 : max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + primConst * D + Y) + 1 ≤
           2 * Real.log w := by
-        rcases max_cases (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) with
+        rcases max_cases (Real.log w - L / 2 + (C - 1) * D) (Real.log w + primConst * D + Y) with
           ⟨h, _⟩ | ⟨h, _⟩ <;>
           rw [h] <;> linarith
       linarith

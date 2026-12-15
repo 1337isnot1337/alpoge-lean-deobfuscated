@@ -78,12 +78,12 @@ private theorem jacobian_det_ne_zero_in_fraction_ring {ι F : Type} [Fintype ι]
     obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
     let v : ι → F := fun l => if h : l ∈ T then 0 else u ⟨l, h⟩
     have hvu : ∀ l : {l // l ∉ T}, v l = u l := fun l => by simp [v, l.2]
-    have hWitness := hx.2 v (fun l hl => by simp [v, hl]) fun i hi => by
+    have hxApp := hx.2 v (fun l hl => by simp [v, hl]) fun i hi => by
       rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T),
         Finset.sum_eq_zero fun l _ => by simp [v, l.2], zero_add]
       simp only [hvu]
       simpa [Matrix.mulVec, dotProduct, mul_comm] using congrFun hu ⟨i, hi⟩
-    exact hu0 (funext fun l => by simpa [v, l.2] using congrFun hWitness l)
+    exact hu0 (funext fun l => by simpa [v, l.2] using congrFun hxApp l)
   rw [← hφ]
   exact fun h => h0 (by rw [(map_eq_zero_iff _ (IsFractionRing.injective _ _)).mp h, map_zero])
 
@@ -125,49 +125,49 @@ private theorem exists_basis_of_dual_derivations {k L ι : Type} [Field k] [Numb
     [Algebra k L] [Algebra ℤ L] [Fintype ι] [DecidableEq ι] {r : ℕ} (T : Finset ι)
     (ρ : ι → MvPolynomial ι ℤ) (W : ι → L) (indexedWittVariables : Fin (r + 1) → ι)
     (hW : ∀ i ∉ T, aeval W (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i l : {l // l ∉ T} => aeval W (pderiv l.1 (ρ i.1))).det ≠ 0)
+    (hDetNeZero27 : (Matrix.of fun i l : {l // l ∉ T} => aeval W (pderiv l.1 (ρ i.1))).det ≠ 0)
     (hadj : IntermediateField.adjoin k (Set.range fun l => W (indexedWittVariables l)) = ⊤)
     (δ : T → Derivation ℚ L L) (hδ : ∀ t s : T, δ t (W s) = if s = t then 1 else 0) :
     ∃ b : Basis (Fin (Fintype.card T)) L (Derivation ℚ L L),
       ∀ s, b s = δ ((Fintype.equivFin T).symm s) := by
-  have hKer : ∀ d : Derivation ℚ L L, (∀ s : T, d (W s) = 0) → d = 0 := by
+  have hDerivZero : ∀ d : Derivation ℚ L L, (∀ s : T, d (W s) = 0) → d = 0 := by
     intro d hd
-    have hZeroTerm : (fun l : {l // l ∉ T} => d (W l)) = 0 := by
+    have hDerivOff : (fun l : {l // l ∉ T} => d (W l)) = 0 := by
       by_contra hNonzero
-      refine hDetAux4 (Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hNonzero, funext fun i => ?_⟩)
+      refine hDetNeZero27 (Matrix.exists_mulVec_eq_zero_iff.mp ⟨_, hNonzero, funext fun i => ?_⟩)
       have h1 := derivation_aeval_int3 d W (ρ i.1)
       rw [hW i.1 i.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at h1
       simp only [hd, zero_mul, Finset.sum_const_zero, zero_add] at h1
       simpa [Matrix.mulVec, dotProduct, mul_comm] using h1.symm
-    have imported_bound_spec : ∀ l, d (W l) = 0 := fun l => by
+    have hDerivAll : ∀ l, d (W l) = 0 := fun l => by
       by_cases hl : l ∈ T
       · exact hd ⟨l, hl⟩
-      · exact congrFun hZeroTerm ⟨l, hl⟩
-    exact derivation_eq_zero_of_generators2 _ hadj d fun l => imported_bound_spec (indexedWittVariables l)
+      · exact congrFun hDerivOff ⟨l, hl⟩
+    exact derivation_eq_zero_of_generators2 _ hadj d fun l => hDerivAll (indexedWittVariables l)
   let ev : Derivation ℚ L L →ₗ[L] (T → L) :=
     { toFun := fun d s => d (W s)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
-  have hRealization : ∀ t : T, ev (δ t) = Pi.single t 1 := fun t => funext fun s => by
+  have hEvDelta : ∀ t : T, ev (δ t) = Pi.single t 1 := fun t => funext fun s => by
     rw [Pi.single_apply]
     exact hδ t s
   have hbij : Function.Bijective ev := by
-    refine ⟨(injective_iff_map_eq_zero ev).mpr fun d h => hKer d fun s => congrFun h s,
+    refine ⟨(injective_iff_map_eq_zero ev).mpr fun d h => hDerivZero d fun s => congrFun h s,
       fun g => ⟨∑ t, g t • δ t, ?_⟩⟩
     rw [map_sum]
-    simp only [map_smul, hRealization]
+    simp only [map_smul, hEvDelta]
     funext s
     simp [Pi.single_apply, Finset.sum_apply]
   refine ⟨((Pi.basisFun L T).map (LinearEquiv.ofBijective ev hbij).symm).reindex
     (Fintype.equivFin T), fun s => ?_⟩
   rw [Basis.reindex_apply, Basis.map_apply, Pi.basisFun_apply, LinearEquiv.symm_apply_eq,
-    LinearEquiv.ofBijective_apply, hRealization]
+    LinearEquiv.ofBijective_apply, hEvDelta]
 
 theorem exists_tangent_system_of_series {k : Type} [Field k] [NumberField k] {r : ℕ} {ι F : Type} [Fintype ι]
     [Field F] [Algebra k F] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ)
     (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T ρ x) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hwEq7 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
     (hw : ∀ i ∉ T, aeval w (ρ i) = 0) (indexedWittVariables : Fin (r + 1) → ι) (o : Fin (r + 1))
     (ho : w (indexedWittVariables o) = 1)
     (hgen : ∀ i, algebraMap _ (FractionRing (MvPowerSeries T F)) (w i) ∈
@@ -180,25 +180,25 @@ theorem exists_tangent_system_of_series {k : Type} [Field k] [NumberField k] {r 
   classical
   let φ := algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
   let W : ι → FractionRing (MvPowerSeries T F) := fun l => φ (w l)
-  let ValuedField : IntermediateField k (FractionRing (MvPowerSeries T F)) :=
+  let baseField : IntermediateField k (FractionRing (MvPowerSeries T F)) :=
     IntermediateField.adjoin k (Set.range fun l => W (indexedWittVariables l))
-  have : CharZero ValuedField := charZero_of_injective_algebraMap (algebraMap k ValuedField).injective
-  let incl : ValuedField →+* FractionRing (MvPowerSeries T F) := ValuedField.val
-  let EffectiveAlgebra : ι → ValuedField := fun l => ⟨W l, hgen l⟩
-  have hcoe : ∀ P : MvPolynomial ι ℤ, incl (aeval EffectiveAlgebra P) = aeval W P :=
-    fun P => map_aeval_int incl EffectiveAlgebra P
-  have hWNeZero : ∀ i ∉ T, aeval W (ρ i) = 0 := fun i hi => by
+  have : CharZero baseField := charZero_of_injective_algebraMap (algebraMap k baseField).injective
+  let incl : baseField →+* FractionRing (MvPowerSeries T F) := baseField.val
+  let liftW : ι → baseField := fun l => ⟨W l, hgen l⟩
+  have hcoe : ∀ P : MvPolynomial ι ℤ, incl (aeval liftW P) = aeval W P :=
+    fun P => map_aeval_int incl liftW P
+  have hRhoZero : ∀ i ∉ T, aeval W (ρ i) = 0 := fun i hi => by
     rw [show aeval W (ρ i) = φ (aeval w (ρ i)) from (map_aeval_int φ w _).symm, hw i hi, map_zero]
-  have hEvalOutside : ∀ i ∉ T, aeval EffectiveAlgebra (ρ i) = 0 := fun i hi =>
-    (map_eq_zero_iff incl incl.injective).mp ((hcoe _).trans (hWNeZero i hi))
+  have hEvalOutside : ∀ i ∉ T, aeval liftW (ρ i) = 0 := fun i hi =>
+    (map_eq_zero_iff incl incl.injective).mp ((hcoe _).trans (hRhoZero i hi))
   let J : Matrix {l // l ∉ T} {l // l ∉ T} (FractionRing (MvPowerSeries T F)) :=
     Matrix.of fun i l => aeval W (pderiv l.1 (ρ i.1))
-  have hIndexJ : ∀ z, J.mulVec z = 0 → z = 0 := fun z hz => by
+  have hJInj : ∀ z, J.mulVec z = 0 → z = 0 := fun z hz => by
     by_contra hNonzero
     exact jacobian_det_ne_zero_in_fraction_ring T ρ x hx w hw0
       (Matrix.exists_mulVec_eq_zero_iff.mp ⟨z, hNonzero, hz⟩)
-  let extendLie : Matrix {l // l ∉ T} {l // l ∉ T} ValuedField := Matrix.of fun i l => aeval EffectiveAlgebra (pderiv l.1 (ρ i.1))
-  have hDetNe : extendLie.det ≠ 0 := by
+  let jacobian : Matrix {l // l ∉ T} {l // l ∉ T} baseField := Matrix.of fun i l => aeval liftW (pderiv l.1 (ρ i.1))
+  have hJacDetNe : jacobian.det ≠ 0 := by
     intro h
     apply jacobian_det_ne_zero_in_fraction_ring T ρ x hx w hw0
     have h' := congrArg incl h
@@ -211,9 +211,9 @@ theorem exists_tangent_system_of_series {k : Type} [Field k] [NumberField k] {r 
       (FractionRing (MvPowerSeries T F)), ∀ Y, d (φ Y) = φ (MvPowerSeries.pderiv t Y) :=
     fun t => exists_derivation_fractionRing _
   choose d hd using hpd
-  have hCardLe : ∀ t s : T, d t (W s) = if s = t then 1 else 0 := fun t s => by
+  have hDerivDelta : ∀ t s : T, d t (W s) = if s = t then 1 else 0 := fun t s => by
     change d t (φ (w s)) = _
-    rw [hd, hTEstimate s, map_add, (MvPowerSeries.pderiv t).map_algebraMap, zero_add,
+    rw [hd, hwEq7 s, map_add, (MvPowerSeries.pderiv t).map_algebraMap, zero_add,
       MvPowerSeries.pderiv_X, Pi.single_apply]
     split_ifs <;> simp
   have hdk : ∀ t (c : k), d t (algebraMap k _ c) = 0 := fun t c => by
@@ -224,61 +224,60 @@ theorem exists_tangent_system_of_series {k : Type} [Field k] [NumberField k] {r 
       J.mulVec (fun l => d t (W l)) i = -aeval W (pderiv t.1 (ρ i.1)) := by
     intro t i
     have h1 := derivation_aeval_int3 (d t) W (ρ i.1)
-    rw [hWNeZero i.1 i.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at h1
+    rw [hRhoZero i.1 i.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at h1
     have hT : ∑ s : T, d t (W s) * aeval W (pderiv s.1 (ρ i.1)) = aeval W (pderiv t.1 (ρ i.1)) := by
-      simp [hCardLe]
+      simp [hDerivDelta]
     have hN : J.mulVec (fun l => d t (W l)) i =
         ∑ l : {l // l ∉ T}, d t (W l) * aeval W (pderiv l.1 (ρ i.1)) :=
       Finset.sum_congr rfl fun l _ => mul_comm _ _
     rw [hN, ← hT]
     convert eq_neg_of_add_eq_zero_right h1.symm using 3
     exact congrArg (@Finset.univ _) (Subsingleton.elim _ _)
-  have hdSpec : ∀ (t : T) (l : ι), d t (W l) ∈ ValuedField := by
+  have hDerivMem : ∀ (t : T) (l : ι), d t (W l) ∈ baseField := by
     intro t l
     by_cases hl : l ∈ T
-    · rw [show W l = W ((⟨l, hl⟩ : T) : ι) from rfl, hCardLe]
+    · rw [show W l = W ((⟨l, hl⟩ : T) : ι) from rfl, hDerivDelta]
       split_ifs
-      · exact one_mem ValuedField
-      · exact zero_mem ValuedField
-    let u := (extendLie⁻¹).mulVec fun i => -aeval EffectiveAlgebra (pderiv t.1 (ρ i.1))
-    have hu : extendLie.mulVec u = fun i => -aeval EffectiveAlgebra (pderiv t.1 (ρ i.1)) := by
-      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hDetNe),
+      · exact one_mem baseField
+      · exact zero_mem baseField
+    let u := (jacobian⁻¹).mulVec fun i => -aeval liftW (pderiv t.1 (ρ i.1))
+    have hu : jacobian.mulVec u = fun i => -aeval liftW (pderiv t.1 (ρ i.1)) := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hJacDetNe),
         Matrix.one_mulVec]
     have hR : ∀ i, J.mulVec (fun l => incl (u l)) i = -aeval W (pderiv t.1 (ρ i.1)) := fun i => by
       have h := congrArg incl (congrFun hu i)
-      simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, map_neg, extendLie, Matrix.of_apply,
+      simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, map_neg, jacobian, Matrix.of_apply,
         hcoe] at h
       simpa [Matrix.mulVec, dotProduct, J] using h
-    have heq := hIndexJ ((fun l : {l // l ∉ T} => d t (W l)) - fun l => incl (u l)) (by
+    have heq := hJInj ((fun l : {l // l ∉ T} => d t (W l)) - fun l => incl (u l)) (by
       rw [Matrix.mulVec_sub, sub_eq_zero]
       funext i
       rw [hchain t i, hR i])
     rw [show d t (W l) = incl (u ⟨l, hl⟩) from sub_eq_zero.mp (congrFun heq ⟨l, hl⟩)]
     exact (u _).2
-  have hDerivStable : ∀ t, ∀ y ∈ ValuedField, d t y ∈ ValuedField := fun t y hy =>
-    derivation_mem_adjoin_of_vanishes_on_base (d t) (hdk t) _ (by rintro _ ⟨l, rfl⟩; exact hdSpec t (indexedWittVariables l)) hy
+  have hDerivStable : ∀ t, ∀ y ∈ baseField, d t y ∈ baseField := fun t y hy =>
+    derivation_mem_adjoin_of_vanishes_on_base (d t) (hdk t) _ (by rintro _ ⟨l, rfl⟩; exact hDerivMem t (indexedWittVariables l)) hy
   choose δ hδ using fun t =>
     exists_derivation_of_stable_range incl incl.injective (d t) fun y => ⟨⟨d t y, hDerivStable t y y.2⟩, rfl⟩
-  have hLeOneDivT : ∀ t s : T, δ t (EffectiveAlgebra s) = if s = t then 1 else 0 := fun t s => incl.injective (by
+  have hDeltaGen : ∀ t s : T, δ t (liftW s) = if s = t then 1 else 0 := fun t s => incl.injective (by
     rw [hδ]
     change d t (W s) = _
-    rw [hCardLe]
+    rw [hDerivDelta]
     split_ifs <;> simp)
-  have hadj : IntermediateField.adjoin k (Set.range fun l => EffectiveAlgebra (indexedWittVariables l)) = ⊤ := by
+  have hadj : IntermediateField.adjoin k (Set.range fun l => liftW (indexedWittVariables l)) = ⊤ := by
     refine eq_top_iff.mpr fun y _ => ?_
-    have hMapEq12 := IntermediateField.adjoin_map (F := k) (S := Set.range fun l =>
-        EffectiveAlgebra (indexedWittVariables l)) ValuedField.val
-    rw [← Set.range_comp] at hMapEq12
+    have hAdjoinMap := IntermediateField.adjoin_map (F := k) (S := Set.range fun l => liftW (indexedWittVariables l)) baseField.val
+    rw [← Set.range_comp] at hAdjoinMap
     have hy : (y : FractionRing (MvPowerSeries T F)) ∈
-        (IntermediateField.adjoin k (Set.range fun l => EffectiveAlgebra (indexedWittVariables l))).map ValuedField.val := by
-      rw [hMapEq12]
+        (IntermediateField.adjoin k (Set.range fun l => liftW (indexedWittVariables l))).map baseField.val := by
+      rw [hAdjoinMap]
       exact y.2
     obtain ⟨z, hz, hzy⟩ := hy
     rwa [show z = y from Subtype.ext hzy] at hz
-  obtain ⟨b, hb⟩ := exists_basis_of_dual_derivations T ρ EffectiveAlgebra indexedWittVariables hEvalOutside hDetNe hadj δ hLeOneDivT
+  obtain ⟨b, hb⟩ := exists_basis_of_dual_derivations T ρ liftW indexedWittVariables hEvalOutside hJacDetNe hadj δ hDeltaGen
   refine
-    ⟨{ K := ValuedField, ξ := fun l => EffectiveAlgebra (indexedWittVariables l), o := o, one := ?_, adjoin := hadj, n := Fintype.card T,
-        D := b }, ValuedField.val, (Fintype.equivFin T).symm, rfl, fun l => rfl, fun s y Y hY => ?_⟩
+    ⟨{ K := baseField, ξ := fun l => liftW (indexedWittVariables l), o := o, one := ?_, adjoin := hadj, n := Fintype.card T,
+        D := b }, baseField.val, (Fintype.equivFin T).symm, rfl, fun l => rfl, fun s y Y hY => ?_⟩
   · exact Subtype.ext (by change φ (w (indexedWittVariables o)) = 1; rw [ho, map_one])
   · change incl (b s y) = _
     rw [hb, hδ]

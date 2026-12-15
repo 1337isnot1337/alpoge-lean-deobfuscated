@@ -145,10 +145,10 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
     have := mul_le_mul_of_nonneg_left (hm i) (offset_scale_pos hk).le
     rw [tail_bound_eq_succ_add_offset i.2]
     linarith
-  have hTerm : (∏ a, copyIndex (κ := κ) (φ := Unit) (s := s) p n (P a)) * R ∈ truncatedSpace p (coordinateDepth ι κ Unit n s)
+  have hProdMem : (∏ a, copyIndex (κ := κ) (φ := Unit) (s := s) p n (P a)) * R ∈ truncatedSpace p (coordinateDepth ι κ Unit n s)
       (PrimeCoordinates.PrimeFieldClosure p) N :=
     SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (hScaledFamily i P hP) hR2) (by linarith)
-  refine mem_null_space_join_expressions3 (mem_null_space_iff3.2 ⟨hTerm, hUnitEstimate i _ P (hm i) (fun a => (hP a).1) R hR1⟩)
+  refine mem_null_space_join_expressions3 (mem_null_space_iff3.2 ⟨hProdMem, hUnitEstimate i _ P (hm i) (fun a => (hP a).1) R hR1⟩)
       fun w hw => ?_
   obtain ⟨mappedTerm, hMappedTermMem, rfl⟩ := List.mem_map.1 hw
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hMappedTermMem
@@ -170,7 +170,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
   have hISatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
-  have hAuxBound4 : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ≤ Z₀ :=
+  have hDepthBound : nullSpace3 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ≤ Z₀ :=
       hZEqSup ▸ le_sup_of_le_left le_sup_right
   have hAtomSatisfyingLeZ : nullSpace3 p (coordinateDepth ι κ Unit n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i) + errorThreshold2 k s))) ≤ Z₀ :=
@@ -248,7 +248,7 @@ theorem null_membership_of_aux_estimates : NullMembershipReduction := by
           (by push_cast; linarith))
       rw [null_space_inf_eq_sup] at this
       rw [LinearMap.mulRight_apply, map_mul, mul_assoc]
-      exact sup_le hISatisfyingLeZ hAuxBound4 this
+      exact sup_le hISatisfyingLeZ hDepthBound this
     · rw [hc]
       refine null_pow_mul_le_of_stages (fun a => hInCone k s (a + 1) N) i _ fun j hj => ?_
       rw [← hc, Submodule.mul_le]

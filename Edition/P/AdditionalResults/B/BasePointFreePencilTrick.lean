@@ -32,15 +32,14 @@ private theorem finrank_map_mulLeft_eq {s : F} (hs : s ≠ 0) (V : Submodule k F
 
 private theorem dim_eq_zero_of_le_add_principal {A B : Divisor3 k F} {f : F} (hAB : A ≤ B + principalDivisorOfFunction k f)
     (hB : divisorSpaceDimension B = 0) : divisorSpaceDimension A = 0 := by
-  have hle : divisorSpaceDimension A ≤ divisorSpaceDimension (B + principalDivisorOfFunction k f) :=
-      Submodule.finrank_mono (divisor_space_mono hAB)
+  have hle : divisorSpaceDimension A ≤ divisorSpaceDimension (B + principalDivisorOfFunction k f) := Submodule.finrank_mono (divisor_space_mono hAB)
   rw [dim_add_principal (principal_divisor_mem_span f)] at hle
   omega
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 private theorem inf_mulLeft_maps_eq_map_sub {D D' : Divisor3 k F} {s s' : F} (hs : s ∈ combinedStageValue D')
-    (hs' : s' ∈ combinedStageValue D') (hs0 : s ≠ 0) (hsPos : s' ≠ 0)
-    (hVanish : ∀ P : Place2 k F, P.ord2 s = -D' P ∨ P.ord2 s' = -D' P) :
+    (hs' : s' ∈ combinedStageValue D') (hs0 : s ≠ 0) (hNeZero90 : s' ≠ 0)
+    (hValueEq13 : ∀ P : Place2 k F, P.ord2 s = -D' P ∨ P.ord2 s' = -D' P) :
     (combinedStageValue D).map (LinearMap.mulLeft k s) ⊓ (combinedStageValue D).map (LinearMap.mulLeft k s') =
       (combinedStageValue (D - D')).map (LinearMap.mulLeft k (s * s')) := by
   apply le_antisymm
@@ -53,16 +52,16 @@ private theorem inf_mulLeft_maps_eq_map_sub {D D' : Divisor3 k F} {s s' : F} (hs
       rintro rfl
       simp [hs0, ha0] at hab
     have hba : a / s' = b / s := by
-      rw [div_eq_div_iff hsPos hs0]
+      rw [div_eq_div_iff hNeZero90 hs0]
       linear_combination -hab
     show a / s' ∈ combinedStageValue (D - D')
-    rw [mem_riemann_roch_iff_neg_le_order (div_ne_zero ha0 hsPos)]
+    rw [mem_riemann_roch_iff_neg_le_order (div_ne_zero ha0 hNeZero90)]
     intro P
-    rcases hVanish P with h | h
+    rcases hValueEq13 P with h | h
     · rw [hba, valuation_div_eq_sub P hBNeZero hs0, h, Finsupp.sub_apply]
       have := (mem_riemann_roch_iff_neg_le_order hBNeZero).1 hb P
       linarith
-    · rw [valuation_div_eq_sub P ha0 hsPos, h, Finsupp.sub_apply]
+    · rw [valuation_div_eq_sub P ha0 hNeZero90, h, Finsupp.sub_apply]
       have := (mem_riemann_roch_iff_neg_le_order ha0).1 ha P
       linarith
   · rintro x ⟨c, hc, rfl⟩
@@ -70,20 +69,18 @@ private theorem inf_mulLeft_maps_eq_map_sub {D D' : Divisor3 k F} {s s' : F} (hs
     refine ⟨⟨s' * c, hD ▸ mul_mem_combinedStageValue hs' hc, ?_⟩, ⟨s * c, hD ▸ mul_mem_combinedStageValue hs hc, ?_⟩⟩ <;>
       simp only [LinearMap.mulLeft_apply] <;> ring
 
-theorem space_add_eq_sup_of_base_point_free {W D D' : Divisor3 k F} (hW : IsCanonicalDivisor W) {s s' : F} (hs :
-    s ∈ combinedStageValue D') (hs' : s' ∈ combinedStageValue D')
-    (hs0 : s ≠ 0) (hsPos : s' ≠ 0) (hVanish : ∀ P : Place2 k F, P.ord2 s = -D' P ∨ P.ord2 s' = -D' P)
-    (hEvalZero : divisorSpaceDimension (W - D + D') = 0) :
-    combinedStageValue (D + D') = (combinedStageValue D).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue D).map
-        (LinearMap.mulLeft k s') := by
+theorem space_add_eq_sup_of_base_point_free {W D D' : Divisor3 k F} (hW : IsCanonicalDivisor W) {s s' : F} (hs : s ∈ combinedStageValue D') (hs' : s' ∈ combinedStageValue D')
+    (hs0 : s ≠ 0) (hNeZero90 : s' ≠ 0) (hValueEq13 : ∀ P : Place2 k F, P.ord2 s = -D' P ∨ P.ord2 s' = -D' P)
+    (hDegreeZero3 : divisorSpaceDimension (W - D + D') = 0) :
+    combinedStageValue (D + D') = (combinedStageValue D).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue D).map (LinearMap.mulLeft k s') := by
   have hE : 0 ≤ principalDivisorOfFunction k s + D' := (mem_riemann_roch_iff_effective hs0).1 hs
-  have hDomainAux : divisorSpaceDimension (W - D) = 0 := dim_eq_zero_of_le_add_principal (f := s) (B := W - D + D') (by
+  have hDimZero : divisorSpaceDimension (W - D) = 0 := dim_eq_zero_of_le_add_principal (f := s) (B := W - D + D') (by
     rw [Finsupp.le_def] at hE ⊢
     intro P
     have := hE P
     simp only [Finsupp.coe_add, Finsupp.coe_sub, Pi.add_apply, Pi.sub_apply,
       Finsupp.coe_zero, Pi.zero_apply] at this ⊢
-    linarith) hEvalZero
+    linarith) hDegreeZero3
   have hDimensionZero : divisorSpaceDimension (W - (D + D')) = 0 := dim_eq_zero_of_le_add_principal (f := s * s) (B := W - D + D') (by
     rw [principal_divisor_mul hs0 hs0]
     rw [Finsupp.le_def] at hE ⊢
@@ -91,19 +88,19 @@ theorem space_add_eq_sup_of_base_point_free {W D D' : Divisor3 k F} (hW : IsCano
     have := hE P
     simp only [Finsupp.coe_add, Finsupp.coe_sub, Pi.add_apply, Pi.sub_apply,
       Finsupp.coe_zero, Pi.zero_apply] at this ⊢
-    linarith) hEvalZero
+    linarith) hDegreeZero3
   have r1 := hW (D + D')
   have r2 := hW D
-  have hImageEq2 := hW (D - D')
-  rw [show W - (D - D') = W - D + D' by abel, hEvalZero] at hImageEq2
+  have hW2 := hW (D - D')
+  rw [show W - (D - D') = W - D + D' by abel, hDegreeZero3] at hW2
   rw [hDimensionZero] at r1
-  rw [hDomainAux] at r2
+  rw [hDimZero] at r2
   rw [map_add] at r1
-  rw [map_sub] at hImageEq2
+  rw [map_sub] at hW2
   have hinf := Submodule.finrank_sup_add_finrank_inf_eq ((combinedStageValue D).map (LinearMap.mulLeft k s))
     ((combinedStageValue D).map (LinearMap.mulLeft k s'))
-  rw [inf_mulLeft_maps_eq_map_sub hs hs' hs0 hsPos hVanish, finrank_map_mulLeft_eq (mul_ne_zero hs0 hsPos),
-    finrank_map_mulLeft_eq hs0, finrank_map_mulLeft_eq hsPos] at hinf
+  rw [inf_mulLeft_maps_eq_map_sub hs hs' hs0 hNeZero90 hValueEq13, finrank_map_mulLeft_eq (mul_ne_zero hs0 hNeZero90),
+    finrank_map_mulLeft_eq hs0, finrank_map_mulLeft_eq hNeZero90] at hinf
   have hle : (combinedStageValue D).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue D).map (LinearMap.mulLeft k s') ≤
       combinedStageValue (D + D') := by
     refine sup_le (Submodule.map_le_iff_le_comap.2 fun a ha => ?_)

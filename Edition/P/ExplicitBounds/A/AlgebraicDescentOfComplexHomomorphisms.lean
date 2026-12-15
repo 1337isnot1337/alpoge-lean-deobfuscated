@@ -38,7 +38,7 @@ structure IsCompatibleTorsionModel (A : AbelianVariety4 K) (X : AlgebraicThetaMo
   le : K ≤ M
   ker : π.ker ≤ integerLattice2 _ ∧ ∃ m : ℕ, m ≠ 0 ∧ ∀ l ∈ integerLattice2 _, π (m • l) = 0
   hSurj28 : ∀ P, IsOfFinAddOrder P → P ∈ π.range
-  is_galois_of_algebraic_alg_closed : ∀ (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K), σ.1 = γ.1 → ∀ a a' : RationalCoordinatePair (Fin g),
+  hCompat74 : ∀ (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K), σ.1 = γ.1 → ∀ a a' : RationalCoordinatePair (Fin g),
     σ • π a = π a' → X.Φ γ a = a'
   hAnalytic2 : ∃ j, IsPeriodUniformization A X.Ω j ∧ ∀ a, Points2.mapPoints A e rfl (π a) = j (rationalToRealPair a)
 
@@ -216,13 +216,13 @@ private theorem glue_of_dominant_agreement {W Z S T : Scheme.{0}} [AlgebraicGeom
     (C : W.OpenCover)
     (ρ : ∀ i, C.X i ⟶ Z) {p : Z ⟶ S} [AlgebraicGeometry.IsSeparated p] {q : W ⟶ S}
     (w : ∀ i, ρ i ≫ p = C.f i ≫ q) {ξ : T ⟶ W} [IsDominant ξ] {y : T ⟶ Z} (ζ : ∀ i, T ⟶ C.X i)
-    (hOneLeZ2 : ∀ i, ζ i ≫ C.f i = ξ) (hMulVec8 : ∀ i, ζ i ≫ ρ i = y) :
+    (hInCone4 : ∀ i, ζ i ≫ C.f i = ξ) (hMulVec8 : ∀ i, ζ i ≫ ρ i = y) :
     ∃ G : W ⟶ Z, G ≫ p = q ∧ ∀ i, C.f i ≫ G = ρ i := by
   have hGlueIota := C.ι_glueMorphisms ρ fun P P' => by
     have := isReduced_of_isOpenImmersion (pullback.fst (C.f P) (C.f P') ≫ C.f P)
-    have e := (hOneLeZ2 P).trans (hOneLeZ2 P').symm
+    have e := (hInCone4 P).trans (hInCone4 P').symm
     have : IsDominant (pullback.lift _ _ e ≫ pullback.fst (C.f P) (C.f P') ≫ C.f P) := by
-      rwa [pullback.lift_fst_assoc, hOneLeZ2]
+      rwa [pullback.lift_fst_assoc, hInCone4]
     have := IsDominant.of_comp_of_isOpenImmersion (pullback.lift _ _ e)
       (pullback.fst (C.f P) (C.f P') ≫ C.f P)
     refine ext_of_isDominant_of_isSeparated p ?_ (pullback.lift _ _ e) ?_
@@ -312,7 +312,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
   let φ' := AddMonoidHom.mk' φ fun P Q => map_points_injective_of_fields B e rfl (by
     simp only [hφ, map_add])
   refine ⟨φ', ?_, hφ⟩
-  obtain ⟨i, one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant⟩ := exists_generic_complex_point_orbit (pullback.snd _ _ : geometricBaseChange A ⟶ _) e
+  obtain ⟨i, one_le_I_two, hSecond2, hThird⟩ := exists_generic_complex_point_orbit (pullback.snd _ _ : geometricBaseChange A ⟶ _) e
   obtain ⟨Q, hQ⟩ := exists_local_point_of_base_map rfl one_le_I_two
   have mv : ∀ (σ : RingAut ℂ) R,
     specMap3 (σ : ℂ →+* ℂ) ≫ baseChangePoint e rfl Q = baseChangePoint e rfl R →
@@ -337,7 +337,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
     ⟨specMap3 i ≫ U.fromSpecStalkOfMem _ hU, by
       rw [Category.assoc, Scheme.Opens.fromSpecStalkOfMem_ι]; exact hQ, by
       rw [Category.assoc, ← r1]; exact hy⟩
-  rw [hQ] at alpha_add_three_le_two_pow_I_two one_le_second_constant
+  rw [hQ] at hSecond2 hThird
   let t := U.ι ≫ (pullback.snd _ _ : geometricBaseChange A ⟶ _)
   let r : Over.mk (t ≫ specMap3 (algebraMap F RationalAlgebraicClosure)) ⟶ B.X :=
     Over.homMk ρ (r2.trans (Category.assoc _ _ _).symm)
@@ -357,20 +357,20 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
   let C : (geometricBaseChange A).OpenCover := Scheme.Cover.mkOfCovers (AlgebraicPoints2 A) (fun _ => U)
     (fun P => U.ι ≫ translationByPoint (P - P₀)) (fun x => by
       by_contra c
-      obtain ⟨z, hOneLeZ2, hMulVec8⟩ := nonempty_inter_closedPoints
+      obtain ⟨z, hInCone4, hMulVec8⟩ := nonempty_inter_closedPoints
         (Z := (⋃ P, Set.range (U.ι ≫ translationByPoint (P - P₀)))ᶜ) ⟨x, by simpa using c⟩
         (isOpen_iUnion fun P => IsOpenImmersion.isOpen_range _).isClosed_compl.isLocallyClosed
       obtain ⟨P, hP⟩ := exists_local_point_of_base_map (id_comp_algebraMap K)
         ((pointOfClosedPoint_comp (pullback.snd _ _ : geometricBaseChange A ⟶ _) z hMulVec8).trans
           (specMap_id RationalAlgebraicClosure).symm)
-      refine hOneLeZ2 (Set.mem_iUnion.2 ⟨P, s (IsLocalRing.closedPoint RationalAlgebraicClosure), ?_⟩)
+      refine hInCone4 (Set.mem_iUnion.2 ⟨P, s (IsLocalRing.closedPoint RationalAlgebraicClosure), ?_⟩)
       refine (Scheme.Hom.comp_apply _ _ _).symm.trans ?_
       rw [st, ← hP]
       exact pointOfClosedPoint_apply ..) fun _ => inferInstance
-  choose ζ hOneLeZ2 hMulVec8 using fun P : AlgebraicPoints2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
+  choose ζ hInCone4 hMulVec8 using fun P : AlgebraicPoints2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
       ζ ≫ U.ι ≫ translationByPoint (P - P₀) = baseChangePoint e rfl Q ∧ ζ ≫ (r * constantGeometricPoint t (φ P - R₀)).left =
         (f Q + f (Points2.mapPoints A e rfl P₀) - Points2.mapPoints B e rfl R₀).toSchemeHom by
-    obtain ⟨σ, hσ⟩ := one_le_second_constant (baseChangePoint e rfl Q ≫ translationByPoint (P₀ - P)) inferInstance
+    obtain ⟨σ, hσ⟩ := hThird (baseChangePoint e rfl Q ≫ translationByPoint (P₀ - P)) inferInstance
     refine ⟨specMap3 (σ : ℂ →+* ℂ) ≫ ξ, by
       rw [Category.assoc, reassoc_of% n1, reassoc_of% hσ, translation_comp_eq_id_of_add_eq_zero (by
         abel), Category.comp_id], ?_⟩
@@ -384,10 +384,10 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
     glue_of_dominant_agreement C (fun P => (r * constantGeometricPoint t (φ P - R₀)).left) (p := B.X.hom)
     (q := pullback.snd _ _ ≫ specMap3 (algebraMap F RationalAlgebraicClosure)) (fun P => (Over.w _).trans (by
       change (U.ι ≫ _) ≫ _ = (U.ι ≫ translationByPoint _) ≫ _
-      rw [Category.assoc, Category.assoc, translation_comp_snd_assoc])) ζ hOneLeZ2 hMulVec8
-  refine ⟨G, g1, fun P q hFirstProduct hSecondProduct => ?_⟩
-  obtain rfl : q = s ≫ U.ι ≫ translationByPoint (P - P₀) := (pullback.hom_ext (by rw [hFirstProduct, quotient_local_point_fst])
-    (by rw [hSecondProduct, quotient_local_point_snd, specMap_id])).trans (st P).symm
+      rw [Category.assoc, Category.assoc, translation_comp_snd_assoc])) ζ hInCone4 hMulVec8
+  refine ⟨G, g1, fun P q hFirst hSecond => ?_⟩
+  obtain rfl : q = s ≫ U.ι ≫ translationByPoint (P - P₀) := (pullback.hom_ext (by rw [hFirst, quotient_local_point_fst])
+    (by rw [hSecond, quotient_local_point_snd, specMap_id])).trans (st P).symm
   refine Eq.trans ?_ ((Category.assoc _ _ _).trans (congrArg (s ≫ ·) (g2 P))).symm
   refine Eq.trans ?_ (eval_mul_constant_point hs (id_comp_algebraMap F) r
     (Q := R₀) rfl _).symm
@@ -424,10 +424,10 @@ theorem algebraic_hom_eq_zero_of_torsion {φ : AlgebraicPoints2 A →+ Algebraic
   obtain ⟨a⟩ := uniformization_chart_exists K A
   obtain ⟨b⟩ := uniformization_chart_exists F B
   obtain ⟨u, hu⟩ := a.exp (e.comp (algebraMap K RationalAlgebraicClosure))
-  obtain ⟨v, hWitness⟩ := b.exp (e.comp (algebraMap F RationalAlgebraicClosure))
-  obtain ⟨J, hIndexJ⟩ := exists_algebraic_matrix_lift k a b
-  replace hIndexJ := hIndexJ e _ _ rfl rfl u v hu hWitness
-  have d := (uniformization_kernel_is_lattice _ _ _ _ _ _ hWitness).1
+  obtain ⟨v, hExp⟩ := b.exp (e.comp (algebraMap F RationalAlgebraicClosure))
+  obtain ⟨J, hJ⟩ := exists_algebraic_matrix_lift k a b
+  replace hJ := hJ e _ _ rfl rfl u v hu hExp
+  have d := (uniformization_kernel_is_lattice _ _ _ _ _ _ hExp).1
   have l := linear_map_eq_zero_of_kills_torsion (uniformization_kernel_is_lattice _ _ _ _ _ _ hu).2 (u' := v)
     (inf_principal_eq_bot.1 (discreteTopology_subtype_iff.1 d 0 v.ker.zero_mem))
     (L := (J.map e).mulVecLin) fun x q => by
@@ -435,12 +435,12 @@ theorem algebraic_hom_eq_zero_of_torsion {φ : AlgebraicPoints2 A →+ Algebraic
       obtain ⟨P, hP⟩ :=
         complex_torsion_lifts_to_geometric
         (algebraically_closed_torsion_of_geom geometric_division_and_torsion) rfl m₀.ne' q
-      rw [mulVecLin_apply, ← hIndexJ, ← hP, extended_hom_on_geometric_points, z P, map_zero]
+      rw [mulVecLin_apply, ← hJ, ← hP, extended_hom_on_geometric_points, z P, map_zero]
       refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, m₀, map_points_injective_of_fields A e rfl ?_⟩
       rw [map_nsmul, hP, q, map_zero]
   refine AddMonoidHom.ext fun P => map_points_injective_of_fields B e rfl ?_
   obtain ⟨x, hx⟩ := hu.surj (Points2.mapPoints A e rfl P)
-  rw [← extended_hom_on_geometric_points k rfl rfl, ← hx, hIndexJ, ← mulVecLin_apply, l]
+  rw [← extended_hom_on_geometric_points k rfl rfl, ← hx, hJ, ← mulVecLin_apply, l]
   simp
 
 end ArithBounds.AbelianVariety2.Abelian2

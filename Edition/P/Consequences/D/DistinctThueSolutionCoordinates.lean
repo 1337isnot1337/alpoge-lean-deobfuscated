@@ -31,7 +31,7 @@ theorem exists_nonzero_eval_of_degree_lt_card {S : Set ℚ} {N : ℕ} (hS : (N :
   have hp0 : p ≠ 0 := by
     rw [hp, Ne, map_eq_zero_iff _ (MvPolynomial.uniqueAlgEquiv ℚ Unit).injective]
     exact hP
-  have hDegBound : p.natDegree ≤ N := by
+  have hNatDegLe2 : p.natDegree ≤ N := by
     rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
     rw [hp, MvPolynomial.coeff_uniqueAlgEquiv]
@@ -41,7 +41,7 @@ theorem exists_nonzero_eval_of_degree_lt_card {S : Set ℚ} {N : ℕ} (hS : (N :
   have hle := encard_le_degree_of_eval_eq_zero hp0 fun x hx => by
     rw [hp, Polynomial.eval, MvPolynomial.eval₂_const_uniqueAlgEquiv]
     exact h x hx
-  exact absurd (hS.trans_le (hle.trans (by exact_mod_cast hDegBound))) (lt_irrefl _)
+  exact absurd (hS.trans_le (hle.trans (by exact_mod_cast hNatDegLe2))) (lt_irrefl _)
 
 private lemma coeff_smul_sub_X_mul_derivative {R : Type} [CommRing R] (n : ℕ) (φ : R[X]) (i : ℕ) :
     (n • φ - X * derivative φ).coeff i = ((n : R) - i) * φ.coeff i := by
@@ -84,9 +84,9 @@ private lemma thue_fixed_first_encard_le {n : ℕ} (hn : 2 ≤ n) {φ : ℤ[X]} 
   set phiRat := φ.map (Int.castRingHom ℚ) with hPhiComp
   have haq : (a : ℚ) ≠ 0 := by exact_mod_cast ha
   have hIndexWeightEq : phiRat.natDegree ≤ n := by rcases hφ.2 with h | h <;> omega
-  have hNatDegLe : (reflect n phiRat).natDegree ≤ n := natDegree_reflect_le.trans (max_le le_rfl hIndexWeightEq)
+  have hReflectDegLe : (reflect n phiRat).natDegree ≤ n := natDegree_reflect_le.trans (max_le le_rfl hIndexWeightEq)
   set R := reflect n phiRat - C ((m : ℚ) / (a : ℚ) ^ n) with hR
-  have hDegR : R.natDegree ≤ n := (natDegree_sub_le _ _).trans (max_le hNatDegLe (by simp))
+  have hRDegLe : R.natDegree ≤ n := (natDegree_sub_le _ _).trans (max_le hReflectDegLe (by simp))
   have hRNeZero : R ≠ 0 := by
     intro h0
     obtain ⟨j, hj, hc⟩ := exists_nonzero_coeff_below_degree hn hφ
@@ -99,19 +99,19 @@ private lemma thue_fixed_first_encard_le {n : ℕ} (hn : 2 ≤ n) {φ : ℤ[X]} 
     intro p hp q hq hpq
     have h2 : (p.2 : ℚ) = q.2 := by simpa [div_left_inj' haq] using hpq
     exact Prod.ext ((hU p hp).2.trans (hU q hq).2.symm) (by exact_mod_cast h2)
-  have hRoot5 : ∀ x ∈ (fun p : ℤ × ℤ => (p.2 : ℚ) / a) '' U, R.eval x = 0 := by
+  have hEvalZeroOnImage : ∀ x ∈ (fun p : ℤ × ℤ => (p.2 : ℚ) / a) '' U, R.eval x = 0 := by
     rintro _ ⟨p, hp, rfl⟩
     obtain ⟨hWitness, hpa⟩ := hU p hp
     have h1 : homogeneousEval n phiRat (p.1 : ℚ) (p.2 : ℚ) = m := by
       simpa [hWitness] using homogeneous_eval_map (Int.castRingHom ℚ) n φ p.1 p.2
     have h2 : (a : ℚ) ^ n * (reflect n phiRat).eval ((p.2 : ℚ) / a) = m := by
-      rw [← homogeneousEval_eq_pow_mul_eval hNatDegLe _ haq, homogeneous_eval_reflect, ← hpa]
+      rw [← homogeneousEval_eq_pow_mul_eval hReflectDegLe _ haq, homogeneous_eval_reflect, ← hpa]
       exact h1
     rw [hR, eval_sub, eval_C, sub_eq_zero, eq_div_iff (pow_ne_zero _ haq)]
     linear_combination h2
   calc U.encard = ((fun p : ℤ × ℤ => (p.2 : ℚ) / a) '' U).encard := hinj.encard_image.symm
-    _ ≤ R.natDegree := encard_le_degree_of_eval_eq_zero hRNeZero hRoot5
-    _ ≤ n := by exact_mod_cast hDegR
+    _ ≤ R.natDegree := encard_le_degree_of_eval_eq_zero hRNeZero hEvalZeroOnImage
+    _ ≤ n := by exact_mod_cast hRDegLe
 
 theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
     (hφ : IsSquarefreeBinaryForm n (φ.map (Int.castRingHom ℚ))) {m : ℤ} {T : Set (ℤ × ℤ)}
@@ -124,10 +124,10 @@ theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
   by_contra hlt
   rw [not_lt] at hlt
   set phiRat := φ.map (Int.castRingHom ℚ) with hPhiComp
-  have hqAux : phiRat.natDegree ≤ n := by rcases hφ.2 with h | h <;> omega
+  have hPhiDegLe : phiRat.natDegree ≤ n := by rcases hφ.2 with h | h <;> omega
   have hd : φ.natDegree ≤ n := by
-    rwa [hPhiComp, natDegree_map_eq_of_injective (Int.castRingHom ℚ).injective_int] at hqAux
-  have hOneLeZ : {p ∈ T | p.1 = 0}.encard ≤ 2 := by
+    rwa [hPhiComp, natDegree_map_eq_of_injective (Int.castRingHom ℚ).injective_int] at hPhiDegLe
+  have hZeroFstCard : {p ∈ T | p.1 = 0}.encard ≤ 2 := by
     calc _ ≤ ({((0 : ℤ), (1 : ℤ)), (0, -1)} : Set (ℤ × ℤ)).encard := by
           apply Set.encard_le_encard
           rintro p ⟨hp, h0⟩
@@ -147,12 +147,12 @@ theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
           · exact Or.inl (Prod.ext h h0)
           · exact Or.inr (Prod.ext h h0)
       _ = 2 := Set.encard_pair (by decide)
-  set errorSubspace := {p ∈ T | p.2 ≠ 0 ∧ homogeneousEval (n - 1) eulerPoly p.1 p.2 = 0} with hCountable
-  have hErrCard : errorSubspace.encard ≤ ((2 * n : ℕ) : ℕ∞) := by
-    set algHomRestrict := eulerPoly.map (Int.castRingHom ℚ) with hPsiLift2
-    have hPsiSmooth4 : algHomRestrict.natDegree ≤ n - 1 :=
+  set rootPairs := {p ∈ T | p.2 ≠ 0 ∧ homogeneousEval (n - 1) eulerPoly p.1 p.2 = 0} with hCountable
+  have hErrCard : rootPairs.encard ≤ ((2 * n : ℕ) : ℕ∞) := by
+    set eulerPolyRat := eulerPoly.map (Int.castRingHom ℚ) with hPsiLift2
+    have hEulerRatDeg : eulerPolyRat.natDegree ≤ n - 1 :=
       natDegree_map_le.trans (natDegree_euler_combination_le hd)
-    have hPsiNonneg : algHomRestrict ≠ 0 := by
+    have hEulerRatNe : eulerPolyRat ≠ 0 := by
       intro h0
       obtain ⟨j, hj, hc⟩ := exists_nonzero_coeff_below_degree (by omega) hφ
       have h1 := congrArg (fun q => q.coeff j) h0
@@ -166,22 +166,22 @@ theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
       · simp [h]
     by_contra hB
     rw [not_le] at hB
-    have hB' : ((2 * (n - 1) + 2 : ℕ) : ℕ∞) < errorSubspace.encard := by
+    have hB' : ((2 * (n - 1) + 2 : ℕ) : ℕ∞) < rootPairs.encard := by
       rwa [show 2 * (n - 1) + 2 = 2 * n by omega]
     have key := encard_ratios_lower_bound (fun p hp => (hT p hp.1).2) hB'
-    refine absurd (key.trans_le ((encard_le_degree_of_eval_eq_zero hPsiNonneg ?_).trans
-      (by exact_mod_cast hPsiSmooth4))) (lt_irrefl _)
-    rintro _ ⟨_, ⟨p, ⟨⟨-, hp2, hvAux6⟩, -⟩, rfl⟩, rfl⟩
+    refine absurd (key.trans_le ((encard_le_degree_of_eval_eq_zero hEulerRatNe ?_).trans
+      (by exact_mod_cast hEulerRatDeg))) (lt_irrefl _)
+    rintro _ ⟨_, ⟨p, ⟨⟨-, hp2, hpRoot⟩, -⟩, rfl⟩, rfl⟩
     have hy : (p.2 : ℚ) ≠ 0 := by exact_mod_cast hp2
-    have h1 : homogeneousEval (n - 1) algHomRestrict (p.1 : ℚ) (p.2 : ℚ) = 0 := by
-      simpa [hvAux6] using homogeneous_eval_map (Int.castRingHom ℚ) (n - 1) eulerPoly p.1 p.2
-    rw [homogeneousEval_eq_pow_mul_eval hPsiSmooth4 _ hy] at h1
+    have h1 : homogeneousEval (n - 1) eulerPolyRat (p.1 : ℚ) (p.2 : ℚ) = 0 := by
+      simpa [hpRoot] using homogeneous_eval_map (Int.castRingHom ℚ) (n - 1) eulerPoly p.1 p.2
+    rw [homogeneousEval_eq_pow_mul_eval hEulerRatDeg _ hy] at h1
     exact (mul_eq_zero.mp h1).resolve_left (pow_ne_zero _ hy)
-  have hGLe : G.encard ≤ ((n * N : ℕ) : ℕ∞) := by
-    have hSuppFinite : (Prod.fst '' G).Finite := Set.finite_of_encard_le_coe hlt
-    set t := hSuppFinite.toFinset with ht
+  have hGCard : G.encard ≤ ((n * N : ℕ) : ℕ∞) := by
+    have hFstFinite : (Prod.fst '' G).Finite := Set.finite_of_encard_le_coe hlt
+    set t := hFstFinite.toFinset with ht
     have htc : t.card ≤ N := by
-      rw [hSuppFinite.encard_eq_coe_toFinset_card] at hlt
+      rw [hFstFinite.encard_eq_coe_toFinset_card] at hlt
       exact_mod_cast hlt
     have hsub : G ⊆ ⋃ a ∈ t, {p ∈ G | p.1 = a} := by
       intro p hp
@@ -198,7 +198,7 @@ theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
       _ ≤ ((n * N : ℕ) : ℕ∞) := by
           rw [mul_comm]
           exact_mod_cast Nat.mul_le_mul_left n htc
-  have hcover : T ⊆ {p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ errorSubspace ∪ G := by
+  have hcover : T ⊆ {p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ rootPairs ∪ G := by
     intro p hp
     by_cases h2 : p.2 = 0
     · exact Or.inl (Or.inl (Or.inr ⟨hp, h2⟩))
@@ -207,19 +207,19 @@ theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}
     by_cases hWitness : homogeneousEval (n - 1) eulerPoly p.1 p.2 = 0
     · exact Or.inl (Or.inr ⟨hp, h2, hWitness⟩)
     · exact Or.inr ⟨hp, h1, h2, hWitness⟩
-  have hTLe3 : T.encard ≤ ((n * N + 2 * n + 4 : ℕ) : ℕ∞) := by
-    calc T.encard ≤ ({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ errorSubspace ∪ G).encard := Set.encard_le_encard hcover
-      _ ≤ ({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ errorSubspace).encard + G.encard := Set.encard_union_le _ _
-      _ ≤ (({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0}).encard + errorSubspace.encard) + G.encard := by
+  have hTCard : T.encard ≤ ((n * N + 2 * n + 4 : ℕ) : ℕ∞) := by
+    calc T.encard ≤ ({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ rootPairs ∪ G).encard := Set.encard_le_encard hcover
+      _ ≤ ({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0} ∪ rootPairs).encard + G.encard := Set.encard_union_le _ _
+      _ ≤ (({p ∈ T | p.1 = 0} ∪ {p ∈ T | p.2 = 0}).encard + rootPairs.encard) + G.encard := by
           gcongr
           exact Set.encard_union_le _ _
-      _ ≤ (({p ∈ T | p.1 = 0}.encard + {p ∈ T | p.2 = 0}.encard) + errorSubspace.encard) + G.encard := by
+      _ ≤ (({p ∈ T | p.1 = 0}.encard + {p ∈ T | p.2 = 0}.encard) + rootPairs.encard) + G.encard := by
           gcongr
           exact Set.encard_union_le _ _
       _ ≤ ((2 + 2) + ((2 * n : ℕ) : ℕ∞)) + ((n * N : ℕ) : ℕ∞) := by gcongr
       _ = ((n * N + 2 * n + 4 : ℕ) : ℕ∞) := by
           push_cast
           ring
-  exact absurd (hN.trans_le hTLe3) (lt_irrefl _)
+  exact absurd (hN.trans_le hTCard) (lt_irrefl _)
 
 end ArithmeticResults.Integral

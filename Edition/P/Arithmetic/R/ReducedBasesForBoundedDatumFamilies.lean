@@ -32,7 +32,7 @@ private theorem IsReducedBasis.mono_bound {F K : Type} [Field F] [NumberField F]
     obtain ⟨N₀, h0, hle, hs⟩ := h.index
     exact ⟨N₀, h0, hle.trans hQ, hs⟩
   norm_le := h.norm_le
-  abs_le_inv_diag_add v c a := (h.abs_le_inv_diag_add v c a).trans (mul_le_mul_of_nonneg_right hQ (hN v _))
+  coordBound2 v c a := (h.coordBound2 v c a).trans (mul_le_mul_of_nonneg_right hQ (hN v _))
 
 theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses) (V : BoundedDatumFamily s d Ω) :
     ∃ W : ReducedBasisFamily hT s d Ω, W.toBoundedDatumFamily = V := by
@@ -44,7 +44,7 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
     ⟨_, _, (V.C o).localCharts _, (V.C o).localCharts _, (V.C o).covers⟩
   have hdisc : ∀ o, (1 : ℝ) ≤ ((discr (V.X o).F).natAbs : ℝ) := fun o => by
     exact_mod_cast Int.natAbs_pos.2 (discr_ne_zero (V.X o).F)
-  have hlog : ∀ o, Real.log ((discr (V.X o).F).natAbs : ℝ) ≤ 1 * max 1 (V.J o) := fun o => by
+  have hLogDiscrLe : ∀ o, Real.log ((discr (V.X o).F).natAbs : ℝ) ≤ 1 * max 1 (V.J o) := fun o => by
     have h1 := (V.X o).log_discriminant_le_size
     have h2 := V.size_le o
     simp only [ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant] at h1
@@ -61,7 +61,7 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
     have hk := Finset.mem_Icc.1 k.2
     obtain ⟨b, hb, hbo⟩ := exists_bounded_section_basis hg V.weight_four_span_and_bound hcov (k := k.1) (by omega)
     obtain ⟨c, hc⟩ := FrameSystem.exists_uniform_reduced_lattice_bases (weightSpaceDimension s.σ.g k.1) d
-    have hNormComparison : s.σ.chartDegree2 * s.β.d * (k.1 * s.degreeSquaredAddRank) ≤ s.nodeErrorBound := by
+    have hDegBound : s.σ.chartDegree2 * s.β.d * (k.1 * s.degreeSquaredAddRank) ≤ s.nodeErrorBound := by
       have hk' : k.1 ≤ 8 * s.σ.chartDegree2 + 2 := by
         unfold RectangleRepresentation.chartDegree2
         omega
@@ -75,8 +75,8 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
           rw [mul_assoc]
           exact Nat.le_mul_of_pos_left _ hF
     obtain ⟨f, lam, P, -, C, -, h⟩ := hc s.LineIndex _ _ s.nodeErrorBound k.1 Ω (fun o => (V.X o).F)
-      (fun o => (V.X o).K) V.J (fun o => (V.C o).selectedLineFrames hT) (fun o => (V.X o).indexedComponent k.1) (fun o a => b a o) 1 hNormComparison
-      (fun o => (V.X o).finrank_eq) hlog (fun o => (V.C o).pluricanonical_frame_bounds hT k.1) (fun o => (hbo o).1)
+      (fun o => (V.X o).K) V.J (fun o => (V.C o).selectedLineFrames hT) (fun o => (V.X o).indexedComponent k.1) (fun o a => b a o) 1 hDegBound
+      (fun o => (V.X o).finrank_eq) hLogDiscrLe (fun o => (V.C o).pluricanonical_frame_bounds hT k.1) (fun o => (hbo o).1)
       (fun o => (hbo o).2) fun c₀ γ _ i => V.trace_prod_triv_coeff_mem hT c₀ hb γ i
     refine ⟨c, f, lam, C, fun a => ⟨fun o => ?_, ?_⟩, fun o => ⟨(h o).1, fun a => ?_⟩⟩
     · rw [← (h o).1.span_eq]
@@ -87,7 +87,7 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
       simp [Finset.sum_apply, smul_div_assoc]
     · obtain ⟨h1, h2⟩ := (h o).2.2 a
       exact ⟨h1, by rwa [max_eq_right (V.one_le_bound3 o)] at h2⟩
-  choose c f lam C hBounded3 hAux using key
+  choose c f lam C hBounded3 hSpec90 using key
   refine ⟨{ toBoundedDatumFamily := V
             f := fun o i => f i.1 o i.2
             lam := fun o i => lam i.1 o i.2
@@ -95,13 +95,13 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
             patchState := ∑ k, |C k|
             reduced := fun o k => ?_
             bounded := fun i => hBounded3 i.1 i.2
-            coeffMem2 := fun o i => ((hAux i.1 o).2 i.2).1
+            coeffMem2 := fun o i => ((hSpec90 i.1 o).2 i.2).1
             valuePos := fun o i => ?_ }, rfl⟩
   · have hle : c k ≤ ∑ k, c k := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
-    refine (hAux k o).1.mono_bound ?_ fun v x => FrameSystem.norm_nonneg2 x
+    refine (hSpec90 k o).1.mono_bound ?_ fun v x => FrameSystem.norm_nonneg2 x
     exact mul_le_mul (by exact_mod_cast hle) (pow_le_pow_right₀ (hdisc o) hle) (by positivity) (by positivity)
   · have hC : C i.1 ≤ ∑ k, |C k| :=
       (le_abs_self _).trans (Finset.single_le_sum (fun k _ => abs_nonneg (C k)) (Finset.mem_univ i.1))
-    exact ((hAux i.1 o).2 i.2).2.trans (mul_le_mul_of_nonneg_right hC (zero_le_one.trans (V.one_le_bound3 o)))
+    exact ((hSpec90 i.1 o).2 i.2).2.trans (mul_le_mul_of_nonneg_right hC (zero_le_one.trans (V.one_le_bound3 o)))
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -9,8 +9,7 @@ import P.Vojta.W.WittUnitRescalingByGeometricSeries
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-    ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
+open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
@@ -108,8 +107,7 @@ lemma X_mem_weight_filtration_neg {p m : ℕ} {ζ μ K : Type} [Field K] (v : Co
   · simp at ha
 
 lemma witt_variable_degree_bound {p : ℕ} {m : ℕ} {ζ μ K : Type} [Field K] (k : μ) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ =>
-        m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ => m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dite_eq_left (Nat.lt_succ_of_le hj)]
   have := X_mem_weight_filtration_neg (p := p) (ζ := ζ) (K := K)
@@ -295,12 +293,12 @@ lemma cleared_evaluation_coeff_mem {p : ℕ} [Fact p.Prime] {m : ℕ} {K ι κ :
       exact (hu1 _).add h
     · simp only [unitPerturbationFamily, Sum.elim_inr]
       refine WittAuxiliary.HasWittDegreeBound.teichmuller2 ?_
-      have hPos12 : (univ (.inl (.inr l))).coeff 0 ∈ wittWeightAtMost2 p (fun _ : ζ => m + 1) K 1 := by
+      have hCoeffZeroMem : (univ (.inl (.inr l))).coeff 0 ∈ wittWeightAtMost2 p (fun _ : ζ => m + 1) K 1 := by
         have := witt_variables_coeff_mem_weight_bound (p := p) (K := K) (m := m) (Sum.inl (Sum.inr l) : ζ) 0
           (Nat.zero_le m)
         simp only [pow_zero, Nat.cast_one] at this
         exact this
-      have ht : C ((univ (.inl (.inr l))).coeff 0) ∈ Φ.F 1 := C_mem_weight_filtration hPos12
+      have ht : C ((univ (.inl (.inr l))).coeff 0) ∈ Φ.F 1 := C_mem_weight_filtration hCoeffZeroMem
       have hs : ∑ i ∈ Finset.range (b + 1), (-zerothVariable m (some l)) ^ i ∈ Φ.F 0 :=
         AddSubgroup.sum_mem _ fun i _ => pow_mem_filtration_zero _ (AddSubgroup.neg_mem _ (zerothVariable_mem_filtration_zero _)) i
       simpa [scaledGeometricSeries] using Φ.mul ht hs
@@ -342,7 +340,7 @@ lemma cleared_evaluation_coeff_mem {p : ℕ} [Fact p.Prime] {m : ℕ} {K ι κ :
   have hPowPos7 : (0 : ℝ) < (p : ℝ) ^ m := by
     have := (Fact.out : p.Prime).pos; positivity
   change indexWeight p 1 a ≤ ((k + θ + 1 : ℕ) : ℝ)
-  have hFirst : (wittWeight2 p a : ℝ) ≤ k * (p : ℝ) ^ m + wittWeight2 p J := by exact_mod_cast h1
+  have hWeightLe : (wittWeight2 p a : ℝ) ≤ k * (p : ℝ) ^ m + wittWeight2 p J := by exact_mod_cast h1
   have hJ' : (wittWeight2 p J : ℝ) ≤ (θ + 1) * (p : ℝ) ^ m := by exact_mod_cast hIndexJ.le
   have : indexWeight p 1 a * (p : ℝ) ^ m ≤ ((k + θ + 1 : ℕ) : ℝ) * (p : ℝ) ^ m := by
     push_cast; nlinarith
@@ -354,9 +352,9 @@ lemma pPowWeight_le_index {p : ℕ} {m Γ : ℕ} {μ : Type} (hΓ : 2 * m + 2 �
   simp only [Finsupp.weight_apply, Finsupp.sum]
   refine Finset.sum_le_sum fun v _ => ?_
   simp only [smul_eq_mul]
-  have hWitness := v.2
+  have hV := v.2
   refine Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ ?_)
-  simp at hWitness; omega
+  simp at hV; omega
 
 lemma index_add_single_zeroth {p : ℕ} {m Γ : ℕ} {ι : Type} (J : WittMultiIndex fun _ : Option ι => m + 1)
     (n : ℕ) : index p m Γ (J + Finsupp.single (firstWittIdx m none) n) = index p m Γ J + n * Γ := by
@@ -365,10 +363,10 @@ lemma index_add_single_zeroth {p : ℕ} {m Γ : ℕ} {ι : Type} (J : WittMultiI
   erw [Finsupp.weight_single]
   simp [firstWittIdx, mul_comm]
 
-lemma pow_mem_evaluatedFiltration3 (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type} [Field K]
+lemma pow_mem_evaluatedFiltration3 (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type} [Field K]
     [CharP K p] [CommRing S] [Algebra K S] (n : ℕ) (w : η → WittVector p S) {a : S} {d : ℝ}
     (ha : a ∈ evalSpace p K n w d) (e : ℕ) : a ^ e ∈ evalSpace p K n w (e * d) := by
-  obtain ⟨_, h1, hmul, -⟩ := hSL p K n η S w
+  obtain ⟨_, h1, hmul, -⟩ := hAssume2 p K n η S w
   induction e with
   | zero => simpa using h1
   | succ e ih =>
@@ -377,19 +375,19 @@ lemma pow_mem_evaluatedFiltration3 (hSL : PeriodRepresentation.weightedSpanLawsS
     convert this using 2
     push_cast; ring
 
-lemma intCast_mem_evaluatedFiltration_zero (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
+lemma intCast_mem_evaluatedFiltration_zero (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (m : ℕ) (w : η → WittVector p S) (z : ℤ) :
     (z : S) ∈ evalSpace p K (m + 1) w 0 := by
-  obtain ⟨-, -, -, -, hint, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨-, -, -, -, hint, -⟩ := hAssume2 p K (m + 1) η S w
   have := hint z 0 (Nat.succ_pos m)
   rw [← WittVector.constantCoeff_apply, map_intCast] at this
   simpa using this
 
-lemma coeff_zero_pow_mem_evaluated_filtration (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
+lemma coeff_zero_pow_mem_evaluated_filtration (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (m c : ℕ) (w : η → WittVector p S)
     {a : WittVector p S} (ha : WittWeightBound p K (m + 1) w c a) :
     a.coeff 0 ^ p ^ m ∈ evalSpace p K (m + 1) w c := by
-  have h := pow_mem_evaluatedFiltration3 hSL (m + 1) w (ha 0 (Nat.succ_pos m)) (p ^ m)
+  have h := pow_mem_evaluatedFiltration3 hAssume2 (m + 1) w (ha 0 (Nat.succ_pos m)) (p ^ m)
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   convert h using 2
   push_cast

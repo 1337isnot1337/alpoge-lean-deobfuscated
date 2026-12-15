@@ -34,9 +34,9 @@ theorem IsSeparatingPlaneChart.scaled_derivative_eq_one_iff_good (h : IsSeparati
   simp only [Finsupp.smul_apply, natCast_zsmul]
 
 theorem IsSeparatingPlaneChart.resultant_cofactor_coprime (h : IsSeparatingPlaneChart A s G) (h' : IsSeparatingPlaneChart A s' G') (hn : G.natDegree = n)
-    (hAgreeUpper : ∀ P : Place2 k L, (P.1 (chartX s) ≤ 1 ∧ P.1 (aeval (chartX s) (derivativeResultant2 n G)) = 1) ∨
+    (hGoodRed3 : ∀ P : Place2 k L, (P.1 (chartX s) ≤ 1 ∧ P.1 (aeval (chartX s) (derivativeResultant2 n G)) = 1) ∨
       IsRegularChartAt (chartX s') (chartY s') G' P) {N : k[X][Y]} (hN : N.natDegree ≤ n)
-    (hVal2 : scaledPlaneDerivative s' G' / s 0 ^ n * aevalAeval (chartX s) (chartY s) (derivative G) =
+    (hNorm15 : scaledPlaneDerivative s' G' / s 0 ^ n * aevalAeval (chartX s) (chartY s) (derivative G) =
       aevalAeval (chartX s) (chartY s) N) {c : k[X]} (hc : c * derivativeResultant2 n G = resultant G N n n) :
     c ≠ 0 ∧ c.natDegree = n * n ∧ IsCoprime c (derivativeResultant2 n G) := by
   set x := chartX s
@@ -55,13 +55,13 @@ theorem IsSeparatingPlaneChart.resultant_cofactor_coprime (h : IsSeparatingPlane
   have e2 := hG.aeval_resultant_eq_norm N hN
   rw [hn] at e1 e2
   have hnorm : Algebra.norm k⟮x⟯ u = aeval (AdjoinSimple.gen k x) c := by
-    have e := congrArg (Algebra.norm k⟮x⟯) hVal2
+    have e := congrArg (Algebra.norm k⟮x⟯) hNorm15
     rw [map_mul, ← e2, ← hc, map_mul, derivativeResultant2, e1] at e
     exact (mul_right_cancel₀ (Algebra.norm_ne_zero_iff.2 hgy) e)
-  have hUpperEstimate : ∀ Q : Place2 k L, 1 < Q.1 x → Q.1 u = Q.1 x ^ n := by
+  have hAbsPow : ∀ Q : Place2 k L, 1 < Q.1 x → Q.1 u = Q.1 x ^ n := by
     intro Q hQ
-    have hGood := (hAgreeUpper Q).resolve_left fun hh => absurd hh.1 (not_le.2 hQ)
-    have hex := (h'.nonvanishing_iff_good_reduction Q).2 hGood
+    have hReduction57 := (hGoodRed3 Q).resolve_left fun hh => absurd hh.1 (not_le.2 hQ)
+    have hex := (h'.nonvanishing_iff_good_reduction Q).2 hReduction57
     have hs0 : ¬ AttainsDivisorBound A (s 0) Q := fun hh => absurd ((h.valuation_le_one_iff_nonvanishing Q).2 hh) (not_le.2 hQ)
     have hs1 := (h.free Q).resolve_left hs0
     have hex' : Q.1 (scaledPlaneDerivative s' G') = WithZero.exp (A Q) ^ n := by
@@ -69,9 +69,9 @@ theorem IsSeparatingPlaneChart.resultant_cofactor_coprime (h : IsSeparatingPlane
       exact hex
     rw [AttainsDivisorBound] at hs1
     simp only [u, x, chartX, map_div₀, map_pow, hex', hs1, div_pow]
-  obtain ⟨hc0, hdeg⟩ := norm_poly_degree_of_pole_growth hsep hnorm hUpperEstimate
-  rw [← hG.natDegree_eq, hn] at hdeg
-  refine ⟨hc0, hdeg, ?_⟩
+  obtain ⟨hc0, hDeg⟩ := norm_poly_degree_of_pole_growth hsep hnorm hAbsPow
+  rw [← hG.natDegree_eq, hn] at hDeg
+  refine ⟨hc0, hDeg, ?_⟩
   refine (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed k k c (derivativeResultant2 n G)).2 fun a => ?_
   simp only [coe_aeval_eq_eval]
   by_contra hcon
@@ -88,13 +88,13 @@ theorem IsSeparatingPlaneChart.resultant_cofactor_coprime (h : IsSeparatingPlane
   obtain ⟨q, hq⟩ := dvd_iff_isRoot.2 (hda : (derivativeResultant2 n G).IsRoot a)
   have hq' : aeval x (derivativeResultant2 n G) = (x - algebraMap k L a) * aeval x q := by
     simpa using congrArg (aeval x) hq
-  have hqLower : Q.1 (aeval x q) ≤ 1 := by
+  have hAbsLe : Q.1 (aeval x q) ≤ 1 := by
     simpa using valuation_aevalAeval_le_one Q hxQ
       (valuation_root_le_one_of_monic Q hG.monic hG.aeval_eq_zero hxQ) (C q)
-  have hDvd2 : Q.1 (aeval x (derivativeResultant2 n G)) < 1 := by
+  have hAbsLt : Q.1 (aeval x (derivativeResultant2 n G)) < 1 := by
     rw [hq', map_mul]
-    exact (mul_le_of_le_one_right' hqLower).trans_lt hQ
-  have hGood := (hAgreeUpper Q).resolve_left fun hh => (hh.2 ▸ hDvd2).ne rfl
-  exact (h.scaled_derivative_eq_one_iff_good h' hn hxQ).2 hGood
+    exact (mul_le_of_le_one_right' hAbsLe).trans_lt hQ
+  have hReduction57 := (hGoodRed3 Q).resolve_left fun hh => (hh.2 ▸ hAbsLt).ne rfl
+  exact (h.scaled_derivative_eq_one_iff_good h' hn hxQ).2 hReduction57
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -113,84 +113,84 @@ private lemma fiveTermPoly_coeff_abs_le (i : ℕ) : |fiveTermPoly.coeff i| ≤ (
   split_ifs <;> first | omega | norm_num
 
 private lemma powerful_progression_max_le {K : ℝ}
-    (hCastEq : ∀ a b : ℤ, IsCoprime a b → b * homogenizedEval2 fiveTermPoly a b ≠ 0 →
+    (hFiveTermLowerBound : ∀ a b : ℤ, IsCoprime a b → b * homogenizedEval2 fiveTermPoly a b ≠ 0 →
       max |(a : ℝ)| |(b : ℝ)| ^ ((fiveTermPoly.natDegree : ℝ) - 1 - 1 / (((3 : ℕ) : ℝ) + 1)) ≤
         K * (abcRadical (b * homogenizedEval2 fiveTermPoly a b).natAbs : ℝ))
-    {a r : ℤ} (hr : r ≠ 0) (hSelection : IsCoprime a r)
+    {a r : ℤ} (hr : r ≠ 0) (haCoprimeR : IsCoprime a r)
     (hk : ∀ k : ℕ, k < 5 → a + k * r ≠ 0 ∧ IsPowerful (a + k * r)) :
     max |(a : ℝ)| |(r : ℝ)| ≤ (5 ^ 5 * K ^ 2) ^ 2 := by
   obtain ⟨h0, p0⟩ : a ≠ 0 ∧ IsPowerful a := by simpa using hk 0 (by norm_num)
   obtain ⟨h1, p1⟩ : a + r ≠ 0 ∧ IsPowerful (a + r) := by simpa using hk 1 (by norm_num)
   obtain ⟨h2, p2⟩ : a + 2 * r ≠ 0 ∧ IsPowerful (a + 2 * r) := by simpa using hk 2 (by norm_num)
-  obtain ⟨h3, hStep16⟩ : a + 3 * r ≠ 0 ∧ IsPowerful (a + 3 * r) := by simpa using hk 3 (by norm_num)
-  obtain ⟨h4, hSucc⟩ : a + 4 * r ≠ 0 ∧ IsPowerful (a + 4 * r) := by simpa using hk 4 (by norm_num)
+  obtain ⟨h3, hPowerfulThree⟩ : a + 3 * r ≠ 0 ∧ IsPowerful (a + 3 * r) := by simpa using hk 3 (by norm_num)
+  obtain ⟨h4, hPowerfulFour⟩ : a + 4 * r ≠ 0 ∧ IsPowerful (a + 4 * r) := by simpa using hk 4 (by norm_num)
   set M : ℤ := a * (a + r) * (a + 2 * r) * (a + 3 * r) * (a + 4 * r) with hM
-  have hMBound : M ≠ 0 := mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h0 h1) h2) h3) h4
+  have hMNe : M ≠ 0 := mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h0 h1) h2) h3) h4
   have hMp : IsPowerful M :=
-    powerful_mul (powerful_mul (powerful_mul (powerful_mul p0 p1) p2) hStep16) hSucc
+    powerful_mul (powerful_mul (powerful_mul (powerful_mul p0 p1) p2) hPowerfulThree) hPowerfulFour
   have hNonzero : r * homogenizedEval2 fiveTermPoly a r ≠ 0 := by
     rw [fiveTermPoly_homogenized a hr]
-    exact mul_ne_zero hr hMBound
-  have hLow4 := hCastEq a r hSelection hNonzero
-  rw [fiveTermPoly_homogenized a hr, fiveTermPoly_natDegree] at hLow4
-  have hRadicalMulLe : abcRadical (r * M).natAbs ^ 2 ≤ r.natAbs ^ 2 * M.natAbs := by
+    exact mul_ne_zero hr hMNe
+  have hRel := hFiveTermLowerBound a r haCoprimeR hNonzero
+  rw [fiveTermPoly_homogenized a hr, fiveTermPoly_natDegree] at hRel
+  have hRadSq : abcRadical (r * M).natAbs ^ 2 ≤ r.natAbs ^ 2 * M.natAbs := by
     rw [Int.natAbs_mul]
     calc abcRadical (r.natAbs * M.natAbs) ^ 2 ≤ (r.natAbs * abcRadical M.natAbs) ^ 2 :=
           Nat.pow_le_pow_left ((natural_radical_mul_le4 _ _).trans
             (Nat.mul_le_mul_right _ (naturalRadical_le_self (Int.natAbs_ne_zero.mpr hr)))) 2
       _ = r.natAbs ^ 2 * abcRadical M.natAbs ^ 2 := mul_pow _ _ _
-      _ ≤ r.natAbs ^ 2 * M.natAbs := Nat.mul_le_mul_left _ (radical_sq_le_natAbs_of_powerful hMBound hMp)
+      _ ≤ r.natAbs ^ 2 * M.natAbs := Nat.mul_le_mul_left _ (radical_sq_le_natAbs_of_powerful hMNe hMp)
   set H : ℝ := max |(a : ℝ)| |(r : ℝ)| with hH
   set R : ℝ := (abcRadical (r * M).natAbs : ℝ) with hRDef
-  have hRadAux : |(r : ℝ)| ≤ H := le_max_right _ _
-  have hHomogeneous3 : |(a : ℝ)| ≤ H := le_max_left _ _
-  have hOneLeH : 1 ≤ H := by
+  have hrLeH : |(r : ℝ)| ≤ H := le_max_right _ _
+  have haLeH : |(a : ℝ)| ≤ H := le_max_left _ _
+  have hHGeOne : 1 ≤ H := by
     have : (1 : ℝ) ≤ |(r : ℝ)| := by exact_mod_cast Int.one_le_abs hr
     linarith
-  have hHNonneg : 0 < H := by linarith
-  have hPointwise : ∀ k : ℝ, 0 ≤ k → k ≤ 4 → |(a : ℝ) + k * r| ≤ 5 * H := by
-    intro k hkReal hPowSplit
+  have hHPos : 0 < H := by linarith
+  have hTermBound : ∀ k : ℝ, 0 ≤ k → k ≤ 4 → |(a : ℝ) + k * r| ≤ 5 * H := by
+    intro k hkNonneg hkLe
     calc |(a : ℝ) + k * r| ≤ |(a : ℝ)| + |k * (r : ℝ)| := abs_add_le _ _
-      _ = |(a : ℝ)| + k * |(r : ℝ)| := by rw [abs_mul, abs_of_nonneg hkReal]
+      _ = |(a : ℝ)| + k * |(r : ℝ)| := by rw [abs_mul, abs_of_nonneg hkNonneg]
       _ ≤ H + 4 * H := by nlinarith [abs_nonneg (r : ℝ)]
       _ = 5 * H := by ring
-  have hMBound8 : |(M : ℝ)| ≤ (5 * H) ^ 5 := by
+  have hMBound2 : |(M : ℝ)| ≤ (5 * H) ^ 5 := by
     have e : |(M : ℝ)| = |(a : ℝ) + 0 * r| * |(a : ℝ) + 1 * r| * |(a : ℝ) + 2 * r| *
         |(a : ℝ) + 3 * r| * |(a : ℝ) + 4 * r| := by
       simp only [hM]; push_cast; simp [abs_mul]
     rw [e, pow_succ, pow_succ, pow_succ, pow_succ, pow_one]
-    gcongr <;> exact hPointwise _ (by norm_num) (by norm_num)
-  have hSqBound : R ^ 2 ≤ 5 ^ 5 * H ^ 7 := by
+    gcongr <;> exact hTermBound _ (by norm_num) (by norm_num)
+  have hRSq : R ^ 2 ≤ 5 ^ 5 * H ^ 7 := by
     have hc : (R ^ 2 : ℝ) ≤ (r.natAbs : ℝ) ^ 2 * (M.natAbs : ℝ) := by
-      simp only [hRDef]; exact_mod_cast hRadicalMulLe
+      simp only [hRDef]; exact_mod_cast hRadSq
     rw [Nat.cast_natAbs, Nat.cast_natAbs, Int.cast_abs, Int.cast_abs] at hc
     calc R ^ 2 ≤ |(r : ℝ)| ^ 2 * |(M : ℝ)| := hc
       _ ≤ H ^ 2 * (5 * H) ^ 5 := by gcongr
       _ = 5 ^ 5 * H ^ 7 := by ring
-  have hExp : ((5 : ℕ) : ℝ) - 1 - 1 / (((3 : ℕ) : ℝ) + 1) = 15 / 4 := by norm_num
-  rw [hExp] at hLow4
+  have hArith : ((5 : ℕ) : ℝ) - 1 - 1 / (((3 : ℕ) : ℝ) + 1) = 15 / 4 := by norm_num
+  rw [hArith] at hRel
   have hsq : (H ^ (15 / 4 : ℝ)) ^ 2 = H ^ 7 * Real.sqrt H := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hHNonneg.le, Real.sqrt_eq_rpow, ← Real.rpow_natCast H 7,
-      ← Real.rpow_add hHNonneg]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hHPos.le, Real.sqrt_eq_rpow, ← Real.rpow_natCast H 7,
+      ← Real.rpow_add hHPos]
     norm_num
-  have hRBound : 0 ≤ R := Nat.cast_nonneg _
-  have hPowerBound5 : H ^ 7 * Real.sqrt H ≤ H ^ 7 * (5 ^ 5 * K ^ 2) := by
+  have hRNonneg : 0 ≤ R := Nat.cast_nonneg _
+  have hSqrtLe : H ^ 7 * Real.sqrt H ≤ H ^ 7 * (5 ^ 5 * K ^ 2) := by
     have hE : 0 ≤ H ^ (15 / 4 : ℝ) := by positivity
     calc H ^ 7 * Real.sqrt H = (H ^ (15 / 4 : ℝ)) ^ 2 := hsq.symm
-      _ ≤ (K * R) ^ 2 := pow_le_pow_left₀ hE hLow4 2
+      _ ≤ (K * R) ^ 2 := pow_le_pow_left₀ hE hRel 2
       _ = K ^ 2 * R ^ 2 := mul_pow _ _ _
-      _ ≤ K ^ 2 * (5 ^ 5 * H ^ 7) := mul_le_mul_of_nonneg_left hSqBound (sq_nonneg K)
+      _ ≤ K ^ 2 * (5 ^ 5 * H ^ 7) := mul_le_mul_of_nonneg_left hRSq (sq_nonneg K)
       _ = H ^ 7 * (5 ^ 5 * K ^ 2) := by ring
-  have hs : Real.sqrt H ≤ 5 ^ 5 * K ^ 2 := le_of_mul_le_mul_left hPowerBound5 (by positivity)
-  calc H = Real.sqrt H ^ 2 := (Real.sq_sqrt hHNonneg.le).symm
+  have hs : Real.sqrt H ≤ 5 ^ 5 * K ^ 2 := le_of_mul_le_mul_left hSqrtLe (by positivity)
+  calc H = Real.sqrt H ^ 2 := (Real.sq_sqrt hHPos.le).symm
     _ ≤ (5 ^ 5 * K ^ 2) ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hs 2
 
 theorem powerful_progression_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : HomogeneousRadicalWithDenominator K) :
     PowerfulProgressionBound (powerfulProgressionConst K) := by
-  intro a r hr hSelection hk
+  intro a r hr haCoprimeR hk
   have hB := powerful_progression_max_le (K := (K fiveTermPoly.natDegree 50 3 : ℝ))
     (fun a b hab hNonzero => h fiveTermPoly fiveTermPoly_map_separable 50 3 fiveTermPoly_coeff_abs_le a b hab hNonzero)
-    hr hSelection hk
+    hr haCoprimeR hk
   rw [fiveTermPoly_natDegree] at hB
   have hC : ((powerfulProgressionConst K : ℤ) : ℝ) = (5 ^ 5 * (K 5 50 3 : ℝ) ^ 2) ^ 2 := by
     simp [powerfulProgressionConst]
@@ -203,8 +203,8 @@ theorem powerful_progression_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} 
 
 theorem finite_powerful_progressions_of_bound {B : ℕ} (h : PowerfulProgressionBound B) : PowerfulFiveTermProgressionsFinite := by
   refine ((Set.finite_Icc (-(B : ℤ)) B).prod (Set.finite_Icc (-(B : ℤ)) B)).subset ?_
-  rintro ⟨a, r⟩ ⟨hr, hSelection, hk⟩
-  obtain ⟨ha, hr'⟩ := h a r hr hSelection hk
+  rintro ⟨a, r⟩ ⟨hr, haCoprimeR, hk⟩
+  obtain ⟨ha, hr'⟩ := h a r hr haCoprimeR hk
   exact ⟨abs_le.mp ha, abs_le.mp hr'⟩
 
 end ArithmeticResults

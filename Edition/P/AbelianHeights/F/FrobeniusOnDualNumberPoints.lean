@@ -63,20 +63,20 @@ theorem frobenius_generic_point_criterion : GenericFrobeniusReduction := by
     rfl
   obtain ⟨ψ, hψ⟩ := Spec.map_surjective (hU.fromSpec ≫ B.toOver.hom)
   let _ : Algebra k Γ(X, U) := ψ.hom.toAlgebra
-  have hFinrank2 : ψ ≫ X.germToFunctionField U = CommRingCat.ofHom (algebraMap k K) := by
+  have hPsiCompGerm : ψ ≫ X.germToFunctionField U = CommRingCat.ofHom (algebraMap k K) := by
     apply Spec.map_injective
     rw [Spec.map_comp, hψ, ← Category.assoc, ← hxU, Over.w x]
     rfl
   have : IsScalarTower k Γ(X, U) K := IsScalarTower.of_algebraMap_eq' (by
-    rw [← CommRingCat.hom_ofHom (algebraMap k K), ← hFinrank2]
+    rw [← CommRingCat.hom_ofHom (algebraMap k K), ← hPsiCompGerm]
     rfl)
   have : IsFractionRing Γ(X, U) K := functionField_isFractionRing_of_isAffineOpen X U hU
-  have hMapEq41 : ψ ≫ φ = CommRingCat.ofHom (algebraMap k K) := by
+  have hPsiCompPhi : ψ ≫ φ = CommRingCat.ofHom (algebraMap k K) := by
     apply Spec.map_injective
     rw [Spec.map_comp, hψ, ← Category.assoc, hξ, Over.w ξ]
     rfl
   let g : Γ(X, U) →ₐ[k] K :=
-    { φ.hom with commutes' := fun c => congrArg (fun f => f.hom c) hMapEq41 }
+    { φ.hom with commutes' := fun c => congrArg (fun f => f.hom c) hPsiCompPhi }
   have hft : LocallyOfFiniteType (Spec.map ψ) := by
     rw [hψ]
     infer_instance
@@ -84,7 +84,7 @@ theorem frobenius_generic_point_criterion : GenericFrobeniusReduction := by
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mp hft
   have : Algebra.EssFiniteType Γ(X, U) K :=
     Algebra.EssFiniteType.of_isLocalization _ (nonZeroDivisors Γ(X, U))
-  have cyclotomic_pair_admissible : Algebra.EssFiniteType k K := Algebra.EssFiniteType.comp k Γ(X, U) K
+  have hEssFiniteType : Algebra.EssFiniteType k K := Algebra.EssFiniteType.comp k Γ(X, U) K
   let E := IntermediateField.adjoin k (Set.range g)
   let inl : K →ₐ[k] DualNumber K := TrivSqZeroExt.inlAlgHom k K K
   have halg : Algebra.IsAlgebraic E K := by
@@ -103,32 +103,32 @@ theorem frobenius_generic_point_criterion : GenericFrobeniusReduction := by
       simp [s', inl, hs]
     have hF : specMap2 s' ≫ F = specMap2 inl ≫ F := by
       simp only [F, specFrobeniusPow, ← Category.assoc, ← DualNumberFrobenius.specMap_comp, hsF]
-    have hXiSpec : specMap2 s' ≫ ξ = specMap2 inl ≫ ξ := by
+    have hSpecCompEq : specMap2 s' ≫ ξ = specMap2 inl ≫ ξ := by
       ext1
       simp only [specMap2, Over.comp_left, Over.homMk_left, ← hξ, ← Category.assoc, ← Spec.map_comp]
       congr 2
       exact CommRingCat.hom_ext (RingHom.ext fun r => hsg r)
     have hx' : specMap2 s' ≫ x = specMap2 inl ≫ x := by
-      simp only [ξ, MonObj.comp_mul, GrpObj.comp_inv, hF] at hXiSpec
-      exact inv_injective (mul_left_cancel hXiSpec)
-    have hMulEq : (s' : K →+* DualNumber K) = (inl : K →+* DualNumber K) := by
+      simp only [ξ, MonObj.comp_mul, GrpObj.comp_inv, hF] at hSpecCompEq
+      exact inv_injective (mul_left_cancel hSpecCompEq)
+    have hLiftEqInl : (s' : K →+* DualNumber K) = (inl : K →+* DualNumber K) := by
       apply IsLocalization.ringHom_ext (nonZeroDivisors Γ(X, U))
       have h := congrArg Over.Hom.left hx'
       simp only [specMap2, Over.comp_left, Over.homMk_left, hxU, ← Category.assoc,
         ← Spec.map_comp, cancel_mono] at h
       exact congrArg CommRingCat.Hom.hom (Spec.map_injective h)
-    have := congrArg (fun f => (f a).snd) hMulEq
+    have := congrArg (fun f => (f a).snd) hLiftEqInl
     simpa [s', inl] using this
-  have hginj : Injective g := hInj k Γ(X, U) K g cyclotomic_pair_admissible halg
+  have hginj : Injective g := hInj k Γ(X, U) K g hEssFiniteType halg
   refine ⟨IsFractionRing.liftAlgHom (K := K) hginj, ?_⟩
-  have hXiAux11 : specMap2 (IsFractionRing.liftAlgHom (K := K) hginj) ≫ x = ξ := by
+  have hSpecLiftComp : specMap2 (IsFractionRing.liftAlgHom (K := K) hginj) ≫ x = ξ := by
     ext1
     simp only [specMap2, Over.comp_left, Over.homMk_left, hxU, ← hξ, ← Category.assoc,
       ← Spec.map_comp]
     congr 2
     refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
     exact IsFractionRing.lift_algebraMap hginj r
-  rw [hXiAux11]
+  rw [hSpecLiftComp]
   exact (inv_mul_cancel_right F x).symm
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

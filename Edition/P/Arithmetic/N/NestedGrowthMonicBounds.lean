@@ -37,13 +37,13 @@ private theorem univariate_coefficient_bound_x_sub_c {σ : Type} {n : ℕ} (hn :
 
 private theorem monic_bound_add_mul (hM : Size2.MonicRootAddMulBound) (hC : Size2.CharacteristicPolynomialBound) {τ K : Type} [Field K]
     (y : τ → K) (n : ℕ) (V W : Polynomial (MvPolynomial τ ℤ)) (α β : K) (hV : V.Monic) (hW : W.Monic)
-    (hVSpec : UnivariateCoefficientBound n V) (hFrame : UnivariateCoefficientBound n W) (hα : V.eval₂ (aeval y).toRingHom α = 0)
+    (hBoundV : UnivariateCoefficientBound n V) (hBoundW : UnivariateCoefficientBound n W) (hα : V.eval₂ (aeval y).toRingHom α = 0)
     (hβ : W.eval₂ (aeval y).toRingHom β = 0) :
     (∃ U : Polynomial (MvPolynomial τ ℤ), U.Monic ∧ UnivariateCoefficientBound ((n ^ 2 + 2 * n + 1) ^ 2) U ∧
       U.eval₂ (aeval y).toRingHom (α + β) = 0) ∧
     ∃ U : Polynomial (MvPolynomial τ ℤ), U.Monic ∧ UnivariateCoefficientBound ((n ^ 2 + 2 * n + 1) ^ 2) U ∧
       U.eval₂ (aeval y).toRingHom (α * β) = 0 := by
-  obtain ⟨N, S, P, hN, hSP, hS, hP⟩ := hM y n V W α β hV hW hVSpec hFrame hα hβ
+  obtain ⟨N, S, P, hN, hSP, hS, hP⟩ := hM y n V W α β hV hW hBoundV hBoundW hα hβ
   have hle : (Fintype.card (Fin N) + 2 * n + 1) ^ 2 ≤ (n ^ 2 + 2 * n + 1) ^ 2 := by
     rw [Fintype.card_fin]; exact Nat.pow_le_pow_left (by omega) 2
   exact ⟨⟨S.charpoly, S.charpoly_monic, univariate_coefficient_bound_mono hle (hC S (2 * n) fun i j => (hSP i j).1), hS⟩,
@@ -61,62 +61,56 @@ private theorem nested_square_bound_le_pow {B k k' m : ℕ} (hB : 2 ≤ B) (hm :
   have h4 : (m + 1) ^ 4 ≤ B ^ (4 * k) := by rw [pow_mul']; exact Nat.pow_le_pow_left hm 4
   exact (succ_le_pow_succ hB h4).trans (Nat.pow_le_pow_right (by omega) hk)
 
-private theorem iterated_size_bounds {g n0 n1 hFirstBound4 : ℕ} (h0 : n0 = g * g + 1) (h1 : n1 = (n0 ^ 2 + 2 * n0 + 1) ^ 2)
-    (h2 : hFirstBound4 = (n1 ^ 2 + 2 * n1 + 1) ^ 2) :
-    1 ≤ n0 ∧ 2 * g ≤ n0 ∧ g + 1 ≤ n0 ∧ n0 ≤ n1 ∧ n1 ≤ hFirstBound4 ∧ hFirstBound4 ≤ (hFirstBound4 + 2) ^ 2 ∧
-        (hFirstBound4 + 2) ^ 2 ≤ (g + 2) ^ 200 := by
+private theorem iterated_size_bounds {g n0 n1 nThree : ℕ} (h0 : n0 = g * g + 1) (h1 : n1 = (n0 ^ 2 + 2 * n0 + 1) ^ 2)
+    (h2 : nThree = (n1 ^ 2 + 2 * n1 + 1) ^ 2) :
+    1 ≤ n0 ∧ 2 * g ≤ n0 ∧ g + 1 ≤ n0 ∧ n0 ≤ n1 ∧ n1 ≤ nThree ∧ nThree ≤ (nThree + 2) ^ 2 ∧ (nThree + 2) ^ 2 ≤ (g + 2) ^ 200 := by
   have hB : 2 ≤ g + 2 := by omega
   have s0 : n0 + 1 ≤ (g + 2) ^ 2 := by rw [h0]; nlinarith
   have s1 : n1 + 1 ≤ (g + 2) ^ 9 := by rw [h1]; exact nested_square_bound_le_pow hB s0 (by norm_num)
-  have s2 : hFirstBound4 + 1 ≤ (g + 2) ^ 37 := by rw [h2]; exact nested_square_bound_le_pow hB s1 (by norm_num)
-  have hSumEstimate3 : hFirstBound4 + 2 ≤ (g + 2) ^ 38 := by have := succ_le_pow_succ hB s2; omega
+  have s2 : nThree + 1 ≤ (g + 2) ^ 37 := by rw [h2]; exact nested_square_bound_le_pow hB s1 (by norm_num)
+  have hAddTwoLePow : nThree + 2 ≤ (g + 2) ^ 38 := by have := succ_le_pow_succ hB s2; omega
   refine ⟨by omega, by rw [h0]; nlinarith, by rw [h0]; nlinarith, ?_, ?_,
     (Nat.le_add_right _ 2).trans (Nat.le_self_pow (by norm_num) _), ?_⟩
   · rw [h1, show (n0 ^ 2 + 2 * n0 + 1) ^ 2 = (n0 + 1) ^ 4 by ring]
     exact (Nat.le_succ n0).trans (Nat.le_self_pow (by norm_num) _)
   · rw [h2, show (n1 ^ 2 + 2 * n1 + 1) ^ 2 = (n1 + 1) ^ 4 by ring]
     exact (Nat.le_succ n1).trans (Nat.le_self_pow (by norm_num) _)
-  · calc (hFirstBound4 + 2) ^ 2 ≤ ((g + 2) ^ 38) ^ 2 := Nat.pow_le_pow_left hSumEstimate3 2
+  · calc (nThree + 2) ^ 2 ≤ ((g + 2) ^ 38) ^ 2 := Nat.pow_le_pow_left hAddTwoLePow 2
       _ = (g + 2) ^ 76 := by rw [← pow_mul]
       _ ≤ (g + 2) ^ 200 := Nat.pow_le_pow_right (by omega) (by norm_num)
 
 theorem nested_growth_assembly : EffectiveTranscendence.ArithmeticSizeBoundReduction := by
-  intro hMain6 hStep42 hC hM carryDigits E g a b ha hb
+  intro hGrowth hStep hC hM hMonicAux E g a b ha hb
   beta_reduce
-  set n0 := g * g + 1 with hnNonneg
+  set n0 := g * g + 1 with hNZero3
   set n1 := (n0 ^ 2 + 2 * n0 + 1) ^ 2 with hn1
-  set hFirstBound4 := (n1 ^ 2 + 2 * n1 + 1) ^ 2 with hn2
-  obtain ⟨hOneLeN0, hg0, hg1, hPair2, h12, hT, hTLeG⟩ := iterated_size_bounds hnNonneg hn1 hn2
-  generalize (g + 2) ^ 200 = top at hTLeG ⊢
-  obtain ⟨hia, hy, hm⟩ := hMain6 E.y g a
+  set nThree := (n1 ^ 2 + 2 * n1 + 1) ^ 2 with hn2
+  obtain ⟨growthBound, hg0, hg1, hGrowthAux, h12, hT, hIterateBound⟩ := iterated_size_bounds hNZero3 hn1 hn2
+  generalize (g + 2) ^ 200 = top at hIterateBound ⊢
+  obtain ⟨hia, hy, hm⟩ := hGrowth E.y g a
   replace hia := hia ha
   refine ⟨?_, ?_, alg_of_size_mono2 (by omega) hia.1, alg_of_size_mono2 (by omega) hia.2,
     fun i => alg_of_size_mono2 (by omega) (hy i), fun m hm' => alg_of_size_mono2 (by omega) (hm m hm')⟩
   all_goals
-    obtain ⟨hAgreement2, mappedCurve, hca, hcy, hW7, haCoeffBound, haSpec9⟩ := hStep42 E g a ha
-    obtain ⟨finalCost, ambient, hcb, hcbY, hFrame, hbCoeffBound, hbSpec10⟩ := hStep42 E g b hb
-    have haCoeffMono : UnivariateCoefficientBound n0 mappedCurve := univariate_coefficient_bound_mono (by omega) haCoeffBound
-    have hbCoeffMono : UnivariateCoefficientBound n0 ambient := univariate_coefficient_bound_mono (by omega) hbCoeffBound
-    have hc : Bounded2 hFirstBound4 (hAgreement2 * finalCost) := polynomial_bound_mono (by omega) (bounded_mul64 hca hcb)
-    have hc0 : aeval E.y (hAgreement2 * finalCost) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hcy hcbY
+    obtain ⟨ca, polyA, hca, hcaY, hMonicA, haCoeffBound, haSpec⟩ := hStep E g a ha
+    obtain ⟨cb, polyB, hcb, hcbY, hBoundW, hbCoeffBound, hbSpec⟩ := hStep E g b hb
+    have hPolyABound : UnivariateCoefficientBound n0 polyA := univariate_coefficient_bound_mono (by omega) haCoeffBound
+    have hPolyBBound : UnivariateCoefficientBound n0 polyB := univariate_coefficient_bound_mono (by omega) hbCoeffBound
+    have hc : Bounded2 nThree (ca * cb) := polynomial_bound_mono (by omega) (bounded_mul64 hca hcb)
+    have hc0 : aeval E.y (ca * cb) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hcaY hcbY
   ·
-    have hRoot5 : ∀ c : MvPolynomial E.τ ℤ, (Polynomial.X - Polynomial.C c).eval₂ (aeval E.y).toRingHom
+    have hEvalXSubC : ∀ c : MvPolynomial E.τ ℤ, (Polynomial.X - Polynomial.C c).eval₂ (aeval E.y).toRingHom
         (aeval E.y c) = 0 := fun c => by simp
-    obtain ⟨-, hNeg, hStepLe2, haStepAux, haStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve _ _ _ hW7
-        (Polynomial.monic_X_sub_C finalCost)
-      haCoeffMono (univariate_coefficient_bound_x_sub_c hOneLeN0 (polynomial_bound_mono (by omega) hcb)) haSpec9 (hRoot5 finalCost)
-    obtain ⟨-, hSq2, hScaledSum4, hDropAux, hbStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 ambient _ _ _ hFrame
-        (Polynomial.monic_X_sub_C hAgreement2)
-      hbCoeffMono (univariate_coefficient_bound_x_sub_c hOneLeN0 (polynomial_bound_mono (by omega) hca)) hbSpec10 (hRoot5 hAgreement2)
-    obtain ⟨⟨U, hU, hUNondeg, hEvalZ⟩, -⟩ := monic_bound_add_mul hM hC E.y n1 hNeg hSq2 _ _ hStepLe2 hScaledSum4
-        haStepAux hDropAux haStepSpec hbStepSpec
-    refine alg_of_size_mono2 hTLeG (carryDigits E.y hFirstBound4 (hAgreement2 * finalCost) U (a + b) hc hc0 hU hUNondeg ?_)
-    rw [← hEvalZ, map_mul]; ring_nf
+    obtain ⟨-, stepPolyA, haStepLe, haStepAux, haStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 polyA _ _ _ hMonicA (Polynomial.monic_X_sub_C cb)
+      hPolyABound (univariate_coefficient_bound_x_sub_c growthBound (polynomial_bound_mono (by omega) hcb)) haSpec (hEvalXSubC cb)
+    obtain ⟨-, stepPolyB, hbStepLe, hbStepAux, hbStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 polyB _ _ _ hBoundW (Polynomial.monic_X_sub_C ca)
+      hPolyBBound (univariate_coefficient_bound_x_sub_c growthBound (polynomial_bound_mono (by omega) hca)) hbSpec (hEvalXSubC ca)
+    obtain ⟨⟨U, hU, hDegree38, hMonic85⟩, -⟩ := monic_bound_add_mul hM hC E.y n1 stepPolyA stepPolyB _ _ haStepLe hbStepLe haStepAux hbStepAux haStepSpec hbStepSpec
+    refine alg_of_size_mono2 hIterateBound (hMonicAux E.y nThree (ca * cb) U (a + b) hc hc0 hU hDegree38 ?_)
+    rw [← hMonic85, map_mul]; ring_nf
   ·
-    obtain ⟨-, U, hU, hUNondeg, hEvalZ⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve ambient _ _ hW7 hFrame
-        haCoeffMono hbCoeffMono haSpec9 hbSpec10
-    refine alg_of_size_mono2 hTLeG (carryDigits E.y hFirstBound4 (hAgreement2 * finalCost) U (a * b) hc hc0 hU
-        (univariate_coefficient_bound_mono h12 hUNondeg) ?_)
-    rw [← hEvalZ, map_mul]; ring_nf
+    obtain ⟨-, U, hU, hDegree38, hMonic85⟩ := monic_bound_add_mul hM hC E.y n0 polyA polyB _ _ hMonicA hBoundW hPolyABound hPolyBBound haSpec hbSpec
+    refine alg_of_size_mono2 hIterateBound (hMonicAux E.y nThree (ca * cb) U (a * b) hc hc0 hU (univariate_coefficient_bound_mono h12 hDegree38) ?_)
+    rw [← hMonic85, map_mul]; ring_nf
 
 end ArithmeticCore.EffectiveTranscendence

@@ -73,13 +73,13 @@ theorem smooth_clopen_subscheme {X S : Scheme.{u}} (Z : X.IdealSheafData)
     Smooth ((subschemeOpenIdeal Z W).subschemeι ≫ g) := by
   obtain ⟨e, he, hfac⟩ := exists_clopen_subscheme_iso Z W hW
   have := he
-  have hOff2 : Smooth (Scheme.Opens.ι W ≫ Z.subschemeι ≫ g) := inferInstance
-  have hProdFact : inv e ≫ Scheme.Opens.ι W ≫ Z.subschemeι ≫ g
+  have hSmoothComp : Smooth (Scheme.Opens.ι W ≫ Z.subschemeι ≫ g) := inferInstance
+  have hInvComp : inv e ≫ Scheme.Opens.ι W ≫ Z.subschemeι ≫ g
       = (subschemeOpenIdeal Z W).subschemeι ≫ g := by
     rw [← Category.assoc (Scheme.Opens.ι W) Z.subschemeι g, ← hfac, Category.assoc,
       IsIso.inv_hom_id_assoc]
   have key : Smooth (inv e ≫ Scheme.Opens.ι W ≫ Z.subschemeι ≫ g) := inferInstance
-  rwa [hProdFact] at key
+  rwa [hInvComp] at key
 
 private theorem comap_eq_pullback_fst_ker {A B : Scheme.{u}} (f : A ⟶ B) (I : B.IdealSheafData) :
     I.comap f = (Limits.pullback.fst f I.subschemeι).ker := rfl
@@ -116,36 +116,36 @@ private theorem restrict_app_ker_eq_map {Y T : Scheme.{u}} (m : Y ⟶ T) (V : T.
           (RingHom.ker (CommRingCat.Hom.hom (m.app (Scheme.Opens.ι V ''ᵁ P.1)))) := by
   have hpre : Scheme.Opens.ι V ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) = P.1 :=
     (Scheme.Opens.ι V).preimage_image_eq P.1
-  have hStepTwoRes : ((m ∣_ V) ⁻¹ᵁ P.1)
+  have hPreimageEq : ((m ∣_ V) ⁻¹ᵁ P.1)
       = Scheme.Opens.ι (m ⁻¹ᵁ V) ⁻¹ᵁ (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) := by
     rw [← Scheme.Hom.comp_preimage, ← morphismRestrict_ι, Scheme.Hom.comp_preimage, hpre]
-  have hImageLe2 : (Scheme.Opens.ι V ''ᵁ P.1) ≤ V := Scheme.Opens.ι_image_le ..
-  have hle : m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) ≤ m ⁻¹ᵁ V := fun x hx => hImageLe2 hx
+  have hImageLeV : (Scheme.Opens.ι V ''ᵁ P.1) ≤ V := Scheme.Opens.ι_image_le ..
+  have hle : m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) ≤ m ⁻¹ᵁ V := fun x hx => hImageLeV hx
   have hImageEq25 : Scheme.Opens.ι (m ⁻¹ᵁ V) ''ᵁ ((m ∣_ V) ⁻¹ᵁ P.1)
       = m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1) := by
-    rw [hStepTwoRes]
+    rw [hPreimageEq]
     exact open_image_preimage_of_le (m ⁻¹ᵁ V) (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) hle
   have hbij := AlgebraicGeometry.IsOpenImmersion.appLE_bijective_of_image_eq (Scheme.Opens.ι V)
     (Scheme.Opens.ι V ''ᵁ P.1) P.1 e rfl
   have hinj := (AlgebraicGeometry.IsOpenImmersion.appLE_bijective_of_image_eq
     (Scheme.Opens.ι (m ⁻¹ᵁ V)) (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1))
-    ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le hImageEq25).1
+    ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le hImageEq25).1
   have hsq : Scheme.Hom.appLE (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1 e ≫
         (m ∣_ V).app P.1
       = m.app (Scheme.Opens.ι V ''ᵁ P.1) ≫
         Scheme.Hom.appLE (Scheme.Opens.ι (m ⁻¹ᵁ V))
-          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le := by
+          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le := by
     rw [Scheme.Hom.app_eq_appLE (m ∣_ V), Scheme.Hom.app_eq_appLE m,
       Scheme.Hom.appLE_comp_appLE (m ∣_ V) (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1
         ((m ∣_ V) ⁻¹ᵁ P.1) e le_rfl,
       Scheme.Hom.appLE_comp_appLE (Scheme.Opens.ι (m ⁻¹ᵁ V)) m (Scheme.Opens.ι V ''ᵁ P.1)
-        (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) le_rfl hStepTwoRes.le]
+        (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) le_rfl hPreimageEq.le]
     exact AlgebraicGeometry.Scheme.Hom.app_le_congr (morphismRestrict_ι m V) _ _ _ _
-  have hRangeMem : ∀ x, (CommRingCat.Hom.hom ((m ∣_ V).app P.1))
+  have hAppEq : ∀ x, (CommRingCat.Hom.hom ((m ∣_ V).app P.1))
         ((CommRingCat.Hom.hom
           (Scheme.Hom.appLE (Scheme.Opens.ι V) (Scheme.Opens.ι V ''ᵁ P.1) P.1 e)) x)
       = (CommRingCat.Hom.hom (Scheme.Hom.appLE (Scheme.Opens.ι (m ⁻¹ᵁ V))
-          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hStepTwoRes.le))
+          (m ⁻¹ᵁ (Scheme.Opens.ι V ''ᵁ P.1)) ((m ∣_ V) ⁻¹ᵁ P.1) hPreimageEq.le))
         ((CommRingCat.Hom.hom (m.app (Scheme.Opens.ι V ''ᵁ P.1))) x) := by
     intro x
     have h' := congrArg (fun mm => (CommRingCat.Hom.hom mm) x) hsq
@@ -157,10 +157,10 @@ private theorem restrict_app_ker_eq_map {Y T : Scheme.{u}} (m : Y ⟶ T) (V : T.
     refine Ideal.mem_map_of_mem _ ?_
     rw [RingHom.mem_ker]
     apply hinj
-    rw [← hRangeMem x, hy, map_zero]
+    rw [← hAppEq x, hy, map_zero]
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, RingHom.mem_ker, hRangeMem x]
+    rw [Ideal.mem_comap, RingHom.mem_ker, hAppEq x]
     rw [RingHom.mem_ker] at hx
     rw [hx, map_zero]
 
@@ -178,8 +178,8 @@ theorem restrict_clopen_ideal_of_preimage_le {X : Scheme.{u}} (Z : X.IdealSheafD
     rw [Set.image_preimage_eq_inter_range, hInclusionRange]
     exact hVc.inter_right hW
   have hqc : QuasiCompact (Scheme.Opens.ι W ≫ Z.subschemeι) := inferInstance
-  have hEmbQC : QuasiCompact ((subschemeOpenIdeal Z W).subschemeι ∣_ U) := inferInstance
-  have hRestrictQC : QuasiCompact (Z.subschemeι ∣_ U) := inferInstance
+  have hQcStrict : QuasiCompact ((subschemeOpenIdeal Z W).subschemeι ∣_ U) := inferInstance
+  have hQcSubscheme : QuasiCompact (Z.subschemeι ∣_ U) := inferInstance
   rw [restrict_ideal_eq_comap (subschemeOpenIdeal Z W) U, restrict_ideal_eq_comap Z U,
     comap_opens_iota_ker (subschemeOpenIdeal Z W) U,
     comap_opens_iota_ker Z U]
@@ -190,12 +190,12 @@ theorem restrict_clopen_ideal_of_preimage_le {X : Scheme.{u}} (Z : X.IdealSheafD
   have hpre : Scheme.Opens.ι U ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1) = P.1 :=
     (Scheme.Opens.ι U).preimage_image_eq P.1
   have e : P.1 ≤ Scheme.Opens.ι U ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1) := hpre.ge
-  have hLogQUpper : (Scheme.Opens.ι U ''ᵁ P.1) ≤ U := Scheme.Opens.ι_image_le ..
+  have hImageLeU : (Scheme.Opens.ι U ''ᵁ P.1) ≤ U := Scheme.Opens.ι_image_le ..
   have hmono : (Z.subschemeι ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1)) ≤ (Z.subschemeι ⁻¹ᵁ U) :=
-    fun x hx => hLogQUpper hx
-  have hOver4 : (Z.subschemeι ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1)) ≤ W := le_trans hmono hU
-  have hOpenRestrict := open_inclusion_app_injective_of_le W (Z.subschemeι ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1)) hOver4
-  have hKerInv : RingHom.ker (CommRingCat.Hom.hom
+    fun x hx => hImageLeU hx
+  have hPreimageLeW : (Z.subschemeι ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1)) ≤ W := le_trans hmono hU
+  have hOpenRestrict := open_inclusion_app_injective_of_le W (Z.subschemeι ⁻¹ᵁ (Scheme.Opens.ι U ''ᵁ P.1)) hPreimageLeW
+  have hKerEq : RingHom.ker (CommRingCat.Hom.hom
         ((subschemeOpenIdeal Z W).subschemeι.app (Scheme.Opens.ι U ''ᵁ P.1)))
       = RingHom.ker (CommRingCat.Hom.hom
         ((Scheme.Opens.ι W ≫ Z.subschemeι).app (Scheme.Opens.ι U ''ᵁ P.1))) := by
@@ -205,11 +205,11 @@ theorem restrict_clopen_ideal_of_preimage_le {X : Scheme.{u}} (Z : X.IdealSheafD
       ⟨Scheme.Opens.ι U ''ᵁ P.1, hImageAffine⟩
     rw [Scheme.IdealSheafData.ker_subschemeι] at h1
     rw [← h1, ← h2, subscheme_open_ideal_eq_ker]
-  have hMainBound : RingHom.ker (CommRingCat.Hom.hom
+  have hKerEq2 : RingHom.ker (CommRingCat.Hom.hom
         ((subschemeOpenIdeal Z W).subschemeι.app (Scheme.Opens.ι U ''ᵁ P.1)))
       = RingHom.ker (CommRingCat.Hom.hom
         (Z.subschemeι.app (Scheme.Opens.ι U ''ᵁ P.1))) := by
-    rw [hKerInv]
+    rw [hKerEq]
     ext x
     have hfac : (CommRingCat.Hom.hom
           ((Scheme.Opens.ι W ≫ Z.subschemeι).app (Scheme.Opens.ι U ''ᵁ P.1))) x
@@ -228,7 +228,7 @@ theorem restrict_clopen_ideal_of_preimage_le {X : Scheme.{u}} (Z : X.IdealSheafD
   rw [AlgebraicGeometry.Scheme.Hom.ker_apply ((subschemeOpenIdeal Z W).subschemeι ∣_ U) P,
     AlgebraicGeometry.Scheme.Hom.ker_apply (Z.subschemeι ∣_ U) P,
     restrict_app_ker_eq_map (subschemeOpenIdeal Z W).subschemeι U P e,
-    restrict_app_ker_eq_map Z.subschemeι U P e, hMainBound]
+    restrict_app_ker_eq_map Z.subschemeι U P e, hKerEq2]
 
 private theorem sections_subsingleton_of_eq_bot {Y : Scheme.{u}} (V : Y.Opens)
     (hV : V = ⊥) : Subsingleton ↥(Y.presheaf.obj (Opposite.op V)) := by
@@ -247,8 +247,8 @@ theorem restrict_clopen_ideal_of_disjoint {X : Scheme.{u}} (Z : X.IdealSheafData
       rw [← Scheme.IdealSheafData.range_subschemeι]
       exact Set.mem_range_self y
     rw [subscheme_open_support_eq_image Z W hW] at hmem
-    obtain ⟨w, hwW, hw⟩ := hmem
-    refine hU w hwW ?_
+    obtain ⟨w, hwMem, hw⟩ := hmem
+    refine hU w hwMem ?_
     rw [hw]
     exact hy
   have hempty : ∀ _y : ((subschemeOpenIdeal Z W).subschemeι ⁻¹ᵁ U).toScheme, False := by
@@ -290,16 +290,16 @@ theorem exists_open_preimage_le_of_mem_image {X : Scheme.{u}} (Z : X.IdealSheafD
     ∃ U : X.Opens, x ∈ U ∧ (Z.subschemeι ⁻¹ᵁ U) ≤ W := by
   have hind : Topology.IsInducing ⇑Z.subschemeι.base :=
     Z.subschemeι.isEmbedding.toIsInducing
-  obtain ⟨t, ht, htLift⟩ := hind.isOpen_iff.mp W.isOpen
+  obtain ⟨t, ht, htPreimage⟩ := hind.isOpen_iff.mp W.isOpen
   obtain ⟨w, hw, rfl⟩ := hx
   refine ⟨⟨t, ht⟩, ?_, ?_⟩
   · have hwt : w ∈ ⇑Z.subschemeι.base ⁻¹' t := by
-      rw [htLift]
+      rw [htPreimage]
       exact hw
     exact hwt
   · intro y hy
     have hy' : y ∈ ⇑Z.subschemeι.base ⁻¹' t := hy
-    rw [htLift] at hy'
+    rw [htPreimage] at hy'
     exact hy'
 
 theorem exists_open_avoiding_clopen_image {X : Scheme.{u}} (Z : X.IdealSheafData)
@@ -336,10 +336,10 @@ private theorem regular_generator_on_basic_open {X : Scheme.{u}} (J : X.IdealShe
     (hIndexJ : J.ideal U = Ideal.span {f}) :
     ∃ f' : Γ(X, X.basicOpen s), f' ∈ nonZeroDivisors Γ(X, X.basicOpen s) ∧
       J.ideal ⟨X.basicOpen s, U.2.basicOpen s⟩ = Ideal.span {f'} := by
-  have hMapEq12 := J.map_ideal_basicOpen U s
-  rw [hIndexJ, Ideal.map_span, Set.image_singleton] at hMapEq12
+  have hMapBasic := J.map_ideal_basicOpen U s
+  rw [hIndexJ, Ideal.map_span, Set.image_singleton] at hMapBasic
   have := U.2.isLocalization_basicOpen s
-  refine ⟨_, ?_, hMapEq12.symm⟩
+  refine ⟨_, ?_, hMapBasic.symm⟩
   exact IsLocalization.nonZeroDivisors_le_comap (Submonoid.powers s) Γ(X, X.basicOpen s) hf
 
 private theorem sections_one_eq_zero_of_eq_bot {Y : Scheme.{u}} (V : Y.Opens) (hV : V = ⊥) :
@@ -360,7 +360,7 @@ theorem clopen_ideal_locally_regular_principal {X : Scheme.{u}} (Z : X.IdealShea
     rw [Set.image_preimage_eq_inter_range, hInclusionRange]
     exact hUc.inter_right hW
   have hqc : QuasiCompact (Scheme.Opens.ι W ≫ Z.subschemeι) := inferInstance
-  have hHas2 : ∀ V : X.affineOpens, (Z.subschemeι ⁻¹ᵁ V.1) ≤ W →
+  have hAffineLocal : ∀ V : X.affineOpens, (Z.subschemeι ⁻¹ᵁ V.1) ≤ W →
       (subschemeOpenIdeal Z W).ideal V = Z.ideal V := by
     intro V hVW
     have h2 : RingHom.ker (CommRingCat.Hom.hom (Z.subschemeι.app V.1)) = Z.ideal V := by
@@ -375,31 +375,31 @@ theorem clopen_ideal_locally_regular_principal {X : Scheme.{u}} (Z : X.IdealShea
     exact sections_one_eq_zero_of_eq_bot _ hbot
   intro x
   by_cases hx : x ∈ ⇑Z.subschemeι.base '' (W : Set Z.subscheme)
-  · obtain ⟨N, hxN, hNLeMul⟩ := exists_open_preimage_le_of_mem_image Z W x hx
-    obtain ⟨U₁, f₁, hUOneSpec2, hf₁, hLocalSpec7⟩ := hDataZ x
+  · obtain ⟨N, hxN, hNSpec⟩ := exists_open_preimage_le_of_mem_image Z W x hx
+    obtain ⟨U₁, f₁, hxU1, hf₁, hU1Spec⟩ := hDataZ x
     have hU₁ : IsAffineOpen U₁.1 := U₁.2
-    obtain ⟨s, hsN, hxs⟩ := hU₁.exists_basicOpen_le (⟨x, hxN⟩ : ↥N) hUOneSpec2
-    obtain ⟨f, hf, hZU⟩ := regular_generator_on_basic_open Z U₁ s f₁ hf₁ hLocalSpec7
-    have hVW : (Z.subschemeι ⁻¹ᵁ (X.basicOpen s)) ≤ W := fun v hWitness => hNLeMul (hsN hWitness)
+    obtain ⟨s, hsN, hxs⟩ := hU₁.exists_basicOpen_le (⟨x, hxN⟩ : ↥N) hxU1
+    obtain ⟨f, hf, hZU⟩ := regular_generator_on_basic_open Z U₁ s f₁ hf₁ hU1Spec
+    have hVW : (Z.subschemeι ⁻¹ᵁ (X.basicOpen s)) ≤ W := fun v hvMem => hNSpec (hsN hvMem)
     refine ⟨⟨X.basicOpen s, hU₁.basicOpen s⟩, f, hxs, hf, ?_⟩
-    exact (hHas2 ⟨X.basicOpen s, hU₁.basicOpen s⟩ hVW).trans hZU
+    exact (hAffineLocal ⟨X.basicOpen s, hU₁.basicOpen s⟩ hVW).trans hZU
   · obtain ⟨N, hxN, hNeighborhoodSpec⟩ := exists_open_avoiding_clopen_image Z W hW x hx
-    obtain ⟨U₀, hxMemUZero⟩ : ∃ U₀ : X.affineOpens, x ∈ U₀.1 := by
+    obtain ⟨U₀, hxU0⟩ : ∃ U₀ : X.affineOpens, x ∈ U₀.1 := by
       have hx' : x ∈ (⊤ : X.Opens) := Set.mem_univ x
       rw [← iSup_affineOpens_eq_top X] at hx'
       obtain ⟨U₀, hU₀⟩ := Opens.mem_iSup.mp hx'
       exact ⟨U₀, hU₀⟩
     have hU₀ : IsAffineOpen U₀.1 := U₀.2
-    obtain ⟨s, hsN, hxs⟩ := hU₀.exists_basicOpen_le (⟨x, hxN⟩ : ↥N) hxMemUZero
+    obtain ⟨s, hsN, hxs⟩ := hU₀.exists_basicOpen_le (⟨x, hxN⟩ : ↥N) hxU0
     refine ⟨⟨X.basicOpen s, hU₀.basicOpen s⟩, 1, hxs, one_mem _, ?_⟩
     have hbot : (Scheme.Opens.ι W ≫ Z.subschemeι) ⁻¹ᵁ (X.basicOpen s) = ⊥ := by
       refine le_antisymm ?_ bot_le
       intro w hw
-      have hWeightAux4 : Z.subschemeι.base ((Scheme.Opens.ι W).base w) ∈ X.basicOpen s := hw
+      have hwBasic : Z.subschemeι.base ((Scheme.Opens.ι W).base w) ∈ X.basicOpen s := hw
       have hmem : (Scheme.Opens.ι W).base w ∈ (W : Set Z.subscheme) := by
         rw [← Scheme.Opens.range_ι W]
         exact ⟨w, rfl⟩
-      exact absurd (hsN hWeightAux4) (hNeighborhoodSpec _ hmem)
+      exact absurd (hsN hwBasic) (hNeighborhoodSpec _ hmem)
     rw [Ideal.span_singleton_one]
     exact hIdealTopOfEmptyPreimage ⟨X.basicOpen s, hU₀.basicOpen s⟩ hbot
 
@@ -446,13 +446,13 @@ private theorem component_subset_of_inter_of_open
     irreducibleComponent y ⊆ T' := by
   have hCopen : IsOpen (irreducibleComponent y) :=
     hY _ (irreducibleComponent_mem_irreducibleComponents y)
-  have hCClosed : IsClosed (irreducibleComponent y) := isClosed_irreducibleComponent
+  have hCompClosed : IsClosed (irreducibleComponent y) := isClosed_irreducibleComponent
   have hsub : T' ⊆ irreducibleComponent y := by
     by_contra hcon
-    obtain ⟨w, hwMem8, hwAux8⟩ := Set.not_subset.mp hcon
-    obtain ⟨v, -, hv1, hVSpec3⟩ := hT'.1.2 (irreducibleComponent y) (irreducibleComponent y)ᶜ
-      hCopen hCClosed.isOpen_compl ⟨z, hSqrtZLe, hz⟩ ⟨w, hwMem8, hwAux8⟩
-    exact hVSpec3 hv1
+    obtain ⟨w, hwMem2, hwNotMem⟩ := Set.not_subset.mp hcon
+    obtain ⟨v, -, hv1, hvSpec⟩ := hT'.1.2 (irreducibleComponent y) (irreducibleComponent y)ᶜ
+      hCopen hCompClosed.isOpen_compl ⟨z, hSqrtZLe, hz⟩ ⟨w, hwMem2, hwNotMem⟩
+    exact hvSpec hv1
   exact hT'.2 isIrreducible_irreducibleComponent hsub
 
 theorem isClopen_union_components_within {Y : Scheme.{u}}
@@ -466,8 +466,8 @@ theorem isClopen_union_components_within {Y : Scheme.{u}}
     intro y hy
     refine ⟨irreducibleComponent y, ?_, hY _ (irreducibleComponent_mem_irreducibleComponents y),
       mem_irreducibleComponent⟩
-    intro z hz hzLeS
-    obtain ⟨T', hT', hSqrtZLe, hTS⟩ := (mem_union_components_within S z).mp hzLeS
+    intro z hz hzMem
+    obtain ⟨T', hT', hSqrtZLe, hTS⟩ := (mem_union_components_within S z).mp hzMem
     exact hy ((mem_union_components_within S y).mpr
       ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y,
         mem_irreducibleComponent,
@@ -511,18 +511,18 @@ private theorem exists_largest_irreducible_of_domain {Y : Scheme.{u}} (x : ↥Y)
     exact specializes_rfl
   · intro S hS hxS
     obtain ⟨ξ, hξ⟩ := QuasiSober.sober hS.closure isClosed_closure
-    have hXi : closure ({ξ} : Set ↥Y) = closure S := hξ
+    have hClosureEq : closure ({ξ} : Set ↥Y) = closure S := hξ
     have hxClosure : x ∈ closure ({ξ} : Set ↥Y) := by
-      rw [hXi]
+      rw [hClosureEq]
       exact subset_closure hxS
-    have hCoe2 : ξ ∈ Set.range ⇑(Y.fromSpecStalk x).base := by
+    have hXiRange : ξ ∈ Set.range ⇑(Y.fromSpecStalk x).base := by
       rw [hrange]
       exact specializes_iff_mem_closure.mpr hxClosure
     have h2 : closure ({ξ} : Set ↥Y) ⊆ closure (Set.range ⇑(Y.fromSpecStalk x).base) :=
-      closure_mono (Set.singleton_subset_iff.mpr hCoe2)
+      closure_mono (Set.singleton_subset_iff.mpr hXiRange)
     intro z hz
     apply h2
-    rw [hXi]
+    rw [hClosureEq]
     exact subset_closure hz
 
 private theorem exists_open_sharing_irreducible_set {α : Type u} [TopologicalSpace α] [NoetherianSpace α]
@@ -531,13 +531,13 @@ private theorem exists_open_sharing_irreducible_set {α : Type u} [TopologicalSp
       ∀ b ∈ W, ∃ C : Set α, IsIrreducible C ∧ a ∈ C ∧ b ∈ C := by
   have hfin : {C : Set α | C ∈ irreducibleComponents α ∧ a ∉ C}.Finite :=
     Set.Finite.subset NoetherianSpace.finite_irreducibleComponents (fun C hC => hC.1)
-  have hClosed4 : IsClosed (⋃ C ∈ {C : Set α | C ∈ irreducibleComponents α ∧ a ∉ C}, C) :=
+  have hUnionClosed : IsClosed (⋃ C ∈ {C : Set α | C ∈ irreducibleComponents α ∧ a ∉ C}, C) :=
     hfin.isClosed_biUnion (fun C hC => isClosed_of_mem_irreducibleComponents C hC.1)
   refine ⟨(⋃ C ∈ {C : Set α | C ∈ irreducibleComponents α ∧ a ∉ C}, C)ᶜ,
-    hClosed4.isOpen_compl, ?_, ?_⟩
+    hUnionClosed.isOpen_compl, ?_, ?_⟩
   · intro hmem
-    obtain ⟨C, hC, hStageLe⟩ := Set.mem_iUnion₂.mp hmem
-    exact hC.2 hStageLe
+    obtain ⟨C, hC, haInC⟩ := Set.mem_iUnion₂.mp hmem
+    exact hC.2 haInC
   · intro b hb
     refine ⟨irreducibleComponent b, isIrreducible_irreducibleComponent, ?_,
       mem_irreducibleComponent⟩
@@ -549,10 +549,10 @@ theorem isOpen_component_of_smooth {Y : Scheme.{u}} {k : Type u} [Field k]
     (p : Y ⟶ Spec (CommRingCat.of k)) [Smooth p] [IsLocallyNoetherian Y]
     (T : Set ↥Y) (hT : T ∈ irreducibleComponents ↥Y) : IsOpen T := by
   rw [isOpen_iff_forall_mem_open]
-  intro x hxScale
-  obtain ⟨G, hGMem5, hPairMem9, hGMinimal⟩ :=
+  intro x hxMem
+  obtain ⟨G, hGMem5, hGProp, hGMinimal⟩ :=
     exists_largest_irreducible_of_domain x (domain_stalk_of_smooth_over_field p x)
-  have hG4 : G ⊆ T := hT.2 hGMem5 (hGMinimal T hT.1 hxScale)
+  have hGSubT : G ⊆ T := hT.2 hGMem5 (hGMinimal T hT.1 hxMem)
   obtain ⟨U, hxU⟩ : ∃ U : Y.affineOpens, x ∈ U.1 := by
     have hx' : x ∈ (⊤ : Y.Opens) := Set.mem_univ x
     rw [← iSup_affineOpens_eq_top Y] at hx'
@@ -562,17 +562,17 @@ theorem isOpen_component_of_smooth {Y : Scheme.{u}} {k : Type u} [Field k]
     IsLocallyNoetherian.component_noetherian U
   have hns : NoetherianSpace (U.1 : Set ↥Y) :=
     AlgebraicGeometry.noetherianSpace_of_isAffineOpen U.1 U.2
-  have hxMemOpen : x ∈ (U.1 : Set ↥Y) := hxU
-  obtain ⟨W, hWOpen, hxW, hWSpec6⟩ := exists_open_sharing_irreducible_set (⟨x, hxMemOpen⟩ : ↥(U.1 : Set ↥Y))
+  have hxU2 : x ∈ (U.1 : Set ↥Y) := hxU
+  obtain ⟨W, hWOpen, hxW, hWSpec6⟩ := exists_open_sharing_irreducible_set (⟨x, hxU2⟩ : ↥(U.1 : Set ↥Y))
   have hUopen : IsOpen (U.1 : Set ↥Y) := U.1.2
   refine ⟨(Subtype.val : ↥(U.1 : Set ↥Y) → ↥Y) '' W, ?_,
-    hUopen.isOpenMap_subtype_val W hWOpen, ⟨⟨x, hxMemOpen⟩, hxW, rfl⟩⟩
+    hUopen.isOpenMap_subtype_val W hWOpen, ⟨⟨x, hxU2⟩, hxW, rfl⟩⟩
   rintro y ⟨y', hy', rfl⟩
-  obtain ⟨C, hCIrreducible, hxC, hYMem⟩ := hWSpec6 y' hy'
+  obtain ⟨C, hCIrred, hxC, hCSpec⟩ := hWSpec6 y' hy'
   have hImageEq25 : IsIrreducible ((Subtype.val : ↥(U.1 : Set ↥Y) → ↥Y) '' C) :=
-    hCIrreducible.image _ continuous_subtype_val.continuousOn
-  have hxim : x ∈ (Subtype.val : ↥(U.1 : Set ↥Y) → ↥Y) '' C := ⟨⟨x, hxMemOpen⟩, hxC, rfl⟩
-  exact hG4 (hGMinimal _ hImageEq25 hxim ⟨y', hYMem, rfl⟩)
+    hCIrred.image _ continuous_subtype_val.continuousOn
+  have hxim : x ∈ (Subtype.val : ↥(U.1 : Set ↥Y) → ↥Y) '' C := ⟨⟨x, hxU2⟩, hxC, rfl⟩
+  exact hGSubT (hGMinimal _ hImageEq25 hxim ⟨y', hCSpec, rfl⟩)
 
 theorem isClopen_components_into_of_smooth {Y X : Scheme.{u}} {k : Type u} [Field k]
     (p : Y ⟶ Spec (CommRingCat.of k)) [Smooth p] [IsLocallyNoetherian Y]
@@ -604,14 +604,14 @@ private theorem map_nonZeroDivisor_of_bijective {R S : Type u} [CommRing R] [Com
 
 private theorem homOfLE_image_top {X : Scheme.{u}} (V A : X.Opens) (hLe49 : A ≤ V) :
     X.homOfLE hLe49 ''ᵁ (⊤ : A.toScheme.Opens) = Scheme.Opens.ι V ⁻¹ᵁ A := by
-  have hCompatEq : X.homOfLE hLe49 ≫ Scheme.Opens.ι V = Scheme.Opens.ι A := by simp
-  have hPoint4 : ∀ w : A.toScheme, (Scheme.Opens.ι V).base ((X.homOfLE hLe49).base w)
+  have hHomComp : X.homOfLE hLe49 ≫ Scheme.Opens.ι V = Scheme.Opens.ι A := by simp
+  have hImageMemA : ∀ w : A.toScheme, (Scheme.Opens.ι V).base ((X.homOfLE hLe49).base w)
       = (Scheme.Opens.ι A).base w := by
     intro w
-    have h := congrArg (fun m : A.toScheme ⟶ X => ⇑m.base w) hCompatEq
+    have h := congrArg (fun m : A.toScheme ⟶ X => ⇑m.base w) hHomComp
     exact h
   have hcomp : ⇑(Scheme.Opens.ι V).base ∘ ⇑(X.homOfLE hLe49).base
-      = ⇑(Scheme.Opens.ι A).base := funext hPoint4
+      = ⇑(Scheme.Opens.ι A).base := funext hImageMemA
   have hinj : Function.Injective ⇑(Scheme.Opens.ι V).base :=
     (Scheme.Opens.ι V).isEmbedding.injective
   refine le_antisymm ?_ ?_
@@ -619,17 +619,17 @@ private theorem homOfLE_image_top {X : Scheme.{u}} (V A : X.Opens) (hLe49 : A �
     have hmem : (Scheme.Opens.ι A).base w ∈ (A : Set X) := by
       rw [← Scheme.Opens.range_ι A]
       exact Set.mem_range_self w
-    rw [← hPoint4 w] at hmem
+    rw [← hImageMemA w] at hmem
     exact hmem
   · intro z hz
     have hrange : ⇑(Scheme.Opens.ι V).base '' Set.range ⇑(X.homOfLE hLe49).base = (A : Set X) := by
       rw [← Set.range_comp, hcomp, Scheme.Opens.range_ι]
-    have hAnalyticAux : (Scheme.Opens.ι V).base z ∈ (A : Set X) := hz
-    rw [← hrange] at hAnalyticAux
-    obtain ⟨z', ⟨w, hw⟩, hzAux⟩ := hAnalyticAux
+    have hzMemA : (Scheme.Opens.ι V).base z ∈ (A : Set X) := hz
+    rw [← hrange] at hzMemA
+    obtain ⟨z', ⟨w, hw⟩, hzEq⟩ := hzMemA
     refine ⟨w, trivial, ?_⟩
     refine hinj ?_
-    exact (congrArg (⇑(Scheme.Opens.ι V).base) hw).trans hzAux
+    exact (congrArg (⇑(Scheme.Opens.ι V).base) hw).trans hzEq
 
 private theorem isAffineOpen_preimage {X : Scheme.{u}} (V A : X.Opens)
     (hA : IsAffineOpen A) (hLe49 : A ≤ V) :
@@ -665,12 +665,12 @@ private theorem regular_principal_restrict {X : Scheme.{u}} (K : X.IdealSheafDat
     rw [← iSup_affineOpens_eq_top V.toScheme] at hx'
     obtain ⟨Q, hQ⟩ := Opens.mem_iSup.mp hx'
     exact ⟨Q, hQ⟩
-  obtain ⟨U₁, f₁, hxMemUOne, hf₁, hLocalIdealSpec⟩ := hK ((Scheme.Opens.ι V).base x)
+  obtain ⟨U₁, f₁, hxU1_2, hf₁, hLocalIdealSpec⟩ := hK ((Scheme.Opens.ι V).base x)
   have hxMemImage2 : (Scheme.Opens.ι V).base x ∈ Scheme.Opens.ι V ''ᵁ Q.1 := ⟨x, hxQ, rfl⟩
-  obtain ⟨s, hBasicOpenLe2, hBoundE2⟩ := U₁.2.exists_basicOpen_le
-    (⟨(Scheme.Opens.ι V).base x, hxMemImage2⟩ : ↥(Scheme.Opens.ι V ''ᵁ Q.1)) hxMemUOne
+  obtain ⟨s, hBasicLe, hxBasic⟩ := U₁.2.exists_basicOpen_le
+    (⟨(Scheme.Opens.ι V).base x, hxMemImage2⟩ : ↥(Scheme.Opens.ι V ''ᵁ Q.1)) hxU1_2
   obtain ⟨f, hf, hfRestrict⟩ := regular_generator_on_basic_open K U₁ s f₁ hf₁ hLocalIdealSpec
-  have hLe49 : X.basicOpen s ≤ V := le_trans hBasicOpenLe2 (Scheme.Opens.ι_image_le ..)
+  have hLe49 : X.basicOpen s ≤ V := le_trans hBasicLe (Scheme.Opens.ι_image_le ..)
   have hP : IsAffineOpen (Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s) :=
     isAffineOpen_preimage V (X.basicOpen s) (U₁.2.basicOpen s) hLe49
   have hImagePreimageEq : Scheme.Opens.ι V ''ᵁ (Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s) = X.basicOpen s :=
@@ -679,7 +679,7 @@ private theorem regular_principal_restrict {X : Scheme.{u}} (K : X.IdealSheafDat
     (X.basicOpen s) (Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s) le_rfl hImagePreimageEq
   refine ⟨⟨Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s, hP⟩,
     (CommRingCat.Hom.hom (Scheme.Hom.appLE (Scheme.Opens.ι V) (X.basicOpen s)
-      (Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s) le_rfl)) f, hBoundE2, ?_, ?_⟩
+      (Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s) le_rfl)) f, hxBasic, ?_, ?_⟩
   · exact map_nonZeroDivisor_of_bijective _ hbij hf
   · rw [comap_open_ideal_eq_map K V ⟨Scheme.Opens.ι V ⁻¹ᵁ X.basicOpen s, hP⟩ (X.basicOpen s)
       (U₁.2.basicOpen s) le_rfl hImagePreimageEq, hfRestrict, Ideal.map_span, Set.image_singleton]
@@ -714,28 +714,28 @@ theorem blowup_restrict_open {X X' : Scheme.{u}} {π : X' ⟶ X}
       exact ht'
     · intro y hy
       have hy' : y ≫ (π ∣_ U) = g := hy
-      have hDenom2 : y ≫ Scheme.Opens.ι (π ⁻¹ᵁ U) = t := by
+      have hyComp : y ≫ Scheme.Opens.ι (π ⁻¹ᵁ U) = t := by
         refine htu _ ?_
         show (y ≫ Scheme.Opens.ι (π ⁻¹ᵁ U)) ≫ π = g ≫ Scheme.Opens.ι U
         rw [Category.assoc, ← morphismRestrict_ι, ← Category.assoc, hy']
       show y = IsOpenImmersion.lift (Scheme.Opens.ι (π ⁻¹ᵁ U)) t hrange
-      rw [← cancel_mono (Scheme.Opens.ι (π ⁻¹ᵁ U)), hDenom2, IsOpenImmersion.lift_fac]
+      rw [← cancel_mono (Scheme.Opens.ι (π ⁻¹ᵁ U)), hyComp, IsOpenImmersion.lift_fac]
 
 private theorem comap_regular_span_of_bijective {R S : Type u} [CommRing R] [CommRing S]
     (ψ : R →+* S) (hψ : Function.Bijective ψ) (t : S) (ht : t ∈ nonZeroDivisors S) :
     ∃ u : R, u ∈ nonZeroDivisors R ∧ Ideal.comap ψ (Ideal.span {t}) = Ideal.span {u} := by
   obtain ⟨u, hu⟩ := hψ.2 t
-  obtain ⟨htLower, hSq⟩ := mem_nonZeroDivisors_iff.mp ht
+  obtain ⟨hLeftNzd, hRightNzd⟩ := mem_nonZeroDivisors_iff.mp ht
   refine ⟨u, ?_, ?_⟩
   · refine mem_nonZeroDivisors_iff.mpr ⟨?_, ?_⟩
     · intro a ha
       have h' : t * ψ a = 0 := by rw [← hu, ← map_mul, ha, map_zero]
-      have h'' : ψ a = 0 := htLower (ψ a) h'
+      have h'' : ψ a = 0 := hLeftNzd (ψ a) h'
       apply hψ.1
       rw [h'', map_zero]
     · intro a ha
       have h' : ψ a * t = 0 := by rw [← hu, ← map_mul, ha, map_zero]
-      have h'' : ψ a = 0 := hSq (ψ a) h'
+      have h'' : ψ a = 0 := hRightNzd (ψ a) h'
       apply hψ.1
       rw [h'', map_zero]
   · refine le_antisymm ?_ ?_
@@ -750,12 +750,12 @@ private theorem comap_regular_span_of_bijective {R S : Type u} [CommRing R] [Com
     · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, hu]
       exact Ideal.mem_span_singleton_self t
 
-private theorem iso_hom_inv_base_apply {A B : Scheme.{u}} (φ : A ⟶ B) [IsIso φ] (x : A) :
+private theorem inv_base_apply_base {A B : Scheme.{u}} (φ : A ⟶ B) [IsIso φ] (x : A) :
     (inv φ).base (φ.base x) = x := by
   have h2 : (φ ≫ inv φ).base x = (𝟙 A : A ⟶ A).base x := by rw [IsIso.hom_inv_id]
   exact h2
 
-private theorem iso_inv_hom_base_apply {A B : Scheme.{u}} (φ : A ⟶ B) [IsIso φ] (y : B) :
+private theorem base_apply_inv_base {A B : Scheme.{u}} (φ : A ⟶ B) [IsIso φ] (y : B) :
     φ.base ((inv φ).base y) = y := by
   have h2 : (inv φ ≫ φ).base y = (𝟙 B : B ⟶ B).base y := by rw [IsIso.inv_hom_id]
   exact h2
@@ -786,18 +786,18 @@ private theorem isAffineOpen_preimage_of_le_range {A Y : Scheme.{u}} (f : A ⟶ 
     · intro z hz
       refine ⟨e.hom.base (⟨z, hz⟩ : ↥(f ⁻¹ᵁ O)), trivial, ?_⟩
       exact congrArg (fun w : ↥(f ⁻¹ᵁ O) => (w : ↥A))
-        (iso_hom_inv_base_apply e.hom (⟨z, hz⟩ : ↥(f ⁻¹ᵁ O)))
+        (inv_base_apply_base e.hom (⟨z, hz⟩ : ↥(f ⁻¹ᵁ O)))
   have htop : IsAffineOpen (⊤ : O.toScheme.Opens) := isAffineOpen_top _
   have hres := htop.image_of_isOpenImmersion (inv e.hom ≫ Scheme.Opens.ι (f ⁻¹ᵁ O))
   rwa [hImageEq25] at hres
 
 private theorem comap_iso_eq_ker_comp_inv {A B : Scheme.{u}} (K : B.IdealSheafData) (φ : A ⟶ B)
     [IsIso φ] : K.comap φ = (K.subschemeι ≫ inv φ).ker := by
-  have hCompare : (K.subschemeι ≫ inv φ) ≫ φ = 𝟙 K.subscheme ≫ K.subschemeι := by
+  have hCompId : (K.subschemeι ≫ inv φ) ≫ φ = 𝟙 K.subscheme ≫ K.subschemeι := by
     rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
-  have hfst := Limits.pullback.lift_fst (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompare
-  have hsnd := Limits.pullback.lift_snd (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompare
-  have : IsIso (Limits.pullback.lift (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompare) := by
+  have hfst := Limits.pullback.lift_fst (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompId
+  have hsnd := Limits.pullback.lift_snd (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompId
+  have : IsIso (Limits.pullback.lift (K.subschemeι ≫ inv φ) (𝟙 K.subscheme) hCompId) := by
     refine ⟨⟨Limits.pullback.snd φ K.subschemeι, hsnd, ?_⟩⟩
     refine Limits.pullback.hom_ext ?_ ?_
     · rw [Category.assoc, hfst, ← Category.assoc, ← Limits.pullback.condition,
@@ -844,36 +844,36 @@ private theorem regular_principal_comap_iso {A B : Scheme.{u}} (K : B.IdealSheaf
     (hK : isEffectiveCartierIdeal K) (φ : A ⟶ B) [IsIso φ] :
     isEffectiveCartierIdeal (K.comap φ) := by
   intro x
-  obtain ⟨O, t, hXIntegral, ht, hKSub⟩ := hK (φ.base x)
+  obtain ⟨O, t, hxO, ht, hOSpec⟩ := hK (φ.base x)
   have hsurj : O.1 ≤ Scheme.Hom.opensRange φ := by
     intro y _
-    exact ⟨(inv φ).base y, iso_inv_hom_base_apply φ y⟩
-  have hAffinePre : IsAffineOpen (φ ⁻¹ᵁ O.1) :=
+    exact ⟨(inv φ).base y, base_apply_inv_base φ y⟩
+  have hPreAffine : IsAffineOpen (φ ⁻¹ᵁ O.1) :=
     isAffineOpen_preimage_of_le_range φ O.1 O.2 hsurj
   have hpre : inv φ ⁻¹ᵁ (φ ⁻¹ᵁ O.1) = O.1 := by
     refine le_antisymm ?_ ?_
     · intro y hy
       have hy' : φ.base ((inv φ).base y) ∈ O.1 := hy
-      rwa [iso_inv_hom_base_apply φ y] at hy'
+      rwa [base_apply_inv_base φ y] at hy'
     · intro y hy
       show φ.base ((inv φ).base y) ∈ O.1
-      rw [iso_inv_hom_base_apply φ y]
+      rw [base_apply_inv_base φ y]
       exact hy
   have hImageEq25 : inv φ ''ᵁ O.1 = φ ⁻¹ᵁ O.1 := by
     refine le_antisymm ?_ ?_
     · rintro y ⟨z, hz, rfl⟩
       show φ.base ((inv φ).base z) ∈ O.1
-      rw [iso_inv_hom_base_apply φ z]
+      rw [base_apply_inv_base φ z]
       exact hz
     · intro y hy
-      exact ⟨φ.base y, hy, iso_hom_inv_base_apply φ y⟩
+      exact ⟨φ.base y, hy, inv_base_apply_base φ y⟩
   have : IsOpenImmersion (inv φ) := inferInstance
   have hbij := AlgebraicGeometry.IsOpenImmersion.appLE_bijective_of_image_eq (inv φ)
     (φ ⁻¹ᵁ O.1) O.1 hpre.ge hImageEq25
-  obtain ⟨u, hu, hSpan⟩ := comap_regular_span_of_bijective
+  obtain ⟨u, hu, huEq⟩ := comap_regular_span_of_bijective
     (CommRingCat.Hom.hom (Scheme.Hom.appLE (inv φ) (φ ⁻¹ᵁ O.1) O.1 hpre.ge)) hbij t ht
-  refine ⟨⟨φ ⁻¹ᵁ O.1, hAffinePre⟩, u, hXIntegral, hu, ?_⟩
-  rw [comap_iso_ideal_eq_comap K φ ⟨φ ⁻¹ᵁ O.1, hAffinePre⟩ O.1 O.2 hpre.ge hpre, hKSub, hSpan]
+  refine ⟨⟨φ ⁻¹ᵁ O.1, hPreAffine⟩, u, hxO, hu, ?_⟩
+  rw [comap_iso_ideal_eq_comap K φ ⟨φ ⁻¹ᵁ O.1, hPreAffine⟩ O.1 O.2 hpre.ge hpre, hOSpec, huEq]
 
 private theorem regular_principal_comap_openImmersion {A Y : Scheme.{u}}
     (K : Y.IdealSheafData) (hK : isEffectiveCartierIdeal K) (f : A ⟶ Y) [IsOpenImmersion f] :
@@ -887,14 +887,14 @@ private theorem regular_principal_comap_openImmersion {A Y : Scheme.{u}}
 theorem blowup_pullback_openImmersion {X X' V : Scheme.{u}} {π : X' ⟶ X}
     {Z : X.IdealSheafData} (h : isBlowup π Z) (j : V ⟶ X) [IsOpenImmersion j] :
     isBlowup (Limits.pullback.snd π j) (Z.comap j) := by
-  obtain ⟨hCenterAux, huniv⟩ := h
+  obtain ⟨hBijLeft, huniv⟩ := h
   refine ⟨?_, ?_⟩
   · have hcomp : (Z.comap j).comap (Limits.pullback.snd π j)
         = (Z.comap π).comap (Limits.pullback.fst π j) := by
       rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
         Limits.pullback.condition]
     rw [hcomp]
-    exact regular_principal_comap_openImmersion (Z.comap π) hCenterAux
+    exact regular_principal_comap_openImmersion (Z.comap π) hBijLeft
       (Limits.pullback.fst π j)
   · intro W g hg
     have hg' : isEffectiveCartierIdeal (Z.comap (g ≫ j)) := by

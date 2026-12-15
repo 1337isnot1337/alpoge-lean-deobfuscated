@@ -16,10 +16,10 @@ open scoped MatrixGroups Classical
 theorem int_period_eq_iff (τ : ℍ) {m k m' k' : ℤ} :
     (m : ℂ) + k * τ = m' + k' * τ ↔ m = m' ∧ k = k' := by
   refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂⟩ ↦ by rw [h₁, h₂]⟩
-  have hMapAux4 := congrArg Complex.im h
+  have hImEq := congrArg Complex.im h
   simp only [Complex.add_im, Complex.intCast_im, Complex.mul_im, Complex.intCast_re, coe_im,
-    coe_re, zero_mul, zero_add, add_zero] at hMapAux4
-  have hk : k = k' := by exact_mod_cast mul_right_cancel₀ τ.im_pos.ne' hMapAux4
+    coe_re, zero_mul, zero_add, add_zero] at hImEq
+  have hk : k = k' := by exact_mod_cast mul_right_cancel₀ τ.im_pos.ne' hImEq
   subst hk
   exact ⟨by exact_mod_cast add_right_cancel h, rfl⟩
 
@@ -44,15 +44,15 @@ theorem det_quotient_period_coords {X : Matrix (Fin 2) (Fin 2) ℤ} {τ₁ τ₂
     detAutomorphyQuotient X τ₁ = X 0 0 - X 1 0 * τ₂ ∧ detAutomorphyQuotient X τ₁ * τ₁ = X 1 1 * τ₂ - X 0 1 := by
   have hD : (X 1 0 : ℂ) * τ₁ + X 1 1 ≠ 0 := fun hD ↦
     det_automorphy_quotient_ne_zero hX (by rw [detAutomorphyQuotient, hD, div_zero])
-  have hDetAux4 : (X.det : ℂ) = X 0 0 * X 1 1 - X 0 1 * X 1 0 := by
+  have hDet28 : (X.det : ℂ) = X 0 0 * X 1 1 - X 0 1 * X 1 0 := by
     rw [det_fin_two]
     push_cast
     ring
   have h := hX.2
   constructor
-  · rw [detAutomorphyQuotient, div_eq_iff hD, hDetAux4]
+  · rw [detAutomorphyQuotient, div_eq_iff hD, hDet28]
     linear_combination (-(X 1 0 : ℂ)) * h
-  · rw [detAutomorphyQuotient, div_mul_eq_mul_div, div_eq_iff hD, hDetAux4]
+  · rw [detAutomorphyQuotient, div_mul_eq_mul_div, div_eq_iff hD, hDet28]
     linear_combination (X 1 1 : ℂ) * h
 
 theorem det_automorphy_quotient_zsmul (k : ℤ) (X : Matrix (Fin 2) (Fin 2) ℤ) (τ : ℍ) :
@@ -66,24 +66,24 @@ theorem det_automorphy_quotient_zsmul (k : ℤ) (X : Matrix (Fin 2) (Fin 2) ℤ)
     mul_div_mul_left _ _ hk', mul_div_assoc]
 
 theorem common_dvd_generator_is_unit {τ₁ τ₂ : ℍ} {X₀ : Matrix (Fin 2) (Fin 2) ℤ}
-    (hXZero2 : IsMobiusTransform X₀ τ₁ τ₂) (hgen : ∀ X, IsMobiusTransform X τ₁ τ₂ → ∃ k : ℤ, X = k • X₀) (d : ℤ)
+    (hCompat88 : IsMobiusTransform X₀ τ₁ τ₂) (hgen : ∀ X, IsMobiusTransform X τ₁ τ₂ → ∃ k : ℤ, X = k • X₀) (d : ℤ)
     (hd : ∀ i j, d ∣ X₀ i j) : IsUnit d := by
   choose Y hY using hd
   set X' : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of Y with hXPrimeDef2
   have hX : X₀ = d • X' := by
     ext i j
     simp [X', hY i j]
-  have hDetAux4 : X₀.det = d ^ 2 * X'.det := by rw [hX, det_smul, Fintype.card_fin]
-  have hpos : 0 < X'.det := pos_of_mul_pos_right (hDetAux4 ▸ hXZero2.1) (sq_nonneg d)
-  have hdNonneg : (d : ℂ) ≠ 0 := by
+  have hDet28 : X₀.det = d ^ 2 * X'.det := by rw [hX, det_smul, Fintype.card_fin]
+  have hpos : 0 < X'.det := pos_of_mul_pos_right (hDet28 ▸ hCompat88.1) (sq_nonneg d)
+  have hDNeZero : (d : ℂ) ≠ 0 := by
     rintro h0
     rw [Int.cast_eq_zero] at h0
-    have h1 := hXZero2.1
-    rw [hDetAux4, h0] at h1
+    have h1 := hCompat88.1
+    rw [hDet28, h0] at h1
     simp at h1
   have hX' : IsMobiusTransform X' τ₁ τ₂ := by
-    refine ⟨hpos, mul_left_cancel₀ hdNonneg ?_⟩
-    have h2 := hXZero2.2
+    refine ⟨hpos, mul_left_cancel₀ hDNeZero ?_⟩
+    have h2 := hCompat88.2
     simp only [hY] at h2
     push_cast at h2
     simp only [X', of_apply]

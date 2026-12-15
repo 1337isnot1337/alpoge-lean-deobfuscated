@@ -25,11 +25,11 @@ private lemma iteratedDeriv_line_eq_series_term {F : (Fin 2 → ℂ) → ℂ} {x
     rw [map_zero, e]
     exact h
   obtain ⟨r, hr⟩ := h0.compContinuousLinearMap
-  have hFun : ((fun y => F (x + y)) ∘ u) = fun t : ℂ => F (x + t • v) := by
+  have hComp : ((fun y => F (x + y)) ∘ u) = fun t : ℂ => F (x + t • v) := by
     funext t
     simp [hu]
   have h1 := hr.factorial_smul 1 k
-  rw [hFun] at h1
+  rw [hComp] at h1
   rw [iteratedDeriv_eq_iteratedFDeriv, ← h1, FormalMultilinearSeries.compContinuousLinearMap_apply]
   simp only [hu, nsmul_eq_mul, mul_eq_mul_left_iff, Nat.cast_eq_zero]
   left
@@ -48,24 +48,24 @@ private lemma multilinear_on_line_is_polynomial {k : ℕ}
     have hsum : (fun _ : Fin k => u + z • w) = (fun _ => u) + (fun _ => z • w) := rfl
     rw [hsum, f.map_add_univ, eval_finsetSum]
     refine Finset.sum_congr rfl fun s _ => ?_
-    have hAux3 : s.piecewise (fun _ : Fin k => u) (fun _ => z • w) =
+    have hPiecewise : s.piecewise (fun _ : Fin k => u) (fun _ => z • w) =
         sᶜ.piecewise (fun i => z • s.piecewise (fun _ : Fin k => u) (fun _ => w) i)
           (s.piecewise (fun _ => u) (fun _ => w)) := by
       funext i
       by_cases hi : i ∈ s <;> simp [Finset.piecewise, hi]
-    rw [hAux3, f.map_piecewise_smul, eval_mul, eval_C, eval_pow, eval_X, Finset.prod_const, smul_eq_mul,
+    rw [hPiecewise, f.map_piecewise_smul, eval_mul, eval_C, eval_pow, eval_X, Finset.prod_const, smul_eq_mul,
       mul_comm]
 
 theorem polarization_directional_vanish : PolarizationDirectionalVanish := by
   intro F x k hF hdir v
   obtain ⟨p, hp⟩ := hF
   have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
-  have thetaLevel : ∀ z : ℂ, (![1, 0] : Fin 2 → ℂ) + z • ![0, 1] = ![1, z] := by
+  have hVec : ∀ z : ℂ, (![1, 0] : Fin 2 → ℂ) + z • ![0, 1] = ![1, z] := by
     intro z
     ext i
     fin_cases i <;> simp
   have hA : ∀ z : ℂ, p k (fun _ => ![1, z]) = 0 := by
-    obtain ⟨P, hdeg, hRealization⟩ := multilinear_on_line_is_polynomial (p k) ![1, 0] ![0, 1]
+    obtain ⟨P, hP2, hPSpec⟩ := multilinear_on_line_is_polynomial (p k) ![1, 0] ![0, 1]
     have hP : P = 0 := by
       refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero P
         (f := fun i : Fin (k + 1) => ((i : ℕ) : ℂ)) ?_ ?_ ?_
@@ -75,30 +75,30 @@ theorem polarization_directional_vanish : PolarizationDirectionalVanish := by
       · intro i
         have h := hdir i (Nat.lt_succ_iff.mp i.2)
         rw [iteratedDeriv_line_eq_series_term hp] at h
-        rw [hRealization, thetaLevel]
+        rw [hPSpec, hVec]
         exact (mul_eq_zero.mp h).resolve_left hk
-      · simpa using Nat.lt_succ_of_le hdeg
+      · simpa using Nat.lt_succ_of_le hP2
     intro z
-    rw [← thetaLevel, ← hRealization, hP, eval_zero]
+    rw [← hVec, ← hPSpec, hP, eval_zero]
   obtain ⟨Q, -, hQ⟩ := multilinear_on_line_is_polynomial (p k) v ![1, 0]
-  have hQNonneg : Q = 0 := by
+  have hQZero : Q = 0 := by
     apply eq_zero_of_infinite_isRoot
     refine (Set.finite_singleton (-(v 0))).infinite_compl.mono fun z hz => ?_
     simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hz
-    have hNonzero : v 0 + z ≠ 0 := fun h => hz (by linear_combination h)
-    have hWitness : v + z • (![1, 0] : Fin 2 → ℂ) = (v 0 + z) • ![1, v 1 / (v 0 + z)] := by
+    have hNe : v 0 + z ≠ 0 := fun h => hz (by linear_combination h)
+    have hScale : v + z • (![1, 0] : Fin 2 → ℂ) = (v 0 + z) • ![1, v 1 / (v 0 + z)] := by
       ext i
       fin_cases i
       · simp
       · simp
         field_simp
     show IsRoot Q z
-    rw [IsRoot, hQ, hWitness]
+    rw [IsRoot, hQ, hScale]
     rw [show (fun _ : Fin k => (v 0 + z) • (![1, v 1 / (v 0 + z)] : Fin 2 → ℂ)) =
         fun i => (fun _ => v 0 + z) i • (fun _ => (![1, v 1 / (v 0 + z)] : Fin 2 → ℂ)) i from rfl,
       ContinuousMultilinearMap.map_smul_univ, hA, smul_zero]
   have h := hQ 0
   simp only [zero_smul, add_zero] at h
-  rw [iteratedDeriv_line_eq_series_term hp, ← h, hQNonneg, eval_zero, mul_zero]
+  rw [iteratedDeriv_line_eq_series_term hp, ← h, hQZero, eval_zero, mul_zero]
 
 end ArithmeticResults.EllipticTorsionTheory.FinalCountingInequality

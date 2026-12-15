@@ -41,12 +41,12 @@ private theorem quadratic_zero_set_eq_square_values (f : ℚ[X]) :
   simp [superellipticPoints, sub_eq_zero, evalEval_C]
 
 theorem sextic_square_value_reduction : SexticSquareValueReduction := by
-  intro hAuxInput2 hModel10 G hGrowthPrime f hf hsq
+  intro hGrowth hModel G hG f hf hsq
   have hd : 0 < f.natDegree := by omega
-  obtain ⟨K, _, _, t, y, hm⟩ := hAuxInput2 ℚ (X ^ 2 - C f) (irreducible_sq_sub_squarefree hsq hd)
+  obtain ⟨K, _, _, t, y, hm⟩ := hGrowth ℚ (X ^ 2 - C f) (irreducible_sq_sub_squarefree hsq hd)
     (by rw [natDegree_X_pow_sub_C]; norm_num)
-  obtain ⟨hc, hg⟩ := hModel10 ℚ K f t y hsq hf hm
-  have h := hGrowthPrime 6 ℚ K (X ^ 2 - C f) t y hc hg hm (degree_le_six_of_sextic hf)
+  obtain ⟨hc, hg⟩ := hModel ℚ K f t y hsq hf hm
+  have h := hG 6 ℚ K (X ^ 2 - C f) t y hc hg hm (degree_le_six_of_sextic hf)
     (monic_X_pow_sub_C f two_ne_zero).isPrimitive
   rwa [quadratic_zero_set_eq_square_values, finrank_self] at h
 

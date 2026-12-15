@@ -8,7 +8,7 @@ import P.Consequences.E.ExplicitFullGaloisImageCriteria
 import P.Consequences.G.GaloisImageAndModularApproximationBounds
 import P.AdditionalResults.E.ExplicitLargePrimeTorsionCriterion
 
-namespace ArithmeticCore.EllipticCurves.UniformityBounds
+namespace ArithmeticCore.Numerics.UniformityBounds
 
 open StatementData ArithmeticResults NumberField Module Real
 
@@ -16,11 +16,11 @@ def discriminantBound (d D : ℕ) : ℕ := (2 ^ 2 ^ (17500 * 2 ^ d) * D) ^ (1920
 
 theorem atypical_cover_bound_le {d : ℕ} {A D : ℝ} (hD : 1 ≤ D) (hA : 10 ^ 54 * d ^ 6 * 2 ^ d ≤ A) (hA1 : 1 ≤ A) :
     explicitDegreeBound d D (7 / 6) (A * (1 + log D)) ≤ (A * D) ^ (1920 * d) := by
-  have hlog : log D ≤ D - 1 := log_le_sub_one_of_pos (by linarith)
-  have hLogNonneg : 0 ≤ log D := log_nonneg hD
+  have hLogDLe : log D ≤ D - 1 := log_le_sub_one_of_pos (by linarith)
+  have hLogDNonneg : 0 ≤ log D := log_nonneg hD
   have h1 : (1 + A * (1 + log D)) / (1 - 5 * (7 / 6) / 6) ≤ 72 * (A * D) := by
     rw [div_le_iff₀ (by norm_num)]
-    nlinarith [mul_le_mul_of_nonneg_left hlog (by linarith : 0 ≤ A), mul_le_mul hA1 hD zero_le_one (by linarith)]
+    nlinarith [mul_le_mul_of_nonneg_left hLogDLe (by linarith : 0 ≤ A), mul_le_mul hA1 hD zero_le_one (by linarith)]
   have h0 : 0 ≤ (1 + A * (1 + log D)) / (1 - 5 * (7 / 6) / 6) := div_nonneg (by positivity) (by norm_num)
   have hX : (0 : ℝ) ≤ d ^ 6 * 2 ^ d := by positivity
   have h2 : 10 ^ 50 * (d : ℝ) ^ 6 * 2 ^ d * D * ((1 + A * (1 + log D)) / (1 - 5 * (7 / 6) / 6)) ^ 2 ≤
@@ -66,8 +66,7 @@ theorem exists_abc_constant_le_discriminantBound : ∃ c : ℝ, 0 ≤ c ∧ Heig
       exact_mod_cast Nat.one_le_two_pow
     · rw [discriminantBound, ← hA, Nat.cast_pow, Nat.cast_mul, Nat.cast_natAbs, Int.cast_abs]
 
-theorem abc_input_consequence (h : IsogenyOfHeightRadicalAndTorsion) : LargePrimeTorsionMapCriterion :=
-    fun F _ _ W₁ W₂ p h₁ h₂ hp hB hC =>
+theorem abc_input_consequence (h : IsogenyOfHeightRadicalAndTorsion) : LargePrimeTorsionMapCriterion := fun F _ _ W₁ W₂ p h₁ h₂ hp hB hC =>
   have ⟨c, hc, habc, hle⟩ := exists_abc_constant_le_discriminantBound F
   h F _ c (by norm_num) (by norm_num) hc habc W₁ W₂ p h₁ h₂ hp (hle.trans_lt (Nat.cast_lt.2 hB)) hC
 
@@ -79,11 +78,11 @@ theorem twenty_le_discriminantBound {d D : ℕ} (hd : 1 ≤ d) (hD : 1 ≤ D) : 
     (Nat.le_self_pow (by omega) _)
 
 theorem full_image_of_discriminant_bound (h : LargeGaloisImageOfHeightRadicalBound) (hF : SLContainmentImpliesFullImage) :
-    NumberFieldFullImageBound discriminantBound := fun F _ _ W p hΔ hcSpec2 hp hB hD =>
+    NumberFieldFullImageBound discriminantBound := fun F _ _ W p hΔ hj hp hB hD =>
   have ⟨c, hc, habc, hle⟩ := exists_abc_constant_le_discriminantBound F
   have σ : F →+* ℂ := Classical.arbitrary _
   hF F W p hΔ hp ((twenty_le_discriminantBound finrank_pos
       (Int.natAbs_pos.2 (discr_ne_zero F))).trans hB.le) hD
-    (h F _ c (by norm_num) (by norm_num) hc habc W σ p hΔ (hcSpec2 σ) hp (hle.trans_lt (Nat.cast_lt.2 hB)))
+    (h F _ c (by norm_num) (by norm_num) hc habc W σ p hΔ (hj σ) hp (hle.trans_lt (Nat.cast_lt.2 hB)))
 
-end ArithmeticCore.EllipticCurves.UniformityBounds
+end ArithmeticCore.Numerics.UniformityBounds

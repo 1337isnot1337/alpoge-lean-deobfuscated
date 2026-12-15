@@ -46,15 +46,15 @@ private theorem star_orders_pow_dvd_b4 (h : HasStarOrders2 W n) :
 
 private theorem star_orders_pow_dvd_disc (h : HasStarOrders2 W n) (hn : 1 ≤ n) :
     (p : ℤ_[p]) ^ (n + 6) ∣ W.Δ := by
-  have hB4 := star_orders_pow_dvd_b4 h
+  have hBFourDvd := star_orders_pow_dvd_b4 h
   obtain ⟨⟨h₁, h₂, h₃, h₄, h₆⟩, -⟩ := h
   have hb₂ : (p : ℤ_[p]) ^ 1 ∣ W.b₂ := by
     rw [b₂]
     exact dvd_add (pow_dvd_pow_of_le_mul2 2 (by omega) h₁) (dvd_mul_of_dvd_right h₂ _)
-  have hB6_2 : (p : ℤ_[p]) ^ (n + 3) ∣ W.b₆ := by
+  have hDvdBSix : (p : ℤ_[p]) ^ (n + 3) ∣ W.b₆ := by
     rw [b₆]
     exact dvd_add (pow_dvd_pow_of_le_mul2 2 (by omega) h₃) (dvd_mul_of_dvd_right h₆ _)
-  have hbEight : (p : ℤ_[p]) ^ (n + 4) ∣ W.b₈ := by
+  have hDvdBEight : (p : ℤ_[p]) ^ (n + 4) ∣ W.b₈ := by
     rw [b₈]
     refine dvd_sub (dvd_add (dvd_sub (dvd_add ?_ ?_) ?_) ?_) (pow_dvd_pow_of_le_mul2 2 (by omega) h₄)
     · exact pow_dvd_mul_of_le_add2 (by omega) (pow_dvd_pow_of_le_mul2 2 le_rfl h₁) h₆
@@ -63,17 +63,17 @@ private theorem star_orders_pow_dvd_disc (h : HasStarOrders2 W n) (hn : 1 ≤ n)
     · exact pow_dvd_mul_of_le_add2 (by omega) h₂ (pow_dvd_pow_of_le_mul2 2 le_rfl h₃)
   rw [Δ]
   refine dvd_add (dvd_sub (dvd_sub ?_ ?_) ?_) ?_
-  · exact pow_dvd_mul_of_le_add2 (by omega) (dvd_neg.2 (pow_dvd_pow_of_le_mul2 2 le_rfl hb₂)) hbEight
-  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_le_mul2 3 (by omega) hB4) _
-  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_le_mul2 2 (by omega) hB6_2) _
+  · exact pow_dvd_mul_of_le_add2 (by omega) (dvd_neg.2 (pow_dvd_pow_of_le_mul2 2 le_rfl hb₂)) hDvdBEight
+  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_le_mul2 3 (by omega) hBFourDvd) _
+  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_le_mul2 2 (by omega) hDvdBSix) _
   · exact pow_dvd_mul_of_le_add2 (by omega)
-      (pow_dvd_mul_of_le_add2 le_rfl (dvd_mul_of_dvd_right hb₂ _) hB4) hB6_2
+      (pow_dvd_mul_of_le_add2 le_rfl (dvd_mul_of_dvd_right hb₂ _) hBFourDvd) hDvdBSix
 
 private theorem star_orders_two_pow_seven_not_dvd_c4 {W : WeierstrassCurve ℤ_[2]}
     (h : HasStarOrders2 W n) (hn : 1 ≤ n) : ¬ ((2 : ℕ) : ℤ_[2]) ^ 7 ∣ W.c₄ := by
   have hπ : ((2 : ℕ) : ℤ_[2]) = 2 := Nat.cast_ofNat
   have hprime : Prime ((2 : ℕ) : ℤ_[2]) := PadicInt.prime_p
-  have hB4 : ((2 : ℕ) : ℤ_[2]) ^ 3 ∣ W.b₄ :=
+  have hBFourDvd : ((2 : ℕ) : ℤ_[2]) ^ 3 ∣ W.b₄ :=
     (pow_dvd_pow _ (by omega)).trans (star_orders_pow_dvd_b4 h)
   obtain ⟨⟨h₁, h₂, h₃, h₄, -⟩, h₂'⟩ := h
   obtain ⟨a, ha⟩ := h₁
@@ -84,25 +84,25 @@ private theorem star_orders_two_pow_seven_not_dvd_c4 {W : WeierstrassCurve ℤ_[
   by_cases ha₂ : ((2 : ℕ) : ℤ_[2]) ∣ a
   · obtain ⟨a', rfl⟩ := ha₂
     obtain ⟨u, hu⟩ := (pow_dvd_pow _ (by omega : 3 ≤ (n + 5) / 2)).trans h₄
-    obtain ⟨v, hWitness⟩ := (pow_dvd_pow _ (by omega : 2 ≤ (n + 4) / 2)).trans h₃
+    obtain ⟨v, hvEq⟩ := (pow_dvd_pow _ (by omega : 2 ≤ (n + 4) / 2)).trans h₃
     have hc₄ : W.c₄ = ((2 : ℕ) : ℤ_[2]) ^ 6 * (((2 : ℕ) : ℤ_[2]) * a' ^ 2 + b) ^ 2 -
         24 * W.b₄ := by
       rw [c₄, b₂, ha, hb, hπ]
       ring
-    have hTwentyFour : ((2 : ℕ) : ℤ_[2]) ^ (6 + 1) ∣ 24 * W.b₄ :=
-      ⟨3 * (u + a' * v), by rw [b₄, hu, hWitness, ha, hπ]; ring⟩
+    have hDvdBFour : ((2 : ℕ) : ℤ_[2]) ^ (6 + 1) ∣ 24 * W.b₄ :=
+      ⟨3 * (u + a' * v), by rw [b₄, hu, hvEq, ha, hπ]; ring⟩
     rw [hc₄]
-    refine succ_pow_not_dvd_scaled_sq_sub hprime (fun hc => hb' ?_) hTwentyFour
+    refine succ_pow_not_dvd_scaled_sq_sub hprime (fun hc => hb' ?_) hDvdBFour
     exact (dvd_add_right (dvd_mul_right _ (a' ^ 2))).1 hc
   · have hc₄ : W.c₄ = ((2 : ℕ) : ℤ_[2]) ^ 4 * (a ^ 2 + ((2 : ℕ) : ℤ_[2]) * b) ^ 2 -
         24 * W.b₄ := by
       rw [c₄, b₂, ha, hb, hπ]
       ring
-    obtain ⟨t, ht⟩ := hB4
-    have hTwentyFour : ((2 : ℕ) : ℤ_[2]) ^ (4 + 1) ∣ 24 * W.b₄ := ⟨6 * t, by rw [ht, hπ]; ring⟩
+    obtain ⟨t, ht⟩ := hBFourDvd
+    have hDvdBFour : ((2 : ℕ) : ℤ_[2]) ^ (4 + 1) ∣ 24 * W.b₄ := ⟨6 * t, by rw [ht, hπ]; ring⟩
     refine mt ((pow_dvd_pow _ (by norm_num : 4 + 1 ≤ 7)).trans ·) ?_
     rw [hc₄]
-    refine succ_pow_not_dvd_scaled_sq_sub hprime (fun hc => ha₂ ?_) hTwentyFour
+    refine succ_pow_not_dvd_scaled_sq_sub hprime (fun hc => ha₂ ?_) hDvdBFour
     exact hprime.dvd_of_dvd_pow (n := 2) ((dvd_add_left (dvd_mul_right _ b)).1 hc)
 
 private theorem star_orders_odd_cube_not_dvd_c4 (h : HasStarOrders2 W n) (hn : 1 ≤ n)
@@ -121,8 +121,8 @@ private theorem star_orders_odd_cube_not_dvd_c4 (h : HasStarOrders2 W n) (hn : 1
     ring
   rw [hc₄]
   refine succ_pow_not_dvd_scaled_sq_sub hprime (fun hc => ?_) ⟨24 * t, by rw [ht]; ring⟩
-  have hFourB : (p : ℤ_[p]) ∣ 4 * b := (dvd_add_right (dvd_mul_right _ (a ^ 2))).1 hc
-  exact (hprime.dvd_or_dvd hFourB).elim (odd_prime_not_dvd_four hp) hb'
+  have hpDvdFourB : (p : ℤ_[p]) ∣ 4 * b := (dvd_add_right (dvd_mul_right _ (a ^ 2))).1 hc
+  exact (hprime.dvd_or_dvd hpDvdFourB).elim (odd_prime_not_dvd_four hp) hb'
 
 theorem star_invariant_bounds : StarInvariantBounds := by
   intro p _ W n hn h

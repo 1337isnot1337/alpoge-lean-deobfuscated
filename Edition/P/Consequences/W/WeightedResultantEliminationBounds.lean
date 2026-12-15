@@ -30,7 +30,7 @@ private theorem translate_monomial {L J : Type} [Field L] [DecidableEq J] (j₀ 
     by_cases hj : j = j₀
     · simp [hj]
     · simp [hj, Finsupp.erase_ne]
-  have hRest : translateVariable j₀ (monomial (γ.erase j₀) a) = Polynomial.C (monomial (γ.erase j₀) a) := by
+  have hRenameC : translateVariable j₀ (monomial (γ.erase j₀) a) = Polynomial.C (monomial (γ.erase j₀) a) := by
     rw [translateVariable, aeval_monomial, monomial_eq, map_mul, Finsupp.prod, Finsupp.prod, map_prod]
     congr 1
     refine Finset.prod_congr rfl fun j hj => ?_
@@ -42,7 +42,7 @@ private theorem translate_monomial {L J : Type} [Field L] [DecidableEq J] (j₀ 
     rw [X_pow_eq_monomial, monomial_mul_monomial, mul_one, ← hγ]
   have hX : translateVariable j₀ (X j₀ : MvPolynomial J L) = Polynomial.X + Polynomial.C (X j₀) := by
     rw [translateVariable, aeval_X, ite_eq_left rfl, add_comm]
-  rw [hsplit, map_mul, map_pow, hRest, hX]
+  rw [hsplit, map_mul, map_pow, hRenameC, hX]
 
 private theorem coeff_coeff_translate {L J : Type} [Field L] [DecidableEq J] (j₀ : J)
     (F : MvPolynomial J L)
@@ -148,18 +148,18 @@ private theorem translate_coeff_mem (hsum : SumIntDetClosure) {L M J : Type} [Fi
 private theorem nat_linear_combination_coeff_mem (hsum : SumIntDetClosure) {L M J : Type} [Field L] [CharZero L] {K : ℕ}
     (S : LeveledWeightedFiltration L M K) (wt : J → M → ℤ) {l : ℕ} (P : Fin l → MvPolynomial J L) (c : Fin l → ℕ)
     (α : M → ℤ)
-    (ρ : ℝ) (lam hcAux7 hsCompat : ℕ) (hc : ∀ i, c i ≤ 2 ^ hcAux7) (hl : l ≤ 2 ^ hsCompat)
+    (ρ : ℝ) (lam cExp4 lExp2 : ℕ) (hc : ∀ i, c i ≤ 2 ^ cExp4) (hl : l ≤ 2 ^ lExp2)
     (hP : ∀ i (β : J →₀ ℕ), (P i).coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ lam)
     (β : J →₀ ℕ) :
-    (∑ i, (c i : L) • P i).coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ (lam + hcAux7 + hsCompat) := by
+    (∑ i, (c i : L) • P i).coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ (lam + cExp4 + lExp2) := by
   obtain ⟨hs, hz, -⟩ := hsum L M K S
   rw [coeff_sum]
-  refine hs (Fin l) Finset.univ (fun i => ((c i : L) • P i).coeff β) _ ρ (lam + hcAux7) hsCompat
+  refine hs (Fin l) Finset.univ (fun i => ((c i : L) • P i).coeff β) _ ρ (lam + cExp4) lExp2
       (by simpa using hl)
     fun i _ => ?_
-  have h1 : ((c i : ℤ) : L) ∈ S.V 0 0 hcAux7 := hz (c i) hcAux7 (by simpa using hc i)
+  have h1 : ((c i : ℤ) : L) ∈ S.V 0 0 cExp4 := hz (c i) cExp4 (by simpa using hc i)
   have h2 := S.mul_mem _ _ _ _ _ _ _ _ h1 (hP i β)
-  rw [Int.cast_natCast, zero_add, zero_add, add_comm hcAux7 lam] at h2
+  rw [Int.cast_natCast, zero_add, zero_add, add_comm cExp4 lam] at h2
   simpa [coeff_smul, smul_eq_mul] using h2
 
 private theorem weighted_resultant_mem (hsum : SumIntDetClosure) {R M : Type} [CommRing R] [Algebra ℚ R] {K : ℕ}
@@ -215,14 +215,14 @@ private theorem weighted_resultant_mem (hsum : SumIntDetClosure) {R M : Type} [C
         exact hf _
       · exact S'.zero_mem _ _ _
 
-private theorem translated_resultant_coeff_mem (hsum : SumIntDetClosure) (hCoeffBound : PolynomialRestrictionExtension) {L M J : Type}
+private theorem translated_resultant_coeff_mem (hsum : SumIntDetClosure) (hSieveInput : PolynomialRestrictionExtension) {L M J : Type}
     [Field L]
     [CharZero L] [Fintype J] [DecidableEq J] {K : ℕ} (S : LeveledWeightedFiltration L M K) (wt : J → M → ℤ) (j₀ : J)
     (n : ℕ)
     {l' : ℕ} (P₁ : MvPolynomial J L) (P : Fin l' → MvPolynomial J L) (c : Fin l' → ℕ) (α : M → ℤ)
     (ρ : ℝ)
     (lam : ℕ) (hc : ∀ i, c i ≤ (n * l') ^ l') (hPHomogeneous : P₁.IsHomogeneous n)
-        (hPSpec : ∀ i, (P i).IsHomogeneous n)
+        (hHomog34 : ∀ i, (P i).IsHomogeneous n)
     (hP₁ : ∀ β : J →₀ ℕ, P₁.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ lam)
     (hP : ∀ i (β : J →₀ ℕ), (P i).coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ lam)
     (β : J →₀ ℕ) :
@@ -234,20 +234,20 @@ private theorem translated_resultant_coeff_mem (hsum : SumIntDetClosure) (hCoeff
   have hCoeffMemV : ∀ β : J →₀ ℕ, P₁.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ
       (lam + (n * l') ^ l' + l') :=
     fun β => S.mono _ _ _ _ _ le_rfl (by omega) (hP₁ β)
-  have hHerm : (∑ i, (c i : L) • P i).IsHomogeneous n :=
+  have hSumHomog : (∑ i, (c i : L) • P i).IsHomogeneous n :=
     IsHomogeneous.sum _ _ _ fun i _ => by
       rw [smul_eq_C_mul]
-      exact (hPSpec i).C_mul _
-  obtain ⟨S', -, -, hBounds2, hout⟩ := hCoeffBound L M K S ((n + 1) ^ Fintype.card J) J wt
+      exact (hHomog34 i).C_mul _
+  obtain ⟨S', -, -, hSpanS, hout⟩ := hSieveInput L M K S ((n + 1) ^ Fintype.card J) J wt
   have entry : ∀ F : MvPolynomial J L, F.IsHomogeneous n →
       (∀ β : J →₀ ℕ, F.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ (lam + (n * l') ^ l' + l')) →
         ∀ i : ℕ, (translateVariable j₀ F).coeff i ∈ S'.V (α + i • wt j₀) ρ
           (lam + (n * l') ^ l' + l' + n + (n + 1) ^ Fintype.card J) := by
     intro F hF hFc i
-    refine hBounds2 _ _ _ _ (translate_coeff_mem hsum S wt j₀ hF hFc i) ?_
+    refine hSpanS _ _ _ _ (translate_coeff_mem hsum S wt j₀ hF hFc i) ?_
     exact (translate_coeff_support_card_le j₀ F i).trans ((support_card_le_of_homogeneous3 hF).trans
       ((n + 1) ^ Fintype.card J).lt_two_pow_self.le)
-  exact hout _ _ _ _ (weighted_resultant_mem hsum S' (wt j₀) n (entry P₁ hPHomogeneous hCoeffMemV) (entry _ hHerm hQ)) β
+  exact hout _ _ _ _ (weighted_resultant_mem hsum S' (wt j₀) n (entry P₁ hPHomogeneous hCoeffMemV) (entry _ hSumHomog hQ)) β
 
 private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g : ℕ) (W : Submodule L (Fin g → L))
     (n : ℕ)
@@ -255,27 +255,27 @@ private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g
     (hWitness : v ∉ W) :
     ∃ (i₁ : Fin ℋ.card) (hLevel13 : Finset (MvPolynomial (Fin g) L)),
       InvariantHomogeneousSystem (W ⊔ Submodule.span L {v}) (n ^ 2) hLevel13 ∧ hLevel13.card ≤ n * ℋ.card ∧
-        ∀ H' ∈ hLevel13, ∃ κ : Fin (n * ℋ.card), H' = ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v
+        ∀ H' ∈ hLevel13, ∃ κ : Fin (n * ℋ.card), H' = ArithmeticCore.hData34.eliminationResultants n v
           (ℋ.equivFin.symm i₁ : MvPolynomial (Fin g) L)
               (fun i => (ℋ.equivFin.symm i : MvPolynomial (Fin g) L)) κ := by
   classical
-  let jetNorm : Fin ℋ.card → MvPolynomial (Fin g) L := fun i =>
+  let enumH : Fin ℋ.card → MvPolynomial (Fin g) L := fun i =>
       (ℋ.equivFin.symm i : MvPolynomial (Fin g) L)
-  have hHeightAux17 : ∀ i, jetNorm i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
-  have hsurj : ∀ H ∈ ℋ, ∃ i, jetNorm i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [jetNorm]⟩
-  have hZeroTerm : ∀ y : Fin g → AlgebraicClosure L,
-      (∀ i, MvPolynomial.aeval y (jetNorm i) = 0) ↔ y ∈ ArithmeticCore.forAllCurveFunctionFields.scalarExtensionSubspace
+  have hMemH6 : ∀ i, enumH i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
+  have hsurj : ∀ H ∈ ℋ, ∃ i, enumH i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [enumH]⟩
+  have hZeroIff : ∀ y : Fin g → AlgebraicClosure L,
+      (∀ i, MvPolynomial.aeval y (enumH i) = 0) ↔ y ∈ ArithmeticCore.hData34.scalarExtensionSubspace
           (AlgebraicClosure L) W := by
     intro y
     refine ⟨fun h => hs.zeros y fun H hH => ?_, fun h i => ?_⟩
     · obtain ⟨i, rfl⟩ := hsurj H hH
       exact h i
-    · exact aeval_eq_zero_of_mem_invariant_span hn W (jetNorm i) (hs.homogeneous _ (hHeightAux17 i))
-        (hs.invariant _ (hHeightAux17 i)) h
-  obtain ⟨i₁, hv₁⟩ : ∃ i, MvPolynomial.eval v (jetNorm i) ≠ 0 := by
+    · exact aeval_eq_zero_of_mem_invariant_span hn W (enumH i) (hs.homogeneous _ (hMemH6 i))
+        (hs.invariant _ (hMemH6 i)) h
+  obtain ⟨i₁, hv₁⟩ : ∃ i, MvPolynomial.eval v (enumH i) ≠ 0 := by
     by_contra hcon
     simp only [ne_eq, not_exists, not_not] at hcon
-    refine hWitness (mem_of_mem_span_base_change (Ω := AlgebraicClosure L) W v ((hZeroTerm _).mp fun i => ?_))
+    refine hWitness (mem_of_mem_span_base_change (Ω := AlgebraicClosure L) W v ((hZeroIff _).mp fun i => ?_))
     have e : ∀ P : MvPolynomial (Fin g) L,
         MvPolynomial.aeval (fun a => algebraMap L (AlgebraicClosure L) (v a)) P =
           algebraMap L (AlgebraicClosure L) (MvPolynomial.eval v P) := by
@@ -283,33 +283,33 @@ private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g
       induction P using MvPolynomial.induction_on <;> simp_all
     rw [e, hcon i, map_zero]
   let H₂ : Fin (n * ℋ.card) → MvPolynomial (Fin g) L := fun κ =>
-    ∑ j : Fin ℋ.card, (((κ : ℕ) + 1 : ℕ) : L) ^ ((j : ℕ) + 1) • jetNorm j
+    ∑ j : Fin ℋ.card, (((κ : ℕ) + 1 : ℕ) : L) ^ ((j : ℕ) + 1) • enumH j
   have hH₂ : ∀ κ, (H₂ κ).IsHomogeneous n := fun κ =>
     MvPolynomial.IsHomogeneous.sum _ _ _ fun j _ => by
       rw [MvPolynomial.smul_eq_C_mul]
-      exact (hs.homogeneous _ (hHeightAux17 j)).C_mul _
-  have hScaledEq2 : ∀ κ, ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (jetNorm i₁) jetNorm κ =
-      ArithmeticCore.forAllCurveFunctionFields.directionalResultant n v (jetNorm i₁) (H₂ κ) := fun κ => rfl
-  refine ⟨i₁, Finset.univ.image (ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (jetNorm i₁) jetNorm), ⟨?_, ?_, ?_⟩,
+      exact (hs.homogeneous _ (hMemH6 j)).C_mul _
+  have hScaledEq2 : ∀ κ, ArithmeticCore.hData34.eliminationResultants n v (enumH i₁) enumH κ =
+      ArithmeticCore.hData34.directionalResultant n v (enumH i₁) (H₂ κ) := fun κ => rfl
+  refine ⟨i₁, Finset.univ.image (ArithmeticCore.hData34.eliminationResultants n v (enumH i₁) enumH), ⟨?_, ?_, ?_⟩,
     Finset.card_image_le.trans (by simp), fun H' hOneLeH3 => ?_⟩
   · intro G hG
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     rw [hScaledEq2, sq]
-    exact ArithmeticCore.forAllCurveFunctionFields.shear_resultant_isHomogeneous L g n v _ _ (hs.homogeneous _ (hHeightAux17 i₁)) (hH₂ κ)
+    exact ArithmeticCore.hData34.shear_resultant_isHomogeneous L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
   · intro G hG w hw
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     obtain ⟨w₀, hw₀, z, hz', rfl⟩ := Submodule.mem_sup.mp hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz'
-    have hinv := ArithmeticCore.forAllCurveFunctionFields.shear_resultant_translation_invariant L g n v _ _ (hs.homogeneous _ (hHeightAux17 i₁)) (hH₂ κ)
-    have ti₂ : ArithmeticCore.forAllCurveFunctionFields.IsTranslationInvariant (H₂ κ) w₀ := by
-      unfold ArithmeticCore.forAllCurveFunctionFields.IsTranslationInvariant
+    have hinv := ArithmeticCore.hData34.shear_resultant_translation_invariant L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
+    have ti₂ : ArithmeticCore.hData34.IsTranslationInvariant (H₂ κ) w₀ := by
+      unfold ArithmeticCore.hData34.IsTranslationInvariant
       simp only [H₂, map_sum, map_smul]
-      exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hHeightAux17 j) w₀ hw₀]
+      exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hMemH6 j) w₀ hw₀]
     rw [hScaledEq2]
-    exact translation_invariant_add (hinv.2 w₀ (hs.invariant _ (hHeightAux17 i₁) w₀ hw₀) ti₂) (hinv.1 c)
+    exact translation_invariant_add (hinv.2 w₀ (hs.invariant _ (hMemH6 i₁) w₀ hw₀) ti₂) (hinv.1 c)
   · intro y hy
-    exact (ArithmeticCore.forAllCurveFunctionFields.line_common_zero_criterion L (AlgebraicClosure L) g n ℋ.card jetNorm W v i₁
-      (fun j => hs.homogeneous _ (hHeightAux17 j)) hZeroTerm hv₁ y).mp
+    exact (ArithmeticCore.hData34.line_common_zero_criterion L (AlgebraicClosure L) g n ℋ.card enumH W v i₁
+      (fun j => hs.homogeneous _ (hMemH6 j)) hZeroIff hv₁ y).mp
       fun κ => hy _ (Finset.mem_image_of_mem _ (Finset.mem_univ κ))
   · obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hOneLeH3
     exact ⟨κ, rfl⟩
@@ -324,11 +324,11 @@ private theorem exists_invariant_system_of_resultants (L A : Type) [Field L] [Ch
     (hn : 0 < n) (ℋ : Finset (MvPolynomial A L)) (v : A → L) (hs : InvariantHomogeneousSystem W n ℋ) (hWitness : v ∉ W) :
     ∃ hLevel13 : Finset (MvPolynomial A L), InvariantHomogeneousSystem (W ⊔ Submodule.span L {v}) (n ^ 2) hLevel13 ∧
       ∃ l ≤ ℋ.card, hLevel13.card ≤ n * l ∧ ∀ H' ∈ hLevel13, ∃ (H₁ : MvPolynomial A L)
-          (jetNorm : Fin l → MvPolynomial A L)
-        (c : Fin l → ℕ), H₁ ∈ ℋ ∧ (∀ i, jetNorm i ∈ ℋ) ∧ (∀ i, c i ≤ (n * l) ^ l) ∧
+          (enumH : Fin l → MvPolynomial A L)
+        (c : Fin l → ℕ), H₁ ∈ ℋ ∧ (∀ i, enumH i ∈ ℋ) ∧ (∀ i, c i ≤ (n * l) ^ l) ∧
         ∀ (J : Type) [Fintype J] [DecidableEq J] (u : J → A → L) (j₀ : J), u j₀ = v →
           segmentPoint u H' = Polynomial.resultant (translateVariable j₀ (segmentPoint u H₁))
-            (translateVariable j₀ (∑ i, (c i : L) • segmentPoint u (jetNorm i))) n n := by
+            (translateVariable j₀ (∑ i, (c i : L) • segmentPoint u (enumH i))) n n := by
   classical
   have := Fintype.ofFinite A
   let e := Fintype.equivFin A
@@ -337,15 +337,15 @@ private theorem exists_invariant_system_of_resultants (L A : Type) [Field L] [Ch
     rintro ⟨w, hw, hwv⟩
     have hWEq : w = v := funext fun a => by simpa [φ] using congrFun hwv (e a)
     exact hWitness (hWEq ▸ hw)
-  obtain ⟨i₁, resultantFamily, hsF, hFrameBound, hResultantSpec⟩ := exists_resultant_family_fin L _ (W.map φ) n hn
+  obtain ⟨i₁, hiOne, hsF, hiProp, hResultantSpec⟩ := exists_resultant_family_fin L _ (W.map φ) n hn
     (ℋ.image (MvPolynomial.rename e)) (φ v) (homogeneous_system_rename_equiv e hs) hNotMem
   have hpre : ∀ i : Fin (ℋ.image (MvPolynomial.rename e)).card, ∃ H ∈ ℋ,
       MvPolynomial.rename e H =
           ((ℋ.image (MvPolynomial.rename e)).equivFin.symm i : MvPolynomial _ L) :=
     fun i => Finset.mem_image.mp ((ℋ.image (MvPolynomial.rename e)).equivFin.symm i).2
-  choose jetNorm hHeightAux17 hCastEq13 using hpre
-  refine ⟨resultantFamily.image (MvPolynomial.rename e.symm), ?_, _, Finset.card_image_le,
-    Finset.card_image_le.trans hFrameBound, fun H' hOneLeH3 => ?_⟩
+  choose enumH hMemH6 hCastEq13 using hpre
+  refine ⟨hiOne.image (MvPolynomial.rename e.symm), ?_, _, Finset.card_image_le,
+    Finset.card_image_le.trans hiProp, fun H' hOneLeH3 => ?_⟩
   · have hcomp : (LinearMap.funLeft L L e.symm.symm).comp φ = LinearMap.id :=
       LinearMap.ext fun x => funext fun a => by simp [φ]
     have hW : (W.map φ ⊔ Submodule.span L {φ v}).map (LinearMap.funLeft L L e.symm.symm) =
@@ -354,25 +354,25 @@ private theorem exists_invariant_system_of_resultants (L A : Type) [Field L] [Ch
         Set.image_singleton, ← LinearMap.comp_apply, hcomp, LinearMap.id_apply]
     rw [← hW]
     exact homogeneous_system_rename_equiv e.symm hsF
-  obtain ⟨PartialHomomorphisms, hGBound2, rfl⟩ := Finset.mem_image.mp hOneLeH3
-  obtain ⟨κ, rfl⟩ := hResultantSpec PartialHomomorphisms hGBound2
+  obtain ⟨elem, hElemMem, rfl⟩ := Finset.mem_image.mp hOneLeH3
+  obtain ⟨κ, rfl⟩ := hResultantSpec elem hElemMem
   have hκ : (κ : ℕ) + 1 ≤ n * (ℋ.image (MvPolynomial.rename e)).card := κ.isLt
-  refine ⟨jetNorm i₁, jetNorm, fun i => ((κ : ℕ) + 1) ^ ((i : ℕ) + 1), hHeightAux17 i₁, hHeightAux17, fun i => ?_, ?_⟩
+  refine ⟨enumH i₁, enumH, fun i => ((κ : ℕ) + 1) ^ ((i : ℕ) + 1), hMemH6 i₁, hMemH6, fun i => ?_, ?_⟩
   · exact (Nat.pow_le_pow_left hκ _).trans (Nat.pow_le_pow_right (by omega) i.isLt)
   · intro J _ _ u j₀ hu
-    have hInvSmul : ∀ H : MvPolynomial A L,
+    have hRenameEval : ∀ H : MvPolynomial A L,
         segmentPoint (fun j => u j ∘ e.symm) (MvPolynomial.rename e H) = segmentPoint u H := by
       intro H
       rw [segmentPoint_rename]
       congr 1
       funext j a
       simp
-    rw [segmentPoint_rename, ArithmeticCore.forAllCurveFunctionFields.eliminationResultants,
+    rw [segmentPoint_rename, ArithmeticCore.hData34.eliminationResultants,
       segmentPoint_directional_resultant (fun j => u j ∘ e.symm) (φ v) j₀ (by rw [hu]; rfl), linear_substitution_sum_smul]
     congr 2
-    · rw [← hCastEq13 i₁, hInvSmul]
+    · rw [← hCastEq13 i₁, hRenameEval]
     · refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← hCastEq13 i, hInvSmul, Nat.cast_pow]
+      rw [← hCastEq13 i, hRenameEval, Nat.cast_pow]
 
 private theorem add_mul_pow_le_next_iterate (hB : GrowthClosureProperties) {G : ℕ → ℕ} (hG : Good G) {i b x y : ℕ}
     (hx : x ≤ G^[i] b)
@@ -399,26 +399,26 @@ private theorem elimination_step_growth_bounds (hB : GrowthClosureProperties) {G
     simp only [Function.iterate_one]
     omega
   have hN1 : N ≤ G^[1] x := up (z N hN) (by norm_num)
-  have hLamBound2 : l ≤ G^[1] x := up (z l hl) (by norm_num)
-  have hNPos3 : N * l ≤ G^[1] x := (add_mul_pow_le_next_iterate hB hG (z N hN) (z l hl)).2.1
+  have hlLe : l ≤ G^[1] x := up (z l hl) (by norm_num)
+  have hNlLe : N * l ≤ G^[1] x := (add_mul_pow_le_next_iterate hB hG (z N hN) (z l hl)).2.1
   have hNN : N + N ≤ G^[1] x := (add_mul_pow_le_next_iterate hB hG (z N hN) (z N hN)).1
-  have hPowBound8 : (N * l) ^ l ≤ G^[2] x := (add_mul_pow_le_next_iterate hB hG hNPos3 hLamBound2).2.2
-  have hOneLeN3 : N + 1 ≤ G^[2] x := (add_mul_pow_le_next_iterate hB hG hN1 one).1
-  have hpc : (N + 1) ^ c ≤ G^[3] x := (add_mul_pow_le_next_iterate hB hG hOneLeN3 (up (z c hc) (by norm_num))).2.2
-  have s1 : lam + (N * l) ^ l ≤ G^[3] x := (add_mul_pow_le_next_iterate hB hG (up (z lam hLamLowerBound) (by norm_num)) hPowBound8).1
+  have hPowLe : (N * l) ^ l ≤ G^[2] x := (add_mul_pow_le_next_iterate hB hG hNlLe hlLe).2.2
+  have hNOneLe : N + 1 ≤ G^[2] x := (add_mul_pow_le_next_iterate hB hG hN1 one).1
+  have hpc : (N + 1) ^ c ≤ G^[3] x := (add_mul_pow_le_next_iterate hB hG hNOneLe (up (z c hc) (by norm_num))).2.2
+  have s1 : lam + (N * l) ^ l ≤ G^[3] x := (add_mul_pow_le_next_iterate hB hG (up (z lam hLamLowerBound) (by norm_num)) hPowLe).1
   have s2 : lam + (N * l) ^ l + l ≤ G^[4] x := (add_mul_pow_le_next_iterate hB hG s1 (up (z l hl) (by norm_num))).1
-  have hSumEstimate3 : lam + (N * l) ^ l + l + N ≤ G^[5] x :=
+  have hSumFive : lam + (N * l) ^ l + l + N ≤ G^[5] x :=
       (add_mul_pow_le_next_iterate hB hG s2 (up (z N hN) (by norm_num))).1
-  have hFrame6 : lam + (N * l) ^ l + l + N + (N + 1) ^ c ≤ G^[6] x :=
-    (add_mul_pow_le_next_iterate hB hG hSumEstimate3 (up hpc (by norm_num))).1
-  have hFrame7 : lam + (N * l) ^ l + l + N + (N + 1) ^ c + (N + N) ≤ G^[7] x :=
-    (add_mul_pow_le_next_iterate hB hG (up hFrame6 (by norm_num)) (up hNN (by norm_num))).1
-  have hFrame8 := (add_mul_pow_le_next_iterate hB hG (up hNN (by norm_num)) hFrame7).2.1
-  refine ⟨up ?_ (by norm_num : 1 ≤ 99), up hNPos3 (by norm_num), up hFrame8 (by norm_num)⟩
+  have hSumSix : lam + (N * l) ^ l + l + N + (N + 1) ^ c ≤ G^[6] x :=
+    (add_mul_pow_le_next_iterate hB hG hSumFive (up hpc (by norm_num))).1
+  have hSumSeven : lam + (N * l) ^ l + l + N + (N + 1) ^ c + (N + N) ≤ G^[7] x :=
+    (add_mul_pow_le_next_iterate hB hG (up hSumSix (by norm_num)) (up hNN (by norm_num))).1
+  have hNNBound := (add_mul_pow_le_next_iterate hB hG (up hNN (by norm_num)) hSumSeven).2.1
+  refine ⟨up ?_ (by norm_num : 1 ≤ 99), up hNlLe (by norm_num), up hNNBound (by norm_num)⟩
   rw [sq]
   exact (add_mul_pow_le_next_iterate hB hG (z N hN) (z N hN)).2.1
 
-private theorem exists_bounded_family_for_span (hB : GrowthClosureProperties) (hsum : SumIntDetClosure) (hCoeffBound : PolynomialRestrictionExtension)
+private theorem exists_bounded_family_for_span (hB : GrowthClosureProperties) (hsum : SumIntDetClosure) (hSieveInput : PolynomialRestrictionExtension)
     {G : ℕ → ℕ}
     (hG : Good G) {L A : Type} [Field L] [CharZero L] [Fintype A] (n g : ℕ) (hn : 0 < n)
     (ℋ : Finset (MvPolynomial A L)) (v : Module.Basis A L (A → L)) (h₀ : InvariantHomogeneousSystem ⊥ n ℋ)
@@ -442,41 +442,41 @@ private theorem exists_bounded_family_for_span (hB : GrowthClosureProperties) (h
     intro M J _ K S wt u j η _ _ hEta14 H hH β
     simpa using hEta14 H hH β
   | insert b s hb ih =>
-    obtain ⟨N, hLevel13, e, hN, hComponents, he, hNAux, hcb, hsize⟩ := ih
-    obtain ⟨correction2, hSystemEq, l, hl, hCardAux5, hScaledEq2⟩ := exists_invariant_system_of_resultants L A _ N hN hLevel13 (v b) hComponents
+    obtain ⟨N, hLevel13, e, hN, hNProp, he, hSpanData, hcb, hsize⟩ := ih
+    obtain ⟨correction, hCorr, l, hl, hDegree, hScaledEq2⟩ := exists_invariant_system_of_resultants L A _ N hN hLevel13 (v b) hNProp
       (v.linearIndependent.notMem_span_image (by simpa using hb))
     have hgx : g ≤ G^[99 * s.card] g := le_iterate_of_le_of_le4 hB hG (i := 0) (by simp) (Nat.zero_le _)
-    have hIterate : G^[99 * (insert b s).card] g = G^[99] (G^[99 * s.card] g) := by
+    have hIterSplit : G^[99 * (insert b s).card] g = G^[99] (G^[99 * s.card] g) := by
       rw [Finset.card_insert_of_notMem hb, ← Function.iterate_add_apply]
       congr 1
       ring
-    have hStep17 := fun c (hc : c ≤ G^[99 * s.card] g) =>
-      elimination_step_growth_bounds hB hG (lam := G^[99 * s.card] g) hNAux (hl.trans hcb) le_rfl hc
-    refine ⟨N ^ 2, correction2, fun c => 2 * N * e c + if c = b then N ^ 2 else 0, by positivity, ?_, ?_,
+    have hIterMono := fun c (hc : c ≤ G^[99 * s.card] g) =>
+      elimination_step_growth_bounds hB hG (lam := G^[99 * s.card] g) hSpanData (hl.trans hcb) le_rfl hc
+    refine ⟨N ^ 2, correction, fun c => 2 * N * e c + if c = b then N ^ 2 else 0, by positivity, ?_, ?_,
         ?_, ?_, ?_⟩
-    · have hSpan : Submodule.span L (v '' ↑(insert b s)) =
+    · have hSpanInsert : Submodule.span L (v '' ↑(insert b s)) =
           Submodule.span L (v '' ↑s) ⊔ Submodule.span L {v b} := by
         rw [Finset.coe_insert, Set.image_insert_eq, Submodule.span_insert, sup_comm]
-      rw [hSpan]
-      exact hSystemEq
+      rw [hSpanInsert]
+      exact hCorr
     · intro c
       rw [Finset.card_insert_of_notMem hb, pow_succ 2 s.card]
       dsimp only
       have h2 := Nat.mul_le_mul_left (2 * N) (he c)
       split_ifs <;> nlinarith
-    · rw [hIterate]
-      exact (hStep17 0 (Nat.zero_le _)).1
-    · rw [hIterate]
-      exact hCardAux5.trans (hStep17 0 (Nat.zero_le _)).2.1
-    · intro M J _ K S wt u j η hIndexJ hu hEta14 H hH β
-      obtain ⟨H₁, jetNorm, c, hH₁, hHeightAux17, hc, hrel⟩ := hScaledEq2 H hH
+    · rw [hIterSplit]
+      exact (hIterMono 0 (Nat.zero_le _)).1
+    · rw [hIterSplit]
+      exact hDegree.trans (hIterMono 0 (Nat.zero_le _)).2.1
+    · intro M J _ K S wt u j η hEtaSpec hu hEta14 H hH β
+      obtain ⟨H₁, enumH, c, hH₁, hMemH6, hc, hrel⟩ := hScaledEq2 H hH
       rw [hrel J u (j b) (hu b)]
-      have h := translated_resultant_coeff_mem hsum hCoeffBound S wt (j b) N (segmentPoint u H₁) (fun i => segmentPoint u (jetNorm i)) c
+      have h := translated_resultant_coeff_mem hsum hSieveInput S wt (j b) N (segmentPoint u H₁) (fun i => segmentPoint u (enumH i)) c
         (∑ c, e c • wt (j c)) (2 ^ s.card * η * N) (G^[99 * s.card] g) hc
-        (CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hComponents.homogeneous _ hH₁))
-        (fun i => CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hComponents.homogeneous _ (hHeightAux17 i)))
-        (hsize M J K S wt u j η hIndexJ hu hEta14 _ hH₁)
-            (fun i => hsize M J K S wt u j η hIndexJ hu hEta14 _ (hHeightAux17 i)) β
+        (CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hNProp.homogeneous _ hH₁))
+        (fun i => CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hNProp.homogeneous _ (hMemH6 i)))
+        (hsize M J K S wt u j η hEtaSpec hu hEta14 _ hH₁)
+            (fun i => hsize M J K S wt u j η hEtaSpec hu hEta14 _ (hMemH6 i)) β
       have hα : (2 * N) • ∑ c, e c • wt (j c) + N ^ 2 • wt (j b) =
           ∑ c, (2 * N * e c + if c = b then N ^ 2 else 0) • wt (j c) := by
         simp only [add_smul, Finset.sum_add_distrib, Finset.smul_sum, mul_smul, ite_smul, zero_smul,
@@ -488,41 +488,41 @@ private theorem exists_bounded_family_for_span (hB : GrowthClosureProperties) (h
         ring
       rw [hα, hρ] at h
       refine S.mono _ _ _ _ _ le_rfl ?_ h
-      rw [hIterate]
-      exact (hStep17 _ (hIndexJ.trans hgx)).2.2
+      rw [hIterSplit]
+      exact (hIterMono _ (hEtaSpec.trans hgx)).2.2
 
 end WeightedResultantElimination
 
 open WeightedResultantElimination MvPolynomial in
 theorem weighted_resultant_elimination : WeightedResultantElimination := by
   classical
-  intro hB hsum hCoeffBound G G' hJ13 F A _ _ _ _ n g ℋ v a hn h₀ hg
+  intro hB hsum hSieveInput G G' hJ13 F A _ _ _ _ n g ℋ v a hn h₀ hg
   have hG := hJ13.1
-  obtain ⟨m, hLevel13, e, hm, hComponents, he, -, -, hsize⟩ := exists_bounded_family_for_span hB hsum hCoeffBound hG n g hn ℋ v h₀
+  obtain ⟨m, hLevel13, e, hm, hNProp, he, -, -, hsize⟩ := exists_bounded_family_for_span hB hsum hSieveInput hG n g hn ℋ v h₀
       (by omega)
     (by omega) (Finset.univ.erase a)
-  obtain ⟨R, hR, hBallMem⟩ := CoordinateBoundFromElimination.exists_eval_basis_ne_zero v a hComponents
+  obtain ⟨R, hR, hRSpec⟩ := CoordinateBoundFromElimination.exists_eval_basis_ne_zero v a hNProp
   have hcard : (Finset.univ.erase a).card ≤ Fintype.card A := Finset.card_erase_le
-  refine ⟨eval (v a) R, m, e, hBallMem, hm, fun b => ?_, ?_⟩
+  refine ⟨eval (v a) R, m, e, hRSpec, hm, fun b => ?_, ?_⟩
   · calc e b ≤ 2 ^ (Finset.univ.erase a).card * m := by have := he b; omega
       _ ≤ 2 ^ Fintype.card A * m := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos hcard)
-  · intro M J _ K S wt u j η hη hLeAux4 hu hEta14 i
-    have h := hsize M J K S wt u j η hLeAux4 hu hEta14 R hR (Finsupp.single i m)
+  · intro M J _ K S wt u j η hη hEtaAux hu hEta14 i
+    have h := hsize M J K S wt u j η hEtaAux hu hEta14 R hR (Finsupp.single i m)
     rw [Finsupp.sum_single_index (zero_smul ℕ (wt i)),
-      CoordinateBoundFromElimination.coeff_single_eq_eval_basis_vector (CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hComponents.homogeneous R hR)),
+      CoordinateBoundFromElimination.coeff_single_eq_eval_basis_vector (CoordinateBoundFromElimination.segmentPoint_isHomogeneous u (hNProp.homogeneous R hR)),
       CoordinateBoundFromElimination.eval_single_segmentPoint,
-      CoordinateBoundFromElimination.eval_eq_mul_repr_pow_of_invariant v a (hComponents.homogeneous R hR) (hComponents.invariant R hR)] at h
+      CoordinateBoundFromElimination.eval_eq_mul_repr_pow_of_invariant v a (hNProp.homogeneous R hR) (hNProp.invariant R hR)] at h
     refine S.mono _ _ _ _ _ ?_ ?_ h
     · have h2 : (2 : ℝ) ^ (Finset.univ.erase a).card ≤ 2 ^ Fintype.card A :=
         pow_le_pow_right₀ (by norm_num) hcard
       have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
       have := mul_le_mul_of_nonneg_right h2 (mul_nonneg hη hm0)
       nlinarith
-    · obtain ⟨-, -, -, hmono, -, -, hJump, -⟩ := hB G hG
-      have hAg : Fintype.card A ≤ g := by omega
+    · obtain ⟨-, -, -, hmono, -, -, hCardBound, -⟩ := hB G hG
+      have hCardA : Fintype.card A ≤ g := by omega
       have hk : (Finset.univ.erase a).card ≤ G^[97] g :=
-        (hcard.trans hAg).trans (hmono 0 97 g g (by norm_num) le_rfl)
-      have hx := hJump g (Finset.univ.erase a).card (fun k => G^[99 * k] g) hk
+        (hcard.trans hCardA).trans (hmono 0 97 g g (by norm_num) le_rfl)
+      have hx := hCardBound g (Finset.univ.erase a).card (fun k => G^[99 * k] g) hk
         (hmono 0 99 g g (by norm_num) le_rfl) (fun k _ => by
           rw [← Function.iterate_add_apply]
           exact le_of_eq (by congr 1; ring))

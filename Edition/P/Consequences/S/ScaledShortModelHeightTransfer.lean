@@ -101,8 +101,8 @@ private lemma scaled_short_slope (hWitness : v ≠ 0) {x₁ x₂ y₁ y₂ : ℚ
     have hy' : scaledShortY W v x₁ y₁ ≠
         (scaledShortModel W v).toAffine.negY (scaledShortX W v x₂) (scaledShortY W v x₂ y₂) :=
       fun h => hxy ((scaled_short_opposite_iff hWitness).1 ⟨(scaled_short_x_eq_iff hWitness).2 hx, h⟩)
-    have hYY : y₁ = y₂ := Affine.Y_eq_of_Y_ne h₁ h₂ hx hy
-    subst hx hYY
+    have hyEq : y₁ = y₂ := Affine.Y_eq_of_Y_ne h₁ h₂ hx hy
+    subst hx hyEq
     have hD : 2 * y₁ + W.a₁ * x₁ + W.a₃ ≠ 0 := by
       intro h
       apply hy
@@ -119,11 +119,11 @@ private lemma scaled_short_slope (hWitness : v ≠ 0) {x₁ x₂ y₁ y₂ : ℚ
     rw [e1, e2]
     obtain ⟨ℓ, hℓ⟩ : ∃ ℓ, (3 * x₁ ^ 2 + 2 * W.a₂ * x₁ + W.a₄ - W.a₁ * y₁) /
         (2 * y₁ + W.a₁ * x₁ + W.a₃) = ℓ := ⟨_, rfl⟩
-    have hEllSpec := (div_eq_iff hD).1 hℓ
+    have hSlopeEq := (div_eq_iff hD).1 hℓ
     have hden : 216 / v ^ 3 * (2 * y₁ + W.a₁ * x₁ + W.a₃) ≠ 0 := mul_ne_zero (by positivity) hD
     rw [hℓ, div_eq_iff hden]
     simp only [scaledShortModel, scaledShortX, c₄, b₂, b₄]
-    linear_combination (1296 / v ^ 4) * hEllSpec
+    linear_combination (1296 / v ^ 4) * hSlopeEq
   · have hx' : scaledShortX W v x₁ ≠ scaledShortX W v x₂ :=
       fun h => hx ((scaled_short_x_eq_iff hWitness).1 h)
     rw [Affine.slope_of_X_ne hx, Affine.slope_of_X_ne hx']
@@ -268,9 +268,9 @@ private lemma tendsto_div_four_pow_of_bounded_sub {f g : ℕ → ℝ} {K L : ℝ
     tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
   have hd : Tendsto (fun m => (g m - f m) / 4 ^ m) atTop (𝓝 0) := by
     refine squeeze_zero_norm (fun m => ?_) h0
-    have hFourAux5 : (0 : ℝ) < 4 ^ m := pow_pos (by norm_num) m
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos hFourAux5]
-    exact div_le_div_of_nonneg_right (hK m) hFourAux5.le
+    have hFourPowPos : (0 : ℝ) < 4 ^ m := pow_pos (by norm_num) m
+    rw [Real.norm_eq_abs, abs_div, abs_of_pos hFourPowPos]
+    exact div_le_div_of_nonneg_right (hK m) hFourPowPos.le
   have := hg.sub hd
   simp only [sub_zero] at this
   refine this.congr fun m => ?_
@@ -289,29 +289,29 @@ private lemma common_scale_le_thirty_six (hIntegralMin : MinimalModelCommonScale
     have e2 : 6 / Nat.gcd w 6 = k :=
       Nat.div_eq_of_eq_mul_left hg (by rw [mul_comm]; exact hk)
     rwa [e1, e2] at this
-  have hdNonneg : 0 < d := by
+  have hdPos : 0 < d := by
     rcases Nat.eq_zero_or_pos d with h | h
     · rw [h, mul_zero] at hd
       omega
     · exact h
-  have hzSpec3 : ((Nat.gcd w 6 : ℕ) : ℤ) ≠ 0 := by exact_mod_cast hg.ne'
+  have hGcdNeZero : ((Nat.gcd w 6 : ℕ) : ℤ) ≠ 0 := by exact_mod_cast hg.ne'
   have hwz : (w : ℤ) = (Nat.gcd w 6 : ℤ) * d := by exact_mod_cast hd
-  have hGcdMul : (6 : ℤ) = (Nat.gcd w 6 : ℤ) * k := by exact_mod_cast hk
+  have hSixEq : (6 : ℤ) = (Nat.gcd w 6 : ℤ) * k := by exact_mod_cast hk
   have hcz : IsCoprime (d : ℤ) (k : ℤ) := Nat.isCoprime_iff_coprime.mpr hcop
-  have hBoundAux3 : (d : ℤ) ^ 4 ∣ W.c₄ := by
+  have hd4DvdC4 : (d : ℤ) ^ 4 ∣ W.c₄ := by
     have : (w : ℤ) ^ 4 ∣ 6 ^ 4 * W.c₄ := h4.trans ⟨48, by ring⟩
-    rw [hwz, hGcdMul, mul_pow, mul_pow, mul_assoc] at this
+    rw [hwz, hSixEq, mul_pow, mul_pow, mul_assoc] at this
     exact (hcz.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left
-      ((mul_dvd_mul_iff_left (pow_ne_zero 4 hzSpec3)).1 this)
-  have hDLeIter : (d : ℤ) ^ 6 ∣ W.c₆ := by
+      ((mul_dvd_mul_iff_left (pow_ne_zero 4 hGcdNeZero)).1 this)
+  have hd6DvdC6 : (d : ℤ) ^ 6 ∣ W.c₆ := by
     have : (w : ℤ) ^ 6 ∣ 6 ^ 6 * W.c₆ := h6.trans ⟨864, by ring⟩
-    rw [hwz, hGcdMul, mul_pow, mul_pow, mul_assoc] at this
+    rw [hwz, hSixEq, mul_pow, mul_pow, mul_assoc] at this
     exact (hcz.pow (m := 6) (n := 6)).dvd_of_dvd_mul_left
-      ((mul_dvd_mul_iff_left (pow_ne_zero 6 hzSpec3)).1 this)
-  have hdLeSix : d ≤ 6 := hIntegralMin W hΔ hW d hdNonneg hBoundAux3 hDLeIter
-  have hGSmall : Nat.gcd w 6 ≤ 6 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_right w 6)
+      ((mul_dvd_mul_iff_left (pow_ne_zero 6 hGcdNeZero)).1 this)
+  have hdLeSix : d ≤ 6 := hIntegralMin W hΔ hW d hdPos hd4DvdC4 hd6DvdC6
+  have hGcdLeSix : Nat.gcd w 6 ≤ 6 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_right w 6)
   rw [hd]
-  calc Nat.gcd w 6 * d ≤ 6 * 6 := Nat.mul_le_mul hGSmall hdLeSix
+  calc Nat.gcd w 6 * d ≤ 6 * 6 := Nat.mul_le_mul hGcdLeSix hdLeSix
     _ = 36 := by norm_num
 
 private lemma three_log_thirty_six_le : 3 * Real.log 36 ≤ 16 * Real.log 2 := by
@@ -320,49 +320,49 @@ private lemma three_log_thirty_six_le : 3 * Real.log 36 ≤ 16 * Real.log 2 := b
   rw [Real.log_pow, Real.log_pow] at h
   exact_mod_cast h
 
-private lemma log_le_of_scaled_model_bound (X M : ℝ) (hX : 1 ≤ X) (hMulEq5 : X ≤ 36 ^ 12 * M) :
+private lemma log_le_of_scaled_model_bound (X M : ℝ) (hX : 1 ≤ X) (hXLe14 : X ≤ 36 ^ 12 * M) :
     Real.log X ≤ 128 * Real.log (max M 2) := by
-  obtain ⟨N, hNSpec⟩ : ∃ N : ℝ, N = 36 ^ 12 := ⟨_, rfl⟩
-  have hN : 2 ≤ N := by rw [hNSpec]; norm_num
+  obtain ⟨N, hNDef⟩ : ∃ N : ℝ, N = 36 ^ 12 := ⟨_, rfl⟩
+  have hN : 2 ≤ N := by rw [hNDef]; norm_num
   have hNPos : 0 < N := by linarith
-  have hLogNormBound : Real.log N = 12 * Real.log 36 := by
-    rw [hNSpec, Real.log_pow]; push_cast; ring
-  have hPowMono3 := three_log_thirty_six_le
-  have hLogTwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hMaxBound8 : Real.log 2 ≤ Real.log (max M 2) := Real.log_le_log (by norm_num) (le_max_right _ _)
-  rw [← hNSpec] at hMulEq5
-  rcases le_or_gt X (N ^ 2) with hUpper | hEstimate4
+  have hLogN : Real.log N = 12 * Real.log 36 := by
+    rw [hNDef, Real.log_pow]; push_cast; ring
+  have hAux := three_log_thirty_six_le
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hLogTwoLe : Real.log 2 ≤ Real.log (max M 2) := Real.log_le_log (by norm_num) (le_max_right _ _)
+  rw [← hNDef] at hXLe14
+  rcases le_or_gt X (N ^ 2) with hXLeSq | hEstimate4
   · have : Real.log X ≤ 2 * Real.log N := by
-      calc Real.log X ≤ Real.log (N ^ 2) := Real.log_le_log (by linarith) hUpper
+      calc Real.log X ≤ Real.log (N ^ 2) := Real.log_le_log (by linarith) hXLeSq
         _ = 2 * Real.log N := by rw [Real.log_pow]; push_cast; ring
     linarith
   · have hM : X / N ≤ M := by rw [div_le_iff₀ hNPos]; linarith
-    have hX3 : 0 < X / N := by positivity
+    have hXDivNPos : 0 < X / N := by positivity
     have h1 : Real.log X - Real.log N ≤ Real.log (max M 2) := by
       rw [← Real.log_div (by linarith) hNPos.ne']
-      exact Real.log_le_log hX3 (hM.trans (le_max_left _ _))
+      exact Real.log_le_log hXDivNPos (hM.trans (le_max_left _ _))
     have h2 : 2 * Real.log N < Real.log X := by
       calc 2 * Real.log N = Real.log (N ^ 2) := by rw [Real.log_pow]; push_cast; ring
         _ < Real.log X := Real.log_lt_log (by positivity) hEstimate4
     linarith
 
 public theorem height_bound_via_scaled_short_model : ShortModelComparisonFromScaleBound := by
-  intro hIntegralMin hCanon W hΔ hW
+  intro hIntegralMin hMinimal W hΔ hW
   have hbound := common_scale_le_thirty_six hIntegralMin W hΔ hW
   have hP1 : ((1 : ℕ) : ℤ) ^ 4 ∣ 27 * W.c₄ ∧ ((1 : ℕ) : ℤ) ^ 6 ∣ 54 * W.c₆ := by simp
-  obtain ⟨huFourth, hU9⟩ := Nat.findGreatest_spec
+  obtain ⟨hu4Dvd, hu6Dvd⟩ := Nat.findGreatest_spec
     (P := fun u : ℕ => (u : ℤ) ^ 4 ∣ 27 * W.c₄ ∧ (u : ℤ) ^ 6 ∣ 54 * W.c₆) (m := 1) (n := 36)
     (by norm_num) hP1
   set u := Nat.findGreatest
     (fun u : ℕ => (u : ℤ) ^ 4 ∣ 27 * W.c₄ ∧ (u : ℤ) ^ 6 ∣ 54 * W.c₆) 36 with huDef
   have hu1 : 1 ≤ u := Nat.le_findGreatest (by norm_num) hP1
-  have huAux12 : u ≤ 36 := Nat.findGreatest_le 36
-  obtain ⟨a, ha⟩ := huFourth
-  obtain ⟨b, hb⟩ := hU9
+  have huLe : u ≤ 36 := Nat.findGreatest_le 36
+  obtain ⟨a, ha⟩ := hu4Dvd
+  obtain ⟨b, hb⟩ := hu6Dvd
   have hWitness : (u : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   have haq : (27 : ℚ) * W.c₄ = (u : ℚ) ^ 4 * a := by exact_mod_cast ha
   have hbq : (54 : ℚ) * W.c₆ = (u : ℚ) ^ 6 * b := by exact_mod_cast hb
-  have hReduction : shortWeierstrassCurve (-a) (-b) = scaledShortModel (W.baseChange ℚ) u := by
+  have hCurveEq : shortWeierstrassCurve (-a) (-b) = scaledShortModel (W.baseChange ℚ) u := by
     ext
     · rfl
     · rfl
@@ -388,24 +388,24 @@ public theorem height_bound_via_scaled_short_model : ShortModelComparisonFromSca
       linear_combination -4 * e1 + 27 * e2 + 78732 * hrel
     rw [h, zero_mul] at key
     linarith
-  have hReductionBound : IsFourthSixthPrimitive (-a) (-b) := by
-    intro p hp ⟨hFourBound, hSixBound5⟩
-    have hFourthDvdC : ((u * p : ℕ) : ℤ) ^ 4 ∣ 27 * W.c₄ := by
+  have hPrimitive : IsFourthSixthPrimitive (-a) (-b) := by
+    intro p hp ⟨hpFourDvd, hpSixDvd⟩
+    have hUp4Dvd : ((u * p : ℕ) : ℤ) ^ 4 ∣ 27 * W.c₄ := by
       rw [ha]
       push_cast
       rw [mul_pow]
-      exact mul_dvd_mul_left _ (dvd_neg.1 hFourBound)
-    have hSixDvd : ((u * p : ℕ) : ℤ) ^ 6 ∣ 54 * W.c₆ := by
+      exact mul_dvd_mul_left _ (dvd_neg.1 hpFourDvd)
+    have hUp6Dvd : ((u * p : ℕ) : ℤ) ^ 6 ∣ 54 * W.c₆ := by
       rw [hb]
       push_cast
       rw [mul_pow]
-      exact mul_dvd_mul_left _ (dvd_neg.1 hSixBound5)
-    have hInd2 : u * p ≤ u :=
-      Nat.le_findGreatest (hbound _ (Nat.mul_pos hu1 hp.pos) hFourthDvdC hSixDvd) ⟨hFourthDvdC, hSixDvd⟩
-    have hp1 : p ≤ 1 := Nat.le_of_mul_le_mul_left (by simpa using hInd2) hu1
+      exact mul_dvd_mul_left _ (dvd_neg.1 hpSixDvd)
+    have hUpLe : u * p ≤ u :=
+      Nat.le_findGreatest (hbound _ (Nat.mul_pos hu1 hp.pos) hUp4Dvd hUp6Dvd) ⟨hUp4Dvd, hUp6Dvd⟩
+    have hp1 : p ≤ 1 := Nat.le_of_mul_le_mul_left (by simpa using hUpLe) hu1
     have := hp.two_le
     omega
-  have hAtomCount2 : log (invariantSize (W.map (Int.castRingHom ℂ))) ≤
+  have hLogInvLe : log (invariantSize (W.map (Int.castRingHom ℂ))) ≤
       (shortModelHeightConstant : ℝ) * shortCurveHeight (-a) (-b) := by
     have hX : invariantSize (W.map (Int.castRingHom ℂ)) =
         max (|(W.c₄ : ℝ)| ^ 3) (|(W.c₆ : ℝ)| ^ 2) := by
@@ -423,43 +423,43 @@ public theorem height_bound_via_scaled_short_model : ShortModelComparisonFromSca
         exact le_max_of_le_right (one_le_pow₀ this)
       · have : (1 : ℝ) ≤ |(W.c₄ : ℝ)| := by exact_mod_cast Int.one_le_abs h4
         exact le_max_of_le_left (one_le_pow₀ this)
-    · have hu' : (u : ℝ) ≤ 36 := by exact_mod_cast huAux12
-      have huAux4 : (0 : ℝ) ≤ u := Nat.cast_nonneg u
-      have har : (27 : ℝ) * W.c₄ = (u : ℝ) ^ 4 * a := by exact_mod_cast ha
-      have hSumBound : (54 : ℝ) * W.c₆ = (u : ℝ) ^ 6 * b := by exact_mod_cast hb
-      have hFactorEq2 := congrArg abs har
-      have hIdentity5 := congrArg abs hSumBound
+    · have hu' : (u : ℝ) ≤ 36 := by exact_mod_cast huLe
+      have huNonneg : (0 : ℝ) ≤ u := Nat.cast_nonneg u
+      have hC4Scaled : (27 : ℝ) * W.c₄ = (u : ℝ) ^ 4 * a := by exact_mod_cast ha
+      have hC6Scaled : (54 : ℝ) * W.c₆ = (u : ℝ) ^ 6 * b := by exact_mod_cast hb
+      have hAbsC4 := congrArg abs hC4Scaled
+      have hAbsC6 := congrArg abs hC6Scaled
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 27),
-        abs_of_nonneg (by positivity : (0 : ℝ) ≤ (u : ℝ) ^ 4)] at hFactorEq2
+        abs_of_nonneg (by positivity : (0 : ℝ) ≤ (u : ℝ) ^ 4)] at hAbsC4
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 54),
-        abs_of_nonneg (by positivity : (0 : ℝ) ≤ (u : ℝ) ^ 6)] at hIdentity5
-      have scaled_second_constant_le_aux : |(W.c₄ : ℝ)| ≤ 36 ^ 4 * |(a : ℝ)| := by
-        have := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ huAux4 hu' 4) (abs_nonneg (a : ℝ))
+        abs_of_nonneg (by positivity : (0 : ℝ) ≤ (u : ℝ) ^ 6)] at hAbsC6
+      have hC4AbsLe : |(W.c₄ : ℝ)| ≤ 36 ^ 4 * |(a : ℝ)| := by
+        have := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ huNonneg hu' 4) (abs_nonneg (a : ℝ))
         linarith [abs_nonneg (W.c₄ : ℝ)]
-      have second_block_size_dvd_two_pow_l_two : |(W.c₆ : ℝ)| ≤ 36 ^ 6 * |(b : ℝ)| := by
-        have := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ huAux4 hu' 6) (abs_nonneg (b : ℝ))
+      have hC6AbsLe : |(W.c₆ : ℝ)| ≤ 36 ^ 6 * |(b : ℝ)| := by
+        have := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ huNonneg hu' 6) (abs_nonneg (b : ℝ))
         linarith [abs_nonneg (W.c₆ : ℝ)]
-      have hEstimate3 : |(W.c₄ : ℝ)| ^ 3 ≤ 36 ^ 12 * |(a : ℝ)| ^ 3 := by
+      have hC4CubeLe : |(W.c₄ : ℝ)| ^ 3 ≤ 36 ^ 12 * |(a : ℝ)| ^ 3 := by
         calc |(W.c₄ : ℝ)| ^ 3 ≤ (36 ^ 4 * |(a : ℝ)|) ^ 3 :=
-              pow_le_pow_left₀ (abs_nonneg _) scaled_second_constant_le_aux 3
+              pow_le_pow_left₀ (abs_nonneg _) hC4AbsLe 3
           _ = 36 ^ 12 * |(a : ℝ)| ^ 3 := by ring
-      have hMulIneq : |(W.c₆ : ℝ)| ^ 2 ≤ 36 ^ 12 * (b : ℝ) ^ 2 := by
+      have hC6SqLe : |(W.c₆ : ℝ)| ^ 2 ≤ 36 ^ 12 * (b : ℝ) ^ 2 := by
         calc |(W.c₆ : ℝ)| ^ 2 ≤ (36 ^ 6 * |(b : ℝ)|) ^ 2 :=
-              pow_le_pow_left₀ (abs_nonneg _) second_block_size_dvd_two_pow_l_two 2
+              pow_le_pow_left₀ (abs_nonneg _) hC6AbsLe 2
           _ = 36 ^ 12 * (b : ℝ) ^ 2 := by rw [mul_pow, sq_abs]; ring
       push_cast
       rw [abs_neg, neg_sq]
-      refine max_le (hEstimate3.trans ?_) (hMulIneq.trans ?_)
+      refine max_le (hC4CubeLe.trans ?_) (hC6SqLe.trans ?_)
       · gcongr
         exact le_max_left _ _
       · gcongr
         exact le_max_right _ _
-  obtain ⟨e, K, hK⟩ := exists_scaled_short_height_equiv (W := W.baseChange ℚ) hWitness (shortWeierstrassCurve (-a) (-b)) hReduction
-  refine ⟨-a, -b, e, hdisc, hReductionBound, hAtomCount2, fun P => ?_⟩
+  obtain ⟨e, K, hK⟩ := exists_scaled_short_height_equiv (W := W.baseChange ℚ) hWitness (shortWeierstrassCurve (-a) (-b)) hCurveEq
+  refine ⟨-a, -b, e, hdisc, hPrimitive, hLogInvLe, fun P => ?_⟩
   unfold canonicalHeight5
   refine Tendsto.limUnder_eq (tendsto_div_four_pow_of_bounded_sub (f := fun m => ((2 ^ m) • P).naiveHeight)
     (g := fun m => ((2 ^ m) • e P).naiveHeight) (K := K) (fun m => ?_)
-    (hCanon (-a) (-b) hdisc (e P)))
+    (hMinimal (-a) (-b) hdisc (e P)))
   rw [← map_nsmul]
   exact hK _
 

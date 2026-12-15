@@ -176,7 +176,7 @@ theorem coord_difference_neg_degree_bound [Fintype ι] [Fintype κ] (i : Fin s) 
       (stageSlots2 κ i)
     y (.inr (.inr (.inr (.inl (i, l)))) : AuxiliaryBounds ι κ Unit s)
     (show m < coordinateDepth ι κ Unit (m + 1) s (.inr (.inr (.inr (.inl (i, l))))) from Nat.lt_succ_self m)
-  simp only [WittFiltrationBounds.original_mem_stage_slots, WittFiltrationBounds.copy_mem_stage_slots, ↓reduceIte] at hm hc
+  simp only [Filtration12.original_mem_stage_slots, Filtration12.copy_mem_stage_slots, ↓reduceIte] at hm hc
   have e1 : -(p : ℤ) ^ (m + 1 - coordinateDepth ι κ Unit (m + 1) s (.inl l)) = -1 := by
     show -(p : ℤ) ^ (m + 1 - (m + 1)) = -1
     rw [Nat.sub_self, pow_zero]
@@ -195,7 +195,7 @@ theorem coord_difference_neg_degree_bound [Fintype ι] [Fintype κ] (i : Fin s) 
     simp only [coordDifferenceWitt, extendedWittVariables, CoordinateFamily.map, hy]
     abel
   rw [key]
-  exact WittFiltrationBounds.witt_degree_bound_sub2 hm hc
+  exact Filtration12.witt_degree_bound_sub2 hm hc
 
 theorem lifted_witt_point_spec [Fintype ι] [Fintype κ] (n : ℕ) (z : ι → ResidueClosureWittVectors p)
     (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι) (i : Fin s)
@@ -370,7 +370,7 @@ theorem cast_pow_mul_iterate_frobenius {p : ℕ} [Fact p.Prime] (q a m : ℕ) (x
 
 theorem eval_map_eq_zero_of_scaled_root {F : Type} [Field F] [NumberField F] {ι : Type} [Fintype ι] {p : ℕ}
     [Fact p.Prime]
-    (σ : 𝓞 F →+* ResidueClosureWittVectors p) (q : ℕ) (hq : IsUnit (q : ResidueClosureWittVectors p)) (hqPos2 : (q : F) ≠ 0) (y : ι → 𝓞 F)
+    (σ : 𝓞 F →+* ResidueClosureWittVectors p) (q : ℕ) (hq : IsUnit (q : ResidueClosureWittVectors p)) (hQNeZero24 : (q : F) ≠ 0) (y : ι → 𝓞 F)
     (e : ι → ℕ)
     (z : ι → ResidueClosureWittVectors p) (P : MvPolynomial ι (𝓞 F))
     (hP : aeval (fun l => (y l : F) / (q : F) ^ e l) P = 0)
@@ -387,7 +387,7 @@ theorem eval_map_eq_zero_of_scaled_root {F : Type} [Field F] [NumberField F] {ι
       refine Finset.sum_congr rfl fun d hd => ?_
       rw [mul_left_comm ((q : F) ^ D), pow_mul_prod_eq_prod_scaled_pow (q : F) e d _ D (hW d hd)]
       have hy : ∀ i, (q : F) ^ e i * ((y i : F) / (q : F) ^ e i) = y i :=
-        fun i => mul_div_cancel₀ _ (pow_ne_zero _ hqPos2)
+        fun i => mul_div_cancel₀ _ (pow_ne_zero _ hQNeZero24)
       simp only [hy, map_mul, map_pow, map_natCast, map_prod, RingOfIntegers.coe_eq_algebraMap]
     have h2 : algebraMap (𝓞 F) F N = 0 := by rw [h1, hP, mul_zero]
     exact RingOfIntegers.coe_eq_zero_iff.mp h2
@@ -412,8 +412,8 @@ end ScaledLiftCompatibility
 open ScaledLiftCompatibility in
 theorem scaled_lift_compatibility_holds : ScaledLiftCompatibility := by
   intro F _ _ ι κ _ _ n s k p _ σ q pl y e ρ z hq hpq hρ hz
-  have hqPos2 : (q : F) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
-  refine ⟨fun v l => ?_, fun c => eval_map_eq_zero_of_scaled_root σ q (is_unit_prime_cast_of_ne hq hpq) hqPos2 y e z (ρ c)
+  have hQNeZero24 : (q : F) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  refine ⟨fun v l => ?_, fun c => eval_map_eq_zero_of_scaled_root σ q (is_unit_prime_cast_of_ne hq hpq) hQNeZero24 y e z (ρ c)
       (hρ c) hz⟩
   rw [vertexWittFamily, CoordinateFamily.iterateFrobenius2, cast_pow_mul_iterate_frobenius]
   congr 1

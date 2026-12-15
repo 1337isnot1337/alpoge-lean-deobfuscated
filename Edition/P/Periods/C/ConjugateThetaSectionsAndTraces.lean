@@ -36,8 +36,8 @@ noncomputable def jetMatrix2 (ψ : ι → RealCoordinatePair (Fin g) → ℂ) (a
 
 structure GaloisThetaSystem.GaloisFormFamily (X : GaloisThetaSystem g k ⊤) (N : ℕ) (i : L →+* ℂ) where
   form : (L ≃ₐ[ℚ] L) → BoundedCoordinatePair (Fin g) N → RealCoordinatePair (Fin g) → ℂ
-  latticeSection_product_integral : ∀ s b, IsPeriodicThetaForm X.Ω X.lattice (N ^ 2) (form s b)
-  triple_form_one : ∀ b a, form 1 b a = thetaCoordinate2 N X.Ω ((N : ℝ) • a) b
+  formInLattice : ∀ s b, IsPeriodicThetaForm X.Ω X.lattice (N ^ 2) (form s b)
+  formOne2 : ∀ b a, form 1 b a = thetaCoordinate2 N X.Ω ((N : ℝ) • a) b
   value : ∀ a : RationalCoordinatePair (Fin g), (a : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fixedPoints2 →
     ∃ p : BoundedCoordinatePair (Fin g) N → L, ∀ s : L ≃ₐ[ℚ] L, RepresentsPoint3 i (s ∘ p) fun b =>
       form s b (rationalToRealPair a)

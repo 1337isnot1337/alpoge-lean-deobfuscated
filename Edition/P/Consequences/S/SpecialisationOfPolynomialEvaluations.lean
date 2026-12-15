@@ -59,8 +59,8 @@ theorem val_ne_zero_of_inv_mem {x : K} (hx : x ∈ z.A) (hx' : x⁻¹ ∈ z.A) (
 
 theorem val_div_of_val_ne_zero {x y : K} (hx : x ∈ z.A) (hy : y ∈ z.A) (hxy : x / y ∈ z.A) (hy0 : z.val y ≠ 0) :
     z.val (x / y) = z.val x / z.val y := by
-  have hValNeZero : y ≠ 0 := fun h => hy0 (by rw [h, val_zero2])
-  rw [eq_div_iff hy0, ← mem_and_val_mul z hxy hy, div_mul_cancel₀ _ hValNeZero]
+  have hyNeZero : y ≠ 0 := fun h => hy0 (by rw [h, val_zero2])
+  rw [eq_div_iff hy0, ← mem_and_val_mul z hxy hy, div_mul_cancel₀ _ hyNeZero]
 
 variable {k : Type} [Field k] [Algebra k K]
 

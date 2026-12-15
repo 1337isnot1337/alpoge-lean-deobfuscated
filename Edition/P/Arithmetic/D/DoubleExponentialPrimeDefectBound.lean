@@ -8,7 +8,7 @@ import P.Arithmetic.E.ExplicitAbcAndPrimeSelectionBoundsPart2
 import P.Arithmetic.E.ExplicitTowerBoundsForAbcConstants
 import P.Arithmetic.U.UniformPrimeSelectionFromModelBounds
 
-namespace ArithmeticCore.PrimeDefectBounds
+namespace ArithmeticCore.PolyBounds2
 open E
 
 def exponentialBound (k : ℕ) : ℕ := 2 ^ (k + 2) ^ 80
@@ -43,4 +43,4 @@ theorem imported_below_succ_default {h y k : ℕ} (hy : 20 ≤ y) (hk : TowerAri
     TowerArith.ImportedBelow (h + 1) y 130 (exponentialBound k) :=
   ((hk.add (TowerArith.tower_bound_of_le_two_pow_twenty hy 2)).pow 80).exp.mono (by decide)
 
-end ArithmeticCore.PrimeDefectBounds
+end ArithmeticCore.PolyBounds2

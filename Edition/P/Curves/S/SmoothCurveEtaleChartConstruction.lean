@@ -46,12 +46,12 @@ theorem chart2 {R K : Type} [CommRing R] [Field K] [Algebra R K] {X : Scheme.{0}
     (he : ∀ a, e (constants2 t a) = algebraMap R K a) (x : X) :
     ∃ (U : X.Opens) (B : Subalgebra R K) (z : K), x ∈ U ∧
       IsAffineOpen U ∧ (B : Set K) = e '' regularFunctions U ∧ IsAffineChart B z := by
-  obtain ⟨W, hW, hxW, hWEq4, hφ⟩ := exists_standard_smooth_affine_open t x
-  obtain ⟨g, hgAux6, hg⟩ := hφ.exists_etale_mvPolynomial
+  obtain ⟨W, hW, hxW, hWAffine, hφ⟩ := exists_standard_smooth_affine_open t x
+  obtain ⟨g, hgPres, hg⟩ := hφ.exists_etale_mvPolynomial
   have hgen : genericPoint X ∈ W :=
     ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨x, trivial, hxW⟩
   have : Nonempty W := ⟨⟨x, hxW⟩⟩
-  set φ := (t.appLE ⊤ W hWEq4).hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom with hPhiEq4
+  set φ := (t.appLE ⊤ W hWAffine).hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom with hPhiEq4
   let ψ : Γ(X, W) →+* K := e.toRingHom.comp (X.presheaf.germ W _ hgen).hom
   have hψ : Function.Injective ψ := e.injective.comp (germ_injective_of_isIntegral X _ hgen)
   have hψφ : ∀ a, ψ (φ a) = algebraMap R K a := by
@@ -61,8 +61,8 @@ theorem chart2 {R K : Type} [CommRing R] [Field K] [Algebra R K] {X : Scheme.{0}
       TopCat.Presheaf.germ_res_apply]
     rfl
   let _ : Algebra R Γ(X, W) := φ.toAlgebra
-  let psiLift2 : Γ(X, W) →ₐ[R] K := { ψ with commutes' := hψφ }
-  let B := psiLift2.range
+  let psiAlgHom : Γ(X, W) →ₐ[R] K := { ψ with commutes' := hψφ }
+  let B := psiAlgHom.range
   have hB : (B : Set K) = e '' regularFunctions W := by
     ext f
     simp only [B, AlgHom.coe_range, Set.mem_range, Set.mem_image, regularFunctions]
@@ -71,7 +71,7 @@ theorem chart2 {R K : Type} [CommRing R] [Field K] [Algebra R K] {X : Scheme.{0}
       exact ⟨_, ⟨hgen, a, rfl⟩, rfl⟩
     · rintro ⟨_, ⟨h, a, rfl⟩, rfl⟩
       exact ⟨a, rfl⟩
-  let ι : Γ(X, W) ≃ₐ[R] B := AlgEquiv.ofInjective psiLift2 hψ
+  let ι : Γ(X, W) ≃ₐ[R] B := AlgEquiv.ofInjective psiAlgHom hψ
   refine ⟨W, B, ψ (g (MvPolynomial.X 0)), hxW, hW, hB, ?_, ⟨g (MvPolynomial.X 0), rfl⟩, ?_⟩
   · have hfr := functionField_isFractionRing_of_isAffineOpen X W hW
     have : FaithfulSMul B K :=
@@ -90,12 +90,12 @@ theorem chart2 {R K : Type} [CommRing R] [Field K] [Algebra R K] {X : Scheme.{0}
       apply Polynomial.ringHom_ext
       · intro a
         apply Subtype.ext
-        have h1 : g (MvPolynomial.C a) = φ a := congrArg (fun f ↦ f a) hgAux6
-        simp only [eqv, ι, psiLift2] at *
+        have h1 : g (MvPolynomial.C a) = φ a := congrArg (fun f ↦ f a) hgPres
+        simp only [eqv, ι, psiAlgHom] at *
         simp [h1]
         exact (hψφ a).symm
       · apply Subtype.ext
-        simp [eqv, ι, psiLift2]
+        simp [eqv, ι, psiAlgHom]
         rfl
     rw [key]
     exact RingHom.Etale.stableUnderComposition _ _

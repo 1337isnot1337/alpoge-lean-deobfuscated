@@ -34,9 +34,9 @@ theorem independent_shifted_power_series {ι F : Type} [Field F] (T : Finset ι)
   have hinj : Function.Injective (algebraMap (MvPowerSeries T F) K) := IsFractionRing.injective _ _
   rw [algebraicIndependent_iff]
   intro P hP
-  have hMapEq12 : aeval (fun t : T => algebraMap _ K (w t)) P = algebraMap _ K (aeval (fun t : T => w t) P) :=
+  have hAevalMapT : aeval (fun t : T => algebraMap _ K (w t)) P = algebraMap _ K (aeval (fun t : T => w t) P) :=
     (map_aeval_of_commutes3 (algebraMap _ K) (fun r => (IsScalarTower.algebraMap_apply F _ K r).symm) _ P).symm
-  rw [hMapEq12, map_eq_zero_iff _ hinj] at hP
+  rw [hAevalMapT, map_eq_zero_iff _ hinj] at hP
   simp only [hShiftEq16] at hP
   set Q : MvPolynomial T F := aeval (fun t : T => C (x t) + X t) P with hQDef
   have hQ : MvPolynomial.coeToMvPowerSeries.ringHom Q =
@@ -54,8 +54,8 @@ theorem independent_shifted_power_series {ι F : Type} [Field F] (T : Finset ι)
 theorem is_algebraic_adjoin_of_alg_of_size {E K τ : Type} [Field E] [CharZero E] [Field K] [Algebra E K] {y : τ → K}
     (hy : AlgebraicIndependent E y) {g : ℕ} {x : K} (hx : AlgOfSize2 g y x) :
     IsAlgebraic (Algebra.adjoin E (Set.range y)) x := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := hx
-  refine not_not.mp fun h => hHNonneg ?_
+  obtain ⟨H, hHNot, -, hH⟩ := hx
+  refine not_not.mp fun h => hHNot ?_
   have hind := (hy.option_iff_transcendental x).mpr h
   refine MvPolynomial.map_injective (algebraMap ℤ E) (RingHom.injective_int _) (hind ?_)
   rw [aeval_map_algebraMap, map_zero, map_zero]
@@ -73,41 +73,41 @@ theorem le_growth3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
 
 theorem iterate_effective_bound_le_growth {G : ℕ → ℕ} (hG : Good G) (j b : ℕ) :
     (GeneratedCotangent2.Vojta.eliminationStep fun M => G (max (G^[51] M) (G (G^[51] M))))^[j] b ≤ G^[54 * j] b := by
-  have auxiliaryBlockCompatibility := le_growth3 hG
-  have hPowBound8 : ∀ b, (b + 1) ^ (b + 1) ≤ G b := fun b =>
+  have hLeTwoPow := le_growth3 hG
+  have hSelfPowLeG : ∀ b, (b + 1) ^ (b + 1) ≤ G b := fun b =>
     le_trans (le_trans (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_right (by omega) (by omega))) (hG.2 b)
   have hS : ∀ n b, G (G^[n] b) = G^[n + 1] b := fun n b => (Function.iterate_succ_apply' G n b).symm
-  have hDistLe2 : ∀ M, GeneratedCotangent2.Vojta.eliminationStep (fun M => G (max (G^[51] M) (G (G^[51] M)))) M ≤
+  have hGrowthBound : ∀ M, GeneratedCotangent2.Vojta.eliminationStep (fun M => G (max (G^[51] M) (G (G^[51] M)))) M ≤
       G^[54] M := by
     intro M
     have hw : G (max (G^[51] M) (G (G^[51] M))) = G^[53] M := by
-      rw [max_eq_right (auxiliaryBlockCompatibility _), hS, hS]
+      rw [max_eq_right (hLeTwoPow _), hS, hS]
     simp only [GeneratedCotangent2.Vojta.eliminationStep, GeneratedCotangent2.Vojta.eliminationBound, hw]
-    refine max_le (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 54 M) ?_
-    exact (hPowBound8 _).trans (hS 53 M).le
+    refine max_le (Function.id_le_iterate_of_id_le hLeTwoPow 54 M) ?_
+    exact (hSelfPowLeG _).trans (hS 53 M).le
   induction j with
   | zero => simp
   | succ j ih =>
     rw [Function.iterate_succ_apply', show 54 * (j + 1) = 54 + 54 * j by ring, Function.iterate_add_apply]
-    exact (hDistLe2 _).trans ((hG.1.iterate 54) ih)
+    exact (hGrowthBound _).trans ((hG.1.iterate 54) ih)
 
 theorem generic_lift_growth_bound {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (g j : ℕ) (hj : j ≤ g + 1) :
     G^[50] (G ((GeneratedCotangent2.Vojta.eliminationStep fun M => G (max (G^[51] M) (G (G^[51] M))))^[j] (g + 1))) ≤
       G' g := by
   have hG := hIndexJ.1
-  have auxiliaryBlockCompatibility := le_growth3 hG
-  have hLeAux4 : jump2 G g ≤ G' g := by simpa using hIndexJ.2 g
-  refine le_trans ?_ hLeAux4
+  have hLeTwoPow := le_growth3 hG
+  have hLeGPrime : jump2 G g ≤ G' g := by simpa using hIndexJ.2 g
+  refine le_trans ?_ hLeGPrime
   have hmono := fun n => hG.1.iterate n
-  have hCount : 52 + 54 * j ≤ G^[99] g := by
+  have hLinLeIter : 52 + 54 * j ≤ G^[99] g := by
     have hy : g + 2 ≤ G g := add_two_le_growth hG g
     have h4 : (G g + 2) ^ 4 ≤ G (G g) :=
       le_trans (Nat.pow_le_pow_right (by omega) (by omega)) (hG.2 (G g))
-    have hMulLe15 : 64 ≤ (G g + 2) ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left (show 4 ≤ G g + 2 by omega) 3)
+    have hCubeGe : 64 ≤ (G g + 2) ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left (show 4 ≤ G g + 2 by omega) 3)
     have he : (G g + 2) ^ 4 = (G g + 2) ^ 3 * (G g + 2) := pow_succ _ _
-    have hIterate2 : G^[2] g ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num : 2 ≤ 99) g
+    have hIterLeIter : G^[2] g ≤ G^[99] g := Function.monotone_iterate_of_id_le hLeTwoPow (by norm_num : 2 ≤ 99) g
     have h2 : G^[2] g = G (G g) := rfl
-    have hm := Nat.mul_le_mul_right (G g + 2) hMulLe15
+    have hm := Nat.mul_le_mul_right (G g + 2) hCubeGe
     nlinarith
   calc G^[50] (G ((GeneratedCotangent2.Vojta.eliminationStep fun M => G (max (G^[51] M) (G (G^[51] M))))^[j] (g + 1)))
       = G^[51] ((GeneratedCotangent2.Vojta.eliminationStep fun M => G (max (G^[51] M) (G (G^[51] M))))^[j] (g + 1)) :=
@@ -115,7 +115,7 @@ theorem generic_lift_growth_bound {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1
     _ ≤ G^[51] (G^[54 * j] (g + 1)) := hmono 51 (iterate_effective_bound_le_growth hG j _)
     _ ≤ G^[51] (G^[54 * j] (G g)) := hmono 51 (hmono _ (le_trans (by omega) (add_two_le_growth hG g)))
     _ = G^[51 + 54 * j + 1] g := by rw [Function.iterate_add_apply, Function.iterate_add_apply, Function.iterate_one]
-    _ ≤ G^[G^[99] g] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by omega) g
+    _ ≤ G^[G^[99] g] g := Function.monotone_iterate_of_id_le hLeTwoPow (by omega) g
 
 theorem aeval_map_eq_zero_iff {R A B σ : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A]
     [Algebra R B] (f : A →ₐ[R] B) (hf : Function.Injective f) (v : σ → A) (q : MvPolynomial σ R) :
@@ -142,9 +142,9 @@ def liftToAdjoinClosure (E : Type) {K ι : Type} [Field E] [Field K] [Algebra E 
 theorem aeval_liftToAdjoinClosure_zero_iff {E K ι : Type} [Field E] [Field K] [Algebra E K] (w : ι → K)
     (q : MvPolynomial ι E) : aeval (liftToAdjoinClosure E w) q = 0 ↔ aeval w q = 0 := by
   let L := IntermediateField.adjoin E (Set.range w)
-  let HasThreeStepBoxReduction : ι → L := fun l => ⟨w l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
-  exact (aeval_map_eq_zero_iff (IsScalarTower.toAlgHom E L (AlgebraicClosure L)) (algebraMap L _).injective HasThreeStepBoxReduction q).trans
-    (aeval_map_eq_zero_iff L.val Subtype.val_injective HasThreeStepBoxReduction q).symm
+  let genL : ι → L := fun l => ⟨w l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
+  exact (aeval_map_eq_zero_iff (IsScalarTower.toAlgHom E L (AlgebraicClosure L)) (algebraMap L _).injective genL q).trans
+    (aeval_map_eq_zero_iff L.val Subtype.val_injective genL q).symm
 
 theorem transcendenceBasis_adjoinClosure {E K ι : Type} [Field E] [Field K] [Algebra E K] (w : ι → K)
     (T : Finset ι) (hind : AlgebraicIndependent E fun t : T => liftToAdjoinClosure E w t)
@@ -154,12 +154,12 @@ theorem transcendenceBasis_adjoinClosure {E K ι : Type} [Field E] [Field K] [Al
   let Ω := AlgebraicClosure L
   rw [isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic, ← IntermediateField.isAlgebraic_adjoin_iff_top]
   refine ⟨hind, ?_⟩
-  set IsTrivialOn := IntermediateField.adjoin E (Set.range fun t : T => liftToAdjoinClosure E w t)
-  have hGeneratorsAlg : ∀ l, IsIntegral IsTrivialOn (liftToAdjoinClosure E w l) := fun l =>
+  set adjoinT := IntermediateField.adjoin E (Set.range fun t : T => liftToAdjoinClosure E w t)
+  have hAllIntegral : ∀ l, IsIntegral adjoinT (liftToAdjoinClosure E w l) := fun l =>
     (IntermediateField.isAlgebraic_adjoin_iff.2 (halg l)).isIntegral
-  set N := IntermediateField.adjoin IsTrivialOn (Set.range (liftToAdjoinClosure E w))
-  haveI hN : Algebra.IsAlgebraic IsTrivialOn N :=
-    IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨l, rfl⟩; exact hGeneratorsAlg l)
+  set N := IntermediateField.adjoin adjoinT (Set.range (liftToAdjoinClosure E w))
+  haveI hN : Algebra.IsAlgebraic adjoinT N :=
+    IntermediateField.isAlgebraic_adjoin (by rintro _ ⟨l, rfl⟩; exact hAllIntegral l)
   have hψ : ∀ y : L, algebraMap L Ω y ∈ N := by
     rintro ⟨y, hy⟩
     refine IntermediateField.adjoin_induction (F := E) (s := Set.range w)
@@ -169,7 +169,7 @@ theorem transcendenceBasis_adjoinClosure {E K ι : Type} [Field E] [Field K] [Al
     · intro r
       show algebraMap L Ω (algebraMap E L r) ∈ N
       rw [← IsScalarTower.algebraMap_apply]
-      exact N.algebraMap_mem ⟨algebraMap E Ω r, IsTrivialOn.algebraMap_mem r⟩
+      exact N.algebraMap_mem ⟨algebraMap E Ω r, adjoinT.algebraMap_mem r⟩
     · intro y z hy hz h1 h2
       have e : (⟨y + z, add_mem hy hz⟩ : L) = ⟨y, hy⟩ + ⟨z, hz⟩ := rfl
       rw [e, map_add]
@@ -188,7 +188,7 @@ theorem transcendenceBasis_adjoinClosure {E K ι : Type} [Field E] [Field K] [Al
     haveI : IsScalarTower L N Ω := IsScalarTower.of_algebraMap_eq fun y => rfl
     exact (Algebra.IsAlgebraic.isAlgebraic (R := L) z).extendScalars (RingHom.injective _)
   haveI : Algebra.IsAlgebraic N Ω := ⟨hAllAlgebraic⟩
-  exact Algebra.IsAlgebraic.trans IsTrivialOn N Ω
+  exact Algebra.IsAlgebraic.trans adjoinT N Ω
 
 end BoundedGenericLift
 
@@ -197,26 +197,26 @@ theorem bounded_generic_lift_reduction : GenericLiftReduction := by
   intro G G' hIndexJ hT g ι E _ _ _ x hcard
   have hG : Good G := hIndexJ.1
   have hL : Size2.BoxEstimates G := hT.1
-  have hELe6 : Field.JacobianStatement := hT.2.1
-  have hPolySpec4 : IsRegularSystemAt (Finset.univ : Finset ι) (fun _ => (0 : MvPolynomial ι ℤ)) x :=
-    ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun v hWitness _ => funext fun l => hWitness l (Finset.mem_univ l)⟩
+  have hFieldCond : Field.JacobianStatement := hT.2.1
+  have hZeroRel : IsRegularSystemAt (Finset.univ : Finset ι) (fun _ => (0 : MvPolynomial ι ℤ)) x :=
+    ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun v hvEq _ => funext fun l => hvEq l (Finset.mem_univ l)⟩
   obtain ⟨j, T, ρ, hj, -, hxs, hbs, -, hex⟩ :=
-    GeneratedCotangent2.Vojta.exists_nonexceptional_regular_system (m₀ := g + 1) hPolySpec4
+    GeneratedCotangent2.Vojta.exists_nonexceptional_regular_system (m₀ := g + 1) hZeroRel
       (fun i hi => absurd (Finset.mem_univ i) hi) (fun M => G (max (G^[51] M) (G (G^[51] M))))
   set M := (GeneratedCotangent2.Vojta.eliminationStep fun M => G (max (G^[51] M) (G (G^[51] M))))^[j] (g + 1)
-  have hMemSpan : g + 1 ≤ M := BoundedGenericLift.le_iterate_effective_bound _ _ _
-  have hFintypeCard : Fintype.card ι ≤ M := hcard.trans hMemSpan
-  have hMLe7 : M ≤ G^[51] M := Function.id_le_iterate_of_id_le (BoundedGenericLift.le_growth3 hG) _ _
+  have hSuccLeM : g + 1 ≤ M := BoundedGenericLift.le_iterate_effective_bound _ _ _
+  have hCardLeM : Fintype.card ι ≤ M := hcard.trans hSuccLeM
+  have hMLeIter : M ≤ G^[51] M := Function.id_le_iterate_of_id_le (BoundedGenericLift.le_growth3 hG) _ _
   have hjc : j ≤ g + 1 := hj.trans ((Finset.card_le_univ _).trans hcard)
-  obtain ⟨b, hNonneg6, hBetaT2, hb⟩ := GeneratedCotangent2.exists_formal_lift_of_regular_system T ρ x hxs
+  obtain ⟨b, hbCond, hbSpec, hb⟩ := GeneratedCotangent2.exists_formal_lift_of_regular_system T ρ x hxs
   let K := FractionRing (MvPowerSeries T E)
   let w' : ι → K := fun l => algebraMap _ K (b l)
-  have hIndepAux9 : AlgebraicIndependent E (fun t : T => w' t) :=
-    BoundedGenericLift.independent_shifted_power_series T x b hBetaT2
+  have hAlgIndepWPrime : AlgebraicIndependent E (fun t : T => w' t) :=
+    BoundedGenericLift.independent_shifted_power_series T x b hbSpec
   let Ω := AlgebraicClosure (IntermediateField.adjoin E (Set.range w'))
   let W : ι → Ω := BoundedGenericLift.liftToAdjoinClosure E w'
   haveI : CharZero Ω := charZero_of_injective_algebraMap (algebraMap E Ω).injective
-  have hAux : ∀ q : MvPolynomial ι E, aeval W q = 0 ↔ aeval b q = 0 := fun q =>
+  have hAevalZeroIff : ∀ q : MvPolynomial ι E, aeval W q = 0 ↔ aeval b q = 0 := fun q =>
     (BoundedGenericLift.aeval_liftToAdjoinClosure_zero_iff w' q).trans
       (BoundedGenericLift.aeval_map_eq_zero_iff (IsScalarTower.toAlgHom E (MvPowerSeries T E) K)
         (IsFractionRing.injective (MvPowerSeries T E) K) b q)
@@ -224,31 +224,31 @@ theorem bounded_generic_lift_reduction : GenericLiftReduction := by
     intro q hq
     have h := BoundedGenericLift.map_aeval_of_commutes3 (R := E)
       (MvPowerSeries.constantCoeff : MvPowerSeries T E →+* E) (fun r => by simp [MvPowerSeries.algebraMap_apply]) b q
-    rw [(hAux q).1 hq, map_zero, show (fun s => MvPowerSeries.constantCoeff (b s)) = x from funext hNonneg6] at h
+    rw [(hAevalZeroIff q).1 hq, map_zero, show (fun s => MvPowerSeries.constantCoeff (b s)) = x from funext hbCond] at h
     exact h.symm
   have hspec : Specialises2 W x := by
     intro f hf
     have h := hPointSpec8 (map (algebraMap ℤ E) f) ((BoundedGenericLift.aeval_map_int W f).trans hf)
     rwa [BoundedGenericLift.aeval_map_int] at h
-  have hRestrictionAux3 := fun i (hi : i ∉ T) => (BoundedGenericLift.aeval_map_int W (ρ i)).symm.trans
-    ((hAux _).2 ((BoundedGenericLift.aeval_map_int b (ρ i)).trans
+  have hAevalOffT := fun i (hi : i ∉ T) => (BoundedGenericLift.aeval_map_int W (ρ i)).symm.trans
+    ((hAevalZeroIff _).2 ((BoundedGenericLift.aeval_map_int b (ρ i)).trans
       ((BoundedGenericLift.aeval_int_algebra_eq _ _ b (ρ i)).trans (hb i hi))))
-  have hAlgIndep9 : AlgebraicIndependent E (fun t : T => W t) := by
+  have hAlgIndepE : AlgebraicIndependent E (fun t : T => W t) := by
     let L := IntermediateField.adjoin E (Set.range w')
     have hL' : AlgebraicIndependent E
         (fun t : T => (⟨w' t, IntermediateField.subset_adjoin _ _ ⟨t, rfl⟩⟩ : L)) :=
-      AlgebraicIndependent.of_comp L.val hIndepAux9
+      AlgebraicIndependent.of_comp L.val hAlgIndepWPrime
     exact hL'.map' (f := IsScalarTower.toAlgHom E L Ω) (algebraMap L Ω).injective
-  have hIndep4 : AlgebraicIndependent ℚ (fun t : T => W t) := hAlgIndep9.restrictScalars (algebraMap ℚ E).injective
-  have hRestrictionSpec := hELe6 ι Ω E T ρ W x hspec hRestrictionAux3 hxs
-  have hsize : ∀ l, AlgOfSize2 (G M) (fun t : T => W t) (W l) := hL.simple_root_condition M ι Ω T ρ W hFintypeCard hbs hRestrictionSpec
+  have hAlgIndepRat : AlgebraicIndependent ℚ (fun t : T => W t) := hAlgIndepE.restrictScalars (algebraMap ℚ E).injective
+  have hRestrictionSpec := hFieldCond ι Ω E T ρ W x hspec hAevalOffT hxs
+  have hsize : ∀ l, AlgOfSize2 (G M) (fun t : T => W t) (W l) := hL.simple_root_condition M ι Ω T ρ W hCardLeM hbs hRestrictionSpec
   refine ⟨G M, Ω, inferInstance, inferInstance, inferInstance, W, T, ?_, ?_, hPointSpec8, ?_, hsize, ?_⟩
-  · exact le_trans (by omega) (hMemSpan.trans (BoundedGenericLift.le_growth3 hG M))
+  · exact le_trans (by omega) (hSuccLeM.trans (BoundedGenericLift.le_growth3 hG M))
   · exact BoundedGenericLift.generic_lift_growth_bound hIndexJ g j hjc
-  · exact BoundedGenericLift.transcendenceBasis_adjoinClosure w' T hAlgIndep9 fun l =>
-      BoundedGenericLift.is_algebraic_adjoin_of_alg_of_size hAlgIndep9 (hsize l)
-  · intro h hh hNonzero
-    exact GeneratedCotangent2.Vojta.aeval_ne_zero_of_specialises hL.norm hL.simple_root_condition hELe6 hxs
-      (fun i hi => (hbs i hi).mono hMLe7) (hFintypeCard.trans hMLe7) W hspec hRestrictionAux3 hIndep4 hex h hh hNonzero
+  · exact BoundedGenericLift.transcendenceBasis_adjoinClosure w' T hAlgIndepE fun l =>
+      BoundedGenericLift.is_algebraic_adjoin_of_alg_of_size hAlgIndepE (hsize l)
+  · intro h hh hAux2
+    exact GeneratedCotangent2.Vojta.aeval_ne_zero_of_specialises hL.norm hL.simple_root_condition hFieldCond hxs
+      (fun i hi => (hbs i hi).mono hMLeIter) (hCardLeM.trans hMLeIter) W hspec hAevalOffT hAlgIndepRat hex h hh hAux2
 
 end ArithmeticResults.LogCotangent2

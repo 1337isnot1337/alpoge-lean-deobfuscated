@@ -18,15 +18,15 @@ variable {F : Type} [Field F] {W : WeierstrassCurve F} {p : ℕ} [Fact p.Prime] 
   [NumberField L]
 
 theorem valuation_frame_xi_le_one (f : Frame W p L) (w : HeightOneSpectrum (𝓞 L))
-    (hw : projectiveVanishingOrder w (6 * p : L) = 0) (a : F →+* L) (hValAux3 : 0 ≤ projectiveVanishingOrder w (a (jInv2 W))) (k : Fin 3)
+    (hw : projectiveVanishingOrder w (6 * p : L) = 0) (a : F →+* L) (hValLe35 : 0 ≤ projectiveVanishingOrder w (a (jInv2 W))) (k : Fin 3)
     {v : Fin 2 → ZMod p} (hWitness : v ≠ 0) : w.valuation L (f.ξ a k v) ≤ 1 := by
   have hj : w.valuation L (a (jInv2 W)) ≤ 1 := by
-    unfold projectiveVanishingOrder at hValAux3
+    unfold projectiveVanishingOrder at hValLe35
     by_cases h0 : w.valuation L (a (jInv2 W)) = 0
     · rw [h0]
       exact zero_le_one
-    · rw [neg_nonneg, WithZero.log_le_iff_le_exp h0, WithZero.exp_zero] at hValAux3
-      exact hValAux3
+    · rw [neg_nonneg, WithZero.log_le_iff_le_exp h0, WithZero.exp_zero] at hValLe35
+      exact hValLe35
   exact frickeValue_integral f.root hw (f.invariant a) hj (f.compat12 a) k hWitness
 
 end ArithmeticResults.DegreeTheory

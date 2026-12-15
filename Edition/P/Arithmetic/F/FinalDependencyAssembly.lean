@@ -1,0 +1,55 @@
+/- Reading edition
+Assembles the whole dependency chain to show that the ground axioms, local rings and
+weight normalization yield transport entropy, root strips and, given pair witnesses and
+cofinite imported models, existence of split models.
+-/
+
+import P.Arithmetic.S.SemistableReductionAssembly
+import P.Arithmetic.M.ModelTransportUniqueness
+import P.Arithmetic.D.DegreeTwoTwistData
+import P.Arithmetic.D.DegreeTwoExpansionProduct
+import P.Arithmetic.Z.ZeroDegreeNodeCountBound
+import P.Arithmetic.S.SplitIntegralityCriterion
+import P.Arithmetic.S.SplitDataExistence
+import P.Arithmetic.S.SplitSlopeFormula
+import P.Arithmetic.C.ContractedModelInvariants
+import P.Arithmetic.C.ContractionOfRationalSubcomponents
+import P.Arithmetic.C.ContractedModelExistence
+import P.Arithmetic.C.ChainExpansionsExistence
+import P.Arithmetic.S.SkeletonTransferAlongEquivalence
+import P.Arithmetic.C.ComparisonOfTwoReductionModels
+import P.Arithmetic.P.PairParameterProductFromGround
+import P.Arithmetic.F.FilteredBranchPairSumBound
+import P.Arithmetic.I.InsertedModelConstruction
+import P.Arithmetic.N.NodeInsertionSkeleton
+import P.Arithmetic.I.InsertionPreservesOrthogonality
+import P.Arithmetic.I.InsertionPreservesWittWeight
+import P.Arithmetic.I.InsertionPreservesReduction
+import P.Arithmetic.M.MidpointInsertionExistence
+import P.Arithmetic.P.ProjectiveLinePointIndexing
+import P.Arithmetic.P.PairwiseFiltrationBound
+import P.Arithmetic.G.GermEqualityOfCommonValuation
+import P.Arithmetic.M.MidValuationCharacterization
+import P.Arithmetic.P.PairWitnessMainBoundAssembly
+import P.Arithmetic.C.ConnectedPairBoundFromAuxSpec
+import P.Arithmetic.M.MidValuationIntegrality
+import P.Arithmetic.I.InsertionDegreeBookkeeping
+import P.Arithmetic.D.DirectionalRigidityOfModels
+import P.Arithmetic.G.GermUniquenessFromApproximation
+import P.Arithmetic.S.SplitModelsByDegreeInduction
+import P.Arithmetic.S.ShortChainIntegrality
+import P.Arithmetic.S.ShortChainSlopeFormula
+import P.Arithmetic.I.InvariantIndexStepFromAction
+import P.Arithmetic.N.NodeUnitsAndExpansions
+import P.Arithmetic.R.RootStripsFromLocalData
+
+namespace ArithmeticCore.ValuedFunctionFields.SemistableReduction2
+
+theorem done : GlobalGeometryInputs → LocalModelInputs → MainInputs2 →
+    ModelProperties ∧ BooleanVertexApprox ∧ (TransitivityStatement → ImportedModelsCofinite → SplitModelsExist) :=
+  model_results_of_inputs germ_uniqueness_of_generic_roots model_comparison_of_permutation germ_equality_of_common_valuation2 local_model_of_inputs model_transport_unique_holds exists_rational_places_of_generator mid_valuation_characterization split_data_exists_holds split_slope_formula_holds mid_integrality_criterion_holds split_integrality_criterion_holds
+    insertion_skeleton_exists insertion_preserves_reduction insertion_preserves_witt_weight insertion_preserves_orthogonal midpoint_insertion_exists insertion_degree_bookkeeping short_chain_slope_formula node_units_and_expansions degree_two_twist_data_exists degree_two_expansion_product
+    chain_expansions_exist contraction_skeleton_exists contracted_model_exists pair_parameter_product_of_ground invariant_index_step_of_action filtered_pair_sum_bound count_of_combinatorial_bound connected_bound_of_aux_spec assemble_main_bound_of_pair_witness model_reduction_of_inputs pairwise_bound_of_filtration root_strips_of_local_data inserted_model_exists
+    short_chain_integrality_holds contracted_model_invariants skeleton_transfer_under_equiv
+
+end ArithmeticCore.ValuedFunctionFields.SemistableReduction2

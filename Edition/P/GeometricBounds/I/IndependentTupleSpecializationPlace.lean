@@ -68,7 +68,7 @@ theorem exists_place_specializing_independent : IndependentTupleSpecialization :
     isUnit_iff_ne_zero.mpr fun h => s.2 h
   let ψ : R →+* K := IsLocalization.lift (M := P.primeCompl) (g := ι) fun s =>
     isUnit_iff_ne_zero.mpr fun h => hP s (hι (by rw [h, map_zero]))
-  have hCompEq13 : ψ.comp (algebraMap _ R) = ι := IsLocalization.lift_comp _
+  have hLiftComp : ψ.comp (algebraMap _ R) = ι := IsLocalization.lift_comp _
   have hψ : Function.Injective ψ := by
     rw [injective_iff_map_eq_zero]
     intro r hr
@@ -88,8 +88,8 @@ theorem exists_place_specializing_independent : IndependentTupleSpecialization :
   have hj : Function.Injective j := fun a b h => hψ (congrArg Subtype.val h)
   let : Algebra R A := j.toAlgebra
   have : Algebra.IsIntegral R A := ⟨fun y => by
-    obtain ⟨p, hpPow, hp⟩ := y.2
-    refine ⟨p, hpPow, Subtype.val_injective ?_⟩
+    obtain ⟨p, hpMem, hp⟩ := y.2
+    refine ⟨p, hpMem, Subtype.val_injective ?_⟩
     have h := Polynomial.hom_eval₂ p j (A.subtype) y
     have hc : (A.subtype).comp j = ψ := rfl
     rw [hc] at h
@@ -99,18 +99,18 @@ theorem exists_place_specializing_independent : IndependentTupleSpecialization :
   obtain ⟨ρ, hρ⟩ := exists_extension_of_integral_injective2 hj φ
   refine ⟨⟨A, ρ⟩, fun l => ?_, fun e he f hf => ?_⟩
   · have hx : ψ (algebraMap (MvPolynomial (Fin n) ℤ) R (X l)) = τ l := by
-      rw [← RingHom.comp_apply, hCompEq13]; simp [ι]
+      rw [← RingHom.comp_apply, hLiftComp]; simp [ι]
     have hmem : τ l ∈ A := hx ▸ ψ.isIntegralElem_map
     refine ⟨hmem, ?_⟩
     have hsub : (⟨τ l, hmem⟩ : A) = algebraMap R A (algebraMap (MvPolynomial (Fin n) ℤ) R (X l)) := Subtype.ext hx.symm
     simp only [ScaledPoint.val, hmem, ↓reduceDIte]
     rw [hsub, ← RingHom.comp_apply, hρ]
     simp [φ, ρ₀]
-  · obtain ⟨H, hHNonneg, hErrorBound, hHeightAux17⟩ := hf
+  · obtain ⟨H, hHNonneg, hErrorBound, hHeightAux⟩ := hf
     let p := optionEquivLeft ℤ (Fin n) H
     have hp0 : p ≠ 0 := fun h => hHNonneg ((optionEquivLeft ℤ (Fin n)).injective (by rw [map_zero]; exact h))
-    have hDistSwap := (polynomial_bound_properties2 (Fin n) (Fin n) e e 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 H hErrorBound
-    have hcb : Bounded2 e p.leadingCoeff := hDistSwap.2 _
+    have hBoundProp := (polynomial_bound_properties2 (Fin n) (Fin n) e e 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 H hErrorBound
+    have hcb : Bounded2 e p.leadingCoeff := hBoundProp.2 _
     have hct : ρ₀ p.leadingCoeff ≠ 0 := fun h =>
       he ⟨_, Polynomial.leadingCoeff_ne_zero.mpr hp0, hcb, h⟩
     let c : P.primeCompl := ⟨p.leadingCoeff, hct⟩
@@ -121,7 +121,7 @@ theorem exists_place_specializing_independent : IndependentTupleSpecialization :
       rw [← hu]; exact u.ne_zero
     refine ⟨Polynomial.C (↑u⁻¹ : R) * q, Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (by
       rw [hlc, Units.inv_mul]), ?_⟩
-    rw [Polynomial.eval₂_mul, Polynomial.eval₂_map, hCompEq13, ← aeval_option_elim_eq_eval2_2, hHeightAux17,
+    rw [Polynomial.eval₂_mul, Polynomial.eval₂_map, hLiftComp, ← aeval_option_elim_eq_eval2_2, hHeightAux,
       mul_zero]
 
 end ArithmeticCore.MilnorWood2.Cone

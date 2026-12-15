@@ -11,7 +11,7 @@ public import P.Vojta.D.DerivationsDeterminedByTranscendenceBases
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
+namespace ArithmeticCore.V.AbcCriteria.stages2.Support3
 open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 theorem vanishes_on_base_of_mem_span {K ι : Type} [Field K] [CharZero K] {κ : IntermediateField ℚ K}
@@ -53,8 +53,8 @@ theorem derivation_map_eq_coordinate_sum {𝒮 : ProductCompatibility} (X X' : S
   · have h0 := congrArg (fun G : Derivation ℚ X.K X'.K => G x) hF
     simp only [hF0, hf, Derivation.zero_apply, sub_eq_zero] at h0
     exact h0
-  · have hyAux5 : j y ∈ X'.κ := (X'.mem_iff _).2 (by rw [hj]; exact (X.mem_iff y).1 hy)
-    rw [hF0, hf, hE _ hyAux5]
+  · have hJyMem : j y ∈ X'.κ := (X'.mem_iff _).2 (by rw [hj]; exact (X.mem_iff y).1 hy)
+    rw [hF0, hf, hE _ hJyMem]
     simp [X.vertical _ y hy]
   · rw [hF0, hf]
     simp [X.dual, apply_ite, Finset.sum_ite_eq']
@@ -62,18 +62,18 @@ theorem derivation_map_eq_coordinate_sum {𝒮 : ProductCompatibility} (X X' : S
 theorem coeff_eq_zero_of_mapped_derivation_sum_zero (expansion : DerivationBasisExpansion) {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {K' : Type} [Field K']
     (j : X.K →+* K') {κ : Type} [Fintype κ] [DecidableEq κ] (u : κ → Derivation ℚ X.K X.K)
     (hu : LinearIndependent X.K u) (hκ : ∀ k, ∀ x ∈ X.κ, u k x = 0)
-    (hSpan : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range X.D)) (g : κ → K')
+    (hSpanEq50 : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range X.D)) (g : κ → K')
     (hg : ∀ x, ∑ k, g k * j (u k x) = 0) : g = 0 := by
   have hD : ∀ l, ∃ c : κ → X.K, ∑ k, c k • u k = X.D l := fun l => by
-    rw [← Submodule.mem_span_range_iff_exists_fun, hSpan]
+    rw [← Submodule.mem_span_range_iff_exists_fun, hSpanEq50]
     exact Submodule.subset_span ⟨l, rfl⟩
   choose F hF using hD
-  have hExp : ∀ k, u k = ∑ m, u k (X.T m) • X.D m := fun k =>
+  have hExpand : ∀ k, u k = ∑ m, u k (X.T m) • X.D m := fun k =>
     expansion X.K X.κ X.s X.T X.D X.basis ⟨fun i x hx => X.vertical i x hx, X.dual⟩ (u k) (hκ k)
   have key : ∀ k i, ∑ m, u k (X.T m) * F m i = if k = i then 1 else 0 := by
     intro k
     have h2 : ∑ i, (∑ m, u k (X.T m) * F m i) • u i = u k := by
-      conv_rhs => rw [hExp k]
+      conv_rhs => rw [hExpand k]
       simp only [← hF, Finset.smul_sum, smul_smul, Finset.sum_smul]
       exact Finset.sum_comm
     have h1 : ∑ i, ((∑ m, u k (X.T m) * F m i) - if k = i then 1 else 0) • u i = 0 := by
@@ -96,12 +96,12 @@ theorem exists_strict_preserving_rel (expansion : DerivationBasisExpansion) {�
   have hst : Set.range v ⊆ Set.range v ∪ Set.range X.D := Set.subset_union_left
   have hbt := hs.extend_subset hst
   have hvb := hs.subset_extend hst
-  have htBound5 := hs.subset_span_extend hst
-  have hLinearIndependent3 := hs.linearIndepOn_extend hst
+  have hSubsetSpan := hs.subset_span_extend hst
+  have hLinIndepOn := hs.linearIndepOn_extend hst
   set b := hs.extend hst
   have hfin : (b \ Set.range v).Finite :=
     ((Set.finite_range v).union (Set.finite_range X.D)).subset (Set.diff_subset.trans hbt)
-  have hTPow3 : Set.range v ∪ Set.range X.D ⊆ Submodule.span X.K (Set.range X.D) := by
+  have hRangeSub : Set.range v ∪ Set.range X.D ⊆ Submodule.span X.K (Set.range X.D) := by
     rintro _ (⟨a, rfl⟩ | ⟨l, rfl⟩)
     · exact mem_span_coord_derivations_of_vanishes expansion X (hWitness.1 a)
     · exact Submodule.subset_span ⟨l, rfl⟩
@@ -123,20 +123,20 @@ theorem exists_strict_preserving_rel (expansion : DerivationBasisExpansion) {�
     · exact absurd ⟨a', h.symm⟩ x.2.2
     · exact congrArg _ (Subtype.ext h)
   have hli : LinearIndependent X.K (Sum.elim v d) :=
-    hLinearIndependent3.comp (fun k => (⟨Sum.elim v d k, hsub ⟨k, rfl⟩⟩ : b)) fun k k' h => hinj (congrArg Subtype.val h)
-  have hmem : ∀ k, Sum.elim v d k ∈ Submodule.span X.K (Set.range X.D) := fun k => hTPow3 (hbt (hsub ⟨k, rfl⟩))
+    hLinIndepOn.comp (fun k => (⟨Sum.elim v d k, hsub ⟨k, rfl⟩⟩ : b)) fun k k' h => hinj (congrArg Subtype.val h)
+  have hmem : ∀ k, Sum.elim v d k ∈ Submodule.span X.K (Set.range X.D) := fun k => hRangeSub (hbt (hsub ⟨k, rfl⟩))
   refine ⟨↥(b \ Set.range v), hfin.fintype, d,
     ⟨fun k => vanishes_on_base_of_mem_span X.vertical (hmem k), hli⟩, le_antisymm ?_ ?_⟩
   · exact Submodule.span_le.2 (by rintro _ ⟨k, rfl⟩; exact hmem k)
   · rw [Submodule.span_le]
     intro y hy
-    exact Submodule.span_mono hrange (htBound5 (Or.inr hy))
+    exact Submodule.span_mono hrange (hSubsetSpan (Or.inr hy))
 
 theorem lifted_complement_is_vertical_basis (expansion : DerivationBasisExpansion) {𝒮 : ProductCompatibility} {X X' : ScaledEmbedding 𝒮} {j : X.K →+* X'.K}
     {r r' : ℕ} {v : Fin r → Derivation ℚ X.K X.K} {v' : Fin r' → Derivation ℚ X'.K X'.K} (hv' : X'.IndependentVerticalDerivations v')
     (hP : DerivationExtensionCompatible X X' j v (Submodule.span X'.K (Set.range v'))) {μ : Type} [Fintype μ]
     {d : μ → Derivation ℚ X.K X.K} (hu : GridBoundary X (Sum.elim v d))
-    (hSpan : Submodule.span X.K (Set.range (Sum.elim v d)) = Submodule.span X.K (Set.range X.D))
+    (hSpanEq50 : Submodule.span X.K (Set.range (Sum.elim v d)) = Submodule.span X.K (Set.range X.D))
     {d' : μ → Derivation ℚ X'.K X'.K} (hdVanishes : ∀ x, ∀ y ∈ X'.κ, d' x y = 0) (hd' : ∀ x y, d' x (j y) = j (d x y)) :
     GridBoundary X' (Sum.elim v' d') ∧
       Submodule.span X'.K (Set.range (Sum.elim v' d')) = Submodule.span X'.K (Set.range X'.D) := by
@@ -144,7 +144,7 @@ theorem lifted_complement_is_vertical_basis (expansion : DerivationBasisExpansio
   have hC : ∀ a', ∃ C : Fin r → X'.K, ∀ y, v' a' (j y) = ∑ a, C a * j (v a y) := fun a' =>
     ((hP.mem_iff (v' a')).1 (Submodule.subset_span ⟨a', rfl⟩)).2
   choose C hC using hC
-  have hVanish2 : ∀ k, ∀ y ∈ X'.κ, Sum.elim v' d' k y = 0 := by
+  have hVanishOn : ∀ k, ∀ y ∈ X'.κ, Sum.elim v' d' k y = 0 := by
     rintro (a | x)
     · exact hv'.1 a
     · exact hdVanishes x
@@ -152,13 +152,13 @@ theorem lifted_complement_is_vertical_basis (expansion : DerivationBasisExpansio
     Submodule.span_mono (by rintro _ ⟨a, rfl⟩; exact ⟨.inl a, rfl⟩)
   have hdMemSpan : ∀ x, d' x ∈ Submodule.span X'.K (Set.range (Sum.elim v' d')) := fun x =>
     Submodule.subset_span ⟨.inr x, rfl⟩
-  refine ⟨⟨hVanish2, ?_⟩, le_antisymm ?_ ?_⟩
+  refine ⟨⟨hVanishOn, ?_⟩, le_antisymm ?_ ?_⟩
   · rw [Fintype.linearIndependent_iff]
     intro g hg
     have hsplit : ∑ a, g (.inl a) • v' a + ∑ x, g (.inr x) • d' x = 0 := by
       simpa only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] using hg
     have hG : (Sum.elim (fun a => ∑ a', g (.inl a') * C a' a) fun x => g (.inr x) : Fin r ⊕ μ → X'.K) = 0 := by
-      refine coeff_eq_zero_of_mapped_derivation_sum_zero expansion X j _ hu.2 hu.1 hSpan _ fun y => ?_
+      refine coeff_eq_zero_of_mapped_derivation_sum_zero expansion X j _ hu.2 hu.1 hSpanEq50 _ fun y => ?_
       have h := congrArg (fun E : Derivation ℚ X'.K X'.K => E (j y)) hsplit
       simp only [Derivation.add_apply, derivation_finset_sum_apply2, Derivation.smul_apply, smul_eq_mul, hC, hd',
         Derivation.zero_apply, Finset.mul_sum] at h
@@ -174,16 +174,16 @@ theorem lifted_complement_is_vertical_basis (expansion : DerivationBasisExpansio
     · exact congrFun hG (.inr x)
   · rw [Submodule.span_le]
     rintro _ ⟨k, rfl⟩
-    exact mem_span_coord_derivations_of_vanishes expansion X' (hVanish2 k)
+    exact mem_span_coord_derivations_of_vanishes expansion X' (hVanishOn k)
   · rw [Submodule.span_le]
     rintro _ ⟨m, rfl⟩
     have hF : ∀ l, ∃ c : Fin r ⊕ μ → X.K, ∑ k, c k • Sum.elim v d k = X.D l := fun l => by
-      rw [← Submodule.mem_span_range_iff_exists_fun, hSpan]
+      rw [← Submodule.mem_span_range_iff_exists_fun, hSpanEq50]
       exact Submodule.subset_span ⟨l, rfl⟩
     choose F hF using hF
     have hE : ∀ y ∈ X'.κ, X'.D m y = 0 := X'.vertical m
     let G : Fin r ⊕ μ → X'.K := fun k => ∑ l, X'.D m (j (X.T l)) * j (F l k)
-    have hCoeffEq4 : ∀ y, X'.D m (j y) = ∑ k, G k * j (Sum.elim v d k y) := fun y => by
+    have hDerivExpand : ∀ y, X'.D m (j y) = ∑ k, G k * j (Sum.elim v d k y) := fun y => by
       rw [derivation_map_eq_coordinate_sum X X' j hP.comp _ hE y]
       simp only [← hF, derivation_finset_sum_apply2, Derivation.smul_apply, smul_eq_mul, map_sum, map_mul,
         Finset.mul_sum, G, Finset.sum_mul, mul_assoc]
@@ -191,7 +191,7 @@ theorem lifted_complement_is_vertical_basis (expansion : DerivationBasisExpansio
     have hz : X'.D m - ∑ x, G (.inr x) • d' x ∈ Submodule.span X'.K (Set.range v') := by
       refine (hP.mem_iff _).2 ⟨fun y hy => ?_, fun a => G (.inl a), fun y => ?_⟩
       · simp [derivation_finset_sum_apply2, hE y hy, hdVanishes _ y hy]
-      · rw [Derivation.sub_apply, derivation_finset_sum_apply2, hCoeffEq4, Fintype.sum_sum_type]
+      · rw [Derivation.sub_apply, derivation_finset_sum_apply2, hDerivExpand, Fintype.sum_sum_type]
         simp [Derivation.smul_apply, hd']
     have h : X'.D m - ∑ x, G (.inr x) • d' x + ∑ x, G (.inr x) • d' x ∈
         Submodule.span X'.K (Set.range (Sum.elim v' d')) :=
@@ -212,39 +212,39 @@ theorem tendsto_normalized_log_sum_mul {l : Filter ℕ} {J : ℕ → ℝ} {p q :
     (hp : ∀ᶠ i in l, (∀ w, 0 < p i w) ∧ (Function.support fun w => Real.log (p i w)).Finite)
     (hq : ∀ᶠ i in l, (∀ w, 0 < q i w) ∧ (Function.support fun w => Real.log (q i w)).Finite)
     (hpx : Tendsto (fun i => (∑ᶠ w, Real.log (p i w)) / J i) l (nhds x))
-    (hEvalY : Tendsto (fun i => (∑ᶠ w, Real.log (q i w)) / J i) l (nhds y)) :
+    (hTendstoQ : Tendsto (fun i => (∑ᶠ w, Real.log (q i w)) / J i) l (nhds y)) :
     Tendsto (fun i => (∑ᶠ w, Real.log (p i w * q i w)) / J i) l (nhds (x + y)) := by
-  refine (hpx.add hEvalY).congr' ?_
+  refine (hpx.add hTendstoQ).congr' ?_
   filter_upwards [hp, hq] with i hpi hq5
   rw [(finite_support_and_log_sum_mul hpi.1 hq5.1 hpi.2 hq5.2).2, add_div]
 
-end ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
+end ArithmeticCore.V.AbcCriteria.stages2.Support3
 
 namespace ArithmeticCore.V.AbcCriteria.stages2
-open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
+open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2.Support3
 
 theorem volume_transfer : ExtensionMonotoneStep := by
-  intro values lintegral_fiber_tsum_change_variables expansion curve limitData productFormula quotient
-  intro 𝒮 X X' j Φ Φ' r r' v v' hΦ hPhiAux hMapMem11 hWitness hv' hP
+  intro values fiberChange expansion curve limitData productFormula quotient
+  intro 𝒮 X X' j Φ Φ' r r' v v' hΦ hPhiSpec28 hPhiPrimeAux hWitness hv' hP
   classical
-  have hDerivations2 : X.IndependentVerticalDerivations X.D := ((lintegral_fiber_tsum_change_variables 𝒮).2 X).1
-  have hDerivSpec4 : X'.IndependentVerticalDerivations X'.D := ((lintegral_fiber_tsum_change_variables 𝒮).2 X').1
-  obtain ⟨μ, _, d, hu, hSpan⟩ := exists_strict_preserving_rel expansion X hWitness
-  obtain ⟨hKDLeW, hDomainAux, hlift, -⟩ := curve 𝒮 X X' j X.s X.D hP.comp hDerivations2
-  have hlift' : ∀ x : μ, ∃ e ∈ hKDLeW, ∀ y, e (j y) = ∑ l, j (d x (X.T l)) * j (X.D l y) := fun x => hlift _
+  have hDerivations : X.IndependentVerticalDerivations X.D := ((fiberChange 𝒮).2 X).1
+  have hDerivSpec : X'.IndependentVerticalDerivations X'.D := ((fiberChange 𝒮).2 X').1
+  obtain ⟨μ, _, d, hu, hSpanEq50⟩ := exists_strict_preserving_rel expansion X hWitness
+  obtain ⟨liftMap, hLiftSpec, hlift, -⟩ := curve 𝒮 X X' j X.s X.D hP.comp hDerivations
+  have hlift' : ∀ x : μ, ∃ e ∈ liftMap, ∀ y, e (j y) = ∑ l, j (d x (X.T l)) * j (X.D l y) := fun x => hlift _
   choose d' hdMem3 hRewrite24 using hlift'
-  have hdVanishes : ∀ x, ∀ y ∈ X'.κ, d' x y = 0 := fun x => ((hDomainAux.mem_iff _).1 (hdMem3 x)).1
+  have hdVanishes : ∀ x, ∀ y ∈ X'.κ, d' x y = 0 := fun x => ((hLiftSpec.mem_iff _).1 (hdMem3 x)).1
   have hd' : ∀ x y, d' x (j y) = j (d x y) := by
     intro x y
     rw [hRewrite24]
     conv_rhs => rw [expansion X.K X.κ X.s X.T X.D X.basis ⟨fun i z hz => X.vertical i z hz, X.dual⟩ (d x)
       (hu.1 (.inr x))]
     simp [derivation_finset_sum_apply2, Derivation.smul_apply, map_sum]
-  obtain ⟨hu', hSpanEq⟩ := lifted_complement_is_vertical_basis expansion hv' hP hu hSpan hdVanishes hd'
-  have hNondegV := limitData 𝒮 X Φ (Fin r ⊕ μ) (Sum.elim v d) X.s X.D hΦ hu hDerivations2 hSpan
-  have hValuation9 := limitData 𝒮 X Φ (Fin r) v r v hΦ hWitness hWitness rfl
-  have hExtendedData := limitData 𝒮 X' Φ' (Fin r' ⊕ μ) (Sum.elim v' d') X'.s X'.D hPhiAux hu' hDerivSpec4 hSpanEq
-  have hStandardData := limitData 𝒮 X' Φ' (Fin r') v' r' v' hPhiAux hv' hv' rfl
+  obtain ⟨hu', hdSpec⟩ := lifted_complement_is_vertical_basis expansion hv' hP hu hSpanEq50 hdVanishes hd'
+  have limitX := limitData 𝒮 X Φ (Fin r ⊕ μ) (Sum.elim v d) X.s X.D hΦ hu hDerivations hSpanEq50
+  have limitV := limitData 𝒮 X Φ (Fin r) v r v hΦ hWitness hWitness rfl
+  have limitXPrime := limitData 𝒮 X' Φ' (Fin r' ⊕ μ) (Sum.elim v' d') X'.s X'.D hPhiSpec28 hu' hDerivSpec hdSpec
+  have hStandardData := limitData 𝒮 X' Φ' (Fin r') v' r' v' hPhiSpec28 hv' hv' rfl
   have hC : ∀ a', ∃ C : Fin r → X'.K, ∀ y, v' a' (j y) = ∑ a, C a * j (v a y) := fun a' =>
     ((hP.mem_iff (v' a')).1 (Submodule.subset_span ⟨a', rfl⟩)).2
   choose C hC using hC
@@ -253,11 +253,11 @@ theorem volume_transfer : ExtensionMonotoneStep := by
     rw [hC, Finset.sum_div, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [mul_div_assoc, ← map_div₀, map_mul, hP.comp, mul_comm]
-  have hVal2 := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
-  have hRealization : ∀ᶠ i in 𝒮.U, ∀ f : Φ, ∀ a', 𝒮.𝔸.val i (X'.ι (v' a' (j f) / j f)) =
+  have valuesSpec := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
+  have hValEventually : ∀ᶠ i in 𝒮.U, ∀ f : Φ, ∀ a', 𝒮.𝔸.val i (X'.ι (v' a' (j f) / j f)) =
       ∑ a, 𝒮.𝔸.val i (X.ι (v a f / f)) * 𝒮.𝔸.val i (X'.ι (C a' a)) := by
     refine Filter.eventually_all.2 fun f => Filter.eventually_all.2 fun a' => ?_
-    filter_upwards [hVal2.2.2.2.2.2.1 (Fin r) Finset.univ fun a => X.ι (v a f / f) * X'.ι (C a' a),
+    filter_upwards [valuesSpec.2.2.2.2.2.1 (Fin r) Finset.univ fun a => X.ι (v a f / f) * X'.ι (C a' a),
       Filter.eventually_all.2 fun a => 𝒮.𝔸.val_mul (X.ι (v a f / f)) (X'.ι (C a' a))] with i h1 h2
     rw [hL, h1.1]
     exact Finset.sum_congr rfl fun a _ => h2 a
@@ -267,10 +267,10 @@ theorem volume_transfer : ExtensionMonotoneStep := by
       determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) * determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' v') i w) ≤
         archimedeanFactor2 (stageFactor w) N * (determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
           determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w)) := by
-    filter_upwards [hRealization] with i hi w h1 h2
+    filter_upwards [hValEventually] with i hi w h1 h2
     have hA : ∀ f, X'.admissibleTermAssignment i w (j f) ↔ X.admissibleTermAssignment i w f := fun f => by simp only [ScaledEmbedding.admissibleTermAssignment, hP.comp]
     refine hN ℚ (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X (Sum.elim v d)) i w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w)
-      (fun f => ⟨j f, hMapMem11 f f.2⟩) (fun a a' => 𝒮.𝔸.val i (X'.ι (C a' a))) h1 h2 (fun f a' => ?_) (fun f x => ?_)
+      (fun f => ⟨j f, hPhiPrimeAux f f.2⟩) (fun a a' => 𝒮.𝔸.val i (X'.ι (C a' a))) h1 h2 (fun f a' => ?_) (fun f x => ?_)
     · simp only [importedIteratedJumpAckermannBound, logDerivFamily, Sum.elim_inl]
       by_cases h : X.admissibleTermAssignment i w f
       · rw [if_pos ((hA f).2 h)]
@@ -288,11 +288,11 @@ theorem volume_transfer : ExtensionMonotoneStep := by
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X' Φ' (logDerivFamily X' (Sum.elim v' d')) i w) *
       determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w))
     (X.volume3 Φ (X.logDerivVector X.D) + X'.volume3 Φ' (X'.logDerivVector v')) (X'.volume3 Φ' (X'.logDerivVector X'.D) + X.volume3 Φ (X.logDerivVector v)) 0 N 0 1
-    one_ne_zero ?_ (tendsto_normalized_log_sum_mul hNondegV.1 hStandardData.1 hNondegV.2 hStandardData.2) (tendsto_normalized_log_sum_mul hExtendedData.1 hValuation9.1 hExtendedData.2 hValuation9.2)
+    one_ne_zero ?_ (tendsto_normalized_log_sum_mul limitX.1 hStandardData.1 limitX.2 hStandardData.2) (tendsto_normalized_log_sum_mul limitXPrime.1 limitV.1 limitXPrime.2 limitV.2)
   · simp only [Nat.cast_zero, zero_mul, add_zero] at hsum
     unfold ScaledEmbedding.symmetricTowerExcess
     linarith
-  · filter_upwards [hNondegV.1, hValuation9.1, hExtendedData.1, hStandardData.1, hloc, 𝒮.𝔸.val_one] with i h1 h2 h3 h4 h5 h6
+  · filter_upwards [limitX.1, limitV.1, limitXPrime.1, hStandardData.1, hloc, 𝒮.𝔸.val_one] with i h1 h2 h3 h4 h5 h6
     refine ⟨(finite_support_and_log_sum_mul h1.1 h4.1 h1.2 h4.2).1, (finite_support_and_log_sum_mul h3.1 h2.1 h3.2 h2.2).1,
       fun w => ⟨mul_pos (h1.1 w) (h4.1 w), mul_pos (h3.1 w) (h2.1 w), ?_⟩⟩
     have habs : placeNorm w (𝒮.𝔸.val i 1) = 1 := by
@@ -302,8 +302,8 @@ theorem volume_transfer : ExtensionMonotoneStep := by
     exact h5 w (h1.1 w) (h3.1 w)
 
 theorem volume_excess_subset : SubsetBoundFromExtension := by
-  intro tagCoordMap 𝒮 X Φ Φ' r v hΦ hPhiAux hsub hWitness
-  refine tagCoordMap 𝒮 X X (RingHom.id X.K) Φ Φ' r r v v hΦ hPhiAux (fun f hf => hsub hf) hWitness hWitness ⟨fun x => rfl, fun u => ?_⟩
+  intro generalCase 𝒮 X Φ Φ' r v hΦ hPhiSpec28 hsub hWitness
+  refine generalCase 𝒮 X X (RingHom.id X.K) Φ Φ' r r v v hΦ hPhiSpec28 (fun f hf => hsub hf) hWitness hWitness ⟨fun x => rfl, fun u => ?_⟩
   constructor
   · intro hu
     refine ⟨vanishes_on_base_of_mem_span hWitness.1 hu, ?_⟩

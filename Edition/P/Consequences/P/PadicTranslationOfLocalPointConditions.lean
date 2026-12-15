@@ -61,14 +61,14 @@ private lemma padic_int_eq_one_of_not_dvd {m : ℤ} (h : ¬ (p : ℤ) ∣ m) :
   rw [Rat.padicValuation_cast, Int.padicValuation_eq_one_iff]
   exact h
 
-private lemma padic_two_eq_one (hFifth : 5 ≤ p) : Rat.padicValuation p 2 = 1 := by
+private lemma padic_two_eq_one (hFiveLe3 : 5 ≤ p) : Rat.padicValuation p 2 = 1 := by
   have h2 : (2 : ℚ) = ((2 : ℤ) : ℚ) := by norm_num
   rw [h2]
   refine padic_int_eq_one_of_not_dvd fun h => ?_
   have := Int.le_of_dvd (by norm_num) h
   omega
 
-private lemma padic_three_eq_one (hFifth : 5 ≤ p) : Rat.padicValuation p 3 = 1 := by
+private lemma padic_three_eq_one (hFiveLe3 : 5 ≤ p) : Rat.padicValuation p 3 = 1 := by
   have h3 : (3 : ℚ) = ((3 : ℤ) : ℚ) := by norm_num
   rw [h3]
   refine padic_int_eq_one_of_not_dvd fun h => ?_
@@ -87,42 +87,42 @@ private lemma padic_point_condition_iff_valuation {A B : ℤ} (P : ShortCurvePoi
     rw [padic_le_one_iff_nonneg_order, padic_lt_one_iff_zero_or_pos_order,
       padic_lt_one_iff_zero_or_pos_order]
 
-private lemma dvd_b_of_dvd_discriminant_and_a {A B : ℤ} (hFifth : 5 ≤ p) (hpAux : (p : ℤ) ∣ shortDiscriminantFactor A B)
-    (hpAux2 : (p : ℤ) ∣ A) : (p : ℤ) ∣ B := by
-  have hZAux : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp Fact.out
-  have h := dvd_sub hpAux (dvd_mul_of_dvd_right (dvd_pow hpAux2 three_ne_zero) 4)
+private lemma dvd_b_of_dvd_discriminant_and_a {A B : ℤ} (hFiveLe3 : 5 ≤ p) (hDvdDisc2 : (p : ℤ) ∣ shortDiscriminantFactor A B)
+    (hDvdA : (p : ℤ) ∣ A) : (p : ℤ) ∣ B := by
+  have hpPrime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp Fact.out
+  have h := dvd_sub hDvdDisc2 (dvd_mul_of_dvd_right (dvd_pow hDvdA three_ne_zero) 4)
   rw [show shortDiscriminantFactor A B - 4 * A ^ 3 = 3 ^ 3 * B ^ 2 by unfold shortDiscriminantFactor; ring] at h
-  rcases hZAux.dvd_or_dvd h with h | h
-  · have := Int.le_of_dvd (by norm_num) (hZAux.dvd_of_dvd_pow h)
+  rcases hpPrime.dvd_or_dvd h with h | h
+  · have := Int.le_of_dvd (by norm_num) (hpPrime.dvd_of_dvd_pow h)
     omega
-  · exact hZAux.dvd_of_dvd_pow h
+  · exact hpPrime.dvd_of_dvd_pow h
 
 theorem padic_point_results_of_valuation : ReductionCriteriaOfShortCurve := by
   intro h0 h1 h2
   refine ⟨?_, ?_, ?_⟩
-  · intro A B _ p hp hFifth P Q hP hQ
+  · intro A B _ p hp hFiveLe3 P Q hP hQ
     have : Fact p.Prime := ⟨hp⟩
     rw [padic_point_condition_iff_valuation] at hP hQ ⊢
-    exact h0 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFifth)
-      (padic_three_eq_one hFifth) (padic_int_le_one A)
+    exact h0 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFiveLe3)
+      (padic_three_eq_one hFiveLe3) (padic_int_le_one A)
       (padic_int_le_one B) P Q hP hQ
-  · intro A B hD p hp hFifth _ hpAux2 P
+  · intro A B hD p hp hFiveLe3 _ hDvdA P
     have : Fact p.Prime := ⟨hp⟩
     rw [padic_point_condition_iff_valuation]
-    refine h1 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFifth)
-      (padic_three_eq_one hFifth) (padic_int_eq_one_of_not_dvd hpAux2)
+    refine h1 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFiveLe3)
+      (padic_three_eq_one hFiveLe3) (padic_int_eq_one_of_not_dvd hDvdA)
       (padic_int_le_one B) (padicValInt p (shortDiscriminantFactor A B)) ?_ P
     have hcast : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 = ((shortDiscriminantFactor A B : ℤ) : ℚ) := by
       simp [shortDiscriminantFactor]
     rw [hcast, padic_int_eq_exp_neg_order hD]
-  · intro A B _ p hp hFifth hpAux hpAux2 hReductionBound P
+  · intro A B _ p hp hFiveLe3 hDvdDisc2 hDvdA hpCond P
     have : Fact p.Prime := ⟨hp⟩
     rw [padic_point_condition_iff_valuation]
-    refine h2 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFifth)
-      (padic_three_eq_one hFifth) ((padic_int_lt_one_iff_dvd A).2 hpAux2)
-      ((padic_int_lt_one_iff_dvd B).2 (dvd_b_of_dvd_discriminant_and_a hFifth hpAux hpAux2)) ?_ P
-    rintro ⟨hAFour, hSixthIterBound⟩
-    exact hReductionBound ⟨(padic_le_exp_iff_pow_dvd A 4).1 hAFour,
-      (padic_le_exp_iff_pow_dvd B 6).1 hSixthIterBound⟩
+    refine h2 ℚ (Rat.padicValuation p) (A : ℚ) (B : ℚ) (padic_two_eq_one hFiveLe3)
+      (padic_three_eq_one hFiveLe3) ((padic_int_lt_one_iff_dvd A).2 hDvdA)
+      ((padic_int_lt_one_iff_dvd B).2 (dvd_b_of_dvd_discriminant_and_a hFiveLe3 hDvdDisc2 hDvdA)) ?_ P
+    rintro ⟨hAFour, hRest⟩
+    exact hpCond ⟨(padic_le_exp_iff_pow_dvd A 4).1 hAFour,
+      (padic_le_exp_iff_pow_dvd B 6).1 hRest⟩
 
 end ArithmeticResults

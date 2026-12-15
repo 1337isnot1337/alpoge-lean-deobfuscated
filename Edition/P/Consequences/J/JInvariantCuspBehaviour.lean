@@ -51,14 +51,14 @@ private lemma j_mul_q_eq_E4_cube_div_product {z : ℂ} (hz : 0 < z.im) :
   set w : UpperHalfPlane := ⟨z, hz⟩
   have hΔ := ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq w
   have hq := ModularForm.discriminant_eq_q_prod w
-  have hNonzero := ModularForm.discriminant_ne_zero w
-  have hqScale : Function.Periodic.qParam 1 (w : ℂ) = cexp (2 * Real.pi * I * z) := by
+  have hDiscrNeZero := ModularForm.discriminant_ne_zero w
+  have hQParamEqExp : Function.Periodic.qParam 1 (w : ℂ) = cexp (2 * Real.pi * I * z) := by
     simp [Function.Periodic.qParam, w]
-  rw [hqScale] at hq
-  have hqPos2 : cexp (2 * Real.pi * I * z) ≠ 0 := Complex.exp_ne_zero _
+  rw [hQParamEqExp] at hq
+  have hExpNeZero : cexp (2 * Real.pi * I * z) ≠ 0 := Complex.exp_ne_zero _
   have hP0 : deltaProduct z ≠ 0 := by
     intro h0
-    apply hNonzero
+    apply hDiscrNeZero
     rw [hq]
     simp only [deltaProduct, w] at h0 ⊢
     rw [h0, mul_zero]
@@ -81,12 +81,12 @@ theorem j_mul_q_tendsto_one2 :
     exact h3
   have hpos : ∀ᶠ z : ℂ in comap im atTop, 0 < z.im :=
     tendsto_comap.eventually (eventually_gt_atTop 0)
-  have hMapEq12 : Tendsto UpperHalfPlane.ofComplex (comap im atTop) UpperHalfPlane.atImInfty := by
+  have hOfComplexTendsto : Tendsto UpperHalfPlane.ofComplex (comap im atTop) UpperHalfPlane.atImInfty := by
     rw [UpperHalfPlane.atImInfty, tendsto_comap_iff]
     refine tendsto_comap.congr' ?_
     filter_upwards [hpos] with z hz
     simp [UpperHalfPlane.ofComplex_apply_of_im_pos hz]
-  refine (hF.comp hMapEq12).congr' ?_
+  refine (hF.comp hOfComplexTendsto).congr' ?_
   filter_upwards [hpos] with z hz
   rw [Function.comp_apply, j_mul_q_eq_E4_cube_div_product hz,
     UpperHalfPlane.ofComplex_apply_of_im_pos hz]

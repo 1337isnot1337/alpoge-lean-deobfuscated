@@ -57,7 +57,7 @@ theorem exists_elimination_certificate_bounds {U : Fin n → MvPolynomial (Fin n
     split_ifs
     exacts [isHomogeneous_monomial _ (e l a).2.2, isHomogeneous_zero _ _ _]
   · let v : Fin n × DegreeExponents n (N - m) → DegreeExponents n N → L := fun k α => f ((r k).coeff α.1)
-    have k1_2 : ∀ j (G : MvPolynomial (Fin n) L), (fun α : DegreeExponents n N => (G * map f (U j)).coeff α.1) ∈ Submodule.span L (range v) := fun j G => by
+    have hSpanMem : ∀ j (G : MvPolynomial (Fin n) L), (fun α : DegreeExponents n N => (G * map f (U j)).coeff α.1) ∈ Submodule.span L (range v) := fun j G => by
       induction G using MvPolynomial.induction_on' with
       | monomial β c =>
         by_cases d : β.degree = N - m
@@ -74,7 +74,7 @@ theorem exists_elimination_certificate_bounds {U : Fin n → MvPolynomial (Fin n
       obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt (s := Finset.univ) (f := fun _ => K) (g := α.1) (by rw [← Finsupp.degree_eq_sum, α.2]; simpa using hK)
       obtain ⟨G, hG⟩ := Ideal.mem_span_range_iff_exists_fun.1 (Ideal.mul_mem_left _ (monomial (α.1 - Finsupp.single i K) 1) (h i))
       rw [X_pow_eq_monomial, monomial_mul_monomial, tsub_add_cancel_of_le (Finsupp.single_le_iff.2 hi.le), mul_one] at hG
-      have := Submodule.sum_mem _ fun j (_ : j ∈ Finset.univ) => k1_2 j (G j)
+      have := Submodule.sum_mem _ fun j (_ : j ∈ Finset.univ) => hSpanMem j (G j)
       rw [SetLike.mem_coe]
       convert this using 1
       funext β
@@ -86,22 +86,22 @@ theorem exists_elimination_certificate_bounds {U : Fin n → MvPolynomial (Fin n
     simp only [Equiv.apply_symm_apply]
     rw [f.map_det]
     exact ((Matrix.isUnit_iff_isUnit_det _).1 (Matrix.linearIndependent_rows_iff_isUnit.1 (li.comp q q.injective))).ne_zero
-  · have prodB : ‖f 0‖ ≤ B := by
+  · have hZeroBound : ‖f 0‖ ≤ B := by
       rw [map_zero, norm_zero]
       exact zero_le_one.trans b
-    have hProdEq4 := (card_degree_exponents_le2 (n := n) (N := N)).trans hM
+    have hMBound := (card_degree_exponents_le2 (n := n) (N := N)).trans hM
     have hA : ∀ a α, ‖f (A (e l) a α)‖ ≤ B := fun a α => by
       show ‖f ((monomial _ 1 * U _).coeff _)‖ ≤ B
       rw [coeff_monomial_mul']
       split_ifs
-      exacts [by rw [one_mul]; exact h _ _, prodB]
+      exacts [by rw [one_mul]; exact h _ _, hZeroBound]
     have ad : ∀ a a', ‖f ((A (e l)).adjugate a a')‖ ≤ M.factorial * B ^ M := fun a a' => by
       rw [Matrix.adjugate_apply]
-      refine norm_det_le_factorial_mul_pow f _ b hProdEq4 fun x y => ?_
+      refine norm_det_le_factorial_mul_pow f _ b hMBound fun x y => ?_
       rw [Matrix.updateRow_apply, Pi.single_apply]
       split_ifs
-      exacts [by rwa [map_one, norm_one], prodB, hA x y]
-    refine ⟨norm_det_le_factorial_mul_pow f _ b hProdEq4 hA, fun i j β => ?_⟩
+      exacts [by rwa [map_one, norm_one], hZeroBound, hA x y]
+    refine ⟨norm_det_le_factorial_mul_pow f _ b hMBound hA, fun i j β => ?_⟩
     have p : (0 : ℝ) ≤ M.factorial * B ^ M := by positivity
     simp only [coeff_sum, map_sum]
     refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (M.factorial * B ^ M) fun a _ => ?_).trans ?_)
@@ -111,7 +111,7 @@ theorem exists_elimination_certificate_bounds {U : Fin n → MvPolynomial (Fin n
         exacts [ad _ _, by rwa [map_zero, norm_zero]]
       · exact ((congrArg norm (map_zero f)).trans norm_zero).trans_le p
     · rw [nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hProdEq4) p
+      exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hMBound) p
 theorem norm_map_coeff_pderiv_le {d : ℕ} {U : MvPolynomial (Fin n) R} (hU : U.IsHomogeneous d) (f : R →+* ℂ) {H : ℝ} (H0 : 0 ≤ H) (h : ∀ α, ‖f (U.coeff α)‖ ≤ H) (j : Fin n) (γ : Fin n →₀ ℕ) :
     ‖f ((pderiv j U).coeff γ)‖ ≤ d * H := by
   classical

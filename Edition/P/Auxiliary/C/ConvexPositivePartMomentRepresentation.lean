@@ -159,7 +159,7 @@ private theorem pos_part_add_neg_eq_abs_pos_part (y : ℝ) {r : ℝ} (hr : 0 < r
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ] {X : Ω → ℝ}
 
-theorem integrable_pos_part_sub (int : Integrable X μ) (r : ℝ) :
+theorem integrable_cutoff (int : Integrable X μ) (r : ℝ) :
     Integrable (fun ω => max (X ω - r) 0) μ :=
   (int.sub (integrable_const r)).pos_part
 
@@ -170,13 +170,13 @@ theorem integral_sq_eq_twice_pos_parts (measurable_coe_real : Measurable X) (int
       ∫ ω, X ω ^ 2 ∂μ =
         2 * ∫ r in Ioi 0, (∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ) := by
   set J := ∫ r in Ioi 0, (∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ)
-  have neg : ∀ r, Integrable (fun ω => max (-X ω - r) 0) μ := integrable_pos_part_sub int.neg
+  have neg : ∀ r, Integrable (fun ω => max (-X ω - r) 0) μ := integrable_cutoff int.neg
   have nn : ∀ r, 0 ≤ ∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ := fun r => by
     positivity
   have inner : ∀ r, ∫⁻ ω, ENNReal.ofReal (max (X ω - r) 0 + max (-X ω - r) 0) ∂μ =
       ENNReal.ofReal (∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ) := fun r => by
-    rw [← integral_add (integrable_pos_part_sub int r) (neg r)]
-    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_pos_part_sub int r).add (neg r))
+    rw [← integral_add (integrable_cutoff int r) (neg r)]
+    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_cutoff int r).add (neg r))
       (ae_of_all _ fun ω => add_nonneg (le_max_right _ _) (le_max_right _ _))).symm
   have point : ∀ y : ℝ, ∫⁻ r in Ioi 0, ENNReal.ofReal (max (y - r) 0 + max (-y - r) 0) =
       ENNReal.ofReal (y ^ 2 / 2) := fun y => by

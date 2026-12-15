@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PlaneModelFinitenessAndPointReductions
 
 noncomputable section
 
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
@@ -44,10 +44,10 @@ theorem smooth_points_card_le_places (hS : SmoothPointPlace) {F K : Type} [Field
   choose! f hf using hx
   have hinj : Set.InjOn f S := by
     intro p hp q hq hpq
-    obtain ⟨hO, -, -, hPoint4, hpy⟩ := hf p hp
-    obtain ⟨-, -, -, hqt, hEvalY⟩ := hf q hq
-    rw [hpq] at hO hPoint4 hpy
-    exact Prod.ext (residue_unique3 hO hPoint4 hqt) (residue_unique3 hO hpy hEvalY)
+    obtain ⟨hO, -, -, hpt, hpy⟩ := hf p hp
+    obtain ⟨-, -, -, hqt, hqy⟩ := hf q hq
+    rw [hpq] at hO hpt hpy
+    exact Prod.ext (residue_unique3 hO hpt hqt) (residue_unique3 hO hpy hqy)
   calc S.encard = (f '' S).encard := hinj.encard_image.symm
     _ ≤ (points2 F K).encard := Set.encard_le_encard (Set.image_subset_iff.2 fun p hp => (hf p hp).1)
 
@@ -57,12 +57,11 @@ theorem plane_corollary_assembly : PlaneCorollaryOfDegreePointBound := by
   intro hU hG hS hF n d
   obtain ⟨γ, hγ⟩ := hG n
   have hb : ∀ g : ℕ, ∃ b : ℕ, 2 ≤ g → ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
-      ∀ (K : Type) [Field K] [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g →
-          (points2 F K).encard ≤ b := fun g =>
+      ∀ (K : Type) [Field K] [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → (points2 F K).encard ≤ b := fun g =>
     if h : 2 ≤ g then (hU g h d).imp fun _ hB _ => hB else ⟨0, fun h' => absurd h' h⟩
   choose b hb using hb
   refine ⟨(Finset.Icc 2 γ).sup b + n ^ 2 * (2 * n - 1), fun F _ _ hd K _ _ G t y hC hg hM hD hP => ?_⟩
-  have hPeriod : (points2 F K).encard ≤ ((Finset.Icc 2 γ).sup b : ℕ) :=
+  have hEncardLeSup : (points2 F K).encard ≤ ((Finset.Icc 2 γ).sup b : ℕ) :=
     (hb _ hg F hd K hC rfl).trans
       (by exact_mod_cast Finset.le_sup (f := b) (Finset.mem_Icc.2 ⟨hg, hγ F K G t y hC hM hD⟩))
   calc {p : F × F | G.evalEval p.1 p.2 = 0}.encard
@@ -74,7 +73,7 @@ theorem plane_corollary_assembly : PlaneCorollaryOfDegreePointBound := by
         · exact Or.inl ⟨hp, h⟩
     _ ≤ _ := Set.encard_union_le _ _
     _ ≤ ((Finset.Icc 2 γ).sup b : ℕ) + n ^ 2 * (2 * n - 1) :=
-        add_le_add ((PlaneCorollaryOfDegreePointBound.smooth_points_card_le_places hS hC hM hP).trans hPeriod) (hF F K G t y n hM hD hP)
+        add_le_add ((PlaneCorollaryOfDegreePointBound.smooth_points_card_le_places hS hC hM hP).trans hEncardLeSup) (hF F K G t y n hM hD hP)
     _ = _ := by push_cast; rfl
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

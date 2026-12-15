@@ -28,8 +28,8 @@ theorem mul_mem_restrictDegree_add {σ R : Type*} [CommSemiring R] {p q : MvPoly
   classical
   rw [mem_restrictDegree] at hp hq ⊢
   intro s hs i
-  obtain ⟨u, hu, v, hWitness, rfl⟩ := Finset.mem_add.1 (support_mul p q hs)
-  simpa using Nat.add_le_add (hp u hu i) (hq v hWitness i)
+  obtain ⟨u, hu, v, hvMem, rfl⟩ := Finset.mem_add.1 (support_mul p q hs)
+  simpa using Nat.add_le_add (hp u hu i) (hq v hvMem i)
 
 theorem mem_restrictDegree_of_totalDegree_le {σ R : Type*} [CommSemiring R] {p : MvPolynomial σ R} {a : ℕ}
     (hp : p.totalDegree ≤ a) : p ∈ restrictDegree σ R a := by
@@ -110,7 +110,7 @@ theorem exists_card_bound_of_independent_aeval {κ K n : Type} [Field κ] [Field
   classical
   haveI : Fintype n := Fintype.ofFinite n
   obtain ⟨ι₀, t, ht⟩ := exists_isTranscendenceBasis' κ K
-  obtain ⟨_, hIota2⟩ := Cardinal.mk_eq_nat_iff_fintype.1 (ht.cardinalMk_eq_trdeg.trans hd)
+  obtain ⟨_, fintypeInst⟩ := Cardinal.mk_eq_nat_iff_fintype.1 (ht.cardinalMk_eq_trdeg.trans hd)
   set L₀ := IntermediateField.adjoin κ (Set.range t)
   haveI : Algebra.IsAlgebraic L₀ K := ht.isAlgebraic_field
   have htop : IntermediateField.adjoin L₀ (Set.range ξ) = ⊤ := by
@@ -136,42 +136,42 @@ theorem exists_card_bound_of_independent_aeval {κ K n : Type} [Field κ] [Field
     rw [Finset.mul_prod_erase _ (fun q' => aeval t (s q')) (Finset.mem_univ _)]
   set δ := max 1 (max H.totalDegree (Finset.univ.sup fun q => (A q).totalDegree))
   have hδ : 1 ≤ δ := le_max_left _ _
-  have hHLe4 : H ∈ restrictDegree ι₀ κ δ :=
+  have hHDeg : H ∈ restrictDegree ι₀ κ δ :=
     mem_restrictDegree_of_totalDegree_le ((le_max_left _ _).trans (le_max_right _ _))
-  have hDelta : ∀ q, A q ∈ restrictDegree ι₀ κ δ := fun q => mem_restrictDegree_of_totalDegree_le
+  have hADeg : ∀ q, A q ∈ restrictDegree ι₀ κ δ := fun q => mem_restrictDegree_of_totalDegree_le
     ((Finset.le_sup (f := fun q => (A q).totalDegree) (Finset.mem_univ q)).trans
       ((le_max_right _ _).trans (le_max_right _ _)))
   set W := boundedMonomialMulSpan κ t e
-  have hBase4 : (1 : K) ∈ W 0 := by
+  have hOneMem : (1 : K) ∈ W 0 := by
     have := aeval_mul_mem_bounded_monomial_mul_span (t := t) (e := e) (κ := κ) (p := 1) (a := 0)
       (mem_restrictDegree_of_totalDegree_le (by simp)) none
     simpa [e] using this
   have hh : ∀ {b : ℕ} {w : K}, w ∈ W b → aeval t H * w ∈ W (b + δ) := fun hw => by
-    rw [add_comm]; exact aeval_mul_mem_bounded_span_add hHLe4 hw
-  have hPowBound8 : ∀ k : ℕ, ∀ {b : ℕ} {w : K}, w ∈ W b → aeval t H ^ k * w ∈ W (b + k * δ) := by
+    rw [add_comm]; exact aeval_mul_mem_bounded_span_add hHDeg hw
+  have hPowMul : ∀ k : ℕ, ∀ {b : ℕ} {w : K}, w ∈ W b → aeval t H ^ k * w ∈ W (b + k * δ) := by
     intro k
     induction k with
     | zero => intro b w hw; simpa using hw
     | succ k ih => intro b w hw; rw [pow_succ', mul_assoc, add_one_mul, ← add_assoc]; exact hh (ih hw)
-  have hStep17 : ∀ j l, aeval t H * ξ j * e l ∈ W δ := by
+  have hProdMem : ∀ j l, aeval t H * ξ j * e l ∈ W δ := by
     intro j l
     rw [mul_assoc, ← bs.sum_repr (ξ j * e l), Finset.mul_sum]
     refine Submodule.sum_mem _ fun i _ => ?_
     rw [Algebra.smul_def, IntermediateField.algebraMap_apply, ← mul_assoc, mul_comm (aeval t H), hA j l i]
-    exact aeval_mul_mem_bounded_monomial_mul_span (hDelta (j, l, i)) (some i)
-  have hXiRelations : ∀ j, ∀ {b : ℕ} {w : K}, w ∈ W b → aeval t H * ξ j * w ∈ W (b + δ) := by
+    exact aeval_mul_mem_bounded_monomial_mul_span (hADeg (j, l, i)) (some i)
+  have hMulMem : ∀ j, ∀ {b : ℕ} {w : K}, w ∈ W b → aeval t H * ξ j * w ∈ W (b + δ) := by
     intro j b w hw
     unfold W boundedMonomialMulSpan at hw
     induction hw using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨⟨σ, l⟩, rfl⟩ := hx
-      have key := aeval_mul_mem_bounded_span_add (monomial_mem_restrictDegree (κ := κ) σ) (hStep17 j l)
+      have key := aeval_mul_mem_bounded_span_add (monomial_mem_restrictDegree (κ := κ) σ) (hProdMem j l)
       convert key using 1
       ring
     | zero => simp
     | add x y _ _ hx hy => rw [mul_add]; exact add_mem hx hy
     | smul c x _ hx => rw [mul_smul_comm]; exact Submodule.smul_mem _ c hx
-  have hMon : ∀ (s : n →₀ ℕ) (b : ℕ) (w : K), w ∈ W b →
+  have hMonoMem : ∀ (s : n →₀ ℕ) (b : ℕ) (w : K), w ∈ W b →
       aeval t H ^ s.degree * aeval ξ (monomial s (1 : κ)) * w ∈ W (b + s.degree * δ) := by
     intro s
     refine Finsupp.induction_linear s ?_ ?_ ?_
@@ -188,7 +188,7 @@ theorem exists_card_bound_of_independent_aeval {κ K n : Type} [Field κ] [Field
       induction k with
       | zero => simpa using hw
       | succ k ih =>
-        have := hXiRelations a ih
+        have := hMulMem a ih
         rw [add_one_mul, ← add_assoc]
         convert this using 1
         ring
@@ -203,7 +203,7 @@ theorem exists_card_bound_of_independent_aeval {κ K n : Type} [Field κ] [Field
       exact this.trans (hNotDvd i)
     have h1 : monomial s ((p i).coeff s) = (p i).coeff s • monomial s (1 : κ) := by
       rw [smul_monomial, smul_eq_mul, mul_one]
-    have key := hPowBound8 (N - s.degree) (hMon s 0 1 hBase4)
+    have key := hPowMul (N - s.degree) (hMonoMem s 0 1 hOneMem)
     rw [zero_add, ← add_mul, Nat.add_sub_cancel' hsN] at key
     rw [h1, map_smul, mul_smul_comm]
     refine Submodule.smul_mem _ _ ?_
@@ -216,7 +216,7 @@ theorem exists_card_bound_of_independent_aeval {κ K n : Type} [Field κ] [Field
     LinearIndependent.of_comp (W (N * δ)).subtype hli
   have h1 := hLinIndep.fintype_card_le_finrank
   have h2 := finrank_bounded_monomial_mul_span_le κ t e (N * δ)
-  rw [hIota2, Fintype.card_option, Fintype.card_fin] at h2
+  rw [fintypeInst, Fintype.card_option, Fintype.card_fin] at h2
   calc Fintype.card ι ≤ (N * δ + 1) ^ d * (m + 1) := h1.trans h2
     _ ≤ (δ * (N + 1)) ^ d * (m + 1) := by
       have hle : N * δ + 1 ≤ δ * (N + 1) := by rw [mul_add, mul_one, mul_comm δ N]; exact Nat.add_le_add_left hδ _

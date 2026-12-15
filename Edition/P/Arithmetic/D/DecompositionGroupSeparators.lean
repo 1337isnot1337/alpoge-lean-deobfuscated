@@ -19,7 +19,7 @@ private theorem exists_mem_with_image_not_mem {K : Type} [Field K] [Algebra K E]
   by_contra hc
   push Not at hc
   apply h
-  have hPowBound8 : ∀ n : ℕ, ∀ x ∈ O, (σ ^ n) x ∈ O := by
+  have hIter : ∀ n : ℕ, ∀ x ∈ O, (σ ^ n) x ∈ O := by
     intro n
     induction n with
     | zero => intro x hx; simpa using hx
@@ -30,7 +30,7 @@ private theorem exists_mem_with_image_not_mem {K : Type} [Field K] [Algebra K E]
   have hx' : (σ ^ m) (σ x) = x := by
     rw [← AlgEquiv.mul_apply, ← pow_succ, ← hm, pow_orderOf_eq_one, AlgEquiv.one_apply]
   rw [← hx']
-  exact hPowBound8 m _ hx
+  exact hIter m _ hx
 
 private theorem exists_unit_contracted_by_aut {K : Type} [Field K] [Algebra K E] [FiniteDimensional K E]
     [Fintype (E ≃ₐ[K] E)] (O : ValuationSubring E) (hk : ∀ a : k, algebraMap k E a ∈ O)
@@ -40,7 +40,7 @@ private theorem exists_unit_contracted_by_aut {K : Type} [Field K] [Algebra K E]
   classical
   by_cases h : ∀ x, σ x ∈ O ↔ x ∈ O
   · exact ⟨1, by simp, fun ρ => by simp, fun h' => absurd h h'⟩
-  obtain ⟨x, hx, hSigmaEq2⟩ := exists_mem_with_image_not_mem O σ h
+  obtain ⟨x, hx, hxSpec⟩ := exists_mem_with_image_not_mem O σ h
   obtain ⟨c, hc⟩ := exists_shift_weighted_dist_le (k := k) O hk (Finset.univ.image fun ρ : E ≃ₐ[K] E => ρ x)
   have hρ : ∀ ρ : E ≃ₐ[K] E, ρ (x - c)⁻¹ = (ρ x - c)⁻¹ := fun ρ => by
     rw [map_inv₀, map_sub, map_natCast]
@@ -53,7 +53,7 @@ private theorem exists_unit_contracted_by_aut {K : Type} [Field K] [Algebra K E]
   · rw [hρ]
     exact (hc _ (hmem ρ)).2.1
   · rw [hρ]
-    exact (hc _ (hmem σ)).2.2.2 (lt_of_not_ge fun h' => hSigmaEq2 ((O.valuation_le_one_iff _).1 h'))
+    exact (hc _ (hmem σ)).2.2.2 (lt_of_not_ge fun h' => hxSpec ((O.valuation_le_one_iff _).1 h'))
 
 theorem exists_stabilizer_fixed_separating_unit {K : Type} [Field K] [Algebra K E] [FiniteDimensional K E] (O : ValuationSubring E)
     (hk : ∀ a : k, algebraMap k E a ∈ O) :
@@ -66,7 +66,7 @@ theorem exists_stabilizer_fixed_separating_unit {K : Type} [Field K] [Algebra K 
   have hφ1 : O.valuation φ = 1 := by
     rw [hφ, map_prod]
     exact Finset.prod_eq_one fun σ _ => hs1 σ
-  have hPhiLe : ∀ ρ : E ≃ₐ[K] E, O.valuation (ρ φ) ≤ 1 := by
+  have hValLeOne : ∀ ρ : E ≃ₐ[K] E, O.valuation (ρ φ) ≤ 1 := by
     intro ρ
     rw [hφ, map_prod, map_prod]
     exact Finset.prod_le_one fun σ _ => hsle σ ρ
@@ -85,14 +85,14 @@ theorem exists_stabilizer_fixed_separating_unit {K : Type} [Field K] [Algebra K 
       inv_mem' := by
         intro a ha x
         rw [← ha (a⁻¹ x), ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply] }
-  have hPhiOMap : φ ∈ O := (O.valuation_le_one_iff φ).1 hφ1.le
-  have hPhiNonneg : φ ≠ 0 := fun h0 => by rw [h0, map_zero] at hφ1; exact zero_ne_one hφ1
-  have hPhiMem3 : φ⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hφ1, inv_one])
+  have hPhiMem : φ ∈ O := (O.valuation_le_one_iff φ).1 hφ1.le
+  have hPhiNe : φ ≠ 0 := fun h0 => by rw [h0, map_zero] at hφ1; exact zero_ne_one hφ1
+  have hPhiInv : φ⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hφ1, inv_one])
   have hunit : ∀ δ : D, O.valuation ((δ : E ≃ₐ[K] E) φ) = 1 := by
     intro δ
-    refine valuation_eq_one_of_mem_of_inv_mem8 ((map_ne_zero _).2 hPhiNonneg) (((δ.2 : ∀ x, _) φ).2 hPhiOMap) ?_
+    refine valuation_eq_one_of_mem_of_inv_mem8 ((map_ne_zero _).2 hPhiNe) (((δ.2 : ∀ x, _) φ).2 hPhiMem) ?_
     rw [← map_inv₀]
-    exact ((δ.2 : ∀ x, _) _).2 hPhiMem3
+    exact ((δ.2 : ∀ x, _) _).2 hPhiInv
   refine ⟨∏ δ : D, (δ : E ≃ₐ[K] E) φ, ?_, fun ε hε => ?_, fun τ hτ => ?_⟩
   · rw [map_prod]
     exact Finset.prod_eq_one fun δ _ => hunit δ
@@ -101,7 +101,7 @@ theorem exists_stabilizer_fixed_separating_unit {K : Type} [Field K] [Algebra K 
   · rw [map_prod, map_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ 1)]
     refine lt_of_le_of_lt (mul_le_of_le_one_right' (Finset.prod_le_one fun δ _ => ?_)) ?_
     · rw [← AlgEquiv.mul_apply]
-      exact hPhiLe _
+      exact hValLeOne _
     · simpa using hConjugateLt τ hτ
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.DecompositionLogDescent

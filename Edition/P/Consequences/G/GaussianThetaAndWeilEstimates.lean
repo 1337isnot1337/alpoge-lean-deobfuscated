@@ -16,7 +16,7 @@ open scoped MatrixGroups ComplexConjugate
 
 namespace CuspNonvanishingOfThetaEstimates
 
-namespace CenteredGaussianCombinations
+namespace ThetaSums
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -106,7 +106,7 @@ theorem gaussian_sum_le_forty_mul_prime (τ : ℍ) (hy : 1 ≤ τ.im) : gaussian
     calc Real.exp (-α) * (1 + α) ≤ Real.exp (-α) * Real.exp α := by
           gcongr; linarith [Real.add_one_le_exp α]
       _ = 1 := by rw [← Real.exp_add]; simp
-  have hAlphaP : 1 ≤ α * (16 * p) := by
+  have hAlphaGe : 1 ≤ α * (16 * p) := by
     rw [hα]
     have : π * τ.im / (48 * p) * (16 * p) = π * τ.im / 3 := by field_simp; ring
     rw [this]
@@ -152,14 +152,14 @@ theorem sum_unary_theta_norm_products_le (τ : ℍ) (a : ZMod p) (d d' : ZMod 48
   have hFn : ∀ c x, Summable fun m => ‖F c x m‖ := fun c x => by
     simpa only [Real.norm_eq_abs] using (hFs c x).abs
   have hG := summable_gaussian_weight (p := p) τ hp0
-  have hGStep : Summable fun m => ‖gaussianWeight p τ m‖ := by simpa only [Real.norm_eq_abs] using hG.abs
-  have pathRayCut : ∑ x, ‖unaryThetaComponent d τ (a * x)‖ * ‖unaryThetaComponent d' τ x‖ ≤
+  have hSummable : Summable fun m => ‖gaussianWeight p τ m‖ := by simpa only [Real.norm_eq_abs] using hG.abs
+  have hProdSumLe : ∑ x, ‖unaryThetaComponent d τ (a * x)‖ * ‖unaryThetaComponent d' τ x‖ ≤
       ∑ x, (∑' m, F d (a * x) m) * (∑' m, F d' x m) := by
     apply Finset.sum_le_sum
     intro x _
     exact mul_le_mul (unary_theta_norm_le_gaussian_sum _ _ _) (unary_theta_norm_le_gaussian_sum _ _ _) (norm_nonneg _)
       (tsum_nonneg (hF0 _ _))
-  have hEstimate21 : ∀ x, (∑' m, F d (a * x) m) * (∑' m, F d' x m) =
+  have hProdTsum : ∀ x, (∑' m, F d (a * x) m) * (∑' m, F d' x m) =
       ∑' z : ℤ × ℤ, F d (a * x) z.1 * F d' x z.2 := fun x =>
     tsum_mul_tsum_of_summable_norm (hFn _ _) (hFn _ _)
   have hzs : ∀ x, Summable fun z : ℤ × ℤ => F d (a * x) z.1 * F d' x z.2 := fun x =>
@@ -167,20 +167,20 @@ theorem sum_unary_theta_norm_products_le (τ : ℍ) (a : ZMod p) (d d' : ZMod 48
   have step3 : ∑ x, ∑' z : ℤ × ℤ, F d (a * x) z.1 * F d' x z.2 =
       ∑' z : ℤ × ℤ, ∑ x, F d (a * x) z.1 * F d' x z.2 :=
     (Summable.tsum_finsetSum fun x _ => hzs x).symm
-  have hScale4 : ∀ z : ℤ × ℤ, ∑ x, F d (a * x) z.1 * F d' x z.2 ≤
+  have hPairBound : ∀ z : ℤ × ℤ, ∑ x, F d (a * x) z.1 * F d' x z.2 ≤
       E * (gaussianWeight p τ z.1 * gaussianWeight p τ z.2) := by
     rintro ⟨m, m'⟩
     rw [Finset.sum_eq_single (m' : ZMod p)]
     · simp only [hF]
       split_ifs with h1 h2
       · have hk := hK m m' h1.1 h2.1 h1.2
-        have hProdBound : gaussianWeight p τ m * gaussianWeight p τ m' ≤ E := by
+        have hProduct14 : gaussianWeight p τ m * gaussianWeight p τ m' ≤ E := by
           rw [gaussianWeight, gaussianWeight, ← Real.exp_add, hE, Real.exp_le_exp]
           have hc : 0 ≤ π * τ.im := (mul_pos Real.pi_pos τ.im_pos).le
           have := mul_le_mul_of_nonneg_left hk hc
-          have hLarge2 : (0 : ℝ) < 48 * p := by positivity
+          have hDenPos : (0 : ℝ) < 48 * p := by positivity
           have key : π * τ.im * K / (48 * p) ≤ π * τ.im * m ^ 2 / (48 * p) + π * τ.im * m' ^ 2 / (48 * p) := by
-            rw [← add_div, ← mul_add]; exact div_le_div_of_nonneg_right this hLarge2.le
+            rw [← add_div, ← mul_add]; exact div_le_div_of_nonneg_right this hDenPos.le
           linarith
         have h0 : 0 ≤ gaussianWeight p τ m * gaussianWeight p τ m' :=
           mul_nonneg (gaussian_weight_pos τ m).le (gaussian_weight_pos τ m').le
@@ -194,35 +194,35 @@ theorem sum_unary_theta_norm_products_le (τ : ℍ) (a : ZMod p) (d d' : ZMod 48
       simp only [hF, hn, ite_false, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
   calc ∑ x, ‖unaryThetaComponent d τ (a * x)‖ * ‖unaryThetaComponent d' τ x‖
-      ≤ ∑ x, (∑' m, F d (a * x) m) * (∑' m, F d' x m) := pathRayCut
-    _ = ∑' z : ℤ × ℤ, ∑ x, F d (a * x) z.1 * F d' x z.2 := by simp only [hEstimate21]; exact step3
+      ≤ ∑ x, (∑' m, F d (a * x) m) * (∑' m, F d' x m) := hProdSumLe
+    _ = ∑' z : ℤ × ℤ, ∑ x, F d (a * x) z.1 * F d' x z.2 := by simp only [hProdTsum]; exact step3
     _ ≤ ∑' z : ℤ × ℤ, E * (gaussianWeight p τ z.1 * gaussianWeight p τ z.2) :=
-        Summable.tsum_le_tsum hScale4 (summable_sum fun x _ => hzs x)
-          ((summable_mul_of_summable_norm hGStep hGStep).mul_left E)
+        Summable.tsum_le_tsum hPairBound (summable_sum fun x _ => hzs x)
+          ((summable_mul_of_summable_norm hSummable hSummable).mul_left E)
     _ = E * gaussianSum p τ ^ 2 := by
-        rw [tsum_mul_left, ← tsum_mul_tsum_of_summable_norm hGStep hGStep, gaussianSum, sq]
+        rw [tsum_mul_left, ← tsum_mul_tsum_of_summable_norm hSummable hSummable, gaussianSum, sq]
 
 omit [Fact p.Prime] in
 theorem gaussian_tail_exponential_bound (y P : ℝ) (hy : 1 ≤ y) (hP : 10 ^ 4 ≤ P) :
     80 * P * Real.exp (-(π * y * P / 192)) ≤ Real.exp (-(100 * π * y / P)) := by
   have hP0 : 0 < P := by linarith
-  have hHundredLe : 100 / P ≤ 1 / 100 := by rw [div_le_iff₀ hP0]; nlinarith
+  have hInvLe : 100 / P ≤ 1 / 100 := by rw [div_le_iff₀ hP0]; nlinarith
   have hb : 0 ≤ P / 192 - 100 / P := by linarith
   set v := P / 64 - 1 with hWitness
   have hVLower : 155 ≤ v := by rw [hWitness]; linarith
-  have hExp : v ≤ π * y * P / 192 - 100 * π * y / P := by
+  have hVLe : v ≤ π * y * P / 192 - 100 * π * y / P := by
     have e1 : π * y * P / 192 - 100 * π * y / P = π * y * (P / 192 - 100 / P) := by ring
     rw [e1]
     have hpy : 3 ≤ π * y := by nlinarith [Real.pi_gt_three]
     have : 3 * (P / 192 - 100 / P) ≤ π * y * (P / 192 - 100 / P) := mul_le_mul_of_nonneg_right hpy hb
     rw [hWitness]; linarith
-  have hFourth2 : v ^ 4 / 24 ≤ Real.exp v := by
+  have hPow4Le : v ^ 4 / 24 ≤ Real.exp v := by
     have := Real.pow_div_factorial_le_exp v (by linarith) 4
     simpa [Nat.factorial] using this
   have h3 : (155 : ℝ) ^ 3 ≤ v ^ 3 := pow_le_pow_left₀ (by norm_num) hVLower 3
   have hP' : P = 64 * (v + 1) := by rw [hWitness]; ring
-  have hAux : 80 * P ≤ Real.exp (π * y * P / 192 - 100 * π * y / P) := by
-    refine le_trans ?_ (hFourth2.trans (Real.exp_le_exp.mpr hExp))
+  have hExpGe : 80 * P ≤ Real.exp (π * y * P / 192 - 100 * π * y / P) := by
+    refine le_trans ?_ (hPow4Le.trans (Real.exp_le_exp.mpr hVLe))
     rw [hP']
     nlinarith
   calc 80 * P * Real.exp (-(π * y * P / 192))
@@ -240,34 +240,34 @@ theorem unary_theta_squared_norm_lower_bound (d : ZMod 48) (τ : ℍ) (hy : 1 �
   set x0 : ZMod p := (m0 : ZMod p) with hx0
   set f : ℤ → ℂ := fun m => if (m : ZMod 48) = d ∧ (m : ZMod p) = x0 then
     Complex.exp (2 * π * Complex.I * τ * m ^ 2 / (48 * p)) else 0 with hf
-  have hermitian_pairing_neg_left : ∀ m, ‖f m‖ = if (m : ZMod 48) = d ∧ (m : ZMod p) = x0 then gaussianWeight p τ m ^ 2 else 0 := by
+  have hNormF : ∀ m, ‖f m‖ = if (m : ZMod 48) = d ∧ (m : ZMod p) = x0 then gaussianWeight p τ m ^ 2 else 0 := by
     intro m; simp only [hf]; split_ifs <;> simp [norm_theta_term_eq_gaussian_sq]
-  have hFrameEstimate : Summable f := by
-    apply Summable.of_norm; simp only [hermitian_pairing_neg_left]; exact summable_restricted_gaussian_sq τ _
+  have hSummableF : Summable f := by
+    apply Summable.of_norm; simp only [hNormF]; exact summable_restricted_gaussian_sq τ _
   have hT : unaryThetaComponent d τ x0 = ∑' m, f m := by
     unfold unaryThetaComponent; exact tsum_congr fun m => by simp only [hf]
-  have ht := hFrameEstimate.tsum_eq_add_tsum_ite m0
-  have hM0Eval : ‖f m0‖ = gaussianWeight p τ m0 ^ 2 := by
-    rw [hermitian_pairing_neg_left, ite_eq_left_iff.mpr (fun h => absurd ⟨by simp [hm0], rfl⟩ h)]
+  have ht := hSummableF.tsum_eq_add_tsum_ite m0
+  have hNormFm0 : ‖f m0‖ = gaussianWeight p τ m0 ^ 2 := by
+    rw [hNormF, ite_eq_left_iff.mpr (fun h => absurd ⟨by simp [hm0], rfl⟩ h)]
   set q := Real.exp (-(π * τ.im * p / 192)) with hq
   have hG := gaussian_sum_le_forty_mul_prime (p := p) τ hy
-  have hGProperty := summable_gaussian_weight (p := p) τ (Fact.out : p.Prime).pos
-  have hRest : ‖∑' m, if m = m0 then 0 else f m‖ ≤ q * gaussianSum p τ := by
+  have hGaussBound := summable_gaussian_weight (p := p) τ (Fact.out : p.Prime).pos
+  have hRestBound : ‖∑' m, if m = m0 then 0 else f m‖ ≤ q * gaussianSum p τ := by
     have hs : Summable fun m => ‖if m = m0 then 0 else f m‖ :=
       Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-        (fun m => by split_ifs <;> simp) hFrameEstimate.norm
+        (fun m => by split_ifs <;> simp) hSummableF.norm
     refine (norm_tsum_le_tsum_norm hs).trans ?_
     rw [gaussianSum, ← tsum_mul_left]
-    refine Summable.tsum_le_tsum (fun m => ?_) hs (hGProperty.mul_left _)
-    have hqPos2 : 0 ≤ q * gaussianWeight p τ m := mul_nonneg (Real.exp_pos _).le (gaussian_weight_pos τ m).le
+    refine Summable.tsum_le_tsum (fun m => ?_) hs (hGaussBound.mul_left _)
+    have hTermNonneg : 0 ≤ q * gaussianWeight p τ m := mul_nonneg (Real.exp_pos _).le (gaussian_weight_pos τ m).le
     split_ifs with h
-    · simpa using hqPos2
-    rw [hermitian_pairing_neg_left]
+    · simpa using hTermNonneg
+    rw [hNormF]
     split_ifs with hc
-    swap; · exact hqPos2
+    swap; · exact hTermNonneg
     have hdvd : (p : ℤ) ∣ m - m0 := (ZMod.intCast_eq_intCast_iff_dvd_sub m0 m p).mp hc.2.symm
-    have hNonzero : m - m0 ≠ 0 := sub_ne_zero.mpr h
-    have hab : (p : ℤ) ≤ |m - m0| := Int.le_of_dvd (abs_pos.mpr hNonzero) ((dvd_abs _ _).mpr hdvd)
+    have hSubNe : m - m0 ≠ 0 := sub_ne_zero.mpr h
+    have hab : (p : ℤ) ≤ |m - m0| := Int.le_of_dvd (abs_pos.mpr hSubNe) ((dvd_abs _ _).mpr hdvd)
     have hab' : (p : ℝ) ≤ |(m : ℝ) - m0| := by exact_mod_cast hab
     have hM0LeReal : (m0 : ℝ) ≤ 47 := by exact_mod_cast hM0Le
     have hM0NonnegReal : (0 : ℝ) ≤ m0 := by exact_mod_cast hM0Nonneg
@@ -285,7 +285,7 @@ theorem unary_theta_squared_norm_lower_bound (d : ZMod 48) (τ : ℍ) (hy : 1 �
       gcongr
     have h0 := (gaussian_weight_pos (p := p) τ m).le
     nlinarith
-  have hMainBound : Real.exp (-(100 * π * τ.im / p)) ≤ gaussianWeight p τ m0 ^ 2 := by
+  have hMainLower : Real.exp (-(100 * π * τ.im / p)) ≤ gaussianWeight p τ m0 ^ 2 := by
     rw [gaussianWeight, ← Real.exp_nat_mul, Real.exp_le_exp]
     have hM0LeReal : (m0 : ℝ) ≤ 47 := by exact_mod_cast hM0Le
     have hM0NonnegReal : (0 : ℝ) ≤ m0 := by exact_mod_cast hM0Nonneg
@@ -298,11 +298,11 @@ theorem unary_theta_squared_norm_lower_bound (d : ZMod 48) (τ : ℍ) (hy : 1 �
   have htail : 40 * p * q ≤ Real.exp (-(100 * π * τ.im / p)) / 2 := by
     have := gaussian_tail_exponential_bound τ.im p hy hP
     rw [hq]; linarith
-  have hQBound26 : q * gaussianSum p τ ≤ q * (40 * p) := mul_le_mul_of_nonneg_left hG (Real.exp_pos _).le
+  have hQBound : q * gaussianSum p τ ≤ q * (40 * p) := mul_le_mul_of_nonneg_left hG (Real.exp_pos _).le
   have hnorm : Real.exp (-(100 * π * τ.im / p)) / 2 ≤ ‖unaryThetaComponent d τ x0‖ := by
     rw [hT, ht]
     have := norm_sub_norm_le (f m0) (-(∑' m, if m = m0 then 0 else f m))
-    rw [norm_neg, sub_neg_eq_add, hM0Eval] at this
+    rw [norm_neg, sub_neg_eq_add, hNormFm0] at this
     linarith
   have hsq : Real.exp (-(200 * π * τ.im / p)) / 4 = (Real.exp (-(100 * π * τ.im / p)) / 2) ^ 2 := by
     have e : Real.exp (-(200 * π * τ.im / p)) = Real.exp (-(100 * π * τ.im / p)) ^ 2 := by
@@ -323,22 +323,22 @@ private theorem weil_row_squared_norm_eq_one {ρ : SL(2, ZMod p) →* Matrix (ZM
     (g : SL(2, ZMod p)) (x : ZMod p) : ∑ y, ‖ρ g x y‖ ^ 2 = 1 := by
   have h := congrFun (congrFun (hρ.1 g) x) x
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply_eq] at h
-  have hPointwise : ∀ y, ρ g x y * star (ρ g x y) = ((‖ρ g x y‖ ^ 2 : ℝ) : ℂ) := fun y => by
+  have hMulStar : ∀ y, ρ g x y * star (ρ g x y) = ((‖ρ g x y‖ ^ 2 : ℝ) : ℂ) := fun y => by
     rw [RCLike.star_def, Complex.mul_conj']
     push_cast
     ring
-  simp_rw [hPointwise] at h
+  simp_rw [hMulStar] at h
   exact_mod_cast h
 
 theorem norm_weil_mulVec_upper_triangular {ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ} (hρ : IsWeilRepresentation ρ) {g : SL(2, ZMod p)}
     (h : g 1 0 = 0) (φ : ZMod p → ℂ) (x : ZMod p) : ‖(ρ g *ᵥ φ) x‖ = ‖φ (g 0 0 * x)‖ := by
   obtain ⟨c, -, hc⟩ := hρ.2.2.2 g h
-  have hAction4 := weil_row_squared_norm_eq_one hρ g x
+  have hRowNorm2 := weil_row_squared_norm_eq_one hρ g x
   have hsum : ∀ y, ‖ρ g x y‖ ^ 2 = if y = g 0 0 * x then ‖c‖ ^ 2 else 0 := fun y => by
     rw [hc]
     split_ifs <;> simp [norm_scaled_add_char]
-  simp only [hsum, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hAction4
-  have hc1 : ‖c‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).1 hAction4
+  simp only [hsum, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hRowNorm2
+  have hc1 : ‖c‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).1 hRowNorm2
   simp only [Matrix.mulVec, dotProduct, hc, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [norm_mul, norm_mul, hc1, norm_scaled_add_char]
   ring
@@ -347,26 +347,26 @@ theorem weil_pairing_bound_of_nonzero_entry {ρ : SL(2, ZMod p) →* Matrix (ZMo
     (h : g 1 0 ≠ 0) (φ φ' : ZMod p → ℂ) :
     ‖star φ' ⬝ᵥ (ρ g *ᵥ φ)‖ ≤ (∑ x, ‖φ x‖) * (∑ x, ‖φ' x‖) / √p := by
   obtain ⟨c, hc⟩ := hρ.2.2.1 g h
-  have hEntryBound : ∀ x y, ‖ρ g x y‖ = ‖c‖ := fun x y => by rw [hc, norm_mul, norm_scaled_add_char, mul_one]
-  have hAction4 := weil_row_squared_norm_eq_one hρ g 0
-  simp only [hEntryBound, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul] at hAction4
+  have hNormConst : ∀ x y, ‖ρ g x y‖ = ‖c‖ := fun x y => by rw [hc, norm_mul, norm_scaled_add_char, mul_one]
+  have hRowNorm2 := weil_row_squared_norm_eq_one hρ g 0
+  simp only [hNormConst, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul] at hRowNorm2
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have homogeneous_eq_span_variable_pow : 0 < √(p : ℝ) := Real.sqrt_pos.2 hp
+  have hSqrtPos : 0 < √(p : ℝ) := Real.sqrt_pos.2 hp
   have hc' : ‖c‖ * √p = 1 := by
     refine (pow_eq_one_iff_of_nonneg (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).1 ?_
     rw [mul_pow, Real.sq_sqrt hp.le, mul_comm]
-    exact hAction4
-  have hcAux2 : ‖c‖ = 1 / √p := by field_simp; linarith
+    exact hRowNorm2
+  have hNormC : ‖c‖ = 1 / √p := by field_simp; linarith
   calc ‖star φ' ⬝ᵥ (ρ g *ᵥ φ)‖ ≤ ∑ x, ‖φ' x‖ * ∑ y, ‖c‖ * ‖φ y‖ := by
         simp only [Matrix.mulVec, dotProduct]
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x _ => ?_)
         rw [norm_mul, Pi.star_apply, norm_star]
         gcongr
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun y _ => ?_)
-        rw [norm_mul, hEntryBound]
+        rw [norm_mul, hNormConst]
     _ = (∑ x, ‖φ x‖) * (∑ x, ‖φ' x‖) / √p := by
         simp_rw [← Finset.mul_sum]
-        rw [← Finset.sum_mul, hcAux2]
+        rw [← Finset.sum_mul, hNormC]
         ring
 
 
@@ -395,11 +395,11 @@ private theorem summable_and_tsum_coordinate_product : ∀ (n : ℕ) (f : Fin n 
 private theorem summable_norm_theta_term (τ : ℍ) :
     Summable fun m : ℤ => ‖Complex.exp (2 * π * Complex.I * τ * m ^ 2 / (48 * p))‖ := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hMapAux4 : 0 < ((τ : ℂ) / (24 * p)).im := by
+  have hImPos : 0 < ((τ : ℂ) / (24 * p)).im := by
     have h : ((τ : ℂ) / (24 * p)) = (τ : ℂ) / ((24 * p : ℝ) : ℂ) := by push_cast; ring
     rw [h, Complex.div_ofReal_im, UpperHalfPlane.coe_im]
     exact div_pos τ.im_pos (by positivity)
-  refine (summable_norm_iff.mpr (hasSum_jacobiTheta₂_term 0 hMapAux4).summable).congr fun m => ?_
+  refine (summable_norm_iff.mpr (hasSum_jacobiTheta₂_term 0 hImPos).summable).congr fun m => ?_
   simp only [jacobiTheta₂_term]
   congr 2
   field_simp
@@ -436,10 +436,10 @@ private theorem sum_residue_products_eq_theta_term {n : ℕ} {κ : (Fin 3 → �
         κ v * Complex.exp (2 * π * Complex.I * τ * (v ⬝ᵥ v : ℤ) / (48 * p)) else 0 := by
   rw [Finset.sum_eq_single (fun i => (v i : ZMod 48))]
   · rw [ternary_kernel_mod_forty_eight hκ]
-    have hProdBound : ∏ i, restrictedUnaryThetaTerm p τ ((v i : ZMod 48)) (x i) (v i) =
+    have hProduct14 : ∏ i, restrictedUnaryThetaTerm p τ ((v i : ZMod 48)) (x i) (v i) =
         ∏ i, if (v i : ZMod p) = x i then unaryThetaTerm p τ (v i) else 0 := by
       simp [restrictedUnaryThetaTerm]
-    rw [hProdBound]
+    rw [hProduct14]
     split_ifs with h
     · rw [Finset.prod_congr rfl (g := fun i => unaryThetaTerm p τ (v i)) fun i _ => by simp [congrFun h i]]
       simp only [unaryThetaTerm, Fin.prod_univ_three, ← Complex.exp_add]
@@ -487,7 +487,7 @@ theorem star_dotProduct_coordinate_products (f f' : Fin 3 → ZMod p → ℂ) :
   exact (Fintype.prod_sum fun i z => star (f' i z) * f i z).symm
 
 
-end CenteredGaussianCombinations
+end ThetaSums
 
 end CuspNonvanishingOfThetaEstimates
 

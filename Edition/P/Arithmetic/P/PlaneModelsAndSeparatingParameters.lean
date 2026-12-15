@@ -112,7 +112,7 @@ theorem IsPlaneModel.unique2 {G' : k[X][Y]} (h : IsPlaneModel x y G) (h' : IsPla
 theorem plane_model_of_irreducible (hx : Transcendental k x) (hG : G.Monic)
     (h0 : aevalAeval x y G = 0) (htop : adjoin k {x, y} = ⊤)
     (hirr : Irreducible (G.map (algebraMap k[X] (RatFunc k)))) : IsPlaneModel x y G := by
-  have hMapEq12 : G.map (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom =
+  have hMapEq : G.map (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom =
       mapEquiv (RatFunc.algEquivOfTranscendental x hx).toRingEquiv
         (G.map (algebraMap k[X] (RatFunc k))) := by
     rw [mapEquiv_apply, Polynomial.map_map]
@@ -120,7 +120,7 @@ theorem plane_model_of_irreducible (hx : Transcendental k x) (hG : G.Monic)
     refine RingHom.ext fun p => ?_
     simp
   have hi : Irreducible (G.map (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom) := by
-    rw [hMapEq12]
+    rw [hMapEq]
     exact (MulEquiv.irreducible_iff (mapEquiv _).toMulEquiv).2 hirr
   have hm := minpoly.eq_of_irreducible_of_monic hi (by rw [aeval_map_adjoin_gen_eq_aevalAeval]; exact h0) (hG.map _)
   refine ⟨hx, hG, h0, htop, ?_⟩
@@ -141,10 +141,10 @@ theorem separating_of_finrank_ne_zero (hx : Transcendental k x) (htop : adjoin k
   have hpos : 0 < finrank k⟮x⟯ L := Nat.pos_of_ne_zero (by rintro h; simp [h] at hn)
   have := Module.finite_of_finrank_pos hpos
   have hi : IsIntegral k⟮x⟯ y := .of_finite k⟮x⟯ y
-  have hdeg := nat_degree_minpoly_eq_finrank hi htop
+  have hTop := nat_degree_minpoly_eq_finrank hi htop
   refine ⟨hx, (separable_iff_generator_separable htop).2 <|
     (separable_iff_derivative_ne_zero (minpoly.irreducible hi)).2 fun hd => hn ?_⟩
-  rw [← hdeg] at hpos ⊢
+  rw [← hTop] at hpos ⊢
   have := congrArg (coeff · ((minpoly k⟮x⟯ y).natDegree - 1)) hd
   simp only [coeff_derivative, Nat.sub_add_cancel hpos, (minpoly.monic hi).coeff_natDegree, one_mul,
     coeff_zero] at this

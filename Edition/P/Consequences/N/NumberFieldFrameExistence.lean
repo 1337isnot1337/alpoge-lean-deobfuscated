@@ -22,7 +22,7 @@ theorem exists_number_field_frame {F : Type} [Field F] [NumberField F] (W : Weie
     [Fact p.Prime] (hΔ : W.Δ ≠ 0) : ∃ (L : Type) (_ : Field L) (_ : NumberField L), Nonempty (Frame3 W p L) := by
   classical
   choose τ₀ e₀ hj he hr hw using fun σ : F →+* ℂ => exists_torsion_basis_fricke_values W hΔ σ p
-  have hAlgebraic21 : ∀ σ : F →+* ℂ, IsAlgebraic ℚ (modularJ (τ₀ σ)) := fun σ => by
+  have hJAlgebraic : ∀ σ : F →+* ℂ, IsAlgebraic ℚ (modularJ (τ₀ σ)) := fun σ => by
     rw [hj σ]
     exact (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (W.c₄ ^ 3 / W.Δ)).algHom σ.toRatAlgHom
   let s : Finset ℂ := insert (rootOfUnity p) (Finset.univ.image
@@ -32,8 +32,8 @@ theorem exists_number_field_frame {F : Type} [Field F] [NumberField F] (W : Weie
     rcases Finset.mem_insert.1 hx with rfl | hx
     · exact rootOfUnity_isAlgebraic
     · obtain ⟨⟨σ, k, v⟩, -, rfl⟩ := Finset.mem_image.1 hx
-      exact fricke_isAlgebraic k v (hAlgebraic21 σ)
-  obtain ⟨L, _, _, hGalois2, ι, a₀, -, hsL⟩ :=
+      exact fricke_isAlgebraic k v (hJAlgebraic σ)
+  obtain ⟨L, _, _, hLSpec, ι, a₀, -, hsL⟩ :=
     exists_galois_field_containing F (IsAlgClosed.lift : F →ₐ[ℚ] ℂ).toRingHom s hs
   obtain ⟨ζ, hζ⟩ := RingHom.mem_fieldRange.1 (hsL _ (Finset.mem_insert_self _ _))
   have hξ : ∀ (σ : F →+* ℂ) (k : Fin 3) (v : Fin 2 → ZMod p), ∃ x : L, ι x = frickeFunction k p v (τ₀ σ) :=
@@ -58,7 +58,7 @@ theorem exists_number_field_frame {F : Type} [Field F] [NumberField F] (W : Weie
     τ := fun a => τ₀ (ι.comp a)
     ξ := fun a => ξ (ι.comp a)
     S := S
-    twoVarietyResultProof := hGalois2
+    witness22 := hLSpec
     embeds := ⟨a₀⟩
     root := hζ
     invariant := hinv

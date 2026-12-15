@@ -48,8 +48,8 @@ end BoundedDerivativeBezout2
 open BoundedDerivativeBezout2 in
 theorem bounded_derivative_bezout2 (hB : NonzeroDerivativeResultantBezout) (hA : ResultantAbsBound) : BoundedDerivativeBezout2 := by
   intro f hsep hr H hH
-  obtain ⟨hNonzero, u, w, huw⟩ := hB f hsep hr
-  refine ⟨u, w, _, hNonzero, ?_, huw⟩
+  obtain ⟨hSep, u, w, huw⟩ := hB f hsep hr
+  refine ⟨u, w, _, hSep, ?_, huw⟩
   have hD := hA f (derivative f) f.natDegree (f.natDegree - 1) (f.natDegree * H) le_rfl
     (natDegree_derivative_le f) (abs_coeff_le_mul_height hr hH) (abs_derivative_coeff_le_degree_mul hH)
   exact hD.trans (by exact_mod_cast factorial_mul_pow_le_factorialPowerBound f.natDegree H)

@@ -28,22 +28,22 @@ theorem span_difference_equations_eq_top {o o' : Fin (S.r + 1)} (ho : S.ω.Λ o 
   obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hNonzero
   letI := Ideal.Quotient.field M
   set e := (Ideal.Quotient.mkₐ S.k M) ∘ X
-  have hZeroTerm : ∀ q ∈ differenceChartEquations S o o', aeval e q = 0 := fun q hq => by
+  have hAevalZero : ∀ q ∈ differenceChartEquations S o o', aeval e q = 0 := fun q hq => by
     rw [← DFunLike.congr_fun (aeval_unique (Ideal.Quotient.mkₐ S.k M)) q, Ideal.Quotient.mkₐ_eq_mk,
       Ideal.Quotient.eq_zero_iff_mem]
     exact hle (Ideal.subset_span hq)
   have hunit : ∀ (b : Bool) (s : Fin (S.r + 1) ⊕ Fin (S.r + 1)),
       X (Sum.inr b) * X (Sum.inl s) - 1 ∈ differenceChartEquations S o o' → e (Sum.inl s) ≠ 0 := by
     intro b s hs h0
-    have h := hZeroTerm _ hs
+    have h := hAevalZero _ hs
     rw [map_sub, map_mul, aeval_X, aeval_X, map_one, h0, mul_zero, zero_sub, neg_eq_zero] at h
     exact one_ne_zero h
   have hx : ∀ i, aeval ((e ∘ Sum.inl) ∘ Sum.inl) (S.ρ i) = 0 := fun i => by
-    have h := hZeroTerm _ (Or.inl (Or.inl (Or.inl ⟨i, rfl⟩)))
+    have h := hAevalZero _ (Or.inl (Or.inl (Or.inl ⟨i, rfl⟩)))
     rw [aeval_rename] at h
     exact h
   have hy : ∀ i, aeval ((e ∘ Sum.inl) ∘ Sum.inr) (S.ρ i) = 0 := fun i => by
-    have h := hZeroTerm _ (Or.inl (Or.inl (Or.inr ⟨i, rfl⟩)))
+    have h := hAevalZero _ (Or.inl (Or.inl (Or.inr ⟨i, rfl⟩)))
     rw [aeval_rename] at h
     exact h
   obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hx
@@ -53,7 +53,7 @@ theorem span_difference_equations_eq_top {o o' : Fin (S.r + 1)} (ho : S.ω.Λ o 
   obtain ⟨j, l, hjl⟩ := S.G.complete _ P Q _ _ hP hQ
   obtain ⟨chartIdx, hoBound, hz⟩ := (S.G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
   apply hz
-  have h := hZeroTerm _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
+  have h := hAevalZero _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
   rw [aeval_rename] at h
   rw [Sum.elim_comp_inl_inr]
   exact h
@@ -81,20 +81,20 @@ theorem exists_coeffs_for_integral_subtraction : ∃ T : Finset S.E, ∀ O : Val
   have hf : ∀ o o' i, ∀ t ∈ (f o o' i).coeffs, algebraMap S.k S.E t ∈ O := fun o o' i t ht =>
     hT _ (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨(o, o'), Finset.mem_univ _,
       Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, Finset.mem_image_of_mem _ ht⟩⟩))
-  have hDistEq : ∀ j l, ∀ t ∈ (S.G.law j l).coeffs, algebraMap S.k S.E t ∈ O := fun j l t ht =>
+  have hCoeffMem : ∀ j l, ∀ t ∈ (S.G.law j l).coeffs, algebraMap S.k S.E t ∈ O := fun j l t ht =>
     hT _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨(j, l), Finset.mem_univ _,
       Finset.mem_image_of_mem _ ht⟩))
-  obtain ⟨hXIntegral, o, ho, hxo⟩ := hx
-  obtain ⟨hY5, o', ho', hyo⟩ := hy
+  obtain ⟨hxMem, o, ho, hxo⟩ := hx
+  obtain ⟨hyMem, o', ho', hyo⟩ := hy
   obtain ⟨hg, hfg'⟩ := hfg o o' ho ho'
-  have hNeZero7 : x o ≠ 0 := fun h => by simp [h] at hxo
-  have hYNe2 : y o' ≠ 0 := fun h => by simp [h] at hyo
+  have hxoNe : x o ≠ 0 := fun h => by simp [h] at hxo
+  have hyoNe : y o' ≠ 0 := fun h => by simp [h] at hyo
   set w : (Fin (S.r + 1) ⊕ Fin (S.r + 1)) ⊕ Bool → S.E :=
     Sum.elim (Sum.elim x y) fun b => if b then (y o')⁻¹ else (x o)⁻¹ with hw
-  have hSumMem8 : ∀ s, Sum.elim x y s ∈ O := fun s => by cases s <;> simp [hXIntegral, hY5]
-  have hWMem3 : ∀ s, w s ∈ O := by
+  have hSumMem : ∀ s, Sum.elim x y s ∈ O := fun s => by cases s <;> simp [hxMem, hyMem]
+  have hwMem : ∀ s, w s ∈ O := by
     rintro (s | (_ | _))
-    · exact hSumMem8 s
+    · exact hSumMem s
     · rw [← O.valuation_le_one_iff]
       simp [hw, hxo]
     · rw [← O.valuation_le_one_iff]
@@ -110,8 +110,8 @@ theorem exists_coeffs_for_integral_subtraction : ∃ T : Finset S.E, ∀ O : Val
       exact importedLogForms.RationalPoint2.Has2.satisfies_equations S.homogeneous hq i
     · left
       rcases hq with rfl | rfl
-      · simp [hw, hNeZero7]
-      · simp [hw, hYNe2]
+      · simp [hw, hxoNe]
+      · simp [hw, hyoNe]
     · exact Or.inr ⟨j, chartIdx, hoBound, by rw [aeval_rename]; rfl⟩
   obtain ⟨j, chartIdx, hoBound, hv1⟩ : ∃ j chartIdx, S.ω.Λ chartIdx = ∅ ∧
       1 ≤ O.valuation (aeval (Sum.elim x y) (S.G.law j chartIdx)) := by
@@ -124,13 +124,13 @@ theorem exists_coeffs_for_integral_subtraction : ∃ T : Finset S.E, ∀ O : Val
         exact zero_lt_one
       · rw [map_mul, hgi]
         exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2
-          (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hf o o' i) hWMem3))).trans_lt (hno j chartIdx hoBound)
+          (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hf o o' i) hwMem))).trans_lt (hno j chartIdx hoBound)
     have h1 := congrArg (aeval w) hfg'
     simp only [map_sum, map_mul, map_one] at h1
     rw [h1, map_one] at hsum
     exact lt_irrefl _ hsum
-  exact ⟨j, fun l => IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j l) hSumMem8, chartIdx, hoBound,
-    le_antisymm ((O.valuation_le_one_iff _).2 (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j chartIdx) hSumMem8)) hv1⟩
+  exact ⟨j, fun l => IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hCoeffMem j l) hSumMem, chartIdx, hoBound,
+    le_antisymm ((O.valuation_le_one_iff _).2 (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hCoeffMem j chartIdx) hSumMem)) hv1⟩
 
 end UniformIntegralGroupLaws
 
@@ -138,11 +138,11 @@ theorem uniform_integral_group_laws : UniformIntegralGroupLaws := by
   intro S
   classical
   obtain ⟨T, hT⟩ := UniformIntegralGroupLaws.exists_coeffs_for_integral_subtraction S
-  obtain ⟨pt0, hZeroChart, hz₀⟩ := (0 : S.G.RationalPoint2 S.k).2.2
+  obtain ⟨idx0, hz0One, hz₀⟩ := (0 : S.G.RationalPoint2 S.k).2.2
   set z₀ := (0 : S.G.RationalPoint2 S.k).1.rep
   refine ⟨T ∪ (Finset.univ.biUnion fun p : Fin S.G.n × Fin (S.r + 1) =>
       (S.G.law p.1 p.2).coeffs.image (algebraMap S.k S.E)) ∪
-    Finset.univ.image (fun l => algebraMap S.k S.E (z₀ l / z₀ pt0)), fun O hO => ⟨fun j l α => ?_, ?_,
+    Finset.univ.image (fun l => algebraMap S.k S.E (z₀ l / z₀ idx0)), fun O hO => ⟨fun j l α => ?_, ?_,
       hT O fun t ht => hO t (Finset.mem_union_left _ (Finset.mem_union_left _ ht))⟩⟩
   · by_cases h : α ∈ (S.G.law j l).support
     · exact hO _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨(j, l),
@@ -151,14 +151,14 @@ theorem uniform_integral_group_laws : UniformIntegralGroupLaws := by
       exact O.zero_mem
   · have h := S.G.map_has_coords S.homogeneous (Algebra.ofId S.k S.E) (importedLogForms.RationalPoint2.has_rep (0 : S.G.RationalPoint2 S.k))
     rw [map_zero] at h
-    have hu : (algebraMap S.k S.E (z₀ pt0))⁻¹ ≠ 0 := inv_ne_zero ((map_ne_zero _).2 hz₀)
-    have hWitness : ∀ l, (algebraMap S.k S.E (z₀ pt0))⁻¹ * algebraMap S.k S.E (z₀ l) =
-        algebraMap S.k S.E (z₀ l / z₀ pt0) := fun l => by
+    have hu : (algebraMap S.k S.E (z₀ idx0))⁻¹ ≠ 0 := inv_ne_zero ((map_ne_zero _).2 hz₀)
+    have hRatio : ∀ l, (algebraMap S.k S.E (z₀ idx0))⁻¹ * algebraMap S.k S.E (z₀ l) =
+        algebraMap S.k S.E (z₀ l / z₀ idx0) := fun l => by
       rw [map_div₀, div_eq_inv_mul]
-    refine ⟨_, h.smul hu, fun l => ?_, pt0, hZeroChart, ?_⟩
+    refine ⟨_, h.smul hu, fun l => ?_, idx0, hz0One, ?_⟩
     · simp only [Pi.smul_apply, smul_eq_mul, Algebra.ofId_apply]
-      exact hO _ (Finset.mem_union_right _ (Finset.mem_image.2 ⟨l, Finset.mem_univ _, (hWitness l).symm⟩))
-    · have h1 : (algebraMap S.k S.E (z₀ pt0))⁻¹ * algebraMap S.k S.E (z₀ pt0) = 1 :=
+      exact hO _ (Finset.mem_union_right _ (Finset.mem_image.2 ⟨l, Finset.mem_univ _, (hRatio l).symm⟩))
+    · have h1 : (algebraMap S.k S.E (z₀ idx0))⁻¹ * algebraMap S.k S.E (z₀ idx0) = 1 :=
         inv_mul_cancel₀ ((map_ne_zero _).2 hz₀)
       simp only [Pi.smul_apply, smul_eq_mul, Algebra.ofId_apply]
       exact (congrArg O.valuation h1).trans (map_one _)

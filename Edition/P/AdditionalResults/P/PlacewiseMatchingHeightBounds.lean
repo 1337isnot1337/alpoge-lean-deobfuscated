@@ -70,13 +70,13 @@ theorem local_matching_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
             (r - 1) * (log (v (∏ k, (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k)))⁻¹) - c) + 32 * r ^ 4 * κ := by
   have : Nonempty (Fin r ⊕ Fin r ≃ Fin (m + 3)) := ⟨τ₁⟩
   obtain ⟨p, τ₀, hp, h⟩ := exists_parent_choice_bound hy hr τ₁ v hκ hWitness
-  have hNonzero : ∀ k, cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k) ≠ 0 := fun k =>
+  have hDiffNe : ∀ k, cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k) ≠ 0 := fun k =>
     crossRatio_sub_ne_zero hy (Fin.succ_ne_zero k.succ.succ) (hp k).1 (hp k).2.ne'
-  refine ⟨p, fun k => ⟨(hp k).2, hNonzero k⟩, fun c hc => ?_⟩
+  refine ⟨p, fun k => ⟨(hp k).2, hDiffNe k⟩, fun c hc => ?_⟩
   obtain ⟨τ, hτ⟩ := exists_eq_ciSup_of_finite (f := fun τ : Fin r ⊕ Fin r ≃ Fin (m + 3) => v (matchingProduct y τ))
   have h0 := log_le_log (v.pos (halfVandermonde_ne_zero hy τ₀))
     (le_ciSup (f := fun τ : Fin r ⊕ Fin r ≃ Fin (m + 3) => v (halfVandermondeProduct y τ)) (Finite.bddAbove_range _) τ₀)
-  rw [← hτ, map_inv₀, log_inv, map_prod, log_prod fun k _ => v.ne_zero (hNonzero k)]
+  rw [← hτ, map_inv₀, log_inv, map_prod, log_prod fun k _ => v.ne_zero (hDiffNe k)]
   linarith [h τ c hc]
 
 theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3)) :
@@ -96,11 +96,11 @@ theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
     rw [exp_zero, one_mul]
     exact w.add_le s t
   refine ⟨a, b, ha, hb, ?_⟩
-  have hRealization := eventually_cofinite.1 (((eventually_abv_eq_one (matchingProduct (r := r) y)).and (eventually_abv_eq_one (halfVandermondeProduct (r := r) y))).and
+  have hCofinite := eventually_cofinite.1 (((eventually_abv_eq_one (matchingProduct (r := r) y)).and (eventually_abv_eq_one (halfVandermondeProduct (r := r) y))).and
     ((eventually_abv_eq_one fun _ : Unit => normalizedDifferenceProduct y).and
       (eventually_abv_eq_one fun q : Fin (m + 3) × Fin (m + 3) => cross_ratio y q.1 - cross_ratio y q.2)))
-  set S := hRealization.toFinset with hS4
-  have hS := fun w (hw : w ∉ S) => not_not.1 (hRealization.mem_toFinset.not.1 hw)
+  set S := hCofinite.toFinset with hS4
+  have hS := fun w (hw : w ∉ S) => not_not.1 (hCofinite.mem_toFinset.not.1 hw)
   have hM := log_height_eq_sum_places (matchingProduct_ne_zero hy (r := r)) S fun w hw τ => (hS w hw).1.1 τ (matchingProduct_ne_zero hy τ)
   have hH := log_height_eq_sum_places (halfVandermonde_ne_zero hy (r := r)) S fun w hw τ => (hS w hw).1.2 τ (halfVandermonde_ne_zero hy τ)
   have hξ := log_height_eq_sum_places (x := fun _ : Unit => normalizedDifferenceProduct y) (fun _ => lossWeight_ne_zero hy) S
@@ -144,13 +144,13 @@ theorem crossRatio_height_le (hr : 2 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
   have e0 : τ (.inl s) = linear_combination_not_torsion k := hσ 0
   have e1 : τ (.inr s) = 1 := hσ 1
   have e2 : τ (.inl t) = 2 := hσ 2
-  have e3 : τ (.inr t) = 0 := hσ 3
+  have hTauZero : τ (.inr t) = 0 := hσ 3
   clear_value τ
   set τ' := (Equiv.swap (.inr s) (.inr t)).trans τ with hτ'
   have hq : matchingProduct y τ / matchingProduct y τ' = cross_ratio y (linear_combination_not_torsion k) := by
     rw [matchingProduct, matchingProduct, ← prod_div_distrib, Fintype.prod_eq_mul s t hst fun x hx => ?_]
     · simp only [hτ', Equiv.trans_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
-        Equiv.swap_apply_of_ne_of_ne Sum.inl_ne_inr Sum.inl_ne_inr, e0, e1, e2, e3]
+        Equiv.swap_apply_of_ne_of_ne Sum.inl_ne_inr Sum.inl_ne_inr, e0, e1, e2, hTauZero]
       rw [cross_ratio, div_mul_div_comm]
     · simp only [hτ', Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne Sum.inl_ne_inr Sum.inl_ne_inr,
         Equiv.swap_apply_of_ne_of_ne (Sum.inr_injective.ne hx.1) (Sum.inr_injective.ne hx.2)]

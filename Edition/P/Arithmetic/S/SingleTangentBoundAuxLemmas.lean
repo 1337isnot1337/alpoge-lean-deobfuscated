@@ -24,29 +24,29 @@ lemma exists_small_nat_power_sum_ne_zero {F ι : Type} [Field F] [CharZero F] [F
     intro l y
     simp only [hp, Polynomial.eval_finset_sum, Polynomial.eval_monomial]
     exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  have hNonzero : ∀ l, (∃ a, u a l ≠ 0) → p l ≠ 0 := by
+  have hPNeZero : ∀ l, (∃ a, u a l ≠ 0) → p l ≠ 0 := by
     rintro l ⟨a, ha⟩ h
     apply ha
     have := congrArg (fun r => Polynomial.coeff r (a : ℕ)) h
     simpa [hp, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Fin.val_inj] using this
-  have hdeg : ∀ l, (p l).natDegree ≤ s := fun l =>
+  have hDegLe : ∀ l, (p l).natDegree ≤ s := fun l =>
     Polynomial.natDegree_sum_le_of_forall_le _ _ fun a _ => (Polynomial.natDegree_monomial_le _).trans a.2.le
   set R : Finset F := Finset.univ.biUnion fun l => (p l).roots.toFinset with hR
-  have hWeighted2 : R.card ≤ g * s := by
+  have hCardLe : R.card ≤ g * s := by
     refine Finset.card_biUnion_le.trans ?_
     calc ∑ l, ((p l).roots.toFinset).card ≤ ∑ _l : ι, s := Finset.sum_le_sum fun l _ =>
-          (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans (hdeg l))
+          (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans (hDegLe l))
       _ = card ι * s := by simp
       _ ≤ g * s := Nat.mul_le_mul_right _ hι
   set T : Finset F := (Finset.range (g * s + 1)).image fun n : ℕ => (n : F) with hT
-  have hCountBound : T.card = g * s + 1 := by
+  have hCardT : T.card = g * s + 1 := by
     rw [hT, Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
   obtain ⟨y, hyT, hyR⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := R) (t := T) (by omega)
   obtain ⟨n, hn, rfl⟩ := Finset.mem_image.1 hyT
   refine ⟨n, by rw [Finset.mem_range] at hn; omega, fun l hl h => hyR ?_⟩
   rw [hR, Finset.mem_biUnion]
   refine ⟨l, Finset.mem_univ _, ?_⟩
-  rw [Multiset.mem_toFinset, Polynomial.mem_roots (hNonzero l hl), Polynomial.IsRoot, heval]
+  rw [Multiset.mem_toFinset, Polynomial.mem_roots (hPNeZero l hl), Polynomial.IsRoot, heval]
   exact h
 
 lemma log_le_log_add_of_le_mul_exp {y B Λ : ℝ} (hy : 0 ≤ y) (hB : 1 ≤ B) (hΛ : 0 ≤ Λ) (h : y ≤ B * Real.exp Λ) :
@@ -57,25 +57,24 @@ lemma log_le_log_add_of_le_mul_exp {y B Λ : ℝ} (hy : 0 ≤ y) (hB : 1 ≤ B) 
   · calc Real.log y ≤ Real.log (B * Real.exp Λ) := Real.log_le_log h0 h
       _ = Real.log B + Λ := by rw [Real.log_mul (by positivity) (by positivity), Real.log_exp]
 
-lemma log_sub_ite_le_log_sub_log {y c Q N : ℝ} (scaledPairConfig : Prop) {_ : Decidable scaledPairConfig} (hy0 :
-    0 ≤ y) (hy : y ≤ max 1 (c * Q))
-    (hc0 : 0 ≤ c) (hc : c ≤ 1) (hN : 1 ≤ N) (hNQ : N ≤ Q) (hunit : ¬ scaledPairConfig → c ≤ N⁻¹) :
-    Real.log y - (if scaledPairConfig then Real.log N else 0) ≤ Real.log Q - Real.log N := by
-  have hQ : 1 ≤ Q := hN.trans hNQ
+lemma log_sub_ite_le_log_sub_log {y c Q N : ℝ} (isUnitCase : Prop) {_ : Decidable isUnitCase} (hy0 : 0 ≤ y) (hy : y ≤ max 1 (c * Q))
+    (hc0 : 0 ≤ c) (hc : c ≤ 1) (hN : 1 ≤ N) (hNLeQ3 : N ≤ Q) (hunit : ¬ isUnitCase → c ≤ N⁻¹) :
+    Real.log y - (if isUnitCase then Real.log N else 0) ≤ Real.log Q - Real.log N := by
+  have hQ : 1 ≤ Q := hN.trans hNLeQ3
   have hNPos : 0 < N := by linarith
-  have hNNeZero : N ≠ 0 := hNPos.ne'
+  have hNNe : N ≠ 0 := hNPos.ne'
   split_ifs with hp
   · suffices Real.log y ≤ Real.log Q by linarith
     rcases hy0.eq_or_lt with h | h
     · rw [← h, Real.log_zero]
       exact Real.log_nonneg hQ
     · exact Real.log_le_log h (hy.trans (max_le hQ (mul_le_of_le_one_left (by linarith) hc)))
-  · rw [sub_zero, ← Real.log_div (by linarith) hNNeZero]
-    have hNUpper : 1 ≤ Q / N := by rw [le_div_iff₀ hNPos]; linarith
+  · rw [sub_zero, ← Real.log_div (by linarith) hNNe]
+    have hOneLeDiv : 1 ≤ Q / N := by rw [le_div_iff₀ hNPos]; linarith
     rcases hy0.eq_or_lt with h | h
     · rw [← h, Real.log_zero]
-      exact Real.log_nonneg hNUpper
-    · refine Real.log_le_log h (hy.trans (max_le hNUpper ?_))
+      exact Real.log_nonneg hOneLeDiv
+    · refine Real.log_le_log h (hy.trans (max_le hOneLeDiv ?_))
       rw [le_div_iff₀ hNPos]
       calc c * Q * N ≤ N⁻¹ * Q * N :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hunit hp) (by linarith)) hNPos.le

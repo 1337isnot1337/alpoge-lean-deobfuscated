@@ -28,7 +28,7 @@ theorem isOfFinOrder_exp_int_sym_rat {a b : V (Fin g)} (ha : IsRat a) (hb : IsRa
   generalize l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1 = z at e
   have e' : (i : ℂ) * (j * sym a b) = z := by exact_mod_cast e
   have i0 : (i : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₁
-  have hInvJNonneg : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
+  have hjNeZero : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
   convert isOfFinOrder_ex_rat (k * z / (i * j)) using 2
   push_cast
   rw [← e']
@@ -63,7 +63,7 @@ theorem exists_quartic_theta_relation (h : CellAssignment Ω) (M₀ : M ≠ 0) (
       ((2 : ℕ) : ℂ) ^ Fintype.card (Fin g) * ∏ i, thetaChar Ω (withTensor (a i - ((2 : ℕ) : ℚ)⁻¹ • ∑ j, a j)) =
         ∑ b, ex (c b + hyPolar (hpq2 b) (∑ j, a j) : ℚ) * ∏ i, thetaChar Ω (withTensor (a i + hpq2 b)) := (complex_theta_system h two_ne_zero).exists_torsion_shift_prod_norm_le
   have e := hc ![hpq2 r + hpq2 r, 0, 0, 0]
-  have cellsFromWires : ((2 : ℕ) : ℚ)⁻¹ • (hpq2 r + hpq2 r) = hpq2 r := by
+  have hHalfSum : ((2 : ℕ) : ℚ)⁻¹ • (hpq2 r + hpq2 r) = hpq2 r := by
     rw [← two_smul ℚ, Nat.cast_ofNat, inv_smul_smul₀ two_ne_zero]
   have even : thetaChar Ω (withTensor (-hpq2 r)) = thetaChar Ω (withTensor (hpq2 r)) := (complex_theta_system h two_ne_zero).even _
   have real {m : ℕ} (b : LayeredIndex (Fin g) m) : withTensor (hpq2 b) = point2 b := by ext <;> simp [withTensor, hpq2, point2]
@@ -75,7 +75,7 @@ theorem exists_quartic_theta_relation (h : CellAssignment Ω) (M₀ : M ≠ 0) (
   choose u' t hu' k' using exists_theta_translate_coefficients h (M := 8) (by decide) (by decide) 0
   simp only [zero, translateWitt, sym_zero_right, zero_add, Complex.ofReal_zero, mul_zero, ex_zero, one_mul,
     theta_level_eight_eq_phase_mul_constant h] at k'
-  simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, cellsFromWires, add_sub_cancel_right, zero_sub, even,
+  simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, hHalfSum, add_sub_cancel_right, zero_sub, even,
     zero_add, real, sum, k', Fintype.card_fin] at e
   refine ⟨_, s, t, fun d => ((isOfFinOrder_ex_rat (c d + hyPolar (hpq2 d) (hpq2 r + hpq2 r))).mul ((isOfFinOrder_exp_int_sym_rat (isRat_torsionPoint d)
     (b := torsion_of_smooth_case M (up r + up r)) ⟨M, _, M₀, smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀) _⟩ (-1)).mul (hu d))).mul

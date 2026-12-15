@@ -79,15 +79,15 @@ theorem norm_residue_ratio_le_mul_min {F L ι : Type} [Field F] [NumberField F] 
   obtain ⟨γ, hγ⟩ := h.2.2.2.2.1 (C a)
   have hu : (fun l => ∑ b, C a b * v b l) = (C * v) a := funext fun l => (Matrix.mul_apply ..).symm
   rw [hu] at hγ
-  have hBounded3 := (hB F (place φ) d x₀ ((C * v) a) γ h.1 h.2.1 h.2.2.1 hγ (Or.inr ⟨φ, fun z => place_apply φ z⟩)
+  have hPlaceBound := (hB F (place φ) d x₀ ((C * v) a) γ h.1 h.2.1 h.2.2.1 hγ (Or.inr ⟨φ, fun z => place_apply φ z⟩)
     (fun f hf => by
       rw [place_apply, map_ratCast, Complex.norm_ratCast]
       exact_mod_cast abs_log_deriv_direction_le_one h hC a hf)).1
   have hfac : max 1 (place φ (d.factorial : F))⁻¹ = 1 := by
     rw [place_apply, map_natCast, Complex.norm_natCast]
     exact max_eq_left (inv_le_one_of_one_le₀ (by exact_mod_cast d.factorial_pos))
-  rw [hfac, mul_one, hφ, hφ, hφ] at hBounded3
-  exact hBounded3
+  rw [hfac, mul_one, hφ, hφ, hφ] at hPlaceBound
+  exact hPlaceBound
 
 end ArchimedeanDetAssembly
 
@@ -115,12 +115,12 @@ theorem archimedean_det_assembly : ArchimedeanDetAssembly := by
   rw [Real.log_mul (by positivity) (Finset.prod_pos fun a' _ => hm0 a').ne',
     Real.log_mul (by positivity) (by positivity), Real.log_pow, hK, Real.log_pow,
     Real.log_prod fun a' _ => (hm0 a').ne'] at hLogBound28
-  have hWeightLeFour : ∑ a', localContribution (fun y => -Real.log ‖τ y‖) (ψ a' x₀) ≤ ∑ a', (-Real.log (m a') + Real.log 2) :=
+  have hSumLogLe : ∑ a', localContribution (fun y => -Real.log ‖τ y‖) (ψ a' x₀) ≤ ∑ a', (-Real.log (m a') + Real.log 2) :=
     Finset.sum_le_sum fun a' _ => by
       have := arch_local_contribution_le_neg_log_min τ ((map_ne_zero (ψ a')).2 h.2.1) (fun h1 => h.2.2.1 ((map_eq_one_iff _ (ψ a').injective).1 h1))
       simpa [hm] using this
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul] at hWeightLeFour
+    nsmul_eq_mul] at hSumLogLe
   have h2 : 0 ≤ (s : ℝ) * Real.log 2 := by positivity
   linarith
 

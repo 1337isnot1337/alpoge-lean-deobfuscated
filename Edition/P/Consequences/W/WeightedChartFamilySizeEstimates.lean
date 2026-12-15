@@ -147,7 +147,7 @@ private theorem alg_of_size_log_jacobian (hG : Good G) (hL : Size2.BoxEstimates 
     {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hSelection6 : X.IsAdaptedDerivationBasis shiftDerivation) {inst : DecidableEq (X.U ⊕ X.T)}
     (b : Fin (r + 1)) (ε : Fin (r + 1) → Bool) (φ : X.T → Fin (r + 1)) :
     AlgOfSize2 (G^[6] g) X.v (ArithmeticCore.V.logJacobianDet (fun a => shiftDerivation a) (X.eventual_base_mem b ε φ)) := by
-  have hEntryBound : ∀ a i, AlgOfSize2 (G^[5] g) X.v (shiftDerivation a (X.eventual_base_mem b ε φ i) / X.eventual_base_mem b ε φ i) := by
+  have hBoundQuot : ∀ a i, AlgOfSize2 (G^[5] g) X.v (shiftDerivation a (X.eventual_base_mem b ε φ i) / X.eventual_base_mem b ε φ i) := by
     intro a i
     have hu := alg_of_size_chart_tuple hG hL hX b ε φ i
     have hd := alg_of_size_derivation hG hL hX (shiftDerivation a) (basis_coord_zero_or_one hX hSelection6 a) (show 1 ≤ 3 by norm_num) hu
@@ -155,7 +155,7 @@ private theorem alg_of_size_log_jacobian (hG : Good G) (hL : Size2.BoxEstimates 
     rw [div_eq_mul_inv]
     exact (alg_of_size_add_mul_inv hL hX hd hi).2.1
   unfold ArithmeticCore.V.logJacobianDet
-  exact alg_of_size_det hG hL hX _ (card_independent_indices_le hX) fun a i => hEntryBound a i
+  exact alg_of_size_det hG hL hX _ (card_independent_indices_le hX) fun a i => hBoundQuot a i
 
 private theorem alg_of_size_form_eval (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g) (i : Fin p) (t : X.T) :
     AlgOfSize2 (G^[3] g) X.v (X.filtration i t) := by
@@ -198,7 +198,7 @@ private theorem alg_of_size_restricted_coord (hG : Good G) (hL : Size2.BoxEstima
 private theorem quot_of_size_of_alg_of_size (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g) {k : ℕ} (hk : 1 ≤ k) {x : K}
     (hx : AlgOfSize2 (G^[k] g) X.v x) : QuotOfSize2 (G^[k + 1] g) X.pairCoords x := by
   have hlt : g < G^[1] g := hG.lowerTail g
-  have hLeEstimate : G^[1] g ≤ G^[k] g := hG.iterate_growth_le_tower hk le_rfl
+  have hIterLe : G^[1] g ≤ G^[k] g := hG.iterate_growth_le_tower hk le_rfl
   have hGraded14 : (independentParameters hX).StructuralData (G^[k] g) X.pairCoords :=
     ⟨(card_independent_indices_le hX).trans (hG.le_growth_iterate k g), by have := card_ambient_indices_le hX; simp only [Fintype.card_fin]; omega,
       fun b => alg_of_size_iterate_mono hG hk (alg_of_size_restricted_coord hG hL hX b)⟩
@@ -218,8 +218,8 @@ private theorem coords_index_eq_v (hX : X.satisfiesStageHypotheses g) (a : X.U �
 
 private theorem alg_of_size_reindex {τ τ' : Type} (e : τ ≃ τ') {y : τ → K} {x : K} {m : ℕ}
     (h : AlgOfSize2 m y x) : AlgOfSize2 m (y ∘ e.symm) x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (Option.map e) H, fun h0 => hHNonneg ?_, hErrorBound.rename _, ?_⟩
+  obtain ⟨H, hNonzero, hHomogeneous, hH⟩ := h
+  refine ⟨rename (Option.map e) H, fun h0 => hNonzero ?_, hHomogeneous.rename _, ?_⟩
   · exact rename_injective _ (Option.map_injective e.injective) (by rw [h0, map_zero])
   · have hc : (fun o : Option τ' => o.elim x (y ∘ e.symm)) ∘ Option.map e = fun o => o.elim x y := by
       funext o
@@ -233,16 +233,16 @@ private theorem card_chart_choice_le_iterate_three (hG : Good G) (hX : X.satisfi
   have hg : 1 ≤ g := by omega
   have hr : r + 1 ≤ g := by omega
   have hgg : g ^ g ≤ G^[1] g := hG.twice_pow_le (i := 0) le_rfl le_rfl
-  have hPowBound8 : (r + 1) ^ X.T.card ≤ G^[1] g :=
+  have hPowLeIter : (r + 1) ^ X.T.card ≤ G^[1] g :=
     (Nat.pow_le_pow_left hr _).trans ((Nat.pow_le_pow_right hg (hT.trans hr)).trans hgg)
   have h2g : 2 ^ g ≤ G^[1] g := hG.two_pow_le_growth (i := 0) le_rfl
   have htwo : 2 ^ (r + 1) ≤ G^[1] g := (Nat.pow_le_pow_right (by norm_num) hr).trans h2g
-  have hProdBound : 2 ^ (r + 1) * (r + 1) ^ X.T.card ≤ G^[2] g := hG.val_prod_le_add htwo hPowBound8
-  have hR5 : r + 1 ≤ G^[2] g := hr.trans (hG.le_growth_iterate 2 g)
+  have hBoundTwo : 2 ^ (r + 1) * (r + 1) ^ X.T.card ≤ G^[2] g := hG.val_prod_le_add htwo hPowLeIter
+  have hRLeIter : r + 1 ≤ G^[2] g := hr.trans (hG.le_growth_iterate 2 g)
   have hc : Fintype.card X.ChartChoice = (r + 1) * (2 ^ (r + 1) * (r + 1) ^ X.T.card) := by
     simp [ChartChoice, Fintype.card_prod, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe]
   rw [hc]
-  exact hG.val_prod_le_add hR5 hProdBound
+  exact hG.val_prod_le_add hRLeIter hBoundTwo
 
 private theorem card_four_images_union_singleton_le {α ι₁ ι₂ ι₃ ι₄ : Type} [Fintype ι₁] [Fintype ι₂] [Fintype ι₃] [Fintype ι₄]
     {inst : DecidableEq α} (f₁ : ι₁ → α) (f₂ : ι₂ → α) (f₃ : ι₃ → α) (f₄ : ι₄ → α) (e : α) :
@@ -252,13 +252,13 @@ private theorem card_four_images_union_singleton_le {α ι₁ ι₂ ι₃ ι₄ 
     (Finset.univ.image f₁ ∪ Finset.univ.image f₂ ∪ Finset.univ.image f₃ ∪ Finset.univ.image f₄) {e}
   have c2 := Finset.card_union_le (Finset.univ.image f₁ ∪ Finset.univ.image f₂ ∪ Finset.univ.image f₃)
     (Finset.univ.image f₄)
-  have finiteness_branch_of_auxiliary_results := Finset.card_union_le (Finset.univ.image f₁ ∪ Finset.univ.image f₂) (Finset.univ.image f₃)
-  have slotLabels := Finset.card_union_le (Finset.univ.image f₁) (Finset.univ.image f₂)
+  have hCardUnion := Finset.card_union_le (Finset.univ.image f₁ ∪ Finset.univ.image f₂) (Finset.univ.image f₃)
+  have hCardUnionTwo := Finset.card_union_le (Finset.univ.image f₁) (Finset.univ.image f₂)
   have d1 := Finset.card_image_le (s := Finset.univ) (f := f₁)
   have d2 := Finset.card_image_le (s := Finset.univ) (f := f₂)
   have d3 := Finset.card_image_le (s := Finset.univ) (f := f₃)
-  have twice_combined_width_bound := Finset.card_image_le (s := Finset.univ) (f := f₄)
-  simp only [Finset.card_singleton, Finset.card_univ] at c1 d1 d2 d3 twice_combined_width_bound
+  have hCardImage := Finset.card_image_le (s := Finset.univ) (f := f₄)
+  simp only [Finset.card_singleton, Finset.card_univ] at c1 d1 d2 d3 hCardImage
   omega
 
 end Helpers
@@ -268,8 +268,8 @@ variable {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.sat
 include hG hL hX hSelection6
 
 theorem evaluation_set_few_optimal : Field.IsAdmissible8 (stageSizeBound G g) X.v (X.exceptionalValues shiftDerivation) := by
-  have hForty : ∀ {k}, k ≤ 40 → G^[k] g ≤ stageSizeBound G g := fun hk => hG.iterate_growth_le_tower hk le_rfl
-  refine And.intro ?_ fun x hx => AlgOfSize2.mono (hForty (show 6 ≤ 40 by norm_num)) ?_
+  have hIterLeBound : ∀ {k}, k ≤ 40 → G^[k] g ≤ stageSizeBound G g := fun hk => hG.iterate_growth_le_tower hk le_rfl
+  refine And.intro ?_ fun x hx => AlgOfSize2.mono (hIterLeBound (show 6 ≤ 40 by norm_num)) ?_
   · have hF := card_chart_choice_le_iterate_three hG hX
     have hV := card_ambient_indices_le hX
     have hT := card_derivation_indices_le hX
@@ -280,7 +280,7 @@ theorem evaluation_set_few_optimal : Field.IsAdmissible8 (stageSizeBound G g) X.
         Fintype.card X.ChartChoice + Fintype.card (Option X.T) + 1 := card_four_images_union_singleton_le X.W (fun i => (X.W i)⁻¹)
       (fun β : X.ChartChoice => ArithmeticCore.V.logJacobianDet (fun a => shiftDerivation a) (X.eventual_base_mem β.1 β.2.1 β.2.2)) X.f (X.f none)⁻¹
     simp only [Fintype.card_option] at hc
-    refine hc.trans (le_trans ?_ (hForty (show 4 ≤ 40 by norm_num)))
+    refine hc.trans (le_trans ?_ (hIterLeBound (show 4 ≤ 40 by norm_num)))
     omega
   · simp only [exceptionalValues, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
       Finset.mem_singleton] at hx
@@ -301,7 +301,7 @@ theorem pair_chart_tuple_quot_of_size (b : Fin (r + 1)) (ε : Fin (r + 1) → Bo
 theorem pair_bounded : PairBounded2 (stageSizeBound G g) (X.pair2 hX shiftDerivation) (X.pairCoordIndex hX shiftDerivation) := by
   have hx : (X.pair2 hX shiftDerivation).x ∘ X.pairCoordIndex hX shiftDerivation = X.v ∘ (Fintype.equivFin (X.U ⊕ X.T)).symm :=
     funext fun i => coords_index_eq_v hX _
-  have hgLower2 : G^[1] g ≤ stageSizeBound G g := hG.iterate_growth_le_tower (show 1 ≤ 40 by norm_num) le_rfl
+  have hIterOneLe : G^[1] g ≤ stageSizeBound G g := hG.iterate_growth_le_tower (show 1 ≤ 40 by norm_num) le_rfl
   refine And.intro ?_ (And.intro ?_ (And.intro (fun b => ?_) fun _ => bounded_one _))
   · show Fintype.card (γ ⊕ Fin (r + 1)) + 1 ≤ stageSizeBound G g
     have := card_ambient_indices_le hX
@@ -310,7 +310,7 @@ theorem pair_bounded : PairBounded2 (stageSizeBound G g) (X.pair2 hX shiftDeriva
   · rw [hx]
     exact hX.indep.comp _ (Fintype.equivFin _).symm.injective
   · rw [hx]
-    exact alg_of_size_reindex _ (AlgOfSize2.mono hgLower2 (alg_of_size_restricted_coord hG hL hX b))
+    exact alg_of_size_reindex _ (AlgOfSize2.mono hIterOneLe (alg_of_size_restricted_coord hG hL hX b))
 
 theorem regular_ratio_quot_of_size (i : Fin ((X.pair2 hX shiftDerivation).n + 1)) :
     QuotOfSize2 (stageSizeBound G g) (X.pair2 hX shiftDerivation).x (X.normalizedPairCoords hX shiftDerivation i / X.normalizedPairCoords hX shiftDerivation 0) := by

@@ -35,20 +35,20 @@ theorem sum_mem_radical_iff_trace (hTR : RadicalTraceCriterion) {θ : E.K} (hθ 
       ∀ l i, ∃ c ∈ rationalAdjoin E.y,
         (∑ k, a k * relTrace E θ (z k * z l)) * aeval E.y (pderiv i D) = aeval E.y D * c := by
   have hx : ∑ k, a k * z k ∈ O := (mem_order_iff_sum hO).mpr ⟨a, ha, rfl⟩
-  have hEvalMem3 : ∀ l, z l ∈ O := fun l => by
+  have hZMem : ∀ l, z l ∈ O := fun l => by
     rw [← SetLike.mem_coe, hO]; exact Submodule.subset_span ⟨l, rfl⟩
   have hxL : ∑ k, a k * z k ∈ IntermediateField.adjoin (gen E.y) ({θ} : Set E.K) :=
     sum_mem fun k _ => mul_mem (IntermediateField.algebraMap_mem _
       (⟨a k, mem_gen_of_mem_rationalAdjoin (ha k)⟩ : gen E.y)) (hAdjoinMem10 k)
-  have hStepError : ∀ l, relTrace E θ ((∑ k, a k * z k) * z l) = ∑ k, a k * relTrace E θ (z k * z l) := fun l => by
+  have hTraceLin : ∀ l, relTrace E θ ((∑ k, a k * z k) * z l) = ∑ k, a k * relTrace E θ (z k * z l) := fun l => by
     rw [Finset.sum_mul]
     simp_rw [mul_assoc]
     exact relTrace_linear_sum E θ a _ (fun k => mem_gen_of_mem_rationalAdjoin (ha k)) fun k => mul_mem (hAdjoinMem10 k) (hAdjoinMem10 l)
   rw [mem_radical_iff_trace_criterion E hTR hθ hO hAdjoinMem10 hD0 hint hx]
   constructor
   · intro h l i
-    obtain ⟨c, hc, he⟩ := h (z l) (hEvalMem3 l) i
-    exact ⟨c, hc, by rw [← hStepError]; exact he⟩
+    obtain ⟨c, hc, he⟩ := h (z l) (hZMem l) i
+    exact ⟨c, hc, by rw [← hTraceLin]; exact he⟩
   · intro h w hw i
     obtain ⟨b, hb, rfl⟩ := (mem_order_iff_sum hO).mp hw
     choose c hc he using fun l => h l i
@@ -60,7 +60,7 @@ theorem sum_mem_radical_iff_trace (hTR : RadicalTraceCriterion) {θ : E.K} (hθ 
       exact relTrace_linear_sum E θ b _ (fun l => mem_gen_of_mem_rationalAdjoin (hb l)) fun l => mul_mem hxL (hAdjoinMem10 l)
     rw [hsum, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [hStepError, mul_assoc, he l]
+    rw [hTraceLin, mul_assoc, he l]
     ring
 
 
@@ -93,26 +93,26 @@ theorem exists_bounded_radical_generators (hTR : RadicalTraceCriterion) (hG : Go
       ∀ x, (x ∈ O ∧ ∃ n : ℕ, ∃ u ∈ O, x ^ n = aeval E.y D * u) ↔
         x ∈ Submodule.span (rationalAdjoin E.y) (Set.range j) := by
   classical
-  have hMAux8 := hS.1.1
+  have hSFirst := hS.1.1
   have hR := hS.1.2.1
-  have hSigmaIntegral := hS.1.2.2.2.2.2.2.2.2.2.2.2
+  have hSLast := hS.1.2.2.2.2.2.2.2.2.2.2.2
   have hg : 0 < g := by
     rcases Nat.eq_zero_or_pos g with rfl | h
     · obtain ⟨a, -, h1⟩ := (mem_order_iff_sum hO).mp O.one_mem
       simp at h1
     · exact h
-  have hZero := hz.2.2 ⟨0, hg⟩
-  have hYAlgOfSize : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hMAux8 E g _ _ hZero hZero).2.2.2.2.1
+  have hZZero := hz.2.2 ⟨0, hg⟩
+  have hYAlg : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hSFirst E g _ _ hZZero hZZero).2.2.2.2.1
   have hle : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j hij => hG.iterate_growth_le_tower hij le_rfl
   have hτ : Fintype.card E.τ ≤ g := hz.1
   have hy : ∀ n, 1 ≤ n → ∀ i, AlgOfSize2 (G^[n] g) E.y (E.y i) := fun n hn i =>
-    alg_of_size_mono2 (hYAlgOfSize i) (hle 1 n hn)
+    alg_of_size_mono2 (hYAlg i) (hle 1 n hn)
   have hzs : ∀ n l, AlgOfSize2 (G^[n] g) E.y (z l) := fun n l => alg_of_size_mono2 (hz.2.2 l) (hle 0 n (Nat.zero_le n))
-  obtain ⟨θ, hThetaAux22, hθs, hAlgebraic18, hDegreePull, hLeftMem⟩ := hSigmaIntegral E (G g) E.τ (Fin g) E.y z
-    ⟨hτ.trans (hle 0 1 (by norm_num)), hτ.trans (hle 0 1 (by norm_num)), hYAlgOfSize⟩
+  obtain ⟨θ, hThetaAux, hθs, hAlgebraic, hDegreePull, hLeftMem⟩ := hSLast E (G g) E.τ (Fin g) E.y z
+    ⟨hτ.trans (hle 0 1 (by norm_num)), hτ.trans (hle 0 1 (by norm_num)), hYAlg⟩
     ⟨hτ.trans (hle 0 1 (by norm_num)), (Fintype.card_fin g).le.trans (hle 0 1 (by norm_num)), hzs 1⟩
     fun l => is_algebraic_of_alg_of_size E (hz.2.2 l)
-  have hθ : IsIntegral (gen E.y) θ := hAlgebraic18.isIntegral
+  have hθ : IsIntegral (gen E.y) θ := hAlgebraic.isIntegral
   have hAdjoinMem : ∀ x ∈ IntermediateField.adjoin (gen E.y) ({θ} : Set E.K), x ∈ gen (Sum.elim E.y z) := by
     intro x hx
     have hx' : x ∈ (IntermediateField.adjoin (gen E.y) ({θ} : Set E.K)).restrictScalars ℚ := hx
@@ -121,27 +121,27 @@ theorem exists_bounded_radical_generators (hTR : RadicalTraceCriterion) (hG : Go
     rintro _ (⟨i, rfl⟩ | h)
     · exact IntermediateField.subset_adjoin ℚ _ ⟨Sum.inl i, rfl⟩
     · rw [Set.mem_singleton_iff.mp h]
-      exact IntermediateField.adjoin.mono ℚ _ _ (by rintro _ ⟨l, rfl⟩; exact ⟨Sum.inr l, rfl⟩) hThetaAux22
-  have hIntegral41 : ∀ x ∈ IntermediateField.adjoin (gen E.y) ({θ} : Set E.K), IsIntegral (rationalAdjoin E.y) x →
+      exact IntermediateField.adjoin.mono ℚ _ _ (by rintro _ ⟨l, rfl⟩; exact ⟨Sum.inr l, rfl⟩) hThetaAux
+  have hIntegral : ∀ x ∈ IntermediateField.adjoin (gen E.y) ({θ} : Set E.K), IsIntegral (rationalAdjoin E.y) x →
       aeval E.y D * x ∈ O := fun x hx hxi => hint x (hAdjoinMem x hx) hxi
-  have hStrictAtK : ∀ k l, AlgOfSize2 (G^[7] g) E.y (relTrace E θ (z k * z l)) := fun k l => by
+  have hTraceAlg : ∀ k l, AlgOfSize2 (G^[7] g) E.y (relTrace E θ (z k * z l)) := fun k l => by
     have h := alg_of_size_relTrace E hG hS hθ (s := G^[2] g) (hg.trans_le (hle 0 2 (by norm_num)))
       (hτ.trans (hle 0 2 (by norm_num))) hθs hDegreePull (mul_mem (hLeftMem k) (hLeftMem l))
-      (alg_of_size_mono2 (hMAux8 E g _ _ (hz.2.2 k) (hz.2.2 l)).2.1 (hle 1 2 (by norm_num)))
+      (alg_of_size_mono2 (hSFirst E g _ _ (hz.2.2 k) (hz.2.2 l)).2.1 (hle 1 2 (by norm_num)))
     rwa [← Function.iterate_add_apply] at h
   have h2g : 2 * g ≤ G g := by rw [two_mul]; exact hG.val_add_le (i := 0) le_rfl le_rfl
-  have hDegreeLe : ∀ i, AlgOfSize2 (G^[2] g) E.y (aeval E.y (pderiv i D)) := fun i =>
-    alg_of_size_aeval hR E hYAlgOfSize (bounded_mono178 (bounded_pderiv hD i) h2g)
+  have hPderivAlg : ∀ i, AlgOfSize2 (G^[2] g) E.y (aeval E.y (pderiv i D)) := fun i =>
+    alg_of_size_aeval hR E hYAlg (bounded_mono178 (bounded_pderiv hD i) h2g)
   have hd : AlgOfSize2 (G^[2] g) E.y (aeval E.y D) :=
-    alg_of_size_aeval hR E hYAlgOfSize (bounded_mono178 hD (hle 0 1 (by norm_num)))
-  have hdEstimate : AlgOfSize2 (G^[7] g) E.y (aeval E.y D) := alg_of_size_mono2 hd (hle 2 7 (by norm_num))
-  have hAuxBound : G (G^[7] g) = G^[8] g := (Function.iterate_succ_apply' G 7 g).symm
-  have hOneLeCard2 : Fintype.card (Fin g ⊕ (Fin g × E.τ)) ≤ G^[8] g := by
+    alg_of_size_aeval hR E hYAlg (bounded_mono178 hD (hle 0 1 (by norm_num)))
+  have hDAlg : AlgOfSize2 (G^[7] g) E.y (aeval E.y D) := alg_of_size_mono2 hd (hle 2 7 (by norm_num))
+  have hIterSucc : G (G^[7] g) = G^[8] g := (Function.iterate_succ_apply' G 7 g).symm
+  have hCardLe : Fintype.card (Fin g ⊕ (Fin g × E.τ)) ≤ G^[8] g := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     have h1 : g * Fintype.card E.τ ≤ G^[1] g := hG.val_prod_le_add (i := 0) le_rfl hτ
     have h2 : g + g * Fintype.card E.τ ≤ G^[2] g := hG.val_add_le (hle 0 1 (by norm_num)) h1
     exact h2.trans (hle 2 8 (by norm_num))
-  have hCardSum2 : Fintype.card ((Fin g ⊕ (Fin g × E.τ)) × (Fin g × E.τ)) ≤ G^[8] g := by
+  have hCardProdLe : Fintype.card ((Fin g ⊕ (Fin g × E.τ)) × (Fin g × E.τ)) ≤ G^[8] g := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     have h1 : g * Fintype.card E.τ ≤ G^[1] g := hG.val_prod_le_add (i := 0) le_rfl hτ
     have h2 : g + g * Fintype.card E.τ ≤ G^[2] g := hG.val_add_le (hle 0 1 (by norm_num)) h1
@@ -150,25 +150,25 @@ theorem exists_bounded_radical_generators (hTR : RadicalTraceCriterion) (hG : Go
     exact h3.trans (hle 3 8 (by norm_num))
   have hfv : E.StructuralData (G^[8] g) (radicalRelationVector E (fun k l => relTrace E θ (z k * z l))
       (fun i => aeval E.y (pderiv i D)) (aeval E.y D)) := by
-    refine ⟨hτ.trans (hle 0 8 (by norm_num)), hCardSum2, ?_⟩
+    refine ⟨hτ.trans (hle 0 8 (by norm_num)), hCardProdLe, ?_⟩
     rintro ⟨k | p, l, i⟩
-    · rw [← hAuxBound]
-      exact (hMAux8 E (G^[7] g) _ _ (hStrictAtK k l) (alg_of_size_mono2 (hDegreeLe i) (hle 2 7 (by norm_num)))).2.1
+    · rw [← hIterSucc]
+      exact (hSFirst E (G^[7] g) _ _ (hTraceAlg k l) (alg_of_size_mono2 (hPderivAlg i) (hle 2 7 (by norm_num)))).2.1
     · simp only [radicalRelationVector, Sum.elim_inr]
-      rw [← hAuxBound]
+      rw [← hIterSucc]
       split_ifs
-      · exact (hMAux8 E (G^[7] g) _ _ hdEstimate hdEstimate).2.2.1
-      · simpa using (hMAux8 E (G^[7] g) _ _ hdEstimate hdEstimate).2.2.2.2.2 0 (by simp)
+      · exact (hSFirst E (G^[7] g) _ _ hDAlg hDAlg).2.2.1
+      · simpa using (hSFirst E (G^[7] g) _ _ hDAlg hDAlg).2.2.2.2.2 0 (by simp)
   have hfy : E.StructuralData (G^[8] g) E.y :=
     ⟨hτ.trans (hle 0 8 (by norm_num)), hτ.trans (hle 0 8 (by norm_num)), hy 8 (by norm_num)⟩
-  obtain ⟨b, hb, hSolution, imported_bound_spec⟩ := exists_bounded_relation_generators2 hK E E.y _ hfy hfv hOneLeCard2
+  obtain ⟨b, hb, hbSpec, hImported⟩ := exists_bounded_relation_generators2 hK E E.y _ hfy hfv hCardLe
   have hβ : ∀ r q, AlgOfSize2 (G^[10] g) E.y (aeval E.y (b r q)) := fun r q => by
     have h := alg_of_size_aeval hR E (g := G^[9] g) (hy 9 (by norm_num))
       (by simpa [Function.iterate_succ_apply'] using hb r q)
     simpa [Function.iterate_succ_apply'] using h
   have hj : ∀ r, AlgOfSize2 (G^[13] g) E.y (∑ k, aeval E.y (b r (Sum.inl k)) * z k) := fun r => by
     have h := alg_of_size_sum hR E (g := G^[11] g) (fun k => by
-      have h' := (hMAux8 E (G^[10] g) _ _ (hβ r (Sum.inl k)) (hzs 10 k)).2.1
+      have h' := (hSFirst E (G^[10] g) _ _ (hβ r (Sum.inl k)) (hzs 10 k)).2.1
       simpa [Function.iterate_succ_apply'] using h') (hg.trans_le (hle 0 11 (by norm_num)))
     refine alg_of_size_mono2 h ?_
     rw [Fintype.card_fin, show G^[13] g = G (G^[12] g) from Function.iterate_succ_apply' G 12 g]
@@ -176,10 +176,10 @@ theorem exists_bounded_radical_generators (hTR : RadicalTraceCriterion) (hG : Go
   refine ⟨fun r => ∑ k, aeval E.y (b r (Sum.inl k)) * z k, hj, fun x => ?_⟩
   rw [mem_span_rationalAdjoin_iff]
   constructor
-  · rintro ⟨hXIntegral, hMemRadical⟩
-    obtain ⟨a, ha, rfl⟩ := (mem_order_iff_sum hO).mp hXIntegral
-    choose c hc hce using (sum_mem_radical_iff_trace E hTR hθ hO hLeftMem hD0 hIntegral41 a ha).mp hMemRadical
-    obtain ⟨e, he, hae⟩ := imported_bound_spec (Sum.elim a fun p => c p.1 p.2) (by rintro (k | p) <;> simp [ha, hc])
+  · rintro ⟨hMem, hRest⟩
+    obtain ⟨a, ha, rfl⟩ := (mem_order_iff_sum hO).mp hMem
+    choose c hc hce using (sum_mem_radical_iff_trace E hTR hθ hO hLeftMem hD0 hIntegral a ha).mp hRest
+    obtain ⟨e, he, hae⟩ := hImported (Sum.elim a fun p => c p.1 p.2) (by rintro (k | p) <;> simp [ha, hc])
       (by
         rintro ⟨l, i⟩
         rw [sum_mul_radicalRelationVector]
@@ -196,12 +196,12 @@ theorem exists_bounded_radical_generators (hTR : RadicalTraceCriterion) (hG : Go
     rw [← sum_sum_mul_comm]
     have ha : ∀ k, ∑ r, e r * aeval E.y (b r (Sum.inl k)) ∈ rationalAdjoin E.y := fun k =>
       sum_mem fun r _ => mul_mem (he r) (aeval_int_mem_rationalAdjoin _)
-    refine ⟨(mem_order_iff_sum hO).mpr ⟨_, ha, rfl⟩, (sum_mem_radical_iff_trace E hTR hθ hO hLeftMem hD0 hIntegral41 _ ha).mpr
+    refine ⟨(mem_order_iff_sum hO).mpr ⟨_, ha, rfl⟩, (sum_mem_radical_iff_trace E hTR hθ hO hLeftMem hD0 hIntegral _ ha).mpr
       fun l i => ⟨∑ r, e r * aeval E.y (b r (Sum.inr (l, i))),
         sum_mem fun r _ => mul_mem (he r) (aeval_int_mem_rationalAdjoin _), ?_⟩⟩
     have hr : ∀ r, (∑ k, aeval E.y (b r (Sum.inl k)) * relTrace E θ (z k * z l)) * aeval E.y (pderiv i D) =
         aeval E.y D * aeval E.y (b r (Sum.inr (l, i))) := fun r => by
-      have h := hSolution r (l, i)
+      have h := hbSpec r (l, i)
       rw [sum_mul_radicalRelationVector] at h
       linear_combination h
     rw [sum_sum_mul_comm, Finset.sum_mul, Finset.mul_sum]

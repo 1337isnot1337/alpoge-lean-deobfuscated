@@ -29,9 +29,9 @@ private lemma anisotropic_coeffs_ne_zero {K : Type*} [Field K] (Q : QuadraticFor
     (hQ : Q.Anisotropic) (h2 : (2 : K) ≠ 0) :
     Q ![1, 0] ≠ 0 ∧ Q ![0, 1] ≠ 0 ∧
       4 * Q ![1, 0] * Q ![0, 1] - QuadraticMap.polar Q ![1, 0] ![0, 1] ^ 2 ≠ 0 := by
-  have hAux2 : Q ![1, 0] ≠ 0 := fun h => by
+  have hQBasisNeZero : Q ![1, 0] ≠ 0 := fun h => by
     have := congrFun (hQ _ h) 0; simp at this
-  refine ⟨hAux2, fun h => by have := congrFun (hQ _ h) 1; simp at this, fun h => ?_⟩
+  refine ⟨hQBasisNeZero, fun h => by have := congrFun (hQ _ h) 1; simp at this, fun h => ?_⟩
   set β := QuadraticMap.polar Q ![1, 0] ![0, 1]
   have hz : Q ![β, -2 * Q ![1, 0]] = 0 := by
     rw [quadraticForm_eq_basis_expansion]; linear_combination (Q ![1, 0]) * h
@@ -63,10 +63,10 @@ private lemma eq_of_abs_sub_lt {p : ℕ} {m n : ℤ} (h : |m - n| < p) (he : (m 
   exact intCast_ne_zero_of_abs_lt (sub_ne_zero.2 hNonzero) h (by push_cast; rw [he, sub_self])
 
 private lemma snd_eq_of_polarPairing_zero {p : ℕ} [Fact p.Prime] {α β γ : ZMod p} {b : ℕ} (hγ : 2 * γ ≠ 0)
-    (hp : 2 * b < p) {s t t' : ℤ × ℤ} (hs : s.1 = 0) (hSqrtLe4 : s.2 ≠ 0) (hsb : |s.2| < p)
+    (hp : 2 * b < p) {s t t' : ℤ × ℤ} (hs : s.1 = 0) (hSndNeZero : s.2 ≠ 0) (hAbsLt2 : |s.2| < p)
     (ht : -(b : ℤ) ≤ t.2 ∧ t.2 ≤ b) (ht' : -(b : ℤ) ≤ t'.2 ∧ t'.2 ≤ b) (h1 : t.1 = t'.1)
     (hP : polarPairing p α β γ s t = 0) (hP' : polarPairing p α β γ s t' = 0) : t.2 = t'.2 := by
-  have hc := intCast_ne_zero_of_abs_lt (p := p) hSqrtLe4 hsb
+  have hc := intCast_ne_zero_of_abs_lt (p := p) hSndNeZero hAbsLt2
   simp only [polarPairing, hs, Int.cast_zero, h1] at hP hP'
   have e : (s.2 : ZMod p) * (2 * γ * (t.2 - t'.2)) = 0 := by linear_combination hP - hP'
   rcases mul_eq_zero.1 e with h | h
@@ -87,24 +87,24 @@ private lemma card_quadratic_zeros_le {p : ℕ} [Fact p.Prime] (α β γ : ZMod 
       4 * (intBox2 a b).card + ((((intBox2 a b).filter fun s => s.1 ≠ 0) ×ˢ
         ((intBox2 a b).filter fun s => s.1 ≠ 0)).filter fun z =>
           ((z.1.2 : ℤ) : ZMod p) * z.2.1 = z.2.2 * z.1.1).card := by
-  set BoundedWittIndex := intBox2 a b
-  set X := (BoundedWittIndex ×ˢ BoundedWittIndex).filter fun z => polarPairing p α β γ z.1 z.2 = 0
+  set box := intBox2 a b
+  set X := (box ×ˢ box).filter fun z => polarPairing p α β γ z.1 z.2 = 0
   have hpb : (2 * b : ℤ) < p := by exact_mod_cast hp
   have hab' : (a : ℤ) ≤ b := by exact_mod_cast hab
-  have hNormLe20 : ∀ z ∈ BoundedWittIndex, |z.1| < p := fun z hz => by
+  have hNormLe20 : ∀ z ∈ box, |z.1| < p := fun z hz => by
     rw [mem_intBox] at hz; rw [abs_lt]; constructor <;> linarith [hz.1.1, hz.1.2]
-  have base_two_lt_one : ∀ z ∈ BoundedWittIndex, |z.2| < p := fun z hz => by
+  have hAbsSndLtP : ∀ z ∈ box, |z.2| < p := fun z hz => by
     rw [mem_intBox] at hz; rw [abs_lt]; constructor <;> linarith [hz.2.1, hz.2.2]
-  have hMemX3 : ∀ z, z ∈ X ↔ (z.1 ∈ BoundedWittIndex ∧ z.2 ∈ BoundedWittIndex) ∧ polarPairing p α β γ z.1 z.2 = 0 := fun z => by
+  have hMemX : ∀ z, z ∈ X ↔ (z.1 ∈ box ∧ z.2 ∈ box) ∧ polarPairing p α β γ z.1 z.2 = 0 := fun z => by
     simp only [X, mem_filter, mem_product]
-  set hNonneg7 := X.filter fun z => z.1 = 0
-  set boundConstant := X.filter fun z => z.2 = 0
-  set hTwoLeX2 := X.filter fun z => z.1 ≠ 0 ∧ z.1.1 = 0
-  set hXLe2 := X.filter fun z => z.2 ≠ 0 ∧ z.2.1 = 0
-  set LogarithmicDerivationFrames := X.filter fun z => z.1.1 ≠ 0 ∧ z.2.1 ≠ 0
-  have hcover : X ⊆ hNonneg7 ∪ boundConstant ∪ hTwoLeX2 ∪ hXLe2 ∪ LogarithmicDerivationFrames := by
+  set leftZero := X.filter fun z => z.1 = 0
+  set rightZero := X.filter fun z => z.2 = 0
+  set leftVertical := X.filter fun z => z.1 ≠ 0 ∧ z.1.1 = 0
+  set rightVertical := X.filter fun z => z.2 ≠ 0 ∧ z.2.1 = 0
+  set bothFirstNonzero := X.filter fun z => z.1.1 ≠ 0 ∧ z.2.1 ≠ 0
+  have hcover : X ⊆ leftZero ∪ rightZero ∪ leftVertical ∪ rightVertical ∪ bothFirstNonzero := by
     intro z hz
-    simp only [hNonneg7, boundConstant, hTwoLeX2, hXLe2, LogarithmicDerivationFrames, mem_union, mem_filter]
+    simp only [leftZero, rightZero, leftVertical, rightVertical, bothFirstNonzero, mem_union, mem_filter]
     by_cases h0 : z.1 = 0
     · exact Or.inl (Or.inl (Or.inl (Or.inl ⟨hz, h0⟩)))
     by_cases h1 : z.2 = 0
@@ -114,95 +114,95 @@ private lemma card_quadratic_zeros_le {p : ℕ} [Fact p.Prime] (α β γ : ZMod 
     by_cases h3 : z.2.1 = 0
     · exact Or.inl (Or.inr ⟨hz, h1, h3⟩)
     exact Or.inr ⟨hz, h2, h3⟩
-  have c0 : hNonneg7.card ≤ BoundedWittIndex.card := by
+  have c0 : leftZero.card ≤ box.card := by
     refine card_le_card_of_injOn (fun z => z.2) (fun z hz => ?_) (fun z hz z' hz' h => ?_)
-    · have hz := mem_filter.1 (mem_coe.1 hz); exact mem_coe.2 ((hMemX3 z).1 hz.1).1.2
+    · have hz := mem_filter.1 (mem_coe.1 hz); exact mem_coe.2 ((hMemX z).1 hz.1).1.2
     · have hz := mem_filter.1 (mem_coe.1 hz); have hz' := mem_filter.1 (mem_coe.1 hz')
       exact Prod.ext (hz.2.trans hz'.2.symm) h
-  have c1 : boundConstant.card ≤ BoundedWittIndex.card := by
+  have c1 : rightZero.card ≤ box.card := by
     refine card_le_card_of_injOn (fun z => z.1) (fun z hz => ?_) (fun z hz z' hz' h => ?_)
-    · have hz := mem_filter.1 (mem_coe.1 hz); exact mem_coe.2 ((hMemX3 z).1 hz.1).1.1
+    · have hz := mem_filter.1 (mem_coe.1 hz); exact mem_coe.2 ((hMemX z).1 hz.1).1.1
     · have hz := mem_filter.1 (mem_coe.1 hz); have hz' := mem_filter.1 (mem_coe.1 hz')
       exact Prod.ext h (hz.2.trans hz'.2.symm)
-  have c2 : hTwoLeX2.card ≤ BoundedWittIndex.card := by
+  have c2 : leftVertical.card ≤ box.card := by
     refine card_le_card_of_injOn (fun z => (z.2.1, z.1.2)) (fun z hz => ?_) (fun z hz z' hz' h => ?_)
-    · have hz := (hMemX3 z).1 (mem_filter.1 (mem_coe.1 hz)).1
+    · have hz := (hMemX z).1 (mem_filter.1 (mem_coe.1 hz)).1
       have h1 := mem_intBox.1 hz.1.1
       have h2 := mem_intBox.1 hz.1.2
       exact mem_coe.2 (mem_intBox.2 ⟨⟨by linarith [h2.1.1], by linarith [h2.1.2]⟩,
         ⟨h1.2.1, h1.2.2⟩⟩)
     · have hz := mem_filter.1 (mem_coe.1 hz)
       have hz' := mem_filter.1 (mem_coe.1 hz')
-      have hzSpec4 := (hMemX3 z).1 hz.1
-      have hzSpec13 := (hMemX3 z').1 hz'.1
+      have hzMemSpec := (hMemX z).1 hz.1
+      have hzSpec13 := (hMemX z').1 hz'.1
       simp only [Prod.mk.injEq] at h
       have hs : z.1 = z'.1 := Prod.ext (hz.2.2.trans hz'.2.2.symm) h.2
-      have hSqrtLe4 : z.1.2 ≠ 0 := fun h0 => hz.2.1 (Prod.ext hz.2.2 h0)
-      have ht := snd_eq_of_polarPairing_zero hγ hp hz.2.2 hSqrtLe4 (base_two_lt_one _ hzSpec4.1.1)
-        (mem_intBox.1 hzSpec4.1.2).2 (mem_intBox.1 hzSpec13.1.2).2 h.1 hzSpec4.2 (hs ▸ hzSpec13.2)
+      have hSndNeZero : z.1.2 ≠ 0 := fun h0 => hz.2.1 (Prod.ext hz.2.2 h0)
+      have ht := snd_eq_of_polarPairing_zero hγ hp hz.2.2 hSndNeZero (hAbsSndLtP _ hzMemSpec.1.1)
+        (mem_intBox.1 hzMemSpec.1.2).2 (mem_intBox.1 hzSpec13.1.2).2 h.1 hzMemSpec.2 (hs ▸ hzSpec13.2)
       exact Prod.ext hs (Prod.ext h.1 ht)
-  have finiteness_branch_of_auxiliary_results : hXLe2.card ≤ BoundedWittIndex.card := by
+  have hRightVerticalCardLe : rightVertical.card ≤ box.card := by
     refine card_le_card_of_injOn (fun z => (z.1.1, z.2.2)) (fun z hz => ?_) (fun z hz z' hz' h => ?_)
-    · have hz := (hMemX3 z).1 (mem_filter.1 (mem_coe.1 hz)).1
+    · have hz := (hMemX z).1 (mem_filter.1 (mem_coe.1 hz)).1
       have h1 := mem_intBox.1 hz.1.1
       have h2 := mem_intBox.1 hz.1.2
       exact mem_coe.2 (mem_intBox.2 ⟨h1.1, h2.2⟩)
     · have hz := mem_filter.1 (mem_coe.1 hz)
       have hz' := mem_filter.1 (mem_coe.1 hz')
-      have hzSpec4 := (hMemX3 z).1 hz.1
-      have hzSpec13 := (hMemX3 z').1 hz'.1
+      have hzMemSpec := (hMemX z).1 hz.1
+      have hzSpec13 := (hMemX z').1 hz'.1
       simp only [Prod.mk.injEq] at h
       have ht : z.2 = z'.2 := Prod.ext (hz.2.2.trans hz'.2.2.symm) h.2
-      have hSq : z.2.2 ≠ 0 := fun h0 => hz.2.1 (Prod.ext hz.2.2 h0)
-      have hP := hzSpec4.2
+      have hRightSndNeZero : z.2.2 ≠ 0 := fun h0 => hz.2.1 (Prod.ext hz.2.2 h0)
+      have hP := hzMemSpec.2
       have hP' := hzSpec13.2
       rw [polarPairing_comm] at hP hP'
-      have hs := snd_eq_of_polarPairing_zero hγ hp hz.2.2 hSq (base_two_lt_one _ hzSpec4.1.2)
-        (mem_intBox.1 hzSpec4.1.1).2 (mem_intBox.1 hzSpec13.1.1).2 h.1 hP (ht ▸ hP')
+      have hs := snd_eq_of_polarPairing_zero hγ hp hz.2.2 hRightSndNeZero (hAbsSndLtP _ hzMemSpec.1.2)
+        (mem_intBox.1 hzMemSpec.1.1).2 (mem_intBox.1 hzSpec13.1.1).2 h.1 hP (ht ▸ hP')
       exact Prod.ext (Prod.ext h.1 hs) ht
-  have slotLabels : LogarithmicDerivationFrames.card ≤ ((((intBox2 a b).filter fun s => s.1 ≠ 0) ×ˢ
+  have hBothFirstNonzeroCardLe : bothFirstNonzero.card ≤ ((((intBox2 a b).filter fun s => s.1 ≠ 0) ×ˢ
       ((intBox2 a b).filter fun s => s.1 ≠ 0)).filter fun z =>
         ((z.1.2 : ℤ) : ZMod p) * z.2.1 = z.2.2 * z.1.1).card := by
-    set S := BoundedWittIndex.filter fun s => s.1 ≠ 0
+    set S := box.filter fun s => s.1 ≠ 0
     let first : ℤ × ℤ → ZMod p := fun t => 2 * α * t.1 + β * t.2
     let second : ℤ × ℤ → ZMod p := fun t => β * t.1 + 2 * γ * t.2
-    set T := BoundedWittIndex.filter fun t => t.1 ≠ 0 ∧ second t ≠ 0
+    set T := box.filter fun t => t.1 ≠ 0 ∧ second t ≠ 0
     let slope : ℤ × ℤ → ZMod p := fun s => (s.2 : ZMod p) / s.1
-    let traceOrthogonal : ℤ × ℤ → ZMod p := fun t => -first t / second t
+    let negRatio : ℤ × ℤ → ZMod p := fun t => -first t / second t
     have hS : ∀ s ∈ S, (s.1 : ZMod p) ≠ 0 := fun s hs => by
       have hs := mem_filter.1 hs; exact intCast_ne_zero_of_abs_lt hs.2 (hNormLe20 _ hs.1)
-    have hsub : LogarithmicDerivationFrames ⊆ (S ×ˢ T).filter fun z => slope z.1 = traceOrthogonal z.2 := by
+    have hsub : bothFirstNonzero ⊆ (S ×ˢ T).filter fun z => slope z.1 = negRatio z.2 := by
       intro z hz
       have hz := mem_filter.1 hz
-      have hzSpec4 := (hMemX3 z).1 hz.1
-      have hs1 : (z.1.1 : ZMod p) ≠ 0 := intCast_ne_zero_of_abs_lt hz.2.1 (hNormLe20 _ hzSpec4.1.1)
-      have htLower : (z.2.1 : ZMod p) ≠ 0 := intCast_ne_zero_of_abs_lt hz.2.2 (hNormLe20 _ hzSpec4.1.2)
+      have hzMemSpec := (hMemX z).1 hz.1
+      have hs1 : (z.1.1 : ZMod p) ≠ 0 := intCast_ne_zero_of_abs_lt hz.2.1 (hNormLe20 _ hzMemSpec.1.1)
+      have hCastNeZero7 : (z.2.1 : ZMod p) ≠ 0 := intCast_ne_zero_of_abs_lt hz.2.2 (hNormLe20 _ hzMemSpec.1.2)
       have hP : first z.2 * z.1.1 + second z.2 * z.1.2 = 0 := by
-        have := hzSpec4.2; simp only [polarPairing] at this; simp only [first, second]
+        have := hzMemSpec.2; simp only [polarPairing] at this; simp only [first, second]
         linear_combination this
-      have hSection : second z.2 ≠ 0 := by
+      have hSecondRightNeZero : second z.2 ≠ 0 := by
         intro h0
         rw [h0, zero_mul, add_zero] at hP
         have hf : first z.2 = 0 := (mul_eq_zero.1 hP).resolve_right hs1
         have : (4 * α * γ - β ^ 2) * z.2.1 = 0 := by
           simp only [first, second] at hf h0; linear_combination 2 * γ * hf - β * h0
-        exact (mul_eq_zero.1 this).elim hdisc htLower
+        exact (mul_eq_zero.1 this).elim hdisc hCastNeZero7
       simp only [mem_filter, mem_product, S, T]
-      refine ⟨⟨⟨hzSpec4.1.1, hz.2.1⟩, hzSpec4.1.2, hz.2.2, hSection⟩, ?_⟩
-      simp only [slope, traceOrthogonal]
-      rw [div_eq_div_iff hs1 hSection]
+      refine ⟨⟨⟨hzMemSpec.1.1, hz.2.1⟩, hzMemSpec.1.2, hz.2.2, hSecondRightNeZero⟩, ?_⟩
+      simp only [slope, negRatio]
+      rw [div_eq_div_iff hs1 hSecondRightNeZero]
       linear_combination hP
-    have hT : ((T ×ˢ T).filter fun z => traceOrthogonal z.1 = traceOrthogonal z.2) ⊆
+    have hT : ((T ×ˢ T).filter fun z => negRatio z.1 = negRatio z.2) ⊆
         (S ×ˢ S).filter fun z => slope z.1 = slope z.2 := by
       intro z hz
       simp only [mem_filter, mem_product, S, T] at hz ⊢
-      obtain ⟨⟨⟨h1, h2, h3⟩, h4, h5, h6⟩, h⟩ := hz
+      obtain ⟨⟨⟨h1, h2, h3⟩, h4, h5, hRightAux⟩, h⟩ := hz
       refine ⟨⟨⟨h1, h2⟩, h4, h5⟩, ?_⟩
-      have hNondegAll := intCast_ne_zero_of_abs_lt (p := p) h2 (hNormLe20 _ h1)
-      have hDeltaPow := intCast_ne_zero_of_abs_lt (p := p) h5 (hNormLe20 _ h4)
-      simp only [traceOrthogonal, slope] at h ⊢
-      rw [div_eq_div_iff h3 h6] at h
-      rw [div_eq_div_iff hNondegAll hDeltaPow]
+      have hLeftCastNeZero := intCast_ne_zero_of_abs_lt (p := p) h2 (hNormLe20 _ h1)
+      have hRightCastNeZero := intCast_ne_zero_of_abs_lt (p := p) h5 (hNormLe20 _ h4)
+      simp only [negRatio, slope] at h ⊢
+      rw [div_eq_div_iff h3 hRightAux] at h
+      rw [div_eq_div_iff hLeftCastNeZero hRightCastNeZero]
       have : (4 * α * γ - β ^ 2) * ((z.1.2 : ZMod p) * z.2.1 - z.2.2 * z.1.1) = 0 := by
         simp only [first, second] at h; linear_combination h
       exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hdisc)
@@ -212,19 +212,19 @@ private lemma card_quadratic_zeros_le {p : ℕ} [Fact p.Prime] (α β γ : ZMod 
       have hz := mem_product.1 hz
       simp only [slope]
       exact div_eq_div_iff (hS _ hz.1) (hS _ hz.2)
-    have key := two_mul_card_fibre_le_energy S T slope traceOrthogonal
+    have key := two_mul_card_fibre_le_energy S T slope negRatio
     have hc1 := card_le_card hsub
-    have hcBound3 := card_le_card hT
-    rw [hD] at key hcBound3
+    have hTCardLe := card_le_card hT
+    rw [hD] at key hTCardLe
     omega
-  calc X.card ≤ (hNonneg7 ∪ boundConstant ∪ hTwoLeX2 ∪ hXLe2 ∪ LogarithmicDerivationFrames).card := card_le_card hcover
-    _ ≤ hNonneg7.card + boundConstant.card + hTwoLeX2.card + hXLe2.card + LogarithmicDerivationFrames.card := by
+  calc X.card ≤ (leftZero ∪ rightZero ∪ leftVertical ∪ rightVertical ∪ bothFirstNonzero).card := card_le_card hcover
+    _ ≤ leftZero.card + rightZero.card + leftVertical.card + rightVertical.card + bothFirstNonzero.card := by
         refine (card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
         refine (card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
         refine (card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
         exact card_union_le _ _
-    _ ≤ 4 * BoundedWittIndex.card + LogarithmicDerivationFrames.card := by omega
-    _ ≤ _ := Nat.add_le_add_left slotLabels _
+    _ ≤ 4 * box.card + bothFirstNonzero.card := by omega
+    _ ≤ _ := Nat.add_le_add_left hBothFirstNonzeroCardLe _
 private lemma card_proportional_pairs_le {p : ℕ} [Fact p.Prime] (a b : ℕ) :
     (((((intBox2 a b).filter fun s => s.1 ≠ 0) ×ˢ ((intBox2 a b).filter fun s => s.1 ≠ 0)).filter
       fun z => ((z.1.2 : ℤ) : ZMod p) * z.2.1 = z.2.2 * z.1.1).card : ℝ) ≤
@@ -233,16 +233,16 @@ private lemma card_proportional_pairs_le {p : ℕ} [Fact p.Prime] (a b : ℕ) :
   set K : ℤ := ((2 * a * b : ℕ) : ℤ) / p
   have hp0 : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hK : 0 ≤ K := Int.ediv_nonneg (by positivity) hp0.le
-  set coordDiff := (Icc (-(a : ℤ)) a).filter (· ≠ 0)
-  set box2 := Icc (-(b : ℤ)) b
-  set T := (((coordDiff ×ˢ coordDiff) ×ˢ Icc (-K) K) ×ˢ (box2 ×ˢ box2)).filter
+  set nonzeroInterval := (Icc (-(a : ℤ)) a).filter (· ≠ 0)
+  set secondInterval := Icc (-(b : ℤ)) b
+  set T := (((nonzeroInterval ×ˢ nonzeroInterval) ×ˢ Icc (-K) K) ×ˢ (secondInterval ×ˢ secondInterval)).filter
     fun q : ((ℤ × ℤ) × ℤ) × (ℤ × ℤ) => q.1.1.1 * q.2.2 - q.1.1.2 * q.2.1 = q.1.2 * (p : ℤ)
   have h1 : ((((intBox2 a b).filter fun s => s.1 ≠ 0) ×ˢ ((intBox2 a b).filter fun s => s.1 ≠ 0)).filter
       fun z => ((z.1.2 : ℤ) : ZMod p) * z.2.1 = z.2.2 * z.1.1).card ≤ T.card := by
     refine card_le_card_of_injOn (fun z => (((z.1.1, z.2.1), (z.1.1 * z.2.2 - z.2.1 * z.1.2) / p),
       (z.1.2, z.2.2))) (fun z hz => ?_) (fun z hz z' hz' h => ?_)
     · have hz := mem_filter.1 (mem_coe.1 hz)
-      obtain ⟨⟨hs, hs1⟩, ht, htLower⟩ := And.intro (mem_filter.1 (mem_product.1 hz.1).1)
+      obtain ⟨⟨hs, hs1⟩, ht, hCastNeZero7⟩ := And.intro (mem_filter.1 (mem_product.1 hz.1).1)
         (mem_filter.1 (mem_product.1 hz.1).2)
       rw [mem_intBox] at hs ht
       have hdvd : (p : ℤ) ∣ z.1.1 * z.2.2 - z.2.1 * z.1.2 := by
@@ -252,27 +252,27 @@ private lemma card_proportional_pairs_le {p : ℕ} [Fact p.Prime] (a b : ℕ) :
       have hxv : |z.1.1 * z.2.2| ≤ a * b := by
         rw [abs_mul]
         exact mul_le_mul (abs_le.2 hs.1) (abs_le.2 ht.2) (abs_nonneg _) (by positivity)
-      have hY2 : |z.2.1 * z.1.2| ≤ a * b := by
+      have hAbsCrossProductLe : |z.2.1 * z.1.2| ≤ a * b := by
         rw [abs_mul]
         exact mul_le_mul (abs_le.2 ht.1) (abs_le.2 hs.2) (abs_nonneg _) (by positivity)
-      have hxVal := abs_le.1 hxv
-      have hyBound11 := abs_le.1 hY2
-      have hMixedProduct : (((2 * a * b : ℕ) : ℤ)) = 2 * a * b := by push_cast; ring
-      have hkBound5 : k ≤ K := Int.le_ediv_of_mul_le hp0 (by rw [hk, hMixedProduct]; linarith)
-      have hkBound6 : -k ≤ K := Int.le_ediv_of_mul_le hp0 (by rw [neg_mul, hk, hMixedProduct]; linarith)
+      have hxvBounds := abs_le.1 hxv
+      have hyBounds := abs_le.1 hAbsCrossProductLe
+      have hCastTwoMulAB : (((2 * a * b : ℕ) : ℤ)) = 2 * a * b := by push_cast; ring
+      have hkLeK : k ≤ K := Int.le_ediv_of_mul_le hp0 (by rw [hk, hCastTwoMulAB]; linarith)
+      have hNegKLeK : -k ≤ K := Int.le_ediv_of_mul_le hp0 (by rw [neg_mul, hk, hCastTwoMulAB]; linarith)
       refine mem_coe.2 (mem_filter.2 ⟨?_, ?_⟩)
-      · simp only [mem_product, mem_filter, mem_Icc, coordDiff, box2]
-        exact ⟨⟨⟨⟨hs.1, hs1⟩, ht.1, htLower⟩, by linarith, hkBound5⟩, hs.2, ht.2⟩
+      · simp only [mem_product, mem_filter, mem_Icc, nonzeroInterval, secondInterval]
+        exact ⟨⟨⟨⟨hs.1, hs1⟩, ht.1, hCastNeZero7⟩, by linarith, hkLeK⟩, hs.2, ht.2⟩
       · simp only
         rw [hk]
     · simp only [Prod.mk.injEq] at h
       obtain ⟨⟨⟨h1, h2⟩, -⟩, h3, h4⟩ := h
       exact Prod.ext (Prod.ext h1 h3) (Prod.ext h2 h4)
-  have h2 : T.card = ∑ q ∈ (coordDiff ×ˢ coordDiff) ×ˢ Icc (-K) K,
-      ((box2 ×ˢ box2).filter fun w => q.1.1 * w.2 - q.1.2 * w.1 = q.2 * (p : ℤ)).card :=
+  have h2 : T.card = ∑ q ∈ (nonzeroInterval ×ˢ nonzeroInterval) ×ˢ Icc (-K) K,
+      ((secondInterval ×ˢ secondInterval).filter fun w => q.1.1 * w.2 - q.1.2 * w.1 = q.2 * (p : ℤ)).card :=
     card_filter_product_eq_sum _ _ (fun (q : (ℤ × ℤ) × ℤ) (w : ℤ × ℤ) => q.1.1 * w.2 - q.1.2 * w.1 = q.2 * (p : ℤ))
   have hb : (0 : ℤ) ≤ b := by positivity
-  have h3 : (T.card : ℝ) ≤ ∑ q ∈ (coordDiff ×ˢ coordDiff) ×ˢ Icc (-K) K,
+  have h3 : (T.card : ℝ) ≤ ∑ q ∈ (nonzeroInterval ×ˢ nonzeroInterval) ×ˢ Icc (-K) K,
       (2 * (b : ℤ) * Int.gcd q.1.1 q.1.2 / |((q.1.1 : ℤ) : ℝ)| + 1 : ℝ) := by
     rw [h2, Nat.cast_sum]
     refine sum_le_sum fun q hq => ?_
@@ -280,33 +280,33 @@ private lemma card_proportional_pairs_le {p : ℕ} [Fact p.Prime] (a b : ℕ) :
     have := card_linear_solutions_in_box_le q.1.1 q.1.2 (q.2 * (p : ℤ)) b hx hb
     push_cast at this ⊢
     exact this
-  have hCardIcc : (((Icc (-K) K).card : ℕ) : ℝ) = 2 * K + 1 := by
+  have hIntervalCard : (((Icc (-K) K).card : ℕ) : ℝ) = 2 * K + 1 := by
     rw [Int.card_Icc]
     have : (((K + 1 - -K).toNat : ℕ) : ℤ) = 2 * K + 1 := by omega
     exact_mod_cast this
-  have hXStep : ((coordDiff.card : ℕ) : ℝ) ≤ 2 * a + 1 := by
-    have : coordDiff.card ≤ (Icc (-(a : ℤ)) a).card := card_filter_le _ _
+  have hNonzeroIntervalCardLe : ((nonzeroInterval.card : ℕ) : ℝ) ≤ 2 * a + 1 := by
+    have : nonzeroInterval.card ≤ (Icc (-(a : ℤ)) a).card := card_filter_le _ _
     rw [Int.card_Icc] at this
-    have h' : coordDiff.card ≤ 2 * a + 1 := by omega
+    have h' : nonzeroInterval.card ≤ 2 * a + 1 := by omega
     exact_mod_cast h'
-  have hsum : ∑ x ∈ coordDiff, ∑ y ∈ coordDiff, (Int.gcd x y : ℝ) / |(x : ℝ)| ≤
+  have hsum : ∑ x ∈ nonzeroInterval, ∑ y ∈ nonzeroInterval, (Int.gcd x y : ℝ) / |(x : ℝ)| ≤
       4 * (a * (∑ d ∈ Icc 1 a, (1 / (d : ℝ))) ^ 2) := sum_gcd_div_abs_le a
   rw [sum_product, sum_product] at h3
-  simp only [sum_const, hCardIcc, nsmul_eq_mul] at h3
+  simp only [sum_const, hIntervalCard, nsmul_eq_mul] at h3
   simp only [← mul_sum] at h3
   push_cast at h3
-  have h4 : ∑ x ∈ coordDiff, ∑ y ∈ coordDiff, (2 * (b : ℝ) * Int.gcd x y / |(x : ℝ)| + 1) ≤
+  have h4 : ∑ x ∈ nonzeroInterval, ∑ y ∈ nonzeroInterval, (2 * (b : ℝ) * Int.gcd x y / |(x : ℝ)| + 1) ≤
       2 * b * (4 * (a * (∑ d ∈ Icc 1 a, (1 / (d : ℝ))) ^ 2)) + (2 * a + 1) ^ 2 := by
-    have e : ∑ x ∈ coordDiff, ∑ y ∈ coordDiff, (2 * (b : ℝ) * Int.gcd x y / |(x : ℝ)| + 1) =
-        2 * b * ∑ x ∈ coordDiff, ∑ y ∈ coordDiff, (Int.gcd x y : ℝ) / |(x : ℝ)| + (coordDiff.card : ℝ) * coordDiff.card := by
+    have e : ∑ x ∈ nonzeroInterval, ∑ y ∈ nonzeroInterval, (2 * (b : ℝ) * Int.gcd x y / |(x : ℝ)| + 1) =
+        2 * b * ∑ x ∈ nonzeroInterval, ∑ y ∈ nonzeroInterval, (Int.gcd x y : ℝ) / |(x : ℝ)| + (nonzeroInterval.card : ℝ) * nonzeroInterval.card := by
       rw [mul_sum]
       simp only [mul_sum, sum_add_distrib, sum_const, nsmul_eq_mul, mul_one]
       congr 1
       refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
       ring
     rw [e]
-    have hCardNonneg4 : (0 : ℝ) ≤ coordDiff.card := by positivity
-    have : (coordDiff.card : ℝ) * coordDiff.card ≤ (2 * a + 1) ^ 2 := by nlinarith
+    have hCardNonneg4 : (0 : ℝ) ≤ nonzeroInterval.card := by positivity
+    have : (nonzeroInterval.card : ℝ) * nonzeroInterval.card ≤ (2 * a + 1) ^ 2 := by nlinarith
     have hb' : (0 : ℝ) ≤ 2 * b := by positivity
     nlinarith [mul_le_mul_of_nonneg_left hsum hb']
   have hK' : (0 : ℝ) ≤ 2 * K + 1 := by
@@ -370,12 +370,12 @@ theorem anisotropic_box_count_bound : AnisotropicQuadraticBoxCount := by
       ((z.1.2 : ℤ) : ZMod p) * z.2.1 = z.2.2 * z.1.1).card
   set K : ℤ := (((2 * (2 * A) * (2 * B) : ℕ) : ℤ) / p)
   set H := ∑ d ∈ Icc 1 (2 * A), (1 / (d : ℝ))
-  have hProduct3 : ((intBox2 (2 * A) (2 * B)).card : ℝ) = (4 * A + 1) * (4 * B + 1) := by
+  have hDoubleBoxCard : ((intBox2 (2 * A) (2 * B)).card : ℝ) = (4 * A + 1) * (4 * B + 1) := by
     rw [card_intBox]; push_cast; ring
-  have hAOneCast : (1 : ℝ) ≤ A := by exact_mod_cast hA1
-  have hABBound : (A : ℝ) ≤ B := by exact_mod_cast hAB
+  have hOneLeAReal : (1 : ℝ) ≤ A := by exact_mod_cast hA1
+  have hALeBReal : (A : ℝ) ≤ B := by exact_mod_cast hAB
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hLogA : 0 ≤ log (A : ℝ) := log_nonneg hAOneCast
+  have hLogANonneg : 0 ≤ log (A : ℝ) := log_nonneg hOneLeAReal
   set L := 1 + log (A : ℝ)
   have hL : 1 ≤ L := by linarith
   have hHNonneg : 0 ≤ H := sum_nonneg fun _ _ => by positivity
@@ -403,24 +403,24 @@ theorem anisotropic_box_count_bound : AnisotropicQuadraticBoxCount := by
   set M := (A : ℝ) * B
   have hM : 1 ≤ M := by nlinarith
   have hL2 : 1 ≤ L ^ 2 := by nlinarith
-  have hQLower5 : (4 * A + 1) * (4 * B + 1) ≤ 25 * M := by nlinarith
+  have hBoxCardBound : (4 * A + 1) * (4 * B + 1) ≤ 25 * M := by nlinarith
   have hsq : (2 * ((2 * A : ℕ) : ℝ) + 1) ^ 2 ≤ 25 * M := by push_cast; nlinarith
-  have hEntropyLe : H ^ 2 ≤ 4 * L ^ 2 := by nlinarith
-  have hLogLe : 2 * ((2 * B : ℕ) : ℝ) * (4 * ((2 * A : ℕ) * H ^ 2)) + (2 * ((2 * A : ℕ) : ℝ) + 1) ^ 2 ≤
+  have hHSqLe : H ^ 2 ≤ 4 * L ^ 2 := by nlinarith
+  have hQuadraticBound : 2 * ((2 * B : ℕ) : ℝ) * (4 * ((2 * A : ℕ) * H ^ 2)) + (2 * ((2 * A : ℕ) : ℝ) + 1) ^ 2 ≤
       153 * M * L ^ 2 := by
     push_cast at hsq ⊢
     nlinarith
-  have hAbsBound : 2 * (K : ℝ) + 1 ≤ 16 * (1 + Y) := by linarith
+  have hIntervalLengthBound : 2 * (K : ℝ) + 1 ≤ 16 * (1 + Y) := by linarith
   have hD : (D : ℝ) ≤ 16 * (1 + Y) * (153 * M * L ^ 2) := by
-    refine hC.trans (mul_le_mul hAbsBound hLogLe (by positivity) (by positivity))
+    refine hC.trans (mul_le_mul hIntervalLengthBound hQuadraticBound (by positivity) (by positivity))
   have hchain : ((intBox2 A B ×ˢ intBox2 A B).filter fun z => f z.1 = ((s : ℤ) : ZMod p) * f z.2).card ≤
       4 * (intBox2 (2 * A) (2 * B)).card + D := hE.trans (hV.trans hO)
-  have hNormProd : (((intBox2 A B ×ˢ intBox2 A B).filter fun z =>
+  have hFilteredPairsBound : (((intBox2 A B ×ˢ intBox2 A B).filter fun z =>
       f z.1 = ((s : ℤ) : ZMod p) * f z.2).card : ℝ) ≤ 4 * ((4 * A + 1) * (4 * B + 1)) + D := by
-    rw [← hProduct3]; exact_mod_cast hchain
+    rw [← hDoubleBoxCard]; exact_mod_cast hchain
   have hfin : 4 * ((4 * A + 1) * (4 * B + 1)) + (D : ℝ) ≤ 10 ^ 5 * (1 + Y) * M * L ^ 2 := by
     have : 0 ≤ Y * M * L ^ 2 := by positivity
     nlinarith
-  exact hNormProd.trans hfin
+  exact hFilteredPairsBound.trans hfin
 
 end ArithmeticResults

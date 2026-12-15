@@ -102,13 +102,13 @@ theorem IsGaloisEmbedding2.ratioCriterion_iff_inertiaFixed (h : IsGaloisEmbeddin
   obtain ⟨t, ht⟩ := mem_of_mem_adjoin_sup φ.toRatAlgHom.range
     (mem_of_basis_mem β _ fun i => ⟨κ i, hκ i⟩) ratio (NumberField.RingOfIntegers.basis L i : L).2
   replace ht : φ t = _ := ht
-  obtain ⟨v, hWitness⟩ := h.exists_basis_element_norm_ge ι γ (t := t)
+  obtain ⟨v, hVSpec⟩ := h.exists_basis_element_norm_ge ι γ (t := t)
     (ht ▸ (NumberField.RingOfIntegers.basis L i).isIntegral_coe.map L.val.toRingHom.toIntAlgHom)
       (ht ▸ hi)
-  rw [e, ← map_sub] at hWitness
-  refine ⟨_, ⟨v, rfl⟩, fun z₀ => ?_, by simpa only [map_one, norm_one] using hWitness⟩
+  rw [e, ← map_sub] at hVSpec
+  refine ⟨_, ⟨v, rfl⟩, fun z₀ => ?_, by simpa only [map_one, norm_one] using hVSpec⟩
   beta_reduce at z₀
-  rw [z₀, map_zero, norm_zero] at hWitness
-  exact absurd hWitness (by norm_num)
+  rw [z₀, map_zero, norm_zero] at hVSpec
+  exact absurd hVSpec (by norm_num)
 
 end Reduction24.PeriodEncodingEnumeration

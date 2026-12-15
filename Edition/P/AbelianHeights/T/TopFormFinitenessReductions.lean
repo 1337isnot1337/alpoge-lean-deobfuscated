@@ -1,0 +1,24 @@
+/- Reading edition
+States reductions showing finiteness of top-form heights from differential and model
+hypotheses, and Faltings height bounds from finiteness and ideal bounds.
+-/
+
+module
+public import P.AbelianHeights.A.ArchimedeanTopFormHeightStatement
+public import P.AbelianHeights.M.ModularHypothesisChainStatements
+
+@[expose] public section
+
+noncomputable section
+namespace ArithmeticCore.AbelianHeights2.Dual
+open Neron2
+
+def TopFormHeightFiniteness : Prop := forallNumberFieldModels fun L K _ _ _ _ _ _ _ _ ψ => ∀ (g : ℕ) (m : ImportedTopFormModel L K g), m.Regular2 →
+  isEverywhereRegular (ψ m.coeff) (fun j => ψ (m.coord j)) → m.relFaltingsHeight2 ≠ ⊥
+
+def TopFormFinitenessReduction : Prop := TopFormCoordinates → TopFormBaseChange → ModelNormCompat → AlgebraicValuationBasics → BaseChangeCompositum → TopFormHeightFiniteness
+
+def FaltingsBoundReduction : Prop := ModelNormCompat → CompositumDescent → EverywhereRegularClosure → UniformizationEighthPowerNormBounds → Small2 → TopFormHeightFiniteness → faltingsHeightLeFormBound →
+  ∀ R C C', ThetaHeightBoundForAbelian R C → FaltingsHeightBound2 C' → ArchimedeanTopFormBound
+
+end ArithmeticCore.AbelianHeights2.Dual

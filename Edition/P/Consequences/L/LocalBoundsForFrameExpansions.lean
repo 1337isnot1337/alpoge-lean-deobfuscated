@@ -46,8 +46,8 @@ private theorem exists_maximizer_preferring_predicate (p : Fin (r + 1) → Prop)
     ∃ b, (∀ l, a l ≤ a b) ∧ (¬ p b → ∀ o', p o' → ∃ j, a o' < a j) := by
   classical
   by_cases h : ∃ b, p b ∧ ∀ l, a l ≤ a b
-  · obtain ⟨b, hNonneg6, hb⟩ := h
-    exact ⟨b, hb, fun h' => (h' hNonneg6).elim⟩
+  · obtain ⟨b, hbMem, hb⟩ := h
+    exact ⟨b, hb, fun h' => (h' hbMem).elim⟩
   · obtain ⟨b, -, hb⟩ := Finset.exists_max_image Finset.univ a Finset.univ_nonempty
     refine ⟨b, fun l => hb l (Finset.mem_univ l), fun _ o' ho' => ?_⟩
     by_contra hc
@@ -129,7 +129,7 @@ private theorem val_frame_entry_eq_sum (hk : ∀ c : k, algebraMap k K c ∈ z.A
   have hL : (if l ∈ ω.Λ b then (1 : K) else shiftedChartRatio ξ b β l) ∈ z.A := by
     split_ifs
     exacts [one_mem _, hG _ (shifted_chart_ratio_mem_generators ω ξ lam b β l)]
-  have hvProp : z.val (if l ∈ ω.Λ b then (1 : K) else shiftedChartRatio ξ b β l) =
+  have hValEq : z.val (if l ∈ ω.Λ b then (1 : K) else shiftedChartRatio ξ b β l) =
       if l ∈ ω.Λ b then 1 else z.val (shiftedChartRatio ξ b β l) := by
     split_ifs
     exacts [val_one2 z, rfl]
@@ -138,22 +138,22 @@ private theorem val_frame_entry_eq_sum (hk : ∀ c : k, algebraMap k K c ∈ z.A
   rw [(sum_mem_and_val_sum2 z _ _ fun a _ => mul_mem (mul_mem (hk _) (hP a)) hL).2]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [mem_and_val_mul z (mul_mem (hk _) (hP a)) hL, mem_and_val_mul z (hk _) (hP a), (aeval_mem_and_val_aeval8 z hk _ hq _).2, ← coefficient_hom_apply,
-    hqv, hvProp]
+    hqv, hValEq]
 
 end Values
 
 private theorem val_eq_sum_of_log_jacobian_expansion (Φ : ω.GenericFrame o ξ) {lam : Fin Φ.n → Fin ω.g → k} {F : Type} [Field F]
     (z : RationalPoint2 K F) {q : K} {u₀ : Fin (r + 1) → (Fin (r + 1) → Bool) → K} {J : Fin Φ.n → Fin (Φ.n + 1)}
-    (hq : HasLogJacobianExpansion Φ lam q u₀ J) {b : Fin (r + 1)} (hXiAux2 : ξ b ≠ 0) {β : Fin (r + 1) → Bool}
-    (hβ : ∀ l ∈ ω.Λ b, β l = false) (hImageLogDerivMem : ∀ i t, augmentedChartCoeff ω lam ξ b β i t ∈ z.A)
-    (hExists5 : ∀ τ : Fin Φ.n → Fin (r + 2), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A) :
+    (hq : HasLogJacobianExpansion Φ lam q u₀ J) {b : Fin (r + 1)} (hXiNe7 : ξ b ≠ 0) {β : Fin (r + 1) → Bool}
+    (hβ : ∀ l ∈ ω.Λ b, β l = false) (hEntryMem4 : ∀ i t, augmentedChartCoeff ω lam ξ b β i t ∈ z.A)
+    (hJacobianMem3 : ∀ τ : Fin Φ.n → Fin (r + 2), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A) :
     z.val q = ∑ τ : Fin Φ.n → Fin (r + 2), (∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) *
       z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m))) := by
-  have hProdBound : ∀ τ : Fin Φ.n → Fin (r + 2), (∏ m, augmentedChartCoeff ω lam ξ b β (J m) (τ m)) ∈ z.A ∧
+  have hProdMem : ∀ τ : Fin Φ.n → Fin (r + 2), (∏ m, augmentedChartCoeff ω lam ξ b β (J m) (τ m)) ∈ z.A ∧
       z.val (∏ m, augmentedChartCoeff ω lam ξ b β (J m) (τ m)) = ∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m)) :=
-    fun τ => prod_mem_and_val_prod z _ _ fun m _ => hImageLogDerivMem _ _
-  rw [hq b β hXiAux2 hβ, (sum_mem_and_val_sum2 z _ _ fun τ _ => mul_mem (hProdBound τ).1 (hExists5 τ)).2]
-  exact Finset.sum_congr rfl fun τ _ => by rw [mem_and_val_mul z (hProdBound τ).1 (hExists5 τ), (hProdBound τ).2]
+    fun τ => prod_mem_and_val_prod z _ _ fun m _ => hEntryMem4 _ _
+  rw [hq b β hXiNe7 hβ, (sum_mem_and_val_sum2 z _ _ fun τ _ => mul_mem (hProdMem τ).1 (hJacobianMem3 τ)).2]
+  exact Finset.sum_congr rfl fun τ _ => by rw [mem_and_val_mul z (hProdMem τ).1 (hJacobianMem3 τ), (hProdMem τ).2]
 
 section PrimeUnder
 
@@ -165,22 +165,22 @@ private theorem finite_place_scaled_eval_le_one {σ : Type} (w : FinitePlace F) 
   rw [MvPolynomial.eval₂_eq, Finset.mul_sum]
   refine SimultaneousNonintegrality.finite_place_sum_le w _ _ zero_le_one fun m hm => ?_
   rw [← mul_assoc, map_mul]
-  have hMon : w (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
+  have hMonoLe4 : w (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
     rw [map_prod]
     exact Finset.prod_le_one₀ (fun l _ => apply_nonneg w _)
       fun l _ => by rw [map_pow]; exact pow_le_one₀ (apply_nonneg w _) (hx l)
-  exact mul_le_one₀ (hc m hm) (apply_nonneg w _) hMon
+  exact mul_le_one₀ (hc m hm) (apply_nonneg w _) hMonoLe4
 
 private theorem infinite_place_eval_le_coeff_sum {σ : Type} (v : InfinitePlace F) (f : k →+* F) (c : MvPolynomial σ k)
     (x : σ → F) (hx : ∀ l, v (x l) ≤ 1) : v (eval₂ f x c) ≤ ∑ m ∈ c.support, v (f (c.coeff m)) := by
   rw [MvPolynomial.eval₂_eq]
   refine (AbsoluteValue.sum_le v.1 _ _).trans (Finset.sum_le_sum fun m _ => ?_)
   rw [← InfinitePlace.coe_apply, map_mul]
-  have hMon : v (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
+  have hMonoLe4 : v (∏ l ∈ m.support, x l ^ m l) ≤ 1 := by
     rw [map_prod]
     exact Finset.prod_le_one₀ (fun l _ => apply_nonneg v _)
       fun l _ => by rw [map_pow]; exact pow_le_one₀ (apply_nonneg v _) (hx l)
-  exact mul_le_of_le_one_right (apply_nonneg v _) hMon
+  exact mul_le_of_le_one_right (apply_nonneg v _) hMonoLe4
 
 private theorem infinite_place_sum_le_sum (v : InfinitePlace F) {α : Type} (s : Finset α) (f : α → F) (c : α → ℝ)
     (h : ∀ a ∈ s, v (f a) ≤ c a) : v (∑ a ∈ s, f a) ≤ ∑ a ∈ s, c a :=
@@ -198,18 +198,18 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
     (hG : ∀ g ∈ frameSpecialisationSet ω lam ξ, g ∈ z.A) (R : ℕ)
     (hR : ∀ c ∈ frameCoefficients2 ω lam, ∀ w : FinitePlace F, w ((R : F) * coefficientHom2 z hk c) ≤ 1)
     (q : K) (u₀ : Fin (r + 1) → (Fin (r + 1) → Bool) → K) (J : Fin Φ.n → Fin (Φ.n + 1))
-    (hq : HasLogJacobianExpansion Φ lam q u₀ J) (hProduct : q ∈ z.A)
-    (hExists5 : ∀ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A)
+    (hq : HasLogJacobianExpansion Φ lam q u₀ J) (hQMem26 : q ∈ z.A)
+    (hJacobianMem3 : ∀ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A)
     (w : FinitePlace F) :
     ∃ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)),
       w ((R : F) ^ (2 * Φ.n) * z.val q) ≤ w (z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) ∧
       ∀ l, w (z.val (shiftedChartRatio ξ b β l)) ≠ 1 → ∀ o', ω.Λ o' = ∅ → ∃ j, w (z.val (ξ o')) < w (z.val (ξ j)) := by
   classical
-  have hzEq : w (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
-  obtain ⟨b, hb, hBLambdaNonneg⟩ := exists_maximizer_preferring_predicate (fun b => ω.Λ b = ∅) (fun l => w (z.val (ξ l)))
-  have hZbBound : 1 ≤ w (z.val (ξ b)) := hzEq.symm.le.trans (hb o)
-  have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hZbBound; linarith
-  have hXiAux2 : ξ b ≠ 0 := fun h => hzb (by rw [h, val_zero2])
+  have hValOne30 : w (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
+  obtain ⟨b, hb, hbSpec⟩ := exists_maximizer_preferring_predicate (fun b => ω.Λ b = ∅) (fun l => w (z.val (ξ l)))
+  have hOneLeVal3 : 1 ≤ w (z.val (ξ b)) := hValOne30.symm.le.trans (hb o)
+  have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hOneLeVal3; linarith
+  have hXiNe7 : ξ b ≠ 0 := fun h => hzb (by rw [h, val_zero2])
   have hx : ∀ l, w (z.val (ξ l) / z.val (ξ b)) ≤ 1 := fun l => by
     rw [map_div₀, div_le_one (by linarith)]
     exact hb l
@@ -218,7 +218,7 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
   have hβ : ∀ l ∈ ω.Λ b, β l = false := fun l hl => by
     rw [hBetaDef]
     exact decide_eq_false fun h => h.1 hl
-  have hCoord2 : ∀ l, w (z.val (shiftedChartRatio ξ b β l)) ≤ 1 ∧ (l ∉ ω.Λ b → w (z.val (shiftedChartRatio ξ b β l)) = 1) := by
+  have hValLe : ∀ l, w (z.val (shiftedChartRatio ξ b β l)) ≤ 1 ∧ (l ∉ ω.Λ b → w (z.val (shiftedChartRatio ξ b β l)) = 1) := by
     intro l
     rw [val_shifted_chart_ratio z hG hzb β l]
     by_cases hl : l ∉ ω.Λ b ∧ w (z.val (ξ l) / z.val (ξ b)) < 1
@@ -232,7 +232,7 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
       exact (max_lt hlt hl.2).not_ge h1
     · rw [show β l = false by rw [hBetaDef]; exact decide_eq_false hl, cond_false]
       exact ⟨hx l, fun hl' => le_antisymm (hx l) (not_lt.1 fun h => hl ⟨hl', h⟩)⟩
-  have hRAux5 : w (R : F) ≤ 1 := SimultaneousNonintegrality.finite_place_le_one_of_is_integral5 w
+  have hRLe : w (R : F) ≤ 1 := SimultaneousNonintegrality.finite_place_le_one_of_is_integral5 w
     (by simpa using isIntegral_algebraMap (R := ℤ) (A := F) (x := (R : ℤ)))
   have hScaledEq2 : ∀ j l, w ((R : F) ^ 2 * z.val (chartLogFormCoeff ω lam ξ b β j l)) ≤ 1 := by
     intro j l
@@ -242,16 +242,16 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
       (finite_place_scaled_eval_le_one w _ _ _ _ (fun m hm => hR _ (coeff_mem_constants_of_mem_support ω lam hm) w) hx) ?_
     split_ifs
     · exact (map_one w).le
-    · exact (hCoord2 l).1
-  have hAction4 : ∀ i t, w ((R : F) ^ 2 * z.val (augmentedChartCoeff ω lam ξ b β i t)) ≤ 1 := by
+    · exact (hValLe l).1
+  have hEntryValLe : ∀ i t, w ((R : F) ^ 2 * z.val (augmentedChartCoeff ω lam ξ b β i t)) ≤ 1 := by
     intro i t
     rcases augmented_coeff_eq_one_or_zero_or_coeff ω ξ lam b β i t with h | h | ⟨j, l, h⟩ <;> rw [h]
     · rw [val_one2, mul_one, map_pow]
-      exact pow_le_one₀ (apply_nonneg w _) hRAux5
+      exact pow_le_one₀ (apply_nonneg w _) hRLe
     · rw [val_zero2, mul_zero, map_zero]
       exact zero_le_one
     · exact hScaledEq2 j l
-  have hExp := val_eq_sum_of_log_jacobian_expansion Φ z hq hXiAux2 hβ (interpolation_entry_mem z hG b β) (hExists5 b β)
+  have hEntryBound27 := val_eq_sum_of_log_jacobian_expansion Φ z hq hXiNe7 hβ (interpolation_entry_mem z hG b β) (hJacobianMem3 b β)
   have ha : ∀ (_ : Unit) (τ : Fin Φ.n → Fin (r + 2)),
       w ((R : F) ^ (2 * Φ.n) * ∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) ≤ 1 := by
     intro _ τ
@@ -259,47 +259,47 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
         ∏ m, ((R : F) ^ 2 * z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) := by
       rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin, pow_mul]
     rw [hsplit, map_prod]
-    exact Finset.prod_le_one₀ (fun _ _ => apply_nonneg w _) fun m _ => hAction4 _ _
+    exact Finset.prod_le_one₀ (fun _ _ => apply_nonneg w _) fun m _ => hEntryValLe _ _
   have hf : ∀ _ : Unit, (R : F) ^ (2 * Φ.n) * z.val q = ∑ τ : Fin Φ.n → Fin (r + 2),
       ((R : F) ^ (2 * Φ.n) * ∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) *
         z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m))) := by
     intro _
-    rw [hExp, Finset.mul_sum]
+    rw [hEntryBound27, Finset.mul_sum]
     exact Finset.sum_congr rfl fun τ _ => by ring
   obtain ⟨τ, hτ⟩ := SimultaneousNonintegrality.exists_finite_place_dominating_term (Θ := Fin Φ.n → Fin (r + 2)) (S := Unit) w
     (fun _ => (R : F) ^ (2 * Φ.n) * z.val q)
     (fun _ τ => (R : F) ^ (2 * Φ.n) * ∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m)))
     (fun τ => z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) ha hf
-  exact ⟨b, β, τ, hτ (), fun l hl o' ho' => hBLambdaNonneg (fun h0 => hl ((hCoord2 l).2 (by simp [h0]))) o' ho'⟩
+  exact ⟨b, β, τ, hτ (), fun l hl o' ho' => hbSpec (fun h0 => hl ((hValLe l).2 (by simp [h0]))) o' ho'⟩
 
 theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ξ) (lam : Fin Φ.n → Fin ω.g → k)
     {F : Type} [Field F] [NumberField F] (z : RationalPoint2 K F) (hk : ∀ c : k, algebraMap k K c ∈ z.A)
     (hG : ∀ g ∈ frameSpecialisationSet ω lam ξ, g ∈ z.A) (R : ℕ)
     (hR : ∀ c ∈ frameCoefficients2 ω lam, ∀ v : InfinitePlace F, v (coefficientHom2 z hk c) ≤ R)
     (q : K) (u₀ : Fin (r + 1) → (Fin (r + 1) → Bool) → K) (J : Fin Φ.n → Fin (Φ.n + 1))
-    (hq : HasLogJacobianExpansion Φ lam q u₀ J) (hProduct : q ∈ z.A)
-    (hExists5 : ∀ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A)
+    (hq : HasLogJacobianExpansion Φ lam q u₀ J) (hQMem26 : q ∈ z.A)
+    (hJacobianMem3 : ∀ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)), logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)) ∈ z.A)
     (v : InfinitePlace F) :
     ∃ (b : Fin (r + 1)) (β : Fin (r + 1) → Bool) (τ : Fin Φ.n → Fin (r + 2)),
       v (z.val q) ≤ (((r : ℝ) + 2) * chartCoeffBound ω R) ^ Φ.n *
         v (z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) := by
   classical
-  have hzEq : v (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
+  have hValOne30 : v (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
   obtain ⟨b, hb, -⟩ := exists_maximizer_preferring_predicate (fun b => ω.Λ b = ∅) (fun l => v (z.val (ξ l)))
-  have hZbBound : 1 ≤ v (z.val (ξ b)) := hzEq.symm.le.trans (hb o)
-  have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hZbBound; linarith
-  have hXiAux2 : ξ b ≠ 0 := fun h => hzb (by rw [h, val_zero2])
+  have hOneLeVal3 : 1 ≤ v (z.val (ξ b)) := hValOne30.symm.le.trans (hb o)
+  have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hOneLeVal3; linarith
+  have hXiNe7 : ξ b ≠ 0 := fun h => hzb (by rw [h, val_zero2])
   have hx : ∀ l, v (z.val (ξ l) / z.val (ξ b)) ≤ 1 := fun l => by
     rw [map_div₀, div_le_one (by linarith)]
     exact hb l
   set β : Fin (r + 1) → Bool := fun _ => false with hBetaDef
   have hβ : ∀ l ∈ ω.Λ b, β l = false := fun _ _ => rfl
-  have hRBound : (0 : ℝ) ≤ R := Nat.cast_nonneg R
+  have hRNonneg : (0 : ℝ) ≤ R := Nat.cast_nonneg R
   set S : ℝ := ∑ p : Fin ω.g × Fin (r + 1) × Fin (r + 1), ((ω.c p.1 p.2.1 p.2.2).support.card : ℝ) with hS
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
   have hScaledEq2 : ∀ j l, v (z.val (chartLogFormCoeff ω lam ξ b β j l)) ≤ chartCoeffBound ω R := by
     intro j l
-    have hPointwise : ∀ a, v (coefficientHom2 z hk (lam j a) *
+    have hValBound : ∀ a, v (coefficientHom2 z hk (lam j a) *
         eval₂ (coefficientHom2 z hk) (fun i => z.val (ξ i) / z.val (ξ b)) (ω.c a b l) *
           (if l ∈ ω.Λ b then 1 else z.val (shiftedChartRatio ξ b β l))) ≤ (R : ℝ) * (S * R) := by
       intro a
@@ -309,7 +309,7 @@ theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : �
         refine (infinite_place_eval_le_coeff_sum v _ _ _ hx).trans ?_
         refine (Finset.sum_le_sum fun m hm => hR _ (coeff_mem_constants_of_mem_support ω lam hm) v).trans ?_
         rw [Finset.sum_const, nsmul_eq_mul]
-        refine mul_le_mul_of_nonneg_right ?_ hRBound
+        refine mul_le_mul_of_nonneg_right ?_ hRNonneg
         exact Finset.single_le_sum (f := fun p : Fin ω.g × Fin (r + 1) × Fin (r + 1) =>
           ((ω.c p.1 p.2.1 p.2.2).support.card : ℝ)) (fun _ _ => Nat.cast_nonneg _) (Finset.mem_univ (a, b, l))
       have hL : v (if l ∈ ω.Λ b then 1 else z.val (shiftedChartRatio ξ b β l)) ≤ 1 := by
@@ -320,11 +320,11 @@ theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : �
       calc v (coefficientHom2 z hk (lam j a)) *
             v (eval₂ (coefficientHom2 z hk) (fun i => z.val (ξ i) / z.val (ξ b)) (ω.c a b l)) *
             v (if l ∈ ω.Λ b then 1 else z.val (shiftedChartRatio ξ b β l)) ≤ (R : ℝ) * (S * R) * 1 :=
-          mul_le_mul (mul_le_mul hA hP (apply_nonneg v _) hRBound) hL (apply_nonneg v _)
-            (mul_nonneg hRBound (mul_nonneg hS0 hRBound))
+          mul_le_mul (mul_le_mul hA hP (apply_nonneg v _) hRNonneg) hL (apply_nonneg v _)
+            (mul_nonneg hRNonneg (mul_nonneg hS0 hRNonneg))
         _ = (R : ℝ) * (S * R) := mul_one _
     rw [val_frame_entry_eq_sum z hG hk hzb β j l]
-    refine (infinite_place_sum_le_sum v Finset.univ _ (fun _ => (R : ℝ) * (S * R)) fun a _ => hPointwise a).trans ?_
+    refine (infinite_place_sum_le_sum v Finset.univ _ (fun _ => (R : ℝ) * (S * R)) fun a _ => hValBound a).trans ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     have h0 : 0 ≤ (ω.g : ℝ) * S * (R : ℝ) ^ 2 := mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hS0) (sq_nonneg _)
     have h1 : (ω.g : ℝ) * ((R : ℝ) * (S * R)) = ω.g * S * (R : ℝ) ^ 2 := by ring
@@ -339,7 +339,7 @@ theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : �
     have : 0 ≤ 2 * (ω.g : ℝ) * S * (R : ℝ) ^ 2 :=
       mul_nonneg (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hS0) (sq_nonneg _)
     linarith
-  have hAction4 : ∀ i t, v (z.val (augmentedChartCoeff ω lam ξ b β i t)) ≤ chartCoeffBound ω R := by
+  have hEntryValLe : ∀ i t, v (z.val (augmentedChartCoeff ω lam ξ b β i t)) ≤ chartCoeffBound ω R := by
     intro i t
     rcases augmented_coeff_eq_one_or_zero_or_coeff ω ξ lam b β i t with h | h | ⟨j, l, h⟩ <;> rw [h]
     · rw [val_one2, map_one]
@@ -347,18 +347,18 @@ theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : �
     · rw [val_zero2, map_zero]
       linarith
     · exact hScaledEq2 j l
-  have hExp := val_eq_sum_of_log_jacobian_expansion Φ z hq hXiAux2 hβ (interpolation_entry_mem z hG b β) (hExists5 b β)
+  have hEntryBound27 := val_eq_sum_of_log_jacobian_expansion Φ z hq hXiNe7 hβ (interpolation_entry_mem z hG b β) (hJacobianMem3 b β)
   have ha : ∀ (_ : Unit) (τ : Fin Φ.n → Fin (r + 2)),
       v (∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) ≤ chartCoeffBound ω R ^ Φ.n := by
     intro _ τ
     rw [map_prod]
     calc ∏ m, v (z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m))) ≤ ∏ _m : Fin Φ.n, chartCoeffBound ω R :=
-          Finset.prod_le_prod₀ (fun _ _ => apply_nonneg v _) fun m _ => hAction4 _ _
+          Finset.prod_le_prod₀ (fun _ _ => apply_nonneg v _) fun m _ => hEntryValLe _ _
       _ = chartCoeffBound ω R ^ Φ.n := by simp
   obtain ⟨τ, hτ⟩ := SimultaneousNonintegrality.exists_infinite_place_dominating_term (Θ := Fin Φ.n → Fin (r + 2)) (S := Unit) v
     (fun _ => z.val q) (fun _ τ => ∏ m, z.val (augmentedChartCoeff ω lam ξ b β (J m) (τ m)))
     (fun τ => z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) (chartCoeffBound ω R ^ Φ.n) ha
-    (fun _ => hExp)
+    (fun _ => hEntryBound27)
   have hcard : (Fintype.card (Fin Φ.n → Fin (r + 2)) : ℝ) = ((r : ℝ) + 2) ^ Φ.n := by simp
   refine ⟨b, β, τ, (hτ ()).trans (le_of_eq ?_)⟩
   rw [hcard, mul_pow]

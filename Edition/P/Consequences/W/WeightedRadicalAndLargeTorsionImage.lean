@@ -17,17 +17,17 @@ private theorem weighted_radical_eq_prod_primes_of_coprime (W : WeierstrassCurve
   obtain ⟨hprime, hdvd, -⟩ := Nat.mem_primeFactors.mp hq
   have hnot : ¬ (q : ℤ) ∣ W.c₄ := fun hc => by
     have hunit : IsUnit (q : ℤ) := h.isUnit_of_dvd' (Int.natCast_dvd.mpr hdvd) hc
-    have hBase4 : q = 1 := by simpa using Int.isUnit_iff_natAbs_eq.mp hunit
-    exact hprime.one_lt.ne' hBase4
+    have hqOne : q = 1 := by simpa using Int.isUnit_iff_natAbs_eq.mp hunit
+    exact hprime.one_lt.ne' hqOne
   simp [hnot]
 
 theorem small_image_bounds_imply_large_torsion : LargeTorsionImageChain := by
-  intro hInvariants K hK hParameterBounds3 W p hΔ hcop hN hp hComboSwap13
+  intro hInvariants K hK hParameterBounds W p hΔ hcop hN hp hComboSwap
   have hCompare : 3 ^ 350 * K ^ 7 ≤ curveWeightedRadical W := by
     rwa [weighted_radical_eq_prod_primes_of_coprime W hcop]
-  obtain ⟨e, ⟨hinj, hrange⟩, hGalois2⟩ := hInvariants.2 K hK hParameterBounds3 W p hΔ hcop hCompare hp hComboSwap13
+  obtain ⟨e, ⟨hinj, hrange⟩, hSpec⟩ := hInvariants.2 K hK hParameterBounds W p hΔ hcop hCompare hp hComboSwap
   refine ⟨e, hinj, hrange, fun g => ?_⟩
-  obtain ⟨σ, hσ⟩ := hGalois2 g
+  obtain ⟨σ, hσ⟩ := hSpec g
   refine ⟨σ.toRingEquiv, fun v => ?_⟩
   rw [← hσ v]
   rfl

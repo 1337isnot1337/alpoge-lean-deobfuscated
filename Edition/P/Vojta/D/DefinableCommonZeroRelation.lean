@@ -18,14 +18,14 @@ theorem definableFamily_reindex {Γ : GaussianRayAgreement} {W V : Γ.P → Type
 theorem definable_common_zero (dl : DefinableLogic) (complexDefinable : DefinableComplexFunctions) (rel : CommonZeroAndDerivativeCriterion) (kl : DefinableFieldArithmetic) {Γ : GaussianRayAgreement}
     {C : ∀ π, Γ.X π → PlaneCurveField} {u v : ∀ π x, (C π x).K} (hc : UniformlyFilteredDefinable Γ C) (hu : definableFunctionFamily Γ C u)
     (hWitness : definableFunctionFamily Γ C v) : UniformlyDefinable Γ fun π x => Z (u π x) (v π x) := by
-  obtain ⟨hDecomp7, hSpanChain, hSpan2⟩ := hu.1
-  obtain ⟨ev, hEvalChain, hRealization⟩ := hWitness.1
-  have initialExponent : ShiftChainCondition fun π => hDecomp7 π + ev π + 1 := (hSpanChain.add hEvalChain).add (.const 1)
+  obtain ⟨baseShift, hBaseChain, hBaseRest⟩ := hu.1
+  obtain ⟨ev, hEvalChain, hEval⟩ := hWitness.1
+  have hSumChain : ShiftChainCondition fun π => baseShift π + ev π + 1 := (hBaseChain.add hEvalChain).add (.const 1)
   refine UniformlyDefinable.congr (R := fun π x => ∀ y : ℕ × ℕ → ℂ,
-      aeval ![u π x, v π x] (coordinateForm (hDecomp7 π + ev π + 1) y) = 0 → y (0, 0) = 0) ?_ fun π x =>
-    (rel (C π x).K (u π x) (v π x) _ (by have := hSpan2 π x; omega) (by have := hRealization π x; omega)).1
+      aeval ![u π x, v π x] (coordinateForm (baseShift π + ev π + 1) y) = 0 → y (0, 0) = 0) ?_ fun π x =>
+    (rel (C π x).K (u π x) (v π x) _ (by have := hBaseRest π x; omega) (by have := hEval π x; omega)).1
   refine dl.existsFunction fun Γ' ρ a ha => dl.imp ?_ ?_
-  · exact kl.eq (hc.pull ρ) (kl.coordinateForm (hc.pull ρ) (initialExponent.comp ρ.components2) (hu.pull ρ) (hWitness.pull ρ) ha)
+  · exact kl.eq (hc.pull ρ) (kl.coordinateForm (hc.pull ρ) (hSumChain.comp ρ.components2) (hu.pull ρ) (hWitness.pull ρ) ha)
       (kl.zero (hc.pull ρ))
   · exact complexDefinable.eq (ha.pullback4 (Hom.identity4 Γ') fun _ => ((0, 0) : ℕ × ℕ)) complexDefinable.zero
 

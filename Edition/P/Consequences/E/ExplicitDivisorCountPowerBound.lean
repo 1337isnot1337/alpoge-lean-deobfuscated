@@ -31,17 +31,17 @@ private theorem succ_pow_le_prime_power_with_factor {k p : ℕ} (e : ℕ) (hk : 
 
 theorem divisor_count_power_bound3 : DivisorCountPowerBound2 := by
   intro k n hk hn
-  have hnNonneg : n ≠ 0 := by omega
+  have hnNeZero : n ≠ 0 := by omega
   have hcard : #{p ∈ n.primeFactors | p < 2 ^ k} ≤ 2 ^ k :=
     (card_le_card fun p hp => mem_range.2 (mem_filter.1 hp).2).trans_eq (card_range _)
   calc n.divisors.card ^ k = ∏ p ∈ n.primeFactors, (n.factorization p + 1) ^ k := by
-        rw [Nat.card_divisors hnNonneg, prod_pow]
+        rw [Nat.card_divisors hnNeZero, prod_pow]
     _ ≤ ∏ p ∈ n.primeFactors, (if p < 2 ^ k then k ^ k else 1) * p ^ n.factorization p :=
         prod_le_prod' fun p hp => succ_pow_le_prime_power_with_factor _ hk (Nat.prime_of_mem_primeFactors hp).two_le
     _ = (k ^ k) ^ #{p ∈ n.primeFactors | p < 2 ^ k} * n := by
         rw [prod_mul_distrib, prod_ite, prod_const, prod_const_one, mul_one]
         congr 1
-        exact Nat.prod_factorization_pow_eq_self hnNonneg
+        exact Nat.prod_factorization_pow_eq_self hnNeZero
     _ ≤ k ^ (k * 2 ^ k) * n := by
         rw [pow_mul]
         exact Nat.mul_le_mul_right n (Nat.pow_le_pow_right (by positivity) hcard)

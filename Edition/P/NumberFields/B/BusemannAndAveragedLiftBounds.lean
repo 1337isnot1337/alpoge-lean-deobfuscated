@@ -472,15 +472,15 @@ theorem averaged_midpoint_lower_bound (cellsFromWires : midpointContractionState
     · have := cellsFromWires (y v) (z v) r e (hz v) (hd v) hLowerPos he
       rw [hy v] at this
       exact mul_le_mul_of_nonneg_left (by linarith) hLowerPos.le
-theorem mul_sub_le_of_radius_bounds {h S k r e G lam κ₁ : ℝ} (h0 : 0 ≤ h) (hK6 : 0 ≤ k) (e0 : 0 ≤ e) (hLamNonneg2 : 0 < lam)
+theorem mul_sub_le_of_radius_bounds {h S k r e G lam κ₁ : ℝ} (h0 : 0 ≤ h) (hK6 : 0 ≤ k) (e0 : 0 ≤ e) (hLamPos25 : 0 < lam)
     (hr : lam / 2 ≤ r)
-    (hh : h ≤ k * (r + e)) (hG : (S - h) * r ≤ G) (hG7 : 0 ≤ G) (BAddLowerBound : G ≤ lam ^ 2 / 2)
+    (hh : h ≤ k * (r + e)) (hG : (S - h) * r ≤ G) (hGNonneg12 : 0 ≤ G) (BAddLowerBound : G ≤ lam ^ 2 / 2)
     (hκ : G + e * lam ≤ κ₁) :
     h * (S - h) ≤ k * κ₁ := by
   rcases le_total (S - h) 0 with d | d
   · exact (mul_nonpos_of_nonneg_of_nonpos h0 d).trans (mul_nonneg hK6 (le_trans (by positivity) hκ))
   · have h₁ : S - h ≤ lam := le_of_mul_le_mul_right (by nlinarith [mul_le_mul_of_nonneg_left hr d])
-        (half_pos hLamNonneg2)
+        (half_pos hLamPos25)
     have h₂ := mul_le_mul_of_nonneg_left h₁ e0
     calc h * (S - h) ≤ k * (r + e) * (S - h) := mul_le_mul_of_nonneg_right hh d
       _ = k * ((S - h) * r + e * (S - h)) := by ring

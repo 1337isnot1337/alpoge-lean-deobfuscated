@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AlgebraicEmbeddingsConjugate
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm Classical
@@ -87,4 +87,4 @@ def CyclotomicAlternativeAssembly : Prop :=
     ThetaEtaConstructionOfTransformation → EmbeddingsDifferByAutomorphism → WeilEntriesConjugateBounded → EtaAndThetaComponentBounds → DiscriminantOrE4Lower →
       CyclotomicAlternativeOfThetaData
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

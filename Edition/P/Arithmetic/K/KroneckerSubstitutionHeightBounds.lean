@@ -76,9 +76,9 @@ theorem coeff_encode_polynomial {p : MvPolynomial τ ℤ} (hp : exponentsBelow B
     (encodePolynomial B τ p).coeff (encodeExponent2 B s) = p.coeff s := by
   rw [kroneckerSubstitution_eq_sum, Polynomial.finsetSum_coeff, Finset.sum_eq_single s]
   · simp
-  · intro t ht htSpec
+  · intro t ht hTNe
     rw [Polynomial.coeff_monomial]
-    exact ite_eq_right_iff.2 fun h => absurd (encodedExponent_injective (hp t ht) (hp s hs) h) htSpec
+    exact ite_eq_right_iff.2 fun h => absurd (encodedExponent_injective (hp t ht) (hp s hs) h) hTNe
   · exact fun h => absurd hs h
 
 theorem coeff_abs_sum_kroneckerSubstitution {p : MvPolynomial τ ℤ} (hp : exponentsBelow B p) :
@@ -87,11 +87,11 @@ theorem coeff_abs_sum_kroneckerSubstitution {p : MvPolynomial τ ℤ} (hp : expo
   have hsub : (encodePolynomial B τ p).support ⊆ p.support.image (encodeExponent2 B) := by
     intro n hn
     rw [Polynomial.mem_support_iff, kroneckerSubstitution_eq_sum, Polynomial.finsetSum_coeff] at hn
-    obtain ⟨s, hs, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hn
-    rw [Polynomial.coeff_monomial] at hNonzero
-    split_ifs at hNonzero with h
+    obtain ⟨s, hs, hTermNe⟩ := Finset.exists_ne_zero_of_sum_ne_zero hn
+    rw [Polynomial.coeff_monomial] at hTermNe
+    split_ifs at hTermNe with h
     · exact Finset.mem_image.2 ⟨s, hs, h⟩
-    · exact absurd rfl hNonzero
+    · exact absurd rfl hTermNe
   rw [Finset.sum_subset hsub (fun n _ hn => by simp [Polynomial.notMem_support_iff.1 hn]),
     Finset.sum_image (fun s hs t ht h => encodedExponent_injective (hp s hs) (hp t ht) h)]
   exact Finset.sum_congr rfl fun s hs => by rw [coeff_encode_polynomial hp hs]
@@ -137,12 +137,12 @@ theorem divisor_degree_and_height_bound {τ : Type} [Fintype τ] {g : ℕ} {q c 
     rw [totalDegree_mul_of_isDomain hQNe8 hr0] at this
     omega
   refine ⟨hDegLe49, ?_⟩
-  have hqBound2 := exponentsBelow_of_totalDegree_le hDegLe49
+  have hExpBelow := exponentsBelow_of_totalDegree_le hDegLe49
   have hce := exponentsBelow_of_totalDegree_le hc.1
   set κ := encodePolynomial (g + 1) τ
-  have hCNonneg : κ (q * r) ≠ 0 := kroneckerSubstitution_ne_zero hce hc0
+  have hKappaMulNe : κ (q * r) ≠ 0 := kroneckerSubstitution_ne_zero hce hc0
   have hmul : κ (q * r) = κ q * κ r := map_mul _ _ _
-  have hhNonneg2 : κ r ≠ 0 := right_ne_zero_of_mul (hmul ▸ hCNonneg)
+  have hKappaRNe : κ r ≠ 0 := right_ne_zero_of_mul (hmul ▸ hKappaMulNe)
   set D := (κ q).natDegree
   have hD : D ≤ g * (g + 1) ^ g :=
     (natDegree_kroneckerSubstitution_le (Nat.succ_pos g) q).trans
@@ -155,7 +155,7 @@ theorem divisor_degree_and_height_bound {τ : Type} [Fintype τ] {g : ℕ} {q c 
     intro n
     have h1 := Polynomial.norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure n
       ((κ q).map (Int.castRingHom ℂ)) ((κ r).map (Int.castRingHom ℂ))
-      (Polynomial.one_le_mahlerMeasure_of_ne_zero hhNonneg2)
+      (Polynomial.one_le_mahlerMeasure_of_ne_zero hKappaRNe)
     rw [← Polynomial.map_mul, ← hmul, Polynomial.natDegree_map_eq_of_injective
       (Int.castRingHom ℂ).injective_int, Polynomial.coeff_map] at h1
     have h2 : (((κ q).coeff n).natAbs : ℝ) ≤ (D.choose n : ℝ) * 2 ^ g := by
@@ -164,7 +164,7 @@ theorem divisor_degree_and_height_bound {τ : Type} [Fintype τ] {g : ℕ} {q c 
     have h3 : (D.choose n : ℝ) ≤ 2 ^ D := by exact_mod_cast Nat.choose_le_two_pow D n
     have h4 := h2.trans (mul_le_mul_of_nonneg_right h3 (by positivity))
     exact_mod_cast h4
-  rw [← coeff_abs_sum_kroneckerSubstitution hqBound2]
+  rw [← coeff_abs_sum_kroneckerSubstitution hExpBelow]
   calc ∑ n ∈ (κ q).support, ((κ q).coeff n).natAbs ≤ (κ q).support.card * (2 ^ D * 2 ^ g) := by
         simpa using Finset.sum_le_card_nsmul _ _ _ fun n _ => hcoeff n
     _ ≤ (D + 1) * (2 ^ D * 2 ^ g) := Nat.mul_le_mul_right _ (Polynomial.card_supp_le_succ_natDegree _)
@@ -184,20 +184,20 @@ theorem dvd_trailingCoeff_of_root {A : Type} [CommRing A] [IsDomain A] {Q : Poly
   set j := Q.natTrailingDegree with hj
   obtain ⟨R, hR⟩ : Polynomial.X ^ j ∣ Q :=
     Polynomial.X_pow_dvd_iff.2 fun d hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd
-  have hRBound : R.eval q = 0 := by
+  have hREvalQ : R.eval q = 0 := by
     rw [hR, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X] at h
     exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ hq)
   have hc : Q.trailingCoeff = R.coeff 0 := by
     rw [Polynomial.trailingCoeff, ← hj, hR, Polynomial.coeff_X_pow_mul']
     simp
   have := Polynomial.sub_dvd_eval_sub q 0 R
-  rw [hRBound, sub_zero, zero_sub, ← Polynomial.coeff_zero_eq_eval_zero, dvd_neg] at this
+  rw [hREvalQ, sub_zero, zero_sub, ← Polynomial.coeff_zero_eq_eval_zero, dvd_neg] at this
   rw [hc]
   exact this
 
 theorem polynomial_bound_of_lift2 : PolynomialBoundOfLift := by
   intro G G' hGG' E g q hτ hq
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hq
+  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg3⟩ := hq
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hInjOpt, -⟩ := polynomial_bound_properties2 E.τ E.τ g g 0 0
   have hQb := hInjOpt H hErrorBound
   have hinj : Function.Injective (aeval E.y : MvPolynomial E.τ ℤ →ₐ[ℤ] E.K) := by
@@ -207,7 +207,7 @@ theorem polynomial_bound_of_lift2 : PolynomialBoundOfLift := by
     simpa [← algebraMap_int_eq, MvPolynomial.aeval_map_algebraMap] using hab
   have hP0 : aeval (fun o : Option E.τ => o.elim q X) H = 0 := by
     apply hinj
-    rw [map_zero, ← hHNonneg2, aeval_eq_bind₁, aeval_bind₁]
+    rw [map_zero, ← hHNonneg3, aeval_eq_bind₁, aeval_bind₁]
     refine congrArg (fun f => aeval f H) (funext fun o => ?_)
     cases o <;> simp
   set Q := optionEquivLeft ℤ E.τ H

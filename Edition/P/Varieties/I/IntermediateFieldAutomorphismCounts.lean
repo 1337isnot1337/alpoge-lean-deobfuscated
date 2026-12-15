@@ -45,12 +45,12 @@ theorem finite_of_galois_compatible_lifts [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set 
   have e : ∀ W ∈ 𝓕, ∀ σ, ∀ w ∈ W, ∀ i, σ (B.repr w i) = B.repr (a W σ w) i := fun W m σ w q i => by
     rw [← b σ _ (l W₀ m₀ σ), ha W m σ, RingEquiv.trans_apply, (l W m σ).2 w q]
     rfl
-  have intCast_mulVec_eq : ∀ M : IntermediateField K Ω, (∃ W ∈ 𝓕, L W = M) → ∃ r : (R ≃ₐ[Ω] R) → Ω ≃ₐ[K] Ω, ∀ σ : Ω ≃ₐ[K] Ω, ∃ j, ∀ y ∈ M, r j y = σ y := by
+  have hGaloisLift : ∀ M : IntermediateField K Ω, (∃ W ∈ 𝓕, L W = M) → ∃ r : (R ≃ₐ[Ω] R) → Ω ≃ₐ[K] Ω, ∀ σ : Ω ≃ₐ[K] Ω, ∃ j, ∀ y ∈ M, r j y = σ y := by
     rintro _ ⟨W, m, rfl⟩
     refine ⟨Function.invFun (a W), fun σ => ⟨a W σ, eL W ▸ eqOn_adjoin_of_eqOn ?_⟩⟩
     rintro _ ⟨w, q, i, rfl⟩
     rw [e W m _ w q, e W m _ w q, Function.invFun_eq (f := a W) ⟨σ, rfl⟩]
-  choose! r hr using intCast_mulVec_eq
+  choose! r hr using hGaloisLift
   have fx : ∀ W, ∀ σ : Ω ≃ₐ[K] Ω, (∀ y ∈ L W, σ y = y) → ∀ w ∈ W, α W₀ σ w = w := fun W σ s w q =>
     B.ext_elem fun i => (b σ _ (l W₀ m₀ σ) w i).trans (s _ (eL W ▸ subset_adjoin K _ ⟨w, q, i, rfl⟩))
   have le : ∀ W ∈ 𝓕, ∀ W' ∈ 𝓕, L W = L W' → (∀ j, a W (r (L W) j) = a W' (r (L W) j)) → W ≤ W' := fun W m W' m' s t w q => by

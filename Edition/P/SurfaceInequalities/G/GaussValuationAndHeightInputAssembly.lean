@@ -1,0 +1,295 @@
+/- Reading edition
+Instantiates many imported valuation, reduction, height and Wronskian statements by
+applying their proofs to shared standing hypotheses, chaining earlier results into the
+input package needed downstream.
+-/
+
+import P.Arithmetic.C.CoreAssemblyOfMainResults
+import P.Arithmetic.V.VariantsMainAssembly
+import P.SurfaceInequalities.V.ValuativeIntersectionAndLatticeBounds
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.Inputs
+
+open ValuedFunctionFields
+
+theorem ad : NormMeanDegreeAxioms := assemble_main_structure core_hypotheses_hold
+theorem ground_inputs : GlobalGeometryInputs := ⟨core_hypotheses_hold, ad, (GluingAndGenusBound.done core_hypotheses_hold ad).2.2⟩
+theorem lo : LocalModelInputs := LocalData.done ground_inputs
+theorem main_statement : MainInputs2 := (Statements3.done ground_inputs lo).1
+theorem translateWitt : DerivationLiftProperty ∧ DerivationValuationProperty ∧ DerivationNormBound ∧ DeltaQuadraticGrowth :=
+  Conjugation.done core_hypotheses_hold ad geometric_results.model geometric_results.forms2 geometric_results.kernel2 geometric_results.elimination4 geometric_results.nodal geometric_results.stability_of_bounds
+theorem scaled_point_residue_property : GluingAndGenusBound.ScaledPointsAreResidueSettings :=
+  GluingAndGenusBound.residue_setting_of_mean_data ad
+theorem gauss_point_characterization : GluingAndGenusBound.GaussPointCriterion :=
+  GluingAndGenusBound.gauss_unit_characterization
+theorem gauss_norm_properties : GluingAndGenusBound.GaussNormProperties2 :=
+  GluingAndGenusBound.gauss_norm_step_holds
+theorem gauss_valuation_on_polynomials : GluingAndGenusBound.GaussPointPolynomialNorm :=
+  GluingAndGenusBound.valuation_eq_gauss_on_aeval gauss_norm_properties
+theorem gauss_type_of_algebraic_ext : GluingAndGenusBound.ValueGroupPreservedAlgebraic :=
+  GluingAndGenusBound.extension_value_group_holds
+theorem gauss_restriction_properties : GluingAndGenusBound.GaussPointRestriction :=
+  GluingAndGenusBound.extends_tensor_valuation_of_gauss gauss_norm_properties gauss_valuation_on_polynomials gauss_type_of_algebraic_ext
+theorem path_approximation : GluingAndGenusBound.SimultaneousValuationApproximation :=
+  GluingAndGenusBound.approximation_from_small_basis_holds2 gauss_norm_properties
+theorem exists_gauss_valuation2 : GluingAndGenusBound.GaussValuationExists :=
+  GluingAndGenusBound.rational_function_extension_holds gauss_norm_properties
+theorem exists_valuation_extension : GluingAndGenusBound.AlgebraicValuationExtension :=
+  GluingAndGenusBound.valuation_extension_holds
+theorem finitely_many_extensions : GluingAndGenusBound.FiniteExtensionsOfValuation :=
+  GluingAndGenusBound.extension_count_holds exists_valuation_extension gauss_type_of_algebraic_ext path_approximation
+theorem exists_extension_family : GluingAndGenusBound.GaussPointsFinite :=
+  GluingAndGenusBound.function_field_reduction_assembly exists_gauss_valuation2 exists_valuation_extension gauss_restriction_properties finitely_many_extensions
+theorem automorphism_moves_element : GluingAndGenusBound.AutomorphismMovesIntegral :=
+  GluingAndGenusBound.automorphism_valuation_assembly path_approximation
+theorem galois_orthonormal_basis : GluingAndGenusBound.GaloisOrthonormalBasis :=
+  GluingAndGenusBound.galois_independence_step automorphism_moves_element
+theorem exists_orthonormal_basis2 : GluingAndGenusBound.FiniteOrthonormalBasis :=
+  GluingAndGenusBound.extension_assembly_holds ad exists_valuation_extension gauss_type_of_algebraic_ext finitely_many_extensions galois_orthonormal_basis
+theorem orthonormal_over_rational_field : GluingAndGenusBound.GaussFamilyOrthonormalBasis :=
+  GluingAndGenusBound.gauss_unit_index_step gauss_restriction_properties exists_orthonormal_basis2
+theorem trace_charpoly_integral : GluingAndGenusBound.TraceCharpolyIntegral :=
+  GluingAndGenusBound.weight_bound_of_orbit_data gauss_valuation_on_polynomials orthonormal_over_rational_field gauss_restriction_properties
+theorem exists_hensel_polynomial2 : GluingAndGenusBound.SimpleRootPolynomialExists :=
+  GluingAndGenusBound.separable_reduction_holds gauss_valuation_on_polynomials trace_charpoly_integral gauss_restriction_properties
+theorem derivation_bound_on_rational : GluingAndGenusBound.DerivationBoundRational :=
+  GluingAndGenusBound.derivation_bound_holds gauss_norm_properties gauss_valuation_on_polynomials
+theorem integral_closure_structure : GluingAndGenusBound.LocalDerivationBound :=
+  GluingAndGenusBound.derivative_ideal_step_holds gauss_valuation_on_polynomials gauss_restriction_properties path_approximation exists_extension_family orthonormal_over_rational_field exists_hensel_polynomial2 derivation_bound_on_rational
+theorem valuation_model_holds : GluingAndGenusBound.ClosureToolkitHolds :=
+  GluingAndGenusBound.constant_lift_valuation_assembly core_hypotheses_hold gauss_norm_properties gauss_point_characterization gauss_restriction_properties
+theorem finite_subspace_orthonormal : GluingAndGenusBound.FiniteSubspaceOrthonormal :=
+  GluingAndGenusBound.orthonormal_basis_assembly ad gauss_norm_properties gauss_valuation_on_polynomials orthonormal_over_rational_field
+theorem boundedness : GluingAndGenusBound.Bounded2 :=
+  GluingAndGenusBound.large_defect_reduction_holds core_hypotheses_hold gauss_point_characterization integral_closure_structure
+theorem gauss_subspace_orthonormal : GluingAndGenusBound.SingleGaussOrthonormal :=
+  GluingAndGenusBound.pole_degree_finiteness_assembly core_hypotheses_hold gauss_point_characterization gauss_valuation_on_polynomials gauss_restriction_properties path_approximation exists_extension_family finite_subspace_orthonormal boundedness
+theorem twisted_sup_orthonormal : GluingAndGenusBound.TwistedSupOrthonormal :=
+  GluingAndGenusBound.unit_subobject_of_reduction ad gauss_subspace_orthonormal valuation_model_holds
+theorem integral_equation_of_bounded : GluingAndGenusBound.IntegralOverGaussPolynomials :=
+  GluingAndGenusBound.integral_element_bound_assembly core_hypotheses_hold gauss_norm_properties gauss_point_characterization gauss_valuation_on_polynomials trace_charpoly_integral
+theorem integral_element_properties : GluingAndGenusBound.CoordinateRingIntegrality :=
+  GluingAndGenusBound.integral_closure_statement_holds core_hypotheses_hold gauss_norm_properties valuation_model_holds integral_equation_of_bounded
+theorem chart_localization_properties : GluingAndGenusBound.RegularityOfEnumeration :=
+  GluingAndGenusBound.chart_properties_from_equiv_holds core_hypotheses_hold gauss_norm_properties gauss_point_characterization valuation_model_holds integral_element_properties
+theorem norm_of_product : GluingAndGenusBound.NormOfProductAlgebra :=
+  GluingAndGenusBound.product_basis_construction
+theorem norm_polynomial_relation : GluingAndGenusBound.NormDeterminantFormula :=
+  GluingAndGenusBound.rational_function_product_transfer norm_of_product
+theorem exists_reduction_basis2 : GluingAndGenusBound.OrthonormalBasisReduces :=
+  GluingAndGenusBound.reduction_model_span_statement core_hypotheses_hold gauss_norm_properties gauss_point_characterization gauss_valuation_on_polynomials path_approximation orthonormal_over_rational_field valuation_model_holds
+theorem norm_reduction_relation : GluingAndGenusBound.NormReductionCompatible :=
+  GluingAndGenusBound.nodal_discriminant_assembly gauss_norm_properties gauss_valuation_on_polynomials valuation_model_holds norm_polynomial_relation exists_reduction_basis2
+theorem norm_divisor_root_count : GluingAndGenusBound.NormDivisorMultiplicity :=
+  GluingAndGenusBound.pole_degree_of_transcendental core_hypotheses_hold
+theorem root_multiplicity_reduction : GluingAndGenusBound.ResidueDiskRootCount :=
+  GluingAndGenusBound.diskRootCount_eq_rootMultiplicity gauss_norm_properties
+theorem relative_height_bounds : GluingAndGenusBound.RelativeHeightBounds :=
+  GluingAndGenusBound.relative_height_bounds_hold core_hypotheses_hold gauss_norm_properties gauss_point_characterization valuation_model_holds norm_reduction_relation norm_divisor_root_count root_multiplicity_reduction
+theorem divisor_degree_additive : GluingAndGenusBound.PoleDegreeAdditive :=
+  GluingAndGenusBound.pole_degree_statement_holds core_hypotheses_hold gauss_point_characterization valuation_model_holds relative_height_bounds
+theorem reduction_rank_bound : GluingAndGenusBound.ReductionDimensionBound :=
+  GluingAndGenusBound.reduction_basis_holds valuation_model_holds
+theorem dimension_count_identity : GluingAndGenusBound.GluedRiemannRochCount :=
+  GluingAndGenusBound.pole_space_statement_holds core_hypotheses_hold
+theorem genus_le_residue_genus : GluingAndGenusBound.GenusBoundAndCompatibleLifting :=
+  GluingAndGenusBound.genus_bound_differential_reduction_holds core_hypotheses_hold gauss_point_characterization finite_subspace_orthonormal valuation_model_holds chart_localization_properties divisor_degree_additive reduction_rank_bound dimension_count_identity
+theorem residue_genus_step : GluingAndGenusBound.NodalReductionConsequences :=
+  GluingAndGenusBound.generic_coordinate_assembly core_hypotheses_hold valuation_model_holds chart_localization_properties genus_le_residue_genus
+theorem monomial_dependence_many_values : GluingAndGenusBound.MonomialDependenceOfManyValues :=
+  GluingAndGenusBound.monomial_dependence_of_inputs core_hypotheses_hold
+theorem dependence_step : GluingAndGenusBound.NodeLocalRingGeneration :=
+  GluingAndGenusBound.interpolation_slope_bound core_hypotheses_hold valuation_model_holds monomial_dependence_many_values
+theorem auxiliary_model_fact : GluingAndGenusBound.PartnerValuationLowerBound :=
+  GluingAndGenusBound.nodal_branch_statement_holds core_hypotheses_hold valuation_model_holds
+theorem dependence_assembly : GluingAndGenusBound.NodeProductEquation :=
+  GluingAndGenusBound.local_subring_reduction_step core_hypotheses_hold valuation_model_holds dependence_step auxiliary_model_fact
+theorem orthogonal_core_input : GluingAndGenusBound.FiniteHyperplaneAvoidance2 :=
+  GluingAndGenusBound.transcendence_avoidance_holds2 core_hypotheses_hold gauss_norm_properties gauss_valuation_on_polynomials valuation_model_holds chart_localization_properties relative_height_bounds root_multiplicity_reduction
+theorem orthogonal_core : GluingAndGenusBound.orthogonalCore :=
+  GluingAndGenusBound.branch_centre_reduction core_hypotheses_hold gauss_point_characterization chart_localization_properties orthogonal_core_input
+theorem laurent_two_pole_param : GluingAndGenusBound.InverseConstantShiftProperties :=
+  GluingAndGenusBound.good_coordinate_bound_assembly core_hypotheses_hold gauss_point_characterization valuation_model_holds chart_localization_properties
+theorem component_germ_uniqueness2 : GluingAndGenusBound.ComponentGermUniqueness :=
+  GluingAndGenusBound.germ_uniqueness_generic_roots2 chart_localization_properties
+theorem conjugation_limit_ext : GluingAndGenusBound.PowerPerturbationPreservesRegularity :=
+  GluingAndGenusBound.conjugation_step_holds core_hypotheses_hold gauss_point_characterization valuation_model_holds chart_localization_properties
+theorem weighted_order_bound : GluingAndGenusBound.OrderSumBound :=
+  GluingAndGenusBound.plane_points_in_box core_hypotheses_hold valuation_model_holds chart_localization_properties relative_height_bounds component_germ_uniqueness2 orthogonal_core conjugation_limit_ext
+theorem tangent_solution : GluingAndGenusBound.LocalOrderComparison :=
+  GluingAndGenusBound.tangent_solution_step core_hypotheses_hold gauss_norm_properties gauss_valuation_on_polynomials path_approximation valuation_model_holds chart_localization_properties weighted_order_bound
+theorem local_model_input : GluingAndGenusBound.LocalBumpFunctions :=
+  GluingAndGenusBound.point_fibre_count_bound core_hypotheses_hold valuation_model_holds chart_localization_properties residue_genus_step
+theorem local_model_at_prime : GluingAndGenusBound.LocalModelAtPrime :=
+  GluingAndGenusBound.local_model_from_charts_holds core_hypotheses_hold valuation_model_holds chart_localization_properties local_model_input
+theorem local_period_step : GluingAndGenusBound.ApproxClosureIsGerm :=
+  GluingAndGenusBound.cover_germ_facts_holds core_hypotheses_hold valuation_model_holds chart_localization_properties tangent_solution residue_genus_step local_model_input local_model_at_prime
+theorem laurent_consequence : GluingAndGenusBound.NodalShiftInverse :=
+  GluingAndGenusBound.exists_generic_constant laurent_two_pole_param
+theorem core_local_compatibility : GluingAndGenusBound.ValuationCentreInChart :=
+  GluingAndGenusBound.fibre_interpolation_assembly gauss_point_characterization chart_localization_properties orthogonal_core local_model_at_prime
+theorem period_representation : GluingAndGenusBound.ExistenceOfCompatibleCover :=
+  GluingAndGenusBound.atlas_finiteness_input core_hypotheses_hold chart_localization_properties orthogonal_core laurent_two_pole_param residue_genus_step local_period_step laurent_consequence core_local_compatibility
+theorem period_branch_conclusion : GluingAndGenusBound.ModelExistenceOfUniformSpreadGain :=
+  GluingAndGenusBound.main_reduction_assembly2 core_hypotheses_hold gauss_point_characterization integral_closure_structure valuation_model_holds twisted_sup_orthonormal residue_genus_step dependence_assembly period_representation
+theorem reduction7 : GluingAndGenusBound.Reduction2 :=
+  GluingAndGenusBound.reduction_of_standard_charts_holds core_hypotheses_hold gauss_norm_properties gauss_point_characterization gauss_valuation_on_polynomials
+theorem auxiliary_reduction_fact : GluingAndGenusBound.SeparatedPoleChoiceExists :=
+  GluingAndGenusBound.separated_pole_choice_exists
+theorem gauss_reduction_step : GluingAndGenusBound.PoleSumGaussPoint :=
+  GluingAndGenusBound.pole_function_bound gauss_norm_properties gauss_point_characterization gauss_valuation_on_polynomials
+theorem gauss_point_consequence : GluingAndGenusBound.PoleSumGaussConverse :=
+  GluingAndGenusBound.valuation_constant_extension gauss_point_characterization
+theorem base_scaled_fact : GluingAndGenusBound.PoleSumRegularity :=
+  GluingAndGenusBound.separated_pole_statement_holds core_hypotheses_hold
+theorem model_derived_fact : GluingAndGenusBound.PoleFunctionChartMembership :=
+  GluingAndGenusBound.affine_inverse_statement_holds core_hypotheses_hold valuation_model_holds
+theorem reduction_branch_conclusion : GluingAndGenusBound.FilteredChartTreeExists :=
+  GluingAndGenusBound.filtered_chart_tree_exists core_hypotheses_hold gauss_point_characterization gauss_valuation_on_polynomials exists_extension_family reduction7 valuation_model_holds auxiliary_reduction_fact gauss_reduction_step gauss_point_consequence base_scaled_fact model_derived_fact
+theorem height_transfer : GluingAndGenusBound.LowerBoundOfNonnegativeFirstMoment :=
+  GluingAndGenusBound.global_height_reduction2 core_hypotheses_hold valuation_model_holds chart_localization_properties
+theorem transferred_height_bound2 : GluingAndGenusBound.BranchCentreExists :=
+  GluingAndGenusBound.branch_centre_exists2 core_hypotheses_hold gauss_point_characterization valuation_model_holds chart_localization_properties height_transfer
+theorem frame_canonical_divisor_facts : GluingAndGenusBound.FrameDifferentOrder :=
+  GluingAndGenusBound.frame_different_order core_hypotheses_hold
+theorem tangent_frame_step : GluingAndGenusBound.LocalUpCountIdentity :=
+  GluingAndGenusBound.local_up_count_identity core_hypotheses_hold valuation_model_holds chart_localization_properties tangent_solution frame_canonical_divisor_facts
+theorem local_radical_order_bound2 : GluingAndGenusBound.LocalOrderDifferenceBoundAndEquality :=
+  GluingAndGenusBound.local_radical_order_bound_holds core_hypotheses_hold valuation_model_holds chart_localization_properties tangent_solution transferred_height_bound2 frame_canonical_divisor_facts tangent_frame_step
+theorem projective_partition_of_unity2 : GluingAndGenusBound.ExistsRepresentativesWithGenusBounds :=
+  GluingAndGenusBound.branch_partition_exists core_hypotheses_hold chart_localization_properties orthogonal_core frame_canonical_divisor_facts
+theorem genus_chart_step : GluingAndGenusBound.DisjointBranchGenusBound :=
+  GluingAndGenusBound.disjoint_branch_genus_bound chart_localization_properties genus_le_residue_genus
+theorem radical_partition_assembly : GluingAndGenusBound.ShiftChainAndGenusBound :=
+  GluingAndGenusBound.genus_sum_identity_assembly chart_localization_properties local_radical_order_bound2 projective_partition_of_unity2 genus_chart_step
+theorem chart_global_bound : GluingAndGenusBound.RefinedNodalModelExists :=
+  GluingAndGenusBound.refined_nodal_model_exists chart_localization_properties radical_partition_assembly
+theorem three_branch_conclusion : GluingAndGenusBound.GaussianRayModelExists :=
+  GluingAndGenusBound.gaussian_ray_model_exists period_branch_conclusion reduction_branch_conclusion chart_global_bound
+theorem projective_line_index : SemistableReduction2.ExistsParameterWitness :=
+  SemistableReduction2.exists_rational_places_of_generator core_hypotheses_hold
+theorem germ_uniqueness_generic : SemistableReduction2.ComponentGermUniqueness :=
+  SemistableReduction2.germ_uniqueness_of_generic_roots ground_inputs lo main_statement
+theorem germ_followup : SemistableReduction2.MidValuationCharacterization :=
+  SemistableReduction2.mid_valuation_characterization ground_inputs lo germ_uniqueness_generic
+theorem line_family_step : SemistableReduction2.SplitDataExists :=
+  SemistableReduction2.split_data_exists_holds ground_inputs lo projective_line_index germ_followup
+theorem line_auxiliary_fact : SemistableReduction2.InsertionSkeletonExists :=
+  SemistableReduction2.insertion_skeleton_exists
+theorem line_secondary_fact : SemistableReduction2.InsertedModelExists :=
+  SemistableReduction2.inserted_model_exists
+theorem skeleton_input : SemistableReduction2.MidIntegralityCriterion :=
+  SemistableReduction2.mid_integrality_criterion_holds ground_inputs lo
+theorem skeleton_consequence : SemistableReduction2.SplitIntegralityCriterion :=
+  SemistableReduction2.split_integrality_criterion_holds ground_inputs lo skeleton_input
+theorem germ_skeleton_combination : SemistableReduction2.InsertionPreservesReduction :=
+  SemistableReduction2.insertion_preserves_reduction ground_inputs lo germ_followup skeleton_consequence
+theorem germ_derived_fact : SemistableReduction2.SplitSlopeFormula :=
+  SemistableReduction2.split_slope_formula_holds ground_inputs lo germ_followup
+theorem germ_derived_bound : SemistableReduction2.InsertionPreservesWittWeight :=
+  SemistableReduction2.insertion_preserves_witt_weight ground_inputs lo germ_derived_fact
+theorem local_line_fact : SemistableReduction2.InsertionPreservesOrthogonal :=
+  SemistableReduction2.insertion_preserves_orthogonal ground_inputs lo
+theorem line_family_conclusion : SemistableReduction2.MidpointInsertionExists :=
+  SemistableReduction2.midpoint_insertion_exists line_family_step line_auxiliary_fact line_secondary_fact germ_skeleton_combination germ_derived_bound local_line_fact
+theorem skeleton_property2 : SemistableReduction2.InsertionDegreeBookkeeping :=
+  SemistableReduction2.insertion_degree_bookkeeping lo.skel
+theorem concentration_base : Conjugation.LaurentExpansionAxioms :=
+  Conjugation.laurent_expansion_axioms_hold core_hypotheses_hold
+theorem concentration_second_base : Conjugation.DerivationLiftAxioms :=
+  Conjugation.derivation_lift_axioms core_hypotheses_hold
+theorem concentration_combined : Conjugation.DerivationPoleBounds :=
+  Conjugation.derivation_pole_bounds core_hypotheses_hold concentration_base concentration_second_base
+theorem jet_coeff_index : Height.JetCoefficientNormBound :=
+  Height.local_jet_norm_bound core_hypotheses_hold geometric_results.model geometric_results.forms2 concentration_base concentration_second_base concentration_combined
+theorem reduction_compatibility : Conjugation.ResidueAndSpecializationProperties :=
+  Conjugation.mean_residue_existence core_hypotheses_hold ad geometric_results.model geometric_results.forms2
+theorem model_height_input : Height.CubicSectionUnitExists :=
+  Height.nodal_section_gluing_holds core_hypotheses_hold geometric_results.model
+theorem height_reduction_bound : Height.LocalUnitSectionExists :=
+  Height.reduction_section_holds core_hypotheses_hold geometric_results.model geometric_results.forms2 concentration_base reduction_compatibility model_height_input
+theorem generic_line_facts : Height.LinearFormDegreeBounds :=
+  Height.generic_line_facts_of_axioms ad
+theorem jet_height_assembly : Height.LocalHeightsExist :=
+  Height.depth_exponent_lower_holds core_hypotheses_hold ad geometric_results.stability_of_bounds geometric_results.elimination4 concentration_base jet_coeff_index height_reduction_bound generic_line_facts
+theorem line_base_input : Height.SlopeBoundAxioms :=
+  Height.galois_orthonormal_step_holds ad
+theorem layered_line_bound : Height.JetStepHeightBound :=
+  Height.vanishing_order_step_holds core_hypotheses_hold ad geometric_results.elimination4 concentration_base generic_line_facts
+theorem grid_layer_bound : Height.NonpositiveHeightBound :=
+  Height.quadratic_height_bound_holds core_hypotheses_hold geometric_results.elimination4 geometric_results.extension10 line_base_input layered_line_bound
+theorem height_comparison : Height.PointHeightIncrementBound :=
+  Height.point_height_increment_bound core_hypotheses_hold ad geometric_results.elimination4 concentration_base generic_line_facts
+theorem graded_flag : Height.EffectiveDivisorHeightBound :=
+  Height.height_bound_of_sum_estimates core_hypotheses_hold ad geometric_results.elimination4 line_base_input jet_height_assembly height_comparison
+theorem flag_auxiliary_bound : Height.SectionTwistComparison :=
+  Height.multiplication_shift_holds core_hypotheses_hold ad geometric_results.elimination4 line_base_input
+theorem global_volume_inequality : Height.GlobalVolumeInequality :=
+  Height.height_estimate_of_divisor_bound geometric_results.extension10 graded_flag flag_auxiliary_bound
+theorem short_off_diagonal : Height.IsShortOffDiagonal :=
+  Height.height_bound_of_local_estimates3 core_hypotheses_hold ad geometric_results.elimination4 geometric_results.extension10
+theorem height_conclusion : Height.HeightNonnegativity :=
+  Height.combined_height_bound_holds grid_layer_bound global_volume_inequality short_off_diagonal
+theorem model_auxiliary_property : GluingAndGenusBound.GaussianModelTransitive :=
+  GluingAndGenusBound.gaussian_model_transitive core_hypotheses_hold valuation_model_holds
+theorem scaled_gauss_consequence : GluingAndGenusBound.CofinitePairGaussAgreement :=
+  GluingAndGenusBound.mean_value_statement_holds ad gauss_point_characterization scaled_point_residue_property
+theorem scaled_polynomial_consequence : GluingAndGenusBound.CofiniteGaussIntegrality :=
+  GluingAndGenusBound.unit_coefficient_assembly core_hypotheses_hold ad gauss_norm_properties gauss_valuation_on_polynomials scaled_point_residue_property
+theorem wronskian_criterion4 : Statements3.WronskianCondition :=
+  Statements3.derivation_independence_of_constants core_hypotheses_hold
+theorem twisted_generator_valuation : Statements3.GeneratorTwistValuation :=
+  Statements3.generator_twist_step_holds ground_inputs lo
+theorem gauss_sup_formula : Statements3.GaussSupFormula :=
+  Statements3.gauss_sup_step_holds ground_inputs lo twisted_generator_valuation
+theorem generic_unit_on_gauss_points : Statements3.GenericUnitOnGauss :=
+  Statements3.generic_unit_step_holds ground_inputs lo.gaussSum
+theorem eventual_orthonormality : Statements3.EventuallyOrthonormal :=
+  Statements3.eventual_orthonormal ground_inputs lo geometric_results.nodal gauss_sup_formula wronskian_criterion4 generic_unit_on_gauss_points
+
+theorem point_bound_inputs : GaloisBasis where
+  saturated_of_lift_base := core_hypotheses_hold
+  degreeSub := ad
+  model := geometric_results.model
+  form := main_statement
+  taylorGaussNorm := ground_inputs.3
+  treeData := scaled_point_residue_property
+  tree := three_branch_conclusion
+  conn := geometric_results.connected
+  nodal := geometric_results.nodal
+  stability_of_bounds := geometric_results.stability_of_bounds
+  insert := line_family_conclusion
+  refined := skeleton_property2
+  family := (Assembly6.done block_data).1
+  elimination4 := geometric_results.elimination4
+  pairing := geometric_results.pairing
+  translate4 := translateWitt.2.2.1
+  logDeriv3 := translateWitt.2.1
+  extension10 := geometric_results.extension10
+  positivity := geometric_results.positivity
+  height := jet_height_assembly
+  sign := height_conclusion
+  loc := lo
+  connect := model_auxiliary_property
+  approx := path_approximation
+  compat11 := frame_canonical_divisor_facts
+  unitData2 := scaled_gauss_consequence
+  nodalData := scaled_polynomial_consequence
+  nodalAux := valuation_model_holds
+  baseCase2 := gauss_point_characterization
+  gaussPointsFinite := exists_extension_family
+  reduction15 := gauss_subspace_orthonormal
+  reduction12 := gauss_norm_properties
+  wronskian_criterion_of_curve_laws := wronskian_criterion4
+  heightLower := eventual_orthonormality
+  heightUpper := generic_unit_on_gauss_points
+  heightSum4 := generic_line_facts
+  heights2 := line_base_input
+  heightData3 := height_reduction_bound
+  concentrationData := concentration_base
+  localData21 := reduction_compatibility
+  finiteOrder := (SemistableReduction2.done ground_inputs lo main_statement).2.1
+  headStep := divisor_degree_additive
+  tail4 := exists_valuation_extension
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.Inputs

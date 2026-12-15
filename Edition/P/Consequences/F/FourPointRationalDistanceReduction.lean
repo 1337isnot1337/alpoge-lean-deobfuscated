@@ -12,10 +12,10 @@ namespace ArithmeticResults.HomogeneousMap
 
 open ArithmeticCore.V.Vojta AuxiliaryLemmas
 
-private theorem rational_of_nonsingular_system {x y : ℝ} {a b c d e f : ℚ} (hDetAux4 : a * d - b * c ≠ 0)
+private theorem rational_of_nonsingular_system {x y : ℝ} {a b c d e f : ℚ} (hDet37 : a * d - b * c ≠ 0)
     (h₁ : (a : ℝ) * x + b * y = e) (h₂ : (c : ℝ) * x + d * y = f) :
     ∃ x₀ y₀ : ℚ, x = x₀ ∧ y = y₀ := by
-  have hdet' : (a : ℝ) * d - b * c ≠ 0 := by exact_mod_cast hDetAux4
+  have hdet' : (a : ℝ) * d - b * c ≠ 0 := by exact_mod_cast hDet37
   refine ⟨(e * d - b * f) / (a * d - b * c), (a * f - c * e) / (a * d - b * c), ?_, ?_⟩
   · push_cast
     rw [eq_div_iff hdet']
@@ -28,13 +28,13 @@ private theorem rational_of_rational_distances {P : Fin 4 → ℚ × ℚ} {i j k
     (hc : ((P j).1 - (P i).1) * ((P k).2 - (P i).2) - ((P j).2 - (P i).2) * ((P k).1 - (P i).1) ≠ 0)
     {x y : ℝ} (h : ∀ l, ∃ t : ℚ, (x - (P l).1) ^ 2 + (y - (P l).2) ^ 2 = (t : ℝ) ^ 2) :
     ∃ x₀ y₀ : ℚ, x = x₀ ∧ y = y₀ := by
-  obtain ⟨invLambdaPow, hi⟩ := h i
-  obtain ⟨hTagRight, hj⟩ := h j
-  obtain ⟨hPowLe10, hk⟩ := h k
+  obtain ⟨hPi, hi⟩ := h i
+  obtain ⟨hPj, hj⟩ := h j
+  obtain ⟨hPk, hk⟩ := h k
   refine rational_of_nonsingular_system (a := 2 * ((P j).1 - (P i).1)) (b := 2 * ((P j).2 - (P i).2))
     (c := 2 * ((P k).1 - (P i).1)) (d := 2 * ((P k).2 - (P i).2))
-    (e := invLambdaPow ^ 2 - hTagRight ^ 2 + (P j).1 ^ 2 + (P j).2 ^ 2 - (P i).1 ^ 2 - (P i).2 ^ 2)
-    (f := invLambdaPow ^ 2 - hPowLe10 ^ 2 + (P k).1 ^ 2 + (P k).2 ^ 2 - (P i).1 ^ 2 - (P i).2 ^ 2)
+    (e := hPi ^ 2 - hPj ^ 2 + (P j).1 ^ 2 + (P j).2 ^ 2 - (P i).1 ^ 2 - (P i).2 ^ 2)
+    (f := hPi ^ 2 - hPk ^ 2 + (P k).1 ^ 2 + (P k).2 ^ 2 - (P i).1 ^ 2 - (P i).2 ^ 2)
     (by contrapose! hc; linear_combination hc / 4) ?_ ?_
   · push_cast
     linear_combination hi - hj
@@ -45,9 +45,9 @@ private theorem exceptional_rat_cast_real {e : ℕ} {x y : ℚ} (h : Exceptional
     Exceptional2 e ![(x : ℝ), (y : ℝ)] := by
   obtain ⟨H, hH, hb, hz⟩ := h
   refine ⟨H, hH, hb, ?_⟩
-  have hWitness : ![(x : ℝ), (y : ℝ)] = algebraMap ℚ ℝ ∘ ![x, y] := by
+  have hVecCast : ![(x : ℝ), (y : ℝ)] = algebraMap ℚ ℝ ∘ ![x, y] := by
     ext i; fin_cases i <;> simp
-  rw [hWitness, MvPolynomial.aeval_algebraMap_apply, hz, map_zero]
+  rw [hVecCast, MvPolynomial.aeval_algebraMap_apply, hz, map_zero]
 
 private def unitSquareVertices : Fin 4 → ℚ × ℚ := ![(0, 0), (1, 0), (0, 1), (1, 1)]
 

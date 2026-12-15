@@ -27,7 +27,7 @@ theorem exists_dyadic_index {σ₀ : ℝ} (J : ℕ) {x : ℝ} (hlo : σ₀ ≤ x
       have : σ₀ * 2 ^ (J + 1 + 1) = 2 * (σ₀ * 2 ^ (J + 1)) := by ring
       linarith
 
-theorem card_le_dyadic_decomposition (T : Finset (ℤ × ℤ)) (φ : ℤ × ℤ → ℝ) (σ₀ Q₀ Q : ℝ) (J : ℕ) (hSigmaZero : 0 < σ₀)
+theorem card_le_dyadic_decomposition (T : Finset (ℤ × ℤ)) (φ : ℤ × ℤ → ℝ) (σ₀ Q₀ Q : ℝ) (J : ℕ) (hSigmaPos2 : 0 < σ₀)
     (hmax : ∀ z ∈ T, |φ z| < σ₀ * 2 ^ (J + 1))
     (h₀ : ((T.filter fun z => |φ z| < σ₀).card : ℝ) ≤ Q₀)
     (h₁ : ∀ σ : ℝ, σ₀ ≤ σ → ((T.filter fun z => σ ≤ φ z ∧ φ z ≤ 2 * σ).card : ℝ) ≤ Q ∧
@@ -48,14 +48,14 @@ theorem card_le_dyadic_decomposition (T : Finset (ℤ × ℤ)) (φ : ℤ × ℤ 
         exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hz, hlo, hhi⟩)
       · rw [abs_of_nonpos h] at hlo hhi
         exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hz, hlo, hhi⟩)
-  have hEstimate20 := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
+  have hCardLe := (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
     (Nat.add_le_add_left (Finset.card_biUnion_le.trans
       (Finset.sum_le_sum fun j _ => Finset.card_union_le _ _)) _))
   have hj : ∀ j ∈ Finset.range (J + 1),
       (((T.filter fun z => σ₀ * 2 ^ j ≤ φ z ∧ φ z ≤ 2 * (σ₀ * 2 ^ j)).card +
         (T.filter fun z => σ₀ * 2 ^ j ≤ -φ z ∧ -φ z ≤ 2 * (σ₀ * 2 ^ j)).card : ℕ) : ℝ) ≤ 2 * Q := by
     intro j _
-    have hσ : σ₀ ≤ σ₀ * 2 ^ j := le_mul_of_one_le_right hSigmaZero.le (one_le_pow₀ (by norm_num))
+    have hσ : σ₀ ≤ σ₀ * 2 ^ j := le_mul_of_one_le_right hSigmaPos2.le (one_le_pow₀ (by norm_num))
     obtain ⟨hp, hn⟩ := h₁ _ hσ
     push_cast
     linarith
@@ -63,7 +63,7 @@ theorem card_le_dyadic_decomposition (T : Finset (ℤ × ℤ)) (φ : ℤ × ℤ 
       ∑ j ∈ Finset.range (J + 1),
         (((T.filter fun z => σ₀ * 2 ^ j ≤ φ z ∧ φ z ≤ 2 * (σ₀ * 2 ^ j)).card +
           (T.filter fun z => σ₀ * 2 ^ j ≤ -φ z ∧ -φ z ≤ 2 * (σ₀ * 2 ^ j)).card : ℕ) : ℝ) := by
-    exact_mod_cast hEstimate20
+    exact_mod_cast hCardLe
   calc (T.card : ℝ) ≤ Q₀ + ∑ _j ∈ Finset.range (J + 1), 2 * Q :=
         hcast.trans (add_le_add h₀ (Finset.sum_le_sum hj))
     _ = Q₀ + 2 * (J + 1) * Q := by
@@ -75,8 +75,8 @@ theorem exists_dyadic_depth_linear (A : ℝ) (n : ℕ) : ∃ C : ℝ, ∀ y : �
     ∃ J : ℕ, A * y ^ n < 2 ^ (J + 1) ∧ (J : ℝ) + 1 ≤ C * y := by
   refine ⟨2 * n + ⌈A⌉₊ + 1, fun y hy => ⟨n * ⌈y⌉₊ + ⌈A⌉₊, ?_, ?_⟩⟩
   · have hy0 : 0 < y := by linarith
-    have hyAux3 : 0 < y ^ n := pow_pos hy0 n
-    have hPowBound8 : y ^ n ≤ (2 : ℝ) ^ (n * ⌈y⌉₊) := by
+    have hyPowPos : 0 < y ^ n := pow_pos hy0 n
+    have hyPowLe : y ^ n ≤ (2 : ℝ) ^ (n * ⌈y⌉₊) := by
       rw [pow_mul']
       refine pow_le_pow_left₀ hy0.le ?_ n
       have h₁ : y ≤ (⌈y⌉₊ : ℝ) := Nat.le_ceil y
@@ -94,9 +94,9 @@ theorem exists_dyadic_depth_linear (A : ℝ) (n : ℕ) : ∃ C : ℝ, ∀ y : �
     have hP : 0 < (2 : ℝ) ^ (n * ⌈y⌉₊) := by positivity
     have hQ : 0 < (2 : ℝ) ^ ⌈A⌉₊ := by positivity
     rw [hsplit]
-    rcases le_or_gt A 0 with hNonneg | hNonneg
-    · nlinarith [mul_nonpos_of_nonpos_of_nonneg hNonneg hyAux3.le, mul_pos hP hQ]
-    · nlinarith [mul_le_mul_of_nonneg_left hPowBound8 hNonneg.le, mul_lt_mul_of_pos_left hA hP, mul_pos hP hQ]
+    rcases le_or_gt A 0 with hASign | hASign
+    · nlinarith [mul_nonpos_of_nonpos_of_nonneg hASign hyPowPos.le, mul_pos hP hQ]
+    · nlinarith [mul_le_mul_of_nonneg_left hyPowLe hASign.le, mul_lt_mul_of_pos_left hA hP, mul_pos hP hQ]
   · have h₁ : (⌈y⌉₊ : ℝ) < y + 1 := Nat.ceil_lt_add_one (by linarith)
     have hc : (0 : ℝ) ≤ ⌈A⌉₊ := Nat.cast_nonneg _
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _

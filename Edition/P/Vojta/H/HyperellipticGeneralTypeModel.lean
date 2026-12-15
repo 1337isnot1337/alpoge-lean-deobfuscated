@@ -27,9 +27,9 @@ private lemma sq_ne_X_pow_five_add_one (r : RatFunc ℚ) : r ^ 2 ≠ RatFunc.X ^
   have hd : (RatFunc.X ^ 5 + 1 : RatFunc ℚ).intDegree = 5 := by
     rw [h5, RatFunc.intDegree_polynomial]
     norm_num [natDegree_X_pow_add_C]
-  have hNonzero : (RatFunc.X ^ 5 + 1 : RatFunc ℚ) ≠ 0 := by
+  have hXPowAddOneNeZero : (RatFunc.X ^ 5 + 1 : RatFunc ℚ) ≠ 0 := by
     intro h0; rw [h0] at hd; simp at hd
-  have hr : r ≠ 0 := by rintro rfl; exact hNonzero (by simpa using h.symm)
+  have hr : r ≠ 0 := by rintro rfl; exact hXPowAddOneNeZero (by simpa using h.symm)
   rw [← h, pow_two, RatFunc.intDegree_mul hr hr] at hd
   omega
 
@@ -185,8 +185,8 @@ private lemma dy_eq_smul_dx : hyperellipticDifferential hyperellipticRoot = (5 *
 private noncomputable def infinityParameter : HyperellipticField := curveX ^ 2 * hyperellipticRoot⁻¹
 
 private lemma d_infinity_parameter_eq_smul_dx : hyperellipticDifferential infinityParameter = (curveX * (4 - curveX ^ 5) / (2 * hyperellipticRoot ^ 3)) • hyperellipticDifferential curveX := by
-  have hScaledY : infinityParameter * hyperellipticRoot = curveX ^ 2 := by rw [infinityParameter, mul_assoc, inv_mul_cancel₀ curve_y_ne_zero, mul_one]
-  have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) hScaledY
+  have hInfinityParamMul : infinityParameter * hyperellipticRoot = curveX ^ 2 := by rw [infinityParameter, mul_assoc, inv_mul_cancel₀ curve_y_ne_zero, mul_one]
+  have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) hInfinityParamMul
   rw [Derivation.leibniz, Derivation.leibniz_pow] at h
   calc hyperellipticDifferential infinityParameter = hyperellipticRoot⁻¹ • (hyperellipticRoot • hyperellipticDifferential infinityParameter) := by rw [smul_smul, inv_mul_cancel₀ curve_y_ne_zero, one_smul]
     _ = hyperellipticRoot⁻¹ • ((2 * curveX) • hyperellipticDifferential curveX - infinityParameter • hyperellipticDifferential hyperellipticRoot) := by
@@ -324,12 +324,12 @@ private lemma chart_local_inverse_dichotomy {b : Fin (Y.M + 1)} {q : PrimeSpectr
   obtain ⟨s, hs, hsa⟩ := ha
   by_cases hα : (⟨_, hsa⟩ : Y.chart2 b) ∈ q.asIdeal
   · right
-    rintro c ⟨s', hs', hFourK⟩
+    rintro c ⟨s', hs', hWitnessEq⟩
     by_cases h0 : 1 + c * a = 0
     · rw [h0, inv_zero]
       exact zero_mem _
-    refine ⟨s * s' + ⟨_, hFourK⟩ * ⟨_, hsa⟩, fun h => ?_, ?_⟩
-    · have := q.asIdeal.sub_mem h (q.asIdeal.mul_mem_left ⟨_, hFourK⟩ hα)
+    refine ⟨s * s' + ⟨_, hWitnessEq⟩ * ⟨_, hsa⟩, fun h => ?_, ?_⟩
+    · have := q.asIdeal.sub_mem h (q.asIdeal.mul_mem_left ⟨_, hWitnessEq⟩ hα)
       rw [add_sub_cancel_right] at this
       exact (q.isPrime.mem_or_mem this).elim hs hs'
     · show ((s : K) * s' + (s' * c) * (s * a)) * (1 + c * a)⁻¹ ∈ Y.chart2 b
@@ -349,7 +349,7 @@ end LocalRing
 
 private lemma rat_func_mem_of_curve_x_mem (E : IntermediateField ℚ HyperellipticField) (hx : curveX ∈ E)
     (r : RatFunc ℚ) : algebraMap (RatFunc ℚ) HyperellipticField r ∈ E := by
-  have hPolyBound4 : ∀ p : ℚ[X],
+  have hPolynomialImageMem : ∀ p : ℚ[X],
       algebraMap (RatFunc ℚ) HyperellipticField (algebraMap ℚ[X] (RatFunc ℚ) p) ∈ E := by
     intro p
     rw [← IsScalarTower.algebraMap_apply]
@@ -363,7 +363,7 @@ private lemma rat_func_mem_of_curve_x_mem (E : IntermediateField ℚ Hyperellipt
         ← IsScalarTower.algebraMap_apply ℚ ℚ[X] HyperellipticField]
       exact E.mul_mem (E.algebraMap_mem a) (pow_mem hx _)
   rw [← RatFunc.num_div_denom r, map_div₀]
-  exact E.div_mem (hPolyBound4 _) (hPolyBound4 _)
+  exact E.div_mem (hPolynomialImageMem _) (hPolynomialImageMem _)
 
 private lemma adjoin_curve_coordinates_eq_top :
     IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hyperellipticRoot]) = ⊤ := by

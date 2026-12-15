@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.DedekindDomain.AdicValuation
 @[expose] public section
 
 noncomputable section
-namespace DedekindLocal.LocalPowers
+namespace DedekindLocal.SemiconjugacySystem
 open NumberField Module IsDedekindDomain
 
 open Classical in
@@ -65,4 +65,4 @@ theorem cases_of_input_bound (core : GeneratorCountEstimates) (dvd : Discriminan
   have h := dvdInput dvd core
   ⟨h, (multiplicity h).1, (multiplicity h).2, indexBound (index indexInput le) h, torsion (classes root roots h)⟩
 
-end DedekindLocal.LocalPowers
+end DedekindLocal.SemiconjugacySystem

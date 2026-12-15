@@ -68,10 +68,10 @@ instance instIsEmptyNormZero :
     IsEmpty {I : {I : Ideal (𝓞 K) // I ≠ ⊥} // absNorm I.1 = 0} :=
   ⟨fun I ↦ I.1.2 (absNorm_eq_zero_iff.mp I.2)⟩
 
-theorem fractional_ideal_abs_norm_pos (I : {I : Ideal (𝓞 K) // I ≠ ⊥}) : 0 < absNorm I.1 :=
+theorem abs_norm_pos_of_ne_bot (I : {I : Ideal (𝓞 K) // I ≠ ⊥}) : 0 < absNorm I.1 :=
   Nat.pos_of_ne_zero fun h ↦ I.2 (absNorm_eq_zero_iff.mp h)
 
-theorem summable_ideal_absNorm_neg_rpow {s : ℝ} (hs : 1 < s) :
+theorem summable_abs_norm_neg_rpow {s : ℝ} (hs : 1 < s) :
     Summable (fun I : {I : Ideal (𝓞 K) // I ≠ ⊥} ↦ (absNorm I.1 : ℝ) ^ (-s)) := by
   have hL := (lseriesSummable_ideal_count K (s := s) (by simpa using hs)).norm
   rw [← (Equiv.sigmaFiberEquiv fun I : {I : Ideal (𝓞 K) // I ≠ ⊥} ↦ absNorm I.1).summable_iff]
@@ -92,8 +92,8 @@ theorem summable_ideal_absNorm_neg_rpow {s : ℝ} (hs : 1 < s) :
 theorem dedekindZeta_eq_tsum_ideals {w : ℂ} (hw : 1 < w.re) :
     dedekindZeta K w = ∑' I : {I : Ideal (𝓞 K) // I ≠ ⊥}, (absNorm I.1 : ℂ) ^ (-w) := by
   have hsum : Summable (fun I : {I : Ideal (𝓞 K) // I ≠ ⊥} ↦ (absNorm I.1 : ℂ) ^ (-w)) := by
-    refine (summable_ideal_absNorm_neg_rpow K hw).of_norm_bounded fun I ↦ ?_
-    rw [Complex.norm_natCast_cpow_of_pos (fractional_ideal_abs_norm_pos K I), Complex.neg_re]
+    refine (summable_abs_norm_neg_rpow K hw).of_norm_bounded fun I ↦ ?_
+    rw [Complex.norm_natCast_cpow_of_pos (abs_norm_pos_of_ne_bot K I), Complex.neg_re]
   have h1 := ((Equiv.sigmaFiberEquiv fun I : {I : Ideal (𝓞 K) // I ≠ ⊥} ↦ absNorm I.1).hasSum_iff.mpr
     hsum.hasSum).sigma fun n ↦ (Summable.of_finite).hasSum
   rw [← h1.tsum_eq, dedekindZeta, LSeries]

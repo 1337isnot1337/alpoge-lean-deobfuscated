@@ -44,9 +44,9 @@ private theorem auxiliary_numerator_trivial_size_le (η : s.LineIndex) : (trivia
   · have hc : (trivialSize R).doubleCoverPoly.size (t.coordPoly3 (.inr v)) ≤ G^[3] b :=
       (trivialSize R).doubleCoverPoly.val_prod_le_add hG ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _))
         ((trivialSize R).doubleCoverPoly.scheme_sub_le_sum_pair hG (line_restriction_trivial_size_le hG hb t _) ((trivialSize R).polySize_C_le_iterate hG (trivialSize_le _)))
-    have hWitness : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.ratio_const_of_sq_eq v) ≤ G^[5] b :=
+    have hSizeLe : (trivialSize R).doubleCoverPoly.size (markedSetPolynomial t.ratio_const_of_sq_eq v) ≤ G^[5] b :=
       (trivialSize R).indexed_polynomial_size_le hG (hG.natCard_fin_le_iterate hb.branch.values) (fun _ => trivialSize_le _) v
-    exact hG.up ((trivialSize R).doubleCoverPoly.polySize_C_le_iterate hG ((trivialSize R).bounded_comp hG hWitness (hG.up hc (by norm_num))))
+    exact hG.up ((trivialSize R).doubleCoverPoly.polySize_C_le_iterate hG ((trivialSize R).bounded_comp hG hSizeLe (hG.up hc (by norm_num))))
       (by norm_num)
 
 end Degrees
@@ -54,31 +54,31 @@ end Degrees
 namespace BoundedDatumFamily
 
 private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.PolynomialSizeBound b) (V : BoundedDatumFamily s d Ω)
-    (t : ChartBranchData s V.coefficientRing) (hGAux : ∀ c o, (t.equation2 c).map (mapRingHom (V.value2 o)) = (V.C o).G c)
+    (t : ChartBranchData s V.coefficientRing) (hMapEq66 : ∀ c o, (t.equation2 c).map (mapRingHom (V.value2 o)) = (V.C o).G c)
     (hπ : ∀ o, (BranchSetup.branchPolynomial t.branch).map (V.value2 o) = (V.C o).π)
-    (hSumBound : BranchSetup.BranchParameterConditions t.branch t.core) (η : s.LineIndex) :
+    (hBranch10 : BranchSetup.BranchParameterConditions t.branch t.core) (η : s.LineIndex) :
     ∃ (U : V.coefficientRing[X][Y]) (D : V.coefficientRing[X]), (∀ o, D.map (V.value2 o) ≠ 0) ∧ t.equation2 (s.lineChart η) ∣
       U * (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))) -
         Polynomial.C (D.comp (t.coordPoly3 η)) ∧
       (trivialSize _).importedPlaneHeightTheorem.size U ≤ (jump2 G)^[64] b ∧ D.natDegree ≤ (jump2 G)^[64] b := by
   have hH : Good (jump2 G) := hG.jump_iterate_step_bounded 1
-  have hNonneg6 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
+  have hSizeBound44 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
   have hρ : t.lineScale η * t.inverseOffset η = 1 := by
     rcases η with c | v
     · simp [ChartBranchData.lineScale, ChartBranchData.inverseOffset]
-    · exact hSumBound.inverse _ _ v.2.1.symm
+    · exact hBranch10.inverse _ _ v.2.1.symm
   have hn : 0 < s.σ.chartDegree2 := lt_of_lt_of_le (by norm_num) s.σ.eight_le_chartDegree
-  have hNonzero : ∀ o, aevalAeval ((V.C o).chartX3 (s.lineChart η)) ((V.C o).chartY3 (s.lineChart η))
+  have hAevalEta : ∀ o, aevalAeval ((V.C o).chartX3 (s.lineChart η)) ((V.C o).chartY3 (s.lineChart η))
       ((derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))).map
         (mapRingHom (V.value2 o))) ≠ 0 := fun o => by
     have hP := ((V.C o).localCharts (s.lineChart η)).ne_zero_of_ne_zero.2.1
-    rw [Polynomial.map_mul, Polynomial.map_pow, ← derivative_map, hGAux, map_mul, map_pow, Polynomial.map_C,
+    rw [Polynomial.map_mul, Polynomial.map_pow, ← derivative_map, hMapEq66, map_mul, map_pow, Polynomial.map_C,
       aevalAeval_C]
     refine mul_ne_zero (pow_ne_zero _ hP) ?_
     rcases η with c | v
     · simp [ChartBranchData.linePolynomial2]
-    · have hLineMapEq : (t.linePolynomial2 (.inr v)).map (V.value2 o) = (V.C o).π := hπ o
-      rw [coe_mapRingHom, ← derivative_map, hLineMapEq]
+    · have hPiMap : (t.linePolynomial2 (.inr v)).map (V.value2 o) = (V.C o).π := hπ o
+      rw [coe_mapRingHom, ← derivative_map, hPiMap]
       intro h0
       have hd : ((V.C o).π).natDegree = s.β.d := le_antisymm (V.C o).monic.2
         (le_natDegree_of_ne_zero (by rw [(V.C o).monic.1]; exact one_ne_zero))
@@ -89,15 +89,15 @@ private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.Polyn
       omega
   have hE : (trivialSize _).importedPlaneHeightTheorem.size
       (derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))) ≤ (jump2 G)^[14] b :=
-    (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH (derivative_pow_trivial_size_le hH hNonneg6 t _)
-      (hH.up ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).size_derivative_le_iterate hH (line_restriction_trivial_size_le hH hNonneg6 t η)))
+    (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH (derivative_pow_trivial_size_le hH hSizeBound44 t _)
+      (hH.up ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).size_derivative_le_iterate hH (line_restriction_trivial_size_le hH hSizeBound44 t η)))
         (by norm_num))
-  obtain ⟨U, D, hU, hSumBound7, hdvd, hD⟩ := (trivialSize _).exists_coordinate_denominator2 hH (c := t.lineOffset η) hn (s.line_degree_pos η)
-    (t.equation_monic_of_degree _) (t.restrict_to_line_monic_of_degree η) hρ (hH.up (hNonneg6.model.plane_degree_le_iterate hH) (by norm_num))
-    (hH.up (hNonneg6.lineDegree_le_iterate hH η) (by norm_num)) (hH.up (equation_trivial_size_le hH hNonneg6 t _) (by norm_num)) hE
-    (hH.up (line_restriction_trivial_size_le hH hNonneg6 t η) (by norm_num)) (trivialSize_le _) (trivialSize_le _) (trivialSize_le _)
-  exact ⟨U, D, fun o => hD _ _ (V.value2 o) _ _ (by rw [hGAux]; exact ((V.C o).localCharts _).plane_model) (hNonzero o), hdvd,
-    hU, (trivialSize_poly_eq_natDegree D).symm.trans_le hSumBound7⟩
+  obtain ⟨U, D, hU, hDDegree, hdvd, hD⟩ := (trivialSize _).exists_coordinate_denominator2 hH (c := t.lineOffset η) hn (s.line_degree_pos η)
+    (t.equation_monic_of_degree _) (t.restrict_to_line_monic_of_degree η) hρ (hH.up (hSizeBound44.model.plane_degree_le_iterate hH) (by norm_num))
+    (hH.up (hSizeBound44.lineDegree_le_iterate hH η) (by norm_num)) (hH.up (equation_trivial_size_le hH hSizeBound44 t _) (by norm_num)) hE
+    (hH.up (line_restriction_trivial_size_le hH hSizeBound44 t η) (by norm_num)) (trivialSize_le _) (trivialSize_le _) (trivialSize_le _)
+  exact ⟨U, D, fun o => hD _ _ (V.value2 o) _ _ (by rw [hMapEq66]; exact ((V.C o).localCharts _).plane_model) (hAevalEta o), hdvd,
+    hU, (trivialSize_poly_eq_natDegree D).symm.trans_le hDDegree⟩
 
 end BoundedDatumFamily
 
@@ -108,10 +108,10 @@ theorem ReducedBasisFamily.exists_bounded_chart_branch_data (hG : Good G) (hs : 
       ∀ o, (t.filtrationRingMap (V.value2 o)).PolynomialSizeBound (trivialSize _) (jump2^[2] G b) := by
   classical
   have hH : Good (jump2 G) := hG.jump_iterate_step_bounded 1
-  have hNonneg6 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
-  obtain ⟨x, y, HasCompatibleGaloisLift, w, W, hKey5, hSecondAux8, hLAux4, hGAux, hπ, hVal2, hw0, hFrame, hValid3, hOutsideRange2⟩ := V.exists_common_chart_branch_parameters hs
-  let t₀ : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33, 0, 0, 0, 0⟩
-  choose Uc D hD hUc hEta8 hDs using BoundedDatumFamily.exists_bounded_derivative_multiplier hG hb V.toBoundedDatumFamily t₀ hGAux hπ hSecondAux8
+  have hSizeBound44 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
+  obtain ⟨x, y, hGaloisLift, w, W, hKey, hSecondAux, hLAux, hMapEq66, hπ, hSignBit, hw0, hFrame, hValid, hOutsideRange⟩ := V.exists_common_chart_branch_parameters hs
+  let t₀ : ChartBranchData s V.coefficientRing := ⟨x, y, hGaloisLift, U, invU, q, scale33, 0, 0, 0, 0⟩
+  choose Uc D hD hUc hEta8 hDs using BoundedDatumFamily.exists_bounded_derivative_multiplier hG hb V.toBoundedDatumFamily t₀ hMapEq66 hπ hSecondAux
   choose l hl hln using fun η => heightControlledRing.exists_mulCoeffOne_companion (D η) (hD η)
   have key : ∀ η, t₀.equation2 (s.lineChart η) ∣
       (Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η * Uc η) *
@@ -120,33 +120,33 @@ theorem ReducedBasisFamily.exists_bounded_chart_branch_data (hG : Good G) (hs : 
     have := (hUc η).mul_left (Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η)
     convert this using 1
     ring
-  let t : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33,
+  let t : ChartBranchData s V.coefficientRing := ⟨x, y, hGaloisLift, U, invU, q, scale33,
     fun η => Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η * Uc η, D, l, fun η => (D η).natDegree⟩
-  have hSmooth : t.Valid2 := ⟨hKey5, hSecondAux8, hLAux4, hU, hq, hl, key⟩
-  have hKappaBound : ∀ η, (trivialSize V.coefficientRing).importedPlaneHeightTheorem.size (t.numer3 η) ≤ (jump2 G)^[66] b := fun η =>
+  have hDataValid : t.Valid2 := ⟨hKey, hSecondAux, hLAux, hU, hq, hl, key⟩
+  have hSizeBound : ∀ η, (trivialSize V.coefficientRing).importedPlaneHeightTheorem.size (t.numer3 η) ≤ (jump2 G)^[66] b := fun η =>
     (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH
       ((trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).polySize_C_le_iterate hH (trivialSize_le _)))
-        (hH.up (auxiliary_numerator_trivial_size_le hH hNonneg6 t₀ η) (by norm_num)))
+        (hH.up (auxiliary_numerator_trivial_size_le hH hSizeBound44 t₀ η) (by norm_num)))
       (hH.up (hEta8 η) (by norm_num))
   have hj : ∀ {n : ℕ}, n ≤ (jump2 G)^[66] b → n ≤ jump2^[2] G b := fun h => hG.le_next_jump_of_billion_iterates (k := 1) (by norm_num) h
-  have hDiffAux2 : ∀ η, (D η).natDegree ≤ (jump2 G)^[66] b := fun η => hH.up (hDs η) (by norm_num)
-  refine ⟨t, rfl, rfl, rfl, rfl, fun o => ⟨hSmooth.map (V.value2 o), fun c => ?_, ?_, ?_, fun c i => ?_,
+  have hDegBound : ∀ η, (D η).natDegree ≤ (jump2 G)^[66] b := fun η => hH.up (hDs η) (by norm_num)
+  refine ⟨t, rfl, rfl, rfl, rfl, fun o => ⟨hDataValid.map (V.value2 o), fun c => ?_, ?_, ?_, fun c i => ?_,
     ⟨w o, hw0 o, fun c c' j => ?_⟩⟩, fun o => ⟨fun _ => trivialSize_le _, fun _ => trivialSize_le _,
       fun _ _ _ => trivialSize_le _, trivialSize_le _, trivialSize_le _, trivialSize_le _, trivialSize_le _,
-      fun η => hj ((trivialSize_bivariate_map_le (trivialSize V.coefficientRing) _ _).trans (hKappaBound η)),
-      fun η => hj ((trivialSize_poly_map_le (trivialSize V.coefficientRing) _ _).trans ((trivialSize_poly_eq_natDegree _).trans_le (hDiffAux2 η))),
+      fun η => hj ((trivialSize_bivariate_map_le (trivialSize V.coefficientRing) _ _).trans (hSizeBound η)),
+      fun η => hj ((trivialSize_poly_map_le (trivialSize V.coefficientRing) _ _).trans ((trivialSize_poly_eq_natDegree _).trans_le (hDegBound η))),
       fun η => hj ((trivialSize_poly_map_le (trivialSize V.coefficientRing) _ _).trans
-        ((trivialSize_poly_eq_natDegree _).trans_le ((hln η).trans (hDiffAux2 η)))),
-      fun η => hj (hDiffAux2 η)⟩⟩
-  · exact (ChartBranchData.equation_map _ _ c).trans (hGAux c o)
+        ((trivialSize_poly_eq_natDegree _).trans_le ((hln η).trans (hDegBound η)))),
+      fun η => hj (hDegBound η)⟩⟩
+  · exact (ChartBranchData.equation_map _ _ c).trans (hMapEq66 c o)
   · exact (BranchSetup.branchPolynomial_map _ _).trans (hπ o)
-  · exact funext fun i => hVal2 o i
-  · have h := hOutsideRange2 o c (s.basis i) fun ⟨l, hl⟩ => hs.ne l i hl
+  · exact funext fun i => hSignBit o i
+  · have h := hOutsideRange o c (s.basis i) fun ⟨l, hl⟩ => hs.ne l i hl
     rw [s.basisWeight, hFrame] at h
     rw [ChartBranchData.coordinate_numerator_map]
     exact h
-  · have h := hOutsideRange2 o c (s.σ.s c' j) fun ⟨l, hl⟩ => hs.remove_basic_tensor.ne c' j l hl
-    rw [s.σ.sectionWeight, hValid3] at h
+  · have h := hOutsideRange o c (s.σ.s c' j) fun ⟨l, hl⟩ => hs.remove_basic_tensor.ne c' j l hl
+    rw [s.σ.sectionWeight, hValid] at h
     rw [ChartBranchData.coordinate_numerator_map]
     exact h
 

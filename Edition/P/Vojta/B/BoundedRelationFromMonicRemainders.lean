@@ -73,7 +73,7 @@ theorem succ_pow_mul_four_le_base_bound (g : ℕ) : (g + 1) ^ (4 * g) * 4 ≤ mo
           ((show 4 ≤ 4 * (g + 1) by omega).trans (Nat.le_self_pow (by norm_num) _))
     _ = (4 * (g + 1)) ^ (4 * g + 4) := by rw [← pow_add]
 
-theorem twice_constraint_count_lt_monomial_count {n m g : ℕ} (hnm : n < m) (hProductBound3 : m ≤ g) :
+theorem twice_constraint_count_lt_monomial_count {n m g : ℕ} (hnm : n < m) (hmLe22 : m ≤ g) :
     2 * (g + 1) ^ m * (g * (g * monomialDegreeBound g + (g * g + 1) * monomialDegreeBound g) + 1) ^ n <
       (monomialDegreeBound g + 1) ^ m := by
   have h4 := succ_pow_mul_four_le_base_bound g
@@ -98,7 +98,7 @@ theorem twice_constraint_count_lt_monomial_count {n m g : ℕ} (hnm : n < m) (hP
     _ = D ^ (k + 1) := by ring
     _ ≤ (D + 1) ^ (k + 1) := Nat.pow_le_pow_left (by omega) _
 
-theorem coeff_bound_le_two_pow_exceptional_bound {m g : ℕ} (hProductBound3 : m ≤ g) :
+theorem coeff_bound_le_two_pow_exceptional_bound {m g : ℕ} (hmLe22 : m ≤ g) :
     (monomialDegreeBound g + 1) ^ m * ((monomialDegreeBound g + 1) ^ m *
       2 ^ (g * (g * monomialDegreeBound g + (g * g + 1) * monomialDegreeBound g))) ≤ 2 ^ exceptionalRelationBound g := by
   have hc := cubic_le_base_bound g
@@ -107,7 +107,7 @@ theorem coeff_bound_le_two_pow_exceptional_bound {m g : ℕ} (hProductBound3 : m
   have h1 : (D + 1) ^ m ≤ 2 ^ (D * g) :=
     calc (D + 1) ^ m ≤ (2 ^ D) ^ m := Nat.pow_le_pow_left Nat.lt_two_pow_self m
       _ = 2 ^ (D * m) := by rw [← pow_mul]
-      _ ≤ 2 ^ (D * g) := Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left D hProductBound3)
+      _ ≤ 2 ^ (D * g) := Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left D hmLe22)
   have h2 : D * g + (D * g + g * (g * D + (g * g + 1) * D)) ≤ D * D := by
     have e : D * g + (D * g + g * (g * D + (g * g + 1) * D)) = D * (g * g * g + g * g + 3 * g) := by ring
     rw [e]
@@ -160,7 +160,7 @@ end ExceptionalOfMonicRelations
 
 open ExceptionalOfMonicRelations in
 theorem bounded_dependence_holds : ExceptionalOfMonicRelations := by
-  intro hMod hUniformBound4 σ κ K _ _ _ g y z a W hSigmaKappa hMapEq4 ha hW hz
+  intro hMod hUniformBound σ κ K _ _ _ g y z a W hWProp hZProp ha hW hz
   classical
   set D := monomialDegreeBound g
   set s := g * (g * D + (g * g + 1) * D)
@@ -175,41 +175,41 @@ theorem bounded_dependence_holds : ExceptionalOfMonicRelations := by
       · calc (D - α l) * g ≤ D * g := Nat.mul_le_mul_right g (Nat.sub_le _ _)
           _ = g * D := mul_comm _ _
       · exact Nat.mul_le_mul_left _ hα
-    exact bounded_mono89 (Nat.mul_le_mul_right _ hMapEq4) (bounded_fintype_prod _ hf)
+    exact bounded_mono89 (Nat.mul_le_mul_right _ hZProp) (bounded_fintype_prod _ hf)
   have hcard : 2 * Fintype.card (κ → Fin (g + 1)) * (s + 1) ^ Fintype.card σ < Fintype.card (κ → Fin (D + 1)) := by
     simp only [Fintype.card_fun, Fintype.card_fin]
-    exact twice_constraint_count_lt_monomial_count hSigmaKappa hMapEq4
-  obtain ⟨ξ, hXiNeZero, hValLeOne8, hξ⟩ := hUniformBound4 (κ → Fin (D + 1)) (κ → Fin (g + 1)) σ s (scaledRemainderCoeff D g a W) hc hcard
+    exact twice_constraint_count_lt_monomial_count hWProp hZProp
+  obtain ⟨ξ, hXiNe, hXiBound, hξ⟩ := hUniformBound (κ → Fin (D + 1)) (κ → Fin (g + 1)) σ s (scaledRemainderCoeff D g a W) hc hcard
   refine ⟨∑ α, monomial (to_exp_poly α) (ξ α), ?_, ⟨?_, ?_⟩, ?_⟩
-  · obtain ⟨α₀, hα₀⟩ := Function.ne_iff.mp hXiNeZero
+  · obtain ⟨α₀, hα₀⟩ := Function.ne_iff.mp hXiNe
     intro h0
-    have hCoeffBound : (∑ α, monomial (to_exp_poly α) (ξ α)).coeff (to_exp_poly α₀) = ξ α₀ := by
+    have hCoeffEq : (∑ α, monomial (to_exp_poly α) (ξ α)).coeff (to_exp_poly α₀) = ξ α₀ := by
       rw [coeff_sum, Finset.sum_eq_single α₀]
       · simp
-      · intro α _ hNonzero
+      · intro α _ hAlphaNe
         rw [coeff_monomial]
-        exact ite_eq_right_iff.mpr fun h => absurd (toFinsupp_injective2 h) hNonzero
+        exact ite_eq_right_iff.mpr fun h => absurd (toFinsupp_injective2 h) hAlphaNe
       · intro h
         exact absurd (Finset.mem_univ _) h
-    rw [h0] at hCoeffBound
-    exact hα₀ (by simpa using hCoeffBound.symm)
+    rw [h0] at hCoeffEq
+    exact hα₀ (by simpa using hCoeffEq.symm)
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun α _ => ?_)
     refine (totalDegree_monomial_le _ _).trans ?_
     rw [Finsupp.sum_fintype _ _ fun _ => rfl]
     simp only [id_eq, toFinsupp_apply3]
     calc ∑ l, (α l : ℕ) ≤ ∑ _l : κ, D := Finset.sum_le_sum fun l _ => Nat.lt_succ_iff.mp (α l).isLt
       _ = Fintype.card κ * D := by simp
-      _ ≤ D * D := Nat.mul_le_mul_right D (hMapEq4.trans
+      _ ≤ D * D := Nat.mul_le_mul_right D (hZProp.trans
           (((by omega : g ≤ 3 * g).trans (Nat.le_add_left _ _)).trans (cubic_le_base_bound g)))
       _ = exceptionalRelationBound g := (outer_bound_eq_base_sq g).symm
   · show coeffNatAbsSum5 (∑ α, monomial (to_exp_poly α) (ξ α)) ≤ 2 ^ exceptionalRelationBound g
     calc coeffNatAbsSum5 (∑ α, monomial (to_exp_poly α) (ξ α)) ≤ ∑ α, coeffNatAbsSum5 (monomial (to_exp_poly α) (ξ α)) := coeff_l1_norm_sum_le _ _
       _ = ∑ α, (ξ α).natAbs := by simp only [coeff_l1_norm_monomial]
       _ ≤ ∑ _α : κ → Fin (D + 1), Fintype.card (κ → Fin (D + 1)) * 2 ^ s :=
-          Finset.sum_le_sum fun α _ => hValLeOne8 α
+          Finset.sum_le_sum fun α _ => hXiBound α
       _ = (D + 1) ^ Fintype.card κ * ((D + 1) ^ Fintype.card κ * 2 ^ s) := by
           simp [Fintype.card_fin]
-      _ ≤ 2 ^ exceptionalRelationBound g := coeff_bound_le_two_pow_exceptional_bound hMapEq4
+      _ ≤ 2 ^ exceptionalRelationBound g := coeff_bound_le_two_pow_exceptional_bound hZProp
   · have hP : (∏ l, aeval y (a l) ^ D) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun l _ => pow_ne_zero _ (ha l).2
     have key : (∏ l, aeval y (a l) ^ D) * aeval z (∑ α, monomial (to_exp_poly α) (ξ α)) = 0 := by
       calc (∏ l, aeval y (a l) ^ D) * aeval z (∑ α, monomial (to_exp_poly α) (ξ α))

@@ -46,7 +46,7 @@ theorem IsPrincipalPolarization.hasTraceDuality (hE : IsPrincipalPolarization j 
     (hS : GeneratedBySmallTrace j E t) :
     HasTraceDuality j (ExplicitArithmeticBounds.factorialPowerFactorial (t * t)) := fun φ => by
   obtain ⟨F, adjoint, norm⟩ := hE.exists_adjoint_embedding2
-  have homogeneousImage : F.GeneratedByShort (t * t) := fun a => by
+  have hSquare : F.GeneratedByShort (t * t) := fun a => by
     obtain ⟨n, n₀, hn⟩ := hS a a.2
     refine ⟨n, n₀,
       (AddSubgroup.mem_map_iff_mem (f := (endomorphismRing j).subtype.toAddMonoidHom)
@@ -58,7 +58,7 @@ theorem IsPrincipalPolarization.hasTraceDuality (hE : IsPrincipalPolarization j 
     exact_mod_cast hb.2.trans (Nat.cast_le.2 ((Nat.le_mul_self t).trans
       (Nat.le_self_pow two_ne_zero _)))
   obtain ⟨χ, hχ⟩ :=
-    homogeneousImage.exists_inner_eq_smul_functional2 (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) φ
+    hSquare.exists_inner_eq_smul_functional2 (by rw [finrank_euclideanSpace, Fintype.card_prod]; gcongr) φ
   refine ⟨F.adjoint χ, fun a => ?_⟩
   have inv : (E⁻¹)ᵀ = -E⁻¹ := by
     rw [transpose_nonsing_inv, hE.alternating]
@@ -105,7 +105,7 @@ private theorem HasTraceDuality.trace_duality_of_retract (H : HasTraceDuality j'
 
 private theorem IsPrincipalPolarization.isPolarizationForm_pullback {j' : Matrix κ κ ℝ} (hE : IsPrincipalPolarization j' E)
     {C D : Matrix κ κ ℤ} (k₀ : k ≠ 0)
-    (hDC2 : D * C = k • 1) (IsCurveDerivation : C * D = k • 1) (hC : C.map (↑) * j = j' * C.map (↑)) :
+    (hDC2 : D * C = k • 1) (hCD3 : C * D = k • 1) (hC : C.map (↑) * j = j' * C.map (↑)) :
     IsPolarizationForm j (Cᵀ * E * C) (k * k) := by
   refine ⟨?_, ?_, D * E⁻¹ * Dᵀ, ?_⟩
   · rw [transpose_mul, transpose_mul, transpose_transpose, hE.alternating, neg_mul, mul_neg,
@@ -120,7 +120,7 @@ private theorem IsPrincipalPolarization.isPolarizationForm_pullback {j' : Matrix
     rwa [conjTranspose_eq_transpose_of_trivial, ← mul_assoc, ← transpose_mul, ← hC, transpose_mul,
       ← transpose_map,
       mul_assoc, mul_assoc, ← map_intCast_mul7, ← map_intCast_mul7, ← mul_assoc] at this
-  · rw [mul_assoc Cᵀ, mul_assoc _ Dᵀ, ← mul_assoc Dᵀ, ← transpose_mul, IsCurveDerivation, transpose_smul,
+  · rw [mul_assoc Cᵀ, mul_assoc _ Dᵀ, ← mul_assoc Dᵀ, ← transpose_mul, hCD3, transpose_smul,
       transpose_one, smul_one_mul,
       mul_smul_comm, mul_assoc, nonsing_inv_mul_cancel_left _ _ hE.detIsUnit, hDC2, smul_smul]
 
@@ -128,13 +128,13 @@ theorem IsPeriodLatticeRetract2.hasTraceDuality {Λ : AddSubgroup (Fin g → ℂ
     (f : IsPeriodLatticeRetract2 Λ Ω)
     (p : IsComplexStructure P j) (hLatticeMem4 : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, z = P *ᵥ fun i => (m i : ℂ)) {j'}
     (p' : IsComplexStructure (periodMatrix Ω) j') (H : HasTraceDuality j' d) : HasTraceDuality j d := by
-  obtain ⟨-, N, Q, hNQ2, hQ, hN⟩ := f
-  obtain ⟨A, hA, lA2⟩ := p'.exists_intertwining_matrix p (T := Q) fun m =>
+  obtain ⟨-, N, Q, hQRel, hQ, hN⟩ := f
+  obtain ⟨A, hA, hAEq⟩ := p'.exists_intertwining_matrix p (T := Q) fun m =>
     ((hLatticeMem4 _).1 (hQ _ (mem_periodLattice_iff3.2 ⟨m, rfl⟩))).imp fun _ => Eq.symm
-  obtain ⟨B, hB, hBoundAux2⟩ :=
+  obtain ⟨B, hB, hBEq⟩ :=
     p.exists_intertwining_matrix p' (T := N) fun m => mem_periodLattice_iff3.1 ((hN _).1 ((hLatticeMem4 _).2 ⟨m, rfl⟩))
-  refine H.trace_duality_of_retract (p.mul_cast_injective ?_) lA2 hBoundAux2
-  rw [map_intCast_mul7, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hNQ2,
+  refine H.trace_duality_of_retract (p.mul_cast_injective ?_) hAEq hBEq
+  rw [map_intCast_mul7, ← Matrix.mul_assoc, hA, Matrix.mul_assoc, hB, ← Matrix.mul_assoc, hQRel,
     Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.one_mul, Matrix.mul_one]
 
 theorem IsIsogenousToPeriodLattice.exists_polarization {Λ : AddSubgroup (Fin g → ℂ)} (c : IsIsogenousToPeriodLattice Λ k)
@@ -142,17 +142,17 @@ theorem IsIsogenousToPeriodLattice.exists_polarization {Λ : AddSubgroup (Fin g 
     {P : Matrix (Fin g) (symplecticIndex g) ℂ} {j} (p : IsComplexStructure P j)
     (hLatticeMem4 : ∀ z, z ∈ Λ ↔ ∃ m : symplecticIndex g → ℤ, z = P *ᵥ fun i => (m i : ℂ)) :
       ∃ E, IsPolarizationForm j E (k * k) := by
-  obtain ⟨Ω, N, hOmegaPos, N₀, h₁, h₂⟩ := c
-  obtain ⟨j', p', pr⟩ := exists_principal_complexStructure hOmegaPos
+  obtain ⟨Ω, N, hW, N₀, h₁, h₂⟩ := c
+  obtain ⟨j', p', pr⟩ := exists_principal_complexStructure hW
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨C, hC, hDC⟩ := p.exists_intertwining_matrix p' (T := N⁻¹) fun m => mem_periodLattice_iff3.1 (h₁ _ ((hLatticeMem4 _).2
+  obtain ⟨C, hC, hCEq⟩ := p.exists_intertwining_matrix p' (T := N⁻¹) fun m => mem_periodLattice_iff3.1 (h₁ _ ((hLatticeMem4 _).2
     ⟨m, by rw [mulVec_mulVec, mul_nonsing_inv _ u, one_mulVec]⟩))
   obtain ⟨D, hD, -⟩ := p'.exists_intertwining_matrix p (T := k • N) fun m =>
     ((hLatticeMem4 _).1 (h₂ _ (mem_periodLattice_iff3.2 ⟨m, rfl⟩))).imp fun _ e =>
       e.symm.trans (smul_mulVec _ _ _).symm
   have c : (k • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = k • 1 :=
     (map_nsmul (Int.castRingHom ℂ).mapMatrix k 1).trans (by rw [map_one])
-  refine ⟨_, pr.isPolarizationForm_pullback (D := D) k₀ (p.mul_cast_injective ?_) (p'.mul_cast_injective ?_) hDC⟩
+  refine ⟨_, pr.isPolarizationForm_pullback (D := D) k₀ (p.mul_cast_injective ?_) (p'.mul_cast_injective ?_) hCEq⟩
   · rw [map_intCast_mul7, ← Matrix.mul_assoc, hD, Matrix.mul_assoc, hC, c, Matrix.smul_mul,
       mul_nonsing_inv_cancel_left _ _ u, Matrix.mul_smul, Matrix.mul_one]
   · rw [map_intCast_mul7, ← Matrix.mul_assoc, hC, Matrix.mul_assoc, hD, c, Matrix.smul_mul,

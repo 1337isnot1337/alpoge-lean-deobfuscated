@@ -84,7 +84,7 @@ theorem finitaryShear_apply_zero (a : A → (ℕ →₀ R)) (f : A → Module.Du
   simp [ha]
 
 theorem exists_disjoint_uniform_copy [DecidableEq A] (v : A → (ℕ →₀ R)) (ψ : A → Module.Dual R (ℕ →₀ R)) (c : A → ℕ)
-    (hc : Function.Injective c) (hc0 : ∀ k, c k ≠ 0) (hNz2 : ∀ k, v k 0 = 0)
+    (hc : Function.Injective c) (hc0 : ∀ k, c k ≠ 0) (hZeroAt : ∀ k, v k 0 = 0)
     (hPsiZero2 : ∀ j, ψ j (Finsupp.single 0 1) = 0) (hvc : ∀ j k, v j (c k) = 0)
     (hPsiC3 : ∀ j k, ψ j (Finsupp.single (c k) 1) = 0) (hd : ∀ j k, ψ j (v k) = if j = k then 1 else 0)
     (hfin : ∀ᶠ n in atTop, ∀ k, ψ k (Finsupp.single n 1) = 0) :
@@ -101,7 +101,7 @@ theorem exists_disjoint_uniform_copy [DecidableEq A] (v : A → (ℕ →₀ R)) 
   have hmul : ∀ x, (E₂ * E₁).1 x = E₂.1 (E₁.1 x) := fun x => rfl
   refine ⟨E₂ * E₁, fun x => ?_, ?_, fun k => ?_⟩
   · rw [hmul, finitaryShear_apply_zero _ _ _ _ (fun k => by simp [hc0 k]),
-      finitaryShear_apply_zero _ _ _ _ hNz2]
+      finitaryShear_apply_zero _ _ _ _ hZeroAt]
   · rw [hmul, finitaryShear_apply, finitaryShear_apply]
     simp [f, hPsiZero2, hc0]
   · rw [hmul, finitaryShear_apply, finitaryShear_apply]
@@ -148,7 +148,7 @@ theorem tagged_basis_transport : TaggedBasisTransport := by
   have hA' := TaggedBasisTransport.tagNode_pos_le_card A'
   have hTagNeCopy : ∀ j k, positiveIndex A j ≠ c k := fun j k => by
     obtain ⟨-, h⟩ := hA j; obtain ⟨h', -⟩ := hA k; simp only [c]; omega
-  have hcAux4 : ∀ β k, positiveIndex A' β ≠ c k := fun β k => by
+  have hAvoidsColors : ∀ β k, positiveIndex A' β ≠ c k := fun β k => by
     obtain ⟨-, h⟩ := hA' β; obtain ⟨h', -⟩ := hA k; simp only [c]; omega
   obtain ⟨S, hS0, hSDisjoint, hS⟩ := TaggedBasisTransport.exists_disjoint_uniform_copy (R := ZMod (p ^ (m + 1)))
     (fun k => Finsupp.single (positiveIndex A k) 1) (fun j => Finsupp.lapply (positiveIndex A j)) c hc
@@ -171,8 +171,8 @@ theorem tagged_basis_transport : TaggedBasisTransport := by
   obtain ⟨T, hTFixesZero, hTDisjoint, hT⟩ := TaggedBasisTransport.exists_disjoint_uniform_copy v ψ c hc
     (fun k => by obtain ⟨h, -⟩ := hA k; simp only [c]; omega) (fun k => hVZeroOffTags k 0 hOtherTagNeZero)
     (fun j => by simp [hψ, hOtherTagNeZero])
-    (fun j k => hVZeroOffTags j _ fun β => hcAux4 β k)
-    (fun j k => by simp [hψ, fun β => Ne.symm (hcAux4 β k)])
+    (fun j k => hVZeroOffTags j _ fun β => hAvoidsColors β k)
+    (fun j k => by simp [hψ, fun β => Ne.symm (hAvoidsColors β k)])
     (fun j k => by
       rw [hψ]
       simp only [hVAtTag, mul_comm (y j _)]

@@ -26,11 +26,11 @@ private lemma isFrame_smul (hG : GramExistenceAndDeterminantChange) (hC : ConeGe
     {V : Fin n → ComplexVec N} {c : ℂ} (hc : c ≠ 0) (h : C.IsFrame2 y (Fin.cons y V)) :
     C.IsFrame2 (c • y) (Fin.cons (c • y) (c • V)) := by
   obtain ⟨hy, htan, hli⟩ := h
-  have hFourK := ((hC N n C).2.2 y hy).1 c hc
+  have hCoordProp := ((hC N n C).2.2 y hy).1 c hc
   rw [fin_cons_smul_eq_smul_cons]
-  refine ⟨hFourK.1, fun a => ?_, ?_⟩
+  refine ⟨hCoordProp.1, fun a => ?_, ?_⟩
   · intro j
-    have := hFourK.2 _ (htan a) j
+    have := hCoordProp.2 _ (htan a) j
     simp only [Pi.smul_apply, dotProduct_smul, this, smul_zero]
   · have hg := ((hG N (n + 1)).1 (Fin.cons y V)).2.1
     have hg' := ((hG N (n + 1)).1 (c • (Fin.cons y V : Fin (n + 1) → ComplexVec N))).2.1
@@ -41,13 +41,13 @@ private lemma frame_invariants_smul (hG : GramExistenceAndDeterminantChange) (hF
     {φ : ComplexVec N → ℝ} (hφ : isScaleInvariantSmooth φ) {y : ComplexVec N} (hy : y ∈ C.periodPoints2) (V : Fin n → ComplexVec N)
     {c : ℂ} (hc : c ≠ 0) : frameInvariants C δ φ (c • y) (c • V) = frameInvariants C δ φ y V := by
   obtain ⟨b, hb⟩ := (hF N n C δ φ hφ).2.1
-  have hEvalEq6 := ((hb y hy).2 · |>.2.2 c 0 hc)
+  have hbProp := ((hb y hy).2 · |>.2.2 c 0 hc)
   have hNonneg57 := fun W : ComplexVec N => ((hG N 0).2 y hy.1).2 W |>.2.2.2 c 0 hc
   have hnc : 0 < ‖c‖ := norm_pos_iff.mpr hc
   have hny := sum_norm_sq_pos hy.1
   simp only [frameInvariants, Prod.mk.injEq]
   refine ⟨Finset.sum_congr rfl fun j _ => ?_, Finset.sum_congr rfl fun j _ => ?_, ?_, hφ.2 c y hc⟩
-  · simpa using hEvalEq6 (V j)
+  · simpa using hbProp (V j)
   · simpa using hNonneg57 (V j)
   · rw [fin_cons_smul_eq_smul_cons, block_min_gram_smul hG, sum_norm_sq_smul6]
     field_simp
@@ -57,27 +57,27 @@ private lemma continuousWithinAt_frame_invariants (hF : FormRepresentationInput)
     {φ : ComplexVec N → ℝ} (hφ : isScaleInvariantSmooth φ) {p : ComplexVec N × (Fin n → ComplexVec N)} (hp : p.1 ∈ C.periodPoints2) :
     ContinuousWithinAt (fun q : ComplexVec N × (Fin n → ComplexVec N) => frameInvariants C δ φ q.1 q.2)
       {q | q.1 ∈ C.periodPoints2} p := by
-  obtain ⟨⟨H, hHEstimate, hH⟩, -, -, -⟩ := hF N n C δ φ hφ
+  obtain ⟨⟨H, hHCont, hH⟩, -, -, -⟩ := hF N n C δ φ hφ
   have hy : p.1 ≠ 0 := hp.1
   simp only [frameInvariants]
   refine ContinuousWithinAt.prodMk ?_ (ContinuousWithinAt.prodMk ?_ (ContinuousWithinAt.prodMk ?_ ?_))
-  · have hBounds2 : ContinuousWithinAt (fun q : ComplexVec N × (Fin n → ComplexVec N) => (H q.1, q.2))
+  · have hPairContWithin : ContinuousWithinAt (fun q : ComplexVec N × (Fin n → ComplexVec N) => (H q.1, q.2))
         {q | q.1 ∈ C.periodPoints2} p :=
-      ((hHEstimate p.1 hp).comp continuousWithinAt_fst fun q hq => hq).prodMk continuousWithinAt_snd
+      ((hHCont p.1 hp).comp continuousWithinAt_fst fun q hq => hq).prodMk continuousWithinAt_snd
     have hout : Continuous fun m : (Fin N → Fin N → ℂ) × (Fin n → ComplexVec N) =>
         ∑ j, realQuadraticForm (Matrix.of m.1) (m.2 j) :=
       continuous_finsetSum _ fun j _ =>
         continuous_matrix_quadratic_form2.comp (continuous_fst.prodMk ((continuous_apply j).comp continuous_snd))
-    refine (hout.continuousAt.comp_continuousWithinAt hBounds2).congr (fun q hq => ?_) ?_
+    refine (hout.continuousAt.comp_continuousWithinAt hPairContWithin).congr (fun q hq => ?_) ?_
     · exact Finset.sum_congr rfl fun j _ => (hH q.1 hq).2 (q.2 j)
     · exact Finset.sum_congr rfl fun j _ => (hH p.1 hp).2 (p.2 j)
   · refine ContinuousAt.continuousWithinAt ?_
     refine tendsto_finsetSum _ fun j _ => ?_
-    have hNondeg : ContinuousAt (fun q : ComplexVec N × (Fin n → ComplexVec N) => (q.1, q.2 j)) p :=
+    have hProjCont : ContinuousAt (fun q : ComplexVec N × (Fin n → ComplexVec N) => (q.1, q.2 j)) p :=
       (continuous_fst.prodMk ((continuous_apply j).comp continuous_snd)).continuousAt
     have hj : ContinuousAt ((fun q : ComplexVec N × ComplexVec N => projectiveMetricSq q.1 q.2) ∘
         fun q : ComplexVec N × (Fin n → ComplexVec N) => (q.1, q.2 j)) p :=
-      ContinuousAt.comp (continuousAt_projective_form (V := p.2 j) hy) hNondeg
+      ContinuousAt.comp (continuousAt_projective_form (V := p.2 j) hy) hProjCont
     exact hj
   · refine ContinuousAt.continuousWithinAt ?_
     have hcons : Continuous fun q : ComplexVec N × (Fin n → ComplexVec N) =>
@@ -98,32 +98,32 @@ private lemma eventually_exists_nearby_frame (hG : GramExistenceAndDeterminantCh
     ∀ᶠ y in 𝓝 y₀, y ∈ C.periodPoints2 → ∃ V, C.IsFrame2 y (Fin.cons y V) ∧ frameInvariants C δ φ y V ∈ O := by
   have hy₀ : y₀ ∈ C.periodPoints2 := h₀.1
   obtain ⟨-, -, hConeAt⟩ := hC N n C.toCone
-  obtain ⟨-, -, -, hRecover, hcover⟩ := hConeAt y₀ hy₀
-  obtain ⟨χ, hχ, hInitial, hfr⟩ := hRecover V₀ h₀
-  obtain ⟨hChiNeZero, hTailNonneg⟩ := Fin.cons_injective2 hInitial
+  obtain ⟨-, -, -, hFrameExists, hcover⟩ := hConeAt y₀ hy₀
+  obtain ⟨χ, hχ, hInitial, hfr⟩ := hFrameExists V₀ h₀
+  obtain ⟨hHeadEq, hTailEq⟩ := Fin.cons_injective2 hInitial
   set g : ComplexVec n → ComplexVec N × (Fin n → ComplexVec N) := fun t => (χ t, fun j => fderiv ℂ χ t (restrictToVar j)) with hg
   have hg0 : g 0 = (y₀, V₀) := by
-    simp only [hg, hChiNeZero, Prod.mk.injEq, true_and]
-    exact hTailNonneg
+    simp only [hg, hHeadEq, Prod.mk.injEq, true_and]
+    exact hTailEq
   have hgt : Tendsto g (𝓝 0) (𝓝 (g 0)) := by
     refine hχ.continuousAt.prodMk (tendsto_pi_nhds.2 fun j => ?_)
     exact (hχ.fderiv.continuousAt.clm_apply continuousAt_const).tendsto
-  have hMain : Tendsto g (𝓝 0) (𝓝[{q | q.1 ∈ C.periodPoints2}] (y₀, V₀)) := by
+  have hgTendsto : Tendsto g (𝓝 0) (𝓝[{q | q.1 ∈ C.periodPoints2}] (y₀, V₀)) := by
     rw [← hg0]
     exact tendsto_nhdsWithin_iff.2 ⟨hgt, hfr.mono fun t ht => ht.1⟩
   have hmem : ∀ᶠ t in 𝓝 (0 : ComplexVec n), frameInvariants C δ φ (g t).1 (g t).2 ∈ O :=
-    ((continuousWithinAt_frame_invariants hF hφ (p := (y₀, V₀)) hy₀).tendsto.comp hMain) hO
+    ((continuousWithinAt_frame_invariants hF hφ (p := (y₀, V₀)) hy₀).tendsto.comp hgTendsto) hO
   have hW : {t | C.IsFrame2 (χ t) (chartFrame2 χ t) ∧ frameInvariants C δ φ (g t).1 (g t).2 ∈ O} ∈ 𝓝 0 :=
     hfr.and hmem
-  have hz := eventually_nhdsWithin_iff.1 (hcover χ 0 hχ hChiNeZero hfr _ hW)
+  have hz := eventually_nhdsWithin_iff.1 (hcover χ 0 hχ hHeadEq hfr _ hW)
   refine hz.mono fun z hz hzC => ?_
-  obtain ⟨t, ⟨htF, htMemO⟩, c, rfl⟩ := hz hzC
+  obtain ⟨t, ⟨htF, htMem⟩, c, rfl⟩ := hz hzC
   have hc : c ≠ 0 := by
     rintro rfl
     exact hzC.1 (zero_smul ℂ (χ t))
   refine ⟨c • fun j => fderiv ℂ χ t (restrictToVar j), isFrame_smul hG hC hc htF, ?_⟩
   rw [frame_invariants_smul hG hF hφ htF.1 _ hc]
-  exact htMemO
+  exact htMem
 
 private lemma triple_form_smul_direction (hF : FormRepresentationInput) {C : MetricCone3 N n} {δ : ℝ} {φ : ComplexVec N → ℝ}
     (hφ : isScaleInvariantSmooth φ) {y : ComplexVec N} (hy : y ∈ C.periodPoints2) (c : ℂ) (V : ComplexVec N) :
@@ -207,18 +207,18 @@ private lemma admissible_at_of_triple_form_neg (hG : GramExistenceAndDeterminant
   set Q := (|E| + 1) / P
   have hA : A * f = -(|K| + n + 1) := by
     simp only [A]; rw [div_mul_eq_mul_div, div_eq_iff (by linarith)]; ring
-  have hNonneg : 0 ≤ A := div_nonneg (by positivity) (by linarith)
+  have hANonneg : 0 ≤ A := div_nonneg (by positivity) (by linarith)
   have hQ : Q * P = |E| + 1 := by simp only [Q]; field_simp
   have hQNonneg : 0 ≤ Q := div_nonneg (by positivity) hP.le
   set s := A + Q
-  have hs0 : 0 ≤ s := add_nonneg hNonneg hQNonneg
-  have hMulEvalBound : K + s * f < n := by
+  have hs0 : 0 ≤ s := add_nonneg hANonneg hQNonneg
+  have hKLtN : K + s * f < n := by
     have : Q * f ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hQNonneg hneg.le
     have hK := le_abs_self K
-    have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     rw [add_mul]; linarith
   have hsP : E < s * P := by
-    have : 0 ≤ A * P := mul_nonneg hNonneg hP.le
+    have : 0 ≤ A * P := mul_nonneg hANonneg hP.le
     have hE := le_abs_self E
     rw [add_mul]; linarith
   set t : ℝ := Real.sqrt s
@@ -253,8 +253,8 @@ private lemma admissible_at_of_triple_form_neg (hG : GramExistenceAndDeterminant
     apply Real.sqrt_pos.mpr
     have : 0 < Q := div_pos (by positivity) hP
     linarith
-  have hDetAux : M.det ≠ 0 := by rw [hDet24]; exact mul_ne_zero (by exact_mod_cast htPos.ne') hj
-  obtain ⟨hli, hPos60⟩ := independent_and_gram_det_change_basis hG hFrame31.2.2 M hDetAux
+  have hDetNeZero : M.det ≠ 0 := by rw [hDet24]; exact mul_ne_zero (by exact_mod_cast htPos.ne') hj
+  obtain ⟨hli, hPos60⟩ := independent_and_gram_det_change_basis hG hFrame31.2.2 M hDetNeZero
   rw [hSumEq44] at hli hPos60
   refine ⟨W, ⟨hy, fun i => ?_, hli⟩, ?_, ?_⟩
   · refine Fin.cases ?_ (fun i' => ?_) i
@@ -262,12 +262,12 @@ private lemma admissible_at_of_triple_form_neg (hG : GramExistenceAndDeterminant
     · by_cases h : i' = j
       · subst h; simpa [W] using tangent_smul2 hV (t : ℂ)
       · simpa [W, h, B] using hFrame31.2.1 i'.succ
-  · have hUpdate : (fun i => C.tripleForm δ φ y (W i)) =
+  · have hFormUpdate : (fun i => C.tripleForm δ φ y (W i)) =
         Function.update (fun i => C.tripleForm δ φ y (V₀ i)) j (C.tripleForm δ φ y ((t : ℂ) • V)) := by
       funext i
       exact Function.apply_update (fun _ v => C.tripleForm δ φ y v) V₀ j _ i
     have hsum : ∑ i, C.tripleForm δ φ y (W i) = C.tripleForm δ φ y ((t : ℂ) • V) + K := by
-      rw [show ∑ i, C.tripleForm δ φ y (W i) = ∑ i, (fun i => C.tripleForm δ φ y (W i)) i from rfl, hUpdate,
+      rw [show ∑ i, C.tripleForm δ φ y (W i) = ∑ i, (fun i => C.tripleForm δ φ y (W i)) i from rfl, hFormUpdate,
         Finset.sum_update_of_mem (Finset.mem_univ j)]
     rw [hsum, triple_form_smul_direction hF hφ hy, Complex.norm_real, Real.norm_eq_abs, abs_of_pos htPos, htSq3]
     linarith
@@ -330,20 +330,20 @@ private lemma exists_uniform_frame_margin_near_compact (hG : GramExistenceAndDet
   · exact ⟨1, one_pos, by simp [nhdsSet_empty]⟩
   · rintro s t hst ⟨η, hη, ht⟩
     exact ⟨η, hη, ht.filter_mono (nhdsSet_mono hst)⟩
-  · rintro s t ⟨η, hη, hs⟩ ⟨η', hHalf, ht⟩
-    have hMin2 : 0 < min η η' := lt_min hη hHalf
-    refine ⟨min η η', hMin2, ?_⟩
+  · rintro s t ⟨η, hη, hs⟩ ⟨η', hEtaPos, ht⟩
+    have hMinPos : 0 < min η η' := lt_min hη hEtaPos
+    refine ⟨min η η', hMinPos, ?_⟩
     rw [nhdsSet_union, eventually_sup]
     constructor
     · filter_upwards [hs] with y hy hYMem
       obtain ⟨V, hV, hMemIff10⟩ := hy hYMem
-      exact ⟨V, hV, hmono _ _ hMin2 (min_le_left _ _) hMemIff10⟩
+      exact ⟨V, hV, hmono _ _ hMinPos (min_le_left _ _) hMemIff10⟩
     · filter_upwards [ht] with y hy hYMem
       obtain ⟨V, hV, hMemIff10⟩ := hy hYMem
-      exact ⟨V, hV, hmono _ _ hMin2 (min_le_right _ _) hMemIff10⟩
+      exact ⟨V, hV, hmono _ _ hMinPos (min_le_right _ _) hMemIff10⟩
   · intro x hx
-    obtain ⟨η, hη, V₀, hFrame31, hComapOver⟩ := h x hx
-    have hEventually54 := eventually_exists_nearby_frame hG hC hF hφ hFrame31 ((hO η).mem_nhds hComapOver)
+    obtain ⟨η, hη, V₀, hFrame31, hV0Mem⟩ := h x hx
+    have hEventually54 := eventually_exists_nearby_frame hG hC hF hφ hFrame31 ((hO η).mem_nhds hV0Mem)
     refine ⟨interior {y | y ∈ C.periodPoints2 → ∃ V, C.IsFrame2 y (Fin.cons y V) ∧ frameInvariants C δ φ y V ∈ O η},
       mem_nhdsWithin_of_mem_nhds (interior_mem_nhds.2 hEventually54), η, hη, ?_⟩
     exact Filter.mem_of_superset (isOpen_interior.mem_nhdsSet.2 subset_rfl) interior_subset
@@ -368,12 +368,12 @@ private lemma exists_uniform_frame_margin_of_unit (hG : GramExistenceAndDetermin
     rw [this, inv_pow, Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
   obtain ⟨V, hV, hMemIff10⟩ := hEventually54.self_of_nhdsSet (c • y) ⟨hSmulMem14, hnorm⟩ hSmulMem14
   have hc' : c⁻¹ ≠ 0 := inv_ne_zero hc
-  have hYY : c⁻¹ • c • y = y := by rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
+  have hInvSmulCancel : c⁻¹ • c • y = y := by rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
   refine ⟨c⁻¹ • V, ?_, ?_⟩
   · have := isFrame_smul hG hC hc' hV
-    rwa [hYY] at this
+    rwa [hInvSmulCancel] at this
   · have := frame_invariants_smul hG hF hφ hSmulMem14 V hc' (δ := δ)
-    rw [hYY] at this
+    rw [hInvSmulCancel] at this
     rwa [this]
 
 private lemma triple_form_const_eq_zero_weight (C : MetricCone3 N n) (δ a : ℝ) (y V : ComplexVec N) :
@@ -395,9 +395,9 @@ private lemma exists_admissible_const (hG : GramExistenceAndDeterminantChange) (
       obtain ⟨V, hV, hsum⟩ := exists_frame_zero_weight_sum_lt hG hC hF (δ := δ) hn hy
       have hPos60 : 0 < blockMinGram (Fin.cons y V : Fin (n + 1) → ComplexVec N) :=
         ((hG N (n + 1)).1 _).2.1.2 hV.2.2
-      have hDivBound : 0 < (frameInvariants C δ (fun _ => 0) y V).2.2.1 :=
+      have hThirdCompPos : 0 < (frameInvariants C δ (fun _ => 0) y V).2.2.1 :=
         div_pos hPos60 (pow_pos (sum_norm_sq_pos hy.1) _)
-      exact ⟨_, half_pos hDivBound, V, hV, hsum, half_lt_self hDivBound⟩)
+      exact ⟨_, half_pos hThirdCompPos, V, hV, hsum, half_lt_self hThirdCompPos⟩)
   refine ⟨-Real.log m, smooth_invariant_const _, fun y hy => ?_⟩
   obtain ⟨V, hV, hsum, hlt⟩ := hMargin2 y hy
   refine (pointwise_iff_frame_invariants hy).2 ⟨V, hV, ?_, ?_⟩

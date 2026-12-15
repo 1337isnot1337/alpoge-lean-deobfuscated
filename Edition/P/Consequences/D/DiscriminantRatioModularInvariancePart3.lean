@@ -26,11 +26,11 @@ private theorem discriminant_slash_SL2 (γ : SL(2, ℤ)) (τ : ℍ) :
   rw [ModularGroup.sl_moeb, h, zpow_ofNat]
   rfl
 
-private theorem discriminant_mobius (a b c d : ℤ) (hDetAux4 : a * d - b * c = 1) {v w : ℂ}
+private theorem discriminant_mobius (a b c d : ℤ) (hDet29 : a * d - b * c = 1) {v w : ℂ}
     (hw : 0 < w.im) (hWitness : v = ((a : ℂ) * w + b) / ((c : ℂ) * w + d)) :
     ModularForm.discriminant (ofComplex v) =
       ((c : ℂ) * w + d) ^ 12 * ModularForm.discriminant (ofComplex w) := by
-  let γ : SL(2, ℤ) := ⟨!![a, b; c, d], by simp [Matrix.det_fin_two_of, hDetAux4]⟩
+  let γ : SL(2, ℤ) := ⟨!![a, b; c, d], by simp [Matrix.det_fin_two_of, hDet29]⟩
   have hz : ofComplex w = ⟨w, hw⟩ := ofComplex_apply_of_im_pos hw
   have hγ : ofComplex v = γ • (⟨w, hw⟩ : ℍ) := by
     rw [← ofComplex_apply (γ • (⟨w, hw⟩ : ℍ)), coe_specialLinearGroup_apply, hWitness]
@@ -68,9 +68,9 @@ private theorem im_pos_add_div_prime (τ : ℍ) (r : ℕ) : 0 < (((τ : ℂ) + r
 private theorem coordinateRatio_T_invariant (ψ : ModMatrix p) (τ : ℍ) :
     scaledDiscriminantRatio (ModularGroup.T.1.map ((↑) : ℤ → ZMod p) * ψ) (ModularGroup.T • τ) =
       scaledDiscriminantRatio ψ τ := by
-  have hAux2 : (ModularGroup.T.1.map ((↑) : ℤ → ZMod p) * ψ) 1 0 = ψ 1 0 := by
+  have hEntry16 : (ModularGroup.T.1.map ((↑) : ℤ → ZMod p) * ψ) 1 0 = ψ 1 0 := by
     simp [ModularGroup.T, Matrix.mul_apply, Fin.sum_univ_two]
-  have hZeroAux : (ModularGroup.T.1.map ((↑) : ℤ → ZMod p) * ψ) 0 0 = ψ 0 0 + ψ 1 0 := by
+  have hEntryEq8 : (ModularGroup.T.1.map ((↑) : ℤ → ZMod p) * ψ) 0 0 = ψ 0 0 + ψ 1 0 := by
     simp [ModularGroup.T, Matrix.mul_apply, Fin.sum_univ_two]
   have hτ : ((ModularGroup.T • τ : ℍ) : ℂ) = τ + 1 := by
     rw [modular_T_smul, coe_vadd]
@@ -82,7 +82,7 @@ private theorem coordinateRatio_T_invariant (ψ : ModMatrix p) (τ : ℍ) :
   have h1 : (1 : Fin 2) ≠ 0 := by decide
   unfold scaledDiscriminantRatio discriminantTwist
   simp only [h1, ↓reduceIte]
-  rw [hAux2, hZeroAux, hτ, hΔ]
+  rw [hEntry16, hEntryEq8, hτ, hΔ]
   split_ifs with hy
   · have := discriminant_translate_int (p : ℤ) (im_pos_mul_prime (p := p) τ)
     rw [show (p : ℂ) * (τ + 1) = p * τ + ((p : ℤ) : ℂ) by push_cast; ring, this]
@@ -100,11 +100,11 @@ private theorem coordinateRatio_T_invariant (ψ : ModMatrix p) (τ : ℍ) :
 private theorem coordinateRatio_S_invariant (ψ : ModMatrix p) (hψ : ψ.det ≠ 0) (τ : ℍ) :
     scaledDiscriminantRatio (ModularGroup.S.1.map ((↑) : ℤ → ZMod p) * ψ) (ModularGroup.S • τ) =
       scaledDiscriminantRatio ψ τ := by
-  have hAux2 : (ModularGroup.S.1.map ((↑) : ℤ → ZMod p) * ψ) 1 0 = ψ 0 0 := by
+  have hEntry16 : (ModularGroup.S.1.map ((↑) : ℤ → ZMod p) * ψ) 1 0 = ψ 0 0 := by
     simp [ModularGroup.S, Matrix.mul_apply, Fin.sum_univ_two]
-  have hZeroAux : (ModularGroup.S.1.map ((↑) : ℤ → ZMod p) * ψ) 0 0 = -ψ 1 0 := by
+  have hEntryEq8 : (ModularGroup.S.1.map ((↑) : ℤ → ZMod p) * ψ) 0 0 = -ψ 1 0 := by
     simp [ModularGroup.S, Matrix.mul_apply, Fin.sum_univ_two]
-  have hTauNonneg : (τ : ℂ) ≠ 0 := τ.ne_zero
+  have hTauNeZero : (τ : ℂ) ≠ 0 := τ.ne_zero
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have hDiscNeZero := ModularForm.discriminant_ne_zero τ
   have hτ : ((ModularGroup.S • τ : ℍ) : ℂ) = -1 / τ := by
@@ -117,7 +117,7 @@ private theorem coordinateRatio_S_invariant (ψ : ModMatrix p) (hψ : ψ.det ≠
   have h1 : (1 : Fin 2) ≠ 0 := by decide
   unfold scaledDiscriminantRatio discriminantTwist
   simp only [h1, ↓reduceIte]
-  rw [hAux2, hZeroAux, hτ, hΔ]
+  rw [hEntry16, hEntryEq8, hτ, hΔ]
   by_cases hy : ψ 1 0 = 0
   · have hx : ψ 0 0 ≠ 0 := by
       intro hx
@@ -148,20 +148,20 @@ private theorem coordinateRatio_S_invariant (ψ : ModMatrix p) (hψ : ψ.det ≠
       obtain ⟨m, hm⟩ := (ZMod.natCast_eq_zero_iff _ _).1 hAB
       generalize (-(-ψ 1 0) / ψ 0 0).val = A at hm ⊢
       generalize (-ψ 0 0 / ψ 1 0).val = B at hm ⊢
-      have hMeas := congrArg (Nat.cast : ℕ → ℂ) hm
-      have hMoment2 := congrArg (Nat.cast : ℕ → ℤ) hm
-      push_cast at hMeas hMoment2
+      have hmComplex := congrArg (Nat.cast : ℕ → ℂ) hm
+      have hmInt := congrArg (Nat.cast : ℕ → ℤ) hm
+      push_cast at hmComplex hmInt
       have hden : ((p : ℤ) : ℂ) * (((τ : ℂ) + B) / p) + ((-(B : ℤ) : ℤ) : ℂ) = τ := by
         push_cast
         field_simp
         ring
-      rw [discriminant_mobius A (-m) p (-(B : ℤ)) (by linear_combination -hMoment2)
+      rw [discriminant_mobius A (-m) p (-(B : ℤ)) (by linear_combination -hmInt)
         (im_pos_add_div_prime (p := p) τ B) ?_, hden]
       · field_simp
       · rw [hden]
         push_cast
         field_simp
-        linear_combination -hMeas
+        linear_combination -hmComplex
 
 private theorem map_mul_zmod_SL2 (g h : SL(2, ℤ)) :
     (g * h).1.map ((↑) : ℤ → ZMod p) = g.1.map ((↑) : ℤ → ZMod p) * h.1.map ((↑) : ℤ → ZMod p) := by
@@ -188,10 +188,10 @@ theorem coordinateRatio_SL2_invariant {ψ : ModMatrix p} (hψ : ψ.det ≠ 0) (g
     | one => intro ψ _ τ; simp
     | mul x y _ _ hx hy =>
       intro ψ hψ τ
-      have hDetAux4 : (y.1.map ((↑) : ℤ → ZMod p) * ψ).det ≠ 0 := by
+      have hDet29 : (y.1.map ((↑) : ℤ → ZMod p) * ψ).det ≠ 0 := by
         rw [Matrix.det_mul, det_map_zmod_SL2, one_mul]
         exact hψ
-      rw [map_mul_zmod_SL2, mul_assoc, mul_smul, hx _ hDetAux4, hy _ hψ]
+      rw [map_mul_zmod_SL2, mul_assoc, mul_smul, hx _ hDet29, hy _ hψ]
     | inv x _ hx =>
       intro ψ hψ τ
       have h := hx (x⁻¹.1.map ((↑) : ℤ → ZMod p) * ψ)

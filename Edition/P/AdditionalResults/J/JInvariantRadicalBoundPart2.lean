@@ -22,11 +22,11 @@ private theorem finite_valuation_ne_one {x : F} (hx : x ≠ 0) :
   · intro v _ w _ h
     exact FinitePlace.mk_eq_iff.mp h
   · intro v hWitness h
-    have hValEq : projectiveVanishingOrder v x ≠ 0 := (vanishingOrder_ne_zero_iff v hx).mpr hWitness
+    have hOrderNeZero : projectiveVanishingOrder v x ≠ 0 := (vanishingOrder_ne_zero_iff v hx).mpr hWitness
     have h1 : (1 : ℝ) < Ideal.absNorm v.asIdeal := by
       exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
     simp only [finitePlace_eq_absNorm_zpow v hx] at h
-    exact (zpow_eq_one_iff_right₀ (by linarith) h1.ne').not.mpr (neg_ne_zero.mpr hValEq) h
+    exact (zpow_eq_one_iff_right₀ (by linarith) h1.ne').not.mpr (neg_ne_zero.mpr hOrderNeZero) h
 
 private theorem log_absNorm_nonneg2 (v : HeightOneSpectrum (𝓞 F)) :
     0 ≤ log (Ideal.absNorm v.asIdeal) := by
@@ -34,26 +34,26 @@ private theorem log_absNorm_nonneg2 (v : HeightOneSpectrum (𝓞 F)) :
   exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).le
 
 private theorem vanishingOrder_1728_eq_zero {v : HeightOneSpectrum (𝓞 F)} {n : ℕ} (h6 : 6 ∣ n)
-    (hNormV : (n : 𝓞 F) ∉ v.asIdeal) : projectiveVanishingOrder v (1728 : F) = 0 := by
-  have h := vanishingOrder_natCast_of_dvd_pow v hNormV (m := 1728) (k := 6)
+    (hNotMem94 : (n : 𝓞 F) ∉ v.asIdeal) : projectiveVanishingOrder v (1728 : F) = 0 := by
+  have h := vanishingOrder_natCast_of_dvd_pow v hNotMem94 (m := 1728) (k := 6)
     (Nat.dvd_trans (by norm_num) (pow_dvd_pow_of_dvd h6 6))
   exact_mod_cast h
 
 private theorem vanishingOrder_div_1728 {v : HeightOneSpectrum (𝓞 F)} {n : ℕ} (h6 : 6 ∣ n)
-    (hNormV : (n : 𝓞 F) ∉ v.asIdeal) {j : F} (hj0 : j ≠ 0) :
+    (hNotMem94 : (n : 𝓞 F) ∉ v.asIdeal) {j : F} (hj0 : j ≠ 0) :
     projectiveVanishingOrder v (j / 1728) = projectiveVanishingOrder v j := by
   have h := projectiveVanishingOrder_mul v (x := 1728) (y := j / 1728) (by norm_num) (div_ne_zero hj0 (by norm_num))
-  rwa [mul_div_cancel₀ _ (by norm_num : (1728 : F) ≠ 0), vanishingOrder_1728_eq_zero h6 hNormV, zero_add, eq_comm] at h
+  rwa [mul_div_cancel₀ _ (by norm_num : (1728 : F) ≠ 0), vanishingOrder_1728_eq_zero h6 hNotMem94, zero_add, eq_comm] at h
 
 private theorem vanishingOrder_div_1728_sub_one {v : HeightOneSpectrum (𝓞 F)} {n : ℕ} (h6 : 6 ∣ n)
-    (hNormV : (n : 𝓞 F) ∉ v.asIdeal) {j : F} (hj1 : j ≠ 1728) :
+    (hNotMem94 : (n : 𝓞 F) ∉ v.asIdeal) {j : F} (hj1 : j ≠ 1728) :
     projectiveVanishingOrder v (j / 1728 - 1) = projectiveVanishingOrder v (j - 1728) := by
   have hx1 : j / 1728 - 1 ≠ 0 := by
     intro h
     apply hj1
     linear_combination (1728 : F) * h
   have h := projectiveVanishingOrder_mul v (x := 1728) (y := j / 1728 - 1) (by norm_num) hx1
-  rw [vanishingOrder_1728_eq_zero h6 hNormV, zero_add] at h
+  rw [vanishingOrder_1728_eq_zero h6 hNotMem94, zero_add] at h
   rw [← h]
   congr 1
   field_simp
@@ -88,29 +88,29 @@ private theorem log_absNorm_le_vanishing_orders {j : F} (hj0 : j ≠ 0) (hj1 : j
     (fun w _ => log_absNorm_nonneg2 (F := F) w) v
   have hP := Set.indicator_nonneg (s := boundedPolePlaces n M j)
     (fun w _ => log_absNorm_nonneg2 (F := F) w) v
-  have hnNonneg := h0 (projectiveVanishingOrder v (n : F))
+  have hNNonneg := h0 (projectiveVanishingOrder v (n : F))
   have ha0 := h0 (projectiveVanishingOrder v (j / 1728))
-  have hNonneg6 := h0 (projectiveVanishingOrder v (j / 1728 - 1))
+  have hJSubNonneg := h0 (projectiveVanishingOrder v (j / 1728 - 1))
   have hc0 := h0 (-projectiveVanishingOrder v (j / 1728))
-  have haLower2 := mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 3) ha0
-  have hb2 := mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) hNonneg6
+  have hThirdNonneg := mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 3) ha0
+  have hb2 := mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) hJSubNonneg
   have hcM := mul_nonneg (one_div_nonneg.mpr hM'.le) hc0
-  by_cases hNormV : (n : 𝓞 F) ∈ v.asIdeal
-  · have h1 := one_le_vanishingOrder_natCast v hn hNormV
+  by_cases hNotMem94 : (n : 𝓞 F) ∈ v.asIdeal
+  · have h1 := one_le_vanishingOrder_natCast v hn hNotMem94
     have h2 : L ≤ ((max (projectiveVanishingOrder v (n : F)) 0 : ℤ) : ℝ) * L := by
       rw [max_eq_left (by omega)]
       have : (1 : ℝ) ≤ projectiveVanishingOrder v (n : F) := by exact_mod_cast h1
       nlinarith
     linarith
-  have hajNe := vanishingOrder_div_1728 h6 hNormV hj0
-  have hJ6 := vanishingOrder_div_1728_sub_one h6 hNormV hj1
+  have hOrdDiv1728 := vanishingOrder_div_1728 h6 hNotMem94 hj0
+  have hOrdDiv1728SubOne := vanishingOrder_div_1728_sub_one h6 hNotMem94 hj1
   have hab : projectiveVanishingOrder v (j / 1728) ≠ 0 ∨ projectiveVanishingOrder v (j / 1728 - 1) ≠ 0 := by
     rcases hWitness with hWitness | hWitness
     · exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mpr hWitness)
     · exact Or.inr ((vanishingOrder_ne_zero_iff v hx1).mpr hWitness)
   rcases lt_trichotomy (projectiveVanishingOrder v (j / 1728)) 0 with ha | ha | ha
-  · by_cases hOff2 : -projectiveVanishingOrder v (j / 1728) < M
-    · have hmem : v ∈ boundedPolePlaces n M j := ⟨hNormV, by rw [← hajNe]; omega, by rw [← hajNe]; exact hOff2⟩
+  · by_cases hNegOrdLt : -projectiveVanishingOrder v (j / 1728) < M
+    · have hmem : v ∈ boundedPolePlaces n M j := ⟨hNotMem94, by rw [← hOrdDiv1728]; omega, by rw [← hOrdDiv1728]; exact hNegOrdLt⟩
       rw [Set.indicator_of_mem hmem] at hP ⊢
       linarith
     · have key : L ≤ 1 / M * (((max (-projectiveVanishingOrder v (j / 1728)) 0 : ℤ) : ℝ) * L) := by
@@ -122,7 +122,7 @@ private theorem log_absNorm_le_vanishing_orders {j : F} (hj0 : j ≠ 0) (hj1 : j
     have hb1 : 0 < projectiveVanishingOrder v (j / 1728 - 1) :=
       lt_of_le_of_ne (vanishingOrder_sub_one_nonneg v ha.ge) (Ne.symm hb)
     by_cases hb2' : projectiveVanishingOrder v (j / 1728 - 1) = 1
-    · have hmem : v ∈ smallZeroPlaces n j := ⟨hNormV, Or.inr (Or.inr (by rw [← hJ6]; exact hb2'))⟩
+    · have hmem : v ∈ smallZeroPlaces n j := ⟨hNotMem94, Or.inr (Or.inr (by rw [← hOrdDiv1728SubOne]; exact hb2'))⟩
       rw [Set.indicator_of_mem hmem] at hE ⊢
       linarith
     · have key : L ≤ 1 / 2 * (((max (projectiveVanishingOrder v (j / 1728 - 1)) 0 : ℤ) : ℝ) * L) := by
@@ -130,10 +130,10 @@ private theorem log_absNorm_le_vanishing_orders {j : F} (hj0 : j ≠ 0) (hj1 : j
         rw [max_eq_left (by omega)]
         exact_mod_cast (by omega : (2 : ℤ) ≤ projectiveVanishingOrder v (j / 1728 - 1))
       linarith
-  · by_cases haAux6 : projectiveVanishingOrder v (j / 1728) ≤ 2
+  · by_cases hOrdLeTwo : projectiveVanishingOrder v (j / 1728) ≤ 2
     · have hmem : v ∈ smallZeroPlaces n j := by
-        refine ⟨hNormV, ?_⟩
-        rw [← hajNe]
+        refine ⟨hNotMem94, ?_⟩
+        rw [← hOrdDiv1728]
         omega
       rw [Set.indicator_of_mem hmem] at hE ⊢
       linarith
@@ -163,11 +163,11 @@ theorem logRadical_j_div_1728_le {j : F} (hj0 : j ≠ 0) (hj1 : j ≠ 1728) {n M
       fun v hWitness => hWitness
   set T := hS.toFinset
   have hST : S = (T : Set _) := hS.coe_toFinset.symm
-  have hRadicalLe2 : logarithmicRadical2 x = (∑ v ∈ T, L v) / finrank ℚ F := by
+  have hHeightSum : logarithmicRadical2 x = (∑ v ∈ T, L v) / finrank ℚ F := by
     unfold logarithmicRadical2
     congr 1
     exact finsum_mem_eq_finite_toFinset_sum L hS
-  have hPowProd : ∀ E : Set (HeightOneSpectrum (𝓞 F)), E ⊆ S →
+  have hSubset : ∀ E : Set (HeightOneSpectrum (𝓞 F)), E ⊆ S →
       normalizedLogNormSum3 E = (∑ v ∈ T, E.indicator L v) / finrank ℚ F := by
     intro E hE
     unfold normalizedLogNormSum3
@@ -175,18 +175,18 @@ theorem logRadical_j_div_1728_le {j : F} (hj0 : j ≠ 0) (hj1 : j ≠ 1728) {n M
     rw [finsum_mem_def]
     apply finsum_eq_sum_of_support_subset
     exact (Set.support_indicator_subset).trans (hST ▸ hE)
-  have hES : smallZeroPlaces n j ⊆ S := by
-    rintro v ⟨hNormV, hWitness⟩
-    have hajNe := vanishingOrder_div_1728 h6 hNormV hj0
-    have hJ6 := vanishingOrder_div_1728_sub_one h6 hNormV hj1
+  have hSubsetS : smallZeroPlaces n j ⊆ S := by
+    rintro v ⟨hNotMem94, hWitness⟩
+    have hOrdDiv1728 := vanishingOrder_div_1728 h6 hNotMem94 hj0
+    have hOrdDiv1728SubOne := vanishingOrder_div_1728_sub_one h6 hNotMem94 hj1
     rcases hWitness with hWitness | hWitness | hWitness
-    · exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hajNe, hWitness]; norm_num))
-    · exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hajNe, hWitness]; norm_num))
-    · exact Or.inr ((vanishingOrder_ne_zero_iff v hx1).mp (by rw [hJ6, hWitness]; norm_num))
-  have hPIn : boundedPolePlaces n M j ⊆ S := by
-    rintro v ⟨hNormV, hWitness, -⟩
-    have hajNe := vanishingOrder_div_1728 h6 hNormV hj0
-    exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hajNe]; omega))
+    · exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hOrdDiv1728, hWitness]; norm_num))
+    · exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hOrdDiv1728, hWitness]; norm_num))
+    · exact Or.inr ((vanishingOrder_ne_zero_iff v hx1).mp (by rw [hOrdDiv1728SubOne, hWitness]; norm_num))
+  have hSubsetSM : boundedPolePlaces n M j ⊆ S := by
+    rintro v ⟨hNotMem94, hWitness, -⟩
+    have hOrdDiv1728 := vanishingOrder_div_1728 h6 hNotMem94 hj0
+    exact Or.inl ((vanishingOrder_ne_zero_iff v hx0).mp (by rw [hOrdDiv1728]; omega))
   have hsum : ∑ v ∈ T, L v ≤
       ∑ v ∈ T, ((max (projectiveVanishingOrder v (n : F)) 0 : ℤ) : ℝ) * L v +
       ∑ v ∈ T, (smallZeroPlaces n j).indicator L v +
@@ -210,31 +210,31 @@ theorem logRadical_j_div_1728_le {j : F} (hj0 : j ≠ 0) (hj1 : j ≠ 1728) {n M
   have h4 : ∑ v ∈ T, ((max (-projectiveVanishingOrder v x) 0 : ℤ) : ℝ) * L v ≤ finrank ℚ F * ht x := by
     rw [ht, mul_div_cancel₀ _ hd.ne']
     exact sum_pole_orders_le_logHeight hx0 T
-  have hFour2 := mul_le_mul_of_nonneg_left h4 (one_div_nonneg.mpr hM'.le)
+  have hMulLe := mul_le_mul_of_nonneg_left h4 (one_div_nonneg.mpr hM'.le)
   have hE : ∑ v ∈ T, (smallZeroPlaces n j).indicator L v =
       normalizedLogNormSum3 (smallZeroPlaces n j) * finrank ℚ F := by
-    rw [hPowProd _ hES, div_mul_cancel₀ _ hd.ne']
+    rw [hSubset _ hSubsetS, div_mul_cancel₀ _ hd.ne']
   have hP : ∑ v ∈ T, (boundedPolePlaces n M j).indicator L v =
       normalizedLogNormSum3 (boundedPolePlaces n M j) * finrank ℚ F := by
-    rw [hPowProd _ hPIn, div_mul_cancel₀ _ hd.ne']
+    rw [hSubset _ hSubsetSM, div_mul_cancel₀ _ hd.ne']
   have hsub := ht_sub_one_le x
   have hmid : logarithmicRadical2 x ≤ log n + normalizedLogNormSum3 (smallZeroPlaces n j) +
       normalizedLogNormSum3 (boundedPolePlaces n M j) + (1 / 3 + 1 / M) * ht x + 1 / 2 * (ht x + log 2) := by
-    rw [hRadicalLe2, div_le_iff₀ hd]
-    have hTLe := mul_le_mul_of_nonneg_left hsub hd.le
+    rw [hHeightSum, div_le_iff₀ hd]
+    have hMulLeSub := mul_le_mul_of_nonneg_left hsub hd.le
     nlinarith
-  have hDivEq2 : ht x ≤ ht j + log 1728 := by
+  have hHtLe : ht x ≤ ht j + log 1728 := by
     have h := ht_div_natCast_le j (n := 1728) (by norm_num)
     push_cast at h
     exact h
   have hc : (0 : ℝ) ≤ 5 / 6 + 1 / M := by positivity
-  have hmul := mul_le_mul_of_nonneg_left hDivEq2 hc
-  have hInvMLe : 1 / (M : ℝ) ≤ 1 := by
+  have hmul := mul_le_mul_of_nonneg_left hHtLe hc
+  have hInvMLeOne : 1 / (M : ℝ) ≤ 1 := by
     rw [div_le_one hM']
     exact_mod_cast hM
-  have hLowerBound : (0 : ℝ) ≤ log 1728 := log_nonneg (by norm_num)
-  have hMulLe38 := mul_le_mul_of_nonneg_right hInvMLe hLowerBound
-  have hlog : 3 * log 2 ≤ log 1728 := by
+  have hLogNonneg : (0 : ℝ) ≤ log 1728 := log_nonneg (by norm_num)
+  have hMulLeRight := mul_le_mul_of_nonneg_right hInvMLeOne hLogNonneg
+  have hLogTwoLe : 3 * log 2 ≤ log 1728 := by
     have h := log_le_log (by norm_num) (by norm_num : (2 : ℝ) ^ 3 ≤ 1728)
     rwa [log_pow] at h
   nlinarith

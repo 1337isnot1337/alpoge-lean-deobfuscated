@@ -38,11 +38,11 @@ theorem large_prime_bound_of_natural_abc (hτ : DivisorCountPowerBound2) {K : �
     (hK : AbcInequalityAt (1 / (((1 : ℕ) : ℝ) + 1)) K) : LargePrimeFactorBound (largePrimeThreshold2 K) :=
   large_prime_factor_reduction hτ K (effective_shifted_pow_radical_at (by positivity) hK)
 
-theorem effective_bounds_of_natural_abc (hG : FactorialGrowthBound) (hFiniteFibre : FibonacciSimplePrimeReduction)
+theorem effective_bounds_of_natural_abc (hG : FactorialGrowthBound) (hFib2 : FibonacciSimplePrimeReduction)
     (hτ : DivisorCountPowerBound2) {K : ℕ → ℕ} (hK : ∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) :
     EffectiveArithmeticBounds K :=
   effective_bounds_of_reductions hG polynomial_power_approximation polynomial_evaluation_bounds
-    factorial_equation_reduction non_wieferich_count_reduction hFiniteFibre hτ
+    factorial_equation_reduction non_wieferich_count_reduction hFib2 hτ
     large_prime_factor_reduction hK
 
 end ArithmeticResults.EffectiveArithmeticCorollaries

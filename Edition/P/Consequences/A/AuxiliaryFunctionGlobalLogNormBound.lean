@@ -21,17 +21,17 @@ open scoped MatrixGroups Manifold
 private theorem mem_fd_of_mem_ball_center {w : ℍ} (hw : w ∈ Metric.ball normComparisonCenter (1 / 5)) :
     w ∈ ModularGroup.fd ∧ 1 ≤ w.im ∧ w.im ≤ 2 := by
   have hd := dist_coe_le w normComparisonCenter
-  have hMapAux4 : normComparisonCenter.im = 3 / 2 := by simp [normComparisonCenter, UpperHalfPlane.im]
-  have hTailBound : normComparisonCenter.re = 0 := by simp [normComparisonCenter, UpperHalfPlane.re]
+  have hImPos11 : normComparisonCenter.im = 3 / 2 := by simp [normComparisonCenter, UpperHalfPlane.im]
+  have hCenterRe : normComparisonCenter.re = 0 := by simp [normComparisonCenter, UpperHalfPlane.re]
   have he : exp (dist w normComparisonCenter) ≤ 5 / 4 := by
     have h1 := Real.one_sub_le_exp_neg (1 / 5)
     have h2 : exp (1 / 5) * exp (-(1 / 5)) = 1 := by rw [← Real.exp_add]; simp
     have h3 := Real.exp_le_exp.2 (Metric.mem_ball.1 hw).le
     nlinarith [Real.exp_pos (1 / 5 : ℝ)]
-  rw [hMapAux4, dist_eq_norm] at hd
+  rw [hImPos11, dist_eq_norm] at hd
   have h1 := abs_le.1 ((Complex.abs_re_le_norm _).trans hd)
   have h2 := abs_le.1 ((Complex.abs_im_le_norm _).trans hd)
-  simp only [Complex.sub_re, Complex.sub_im, coe_re, coe_im, hMapAux4, hTailBound] at h1 h2
+  simp only [Complex.sub_re, Complex.sub_im, coe_re, coe_im, hImPos11, hCenterRe] at h1 h2
   refine ⟨⟨?_, abs_le.2 ⟨by linarith, by linarith⟩⟩, by linarith, by linarith⟩
   rw [Complex.normSq_apply, coe_re, coe_im]
   nlinarith [mul_self_nonneg w.re]
@@ -61,28 +61,28 @@ variable {p : ℕ} [Fact p.Prime] {t : ZMod p} {N₀ m₀ : ℕ} {c : CoeffFamil
 
 private theorem weighted_hecke_log_sum_le (hIndexJ : jSurjectiveOrbits) (hH : HeckeOrbitHeightSumBound)
     (hD : WeightedDivisorSumBound) (hS : jLogGrowth) {b : ℝ} (hb : 1 ≤ b) (M : ℕ) (τ : ℍ) {w : ℍ}
-    (hw : w ∈ ModularGroup.fd) (hWeightAux4 : w.im ≤ 2) :
+    (hw : w ∈ ModularGroup.fd) (hImLe9 : w.im ≤ 2) :
     ∑ k ∈ Finset.Icc 1 M, exp (-(k : ℝ) / b) * ∑ x ∈ heckeRepresentatives k,
         log⁺ ‖modularJ τ - modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2))‖ ≤
       b ^ 2 * (2 * (log⁺ ‖modularJ τ‖ + 101) + 14 * 10 ^ 5 * log (2 * b)) := by
-  have hJNonneg : 0 ≤ log⁺ ‖modularJ τ‖ := Real.posLog_nonneg
-  have hPointwise : ∀ k ∈ Finset.Icc 1 M, exp (-(k : ℝ) / b) * ∑ x ∈ heckeRepresentatives k,
+  have hPosLogNonneg2 : 0 ≤ log⁺ ‖modularJ τ‖ := Real.posLog_nonneg
+  have hTermBound : ∀ k ∈ Finset.Icc 1 M, exp (-(k : ℝ) / b) * ∑ x ∈ heckeRepresentatives k,
       log⁺ ‖modularJ τ - modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2))‖ ≤
         (log⁺ ‖modularJ τ‖ + 101) * (((heckeRepresentatives k).card : ℝ) * exp (-(k : ℝ) / b)) +
           7 * 10 ^ 4 * ((ArithmeticFunction.sigma 1 k : ℝ) * log (2 * k) * exp (-(k : ℝ) / b)) := by
     intro k hk
-    have hkBound5 := (Finset.mem_Icc.1 hk).1
-    have hPoint4 := hH k hkBound5 w hw hWeightAux4 (fun x => ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) (by
+    have hkPos := (Finset.mem_Icc.1 hk).1
+    have hHk := hH k hkPos w hw hImLe9 (fun x => ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) (by
       intro x hx
       obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hx
       have ha : 0 < x.1 := Nat.pos_of_ne_zero fun h => by rw [h] at h1; omega
       have hd : 0 < x.2.2 := by omega
-      have hMapAux4 : 0 < ((x.1 * (w : ℂ) + x.2.1) / x.2.2).im := by
+      have hImPos11 : 0 < ((x.1 * (w : ℂ) + x.2.1) / x.2.2).im := by
         have := w.im_pos
         simp only [Complex.div_natCast_im, Complex.add_im, Complex.mul_im, Complex.natCast_re,
           coe_im, Complex.natCast_im, zero_mul, add_zero]
         positivity
-      rw [ofComplex_apply_of_im_pos hMapAux4])
+      rw [ofComplex_apply_of_im_pos hImPos11])
     have hx : ∀ x ∈ heckeRepresentatives k,
         log⁺ ‖modularJ τ - modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2))‖ ≤
           (log⁺ ‖modularJ τ‖ + 101) + 7 * orbitHeight (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) := by
@@ -95,7 +95,7 @@ private theorem weighted_hecke_log_sum_le (hIndexJ : jSurjectiveOrbits) (hH : He
     have hsum := Finset.sum_le_sum hx
     rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at hsum
     nlinarith [exp_pos (-(k : ℝ) / b)]
-  refine (Finset.sum_le_sum hPointwise).trans ?_
+  refine (Finset.sum_le_sum hTermBound).trans ?_
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   have h1 := mul_le_mul_of_nonneg_left (hecke_card_exp_sum_le (b := b) (by linarith) M)
     (show 0 ≤ log⁺ ‖modularJ τ‖ + 101 by linarith)
@@ -204,7 +204,7 @@ private theorem AuxiliaryData.pos_log_norm_prod_le_of_mem_fd_im_le_two (hIndexJ 
     (hD : WeightedDivisorSumBound) (hS : jLogGrowth)
     (H : IsAdmissibleData t N₀ m₀ c F) (hp : 1000 ≤ p) (ht : t ≠ 0)
     (h : AuxiliaryData c m₀ N₀ t A r b β n m R) (hψ : ψ.det = t) (τ : ℍ) {w : ℍ}
-    (hw : w ∈ ModularGroup.fd) (hWeightAux4 : w.im ≤ 2) :
+    (hw : w ∈ ModularGroup.fd) (hImLe9 : w.im ≤ 2) :
     log⁺ ‖∏ g : SL(2, ZMod p), R ((g⁻¹).1 * ψ) τ w‖ ≤
       Fintype.card SL(2, ZMod p) * (10 ^ 10 * N₀ * (log⁺ ‖modularJ τ‖ + log p)) := by
   have hbij := bijOn_inv_mul_det_fiber ht hψ
@@ -214,7 +214,7 @@ private theorem AuxiliaryData.pos_log_norm_prod_le_of_mem_fd_im_le_two (hIndexJ 
   have hL : 1 ≤ log (p : ℝ) := by
     rw [Real.le_log_iff_exp_le (by linarith)]
     linarith [Real.exp_one_lt_d9]
-  have hJNonneg : 0 ≤ log⁺ ‖modularJ τ‖ := Real.posLog_nonneg
+  have hPosLogNonneg2 : 0 ≤ log⁺ ‖modularJ τ‖ := Real.posLog_nonneg
   have hn := prime_cube_le_twice_card_sl (p := p)
   have hcard : ((Finset.univ.filter fun φ : ModMatrix p => φ.det = t ∧ φ 1 0 = 0).card : ℝ) ≤
       Fintype.card SL(2, ZMod p) := by
@@ -227,9 +227,9 @@ private theorem AuxiliaryData.pos_log_norm_prod_le_of_mem_fd_im_le_two (hIndexJ 
   set u : ℕ → ℝ := fun k => ∑ x ∈ heckeRepresentatives k,
     log⁺ ‖modularJ τ - modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2))‖ with hu
   have hsum : ∀ e : ℝ, 1 ≤ e → 2 * e ≤ p ^ 2 → ∑ k ∈ Finset.Icc 1 m₀, exp (-(k : ℝ) / e) * u k ≤
-      e ^ 2 * (10 ^ 7 * (log⁺ ‖modularJ τ‖ + log p)) := fun e he hESq => by
-    refine (weighted_hecke_log_sum_le hIndexJ hH hD hS he m₀ τ hw hWeightAux4).trans ?_
-    have h1 := Real.log_le_log (by linarith) hESq
+      e ^ 2 * (10 ^ 7 * (log⁺ ‖modularJ τ‖ + log p)) := fun e he hELe => by
+    refine (weighted_hecke_log_sum_le hIndexJ hH hD hS he m₀ τ hw hImLe9).trans ?_
+    have h1 := Real.log_le_log (by linarith) hELe
     rw [Real.log_pow] at h1
     push_cast at h1
     gcongr
@@ -297,7 +297,7 @@ private theorem AuxiliaryData.exists_ball_point_weighted_norm_bound (hI : Weight
           ((‖ModularForm.discriminant w‖ * w.im ^ 6) ^ a) ^ Fintype.card SL(2, ZMod p) *
           exp (Fintype.card SL(2, ZMod p) * (6 * a * (|log z.im| + 10 ^ 14 * log p ^ 3))) := by
   have hp' : (1000 : ℝ) ≤ p := by exact_mod_cast hp
-  have hDetAux4 : ∀ g : SL(2, ZMod p), (g.1 * ψ).det = t := fun g => by
+  have hDet29 : ∀ g : SL(2, ZMod p), (g.1 * ψ).det = t := fun g => by
     rw [Matrix.det_mul, g.2, one_mul, hψ]
   have hnorm : ∀ (φ : ModMatrix p) (z : ℍ),
       weightedNorm (6 * a : ℕ) (fun z => R φ τ z * ModularForm.discriminant z ^ a) z =
@@ -306,15 +306,15 @@ private theorem AuxiliaryData.exists_ball_point_weighted_norm_bound (hI : Weight
   obtain ⟨w, hw, hb⟩ := hI SL(2, ZMod p) (SpecialLinearGroup.map (Int.castRingHom (ZMod p)))
     (fun g z => R ((g⁻¹).1 * ψ) τ z * ModularForm.discriminant z ^ a) (6 * a : ℕ) ((p : ℝ) ^ 90)
     ⌈((p : ℝ) ^ 90) ^ 2 / (1000 * p ^ 3 * log ((p : ℝ) ^ 90) ^ 2)⌉₊
-    (fun g => ha ▸ (h.mdiff_and_bounded_mul_discriminant_pow (hDetAux4 _) τ).1)
-    (fun g => ha ▸ (h.mdiff_and_bounded_mul_discriminant_pow (hDetAux4 _) τ).2) (Nat.cast_nonneg _)
+    (fun g => ha ▸ (h.mdiff_and_bounded_mul_discriminant_pow (hDet29 _) τ).1)
+    (fun g => ha ▸ (h.mdiff_and_bounded_mul_discriminant_pow (hDet29 _) τ).2) (Nat.cast_nonneg _)
     (one_le_pow₀ (by linarith))
     (Nat.ceil_pos.2 (by
       have := Real.log_pos (one_lt_pow₀ (show (1 : ℝ) < p by linarith) (n := 90) (by norm_num))
       positivity))
     (fun g γ z => by
       set γ' := SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ
-      have h1 := (h.center_equivariant _ γ γ τ z (hDetAux4 (g * γ')⁻¹)).1
+      have h1 := (h.transport7 _ γ γ τ z (hDet29 (g * γ')⁻¹)).1
       have h2 : γ.1.map ((↑) : ℤ → ZMod p) * (((g * γ')⁻¹).1 * ψ) = (g⁻¹).1 * ψ := by
         rw [← mul_assoc]
         congr 1
@@ -340,18 +340,18 @@ private theorem AuxiliaryData.log_norm_le_of_mem_fd (hIndexJ : jSurjectiveOrbits
     (hτ : τ₂ ∈ ModularGroup.fd) : log ‖R ψ τ₁ τ₂‖ ≤
       10 ^ 30 * ((N₀ / 50 : ℕ) : ℝ) * (log⁺ ‖modularJ τ₁‖ + log⁺ ‖modularJ τ₂‖ + log p ^ 3) := by
   have hp' : (1000 : ℝ) ≤ p := by exact_mod_cast hp
-  have hLBound2 : 1 ≤ log (p : ℝ) := by
+  have hLogPGe : 1 ≤ log (p : ℝ) := by
     rw [Real.le_log_iff_exp_le (by linarith)]
     linarith [Real.exp_one_lt_d9]
-  have hCubeLower : log (p : ℝ) ≤ log p ^ 3 := le_self_pow₀ hLBound2 (by norm_num)
+  have hLogLeCube : log (p : ℝ) ≤ log p ^ 3 := le_self_pow₀ hLogPGe (by norm_num)
   have hJ₁ : 0 ≤ log⁺ ‖modularJ τ₁‖ := Real.posLog_nonneg
-  have hNonempty : 0 ≤ log⁺ ‖modularJ τ₂‖ := Real.posLog_nonneg
+  have hPosLogNonneg : 0 ≤ log⁺ ‖modularJ τ₂‖ := Real.posLog_nonneg
   rcases (norm_nonneg (R ψ τ₁ τ₂)).eq_or_lt with h0 | h0
   · rw [← h0, Real.log_zero]
     positivity
   obtain ⟨w, hw, hb⟩ := h.exists_ball_point_weighted_norm_bound hI hL hp hψ τ₁ rfl
-  obtain ⟨hw0, hw1, hWeightAux4⟩ := mem_fd_of_mem_ball_center hw
-  have hP := h.pos_log_norm_prod_le_of_mem_fd_im_le_two hIndexJ hH hD hS H hp ht hψ τ₁ hw0 hWeightAux4
+  obtain ⟨hw0, hw1, hImLe9⟩ := mem_fd_of_mem_ball_center hw
+  have hP := h.pos_log_norm_prod_le_of_mem_fd_im_le_two hIndexJ hH hD hS H hp ht hψ τ₁ hw0 hImLe9
   have hN₀ : (N₀ : ℝ) ≤ 100 * (N₀ / 50 : ℕ) := by
     have := h.pos.1
     exact_mod_cast (by omega : N₀ ≤ 100 * (N₀ / 50))
@@ -361,13 +361,13 @@ private theorem AuxiliaryData.log_norm_le_of_mem_fd (hIndexJ : jSurjectiveOrbits
   generalize N₀ / 50 = N at hN₀ h1 ⊢
   have hy : 1 / 2 ≤ τ₂.im := by
     nlinarith [ModularGroup.three_le_four_mul_im_sq_of_mem_fd hτ, τ₂.im_pos]
-  have hInd2 : ‖ModularForm.discriminant w‖ * w.im ^ 6 ≤ exp 255 := by
+  have hDeltaBound : ‖ModularForm.discriminant w‖ * w.im ^ 6 ≤ exp 255 := by
     have h2 : exp (-2 * π * w.im) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [Real.pi_pos])
     calc _ ≤ (4 * 1 * 2 ^ 6 : ℝ) := by
           gcongr
           exact (discriminant_norm_le_four_mul_exp w (by linarith)).trans (by gcongr)
       _ ≤ exp 255 := by linarith [Real.add_one_le_exp 255]
-  have hLow4 : exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ≤
+  have hExpBound : exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ≤
       ‖ModularForm.discriminant τ₂‖ * τ₂.im ^ 6 := by
     rw [Real.exp_add, show 6 * log τ₂.im = log (τ₂.im ^ 6) by rw [Real.log_pow]; norm_num,
       Real.exp_log (pow_pos τ₂.im_pos 6), Real.exp_sub]
@@ -375,21 +375,21 @@ private theorem AuxiliaryData.log_norm_le_of_mem_fd (hIndexJ : jSurjectiveOrbits
     refine le_trans ?_ (exp_div_four_le_discriminant_norm τ₂ hy)
     gcongr
     linarith [Real.add_one_le_exp 3]
-  have hProdBound : ‖∏ g : SL(2, ZMod p), R ((g⁻¹).1 * ψ) τ₁ w‖ ≤
+  have hProdNormLe : ‖∏ g : SL(2, ZMod p), R ((g⁻¹).1 * ψ) τ₁ w‖ ≤
       exp (G * (10 ^ 10 * N₀ * (log⁺ ‖modularJ τ₁‖ + log p))) :=
     (Real.le_exp_log _).trans (Real.exp_le_exp.2 ((le_max_right _ _).trans hP))
   have h2 : (exp (log ‖R ψ τ₁ τ₂‖) * exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ^ (10 ^ 8 * N)) ^ G ≤
       exp (G * (10 ^ 10 * N₀ * (log⁺ ‖modularJ τ₁‖ + log p))) * (exp 255 ^ (10 ^ 8 * N)) ^ G *
         exp (G * (6 * (10 ^ 8 * N : ℕ) * (|log τ₂.im| + 10 ^ 14 * log p ^ 3))) := by
     rw [Real.exp_log h0]
-    have hDeltaBound21 : 0 ≤ ‖ModularForm.discriminant w‖ * w.im ^ 6 :=
+    have hDeltaNonneg : 0 ≤ ‖ModularForm.discriminant w‖ * w.im ^ 6 :=
       mul_nonneg (norm_nonneg _) (pow_nonneg w.im_pos.le 6)
     have hR := pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (pow_nonneg (Real.exp_pos _).le _))
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.exp_pos _).le hLow4 (10 ^ 8 * N))
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.exp_pos _).le hExpBound (10 ^ 8 * N))
         (norm_nonneg (R ψ τ₁ τ₂))) G
-    have hW := pow_le_pow_left₀ (pow_nonneg hDeltaBound21 _) (pow_le_pow_left₀ hDeltaBound21 hInd2 (10 ^ 8 * N)) G
-    refine hR.trans (h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul hProdBound hW
-      (pow_nonneg (pow_nonneg hDeltaBound21 _) _) (Real.exp_pos _).le) (Real.exp_pos _).le))
+    have hW := pow_le_pow_left₀ (pow_nonneg hDeltaNonneg _) (pow_le_pow_left₀ hDeltaNonneg hDeltaBound (10 ^ 8 * N)) G
+    refine hR.trans (h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul hProdNormLe hW
+      (pow_nonneg (pow_nonneg hDeltaNonneg _) _) (Real.exp_pos _).le) (Real.exp_pos _).le))
   simp only [← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp, ← mul_add] at h2
   have h3 := le_of_mul_le_mul_left h2 hG
   have h4 : |log τ₂.im| ≤ log τ₂.im + 2 := by
@@ -398,11 +398,11 @@ private theorem AuxiliaryData.log_norm_le_of_mem_fd (hIndexJ : jSurjectiveOrbits
     exact abs_le.2 ⟨by linarith [Real.log_two_lt_d9], by linarith⟩
   have h5 := (abs_le.1 (hS τ₂ hτ)).1
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  clear h1 h2 hProdBound hInd2 hLow4 hP hb
+  clear h1 h2 hProdNormLe hDeltaBound hExpBound hP hb
   push_cast at h3
   nlinarith [mul_le_mul_of_nonneg_left h4 hN, mul_le_mul_of_nonneg_left h5 hN,
-    mul_le_mul_of_nonneg_left hCubeLower hN, mul_le_mul_of_nonneg_left hLBound2 hN, mul_nonneg hN hJ₁,
-    mul_nonneg hN hNonempty, mul_le_mul_of_nonneg_right hN₀ (show 0 ≤ log⁺ ‖modularJ τ₁‖ + log p by linarith)]
+    mul_le_mul_of_nonneg_left hLogLeCube hN, mul_le_mul_of_nonneg_left hLogPGe hN, mul_nonneg hN hJ₁,
+    mul_nonneg hN hPosLogNonneg, mul_le_mul_of_nonneg_right hN₀ (show 0 ≤ log⁺ ‖modularJ τ₁‖ + log p by linarith)]
 
 theorem AuxiliaryData.size (hIndexJ : jSurjectiveOrbits) (hI : WeightedNormProductBound) (hL : BoundedLiftCountLowerBound)
     (hH : HeckeOrbitHeightSumBound) (hD : WeightedDivisorSumBound) (hS : jLogGrowth)
@@ -411,11 +411,11 @@ theorem AuxiliaryData.size (hIndexJ : jSurjectiveOrbits) (hI : WeightedNormProdu
     log ‖R ψ τ₁ τ₂‖ ≤
       10 ^ 30 * ((N₀ / 50 : ℕ) : ℝ) * (log⁺ ‖modularJ τ₁‖ + log⁺ ‖modularJ τ₂‖ + log p ^ 3) := by
   obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ₂
-  have hDetAux4 : (g.1.map ((↑) : ℤ → ZMod p) * ψ).det = t := by
+  have hDet29 : (g.1.map ((↑) : ℤ → ZMod p) * ψ).det = t := by
     rw [Matrix.det_mul, hψ]
     exact (congrArg (· * t) (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) g).2).trans
       (one_mul t)
-  rw [← (h.center_equivariant ψ g g τ₁ τ₂ hψ).1, (hIndexJ.2 τ₂ _).2 ⟨g, rfl⟩]
-  exact h.log_norm_le_of_mem_fd hIndexJ hI hL hH hD hS H hp ht hDetAux4 τ₁ hg
+  rw [← (h.transport7 ψ g g τ₁ τ₂ hψ).1, (hIndexJ.2 τ₂ _).2 ⟨g, rfl⟩]
+  exact h.log_norm_le_of_mem_fd hIndexJ hI hL hH hD hS H hp ht hDet29 τ₁ hg
 
 end ArithmeticResults

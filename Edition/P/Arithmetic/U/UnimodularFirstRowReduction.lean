@@ -67,13 +67,13 @@ private theorem schur_sum_identity {y a b : ℝ} (hy : y ≠ 0) (r u v : Fin g �
       a * ∑ m, r m * v m + ∑ m, (∑ k, u k * T k m) * v m := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring
-  have hBounds2 : ∀ m, ∑ k, u k * (T k m - r k * r m / y) = ∑ k, u k * T k m - (∑ k, u k * r k) * r m / y :=
+  have hSumExpand : ∀ m, ∑ k, u k * (T k m - r k * r m / y) = ∑ k, u k * T k m - (∑ k, u k * r k) * r m / y :=
     fun m => by
       rw [Finset.sum_mul, Finset.sum_div, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun _ _ => by ring
   have h2 : ∑ m, (∑ k, u k * (T k m - r k * r m / y)) * v m =
       ∑ m, (∑ k, u k * T k m) * v m - (∑ k, u k * r k) * (∑ m, r m * v m) / y := by
-    simp only [hBounds2]
+    simp only [hSumExpand]
     calc ∑ m, ((∑ k, u k * T k m) - (∑ k, u k * r k) * r m / y) * v m
         = ∑ m, ((∑ k, u k * T k m) * v m - (∑ k, u k * r k) / y * (r m * v m)) :=
           Finset.sum_congr rfl fun _ _ => by ring

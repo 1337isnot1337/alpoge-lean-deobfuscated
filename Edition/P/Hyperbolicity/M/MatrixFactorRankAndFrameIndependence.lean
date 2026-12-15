@@ -55,11 +55,11 @@ theorem spans_iff_linear_independent {T : (Fin N → ℂ) → Prop}
     (∀ V, T V → ∃ r : Fin (n + 1) → ℂ, ∑ i, r i • w i = V) ↔ LinearIndependent ℂ w := by
   constructor
   · intro h
-    obtain ⟨B, hMulT, hB⟩ := hex
+    obtain ⟨B, hBSpec, hB⟩ := hex
     have hle : span ℂ (Set.range B) ≤ span ℂ (Set.range w) := by
       rw [span_le]
       rintro _ ⟨a, rfl⟩
-      obtain ⟨r, hr⟩ := h (B a) (hMulT a)
+      obtain ⟨r, hr⟩ := h (B a) (hBSpec a)
       exact (mem_span_range_iff_exists_fun ℂ).mpr ⟨r, hr⟩
     rw [linearIndependent_iff_card_eq_finrank_span]
     refine le_antisymm ?_ (finrank_range_le_card w)

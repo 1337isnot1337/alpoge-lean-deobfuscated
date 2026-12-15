@@ -113,14 +113,14 @@ theorem field [NumberField F] (ring : FinitePlaceValuationMembership) (S : Finse
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra F L) (_ : κ →ₐ[F] L), finrank F L ≤ (finrank F κ).factorial ∧
       Real.log |(discr L : ℝ)| ≤ finrank F L * (Real.log |(discr F : ℝ)| + ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) +
         finrank ℚ F * Real.log (finrank F L)) := by
-  obtain ⟨L, _, _, _, χ, _, deg, inj, transfer_coefficient_sum_vanishing, act⟩ := exists_galois_splitting_factorial F κ ⊥ Ideal.isRadical_bot inferInstance
+  obtain ⟨L, _, _, _, χ, _, deg, inj, hMapSpec, act⟩ := exists_galois_splitting_factorial F κ ⊥ Ideal.isRadical_bot inferInstance
   have e := (AlgEquiv.quotientBot F κ).toLinearEquiv.finrank_eq
   let T := S.map FinitePlace.equivHeightOneSpectrum.symm.toEmbedding
   have key := ArithmeticModel.discriminant_ramification_bound ArithmeticModel.not_dvd_different_of_not_mem ArithmeticModel.finite_place_facts F L T T.finite_toSet fun w n => by
     obtain ⟨l, rfl⟩ := FinitePlace.equivHeightOneSpectrum.symm.surjective w
     obtain ⟨B, a, _, _⟩ := h l fun m => n (Finset.mem_map_of_mem _ m)
     exact unramified_of_galois_separation F L κ _ χ B _ act fun v m => separation_of_unramified_quotient F L κ _ ⊥ χ v _ B
-      (fun x o => (ArithmeticModel.place_over_le_one_iff _ v m x).1.2 ((ring F l x).1 o)) a inferInstance inferInstance inj transfer_coefficient_sum_vanishing
+      (fun x o => (ArithmeticModel.place_over_le_one_iff _ v m x).1.2 ((ring F l x).1 o)) a inferInstance inferInstance inj hMapSpec
   have sum : primeSum2 (T : Set (FinitePlace F)) = ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) := by
     rw [primeSum2, finsum_mem_coe_finset, Finset.sum_map]
     exact Finset.sum_congr rfl fun l _ => congrArg (fun t : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>

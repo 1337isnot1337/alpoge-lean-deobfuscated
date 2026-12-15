@@ -61,11 +61,11 @@ theorem coeff_matrix_det_bounds : CoeffMatrixDetBound := by
   classical
   intro K _ v q N e
   set M := homogeneousCoeffMatrix e
-  have hDetAux4 : M.det = ∑ σ : Equiv.Perm (HomogeneousExponent2 q N), Equiv.Perm.sign σ • ∏ k, M (σ k) k :=
+  have hDetExpansion : M.det = ∑ σ : Equiv.Perm (HomogeneousExponent2 q N), Equiv.Perm.sign σ • ∏ k, M (σ k) k :=
     Matrix.det_apply M
   refine ⟨?_, fun hWitness => ?_⟩
   · calc v M.det ≤ ∑ σ : Equiv.Perm (HomogeneousExponent2 q N), ∏ k, v (M (σ k) k) := by
-          rw [hDetAux4]
+          rw [hDetExpansion]
           refine (v.sum_le _ _).trans (le_of_eq ?_)
           exact Finset.sum_congr rfl fun σ _ => abs_signed_perm_prod v M σ
       _ = ∑ f ∈ Finset.univ.map ⟨fun σ : Equiv.Perm (HomogeneousExponent2 q N) => (σ : HomogeneousExponent2 q N → HomogeneousExponent2 q N),
@@ -78,7 +78,7 @@ theorem coeff_matrix_det_bounds : CoeffMatrixDetBound := by
       _ ≤ ∏ k, coeffSumNorm v (e k) :=
           Finset.prod_le_prod₀ (fun _ _ => Finset.sum_nonneg fun _ _ => v.nonneg _)
             (fun k _ => sum_abs_coeff_le_coeff_norm v q N (e k))
-  · rw [hDetAux4]
+  · rw [hDetExpansion]
     refine nonarch_sum_le_of_forall_le2 v hWitness _ _ (Finset.prod_nonneg fun k _ =>
       (v.nonneg _).trans (abs_coeff_le_coeff_sup2 v (e k) 0)) fun σ _ => ?_
     rw [abs_signed_perm_prod]

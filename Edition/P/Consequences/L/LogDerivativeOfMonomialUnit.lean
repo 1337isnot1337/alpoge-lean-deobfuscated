@@ -39,13 +39,13 @@ theorem eulerLogDerivative_one_sub_monomial {u : (PowerSeries A)ˣ} {a : A} {k :
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
       rcases Nat.eq_zero_or_pos m with rfl | hm
       · simp [hk, Nat.div_self hk]
-      · have hNonzero : k + m ≠ k := by omega
+      · have hNeSelf : k + m ≠ k := by omega
         have hdvd : k ∣ k + m ↔ k ∣     m := (Nat.dvd_add_right (dvd_refl k))
-        have hDivEq2 : (k + m) / k = m  / k + 1 := by
+        have hDivEq : (k + m) / k = m  / k + 1 := by
           rw [add_comm, Nat.add_div_right _ hk]
         have hpos : 0 < k + m := by     omega
         by_cases hd : k ∣ m
-        · simp only [Nat.add_sub_cancel_left, le_add_iff_nonneg_right, zero_le, hNonzero, hdvd, hDivEq2,
+        · simp only [Nat.add_sub_cancel_left, le_add_iff_nonneg_right, zero_le, hNeSelf, hdvd, hDivEq,
             hpos, hm, hd, and_self,     coeff_mk, ↓reduceIte]
           ring
         · simp [hdvd, hd, hm.ne']

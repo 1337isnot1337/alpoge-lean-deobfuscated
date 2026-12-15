@@ -82,7 +82,7 @@ theorem mem_closure_iff2 {k K : Type} [Field k] [Field K] [Algebra k K] {j : K �
     {y : K} (hy : IsRegularAwayFromCenter j y) (h : (j y).order < 0) (f : K) : f ∈ integralClosureAdjoin k y ↔ IsRegularAwayFromCenter j f := by
   change IsIntegral (Algebra.adjoin k {y}) f ↔ _
   rw [isIntegral_adjoin_iff]
-  exact ⟨fun hf P hP hz => hf P hP (hy P hP hz), fun hf P hP hyAux2 => hf P hP ⟨y, hyAux2, h⟩⟩
+  exact ⟨fun hf P hP hz => hf P hP (hy P hP hz), fun hf P hP hyMem49 => hf P hP ⟨y, hyMem49, h⟩⟩
 
 theorem closure_space_eq_poleSpace {k K : Type} [Field k] [Field K] [Algebra k K] {j : K →ₐ[k] k⸨X⸩} {y : K}
     {n : ℕ} {P₀ : ValuationSubring K} (h₀ : ∀ f, 0 ≤ (j f).order ↔ f ∈ P₀)
@@ -102,7 +102,7 @@ theorem closure_space_eq_poleSpace {k K : Type} [Field k] [Field K] [Algebra k K
     rw [isIntegral_adjoin_iff, isIntegral_adjoin_iff]
     have hoff : (∀ P : ValuationSubring K, (∀ a, algebraMap k K a ∈ P) → y ∈ P → f ∈ P) ↔
         IsRegularAwayFromCenter j f :=
-      ⟨fun hf P hP hz => hf P hP (hy P hP hz), fun hf P hP hyAux2 => hf P hP ⟨y, hyAux2, by omega⟩⟩
+      ⟨fun hf P hP hz => hf P hP (hy P hP hz), fun hf P hP hyMem49 => hf P hP ⟨y, hyMem49, by omega⟩⟩
     rw [hoff]
     refine and_congr_right fun hf => ?_
     rcases eq_or_ne f 0 with rfl | hfNeZero2
@@ -117,11 +117,11 @@ theorem closure_space_eq_poleSpace {k K : Type} [Field k] [Field K] [Algebra k K
       refine (h₀ _).2 (H P₀ (fun a => (h₀ _).1 (order_algebraMap_eq_zero j a).ge) ((h₀ _).1 ?_))
       rw [order_inv3]
       omega
-    · intro H P hP hyAux2
+    · intro H P hP hyMem49
       by_cases hz : ∃ z ∈ P, (j z).order < 0
       · rw [div_eq_mul_inv, ← inv_pow]
-        exact mul_mem (hf P hP hz) (pow_mem hyAux2 m)
-      · exact hp P hP (fun z hEvalAux => not_lt.1 fun h => hz ⟨z, hEvalAux, h⟩) _ H
+        exact mul_mem (hf P hP hz) (pow_mem hyMem49 m)
+      · exact hp P hP (fun z hzMem => not_lt.1 fun h => hz ⟨z, hzMem, h⟩) _ H
   change Submodule.span k _ = _
   rw [e, Submodule.span_eq]
 
@@ -142,7 +142,7 @@ theorem finrank_poleSpace_succ {k K : Type} [Field k] [Field K] [Algebra k K] (j
     refine ⟨(c / (j f).coeff (-((N + 1 : ℕ) : ℤ))) • ⟨f, hf⟩, ?_⟩
     change (j ((c / (j f).coeff (-((N + 1 : ℕ) : ℤ))) • f)).coeff _ = c
     rw [map_smul_laurent, HahnSeries.coeff_smul, smul_eq_mul, div_mul_cancel₀ _ h]
-  have hKer : LinearMap.ker L = (weightedPoleSpace j N).comap (weightedPoleSpace j (N + 1)).subtype := by
+  have hKerEq : LinearMap.ker L = (weightedPoleSpace j N).comap (weightedPoleSpace j (N + 1)).subtype := by
     ext ⟨f, hf⟩
     simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply]
     constructor
@@ -155,7 +155,7 @@ theorem finrank_poleSpace_succ {k K : Type} [Field k] [Field K] [Algebra k K] (j
     · intro h
       exact h.2 _ (by omega)
   have := LinearMap.finrank_range_add_finrank_ker L
-  rw [LinearMap.range_eq_top.2 hL, finrank_top, finrank_self, hKer,
+  rw [LinearMap.range_eq_top.2 hL, finrank_top, finrank_self, hKerEq,
     (Submodule.comapSubtypeEquivOfLe (weightedPoleSpace_mono j (Nat.le_succ N))).finrank_eq] at this
   omega
 
@@ -164,21 +164,21 @@ end pole_order_degree_closure
 theorem pole_order_degree_closure : PoleOrderFormulaOfPrerequisites := by
   intro b k K _ _ _ _ g j hg ⟨t, ht⟩ y n hy hn h0
   have hl := b.place_properties k K g j hg ⟨t, ht⟩
-  have hGapLe := (b.order_nonpos_and_gap_encard_eq k K g j hg ⟨t, ht⟩).1
+  have hBounds := (b.order_nonpos_and_gap_encard_eq k K g j hg ⟨t, ht⟩).1
   have hneg : (j y).order < 0 := by omega
-  obtain ⟨hStepError, hfd, hRealization⟩ :=
+  obtain ⟨witness, hfd, hWitnessSpec⟩ :=
     hg.2 y fun ⟨a, e⟩ => hneg.ne (e ▸ pole_order_degree_closure.order_algebraMap_eq_zero j a)
   obtain ⟨P₀, -, h₀⟩ := (b.hDegreeBound18 k K).2 j
-  refine ⟨hStepError, ?_, fun f => pole_order_degree_closure.mem_closure_iff2 hy hneg f⟩
-  have hUpperEstimate := pole_order_degree_closure.closure_space_eq_poleSpace h₀ hl.2 hy hn h0
+  refine ⟨witness, ?_, fun f => pole_order_degree_closure.mem_closure_iff2 hy hneg f⟩
+  have hPoleOrder := pole_order_degree_closure.closure_space_eq_poleSpace h₀ hl.2 hy hn h0
   have hfin : ∀ N, FiniteDimensional k (pole_order_degree_closure.weightedPoleSpace j N) := by
     intro N
-    have := (b.hDegreeAux13 k K ⟨y, hStepError, hfd⟩ y N hStepError).1
-    rw [hUpperEstimate] at this
+    have := (b.hDegreeAux13 k K ⟨y, witness, hfd⟩ y N witness).1
+    rw [hPoleOrder] at this
     exact Submodule.finiteDimensional_of_le
       (pole_order_degree_closure.weightedPoleSpace_mono j (Nat.le_mul_of_pos_left N h0))
-  obtain ⟨B, hB⟩ := (Set.finite_of_encard_eq_coe hGapLe.2).bddAbove
-  have hStep17 : ∀ N, B ≤ N → Module.finrank k (pole_order_degree_closure.weightedPoleSpace j (N + 1)) =
+  obtain ⟨B, hB⟩ := (Set.finite_of_encard_eq_coe hBounds.2).bddAbove
+  have hFinrankStep : ∀ N, B ≤ N → Module.finrank k (pole_order_degree_closure.weightedPoleSpace j (N + 1)) =
       Module.finrank k (pole_order_degree_closure.weightedPoleSpace j N) + 1 := by
     intro N hN
     have := hfin (N + 1)
@@ -187,24 +187,24 @@ theorem pole_order_degree_closure : PoleOrderFormulaOfPrerequisites := by
       have := hB h
       omega
     simp only [Set.mem_ofPred_eq, not_forall, not_not] at hnot
-    obtain ⟨F, hF, hFormAux7⟩ := hnot
+    obtain ⟨F, hF, hfNot⟩ := hnot
     obtain ⟨f, hf, rfl⟩ := (hl.1 F).1 hF
     have hF0 : j f ≠ 0 := fun h => by
-      rw [h, HahnSeries.order_zero] at hFormAux7
+      rw [h, HahnSeries.order_zero] at hfNot
       omega
     refine ⟨f, ⟨hf, fun i hi => HahnSeries.coeff_eq_zero_of_lt_order (by omega)⟩, ?_⟩
-    exact hFormAux7 ▸ mt HahnSeries.coeff_order_eq_zero.1 hF0
-  have hAdd2 : ∀ N a, B ≤ N → Module.finrank k (pole_order_degree_closure.weightedPoleSpace j (N + a)) =
+    exact hfNot ▸ mt HahnSeries.coeff_order_eq_zero.1 hF0
+  have hFinrankShift : ∀ N a, B ≤ N → Module.finrank k (pole_order_degree_closure.weightedPoleSpace j (N + a)) =
       Module.finrank k (pole_order_degree_closure.weightedPoleSpace j N) + a := by
     intro N a hN
     induction a with
     | zero => rfl
-    | succ a ih => rw [← add_assoc, hStep17 _ (by omega), ih, add_assoc]
-  obtain ⟨M, hM⟩ := Filter.eventually_atTop.1 hRealization
+    | succ a ih => rw [← add_assoc, hFinrankStep _ (by omega), ih, add_assoc]
+  obtain ⟨M, hM⟩ := Filter.eventually_atTop.1 hWitnessSpec
   have h1 := hM (M + B + 1) (by omega)
   have h2 := hM (M + B + 1 + 1) (by omega)
-  rw [hUpperEstimate] at h1 h2
-  have h3 := hAdd2 (n * (M + B + 1)) n (le_trans (by omega) (Nat.le_mul_of_pos_left _ h0))
+  rw [hPoleOrder] at h1 h2
+  have h3 := hFinrankShift (n * (M + B + 1)) n (le_trans (by omega) (Nat.le_mul_of_pos_left _ h0))
   rw [show n * (M + B + 1 + 1) = n * (M + B + 1) + n by ring, h3, add_mul, one_mul] at h2
   omega
 

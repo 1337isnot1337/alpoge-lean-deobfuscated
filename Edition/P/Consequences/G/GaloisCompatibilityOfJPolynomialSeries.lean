@@ -16,12 +16,12 @@ open scoped MatrixGroups
 private lemma exists_q_param_eq_of_norm_lt_one {p : ℕ} [NeZero p] {w : ℂ} (hw0 : w ≠ 0) (hw1 : ‖w‖ < 1) :
     ∃ τ : ℍ, qParam p τ = w := by
   have hp : (0 : ℝ) < p := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne p)
-  have hMapAux4 : 0 < (invQParam p w).im := by
+  have hImPos : 0 < (invQParam p w).im := by
     rw [im_invQParam]
-    have hlog : Real.log ‖w‖ < 0 := Real.log_neg (norm_pos_iff.2 hw0) hw1
+    have hLogNeg : Real.log ‖w‖ < 0 := Real.log_neg (norm_pos_iff.2 hw0) hw1
     have h2π : 0 < 2 * π := by positivity
-    exact mul_pos_of_neg_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos hp) h2π) hlog
-  exact ⟨⟨invQParam p w, hMapAux4⟩, qParam_right_inv hp.ne' hw0⟩
+    exact mul_pos_of_neg_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos hp) h2π) hLogNeg
+  exact ⟨⟨invQParam p w, hImPos⟩, qParam_right_inv hp.ne' hw0⟩
 
 private lemma HasShiftedQExpansion.summable_norm_of_norm_lt_one {p A : ℕ} [NeZero p] {f : ℍ → ℂ} {φ : ℕ → ℂ}
     (h : HasShiftedQExpansion p A f φ) {z : ℂ} (hz : ‖z‖ < 1) : Summable fun n => ‖φ n * z ^ n‖ := by
@@ -29,13 +29,13 @@ private lemma HasShiftedQExpansion.summable_norm_of_norm_lt_one {p A : ℕ} [NeZ
   have hw : ‖w‖ = (‖z‖ + 1) / 2 := by
     rw [hwDef, Complex.norm_real, Real.norm_eq_abs]
     exact abs_of_pos (by positivity)
-  have hwPos : 0 < ‖w‖ := by rw [hw]; positivity
-  obtain ⟨τ, hτ⟩ := exists_q_param_eq_of_norm_lt_one (p := p) (norm_pos_iff.1 hwPos) (by rw [hw]; linarith)
+  have hNormPos : 0 < ‖w‖ := by rw [hw]; positivity
+  obtain ⟨τ, hτ⟩ := exists_q_param_eq_of_norm_lt_one (p := p) (norm_pos_iff.1 hNormPos) (by rw [hw]; linarith)
   have hs : Summable fun n => φ n * w ^ n := by
     have := (h.2 τ).summable
     rwa [hτ] at this
   obtain ⟨C, hC⟩ := hs.tendsto_atTop_zero.norm.bddAbove_range
-  have hzw : ‖z‖ / ‖w‖ < 1 := by rw [div_lt_one hwPos, hw]; linarith
+  have hzw : ‖z‖ / ‖w‖ < 1 := by rw [div_lt_one hNormPos, hw]; linarith
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
     ((summable_geometric_of_lt_one (by positivity) hzw).mul_left C)
   have hn : ‖φ n * w ^ n‖ ≤ C := hC ⟨n, rfl⟩
@@ -48,7 +48,7 @@ private lemma HasShiftedQExpansion.summable_norm_of_norm_lt_one {p A : ℕ} [NeZ
 theorem HasShiftedQExpansion.unique2 {p A : ℕ} [NeZero p] {f : ℍ → ℂ} {φ φ' : ℕ → ℂ}
     (h : HasShiftedQExpansion p A f φ) (h' : HasShiftedQExpansion p A f φ') : φ = φ' := by
   set ψ := φ - φ' with hψ
-  have hZeroTerm : ∀ w : ℂ, w ≠ 0 → ‖w‖ < 1 → ∑' n, ψ n * w ^ n = 0 := by
+  have hSumZero : ∀ w : ℂ, w ≠ 0 → ‖w‖ < 1 → ∑' n, ψ n * w ^ n = 0 := by
     intro w hw0 hw1
     obtain ⟨τ, rfl⟩ := exists_q_param_eq_of_norm_lt_one (p := p) hw0 hw1
     have := ((h.2 τ).sub (h'.2 τ)).tsum_eq
@@ -57,7 +57,7 @@ theorem HasShiftedQExpansion.unique2 {p A : ℕ} [NeZero p] {f : ℍ → ℂ} {�
     ((h.summable_norm_of_norm_lt_one hw).add (h'.summable_norm_of_norm_lt_one hw)).of_nonneg_of_le (fun _ => norm_nonneg _)
       fun n => by simpa [hψ, sub_mul] using norm_sub_le (φ n * w ^ n) (φ' n * w ^ n)
   let P := FormalMultilinearSeries.ofScalars ℂ ψ
-  have hMemRadical : (1 : ENNReal) ≤ P.radius := by
+  have hRadius : (1 : ENNReal) ≤ P.radius := by
     refine ENNReal.le_of_forall_nnreal_lt fun r hr => P.le_radius_of_summable ?_
     have hr1 : ‖((r : ℝ) : ℂ)‖ < 1 := by
       rw [Complex.norm_real, Real.norm_eq_abs, NNReal.abs_eq]
@@ -65,26 +65,26 @@ theorem HasShiftedQExpansion.unique2 {p A : ℕ} [NeZero p] {f : ℍ → ℂ} {�
     refine (hsum _ hr1).congr fun n => ?_
     rw [FormalMultilinearSeries.ofScalars_norm, norm_mul, norm_pow, Complex.norm_real,
       Real.norm_eq_abs, NNReal.abs_eq]
-  have hP := (P.hasFPowerSeriesOnBall (zero_lt_one.trans_le hMemRadical)).hasFPowerSeriesAt
+  have hP := (P.hasFPowerSeriesOnBall (zero_lt_one.trans_le hRadius)).hasFPowerSeriesAt
   have hF : ∀ w : ℂ, P.sum w = ∑' n, ψ n * w ^ n := fun w => by
     simp only [FormalMultilinearSeries.sum, P, FormalMultilinearSeries.ofScalars_apply_eq,
       smul_eq_mul]
-  have hRealization : ∀ᶠ w in 𝓝 (0 : ℂ), w ≠ 0 → P.sum w = 0 := by
+  have hEventually : ∀ᶠ w in 𝓝 (0 : ℂ), w ≠ 0 → P.sum w = 0 := by
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) one_pos] with w hw hw0
     rw [hF]
-    exact hZeroTerm w hw0 (mem_ball_zero_iff.1 hw)
+    exact hSumZero w hw0 (mem_ball_zero_iff.1 hw)
   have h0 : P.sum 0 = 0 := by
     have ht : Tendsto P.sum (𝓝[≠] 0) (𝓝 (P.sum 0)) :=
       hP.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
     have ht' : Tendsto P.sum (𝓝[≠] 0) (𝓝 0) :=
       tendsto_const_nhds.congr'
-        (eventually_nhdsWithin_iff.2 (hRealization.mono fun w hw hw0 => (hw hw0).symm))
+        (eventually_nhdsWithin_iff.2 (hEventually.mono fun w hw hw0 => (hw hw0).symm))
     exact tendsto_nhds_unique ht ht'
-  have imported_bound_spec : P.sum =ᶠ[𝓝 0] 0 := hRealization.mono fun w hw => by
+  have hSumEq : P.sum =ᶠ[𝓝 0] 0 := hEventually.mono fun w hw => by
     by_cases hw0 : w = 0
     · rw [hw0, h0]; rfl
     · exact hw hw0
-  have hP0 : P = 0 := hP.eq_zero_of_eventually imported_bound_spec
+  have hP0 : P = 0 := hP.eq_zero_of_eventually hSumEq
   exact sub_eq_zero.1 ((FormalMultilinearSeries.ofScalars_series_eq_zero ℂ).1 hP0)
 
 theorem HasShiftedQExpansion.mul {p A B : ℕ} [NeZero p] {f g : ℍ → ℂ} {φ γ : ℕ → ℂ}
@@ -98,16 +98,16 @@ theorem HasShiftedQExpansion.mul {p A B : ℕ} [NeZero p] {f g : ℍ → ℂ} {�
   have h2 := hg.summable_norm_of_norm_lt_one hq
   have hs := summable_norm_sum_mul_range_of_summable_norm h1 h2
   have heq := tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm h1 h2
-  have hPointwise : ∀ n, ∑ k ∈ Finset.range (n + 1), φ k * q ^ k * (γ (n - k) * q ^ (n - k)) =
+  have hCoeffConv : ∀ n, ∑ k ∈ Finset.range (n + 1), φ k * q ^ k * (γ (n - k) * q ^ (n - k)) =
       (∑ i ∈ Finset.range (n + 1), φ i * γ (n - i)) * q ^ n := by
     intro n
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have hBounds2 : i + (n - i) = n := Nat.add_sub_cancel' (Finset.mem_range_succ_iff.1 hi)
+    have hAddSub : i + (n - i) = n := Nat.add_sub_cancel' (Finset.mem_range_succ_iff.1 hi)
     calc φ i * q ^ i * (γ (n - i) * q ^ (n - i)) = φ i * γ (n - i) * q ^ (i + (n - i)) := by
           rw [pow_add]; ring
-      _ = _ := by rw [hBounds2]
-  simp_rw [hPointwise] at hs heq
+      _ = _ := by rw [hAddSub]
+  simp_rw [hCoeffConv] at hs heq
   rw [(hf.2 τ).tsum_eq, (hg.2 τ).tsum_eq] at heq
   have hsum := (Summable.of_norm hs).hasSum
   rw [← heq] at hsum
@@ -126,11 +126,11 @@ private lemma has_sum_shifted_coeff_iff {φ : ℕ → ℂ} {q s : ℂ} (hq : q �
   rw [← hasSum_nat_add_iff' B]
   have h0 : ∑ i ∈ Finset.range B, (if B ≤ i then φ (i - B) else 0) * q ^ i = 0 :=
     Finset.sum_eq_zero fun i hi => by simp [not_le.2 (Finset.mem_range.1 hi)]
-  have hFun : (fun n => (if B ≤ n + B then φ (n + B - B) else 0) * q ^ (n + B)) =
+  have hShift : (fun n => (if B ≤ n + B then φ (n + B - B) else 0) * q ^ (n + B)) =
       fun n => q ^ B * (φ n * q ^ n) := funext fun n => by
     simp only [le_add_iff_nonneg_left, zero_le, ↓reduceIte, Nat.add_sub_cancel, pow_add]
     ring
-  rw [h0, sub_zero, hFun, hasSum_mul_left_iff (pow_ne_zero B hq)]
+  rw [h0, sub_zero, hShift, hasSum_mul_left_iff (pow_ne_zero B hq)]
 
 theorem HasShiftedQExpansion.shift {p A : ℕ} {f : ℍ → ℂ} {φ : ℕ → ℂ}
     (hf : HasShiftedQExpansion p A f φ) (B : ℕ) :
@@ -204,8 +204,8 @@ private lemma exists_q_expansion_aeval_j_and_map2 {p K : ℕ} [Fact p.Prime] {e 
       · funext n
         by_cases hn : n = 0 <;> simp [hn]
   | add Q₁ Q₂ h₁ h₂ =>
-    obtain ⟨A₁, a₁, h₁, haFirstSpec⟩ := h₁
-    obtain ⟨A₂, a₂, h₂, haSecondSpec⟩ := h₂
+    obtain ⟨A₁, a₁, h₁, hBoundOne⟩ := h₁
+    obtain ⟨A₂, a₂, h₂, hBoundTwo⟩ := h₂
     refine ⟨A₁ + A₂, fun n =>
       (if A₂ ≤ n then a₁ (n - A₂) else 0) + (if A₁ ≤ n then a₂ (n - A₁) else 0), ?_, ?_⟩
     · have h₂' := h₂.shift A₁
@@ -216,16 +216,16 @@ private lemma exists_q_expansion_aeval_j_and_map2 {p K : ℕ} [Fact p.Prime] {e 
       · funext n
         simp only [Pi.add_apply]
         split_ifs <;> simp
-    · have h₂' := haSecondSpec.shift A₁
+    · have h₂' := hBoundTwo.shift A₁
       rw [Nat.add_comm A₂ A₁] at h₂'
-      convert (haFirstSpec.shift A₂).add h₂' using 1
+      convert (hBoundOne.shift A₂).add h₂' using 1
       · funext τ
         simp
       · funext n
         simp only [Pi.add_apply]
         split_ifs <;> simp
   | monomial n r h =>
-    obtain ⟨A, a, ha, hIndexLower⟩ := h
+    obtain ⟨A, a, ha, hCoeffs10⟩ := h
     refine ⟨A + K, fun k => ∑ i ∈ Finset.range (k + 1), a i * e (k - i), ?_, ?_⟩
     · convert ha.mul hj using 1
       · funext τ
@@ -233,13 +233,13 @@ private lemma exists_q_expansion_aeval_j_and_map2 {p K : ℕ} [Fact p.Prime] {e 
       · funext k
         push_cast
         rfl
-    · convert hIndexLower.mul hj using 1
+    · convert hCoeffs10.mul hj using 1
       · funext τ
         simp [pow_succ, mul_assoc]
       · funext k
         simp [map_sum, he]
 
-theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : ℕ} [Fact p.Prime]
+theorem j_polynomial_expansion_map_aut (hPolyInput4 : jIntegralExpansion) {p : ℕ} [Fact p.Prime]
     (P : Polynomial (cyclotomicIntegers p)) (M : ℕ) (c : ℕ → cyclotomicIntegers p)
     (hP : HasShiftedQExpansion p M (fun τ => Polynomial.aeval (modularJ τ) P) fun k => (c k : ℂ))
     (σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p) :
@@ -247,8 +247,8 @@ theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : �
       (fun τ => Polynomial.aeval (modularJ τ) (P.map (σ : cyclotomicIntegers p →+* cyclotomicIntegers p)))
       fun k => (σ (c k) : ℂ) := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  obtain ⟨powAct, -, hcj⟩ := hJEstimate5
-  obtain ⟨A, a, ha, hIndexLower⟩ := exists_q_expansion_aeval_j_and_map2 (has_shifted_q_expansion_of_level_one (p := p) hcj)
+  obtain ⟨hC2, -, hcj⟩ := hPolyInput4
+  obtain ⟨A, a, ha, hCoeffs10⟩ := exists_q_expansion_aeval_j_and_map2 (has_shifted_q_expansion_of_level_one (p := p) hcj)
     (σ : cyclotomicIntegers p →+* cyclotomicIntegers p) (fun m => by split_ifs <;> simp) P
   have h₁ := hP.shift A
   have h₂ := ha.shift M
@@ -259,7 +259,7 @@ theorem j_polynomial_expansion_map_aut (hJEstimate5 : jIntegralExpansion) {p : �
     have hn := congrFun hu n
     apply Subtype.ext
     convert hn using 1 <;> split_ifs <;> rfl
-  have h₃ := hIndexLower.shift M
+  have h₃ := hCoeffs10.shift M
   rw [Nat.add_comm A M] at h₃
   refine HasShiftedQExpansion.cancel_shift (B := A) ?_
   convert h₃ using 1

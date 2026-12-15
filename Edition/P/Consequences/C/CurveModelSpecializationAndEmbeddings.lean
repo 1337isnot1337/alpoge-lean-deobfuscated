@@ -259,8 +259,8 @@ theorem transcendental_of_eval2_div {a b : L} (P Q R : F[X][X]) (hP : P.map (aev
       R.eval₂ (aeval a : F[X] →ₐ[F] L).toRingHom b)) : Transcendental F a := by
   intro ha
   have haS : a ∈ algebraicClosure F L := mem_algebraicClosure_iff.mpr ha
-  have hUniform : b ∈ algebraicClosure F L := mem_algebraicClosure_iff.mpr (isAlgebraic_of_eval_eq_zero ha P hP hb)
-  exact hx (mem_algebraicClosure_iff.mp (div_mem (eval₂_mem haS hUniform Q) (eval₂_mem haS hUniform R)))
+  have hBMemClosure : b ∈ algebraicClosure F L := mem_algebraicClosure_iff.mpr (isAlgebraic_of_eval_eq_zero ha P hP hb)
+  exact hx (mem_algebraicClosure_iff.mp (div_mem (eval₂_mem haS hBMemClosure Q) (eval₂_mem haS hBMemClosure R)))
 end Algebraic
 
 section Model
@@ -338,15 +338,15 @@ theorem map_eq_minpoly_mul_const (h : importedIsModel G t y) :
     rintro rfl
     rw [mul_zero] at hQ
     exact hP hQ
-  have hdeg : Q.natDegree = 0 := by
+  have hQDegZero : Q.natDegree = 0 := by
     have hd := congrArg natDegree hQ
     have hm : (minpoly F⟮t⟯ y).natDegree = G.natDegree := by
       rw [h.natDegree_eq, ← finrank_eq_minpoly_natDegree h.adjoin_eq (generator_integral h)]
     rw [natDegree_mul (minpoly.ne_zero (generator_integral h)) hQNeZero, natDegree_map_eval_adjoin_gen h, hm] at hd
     omega
   refine ⟨Q.coeff 0, fun h0 => hQNeZero ?_, ?_⟩
-  · rw [eq_C_of_natDegree_eq_zero hdeg, h0, C_0]
-  · rw [hQ, ← eq_C_of_natDegree_eq_zero hdeg]
+  · rw [eq_C_of_natDegree_eq_zero hQDegZero, h0, C_0]
+  · rw [hQ, ← eq_C_of_natDegree_eq_zero hQDegZero]
 
 theorem eval_derivative_ne_zero_of_model [CharZero F] (h : importedIsModel G t y) :
     (derivative G).eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y ≠ 0 := by
@@ -391,17 +391,17 @@ end Model
 section Push
 variable {k E F L : Type} [Field k] [Field E] [Algebra k E] [Field F] [Field L] [Algebra F L]
 
-theorem mem_and_val_aeval_over_push {z : RationalPoint2 E L} {finiteBlockFiltration : RationalPoint2 k F} (hO : Over z (push L finiteBlockFiltration)) (B : k[X])
-    (hB : ∀ j, B.coeff j ∈ finiteBlockFiltration.A) {u : E} (hu : u ∈ z.A) :
-    aeval u B ∈ z.A ∧ z.val (aeval u B) = aeval (z.val u) (specializePolynomial finiteBlockFiltration B) := by
+theorem mem_and_val_aeval_over_push {z : RationalPoint2 E L} {basePoint44 : RationalPoint2 k F} (hO : Over z (push L basePoint44)) (B : k[X])
+    (hB : ∀ j, B.coeff j ∈ basePoint44.A) {u : E} (hu : u ∈ z.A) :
+    aeval u B ∈ z.A ∧ z.val (aeval u B) = aeval (z.val u) (specializePolynomial basePoint44 B) := by
   obtain ⟨h1, h2⟩ := aeval_mem_and_val_eq_specialization hO B hB hu
   rw [specialize_push, eval_map, ← aeval_def] at h2
   exact ⟨h1, h2⟩
 
-theorem eval2_aeval_over_push {z : RationalPoint2 E L} {finiteBlockFiltration : RationalPoint2 k F} (hO : Over z (push L finiteBlockFiltration)) (P : k[X][X])
-    (hP : ∀ i j, (P.coeff i).coeff j ∈ finiteBlockFiltration.A) {t y : E} (ht : t ∈ z.A) (hy : y ∈ z.A) :
+theorem eval2_aeval_over_push {z : RationalPoint2 E L} {basePoint44 : RationalPoint2 k F} (hO : Over z (push L basePoint44)) (P : k[X][X])
+    (hP : ∀ i j, (P.coeff i).coeff j ∈ basePoint44.A) {t y : E} (ht : t ∈ z.A) (hy : y ∈ z.A) :
     P.eval₂ (aeval t : k[X] →ₐ[k] E).toRingHom y ∈ z.A ∧ z.val (P.eval₂ (aeval t : k[X] →ₐ[k] E).toRingHom y) =
-      (spec finiteBlockFiltration P).eval₂ (aeval (z.val t) : F[X] →ₐ[F] L).toRingHom (z.val y) := by
+      (spec basePoint44 P).eval₂ (aeval (z.val t) : F[X] →ₐ[F] L).toRingHom (z.val y) := by
   obtain ⟨h1, h2⟩ := eval2_aeval_compat hO P hP ht hy
   rw [spec_push, eval_eval_map_eq_eval_two2] at h2
   exact ⟨h1, h2⟩

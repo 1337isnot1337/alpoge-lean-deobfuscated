@@ -20,7 +20,7 @@ theorem two_mul_add_le_pow_mul_succ (a β : ℕ) : 2 * a + β + 2 ≤ (a + 11) ^
   have h1 : (a + 11) ^ 2 ≤ (a + 11) ^ 163 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have e1 : 2 * a + 2 ≤ (a + 11) ^ 2 := by nlinarith
   have e2 : β ≤ (a + 11) ^ 2 * β := Nat.le_mul_of_pos_left β (pow_pos (by omega) 2)
-  have e3 : (a + 11) ^ 2 * (β + 1) = (a + 11) ^ 2 * β + (a + 11) ^ 2 := by ring
+  have hSqExpand : (a + 11) ^ 2 * (β + 1) = (a + 11) ^ 2 * β + (a + 11) ^ 2 := by ring
   have h2 : 2 * a + β + 2 ≤ (a + 11) ^ 2 * (β + 1) := by linarith
   exact h2.trans (Nat.mul_le_mul_right _ h1)
 
@@ -36,7 +36,7 @@ theorem linear_le_baseBudget {m r a β : ℕ} (hm : m ≤ a) (hr : r ≤ 2 ^ β)
   have h3 : 2 ^ β ≤ 2 ^ (2 * a + β) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h4 : 2 ^ a ≤ 2 ^ (2 * a + β) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h5 : m * a ≤ 2 ^ a * 2 ^ a := Nat.mul_le_mul (by omega) (by omega)
-  have h6 : 2 ^ (2 * a + β + 2) = 2 ^ (2 * a + β) * 4 := by rw [pow_add]; norm_num
+  have hPowSplit : 2 ^ (2 * a + β + 2) = 2 ^ (2 * a + β) * 4 := by rw [pow_add]; norm_num
   have h7 : 2 ^ (2 * a + β + 2) ≤ baseBudget a β := by
     unfold baseBudget; exact Nat.pow_le_pow_right (by norm_num) (two_mul_add_le_pow_mul_succ a β)
   linarith
@@ -91,8 +91,8 @@ theorem tangent_specialized_root_simple {σ F : Type} [Fintype σ] [DecidableEq 
           rename (fun o : Option σ => o.elim (Sum.inr i) Sum.inl) (pderiv none (R i)) := pderiv_rename (hg i) none (R i)
       rw [Matrix.of_apply, Matrix.diagonal_apply_eq, off_lines_criterion, key, aeval_rename, hcomp]
     · rw [Matrix.of_apply, Matrix.diagonal_apply_ne _ hij, off_lines_criterion, pderiv_eq_zero_of_notMem_vars, map_zero]
-      intro hWitness
-      obtain ⟨o, -, ho⟩ := Finset.mem_image.1 (vars_rename _ _ hWitness)
+      intro hMemVars
+      obtain ⟨o, -, ho⟩ := Finset.mem_image.1 (vars_rename _ _ hMemVars)
       cases o <;> simp_all
   refine ⟨?_, ?_⟩
   · have h := hT.1 l
@@ -105,14 +105,14 @@ end LiftAssemblyStatement
 
 open LiftAssemblyStatement in
 theorem nonexceptional_lift_exists : LiftAssemblyStatement := by
-  intro hF hB hE _ hG F σ _ _ _ _ a β a' X L r R x V 𝒢 c hT hsize hs hLimitEq hX hc
-  obtain ⟨hcard, hr, hRb, hx0, hWittDegree⟩ := hT
+  intro hF hB hE _ hG F σ _ _ _ _ a β a' X L r R x V 𝒢 c hT hsize hs hBound hX hc
+  obtain ⟨hcard, hr, hRb, hx0, hTRest⟩ := hT
   have hd : 1 ≤ finrank ℚ F := Module.finrank_pos
   let n : σ → ℕ := fun s => (minpoly ℚ ((x ∘ Sum.inl) s)).natDegree
   have hn : ∀ s, n s ≤ finrank ℚ F := fun s => minpoly.natDegree_le (A := ℚ) _
   have hRBounded : ∀ l, Bounded2 (2 ^ (a + β + 1)) (R l) := fun l =>
     (hB _ Unit _ _ _ 0).1 (Nat.pow_le_pow_right (by norm_num) (by omega)) (hRb l)
-  have hDegreeAux4 : 2 * finrank ℚ F + 1 ≤ 2 ^ (a + β + 1) := by
+  have hRankBound : 2 * finrank ℚ F + 1 ≤ 2 ^ (a + β + 1) := by
     have h0 : a < 2 ^ a := Nat.lt_two_pow_self
     have h2 : 2 ^ (a + 1) ≤ 2 ^ (a + β + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h3 : 2 ^ (a + 1) = 2 ^ a * 2 := pow_succ 2 a
@@ -120,26 +120,26 @@ theorem nonexceptional_lift_exists : LiftAssemblyStatement := by
     linarith
   have hSumIndex : ∀ {ν : Type} [Fintype ν] (f : ν → Fin r) (i : σ ⊕ ν),
       Bounded2 (2 ^ (a + β + 1)) (jacobianMatrix (finrank ℚ F) r R n f i) := fun f i =>
-    combined_equations_bounded _ _ R n f hB hn hRBounded hDegreeAux4 i
-  have hPowLeSize : 2 ^ (a + β + 1) ≤ size L := ((two_pow_le_baseBudget a β).trans (hsize.trans hLimitEq)).trans (le_size L)
+    combined_equations_bounded _ _ R n f hB hn hRBounded hRankBound i
+  have hPowLeSize : 2 ^ (a + β + 1) ≤ size L := ((two_pow_le_baseBudget a β).trans (hsize.trans hBound)).trans (le_size L)
   let p0 : σ × Fin (finrank ℚ F) → F := fun k => algebraMap ℚ F ((minpoly ℚ ((x ∘ Sum.inl) k.1)).coeff k.2)
-  have hRBound := tangent_specialized_root_simple hWittDegree
-  have hvAux6 : (fun k => algebraMap ℚ F (𝒢.z.val (c k))) = p0 := funext fun k => by rw [(hc k).2]; rfl
+  have hAux := tangent_specialized_root_simple hTRest
+  have hCoordEq : (fun k => algebraMap ℚ F (𝒢.z.val (c k))) = p0 := funext fun k => by rw [(hc k).2]; rfl
   have het : IsRegularSystemAt ∅ (fun i => subst (fun k => algebraMap ℚ F (𝒢.z.val (c k))) (jacobianMatrix (finrank ℚ F) r R n id i)) x := by
-    rw [hvAux6]
+    rw [hCoordEq]
     have hm0 : ∀ s, aeval (Sum.elim p0 x) (truncatedMonicPoly (finrank ℚ F) (n s) s (.inl s)) = 0 := fun s =>
       aeval_truncatedMonicPoly_minpoly (x ∘ Sum.inl) s (Sum.inl s) x rfl
     have hm1 : ∀ s, aeval (Sum.elim p0 x) (pderiv (.inr (.inl s)) (truncatedMonicPoly (finrank ℚ F) (n s) s (.inl s))) ≠ 0 :=
       fun s => aeval_pderiv_truncatedMonicPoly_ne_zero (x ∘ Sum.inl) s (Sum.inl s) x rfl
-    exact is_regular_system_at_of_simple_roots _ _ R n id p0 x hm0 hm1 (fun u => (hRBound u).1) (fun u => (hRBound u).2)
-  have hCardEq2 : card (σ × Fin (finrank ℚ F)) + card (σ ⊕ Fin r) ≤ 2 ^ a' := by
+    exact is_regular_system_at_of_simple_roots _ _ R n id p0 x hm0 hm1 (fun u => (hAux u).1) (fun u => (hAux u).2)
+  have hCardLe : card (σ × Fin (finrank ℚ F)) + card (σ ⊕ Fin r) ≤ 2 ^ a' := by
     simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
     have h1 := linear_le_baseBudget (m := card σ) (a := a) (β := β) (by omega) hr
     have h2 : card σ * finrank ℚ F ≤ card σ * a := Nat.mul_le_mul_left _ (by omega)
     have h3 : a' < 2 ^ a' := Nat.lt_two_pow_self
     linarith
   obtain ⟨𝒢', ε, ξ, e, hξ, he, -, heq⟩ := hG ℚ F 𝒢 a' X L (σ × Fin (finrank ℚ F)) (σ ⊕ Fin r) c ∅
-    (jacobianMatrix (finrank ℚ F) r R n id) x hs hLimitEq hX hCardEq2 (fun k => (hc k).1)
+    (jacobianMatrix (finrank ℚ F) r R n id) x hs hBound hX hCardLe (fun k => (hc k).1)
     (fun i => poly_bound_of_bounded_of_le hX hPowLeSize (hSumIndex id i)) het
   have hA : ∀ k, ε.j (c k) ∈ 𝒢'.z.A ∧ 𝒢'.z.val (ε.j (c k)) = p0 k := fun k => by
     obtain ⟨h1, h2⟩ := ε.val (c k) (hc k).1.1
@@ -149,14 +149,14 @@ theorem nonexceptional_lift_exists : LiftAssemblyStatement := by
         subst (ε.j ∘ c) P ≠ 0 ∧
         aeval (Sum.elim (ε.j ∘ c) fun o : Option (Fin 0) => o.elim (Sum.elim (ξ ∘ .inl) (ξ ∘ .inr ∘ f) t) Fin.elim0) P = 0 := by
     intro ν _ f t hν
-    have hwAux5 : ∀ i, Sum.elim (ξ ∘ .inl) (ξ ∘ .inr ∘ f) i ∈ 𝒢'.z.A := by
+    have hElimMem : ∀ i, Sum.elim (ξ ∘ .inl) (ξ ∘ .inr ∘ f) i ∈ 𝒢'.z.A := by
       rintro (s | u) <;> exact (hξ _).1.1
     have hwv : 𝒢'.z.val ∘ Sum.elim (ε.j ∘ c) (Sum.elim (ξ ∘ .inl) (ξ ∘ .inr ∘ f)) =
         Sum.elim p0 (Sum.elim (x ∘ .inl) (x ∘ .inr ∘ f)) := by
       funext i
       rcases i with k | s | u
       exacts [(hA k).2, (hξ _).2, (hξ _).2]
-    have hRegular6 : IsRegularSystemAt ∅ (fun i => subst (ε.j ∘ c) (jacobianMatrix (finrank ℚ F) r R n f i))
+    have hSubstFormula : IsRegularSystemAt ∅ (fun i => subst (ε.j ∘ c) (jacobianMatrix (finrank ℚ F) r R n f i))
         (Sum.elim (ξ ∘ .inl) (ξ ∘ .inr ∘ f)) := by
       refine is_regular_system_at_of_simple_roots _ _ R n f (ε.j ∘ c) _ (fun s => ?_) (fun s => ?_) (fun u => ?_) (fun u => ?_)
       · rw [aeval_monicTemplate_congr (finrank ℚ F) (n s) s (ε.j ∘ c) (v := Sum.inl s) (v' := Sum.inl s)
@@ -164,7 +164,7 @@ theorem nonexceptional_lift_exists : LiftAssemblyStatement := by
         exact heq (.inl s) (Finset.notMem_empty _)
       · refine aeval_ne_zero_of_val_ne_zero 𝒢'.z _ ?_ _ ?_
         · rintro (k | i)
-          exacts [(hA k).1, hwAux5 i]
+          exacts [(hA k).1, hElimMem i]
         · rw [hwv]
           exact aeval_pderiv_truncatedMonicPoly_ne_zero (x ∘ Sum.inl) s (Sum.inl s) (Sum.elim (x ∘ Sum.inl) (x ∘ Sum.inr ∘ f)) rfl
       · have h := heq (.inr (f u)) (Finset.notMem_empty _)
@@ -182,9 +182,9 @@ theorem nonexceptional_lift_exists : LiftAssemblyStatement := by
             funext o; cases o <;> exact (hξ _).2
           show aeval (𝒢'.z.val ∘ fun o : Option σ => o.elim (ξ (Sum.inr (f u))) (ξ ∘ Sum.inl)) (pderiv none (R (f u))) ≠ 0
           rw [e]
-          exact (hRBound (f u)).2
+          exact (hAux (f u)).2
     obtain ⟨P, hPb, hP0, hPe⟩ := exists_bounded_coordinate_relation _ _ R n f (hE a) (ε.j ∘ c) _ (by omega) (hSumIndex f)
-      Nat.one_le_two_pow hRegular6 t
+      Nat.one_le_two_pow hSubstFormula t
     exact ⟨P, (hB _ Unit _ _ _ 0).1 (iterated_growth_le_baseBudget hF a β) hPb, hP0, hPe⟩
   refine ⟨𝒢', ε, ξ, ?_, ⟨?_, fun l => ⟨(hξ l).1, by rw [(hξ l).2]; exact hx0 l⟩⟩, funext fun l => (hξ l).2,
     fun l => ?_, ?_⟩

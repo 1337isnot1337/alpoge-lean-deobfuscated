@@ -43,26 +43,26 @@ theorem is_curve_function_field_of_good_reduction {D : Derivation K F F} {α : K
 end CubicModel
 
 theorem two_adic_structures_of_cubic_atlases : TwoAdicReductionFromCubicAtlases := by
-  intro hE hM hF hG hMAux3 hW p _ k L _ _ _ _ e f t y hp3 hsq hdeg hd
-  obtain ⟨F, _, _, D, j, κ, E, ⟨α, x, y', hT, hD⟩, h1, h2, h3, h4⟩ := hM p k L e f t y hp3 hsq hdeg hd
+  intro hE hM hF hG hFifth hW p _ k L _ _ _ _ e f t y hp3 hsq hMonicRel hd
+  obtain ⟨F, _, _, D, j, κ, E, ⟨α, x, y', hT, hD⟩, h1, h2, h3, h4⟩ := hM p k L e f t y hp3 hsq hMonicRel hd
   refine ⟨F, inferInstance, inferInstance, D, j, κ, E, ?_, h1, h2, h3, h4⟩
   intro hp2
   have hα : α ^ 3 ≠ 27 := by
-    rcases hT with ⟨-, h2'⟩ | hFirst
+    rcases hT with ⟨-, h2'⟩ | hNormGt2
     · intro h; rw [h, sub_self, norm_zero] at h2'; exact zero_ne_one h2'
     · intro h
-      have hPow27 : ‖(27 : PadicAlgCl p)‖ ≤ 1 := by
+      have hNorm27 : ‖(27 : PadicAlgCl p)‖ ≤ 1 := by
         simpa using IsUltrametricDist.norm_natCast_le_one (PadicAlgCl p) 27
-      have hTLe : 1 < ‖α‖ ^ 3 := one_lt_pow₀ hFirst (by norm_num)
-      rw [← norm_pow, h] at hTLe; linarith
+      have hAlphaCube : 1 < ‖α‖ ^ 3 := one_lt_pow₀ hNormGt2 (by norm_num)
+      rw [← norm_pow, h] at hAlphaCube; linarith
   have hfl : RegularDerivationWithConstantKernel D := hF p F D α x y' hD hα
   have hc : IsCurveFunctionField (PadicAlgCl p) F := CubicModel.is_curve_function_field_of_good_reduction hD
   obtain ⟨l, hl⟩ := hE p
   refine ⟨hfl, hc, ?_⟩
-  rcases hT with ⟨hFirst, h2'⟩ | hFirst
-  · obtain ⟨A, hA⟩ := hG p F D l α x y' hl hD hFirst h2'
+  rcases hT with ⟨hNormGt2, h2'⟩ | hNormGt2
+  · obtain ⟨A, hA⟩ := hG p F D l α x y' hl hD hNormGt2 h2'
     exact hW p F D hp2 l A hA hfl hc
-  · obtain ⟨A, hA⟩ := hMAux3 p F D l α x y' hl hD hFirst
+  · obtain ⟨A, hA⟩ := hFifth p F D l α x y' hl hD hNormGt2
     exact hW p F D hp2 l A hA hfl hc
 
 end ArithmeticCore.GaussNorm

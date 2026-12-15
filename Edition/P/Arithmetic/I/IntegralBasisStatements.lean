@@ -11,7 +11,7 @@ public import P.Arithmetic.H.HankelFiltrationMatrixStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField
 
 def EverywhereIntegralIsConstant : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K], IsOneVarFunctionField k K →
@@ -50,4 +50,4 @@ def NormalizeTwoLatticeBasis : Prop := EverywhereIntegralIsConstant → ∀ (k K
   IsOneVarFunctionField k K → ∀ t : K, Transcendental k t → ∀ (m : ℕ) (ω : Fin m → K) (d : Fin m → ℤ),
     IsIntegralBasisPair k K t ω d → ∃ (ω' : Fin m → K) (d' : Fin m → ℤ) (l₀ : Fin m), IsNormalizedIntegralBasis k K t ω' d' l₀
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

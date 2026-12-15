@@ -21,9 +21,9 @@ theorem bottom_rows_congruent_up_to_sign (M : ℕ) (σ σ' : SL(2, ℤ))
       ((M : ℤ) ∣ σ 1 0 + σ' 1 0 ∧ (M : ℤ) ∣ σ 1 1 + σ' 1 1) := by
   set γ := σ * σ'⁻¹ with hγ
   have hσ : σ = γ * σ' := by rw [hγ, inv_mul_cancel_right]
-  have hAux2 : σ 1 0 = γ 1 0 * σ' 0 0 + γ 1 1 * σ' 1 0 := by
+  have hSigma10 : σ 1 0 = γ 1 0 * σ' 0 0 + γ 1 1 * σ' 1 0 := by
     rw [hσ]; simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  have hEleven : σ 1 1 = γ 1 0 * σ' 0 1 + γ 1 1 * σ' 1 1 := by
+  have hSigma11 : σ 1 1 = γ 1 0 * σ' 0 1 + γ 1 1 * σ' 1 1 := by
     rw [hσ]; simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
   rcases h with h | h
   · rw [Gamma1_mem] at h
@@ -33,9 +33,9 @@ theorem bottom_rows_congruent_up_to_sign (M : ℕ) (σ σ' : SL(2, ℤ))
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (by push_cast; simp [h1])
     left
     constructor
-    · rw [show σ 1 0 - σ' 1 0 = γ 1 0 * σ' 0 0 + (γ 1 1 - 1) * σ' 1 0 by rw [hAux2]; ring]
+    · rw [show σ 1 0 - σ' 1 0 = γ 1 0 * σ' 0 0 + (γ 1 1 - 1) * σ' 1 0 by rw [hSigma10]; ring]
       exact dvd_add (dvd_mul_of_dvd_left d0 _) (dvd_mul_of_dvd_left d1 _)
-    · rw [show σ 1 1 - σ' 1 1 = γ 1 0 * σ' 0 1 + (γ 1 1 - 1) * σ' 1 1 by rw [hEleven]; ring]
+    · rw [show σ 1 1 - σ' 1 1 = γ 1 0 * σ' 0 1 + (γ 1 1 - 1) * σ' 1 1 by rw [hSigma11]; ring]
       exact dvd_add (dvd_mul_of_dvd_left d0 _) (dvd_mul_of_dvd_left d1 _)
   · rw [Gamma1_mem] at h
     obtain ⟨-, h1, h0⟩ := h
@@ -48,9 +48,9 @@ theorem bottom_rows_congruent_up_to_sign (M : ℕ) (σ σ' : SL(2, ℤ))
         ring)
     right
     constructor
-    · rw [show σ 1 0 + σ' 1 0 = γ 1 0 * σ' 0 0 + (γ 1 1 + 1) * σ' 1 0 by rw [hAux2]; ring]
+    · rw [show σ 1 0 + σ' 1 0 = γ 1 0 * σ' 0 0 + (γ 1 1 + 1) * σ' 1 0 by rw [hSigma10]; ring]
       exact dvd_add (dvd_mul_of_dvd_left d0 _) (dvd_mul_of_dvd_left d1 _)
-    · rw [show σ 1 1 + σ' 1 1 = γ 1 0 * σ' 0 1 + (γ 1 1 + 1) * σ' 1 1 by rw [hEleven]; ring]
+    · rw [show σ 1 1 + σ' 1 1 = γ 1 0 * σ' 0 1 + (γ 1 1 + 1) * σ' 1 1 by rw [hSigma11]; ring]
       exact dvd_add (dvd_mul_of_dvd_left d0 _) (dvd_mul_of_dvd_left d1 _)
 
 theorem exists_sl2z_of_coprime_bottom_row (c d : ℤ) (h : Int.gcd c d = 1) :
@@ -72,10 +72,10 @@ theorem prime_recip_sq_sum_odd_bound (k : ℕ) :
   | succ k ih =>
     rw [show 2 * (k + 1) + 3 = 2 * k + 3 + 1 + 1 by ring, sum_Ioc_succ_top (by omega),
       sum_Ioc_succ_top (by omega)]
-    have hRealization : ¬ (2 * k + 3 + 1).Prime := by
+    have hNotPrime : ¬ (2 * k + 3 + 1).Prime := by
       intro hp
       rcases hp.eq_two_or_odd with h | h <;> omega
-    rw [ite_eq_right_of_eq_false _ _ (eq_false hRealization), add_zero]
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hNotPrime), add_zero]
     have hodd : ∀ n : ℕ, (n : ℚ) = 2 * k + 5 →
         (if n.Prime then 1 / (n : ℚ) ^ 2 else 0) ≤ 1 / (2 * (k : ℚ) + 5) ^ 2 := by
       intro n hn
@@ -114,14 +114,14 @@ theorem half_le_coprime_pair_count (K M : ℕ) :
         (fun p => {c ∈ Ioc 0 K | p ∣ c} ×ˢ {d ∈ Ioc 0 M | p ∣ d}) := by
     intro x hx
     simp only [mem_filter, mem_product, mem_Ioc] at hx
-    obtain ⟨⟨⟨hc0, hCastC⟩, hdNonneg, hShiftLe⟩, hnc⟩ := hx
+    obtain ⟨⟨⟨hc0, hCastC⟩, hDerivOne, hShiftLe⟩, hnc⟩ := hx
     have hp := Nat.minFac_prime hnc
     have hpc : (Nat.gcd x.1 x.2).minFac ∣ x.1 := (Nat.minFac_dvd _).trans (Nat.gcd_dvd_left _ _)
     have hpd : (Nat.gcd x.1 x.2).minFac ∣ x.2 := (Nat.minFac_dvd _).trans (Nat.gcd_dvd_right _ _)
     simp only [mem_biUnion, mem_filter, mem_product, mem_Ioc]
     exact ⟨_, ⟨⟨hp.pos, (Nat.le_of_dvd hc0 hpc).trans hCastC⟩, hp⟩, ⟨⟨hc0, hCastC⟩, hpc⟩,
-      ⟨hdNonneg, hShiftLe⟩, hpd⟩
-  have hBadCard : #{p ∈ Ioc 0 K ×ˢ Ioc 0 M | ¬ Nat.Coprime p.1 p.2} ≤
+      ⟨hDerivOne, hShiftLe⟩, hpd⟩
+  have hNonCoprimeCard : #{p ∈ Ioc 0 K ×ˢ Ioc 0 M | ¬ Nat.Coprime p.1 p.2} ≤
       ∑ p ∈ {p ∈ Ioc 0 K | p.Prime}, (K / p) * (M / p) := by
     refine (card_le_card hsub).trans (card_biUnion_le.trans (le_of_eq ?_))
     refine sum_congr rfl fun p _ => ?_
@@ -176,26 +176,26 @@ theorem gamma_one_coset_lower_bound : GammaOneCosetLowerBound := by
   refine ⟨P.image f, ?_, ?_⟩
   · rw [card_image_of_injOn hinj]
     have h : K * M ≤ 2 * #P := GammaOneCosetLowerBound.half_le_coprime_pair_count K M
-    have hMLe5 : M ≤ 4 * K := by omega
-    have := Nat.mul_le_mul_right M hMLe5
+    have hMLe4K : M ≤ 4 * K := by omega
+    have := Nat.mul_le_mul_right M hMLe4K
     rw [sq]
     linarith
   · intro σ hσ σ' hσ' hrel
     obtain ⟨p, hp, rfl⟩ := mem_image.mp hσ
     obtain ⟨q, hq, rfl⟩ := mem_image.mp hσ'
-    have hpPow := hp
+    have hpMem := hp
     have hqm := hq
-    simp only [hP, mem_filter, mem_product, mem_Ioc] at hpPow hqm
-    obtain ⟨hComboSymm, hPowNonneg2⟩ := hf p hp
-    obtain ⟨hQPowerBound, hNe14⟩ := hf q hq
+    simp only [hP, mem_filter, mem_product, mem_Ioc] at hpMem hqm
+    obtain ⟨hPPowerBound, hPNe⟩ := hf p hp
+    obtain ⟨hQPowerBound, hQNe⟩ := hf q hq
     rcases GammaOneCosetLowerBound.bottom_rows_congruent_up_to_sign M _ _ hrel with ⟨h0, h1⟩ | ⟨h0, -⟩
-    · rw [hComboSymm, hQPowerBound] at h0
-      rw [hPowNonneg2, hNe14] at h1
+    · rw [hPPowerBound, hQPowerBound] at h0
+      rw [hPNe, hQNe] at h1
       have e0 := Int.eq_zero_of_abs_lt_dvd h0 (by rw [abs_lt]; omega)
       have e1 := Int.eq_zero_of_abs_lt_dvd h1 (by rw [abs_lt]; omega)
       have hpq : p = q := Prod.ext (by omega) (by omega)
       rw [hpq]
-    · rw [hComboSymm, hQPowerBound] at h0
+    · rw [hPPowerBound, hQPowerBound] at h0
       have e0 := Int.eq_zero_of_abs_lt_dvd h0 (by rw [abs_lt]; omega)
       omega
 

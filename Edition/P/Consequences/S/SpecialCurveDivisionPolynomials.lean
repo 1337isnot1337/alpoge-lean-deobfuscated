@@ -63,11 +63,11 @@ private theorem prePsi_separable_of_special_j (hB : GeometricTorsionProductIdent
   set PrimeFieldClosure := AlgebraicClosure ℚ
   have : CharZero PrimeFieldClosure := (RingHom.charZero_iff (algebraMap ℚ PrimeFieldClosure).injective).1 inferInstance
   set f := (W.baseChange PrimeFieldClosure).preΨ p with hf
-  have hMapPrePsi : f = (W.preΨ p).map (algebraMap ℚ PrimeFieldClosure) := map_preΨ _ _ _
+  have hfEq : f = (W.preΨ p).map (algebraMap ℚ PrimeFieldClosure) := map_preΨ _ _ _
   have hp0 : ((p : ℤ) : PrimeFieldClosure) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have hfNeZero2 : f ≠ 0 := preΨ_ne_zero _ hp0
-  have hdeg : f.natDegree = (p ^ 2 - 1) / 2 := by
+  have hfNeZero : f ≠ 0 := preΨ_ne_zero _ hp0
+  have hNatDegree : f.natDegree = (p ^ 2 - 1) / 2 := by
     rw [hf, natDegree_preΨ _ hp0]
     have : ¬ Even (p : ℤ) := by
       rw [Int.not_even_iff_odd]
@@ -76,44 +76,44 @@ private theorem prePsi_separable_of_special_j (hB : GeometricTorsionProductIdent
   have hΔ : (W.baseChange PrimeFieldClosure).Δ ≠ 0 := by
     rw [hW, familyCurve_zero_baseChange]
     exact specialCurve_disc_ne_zero hj
-  have hRoot5 : ∀ v : Fin 2 → ZMod p, v ≠ 0 → (e v).xRep 0 ∈ f.roots.toFinset := by
+  have hRootMem : ∀ v : Fin 2 → ZMod p, v ≠ 0 → (e v).xRep 0 ∈ f.roots.toFinset := by
     intro v hWitness
     have hNonzero : e v ≠ 0 := fun h => hWitness (hinj (h.trans (map_zero e).symm))
-    have hVanish2 : p • e v = 0 := by rw [← map_nsmul, card_smul_vec_eq_zero, map_zero]
-    have := (hR PrimeFieldClosure (W.baseChange PrimeFieldClosure) (e v) p hΔ hodd (by exact_mod_cast hp0) hNonzero).1 hVanish2
-    rw [Multiset.mem_toFinset, mem_roots hfNeZero2]
+    have hTorsion30 : p • e v = 0 := by rw [← map_nsmul, card_smul_vec_eq_zero, map_zero]
+    have := (hR PrimeFieldClosure (W.baseChange PrimeFieldClosure) (e v) p hΔ hodd (by exact_mod_cast hp0) hNonzero).1 hTorsion30
+    rw [Multiset.mem_toFinset, mem_roots hfNeZero]
     exact this
   set s := (Finset.univ : Finset (Fin 2 → ZMod p)).erase 0
   have hs : s.card = p ^ 2 - 1 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
     simp
-  have hFiberSum : ∀ b ∈ s.image (fun v => (e v).xRep 0),
+  have hFiberCard : ∀ b ∈ s.image (fun v => (e v).xRep 0),
       (s.filter (fun a => (e a).xRep 0 = b)).card ≤ 2 := by
     intro b hb
     obtain ⟨v, hWitness, rfl⟩ := Finset.mem_image.1 hb
-    have hNz2 : v ≠ 0 := (Finset.mem_erase.1 hWitness).1
+    have hvNeZero : v ≠ 0 := (Finset.mem_erase.1 hWitness).1
     have hsub : s.filter (fun a => (e a).xRep 0 = (e v).xRep 0) ⊆ {v, -v} := by
       intro u hu
-      obtain ⟨hus, huSpec⟩ := Finset.mem_filter.1 hu
+      obtain ⟨hus, huEq⟩ := Finset.mem_filter.1 hu
       have hu0 : u ≠ 0 := (Finset.mem_erase.1 hus).1
       have hNonzero : ∀ z : Fin 2 → ZMod p, z ≠ 0 → e z ≠ 0 :=
         fun z hz h => hz (hinj (h.trans (map_zero e).symm))
-      rcases eq_or_eq_neg_of_xRep_eq (hNonzero u hu0) (hNonzero v hNz2) huSpec with h | h
+      rcases eq_or_eq_neg_of_xRep_eq (hNonzero u hu0) (hNonzero v hvNeZero) huEq with h | h
       · simp [hinj h]
       · rw [← map_neg] at h
         simp [hinj h]
     exact (Finset.card_le_card hsub).trans (Finset.card_le_two)
-  have hCount := Finset.card_le_mul_card_image s 2 hFiberSum
-  have hCompat : (s.image (fun v => (e v).xRep 0)).card ≤ f.roots.toFinset.card := by
+  have hCardLe := Finset.card_le_mul_card_image s 2 hFiberCard
+  have hImageCard : (s.image (fun v => (e v).xRep 0)).card ≤ f.roots.toFinset.card := by
     refine Finset.card_le_card fun b hb => ?_
     obtain ⟨v, hWitness, rfl⟩ := Finset.mem_image.1 hb
-    exact hRoot5 v (Finset.mem_erase.1 hWitness).1
+    exact hRootMem v (Finset.mem_erase.1 hWitness).1
   have h1 := Multiset.toFinset_card_le f.roots
   have h2 := card_roots' f
   have heq : f.roots.toFinset.card = f.roots.card := by omega
-  have hNodup2 := Multiset.toFinset_card_eq_card_iff_nodup.1 heq
-  have hsep := (nodup_roots_iff_of_splits hfNeZero2 (IsAlgClosed.splits f)).1 hNodup2
-  rw [hMapPrePsi] at hsep
+  have hNodup := Multiset.toFinset_card_eq_card_iff_nodup.1 heq
+  have hsep := (nodup_roots_iff_of_splits hfNeZero (IsAlgClosed.splits f)).1 hNodup
+  rw [hfEq] at hsep
   exact (separable_map (algebraMap ℚ PrimeFieldClosure)).1 hsep
 
 open Classical in
@@ -132,10 +132,10 @@ private theorem eval_derivative_ne_zero (hB : GeometricTorsionProductIdentity) (
     rintro rfl
     rw [addOrderOf_zero] at hP
     exact hp.one_lt.ne hP
-  have hVanish2 : p • P = 0 := hP ▸ addOrderOf_nsmul_eq_zero P
+  have hTorsion30 : p • P = 0 := hP ▸ addOrderOf_nsmul_eq_zero P
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   have hx := (hR K _ P p (specialCurve_disc_ne_zero hj) hodd (by exact_mod_cast hp.ne_zero)
-    hNonzero).1 hVanish2
+    hNonzero).1 hTorsion30
   have hsep : ((specialJFamily j₀ (0 : K)).preΨ p).Separable := by
     rw [prePsi_eq_map_rat]
     exact (prePsi_separable_of_special_j hB hR hj hp h5).map
@@ -180,7 +180,7 @@ private theorem valuation_derivative_eq_one (hB : GeometricTorsionProductIdentit
   have hNonzero : P ≠ 0 := by
     rintro rfl
     exact hp.one_lt.ne (addOrderOf_zero (G := (specialJFamily j₀ (0 : K)).toAffine.Point) ▸ hP)
-  have hVanish2 : p • P = 0 := by
+  have hTorsion30 : p • P = 0 := by
     rw [← hP]
     exact addOrderOf_nsmul_eq_zero P
   have := Fact.mk hp
@@ -197,48 +197,48 @@ private theorem valuation_derivative_eq_one (hB : GeometricTorsionProductIdentit
     exists_point_of_coords_mem _ M (e v) fun z hz =>
       IntermediateField.subset_adjoin K _ (Finset.mem_biUnion.2 ⟨v, Finset.mem_univ _, hz⟩)
   choose lift hlift using hlift
-  have hMapInjective5 := Affine.Point.map_injective (W' := specialJFamily j₀ (0 : K)) M.val
+  have hMapInj := Affine.Point.map_injective (W' := specialJFamily j₀ (0 : K)) M.val
   have hLiftInjective2 : Function.Injective lift := fun a b h => hinj (by rw [← hlift a, ← hlift b, h])
   set s := (Finset.univ : Finset (Fin 2 → ZMod p)).image lift
   have hs : s.card = p ^ 2 := by
     rw [Finset.card_image_of_injective _ hLiftInjective2, Finset.card_univ]
     simp
-  have hTorsionSet : ∀ Q ∈ s, p • Q = 0 := by
+  have hTorsion : ∀ Q ∈ s, p • Q = 0 := by
     intro Q hQ
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.1 hQ
-    apply hMapInjective5
+    apply hMapInj
     rw [map_nsmul, hlift, ← map_nsmul, card_smul_vec_eq_zero, map_zero, map_zero]
-  obtain ⟨Q, hQMaximal, hQ⟩ :=
+  obtain ⟨Q, hQMax, hQ⟩ :=
     Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 M) w.asIdeal
   let w' : HeightOneSpectrum (𝓞 M) :=
-    ⟨Q, hQMaximal.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot Q⟩
+    ⟨Q, hQMax.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot Q⟩
   have : w'.asIdeal.LiesOver w.asIdeal := hQ
-  have hVal2 : ∀ x : K, w.valuation K x ^ w.asIdeal.ramificationIdx' w'.asIdeal =
+  have hValRamif : ∀ x : K, w.valuation K x ^ w.asIdeal.ramificationIdx' w'.asIdeal =
       w'.valuation M (algebraMap K M x) := HeightOneSpectrum.valuation_liesOver M w w'
   have he : w.asIdeal.ramificationIdx' w'.asIdeal ≠ 0 :=
     Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver w'.asIdeal w.ne_bot
   have hw' : w'.valuation M (6 * p : M) = 1 := by
-    have h6 := hVal2 (6 * p)
-    rw [hw, one_pow] at h6
-    simpa [map_ofNat] using h6.symm
+    have hSixP := hValRamif (6 * p)
+    rw [hw, one_pow] at hSixP
+    simpa [map_ofNat] using hSixP.symm
   set P' := Affine.Point.map (W' := specialJFamily j₀ (0 : K)) (Algebra.ofId K M)
     (show ((specialJFamily j₀ (0 : K)).baseChange K).toAffine.Point from P)
   have hPointMapInjective :=
     Affine.Point.map_injective (W' := specialJFamily j₀ (0 : K)) (F := K) (Algebra.ofId K M)
-  have hPolyNeZero : P' ≠ 0 := fun h => hNonzero (hPointMapInjective (h.trans (map_zero _).symm))
+  have hNeZero : P' ≠ 0 := fun h => hNonzero (hPointMapInjective (h.trans (map_zero _).symm))
   have hpPPrimeZero : p • P' = 0 := by
     rw [← map_nsmul]
-    exact (congrArg _ hVanish2).trans (map_zero _)
+    exact (congrArg _ hTorsion30).trans (map_zero _)
   have hψ : ((specialJFamily j₀ (0 : K)).baseChange M).preΨ p =
       ((specialJFamily j₀ (0 : K)).preΨ p).map (algebraMap K M) := map_preΨ _ _ _
   have hsep := hS M w' j₀ p
   rw [← familyCurve_zero_baseChange (R := K)] at hsep
-  obtain ⟨-, h2, -⟩ := hsep (s := s) hj hp h5 hw' hs (by convert hTorsionSet) P' P'
-    (by convert hpPPrimeZero) (by convert hpPPrimeZero) hPolyNeZero
+  obtain ⟨-, h2, -⟩ := hsep (s := s) hj hp h5 hw' hs (by convert hTorsion) P' P'
+    (by convert hpPPrimeZero) (by convert hpPPrimeZero) hNeZero
   rcases P with _ | ⟨x, y, h⟩
   · exact absurd rfl hNonzero
   have hx : P'.xRep 0 = algebraMap K M x := rfl
-  rw [hx, hψ, derivative_map, eval_map, eval₂_at_apply, ← hVal2] at h2
+  rw [hx, hψ, derivative_map, eval_map, eval₂_at_apply, ← hValRamif] at h2
   exact eq_one_of_pow_eq_one he h2
 
 open Classical in

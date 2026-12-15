@@ -33,14 +33,14 @@ private lemma constantCoeff_factor_eq_one (W : WeierstrassCurve k) {P : k⟦X⟧
 private lemma fst_eq_zero_iff_snd (W : WeierstrassCurve k) {P : k⟦X⟧ × k⟦X⟧}
     (hP : IsFormalWeierstrassPoint W P) : P.1 = 0 ↔ P.2 = 0 := by
   have hWitness := constantCoeff_factor_eq_one W hP
-  have hNz2 : (1 - C W.a₁ * P.1 - C W.a₂ * P.1 ^ 2 - C W.a₃ * P.2 - C W.a₄ * P.1 * P.2 -
+  have hEqn : (1 - C W.a₁ * P.1 - C W.a₂ * P.1 ^ 2 - C W.a₃ * P.2 - C W.a₄ * P.1 * P.2 -
       C W.a₆ * P.2 ^ 2) ≠ 0 := fun h => by simp [h] at hWitness
   have h := formal_point_relation W hP
   constructor
   · intro ht
     have h0 : P.2 * (1 - C W.a₁ * P.1 - C W.a₂ * P.1 ^ 2 - C W.a₃ * P.2 - C W.a₄ * P.1 * P.2 -
         C W.a₆ * P.2 ^ 2) = 0 := by rw [h, ht, zero_pow (by norm_num)]
-    exact (mul_eq_zero.mp h0).resolve_right hNz2
+    exact (mul_eq_zero.mp h0).resolve_right hEqn
   · intro hw
     rw [hw, zero_mul] at h
     exact (pow_eq_zero_iff (by norm_num)).mp h.symm
@@ -100,23 +100,23 @@ private lemma transcendental_x_coord (W : WeierstrassCurve k) (ι : k⟦X⟧ →
   set v := 1 - C W.a₁ * P.1 - C W.a₂ * P.1 ^ 2 - C W.a₃ * P.2 - C W.a₄ * P.1 * P.2 -
     C W.a₆ * P.2 ^ 2
   have hWitness : constantCoeff v ≠ 0 := by simp [v, constantCoeff_factor_eq_one W hP]
-  have hVEq := PowerSeries.mul_inv_cancel v hWitness
-  have hNormLe : v⁻¹ ≠ 0 := fun h => by simp [h] at hVEq
+  have hMulInv := PowerSeries.mul_inv_cancel v hWitness
+  have hInvNe : v⁻¹ ≠ 0 := fun h => by simp [h] at hMulInv
   set s := P.1 ^ 2 * v⁻¹ with hsDef2
   have hws : P.2 = P.1 * s := by
-    calc P.2 = P.2 * v * v⁻¹ := by rw [mul_assoc, hVEq, mul_one]
+    calc P.2 = P.2 * v * v⁻¹ := by rw [mul_assoc, hMulInv, mul_one]
       _ = P.1 * s := by rw [formal_point_relation W hP, hsDef2]; ring
-  have hIota6 : ι P.1 ≠ 0 := (map_ne_zero_iff ι hι).mpr ht
+  have hPOneNe : ι P.1 ≠ 0 := (map_ne_zero_iff ι hι).mpr ht
   have hxs : x * ι s = 1 := by
-    apply mul_left_cancel₀ hIota6
+    apply mul_left_cancel₀ hPOneNe
     rw [hws, map_mul] at hx
     linear_combination hx
-  have hInvVal : ι s = x⁻¹ := eq_inv_of_mul_eq_one_right hxs
+  have hsInv : ι s = x⁻¹ := eq_inv_of_mul_eq_one_right hxs
   have hs : constantCoeff s = 0 := by simp [hsDef2, hP.1]
-  have hs0 : s ≠ 0 := mul_ne_zero (pow_ne_zero 2 ht) hNormLe
+  have hs0 : s ≠ 0 := mul_ne_zero (pow_ne_zero 2 ht) hInvNe
   intro halg
   apply transcendental_of_zero_constCoeff hs hs0
-  rw [← isAlgebraic_algHom_iff ι hι, hInvVal]
+  rw [← isAlgebraic_algHom_iff ι hι, hsInv]
   exact IsAlgebraic.inv_iff.mpr halg
 
 theorem formal_point_unique_transcendental : FormalPointEvaluationAndTranscendence := by
@@ -146,8 +146,8 @@ theorem formal_point_unique_transcendental : FormalPointEvaluationAndTranscenden
     · rintro Q (⟨h0, -⟩ | ⟨x, y, h, rfl, hx', hy'⟩)
       · exact absurd h0 ht
       · have ex : x = ι P.1 / ι P.2 := eq_div_of_mul_eq hw hx'
-        have hScale8 : y = -1 / ι P.2 := eq_div_of_mul_eq hw hy'
-        subst ex hScale8
+        have hyEq : y = -1 / ι P.2 := eq_div_of_mul_eq hw hy'
+        subst ex hyEq
         rfl
     · rintro x y h (⟨h0, -⟩ | ⟨x', y', h', hQ, hx', -⟩)
       · exact absurd h0 ht

@@ -54,24 +54,24 @@ theorem sum_rep_algOfSize_bound {G : ℕ → ℕ} (hG : Good G) (hT : Quantitati
       (S.G.map_has_coords S.homogeneous (i₁.restrictScalars S.k) hδ.2.1) hζ hb
     obtain ⟨u, -, hu⟩ := hPz.exists_finite_approx_smul hxh
     have hxl : ∀ m, indexedWittVariables m = u * z m := fun m => by simpa using congrFun hu m
-    have hZero : z chartIndex4 ≠ 0 := fun h => by simpa [h] using (hxl chartIndex4).symm.trans hxo
+    have hzNeZero : z chartIndex4 ≠ 0 := fun h => by simpa [h] using (hxl chartIndex4).symm.trans hxo
     have hu' : u = (z chartIndex4)⁻¹ := eq_inv_of_mul_eq_one_left ((hxl chartIndex4).symm.trans hxo)
     have h1 : 1 ≤ G^[3] g := (Nat.le_add_left 1 g).trans (by have := hG.add_le_iterate 3 g; omega)
     have hd := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyi z hzs (a := X l) (b := X chartIndex4) ((bounded_X l).mono h1)
-      ((bounded_X chartIndex4).mono h1) (by simpa using hZero)
+      ((bounded_X chartIndex4).mono h1) (by simpa using hzNeZero)
     rw [hxl, hu', inv_mul_eq_div]
     have e : G^[4] g = G (G^[3] g) := Function.iterate_succ_apply' G 3 g
     rw [e]
     simpa using hd
-  · have hGSq : 2 ≤ G g := by have := hG.add_two_le_growth g; omega
+  · have hTwoLeG : 2 ≤ G g := by have := hG.add_two_le_growth g; omega
     have hy : ∀ i, AlgOfSize2 (G g) y (y i) := fun i =>
       ⟨X none - X (some i), sub_ne_zero.2 fun h => by simpa using X_injective h,
-        ((bounded_X _).sub2 (bounded_X _)).mono hGSq, by simp⟩
-    have hgLe : g ≤ G g := (hG.lowerTail g).le
-    have hNonzero : aeval y (rename Sum.inl p) ≠ 0 := by
+        ((bounded_X _).sub2 (bounded_X _)).mono hTwoLeG, by simp⟩
+    have hgLeG : g ≤ G g := (hG.lowerTail g).le
+    have hAevalNeZero : aeval y (rename Sum.inl p) ≠ 0 := by
       rw [aeval_rename]; exact hp0
     have hd := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyi y hy (a := 1) (b := rename Sum.inl p) (bounded_one _)
-      ((hp.rename _).mono hgLe) hNonzero
+      ((hp.rename _).mono hgLeG) hAevalNeZero
     rw [aeval_rename, map_one, one_div] at hd
     exact hd.mono (hG.iterate_growth_le_tower (i := 2) (j := 4) (by norm_num) le_rfl)
 

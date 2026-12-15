@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LevelPEisensteinQExpansion
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults StatementData Real UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm
@@ -27,11 +27,11 @@ theorem qExpansion_coeff_eq_eisenstein_coeff (hE : EisensteinQExpansion) {p k : 
       if (fun i => (v i : ZMod p)) = a then EisensteinSeries.eisSummand k v τ else 0) (m : ℕ) :
     (qExpansion p g).coeff m = eisensteinQCoeff p k a m := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hNonzero : (2 * π * Complex.I) ^ k ≠ 0 := pow_ne_zero _ (by simp [Real.pi_ne_zero, Complex.I_ne_zero])
+  have hTwoPiIPow : (2 * π * Complex.I) ^ k ≠ 0 := pow_ne_zero _ (by simp [Real.pi_ne_zero, Complex.I_ne_zero])
   refine (ModularFormClass.qExpansion_coeff_unique hp (period_mem_strictPeriods_Gamma p) (fun τ => ?_) m).symm
   have hτ : g τ = ((2 * π * Complex.I) ^ k)⁻¹ * ∑' v : Fin 2 → ℤ,
       if (fun i => (v i : ZMod p)) = a then EisensteinSeries.eisSummand k v τ else 0 := by
-    rw [← hg τ, inv_mul_cancel_left₀ hNonzero]
+    rw [← hg τ, inv_mul_cancel_left₀ hTwoPiIPow]
   rw [hτ]
   simpa only [smul_eq_mul] using hE p k a τ hk
 
@@ -45,4 +45,4 @@ theorem eisenstein_forms_galois_coeffs : EisensteinFormsGaloisCoeffs := by
     EisensteinFormsGaloisCoeffs.qExpansion_coeff_eq_eisenstein_coeff hE hk _ (g _) (hg _) m]
   exact hG p k σ t ht a m
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

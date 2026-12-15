@@ -62,10 +62,10 @@ theorem IsLocalMember.add {L : Submodule A K} {y y' : K} (h : IsLocalMember A q 
 
 theorem IsLocalMember.mul {L : Submodule A K} {c y : K} (hc : IsRegularAt3 A q c) (h : IsLocalMember A q L y) :
     IsLocalMember A q L (c * y) := by
-  obtain ⟨s, hs, hFourK⟩ := hc
+  obtain ⟨s, hs, hsz⟩ := hc
   obtain ⟨s', hs', hsy⟩ := h
   refine ⟨s * s', mul_not_mem_prime hs hs', ?_⟩
-  have := L.smul_mem (⟨_, hFourK⟩ : A) hsy
+  have := L.smul_mem (⟨_, hsz⟩ : A) hsy
   rw [Subalgebra.smul_def] at this
   convert this using 1
   push_cast
@@ -77,12 +77,12 @@ theorem isLocalMember_sum {L : Submodule A K} {ι : Type} (t : Finset ι) (y : �
 
 theorem mem_of_forall_isLocalMember (L : Submodule A K) (y : K) (h : ∀ q, IsLocalMember A q L y) : y ∈ L := by
   let J : Ideal A := L.comap (LinearMap.toSpanSingleton A K y)
-  have hIndexJ : J = ⊤ := by
-    by_contra hIndexJ
-    obtain ⟨m, hm, hJ4⟩ := Ideal.exists_le_maximal J hIndexJ
+  have hJTop : J = ⊤ := by
+    by_contra hJTop
+    obtain ⟨m, hm, hJLeM⟩ := Ideal.exists_le_maximal J hJTop
     obtain ⟨s, hs, hsy⟩ := h ⟨m, hm.isPrime⟩
-    exact hs (hJ4 (Submodule.mem_comap.2 (by simpa [Subalgebra.smul_def] using hsy)))
-  have h1 : (1 : A) ∈ J := hIndexJ ▸ Submodule.mem_top
+    exact hs (hJLeM (Submodule.mem_comap.2 (by simpa [Subalgebra.smul_def] using hsy)))
+  have h1 : (1 : A) ∈ J := hJTop ▸ Submodule.mem_top
   simpa [J, Submodule.mem_comap] using h1
 
 theorem exists_derivation_expansion {ι : Type} [Fintype ι] [DecidableEq ι] (u : ι → K) {p : K}
@@ -103,11 +103,11 @@ theorem exists_derivation_expansion {ι : Type} [Fintype ι] [DecidableEq ι] (u
     obtain ⟨c', hc', hD'⟩ := hy
     exact ⟨c + c', fun j => Subalgebra.add_mem _ (hc j) (hc' j),
       fun D => by simp [hD, hD', add_mul, Finset.sum_add_distrib]⟩
-  | mul x y hxm hMean hx hy =>
+  | mul x y hxm hyMem61 hx hy =>
     obtain ⟨c, hc, hD⟩ := hx
     obtain ⟨c', hc', hD'⟩ := hy
     refine ⟨fun j => x * c' j + y * c j, fun j => Subalgebra.add_mem _
-      (Subalgebra.mul_mem _ hxm (hc' j)) (Subalgebra.mul_mem _ hMean (hc j)), fun D => ?_⟩
+      (Subalgebra.mul_mem _ hxm (hc' j)) (Subalgebra.mul_mem _ hyMem61 (hc j)), fun D => ?_⟩
     rw [Derivation.leibniz, hD, hD', smul_eq_mul, smul_eq_mul, Finset.mul_sum, Finset.mul_sum,
       ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun j _ => by ring
@@ -115,8 +115,8 @@ theorem exists_derivation_expansion {ι : Type} [Fintype ι] [DecidableEq ι] (u
 theorem exists_local_derivation_expansion {ι : Type} [Fintype ι] [DecidableEq ι] (u : ι → K)
     {q : PrimeSpectrum (Algebra.adjoin ℚ (Set.range u))} {z : K} (hz : IsRegularAt3 _ q z) :
     ∃ c : ι → K, (∀ j, IsRegularAt3 _ q (c j)) ∧ ∀ D : Derivation ℚ K K, D z = ∑ j, c j * D (u j) := by
-  obtain ⟨s, hs, hAtomCount2⟩ := hz
-  obtain ⟨c, hc, hD⟩ := exists_derivation_expansion u hAtomCount2
+  obtain ⟨s, hs, hsMul⟩ := hz
+  obtain ⟨c, hc, hD⟩ := exists_derivation_expansion u hsMul
   obtain ⟨c', hc', hD'⟩ := exists_derivation_expansion u s.2
   have hs0 : (s : K) ≠ 0 := fun h => hs (by rw [show s = 0 from Subtype.ext h]; exact zero_mem _)
   refine ⟨fun j => (c j * s - s * z * c' j) / s ^ 2, fun j => ⟨s * s, mul_not_mem_prime hs hs, ?_⟩,
@@ -126,7 +126,7 @@ theorem exists_local_derivation_expansion {ι : Type} [Fintype ι] [DecidableEq 
       push_cast
       field_simp
     rw [this]
-    exact Subalgebra.sub_mem _ (Subalgebra.mul_mem _ (hc j) s.2) (Subalgebra.mul_mem _ hAtomCount2 (hc' j))
+    exact Subalgebra.sub_mem _ (Subalgebra.mul_mem _ (hc j) s.2) (Subalgebra.mul_mem _ hsMul (hc' j))
   · have h1 := hD D
     rw [Derivation.leibniz, hD' D, smul_eq_mul, smul_eq_mul] at h1
     have h2 : D z = (∑ j, c j * D (u j) - z * ∑ j, c' j * D (u j)) / s := by
@@ -159,10 +159,10 @@ theorem isLocalMember_sum_det_products {n m : ℕ} {ι : Type} [Fintype ι] [Dec
       (∑ a, c a * ∏ e, jacobianDet8 δ (z a e)) := by
   refine isLocalMember_sum _ _ fun a _ => IsLocalMember.mul (hc a) ?_
   choose C hC hCD using fun e i => exists_local_derivation_expansion u (hz a e i)
-  have hExp : ∀ e, jacobianDet8 δ (z a e) =
+  have hDetExpand : ∀ e, jacobianDet8 δ (z a e) =
       ∑ J : Fin n → ι, (∏ i, C e i (J i)) * jacobianDet8 δ fun i => u (J i) :=
     fun e => jacobianDet_expand δ u (z a e) (C e) fun i l => hCD e i (δ l)
-  simp_rw [hExp]
+  simp_rw [hDetExpand]
   rw [Finset.prod_univ_sum]
   refine isLocalMember_sum _ _ fun I _ => ?_
   rw [Finset.prod_mul_distrib]

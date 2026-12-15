@@ -23,7 +23,7 @@ theorem first_moment_eq_left_of_empty_right (σ τ₁ τ₂ : SumProductState K)
 
 theorem scaled_potential_drop_le_cost_drop (σ τ₁ τ₂ : SumProductState K) (ε : ℝ) (hε : 0 ≤ ε) (hs : SumProductState.ForwardStep P A C σ τ₁ τ₂)
     (hnc : ¬ SumProductState.IsGoodSplit P A B C σ τ₁ τ₂ ε)
-    (hLogBound5 : 0 ≤ σ.transferCost P B C - SumProductState.mean2 σ τ₁ τ₂ (SumProductState.transferCost P B C)) :
+    (hCostNonneg2 : 0 ≤ σ.transferCost P B C - SumProductState.mean2 σ τ₁ τ₂ (SumProductState.transferCost P B C)) :
     ε * (σ.distancePotential P B C - SumProductState.mean2 σ τ₁ τ₂ (SumProductState.distancePotential P B C)) ≤
       σ.transferCost P B C - SumProductState.mean2 σ τ₁ τ₂ (SumProductState.transferCost P B C) := by
   by_contra hlt
@@ -41,12 +41,12 @@ theorem scaled_drop_lt_cost_drop_increment (σ : SumProductState K) (ε κ : ℝ
       σ.transferCost P B C - (⟨σ.A', Function.update σ.n q (σ.n q + 1), σ.lam, σ.mu, σ.F⟩ : SumProductState K).transferCost P B C := by
   set τ₁ : SumProductState K := ⟨σ.A', Function.update σ.n q (σ.n q + 1), σ.lam, σ.mu, σ.F⟩ with hτ₁
   set τ₂ : SumProductState K := ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ with hτ₂
-  have hWitness := hσ.1
+  have hSigmaFirst := hσ.1
   have hs : SumProductState.ForwardStep P A C σ τ₁ τ₂ :=
-    SumProductStateRefinement.forward_step_increment_empty_right P A C σ hWitness q τ₂ rfl le_rfl le_rfl le_rfl le_rfl
+    SumProductStateRefinement.forward_step_increment_empty_right P A C σ hSigmaFirst q τ₂ rfl le_rfl le_rfl le_rfl le_rfl
   have hnc := hσ.2.2.2 τ₁ τ₂
   have hm : ∀ f : SumProductState K → ℝ, SumProductState.mean2 σ τ₁ τ₂ f = f τ₁ := fun f =>
-    first_moment_eq_left_of_empty_right σ τ₁ τ₂ f rfl hWitness.2.1 rfl
+    first_moment_eq_left_of_empty_right σ τ₁ τ₂ f rfl hSigmaFirst.2.1 rfl
   by_contra hle
   push Not at hle
   refine hnc ⟨hs, by rw [hm, hm]; exact hle, Or.inr ⟨rfl, rfl, rfl, rfl, rfl, q, hq, rfl⟩⟩

@@ -73,17 +73,17 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : (2 * L.U + 2) * L.μ�
   have hExcept := un.levelBounds3.2.2.1
   obtain ⟨⟨u, -, -⟩, ⟨lam, -⟩, -, sizeLogCost, ⟨-, -, -, l₄⟩, -, -, ⟨-, -, Db, hHeightCondition⟩, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
-  have hNeg : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have w : ∀ {i j : ℕ} {t : ℝ}, 0 ≤ t → i < j → 100 * ((L.U : ℝ) ^ i * t) ≤ (L.U : ℝ) ^ j * t :=
       fun t0 hij =>
     (mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right
         ((mul_le_mul_of_nonneg_right U (by positivity)).trans
-      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hNeg hij))) t0)
-  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hNeg
+      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hOneLeU hij))) t0)
+  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hOneLeU
   have hOneLeLam : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
   have hundred_le_lam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := one_le_mul_of_one_le_of_one_le (one 9) hOneLeLam
   have hOneLeRho : (1 : ℝ) ≤ L.ρ := hundred_le_lam.trans (Nat.le_ceil _)
-  have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
+  have hRhoLeScaled : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) :=
       (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
   have c0 := L.S.additionLawsExistIff.nonneg
   have ten_pow_eight_le_T := h0.trans hT
@@ -102,13 +102,13 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : (2 * L.U + 2) * L.μ�
         le_mul_of_one_le_right (zero_le_one.trans (one 30)) hOneLeLam, one 3]
   · have hPowThirteenRhoLe : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hFlatRep
     have hPowSixRhoLe : (L.U : ℝ) ^ 6 * L.ρ ≤ L.S.depth5 :=
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀         hNeg (by norm_num)) (by positivity)).trans hPowThirteenRhoLe
+      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀         hOneLeU (by norm_num)) (by positivity)).trans hPowThirteenRhoLe
     have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
     have hCoeffMulWidthCubeNonneg : 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 := by positivity
     have hJLeTop : L.J ≤ L.top := by
       rw [LiftParameters.top]
       exact le_mul_of_one_le_left (by linarith)
-          (one_le_mul_of_one_le_of_one_le hNeg (one_le_pow₀ hOneLeLam))
+          (one_le_mul_of_one_le_of_one_le hOneLeU (one_le_pow₀ hOneLeLam))
     have t₁ : L.S.c₀ * ((L.U : ℝ) ^ 6 * L.ρ) * Real.log      (2 * ((L.U : ℝ) ^ 6 * L.ρ)) ≤
         2 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) :=
       ((mul_le_mul_of_nonneg_left ((Real.log_le_self         (by positivity)).trans
@@ -143,8 +143,8 @@ end TransferBound
 open TransferBound
 
 theorem transfer_bound_step : transferBoundStep := by
-  intro primeDensityFilter house move box_of_final_interval_bounds metric gram swap full A n L hN 𝒜 σ _ _ _ _ B ι _ _ Z z w o top bot y
-      y' g t s Y c hCoordFamily width_params_exist cLift
+  intro primeDensityFilter house move hBoxOfIntervalBounds metric gram swap full A n L hN 𝒜 σ _ _ _ _ B ι _ _ Z z w o top bot y
+      y' g t s Y c hCoordFamily width_params_exist hCLeU
     hLocalNames obj rep of_affine_compatible hY hCardLeUPow ht obj' norm sne hs
   classical
   obtain ⟨K, k, un⟩ : ∃ K k, CutParameterBounds.CutParameters L K k := ⟨_, _, CutParameterBounds.parameter_estimates2 hN⟩
@@ -158,10 +158,10 @@ theorem transfer_bound_step : transferBoundStep := by
   have hNCond := hN.piBound2.1
   have hRangeProperty := un.hPointwiseEstimate4.1
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.sizes2.1
-  have hCEpsLe : c * L.ε ≤ L.U * L.ε := mul_le_mul_of_nonneg_right (Nat.cast_le.2 cLift) (by linarith)
-  have hCMuLe : c * L.μ₁ ≤ L.U * L.μ₁ := mul_le_mul_of_nonneg_right (Nat.cast_le.2 cLift) (by linarith)
+  have hCEpsLe : c * L.ε ≤ L.U * L.ε := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCLeU) (by linarith)
+  have hCMuLe : c * L.μ₁ ≤ L.U * L.μ₁ := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCLeU) (by linarith)
   have hBoxEstimate : L.S.StructuralData Z (95 * L.π) := fun P hP =>
-      ((box_of_final_interval_bounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
+      ((hBoxOfIntervalBounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
     ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (le_of_add_le_left width_params_exist.card))
       zero_le_two) (Real.exp_pos _).le).trans un.piBound2).trans (by linarith))⟩
@@ -274,9 +274,9 @@ theorem transfer_bound_step : transferBoundStep := by
           (zero_le_one.trans m1)]
   choose f hBounds19 controlled_approx_of_same_point using steps
   have hUSixPos : 0 < L.U ^ 6 := pow_pos (by have := hN.sizes2.1; omega) 6
-  have hScaledObj := obj.1.smul ((L.U ^ 6 : ℕ) : ℝ≥0)
+  have hObjSmul := obj.1.smul ((L.U ^ 6 : ℕ) : ℝ≥0)
   have col := (L.S.additionLawsExistIff.box.box _ y' (L.U ^ 6 * L.ρ)
-      (Nat.mul_pos hUSixPos (by have := un.weight.2.2.2; omega)) hScaledObj obj'.1
+      (Nat.mul_pos hUSixPos (by have := un.weight.2.2.2; omega)) hObjSmul obj'.1
     (obj.2.1.smul _) (obj'.2.1.mono (Nat.le_mul_of_pos_left _ hUSixPos))).1
   have d1 := A.one_le_dim2
   obtain ⟨q, hq, small⟩ := exists_prime_small_weight (𝒬 := 𝒬) (X := L.μ₁ / 12 + A.dim * (2 * L.J))
@@ -289,7 +289,7 @@ theorem transfer_bound_step : transferBoundStep := by
         rw [scale, Nat.cast_pow (α := ℝ)] at a
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.sum_comm] at b
         have ten_pow_eight_le_T := h0.trans hT
-        linarith [A.D_nonneg (hScaledObj.box obj'.1), obj'.2.2,
+        linarith [A.D_nonneg (hObjSmul.box obj'.1), obj'.2.2,
             mul_le_mul_of_nonneg_left obj.2.2 (show 0 ≤ (L.U : ℝ) ^ 6 by positivity),
           mul_le_mul_of_nonneg_right (show (Fintype.card ι : ℝ) ≤
               (L.U : ℝ) ^ 13 by exact_mod_cast hCardLeUPow)

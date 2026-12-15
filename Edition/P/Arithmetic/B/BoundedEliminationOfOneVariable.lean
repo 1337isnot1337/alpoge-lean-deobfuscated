@@ -44,10 +44,10 @@ private theorem exists_coeff_ne_zero_of_eval_ne_zero {τ R : Type} [CommRing R] 
 
 open Polynomial in
 private theorem exists_root_avoiding_of_remainder {K : Type} [Field K] [IsAlgClosed K] {ν P q r c : K[X]}
-    (hν : ν ≠ 0) (hr : r ≠ 0) (hdeg : r.natDegree < ν.natDegree)
+    (hν : ν ≠ 0) (hr : r ≠ 0) (hDegLt16 : r.natDegree < ν.natDegree)
     (h : c * P ^ ν.natDegree = q * ν + r) : ∃ a, ν.eval a = 0 ∧ P.eval a ≠ 0 := by
   classical
-  by_contra! imported_bound_spec
+  by_contra! hEvalZero83
   have hdvd : ν ∣ P ^ ν.natDegree := by
     rcases eq_or_ne P 0 with hP | hP
     · rw [hP, zero_pow (by omega)]
@@ -59,15 +59,15 @@ private theorem exists_root_avoiding_of_remainder {K : Type} [Field K] [IsAlgClo
     intro a
     rcases Nat.eq_zero_or_pos (ν.roots.count a) with h0 | hpos
     · simp [h0]
-    have hRoot5 : P.eval a = 0 := imported_bound_spec a (Multiset.count_pos.mp hpos |> (mem_roots hν).mp)
-    have : 1 ≤ P.roots.count a := Multiset.count_pos.mpr ((mem_roots hP).mpr hRoot5)
+    have hRootEval11 : P.eval a = 0 := hEvalZero83 a (Multiset.count_pos.mp hpos |> (mem_roots hν).mp)
+    have : 1 ≤ P.roots.count a := Multiset.count_pos.mpr ((mem_roots hP).mpr hRootEval11)
     calc ν.roots.count a ≤ ν.roots.card := Multiset.count_le_card _ _
       _ = ν.natDegree := IsAlgClosed.card_roots_eq_natDegree
       _ ≤ (ν.natDegree • P.roots).count a := by rw [Multiset.count_nsmul]; nlinarith
-  have hDvd8 : ν ∣ r := by
+  have hNuDvdR : ν ∣ r := by
     rw [show r = c * P ^ ν.natDegree - q * ν by rw [h]; ring]
     exact dvd_sub (dvd_mul_of_dvd_right hdvd c) (dvd_mul_left ν q)
-  exact hr (eq_zero_of_dvd_of_natDegree_lt hDvd8 hdeg)
+  exact hr (eq_zero_of_dvd_of_natDegree_lt hNuDvdR hDegLt16)
 
 section VariableIndex
 variable {σ : Type}
@@ -128,7 +128,7 @@ private theorem univariate_coefficient_bound_derivative8 {g : ℕ} {ν : Polynom
 
 end VariableIndex
 
-section weightedL2Solvability
+section Elimination8
 variable {μ F : Type} [Field F]
 
 private def BoundedOptionElimination (b : ℕ) (S : Set (MvPolynomial (Option μ) ℤ)) (D : MvPolynomial (Option μ) ℤ)
@@ -146,8 +146,8 @@ private theorem BoundedOptionElimination.mono {b b' : ℕ} {S : Set (MvPolynomia
 
 private theorem eliminate_of_all_coeffs_vanish {g : ℕ} {S : Set (MvPolynomial (Option μ) ℤ)}
     {D : MvPolynomial (Option μ) ℤ} {t : Option μ → F} (hS : allBounded g S) (hD : Bounded2 g D)
-    (hDNe : aeval t D ≠ 0)
-    (hVanish : ∀ q ∈ S, ∀ k, aeval (t ∘ some) ((optionEquivLeft ℤ μ q).coeff k) = 0) :
+    (hDNeZero10 : aeval t D ≠ 0)
+    (hCoeffVanish8 : ∀ q ∈ S, ∀ k, aeval (t ∘ some) ((optionEquivLeft ℤ μ q).coeff k) = 0) :
     BoundedOptionElimination g S D t := by
   obtain ⟨k₀, hk₀⟩ := exists_coeff_ne_zero_of_eval_ne_zero (w := t ∘ some) (x := t none)
     (ν := optionEquivLeft ℤ μ D) (by rwa [← aeval_eq_option_univariate_eval])
@@ -156,10 +156,10 @@ private theorem eliminate_of_all_coeffs_vanish {g : ℕ} {S : Set (MvPolynomial 
   · rintro _ ⟨q, hq, k, rfl⟩
     exact (univariate_bound_option_equiv_left4 (hS q hq)).2 k
   · rintro _ ⟨q, hq, k, rfl⟩
-    exact hVanish q hq k
-  intro p _ K _ _ _ y ⟨hy0, hDivisor⟩
+    exact hCoeffVanish8 q hq k
+  intro p _ K _ _ _ y ⟨hy0, hNonvanish20⟩
   set φ : MvPolynomial μ ℤ →+* K := WittVector.constantCoeff.comp (aeval y).toRingHom
-  have hP : (optionEquivLeft ℤ μ D).map φ ≠ 0 := fun h0 => hDivisor <| by
+  have hP : (optionEquivLeft ℤ μ D).map φ ≠ 0 := fun h0 => hNonvanish20 <| by
     have h1 := congrArg (Polynomial.coeff · k₀) h0
     simp only [Polynomial.coeff_map, Polynomial.coeff_zero] at h1
     rw [← WittVector.constantCoeff_apply]
@@ -172,18 +172,18 @@ private theorem eliminate_of_all_coeffs_vanish {g : ℕ} {S : Set (MvPolynomial 
   · rw [← WittVector.constantCoeff_apply, map_aeval_eq_option_poly_eval]
     convert ha using 2 <;> rfl
 
-end weightedL2Solvability
+end Elimination8
 
 private theorem exists_elimination_conditions_for_vanishing {μ F : Type} [Field F] {G : ℕ → ℕ} (hG : Good G)
-    (hDet6 : BoundedMonicElimination G) {g : ℕ} {t : Option μ → F} {ν : Polynomial (MvPolynomial μ ℤ)}
-    (hν : UnivariateCoefficientBound (G g) ν) (hdeg : 0 < ν.natDegree) (hlc : aeval (t ∘ some) ν.leadingCoeff ≠ 0)
+    (hGood28 : BoundedMonicElimination G) {g : ℕ} {t : Option μ → F} {ν : Polynomial (MvPolynomial μ ℤ)}
+    (hν : UnivariateCoefficientBound (G g) ν) (hDegLt16 : 0 < ν.natDegree) (hlc : aeval (t ∘ some) ν.leadingCoeff ≠ 0)
     {f : MvPolynomial (Option μ) ℤ} (hf : Bounded2 g f) (hft : aeval t f = 0) :
     ∃ (E : MvPolynomial (Option μ) ℤ) (L : Set (MvPolynomial μ ℤ)), Bounded2 (G^[5] g) E ∧
       allBounded (G^[2] g) L ∧ IsCommonZero2 L (t ∘ some) ∧ aeval t E ≠ 0 ∧
       ∀ (R : Type) [CommRing R] [IsDomain R] (x : Option μ → R), IsCommonZero2 L (x ∘ some) →
         evalNested (x ∘ some) (x none) ν = 0 → aeval x E ≠ 0 → aeval x f = 0 := by
   classical
-  obtain ⟨hlt, -, -, hmono, hStep17, -⟩ := growth_closure_properties_hold G hG
+  obtain ⟨hlt, -, -, hmono, hSuperadd, -⟩ := growth_closure_properties_hold G hG
   have hle : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j h => hmono i j g g h le_rfl
   set e : Option μ → Unit ⊕ μ := fun o => o.elim (Sum.inl ()) Sum.inr
   set h : Polynomial (MvPolynomial (Unit ⊕ μ) ℤ) := Polynomial.X - Polynomial.C (rename e f)
@@ -193,48 +193,48 @@ private theorem exists_elimination_conditions_for_vanishing {μ F : Type} [Field
     · simpa [h] using bounded_neg2 (bounded_rename40 (bounded_mono167 (hlt g).le hf) e)
     · simpa [h] using bounded_one (G g)
     · simpa [h, Polynomial.coeff_X, Polynomial.coeff_C] using bounded_zero (G g)
-  obtain ⟨χ, n, hχ, hMapLeadingCoeff, hRoot5⟩ := hDet6 μ Unit (G g) (fun _ => ν) h
-    (by simp only [Fintype.card_unit]; have := hlt g; omega) (fun _ => ⟨hν, hdeg⟩) hh
+  obtain ⟨χ, n, hχ, hDetProp, hRootEval11⟩ := hGood28 μ Unit (G g) (fun _ => ν) h
+    (by simp only [Fintype.card_unit]; have := hlt g; omega) (fun _ => ⟨hν, hDegLt16⟩) hh
     (Polynomial.monic_X_sub_C _)
-  have hex : ∃ r, aeval (t ∘ some) (χ.coeff r) ≠ 0 := ⟨χ.natDegree, by simp [hMapLeadingCoeff, hlc]⟩
-  obtain ⟨r, hr, hLow4⟩ : ∃ r, aeval (t ∘ some) (χ.coeff r) ≠ 0 ∧
+  have hex : ∃ r, aeval (t ∘ some) (χ.coeff r) ≠ 0 := ⟨χ.natDegree, by simp [hDetProp, hlc]⟩
+  obtain ⟨r, hr, hrSpec⟩ : ∃ r, aeval (t ∘ some) (χ.coeff r) ≠ 0 ∧
       ∀ k < r, aeval (t ∘ some) (χ.coeff k) = 0 :=
     ⟨Nat.find hex, Nat.find_spec hex, fun k hk => not_not.mp (Nat.find_min hex hk)⟩
-  have hNatDegLe : r ≤ χ.natDegree :=
+  have hRLeDeg : r ≤ χ.natDegree :=
     Polynomial.le_natDegree_of_ne_zero fun h0 => hr (by rw [h0, map_zero])
   obtain ⟨m, hm⟩ : ∃ m, χ.natDegree + 1 = r + m := ⟨_, (Nat.add_sub_cancel' (by omega)).symm⟩
   set E := ∑ k ∈ Finset.range m, rename some (χ.coeff (r + k)) * f ^ k
-  have hESpec3 : ∀ (R : Type) [CommRing R] (x : Option μ → R), aeval x E =
+  have hAevalE : ∀ (R : Type) [CommRing R] (x : Option μ → R), aeval x E =
       ∑ k ∈ Finset.range m, aeval (x ∘ some) (χ.coeff (r + k)) * aeval x f ^ k := by
     intro R _ x
     simp [E, aeval_rename]
   refine ⟨E, χ.coeff '' Set.Iio r, ?_, fun _ ⟨k, _, hk⟩ => hk ▸ hχ.2 k,
-    fun _ ⟨k, hk, hk'⟩ => hk' ▸ hLow4 k hk, ?_, ?_⟩
-  · have hChiDeriv : χ.natDegree ≤ G^[2] g := hχ.1
-    have hPointwise : ∀ k ∈ Finset.range m,
+    fun _ ⟨k, hk, hk'⟩ => hk' ▸ hrSpec k hk, ?_, ?_⟩
+  · have hChiDegLe : χ.natDegree ≤ G^[2] g := hχ.1
+    have hTermBounded : ∀ k ∈ Finset.range m,
         Bounded2 (G^[4] g) (rename some (χ.coeff (r + k)) * f ^ k) := by
       intro k hk
       have hk' : k ≤ G^[2] g := by have := Finset.mem_range.mp hk; omega
       refine bounded_mono167 ?_ (bounded_mul40 (bounded_rename40 (hχ.2 _) some) (bounded_pow hf k))
-      exact (hStep17 3 g _ _ (hle 2 3 (by omega)) (hStep17 2 g k g hk' (hle 0 2 (by omega))).2.1).1
-    refine bounded_mono167 ?_ (bounded_sum_and_prod _ _ hPointwise).1
+      exact (hSuperadd 3 g _ _ (hle 2 3 (by omega)) (hSuperadd 2 g k g hk' (hle 0 2 (by omega))).2.1).1
+    refine bounded_mono167 ?_ (bounded_sum_and_prod _ _ hTermBounded).1
     have h23 : G^[2] g < G^[3] g := by
       rw [Function.iterate_succ_apply' G 2]
       exact hlt _
-    have hThreeLtFour := hle 3 4 (by omega)
-    exact (hStep17 4 g _ _ le_rfl (by rw [Finset.card_range]; omega)).1
-  · rw [hESpec3]
+    have hIterLt2 := hle 3 4 (by omega)
+    exact (hSuperadd 4 g _ _ le_rfl (by rw [Finset.card_range]; omega)).1
+  · rw [hAevalE]
     obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     rw [Finset.sum_range_succ']
     simpa [hft] using hr
-  · intro R _ _ x hL hSignBound hE
+  · intro R _ _ x hL hX hE
     have hx : Sum.elim (fun _ : Unit => x none) (x ∘ some) ∘ e = x :=
       funext fun o => by cases o <;> rfl
-    have h0 := hRoot5 R (x ∘ some) (fun _ => x none) (aeval x f) (fun _ => hSignBound)
+    have h0 := hRootEval11 R (x ∘ some) (fun _ => x none) (aeval x f) (fun _ => hX)
       (by simp [evalNested, h, aeval_rename, hx])
     have hsplit : evalNested (x ∘ some) (aeval x f) χ = ∑ k ∈ Finset.range r,
         aeval (x ∘ some) (χ.coeff k) * aeval x f ^ k + aeval x f ^ r * aeval x E := by
-      rw [specialized_eval_eq_sum_range, hm, Finset.sum_range_add, hESpec3, Finset.mul_sum]
+      rw [specialized_eval_eq_sum_range, hm, Finset.sum_range_add, hAevalE, Finset.mul_sum]
       exact congrArg _ (Finset.sum_congr rfl fun k _ => by ring)
     rw [hsplit, Finset.sum_eq_zero fun k hk => by
       rw [hL _ ⟨k, Finset.mem_range.mp hk, rfl⟩, zero_mul], zero_add] at h0
@@ -242,115 +242,115 @@ private theorem exists_elimination_conditions_for_vanishing {μ F : Type} [Field
     exact mul_ne_zero (pow_ne_zero _ hNonzero) hE h0
 
 theorem elimination_from_filtration_bounds : OptionProjectionLiftsOfHensel := by
-  intro hRootLift2 G G' hLift2 hPD hDet6 hGSize hFewOpt μ _ F _ _ g S D t hcard hS hD hZeroTerm hDNe
-  obtain ⟨hG, hG'⟩ := hLift2
-  obtain ⟨hlt, -, -, hmono, hStep17, -⟩ := growth_closure_properties_hold G hG
+  intro hRootLift G G' hLift hPD hGood28 hGSize hFewOpt μ _ F _ _ g S D t hcard hS hD hHouseZero hDNeZero10
+  obtain ⟨hG, hG'⟩ := hLift
+  obtain ⟨hlt, -, -, hmono, hSuperadd, -⟩ := growth_closure_properties_hold G hG
   have hle : ∀ i j, i ≤ j → G^[i] g ≤ G^[j] g := fun i j h => hmono i j g g h le_rfl
   have hsucc : ∀ i, G^[i] g < G^[i + 1] g := fun i => by
     rw [Function.iterate_succ_apply']
     exact hlt _
   suffices hP : BoundedOptionElimination (G^[99] g) S D t from hP.mono (hG' g)
-  by_cases hVanish : ∀ q ∈ S, ∀ k, aeval (t ∘ some) ((optionEquivLeft ℤ μ q).coeff k) = 0
-  · exact (eliminate_of_all_coeffs_vanish hS hD hDNe hVanish).mono (hle 0 99 (by omega))
-  push Not at hVanish
-  obtain ⟨q, hq, k, hk⟩ := hVanish
-  obtain ⟨ν, hν, hdeg, hlc, hNuLe13, hSimple⟩ := hGSize μ F g (t ∘ some) (t none)
+  by_cases hCoeffVanish8 : ∀ q ∈ S, ∀ k, aeval (t ∘ some) ((optionEquivLeft ℤ μ q).coeff k) = 0
+  · exact (eliminate_of_all_coeffs_vanish hS hD hDNeZero10 hCoeffVanish8).mono (hle 0 99 (by omega))
+  push Not at hCoeffVanish8
+  obtain ⟨q, hq, k, hk⟩ := hCoeffVanish8
+  obtain ⟨ν, hν, hDegLt16, hlc, hEval, hSimple⟩ := hGSize μ F g (t ∘ some) (t none)
     ⟨optionEquivLeft ℤ μ q, univariate_bound_option_equiv_left4 (hS q hq), ⟨k, hk⟩,
-      by rw [← aeval_eq_option_univariate_eval]; exact hZeroTerm q hq⟩
-  have hSumZero2 : ∀ f, ∃ (E : MvPolynomial (Option μ) ℤ) (L : Set (MvPolynomial μ ℤ)), f ∈ S →
+      by rw [← aeval_eq_option_univariate_eval]; exact hHouseZero q hq⟩
+  have hExistsE : ∀ f, ∃ (E : MvPolynomial (Option μ) ℤ) (L : Set (MvPolynomial μ ℤ)), f ∈ S →
       Bounded2 (G^[5] g) E ∧ allBounded (G^[2] g) L ∧ IsCommonZero2 L (t ∘ some) ∧ aeval t E ≠ 0 ∧
       ∀ (R : Type) [CommRing R] [IsDomain R] (x : Option μ → R), IsCommonZero2 L (x ∘ some) →
         evalNested (x ∘ some) (x none) ν = 0 → aeval x E ≠ 0 → aeval x f = 0 := fun f => by
     by_cases hf : f ∈ S
-    · obtain ⟨E, L, hE⟩ := exists_elimination_conditions_for_vanishing hG hDet6 hν hdeg hlc (hS f hf) (hZeroTerm f hf)
+    · obtain ⟨E, L, hE⟩ := exists_elimination_conditions_for_vanishing hG hGood28 hν hDegLt16 hlc (hS f hf) (hHouseZero f hf)
       exact ⟨E, L, fun _ => hE⟩
     · exact ⟨0, ∅, fun h => (hf h).elim⟩
-  choose E L hXBound5 using hSumZero2
+  choose E L hFactors5 using hExistsE
   classical
-  obtain ⟨s, hscard, hsMem2⟩ := hFewOpt (Option μ) g (by omega)
+  obtain ⟨s, hscard, hsSpec⟩ := hFewOpt (Option μ) g (by omega)
   set s' := s.filter (· ∈ S)
-  set normalized := D * (optionEquivLeft ℤ μ).symm (Polynomial.derivative ν) * ∏ f ∈ s', E f
-  have hScoreEq : Bounded2 (G^[8] g) normalized := by
-    have hProdBound := (bounded_sum_and_prod s' E fun f hf => (hXBound5 f (Finset.mem_filter.mp hf).2).1).2
+  set dehomProd := D * (optionEquivLeft ℤ μ).symm (Polynomial.derivative ν) * ∏ f ∈ s', E f
+  have hDehomBounded : Bounded2 (G^[8] g) dehomProd := by
+    have hProdBounded := (bounded_sum_and_prod s' E fun f hf => (hFactors5 f (Finset.mem_filter.mp hf).2).1).2
     refine bounded_mono167 ?_ (bounded_mul40 (bounded_mul40 hD
-      (bounded_of_univariate_bound (univariate_coefficient_bound_derivative8 hν))) hProdBound)
-    have h2 : G g + G g ≤ G^[2] g := (hStep17 1 g (G g) (G g) le_rfl le_rfl).1
-    have h3 : G g + G g + (G g + G g) ≤ G^[3] g := (hStep17 2 g _ _ h2 h2).1
-    have hThreeLtFour : G^[3] g < G^[4] g := hsucc 3
-    have hCardCast : s'.card ≤ G^[5] g :=
+      (bounded_of_univariate_bound (univariate_coefficient_bound_derivative8 hν))) hProdBounded)
+    have h2 : G g + G g ≤ G^[2] g := (hSuperadd 1 g (G g) (G g) le_rfl le_rfl).1
+    have h3 : G g + G g + (G g + G g) ≤ G^[3] g := (hSuperadd 2 g _ _ h2 h2).1
+    have hIterLt2 : G^[3] g < G^[4] g := hsucc 3
+    have hCardLe : s'.card ≤ G^[5] g :=
       (Finset.card_filter_le _ _).trans (hscard.trans (hle 1 5 (by omega)))
-    have h6 : s'.card * G^[5] g ≤ G^[6] g := (hStep17 5 g _ _ hCardCast le_rfl).2.1
+    have hCardMulLe : s'.card * G^[5] g ≤ G^[6] g := (hSuperadd 5 g _ _ hCardLe le_rfl).2.1
     have h7 : g + (2 * (G g + G g) + 1) ≤ G^[7] g :=
-      (hStep17 6 g g _ (hle 0 6 (by omega)) (by have := hle 4 6 (by omega); omega)).1
-    exact (hStep17 7 g _ _ h7 (h6.trans (hle 6 7 (by omega)))).1
-  obtain ⟨qq, rem, hDivEq2, hRemDegree, hDiff3⟩ :=
-    hPD μ (G^[9] g) ν (optionEquivLeft ℤ μ (normalized ^ ν.natDegree))
+      (hSuperadd 6 g g _ (hle 0 6 (by omega)) (by have := hle 4 6 (by omega); omega)).1
+    exact (hSuperadd 7 g _ _ h7 (hCardMulLe.trans (hle 6 7 (by omega)))).1
+  obtain ⟨qq, rem, hDivEq, hRemDegree, hRemBound⟩ :=
+    hPD μ (G^[9] g) ν (optionEquivLeft ℤ μ (dehomProd ^ ν.natDegree))
     (univariate_coefficient_bound_mono (hle 1 9 (by omega)) hν)
     (univariate_bound_option_equiv_left4 (bounded_mono167
-      (hStep17 8 g _ _ (hν.1.trans (hle 1 8 (by omega))) le_rfl).2.1 (bounded_pow hScoreEq _))) hdeg
-  have hAevalNe2 : aeval t normalized ≠ 0 := by
-    simp only [normalized, map_mul, map_prod]
-    refine mul_ne_zero (mul_ne_zero hDNe ?_)
-      (Finset.prod_ne_zero_iff.mpr fun f hf => (hXBound5 f (Finset.mem_filter.mp hf).2).2.2.2.1)
+      (hSuperadd 8 g _ _ (hν.1.trans (hle 1 8 (by omega))) le_rfl).2.1 (bounded_pow hDehomBounded _))) hDegLt16
+  have hAevalNe2 : aeval t dehomProd ≠ 0 := by
+    simp only [dehomProd, map_mul, map_prod]
+    refine mul_ne_zero (mul_ne_zero hDNeZero10 ?_)
+      (Finset.prod_ne_zero_iff.mpr fun f hf => (hFactors5 f (Finset.mem_filter.mp hf).2).2.2.2.1)
     rw [aeval_eq_option_univariate_eval, AlgEquiv.apply_symm_apply]
     exact hSimple
   have hRemEvalNe : evalNested (t ∘ some) (t none) rem ≠ 0 := by
-    have h1 := congrArg (evalNested (t ∘ some) (t none)) hDivEq2
-    have h2 := (aeval_eq_option_univariate_eval t (normalized ^ ν.natDegree)).symm
+    have h1 := congrArg (evalNested (t ∘ some) (t none)) hDivEq
+    have h2 := (aeval_eq_option_univariate_eval t (dehomProd ^ ν.natDegree)).symm
     simp only [evalNested, Polynomial.eval₂_mul, Polynomial.eval₂_add, Polynomial.eval₂_pow,
-      Polynomial.eval₂_C] at h1 h2 hNuLe13
-    rw [hNuLe13, mul_zero, zero_add, h2] at h1
+      Polynomial.eval₂_C] at h1 h2 hEval
+    rw [hEval, mul_zero, zero_add, h2] at h1
     rw [evalNested, ← h1]
     exact mul_ne_zero (pow_ne_zero _ hlc) (by rw [map_pow]; exact pow_ne_zero _ hAevalNe2)
   obtain ⟨j, hj⟩ := exists_coeff_ne_zero_of_eval_ne_zero hRemEvalNe
   refine ⟨{c | ∃ f ∈ S, c ∈ L f}, ν.leadingCoeff * rem.coeff j, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨f, hf, hc⟩
-    exact bounded_mono167 (hle 2 99 (by omega)) ((hXBound5 f hf).2.1 _ hc)
-  · refine bounded_mono167 ?_ (bounded_mul40 (hν.2 _) (hDiff3.2 j))
-    have hAux2 : G (G^[9] g) = G^[10] g := (Function.iterate_succ_apply' G 9 g).symm
-    rw [hAux2]
-    exact ((hStep17 10 g _ _ (hle 1 10 (by omega)) le_rfl).1).trans (hle 11 99 (by omega))
+    exact bounded_mono167 (hle 2 99 (by omega)) ((hFactors5 f hf).2.1 _ hc)
+  · refine bounded_mono167 ?_ (bounded_mul40 (hν.2 _) (hRemBound.2 j))
+    have hIterSucc : G (G^[9] g) = G^[10] g := (Function.iterate_succ_apply' G 9 g).symm
+    rw [hIterSucc]
+    exact ((hSuperadd 10 g _ _ (hle 1 10 (by omega)) le_rfl).1).trans (hle 11 99 (by omega))
   · rintro _ ⟨f, hf, hc⟩
-    exact (hXBound5 f hf).2.2.1 _ hc
+    exact (hFactors5 f hf).2.2.1 _ hc
   · rw [map_mul]
     exact mul_ne_zero hlc hj
-  intro p _ K _ _ _ y ⟨hy0, hDivisor⟩
+  intro p _ K _ _ _ y ⟨hy0, hNonvanish20⟩
   set ψ : MvPolynomial μ ℤ →+* WittVector p K := (aeval y).toRingHom
   set φ : MvPolynomial μ ℤ →+* K := WittVector.constantCoeff.comp ψ
   have hφ : φ ν.leadingCoeff * φ (rem.coeff j) ≠ 0 := by
     rw [← map_mul, RingHom.comp_apply, WittVector.constantCoeff_apply]
-    exact hDivisor
-  have hLeadingCoeffMap := left_ne_zero_of_mul hφ
+    exact hNonvanish20
+  have hLeftNe := left_ne_zero_of_mul hφ
   have hNatDegreeMap3 : (ν.map φ).natDegree = ν.natDegree :=
-    Polynomial.natDegree_map_of_leadingCoeff_ne_zero φ hLeadingCoeffMap
-  have hMapEq12 := congrArg (Polynomial.map φ) hDivEq2
+    Polynomial.natDegree_map_of_leadingCoeff_ne_zero φ hLeftNe
+  have hMapEq := congrArg (Polynomial.map φ) hDivEq
   simp only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_C,
-    map_pow] at hMapEq12
-  rw [← hNatDegreeMap3] at hMapEq12
-  obtain ⟨a, ha0, haAux4⟩ := exists_root_avoiding_of_remainder
+    map_pow] at hMapEq
+  rw [← hNatDegreeMap3] at hMapEq
+  obtain ⟨a, ha0, haRoot⟩ := exists_root_avoiding_of_remainder
     (fun h0 => by rw [h0, Polynomial.natDegree_zero] at hNatDegreeMap3; omega)
     (fun h0 => right_ne_zero_of_mul hφ (by simpa using congrArg (Polynomial.coeff · j) h0))
-    ((Polynomial.natDegree_map_le).trans_lt (hNatDegreeMap3 ▸ hRemDegree)) hMapEq12
-  simp only [normalized, map_mul, map_prod, AlgEquiv.apply_symm_apply, Polynomial.map_mul,
+    ((Polynomial.natDegree_map_le).trans_lt (hNatDegreeMap3 ▸ hRemDegree)) hMapEq
+  simp only [dehomProd, map_mul, map_prod, AlgEquiv.apply_symm_apply, Polynomial.map_mul,
     Polynomial.map_prod, Polynomial.eval_mul, Polynomial.eval_prod, mul_ne_zero_iff,
-    Finset.prod_ne_zero_iff] at haAux4
-  obtain ⟨⟨haBound, hRelation22⟩, hAMem2⟩ := haAux4
-  have hLeadingCoeffNe2 : ψ ν.leadingCoeff ≠ 0 := fun h0 => hLeadingCoeffMap (by rw [RingHom.comp_apply, h0, map_zero])
-  obtain ⟨z, hz, hza⟩ := hRootLift2 p K (ν.map ψ) a
+    Finset.prod_ne_zero_iff] at haRoot
+  obtain ⟨⟨haBound, hRelation⟩, hAMem⟩ := haRoot
+  have hLeadingCoeffNe2 : ψ ν.leadingCoeff ≠ 0 := fun h0 => hLeftNe (by rw [RingHom.comp_apply, h0, map_zero])
+  obtain ⟨z, hz, hza⟩ := hRootLift p K (ν.map ψ) a
     (by rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero ψ hLeadingCoeffNe2,
-      ← WittVector.constantCoeff_apply]; exact hLeadingCoeffMap)
+      ← WittVector.constantCoeff_apply]; exact hLeftNe)
     (by rw [Polynomial.eval₂_map]; rwa [Polynomial.eval_map] at ha0)
-    (by rw [Polynomial.derivative_map, Polynomial.eval₂_map]; rwa [Polynomial.eval_map] at hRelation22)
-  have hCoeffEq28 : WittVector.constantCoeff z = a := by rw [WittVector.constantCoeff_apply, hza]
-  have hEvalCondition : evalNested y z ν = 0 := by rw [← hz, Polynomial.eval_map]; rfl
+    (by rw [Polynomial.derivative_map, Polynomial.eval₂_map]; rwa [Polynomial.eval_map] at hRelation)
+  have hConstCoeff : WittVector.constantCoeff z = a := by rw [WittVector.constantCoeff_apply, hza]
+  have hEvalZero : evalNested y z ν = 0 := by rw [← hz, Polynomial.eval_map]; rfl
   refine ⟨fun o => o.elim z y, ⟨fun f hf => ?_, ?_⟩, rfl⟩
-  · have hFrameEstimate : f ∈ s' := Finset.mem_filter.mpr ⟨hsMem2 f (hS f hf), hf⟩
-    refine (hXBound5 f hf).2.2.2.2 (WittVector p K) _ (fun c hc => hy0 c ⟨f, hf, hc⟩) hEvalCondition
-      fun h0 => hAMem2 f hFrameEstimate ?_
+  · have hfMem : f ∈ s' := Finset.mem_filter.mpr ⟨hsSpec f (hS f hf), hf⟩
+    refine (hFactors5 f hf).2.2.2.2 (WittVector p K) _ (fun c hc => hy0 c ⟨f, hf, hc⟩) hEvalZero
+      fun h0 => hAMem f hfMem ?_
     have h1 := map_aeval_eq_option_poly_eval WittVector.constantCoeff (fun o => o.elim z y) (E f)
     rw [h0, map_zero] at h1
-    exact hCoeffEq28 ▸ h1.symm
+    exact hConstCoeff ▸ h1.symm
   · rw [← WittVector.constantCoeff_apply, map_aeval_eq_option_poly_eval]
-    exact hCoeffEq28 ▸ haBound
+    exact hConstCoeff ▸ haBound
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

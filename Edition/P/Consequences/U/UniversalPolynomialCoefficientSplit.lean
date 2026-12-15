@@ -61,7 +61,7 @@ theorem aeval_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) (i : κ) 
 theorem bounded_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) {d : ℕ} (hd : ∀ i, (π i).totalDegree ≤ d)
     (i : κ) : Bounded2 ((d + 2) ^ (r + 2)) (Lemmas2 π i) := by
   classical
-  have hPointwise : ∀ α ∈ (Finset.univ : Finset (π i).support), Bounded2 (1 + d)
+  have hSupportBound : ∀ α ∈ (Finset.univ : Finset (π i).support), Bounded2 (1 + d)
       (X (Sum.inl ⟨i, α⟩) * rename Sum.inr (monomial (α : Fin (r + 1) →₀ ℕ) (1 : ℤ)) :
         MvPolynomial (CoeffIndex π ⊕ Fin (r + 1)) ℤ) := by
     intro α _
@@ -73,12 +73,12 @@ theorem bounded_universalPoly (π : κ → MvPolynomial (Fin (r + 1)) k) {d : �
         simpa using Nat.one_le_two_pow
     obtain ⟨-, -, hX, -, -, -, hmul, -⟩ := polynomial_bound_properties2 (CoeffIndex π ⊕ Fin (r + 1)) (CoeffIndex π ⊕ Fin (r + 1))
       1 d (X (Sum.inl ⟨i, α⟩)) (rename Sum.inr (monomial (α : Fin (r + 1) →₀ ℕ) (1 : ℤ)))
-    obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 (Fin (r + 1)) (CoeffIndex π ⊕ Fin (r + 1)) d d
+    obtain ⟨-, -, -, -, -, -, -, -, -, hDegBound, -⟩ := polynomial_bound_properties2 (Fin (r + 1)) (CoeffIndex π ⊕ Fin (r + 1)) d d
       (monomial (α : Fin (r + 1) →₀ ℕ) (1 : ℤ)) 0
-    exact hmul (hX _) (hRename hm Sum.inr)
+    exact hmul (hX _) (hDegBound hm Sum.inr)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hsum, -⟩ := polynomial_bound_properties2 (CoeffIndex π ⊕ Fin (r + 1)) (π i).support
     (1 + d) 0 0 0
-  have h := (hsum Finset.univ _ hPointwise).1
+  have h := (hsum Finset.univ _ hSupportBound).1
   rw [Finset.card_univ, Fintype.card_coe] at h
   have hle : 1 + d + (π i).support.card ≤ (d + 2) ^ (r + 2) := by
     have hc := support_card_le_pow_of_total_degree_le3 (hd i)

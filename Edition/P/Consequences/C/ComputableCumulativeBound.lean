@@ -43,9 +43,9 @@ theorem computable_cumulative_bound : EnvelopePreservesComputability := by
       ∑ d ∈ Finset.range (b + 1), ∑ n ∈ Finset.range (b + 1), A e H d n :=
     computable_sum_range5 h₂ Primrec.succ.to_comp
   have h₀ : Computable fun b : ℕ => b + 2 := (Primrec.succ.comp Primrec.succ).to_comp
-  have hPowBound8 : Computable fun b : ℕ => (b + 2) ^ (b + 2) :=
+  have hShiftedSelfPowComputable : Computable fun b : ℕ => (b + 2) ^ (b + 2) :=
     (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp.comp h₀ h₀
-  exact (Primrec.nat_add.to_comp.comp hPowBound8
+  exact (Primrec.nat_add.to_comp.comp hShiftedSelfPowComputable
     (Primrec.nat_mul.to_comp.comp Primrec.succ.to_comp h₁)).of_eq fun b => rfl
 
 end ArithmeticResults.HomogeneousMap

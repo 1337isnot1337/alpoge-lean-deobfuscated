@@ -27,7 +27,7 @@ theorem le_analyticOrderAt_of_isBigO {f : ℂ → ℂ} {z₀ : ℂ} {M : ℕ} (h
   by_contra hlt
   rw [not_le] at hlt
   obtain ⟨k, hk⟩ := ENat.ne_top_iff_exists.mp hlt.ne_top
-  have hkM : k < M := by rw [← hk] at hlt; exact_mod_cast hlt
+  have hkLtM : k < M := by rw [← hk] at hlt; exact_mod_cast hlt
   obtain ⟨g, hg, hg0, hfg⟩ := hf.analyticOrderAt_eq_natCast.mp hk.symm
   have hO : g =O[𝓝[≠] z₀] fun z => (z - z₀) ^ (M - k) := by
     refine (h.mul (isBigO_refl (fun z => ((z - z₀) ^ k)⁻¹) _)).congr' ?_ ?_
@@ -36,10 +36,10 @@ theorem le_analyticOrderAt_of_isBigO {f : ℂ → ℂ} {z₀ : ℂ} {M : ℕ} (h
       rw [hz, smul_eq_mul]
       field_simp
     · filter_upwards [self_mem_nhdsWithin] with z hNonzero
-      exact (pow_sub₀ _ (sub_ne_zero.mpr hNonzero) hkM.le).symm
+      exact (pow_sub₀ _ (sub_ne_zero.mpr hNonzero) hkLtM.le).symm
   have h0 : Tendsto (fun z : ℂ => (z - z₀) ^ (M - k)) (𝓝[≠] z₀) (𝓝 0) := by
     have hc : Continuous fun z : ℂ => (z - z₀) ^ (M - k) := by fun_prop
-    simpa [Nat.sub_ne_zero_of_lt hkM] using (hc.tendsto z₀).mono_left nhdsWithin_le_nhds
+    simpa [Nat.sub_ne_zero_of_lt hkLtM] using (hc.tendsto z₀).mono_left nhdsWithin_le_nhds
   exact hg0 (tendsto_nhds_unique (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
     (hO.trans_tendsto h0))
 
@@ -65,14 +65,14 @@ private theorem exists_uniform_bound_near_cusp (H : IsAdmissibleData t N₀ m₀
   have l₁ : ‖qParam p τ₁‖ ≤ 1 / 2 := (le_mul_of_one_le_left (norm_nonneg _) hE).trans k₁
   have l₂ : ‖qParam p τ₂‖ ≤ 1 := by linarith [le_mul_of_one_le_left (norm_nonneg (qParam p τ₂)) hE]
   set y : ℂ := ZMod.stdAddChar x * qParam p τ₁ ^ (i + 1) * qParam p τ₂ ^ (j + 1) with hy
-  have hyAux3 : ‖y‖ = ‖qParam p τ₁‖ ^ (i + 1) * ‖qParam p τ₂‖ ^ (j + 1) := by
+  have hNormY : ‖y‖ = ‖qParam p τ₁‖ ^ (i + 1) * ‖qParam p τ₂‖ ^ (j + 1) := by
     simp [hy, ZMod.stdAddChar_apply]
-  have hUpper : ‖-y‖ ≤ 1 / 2 := by
-    rw [norm_neg, hyAux3]
+  have hNormNegY : ‖-y‖ ≤ 1 / 2 := by
+    rw [norm_neg, hNormY]
     exact (mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) l₂)).trans
       ((pow_le_of_le_one (norm_nonneg _) (by linarith) (by omega)).trans l₁)
-  have hlog := Complex.norm_log_one_add_half_le_self hUpper
-  rw [norm_neg, ← sub_eq_add_neg, hyAux3] at hlog
+  have hLogBound := Complex.norm_log_one_add_half_le_self hNormNegY
+  rw [norm_neg, ← sub_eq_add_neg, hNormY] at hLogBound
   have hsq : √((((-(((i + 1 : ℕ) : ℤ) * -(((j + 1 : ℕ) : ℤ)))) : ℤ) : ℝ)) ≤
       ((i + 1 : ℕ) : ℝ) + ((j + 1 : ℕ) : ℝ) := by
     rw [Real.sqrt_le_left (by positivity)]
@@ -100,25 +100,25 @@ private theorem jFunction_eq_imp_translate_and_isBigO : ∃ Y : ℝ, ∀ τ₁ �
   obtain ⟨δ, hδ, hNonzero⟩ := j_separates_small_distinct_q
   have h4 : ∀ᶠ τ : ℍ in atImInfty, ModularForm.E₄ τ ≠ 0 :=
     (EisensteinSeries.tendsto_E_atImInfty).eventually_ne one_ne_zero
-  have h6 : ∀ᶠ τ : ℍ in atImInfty, ModularForm.E₆ τ ≠ 0 :=
+  have hE6NeZero : ∀ᶠ τ : ℍ in atImInfty, ModularForm.E₆ τ ≠ 0 :=
     (EisensteinSeries.tendsto_E_atImInfty).eventually_ne one_ne_zero
   have hq : ∀ᶠ τ : ℍ in atImInfty, ‖qParam 1 (τ : ℂ)‖ ≤ δ :=
     (qParam_tendsto_atImInfty one_pos).norm.eventually (ge_mem_nhds (by simpa using hδ))
-  obtain ⟨Y, hY⟩ := (atImInfty_mem _).mp (h4.and (h6.and hq))
+  obtain ⟨Y, hY⟩ := (atImInfty_mem _).mp (h4.and (hE6NeZero.and hq))
   refine ⟨Y, fun τ₁ τ₂ h₁ h₂ hj => ⟨?_, ?_⟩⟩
-  · have hqScale : qParam 1 (τ₂ : ℂ) = qParam 1 (τ₁ : ℂ) := by
+  · have hQParamEq : qParam 1 (τ₂ : ℂ) = qParam 1 (τ₁ : ℂ) := by
       by_contra h
       exact hNonzero τ₂ τ₁ (hY τ₂ h₂).2.2 (hY τ₁ h₁).2.2 h hj.symm
-    obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hqScale
+    obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hQParamEq
     refine ⟨k, mul_left_cancel₀ Complex.two_pi_I_ne_zero ?_⟩
     push_cast at hk
     linear_combination hk
   · have hd := hasDerivAt_j τ₂
-    have hdNonneg : -(2 * π * Complex.I) * ModularForm.E₄ τ₂ ^ 2 * ModularForm.E₆ τ₂ /
+    have hDerivEq : -(2 * π * Complex.I) * ModularForm.E₄ τ₂ ^ 2 * ModularForm.E₆ τ₂ /
         ModularForm.discriminant τ₂ ≠ 0 :=
       div_ne_zero (mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr Complex.two_pi_I_ne_zero)
         (pow_ne_zero _ (hY τ₂ h₂).1)) (hY τ₂ h₂).2.1) (ModularForm.discriminant_ne_zero τ₂)
-    have := ((hd.isTheta_sub hdNonneg).symm.isBigO.comp_tendsto ((continuous_coe.tendsto τ₂).prodMk
+    have := ((hd.isTheta_sub hDerivEq).symm.isBigO.comp_tendsto ((continuous_coe.tendsto τ₂).prodMk
       (tendsto_const_pure (b := (τ₂ : ℂ))))).neg_right
     refine this.congr (fun _ => rfl) fun τ => ?_
     simp [hj]
@@ -126,19 +126,19 @@ private theorem jFunction_eq_imp_translate_and_isBigO : ∃ Y : ℝ, ∀ τ₁ �
 private theorem triangularCoeff_nonneg_and_support_le (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.det = t)
     {a d : ℕ} (ha : 1 ≤ a) (hd : 1 ≤ d) (x : ZMod p) : 0 ≤ triangularCoeff c ψ a x d ∧
       (triangularCoeff c ψ a x d ≠ 0 → a ≤ m₀ ∧ d ≤ m₀) := by
-  obtain ⟨-, -, -, hLow4, hcong, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
+  obtain ⟨-, -, -, hDecay, hcong, -, hQBound, -⟩ := H.2.2 ψ hψ
   unfold triangularCoeff
   rw [show -((a : ℤ) * d) = -((a * d : ℕ) : ℤ) by push_cast; ring]
   by_cases hle : a * d ≤ m₀
   · refine ⟨?_, fun _ => ⟨by nlinarith, by nlinarith⟩⟩
     by_cases hc : ((a * d : ℕ) : ZMod p) = (upperTriangular (p := p) a x d).det
-    · have h := (mem_closure_int (a * d) (upperTriangular a x d) (Nat.mul_pos ha hd) hle hc).1
+    · have h := (hQBound (a * d) (upperTriangular a x d) (Nat.mul_pos ha hd) hle hc).1
       have hw : 0 ≤ periodExponentialWeights ψ (upperTriangular (p := p) (a : ℤ) x (d : ℤ)) (a * d) := by
         unfold periodExponentialWeights; positivity
       exact_mod_cast (le_trans (by positivity) h :
         (0 : ℝ) ≤ (c ψ (-((a * d : ℕ) : ℤ)) (upperTriangular a x d) : ℝ))
     · rw [hcong _ _ (by intro h; apply hc; push_cast at h ⊢; exact neg_injective h)]
-  · rw [hLow4 _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
+  · rw [hDecay _ _ (neg_lt_neg (by exact_mod_cast not_le.mp hle))]
     simp
 
 private def indexBox (p : ℕ) [Fact p.Prime] (m₀ : ℕ) : Finset (ℕ × ℕ × ZMod p) :=
@@ -305,7 +305,7 @@ private theorem exists_sum_exponents_le_order_near_cusp (h : AuxiliaryData c m�
   refine ⟨max (max Y₁ Y₂) (max C 1), fun τ₁ τ₂ h₁ h₂ => ?_⟩
   simp only [max_lt_iff] at h₁ h₂
   replace hIndexJ := hIndexJ τ₁ τ₂ h₁.1.2.le h₂.1.2.le
-  have hMapAux4 : ∀ {Y : ℝ}, Y < τ₂.im → ∀ᶠ τ in 𝓝 τ₂, Y < τ.im := fun hY =>
+  have hImEventually : ∀ {Y : ℝ}, Y < τ₂.im → ∀ᶠ τ in 𝓝 τ₂, Y < τ.im := fun hY =>
     continuous_im.continuousAt.eventually (lt_mem_nhds hY)
   have hNonzero : ∀ᶠ τ in 𝓝[≠] τ₂, modularJ τ₁ ≠ modularJ τ := by
     by_cases hj : modularJ τ₁ = modularJ τ₂
@@ -313,8 +313,8 @@ private theorem exists_sum_exponents_le_order_near_cusp (h : AuxiliaryData c m�
       exact h2 (UpperHalfPlane.ext (sub_eq_zero.mp (h1 (sub_eq_zero.mpr h3))))
     · exact nhdsWithin_le_nhds (continuous_jFunction.continuousAt.eventually_ne (Ne.symm hj)
         |>.mono fun _ => Ne.symm)
-  have hExp : (fun τ => Complex.exp (logTail c ψ τ₁ τ) ^ 24) =O[𝓝 τ₂] fun _ => (1 : ℂ) := by
-    refine IsBigO.of_bound (exp B ^ 24) ((hMapAux4 h₂.1.1).mono fun τ hτ => ?_)
+  have hExpBigO : (fun τ => Complex.exp (logTail c ψ τ₁ τ) ^ 24) =O[𝓝 τ₂] fun _ => (1 : ℂ) := by
+    refine IsBigO.of_bound (exp B ^ 24) ((hImEventually h₂.1.1).mono fun τ hτ => ?_)
     rw [norm_one, mul_one, norm_pow, Complex.norm_exp]
     gcongr
     exact (Complex.re_le_norm _).trans (hB τ₁ τ h₁.1.1.le hτ.le)
@@ -322,7 +322,7 @@ private theorem exists_sum_exponents_le_order_near_cusp (h : AuxiliaryData c m�
     (qParam p τ₁ ^ (-exponentSum2 0 c ψ m₀) * qParam p τ ^ (-exponentSum2 1 c ψ m₀)) ^ 24 *
     (discriminantTwist 0 ψ τ₁ * discriminantTwist 1 ψ τ /
       (ModularForm.discriminant τ₁ * ModularForm.discriminant τ)) ^ N₀ with hG
-  have hGAux : Continuous G :=
+  have hGCont : Continuous G :=
     (continuous_const.mul ((continuous_const.mul ((continuous_qParam.comp continuous_coe).zpow₀ _
       fun _ => Or.inl (qParam_ne_zero _))).pow _)).mul
       (((continuous_const.mul (continuous_discriminantTwist 1)).div
@@ -333,9 +333,9 @@ private theorem exists_sum_exponents_le_order_near_cusp (h : AuxiliaryData c m�
   simp only [ite_pow, one_pow, ← Finset.prod_filter, Finset.prod_pow_eq_pow_sum] at hP
   have hR : (fun τ => R ψ τ₁ τ) =O[𝓝[≠] τ₂] fun τ : ℍ =>
       ((τ : ℂ) - τ₂) ^ ∑ x ∈ indexBox p m₀ with IsVanishingIndex τ₁ τ₂ x, factorExponent c ψ x := by
-    refine ((((hGAux.tendsto τ₂).isBigO_one ℂ).mul hExp).mul hP).mono nhdsWithin_le_nhds
+    refine ((((hGCont.tendsto τ₂).isBigO_one ℂ).mul hExpBigO).mul hP).mono nhdsWithin_le_nhds
       |>.congr' ?_ (by simp)
-    filter_upwards [hNonzero, nhdsWithin_le_nhds (hMapAux4 h₂.2.2)] with τ h1 h2
+    filter_upwards [hNonzero, nhdsWithin_le_nhds (hImEventually h₂.2.2)] with τ h1 h2
     rw [hC τ₁ τ (by nlinarith [h₁.2.1, h₁.2.2]) h1, ← pow_div_j_difference_pow_eq_prod H hψ, modularRatio, normalizedProduct]
     simp only [hG]
     ring
@@ -354,36 +354,36 @@ private theorem sum_matrix_weights_le_sum_factor_exponents (H : IsAdmissibleData
     ((X 0 0).toNat, (X 1 1).toNat, (X 0 1 : ZMod p)) with hι
   have key : ∀ X ∈ s, ∃ (a d : ℕ) (y : ℤ), X = !![(a : ℤ), y; 0, d] ∧ 1 ≤ a ∧ 1 ≤ d ∧
       a * (τ₁ : ℂ) + y = d * τ₂ := fun X hX => by
-    obtain ⟨⟨hDetAux4, hc⟩, hAux2, hZeroAux⟩ := hs X hX
-    rw [Matrix.det_fin_two, hAux2, mul_zero, sub_zero] at hDetAux4
-    have hEleven : 0 < X 1 1 := (mul_pos_iff_of_pos_left hZeroAux).mp hDetAux4
+    obtain ⟨⟨hDetPos, hc⟩, hAux, hZeroAux⟩ := hs X hX
+    rw [Matrix.det_fin_two, hAux, mul_zero, sub_zero] at hDetPos
+    have hX11Pos : 0 < X 1 1 := (mul_pos_iff_of_pos_left hZeroAux).mp hDetPos
     obtain ⟨a, ha⟩ := Int.eq_ofNat_of_zero_le hZeroAux.le
-    obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le hEleven.le
-    refine ⟨a, d, X 0 1, ?_, by omega, by omega, by simpa [ha, hd, hAux2] using hc⟩
-    rw [← ha, ← hd, ← hAux2]
+    obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le hX11Pos.le
+    refine ⟨a, d, X 0 1, ?_, by omega, by omega, by simpa [ha, hd, hAux] using hc⟩
+    rw [← ha, ← hd, ← hAux]
     exact Matrix.eta_fin_two X
   have hmem : ∀ X ∈ s, (24 * latticeCoeff c ψ X).toNat ≠ 0 →
       ι X ∈ (indexBox p m₀).filter (IsVanishingIndex τ₁ τ₂) ∧
         (24 * latticeCoeff c ψ X).toNat = factorExponent c ψ (ι X) := fun X hX h0 => by
     obtain ⟨a, d, y, rfl, ha, hd, hc⟩ := key X hX
-    have hIotaAux : ι !![(a : ℤ), y; 0, d] = (a, d, (y : ZMod p)) := by simp [hι]
+    have hIotaEq : ι !![(a : ℤ), y; 0, d] = (a, d, (y : ZMod p)) := by simp [hι]
     have hL : c ψ (-(!![(a : ℤ), y; 0, d]).det) ((!![(a : ℤ), y; 0, d]).map ((↑) : ℤ → ZMod p)) =
         triangularCoeff c ψ a y d := by
       rw [triangularCoeff, Matrix.det_fin_two_of, mul_zero, sub_zero]
       congr 1
       ext i j
       fin_cases i <;> fin_cases j <;> simp [upperTriangular]
-    rw [hIotaAux]
+    rw [hIotaEq]
     unfold latticeCoeff at h0 ⊢
     split_ifs at h0 ⊢ with hm
     · simp at h0
     rw [hL] at h0 ⊢
     obtain ⟨h1, h2⟩ := (triangularCoeff_nonneg_and_support_le H hψ ha hd y).2 fun h => by simp [h] at h0
     refine ⟨Finset.mem_filter.mpr ⟨by simp [indexBox, *], y, rfl, hc, ?_⟩, rfl⟩
-    rintro ⟨⟨hDep2, ⟨k, hk⟩, -⟩, u, hu⟩
-    dsimp only at hDep2 hk hu
+    rintro ⟨⟨haMem, ⟨k, hk⟩, -⟩, u, hu⟩
+    dsimp only at haMem hk hu
     refine hm ⟨k, ⟨!![1, u; 0, 1], by simp⟩, ?_⟩
-    rw [← hDep2, hu, hk]
+    rw [← haMem, hu, hk]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   rw [← Finset.sum_filter_ne_zero, Finset.sum_congr rfl fun X hX =>

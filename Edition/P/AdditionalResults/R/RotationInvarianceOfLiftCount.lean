@@ -44,21 +44,21 @@ theorem count_mul_rotation_eq (p : ℕ) (g : Matrix (Fin 2) (Fin 2) (ZMod p)) (T
     (fun M => Matrix.of.symm (Matrix.of M * !![0, -1; 1, 0])) ?_ ?_ ?_ ?_
   · intro M hM
     simp only [Finset.coe_filter, Fintype.mem_piFinset, Finset.mem_Icc, Set.mem_ofPred_eq] at hM ⊢
-    obtain ⟨hb, hDetAux4, hMapEq12⟩ := hM
+    obtain ⟨hb, hDet29, hConj18⟩ := hM
     refine ⟨?_, ?_, ?_⟩
     · intro i j
       fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hb i 0, hb i 1, neg_le, le_neg]
-    · simp [Matrix.det_mul, hDetAux4]
-    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hMapEq12, mul_assoc, rotation_mul_cast_inverse_eq_one]
+    · simp [Matrix.det_mul, hDet29]
+    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hConj18, mul_assoc, rotation_mul_cast_inverse_eq_one]
       exact mul_one g
   · intro M hM
     simp only [Finset.coe_filter, Fintype.mem_piFinset, Finset.mem_Icc, Set.mem_ofPred_eq] at hM ⊢
-    obtain ⟨hb, hDetAux4, hMapEq12⟩ := hM
+    obtain ⟨hb, hDet29, hConj18⟩ := hM
     refine ⟨?_, ?_, ?_⟩
     · intro i j
       fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hb i 0, hb i 1, neg_le, le_neg]
-    · simp [Matrix.det_mul, hDetAux4]
-    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hMapEq12, map_cast_rotation]
+    · simp [Matrix.det_mul, hDet29]
+    · simp only [Equiv.apply_symm_apply, map_intCast_mul8, hConj18, map_cast_rotation]
   · intro M _
     simp only [Equiv.apply_symm_apply, Matrix.mul_assoc, inverse_mul_rotation_eq_one, Matrix.mul_one,
       Equiv.symm_apply_apply]

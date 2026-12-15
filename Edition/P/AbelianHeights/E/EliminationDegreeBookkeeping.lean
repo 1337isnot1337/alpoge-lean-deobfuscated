@@ -48,9 +48,9 @@ private theorem elimination_degree_arith_bounds (k e m s N : ℕ) (hSumEq45 : k 
   constructor <;> nlinarith [Nat.zero_le (s * k), Nat.zero_le (s * e), Nat.zero_le (s * m)]
 
 theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
-  intro hHoms hPrimitive2 hDimSpec ι _ _ V s hprim hsize K _ f hf
+  intro hHoms hPrimitive2 hAux ι _ _ V s hprim hsize K _ f hf
   obtain ⟨P⟩ := hprim
-  obtain ⟨-, hVPrimeSq, hTotalDeg, -⟩ := hsize
+  obtain ⟨-, hDeltaDeg, hTotalDeg, -⟩ := hsize
   obtain ⟨D, hD⟩ : ∃ D, map (Int.castRingHom K) V.Δ = D := ⟨_, rfl⟩
   simp only [hD, ordinaryDeltaExponentBound, ordinaryMultiplierDegreeBound]
   set n := f.totalDegree with hn
@@ -59,23 +59,23 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
   · refine ⟨0, fun i => by simp, ?_⟩
     rw [hD0, zero_pow (by positivity), zero_mul]
     simp
-  have hDWeight : D.totalDegree ≤ s := hD ▸ (total_degree_map_le2 _ _).trans hTotalDeg
+  have hDTotalDeg : D.totalDegree ≤ s := hD ▸ (total_degree_map_le2 _ _).trans hTotalDeg
   obtain ⟨α, hα⟩ := P.hLeadingDvdDelta
   obtain ⟨β, hβ⟩ := P.hDenominatorDvdDelta
   set a := map (Int.castRingHom K) P.leading with ha
   set δ := map (Int.castRingHom K) P.denominator with hδ
   set α' := map (Int.castRingHom K) α with hα'
   set β' := map (Int.castRingHom K) β with hβ'
-  have hEvalNe : D = a * α' := by rw [← hD, hα, map_mul]
-  have hDBound6 : D = δ * β' := by rw [← hD, hβ, map_mul]
+  have hDEqAlpha : D = a * α' := by rw [← hD, hα, map_mul]
+  have hDEqDelta : D = δ * β' := by rw [← hD, hβ, map_mul]
   have haDegreeBound : a.totalDegree ≤ s :=
-    (totalDegree_le_of_dvd_of_isDomain ⟨α', hEvalNe⟩ hD0).trans hDWeight
+    (totalDegree_le_of_dvd_of_isDomain ⟨α', hDEqAlpha⟩ hD0).trans hDTotalDeg
   have hDeltaDegree : δ.totalDegree ≤ s :=
-    (totalDegree_le_of_dvd_of_isDomain ⟨β', hDBound6⟩ hD0).trans hDWeight
+    (totalDegree_le_of_dvd_of_isDomain ⟨β', hDEqDelta⟩ hD0).trans hDTotalDeg
   have hAlphaPrimeDegree : α'.totalDegree ≤ s :=
-    (totalDegree_le_of_dvd_of_isDomain ⟨a, by rw [hEvalNe, mul_comm]⟩ hD0).trans hDWeight
+    (totalDegree_le_of_dvd_of_isDomain ⟨a, by rw [hDEqAlpha, mul_comm]⟩ hD0).trans hDTotalDeg
   have hBetaPrimeDegree : β'.totalDegree ≤ s :=
-    (totalDegree_le_of_dvd_of_isDomain ⟨δ, by rw [hDBound6, mul_comm]⟩ hD0).trans hDWeight
+    (totalDegree_le_of_dvd_of_isDomain ⟨δ, by rw [hDEqDelta, mul_comm]⟩ hD0).trans hDTotalDeg
   set X' := V.dependent.erase P.expTower with hX'
   set num : ι → MvPolynomial ι K := fun x => map (Int.castRingHom K) (P.numerator8 x) with hnum
   have hNumVars : ∀ x ∈ X', ∀ v ∈ (num x).vars, v ∉ V.dependent ∨ v = P.expTower := fun x hx v hWitness =>
@@ -85,9 +85,9 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
     intro x hx
     rw [P.dependentEqn ⟨x, Finset.mem_of_mem_erase hx⟩ (Finset.ne_of_mem_erase hx)]
     simp [hδ, hnum]
-  have hValOne : ∀ v ∈ δ.vars, v ∉ X' := fun v hWitness hvMem15 =>
+  have hDeltaVarsNotMem : ∀ v ∈ δ.vars, v ∉ X' := fun v hWitness hvMem15 =>
     P.hDenominatorVars v (vars_map _ _ hWitness) (Finset.mem_of_mem_erase hvMem15)
-  have hNum2 : ∀ x ∈ X', ∀ v ∈ (num x).vars, v ∉ X' := by
+  have hNumVarsNotMem : ∀ x ∈ X', ∀ v ∈ (num x).vars, v ∉ X' := by
     intro x hx v hWitness hvMem15
     rcases hNumVars x hx v hWitness with h | h
     · exact h (Finset.mem_of_mem_erase hvMem15)
@@ -102,23 +102,23 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
           totalDegree_le_mul_X_sub x δ (num x) hxv
       _ = (map (Int.castRingHom K) (V.eqn ⟨x, Finset.mem_of_mem_erase hx⟩)).totalDegree := by
           rw [hEqnMap x hx]
-      _ ≤ s := (total_degree_map_le2 _ _).trans (hVPrimeSq _).1
+      _ ≤ s := (total_degree_map_le2 _ _).trans (hDeltaDeg _).1
   obtain ⟨q₁, e, hQOneSpec3, hTotalDegEq, heDegree, hQOneEq⟩ :=
-    hHoms ι K X' δ num s hValOne hNum2 hDeltaDegree hNumDegree (D * f)
+    hHoms ι K X' δ num s hDeltaVarsNotMem hNumVarsNotMem hDeltaDegree hNumDegree (D * f)
   set R₀ := map (Int.castRingHom K) P.remainder with hR₀
-  have hGEq8 : map (Int.castRingHom K) (V.eqn ⟨P.expTower, P.memSupport⟩) =
+  have hEqnMap2 : map (Int.castRingHom K) (V.eqn ⟨P.expTower, P.memSupport⟩) =
       a * X P.expTower ^ P.degree + R₀ := by
     rw [P.hEquationEq]
     simp [ha, hR₀]
-  have hDegreeEq : (a * X P.expTower ^ P.degree + R₀).totalDegree ≤ s :=
-    hGEq8 ▸ (total_degree_map_le2 _ _).trans (hVPrimeSq _).1
+  have hTotalDegLe : (a * X P.expTower ^ P.degree + R₀).totalDegree ≤ s :=
+    hEqnMap2 ▸ (total_degree_map_le2 _ _).trans (hDeltaDeg _).1
   have hav : ∀ v ∈ a.vars, v ≠ P.expTower := fun v hWitness hvt =>
     P.hLeadingVars v (vars_map _ _ hWitness) (hvt ▸ P.memSupport)
-  obtain ⟨Q, r, hQReal, hNatDegLe, hDegBound2, -, -, hQSpec18⟩ :=
+  obtain ⟨Q, r, hQProp, hNatDegLe, hDegBound, -, -, hQSpec18⟩ :=
     hPrimitive2 ι K P.expTower a R₀ P.degree s (degreeOf_map_lt _ P.degree_pos P.hRemainderDegree)
-      hav haDegreeBound hDegreeEq q₁
+      hav haDegreeBound hTotalDegLe q₁
   have hr0 : r = 0 := by
-    refine hDimSpec ι V P K r ?_ hNatDegLe (by rw [hD]; exact hD0) ?_
+    refine hAux ι V P K r ?_ hNatDegLe (by rw [hD]; exact hD0) ?_
     · intro v hWitness
       rcases hQSpec18 v hWitness with hWitness | hWitness
       · by_cases hDependent4 : v ∈ V.dependent
@@ -126,11 +126,11 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
           · exact Or.inr hvt
           · exact absurd (Finset.mem_erase.mpr ⟨hvt, hDependent4⟩) (hQOneSpec3 v hWitness)
         · exact Or.inl hDependent4
-      · rw [← hGEq8] at hWitness
+      · rw [← hEqnMap2] at hWitness
         exact P.hEquationVars v (vars_map _ _ hWitness)
     · intro S _ _ x hx
-      have hGAtX : aeval x (a * X P.expTower ^ P.degree + R₀) = 0 := by
-        rw [← hGEq8, aeval_map_int_cast3]
+      have hAevalZero : aeval x (a * X P.expTower ^ P.degree + R₀) = 0 := by
+        rw [← hEqnMap2, aeval_map_int_cast3]
         exact hx _
       have hsum : aeval x (∑ z ∈ X', e z * (δ * X z - num z)) = 0 := by
         rw [map_sum]
@@ -143,45 +143,45 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
       have hq₁ : q₁ = δ ^ (D * f).totalDegree * (D * f) - ∑ z ∈ X', e z * (δ * X z - num z) := by
         rw [← hQOneEq]
         ring
-      have hQOneEval : aeval x q₁ = 0 := by
+      have hAevalQ1Zero : aeval x q₁ = 0 := by
         rw [hq₁, map_sub, map_mul, hq, hsum, mul_zero, sub_zero]
       have hr : r = a ^ (q₁.totalDegree + 1) * q₁ - Q * (a * X P.expTower ^ P.degree + R₀) := by
-        rw [hQReal]
+        rw [hQProp]
         ring
-      rw [hr, map_sub, map_mul, map_mul, hQOneEval, hGAtX, mul_zero, mul_zero, sub_zero]
+      rw [hr, map_sub, map_mul, map_mul, hAevalQ1Zero, hAevalZero, mul_zero, mul_zero, sub_zero]
   set m := (D * f).totalDegree with hm
-  set hIdem4 := q₁.totalDegree + 1 with hee
-  have hMaxBound2 : m ≤ s + n := (totalDegree_mul D f).trans (Nat.add_le_add_right hDWeight _)
-  have hExponentLe4 : hIdem4 ≤ m * (s + 1) + 1 := Nat.add_le_add_right hTotalDegEq 1
-  have hbound : hIdem4 + m + 1 ≤ N := by
-    have h1 := Nat.mul_le_mul_right (s + 2) hMaxBound2
+  set degBound := q₁.totalDegree + 1 with hee
+  have hmLe : m ≤ s + n := (totalDegree_mul D f).trans (Nat.add_le_add_right hDTotalDeg _)
+  have hExponentLe4 : degBound ≤ m * (s + 1) + 1 := Nat.add_le_add_right hTotalDegEq 1
+  have hbound : degBound + m + 1 ≤ N := by
+    have h1 := Nat.mul_le_mul_right (s + 2) hmLe
     rw [hN]
     nlinarith [Nat.zero_le (s * n)]
-  set k := N - (hIdem4 + m + 1) with hk
-  have hSumEq45 : k + (hIdem4 + m + 1) = N := Nat.sub_add_cancel hbound
+  set k := N - (degBound + m + 1) with hk
+  have hSumEq45 : k + (degBound + m + 1) = N := Nat.sub_add_cancel hbound
   let c : V.dependent → MvPolynomial ι K := fun i =>
-    if (i : ι) = P.expTower then D ^ k * α' ^ hIdem4 * β' ^ m * Q
-    else D ^ k * α' ^ hIdem4 * β' ^ m * a ^ hIdem4 * e i
+    if (i : ι) = P.expTower then D ^ k * α' ^ degBound * β' ^ m * Q
+    else D ^ k * α' ^ degBound * β' ^ m * a ^ degBound * e i
   refine ⟨c, ?_, ?_⟩
   · intro i
-    have hAuxiliary2 := totalDegree_pow_le k hDWeight
-    have hEqAux5 := totalDegree_pow_le hIdem4 hAlphaPrimeDegree
-    have hBetaLtSub := totalDegree_pow_le m hBetaPrimeDegree
-    have hae := totalDegree_pow_le hIdem4 haDegreeBound
-    have h3 : (D ^ k * α' ^ hIdem4 * β' ^ m).totalDegree ≤ k * s + hIdem4 * s + m * s :=
+    have hAuxK := totalDegree_pow_le k hDTotalDeg
+    have hAuxExp := totalDegree_pow_le degBound hAlphaPrimeDegree
+    have hAuxM := totalDegree_pow_le m hBetaPrimeDegree
+    have hae := totalDegree_pow_le degBound haDegreeBound
+    have h3 : (D ^ k * α' ^ degBound * β' ^ m).totalDegree ≤ k * s + degBound * s + m * s :=
       (totalDegree_mul _ _).trans (Nat.add_le_add
-        ((totalDegree_mul _ _).trans (Nat.add_le_add hAuxiliary2 hEqAux5)) hBetaLtSub)
-    have hA := elimination_degree_arith_bounds k hIdem4 m s N hSumEq45
-    have hAuxBound : 8 * (s + 2) ^ 3 * (n + 1) = 8 * (s + 2) * N := by rw [hN]; ring
-    rw [hAuxBound]
+        ((totalDegree_mul _ _).trans (Nat.add_le_add hAuxK hAuxExp)) hAuxM)
+    have hA := elimination_degree_arith_bounds k degBound m s N hSumEq45
+    have hRingIdent : 8 * (s + 2) ^ 3 * (n + 1) = 8 * (s + 2) * N := by rw [hN]; ring
+    rw [hRingIdent]
     simp only [c]
     split_ifs
-    · have hQ : Q.totalDegree ≤ hIdem4 * (s + 1) := hDegBound2
-      calc (D ^ k * α' ^ hIdem4 * β' ^ m * Q).totalDegree ≤ k * s + hIdem4 * s + m * s + hIdem4 * (s + 1) :=
+    · have hQ : Q.totalDegree ≤ degBound * (s + 1) := hDegBound
+      calc (D ^ k * α' ^ degBound * β' ^ m * Q).totalDegree ≤ k * s + degBound * s + m * s + degBound * (s + 1) :=
             (totalDegree_mul _ _).trans (Nat.add_le_add h3 hQ)
         _ ≤ 8 * (s + 2) * N := hA.1
-    · calc (D ^ k * α' ^ hIdem4 * β' ^ m * a ^ hIdem4 * e i).totalDegree
-            ≤ k * s + hIdem4 * s + m * s + hIdem4 * s + (m + 1) * (s + 1) :=
+    · calc (D ^ k * α' ^ degBound * β' ^ m * a ^ degBound * e i).totalDegree
+            ≤ k * s + degBound * s + m * s + degBound * s + (m + 1) * (s + 1) :=
             (totalDegree_mul _ _).trans (Nat.add_le_add
               ((totalDegree_mul _ _).trans (Nat.add_le_add h3 hae)) (heDegree _))
         _ ≤ 8 * (s + 2) * N := hA.2
@@ -191,20 +191,20 @@ theorem elimination_inputs_imply_main : eliminationInputsImplyMain := by
       rw [← Finset.sum_coe_sort V.dependent F]
       refine Finset.sum_congr rfl fun i _ => ?_
       simp only [F, i.2, ↓reduceDIte]
-    have hFBound2 : F P.expTower = D ^ k * α' ^ hIdem4 * β' ^ m * Q * (a * X P.expTower ^ P.degree + R₀) := by
-      simp only [F, P.memSupport, ↓reduceDIte, c, ↓reduceIte, hGEq8]
-    have hFixed : ∀ z ∈ X', F z = D ^ k * α' ^ hIdem4 * β' ^ m * a ^ hIdem4 * (e z * (δ * X z - num z)) := by
+    have hFTower : F P.expTower = D ^ k * α' ^ degBound * β' ^ m * Q * (a * X P.expTower ^ P.degree + R₀) := by
+      simp only [F, P.memSupport, ↓reduceDIte, c, ↓reduceIte, hEqnMap2]
+    have hFOther : ∀ z ∈ X', F z = D ^ k * α' ^ degBound * β' ^ m * a ^ degBound * (e z * (δ * X z - num z)) := by
       intro z hz
       simp only [F, Finset.mem_of_mem_erase hz, ↓reduceDIte, c, Finset.ne_of_mem_erase hz,
         ↓reduceIte, hEqnMap z hz]
       ring
-    rw [hF, ← Finset.add_sum_erase _ _ P.memSupport, hFBound2, Finset.sum_congr rfl hFixed,
+    rw [hF, ← Finset.add_sum_erase _ _ P.memSupport, hFTower, Finset.sum_congr rfl hFOther,
       ← Finset.mul_sum, ← hQOneEq]
-    have hScoreEq : D ^ hIdem4 = a ^ hIdem4 * α' ^ hIdem4 := by rw [hEvalNe, mul_pow]
-    have hUpperBound2 : D ^ m = δ ^ m * β' ^ m := by rw [hDBound6, mul_pow]
-    have hQOneMul : a ^ hIdem4 * q₁ = Q * (a * X P.expTower ^ P.degree + R₀) := by
-      rw [hee, hQReal, hr0, add_zero]
-    rw [← hSumEq45, pow_add, pow_add, pow_add, pow_one, hScoreEq, hUpperBound2]
-    linear_combination (D ^ k * α' ^ hIdem4 * β' ^ m) * hQOneMul
+    have hDPowExp : D ^ degBound = a ^ degBound * α' ^ degBound := by rw [hDEqAlpha, mul_pow]
+    have hDPowM : D ^ m = δ ^ m * β' ^ m := by rw [hDEqDelta, mul_pow]
+    have hQOneMul : a ^ degBound * q₁ = Q * (a * X P.expTower ^ P.degree + R₀) := by
+      rw [hee, hQProp, hr0, add_zero]
+    rw [← hSumEq45, pow_add, pow_add, pow_add, pow_one, hDPowExp, hDPowM]
+    linear_combination (D ^ k * α' ^ degBound * β' ^ m) * hQOneMul
 
 end ArithmeticCore.AbelianHeights2

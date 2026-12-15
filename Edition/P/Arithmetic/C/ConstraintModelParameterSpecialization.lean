@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial
 
-namespace Local4
+namespace ScaledEval
 variable {γ ι S : Type} [CommRing S] (c : γ → ℤ)
 
 theorem eval_comp_specialise (x : ι → S) : (evalParameters Empty.elim x).comp (specializeParameters2 c) = evalParameters c x :=
@@ -45,19 +45,19 @@ theorem pderiv_inr_specialize_parameters (o : ι) (F : MvPolynomial (γ ⊕ ι) 
         · rw [Sum.elim_inr, pderiv_X_of_ne (Sum.inr_injective.ne h), pderiv_X_of_ne (Sum.inr_injective.ne h), map_zero]
     simp only [map_mul, map_add, pderiv_mul, hF, this]
 
-end Local4
-open Local4
+end ScaledEval
+open ScaledEval
 
 theorem model_specialization_compatibility : SpecialisationTransfer := by
-  rintro γ Φ B s 𝓖 c 𝓜 ⟨⟨h1, h2, h3, h4, h5, h6, h7, hAuxBound⟩, hdl, hW, heAux, hP⟩
-  refine ⟨fun h S _ T Θ v hu hw hWitness => ?_, fun S _ t => ?_, fun L _ _ t ϑ => funext fun f => ?_⟩
+  rintro γ Φ B s 𝓖 c 𝓜 ⟨⟨h1, h2, h3, h4, h5, hValBounds, h7, hAuxBound⟩, hdl, hW, heAux, hP⟩
+  refine ⟨fun h S _ T Θ v hu hw hvCond => ?_, fun S _ t => ?_, fun L _ _ t ϑ => funext fun f => ?_⟩
   · have arg : ∀ β, 𝓜.arg v β = 𝓖.arg v β := fun β => by
       unfold ImportedModel.arg
       rw [h2, h4, h5]
     have := h S T Θ v (by rwa [← hdl, eval_specialise2]) (by rwa [← hW, eval_constraint_expr_specialise])
-      fun f => by rw [← hdl, eval_specialise2, ← (heAux f).1, eval_constraint_expr_specialise, hWitness]
+      fun f => by rw [← hdl, eval_specialise2, ← (heAux f).1, eval_constraint_expr_specialise, hvCond]
     simpa only [← hW, Polynomial.derivative_map, eval_constraint_expr_specialise, ← fun f => (heAux f).1, ← fun f => (heAux f).2, ← hP,
-      pderiv_inr_specialize_parameters, eval_specialise2, arg, ← h1, ← h2, ← h3, ← h4, ← h5, ← h6, ← h7, ← hAuxBound] using this
+      pderiv_inr_specialize_parameters, eval_specialise2, arg, ← h1, ← h2, ← h3, ← h4, ← h5, ← hValBounds, ← h7, ← hAuxBound] using this
   · exact ⟨by rw [← hdl, eval_specialise2], by rw [← hW, Polynomial.map_map, eval_comp_specialise],
       fun f => by rw [← (heAux f).2, Polynomial.map_map, eval_comp_specialise]⟩
   · rw [ImportedModel.val, ImportedModel.val, ← hdl, eval_specialise2, ← (heAux f).1, eval_constraint_expr_specialise]

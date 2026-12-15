@@ -71,11 +71,11 @@ private theorem log_coeff_succ_sub_of_dvd [CharZero K] {W : WeierstrassCurve K} 
   have hunit : IsUnit (formalDifferentialDenominator W P) := by
     rw [isUnit_iff_constantCoeff, hc]
     exact isUnit_one
-  have hDiff2 : X ^ m ∣ d⁄dX (φ - ψ) := hunit.dvd_mul_right.mp (hE ▸ hR)
-  have hZeroTerm : coeff m (d⁄dX ψ * (formalDifferentialDenominator W P - formalDifferentialDenominator W Q)) = 0 :=
+  have hXmDvd : X ^ m ∣ d⁄dX (φ - ψ) := hunit.dvd_mul_right.mp (hE ▸ hR)
+  have hCoeffZero : coeff m (d⁄dX ψ * (formalDifferentialDenominator W P - formalDifferentialDenominator W Q)) = 0 :=
     X_pow_dvd_iff.mp (dvd_mul_of_dvd_right hu _) m (Nat.lt_succ_self m)
-  have key := coeff_mul_of_dvd_of_const_one hDiff2 hc
-  rw [hE, map_sub, hZeroTerm, sub_zero, coeff_derivative, coeff_derivative] at key
+  have key := coeff_mul_of_dvd_of_const_one hXmDvd hc
+  rw [hE, map_sub, hCoeffZero, sub_zero, coeff_derivative, coeff_derivative] at key
   exact mul_right_cancel₀ (Nat.cast_add_one_ne_zero m) key
 
 private theorem log_coeff_sub_of_eq_below [CharZero K] {W : WeierstrassCurve K} {P Q : K⟦X⟧ × K⟦X⟧}
@@ -92,7 +92,7 @@ private theorem log_coeff_sub_of_eq_below [CharZero K] {W : WeierstrassCurve K} 
 private theorem exists_unique_formal_log [CharZero K] {W : WeierstrassCurve K}
     {P : K⟦X⟧ × K⟦X⟧} (hP : IsFormalWeierstrassPoint W P) : ∃! φ, IsFormalPointLog W P φ := by
   have hc := formal_series_constant_coeff_eq_one hP
-  have hNonzero : constantCoeff (formalDifferentialDenominator W P) ≠ 0 := by
+  have hConstNeZero : constantCoeff (formalDifferentialDenominator W P) ≠ 0 := by
     rw [hc]
     exact one_ne_zero
   have hu0 : formalDifferentialDenominator W P ≠ 0 := fun h0 => by simp [h0] at hc
@@ -107,9 +107,9 @@ private theorem exists_unique_formal_log [CharZero K] {W : WeierstrassCurve K}
       Nat.add_sub_cancel, Nat.cast_succ]
     exact div_mul_cancel₀ _ (Nat.cast_add_one_ne_zero j)
   refine ⟨φ₀, ⟨h0, ?_⟩, fun ψ hψ => ?_⟩
-  · rw [hD, mul_assoc, PowerSeries.inv_mul_cancel _ hNonzero, mul_one]
+  · rw [hD, mul_assoc, PowerSeries.inv_mul_cancel _ hConstNeZero, mul_one]
   · refine derivative.ext (mul_right_cancel₀ hu0 ?_) ?_
-    · rw [hψ.2, hD, mul_assoc, PowerSeries.inv_mul_cancel _ hNonzero, mul_one]
+    · rw [hψ.2, hD, mul_assoc, PowerSeries.inv_mul_cancel _ hConstNeZero, mul_one]
     · rw [hψ.1, h0]
 
 theorem formal_log_exists_and_preserves_coeff : FormalLogUniquenessAndCoefficients := by

@@ -11,7 +11,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta
-  ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
+  ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Lifts3
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -208,7 +208,7 @@ def WittProductDerivativeStep : Prop := HomogeneousClearing → ∀ a G G', Forw
 def SectionExpansionStep : Prop := GenericNonvanishingSectionExists → ∀ a G G', ForwardStep a G G' → WittPowerBasisExpansionBound a G →
     WittBaseMultipleBound a G →
   WittProductDerivativeBound G → BoundedFrobeniusDerivativeRepresentation a G → SectionExpansionBound a G'
-def LaurentFrameAuxiliaryReduction : Prop := AuxiliaryTower.selectedPlaceHeightBound → ∀ a G G', ForwardStep a G G' → SectionExpansionBound a G →
+def LaurentFrameAuxiliaryReduction : Prop := Finite2.selectedPlaceHeightBound → ∀ a G G', ForwardStep a G G' → SectionExpansionBound a G →
     MonomialChartPeriodRepresentation G →
   (PeriodTransferBound a G fun _ => True) → LaurentFrameAuxiliaryBound a G'
 

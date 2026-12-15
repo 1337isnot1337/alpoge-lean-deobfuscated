@@ -31,11 +31,11 @@ private theorem exists_equal_valuation_of_sum_zero2 {Γ : Type*} [LinearOrderedC
     refine lt_of_le_of_ne (hmax j hjs) ?_
     intro heq
     exact ((Valuation.ne_zero_iff v).1 hg) (hcon i₀ hi₀ j hjs (Ne.symm hji) heq.symm)
-  have hRest : v (∑ j ∈ s.erase i₀, f j) < v (f i₀) := v.map_sum_lt hg hlt
-  have hAdd2 : v (f i₀ + ∑ j ∈ s.erase i₀, f j) = v (f i₀) :=
-    v.map_add_eq_of_lt_left hRest
-  rw [Finset.add_sum_erase s f hi₀, hsum, map_zero] at hAdd2
-  exact hg hAdd2.symm
+  have hSumLt : v (∑ j ∈ s.erase i₀, f j) < v (f i₀) := v.map_sum_lt hg hlt
+  have hValSumEq : v (f i₀ + ∑ j ∈ s.erase i₀, f j) = v (f i₀) :=
+    v.map_add_eq_of_lt_left hSumLt
+  rw [Finset.add_sum_erase s f hi₀, hsum, map_zero] at hValSumEq
+  exact hg hValSumEq.symm
 
 private theorem valuation_pow_sub_eq_valuation_div {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
     (v : Valuation L Γ) {y a b : L} (hy : y ≠ 0) (hb : b ≠ 0) {i j : ℕ} (hij : i < j)
@@ -54,7 +54,7 @@ theorem exists_pow_valuation_eq_of_algebraic {O : ValuationSubring L} {E : Inter
     (hAlg15 : IsAlgebraic E y) :
     ∃ e : ℕ, 0 < e ∧ ∃ a : L, a ∈ E ∧ a ≠ 0 ∧ O.valuation (y ^ e) = O.valuation a := by
   set P := minpoly E y with hP
-  have hMon : P.Monic := minpoly.monic hAlg15.isIntegral
+  have hPMonic : P.Monic := minpoly.monic hAlg15.isIntegral
   set f : ℕ → L := fun i => algebraMap E L (P.coeff i) * y ^ i with hf
   have hsum : ∑ i ∈ Finset.range (P.natDegree + 1), f i = 0 := by
     have h0 := minpoly.aeval E y
@@ -62,21 +62,21 @@ theorem exists_pow_valuation_eq_of_algebraic {O : ValuationSubring L} {E : Inter
     simpa [hf, Algebra.smul_def] using h0
   have hNonzero : ∃ i ∈ Finset.range (P.natDegree + 1), f i ≠ 0 := by
     refine ⟨P.natDegree, Finset.self_mem_range_succ _, ?_⟩
-    simp only [hf, Polynomial.Monic.coeff_natDegree hMon, map_one, one_mul]
+    simp only [hf, Polynomial.Monic.coeff_natDegree hPMonic, map_one, one_mul]
     exact pow_ne_zero _ hy
-  obtain ⟨i, -, j, -, hij, hWitness, hfi⟩ := exists_equal_valuation_of_sum_zero2 O.valuation _ f hsum hNonzero
-  have hfEq : f j ≠ 0 := by
+  obtain ⟨i, -, j, -, hij, hValEq, hfi⟩ := exists_equal_valuation_of_sum_zero2 O.valuation _ f hsum hNonzero
+  have hfjNe : f j ≠ 0 := by
     intro h0
-    rw [h0, map_zero, Valuation.zero_iff] at hWitness
-    exact hfi hWitness
+    rw [h0, map_zero, Valuation.zero_iff] at hValEq
+    exact hfi hValEq
   have hci : algebraMap E L (P.coeff i) ≠ 0 := left_ne_zero_of_mul hfi
-  have hcj : algebraMap E L (P.coeff j) ≠ 0 := left_ne_zero_of_mul hfEq
+  have hcj : algebraMap E L (P.coeff j) ≠ 0 := left_ne_zero_of_mul hfjNe
   have hmem : ∀ m n : ℕ, algebraMap E L (P.coeff m) / algebraMap E L (P.coeff n) ∈ E :=
     fun m n => E.div_mem (P.coeff m).2 (P.coeff n).2
   rcases lt_or_gt_of_ne hij with hlt | hlt
   · exact ⟨j - i, Nat.sub_pos_of_lt hlt, _, hmem i j, div_ne_zero hci hcj,
-      valuation_pow_sub_eq_valuation_div O.valuation hy hcj hlt hWitness⟩
+      valuation_pow_sub_eq_valuation_div O.valuation hy hcj hlt hValEq⟩
   · exact ⟨i - j, Nat.sub_pos_of_lt hlt, _, hmem j i, div_ne_zero hcj hci,
-      valuation_pow_sub_eq_valuation_div O.valuation hy hci hlt hWitness.symm⟩
+      valuation_pow_sub_eq_valuation_div O.valuation hy hci hlt hValEq.symm⟩
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.AugmentedLogDescent

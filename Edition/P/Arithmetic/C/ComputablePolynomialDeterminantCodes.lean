@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.SearchHeights2.PolyClosureStep
 
 open MvPolynomial V.SchemeSetting2
-open private primrec_polynomial_sub primrec_polynomial_mul primrec_polynomial_pderiv primrec_polynomial_is_zero from
+open private op_primrec mul_primrec right_derivative_primrec unary_primrec from
   P.Vojta.P.PrimitiveRecursiveCertificateChecker
 
 variable {α : Type} [Primcodable α]
@@ -144,17 +144,17 @@ section Computable
 variable {γ : Type} [Primcodable γ]
 
 @[fun_prop] theorem computable_sub3 {f g : γ → SearchProcedure2} (hf : Computable f) (hg : Computable g) :
-    Computable fun a => SearchProcedure2.sub2 (f a) (g a) := primrec_polynomial_sub.to_comp.comp hf hg
+    Computable fun a => SearchProcedure2.sub2 (f a) (g a) := op_primrec.to_comp.comp hf hg
 
 @[fun_prop] theorem computable_mul6 {f g : γ → SearchProcedure2} (hf : Computable f) (hg : Computable g) :
-    Computable fun a => SearchProcedure2.mul (f a) (g a) := primrec_polynomial_mul.to_comp.comp hf hg
+    Computable fun a => SearchProcedure2.mul (f a) (g a) := mul_primrec.to_comp.comp hf hg
 
 @[fun_prop] theorem computable_nat_bodd {f : γ → ℕ} (hf : Computable f) : Computable fun a => Nat.bodd (f a) :=
   Primrec.nat_bodd.to_comp.comp hf
 
-theorem computable_polynomial_is_zero : Computable SearchProcedure2.isZero2 := primrec_polynomial_is_zero.to_comp
+theorem computable_polynomial_is_zero : Computable SearchProcedure2.isZero2 := unary_primrec.to_comp
 
-theorem computable_polynomial_pderiv : Computable₂ SearchProcedure2.partialDerivative := primrec_polynomial_pderiv.to_comp
+theorem computable_polynomial_pderiv : Computable₂ SearchProcedure2.partialDerivative := right_derivative_primrec.to_comp
 
 @[fun_prop] theorem computable_rename_vars {f : γ → ℕ → ℕ} (hf : Computable fun x : γ × ℕ => f x.1 x.2)
     {c : γ → SearchProcedure2} (hc : Computable c) : Computable fun a => renameVars (f a) (c a) := by

@@ -99,10 +99,10 @@ private theorem twice_quotient_stage_bound_le_lift {G G' : ℕ → ℕ} (hL : Li
 private theorem one_add_quotient_height_le_lift (hT : heightRecursionProperties) {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ)
     (F : Type) [Field F] [NumberField F] :
     1 + parameterBound4 (G ((g + 1) * (1 + g * G g))) F ≤ parameterBound4 (G' g) F := by
-  obtain ⟨-, hmono, hControl4, -, hmul⟩ := hT F
+  obtain ⟨-, hmono, hTProp, -, hmul⟩ := hT F
   set B := G ((g + 1) * (1 + g * G g))
   have hB : 1 ≤ B := by have := add_two_le_growth hL.1 ((g + 1) * (1 + g * G g)); omega
-  have h1 : (1 : ℝ) ≤ parameterBound4 B F := (by exact_mod_cast hB : (1 : ℝ) ≤ B).trans (hControl4 B)
+  have h1 : (1 : ℝ) ≤ parameterBound4 B F := (by exact_mod_cast hB : (1 : ℝ) ≤ B).trans (hTProp B)
   have h2 : ((2 : ℕ) : ℝ) * parameterBound4 B F ≤ parameterBound4 (2 * B) F := hmul B 2
   have h3 : parameterBound4 (2 * B) F ≤ parameterBound4 (G' g) F := hmono _ _ (twice_quotient_stage_bound_le_lift hL g)
   push_cast at h2
@@ -209,7 +209,7 @@ private theorem tangent_quotient_system2 [Fintype σ] [DecidableEq σ] [Fintype 
 end Specialization13
 
 theorem quotient_jacobian_of_tangent_bound : QuotientJacobianOfTangentBound := by
-  intro hT0 G G' hL hQ hF g σ ν κ _ _ _ _ _ ρ p q hcard hρ hpq F _ _ x v u v' hT hu hWitness
+  intro hBoundCast G G' hL hQ hF g σ ν κ _ _ _ _ _ ρ p q hcard hρ hpq F _ _ x v u v' hT hu hWitness
   classical
   have hCardLe : card κ ≤ g := by omega
   have hgg' : g + 1 ≤ (g + 1) * (1 + g * G g) := Nat.le_mul_of_pos_right _ (by omega)
@@ -252,7 +252,7 @@ theorem quotient_jacobian_of_tangent_bound : QuotientJacobianOfTangentBound := b
       have := Nat.mul_le_mul_right (G g) hCardLe
       nlinarith
     exact_mod_cast this
-  have hθ := mul_le_mul_of_nonneg_left (one_add_quotient_height_le_lift hT0 hL g F) hdPos.le
+  have hθ := mul_le_mul_of_nonneg_left (one_add_quotient_height_le_lift hBoundCast hL g F) hdPos.le
   set g' := (g + 1) * (1 + g * G g)
   have hpos : (0 : ℝ) < g' + 1 := by positivity
   have hHeightBound : 1 / ((g' : ℝ) + 1) * ∑ l, logHeight₁ ((Sum.elim (x ∘ .inl) (Sum.elim (x ∘ .inr) u)) l) ≤

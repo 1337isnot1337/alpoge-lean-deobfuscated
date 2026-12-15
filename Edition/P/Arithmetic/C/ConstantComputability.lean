@@ -53,11 +53,11 @@ theorem computable_powBound :
 
 theorem computable_heightConstant :
     Computable fun p : ℕ × ℕ × ℕ × ℕ => derivedConstant p.1 p.2.1 p.2.2.1 p.2.2.2 :=
-  computable_composedConstUniform ExplicitConstantsForm2.abc_variant_constant_primrec.to_comp
+  computable_composedConstUniform ImportedConstants.abc_variant_constant_primrec.to_comp
 
 theorem computable_auxConstant :
     Computable fun p : ℕ × ℕ × ℕ × ℕ => sharpLevelConstant p.1 p.2.1 p.2.2.1 p.2.2.2 :=
-  computable_composedConstSharp ExplicitConstantsForm2.sharp_constant_primrec.to_comp
+  computable_composedConstSharp ImportedConstants.sharp_constant_primrec.to_comp
 
 theorem computable_height_component : Computable (HomogeneousMap.orbitPrimeThreshold derivedConstant) :=
   (HomogeneousMap.computable_derived_constants computable_heightConstant).2.1
@@ -75,10 +75,10 @@ theorem computable_aux_family :
       PolynomialSieveBounds.powerFreeBoxThreshold sharpLevelConstant x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 :=
   PolynomialSieveBounds.multivariate_threshold_computable _ computable_auxConstant
 
-theorem computable_imported_bound : Computable (sizeConstant2 ExplicitConstantsForm2.importedIntegerConstant) :=
-  (computable_derived_constants2 _ ExplicitConstantsForm2.natural_constant_primrec.to_comp).2.2.1
+theorem computable_imported_bound : Computable (sizeConstant2 ImportedConstants.importedIntegerConstant) :=
+  (computable_derived_constants2 _ ImportedConstants.natural_constant_primrec.to_comp).2.2.1
 
-theorem importedConstantComputable : Computable₂ (szpiroFieldSharpConst2 ExplicitConstantsForm2.importedSharpConstant) :=
-  (computable_szpiro_transforms _ ExplicitConstantsForm2.sharp_constant_primrec.to_comp).2.1
+theorem importedConstantComputable : Computable₂ (szpiroFieldSharpConst2 ImportedConstants.importedSharpConstant) :=
+  (computable_szpiro_transforms _ ImportedConstants.sharp_constant_primrec.to_comp).2.1
 
 end ArithmeticCore.Effective.PrimrecClosure

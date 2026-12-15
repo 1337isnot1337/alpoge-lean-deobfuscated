@@ -65,25 +65,25 @@ private theorem algebraic_over_base_and_basis_adjoin {g : ℕ} {X : DerivationFr
 
 theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := by
   classical
-  intro G G' hG hL g X τ γ ι _ _ _ y c w D hS hDAux2 hDT x hx
-  obtain ⟨hAdd, -, hSize5, -, -, -, -, hDerivationAux, -⟩ := hL
+  intro G G' hG hL g X τ γ ι _ _ _ y c w D hS hDAux hSecondAux x hx
+  obtain ⟨hAdd, -, hSize5, -, -, -, -, hSpecLast, -⟩ := hL
   have := algebraic_over_base_and_basis_adjoin hS
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (range (Sum.elim c X.T))
-  have : Fintype t := ((finite_range _).subset htSpec).fintype
+  obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (range (Sum.elim c X.T))
+  have : Fintype t := ((finite_range _).subset htSubset).fintype
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hS.indep }
   let E' : IndependentParameterField := { K := X.K, τ := t, y := Subtype.val, indep := ht.1 }
   have ht' : IsTranscendenceBasis ℚ E'.y := ht
   have hsize : ∀ k : E'.τ, AlgOfSize2 g y (E'.y k) ∧ AlgOfSize2 g y (D (E'.y k)) := by
     rintro ⟨_, hk⟩
-    obtain ⟨j | i, rfl⟩ := htSpec hk
-    exacts [⟨hS.size.1 j, hDAux2 j⟩, ⟨hS.size.2.2 i, hDT i⟩]
+    obtain ⟨j | i, rfl⟩ := htSubset hk
+    exacts [⟨hS.size.1 j, hDAux j⟩, ⟨hS.size.2.2 i, hSecondAux i⟩]
   have hy : IsTranscendenceBasis ℚ E.y := hS.indep.isTranscendenceBasis_iff_isAlgebraic.2 <|
     (ht'.isAlgebraic_iff (S := Algebra.adjoin ℚ (range y))).2 fun k =>
       isAlgebraic_of_algOfSize4 hS.indep (hsize k).1
   have hct : Fintype.card E'.τ ≤ g := by
-    have := Fintype.card_le_of_injective (fun k : E'.τ => (htSpec k.2).choose) fun k l h =>
-      Subtype.ext ((htSpec k.2).choose_spec.symm.trans
-        ((congrArg (Sum.elim c X.T) h).trans (htSpec l.2).choose_spec))
+    have := Fintype.card_le_of_injective (fun k : E'.τ => (htSubset k.2).choose) fun k l h =>
+      Subtype.ext ((htSubset k.2).choose_spec.symm.trans
+        ((congrArg (Sum.elim c X.T) h).trans (htSubset l.2).choose_spec))
     have := hS.card_le
     simp only [Fintype.card_sum, Fintype.card_fin] at *
     omega
@@ -95,12 +95,12 @@ theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := 
   have hbasis : ∀ {u}, AlgOfSize2 (G g) y u → AlgOfSize2 (G (G g)) E'.y u := fun hu =>
     alg_of_size_over_transcendence_basis hSize5 E ht' (by omega) (by omega)
       (fun k => algOfSize_mono24 (by omega) (hsize k).1) hu
-  have hCoeff2 : AlgOfSize2 (G (G (G g))) E'.y (D x) :=
-    hDerivationAux E' (G (G g)) D x
+  have hDxSize : AlgOfSize2 (G (G (G g))) E'.y (D x) :=
+    hSpecLast E' (G (G g)) D x
       ⟨by omega, by omega, fun k => hbasis (algOfSize_mono24 (by omega) (hsize k).2)⟩
       (hbasis (algOfSize_mono24 (by omega) hx))
   refine algOfSize_mono24 ?_ (alg_of_size_over_transcendence_basis hSize5 E' hy (by omega) (by omega)
-    (fun i => algOfSize_mono24 (by omega) (hbasis ((hAdd E g x x hx hx).2.2.2.2.1 i))) hCoeff2)
+    (fun i => algOfSize_mono24 (by omega) (hbasis ((hAdd E g x x hx hx).2.2.2.2.1 i))) hDxSize)
   exact (hG.1.1.monotone_iterate_of_le_map (by omega) (by norm_num : 4 ≤ 99)).trans (hG.2 g)
 
 end ArithmeticCore.V.Vojta.Field

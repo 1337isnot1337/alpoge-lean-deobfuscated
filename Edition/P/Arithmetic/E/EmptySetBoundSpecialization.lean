@@ -23,9 +23,9 @@ end EmptySetBoundReduction
 
 open EmptySetBoundReduction in
 theorem empty_set_bound_reduction_holds : EmptySetBoundReduction := by
-  intro e C h n σ ν L _ _ _ _ _ _ β ρ Λ hΛ hcard hUpper F _ _ x v _ _ hZeroTerm hDetAux4 hWitness hDual
+  intro e C h n σ ν L _ _ _ _ _ _ β ρ Λ hΛ hcard hUpperBound F _ _ x v _ _ houseZero detSizeLe hVSpec hDualPair
   obtain rfl : Λ = ∅ := hΛ.resolve_left id
-  rcases h n σ ν L β ρ hcard hUpper F x v hZeroTerm hDetAux4 hWitness hDual with hH | hle
+  rcases h n σ ν L β ρ hcard hUpperBound F x v houseZero detSizeLe hVSpec hDualPair with hH | hle
   · exact Or.inl hH
   · right
     simp only [log_deriv_det_empty, defect_log_sum_empty]

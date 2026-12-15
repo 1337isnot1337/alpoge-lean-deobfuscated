@@ -11,7 +11,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open Polynomial IntermediateField Module
 open ArithmeticResults.Curves2 (IntegralBasisData IsRegularDifferentialCoeff)
 
@@ -125,7 +125,7 @@ theorem trace_basis_mul_eq_aeval_traceMatrix (l l' : Fin (𝓑.m + 1)) :
   · rw [𝓑.atZero, mul_one, ← algebra_map_aeval_adjoin_gen2, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,
       Fintype.card_fin, traceMatrix2, map_mul, map_natCast, nsmul_eq_mul, mul_comm]
   · intro a _ ha
-    rw [← algebra_map_aeval_adjoin_gen2, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.trace_pow_eq a ha, smul_zero]
+    rw [← algebra_map_aeval_adjoin_gen2, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.traceZero a ha, smul_zero]
   · simp
 
 def dualCoordsMatrix : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) k⟮𝓑.t⟯ := fun l l' => 𝓑.ω.repr (𝓑.dual l') l
@@ -136,7 +136,7 @@ theorem traceMatrix_mul_dualCoordsMatrix : (traceMatrix2 𝓑).map (aeval (Adjoi
     conv_lhs => rw [← 𝓑.ω.sum_repr (𝓑.dual l')]
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun l _ => mul_smul_comm _ _ _
-  rw [Matrix.mul_apply, Matrix.one_apply, ← 𝓑.trace_dualBasis_mul a l', hsum, map_sum]
+  rw [Matrix.mul_apply, Matrix.one_apply, ← 𝓑.deltaBound a l', hsum, map_sum]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [LinearMap.map_smul, smul_eq_mul, trace_basis_mul_eq_aeval_traceMatrix, Matrix.map_apply, mul_comm]
 
@@ -148,10 +148,10 @@ theorem adjugate_traceMatrix_eq_smul_dual :
   set ψ := (aeval (AdjoinSimple.gen k 𝓑.t) : k[X] →ₐ[k] k⟮𝓑.t⟯).toRingHom
   have hadj : (traceMatrix2 𝓑).adjugate.map ψ = ((traceMatrix2 𝓑).map ψ).adjugate := by
     rw [← RingHom.mapMatrix_apply, RingHom.map_adjugate, RingHom.mapMatrix_apply]
-  have hDetAux4 : ψ (traceDet 𝓑) = ((traceMatrix2 𝓑).map ψ).det := by
+  have hDetMap : ψ (traceDet 𝓑) = ((traceMatrix2 𝓑).map ψ).det := by
     rw [traceDet, RingHom.map_det, RingHom.mapMatrix_apply]
   change (traceMatrix2 𝓑).adjugate.map ψ = ψ (traceDet 𝓑) • dualCoordsMatrix 𝓑
-  rw [hadj, hDetAux4]
+  rw [hadj, hDetMap]
   calc ((traceMatrix2 𝓑).map ψ).adjugate = ((traceMatrix2 𝓑).map ψ).adjugate * ((traceMatrix2 𝓑).map ψ * dualCoordsMatrix 𝓑) := by
         rw [show (traceMatrix2 𝓑).map ψ * dualCoordsMatrix 𝓑 = 1 from traceMatrix_mul_dualCoordsMatrix 𝓑, Matrix.mul_one]
     _ = ((traceMatrix2 𝓑).map ψ).det • dualCoordsMatrix 𝓑 := by
@@ -227,7 +227,7 @@ theorem natDegree_table_le (hd : ∀ l, 𝓑.d l ≤ D) (l a b : Fin (𝓑.m + 1
     (𝓑.table l a b).natDegree ≤ 2 * D := by
   by_cases h : 𝓑.table l a b = 0
   · simp [h]
-  · have := 𝓑.tableBound l a b h
+  · have := 𝓑.tableIntegral l a b h
     have := hd l
     have := hd a
     omega
@@ -300,11 +300,11 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
   have hEvalZero : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y = 0 := by
     rw [hDef11, eval₂_comp, eval₂_mul, eval₂_C, eval₂_X]
     exact hχ
-  have hGZeroDegree : G₀.natDegree = 𝓑.m + 1 := by
+  have hG0Deg : G₀.natDegree = 𝓑.m + 1 := by
     rw [hDef11, natDegree_comp, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin, natDegree_C_mul_X Δ hΔ,
       mul_one]
   have hG0Ne : G₀ ≠ 0 := fun h => by
-    rw [h, natDegree_zero] at hGZeroDegree
+    rw [h, natDegree_zero] at hG0Deg
     omega
   have hcont : G₀.content ≠ 0 := fun h => hG0Ne (content_eq_zero_iff.1 h)
   have hsplit := eq_C_content_mul_primPart G₀
@@ -317,10 +317,10 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
     rw [hEvalZero] at h1
     have h2 : aeval 𝓑.t G₀.content ≠ 0 := fun h => hcont (transcendental_iff.1 ht _ h)
     exact (mul_eq_zero.1 h1.symm).resolve_left h2
-  · rw [natDegree_primPart, hGZeroDegree]
+  · rw [natDegree_primPart, hG0Deg]
     omega
-  · rw [natDegree_primPart, hGZeroDegree, hm]
-  · rw [natDegree_primPart, hGZeroDegree]
+  · rw [natDegree_primPart, hG0Deg, hm]
+  · rw [natDegree_primPart, hG0Deg]
     omega
   · have hCoeffEq : G₀.coeff i = G₀.content * G₀.primPart.coeff i := by
       conv_lhs => rw [hsplit]
@@ -334,9 +334,9 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
     have hM : ∀ a b, (M a b).natDegree ≤ g + (𝓑.m + 1) * (2 * (g + 1)) + 2 * (g + 1) := fun a b =>
       BivariateAnnihilatorDegreeBound.natDegree_mulMatrix_le 𝓑 hd _
         (BivariateAnnihilatorDegreeBound.nat_degree_trace_adjugate_combination_le 𝓑 hd hj c) a b
-    have hChiRegular := BivariateAnnihilatorDegreeBound.coeff_deg_le_charpoly M hM
-    rw [Fintype.card_fin] at hChiRegular
-    have hG := BivariateAnnihilatorDegreeBound.coeff_deg_le_comp_C_mul_X M.charpoly Δ hChiRegular
+    have hDegBound := BivariateAnnihilatorDegreeBound.coeff_deg_le_charpoly M hM
+    rw [Fintype.card_fin] at hDegBound
+    have hG := BivariateAnnihilatorDegreeBound.coeff_deg_le_comp_C_mul_X M.charpoly Δ hDegBound
       (by rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]) i
     have hDeltaDeg : Δ.natDegree ≤ (𝓑.m + 1) * (2 * (g + 1)) := BivariateAnnihilatorDegreeBound.natDegree_traceDet_le 𝓑 hd
     calc (G₀.coeff i).natDegree
@@ -347,4 +347,4 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
         rw [add_assoc (𝓑.m + 1)]
         exact Nat.le_add_left _ _
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -49,7 +49,7 @@ theorem adjoin_algHom_ext2 {k Ω T : Type} [Field k] [Field Ω] [Algebra k Ω] [
 theorem group_reduction_of_cover_cases : CoprimeTorsionReduction := by
   intro hU hT hC k _ G _ n hG hn
   classical
-  rcases hC k G n hG with h | ⟨R, _, _, j, f, hj, hjn, hf, hMap, -⟩
+  rcases hC k G n hG with h | ⟨R, _, _, j, f, hj, hjn, hf, hExists39, -⟩
   · exact h
   exfalso
   set K := IntermediateField.adjoin k (Set.range f) with hK
@@ -67,44 +67,44 @@ theorem group_reduction_of_cover_cases : CoprimeTorsionReduction := by
       have h1 : f r ∈ (Algebra.adjoin k (s : Set R)).map f := ⟨r, hr, rfl⟩
       rw [AlgHom.map_adjoin, ← Finset.coe_image] at h1
       exact IntermediateField.algebra_adjoin_le_adjoin k _ h1
-  have hNotAlgebraic : ¬ Algebra.IsAlgebraic k K := by
+  have hNotAlg : ¬ Algebra.IsAlgebraic k K := by
     intro halg
-    obtain ⟨r, hr⟩ := hMap
+    obtain ⟨r, hr⟩ := hExists39
     have h1 := (halg.isAlgebraic (f' r)).algHom K.val
     have h2 : K.val (f' r) = algebraMap (RatFunc k) (algClosureRatFunc k) RatFunc.X := hr
     rw [h2, isAlgebraic_algebraMap_iff (algebraMap (RatFunc k) (algClosureRatFunc k)).injective] at h1
     exact RatFunc.transcendental_X h1
-  have hDerivative := mt (hU k K hfin) hNotAlgebraic
-  simp only [not_forall] at hDerivative
-  obtain ⟨s, hs1, x, hx⟩ := hDerivative
+  have hNotFin := mt (hU k K hfin) hNotAlg
+  simp only [not_forall] at hNotFin
+  obtain ⟨s, hs1, x, hx⟩ := hNotFin
   set inc : K →ₐ[k] DualNumber K := TrivSqZeroExt.inlAlgHom k K K
   set Q := specMap2 (s.comp f') ≫ j
   set P := specMap2 (inc.comp f') ≫ j
-  have hFrameEstimate : (TrivSqZeroExt.fstHom k K K).comp s = AlgHom.id k K := by
+  have hFstCompS : (TrivSqZeroExt.fstHom k K K).comp s = AlgHom.id k K := by
     exact AlgHom.ext fun y => hs1 y
-  have hSection7 : (TrivSqZeroExt.fstHom k K K).comp inc = AlgHom.id k K := by
+  have hFstCompInc : (TrivSqZeroExt.fstHom k K K).comp inc = AlgHom.id k K := by
     exact AlgHom.ext fun y => rfl
-  have hQLower : specMap2 (TrivSqZeroExt.fstHom k K K) ≫ Q = specMap2 f' ≫ j := by
-    rw [← Category.assoc, specMap_comp2, ← AlgHom.comp_assoc, hFrameEstimate,
+  have hSpecComm : specMap2 (TrivSqZeroExt.fstHom k K K) ≫ Q = specMap2 f' ≫ j := by
+    rw [← Category.assoc, specMap_comp2, ← AlgHom.comp_assoc, hFstCompS,
       AlgHom.id_comp]
   have hP1 : specMap2 (TrivSqZeroExt.fstHom k K K) ≫ P = specMap2 f' ≫ j := by
-    rw [← Category.assoc, specMap_comp2, ← AlgHom.comp_assoc, hSection7,
+    rw [← Category.assoc, specMap_comp2, ← AlgHom.comp_assoc, hFstCompInc,
       AlgHom.id_comp]
-  have hNCast2 : (n : K) ≠ 0 := by
+  have hNatCastNe : (n : K) ≠ 0 := by
     rw [← map_natCast (algebraMap k K)]
     exact (map_ne_zero _).mpr hn
   have hv1 : specMap2 (TrivSqZeroExt.fstHom k K K) ≫ (Q / P) = 1 := by
-    rw [GrpObj.comp_div, hQLower, hP1, div_self']
-  have hvSpec : (Q / P) ^ n = 1 := by
+    rw [GrpObj.comp_div, hSpecComm, hP1, div_self']
+  have hQuotPow : (Q / P) ^ n = 1 := by
     rw [div_pow, ← MonObj.comp_pow, ← MonObj.comp_pow, hjn, MonObj.comp_one,
       MonObj.comp_one, div_self']
-  have hWitness := hT k K G n (Q / P) hNCast2 hv1 hvSpec
-  rw [div_eq_one] at hWitness
+  have hQuotTriv := hT k K G n (Q / P) hNatCastNe hv1 hQuotPow
+  rw [div_eq_one] at hQuotTriv
   have : IsImmersion j.left := hj
-  have hleft := congrArg (fun g => g.left) hWitness
+  have hleft := congrArg (fun g => g.left) hQuotTriv
   simp only [Q, P, Over.comp_left, specMap2, Over.homMk_left] at hleft
-  have hMulEq := congrArg CommRingCat.Hom.hom (Spec.map_injective (cancel_mono j.left |>.mp hleft))
-  have hcomp : s.comp f' = inc.comp f' := AlgHom.coe_ringHom_injective hMulEq
+  have hRingHomEq := congrArg CommRingCat.Hom.hom (Spec.map_injective (cancel_mono j.left |>.mp hleft))
+  have hcomp : s.comp f' = inc.comp f' := AlgHom.coe_ringHom_injective hRingHomEq
   have hSectionEqInc : s = inc := by
     apply adjoin_algHom_ext2
     rintro _ ⟨r, rfl⟩

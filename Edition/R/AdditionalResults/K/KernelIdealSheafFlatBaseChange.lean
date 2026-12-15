@@ -169,7 +169,7 @@ private theorem mem_map_iinf_ker_of_tmul_zero {R A' : Type*} [CommRing R] [CommR
   rw [← hk, ← ker_include_right_of_flat R (∀ j, B j) A']
   simpa [RingHom.mem_ker] using h0
 
-private theorem exists_affineOpen_mem_le2 {Z : Scheme.{u}} (K : Z.Opens) (z : Z) (hz : z ∈ K) :
+private theorem exists_affine_open_subset_mem {Z : Scheme.{u}} (K : Z.Opens) (z : Z) (hz : z ∈ K) :
     ∃ W : Z.affineOpens, (W : Z.Opens) ≤ K ∧ z ∈ (W : Z.Opens) := by
   obtain ⟨y, hy⟩ := Z.affineCover.covers z
   have hAffineCover : IsAffineOpen (Z.affineCover.f (Z.affineCover.idx z)).opensRange :=
@@ -292,7 +292,7 @@ private theorem ker_app_eq_map_of_flat_pullback {Z X X' Z' : Scheme.{u}} {h : Z 
         ⊆ ⋃ W : {W : Z.affineOpens // (W : Z.Opens) ≤ h ⁻¹ᵁ (U : X.Opens)},
             (((W.1 : Z.affineOpens) : Z.Opens) : Set Z) := by
       intro z hz
-      obtain ⟨W, hAffineW2, hMemW13⟩ := exists_affineOpen_mem_le2 (h ⁻¹ᵁ (U : X.Opens)) z hz
+      obtain ⟨W, hAffineW2, hMemW13⟩ := exists_affine_open_subset_mem (h ⁻¹ᵁ (U : X.Opens)) z hz
       exact Set.mem_iUnion.mpr ⟨⟨W, hAffineW2⟩, hMemW13⟩
     obtain ⟨t, ht⟩ := hKc.elim_finite_subcover
       (fun W : {W : Z.affineOpens // (W : Z.Opens) ≤ h ⁻¹ᵁ (U : X.Opens)} =>

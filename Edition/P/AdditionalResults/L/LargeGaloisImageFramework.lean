@@ -21,7 +21,7 @@ abbrev EntrywiseBound := Matrix (Fin 2) (Fin 2) ℤ
 abbrev reduceMod (N : ℕ) (X : EntrywiseBound) : ModMatrix N := X.map ((↑) : ℤ → ZMod N)
 abbrev Sub (p : ℕ) := Submodule (ZMod p) (ModMatrix p)
 
-section Bounds16
+section PrimeLevel
 variable {p : ℕ} [Fact p.Prime]
 
 def OrthogonalToSubspace (U : Sub p) (X : ModMatrix p) : Prop := ∀ Y ∈ U, traceAdjugatePairing X Y = 0
@@ -60,7 +60,7 @@ structure Core (i N A r : ℕ) (b : Fin r → ℍ → ℂ) (β : Fin r → ℕ �
   twist : ∀ σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p, ∃ u : Equiv.Perm (Fin r),
     (∀ k e, σ (β k e) = β (u k) e) ∧ ∀ U, IsAdmissibleSubspace i U → ∃ U', IsAdmissibleSubspace i U' ∧ ∀ τ₁ τ₂,
       n * R U' τ₁ τ₂ = ∑ k, ∑ k', (σ (m U k k') : ℂ) * b (u k) τ₁ * b (u k') τ₂
-  center_equivariant : ∀ U (g h : SL(2, ℤ)) τ₁ τ₂, IsAdmissibleSubspace i U →
+  transport7 : ∀ U (g h : SL(2, ℤ)) τ₁ τ₂, IsAdmissibleSubspace i U →
     R (conjugateSubspace (reduceMod p g.1) (reduceMod p h.1) U) τ₁ (g • τ₂) = R U (h • τ₁) τ₂
   integral : ∀ U, IsAdmissibleSubspace i U → ∀ e e', (n : cyclotomicIntegers p) ∣ ∑ k, ∑ k', m U k k' * β k e * β k' e'
 
@@ -70,7 +70,7 @@ structure Lift (i y N A r : ℕ) (b : Fin r → ℍ → ℂ) (β : Fin r → ℕ
   order : ∀ U τ₁ τ₂, IsAdmissibleSubspace i U → ∃ μ : ℕ, upperHalfOrder (R U τ₁) τ₂ = μ ∧ N * lo y U τ₁ τ₂ ≤ 100 * μ ∧
     μ ≤ 100 * N * weightedIsogenySum i y U τ₁ τ₂
   size : ∀ U τ₁ τ₂, IsAdmissibleSubspace i U → log ‖R U τ₁ τ₂‖ ≤ 10 ^ 30 * N * (log⁺ ‖modularJ τ₁‖ + log⁺ ‖modularJ τ₂‖ + log p ^ 3)
-end Bounds16
+end PrimeLevel
 
 def AuxiliaryFunctionExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (i y : ℕ), 37 ≤ p → 1 ≤ y → y ≤ p ^ (4 - i) →
   ∃ N m₀ c F, 0 < N ∧ p ^ 2 ≤ m₀ ∧ ∀ U : Sub p, IsAdmissibleSubspace i U → WeightedFourierData i y N m₀ c F U
@@ -80,7 +80,7 @@ def LiftStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (i y : ℕ), 37 ≤ p �
 structure SixthRootPoint where
   τ : ℍ
   u : ℂ
-  additional_joint_input_proof : u ^ 6 = latticeDiscriminant τ
+  u_pow_six : u ^ 6 = latticeDiscriminant τ
 
 def SixthRootPoint.c₄ (P : SixthRootPoint) : ℂ := latticeC4 P.τ / P.u ^ 2
 def SixthRootPoint.c₆ (P : SixthRootPoint) : ℂ := latticeC6 P.τ / P.u ^ 3
@@ -189,9 +189,9 @@ def CMHeightBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [N
   primeWeight2 φ ^ 2 ≤ 10 ^ 50 * (finrank ℚ K + primeWeight2 φ * √(finrank ℚ K)) * (ht j + log p ^ 3 + badReductionHeight p j) + 100 * rootDiscriminant K
 def GaloisImageCMReduction : Prop := ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ)
   [Fact p.Prime], 37 ≤ p → GaloisImages2.WithoutComplexMultiplication2 W → (GaloisImages2.ContainsSpecialLinear2 W p → ¬(p : ℤ) ∣ discr F → GaloisImages2.Full2 W p) ∧
-  (¬GaloisImages2.ContainsSpecialLinear2 W p ∨ GaloisImages2.RationalPlaces W p → ∃ (K : Type) (_ : Field K) (_ : NumberField K) (ι : K →+* ℂ) (τ : ℍ) (φ : ModMatrix p),
-    finrank ℚ K ≤ 60 * finrank ℚ F ∧ TracelessCMWitness ι τ φ ∧ (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.RationalPlaces W p))
-def GaloisImageImplication : Prop := FinitePlaceFacts2 → Ext → GaloisConjugateTorsion → GaloisImageCMReduction → CompatibleCMExists → Dual → BadReductionHeightBound2 → LogRootDiscriminantBound → CMHeightBound → GaloisImages2.WittLiftWithBasis
+  (¬GaloisImages2.ContainsSpecialLinear2 W p ∨ GaloisImages2.HasNormalizerImage W p → ∃ (K : Type) (_ : Field K) (_ : NumberField K) (ι : K →+* ℂ) (τ : ℍ) (φ : ModMatrix p),
+    finrank ℚ K ≤ 60 * finrank ℚ F ∧ TracelessCMWitness ι τ φ ∧ (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.HasNormalizerImage W p))
+def GaloisImageImplication : Prop := FinitePlaceFacts2 → Ext → GaloisConjugateTorsion → GaloisImageCMReduction → CompatibleCMExists → Dual → BadReductionHeightBound2 → LogRootDiscriminantBound → CMHeightBound → GaloisImages2.UniformBoundStatement5
 
 end
 end LargeGaloisImages

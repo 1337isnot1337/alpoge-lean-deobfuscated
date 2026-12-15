@@ -85,11 +85,11 @@ private lemma mul_height_algebra_map_of_integral (a : ι → 𝓞 L) (ha : a ≠
     exact_mod_cast (map_eq_zero _).mp h'
   have h1 := absNorm_mul_finprod_finitePlace_eq_one ha
   have h2 := absNorm_mul_finprod_finitePlace_eq_one hb
-  have hSpan : Ideal.span (Set.range b) =
+  have hSpanEq : Ideal.span (Set.range b) =
       (Ideal.span (Set.range a)).map (algebraMap (𝓞 L) (𝓞 K)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
-  rw [hSpan, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 L) L (𝓞 K) K] at h2
+  rw [hSpanEq, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 L) L (𝓞 K) K] at h2
   simp_rw [hcoe] at h2
   have hxL : (fun i => (a i : L)) ≠ 0 := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp ha
@@ -122,8 +122,8 @@ private lemma log_height_algebra_map (x : ι → L) :
   · simp
   obtain ⟨⟨c, hc⟩, hcx⟩ :=
     IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors (𝓞 L)) x
-  have hScaledIntegral2 : ∀ i, ∃ r : 𝓞 L, algebraMap (𝓞 L) L r = c • x i := hcx
-  choose a ha using hScaledIntegral2
+  have hIntegral : ∀ i, ∃ r : 𝓞 L, algebraMap (𝓞 L) L r = c • x i := hcx
+  choose a ha using hIntegral
   set c' : L := algebraMap (𝓞 L) L c with hcPrimeEq
   have hc' : c' ≠ 0 := by
     rw [hcPrimeEq, ← RingOfIntegers.coe_eq_algebraMap]
@@ -211,7 +211,7 @@ theorem relative_log_height_projective : RelativeLogHeightProjectiveInvariance :
   have hκ' : (κ' : ℂ) = κ := by
     simp only [κ', IntermediateField.coe_div, hf₁, hf₂, hw j]
     field_simp
-  have hKappaNe2 : κ' ≠ 0 := by
+  have hKappaNe : κ' ≠ 0 := by
     intro h
     apply hκ
     rw [← hκ', h, IntermediateField.coe_zero]
@@ -220,6 +220,6 @@ theorem relative_log_height_projective : RelativeLogHeightProjectiveInvariance :
     apply Subtype.val_injective
     simp only [Pi.smul_apply, Function.comp_apply, smul_eq_mul]
     rw [IntermediateField.coe_mul, hκ', hf₁, hf₂, hw k]
-  rw [heq, logHeight_smul_eq_logHeight _ hKappaNe2, logHeight_comp_equiv]
+  rw [heq, logHeight_smul_eq_logHeight _ hKappaNe, logHeight_comp_equiv]
 
 end ArithmeticCore.AbelianHeights2

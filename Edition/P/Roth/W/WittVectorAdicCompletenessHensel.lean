@@ -11,7 +11,7 @@ public import P.Roth.B.BinaryWittAuxiliaryConstructionCriteria
 
 noncomputable section
 namespace ArithmeticCore.Roth2
-namespace WittReduction
+namespace PolyAux
 open Polynomial
 
 variable (p : ℕ) [hp : Fact p.Prime] {k : Type} [Field k] [CharP k p]
@@ -135,5 +135,5 @@ theorem exists_witt_root_of_simple_root2 (f : Polynomial (WittVector p k)) (hf :
     rw [← hφ, map_sub, hφ, hφ, WittVector.teichmuller_coeff_zero, sub_eq_zero] at e
     exact e
 
-end WittReduction
+end PolyAux
 end ArithmeticCore.Roth2

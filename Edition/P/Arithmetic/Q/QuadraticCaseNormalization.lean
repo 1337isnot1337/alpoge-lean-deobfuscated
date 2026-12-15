@@ -24,9 +24,9 @@ end BinaryQuadraticExpansion
 
 open BinaryQuadraticExpansion in
 theorem quadratic_case_reduction : QuadraticShapeAssembly := by
-  intro hData8 hScaleCond hExistsOutsideRange f hPairing2 hdeg
-  obtain ⟨A, B, C', D, E, G, rfl⟩ := exists_quadratic_expansion f hdeg
-  obtain ⟨e, he⟩ := hPairing2
+  intro hData hScaleCond hExistsOutsideRange f hPairing hQuadratic
+  obtain ⟨A, B, C', D, E, G, rfl⟩ := exists_quadratic_expansion f hQuadratic
+  obtain ⟨e, he⟩ := hPairing
   have hn : ∀ x y : ℕ,
       A * (x : ℚ) ^ 2 + B * x * y + C' * (y : ℚ) ^ 2 + D * x + E * y + G = (e (x, y) : ℚ) := by
     intro x y
@@ -35,7 +35,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
     simpa using this
   have hNotQuadricRepresentation : ¬ HasLinearRayFamily (binaryQuadratic A B C' D E G) firstQuadrant := by
     intro hL
-    refine hData8 _ _ hL fun z hz w hw hzw => ?_
+    refine hData _ _ hL fun z hz w hw hzw => ?_
     obtain ⟨z₁, z₂⟩ := z
     obtain ⟨w₁, w₂⟩ := w
     simp only [firstQuadrant, Set.mem_ofPred_eq] at hz hw
@@ -47,7 +47,7 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
     have := e.injective (by exact_mod_cast hzw)
     simp only [Prod.mk.injEq] at this
     rw [this.1, this.2]
-  have hNotUniform : ¬ IsCompositeOrQuadraticNorm (binaryQuadratic A B C' D E G) := by
+  have hNotQuadraticCondition : ¬ IsCompositeOrQuadraticNorm (binaryQuadratic A B C' D E G) := by
     intro hT
     obtain ⟨n, hn'⟩ := hExistsOutsideRange _ (hScaleCond _ hT)
     exact hn' ⟨((e.symm n).1, (e.symm n).2), by rw [he, Prod.mk.eta, Equiv.apply_symm_apply]⟩
@@ -70,14 +70,14 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
       push_cast
       ring⟩
   obtain ⟨K, hK⟩ := exists_nat_ge (max (max |2 * D| |2 * E|) |2 * G|)
-  have hDerivEval : |2 * D| ≤ K := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hK
-  have hKAux4 : |2 * E| ≤ K := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hK
+  have hAbsTwoDLeK : |2 * D| ≤ K := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hK
+  have hAbsTwoELeK : |2 * E| ≤ K := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hK
   have hKG : |2 * G| ≤ K := le_trans (le_max_right _ _) hK
-  have hDerivBounds := abs_le.1 hDerivEval
-  have hKAuxBounds := abs_le.1 hKAux4
+  have hDerivBounds := abs_le.1 hAbsTwoDLeK
+  have hKAuxBounds := abs_le.1 hAbsTwoELeK
   have hKGBounds := abs_le.1 hKG
   have hK0 : (0 : ℚ) ≤ K := by positivity
-  have hA7 : 1 ≤ a := by
+  have hOneLeA : 1 ≤ a := by
     rcases lt_trichotomy a 0 with h | h | h
     · exfalso
       have h' : (a : ℚ) ≤ -1 := by exact_mod_cast (by omega : a ≤ -1)
@@ -115,13 +115,13 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
       push_cast at hc
       linarith
     · omega
-  have hValGe : (1 : ℚ) ≤ a := by exact_mod_cast hA7
-  have hCLe2 : (1 : ℚ) ≤ c := by exact_mod_cast hc1
+  have hOneLeARat : (1 : ℚ) ≤ a := by exact_mod_cast hOneLeA
+  have hOneLeCRat : (1 : ℚ) ≤ c := by exact_mod_cast hc1
   have ha0 : (a : ℚ) ≠ 0 := by positivity
   by_cases hsq : IsSquare (b ^ 2 - a * c)
   swap
   · exfalso
-    apply hNotUniform
+    apply hNotQuadraticCondition
     have hΔ : ((b ^ 2 - a * c : ℤ) : ℚ) ≠ 0 := by
       intro h0
       exact hsq ⟨0, by exact_mod_cast (by simpa using h0 : ((b ^ 2 - a * c : ℤ) : ℚ) = 0)⟩
@@ -139,21 +139,21 @@ theorem quadratic_case_reduction : QuadraticShapeAssembly := by
   have hs' : ((|s| : ℤ) : ℚ) ^ 2 = (b : ℚ) ^ 2 - a * c := by
     have : (|s| : ℤ) ^ 2 = b ^ 2 - a * c := by rw [sq_abs, hs]; ring
     exact_mod_cast this
-  rcases lt_trichotomy b 0 with hNonneg6 | hNonneg6 | hNonneg6
+  rcases lt_trichotomy b 0 with hBSign | hBSign | hBSign
   · exfalso
-    have hsb : |s| < -b := by nlinarith [abs_nonneg s, abs_mul_abs_self s]
-    have hAbsBBound : ((|s| : ℤ) : ℚ) < -b := by exact_mod_cast hsb
+    have hAbsSLtNegB : |s| < -b := by nlinarith [abs_nonneg s, abs_mul_abs_self s]
+    have hAbsSLtNegBRat : ((|s| : ℤ) : ℚ) < -b := by exact_mod_cast hAbsSLtNegB
     set r : ℚ := (-b - ((|s| : ℤ) : ℚ)) / a with hr
-    have har : (a : ℚ) * r = -b - ((|s| : ℤ) : ℚ) := by rw [hr]; field_simp
+    have hMulREq : (a : ℚ) * r = -b - ((|s| : ℤ) : ℚ) := by rw [hr]; field_simp
     have hr0 : 0 ≤ r := by rw [hr]; exact div_nonneg (by linarith) (by linarith)
     refine hNotQuadricRepresentation (quadratic_reduction_of_isotropic A B C' D E G r 1 1 0 (by norm_num) hr0 (by norm_num) (by norm_num)
       le_rfl ?_)
     have hz : (a : ℚ) * (A * r ^ 2 + B * r * 1 + C' * 1 ^ 2) = 0 := by
       rw [hb, show A = a / 2 by linarith, show C' = c / 2 by linarith]
-      linear_combination ((a * r + b - ((|s| : ℤ) : ℚ)) / 2) * har + (1 / 2 : ℚ) * hs'
+      linear_combination ((a * r + b - ((|s| : ℤ) : ℚ)) / 2) * hMulREq + (1 / 2 : ℚ) * hs'
     exact (mul_eq_zero.1 hz).resolve_left ha0
   · exfalso
-    subst hNonneg6
+    subst hBSign
     nlinarith [mul_self_nonneg s]
   rcases (show b = 1 ∨ 2 ≤ b by omega) with hb1 | hb2
   · subst hb1

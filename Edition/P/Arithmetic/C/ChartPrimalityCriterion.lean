@@ -48,7 +48,7 @@ theorem ChartCompatibility.localizedLift_chartHom (h : ChartCompatibility J base
     rw [h.localizedLift_chartPoly, Polynomial.eval₂_C]
     simp
   · intro l
-    have hWitness : algebraMap _ (Localization.Away (Ideal.Quotient.mk J (aeval base den)))
+    have hAlgMap : algebraMap _ (Localization.Away (Ideal.Quotient.mk J (aeval base den)))
         (Ideal.Quotient.mk J (aeval base den)) *
         h.toLocalizedBaseQuotient (IsLocalization.Away.invSelf (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den))) = 1 := by
       have hc := h.localizedLift_chartPoly (Polynomial.C den)
@@ -61,7 +61,7 @@ theorem ChartCompatibility.localizedLift_chartHom (h : ChartCompatibility J base
     rw [RingHom.comp_apply, RingHom.comp_apply, chartHom, eval₂Hom_X', map_mul, h.localizedLift_chartPoly]
     linear_combination (-h.toLocalizedBaseQuotient (IsLocalization.Away.invSelf
       (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den)))) * he +
-      algebraMap _ _ (Ideal.Quotient.mk J (X l)) * hWitness
+      algebraMap _ _ (Ideal.Quotient.mk J (X l)) * hAlgMap
 
 theorem ChartCompatibility.chartHom_eval2 (h : ChartCompatibility J base P den num W) (a : Polynomial (MvPolynomial (Fin d) k)) :
     chartHom W den num (a.eval₂ (aeval base).toRingHom P) = toLocalizedQuotient3 W den a := by
@@ -98,10 +98,10 @@ theorem ChartCompatibility.isUnit_cofactor_of_mem (h : ChartCompatibility J base
   dsimp only at hn
   rw [← map_pow, ← map_mul, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton, hAB,
     mul_comm (Polynomial.C den ^ n) A] at hn
-  have hNonneg : A ≠ 0 := by
+  have hANe : A ≠ 0 := by
     rintro rfl
     exact hW.ne_zero (by rw [hAB, zero_mul])
-  have hdvd : B ∣ Polynomial.C den ^ n := (mul_dvd_mul_iff_left hNonneg).1 hn
+  have hdvd : B ∣ Polynomial.C den ^ n := (mul_dvd_mul_iff_left hANe).1 hn
   have hB0 : B.natDegree = 0 := by
     have hle := Polynomial.natDegree_le_of_dvd hdvd (pow_ne_zero _ (Polynomial.C_ne_zero.2 hden))
     rw [← Polynomial.C_pow, Polynomial.natDegree_C] at hle
@@ -116,7 +116,7 @@ theorem ChartCompatibility.isUnit_cofactor_of_mem (h : ChartCompatibility J base
 theorem ChartCompatibility.isPrime_of_irreducible (h : ChartCompatibility J base P den num W) (hW : W.Monic) (hirr : Irreducible W) (hden : den ≠ 0)
     (hreg : ∀ x, aeval base den * x ∈ J → x ∈ J) : J.IsPrime := by
   have := isDomain_localizedQuotient hW hirr hden
-  have hPowBound8 : ∀ (n : ℕ) (y : MvPolynomial ι k), aeval base den ^ n * y ∈ J → y ∈ J := by
+  have hSat : ∀ (n : ℕ) (y : MvPolynomial ι k), aeval base den ^ n * y ∈ J → y ∈ J := by
     intro n
     induction n with
     | zero => intro y hy; simpa using hy
@@ -133,7 +133,7 @@ theorem ChartCompatibility.isPrime_of_irreducible (h : ChartCompatibility J base
     obtain ⟨n, rfl⟩ := Submonoid.mem_powers_iff _ _ |>.1 hm
     dsimp only at hn
     rw [← map_pow, ← map_mul, Ideal.Quotient.eq_zero_iff_mem] at hn
-    exact hPowBound8 n x hn
+    exact hSat n x hn
   refine ⟨fun htop => ?_, fun {x y} hxy => ?_⟩
   · have h1 := h.vanish 1 ((Ideal.eq_top_iff_one _).1 htop)
     rw [map_one] at h1
@@ -145,9 +145,9 @@ theorem ChartCompatibility.isPrime_of_irreducible (h : ChartCompatibility J base
 theorem ChartCompatibility.irreducible (h : ChartCompatibility J base P den num W) (hW : W.Monic) (hDegPos10 : 0 < W.natDegree) (hden : den ≠ 0)
     (hIndexJ : J.IsPrime) : Irreducible W := by
   refine ⟨Polynomial.not_isUnit_of_natDegree_pos _ hDegPos10, fun A B hAB => ?_⟩
-  have hRealization := h.evalMem
-  rw [hAB, Polynomial.eval₂_mul] at hRealization
-  rcases hIndexJ.mem_or_mem hRealization with hA | hB
+  have hEval := h.evalMem
+  rw [hAB, Polynomial.eval₂_mul] at hEval
+  rcases hIndexJ.mem_or_mem hEval with hA | hB
   · exact Or.inr (h.isUnit_cofactor_of_mem hW hden hAB hA)
   · exact Or.inl (h.isUnit_cofactor_of_mem hW hden (hAB.trans (mul_comm A B)) hB)
 

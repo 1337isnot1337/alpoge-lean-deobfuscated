@@ -1,0 +1,19 @@
+/- Reading edition
+Instantiates several group-theoretic statements, including Borel-type conjugacy, invariant
+separation, tame twisted conjugacy, holomorphic factorization and polynomial lifting, by
+applying earlier reduction lemmas to established inputs.
+-/
+
+import P.PureShimura.T.TorusConjugationIntegralSubmonoid
+import P.PureShimura.E.EigenspaceSumsAndKillingOrthogonality
+import P.PureShimura.W.WeylOrbitPolynomialsAndWeightPairing
+import P.PureShimura.T.TwistedConjugacyOverAlgClosedFields
+import P.PureShimura.C.ChevalleyMatricesAndAdicHenselLifting
+import P.PureShimura.L.LocalFieldDecompositionAssembly
+namespace PureShimura2.FiniteGrowthAlgebra
+theorem borel_conjugacy_holds : tripleNormLimit := tripleNormLimit_of_gramBounds gram_generation_bounds
+theorem invariant_separation_holds : InvariantsSeparateCartanOrbits := invariantSeparation_of_gramBounds gram_generation_bounds
+theorem tame_twisted_conjugacy_holds : KummerInertiaRootGeneration := statement_of_gramBounds gram_generation_bounds
+theorem holomorphic_factorization_holds : PadicFrobeniusLift.CartanDoubleCosetRefinement := rank_factorization_of_cartan SecondAuxIndex.statement_of_boundedCommonFieldExtension
+theorem polynomial_lift_holds : PadicFrobeniusLift.PolynomialDeformationToTorus := polynomial_lift_of_factorization SecondAuxIndex.iwahori_factorization_holds
+end PureShimura2.FiniteGrowthAlgebra

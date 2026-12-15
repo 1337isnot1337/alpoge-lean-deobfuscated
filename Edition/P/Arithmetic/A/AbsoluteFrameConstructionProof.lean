@@ -188,21 +188,21 @@ theorem absolute_frame_reduction : AbsoluteFrameReduction := by
   intro exists_vanishing_dual _ vert X g hS
   have hT := is_transcendence_basis_y X hS
   have hB := transcendence_basis_over_bot2 X hT
-  obtain ⟨D, hVanish2, hDual⟩ := exists_vanishing_dual X.K ⊥ (X.m + X.s) (coord2 X) hB
-  have hDualPair : LogJacobianBounds.IsDualDerivationFamily ⊥ D (coord2 X) := ⟨fun i => hVanish2 i, hDual⟩
-  have hExp : ∀ E : Derivation ℚ X.K X.K, E = ∑ j, E (coord2 X j) • D j :=
+  obtain ⟨D, hDBasis, hDual⟩ := exists_vanishing_dual X.K ⊥ (X.m + X.s) (coord2 X) hB
+  have hDualPair : LogJacobianBounds.IsDualDerivationFamily ⊥ D (coord2 X) := ⟨fun i => hDBasis i, hDual⟩
+  have hDerivExpand : ∀ E : Derivation ℚ X.K X.K, E = ∑ j, E (coord2 X j) • D j :=
     fun E => vert X.K ⊥ _ (coord2 X) D hB hDualPair E fun x hx => derivation_eq_zero_of_mem_bot3 X E hx
-  let shiftDerivation : Basis (Fin (X.m + X.s)) X.K (Derivation ℚ X.K X.K) :=
+  let derivBasis : Basis (Fin (X.m + X.s)) X.K (Derivation ℚ X.K X.K) :=
     Basis.mk (linear_independent_derivations_of_dual X hDual) fun E _ => by
-      rw [hExp E]
+      rw [hDerivExpand E]
       exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  have hDerivative : ∀ i, shiftDerivation i = D i := fun i => Basis.mk_apply _ _ _
-  have hRestrict2 : ∀ a, D (Fin.natAdd X.m a) = X.D a := by
+  have hBasisApply : ∀ i, derivBasis i = D i := fun i => Basis.mk_apply _ _ _
+  have hDNatAdd : ∀ a, D (Fin.natAdd X.m a) = X.D a := by
     intro a
-    rw [hExp (X.D a)]
+    rw [hDerivExpand (X.D a)]
     simp only [vertical_deriv_coord X hS, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
-  let A : AbsoluteFrame X := ⟨shiftDerivation, hB, top_fg_over_bot X hS, top_fg_of_size X hS, fun i j => by rw [hDerivative]; exact hDual i j,
-    fun a => by rw [hDerivative]; exact hRestrict2 a⟩
+  let A : AbsoluteFrame X := ⟨derivBasis, hB, top_fg_over_bot X hS, top_fg_of_size X hS, fun i j => by rw [hBasisApply]; exact hDual i j,
+    fun a => by rw [hBasisApply]; exact hDNatAdd a⟩
   refine ⟨A, chart_size_two_mul X A hS, hT, fun R _ φ e => ?_⟩
   have hc : φ ∘ A.chart2.y = (φ ∘ X.y) ∘ absCoordEquiv X := by rw [chart_y_eq_comp_equiv X A]; rfl
   rw [hc]

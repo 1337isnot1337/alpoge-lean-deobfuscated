@@ -17,16 +17,16 @@ private theorem resultant_comp_add_const {K : Type*} [Field K] [IsAlgClosed K] (
     (k : K) (n : ℕ) (hn : h.natDegree ≤ n) :
     resultant (f.comp (X + C k)) (h.comp (X + C k)) f.natDegree n =
       resultant f h f.natDegree n := by
-  have hdeg : (f.comp (X + C k)).natDegree = f.natDegree := by
+  have hTranslateNatDegree : (f.comp (X + C k)).natDegree = f.natDegree := by
     rw [natDegree_comp, natDegree_X_add_C, mul_one]
   have hlc : (f.comp (X + C k)).leadingCoeff = f.leadingCoeff := by
     rw [leadingCoeff_comp (by rw [natDegree_X_add_C]; exact one_ne_zero),
       leadingCoeff_X_add_C, one_pow, mul_one]
   have hroots : (f.comp (X + C k)).roots = f.roots.map (· - k) := by
     simpa using roots_comp_C_mul_X_add_C f 1 k isUnit_one
-  have hNotMaxIdeal : (h.comp (X + C k)).natDegree ≤ n := by simpa [natDegree_comp] using hn
-  have key := resultant_eq_prod_eval _ _ _ hNotMaxIdeal (IsAlgClosed.splits (f.comp (X + C k)))
-  rw [hdeg] at key
+  have hCompDeg : (h.comp (X + C k)).natDegree ≤ n := by simpa [natDegree_comp] using hn
+  have key := resultant_eq_prod_eval _ _ _ hCompDeg (IsAlgClosed.splits (f.comp (X + C k)))
+  rw [hTranslateNatDegree] at key
   rw [key, resultant_eq_prod_eval _ _ _ hn (IsAlgClosed.splits f), hlc, hroots, Multiset.map_map]
   simp
 
@@ -35,7 +35,7 @@ theorem discr_comp_add_const : DiscrTranslationInvariant := by
   rcases Nat.eq_zero_or_pos g.natDegree with h0 | hpos
   · obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h0
     simp
-  have hdeg : (g.comp (X + C k)).natDegree = g.natDegree := by
+  have hTranslateNatDegree : (g.comp (X + C k)).natDegree = g.natDegree := by
     rw [natDegree_comp, natDegree_X_add_C, mul_one]
   have hlc : (g.comp (X + C k)).leadingCoeff = g.leadingCoeff := by
     rw [leadingCoeff_comp (by rw [natDegree_X_add_C]; exact one_ne_zero),
@@ -54,8 +54,8 @@ theorem discr_comp_add_const : DiscrTranslationInvariant := by
       Polynomial.map_add, map_X, map_C, eq_intCast]
   have h1 := resultant_deriv (f := g) (natDegree_pos_iff_degree_pos.mp hpos)
   have h2 := resultant_deriv (f := g.comp (X + C k))
-    (natDegree_pos_iff_degree_pos.mp (hdeg ▸ hpos))
-  rw [hdeg, hlc, hres, h1] at h2
+    (natDegree_pos_iff_degree_pos.mp (hTranslateNatDegree ▸ hpos))
+  rw [hTranslateNatDegree, hlc, hres, h1] at h2
   have hg : g ≠ 0 := by
     rintro rfl
     simp at hpos

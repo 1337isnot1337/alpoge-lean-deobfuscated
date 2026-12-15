@@ -106,7 +106,7 @@ private theorem foldr_horner_eq_sum {k : ℕ} (a : Fin k → ℤ) (x : ℂ) :
 theorem exists_bounded_annihilating_list (i : K →+* ℂ) {x : K} (hd : finrank ℚ K ≤ H) (hx : mulHeight₁ x ≤ H) :
     ∃ l ∈ boundedIntegerLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1), (∃ a ∈ l, a ≠ 0) ∧
       l.foldr (fun (a : ℤ) s => a + i x * s) 0 = 0 := by
-  obtain ⟨d, d₀, hHAux7, int⟩ := exists_nat_le_mulHeight₁ x
+  obtain ⟨d, d₀, hdLe, int⟩ := exists_nat_le_mulHeight₁ x
   have H₁ : (1 : ℝ) ≤ H := (one_le_mulHeight₁ x).trans hx
   have eq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ int
   have deg : (minpoly ℤ (d * x)).natDegree ≤ H := by
@@ -118,7 +118,7 @@ theorem exists_bounded_annihilating_list (i : K →+* ℂ) {x : K} (hd : finrank
   · refine (List.length_ofFn ▸ mem_boundedIntegerLists_of_natAbs_le (List.forall_mem_ofFn_iff.2 fun j => ?_) :)
     have b := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (B := H * H) (x := d * x) (fun φ => by
       rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast]
-      exact mul_le_mul (hHAux7.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
+      exact mul_le_mul (hdLe.trans hx) ((norm_embedding_le_mul_height4 φ x).trans hx) (norm_nonneg _) H.cast_nonneg) j
     rw [eq, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, max_eq_left (by
       nlinarith)] at b
     rw [← Nat.cast_le (α := ℝ), Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
@@ -126,7 +126,7 @@ theorem exists_bounded_annihilating_list (i : K →+* ℂ) {x : K} (hd : finrank
     rw [Nat.cast_natAbs, Int.cast_abs]
     refine mul_le_mul (b.trans (mul_le_mul (pow_le_pow_right₀ (by nlinarith) hd) ?_ (by
       positivity) (by positivity)))
-      ((pow_le_pow_left₀ d.cast_nonneg (hHAux7.trans hx) _).trans (pow_le_pow_right₀ H₁ j.is_le)) (by
+      ((pow_le_pow_left₀ d.cast_nonneg (hdLe.trans hx) _).trans (pow_le_pow_right₀ H₁ j.is_le)) (by
         positivity)
       (by positivity)
     exact_mod_cast (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right two_pos hd)
@@ -152,14 +152,14 @@ theorem exists_small_prime_places (K : AlgebraicIntermediateField2) [NumberField
     have : E.e (((E.p : 𝓞 K) : K) : AlgebraicClosureRat) = algebraMap ℚ_[E.p] _ E.p := by simp
     rw [this, norm_algebraMap']
     exact Padic.norm_p_lt_one
-  have hNonzero (w : Place4 K) : Ideal.absNorm w.asIdeal ≠ 0 :=
+  have hAbsNormNeZero (w : Place4 K) : Ideal.absNorm w.asIdeal ≠ 0 :=
     mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot
   have hd := _root_.map_dvd Ideal.absNorm (Finset.prod_dvd_of_coprime
     (t := (Ideal.finite_factors ne).toFinset)
     (fun v _ w _ c => v.isCoprime_of_ne w c) fun w => (Ideal.finite_factors ne).mem_toFinset.1)
   rw [map_prod, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hd
-  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hNonzero w), ← Nat.cast_prod]
-  refine (log_le_log (Nat.cast_pos.2 (Finset.prod_ne_zero_iff.2 fun w _ => hNonzero w).bot_lt)
+  rw [← log_prod fun w _ => Nat.cast_ne_zero.2 (hAbsNormNeZero w), ← Nat.cast_prod]
+  refine (log_le_log (Nat.cast_pos.2 (Finset.prod_ne_zero_iff.2 fun w _ => hAbsNormNeZero w).bot_lt)
     (Nat.cast_le.2 (Nat.le_of_dvd (by positivity) hd))).trans ?_
   rw [Nat.cast_pow, log_pow]
   gcongr

@@ -45,7 +45,7 @@ private theorem exists_small_solution_aux {κ : Type} [Fintype κ] (m : ℕ) :
   set n : ℝ := (Fintype.card κ : ℝ)
   have hn : 0 ≤ n := Nat.cast_nonneg _
   have hN : 1 ≤ 8 * (n + 1) := by linarith
-  have hLogTwo : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
+  have hLogTwoLe : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
   induction m with
   | zero =>
     intro A c b hb _ _ _
@@ -77,7 +77,7 @@ private theorem exists_small_solution_aux {κ : Type} [Fintype κ] (m : ℕ) :
       have := (ht_sub_le u (v * w)).trans (add_le_add (add_le_add hu
         ((ht_mul_le v w).trans (add_le_add hWitness hw))) le_rfl)
       linarith
-    obtain ⟨x', hx', hxPrimeAux⟩ := ih A' c' (4 * b + 1) (by linarith)
+    obtain ⟨x', hx', hxHeight⟩ := ih A' c' (4 * b + 1) (by linarith)
       (fun i k ↦ hbound _ _ _ (hA i.succ k) (htBound8 i) (hA 0 k))
       (fun i ↦ hbound _ _ _ (hc i.succ) (htBound8 i) (hc 0))
       ⟨x₀, fun i ↦ by rw [hA', hx₀, hx₀]⟩
@@ -85,28 +85,28 @@ private theorem exists_small_solution_aux {κ : Type} [Fintype κ] (m : ℕ) :
     have h0 : a ⬝ᵥ (x' + Pi.single j δ) = c 0 := by
       rw [dotProduct_add, dotProduct_single, mul_div_cancel₀ _ hj]
       ring
-    have hAction4 (i : Fin m) : A i.succ ⬝ᵥ (x' + Pi.single j δ) = c i.succ := by
-      have hZeroTerm : A' i j = 0 := by
+    have hRowEq (i : Fin m) : A i.succ ⬝ᵥ (x' + Pi.single j δ) = c i.succ := by
+      have hEntryZero : A' i j = 0 := by
         simp only [A', t, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hj,
           sub_self]
       have h := hA' i (x' + Pi.single j δ)
-      rw [dotProduct_add, dotProduct_single, hZeroTerm, zero_mul, add_zero, hx' i, h0] at h
+      rw [dotProduct_add, dotProduct_single, hEntryZero, zero_mul, add_zero, hx' i, h0] at h
       simp only [c'] at h
       linear_combination -h
-    refine ⟨x' + Pi.single j δ, Fin.cases h0 hAction4, fun k ↦ ?_⟩
+    refine ⟨x' + Pi.single j δ, Fin.cases h0 hRowEq, fun k ↦ ?_⟩
     · set T := (8 * (n + 1)) ^ m
-      have hDot := ht_dotProduct_le a x' b (T * (4 * b + 1 + 1)) (hA 0) hxPrimeAux
-      have hLogN2 : Real.log n ≤ n := Real.log_le_self hn
+      have hBound := ht_dotProduct_le a x' b (T * (4 * b + 1 + 1)) (hA 0) hxHeight
+      have hLogLe : Real.log n ≤ n := Real.log_le_self hn
       have hδ : ht δ ≤ b + (Real.log n + n * (b + T * (4 * b + 1 + 1))) + Real.log 2 + b :=
         (ht_div_le _ _).trans (add_le_add ((ht_sub_le _ _).trans
-          (add_le_add (add_le_add (hc 0) hDot) le_rfl)) (hA 0 j))
-      have hSingle : ht ((Pi.single j δ : κ → F) k) ≤ ht δ := by
+          (add_le_add (add_le_add (hc 0) hBound) le_rfl)) (hA 0 j))
+      have hSingleHt : ht ((Pi.single j δ : κ → F) k) ≤ ht δ := by
         rcases eq_or_ne k j with rfl | hk
         · rw [Pi.single_eq_same]
         · rw [Pi.single_eq_of_ne hk, ht_zero]
           exact ht_nonneg δ
       have hx := (ht_add_le (x' k) ((Pi.single j δ : κ → F) k)).trans
-        (add_le_add (add_le_add (hxPrimeAux k) hSingle) le_rfl)
+        (add_le_add (add_le_add (hxHeight k) hSingleHt) le_rfl)
       rw [Pi.add_apply, pow_succ]
       refine hx.trans ?_
       have key : 0 ≤ (T - 1) * (n + 1) * (4 * b + 6) :=

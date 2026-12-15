@@ -50,13 +50,13 @@ open Fintype (card)
 
 theorem bounded_mul_prod_sub_powers : ComplementaryPowerProductBound := by
   intro hL σ ι _ F a N B b k ha hF
-  have hPowBound8 : ∀ i, Bounded2 (N * B) (F i ^ (N - k i)) := fun i =>
+  have hFactorBound : ∀ i, Bounded2 (N * B) (F i ^ (N - k i)) := fun i =>
     (hL σ σ ((N - k i) * B) (N * B) (F i ^ (N - k i)) 0).1
       (Nat.mul_le_mul_right B (Nat.sub_le N (k i)))
       ((hL σ σ B 0 (F i) 0).2.2.2.2.2.2.2.1 (hF i) (N - k i))
   have hProdBound : Bounded2 (card ι * (N * B)) (∏ i, F i ^ (N - k i)) := by
     have h := ((hL σ ι (N * B) 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1 Finset.univ
-      (fun i => F i ^ (N - k i)) fun i _ => hPowBound8 i).2
+      (fun i => F i ^ (N - k i)) fun i _ => hFactorBound i).2
     simpa [Finset.card_univ] using h
   exact (hL σ σ b (card ι * (N * B)) a (∏ i, F i ^ (N - k i))).2.2.2.2.2.2.1 ha hProdBound
 
@@ -352,7 +352,7 @@ private theorem bounded_scaled_place_matrix_entry (hL : PolynomialBoundPropertie
     (l : Fin s ⊕ Fin r) (k : Fin (s + r)) : Bounded2 (g + 2) (scaledWiringMatrix P 𝓛 j f l k) := by
   have hu : Bounded2 1 (exists_uniform_multiplier_of_lifts (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) :=
     bounded_by_one hL (Or.inl ⟨_, rfl⟩)
-  have hWitness : Bounded2 1 (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) := by
+  have hSizeOne : Bounded2 1 (size (γ := 𝓛.γ) (s := s) (r := r) (φ := φ) (P.shape f).real) := by
     apply bounded_by_one hL
     unfold size
     split_ifs
@@ -365,7 +365,7 @@ private theorem bounded_scaled_place_matrix_entry (hL : PolynomialBoundPropertie
     · exact Or.inl ⟨_, rfl⟩
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr rfl)
-  have h := bounded_mul37 hL (bounded_mul37 hL hu (bounded_pow hL hWitness (P.σ j k))) hF
+  have h := bounded_mul37 hL (bounded_mul37 hL hu (bounded_pow hL hSizeOne (P.σ j k))) hF
   refine bounded_mono161 hL ?_ h
   have := hσ j k
   omega
@@ -373,8 +373,8 @@ private theorem bounded_scaled_place_matrix_entry (hL : PolynomialBoundPropertie
 theorem scaled_adjugate_product_bound : ShapeCoordinateNumeratorBound := by
   intro hL s r D W T θ e t g φ _ _ P 𝓛 hS j f l i
   obtain ⟨hN, -, hg⟩ := hS
-  obtain ⟨-, -, -, hShapeDegree, hGSpec15, -⟩ := hN
-  have hσ : ∀ (j : ℕ) k, P.σ j k ≤ g := fun j k => (hGSpec15 j).2 k
+  obtain ⟨-, -, -, hNSpec, hGSpec, -⟩ := hN
+  have hσ : ∀ (j : ℕ) k, P.σ j k ≤ g := fun j k => (hGSpec j).2 k
   have hng : s + r ≤ g := by omega
   have hA : Bounded2 (g + 2 + (s + r) * (1 + (s + r)) + (s + r))
       ((scaledWiringMatrix P 𝓛 j f * (triangularMatrix 𝓛 j f).adjugate) l i) := by
@@ -384,7 +384,7 @@ theorem scaled_adjugate_product_bound : ShapeCoordinateNumeratorBound := by
     simpa [Finset.card_univ, Fintype.card_fin] using h
   have he : Bounded2 g (((P.shape f).e l : ℤ) : Poly 𝓛.γ s r φ) := by
     apply bounded_intCast hL
-    have h1 := (hShapeDegree f).1 l
+    have h1 := (hNSpec f).1 l
     have h2 : W < 2 ^ g := lt_of_le_of_lt (by omega) (Nat.lt_two_pow_self)
     omega
   have hy : Bounded2 1 (kindOneTerm (γ := 𝓛.γ) P j f i) := by

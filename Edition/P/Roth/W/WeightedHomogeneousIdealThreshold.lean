@@ -20,24 +20,24 @@ private theorem weight_two_variables2 (a b : ℕ) (d : Fin 2 →₀ ℕ) :
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)]
   simp [Fin.sum_univ_two, ArithmeticCore.Roth2.wt]
 
-def HighWeightIdealContainment (a b : ℕ) (f g : MvPolynomial (Fin 2) k) (wf real_weight_iff_rat_weight : ℕ) : Prop :=
+def HighWeightIdealContainment (a b : ℕ) (f g : MvPolynomial (Fin 2) k) (wf weightG : ℕ) : Prop :=
   ∀ (n : ℕ) (h : MvPolynomial (Fin 2) k), h.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) n →
-    wf + real_weight_iff_rat_weight < n + a + b → h ∈ Ideal.span {f, g}
+    wf + weightG < n + a + b → h ∈ Ideal.span {f, g}
 
-theorem HighWeightIdealContainment.symm {f g : MvPolynomial (Fin 2) k} {wf real_weight_iff_rat_weight : ℕ}
-    (H : HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight) : HighWeightIdealContainment a b g f real_weight_iff_rat_weight wf := by
+theorem HighWeightIdealContainment.symm {f g : MvPolynomial (Fin 2) k} {wf weightG : ℕ}
+    (H : HighWeightIdealContainment a b f g wf weightG) : HighWeightIdealContainment a b g f weightG wf := by
   intro n h hh hn
   have := H n h hh (by omega)
   rwa [Set.pair_comm] at this
 
-theorem high_weight_containment_of_unit {f g : MvPolynomial (Fin 2) k} {wf real_weight_iff_rat_weight : ℕ} (hu : IsUnit f) :
-    HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight := by
+theorem high_weight_containment_of_unit {f g : MvPolynomial (Fin 2) k} {wf weightG : ℕ} (hu : IsUnit f) :
+    HighWeightIdealContainment a b f g wf weightG := by
   intro n h _ _
   obtain ⟨u, rfl⟩ := hu
   exact Ideal.mem_span_pair.2 ⟨h * ↑u⁻¹, 0, by simp [mul_assoc]⟩
 
-theorem HighWeightIdealContainment.mono {f g g' : MvPolynomial (Fin 2) k} {wf real_weight_iff_rat_weight : ℕ}
-    (H : HighWeightIdealContainment a b f g' wf real_weight_iff_rat_weight) (hg' : g' ∈ Ideal.span {f, g}) : HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight := by
+theorem HighWeightIdealContainment.mono {f g g' : MvPolynomial (Fin 2) k} {wf weightG : ℕ}
+    (H : HighWeightIdealContainment a b f g' wf weightG) (hg' : g' ∈ Ideal.span {f, g}) : HighWeightIdealContainment a b f g wf weightG := by
   intro n h hh hn
   refine (Ideal.span_le.2 ?_) (H n h hh hn)
   exact Set.insert_subset_iff.2 ⟨Ideal.subset_span (Set.mem_insert _ _), Set.singleton_subset_iff.2 hg'⟩
@@ -247,12 +247,12 @@ theorem high_weight_containment_X_zero (hb : 0 < b) {f : MvPolynomial (Fin 2) k}
   rw [mul_comm]
   exact Ideal.mul_mem_left _ q (Ideal.subset_span (Set.mem_insert_of_mem _ rfl))
 
-theorem containment_step_of_X_zero_dvd (hb : 0 < b) {f g g₁ : MvPolynomial (Fin 2) k} {wf real_weight_iff_rat_weight : ℕ}
-    (hf : f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf) (hg : g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight)
+theorem containment_step_of_X_zero_dvd (hb : 0 < b) {f g g₁ : MvPolynomial (Fin 2) k} {wf weightG : ℕ}
+    (hf : f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf) (hg : g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) weightG)
     (hfg : IsRelPrime f g) (hNotDvd7 : ¬ X 0 ∣ f) (hg₁ : g = X 0 * g₁)
-    (IH : a ≤ real_weight_iff_rat_weight → ∀ g₂ : MvPolynomial (Fin 2) k, g₂.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (real_weight_iff_rat_weight - a) →
-      IsRelPrime f g₂ → HighWeightIdealContainment a b f g₂ wf (real_weight_iff_rat_weight - a)) :
-    HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight := by
+    (IH : a ≤ weightG → ∀ g₂ : MvPolynomial (Fin 2) k, g₂.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (weightG - a) →
+      IsRelPrime f g₂ → HighWeightIdealContainment a b f g₂ wf (weightG - a)) :
+    HighWeightIdealContainment a b f g wf weightG := by
   subst hg₁
   obtain ⟨h₁, h₂⟩ := homogeneous_of_X_zero_mul2 hg
   by_cases h0 : g₁ = 0
@@ -263,33 +263,33 @@ theorem containment_step_of_X_zero_dvd (hb : 0 < b) {f g g₁ : MvPolynomial (Fi
     (IH hle g₁ h₁ fun d hd₁ hd₂ => hfg hd₁ (dvd_mul_of_dvd_right hd₂ _))
   rwa [Nat.add_sub_cancel' hle] at H
 
-theorem containment_step_of_neither_dvd (hb : 0 < b) {f g : MvPolynomial (Fin 2) k} {wf real_weight_iff_rat_weight : ℕ}
-    (hf : f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf) (hg : g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight)
-    (hfg : IsRelPrime f g) (hNotDvd7 : ¬ X 0 ∣ f) (hNondegenerate5 : ¬ X 0 ∣ g) (hle : wf ≤ real_weight_iff_rat_weight)
-    (IH : a ≤ real_weight_iff_rat_weight → ∀ g₂ : MvPolynomial (Fin 2) k, g₂.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (real_weight_iff_rat_weight - a) →
-      IsRelPrime f g₂ → HighWeightIdealContainment a b f g₂ wf (real_weight_iff_rat_weight - a)) :
-    HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight := by
+theorem containment_step_of_neither_dvd (hb : 0 < b) {f g : MvPolynomial (Fin 2) k} {wf weightG : ℕ}
+    (hf : f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf) (hg : g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) weightG)
+    (hfg : IsRelPrime f g) (hNotDvd7 : ¬ X 0 ∣ f) (hXNotDvdG : ¬ X 0 ∣ g) (hle : wf ≤ weightG)
+    (IH : a ≤ weightG → ∀ g₂ : MvPolynomial (Fin 2) k, g₂.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (weightG - a) →
+      IsRelPrime f g₂ → HighWeightIdealContainment a b f g₂ wf (weightG - a)) :
+    HighWeightIdealContainment a b f g wf weightG := by
   have hc := pure_coeff_ne_zero_of_not_dvd hb hf hNotDvd7
-  have he := pure_coeff_ne_zero_of_not_dvd hb hg hNondegenerate5
+  have he := pure_coeff_ne_zero_of_not_dvd hb hg hXNotDvdG
   have hmf := div_mul_eq_of_pure_coeff_ne_zero hf hc
   have hng := div_mul_eq_of_pure_coeff_ne_zero hg he
-  have hmn : wf / b ≤ real_weight_iff_rat_weight / b := Nat.div_le_div_right hle
-  obtain ⟨t, ht⟩ : ∃ t : MvPolynomial (Fin 2) k, t = monomial (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b - wf / b))
-      (g.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) / f.coeff (Finsupp.single (1 : Fin 2) (wf / b))) := ⟨_, rfl⟩
-  have hTHomog : t.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (real_weight_iff_rat_weight - wf) := by
-    have hw : (real_weight_iff_rat_weight / b - wf / b) * b = real_weight_iff_rat_weight - wf := by rw [Nat.sub_mul, hng, hmf]
+  have hmn : wf / b ≤ weightG / b := Nat.div_le_div_right hle
+  obtain ⟨t, ht⟩ : ∃ t : MvPolynomial (Fin 2) k, t = monomial (Finsupp.single (1 : Fin 2) (weightG / b - wf / b))
+      (g.coeff (Finsupp.single (1 : Fin 2) (weightG / b)) / f.coeff (Finsupp.single (1 : Fin 2) (wf / b))) := ⟨_, rfl⟩
+  have hTHomog : t.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (weightG - wf) := by
+    have hw : (weightG / b - wf / b) * b = weightG - wf := by rw [Nat.sub_mul, hng, hmf]
     rw [ht]
     exact isWeightedHomogeneous_monomial _ _ _ (by rw [weight_two_variables2]; simpa using hw)
-  have htf : (t * f).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight := by
+  have htf : (t * f).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) weightG := by
     have := hTHomog.mul hf
     rwa [Nat.sub_add_cancel hle] at this
   obtain ⟨g', hg'⟩ : ∃ g' : MvPolynomial (Fin 2) k, g' = g - t * f := ⟨_, rfl⟩
-  have hGHomog : g'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight := hg' ▸ is_weighted_homogeneous_sub2 hg htf
-  have hCoeffZero : g'.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) = 0 := by
-    have hs : Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b) =
-        Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b - wf / b) + Finsupp.single (1 : Fin 2) (wf / b) := by
+  have hGHomog : g'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) weightG := hg' ▸ is_weighted_homogeneous_sub2 hg htf
+  have hCoeffZero : g'.coeff (Finsupp.single (1 : Fin 2) (weightG / b)) = 0 := by
+    have hs : Finsupp.single (1 : Fin 2) (weightG / b) =
+        Finsupp.single (1 : Fin 2) (weightG / b - wf / b) + Finsupp.single (1 : Fin 2) (wf / b) := by
       rw [← Finsupp.single_add, Nat.sub_add_cancel hmn]
-    have key : (t * f).coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) = g.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) := by
+    have key : (t * f).coeff (Finsupp.single (1 : Fin 2) (weightG / b)) = g.coeff (Finsupp.single (1 : Fin 2) (weightG / b)) := by
       rw [ht, hs, coeff_monomial_mul, ← hs, div_mul_cancel₀ _ hc]
     rw [hg', coeff_sub, key, sub_self]
   have hgt : g = g' + t * f := by rw [hg']; ring
@@ -305,39 +305,39 @@ theorem containment_step_of_neither_dvd (hb : 0 < b) {f g : MvPolynomial (Fin 2)
   exact Ideal.mem_span_pair.2 ⟨-t, 1, by ring⟩
 
 theorem high_weight_containment_of_rel_prime (ha : 0 < a) (hb : 0 < b) :
-    ∀ (N : ℕ) (f g : MvPolynomial (Fin 2) k) (wf real_weight_iff_rat_weight : ℕ), wf + real_weight_iff_rat_weight = N →
-      f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf → g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight →
-      IsRelPrime f g → HighWeightIdealContainment a b f g wf real_weight_iff_rat_weight := by
+    ∀ (N : ℕ) (f g : MvPolynomial (Fin 2) k) (wf weightG : ℕ), wf + weightG = N →
+      f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf → g.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) weightG →
+      IsRelPrime f g → HighWeightIdealContainment a b f g wf weightG := by
   intro N
   induction N using Nat.strong_induction_on with
   | _ N IH =>
-  intro f g wf real_weight_iff_rat_weight hN hf hg hfg
+  intro f g wf weightG hN hf hg hfg
   have IH' : ∀ (f' g' : MvPolynomial (Fin 2) k) (wf' wgPrime : ℕ), wf' + wgPrime < N →
       f'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wf' → g'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wgPrime →
       IsRelPrime f' g' → HighWeightIdealContainment a b f' g' wf' wgPrime :=
     fun f' g' wf' wgPrime hlt => IH _ hlt f' g' wf' wgPrime rfl
   by_cases hNotDvd7 : X 0 ∣ f
   · obtain ⟨f₁, hf₁⟩ := hNotDvd7
-    have hNondegenerate5 : ¬ X 0 ∣ g := fun hd => not_isUnit_X_zero (hfg ⟨f₁, hf₁⟩ hd)
-    exact (containment_step_of_X_zero_dvd hb hg hf hfg.symm hNondegenerate5 hf₁
+    have hXNotDvdG : ¬ X 0 ∣ g := fun hd => not_isUnit_X_zero (hfg ⟨f₁, hf₁⟩ hd)
+    exact (containment_step_of_X_zero_dvd hb hg hf hfg.symm hXNotDvdG hf₁
       fun _ g₂ h₁ h₂ => IH' _ _ _ _ (by omega) hg h₁ h₂).symm
-  by_cases hNondegenerate5 : X 0 ∣ g
-  · obtain ⟨g₁, hg₁⟩ := hNondegenerate5
+  by_cases hXNotDvdG : X 0 ∣ g
+  · obtain ⟨g₁, hg₁⟩ := hXNotDvdG
     exact containment_step_of_X_zero_dvd hb hf hg hfg hNotDvd7 hg₁
       fun _ g₂ h₁ h₂ => IH' _ _ _ _ (by omega) hf h₁ h₂
-  rcases le_total wf real_weight_iff_rat_weight with hle | hle
-  · exact containment_step_of_neither_dvd hb hf hg hfg hNotDvd7 hNondegenerate5 hle
+  rcases le_total wf weightG with hle | hle
+  · exact containment_step_of_neither_dvd hb hf hg hfg hNotDvd7 hXNotDvdG hle
       fun _ g₂ h₁ h₂ => IH' _ _ _ _ (by omega) hf h₁ h₂
-  · exact (containment_step_of_neither_dvd hb hg hf hfg.symm hNondegenerate5 hNotDvd7 hle
+  · exact (containment_step_of_neither_dvd hb hg hf hfg.symm hXNotDvdG hNotDvd7 hle
       fun _ g₂ h₁ h₂ => IH' _ _ _ _ (by omega) hg h₁ h₂).symm
 
 theorem variable_power_bezout_identity : VariablePowerBezoutIdentity := by
-  intro p _ a b wf real_weight_iff_rat_weight K f g i ha hb _ hf hg hfg hK
+  intro p _ a b wf weightG K f g i ha hb _ hf hg hfg hK
   have hX : (X i ^ K : BivariatePolynomial p).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (ArithmeticCore.Roth2.wt a b i * K) := by
     rw [X_pow_eq_monomial]
     exact isWeightedHomogeneous_monomial _ _ _ (by rw [weight_two_variables2]; fin_cases i <;> simp [ArithmeticCore.Roth2.wt, mul_comm])
   obtain ⟨A, B, hAB⟩ := Ideal.mem_span_pair.1
-    (high_weight_containment_of_rel_prime ha hb _ f g wf real_weight_iff_rat_weight rfl hf hg hfg _ _ hX hK)
+    (high_weight_containment_of_rel_prime ha hb _ f g wf weightG rfl hf hg hfg _ _ hX hK)
   exact ⟨A, B, hAB.symm⟩
 
 end ArithmeticCore.Roth2.MonicPolynomialData

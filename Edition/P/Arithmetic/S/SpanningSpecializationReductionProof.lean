@@ -102,42 +102,42 @@ end SpecializedDerivationEstimates
 
 open SpecializedDerivationEstimates in
 theorem spanning_specialization_reduction : SpanningSpecializationReduction := by
-  intro dual ext G G' hL additionLawsExistIff cramer E _ g ι F _ _ x D z hy hD hF hgen
-  obtain ⟨arithmetic, independence, dependent, -, -, -, -, deriv, -⟩ := additionLawsExistIff
+  intro dual ext G G' hL hBound cramer E _ g ι F _ _ x D z hy hD hF hgen
+  obtain ⟨hArithmetic, hQuotientDet, dependent, -, -, -, -, deriv, -⟩ := hBound
   obtain ⟨hτ, -, hx⟩ := hF
   have hG := hL.1
-  have hMemFamily : ∀ {f : E.K} {e : ℕ}, AlgOfSize2 e E.y f → e ≤ G' g → f ∈ z.A :=
+  have hSmallMemA : ∀ {f : E.K} {e : ℕ}, AlgOfSize2 e E.y f → e ≤ G' g → f ∈ z.A :=
     fun hf he => hgen _ (alg_of_size_mono2 he hf)
-  have hZero := alg_of_size_zero E.y
+  have hY := alg_of_size_zero E.y
   have h12 : G 1 ≤ G^[2] g := hG.growth_le_step (i := 1) (Nat.one_le_of_lt (hG.lowerTail g))
   have hint : ∀ m : ℤ, m.natAbs ≤ 2 ^ 1 → AlgOfSize2 (G^[2] g) E.y (m : E.K) :=
-    fun m hm => alg_of_size_mono2 h12 ((arithmetic E 1 0 0 hZero hZero).2.2.2.2.2 m hm)
+    fun m hm => alg_of_size_mono2 h12 ((hArithmetic E 1 0 0 hY hY).2.2.2.2.2 m hm)
   have h1 : AlgOfSize2 (G^[2] g) E.y (1 : E.K) := by simpa using hint 1 (by norm_num)
   have h0 : AlgOfSize2 (G^[2] g) E.y (0 : E.K) := by simpa using hint 0 (by norm_num)
   have hg2 : g ≤ G^[2] g := hG.le_growth_iterate 2 g
-  have hD2 : ∀ a, E.StructuralData (G^[2] g) fun i => D a (E.y i) := fun a =>
+  have hDerivY : ∀ a, E.StructuralData (G^[2] g) fun i => D a (E.y i) := fun a =>
     ⟨hτ.trans hg2, hτ.trans hg2, fun i => by simp only [hD]; split_ifs; exacts [h1, h0]⟩
-  have hCoeff2 : ∀ a l, AlgOfSize2 (G (G^[2] g)) E.y (D a (x l)) :=
-    fun a l => deriv E (G^[2] g) (D a) (x l) (hD2 a) (alg_of_size_mono2 hg2 (hx l))
-  have hDerivMem2 : ∀ a l, D a (x l) ∈ z.A := fun a l => hMemFamily (hCoeff2 a l) (growth_le_lift_of_le_iterate hL (k := 2) (by norm_num) le_rfl)
-  have hXMem6 : ∀ l, x l ∈ z.A := fun l => hMemFamily (hx l) (hL.le (x := g) (i := 0) le_rfl (by norm_num))
-  have hInvMemA : ∀ l, (x l)⁻¹ ∈ z.A := fun l =>
-    hMemFamily (arithmetic E g _ _ (hx l) (hx l)).2.2.2.1 (growth_le_lift_of_le_iterate hL (k := 0) (by norm_num) le_rfl)
+  have hDerivX : ∀ a l, AlgOfSize2 (G (G^[2] g)) E.y (D a (x l)) :=
+    fun a l => deriv E (G^[2] g) (D a) (x l) (hDerivY a) (alg_of_size_mono2 hg2 (hx l))
+  have hDerivMem2 : ∀ a l, D a (x l) ∈ z.A := fun a l => hSmallMemA (hDerivX a l) (growth_le_lift_of_le_iterate hL (k := 2) (by norm_num) le_rfl)
+  have hXMem6 : ∀ l, x l ∈ z.A := fun l => hSmallMemA (hx l) (hL.le (x := g) (i := 0) le_rfl (by norm_num))
+  have hInvMem : ∀ l, (x l)⁻¹ ∈ z.A := fun l =>
+    hSmallMemA (hArithmetic E g _ _ (hx l) (hx l)).2.2.2.1 (growth_le_lift_of_le_iterate hL (k := 0) (by norm_num) le_rfl)
   have hxA : ∀ l, x l ∈ z.A ∧ z.val (x l) = (z.val ∘ x) l := fun l => ⟨hXMem6 l, rfl⟩
   refine ⟨fun a l => ?_, fun a => ?_, ?_⟩
   ·
     by_cases hl : x l = 0
     · simp [hl, val_zero2]
-    · rw [div_eq_mul_inv, mem_and_val_mul z (hDerivMem2 a l) (hInvMemA l), (val_inv_properties z (hXMem6 l) (hInvMemA l) hl).1, div_eq_mul_inv]
+    · rw [div_eq_mul_inv, mem_and_val_mul z (hDerivMem2 a l) (hInvMem l), (val_inv_properties z (hXMem6 l) (hInvMem l) hl).1, div_eq_mul_inv]
   ·
     intro p hp hp0
     have hpx : aeval x p = 0 := by
       by_contra hNonzero
       have hm := aeval_mem_and_val_eq2 z x (z.val ∘ x) hxA p
-      have hAtomCount2 : AlgOfSize2 (G g) E.y (aeval x p) :=
-        (independence E g ι).1 x _ hx ⟨p, 1, hp, bounded_one g, by simp, by simp⟩
+      have hAevalSize : AlgOfSize2 (G g) E.y (aeval x p) :=
+        (hQuotientDet E g ι).1 x _ hx ⟨p, 1, hp, bounded_one g, by simp, by simp⟩
       have hi : (aeval x p)⁻¹ ∈ z.A :=
-        hMemFamily (arithmetic E (G g) _ _ hAtomCount2 hAtomCount2).2.2.2.1 (growth_le_lift_of_le_iterate hL (k := 1) (by norm_num) le_rfl)
+        hSmallMemA (hArithmetic E (G g) _ _ hAevalSize hAevalSize).2.2.2.1 (growth_le_lift_of_le_iterate hL (k := 1) (by norm_num) le_rfl)
       exact (val_inv_properties z hm.1 hi hNonzero).2 (hm.2.trans hp0)
     have hc := derivation_aeval_eq_sum_pderiv23 (D a) x p
     rw [hpx, map_zero] at hc
@@ -154,9 +154,9 @@ theorem spanning_specialization_reduction : SpanningSpecializationReduction := b
     by_cases hind : AlgebraicIndependent ℚ (x ∘ T)
     · right
       obtain ⟨δ, hδ⟩ := exists_dual_derivations dual hind
-      have hDeltaPos : ∀ t s, δ t (x (T s)) = if t = s then 1 else 0 := hδ
+      have hDelta : ∀ t s, δ t (x (T s)) = if t = s then 1 else 0 := hδ
       have hg3 : g ≤ G (G^[2] g) := hg2.trans (hG.lowerTail _).le
-      have hSolution : ∀ t, ∃ c : E.τ → E.K, ∀ s,
+      have hDualExists : ∀ t, ∃ c : E.τ → E.K, ∀ s,
           ∑ a, z.val (D a (x (T s))) * z.val (c a) = if t = s then 1 else 0 := by
         intro t
         obtain ⟨c, hc, hcs⟩ := cramer E (G (G^[2] g)) ⊤ (Fin n) E.τ (fun s a => D a (x (T s)))
@@ -164,25 +164,25 @@ theorem spanning_specialization_reduction : SpanningSpecializationReduction := b
           (fun s => ⟨⟨IntermediateField.mem_top, by
             split_ifs
             exacts [alg_of_size_mono2 (hG.lowerTail _).le h1, alg_of_size_mono2 (hG.lowerTail _).le h0]⟩,
-            fun a => ⟨IntermediateField.mem_top, hCoeff2 a (T s)⟩⟩)
+            fun a => ⟨IntermediateField.mem_top, hDerivX a (T s)⟩⟩)
           ⟨fun a => δ t (E.y a), fun s => by
             show ∑ a, D a (x (T s)) * δ t (E.y a) = if t = s then 1 else 0
             have h := DFunLike.congr_fun (derivation_eq_sum_smul_of_dual ext E D hy hD (δ t)) (x (T s))
-            rw [hDeltaPos t s, sum_smul_derivation_apply] at h
+            rw [hDelta t s, sum_smul_derivation_apply] at h
             rw [h]
             exact Finset.sum_congr rfl fun a _ => mul_comm _ _⟩
         have hCMem : ∀ a, c a ∈ z.A := fun a =>
-          hMemFamily (hc a).2 (growth_le_lift_of_le_iterate hL (k := 3) (by norm_num) (hG.growth_le_step le_rfl))
+          hSmallMemA (hc a).2 (growth_le_lift_of_le_iterate hL (k := 3) (by norm_num) (hG.growth_le_step le_rfl))
         refine ⟨c, fun s => ?_⟩
         have h2 : z.val (∑ a, D a (x (T s)) * c a) = z.val (if t = s then (1 : E.K) else 0) := congrArg z.val (hcs s)
         rw [val_ite_one_zero, val_sum7 z Finset.univ (fun a => D a (x (T s)) * c a)
           fun a _ => z.A.mul_mem (hDerivMem2 a (T s)) (hCMem a)] at h2
         rw [← h2]
         exact Finset.sum_congr rfl fun a _ => (mem_and_val_mul z (hDerivMem2 a (T s)) (hCMem a)).symm
-      choose c hc using hSolution
+      choose c hc using hDualExists
       rw [Fintype.linearIndependent_iff]
       intro μ hμ t
-      have hAtZero : ∀ a, ∑ s, μ s * z.val (D a (x (T s))) = 0 := fun a => by
+      have hMuKernel : ∀ a, ∑ s, μ s * z.val (D a (x (T s))) = 0 := fun a => by
         simpa [Finset.sum_apply] using congrFun hμ a
       calc μ t = ∑ s, μ s * (if t = s then 1 else 0) := by simp
         _ = ∑ s, μ s * ∑ a, z.val (D a (x (T s))) * z.val (c t a) :=
@@ -190,11 +190,11 @@ theorem spanning_specialization_reduction : SpanningSpecializationReduction := b
         _ = ∑ a, (∑ s, μ s * z.val (D a (x (T s)))) * z.val (c t a) := by
           simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
           exact Finset.sum_comm
-        _ = 0 := by simp [hAtZero]
+        _ = 0 := by simp [hMuKernel]
     · left
-      obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := dependent E g (Fin n) (x ∘ T) ⟨hτ, by simpa using hn, fun s => hx (T s)⟩ hind
+      obtain ⟨H, hHNonneg, hErrorBound, hHSpec⟩ := dependent E g (Fin n) (x ∘ T) ⟨hτ, by simpa using hn, fun s => hx (T s)⟩ hind
       refine ⟨H, hHNonneg, bounded_mono151 (hL.le (x := G g) (i := 1) le_rfl (by norm_num)) hErrorBound, ?_⟩
       have hm := aeval_mem_and_val_eq2 z (x ∘ T) (z.val ∘ x ∘ T) (fun s => hxA (T s)) H
-      exact hm.2.symm.trans (by rw [hHNonneg2, val_zero2])
+      exact hm.2.symm.trans (by rw [hHSpec, val_zero2])
 
 end ArithmeticCore.TangentBounds

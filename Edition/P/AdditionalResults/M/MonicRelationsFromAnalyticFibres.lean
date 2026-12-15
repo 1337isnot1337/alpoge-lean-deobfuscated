@@ -370,7 +370,7 @@ theorem exists_norm_controlling_free_projection {κ τ E : Type} [Fintype κ] [F
     [NormedSpace ℂ E]
     [FiniteDimensional ℂ E] (hτ : Fintype.card τ = finrank ℂ E) {T : Set (Option κ → ℂ)} {r : ℕ}
       (hNonzero : T.Nonempty)
-    (chart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
+    (hLocalChart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
       (∀ᶠ x in 𝓝 e, φ x ∈ T) ∧
       ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0)
     (dep : ∀ L : (Option κ → ℂ) →ₗ[ℂ] (Option τ → ℂ), ∃ P : MvPolynomial (Option τ) ℂ, P ≠ 0 ∧
@@ -381,7 +381,7 @@ theorem exists_norm_controlling_free_projection {κ τ E : Type} [Fintype κ] [F
   classical
   let π : (Option κ → ℂ) →ₗ[ℂ] (κ → ℂ) := LinearMap.funLeft ℂ ℂ some
   obtain ⟨p₀, hp₀⟩ := hNonzero
-  obtain ⟨φ₀, e₀, hChartAnalytic2, -, mem₀, hThetaTangentZero⟩ := chart2 p₀ hp₀
+  obtain ⟨φ₀, e₀, hChartAnalytic2, -, mem₀, hThetaTangentZero⟩ := hLocalChart2 p₀ hp₀
   obtain ⟨u, C', inj, prop⟩ :=
     exists_injective_projection_with_norm_bound (T := π '' T) (A := π ∘ₗ (fderiv ℂ φ₀ e₀).toLinearMap) hτ
     ((injective_iff_map_eq_zero _).2 hThetaTangentZero) (r := r) fun L => by
@@ -402,7 +402,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
     [NormedSpace ℂ E]
     [FiniteDimensional ℂ E] (hτ : Fintype.card τ = finrank ℂ E) {T : Set (Option κ → ℂ)} {r : ℕ}
       {C C' : ℝ}
-    (chart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
+    (hLocalChart2 : ∀ p ∈ T, ∃ (φ : E → Option κ → ℂ) (e : E), AnalyticAt ℂ φ e ∧ φ e = p ∧
       (∀ᶠ x in 𝓝 e, φ x ∈ T) ∧
       ∀ v, fderiv ℂ φ e v ∘ some = 0 → v = 0)
     {γ : Type} [Fintype γ] [Nonempty γ] {o : γ → Option κ} (hf : ∀ c, ∃ p ∈ T, p (o c) ≠ 0)
@@ -422,7 +422,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   classical
   let w := u ∘ₗ LinearMap.funLeft ℂ ℂ some
   have hWContinuous : Continuous w := w.continuous_of_finiteDimensional
-  choose Δ R hDeltaNeZero3 minScale rR hRSpec18 using fun c => exists_generically_separable_coord_relations w (fun G H h => by
+  choose Δ R hDeltaNeZero3 hRSpec20 rR hRSpec18 using fun c => exists_generically_separable_coord_relations w (fun G H h => by
     refine or_iff_not_imp_left.2 fun hG => ?_
     push Not at hG
     obtain ⟨p, hp, hG⟩ := hG
@@ -431,12 +431,12 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
       nhdsWithin_le_nhds,
       self_mem_nhdsWithin] with q a b
     simpa [a] using h q b) free dep (hf c)
-  obtain ⟨D, P, D_one_pos, deg, root, simple⟩ :
+  obtain ⟨D, P, hDNonzero, deg, root, simple⟩ :
     ∃ (D : MvPolynomial τ ℂ) (P : Option κ → Polynomial (MvPolynomial τ ℂ)),
       D ≠ 0 ∧ (∀ i, (P i).natDegree ≤ r) ∧ (∀ p ∈ T, ∀ i, (P i).eval₂ (eval (w p)) (p i) = 0) ∧
       ∀ p ∈ closure T, eval (w p) D ≠ 0 → (∀ c, p (o c) ≠ 0) ∧ ∀ i,
         (P i).derivative.eval₂ (eval (w p)) (p i) ≠ 0 := by
-    refine ⟨∏ c, Δ c, R (Classical.arbitrary γ), Finset.prod_ne_zero_iff.2 fun c _ => hDeltaNeZero3 c, minScale _,
+    refine ⟨∏ c, Δ c, R (Classical.arbitrary γ), Finset.prod_ne_zero_iff.2 fun c _ => hDeltaNeZero3 c, hRSpec20 _,
       rR _,
       fun p hp h => ?_⟩
     rw [map_prod, Finset.prod_ne_zero_iff] at h
@@ -445,18 +445,18 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   obtain ⟨p₁, hp₁, hD⟩ : ∃ p ∈ T, eval (w p) D ≠ 0 := by
     by_contra h
     push Not at h
-    exact D_one_pos (free D h)
+    exact hDNonzero (free D h)
   let Ψ : (Option κ → ℂ) → (τ → ℂ) × ℂ := fun p => (w p, p none)
   have hPsiContinuous : Continuous Ψ := hWContinuous.prodMk (continuous_apply none)
   have b₁ : ∀ p ∈ T, ‖p ∘ some‖ ≤ |C'| * ‖w p‖ := fun p hp =>
     (prop p hp).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
-  obtain ⟨Q, mon, totalCost, hQ, all⟩ :=
+  obtain ⟨Q, mon, hQDeg, hQ, all⟩ :=
     exists_monic_of_simple_fibres (Z := Ψ '' T) (D := D) (P := P none) (C := |C| * |C'|)
     (by rintro _ ⟨p, hp, rfl⟩; exact root p hp none)
     (by rintro _ ⟨p, hp, rfl⟩ h; exact (simple p (subset_closure hp) h).2 none)
     (by
       rintro _ ⟨p, hp, rfl⟩ h
-      obtain ⟨φ, e, hChartAnalytic, rfl, mem, hThetaTangentZero2⟩ := chart2 p hp
+      obtain ⟨φ, e, hChartAnalytic, rfl, mem, hThetaTangentZero2⟩ := hLocalChart2 p hp
       obtain ⟨s, h₁, h₂, h₃⟩ := exists_differentiable_local_right_inverse w hτ hChartAnalytic fun v hWitness => hThetaTangentZero2 v (funext fun i =>
         fderiv_coord_eq_zero_of_simple_root w hChartAnalytic (mem.mono fun x hx => root _ hx (some i))
           ((simple _ (subset_closure hp) h).2 _) hWitness)
@@ -497,7 +497,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
     rw [Polynomial.hom_eval₂, eval_X]
     congr 1
     exact ringHom_ext (fun c => by simp) fun j => by simp [hl]
-  refine ⟨Q, D, mon, totalCost.trans (deg none), D_one_pos, fun p hp => (hG p).symm.trans ?_, fun x hx =>
+  refine ⟨Q, D, mon, hQDeg.trans (deg none), hDNonzero, fun p hp => (hG p).symm.trans ?_, fun x hx =>
     (all x hx).imp
     fun s hs => ⟨hs.1, fun v hWitness => (hs.2 v hWitness).imp fun p hp => ⟨hp.1, Prod.ext_iff.1 hp.2⟩⟩⟩
   refine identity _ p₁ hp₁ ?_ p hp

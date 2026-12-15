@@ -55,14 +55,14 @@ theorem HasIndependentReductions.integral_section_self_iff (hx : Transcendental 
     R.IsIntegralSection F x x n h ↔ ∃ c : ι → F, (∀ a, algebraMap F L (c a) ∈ R.W) ∧ h = ∑ a, c a • e a := by
   have e1 : ∀ g : K, g / derivativeWrt F x x ^ n = g := fun g =>
     by rw [deriv_self_of_transcendental k L hx, one_pow, div_one]
-  have heBound2 : ∀ a, e a ∈ descendedPluricanonicalSpace F k L x n := fun a => he ▸ Submodule.subset_span ⟨a, rfl⟩
+  have hSpanMem : ∀ a, e a ∈ descendedPluricanonicalSpace F k L x n := fun a => he ▸ Submodule.subset_span ⟨a, rfl⟩
   have ho' : R.HasIndependentReductions fun a => algebraMap K L (e a / derivativeWrt F x x ^ n) := by simpa only [e1] using ho
   constructor
   · intro hh
     obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 (he ▸ hh.mem_sections)
-    exact ⟨c, (HasIndependentReductions.integral_sum_iff_coeff_mem heBound2 ho' c).1 hh, rfl⟩
+    exact ⟨c, (HasIndependentReductions.integral_sum_iff_coeff_mem hSpanMem ho' c).1 hh, rfl⟩
   · rintro ⟨c, hc, rfl⟩
-    exact (HasIndependentReductions.integral_sum_iff_coeff_mem heBound2 ho' c).2 hc
+    exact (HasIndependentReductions.integral_sum_iff_coeff_mem hSpanMem ho' c).2 hc
 
 variable [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
@@ -81,12 +81,12 @@ theorem IsFrame2.integral_section_iff_coeffs_integral (hx : Transcendental F x)
   have e : h / derivativeWrt F x u ^ n = aevalAeval u w A / y := by
     rw [div_eq_div_iff hd hy0]
     exact he.symm
-  have hWitness : algebraMap K L (h / derivativeWrt F x u ^ n) ∈ R.W ↔ algebraMap K L (aevalAeval u w A) ∈ R.W := by
+  have hMemIff : algebraMap K L (h / derivativeWrt F x u ^ n) ∈ R.W ↔ algebraMap K L (aevalAeval u w A) ∈ R.W := by
     rw [e, map_div₀, mem_iff_valuation_le_one, mem_iff_valuation_le_one, map_div₀, hy, div_one]
-  rw [← hf.mapped_aeval_aeval_mem_iff_coeff_mem hA, ← hWitness]
+  rw [← hf.mapped_aeval_aeval_mem_iff_coeff_mem hA, ← hMemIff]
   exact ⟨fun hh' => hh'.mem, fun hm => ⟨hh, hm⟩⟩
 
-theorem IsIntegralSection.normalized_mem_and_reduced_mem {sp : Place2 k L → Place2 residueField6 boundedField} (homogeneous_eq_span_variable_pow : R.preservesStageValues sp)
+theorem IsIntegralSection.normalized_mem_and_reduced_mem {sp : Place2 k L → Place2 residueField6 boundedField} (hStage12 : R.preservesStageValues sp)
     (hg : R.IsGoodReduction) (hx : Transcendental F x) (hz : R.IsSeparatingReduction (algebraMap K L z)) {h : K}
     (hh : R.IsIntegralSection F x z n h) :
     algebraMap K L (h / derivativeWrt F x z ^ n) ∈ pluricanonicalSpace k (algebraMap K L z) n ∧
@@ -94,8 +94,8 @@ theorem IsIntegralSection.normalized_mem_and_reduced_mem {sp : Place2 k L → Pl
   have h1 : algebraMap K L (h / derivativeWrt F x z ^ n) ∈ pluricanonicalSpace k (algebraMap K L z) n :=
     (div_deriv_pow_mem_sections_iff hx (hz.transcendental_of_map F)).2 hh.mem_sections
   refine ⟨h1, ?_⟩
-  rw [homogeneous_eq_span_variable_pow.residue_pluricanonical_eq_stage hg hz n]
-  exact homogeneous_eq_span_variable_pow _ _ h1
+  rw [hStage12.residue_pluricanonical_eq_stage hg hz n]
+  exact hStage12 _ _ h1
 
 end FrobeniusPointReduction
 

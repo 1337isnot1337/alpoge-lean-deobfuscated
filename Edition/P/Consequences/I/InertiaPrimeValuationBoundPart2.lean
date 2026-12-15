@@ -24,7 +24,7 @@ theorem prime_le_24_mul_valuation_add_one (hD : InertiaScalarActionData p v P u 
   by_cases h : ∃ σ ∈ inertiaSubgroup2 F P, σ u = u ∧ ∃ c : ZMod p, c ≠ 0 ∧ c ≠ 1 ∧ c ≠ -1 ∧
       ∀ a, σ ((e a).xRep 0) = (e (c • a)).xRep 0
   · have h₁ := ramification_bound_of_scalar_inertia hD h
-    have h₂ := hD.vanishingOrder_pos_of_lt_one
+    have h₂ := hD.pOrderPos
     omega
   · refine prime_le_of_inertia_fixes_torsion_x hD fun σ hσ hu a => ?_
     obtain ⟨c, hc0, hc⟩ := hD.scalar σ hσ hu

@@ -1,0 +1,24 @@
+/- Reading edition
+Combines Cartier operator existence, reduction modulo primes, trace compatibility and
+valuation bounds to prove the characteristic zero frame bound and then the matrix height
+statement.
+-/
+
+import P.AdditionalResults.C.CartierReductionProductSpaceBound
+import P.AdditionalResults.V.ValuationCriteriaForSpansAndTraces
+import P.AdditionalResults.Z.ZeroCharacteristicInputInstances
+import P.AdditionalResults.R.ResidueReductionModPrimes
+import P.AdditionalResults.T.TraceReductionAndSubmoduleTracking
+import P.AdditionalResults.R.ResidueReductionArithmetic
+import P.AdditionalResults.D.DiscreteValueBoundAssembly
+import P.AdditionalResults.J.JacobianValuationBoundForCharZero
+import P.AdditionalResults.F.FrameReductionAssembly
+import P.AdditionalResults.D.DescendingJacobianBoundsToRationals
+import P.AdditionalResults.M.ModPMatrixBoundAssembly
+
+namespace DerivationHeights.ModPReduction
+open Frame2 (exists_cartier_operator segre_closed_of_polynomial_maps center2)
+theorem char_zero_frame_bound : RationalProductJacobianBound := jacobian_bound_descends_to_rationals fun k _ _ _ => frame_reduction_assembly exists_cartier_operator (Frame2.embed2 exists_cartier_operator segre_closed_of_polynomial_maps center2) Frame2.filteredWindow definingMatrixHeightBound_holds reductionAxioms_holds residue_degree_trace_compat (reduction_of_axioms reductionAxioms_holds) (localPairing reductionAxioms_holds residue_degree_trace_compat)
+  (val k reductionAxioms_holds residue_degree_trace_compat exists_cartier_operator segre_closed_of_polynomial_maps center2) cut2 (logDerivativeBound_holds k)
+theorem matrix_height_statement : S.HomogeneousReductionInterpolation := Frame2.N.K.main_of_inputs8 Frame2.frameExistence_holds Frame2.N.K.valuationLowerBound_holds Frame2.eventually_span_pow_add_le_mul Frame2.trdeg_quotient_ker_eq2 Frame2.fin char_zero_frame_bound
+end DerivationHeights.ModPReduction

@@ -53,17 +53,17 @@ private theorem coeff_sum_norm_add_le (p p' : MvPolynomial σ K) :
 private theorem coeff_sum_norm_mul_le (p p' : MvPolynomial σ K) :
     coeffSumNorm v (p * p') ≤ coeffSumNorm v p * coeffSumNorm v p' := by
   classical
-  have hProdBound : p * p' = ∑ α ∈ p.support, ∑ β ∈ p'.support, monomial (α + β) (p.coeff α * p'.coeff β) := by
+  have hMulExpand : p * p' = ∑ α ∈ p.support, ∑ β ∈ p'.support, monomial (α + β) (p.coeff α * p'.coeff β) := by
     conv_lhs => rw [p.as_sum, p'.as_sum]
     rw [Finset.sum_mul_sum]
     simp only [monomial_mul_monomial]
-  have hZeroTerm : coeffSumNorm v (0 : MvPolynomial σ K) = 0 := by simp [coeffSumNorm]
+  have hZero : coeffSumNorm v (0 : MvPolynomial σ K) = 0 := by simp [coeffSumNorm]
   calc coeffSumNorm v (p * p')
       ≤ ∑ α ∈ p.support, coeffSumNorm v (∑ β ∈ p'.support, monomial (α + β) (p.coeff α * p'.coeff β)) := by
-        rw [hProdBound]; exact Finset.le_sum_of_subadditive _ hZeroTerm.le (coeff_sum_norm_add_le v) _ _
+        rw [hMulExpand]; exact Finset.le_sum_of_subadditive _ hZero.le (coeff_sum_norm_add_le v) _ _
     _ ≤ ∑ α ∈ p.support, ∑ β ∈ p'.support, v (p.coeff α) * v (p'.coeff β) := by
         refine Finset.sum_le_sum fun α _ => ?_
-        refine (Finset.le_sum_of_subadditive _ hZeroTerm.le (coeff_sum_norm_add_le v) _ _).trans (le_of_eq ?_)
+        refine (Finset.le_sum_of_subadditive _ hZero.le (coeff_sum_norm_add_le v) _ _).trans (le_of_eq ?_)
         exact Finset.sum_congr rfl fun β _ => by rw [coeff_sum_norm_monomial, map_mul]
     _ = coeffSumNorm v p * coeffSumNorm v p' := by rw [coeffSumNorm, coeffSumNorm, Finset.sum_mul_sum]
 

@@ -29,7 +29,7 @@ theorem aeval_nestedToBivariate_map {Ω : Type} [Field Ω] [Algebra AlgNumbers �
   exact DFunLike.congr_fun h g
 
 def shearScaleAlgEquiv (κ : ℕ) (A : AlgNumbers) (hA : A ≠ 0) : MvPolynomial (Fin 2) AlgNumbers ≃ₐ[AlgNumbers] MvPolynomial (Fin 2) AlgNumbers :=
-  have hPowBound2 : (MvPolynomial.C A * MvPolynomial.C A⁻¹ : MvPolynomial (Fin 2) AlgNumbers) = 1 := by
+  have hCMulInv : (MvPolynomial.C A * MvPolynomial.C A⁻¹ : MvPolynomial (Fin 2) AlgNumbers) = 1 := by
     rw [← map_mul, mul_inv_cancel₀ hA, map_one]
   AlgEquiv.ofAlgHom
     (MvPolynomial.aeval ![MvPolynomial.X 0 + (κ : MvPolynomial (Fin 2) AlgNumbers) * MvPolynomial.C A⁻¹ * MvPolynomial.X 1,
@@ -41,13 +41,13 @@ def shearScaleAlgEquiv (κ : ℕ) (A : AlgNumbers) (hA : A ≠ 0) : MvPolynomial
       · simp
         ring
       · simp
-        linear_combination (MvPolynomial.X 1 : MvPolynomial (Fin 2) AlgNumbers) * hPowBound2)
+        linear_combination (MvPolynomial.X 1 : MvPolynomial (Fin 2) AlgNumbers) * hCMulInv)
     (MvPolynomial.algHom_ext fun j ↦ by
       fin_cases j
       · simp
-        linear_combination ((κ : MvPolynomial (Fin 2) AlgNumbers) * MvPolynomial.X 1) * hPowBound2
+        linear_combination ((κ : MvPolynomial (Fin 2) AlgNumbers) * MvPolynomial.X 1) * hCMulInv
       · simp
-        linear_combination (MvPolynomial.X 1 : MvPolynomial (Fin 2) AlgNumbers) * hPowBound2)
+        linear_combination (MvPolynomial.X 1 : MvPolynomial (Fin 2) AlgNumbers) * hCMulInv)
 
 theorem irreducible_sheared_polynomial (f : 𝓞 K →+* AlgNumbers) (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (N κ : ℕ) (hN : 1 ≤ N)
     (hG : G₀.totalDegree ≤ N) (hA : f ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) ≠ 0)
@@ -86,7 +86,7 @@ theorem irreducible_sheared_polynomial (f : 𝓞 K →+* AlgNumbers) (G₀ : MvP
   exact (MulEquiv.irreducible_iff (shearScaleAlgEquiv κ A hA)).mpr hirr
 
 theorem transcendental_shear_of_monic_relation {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (f : 𝓞 K →+* AlgNumbers) (g : (𝓞 K)[X][X])
-    (hMon : g.Monic) (x y : Ω) (A : AlgNumbers) (hA : A ≠ 0) (κ : ℕ) (hx : Transcendental AlgNumbers x)
+    (hMonic106 : g.Monic) (x y : Ω) (A : AlgNumbers) (hA : A ≠ 0) (κ : ℕ) (hx : Transcendental AlgNumbers x)
     (hValEq14 : g.eval₂ (eval₂RingHom ((algebraMap AlgNumbers Ω).comp f) (x - κ * y)) (algebraMap AlgNumbers Ω A * y) = 0) :
     Transcendental AlgNumbers (x - κ * y) := by
   intro halg
@@ -98,7 +98,7 @@ theorem transcendental_shear_of_monic_relation {Ω : Type} [Field Ω] [Algebra A
   have hcomp : ((algebraMap AlgNumbers Ω).comp (evalRingHom b)).comp (mapRingHom f) =
       eval₂RingHom ((algebraMap AlgNumbers Ω).comp f) (x - κ * y) := by
     refine ringHom_ext (fun r ↦ ?_) ?_ <;> simp [← hb]
-  have hq : ((g.map (mapRingHom f)).map (evalRingHom b)).Monic := (hMon.map _).map _
+  have hq : ((g.map (mapRingHom f)).map (evalRingHom b)).Monic := (hMonic106.map _).map _
   have hqz : aeval (algebraMap AlgNumbers Ω A * y) ((g.map (mapRingHom f)).map (evalRingHom b)) = 0 := by
     rw [aeval_def, eval₂_map, eval₂_map, hcomp]
     exact hValEq14

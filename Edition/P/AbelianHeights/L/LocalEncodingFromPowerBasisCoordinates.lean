@@ -42,11 +42,11 @@ private lemma exists_common_denominator_with_bounds {ι : Type} [Fintype ι] (r 
       ∀ i, ∃ N : ℤ, (N : ℚ) / n = r i ∧ ArithmeticCore.integerLogHeight N ≤ (Fintype.card ι + 1) * B := by
   classical
   set n := Finset.univ.lcm (fun i => (r i).den) with hn
-  have hLcmNe : ∀ s : Finset ι, s.lcm (fun i => (r i).den) ≠ 0 := fun s => by
+  have hLcmNeZero : ∀ s : Finset ι, s.lcm (fun i => (r i).den) ≠ 0 := fun s => by
     rw [Ne, Finset.lcm_eq_zero_iff]; simp [Rat.den_ne_zero]
-  have hNPos25 : 0 < n := Nat.pos_of_ne_zero (hLcmNe _)
+  have hNPos25 : 0 < n := Nat.pos_of_ne_zero (hLcmNeZero _)
   have hdvd : ∀ i, (r i).den ∣ n := fun i => Finset.dvd_lcm (Finset.mem_univ i)
-  have hlog : Real.log n ≤ Fintype.card ι * B := by
+  have hLogLe : Real.log n ≤ Fintype.card ι * B := by
     have hle : n ≤ ∏ i, (r i).den :=
       Nat.le_of_dvd (Finset.prod_pos fun i _ => (r i).den_pos) (Finset.lcm_dvd_prod _ _)
     calc Real.log n ≤ Real.log ((∏ i, (r i).den : ℕ) : ℝ) :=
@@ -55,7 +55,7 @@ private lemma exists_common_denominator_with_bounds {ι : Type} [Fintype ι] (r 
           push_cast; rw [Real.log_prod]; intro i _; have := (r i).den_pos; positivity
       _ ≤ ∑ _i : ι, B := Finset.sum_le_sum fun i _ => (log_den_le_logHeight2 _).trans (hB i)
       _ = _ := by simp
-  refine ⟨n, hNPos25, ?_, hlog, ?_⟩
+  refine ⟨n, hNPos25, ?_, hLogLe, ?_⟩
   · intro q hq
     have hp := hS q hq
     have key : ∀ s : Finset ι,
@@ -66,7 +66,7 @@ private lemma exists_common_denominator_with_bounds {ι : Type} [Fintype ι] (r 
       | insert a s ha ih =>
         rw [Finset.lcm_insert]
         change (Nat.lcm (r a).den (s.lcm fun i => (r i).den)).factorization q ≤ _
-        rw [Nat.factorization_lcm (r a).den_ne_zero (hLcmNe s), Finsupp.sup_apply]
+        rw [Nat.factorization_lcm (r a).den_ne_zero (hLcmNeZero s), Finsupp.sup_apply]
         exact max_le (by rw [Nat.factorization_def _ hp]; exact hWitness q hq a) ih
     rw [← Nat.factorization_def _ hp]; exact key _
   · intro i
@@ -75,10 +75,10 @@ private lemma exists_common_denominator_with_bounds {ι : Type} [Fintype ι] (r 
     have hNumEq2 : (((k : ℤ) * (r i).num : ℤ) : ℝ) = n * (r i : ℝ) := by
       rw [hk, Rat.cast_def]; push_cast; field_simp
     refine ⟨k * (r i).num, ?_, ?_⟩
-    · have hkReal : (k : ℚ) ≠ 0 := by
+    · have hkNeZero : (k : ℚ) ≠ 0 := by
         rintro h; simp only [Nat.cast_eq_zero] at h; subst h; simp at hk; omega
       rw [hk]; push_cast
-      rw [mul_comm ((r i).den : ℚ), mul_div_mul_left _ _ hkReal, Rat.num_div_den]
+      rw [mul_comm ((r i).den : ℚ), mul_div_mul_left _ _ hkNeZero, Rat.num_div_den]
     · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hNPos25
       have hmax : max 1 |(((k : ℤ) * (r i).num : ℤ) : ℝ)| ≤ n * max 1 |(r i : ℝ)| := by
         rw [hNumEq2, abs_mul, abs_of_pos (by linarith : (0 : ℝ) < n)]
@@ -89,7 +89,7 @@ private lemma exists_common_denominator_with_bounds {ι : Type} [Fintype ι] (r 
           ≤ Real.log (n * max 1 |(r i : ℝ)|) := Real.log_le_log (by positivity) hmax
         _ = Real.log n + Real.log (max 1 |(r i : ℝ)|) := by
             rw [Real.log_mul (by positivity) (by positivity)]
-        _ ≤ Fintype.card ι * B + B := add_le_add hlog ((log_max_abs_le_logHeight _).trans (hB i))
+        _ ≤ Fintype.card ι * B + B := add_le_add hLogLe ((log_max_abs_le_logHeight _).trans (hB i))
         _ = _ := by ring
 
 private lemma padicValNat_den_le_of_padicValRat {q : ℕ} [hq : Fact q.Prime] {r : ℚ} {m : ℕ}
@@ -139,7 +139,7 @@ private lemma exists_coprime_mul_isIntegral {q : ℕ} (hq : q.Prime) {x : K}
   have halg : IsAlgebraic ℤ x :=
     (IsFractionRing.isAlgebraic_iff ℤ ℚ K).mpr (Algebra.IsAlgebraic.isAlgebraic x)
   obtain ⟨y, hy0, hy⟩ := halg.exists_integral_multiple
-  obtain ⟨k, m, hm, hMean⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hy0) q
+  obtain ⟨k, m, hm, hNotDvd⟩ := Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hy0) q
     hq.ne_one
   refine ⟨m, hm, ?_⟩
   have hyv : ∀ w : HeightOneSpectrum (𝓞 K), w.valuation K ((y.natAbs : K) * x) ≤ 1 := by
@@ -154,7 +154,7 @@ private lemma exists_coprime_mul_isIntegral {q : ℕ} (hq : q.Prime) {x : K}
     by_cases hw : (q : 𝓞 K) ∈ w.asIdeal
     · rw [map_mul, valuation_nat_cast_eq_one_of_not_dvd2 hq hm w hw, one_mul]; exact hx w hw
     · have h2 := hyv w
-      rw [hMean] at h2; push_cast at h2
+      rw [hNotDvd] at h2; push_cast at h2
       rwa [mul_assoc, map_mul, valuation_nat_cast_pow_eq_one_of_not_mem k w hw, one_mul] at h2
   obtain ⟨z, hz⟩ := HeightOneSpectrum.mem_integers_of_valuation_le_one (R := 𝓞 K) K _ hint
   rw [← hz]; exact z.isIntegral_coe
@@ -243,10 +243,10 @@ private lemma exists_power_basis_coords_bounded {K : Type} [Field K] [NumberFiel
         C₁ * (logHeight ![(1 : K), (θ : K)] + logHeight ![(1 : K), α] + 1) := by
   obtain ⟨c, hc, hHeightC⟩ := hch α
   refine ⟨c, hc, fun k q hq => ?_, hHeightC⟩
-  obtain ⟨c', hc', hcSpec⟩ := hbc ⟨q, hS q hq⟩ α (hα q hq)
+  obtain ⟨c', hc', hcPrimeSpec⟩ := hbc ⟨q, hS q hq⟩ α (hα q hq)
   have hcc : c = c' := power_basis_coeffs_unique2 hθ (hc.symm.trans hc')
   have : Fact q.Prime := ⟨hS q hq⟩
-  exact (padicValNat_den_le_of_padicValRat (by rw [hcc]; exact hcSpec k)).trans (hidx q hq)
+  exact (padicValNat_den_le_of_padicValRat (by rw [hcc]; exact hcPrimeSpec k)).trans (hidx q hq)
 
 private lemma le_degree_mul_max_of_div_le {h C X : ℝ} {f d : ℕ} (hf : 0 < f) (hfd : f ≤ d)
     (hX : 0 ≤ X) (H : h / f ≤ C * X) : h ≤ d * (max C 0 * X) := by
@@ -277,44 +277,44 @@ private lemma logHeight_le_logHeight_algebraMap {L L' : Type} [Field L] [NumberF
   exact le_mul_of_one_le_left (logHeight_nonneg _) (by exact_mod_cast hrel)
 
 theorem local_encoding_from_coordinates : LocalEncodingFromCoordinates := by
-  intro hBC hCAux4 𝒞 g d K C₀ c₀ a₀ α
-  obtain ⟨C₁, hC₁⟩ := hCAux4 d
+  intro hBC hExistsC 𝒞 g d K C₀ c₀ a₀ α
+  obtain ⟨C₁, hC₁⟩ := hExistsC d
   obtain ⟨C₂, hC₂⟩ := hBC d 0
   set M : ℕ := (4 + Fintype.card 𝒞.θ + Fintype.card 𝒞.η + Fintype.card 𝒞.Φ) * (d + 1)
     with hM
   refine ⟨(M + 1) * (max C₁ 0 * (2 * d * max C₀ 0 + 1)), ?_⟩
-  intro L L' _ _ _ _ _ t y replicatedSquareIndex S hS hGood hvalid hprim hProdAux2 hProd hPoint4 hG hA
+  intro L L' _ _ _ _ _ t y replicatedSquareIndex S hS hGood hvalid hprim hProdAux hProd hPoint hG hA
   have hIndexWeightEq : finrank ℚ L * finrank L L' = finrank ℚ L' := Module.finrank_mul_finrank ℚ L L'
   have hFinrankPos8 : 0 < finrank ℚ L' := Module.finrank_pos
-  have hLower2 : 0 < finrank ℚ L := Module.finrank_pos
+  have hFinrankPos : 0 < finrank ℚ L := Module.finrank_pos
   have hrel : 0 < finrank L L' := Nat.pos_of_ne_zero fun h => by rw [h, mul_zero] at hIndexWeightEq; omega
   have hLPrimeAux : finrank ℚ L' ≤ d := hGood.1
-  have hLocal : finrank ℚ L ≤ d := (hIndexWeightEq ▸ Nat.le_mul_of_pos_right _ hrel).trans hLPrimeAux
+  have hFinrankLLe : finrank ℚ L ≤ d := (hIndexWeightEq ▸ Nat.le_mul_of_pos_right _ hrel).trans hLPrimeAux
   set X := normalizedLogHeight3 t + 1 with hLiftEq
   have hX1 : 1 ≤ X := by
     have : 0 ≤ normalizedLogHeight3 t := div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
     linarith
-  have hXZero : 0 ≤ X := by linarith
+  have hXNonneg : 0 ≤ X := by linarith
   set C₀' := max C₀ 0 with hCZero2
   set C₁' := max C₁ 0 with hConstBound8
-  have hC0Nonneg2 : 0 ≤ C₀' := le_max_right _ _
-  have hCOneNonneg : 0 ≤ C₁' := le_max_right _ _
+  have hC0Nonneg : 0 ≤ C₀' := le_max_right _ _
+  have hC1Nonneg : 0 ≤ C₁' := le_max_right _ _
   set T : ℝ := d * (C₀' * X) with hT
-  have hT0 : 0 ≤ T := mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hC0Nonneg2 hXZero)
-  obtain ⟨hPrimitive3, hValidS, -, hGNonneg, -⟩ := hvalid
-  obtain ⟨⟨θ, hThetaEq9, hThetaSpec3⟩, ⟨θ', hThetaPrimeEq2, hThetaPrimeSpec⟩, hSBound2⟩ := hprim
-  rw [hThetaPrimeEq2] at hPrimitive3 hProdAux2
-  rw [hThetaEq9] at hValidS hProd
-  have hHeightPrime : logHeight ![(1 : L'), (θ' : L')] ≤ T := le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXZero hProdAux2
-  have hHeightLe13 : logHeight ![(1 : L), (θ : L)] ≤ T := le_degree_mul_max_of_div_le hLower2 hLocal hXZero hProd
-  have hHeightLe11 : ∀ v, logHeight ![(1 : L'), replicatedSquareIndex.trivialAbelianVariety t y v] ≤ T :=
-    fun v => le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXZero (hPoint4 v)
-  have hHG : logHeight ![(1 : L'), replicatedSquareIndex.G] ≤ T := le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXZero hG
-  have hScale18 : ∀ f, logHeight ![(1 : L'), replicatedSquareIndex.A f] ≤ T :=
-    fun f => le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXZero (hA f)
-  have hHeightT : ∀ a, logHeight ![(1 : L), replicatedSquareIndex.s * t a] ≤ T :=
-    fun a => (logHeight_le_logHeight_algebraMap (L' := L') _).trans (hHeightLe11 (Sum.inl a))
-  have hHeightAux22 : logHeight ![(1 : L'), algebraMap L L' (θ : L)] ≤ T := by
+  have hTNonneg : 0 ≤ T := mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hC0Nonneg hXNonneg)
+  obtain ⟨hPrimitive, hValidAux, -, hValidSpec, -⟩ := hvalid
+  obtain ⟨⟨θ, hThetaEq, hThetaSpec⟩, ⟨θ', hThetaPrimeEq, hThetaPrimeSpec⟩, hSBound⟩ := hprim
+  rw [hThetaPrimeEq] at hPrimitive hProdAux
+  rw [hThetaEq] at hValidAux hProd
+  have hThetaPrimeHeight : logHeight ![(1 : L'), (θ' : L')] ≤ T := le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXNonneg hProdAux
+  have hThetaHeight : logHeight ![(1 : L), (θ : L)] ≤ T := le_degree_mul_max_of_div_le hFinrankPos hFinrankLLe hXNonneg hProd
+  have hVHeight : ∀ v, logHeight ![(1 : L'), replicatedSquareIndex.trivialAbelianVariety t y v] ≤ T :=
+    fun v => le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXNonneg (hPoint v)
+  have hHG : logHeight ![(1 : L'), replicatedSquareIndex.G] ≤ T := le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXNonneg hG
+  have hAHeight : ∀ f, logHeight ![(1 : L'), replicatedSquareIndex.A f] ≤ T :=
+    fun f => le_degree_mul_max_of_div_le hFinrankPos8 hLPrimeAux hXNonneg (hA f)
+  have hScaledHeight : ∀ a, logHeight ![(1 : L), replicatedSquareIndex.s * t a] ≤ T :=
+    fun a => (logHeight_le_logHeight_algebraMap (L' := L') _).trans (hVHeight (Sum.inl a))
+  have hMappedThetaHeight : logHeight ![(1 : L'), algebraMap L L' (θ : L)] ≤ T := by
     have hWitness : ![(1 : L'), algebraMap L L' (θ : L)] = algebraMap L L' ∘ ![(1 : L), (θ : L)] := by
       funext i; fin_cases i <;> simp
     rw [hWitness, ArithmeticCore.HeightUnderFieldExtension.log_height_algebra_map]
@@ -328,133 +328,133 @@ theorem local_encoding_from_coordinates : LocalEncodingFromCoordinates := by
               C₀ * X * finrank ℚ L' :=
             mul_le_mul_of_nonneg_right hProd (Nat.cast_nonneg _)
           have h3 : C₀ * X * finrank ℚ L' ≤ C₀' * X * d :=
-            mul_le_mul (mul_le_mul_of_nonneg_right (le_max_left _ _) hXZero)
-              (by exact_mod_cast hLPrimeAux) (Nat.cast_nonneg _) (mul_nonneg hC0Nonneg2 hXZero)
+            mul_le_mul (mul_le_mul_of_nonneg_right (le_max_left _ _) hXNonneg)
+              (by exact_mod_cast hLPrimeAux) (Nat.cast_nonneg _) (mul_nonneg hC0Nonneg hXNonneg)
           rw [hT]; linarith
-  have hIntegralQ3 : ∀ q ∈ S, ∀ w : HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal →
+  have hPrimeValuation : ∀ q ∈ S, ∀ w : HeightOneSpectrum (𝓞 L'), (q : 𝓞 L') ∈ w.asIdeal →
       w.valuation L' replicatedSquareIndex.G ≤ 1 := by
     intro q hq w hw
-    obtain ⟨hLow4, hHigh, -, hOmegaEq⟩ := hSBound2 q hq
+    obtain ⟨hLow, hUpper, -, hOmegaEq⟩ := hSBound q hq
     obtain ⟨f₀, hf₀⟩ := (hOmegaEq w hw).2
     have hW : w.valuation L' (aeval (replicatedSquareIndex.trivialAbelianVariety t y) (𝒞.W f₀)) ≤ 1 :=
       valuation_aeval_le_one2 w _ _ fun v => by
         rcases v with a | j
-        · exact (hLow4 w hw).1 a
-        · exact hHigh j w hw
+        · exact (hLow w hw).1 a
+        · exact hUpper j w hw
     have hmul : replicatedSquareIndex.G * replicatedSquareIndex.omega t y f₀ = aeval (replicatedSquareIndex.trivialAbelianVariety t y) (𝒞.W f₀) := by
       rw [AuxiliaryPointData.omega]; field_simp
     rw [← hmul, map_mul, hf₀, mul_one] at hW
     exact hW
-  have hIntegralQL : ∀ a, ∀ q ∈ S, ∀ v : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ v.asIdeal →
+  have hValuationL : ∀ a, ∀ q ∈ S, ∀ v : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ v.asIdeal →
       v.valuation L (replicatedSquareIndex.s * t a) ≤ 1 :=
     fun a q hq => valuation_le_one_of_all_extensions_le_one (hS q hq)
-      fun w hw => ((hSBound2 q hq).1 w hw).1 a
-  have hbc := (hC₂ L hLocal).2 θ hValidS
-  have hbc' := (hC₂ L' hLPrimeAux).2 θ' hPrimitive3
-  have hch := (hC₁ L hLocal (θ : L) hValidS).2
-  have hSelection4 := (hC₁ L' hLPrimeAux (θ' : L') hPrimitive3).2
-  obtain ⟨cP2, hGenCond, hCBound8, hCEq3⟩ := exists_power_basis_coords_bounded hS hPrimitive3 hThetaPrimeSpec hbc' hSelection4
+      fun w hw => ((hSBound q hq).1 w hw).1 a
+  have hbc := (hC₂ L hFinrankLLe).2 θ hValidAux
+  have hbc' := (hC₂ L' hLPrimeAux).2 θ' hPrimitive
+  have hch := (hC₁ L hFinrankLLe (θ : L) hValidAux).2
+  have hSelection := (hC₁ L' hLPrimeAux (θ' : L') hPrimitive).2
+  obtain ⟨cP, hGenCond, hCBound, hCEq⟩ := exists_power_basis_coords_bounded hS hPrimitive hThetaPrimeSpec hbc' hSelection
     (algebraMap L L' (θ : L)) fun q hq w hw =>
       valuation_le_one_of_is_integral9 (θ.isIntegral_coe.algebraMap) w
   choose cRoot hcRootSpec hValA hHeightA2 using fun a =>
-    exists_power_basis_coords_bounded hS hValidS hThetaSpec3 hbc hch (replicatedSquareIndex.s * t a) (hIntegralQL a)
+    exists_power_basis_coords_bounded hS hValidAux hThetaSpec hbc hch (replicatedSquareIndex.s * t a) (hValuationL a)
   choose cH hHeightC hValJ hHeightJk using fun j =>
-    exists_power_basis_coords_bounded hS hPrimitive3 hThetaPrimeSpec hbc' hSelection4 (replicatedSquareIndex.trivialAbelianVariety t y (Sum.inr j))
-      fun q hq => (hSBound2 q hq).2.1 j
-  obtain ⟨cG, hMonoEq, hGBound7, hGEq11⟩ := exists_power_basis_coords_bounded hS hPrimitive3 hThetaPrimeSpec hbc' hSelection4 replicatedSquareIndex.G hIntegralQ3
+    exists_power_basis_coords_bounded hS hPrimitive hThetaPrimeSpec hbc' hSelection (replicatedSquareIndex.trivialAbelianVariety t y (Sum.inr j))
+      fun q hq => (hSBound q hq).2.1 j
+  obtain ⟨cG, hCGCond, hCGBound, hCGEq⟩ := exists_power_basis_coords_bounded hS hPrimitive hThetaPrimeSpec hbc' hSelection replicatedSquareIndex.G hPrimeValuation
   choose cFactor hcFactorSpec hValF hHeightFk using fun f =>
-    exists_power_basis_coords_bounded hS hPrimitive3 hThetaPrimeSpec hbc' hSelection4 (replicatedSquareIndex.A f) fun q hq => (hSBound2 q hq).2.2.1 f
+    exists_power_basis_coords_bounded hS hPrimitive hThetaPrimeSpec hbc' hSelection (replicatedSquareIndex.A f) fun q hq => (hSBound q hq).2.2.1 f
   let r : CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L') → ℚ :=
     Sum.elim (fun _ => 1) (Sum.elim (fun k => (minpoly ℚ (θ : L)).coeff k)
-      (Sum.elim (fun k => (minpoly ℚ (θ' : L')).coeff k) (Sum.elim cP2
+      (Sum.elim (fun k => (minpoly ℚ (θ' : L')).coeff k) (Sum.elim cP
         (Sum.elim (fun p => cRoot p.1 p.2) (Sum.elim (fun p => cH p.1 p.2)
           (Sum.elim cG (fun p => cFactor p.1 p.2)))))))
   set B : ℝ := C₁' * (2 * T + 1) with hB
-  have hB0 : 0 ≤ B := mul_nonneg hCOneNonneg (by linarith)
+  have hB0 : 0 ≤ B := mul_nonneg hC1Nonneg (by linarith)
   have hY : ∀ {h₁ h₂ : ℝ}, 0 ≤ h₁ → 0 ≤ h₂ → h₁ ≤ T → h₂ ≤ T →
       C₁ * (h₁ + h₂ + 1) ≤ B :=
-    fun hConstAux hPsiConst hLe3_2 hLe4_2 => mul_le_max_mul_of_le (by linarith) (by linarith)
+    fun hConstAux hPsiConst hLe3 hLe4 => mul_le_max_mul_of_le (by linarith) (by linarith)
   have hWitness : ∀ q ∈ S, ∀ i, padicValNat q (r i).den ≤ padicValNat q c₀ := by
     intro q hq i
     rcases i with _ | k | k | k | ⟨a, k⟩ | ⟨j, k⟩ | k | ⟨f, k⟩
     · simp [r]
     · simp [r, minpoly_coeff_den_eq_one]
     · simp [r, minpoly_coeff_den_eq_one]
-    · exact hCBound8 k q hq
+    · exact hCBound k q hq
     · exact hValA a k q hq
     · exact hValJ j k q hq
-    · exact hGBound7 k q hq
+    · exact hCGBound k q hq
     · exact hValF f k q hq
-  have hBAux4 : ∀ i, logHeight ![(1 : ℚ), r i] ≤ B := by
+  have hHeightBound : ∀ i, logHeight ![(1 : ℚ), r i] ≤ B := by
     intro i
     rcases i with _ | k | k | k | ⟨a, k⟩ | ⟨j, k⟩ | k | ⟨f, k⟩
     · simp only [r, Sum.elim_inl]
       rw [← logHeight₁_eq_logHeight, logHeight₁_one]; exact hB0
-    · exact ((hC₁ L hLocal (θ : L) hValidS).1 k).trans (by
-        have := hY (logHeight_nonneg _) (le_refl 0) hHeightLe13 hT0
+    · exact ((hC₁ L hFinrankLLe (θ : L) hValidAux).1 k).trans (by
+        have := hY (logHeight_nonneg _) (le_refl 0) hThetaHeight hTNonneg
         simpa using this)
-    · exact ((hC₁ L' hLPrimeAux (θ' : L') hPrimitive3).1 k).trans (by
-        have := hY (logHeight_nonneg _) (le_refl 0) hHeightPrime hT0
+    · exact ((hC₁ L' hLPrimeAux (θ' : L') hPrimitive).1 k).trans (by
+        have := hY (logHeight_nonneg _) (le_refl 0) hThetaPrimeHeight hTNonneg
         simpa using this)
-    · exact (hCEq3 k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hHeightPrime hHeightAux22)
-    · exact (hHeightA2 a k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hHeightLe13 (hHeightT a))
+    · exact (hCEq k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hThetaPrimeHeight hMappedThetaHeight)
+    · exact (hHeightA2 a k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hThetaHeight (hScaledHeight a))
     · exact (hHeightJk j k).trans
-        (hY (logHeight_nonneg _) (logHeight_nonneg _) hHeightPrime (hHeightLe11 (Sum.inr j)))
-    · exact (hGEq11 k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hHeightPrime hHG)
-    · exact (hHeightFk f k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hHeightPrime (hScale18 f))
-  obtain ⟨n, hNPos25, hNormV, hnLog, hN⟩ := exists_common_denominator_with_bounds r S c₀ hS hWitness B hBAux4
+        (hY (logHeight_nonneg _) (logHeight_nonneg _) hThetaPrimeHeight (hVHeight (Sum.inr j)))
+    · exact (hCGEq k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hThetaPrimeHeight hHG)
+    · exact (hHeightFk f k).trans (hY (logHeight_nonneg _) (logHeight_nonneg _) hThetaPrimeHeight (hAHeight f))
+  obtain ⟨n, hNPos25, hNumBound, hDenBound, hN⟩ := exists_common_denominator_with_bounds r S c₀ hS hWitness B hHeightBound
   choose N hNumEq2 hTermLe4 using hN
-  have hNatCast : N (Sum.inl ()) = n := by
+  have hNInl : N (Sum.inl ()) = n := by
     have h := hNumEq2 (Sum.inl ())
     have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hNPos25.ne'
     simp only [r, Sum.elim_inl, div_eq_one_iff_eq hn'] at h
     exact_mod_cast h
   let ζ : AtlasAssembly 𝒞 (finrank ℚ L) (finrank ℚ L') → ℤ :=
     Sum.elim (fun p => bif p.1 then 0 else N p.2) 0
-  have hden : ζ (den false) = n := hNatCast
-  have hCoord : ∀ i, (ζ (Sum.inl (false, i)) : ℚ) / (ζ (den false) : ℚ) = r i := fun i => by
+  have hden : ζ (den false) = n := hNInl
+  have hRatioEq : ∀ i, (ζ (Sum.inl (false, i)) : ℚ) / (ζ (den false) : ℚ) = r i := fun i => by
     rw [hden]; exact_mod_cast hNumEq2 i
   have hcard : (Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) : ℝ) ≤ M := by
     have : Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) ≤ M := by
       simp only [CopyCoord, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
         Fintype.card_unit, hM]
-      have h1 := Nat.mul_le_mul_left (Fintype.card 𝒞.θ) hLocal
+      have h1 := Nat.mul_le_mul_left (Fintype.card 𝒞.θ) hFinrankLLe
       have h2 := Nat.mul_le_mul_left (Fintype.card 𝒞.η) hLPrimeAux
       have h3 := Nat.mul_le_mul_left (Fintype.card 𝒞.Φ) hLPrimeAux
       nlinarith
     exact_mod_cast this
-  have hIneq :
+  have hCardBound :
       ((Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) : ℝ) + 1) * B ≤
       (M + 1) * (C₁' * (2 * d * C₀' + 1)) * X := by
-    have hTwoDivT : 2 * T + 1 ≤ (2 * d * C₀' + 1) * X := by
+    have hTwoTLe : 2 * T + 1 ≤ (2 * d * C₀' + 1) * X := by
       rw [hT]; nlinarith
     have hBX : B ≤ C₁' * (2 * d * C₀' + 1) * X := by
-      rw [hB, mul_assoc]; exact mul_le_mul_of_nonneg_left hTwoDivT hCOneNonneg
+      rw [hB, mul_assoc]; exact mul_le_mul_of_nonneg_left hTwoTLe hC1Nonneg
     calc _ ≤ ((M : ℝ) + 1) * (C₁' * (2 * d * C₀' + 1) * X) :=
           mul_le_mul (by linarith) hBX hB0 (by positivity)
       _ = _ := by ring
   refine ⟨ζ, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · rw [hden]; exact_mod_cast hNPos25
-  · rw [hThetaPrimeEq2]; exact minpoly_eq_of_coeff_fractions hPrimitive3 fun k => hCoord _
-  · rw [hThetaEq9]; exact minpoly_eq_of_coeff_fractions hValidS fun k => hCoord _
-  · rw [hThetaPrimeEq2, hThetaEq9]; exact power_representation_of_coeff_fractions2 hGenCond fun k => hCoord _
-  · intro a; rw [hThetaEq9]; exact power_representation_of_coeff_fractions2 (hcRootSpec a) fun k => hCoord _
-  · intro j; rw [hThetaPrimeEq2]; exact power_representation_of_coeff_fractions2 (hHeightC j) fun k => hCoord _
-  · rw [hThetaPrimeEq2]; exact power_representation_of_coeff_fractions2 hMonoEq fun k => hCoord _
-  · intro f; rw [hThetaPrimeEq2]; exact power_representation_of_coeff_fractions2 (hcFactorSpec f) fun k => hCoord _
+  · rw [hThetaPrimeEq]; exact minpoly_eq_of_coeff_fractions hPrimitive fun k => hRatioEq _
+  · rw [hThetaEq]; exact minpoly_eq_of_coeff_fractions hValidAux fun k => hRatioEq _
+  · rw [hThetaPrimeEq, hThetaEq]; exact power_representation_of_coeff_fractions2 hGenCond fun k => hRatioEq _
+  · intro a; rw [hThetaEq]; exact power_representation_of_coeff_fractions2 (hcRootSpec a) fun k => hRatioEq _
+  · intro j; rw [hThetaPrimeEq]; exact power_representation_of_coeff_fractions2 (hHeightC j) fun k => hRatioEq _
+  · rw [hThetaPrimeEq]; exact power_representation_of_coeff_fractions2 hCGCond fun k => hRatioEq _
+  · intro f; rw [hThetaPrimeEq]; exact power_representation_of_coeff_fractions2 (hcFactorSpec f) fun k => hRatioEq _
   · intro q hq
     rw [hden]
-    simpa [padicValInt] using hNormV q hq
+    simpa [padicValInt] using hNumBound q hq
   · rw [hden]; push_cast
-    calc Real.log n ≤ _ * B := hnLog
+    calc Real.log n ≤ _ * B := hDenBound
       _ ≤ (Fintype.card (CopyCoord 𝒞 (finrank ℚ L) (finrank ℚ L')) + 1) * B := by
           nlinarith
-      _ ≤ _ := hIneq
+      _ ≤ _ := hCardBound
   · intro l hl
     rcases l with ⟨c', i⟩ | l
     · simp only [InComponent] at hl
       subst hl
-      exact (hTermLe4 i).trans hIneq
+      exact (hTermLe4 i).trans hCardBound
     · exact hl.elim
 
 end ArithmeticCore.AbelianHeights2

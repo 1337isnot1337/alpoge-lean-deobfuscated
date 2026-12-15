@@ -33,13 +33,13 @@ private theorem aeval_ne_zero_of_eval_ne {F : Type} [Field F] [NumberField F] {p
 private theorem sum_half_log_add_log_two_le {g J : ℕ} (hIndexJ : J ≤ g) :
     ∑ i ∈ Finset.range J, (Real.log (i + 1) + Real.log 2) / 2 ≤ (g : ℝ) * (g + 1) := by
   have hJ' : (J : ℝ) ≤ g := by exact_mod_cast hIndexJ
-  have hPointwise : ∀ i ∈ Finset.range J, (Real.log (i + 1) + Real.log 2) / 2 ≤ (g : ℝ) + 1 := by
+  have hLogHalfLe : ∀ i ∈ Finset.range J, (Real.log (i + 1) + Real.log 2) / 2 ≤ (g : ℝ) + 1 := by
     intro i hi
     have hi' : (i : ℝ) + 1 ≤ g := by exact_mod_cast (Finset.mem_range.mp hi).trans_le hIndexJ
     have h₁ := Real.log_le_sub_one_of_pos (x := (i : ℝ) + 1) (by positivity)
     have h₂ := Real.log_le_sub_one_of_pos (x := (2 : ℝ)) two_pos
     linarith
-  refine (Finset.sum_le_sum hPointwise).trans ?_
+  refine (Finset.sum_le_sum hLogHalfLe).trans ?_
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   gcongr
 
@@ -53,19 +53,19 @@ private theorem lift_bound_quadratic {G G' : ℕ → ℕ} (hG : Lift G G') (g : 
   exact hG.le (i := 3) (by omega) (by norm_num)
 
 theorem small_root_avoidance_bound : RootHeightFromAuxiliaryDiscr := by
-  intro G G' hG hCardIter g J F _ _ hd hIndexJ p x D hD hdvd hx hp
-  have hSAux := hCardIter g (finrank ℚ F) J hd hIndexJ F rfl x
+  intro G G' hG hGPrime g J F _ _ hd hIndexJ p x D hD hdvd hx hp
+  have hCardSpec := hGPrime g (finrank ℚ F) J hd hIndexJ F rfl x
     (aeval_ne_zero_of_eval_ne hx fun i hi => (hp i hi).1)
-  rw [(consecutive_roots_separable_and_degree J).2] at hSAux
-  have hCount := DiscriminantIdealSquareCriterion.powerful_trunc_count_of_support_bounds repeated_prime_sum_le_half_height
-    integer_prime_sum_le_log_abs DiscriminantIdealSquareCriterion.valuation_root_sub_le_of_powerful F p x J D hD hdvd hx hp
+  rw [(consecutive_roots_separable_and_degree J).2] at hCardSpec
+  have hCriterion := PolynomialGrowth3.powerful_trunc_count_of_support_bounds repeated_prime_sum_le_half_height
+    integer_prime_sum_le_log_abs PolynomialGrowth3.valuation_root_sub_le_of_powerful F p x J D hD hdvd hx hp
   have hsum : ∑ i ∈ Finset.range J, ht (x - (i : F)) / 2 ≤
       ∑ i ∈ Finset.range J, (ht x / 2 + (Real.log (i + 1) + Real.log 2) / 2) :=
     Finset.sum_le_sum fun i _ => by
       linarith [height_sub_le2 F x i, logHeight_natCast_le_log_succ F i]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
   have hC : ((G g : ℕ) : ℝ) + g * (g + 1) ≤ G' g := by exact_mod_cast lift_bound_quadratic hG g
-  have hlog := sum_half_log_add_log_two_le (g := g) hIndexJ
+  have hAuxBound := sum_half_log_add_log_two_le (g := g) hIndexJ
   linarith
 
 end ArithmeticResults.HomogeneousMap

@@ -69,13 +69,13 @@ theorem IsLowDegreeRep.finite_place_le_one {N : X.F[X][Y]} {u : X.K} (h : C.IsLo
 theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair l).1 (C.pair l).2 P) (hb : C.CompatibleBranchData f b)
     (hf : ∀ i, f i ∈ X.levelLattice l hl i.1.1) (hU : FinitePlace.mk l b.U ≤ 1) :
     ∀ z ∈ P.selectiveStack b (C.pair l).1 s.coverExponent, FinitePlace.mk l z ≤ 1 := by
-  obtain ⟨e', G, G', heBound2, hG, -, -⟩ := C.agreeOn l hl
-  have hr := C.chart_reduction_of_separating_plane_chart he hl (C.pair l).1 heBound2 hG
+  obtain ⟨e', G, G', hGData, hG, -, -⟩ := C.goodReduction4 l hl
+  have hr := C.chart_reduction_of_separating_plane_chart he hl (C.pair l).1 hGData hG
   have hp := C.selected_pair_has_good_reduction he hl
   obtain ⟨m, n, hm, hmn, hmm, hnn⟩ := hp.coprime
   have key : ∀ z : X.F, algebraMap X.F X.L z ∈ (X.place l hl).reduction.W → FinitePlace.mk l z ≤ 1 :=
     fun z hz => (mk_le_one_iff_valuation_le_one l z).2 (((X.place l hl).liesOver z).1 hz)
-  have hIntegral42 : algebraMap X.K X.L (C.chartDerivative2 (C.pair l).1) ∈ (X.place l hl).reduction.W :=
+  have hPolarMem : algebraMap X.K X.L (C.chartDerivative2 (C.pair l).1) ∈ (X.place l hl).reduction.W :=
     (ValuationSubring.valuation_le_one_iff _ _).1 hr.hValOne14.le
   have hX : algebraMap X.K X.L (C.chartX3 (C.pair l).1) ∈ (X.place l hl).reduction.W := hr.isPrimitive.mem
   have hMapPowN : (n ^ s.coverExponent).map (algebraMap _ X.closure2) = P.n.map (algebraMap X.F X.closure2) := by
@@ -85,10 +85,10 @@ theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair
     rw [h.normalized_constant_coeff_eq, Polynomial.map_pow, Polynomial.map_pow, hmm]
   have hn := coeff_mem_of_map_eq_integral_poly (X.place l hl) hMapPowN
   have hpn := coeff_mem_of_map_eq_integral_poly (X.place l hl) hMapPowM
-  have hDivBound (j : Fin 3) : algebraMap X.K X.L (C.coordinateRatio4 (C.pair l).1 (C.pair l).2 j * C.chartDerivative2 (C.pair l).1) ∈
+  have hProdMem (j : Fin 3) : algebraMap X.K X.L (C.coordinateRatio4 (C.pair l).1 (C.pair l).2 j * C.chartDerivative2 (C.pair l).1) ∈
       (X.place l hl).reduction.W := by
     rw [map_mul]
-    exact mul_mem (hp.ratio_mem j) hIntegral42
+    exact mul_mem (hp.hCoeffIntegral4 j) hPolarMem
   intro z hz
   simp only [RationalEquationData.selectiveStack, Set.mem_insert_iff, Set.mem_union, Set.mem_iUnion] at hz
   rcases hz with rfl | ((((((((hz | hz) | hz) | hz) | hz) | hz) | hz) | hz) | ⟨i, hz⟩)
@@ -96,8 +96,8 @@ theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair
   · obtain ⟨⟨i, j⟩, rfl⟩ := hz
     rw [hb.equation2]
     exact key _ (hr.coeff_mem j i)
-  · exact h.num.finite_place_le_one he hl (hDivBound 1) z hz
-  · exact h.den.finite_place_le_one he hl (hDivBound 0) z hz
+  · exact h.num.finite_place_le_one he hl (hProdMem 1) z hz
+  · exact h.den.finite_place_le_one he hl (hProdMem 0) z hz
   · refine h.polar.finite_place_le_one he hl ?_ z hz
     rw [map_div₀]
     refine div_mem_of_valuation_eq_one _ (aeval_mem_of_coeff_mem2 hX hn) ?_
@@ -109,7 +109,7 @@ theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair
       exact mul_mem (aeval_mem_of_coeff_mem2 hX hn) (aeval_mem_of_coeff_mem2 hX hpn)
     · rw [operator_eval_eq C _ _ h.num h.den]
       simp only [map_mul, map_pow]
-      rw [hr.hValOne14, hp.hReductionOne, hp.valuation_differential_eq_exp_divisor]
+      rw [hr.hValOne14, hp.hReductionOne, hp.hValOne32]
       simp
   · obtain ⟨i, rfl⟩ := hz
     exact key _ (hn i)
@@ -130,11 +130,11 @@ theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair
     exact key _ (hpn i)
   · obtain ⟨⟨j, k⟩, rfl⟩ := hz
     rw [hb.equation2]
-    have hReductionBound := C.mod_by_monic_represents_eval (C.pair l).1 (b.chartNumerator (C.pair l).1 (s.basis i))
-    refine key _ ((hr.exists_tangentFrame_of_chart_finrank.integral_section_iff_coeffs_integral X.transcendental (X.place l hl).isPrimitive
-      hr.isPrimitive (y := C.chartDerivative2 (C.pair l).1 ^ (i.1.1 * s.σ.chartDegree2)) ?_ (hf i).1 hReductionBound.degree_lt ?_).1 (hf i) k j)
+    have hReduce := C.mod_by_monic_represents_eval (C.pair l).1 (b.chartNumerator (C.pair l).1 (s.basis i))
+    refine key _ ((hr.reduces.integral_section_iff_coeffs_integral X.transcendental (X.place l hl).isPrimitive
+      hr.isPrimitive (y := C.chartDerivative2 (C.pair l).1 ^ (i.1.1 * s.σ.chartDegree2)) ?_ (hf i).1 hReduce.degree_lt ?_).1 (hf i) k j)
     · rw [map_pow, map_pow, hr.hValOne14, one_pow]
-    · rw [hReductionBound.eq, hb.chartNumerator]
+    · rw [hReduce.eq, hb.chartNumerator]
 
 end ChartFrameData
 

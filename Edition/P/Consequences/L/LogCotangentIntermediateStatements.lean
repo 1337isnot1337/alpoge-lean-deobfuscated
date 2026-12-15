@@ -43,7 +43,7 @@ structure ProjectiveGroupCoords {κ : Type} [Field κ] {r n : ℕ}
   Has : V → (Fin (r + 1) → κ) → Prop
   exists_point_of_equations : ∀ v, ∃ x, Has v x
   ne_zero : ∀ {v x}, Has v x → x ≠ 0
-  hasCoords_iff_importedCoordinates : ∀ {v x y}, Has v x → (Has v y ↔ ∃ c : κ, c ≠ 0 ∧ y = c • x)
+  unique10 : ∀ {v x y}, Has v x → (Has v y ↔ ∃ c : κ, c ≠ 0 ∧ y = c • x)
   ext : ∀ {v w x}, Has v x → Has w x → v = w
   complete : ∀ {v w x y}, Has v x → Has w y → ∃ j l, eval (Sum.elim x y) (law j l) ≠ 0
   sound : ∀ {v w x y}, Has v x → Has w y → ∀ j l, eval (Sum.elim x y) (law j l) ≠ 0 →

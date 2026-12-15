@@ -59,12 +59,12 @@ lemma HasQExpansion.summable_norm_coeff_mul_q_param_pow {h : ℝ} (hh : 0 < h) {
     congr 1
     simp [τ']
     ring
-  have hRealization : ∀ᶠ m in Filter.atTop, ‖c.coeff m * Periodic.qParam h τ' ^ m‖ < 1 := by
+  have hEventuallyLt : ∀ᶠ m in Filter.atTop, ‖c.coeff m * Periodic.qParam h τ' ^ m‖ < 1 := by
     have := (hf τ').summable.tendsto_atTop_zero.norm
     simpa using this.eventually (gt_mem_nhds (show ‖(0 : ℂ)‖ < 1 by simp))
   refine Summable.of_norm_bounded_eventually_nat (g := fun m : ℕ => r ^ m)
     (summable_geometric_of_lt_one (norm_nonneg _) hr1) ?_
-  filter_upwards [hRealization] with m hm
+  filter_upwards [hEventuallyLt] with m hm
   have e : ‖c.coeff m * Periodic.qParam h τ ^ m‖ =
       ‖c.coeff m * Periodic.qParam h τ' ^ m‖ * r ^ m := by
     simp only [norm_mul, norm_pow, hsq, ← hr]

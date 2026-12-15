@@ -38,8 +38,8 @@ theorem fixed_dim_compat_of_smooth_compat
 theorem exists_fixed_dim_of_smooth_resolution
     (h : ExistsSmoothFunctorialResolution.{u}) :
     existsFunctorialResolution.{u} := by
-  obtain ⟨R, hres, hOff2, hField⟩ := h
-  exact ⟨R, hres, fixed_dim_compat_of_smooth_compat hOff2, hField⟩
+  obtain ⟨R, hres, hSmoothCompat, hField⟩ := h
+  exact ⟨R, hres, fixed_dim_compat_of_smooth_compat hSmoothCompat, hField⟩
 
 end SchemeGeometry
 

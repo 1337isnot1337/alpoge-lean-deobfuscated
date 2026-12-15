@@ -16,49 +16,25 @@ theorem prime_selection_to_height_reduction : PrimeSelectionToHeightReduction :=
   intro hc B hB d t
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · exact bound_of_zero _ _
-  refine exists_pow_eval_lower_bound F.auxParamThreshold F.factorization_statement2 A.null_membership_statement
-      LocalCertificateExistence.mul_integer_log_height_zero_le2 _ _ d t _ _ hd (hc (certificateScaleIndex
-      LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) ?_
-  obtain ⟨h1, h2, h3, h4⟩ := encode_lower_bounds2 LocalCertificateExistence.mul_integer_log_height_zero_le2
-      (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)
-      (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex
-      LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
+  refine exists_pow_eval_lower_bound F.auxParamThreshold F.factorization_statement2 A.null_membership_statement LocalCertificateExistence.mul_integer_log_height_zero_le2 _ _ d t _ _ hd (hc (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) ?_
+  obtain ⟨h1, h2, h3, h4⟩ := encode_lower_bounds2 LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
     (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) hd (two_le_deg_param d t)
   have hcard : Fintype.card (AuxVar2 (exponentR d t)) = 17 + 3 * exponentR d t ^ 2 := by simp; ring
   have hmul : ∀ c : ℕ, c ≤ 17 → c * d ≤ rectangleParameter d t := fun c hc =>
     le_trans (Nat.mul_le_mul_right d (le_trans hc (Nat.le_add_right 17 _))) (le_max_left _ _)
-  show NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (LocalCertificateExistence.basePowerFourBound
-      (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) + 1) (d + 1)
-    (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2
-        (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)
-        (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex
-        LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound
-        (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)))
-    (B (rectangleParameter d t) (importedBlockSize (requiredDegree d
-        (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex
-        LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound
-        (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
+  show NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) + 1) (d + 1)
+    (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)))
+    (B (rectangleParameter d t) (importedBlockSize (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
       (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)))))
-    ((B (rectangleParameter d t) (importedBlockSize (requiredDegree d
-        (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex
-        LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound
-        (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
+    ((B (rectangleParameter d t) (importedBlockSize (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))
       (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)))) + 1) *
-      importedBlockSize (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2
-          (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)
-          (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex
-          LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound
-          (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))))
-  generalize requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2
-      (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)
-      (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex
-      LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound
-      (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) = k
+      importedBlockSize (requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t))))
+  generalize requiredDegree d (exponentR d t) LocalCertificateExistence.mul_integer_log_height_zero_le2 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) (certificateSizeBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t)) = k
     at h1 h2 h3 h4 ⊢
   have hs := number_field_vanishing_reduction.1 k
-  have hKLe : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
+  have hkLe : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
   have hle : rectangleParameter d t ≤ importedBlockSize k := by
-    refine max_le ?_ (h4.trans hKLe)
+    refine max_le ?_ (h4.trans hkLe)
     rw [← hcard]
     calc Fintype.card (AuxVar2 (exponentR d t)) * d ≤ k * k := Nat.mul_le_mul h1 (by omega)
       _ = k ^ 2 := (sq k).symm

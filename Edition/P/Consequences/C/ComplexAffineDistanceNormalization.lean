@@ -69,55 +69,55 @@ theorem derive_affine_distance_bound : ComplexDistanceNormalization := by
   have hc : c ≠ 0 := inv_ne_zero hd
   have hct : ‖c‖ * t = 1 := by
     rw [← hdt, dist_comm, dist_eq, hcDef, norm_inv, inv_mul_cancel₀ (norm_ne_zero_iff.2 hd)]
-  have hComparison5 : ‖c‖ = (t : ℝ)⁻¹ := eq_inv_of_mul_eq_one_left hct
+  have hcNorm : ‖c‖ = (t : ℝ)⁻¹ := eq_inv_of_mul_eq_one_left hct
   set σ : ℂ → ℂ := fun z ↦ c * z + -(c * p 0) with hσ
-  have hSigmaEq (z w : ℂ) : dist (σ z) (σ w) = ‖c‖ * dist z w := dist_affine_eq_norm_mul c _ z w
-  have hInjective20 : σ.Injective := fun z w h ↦ mul_left_cancel₀ hc (add_right_cancel h)
+  have hDist (z w : ℂ) : dist (σ z) (σ w) = ‖c‖ * dist z w := dist_affine_eq_norm_mul c _ z w
+  have hInj : σ.Injective := fun z w h ↦ mul_left_cancel₀ hc (add_right_cancel h)
   have down {k : ℕ} {z w : ℂ} (h : BoundedRationalDistance k z w) : BoundedRationalDistance (k * g) (σ z) (σ w) := by
-    obtain ⟨s, hs, hs2⟩ := h
+    obtain ⟨s, hs, hsSpec9⟩ := h
     refine ⟨s / t, hs.div3 ht, ?_⟩
-    rw [hSigmaEq, hs2, hComparison5]
+    rw [hDist, hsSpec9, hcNorm]
     push_cast
     ring
   have up {k : ℕ} {z w : ℂ} (h : BoundedRationalDistance k (σ z) (σ w)) : BoundedRationalDistance (g * k) z w := by
-    obtain ⟨s, hs, hs2⟩ := h
+    obtain ⟨s, hs, hsSpec9⟩ := h
     refine ⟨t * s, ht.mul hs, ?_⟩
-    rw [hSigmaEq] at hs2
+    rw [hDist] at hsSpec9
     push_cast
-    rw [← hs2, ← mul_assoc, mul_comm (t : ℝ), hct, one_mul]
+    rw [← hsSpec9, ← mul_assoc, mul_comm (t : ℝ), hct, one_mul]
   have hS' : HasRationalComplexDistances (σ '' S) := by
     rintro _ ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩
     obtain ⟨q, hq⟩ := hS z hz w hw
     refine ⟨q / t, ?_⟩
-    rw [← dist_eq, hSigmaEq, dist_eq, hq, hComparison5]
+    rw [← dist_eq, hDist, dist_eq, hq, hcNorm]
     push_cast
     ring
   have hB' : BoundedPointConfiguration (g * g) (σ '' S) (σ ∘ p) :=
-    ⟨hInjective20.comp hinj, fun i ↦ ⟨p i, hpS i, rfl⟩, fun i j ↦ down (hpd i j)⟩
+    ⟨hInj.comp hinj, fun i ↦ ⟨p i, hpS i, rfl⟩, fun i j ↦ down (hpd i j)⟩
   have h₀ : (σ ∘ p) 0 = 0 := add_neg_cancel _
   have h₁ : (σ ∘ p) 1 = 1 := by
     change c * p 1 + -(c * p 0) = 1
     rw [← mul_neg, ← mul_add, ← sub_eq_add_neg, hcDef, inv_mul_cancel₀ hd]
   have h₂ : ((σ ∘ p) 2).im ≠ 0 := by
-    intro hMapAux4
+    intro hColl
     refine hcol ((collinear_iff_of_mem (Set.mem_insert _ _)).2 ⟨p 1 - p 0, ?_⟩)
-    have hVal2 : (σ ∘ p) 2 = c * (p 2 - p 0) := by
+    have hSigmaP2 : (σ ∘ p) 2 = c * (p 2 - p 0) := by
       change c * p 2 + -(c * p 0) = _
       ring
-    have hTailBound : (((σ ∘ p) 2).re : ℂ) = c * (p 2 - p 0) := by
-      rw [← hVal2]
-      exact Complex.ext (by simp) (by simpa using hMapAux4.symm)
+    have hSigmaP2Re : (((σ ∘ p) 2).re : ℂ) = c * (p 2 - p 0) := by
+      rw [← hSigmaP2]
+      exact Complex.ext (by simp) (by simpa using hColl.symm)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
     refine ⟨⟨0, by simp⟩, ⟨1, by simp⟩, ⟨((σ ∘ p) 2).re, ?_⟩⟩
-    rw [vadd_eq_add, Complex.real_smul, hTailBound, hcDef]
+    rw [vadd_eq_add, Complex.real_smul, hSigmaP2Re, hcDef]
     field_simp
     ring
   have back {T U : Set ℂ} (hU : BoundedDistancesTo (G (g * g)) U (σ ∘ p)) (hTU : ∀ z ∈ T, σ z ∈ U) :
       BoundedDistancesTo (G' g) T p :=
     fun z hz i ↦ (up (hU _ (hTU z hz) i)).mono (mul_growth_sq_le_lift hL g)
-  obtain hApproxDist | ⟨Γ, hΓ, ⟨e, he⟩, hApproxDist⟩ := hN (g * g) (σ '' S) (σ ∘ p) hS' hB' h₀ h₁ h₂
-  · exact Or.inl (back hApproxDist fun z hz ↦ ⟨z, hz, rfl⟩)
+  obtain hCase | ⟨Γ, hΓ, ⟨e, he⟩, hCase⟩ := hN (g * g) (σ '' S) (σ ∘ p) hS' hB' h₀ h₁ h₂
+  · exact Or.inl (back hCase fun z hz ↦ ⟨z, hz, rfl⟩)
   · exact Or.inr ⟨σ ⁻¹' Γ, hΓ.preimage_affine hc _, ⟨e, he⟩,
-      back hApproxDist fun z hz ↦ ⟨⟨z, hz.1, rfl⟩, hz.2⟩⟩
+      back hCase fun z hz ↦ ⟨⟨z, hz.1, rfl⟩, hz.2⟩⟩
 
 end ArithmeticResults.HomogeneousMap

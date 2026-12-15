@@ -62,25 +62,25 @@ private lemma coordinateDerivation_mem (hq : ∀ j, IsGoodPoint 𝓑 y H (q j)) 
   have hmem : ∀ j b, P.x (.inl j) (𝓑.s b) ∈ z.A ∧
       z.val (P.x (.inl j) (𝓑.s b)) = residueValue (q j) (𝓑.s b) :=
     fun j b => hz.mem (.inl j) _ (basis_function_mem_point (hq j) b)
-  let MeasureStatement : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨_, (hmem j b).1⟩
-  have hM : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = z.A.subtype.mapMatrix MeasureStatement := by
+  let coordMatrix : Matrix 𝓑.Index2 𝓑.Index2 z.A := Matrix.of fun j b => ⟨_, (hmem j b).1⟩
+  have hM : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = z.A.subtype.mapMatrix coordMatrix := by
     ext j b
     rfl
-  have hDetAux4 : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det = (MeasureStatement.det : P.L) := by
+  have hDetEqMinor : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det = (coordMatrix.det : P.L) := by
     rw [hM, ← RingHom.map_det]
     rfl
-  have hVal2 : z.val (MeasureStatement.det : P.L) ≠ 0 := by
+  have hDetValNeZero : z.val (coordMatrix.det : P.L) ≠ 0 := by
     rw [val_eq_phi_of_mem, RingHom.map_det]
     convert hn.2.2 using 2
     ext j b
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, MeasureStatement]
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, coordMatrix]
     rw [← val_eq_phi_of_mem z]
     exact (hmem j b).2
-  have hinv : ((MeasureStatement.det : P.L))⁻¹ ∈ z.A := hz.inv _ MeasureStatement.det.2 hVal2
+  have hinv : ((coordMatrix.det : P.L))⁻¹ ∈ z.A := hz.inv _ coordMatrix.det.2 hDetValNeZero
   have hentry : ∀ a' j, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a' j ∈ z.A := by
     intro a' j
-    rw [Matrix.inv_def, hDetAux4, Ring.inverse_eq_inv', hM, ← RingHom.map_adjugate]
-    exact mul_mem hinv (MeasureStatement.adjugate a' j).2
+    rw [Matrix.inv_def, hDetEqMinor, Ring.inverse_eq_inv', hM, ← RingHom.map_adjugate]
+    exact mul_mem hinv (coordMatrix.adjugate a' j).2
   rw [coordinateDerivation, sum_derivation_apply7]
   refine sum_mem fun j _ => ?_
   rw [Derivation.smul_apply, smul_eq_mul]
@@ -113,7 +113,7 @@ private lemma directionalDerivation_mem_regularCoefficientSubring (hq : ∀ j, I
 private lemma taylorCoeff_mem_regularCoefficientSubring (hq : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hn : IsAdmissiblePointFamily 𝓑 q)
     (hz : CompatibleSpecialization P z (Sum.elim q Empty.elim)) {f : P.L} (hf : f ∈ z.A) (m : ℕ) :
     taylorCoeff P f m ∈ regularCoefficientSubring z := by
-  have hIterate : ∀ n, (directionalDerivation P)^[n] (MvPolynomial.C f) ∈ regularCoefficientSubring z := by
+  have hIterateMem : ∀ n, (directionalDerivation P)^[n] (MvPolynomial.C f) ∈ regularCoefficientSubring z := by
     intro n
     induction n with
     | zero => exact constant_mem_regularCoefficientSubring hf
@@ -124,7 +124,7 @@ private lemma taylorCoeff_mem_regularCoefficientSubring (hq : ∀ j, IsGoodPoint
     have h := (hz.const ((m.factorial : F))⁻¹).1
     rwa [map_inv₀, map_natCast] at h
   rw [taylorCoeff, MvPolynomial.smul_eq_C_mul]
-  exact mul_mem (constant_mem_regularCoefficientSubring hfac) (hIterate m)
+  exact mul_mem (constant_mem_regularCoefficientSubring hfac) (hIterateMem m)
 
 private lemma exists_restricted_taylorHom (hq : ∀ j, IsGoodPoint 𝓑 y H (q j)) (hn : IsAdmissiblePointFamily 𝓑 q)
     (hz : CompatibleSpecialization P z (Sum.elim q Empty.elim))
@@ -154,18 +154,18 @@ end Flow
 
 theorem specialized_directional_taylor_series : SpecializedTaylorSeriesExistence := by
   intro hT F K _ _ _ _ 𝓑 y H q P z hq hn hz v
-  obtain ⟨⟨T, hCountBound, hStepAux3⟩, -⟩ := hT F K 𝓑 Empty P
-  obtain ⟨T', hT'⟩ := exists_restricted_taylorHom hq hn hz T hCountBound
+  obtain ⟨⟨T, hTestPoly, hTestSpec⟩, -⟩ := hT F K 𝓑 Empty P
+  obtain ⟨T', hT'⟩ := exists_restricted_taylorHom hq hn hz T hTestPoly
   set ev : MvPolynomial 𝓑.Index2 z.A →+* AlgebraicClosure F :=
     MvPolynomial.eval₂Hom ((algebraMap F (AlgebraicClosure F)).comp z.φ) v
   refine ⟨(PowerSeries.map ev).comp T', fun f m => ?_, fun f => ?_⟩
-  · rw [RingHom.comp_apply, PowerSeries.coeff_map, ← hCountBound, ← hT', PowerSeries.coeff_map,
+  · rw [RingHom.comp_apply, PowerSeries.coeff_map, ← hTestPoly, ← hT', PowerSeries.coeff_map,
       aeval_projectiveForm_map_subtype]
     rfl
   · have hfl : ∀ a, coordinateDerivation P a (f : P.L) ∈ z.A := fun a => coordinateDerivation_mem hq hn hz a f.2
     refine ⟨hfl, ?_⟩
     have hDerivT3 : ∀ g, PowerSeries.derivative (R := MvPolynomial 𝓑.Index2 P.L) (T g) =
-        ∑ a, PowerSeries.C (MvPolynomial.X a) * T (coordinateDerivation P a g) := hStepAux3
+        ∑ a, PowerSeries.C (MvPolynomial.X a) * T (coordinateDerivation P a g) := hTestSpec
     have hinj : Function.Injective (PowerSeries.map
         (MvPolynomial.map (σ := 𝓑.Index2) z.A.subtype)) :=
       PowerSeries.map_injective _ (MvPolynomial.map_injective _ Subtype.val_injective)

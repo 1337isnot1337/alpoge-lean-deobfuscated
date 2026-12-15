@@ -12,8 +12,7 @@ import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 noncomputable section
 namespace ArithmeticResults.Curves2.DifferentialBasisExpansions
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 section ForGenericSequence
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -29,7 +28,7 @@ structure DifferentialBasisData2 (F K : Type) [Field F] [NumberField F] [Field K
   e : Option (Fin M) → Fin M → F[X]
   indep : ∀ p : Fin M → F[X], ∑ a, aeval x (p a) * b a = 0 → ∀ a, p a = 0
   mul_eq : ∀ l l', b l * b l' = ∑ a, aeval x (T l l' a) * b a
-  deriv_eq2 : δ x = algebraMap F K ε
+  derivOne : δ x = algebraMap F K ε
   ε_eq : ε = 1 ∨ ε = -1
   frobeniusScale_ne_zero : Q ≠ 0
   evalExpand : ∀ i, aeval x Q * i.elim 1 (fun l => δ (b l)) = ∑ a, aeval x (e i a) * b a
@@ -92,12 +91,12 @@ theorem PolynomialBound2.scaled_bound_sub {p p' : F[X]} {d β K k : ℕ} {A : �
   exact_mod_cast this
 
 theorem PolynomialBound2.enlarge_degree_and_power_bound {p : F[X]} {d d' β K k e : ℕ} {A : ℝ} (hA : 1 ≤ A)
-    (hp : PolynomialBound2 d (((K * β ^ k : ℕ) : ℝ) * A) p) (hd : d ≤ d') (hke : k ≤ e)
+    (hp : PolynomialBound2 d (((K * β ^ k : ℕ) : ℝ) * A) p) (hd : d ≤ d') (hkLeE : k ≤ e)
     (hK : K ≤ 3 ^ (e - k)) (hβ : 3 ≤ β) : PolynomialBound2 d' (((β ^ e : ℕ) : ℝ) * A) p := by
   refine hp.mono hd (mul_le_mul_of_nonneg_right ?_ (by linarith))
   have h1 : K ≤ β ^ (e - k) := hK.trans (Nat.pow_le_pow_left hβ _)
   have h2 : K * β ^ k ≤ β ^ (e - k) * β ^ k := Nat.mul_le_mul_right _ h1
-  rw [← pow_add, Nat.sub_add_cancel hke] at h2
+  rw [← pow_add, Nat.sub_add_cancel hkLeE] at h2
   exact_mod_cast h2
 
 theorem PolynomialBound2.bound_mul_sign {p : F[X]} {d : ℕ} {h : ℝ} {ε : F} (hε : ε = 1 ∨ ε = -1)
@@ -166,7 +165,7 @@ theorem DifferentialBasisData2.denom_sq_mul_derivative {M n c : ℕ} {A : ℝ} (
     (σ : K) (P : Fin M → F[X]) (hσ : aeval 𝓒.x 𝓒.Q * σ = ∑ a, aeval 𝓒.x (P a) * 𝓒.b a) :
     aeval 𝓒.x (𝓒.Q * 𝓒.Q) * 𝓒.δ σ = ∑ a, aeval 𝓒.x (𝓒.derivativeNumerator2 P a) * 𝓒.b a := by
   have hd : ∀ p : F[X], 𝓒.δ (aeval 𝓒.x p) = aeval 𝓒.x (derivative p) * algebraMap F K 𝓒.ε := by
-    intro p; rw [Derivation.map_aeval, 𝓒.deriv_eq2, smul_eq_mul]
+    intro p; rw [Derivation.map_aeval, 𝓒.derivOne, smul_eq_mul]
   have he : ∀ l, aeval 𝓒.x 𝓒.Q * 𝓒.δ (𝓒.b l) = ∑ a, aeval 𝓒.x (𝓒.e (some l) a) * 𝓒.b a :=
     fun l => 𝓒.evalExpand (some l)
   have h1 := congrArg 𝓒.δ hσ
@@ -274,17 +273,16 @@ theorem DifferentialBasisData2.derivative_numerator_bound {M n c : ℕ} {A : ℝ
   have hn : n ≤ M + n + c + 2 := by omega
   have hc : c ≤ M + n + c + 2 := by omega
   have hP1 := fun a => (hP a).scaled_bound_of_base_bound hA hc
-  have hPowLe14 := 𝓒.hQBound28.scaled_bound_of_base_bound hA hc
-  have IsGoodPlace2 := hPowLe14.scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ
-  have BinaryPolynomial2 := (hP1 a).scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ
-  have hCofWeight := ((hP1 a).scaled_bound_derivative hA hn hβ).scaled_bound_mono hA le_rfl (le_refl 2) (le_refl 2) hβ
-  have totalCost := (hPowLe14.scaled_bound_derivative hA hn hβ).scaled_bound_mono hA le_rfl (le_refl 2) (le_refl 2) hβ
-  have m1 := (PolynomialBound2.scaled_bound_mul hA hn hβ IsGoodPlace2 hCofWeight).scaled_bound_mono hA (d' := 2 * n) (K' := 12) (k' := 3)
+  have hQScaled2 := 𝓒.hQBound28.scaled_bound_of_base_bound hA hc
+  have hQScaledMono := hQScaled2.scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ
+  have hPScaledMono := (hP1 a).scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ
+  have hPDerivativeScaled := ((hP1 a).scaled_bound_derivative hA hn hβ).scaled_bound_mono hA le_rfl (le_refl 2) (le_refl 2) hβ
+  have hQDerivativeScaled := (hQScaled2.scaled_bound_derivative hA hn hβ).scaled_bound_mono hA le_rfl (le_refl 2) (le_refl 2) hβ
+  have m1 := (PolynomialBound2.scaled_bound_mul hA hn hβ hQScaledMono hPDerivativeScaled).scaled_bound_mono hA (d' := 2 * n) (K' := 12) (k' := 3)
     (by omega) (by norm_num) (by norm_num) hβ
-  have rho_inv_mul_rho := (PolynomialBound2.scaled_bound_mul hA hn hβ totalCost BinaryPolynomial2).scaled_bound_mono hA (d' :=
-      2 * n) (K' := 12) (k' := 3)
+  have hProductScaled := (PolynomialBound2.scaled_bound_mul hA hn hβ hQDerivativeScaled hPScaledMono).scaled_bound_mono hA (d' := 2 * n) (K' := 12) (k' := 3)
     (by omega) (by norm_num) (by norm_num) hβ
-  have A1 := PolynomialBound2.bound_mul_sign 𝓒.ε_eq (PolynomialBound2.scaled_bound_sub hA hβ m1 rho_inv_mul_rho)
+  have A1 := PolynomialBound2.bound_mul_sign 𝓒.ε_eq (PolynomialBound2.scaled_bound_sub hA hβ m1 hProductScaled)
   have A2 := (PolynomialBound2.scaled_bound_finset_sum (β := M + n + c + 2) Finset.univ
     (fun l => P l * 𝓒.e (some l) a) hA (by simp; omega) hβ
     (fun l _ => PolynomialBound2.scaled_bound_mul hA hn hβ (hP1 l)
@@ -334,9 +332,9 @@ theorem single_factor_system_size_bounds {M n β : ℕ} (hM : M + 1 ≤ β) (hn 
       M * (3 * (2 * n) + 1) + M * (M + 1) * (2 * (2 * n) + 1) + 2 ≤ β ^ 20 + 2 ∧
       β ^ 6 ≤ β ^ 20 := by
   have hβ : 1 ≤ β := by omega
-  have hNumericalBound : 32 ≤ β ^ 17 := le_trans (by norm_num) (Nat.pow_le_pow_left hThreeLe 17)
+  have hThirtyTwoLeBetaPow : 32 ≤ β ^ 17 := le_trans (by norm_num) (Nat.pow_le_pow_left hThreeLe 17)
   have hDataZ : 32 * β ^ 3 ≤ β ^ 20 := by
-    have := Nat.mul_le_mul_right (β ^ 3) hNumericalBound
+    have := Nat.mul_le_mul_right (β ^ 3) hThirtyTwoLeBetaPow
     rwa [← pow_add] at this
   have hb1 : β ≤ β ^ 3 := by
     calc β = β ^ 1 := (pow_one _).symm
@@ -356,9 +354,9 @@ theorem triple_factor_system_size_bounds {M n β : ℕ} (hM : M + 1 ≤ β) (hn 
       M * (3 * (6 * n) + 1) + M * ((M + 1) * ((M + 1) * (M + 1))) * (2 * (6 * n) + 1) + 2 ≤
         β ^ 20 + 2 ∧ β ^ 15 ≤ β ^ 20 := by
   have hβ : 1 ≤ β := by omega
-  have hPowLe2 : 32 ≤ β ^ 15 := le_trans (by norm_num) (Nat.pow_le_pow_left hThreeLe 15)
+  have hPowBound43 : 32 ≤ β ^ 15 := le_trans (by norm_num) (Nat.pow_le_pow_left hThreeLe 15)
   have hDataZ : 32 * β ^ 5 ≤ β ^ 20 := by
-    have := Nat.mul_le_mul_right (β ^ 5) hPowLe2
+    have := Nat.mul_le_mul_right (β ^ 5) hPowBound43
     rwa [← pow_add] at this
   have hb1 : β ≤ β ^ 5 := by
     calc β = β ^ 1 := (pow_one _).symm
@@ -378,31 +376,29 @@ theorem triple_factor_system_size_bounds {M n β : ℕ} (hM : M + 1 ≤ β) (hn 
 theorem DifferentialBasisData2.bounded_expansion_of_exists (hS : LinearSystemSolutionHeightBound) {M n c : ℕ} {A : ℝ}
     (𝓒 : DifferentialBasisData2 F K M n c A) (hA : 1 ≤ A) (hM : 0 < M) (σ : K) (hSigma2 : Fin M → F[X])
     (hfσ : aeval 𝓒.x 𝓒.Q * σ = ∑ a, aeval 𝓒.x (hSigma2 a) * 𝓒.b a)
-    (hAtomCount2 : ∀ a, PolynomialBound2 n (c * A) (hSigma2 a)) (hex : ∃ n' h', BoundedBasisExpansion F 𝓒.x 𝓒.b n' h' 𝓒.v σ) :
+    (hSigmaBound7 : ∀ a, PolynomialBound2 n (c * A) (hSigma2 a)) (hex : ∃ n' h', BoundedBasisExpansion F 𝓒.x 𝓒.b n' h' 𝓒.v σ) :
     BoundedBasisExpansion F 𝓒.x 𝓒.b (expansionDegreeBound M n c)
       ((((expansionDegreeBound M n c + 2) ^ (expansionDegreeBound M n c + 2) : ℕ) : ℝ) *
         (1 + expansionDegreeBound M n c * A)) 𝓒.v σ := by
   have hThreeLe : 3 ≤ M + n + c + 2 := by omega
   have hc : c ≤ M + n + c + 2 := by omega
   obtain ⟨n', h', C', -, hfC⟩ := hex
-  have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM 𝓒.v none rfl σ 𝓒.Q 𝓒.frobeniusScale_ne_zero
-      𝓒.basisProductCoords hSigma2 (2 * n)
+  have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM 𝓒.v none rfl σ 𝓒.Q 𝓒.frobeniusScale_ne_zero 𝓒.basisProductCoords hSigma2 (2 * n)
     ((M + n + c + 2) ^ 6) A hA
     ((𝓒.hQBound28.scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe)
     (fun i l a => (𝓒.basis_mul_v_coeff_bound hA i l a).enlarge_degree_and_power_bound hA le_rfl (by norm_num) (by norm_num) hThreeLe)
-    (fun a => ((hAtomCount2 a).scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega)
-        (by norm_num) (by norm_num) hThreeLe)
+    (fun a => ((hSigmaBound7 a).scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe)
     𝓒.denom_mul_basis_mul_v hfσ ⟨C', hfC⟩
-  obtain ⟨hd, hs, h6⟩ := single_factor_system_size_bounds (M := M) (n := n) (β := M + n + c + 2) (by omega) (by omega)
+  obtain ⟨hd, hs, hBetaBound⟩ := single_factor_system_size_bounds (M := M) (n := n) (β := M + n + c + 2) (by omega) (by omega)
     hThreeLe
-  refine hgl.mono hd (linear_system_height_bound_mono hA ?_ h6)
+  refine hgl.mono hd (linear_system_height_bound_mono hA ?_ hBetaBound)
   simpa only [Fintype.card_option, Fintype.card_fin, expansionDegreeBound] using hs
 
 theorem DifferentialBasisData2.bounded_wronskian_expansion_of_exists (hS : LinearSystemSolutionHeightBound) {M n c : ℕ} {A : ℝ}
     (𝓒 : DifferentialBasisData2 F K M n c A) (hA : 1 ≤ A) (hM : 0 < M) (σ σ' : K) (hSigma2 sigmaPrimeCoeffs : Fin M → F[X])
     (hfσ : aeval 𝓒.x 𝓒.Q * σ = ∑ a, aeval 𝓒.x (hSigma2 a) * 𝓒.b a)
     (hSigmaPrimeRepr : aeval 𝓒.x 𝓒.Q * σ' = ∑ a, aeval 𝓒.x (sigmaPrimeCoeffs a) * 𝓒.b a)
-    (hAtomCount2 : ∀ a, PolynomialBound2 n (c * A) (hSigma2 a)) (hsz' : ∀ a, PolynomialBound2 n (c * A) (sigmaPrimeCoeffs a))
+    (hSigmaBound7 : ∀ a, PolynomialBound2 n (c * A) (hSigma2 a)) (hsz' : ∀ a, PolynomialBound2 n (c * A) (sigmaPrimeCoeffs a))
     (hex : ∃ n' h', BoundedBasisExpansion F 𝓒.x 𝓒.b n' h' (tripleProduct 𝓒.v) (σ * 𝓒.δ σ' - σ' * 𝓒.δ σ)) :
     BoundedBasisExpansion F 𝓒.x 𝓒.b (expansionDegreeBound M n c)
       ((((expansionDegreeBound M n c + 2) ^ (expansionDegreeBound M n c + 2) : ℕ) : ℝ) *
@@ -412,29 +408,27 @@ theorem DifferentialBasisData2.bounded_wronskian_expansion_of_exists (hS : Linea
   have hn : n ≤ M + n + c + 2 := by omega
   have hc : c ≤ M + n + c + 2 := by omega
   obtain ⟨n', h', C', -, hfC⟩ := hex
-  have hFirstProduct := 𝓒.hQBound28.scaled_bound_of_base_bound hA hc
-  have hSecondProduct := (PolynomialBound2.scaled_bound_mul hA hn hβ hFirstProduct hFirstProduct).scaled_bound_mono hA (d' :=
-      2 * n) (K' := 9) (k' := 2)
+  have hQScaled := 𝓒.hQBound28.scaled_bound_of_base_bound hA hc
+  have hQSqScaled := (PolynomialBound2.scaled_bound_mul hA hn hβ hQScaled hQScaled).scaled_bound_mono hA (d' := 2 * n) (K' := 9) (k' := 2)
     (by omega) (by norm_num) (by norm_num) hβ
-  have hDeltaLe4 := PolynomialBound2.scaled_bound_mul hA hn hβ hSecondProduct
-    (hFirstProduct.scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ)
-  have hEThree : ∀ i l a, PolynomialBound2 (6 * n) ((((M + n + c + 2) ^ 15 : ℕ) : ℝ) * A) (𝓒.tripleProductCoords i l a) := by
+  have hQCubeScaled := PolynomialBound2.scaled_bound_mul hA hn hβ hQSqScaled
+    (hQScaled.scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ)
+  have hFamilyPolyBound : ∀ i l a, PolynomialBound2 (6 * n) ((((M + n + c + 2) ^ 15 : ℕ) : ℝ) * A) (𝓒.tripleProductCoords i l a) := by
     intro i l a
     have s2 := 𝓒.expansion_mul_v_coeff_bound hA (le_refl 3) (fun a => 𝓒.basis_mul_v_coeff_bound hA i.1 l a) i.2.1
-    have hSumEstimate3 := 𝓒.expansion_mul_v_coeff_bound hA (by norm_num) s2 i.2.2 a
-    exact hSumEstimate3.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe
+    have hTableBound := 𝓒.expansion_mul_v_coeff_bound hA (by norm_num) s2 i.2.2 a
+    exact hTableBound.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe
   have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM (tripleProduct 𝓒.v) (none, none, none)
     (by simp [tripleProduct, DifferentialBasisData2.v]) (σ * 𝓒.δ σ' - σ' * 𝓒.δ σ) (𝓒.Q * 𝓒.Q * 𝓒.Q)
-    (mul_ne_zero (mul_ne_zero 𝓒.frobeniusScale_ne_zero 𝓒.frobeniusScale_ne_zero) 𝓒.frobeniusScale_ne_zero)
-        𝓒.tripleProductCoords (𝓒.wronskianNumerator hSigma2 sigmaPrimeCoeffs) (6 * n)
+    (mul_ne_zero (mul_ne_zero 𝓒.frobeniusScale_ne_zero 𝓒.frobeniusScale_ne_zero) 𝓒.frobeniusScale_ne_zero) 𝓒.tripleProductCoords (𝓒.wronskianNumerator hSigma2 sigmaPrimeCoeffs) (6 * n)
     ((M + n + c + 2) ^ 15) A hA
-    (hDeltaLe4.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe) hEThree
-    (fun a => (𝓒.wronskian_numerator_bound hA hAtomCount2 hsz' a).enlarge_degree_and_power_bound hA (by omega) (by norm_num)
+    (hQCubeScaled.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe) hFamilyPolyBound
+    (fun a => (𝓒.wronskian_numerator_bound hA hSigmaBound7 hsz' a).enlarge_degree_and_power_bound hA (by omega) (by norm_num)
       (by norm_num) hThreeLe)
     𝓒.denom_cube_mul_basis_mul_triple (𝓒.denom_cube_mul_wronskian σ σ' hSigma2 sigmaPrimeCoeffs hfσ hSigmaPrimeRepr) ⟨C', hfC⟩
-  obtain ⟨hd, hs, hPowLe2⟩ := triple_factor_system_size_bounds (M := M) (n := n) (β := M + n + c + 2) (by omega)
+  obtain ⟨hd, hs, hPowBound43⟩ := triple_factor_system_size_bounds (M := M) (n := n) (β := M + n + c + 2) (by omega)
     (by omega) hThreeLe
-  refine hgl.mono hd (linear_system_height_bound_mono hA ?_ hPowLe2)
+  refine hgl.mono hd (linear_system_height_bound_mono hA ?_ hPowBound43)
   simpa only [Fintype.card_prod, Fintype.card_option, Fintype.card_fin, expansionDegreeBound] using hs
 
 end ForGenericSequence

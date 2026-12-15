@@ -1,0 +1,31 @@
+/- Reading edition
+Assembles the bundled rational places fact structure from a long list of previously
+established component results about places, heights, fibres, uniformizers and sum
+formulas.
+-/
+
+import P.SurfaceInequalities.R.RationalPlacesFactsAssembly
+import P.SurfaceInequalities.I.IntegralApproximationFromSmallBasis
+import P.SurfaceInequalities.S.SubfieldEmbeddingDescent
+import P.SurfaceInequalities.D.DifferentIdealCorrectionSum
+import P.SurfaceInequalities.P.PlaceExtensionsToAlgebraicClosure
+import P.SurfaceInequalities.F.FinitePlaceFibreDecomposition
+import P.SurfaceInequalities.L.LocalizedFinitePlaceFlatness
+import P.SurfaceInequalities.N.NormalizedHeightMonotonicity
+import P.SurfaceInequalities.H.HeightInvarianceUnderExtension
+import P.SurfaceInequalities.H.HeightSumFormulaFromMatch
+import P.SurfaceInequalities.I.InfinitePlaceSumFormula
+import P.SurfaceInequalities.S.SimultaneousApproximationWithHeight
+import P.SurfaceInequalities.P.PlaceEmbeddingFacts
+import P.SurfaceInequalities.P.PrimeUniformizerExistence
+import P.SurfaceInequalities.N.NonarchimedeanPrimeRestriction
+import P.SurfaceInequalities.R.RootOfNonarchimedeanAbsValue
+import P.SurfaceInequalities.S.SmallPrimitiveIntegerBasis
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.TangentFrame
+
+theorem place_properties : PlaceProperties :=
+  rational_places_facts_of_components place_extension_fact_holds restriction_place_holds finite_place_normalization plain_facts_hold infinite_place_sum_holds finite_fibre_fact_holds below_from_sum_formulas_holds height_match_holds sum_formula_from_height_holds
+    monotonicity_from_plain_facts_holds uniformizer_fact_holds correction_sum_holds small_basis_fact_holds approximation_from_small_basis_holds simultaneous_approximation_holds localized_flat_fact
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.TangentFrame

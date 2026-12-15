@@ -71,16 +71,16 @@ theorem exists_integral_basis3 {L σ : Type} [Field L] {m : ℕ} (O : ValuationS
     rw [coeff_sum]
     simpa [coeff_smul] using hu β)
   obtain ⟨_, ⟨α, rfl⟩, hmax⟩ := Set.exists_max_image _ O.valuation hfin ⟨_, α₀, rfl⟩
-  have hMaximal : ∀ α', O.valuation (D α') ≤ O.valuation (D α) := fun α' => by
+  have hValMax : ∀ α', O.valuation (D α') ≤ O.valuation (D α) := fun α' => by
     rw [hD, hD]
     exact hmax _ ⟨α', rfl⟩
   have hNonzero : D α ≠ 0 := fun h => h₀ (by
-    have h1 := hMaximal α₀
+    have h1 := hValMax α₀
     rw [h, map_zero, le_zero_iff, hD] at h1
     exact (map_eq_zero _).1 h1)
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin m) (Fin m) L, M = Matrix.of fun j l => (G j).coeff (α l) := ⟨_, rfl⟩
-  have hDEq : M.det = D α := by rw [hD, hM]
-  have hu : IsUnit M.det := isUnit_iff_ne_zero.2 (hDEq ▸ hNonzero)
+  have hDetEq : M.det = D α := by rw [hD, hM]
+  have hu : IsUnit M.det := isUnit_iff_ne_zero.2 (hDetEq ▸ hNonzero)
   have hint : ∀ l β, (∑ i, M⁻¹ l i • G i).coeff β ∈ O := fun l β => by
     have h1 := congrFun (Matrix.det_smul_inv_mulVec_eq_cramer M (fun i => (G i).coeff β) hu) l
     have h2 : M.cramer (fun i => (G i).coeff β) l = D (Function.update α l β) := by
@@ -93,10 +93,10 @@ theorem exists_integral_basis3 {L σ : Type} [Field L] {m : ℕ} (O : ValuationS
         simp
       · simp [hk, hM]
     have h3 : (∑ i, M⁻¹ l i • G i).coeff β = D (Function.update α l β) / D α := by
-      rw [eq_div_iff hNonzero, ← h2, ← h1, coeff_sum, mul_comm, ← hDEq]
+      rw [eq_div_iff hNonzero, ← h2, ← h1, coeff_sum, mul_comm, ← hDetEq]
       simp [Matrix.mulVec, dotProduct, coeff_smul]
     rw [h3, ← O.valuation_le_one_iff, map_div₀]
-    exact div_le_one_of_le₀ (hMaximal _) zero_le'
+    exact div_le_one_of_le₀ (hValMax _) zero_le'
   have hlift : ∀ l, ∃ g : MvPolynomial σ O, map O.subtype g = ∑ i, M⁻¹ l i • G i := fun l =>
     mem_range_map_iff_coeffs_subset.2 fun x hx => by
       obtain ⟨β, -, rfl⟩ := mem_coeffs_iff.1 hx

@@ -59,33 +59,33 @@ private theorem moebius_sieve_detects_primitive {A B : ℤ} {X : ℝ} {M : ℕ} 
     apply hD
     simp_all [discriminantForm]
   obtain ⟨e, he, hdvd⟩ := exists_dvd_iff_pow_dvd hg (k := 12) (by norm_num)
-  have hNondeg : ∀ d : ℕ, ((d : ℤ) ^ 4 ∣ A ∧ (d : ℤ) ^ 6 ∣ B) ↔ d ∣ e :=
+  have hDvdIff : ∀ d : ℕ, ((d : ℤ) ^ 4 ∣ A ∧ (d : ℤ) ^ 6 ∣ B) ↔ d ∣ e :=
     fun d ↦ (pow_dvd_iff_gcd d A B).trans (hdvd d)
-  have hEq3 : (g : ℤ) ∣ discriminantForm A B := by
+  have hGDvdDisc : (g : ℤ) ∣ discriminantForm A B := by
     have hA : (g : ℤ) ∣ A ^ 3 := Int.natCast_dvd.mpr (by simpa using Nat.gcd_dvd_left _ _)
     have hB : (g : ℤ) ∣ B ^ 2 := Int.natCast_dvd.mpr (by simpa using Nat.gcd_dvd_right _ _)
     exact dvd_add (hA.mul_left 4) (hB.mul_left 27)
   have hle : ∀ d, d ∣ e → d ≤ M := fun d hd ↦ by
     have h1 : d ^ 12 ≤ (discriminantForm A B).natAbs :=
       Nat.le_of_dvd (Int.natAbs_pos.mpr hD)
-        (((hdvd d).mpr hd).trans (Int.natCast_dvd.mp hEq3))
-    have hFirst : (d : ℤ) ^ 12 ≤ |discriminantForm A B| := by
+        (((hdvd d).mpr hd).trans (Int.natCast_dvd.mp hGDvdDisc))
+    have hDPowLe : (d : ℤ) ^ 12 ≤ |discriminantForm A B| := by
       rw [← Int.natCast_natAbs]
       exact_mod_cast h1
     have h2 : (d : ℝ) ^ 12 < ((M : ℝ) + 1) ^ 12 :=
-      lt_of_le_of_lt (by exact_mod_cast hFirst) (hX.trans_lt hM)
+      lt_of_le_of_lt (by exact_mod_cast hDPowLe) (hX.trans_lt hM)
     have h3 : (d : ℝ) < M + 1 := lt_of_pow_lt_pow_left₀ 12 (by positivity) h2
     exact Nat.lt_succ_iff.mp (by exact_mod_cast h3)
-  have hFilter3 : (Finset.Icc 1 M).filter (fun d : ℕ ↦ (d : ℤ) ^ 4 ∣ A ∧ (d : ℤ) ^ 6 ∣ B) =
+  have hFilterEq : (Finset.Icc 1 M).filter (fun d : ℕ ↦ (d : ℤ) ^ 4 ∣ A ∧ (d : ℤ) ^ 6 ∣ B) =
       e.divisors := by
     ext d
-    simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors, hNondeg]
+    simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors, hDvdIff]
     refine ⟨fun h ↦ ⟨h.2, he⟩, fun h ↦ ⟨⟨Nat.pos_of_dvd_of_pos h.1 (Nat.pos_of_ne_zero he),
       hle d h.1⟩, h.1⟩⟩
-  have hReductionBound : IsMinimalPair A B ↔ e = 1 := by
-    simp only [IsMinimalPair, hNondeg, Nat.eq_one_iff_not_exists_prime_dvd]
-  rw [← Finset.sum_filter, hFilter3, sum_moebius_divisors]
-  exact if_congr hReductionBound.symm rfl rfl
+  have hPrimitiveIff : IsMinimalPair A B ↔ e = 1 := by
+    simp only [IsMinimalPair, hDvdIff, Nat.eq_one_iff_not_exists_prime_dvd]
+  rw [← Finset.sum_filter, hFilterEq, sum_moebius_divisors]
+  exact if_congr hPrimitiveIff.symm rfl rfl
 
 private theorem abs_eq_sign_mul {σ D : ℤ} (hσ : σ = 1 ∨ σ = -1) (h : 0 < σ * D) :
     |D| = σ * D := by
@@ -99,8 +99,8 @@ private theorem curveBox_finite {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) (X Z : ℝ
     (truncatedDiscriminantLattice σ X Z).Finite := by
   set N : ℤ := ⌈X + 4 * Z⌉
   refine ((Set.finite_Icc (-N) N).prod (Set.finite_Icc (-N) N)).subset ?_
-  rintro ⟨A, B⟩ ⟨hpos, hX, hDataZ⟩
-  simp only at hpos hX hDataZ
+  rintro ⟨A, B⟩ ⟨hpos, hX, hBound⟩
+  simp only at hpos hX hBound
   have habs := abs_eq_sign_mul hσ hpos
   have hA : |A| ≤ |A| ^ 3 := by
     rcases eq_or_ne A 0 with rfl | h
@@ -117,7 +117,7 @@ private theorem curveBox_finite {σ : ℤ} (hσ : σ = 1 ∨ σ = -1) (X Z : ℝ
     linarith
   have hB' : ((|B| : ℤ) : ℝ) ≤ X + 4 * Z := by
     have : ((|B| : ℤ) : ℝ) ≤ ((σ * discriminantForm A B + 4 * |A| ^ 3 : ℤ) : ℝ) := by exact_mod_cast hB
-    push_cast at this hX hDataZ ⊢
+    push_cast at this hX hBound ⊢
     linarith
   exact ⟨abs_le.mp (Int.cast_le.mp (hA'.trans (Int.le_ceil _))),
     abs_le.mp (Int.cast_le.mp (hB'.trans (Int.le_ceil _)))⟩
@@ -126,13 +126,13 @@ private theorem image_scale_eq_divisible (σ : ℤ) (X Z : ℝ) {d : ℕ} (hd : 
     (fun q : ℤ × ℤ ↦ ((d : ℤ) ^ 4 * q.1, (d : ℤ) ^ 6 * q.2)) ''
         truncatedDiscriminantLattice σ (X / (d : ℝ) ^ 12) (Z / (d : ℝ) ^ 12) =
       {q | q ∈ truncatedDiscriminantLattice σ X Z ∧ (d : ℤ) ^ 4 ∣ q.1 ∧ (d : ℤ) ^ 6 ∣ q.2} := by
-  have hTwelve : (0 : ℝ) < (d : ℝ) ^ 12 := by positivity
+  have hDPowPos : (0 : ℝ) < (d : ℝ) ^ 12 := by positivity
   have hdisc : ∀ a b : ℤ, discriminantForm ((d : ℤ) ^ 4 * a) ((d : ℤ) ^ 6 * b) =
       (d : ℤ) ^ 12 * discriminantForm a b := fun a b ↦ by unfold discriminantForm; ring
   have hmem : ∀ a b : ℤ, ((d : ℤ) ^ 4 * a, (d : ℤ) ^ 6 * b) ∈ truncatedDiscriminantLattice σ X Z ↔
       (a, b) ∈ truncatedDiscriminantLattice σ (X / (d : ℝ) ^ 12) (Z / (d : ℝ) ^ 12) := fun a b ↦ by
     simp only [truncatedDiscriminantLattice, Set.mem_ofPred_eq, hdisc, abs_mul, abs_pow, Nat.abs_cast]
-    rw [le_div_iff₀ hTwelve, le_div_iff₀ hTwelve, mul_left_comm, mul_pos_iff_of_pos_left (by positivity)]
+    rw [le_div_iff₀ hDPowPos, le_div_iff₀ hDPowPos, mul_left_comm, mul_pos_iff_of_pos_left (by positivity)]
     push_cast
     constructor <;> rintro ⟨h1, h2, h3⟩ <;> refine ⟨h1, by linarith, by linarith⟩
   ext ⟨A, B⟩
@@ -151,7 +151,7 @@ theorem primitive_count_moebius_inversion : PrimitiveLatticeMoebiusFormula := by
   set T := hfin.toFinset
   have hT : ∀ p : ℤ × ℤ → Prop, {q | q ∈ truncatedDiscriminantLattice σ X Z ∧ p q} = ↑(T.filter p) := fun p ↦ by
     ext; simp [T]
-  have hCount : ∀ d ∈ Finset.Icc 1 M,
+  have hCardScale : ∀ d ∈ Finset.Icc 1 M,
       (((truncatedDiscriminantLattice σ (X / (d : ℝ) ^ 12) (Z / (d : ℝ) ^ 12)).ncard : ℕ) : ℤ) =
         (T.filter fun q ↦ (d : ℤ) ^ 4 ∣ q.1 ∧ (d : ℤ) ^ 6 ∣ q.2).card := fun d hd ↦ by
     have hd : 0 < d := (Finset.mem_Icc.mp hd).1
@@ -163,7 +163,7 @@ theorem primitive_count_moebius_inversion : PrimitiveLatticeMoebiusFormula := by
     rw [← Set.ncard_image_of_injective _ hinj, image_scale_eq_divisible σ X Z hd, hT,
       Set.ncard_coe_finset]
     congr
-  rw [hT, Set.ncard_coe_finset, Finset.sum_congr rfl fun d hd ↦ by rw [hCount d hd]]
+  rw [hT, Set.ncard_coe_finset, Finset.sum_congr rfl fun d hd ↦ by rw [hCardScale d hd]]
   calc (((T.filter fun q ↦ IsMinimalPair q.1 q.2).card : ℕ) : ℤ)
       = ∑ q ∈ T, if IsMinimalPair q.1 q.2 then 1 else 0 := by simp
     _ = ∑ q ∈ T, ∑ d ∈ Finset.Icc 1 M,

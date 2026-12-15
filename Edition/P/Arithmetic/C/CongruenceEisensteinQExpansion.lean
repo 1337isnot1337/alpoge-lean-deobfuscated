@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LevelPEisensteinQExpansion
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane
 
@@ -46,8 +46,8 @@ private lemma norm_lipschitzTerm_le (p k : ℕ) [NeZero p] (hk : 2 ≤ k) (b : Z
   rw [norm_lipschitzTerm]
   gcongr ?_ * ?_
   set t := ‖Function.Periodic.qParam p τ‖
-  have hPos12 : 0 ≤ t := norm_nonneg _
-  have htLower : t ≤ 1 := (UpperHalfPlane.norm_qParam_lt_one p τ).le
+  have hTNonneg21 : 0 ≤ t := norm_nonneg _
+  have htLeOne : t ≤ 1 := (UpperHalfPlane.norm_qParam_lt_one p τ).le
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · simp [zero_pow (by omega : k - 1 ≠ 0)]
   · have h : d - 1 + r ≤ d * r := by
@@ -55,7 +55,7 @@ private lemma norm_lipschitzTerm_le (p k : ℕ) [NeZero p] (hk : 2 ≤ k) (b : Z
       simp only [Nat.add_sub_cancel]
       nlinarith
     calc (r : ℝ) ^ (k - 1) * t ^ (d * r) ≤ (r : ℝ) ^ (k - 1) * t ^ (d - 1 + r) :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hPos12 htLower h) (by positivity)
+          mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hTNonneg21 htLeOne h) (by positivity)
       _ = t ^ (d - 1) * ((r : ℝ) ^ (k - 1) * t ^ r) := by rw [pow_add]; ring
 
 private lemma summable_doubleSeriesTerm (p k : ℕ) [NeZero p] (hk : 2 ≤ k) (a : Fin 2 → ZMod p) (τ : ℍ) :
@@ -63,12 +63,12 @@ private lemma summable_doubleSeriesTerm (p k : ℕ) [NeZero p] (hk : 2 ≤ k) (a
   set t := ‖Function.Periodic.qParam p τ‖
   set K := ‖(-2 * π * Complex.I) ^ k / ((p : ℂ) ^ k * (k - 1).factorial)‖
   have ht : t < 1 := UpperHalfPlane.norm_qParam_lt_one p τ
-  have hPos12 : 0 ≤ t := norm_nonneg _
+  have hTNonneg21 : 0 ≤ t := norm_nonneg _
   have hg : Summable fun d : ℕ => t ^ (d - 1) := by
     rw [← summable_nat_add_iff 1]
-    simpa only [Nat.add_sub_cancel] using summable_geometric_of_lt_one hPos12 ht
+    simpa only [Nat.add_sub_cancel] using summable_geometric_of_lt_one hTNonneg21 ht
   have hf : Summable fun r : ℕ => (r : ℝ) ^ (k - 1) * t ^ r :=
-    summable_pow_mul_geometric_of_norm_lt_one (k - 1) (by rwa [Real.norm_of_nonneg hPos12])
+    summable_pow_mul_geometric_of_norm_lt_one (k - 1) (by rwa [Real.norm_of_nonneg hTNonneg21])
   have hgf := (hg.mul_of_nonneg hf (fun _ => by positivity) (fun _ => by positivity)).mul_left
     (‖((2 * π * Complex.I) ^ k)⁻¹‖ * (K + K))
   refine hgf.of_norm_bounded fun x => ?_
@@ -100,10 +100,10 @@ private lemma hasSum_divisorsAntidiagonal_of_zero {F : ℕ × ℕ → ℂ} {T : 
     rw [Nat.mem_divisorsAntidiagonal] at hx hy
     obtain rfl : m = n := hx.1.symm.trans hy.1
     rfl
-  have hFEq : HasSum (F ∘ e) T := (he.hasSum_iff fun x hx => h0 x (by
+  have hSumComp : HasSum (F ∘ e) T := (he.hasSum_iff fun x hx => h0 x (by
     by_contra hNonzero
     exact hx ⟨⟨x.1 * x.2, x, Nat.mem_divisorsAntidiagonal.2 ⟨rfl, hNonzero⟩⟩, rfl⟩)).2 hF
-  exact hFEq.sigma fun m => Finset.hasSum _ F
+  exact hSumComp.sigma fun m => Finset.hasSum _ F
 
 private lemma doubleSeriesTerm_eq_zero_of_mul_eq_zero (p k : ℕ) [NeZero p] (hk : 2 ≤ k) (a : Fin 2 → ZMod p) (τ : ℍ)
     (x : ℕ × ℕ) (hx : x.1 * x.2 = 0) : doubleSeriesTerm p k a τ x = 0 := by
@@ -136,10 +136,10 @@ private lemma sum_divisorsAntidiagonal_eq_coeff (p k : ℕ) [Fact p.Prime] (a : 
   simp only [hm, ↓reduceIte]
   rw [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdNonneg : d ≠ 0 := Nat.ne_of_gt (Nat.pos_of_mem_divisors hd)
+  have hdNe : d ≠ 0 := Nat.ne_of_gt (Nat.pos_of_mem_divisors hd)
   have hdm : d * (m / d) = m := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)
   have h2 := two_pi_I_pow_ne_zero k
-  simp only [doubleSeriesTerm, hdNonneg, ↓reduceIte, lipschitzTerm, hdm]
+  simp only [doubleSeriesTerm, hdNe, ↓reduceIte, lipschitzTerm, hdm]
   rw [neg_two_pi_I_pow, neg_mul (a 1)]
   rcases neg_one_pow_eq_or ℂ k with h | h <;> simp only [h] <;> split_ifs <;> field_simp <;> ring
 
@@ -173,13 +173,13 @@ private lemma hasSum_signedRowSum_eisenstein (p k : ℕ) [Fact p.Prime] (hk : 3 
     ((finTwoArrowEquiv ℤ).symm.hasSum_iff).2 hf.hasSum
   refine he.prod_fiberwise fun j => ?_
   have hs := ((finTwoArrowEquiv ℤ).symm.summable_iff.2 hf).prod_factor j
-  have hPointwise : ∀ n : ℤ, (f ∘ (finTwoArrowEquiv ℤ).symm) (j, n) = if (j : ZMod p) = a 0 then
+  have hTerm : ∀ n : ℤ, (f ∘ (finTwoArrowEquiv ℤ).symm) (j, n) = if (j : ZMod p) = a 0 then
       (if (n : ZMod p) = a 1 then (((j : ℂ) * τ + n) ^ k)⁻¹ else 0) else 0 :=
     fun n => eisSummand_indicator_eq p k a τ j n
-  have hAction4 : signedRowSum p k a τ j = ∑' n : ℤ, (f ∘ (finTwoArrowEquiv ℤ).symm) (j, n) := by
-    simp only [hPointwise, signedRowSum]
+  have hSumSplit6 : signedRowSum p k a τ j = ∑' n : ℤ, (f ∘ (finTwoArrowEquiv ℤ).symm) (j, n) := by
+    simp only [hTerm, signedRowSum]
     split_ifs <;> simp
-  rw [hAction4]
+  rw [hSumSplit6]
   exact hs.hasSum
 
 private lemma signedRowSum_natCast (p k : ℕ) (a : Fin 2 → ZMod p) (τ : ℍ) (d : ℕ) :
@@ -214,21 +214,21 @@ private lemma coeff_zero_eq_signedRowSum_zero (hC : HurwitzBernoulliValue) (p k 
 
 theorem congruence_eisenstein_qExpansion : EisensteinQExpansionAssembly := by
   intro hC hL p k _ a τ hk
-  have hkBound6 : 2 ≤ k := by omega
+  have hkTwo : 2 ≤ k := by omega
   set c : ℂ := ((2 * π * Complex.I) ^ k)⁻¹
   set S := ∑' v : Fin 2 → ℤ,
     if (fun i => (v i : ZMod p)) = a then EisensteinSeries.eisSummand k v τ else 0
   set R := signedRowSum p k a τ
   have hRS : HasSum R S := hasSum_signedRowSum_eisenstein p k hk a τ
-  obtain ⟨T, hT⟩ := summable_doubleSeriesTerm p k hkBound6 a τ
-  have hAction4 : HasSum (fun d : ℕ => if d = 0 then 0 else c * (R d + R (-d))) T := by
+  obtain ⟨T, hT⟩ := summable_doubleSeriesTerm p k hkTwo a τ
+  have hSumSplit6 : HasSum (fun d : ℕ => if d = 0 then 0 else c * (R d + R (-d))) T := by
     refine hT.prod_fiberwise fun d => ?_
     by_cases hd : d = 0
     · simp only [hd, ↓reduceIte]
       simp [doubleSeriesTerm]
     · simp only [hd, ↓reduceIte, R, signedRowSum_natCast, signedRowSum_neg_natCast]
-      exact hasSum_doubleSeriesTerm_row hL p k hkBound6 a τ hd
-  have hOffDiag2 : HasSum (fun d : ℕ => if d = 0 then 0 else c * (R d + R (-d)))
+      exact hasSum_doubleSeriesTerm_row hL p k hkTwo a τ hd
+  have hSumPairs : HasSum (fun d : ℕ => if d = 0 then 0 else c * (R d + R (-d)))
       (c * (S + R 0) - 2 * c * R 0) := by
     convert (hRS.nat_add_neg.mul_left c).sub (hasSum_ite_eq (0 : ℕ) (2 * c * R 0)) using 1
     funext d
@@ -236,14 +236,14 @@ theorem congruence_eisenstein_qExpansion : EisensteinQExpansionAssembly := by
     · simp only [hd, ↓reduceIte, Nat.cast_zero, neg_zero]
       ring
     · simp [hd]
-  have hTAux2 := hAction4.unique hOffDiag2
-  have hm := hasSum_divisorsAntidiagonal_of_zero hT (doubleSeriesTerm_eq_zero_of_mul_eq_zero p k hkBound6 a τ)
+  have hEq := hSumSplit6.unique hSumPairs
+  have hm := hasSum_divisorsAntidiagonal_of_zero hT (doubleSeriesTerm_eq_zero_of_mul_eq_zero p k hkTwo a τ)
   convert hm.add (hasSum_ite_eq (0 : ℕ) (c * R 0)) using 1
   · funext m
     by_cases hm0 : m = 0
-    · simp [hm0, coeff_zero_eq_signedRowSum_zero hC p k hkBound6 a τ, R, c]
+    · simp [hm0, coeff_zero_eq_signedRowSum_zero hC p k hkTwo a τ, R, c]
     · simp [hm0, sum_divisorsAntidiagonal_eq_coeff p k a τ hm0]
-  · rw [hTAux2]
+  · rw [hEq]
     ring
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

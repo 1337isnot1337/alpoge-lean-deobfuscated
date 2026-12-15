@@ -44,23 +44,23 @@ theorem dyadic_index_count_le {C A δ N : ℝ} {j : ℕ} (hC : 0 < C) (hN : 1 �
     (hj : (2 : ℝ) ^ j ≤ C * (1 + N) ^ max A 0) :
     (j : ℝ) + 1 ≤ dyadicCountConstant C A δ * N ^ (δ / 2) := by
   have hL : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hNBound : 0 < N := by linarith
+  have hNPos48 : 0 < N := by linarith
   have ha : 0 ≤ max A 0 := le_max_right _ _
   have hP : 1 ≤ N ^ (δ / 2) := Real.one_le_rpow hN (by positivity)
-  have hLogNormBound : Real.log N ≤ N ^ (δ / 2) / (δ / 2) := Real.log_le_rpow_div hNBound.le (by positivity)
-  have hOneMemN : Real.log (1 + N) ≤ Real.log 2 + Real.log N := by
-    rw [← Real.log_mul (by norm_num) hNBound.ne']
+  have hLogLeRpow : Real.log N ≤ N ^ (δ / 2) / (δ / 2) := Real.log_le_rpow_div hNPos48.le (by positivity)
+  have hLogAdd : Real.log (1 + N) ≤ Real.log 2 + Real.log N := by
+    rw [← Real.log_mul (by norm_num) hNPos48.ne']
     exact Real.log_le_log (by linarith) (by linarith)
-  have hjSpec : (j : ℝ) * Real.log 2 ≤ Real.log C + max A 0 * Real.log (1 + N) := by
+  have hjLog : (j : ℝ) * Real.log 2 ≤ Real.log C + max A 0 * Real.log (1 + N) := by
     have h := Real.log_le_log (by positivity) hj
     rwa [Real.log_pow, Real.log_mul hC.ne' (Real.rpow_pos_of_pos (by linarith) _).ne',
       Real.log_rpow (by linarith)] at h
   have hlc : Real.log C ≤ |Real.log C| := le_abs_self _
-  have hDivEq2 : N ^ (δ / 2) / (δ / 2) = (2 / δ) * N ^ (δ / 2) := by field_simp
+  have hRpowEq : N ^ (δ / 2) / (δ / 2) = (2 / δ) * N ^ (δ / 2) := by field_simp
   have hm : max A 0 * Real.log (1 + N) ≤
       max A 0 * Real.log 2 + max A 0 * (2 / δ) * N ^ (δ / 2) := by
     have h3 : Real.log (1 + N) ≤ Real.log 2 + (2 / δ) * N ^ (δ / 2) := by
-      rw [hDivEq2] at hLogNormBound; linarith
+      rw [hRpowEq] at hLogLeRpow; linarith
     nlinarith [mul_le_mul_of_nonneg_left h3 ha]
   unfold dyadicCountConstant
   set x := |Real.log C|
@@ -81,28 +81,28 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
   refine ⟨H, δ / 2, |C| * dyadicCountConstant C A δ, hH, by positivity, ?_⟩
   intro N hN T hT
   have hK := one_le_dyadic_count_constant C A hδ
-  have hNBound : 0 < N := by linarith
+  have hNPos48 : 0 < N := by linarith
   rcases T.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
   · simp only [Finset.card_empty, Nat.cast_zero]
     have : 0 ≤ dyadicCountConstant C A δ := by linarith
     positivity
-  have hPoint4 : ∀ z ∈ T, 1 ≤ z.2 ∧ (z.2 : ℝ) ≤ C * (1 + |(val f z : ℝ)|) ^ A := by
+  have hTBound : ∀ z ∈ T, 1 ≤ z.2 ∧ (z.2 : ℝ) ≤ C * (1 + |(val f z : ℝ)|) ^ A := by
     intro z hz
-    obtain ⟨hzLeS, hHEval2, -⟩ := hT z hz
-    refine ⟨?_, hV z hzLeS hHEval2⟩
-    have h := hS _ hzLeS
+    obtain ⟨hzS, hHNe19, -⟩ := hT z hz
+    refine ⟨?_, hV z hzS hHNe19⟩
+    have h := hS _ hzS
     simp only at h
     exact_mod_cast h
   have hC : 0 < C := by
-    obtain ⟨h1, h2⟩ := hPoint4 z₀ hz₀
+    obtain ⟨h1, h2⟩ := hTBound z₀ hz₀
     have hpos : 0 < (1 + |(val f z₀ : ℝ)|) ^ A := by positivity
     by_contra hc
     have := mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hc) hpos.le
-    have hFirst : (1 : ℝ) ≤ z₀.2 := by exact_mod_cast h1
+    have hOneLe : (1 : ℝ) ≤ z₀.2 := by exact_mod_cast h1
     linarith
-  have hInd2 : ∀ z ∈ T, (z.2 : ℝ) ≤ C * (1 + N) ^ max A 0 := by
+  have hzSndLe : ∀ z ∈ T, (z.2 : ℝ) ≤ C * (1 + N) ^ max A 0 := by
     intro z hz
-    obtain ⟨-, h2⟩ := hPoint4 z hz
+    obtain ⟨-, h2⟩ := hTBound z hz
     obtain ⟨-, -, hf⟩ := hT z hz
     have hb : 1 ≤ 1 + |(val f z : ℝ)| := by linarith [abs_nonneg (val f z : ℝ)]
     have e1 : (1 + |(val f z : ℝ)|) ^ A ≤ (1 + |(val f z : ℝ)|) ^ max A 0 :=
@@ -115,9 +115,9 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
       (Finset.range ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊) := by
     intro z hz
     have hz' : z ∈ T := hz
-    obtain ⟨h1, -⟩ := hPoint4 z hz'
+    obtain ⟨h1, -⟩ := hTBound z hz'
     have hj := (dyadic_bounds_of_pos_int z.2 h1).1
-    have := dyadic_index_count_le hC hN hδ (hj.trans (hInd2 z hz'))
+    have := dyadic_index_count_le hC hN hδ (hj.trans (hzSndLe z hz'))
     simp only [Finset.coe_range, Set.mem_Iio]
     have : dyadicLevel2 z + 1 ≤ ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊ :=
       Nat.le_floor (by unfold dyadicLevel2; push_cast; exact this)
@@ -127,13 +127,13 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
     apply hB N (2 ^ j) hN (one_le_pow₀ (by norm_num))
     intro z hz
     rw [Finset.mem_filter] at hz
-    obtain ⟨hzBound3, hMapZ⟩ := hz
-    obtain ⟨hzLeS, hHEval2, hf⟩ := hT z hzBound3
-    obtain ⟨h1, -⟩ := hPoint4 z hzBound3
+    obtain ⟨hzT, hzProp⟩ := hz
+    obtain ⟨hzS, hHNe19, hf⟩ := hT z hzT
+    obtain ⟨h1, -⟩ := hTBound z hzT
     have hb := dyadic_bounds_of_pos_int z.2 h1
-    unfold dyadicLevel2 at hMapZ
-    rw [hMapZ] at hb
-    exact ⟨hzLeS, hHEval2, hf, hb.1, hb.2⟩
+    unfold dyadicLevel2 at hzProp
+    rw [hzProp] at hb
+    exact ⟨hzS, hHNe19, hf, hb.1, hb.2⟩
   have hX : 0 ≤ dyadicCountConstant C A δ * N ^ (δ / 2) := by
     have : 0 ≤ dyadicCountConstant C A δ := by linarith
     positivity
@@ -148,7 +148,7 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
     _ ≤ (dyadicCountConstant C A δ * N ^ (δ / 2)) * (C * N ^ (1 - δ)) :=
         mul_le_mul_of_nonneg_right (Nat.floor_le hX) (by positivity)
     _ = |C| * dyadicCountConstant C A δ * N ^ (1 - δ / 2) := by
-        rw [abs_of_pos hC, show (1 : ℝ) - δ / 2 = δ / 2 + (1 - δ) by ring, Real.rpow_add hNBound]
+        rw [abs_of_pos hC, show (1 : ℝ) - δ / 2 = δ / 2 + (1 - δ) by ring, Real.rpow_add hNPos48]
         ring
 
 end ArithmeticCore.Deduction2.BinaryValues2

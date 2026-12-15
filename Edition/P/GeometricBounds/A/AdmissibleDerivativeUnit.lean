@@ -26,7 +26,7 @@ private theorem coeff_mul_of_low_order (y z : R⸨X⸩) (a b : ℤ) (hy : ∀ m 
     by_contra h; exact hm (hz m (lt_of_not_ge h))
   refine ⟨fun m hm => ?_, ?_⟩
   · rw [HahnSeries.coeff_mul]
-    refine Finset.sum_eq_zero fun ij hij => ?_
+    refine Finset.sum_eq_zero fun pairIdx7 hij => ?_
     simp only [Finset.mem_antidiagonal, HahnSeries.mem_support] at hij
     have h1 := hya _ hij.1
     have h2 := hzb _ hij.2.1
@@ -34,15 +34,15 @@ private theorem coeff_mul_of_low_order (y z : R⸨X⸩) (a b : ℤ) (hy : ∀ m 
   · rw [HahnSeries.coeff_mul]
     by_cases hab : y.coeff a * z.coeff b = 0
     · rw [hab]
-      refine Finset.sum_eq_zero fun ij hij => ?_
+      refine Finset.sum_eq_zero fun pairIdx7 hij => ?_
       simp only [Finset.mem_antidiagonal, HahnSeries.mem_support] at hij
       have h1 := hya _ hij.1
       have h2 := hzb _ hij.2.1
-      have e1 : ij.1 = a := by omega
-      have e2 : ij.2 = b := by omega
+      have e1 : pairIdx7.1 = a := by omega
+      have e2 : pairIdx7.2 = b := by omega
       rw [e1, e2, hab]
     · rw [Finset.sum_eq_single (a, b)]
-      · intro ij hij hNonzero
+      · intro pairIdx7 hij hNonzero
         simp only [Finset.mem_antidiagonal, HahnSeries.mem_support] at hij
         have h1 := hya _ hij.1
         have h2 := hzb _ hij.2.1
@@ -78,22 +78,22 @@ private theorem deriv_prod_leading_coeff {C : SaturatedFiltration R g} (hC : C.I
     (single (2 * g + 1 : ℤ) 1 * C.f h' * LaurentSeries.derivative R (C.f (C.top + 2 * g - h))).coeff
       ((h : ℤ) - h' - C.top) = -(((C.top + 2 * g - h : ℕ) : ℤ) : R) * (C.f h').coeff (-(h' : ℤ)) := by
   set J := C.top + 2 * g - h with hIndexJ
-  have hJ7 : (J : ℤ) = C.top + 2 * g - h := by rw [hIndexJ]; push_cast [show h ≤ C.top + 2 * g by omega]; ring
-  have hJNotMem3 : J ∉ C.order_nonpos_and_gap_encard_eq := fun hmem => by have := gap_le_top hmem; omega
+  have hJEq : (J : ℤ) = C.top + 2 * g - h := by rw [hIndexJ]; push_cast [show h ≤ C.top + 2 * g by omega]; ring
+  have hJNotMem : J ∉ C.order_nonpos_and_gap_encard_eq := fun hmem => by have := gap_le_top hmem; omega
   have hs : ∀ m < (2 * g + 1 : ℤ), (single (2 * g + 1 : ℤ) (1 : R)).coeff m = 0 := fun m hm => by
     simp [ne_of_lt hm]
   have hf : ∀ m < -(h' : ℤ), (C.f h').coeff m = 0 := fun m hm => coeff_f_eq_zero_of_lt_neg hE h' hm
   have hd : ∀ m < -(J : ℤ) - 1, (LaurentSeries.derivative R (C.f J)).coeff m = 0 := fun m hm => by
     rw [coeff_derivative9, coeff_f_eq_zero_of_lt_neg hE J (by omega), mul_zero]
-  have hdNonneg : (LaurentSeries.derivative R (C.f J)).coeff (-(J : ℤ) - 1) = -((J : ℤ) : R) := by
-    rw [coeff_derivative9, show -(J : ℤ) - 1 + 1 = -(J : ℤ) by ring, hC.coeffSingle J hJNotMem3 J hJNotMem3]
+  have hDerivCoeff : (LaurentSeries.derivative R (C.f J)).coeff (-(J : ℤ) - 1) = -((J : ℤ) : R) := by
+    rw [coeff_derivative9, show -(J : ℤ) - 1 + 1 = -(J : ℤ) by ring, hC.coeffSingle J hJNotMem J hJNotMem]
     simp
-  obtain ⟨h1, hFirst⟩ := coeff_mul_of_low_order _ _ _ _ hs hf
+  obtain ⟨h1, hLeadCoeff⟩ := coeff_mul_of_low_order _ _ _ _ hs hf
   obtain ⟨h2, h2'⟩ := coeff_mul_of_low_order _ _ _ _ h1 hd
   have he : (2 * g + 1 : ℤ) + -(h' : ℤ) + (-(J : ℤ) - 1) = (h : ℤ) - h' - C.top := by omega
   rw [he] at h2 h2'
   refine ⟨h2, ?_⟩
-  rw [h2', hFirst, hdNonneg]
+  rw [h2', hLeadCoeff, hDerivCoeff]
   simp
   ring
 

@@ -49,12 +49,12 @@ theorem algebraic_independence_over_adjoin : LevelDownwardClosedSubfieldStatemen
   obtain ⟨B, hSubset, hB⟩ := exists_isTranscendenceBasis_superset hind
   have hTauMemB : τ ∈ B := hSubset rfl
   set S0 : Set ℂ := ((↑) : B → ℂ) '' {(⟨τ, hTauMemB⟩ : B)}ᶜ with hS0
-  have hSqrtNonneg2 : Transcendental (Algebra.adjoin F S0) τ :=
+  have hTauTransAlg : Transcendental (Algebra.adjoin F S0) τ :=
     ((AlgebraicIndependent.iff_transcendental_adjoin_image (⟨τ, hTauMemB⟩ : B)).1 hB.1).2
-  have hTrdegAux : Transcendental (IntermediateField.adjoin F S0) τ :=
-    IntermediateField.transcendental_adjoin_iff.2 hSqrtNonneg2
+  have hTauTransField : Transcendental (IntermediateField.adjoin F S0) τ :=
+    IntermediateField.transcendental_adjoin_iff.2 hTauTransAlg
   set K' : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ (Set.range γ ∪ S0) with hK'
-  have hFMem : ∀ x ∈ F, x ∈ K' := fun x hx =>
+  have hFSubK : ∀ x ∈ F, x ∈ K' := fun x hx =>
     IntermediateField.adjoin.mono ℚ _ _ Set.subset_union_left hx
   have hSZeroSubset : ∀ x ∈ S0, x ∈ K' := fun x hx => IntermediateField.subset_adjoin ℚ _ (Or.inr hx)
   have hKPrimeSubsetAdjoin : ∀ x ∈ K', x ∈ IntermediateField.adjoin F S0 := by
@@ -66,19 +66,19 @@ theorem algebraic_independence_over_adjoin : LevelDownwardClosedSubfieldStatemen
           (⟨γ i, IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩⟩ : F)
       · exact IntermediateField.subset_adjoin F S0 hy
     exact this hx
-  have hTraceAux : Transcendental K' τ := transcendental_of_image_le (R₂ := IntermediateField.adjoin F S0)
-    (fun (a : K') => ⟨⟨(a : ℂ), hKPrimeSubsetAdjoin a a.2⟩, rfl⟩) hTrdegAux
-  set hNonneg2 := algebraicClosure K' ℂ with hLBound
-  have hAux33 : Transcendental hNonneg2 τ := fun ha => hTraceAux (ha.restrictScalars K')
-  have hKPrimeMem : ∀ x ∈ K', x ∈ hNonneg2 := fun x hx => hNonneg2.algebraMap_mem (⟨x, hx⟩ : K')
-  let L : Subfield ℂ := hNonneg2.toSubfield
-  have hL : ∀ x, x ∈ L ↔ x ∈ hNonneg2 := fun x => Iff.rfl
-  have hSwapZero : IsAlgClosed hNonneg2 := (algebraicClosure.isAlgClosure K' ℂ).isAlgClosed
-  refine ⟨L, ⟨?_, ?_, inferInstance, ?_, ?_⟩, fun i => (hL _).2 (hKPrimeMem _ (hFMem _
+  have hTauTransK : Transcendental K' τ := transcendental_of_image_le (R₂ := IntermediateField.adjoin F S0)
+    (fun (a : K') => ⟨⟨(a : ℂ), hKPrimeSubsetAdjoin a a.2⟩, rfl⟩) hTauTransField
+  set algClosK := algebraicClosure K' ℂ with hLBound
+  have hTauTransClos : Transcendental algClosK τ := fun ha => hTauTransK (ha.restrictScalars K')
+  have hKPrimeMem : ∀ x ∈ K', x ∈ algClosK := fun x hx => algClosK.algebraMap_mem (⟨x, hx⟩ : K')
+  let L : Subfield ℂ := algClosK.toSubfield
+  have hL : ∀ x, x ∈ L ↔ x ∈ algClosK := fun x => Iff.rfl
+  have hClosAlgClosed : IsAlgClosed algClosK := (algebraicClosure.isAlgClosure K' ℂ).isAlgClosed
+  refine ⟨L, ⟨?_, ?_, inferInstance, ?_, ?_⟩, fun i => (hL _).2 (hKPrimeMem _ (hFSubK _
     (IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩)))⟩
   · exact (RingHom.charZero_iff (algebraMap L ℂ).injective).2 inferInstance
-  · exact hSwapZero
-  · exact transcendental_of_image_le (R₂ := hNonneg2) (fun (a : L) => ⟨⟨(a : ℂ), (hL _).1 a.2⟩, rfl⟩) hAux33
+  · exact hClosAlgClosed
+  · exact transcendental_of_image_le (R₂ := algClosK) (fun (a : L) => ⟨⟨(a : ℂ), (hL _).1 a.2⟩, rfl⟩) hTauTransClos
   ·
     have halg := hB.isAlgebraic_field
     refine ⟨fun x => is_algebraic_of_base_image_inclusion (R₁ := IntermediateField.adjoin F (Set.range ((↑) : B → ℂ)))
@@ -90,7 +90,7 @@ theorem algebraic_independence_over_adjoin : LevelDownwardClosedSubfieldStatemen
         (IntermediateField.adjoin L {τ}).toSubfield := by
       rw [IntermediateField.adjoin_toSubfield, Subfield.closure_le]
       rintro y (⟨c, rfl⟩ | ⟨b, rfl⟩)
-      · exact hmem _ ((hL _).2 (hKPrimeMem _ (hFMem _ c.2)))
+      · exact hmem _ ((hL _).2 (hKPrimeMem _ (hFSubK _ c.2)))
       · by_cases hb : (b : ℂ) = τ
         · rw [hb]
           exact IntermediateField.mem_adjoin_simple_self L τ

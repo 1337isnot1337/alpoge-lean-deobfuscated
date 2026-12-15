@@ -105,18 +105,18 @@ theorem oddTheta_add_one (u : ℂ) : oddTheta τ (u + 1) = -oddTheta τ u := by
 theorem oddTheta_add_tau (hτ : 0 < τ.im) (u : ℂ) :
     oddTheta τ (u + τ) = -cexp (-2 * π * I * (u + τ / 2)) * oddTheta τ u := by
   have hq := norm_nome_lt_one hτ
-  have hEvalQ2 : cexp (2 * π * I * τ) * cexp (2 * π * I * u) = cexp (2 * π * I * (u + τ)) := by
+  have hExpMulAdd : cexp (2 * π * I * τ) * cexp (2 * π * I * u) = cexp (2 * π * I * (u + τ)) := by
     rw [← Complex.exp_add]
     congr 1
     ring
-  have hEvalY : cexp (2 * π * I * τ) * cexp (-(2 * π * I * (u + τ))) = cexp (-(2 * π * I * u)) := by
+  have hExpMulNeg : cexp (2 * π * I * τ) * cexp (-(2 * π * I * (u + τ))) = cexp (-(2 * π * I * u)) := by
     rw [← Complex.exp_add]
     congr 1
     ring
   have hx := qProduct_functional_eq hq (cexp (2 * π * I * u))
-  rw [hEvalQ2] at hx
+  rw [hExpMulAdd] at hx
   have hy := qProduct_functional_eq hq (cexp (-(2 * π * I * (u + τ))))
-  rw [hEvalY] at hy
+  rw [hExpMulNeg] at hy
   unfold oddTheta
   rw [hx, hy]
   have e : ∀ (E : ℂ) (m n : ℤ), E = m * (π * I * u) + n * (π * I * τ) →

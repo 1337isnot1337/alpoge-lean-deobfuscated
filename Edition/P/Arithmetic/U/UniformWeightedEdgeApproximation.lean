@@ -75,8 +75,8 @@ theorem uniform_weighted_edge_approx : WeightedLeadingApprox := by
   obtain ⟨c₀, hc₀⟩ := eventually_atTop.1 (eventually_lower_weight_terms_le g lam ν A ε hε hwt)
   refine ⟨max c₀ 1, le_max_right _ _, fun u v hu hWitness => ?_⟩
   have hv1 : 1 < v := lt_of_le_of_lt (le_max_right _ _) hWitness
-  have hNz2 : 0 < v := by linarith
-  have hUpper := hc₀ v (le_trans (le_max_left _ _) hWitness.le)
+  have hvPos : 0 < v := by linarith
+  have hc0Spec := hc₀ v (le_trans (le_max_left _ _) hWitness.le)
   have hdiff : aeval ![u, v] g - v ^ (ν : ℝ) * Polynomial.aeval (u / v ^ (lam : ℝ)) (edgePolynomial g lam ν) =
       ∑ m ∈ L, (g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1) := by
     rw [aeval_eq_sum_support2, aeval_edge_eq_filtered_sum,
@@ -86,31 +86,31 @@ theorem uniform_weighted_edge_approx : WeightedLeadingApprox := by
         = ∑ m ∈ g.support.filter (fun m => wt lam m = ν),
           (g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1) := by
       refine Finset.sum_congr rfl fun m hm => ?_
-      rw [← scaled_edge_term_eq_monomial hNz2 u (Finset.mem_filter.1 hm).2]
+      rw [← scaled_edge_term_eq_monomial hvPos u (Finset.mem_filter.1 hm).2]
       ring
     rw [htop]
     ring
   rw [hdiff]
-  have hPointwise : ∀ m ∈ L, |(g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1)| ≤ ε * v ^ (ν : ℝ) := by
+  have hTermBound : ∀ m ∈ L, |(g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1)| ≤ ε * v ^ (ν : ℝ) := by
     intro m hm
-    have hb := hUpper m hm
+    have hb := hc0Spec m hm
     have hsplit : v ^ ((wt lam m : ℚ) : ℝ) = v ^ (((wt lam m : ℚ) : ℝ) - ν) * v ^ (ν : ℝ) := by
-      rw [← Real.rpow_add hNz2]; ring_nf
-    have hpos : 0 ≤ v ^ (((wt lam m : ℚ) : ℝ) - ν) := (Real.rpow_pos_of_pos hNz2 _).le
-    have hNuAux4 : 0 ≤ v ^ (ν : ℝ) := (Real.rpow_pos_of_pos hNz2 _).le
+      rw [← Real.rpow_add hvPos]; ring_nf
+    have hpos : 0 ≤ v ^ (((wt lam m : ℚ) : ℝ) - ν) := (Real.rpow_pos_of_pos hvPos _).le
+    have hNuAux4 : 0 ≤ v ^ (ν : ℝ) := (Real.rpow_pos_of_pos hvPos _).le
     calc |(g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1)|
         = |(g.coeff m : ℝ)| * |u ^ m 0 * v ^ m 1| := abs_mul _ _
       _ ≤ |(g.coeff m : ℝ)| * (|A| ^ m 0 * v ^ ((wt lam m : ℚ) : ℝ)) :=
-          mul_le_mul_of_nonneg_left (abs_monomial_le_weight_bound hNz2 hu m) (abs_nonneg _)
+          mul_le_mul_of_nonneg_left (abs_monomial_le_weight_bound hvPos hu m) (abs_nonneg _)
       _ ≤ (|(g.coeff m : ℝ)| * |A| ^ m 0 + 1) * v ^ (((wt lam m : ℚ) : ℝ) - ν) * v ^ (ν : ℝ) := by
           rw [hsplit]; nlinarith [mul_nonneg hpos hNuAux4]
       _ ≤ ε * v ^ (ν : ℝ) := mul_le_mul_of_nonneg_right hb hNuAux4
   calc |∑ m ∈ L, (g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1)|
       ≤ ∑ m ∈ L, |(g.coeff m : ℝ) * (u ^ m 0 * v ^ m 1)| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _m ∈ L, ε * v ^ (ν : ℝ) := Finset.sum_le_sum hPointwise
+    _ ≤ ∑ _m ∈ L, ε * v ^ (ν : ℝ) := Finset.sum_le_sum hTermBound
     _ = L.card * ε * v ^ (ν : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
     _ ≤ η * v ^ (ν : ℝ) := by
-        have hNuAux4 : 0 ≤ v ^ (ν : ℝ) := (Real.rpow_pos_of_pos hNz2 _).le
+        have hNuAux4 : 0 ≤ v ^ (ν : ℝ) := (Real.rpow_pos_of_pos hvPos _).le
         have hc : (L.card : ℝ) * ε ≤ η := by
           rw [hEpsDef, mul_div_assoc']
           rw [div_le_iff₀ (by positivity)]

@@ -105,18 +105,18 @@ private lemma exists_iterated_pderiv_simple_zero {ι F : Type} [DecidableEq ι] 
   | succ n ih =>
     intro p hn hp hy
     have hp0 : p ≠ 0 := fun h => hp (by rw [h, map_zero])
-    have hdeg := degree_ne_zero_of_nonzero_with_root y p hp0 hy
+    have hPartialSpec := degree_ne_zero_of_nonzero_with_root y p hp0 hy
     by_cases hj : ∃ j : T, (j : ι) ∉ T₀ ∧ eval y (pderiv j p) ≠ 0
     · obtain ⟨j, hMem124, hj⟩ := hj
-      exact ⟨[], j, hMem124, by simpa using Nat.one_le_iff_ne_zero.2 hdeg, hy, hj⟩
+      exact ⟨[], j, hMem124, by simpa using Nat.one_le_iff_ne_zero.2 hPartialSpec, hy, hj⟩
     · push Not at hj
-      have hEvalY : eval y (hProbEq T₀ y p) = 0 := by rw [eval_freeze_variables_of_agree T₀ y y (fun _ _ => rfl)]; exact hy
-      obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_degree_ne_zero _ (degree_ne_zero_of_nonzero_with_root y _ hp hEvalY)
+      have hEvalReduced : eval y (hProbEq T₀ y p) = 0 := by rw [eval_freeze_variables_of_agree T₀ y y (fun _ _ => rfl)]; exact hy
+      obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_degree_ne_zero _ (degree_ne_zero_of_nonzero_with_root y _ hp hEvalReduced)
       rw [pderiv_freeze_variables] at hi
       split_ifs at hi with hNe44
       · exact absurd rfl hi
-      have hiBound3 : pderiv i p ≠ 0 := fun h => hi (by rw [h, map_zero])
-      have hlt := totalDegree_pderiv_add_one_le p i hiBound3
+      have hPderivNeZero : pderiv i p ≠ 0 := fun h => hi (by rw [h, map_zero])
+      have hlt := totalDegree_pderiv_add_one_le p i hPderivNeZero
       obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i hNe44)
       refine ⟨ℓ ++ [i], j, hMem124, ?_, ?_, ?_⟩
       · simp only [List.length_append, List.length_singleton]; omega
@@ -148,13 +148,13 @@ end RegularSystemDerivativeElimination
 open RegularSystemDerivativeElimination in
 theorem regular_system_variable_elimination : RegularSystemDerivativeElimination := by
   intro ι R F _ _ _ _ _ _ T T₀ ρ x μ hρ hμ hx
-  obtain ⟨x', hxMem6, hx'⟩ := hμ
+  obtain ⟨x', hxMem, hx'⟩ := hμ
   have hy : eval (fun t : T => x t) (map (algebraMap R F) μ) = 0 := by rwa [eval_map, ← aeval_def]
   have hfz : hProbEq T₀ (fun t : T => x t) (map (algebraMap R F) μ) ≠ 0 := by
     intro h
     apply hx'
     have := congrArg (eval x') h
-    rwa [eval_freeze_variables_of_agree T₀ _ x' hxMem6, map_zero, eval_map, ← aeval_def] at this
+    rwa [eval_freeze_variables_of_agree T₀ _ x' hxMem, map_zero, eval_map, ← aeval_def] at this
   obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ :=
     exists_iterated_pderiv_simple_zero T₀ (fun t : T => x t) _ (map (algebraMap R F) μ) le_rfl hfz hy
   refine ⟨ℓ, j, hMem124, ?_, ?_⟩

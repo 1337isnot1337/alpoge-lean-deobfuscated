@@ -40,10 +40,10 @@ theorem valuation_ratCast_eq_one2 {O : ValuationSubring K} (hO : ∀ c : ℚ, al
     (hc : c ≠ 0) : O.valuation (algebraMap ℚ K c) = 1 := by
   have h1 := (O.valuation_le_one_iff _).2 (hO c)
   have h2 := (O.valuation_le_one_iff _).2 (hO c⁻¹)
-  have hNonzero : algebraMap ℚ K c ≠ 0 := (map_ne_zero (algebraMap ℚ K)).2 hc
+  have hCastNe : algebraMap ℚ K c ≠ 0 := (map_ne_zero (algebraMap ℚ K)).2 hc
   have hpos : 0 < O.valuation (algebraMap ℚ K c) := by
     rw [zero_lt_iff]
-    exact (Valuation.ne_zero_iff _).2 hNonzero
+    exact (Valuation.ne_zero_iff _).2 hCastNe
   rw [map_inv₀ (algebraMap ℚ K), map_inv₀ O.valuation] at h2
   exact le_antisymm h1 ((inv_le_one₀ hpos).1 h2)
 
@@ -56,11 +56,11 @@ theorem valuation_aeval_eq_one_of_close {O : ValuationSubring K} (hO : ∀ c : �
     simp only [map_sub, map_mul, aeval_C, aeval_X] at this
     linear_combination this
   have hu := valuation_ratCast_eq_one2 hO hg
-  have hAux6 := (O.valuation_le_one_iff _).2 (aeval_mem hO ha W)
+  have hValLe := (O.valuation_le_one_iff _).2 (aeval_mem hO ha W)
   rw [e, Valuation.map_add_eq_of_lt_left, hu]
   rw [hu, map_mul]
   calc O.valuation (a - algebraMap ℚ K c) * O.valuation (aeval a W)
-      ≤ O.valuation (a - algebraMap ℚ K c) * 1 := mul_le_mul' le_rfl hAux6
+      ≤ O.valuation (a - algebraMap ℚ K c) * 1 := mul_le_mul' le_rfl hValLe
     _ < 1 := by rwa [mul_one]
 
 def pullbackSubring (ι : K →ₐ[ℚ] LaurentSeries ℚ) : ValuationSubring K :=
@@ -102,7 +102,7 @@ theorem valuation_le_of_pos_orderTop {f : LaurentSeries ℚ} (hf : 0 < f.orderTo
 
 theorem mem_of_isIntegral_adjoin {π u : K} {O : ValuationSubring K} (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O) (hπ : π ∈ O)
     (hu : IsIntegral (Algebra.adjoin ℚ ({π} : Set K)) u) : u ∈ O :=
-  (ArithmeticCore.forAllCurveFunctionFields.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π u).2 hu O hO hπ
+  (ArithmeticCore.hData34.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π u).2 hu O hO hπ
 
 theorem isIntegral_y_over_shift {P : ℚ[X][X]} {x y : K} (x₀ : ℚ) (hP : P.Monic) (hm : importedIsModel P x y) :
     IsIntegral (Algebra.adjoin ℚ ({x - algebraMap ℚ K x₀} : Set K)) y := by
@@ -136,10 +136,10 @@ theorem basis_isIntegral (𝓑 : IntegralBasisData ℚ K) (l : Fin (𝓑.m + 1))
     refine Submodule.span_le.2 ?_ h
     rintro _ ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, rfl⟩
     exact hgen a b
-  have hBase4 : (1 : K) ∈ M := by
+  have hOneMem : (1 : K) ∈ M := by
     rw [← 𝓑.atZero]
     exact Submodule.subset_span ⟨0, rfl⟩
-  exact IsIntegral.of_mem_of_fg (M.toSubalgebra hBase4 hmul) (Submodule.fg_span (Set.finite_range _)) _
+  exact IsIntegral.of_mem_of_fg (M.toSubalgebra hOneMem hmul) (Submodule.fg_span (Set.finite_range _)) _
     (Submodule.subset_span ⟨l, rfl⟩)
 
 def deflatedFiber (P : ℚ[X][X]) (x₀ y₀ : ℚ) : ℚ[X] := P.map (evalRingHom x₀) /ₘ (X - C y₀)
@@ -155,7 +155,7 @@ theorem mul_deflatedFiber_eq {P : ℚ[X][X]} {x₀ y₀ : ℚ} (hRoot5 : P.evalE
   mul_divByMonic_eq_iff_isRoot.2 (by rw [IsRoot, eval_map_evalRingHom_eq, hRoot5])
 
 theorem deflatedFiber_eval_ne_zero {P : ℚ[X][X]} {x₀ y₀ : ℚ} (hRoot5 : P.evalEval x₀ y₀ = 0)
-    (hDerivative : (derivative P).evalEval x₀ y₀ ≠ 0) : (deflatedFiber P x₀ y₀).eval y₀ ≠ 0 := by
+    (hDerivNeZero9 : (derivative P).evalEval x₀ y₀ ≠ 0) : (deflatedFiber P x₀ y₀).eval y₀ ≠ 0 := by
   have h := congrArg (fun g => (derivative g).eval y₀) (mul_deflatedFiber_eq hRoot5)
   simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul, eval_add, eval_mul,
     eval_sub, eval_X, eval_C, sub_self, zero_mul, add_zero, derivative_map, eval_map_evalRingHom_eq] at h
@@ -234,7 +234,7 @@ theorem regular_le_span_sup_mul {π : K} (𝓑 : IntegralBasisData ℚ K) (ht : 
     regularWhereMem π ≤ poleSpan π 𝓑 n ⊔ (regularWhereMem π).map (LinearMap.mulLeft ℚ (π ^ n)) := by
   subst ht
   intro u hu
-  obtain ⟨c, rfl⟩ := hint u ((ArithmeticCore.forAllCurveFunctionFields.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion _ _).1 hu)
+  obtain ⟨c, rfl⟩ := hint u ((ArithmeticCore.hData34.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion _ _).1 hu)
   refine Submodule.sum_mem _ fun l _ => ?_
   rw [aeval_eq_sum_range, Finset.sum_mul]
   refine Submodule.sum_mem _ fun i _ => ?_
@@ -253,18 +253,18 @@ theorem finrank_initialPart_le (π : K) (𝓑 : IntegralBasisData ℚ K) (n : �
   exact h
 
 theorem finrank_add_le_ker_add {E L : Type} [AddCommGroup E] [Module ℚ E] [AddCommGroup L] [Module ℚ L]
-    [FiniteDimensional ℚ L] (S H : Submodule ℚ E) [FiniteDimensional ℚ S] (hCompat3 : H ≤ S) (φ : L →ₗ[ℚ] E)
+    [FiniteDimensional ℚ L] (S H : Submodule ℚ E) [FiniteDimensional ℚ S] (hSubLe10 : H ≤ S) (φ : L →ₗ[ℚ] E)
     (hφ : ∀ v, φ v ∈ S) :
     finrank ℚ L + finrank ℚ H ≤ finrank ℚ (LinearMap.ker (H.mkQ ∘ₗ φ)) + finrank ℚ S := by
   set χ := H.mkQ ∘ₗ S.subtype
   have h1 := LinearMap.finrank_range_add_finrank_ker χ
   have h2 := LinearMap.finrank_range_add_finrank_ker (H.mkQ ∘ₗ φ)
-  have hKer : finrank ℚ (LinearMap.ker χ) = finrank ℚ H := by
+  have hFinrankEq : finrank ℚ (LinearMap.ker χ) = finrank ℚ H := by
     have e : LinearMap.ker χ = H.comap S.subtype := by
       ext v
       simp [χ]
     rw [e]
-    exact (Submodule.comapSubtypeEquivOfLe hCompat3).finrank_eq
+    exact (Submodule.comapSubtypeEquivOfLe hSubLe10).finrank_eq
   have hle : LinearMap.range (H.mkQ ∘ₗ φ) ≤ LinearMap.range χ := by
     rintro _ ⟨v, rfl⟩
     exact ⟨⟨φ v, hφ v⟩, rfl⟩
@@ -275,11 +275,11 @@ theorem shift_mem_and_valuations {P : ℚ[X][X]} {x y : K} {x₀ y₀ : ℚ} {ι
     (hm : importedIsModel P x y) (hB : IsLaurentBranch ι x y x₀ y₀) (hPiNeZero : x - algebraMap ℚ K x₀ ≠ 0) :
     x - algebraMap ℚ K x₀ ∈ pullbackSubring ι ∧ (pullbackSubring ι).valuation (x - algebraMap ℚ K x₀) < 1 ∧
       (pullbackSubring ι).valuation (y - algebraMap ℚ K y₀) < 1 ∧ y ∈ pullbackSubring ι := by
-  have hValPi : Valued.v (ι (x - algebraMap ℚ K x₀)) = WithZero.exp (-1 : ℤ) := by
+  have hValExp : Valued.v (ι (x - algebraMap ℚ K x₀)) = WithZero.exp (-1 : ℤ) := by
     rw [hB.1]
     exact LaurentSeries.valuation_single_zpow ℚ 1
-  have hπ : x - algebraMap ℚ K x₀ ∈ pullbackSubring ι := mem_pullbackSubring_iff.2 (hValPi.le.trans exp_neg_one_lt_one.le)
-  refine ⟨hπ, valuation_lt_one_of_inv_not_mem (inv_not_mem_of_valuation_le hPiNeZero hValPi.le), ?_,
+  have hπ : x - algebraMap ℚ K x₀ ∈ pullbackSubring ι := mem_pullbackSubring_iff.2 (hValExp.le.trans exp_neg_one_lt_one.le)
+  refine ⟨hπ, valuation_lt_one_of_inv_not_mem (inv_not_mem_of_valuation_le hPiNeZero hValExp.le), ?_,
     mem_of_isIntegral_adjoin (algebraMap_mem_pullbackSubring ι) hπ (isIntegral_y_over_shift x₀ hP hm)⟩
   by_cases h0 : y - algebraMap ℚ K y₀ = 0
   · rw [h0, map_zero]
@@ -287,7 +287,7 @@ theorem shift_mem_and_valuations {P : ℚ[X][X]} {x y : K} {x₀ y₀ : ℚ} {ι
   · exact valuation_lt_one_of_inv_not_mem (inv_not_mem_of_valuation_le h0 (valuation_le_of_pos_orderTop hB.2.1))
 
 theorem poly_eq_zero_of_pow_relation {O : ValuationSubring K} (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O) {π h r : K} (hπ : π ∈ O)
-    (hPiValue : O.valuation π < 1) (hPiNeZero : π ≠ 0) (hh : O.valuation h = 1) (hr : r ∈ O) {j e : ℕ} {p : ℚ[X]}
+    (hValPiLtOne2 : O.valuation π < 1) (hPiNeZero : π ≠ 0) (hh : O.valuation h = 1) (hr : r ∈ O) {j e : ℕ} {p : ℚ[X]}
     (hp : p ∈ degreeLT ℚ j) (heq : π ^ (j + e) * r = h ^ (j + e) * π ^ e * aeval π p) : p = 0 := by
   by_contra hp0
   obtain ⟨q, hq, hdvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp0 0
@@ -297,7 +297,7 @@ theorem poly_eq_zero_of_pow_relation {O : ValuationSubring K} (hO : ∀ c : ℚ,
     rintro rfl
     rw [mul_zero] at hq
     exact hp0 hq
-  have hqBound2 : q.eval 0 ≠ 0 := fun h0 => hdvd (X_dvd_iff.2 (by rwa [coeff_zero_eq_eval_zero]))
+  have hEvalZeroNe : q.eval 0 ≠ 0 := fun h0 => hdvd (X_dvd_iff.2 (by rwa [coeff_zero_eq_eval_zero]))
   have hkj : k < j := by
     have h1 : p.natDegree = k + q.natDegree := by
       rw [hq, natDegree_mul (pow_ne_zero _ X_ne_zero) hQNeZero, natDegree_X_pow]
@@ -310,13 +310,13 @@ theorem poly_eq_zero_of_pow_relation {O : ValuationSubring K} (hO : ∀ c : ℚ,
       _ = _ := by rw [heq]; ring
   have hWitness := congrArg O.valuation (mul_left_cancel₀ (pow_ne_zero _ hPiNeZero) e2)
   have hQ : O.valuation (aeval π q) = 1 :=
-    valuation_aeval_eq_one_of_close hO hπ (by rwa [map_zero, sub_zero]) hqBound2
+    valuation_aeval_eq_one_of_close hO hπ (by rwa [map_zero, sub_zero]) hEvalZeroNe
   rw [map_mul, map_mul, map_pow, map_pow, hh, hQ, one_pow, mul_one] at hWitness
-  have hRLe10 := (O.valuation_le_one_iff _).2 hr
+  have hrVal := (O.valuation_le_one_iff _).2 hr
   have hlt : O.valuation π ^ (1 + i) * O.valuation r < 1 := by
     rw [pow_add, pow_one]
     calc O.valuation π * O.valuation π ^ i * O.valuation r ≤ O.valuation π * 1 * 1 :=
-          mul_le_mul' (mul_le_mul' le_rfl (pow_le_one' hPiValue.le i)) hRLe10
+          mul_le_mul' (mul_le_mul' le_rfl (pow_le_one' hValPiLtOne2.le i)) hrVal
       _ < 1 := by rwa [mul_one, mul_one]
   exact absurd hWitness (ne_of_lt hlt)
 
@@ -333,56 +333,56 @@ theorem orderBound_of_expansion {P : ℚ[X][X]} {x y : K} {x₀ y₀ : ℚ} {ι 
     apply mul_left_cancel₀ (pow_ne_zero e hPiNeZero)
     calc π ^ e * (π ^ j * f) = π ^ (j + e) * f := by ring
       _ = _ := by rw [heq]; ring
-  have paramBound := algebraMap_mem_pullbackSubring ι
-  obtain ⟨hPiIota, hValLtOne11, hylt, hIotaY2⟩ := shift_mem_and_valuations hP hm hB hPiNeZero
-  have hB' := hB.2.2 (pullbackSubring ι) paramBound hValLtOne11 hylt
+  have hAlgebraMapMem3 := algebraMap_mem_pullbackSubring ι
+  obtain ⟨hShiftMem9, hValLtOne11, hylt, hIotaY2⟩ := shift_mem_and_valuations hP hm hB hPiNeZero
+  have hB' := hB.2.2 (pullbackSubring ι) hAlgebraMapMem3 hValLtOne11 hylt
   refine ⟨?_, fun O hO => ?_⟩
   · have hmem : π ^ j * f ∈ pullbackSubring ι := by
       rw [e1]
-      exact add_mem (mul_mem (pow_mem (aeval_mem paramBound hIotaY2 _) _) (aeval_mem paramBound hPiIota _))
-        (mul_mem (pow_mem hPiIota _) (hr _ paramBound hPiIota))
+      exact add_mem (mul_mem (pow_mem (aeval_mem hAlgebraMapMem3 hIotaY2 _) _) (aeval_mem hAlgebraMapMem3 hShiftMem9 _))
+        (mul_mem (pow_mem hShiftMem9 _) (hr _ hAlgebraMapMem3 hShiftMem9))
     have h0 := (hB' _).1 hmem
     rw [map_mul, map_pow, hB.1, HahnSeries.single_pow, one_pow] at h0
-    by_cases hfNeZero2 : ι f = 0
-    · rw [hfNeZero2, HahnSeries.order_zero]
+    by_cases hIotaZero : ι f = 0
+    · rw [hIotaZero, HahnSeries.order_zero]
       omega
-    · rw [HahnSeries.order_mul (HahnSeries.single_ne_zero one_ne_zero) hfNeZero2,
+    · rw [HahnSeries.order_mul (HahnSeries.single_ne_zero one_ne_zero) hIotaZero,
         HahnSeries.order_single one_ne_zero] at h0
       simp only [nsmul_eq_mul, mul_one] at h0
       omega
   · by_cases hinv : π⁻¹ ∈ O
     · exact Or.inl ((hf O hO).1 hinv)
     have hPiMem : π ∈ O := by simpa using (O.mem_or_inv_mem π⁻¹).resolve_left hinv
-    have hY5 : y ∈ O := mem_of_isIntegral_adjoin hO hPiMem (isIntegral_y_over_shift x₀ hP hm)
+    have hyMem60 : y ∈ O := mem_of_isIntegral_adjoin hO hPiMem (isIntegral_y_over_shift x₀ hP hm)
     by_cases hy : O.valuation (y - algebraMap ℚ K y₀) < 1
     · exact Or.inr (hB.2.2 O hO (valuation_lt_one_of_inv_not_mem hinv) hy)
     left
     have hy1 : O.valuation (y - algebraMap ℚ K y₀) = 1 :=
-      le_antisymm ((O.valuation_le_one_iff _).2 (sub_mem hY5 (hO y₀))) (not_lt.1 hy)
+      le_antisymm ((O.valuation_le_one_iff _).2 (sub_mem hyMem60 (hO y₀))) (not_lt.1 hy)
     have hy0 : y - algebraMap ℚ K y₀ ≠ 0 := by
       intro h0
       rw [h0, map_zero] at hy1
       exact zero_ne_one hy1
-    have hInvMem31 : (y - algebraMap ℚ K y₀)⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hy1, inv_one])
+    have hInvMem : (y - algebraMap ℚ K y₀)⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hy1, inv_one])
     obtain ⟨S, hS⟩ := exists_local_factorization2 (x₀ := x₀) (y₀ := y₀) hm hRoot5
-    have hXIntegral : x ∈ O := by simpa [π] using O.add_mem _ _ hPiMem (hO x₀)
-    have hWMem3 := O.mul_mem _ _ (eval₂_mem hO hXIntegral hY5 S) hInvMem31
-    have hHomog4 : h = π * (S.eval₂ (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom y * (y - algebraMap ℚ K y₀)⁻¹) := by
+    have hxMem : x ∈ O := by simpa [π] using O.add_mem _ _ hPiMem (hO x₀)
+    have hMulMem := O.mul_mem _ _ (eval₂_mem hO hxMem hyMem60 S) hInvMem
+    have hHEq : h = π * (S.eval₂ (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom y * (y - algebraMap ℚ K y₀)⁻¹) := by
       rw [← mul_assoc, ← hS, mul_comm (y - algebraMap ℚ K y₀) h, mul_assoc, mul_inv_cancel₀ hy0, mul_one]
     have e2 : f = π ^ e * (S.eval₂ (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom y * (y - algebraMap ℚ K y₀)⁻¹) ^ (j + e) *
         aeval π p + r := by
       apply mul_left_cancel₀ (pow_ne_zero j hPiNeZero)
-      rw [e1, hHomog4]
+      rw [e1, hHEq]
       ring_nf
     rw [e2]
-    exact add_mem (mul_mem (mul_mem (pow_mem hPiMem _) (pow_mem hWMem3 _)) (aeval_mem hO hPiMem _)) (hr O hO hPiMem)
+    exact add_mem (mul_mem (mul_mem (pow_mem hPiMem _) (pow_mem hMulMem _)) (aeval_mem hO hPiMem _)) (hr O hO hPiMem)
 
 end SinglePoleDimensionBound
 
 open Polynomial IntermediateField Module ArithmeticResults.Curves2 SinglePoleDimensionBound in
-theorem pole_space_dim_lower_bound (reduced : ArithmeticResults.Curves2.TwoChartIntegralBasisExistence) (pairing_curve_input : ArithmeticResults.Curves2.PoleSpaceDimensionFormula) :
+theorem pole_space_dim_lower_bound (reduced : ArithmeticResults.Curves2.TwoChartIntegralBasisExistence) (hPoleDim : ArithmeticResults.Curves2.PoleSpaceDimensionFormula) :
     SinglePoleDimensionBound := by
-  intro K _ _ P x y x₀ y₀ ι hP hm hRoot5 hDerivative hK hB j
+  intro K _ _ P x y x₀ y₀ ι hP hm hRoot5 hDerivNeZero9 hK hB j
   set π := x - algebraMap ℚ K x₀ with hPermDef
   have hPiTrans : Transcendental ℚ π := fun h => hm.transcendental (by
     have e : x = π + algebraMap ℚ K x₀ := by simp [π]
@@ -390,57 +390,57 @@ theorem pole_space_dim_lower_bound (reduced : ArithmeticResults.Curves2.TwoChart
     exact h.add (isAlgebraic_algebraMap x₀))
   have hPiNeZero : π ≠ 0 := hPiTrans.ne_zero
   have hπi : Transcendental ℚ π⁻¹ := fun h => hPiTrans (IsAlgebraic.inv_iff.1 h)
-  obtain ⟨n₀, hn₀⟩ := pairing_curve_input ℚ K hK π⁻¹ hπi
-  obtain ⟨𝓑, hBasis10, hIntegral53, -⟩ := reduced ℚ K hK π hPiTrans
+  obtain ⟨n₀, hn₀⟩ := hPoleDim ℚ K hK π⁻¹ hπi
+  obtain ⟨𝓑, hBasis, hIntegral53, -⟩ := reduced ℚ K hK π hPiTrans
   set n := j + n₀ with hn
-  have hSpaceAux3 := hn₀ n (by omega) (poleBoundedSpace π n) (mem_poleBoundedSpace_iff π n)
+  have hnApp := hn₀ n (by omega) (poleBoundedSpace π n) (mem_poleBoundedSpace_iff π n)
   have hadj : ℚ⟮π⁻¹⟯ = ℚ⟮π⟯ := le_antisymm
     (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self ℚ π)))
     (adjoin_simple_le_iff.2 (by simpa using inv_mem (mem_adjoin_simple_self ℚ π⁻¹)))
   have hd : finrank ℚ⟮π⟯ K = 𝓑.m + 1 := by
-    rw [← hBasis10, finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
-  rw [hadj, hd] at hSpaceAux3
-  have paramBound := algebraMap_mem_pullbackSubring ι
-  obtain ⟨hPiIota, hValLtOne11, hylt, hIotaY2⟩ := shift_mem_and_valuations hP hm hB hPiNeZero
+    rw [← hBasis, finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
+  rw [hadj, hd] at hnApp
+  have hAlgebraMapMem3 := algebraMap_mem_pullbackSubring ι
+  obtain ⟨hShiftMem9, hValLtOne11, hylt, hIotaY2⟩ := shift_mem_and_valuations hP hm hB hPiNeZero
   set A := (regularWhereMem π).map (LinearMap.mulLeft ℚ (π ^ n))
   set h := aeval y (deflatedFiber P x₀ y₀)
   let β : degreeLT ℚ j →ₗ[ℚ] K :=
     LinearMap.mulLeft ℚ (h ^ n * π ^ n₀) ∘ₗ (aeval π).toLinearMap ∘ₗ (degreeLT ℚ j).subtype
   let φ : poleBoundedSpace π n →ₗ[ℚ] K ⧸ A := A.mkQ ∘ₗ LinearMap.mulLeft ℚ (π ^ n) ∘ₗ (poleBoundedSpace π n).subtype
-  set ShiftedBaseIndex := (poleSpan π 𝓑 n).map A.mkQ
-  set heightsBoundedBy := LinearMap.range (A.mkQ ∘ₗ β)
-  have hDecomp := regular_le_span_sup_mul 𝓑 hBasis10 hIntegral53 n
-  have hMkQMem : ∀ u ∈ regularWhereMem π, A.mkQ u ∈ ShiftedBaseIndex := by
+  set mappedSpan := (poleSpan π 𝓑 n).map A.mkQ
+  set rangeSpan := LinearMap.range (A.mkQ ∘ₗ β)
+  have hRegularLe := regular_le_span_sup_mul 𝓑 hBasis hIntegral53 n
+  have hMkQMem : ∀ u ∈ regularWhereMem π, A.mkQ u ∈ mappedSpan := by
     intro u hu
-    obtain ⟨s, hs, a, ha, rfl⟩ := Submodule.mem_sup.1 (hDecomp hu)
+    obtain ⟨s, hs, a, ha, rfl⟩ := Submodule.mem_sup.1 (hRegularLe hu)
     rw [map_add, Submodule.mkQ_apply A a, (Submodule.Quotient.mk_eq_zero A).2 ha, add_zero]
     exact Submodule.mem_map_of_mem hs
   have hβ : ∀ p, β p ∈ regularWhereMem π := by
     intro p O hO hPiMem
-    have hY5 := mem_of_isIntegral_adjoin hO hPiMem (isIntegral_y_over_shift x₀ hP hm)
-    exact O.mul_mem _ _ (O.mul_mem _ _ (O.pow_mem (aeval_mem hO hY5 _) _) (O.pow_mem hPiMem _)) (aeval_mem hO hPiMem _)
-  have hCompat3 : heightsBoundedBy ≤ ShiftedBaseIndex := by
+    have hyMem60 := mem_of_isIntegral_adjoin hO hPiMem (isIntegral_y_over_shift x₀ hP hm)
+    exact O.mul_mem _ _ (O.mul_mem _ _ (O.pow_mem (aeval_mem hO hyMem60 _) _) (O.pow_mem hPiMem _)) (aeval_mem hO hPiMem _)
+  have hSubLe10 : rangeSpan ≤ mappedSpan := by
     rintro _ ⟨p, rfl⟩
     exact hMkQMem _ (hβ p)
-  have hPhi4 : ∀ v, φ v ∈ ShiftedBaseIndex := fun v => hMkQMem _ (pow_mul_mem_regular v.2)
-  have hScaleEq10 : (pullbackSubring ι).valuation h = 1 :=
-    valuation_aeval_eq_one_of_close paramBound hIotaY2 hylt (deflatedFiber_eval_ne_zero hRoot5 hDerivative)
+  have hPhiMem : ∀ v, φ v ∈ mappedSpan := fun v => hMkQMem _ (pow_mul_mem_regular v.2)
+  have hValOne : (pullbackSubring ι).valuation h = 1 :=
+    valuation_aeval_eq_one_of_close hAlgebraMapMem3 hIotaY2 hylt (deflatedFiber_eval_ne_zero hRoot5 hDerivNeZero9)
   have hinj : Function.Injective (A.mkQ ∘ₗ β) := by
     refine (injective_iff_map_eq_zero _).2 fun p hp => ?_
     rw [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at hp
     obtain ⟨r, hr, hr'⟩ := hp
-    exact Subtype.ext (poly_eq_zero_of_pow_relation paramBound hPiIota hValLtOne11 hPiNeZero hScaleEq10 (hr _ paramBound hPiIota) (e := n₀) p.2 hr')
-  have hErrorBound : finrank ℚ heightsBoundedBy = j := by
+    exact Subtype.ext (poly_eq_zero_of_pow_relation hAlgebraMapMem3 hShiftMem9 hValLtOne11 hPiNeZero hValOne (hr _ hAlgebraMapMem3 hShiftMem9) (e := n₀) p.2 hr')
+  have hRangeFinrank : finrank ℚ rangeSpan = j := by
     rw [LinearMap.finrank_range_of_inj hinj, (degreeLTEquiv ℚ j).finrank_eq, Module.finrank_fin_fun]
   have : FiniteDimensional ℚ (poleSpan π 𝓑 n) := FiniteDimensional.span_of_finite ℚ (Set.finite_range _)
-  have hSAux2 : finrank ℚ ShiftedBaseIndex ≤ n * (𝓑.m + 1) := (Submodule.finrank_map_le _ _).trans (finrank_initialPart_le π 𝓑 n)
-  refine ⟨(LinearMap.ker (heightsBoundedBy.mkQ ∘ₗ φ)).map (poleBoundedSpace π n).subtype, ?_, ?_⟩
+  have hMappedFinrank : finrank ℚ mappedSpan ≤ n * (𝓑.m + 1) := (Submodule.finrank_map_le _ _).trans (finrank_initialPart_le π 𝓑 n)
+  refine ⟨(LinearMap.ker (rangeSpan.mkQ ∘ₗ φ)).map (poleBoundedSpace π n).subtype, ?_, ?_⟩
   · rw [Submodule.finrank_map_subtype_eq]
     by_cases hfin : FiniteDimensional ℚ (poleBoundedSpace π n)
-    · have hc := finrank_add_le_ker_add ShiftedBaseIndex heightsBoundedBy hCompat3 φ hPhi4
-      rw [hErrorBound] at hc
+    · have hc := finrank_add_le_ker_add mappedSpan rangeSpan hSubLe10 φ hPhiMem
+      rw [hRangeFinrank] at hc
       omega
-    · rw [Module.finrank_of_not_finite hfin] at hSpaceAux3
+    · rw [Module.finrank_of_not_finite hfin] at hnApp
       have : j ≤ n * (𝓑.m + 1) := le_trans (by omega) (Nat.le_mul_of_pos_right n (Nat.succ_pos _))
       omega
   · rintro _ ⟨v, hWitness, rfl⟩

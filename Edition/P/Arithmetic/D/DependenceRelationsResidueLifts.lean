@@ -38,10 +38,10 @@ theorem exists_relation_nonzero_residue {σ : Type} {x : σ → L} (hx : ¬ Alge
 
 theorem exists_constants_avoiding_common_residue [Infinite (ResidueField W)] {σ : Type} {x : σ → L} (hx : ¬ AlgebraicIndependent K x) :
     ∃ c : σ → W, ∀ U, LiesOver3 W U → ∃ i, 1 ≤ U.valuation (x i - algebraMap K L (c i)) := by
-  obtain ⟨G, hG7, hG⟩ := exists_relation_nonzero_residue (W := W) hx
+  obtain ⟨G, hGProp, hG⟩ := exists_relation_nonzero_residue (W := W) hx
   have : ∃ z, eval z (map (residue W) G) ≠ 0 := by
     by_contra! h
-    exact hG7 (MvPolynomial.funext fun z => by rw [h, map_zero])
+    exact hGProp (MvPolynomial.funext fun z => by rw [h, map_zero])
   obtain ⟨z, hz⟩ := this
   choose c hc using fun i => residue_surjective (z i)
   have u : IsUnit (eval c G) := by

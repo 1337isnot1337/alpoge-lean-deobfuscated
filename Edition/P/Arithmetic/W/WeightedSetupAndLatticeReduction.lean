@@ -72,11 +72,11 @@ private theorem setup_section_weight_pos {g : ℕ} {Γ : Type} {r m : ℕ} (t : 
     omega
 
 theorem exists_weighted_basis_setup {g : ℕ} (hg : 2 ≤ g) (Γ : Type) [Fintype Γ] (base : Fin 2 → Γ) (r m : ℕ) (hm : 0 < m) :
-    ∃ (coefficientSpace : Type) (_ : Fintype coefficientSpace) (wt : coefficientSpace → ℕ) (weight_pos3 : ∀ t, 0 < wt t) (sec : Γ → Fin 3 → coefficientSpace)
+    ∃ (coefficientSpace : Type) (_ : Fintype coefficientSpace) (wt : coefficientSpace → ℕ) (hWeightPos10 : ∀ t, 0 < wt t) (sec : Γ → Fin 3 → coefficientSpace)
       (sectionWeight : ∀ c j, wt (sec c j) = 4) (inf : Fin 2 → coefficientSpace) (infWeight : ∀ j, wt (inf j) = 40)
-      (β : BranchSetup ⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩) (basis : WeightedBasisIndex g → coefficientSpace)
+      (β : BranchSetup ⟨g, hg, Γ, base, coefficientSpace, wt, hWeightPos10, sec, sectionWeight, inf, infWeight⟩) (basis : WeightedBasisIndex g → coefficientSpace)
       (basisWeight : ∀ i, wt (basis i) = i.1.1), β.r = r ∧ β.d = m ∧
-        WeightedBasisSetup.Admissible5 ⟨⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩, β, basis, basisWeight⟩ := by
+        WeightedBasisSetup.Admissible5 ⟨⟨g, hg, Γ, base, coefficientSpace, wt, hWeightPos10, sec, sectionWeight, inf, infWeight⟩, β, basis, basisWeight⟩ := by
   classical
   let σ : RectangleRepresentation := ⟨g, hg, Γ, base, SetupSectionIndex g Γ r m, setupSectionWeight, setup_section_weight_pos, fun c j => .inl (c, j),
     fun _ _ => rfl, fun j => .inr (.inr (.inl j)), fun _ => rfl⟩
@@ -86,7 +86,7 @@ theorem exists_weighted_basis_setup {g : ℕ} (hg : 2 ≤ g) (Γ : Type) [Fintyp
       wtEta := by change etaWeight r m + 1 = _; unfold etaWeight; omega
       top := fun i e => .inr (.inr (.inr (.inr (.inr (0, i, e)))))
       bot := fun i e => .inr (.inr (.inr (.inr (.inr (1, i, e)))))
-      eq_zero_of_large_weight := fun _ _ => rfl
+      wtRelation := fun _ _ => rfl
       mid2 := fun i => .inr (.inr (.inr (.inr (.inl i))))
       wtMid := fun _ => rfl
       inner2 := fun i e => .inr (.inr (.inr (.inr (.inr (2, i, e)))))
@@ -97,7 +97,7 @@ theorem exists_weighted_basis_setup {g : ℕ} (hg : 2 ≤ g) (Γ : Type) [Fintyp
     · rfl
     · rfl
     · fin_cases j <;> rfl
-  refine ⟨σ.coefficientSpace, σ.coeffFintype, σ.wt, σ.weight_pos3, σ.s, σ.sectionWeight, σ.inf, σ.infWeight, β, fun i => .inr (.inl i), fun _ => rfl,
+  refine ⟨σ.coefficientSpace, σ.coeffFintype, σ.wt, σ.hWeightPos10, σ.s, σ.sectionWeight, σ.inf, σ.infWeight, β, fun i => .inr (.inl i), fun _ => rfl,
     rfl, rfl, ⟨⟨?_, fun _ _ => le_rfl, fun _ e => (remaining_weight_lower_bound_and_sum e.2).1⟩, ⟨?_, ?_⟩, ?_, ?_⟩⟩
   · exact Nat.le_succ _
   · intro l l' h
@@ -119,7 +119,7 @@ theorem Datum3.exists_reduced_four_canonical_pair {g d : ℕ} (hg : 2 ≤ g) {X 
   have hx := X.transcendental
   have hz := (X.place l hl).isPrimitive
   have hGood := (X.place l hl).good
-  have hExpAux3 : ∀ a, (X.place l hl).reduction.IsIntegralSection X.F X.x (X.place l hl).coord 4 (e a) := fun a => by
+  have hReduction : ∀ a, (X.place l hl).reduction.IsIntegralSection X.F X.x (X.place l hl).coord 4 (e a) := fun a => by
     show e a ∈ X.levelLattice l hl 4
     rw [← he.unitSublatticeEq l hl]
     exact ⟨Pi.single a 1, fun b => by by_cases h : b = a <;> simp [h], by
@@ -133,19 +133,19 @@ theorem Datum3.exists_reduced_four_canonical_pair {g d : ℕ} (hg : 2 ≤ g) {X 
     obtain ⟨c, hc, rfl⟩ := hf'
     exact ⟨c, fun a => ((X.place l hl).liesOver _).2 (hc a), rfl⟩
   have hg2 : 2 ≤ genus2 X.closure2 X.L := by rw [X.genusEq]; exact hg
-  have hSpan := hGood.span_reduced_integral_generators hx hz (n := 4) (by norm_num) hg2 hExpAux3 hgen
-  have hgb : genus2 (X.place l hl).derivationConstants (X.place l hl).functionField3 = g := hGood.genusEq.symm.trans X.genusEq
-  have hA : (((4 : ℕ) : ℤ) • differentialDivisor (X.place l hl).derivationConstants
+  have hMain := hGood.span_reduced_integral_generators hx hz (n := 4) (by norm_num) hg2 hReduction hgen
+  have hgb : genus2 (X.place l hl).ResidueField7 (X.place l hl).functionField3 = g := hGood.genusEq.symm.trans X.genusEq
+  have hA : (((4 : ℕ) : ℤ) • differentialDivisor (X.place l hl).ResidueField7
       ((X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (X.place l hl).coord))).degree = (8 * g - 8 : ℕ) := by
     have hd := (degree_and_dimension_differentialDivisor hz.reductionCondition).1
     rw [hgb] at hd
     rw [map_zsmul, hd, smul_eq_mul, Nat.cast_sub (by omega)]
     push_cast
     ring
-  have hg' : 2 * genus2 (X.place l hl).derivationConstants (X.place l hl).functionField3 + 1 ≤ 8 * g - 8 := by rw [hgb]; omega
-  obtain ⟨la, la', G, G', hG, hG', -, hAgreeUpper, -⟩ :=
-    exists_covering_separating_charts hA hg' (Datum3.nonzero_nat_casts_through_at_place hX hl) le_rfl hSpan
-  exact ⟨la, la', ⟨_, G, G', fun _ => rfl, hG, hG', hAgreeUpper⟩,
+  have hg' : 2 * genus2 (X.place l hl).ResidueField7 (X.place l hl).functionField3 + 1 ≤ 8 * g - 8 := by rw [hgb]; omega
+  obtain ⟨la, la', G, G', hG, hG', -, hBound, -⟩ :=
+    exists_covering_separating_charts hA hg' (Datum3.nonzero_nat_casts_through_at_place hX hl) le_rfl hMain
+  exact ⟨la, la', ⟨_, G, G', fun _ => rfl, hG, hG', hBound⟩,
     Datum3.exists_four_canonical_chart_of_reduction he hl hG, Datum3.exists_four_canonical_chart_of_reduction he hl hG'⟩
 
 theorem controlled_lattice_pair_of_families {g d : ℕ} (hg : 2 ≤ g) {δ : ℝ}
@@ -173,75 +173,75 @@ theorem controlled_lattice_pair_of_families {g d : ℕ} (hg : 2 ≤ g) {δ : ℝ
     · by_cases h : ∃ G, (X o).IsFourCanonicalChart (e o) ga G
       · simp [γ, h]
       · simpa [γ, h] using (⟨_, hG o⟩ : ∃ G, (X o).IsFourCanonicalChart (e o) (la o) G)
-  let extensionCandidates : ∀ o, Fin (2 * (8 * g - 8) ^ 2 + 2) → (X o).F := fun o =>
+  let coords : ∀ o, Fin (2 * (8 * g - 8) ^ 2 + 2) → (X o).F := fun o =>
     Fin.append (iteratedCriticalValues (2 * (8 * g - 8) ^ 2)
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o)))) ![0, 1]
   let key : Ω → (Fin 2 ⊕ ExtendedGridPoint g d → ExtendedGridPoint g d) ×
       (Fin (2 * (8 * g - 8) ^ 2 + 2) → Fin (2 * (8 * g - 8) ^ 2 + 2) → Prop) :=
-    fun o => (γ o, fun i j => extensionCandidates o i = extensionCandidates o j)
+    fun o => (γ o, fun i j => coords o i = coords o j)
   refine exists_uniform_threshold_of_finite2 key (P := fun ρ o => (X o).size ≤ ρ * J o → (X o).hasControlledLatticePair (δ * J o))
     (fun ρ ρ' o _ hle hP hs => hP (hs.trans (mul_le_mul_of_nonneg_right hle (hJNonneg o)))) ?_
-  rintro ⟨γ₀, finite_parameters_for_vanishing⟩
-  by_cases hNonzero : ∃ o, key o = (γ₀, finite_parameters_for_vanishing)
+  rintro ⟨γ₀, params⟩
+  by_cases hNonzero : ∃ o, key o = (γ₀, params)
   swap
   · exact ⟨1, one_pos, fun o ho => (hNonzero ⟨o, ho⟩).elim⟩
-  obtain ⟨pt0, hZeroChart⟩ := hNonzero
-  obtain ⟨r, first, hAbsBound⟩ := exists_equality_pattern_representatives finite_parameters_for_vanishing
-  have hValZero3 : ∀ o, key o = (γ₀, finite_parameters_for_vanishing) → γ o = γ₀ := fun o ho => congrArg Prod.fst ho
-  have hpat : ∀ o, key o = (γ₀, finite_parameters_for_vanishing) → ∀ i j, finite_parameters_for_vanishing i j ↔ extensionCandidates o i = extensionCandidates o j := fun o ho i j => by
+  obtain ⟨oWitness, hKeyEq⟩ := hNonzero
+  obtain ⟨r, first, hRepSpec⟩ := exists_equality_pattern_representatives params
+  have hValZero3 : ∀ o, key o = (γ₀, params) → γ o = γ₀ := fun o ho => congrArg Prod.fst ho
+  have hpat : ∀ o, key o = (γ₀, params) → ∀ i j, params i j ↔ coords o i = coords o j := fun o ho i j => by
     have h2 := congrArg Prod.snd ho
     simp only [key] at h2
     rw [← h2]
-  have hR5 : 2 ≤ r := by
-    obtain ⟨-, imported_bound_spec⟩ := hAbsBound _ (extensionCandidates pt0) (hpat pt0 hZeroChart)
+  have hTwoLeR : 2 ≤ r := by
+    obtain ⟨-, imported_bound_spec⟩ := hRepSpec _ (coords oWitness) (hpat oWitness hKeyEq)
     obtain ⟨k₀, hk₀⟩ := imported_bound_spec (Fin.natAdd _ 0)
     obtain ⟨k₁, hk₁⟩ := imported_bound_spec (Fin.natAdd _ 1)
     have hk : k₀ ≠ k₁ := fun h => by
       rw [h, hk₁] at hk₀
-      simp [extensionCandidates] at hk₀
+      simp [coords] at hk₀
     by_contra hlt
     exact hk (Fin.ext (by have := k₀.2; have := k₁.2; omega))
-  obtain ⟨coefficientSpace, _, wt, weight_pos3, sec, sectionWeight, inf, infWeight, β, basis, basisWeight, hComparison35, hBeta2, hVanish⟩ :=
+  obtain ⟨coefficientSpace, _, wt, hWeightPos10, sec, sectionWeight, inf, infWeight, β, basis, basisWeight, hBasisSpan, hBasisIndep, hExpand⟩ :=
     exists_weighted_basis_setup hg (Fin 2 ⊕ ExtendedGridPoint g d) Sum.inl r (2 * (8 * g - 8) ^ 2).factorial (Nat.factorial_pos _)
-  let s : WeightedBasisSetup := ⟨⟨g, hg, Fin 2 ⊕ ExtendedGridPoint g d, Sum.inl, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩, β, basis,
+  let s : WeightedBasisSetup := ⟨⟨g, hg, Fin 2 ⊕ ExtendedGridPoint g d, Sum.inl, coefficientSpace, wt, hWeightPos10, sec, sectionWeight, inf, infWeight⟩, β, basis,
     basisWeight⟩
-  have hRecover : ∀ o : {o // key o = (γ₀, finite_parameters_for_vanishing)}, ∃ C : ChartFrameData (s := s) γ₀ (X o.1) (e o.1),
+  have hExistsC : ∀ o : {o // key o = (γ₀, params)}, ∃ C : ChartFrameData (s := s) γ₀ (X o.1) (e o.1),
       C.π = iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1))) ∧
-        C.a = fun k => extensionCandidates o.1 (first (Fin.cast hComparison35 k)) := by
+        C.a = fun k => coords o.1 (first (Fin.cast hBasisSpan k)) := by
     rintro ⟨o, ho⟩
-    obtain ⟨hinj, imported_bound_spec⟩ := hAbsBound _ (extensionCandidates o) (hpat o ho)
+    obtain ⟨hinj, imported_bound_spec⟩ := hRepSpec _ (coords o) (hpat o ho)
     suffices H : ∀ γ', γ o = γ' → ∃ C : ChartFrameData (s := s) γ' (X o) (e o),
         C.π = iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o))) ∧
-          C.a = fun k => extensionCandidates o (first (Fin.cast hComparison35 k)) from H γ₀ (hValZero3 o ho)
+          C.a = fun k => coords o (first (Fin.cast hBasisSpan k)) from H γ₀ (hValZero3 o ho)
     rintro _ rfl
-    refine Datum3.exists_chart_frame_of_critical_values (s := s) (γ o) (hγ o) (hG o) (hG' o) (hC o) (hS o) hBeta2 (hComparison35 ▸ hR5)
-      (hinj.comp (Fin.cast_injective hComparison35)) (fun i => ?_) (fun l hl => ?_)
+    refine Datum3.exists_chart_frame_of_critical_values (s := s) (γ o) (hγ o) (hG o) (hG' o) (hC o) (hS o) hBasisIndep (hBasisSpan ▸ hTwoLeR)
+      (hinj.comp (Fin.cast_injective hBasisSpan)) (fun i => ?_) (fun l hl => ?_)
     · obtain ⟨k, hk⟩ := imported_bound_spec (Fin.castAdd 2 i)
-      refine ⟨Fin.cast hComparison35.symm k, ?_⟩
+      refine ⟨Fin.cast hBasisSpan.symm k, ?_⟩
       simp only [Fin.cast_cast, Fin.cast_eq_self]
       rw [hk]
       exact Fin.append_left _ _ i
     · obtain ⟨l₁, l₂, hfp, h₁, h₂⟩ := Datum3.exists_reduced_four_canonical_pair hg (hX o) (he o) hl
       refine ⟨Sum.inr l₁, Sum.inr l₂, ?_⟩
       simpa [γ, h₁, h₂] using hfp
-  choose C hCompatA hCSpec using hRecover
-  obtain ⟨frobeniusPower, -, -, hCoeffBound2⟩ := exists_uniform_monic_plane_equation (X := fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => X o.1)
+  choose C hCompatA hEq90 using hExistsC
+  obtain ⟨commonPoly, -, -, hCommonSpec⟩ := exists_uniform_monic_plane_equation (X := fun o : {o // key o = (γ₀, params)} => X o.1)
     (J := fun o => J o.1) (e := fun o => e o.1) (la := γ₀ (Sum.inl 0)) hg (fun o => (he o.1).toIsHeightBoundedBasis)
     (fun o => by have h := hγ o.1 (Sum.inl 0); rw [hValZero3 o.1 o.2] at h; exact h)
-  have hOrder7 : ∀ o : {o // key o = (γ₀, finite_parameters_for_vanishing)}, G o.1 = frobeniusPower.map (mapRingHom (heightControlledRing.value2 o)) := fun o => by
+  have hGMapEq : ∀ o : {o // key o = (γ₀, params)}, G o.1 = commonPoly.map (mapRingHom (heightControlledRing.value2 o)) := fun o => by
     have h' : (X o.1).IsFourCanonicalChart (e o.1) (γ o.1 (Sum.inl 0)) (G o.1) := hG o.1
     rw [hValZero3 o.1 o.2] at h'
-    exact h'.plane_model.unique2 (hCoeffBound2 o).plane_model
-  have hBc : ∀ i, (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} =>
+    exact h'.plane_model.unique2 (hCommonSpec o).plane_model
+  have hBc : ∀ i, (fun o : {o // key o = (γ₀, params)} =>
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1))).coeff i) ∈
-        heightControlledRing (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => (X o.1).F) (fun o => J o.1) := fun i => by
-    convert heightControlledRing.pad_monic_coeff_mem (derivativeResultant2 (8 * g - 8) frobeniusPower) (2 * (8 * g - 8) ^ 2) i using 1
+        heightControlledRing (fun o : {o // key o = (γ₀, params)} => (X o.1).F) (fun o => J o.1) := fun i => by
+    convert heightControlledRing.pad_monic_coeff_mem (derivativeResultant2 (8 * g - 8) commonPoly) (2 * (8 * g - 8) ^ 2) i using 1
     funext o
-    rw [hOrder7 o, derivative_resultant_map]
-  obtain ⟨hFactor24, hvb⟩ := heightControlledRing.iterated_critical_coeffs_values_mem
-    (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1)))
+    rw [hGMapEq o, derivative_resultant_map]
+  obtain ⟨commonVec, hvb⟩ := heightControlledRing.iterated_critical_coeffs_values_mem
+    (fun o : {o // key o = (γ₀, params)} => padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1)))
     (fun o => ((hG o.1).padded_resultant_monic_nat_degree hg).1) (fun o => ((hG o.1).padded_resultant_monic_nat_degree hg).2) hBc
-  let V : BoundedDatumFamily s d {o // key o = (γ₀, finite_parameters_for_vanishing)} :=
+  let V : BoundedDatumFamily s d {o // key o = (γ₀, params)} :=
     { exists_bounded_coeffs_det_ne_zero := γ₀
       X := fun o => X o.1
       J := fun o => J o.1
@@ -250,28 +250,28 @@ theorem controlled_lattice_pair_of_families {g d : ℕ} (hg : 2 ≤ g) {δ : ℝ
       size_le := fun o => hIndexJ o.1
       admissible := fun o => he o.1
       coeffInt := fun i => by
-        have h : (fun o => (C o).π.coeff i) = fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} =>
+        have h : (fun o => (C o).π.coeff i) = fun o : {o // key o = (γ₀, params)} =>
             (iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1)))).coeff i :=
           funext fun o => by rw [hCompatA o]
         rw [h]
-        exact hFactor24 i
+        exact commonVec i
       value_mem_filtration := fun k => by
-        have h : (fun o => (C o).a k) = fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => extensionCandidates o.1 (first (Fin.cast hComparison35 k)) :=
-          funext fun o => by rw [hCSpec o]
+        have h : (fun o => (C o).a k) = fun o : {o // key o = (γ₀, params)} => coords o.1 (first (Fin.cast hBasisSpan k)) :=
+          funext fun o => by rw [hEq90 o]
         rw [h]
-        generalize first (Fin.cast hComparison35 k) = j
+        generalize first (Fin.cast hBasisSpan k) = j
         refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-        · simpa [extensionCandidates] using hvb i
+        · simpa [coords] using hvb i
         · fin_cases i
-          · show (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => extensionCandidates o.1 (Fin.natAdd _ 0)) ∈ _
-            rw [show (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => extensionCandidates o.1 (Fin.natAdd _ 0)) = 0 from
-              funext fun o => by simp [extensionCandidates]]
+          · show (fun o : {o // key o = (γ₀, params)} => coords o.1 (Fin.natAdd _ 0)) ∈ _
+            rw [show (fun o : {o // key o = (γ₀, params)} => coords o.1 (Fin.natAdd _ 0)) = 0 from
+              funext fun o => by simp [coords]]
             exact zero_mem _
-          · show (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => extensionCandidates o.1 (Fin.natAdd _ 1)) ∈ _
-            rw [show (fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} => extensionCandidates o.1 (Fin.natAdd _ 1)) = 1 from
-              funext fun o => by simp [extensionCandidates]]
+          · show (fun o : {o // key o = (γ₀, params)} => coords o.1 (Fin.natAdd _ 1)) ∈ _
+            rw [show (fun o : {o // key o = (γ₀, params)} => coords o.1 (Fin.natAdd _ 1)) = 1 from
+              funext fun o => by simp [coords]]
             exact one_mem _ }
-  obtain ⟨ρ, hρ, hV⟩ := h s rfl hVanish _ V
+  obtain ⟨ρ, hρ, hV⟩ := h s rfl hExpand _ V
   exact ⟨ρ, hρ, fun o ho => hV ⟨o, ho⟩⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

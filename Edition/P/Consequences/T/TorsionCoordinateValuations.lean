@@ -44,12 +44,12 @@ private theorem pow_le_one_of_le_one {v : Valuation K ℝ≥0} {x : K} (hx : v x
 
 theorem WeierstrassCoordinateLaws.valuation_deriv_term_eq_one (h : WeierstrassCoordinateLaws N g₂ g₃ X Y) (v : Valuation K ℝ≥0)
     (h2 : v 2 = 1) (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1)
-    (hΔ : v (g₂ ^ 3 - 27 * g₃ ^ 2) = 1) {a : A} (ha : a ∉ N) (hArith2 : a + a ∈ N) :
+    (hΔ : v (g₂ ^ 3 - 27 * g₃ ^ 2) = 1) {a : A} (ha : a ∉ N) (hDouble4 : a + a ∈ N) :
     v (12 * X a ^ 2 - g₂) = 1 := by
   have hx : v (X a) ≤ 1 :=
     h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ (m := 2) (by simpa using h2) ha (by rwa [two_nsmul])
   have hP : 4 * X a ^ 3 - g₂ * X a - g₃ = 0 := by
-    rw [← h.saturated_of_lift_base a ha, (h.cellsFromWires a ha).2 hArith2]; ring
+    rw [← h.onCurve a ha, (h.yZeroIff a ha).2 hDouble4]; ring
   have hB : v (6 * g₂ * X a ^ 2 - 9 * g₃ * X a - g₂ ^ 2) ≤ 1 := by
     apply_rules [Valuation.map_add_le, Valuation.map_sub_le, mul_le_one_of_le_one,
       pow_le_one_of_le_one, valuation_ofNat_le_one]
@@ -68,30 +68,30 @@ theorem WeierstrassCoordinateLaws.valuation_deriv_term_eq_one (h : WeierstrassCo
 theorem WeierstrassCoordinateLaws.valuation_Y_eq_one (h : WeierstrassCoordinateLaws N g₂ g₃ X Y) (v : Valuation K ℝ≥0)
     (h2 : v 2 = 1) (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1)
     (hΔ : v (g₂ ^ 3 - 27 * g₃ ^ 2) = 1) {m : ℕ} (hm : v (m : K) = 1) {a : A}
-    (ha : a ∉ N) (hLe4 : m • a ∈ N) (hArith2 : a + a ∉ N) : v (Y a) = 1 := by
-  have hx : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hLe4
+    (ha : a ∉ N) (hTorsion25 : m • a ∈ N) (hDouble4 : a + a ∉ N) : v (Y a) = 1 := by
+  have hx : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hTorsion25
   have hx2 : v (X (a + a)) ≤ 1 :=
-    h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hArith2 (by rw [nsmul_add]; exact N.add_mem hLe4 hLe4)
-  have hPow20 : (2 : K) ≠ 0 := fun h0 => by simp [h0] at h2
+    h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hDouble4 (by rw [nsmul_add]; exact N.add_mem hTorsion25 hTorsion25)
+  have hTwoNeZero : (2 : K) ≠ 0 := fun h0 => by simp [h0] at h2
   have h4 : (4 : K) ≠ 0 := fun h0 => by
     have : v 4 = 1 := by rw [show (4 : K) = 2 * 2 by norm_num, map_mul, h2, one_mul]
     simp [h0] at this
-  have hYNonneg : Y a ≠ 0 := fun h0 => hArith2 ((h.cellsFromWires a ha).1 h0)
-  have hReduction := h.saturated_of_lift_base a ha
-  have hYBound11 : v (Y a) ≤ 1 := le_one_of_sq_le_one (by
-    rw [hReduction]
+  have hYNeZero : Y a ≠ 0 := fun h0 => hDouble4 ((h.yZeroIff a ha).1 h0)
+  have hPointProp := h.onCurve a ha
+  have hValYLe : v (Y a) ≤ 1 := le_one_of_sq_le_one (by
+    rw [hPointProp]
     apply_rules [Valuation.map_add_le, Valuation.map_sub_le, mul_le_one_of_le_one,
       pow_le_one_of_le_one, valuation_ofNat_le_one])
-  refine le_antisymm hYBound11 (not_lt.1 fun hlt => ?_)
+  refine le_antisymm hValYLe (not_lt.1 fun hlt => ?_)
   have hq : v ((12 * X a ^ 2 - g₂) / (2 * Y a)) ≤ 1 := le_one_of_sq_le_one (by
     have hsq : ((12 * X a ^ 2 - g₂) / (2 * Y a)) ^ 2 = 4 * (X (a + a) + 2 * X a) := by
-      rw [(h.double a ha hArith2).1]
+      rw [(h.double a ha hDouble4).1]
       field_simp
       ring
     rw [hsq]
     apply_rules [Valuation.map_add_le, Valuation.map_sub_le, mul_le_one_of_le_one,
       pow_le_one_of_le_one, valuation_ofNat_le_one])
-  have hDBound2 : v (12 * X a ^ 2 - g₂) ≤ v (Y a) := by
+  have hValDerivLe : v (12 * X a ^ 2 - g₂) ≤ v (Y a) := by
     have hD : 12 * X a ^ 2 - g₂ = (12 * X a ^ 2 - g₂) / (2 * Y a) * (2 * Y a) := by
       field_simp
     rw [hD, map_mul, map_mul, h2, one_mul]
@@ -103,24 +103,24 @@ theorem WeierstrassCoordinateLaws.valuation_Y_eq_one (h : WeierstrassCoordinateL
     apply_rules [Valuation.map_add_le, Valuation.map_sub_le, mul_le_one_of_le_one,
       pow_le_one_of_le_one, valuation_ofNat_le_one]
   have h1 : v ((27 * g₃ - 18 * g₂ * X a) * (4 * X a ^ 3 - g₂ * X a - g₃)) < 1 := by
-    rw [← hReduction, map_mul, map_pow]
+    rw [← hPointProp, map_mul, map_pow]
     exact lt_of_le_of_lt (mul_le_of_le_one_left zero_le hA)
       (pow_lt_one₀ zero_le hlt two_ne_zero)
-  have hFirst : v ((6 * g₂ * X a ^ 2 - 9 * g₃ * X a - g₂ ^ 2) * (12 * X a ^ 2 - g₂)) < 1 := by
+  have hValProdLt : v ((6 * g₂ * X a ^ 2 - 9 * g₃ * X a - g₂ ^ 2) * (12 * X a ^ 2 - g₂)) < 1 := by
     rw [map_mul]
-    exact lt_of_le_of_lt (mul_le_of_le_one_left zero_le hB) (lt_of_le_of_lt hDBound2 hlt)
-  have := v.map_add_lt h1 hFirst
+    exact lt_of_le_of_lt (mul_le_of_le_one_left zero_le hB) (lt_of_le_of_lt hValDerivLe hlt)
+  have := v.map_add_lt h1 hValProdLt
   rw [← discriminant_bezout_identity, hΔ] at this
   exact lt_irrefl _ this
 
 private theorem WeierstrassCoordinateLaws.valuation_Y_sub_le_X_sub (h : WeierstrassCoordinateLaws N g₂ g₃ X Y) (v : Valuation K ℝ≥0)
     (h2 : v 2 = 1) (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1) {m : ℕ} (hm : v (m : K) = 1) {a b : A}
-    (ha : a ∉ N) (hb : b ∉ N) (hLe4 : m • a ∈ N) (hmb : m • b ∈ N) (hab' : a + b ∉ N)
+    (ha : a ∉ N) (hb : b ∉ N) (hTorsion25 : m • a ∈ N) (hmb : m • b ∈ N) (hab' : a + b ∉ N)
     (hNonzero : X a ≠ X b) : v (Y a - Y b) ≤ v (X a - X b) := by
-  have hxa : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hLe4
+  have hxa : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hTorsion25
   have hxb : v (X b) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hb hmb
   have hxab : v (X (a + b)) ≤ 1 :=
-    h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hab' (by rw [nsmul_add]; exact N.add_mem hLe4 hmb)
+    h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hab' (by rw [nsmul_add]; exact N.add_mem hTorsion25 hmb)
   have h4 : (4 : K) ≠ 0 := fun h0 => by
     have : v 4 = 1 := by rw [show (4 : K) = 2 * 2 by norm_num, map_mul, h2, one_mul]
     simp [h0] at this
@@ -140,37 +140,37 @@ private theorem WeierstrassCoordinateLaws.valuation_Y_sub_le_X_sub (h : Weierstr
 theorem WeierstrassCoordinateLaws.valuation_sub_x_eq_one_of_torsion (h : WeierstrassCoordinateLaws N g₂ g₃ X Y) (v : Valuation K ℝ≥0)
     (h2 : v 2 = 1) (hg₂ : v g₂ ≤ 1) (hg₃ : v g₃ ≤ 1)
     (hΔ : v (g₂ ^ 3 - 27 * g₃ ^ 2) = 1) {m : ℕ} (hm : v (m : K) = 1) {a b : A}
-    (ha : a ∉ N) (hb : b ∉ N) (hLe4 : m • a ∈ N) (hmb : m • b ∈ N) (hab : a - b ∉ N)
+    (ha : a ∉ N) (hb : b ∉ N) (hTorsion25 : m • a ∈ N) (hmb : m • b ∈ N) (hab : a - b ∉ N)
     (hab' : a + b ∉ N) : v (X a - X b) = 1 := by
-  have hxa : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hLe4
+  have hxa : v (X a) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm ha hTorsion25
   have hxb : v (X b) ≤ 1 := h.valuation_x_le_one_of_nsmul_mem v h2 hg₂ hg₃ hm hb hmb
   have hNonzero : X a ≠ X b := fun he => (h.fibre a b ha hb he).elim hab hab'
   refine le_antisymm (v.map_sub_le hxa hxb) (not_lt.1 fun hlt => ?_)
   have hnb : -b ∉ N := fun hn => hb (by simpa using N.neg_mem hn)
-  obtain ⟨hXBound2, hYPow⟩ := h.neg b hb
-  have hApplied2 := h.valuation_Y_sub_le_X_sub v h2 hg₂ hg₃ hm ha hb hLe4 hmb hab' hNonzero
-  have hAdapted5 := h.valuation_Y_sub_le_X_sub v h2 hg₂ hg₃ hm ha hnb hLe4
-    (by rw [smul_neg]; exact N.neg_mem hmb) (by rwa [← sub_eq_add_neg]) (by rwa [hXBound2])
-  rw [hXBound2, hYPow, sub_neg_eq_add] at hAdapted5
+  obtain ⟨hXBound, hYBound⟩ := h.neg b hb
+  have hApplied := h.valuation_Y_sub_le_X_sub v h2 hg₂ hg₃ hm ha hb hTorsion25 hmb hab' hNonzero
+  have hApplied2_2 := h.valuation_Y_sub_le_X_sub v h2 hg₂ hg₃ hm ha hnb hTorsion25
+    (by rw [smul_neg]; exact N.neg_mem hmb) (by rwa [← sub_eq_add_neg]) (by rwa [hXBound])
+  rw [hXBound, hYBound, sub_neg_eq_add] at hApplied2_2
   have hsum : v (Y a - Y b + (Y a + Y b)) < 1 :=
-    v.map_add_lt (lt_of_le_of_lt hApplied2 hlt) (lt_of_le_of_lt hAdapted5 hlt)
+    v.map_add_lt (lt_of_le_of_lt hApplied hlt) (lt_of_le_of_lt hApplied2_2 hlt)
   have hdiff : v (Y a + Y b + (Y b - Y a)) < 1 := by
-    refine v.map_add_lt (lt_of_le_of_lt hAdapted5 hlt) ?_
-    rw [v.map_sub_swap]; exact lt_of_le_of_lt hApplied2 hlt
+    refine v.map_add_lt (lt_of_le_of_lt hApplied2_2 hlt) ?_
+    rw [v.map_sub_swap]; exact lt_of_le_of_lt hApplied hlt
   have hsum' : Y a - Y b + (Y a + Y b) = 2 * Y a := by ring
-  have hDerivAux12 : Y a + Y b + (Y b - Y a) = 2 * Y b := by ring
+  have hSumEq : Y a + Y b + (Y b - Y a) = 2 * Y b := by ring
   rw [hsum', map_mul, h2, one_mul] at hsum
-  rw [hDerivAux12, map_mul, h2, one_mul] at hdiff
-  have hArith2 : a + a ∈ N := by
-    by_contra hArith2
-    exact (h.valuation_Y_eq_one v h2 hg₂ hg₃ hΔ hm ha hLe4 hArith2).not_lt hsum
+  rw [hSumEq, map_mul, h2, one_mul] at hdiff
+  have hDouble4 : a + a ∈ N := by
+    by_contra hDouble4
+    exact (h.valuation_Y_eq_one v h2 hg₂ hg₃ hΔ hm ha hTorsion25 hDouble4).not_lt hsum
   have h2b : b + b ∈ N := by
     by_contra h2b
     exact (h.valuation_Y_eq_one v h2 hg₂ hg₃ hΔ hm hb hmb h2b).not_lt hdiff
-  have hPa := h.saturated_of_lift_base a ha
-  have hPb := h.saturated_of_lift_base b hb
-  rw [(h.cellsFromWires a ha).2 hArith2] at hPa
-  rw [(h.cellsFromWires b hb).2 h2b] at hPb
+  have hPa := h.onCurve a ha
+  have hPb := h.onCurve b hb
+  rw [(h.yZeroIff a ha).2 hDouble4] at hPa
+  rw [(h.yZeroIff b hb).2 h2b] at hPb
   have hg : (X a - X b) * (4 * (X a ^ 2 + X a * X b + X b ^ 2) - g₂) = 0 := by
     linear_combination hPb - hPa
   have hg' := (mul_eq_zero.1 hg).resolve_left (sub_ne_zero.2 hNonzero)
@@ -179,8 +179,8 @@ theorem WeierstrassCoordinateLaws.valuation_sub_x_eq_one_of_torsion (h : Weierst
   have hE : v (2 * X a + X b) ≤ 1 := by
     apply_rules [Valuation.map_add_le, Valuation.map_sub_le, mul_le_one_of_le_one,
       pow_le_one_of_le_one, valuation_ofNat_le_one]
-  have hBase4 := h.valuation_deriv_term_eq_one v h2 hg₂ hg₃ hΔ ha hArith2
-  rw [hD, map_mul, map_mul, map_mul, h2, one_mul, one_mul] at hBase4
-  exact (lt_of_le_of_lt (mul_le_of_le_one_right zero_le hE) hlt).ne hBase4
+  have hDiscApplied := h.valuation_deriv_term_eq_one v h2 hg₂ hg₃ hΔ ha hDouble4
+  rw [hD, map_mul, map_mul, map_mul, h2, one_mul, one_mul] at hDiscApplied
+  exact (lt_of_le_of_lt (mul_le_of_le_one_right zero_le hE) hlt).ne hDiscApplied
 
 end ArithmeticResults.DegreeTheory

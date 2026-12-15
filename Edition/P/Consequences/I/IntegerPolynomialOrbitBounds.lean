@@ -32,10 +32,10 @@ private theorem eq_leading_coeff_mul_pow_of_unique_root {p : K[X]} {c : K} (h : 
 private theorem exists_nonzero_root_of_comp_self [CharZero K] {p : K[X]} (hd : 2 ≤ p.natDegree)
     (hp : ∀ c, p ≠ C c * X ^ p.natDegree) : ∃ z ≠ 0, p.eval (p.eval z) = 0 := by
   have hp0 : p ≠ 0 := by rintro rfl; simp at hd
-  have hdeg : 0 < p.degree := natDegree_pos_iff_degree_pos.1 (by omega)
+  have hDegPos24 : 0 < p.degree := natDegree_pos_iff_degree_pos.1 (by omega)
   by_cases h : ∃ r, p.IsRoot r ∧ r ≠ p.eval 0
   · obtain ⟨r, hr, hr0⟩ := h
-    obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (p - C r) (by rw [degree_sub_C hdeg]; exact hdeg.ne')
+    obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (p - C r) (by rw [degree_sub_C hDegPos24]; exact hDegPos24.ne')
     have hpz : p.eval z = r := by simpa [sub_eq_zero] using hz
     refine ⟨z, ?_, by rw [hpz]; exact hr⟩
     rintro rfl
@@ -94,7 +94,7 @@ private theorem aeval_homogenize_of_second_zero {R A : Type*} [CommRing R] [Comm
 private def polynomialProjectiveMap (g : ℚ[X]) (hg : g.natDegree ≠ 0) : ProjectiveDynamics ℚ g.natDegree where
   form := g.toTupleMvPolynomial
   homogeneous := g.isHomogeneous_toTupleMvPolynomial
-  onlyTrivialZero x hx := by
+  injective15 x hx := by
     have hg0 : g ≠ 0 := by rintro rfl; simp at hg
     have h1 : x 1 = 0 := (pow_eq_zero_iff hg).1 (by simpa [toTupleMvPolynomial] using hx 1)
     have h0 : x 0 = 0 := by
@@ -156,12 +156,12 @@ private theorem ht_rat_int_cast_le_of_abs_le (hR : RationalCastHeightComparison)
   simpa using (hR ℚ n g).1 hb
 
 private theorem projectiveMap_height_bounded (hR : RationalCastHeightComparison) {g : ℕ} {f : ℤ[X]}
-    (hf : IntPolynomialBound g f) (hfNeZero2 : (f.map (Int.castRingHom ℚ)).natDegree ≠ 0) :
-    ProjectiveMapHeightBound g (polynomialProjectiveMap _ hfNeZero2) := by
-  have hdeg : (f.map (Int.castRingHom ℚ)).natDegree ≤ g :=
+    (hf : IntPolynomialBound g f) (hDegNeZero2 : (f.map (Int.castRingHom ℚ)).natDegree ≠ 0) :
+    ProjectiveMapHeightBound g (polynomialProjectiveMap _ hDegNeZero2) := by
+  have hDegPos24 : (f.map (Int.castRingHom ℚ)).natDegree ≤ g :=
     (natDegree_map_le).trans hf.1
   have hg : 1 ≤ g := by omega
-  refine ⟨hdeg, fun e ↦ ⟨((isHomogeneous_toTupleMvPolynomial _ e).totalDegree_le).trans hdeg,
+  refine ⟨hDegPos24, fun e ↦ ⟨((isHomogeneous_toTupleMvPolynomial _ e).totalDegree_le).trans hDegPos24,
     fun m ↦ ?_⟩⟩
   have h1 : ht (1 : ℚ) ≤ g := by simp
   have h0 : ht (0 : ℚ) ≤ g := by simp
@@ -179,38 +179,38 @@ private theorem projectiveMap_height_bounded (hR : RationalCastHeightComparison)
 
 theorem integer_orbit_bound : IntegerOrbitFromRationalDynamics := by
   intro B hR h g f α hf hd hmono hinf n hn
-  have hdeg : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
+  have hDegPos24 : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective Int.cast_injective f
   have hg : (f.map (Int.castRingHom ℚ)).natDegree ≠ 0 := by omega
   have hfin : ¬ (polynomialProjectiveMap _ hg).isPreperiodic2 ![(α : ℚ), 1] := by
-    rintro ⟨i, j, hij, hDetAux4⟩
+    rintro ⟨i, j, hij, hPairProp⟩
     exact hinf (orbit_finite_of_repeat hij
-      (by simpa [projectiveDet, iterate_int_orbit_eq, sub_eq_zero] using hDetAux4))
-  have hIdentity : (polynomialProjectiveMap _ hg).hasDistinctSecondPreimage 0 := by
+      (by simpa [projectiveDet, iterate_int_orbit_eq, sub_eq_zero] using hPairProp))
+  have hMapProp : (polynomialProjectiveMap _ hg).hasDistinctSecondPreimage 0 := by
     set P := (f.map (Int.castRingHom ℚ)).map (algebraMap ℚ (AlgebraicClosure ℚ))
-    have hP : P.natDegree = f.natDegree := by simp [P, hdeg]
-    obtain ⟨z, hZero, hz⟩ := exists_nonzero_root_of_comp_self (p := P) (by omega) (by
+    have hP : P.natDegree = f.natDegree := by simp [P, hDegPos24]
+    obtain ⟨z, hzSpec21, hz⟩ := exists_nonzero_root_of_comp_self (p := P) (by omega) (by
       intro c hc
       apply hmono f.leadingCoeff
       rw [hP] at hc
       ext k
       have hk := congrArg (coeff · k) hc
-      by_cases projHeight_factorial : k = f.natDegree
-      · subst projHeight_factorial
+      by_cases hkEqDeg : k = f.natDegree
+      · subst hkEqDeg
         simp
-      · simp only [P, coeff_map, coeff_C_mul_X_pow, projHeight_factorial, ↓reduceIte] at hk ⊢
+      · simp only [P, coeff_map, coeff_C_mul_X_pow, hkEqDeg, ↓reduceIte] at hk ⊢
         simpa using hk)
-    refine ⟨![z, 1], fun h0 ↦ by simpa using congrFun h0 1, ?_, by simpa using hZero⟩
+    refine ⟨![z, 1], fun h0 ↦ by simpa using congrFun h0 1, ?_, by simpa using hzSpec21⟩
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, algClosure_apply_affine_point]
     simpa [P, eval_map_algebraMap] using hz
   have hgd : 2 ≤ g := hd.trans hf.1
-  obtain ⟨v, hWitness, hv'⟩ := h g (by simp only [Module.finrank_self]; omega) _ (polynomialProjectiveMap _ hg)
+  obtain ⟨v, hvProp, hv'⟩ := h g (by simp only [Module.finrank_self]; omega) _ (polynomialProjectiveMap _ hg)
     ![(α : ℚ), 1] 0 (by omega) (projectiveMap_height_bounded hR hf hg) (by simp)
-    (fun h0 ↦ by simpa using congrFun h0 1) hfin hIdentity n hn
-  obtain ⟨p, hp, hvAux6⟩ := exists_prime_of_height_one v
-  refine ⟨p, hp, (hvAux6 _).2 ?_, fun m hm hm0 ↦ ?_⟩
-  · simpa [ProjectiveDynamics.IsValuationCloseTo, iterate_int_orbit_eq] using hWitness
-  · rw [hvAux6]
+    (fun h0 ↦ by simpa using congrFun h0 1) hfin hMapProp n hn
+  obtain ⟨p, hp, hpIff⟩ := exists_prime_of_height_one v
+  refine ⟨p, hp, (hpIff _).2 ?_, fun m hm hm0 ↦ ?_⟩
+  · simpa [ProjectiveDynamics.IsValuationCloseTo, iterate_int_orbit_eq] using hvProp
+  · rw [hpIff]
     simpa [ProjectiveDynamics.IsValuationCloseTo, iterate_int_orbit_eq] using
       hv' m hm (by simpa [iterate_int_orbit_eq] using hm0)
 

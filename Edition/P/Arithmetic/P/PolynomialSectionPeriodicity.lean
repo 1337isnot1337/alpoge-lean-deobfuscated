@@ -59,15 +59,15 @@ theorem eval_integral_iff_shift (p : ℚ[X]) (D : ℕ) (hD : ∀ i, (p.coeff i).
 
 theorem polynomial_eventually_fixed_sign (p : ℝ[X]) :
     (∀ᶠ n : ℕ in atTop, 0 ≤ p.eval (n : ℝ)) ∨ ∀ᶠ n : ℕ in atTop, p.eval (n : ℝ) < 0 := by
-  by_cases hdeg : 0 < p.degree
+  by_cases hDegPos26 : 0 < p.degree
   · rcases le_or_gt 0 p.leadingCoeff with hc | hc
     · left
-      exact ((Polynomial.tendsto_atTop_of_leadingCoeff_nonneg p hdeg hc).comp
+      exact ((Polynomial.tendsto_atTop_of_leadingCoeff_nonneg p hDegPos26 hc).comp
         tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 0)
     · right
-      exact ((Polynomial.tendsto_atBot_of_leadingCoeff_nonpos p hdeg hc.le).comp
+      exact ((Polynomial.tendsto_atBot_of_leadingCoeff_nonpos p hDegPos26 hc.le).comp
         tendsto_natCast_atTop_atTop).eventually (eventually_lt_atBot 0)
-  · rw [Polynomial.eq_C_of_degree_le_zero (not_lt.mp hdeg)]
+  · rw [Polynomial.eq_C_of_degree_le_zero (not_lt.mp hDegPos26)]
     simp only [Polynomial.eval_C]
     rcases le_or_gt 0 (p.coeff 0) with hc | hc
     · exact Or.inl (Eventually.of_forall fun _ => hc)
@@ -133,10 +133,10 @@ theorem piece_union_eventually_stable (P : List UnimodularSectorPiece) (l : ℚ[
         filter_upwards [h'] with n ⟨q, hq, hn⟩ using ⟨q, List.mem_cons_of_mem _ hq, hn⟩)
     · refine Or.inr ?_
       filter_upwards [h, h'] with n hn hn'
-      rintro ⟨q, hq, hBranchBound⟩
+      rintro ⟨q, hq, hqSpec⟩
       rcases List.mem_cons.1 hq with rfl | hq
-      · exact hn hBranchBound
-      · exact hn' ⟨q, hq, hBranchBound⟩
+      · exact hn hqSpec
+      · exact hn' ⟨q, hq, hqSpec⟩
 
 theorem set_membership_eventually_stable {S : Set (ℚ × ℚ)} (hS : HasUnimodularSectorCover S) (l : ℚ[X] × ℚ[X]) :
     (∀ᶠ n : ℕ in atTop, (l.1.eval (n : ℚ), l.2.eval (n : ℚ)) ∈ S) ∨
@@ -155,9 +155,9 @@ theorem represented_iff_integral_section {f : BinaryPolynomial2} {S : Set (ℚ �
       (l.1.eval x, l.2.eval x) ∈ S := by
   subst hx
   constructor
-  · rintro ⟨l, hl, z, hzLeS, -, hz⟩
+  · rintro ⟨l, hl, z, hZMem17, -, hz⟩
     obtain ⟨h1, h2⟩ := Prod.mk.inj hz
-    exact ⟨l, hl, ⟨z.1, by simp [h1]⟩, ⟨z.2, by simp [h2]⟩, hz ▸ hzLeS⟩
+    exact ⟨l, hl, ⟨z.1, by simp [h1]⟩, ⟨z.2, by simp [h2]⟩, hz ▸ hZMem17⟩
   · rintro ⟨l, hl, ⟨a, ha⟩, ⟨b, hb⟩, hS⟩
     simp only [eq_intCast] at ha hb
     refine ⟨l, hl, (a, b), by simpa [ha, hb] using hS, ?_, by simp [ha, hb]⟩
@@ -165,24 +165,23 @@ theorem represented_iff_integral_section {f : BinaryPolynomial2} {S : Set (ℚ �
     rw [← ha, ← hb] at this
     exact this
 
-theorem section_representation_periodic {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hS : HasUnimodularSectorCover S)
-    {L : Finset (ℚ[X] × ℚ[X])}
+theorem section_representation_periodic {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hS : HasUnimodularSectorCover S) {L : Finset (ℚ[X] × ℚ[X])}
     (hL : ∀ l ∈ L, aeval ![l.1, l.2] f = Polynomial.X) :
     ∃ D n₁ : ℕ, 0 < D ∧ ∀ n, n₁ ≤ n → ∀ k : ℕ, (representedBySection f S L n ↔ representedBySection f S L (n + k * D)) := by
   let D := ∏ l ∈ L, (denominatorProduct2 l.1 * denominatorProduct2 l.2)
   have hD : 0 < D := Finset.prod_pos fun l _ => Nat.mul_pos (denominator_product_pos _) (denominator_product_pos _)
-  have hDenDvd : ∀ l ∈ L, ∀ i, (l.1.coeff i).den ∣ D := fun l hl i =>
+  have hDenFstDvd : ∀ l ∈ L, ∀ i, (l.1.coeff i).den ∣ D := fun l hl i =>
     (coeff_den_dvd_denominator_product l.1 i).trans ((Dvd.intro _ rfl).trans (Finset.dvd_prod_of_mem _ hl))
-  have hDvdAux : ∀ l ∈ L, ∀ i, (l.2.coeff i).den ∣ D := fun l hl i =>
+  have hDenSndDvd : ∀ l ∈ L, ∀ i, (l.2.coeff i).den ∣ D := fun l hl i =>
     (coeff_den_dvd_denominator_product l.2 i).trans ((Dvd.intro_left _ rfl).trans (Finset.dvd_prod_of_mem _ hl))
-  have hRealization : ∀ᶠ n : ℕ in atTop, ∀ l ∈ L, ((l.1.eval (n : ℚ), l.2.eval (n : ℚ)) ∈ S ↔
+  have hEventuallyIff : ∀ᶠ n : ℕ in atTop, ∀ l ∈ L, ((l.1.eval (n : ℚ), l.2.eval (n : ℚ)) ∈ S ↔
       (l.1.eval ((n : ℚ) + D), l.2.eval ((n : ℚ) + D)) ∈ S) := by
     rw [eventually_all_finset]
     intro l _
     filter_upwards [eventually_iff_shift_of_stable (set_membership_eventually_stable hS l) D] with n h
     push_cast at h
     exact h
-  obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp hRealization
+  obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp hEventuallyIff
   refine ⟨D, n₁, hD, fun n hn k => ?_⟩
   induction k with
   | zero => simp
@@ -192,20 +191,20 @@ theorem section_representation_periodic {f : BinaryPolynomial2} {S : Set (ℚ ×
     rw [represented_iff_integral_section hL _ _ rfl, represented_iff_integral_section hL (((n + k * D : ℕ) : ℚ) + D) (n + (k + 1) * D)
       (by push_cast; ring)]
     refine exists_congr fun l => and_congr_right fun hl => ?_
-    rw [eval_integral_iff_shift l.1 D (hDenDvd l hl), eval_integral_iff_shift l.2 D (hDvdAux l hl), hn₁ _ hnk l hl]
+    rw [eval_integral_iff_shift l.1 D (hDenFstDvd l hl), eval_integral_iff_shift l.2 D (hDenSndDvd l hl), hn₁ _ hnk l hl]
 
 open Classical in
 theorem missed_section_count_le {f H : BinaryPolynomial2} {S : Set (ℚ × ℚ)} {δ C C' : ℝ} {L : Finset (ℚ[X] × ℚ[X])}
     (hSp : ∀ N : ℝ, 1 ≤ N → ∀ T : Finset (ℤ × ℤ), (∀ z ∈ T, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧
       val H z ≠ 0 ∧ |(val f z : ℝ)| ≤ N) → (T.card : ℝ) ≤ C * N ^ (1 - δ))
-    (hRestrict : ∀ N : ℝ, 1 ≤ N → ∀ T : Finset ℚ, (∀ r ∈ T, |(r : ℝ)| ≤ N ∧ ∃ z : ℤ × ℤ,
+    (hCountBound14 : ∀ N : ℝ, 1 ≤ N → ∀ T : Finset ℚ, (∀ r ∈ T, |(r : ℝ)| ≤ N ∧ ∃ z : ℤ × ℤ,
       val H z = 0 ∧ val f z = r ∧ ∀ l ∈ L, (l.1.eval r, l.2.eval r) ≠ ((z.1 : ℚ), (z.2 : ℚ))) →
       (T.card : ℝ) ≤ C' * N ^ (1 / 2 : ℝ))
-    (imported_bound_spec : ∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n)
+    (hSurj44 : ∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n)
     (N : ℕ) (hN : 1 ≤ N) :
     (((Finset.range (N + 1)).filter fun n => ¬ representedBySection f S L n).card : ℝ) ≤
       C * (N : ℝ) ^ (1 - δ) + C' * (N : ℝ) ^ (1 / 2 : ℝ) := by
-  choose z hzLeS hzf using imported_bound_spec
+  choose z hZMem17 hzf using hSurj44
   set M := (Finset.range (N + 1)).filter fun n => ¬ representedBySection f S L n with hM
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hle : ∀ n ∈ M, |((val f (z n) : ℚ) : ℝ)| ≤ N := fun n hn => by
@@ -219,18 +218,18 @@ theorem missed_section_count_le {f H : BinaryPolynomial2} {S : Set (ℚ × ℚ)}
     rw [← Finset.card_image_of_injOn hinj]
     refine hSp N hN' _ fun w hw => ?_
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hw
-    obtain ⟨hMBound7, hH⟩ := Finset.mem_filter.mp hn
-    exact ⟨hzLeS n, hH, hle n hMBound7⟩
+    obtain ⟨hMem219, hH⟩ := Finset.mem_filter.mp hn
+    exact ⟨hZMem17 n, hH, hle n hMem219⟩
   have hB : ((M.filter fun n => val H (z n) = 0).card : ℝ) ≤ C' * (N : ℝ) ^ (1 / 2 : ℝ) := by
     have e := Finset.card_image_of_injective (M.filter fun n => val H (z n) = 0)
       (Nat.cast_injective (R := ℚ))
     rw [← e]
-    refine hRestrict N hN' _ fun r hr => ?_
+    refine hCountBound14 N hN' _ fun r hr => ?_
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hr
-    obtain ⟨hMBound7, hH⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hMem219, hH⟩ := Finset.mem_filter.mp hn
     refine ⟨?_, z n, hH, hzf n, fun l hl heq =>
-      (Finset.mem_filter.mp hMBound7).2 ⟨l, hl, z n, hzLeS n, hzf n, heq⟩⟩
-    simpa [hzf n] using hle n hMBound7
+      (Finset.mem_filter.mp hMem219).2 ⟨l, hl, z n, hZMem17 n, hzf n, heq⟩⟩
+    simpa [hzf n] using hle n hMem219
   have e := Finset.card_filter_add_card_filter_not (s := M) (fun n => val H (z n) = 0)
   rw [← e]
   push_cast
@@ -262,48 +261,48 @@ end PolynomialSections
 open PolynomialSections in
 theorem section_coverage_of_counting_bounds : SectorUnionSectionsFromCurveBound := by
   classical
-  intro hRestrict f S hS hP hSp
-  have imported_bound_spec : ∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n := fun n => by
-    obtain ⟨z, hz, hzBound⟩ := hP.surjOn ⟨n, rfl⟩
-    exact ⟨z, hz, hzBound⟩
+  intro hCountBound14 f S hS hP hSp
+  have hSurj44 : ∀ n : ℕ, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n := fun n => by
+    obtain ⟨z, hz, hzEq⟩ := hP.surjOn ⟨n, rfl⟩
+    exact ⟨z, hz, hzEq⟩
   obtain ⟨H, δ, C, hH, hδ, hSpBound⟩ := hSp
-  obtain ⟨L, C', hL, hRestrictBound2⟩ := hRestrict f H hH
+  obtain ⟨L, C', hL, hCBound⟩ := hCountBound14 f H hH
   obtain ⟨D, n₁, hD, hper⟩ := section_representation_periodic hS hL
   refine ⟨L, ?_⟩
   by_contra hNonzero
-  obtain ⟨m, hm, hAvoid⟩ : ∃ m, n₁ + 1 ≤ m ∧ ¬ representedBySection f S L m := by
+  obtain ⟨m, hm, hNotRepresented⟩ : ∃ m, n₁ + 1 ≤ m ∧ ¬ representedBySection f S L m := by
     by_contra h
     exact hNonzero ⟨n₁ + 1, fun n hn => by_contra fun h' => h ⟨n, hn, h'⟩⟩
   obtain ⟨x₀, hx₀⟩ := sublinear_sum_eventually_lt_div C C' δ ((m : ℝ) + D) hδ (by positivity)
   obtain ⟨k, hk⟩ : ∃ k : ℕ, k = ⌈x₀⌉₊ := ⟨_, rfl⟩
-  obtain ⟨N, hNLeK⟩ : ∃ N : ℕ, N = m + k * D := ⟨_, rfl⟩
+  obtain ⟨N, hNDef⟩ : ∃ N : ℕ, N = m + k * D := ⟨_, rfl⟩
   have hN1 : 1 ≤ N := by omega
-  have hbound := missed_section_count_le hSpBound hRestrictBound2 imported_bound_spec N hN1
+  have hbound := missed_section_count_le hSpBound hCBound hSurj44 N hN1
   have hcard : k + 1 ≤ ((Finset.range (N + 1)).filter fun n => ¬ representedBySection f S L n).card := by
     have h := Finset.card_le_card_of_injOn (s := Finset.range (k + 1))
       (t := (Finset.range (N + 1)).filter fun n => ¬ representedBySection f S L n) (fun j => m + j * D)
       (fun j hj => by
         have hj' := Finset.mem_range.mp hj
         refine Finset.mem_filter.mpr
-          ⟨Finset.mem_range.mpr ?_, fun h => hAvoid ((hper m (by omega) j).mpr h)⟩
+          ⟨Finset.mem_range.mpr ?_, fun h => hNotRepresented ((hper m (by omega) j).mpr h)⟩
         have : j * D ≤ k * D := Nat.mul_le_mul_right _ (by omega)
         change m + j * D < N + 1
         omega)
       (fun a _ b _ hab => Nat.eq_of_mul_eq_mul_right hD (by simpa using hab))
     simpa using h
-  have hLow4 : (N : ℝ) / ((m : ℝ) + D) ≤ k + 1 := by
-    rw [div_le_iff₀ (by positivity), hNLeK]
+  have hRatioLe : (N : ℝ) / ((m : ℝ) + D) ≤ k + 1 := by
+    rw [div_le_iff₀ (by positivity), hNDef]
     push_cast
     nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) (Nat.cast_nonneg (α := ℝ) m),
       (Nat.cast_nonneg (α := ℝ) D)]
   have hx : x₀ ≤ N := by
     have h1 : x₀ ≤ k := hk ▸ Nat.le_ceil x₀
     have h2 : k ≤ N := by
-      rw [hNLeK]
+      rw [hNDef]
       exact le_add_left (Nat.le_mul_of_pos_right k hD)
     exact h1.trans (by exact_mod_cast h2)
-  have hUpper := hx₀ N hx (by exact_mod_cast hN1)
-  have hCardCast :
+  have hx0App := hx₀ N hx (by exact_mod_cast hN1)
+  have hCardLower :
       ((k : ℝ) + 1) ≤ (((Finset.range (N + 1)).filter fun n => ¬ representedBySection f S L n).card : ℝ) := by
     exact_mod_cast hcard
   linarith

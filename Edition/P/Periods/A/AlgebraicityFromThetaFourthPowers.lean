@@ -54,7 +54,7 @@ theorem algebraic_even_theta_of_level_two (h : CellAssignment Ω) {κ : ℂ} (hK
   obtain ⟨c, hc, hc'⟩ := exists_theta_fourth_power_expansion h
   have card : (Fintype.card (LayeredIndex ν 2) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   let c' := fun b => c b * thetaChar Ω (point2 b) / κ ^ 4 / (thetaChar Ω (point2 b) / κ) / ((2 * Fintype.card (LayeredIndex ν 2) : ℕ) : ℂ)
-  have mul_mul_inv_mul_cancel : ∀ b (n : ℤ), IsAlgebraic ℚ (c' b * ex (1 / M ^ 2) ^ n) := fun b n => by
+  have hAlgebraic : ∀ b (n : ℤ), IsAlgebraic ℚ (c' b * ex (1 / M ^ 2) ^ n) := fun b n => by
     refine ((IsAlgebraic.mul ?_ (alg b).inv).mul (isAlgebraic_natCast _).inv).mul ?_
     · rw [hc', Finset.sum_div]
       refine Finset.sum_induction _ _ (fun _ _ => IsAlgebraic.add) isAlgebraic_zero fun d _ => ?_
@@ -73,7 +73,7 @@ theorem algebraic_even_theta_of_level_two (h : CellAssignment Ω) {κ : ℂ} (hK
   rw [smul_neg, thetaChar_neg] at e₂
   rw [smul_smul, show (1 / 2 : ℝ) * (2 : ℤ) = 1 by norm_num, one_smul] at e₁ e₂
   refine ⟨Sum.elim (fun b => c' b * ex (1 / M ^ 2) ^ n₁ b) fun b => c' b * ex (1 / M ^ 2) ^ n₂ b, Sum.elim r₁ r₂,
-    fun a => a.rec (fun b => mul_mul_inv_mul_cancel b _) fun b => mul_mul_inv_mul_cancel b _, ?_⟩
+    fun a => a.rec (fun b => hAlgebraic b _) fun b => hAlgebraic b _, ?_⟩
   have e : (thetaNullValue M Ω r / κ) ^ 4 = (Fintype.card (LayeredIndex ν 2) * thetaChar Ω (point2 r) ^ 4 + Fintype.card (LayeredIndex ν 2) * thetaChar Ω (point2 r) ^ 4) /
       (κ ^ 4 * (2 * Fintype.card (LayeredIndex ν 2))) := by
     rw [thetaNullValue]

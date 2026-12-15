@@ -35,7 +35,7 @@ def differenceProduct (k n : ℕ) : MvPolynomial (Fin (k + n + 1)) ℤ :=
 def differenceProductDegree (k n : ℕ) : ℕ := (k + 1) + (increasingPairs2 k).card + n * (k + 2)
 
 theorem difference_product_homogeneous (k n : ℕ) : (differenceProduct k n).IsHomogeneous (differenceProductDegree k n) := by
-  have hLin2 : ∀ (i : Fin n) (a : Fin (k + 2)),
+  have hDifferenceHomogeneous : ∀ (i : Fin n) (a : Fin (k + 2)),
       (X (pointIndex i) - markedPointVariable a : MvPolynomial (Fin (k + n + 1)) ℤ).IsHomogeneous 1 := by
     intro i a
     refine (isHomogeneous_X _ _).sub ?_
@@ -49,7 +49,7 @@ theorem difference_product_homogeneous (k n : ℕ) : (differenceProduct k n).IsH
   have h3 := IsHomogeneous.prod (Finset.univ : Finset (Fin n)) (fun i => ∏ a : Fin (k + 2),
     (X (pointIndex i) - markedPointVariable a : MvPolynomial (Fin (k + n + 1)) ℤ)) (fun _ => k + 2)
     (fun i _ => by
-      simpa using IsHomogeneous.prod (Finset.univ : Finset (Fin (k + 2))) _ (fun _ => 1) (fun a _ => hLin2 i a))
+      simpa using IsHomogeneous.prod (Finset.univ : Finset (Fin (k + 2))) _ (fun _ => 1) (fun a _ => hDifferenceHomogeneous i a))
   have := (h1.mul h2).mul h3
   simpa [differenceProduct, differenceProductDegree, mul_comm] using this
 

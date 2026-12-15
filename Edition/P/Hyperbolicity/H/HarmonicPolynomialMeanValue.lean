@@ -42,7 +42,7 @@ private theorem homogeneousComponent_laplacian (k : ℕ) (P : MvPolynomial (Fin 
 private theorem laplacian_homogeneousComponent_eq_zero {h : MvPolynomial (Fin d) ℝ}
     (hh : ∑ j, pderiv j (pderiv j h) = 0) {m : ℕ} (hm : 0 < m) :
     ∑ j, pderiv j (pderiv j (homogeneousComponent m h)) = 0 := by
-  rcases Nat.lt_or_ge m 2 with hHalfBound | hHalfBound
+  rcases Nat.lt_or_ge m 2 with hmTwo | hmTwo
   · obtain rfl : m = 1 := by omega
     refine Finset.sum_eq_zero fun j _ => ?_
     rw [← zero_add 1, ← homogeneousComponent_pderiv, homogeneousComponent_zero, pderiv_C]

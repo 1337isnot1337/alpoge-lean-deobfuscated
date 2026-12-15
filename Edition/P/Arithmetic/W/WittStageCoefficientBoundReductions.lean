@@ -207,11 +207,11 @@ structure Wiring.StageHypotheses {s r : ℕ} {φ : Type} (P : Wiring s r φ) (p 
   degree_lt : D + 1 ≤ T
   exists_bounded_coeffs_det_ne_zero : 2 * (s + r) ^ 2 * (D + 1) < B
   size : m + s + r + W + T + B + t ≤ g
-  degree_lt2 : g < p
+  genusLt : g < p
   equations : ∀ i, (ρ i).totalDegree ≤ g
   modelData4 : IsWeightedWittAuxiliary p m K ρ D W θ Q
   thetaCompat : JacobianMultipleInThickening p m ρ θ g Q
-  directionalDerivative2 : Preliminaries6 p m B (T - 1) Q
+  coeffBound17 : Preliminaries6 p m B (T - 1) Q
   admissibleScale_weightTarget : P.AdmissibleScale z D W T e t
   units : P.HoldsOnWiringData z (isBoundedUnit p m K w g)
   terminalReduction : isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobianDet9 ρ))

@@ -29,10 +29,10 @@ theorem height_comparison_of_slot_bound (hP : JetsQuasiperiodicity) (hC : ThetaN
   rintro L _ _ z l w ⟨μ, -, hw⟩
   obtain ⟨κ, hKappaNeZero, hy⟩ := z.hMatches
   obtain ⟨χ, m, n⟩ := exists_nonvanishing_characteristics hP hC hM h₄ z.isPeriodMatrix
-  have exceptionRateNNReal (b) : theta7 z.Ω (boundedToRealPair b) = κ * z.i (z.y b) := congrFun hy b
-  have aevalTower_aeval_scaled (b) : jets2 z.Ω (boundedToRealPair b) none = κ * z.i (z.y b) :=
-    (hP g _ z.isPeriodMatrix _).1.trans (exceptionRateNNReal b)
-  have ne (c) : z.y (χ c) ≠ 0 := fun o => n c (by rw [exceptionRateNNReal, o, map_zero, mul_zero])
+  have hYEq (b) : theta7 z.Ω (boundedToRealPair b) = κ * z.i (z.y b) := congrFun hy b
+  have hYEqNone (b) : jets2 z.Ω (boundedToRealPair b) none = κ * z.i (z.y b) :=
+    (hP g _ z.isPeriodMatrix _).1.trans (hYEq b)
+  have ne (c) : z.y (χ c) ≠ 0 := fun o => n c (by rw [hYEq, o, map_zero, mul_zero])
   have hFourPowerNeZero : fourPowerFactor g ≠ 0 := by
     unfold fourPowerFactor
     positivity
@@ -41,19 +41,19 @@ theorem height_comparison_of_slot_bound (hP : JetsQuasiperiodicity) (hC : ThetaN
     ((∏ c, theta7 z.Ω (boundedToRealPair (χ c))) ^ 4 * κ ^ ((g + 2) * fourPowerFactor g + 1))
       ((M ^ g * μ) ^ fourPowerFactor g * κ) z.isPeriodMatrix m
     (mul_ne_zero (pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun c _ => n c)) (pow_ne_zero _ hKappaNeZero))
-    (funext fun b => by simp [thetaExpressionValue, aevalTower_aeval_scaled, exceptionRateNNReal, mul_pow, mul_assoc]) (funext fun ⟨I, b⟩ => by
+    (funext fun b => by simp [thetaExpressionValue, hYEqNone, hYEq, mul_pow, mul_assoc]) (funext fun ⟨I, b⟩ => by
       change (M ^ g * jetMinor N z.Ω (scaledLatticePoint M l) I) ^ fourPowerFactor g * jets2 z.Ω
         (boundedToRealPair b) none = _
-      simp only [hw, aevalTower_aeval_scaled, Pi.smul_apply, Function.comp_apply, smul_eq_mul, map_mul, Pi.pow_apply,
+      simp only [hw, hYEqNone, Pi.smul_apply, Function.comp_apply, smul_eq_mul, map_mul, Pi.pow_apply,
         map_pow, mul_pow]
       ring)
-  have hyPos := logHeight_nonneg z.y
+  have hLogNonneg := logHeight_nonneg z.y
   have u : logHeight (fun x : _ × _ => (w ^ fourPowerFactor g) x.1 * z.y x.2) ≤ fourPowerFactor g * logHeight w +
     logHeight z.y := by
     rw [← logHeight_pow]
     rcases eq_or_ne (w ^ fourPowerFactor g) 0 with o | o
     · rw [o]
-      simpa [← Pi.zero_def] using hyPos
+      simpa [← Pi.zero_def] using hLogNonneg
     · exact (logHeight_fun_mul_eq o (Function.ne_iff.2 ⟨_, ne (0, 0)⟩)).le
   have D1 : (1 : ℝ) ≤ fourPowerFactor g := Nat.one_le_cast.2 hFourPowerNeZero.bot_lt
   rw [logHeight_pow] at k
@@ -301,7 +301,7 @@ theorem IsFundamentalDomain2.exists_im_trace_bound_of_ratio (hP : JetsQuasiperio
     have small : ‖γ.transformedJets2 Ω (boundedToRealPair (χ c₀)) none‖ ≤ C * Real.exp (-t * T) := by
       rw [γ.norm_transformed_jet2, (hP g Ω hS _).1]
       exact hT _ hc₀
-    have combined_hypotheses : ∏ c ∈ Finset.univ.erase c₀,
+    have hProdBound : ∏ c ∈ Finset.univ.erase c₀,
       ‖γ.transformedJets2 Ω (boundedToRealPair (χ c)) none‖ ≤ B ^ (Fintype.card
       (BoundedCoordinatePair (Fin g) 2) - 1) := by
       rw [← Finset.card_univ, ← Finset.card_erase_of_mem (Finset.mem_univ c₀), ← Finset.prod_const]
@@ -309,7 +309,7 @@ theorem IsFundamentalDomain2.exists_im_trace_bound_of_ratio (hP : JetsQuasiperio
     have all : ‖∏ c, γ.transformedJets2 Ω (boundedToRealPair (χ c)) none‖ ≤ C * Real.exp
       (-t * T) * B ^ (Fintype.card (BoundedCoordinatePair (Fin g) 2) - 1) := by
       rw [norm_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ c₀)]
-      exact mul_le_mul small combined_hypotheses (Finset.prod_nonneg fun _ _ =>
+      exact mul_le_mul small hProdBound (Finset.prod_nonneg fun _ _ =>
         norm_nonneg _) ((norm_nonneg _).trans small)
     have e : K * Real.exp (-(4 * t) * T) = (C * Real.exp (-t * T) * B ^ (Fintype.card
       (BoundedCoordinatePair (Fin g) 2) - 1)) ^ 4 *
@@ -341,7 +341,7 @@ theorem IsFundamentalDomain2.eq_zero_of_hasDerivAt_eq_smul (hP : JetsQuasiperiod
     (ne : thetaExpressionValue N M a χ (γ.transformedJets2 Ω) ∘ .inr ∘ .inr ≠ 0) {c : ℂ}
     (hd : ∀ l, HasDerivAt (fun t : ℂ => thetaExpressionValue N M a χ (γ.transformedJets2 (Ω + t • Z)) (.inr (.inr l)))
       (c * thetaExpressionValue N M a χ (γ.transformedJets2 Ω) (.inr (.inr l))) 0) : Z = 0 := by
-  obtain ⟨⟨I, b₀⟩, hNonzero⟩ := Function.ne_iff.1 ne
+  obtain ⟨⟨I, b₀⟩, hNe⟩ := Function.ne_iff.1 ne
   have hf : DifferentiableAt ℂ (fun t : ℂ =>
     γ.transformedJets2 (Ω + t • Z) (boundedToRealPair b₀) none) 0 := by
     obtain ⟨b, η, -, hb⟩ := γ.exists_transformation_theta_formula hP hM h₂ (layered_point_reduces_to_zero2 b₀)
@@ -356,7 +356,7 @@ theorem IsFundamentalDomain2.eq_zero_of_hasDerivAt_eq_smul (hP : JetsQuasiperiod
         (Ω + t • Z) (a + boundedToRealPair (I i)) j).det) ^
       fourPowerFactor g)
     (fun b => by simpa only [thetaExpressionValue, zero_smul, add_zero] using hd (I, b)) hf
-    (by simpa only [thetaExpressionValue, zero_smul, add_zero, Function.comp, Pi.zero_apply] using hNonzero)
+    (by simpa only [thetaExpressionValue, zero_smul, add_zero, Function.comp, Pi.zero_apply] using hNe)
   refine h.hDerivNondeg Ω hPeriod12 c' Z hDataZ fun b => ?_
   obtain ⟨b', hb'⟩ :=
     γ.exists_torsion_preimage_mod_lattice2 hM h₂ ((layered_point_reduces_to_zero2 b).of_dvd3 hM hN)

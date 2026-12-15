@@ -40,23 +40,23 @@ theorem valuation_specialization_of_proper : CoefficientSizeTransferStep := by
     { R := O, K := L, i₁ := p, i₂ := Spec.map (CommRingCat.ofHom c),
       commSq := ⟨by
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hc, CommRingCat.ofHom_hom, hφ]⟩ }
-  have hCoverSupport : ValuativeCriterion b := by
+  have hValCrit : ValuativeCriterion b := by
     have h :
         (ValuativeCriterion ⊓ @QuasiCompact ⊓ @QuasiSeparated ⊓ @LocallyOfFiniteType) b := by
       rw [← IsProper.eq_valuativeCriterion]; infer_instance
     exact h.1.1.1
-  obtain ⟨u⟩ := hCoverSupport S
+  obtain ⟨u⟩ := hValCrit S
   let M : S.commSq.LiftStruct := default
   have hp : Spec.map (CommRingCat.ofHom (algebraMap O L)) ≫ M.l = p := M.fac_left
-  have homogeneous_eq_span_variable_pow : pointImage p ⤳ M.l (closedPoint O) := by
+  have hSpecialize : pointImage p ⤳ M.l (closedPoint O) := by
     rw [← hp]
     exact (specializes_closedPoint _).map M.l.continuous
-  refine ⟨M.l (closedPoint O), homogeneous_eq_span_variable_pow, ?_⟩
+  refine ⟨M.l (closedPoint O), hSpecialize, ?_⟩
   rintro _ ⟨s, rfl⟩
   obtain ⟨U, hyU, a, rfl⟩ := X.presheaf.exists_germ_eq s
   have hg : genericPoint X ∈ U :=
     ((genericPoint_spec X).specializes (Set.mem_univ _)).mem_open U.2 hyU
-  have hpU : pointImage p ∈ U := homogeneous_eq_span_variable_pow.mem_open U.2 hyU
+  have hpU : pointImage p ∈ U := hSpecialize.mem_open U.2 hyU
   have htop : (⊤ : (Spec (.of O)).Opens) ≤ M.l ⁻¹ᵁ U :=
     (Scheme.preimage_eq_top_of_closedPoint_mem M.l hyU).ge
   refine ⟨((Scheme.ΓSpecIso (.of O)).hom (M.l.appLE U ⊤ htop a) : L), Subtype.property _, ?_⟩

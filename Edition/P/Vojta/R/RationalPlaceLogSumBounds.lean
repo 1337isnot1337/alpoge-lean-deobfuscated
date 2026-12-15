@@ -39,33 +39,33 @@ theorem factor_log_sum_le (slot_optional_label_card_le : ProductFormulaPropertie
     (ha' : (Function.support fun w => Real.log (a' w)).Finite)
     (h : ∀ w, 0 < a w ∧ 0 < a' w ∧ placeNorm w z * a w ≤ archimedeanFactor2 (stageFactor w) N * bound 𝒮 μ i w ^ n * a' w) :
     ∑ᶠ w, Real.log (a w) ≤ Real.log N + n * (-μ * 𝒮.J i) + ∑ᶠ w, Real.log (a' w) := by
-  have hListSpec := slot_optional_label_card_le
-  obtain ⟨hValEq14, -, hProdBound⟩ := slot_optional_label_card_le
-  obtain ⟨hLt, hz2, -⟩ := hProdBound z hz
+  have hLabelCard := slot_optional_label_card_le
+  obtain ⟨hValEq14, -, hHeightBound⟩ := slot_optional_label_card_le
+  obtain ⟨coordSupport, hz2, -⟩ := hHeightBound z hz
   classical
-  set S : Finset (Option Nat.Primes) := insert none (ha.toFinset ∪ ha'.toFinset ∪ hLt.toFinset) with hS
+  set S : Finset (Option Nat.Primes) := insert none (ha.toFinset ∪ ha'.toFinset ∪ coordSupport.toFinset) with hS
   have sub : ∀ {g : Option Nat.Primes → ℝ} (hg : (Function.support g).Finite),
       (Function.support g) ⊆ ↑(hg.toFinset) := fun hg w hw => by simpa using hw
   have s1 : ha.toFinset ⊆ S :=
     (Finset.subset_union_left.trans Finset.subset_union_left).trans (Finset.subset_insert _ _)
   have s2 : ha'.toFinset ⊆ S :=
     (Finset.subset_union_right.trans Finset.subset_union_left).trans (Finset.subset_insert _ _)
-  have hSumEstimate3 : hLt.toFinset ⊆ S := Finset.subset_union_right.trans (Finset.subset_insert _ _)
+  have hSupportSubset : coordSupport.toFinset ⊆ S := Finset.subset_union_right.trans (Finset.subset_insert _ _)
   have e1 : ∑ᶠ w, Real.log (a w) = ∑ w ∈ S, Real.log (a w) :=
     finsum_eq_sum_of_support_subset _ ((sub ha).trans (Finset.coe_subset.2 s1))
   have e2 : ∑ᶠ w, Real.log (a' w) = ∑ w ∈ S, Real.log (a' w) :=
     finsum_eq_sum_of_support_subset _ ((sub ha').trans (Finset.coe_subset.2 s2))
-  have e3 : ∑ w ∈ S, Real.log (placeNorm w z) = 0 := by
-    rw [← hz2]; exact (finsum_eq_sum_of_support_subset _ ((sub hLt).trans (Finset.coe_subset.2 hSumEstimate3))).symm
+  have hLogSum : ∑ w ∈ S, Real.log (placeNorm w z) = 0 := by
+    rw [← hz2]; exact (finsum_eq_sum_of_support_subset _ ((sub coordSupport).trans (Finset.coe_subset.2 hSupportSubset))).symm
   have hnone : none ∈ S := Finset.mem_insert_self _ _
-  have hEstimate12 : ∑ w ∈ S, Real.log (archimedeanFactor2 (stageFactor w) N) = Real.log N := by
+  have hLogSumN : ∑ w ∈ S, Real.log (archimedeanFactor2 (stageFactor w) N) = Real.log N := by
     rw [Finset.sum_eq_single_of_mem none hnone]
-    · simp [component_entropy_stage_factor hListSpec]
+    · simp [component_entropy_stage_factor hLabelCard]
     · intro w _ hw
       cases w with
       | none => exact absurd rfl hw
-      | some q => simp [component_entropy_stage_factor hListSpec]
-  have hRelBound : ∑ w ∈ S, (n : ℝ) * Real.log (bound 𝒮 μ i w) = n * (-μ * 𝒮.J i) := by
+      | some q => simp [component_entropy_stage_factor hLabelCard]
+  have hSumLog : ∑ w ∈ S, (n : ℝ) * Real.log (bound 𝒮 μ i w) = n * (-μ * 𝒮.J i) := by
     rw [Finset.sum_eq_single_of_mem none hnone]
     · simp [log_bound_eq2]
     · intro w _ hw
@@ -87,7 +87,7 @@ theorem factor_log_sum_le (slot_optional_label_card_le : ProductFormulaPropertie
       Real.log_mul hs (pow_ne_zero _ hb.ne'), Real.log_pow] at this
     exact this
   have hsum := Finset.sum_le_sum fun w (_ : w ∈ S) => loc w
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, e3, hEstimate12, hRelBound] at hsum
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, hLogSum, hLogSumN, hSumLog] at hsum
   rw [e1, e2]
   linarith
 
@@ -96,11 +96,11 @@ end LimitInequalityTransfer
 open LimitInequalityTransfer in
 theorem product_formula_sum : LimitInequalityStep := by
   intro values slot_optional_label_card_le 𝒮 a a' x x' μ N n y hy hloc ha ha'
-  have hNonzero := (values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸).2.2.2.1 y hy
-  have hIndexJ : ∀ᶠ i in (𝒮.U : Filter ℕ), 0 < 𝒮.J i := 𝒮.tendsto.eventually_gt_atTop 0
+  have hValues := (values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸).2.2.2.1 y hy
+  have hJPos : ∀ᶠ i in (𝒮.U : Filter ℕ), 0 < 𝒮.J i := 𝒮.tendsto.eventually_gt_atTop 0
   have key : ∀ᶠ i in (𝒮.U : Filter ℕ), (∑ᶠ w, Real.log (a i w)) / 𝒮.J i ≤
       Real.log N / 𝒮.J i - n * μ + (∑ᶠ w, Real.log (a' i w)) / 𝒮.J i := by
-    filter_upwards [hloc, hNonzero, hIndexJ] with i ⟨h1, h2, h3⟩ hi hJi
+    filter_upwards [hloc, hValues, hJPos] with i ⟨h1, h2, h3⟩ hi hJi
     have := factor_log_sum_le slot_optional_label_card_le 𝒮 (a i) (a' i) μ N n i _ hi h1 h2 h3
     have e : Real.log N / 𝒮.J i - n * μ + (∑ᶠ w, Real.log (a' i w)) / 𝒮.J i =
         (Real.log N + n * (-μ * 𝒮.J i) + ∑ᶠ w, Real.log (a' i w)) / 𝒮.J i := by

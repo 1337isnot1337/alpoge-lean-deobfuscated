@@ -73,7 +73,7 @@ structure Hypotheses2 (D : Derivation K F F) (z : F) (c : K) where
   thin : ‖c‖ < 1
   real : ∀ a ρ g, secondaryOrder (v a ρ g) = 0
   norm : ∀ a ρ (t : K), size2 (v a ρ (ι t)) = Real.log ‖t‖
-  coneMetricMatrix : ∀ a ρ, AdmissibleRadius c a ρ → ∀ P : K[X],
+  ultrametric2 : ∀ a ρ, AdmissibleRadius c a ρ → ∀ P : K[X],
     v a ρ (aeval ((z - ι a) / ι ρ) P) = P.support.sup fun n => v a ρ (ι (P.coeff n))
   target_matches : ∀ a ρ b σ, AdmissibleRadius c a ρ → AdmissibleRadius c b σ → ‖ρ‖ = ‖σ‖ → ‖a - b‖ ≤ ‖ρ‖ → v a ρ = v b σ
   place : ∀ a, InOpenDiscOrAnnulus c a → IsGeometricValuation K (u a) ∧ secondaryOrder (u a (z - ι a)) = 1
@@ -81,7 +81,7 @@ structure Hypotheses2 (D : Derivation K F F) (z : F) (c : K) where
     ∀ a, InOpenDiscOrAnnulus c a → ∃ t : K, ‖t‖ < 1 ∧ u a (g * aeval z Q / aeval z P - 1 - ι t) < 1
   dense : ∀ a ρ, AdmissibleRadius c a ρ → ∀ g (t : K), t ≠ 0 → ∃ P Q : K[X],
     v a ρ (g - aeval z P / aeval z Q) < v a ρ (ι t)
-  profile_le_add_abs : ∀ a ρ, AdmissibleRadius c a ρ → ∀ g, v a ρ (D g * ι ρ) ≤ v a ρ g * v a ρ (D z)
+  derivBound7 : ∀ a ρ, AdmissibleRadius c a ρ → ∀ g, v a ρ (D g * ι ρ) ≤ v a ρ g * v a ρ (D z)
 
 structure AdmissibleTransformation (D : Derivation K F F) (z : F) (c : K) extends Hypotheses2 D z c where
   δ : K → F → F
@@ -89,7 +89,7 @@ structure AdmissibleTransformation (D : Derivation K F F) (z : F) (c : K) extend
   constants5 : ∀ a (t : K), δ a (ι t) = ι (t * l t)
   compat : ∀ a b ρ, AdmissibleRadius c a ρ → AdmissibleRadius c b ρ → ‖a - b‖ ≤ ‖ρ‖ →
     ∃ φ : F, ∀ g, v a ρ (δ b g - δ a g - φ * D g) ≤ v a ρ p * v a ρ g
-  proveFueterPolyaFromIntegerStatement : ∀ a b g, InOpenDiscOrAnnulus c b → u b g ≤ 1 → u b (δ a g) ≤ 1
+  derivBound6 : ∀ a b g, InOpenDiscOrAnnulus c b → u b g ≤ 1 → u b (δ a g) ≤ 1
   centre : ∀ a g, InOpenDiscOrAnnulus c a → u a (δ a g) ≤ u a g ∧ ∀ t : K, t ≠ 0 → u a (g - ι t) < 1 →
     ∃ t' : K, u a (δ a g - ι t') < 1 ∧ ‖t' - t * l t‖ ≤ ‖(p : K)‖ * ‖t‖
 
@@ -112,14 +112,14 @@ structure SquareStepRayCover (D : Derivation K F F) where
   z : I → F
   c : I → K
   H : ∀ i, AdmissibleTransformation l D (z i) (c i)
-  mkLabeled : (Σ x, (S x).Dir) → I × Bool
-  inj : Function.Injective mkLabeled
-  jet_block_map_eq_top : ∀ i b, (b = false → c i ≠ 0) → ∃ e, mkLabeled e = (i, b)
-  germ : ∀ e, (H (mkLabeled e).1).Germ (mkLabeled e).2 ((S e.1).w e.2) ∧ (S e.1).δ e.2 = (H (mkLabeled e).1).δ 0
+  assign : (Σ x, (S x).Dir) → I × Bool
+  inj : Function.Injective assign
+  compat17 : ∀ i b, (b = false → c i ≠ 0) → ∃ e, assign e = (i, b)
+  germ : ∀ e, (H (assign e).1).Germ (assign e).2 ((S e.1).w e.2) ∧ (S e.1).δ e.2 = (H (assign e).1).δ 0
   one4 : ∀ i, (H i).normalizedField
-  two : ∀ x, ∃ t : Bool → (S x).Dir, ∀ d, c (mkLabeled ⟨x, d⟩).1 ≠ 0 → ∃ b, d = t b
-  conn : ∀ x, Relation.ReflTransGen (fun y y' => ∃ d d', (mkLabeled ⟨y, d⟩).1 = (mkLabeled ⟨y', d'⟩).1) root x
-  unmatched_card_bound_of_mixing : ∀ g : F, {i | ∃ a, InOpenDiscOrAnnulus (c i) a ∧ secondaryOrder ((H i).u a g) ≠ 0}.Finite
+  two : ∀ x, ∃ t : Bool → (S x).Dir, ∀ d, c (assign ⟨x, d⟩).1 ≠ 0 → ∃ b, d = t b
+  conn : ∀ x, Relation.ReflTransGen (fun y y' => ∃ d d', (assign ⟨y, d⟩).1 = (assign ⟨y', d'⟩).1) root x
+  minimal3 : ∀ g : F, {i | ∃ a, InOpenDiscOrAnnulus (c i) a ∧ secondaryOrder ((H i).u a g) ≠ 0}.Finite
   all : ∀ u, IsGeometricValuation K u → (∃ g, secondaryOrder (u g) ≠ 0) → ∃ i a, InOpenDiscOrAnnulus (c i) a ∧ ∀ g, u g ≤ 1 ↔ (H i).u a g ≤ 1
 
 variable {l}

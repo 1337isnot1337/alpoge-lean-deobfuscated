@@ -82,7 +82,7 @@ def JacobiOptimalityStatement : Prop :=
   ∀ (g n : ℕ) (Γ : Subgroup (SubFamily g)), IsCongruenceSubgroup Γ →
     ZilberPinkHolds2 (univ2 g n) (jacobiPolynomialFunctions Γ n) (IsJacobiSpecial Γ) (jacobiOrbitRel Γ) (g * (g + 1) / 2 + g + n)
 
-def gridContraction (g r : ℕ) : Set (CoordinateFamily (g + r)) :=
+def siegelBlockMatrices (g r : ℕ) : Set (CoordinateFamily (g + r)) :=
   {T | T.IsSymm ∧ T.submatrix (Fin.castAdd r) (Fin.castAdd r) ∈ siegelProof g}
 def low (R : Type) [Zero R] [One R] (g : ℕ) (j : Fin r) : Fin (g + r) ⊕ Fin (g + r) → R :=
   Pi.single (.inl (Fin.natAdd g j)) 1
@@ -92,11 +92,11 @@ def idempotent_combination_mul (g : ℕ) (S : CoordinateFamily r) : CoordinateFa
 structure IsFourierJacobiForm (Γ : Subgroup (SubFamily (g + r))) (k : ℕ) (μ : Matrix (Fin r) (Fin r) ℚ)
     (f : CoordinateFamily (g + r) → ℂ) : Prop where
   holo : DifferentiableOn ℂ (fun T : Fin (g + r) → Fin (g + r) → ℂ => f (Matrix.of T))
-    {T | Matrix.of T ∈ gridContraction g r}
-  inv : ∀ γ ∈ Γ, ∀ T ∈ gridContraction g r, f (act2 γ.1 T) = (den γ.1 T).det ^ k * f T
-  index : ∀ T ∈ gridContraction g r, ∀ S : CoordinateFamily r, S.IsSymm →
+    {T | Matrix.of T ∈ siegelBlockMatrices g r}
+  inv : ∀ γ ∈ Γ, ∀ T ∈ siegelBlockMatrices g r, f (act2 γ.1 T) = (den γ.1 T).det ^ k * f T
+  index : ∀ T ∈ siegelBlockMatrices g r, ∀ S : CoordinateFamily r, S.IsSymm →
     f (T + idempotent_combination_mul g S) = hIdem4 (μ.map (Rat.cast : ℚ → ℂ) * S).trace * f T
-  bdd : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ c : ℝ, 0 < c → ∃ C : ℝ, ∀ T ∈ gridContraction g r,
+  bdd : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ c : ℝ, 0 < c → ∃ C : ℝ, ∀ T ∈ siegelBlockMatrices g r,
     (T.map im - c • (1 : Matrix (Fin (g + r)) (Fin (g + r)) ℝ)).PosSemidef →
       ‖f (act2 γ.1 T)‖ ≤ C * ‖(den γ.1 T).det‖ ^ k
 
@@ -111,7 +111,7 @@ def IsAdaptedComplexStructure (T : CoordinateFamily (g + r)) (J : MatrixFamily (
   ∀ j, J *ᵥ low ℂ g j = -I • low ℂ g j
 
 def mixedLieDomain (𝔥 : LieSubalgebra ℚ (MatrixFamily (g + r) ℚ)) : Set (CoordinateFamily (g + r)) :=
-  {T ∈ gridContraction g r | ∃ J ∈ Submodule.span ℂ ((fun A : MatrixFamily (g + r) ℚ => A.map (Rat.cast : ℚ → ℂ)) ''
+  {T ∈ siegelBlockMatrices g r | ∃ J ∈ Submodule.span ℂ ((fun A : MatrixFamily (g + r) ℚ => A.map (Rat.cast : ℚ → ℂ)) ''
     (𝔥 : Set (MatrixFamily (g + r) ℚ))), IsAdaptedComplexStructure T J}
 
 def mixedOrbitRel (Γ : Subgroup (SubFamily (g + r))) (T T' : CoordinateFamily (g + r)) : Prop := ∃ γ ∈ Γ, T' = act2 γ.1 T
@@ -122,6 +122,6 @@ def IsLowCongruenceSubgroup (Γ : Subgroup (SubFamily (g + r))) : Prop :=
 
 def MixedOptimalityStatement : Prop :=
   ∀ (g r : ℕ) (Γ : Subgroup (SubFamily (g + r))), IsLowCongruenceSubgroup Γ →
-    ZilberPinkHolds2 (gridContraction g r) (fourierJacobiSums Γ) (IsMixedSpecial Γ) (mixedOrbitRel Γ) ((g + r) * (g + r + 1) / 2)
+    ZilberPinkHolds2 (siegelBlockMatrices g r) (fourierJacobiSums Γ) (IsMixedSpecial Γ) (mixedOrbitRel Γ) ((g + r) * (g + r + 1) / 2)
 
 end MixedShimura2

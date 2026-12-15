@@ -93,7 +93,7 @@ private lemma smallCoeffIdeal_isPrime : (smallCoeffIdeal w).IsPrime where
     obtain ⟨n, hn⟩ := gauss_lemma_unit_coeff w f.2 g.2 (key f hf) (key g hg)
     exact (hfg n).ne hn
 
-private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNonneg : d ≠ 0)
+private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNe9 : d ≠ 0)
     (hd : ∀ k : ℕ, d * g ^ k ∈ integralCoeffRing w) (n : ℤ) : w (g.coeff n) ≤ 1 := by
   classical
   by_contra hn
@@ -104,13 +104,13 @@ private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNonneg : d ≠ 
     intro h0
     simp only [hS4, Set.mem_ofPred_eq, h0, map_zero] at hm
     linarith
-  have hSNe : S.Nonempty := ⟨n, hn⟩
-  set j := hS.min hSNe
-  have hj : 1 < w (g.coeff j) := hS.min_mem hSNe
+  have hSNonempty : S.Nonempty := ⟨n, hn⟩
+  set j := hS.min hSNonempty
+  have hj : 1 < w (g.coeff j) := hS.min_mem hSNonempty
   have hlt : ∀ m < j, w (g.coeff m) ≤ 1 := fun m hm => by
     by_contra h
     push Not at h
-    exact hS.not_lt_min hSNe h hm
+    exact hS.not_lt_min hSNonempty h hm
   set p := HahnSeries.truncLT j g
   have hp : p ∈ integralCoeffRing w := fun m => by
     show w (p.coeff m) ≤ 1
@@ -132,7 +132,7 @@ private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNonneg : d ≠ 
     have := hrc j
     rw [h0] at this
     exact hj0 (by simpa using this.symm)
-  have hValEq : r.order = j := by
+  have hOrderEq : r.order = j := by
     apply le_antisymm
     · apply HahnSeries.order_le_of_coeff_ne_zero
       rw [hrc]
@@ -143,7 +143,7 @@ private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNonneg : d ≠ 
       simp only [hc, ite_true] at this
       exact hr0 (HahnSeries.coeff_order_eq_zero.mp this)
   have hlead : r.leadingCoeff = g.coeff j := by
-    rw [HahnSeries.leadingCoeff_eq, hValEq, hrc]
+    rw [HahnSeries.leadingCoeff_eq, hOrderEq, hrc]
     simp
   have hdr : ∀ k : ℕ, d * r ^ k ∈ integralCoeffRing w := by
     intro k
@@ -165,11 +165,11 @@ private lemma coeff_le_one_of_bounded_powers {d g : E⸨X⸩} (hdNonneg : d ≠ 
     intro k
     rw [← map_pow, ← map_mul, ← hlc, HahnSeries.leadingCoeff_eq]
     exact hdr k _
-  have hBasicBound : 0 < w d.leadingCoeff :=
-    FinitePlace.pos_iff.mpr (HahnSeries.leadingCoeff_ne_zero.mpr hdNonneg)
+  have hLeadPos : 0 < w d.leadingCoeff :=
+    FinitePlace.pos_iff.mpr (HahnSeries.leadingCoeff_ne_zero.mpr hdNe9)
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (1 / w d.leadingCoeff) hj
   have := hbound k
-  rw [div_lt_iff₀ hBasicBound] at hk
+  rw [div_lt_iff₀ hLeadPos] at hk
   nlinarith
 
 omit [NumberField E] in
@@ -182,20 +182,20 @@ private lemma exists_scaled_integral_powers {f : E⸨X⸩}
     (hcf : c * f ∈ boundedCoeffAlgebra w) :
     ∃ t : E, t ≠ 0 ∧ ∃ d : E⸨X⸩, d ≠ 0 ∧ ∀ k : ℕ, d * (HahnSeries.C t * f) ^ k ∈ integralCoeffRing w := by
   classical
-  obtain ⟨P, hPm, hP⟩ := hi
+  obtain ⟨P, hPSpec, hP⟩ := hi
   set n := P.natDegree
   set a : ℕ → E⸨X⸩ := fun i => (P.coeff i : E⸨X⸩)
   choose B hB using fun i => (P.coeff i).2
-  obtain ⟨Reduction4, hBc⟩ := hc
+  obtain ⟨hcFirst, hBc⟩ := hc
   obtain ⟨coeffBound5, hCoeffBound26⟩ := hcf
-  set M := 1 + ∑ i ∈ Finset.range (n + 1), |B i| + |Reduction4| + |coeffBound5|
-  have hSum : 0 ≤ ∑ i ∈ Finset.range (n + 1), |B i| :=
+  set M := 1 + ∑ i ∈ Finset.range (n + 1), |B i| + |hcFirst| + |coeffBound5|
+  have hSumNonneg : 0 ≤ ∑ i ∈ Finset.range (n + 1), |B i| :=
     Finset.sum_nonneg fun i _ => abs_nonneg _
   have hM1 : 1 ≤ M := by
-    have := abs_nonneg Reduction4
+    have := abs_nonneg hcFirst
     have := abs_nonneg coeffBound5
     linarith
-  have hMEstimate : ∀ i m, w ((a i).coeff m) ≤ M := by
+  have hCoeffLe : ∀ i m, w ((a i).coeff m) ≤ M := by
     intro i m
     rcases le_or_gt i n with hi | hi
     · have h1 : |B i| ≤ ∑ j ∈ Finset.range (n + 1), |B j| :=
@@ -203,42 +203,42 @@ private lemma exists_scaled_integral_powers {f : E⸨X⸩}
           (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))
       have h2 : w ((a i).coeff m) ≤ B i := hB i m
       have := le_abs_self (B i)
-      have := abs_nonneg Reduction4
+      have := abs_nonneg hcFirst
       have := abs_nonneg coeffBound5
       linarith
     · have : a i = 0 := by simp [a, Polynomial.coeff_eq_zero_of_natDegree_lt hi]
       rw [this, HahnSeries.coeff_zero, map_zero]
       linarith
-  have hPowerBound : ∀ m, w (c.coeff m) ≤ M := by
+  have hcCoeffLe : ∀ m, w (c.coeff m) ≤ M := by
     intro m
-    have h2 : w (c.coeff m) ≤ Reduction4 := hBc m
-    have := le_abs_self Reduction4
+    have h2 : w (c.coeff m) ≤ hcFirst := hBc m
+    have := le_abs_self hcFirst
     have := abs_nonneg coeffBound5
     linarith
   have hCoeffLeM : ∀ m, w ((c * f).coeff m) ≤ M := by
     intro m
     have h2 : w ((c * f).coeff m) ≤ coeffBound5 := hCoeffBound26 m
     have := le_abs_self coeffBound5
-    have := abs_nonneg Reduction4
+    have := abs_nonneg hcFirst
     linarith
   obtain ⟨x, hx0, hx1⟩ := exists_ne_zero_lt_one w
   have hMPos : 0 < M := by linarith
   obtain ⟨e, he⟩ := exists_pow_lt_of_lt_one (by positivity : (0 : ℝ) < 1 / M) hx1
   set t := x ^ e
-  have hPos12 : t ≠ 0 := pow_ne_zero _ hx0
+  have htNe11 : t ≠ 0 := pow_ne_zero _ hx0
   have hScaleLeOne : w t * M ≤ 1 := by
     have : w t < 1 / M := by simpa [t, map_pow] using he
     rw [lt_div_iff₀ hMPos] at this
     exact this.le
-  have hWeight8 : 0 ≤ w t := apply_nonneg w t
-  have hWtLeOne : w t ≤ 1 := by nlinarith
+  have hwtNonneg : 0 ≤ w t := apply_nonneg w t
+  have hwtLeOne : w t ≤ 1 := by nlinarith
   set T : E⸨X⸩ := HahnSeries.C t
   set g := T * f
   set c₀ := T * c
   have hc₀ : c₀ ∈ integralCoeffRing w := fun m => by
     show w (c₀.coeff m) ≤ 1
     rw [coeff_C_mul2, map_mul]
-    nlinarith [hPowerBound m, apply_nonneg w (c.coeff m)]
+    nlinarith [hcCoeffLe m, apply_nonneg w (c.coeff m)]
   have hScaledMem : c₀ * g ∈ integralCoeffRing w := fun m => by
     show w ((c₀ * g).coeff m) ≤ 1
     have : c₀ * g = T * (T * (c * f)) := by ring
@@ -246,23 +246,23 @@ private lemma exists_scaled_integral_powers {f : E⸨X⸩}
     have h3 := hCoeffLeM m
     have h4 := apply_nonneg w ((c * f).coeff m)
     have h5 : w t * w ((c * f).coeff m) ≤ 1 := by nlinarith
-    have h6 : 0 ≤ w t * w ((c * f).coeff m) := mul_nonneg hWeight8 h4
+    have hProdNonneg : 0 ≤ w t * w ((c * f).coeff m) := mul_nonneg hwtNonneg h4
     nlinarith
-  have hT0 : T ≠ 0 := by simpa [T] using hPos12
-  have hC0Pos : c₀ ≠ 0 := mul_ne_zero hT0 hc0
+  have hTNe : T ≠ 0 := by simpa [T] using htNe11
+  have hc0Ne : c₀ ≠ 0 := mul_ne_zero hTNe hc0
   have hb : ∀ i < n, T ^ (n - i) * a i ∈ integralCoeffRing w := by
     intro i hi m
     show w ((T ^ (n - i) * a i).coeff m) ≤ 1
     rw [show T ^ (n - i) = HahnSeries.C (t ^ (n - i)) by simp [T, map_pow], coeff_C_mul2,
       map_mul, map_pow]
-    have h1 : w t ^ (n - i) ≤ w t := pow_le_of_le_one hWeight8 hWtLeOne (by omega)
-    have h2 := hMEstimate i m
+    have h1 : w t ^ (n - i) ≤ w t := pow_le_of_le_one hwtNonneg hwtLeOne (by omega)
+    have h2 := hCoeffLe i m
     have h3 := apply_nonneg w ((a i).coeff m)
-    have h4 : 0 ≤ w t ^ (n - i) := pow_nonneg hWeight8 _
+    have h4 : 0 ≤ w t ^ (n - i) := pow_nonneg hwtNonneg _
     nlinarith
   have hrel : g ^ n = -∑ i ∈ Finset.range n, T ^ (n - i) * a i * g ^ i := by
     have h0 := hP
-    rw [hPm.as_sum] at h0
+    rw [hPSpec.as_sum] at h0
     simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
       Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow] at h0
     have hsum : f ^ n = -∑ i ∈ Finset.range n, a i * f ^ i := by
@@ -273,7 +273,7 @@ private lemma exists_scaled_integral_powers {f : E⸨X⸩}
     refine Finset.sum_congr rfl fun i hi => ?_
     rw [← pow_sub_mul_pow T (Finset.mem_range.mp hi).le, mul_pow]
     ring
-  refine ⟨t, hPos12, c₀ ^ n, pow_ne_zero _ hC0Pos, fun k => ?_⟩
+  refine ⟨t, htNe11, c₀ ^ n, pow_ne_zero _ hc0Ne, fun k => ?_⟩
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     rcases le_or_gt k n with hk | hk
@@ -296,13 +296,13 @@ private lemma exists_scaled_integral_powers {f : E⸨X⸩}
 private lemma mem_bounded_of_integral {f : E⸨X⸩} (hi : IsIntegral (boundedCoeffAlgebra w) f)
     {c : E⸨X⸩} (hc : c ∈ boundedCoeffAlgebra w) (hc0 : c ≠ 0) (hcf : c * f ∈ boundedCoeffAlgebra w) :
     f ∈ boundedCoeffAlgebra w := by
-  obtain ⟨t, hPos12, d, hdNonneg, hd⟩ := exists_scaled_integral_powers w hi hc hc0 hcf
-  have htPos : 0 < w t := FinitePlace.pos_iff.mpr hPos12
+  obtain ⟨t, htNe11, d, hdNe9, hd⟩ := exists_scaled_integral_powers w hi hc hc0 hcf
+  have hwtPos : 0 < w t := FinitePlace.pos_iff.mpr htNe11
   refine ⟨1 / w t, fun n => ?_⟩
-  have h1 := coeff_le_one_of_bounded_powers w hdNonneg hd n
+  have h1 := coeff_le_one_of_bounded_powers w hdNe9 hd n
   rw [coeff_C_mul2, map_mul] at h1
   show w (f.coeff n) ≤ 1 / w t
-  rw [le_div_iff₀ htPos]
+  rw [le_div_iff₀ hwtPos]
   linarith [mul_comm (w t) (w (f.coeff n))]
 
 theorem nonarch_bounded_series_ring : NonarchBoundedSeriesRing := by
@@ -325,7 +325,7 @@ theorem nonarch_bounded_series_ring : NonarchBoundedSeriesRing := by
       exact this
     rw [← eq_inv_of_mul_eq_one_left h1]
     exact ((u⁻¹ : A.toSubringˣ) : A.toSubring).2
-  have hUpper : ∀ f (hf : SupportedIn {a | w a ≤ 1} f), (∀ n, w (f.coeff n) < 1) →
+  have hCoeffLtOne : ∀ f (hf : SupportedIn {a | w a ≤ 1} f), (∀ n, w (f.coeff n) < 1) →
       ¬ IsUnit (⟨f, hball f hf⟩ : A.toSubring) := by
     intro f hf hs hu
     have := (IsLocalization.AtPrime.to_map_mem_maximal_iff A.toSubring (smallCoeffIdeal w)
@@ -350,14 +350,14 @@ theorem nonarch_bounded_series_ring : NonarchBoundedSeriesRing := by
   refine ⟨boundedCoeffAlgebra w, V, fun f ↦ Iff.rfl, ?_, ?_, ?_, ?_⟩
   · intro f hfB
     constructor
-    · intro hMapAux2 n
+    · intro hAll n
       by_contra hn'
       have hn : 1 < w (f.coeff n) := lt_of_not_ge hn'
       have hfNe : f ≠ 0 := by
         rintro rfl
         simp at hn
         linarith
-      obtain ⟨c, hc0, hh, hLower, hc⟩ := hnorm f hfB hfNe
+      obtain ⟨c, hc0, hh, hcNorm2, hc⟩ := hnorm f hfB hfNe
       have hwc := hc ⟨n, hn⟩
       have hC : SupportedIn {a | w a ≤ 1} (HahnSeries.C c : E⸨X⸩) := fun k ↦ by
         show w ((HahnSeries.C c : E⸨X⸩).coeff k) ≤ 1
@@ -366,19 +366,19 @@ theorem nonarch_bounded_series_ring : NonarchBoundedSeriesRing := by
       have hCs : ∀ k, w ((HahnSeries.C c : E⸨X⸩).coeff k) < 1 := fun k ↦ by
         rw [HahnSeries.C_apply, HahnSeries.coeff_single]
         split_ifs <;> simp [hwc]
-      have hCNonneg : (HahnSeries.C c : E⸨X⸩) ≠ 0 := HahnSeries.C_ne_zero hc0
+      have hConstNe : (HahnSeries.C c : E⸨X⸩) ≠ 0 := HahnSeries.C_ne_zero hc0
       have hx : HahnSeries.C c * (HahnSeries.C c * f)⁻¹ = f⁻¹ := by
-        rw [mul_inv, ← mul_assoc, mul_inv_cancel₀ hCNonneg, one_mul]
-      have hxA : f⁻¹ ∈ A.toSubring := hx ▸ A.toSubring.mul_mem (hball _ hC) (hinv _ hh hLower)
-      have hUnit : ¬ IsUnit (⟨f⁻¹, hxA⟩ : A.toSubring) := by
+        rw [mul_inv, ← mul_assoc, mul_inv_cancel₀ hConstNe, one_mul]
+      have hxA : f⁻¹ ∈ A.toSubring := hx ▸ A.toSubring.mul_mem (hball _ hC) (hinv _ hh hcNorm2)
+      have hNotUnit : ¬ IsUnit (⟨f⁻¹, hxA⟩ : A.toSubring) := by
         intro hu
         have : (⟨f⁻¹, hxA⟩ : A.toSubring) =
-            ⟨_, hball _ hC⟩ * ⟨(HahnSeries.C c * f)⁻¹, hinv _ hh hLower⟩ := Subtype.ext hx.symm
+            ⟨_, hball _ hC⟩ * ⟨(HahnSeries.C c * f)⁻¹, hinv _ hh hcNorm2⟩ := Subtype.ext hx.symm
         rw [this] at hu
-        exact hUpper _ hC hCs (isUnit_of_mul_isUnit_left hu)
-      apply hUnit
+        exact hCoeffLtOne _ hC hCs (isUnit_of_mul_isUnit_left hu)
+      apply hNotUnit
       apply hloc.map_nonunit
-      refine ⟨⟨⟨f⁻¹, hle hxA⟩, ⟨f, hMapAux2⟩, ?_, ?_⟩, rfl⟩
+      refine ⟨⟨⟨f⁻¹, hle hxA⟩, ⟨f, hAll⟩, ?_, ?_⟩, rfl⟩
       · ext
         simp [inv_mul_cancel₀ hfNe]
       · ext
@@ -390,38 +390,38 @@ theorem nonarch_bounded_series_ring : NonarchBoundedSeriesRing := by
   · rintro f ⟨c, hc⟩
     exact ⟨c, fun n ↦ (derivative_coeff_le w f n).trans (hc (n + 1))⟩
   · intro u hu
-    have hlog : ∀ a ∈ boundedCoeffAlgebra w, a ≠ 0 →
+    have hDerivMem : ∀ a ∈ boundedCoeffAlgebra w, a ≠ 0 →
         LaurentSeries.derivative E a / a ∈ A.toSubring := by
       intro a ha ha0
-      obtain ⟨c, hc0, hh, hLower, -⟩ := hnorm a ha ha0
+      obtain ⟨c, hc0, hh, hcNorm2, -⟩ := hnorm a ha ha0
       have hD : SupportedIn {a | w a ≤ 1} (LaurentSeries.derivative E (HahnSeries.C c * a)) :=
         fun k ↦ (derivative_coeff_le w _ k).trans (hh (k + 1))
-      have hCNonneg : (HahnSeries.C c : E⸨X⸩) ≠ 0 := HahnSeries.C_ne_zero hc0
+      have hConstNe : (HahnSeries.C c : E⸨X⸩) ≠ 0 := HahnSeries.C_ne_zero hc0
       have : LaurentSeries.derivative E a / a =
           LaurentSeries.derivative E (HahnSeries.C c * a) * (HahnSeries.C c * a)⁻¹ := by
         rw [HahnSeries.C_mul_eq_smul, map_smul, ← HahnSeries.C_mul_eq_smul,
           ← HahnSeries.C_mul_eq_smul, mul_inv, div_eq_mul_inv]
         field_simp
       rw [this]
-      exact A.toSubring.mul_mem (hball _ hD) (hinv _ hh hLower)
+      exact A.toSubring.mul_mem (hball _ hD) (hinv _ hh hcNorm2)
     rw [Subfield.mem_closure_iff] at hu
     obtain ⟨a, ha, b, hb, rfl⟩ := hu
-    have hClosed4 : Subring.closure (boundedCoeffAlgebra w : Set E⸨X⸩) = (boundedCoeffAlgebra w).toSubring :=
+    have hClosureEq : Subring.closure (boundedCoeffAlgebra w : Set E⸨X⸩) = (boundedCoeffAlgebra w).toSubring :=
       Subring.closure_eq (boundedCoeffAlgebra w).toSubring
-    rw [hClosed4] at ha hb
+    rw [hClosureEq] at ha hb
     by_cases ha0 : a = 0
     · simp [ha0]
-    by_cases hNonneg6 : b = 0
-    · simp [hNonneg6]
+    by_cases hbZero9 : b = 0
+    · simp [hbZero9]
     have h1 : LaurentSeries.derivative E a =
         LaurentSeries.derivative E (a / b) * b + a / b * LaurentSeries.derivative E b := by
-      rw [← derivative_mul4, div_mul_cancel₀ _ hNonneg6]
+      rw [← derivative_mul4, div_mul_cancel₀ _ hbZero9]
     have key : LaurentSeries.derivative E (a / b) / (a / b) =
         LaurentSeries.derivative E a / a - LaurentSeries.derivative E b / b := by
       rw [h1]
       field_simp
       ring
     rw [key]
-    exact hle (A.toSubring.sub_mem (hlog a ha ha0) (hlog b hb hNonneg6))
+    exact hle (A.toSubring.sub_mem (hDerivMem a ha ha0) (hDerivMem b hb hbZero9))
 
 end ArithmeticCore.MilnorWood2.Approximation3

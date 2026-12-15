@@ -133,11 +133,11 @@ theorem is_pullback_base_change_embedding (D : EmbeddingDatum k Y p) (K : Type u
     [Algebra k K] :
     IsPullback (D.baseChangeEmbedding K) (baseChangeProjection p K) (baseChangeProjection D.ambientStructureMap K)
       D.emb := by
-  have hPowLe : IsPullback (D.baseChangeEmbedding K ≫ baseChangeStructureMap D.ambientStructureMap K)
+  have hIsPullback : IsPullback (D.baseChangeEmbedding K ≫ baseChangeStructureMap D.ambientStructureMap K)
       (baseChangeProjection p K) (fieldExtensionMap k K) (D.emb ≫ D.ambientStructureMap) := by
     rw [base_change_embedding_snd D K, D.comp_eq]
     exact (IsPullback.of_hasPullback p (fieldExtensionMap k K)).flip
-  exact IsPullback.of_right hPowLe (base_change_embedding_fst D K)
+  exact IsPullback.of_right hIsPullback (base_change_embedding_fst D K)
     (IsPullback.of_hasPullback D.ambientStructureMap (fieldExtensionMap k K)).flip
 
 theorem closed_immersion_base_change_embedding (D : EmbeddingDatum k Y p) (K : Type u) [Field K]

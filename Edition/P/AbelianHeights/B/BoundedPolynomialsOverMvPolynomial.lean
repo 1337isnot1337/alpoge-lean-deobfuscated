@@ -229,12 +229,12 @@ theorem comp (hP : PolyBound D B P) (hQ : PolyBound D' B' Q) :
   have hValLe7 : ∀ e ∈ P.support, PolyBound (D + D * D') (coeffNorm10 (P.coeff e) * (B' + 1) ^ D)
       (Polynomial.C (P.coeff e) * Q ^ e) := by
     intro e he
-    have hELeD : e ≤ D := (le_natDegree_of_mem_supp e he).trans hP.1
+    have heLe : e ≤ D := (le_natDegree_of_mem_supp e he).trans hP.1
     refine ((C (coeff_exact hP e)).mul (hQ.pow e)).mono ?_ ?_
-    · exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hELeD) _
+    · exact Nat.add_le_add_left (Nat.mul_le_mul_right _ heLe) _
     · exact Nat.mul_le_mul_left _
         ((Nat.pow_le_pow_left (Nat.le_succ B') e).trans
-          (Nat.pow_le_pow_right (Nat.succ_pos B') hELeD))
+          (Nat.pow_le_pow_right (Nat.succ_pos B') heLe))
   have hs := sum_of_bounds _ _ _ hValLe7
   rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def]
   refine hs.mono le_rfl ?_
@@ -276,51 +276,51 @@ private theorem X_pow_modByMonic_bound {c : (MvPolynomial σ ℤ)[X]} (hc : c.Mo
     rw [Polynomial.coeff_one]
     split_ifs <;> simp
   | succ n ih =>
-    obtain ⟨_, hInduction, hInductionStep4⟩ := ih
+    obtain ⟨_, hDegLt, hModEq⟩ := ih
     set r := Polynomial.X ^ n %ₘ c with hr
     have hlt : r.natDegree < c.natDegree := Polynomial.natDegree_modByMonic_lt _ hc hc1
     have hxr : (Polynomial.X * r).natDegree ≤ c.natDegree := by
       refine (Polynomial.natDegree_mul_le).trans ?_
       have : (Polynomial.X : (MvPolynomial σ ℤ)[X]).natDegree ≤ 1 := Polynomial.natDegree_X_le
       omega
-    have hStep17 : Polynomial.X ^ (n + 1) %ₘ c = (Polynomial.X * r) %ₘ c := by
-      have hDivEq2 := Polynomial.modByMonic_add_div (Polynomial.X ^ n) c
-      rw [← hr] at hDivEq2
+    have hModSucc : Polynomial.X ^ (n + 1) %ₘ c = (Polynomial.X * r) %ₘ c := by
+      have hModAddDiv := Polynomial.modByMonic_add_div (Polynomial.X ^ n) c
+      rw [← hr] at hModAddDiv
       have hx : Polynomial.X ^ (n + 1) =
           Polynomial.X * r + c * (Polynomial.X * (Polynomial.X ^ n /ₘ c)) := by
-        linear_combination (-Polynomial.X : (MvPolynomial σ ℤ)[X]) * hDivEq2
+        linear_combination (-Polynomial.X : (MvPolynomial σ ℤ)[X]) * hModAddDiv
       rw [hx, Polynomial.add_modByMonic,
         (Polynomial.modByMonic_eq_zero_iff_dvd hc).2 (dvd_mul_right _ _), add_zero]
     have hxc : ∀ k, ((Polynomial.X * r).coeff k).totalDegree ≤ n * D' := by
       intro k
       rcases k with _ | k
       · simp
-      · rw [Polynomial.coeff_X_mul]; exact hInduction k
+      · rw [Polynomial.coeff_X_mul]; exact hDegLt k
     have hxs : polyCoeffAbsSum (Polynomial.X * r) ≤ (B' + 1) ^ n := by
       refine (polyCoeffAbsSum_mul_le _ _).trans ?_
       have := (X (σ := σ)).2.2
       calc polyCoeffAbsSum Polynomial.X * polyCoeffAbsSum r ≤ 1 * polyCoeffAbsSum r := Nat.mul_le_mul_right _ this
-        _ ≤ (B' + 1) ^ n := by rw [one_mul]; exact hInductionStep4
+        _ ≤ (B' + 1) ^ n := by rw [one_mul]; exact hModEq
     have hq := modByMonic_eq_of_natDegree_le hc hxr
     set q := Polynomial.X * r
     set a := q.coeff c.natDegree
     have ha : coeffNorm10 a ≤ (B' + 1) ^ n := (coeffAbsSum_coeff_le q _).trans hxs
     refine ⟨hIndexWeightEq _, fun k => ?_, ?_⟩
-    · rw [hStep17, hq, Polynomial.coeff_sub, Polynomial.coeff_C_mul]
+    · rw [hModSucc, hq, Polynomial.coeff_sub, Polynomial.coeff_C_mul]
       refine (MvPolynomial.totalDegree_sub _ _).trans (max_le ?_ ?_)
       · exact (hxc k).trans (Nat.mul_le_mul_right _ (Nat.le_succ n))
       · refine (MvPolynomial.totalDegree_mul _ _).trans ?_
         have h1 := hcs.2.1 k
         have h2 : a.totalDegree ≤ n * D' := hxc _
         rw [Nat.succ_mul]; omega
-    · rw [hStep17, hq]
+    · rw [hModSucc, hq]
       refine (polyCoeffAbsSum_add_le _ _).trans ?_
       rw [sub_eq_add_neg] at *
       rw [polyCoeffAbsSum_neg]
-      have hCSpec : polyCoeffAbsSum (Polynomial.C a) ≤ coeffNorm10 a :=
+      have hDegC : polyCoeffAbsSum (Polynomial.C a) ≤ coeffNorm10 a :=
         (C (σ := σ) (D := a.totalDegree) ⟨le_rfl, le_rfl⟩).2.2
       have hmul := (polyCoeffAbsSum_mul_le (Polynomial.C a) c).trans
-        (Nat.mul_le_mul (hCSpec.trans ha) hcs.2.2)
+        (Nat.mul_le_mul (hDegC.trans ha) hcs.2.2)
       calc polyCoeffAbsSum q + polyCoeffAbsSum (Polynomial.C a * c)
           ≤ (B' + 1) ^ n + (B' + 1) ^ n * B' := Nat.add_le_add hxs hmul
         _ = (B' + 1) ^ (n + 1) := by ring

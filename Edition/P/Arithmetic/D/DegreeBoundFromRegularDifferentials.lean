@@ -9,7 +9,7 @@ public import P.Arithmetic.P.PlaneModelReductionChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace ModelDegreeBoundFromDifferentials
 
 open Polynomial IntermediateField ArithmeticResults.Curves2
@@ -74,9 +74,9 @@ theorem basis_mem_of_parameter_mem (𝓑 : IntegralBasisData k K) (O : Valuation
 
 theorem scaled_basis_mem_of_parameter_not_mem (𝓑 : IntegralBasisData k K) (O : ValuationSubring K) (hk : ∀ c : k, algebraMap k K c ∈ O)
     (ht : 𝓑.t ∉ O) (l : Fin (𝓑.m + 1)) : 𝓑.ω l * 𝓑.t⁻¹ ^ 𝓑.d l ∈ O := by
-  have hPos12 : 𝓑.t ≠ 0 := fun h => ht (h ▸ O.zero_mem)
+  have htNeZero14 : 𝓑.t ≠ 0 := fun h => ht (h ▸ O.zero_mem)
   have hu : 𝓑.t⁻¹ ∈ O := (O.mem_or_inv_mem 𝓑.t).resolve_left ht
-  have htu : 𝓑.t * 𝓑.t⁻¹ = 1 := mul_inv_cancel₀ hPos12
+  have htu : 𝓑.t * 𝓑.t⁻¹ = 1 := mul_inv_cancel₀ htNeZero14
   refine mem_of_square_expansions O (fun l => 𝓑.ω l * 𝓑.t⁻¹ ^ 𝓑.d l)
     (fun l a => aeval 𝓑.t (𝓑.table l l a) * 𝓑.t⁻¹ ^ (𝓑.d l + 𝓑.d l - 𝓑.d a)) (fun l => ?_) (fun l a => ?_) l
   · calc 𝓑.ω l * 𝓑.t⁻¹ ^ 𝓑.d l * (𝓑.ω l * 𝓑.t⁻¹ ^ 𝓑.d l)
@@ -86,13 +86,13 @@ theorem scaled_basis_mem_of_parameter_not_mem (𝓑 : IntegralBasisData k K) (O 
         refine Finset.sum_congr rfl fun a _ => ?_
         by_cases h0 : 𝓑.table l l a = 0
         · simp [h0]
-        · have hle := 𝓑.tableBound l l a h0
+        · have hle := 𝓑.tableIntegral l l a h0
           obtain ⟨e, he⟩ : ∃ e, 𝓑.d l + 𝓑.d l = e + 𝓑.d a := ⟨_, (Nat.sub_add_cancel (by omega)).symm⟩
           rw [he, Nat.add_sub_cancel, pow_add]
           ring
   · by_cases h0 : 𝓑.table l l a = 0
     · simp [h0]
-    · have hle := 𝓑.tableBound l l a h0
+    · have hle := 𝓑.tableIntegral l l a h0
       exact aeval_mul_inv_pow_mem O hk htu hu _ (by omega)
 
 theorem regular_basis_mul_of_degree_le_one (𝓑 : IntegralBasisData k K) {s : K} (hs : ArithmeticResults.Curves2.IsRegularDifferentialCoeff k 𝓑.t s)
@@ -103,7 +103,7 @@ theorem regular_basis_mul_of_degree_le_one (𝓑 : IntegralBasisData k K) {s : K
   by_cases ht : 𝓑.t ∈ O
   · rw [mul_smul]
     exact smul_mem_local_differential_span O (basis_mem_of_parameter_mem 𝓑 O hk ht l) (hs O hk)
-  · have hPos12 : 𝓑.t ≠ 0 := fun h => ht (h ▸ O.zero_mem)
+  · have htNeZero14 : 𝓑.t ≠ 0 := fun h => ht (h ▸ O.zero_mem)
     have h := scaled_basis_mem_of_parameter_not_mem 𝓑 O hk ht l
     have hmem : 𝓑.ω l * 𝓑.t⁻¹ ∈ O := by
       rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hl with h0 | h1
@@ -132,7 +132,7 @@ theorem linear_independent_one_gen {t : K} (ht : Transcendental k t) :
 
 theorem linear_independent_degree_one_family (𝓑 : IntegralBasisData k K) {s : K} (hs0 : s ≠ 0) :
     LinearIndependent k (Sum.elim ![s, 𝓑.t * s] fun l : {l // 𝓑.d l = 1} => 𝓑.ω l.1 * s) := by
-  have hProdBound := linearIndependent_smul (R := k) (S := k⟮𝓑.t⟯) (A := K) (linear_independent_one_gen (k := k) 𝓑.transcendental)
+  have hLinIndep := linearIndependent_smul (R := k) (S := k⟮𝓑.t⟯) (A := K) (linear_independent_one_gen (k := k) 𝓑.transcendental)
     (𝓑.ω.linearIndependent)
   let e : Fin 2 ⊕ {l // 𝓑.d l = 1} → Fin 2 × Fin (𝓑.m + 1) := Sum.elim (fun i => (i, 0)) fun l => (0, l.1)
   have he : Function.Injective e := by
@@ -145,7 +145,7 @@ theorem linear_independent_degree_one_family (𝓑 : IntegralBasisData k K) {s :
       exact absurd hl (by norm_num)
     · obtain ⟨-, rfl⟩ := h
       rfl
-  have hmul := (hProdBound.comp e he).map' (LinearMap.mulRight k s)
+  have hmul := (hLinIndep.comp e he).map' (LinearMap.mulRight k s)
     (LinearMap.ker_eq_bot.2 (mul_left_injective₀ hs0))
   convert hmul using 1
   funext i
@@ -177,9 +177,9 @@ end ModelDegreeBoundFromDifferentials
 open ModelDegreeBoundFromDifferentials IntermediateField in
 theorem modelDegreeBound : ModelDegreeBoundFromDifferentials := by
   intro hSE hFAux k K _ _ _ _ hK t s ht hs0 hs htSpec
-  obtain ⟨𝓑, rfl, hOff2⟩ := hSE k K hK t ht
+  obtain ⟨𝓑, rfl, hHomog⟩ := hSE k K hK t ht
   obtain ⟨hli, hSpan, -, hg, -⟩ := hFAux k K 𝓑
-  have hg := hg hOff2
+  have hg := hg hHomog
   have hfin : Module.finrank k⟮𝓑.t⟯ K = 𝓑.m + 1 := by rw [Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
   have hcard : Fintype.card 𝓑.Index2 = ∑ l, (𝓑.d l - 1) := by simp [ArithmeticResults.Curves2.IntegralBasisData.Index2, Fintype.card_sigma]
   have hreg : ∀ i, ArithmeticResults.Curves2.IsRegularDifferentialCoeff k 𝓑.t
@@ -201,4 +201,4 @@ theorem modelDegreeBound : ModelDegreeBoundFromDifferentials := by
   have h3 := basis_card_eq_degree_partition 𝓑
   omega
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

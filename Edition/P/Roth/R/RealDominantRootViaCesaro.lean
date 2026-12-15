@@ -54,34 +54,34 @@ theorem tendsto_eval_div_pow_coeff {P : ℂ[X]} {e : ℕ} (h : P.natDegree ≤ e
   have hsum : Tendsto (fun m : ℕ => ∑ j ∈ range (e + 1), P.coeff j * ((m : ℂ)⁻¹) ^ (e - j))
       atTop (𝓝 (∑ j ∈ range (e + 1), P.coeff j * (0 : ℂ) ^ (e - j))) :=
     tendsto_finsetSum _ fun j _ => (tendsto_inv_atTop_nhds_zero_nat.pow _).const_mul _
-  have hVal2 : ∑ j ∈ range (e + 1), P.coeff j * (0 : ℂ) ^ (e - j) = P.coeff e := by
+  have hSumEq60 : ∑ j ∈ range (e + 1), P.coeff j * (0 : ℂ) ^ (e - j) = P.coeff e := by
     rw [Finset.sum_eq_single e]
     · simp
-    · intro j hj hNonzero
+    · intro j hj hTerm
       have : e - j ≠ 0 := by have := Finset.mem_range.mp hj; omega
       simp [zero_pow this]
     · intro he
       exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self e)) he
-  rw [hVal2] at hsum
+  rw [hSumEq60] at hsum
   refine hsum.congr' ?_
   filter_upwards [eventually_ne_atTop 0] with m hm
   have hm' : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm
   rw [eval_eq_sum_range' (Nat.lt_succ_of_le h), Finset.sum_div]
   refine Finset.sum_congr rfl fun j hj => ?_
-  have hjProp : j ≤ e := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  have hjLe : j ≤ e := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   have hsplit : (m : ℂ) ^ e = (m : ℂ) ^ j * (m : ℂ) ^ (e - j) := by
-    rw [← pow_add, Nat.add_sub_cancel' hjProp]
+    rw [← pow_add, Nat.add_sub_cancel' hjLe]
   rw [inv_pow, mul_div_assoc, hsplit, div_mul_eq_div_div, div_self (pow_ne_zero _ hm'), one_div]
 
 theorem tendsto_eval_mul_pow_div_zero {P : ℂ[X]} {z : ℂ} (hz : ‖z‖ < 1) (e : ℕ) :
     Tendsto (fun m : ℕ => P.eval (m : ℂ) * z ^ m / (m : ℂ) ^ e) atTop (𝓝 0) := by
   have h1 : Tendsto (fun m : ℕ => P.eval (m : ℂ) * z ^ m) atTop (𝓝 0) := by
-    have hExp : ∀ m : ℕ, P.eval (m : ℂ) * z ^ m =
+    have hEvalExpand : ∀ m : ℕ, P.eval (m : ℂ) * z ^ m =
         ∑ j ∈ range (P.natDegree + 1), P.coeff j * ((m : ℂ) ^ j * z ^ m) := by
       intro m
       rw [eval_eq_sum_range, Finset.sum_mul]
       exact Finset.sum_congr rfl fun j _ => by ring
-    simp_rw [hExp]
+    simp_rw [hEvalExpand]
     rw [show (0 : ℂ) = ∑ j ∈ range (P.natDegree + 1), P.coeff j * 0 by simp]
     refine tendsto_finsetSum _ fun j _ => Tendsto.const_mul _ ?_
     rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -97,20 +97,20 @@ theorem tendsto_eval_mul_pow_div_zero {P : ℂ[X]} {z : ℂ} (hz : ‖z‖ < 1) 
 
 theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
     (hinj : Function.Injective β) (hβ : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0)
-    (hNormProd : ∀ m : ℕ, (exponentialPolynomialValue β Q m).im = 0) (hs : 0 < s) (hNoNegativeLead : ¬IsOscillatingClass2 β Q) :
+    (hImZero4 : ∀ m : ℕ, (exponentialPolynomialValue β Q m).im = 0) (hs : 0 < s) (hNotOsc : ¬IsOscillatingClass2 β Q) :
     ∃ i, β i = (dominantModulus2 β : ℂ) ∧ (Q i).natDegree = maximalDominantDegree β Q := by
   obtain ⟨ρ, hRhoDef⟩ : ∃ ρ, dominantModulus2 β = ρ := ⟨_, rfl⟩
-  obtain ⟨e, heDef⟩ : ∃ e, maximalDominantDegree β Q = e := ⟨_, rfl⟩
-  rw [hRhoDef, heDef]
+  obtain ⟨e, hEDef⟩ : ∃ e, maximalDominantDegree β Q = e := ⟨_, rfl⟩
+  rw [hRhoDef, hEDef]
   have hle : ∀ i, ‖β i‖ ≤ ρ := fun i => by
     rw [← hRhoDef, dominantModulus2]
     have := Finset.le_sup (f := fun i => ‖β i‖₊) (Finset.mem_univ i)
     calc ‖β i‖ = ((‖β i‖₊ : NNReal) : ℝ) := (coe_nnnorm _).symm
       _ ≤ _ := NNReal.coe_le_coe.mpr this
-  obtain ⟨i0, -, hiBound3⟩ := Finset.exists_mem_eq_sup Finset.univ
+  obtain ⟨i0, -, hSup⟩ := Finset.exists_mem_eq_sup Finset.univ
     (Finset.univ_nonempty_iff.mpr ⟨⟨0, hs⟩⟩) fun i => ‖β i‖₊
   have hNormBeta : ‖β i0‖ = ρ := by
-    rw [← hRhoDef, dominantModulus2, hiBound3, coe_nnnorm]
+    rw [← hRhoDef, dominantModulus2, hSup, coe_nnnorm]
   have hρ : 0 < ρ := hNormBeta ▸ norm_pos_iff.mpr (hβ i0)
   have hRhoNe : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ.ne'
   have hD : maximalModulusIndices β = Finset.univ.filter fun i => ‖β i‖ = ρ := by
@@ -118,40 +118,40 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
   have hmem : ∀ i, i ∈ maximalModulusIndices β ↔ ‖β i‖ = ρ := fun i => by
     rw [hD, Finset.mem_filter]
     exact and_iff_right (Finset.mem_univ i)
-  obtain ⟨hInvJNonneg, hjDominant, hj0⟩ := Finset.exists_mem_eq_sup (maximalModulusIndices β)
+  obtain ⟨jMax, hjMem, hj0⟩ := Finset.exists_mem_eq_sup (maximalModulusIndices β)
     ⟨i0, (hmem i0).mpr hNormBeta⟩ fun i => (Q i).natDegree
-  have he0 : (Q hInvJNonneg).natDegree = e := by
-    rw [← hj0, ← heDef, maximalDominantDegree]
-  have hdeg : ∀ i ∈ maximalModulusIndices β, (Q i).natDegree ≤ e := fun i hi => by
-    rw [← heDef, maximalDominantDegree]
+  have he0 : (Q jMax).natDegree = e := by
+    rw [← hj0, ← hEDef, maximalDominantDegree]
+  have hDegLe : ∀ i ∈ maximalModulusIndices β, (Q i).natDegree ≤ e := fun i hi => by
+    rw [← hEDef, maximalDominantDegree]
     exact Finset.le_sup (f := fun i => (Q i).natDegree) hi
   obtain ⟨ω, hω⟩ : ∃ ω : Fin s → ℂ, ∀ i, ω i = β i / ρ := ⟨_, fun _ => rfl⟩
   obtain ⟨c, hc⟩ : ∃ c : Fin s → ℂ, ∀ i, c i = (Q i).coeff e := ⟨_, fun _ => rfl⟩
-  obtain ⟨S, hS4⟩ : ∃ S : ℕ → ℂ, ∀ m, S m = ∑ i ∈ maximalModulusIndices β, c i * ω i ^ m :=
+  obtain ⟨S, hSDef⟩ : ∃ S : ℕ → ℂ, ∀ m, S m = ∑ i ∈ maximalModulusIndices β, c i * ω i ^ m :=
     ⟨_, fun _ => rfl⟩
-  have hNormOmega : ∀ i, ‖ω i‖ = ‖β i‖ / ρ := fun i => by
+  have hOmegaNorm : ∀ i, ‖ω i‖ = ‖β i‖ / ρ := fun i => by
     rw [hω, norm_div, Complex.norm_real, Real.norm_of_nonneg hρ.le]
-  have hOmega3 : ∀ i ∈ maximalModulusIndices β, ‖ω i‖ = 1 := fun i hi => by
-    rw [hNormOmega, (hmem i).mp hi, div_self hρ.ne']
-  have hOmega8 : ∀ i ∉ maximalModulusIndices β, ‖ω i‖ < 1 := fun i hi => by
-    rw [hNormOmega, div_lt_one hρ]
+  have hNormOne : ∀ i ∈ maximalModulusIndices β, ‖ω i‖ = 1 := fun i hi => by
+    rw [hOmegaNorm, (hmem i).mp hi, div_self hρ.ne']
+  have hNormLt : ∀ i ∉ maximalModulusIndices β, ‖ω i‖ < 1 := fun i hi => by
+    rw [hOmegaNorm, div_lt_one hρ]
     exact lt_of_le_of_ne (hle i) fun h => hi ((hmem i).mpr h)
-  have hBetaPow : ∀ i m, β i ^ m = (ρ : ℂ) ^ m * ω i ^ m := fun i m => by
+  have hPowSplit : ∀ i m, β i ^ m = (ρ : ℂ) ^ m * ω i ^ m := fun i m => by
     rw [← mul_pow, hω]
     congr 1
     field_simp
   have hS : ∀ m : ℕ, dominantLead2 β Q m = ρ ^ m * (S m).re := by
     intro m
     have h : ∑ i ∈ maximalModulusIndices β, (Q i).coeff e * β i ^ m = ((ρ ^ m : ℝ) : ℂ) * S m := by
-      rw [hS4, Finset.mul_sum]
+      rw [hSDef, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hBetaPow, hc]
+      rw [hPowSplit, hc]
       push_cast
       ring
-    rw [dominantLead2, heDef, h, Complex.re_ofReal_mul]
-  have hTailBound : ∀ m : ℕ, 0 ≤ (S m).re := by
+    rw [dominantLead2, hEDef, h, Complex.re_ofReal_mul]
+  have hReNonneg : ∀ m : ℕ, 0 ≤ (S m).re := by
     intro m
-    have h0 : 0 ≤ dominantLead2 β Q m := not_lt.mp fun h => hNoNegativeLead ⟨m, h⟩
+    have h0 : 0 ≤ dominantLead2 β Q m := not_lt.mp fun h => hNotOsc ⟨m, h⟩
     rw [hS] at h0
     exact (mul_nonneg_iff_of_pos_left (pow_pos hρ m)).mp h0
   have hSumImZero : ∀ m : ℕ, (∑ i, (Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e).im = 0 := by
@@ -160,34 +160,34 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
         exponentialPolynomialValue β Q m / (((m : ℝ) ^ e * ρ ^ m : ℝ) : ℂ) := by
       rw [exponentialPolynomialValue, Finset.sum_div]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hBetaPow, show (Q i).eval (m : ℂ) * ((ρ : ℂ) ^ m * ω i ^ m) =
+      rw [hPowSplit, show (Q i).eval (m : ℂ) * ((ρ : ℂ) ^ m * ω i ^ m) =
         (Q i).eval (m : ℂ) * ω i ^ m * (ρ : ℂ) ^ m by ring]
       push_cast
       rw [mul_div_mul_right _ _ (pow_ne_zero m hRhoNe)]
-    rw [h, Complex.div_ofReal_im, hNormProd m, zero_div]
+    rw [h, Complex.div_ofReal_im, hImZero4 m, zero_div]
   have hdiff : Tendsto (fun m : ℕ => ∑ i, ((Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e -
       if i ∈ maximalModulusIndices β then c i * ω i ^ m else 0)) atTop (𝓝 0) := by
     rw [show (0 : ℂ) = ∑ _i : Fin s, (0 : ℂ) by simp]
     refine tendsto_finsetSum _ fun i _ => ?_
     split_ifs with hi
-    · have h1 := (tendsto_eval_div_pow_coeff (hdeg i hi)).sub_const (c i)
+    · have h1 := (tendsto_eval_div_pow_coeff (hDegLe i hi)).sub_const (c i)
       rw [← hc, sub_self] at h1
       rw [tendsto_zero_iff_norm_tendsto_zero] at h1 ⊢
       refine h1.congr fun m => ?_
       rw [show (Q i).eval (m : ℂ) * ω i ^ m / (m : ℂ) ^ e - c i * ω i ^ m =
         ((Q i).eval (m : ℂ) / (m : ℂ) ^ e - c i) * ω i ^ m by ring, norm_mul, norm_pow,
-        hOmega3 i hi, one_pow, mul_one]
-    · simpa using tendsto_eval_mul_pow_div_zero (P := Q i) (hOmega8 i hi) e
-  have hMapAux4 : Tendsto (fun m : ℕ => (S m).im) atTop (𝓝 0) := by
+        hNormOne i hi, one_pow, mul_one]
+    · simpa using tendsto_eval_mul_pow_div_zero (P := Q i) (hNormLt i hi) e
+  have hImTendsto : Tendsto (fun m : ℕ => (S m).im) atTop (𝓝 0) := by
     have h := ((Complex.continuous_im.tendsto 0).comp hdiff).neg
     rw [Complex.zero_im, neg_zero] at h
     refine h.congr fun m => ?_
     rw [Function.comp_apply, Finset.sum_sub_distrib, Complex.sub_im, hSumImZero m, zero_sub,
-      neg_neg, Finset.sum_ite_mem, Finset.univ_inter, hS4]
+      neg_neg, Finset.sum_ite_mem, Finset.univ_inter, hSDef]
   have key : ∃ i, β i = (ρ : ℂ) ∧ c i ≠ 0 := by
     by_contra hno
     have hA : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ • ∑ m ∈ range M, S m) atTop (𝓝 0) := by
-      have h := cesaro_sum_unit_pows_tendsto (maximalModulusIndices β) c ω hOmega3
+      have h := cesaro_sum_unit_pows_tendsto (maximalModulusIndices β) c ω hNormOne
       have hz : ∑ i ∈ maximalModulusIndices β, (if ω i = 1 then c i else 0) = 0 := by
         refine Finset.sum_eq_zero fun i _ => ?_
         split_ifs with h1
@@ -195,7 +195,7 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
           exact by_contra fun hci => hno ⟨i, h1, hci⟩
         · rfl
       rw [hz] at h
-      simp_rw [hS4]
+      simp_rw [hSDef]
       exact h
     have hB : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ * ∑ m ∈ range M, (S m).re) atTop (𝓝 0) := by
       have h := (Complex.continuous_re.tendsto 0).comp hA
@@ -203,7 +203,7 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
       refine h.congr fun M => ?_
       rw [Function.comp_apply, Complex.real_smul, Complex.re_ofReal_mul, Complex.re_sum]
     have hC : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ * ∑ m ∈ range M, |(S m).im|) atTop (𝓝 0) := by
-      have h := hMapAux4.abs.cesaro
+      have h := hImTendsto.abs.cesaro
       rwa [abs_zero] at h
     have hN : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ * ∑ m ∈ range M, ‖S m‖) atTop (𝓝 0) := by
       refine squeeze_zero (g := fun M : ℕ => (M : ℝ)⁻¹ * ∑ m ∈ range M, (S m).re +
@@ -213,17 +213,17 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
       rw [← mul_add, ← Finset.sum_add_distrib]
       gcongr with m
       calc ‖S m‖ ≤ |(S m).re| + |(S m).im| := Complex.norm_le_abs_re_add_abs_im _
-        _ = (S m).re + |(S m).im| := by rw [abs_of_nonneg (hTailBound m)]
-    have hZeroTerm : ∀ j ∈ maximalModulusIndices β, c j = 0 := by
+        _ = (S m).re + |(S m).im| := by rw [abs_of_nonneg (hReNonneg m)]
+    have hCoeffZero : ∀ j ∈ maximalModulusIndices β, c j = 0 := by
       intro j hj
       have hOmegaNe : ω j ≠ 0 := by
         intro h
-        have h1 := hOmega3 j hj
+        have h1 := hNormOne j hj
         rw [h, norm_zero] at h1
         exact zero_ne_one h1
       have hlim := cesaro_sum_unit_pows_tendsto (maximalModulusIndices β) c (fun i => ω i * (ω j)⁻¹)
-        (fun i hi => by rw [norm_mul, norm_inv, hOmega3 i hi, hOmega3 j hj, inv_one, mul_one])
-      have hVal2 : ∑ i ∈ maximalModulusIndices β, (if ω i * (ω j)⁻¹ = 1 then c i else 0) = c j := by
+        (fun i hi => by rw [norm_mul, norm_inv, hNormOne i hi, hNormOne j hj, inv_one, mul_one])
+      have hSumEq60 : ∑ i ∈ maximalModulusIndices β, (if ω i * (ω j)⁻¹ = 1 then c i else 0) = c j := by
         rw [Finset.sum_eq_single j]
         · simp [mul_inv_cancel₀ hOmegaNe]
         · intro i _ hij
@@ -235,33 +235,33 @@ theorem real_dominant_root_of_real_sum {s : ℕ} {β : Fin s → ℂ} {Q : Fin s
           rwa [hω, hω, div_left_inj' hRhoNe] at h2
         · intro h
           exact absurd hj h
-      rw [hVal2] at hlim
-      have hTendstoZero2 : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ • ∑ m ∈ range M,
+      rw [hSumEq60] at hlim
+      have hAvgTendsto : Tendsto (fun M : ℕ => (M : ℝ)⁻¹ • ∑ m ∈ range M,
           ∑ i ∈ maximalModulusIndices β, c i * (ω i * (ω j)⁻¹) ^ m) atTop (𝓝 0) := by
         refine squeeze_zero_norm (fun M => ?_) hN
         rw [norm_smul, Real.norm_eq_abs, abs_inv, Nat.abs_cast]
         gcongr
         refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun m _ => ?_))
         have h : ∑ i ∈ maximalModulusIndices β, c i * (ω i * (ω j)⁻¹) ^ m = S m * ((ω j)⁻¹) ^ m := by
-          rw [hS4, Finset.sum_mul]
+          rw [hSDef, Finset.sum_mul]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [mul_pow]
           ring
-        rw [h, norm_mul, norm_pow, norm_inv, hOmega3 j hj, inv_one, one_pow, mul_one]
-      exact tendsto_nhds_unique hlim hTendstoZero2
-    have h := hZeroTerm hInvJNonneg hjDominant
+        rw [h, norm_mul, norm_pow, norm_inv, hNormOne j hj, inv_one, one_pow, mul_one]
+      exact tendsto_nhds_unique hlim hAvgTendsto
+    have h := hCoeffZero jMax hjMem
     rw [hc, ← he0] at h
-    exact hQ hInvJNonneg (Polynomial.leadingCoeff_eq_zero.mp h)
+    exact hQ jMax (Polynomial.leadingCoeff_eq_zero.mp h)
   obtain ⟨i, hiMem, hci⟩ := key
-  refine ⟨i, hiMem, le_antisymm (hdeg i ((hmem i).mpr ?_)) ?_⟩
+  refine ⟨i, hiMem, le_antisymm (hDegLe i ((hmem i).mpr ?_)) ?_⟩
   · rw [hiMem, Complex.norm_real, Real.norm_of_nonneg hρ.le]
   · rw [hc] at hci
     exact le_natDegree_of_ne_zero hci
 
 theorem real_dominant_root_exists_holds : RealDominantRootExists := by
-  intro k H a u _ r _ s β Q hEvalEq6 hs hNoNegativeLead
-  obtain ⟨hinj, hβ, hQ, hu⟩ := hEvalEq6
-  refine real_dominant_root_of_real_sum hinj hβ hQ (fun m => ?_) hs hNoNegativeLead
+  intro k H a u _ r _ s β Q hSpec hs hNotOsc
+  obtain ⟨hinj, hβ, hQ, hu⟩ := hSpec
+  refine real_dominant_root_of_real_sum hinj hβ hQ (fun m => ?_) hs hNotOsc
   rw [← hu m, Complex.intCast_im]
 
 end ArithmeticCore.Roth2.Positivity2

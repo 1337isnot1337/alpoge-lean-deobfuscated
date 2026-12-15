@@ -29,7 +29,7 @@ theorem combined_progression_bound_mono {c c' : ℕ} {g g' : ℕ → ℕ} (hc : 
     combinedProgressionBound c g ≤ combinedProgressionBound c' g' := by
   unfold combinedProgressionBound
   have hL : combinedKBound c ≤ combinedKBound c' := monotone_combinedKBound hc
-  have hLBound2 : 1 ≤ combinedKBound c := one_le_progression_length_bound c
+  have hOneLeCombinedBound : 1 ≤ combinedKBound c := one_le_progression_length_bound c
   have hS : ∑ k ∈ Finset.range (combinedKBound c), fixedLengthProgressionBound k (g k) ≤
       ∑ k ∈ Finset.range (combinedKBound c'), fixedLengthProgressionBound k (g' k) :=
     (Finset.sum_le_sum fun k _ => fixed_length_bound_monotone k (hg k)).trans
@@ -56,7 +56,7 @@ theorem combined_progression_bound_computable {α : Type} [Primcodable α] {c : 
     (hc : Computable c) (hg : Computable₂ g) : Computable fun x => combinedProgressionBound (c x) (g x) := by
   have hAddComp : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
   have hmul : Computable₂ ((· * ·) : ℕ → ℕ → ℕ) := Primrec.nat_mul.to_comp
-  have hPowBound8 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
+  have hPowComp2 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
   have hL : Computable fun x => combinedKBound (c x) := primrec_combinedKBound.to_comp.comp hc
   have hB : Computable₂ fun (x : α) (p : ℕ × ℕ) => p.2 + fixedLengthProgressionBound p.1 (g x p.1) :=
     hAddComp.comp (Computable.snd.comp Computable.snd)
@@ -67,7 +67,7 @@ theorem combined_progression_bound_computable {α : Type} [Primcodable α] {c : 
     refine (Computable.nat_rec hL (Computable.const 0) hB).of_eq fun x => ?_
     rw [sum_range_eq_nat_rec]
   unfold combinedProgressionBound
-  exact hAddComp.comp (hAddComp.comp (hPowBound8.comp (hmul.comp hL hS) hL) hL) hS
+  exact hAddComp.comp (hAddComp.comp (hPowComp2.comp (hmul.comp hL hS) hL) hL) hS
 
 private lemma progression_product_le_pow (n d k : ℕ) : progressionProduct n d k ≤ (k * max n d) ^ k := by
   unfold progressionProduct
@@ -95,7 +95,7 @@ theorem progression_power_parameters_le {K : ℕ → ℕ → ℕ → ℕ} (hK : 
     n ≤ progressionPowerBound K ∧ d ≤ progressionPowerBound K ∧ k ≤ progressionPowerBound K ∧ y ≤ progressionPowerBound K ∧
       l ≤ progressionPowerBound K := by
   have hk : k < combinedKBound (K 30 (600 ^ 30) 1) := k_lt_combinedKBound hK h
-  obtain ⟨hnB, hBBound2⟩ := progression_start_and_step_le hK h hkLeLam
+  obtain ⟨hnB, hBoundAux⟩ := progression_start_and_step_le hK h hkLeLam
   unfold progressionPowerBound combinedProgressionBound
   set k₀ := combinedKBound (K 30 (600 ^ 30) 1)
   set D := ∑ j ∈ Finset.range k₀, fixedLengthProgressionBound j (K j (j ^ j) 3)
@@ -104,22 +104,22 @@ theorem progression_power_parameters_le {K : ℕ → ℕ → ℕ → ℕ} (hK : 
     Finset.single_le_sum (f := fun j => fixedLengthProgressionBound j (K j (j ^ j) 3)) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.mpr hk)
   have hn : n ≤ D := hnB.trans hBD
-  have hd : d ≤ D := hBBound2.trans hBD
-  obtain ⟨hnNonneg, hdNonneg, -, hl, hy⟩ := h
-  have hLowerBound : l ≠ 0 := by omega
-  have hkBound6 : 2 ≤ k := by rcases hkLeLam with h5 | ⟨h4, -⟩ <;> omega
+  have hd : d ≤ D := hBoundAux.trans hBD
+  obtain ⟨hnPos, hdPos, -, hl, hy⟩ := h
+  have hLNeZero : l ≠ 0 := by omega
+  have hkGeTwo : 2 ≤ k := by rcases hkLeLam with h5 | ⟨h4, -⟩ <;> omega
   have hP : y ^ l ≤ X := by
     rw [← hy]
     calc progressionProduct n d k ≤ (k * max n d) ^ k := progression_product_le_pow n d k
       _ ≤ (k₀ * D) ^ k := Nat.pow_le_pow_left (Nat.mul_le_mul hk.le (max_le hn hd)) k
       _ ≤ (k₀ * D) ^ k₀ := Nat.pow_le_pow_right (Nat.mul_pos (by omega) (by omega)) hk.le
-  have hFixTwoP : 2 ≤ y ^ l := hy ▸ two_le_progression_product hnNonneg hdNonneg hkBound6
-  have hTwo2 : 2 ≤ y := by
+  have hPowGeTwo : 2 ≤ y ^ l := hy ▸ two_le_progression_product hnPos hdPos hkGeTwo
+  have hyGeTwo : 2 ≤ y := by
     rcases Nat.lt_or_ge y 2 with h | h
-    · interval_cases y <;> simp [zero_pow hLowerBound] at hFixTwoP
+    · interval_cases y <;> simp [zero_pow hLNeZero] at hPowGeTwo
     · exact h
-  have hKey3 : y ≤ X := (Nat.le_self_pow hLowerBound y).trans hP
-  have hLogX2 : l ≤ X := (Nat.lt_two_pow_self).le.trans ((Nat.pow_le_pow_left hTwo2 l).trans hP)
+  have hyLeX : y ≤ X := (Nat.le_self_pow hLNeZero y).trans hP
+  have hlLeX : l ≤ X := (Nat.lt_two_pow_self).le.trans ((Nat.pow_le_pow_left hyGeTwo l).trans hP)
   omega
 
 theorem finite_progression_powers_of_bound {K : ℕ → ℕ → ℕ → ℕ} (hK : HomogeneousRadicalBound K) :
@@ -136,12 +136,12 @@ theorem finite_progression_powers_of_bound {K : ℕ → ℕ → ℕ → ℕ} (hK
 theorem progression_power_bound_computable {α : Type} [Primcodable α] {K : α → ℕ → ℕ → ℕ → ℕ}
     (hK : Computable fun p : α × ℕ × ℕ × ℕ => K p.1 p.2.1 p.2.2.1 p.2.2.2) :
     Computable fun x => progressionPowerBound (K x) := by
-  have hPowBound8 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
+  have hPowComp2 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
   have hc : Computable fun x => K x 30 (600 ^ 30) 1 :=
     hK.comp (Computable.pair Computable.id (Computable.const ((30, 600 ^ 30, 1) : ℕ × ℕ × ℕ)))
   have hg : Computable₂ fun (x : α) (k : ℕ) => K x k (k ^ k) 3 :=
     hK.comp (Computable.pair Computable.fst (Computable.pair Computable.snd
-      (Computable.pair (hPowBound8.comp Computable.snd Computable.snd) (Computable.const 3))))
+      (Computable.pair (hPowComp2.comp Computable.snd Computable.snd) (Computable.const 3))))
   exact combined_progression_bound_computable hc hg
 
 theorem finite_progression_powers_of_radical (hF : BinaryFormRadicalLowerBound) :

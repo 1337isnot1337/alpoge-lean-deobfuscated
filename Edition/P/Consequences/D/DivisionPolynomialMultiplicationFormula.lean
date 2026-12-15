@@ -47,7 +47,7 @@ private lemma x_rep_some {W : WeierstrassCurve K} {x y : K} (h : W.toAffine.Nons
 private lemma multiple_formula_succ {W : WeierstrassCurve K} {x y : K}
     (h : W.toAffine.Nonsingular x y) (w : ℤ → K) (β γ : K)
     (hβ : β ≠ 0) (hBetaSq2 : β ^ 2 = 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆)
-    (hWidthBound : w 1 = 1) (two_mul_dist_le_of_geodesics : w 2 = β) (hMul7 : w 3 = γ)
+    (hOne15 : w 1 = 1) (hTwo6 : w 2 = β) (hThree3 : w 3 = γ)
     (hUniversalSpec : ∀ m, w (m + 2) * w (m - 2) = β ^ 2 * w (m + 1) * w (m - 1) - γ * w m ^ 2)
     (cons : ∀ m, w (m + 2) * w (m - 1) ^ 2 + w (m - 2) * w (m + 1) ^ 2 =
       (6 * x ^ 2 + W.b₂ * x + W.b₄) * w (m + 1) * w m * w (m - 1) - β ^ 2 * w m ^ 3)
@@ -60,18 +60,18 @@ private lemma multiple_formula_succ {W : WeierstrassCurve K} {x y : K}
   have hsucc : ∀ m : ℤ, (m + 1) • P = m • P + P := fun m => by rw [add_zsmul, one_zsmul]
   have hpred : ∀ m : ℤ, (m - 1) • P = m • P - P := fun m => by
     rw [sub_zsmul, one_zsmul, sub_eq_add_neg]
-  have hFixTwoP : (2 : ℤ) • P = P + P := two_zsmul P
+  have hTwoSmul : (2 : ℤ) • P = P + P := two_zsmul P
   have c2 := ih 2 (by norm_num) hn
-  have hP4 : P + P ≠ 0 := by
-    rw [← hFixTwoP]
-    exact fun h0 => hβ (by rw [← two_mul_dist_le_of_geodesics]; exact c2.1.mp h0)
+  have hDoubleNe3 : P + P ≠ 0 := by
+    rw [← hTwoSmul]
+    exact fun h0 => hβ (by rw [← hTwo6]; exact c2.1.mp h0)
   have cn := ih n (by omega) le_rfl
-  have counting_bound_on_lift_image := ih (n - 1) (by omega) (by omega)
+  have hPrev := ih (n - 1) (by omega) (by omega)
   by_cases hA : (n - 1) • P = 0
   ·
-    have hLogBound : n • P = P := by
+    have hSmulEq15 : n • P = P := by
       rw [show n = n - 1 + 1 by ring, hsucc, hA, zero_add]
-    have hwPredNe : w (n - 1) = 0 := counting_bound_on_lift_image.1.mp hA
+    have hwPredNe : w (n - 1) = 0 := hPrev.1.mp hA
     have hn2 : n ≠ 2 := by
       rintro rfl
       have h1 : ((2 : ℤ) - 1) • P = P := by norm_num
@@ -79,34 +79,34 @@ private lemma multiple_formula_succ {W : WeierstrassCurve K} {x y : K}
     have hn3 : n ≠ 3 := by
       rintro rfl
       norm_num at hA
-      exact hP4 (by rw [← hFixTwoP]; exact hA)
-    have hDeltaPow := ih (n - 2) (by omega) (by omega)
-    have hPowerMap := ih (n - 3) (by omega) (by omega)
+      exact hDoubleNe3 (by rw [← hTwoSmul]; exact hA)
+    have hTwoBack := ih (n - 2) (by omega) (by omega)
+    have hThreeBack := ih (n - 3) (by omega) (by omega)
     have hP2 : (n - 2) • P = -P := by
       rw [show n - 2 = n - 1 - 1 by ring, hpred, hA, zero_sub]
-    have hPowLe3 : (n - 3) • P = -(P + P) := by
-      rw [show n - 3 = n - 1 - 2 by ring, sub_zsmul, hA, hFixTwoP, zero_add]
-    have hWeightAux4 : w (n - 2) ≠ 0 := fun h0 => (neg_ne_zero.mpr hP0) (hP2 ▸ hDeltaPow.1.mpr h0)
-    have hPowBound : w (n - 3) ≠ 0 := fun h0 => (neg_ne_zero.mpr hP4) (hPowLe3 ▸ hPowerMap.1.mpr h0)
-    have hwn : w n ≠ 0 := fun h0 => hP0 (hLogBound ▸ cn.1.mpr h0)
+    have hThreeBackSmul : (n - 3) • P = -(P + P) := by
+      rw [show n - 3 = n - 1 - 2 by ring, sub_zsmul, hA, hTwoSmul, zero_add]
+    have hWTwoBackNe : w (n - 2) ≠ 0 := fun h0 => (neg_ne_zero.mpr hP0) (hP2 ▸ hTwoBack.1.mpr h0)
+    have hWThreeBackNe : w (n - 3) ≠ 0 := fun h0 => (neg_ne_zero.mpr hDoubleNe3) (hThreeBackSmul ▸ hThreeBack.1.mpr h0)
+    have hwn : w n ≠ 0 := fun h0 => hP0 (hSmulEq15 ▸ cn.1.mpr h0)
     have s1 := hUniversalSpec (n - 1)
     rw [show n - 1 + 2 = n + 1 by ring, show n - 1 - 2 = n - 3 by ring,
       show n - 1 + 1 = n by ring, show n - 1 - 1 = n - 2 by ring, hwPredNe] at s1
     have s2 := hUniversalSpec n
     rw [hwPredNe] at s2
-    have k1_2 := cons (n - 2)
+    have hConsTwoBack := cons (n - 2)
     rw [show n - 2 + 2 = n by ring, show n - 2 - 1 = n - 3 by ring,
-      show n - 2 - 2 = n - 4 by ring, show n - 2 + 1 = n - 1 by ring, hwPredNe] at k1_2
-    have hYw : w (n + 1) ≠ 0 := by
+      show n - 2 - 2 = n - 4 by ring, show n - 2 + 1 = n - 1 by ring, hwPredNe] at hConsTwoBack
+    have hWNext : w (n + 1) ≠ 0 := by
       intro h0
       rw [h0, zero_mul] at s1
       have : β ^ 2 * w n * w (n - 2) = 0 := by linear_combination -s1
-      exact mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hβ) hwn) hWeightAux4 this
-    have hPAux9 : (n + 1) • P = P + P := by rw [hsucc, hLogBound]
-    refine ⟨⟨fun h0 => absurd (hPAux9 ▸ h0) hP4, fun h0 => absurd h0 hYw⟩, fun _ => ?_⟩
-    rw [hPAux9, ← hFixTwoP, c2.2 (by rw [two_mul_dist_le_of_geodesics]; exact hβ), show (2 : ℤ) + 1 = 3 by norm_num,
+      exact mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hβ) hwn) hWTwoBackNe this
+    have hPAux9 : (n + 1) • P = P + P := by rw [hsucc, hSmulEq15]
+    refine ⟨⟨fun h0 => absurd (hPAux9 ▸ h0) hDoubleNe3, fun h0 => absurd h0 hWNext⟩, fun _ => ?_⟩
+    rw [hPAux9, ← hTwoSmul, c2.2 (by rw [hTwo6]; exact hβ), show (2 : ℤ) + 1 = 3 by norm_num,
       show (2 : ℤ) - 1 = 1 by norm_num, show n + 1 + 1 = n + 2 by ring,
-      show n + 1 - 1 = n by ring, hWidthBound, two_mul_dist_le_of_geodesics, hMul7]
+      show n + 1 - 1 = n by ring, hOne15, hTwo6, hThree3]
     have e2 : w (n + 2) = -γ * w n ^ 2 / w (n - 2) := by
       field_simp
       linear_combination s2
@@ -115,70 +115,70 @@ private lemma multiple_formula_succ {W : WeierstrassCurve K} {x y : K}
       linear_combination s1
     have e0 : w n = -β ^ 2 * w (n - 2) ^ 3 / w (n - 3) ^ 2 := by
       field_simp
-      linear_combination k1_2
+      linear_combination hConsTwoBack
     rw [e2, e1, e0]
     field_simp
   by_cases hB : n • P = 0
   ·
     have hwn : w n = 0 := cn.1.mp hB
     have hP1 : (n - 1) • P = -P := by rw [hpred, hB, zero_sub]
-    have hwPredNe : w (n - 1) ≠ 0 := fun h0 => (neg_ne_zero.mpr hP0) (hP1 ▸ counting_bound_on_lift_image.1.mpr h0)
+    have hwPredNe : w (n - 1) ≠ 0 := fun h0 => (neg_ne_zero.mpr hP0) (hP1 ▸ hPrev.1.mpr h0)
     have k := cons (n - 1)
     rw [show n - 1 + 2 = n + 1 by ring, show n - 1 - 1 = n - 2 by ring,
       show n - 1 - 2 = n - 3 by ring, show n - 1 + 1 = n by ring, hwn] at k
-    have hYw : w (n + 1) ≠ 0 := by
+    have hWNext : w (n + 1) ≠ 0 := by
       intro h0
       rw [h0] at k
       have : β ^ 2 * w (n - 1) ^ 3 = 0 := by linear_combination k
       exact mul_ne_zero (pow_ne_zero 2 hβ) (pow_ne_zero 3 hwPredNe) this
     have hPAux9 : (n + 1) • P = P := by rw [hsucc, hB, zero_add]
-    refine ⟨⟨fun h0 => absurd (hPAux9 ▸ h0) hP0, fun h0 => absurd h0 hYw⟩, fun _ => ?_⟩
+    refine ⟨⟨fun h0 => absurd (hPAux9 ▸ h0) hP0, fun h0 => absurd h0 hWNext⟩, fun _ => ?_⟩
     rw [hPAux9, hxP, show n + 1 - 1 = n by ring, hwn]
     simp
   ·
     have hwn : w n ≠ 0 := fun h0 => hB (cn.1.mpr h0)
-    have hwPredNe : w (n - 1) ≠ 0 := fun h0 => hA (counting_bound_on_lift_image.1.mpr h0)
-    have xn1 := counting_bound_on_lift_image.2 hwPredNe
+    have hwPredNe : w (n - 1) ≠ 0 := fun h0 => hA (hPrev.1.mpr h0)
+    have xn1 := hPrev.2 hwPredNe
     rw [show n - 1 + 1 = n by ring, show n - 1 - 1 = n - 2 by ring] at xn1
     by_cases hC : (n + 1) • P = 0
-    · have hLogBound : n • P = -P := by
+    · have hSmulEq15 : n • P = -P := by
         rw [hsucc] at hC
         exact eq_neg_of_add_eq_zero_left hC
-      have isFormula_exists_le := cn.2 hwn
-      rw [hLogBound, Affine.Point.xRep_neg, hxP] at isFormula_exists_le
-      have hYw : w (n + 1) = 0 := by
-        have h0 : w (n + 1) * w (n - 1) / w n ^ 2 = 0 := by linear_combination isFormula_exists_le
+      have hXRep := cn.2 hwn
+      rw [hSmulEq15, Affine.Point.xRep_neg, hxP] at hXRep
+      have hWNext : w (n + 1) = 0 := by
+        have h0 : w (n + 1) * w (n - 1) / w n ^ 2 = 0 := by linear_combination hXRep
         rcases div_eq_zero_iff.mp h0 with h0 | h0
         · exact (mul_eq_zero.mp h0).resolve_right hwPredNe
         · exact absurd (pow_eq_zero_iff two_ne_zero |>.mp h0) hwn
-      exact ⟨⟨fun _ => hYw, fun _ => hC⟩, fun h0 => absurd hYw h0⟩
-    · rcases hQ : n • P with _ | ⟨isFormula_exists_le, sub_mem_comm, hn'⟩
+      exact ⟨⟨fun _ => hWNext, fun _ => hC⟩, fun h0 => absurd hWNext h0⟩
+    · rcases hQ : n • P with _ | ⟨hXRep, yCoord3, hn'⟩
       · exact absurd (by rw [hQ]; rfl) hB
       have hXRep3 := cn.2 hwn
       rw [hQ, x_rep_some] at hXRep3
-      have hNonzero5 : isFormula_exists_le ≠ x := by
+      have hXCoordNe : hXRep ≠ x := by
         intro hx
         rcases (Affine.Point.X_eq_iff (h₁ := hn') (h₂ := h)).mp hx with h0 | h0
         · apply hA
           rw [hpred, hQ, h0, sub_self]
         · apply hC
           rw [hsucc, hQ, h0, neg_add_cancel]
-      have hYw : w (n + 1) ≠ 0 := by
+      have hWNext : w (n + 1) ≠ 0 := by
         intro h0
-        apply hNonzero5
+        apply hXCoordNe
         rw [hXRep3, h0]
         simp
-      refine ⟨⟨fun h0 => absurd h0 hC, fun h0 => absurd h0 hYw⟩, fun _ => ?_⟩
-      have hsum := x_add_plus_x_sub hn' h hNonzero5
+      refine ⟨⟨fun h0 => absurd h0 hC, fun h0 => absurd h0 hWNext⟩, fun _ => ?_⟩
+      have hsum := x_add_plus_x_sub hn' h hXCoordNe
       rw [← hQ, ← hsucc, ← hpred, xn1] at hsum
-      have hCubicLower := cons n
+      have hConsN := cons n
       have e : w (n - 2) = ((6 * x ^ 2 + W.b₂ * x + W.b₄) * w (n + 1) * w n * w (n - 1) -
           (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆) * w n ^ 3 -
             w (n + 2) * w (n - 1) ^ 2) / w (n + 1) ^ 2 := by
         rw [← hBetaSq2]
         field_simp
-        linear_combination hCubicLower
-      have hd : isFormula_exists_le - x = -(w (n + 1) * w (n - 1)) / w n ^ 2 := by rw [hXRep3]; ring
+        linear_combination hConsN
+      have hd : hXRep - x = -(w (n + 1) * w (n - 1)) / w n ^ 2 := by rw [hXRep3]; ring
       rw [show n + 1 + 1 = n + 2 by ring, show n + 1 - 1 = n by ring]
       rw [hd, hXRep3, e] at hsum
       rw [eq_sub_of_add_eq hsum]
@@ -188,10 +188,10 @@ private lemma multiple_formula_succ {W : WeierstrassCurve K} {x y : K}
 
 private lemma multiple_formula_of_beta_ne_zero {W : WeierstrassCurve K} {x y : K}
     (h : W.toAffine.Nonsingular x y) (w : ℤ → K) (β γ : K)
-    (hBetaDef : β = 2 * y + W.a₁ * x + W.a₃) (hβ : β ≠ 0)
+    (hBetaEq14 : β = 2 * y + W.a₁ * x + W.a₃) (hβ : β ≠ 0)
     (hBetaSq2 : β ^ 2 = 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆)
     (hγ : γ = 3 * x ^ 4 + W.b₂ * x ^ 3 + 3 * W.b₄ * x ^ 2 + 3 * W.b₆ * x + W.b₈)
-    (w0 : w 0 = 0) (hWidthBound : w 1 = 1) (two_mul_dist_le_of_geodesics : w 2 = β) (hMul7 : w 3 = γ) (hPointEDSNeg : ∀ m, w (-m) = -w m)
+    (hZero58 : w 0 = 0) (hOne15 : w 1 = 1) (hTwo6 : w 2 = β) (hThree3 : w 3 = γ) (hPointEDSNeg : ∀ m, w (-m) = -w m)
     (hUniversalSpec : ∀ m, w (m + 2) * w (m - 2) = β ^ 2 * w (m + 1) * w (m - 1) - γ * w m ^ 2)
     (cons : ∀ m, w (m + 2) * w (m - 1) ^ 2 + w (m - 2) * w (m + 1) ^ 2 =
       (6 * x ^ 2 + W.b₂ * x + W.b₄) * w (m + 1) * w m * w (m - 1) - β ^ 2 * w m ^ 3)
@@ -202,18 +202,18 @@ private lemma multiple_formula_of_beta_ne_zero {W : WeierstrassCurve K} {x y : K
   have hy : y ≠ W.toAffine.negY x y := by
     intro e
     apply hβ
-    rw [hBetaDef]
+    rw [hBetaEq14]
     simp only [Affine.negY] at e
     linear_combination e
   have fourthPowerBaseSet : multipleCoordinateFormula w x P 2 := by
     have hq : 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆ ≠ 0 := hBetaSq2 ▸ pow_ne_zero 2 hβ
-    have hP4 : (2 : ℤ) • P ≠ 0 := by
+    have hDoubleNe3 : (2 : ℤ) • P ≠ 0 := by
       rw [two_zsmul, Affine.Point.add_self_of_Y_ne hy]
       exact Affine.Point.some_ne_zero _
-    refine ⟨⟨fun h0 => absurd h0 hP4,
-      fun h0 => absurd (two_mul_dist_le_of_geodesics ▸ h0) hβ⟩, fun _ => ?_⟩
+    refine ⟨⟨fun h0 => absurd h0 hDoubleNe3,
+      fun h0 => absurd (hTwo6 ▸ h0) hβ⟩, fun _ => ?_⟩
     rw [two_zsmul, Affine.Point.xRep_add_self_of_Y_ne h hy, show (2 : ℤ) + 1 = 3 by norm_num,
-      show (2 : ℤ) - 1 = 1 by norm_num, hWidthBound, two_mul_dist_le_of_geodesics, hMul7, hBetaSq2, hγ]
+      show (2 : ℤ) - 1 = 1 by norm_num, hOne15, hTwo6, hThree3, hBetaSq2, hγ]
     simp only [Matrix.cons_val_zero]
     rw [show 4 * x ^ 3 + W.toAffine.b₂ * x ^ 2 + 2 * W.toAffine.b₄ * x + W.toAffine.b₆ =
       4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆ from rfl, mul_one, eq_sub_iff_add_eq,
@@ -224,13 +224,13 @@ private lemma multiple_formula_of_beta_ne_zero {W : WeierstrassCurve K} {x y : K
     induction k using Nat.strong_induction_on with
     | _ k ih =>
       match k, ih with
-      | 0, _ => exact ⟨by simp [w0], fun h0 => absurd w0 h0⟩
+      | 0, _ => exact ⟨by simp [hZero58], fun h0 => absurd hZero58 h0⟩
       | 1, _ =>
-        refine ⟨by simp [hWidthBound, hP0], fun _ => ?_⟩
-        simp [hxP, w0]
+        refine ⟨by simp [hOne15, hP0], fun _ => ?_⟩
+        simp [hxP, hZero58]
       | 2, _ => exact fourthPowerBaseSet
       | k + 3, ih =>
-        have := multiple_formula_succ h w β γ hβ hBetaSq2 hWidthBound two_mul_dist_le_of_geodesics hMul7 hUniversalSpec cons ((k + 2 : ℕ) : ℤ)
+        have := multiple_formula_succ h w β γ hβ hBetaSq2 hOne15 hTwo6 hThree3 hUniversalSpec cons ((k + 2 : ℕ) : ℤ)
           (by push_cast; omega) (fun j hj0 hjk => by
             obtain ⟨i, rfl⟩ := Int.eq_ofNat_of_zero_le hj0
             exact ih i (by omega))
@@ -247,8 +247,8 @@ private lemma multiple_formula_of_beta_ne_zero {W : WeierstrassCurve K} {x y : K
 
 private lemma multiple_formula_of_beta_eq_zero {W : WeierstrassCurve K} {x y : K}
     (h : W.toAffine.Nonsingular x y) (w : ℤ → K) (β γ : K)
-    (hBetaDef : β = 2 * y + W.a₁ * x + W.a₃) (hβ : β = 0) (hγ : γ ≠ 0)
-    (hWidthBound : w 1 = 1) (hMul7 : w 3 = γ) (hPointEDSNeg : ∀ m, w (-m) = -w m)
+    (hBetaEq14 : β = 2 * y + W.a₁ * x + W.a₃) (hβ : β = 0) (hγ : γ ≠ 0)
+    (hOne15 : w 1 = 1) (hThree3 : w 3 = γ) (hPointEDSNeg : ∀ m, w (-m) = -w m)
     (hEvenZero : ∀ m, Even m → w m = 0)
     (hUniversalSpec : ∀ m, w (m + 2) * w (m - 2) = β ^ 2 * w (m + 1) * w (m - 1) - γ * w m ^ 2)
     (n : ℤ) : multipleCoordinateFormula w x (Affine.Point.some x y h) n := by
@@ -257,12 +257,12 @@ private lemma multiple_formula_of_beta_eq_zero {W : WeierstrassCurve K} {x y : K
   have hxP : P.xRep 0 = x := x_rep_some h
   have hy : y = W.toAffine.negY x y := by
     simp only [Affine.negY]
-    linear_combination hBetaDef.symm.trans hβ
-  have hP4 : P + P = 0 := Affine.Point.add_self_of_Y_eq hy
+    linear_combination hBetaEq14.symm.trans hβ
+  have hDoubleNe3 : P + P = 0 := Affine.Point.add_self_of_Y_eq hy
   have hOddPairNe : ∀ k : ℕ, w (2 * k + 1) ≠ 0 ∧ w (2 * k + 3) ≠ 0 := by
     intro k
     induction k with
-    | zero => exact ⟨by simp [hWidthBound], by simp [hMul7, hγ]⟩
+    | zero => exact ⟨by simp [hOne15], by simp [hThree3, hγ]⟩
     | succ k ih =>
       refine ⟨by rw [show 2 * ((k + 1 : ℕ) : ℤ) + 1 = 2 * k + 3 by push_cast; ring]; exact ih.2,
         ?_⟩
@@ -283,23 +283,23 @@ private lemma multiple_formula_of_beta_eq_zero {W : WeierstrassCurve K} {x y : K
       · have e : 2 * -((k + 1 : ℕ) : ℤ) + 1 = -(2 * k + 1) := by push_cast; ring
         rw [e, hPointEDSNeg, neg_ne_zero]
         exact (hOddPairNe k).1
-  have growthLabelVertex : ∀ m : ℤ, m • P = 0 ↔ Even m := by
+  have hSmulZeroIffEven : ∀ m : ℤ, m • P = 0 ↔ Even m := by
     intro m
     obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' m
     · simp only [even_two_mul, iff_true]
-      rw [two_mul, add_zsmul, ← zsmul_add, hP4, zsmul_zero]
+      rw [two_mul, add_zsmul, ← zsmul_add, hDoubleNe3, zsmul_zero]
     · simp only [Int.not_even_two_mul_add_one, iff_false]
-      rw [add_zsmul, two_mul, add_zsmul, ← zsmul_add, hP4, zsmul_zero, zero_add, one_zsmul]
+      rw [add_zsmul, two_mul, add_zsmul, ← zsmul_add, hDoubleNe3, zsmul_zero, zero_add, one_zsmul]
       exact hP0
-  refine ⟨(growthLabelVertex n).trans ⟨hEvenZero n, fun h0 => by_contra fun hn => hodd n hn h0⟩, fun hw => ?_⟩
+  refine ⟨(hSmulZeroIffEven n).trans ⟨hEvenZero n, fun h0 => by_contra fun hn => hodd n hn h0⟩, fun hw => ?_⟩
   have hn : ¬ Even n := fun he => hw (hEvenZero n he)
-  have hLogBound : n • P = P := by
+  have hSmulEq15 : n • P = P := by
     obtain ⟨j, rfl⟩ := Int.not_even_iff_odd.mp hn
-    rw [add_zsmul, two_mul, add_zsmul, ← zsmul_add, hP4, zsmul_zero, zero_add, one_zsmul]
+    rw [add_zsmul, two_mul, add_zsmul, ← zsmul_add, hDoubleNe3, zsmul_zero, zero_add, one_zsmul]
   have hw1 : w (n + 1) = 0 := hEvenZero _ (by
     obtain ⟨j, rfl⟩ := Int.not_even_iff_odd.mp hn
     exact ⟨j + 1, by ring⟩)
-  rw [hLogBound, hxP, hw1]
+  rw [hSmulEq15, hxP, hw1]
   ring
 
 end Sequence
@@ -362,12 +362,12 @@ private lemma universal_eds_conservation
     intro N hN hs
     unfold edsConservationIdentity at hs ⊢
     apply mul_left_cancel₀ hN
-    have hKPow := hUniversalSpec (N + 1)
-    have hCastNonneg2 := hUniversalSpec N
+    have hSpecSucc := hUniversalSpec (N + 1)
+    have hSpecN := hUniversalSpec N
     rw [show N + 1 + 2 = N + 3 by ring, show N + 1 - 2 = N - 1 by ring,
-      show N + 1 + 1 = N + 2 by ring, show N + 1 - 1 = N by ring] at hKPow ⊢
-    linear_combination universalEDS N ^ 2 * hKPow + universalEDS (N + 2) * hs -
-      universalEDS (N + 1) ^ 2 * hCastNonneg2
+      show N + 1 + 1 = N + 2 by ring, show N + 1 - 1 = N by ring] at hSpecSucc ⊢
+    linear_combination universalEDS N ^ 2 * hSpecSucc + universalEDS (N + 2) * hs -
+      universalEDS (N + 1) ^ 2 * hSpecN
   have nat : ∀ k : ℕ, edsConservationIdentity universalEDS (MvPolynomial.X 0) (MvPolynomial.X 2) k := by
     intro k
     induction k with
@@ -514,20 +514,20 @@ public theorem multiplication_formula_of_recurrence : EllipticSequenceImpliesDiv
     simp only [hPointEDS]
     exact norm_eds_conservation hS _ _ _ m
   have hPointEDSNeg : ∀ m, pointEDS W x y (-m) = -pointEDS W x y m := fun m => normEDS_neg ..
-  have hWidthBound : pointEDS W x y 1 = 1 := normEDS_one ..
-  have hMul7 : pointEDS W x y 3 = W.Ψ₃.eval x := normEDS_three ..
-  have derivation_triangular_induction : multipleCoordinateFormula (pointEDS W x y) x (Affine.Point.some x y h) n := by
+  have hOne15 : pointEDS W x y 1 = 1 := normEDS_one ..
+  have hThree3 : pointEDS W x y 3 = W.Ψ₃.eval x := normEDS_three ..
+  have hPointSpec : multipleCoordinateFormula (pointEDS W x y) x (Affine.Point.some x y h) n := by
     by_cases hβ : 2 * y + W.a₁ * x + W.a₃ = 0
-    · refine multiple_formula_of_beta_eq_zero h _ _ _ rfl hβ (psi_three_ne_zero_of_psi_two_zero W x y h hβ) hWidthBound hMul7 hPointEDSNeg
+    · refine multiple_formula_of_beta_eq_zero h _ _ _ rfl hβ (psi_three_ne_zero_of_psi_two_zero W x y h hβ) hOne15 hThree3 hPointEDSNeg
         (fun m hm => ?_) hUniversalSpec n
       simp [pointEDS, normEDS, hm, hβ]
     · exact multiple_formula_of_beta_ne_zero h _ _ _ rfl hβ (psi_two_sq_eq_cubic W x y he) (eval_psi_three W x)
-        (normEDS_zero ..) hWidthBound (normEDS_two ..) hMul7 hPointEDSNeg hUniversalSpec cons n
+        (normEDS_zero ..) hOne15 (normEDS_two ..) hThree3 hPointEDSNeg hUniversalSpec cons n
   have hΨ := eval_psi_sq_eq_point_eds_sq W x y he n
   have hΦ := eval_phi_eq_point_eds_expression W x y he n
-  refine ⟨by rw [hΨ, pow_eq_zero_iff two_ne_zero]; exact derivation_triangular_induction.1, fun hNonzero => ?_⟩
-  have hwn : pointEDS W x y n ≠ 0 := fun h0 => hNonzero (by rw [hΨ, h0]; ring)
-  rw [derivation_triangular_induction.2 hwn, hΦ, hΨ]
+  refine ⟨by rw [hΨ, pow_eq_zero_iff two_ne_zero]; exact hPointSpec.1, fun hPsiNe => ?_⟩
+  have hwn : pointEDS W x y n ≠ 0 := fun h0 => hPsiNe (by rw [hΨ, h0]; ring)
+  rw [hPointSpec.2 hwn, hΦ, hΨ]
   field_simp
 
 public theorem division_polynomial_mul_formula : DivisionPolynomialMultiplication :=

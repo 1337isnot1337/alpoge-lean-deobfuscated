@@ -32,13 +32,13 @@ theorem computable_split_subspace_bound_of_inputs
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
     (hH : IntegralNormalHeightBound boundFun) (hG : InitialWedgeHeightFromHypotheses) (hE : UniformSplitSubspaceFromHypotheses)
     (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound9) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
-    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hRingAux : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
+    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hSmallParam : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
     (hs : IntegralFormScalingBound Cₛ) (hp : IntegralVectorScalingBound exponentFn) : ComputableSplitSubspaceBound :=
   ⟨fun p => assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, splitSubspaceCountBound,
     computable_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
-    rigid_exponent_constant_computable, finiteness_of_auxiliary_bounds hH hG hE h1 h3 he hcb hdm hdu hw h7 hRingAux hn hs hp⟩
+    rigid_exponent_constant_computable, finiteness_of_auxiliary_bounds hH hG hE h1 h3 he hcb hdm hdu hw h7 hSmallParam hn hs hp⟩
 
 theorem computable_subspace_bound_of_inputs
     (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFun p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
@@ -48,7 +48,7 @@ theorem computable_subspace_bound_of_inputs
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
     (hH : IntegralNormalHeightBound boundFun) (hG : InitialWedgeHeightFromHypotheses) (hE : UniformSplitSubspaceFromHypotheses)
     (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound9) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
-    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hRingAux : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
+    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hSmallParam : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
     (hs : IntegralFormScalingBound Cₛ) (hp : IntegralVectorScalingBound exponentFn) (hF : HeightAndSuccessiveMinimaProperties) : ComputableSubspaceBound :=
   ⟨fun p => max (assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2) (splitSubspaceCountBound p.1),
     Primrec.nat_max.to_comp.comp
@@ -56,7 +56,7 @@ theorem computable_subspace_bound_of_inputs
         (Computable.fst.comp (Computable.snd.comp Computable.snd))
         (Computable.snd.comp (Computable.snd.comp Computable.snd)))
       (rigid_exponent_constant_computable.comp Computable.fst),
-    effective_bounds_of_inputs2 hH hG hE h1 h3 he hcb hdm hdu hw h7 hRingAux hn hs hp hF⟩
+    effective_bounds_of_inputs2 hH hG hE h1 h3 he hcb hdm hdu hw h7 hSmallParam hn hs hp hF⟩
 
 theorem computable_zero_sum_proximity_bound_of_inputs
     (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFun p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)

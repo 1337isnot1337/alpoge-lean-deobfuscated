@@ -24,11 +24,11 @@ theorem exists_nonzero_minor_of_independent {m N : ℕ} (B : Fin m → Fin N →
   have hrank : A.rank = m := by
     rw [LinearIndependent.rank_matrix (M := A) hB, Fintype.card_fin]
   rw [Matrix.rank_eq_finrank_span_cols] at hrank
-  obtain ⟨κ, a, ha, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' K A.col
+  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' K A.col
   have : Finite κ := Finite.of_injective a ha
   have := Fintype.ofFinite κ
   have hcard : Fintype.card κ = m := by
-    rw [← finrank_span_eq_card hli, homogeneous_eq_span_variable_pow, hrank]
+    rw [← finrank_span_eq_card hli, hSpan, hrank]
   let e : Fin m ≃ κ := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨a ∘ e, ?_⟩
   have hS : LinearIndependent K (Matrix.of fun i b => B i ((a ∘ e) b)).col :=
@@ -102,9 +102,9 @@ theorem exists_maximal_ideal_unit_outside {Y : ImportedModel k K} {O : Valuation
     have h1 : (1 : Y.chart2 b) ∈ p := h ▸ Submodule.mem_top
     rw [Ideal.mem_comap, map_one] at h1
     exact (IsLocalRing.maximalIdeal.isMaximal O).ne_top ((Ideal.eq_top_iff_one _).2 h1)
-  obtain ⟨M, hM, hpM⟩ := Ideal.exists_le_maximal p hp
+  obtain ⟨M, hM, hLe⟩ := Ideal.exists_le_maximal p hp
   refine ⟨⟨M, hM.isPrime⟩, hM, fun t ht => ?_⟩
-  have htp : f t ∉ IsLocalRing.maximalIdeal O := fun h => ht (hpM (Ideal.mem_comap.2 h))
+  have htp : f t ∉ IsLocalRing.maximalIdeal O := fun h => ht (hLe (Ideal.mem_comap.2 h))
   rw [ValuationSubring.valuation_lt_one_iff] at htp
   exact le_antisymm ((O.valuation_le_one_iff _).2 (hch _ t.2)) (not_lt.mp htp)
 
@@ -136,13 +136,13 @@ theorem exists_local_unit_self_or_add_one {Y : ImportedModel k K} {b : Fin (Y.M 
   have key : ∀ (u : K) (t : Y.chart2 b), (s : K) * u = t → t ∉ q.asIdeal →
       u ≠ 0 ∧ u ∈ Y.localRing2 b q ∧ u⁻¹ ∈ Y.localRing2 b q := by
     intro u t hu ht
-    have hPos12 : (t : K) ≠ 0 := fun h => ht (by
+    have hTNe : (t : K) ≠ 0 := fun h => ht (by
       rw [show t = 0 from Subtype.ext h]
       exact q.asIdeal.zero_mem)
     have hu0 : u ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hu
-      exact hPos12 hu.symm
+      exact hTNe hu.symm
     refine ⟨hu0, ⟨s, hs, by rw [hu]; exact t.2⟩, ⟨t, ht, ?_⟩⟩
     rw [← hu, mul_assoc, mul_inv_cancel₀ hu0, mul_one]
     exact s.2

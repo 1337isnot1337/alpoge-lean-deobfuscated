@@ -58,7 +58,7 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
     rw [(hgd z).hasFDerivAt.fderiv]; simp
   have hga : ∀ z, AnalyticAt ℂ g z := fun z =>
     (analyticAt_const.mul analyticAt_id).add analyticAt_const
-  have hSign5 : ContDiff ℝ 2 g := by
+  have hSmooth : ContDiff ℝ 2 g := by
     have : ContDiff ℂ 2 g := (contDiff_const.mul contDiff_id).add contDiff_const
     exact this.restrict_scalars ℝ
   have hlu : ∀ z ∈ closedBall (0 : ℂ) 1, leviForm2 u z 1 = ρ ^ 2 * leviForm2 v (g z) 1 := by
@@ -66,12 +66,12 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
     have := hL.2.1 ℂ ℂ v g z 1 (hWitness _ (hgmem z hz)) (hga z)
     rw [show u = v ∘ g from rfl, this, hgf, levi_real_smul_one]
   have huc : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 u z := fun z hz =>
-    (hWitness _ (hgmem z hz)).comp z hSign5.contDiffAt
-  have hIndexJ := hG.1 u huc
+    (hWitness _ (hgmem z hz)).comp z hSmooth.contDiffAt
+  have hHarm := hG.1 u huc
   have hca : Real.circleAverage u 0 1 = Real.circleAverage v c ρ :=
     (Real.circleAverage_eq_circleAverage_zero_one).symm
   have hu0 : u 0 = v c := by simp [hu, hg]
-  rw [hca, hu0] at hIndexJ
+  rw [hca, hu0] at hHarm
   set k : ℂ → ℝ := fun w => Real.log (ρ / ‖w - c‖) * (2 / Real.pi * leviForm2 v w 1) with hk
   have hLogNonneg : ∀ w ∈ closedBall c ρ, 0 ≤ Real.log (ρ / ‖w - c‖) := by
     intro w hw
@@ -79,31 +79,31 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
     rcases eq_or_lt_of_le (norm_nonneg (w - c)) with h | h
     · rw [← h, div_zero, Real.log_zero]
     · exact Real.log_nonneg ((one_le_div h).2 hw)
-  have hkReal : ∀ w ∈ ball c ρ, 0 ≤ k w := fun w hw =>
+  have hkNonneg : ∀ w ∈ ball c ρ, 0 ≤ k w := fun w hw =>
     mul_nonneg (hLogNonneg w (ball_subset_closedBall hw))
       (mul_nonneg (by positivity) (hLaplacianNonneg w (ball_subset_closedBall hw)))
   have hmp := measurePreserving_add_left (volume : Measure ℂ) c
-  have hEmbedding : MeasurableEmbedding (fun x : ℂ => c + x) := (MeasurableEquiv.addLeft c).measurableEmbedding
+  have hEmbed : MeasurableEmbedding (fun x : ℂ => c + x) := (MeasurableEquiv.addLeft c).measurableEmbedding
   have hpre : (fun x : ℂ => c + x) ⁻¹' ball c ρ = ball 0 ρ := by
     ext x; simp [dist_eq_norm]
-  have hAux : ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * (-Real.log ‖z‖) * leviForm2 u z 1 = ∫ w in ball c ρ, k w := by
+  have hIntEq : ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * (-Real.log ‖z‖) * leviForm2 u z 1 = ∫ w in ball c ρ, k w := by
     have h1 : ∀ z ∈ ball (0 : ℂ) 1,
         2 / Real.pi * (-Real.log ‖z‖) * leviForm2 u z 1 = ρ ^ 2 * k (c + ρ • z) := by
       intro z hz
       rw [hlu z (ball_subset_closedBall hz)]
-      have hzSpec3 : g z = c + ρ • z := by simp [hg, Complex.real_smul, add_comm]
+      have hgz : g z = c + ρ • z := by simp [hg, Complex.real_smul, add_comm]
       have hn : ‖c + ρ • z - c‖ = ρ * ‖z‖ := by
         rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos hρ]
-      simp only [hk, hn, hzSpec3]
+      simp only [hk, hn, hgz]
       rw [div_mul_cancel_left₀ hρ.ne', Real.log_inv]
       ring
     rw [setIntegral_congr_fun measurableSet_ball h1, integral_const_mul,
       Measure.setIntegral_comp_smul_of_pos volume (fun x => k (c + x)) (ball 0 1) hρ,
       smul_unitBall_of_pos hρ, Complex.finrank_real_complex]
-    have hStepError : ∫ x in ball (0 : ℂ) ρ, k (c + x) = ∫ w in ball c ρ, k w := by
-      rw [← hmp.setIntegral_preimage_emb hEmbedding k (ball c ρ), hpre]
-    rw [hStepError, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul]
-  rw [hAux] at hIndexJ
+    have hShiftInt : ∫ x in ball (0 : ℂ) ρ, k (c + x) = ∫ w in ball c ρ, k w := by
+      rw [← hmp.setIntegral_preimage_emb hEmbed k (ball c ρ), hpre]
+    rw [hShiftInt, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul]
+  rw [hIntEq] at hHarm
   have hmeas : Measurable k := by
     apply Measurable.mul
     · exact Real.measurable_log.comp (measurable_const.div (measurable_norm.comp (measurable_id.sub measurable_const)))
@@ -111,9 +111,9 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
   obtain ⟨M, hM⟩ := (isCompact_closedBall c ρ).exists_bound_of_continuousOn
     (fun w hw => (continuousAt_levi_one (hWitness w hw)).continuousWithinAt)
   have hkInt : IntegrableOn k (ball c ρ) := by
-    rw [← hmp.integrableOn_comp_preimage hEmbedding, hpre]
+    rw [← hmp.integrableOn_comp_preimage hEmbed, hpre]
     refine integrableOn_ball_of_norm_le_rpow (μ := volume) (by simp) (α := 1) (C := ρ * (2 / Real.pi * M))
-      (by simp) ?_ (hmeas.comp hEmbedding.measurable).aestronglyMeasurable
+      (by simp) ?_ (hmeas.comp hEmbed.measurable).aestronglyMeasurable
     refine (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall fun x hx => ?_)
     have hx' : c + x ∈ closedBall c ρ := by
       rw [mem_ball, dist_zero_right] at hx; rw [mem_closedBall, dist_eq_norm]; simpa using hx.le
@@ -123,7 +123,7 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
     rw [abs_of_nonneg hlg, abs_of_pos (by positivity : (0 : ℝ) < 2 / Real.pi)]
     have hM' := hM _ hx'
     rw [Real.norm_eq_abs] at hM'
-    have hMBound : 0 ≤ M := (abs_nonneg _).trans hM'
+    have hMNonneg : 0 ≤ M := (abs_nonneg _).trans hM'
     rcases eq_or_lt_of_le (norm_nonneg x) with h | h
     · rw [← h, div_zero, Real.log_zero]; simp
     · have hl : Real.log (ρ / ‖x‖) ≤ ρ * ‖x‖⁻¹ := by
@@ -135,9 +135,9 @@ theorem circle_mean_excess_eq_levi_integral (hL : leviFormCalculus) (hG : diskGr
               (by positivity)
         _ = ρ * (2 / Real.pi * M) * ‖x‖⁻¹ := by ring
   have hnn : 0 ≤ᵐ[volume.restrict (ball c ρ)] k :=
-    (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall hkReal)
-  refine ⟨hIndexJ ▸ setIntegral_nonneg measurableSet_ball hkReal, ?_⟩
-  rw [hIndexJ, ofReal_integral_eq_lintegral_ofReal hkInt hnn]
+    (ae_restrict_iff' measurableSet_ball).2 (Eventually.of_forall hkNonneg)
+  refine ⟨hHarm ▸ setIntegral_nonneg measurableSet_ball hkNonneg, ?_⟩
+  rw [hHarm, ofReal_integral_eq_lintegral_ofReal hkInt hnn]
   refine setLIntegral_congr_fun measurableSet_ball (fun w hw => ?_)
   exact ENNReal.ofReal_mul (hLogNonneg w (ball_subset_closedBall hw))
 

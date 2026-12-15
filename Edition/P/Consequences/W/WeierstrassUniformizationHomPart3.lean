@@ -60,8 +60,8 @@ private lemma uniformizationPoint_add_lattice (z : ℂ) {l : ℂ} (hl : l ∈ L.
       (L.derivWeierstrassP_add_coe z ⟨l, hl⟩)
   by_cases hz : z ∈ L.lattice
   · rw [weierstrass_point_eq_zero_of_mem_lattice hz, weierstrass_point_eq_zero_of_mem_lattice (add_mem hz hl)]
-  · have hz4 : z + l ∉ L.lattice := fun h ↦ hz (by simpa using sub_mem h hl)
-    rw [weierstrassPoint_eq_some_of_not_mem hW hz, weierstrassPoint_eq_some_of_not_mem hW hz4]
+  · have hShiftNotMem : z + l ∉ L.lattice := fun h ↦ hz (by simpa using sub_mem h hl)
+    rw [weierstrassPoint_eq_some_of_not_mem hW hz, weierstrassPoint_eq_some_of_not_mem hW hShiftNotMem]
     simp only [Point.some.injEq]
     exact ⟨hX, hY⟩
 

@@ -47,7 +47,7 @@ theorem count_bound_le_growth_iterate_nine {Γ : ℕ → ℕ} (hΓ : Good Γ) (D
   have hB : B ≤ Γ^[0] b := by simp [b]
   have hD : D ≤ Γ^[0] b := by simp [b]
   have h₁ : (b + 2) ^ 2 ≤ Γ^[1] b := hΓ.mul_le_next_iterate2 (i := 0) (by simp) (by simp)
-  have hBb : B ≤ b := by omega
+  have hBLe : B ≤ b := by omega
   have h₂ : B * B + 1 ≤ Γ^[1] b := le_trans (by nlinarith) h₁
   have h₃ : (B * B + 1) ^ D ≤ Γ^[2] b := hΓ.twice_pow_le h₂ (hΓ.up hD (by norm_num))
   have h₄ : 2 ^ D ≤ Γ^[2] b := hΓ.up (hΓ.two_pow_le_growth hD) (by norm_num)
@@ -85,15 +85,15 @@ theorem exists_finset_of_degree_height_le {Γ : ℕ → ℕ} (hΓ : Good Γ) (E 
     exact count_bound_le_growth_iterate_nine hΓ D B
   · intro K _ _ _ x hD hB
     obtain ⟨n, hn₀, hnB, hint⟩ := NumberField.exists_nat_le_mulHeight₁ x
-    have hnBound3 : n ≤ B := by exact_mod_cast hnB.trans hB
+    have hnLeB : n ≤ B := by exact_mod_cast hnB.trans hB
     set a : K := n * x with ha
     have hconj : ∀ φ : K →+* ℂ, ‖φ a‖ ≤ ((B * B : ℕ) : ℝ) := fun φ => by
       rw [ha, map_mul, map_natCast, norm_mul, Complex.norm_natCast]
       push_cast
-      exact mul_le_mul (by exact_mod_cast hnBound3) ((norm_embedding_le_mul_height x φ).trans hB)
+      exact mul_le_mul (by exact_mod_cast hnLeB) ((norm_embedding_le_mul_height x φ).trans hB)
         (norm_nonneg _) (by positivity)
     have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
-    have hdeg : (minpoly ℤ a).natDegree ≤ D := by
+    have hMinpolyDeg : (minpoly ℤ a).natDegree ≤ D := by
       rw [← (minpoly.monic hint).natDegree_map (algebraMap ℤ ℚ), ← hMinpolyEq]
       exact (minpoly.natDegree_le a).trans hD
     have hcoeff : ∀ i, |(minpoly ℤ a).coeff i| ≤ C := fun i => by
@@ -111,14 +111,14 @@ theorem exists_finset_of_degree_height_le {Γ : ℕ → ℕ} (hΓ : Good Γ) (E 
         simp [C, coeffBound3]
       exact_mod_cast this
     let c : Fin (D + 1) → ℤ := fun i => (minpoly ℤ a).coeff i
-    have hPolyBound4 : polynomialOfCoeffs2 c = minpoly ℤ a := by
+    have hPolyEq : polynomialOfCoeffs2 c = minpoly ℤ a := by
       rw [as_sum_range' (minpoly ℤ a) (D + 1) (by omega), polynomialOfCoeffs2]
       exact Fin.sum_univ_eq_sum_range (fun i => monomial i ((minpoly ℤ a).coeff i)) (D + 1)
     have hn : (n : E) ≠ 0 := Nat.cast_ne_zero.mpr hn₀
     refine Finset.mem_biUnion.mpr ⟨(n, c), ?_, Finset.mem_image.mpr ⟨algebraMap K E a, ?_, ?_⟩⟩
     · simp only [T, Finset.mem_product, Finset.mem_Icc, Fintype.mem_piFinset]
-      exact ⟨⟨Nat.one_le_iff_ne_zero.mpr hn₀, hnBound3⟩, fun i => abs_le.mp (hcoeff i)⟩
-    · rw [Multiset.mem_toFinset, hPolyBound4, mem_roots ((minpoly.monic hint).map _).ne_zero, IsRoot.def,
+      exact ⟨⟨Nat.one_le_iff_ne_zero.mpr hn₀, hnLeB⟩, fun i => abs_le.mp (hcoeff i)⟩
+    · rw [Multiset.mem_toFinset, hPolyEq, mem_roots ((minpoly.monic hint).map _).ne_zero, IsRoot.def,
         ← algebraMap_int_eq, eval_map_algebraMap, aeval_algebraMap_apply, minpoly.aeval, map_zero]
     · simp only [a, map_mul, map_natCast]
       exact mul_div_cancel_left₀ _ hn

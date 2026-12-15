@@ -40,7 +40,7 @@ theorem aeval_rep_eq_zero_iff_of_isHomogeneous2 {S : ProductCompatibility} {L : 
   have := RationalPoint2.Has2.isOn_iff_of_chart_coordinates (σ := fun _ : Unit => q) (fun _ => ⟨e, hq⟩) h
   exact ⟨fun h0 => this.1 (fun _ => h0) (), fun h0 => this.2 (fun _ => h0) ()⟩
 
-theorem exists_constants_fixing_specialisations {G : ℕ → ℕ} (hConst : BoundedSpecializationEquations G) {S : ProductCompatibility} {m : ℕ} {L : Type} [Field L] [Algebra S.k L]
+theorem exists_constants_fixing_specialisations {G : ℕ → ℕ} (hProductBound37 : BoundedSpecializationEquations G) {S : ProductCompatibility} {m : ℕ} {L : Type} [Field L] [Algebra S.k L]
     [Algebra S.E L] [IsScalarTower S.k S.E L] {δ : S.G.RationalPoint2 L} {o : Fin (S.r + 1)} {b : Fin (S.r + 1) → L}
     {T : Finset (Fin (S.r + 1))} (hδ : S.PointOfSize m δ o b T) (hm : 2 * (S.r + 1) ≤ m) :
     ∃ V : Finset S.E, BoundedExceptionalSet (G m) V ∧ ∀ τ : S.E ≃ₐ[S.k] S.E, (∀ t ∈ V, τ t = t) →
@@ -53,10 +53,10 @@ theorem exists_constants_fixing_specialisations {G : ℕ → ℕ} (hConst : Boun
     have hT := T.card_le_univ
     simp only [Fintype.card_fin, Fintype.card_coe] at hT ⊢
     omega
-  obtain ⟨V, s, hV, -, hs, hEstimate⟩ := hConst m (Fin (S.r + 1)) T S.E L (fun t : T => b t) b hcard hind hsize
+  obtain ⟨V, s, hV, -, hs, hSizeV⟩ := hProductBound37 m (Fin (S.r + 1)) T S.E L (fun t : T => b t) b hcard hind hsize
   have hK : ∀ σ : S.E ≃ₐ[S.k] S.E, (∀ t ∈ V, σ t = t) → ∀ q, aeval b q = 0 →
       aeval b (map (σ : S.E →+* S.E) q) = 0 := fun σ hσ q hq =>
-    aeval_map_eq_zero_of_fixing_coeffs (fun q hq => (hs q hq).2) hEstimate (σ : S.E →+* S.E) (fun t ht => hσ t ht) q hq
+    aeval_map_eq_zero_of_fixing_coeffs (fun q hq => (hs q hq).2) hSizeV (σ : S.E →+* S.E) (fun t ht => hσ t ht) q hq
   refine ⟨V, hV, fun τ hτ x => ?_⟩
   have hτ' : ∀ t ∈ V, τ.symm t = t := fun t ht => by
     rw [AlgEquiv.symm_apply_eq, hτ t ht]

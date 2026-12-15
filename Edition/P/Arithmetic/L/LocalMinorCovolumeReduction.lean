@@ -47,15 +47,15 @@ theorem exp_neg_sum_le_local_index (hExistsBound5 : AdmissibleSetsAreSubgroups) 
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr (relative_index_ne_zero_of_le hle' hNonzero)
     simpa using h1
   | insert w T hw ih =>
-    intro ho G₃ hOneLeG
+    intro ho G₃ hG3
     obtain ⟨G₁, hG₁⟩ := (hExistsBound5 F ι n M Φ T).2
     obtain ⟨G₂, hG₂⟩ := (hExistsBound5 F ι n M Φ {w}).2
-    have h₁ := ih (fun v hWitness => ho v (Finset.mem_insert_of_mem hWitness)) G₁ hG₁
+    have h₁ := ih (fun v hvMem => ho v (Finset.mem_insert_of_mem hvMem)) G₁ hG₁
     have h₂ := hLocalStep3 F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
       (ho w (Finset.mem_insert_self w T))
-    obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hOneLeG
+    obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hG3
     have h₃ := hCombine13 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
-      hOneLeG (relative_index_ne_zero_of_le hle' hNonzero)
+      hG3 (relative_index_ne_zero_of_le hle' hNonzero)
     have h₃' : (((integralVectorSubgroup F n).addSubgroupOf G₁).index : ℝ) *
         ((integralVectorSubgroup F n).addSubgroupOf G₂).index ≤ ((integralVectorSubgroup F n).addSubgroupOf G₃).index := by
       exact_mod_cast h₃
@@ -68,11 +68,11 @@ open LocalMinorCovolumeReduction in
 theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
   intro hden hExistsBound5 hfin hLocalStep3 hCombine13 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
   obtain ⟨⟨G, hG⟩, G', hG'⟩ := hExistsBound5 F ι n M Φ T
-  obtain ⟨N, hN, hIsIntegral3⟩ := hden F ι n M Φ S hst
+  obtain ⟨N, hN, hNSpec⟩ := hden F ι n M Φ S hst
   obtain ⟨hint, hle', hNonzero⟩ := hfin F ι n M Φ S T G G' hst hunit hG hG'
-  obtain ⟨L, hdisc, hM4, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
-    (fun a ha k => hIsIntegral3 a (hG ▸ ha) k)
-  refine ⟨L, hdisc, hM4, fun y hy => ?_, ?_⟩
+  obtain ⟨L, hdisc, hLSpec, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
+    (fun a ha k => hNSpec a (hG ▸ ha) k)
+  refine ⟨L, hdisc, hLSpec, fun y hy => ?_, ?_⟩
   · obtain ⟨z, hz, rfl⟩ := hmem y hy
     exact ⟨z, hG ▸ hz, rfl⟩
   · have hloc := exp_neg_sum_le_local_index hExistsBound5 hfin hLocalStep3 hCombine13 hst hunit G hG o T ho G' hG'

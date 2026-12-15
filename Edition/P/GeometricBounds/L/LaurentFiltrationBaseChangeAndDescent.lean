@@ -94,12 +94,12 @@ theorem isStandard_map2 (ρ : R →+* R') {C : SaturatedFiltration R g} (hC : C.
     exact h
 
 theorem matched_generated_map (ρ : R →+* R') {C : SaturatedFiltration R g} (h : C.MatchedGenerated) : (C.map ρ).MatchedGenerated := by
-  refine ⟨?_, fun k hk hkLeG2 => ?_⟩
+  refine ⟨?_, fun k hk hk4 => ?_⟩
   · show (C.f (2 * g)).map ρ = _
     rw [h.1, map_single2, map_one]
   · show ((C.f (C.top + 2 * g - k)).map ρ).coeff _ = 0
     rw [HahnSeries.map_coeff]
-    exact (congrArg ρ (h.2 k hk hkLeG2)).trans (map_zero ρ)
+    exact (congrArg ρ (h.2 k hk hk4)).trans (map_zero ρ)
 
 theorem map_mem_filtration_ring (ρ : R →+* R') {C : SaturatedFiltration R g} {y : R⸨X⸩} (hy : y ∈ C.ring) :
     y.map ρ ∈ (C.map ρ).ring := by
@@ -114,10 +114,10 @@ theorem map_mem_filtration_ring (ρ : R →+* R') {C : SaturatedFiltration R g} 
   | mul x z _ _ hx hz => rw [← laurent_base_change_apply, map_mul]; exact mul_mem hx hz
 
 theorem equivariant_basis_change_map (ρ : R →+* R') {C C' : SaturatedFiltration R g} {μ : Rˣ} {Φ : R⸨X⸩ ≃ₐ[R] R⸨X⸩}
-    {Φ' : R'⸨X⸩ ≃ₐ[R'] R'⸨X⸩} (h : C.EquivariantBasisChanges C' μ Φ) (hPhiAux : IsLeadingScaledAuto (Units.map (ρ : R →* R') μ) Φ')
+    {Φ' : R'⸨X⸩ ≃ₐ[R'] R'⸨X⸩} (h : C.EquivariantBasisChanges C' μ Φ) (hLeadingAuto : IsLeadingScaledAuto (Units.map (ρ : R →* R') μ) Φ')
     (hcomm : ∀ y : R⸨X⸩, Φ' (y.map ρ) = (Φ y).map ρ) :
     (C.map ρ).EquivariantBasisChanges (C'.map ρ) (Units.map (ρ : R →* R') μ) Φ' := by
-  refine ⟨hPhiAux, le_antisymm ?_ ?_⟩
+  refine ⟨hLeadingAuto, le_antisymm ?_ ?_⟩
   · rw [Subalgebra.map_le, SaturatedFiltration.ring, Algebra.adjoin_le_iff]
     rintro _ ⟨j, rfl⟩
     show Φ' ((C.f j).map ρ) ∈ (C'.map ρ).ring
@@ -129,11 +129,11 @@ theorem equivariant_basis_change_map (ρ : R →+* R') {C C' : SaturatedFiltrati
     rintro _ ⟨j, rfl⟩
     have hj : C'.f j ∈ C'.ring := Algebra.subset_adjoin ⟨j, rfl⟩
     rw [← h.2] at hj
-    obtain ⟨y, hy, hyAux6⟩ := Subalgebra.mem_map.1 hj
+    obtain ⟨y, hy, hMapEq⟩ := Subalgebra.mem_map.1 hj
     refine Subalgebra.mem_map.2 ⟨y.map ρ, map_mem_filtration_ring ρ hy, ?_⟩
     show Φ' (y.map ρ) = (C'.f j).map ρ
     rw [hcomm]
-    exact congrArg (fun w : R⸨X⸩ => w.map ρ) hyAux6
+    exact congrArg (fun w : R⸨X⸩ => w.map ρ) hMapEq
 
 open Classical in
 def renameWittVariables {R₀ : Type} [CommRing R₀] (ρ : R₀ →+* R) (y : R⸨X⸩) : R₀⸨X⸩ where
@@ -153,7 +153,7 @@ theorem map_lift_laurent_coefficients {R₀ : Type} [CommRing R₀] (ρ : R₀ �
   · exact Function.invFun_eq (hy n)
 
 theorem descend_standard_filtration {R₀ : Type} [CommRing R₀] (ρ : R₀ →+* R) (hρ : Function.Injective ρ)
-    {C : SaturatedFiltration R g} (hC : C.IsStandard) (hDecomp : ∀ y, y ∈ C.ring ↔ y = ∑ᶠ l : ℕ, y.coeff (-(l : ℤ)) • C.f l)
+    {C : SaturatedFiltration R g} (hC : C.IsStandard) (hExpansion38 : ∀ y, y ∈ C.ring ↔ y = ∑ᶠ l : ℕ, y.coeff (-(l : ℤ)) • C.f l)
     (hc : ∀ j w, C.c j w ∈ ρ.range) :
     ∃ C₀ : SaturatedFiltration R₀ g, C₀.IsStandard ∧ C₀.map ρ = C ∧ (C.MatchedGenerated → C₀.MatchedGenerated) ∧ (C.IsAdmissibleZeta → C₀.IsAdmissibleZeta) := by
   have hrange : ∀ j n, (C.f j).coeff n ∈ ρ.range := fun j n => by
@@ -163,10 +163,10 @@ theorem descend_standard_filtration {R₀ : Type} [CommRing R₀] (ρ : R₀ →
   have hinj := map_injective5 hρ
   have hcoeff : ∀ j n, ρ ((C₀.f j).coeff n) = (C.f j).coeff n := fun j n => by
     rw [← HahnSeries.map_coeff, hf]
-  have hMapEq12 : C₀.map ρ = C := by
+  have hC0Map : C₀.map ρ = C := by
     show SaturatedFiltration.mk C.order_nonpos_and_gap_encard_eq (fun j => (renameWittVariables ρ (C.f j)).map ρ) = C
     simp only [map_lift_laurent_coefficients ρ (hrange _)]
-  refine ⟨C₀, ⟨hC.card, hC.range, ?_, fun j hj => ?_, fun j hj i hi => ?_, fun i j => ?_⟩, hMapEq12, fun hN => ?_,
+  refine ⟨C₀, ⟨hC.card, hC.range, ?_, fun j hj => ?_, fun j hj i hi => ?_, fun i j => ?_⟩, hC0Map, fun hN => ?_,
     fun hE j w hw => ?_⟩
   · apply hinj
     simp only [hf, hC.one]
@@ -191,18 +191,18 @@ theorem descend_standard_filtration {R₀ : Type} [CommRing R₀] (ρ : R₀ →
       show P₀.map ρ = (∑ᶠ l : ℕ, P₀.coeff (-(l : ℤ)) • C₀.f l).map ρ
       rw [← laurent_base_change_apply, ← laurent_base_change_apply, map_finsum (mapRingHom3 ρ) hfin]
       simp only [laurent_base_change_apply, map_smul7, hf]
-      rw [hP, (hDecomp _).1 hmem]
+      rw [hP, (hExpansion38 _).1 hmem]
       congr 1
       ext1 l
       rw [← HahnSeries.map_coeff, hP]
     rw [hPZeroExpansion, finsum_eq_sum _ hfin]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
-  · refine ⟨hinj ?_, fun k hk hkLeG2 => hρ ?_⟩
+  · refine ⟨hinj ?_, fun k hk hk4 => hρ ?_⟩
     · show (C₀.f (2 * g)).map ρ = (single (-(2 * g : ℕ) : ℤ) (1 : R₀)).map ρ
       rw [hf, hN.1, map_single2, ρ.map_one]
     · show ρ ((C₀.f (C.top + 2 * g - k)).coeff (-(C.top : ℤ))) = ρ 0
       rw [hcoeff, map_zero]
-      exact hN.2 k hk hkLeG2
+      exact hN.2 k hk hk4
   · apply hρ
     show ρ ((C₀.f j).coeff (w - j)) = ρ 0
     rw [hcoeff, map_zero]

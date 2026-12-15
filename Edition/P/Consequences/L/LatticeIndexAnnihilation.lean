@@ -23,10 +23,10 @@ private lemma image_lattice_eq_coset_image {L L' : PeriodPair} {s : Finset ℂ} 
     Finset.coe_image, Finset.coe_insert, Set.mem_insert_iff]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rcases hcov z hz with hLevel | ⟨t, ht, hzt⟩
+    rcases hcov z hz with hzZero | ⟨t, ht, hzt⟩
     · refine ⟨0, Or.inl rfl, ?_⟩
       rw [map_zero, QuotientAddGroup.mk'_apply, eq_comm, QuotientAddGroup.eq_zero_iff]
-      exact hLevel
+      exact hzZero
     · refine ⟨t, Or.inr ht, ?_⟩
       rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq]
       rwa [neg_add_eq_sub]
@@ -58,10 +58,10 @@ theorem lattice_index_annihilation : LatticeIndexAnnihilation := by
       Finset.card_insert_of_notMem h0]
   have key := card_nsmul_eq_zero' (G := H) (x := ⟨QuotientAddGroup.mk' N x, x, hx, rfl⟩)
   rw [hcard] at key
-  have hKey7 : (s.card + 1) • x ∈ N := by
+  have hSmulMem : (s.card + 1) • x ∈ N := by
     rw [← QuotientAddGroup.eq_zero_iff, QuotientAddGroup.mk_nsmul]
     simpa only [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero, QuotientAddGroup.mk'_apply] using
       congrArg Subtype.val key
-  simpa [N, nsmul_eq_mul] using hKey7
+  simpa [N, nsmul_eq_mul] using hSmulMem
 
 end ArithmeticResults

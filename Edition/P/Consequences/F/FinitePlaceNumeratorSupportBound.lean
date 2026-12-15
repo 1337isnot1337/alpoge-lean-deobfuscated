@@ -24,12 +24,12 @@ open Classical in
 theorem sum_log_norm_le_log_numerator_support {F : Type} [Field F] [NumberField F] {r : ℕ} (z : Fin (r + 1) → F) {t : F} (ht : t ≠ 0)
     (e : ℕ) (S : Finset (FinitePlace F)) (c : FinitePlace F → Fin (r + 1)) (hS : ∀ w ∈ S, w t < w (z (c w)) ^ e) :
     ∑ w ∈ S, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ logCoordinateRadical z t e := by
-  have hLogNormBound : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
+  have hLogNormNonneg : ∀ w : FinitePlace F, 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) :=
     fun w => Real.log_nonneg <| by
       exact_mod_cast (HeightOneSpectrum.one_lt_absNorm w.maximalIdeal).le
   set g : FinitePlace F → ℝ := fun w =>
     if ∃ b, w t < w (z b) ^ e then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 with hg
-  have hDataZ : logCoordinateRadical z t e = ∑ᶠ w, g w := by
+  have hProdFormula : logCoordinateRadical z t e = ∑ᶠ w, g w := by
     let E : FinitePlace F ≃ HeightOneSpectrum (𝓞 F) :=
       ⟨FinitePlace.maximalIdeal, FinitePlace.mk, FinitePlace.mk_maximalIdeal,
         FinitePlace.maximalIdeal_mk⟩
@@ -68,13 +68,13 @@ theorem sum_log_norm_le_log_numerator_support {F : Type} [Field F] [NumberField 
       exact lt_irrefl _ hb
   have hS' : ∑ w ∈ S, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) = ∑ w ∈ S, g w :=
     Finset.sum_congr rfl fun w hw => (if_pos ⟨c w, hS w hw⟩).symm
-  rw [hDataZ, hS', finsum_eq_sum_of_support_subset (s := S ∪ hsupp.toFinset) g
+  rw [hProdFormula, hS', finsum_eq_sum_of_support_subset (s := S ∪ hsupp.toFinset) g
     (fun w hw => Finset.mem_coe.2 (Finset.mem_union_right _ (hsupp.mem_toFinset.2 hw)))]
   refine Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun w _ _ => ?_
   rw [hg]
   dsimp only
   split_ifs
-  · exact hLogNormBound w
+  · exact hLogNormNonneg w
   · exact le_rfl
 
 end ArithmeticResults.LogCotangent2.HomogeneousGenericPoints

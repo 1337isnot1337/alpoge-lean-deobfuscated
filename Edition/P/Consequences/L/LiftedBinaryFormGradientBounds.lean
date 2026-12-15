@@ -12,28 +12,27 @@ import P.Consequences.B.BinaryFormGradientResultantBounds
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
-    ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
 private lemma factorial_power_bound_of_lift {G G' : ℕ → ℕ} (hGG' : Lift G G') (m : ℕ) (hm : 2 ≤ m) :
     4 * m * m * (m + m).factorial * (m + 1) ^ (m + m) + (m + m) ≤ G' (m + 1) := by
-  obtain ⟨-, -, -, hmono, hBounded2, -⟩ := growth_closure_properties_hold G hGG'.1
+  obtain ⟨-, -, -, hmono, hBounded, -⟩ := growth_closure_properties_hold G hGG'.1
   set n := m + 1
   have h0 : n ≤ G^[0] n := le_rfl
   have h1 : n ≤ G^[1] n := hmono 0 1 n n (by omega) le_rfl
   have h2 : n ≤ G^[2] n := hmono 0 2 n n (by omega) le_rfl
-  have hLeAux2 : n + n ≤ G^[1] n := (hBounded2 0 n n n h0 h0).1
-  have hPowLe9 : 2 ^ n ≤ G^[1] n := (hBounded2 0 n n n h0 h0).2.2.2.1
-  have hArith2 : 2 ^ n * n ≤ G^[2] n := (hBounded2 1 n _ _ hPowLe9 h1).2.1
-  have h3a : 2 ^ n * n * n ≤ G^[3] n := (hBounded2 2 n _ _ hArith2 h2).2.1
-  have h2f : (n + n).factorial ≤ G^[2] n := (hBounded2 1 n _ _ hLeAux2 hLeAux2).2.2.2.2.1
+  have hDoubleLe : n + n ≤ G^[1] n := (hBounded 0 n n n h0 h0).1
+  have hPowLe : 2 ^ n ≤ G^[1] n := (hBounded 0 n n n h0 h0).2.2.2.1
+  have hPowMulLe : 2 ^ n * n ≤ G^[2] n := (hBounded 1 n _ _ hPowLe h1).2.1
+  have h3a : 2 ^ n * n * n ≤ G^[3] n := (hBounded 2 n _ _ hPowMulLe h2).2.1
+  have h2f : (n + n).factorial ≤ G^[2] n := (hBounded 1 n _ _ hDoubleLe hDoubleLe).2.2.2.2.1
   have hFactBound : 2 ^ n * n * n * (n + n).factorial ≤ G^[4] n :=
-    (hBounded2 3 n _ _ h3a (h2f.trans (hmono 2 3 n n (by omega) le_rfl))).2.1
-  have h2p : n ^ (n + n) ≤ G^[2] n := (hBounded2 1 n _ _ h1 hLeAux2).2.2.1
-  have hFifthIterate : 2 ^ n * n * n * (n + n).factorial * n ^ (n + n) ≤ G^[5] n :=
-    (hBounded2 4 n _ _ hFactBound (h2p.trans (hmono 2 4 n n (by omega) le_rfl))).2.1
-  have hGrowthEstimate8 : 2 ^ n * n * n * (n + n).factorial * n ^ (n + n) + (n + n) ≤ G^[6] n :=
-    (hBounded2 5 n _ _ hFifthIterate (hLeAux2.trans (hmono 1 5 n n (by omega) le_rfl))).1
+    (hBounded 3 n _ _ h3a (h2f.trans (hmono 2 3 n n (by omega) le_rfl))).2.1
+  have h2p : n ^ (n + n) ≤ G^[2] n := (hBounded 1 n _ _ h1 hDoubleLe).2.2.1
+  have hFactPowBound : 2 ^ n * n * n * (n + n).factorial * n ^ (n + n) ≤ G^[5] n :=
+    (hBounded 4 n _ _ hFactBound (h2p.trans (hmono 2 4 n n (by omega) le_rfl))).2.1
+  have hFactPowAdd : 2 ^ n * n * n * (n + n).factorial * n ^ (n + n) + (n + n) ≤ G^[6] n :=
+    (hBounded 5 n _ _ hFactPowBound (hDoubleLe.trans (hmono 1 5 n n (by omega) le_rfl))).1
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -42,7 +41,7 @@ private lemma factorial_power_bound_of_lift {G G' : ℕ → ℕ} (hGG' : Lift G 
   calc 4 * m * m * (m + m).factorial * (m + 1) ^ (m + m) + (m + m)
       ≤ 2 ^ n * n * n * (n + n).factorial * n ^ (n + n) + (n + n) := by
         gcongr <;> omega
-    _ ≤ G^[6] n := hGrowthEstimate8
+    _ ≤ G^[6] n := hFactPowAdd
     _ ≤ G^[99] n := hmono 6 99 n n (by omega) le_rfl
     _ ≤ G' n := hGG'.2 n
 

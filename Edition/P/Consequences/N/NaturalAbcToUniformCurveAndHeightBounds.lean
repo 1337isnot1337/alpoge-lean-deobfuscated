@@ -35,23 +35,23 @@ def NaturalAbcUniformCurveBounds : Prop :=
     UniformTorsionAndHeightBounds (heightConstant (K 49) / 2) (torsionCardConstant (K 49))
 
 theorem derivative_generator_bounds_of_abc (hGenHeight : ConditionalGeneratorHeightBound) (hHeightLower : HeightLowerBoundStatement)
-    (hTorsionCard : TorsionCardStatement) (hInt : AbcBoundImpliesGcdScaledBound) (hApproxOf : GcdScaledAbcImpliesRadicalPowerBound) :
+    (hTorsionCard : TorsionCardStatement) (hInt : AbcBoundImpliesGcdScaledBound) (hGcdRadical : GcdScaledAbcImpliesRadicalPowerBound) :
     NaturalAbcDerivativeAndGeneratorBounds := by
   intro K hK m hm W L M f G r k B hD hG hB P hP
-  have hS := primitive_radical_power_bound_one_fiftieth hInt hApproxOf hK
+  have hS := primitive_radical_power_bound_one_fiftieth hInt hGcdRadical hK
   obtain ⟨hc, hL⟩ := hHeightLower _ hS
   have hm' : (5 : ℝ) ≤ m := by exact_mod_cast hm
-  have hLeOne : 1 / ((m : ℝ) + 1) < 1 / 5 :=
+  have hInvLt : 1 / ((m : ℝ) + 1) < 1 / 5 :=
     one_div_lt_one_div_of_lt (by norm_num) (by linarith)
-  exact hGenHeight _ _ _ _ (by positivity) hLeOne (one_le_of_natural_inequality_at (hK m)) (hK m) hc hL (hTorsionCard _ hS)
+  exact hGenHeight _ _ _ _ (by positivity) hInvLt (one_le_of_natural_inequality_at (hK m)) (hK m) hc hL (hTorsionCard _ hS)
     W L M f G r k B hD hG hB P hP
 
-theorem uniform_curve_bounds_of_natural_abc (hPAux : ShortCurveBoundsImplyUniformBounds) (hHeightLower : HeightLowerBoundStatement)
-    (hTorsionCard : TorsionCardStatement) (hInt : AbcBoundImpliesGcdScaledBound) (hApproxOf : GcdScaledAbcImpliesRadicalPowerBound) :
+theorem uniform_curve_bounds_of_natural_abc (hRankAssembly : ShortCurveBoundsImplyUniformBounds) (hHeightLower : HeightLowerBoundStatement)
+    (hTorsionCard : TorsionCardStatement) (hInt : AbcBoundImpliesGcdScaledBound) (hGcdRadical : GcdScaledAbcImpliesRadicalPowerBound) :
     NaturalAbcUniformCurveBounds := by
   intro K hK
-  have hS := primitive_radical_power_bound_one_fiftieth hInt hApproxOf hK
+  have hS := primitive_radical_power_bound_one_fiftieth hInt hGcdRadical hK
   obtain ⟨hc, hL⟩ := hHeightLower _ hS
-  exact hPAux _ _ hc hL (hTorsionCard _ hS)
+  exact hRankAssembly _ _ hc hL (hTorsionCard _ hS)
 
 end ArithmeticResults

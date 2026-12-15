@@ -65,7 +65,7 @@ private theorem ev_eval_witt_polynomial_coeff {K ι S : Type} [Field K] [CommRin
     ev K (fun _ : ι => m + 1) x ((evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) f).coeff j) =
       (evalWittPolynomial p K x f).coeff j := by
   set φ := AuxiliaryTheory.CoordinateModels.WittPolynomials.ev (p := p) K (fun _ : ι => m + 1) x with hφ
-  have hMapEq12 : (WittVector.map (p := p) φ.toRingHom).comp
+  have hMapComp : (WittVector.map (p := p) φ.toRingHom).comp
       (WittVector.map (algebraMap K (CoordPolynomial K fun _ : ι => m + 1))) =
         WittVector.map (p := p) (algebraMap K S) := by
     refine RingHom.ext fun a => WittVector.ext fun n => ?_
@@ -77,7 +77,7 @@ private theorem ev_eval_witt_polynomial_coeff {K ι S : Type} [Field K] [CommRin
     rw [WittVector.map_coeff]; rfl
   rw [h1]
   simp only [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom]
-  rw [eval₂_comp_left, hMapEq12]
+  rw [eval₂_comp_left, hMapComp]
   refine eval_coeff_eq_of_coeff_eq _ _ _ f j fun l r hr => ?_
   simp only [Function.comp_apply, WittVector.map_coeff, AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables,
     WittVector.coeff_mk]
@@ -102,7 +102,7 @@ end PerturbedWittJetReduction
 open PerturbedWittJetReduction in
 theorem perturbed_witt_jet_reduction : PerturbedEquationReduction → ShiftedCoeffFilteredSpanBound →
     PerturbedEvaluationReduction → JacobianInverseBoundReduction → PerturbedWittJetReduction := by
-  intro hSelect hSat2 hPD hJI hSL hSub p _ m Γ t c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w I hΓ hk hT hρ hQ hEvalZero hx hu hg
+  intro hBalanced hSat hPD hJI hSL hSub p _ m Γ t c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w I hΓ hk hT hρ hQ hEvalZero hx hu hg
     hI hSlotDegreeEq
   obtain ⟨E, hE, hmem⟩ := hEvalZero
   set z := perturbedWittFamily p m x g with hz
@@ -117,20 +117,20 @@ theorem perturbed_witt_jet_reduction : PerturbedEquationReduction → ShiftedCoe
       add_mem' := fun ha hb J h1 h2 => by rw [AddMonoidAlgebra.coeff_add]; exact 𝔐.add_mem (ha J h1 h2) (hb J h1 h2)
       zero_mem' := fun J _ _ => by rw [AddMonoidAlgebra.coeff_zero]; exact 𝔐.zero_mem
       smul_mem' := fun a P hP J h1 h2 => by rw [MvPolynomial.coeff_smul]; exact 𝔐.smul_mem a (hP J h1 h2) }
-  have hHigh : ∀ P ∈ highIndexIdeal2 p m Γ T (σ ⊕ ν) S, P ∈ W' := fun P hP J h1 _ => by
+  have hMemW : ∀ P ∈ highIndexIdeal2 p m Γ T (σ ⊕ ν) S, P ∈ W' := fun P hP J h1 _ => by
     rw [coeff_eq_zero_of_index_le hP h1]; exact 𝔐.zero_mem
-  obtain ⟨-, -, hSLAux, -⟩ := hSL p K (m + 1) η S w
-  have hJ3 : evalSpace p K (m + 1) w ((c + k + 1) * (c + k + 2) ^ 5 : ℕ) *
+  obtain ⟨-, -, hFilt, -⟩ := hSL p K (m + 1) η S w
+  have hFiltMul : evalSpace p K (m + 1) w ((c + k + 1) * (c + k + 2) ^ 5 : ℕ) *
       evalSpace p K (m + 1) w ((c + k + 2) ^ 5 : ℕ) ≤ evalSpace p K (m + 1) w ((c + k + 2) ^ 6 : ℕ) := by
     have : (((c + k + 2) ^ 6 : ℕ) : ℝ) =
         (((c + k + 1) * (c + k + 2) ^ 5 : ℕ) : ℝ) + (((c + k + 2) ^ 5 : ℕ) : ℝ) := by
       push_cast; ring
     rw [this]
-    exact Submodule.mul_le.2 fun a ha b hb => hSLAux _ _ a b ha hb
-  have hBase4 : positiveFilteredSpan p K (m + 1) k (fun i : ν => evalWittPolynomial p K x (ρ i)) ≤
+    exact Submodule.mul_le.2 fun a ha b hb => hFilt _ _ a b ha hb
+  have hTruncLe : positiveFilteredSpan p K (m + 1) k (fun i : ν => evalWittPolynomial p K x (ρ i)) ≤
       positiveFilteredSpan p K (m + 1) k (fun i : ν => evalWittPolynomial p K x (ρ i)) * ⊤ := by
     intro a ha; simpa using Submodule.mul_mem_mul ha (Submodule.mem_top (x := (1 : S)))
-  have hPointwise : ∀ M ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 (t : ℝ) ⊓ weightAtMost p (fun _ : ν => m + 1) K 1 k,
+  have hWeightMem : ∀ M ∈ weightAtLeast p (fun _ : ν => m + 1) K 1 (t : ℝ) ⊓ weightAtMost p (fun _ : ν => m + 1) K 1 k,
       ∀ B ∈ weightAtMost p (fun _ : σ ⊕ ν => m + 1) K 1 k,
       V * ev K _ z (ev K (fun _ : ν => m + 1)
         (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) M * B) ∈ W' := by
@@ -138,39 +138,39 @@ theorem perturbed_witt_jet_reduction : PerturbedEquationReduction → ShiftedCoe
     rw [map_mul, eval_universal_witt_jet_substitution]
     set A := ev K _ (fun i => WittVector.map C (evalWittPolynomial p K x (ρ i)) +
       wittVariables p (fun _ : σ ⊕ ν => m + 1) S (.inr i)) M
-    have hH := hSelect hSub p m Γ c k T K S σ ν η ρ x g w M hΓ hg
+    have hH := hBalanced hSub p m Γ c k T K S σ ν η ρ x g w M hΓ hg
     have hsplit : V * (ev K _ (fun i => evalWittPolynomial p K z (ρ i)) M * ev K _ z B) =
         A * (V * ev K _ z B) +
           (ev K _ (fun i => evalWittPolynomial p K z (ρ i)) M - A) * (V * ev K _ z B) := by ring
     rw [hsplit]
-    refine W'.add_mem ?_ (hHigh _ (Ideal.mul_mem_right _ _ hH))
-    intro J hIndexJ hJt
+    refine W'.add_mem ?_ (hMemW _ (Ideal.mul_mem_right _ _ hH))
+    intro J hJMem hJt
     have h1 := coeff_mul_mem_submodule_mul (m := m) A (V * ev K _ z B) J
       (positiveFilteredSpan p K (m + 1) k (fun i : ν => evalWittPolynomial p K x (ρ i)))
       (evalSpace p K (m + 1) w ((c + k + 2) ^ 6 : ℕ))
-      (fun I' hI' => hSat2 p m t k K S σ ν _ M I' hM
+      (fun I' hI' => hSat p m t k K S σ ν _ M I' hM
         (le_trans (Nat.add_le_add_right (Finset.sum_le_sum fun i _ => slot_degree_mono2 hI' _) _) hJt))
-      (fun I' hI' => hJ3 (coeff_mul_mem_submodule_mul (m := m) V (ev K _ z B) I' _ _
-        (fun I'' hSub22 => hV I'' ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))
+      (fun I' hI' => hFiltMul (coeff_mul_mem_submodule_mul (m := m) V (ev K _ z B) I' _ _
+        (fun I'' hSub22 => hV I'' ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hJMem)))
         (fun I'' hSub22 => hPD hSL hSub p m Γ c k T K S σ ν η ρ x g w B I'' hΓ hk hT hx hg hB
-          ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))))
+          ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hJMem)))))
     exact h1
-  have imported_bound_spec : ∀ P ∈ squareThickening p K (m + 1) (t : ℝ) k
+  have hFiltMem : ∀ P ∈ squareThickening p K (m + 1) (t : ℝ) k
       (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) * weightAtMost p _ K 1 k,
       V * ev K _ z P ∈ W' := by
     intro P hP
     refine Submodule.mul_induction_on hP (fun a ha b hb => ?_) (fun a b ha hb => ?_)
     · obtain ⟨M, hM, rfl⟩ := ha
-      exact hPointwise M hM b hb
+      exact hWeightMem M hM b hb
     · rw [map_add, mul_add]; exact W'.add_mem ha hb
-  have hJNonneg : ev K _ z ((evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobian5 ρ)).coeff 0) =
+  have hEvCoeff : ev K _ z ((evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobian5 ρ)).coeff 0) =
       (evalWittPolynomial p K z (jacobian5 ρ)).coeff 0 := ev_eval_witt_polynomial_coeff z _ (Nat.zero_le _)
   have hfin : V * U * shiftedWittJetSubstitution p m x g Q ∈ W' := by
-    have := imported_bound_spec _ hmem
-    rwa [map_mul, map_pow, hJNonneg, ← hU, ← hN, ← mul_assoc] at this
-  have hRest : (V * U - 1) * shiftedWittJetSubstitution p m x g Q ∈ W' :=
-    hHigh _ (Ideal.mul_mem_right _ _ hVU)
-  have := W'.sub_mem hfin hRest
+    have := hFiltMem _ hmem
+    rwa [map_mul, map_pow, hEvCoeff, ← hU, ← hN, ← mul_assoc] at this
+  have hVUMem : (V * U - 1) * shiftedWittJetSubstitution p m x g Q ∈ W' :=
+    hMemW _ (Ideal.mul_mem_right _ _ hVU)
+  have := W'.sub_mem hfin hVUMem
   rw [show V * U * shiftedWittJetSubstitution p m x g Q - (V * U - 1) * shiftedWittJetSubstitution p m x g Q =
     shiftedWittJetSubstitution p m x g Q by ring] at this
   exact this I hI hSlotDegreeEq

@@ -52,7 +52,7 @@ theorem mem_places_above_singleton_iff {F E : Type} [Field F] [NumberField F] [F
 
 open Classical in
 theorem finrank_mul_log_absNorm_le_sum_over {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E] [Algebra F E]
-    (w : FinitePlace F) (t : F) (hPos12 : t ≠ 0) (hSlotAdd : w t < 1) (u : FinitePlace E → ℝ)
+    (w : FinitePlace F) (t : F) (htNe8 : t ≠ 0) (htLtOne2 : w t < 1) (u : FinitePlace E → ℝ)
     (T : Finset (FinitePlace E)) (hT : ∀ v, u v ≠ 0 → v ∈ T)
     (hu : ∀ v ∈ four_point_height_bound E {w}, -Real.log (v (algebraMap F E t)) ≤ u v) :
     (finrank F E : ℝ) * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤
@@ -62,11 +62,11 @@ theorem finrank_mul_log_absNorm_le_sum_over {F E : Type} [Field F] [NumberField 
   set L := Real.log (Ideal.absNorm p) with hL
   have hN1 : (1 : ℝ) < Ideal.absNorm p := by
     exact_mod_cast HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
-  have hLower2 : 0 < L := Real.log_pos hN1
-  have hWeight8 : 0 < w t := FinitePlace.pos_iff.mpr hPos12
+  have hLPos : 0 < L := Real.log_pos hN1
+  have hWPos : 0 < w t := FinitePlace.pos_iff.mpr htNe8
   have hinv : (Ideal.absNorm p : ℝ) ≤ w t⁻¹ :=
-    abs_norm_le_of_one_lt_finite_place w t⁻¹ (by rw [map_inv₀]; exact one_lt_inv₀ hWeight8 |>.mpr hSlotAdd)
-  have hLogNonneg19 : L ≤ -Real.log (w t) := by
+    abs_norm_le_of_one_lt_finite_place w t⁻¹ (by rw [map_inv₀]; exact one_lt_inv₀ hWPos |>.mpr htLtOne2)
+  have hLLeNegLog : L ≤ -Real.log (w t) := by
     rw [← Real.log_inv, ← map_inv₀]
     exact Real.log_le_log (by linarith) hinv
   have hbound : ∀ v ∈ four_point_height_bound E {w}, ((v.maximalIdeal.asIdeal.ramificationIdx (𝓞 F) *
@@ -86,13 +86,13 @@ theorem finrank_mul_log_absNorm_le_sum_over {F E : Type} [Field F] [NumberField 
   have : Fintype (p.primesOver (𝓞 E)) := Fintype.ofFinite _
   have hsum := Ideal.sum_ramification_inertia_eq_finrank p (𝓞 E)
   rw [← IsFractionRing.finrank_eq (𝓞 F) F (𝓞 E) E] at hsum
-  have hMemRange : ∀ v ∈ four_point_height_bound E {w}, v ∈ T := fun v hWitness ↦ hT v (by
+  have hSubT : ∀ v ∈ four_point_height_bound E {w}, v ∈ T := fun v hWitness ↦ hT v (by
     have h1 := hbound v hWitness
     have h2 : (0 : ℝ) < ((v.maximalIdeal.asIdeal.ramificationIdx (𝓞 F) *
       v.maximalIdeal.asIdeal.inertiaDeg (𝓞 F) : ℕ) : ℝ) := by exact_mod_cast hpos v hWitness
-    have := mul_pos h2 hLower2
+    have := mul_pos h2 hLPos
     linarith)
-  have hAuxBound6 : ∀ q : p.primesOver (𝓞 E), (finitePlaceOfPrimeOver w q).maximalIdeal.asIdeal = q.1 := by
+  have hMaxIdealEq : ∀ q : p.primesOver (𝓞 E), (finitePlaceOfPrimeOver w q).maximalIdeal.asIdeal = q.1 := by
     intro q
     simp [finitePlaceOfPrimeOver, FinitePlace.maximalIdeal_mk]
   have hcast : (finrank F E : ℝ) * L = ∑ q : p.primesOver (𝓞 E),
@@ -107,12 +107,12 @@ theorem finrank_mul_log_absNorm_le_sum_over {F E : Type} [Field F] [NumberField 
         refine Finset.sum_bij (fun q _ ↦ finitePlaceOfPrimeOver w q) ?_ ?_ ?_ ?_
         · intro q _
           have hWitness : finitePlaceOfPrimeOver w q ∈ four_point_height_bound E {w} := by
-            rw [mem_places_above_singleton_iff, hAuxBound6]
+            rw [mem_places_above_singleton_iff, hMaxIdealEq]
             exact q.2.2.over.symm
-          exact Finset.mem_filter.mpr ⟨hMemRange _ hWitness, hWitness⟩
+          exact Finset.mem_filter.mpr ⟨hSubT _ hWitness, hWitness⟩
         · intro q₁ _ q₂ _ h
           apply Subtype.ext
-          rw [← hAuxBound6 q₁, ← hAuxBound6 q₂, h]
+          rw [← hMaxIdealEq q₁, ← hMaxIdealEq q₂, h]
         · intro v hWitness
           have hv' := (mem_places_above_singleton_iff w v).mp (Finset.mem_filter.mp hWitness).2
           refine ⟨⟨v.maximalIdeal.asIdeal, v.maximalIdeal.isPrime, ⟨hv'.symm⟩⟩,
@@ -120,7 +120,7 @@ theorem finrank_mul_log_absNorm_le_sum_over {F E : Type} [Field F] [NumberField 
           simp only [finitePlaceOfPrimeOver]
           exact FinitePlace.mk_maximalIdeal v
         · intro q _
-          rw [hAuxBound6]
+          rw [hMaxIdealEq]
     _ ≤ ∑ v ∈ T.filter (· ∈ four_point_height_bound E {w}), u v :=
         Finset.sum_le_sum fun v hWitness ↦ hbound v (Finset.mem_filter.mp hWitness).2
 
@@ -137,15 +137,15 @@ theorem conductor_sum_lower_bound : conductorSumLowerBound := by
   calc ∑ w ∈ hS.toFinset, (finrank F E : ℝ) * Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
       ≤ ∑ w ∈ hS.toFinset, ∑ v ∈ T.filter (· ∈ four_point_height_bound E {w}), u v := by
         refine Finset.sum_le_sum fun w hw ↦ ?_
-        obtain ⟨t, hPos12, hSlotAdd, htu⟩ := ht w (hS.mem_toFinset.mp hw)
-        exact conductor_sum_lower_bound.finrank_mul_log_absNorm_le_sum_over w t hPos12 hSlotAdd u T hT htu
+        obtain ⟨t, htNe8, htLtOne2, htu⟩ := ht w (hS.mem_toFinset.mp hw)
+        exact conductor_sum_lower_bound.finrank_mul_log_absNorm_le_sum_over w t htNe8 htLtOne2 u T hT htu
     _ = ∑ v ∈ hS.toFinset.biUnion (fun w ↦ T.filter (· ∈ four_point_height_bound E {w})), u v := by
         rw [Finset.sum_biUnion]
-        intro w₁ _ w₂ _ hNonzero
+        intro w₁ _ w₂ _ hNe
         simp only [Function.onFun]
         rw [Finset.disjoint_filter]
         intro v _ h₁ h₂
-        apply hNonzero
+        apply hNe
         rw [conductor_sum_lower_bound.mem_places_above_singleton_iff] at h₁ h₂
         exact FinitePlace.maximalIdeal_injective
           (IsDedekindDomain.HeightOneSpectrum.asIdeal_injective (h₁.symm.trans h₂))

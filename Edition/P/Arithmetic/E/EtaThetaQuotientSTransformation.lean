@@ -8,7 +8,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Complex Matrix
 open UpperHalfPlane hiding I
@@ -21,13 +21,13 @@ private lemma cpow_automorphy_factor_eq (τ : ℍ) (s k : ℕ) (hsk : 3 + s = 2 
       exp (log (-I) * (3 / 2)) := by
   have hτ : (τ : ℂ) ≠ 0 := τ.ne_zero
   have hI : (-I : ℂ) ≠ 0 := neg_ne_zero.mpr I_ne_zero
-  have hRatioBound2 : arg (-I) + arg (τ : ℂ) ∈ Set.Ioc (-π) π := by
+  have hArgSumMem : arg (-I) + arg (τ : ℂ) ∈ Set.Ioc (-π) π := by
     rw [arg_neg_I]
     have h0 : 0 ≤ arg (τ : ℂ) := arg_nonneg_iff.mpr τ.im_pos.le
     have h1 : arg (τ : ℂ) ≤ π := arg_le_pi _
     constructor <;> linarith [Real.pi_pos]
   have hk : (τ : ℂ) ^ k = exp (k * log τ) := by rw [exp_nat_mul, exp_log hτ]
-  rw [cpow_def_of_ne_zero (mul_ne_zero hI hτ), log_mul hI hτ hRatioBound2, sqrt_eq_exp hτ, ← exp_nat_mul,
+  rw [cpow_def_of_ne_zero (mul_ne_zero hI hτ), log_mul hI hτ hArgSumMem, sqrt_eq_exp hτ, ← exp_nat_mul,
     _root_.zpow_neg, zpow_natCast, hk, ← exp_neg, ← exp_add, ← exp_add]
   congr 1
   have h : (3 : ℂ) + s = 2 * k := by exact_mod_cast hsk
@@ -67,21 +67,21 @@ private lemma prod_scaledAddChar_bilinear (x y : Fin 3 → ZMod p) :
 theorem theta_eta_S_transformation (h : ThetaComponentSTransformation) : SpanCoverSTransformation := by
   intro p n s k _ κ ρ hp hθ hκ hρ
   obtain ⟨C₀, hC₀⟩ := h p n κ hp hθ.1 hκ
-  obtain ⟨c, hc, hRhoMem7⟩ := weilRep_S_matrix hρ
+  obtain ⟨c, hc, hcSpec⟩ := weilRep_S_matrix hρ
   have hsk : 3 + s = 2 * k := by
     rcases hθ.2.2 with ⟨-, rfl, rfl⟩ | ⟨-, rfl, rfl⟩ <;> rfl
   refine ⟨C₀ * exp (log (-I) * (3 / 2)) * (Complex.sqrt I)⁻¹ ^ s / c ^ 3, fun τ x => ?_⟩
-  have hIneq2 : tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) ModularGroup.S)
+  have hRhoS : tensorAction ρ (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) ModularGroup.S)
       (etaTwist κ s τ) x = c ^ 3 * (ModularForm.eta τ ^ s *
         ∑ y, scaledAddChar (-2 * (x ⬝ᵥ y)) * thetaComponent κ τ y) := by
-    simp only [tensorAction, etaTwist, hRhoMem7, Finset.prod_mul_distrib, Finset.prod_const,
+    simp only [tensorAction, etaTwist, hcSpec, Finset.prod_mul_distrib, Finset.prod_const,
       Finset.card_univ, Fintype.card_fin, prod_scaledAddChar_bilinear, Finset.mul_sum]
     exact Finset.sum_congr rfl fun y _ => by ring
-  have hBoxEq : ∀ D X : ℂ, D / c ^ 3 * (c ^ 3 * X) = D * X := fun D X => by field_simp
-  rw [ModularForm.SL_slash_apply, hIneq2, hBoxEq]
+  have hCubeCancel : ∀ D X : ℂ, D / c ^ 3 * (c ^ 3 * X) = D * X := fun D X => by field_simp
+  rw [ModularForm.SL_slash_apply, hRhoS, hCubeCancel]
   simp only [etaTwist]
   rw [hC₀, eta_S_transform, ModularGroup.denom_S, mul_pow, mul_pow]
   linear_combination (C₀ * (∑ y, scaledAddChar (-2 * (x ⬝ᵥ y)) * thetaComponent κ τ y) *
     (Complex.sqrt I)⁻¹ ^ s * ModularForm.eta τ ^ s) * cpow_automorphy_factor_eq τ s k hsk
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

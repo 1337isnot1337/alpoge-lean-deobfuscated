@@ -45,31 +45,31 @@ end Defs
 def SharpIdealPairInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y W : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) → ∀ (r : ℕ) (ε : ℝ), 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
-    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) →
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (logHeightTerm logError3 : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
+    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (logHeightTerm i)) → (∀ i, IsWeilFunction2 (W i) (logError3 i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
-      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) / finrank k F ≤
+      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * logHeightTerm (j w) F P w - logError3 (j w) F P w - w.1.logNorm2)) / finrank k F ≤
         relLogDiscriminant k F + ε * hLocPair8.height2 P + C
 
 def UniformIdealPairInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y W : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) → ∀ ε : ℝ, 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
-    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) → ∀ r : ℕ,
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (logHeightTerm logError3 : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 →
+    A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (logHeightTerm i)) → (∀ i, IsWeilFunction2 (W i) (logError3 i)) → ∀ r : ℕ,
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
-      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) / finrank k F ≤
+      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * logHeightTerm (j w) F P w - logError3 (j w) F P w - w.1.logNorm2)) / finrank k F ≤
         ε * hLocPair8.height2 P + C * (1 + Real.log |(discr F : ℝ)|)
 
 def SharpIdealInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonical (Y i) (c i)) → ∀ (r : ℕ) (ε : ℝ), 0 < ε →
-  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 : Fin p → V.LocalHeight2),
-    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) →
+  ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (logHeightTerm : Fin p → V.LocalHeight2),
+    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (logHeightTerm i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F], finrank k F ≤ r → ∀ P : V.RationalPoint2 F, P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
-      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - w.1.logNorm2)) / finrank k F ≤
+      lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * logHeightTerm (j w) F P w - w.1.logNorm2)) / finrank k F ≤
         relLogDiscriminant k F + ε * hLocPair8.height2 P + C
 
 def AtlasHeightInequality (e : ℕ → ℕ → ℕ) (err : ℕ → ℕ → ℝ → ℝ) : Prop :=

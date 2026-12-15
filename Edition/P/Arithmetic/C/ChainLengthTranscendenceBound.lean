@@ -59,9 +59,9 @@ theorem chain_length_le_trdeg2 {k B Ω : Type} [Field k] [CommRing B] [Algebra k
       simp
     rw [this, AlgHom.coe_comp]
     exact hφ.comp hg
-  have hStepError := hind.cardinalMk_le_trdeg
-  rw [Cardinal.mk_fin] at hStepError
+  have hCardLe := hind.cardinalMk_le_trdeg
+  rw [Cardinal.mk_fin] at hCardLe
   calc (q.length : Cardinal) ≤ s := by exact_mod_cast hlen
-    _ ≤ _ := hStepError
+    _ ≤ _ := hCardLe
 
 end ArithmeticCore.ValuedFunctionFields.curve2.PointSpecialization

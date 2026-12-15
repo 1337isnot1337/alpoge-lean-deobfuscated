@@ -1,0 +1,40 @@
+/- Reading edition
+Combines the previously established pullback, tail-control, generation and arithmetic
+results to prove the flatness improvement reduction.
+-/
+
+import P.AdditionalResults.L.LongStepWindowSelection
+import P.AdditionalResults.S.SpecializationValuationAndHeightLemmas
+import P.AdditionalResults.U.UltraproductSpecializationTransfer
+import P.AdditionalResults.L.LimitMatricesAndArithmeticStep
+import P.AdditionalResults.T.TailControlFromUniformBoundsPart2
+import P.AdditionalResults.L.LimitPointsAndCurveSlices
+import P.AdditionalResults.U.UnboundedDegreeStep
+import P.AdditionalResults.S.SpecializationDegreeStep
+import P.AdditionalResults.I.InvariantSubfieldAssembly
+import P.AdditionalResults.U.UltraproductLimitsOfDynamicalChains
+import P.AdditionalResults.S.SupplementaryPowerCondition
+import P.AdditionalResults.O.OrbitClosednessAssembly
+import P.AdditionalResults.J.JacobianInvariantPrimeAlternative
+import P.AdditionalResults.P.PrimeHomogeneousCubicPullbackExclusion
+import P.AdditionalResults.P.PullbackPrimeAndCoprimeProperties
+import P.AdditionalResults.V.ValuationReductionLemmas
+import P.AdditionalResults.T.TailControlFromUniformBounds
+import P.AdditionalResults.T.TangentRatioLiftConstruction
+import P.AdditionalResults.C.CoreAssemblyTheorem
+import P.AdditionalResults.U.UltrapowerReductionToInvariantCurves
+import P.AdditionalResults.F.FrameGluingFromGaloisCompatibility
+set_option autoImplicit false
+
+namespace SupplementaryConditions.TraceForms
+open ThetaHeights W
+
+theorem flatness_improvement_holds : flatnessImprovementReduction := fun hyp pp =>
+  have hMain := membership_criterion_holds pullback_prime_coprime_properties bounded_members_divide_common
+  curve_chain_flatness_of_components joinShiftedUnit lieEnvelopeDimensionCondition_holds (tail_control_resolution_holds pp) (arithmetic_step_holds pullback_prime_coprime_properties periodic_point_avoids_hypersurface prime_factor_rescales_to_supported T.uniform_height_bound2) (dense_or_steps_from_rigidity ratio_mem_adjoin (tail_control_resolution_holds pp))
+    (U.unbounded_degree_step_holds pullback_prime_coprime_properties ratio_mem_adjoin (IntersectionCountBound.core_reduction_main hyp ratio_mem_adjoin)) (U.specialization_degree_step_holds ratio_mem_adjoin)
+    (implication_chain_holds (jacobian_alternative_holds pullback_prime_coprime_properties pullback_prime_cubic_ne_smul_pow) (mem_hom_iff_intertwines pullback_prime_coprime_properties periodic_point_avoids_hypersurface) (invariant_subfield_reduction_holds pullback_prime_coprime_properties (exceptional_height_reduction_holds pullback_prime_coprime_properties)) (tail_control_of_uniform pullback_prime_coprime_properties)
+      (frameGluing_from_jacobian_basis pullback_prime_coprime_properties transcendental_orbit (exceptional_height_reduction_holds pullback_prime_coprime_properties)))
+    (facts_imply_bounded_representation ratio_mem_adjoin) (inverse_power_cube_input_size pullback_prime_coprime_properties ratio_mem_adjoin hMain conjugation_lift_holds) (LocalDivisibility2.orbit_closedness_assembly pullback_prime_coprime_properties ratio_mem_adjoin hMain (invariant_curve_criterion pullback_prime_coprime_properties conjugation_lift_holds) frame_gluing_of_galois_compatible_coords iterate_descent)
+
+end SupplementaryConditions.TraceForms

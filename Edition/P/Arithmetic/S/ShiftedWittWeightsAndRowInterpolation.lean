@@ -367,8 +367,8 @@ end RowInterpolationReduction
 
 open RowInterpolationReduction in
 theorem row_interpolation_reduction : RowInterpolationReduction := by
-  intro hS hU hW hTop hCS hRefinement p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔄 j f hc
-      hΓ hk hSetAux
+  intro hS hU hW hTop hCS hCSAux p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔄 j f hc
+      hΓ hk hCells6
     hj₁ hRec2
   set R := differenceEquationSpan p m k ρ z
   set J := evalSpace p K (m + 1) w
@@ -377,19 +377,19 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
   have ha4 : 4 ≤ 2 * g + k + 2 := by omega
   have hba : g + k + 2 ≤ 2 * g + k + 2 := by omega
   have hmono := (hS p K (m + 1) η S w).1
-  have hjAux2 : ∀ I' : WittMultiIndex fun _ : Fin (s + r) => m + 1, index p m Γ I' < (θ' + 1) * p ^ m →
+  have hIndexLt : ∀ I' : WittMultiIndex fun _ : Fin (s + r) => m + 1, index p m Γ I' < (θ' + 1) * p ^ m →
       ∑ i : Fin (s + r) with j.val ≤ i.val, slotDegree p I' i + P.y j * p ^ m < (s + r - j) * T * p ^ m →
       (segmentPoint p m z.x (P.auxiliary z j) Q).coeff I' ∈
         (𝔄 ⊔ R) * J (((2 * g + k + 2) ^ 10 + (g + k + 2) ^ 5 : ℕ) : ℝ) := by
     intro I' hI' hn
     rcases Nat.lt_or_ge (j : ℕ) s with hjs | hjs
-    · have h := hRefinement p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔄 j hc hΓ hk hj₁ hjs
+    · have h := hCSAux p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔄 j hc hΓ hk hj₁ hjs
         (hRec2 (j + 1) (by omega) (by omega)) I' hI' hn
       exact submodule_mul_mono5 le_sup_left (hmono (by exact_mod_cast Nat.le_add_left _ _)) h
-    · have hJScaled : (j : ℕ) = s := le_antisymm (Nat.lt_succ_iff.1 j.isLt) hjs
-      simp only [hJScaled, Nat.add_sub_cancel_left] at hn
-      have h := hTop p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w _ I' hc hΓ hk hSetAux hI' hn
-      have hcs : P.auxiliary z (j : ℕ) = P.auxiliary z s := by rw [hJScaled]
+    · have hjEq : (j : ℕ) = s := le_antisymm (Nat.lt_succ_iff.1 j.isLt) hjs
+      simp only [hjEq, Nat.add_sub_cancel_left] at hn
+      have h := hTop p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w _ I' hc hΓ hk hCells6 hI' hn
+      have hcs : P.auxiliary z (j : ℕ) = P.auxiliary z s := by rw [hjEq]
       rw [hcs]
       have h' := submodule_mul_mono5 (mul_filtration_sup_le_sup_mul hS p K (m + 1) w 𝔄 R (by positivity)) le_rfl h
       refine mul_filtration_mul_filtration_le hS p K (m + 1) w _ ?_ h'
@@ -419,7 +419,7 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
         exact weighted_span_bound_mono8 hS h (by positivity)
     have hcols : ∀ l a, WittWeightBound p K (m + 1) w ((g + g : ℕ) : ℝ) (P.auxiliary z j l a) := fun l a =>
       (hS p K (m + 1) η S w).2.2.2.2.2.2.1 g g _ _ (hc.elements.1 l).1 (hframe l a)
-    have hInitialBound : 2 * Fintype.card (Fin s ⊕ Fin r) * ((s + r) * (D + 1)) < B := by
+    have hBLarge : 2 * Fintype.card (Fin s ⊕ Fin r) * ((s + r) * (D + 1)) < B := by
       have := hc.exists_bounded_coeffs_det_ne_zero
       simp only [Fintype.card_sum, Fintype.card_fin]
       calc 2 * (s + r) * ((s + r) * (D + 1)) = 2 * (s + r) ^ 2 * (D + 1) := by ring
@@ -427,26 +427,26 @@ theorem row_interpolation_reduction : RowInterpolationReduction := by
     have h := hU p m Γ θ' B (T - 1) ((s + r) * (D + 1)) (g + g) K S (Fin s ⊕ Fin r)
         (Fin (s + r)) η Q z.x
       (P.auxiliary z j) w _ I i (by omega)
-          (by have := hc.size; have := hc.degree_lt2; omega) hInitialBound hQ hc.directionalDerivative2
-      hcols hSetAux hI (by rwa [Nat.sub_add_cancel hT])
+          (by have := hc.size; have := hc.genusLt; omega) hBLarge hQ hc.coeffBound17
+      hcols hCells6 hI (by rwa [Nat.sub_add_cancel hT])
     refine Submodule.mem_sup_right ?_
     have h' := submodule_mul_mono5 (submodule_mul_mono5 (le_sup_left : 𝔄 ≤ 𝔄 ⊔ R) le_rfl) le_rfl h
     refine mul_filtration_mul_filtration_le hS p K (m + 1) w _ ?_ h'
     have hsize := hc.size
-    have hDT := hc.degree_lt
+    have hDegLt := hc.degree_lt
     exact_mod_cast fifth_pow_add_prod_le_eleventh_pow ha4 hba (by omega) (by omega) (by omega)
   · simp only [not_exists, not_le] at hcol
     rcases hK with ⟨i, hi⟩ | hK | hK
     · exact absurd hi (not_le.2 (hcol i))
     ·
       have hb := power_sum_le_eleventh_power ha4 hba
-      refine Submodule.mem_sup_right (submodule_mul_mono5 le_rfl (hmono ?_) (hjAux2 I hI hK))
+      refine Submodule.mem_sup_right (submodule_mul_mono5 le_rfl (hmono ?_) (hIndexLt I hI hK))
       exact_mod_cast (Nat.le_add_right _ _).trans hb
     ·
       set 𝔅 := (𝔄 ⊔ R) * J (((2 * g + k + 2) ^ 10 + (g + k + 2) ^ 5 : ℕ) : ℝ)
-      have hShortSet : ActiveKeysBounded p m Γ θ' z.x Q 𝔅 := fun I' hI' =>
-        submodule_mul_mono5 le_sup_left (hmono (by exact_mod_cast Nat.le_add_left _ _)) (hSetAux I' hI')
-      have h := hCS p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f I hc hΓ hk hShortSet hjAux2 hI
+      have hVanish : ActiveKeysBounded p m Γ θ' z.x Q 𝔅 := fun I' hI' =>
+        submodule_mul_mono5 le_sup_left (hmono (by exact_mod_cast Nat.le_add_left _ _)) (hCells6 I' hI')
+      have h := hCS p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f I hc hΓ hk hVanish hIndexLt hI
         (fun i => (hcol i).le) hK
       have hE := (hS p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).1
       have hb := power_sum_le_eleventh_power ha4 hba

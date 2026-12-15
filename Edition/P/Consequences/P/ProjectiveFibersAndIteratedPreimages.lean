@@ -15,7 +15,7 @@ namespace ArithmeticResults
 
 open MvPolynomial ProjectiveDynamics FirstHitGrowth
 
-section Approximation3
+section AdjoinLemmas
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
 private def restrictToLine (G : MvPolynomial (Fin 2) F) (u v : Fin 2 → K) : Polynomial K :=
@@ -80,7 +80,7 @@ private theorem restrictToLine_degree_and_coeff {G : MvPolynomial (Fin 2) F} {n 
     rw [map_sum]
     exact Finset.sum_congr rfl fun m hm => (key m hm).2
 
-end Approximation3
+end AdjoinLemmas
 
 section Points
 variable {K : Type} [Field K]
@@ -145,12 +145,12 @@ namespace ProjectiveDynamics
 variable {F : Type} [Field F] {d : ℕ} (f : ProjectiveDynamics F d)
 
 private theorem eval_ne_zero_of_ne_zero {x : Fin 2 → AlgebraicClosure F} (hx : x ≠ 0) : f.applyOverClosure x ≠ 0 :=
-  fun h => hx (f.onlyTrivialZero x fun e => congrFun h e)
+  fun h => hx (f.injective15 x fun e => congrFun h e)
 
 private theorem eval_smul3 (c : AlgebraicClosure F) (x : Fin 2 → AlgebraicClosure F) :
     f.applyOverClosure (c • x) = c ^ d • f.applyOverClosure x := by
   funext e
-  exact SquarefreeHomogeneousForm.aeval_smul_of_homogeneous (f.homogeneous e) c x
+  exact ComputableLemmas.aeval_smul_of_homogeneous (f.homogeneous e) c x
 
 private def projectiveMap (p : Option (AlgebraicClosure F)) : Option (AlgebraicClosure F) :=
   projectiveCoordinate2 (f.applyOverClosure (projectiveRepresentative p))
@@ -210,11 +210,11 @@ private theorem projective_map_surjective (hd : d ≠ 0) : Function.Surjective f
   · refine ⟨none, ?_⟩
     rw [← coordinate_representative (none : Option (AlgebraicClosure F))]
     exact (f.projective_image_eq_iff_det_zero hn y).2 h
-  · have hdeg := f.natDegree_fiberPolynomial (u := projectiveRepresentative (some 0)) h
+  · have hFiberDeg := f.natDegree_fiberPolynomial (u := projectiveRepresentative (some 0)) h
     obtain ⟨t, ht⟩ := IsAlgClosed.exists_root
       (f.fiberPolynomial (projectiveRepresentative y) (projectiveRepresentative (some 0)) (projectiveRepresentative none)) (by
         intro h0
-        exact hd (hdeg.symm.trans (Polynomial.natDegree_eq_of_degree_eq_some h0)))
+        exact hd (hFiberDeg.symm.trans (Polynomial.natDegree_eq_of_degree_eq_some h0)))
     refine ⟨some t, ?_⟩
     have hWitness : projectiveRepresentative (some 0) + t • projectiveRepresentative none = projectiveRepresentative (some t) := by
       funext e; fin_cases e <;> simp [projectiveRepresentative]
@@ -253,26 +253,26 @@ private theorem no_three_distinct_singleton_fibers [CharZero F] (hd : 2 ≤ d)
     rw [Ne, det_representatives_zero_iff]
     rintro rfl
     exact h12 (hx₁.symm.trans hx₂)
-  have hDetAux4 : ∀ t s : AlgebraicClosure F,
+  have hDetShift : ∀ t s : AlgebraicClosure F,
       projectiveDet (u + t • v) (u + s • v) = (s - t) * projectiveDet u v :=
     fun t s => by simp only [projectiveDet, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
-  have hSAux : ∀ t : AlgebraicClosure F, u + t • v ≠ 0 := by
+  have hShiftNeZero : ∀ t : AlgebraicClosure F, u + t • v ≠ 0 := by
     intro t h
     apply huv
-    have := hDetAux4 t (t + 1)
+    have := hDetShift t (t + 1)
     rw [h] at this
     simpa [projectiveDet] using this.symm
-  have hRoot5 : ∀ (y : Option (AlgebraicClosure F)) (t : AlgebraicClosure F),
+  have hEvalCriterion : ∀ (y : Option (AlgebraicClosure F)) (t : AlgebraicClosure F),
       (f.fiberPolynomial (projectiveRepresentative y) u v).eval t = 0 ↔ f.projectiveMap (projectiveCoordinate2 (u + t • v)) = y := by
     intro y t
-    rw [eval_fiberPolynomial, f.projective_image_eq_iff_det_zero (hSAux t)]
-  have hBase4 : ∀ y, HasAtMostOnePreimage f.projectiveMap y → ∀ t s : AlgebraicClosure F,
+    rw [eval_fiberPolynomial, f.projective_image_eq_iff_det_zero (hShiftNeZero t)]
+  have hMapDet : ∀ y, HasAtMostOnePreimage f.projectiveMap y → ∀ t s : AlgebraicClosure F,
       (f.fiberPolynomial (projectiveRepresentative y) u v).eval t = 0 → (f.fiberPolynomial (projectiveRepresentative y) u v).eval s = 0 →
         s = t := by
     intro y hy t s ht hs
-    have := (coordinate_eq_iff_det_zero (hSAux t) (hSAux s)).1
-      (hy _ _ ((hRoot5 y t).1 ht) ((hRoot5 y s).1 hs))
-    rw [hDetAux4] at this
+    have := (coordinate_eq_iff_det_zero (hShiftNeZero t) (hShiftNeZero s)).1
+      (hy _ _ ((hEvalCriterion y t).1 ht) ((hEvalCriterion y s).1 hs))
+    rw [hDetShift] at this
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right huv)
   have hlead : ∀ y, f.projectiveMap x₂ ≠ y → projectiveDet (f.applyOverClosure v) (projectiveRepresentative y) ≠ 0 := by
     intro y hy h
@@ -281,9 +281,9 @@ private theorem no_three_distinct_singleton_fibers [CharZero F] (hd : 2 ≤ d)
     exact (f.projective_image_eq_iff_det_zero (projectiveRepresentative_ne_zero x₂) y).2 h
   have hu : ∀ y, (f.fiberPolynomial (projectiveRepresentative y) u v).eval 0 = 0 ↔ f.projectiveMap x₁ = y := by
     intro y
-    rw [hRoot5, zero_smul, add_zero, coordinate_representative]
+    rw [hEvalCriterion, zero_smul, add_zero, coordinate_representative]
   have c₁ : (f.fiberPolynomial (projectiveRepresentative y₁) u v).coeff 1 = 0 := by
-    have hq := eq_linear_power_of_unique_root (fun t ht => hBase4 y₁ h₁ 0 t ((hu y₁).2 hx₁) ht)
+    have hq := eq_linear_power_of_unique_root (fun t ht => hMapDet y₁ h₁ 0 t ((hu y₁).2 hx₁) ht)
     rw [f.natDegree_fiberPolynomial (hlead y₁ (hx₂.trans_ne (Ne.symm h12))), map_zero, sub_zero] at hq
     rw [hq, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
     simp [show (1 : ℕ) ≠ d by omega]
@@ -291,37 +291,34 @@ private theorem no_three_distinct_singleton_fibers [CharZero F] (hd : 2 ≤ d)
     by_contra hc
     obtain ⟨t, ht⟩ := IsAlgClosed.exists_root (f.fiberPolynomial (projectiveRepresentative y₂) u v) fun h0 => hc (by
       rw [Polynomial.eq_C_of_degree_eq_zero h0, Polynomial.coeff_C]; simp)
-    have h2 := h₂ _ _ ((hRoot5 y₂ t).1 ht) hx₂
-    rw [← coordinate_representative x₂, coordinate_eq_iff_det_zero (hSAux t) (projectiveRepresentative_ne_zero x₂)] at h2
+    have h2 := h₂ _ _ ((hEvalCriterion y₂ t).1 ht) hx₂
+    rw [← coordinate_representative x₂, coordinate_eq_iff_det_zero (hShiftNeZero t) (projectiveRepresentative_ne_zero x₂)] at h2
     apply huv
     rw [← h2]
     simp only [projectiveDet, Pi.add_apply, Pi.smul_apply, smul_eq_mul, u, v]
     ring
-  have hDegreeThree3 := f.natDegree_fiberPolynomial (u := u) (hlead y₃ (hx₂.trans_ne h23))
-  have hThirdAux : f.fiberPolynomial (projectiveRepresentative y₃) u v ≠ 0 := fun h => by
-    simp [h] at hDegreeThree3; omega
+  have hFiberDegY := f.natDegree_fiberPolynomial (u := u) (hlead y₃ (hx₂.trans_ne h23))
+  have hDetNeZero : f.fiberPolynomial (projectiveRepresentative y₃) u v ≠ 0 := fun h => by
+    simp [h] at hFiberDegY; omega
   obtain ⟨τ, hτ⟩ := IsAlgClosed.exists_root (f.fiberPolynomial (projectiveRepresentative y₃) u v) fun h0 => by
-    exact (by omega : d ≠ 0) (hDegreeThree3.symm.trans (Polynomial.natDegree_eq_of_degree_eq_some h0))
-  have hTauNonneg : τ ≠ 0 := by
+    exact (by omega : d ≠ 0) (hFiberDegY.symm.trans (Polynomial.natDegree_eq_of_degree_eq_some h0))
+  have hTauNeZero : τ ≠ 0 := by
     rintro rfl
     exact h13 (hx₁.symm.trans ((hu y₃).1 hτ))
   have c₃ : (f.fiberPolynomial (projectiveRepresentative y₃) u v).coeff 1 =
       (f.fiberPolynomial (projectiveRepresentative y₃) u v).leadingCoeff * ((-τ) ^ (d - 1) * d) := by
-    have hq := eq_linear_power_of_unique_root (fun t ht => hBase4 y₃ h₃ τ t hτ ht)
-    rw [hDegreeThree3, sub_eq_add_neg, ← map_neg] at hq
+    have hq := eq_linear_power_of_unique_root (fun t ht => hMapDet y₃ h₃ τ t hτ ht)
+    rw [hFiberDegY, sub_eq_add_neg, ← map_neg] at hq
     conv_lhs => rw [hq]
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow, Nat.choose_one_right]
   have c₃' : (f.fiberPolynomial (projectiveRepresentative y₃) u v).coeff 1 ≠ 0 := by
     rw [c₃]
-    refine mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hThirdAux)
-      (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 hTauNonneg)) (Nat.cast_ne_zero.2 (by omega)))
+    refine mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hDetNeZero)
+      (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 hTauNeZero)) (Nat.cast_ne_zero.2 (by omega)))
   have hrel :
-      projectiveDet (projectiveRepresentative y₂) (projectiveRepresentative y₃) * (f.fiberPolynomial
-          (projectiveRepresentative y₁) u v).coeff 1 +
-      projectiveDet (projectiveRepresentative y₃) (projectiveRepresentative y₁) * (f.fiberPolynomial
-          (projectiveRepresentative y₂) u v).coeff 1 +
-      projectiveDet (projectiveRepresentative y₁) (projectiveRepresentative y₂) * (f.fiberPolynomial
-          (projectiveRepresentative y₃) u v).coeff 1 =
+      projectiveDet (projectiveRepresentative y₂) (projectiveRepresentative y₃) * (f.fiberPolynomial (projectiveRepresentative y₁) u v).coeff 1 +
+      projectiveDet (projectiveRepresentative y₃) (projectiveRepresentative y₁) * (f.fiberPolynomial (projectiveRepresentative y₂) u v).coeff 1 +
+      projectiveDet (projectiveRepresentative y₁) (projectiveRepresentative y₂) * (f.fiberPolynomial (projectiveRepresentative y₃) u v).coeff 1 =
         0 := by
     simp only [coeff_fiberPolynomial, projectiveDet]
     ring
@@ -353,18 +350,18 @@ private theorem coprime_of_distinct_minpolys {F K : Type} [Field F] [Field K] [A
 namespace HomogeneousMap
 
 theorem iterated_preimages_of_level_set_bound : NewFactorFromPreimageGrowth := by
-  intro hLevelAux F _ _ d f β hd hIdentity
+  intro hMain F _ _ d f β hd hIdentity
   classical
-  have hInnerBound : ∃ γ, f.projectiveMap^[2] γ = some (algebraMap F _ β) ∧
+  have hExistsPreimage : ∃ γ, f.projectiveMap^[2] γ = some (algebraMap F _ β) ∧
       γ ≠ some (algebraMap F _ β) := by
-    obtain ⟨γ, hGamma, hγ, hNonzero⟩ := hIdentity
+    obtain ⟨γ, hGammaMem, hγ, hNonzero⟩ := hIdentity
     refine ⟨projectiveCoordinate2 γ, ?_, ?_⟩
-    · rw [← f.coordinate_iterate_eval hGamma,
-        coordinate_eq_some_iff (iterate_apply_over_closure_ne_zero f 2 hGamma)]
+    · rw [← f.coordinate_iterate_eval hGammaMem,
+        coordinate_eq_some_iff (iterate_apply_over_closure_ne_zero f 2 hGammaMem)]
       exact hγ
-    · rwa [Ne, coordinate_eq_some_iff hGamma]
-  obtain ⟨i, hi, S, hS, hcard⟩ := hLevelAux _ f.projectiveMap _ (f.projective_map_surjective (by omega))
-    (fun _ _ _ => f.no_three_distinct_singleton_fibers hd) hInnerBound 6
+    · rwa [Ne, coordinate_eq_some_iff hGammaMem]
+  obtain ⟨i, hi, S, hS, hcard⟩ := hMain _ f.projectiveMap _ (f.projective_map_surjective (by omega))
+    (fun _ _ _ => f.no_three_distinct_singleton_fibers hd) hExistsPreimage 6
   set T := S.preimage some (Option.some_injective _).injOn
   have hT : ∀ t ∈ T, FirstHitOutsideOrbit f.projectiveMap (some (algebraMap F _ β)) i (some t) :=
     fun t ht => hS _ (Finset.mem_preimage.1 ht)
@@ -378,7 +375,7 @@ theorem iterated_preimages_of_level_set_bound : NewFactorFromPreimageGrowth := b
     rw [Finset.card_image_of_injective _ (Option.some_injective _)] at this
     omega
   have hint : ∀ t : AlgebraicClosure F, IsIntegral F t := fun t => Algebra.IsIntegral.isIntegral t
-  have hRoot5 : ∀ t ∈ T, Polynomial.aeval t (dehomogenize4 (f.preimageForm β i)) = 0 :=
+  have hEvalCriterion : ∀ t ∈ T, Polynomial.aeval t (dehomogenize4 (f.preimageForm β i)) = 0 :=
     fun t ht => (f.dehomogenized_root_iff_iterate_eq β i t).2 (hT t ht).1
   have hmonic : ∀ q ∈ T.image (minpoly F), q.Monic := by
     intro q hq
@@ -406,7 +403,7 @@ theorem iterated_preimages_of_level_set_bound : NewFactorFromPreimageGrowth := b
     exact (minpoly.irreducible (hint t)).separable
   · refine Finset.prod_dvd_of_coprime hcop fun q hq => ?_
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hq
-    exact minpoly.dvd F t (hRoot5 t ht)
+    exact minpoly.dvd F t (hEvalCriterion t ht)
   · intro s hs
     refine IsCoprime.prod_left fun q hq => ?_
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hq

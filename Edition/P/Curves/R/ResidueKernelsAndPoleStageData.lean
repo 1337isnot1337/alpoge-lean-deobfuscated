@@ -60,37 +60,37 @@ theorem residue_surjective_and_kernel_properties (B : Subalgebra F K) (hB : IsAf
   refine ⟨?_, hmax, hNonzero, hmem⟩
   intro r
   obtain ⟨w, rfl⟩ := residue_surjective r
-  obtain ⟨s, hsB, hs1, hMulEvalBound⟩ := happ w.1 w.2
+  obtain ⟨s, hsB, hs1, hsMulMem⟩ := happ w.1 w.2
   have hs : (⟨s, hsB⟩ : B) ∉ RingHom.ker q := fun hk => by
     have := (hmem _).1 hk
     change W.valuation s < 1 at this
     rw [hs1] at this
     exact lt_irrefl _ this
   obtain ⟨y, i, hi, hyi⟩ := hmax.exists_inv hs
-  refine ⟨y * ⟨s * w.1, hMulEvalBound⟩, ?_⟩
-  have hq5 : q i = 0 := hi
+  refine ⟨y * ⟨s * w.1, hsMulMem⟩, ?_⟩
+  have hqi : q i = 0 := hi
   have h1 : q y * q ⟨s, hsB⟩ = 1 := by
     have := congrArg q hyi
-    rw [map_add, map_mul, hq5, add_zero, map_one] at this
+    rw [map_add, map_mul, hqi, add_zero, map_one] at this
     exact this
-  have h2 : q ⟨s * w.1, hMulEvalBound⟩ = q ⟨s, hsB⟩ * residue W w := by
+  have h2 : q ⟨s * w.1, hsMulMem⟩ = q ⟨s, hsB⟩ * residue W w := by
     rw [hq, RingHom.comp_apply, RingHom.comp_apply, ← map_mul]
     rfl
   rw [map_mul, h2, ← mul_assoc, h1, one_mul]
 
 theorem valuation_le_of_same_kernel (B : Subalgebra F K) (W W' : ValuationSubring K)
     (h' : ∀ b : B, b.1 ∈ W') (happ : ∀ f ∈ W, ∃ s ∈ B, W.valuation s = 1 ∧ s * f ∈ B)
-    (hKer : ∀ b : B, W.valuation b.1 < 1 ↔ W'.valuation b.1 < 1) : W ≤ W' := by
+    (hValLtOneIff3 : ∀ b : B, W.valuation b.1 < 1 ↔ W'.valuation b.1 < 1) : W ≤ W' := by
   intro f hf
-  obtain ⟨s, hsB, hs1, hMulEvalBound⟩ := happ f hf
+  obtain ⟨s, hsB, hs1, hsMulMem⟩ := happ f hf
   have hs' : W'.valuation s = 1 := by
     refine le_antisymm ((W'.valuation_le_one_iff _).2 (h' ⟨s, hsB⟩)) (not_lt.1 fun hlt => ?_)
-    have := (hKer ⟨s, hsB⟩).2 hlt
+    have := (hValLtOneIff3 ⟨s, hsB⟩).2 hlt
     change W.valuation s < 1 at this
     rw [hs1] at this
     exact lt_irrefl _ this
   rw [← W'.valuation_le_one_iff]
-  have := (W'.valuation_le_one_iff _).2 (h' ⟨s * f, hMulEvalBound⟩)
+  have := (W'.valuation_le_one_iff _).2 (h' ⟨s * f, hsMulMem⟩)
   change W'.valuation (s * f) ≤ 1 at this
   rwa [map_mul, hs', one_mul] at this
 
@@ -161,48 +161,48 @@ theorem valuationIdealIntersection (B : Subalgebra F K) (hB : IsAffineDedekindMo
 end stage_data_of_pole_and_residue
 
 theorem stage_data_of_pole_and_residue : StageDataOfPoleAndResidue := by
-  intro b hSumHeight hV F _ _ P j hj
-  obtain ⟨hF3, -, hG, -⟩ := b.words' F P.C
-  have hExt2 : IsOneVariableFunctionField F P.C.field := hF3.1
-  obtain ⟨φ, hPhiSupport, hPhiBound7⟩ := b.closureBound F P.C.field P.C.genus2 j hG hj.1
-  obtain ⟨hPhiGen, -, hMemCriterion2⟩ := hSumHeight F P.C.field P.C.genus2 j hG hj.1 φ (-(j φ).order).toNat hPhiSupport
+  intro b hWords hV F _ _ P j hj
+  obtain ⟨wordsSpec, -, hG, -⟩ := b.words' F P.C
+  have hExt : IsOneVariableFunctionField F P.C.field := wordsSpec.1
+  obtain ⟨φ, hPhiSupport, hPhiRest⟩ := b.closureBound F P.C.field P.C.genus2 j hG hj.1
+  obtain ⟨bound, -, hBoundSpec⟩ := hWords F P.C.field P.C.genus2 j hG hj.1 φ (-(j φ).order).toNat hPhiSupport
     (by omega) (by omega)
-  have hB : IsAffineDedekindModel (integralClosureAdjoin F φ) := (b.hGeneratorData2 F P.C.field hExt2 φ hPhiGen).1.1
-  have hOff2 : Algebra.Smooth F (integralClosureAdjoin F φ) := (b.hHeightAux18 F P.C.field hExt2 _ hB).1
-  obtain ⟨hreg, hDistEq⟩ := b.place_properties F P.C.field P.C.genus2 j hG hj.1
-  have hMapEq12 : (integralClosureAdjoin F φ).map j = regularOff2 j := by
+  have hB : IsAffineDedekindModel (integralClosureAdjoin F φ) := (b.hGeneratorData2 F P.C.field hExt φ bound).1.1
+  have hSmooth : Algebra.Smooth F (integralClosureAdjoin F φ) := (b.hHeightAux18 F P.C.field hExt _ hB).1
+  obtain ⟨hreg, hRest⟩ := b.place_properties F P.C.field P.C.genus2 j hG hj.1
+  have hMapEq : (integralClosureAdjoin F φ).map j = regularOff2 j := by
     ext y
     rw [Subalgebra.mem_map, hreg]
     constructor
     · rintro ⟨f, hf, rfl⟩
-      exact ⟨f, (hMemCriterion2 f).1 hf, rfl⟩
+      exact ⟨f, (hBoundSpec f).1 hf, rfl⟩
     · rintro ⟨f, hf, rfl⟩
-      exact ⟨f, (hMemCriterion2 f).2 hf, rfl⟩
-  have hjInjective : Function.Injective j := j.toRingHom.injective
+      exact ⟨f, (hBoundSpec f).2 hf, rfl⟩
+  have hjInj : Function.Injective j := j.toRingHom.injective
   let eB : integralClosureAdjoin F φ ≃ₐ[F] regularOff2 j :=
-    ((integralClosureAdjoin F φ).equivMapOfInjective j hjInjective).trans (Subalgebra.equivOfEq _ _ hMapEq12)
+    ((integralClosureAdjoin F φ).equivMapOfInjective j hjInj).trans (Subalgebra.equivOfEq _ _ hMapEq)
   have heB : ∀ c, ((eB c : regularOff2 j) : _) = j c.1 := fun c => rfl
-  obtain ⟨⟨hValEq, hGapLe⟩, -⟩ := b.order_nonpos_and_gap_encard_eq F P.C.field P.C.genus2 j hG hj.1
-  refine ⟨⟨Algebra.Smooth.of_equiv eB, hValEq, hGapLe⟩, ?_⟩
-  obtain ⟨-, eL, hExpAux3⟩ := b.hKernelInput F P.C
+  obtain ⟨⟨hLeft, hRight⟩, -⟩ := b.order_nonpos_and_gap_encard_eq F P.C.field P.C.genus2 j hG hj.1
+  refine ⟨⟨Algebra.Smooth.of_equiv eB, hLeft, hRight⟩, ?_⟩
+  obtain ⟨-, eL, hEL⟩ := b.hKernelInput F P.C
   let W : P.Δ → ValuationSubring P.C.field := fun y => (eL y.1).1
-  have hW : ∀ y : P.Δ, (W y).toSubring = localRing2 y.1 := fun y => (hExpAux3 y.1).1
-  have hWInjective : Function.Injective W := fun y y' hYY =>
-    Subtype.ext (eL.injective (Subtype.ext hYY))
+  have hW : ∀ y : P.Δ, (W y).toSubring = localRing2 y.1 := fun y => (hEL y.1).1
+  have hWInj : Function.Injective W := fun y y' hWEq =>
+    Subtype.ext (eL.injective (Subtype.ext hWEq))
   have hWNeTop : ∀ y : P.Δ, W y ≠ ⊤ := fun y =>
     ((hV F P.C y.1 (W y) (hW y)).2.1).1 (P.closed y.1 y.2)
   have hsub : ∀ (y : P.Δ) (c : integralClosureAdjoin F φ), c.1 ∈ W y := by
     intro y c
-    refine (hMemCriterion2 c.1).1 c.2 (W y) (eL y.1).2 ?_
+    refine (hBoundSpec c.1).1 c.2 (W y) (eL y.1).2 ?_
     by_contra hNonzero
     simp only [not_exists, not_and, not_lt] at hNonzero
     have hx : W y = (eL P.x.centre2).1 := by
       apply ValuationSubring.toSubring_injective
-      rw [(hExpAux3 P.x.centre2).1]
+      rw [(hEL P.x.centre2).1]
       ext z
       change z ∈ W y ↔ z ∈ localRing2 P.x.centre2
       rw [← hj.2 z]
-      exact ⟨hNonzero z, hDistEq (W y) (eL y.1).2 hNonzero z⟩
+      exact ⟨hNonzero z, hRest (W y) (eL y.1).2 hNonzero z⟩
     have hyx : y.1 = P.x.centre2 := eL.injective (Subtype.ext hx)
     exact P.off (hyx ▸ y.2)
   have happ : ∀ (y : P.Δ), ∀ f ∈ W y,
@@ -210,20 +210,20 @@ theorem stage_data_of_pole_and_residue : StageDataOfPoleAndResidue := by
     intro y
     have hO := b.hNormalize4 P.C.field (integralClosureAdjoin F φ).toSubring hB.isDedekind hB.fraction
     exact (hO.2.2 (W y) fun f hf => hsub y ⟨f, hf⟩).1
-  obtain ⟨I₀, p, hp4, hI₀, hNonzero, hMemRadical, hfin, hρ⟩ :=
-    stage_data_of_pole_and_residue.valuationIdealIntersection (integralClosureAdjoin F φ) hB W hWInjective hWNeTop hsub happ
+  obtain ⟨I₀, p, hp2, hI₀, hNonzero, hIdeal, hfin, hρ⟩ :=
+    stage_data_of_pole_and_residue.valuationIdealIntersection (integralClosureAdjoin F φ) hB W hWInj hWNeTop hsub happ
   let I : Ideal (regularOff2 j) := Ideal.comap (eB.symm : regularOff2 j →+* integralClosureAdjoin F φ) I₀
-  have hIMem : ∀ a, a ∈ I ↔ eB.symm a ∈ I₀ := fun a => Ideal.mem_comap
-  have hIEq : I = Ideal.map (eB : integralClosureAdjoin F φ →+* regularOff2 j) I₀ := by
+  have hMemIff : ∀ a, a ∈ I ↔ eB.symm a ∈ I₀ := fun a => Ideal.mem_comap
+  have hIMap : I = Ideal.map (eB : integralClosureAdjoin F φ →+* regularOff2 j) I₀ := by
     refine le_antisymm (fun a ha => ?_) (Ideal.map_le_iff_le_comap.2 fun c hc => ?_)
-    · have := Ideal.mem_map_of_mem (eB : integralClosureAdjoin F φ →+* regularOff2 j) ((hIMem a).1 ha)
+    · have := Ideal.mem_map_of_mem (eB : integralClosureAdjoin F φ →+* regularOff2 j) ((hMemIff a).1 ha)
       simpa using this
-    · rw [Ideal.mem_comap, hIMem]
+    · rw [Ideal.mem_comap, hMemIff]
       simpa using hc
   refine ⟨I, ?_, ?_, ?_, ?_⟩
-  · intro f a hfa2
-    have hpre : (eB.symm a).1 = f := hjInjective (by rw [← heB, AlgEquiv.apply_symm_apply, hfa2])
-    rw [hIMem, hI₀, hpre]
+  · intro f a hEq
+    have hpre : (eB.symm a).1 = f := hjInj (by rw [← heB, AlgEquiv.apply_symm_apply, hEq])
+    rw [hMemIff, hI₀, hpre]
     constructor
     · intro H y hy
       exact ((hV F P.C y _ (hW ⟨y, hy⟩)).1 f).2 (H ⟨y, hy⟩)
@@ -233,20 +233,20 @@ theorem stage_data_of_pole_and_residue : StageDataOfPoleAndResidue := by
     apply hNonzero
     rw [eq_bot_iff]
     intro c hc
-    have hIAux : eB c ∈ I := by
-      rw [hIMem, AlgEquiv.symm_apply_apply]
+    have hcMem : eB c ∈ I := by
+      rw [hMemIff, AlgEquiv.symm_apply_apply]
       exact hc
-    rw [hbot, Ideal.mem_bot] at hIAux
+    rw [hbot, Ideal.mem_bot] at hcMem
     rw [Ideal.mem_bot]
-    exact eB.injective (hIAux.trans (map_zero eB).symm)
-  · exact hMemRadical.comap _
-  · rw [LinearEquiv.finrank_eq (Ideal.quotientEquivAlg I₀ I eB hIEq).symm.toLinearEquiv, hfin,
+    exact eB.injective (hcMem.trans (map_zero eB).symm)
+  · exact hIdeal.comap _
+  · rw [LinearEquiv.finrank_eq (Ideal.quotientEquivAlg I₀ I eB hIMap).symm.toLinearEquiv, hfin,
       Pair.degree3, ← Finset.sum_coe_sort P.Δ]
     refine Finset.sum_congr rfl fun y _ => ?_
-    obtain ⟨ρ, hRhoAux5, hPowerEstimate8⟩ := hρ y
-    have := hp4 y
+    obtain ⟨ρ, hRhoSpec, hRhoEq⟩ := hρ y
+    have := hp2 y
     let := Ideal.Quotient.field (p y)
-    refine ((hV F P.C y.1 (W y) (hW y)).2.2 (integralClosureAdjoin F φ ⧸ p y) ρ hRhoAux5 fun a w hw => ?_).symm
-    rw [hPowerEstimate8 (algebraMap F (integralClosureAdjoin F φ) a) w hw, Ideal.Quotient.mk_algebraMap]
+    refine ((hV F P.C y.1 (W y) (hW y)).2.2 (integralClosureAdjoin F φ ⧸ p y) ρ hRhoSpec fun a w hw => ?_).symm
+    rw [hRhoEq (algebraMap F (integralClosureAdjoin F φ) a) w hw, Ideal.Quotient.mk_algebraMap]
 
 end ArithmeticCore.SmoothCurveData

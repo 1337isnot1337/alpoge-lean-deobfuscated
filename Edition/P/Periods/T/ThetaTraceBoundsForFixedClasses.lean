@@ -53,7 +53,7 @@ namespace GaloisThetaSystem.GaloisFormFamily
 theorem isLatticeSection_conjugate_prod (u : L ≃ₐ[ℚ] L) (J : (L ≃ₐ[ℚ] L) → BoundedCoordinatePair (Fin g) N) :
     IsPeriodicThetaForm X.Ω X.lattice (finrank ℚ L * N ^ 2) fun a => ∏ s, D.form (u * s) (J s) a := by
   rw [← IsGalois.card_aut_eq_finrank, Nat.card_eq_fintype_card]
-  exact isPeriodicThetaForm_prod (fun s => D.latticeSection_product_integral (u * s) (J s)) _
+  exact isPeriodicThetaForm_prod (fun s => D.formInLattice (u * s) (J s)) _
 
 omit [Fintype κ] in
 theorem trace_is_lattice_section (δ : κ → L) (v) :
@@ -101,12 +101,12 @@ private theorem exists_jet_minor_eq_tangent (N₀ : N ≠ 0) (a : RealCoordinate
       (∏ s, D.form s.1 (J s) a) ^ (g + 1) * (e * jetMinor N X.Ω ((N : ℝ) • a) I) := by
   obtain ⟨e, e₀, he⟩ := firstJet_scaled_eq_smul_tangent X.isPeriodMatrix N₀ a
   refine ⟨e, e₀, fun J I => ?_⟩
-  have h := congrFun (alternating_sum_firstJet_mul (fun b => (D.latticeSection_product_integral 1 b).1)
-    (isPeriodicThetaForm_prod (fun s => D.latticeSection_product_integral s.1 (J s)) Finset.univ).1 a) I
-  rw [show D.form 1 = fun b x => thetaCoordinate2 N X.Ω ((N : ℝ) • x) b from funext₂ D.triple_form_one, he] at h
+  have h := congrFun (alternating_sum_firstJet_mul (fun b => (D.formInLattice 1 b).1)
+    (isPeriodicThetaForm_prod (fun s => D.formInLattice s.1 (J s)) Finset.univ).1 a) I
+  rw [show D.form 1 = fun b x => thetaCoordinate2 N X.Ω ((N : ℝ) • x) b from funext₂ D.formOne2, he] at h
   refine Eq.trans (congrArg Matrix.det ?_) h
   ext t j
-  simp only [conjugateJetMatrix, jetMatrix2, Matrix.submatrix_apply, Matrix.of_apply, one_mul, ← D.triple_form_one,
+  simp only [conjugateJetMatrix, jetMatrix2, Matrix.submatrix_apply, Matrix.of_apply, one_mul, ← D.formOne2,
     fun x => prod_extendByIdentity fun s b => D.form s b x]
 
 theorem trace_jet_minors_ne_zero (h : BoundedTraceDualFamily c δ ω) (N₀ : N ≠ 0) (hN : Even N) (ne : ∀ s, ∃ b,
@@ -149,11 +149,11 @@ theorem theta_proportional_of_trace (h : BoundedTraceDualFamily c δ ω) (ne : �
   have h₁ := D.weighted_trace_sum_eq_product h (extendByIdentity3 (fun s => J s.1) b) a
   simp only [fun v => congrFun e v, Pi.smul_apply, smul_eq_mul, mul_left_comm _ z, ← Finset.mul_sum,
     D.weighted_trace_sum_eq_product h, prod_extendByIdentity fun s b => D.form s b a, prod_extendByIdentity fun s b => D.form s b a',
-      D.triple_form_one] at h₁
+      D.formOne2] at h₁
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff E₀, ← h₁]
   ring
 
-theorem trace_tangent_height_lower_bound (h : BoundedTraceDualFamily c δ ω) (N₀ : N ≠ 0) (hN : Even N) (auxiliary_structure_of_components : ThetaTangentHeightInequality g N c')
+theorem trace_tangent_height_lower_bound (h : BoundedTraceDualFamily c δ ω) (N₀ : N ≠ 0) (hN : Even N) (hThetaTangent : ThetaTangentHeightInequality g N c')
     (hy : RepresentsPoint3 i y (thetaNullValue N X.Ω)) (hp : ∀ s : L ≃ₐ[ℚ] L, RepresentsPoint3 i (s ∘ p) fun b =>
       D.form s b a) {π}
     (hπ : RepresentsPoint3 (algebraMap ℚ ℂ) π (rowMinor (jetMatrix2 (D.trace δ) a))) :
@@ -163,7 +163,7 @@ theorem trace_tangent_height_lower_bound (h : BoundedTraceDualFamily c δ ω) (N
   rw [firstJetMatrix_trace] at hπ
   obtain ⟨Y, ⟨u, u₀, hu⟩, hY⟩ := h.exists_minor_coords_of_rat_trace i (D.conjugateJetMatrix a) hπ
   obtain ⟨e, e₀, he⟩ := D.exists_jet_minor_eq_tangent N₀ a
-  have hx : RepresentsPoint3 i p (thetaCoordinate2 N X.Ω ((N : ℝ) • a)) := by simpa only [D.triple_form_one] using! hp 1
+  have hx : RepresentsPoint3 i p (thetaCoordinate2 N X.Ω ((N : ℝ) • a)) := by simpa only [D.formOne2] using! hp 1
   choose f f₀ hf using hp
   have t₀ := even_level_theta_tangent_nonzero N₀ hN X.Ω X.isPeriodMatrix ((N : ℝ) • a)
   have p₀ : p ≠ 0 := by
@@ -210,7 +210,7 @@ theorem trace_tangent_height_lower_bound (h : BoundedTraceDualFamily c δ ω) (N
   simp only [Function.comp_def, h₃] at h₅
   rw [logHeight_fun_mul_eq (Function.ne_iff.2 ⟨fun _ => b, pow_ne_zero _ E₀⟩) w₀,
     logHeight_pow] at h₅
-  have h₆ := auxiliary_structure_of_components L i X.Ω _ y p w X.isPeriodMatrix hy hx ⟨_,
+  have h₆ := hThetaTangent L i X.Ω _ y p w X.isPeriodMatrix hy hx ⟨_,
     div_ne_zero u₀ (mul_ne_zero (pow_ne_zero _ F₀) e₀), funext h₂⟩
   have h₇ := mul_le_mul_of_nonneg_left (h.logHeight_trace_product_le p) (show (0 : ℝ) ≤ finrank ℚ L *
     (g + 1) by positivity)
@@ -234,7 +234,7 @@ open Height Module
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {g k N c r d n : ℕ}
 
-theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.encard_le_bound (coneMetricMatrix : HeightFunctions.EliminationBound e C) (auxiliary_structure_of_components : ThetaTangentHeightInequality g N c)
+theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.encard_le_bound (hWeightedBound3 : HeightFunctions.EliminationBound e C) (hThetaTangent : ThetaTangentHeightInequality g N c)
     (N₀ : N ≠ 0) (hN : 8 ∣ N)
     {X : GaloisThetaSystem g k ⊤} (sep : X.VanishingOnFixedImpliesZero2 r) (r₀ : r ≠ 0) (hd : d = fixedClassDegreeFactorial g k N)
     (hn : n = fixedClassDimensionBound g k N d) (hr : (separationFactorialArgument e N d n).factorial ∣ r) :
@@ -253,7 +253,7 @@ theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.encard_le_bound (coneMetr
   choose a ha using fun m : X.fixedPoints2 => QuotientAddGroup.mk_surjective m.1
   choose p hp using D.value
   have point (b) (hb) : RepresentsPoint3 i (p b hb) (thetaCoordinate2 N X.Ω ((N : ℝ) • rationalToRealPair b)) :=
-    (hp b hb 1).imp fun _ h => ⟨h.1, (funext (D.triple_form_one · (rationalToRealPair b))).symm.trans h.2⟩
+    (hp b hb 1).imp fun _ h => ⟨h.1, (funext (D.formOne2 · (rationalToRealPair b))).symm.trans h.2⟩
   have ne (b : RationalCoordinatePair (Fin g)) (hb : (b : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fixedPoints2) (s) :
     ∃ l, D.form s l (rationalToRealPair b) ≠ 0 := by
     obtain ⟨κ, -, h⟩ := point b hb
@@ -301,7 +301,7 @@ theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.encard_le_bound (coneMetr
       (Nat.mul_le_mul deg hF))
     rw [Nat.cast_add] at h₄
     linarith
-  have key := height_gap_mul_le coneMetricMatrix (n := n) (r := dimensionGrowthFactor n * d + 1) (p := fun (x : {x | ∀ s, ∃ b,
+  have key := height_gap_mul_le hWeightedBound3 (n := n) (r := dimensionGrowthFactor n * d + 1) (p := fun (x : {x | ∀ s, ∃ b,
     D.form s b x ≠ 0}) l =>
       D.trace δ l x) (fun x => jetMatrix2 (D.trace δ) x) (GaloisThetaSystem.hasSimultaneousNonvanishing_theta theta hE E₀ hS)
     (fun j Q hQ z x => sum_pderiv_mul_firstJet_eq_zero (fun l => (theta l).1) hQ
@@ -321,7 +321,7 @@ theorem GaloisThetaSystem.VanishingOnFixedImpliesZero2.encard_le_bound (coneMetr
       (Nat.mul_le_mul hj (Nat.mul_le_mul_right _ deg)) hr (fun b hb => z ⟨b, hb⟩) x)
     (η := h - (c + (g + 1) * (3 * d * quadraticFactorialBound d) : ℕ)) (by
       positivity) (fun b => low b b.2) fun b π hπ => by
-      refine le_trans ?_ (D.trace_tangent_height_lower_bound frame N₀ even auxiliary_structure_of_components hy (hp b b.2) hπ)
+      refine le_trans ?_ (D.trace_tangent_height_lower_bound frame N₀ even hThetaTangent hy (hp b b.2) hπ)
       gcongr
       rw [Fintype.card_sum, Fintype.card_fin]
       omega

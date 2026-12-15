@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.F
 open NumberField Module ArithmeticCore.HeightElimination
 
-namespace LogHouse
+namespace HeightLemmas3
 variable {F : Type} [Field F] [NumberField F]
 
 theorem norm_embedding_le_house4 (x : F) (φ : F →+* ℂ) : ‖φ x‖ ≤ house x :=
@@ -119,12 +119,12 @@ theorem logHouse_le_of_mul2 (x y : 𝓞 F) (hy : y ≠ 0) :
   have hx : max 1 (house (x : F)) ≤
       max 1 (house ((x * y : 𝓞 F) : F)) * max 1 (house (y : F)) ^ (finrank ℚ F - 1) :=
     max_le (one_le_mul_of_one_le_of_one_le (le_max_left _ _) (one_le_pow₀ hOneLeMaxHouse)) (house_le_of_embeddings_le _ hB key)
-  have hBasicBound : 1 ≤ finrank ℚ F := Module.finrank_pos
+  have hFinrankPos : 1 ≤ finrank ℚ F := Module.finrank_pos
   calc logHouse x ≤ Real.log (max 1 (house ((x * y : 𝓞 F) : F)) * max 1
         (house (y : F)) ^ (finrank ℚ F - 1)) :=
         Real.log_le_log (by positivity) hx
     _ = logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * logHouse y := by
-        rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Nat.cast_sub hBasicBound,
+        rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Nat.cast_sub hFinrankPos,
             Nat.cast_one]
         rfl
 
@@ -161,14 +161,14 @@ theorem logNorm_intCast (n : ℤ) : logNorm2 (n : 𝓞 F) = finrank ℚ F * Real
   rw [← eq_intCast (algebraMap ℤ (𝓞 F)) n, Algebra.norm_algebraMap, RingOfIntegers.rank,
     Int.cast_pow, abs_pow, Real.log_pow]
 
-end LogHouse
+end HeightLemmas3
 
 theorem log_house_norm_properties : LogHouseNormProperties := by
   intro F _ _ x y
-  exact ⟨LogHouse.logHouse_mul_le2 x y, LogHouse.logHouse_add_le2 x y, LogHouse.log_house_neg x,
+  exact ⟨HeightLemmas3.logHouse_mul_le2 x y, HeightLemmas3.logHouse_add_le2 x y, HeightLemmas3.log_house_neg x,
       logHouse_nonneg2 x,
-    fun hy => LogHouse.logHouse_le_of_mul2 x y hy, fun hx => LogHouse.logNorm_nonneg_and_le x hx,
-    fun hx hy => LogHouse.logNorm_mul x y hx hy,
-    fun n => ⟨LogHouse.log_house_int_cast n, LogHouse.logNorm_intCast n⟩⟩
+    fun hy => HeightLemmas3.logHouse_le_of_mul2 x y hy, fun hx => HeightLemmas3.logNorm_nonneg_and_le x hx,
+    fun hx hy => HeightLemmas3.logNorm_mul x y hx hy,
+    fun n => ⟨HeightLemmas3.log_house_int_cast n, HeightLemmas3.logNorm_intCast n⟩⟩
 
 end ArithmeticCore.F

@@ -155,11 +155,11 @@ theorem mul_derivIdeal_le_logDerivIdeal (P J : Ideal S) :
     P * derivIdeal k J ≤ logDerivIdeal k P J := by
   refine Ideal.mul_le.mpr ?_
   intro p hp d hd
-  have hExpansion : derivIdeal k J
+  have hDefEq : derivIdeal k J
       = J ⊔ Ideal.span {x : S | ∃ D : Derivation k S S, ∃ y ∈ J, D y = x} := rfl
-  rw [hExpansion] at hd
+  rw [hDefEq] at hd
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hd
-  clear hd hExpansion
+  clear hd hDefEq
   rw [mul_add]
   refine Ideal.add_mem _ (le_logDerivIdeal k P J (Ideal.mul_mem_left J p ha)) ?_
   clear ha

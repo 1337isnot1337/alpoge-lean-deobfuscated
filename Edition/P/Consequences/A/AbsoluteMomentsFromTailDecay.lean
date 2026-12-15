@@ -39,9 +39,9 @@ private theorem le_mul_entropyGauge_div2 {a m : ℝ} (ha : 0 ≤ a) (ham : a ≤
     a ≤ m * tailWeight (a / m) := by
   rcases (ha.trans ham).eq_or_lt with hm | hm
   · subst hm; linarith
-  have hqPos2 : 0 ≤ a / m := div_nonneg ha hm.le
-  have hqLower : a / m ≤ 1 := (div_le_one hm).mpr ham
-  have hlog : a / m * Real.log (a / m) ≤ 0 := Real.mul_log_nonpos hqPos2 hqLower
+  have hRatioNonneg : 0 ≤ a / m := div_nonneg ha hm.le
+  have hRatioLeOne : a / m ≤ 1 := (div_le_one hm).mpr ham
+  have hMulLogNonpos : a / m * Real.log (a / m) ≤ 0 := Real.mul_log_nonpos hRatioNonneg hRatioLeOne
   have : m * (a / m) = a := by field_simp
   unfold tailWeight
   nlinarith
@@ -57,7 +57,7 @@ private theorem tail_weight_le_one {q : ℝ} (hq : 0 ≤ q) : tailWeight q ≤ 1
 
 private theorem twoSidedTail_le_two (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → ℤ) (lam : Ω → α) (R : ℝ) :
     conditionalTailWeight μ X lam R ≤ 2 := by
-  have hBase4 : ∑ l ∈ μ.supp.image lam, μ.hProb2 (fun ω => lam ω = l) = 1 := by
+  have hProbSum : ∑ l ∈ μ.supp.image lam, μ.hProb2 (fun ω => lam ω = l) = 1 := by
     have := prob_eq_sum_label_inter μ lam (fun _ => True)
     simp only [and_true] at this
     rw [← this]
@@ -72,7 +72,7 @@ private theorem twoSidedTail_le_two (μ : FiniteDistribution Ω) (hμ : μ.IsPro
           have hm := prob_nonneg2 μ hμ (fun ω => lam ω = l)
           have ha := prob_nonneg2 μ hμ (fun ω => lam ω = l ∧ R < ((s * X ω : ℤ) : ℝ))
           exact mul_le_mul_of_nonneg_left (tail_weight_le_one (div_nonneg ha hm)) hm
-      _ = 1 := by simpa using hBase4
+      _ = 1 := by simpa using hProbSum
   unfold conditionalTailWeight
   rw [Finset.sum_pair (by norm_num : (1 : ℤ) ≠ -1)]
   linarith [side 1, side (-1)]
@@ -123,12 +123,12 @@ private theorem expect_abs_eq_sum_tail_probs (μ : FiniteDistribution Ω) (X : �
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ω hω => ?_
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  have hLevelSet : (range T).filter (fun t : ℕ => (t : ℝ) < |(X ω : ℝ)|) = range (X ω).natAbs := by
+  have hFilterEq : (range T).filter (fun t : ℕ => (t : ℝ) < |(X ω : ℝ)|) = range (X ω).natAbs := by
     ext t
     simp only [Finset.mem_filter, Finset.mem_range, abs_int_cast_eq_natAbs, Nat.cast_lt]
     have := hT ω hω
     omega
-  rw [hLevelSet, Finset.card_range, abs_int_cast_eq_natAbs, mul_comm]
+  rw [hFilterEq, Finset.card_range, abs_int_cast_eq_natAbs, mul_comm]
 
 private def binaryPointSupNorm (μ : FiniteDistribution Ω) (X : Ω → ℤ) : ℕ := μ.supp.sup fun ω => (X ω).natAbs
 
@@ -144,13 +144,13 @@ theorem exists_zero_combined_tail (μ₁ : FiniteDistribution Ω₁) (μ₂ : Fi
     abs_tail_prob_eq_zero_of_bound μ₂ Y _ fun ω hω => (natAbs_le_maxNatAbs μ₂ Y hω).trans (Nat.le_add_left _ _), add_zero]
 
 private theorem sum_le_of_fourfold_decay (u g : ℕ → ℝ) (R₁ : ℕ) (hanti : Antitone u)
-    (hu2 : ∀ t, u t ≤ 2) (hHom2 : ∀ t, u t ≤ g t) (hIterBound2 : g R₁ ≤ 4)
+    (hu2 : ∀ t, u t ≤ 2) (huLeG : ∀ t, u t ≤ g t) (hgInitLe : g R₁ ≤ 4)
     (decay : ∀ R, R₁ ≤ R → g (4 * R) ≤ g R / 8) (n : ℕ) :
     ∑ t ∈ range (4 ^ n * R₁), u t ≤ 26 * R₁ - 24 * R₁ / 2 ^ n := by
   have hg : ∀ n : ℕ, g (4 ^ n * R₁) ≤ 4 / 8 ^ n := by
     intro n
     induction n with
-    | zero => simpa using hIterBound2
+    | zero => simpa using hgInitLe
     | succ n ih =>
       have hle : R₁ ≤ 4 ^ n * R₁ := Nat.le_mul_of_pos_left _ (by positivity)
       have h := decay _ hle
@@ -167,16 +167,16 @@ private theorem sum_le_of_fourfold_decay (u g : ℕ → ℝ) (R₁ : ℕ) (hanti
     have hmono : 4 ^ n * R₁ ≤ 4 ^ (n + 1) * R₁ :=
       Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ n))
     rw [← Finset.sum_range_add_sum_Ico _ hmono]
-    have hIco : ∑ t ∈ Ico (4 ^ n * R₁) (4 ^ (n + 1) * R₁), u t ≤ 12 * R₁ / 2 ^ n := by
+    have hDyadicSum : ∑ t ∈ Ico (4 ^ n * R₁) (4 ^ (n + 1) * R₁), u t ≤ 12 * R₁ / 2 ^ n := by
       calc ∑ t ∈ Ico (4 ^ n * R₁) (4 ^ (n + 1) * R₁), u t
           ≤ ∑ t ∈ Ico (4 ^ n * R₁) (4 ^ (n + 1) * R₁), (4 / 8 ^ n : ℝ) :=
             Finset.sum_le_sum fun t ht =>
-              (hanti (Finset.mem_Ico.mp ht).1).trans ((hHom2 _).trans (hg n))
+              (hanti (Finset.mem_Ico.mp ht).1).trans ((huLeG _).trans (hg n))
         _ = 12 * R₁ / 2 ^ n := by
           rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hmono]
-          have hAuxBound : (8 : ℝ) ^ n = 4 ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
+          have hEightPow : (8 : ℝ) ^ n = 4 ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
           push_cast
-          rw [hAuxBound, pow_succ]
+          rw [hEightPow, pow_succ]
           field_simp
           ring
     have h2 : (24 : ℝ) * R₁ / 2 ^ (n + 1) = 12 * R₁ / 2 ^ n := by rw [pow_succ]; field_simp; ring
@@ -204,31 +204,31 @@ theorem expect_abs_add_le_of_tail_decay (μ₁ : FiniteDistribution Ω₁) (μ�
     have hc : (t : ℝ) ≤ t' := by exact_mod_cast htt'
     exact add_le_add (prob_mono5 μ₁ h₁ fun ω h => lt_of_le_of_lt hc h)
       (prob_mono5 μ₂ h₂ fun ω h => lt_of_le_of_lt hc h)
-  have hBase4 : ∀ (Ω : Type) (μ : FiniteDistribution Ω), μ.IsProbability → ∀ E : Ω → Prop, μ.hProb2 E ≤ 1 := by
+  have hProbSum : ∀ (Ω : Type) (μ : FiniteDistribution Ω), μ.IsProbability → ∀ E : Ω → Prop, μ.hProb2 E ≤ 1 := by
     intro Ω μ hμ E
     calc μ.hProb2 E ≤ μ.hProb2 (fun _ => True) := prob_mono5 μ hμ fun _ _ => trivial
       _ = 1 := by unfold FiniteDistribution.hProb2; simpa using hμ.2
   have hu2 : ∀ t, u t ≤ 2 := fun t => by
-    have := hBase4 _ μ₁ h₁ (fun ω => (t : ℝ) < |(X ω : ℝ)|)
-    have := hBase4 _ μ₂ h₂ (fun ω => (t : ℝ) < |(Y ω : ℝ)|)
+    have := hProbSum _ μ₁ h₁ (fun ω => (t : ℝ) < |(X ω : ℝ)|)
+    have := hProbSum _ μ₂ h₂ (fun ω => (t : ℝ) < |(Y ω : ℝ)|)
     simp only [hu, totalAbsTailProb]
     linarith
-  have hHom2 : ∀ t, u t ≤ g t := fun t =>
+  have huLeG : ∀ t, u t ≤ g t := fun t =>
     add_le_add (abs_tail_prob_le_twoSidedTail μ₁ h₁ X lam (Nat.cast_nonneg t))
       (abs_tail_prob_le_twoSidedTail μ₂ h₂ Y mu (Nat.cast_nonneg t))
-  have hIterBound2 : g R₁ ≤ 4 := by
+  have hgInitLe : g R₁ ≤ 4 := by
     have := twoSidedTail_le_two μ₁ h₁ X lam R₁
     have := twoSidedTail_le_two μ₂ h₂ Y mu R₁
     simp only [hg]
     linarith
-  have hLittleO : ∀ R, R₁ ≤ R → g (4 * R) ≤ g R / 8 := fun R hR => by
+  have hGDecay : ∀ R, R₁ ≤ R → g (4 * R) ≤ g R / 8 := fun R hR => by
     have := decay R hR
     simp only [hg]
     push_cast
     exact this
   have hT : T ≤ 4 ^ T * R₁ :=
     (Nat.lt_pow_self (by norm_num : 1 < 4)).le.trans (Nat.le_mul_of_pos_right _ hR₁)
-  have hMainBound := sum_le_of_fourfold_decay u g R₁ hanti hu2 hHom2 hIterBound2 hLittleO T
+  have hBound := sum_le_of_fourfold_decay u g R₁ hanti hu2 huLeG hgInitLe hGDecay T
   have hsub : ∑ t ∈ range T, u t ≤ ∑ t ∈ range (4 ^ T * R₁), u t :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hT) fun t _ _ => hu0 t
   have hpos : 0 ≤ (24 : ℝ) * R₁ / 2 ^ T := by positivity

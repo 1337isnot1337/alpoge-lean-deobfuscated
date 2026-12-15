@@ -58,26 +58,26 @@ private lemma leibniz_defect_eq_mul_vec {L K : Type*} [Field L] [Field K] [Algeb
 private lemma exists_nonzero_minor_of_ker_eq_zero {L ρ ι : Type*} [Field L] [Fintype ι]
     [DecidableEq ι] (M : Matrix ρ ι L) (h : ∀ y, Matrix.mulVec M y = 0 → y = 0) :
     ∃ σ : ι → ρ, (M.submatrix σ id).det ≠ 0 := by
-  have hSpan : Submodule.span L (Set.range fun r => M r) = ⊤ := by
+  have hSpanTop : Submodule.span L (Set.range fun r => M r) = ⊤ := by
     by_contra hNonzero
     obtain ⟨f, hfNeZero2, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
     set y : ι → L := fun j => f fun j' => if j = j' then 1 else 0 with hy
-    have hMulVecY : Matrix.mulVec M y = 0 := by
+    have hMulVecZero : Matrix.mulVec M y = 0 := by
       funext r
       have hr : f (M r) = 0 := hle (Submodule.subset_span ⟨r, rfl⟩)
       rw [LinearMap.pi_apply_eq_sum_univ] at hr
       simpa [Matrix.mulVec, dotProduct, hy, smul_eq_mul] using hr
-    have hy0 := h y hMulVecY
+    have hy0 := h y hMulVecZero
     apply hfNeZero2
     refine LinearMap.ext fun w => ?_
     rw [LinearMap.pi_apply_eq_sum_univ]
     have : ∀ j, f (fun j' => if j = j' then (1 : L) else 0) = 0 := fun j => congrFun hy0 j
     simp [this]
-  obtain ⟨b, hSubfamily, hSpanAux8, hLinearIndependent3⟩ := exists_linearIndependent L (Set.range fun r => M r)
-  let B := Basis.mk hLinearIndependent3 (by rw [Subtype.range_coe, hSpanAux8, hSpan])
+  obtain ⟨b, hbSub, hbSpan, hbIndep⟩ := exists_linearIndependent L (Set.range fun r => M r)
+  let B := Basis.mk hbIndep (by rw [Subtype.range_coe, hbSpan, hSpanTop])
   let e0 := B.indexEquiv (Pi.basisFun L ι)
   have hmem : ∀ j, ((e0.symm j : b) : ι → L) ∈ Set.range fun r => M r :=
-    fun j => hSubfamily (e0.symm j).2
+    fun j => hbSub (e0.symm j).2
   choose σ hσ using hmem
   refine ⟨σ, ?_⟩
   have hli : LinearIndependent L fun j => (M.submatrix σ id) j := by
@@ -85,7 +85,7 @@ private lemma exists_nonzero_minor_of_ker_eq_zero {L ρ ι : Type*} [Field L] [F
       funext j k
       simp [Matrix.submatrix_apply, hσ j]
     rw [heq]
-    exact hLinearIndependent3.comp _ e0.symm.injective
+    exact hbIndep.comp _ e0.symm.injective
   exact ((Matrix.isUnit_iff_isUnit_det _).1
     (Matrix.linearIndependent_rows_iff_isUnit.1 hli)).ne_zero
 
@@ -154,7 +154,7 @@ private lemma table_entry_degree_le (𝓑 : IntegralBasisData F K) {n : ℕ} (hd
     (𝓑.table l l' a).natDegree ≤ 2 * n := by
   by_cases h : 𝓑.table l l' a = 0
   · simp [h]
-  · have := 𝓑.tableBound l l' a h
+  · have := 𝓑.tableIntegral l l' a h
     have := hd l
     have := hd l'
     omega
@@ -225,7 +225,7 @@ private lemma minor_height_le_coordinate_bound {m n : ℕ} (hm : m ≤ n) {H : �
 end Bounds
 
 theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
-  intro hLeibniz hDet6 F K _ _ _ _ 𝓑 n H hH hm hd hT
+  intro hPremise hSetup F K _ _ _ _ 𝓑 n H hH hm hd hT
   obtain ⟨ψ, hψ⟩ : ∃ ψ : F[X] →+* F⟮𝓑.t⟯, ∀ p, algebraMap F⟮𝓑.t⟯ K (ψ p) = aeval 𝓑.t p :=
     ⟨(aeval (AdjoinSimple.gen F 𝓑.t)).toRingHom, fun p => by
       change algebraMap F⟮𝓑.t⟯ K (aeval (AdjoinSimple.gen F 𝓑.t) p) = _
@@ -236,10 +236,10 @@ theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
     intro l l'
     simp only [hψ]
     exact 𝓑.mul_eq l l'
-  have hMatrixEq2 : M.map ψ = leibnizMatrix fun l l' a => ψ (𝓑.table l l' a) := by
+  have hMapTable : M.map ψ = leibnizMatrix fun l l' a => ψ (𝓑.table l l' a) := by
     ext r j
     simp [hM, leibnizMatrix, apply_ite ψ]
-  have hCoord : ∀ c : Fin (𝓑.m + 1) → F⟮𝓑.t⟯,
+  have hOmegaIndependent : ∀ c : Fin (𝓑.m + 1) → F⟮𝓑.t⟯,
       ∑ b, algebraMap F⟮𝓑.t⟯ K (c b) * 𝓑.ω b = 0 → c = 0 := by
     intro c hc
     have := Fintype.linearIndependent_iff.1 𝓑.ω.linearIndependent c
@@ -247,14 +247,14 @@ theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
     exact funext this
   have hinj : ∀ y, Matrix.mulVec (M.map ψ) y = 0 → y = 0 := by
     intro y hy
-    have hNz2 := hLeibniz F K 𝓑 (fun l => ∑ b, algebraMap F⟮𝓑.t⟯ K (y (l, b)) * 𝓑.ω b) fun l l' => by
+    have hWeightedSumRelation := hPremise F K 𝓑 (fun l => ∑ b, algebraMap F⟮𝓑.t⟯ K (y (l, b)) * 𝓑.ω b) fun l l' => by
       have hk := leibniz_defect_eq_mul_vec (fun l => 𝓑.ω l) _ hMulTable y _ (fun _ => rfl) l l'
-      rw [← hMatrixEq2, hy] at hk
+      rw [← hMapTable, hy] at hk
       simp only [Pi.zero_apply, map_zero, zero_mul, Finset.sum_const_zero, sub_eq_zero] at hk
       rw [hk]
       simp [hψ]
     funext ⟨l, b⟩
-    exact congrFun (hCoord _ (congrFun hNz2 l)) b
+    exact congrFun (hOmegaIndependent _ (congrFun hWeightedSumRelation l)) b
   obtain ⟨σ, hσ⟩ := exists_nonzero_minor_of_ker_eq_zero (M.map ψ) hinj
   let e : Fin ((𝓑.m + 1) * (𝓑.m + 1)) ≃ Fin (𝓑.m + 1) × Fin (𝓑.m + 1) :=
     (Fintype.equivFinOfCardEq (by simp)).symm
@@ -274,12 +274,12 @@ theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
       simp [A]
     rw [← Matrix.det_submatrix_equiv_self e, ← this, ← hMatrixBound5, h0, map_zero]
   let y : Fin (𝓑.m + 1) × Fin (𝓑.m + 1) → F⟮𝓑.t⟯ := fun j => 𝓑.ω.repr (𝓑.D (𝓑.ω j.1)) j.2
-  have hDerivExpansion : ∀ l, 𝓑.D (𝓑.ω l) = ∑ b, algebraMap F⟮𝓑.t⟯ K (y (l, b)) * 𝓑.ω b := fun l => by
+  have hDOmegaExpansion : ∀ l, 𝓑.D (𝓑.ω l) = ∑ b, algebraMap F⟮𝓑.t⟯ K (y (l, b)) * 𝓑.ω b := fun l => by
     conv_lhs => rw [← 𝓑.ω.sum_repr (𝓑.D (𝓑.ω l))]
     simp [y, Algebra.smul_def]
-  have hComponents : ∀ hLowerPos, Matrix.mulVec (M.map ψ) y hLowerPos = ψ (derivative (𝓑.table hLowerPos.1 hLowerPos.2.1 hLowerPos.2.2)) := by
+  have hMulVecDerivative : ∀ hLowerPos, Matrix.mulVec (M.map ψ) y hLowerPos = ψ (derivative (𝓑.table hLowerPos.1 hLowerPos.2.1 hLowerPos.2.2)) := by
     rintro ⟨l, l', a⟩
-    have hk := leibniz_defect_eq_mul_vec (fun l => 𝓑.ω l) _ hMulTable y _ hDerivExpansion l l'
+    have hk := leibniz_defect_eq_mul_vec (fun l => 𝓑.ω l) _ hMulTable y _ hDOmegaExpansion l l'
     have hD : 𝓑.D (𝓑.ω l) * 𝓑.ω l' + 𝓑.ω l * 𝓑.D (𝓑.ω l') -
         ∑ c, algebraMap F⟮𝓑.t⟯ K (ψ (𝓑.table l l' c)) * 𝓑.D (𝓑.ω c) =
         ∑ a, algebraMap F⟮𝓑.t⟯ K (ψ (derivative (𝓑.table l l' a))) * 𝓑.ω a := by
@@ -294,27 +294,27 @@ theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
         smul_eq_mul, smul_eq_mul] at h0
       simp only [hψ]
       linear_combination h0
-    rw [← hMatrixEq2, hD] at hk
-    have := hCoord (fun a => Matrix.mulVec (M.map ψ) y (l, l', a) - ψ (derivative (𝓑.table l l' a)))
+    rw [← hMapTable, hD] at hk
+    have := hOmegaIndependent (fun a => Matrix.mulVec (M.map ψ) y (l, l', a) - ψ (derivative (𝓑.table l l' a)))
       (by simp only [map_sub, sub_mul, Finset.sum_sub_distrib, ← hk, sub_self])
     exact sub_eq_zero.1 (congrFun this a)
   let Y : Fin ((𝓑.m + 1) * (𝓑.m + 1)) → F⟮𝓑.t⟯ := fun i => y (e i)
-  have hNondegPair : Matrix.mulVec (A.map ψ) Y = fun i => ψ (rhs i) := by
+  have hMulVecRhs : Matrix.mulVec (A.map ψ) Y = fun i => ψ (rhs i) := by
     funext i
-    rw [← hComponents (σ (e i))]
+    rw [← hMulVecDerivative (σ (e i))]
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, A, Matrix.of_apply, Y]
     exact e.sum_comp (fun j => ψ (M (σ (e i)) j) * y j)
-  have hUpper2 : (A.map ψ).det • Y = (A.map ψ).cramer (fun i => ψ (rhs i)) := by
-    rw [← hNondegPair, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
+  have hDetSmulCramer : (A.map ψ).det • Y = (A.map ψ).cramer (fun i => ψ (rhs i)) := by
+    rw [← hMulVecRhs, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
       Matrix.smul_mulVec, Matrix.one_mulVec]
   let c : Fin (𝓑.m + 1) → Fin (𝓑.m + 1) → F[X] := fun l b => (A.updateCol (e.symm (l, b)) rhs).det
   have hc : ∀ l b, ψ A.det * y (l, b) = ψ (c l b) := by
     intro l b
-    have h := congrFun hUpper2 (e.symm (l, b))
+    have h := congrFun hDetSmulCramer (e.symm (l, b))
     simp only [Pi.smul_apply, smul_eq_mul, Matrix.cramer_apply, Y, Equiv.apply_symm_apply] at h
     rw [hMatrixBound5, h, hMatrixBound5, Matrix.map_updateCol]
     rfl
-  have hHReal : 0 ≤ (2 * n + 3 : ℝ) * (1 + H) := by positivity
+  have hHeightBoundNonneg : 0 ≤ (2 * n + 3 : ℝ) * (1 + H) := by positivity
   have hEntryDegree2 : ∀ i j, (A i j).natDegree ≤ 2 * n := fun i j => leibniz_matrix_entry_degree_le 𝓑 hd _ _
   have hEntryHeight : ∀ i j k, ht ((A i j).coeff k) ≤ (2 * n + 3) * (1 + H) :=
     fun i j k => leibniz_matrix_coeff_height_le 𝓑 n hH hT _ _ _
@@ -335,16 +335,16 @@ theorem derivation_bounds_of_leibniz_matrix : DerivativeExpansionReduction := by
       split_ifs
       · exact hRhsHeight2 i k
       · exact hEntryHeight i j k
-  have hNatDeg8 := minor_degree_le_coordinate_bound hm
-  have hHeightBound36 := minor_height_le_coordinate_bound hm hH
-  obtain ⟨hqBound, hSumLeHalf, -⟩ := hDet6 F _ (2 * n) A _ hHReal hEntryDegree2 hEntryHeight
+  have hMinorDegree := minor_degree_le_coordinate_bound hm
+  have hMinorHeight := minor_height_le_coordinate_bound hm hH
+  obtain ⟨hDetDegree, hDetHeight, -⟩ := hSetup F _ (2 * n) A _ hHeightBoundNonneg hEntryDegree2 hEntryHeight
   have hcb : ∀ l b, (c l b).natDegree ≤ basisBoundFn n ∧
       ∀ j, ht ((c l b).coeff j) ≤ basisBoundFn n * (1 + H) := fun l b => by
-    obtain ⟨hBasicBound, hLower, -⟩ := hDet6 F _ (2 * n) (A.updateCol (e.symm (l, b)) rhs) _ hHReal (hUpdateColDegree _)
+    obtain ⟨hUpdateColDetDegree, hUpdateColDetHeight, -⟩ := hSetup F _ (2 * n) (A.updateCol (e.symm (l, b)) rhs) _ hHeightBoundNonneg (hUpdateColDegree _)
       (hUpdateColHeight _)
-    exact ⟨hBasicBound.trans hNatDeg8, fun j => (hLower j).trans hHeightBound36⟩
-  refine ⟨A.det, c, hq, hqBound.trans hNatDeg8, fun j => (hSumLeHalf j).trans hHeightBound36, hcb, fun l => ?_⟩
-  rw [hDerivExpansion, Finset.mul_sum]
+    exact ⟨hUpdateColDetDegree.trans hMinorDegree, fun j => (hUpdateColDetHeight j).trans hMinorHeight⟩
+  refine ⟨A.det, c, hq, hDetDegree.trans hMinorDegree, fun j => (hDetHeight j).trans hMinorHeight, hcb, fun l => ?_⟩
+  rw [hDOmegaExpansion, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [← hψ, ← hψ, ← mul_assoc, ← map_mul, hc]
 

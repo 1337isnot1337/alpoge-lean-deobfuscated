@@ -181,7 +181,7 @@ theorem exists_identity_witt_certificate (hG : universalWittCertificateTransfer)
 
 end Approximation3
 
-section independenceBaseChange
+section AuxSection8
 variable {γ σ ν ζ φ : Type} [Fintype φ] {δ : ℕ} (D' : Option φ → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ)
   (N M : Option φ → ℕ) (b' : ∀ f, Fin (M f) → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ) (c : γ → ℤ)
   (t : σ ⊕ ExtendedVariableIndex ν ζ φ δ → ℚ)
@@ -218,7 +218,7 @@ theorem eval_unit_numerator_div (hu : t (.inr (.inr (.inl ()))) = 1) (hd : evalP
   rw [e] at hd ⊢
   exact div_self hd
 
-end independenceBaseChange
+end AuxSection8
 
 theorem mem_weight_at_most_of_le31 {p : ℕ} {ι K : Type} [CommRing K] {dep : ι → ℕ} {ω : ι → ℝ} {a b : ℝ} (hab : a ≤ b)
     {Q : CoordPolynomial K dep} (h : Q ∈ weightAtMost p dep K ω a) : Q ∈ weightAtMost p dep K ω b :=
@@ -240,100 +240,100 @@ end coreReductionFromLocalInputs
 open coreReductionFromLocalInputs AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core in
 theorem core_reduction_of_local_inputs : coreReductionFromLocalInputs := by
   classical
-  intro hExistsHom hPrime2 truncatedSupportFiber supportFiberLimit hRepr2 hQuadLower hPAux2 δ n hn
-  obtain ⟨combinedOffset, hMemA⟩ := hPrime2 δ n
-  refine ⟨δ * (δ + 1) ^ 4 * (combinedOffset + 1), ?_⟩
+  intro hExistsHom hPrime hFiber hFiberLimit hRepr hQuadLower hPAux3 δ n hn
+  obtain ⟨offset, hOffset⟩ := hPrime δ n
+  refine ⟨δ * (δ + 1) ^ 4 * (offset + 1), ?_⟩
   intro γ σ ν η ζ φ _ _ _ _ _ _ 𝒜 kappa k hk hDense hAux32
   have hC : ∀ f : Option φ, ∃ (D' : MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ) (M N : ℕ)
-      (b : Fin M → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ), LocalCertificate (universalFrameScheme 𝒜 δ f) (combinedOffset * kappa) (k2 combinedOffset kappa k) D' N b :=
+      (b : Fin M → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ), LocalCertificate (universalFrameScheme 𝒜 δ f) (offset * kappa) (k2 offset kappa k) D' N b :=
     fun f => hExistsHom _ _ _ (universalFrameScheme 𝒜 δ f) _ _ (𝒜.monic.1.map _) fun i => (𝒜.monic.2 _ i).map _
-  choose D' M N b' hSmooth using hC
-  have hk₂ : 0 < k2 combinedOffset kappa k := Nat.succ_pos _
-  have hFEq := fun g : φ => truncatedSupportFiber γ σ ν η ζ φ 𝒜 δ k (combinedOffset * kappa) (k2 combinedOffset kappa k) (M (some g)) (N (some g)) g
-    (D' (some g)) (b' (some g)) hk₂ (hSmooth (some g))
-  choose hDecomp8 hF using hFEq
-  obtain ⟨rowEquiv, hI⟩ := supportFiberLimit γ σ ν η ζ φ 𝒜 δ k (combinedOffset * kappa) (k2 combinedOffset kappa k) (M none) (N none) (D' none) (b' none) hk₂
-    (hSmooth none)
-  let auxPoly3 : Option (Option φ) → CombinedCoefficientIndex σ φ M → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ := fun o =>
+  choose D' M N b' hAuxPoly using hC
+  have hk₂ : 0 < k2 offset kappa k := Nat.succ_pos _
+  have hFiberEach := fun g : φ => hFiber γ σ ν η ζ φ 𝒜 δ k (offset * kappa) (k2 offset kappa k) (M (some g)) (N (some g)) g
+    (D' (some g)) (b' (some g)) hk₂ (hAuxPoly (some g))
+  choose extraDeg hF using hFiberEach
+  obtain ⟨limitData, hI⟩ := hFiberLimit γ σ ν η ζ φ 𝒜 δ k (offset * kappa) (k2 offset kappa k) (M none) (N none) (D' none) (b' none) hk₂
+    (hAuxPoly none)
+  let polyOf : Option (Option φ) → CombinedCoefficientIndex σ φ M → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ := fun o =>
     o.elim (scaledBlockCoefficients D' N M b' none) fun o' => o'.elim (scaledBaseCoefficients D' N M) fun g => scaledBlockCoefficients D' N M b' (some g)
-  let auxIndex : Option (Option φ) → ExtendedVariableIndex ν ζ φ δ := fun o =>
+  let weightOf : Option (Option φ) → ExtendedVariableIndex ν ζ φ δ := fun o =>
     o.elim (.inr (.inr (none, .inr (.inr 1)))) fun o' => o'.elim (.inr (.inl ())) fun g => .inr (.inr (some g, .inr (.inr 1)))
   let polynomialCandidates : Option (Option (Option φ) × CombinedCoefficientIndex σ φ M) → MvPolynomial (γ ⊕ (σ ⊕ ExtendedVariableIndex ν ζ φ δ)) ℤ := fun o =>
-    o.elim (scaledDenominator D' N) fun w => auxPoly3 w.1 w.2
-  choose hCubicLower hS using fun i => hQuadLower γ (σ ⊕ ExtendedVariableIndex ν ζ φ δ) (polynomialCandidates i)
-  set k' := 2 * k + 2 * k2 combinedOffset kappa k + 2 + ∑ g, hDecomp8 g + rowEquiv + ∑ i, hCubicLower i with hk'
-  have hAlgK : ∀ g, hDecomp8 g ≤ k' := fun g => by
-    have := Finset.single_le_sum (f := hDecomp8) (fun _ _ => Nat.zero_le _) (Finset.mem_univ g); omega
-  have hSPow : ∀ i, hCubicLower i ≤ k' := fun i => by
-    have := Finset.single_le_sum (f := hCubicLower) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i); omega
-  obtain ⟨κ, hκ⟩ := hPAux2 σ (ExtendedVariableIndex ν ζ φ δ) (CombinedCoefficientIndex σ φ M) (Option φ) n k' hn (by omega)
+    o.elim (scaledDenominator D' N) fun w => polyOf w.1 w.2
+  choose auxDeg hS using fun i => hQuadLower γ (σ ⊕ ExtendedVariableIndex ν ζ φ δ) (polynomialCandidates i)
+  set k' := 2 * k + 2 * k2 offset kappa k + 2 + ∑ g, extraDeg g + limitData + ∑ i, auxDeg i with hk'
+  have hDegLe : ∀ g, extraDeg g ≤ k' := fun g => by
+    have := Finset.single_le_sum (f := extraDeg) (fun _ _ => Nat.zero_le _) (Finset.mem_univ g); omega
+  have hWeightLe : ∀ i, auxDeg i ≤ k' := fun i => by
+    have := Finset.single_le_sum (f := auxDeg) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i); omega
+  obtain ⟨κ, hκ⟩ := hPAux3 σ (ExtendedVariableIndex ν ζ φ δ) (CombinedCoefficientIndex σ φ M) (Option φ) n k' hn (by omega)
   refine ⟨κ, fun m => ?_⟩
-  obtain ⟨J₀', Q', hApprox⟩ := hκ m
-  choose localJ segmentOutputBounded hS' using fun i => hS i Q'
-  refine ⟨J₀' + 2 * k + 2 * Q' * rowEquiv + 1 + ∑ i, localJ i, 2 * Q' * rowEquiv + 1 + ∑ i, segmentOutputBounded i, ?_⟩
-  intro J c t entrywiseIn hIndexJ hc hThetaType hProd hD0 hsep hM hMb L _ _ _ ϑ Ps cls w τ hGalois2 hWs hFamilySplits hComparisonStep hbv hPs hProdEq hFilterSpec hyv hValNe
+  obtain ⟨J₀', Q', hJQ⟩ := hκ m
+  choose localJ weights22 hS' using fun i => hS i Q'
+  refine ⟨J₀' + 2 * k + 2 * Q' * limitData + 1 + ∑ i, localJ i, 2 * Q' * limitData + 1 + ∑ i, weights22 i, ?_⟩
+  intro J c t hEntrywise hTLeJ hc hThetaType hProd hD0 hsep hM hMb L _ _ _ ϑ Ps cls w τ hGalois hWs hFamilySplits hComparisonStep hbv hPs hProdEq hFilterSpec hyv hValNe
     hTrace4 hScaledEq2
-  set BoundedFormData : ℝ := ((2 * Q' * rowEquiv + 1 + ∑ i, segmentOutputBounded i : ℕ) : ℝ) with hProductEq9
-  have hJ' := hIndexJ
+  set boundQ : ℝ := ((2 * Q' * limitData + 1 + ∑ i, weights22 i : ℕ) : ℝ) with hProductEq9
+  have hJ' := hTLeJ
   push_cast at hJ'
-  have hsBound : 0 ≤ ∑ i, (localJ i : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hsAux4 : 0 ≤ ∑ i, (segmentOutputBounded i : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
-  have hProdNonneg13 : (0 : ℝ) ≤ Q' * rowEquiv := by positivity
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+  have hLocalSumNonneg : 0 ≤ ∑ i, (localJ i : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+  have hSegSumNonneg : 0 ≤ ∑ i, (weights22 i : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+  have hQRowNonneg : (0 : ℝ) ≤ Q' * limitData := by positivity
+  have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hJ1 : 1 ≤ J := by linarith
   have hJNonneg : 0 ≤ J := by linarith
-  have hQLower : 1 ≤ BoundedFormData := by rw [hProductEq9]; push_cast; linarith
-  have hQPos : 0 < BoundedFormData := by linarith
-  have hLogHeight2 : ∀ z : ℤ, 0 ≤ integerLogHeight z := fun z => Real.log_nonneg (le_max_left _ _)
-  have hCoeffBound3 : ∀ g, integerLogHeight (c g) ≤ J := fun g => le_trans (le_mul_of_one_le_left (hLogHeight2 _) hQLower) (hc g)
-  have hQProp : ∀ i, (segmentOutputBounded i : ℝ) ≤ BoundedFormData := fun i => by
+  have hQLower : 1 ≤ boundQ := by rw [hProductEq9]; push_cast; linarith
+  have hQPos : 0 < boundQ := by linarith
+  have hLogHtNonneg : ∀ z : ℤ, 0 ≤ integerLogHeight z := fun z => Real.log_nonneg (le_max_left _ _)
+  have hCoeffBound : ∀ g, integerLogHeight (c g) ≤ J := fun g => le_trans (le_mul_of_one_le_left (hLogHtNonneg _) hQLower) (hc g)
+  have hSegLe : ∀ i, (weights22 i : ℝ) ≤ boundQ := fun i => by
     rw [hProductEq9]
-    exact_mod_cast (by have := Finset.single_le_sum (f := segmentOutputBounded) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i); omega)
-  have hJSpec12 : ∀ i, (localJ i : ℝ) ≤ J := fun i => by
+    exact_mod_cast (by have := Finset.single_le_sum (f := weights22) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i); omega)
+  have hLocalLe : ∀ i, (localJ i : ℝ) ≤ J := fun i => by
     have := Finset.single_le_sum (f := fun i => (localJ i : ℝ)) (fun _ _ => Nat.cast_nonneg _) (Finset.mem_univ i)
     linarith
-  have hSRel : ∀ i g, (segmentOutputBounded i : ℝ) * integerLogHeight (c g) ≤ J := fun i g => (mul_le_mul_of_nonneg_right (hQProp i) (hLogHeight2 _)).trans (hc g)
-  have hPAux : SpecializationBounds 𝒜 δ k J c t L ϑ := ⟨⟨hDense, hAux32⟩, ⟨hJ1, hCoeffBound3, hProd⟩, ⟨hThetaType, hD0, hsep⟩, ⟨hGalois2, hWs, hFamilySplits, hComparisonStep⟩, hbv⟩
-  have hY := fun g : φ => hF g J c t L ϑ (Ps.filter fun q => cls q = g) w hPAux
+  have hSegMulLe : ∀ i g, (weights22 i : ℝ) * integerLogHeight (c g) ≤ J := fun i g => (mul_le_mul_of_nonneg_right (hSegLe i) (hLogHtNonneg _)).trans (hc g)
+  have hData : SpecializationBounds 𝒜 δ k J c t L ϑ := ⟨⟨hDense, hAux32⟩, ⟨hJ1, hCoeffBound, hProd⟩, ⟨hThetaType, hD0, hsep⟩, ⟨hGalois, hWs, hFamilySplits, hComparisonStep⟩, hbv⟩
+  have hY := fun g : φ => hF g J c t L ϑ (Ps.filter fun q => cls q = g) w hData
     ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun q _ _ => Real.log_natCast_nonneg _).trans
       hProdEq) (fun q hq => by obtain ⟨hq', rfl⟩ := Finset.mem_filter.1 hq; exact hFilterSpec q hq')
-  choose HasModel2 hLogHeightEq3 hNeBot3 hValEq19 hInside using hY
-  set h := J / BoundedFormData with hh
-  have hhNonneg2 : 0 ≤ h := div_nonneg hJNonneg hQPos.le
-  obtain ⟨ChainLayerIndex, hAuxDeg, hAuxNonzero, hAuxSpec8, hAuxBound18⟩ := hI J c t L ϑ τ h hPAux hhNonneg2 (fun i => le_exp_of_mul_log_max_le hQPos (hyv i))
+  choose sample3 hHeightLe54 hNeBot3 hValBound30 hInside using hY
+  set h := J / boundQ with hh
+  have hHNonneg : 0 ≤ h := div_nonneg hJNonneg hQPos.le
+  obtain ⟨chainIndex, hAuxDeg, hAuxNonzero, hAuxSpec, hAuxBound⟩ := hI J c t L ϑ τ h hData hHNonneg (fun i => le_exp_of_mul_log_max_le hQPos (hyv i))
     (fun i => le_exp_of_mul_log_max_le hQPos (hValNe i))
   let t' : σ ⊕ ExtendedVariableIndex ν ζ φ δ → ℚ :=
-    Sum.elim (fun l => t (.inl l)) (Sum.elim (fun l => t (.inr l)) (Sum.elim (fun _ => 1) fun s => s.1.elim ChainLayerIndex HasModel2 s.2))
-  have hOrderOne3 : t' ∘ to_combined_input = t := by funext l; rcases l with l | l <;> rfl
-  have hNonvanish7 : ∀ f, evalParameters c t' (D' f) ≠ 0 := fun f => by
+    Sum.elim (fun l => t (.inl l)) (Sum.elim (fun l => t (.inr l)) (Sum.elim (fun _ => 1) fun s => s.1.elim chainIndex sample3 s.2))
+  have htComp : t' ∘ to_combined_input = t := by funext l; rcases l with l | l <;> rfl
+  have hBranchNe : ∀ f, evalParameters c t' (D' f) ≠ 0 := fun f => by
     cases f with
-    | none => exact (hAuxBound18 t' hOrderOne3 fun _ => rfl).1
-    | some g => exact (hInside g t' hOrderOne3 fun _ => rfl).1
+    | none => exact (hAuxBound t' htComp fun _ => rfl).1
+    | some g => exact (hInside g t' htComp fun _ => rfl).1
   have hu : t' (.inr (.inr (.inl ()))) = 1 := rfl
   have hden : evalParameters c t' (scaledDenominator D' N) ≠ 0 := by
     rw [eval_common_denominator3, hu, one_mul]
-    exact Finset.prod_ne_zero_iff.2 fun f _ => pow_ne_zero _ (hNonvanish7 f)
-  have hWPos : 0 < 𝒜.W.natDegree := by
+    exact Finset.prod_ne_zero_iff.2 fun f _ => pow_ne_zero _ (hBranchNe f)
+  have hWDegPos : 0 < 𝒜.W.natDegree := by
     rcases Nat.eq_zero_or_pos 𝒜.W.natDegree with h0 | h0
     · exfalso
       rw [Polynomial.eq_one_of_monic_natDegree_zero 𝒜.monic.1 h0] at hComparisonStep
       simp [evalConstraintExpr] at hComparisonStep
     · exact h0
-  have hKLe : (k : ℝ) ≤ k' := by exact_mod_cast (by omega : k ≤ k')
-  refine hApprox J t' (evalParameters c X (scaledDenominator D' N)) (fun o w => evalParameters c X (auxPoly3 o w)) auxIndex
-    (fun q => if q ∈ Ps then some (cls q) else none) entrywiseIn ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hM ?_ ?_
+  have hkLe : (k : ℝ) ≤ k' := by exact_mod_cast (by omega : k ≤ k')
+  refine hJQ J t' (evalParameters c X (scaledDenominator D' N)) (fun o w => evalParameters c X (polyOf o w)) weightOf
+    (fun q => if q ∈ Ps then some (cls q) else none) hEntrywise ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hM ?_ ?_
   · linarith
   · rintro (l | l | ⟨⟩ | ⟨_ | g, v⟩)
-    · exact (hProd (.inl l)).trans (mul_le_mul_of_nonneg_right hKLe hJNonneg)
-    · exact (hProd (.inr l)).trans (mul_le_mul_of_nonneg_right hKLe hJNonneg)
+    · exact (hProd (.inl l)).trans (mul_le_mul_of_nonneg_right hkLe hJNonneg)
+    · exact (hProd (.inr l)).trans (mul_le_mul_of_nonneg_right hkLe hJNonneg)
     · show Height.logHeight₁ (1 : ℚ) ≤ _
       rw [Height.logHeight₁_one]
       positivity
-    · exact (hAuxDeg v).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : rowEquiv ≤ k')) hJNonneg)
-    · exact (hLogHeightEq3 g v).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hAlgK g) hJNonneg)
-  · exact polynomial_bound_mono6 (hSPow none) (hS' none J c (hJSpec12 _) (hSRel _))
+    · exact (hAuxDeg v).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : limitData ≤ k')) hJNonneg)
+    · exact (hHeightLe54 g v).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hDegLe g) hJNonneg)
+  · exact polynomial_bound_mono6 (hWeightLe none) (hS' none J c (hLocalLe _) (hSegMulLe _))
   · intro o w'
-    exact polynomial_bound_mono6 (hSPow (some (o, w'))) (hS' (some (o, w')) J c (hJSpec12 _) (hSRel _))
+    exact polynomial_bound_mono6 (hWeightLe (some (o, w'))) (hS' (some (o, w')) J c (hLocalLe _) (hSegMulLe _))
   · rw [aeval_eval_parameters]
     exact hden
   · rintro (_ | _ | g)
@@ -346,12 +346,12 @@ theorem core_reduction_of_local_inputs : coreReductionFromLocalInputs := by
     · simp only [hq, ↓reduceIte]
       rcases w' with s | l
       · show 0 ≤ padicValRat q (evalParameters c t' (scaledBlockCoefficients D' N M b' (some (cls q)) (.inl s)) / evalParameters c t' (scaledDenominator D' N))
-        rw [eval_coordinate_numerator_div D' N M b' c t' hu hNonvanish7]
+        rw [eval_coordinate_numerator_div D' N M b' c t' hu hBranchNe]
         split_ifs with hs
         · obtain ⟨g', a⟩ := s
           simp only at hs
           subst hs
-          exact (hInside (cls q) t' hOrderOne3 fun _ => rfl).2 q (Finset.mem_filter.2 ⟨hq, rfl⟩) a
+          exact (hInside (cls q) t' htComp fun _ => rfl).2 q (Finset.mem_filter.2 ⟨hq, rfl⟩) a
         · simp
       · show 0 ≤ padicValRat q (evalParameters c t' 0 / _)
         simp
@@ -365,35 +365,35 @@ theorem core_reduction_of_local_inputs : coreReductionFromLocalInputs := by
       · show 0 ≤ padicValRat q (evalParameters c t' (scaledBaseCoefficients D' N M (.inr (.inr ()))) / _)
         rw [eval_unit_numerator_div D' N M c t' hu hden]
         simp
-  · have hDoubleProductLe : 2 * ((Q' : ℝ) * rowEquiv) ≤ BoundedFormData := by rw [hProductEq9]; push_cast; linarith
-    have e2 : h * BoundedFormData = J := by rw [hh]; field_simp
-    have hQe : (Q' : ℝ) * (rowEquiv * (h + 1)) ≤ J :=         by nlinarith [mul_le_mul_of_nonneg_left hDoubleProductLe hhNonneg2]
+  · have hTwoQLe : 2 * ((Q' : ℝ) * limitData) ≤ boundQ := by rw [hProductEq9]; push_cast; linarith
+    have e2 : h * boundQ = J := by rw [hh]; field_simp
+    have hQe : (Q' : ℝ) * (limitData * (h + 1)) ≤ J :=         by nlinarith [mul_le_mul_of_nonneg_left hTwoQLe hHNonneg]
     intro w'
     rw [aeval_eval_parameters, aeval_eval_parameters]
-    have hbound : |((evalParameters c t' (auxPoly3 none w') / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)| ≤ Real.exp (rowEquiv * (h + 1)) := by
+    have hbound : |((evalParameters c t' (polyOf none w') / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)| ≤ Real.exp (limitData * (h + 1)) := by
       rcases w' with s | l
       · show |((evalParameters c t' (scaledBlockCoefficients D' N M b' none (.inl   s)) / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)| ≤ _
-        rw [eval_coordinate_numerator_div D' N M b' c t' hu hNonvanish7]
+        rw [eval_coordinate_numerator_div D' N M b' c t' hu hBranchNe]
         split_ifs with hs
         · obtain ⟨g', a⟩ := s
           simp only at hs
           subst hs
-          exact (hAuxBound18 t' hOrderOne3 fun _ => rfl).2          a
+          exact (hAuxBound t' htComp fun _ => rfl).2          a
         · simp only [Rat.cast_zero, abs_zero]
           positivity
       · show |((evalParameters c t' 0 / _ : ℚ) : ℝ)| ≤ _
         simp only [map_zero, zero_div, Rat.cast_zero,        abs_zero]
         positivity
-    have hmax : max 1 |((evalParameters c t' (auxPoly3 none w')      / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)| ≤ Real.exp (rowEquiv * (h + 1)) :=
+    have hmax : max 1 |((evalParameters c t' (polyOf none w')      / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)| ≤ Real.exp (limitData * (h + 1)) :=
       max_le (Real.one_le_exp (by positivity)) hbound
-    calc (Q' : ℝ) * Real.log (max 1 |((evalParameters c t'          (auxPoly3 none w') / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)|)
-        ≤ Q' * (rowEquiv * (h + 1)) := by
+    calc (Q' : ℝ) * Real.log (max 1 |((evalParameters c t'          (polyOf none w') / evalParameters c t' (scaledDenominator D' N) : ℚ) : ℝ)|)
+        ≤ Q' * (limitData * (h + 1)) := by
           refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          calc _ ≤ Real.log (Real.exp (rowEquiv * (h +        1))) := Real.log_le_log (by positivity) hmax
+          calc _ ≤ Real.log (Real.exp (limitData * (h +        1))) := Real.log_le_log (by positivity) hmax
             _ = _ := Real.log_exp _
       _ ≤ J := hQe
-  · have hfin : ∑ᶠ q : Nat.Primes, (padicValRat q (t' (.inr (auxIndex (some (if q ∈ Ps then some (cls q) else none))))) : ℝ) *
-        Real.log (q : ℕ) = ∑ q ∈ Ps, (padicValRat q (HasModel2 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
+  · have hfin : ∑ᶠ q : Nat.Primes, (padicValRat q (t' (.inr (weightOf (some (if q ∈ Ps then some (cls q) else none))))) : ℝ) *
+        Real.log (q : ℕ) = ∑ q ∈ Ps, (padicValRat q (sample3 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
       rw [finsum_eq_sum_of_support_subset _ (s := Ps) ?_]
       · refine Finset.sum_congr rfl fun q hq => ?_
         simp only [hq, ↓reduceIte]
@@ -407,62 +407,62 @@ theorem core_reduction_of_local_inputs : coreReductionFromLocalInputs := by
         show (padicValRat q (1 : ℚ) : ℝ) * _ = 0
         simp
     rw [hfin]
-    have hPointwise : ∀ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 -
-        if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0) * Real.log (q : ℕ) ≤
-        (padicValRat q (HasModel2 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
+    have hPsBound : ∀ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 -
+        if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (offset + 1) : ℕ) : ℝ) * (kappa + 1) else 0) * Real.log (q : ℕ) ≤
+        (padicValRat q (sample3 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
       intro q hq
       refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg _)
-      have h1 := hValEq19 (cls q) q (Finset.mem_filter.2 ⟨hq, rfl⟩)
+      have h1 := hValBound30 (cls q) q (Finset.mem_filter.2 ⟨hq, rfl⟩)
       refine le_trans ?_ h1
-      have : (conditionalDegreeBound δ (𝒜.isActive2 (cls q)) : ℝ) * (((combinedOffset * kappa : ℕ) : ℝ) + 1) ≤
-          if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0 := by
+      have : (conditionalDegreeBound δ (𝒜.isActive2 (cls q)) : ℝ) * (((offset * kappa : ℕ) : ℝ) + 1) ≤
+          if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (offset + 1) : ℕ) : ℝ) * (kappa + 1) else 0 := by
         unfold conditionalDegreeBound
         split_ifs
         · push_cast
           have hd : (0 : ℝ) ≤ δ * (δ + 1) ^ 4 := by positivity
-          have hc0 : (0 : ℝ) ≤ combinedOffset := Nat.cast_nonneg _
-          have hKappaPos : (0 : ℝ) ≤ kappa := Nat.cast_nonneg _
-          nlinarith [mul_nonneg hd hc0, mul_nonneg hd hKappaPos]
+          have hc0 : (0 : ℝ) ≤ offset := Nat.cast_nonneg _
+          have hKappaNonneg : (0 : ℝ) ≤ kappa := Nat.cast_nonneg _
+          nlinarith [mul_nonneg hd hc0, mul_nonneg hd hKappaNonneg]
         · simp
       push_cast at this ⊢
       linarith
-    have hsum := Finset.sum_le_sum hPointwise
-    have hNormPos11 : 0 < ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ := norm_pos_iff.2 ((map_ne_zero τ).2 (hbv _))
-    have hYAux3 : 0 < |(ChainLayerIndex (.inr (.inr 1)) : ℝ)| := abs_pos.2 (by exact_mod_cast hAuxNonzero)
-    have hlog : Real.log |(ChainLayerIndex (.inr (.inr 1)) : ℝ)| ≤ Real.log 2 + Real.log ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ := by
-      rw [← Real.log_mul two_ne_zero hNormPos11.ne']
-      exact Real.log_le_log hYAux3 hAuxSpec8
+    have hsum := Finset.sum_le_sum hPsBound
+    have hNormPos : 0 < ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ := norm_pos_iff.2 ((map_ne_zero τ).2 (hbv _))
+    have hAbsPos : 0 < |(chainIndex (.inr (.inr 1)) : ℝ)| := abs_pos.2 (by exact_mod_cast hAuxNonzero)
+    have hLogAbsLe : Real.log |(chainIndex (.inr (.inr 1)) : ℝ)| ≤ Real.log 2 + Real.log ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ := by
+      rw [← Real.log_mul two_ne_zero hNormPos.ne']
+      exact Real.log_le_log hAbsPos hAuxSpec
     have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
     have hkPos : (0 : ℝ) < k := by exact_mod_cast hk
-    have hkBound6 : 2 * (k : ℝ) ≤ k' := by exact_mod_cast (by omega : 2 * k ≤ k')
-    have hJBound3 : 2 * (k : ℝ) ≤ J := by linarith
-    have hDivEq2 : J / k' ≤ J / (2 * k) := div_le_div_of_nonneg_left hJNonneg (by positivity) hkBound6
-    have hHalf2 : J / (2 * k) = J / k - J / (2 * k) := by field_simp; ring
+    have hTwoKLe : 2 * (k : ℝ) ≤ k' := by exact_mod_cast (by omega : 2 * k ≤ k')
+    have hTwoKLeJ : 2 * (k : ℝ) ≤ J := by linarith
+    have hDivLe : J / k' ≤ J / (2 * k) := div_le_div_of_nonneg_left hJNonneg (by positivity) hTwoKLe
+    have hHalfEq : J / (2 * k) = J / k - J / (2 * k) := by field_simp; ring
     have h1 : 1 ≤ J / (2 * k) := by rw [le_div_iff₀ (by positivity)]; linarith
-    show J / k' ≤ _ - Real.log |((ChainLayerIndex (.inr (.inr 1)) : ℚ) : ℝ)|
+    show J / k' ≤ _ - Real.log |((chainIndex (.inr (.inr 1)) : ℚ) : ℝ)|
     linarith
-  · exact hMb.trans (mul_le_mul_of_nonneg_right hKLe hJNonneg)
+  · exact hMb.trans (mul_le_mul_of_nonneg_right hkLe hJNonneg)
   · intro p _ hp hpM
     obtain ⟨Q₀, R, hQNonneg, hQCondition, hR⟩ := hScaledEq2 p (by omega) hpM
     have hprime : ∀ f : Option φ, ∀ (Ω : Type) [Field Ω] [IsAlgClosed Ω] [Algebra (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) Ω] [CharP Ω p]
         (x : CoordinateFamily p (σ ⊕ ExtendedVariableIndex ν ζ φ δ) Ω) (r : CoordinateFamily p (Fin (M f)) Ω), (evalParameters c x (D' f)).coeff 0 ≠ 0 →
         (∀ a, evalParameters c x (D' f) ^ N f * r a = evalParameters c x (b' f a)) →
-        ∃ R' ∈ weightAtMost p (fun _ : Fin (M f) => n) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 ((2 * k2 combinedOffset kappa k + 2 : ℕ) : ℝ),
+        ∃ R' ∈ weightAtMost p (fun _ : Fin (M f) => n) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 ((2 * k2 offset kappa k + 2 : ℕ) : ℝ),
           ev _ _ (fun l => x (.inl l)) Q₀ = (x (auxiliaryVariable f (.inr (.inr 1)))).coeff 0 ^ p ^ (n - 1) * ev _ _ r R' :=
-      fun f Ω _ _ _ _ x r hx hr => hMemA γ σ ν η ζ φ 𝒜 kappa k (M f) (N f) f (D' f) (b' f) c p Ω x r Q₀
-        (R (f.getD 𝒜.inf)) hn hWPos (fun i => hAux32 _ i) (hSmooth f) hThetaType (hR _).1 (hR _).2.1 (hR _).2.2 hx hr
-    have hK1 : ((2 * k2 combinedOffset kappa k + 2 : ℕ) : ℝ) ≤ k' := by exact_mod_cast (by omega : 2 * k2 combinedOffset kappa k + 2 ≤ k')
+      fun f Ω _ _ _ _ x r hx hr => hOffset γ σ ν η ζ φ 𝒜 kappa k (M f) (N f) f (D' f) (b' f) c p Ω x r Q₀
+        (R (f.getD 𝒜.inf)) hn hWDegPos (fun i => hAux32 _ i) (hAuxPoly f) hThetaType (hR _).1 (hR _).2.1 (hR _).2.2 hx hr
+    have hK1 : ((2 * k2 offset kappa k + 2 : ℕ) : ℝ) ≤ k' := by exact_mod_cast (by omega : 2 * k2 offset kappa k + 2 ≤ k')
     have hK2 : (k : ℝ) + 1 ≤ k' := by exact_mod_cast (by omega : k + 1 ≤ k')
-    have hRel : ∀ o : Option (Option φ), ∃ R' ∈ weightAtMost p (fun _ : CombinedCoefficientIndex σ φ M => n) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ),
-        wittCertificateIdentity p n (evalParameters c X (scaledDenominator D' N)) (fun w => evalParameters c X (auxPoly3 o w)) (auxIndex o) Q₀ R' := by
+    have hExistsR : ∀ o : Option (Option φ), ∃ R' ∈ weightAtMost p (fun _ : CombinedCoefficientIndex σ φ M => n) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ),
+        wittCertificateIdentity p n (evalParameters c X (scaledDenominator D' N)) (fun w => evalParameters c X (polyOf o w)) (weightOf o) Q₀ R' := by
       rintro (_ | _ | g)
-      · obtain ⟨R', h1, h2⟩ := exists_rescaled_witt_certificate D' N M b' c hRepr2 n hn none Q₀ _ (hprime none)
+      · obtain ⟨R', h1, h2⟩ := exists_rescaled_witt_certificate D' N M b' c hRepr n hn none Q₀ _ (hprime none)
         exact ⟨R', mem_weight_at_most_of_le31 hK1 h1, h2⟩
-      · obtain ⟨R', h1, h2⟩ := exists_identity_witt_certificate D' N M c hRepr2 n hn Q₀ k hQCondition
+      · obtain ⟨R', h1, h2⟩ := exists_identity_witt_certificate D' N M c hRepr n hn Q₀ k hQCondition
         exact ⟨R', mem_weight_at_most_of_le31 hK2 h1, h2⟩
-      · obtain ⟨R', h1, h2⟩ := exists_rescaled_witt_certificate D' N M b' c hRepr2 n hn (some g) Q₀ _ (hprime (some g))
+      · obtain ⟨R', h1, h2⟩ := exists_rescaled_witt_certificate D' N M b' c hRepr n hn (some g) Q₀ _ (hprime (some g))
         exact ⟨R', mem_weight_at_most_of_le31 hK1 h1, h2⟩
-    choose hQ0Spec hWeightSpec4 using hRel
-    exact ⟨Q₀, hQ0Spec, hQNonneg, mem_weight_at_most_of_le31 hKLe hQCondition, hWeightSpec4⟩
+    choose hQ0Spec hWeightSpec4 using hExistsR
+    exact ⟨Q₀, hQ0Spec, hQNonneg, mem_weight_at_most_of_le31 hkLe hQCondition, hWeightSpec4⟩
 
 end ArithmeticCore.UniformSelection.Loc

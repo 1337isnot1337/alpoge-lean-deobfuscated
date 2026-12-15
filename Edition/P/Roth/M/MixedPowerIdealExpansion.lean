@@ -38,8 +38,8 @@ theorem splitPowerCoordinates : MixedPowerExpansion := by
     refine Ideal.sum_mem _ fun i hi => ?_
     have hij : i ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     have key := mixed_power_mem_span_of_le A B ν ((ν - j) + (j - i)) i (by omega)
-    have hRatioLe5 := Ideal.mul_mem_right (e j * β ^ i * γ ^ (j - i) * (j.choose i : R)) _ key
-    convert hRatioLe5 using 1
+    have hMemMul := Ideal.mul_mem_right (e j * β ^ i * γ ^ (j - i) * (j.choose i : R)) _ key
+    convert hMemMul using 1
     rw [pow_add]
     ring
   obtain ⟨c, hc⟩ : ∃ c : Fin (ν + 1) → R,

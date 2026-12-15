@@ -52,19 +52,19 @@ theorem ray_compatible_of_defect_vanishes (hWithinBounds3 : 𝔭.withinBounds R)
   refine BlockLocalApproximation.le_of_forall_small_nnreal_error (W.busemannSlope 𝔭 x (W.ν 𝔭 (W.K Z a)) - pairing2 x (W.K Z a)) fun ε pos le => ?_
   have mem : (ε : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨ε.coe_nonneg, le⟩
   have ne : (ε : ℝ) ≠ 0 := (NNReal.coe_pos.2 pos).ne'
-  have proveFueterPolyaFromIntegerStatement := W.dist_along_ray_of_defect_vanishes hWithinBounds3 h hc a b (zero_le (a := ε⁻¹))
+  have hWBound := W.dist_along_ray_of_defect_vanishes hWithinBounds3 h hc a b (zero_le (a := ε⁻¹))
   have first := W.dist_along_ray_of_defect_vanishes hWithinBounds3 h hc a b zero_le_one
   have second := W.dist_along_ray_of_defect_vanishes hWithinBounds3 h hc a b ((one_le_inv₀ pos).2 le)
-  have interp := CompleteCATZeroSpace.eq_geodesic_of_dist_le mem (first.trans (by rw [proveFueterPolyaFromIntegerStatement]; push_cast; field_simp; ring)).le
-    (second.trans (by rw [proveFueterPolyaFromIntegerStatement]; push_cast; field_simp; ring)).le
+  have hMemBound := CompleteCATZeroSpace.eq_geodesic_of_dist_le mem (first.trans (by rw [hWBound]; push_cast; field_simp; ring)).le
+    (second.trans (by rw [hWBound]; push_cast; field_simp; ring)).le
   have hEstimate25 := W.busemann_regular 𝔭 x hWithinBounds3 (W.ν 𝔭 (W.K Z (a + (0 : ℝ≥0) • b))) (W.ν 𝔭 (W.K Z (a + ε⁻¹ • b))) ε mem
-  rw [← interp, zero_smul, add_zero, one_smul, W.combination_add h a b] at hEstimate25
-  have eventually_low_gap_top : pairing2 x (W.K Z a) + (ε : ℝ)⁻¹ * pairing2 x (W.K Z b) ≤ W.busemannSlope 𝔭 x (W.ν 𝔭 (W.K Z (a + ε⁻¹ • b))) := by
+  rw [← hMemBound, zero_smul, add_zero, one_smul, W.combination_add h a b] at hEstimate25
+  have hGramLe : pairing2 x (W.K Z a) + (ε : ℝ)⁻¹ * pairing2 x (W.K Z b) ≤ W.busemannSlope 𝔭 x (W.ν 𝔭 (W.K Z (a + ε⁻¹ • b))) := by
     refine le_trans ?_ (W.gramLe 𝔭 x _ hWithinBounds3)
     rw [W.combination_add h, W.combination_smul h, ← NNReal.coe_inv, ← GramCone.gram_smul_right]
     exact GramCone.gramBoxSuperadditive _ _ _
-  have hApprox8 := mul_le_mul_of_nonneg_left eventually_low_gap_top ε.coe_nonneg
-  rw [mul_add, mul_inv_cancel_left₀ ne] at hApprox8
+  have hScaledLe := mul_le_mul_of_nonneg_left hGramLe ε.coe_nonneg
+  rw [mul_add, mul_inv_cancel_left₀ ne] at hScaledLe
   linarith
 
 end HeightModel
@@ -92,14 +92,14 @@ theorem top_of_blockLevelWeights (hn : 0 < R.n) (hWithinBounds3 : 𝔭.withinBou
   intro x
   have height := W.degree_eq_gram_blockLevelWeights hn h o (fun α => (ht α).2) (w := blockLevelWeights o t) fun α j hj => by simp [blockLevelWeights, levelWeight, hj.ne']
   set w := W.K Z (blockLevelWeights o t) with hw
-  have sectionMassDefect : ∀ ς : ℝ≥0, W.D w + W.D (ς • x) - W.D (w ⊞ ς • x) ≤ ς * (W.D x - pairing2 x w) := fun ς => by
+  have hConvex : ∀ ς : ℝ≥0, W.D w + W.D (ς • x) - W.D (w ⊞ ς • x) ≤ ς * (W.D x - pairing2 x w) := fun ς => by
     have low := W.block_gram_le_height h o (fun α => ⟨(ht α).1, (ht α).2.le⟩) (w ⊞ ς • x)
     have add := GramCone.gramBoxSuperadditive w w (ς • x)
     rw [GramCone.gram_smul_right, GramCone.inner_comm w x, GramCone.inner_comm w (w ⊞ ς • x)] at add
     rw [W.D_smul_translate, height]
     linarith
   have bound := W.toHeightModel.sum_depth_defect_le (fun _ : Unit => 𝔭) (fun _ => hWithinBounds3) Subsingleton.pairwise w x _
-    (Eventually.of_forall sectionMassDefect) fun _ => 1
+    (Eventually.of_forall hConvex) fun _ => 1
   rw [Fintype.sum_unique, one_smul, hd, one_mul, HeightModel.lexKey, GramCone.inner_comm w x] at bound
   linarith
 
@@ -162,23 +162,23 @@ theorem nu_inf_levelPoint_add_eq (hn : 0 < R.n) (hs : W.toHeightModel.InfiniteDe
   set C := (4 * (o : ℕ) + 6) * √W.toHeightModel.topGram with hC
   refine BlockLocalApproximation.le_of_forall_small_nnreal_error (t / 2 * (norm2 x * C)) fun ε pos le => ?_
   have pos' : (0 : ℝ) < ε := pos
-  obtain ⟨v, hWitness, coordWeight⟩ := BlockLocalApproximation.exists_inf_depth_eq (R := R) (s := ε * t / 2) (by positivity)
+  obtain ⟨v, hv, hCoord⟩ := BlockLocalApproximation.exists_inf_depth_eq (R := R) (s := ε * t / 2) (by positivity)
   set r : ℝ≥0 := 2 / (ε * t) with hr
   have inv : r * (Place2.inf v).depth R = 1 := by
-    rw [coordWeight, hr]
+    rw [hCoord, hr]
     push_cast
     field_simp
-  have exists_cubic_dominant : 2 ≤ r * t := by
+  have hTwoLe : 2 ≤ r * t := by
     rw [hr, div_mul_eq_mul_div, mul_div_mul_right _ _ ht.ne', le_div_iff₀ pos]
     exact mul_le_of_le_one_right zero_le_two le
-  have controlled_approx_of_same_point := W.dist_scaled_levelPoint_inf_add_le hn hWitness inv o hDataZ hZ' hBudget7 exists_cubic_dominant hY hi hb
-  have profile_le_add_abs := W.toHeightModel.pairing_sub_le_norm_mul_dist hWitness x (W.ν _ (r • x)) (W.ν _ (r • W.toHeightModel.levelPoint o t Z))
-  rw [W.toHeightModel.pairing_proj_smul_self hWitness] at profile_le_add_abs
+  have controlled_approx_of_same_point := W.dist_scaled_levelPoint_inf_add_le hn hv inv o hDataZ hZ' hBudget7 hTwoLe hY hi hb
+  have hHeightAux := W.toHeightModel.pairing_sub_le_norm_mul_dist hv x (W.ν _ (r • x)) (W.ν _ (r • W.toHeightModel.levelPoint o t Z))
+  rw [W.toHeightModel.pairing_proj_smul_self hv] at hHeightAux
   have low : r * norm2 x ^ 2 - norm2 x * C ≤ W.busemannSlope _ x (W.ν (.inf v) (r • W.toHeightModel.levelPoint o t Z)) := by
     linarith [mul_le_mul_of_nonneg_left controlled_approx_of_same_point (dist_nonneg : 0 ≤ norm2 x)]
-  have scale := hs v u r 1 x (W.toHeightModel.levelPoint o t Z) hWitness hu (by rw [inv, hd, mul_one, NNReal.coe_one])
-  have hLowMul := mul_le_mul_of_nonneg_left low (hWitness.2.2 v rfl).le
-  rw [scale, hd, one_mul, one_smul, mul_sub, ← mul_assoc, mul_comm _ (r : ℝ), inv, coordWeight] at hLowMul
+  have scale := hs v u r 1 x (W.toHeightModel.levelPoint o t Z) hv hu (by rw [inv, hd, mul_one, NNReal.coe_one])
+  have hLowMul := mul_le_mul_of_nonneg_left low (hv.2.2 v rfl).le
+  rw [scale, hd, one_mul, one_smul, mul_sub, ← mul_assoc, mul_comm _ (r : ℝ), inv, hCoord] at hLowMul
   linarith
 
 theorem nu_fin_levelPoint_add_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) (hd : 0 < (Place2.fin u).depth R) {o : Fin R.n} (ho : (o : ℕ) = 0)

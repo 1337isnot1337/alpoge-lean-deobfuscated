@@ -43,15 +43,15 @@ lemma exists_valuation_over_closed_point (M : ImportedModel) : ∃ W : Valuation
   simpa [← hb] using this
 
 lemma exists_prime_over_reduction_kernel (M : ImportedModel) (W : ValuationSubring M.K)
-    (hWAux : ∀ a ∈ maximalIdeal M.O, W.valuation (algebraMap M.O M.K a) < 1)
-    (B : Subalgebra M.O M.K) (hWMem : (B : Set M.K) ⊆ W) (z : B)
+    (hMaxIdealLt : ∀ a ∈ maximalIdeal M.O, W.valuation (algebraMap M.O M.K a) < 1)
+    (B : Subalgebra M.O M.K) (hBSubW2 : (B : Set M.K) ⊆ W) (z : B)
     (het : (aeval z : M.O[X] →ₐ[M.O] B).toRingHom.Etale) :
     ∃ P : Ideal B, P.IsPrime ∧
       P.comap (aeval z : M.O[X] →ₐ[M.O] B).toRingHom = RingHom.ker (mapRingHom (residue M.O)) := by
   set φ := (aeval z : M.O[X] →ₐ[M.O] B).toRingHom with hφ
   let _ := φ.toAlgebra
   have : Algebra.Etale M.O[X] B := het
-  let ψ : B →+* W := (B.val.toRingHom).codRestrict W.toSubring (fun b => hWMem b.2)
+  let ψ : B →+* W := (B.val.toRingHom).codRestrict W.toSubring (fun b => hBSubW2 b.2)
   let Q : Ideal B := (maximalIdeal W).comap ψ
   have : Q.IsPrime := Ideal.comap_isPrime _ _
   let q : Ideal M.O[X] := Q.under M.O[X]
@@ -64,30 +64,30 @@ lemma exists_prime_over_reduction_kernel (M : ImportedModel) (W : ValuationSubri
     intro a ha
     change ψ (φ (C a)) ∈ maximalIdeal W
     rw [ValuationSubring.valuation_lt_one_iff]
-    convert hWAux a ha using 2
+    convert hMaxIdealLt a ha using 2
     simp [φ, ψ]
-  obtain ⟨P, -, hP, hLiesOver6⟩ := Q.exists_ideal_le_liesOver_of_le (p := p0) (q := q) hle
-  exact ⟨P, hP, hLiesOver6.over.symm⟩
+  obtain ⟨P, -, hP, hPLiesOver⟩ := Q.exists_ideal_le_liesOver_of_le (p := p0) (q := q) hle
+  exact ⟨P, hP, hPLiesOver.over.symm⟩
 
 end special_fiber_prime_of_chart_cover
 
 theorem special_fiber_prime_of_chart_cover : KernelMatrixOfEtaleCharts := by
   intro _ _ _ M
-  obtain ⟨W, hWIntegral2, hWAux⟩ := special_fiber_prime_of_chart_cover.exists_valuation_over_closed_point M
-  obtain ⟨c, hc, hCoeff4⟩ := M.atlas.cover W hWIntegral2
+  obtain ⟨W, hWMem2, hMaxIdealLt⟩ := special_fiber_prime_of_chart_cover.exists_valuation_over_closed_point M
+  obtain ⟨c, hc, hcCover⟩ := M.atlas.cover W hWMem2
   obtain ⟨-, hz, het⟩ := M.atlas.chart2 c hc
-  obtain ⟨P, hP, hPc⟩ := special_fiber_prime_of_chart_cover.exists_prime_over_reduction_kernel M W hWAux c.1 hCoeff4 ⟨c.2, hz⟩ het
+  obtain ⟨P, hP, hPc⟩ := special_fiber_prime_of_chart_cover.exists_prime_over_reduction_kernel M W hMaxIdealLt c.1 hcCover ⟨c.2, hz⟩ het
   let P' : Ideal c.1.toSubring := P
   have : P'.IsPrime := hP
   let A : LocalSubring M.K := LocalSubring.ofPrime c.1.toSubring P'
   obtain ⟨V, hV⟩ := A.exists_le_valuationSubring
-  have hBRel2 : ∀ b ∈ c.1, b ∈ V := fun b hb => hV.1 (LocalSubring.le_ofPrime _ _ hb)
+  have hcSubV : ∀ b ∈ c.1, b ∈ V := fun b hb => hV.1 (LocalSubring.le_ofPrime _ _ hb)
   have key : ∀ b : c.1.toSubring, V.valuation b.1 < 1 ↔ b ∈ P' := by
     intro b
     rw [show b.1 = (algebraMap c.1.toSubring A.toSubring b).1 from rfl,
       special_fiber_prime_of_chart_cover.valuation_lt_one_iff_zero_or_inv hV,
       IsLocalization.AtPrime.to_map_mem_maximal_iff A.toSubring P' b]
-  have hProdMem2 : ∀ a ∈ IsLocalRing.maximalIdeal M.O, V.valuation (algebraMap M.O M.K a) < 1 := by
+  have hValLtOne : ∀ a ∈ IsLocalRing.maximalIdeal M.O, V.valuation (algebraMap M.O M.K a) < 1 := by
     intro a ha
     have hC : Polynomial.C a ∈ P.comap
         (Polynomial.aeval (⟨c.2, hz⟩ : c.1) : Polynomial M.O →ₐ[M.O] c.1).toRingHom := by
@@ -95,11 +95,11 @@ theorem special_fiber_prime_of_chart_cover : KernelMatrixOfEtaleCharts := by
       simpa using ha
     exact (key ⟨algebraMap M.O M.K a, c.1.algebraMap_mem a⟩).2 (by simpa using hC)
   let f : M.O →+* V := (algebraMap M.O M.K).codRestrict V.toSubring
-    (fun a => hBRel2 _ (c.1.algebraMap_mem a))
+    (fun a => hcSubV _ (c.1.algebraMap_mem a))
   have : IsLocalHom f := ⟨fun a ha => by
     by_contra h
-    have hWitness := hProdMem2 a ((IsLocalRing.mem_maximalIdeal _).2 h)
-    exact (ne_of_lt hWitness) ((V.valuation_eq_one_iff (f a)).1 ha)⟩
+    have hValMax := hValLtOne a ((IsLocalRing.mem_maximalIdeal _).2 h)
+    exact (ne_of_lt hValMax) ((V.valuation_eq_one_iff (f a)).1 ha)⟩
   let _ : Algebra M.residueField4 (IsLocalRing.ResidueField V) :=
     (IsLocalRing.ResidueField.map f).toAlgebra
   refine ⟨{
@@ -107,15 +107,15 @@ theorem special_fiber_prime_of_chart_cover : KernelMatrixOfEtaleCharts := by
     L := IsLocalRing.ResidueField V
     ρ := IsLocalRing.residue V
     surjective_to_field := IsLocalRing.residue_surjective
-    base := fun a => hBRel2 _ (c.1.algebraMap_mem a)
+    base := fun a => hcSubV _ (c.1.algebraMap_mem a)
     const := fun a => ?_
-    generic2 := ⟨c, hc, hBRel2, ⟨c.2, hBRel2 _ hz⟩, rfl, ?_⟩ }⟩
+    generic2 := ⟨c, hc, hcSubV, ⟨c.2, hcSubV _ hz⟩, rfl, ?_⟩ }⟩
   · exact (IsLocalRing.ResidueField.map_residue f a).symm
   · rintro ⟨p, hp0, hp⟩
     obtain ⟨g, rfl⟩ := Polynomial.map_surjective (IsLocalRing.residue M.O)
       IsLocalRing.residue_surjective p
     apply hp0
-    set x : V := ⟨c.2, hBRel2 _ hz⟩
+    set x : V := ⟨c.2, hcSubV _ hz⟩
     have h1 : IsLocalRing.residue V (Polynomial.eval₂ f x g) = 0 := by
       rw [Polynomial.hom_eval₂]
       rw [Polynomial.aeval_def, Polynomial.eval₂_map] at hp

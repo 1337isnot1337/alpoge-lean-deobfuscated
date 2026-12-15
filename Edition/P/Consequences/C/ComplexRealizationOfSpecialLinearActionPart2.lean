@@ -30,7 +30,7 @@ private theorem map_point_galois_action_compat {F : Type} [Field F] (W : Weierst
     {W' : WeierstrassCurve ℂ} (ι : AlgebraicClosure F →+* ℂ)
     (hι : (W.baseChange (AlgebraicClosure F)).map ι = W')
     (g : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F) (τ : ℂ →+* ℂ) (hτ : W'.map τ = W')
-    (hTauCommutes : ∀ x, τ (ι x) = ι (g x)) (P : GeometricPoints W) :
+    (hCompat90 : ∀ x, τ (ι x) = ι (g x)) (P : GeometricPoints W) :
     mapAffinePointTo τ hτ (mapAffinePointTo ι hι P) = mapAffinePointTo ι hι (galoisAction W g P) := by
   rcases P with _ | ⟨x, y, hxy⟩
   · exact (congrArg _ (map_zero _)).trans ((map_zero _).trans
@@ -41,7 +41,7 @@ private theorem map_point_galois_action_compat {F : Type} [Field F] (W : Weierst
     obtain ⟨h₄, e₄⟩ := map_affine_point_to_some ι hι h₃
     rw [e₁, e₂, hg, e₄]
     simp only [Point.some.injEq]
-    exact ⟨hTauCommutes x, hTauCommutes y⟩
+    exact ⟨hCompat90 x, hCompat90 y⟩
 
 theorem exists_complex_torsion_basis_with_sl (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) {F : Type}
     [Field F] [NumberField F] (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) (σ : F →+* ℂ) {p : ℕ}
@@ -55,11 +55,11 @@ theorem exists_complex_torsion_basis_with_sl (hU : CompatiblePeriodPairExists) (
   let K := AlgebraicClosure F
   let _ : Algebra F ℂ := σ.toAlgebra
   let ι : K →+* ℂ := (IsAlgClosed.lift (R := F) (S := K) (M := ℂ)).toRingHom
-  have hEmbeddingComp : ι.comp (algebraMap F K) = σ := by
+  have hCompEq : ι.comp (algebraMap F K) = σ := by
     ext a
     exact (IsAlgClosed.lift (R := F) (S := K) (M := ℂ)).commutes a
   have hρ : (W.baseChange K).map ι = W.map σ := by
-    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hEmbeddingComp]
+    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hCompEq]
   have : CharZero K := ι.charZero
   have : Algebra.IsAlgebraic ℚ K := Algebra.IsAlgebraic.trans ℚ F K
   obtain ⟨e₀, ⟨he₀, hr₀⟩, hg₀⟩ := h
@@ -70,14 +70,14 @@ theorem exists_complex_torsion_basis_with_sl (hU : CompatiblePeriodPairExists) (
       obtain ⟨P, hP⟩ := exists_point_preimage_of_algebraic_coords ι hρ hxy hx hy
       have hpP : p • P = 0 :=
         map_affine_point_to_injective ι hρ (by rw [map_nsmul, hP, map_zero]; exact hT)
-      obtain ⟨v, hWitness⟩ := hr₀ P hpP
-      exact ⟨v, by simp [hWitness, hP]⟩
+      obtain ⟨v, hvEq⟩ := hr₀ P hpP
+      exact ⟨v, by simp [hvEq, hP]⟩
   · intro g
     obtain ⟨g', hg'⟩ := hg₀ g
     obtain ⟨τ, hτ⟩ := complex_embeddings_conjugate ι (ι.comp (g' : K →+* K))
     have hTauComp : (τ : ℂ →+* ℂ).comp σ = σ := by
       ext a
-      rw [← hEmbeddingComp]
+      rw [← hCompEq]
       simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom, hτ]
       exact congrArg ι (g'.commutes a)
     have hW : (W.map σ).map (τ : ℂ →+* ℂ) = W.map σ := by

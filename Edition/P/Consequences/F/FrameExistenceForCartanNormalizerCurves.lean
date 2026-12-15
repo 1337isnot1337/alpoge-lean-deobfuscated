@@ -18,9 +18,9 @@ open scoped MatrixGroups
 
 theorem exists_frame_of_cartan_hypotheses : frameExistence := by
   intro F _ _ W p _ _ h
-  obtain ⟨hΔ, hcSpec2, -, hN⟩ := h
+  obtain ⟨hΔ, hCurveCondition, -, hN⟩ := h
   obtain ⟨L, _, _, ⟨f⟩⟩ := exists_number_field_frame W p hΔ
   exact ⟨L, inferInstance, inferInstance,
-    f.nonempty_frame_of_cartan ⟨j_inv_ne_zero_of_no_cm hΔ hcSpec2, j_inv_ne_1728_of_no_cm hΔ hcSpec2⟩ hN⟩
+    f.nonempty_frame_of_cartan ⟨j_inv_ne_zero_of_no_cm hΔ hCurveCondition, j_inv_ne_1728_of_no_cm hΔ hCurveCondition⟩ hN⟩
 
 end ArithmeticResults.DegreeTheory

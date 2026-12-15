@@ -28,10 +28,10 @@ theorem prime_le_of_scalar_torsion_action (hS : ScalarTorsionPrimeBound) {K : Ty
     rintro rfl
     exact hp.ne_zero (by exact_mod_cast (Ideal.mem_bot.mp hpQ))
   let v : HeightOneSpectrum (𝓞 K) := ⟨Q, hQ.isPrime, hQNeBot⟩
-  have hWitness : v.valuation K (jInv2 W) ≤ 1 := by
-    have hjRange : ((⟨jInv2 W, hj⟩ : 𝓞 K) : K) = jInv2 W := rfl
-    rw [← hjRange]
+  have hJValLeOne : v.valuation K (jInv2 W) ≤ 1 := by
+    have hIntegralJCoe : ((⟨jInv2 W, hj⟩ : 𝓞 K) : K) = jInv2 W := rfl
+    rw [← hIntegralJCoe]
     exact v.valuation_le_one (K := K) (⟨jInv2 W, hj⟩ : 𝓞 K)
-  exact hS K W p v hΔ hp hpQ hWitness h
+  exact hS K W p v hΔ hp hpQ hJValLeOne h
 
 end ArithmeticResults

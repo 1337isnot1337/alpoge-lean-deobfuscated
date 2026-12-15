@@ -70,13 +70,13 @@ end CountConjugationReduction
 open CountConjugationReduction in
 theorem count_conjugation_reduction : CountConjugationReduction := by
   intro hC hS F _ δ f g M B h
-  have hLevelSet : {P : Projectivization F (Fin 2 → F) | g.isPreperiodic P.rep} =
+  have hSetEq : {P : Projectivization F (Fin 2 → F) | g.isPreperiodic P.rep} =
       projectiveAction M '' {P | f.isPreperiodic P.rep} := by
     ext Q
     obtain ⟨P, rfl⟩ := projectiveAction_surjective M Q
     rw [Set.mem_ofPred_eq, (projectiveAction_injective M).mem_set_image, Set.mem_ofPred_eq]
     exact preperiodic_projectiveAction_iff hC hS h P
   unfold HomogeneousMap2.preperiodicCountAtMost
-  rw [hLevelSet, (projectiveAction_injective M).encard_image]
+  rw [hSetEq, (projectiveAction_injective M).encard_image]
 
 end ArithmeticCore.UniformDegreeBound2

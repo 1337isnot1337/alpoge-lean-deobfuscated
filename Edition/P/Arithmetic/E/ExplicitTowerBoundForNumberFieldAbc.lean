@@ -124,9 +124,9 @@ theorem minimum_size_tower_bound : RelativeGrowthBound (fun b => b) 20 2000 unif
   have values : RelativeGrowthBound (fun b => b) 2 130 orbitQuotientSize :=
     (hF.comp ((((const 2).mul self).add (const 1)).add hS)).mono (by decide) (by decide)
   have u₁ := (values.add ((const 2).mul self)).add (const 2)
-  have secondVolume := (hF.comp u₁).add u₁
+  have hCompAdd := (hF.comp u₁).add u₁
   have family : RelativeGrowthBound (fun b => b) 4 300 (SlotSmallness.slotSizeBound DerivationBounds.combinedDerivationBound orbitQuotientSize) :=
-    ((hF.comp secondVolume).add secondVolume).mono (by decide) (by decide)
+    ((hF.comp hCompAdd).add hCompAdd).mono (by decide) (by decide)
   have v₀ := (const (s := fun b : ℕ => b) 2).mul ((self.mul self).add self)
   have v₁ := (self.add v₀).add (self.mul v₀)
   have v₂ := (hC.comp v₁).add v₁
@@ -254,13 +254,13 @@ theorem uniform_count_transform_tower_bound {z : ℕ → ℕ} {T : ℕ → ℕ �
 
 open RelativeGrowthBound Height4 in
 theorem cutoff_le_degree_tower (d n : ℕ) : explicitAbcBound d n ≤ expTower (100 * (d + 1)) (d + n) := by
-  obtain ⟨hDataZ, hH, hD, -, -, -, -, -, -, -, hF⟩ := auxiliary_function_tower_bounds
+  obtain ⟨hSetup, hH, hD, -, -, -, -, -, -, -, hF⟩ := auxiliary_function_tower_bounds
   obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := elimination_function_tower_bounds
   have hB : RelativeGrowthBound (fun b => b) 6 130 E.importedConstantZero := fun _ _ _ hy hx => integer_vanishing_tower_bound hy hx
   have hK : RelativeGrowthBound (fun b => b) 6 2510 (transferredIterationBound explicitTransferCost explicitTransferSize) := by
     delta transferredIterationBound Function.comp
     exact h₀.map_mem2 (h₂.map_mem2 (h₃.map_mem2 h₄))
-  have hG := (((((hD.add hDataZ).add hH).add minimum_size_tower_bound).add (hK.comp hF)).add
+  have hG := (((((hD.add hSetup).add hH).add minimum_size_tower_bound).add (hK.comp hF)).add
     ((const 100).mul (pow_const2 (e := 5) (self.add (const 1))))).sum2
   have hT := (const 2).mul (uniform_count_transform_tower_bound hF (uniform_count_transform_tower_bound h₄ (uniform_count_transform_tower_bound h₃ (uniform_count_transform_tower_bound h₂
     (T := fun g m => (E.importedConstantZero (integerTransferSize iteratedQuadraticStep g m) + 1) * integerTransferSize iteratedQuadraticStep g m) (((hB.map_mem2 h₁).add (const 1)).mul h₁)))))

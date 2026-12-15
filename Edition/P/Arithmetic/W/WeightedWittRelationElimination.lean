@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.HeightDescent
 open ArithmeticCore ArithmeticCore.UniformSelection.Core MvPolynomial NumberField IsDedekindDomain
 
-namespace HeightBoundAssembly2
+namespace Internal8
 
 theorem eq_inv_or_neg_inv_of_mul_sq_eq_one {L : Type} [Field L] {a b : L} (h : (a * b) ^ 2 = 1) : a = b⁻¹ ∨ a = -b⁻¹ := by
   rcases mul_self_eq_one_iff.1 ((sq (a * b)).symm.trans h) with h | h
@@ -38,7 +38,7 @@ theorem valuation_pow_eq_one_iff {L : Type} [Field L] [NumberField L] (w : pairC
   exact ⟨fun h => le_antisymm ((pow_le_one_iff hN).1 h.le) ((one_le_pow_iff hN).1 h.ge),
       fun h => by rw [h, one_pow]⟩
 
-theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hsb : s ≤ b) (hc : c ≤ b)
+theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hSLeB2 : s ≤ b) (hc : c ≤ b)
     (hn : 2 * (n + 2) ≤ b)
     (hY : J / (n + 2) ≤ Y) (hIndexJ : 100 * ((b : ℝ) + 1) ^ 5 ≤ J) : J / b ≤
         s * Y - 4 * (s + 1) * (c + 1) ^ 2 := by
@@ -48,8 +48,8 @@ theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hs
     rw [← mul_div_assoc, div_le_div_iff₀ hBPos (by positivity)]
     have : (2 * (n + 2) : ℝ) ≤ b := by exact_mod_cast hn
     nlinarith
-  have approxPoint : 0 ≤ Y := le_trans (by positivity) hY
-  have h2 : Y ≤ s * Y := le_mul_of_one_le_left approxPoint (Nat.one_le_cast.2 hs)
+  have hYNonneg : 0 ≤ Y := le_trans (by positivity) hY
+  have h2 : Y ≤ s * Y := le_mul_of_one_le_left hYNonneg (Nat.one_le_cast.2 hs)
   have h3 : 4 * ((s : ℝ) + 1) * (c + 1) ^ 2 ≤ 4 * (b + 1) * (b + 1) ^ 2 := by gcongr
   have h4 : 4 * ((b : ℝ) + 1) * (b + 1) ^ 2 ≤ J / b := by
     rw [le_div_iff₀ hBPos]
@@ -58,16 +58,16 @@ theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hs
     nlinarith [mul_nonneg this (sq_nonneg (b : ℝ)), mul_nonneg this hBPos.le]
   linarith
 
-variable {d : ℕ} {G : ℕ → ℕ} {dyadicThreshold : ℕ → ℕ → ℕ} {F : Type} [Field F] [NumberField F] {x₀ : F}
+variable {d : ℕ} {G : ℕ → ℕ} {heightBound30 : ℕ → ℕ → ℕ} {F : Type} [Field F] [NumberField F] {x₀ : F}
 
-theorem small_aux_polynomial_or_height_bound (hH : RestrictedCoordinateHeightBound G) (hS : SmallRelationOrModel G) (hW : TranslationBoundOfModelEstimates d G dyadicThreshold) (hP : GlobalOrbitDeterminantBound)
+theorem small_aux_polynomial_or_height_bound (hH : RestrictedCoordinateHeightBound G) (hS : SmallRelationOrModel G) (hW : TranslationBoundOfModelEstimates d G heightBound30) (hP : GlobalOrbitDeterminantBound)
     (hF : OrbitValueInvariance)
     (hd : Module.finrank ℚ F = d) (h0 : x₀ ≠ 0) (h1 : x₀ ≠ 1) {X b s r m n : ℕ}
     (S₀ : SumProductState X b s r (lmulCharpolyCoeffs d x₀))
     (hsr : s + r = d) (hs : 0 < s) (hX : 2 ≤ X) (hb : d ≤ b) (hG : b ≤ G b) (hn : 2 * (n + 2) ≤ b)
     (hY : StatementData.ht x₀ / (n + 2) ≤ StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d)
     (hIndexJ : 100 * ((G b : ℝ) + 1) ^ 5 ≤ StatementData.ht x₀) (hLogLe20 : Real.log X ≤ StatementData.ht x₀)
-    (ht : dyadicThreshold (G b) m * Real.log X ≤ StatementData.ht x₀) :
+    (ht : heightBound30 (G b) m * Real.log X ≤ StatementData.ht x₀) :
     HasBoundedRelation X (G b) S₀.leftCoordinates2 ∨ IsTranslationBound (G (G b)) m (StatementData.ht x₀) S₀.leftCoordinates2 := by
   refine (hS X b s r d F x₀ S₀ hd hsr h0 h1 hX hb hs).imp_right ?_
   rintro ⟨L, _, _, _, σ, ζ, ϑ, g, A, S, 𝓜, hModel, hat, hgen, hAux, hfr⟩
@@ -92,8 +92,8 @@ theorem small_aux_polynomial_or_height_bound (hH : RestrictedCoordinateHeightBou
         sub_neg_eq_add]
     exact (exponent_le_vanishing_bound hs (by omega) hat.card (hn.trans hG) hY hIndexJ).trans hsum
 
-end HeightBoundAssembly2
-open HeightBoundAssembly2
+end Internal8
+open Internal8
 
 end ArithmeticCore.UniformSelection.HeightDescent
 
@@ -146,14 +146,14 @@ theorem mem_mul_weightAtMost_of_mem3 {ω : ι → ℝ} {M : Submodule K (CoordPo
 
 theorem mem_span_sup_mul_of_product_bound {N M : Submodule K (CoordPolynomial K dep)} (hNM : N ≤ M) {v a g Y : CoordPolynomial K dep}
     {k q s b : ℝ} (hWitness : v - (1 + a * g) ∈ N * weightAtMost p dep K 1 k) (ha : a ∈ weightAtMost p dep K 1 1)
-    (hY : Y ∈ weightAtMost p dep K 1 q) (hYBound4 : g * Y ∈ M * weightAtMost p dep K 1 s) (hq : q ≤ b) (hs : s + 1 ≤ b)
+    (hY : Y ∈ weightAtMost p dep K 1 q) (hMulMem27 : g * Y ∈ M * weightAtMost p dep K 1 s) (hq : q ≤ b) (hs : s + 1 ≤ b)
     (hKQLe : k + q ≤ b) : Y ∈ (Submodule.span K {v} ⊔ M) * weightAtMost p dep K 1 b := by
   have e : Y = v * Y - (g * Y) * a - (v - (1 + a * g)) * Y := by ring
   rw [e]
   refine sub_mem (sub_mem ?_ ?_) ?_
   · exact mem_mul_of_le le_sup_left (weight_at_most_mono9 hq)
       (Submodule.mul_mem_mul (Submodule.mem_span_singleton_self v) hY)
-  · exact mem_mul_weightAtMost_mono le_sup_right hs (mul_mem_submodule_mul_weight_at_most6 hYBound4 ha)
+  · exact mem_mul_weightAtMost_mono le_sup_right hs (mul_mem_submodule_mul_weight_at_most6 hMulMem27 ha)
   · exact mem_mul_weightAtMost_mono (hNM.trans le_sup_right) hKQLe (mul_mem_submodule_mul_weight_at_most6 hWitness hY)
 end
 

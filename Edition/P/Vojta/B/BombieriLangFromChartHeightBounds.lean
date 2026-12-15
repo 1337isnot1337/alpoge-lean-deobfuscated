@@ -25,8 +25,8 @@ private theorem bounded_relation_mono {τ K : Type} [CommRing K] {g g' : ℕ} {y
 
 private theorem rational_expression_mono {τ K : Type} [CommRing K] {g g' : ℕ} {w : τ → K} {x : K}
     (h : g ≤ g') (hx : Vojta.QuotOfSize2 g w x) : Vojta.QuotOfSize2 g' w x := by
-  obtain ⟨a, c, ha, hc, hNonzero, he⟩ := hx
-  exact ⟨a, c, polynomial_size_mono h ha, polynomial_size_mono h hc, hNonzero, he⟩
+  obtain ⟨a, c, ha, hc, hacRel, he⟩ := hx
+  exact ⟨a, c, polynomial_size_mono h ha, polynomial_size_mono h hc, hacRel, he⟩
 
 private theorem exists_polynomial_size {σ : Type} (P : MvPolynomial σ ℤ) : ∃ g, Vojta.Bounded2 g P := by
   refine ⟨P.totalDegree + ∑ a ∈ P.support, (P.coeff a).natAbs, le_self_add, ?_⟩
@@ -62,7 +62,7 @@ private theorem finite_bounded_polynomials2 {σ : Type} [Finite σ] (g : ℕ) :
       exact_mod_cast coeff_nat_abs_le_two_pow hH (e m)
     exact abs_le.mp h
   have inj : Set.InjOn ψ {H : MvPolynomial σ ℤ | Vojta.Bounded2 g H} := by
-    intro H hH H' hHReal h
+    intro H hH H' hHEq h
     ext d
     by_cases hd : ∀ i, d i ≤ g
     · have hm : e (fun i => ⟨d i, Nat.lt_succ_of_le (hd i)⟩) = d := by
@@ -78,7 +78,7 @@ private theorem finite_bounded_polynomials2 {σ : Type} [Finite σ] (g : ℕ) :
         intro hmem
         have := support_exponent_le hP hmem i
         omega
-      rw [zero H hH, zero H' hHReal]
+      rw [zero H hH, zero H' hHEq]
   exact Set.Finite.of_finite_image (T.finite_toSet.subset (Set.image_subset_iff.mpr maps)) inj
 
 private theorem generic_coord_ne_zero {k : Type} [Field k] (V : ImportedProjVariety k) {j : Fin (V.M + 1)}
@@ -99,7 +99,7 @@ private theorem chart_ratios_generate {k : Type} [Field k] (V : ImportedProjVari
     have h1 : indeterminateValues2 V θ hb (some i) ∈ L := IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
     have h2 : indeterminateValues2 V θ hb (some j) ∈ L := IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩
     refine ⟨indeterminateValues2 V θ hb (some i) / indeterminateValues2 V θ hb (some j), L.div_mem h1 h2, ?_⟩
-    have hNonneg6 := generic_coord_ne_zero V hb
+    have hbAux := generic_coord_ne_zero V hb
     have hj0 := generic_coord_ne_zero V hj
     simp only [map_div₀]
     change (V.coord2 i / V.coord2 b) / (V.coord2 j / V.coord2 b) = V.coord2 i / V.coord2 j
@@ -123,10 +123,10 @@ private theorem exists_chart_transcendence_basis {k : Type} [Field k] (V : Impor
     IntermediateField.isAlgebraic_adjoin_iff_top.mp halg
   have : FaithfulSMul k V.functionField2 :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 (algebraMap k _).injective
-  obtain ⟨u, hUnitPow, hu⟩ := exists_isTranscendenceBasis_subset (R := k) (Set.range r)
+  obtain ⟨u, hBasisSub, hu⟩ := exists_isTranscendenceBasis_subset (R := k) (Set.range r)
   have hcard : Cardinal.mk u = Cardinal.mk (Fin n) := hu.cardinalMk_eq hs
   obtain ⟨e⟩ := Cardinal.eq.mp hcard
-  have hmem : ∀ l, ∃ i, r i = (e.symm l : V.functionField2) := fun l => hUnitPow (e.symm l).2
+  have hmem : ∀ l, ∃ i, r i = (e.symm l : V.functionField2) := fun l => hBasisSub (e.symm l).2
   choose T hT using hmem
   refine ⟨T, ?_⟩
   have heq : (fun l => indeterminateValues2 V θ hb (some (T l))) =
@@ -151,10 +151,10 @@ private theorem chart_generators_adjoin_eq_top {k : Type} [Field k] [NumberField
     (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) {b : Fin (V.M + 1)} (hb : X b ∉ V.ideal) :
     IntermediateField.adjoin ℚ (Set.range (indeterminateValues2 V θ hb)) = ⊤ := by
   set L := IntermediateField.adjoin ℚ (Set.range (indeterminateValues2 V θ hb))
-  have hTheta7 : algebraMap k V.functionField2 θ ∈ L.toSubalgebra :=
+  have hThetaMem : algebraMap k V.functionField2 θ ∈ L.toSubalgebra :=
     IntermediateField.subset_adjoin _ _ ⟨none, rfl⟩
   have hk : ∀ a : k, algebraMap k V.functionField2 a ∈ L := fun a =>
-    base_mem_of_primitive_element_mem hθ L.toSubalgebra hTheta7 a
+    base_mem_of_primitive_element_mem hθ L.toSubalgebra hThetaMem a
   let L' : IntermediateField k V.functionField2 := L.toSubfield.toIntermediateField hk
   have hle : IntermediateField.adjoin k (Set.range fun i => indeterminateValues2 V θ hb (some i)) ≤ L' := by
     rw [IntermediateField.adjoin_le_iff]
@@ -216,25 +216,25 @@ private theorem exists_rational_expression_bound {K τ : Type} [Field K] [CharZe
   rw [hw] at hle
   obtain ⟨a, c, hc, hy⟩ := hle (IntermediateField.mem_top (x := y))
   obtain ⟨ga, hga⟩ := exists_polynomial_size a
-  obtain ⟨gc, hSign5⟩ := exists_polynomial_size c
+  obtain ⟨gc, hgc⟩ := exists_polynomial_size c
   exact ⟨ga + gc, a, c, polynomial_size_mono (Nat.le_add_right _ _) hga,
-    polynomial_size_mono (Nat.le_add_left _ _) hSign5, hc, hy⟩
+    polynomial_size_mono (Nat.le_add_left _ _) hgc, hc, hy⟩
 
 private theorem exists_relation_bound_over_basis {K : Type} [Field K] [CharZero K] {n : ℕ} (t : Fin n → K)
     (ht : IsTranscendenceBasis ℚ t) (y : K) : ∃ g, Vojta.AlgOfSize2 g t y := by
   have hQ : ¬ AlgebraicIndependent ℚ fun o : Option (Fin n) => o.elim y t := by
     rw [AlgebraicIndependent.option_iff]
-    rintro ⟨-, hStepError⟩
-    exact hStepError (ht.isAlgebraic.isAlgebraic _)
-  have hDataZ : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim y t := by
+    rintro ⟨-, hNotAlgebraic⟩
+    exact hNotAlgebraic (ht.isAlgebraic.isAlgebraic _)
+  have hNotIndependent : ¬ AlgebraicIndependent ℤ fun o : Option (Fin n) => o.elim y t := by
     intro h
     have : Algebra.IsAlgebraic ℤ ℚ := IsLocalization.isAlgebraic ℚ (nonZeroDivisors ℤ)
     exact hQ (h.extendScalars ℚ)
-  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hDataZ
-  push Not at hDataZ
-  obtain ⟨H, hH, hHNonneg⟩ := hDataZ
+  rw [algebraicIndependent_iff_injective_aeval, injective_iff_map_eq_zero] at hNotIndependent
+  push Not at hNotIndependent
+  obtain ⟨H, hH, hHMem10⟩ := hNotIndependent
   obtain ⟨g, hg⟩ := exists_polynomial_size H
-  exact ⟨g, H, hHNonneg, hg, hH⟩
+  exact ⟨g, H, hHMem10, hg, hH⟩
 
 private theorem transcendence_basis_polynomial_algebra (K : Type) [Field K] [CharZero K] {n : ℕ}
     (T : Fin n → K) (hT : IsTranscendenceBasis ℚ T) :
@@ -264,9 +264,9 @@ private theorem exists_dual_derivation_basis (K : Type) [Field K] [CharZero K] {
       (Matrix.of fun i j => shiftDerivation j (t i)) = 1 := by
   let _ : Algebra (MvPolynomial (Fin n) ℚ) K :=
     (aeval t : MvPolynomial (Fin n) ℚ →ₐ[ℚ] K).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial (Fin n) ℚ) K p = aeval t p := fun _ => rfl
+  have hAlgMapEval : ∀ p, algebraMap (MvPolynomial (Fin n) ℚ) K p = aeval t p := fun _ => rfl
   have _ : IsScalarTower ℚ (MvPolynomial (Fin n) ℚ) K := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, aeval_C]
+    rw [hAlgMapEval, MvPolynomial.algebraMap_eq, aeval_C]
   have _ : FaithfulSMul (MvPolynomial (Fin n) ℚ) K :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 ht.1
   have _ : Algebra.IsAlgebraic (MvPolynomial (Fin n) ℚ) K :=
@@ -288,12 +288,12 @@ private theorem exists_dual_derivation_basis (K : Type) [Field K] [CharZero K] {
     Algebra.FormallyEtale.comp (MvPolynomial (Fin n) ℚ) (FractionRing (MvPolynomial (Fin n) ℚ)) K
   let hbc := KaehlerDifferential.isBaseChange_of_formallyEtale ℚ (MvPolynomial (Fin n) ℚ) K
   let b := hbc.basis (KaehlerDifferential.mvPolynomialBasis ℚ (Fin n))
-  have hBetaAux : ∀ i, KaehlerDifferential.mvPolynomialBasis ℚ (Fin n) i =
+  have hBasisEq : ∀ i, KaehlerDifferential.mvPolynomialBasis ℚ (Fin n) i =
       KaehlerDifferential.D ℚ (MvPolynomial (Fin n) ℚ) (X i) := fun i =>
     Basis.apply_eq_iff.2 (KaehlerDifferential.mvPolynomialBasis_repr_D_X ℚ (Fin n) i)
   have hb : ∀ i, b i = KaehlerDifferential.D ℚ K (t i) := by
     intro i
-    rw [IsBaseChange.basis_apply, hBetaAux, KaehlerDifferential.map_D, hMapEq12, aeval_X]
+    rw [IsBaseChange.basis_apply, hBasisEq, KaehlerDifferential.map_D, hAlgMapEval, aeval_X]
   refine ⟨b.dualBasis.map (KaehlerDifferential.linearMapEquivDerivation ℚ K), ?_⟩
   ext i j
   rw [Matrix.of_apply, Basis.map_apply, KaehlerDifferential.linearMapEquivDerivation_apply_apply,
@@ -305,18 +305,18 @@ private theorem exists_regular_pluriform_coefficients {k K : Type} [Field k] [Nu
     (hreg : ∀ i (O : ValuationSubring K), IsDivisorial2 k n O →
       IsRegularOn2 k n m (O : Set K) (ω i)) :
     ∃ f : Fin (n + 1) → K, BigDivisorial2 k m t f := by
-  obtain ⟨shiftDerivation, hDerivative⟩ := exists_dual_derivation_basis K t ht
+  obtain ⟨shiftDerivation, hBasisProp⟩ := exists_dual_derivation_basis K t ht
   obtain ⟨ev, hinj, homogeneousEvaluation⟩ := pluriform_evaluation_of_basis k K n m shiftDerivation
   have hε : ev (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m) = 1 := by
-    rw [homogeneousEvaluation (fun _ => t), hDerivative]
+    rw [homogeneousEvaluation (fun _ => t), hBasisProp]
     simp
   refine ⟨fun i => ev (ω i), ?_⟩
-  have hOmega : (fun i => ev (ω i) •
+  have hSmulTprod : (fun i => ev (ω i) •
       (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m)) = ω :=
     funext fun i => hinj (by rw [map_smul, hε, smul_eq_mul, mul_one])
   change IndependentRatios2 k n m (fun i => ev (ω i) •
       (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m)) ∧ _
-  rw [hOmega]
+  rw [hSmulTprod]
   exact ⟨hω, hreg⟩
 
 private theorem exists_homogenization_of_chart {k : Type} [Field k] {M n : ℕ} (b : Fin (M + 1))
@@ -384,20 +384,20 @@ private theorem non_density_of_chart_alternative {k : Type} [Field k] [NumberFie
   have hpU : ∀ u ∈ U, Polynomial.aeval u p = 0 := fun u hu => by
     simp only [p, map_prod]
     exact Finset.prod_eq_zero hu (minpoly.aeval k u)
-  let AbsoluteProjectiveHeight : MvPolynomial (Fin n) k := Polynomial.aeval (X l₀ : MvPolynomial (Fin n) k) p *
+  let polyProd : MvPolynomial (Fin n) k := Polynomial.aeval (X l₀ : MvPolynomial (Fin n) k) p *
     ∏ H ∈ S, MvPolynomial.map (algebraMap ℤ k) H
-  have hkPowLeTwoH : ∀ (L : Type) [Field L] [Algebra k L] (y : Fin n → L), aeval y AbsoluteProjectiveHeight =
+  have hEvalUniversal : ∀ (L : Type) [Field L] [Algebra k L] (y : Fin n → L), aeval y polyProd =
       Polynomial.aeval (y l₀) p * ∏ H ∈ S, aeval y (MvPolynomial.map (algebraMap ℤ k) H) :=
       fun L _ _ y => by
-    simp only [AbsoluteProjectiveHeight, map_mul, map_prod]
+    simp only [polyProd, map_mul, map_prod]
     rw [← Polynomial.aeval_algHom_apply, MvPolynomial.aeval_X]
-  obtain ⟨Q, D, hQ, homogeneousEvaluation⟩ := exists_homogenization_of_chart b T AbsoluteProjectiveHeight
+  obtain ⟨Q, D, hQ, homogeneousEvaluation⟩ := exists_homogenization_of_chart b T polyProd
   refine ⟨X b * Q, D + 1, ?_, ?_, ?_⟩
   · have := (isHomogeneous_X k b).mul hQ
     rwa [Nat.add_comm 1 D] at this
   · have hcb : V.coord2 b ≠ 0 := fun h0 => hb ((mem_ideal_iff_generic_eval_eq_zero V (X b)).2
       (by rw [aeval_X]; exact h0))
-    rw [mem_ideal_iff_generic_eval_eq_zero, map_mul, aeval_X, homogeneousEvaluation V.FracField2 V.coord2 hcb, hkPowLeTwoH]
+    rw [mem_ideal_iff_generic_eval_eq_zero, map_mul, aeval_X, homogeneousEvaluation V.FracField2 V.coord2 hcb, hEvalUniversal]
     have hind : AlgebraicIndependent k fun l => V.coord2 (T l) / V.coord2 b :=
       hT.map' (f := V.functionField2.val) Subtype.val_injective
     refine mul_ne_zero hcb (mul_ne_zero (pow_ne_zero _ hcb) (mul_ne_zero ?_ ?_))
@@ -409,39 +409,39 @@ private theorem non_density_of_chart_alternative {k : Type} [Field k] [NumberFie
   · intro x hx
     by_cases hxb : x b = 0
     · simp [hxb]
-    rw [map_mul, aeval_X, homogeneousEvaluation F x hxb, hkPowLeTwoH]
+    rw [map_mul, aeval_X, homogeneousEvaluation F x hxb, hEvalUniversal]
     refine mul_eq_zero_of_right _ (mul_eq_zero_of_right _ ?_)
-    rcases h x hx hxb with ⟨H, hHNonneg, hEntropyB, hHNonneg2⟩ | hC
+    rcases h x hx hxb with ⟨H, hHMem10, hHProp, hHAux⟩ | hC
     · refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (i := H) ?_ ?_)
-      · exact Finset.mem_filter.2 ⟨(finite_bounded_polynomials2 E).mem_toFinset.2 hEntropyB, hHNonneg⟩
+      · exact Finset.mem_filter.2 ⟨(finite_bounded_polynomials2 E).mem_toFinset.2 hHProp, hHMem10⟩
       · rw [MvPolynomial.aeval_map_algebraMap]
-        exact hHNonneg2
+        exact hHAux
     · refine mul_eq_zero_of_left (hpU _ ?_) _
       exact (NumberField.finite_setOfPred_logHeight₁_le F C).mem_toFinset.2
         ((ratio_log_height_le_projective x (T l₀) b).trans hC)
 
 theorem bombieri_lang_of_chart_height : BombieriLangReduction := by
   intro G hG k _ _ V n hn hgt F _ _ _
-  obtain ⟨hStepAux3, m, ω, hω, hreg⟩ := hgt
+  obtain ⟨level, m, ω, hω, hreg⟩ := hgt
   obtain ⟨b, hb⟩ := V.relevant
   obtain ⟨θ, hθ⟩ := Field.exists_primitive_element ℚ k
-  obtain ⟨T, hT⟩ := exists_chart_transcendence_basis V θ hb hStepAux3
+  obtain ⟨T, hT⟩ := exists_chart_transcendence_basis V θ hb level
   have : IsScalarTower ℚ k V.functionField2 :=
     IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
-  have hPowLeT : IsTranscendenceBasis ℚ fun l => indeterminateValues2 V θ hb (some (T l)) :=
+  have hTrBasis : IsTranscendenceBasis ℚ fun l => indeterminateValues2 V θ hb (some (T l)) :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k).2 hT
-  obtain ⟨f, hf⟩ := exists_regular_pluriform_coefficients _ hPowLeT ω hω hreg
+  obtain ⟨f, hf⟩ := exists_regular_pluriform_coefficients _ hTrBasis ω hω hreg
   have hgen := chart_generators_adjoin_eq_top V hθ hb
-  choose ga hga using fun o => exists_relation_bound_over_basis _ hPowLeT (indeterminateValues2 V θ hb o)
-  choose restrictToGenericFiber hgf using fun i => exists_rational_expression_bound (indeterminateValues2 V θ hb) hgen (f i)
-  have hGcdDvd : ∀ o, ga o ≤ ∑ o, ga o := fun o =>
+  choose ga hga using fun o => exists_relation_bound_over_basis _ hTrBasis (indeterminateValues2 V θ hb o)
+  choose size3 hgf using fun i => exists_rational_expression_bound (indeterminateValues2 V θ hb) hgen (f i)
+  have hgaLeSum : ∀ o, ga o ≤ ∑ o, ga o := fun o =>
     Finset.single_le_sum (f := ga) (fun _ _ => Nat.zero_le _) (Finset.mem_univ o)
-  have hLocalBound17 : ∀ i, restrictToGenericFiber i ≤ ∑ i, restrictToGenericFiber i := fun i =>
-    Finset.single_le_sum (f := restrictToGenericFiber) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-  set g := V.M + m + ∑ o, ga o + ∑ i, restrictToGenericFiber i with hg
-  have key := hG g k θ V b hb n m T f hθ (by omega) hPowLeT.1
-    (fun o => bounded_relation_mono (by have := hGcdDvd o; omega) (hga o))
-    (fun i => rational_expression_mono (by have := hLocalBound17 i; omega) (hgf i)) hf F
+  have hLeSum : ∀ i, size3 i ≤ ∑ i, size3 i := fun i =>
+    Finset.single_le_sum (f := size3) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+  set g := V.M + m + ∑ o, ga o + ∑ i, size3 i with hg
+  have key := hG g k θ V b hb n m T f hθ (by omega) hTrBasis.1
+    (fun o => bounded_relation_mono (by have := hgaLeSum o; omega) (hga o))
+    (fun i => rational_expression_mono (by have := hLeSum i; omega) (hgf i)) hf F
   refine non_density_of_chart_alternative V θ hb hn T hT.1 F (G g)
     (G (g + finrank ℚ F) * (1 + Real.log |(NumberField.discr F : ℝ)|) * finrank ℚ F)
     fun x hx hxb => ?_

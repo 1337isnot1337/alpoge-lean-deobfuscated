@@ -139,12 +139,12 @@ theorem orbit_line_base_case : OrbitLineBaseCase := by
   have hE : linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) ≤ toFamily2 (basisVector 0) :=
     (Submodule.span_singleton_le_iff_mem _ _).2
         (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
-  have hDisjoint7 := basisLine_inf_linePoint_eq_bot h0 j
+  have hAtJ := basisLine_inf_linePoint_eq_bot h0 j
   refine ⟨TorusOrbits.Over.zeta (X := X) (show compatibleAt 1 0 (linearCombo a j) from Or.inl
       ⟨Submodule.fg_span_singleton _, ?_⟩), ?_⟩
   · exact (Submodule.span_singleton_le_iff_mem _ _).2 (mem_hyp_one_iff.2 (by simp [h0]))
   have hLE : linearCombo a j ⊓ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) = ⊥ :=
-    eq_bot_iff.2 (hDisjoint7 ▸ le_inf (inf_le_right.trans hE) inf_le_left)
+    eq_bot_iff.2 (hAtJ ▸ le_inf (inf_le_right.trans hE) inf_le_left)
   have hsup : linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) ⊔ toFamily2 (basisVector 0) = toFamily2 (basisVector 0 + b) ⊔ toFamily2 (basisVector 0) := by
     rw [sup_assoc, sup_eq_right.2 hE]
     refine le_antisymm (sup_le ((Submodule.span_singleton_le_iff_mem _ _).2 ?_) le_sup_right)
@@ -158,7 +158,7 @@ theorem orbit_line_base_case : OrbitLineBaseCase := by
         (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
   have hinf : (linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) ⊓ toFamily2 (basisVector 0) =
       linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) := by
-    rw [sup_comm, sup_inf_assoc_of_le _ hE, inf_comm, hDisjoint7, sup_bot_eq]
+    rw [sup_comm, sup_inf_assoc_of_le _ hE, inf_comm, hAtJ, sup_bot_eq]
   rw [X.additionLawsExistIff.mod (linearCombo a j) (linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) (fg _) (fg _), hLE, X.additionLawsExistIff.bot, box_zero,
     X.additionLawsExistIff.mod (linearCombo a j ⊔ linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j)) (toFamily2 (basisVector 0 : LevelVector p m))
         (.inl ((Submodule.fg_span_singleton _).sup (Submodule.fg_span_singleton _))) (fg _),
@@ -284,7 +284,7 @@ theorem line_law_torus_move : LineLawTorusMove := by
   have hActionLinearCombo : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (linearCombo (basisVector 0) (m + 1 - j)) =
       X.ζ (linearCombo (basisVector 0) (m + 1 - j)) := fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (linePoint_fg _ _) (CoordinateSplitting.linePoint_le_span _ _)) D _
-  have eq_of_trace_bound : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (toFamily2 (basisVector 0)) = X.ζ (toFamily2 (basisVector 0)) :=
+  have hTorFixesZeta : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (toFamily2 (basisVector 0)) = X.ζ (toFamily2 (basisVector 0)) :=
       fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (Submodule.fg_span_singleton _) le_rfl) D _
   have normalizedSpecialization : ∀ D, (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
@@ -294,12 +294,12 @@ theorem line_law_torus_move : LineLawTorusMove := by
     intro D
     calc _ = unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) •
           ((y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0))) := by
-          rw [ValPreservingAut.smul_box, ValPreservingAut.smul_box, hActionLinearCombo, eq_of_trace_bound]
-      _ = _ := by rw [hYAux, ValPreservingAut.smul_box, eq_of_trace_bound]
+          rw [ValPreservingAut.smul_box, ValPreservingAut.smul_box, hActionLinearCombo, hTorFixesZeta]
+      _ = _ := by rw [hYAux, ValPreservingAut.smul_box, hTorFixesZeta]
   have h0 : ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) 0 = 0 := by simp [hNz]
-  obtain ⟨c, hc⟩ := O.torusElement a t _ ha h0
+  obtain ⟨c, hc⟩ := O.torAction a t _ ha h0
   rw [update_smul_comm] at hc
-  have exists_base_field : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ
+  have hEventuallyTor : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ
       (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
       X.ζ (toFamily2 (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a
           (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) ⊞₂
@@ -308,13 +308,13 @@ theorem line_law_torus_move : LineLawTorusMove := by
     refine (hD.box (ControlledApprox.refl2 _ le_rfl)).mono ?_
     rw [add_zero]
     exact div_le_div_of_nonneg_right (le_abs_self c) (pow_nonneg (Nat.cast_nonneg p) D)
-  obtain ⟨D₀, hDAux⟩ := eventually_atTop.1 exists_base_field
+  obtain ⟨D₀, hBeyondThreshold⟩ := eventually_atTop.1 hEventuallyTor
   have hExistsControlledTail : ∃ c : ℝ, ∀ᶠ D in atTop, ∀ D' ≥ D,
       ControlledApprox (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y)
       (unitAction2 ((X.coordGrading a).tor p D' (inverseFrobeniusUnit D' t)) • y) (c / (p : ℝ) ^ D) := by
     refine ⟨2 * |c|, eventually_atTop.2 ⟨D₀, fun D hD D' hD' => ?_⟩⟩
     refine cancel p m Ω κ X _ _ (m + 1 - j) _ hk (over_compatible_tor_smul ha D _ hy) (over_compatible_tor_smul ha D' _ hy) ?_
-    refine ((hDAux D hD).trans (hDAux D' (hD.trans hD')).symm).mono ?_
+    refine ((hBeyondThreshold D hD).trans (hBeyondThreshold D' (hD.trans hD')).symm).mono ?_
     have one : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
     have le : |c| / (p : ℝ) ^ D' ≤ |c| / (p : ℝ) ^ D :=
       div_le_div_of_nonneg_left (abs_nonneg c) (pow_pos (by linarith) D) (pow_le_pow_right₀ one hD')
@@ -323,7 +323,7 @@ theorem line_law_torus_move : LineLawTorusMove := by
   obtain ⟨y', hy'⟩ := (lim p Ω _).1 hExistsControlledTail
   refine ⟨y', ⟨hAuxCondition p m Ω κ X _ _ y' (fun D => over_compatible_tor_smul ha D _ hy) hy', ?_⟩, hy'⟩
   obtain ⟨c', hc'⟩ := hy'
-  refine (lim p Ω _).2.1 _ _ ⟨c', hc'.mono fun D hD => ?_⟩ ⟨|c|, exists_base_field⟩
+  refine (lim p Ω _).2.1 _ _ ⟨c', hc'.mono fun D hD => ?_⟩ ⟨|c|, hEventuallyTor⟩
   simpa using (hD.box (ControlledApprox.refl2 (X.ζ (linearCombo (basisVector 0) (m + 1 - j))) le_rfl)).box
       (ControlledApprox.refl2 (X.ζ (toFamily2 (basisVector 0))) le_rfl)
 
@@ -403,34 +403,34 @@ private lemma swap_fix_vector {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenera
   rw [Finsupp.sum, map_sum]
   conv_rhs => rw [← Finsupp.sum_single x]
   refine Finset.sum_congr rfl fun k hk => ?_
-  have hkReal : k ≠ 0 := by rintro rfl; exact (Finsupp.mem_support_iff.1 hk) h0
+  have hkPos24 : k ≠ 0 := by rintro rfl; exact (Finsupp.mem_support_iff.1 hk) h0
   have hki : k ≠ i := by rintro rfl; exact (Finsupp.mem_support_iff.1 hk) hi
-  rw [swap_apply_single hs, Equiv.swap_apply_of_ne_of_ne hkReal hki]
+  rw [swap_apply_single hs, Equiv.swap_apply_of_ne_of_ne hkPos24 hki]
 
 private lemma swap_commutes_on_basis {g s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenerator s i) (hg0 : g.1 (basisVector 0) = basisVector 0)
-    (hgi : g.1 (basisVector i) = basisVector i) (hhNonneg2 : modularAction g (hyp 1 0) = hyp 1 0) (hhi : modularAction g (hyp 1 i) = hyp 1 i)
+    (hgi : g.1 (basisVector i) = basisVector i) (hFixHyp2 : modularAction g (hyp 1 0) = hyp 1 0) (hhi : modularAction g (hyp 1 i) = hyp 1 i)
     (k : ℕ) :
     s.1 (g.1 (basisVector k)) = g.1 (s.1 (basisVector k)) := by
-  by_cases hkReal : k = 0
-  · subst hkReal
+  by_cases hkPos24 : k = 0
+  · subst hkPos24
     rw [hg0, hs 0, Equiv.swap_apply_left, hgi]
   by_cases hki : k = i
   · subst hki
     rw [hgi, hs k, Equiv.swap_apply_right, hg0]
   have hImageMemHypZero : g.1 (basisVector k) ∈ hyp (1 : LinearGroup p m) 0 := by
-    rw [← hhNonneg2]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hkReal)
+    rw [← hFixHyp2]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hkPos24)
   have hImageMemHypI : g.1 (basisVector k) ∈ hyp (1 : LinearGroup p m) i := by
     rw [← hhi]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hki)
   rw [swap_fix_vector hs (apply_eq_zero_of_mem_hyp_one hImageMemHypZero)
       (apply_eq_zero_of_mem_hyp_one hImageMemHypI), hs k,
-    Equiv.swap_apply_of_ne_of_ne hkReal hki]
+    Equiv.swap_apply_of_ne_of_ne hkPos24 hki]
 
 theorem swap_commutes_of_fixes : SwapCommutation := by
-  intro p _ m g s i hs hg0 hgi hhNonneg2 hhi
+  intro p _ m g s i hs hg0 hgi hFixHyp2 hhi
   refine Subtype.ext (LinearEquiv.toLinearMap_injective (Finsupp.lhom_ext fun k c => ?_))
   have hk : (Finsupp.single k c : LevelVector p m) = c • basisVector k := by simp [basisVector]
   simp only [Subgroup.coe_mul, LinearEquiv.coe_toLinearMap, LinearEquiv.mul_apply, hk, map_smul]
-  rw [swap_commutes_on_basis hs hg0 hgi hhNonneg2 hhi k]
+  rw [swap_commutes_on_basis hs hg0 hgi hFixHyp2 hhi k]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 

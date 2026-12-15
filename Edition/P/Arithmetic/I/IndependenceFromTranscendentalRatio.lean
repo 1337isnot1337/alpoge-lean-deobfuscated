@@ -102,11 +102,11 @@ theorem isCompositum_of_pair : IndependenceFromTranscendentalRatio := by
     rw [map_mul, MvPolynomial.aeval_X] at hR
     have hR' : MvPolynomial.aeval ![P.evalPolynomial U / P.evalPolynomial W, P.evalPolynomial V / P.evalPolynomial W] R' = 0 :=
       (mul_eq_zero.1 hR).resolve_left (by simpa using ha)
-    by_cases hRNonneg2 : R' = 0
-    · simp [hRNonneg2]
+    by_cases hZero60 : R' = 0
+    · simp [hZero60]
     exfalso
-    refine hRNonneg2 (ih R'.totalDegree ?_ R' rfl hR')
-    rw [← hd, MvPolynomial.totalDegree_mul_of_isDomain (MvPolynomial.X_ne_zero _) hRNonneg2,
+    refine hZero60 (ih R'.totalDegree ?_ R' rfl hR')
+    rw [← hd, MvPolynomial.totalDegree_mul_of_isDomain (MvPolynomial.X_ne_zero _) hZero60,
       MvPolynomial.totalDegree_X]
     omega
   · exfalso

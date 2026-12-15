@@ -55,17 +55,17 @@ theorem representable_of_pair {l : ℕ → ℕ} (a : R f) (e : ∀ x y, l (Nat.p
       exact (q.1.2 _ _).trans (q.2.1 b c)
 theorem representable_of_primrec {l : ℕ → ℕ} (a : Nat.Primrec l) : R fun x _ => l x := by
   have le : R fun x _ => x.unpair.1 := representable_of_pair representable_fst fun x y => congrArg Prod.fst (Nat.unpair_pair x y)
-  have relIndex_ne_zero3 : R fun x _ => x.unpair.2 := representable_of_pair snd fun x y => congrArg Prod.snd (Nat.unpair_pair x y)
+  have hSndRec : R fun x _ => x.unpair.2 := representable_of_pair snd fun x y => congrArg Prod.snd (Nat.unpair_pair x y)
   induction a with
   | zero => exact representable_zero
   | succ => exact representable_succ
   | left => exact le
-  | right => exact relIndex_ne_zero3
+  | right => exact hSndRec
   | pair _ _ a b => exact pair2.comp4 a b
   | comp _ _ a b => exact a.comp4 b b
   | @prec f g _ _ a b =>
-    exact (representable_rec (h := fun z n => n.rec (f z) fun y IH => g (z.pair (y.pair IH))) a (b.comp4 (pair2.comp4 le (pair2.comp4 relIndex_ne_zero3 snd)) snd) pair2 (fun _ => rfl)
-      fun x y => (congrArg (fun q : ℕ × ℕ => g (q.1.pair (q.2.pair _))) (Nat.unpair_pair x y)).symm).comp4 le relIndex_ne_zero3
+    exact (representable_rec (h := fun z n => n.rec (f z) fun y IH => g (z.pair (y.pair IH))) a (b.comp4 (pair2.comp4 le (pair2.comp4 hSndRec snd)) snd) pair2 (fun _ => rfl)
+      fun x y => (congrArg (fun q : ℕ × ℕ => g (q.1.pair (q.2.pair _))) (Nat.unpair_pair x y)).symm).comp4 le hSndRec
 
 theorem rep : Complexes.NumeralArithmeticConsistent := by
   refine ⟨fun f a => ((representable_of_primrec (Primrec₂.unpaired'.2 a)).comp4 pair2 pair2).of_eq3 fun x y => (congrArg (fun q : ℕ × ℕ => f q.1 q.2) (Nat.unpair_pair x y)).symm, ?_⟩

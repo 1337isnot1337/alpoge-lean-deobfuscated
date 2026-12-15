@@ -55,7 +55,7 @@ theorem exists_common_field_extending_derivs (k E K₀ K : Type) [Field k] [Fiel
     exact this.trans (hφ t)
   refine ⟨L, inferInstance, inferInstance, inferInstance, inferInstance, IsScalarTower.toAlgHom E K₀ L, i',
     fun D => ?_⟩
-  obtain ⟨D₀, hDAux⟩ := FieldDerivations.exists_derivation_of_independent (E := K₀) (C := L) (K := L) hY fun t => i' (D t)
+  obtain ⟨D₀, hD⟩ := FieldDerivations.exists_derivation_of_independent (E := K₀) (C := L) (K := L) hY fun t => i' (D t)
   refine ⟨D₀.restrictScalars E, fun a => D₀.map_algebraMap a, fun b => ?_⟩
   letI : Algebra K L := i'.toRingHom.toAlgebra
   haveI : IsScalarTower E K L := .of_algebraMap_eq fun x => (i'.commutes x).symm
@@ -64,7 +64,7 @@ theorem exists_common_field_extending_derivs (k E K₀ K : Type) [Field k] [Fiel
     (by
       rintro _ ⟨t, rfl⟩
       change D₀ (i' t) - i' (D t) = 0
-      rw [hi', hDAux, sub_self])
+      rw [hi', hD, sub_self])
     (hs.isAlgebraic_field.isAlgebraic b)
   exact sub_eq_zero.mp hΔ
 

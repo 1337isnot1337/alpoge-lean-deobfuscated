@@ -136,7 +136,7 @@ private theorem constantCoeff_aeval_eq_coeff_zero {U : ℂ⟦X⟧} (hU : constan
       PowerSeries.algebraMap_eq, constantCoeff_C]
     rcases k with _ | k <;> simp
 
-private theorem polynomial_eq_zero_of_pow_dvd_aeval {U : ℂ⟦X⟧} (hU : U ≠ 0) (hU3 : constantCoeff U = 0)
+private theorem polynomial_eq_zero_of_pow_dvd_aeval {U : ℂ⟦X⟧} (hU : U ≠ 0) (hConstZero5 : constantCoeff U = 0)
     {D : Polynomial ℂ} {μ : ℕ} (hD : ∀ n, μ ≤ n → D.coeff n = 0)
     (hdvd : U ^ μ ∣ Polynomial.aeval U D) : D = 0 := by
   by_contra hNonzero
@@ -144,7 +144,7 @@ private theorem polynomial_eq_zero_of_pow_dvd_aeval {U : ℂ⟦X⟧} (hU : U ≠
   have hk : D.coeff k ≠ 0 := by
     rw [← Polynomial.trailingCoeff]
     exact mt Polynomial.trailingCoeff_eq_zero.mp hNonzero
-  have hkMu : k < μ := by
+  have hkLtMu : k < μ := by
     by_contra h
     exact hk (hD k (by omega))
   obtain ⟨D', hD'⟩ : Polynomial.X ^ k ∣ D := Polynomial.X_pow_dvd_iff.mpr fun d hd ↦
@@ -158,43 +158,43 @@ private theorem polynomial_eq_zero_of_pow_dvd_aeval {U : ℂ⟦X⟧} (hU : U ≠
     show μ = k + (μ - k) by omega, pow_add, mul_assoc] at hw
   have hw' := mul_left_cancel₀ (pow_ne_zero k hU) hw
   have := congrArg constantCoeff hw'
-  rw [constantCoeff_aeval_eq_coeff_zero hU3, map_mul, map_pow, hU3, zero_pow (by omega), zero_mul] at this
+  rw [constantCoeff_aeval_eq_coeff_zero hConstZero5, map_mul, map_pow, hConstZero5, zero_pow (by omega), zero_mul] at this
   exact h0 this
 
 theorem inversion_series_unique : SeriesCompositionUniqueness := by
-  intro j₀ F G ψ φ hF hG hψ hGNonneg hGNe hPsiCompat2 hφ
+  intro j₀ F G ψ φ hF hG hψ hPsiAux hGAux hPsiCompat2 hφ
   set u : ℂ → ℂ := fun t ↦ G t - j₀ with huDef
   have hu : AnalyticAt ℂ u 0 := hG.sub analyticAt_const
   have hU : taylorSeries2 u = taylorSeries2 G - C j₀ := by
     rw [huDef, taylor_series_sub hG analyticAt_const, taylor_series_const]
-  have hU3 : constantCoeff (taylorSeries2 u) = 0 := by
+  have hConstZero5 : constantCoeff (taylorSeries2 u) = 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_taylorSeries]
-    simp [huDef, hGNonneg]
+    simp [huDef, hPsiAux]
   have hUne : taylorSeries2 u ≠ 0 := by
     intro h
     have hz := eventually_zero_of_taylor_series_eq_zero hu h
-    obtain ⟨t, ht, ht'⟩ := ((hz.filter_mono nhdsWithin_le_nhds).and hGNe).exists
+    obtain ⟨t, ht, ht'⟩ := ((hz.filter_mono nhdsWithin_le_nhds).and hGAux).exists
     exact ht' (sub_eq_zero.mp ht)
-  have hu0 : u 0 = 0 := by simp [huDef, hGNonneg]
+  have hu0 : u 0 = 0 := by simp [huDef, hPsiAux]
   have key : ∀ μ, trunc μ (taylorSeries2 ψ) = trunc μ φ := by
     intro μ
     obtain ⟨P, h, hP, hh, hPsiZero⟩ := exists_polynomial_remainder_decomp hψ μ
-    have huAux6 : AnalyticAt ℂ (fun t ↦ h (u t)) 0 := by
+    have hCompAnalytic : AnalyticAt ℂ (fun t ↦ h (u t)) 0 := by
       rw [← hu0] at hh
       exact hh.comp hu
-    have hPEq2 := analytic_and_taylor_polynomial_comp hu P
-    have hIdAux := analytic_and_taylor_polynomial_comp (u := fun s ↦ s) analyticAt_id P
+    have hTaylorCompP := analytic_and_taylor_polynomial_comp hu P
+    have hTaylorIdP := analytic_and_taylor_polynomial_comp (u := fun s ↦ s) analyticAt_id P
     have hAnalyticId := analytic_and_taylor_polynomial_comp (u := fun s ↦ s) analyticAt_id
       (Polynomial.X ^ μ)
     simp only [Polynomial.eval_pow, Polynomial.eval_X, map_pow, Polynomial.aeval_X,
       taylor_series_id] at hAnalyticId
-    rw [taylor_series_id] at hIdAux
-    have hPowRpow : AnalyticAt ℂ (fun t ↦ u t ^ μ) 0 := hu.pow μ
-    have hTruncEq : trunc μ (taylorSeries2 ψ) = P := by
+    rw [taylor_series_id] at hTaylorIdP
+    have hPowAnalytic : AnalyticAt ℂ (fun t ↦ u t ^ μ) 0 := hu.pow μ
+    have hTaylorTruncEq : trunc μ (taylorSeries2 ψ) = P := by
       have hs : taylorSeries2 ψ = Polynomial.aeval (X : ℂ⟦X⟧) P + X ^ μ * taylorSeries2 h := by
-        have hFun : ψ = fun w ↦ P.eval w + w ^ μ * h w := funext hPsiZero
-        rw [hFun, taylorSeries_add (f := fun w ↦ P.eval w) (g := fun w ↦ w ^ μ * h w) hIdAux.1
-          (hAnalyticId.1.mul hh), taylorSeries_mul (f := fun w ↦ w ^ μ) hAnalyticId.1 hh, hIdAux.2,
+        have hPsiExpansion : ψ = fun w ↦ P.eval w + w ^ μ * h w := funext hPsiZero
+        rw [hPsiExpansion, taylorSeries_add (f := fun w ↦ P.eval w) (g := fun w ↦ w ^ μ * h w) hTaylorIdP.1
+          (hAnalyticId.1.mul hh), taylorSeries_mul (f := fun w ↦ w ^ μ) hAnalyticId.1 hh, hTaylorIdP.2,
           hAnalyticId.2]
       ext n
       rw [coeff_trunc, hs]
@@ -204,27 +204,27 @@ theorem inversion_series_unique : SeriesCompositionUniqueness := by
       · exact (hP n (by omega)).symm
     have hcomp : taylorSeries2 F - C j₀ - Polynomial.aeval (taylorSeries2 u) P =
         taylorSeries2 u ^ μ * taylorSeries2 (fun t ↦ h (u t)) := by
-      have hRealization : F =ᶠ[𝓝 0] fun t ↦ j₀ + (P.eval (u t) + u t ^ μ * h (u t)) := by
+      have hFEventuallyEq : F =ᶠ[𝓝 0] fun t ↦ j₀ + (P.eval (u t) + u t ^ μ * h (u t)) := by
         filter_upwards [hPsiCompat2] with t ht
         rw [ht, hPsiZero]
-      have hAux3 := analytic_and_taylor_polynomial_comp hu (Polynomial.X ^ μ)
-      simp only [Polynomial.eval_pow, Polynomial.eval_X, map_pow, Polynomial.aeval_X] at hAux3
-      rw [taylorSeries_congr hRealization,
+      have hTaylorCompPow := analytic_and_taylor_polynomial_comp hu (Polynomial.X ^ μ)
+      simp only [Polynomial.eval_pow, Polynomial.eval_X, map_pow, Polynomial.aeval_X] at hTaylorCompPow
+      rw [taylorSeries_congr hFEventuallyEq,
         taylorSeries_add (f := fun _ ↦ j₀) (g := fun t ↦ P.eval (u t) + u t ^ μ * h (u t))
-          analyticAt_const (hPEq2.1.add (hPowRpow.mul huAux6)),
-        taylorSeries_add (f := fun t ↦ P.eval (u t)) (g := fun t ↦ u t ^ μ * h (u t)) hPEq2.1
-          (hPowRpow.mul huAux6),
-        taylorSeries_mul (f := fun t ↦ u t ^ μ) hPowRpow huAux6, taylor_series_const,
-        hPEq2.2, hAux3.2]
+          analyticAt_const (hTaylorCompP.1.add (hPowAnalytic.mul hCompAnalytic)),
+        taylorSeries_add (f := fun t ↦ P.eval (u t)) (g := fun t ↦ u t ^ μ * h (u t)) hTaylorCompP.1
+          (hPowAnalytic.mul hCompAnalytic),
+        taylorSeries_mul (f := fun t ↦ u t ^ μ) hPowAnalytic hCompAnalytic, taylor_series_const,
+        hTaylorCompP.2, hTaylorCompPow.2]
       ring
     obtain ⟨g, hg⟩ := hφ μ
     rw [← hU] at hg
     have hD : taylorSeries2 u ^ μ ∣
         Polynomial.aeval (taylorSeries2 u) (trunc μ (taylorSeries2 ψ) - trunc μ φ) := by
       refine ⟨g - taylorSeries2 (fun t ↦ h (u t)), ?_⟩
-      rw [hTruncEq, map_sub, mul_sub, ← hg, ← hcomp]
+      rw [hTaylorTruncEq, map_sub, mul_sub, ← hg, ← hcomp]
       ring
-    have hz := polynomial_eq_zero_of_pow_dvd_aeval hUne hU3 (D := trunc μ (taylorSeries2 ψ) - trunc μ φ)
+    have hz := polynomial_eq_zero_of_pow_dvd_aeval hUne hConstZero5 (D := trunc μ (taylorSeries2 ψ) - trunc μ φ)
       (μ := μ) (fun n hn ↦ by
         rw [Polynomial.coeff_sub, coeff_trunc, coeff_trunc]
         simp [show ¬ n < μ by omega]) hD

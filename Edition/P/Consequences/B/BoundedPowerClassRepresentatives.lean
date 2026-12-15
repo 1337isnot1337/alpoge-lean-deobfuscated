@@ -26,14 +26,14 @@ private theorem valuation_eq_exp_neg_count (v : HeightOneSpectrum (𝓞 F)) {u :
   have hn : n ≠ 0 := by
     rintro rfl
     simp at hu
-  have hSpan : FractionalIdeal.spanSingleton (𝓞 F)⁰ (IsLocalization.mk' F n d) =
+  have hSpanNeZero : FractionalIdeal.spanSingleton (𝓞 F)⁰ (IsLocalization.mk' F n d) =
       FractionalIdeal.spanSingleton (𝓞 F)⁰ ((algebraMap (𝓞 F) F) d)⁻¹ *
         ((Ideal.span {n} : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) := by
     rw [FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_mul_spanSingleton]
     apply congr_arg
     rw [IsFractionRing.mk'_eq_div, div_eq_mul_inv, mul_comm]
   rw [FractionalIdeal.count_well_defined F v
-      (by rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]; exact hu) hSpan,
+      (by rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]; exact hu) hSpanNeZero,
     HeightOneSpectrum.valuation_of_mk', HeightOneSpectrum.intValuation_if_neg _ hn,
     HeightOneSpectrum.intValuation_if_neg _ (nonZeroDivisors.coe_ne_zero d), ← WithZero.exp_sub]
   congr 1
@@ -98,18 +98,18 @@ private theorem exists_small_fractional_ideal_element (J : FractionalIdeal (𝓞
           (by exact_mod_cast mixedEmbedding.one_le_convexBodyLTFactor F)
 
 private theorem exists_power_clearing_ideal (S : Finset (HeightOneSpectrum (𝓞 F))) {r : ℕ}
-    (hr : 1 ≤ r) {z : F} (hz : z ≠ 0) (hPowBound8 : HasPowerValuationsOutside S r z) :
+    (hr : 1 ≤ r) {z : F} (hz : z ≠ 0) (hPowerVal : HasPowerValuationsOutside S r z) :
     ∃ J : FractionalIdeal (𝓞 F)⁰ F, J ≠ 0 ∧ (∀ a ∈ J, IsIntegral ℤ (z * a ^ r)) ∧
       (FractionalIdeal.absNorm J : ℝ) ^ r * |(Algebra.norm ℚ z : ℝ)| ≤
         ∏ v ∈ S, (Ideal.absNorm v.asIdeal : ℝ) ^ (r - 1) := by
   classical
-  have hSpan {u : F} (hu : u ≠ 0) : FractionalIdeal.spanSingleton (𝓞 F)⁰ u ≠ 0 := by
+  have hSpanNeZero {u : F} (hu : u ≠ 0) : FractionalIdeal.spanSingleton (𝓞 F)⁰ u ≠ 0 := by
     rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]
     exact hu
   set Z := FractionalIdeal.spanSingleton (𝓞 F)⁰ z with hZDef
   set c : HeightOneSpectrum (𝓞 F) → ℤ := fun v ↦ FractionalIdeal.count F v Z with hc
   have hdvd (v : HeightOneSpectrum (𝓞 F)) (hWitness : v ∉ S) : (r : ℤ) ∣ c v := by
-    obtain ⟨w, hw0, hw⟩ := hPowBound8 v hWitness
+    obtain ⟨w, hw0, hw⟩ := hPowerVal v hWitness
     have hu : z / w ^ r ≠ 0 := div_ne_zero hz (pow_ne_zero _ hw0)
     have hsplit : Z = FractionalIdeal.spanSingleton (𝓞 F)⁰ (z / w ^ r) *
         FractionalIdeal.spanSingleton (𝓞 F)⁰ w ^ r := by
@@ -118,14 +118,14 @@ private theorem exists_power_clearing_ideal (S : Finset (HeightOneSpectrum (𝓞
     refine ⟨FractionalIdeal.count F v (FractionalIdeal.spanSingleton (𝓞 F)⁰ w), ?_⟩
     rw [hc]
     dsimp only
-    rw [hsplit, FractionalIdeal.count_mul F v (hSpan hu) (pow_ne_zero _ (hSpan hw0)),
+    rw [hsplit, FractionalIdeal.count_mul F v (hSpanNeZero hu) (pow_ne_zero _ (hSpanNeZero hw0)),
       FractionalIdeal.count_pow, count_eq_zero_of_valuation_one v hu hw, zero_add]
   have hfin : {v | c v ≠ 0}.Finite := Filter.eventually_cofinite.1 (FractionalIdeal.finite_factors Z)
   set T := hfin.toFinset with hT
-  have hNz2 (v : HeightOneSpectrum (𝓞 F)) : (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 :=
+  have hIdealNeZero (v : HeightOneSpectrum (𝓞 F)) : (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ≠ 0 :=
     FractionalIdeal.coeIdeal_ne_zero.2 v.ne_bot
   have hZT : Z = ∏ v ∈ T, (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ c v := by
-    have hfac := FractionalIdeal.finprod_heightOneSpectrum_factorization' F (hSpan hz)
+    have hfac := FractionalIdeal.finprod_heightOneSpectrum_factorization' F (hSpanNeZero hz)
     rw [← hZDef] at hfac
     conv_lhs => rw [← hfac]
     apply finprod_eq_prod_of_mulSupport_subset
@@ -135,21 +135,21 @@ private theorem exists_power_clearing_ideal (S : Finset (HeightOneSpectrum (𝓞
     intro h0
     exact hWitness (by rw [hc] at h0; dsimp only at h0; rw [h0, zpow_zero])
   set J := ∏ v ∈ T, (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ (-(c v / r)) with hJDef2
-  have hIndexJ : J ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ ↦ zpow_ne_zero _ (hNz2 v)
+  have hIndexJ : J ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ ↦ zpow_ne_zero _ (hIdealNeZero v)
   have hK : Z * J ^ r = ∏ v ∈ T, (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ (c v % r).toNat := by
     rw [hZT, hJDef2, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun v _ ↦ ?_
-    rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ (hNz2 v), ← zpow_natCast,
+    rw [← zpow_natCast, ← zpow_mul, ← zpow_add₀ (hIdealNeZero v), ← zpow_natCast,
       Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))]
     congr 1
     rw [Int.emod_def]
     ring
   refine ⟨J, hIndexJ, fun a ha ↦ ?_, ?_⟩
-  · have hPowMem14 : a ^ r ∈ J ^ r := by
+  · have hPowMem : a ^ r ∈ J ^ r := by
       rw [← FractionalIdeal.mem_coe, FractionalIdeal.coe_pow]
       exact Submodule.pow_mem_pow _ ha r
     have hmem : z * a ^ r ∈ Z * J ^ r :=
-      FractionalIdeal.mul_mem_mul (FractionalIdeal.mem_spanSingleton_self _ z) hPowMem14
+      FractionalIdeal.mul_mem_mul (FractionalIdeal.mem_spanSingleton_self _ z) hPowMem
     have hle : Z * J ^ r ≤ 1 := by
       rw [hK]
       simp only [← FractionalIdeal.coeIdeal_pow]
@@ -187,27 +187,27 @@ private theorem exists_power_clearing_ideal (S : Finset (HeightOneSpectrum (𝓞
     omega
 
 theorem bounded_power_class_representative : BoundedPowerClassRepresentative := by
-  intro F _ _ S r z hr hz hPowBound8
-  obtain ⟨J, hIndexJ, hint, hnorm⟩ := exists_power_clearing_ideal S hr hz hPowBound8
+  intro F _ _ S r z hr hz hPowerVal
+  obtain ⟨J, hIndexJ, hint, hnorm⟩ := exists_power_clearing_ideal S hr hz hPowerVal
   set n := finrank ℚ F with hn
-  have hBasicBound : (1 : ℝ) ≤ n := by exact_mod_cast finrank_pos
+  have hOneLeN : (1 : ℝ) ≤ n := by exact_mod_cast finrank_pos
   set s : ℝ := (r : ℝ) with hsDef
   have hs : (1 : ℝ) ≤ s := by rw [hsDef]; exact_mod_cast hr
   set D : ℝ := |(discr F : ℝ)| with hDDef
   have hD : 1 ≤ D := by
     rw [hDDef, ← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  have hAbsNLe (v : HeightOneSpectrum (𝓞 F)) : (1 : ℝ) ≤ Ideal.absNorm v.asIdeal := by
+  have hNormGeOne (v : HeightOneSpectrum (𝓞 F)) : (1 : ℝ) ≤ Ideal.absNorm v.asIdeal := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 fun h ↦ v.ne_bot (Ideal.absNorm_eq_zero_iff.1 h)
   set B := ∏ v ∈ S, (Ideal.absNorm v.asIdeal : ℝ) ^ (r - 1) with hBDef
   set L := Real.log B with hLDef
-  have hSumIdentity2 : L = (s - 1) * ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) := by
-    rw [hLDef, hBDef, Real.log_prod fun v _ ↦ (pow_pos (by linarith [hAbsNLe v]) _).ne']
+  have hLEq : L = (s - 1) * ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) := by
+    rw [hLDef, hBDef, Real.log_prod fun v _ ↦ (pow_pos (by linarith [hNormGeOne v]) _).ne']
     simp_rw [Real.log_pow]
     rw [← Finset.mul_sum, Nat.cast_sub hr, Nat.cast_one]
-  have hLBound : 0 ≤ L := by
-    rw [hSumIdentity2]
-    exact mul_nonneg (by linarith) (Finset.sum_nonneg fun v _ ↦ Real.log_nonneg (hAbsNLe v))
+  have hLNonneg : 0 ≤ L := by
+    rw [hLEq]
+    exact mul_nonneg (by linarith) (Finset.sum_nonneg fun v _ ↦ Real.log_nonneg (hNormGeOne v))
   set P := |(Algebra.norm ℚ z : ℝ)| with hPEq
   have hP : 0 < P := abs_pos.2 (by exact_mod_cast (Algebra.norm_ne_zero_iff.2 hz))
   set A := (FractionalIdeal.absNorm J : ℝ) with hADef
@@ -220,12 +220,12 @@ theorem bounded_power_class_representative : BoundedPowerClassRepresentative := 
   set f : InfinitePlace F → ℝ≥0 := fun w ↦ ⟨t * Real.exp (-Real.log (w z) / s), by positivity⟩
     with hF4
   have hwz (w : InfinitePlace F) : 0 < w z := w.pos_iff.2 hz
-  have hLogP : ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w z) = Real.log P := by
+  have hLogSum10 : ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w z) = Real.log P := by
     rw [hPEq, ← Rat.cast_abs, ← InfinitePlace.prod_eq_abs_norm,
       Real.log_prod fun w _ ↦ (pow_pos (hwz w) _).ne']
     exact Finset.sum_congr rfl fun w _ ↦ (Real.log_pow _ _).symm
   have hm : ∑ w : InfinitePlace F, (w.mult : ℝ) = n := by exact_mod_cast InfinitePlace.sum_mult_eq
-  have hProdBound : ∏ w : InfinitePlace F, (f w : ℝ) ^ w.mult = Real.exp (n * E - Real.log P / s) := by
+  have hProdEq : ∏ w : InfinitePlace F, (f w : ℝ) ^ w.mult = Real.exp (n * E - Real.log P / s) := by
     calc ∏ w : InfinitePlace F, (f w : ℝ) ^ w.mult
         = ∏ w : InfinitePlace F, Real.exp ((w.mult : ℝ) * (E + -Real.log (w z) / s)) :=
           Finset.prod_congr rfl fun w _ ↦ by
@@ -239,24 +239,24 @@ theorem bounded_power_class_representative : BoundedPowerClassRepresentative := 
               (∑ w : InfinitePlace F, (w.mult : ℝ)) * E -
                 (∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w z)) / s by
             rw [Finset.sum_mul, Finset.sum_div, ← Finset.sum_sub_distrib]
-            exact Finset.sum_congr rfl fun w _ ↦ by ring, hm, hLogP]
-  have hProdBound9 : A * 2 ^ n * √D < ∏ w : InfinitePlace F, (f w : ℝ) ^ w.mult := by
+            exact Finset.sum_congr rfl fun w _ ↦ by ring, hm, hLogSum10]
+  have hProdGt : A * 2 ^ n * √D < ∏ w : InfinitePlace F, (f w : ℝ) ^ w.mult := by
     have hl : A * 2 ^ n * √D = Real.exp (Real.log A + n * Real.log 2 + Real.log √D) := by
       rw [Real.exp_add, Real.exp_add, Real.exp_log hA, Real.exp_log (by positivity),
         Real.exp_nat_mul, Real.exp_log two_pos]
-    have hAux : s * Real.log A + Real.log P ≤ L := by
+    have hLogBound : s * Real.log A + Real.log P ≤ L := by
       have := Real.log_le_log (by positivity) hnorm
       rwa [Real.log_mul (pow_pos hA r).ne' hP.ne', Real.log_pow] at this
-    have hLogA : Real.log A ≤ (L - Real.log P) / s := by
+    have hLogALe : Real.log A ≤ (L - Real.log P) / s := by
       rw [le_div_iff₀ (by linarith)]
       linarith
-    have hNormBound7 : n * E = n * Real.log 2 + (Real.log 2 + Real.log √D + L / s) := by
+    have hNEEq : n * E = n * Real.log 2 + (Real.log 2 + Real.log √D + L / s) := by
       rw [hEEq]
       field_simp
     have h2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-    rw [hProdBound, hl, Real.exp_lt_exp, hNormBound7, sub_div] at *
+    rw [hProdEq, hl, Real.exp_lt_exp, hNEEq, sub_div] at *
     linarith
-  obtain ⟨a, haJ, ha0, haw⟩ := exists_small_fractional_ideal_element J hIndexJ f hProdBound9
+  obtain ⟨a, haJ, ha0, haw⟩ := exists_small_fractional_ideal_element J hIndexJ f hProdGt
   refine ⟨z * a ^ r, a⁻¹, inv_ne_zero ha0, ?_, hint a haJ, ?_⟩
   · rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ ha0, one_pow, mul_one]
   have hw (w : InfinitePlace F) : w (z * a ^ r) ≤ t ^ r := by
@@ -281,19 +281,19 @@ theorem bounded_power_class_representative : BoundedPowerClassRepresentative := 
         height_le_log_of_integral (hint a haJ) (one_le_pow₀ (Real.one_le_exp hENonneg)) hw
     _ = s * E := by rw [Real.log_pow, htDef2, Real.log_exp]
     _ ≤ ((r : ℝ) - 1) * normalizedLogNormSum S + 2 * r * (1 + Real.log |(discr F : ℝ)|) := by
-        have hStepEq2 : s * E = s * Real.log 2 + s * (Real.log 2 + Real.log D / 2) / n +
+        have hSEEq : s * E = s * Real.log 2 + s * (Real.log 2 + Real.log D / 2) / n +
             (s - 1) * ((∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal : ℝ)) / n) := by
-          rw [hEEq, Real.log_sqrt (by linarith), hSumIdentity2]
+          rw [hEEq, Real.log_sqrt (by linarith), hLEq]
           field_simp
           ring
         have h2 : Real.log 2 ≤ 1 := by
           have := Real.log_le_sub_one_of_pos two_pos
           linarith
-        have hLD : 0 ≤ Real.log D := Real.log_nonneg hD
-        have hDivEq2 : s * (Real.log 2 + Real.log D / 2) / n ≤ s * (Real.log 2 + Real.log D / 2) :=
-          div_le_self (by positivity) hBasicBound
-        rw [hStepEq2, normalizedLogNormSum, ← hsDef, ← hDDef]
+        have hLogDNonneg : 0 ≤ Real.log D := Real.log_nonneg hD
+        have hDivLe : s * (Real.log 2 + Real.log D / 2) / n ≤ s * (Real.log 2 + Real.log D / 2) :=
+          div_le_self (by positivity) hOneLeN
+        rw [hSEEq, normalizedLogNormSum, ← hsDef, ← hDDef]
         nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℝ) ≤ s),
-          mul_nonneg (by linarith : (0 : ℝ) ≤ s) hLD]
+          mul_nonneg (by linarith : (0 : ℝ) ≤ s) hLogDNonneg]
 
 end ArithmeticResults

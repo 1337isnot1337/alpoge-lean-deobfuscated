@@ -59,7 +59,7 @@ private theorem isRegularAt_aeval_and_value_aeval5 (P : V.RationalPoint2 F) {σ 
 theorem exceptional_of_irregular_bounded_fraction [NumberField k] {G G' : ℕ → ℕ} (hG : Lift G G') (hL : Size2.BoxEstimates G) {q s g : ℕ}
     (𝒜 : V.Atlas2 q s) (h𝒜 : 𝒜.Size2 g) [NumberField F] (P : V.RationalPoint2 F) (hP : P.pt ∈ (𝒜.U 0).1) {f : V.K}
     (hf : AlgOfSize2 g 𝒜.τ f) (hreg : ¬ IsRegularAt2 P.pt f) : Exceptional2 (G' g) (P.value2 ∘ 𝒜.τ) := by
-  obtain ⟨-, -, -, -, hQuot, -, -, -, hGSize, -⟩ := hL
+  obtain ⟨-, -, -, -, hExistsPair, -, -, -, hExistsH, -⟩ := hL
   have hlt : ∀ b, b < G b := fun b => calc
     b < b + 2 := by omega
     _ ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
@@ -70,27 +70,27 @@ theorem exceptional_of_irregular_bounded_fraction [NumberField k] {G G' : ℕ �
   have hsg := h𝒜.1
   have hbase : Function.Injective 𝒜.base := 𝒜.independent.injective.of_comp
   have hdim : V.dim ≤ s := by simpa using Fintype.card_le_of_injective _ hbase
-  have product_le_saturatedFamily : E.StructuralData g (𝒜.t 0) := ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
+  have hESpec : E.StructuralData g (𝒜.t 0) := ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
     h𝒜.2 0⟩
   have hgen : f ∈ gen (𝒜.t 0) := by rw [𝒜.adjoinTop]; trivial
-  obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hQuot E g (Fin s) (𝒜.t 0) f product_le_saturatedFamily hf hgen
+  obtain ⟨a, b, -, hb, hbProp, hab⟩ := hExistsPair E g (Fin s) (𝒜.t 0) f hESpec hf hgen
   have ht : ∀ j, IsRegularAt2 P.pt (𝒜.t 0 j) := fun j =>
     (𝒜.embedCoordVars 0 (𝒜.t 0 j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) P.pt hP
   have hspec : Specialises2 (𝒜.t 0) (P.value2 ∘ 𝒜.t 0) := fun p hp => by
     rw [← (isRegularAt_aeval_and_value_aeval5 P ht p).2, hp, ← map_zero (algebraMap k V.K), Variety2.RationalPoint2.value_algebraMap, map_zero]
-  have hVal2 : MvPolynomial.aeval (P.value2 ∘ 𝒜.t 0) b = 0 := by
+  have hAevalBZero : MvPolynomial.aeval (P.value2 ∘ 𝒜.t 0) b = 0 := by
     rw [← (isRegularAt_aeval_and_value_aeval5 P ht b).2]
     by_contra hNonzero
     have hunit := (Variety2.RationalPoint2.value_ne_zero_iff_isUnitAt P).1 hNonzero
-    rw [(eq_inv_mul_iff_mul_eq₀ hNonneg6).2 hab] at hreg
+    rw [(eq_inv_mul_iff_mul_eq₀ hbProp).2 hab] at hreg
     exact hreg ((localRing2 P.pt).mul_mem hunit.2.2 (isRegularAt_aeval_and_value_aeval5 P ht a).1)
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hGSize E (G g) (Fin s) (𝒜.t 0) 𝒜.base b rfl
-    (fun l => let ⟨R, hSizePos2, hRb, hR⟩ := h𝒜.2 0 l; ⟨R, hSizePos2, hmono R (hlt g).le hRb, hR⟩) hb hNonneg6
-  have hIterate : Monotone fun n => G^[n] g :=
+  obtain ⟨H, hHFirst, hHSecond, hH⟩ := hExistsH E (G g) (Fin s) (𝒜.t 0) 𝒜.base b rfl
+    (fun l => let ⟨R, hSizePos2, hRb, hR⟩ := h𝒜.2 0 l; ⟨R, hSizePos2, hmono R (hlt g).le hRb, hR⟩) hb hbProp
+  have hIterMono : Monotone fun n => G^[n] g :=
     monotone_nat_of_le_succ fun n => by rw [Function.iterate_succ_apply']; exact (hlt _).le
-  have hGLePow : G (G g) ≤ G' g := (hIterate (by norm_num : 2 ≤ 99)).trans (hG.2 g)
-  have hz : MvPolynomial.aeval ((P.value2 ∘ 𝒜.t 0) ∘ 𝒜.base) H = 0 := hH F _ hspec hVal2
-  exact ⟨H, hHNonneg, hmono H hGLePow hErrorBound, hz⟩
+  have hGIterLe : G (G g) ≤ G' g := (hIterMono (by norm_num : 2 ≤ 99)).trans (hG.2 g)
+  have hz : MvPolynomial.aeval ((P.value2 ∘ 𝒜.t 0) ∘ 𝒜.base) H = 0 := hH F _ hspec hAevalBZero
+  exact ⟨H, hHFirst, hmono H hGIterLe hHSecond, hz⟩
 
 end PointSpecializationTransfer
 

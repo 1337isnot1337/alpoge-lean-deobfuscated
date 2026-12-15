@@ -21,7 +21,7 @@ structure Pair : Type 1 where
   x_ne : ∀ b, x b ≠ 0
   hAdjoinTop16 : IntermediateField.adjoin ℚ (Set.range x) = ⊤
   n : ℕ
-  shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)
+  derivBasis2 : Basis (Fin n) K (Derivation ℚ K K)
   r : ℕ
   g : Fin r → MvPolynomial (Fin (M + 1)) ℤ
   deg : Fin r → ℕ
@@ -37,7 +37,7 @@ def chart2 (b : Fin (P.M + 1)) : Subalgebra ℚ P.K :=
   Algebra.adjoin ℚ (Set.range fun i => P.x i / P.x b)
 
 noncomputable def logJacobian2 (u : Fin P.n → P.K) : P.K :=
-  (Matrix.of fun i j => P.shiftDerivation j (u i) / u i).det
+  (Matrix.of fun i j => P.derivBasis2 j (u i) / u i).det
 
 end Pair
 

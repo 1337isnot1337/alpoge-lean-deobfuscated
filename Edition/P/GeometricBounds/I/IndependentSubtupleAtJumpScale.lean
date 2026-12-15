@@ -96,7 +96,7 @@ theorem independent_specialization_at_jump : IndependentSpecializationAtJump := 
   let e : ℕ → ℕ := fun i => G^[99 * i + 1] g
   let Free : ℕ → ℕ → Prop := fun l n => ∃ T : Fin n → Fin N, Function.Injective T ∧ ¬ Exceptional2 l (y ∘ T)
   let r : ℕ → ℕ := fun i => Nat.findGreatest (Free (e i)) N
-  have hZeroCondition : ∀ l, Free l 0 := fun l => ⟨Fin.elim0, fun a => a.elim0, not_exceptional_empty_tuple l _⟩
+  have hFreeZero : ∀ l, Free l 0 := fun l => ⟨Fin.elim0, fun a => a.elim0, not_exceptional_empty_tuple l _⟩
   have he : ∀ i, G^[99] (e i) = e (i + 1) := by
     intro i
     simp only [e, ← Function.iterate_add_apply]
@@ -106,24 +106,23 @@ theorem independent_specialization_at_jump : IndependentSpecializationAtJump := 
     intro i
     refine Nat.findGreatest_mono_left (fun n ⟨T, hT, hx⟩ => ⟨T, hT, fun hex => hx ?_⟩) N
     exact exceptional_mono5 (by rw [← he]; exact le_trans (Nat.le_add_right _ _) (add_le_iterate hG 99 _)) hex
-  obtain ⟨i, upperScaleNN, hi⟩ := exists_adjacent_eq_of_antitone hmono (Nat.findGreatest_le N)
-  obtain ⟨T, hT, hx⟩ := Nat.findGreatest_spec (P := Free (e (i + 1))) (Nat.zero_le N) (hZeroCondition _)
-  have hSqrtLe4 : 2 ≤ e i := by
+  obtain ⟨i, hiLe, hi⟩ := exists_adjacent_eq_of_antitone hmono (Nat.findGreatest_le N)
+  obtain ⟨T, hT, hx⟩ := Nat.findGreatest_spec (P := Free (e (i + 1))) (Nat.zero_le N) (hFreeZero _)
+  have hTwoLe : 2 ≤ e i := by
     have h1 : g + 2 ≤ (g + 2) ^ (g + 2) := Nat.le_self_pow (by omega) _
     have h2 := hG.2 g
     have h3 := iterate_le_iterate12 hG (i := 1) (j := 99 * i + 1) (by omega) g
     simp only [Function.iterate_one] at h3
     simp only [e]
     omega
-  refine ⟨e i, r (i + 1), T, le_trans (Nat.le_add_right _ _) (add_le_iterate hG _ _), Nat.findGreatest_le N,
-      ?_, by rw [he]; exact hx, fun p => ?_⟩
+  refine ⟨e i, r (i + 1), T, le_trans (Nat.le_add_right _ _) (add_le_iterate hG _ _), Nat.findGreatest_le N, ?_, by rw [he]; exact hx, fun p => ?_⟩
   · rw [he]
     refine iterate_le_iterate12 hG ?_ g
     have := hundred_mul_add_le_iterate_99 hG g
     omega
   · by_cases hp : p ∈ Set.range T
     · obtain ⟨j, hj⟩ := hp
-      exact algOfSize_of_mem_range hSqrtLe4 y T p j hj
+      exact algOfSize_of_mem_range hTwoLe y T p j hj
     · have hinj : Function.Injective (Fin.cons p T : Fin (r (i + 1) + 1) → Fin N) :=
         Fin.cons_injective_iff.2 ⟨hp, hT⟩
       have hle : r (i + 1) + 1 ≤ N := Fin.le_of_injective _ hinj

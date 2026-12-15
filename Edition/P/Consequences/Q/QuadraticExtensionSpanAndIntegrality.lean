@@ -30,27 +30,27 @@ private theorem mem_span_of_nonzero_mul_mem {k E : Type} [Field k] [Field E] [Al
     at this
 
 theorem quadratic_extension_reduction : DoubleCoverGenusReduction := by
-  intro hSpan hint hgen n k K E _ _ _ _ _ _ _ _ G φ t y r hG hGStep hNAux7 hr hR5
-  obtain ⟨hStepError, homogeneous_eq_span_variable_pow⟩ := hSpan k K E G t y _ r n hG hGStep.1 hr hR5
+  intro hSpan hint hgen n k K E _ _ _ _ _ _ _ _ G φ t y r hG hGStep hNAux hr hR
+  obtain ⟨hSpanLeft, hSpanRight⟩ := hSpan k K E G t y _ r n hG hGStep.1 hr hR
   set t' := algebraMap K E t
   set y' := algebraMap K E y
   set ℓ := aeval t' G.leadingCoeff
-  have hGNonneg : G ≠ 0 := ne_zero_of_natDegree_gt hG.natDegree_pos
-  have hℓ : ℓ ≠ 0 := fun h => hStepError ⟨_, leadingCoeff_ne_zero.2 hGNonneg, h⟩
-  have ht : t' ≠ 0 := fun h => hStepError (by rw [h]; exact isAlgebraic_zero)
+  have hGNeZero : G ≠ 0 := ne_zero_of_natDegree_gt hG.natDegree_pos
+  have hℓ : ℓ ≠ 0 := fun h => hSpanLeft ⟨_, leadingCoeff_ne_zero.2 hGNeZero, h⟩
+  have ht : t' ≠ 0 := fun h => hSpanLeft (by rw [h]; exact isAlgebraic_zero)
   have hLeadingCoeffMem2 : ℓ ∈ k⟮t'⟯ := by
     have : ℓ = algebraMap k⟮t'⟯ E (aeval (AdjoinSimple.gen k t') G.leadingCoeff) := by
       rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
     rw [this]
     exact Subtype.mem _
-  have hRoot5 : evalBivariate4 G t' y' = 0 := by
+  have hRootEq : evalBivariate4 G t' y' = 0 := by
     rw [← algebra_map_bivariate_eval, show evalBivariate4 G t y = 0 from hG.root, map_zero]
-  rw [algebra_map_bivariate_eval] at hR5
+  rw [algebra_map_bivariate_eval] at hR
   have h := hgen k E t' (Fin n × Fin 2)
-    (fun p => (ℓ * y') ^ (p.1 : ℕ) * (ℓ ^ n * r) ^ (p.2 : ℕ)) (2 * n ^ 2) hStepError
-    (eq_top_iff.2 <| homogeneous_eq_span_variable_pow ▸ Submodule.span_le.2 ?_)
-    (fun p => (hint k E G φ t' y' r n p.1 p.2 ht hGNonneg hGStep hNAux7 hRoot5 hR5 p.1.2 p.2.2).1)
-    (fun p => (hint k E G φ t' y' r n p.1 p.2 ht hGNonneg hGStep hNAux7 hRoot5 hR5 p.1.2 p.2.2).2)
+    (fun p => (ℓ * y') ^ (p.1 : ℕ) * (ℓ ^ n * r) ^ (p.2 : ℕ)) (2 * n ^ 2) hSpanLeft
+    (eq_top_iff.2 <| hSpanRight ▸ Submodule.span_le.2 ?_)
+    (fun p => (hint k E G φ t' y' r n p.1 p.2 ht hGNeZero hGStep hNAux hRootEq hR p.1.2 p.2.2).1)
+    (fun p => (hint k E G φ t' y' r n p.1 p.2 ht hGNeZero hGStep hNAux hRootEq hR p.1.2 p.2.2).2)
   · rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin] at h
     exact h.trans_eq (by ring)
   · rintro _ ⟨p, rfl⟩

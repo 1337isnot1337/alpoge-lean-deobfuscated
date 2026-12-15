@@ -60,22 +60,22 @@ private lemma isUnit_residue_extension_elem (hψ : ∀ s, ψ s ∈ O) {s : S} (h
   obtain ⟨u, rfl⟩ := hs
   have hu : ψ u * ψ ↑u⁻¹ = 1 := by rw [← map_mul, u.mul_inv, map_one]
   set d := ψ ↑u⁻¹ * c with hd
-  have hMulAux : O.valuation d < 1 := by
+  have hValDLtOne : O.valuation d < 1 := by
     rw [hd, map_mul, valuation_unit_image_eq_one O ψ hψ (Units.isUnit _), one_mul]; exact hc
-  have hv1 : O.valuation (1 + d) = 1 := O.valuation.map_one_add_of_lt hMulAux
-  have hNonzero : (1 + d) ≠ 0 := by
+  have hv1 : O.valuation (1 + d) = 1 := O.valuation.map_one_add_of_lt hValDLtOne
+  have hOneAddNe : (1 + d) ≠ 0 := by
     intro h; rw [h, map_zero] at hv1; exact zero_ne_one hv1
   have hmem : ψ ↑u⁻¹ * (1 + d)⁻¹ ∈ residueExtensionRing O ψ hψ := by
     refine ⟨↑u⁻¹, -(ψ ↑u⁻¹ * d * (1 + d)⁻¹), ?_, ?_⟩
     · rw [Valuation.map_neg, map_mul, map_mul, map_inv₀, hv1, inv_one, mul_one,
         valuation_unit_image_eq_one O ψ hψ (Units.isUnit _), one_mul]
-      exact hMulAux
+      exact hValDLtOne
     · field_simp
       ring
   refine IsUnit.of_mul_eq_one ⟨_, hmem⟩ (Subtype.ext ?_)
   change (ψ u + c) * (ψ ↑u⁻¹ * (1 + d)⁻¹) = 1
   have : ψ u + c = ψ u * (1 + d) := by rw [hd, mul_add, ← mul_assoc, hu]; ring
-  rw [this, mul_mul_mul_comm, hu, one_mul, mul_inv_cancel₀ hNonzero]
+  rw [this, mul_mul_mul_comm, hu, one_mul, mul_inv_cancel₀ hOneAddNe]
 
 private lemma residueExtension_isLocalRing (hψ : ∀ s, ψ s ∈ O) : IsLocalRing (residueExtensionRing O ψ hψ) := by
   refine IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun ⟨y, hy⟩ ↦ ?_
@@ -113,9 +113,9 @@ private theorem exists_dominating_valuation_le (hψ : ∀ s, ψ s ∈ O) : ∃ O
       rw [map_inv₀, inv_eq_one] at h
       exact (O.valuation_le_one_iff x).mp h.le
     have hy : x⁻¹ ∈ residueExtensionRing O ψ hψ := ⟨0, x⁻¹, hlt, by simp⟩
-    have hUpperBound7 : IsUnit (⟨x⁻¹, hle hy⟩ : B.toLocalSubring.toSubring) :=
+    have hInvUnit : IsUnit (⟨x⁻¹, hle hy⟩ : B.toLocalSubring.toSubring) :=
       IsUnit.of_mul_eq_one ⟨x, hx⟩ (Subtype.ext (inv_mul_cancel₀ hx0))
-    obtain ⟨r, hr, hxr⟩ := hunit _ hy (hle hy) hUpperBound7
+    obtain ⟨r, hr, hxr⟩ := hunit _ hy (hle hy) hInvUnit
     have : r = x := by rw [← one_mul r, ← mul_inv_cancel₀ hx0, mul_assoc, hxr, mul_one]
     exact hxNotMem5 (this ▸ hR r hr)
   · have hy : ψ a ∈ residueExtensionRing O ψ hψ := ⟨a, 0, by simp, by simp⟩
@@ -146,20 +146,20 @@ theorem closed_center_dominating : ClosedCenterDominating := by
   let P : PrimeSpectrum Γ(V.X, U.1) :=
     ⟨Ideal.comap (g.codRestrict O hg) (maximalIdeal O), Ideal.comap_isPrime _ _⟩
   have : JacobsonSpace V.X := LocallyOfFiniteType.jacobsonSpace V.toBase
-  have hU4 : hU.fromSpec P ∈ U.1 := by
+  have hFromSpecMem : hU.fromSpec P ∈ U.1 := by
     rw [← SetLike.mem_coe, ← hU.range_fromSpec]; exact ⟨P, rfl⟩
   have hlc : IsLocallyClosed (closure ({hU.fromSpec P} : Set V.X) ∩ (U.1 : Set V.X)) := by
     rw [Set.inter_comm]
     exact ⟨U.1, closure _, U.1.isOpen, isClosed_closure, rfl⟩
-  obtain ⟨x, ⟨hClosed4, hxU⟩, hx⟩ := nonempty_inter_closedPoints
+  obtain ⟨x, ⟨hxClosed, hxU⟩, hx⟩ := nonempty_inter_closedPoints
     (Z := closure ({hU.fromSpec P} : Set V.X) ∩ (U.1 : Set V.X))
-    ⟨hU.fromSpec P, subset_closure (Set.mem_singleton _), hU4⟩ hlc
-  have hxMemOpen := hxU
-  rw [← hU.range_fromSpec] at hxMemOpen
-  obtain ⟨Q, rfl⟩ := hxMemOpen
+    ⟨hU.fromSpec P, subset_closure (Set.mem_singleton _), hFromSpecMem⟩ hlc
+  have hxRange := hxU
+  rw [← hU.range_fromSpec] at hxRange
+  obtain ⟨Q, rfl⟩ := hxRange
   have hPQ : P.asIdeal ≤ Q.asIdeal := (PrimeSpectrum.le_iff_specializes P Q).mpr
     (hU.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp
-      (specializes_iff_mem_closure.mpr hClosed4))
+      (specializes_iff_mem_closure.mpr hxClosed))
   refine ⟨hU.fromSpec Q, hxU, hx, exists_dominating_valuation_le O _ fun z ↦ ?_⟩
   have := Q.isPrime
   let _ : Algebra Γ(V.X, U.1) (V.X.presheaf.stalk (hU.fromSpec Q)) :=
@@ -179,10 +179,10 @@ theorem closed_center_dominating : ClosedCenterDominating := by
   have key := congrArg (algebraMap (V.X.presheaf.stalk (hU.fromSpec Q)) V.K)
     (IsLocalization.mk'_spec (V.X.presheaf.stalk (hU.fromSpec Q)) a s)
   rw [map_mul, hcomp, hcomp] at key
-  have hVal2 : algebraMap (V.X.presheaf.stalk (hU.fromSpec Q)) V.K
+  have hStalkAlgebraMap : algebraMap (V.X.presheaf.stalk (hU.fromSpec Q)) V.K
       (IsLocalization.mk' (V.X.presheaf.stalk (hU.fromSpec Q)) a s) = g a * w := by
     rw [← key, mul_assoc, hw', mul_one]
-  rw [hVal2]
+  rw [hStalkAlgebraMap]
   exact O.mul_mem _ _ (hg a) w.2
 
 

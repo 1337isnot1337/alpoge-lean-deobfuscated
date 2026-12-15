@@ -25,7 +25,7 @@ private lemma exists_admissibleParams_with_k (p : ℕ) (hp : p.Prime) (h5 : 5 �
     rcases hp.eq_two_or_odd with h | h
     · omega
     · exact h
-  obtain ⟨n, hn, hAuxBound⟩ : ∃ n, (n = 1 ∨ n = 7 ∨ n = 13 ∨ n = 19) ∧ 8 ∣ n + p := by
+  obtain ⟨n, hn, hDvd⟩ : ∃ n, (n = 1 ∨ n = 7 ∨ n = 13 ∨ n = 19) ∧ 8 ∣ n + p := by
     have : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
     rcases this with h | h | h | h
     · exact ⟨7, by omega, by omega⟩
@@ -33,8 +33,8 @@ private lemma exists_admissibleParams_with_k (p : ℕ) (hp : p.Prime) (h5 : 5 �
     · exact ⟨19, by omega, by omega⟩
     · exact ⟨1, by omega, by omega⟩
   rcases h3 with h | h
-  · exact ⟨n, 17, 10, ⟨hn, hAuxBound, Or.inr ⟨h, rfl, rfl⟩⟩, by simp [h]⟩
-  · exact ⟨n, 1, 2, ⟨hn, hAuxBound, Or.inl ⟨h, rfl, rfl⟩⟩, by simp [h]⟩
+  · exact ⟨n, 17, 10, ⟨hn, hDvd, Or.inr ⟨h, rfl, rfl⟩⟩, by simp [h]⟩
+  · exact ⟨n, 1, 2, ⟨hn, hDvd, Or.inl ⟨h, rfl, rfl⟩⟩, by simp [h]⟩
 
 private lemma exists_algebraicClosure_lift {F : Type} [Field F] (φ : F →+* ℂ) :
     ∃ ι : AlgebraicClosure F →+* ℂ, ∀ x, ι (algebraMap F _ x) = φ x := by
@@ -46,15 +46,15 @@ private lemma complex_j_eq_c4_c6_ratio {F : Type} [Field F] (W : WeierstrassCurv
     φ W.c₄ ^ 3 ≠ φ W.c₆ ^ 2 ∧
       φ (jInv2 W) = 1728 * φ W.c₄ ^ 3 / (φ W.c₄ ^ 3 - φ W.c₆ ^ 2) := by
   have hrel : 1728 * W.Δ = W.c₄ ^ 3 - W.c₆ ^ 2 := W.c_relation
-  have hSumZero3 : 1728 * φ W.Δ = φ W.c₄ ^ 3 - φ W.c₆ ^ 2 := by
+  have hDiscRel : 1728 * φ W.Δ = φ W.c₄ ^ 3 - φ W.c₆ ^ 2 := by
     have := congrArg φ hrel
     simp only [map_mul, map_sub, map_pow, map_ofNat] at this
     exact this
   have hD : φ W.Δ ≠ 0 := (map_ne_zero φ).mpr hΔ
   have hNonzero : φ W.c₄ ^ 3 - φ W.c₆ ^ 2 ≠ 0 := by
-    rw [← hSumZero3]; exact mul_ne_zero (by norm_num) hD
+    rw [← hDiscRel]; exact mul_ne_zero (by norm_num) hD
   refine ⟨fun h => hNonzero (by rw [h, sub_self]), ?_⟩
-  rw [← hSumZero3, jInv2, map_div₀, map_pow]
+  rw [← hDiscRel, jInv2, map_div₀, map_pow]
   field_simp
 
 private lemma quadratic_root_eq_left_or_right {r u v : ℂ} (h : r ^ 2 - (u + v) * r + u * v = 0) :
@@ -82,7 +82,7 @@ private lemma twenty_le_of_prime_threshold {p : ℕ} (h : hugePrimeThreshold ≤
 
 private lemma hundred_le_log_pow_twenty {p : ℕ} (h : 20 ≤ p) : (100 : ℝ) ≤ log p ^ 20 := by
   have h2 : (2 : ℝ) ≤ log p := by
-    have hSixteenLe : log (16 : ℝ) ≤ log p :=
+    have hLogLe : log (16 : ℝ) ≤ log p :=
       Real.log_le_log (by norm_num) (by exact_mod_cast (by omega : 16 ≤ p))
     have : log (16 : ℝ) = 4 * log 2 := by
       rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
@@ -91,47 +91,47 @@ private lemma hundred_le_log_pow_twenty {p : ℕ} (h : 20 ≤ p) : (100 : ℝ) �
   calc (100 : ℝ) ≤ 2 ^ 20 := by norm_num
     _ ≤ log p ^ 20 := pow_le_pow_left₀ (by norm_num) h2 20
 
-private lemma theta_fixed_by_neg_one (hTLower : ThetaEtaTransformationAndExpansion) (p n s k : ℕ) [Fact p.Prime]
-    (κ : (Fin 3 → ℤ) → ℤ) (ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ) (hPow20 : 20 ≤ p)
+private lemma theta_fixed_by_neg_one (hThetaEta3 : ThetaEtaTransformationAndExpansion) (p n s k : ℕ) [Fact p.Prime]
+    (κ : (Fin 3 → ℤ) → ℤ) (ρ : SL(2, ZMod p) →* Matrix (ZMod p) (ZMod p) ℂ) (hTwentyLe4 : 20 ≤ p)
     (hIter : admissibleParams p n s k) (hκ : IsTernaryThetaKernel n κ) (hρ : IsWeilRepresentation ρ) (τ : ℍ) :
     tensorAction ρ (-1) (thetaComponent κ τ) = thetaComponent κ τ := by
   have hk : Even k := by
     rcases hIter.2.2 with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> decide
-  have hT := (hTLower p n s k κ ρ hPow20 hIter hκ hρ).1 (-1) τ
-  have hMapEq12 : SpecialLinearGroup.map (Int.castRingHom (ZMod p)) (-1 : SL(2, ℤ)) = -1 := by
+  have hT := (hThetaEta3 p n s k κ ρ hTwentyLe4 hIter hκ hρ).1 (-1) τ
+  have hMapNegOne : SpecialLinearGroup.map (Int.castRingHom (ZMod p)) (-1 : SL(2, ℤ)) = -1 := by
     simp
-  have hImage2 : ModularForm.eta (τ : ℂ) ^ s ≠ 0 := pow_ne_zero _ (ModularForm.eta_ne_zero τ.im_pos)
+  have hEtaPowNe : ModularForm.eta (τ : ℂ) ^ s ≠ 0 := pow_ne_zero _ (ModularForm.eta_ne_zero τ.im_pos)
   funext x
   have h := hT x
-  rw [hMapEq12, ModularForm.SL_slash_apply] at h
-  have hOff2 : ((-1 : SL(2, ℤ)) • τ) = τ := by
+  rw [hMapNegOne, ModularForm.SL_slash_apply] at h
+  have hNegSmul : ((-1 : SL(2, ℤ)) • τ) = τ := by
     rw [show (-1 : SL(2, ℤ)) = -(1 : SL(2, ℤ)) by rfl, ModularGroup.SL_neg_smul, one_smul]
   have hden : UpperHalfPlane.denom ((-1 : SL(2, ℤ)) : GL (Fin 2) ℝ) τ = -1 := by
     simp [UpperHalfPlane.denom]
-  rw [hOff2, hden] at h
-  have hPowBound8 : ((-1 : ℂ)) ^ (-(k : ℤ)) = 1 := by
+  rw [hNegSmul, hden] at h
+  have hNegOnePow : ((-1 : ℂ)) ^ (-(k : ℤ)) = 1 := by
     rw [_root_.zpow_neg, Even.neg_one_zpow (by exact_mod_cast hk), inv_one]
-  rw [hPowBound8, mul_one] at h
-  have hLin2 : tensorAction ρ (-1) (etaTwist κ s τ) x =
+  rw [hNegOnePow, mul_one] at h
+  have hSlash : tensorAction ρ (-1) (etaTwist κ s τ) x =
       tensorAction ρ (-1) (thetaComponent κ τ) x * ModularForm.eta (τ : ℂ) ^ s := by
     simp only [tensorAction, etaTwist, Finset.sum_mul]
     refine Finset.sum_congr rfl fun y _ => by ring
-  rw [hLin2, etaTwist] at h
-  exact (mul_right_cancel₀ hImage2 h).symm
+  rw [hSlash, etaTwist] at h
+  exact (mul_right_cancel₀ hEtaPowNe h).symm
 
 theorem complex_j_reduction_of_theta_bounds : SplitCartanConclusionOfThetaBounds := by
-  intro hThreshold6 hWeil hTLower hUniformization5 hPairing2 hSumAux truncatedSupportFiber hSum2 hCx hMinimal hTate hClassFormBounds F _ _ W p T hΔ hp hPhiAux2
-    hd hValEq hnot hRewrite2
+  intro hThreshold hWeil hThetaEta3 hUniformization hPairing hSumAux hSupportFiber hSum hCx hMinimal hTate hClassFormBounds F _ _ W p T hΔ hp hPhiAux
+    hd hOrder27 hnot hStable20
   have : Fact p.Prime := ⟨hp⟩
-  have hPow20 : 20 ≤ p := twenty_le_of_prime_threshold hPhiAux2
+  have hTwentyLe4 : 20 ≤ p := twenty_le_of_prime_threshold hPhiAux
   have h5 : 5 ≤ p := by omega
   obtain ⟨n, s, k, hIter, hk⟩ := exists_admissibleParams_with_k p hp h5
   have hn := hIter.1
-  obtain ⟨κ, hκ⟩ := hThreshold6 n hn
+  obtain ⟨κ, hκ⟩ := hThreshold n hn
   obtain ⟨ρ, hρ⟩ := hWeil p h5
-  have hPLe : IsGaloisStableTorsionLinePair W p T := ⟨hValEq, hnot, hRewrite2⟩
-  obtain ⟨x, y, hxy⟩ := hPairing2 F W p T hΔ hp h5 hPLe
-  rcases hSumAux F W p n s k κ ρ T hΔ hPhiAux2 hIter hκ hρ hPLe with hθ | hZeroTerm
+  have hCurveProp : IsGaloisStableTorsionLinePair W p T := ⟨hOrder27, hnot, hStable20⟩
+  obtain ⟨x, y, hxy⟩ := hPairing F W p T hΔ hp h5 hCurveProp
+  rcases hSumAux F W p n s k κ ρ T hΔ hPhiAux hIter hκ hρ hCurveProp with hθ | hGeneric17
   · right
     rw [← hk]
     exact hθ
@@ -144,31 +144,31 @@ theorem complex_j_reduction_of_theta_bounds : SplitCartanConclusionOfThetaBounds
     intro φ
     obtain ⟨ι, hι⟩ := exists_algebraicClosure_lift φ
     obtain ⟨hNonzero, hj⟩ := complex_j_eq_c4_c6_ratio W φ hΔ
-    obtain ⟨τ, μ, hfd, hCongr3, -, hlog⟩ := hUniformization5 (φ W.c₄) (φ W.c₆) hNonzero
-    have hxSpec : IsScaledEisensteinPair (ι (algebraMap F _ W.c₄)) (ι (algebraMap F _ W.c₆)) τ μ := by
-      rw [hι, hι]; exact hCongr3
-    obtain ⟨J, a, b, c, hc, ha, hb, haJ, hNotMem2, hra, computable_bound_principle, hs0⟩ := hZeroTerm ι τ μ hxSpec
-    refine ⟨τ, μ, J, a, b, c, hfd, hCongr3, by rw [hj]; exact hlog, hc, ha, hb, haJ, hNotMem2, ?_, ?_, hs0⟩
-    · rw [← hι, hxy.1, map_add, hra, computable_bound_principle]
-    · rw [← hι, hxy.2, map_mul, hra, computable_bound_principle]
-  apply hClassFormBounds F W p T x y hΔ hp hPhiAux2 hPLe hxy
+    obtain ⟨τ, μ, hfd, hMuSpec16, -, hRelation59⟩ := hUniformization (φ W.c₄) (φ W.c₆) hNonzero
+    have hUniform : IsScaledEisensteinPair (ι (algebraMap F _ W.c₄)) (ι (algebraMap F _ W.c₆)) τ μ := by
+      rw [hι, hι]; exact hMuSpec16
+    obtain ⟨J, a, b, c, hc, ha, hb, haJ, hbJ, hra, hRatio, hs0⟩ := hGeneric17 ι τ μ hUniform
+    refine ⟨τ, μ, J, a, b, c, hfd, hMuSpec16, by rw [hj]; exact hRelation59, hc, ha, hb, haJ, hbJ, ?_, ?_, hs0⟩
+    · rw [← hι, hxy.1, map_add, hra, hRatio]
+    · rw [← hι, hxy.2, map_mul, hra, hRatio]
+  apply hClassFormBounds F W p T x y hΔ hp hPhiAux hCurveProp hxy
   · rintro w hw hwp ⟨hx, hy⟩
     obtain ⟨φ⟩ := (inferInstance : Nonempty (F →+* ℂ))
-    obtain ⟨τ, μ, J, a, b, c, -, hCongr3, -, hc, ha, hb, haJ, hNotMem2, hsx, hsy, hs0⟩ := place φ
-    exact truncatedSupportFiber p n s k κ ρ J a b c F W φ τ μ x y w hPhiAux2 hIter hκ hρ hΔ hc ha hb haJ hNotMem2 hCongr3 hsx hsy
+    obtain ⟨τ, μ, J, a, b, c, -, hMuSpec16, -, hc, ha, hb, haJ, hbJ, hsx, hsy, hs0⟩ := place φ
+    exact hSupportFiber p n s k κ ρ J a b c F W φ τ μ x y w hPhiAux hIter hκ hρ hΔ hc ha hb haJ hbJ hMuSpec16 hsx hsy
       hw hwp hx hy hs0
   · intro w hw hwp
-    exact hSum2 F W p T x y w hΔ hp hPow20 hd hPLe hxy hw hwp
+    exact hSum F W p T x y w hΔ hp hTwentyLe4 hd hCurveProp hxy hw hwp
   · intro φ r hr
-    obtain ⟨τ, μ, J, a, b, c, hfd, hCongr3, -, hc, ha, hb, -, -, hsx, hsy, -⟩ := place φ
+    obtain ⟨τ, μ, J, a, b, c, hfd, hMuSpec16, -, hc, ha, hb, -, -, hsx, hsy, -⟩ := place φ
     obtain ⟨hNonzero, hj⟩ := complex_j_eq_c4_c6_ratio W φ hΔ
     rw [hsx, hsy] at hr
     rw [hj]
     rcases quadratic_root_eq_left_or_right hr with rfl | rfl
-    · exact hTate p τ _ _ μ _ h5 hfd hCongr3 hNonzero ha
-    · exact hTate p τ _ _ μ _ h5 hfd hCongr3 hNonzero hb
+    · exact hTate p τ _ _ μ _ h5 hfd hMuSpec16 hNonzero ha
+    · exact hTate p τ _ _ μ _ h5 hfd hMuSpec16 hNonzero hb
   · intro φ
-    obtain ⟨τ, μ, J, a, b, c, hfd, hCongr3, hlog, hc, ha, hb, haJ, hNotMem2, hsx, hsy, hs0⟩ := place φ
+    obtain ⟨τ, μ, J, a, b, c, hfd, hMuSpec16, hRelation59, hc, ha, hb, haJ, hbJ, hsx, hsy, hs0⟩ := place φ
     obtain ⟨hNonzero, hj⟩ := complex_j_eq_c4_c6_ratio W φ hΔ
     by_cases hy : log p ^ 20 ≤ τ.im
     · right
@@ -177,19 +177,19 @@ theorem complex_j_reduction_of_theta_bounds : SplitCartanConclusionOfThetaBounds
         have hl : discriminantRatio2 τ a = discriminantRatio2 τ (![0, 1] : Fin 2 → ZMod p) := by
           simp [discriminantRatio2, ha0]
         rw [hl, hj]
-        exact hMinimal p τ _ _ μ h5 hfd hCongr3 hNonzero
-      by_cases hNonneg6 : b 0 = 0
+        exact hMinimal p τ _ _ μ h5 hfd hMuSpec16 hNonzero
+      by_cases hbZero17 : b 0 = 0
       · refine ⟨discriminantRatio2 τ b, by rw [hsx, hsy]; ring, ?_⟩
         have hl : discriminantRatio2 τ b = discriminantRatio2 τ (![0, 1] : Fin 2 → ZMod p) := by
-          simp [discriminantRatio2, hNonneg6]
+          simp [discriminantRatio2, hbZero17]
         rw [hl, hj]
-        exact hMinimal p τ _ _ μ h5 hfd hCongr3 hNonzero
+        exact hMinimal p τ _ _ μ h5 hfd hMuSpec16 hNonzero
       have hneg : ρ (-1) * ρ (-1) = 1 := by rw [← map_mul]; simp
-      exact absurd hs0 (hCx p n κ ρ J a b c τ hPhiAux2 hn hκ hρ hneg
-        (theta_fixed_by_neg_one hTLower p n s k κ ρ hPow20 hIter hκ hρ τ) hc ha hb haJ hNotMem2 ha0 hNonneg6 hfd hy)
+      exact absurd hs0 (hCx p n κ ρ J a b c τ hPhiAux hn hκ hρ hneg
+        (theta_fixed_by_neg_one hThetaEta3 p n s k κ ρ hTwentyLe4 hIter hκ hρ τ) hc ha hb haJ hbJ ha0 hbZero17 hfd hy)
     · left
       push Not at hy
-      have := hundred_le_log_pow_twenty hPow20
+      have := hundred_le_log_pow_twenty hTwentyLe4
       linarith
 
 end ArithmeticResults

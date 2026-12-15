@@ -63,12 +63,12 @@ theorem finite_atlas_of_lattice_estimate (h : HypLatticeEstimate) : AtlasExtensi
   have h1 : ∀ W : ValuationSubring K, ∃ (D : ChartFamily K L m) (t : Finset K), Set.range (Rat.cast : ℚ → K) ⊆ W →
       ↑t ⊆ (W : Set K) ∧ ∀ R' : Subring K, ↑t ⊆ (R' : Set K) → D.Good R' Q d 16 := fun W => by
     by_cases hW : Set.range (Rat.cast : ℚ → K) ⊆ W
-    · obtain ⟨D, hD⟩ := h.uniform_integral_group_laws K L W (fun q => hW ⟨q, rfl⟩) m Q d hQ hg hd
+    · obtain ⟨D, hD⟩ := h.divisorExists K L W (fun q => hW ⟨q, rfl⟩) m Q d hQ hg hd
       obtain ⟨t, ht⟩ := ((h.restrictedDiagonal K L).2 m Q d 16 D).1 _ hD
       exact ⟨D, t, fun _ => ht⟩
     · exact ⟨Δ, ∅, fun c => (hW c).elim⟩
   choose D t ht using h1
-  obtain ⟨T, hT, cast_val_of_dvd⟩ := (h.structureValue K).2 _ t fun W c => (ht W c).1
+  obtain ⟨T, hT, hTSpec⟩ := (h.structureValue K).2 _ t fun W c => (ht W c).1
   obtain ⟨t₀, -, ht₀⟩ := ((h.restrictedDiagonal K L).2 m Q d 16 Δ).1 _ hΔ
   let D' : Option T → ChartFamily K L m := fun i => i.elim Δ fun W => D W
   let t' : Option T → Finset K := fun i => i.elim (t₀ ∪ s) fun W => t W
@@ -76,10 +76,10 @@ theorem finite_atlas_of_lattice_estimate (h : HypLatticeEstimate) : AtlasExtensi
     rintro (_ | W) R' c
     · exact ht₀ R' fun x hx => c (Finset.mem_union_left s hx)
     · exact (ht W (hT _ W.2)).2 R' c
-  obtain ⟨N, ρ, r, J, τ, jet_block_map_eq_top, ne, cover, glue⟩ := h.cone_of_tensor_pair K L (Option T) t' (fun i => (D' i).n) (fun i => (D' i).e)
+  obtain ⟨N, ρ, r, J, τ, hTauProp, ne, cover, glue⟩ := h.coverGlue K L (Option T) t' (fun i => (D' i).n) (fun i => (D' i).e)
     (fun i => (good i ⊤ (by simp)).indep) fun W hW => by
       refine ⟨?_, fun i i' c c' a => ?_⟩
-      · obtain ⟨W', c, c'⟩ := cast_val_of_dvd W (by rintro _ ⟨q, rfl⟩; exact hW q)
+      · obtain ⟨W', c, c'⟩ := hTSpec W (by rintro _ ⟨q, rfl⟩; exact hW q)
         exact ⟨some ⟨W', c⟩, c'⟩
       · have g := good i W.toSubring c
         have g' := good i' W.toSubring c'
@@ -95,7 +95,7 @@ theorem finite_atlas_of_lattice_estimate (h : HypLatticeEstimate) : AtlasExtensi
     exact fun j j' b i => clear ρ j (ne _ j'.2).1 (ha j' b i)
   have q : ∀ j j', r j' * ρ j' ^ M / (r j * ρ j ^ M) = (ρ j' / ρ j) ^ M * (r j' / r j) := fun j j' => by
     rw [mul_div_mul_comm, div_pow, mul_comm]
-  obtain ⟨j, hj, e⟩ := jet_block_map_eq_top none
+  obtain ⟨j, hj, e⟩ := hTauProp none
   refine ⟨⟨N, ρ, J, fun j => D' (τ j), fun j => r j * ρ j ^ M, fun j c => ⟨(ne j c).1,
     mul_ne_zero (ne j c).2.1 (pow_ne_zero _ (ne j c).1)⟩, cover, fun j c => good _ _ (ne j c).2.2,
     fun j c j' c' => ?_⟩, j, hj, congrArg D' e, fun x hx => (ne j hj).2.2 ?_⟩

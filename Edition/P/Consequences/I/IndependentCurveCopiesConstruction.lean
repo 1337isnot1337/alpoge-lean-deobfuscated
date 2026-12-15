@@ -92,13 +92,13 @@ private lemma coeff_eq_zero_of_basis_sum_eq_zero {β : Type} {y : K →ₐ[k] E}
   let e := s.equivFin.symm
   have hli := hy _ (fun t => B (e t)) (B.linearIndependent.comp _ (Subtype.val_injective.comp e.injective))
   rw [Fintype.linearIndependent_iff] at hli
-  have hZeroTerm := hli (fun t => c (e t)) (by
+  have hSumZero18 := hli (fun t => c (e t)) (by
     calc ∑ t, c (e t) • (y ∘ fun t => B (e t)) t
         = ∑ t, (fun b : s => algebraMap L E (c b) * y (B b)) (e t) := by simp [Algebra.smul_def]
       _ = ∑ b : s, algebraMap L E (c b) * y (B b) := e.sum_comp (fun b : s => algebraMap L E (c b) * y (B b))
       _ = 0 := by rw [Finset.sum_coe_sort s (fun b => algebraMap L E (c b) * y (B b))]; exact hc)
   intro b hb
-  simpa using hZeroTerm (e.symm ⟨b, hb⟩)
+  simpa using hSumZero18 (e.symm ⟨b, hb⟩)
 
 omit [IsScalarTower k L E] in
 private lemma eq_zero_of_independent_sum {β : Type} {y : K →ₐ[k] E}
@@ -111,9 +111,9 @@ private lemma eq_zero_of_independent_sum {β : Type} {y : K →ₐ[k] E}
   let s := Finset.univ.biUnion fun j => (h j).support
   have hs : ∀ j, (h j).support ⊆ s := fun j =>
     Finset.subset_biUnion_of_mem (fun j => (h j).support) (Finset.mem_univ j)
-  have hExp : ∀ j, a j = ∑ b ∈ s, algebraMap L E (h j b) * y (B b) := fun j => by
+  have hAExpand : ∀ j, a j = ∑ b ∈ s, algebraMap L E (h j b) * y (B b) := fun j => by
     rw [ha j, Finsupp.sum_of_support_subset _ (hs j) _ (fun b _ => by simp)]
-  have hZeroTerm : ∀ b ∈ s, ∑ j, h j b * v j = 0 := by
+  have hSumZero18 : ∀ b ∈ s, ∑ j, h j b * v j = 0 := by
     refine coeff_eq_zero_of_basis_sum_eq_zero hy B s _ ?_
     calc ∑ b ∈ s, algebraMap L E (∑ j, h j b * v j) * y (B b)
         = ∑ b ∈ s, ∑ j, algebraMap L E (h j b) * y (B b) * algebraMap L E (v j) := by
@@ -125,18 +125,18 @@ private lemma eq_zero_of_independent_sum {β : Type} {y : K →ₐ[k] E}
       _ = ∑ j, a j * algebraMap L E (v j) := by
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun j _ => ?_
-          rw [hExp j, Finset.sum_mul]
+          rw [hAExpand j, Finset.sum_mul]
       _ = 0 := hsum
-  have hCoeffBound : ∀ b j, h j b = 0 := by
+  have hHZero : ∀ b j, h j b = 0 := by
     intro b j
     by_cases hb : b ∈ s
     · have := Fintype.linearIndependent_iff.1 hWitness (fun j => ⟨h j b, hh j b⟩)
-        (by simpa [IntermediateField.smul_def] using hZeroTerm b hb) j
+        (by simpa [IntermediateField.smul_def] using hSumZero18 b hb) j
       simpa using congrArg Subtype.val this
     · exact Finsupp.notMem_support_iff.1 fun hm => hb (hs j hm)
   intro j
-  rw [hExp j]
-  simp [hCoeffBound]
+  rw [hAExpand j]
+  simp [hHZero]
 
 private lemma linearIndependent_over_subfield {y : K →ₐ[k] E}
     (hy : ∀ (n : ℕ) (f : Fin n → K), LinearIndependent k f → LinearIndependent L (y ∘ f))
@@ -153,17 +153,17 @@ private lemma linearIndependent_over_subfield {y : K →ₐ[k] E}
   rw [Fintype.linearIndependent_iff]
   intro g hg j
   choose s hsA hs0 hgs using fun j => hden (g j) (g j).2
-  have hProdBound : ∏ l, s l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hs0 l
+  have hProdNe : ∏ l, s l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => hs0 l
   have hmem : ∀ j, (g j : E) * ∏ l, s l ∈ A := fun j => by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), ← mul_assoc]
     exact A.mul_mem (hgs j) (A.prod_mem fun l _ => hsA l)
   have hg' : ∑ j, (g j : E) * algebraMap L E (v j) = 0 := by
     simpa [IntermediateField.smul_def] using hg
-  have hZeroTerm := eq_zero_of_independent_sum hy (Module.Basis.ofVectorSpace k K) G v hWitness (fun j => (g j : E) * ∏ l, s l)
+  have hSumZero18 := eq_zero_of_independent_sum hy (Module.Basis.ofVectorSpace k K) G v hWitness (fun j => (g j : E) * ∏ l, s l)
     (fun j => basis_expansion_of_mem_span _ (adjoin_le_span_productSet y G (hmem j))) (by
       simp_rw [mul_right_comm _ (∏ l, s l)]
       rw [← Finset.sum_mul, hg', zero_mul])
-  exact_mod_cast (mul_eq_zero.1 (hZeroTerm j)).resolve_right hProdBound
+  exact_mod_cast (mul_eq_zero.1 (hSumZero18 j)).resolve_right hProdNe
 
 omit [Algebra k L] [IsScalarTower k L E] in
 private lemma linearIndependent_of_le_range {F : IntermediateField k E}
@@ -172,8 +172,8 @@ private lemma linearIndependent_of_le_range {F : IntermediateField k E}
   rw [Fintype.linearIndependent_iff] at hw ⊢
   intro g hg j
   choose l hl using fun j => hF _ (g j).2
-  have hZeroTerm := hw l (by simpa [Algebra.smul_def, hl, IntermediateField.smul_def] using hg)
-  exact Subtype.ext (by rw [← hl j, hZeroTerm j, map_zero]; rfl)
+  have hSumZero18 := hw l (by simpa [Algebra.smul_def, hl, IntermediateField.smul_def] using hg)
+  exact Subtype.ext (by rw [← hl j, hSumZero18 j, map_zero]; rfl)
 
 end Disjoint
 
@@ -187,14 +187,14 @@ private def emptyCopies (D : Derivation k K K) [DecidableEq PEmpty] : Independen
   independent := fun i => i.elim
   adjoin_eq := eq_top_iff.2 fun c _ => (adjoin k _).algebraMap_mem c
   pd := fun i => i.elim
-  pd_apply_x := fun i => i.elim
+  pdOnVars := fun i => i.elim
 
 private def reindexCopies {D : Derivation k K K} {α β : Type} [DecidableEq α] [DecidableEq β] (e : α ≃ β)
     (P : IndependentCurveCopies D α) : IndependentCurveCopies D β where
   L := P.L
   x b := P.x (e.symm b)
   independent b n f hf := by
-    have hLevelSet : (⋃ j ∈ ({b}ᶜ : Set β), Set.range (P.x (e.symm j))) =
+    have hUnionEq : (⋃ j ∈ ({b}ᶜ : Set β), Set.range (P.x (e.symm j))) =
         ⋃ j ∈ ({e.symm b}ᶜ : Set α), Set.range (P.x j) := by
       ext c
       simp only [Set.mem_iUnion, Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_range, exists_prop]
@@ -203,20 +203,19 @@ private def reindexCopies {D : Derivation k K K} {α β : Type} [DecidableEq α]
         exact ⟨e.symm j, fun h => hj (e.symm.injective h), g, rfl⟩
       · rintro ⟨j, hj, g, rfl⟩
         exact ⟨e j, fun h => hj (by rw [← h, Equiv.symm_apply_apply]), g, by simp⟩
-    rw [hLevelSet]
+    rw [hUnionEq]
     exact P.independent (e.symm b) n f hf
   adjoin_eq := by
     rw [e.symm.surjective.iUnion_comp (fun j => Set.range (P.x j))]
     exact P.adjoin_eq
   pd b := P.pd (e.symm b)
-  pd_apply_x i j f := by
-    rw [P.pd_apply_x]
+  pdOnVars i j f := by
+    rw [P.pdOnVars]
     by_cases h : i = j <;> simp [h]
 
-private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K)
-    (D : Derivation k K K) {α : Type}
+private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K) (D : Derivation k K K) {α : Type}
     [DecidableEq α] [DecidableEq (Option α)] (P : IndependentCurveCopies D α) : Nonempty (IndependentCurveCopies D (Option α)) := by
-  obtain ⟨E, evenLinearForm, iterated_step_bound, hExtension20, scaleVar, y, -, hadj, hLin2, hDerivative⟩ := hE k K P.L hK
+  obtain ⟨E, evenForm, hIterBound, hExtension20, eigenScalar, y, -, hadj, hBlockDefect, hDerivative⟩ := hE k K P.L hK
   choose extendDerivation2 hPdMap hRewrite28 using hDerivative
   have hchar : CharZero E := charZero_of_injective_algebraMap (algebraMap P.L E).injective
   let φ := IsScalarTower.toAlgHom k P.L E
@@ -233,10 +232,10 @@ private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK
         cases j with
         | none => exact absurd rfl hj
         | some j => exact ⟨P.x j g, rfl⟩
-      refine linearIndependent_of_le_range (fun c hc => ?_) (hLin2 n f hf)
+      refine linearIndependent_of_le_range (fun c hc => ?_) (hBlockDefect n f hf)
       obtain ⟨c', rfl⟩ := hle hc
       exact ⟨c', rfl⟩
-    · refine linearIndependent_over_subfield hLin2 (adjoin k (⋃ j ∈ ({i}ᶜ : Set α), Set.range (P.x j))) _ ?_
+    · refine linearIndependent_over_subfield hBlockDefect (adjoin k (⋃ j ∈ ({i}ᶜ : Set α), Set.range (P.x j))) _ ?_
         (P.x i ∘ f) (P.independent i n f hf)
       rw [adjoin_le_iff]
       intro c hc
@@ -248,7 +247,7 @@ private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK
       | some j =>
         refine Or.inr ⟨P.x j g, subset_adjoin _ _ ?_, rfl⟩
         exact Set.mem_biUnion (fun h : j = i => hj (by rw [h])) ⟨g, rfl⟩
-  have hAdjoinEq4 : adjoin k (⋃ j, Set.range (x j)) = ⊤ := by
+  have hAdjoinTop : adjoin k (⋃ j, Set.range (x j)) = ⊤ := by
     have hL : ∀ c : P.L, algebraMap P.L E c ∈ adjoin k (⋃ j, Set.range (x j)) := by
       have hle : (adjoin k (⋃ j, Set.range (P.x j))).map φ ≤ adjoin k (⋃ j, Set.range (x j)) := by
         rw [adjoin_map, adjoin_le_iff]
@@ -279,9 +278,9 @@ private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK
       rw [hRewrite28]
       simp
     · show extendDerivation2 (P.pd i) 0 (φ (P.x j f)) = if some i = some j then φ (P.x i (D f)) else 0
-      rw [IsScalarTower.toAlgHom_apply, hPdMap, P.pd_apply_x]
+      rw [IsScalarTower.toAlgHom_apply, hPdMap, P.pdOnVars]
       by_cases h : i = j <;> simp [h, φ]
-  exact ⟨{ L := E, x := x, independent := hind, adjoin_eq := hAdjoinEq4, pd := pd, pd_apply_x := hpd }⟩
+  exact ⟨{ L := E, x := x, independent := hind, adjoin_eq := hAdjoinTop, pd := pd, pdOnVars := hpd }⟩
 
 end Power
 

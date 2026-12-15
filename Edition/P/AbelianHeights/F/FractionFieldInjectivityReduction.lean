@@ -15,18 +15,18 @@ theorem injectivity_of_fraction_field_data : InjectiveOfAlgebraicOverRange := by
   intro k R K _ _ _ _ _ _ _ _ g hfin halg
   have hRK : Injective (algebraMap R K) := IsFractionRing.injective R K
   have : NoZeroDivisors R := hRK.noZeroDivisors _ (map_zero _) (map_mul _)
-  have hFinrankLe7 : Algebra.trdeg k K < Cardinal.aleph0 := trdeg_lt_aleph0 k K
+  have hTrdegFin : Algebra.trdeg k K < Cardinal.aleph0 := trdeg_lt_aleph0 k K
   have : Algebra.IsAlgebraic (Algebra.adjoin k (Set.range g)) K :=
     IntermediateField.isAlgebraic_adjoin_iff_top.mp halg
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := k) (Set.range g)
-  choose x hx using fun b : t => Set.mem_range.mp (htSpec b.2)
+  obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := k) (Set.range g)
+  choose x hx using fun b : t => Set.mem_range.mp (htSubset b.2)
   have hgx : g ∘ x = Subtype.val := funext hx
   have hind : AlgebraicIndependent k (g ∘ x) := hgx ▸ ht.1
-  have hxIndependent : AlgebraicIndependent k x := hind.of_comp g
+  have hxIndep : AlgebraicIndependent k x := hind.of_comp g
   rw [injective_iff_map_eq_zero]
   intro f hf
   by_contra hfNeZero2
-  have hStepError : Transcendental (Algebra.adjoin k (Set.range x)) f := by
+  have hfTransc : Transcendental (Algebra.adjoin k (Set.range x)) f := by
     rintro ⟨p, hp, hpf⟩
     obtain ⟨q, hpq, hq⟩ :=
       Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp 0
@@ -56,13 +56,13 @@ theorem injectivity_of_fraction_field_data : InjectiveOfAlgebraicOverRange := by
     apply hq
     apply Subtype.ext
     rw [← hP, hPz, map_zero]; rfl
-  have hInjOpt : AlgebraicIndependent k (fun o : Option t => o.elim f x) :=
-    AlgebraicIndependent.option_iff.mpr ⟨hxIndependent, hStepError⟩
-  have hK := hInjOpt.map' (f := IsScalarTower.toAlgHom k R K) hRK
+  have hOptIndep : AlgebraicIndependent k (fun o : Option t => o.elim f x) :=
+    AlgebraicIndependent.option_iff.mpr ⟨hxIndep, hfTransc⟩
+  have hK := hOptIndep.map' (f := IsScalarTower.toAlgHom k R K) hRK
   have hle := hK.cardinalMk_le_trdeg
   rw [← ht.cardinalMk_eq_trdeg, Cardinal.mk_option] at hle
-  rw [← ht.cardinalMk_eq_trdeg] at hFinrankLe7
-  obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.mp hFinrankLe7
+  rw [← ht.cardinalMk_eq_trdeg] at hTrdegFin
+  obtain ⟨n, hn⟩ := Cardinal.lt_aleph0.mp hTrdegFin
   rw [hn] at hle
   exact absurd hle (by norm_cast; omega)
 

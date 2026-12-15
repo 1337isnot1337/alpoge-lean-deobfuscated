@@ -84,8 +84,7 @@ private def relationGradientSpan2 (s : Fin r → 𝓞 F) : Submodule (𝓞 F) (F
   Submodule.span (𝓞 F) (taylorLinearCoeff s '' (evaluationIdeal s : Set (MvPolynomial (Fin r) ℤ)))
 
 private theorem gradient_mk_eq_of_aeval_eq (s : Fin r → 𝓞 F) {P Q : MvPolynomial (Fin r) ℤ} (h : aeval s P = aeval s Q) :
-    (Submodule.Quotient.mk (taylorLinearCoeff s P) : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) =
-        Submodule.Quotient.mk (taylorLinearCoeff s Q) := by
+    (Submodule.Quotient.mk (taylorLinearCoeff s P) : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) = Submodule.Quotient.mk (taylorLinearCoeff s Q) := by
   rw [Submodule.Quotient.eq, ← taylor_linear_coeff_sub]
   refine Submodule.subset_span ⟨P - Q, ?_, rfl⟩
   change P - Q ∈ RingHom.ker _
@@ -157,15 +156,15 @@ private theorem agree_two_of_scaled_gradient (s : Fin r → 𝓞 F) {P : MvPolyn
 end Gradient
 
 theorem reduction_with_scaled_taylor_lifting : reductionWithScaledTaylorLifting := by
-  intro hK hIndexJ F _ _ m δ x hδ r s hs
-  have hInitial : ∀ i, ∃ P, congrBelowDegree 2 (taylorExpansion s P) (C δ * (X i : MvPolynomial (Fin r) (𝓞 F))) := by
+  intro hK hTaylor F _ _ m δ x hδ r s hs
+  have hExistsTaylor : ∀ i, ∃ P, congrBelowDegree 2 (taylorExpansion s P) (C δ * (X i : MvPolynomial (Fin r) (𝓞 F))) := by
     intro i
-    have hVanish2 : Submodule.Quotient.mk (δ • Pi.single i 1) = (0 : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) := by
+    have hQuotZero : Submodule.Quotient.mk (δ • Pi.single i 1) = (0 : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) := by
       rw [Submodule.Quotient.mk_smul, ← quotientGradientDerivation_apply_gen s hs i,
         ← Derivation.liftKaehlerDifferential_comp_D, ← LinearMap.map_smul, hK F δ (s i) hδ, map_zero]
-    obtain ⟨P, hP, hg⟩ := exists_relation_of_mem_gradientSpan2 s hs ((Submodule.Quotient.mk_eq_zero _).1 hVanish2)
+    obtain ⟨P, hP, hg⟩ := exists_relation_of_mem_gradientSpan2 s hs ((Submodule.Quotient.mk_eq_zero _).1 hQuotZero)
     exact ⟨P, agree_two_of_scaled_gradient s hP δ i hg⟩
-  obtain ⟨P, hP⟩ := hIndexJ F r m s δ hs hInitial (C x)
+  obtain ⟨P, hP⟩ := hTaylor F r m s δ hs hExistsTaylor (C x)
   refine ⟨P, fun μ hμ => ?_⟩
   have h := hP μ hμ
   rw [← map_mul] at h

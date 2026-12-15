@@ -76,8 +76,8 @@ private theorem nonempty_fin_embedding_of_le_ncard {α : Type} {S : Set α} (hS 
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {a b : ℕ}
     (h : AlgOfSize2 a y x) (hab : a ≤ b) : AlgOfSize2 b y x := by
-  obtain ⟨H, hHNonneg, ⟨hIndexWeightEq, hsum⟩, hRealization⟩ := h
-  exact ⟨H, hHNonneg, ⟨hIndexWeightEq.trans hab, hsum.trans (Nat.pow_le_pow_right two_pos hab)⟩, hRealization⟩
+  obtain ⟨H, hHNonneg, ⟨hIndexWeightEq, hsum⟩, hHx⟩ := h
+  exact ⟨H, hHNonneg, ⟨hIndexWeightEq.trans hab, hsum.trans (Nat.pow_le_pow_right two_pos hab)⟩, hHx⟩
 
 private theorem size_mono22 {X : GaussianRayAgreement} {a b : ℕ} (h : X.Size2 a) (hab : a ≤ b) : X.Size2 b := by
   have h' : Sized2 a X.toDerivationFrame X.y X.c X.w := h
@@ -87,12 +87,12 @@ private theorem size_mono22 {X : GaussianRayAgreement} {a b : ℕ} (h : X.Size2 
 private theorem derivation_count_le_trdeg (expansion : DerivationBasisExpansion) (X : GaussianRayAgreement) {g r : ℕ}
     {v : Fin r → Derivation ℚ X.K X.K} (hWitness : X.IndependentVerticalDerivations g v) : r ≤ X.s := by
   classical
-  have hSpan : Set.range v ≤ Submodule.span X.K
+  have hRangeLe : Set.range v ≤ Submodule.span X.K
       ((Finset.univ.image X.D : Finset (Derivation ℚ X.K X.K)) : Set (Derivation ℚ X.K X.K)) := by
     rintro _ ⟨a, rfl⟩
     rw [expansion X.K X.κ X.s X.T X.D X.basis ⟨fun i => X.vertical i, X.dual⟩ (v a) (hWitness.1 a)]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
-  have h := linearIndependent_le_span' v hWitness.2.1 _ hSpan
+  have h := linearIndependent_le_span' v hWitness.2.1 _ hRangeLe
   rw [Cardinal.mk_fin] at h
   have h' : (Finset.univ.image X.D).card ≤ X.s := by
     simpa using Finset.card_image_le (s := (Finset.univ : Finset (Fin X.s))) (f := X.D)
@@ -106,31 +106,31 @@ private theorem exists_independent_relation_coeffs (X : GaussianRayAgreement) {r
     ∃ t : Fin (X.s - r) → X.K, AlgebraicIndependent X.κ t ∧ ∀ j, t j ∈ Set.range Z := by
   classical
   obtain ⟨u, hu⟩ := (AlgebraicIndependent.matroid X.κ X.K).exists_isBasis (Set.range Z)
-  obtain ⟨hui, hInvAux7, huMax⟩ := AlgebraicIndependent.matroid_isBasis_iff.1 hu
-  have huFinite : u.Finite := (Set.finite_range Z).subset hInvAux7
+  obtain ⟨hui, hSubsetGround, huMax⟩ := AlgebraicIndependent.matroid_isBasis_iff.1 hu
+  have hUFinite : u.Finite := (Set.finite_range Z).subset hSubsetGround
   by_cases hcard : X.s - r ≤ u.ncard
-  · obtain ⟨e⟩ := nonempty_fin_embedding_of_le_ncard huFinite hcard
-    exact ⟨fun j => (e j : X.K), hui.comp e e.injective, fun j => hInvAux7 (e j).2⟩
+  · obtain ⟨e⟩ := nonempty_fin_embedding_of_le_ncard hUFinite hcard
+    exact ⟨fun j => (e j : X.K), hui.comp e e.injective, fun j => hSubsetGround (e j).2⟩
   exfalso
   push Not at hcard
   have halg : Algebra.IsAlgebraic (Algebra.adjoin X.κ (u ∪ Set.range X.T)) X.K := by
     have hT := X.basis.isAlgebraic
     exact ⟨fun a => (hT.isAlgebraic a).adjoin_of_forall_isAlgebraic
       (fun x hx => absurd (Set.subset_union_right hx.1) hx.2)⟩
-  obtain ⟨B, huB, hSubBase, hB⟩ :=
+  obtain ⟨B, huB, hBSubset, hB⟩ :=
     exists_isTranscendenceBasis_between u (u ∪ Set.range X.T) Set.subset_union_left hui
-  have hBCard : Cardinal.mk B = X.s := by
+  have hBCardMk : Cardinal.mk B = X.s := by
     rw [hB.cardinalMk_eq_trdeg, ← X.basis.cardinalMk_eq_trdeg, Cardinal.mk_fin]
-  have hFinite6 : B.Finite := Cardinal.lt_aleph0_iff_set_finite.1 (hBCard ▸ Cardinal.natCast_lt_aleph0)
-  have hB5 : B.ncard = X.s := by
-    rw [← Nat.card_coe_set_eq, Nat.card, hBCard, Cardinal.toNat_natCast]
+  have hBFinite : B.Finite := Cardinal.lt_aleph0_iff_set_finite.1 (hBCardMk ▸ Cardinal.natCast_lt_aleph0)
+  have hBNcard : B.ncard = X.s := by
+    rw [← Nat.card_coe_set_eq, Nat.card, hBCardMk, Cardinal.toNat_natCast]
   have hdiff : r + 1 ≤ (B \ u).ncard := by
-    rw [Set.ncard_sdiff huB huFinite, hB5]
+    rw [Set.ncard_sdiff huB hUFinite, hBNcard]
     omega
-  obtain ⟨e⟩ := nonempty_fin_embedding_of_le_ncard (S := B \ u) hFinite6.sdiff hdiff
+  obtain ⟨e⟩ := nonempty_fin_embedding_of_le_ncard (S := B \ u) hBFinite.sdiff hdiff
   have hT : ∀ j, ∃ i, X.T i = (e j : X.K) := fun j => by
     obtain ⟨h1, h2⟩ := (e j).2
-    rcases hSubBase h1 with h | ⟨i, hi⟩
+    rcases hBSubset h1 with h | ⟨i, hi⟩
     · exact absurd h h2
     · exact ⟨i, hi⟩
   choose i hi using hT
@@ -151,19 +151,19 @@ private theorem exists_independent_relation_coeffs (X : GaussianRayAgreement) {r
     · simp [F]
   have ht := (AlgebraicIndependent.sumElim_iff.1 hind).2
   generalize hR : Set.range (fun x : u => (x : X.K)) = R at ht
-  have hEachNondegenerate : R = u := hR ▸ Subtype.range_coe
-  subst hEachNondegenerate
+  have hREqU : R = u := hR ▸ Subtype.range_coe
+  subst hREqU
   have ht' := ht.subalgebraAlgebraicClosure
-  obtain ⟨c, hc0, hCardAux8, hSumNonneg24⟩ := hrel i
+  obtain ⟨c, hc0, hcRelation, hcProp⟩ := hrel i
   have hmem : ∀ l, c l ∈ Subalgebra.algebraicClosure (Algebra.adjoin X.κ R) X.K :=
-    fun l => huMax _ (hCardAux8 l)
+    fun l => huMax _ (hcRelation l)
   apply hc0
-  have h0 := monomial_relation_coeffs_eq_zero ht' (fun l => ⟨c l, hmem l⟩) hSumNonneg24
+  have h0 := monomial_relation_coeffs_eq_zero ht' (fun l => ⟨c l, hmem l⟩) hcProp
   funext l
   exact congrArg Subtype.val (congrFun h0 l)
 
 
-private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (hGAuxProp : IteratedDerivationSizeBound G)
+private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (hGrowth61 : IteratedDerivationSizeBound G)
     (short : GeneralizedWronskianCriterion) (X : GaussianRayAgreement) {r g k : ℕ} {v : Fin r → Derivation ℚ X.K X.K}
     (hX : X.Size2 g) (hWitness : X.IndependentVerticalDerivations g v) (hk : k ≤ g) (hrs : r ≤ X.s) (i : Fin (r + 1) → Fin X.s)
     (hi : ¬ IndependentOverConstants v (power2 (k := k) (X.T ∘ i))) :
@@ -179,24 +179,24 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
     obtain ⟨c, hcc, hcs, hc0⟩ := hi
     exact ⟨_, c, ⟨hc0, hcc, hcs⟩, rfl⟩
   obtain ⟨c, ⟨hc0, hcc, hcs⟩, hcard⟩ := Nat.find_spec hex
-  have hMin2 : ∀ c', P c' → Nat.find hex ≤ (Finset.univ.filter fun l => c' l ≠ 0).card :=
+  have hFindMinimal : ∀ c', P c' → Nat.find hex ≤ (Finset.univ.filter fun l => c' l ≠ 0).card :=
     fun c' hc' => Nat.find_min' hex ⟨c', hc', rfl⟩
   obtain ⟨l₀, hCoeffNe7⟩ := Function.ne_iff.1 hc0
   have hl₀ : c l₀ ≠ 0 := hCoeffNe7
   set d : (Fin (r + 1) → Fin k) → X.K := fun l => c l * (c l₀)⁻¹ with hd
   have hdc : ∀ l b, v b (d l) = 0 := fun l b => by
     simp [hd, Derivation.leibniz, Derivation.leibniz_inv, hcc]
-  have hdNonneg : d l₀ = 1 := mul_inv_cancel₀ hl₀
+  have hdL0One : d l₀ = 1 := mul_inv_cancel₀ hl₀
   have hds : ∑ l, d l * x l = 0 := by
     have e : ∑ l, d l * x l = (∑ l, c l * x l) * (c l₀)⁻¹ := by
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun l _ => by simp only [hd]; ring
     rw [e, hcs, zero_mul]
-  have hDetNe5 : ∀ l, d l ≠ 0 ↔ c l ≠ 0 := fun l => by simp [hd, hl₀]
+  have hdSupportIff : ∀ l, d l ≠ 0 ↔ c l ≠ 0 := fun l => by simp [hd, hl₀]
   let p : (Fin (r + 1) → Fin k) → Prop := fun l => d l ≠ 0 ∧ l ≠ l₀
   let x' : {l // p l} → X.K := fun l => x l
   have hind : IndependentOverConstants v x' := by
-    intro e hec exists_integer_log_deriv_relation
+    intro e heMem heRel
     by_contra hNonzero
     let e' : (Fin (r + 1) → Fin k) → X.K := fun l => if h : p l then e ⟨l, h⟩ else 0
     have hsum : ∑ l, e' l * x l = ∑ l : {l // p l}, e l * x' l := by
@@ -206,7 +206,7 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
       rw [h2, add_zero]
       exact Finset.sum_congr rfl fun l _ => by simp [e', l.2, x']
     have hP : P e' := by
-      refine ⟨?_, fun l b => ?_, hsum.trans exists_integer_log_deriv_relation⟩
+      refine ⟨?_, fun l b => ?_, hsum.trans heRel⟩
       · obtain ⟨l, hl⟩ := Function.ne_iff.1 hNonzero
         intro h0
         apply hl
@@ -214,7 +214,7 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
         simpa [e', l.2] using this
       · by_cases h : p l
         · simp only [e', h, dite_true]
-          exact hec _ b
+          exact heMem _ b
         · simp only [e', h, dite_false, map_zero]
     have hlt : (Finset.univ.filter fun l => e' l ≠ 0).card < Nat.find hex := by
       calc (Finset.univ.filter fun l => e' l ≠ 0).card
@@ -225,21 +225,21 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
               by_contra h
               exact hl (by simp [e', h])
             simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
-            exact ⟨hp.2, (hDetNe5 l).1 hp.1⟩
+            exact ⟨hp.2, (hdSupportIff l).1 hp.1⟩
         _ < (Finset.univ.filter fun l => c l ≠ 0).card :=
             Finset.card_erase_lt_of_mem (by simp [hl₀])
         _ = Nat.find hex := hcard
-    exact absurd (hMin2 e' hP) (not_le.2 hlt)
-  obtain ⟨m, a, hm, hDetAux4⟩ := short X.K r {l // p l} v x' hind
+    exact absurd (hFindMinimal e' hP) (not_le.2 hlt)
+  obtain ⟨m, a, hm, hmaBound⟩ := short X.K r {l // p l} v x' hind
   set W : Matrix {l // p l} {l // p l} X.K := Matrix.of fun b l => generated_app (v ∘ a b) (x' l) with hW
   set u : {l // p l} → X.K := fun b => generated_app (v ∘ a b) (x l₀) with hu
-  have hComponents : W.mulVec (fun l : {l // p l} => d l) = -u := by
+  have hWMulVec : W.mulVec (fun l : {l // p l} => d l) = -u := by
     funext b
     have h := constant_relation_iterated_derivation v (a b) d x hdc hds
     rw [← Fintype.sum_subtype_add_sum_subtype p] at h
     have h2 : ∑ l : {l // ¬ p l}, d l * generated_app (v ∘ a b) (x l) = u b := by
       rw [Fintype.sum_eq_single ⟨l₀, fun h => h.2 rfl⟩]
-      · simp [hdNonneg, u]
+      · simp [hdL0One, u]
       · intro l hl
         have h0 : d l = 0 := by
           by_contra h0
@@ -251,23 +251,23 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
         ∑ l : {l // p l}, d l * generated_app (v ∘ a b) (x l) := Finset.sum_congr rfl fun l _ => mul_comm _ _
     rw [h3]
     exact eq_neg_of_add_eq_zero_left h
-  have hSolution : (fun l : {l // p l} => d l) = (W.det)⁻¹ • Matrix.cramer W (-u) := by
-    apply Matrix.mulVec_injective_of_det_ne_zero hDetAux4
-    rw [hComponents, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hDetAux4, one_smul]
+  have hdCramer : (fun l : {l // p l} => d l) = (W.det)⁻¹ • Matrix.cramer W (-u) := by
+    apply Matrix.mulVec_injective_of_det_ne_zero hmaBound
+    rw [hWMulVec, Matrix.mulVec_smul, Matrix.mulVec_cramer, smul_smul, inv_mul_cancel₀ hmaBound, one_smul]
   have hXs : Sized2 g X.toDerivationFrame X.y X.c X.w := hX
   let E : IndependentParameterField := IndependentParameterField.mk X.K (Fin X.m ⊕ Fin X.s) X.y hXs.indep
-  have grading_rep : ∀ n, G (G^[n] g) = G^[n + 1] g := fun n => (Function.iterate_succ_apply' G n g).symm
+  have hIterSucc : ∀ n, G (G^[n] g) = G^[n + 1] g := fun n => (Function.iterate_succ_apply' G n g).symm
   have up : ∀ {n n' : ℕ} {z : X.K}, AlgOfSize2 (G^[n] g) X.y z → n ≤ n' →
       AlgOfSize2 (G^[n'] g) X.y z :=
     fun h hn => alg_of_size_mono2 h (hG.iterate_growth_le_tower hn le_rfl)
   have hsg : X.s ≤ g := le_trans (Nat.le_add_left _ _) hXs.card_le
-  have hIndexCard3 : Fintype.card (Fin (r + 1) → Fin k) ≤ G g := by
+  have hCardLeG : Fintype.card (Fin (r + 1) → Fin k) ≤ G g := by
     rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
     calc k ^ (r + 1) ≤ (g + 2) ^ (r + 1) := Nat.pow_le_pow_left (by omega) _
       _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
       _ ≤ G g := hG.2 g
   have hSubtypeCard : Fintype.card {l // p l} ≤ G g :=
-    (Fintype.card_subtype_le p).trans hIndexCard3
+    (Fintype.card_subtype_le p).trans hCardLeG
   have hIndexWeightEq : (r + 1) * k ≤ G g :=
     calc (r + 1) * k ≤ (g + 2) * (g + 2) := Nat.mul_le_mul (by omega) (by omega)
       _ ≤ (g + 2) ^ (g + 2) := by
@@ -277,7 +277,7 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
     fun j => alg_of_size_mono2 (hXs.size.2.2 j) (hG.le_growth_iterate 1 g)
   have hx : ∀ l, AlgOfSize2 (G^[2] g) X.y (x l) := by
     intro l
-    rw [← grading_rep 1]
+    rw [← hIterSucc 1]
     refine (additionLawsExistIff.2.1 E (G^[1] g) (Fin (r + 1))).1 (X.T ∘ i) (x l) (fun j => hT (i j)) ?_
     let f : Fin (r + 1) →₀ ℕ := Finsupp.equivFunOnFinite.symm fun j => (l j : ℕ)
     refine ⟨MvPolynomial.monomial f 1, 1, ⟨?_, ?_⟩, ⟨by simp, by simpa using Nat.one_le_two_pow⟩,
@@ -291,50 +291,50 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
     · rw [map_one, one_mul, MvPolynomial.aeval_monomial, map_one, one_mul,
         Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
       simp [f, hxDef, power2]
-  have hGenerated2 : ∀ (b : {l // p l}) (l : Fin (r + 1) → Fin k),
+  have hEntryProp : ∀ (b : {l // p l}) (l : Fin (r + 1) → Fin k),
       AlgOfSize2 (G^[3] g) X.y (generated_app (v ∘ a b) (x l)) := by
     intro b l
-    rw [← grading_rep 2]
-    refine hGAuxProp X (G^[2] g) (m b) (v ∘ a b) (x l) (size_mono22 hX (hG.le_growth_iterate 2 g)) ?_ ?_ (hx l)
+    rw [← hIterSucc 2]
+    refine hGrowth61 X (G^[2] g) (m b) (v ∘ a b) (x l) (size_mono22 hX (hG.le_growth_iterate 2 g)) ?_ ?_ (hx l)
     · exact ((hm b).le.trans hSubtypeCard).trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
     · exact fun j => ⟨hWitness.1 _, fun t => alg_of_size_mono2 (hWitness.2.2 _ t) (hG.le_growth_iterate 2 g)⟩
   have hneg : ∀ b, AlgOfSize2 (G^[4] g) X.y ((-u) b) := by
     intro b
-    rw [← grading_rep 3]
-    exact (additionLawsExistIff.1 E (G^[3] g) _ _ (hGenerated2 b l₀) (hGenerated2 b l₀)).2.2.1
-  have hCardAux7 : Fintype.card {l // p l} ≤ G^[4] g :=
+    rw [← hIterSucc 3]
+    exact (additionLawsExistIff.1 E (G^[3] g) _ _ (hEntryProp b l₀) (hEntryProp b l₀)).2.2.1
+  have hCardLeIter : Fintype.card {l // p l} ≤ G^[4] g :=
     hSubtypeCard.trans (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)
-  have hDetSpec : AlgOfSize2 (G^[5] g) X.y W.det := by
-    rw [← grading_rep 4]
-    exact (additionLawsExistIff.2.1 E (G^[4] g) {l // p l}).2 W hCardAux7 fun b l =>
-      up (n' := 4) (hGenerated2 b l) (by norm_num)
-  have hDetAlg : ∀ l, AlgOfSize2 (G^[5] g) X.y (W.updateCol l (-u)).det := by
+  have hDetSize : AlgOfSize2 (G^[5] g) X.y W.det := by
+    rw [← hIterSucc 4]
+    exact (additionLawsExistIff.2.1 E (G^[4] g) {l // p l}).2 W hCardLeIter fun b l =>
+      up (n' := 4) (hEntryProp b l) (by norm_num)
+  have hUpdateDetSize : ∀ l, AlgOfSize2 (G^[5] g) X.y (W.updateCol l (-u)).det := by
     intro l
-    rw [← grading_rep 4]
-    refine (additionLawsExistIff.2.1 E (G^[4] g) {l // p l}).2 _ hCardAux7 fun b l' => ?_
+    rw [← hIterSucc 4]
+    refine (additionLawsExistIff.2.1 E (G^[4] g) {l // p l}).2 _ hCardLeIter fun b l' => ?_
     by_cases h : l' = l
     · subst h; simpa using hneg b
     · rw [Matrix.updateCol_ne h]
-      exact up (n' := 4) (hGenerated2 b l') (by norm_num)
+      exact up (n' := 4) (hEntryProp b l') (by norm_num)
   have hinv : AlgOfSize2 (G^[6] g) X.y (W.det)⁻¹ := by
-    rw [← grading_rep 5]
-    exact (additionLawsExistIff.1 E (G^[5] g) _ _ hDetSpec hDetSpec).2.2.2.1
+    rw [← hIterSucc 5]
+    exact (additionLawsExistIff.1 E (G^[5] g) _ _ hDetSize hDetSize).2.2.2.1
   have hint : ∀ n : ℤ, n.natAbs ≤ 1 → AlgOfSize2 (G^[7] g) X.y (n : X.K) := by
     intro n hn
     have h := (additionLawsExistIff.1 E (G^[2] g) _ _ (hx l₀) (hx l₀)).2.2.2.2.2 n (hn.trans Nat.one_le_two_pow)
-    rw [grading_rep 2] at h
+    rw [hIterSucc 2] at h
     exact up h (by norm_num)
-  refine ⟨d, fun h => by simpa [hdNonneg] using congrFun h l₀, hdc, hds, fun l => ?_⟩
+  refine ⟨d, fun h => by simpa [hdL0One] using congrFun h l₀, hdc, hds, fun l => ?_⟩
   by_cases hl : p l
   · have e : d l = (W.det)⁻¹ * (W.updateCol ⟨l, hl⟩ (-u)).det := by
-      have := congrFun hSolution ⟨l, hl⟩
+      have := congrFun hdCramer ⟨l, hl⟩
       rw [Pi.smul_apply, Matrix.cramer_apply, smul_eq_mul] at this
       exact this
-    rw [e, ← grading_rep 6]
-    exact (additionLawsExistIff.1 E (G^[6] g) _ _ hinv (up (n' := 6) (hDetAlg _) (by norm_num))).2.1
+    rw [e, ← hIterSucc 6]
+    exact (additionLawsExistIff.1 E (G^[6] g) _ _ hinv (up (n' := 6) (hUpdateDetSize _) (by norm_num))).2.1
   · by_cases h0 : l = l₀
     · subst h0
-      simpa [hdNonneg] using hint 1 le_rfl
+      simpa [hdL0One] using hint 1 le_rfl
     · have : d l = 0 := by
         by_contra h
         exact hl ⟨h, h0⟩
@@ -342,22 +342,22 @@ private theorem bounded_relation_of_monomial_dependence {G : ℕ → ℕ} (hG : 
 
 
 theorem monomial_independence_or_integrals : FirstIntegralsDichotomyStep := by
-  intro expansion short G G' hlift additionLawsExistIff hGAuxProp X r g k v hX hWitness hk
+  intro expansion short G G' hlift additionLawsExistIff hGrowth61 X r g k v hX hWitness hk
   by_cases h : ∃ i : Fin (r + 1) → Fin X.s, IndependentOverConstants v (power2 (k := k) (X.T ∘ i))
   · exact Or.inr h
   left
   push Not at h
   have hrs := derivation_count_le_trdeg expansion X hWitness
   choose c hc0 hcc hcs hcz using fun i =>
-    bounded_relation_of_monomial_dependence hlift.1 additionLawsExistIff hGAuxProp short X hX hWitness hk hrs i (h i)
+    bounded_relation_of_monomial_dependence hlift.1 additionLawsExistIff hGrowth61 short X hX hWitness hk hrs i (h i)
   let Z : (Fin (r + 1) → Fin X.s) × (Fin (r + 1) → Fin k) → X.K := fun p => c p.1 p.2
-  obtain ⟨t, ht, htAux8⟩ := exists_independent_relation_coeffs X hrs Z
+  obtain ⟨t, ht, htBound⟩ := exists_independent_relation_coeffs X hrs Z
     (fun i => ⟨c i, hc0 i, fun l => ⟨(i, l), rfl⟩, hcs i⟩)
   refine ⟨X.s - r, t, Nat.sub_add_cancel hrs, ht, fun j => ?_, fun a j => ?_⟩
-  · obtain ⟨⟨i, l⟩, e⟩ := htAux8 j
+  · obtain ⟨⟨i, l⟩, e⟩ := htBound j
     rw [← e]
     exact alg_of_size_mono2 (hcz i l) (hlift.le le_rfl (by norm_num))
-  · obtain ⟨⟨i, l⟩, e⟩ := htAux8 j
+  · obtain ⟨⟨i, l⟩, e⟩ := htBound j
     rw [← e]
     exact hcc i l a
 

@@ -73,8 +73,8 @@ private lemma pairwiseDisjoint_T_pow_images (M : ℕ) (Y : ℝ) :
   intro i _ j _ hij
   refine (Set.disjoint_image_iff UpperHalfPlane.coe_injective).2 ?_
   rw [T_pow_image_unitStrip, T_pow_image_unitStrip, Set.disjoint_left]
-  rintro τ ⟨hiBound3, hi1, -⟩ ⟨hj0, hj1, -⟩
-  have a : (i : ℝ) < j + 1 := hiBound3.trans_lt hj1
+  rintro τ ⟨hiLe, hi1, -⟩ ⟨hj0, hj1, -⟩
+  have a : (i : ℝ) < j + 1 := hiLe.trans_lt hj1
   have b : (j : ℝ) < i + 1 := hj0.trans_lt hi1
   have a' : i < j + 1 := by exact_mod_cast a
   have b' : j < i + 1 := by exact_mod_cast b

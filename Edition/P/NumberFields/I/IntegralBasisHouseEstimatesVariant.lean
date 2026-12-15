@@ -8,8 +8,7 @@ import P.NumberFields.N.NumberFieldApproximationAndGrowthBounds
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-    ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.monomialBasisExists
+open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates.Bounded2.monomialBasisExists
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -50,55 +49,54 @@ private theorem two_pow_clog_le (d : ℕ) (hd : 0 < d) : 2 ^ Nat.clog 2 (2 * d +
   omega
 
 theorem integral_basis_consequence : monomialBasisReduction := by
-  intro hR hRefinement hProb reduced F _ _ n hn
+  intro hR hRefinement hFrameLemma reduced F _ _ n hn
   classical
   have hd : 1 ≤ finrank ℚ F := finrank_pos
-  obtain ⟨δ, hKey9, hDeltaNonneg, hDeltaHeight2⟩ := exists_nonzero_mem_different_house_le (F := F)
+  obtain ⟨δ, hDeltaDiff, hDeltaNeZero, hDeltaHouseLe⟩ := exists_nonzero_mem_different_house_le (F := F)
   set Δ : 𝓞 F := δ ^ n ^ 3 with hDeltaDef2
-  have hDiscNeZero : Δ ≠ 0 := pow_ne_zero _ hDeltaNonneg
-  have hDeltaMul4 : ∀ t : 𝓞 F, HasConstantTaylorJet n (Δ * t) := fun t => hRefinement F n δ t hKey9
-  obtain ⟨k, β, projHeight_factorial, hBetaSpec7, hBetaScaleLeH, hBetaLe2⟩ :=
-      exists_bounded_constant_jet_generators hR reduced n hDiscNeZero hDeltaMul4
+  have hDeltaPowNeZero : Δ ≠ 0 := pow_ne_zero _ hDeltaNeZero
+  have hDeltaMul : ∀ t : 𝓞 F, HasConstantTaylorJet n (Δ * t) := fun t => hRefinement F n δ t hDeltaDiff
+  obtain ⟨k, β, hkLeD, hBetaSpec7, hBetaSpec, hDecomp⟩ := exists_bounded_constant_jet_generators hR reduced n hDeltaPowNeZero hDeltaMul
   set d := finrank ℚ F with hDegreeLe
   set l := logRootDiscriminant F with hl
-  have hLowerBound : 0 ≤ l := log_root_discriminant_nonneg3
+  have hlNonneg : 0 ≤ l := log_root_discriminant_nonneg3
   set K : ℝ := (d : ℝ) ^ (Nat.clog 2 d + 3) with hKEq
   set H : ℝ := max 1 (house (Δ : F)) with hH
   set G : ℝ := 32 * K * Real.exp l * H with hG
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hK : 1 ≤ K := one_le_pow₀ hBasicBound
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hK : 1 ≤ K := one_le_pow₀ hOneLeD
   have hOneLeH : 1 ≤ H := le_max_left _ _
-  have hE : 1 ≤ Real.exp l := Real.one_le_exp hLowerBound
+  have hE : 1 ≤ Real.exp l := Real.one_le_exp hlNonneg
   have hOneLeProd7 : 1 ≤ K * Real.exp l * H :=
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hK hE) hOneLeH
-  have hGOne : 1 ≤ G := by
+  have hOneLeG : 1 ≤ G := by
     have : G = 32 * (K * Real.exp l * H) := by rw [hG]; ring
     linarith
   have hframe : 16 * d * idealApproximationConstant F * house (Δ : F) ≤ G := by
-    have h3 : (d : ℝ) ^ 3 ≤ K := pow_le_pow_right₀ hBasicBound (by omega)
+    have h3 : (d : ℝ) ^ 3 ≤ K := pow_le_pow_right₀ hOneLeD (by omega)
     calc 16 * (d : ℝ) * idealApproximationConstant F * house (Δ : F) = 32 * (d : ℝ) ^ 3 * Real.exp l * house (Δ : F) := by
           rw [idealApproximationConstant]
           ring
       _ ≤ 32 * K * Real.exp l * H :=
           mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le) (le_max_right _ _)
             (house_nonneg _) (by positivity)
-  obtain ⟨adjugateTracePairing, hbf, hFrameBound4⟩ := hProb F Δ G hDiscNeZero hframe
-  have hFrameMem2 : ∀ i, HasConstantTaylorJet n (adjugateTracePairing i) := fun i => by
+  obtain ⟨frameBasis, hbf, hFrameBound4⟩ := hFrameLemma F Δ G hDeltaPowNeZero hframe
+  have hFrameMem2 : ∀ i, HasConstantTaylorJet n (frameBasis i) := fun i => by
     obtain ⟨t, ht⟩ := hFrameBound4 i
     rw [ht]
-    exact hDeltaMul4 t
+    exact hDeltaMul t
   set x := Real.log (2 * G) with hx
   have hx0 : 0 ≤ x := Real.log_nonneg (by linarith)
   set r := Nat.clog 2 (2 * d + 1) with hr
   obtain ⟨e, he⟩ := exists_embedding_option_finset (ι := Fin d ⊕ Fin k) (r := r) (by
     have h1 := Nat.le_pow_clog (by norm_num : 1 < 2) (2 * d + 1)
-    have h2 : k ≤ d := projHeight_factorial
+    have h2 : k ≤ d := hkLeD
     simp only [Fintype.card_sum, Fintype.card_fin]
     show d + k + 1 ≤ 2 ^ Nat.clog 2 (2 * d + 1)
     omega)
-  set m : Option (Fin d ⊕ Fin k) → 𝓞 F := fun o => o.elim 1 (Sum.elim adjugateTracePairing β) with hm
+  set m : Option (Fin d ⊕ Fin k) → 𝓞 F := fun o => o.elim 1 (Sum.elim frameBasis β) with hm
   have hOneMem9 : HasConstantTaylorJet n (1 : 𝓞 F) := by simpa using (hR (𝓞 F) n).1 1
-  have hZero15 : HasConstantTaylorJet n (0 : 𝓞 F) := by simpa using (hR (𝓞 F) n).1 0
+  have hZeroMem : HasConstantTaylorJet n (0 : 𝓞 F) := by simpa using (hR (𝓞 F) n).1 0
   have hMMem : ∀ o, HasConstantTaylorJet n (m o) := by
     rintro (_ | i | j)
     · exact hOneMem9
@@ -108,31 +106,31 @@ theorem integral_basis_consequence : monomialBasisReduction := by
     rintro (_ | i | j)
     · exact log_house_one9.trans_le hx0
     · exact logHouse_le_log (by linarith) (hbf.1 i)
-    · refine logHouse_le_log (by linarith) ((hBetaScaleLeH j).trans ?_)
-      have hkBound2 : (k : ℝ) ^ (Nat.clog 2 k + 2) ≤ K :=
-        (pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast projHeight_factorial) _).trans
-          (pow_le_pow_right₀ hBasicBound (by have := Nat.clog_mono_right 2 projHeight_factorial; omega))
+    · refine logHouse_le_log (by linarith) ((hBetaSpec j).trans ?_)
+      have hkPowLeK : (k : ℝ) ^ (Nat.clog 2 k + 2) ≤ K :=
+        (pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hkLeD) _).trans
+          (pow_le_pow_right₀ hOneLeD (by have := Nat.clog_mono_right 2 hkLeD; omega))
       have h1 : (k : ℝ) ^ (Nat.clog 2 k + 2) * (house (Δ : F) * Real.exp l) ≤ K * (H * Real.exp l) :=
-        mul_le_mul hkBound2 (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)
+        mul_le_mul hkPowLeK (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)
           (mul_nonneg (house_nonneg _) (Real.exp_pos _).le) (by linarith)
       have h2 : 0 ≤ K * (H * Real.exp l) := mul_nonneg (by linarith) (mul_nonneg (by linarith) (Real.exp_pos _).le)
       have h3 : 2 * G = 64 * (K * (H * Real.exp l)) := by rw [hG]; ring
       linarith
-  have hHeightLe27 : Real.log H ≤ (n : ℝ) ^ 3 * (3 * Real.log 2 + 2 * Real.log d + 2 * l) := by
+  have hLogHLe : Real.log H ≤ (n : ℝ) ^ 3 * (3 * Real.log 2 + 2 * Real.log d + 2 * l) := by
     set B : ℝ := 8 * (d : ℝ) ^ 2 * Real.exp (2 * l) with hB
     have hB1 : 1 ≤ B := by
       have : 1 ≤ (d : ℝ) ^ 2 * Real.exp (2 * l) :=
-        one_le_mul_of_one_le_of_one_le (one_le_pow₀ hBasicBound) (Real.one_le_exp (by linarith))
+        one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeD) (Real.one_le_exp (by linarith))
       linarith
-    have hDeltaAux14 : house (δ : F) ≤ B := hDeltaHeight2.trans (by
+    have hHouseDeltaLe : house (δ : F) ≤ B := hDeltaHouseLe.trans (by
       have : 0 ≤ (d : ℝ) ^ 2 * Real.exp (2 * l) := by positivity
       linarith)
-    have hDeltaBound17 : house (Δ : F) ≤ B ^ (n ^ 3) := by
+    have hHouseDeltaPowLe : house (Δ : F) ≤ B ^ (n ^ 3) := by
       have hc : ((Δ : 𝓞 F) : F) = (δ : F) ^ (n ^ 3) := by rw [hDeltaDef2]; push_cast; rfl
       rw [hc]
-      exact (NumberField.house_pow_le _ _).trans (pow_le_pow_left₀ (house_nonneg _) hDeltaAux14 _)
-    have hEntropyB : H ≤ B ^ (n ^ 3) := max_le (one_le_pow₀ hB1) hDeltaBound17
-    calc Real.log H ≤ Real.log (B ^ (n ^ 3)) := Real.log_le_log (by linarith) hEntropyB
+      exact (NumberField.house_pow_le _ _).trans (pow_le_pow_left₀ (house_nonneg _) hHouseDeltaLe _)
+    have hHLeBPow : H ≤ B ^ (n ^ 3) := max_le (one_le_pow₀ hB1) hHouseDeltaPowLe
+    calc Real.log H ≤ Real.log (B ^ (n ^ 3)) := Real.log_le_log (by linarith) hHLeBPow
       _ = (n : ℝ) ^ 3 * (3 * Real.log 2 + 2 * Real.log d + 2 * l) := by
         rw [Real.log_pow, hB, Real.log_mul (by positivity) (by positivity),
           Real.log_mul (by norm_num) (by positivity), Real.log_pow, Real.log_exp,
@@ -147,41 +145,41 @@ theorem integral_basis_consequence : monomialBasisReduction := by
       rw [e.injective.extend_apply]
       exact hMMem o
     · rw [Function.extend_apply' _ _ _ h]
-      exact hZero15
+      exact hZeroMem
   · by_cases h : ∃ o, e o = I
     · obtain ⟨o, rfl⟩ := h
       rw [e.injective.extend_apply]
       exact hLogHouseM o
     · rw [Function.extend_apply' _ _ _ h, Pi.zero_apply, log_house_zero3]
       exact hx0
-  · have := log_scaled_height_le (d := d) hd hn hLowerBound hOneLeH hHeightLe27
+  · have := log_scaled_height_le (d := d) hd hn hlNonneg hOneLeH hLogHLe
     simpa [taylorJetHeightBound] using this
   · intro y z hy hyz hxz
     have hpos : 0 ≤ Real.exp (z + degreeLogConstant F - x) := (Real.exp_pos _).le
     by_cases hy0 : y = 0
     · subst hy0
       refine ⟨0, by simp, fun _ => rfl, fun I => by simpa using hpos⟩
-    obtain ⟨a, ha, hDiff3⟩ := exists_int_combination_house_approx hGOne hbf (y : F)
-    set rem : 𝓞 F := y - ∑ i, (a i : 𝓞 F) * adjugateTracePairing i with hCoeffEq24
-    have hRemEq : ((rem : 𝓞 F) : F) = (y : F) - ∑ i, (a i : F) * (adjugateTracePairing i : F) := by
+    obtain ⟨a, ha, hApprox⟩ := exists_int_combination_house_approx hOneLeG hbf (y : F)
+    set rem : 𝓞 F := y - ∑ i, (a i : 𝓞 F) * frameBasis i with hCoeffEq24
+    have hRemEq : ((rem : 𝓞 F) : F) = (y : F) - ∑ i, (a i : F) * (frameBasis i : F) := by
       rw [hCoeffEq24]
       push_cast
       rfl
     have hRemMem : HasConstantTaylorJet n rem := by
       have hyL : y ∈ constantJetSubmodule hR n := hy
-      have hs : ∑ i, (a i : 𝓞 F) * adjugateTracePairing i ∈ constantJetSubmodule hR n :=
+      have hs : ∑ i, (a i : 𝓞 F) * frameBasis i ∈ constantJetSubmodule hR n :=
         Submodule.sum_mem _ fun i _ => by
           rw [← zsmul_eq_mul]
-          exact Submodule.smul_mem _ _ (show adjugateTracePairing i ∈ constantJetSubmodule hR n from hFrameMem2 i)
+          exact Submodule.smul_mem _ _ (show frameBasis i ∈ constantJetSubmodule hR n from hFrameMem2 i)
       exact (constantJetSubmodule hR n).sub_mem hyL hs
-    have hRemHouse : house ((rem : 𝓞 F) : F) ≤ 2 * d * G := hRemEq ▸ hDiff3
-    obtain ⟨c', hc', hCoeffNorm⟩ := hBetaLe2 rem hRemMem
+    have hRemHouse : house ((rem : 𝓞 F) : F) ≤ 2 * d * G := hRemEq ▸ hApprox
+    obtain ⟨c', hc', hRemEq2⟩ := hDecomp rem hRemMem
     set cc : Option (Fin d ⊕ Fin k) → ℤ := fun o => o.elim 0 (Sum.elim a c') with hcc
     refine ⟨Function.extend e cc 0, ?_, fun h => absurd h hy0, fun I => ?_⟩
     · rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.map e)), Finset.sum_map,
         Fintype.sum_option, Fintype.sum_sum_type]
       · simp only [e.injective.extend_apply]
-        change y = ((0 : ℤ) : 𝓞 F) * 1 + (∑ i, (a i : 𝓞 F) * adjugateTracePairing i + ∑ j, (c' j : 𝓞 F) * β j)
+        change y = ((0 : ℤ) : 𝓞 F) * 1 + (∑ i, (a i : 𝓞 F) * frameBasis i + ∑ j, (c' j : 𝓞 F) * β j)
         rw [← hc', hCoeffEq24]
         ring
       · intro I _ hI
@@ -193,10 +191,10 @@ theorem integral_basis_consequence : monomialBasisReduction := by
         rcases o with _ | i | j
         · simpa [hcc] using hpos
         · show |(a i : ℝ)| ≤ Real.exp (z + 100 * (1 + Real.log d) ^ 2 - Real.log (2 * G))
-          exact (ha i).trans (approx_coeff_bound_le_exp hd hGOne hxz
+          exact (ha i).trans (approx_coeff_bound_le_exp hd hOneLeG hxz
             ((house_le_exp_log_house y).trans (Real.exp_le_exp.2 hyz)))
         · show |(c' j : ℝ)| ≤ Real.exp (z + 100 * (1 + Real.log d) ^ 2 - Real.log (2 * G))
-          exact (hCoeffNorm j).trans (reduced_coeff_factor_le_exp hd projHeight_factorial hGOne hxz (house_nonneg _) hRemHouse)
+          exact (hRemEq2 j).trans (reduced_coeff_factor_le_exp hd hkLeD hOneLeG hxz (house_nonneg _) hRemHouse)
       · rw [Function.extend_apply' _ _ _ h]
         simpa using hpos
 

@@ -36,9 +36,9 @@ private theorem rec_degree_bound_le : ∀ q m, 0 < m → recursiveDegreeBound2 q
   | 0, _, _ => by simp [recursiveDegreeBound2]
   | q + 1, m, hm => by
     have ih := rec_degree_bound_le q (m ^ 2) (pow_pos hm 2)
-    have hPowBound8 : (m ^ 2) ^ 2 ^ q = m ^ 2 ^ (q + 1) := by rw [← pow_mul, pow_succ, mul_comm]
+    have hSquarePowEqSucc : (m ^ 2) ^ 2 ^ q = m ^ 2 ^ (q + 1) := by rw [← pow_mul, pow_succ, mul_comm]
     have hle : m ≤ m ^ 2 ^ (q + 1) := Nat.le_self_pow (pow_ne_zero _ two_ne_zero) m
-    rw [hPowBound8] at ih
+    rw [hSquarePowEqSucc] at ih
     simp only [recursiveDegreeBound2]
     rw [add_mul, one_mul]
     omega

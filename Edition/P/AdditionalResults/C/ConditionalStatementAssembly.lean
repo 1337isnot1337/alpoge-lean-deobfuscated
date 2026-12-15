@@ -13,12 +13,12 @@ open CategoryTheory AlgebraicGeometry MonObj NumberField MvPolynomial Arithmetic
   AbelianSetting2.AbelianHeightBoundTransfer AbelianSetting2.AbelianFiniteCosetTransfer
 
 theorem abelian_finite_coset_transfer : AbelianFiniteCosetTransfer := by
-  intro semiabelian_log_form_presentation zero_add_shift_eq_mixed_add_zero K _ G X hX Γ hΓ
-  obtain ⟨r, n, c, ρ, ω, H, e, hρ, span, closed, -, -, hEstimate⟩ := semiabelian_log_form_presentation K G
-  obtain ⟨n', σ, hSigmaHalf, hσ⟩ := hEstimate X hX
+  intro hLogForm hZeroAddShift K _ G X hX Γ hΓ
+  obtain ⟨r, n, c, ρ, ω, H, e, hρ, span, closed, -, -, hEstimate⟩ := hLogForm K G
+  obtain ⟨n', σ, hEmbed, hσ⟩ := hEstimate X hX
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
-  obtain ⟨s, hs⟩ := zero_add_shift_eq_mixed_add_zero K r (Fin n) (Fin n') ρ hρ ω H span closed trivial Algebraic2
-    (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
+  obtain ⟨s, hs⟩ := hZeroAddShift K r (Fin n) (Fin n') ρ hρ ω H span closed trivial Algebraic2
+    (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hEmbed i).imp fun _ h => h.map _)
     (Γ.toAddSubgroup.map e.toAddMonoidHom) (fg_map_to_add_subgroup e hΓ)
   classical
   refine ⟨s.image fun a => ((e.symm a.1).toMul, comapAdditiveEquiv e a.2), fun P => ?_⟩

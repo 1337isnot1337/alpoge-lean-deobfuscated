@@ -16,10 +16,10 @@ private theorem pow_mul_factorial_le_progProd_succ {n : ℕ} (d : ℕ) (hn : 0 <
   | 0 => by simp [progressionProduct]; omega
   | k + 1 => by
     have ih := pow_mul_factorial_le_progProd_succ d hn k
-    have hStep17 : (k + 1) * d ≤ n + (k + 1) * d := Nat.le_add_left _ _
+    have hLeAdd : (k + 1) * d ≤ n + (k + 1) * d := Nat.le_add_left _ _
     calc d ^ (k + 1) * Nat.factorial (k + 1) = (d ^ k * Nat.factorial k) * ((k + 1) * d) := by
           rw [pow_succ, Nat.factorial_succ]; ring
-      _ ≤ progressionProduct n d (k + 1) * (n + (k + 1) * d) := Nat.mul_le_mul ih hStep17
+      _ ≤ progressionProduct n d (k + 1) * (n + (k + 1) * d) := Nat.mul_le_mul ih hLeAdd
       _ = progressionProduct n d (k + 1 + 1) := by
           rw [progressionProduct, progressionProduct, Finset.prod_range_succ _ (k + 1)]
 
@@ -42,7 +42,7 @@ theorem pow_mul_factorial_le_progProd {n : ℕ} (d k : ℕ) (hn : 0 < n) :
   | zero => simp [progressionProduct]
   | succ k => simpa using pow_mul_factorial_le_progProd_succ d hn k
 
-theorem factorial_mul_centralBinom_le_progProd {n k : ℕ} (hUpper13 : k < n) :
+theorem factorial_mul_centralBinom_le_progProd {n k : ℕ} (hkLtN2 : k < n) :
     Nat.factorial k * Nat.centralBinom k ≤ progressionProduct n 1 k := by
   rw [factorial_mul_centralBinom_eq_prod, progressionProduct]
   exact Finset.prod_le_prod fun i _ => by omega

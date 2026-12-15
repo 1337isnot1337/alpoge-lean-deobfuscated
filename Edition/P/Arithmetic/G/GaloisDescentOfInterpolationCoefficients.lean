@@ -22,7 +22,7 @@ theorem galois_equivariant_interpolation : GaloisEquivariantInterpolation := by
   intro L _ _ _ ι _ Φ y hy
   classical
   have hinj : Set.InjOn Φ.ρ (Finset.univ : Finset ι) := fun a _ b _ h => Φ.inj h
-  obtain ⟨p, hdeg, heval⟩ : ∃ p : L[X], p.degree < (Finset.univ : Finset ι).card ∧
+  obtain ⟨p, hpDegree, heval⟩ : ∃ p : L[X], p.degree < (Finset.univ : Finset ι).card ∧
       ∀ i, p.eval (Φ.ρ i) = y i := by
     refine ⟨Lagrange.interpolate Finset.univ Φ.ρ y, ?_, fun i => ?_⟩
     · exact Lagrange.degree_interpolate_lt y hinj
@@ -30,7 +30,7 @@ theorem galois_equivariant_interpolation : GaloisEquivariantInterpolation := by
   have hfix : ∀ γ : L ≃ₐ[ℚ] L, p.map (γ : L →+* L) = p := by
     intro γ
     refine Polynomial.eq_of_degrees_lt_of_eval_index_eq Finset.univ hinj
-      (degree_map_le.trans_lt hdeg) hdeg fun j _ => ?_
+      (degree_map_le.trans_lt hpDegree) hpDegree fun j _ => ?_
     obtain ⟨i, hi⟩ := Φ.diagonal_equalizer_stable γ.symm j
     have hj : γ (Φ.ρ i) = Φ.ρ j := by rw [← hi]; exact γ.apply_symm_apply _
     calc (p.map (γ : L →+* L)).eval (Φ.ρ j) = (p.map (γ : L →+* L)).eval (γ (Φ.ρ i)) := by rw [hj]
@@ -43,10 +43,10 @@ theorem galois_equivariant_interpolation : GaloisEquivariantInterpolation := by
       have := congrArg (fun f : L[X] => f.coeff k) (hfix γ)
       simpa [coeff_map] using this
   obtain ⟨a, ha⟩ := (mem_lifts p).mp hl
-  have hDep2 : a.degree = p.degree := by
+  have hDegEq : a.degree = p.degree := by
     rw [← ha, degree_map_eq_of_injective (algebraMap ℚ L).injective]
   refine ⟨a, ?_, fun i => ?_⟩
-  · rw [hDep2]; simpa using hdeg
+  · rw [hDegEq]; simpa using hpDegree
   · rw [aeval_def, ← eval_map, ha, heval i]
 
 end ArithmeticCore.UniformSelection.Loc

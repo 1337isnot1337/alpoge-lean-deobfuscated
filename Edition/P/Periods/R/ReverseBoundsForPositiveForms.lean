@@ -42,7 +42,7 @@ open scoped MatrixOrder in
 theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix κ κ ℤ} {k H t : ℕ} (hE : IsPolarizationForm j E k)
     (k₀ : k ≠ 0) (h₁ : (jᵀ * E₁.map ((↑) : ℤ → ℝ)).PosDef) (h : (jᵀ * (H • E - E₁).map ((↑) : ℤ → ℝ)).PosSemidef)
     (ht : Fintype.card κ ≤ t) : (jᵀ * ((k * (k * H + 1) ^ t) • E₁ - E).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  obtain ⟨E', hEPrime⟩ := hE.exponent
+  obtain ⟨E', hExpEq⟩ := hE.exponent
   obtain ⟨U, hU, e⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hE.positive.isStrictlyPositive
   have cast (a : ℕ) (X Y : Matrix κ κ ℤ) : jᵀ * (a • X - Y).map ((↑) : ℤ → ℝ) =
       (a : ℝ) • (jᵀ * X.map (↑)) - jᵀ * Y.map (↑) := by
@@ -54,7 +54,7 @@ theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix
   rw [cast] at h ⊢
   have k₁ : (0 : ℝ) < k := Nat.cast_pos.2 k₀.bot_lt
   have d : (k : ℝ) ^ Fintype.card κ * (jᵀ * E₁.map ((↑) : ℤ → ℝ)).det = (E' * E₁).det * (jᵀ * E.map ((↑) : ℤ → ℝ)).det := by
-    have := congrArg (fun X => ((X.det : ℤ) : ℝ)) hEPrime
+    have := congrArg (fun X => ((X.det : ℤ) : ℝ)) hExpEq
     simp only [det_mul, det_smul, det_one, Int.cast_mul, mul_one, Int.cast_pow, Int.cast_natCast,
       ← Nat.cast_smul_eq_nsmul ℤ, ← Int.cast_det] at this ⊢
     rw [← this]

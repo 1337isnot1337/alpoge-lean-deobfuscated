@@ -29,8 +29,7 @@ theorem eval_combination_eq_sum_values (ω : importedLogForms ρ) {E C L : Type}
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => ?_
   rw [Algebra.smul_def, Algebra.smul_def, IsScalarTower.algebraMap_apply E C L, mul_assoc]
 
-theorem value_map_of_compatible_derivations (ω : importedLogForms ρ) {C L : Type} [Field C] [Field L] [Algebra k C]
-    [Algebra k L] [Algebra C L]
+theorem value_map_of_compatible_derivations (ω : importedLogForms ρ) {C L : Type} [Field C] [Field L] [Algebra k C] [Algebra k L] [Algebra C L]
     [IsScalarTower k C L] (a : Fin ω.g) (o : Fin (r + 1)) (y : Fin (r + 1) → C) (D' : C → C) (D : L → L)
     (h : ∀ f, D (algebraMap C L f) = algebraMap C L (D' f)) :
     ω.value2 a o (fun l => algebraMap C L (y l)) D = algebraMap C L (ω.value2 a o y D') := by
@@ -42,12 +41,12 @@ theorem value_map_of_compatible_derivations (ω : importedLogForms ρ) {C L : Ty
 end FormCombinationDescent
 
 theorem log_form_combination_descent : FormCombinationDescent := by
-  intro k _ _ r ι ρ hρ ω G hω E C K _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC p lam hLamBound
+  intro k _ _ r ι ρ hρ ω G hω E C K _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC p lam hLam
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   haveI : IsScalarTower k C K := IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply k E K, IsScalarTower.algebraMap_apply E C K,
       ← IsScalarTower.algebraMap_apply k E C]
-  obtain ⟨m, y, t, ht⟩ := FormCombinationDescent.exists_constant_field_representation ω hω hξ hK hC lam hLamBound
+  obtain ⟨m, y, t, ht⟩ := FormCombinationDescent.exists_constant_field_representation ω hω hξ hK hC lam hLam
   let q : Fin p → Fin (r + 1) → MvPolynomial (Fin (r + 1)) C := fun i l =>
     ∑ a, algebraMap E C (lam i a) • map (algebraMap k C) (ω.c a o l)
   obtain ⟨C₁, _, _, _, x, hxs, hxD⟩ := FormCombinationDescent.exists_descent_of_form_combinations hK q y t fun D i => by
@@ -60,31 +59,30 @@ theorem log_form_combination_descent : FormCombinationDescent := by
       simpa [sub_eq_zero] using this
     · have := hxs (map (algebraMap k C) (ρ i)) (by rw [aeval_map_algebraMap]; exact hξ.2.2 i)
       rwa [aeval_map_algebraMap] at this
-  obtain ⟨s, o', coordFunction, hs, hy, hVal2⟩ := FormCombinationDescent.exists_descended_point (C := C) hρ G hx
-  refine ⟨s.card, o', coordFunction, hs, hy, fun D D' hDLeftInv i => ?_⟩
+  obtain ⟨s, o', coordFun, hs, hy, hDerivEq⟩ := FormCombinationDescent.exists_descended_point (C := C) hρ G hx
+  refine ⟨s.card, o', coordFun, hs, hy, fun D D' hDExt i => ?_⟩
   haveI : IsScalarTower k E (AlgebraicClosure C) := IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply k C (AlgebraicClosure C), IsScalarTower.algebraMap_apply E C (AlgebraicClosure C),
       ← IsScalarTower.algebraMap_apply k E C]
-  obtain ⟨Datum2, hDNe⟩ := FieldDerivations.exists_derivation_extension (E := E) (C := C) (K := (AlgebraicClosure C)) D'
-  have h1 : algebraMap C (AlgebraicClosure C) (∑ a, lam i a • ω.value2 a o' coordFunction D') =
-      ∑ a, lam i a • ω.value2 a o' (fun l => algebraMap C (AlgebraicClosure C) (coordFunction l)) Datum2 := by
+  obtain ⟨extDeriv, hExtDeriv⟩ := FieldDerivations.exists_derivation_extension (E := E) (C := C) (K := (AlgebraicClosure C)) D'
+  have h1 : algebraMap C (AlgebraicClosure C) (∑ a, lam i a • ω.value2 a o' coordFun D') =
+      ∑ a, lam i a • ω.value2 a o' (fun l => algebraMap C (AlgebraicClosure C) (coordFun l)) extDeriv := by
     simp only [map_sum, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply E C (AlgebraicClosure C),
-      FormCombinationDescent.value_map_of_compatible_derivations ω _ o' coordFunction D' Datum2 hDNe]
-  have h2 : ∀ σ : C₁ →ₐ[C] (AlgebraicClosure C), ∑ a, lam i a • ω.value2 a o (fun l => σ (x l)) Datum2 =
-      ∑ j, algebraMap C (AlgebraicClosure C) (t i j) * Datum2 (algebraMap C (AlgebraicClosure C) (y j)) := fun σ => by
-    rw [← FormCombinationDescent.eval_combination_eq_sum_values (C := C) ω lam o (fun l => σ (x l)) Datum2 i,
-        ← hxD (AlgebraicClosure C) σ Datum2 i]
+      FormCombinationDescent.value_map_of_compatible_derivations ω _ o' coordFun D' extDeriv hExtDeriv]
+  have h2 : ∀ σ : C₁ →ₐ[C] (AlgebraicClosure C), ∑ a, lam i a • ω.value2 a o (fun l => σ (x l)) extDeriv =
+      ∑ j, algebraMap C (AlgebraicClosure C) (t i j) * extDeriv (algebraMap C (AlgebraicClosure C) (y j)) := fun σ => by
+    rw [← FormCombinationDescent.eval_combination_eq_sum_values (C := C) ω lam o (fun l => σ (x l)) extDeriv i, ← hxD (AlgebraicClosure C) σ extDeriv i]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [comp_aeval_apply]
-  have h3 : ∑ a, lam i a • ω.value2 a o' coordFunction D' = s.card • ∑ j, t i j * D' (y j) := by
+  have h3 : ∑ a, lam i a • ω.value2 a o' coordFun D' = s.card • ∑ j, t i j * D' (y j) := by
     apply (algebraMap C (AlgebraicClosure C)).injective
     rw [h1, map_nsmul]
-    have hWitness := fun a => hVal2 (Datum2.restrictScalars k) a
-    simp only [Derivation.coe_restrictScalars] at hWitness
-    simp only [hWitness, Finset.smul_sum]
+    have hRestrictEq := fun a => hDerivEq (extDeriv.restrictScalars k) a
+    simp only [Derivation.coe_restrictScalars] at hRestrictEq
+    simp only [hRestrictEq, Finset.smul_sum]
     rw [Finset.sum_comm]
-    simp only [← Finset.smul_sum, h2, Finset.sum_const, map_sum, map_mul, hDNe]
+    simp only [← Finset.smul_sum, h2, Finset.sum_const, map_sum, map_mul, hExtDeriv]
   rw [h3, map_nsmul, ht D i]
-  simp only [map_sum, map_mul, hDLeftInv]
+  simp only [map_sum, map_mul, hDExt]
 
 end ArithmeticResults.LogCotangent2

@@ -15,8 +15,7 @@ noncomputable section
 namespace ArithmeticResults.EllipticTorsionTheory
 open MvPowerSeries IsLocalRing Finsupp
 
-def derivativeIdeal2 (F : BivariatePowerSeries ℂ) (n : ℕ) : Ideal (BivariatePowerSeries ℂ) :=
-    Ideal.span {y | ∃ μ : Fin 2 →₀ ℕ, μ 0 + μ 1 ≤ n ∧ y = mixedPartial μ F}
+def derivativeIdeal2 (F : BivariatePowerSeries ℂ) (n : ℕ) : Ideal (BivariatePowerSeries ℂ) := Ideal.span {y | ∃ μ : Fin 2 →₀ ℕ, μ 0 + μ 1 ≤ n ∧ y = mixedPartial μ F}
 
 variable {F : BivariatePowerSeries ℂ}
 
@@ -27,8 +26,7 @@ theorem sum_coords_add_single_one (μ : Fin 2 →₀ ℕ) (i : Fin 2) :
     (μ + single i 1 : Fin 2 →₀ ℕ) 0 + (μ + single i 1 : Fin 2 →₀ ℕ) 1 = μ 0 + μ 1 + 1 := by
   rw [← degree_eq_add, ← degree_eq_add, map_add, degree_single]
 
-theorem pderiv_mem_derivative_ideal_succ {n : ℕ} (i : Fin 2) {b : BivariatePowerSeries ℂ} (hb :
-    b ∈ derivativeIdeal2 F n) : pderiv i b ∈ derivativeIdeal2 F (n + 1) :=
+theorem pderiv_mem_derivative_ideal_succ {n : ℕ} (i : Fin 2) {b : BivariatePowerSeries ℂ} (hb : b ∈ derivativeIdeal2 F n) : pderiv i b ∈ derivativeIdeal2 F (n + 1) :=
   (pderiv_satisfies_leibniz i).map_mem_of_mem_span3 (derivative_ideal_monotone n.le_succ) (fun _ ⟨μ, hμ, e⟩ => Ideal.subset_span
     ⟨μ + single i 1, by rw [sum_coords_add_single_one]; omega, by rw [e, mixed_partial_add_single]; rfl⟩) hb
 
@@ -108,8 +106,7 @@ theorem map_coeff_constant (D : K →+ ℂ) (a : K) : mapCoefficients5 D (C a) =
   ext μ
   rw [coeff_mapCoefficients2, coeff_C, coeff_C, apply_ite D, map_zero]
 
-theorem exists_maximal_ideal_pow_le_of_tangent_sep (s : Set (BivariatePowerSeries ℂ)) (h : ∀ v : Fin 2 →
-    ℂ, v ≠ 0 → ∃ y ∈ (Ideal.span (map (algebraMap ℂ K) '' s)).radical,
+theorem exists_maximal_ideal_pow_le_of_tangent_sep (s : Set (BivariatePowerSeries ℂ)) (h : ∀ v : Fin 2 → ℂ, v ≠ 0 → ∃ y ∈ (Ideal.span (map (algebraMap ℂ K) '' s)).radical,
     constantCoeff y = 0 ∧ ∑ i, v i • coeff (single i 1) y ≠ 0) : ∃ M : ℕ, maximalIdeal (BivariatePowerSeries ℂ) ^ M ≤ Ideal.span s := by
   obtain ⟨J, hIndexJ⟩ : ∃ J, J = Ideal.span (map (algebraMap ℂ K) '' s) := ⟨_, rfl⟩
   rw [← hIndexJ] at h
@@ -126,8 +123,7 @@ theorem exists_maximal_ideal_pow_le_of_tangent_sep (s : Set (BivariatePowerSerie
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Algebra.smul_def, map_neg, hc, map_one]
       ring
     · obtain ⟨D, D₁, D₂, D₃⟩ := exists_derivation_ne_zero_of_not_mem_range (not_exists.1 ht)
-      refine ⟨mapCoefficients5 D y, D₁.mapCoefficients5.map_mem_radical (fun n => ?_) (fun a ha => ?_) y₁,
-          (congrArg D y₂).trans D.map_zero, ?_⟩
+      refine ⟨mapCoefficients5 D y, D₁.mapCoefficients5.map_mem_radical (fun n => ?_) (fun a ha => ?_) y₁, (congrArg D y₂).trans D.map_zero, ?_⟩
       · simpa using (Ne.isUnit (Nat.cast_ne_zero.2 n.succ_ne_zero : ((n + 1 : ℕ) : ℂ) ≠ 0)).map (algebraMap ℂ (BivariatePowerSeries K))
       · subst hIndexJ
         refine D₁.mapCoefficients5.map_mem_of_mem_span3 le_rfl ?_ ha
@@ -173,29 +169,26 @@ theorem formal_dichotomy_of_order : FormalDichotomyFromOrder := by
   intro _ Γ κ _ F T U g f h₀ h hU hF
   obtain ⟨n, q, hq, le⟩ := exists_minimal_prime_containing_later_ideal h₀ h
   have := hq.1.1
-  refine or_iff_not_imp_left.2 fun hWitness γ => exists_maximal_ideal_pow_le_of_tangent_sep (K := q.ResidueField) _ fun v v0 => ?_
+  refine or_iff_not_imp_left.2 fun hNotLeft γ => exists_maximal_ideal_pow_le_of_tangent_sep (K := q.ResidueField) _ fun v v0 => ?_
   obtain ⟨b, hb, hb'⟩ : ∃ b ∈ q, directionalDeriv3 v b ∉ q := by
     by_contra hn
-    refine hWitness ⟨v, v0, fun μ k hμ => by_contra fun e => this.ne_top (q.eq_top_of_isUnit_mem ?_
+    refine hNotLeft ⟨v, v0, fun μ k hμ => by_contra fun e => this.ne_top (q.eq_top_of_isUnit_mem ?_
       (isUnit_iff_constantCoeff.2 (Ne.isUnit e)))⟩
     exact Set.MapsTo.iterate (s := q) (fun b hb => by_contra fun h => hn ⟨b, hb, h⟩) k
       (le (Ideal.subset_span ⟨μ, by omega, rfl⟩))
-  clear hWitness h h₀ v0
+  clear hNotLeft h h₀ v0
   let φ := algebraMap (BivariatePowerSeries ℂ) q.ResidueField
   have ker : ∀ {a}, φ a = 0 ↔ a ∈ q := Ideal.algebraMap_residueField_eq_zero
-  have lin : ∀ (c : ℂ) a, φ (c • a) = c • φ a := fun c a =>
-      (IsScalarTower.toAlgHom ℂ (BivariatePowerSeries ℂ) q.ResidueField).toLinearMap.map_smul c a
+  have lin : ∀ (c : ℂ) a, φ (c • a) = c • φ a := fun c a => (IsScalarTower.toAlgHom ℂ (BivariatePowerSeries ℂ) q.ResidueField).toLinearMap.map_smul c a
   let comb := fun γ (g' : κ → BivariatePowerSeries ℂ) => ∑ i, C (g' i) * map C (f γ i)
   let good := fun k (g' : κ → BivariatePowerSeries ℂ) => ∀ γ, comb γ g' ∈ (derivativeIdeal2 F k).map shiftRingHom
   have hDerivComb : ∀ i γ g', mapCoefficients5 (pderivAddHom i) (comb γ g') = comb γ fun j => pderiv i (g' j) := fun i γ g' => by
     refine MvPowerSeries.ext fun μ => ?_
-    simp only [comb, coeff_mapCoefficients2, map_sum, coeff_C_mul, coeff_map, pderivAddHom_apply, pderiv_mul2,
-        pderiv_C, mul_zero, zero_add]
+    simp only [comb, coeff_mapCoefficients2, map_sum, coeff_C_mul, coeff_map, pderivAddHom_apply, pderiv_mul2, pderiv_C, mul_zero, zero_add]
   have up : ∀ {k k' g'}, k ≤ k' → good k g' → good k' g' := fun h hg γ => Ideal.map_mono (derivative_ideal_monotone h) (hg γ)
   have hGoodDeriv : ∀ i {k g'}, good k g' → good (k + 1) fun j => pderiv i (g' j) := fun i k g' hg γ => by
     rw [← hDerivComb]
-    refine (pderiv_satisfies_leibniz i).mapCoefficients5.map_mem_of_mem_span3 (Ideal.map_mono
-        (derivative_ideal_monotone k.le_succ)) ?_ (hg γ)
+    refine (pderiv_satisfies_leibniz i).mapCoefficients5.map_mem_of_mem_span3 (Ideal.map_mono (derivative_ideal_monotone k.le_succ)) ?_ (hg γ)
     rintro _ ⟨a, ha, rfl⟩
     exact (map_pderiv_shift_eq_shift_pderiv i a).symm ▸ Ideal.mem_map_of_mem shiftRingHom (pderiv_mem_derivative_ideal_succ i ha)
   have gen : ∀ μ : Fin 2 →₀ ℕ, shift (mixedPartial μ F) ∈ Ideal.span (comb γ '' {g' | good (μ 0 + μ 1) g'}) := by
@@ -204,8 +197,7 @@ theorem formal_dichotomy_of_order : FormalDichotomyFromOrder := by
     · exact (show comb γ' g = _ from (hF γ').symm) ▸ Ideal.mul_mem_right _ _
         (Ideal.mem_map_of_mem shiftRingHom (Ideal.subset_span ⟨0, le_rfl, rfl⟩))
     · rw [mixed_partial_add_single, sum_coords_add_single_one, ← map_pderiv_shift_eq_shift_pderiv]
-      refine (pderiv_satisfies_leibniz i).mapCoefficients5.map_mem_of_mem_span3 (Ideal.span_mono (Set.image_mono fun _ =>
-          up (Nat.le_succ _))) ?_ ih
+      refine (pderiv_satisfies_leibniz i).mapCoefficients5.map_mem_of_mem_span3 (Ideal.span_mono (Set.image_mono fun _ => up (Nat.le_succ _))) ?_ ih
       rintro _ ⟨g', hg, rfl⟩
       exact Ideal.subset_span ⟨_, hGoodDeriv i hg, (hDerivComb i γ g').symm⟩
   have ord : ∀ y ∈ (derivativeIdeal2 F n).map shiftRingHom, (T : ℕ∞) ≤ (map φ y).order := fun y hy => by
@@ -215,7 +207,7 @@ theorem formal_dichotomy_of_order : FormalDichotomyFromOrder := by
         rw [coeff_shift_eq_inv_factorial_smul]
         exact Submodule.smul_of_tower_mem _ _ (le (derivative_ideal_monotone (by omega) (mixed_partial_mem_derivative_ideal ha μ)))))
     exact le_order_iff_mem_span_vars_pow.2 (this hy)
-  have commutant_bound_of_pow_sub : ∀ γ g', map φ (comb γ g') = ∑ i, C (φ (g' i)) * map (algebraMap ℂ _) (f γ i) := fun γ g' => by
+  have hMapComb : ∀ γ g', map φ (comb γ g') = ∑ i, C (φ (g' i)) * map (algebraMap ℂ _) (f γ i) := fun γ g' => by
     simp only [comb, map_sum, map_mul, map_C]
     rfl
   obtain ⟨J, hIndexJ⟩ : ∃ J, J = Ideal.span (map (algebraMap ℂ q.ResidueField) ''
@@ -227,24 +219,22 @@ theorem formal_dichotomy_of_order : FormalDichotomyFromOrder := by
       conv_lhs => rw [← β.linearCombination_repr (φ (g' i)), linearCombination_apply, sum_of_support_subset _
         (Finset.subset_biUnion_of_mem (fun i => (β.repr (φ (g' i))).support) (Finset.mem_univ i)) _ (by simp)]
       exact Finset.sum_congr rfl fun j _ => (Algebra.smul_def _ _).trans (mul_comm _ _)
-    rw [commutant_bound_of_pow_sub, Finset.sum_congr rfl fun i _ => by rw [e i, map_sum, Finset.sum_mul], Finset.sum_comm]
+    rw [hMapComb, Finset.sum_congr rfl fun i _ => by rw [e i, map_sum, Finset.sum_mul], Finset.sum_comm]
     refine Ideal.sum_mem _ fun j _ => ?_
     simp only [map_mul, mul_assoc, ← Finset.mul_sum]
     refine hIndexJ ▸ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨_, ⟨fun i => β.coord j (φ (g' i)), fun γ' => ?_, rfl⟩, ?_⟩)
-    · refine le_order_iff_low_coeff_zero.2 fun μ hμ => Eq.trans ?_ ((congrArg (β.coord j)
-        (le_order_iff_low_coeff_zero.1 (ord _ (hg γ')) μ hμ)).trans (map_zero _))
-      rw [commutant_bound_of_pow_sub, map_sum, map_sum, map_sum]
+    · refine le_order_iff_low_coeff_zero.2 fun μ hμ => Eq.trans ?_ ((congrArg (β.coord j) (le_order_iff_low_coeff_zero.1 (ord _ (hg γ')) μ hμ)).trans (map_zero _))
+      rw [hMapComb, map_sum, map_sum, map_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [map_smul, coeff_C_mul, coeff_map, mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
     · simp only [map_sum, smul_eq_C_mul, map_mul, map_C]
   let E := (map φ).comp shiftRingHom
-  have hCastNonneg2 : ∀ a, constantCoeff (E a) = φ a := fun a => congrArg φ (constant_coeff_shift a)
+  have hConstCoeff : ∀ a, constantCoeff (E a) = φ a := fun a => congrArg φ (constant_coeff_shift a)
   have hSpanLeComap : derivativeIdeal2 F n ≤ J.comap E := Ideal.span_le.2 fun _ ⟨μ, hμ, e⟩ => e ▸
     (Ideal.span_le.2 (by rintro _ ⟨g', hg, rfl⟩; exact mem g' (up hμ hg)) : _ ≤ J.comap (map φ)) (gen μ)
   obtain ⟨e, he, k, hk⟩ := exists_mul_pow_mem_of_mem_minimal_prime hq hb
-  refine ⟨E b, ⟨k, hIndexJ ▸ (J.unit_mul_mem_iff_mem (isUnit_iff_constantCoeff.2 (Ne.isUnit ((hCastNonneg2 e).trans_ne
-      (ker.not.2 he))))).1
-    (by rw [← map_pow, ← map_mul]; exact hSpanLeComap hk)⟩, (hCastNonneg2 b).trans (ker.2 hb), fun h => hb' (ker.1 (Eq.trans ?_ h))⟩
+  refine ⟨E b, ⟨k, hIndexJ ▸ (J.unit_mul_mem_iff_mem (isUnit_iff_constantCoeff.2 (Ne.isUnit ((hConstCoeff e).trans_ne (ker.not.2 he))))).1
+    (by rw [← map_pow, ← map_mul]; exact hSpanLeComap hk)⟩, (hConstCoeff b).trans (ker.2 hb), fun h => hb' (ker.1 (Eq.trans ?_ h))⟩
   rw [directionalDeriv3, map_sum]
   refine Finset.sum_congr rfl fun i _ => (lin _ _).trans
     (congrArg (v i • φ ·) (show pderiv i b = coeff (single i 1) (shift b) from ?_))

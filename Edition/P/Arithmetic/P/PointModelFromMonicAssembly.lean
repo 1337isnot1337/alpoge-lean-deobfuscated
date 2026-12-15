@@ -10,8 +10,8 @@ import P.Vojta.M.MultivariatePolynomialSizeBounds
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
+open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Lifts3 ArithmeticCore.V.FrameSpecialization
   ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst RegularSystemExtension)
 open ArithmeticCore.V.HeightBounds3 (InvMemOfValNeZero)
@@ -367,14 +367,14 @@ theorem eval_element_relation {γ ι : Type} {s N : ℕ} (c : γ → F) (x : ι 
     (hD : evalParamsVars c (x ∘ e) dl ≠ 0)
     (hWitness : evalParamsVars c (x ∘ e) dl * v = evalCoeffPoly c (x ∘ e) (evalParamsVars c x θ) el) :
     QuotOfSize2 ((N + 1) ^ 2) (Sum.elim c x) v := by
-  have hRename : ∀ P : MvPolynomial (γ ⊕ Fin s) ℤ,
+  have hEvalRename2 : ∀ P : MvPolynomial (γ ⊕ Fin s) ℤ,
       aeval (Sum.elim c x) (rename (Sum.map id e) P) = evalParamsVars c (x ∘ e) P := by
     intro P
     rw [aeval_rename, eval_params_vars_eq_aeval5, Sum.elim_comp_map]
     rfl
   have hcomp : (aeval (Sum.elim c x)).toRingHom.comp (rename (Sum.map id e)).toRingHom =
       evalParamsVars c (x ∘ e) :=
-    RingHom.ext fun P => by simpa using hRename P
+    RingHom.ext fun P => by simpa using hEvalRename2 P
   have hIndexWeightEq := hEl2.1
   refine ⟨el.eval₂ (rename (Sum.map id e)).toRingHom θ, rename (Sum.map id e) dl, ?_, ?_, ?_, ?_⟩
   · rw [Polynomial.eval₂_eq_sum_range]
@@ -387,9 +387,9 @@ theorem eval_element_relation {γ ι : Type} {s N : ℕ} (c : γ → F) (x : ι 
       have : i ≤ N := by omega
       nlinarith
   · exact polynomial_bound_mono (by nlinarith) (bounded_rename20 hdl _)
-  · rw [hRename]
+  · rw [hEvalRename2]
     exact hD
-  · rw [hRename, hWitness]
+  · rw [hEvalRename2, hWitness]
     unfold evalCoeffPoly
     change _ = (aeval (Sum.elim c x)).toRingHom (el.eval₂ _ θ)
     rw [Polynomial.hom_eval₂, hcomp, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, ← eval_params_vars_eq_aeval5]
@@ -398,11 +398,11 @@ end Model
 
 end AuxiliaryLemmas4
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
 
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
-  ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.AuxiliaryLemmas4
+open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Lifts3 ArithmeticCore.V.FrameSpecialization
+  ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2 ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.AuxiliaryLemmas4
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 
@@ -427,7 +427,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
     intro P
     have h := exists_eval_mem_of_integral z hF c x' hxA P
     rwa [hvx] at h
-  have hRename : ∀ P : MvPolynomial (γ ⊕ ι) ℤ,
+  have hEvalRename2 : ∀ P : MvPolynomial (γ ⊕ ι) ℤ,
       evalParamsVars (algebraMap F K ∘ c') x' (rename (Sum.map j id) P) =
           evalParamsVars (algebraMap F K ∘ c) x' P := by
     intro P
@@ -435,7 +435,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
   have hNonzero : ∀ P : MvPolynomial (γ ⊕ ι) ℤ, evalParamsVars c x P ≠ 0 →
       evalParamsVars (algebraMap F K ∘ c') x' (rename (Sum.map j id) P) ≠ 0 := by
     intro P hP h0
-    rw [hRename] at h0
+    rw [hEvalRename2] at h0
     apply hP
     rw [← (hspec P).2, h0, val_zero2]
   have hxNeZero : ∀ l, x' l ≠ 0 := fun l h0 => hx0 l (by rw [← (hx l).2, h0, val_zero2])
@@ -582,7 +582,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       obtain ⟨h1, h2, h3⟩ := huniv S c'' T Θ v' hVPrime hVPrimeCondition
       refine ⟨h1, fun f => ?_, fun h hh hEvalZero45 => ?_⟩
       · simpa only [subst_comp_eval] using h2 f
-      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hRename]; exact hExists19 h hh hEvalZero45)
+      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hEvalRename2]; exact hExists19 h hh hEvalZero45)
         rwa [subst_comp_eval] at h4
 
 end ArithmeticCore.V.FourPointHypotheses

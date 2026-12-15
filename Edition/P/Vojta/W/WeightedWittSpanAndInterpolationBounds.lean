@@ -281,7 +281,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
   set F₂ : Option (Option η) → WittVector p (Fin N → Ω) :=
     fun o => o.elim (WittVector.teichmuller p u₀) F₁
   have hF1TeichE : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weighted_span_bound_variable weighted_span_laws none
-  have hDiagonalBound : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) :=
+  have hCoordBound : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) :=
       fun l => weighted_span_bound_variable weighted_span_laws (some l)
   have hF2TeichU : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := weighted_span_bound_variable weighted_span_laws none
   have hTeich : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) :=
@@ -289,7 +289,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
   have hDiag : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) :=
       fun l => weighted_span_bound_variable weighted_span_laws (some (some l))
   have hv₁ : WittWeightBound p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₁ hF1TeichE hDiagonalBound) hF1TeichE)
+    have h := weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₁ hF1TeichE hCoordBound) hF1TeichE)
     rw [hΛ] at h
     exact weighted_span_bound_nat_mono weighted_span_laws h (by omega)
   set prodDu := ((derivative g).map wittDiagonal2).eval
@@ -375,7 +375,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     have h := (weighted_span_laws p K n _ _ F₂).2.2.2.2.2.2.2 ζ zWitt c₄ k hZc (Submodule.mem_map_of_mem hRBound)
     rw [AlgHom.toLinearMap_apply, hEvZ] at h
     exact (weighted_span_laws p K n _ _ F₂).1 (by push_cast; linarith) h
-  have hClosed4 := clearInverseWeight_holds p K n (Option η) (Fin N → Ω) F₁ v u₀ (N + 2)
+  have hOptionAux := clearInverseWeight_holds p K n (Option η) (Fin N → Ω) F₁ v u₀ (N + 2)
       (c₄ * k + 1) hn hvu hv₁ _ hmem
   have hCoeffRep : ∀ j < N, ∃ l, (∏ i, (X - C (e i))).coeff j = (x l).coeff 0 := by
     intro j hj
@@ -384,7 +384,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     have h : ∏ i, (X - C (e i)) = (∏ i, (X - C (ε i))).map WittVector.constantCoeff := by
       simp [Polynomial.map_prod, he]
     rw [h, coeff_map, hl, constant_coeff_eq_coeff_zero]
-  have hfin := root_sum_mem_evaluatedFiltration p K n N η Ω x e _ hn hCoeffRep _ hClosed4
+  have hfin := root_sum_mem_evaluatedFiltration p K n N η Ω x e _ hn hCoeffRep _ hOptionAux
   have key : ∑ i, (lossWeight ε i ^ (c₄ * k + 1)).coeff 0 ^ p ^ (n - 1) * ev K _ (Z i) R =
       ∑ i, (v ^ ((c₄ * k + 1) * p ^ (n - 1)) * fun i => ev K _ (Z i) R : Fin N → Ω) i := by
     refine Finset.sum_congr rfl fun i _ => ?_

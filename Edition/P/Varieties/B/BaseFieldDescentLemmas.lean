@@ -31,15 +31,15 @@ theorem exists_invertible_rows_mem {Ω : Type} [Field Ω] {N : ℕ} {S : Set (Fi
 open Polynomial in
 theorem integral_eventually_finite_coeffs {K L : Type} [Field K] [Field L] [Algebra K L] {t : L} (h : IsIntegral K t) : ∃ T : Set K, T.Finite ∧ ∀ᶠ e in atTop,
     ∃ a : Fin (e + 1) → L, (∀ k, a k ∈ algebraMap K L '' T) ∧ t ^ (e + 1) = ∑ k, a k * t ^ (k : ℕ) := by
-  obtain ⟨q, normExponent, ev⟩ := h
+  obtain ⟨q, hqMonic, ev⟩ := h
   refine ⟨insert 0 (Set.range (-q).coeff), (-q).finite_range_coeff.insert _, (eventually_ge_atTop q.natDegree).mono fun e le =>
     ⟨fun k => algebraMap K L ((-q * X ^ (e + 1 - q.natDegree)).coeff k), fun k => ⟨_, ?_, rfl⟩, ?_⟩⟩
   · rw [coeff_mul_X_pow']
     split_ifs
     exacts [.inr ⟨_, rfl⟩, .inl rfl]
-  have m' := normExponent.mul (monic_X_pow (e + 1 - q.natDegree))
+  have m' := hqMonic.mul (monic_X_pow (e + 1 - q.natDegree))
   have d : (q * X ^ (e + 1 - q.natDegree)).natDegree = e + 1 := by
-    rw [normExponent.natDegree_mul (monic_X_pow _), natDegree_X_pow]
+    rw [hqMonic.natDegree_mul (monic_X_pow _), natDegree_X_pow]
     omega
   have z : aeval t (q * X ^ (e + 1 - q.natDegree)) = 0 := by rw [map_mul, aeval_def, ev, zero_mul]
   rw [aeval_eq_sum_range, Finset.sum_range_succ, m'.coeff_natDegree, d, one_smul, Finset.sum_range] at z

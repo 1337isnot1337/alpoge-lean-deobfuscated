@@ -93,7 +93,7 @@ private lemma index_eq_weight {κ : Type} {Γ : ℕ} (hΓ : 2 * m ≤ Γ) (I : W
       (fun v : CoordIndex (fun _ : κ => m + 1) => (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)) I := by
   rw [index, Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.sum, Finsupp.sum, Nat.cast_sum]
   refine Finset.sum_congr rfl fun v _ => ?_
-  have hWitness : v.1.2 < m + 1 := v.2
+  have hVLt : v.1.2 < m + 1 := v.2
   rw [smul_eq_mul, nsmul_eq_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_sub (by omega)]
   push_cast
   ring
@@ -221,7 +221,7 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
     rw [Finset.sum_congr rfl fun l' _ => hs l', Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
     simp only [A', h, Y, rescalingLinearMatrix, Option.elim, map_mul, map_natCast, map_intCast]
     ring
-  have haLe4 : segmentPoint p m x (rescalingLinearMatrix p x u₁ e δ) Q = ev K _ A' Q :=
+  have hEvalEq : segmentPoint p m x (rescalingLinearMatrix p x u₁ e δ) Q = ev K _ A' Q :=
     congrArg (fun z : CoordinateFamily p ι (CoordPolynomial S fun _ : Option ι => m + 1) => ev K _ z Q) (funext hA)
   have h1 : ∑ J ∈ (rescaledWittJet p m Q x u₁ e δ n).support,
       (rescaledWittJet p m Q x u₁ e δ n).coeff J *
@@ -233,18 +233,18 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
     simp only [φ, η, ev, aeval_monomial, map_one, one_mul, MvPolynomial.algebraMap_eq, coeff_C_mul]
   have h2 : φ (rescaledWittJet p m Q x u₁ e δ n) = ev K _ (fun l =>
       WittVector.map φ.toRingHom (rescaledWittFamily p m x u₁ e δ n l)) Q := map_ev2 φ _ Q
-  rw [h1, haLe4, h2]
-  let env2 := highIndexIdeal p m Γ n (Option ι) S
-  let ψ := truncateQuotientHom (p := p) m env2
+  rw [h1, hEvalEq, h2]
+  let wittRing := highIndexIdeal p m Γ n (Option ι) S
+  let ψ := truncateQuotientHom (p := p) m wittRing
   let ψ' := ψ.comp (WittVector.map φ.toRingHom)
-  have hMapAux13 : ∀ s : WittVector p S, WittVector.map φ.toRingHom (WittVector.map C s) =
+  have hMapC : ∀ s : WittVector p S, WittVector.map φ.toRingHom (WittVector.map C s) =
       WittVector.map C s := by
     intro s
     ext j
     simp [WittVector.map_coeff, φ]
-  have hYEta : ∀ o, ψ' (Y o) = ψ (η o) := by
+  have hPsiY : ∀ o, ψ' (Y o) = ψ (η o) := by
     intro o
-    refine (truncateQuotientHom_eq_iff m env2).2 fun j hj => ?_
+    refine (truncateQuotientHom_eq_iff m wittRing).2 fun j hj => ?_
     rw [WittVector.map_coeff, witt_variable_coeff_of_lt hj]
     simp only [φ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     erw [aeval_X]
@@ -252,8 +252,8 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
     exact zero_mem _
   have hh : ψ' h = ψ h := by
     have e1 : ψ' h = ψ (δ : WittVector p _) * ψ (WittVector.map C u₁) * ψ' (Y none) := by
-      simp only [ψ', h, RingHom.comp_apply, map_mul, map_natCast, hMapAux13]
-    rw [e1, hYEta]
+      simp only [ψ', h, RingHom.comp_apply, map_mul, map_natCast, hMapC]
+    rw [e1, hPsiY]
     simp only [h, map_mul]
     rfl
   let M' : CoordinateFamily p ι (CoordPolynomial S fun _ : Option ι => m + 1) := fun l =>
@@ -261,9 +261,9 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
   have hP : ∀ l, ψ' (rescaledWittFamily p m x u₁ e δ n l) = ψ (M' l) := by
     intro l
     have hx : ψ' (WittVector.map C (x l)) = ψ (WittVector.map C (x l)) := by
-      simp only [ψ', RingHom.comp_apply, hMapAux13]
+      simp only [ψ', RingHom.comp_apply, hMapC]
     change ψ' (WittVector.map C (x l) * truncatedOneAddZPow p h (e l) n * (1 + Y (some l))) = _
-    rw [map_mul, map_mul, map_add, map_one, hx, map_truncated_zpow, hh, hYEta]
+    rw [map_mul, map_mul, map_add, map_one, hx, map_truncated_zpow, hh, hPsiY]
     simp only [M', h, map_mul, map_add, map_one, map_truncated_zpow, map_natCast]
   have hη : ∀ l, 1 + η (some l) =
       (1 + Y (some l) + (e l : WittVector p _) * h) * truncatedOneAddZPow p h (-e l) n := by
@@ -274,8 +274,8 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
     (∑ i ∈ Finset.range ((e l).toNat + (-e l).toNat), (1 - (-h) ^ n) ^ i) * (-(-1) ^ n)
   have hM : ∀ l, M' l = A' l + A' l * (h ^ n * c l) := by
     intro l
-    have hProdBound := truncated_zpow_mul_neg h (e l) n
-    have hGeom := geom_sum_mul (1 - (-h) ^ n) ((e l).toNat + (-e l).toNat)
+    have hSumBound := truncated_zpow_mul_neg h (e l) n
+    have hGeomSum := geom_sum_mul (1 - (-h) ^ n) ((e l).toNat + (-e l).toNat)
     have hneg : (-h) ^ n = (-1) ^ n * h ^ n := neg_pow h n
     simp only [M', A', c]
     rw [hη]
@@ -289,21 +289,21 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
               B * (truncatedOneAddZPow p h (e l) n * truncatedOneAddZPow p h (-e l) n) := by
       rw [hB]; ring
     rw [hB']
-    linear_combination B * hProdBound - B * hGeom -
+    linear_combination B * hSumBound - B * hGeomSum -
       B * (∑ i ∈ Finset.range ((e l).toNat + (-e l).toNat), (1 - (-h) ^ n) ^ i) * hneg
   let Φ₁ : ℤ → Submodule K S := fun a => if a < 0 then ⊥ else ⊤
   have hΦ₁ : Monotone Φ₁ := by
     intro a b hab
     simp only [Φ₁]
     split_ifs <;> first | exact le_rfl | exact bot_le | exact le_top | (exfalso; omega)
-  have hOne3 : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
+  have hOneMem : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
   have hSuperMulOne : ∀ a b, Φ₁ a * Φ₁ b ≤ Φ₁ (a + b) := by
     intro a b
     simp only [Φ₁]
     split_ifs <;> first | (exfalso; omega) | simp
   let ω : (CoordIndex fun _ : Option ι => m + 1) → ℤ := fun v => (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)
-  obtain ⟨hSubFirst, hSubSecond, -⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOne3 hSuperMulOne
-  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hSubFirst, hSubSecond⟩
+  obtain ⟨hClosed, hMono, -⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOneMem hSuperMulOne
+  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hClosed, hMono⟩
   have hconst : ∀ s : WittVector p S, weightedCoeffBound Φ₁ ω 0 (WittVector.map C s) := fun s =>
     weighted_coeff_bound_map_const fun j _ => by
       have h1 := pow_nonneg (Int.natCast_nonneg p) j
@@ -314,50 +314,48 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
   have hBase4 : weightedCoeffBound Φ₁ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) := by
     have := hconst 1
     rwa [map_one] at this
-  let hRNonneg3 : Subring (WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) :=
+  let boundedSub : Subring (WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) :=
     { carrier := {a | weightedCoeffBound Φ₁ ω 0 a}
       zero_mem' := weighted_coeff_bound_zero 0
       one_mem' := hBase4
       add_mem' := fun ha hb => (hC₁.1 0 _ _ ha hb).1
       neg_mem' := fun ha => (hC₁.1 0 _ _ ha ha).2
       mul_mem' := fun ha hb => (hC₁.2 0 0 _ _ ha hb).congr (add_zero 0) }
-  have hCardPos : (0 : ℤ) ≤ Γ := Int.natCast_nonneg Γ
-  have hYBound14 : ∀ o, weightedCoeffBound Φ₁ ω Γ (Y o) := fun o => weighted_coeff_bound_variable hOne3 (fun _ => rfl) o
-  have hYNonneg : ∀ o, Y o ∈ hRNonneg3 := fun o => (hYBound14 o).mono hΦ₁ hCardPos
-  have hDeltaNonneg : (δ : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) ∈ hRNonneg3 := by
+  have hGammaNonneg : (0 : ℤ) ≤ Γ := Int.natCast_nonneg Γ
+  have hYBound : ∀ o, weightedCoeffBound Φ₁ ω Γ (Y o) := fun o => weighted_coeff_bound_variable hOneMem (fun _ => rfl) o
+  have hYMem : ∀ o, Y o ∈ boundedSub := fun o => (hYBound o).mono hΦ₁ hGammaNonneg
+  have hDeltaMem : (δ : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) ∈ boundedSub := by
     have := hconst (δ : WittVector p S)
     rwa [map_natCast] at this
-  have hhBound : weightedCoeffBound Φ₁ ω Γ h :=
-    (hC₁.2 _ _ _ _ (hC₁.2 _ _ _ _ hDeltaNonneg (hconst u₁)) (hYBound14 none)).congr (by ring)
-  have hhNonneg2 : h ∈ hRNonneg3 := hhBound.mono hΦ₁ hCardPos
-  have hNonneg : ∀ l, A' l ∈ hRNonneg3 := by
+  have hHBound : weightedCoeffBound Φ₁ ω Γ h :=
+    (hC₁.2 _ _ _ _ (hC₁.2 _ _ _ _ hDeltaMem (hconst u₁)) (hYBound none)).congr (by ring)
+  have hHMem : h ∈ boundedSub := hHBound.mono hΦ₁ hGammaNonneg
+  have hAMem : ∀ l, A' l ∈ boundedSub := by
     intro l
-    have he : ((e l : ℤ) : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) ∈ hRNonneg3 := by
+    have he : ((e l : ℤ) : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) ∈ boundedSub := by
       have := hconst ((e l : ℤ) : WittVector p S)
       rwa [map_intCast] at this
-    exact hRNonneg3.mul_mem (hconst _) (hRNonneg3.add_mem (hRNonneg3.add_mem hRNonneg3.one_mem (hYNonneg _))
-        (hRNonneg3.mul_mem he hhNonneg2))
-  have hc0 : ∀ l, c l ∈ hRNonneg3 := fun l =>
-    hRNonneg3.mul_mem (hRNonneg3.sum_mem fun i _ => hRNonneg3.pow_mem (hRNonneg3.sub_mem hRNonneg3.one_mem
-      (hRNonneg3.pow_mem (hRNonneg3.neg_mem hhNonneg2) n)) i) (hRNonneg3.neg_mem (hRNonneg3.pow_mem
-          (hRNonneg3.neg_mem hRNonneg3.one_mem) n))
-  have hE : ∀ l, ∀ j < m + 1, (A' l * (h ^ n * c l)).coeff j ∈ env2 := by
+    exact boundedSub.mul_mem (hconst _) (boundedSub.add_mem (boundedSub.add_mem boundedSub.one_mem (hYMem _)) (boundedSub.mul_mem he hHMem))
+  have hc0 : ∀ l, c l ∈ boundedSub := fun l =>
+    boundedSub.mul_mem (boundedSub.sum_mem fun i _ => boundedSub.pow_mem (boundedSub.sub_mem boundedSub.one_mem
+      (boundedSub.pow_mem (boundedSub.neg_mem hHMem) n)) i) (boundedSub.neg_mem (boundedSub.pow_mem (boundedSub.neg_mem boundedSub.one_mem) n))
+  have hE : ∀ l, ∀ j < m + 1, (A' l * (h ^ n * c l)).coeff j ∈ wittRing := by
     intro l j hj a ha
     have hg : weightedCoeffBound Φ₁ ω (0 + ((n : ℤ) * Γ + 0)) (A' l * (h ^ n * c l)) :=
-      hC₁.2 _ _ _ _ (hNonneg l) (hC₁.2 _ _ _ _ (weightedCoeffBound.pow hC₁ hBase4 hhBound n) (hc0 l))
+      hC₁.2 _ _ _ _ (hAMem l) (hC₁.2 _ _ _ _ (weightedCoeffBound.pow hC₁ hBase4 hHBound n) (hc0 l))
     have hmem := hg j (by omega) a
     obtain ⟨hnn, -⟩ := nonneg_and_mem_of_conditional_mem hmem (Finsupp.mem_support_iff.1 ha)
     have hidx := index_eq_weight (p := p) (κ := Option ι) (by omega : 2 * m ≤ Γ) a
     have hpj : (1 : ℤ) ≤ (p : ℤ) ^ j :=
       one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
     have hjm : (j : ℤ) ≤ m := by omega
-    have hGammaLe9 : (n : ℤ) * (2 * m + 2) ≤ n * Γ := by
+    have hGammaMul : (n : ℤ) * (2 * m + 2) ≤ n * Γ := by
       have := Nat.mul_le_mul_left n hΓ
       exact_mod_cast this
     have hn1 : (1 : ℤ) ≤ n := by exact_mod_cast hn
     have hmn : (m : ℤ) ≤ m * n := by nlinarith
     have hX : (n : ℤ) ≤ n * Γ - 2 * j := by linarith
-    have hPowAux2 : (n : ℤ) * Γ - 2 * j ≤ (p : ℤ) ^ j * (n * Γ - 2 * j) := by
+    have hPowGrowth : (n : ℤ) * Γ - 2 * j ≤ (p : ℤ) ^ j * (n * Γ - 2 * j) := by
       nlinarith [mul_le_mul_of_nonneg_right hpj (by linarith : (0 : ℤ) ≤ n * Γ - 2 * j)]
     have hfin : (n : ℤ) ≤ index p m Γ a := by
       rw [hidx]
@@ -365,13 +363,13 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
       simp only [zero_add, add_zero] at this
       linarith
     exact_mod_cast hfin
-  have hReductionBound : ∀ l, ψ (A' l) = ψ' (rescaledWittFamily p m x u₁ e δ n l) := by
+  have hPsiA : ∀ l, ψ (A' l) = ψ' (rescaledWittFamily p m x u₁ e δ n l) := by
     intro l
     have h0 : ψ (A' l * (h ^ n * c l)) = ψ 0 :=
-      (truncateQuotientHom_eq_iff m env2).2 fun j hj => by simpa [WittVector.zero_coeff] using hE l j hj
+      (truncateQuotientHom_eq_iff m wittRing).2 fun j hj => by simpa [WittVector.zero_coeff] using hE l j hj
     rw [hP, hM, map_add, h0, map_zero, add_zero]
-  have hd := ev_sub_mem_of_reduction_eq env2 A' (fun l => WittVector.map φ.toRingHom
-    (rescaledWittFamily p m x u₁ e δ n l)) Q hReductionBound
+  have hd := ev_sub_mem_of_reduction_eq wittRing A' (fun l => WittVector.map φ.toRingHom
+    (rescaledWittFamily p m x u₁ e δ n l)) Q hPsiA
   by_contra hNonzero
   have hs : I ∈ (ev K _ A' Q - ev K _ (fun l => WittVector.map φ.toRingHom
       (rescaledWittFamily p m x u₁ e δ n l)) Q).support := by

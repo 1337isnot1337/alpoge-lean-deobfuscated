@@ -51,7 +51,7 @@ theorem step_estimate_of_gaussian_tail_bounds : stepEstimateFromGaussianTailBoun
     have h := hT (Real.sqrt v) (a - r) a hSqrtVPos
     rw [show a - r - a = -r by ring, abs_neg, abs_of_pos hr] at h
     exact (le_abs_self _).trans h
-  have hStep19 : ∀ (p q : Filtration2 L) (a : ℝ), dist p q ≤ e → rel (p.step a) (q.step (a - r)) ≤
+  have hStepRel : ∀ (p q : Filtration2 L) (a : ℝ), dist p q ≤ e → rel (p.step a) (q.step (a - r)) ≤
       (e / r) ^ 2 := by
     intro p q a h
     have c := Filtration2.sq_mul_rel_le_dist_sq p q a hr
@@ -60,10 +60,10 @@ theorem step_estimate_of_gaussian_tail_bounds : stepEstimateFromGaussianTailBoun
     rw [div_pow, le_div_iff₀ (by positivity)]
     linarith
   have h1 : rel (x.step b) (w.step b) ≤ (e / r) ^ 2 + r / Real.sqrt (2 * Real.pi * v) :=
-    (rel_triangle _ (w.step (b - r)) _).trans (add_le_add (hStep19 x w b hd) (hStepRelLe b))
+    (rel_triangle _ (w.step (b - r)) _).trans (add_le_add (hStepRel x w b hd) (hStepRelLe b))
   have h2 : rel (w.step b) (x.step b) ≤ (e / r) ^ 2 + r / Real.sqrt (2 * Real.pi * v) := by
     have t := rel_triangle (w.step b) (w.step (b + r)) (x.step b)
-    have c2 := hStep19 w x (b + r) (by rwa [dist_comm])
+    have c2 := hStepRel w x (b + r) (by rwa [dist_comm])
     have g2 := hStepRelLe (b + r)
     rw [add_sub_cancel_right] at c2 g2
     linarith

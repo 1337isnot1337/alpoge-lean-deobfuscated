@@ -34,7 +34,7 @@ theorem polynomial_at_base_eq_class_term {u : ℕ → ℤ} {L r s s' : ℕ}
   let S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β'
   have hmem : ∀ j, β j ∈ S := fun j =>
     Finset.mem_union_left _ (Finset.mem_image_of_mem β (Finset.mem_univ j))
-  have hMem7 : ∀ j, β' j ∈ S := fun j =>
+  have hBetaMem : ∀ j, β' j ∈ S := fun j =>
     Finset.mem_union_right _ (Finset.mem_image_of_mem β' (Finset.mem_univ j))
   have h0 : (0 : ℂ) ∉ S := by
     simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or,
@@ -44,7 +44,7 @@ theorem polynomial_at_base_eq_class_term {u : ℕ → ℤ} {L r s s' : ℕ}
     (fun b => polynomialAtBase β Q b - polynomialAtBase β' Q' b)
     (fun m => by
       simp_rw [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib, sum_polynomial_at_base_eq_exp_sum β Q S hmem,
-        sum_polynomial_at_base_eq_exp_sum β' Q' S hMem7, ← h.2.2.2 m, ← h' m, sub_self])
+        sum_polynomial_at_base_eq_exp_sum β' Q' S hBetaMem, ← h.2.2.2 m, ← h' m, sub_self])
     (β i) (hmem i)
   rw [← polynomial_at_base_of_injective Q h.1 i]
   exact (sub_eq_zero.mp hz).symm
@@ -86,15 +86,15 @@ theorem simpleListDominantProof :
 theorem simple_nonnegativity_via_class_forms :
     ∃ f : List ℤ × List ℤ → Bool, Computable f ∧ ∀ a init : List ℤ, SimpleRecurrenceListInput a init →
       (f (a, init) = true ↔ ∀ m, 0 ≤ forwardListRecurrenceTerm a init m) := by
-  obtain ⟨f, hf, hDecomp⟩ := simpleDominantPositivityProof.1
+  obtain ⟨f, hf, hSpec97⟩ := simpleDominantPositivityProof.1
   exact ⟨f, hf, fun a init h =>
-    hDecomp a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
+    hSpec97 a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
 
 theorem simple_eventual_nonnegativity_decidable :
     ∃ g : List ℤ × List ℤ → Bool, Computable g ∧ ∀ a init : List ℤ, SimpleRecurrenceListInput a init →
       (g (a, init) = true ↔ ∀ᶠ m in Filter.atTop, 0 ≤ forwardListRecurrenceTerm a init m) := by
-  obtain ⟨g, hg, hDecomp⟩ := simpleDominantPositivityProof.2
+  obtain ⟨g, hg, hSpec97⟩ := simpleDominantPositivityProof.2
   exact ⟨g, hg, fun a init h =>
-    hDecomp a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
+    hSpec97 a init (simpleListDominantProof a init h).1 (simpleListDominantProof a init h).2⟩
 
 end ArithmeticCore.Roth2.Positivity2

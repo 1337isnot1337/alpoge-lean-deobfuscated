@@ -209,7 +209,7 @@ theorem HasBoundedWittReduction.second_variable_mul {s N M : ℕ} {κ integerShi
     rw [map_mul]
     ring
   rw [e]
-  have hDiscNeZero : (0 : ℝ) ≤ V.Δ.totalDegree := by positivity
+  have hDegNonneg : (0 : ℝ) ≤ V.Δ.totalDegree := by positivity
   have hSizePos2 : (0 : ℝ) ≤ R := le_trans (by positivity) hR
   refine add_mem_nilpotent_witt_ideal p V (nilpotent_witt_ideal_mono p V ?_
     (mul_mem_nilpotent_witt_ideal p V (mul_mem_weightAtMost (frobenius_delta_mem_weight_at_most p V) (second_variable_mem_weight_at_most p l)) hF))
@@ -359,10 +359,10 @@ theorem index_weight_eq_coordinate_degrees (a : WittMultiIndex (fun _ : ι => 2)
       rw [secondCoordinateDegree, secondCoordinateDegree, map_add, Finsupp.weight_single, smul_eq_mul]
     have e2 : baseCoordinateDegree (Finsupp.single v e + a) = e * (1 - v.1.2) + baseCoordinateDegree a := by
       rw [baseCoordinateDegree, baseCoordinateDegree, map_add, Finsupp.weight_single, smul_eq_mul]
-    have e3 : indexWeight p 1 (Finsupp.single v e) = e * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ 2) := by
+    have hSingleVal : indexWeight p 1 (Finsupp.single v e) = e * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ 2) := by
       rw [indexWeight, Finsupp.weight_single, nsmul_eq_mul]
       simp [coordWeight]
-    rw [h1, ih, e1, e2, e3]
+    rw [h1, ih, e1, e2, hSingleVal]
     obtain ⟨⟨l, j⟩, hj⟩ := v
     have hj' : j < 2 := hj
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl <;>

@@ -64,13 +64,13 @@ theorem exists_dual_derivation_basis3 {L : Type} [Field L] [CharZero L] {n : ℕ
     intro c hc i
     have := congrArg (fun δ : Derivation ℚ L L => δ (e i)) hc
     simpa [hD] using this
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span L (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span L (Set.range D) := by
     intro δ _
     have h0 := derivation_eq_zero_of_zero_on_basis he (δ - ∑ a, δ (e a) • D a)
       (fun i => by simp [hD])
     rw [sub_eq_zero.mp h0]
     exact Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
-  exact ⟨Module.Basis.mk hli homogeneous_eq_span_variable_pow, fun a i => by simp [hD]⟩
+  exact ⟨Module.Basis.mk hli hSpanTop, fun a i => by simp [hD]⟩
 
 theorem map_derivation_of_eq_on_transcendence_basis {k K L : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Field L]
     [CharZero L] (ι : L →+* K) {κ : Type} {e : κ → L} (he : IsTranscendenceBasis ℚ e)
@@ -122,11 +122,11 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
   obtain ⟨s, hs⟩ := hk
   let E := IntermediateField.adjoin k (Set.range τ)
   let F := IntermediateField.adjoin E (Set.range f)
-  have hF1SubF : ∀ y, y ∈ F ↔ y ∈ IntermediateField.adjoin k (Set.range τ ∪ Set.range f) := fun y => by
+  have hFEq : ∀ y, y ∈ F ↔ y ∈ IntermediateField.adjoin k (Set.range τ ∪ Set.range f) := fun y => by
     rw [← IntermediateField.adjoin_adjoin_left]
     rfl
   let tauLift : Fin p → E := fun i => ⟨τ i, IntermediateField.subset_adjoin k _ ⟨i, rfl⟩⟩
-  have hE4 : IsTranscendenceBasis k tauLift := by
+  have hTauBasis : IsTranscendenceBasis k tauLift := by
     have hind : AlgebraicIndependent k tauLift := AlgebraicIndependent.of_comp E.val hτ
     rw [hind.isTranscendenceBasis_iff_isAlgebraic, ← IntermediateField.isAlgebraic_adjoin_iff_top]
     have htop : IntermediateField.adjoin k (Set.range tauLift) = ⊤ := by
@@ -136,42 +136,42 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
     refine ⟨fun y => ?_⟩
     have hy : y ∈ IntermediateField.adjoin k (Set.range tauLift) := htop ▸ trivial
     exact isAlgebraic_algebraMap (⟨y, hy⟩ : IntermediateField.adjoin k (Set.range tauLift))
-  have hEstimateAux := ht.sumElim_comp hE4
-  have hAlgebraic24 : Algebra.IsAlgebraic E F := IntermediateField.isAlgebraic_adjoin fun y ⟨i, hi⟩ =>
+  have hSumElim := ht.sumElim_comp hTauBasis
+  have hAlgebraic : Algebra.IsAlgebraic E F := IntermediateField.isAlgebraic_adjoin fun y ⟨i, hi⟩ =>
     hi ▸ (hf i).isIntegral
   have : FaithfulSMul E F :=
     (faithfulSMul_iff_algebraMap_injective E F).mpr (algebraMap E F).injective
-  have hF2 := hEstimateAux.algebraMap_comp (A := F)
+  have hAlgMapComp := hSumElim.algebraMap_comp (A := F)
   let e : Fin (p + r) → F :=
     (algebraMap E F ∘ Sum.elim tauLift (algebraMap k E ∘ t)) ∘ finSumFinEquiv.symm
-  have he : IsTranscendenceBasis ℚ e := (isTranscendenceBasis_equiv finSumFinEquiv.symm).mpr hF2
+  have he : IsTranscendenceBasis ℚ e := (isTranscendenceBasis_equiv finSumFinEquiv.symm).mpr hAlgMapComp
   obtain ⟨b, hb⟩ := exists_dual_derivation_basis3 e he
   let t₀ : Fin r → F := fun l => algebraMap E F (algebraMap k E (t l))
   let ι : F →+* K := F.val.toRingHom
   have hInlEqTau : ∀ i, ι (e (finSumFinEquiv (Sum.inl i))) = τ i := fun i => by simp [e, ι, tauLift]
   have het : ∀ l, e (finSumFinEquiv (Sum.inr l)) = t₀ l := fun l => by simp [e, t₀]
-  have hIota6 : ∀ l, ι (t₀ l) = algebraMap k K (t l) := fun l => by
+  have hIotaT : ∀ l, ι (t₀ l) = algebraMap k K (t l) := fun l => by
     simp [ι, t₀, ← IsScalarTower.algebraMap_apply]
   let S : Finset K := ((s.filter (· ≠ 0)).image (algebraMap k K)) ∪ Finset.univ.image τ ∪
     Finset.univ.image f
   let x' : Fin (S.card + 1) → K := Fin.cons 1 fun i => (S.equivFin.symm i : K)
-  have hCases5 : ∀ i, x' i = 1 ∨ x' i ∈ S :=
+  have hXMemS : ∀ i, x' i = 1 ∨ x' i ∈ S :=
     Fin.cases (Or.inl rfl) fun i => Or.inr (S.equivFin.symm i).2
   have hSubsetRange2 : ∀ y ∈ S, y ∈ Set.range x' := fun y hy => ⟨Fin.succ (S.equivFin ⟨y, hy⟩), by simp [x']⟩
-  have hSAux5 : ∀ y ∈ S, y ∈ F := by
+  have hSSubF : ∀ y ∈ S, y ∈ F := by
     intro y hy
     simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
       true_and] at hy
     rcases hy with (⟨a, -, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩
-    · exact (hF1SubF _).mpr (IntermediateField.algebraMap_mem _ a)
-    · exact (hF1SubF _).mpr (IntermediateField.subset_adjoin k _ (Or.inl ⟨i, rfl⟩))
+    · exact (hFEq _).mpr (IntermediateField.algebraMap_mem _ a)
+    · exact (hFEq _).mpr (IntermediateField.subset_adjoin k _ (Or.inl ⟨i, rfl⟩))
     · exact IntermediateField.subset_adjoin E _ ⟨i, rfl⟩
-  have hxF : ∀ i, x' i ∈ F := fun i => (hCases5 i).elim (fun h => h ▸ F.one_mem) (hSAux5 _)
+  have hxF : ∀ i, x' i ∈ F := fun i => (hXMemS i).elim (fun h => h ▸ F.one_mem) (hSSubF _)
   let x : Fin (S.card + 1) → F := fun i => ⟨x' i, hxF i⟩
-  have hNonzero : ∀ i, x i ≠ 0 := by
+  have hXNe : ∀ i, x i ≠ 0 := by
     intro i h
     have h' : x' i = 0 := congrArg Subtype.val h
-    rcases hCases5 i with h1 | h1
+    rcases hXMemS i with h1 | h1
     · exact one_ne_zero (h1 ▸ h')
     · simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
         true_and] at h1
@@ -180,7 +180,7 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       · exact hτ.ne_zero j h'
       · exact hfNe3 j h'
   let G := IntermediateField.adjoin ℚ (Set.range x')
-  have hkLeG : ∀ a : k, algebraMap k K a ∈ G := by
+  have hBaseMemG : ∀ a : k, algebraMap k K a ∈ G := by
     have hle : (⊤ : IntermediateField ℚ k) ≤ G.comap (IsScalarTower.toAlgHom ℚ k K) := by
       rw [← hs, IntermediateField.adjoin_le_iff]
       intro a ha
@@ -190,31 +190,31 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
         exact Finset.mem_union_left _ (Finset.mem_union_left _
           (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨ha, h0⟩)))
     exact fun a => hle trivial
-  let hgLe2 : IntermediateField k K := { G.toSubfield with algebraMap_mem' := hkLeG }
+  let gField : IntermediateField k K := { G.toSubfield with algebraMap_mem' := hBaseMemG }
   have hFG : ∀ y ∈ F, y ∈ G := by
     intro y hy
-    have hle : IntermediateField.adjoin k (Set.range τ ∪ Set.range f) ≤ hgLe2 := by
+    have hle : IntermediateField.adjoin k (Set.range τ ∪ Set.range f) ≤ gField := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ (⟨i, rfl⟩ | ⟨i, rfl⟩) <;>
         refine IntermediateField.subset_adjoin ℚ _ (hSubsetRange2 _ ?_) <;> simp [S]
-    exact hle ((hF1SubF y).mp hy)
+    exact hle ((hFEq y).mp hy)
   have hadj : IntermediateField.adjoin ℚ (Set.range x) = ⊤ := by
     rw [eq_top_iff]
     rintro ⟨z, hz⟩ -
-    have hMapEq12 :
+    have hGLeMap :
         G ≤ (IntermediateField.adjoin ℚ (Set.range x)).map (IsScalarTower.toAlgHom ℚ F K) := by
       rw [IntermediateField.adjoin_map]
       refine IntermediateField.adjoin_le_iff.mpr fun y hy => IntermediateField.subset_adjoin _ _ ?_
       obtain ⟨i, rfl⟩ := hy
       exact ⟨x i, ⟨i, rfl⟩, rfl⟩
-    obtain ⟨w, hw, hwz⟩ := hMapEq12 (hFG z hz)
+    obtain ⟨w, hw, hwz⟩ := hGLeMap (hFG z hz)
     exact (Subtype.ext hwz : w = ⟨z, hz⟩) ▸ hw
   let P : StatementData.Pair :=
     { K := F
       M := S.card
       x := x
       x_zero := Subtype.ext rfl
-      x_ne := hNonzero
+      x_ne := hXNe
       auxProof := by convert hadj
       n := p + r
       shiftDerivation := b
@@ -223,14 +223,14 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       deg := fun _ => 0
       homogeneous := fun _ => MvPolynomial.isHomogeneous_one _ _
       proper := ⟨0, by simp⟩ }
-  have hAux : ∀ a y, ι (b (finSumFinEquiv (Sum.inl a)) y) = D a (ι y) := by
+  have hDerivCompat : ∀ a y, ι (b (finSumFinEquiv (Sum.inl a)) y) = D a (ι y) := by
     intro a y
     refine map_derivation_of_eq_on_transcendence_basis ι he _ (D a) (fun i => ?_) y
     obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective i
     rcases j with i | l
     · rw [hb, hInlEqTau, hD]
       split_ifs <;> simp_all
-    · rw [hb, het, hIota6, Derivation.map_algebraMap,
+    · rw [hb, het, hIotaT, Derivation.map_algebraMap,
         ite_eq_right_iff.mpr fun h => (Sum.inl_ne_inr (finSumFinEquiv.injective h)).elim, map_zero]
   have hdiag : ∀ l m, b (finSumFinEquiv (Sum.inr m)) (t₀ l) = if m = l then 1 else 0 := by
     intro l m
@@ -241,12 +241,12 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
     rw [← het, hb]
     exact ite_eq_right_iff.mpr fun h => (Sum.inl_ne_inr (finSumFinEquiv.injective h)).elim
   let ext : (Fin p → F) → Fin (p + r) → F := fun u j => Sum.elim u t₀ (finSumFinEquiv.symm j)
-  refine ⟨P, ι, t₀, ext, fun y hy => ⟨⟨y, (hF1SubF y).mpr hy⟩, rfl⟩, fun y => (hF1SubF _).mp y.2, hIota6,
+  refine ⟨P, ι, t₀, ext, fun y hy => ⟨⟨y, (hFEq y).mpr hy⟩, rfl⟩, fun y => (hFEq _).mp y.2, hIotaT,
     fun u => ⟨fun i => ⟨finSumFinEquiv (Sum.inl i), by simp [ext]⟩, fun j => ?_, ?_⟩⟩
   · rcases h : finSumFinEquiv.symm j with i | l
     · exact Or.inl ⟨i, by simp [ext, h]⟩
     · exact Or.inr ⟨l, by simp [ext, h]⟩
-  have hlog : P.logJacobian2 (ext u) =
+  have hDetEq : P.logJacobian2 (ext u) =
       (Matrix.of fun i a => b (finSumFinEquiv (Sum.inl a)) (u i) / u i).det * ∏ l, (t₀ l)⁻¹ := by
     rw [StatementData.Pair.logJacobian2, det_block_upper_triangular _ (fun l a => by
       change b (finSumFinEquiv (Sum.inl a)) (ext u (finSumFinEquiv (Sum.inr l))) /
@@ -268,14 +268,14 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       · subst h
         simp
       · simp [h, Ne.symm h]
-  have hNeZero : ∀ l, algebraMap k K (t l) ≠ 0 := fun l =>
+  have hTNeZero : ∀ l, algebraMap k K (t l) ≠ 0 := fun l =>
     (map_ne_zero_iff _ (algebraMap k K).injective).mpr (ht.1.ne_zero l)
-  rw [hlog, map_mul, RingHom.map_det, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
-  simp only [map_inv₀, hIota6, inv_mul_cancel₀ (hNeZero _), Finset.prod_const_one, mul_one, logJacobian4]
+  rw [hDetEq, map_mul, RingHom.map_det, map_prod, mul_assoc, ← Finset.prod_mul_distrib]
+  simp only [map_inv₀, hIotaT, inv_mul_cancel₀ (hTNeZero _), Finset.prod_const_one, mul_one, logJacobian4]
   rw [← Matrix.det_transpose]
   congr 1
   refine Matrix.ext fun a i => ?_
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.transpose_apply,
-    map_div₀, hAux]
+    map_div₀, hDerivCompat]
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.LocalHeightBound

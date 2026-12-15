@@ -48,7 +48,7 @@ def planeModelDegreeBounds : Prop := forAllCurveFunctionFields fun k K _ _ _ => 
     (∀ j, functionDegree k (z j) ≤ n) ∧ genus2 k K ≤ n ^ 2 ∧ ∃ j, ∀ c, z j ≠ algebraMap k K c
 
 structure PlaneCurveCoordinateFacts : Prop where
-  jet_block_map_eq_top (p : MvPolynomial (Fin 2) ℂ) (D : ℕ) : (∀ j, p.degreeOf j ≤ D) → coordinateForm D (fun m => p.coeff
+  degree_bound3 (p : MvPolynomial (Fin 2) ℂ) (D : ℕ) : (∀ j, p.degreeOf j ≤ D) → coordinateForm D (fun m => p.coeff
     (Finsupp.equivFunOnFinite.symm ![m.1, m.2])) = p
   deg (D : ℕ) (y) : (coordinateForm D y).totalDegree ≤ 2 * D
   null (C : PlaneCurveField) (p : MvPolynomial (Fin 2) ℂ) : aeval C.z p = 0 ↔ ∀ a, C.IsCompatible5 a → eval a p = 0

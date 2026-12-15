@@ -58,14 +58,14 @@ private lemma exists_nonzero_section_vanishing (Z : TopologicalSpace.Closeds pro
       exact Set.mem_univ _
     have h2 : hU.fromSpec (hU.primeIdealOf ⟨_, hη⟩) ∈ Z := hq
     rwa [hU.fromSpec_primeIdealOf] at h2
-  obtain ⟨g, hgAux3, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI0
+  obtain ⟨g, hgMem, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI0
   refine ⟨g, hg0, fun x hx hxNotIn hxg => ?_⟩
   have hb : hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ projectiveLine.basicOpen g := by
     change hU.fromSpec _ ∈ projectiveLine.basicOpen g
     rw [hU.fromSpec_primeIdealOf]
     exact hxg
   rw [hU.fromSpec_preimage_basicOpen] at hb
-  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hxNotIn hgAux3)
+  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hxNotIn hgMem)
 
 private lemma aeval_residue_eq_zero_of_not_basicOpen (e : Γ(projectiveLine, chartOpen 0) ≃+* Polynomial ℚ)
     (he : ∀ (x : projectiveLine) (hx : x ∈ chartOpen 0),
@@ -88,35 +88,35 @@ private lemma aeval_residue_eq_zero_of_not_basicOpen (e : Γ(projectiveLine, cha
     ι.toRingHom.comp (projectiveLine.residue x).hom
   have hφ : φ (e g) = projectiveLine.presheaf.germ (chartOpen 0) x hx g := by
     simp [φ]
-  have hUnit : ¬ IsUnit (projectiveLine.presheaf.germ (chartOpen 0) x hx g) :=
+  have hNotUnit : ¬ IsUnit (projectiveLine.presheaf.germ (chartOpen 0) x hx g) :=
     fun h => hxg ((Scheme.mem_basicOpen _ _ _ hx).2 h)
   have hres : ψ (φ (e g)) = 0 := by
     have h0 : IsLocalRing.residue _ (projectiveLine.presheaf.germ (chartOpen 0) x hx g) = 0 :=
-      (IsLocalRing.residue_eq_zero_iff _).2 hUnit
+      (IsLocalRing.residue_eq_zero_iff _).2 hNotUnit
     simp only [ψ, RingHom.coe_comp, Function.comp_apply, hφ]
     exact (congrArg ι h0).trans (map_zero _)
   have hC : (ψ.comp φ).comp Polynomial.C = algebraMap ℚ F :=
     RingHom.ext fun q => by rw [eq_ratCast, eq_ratCast]
-  have hRealization : (ψ.comp φ) Polynomial.X = ι ((projectiveLine.residue x).hom s) := by
+  have hCompX : (ψ.comp φ) Polynomial.X = ι ((projectiveLine.residue x).hom s) := by
     simp only [RingHom.coe_comp, Function.comp_apply, ψ, φ, RingEquiv.toRingHom_eq_coe,
       RingHom.coe_coe, hX]
-  rw [Polynomial.aeval_def, ← hC, ← hRealization, ← map_polynomial_eq_eval2]
+  rw [Polynomial.aeval_def, ← hC, ← hCompX, ← map_polynomial_eq_eval2]
   exact hres
 
 theorem closed_subset_poly_of_chart_sections : ClosedSubsetPolyOfChartSections := by
-  intro hPolyBound4 Z hDataZ
-  obtain ⟨e, he⟩ := hPolyBound4 0
-  obtain ⟨g, hg0, hDepAux⟩ := exists_nonzero_section_vanishing Z hDataZ
-  have hfNeZero2 : e g ≠ 0 := (map_ne_zero_iff e e.injective).2 hg0
-  refine ⟨e g * Polynomial.C (e g).leadingCoeff⁻¹, Polynomial.monic_mul_leadingCoeff_inv hfNeZero2, ?_⟩
-  intro F _ _ P s hs hPCast
+  intro hExistsEquiv Z hDataZ
+  obtain ⟨e, he⟩ := hExistsEquiv 0
+  obtain ⟨g, hg0, hgRoot⟩ := exists_nonzero_section_vanishing Z hDataZ
+  have hegNe : e g ≠ 0 := (map_ne_zero_iff e e.injective).2 hg0
+  refine ⟨e g * Polynomial.C (e g).leadingCoeff⁻¹, Polynomial.monic_mul_leadingCoeff_inv hegNe, ?_⟩
+  intro F _ _ P s hs hsRes
   let x : projectiveLine := P.pt
   let s' : projectiveLine.presheaf.stalk x := s
   have hs' : algebraMap _ projectiveLine.functionField s' = affineCoordinate := hs
   have hx : x ∈ chartOpen 0 := (affine_coord_regular_iff x).1.2 ⟨s', hs'⟩
-  have hRoot5 :
+  have hAevalZero :
       Polynomial.aeval (P.iso ((projectiveLineModel.X.residue P.pt).hom s)) (e g) = 0 :=
-    aeval_residue_eq_zero_of_not_basicOpen e he g x hx (hDepAux x hx hPCast) s' hs' F P.iso
-  simp [hRoot5]
+    aeval_residue_eq_zero_of_not_basicOpen e he g x hx (hgRoot x hx hsRes) s' hs' F P.iso
+  simp [hAevalZero]
 
 end ArithmeticCore.V.SchemeSetting2

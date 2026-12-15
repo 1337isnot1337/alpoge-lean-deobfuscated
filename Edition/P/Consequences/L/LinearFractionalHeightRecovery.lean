@@ -13,29 +13,29 @@ namespace ArithmeticResults
 open NumberField StatementData Height
 
 theorem ht_le_linear_fractional_ht {K : Type} [Field K] [NumberField K] (a b c d x z : K)
-    (hDetAux4 : a * d - b * c ≠ 0) :
+    (hDet38 : a * d - b * c ≠ 0) :
     ht (x / z) ≤ ht ((a * x + b * z) / (c * x + d * z)) + ht a + ht b + ht c + ht d +
       Real.log 2 := by
   set X : Fin 2 × Fin 2 → K := fun P => ![a, 1] P.1 * ![-b, 1] P.2 with hX
   set Z : Fin 2 × Fin 2 → K := fun P => ![-c, 1] P.1 * ![d, 1] P.2 with hDataZ
   set Y : (Fin 2 × Fin 2) × (Fin 2 × Fin 2) → K := fun P => X P.1 * Z P.2 with hY
-  have hNonzero : ∀ t : K, ![t, 1] ≠ 0 := fun t h => by simpa using congrFun h 1
-  have hXZero : X ≠ 0 := fun h => by simpa [hX] using congrFun h (1, 1)
-  have hZPos : Z ≠ 0 := fun h => by simpa [hDataZ] using congrFun h (1, 1)
-  have hLogHeightEq3 : logHeight Y = logHeight₁ a + logHeight₁ b + logHeight₁ c + logHeight₁ d := by
-    rw [hY, logHeight_fun_mul_eq hXZero hZPos, hX, hDataZ, logHeight_fun_mul_eq (hNonzero a) (hNonzero (-b)),
-      logHeight_fun_mul_eq (hNonzero (-c)) (hNonzero d), logHeight₁_eq_logHeight a,
+  have hVecNeZero : ∀ t : K, ![t, 1] ≠ 0 := fun t h => by simpa using congrFun h 1
+  have hXNe : X ≠ 0 := fun h => by simpa [hX] using congrFun h (1, 1)
+  have hZNe : Z ≠ 0 := fun h => by simpa [hDataZ] using congrFun h (1, 1)
+  have hLogHeightY : logHeight Y = logHeight₁ a + logHeight₁ b + logHeight₁ c + logHeight₁ d := by
+    rw [hY, logHeight_fun_mul_eq hXNe hZNe, hX, hDataZ, logHeight_fun_mul_eq (hVecNeZero a) (hVecNeZero (-b)),
+      logHeight_fun_mul_eq (hVecNeZero (-c)) (hVecNeZero d), logHeight₁_eq_logHeight a,
       logHeight₁_eq_logHeight d, ← logHeight₁_neg b, ← logHeight₁_neg c,
       logHeight₁_eq_logHeight (-b), logHeight₁_eq_logHeight (-c)]
     ring
   set f : Fin 2 × Fin 2 → (Fin 2 × Fin 2) × (Fin 2 × Fin 2) := fun P =>
     ![![((1, 1), (1, 0)), ((1, 0), (1, 1))], ![((1, 1), (0, 1)), ((0, 1), (1, 1))]] P.1 P.2 with hf
-  have hLin2 : (fun j => ∑ i, (Y ∘ f) (j, i) * ![a * x + b * z, c * x + d * z] i) =
+  have hMatMul : (fun j => ∑ i, (Y ∘ f) (j, i) * ![a * x + b * z, c * x + d * z] i) =
       (a * d - b * c) • ![x, z] := by
     funext j
     fin_cases j <;> simp [hY, hX, hDataZ, hf, Fin.sum_univ_two] <;> ring
   have key := logHeight_linearMap_apply_le (Y ∘ f) ![a * x + b * z, c * x + d * z]
-  rw [hLin2, logHeight_smul_eq_logHeight _ hDetAux4] at key
+  rw [hMatMul, logHeight_smul_eq_logHeight _ hDet38] at key
   have hcomp := logHeight_comp_le f Y
   rw [← logHeight₁_div_eq_logHeight, ← logHeight₁_div_eq_logHeight, totalWeight_eq_finrank,
     Nat.card_eq_fintype_card, Fintype.card_fin] at key

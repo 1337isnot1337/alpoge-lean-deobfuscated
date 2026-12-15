@@ -32,13 +32,11 @@ theorem map_polynomial_linear_combination_family {N : ℕ} (y : Fin (N - 1) → 
   · ext k
     simp [WittVector.map_coeff, hC]
 
-theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin (N - 1) → Fin N →
-    ι) (Q : CoordPolynomial K fun _ : Fin N => m + 1)
-    (hNLeMul3 : Submodule K (CoordPolynomial K fun _ : ι => m + 1))
-    (hNN : ∀ a : Fin (N - 1) → WittVector p K, ev K (fun _ : Fin N => m + 1) (wittLinearCombinationFamily p K m N y a) Q ∈ hNLeMul3)
+theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (Q : CoordPolynomial K fun _ : Fin N => m + 1)
+    (levelSpace : Submodule K (CoordPolynomial K fun _ : ι => m + 1))
+    (hNN : ∀ a : Fin (N - 1) → WittVector p K, ev K (fun _ : Fin N => m + 1) (wittLinearCombinationFamily p K m N y a) Q ∈ levelSpace)
     (α : Fin (N - 1) × ℕ →₀ ℕ) :
-    (ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p
-        K m)) Q).coeff α ∈ hNLeMul3 := by
+    (ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q).coeff α ∈ levelSpace := by
   set G := ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q with hG
   have hspec : ∀ x : Fin (N - 1) × ℕ → K,
       aeval (R := CoordPolynomial K fun _ : ι => m + 1) (fun v => C (x v)) G =
@@ -48,8 +46,7 @@ theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin
       ((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars K)
       (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q
     rw [AlgHom.restrictScalars_apply] at h
-    have hPoint4 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v =>
-        (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars
+    have hMapEq71 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars
         K : MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] CoordPolynomial K fun _ : ι => m + 1) :
           MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →+* CoordPolynomial K fun _ : ι => m + 1)
         (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) =
@@ -60,17 +57,17 @@ theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin
       simp only [wittLinearCombinationFamily]
       refine Finset.sum_congr rfl fun b _ => ?_
       congr 1 <;> ext k <;> simp [WittVector.map_coeff]
-    rw [hG, h, hPoint4]
-  refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff hNLeMul3 (G.coeff α)).1 fun φ hφ => ?_
+    rw [hG, h, hMapEq71]
+  refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff levelSpace (G.coeff α)).1 fun φ hφ => ?_
   rw [Submodule.mem_dualAnnihilator] at hφ
   set H : MvPolynomial (Fin (N - 1) × ℕ) K := ∑ d ∈ G.support, monomial d (φ (G.coeff d)) with hH
   have hEvalH : ∀ x, eval x H = φ (aeval (R := CoordPolynomial K fun _ : ι => m + 1) (fun v => C (x v)) G) := by
     intro x
     rw [hH, map_sum, aeval_def, eval₂_eq, map_sum]
     refine Finset.sum_congr rfl fun d _ => ?_
-    have hProdBound : (∏ i ∈ d.support, (C (x i) : CoordPolynomial K fun _ : ι => m + 1) ^ d i) = C (∏ i ∈ d.support, x i ^ d i) := by
+    have hProdC : (∏ i ∈ d.support, (C (x i) : CoordPolynomial K fun _ : ι => m + 1) ^ d i) = C (∏ i ∈ d.support, x i ^ d i) := by
       simp [map_prod, map_pow]
-    rw [eval_monomial, hProdBound, Algebra.algebraMap_self, RingHom.id_apply, mul_comm (G.coeff d), ← smul_eq_C_mul, map_smul,
+    rw [eval_monomial, hProdC, Algebra.algebraMap_self, RingHom.id_apply, mul_comm (G.coeff d), ← smul_eq_C_mul, map_smul,
       smul_eq_mul, mul_comm]
     rfl
   have hHZero : H = 0 := MvPolynomial.funext fun x => by
@@ -86,11 +83,9 @@ theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin
 
 theorem linear_combination_support_weight_le {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (Q : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ)
     (hQ : Q ∈ weightAtMost p (fun _ : Fin N => m + 1) K 1 γ) (α : Fin (N - 1) × ℕ →₀ ℕ)
-    (hα : α ∈ (ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y
-        (genericWittCoefficients p K m)) Q).support) :
+    (hα : α ∈ (ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q).support) :
     (Finsupp.weight (fun v : Fin (N - 1) × ℕ => p ^ v.2) α : ℝ) ≤ γ * (p : ℝ) ^ m := by
-  have hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι =>
-      m + 1) fun v : Fin (N - 1) × ℕ => ((p ^ v.2 : ℕ) : ℤ)) 1 m
+  have hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι => m + 1) fun v : Fin (N - 1) × ℕ => ((p ^ v.2 : ℕ) : ℤ)) 1 m
       (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m) i) := by
     intro i
     unfold wittSolutionFamily
@@ -106,8 +101,7 @@ theorem linear_combination_support_weight_le {N : ℕ} (y : Fin (N - 1) → Fin 
       exact WittAuxiliary.C_mem_weightFiltration _ _
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   have hmem := ev_mem_filtration_of_slot_bound (Q := Q) (K := K) (dep := fun _ : Fin N => m + 1)
-    (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι => m + 1) fun v : Fin (N - 1) × ℕ =>
-        ((p ^ v.2 : ℕ) : ℤ)) (WittAuxiliary.weightFiltration_monotone _)
+    (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι => m + 1) fun v : Fin (N - 1) × ℕ => ((p ^ v.2 : ℕ) : ℤ)) (WittAuxiliary.weightFiltration_monotone _)
     (fun c => by rw [MvPolynomial.algebraMap_apply]; exact WittAuxiliary.C_mem_weightFiltration _ _) (g := fun _ => 1)
     (fun l j hj => hz l j (Nat.lt_succ_iff.1 hj)) (x := ⌊γ * (p : ℝ) ^ m⌋) (fun a ha => by
       have h := (mem_weightAtMost_iff.1 hQ) a ha
@@ -161,16 +155,14 @@ theorem prod_pow_mem_coefficient_weight_filtration {N : ℕ} (σ : Type) (c : �
     (hf : ∀ v, f v ∈ (coefficientWeightFiltration p K ι m σ).F ((c : ℤ) * (p : ℤ) ^ v.2)) (α : Fin (N - 1) × ℕ →₀ ℕ) :
     (α.prod fun v e => f v ^ e) ∈
       (coefficientWeightFiltration p K ι m σ).F ((c : ℤ) * (Finsupp.weight (fun v : Fin (N - 1) × ℕ => p ^ v.2) α : ℕ)) := by
-  have hK : ∀ r : K, algebraMap K (MvPolynomial σ (CoordPolynomial K fun _ : ι =>
-      m + 1)) r ∈ (coefficientWeightFiltration p K ι m σ).F 0 := by
+  have hK : ∀ r : K, algebraMap K (MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1)) r ∈ (coefficientWeightFiltration p K ι m σ).F 0 := by
     classical
     intro r β
     rw [MvPolynomial.algebraMap_apply, coeff_C]
     split_ifs
     · exact WittAuxiliary.C_mem_weightFiltration _ _
     · exact zero_mem _
-  have h := WittAuxiliary.Filtration2.aeval_mem_of_weight_le (R := K) (coefficientWeightFiltration p K ι m σ)
-      (coefficient_weight_filtration_mono p K ι m σ) hK
+  have h := WittAuxiliary.Filtration2.aeval_mem_of_weight_le (R := K) (coefficientWeightFiltration p K ι m σ) (coefficient_weight_filtration_mono p K ι m σ) hK
     (fun v => (c : ℤ) * (p : ℤ) ^ v.2) f ((c : ℤ) * (Finsupp.weight (fun v : Fin (N - 1) × ℕ => p ^ v.2) α : ℕ))
     (monomial α (1 : K)) (fun v _ => hf v) (fun a ha => by
       rw [Finset.mem_singleton.1 (support_monomial_subset ha), Finsupp.weight_apply, Finsupp.weight_apply,
@@ -200,7 +192,7 @@ theorem weight_at_most_of_mem_weight_filtration {P : CoordPolynomial K fun _ : �
 end WittCoordinates
 
 theorem polynomial_combination_weight_bound : PolynomialCombinationWeightSpec := by
-  intro p _ K _ _ ι _ _ N m y Q γ hNLeMul3 hQ hNN σ c a ha β
+  intro p _ K _ _ ι _ _ N m y Q γ levelSpace hQ hNN σ c a ha β
   set f : Fin (N - 1) × ℕ → MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1) :=
     fun v => if v.2 ≤ m then (a v.1).coeff v.2 else 0 with hf
   have hEvEq : ev K (fun _ : Fin N => m + 1) (wittSolutionFamily p K σ m N y a) Q =
@@ -218,16 +210,15 @@ theorem polynomial_combination_weight_bound : PolynomialCombinationWeightSpec :=
     have h := ev_map_eq (K := K) ((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K)
       (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q
     rw [AlgHom.restrictScalars_apply] at h
-    have hPoint4 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K :
-        MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] MvPolynomial σ
-            (CoordPolynomial K fun _ : ι => m + 1)) :
+    have hMapEq71 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K :
+        MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1)) :
           MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →+* MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1))
         (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) =
           wittSolutionFamily p K σ m N y fun b => WittVector.mk p fun k => f (b, k) := by
       funext i
       rw [CoordinateFamily.map, map_polynomial_linear_combination_family p K m y _ C f (fun v => by simp) (fun u => by simp)]
       rfl
-    rw [h, hPoint4]
+    rw [h, hMapEq71]
   have hFMem : ∀ v, f v ∈ (coefficientWeightFiltration p K ι m σ).F ((c : ℤ) * (p : ℤ) ^ v.2) := by
     intro v β
     simp only [hf]
@@ -237,7 +228,7 @@ theorem polynomial_combination_weight_bound : PolynomialCombinationWeightSpec :=
   rw [hEvEq, hφ, aeval_def, eval₂_eq, coeff_sum]
   refine Submodule.sum_mem _ fun α hα => ?_
   rw [MvPolynomial.algebraMap_eq, coeff_C_mul]
-  refine Submodule.mul_mem_mul (coeff_mem_of_linear_combination_eval_mem p K m y Q hNLeMul3 hNN α) ?_
+  refine Submodule.mul_mem_mul (coeff_mem_of_linear_combination_eval_mem p K m y Q levelSpace hNN α) ?_
   refine weight_at_most_of_mem_weight_filtration p K ι m (prod_pow_mem_coefficient_weight_filtration p K ι m σ c f hFMem α β) ?_
   have hw := linear_combination_support_weight_le p K m y Q γ hQ α hα
   push_cast

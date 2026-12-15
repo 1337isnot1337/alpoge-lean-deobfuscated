@@ -55,7 +55,7 @@ theorem encodeTorsionDigits_eq_torsionPairIndex {f f' : ℕ → ℕ} (b : Bounde
 
 theorem table_iff_theta_eq [NeZero M] (hM : N ∣ M) {Ω : Matrix (Fin g) (Fin g) ℂ} (h : IsPeriodMatrix Ω)
     {W : ℕ → ℕ → ℂ}
-    (firstVariableCoeff : ∀ r : BoundedCoordinatePair (Fin g) M,
+    (hColumn2 : ∀ r : BoundedCoordinatePair (Fin g) M,
       thetaNullValue M Ω r = W (encodeTorsionDigits (N * M) g (firstTorsionDigit M g (encodeCoordinatePair r))
       (secondTorsionDigit M g (encodeCoordinatePair r))) 0) (l : BoundedCoordinatePair (Fin g) (N * M))
         (b : BoundedCoordinatePair (Fin g) N) :
@@ -88,7 +88,7 @@ theorem table_iff_theta_eq [NeZero M] (hM : N ∣ M) {Ω : Matrix (Fin g) (Fin g
     q := Prod.ext (funext fun i => one _ _) (funext fun i => one _ _)
   have power (n : ℕ) (t : ℂ) : expPiI t ^ n = expPiI (n * t) := by
     rw [expPiI, expPiI, ← Complex.exp_nat_mul, mul_left_comm]
-  have col := firstVariableCoeff r
+  have col := hColumn2 r
   simp only [encodeTorsionDigits, list_sum_range_eq_fin_sum, torsionDigits_torsionPairIndex] at col
   simp only [ThetaTableEntryRelation, encodeTorsionDigits, list_sum_range_eq_fin_sum, torsionDigits_torsionPairIndex, d]
   erw [← col]
@@ -151,11 +151,11 @@ theorem exists_padic_theta_model {L : AlgebraicIntermediateField} [NumberField L
         ∃ c, ∀ b, rationalThetaCoordinates 4 E' θ' a b ^ q = c * rationalThetaCoordinates 4 E' θ' a' b := by
   have h := oddChar.quartic_laws_of_complex_realization X.thetaRelation
   obtain ⟨R, F, _, _, _, ρ, -, hR, hρ, -⟩ := exists_residue_map_with_surjective_integers ε
-  obtain ⟨m, ϑ, m0, hθ, selectByKeyOrder⟩ := oddChar.exists_normalization_with_support hR hρ t h hEightDvd r₀ u
+  obtain ⟨m, ϑ, m0, hθ, hMSpec⟩ := oddChar.exists_normalization_with_support hR hρ t h hEightDvd r₀ u
   let w (s : ℚ) : R := ⟨E s, (hR _).2 (oddChar.padic_norm_character_eq_one h s).le⟩
   have k := oddChar.quartic_laws_reduce ρ h (e := w) m0 (fun _ => rfl) hθ
   have t' := oddChar.two_ne_zero_of_odd_characteristic (F := F) t
-  have s := k.dyadic_nonvanishing_of_support t' hEightDvd r₀ selectByKeyOrder
+  have s := k.dyadic_nonvanishing_of_support t' hEightDvd r₀ hMSpec
   have un {x : R} : ρ x ≠ 0 ↔ ‖ε x‖ = 1 := by
     rw [Ne, hρ, not_lt, ((hR _).1 x.2).ge_iff_eq]
   have k' : oddChar.QuarticThetaLaws (fun s => ε (E s)) fun a => ε (ϑ a) :=

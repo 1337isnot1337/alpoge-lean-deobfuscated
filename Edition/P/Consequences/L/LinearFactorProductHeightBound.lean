@@ -40,7 +40,7 @@ private theorem coeff_height_linear_prod_sharp (b : ℝ) (hb : 0 ≤ b) (s : Mul
   | cons a s ih =>
     intro hs k
     have hQ := ih fun r hr => hs r (Multiset.mem_cons_of_mem hr)
-    have hPowBound8 : (1 : ℝ) ≤ 2 ^ s.card := one_le_pow₀ (by norm_num)
+    have hOneLePow : (1 : ℝ) ≤ 2 ^ s.card := one_le_pow₀ (by norm_num)
     have hB : 0 ≤ (2 ^ s.card - 1) * (b + 1) := mul_nonneg (by linarith) (by linarith)
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, pow_succ]
     refine (coeff_height_X_sub_C_mul_le hB (hs a (Multiset.mem_cons_self a s)) hQ k).trans_eq ?_

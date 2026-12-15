@@ -30,20 +30,20 @@ private lemma coefficient_relation_at_prime_mul (W : WeierstrassCurve ℤ) (a : 
         else 0)) = 0 := by
   have hp0 : 0 < p := hp.pos
   have hpq : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hDivEq2 : p * m / p = m := Nat.mul_div_cancel_left m hp0
+  have hMulDiv : p * m / p = m := Nat.mul_div_cancel_left m hp0
   have hsq : p ^ 2 ∣ p * m ↔ p ∣ m := by
     rw [pow_two]; exact Nat.mul_dvd_mul_iff_left hp0
   have hDivEq7 : p * m / p ^ 2 = m / p := by
     rw [pow_two, Nat.mul_div_mul_left m p hp0]
-  rw [ite_eq_left (dvd_mul_right p m), hDivEq2, hDivEq7]
+  rw [ite_eq_left (dvd_mul_right p m), hMulDiv, hDivEq7]
   have hrel := ha.2.2 p m hp
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp
-  have hRatioBound5 : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
-  by_cases hpPow : p ∣ m
-  · obtain ⟨k, rfl⟩ := hpPow
+  have hmNeZero : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  by_cases hpDvdm : p ∣ m
+  · obtain ⟨k, rfl⟩ := hpDvdm
     have hk : k ≠ 0 := by rintro rfl; simp at hm
-    have hkEq : (k : ℚ) ≠ 0 := by exact_mod_cast hk
+    have hkNeZero : (k : ℚ) ≠ 0 := by exact_mod_cast hk
     rw [ite_eq_left (hsq.mpr (dvd_mul_right p k)), Nat.mul_div_cancel_left k hp0]
     rw [ite_eq_left (dvd_mul_right p k), Nat.mul_div_cancel_left k hp0] at hrel
     have hq : (a (p * (p * k)) : ℚ) =
@@ -52,8 +52,8 @@ private lemma coefficient_relation_at_prime_mul (W : WeierstrassCurve ℤ) (a : 
     rw [hq]
     field_simp
     ring
-  · rw [ite_eq_right (fun h => hpPow (hsq.mp h))]
-    rw [ite_eq_right hpPow] at hrel
+  · rw [ite_eq_right (fun h => hpDvdm (hsq.mp h))]
+    rw [ite_eq_right hpDvdm] at hrel
     have hq : (a (p * m) : ℚ) = primeTrace W p * a m := by
       rw [sub_zero] at hrel; exact_mod_cast hrel
     push_cast

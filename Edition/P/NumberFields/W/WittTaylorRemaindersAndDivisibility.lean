@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittArithmeticAndGenericPairWeights
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (teichmuller_scaling)
+open ArithmeticCore.Poly3.MonicPolynomialData (teichmuller_scaling)
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
@@ -20,20 +20,20 @@ private theorem rootCofactor_coeff_zero_mem_weight (r m q : ℕ) (g₀ : WittVec
     (v : Fin q) : (rootCofactor p K r m g₀ θ v).coeff 0 ∈ weightAtMost p (auxVarDepth r m) K 1 (q / p ^ m) := by
   have hu : ∀ l, (wittVariables p (auxVarDepth r m) K l).coeff 0 ∈ weightAtMost p (auxVarDepth r m) K 1 (1 / p ^ m) :=
       fun l => by
-    simpa using ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.witt_variable_coeff_mem_weight_at_most (ω := 1) m l rfl 0 (Nat.zero_le m)
+    simpa using ArithmeticCore.Poly3.MonicPolynomialData.WittArithmeticWeightBounds.witt_variable_coeff_mem_weight_at_most (ω := 1) m l rfl 0 (Nat.zero_le m)
   have hf : ∀ u ∈ Finset.univ.erase v, (wittVariables p (auxVarDepth r m) K Constraint.numeratorVar).coeff 0 -
       C ((θ u).coeff 0) * (wittVariables p (auxVarDepth r m) K Constraint.denominatorVar).coeff 0 ∈ weightAtMost p (auxVarDepth r m) K 1
           (1 / p ^ m) :=
     fun u _ => sub_mem (hu _)
-      (by simpa using mul_mem_weightAtMost (ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.C_mem_weight_at_most_zero2 ((θ u).coeff 0)) (hu _))
-  have hProdBound := ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittEvaluationWeightBound.prod_pow_mem_weight_at_most (Finset.univ.erase v) _
+      (by simpa using mul_mem_weightAtMost (ArithmeticCore.Poly3.MonicPolynomialData.WittArithmeticWeightBounds.C_mem_weight_at_most_zero2 ((θ u).coeff 0)) (hu _))
+  have hProdMonomial := ArithmeticCore.Poly3.MonicPolynomialData.WittEvaluationWeightBound.prod_pow_mem_weight_at_most (Finset.univ.erase v) _
       (fun _ => 1) _ hf
-  simp only [pow_one, Nat.cast_one, one_mul, Finset.sum_const, nsmul_eq_mul] at hProdBound
+  simp only [pow_one, Nat.cast_one, one_mul, Finset.sum_const, nsmul_eq_mul] at hProdMonomial
   rw [← WittVector.constantCoeff_apply]
   simp only [rootCofactor, map_mul, map_prod, map_sub, WittVector.constantCoeff_apply,
       WittVector.map_coeff]
-  refine ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.mem_weight_le_of_le ?_
-    (mul_mem_weightAtMost (ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.C_mem_weight_at_most_zero2 (g₀.coeff 0)) hProdBound)
+  refine ArithmeticCore.Poly3.MonicPolynomialData.WittArithmeticWeightBounds.mem_weight_le_of_le ?_
+    (mul_mem_weightAtMost (ArithmeticCore.Poly3.MonicPolynomialData.WittArithmeticWeightBounds.C_mem_weight_at_most_zero2 (g₀.coeff 0)) hProdMonomial)
   have hcard : ((Finset.univ.erase v).card : ℝ) ≤ q := by
     exact_mod_cast (Finset.card_erase_le).trans (by simp)
   have hPowPos15 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
@@ -61,15 +61,15 @@ theorem taylor_step_membership2 (hP : TruncatedRootCofactorIdentity) (hH : LowWe
       simp only [x, e, binaryWittVariables, Pi.add_apply, Matrix.cons_val_one, Matrix.cons_val_zero]
       rw [show constantDepth 2 (m + 1) 1 = m + 1 from rfl, hs]
       exact congrArg (WittVector.truncate (m + 1)) (by ring)
-  have hPowBound8 : y.coeff 0 ^ (p ^ m * ((m + 1) * D)) = c ^ (p ^ m * D - N₀) * c ^ N₀ := by
+  have hCoeffPow : y.coeff 0 ^ (p ^ m * ((m + 1) * D)) = c ^ (p ^ m * D - N₀) * c ^ N₀ := by
     rw [← pow_add, Nat.sub_add_cancel hN, hc, ← pow_mul]
     ring_nf
   have hHApplied := hH p K r m k ρ j₀ c' P x w D Λ Γ
-    (ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.TaylorStepMembership2.weighted_homogeneous_mem_weightAtMost hParam hN) hNBound hΛ hΓ
+    (ArithmeticCore.Poly3.MonicPolynomialData.TaylorStepMembership2.weighted_homogeneous_mem_weightAtMost hParam hN) hNBound hΛ hΓ
     (by intro i; fin_cases i; exacts [hx0, hx1]) hFinal
   have hPowMem : c ^ (p ^ m * D - N₀) ∈ weightAtMost p (auxVarDepth r m) K 1 ((m + 1) * q * D) := by
     have h1 := pow_mem_weight_le (pow_mem_weight_le (rootCofactor_coeff_zero_mem_weight r m q g₀ θ v) (m + 1)) (p ^ m * D - N₀)
-    refine ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.WittArithmeticWeightBounds.mem_weight_le_of_le ?_ h1
+    refine ArithmeticCore.Poly3.MonicPolynomialData.WittArithmeticWeightBounds.mem_weight_le_of_le ?_ h1
     have hPowPos15 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
     have hE : ((p ^ m * D - N₀ : ℕ) : ℝ) ≤ (p : ℝ) ^ m * D := by exact_mod_cast Nat.sub_le _ _
     have hScaledLeD : ((p ^ m * D - N₀ : ℕ) : ℝ) / (p : ℝ) ^ m ≤ D := by
@@ -77,9 +77,9 @@ theorem taylor_step_membership2 (hP : TruncatedRootCofactorIdentity) (hH : LowWe
     calc ((p ^ m * D - N₀ : ℕ) : ℝ) * ((m + 1 : ℕ) * (q / (p : ℝ) ^ m))
         = (m + 1) * q * (((p ^ m * D - N₀ : ℕ) : ℝ) / (p : ℝ) ^ m) := by push_cast; ring
       _ ≤ (m + 1) * q * D := mul_le_mul_of_nonneg_left hScaledLeD (by positivity)
-  have hmul := ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.TaylorStepMembership2.mul_mem_submodule_mul_weight_at_most4 hPowMem hHApplied
+  have hmul := ArithmeticCore.Poly3.MonicPolynomialData.TaylorStepMembership2.mul_mem_submodule_mul_weight_at_most4 hPowMem hHApplied
   have heq : ((Λ + Γ + (m + 1) * q) * D : ℝ) = (Λ + Γ) * D + (m + 1) * q * D := by ring
-  rw [heq, hPowBound8, mul_assoc (c ^ (p ^ m * D - N₀)), hEvalScale, ← mul_sub]
+  rw [heq, hCoeffPow, mul_assoc (c ^ (p ^ m * D - N₀)), hEvalScale, ← mul_sub]
   exact hmul
 
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
@@ -122,8 +122,8 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.LowWeightTaylorRemainderBound (AuxVar3 auxVarWeight tailVarWeight genericRhoWitt genericTailWitt genericPair leftExponent
+open ArithmeticCore.Poly3.MonicPolynomialData (lowWeightTaylorSum)
+open ArithmeticCore.Poly3.MonicPolynomialData.LowWeightTaylorRemainderBound (AuxVar3 auxVarWeight tailVarWeight genericRhoWitt genericTailWitt genericPair leftExponent
   genericPair_hasWittDegreeBound
   generic_pair_support_weight_bound indexWeight_leftExponent_eq mem_weight_le_of_le prod_mem_weightAtMost3 ev_mem_degreeSubmodule)
 
@@ -268,8 +268,8 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (movingDerivativeSupportSpace)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix wittDegreeWeight)
+open ArithmeticCore.Poly3 (movingDerivativeSupportSpace)
+open ArithmeticCore.Poly3.MonicPolynomialData (lowWeightTaylorSum frobeniusRootMatrix wittDegreeWeight)
 
 theorem low_weight_taylor_divisibility (hF : MovingDerivativeDivisibility) : LowWeightTaylorDivisibility := by
   intro p _ K _ r m θ e g P y L U E' N hP hN hLU
@@ -303,7 +303,7 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (wittShear movingDerivativeSupportSpace)
+open ArithmeticCore.Poly3 (wittShear movingDerivativeSupportSpace)
 
 namespace MovingDerivativeDivisibility
 
@@ -407,14 +407,14 @@ theorem distinct_power_product_divisibility : DistinctPowerProductDivisibility :
   intro p _ K _ r m n y N Q hy hQ
   have hIndexInjective : Function.Injective fun j => zeroCoordIndex7 r m (y j) := fun i j h =>
     hy (congrArg (fun v : CoordIndex (auxVarDepth r m) => v.1.1) h)
-  have hPowBound8 : ∀ j, liftedVariable p K r m (y j) ^ N j =
+  have hCoeffPow : ∀ j, liftedVariable p K r m (y j) ^ N j =
       monomial (Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
     intro j
     rw [liftedVariable_eq_X_pow, ← pow_mul, X_pow_eq_monomial]
-  have hProdBound : (∏ j, liftedVariable p K r m (y j) ^ N j) =
+  have hProdMonomial : (∏ j, liftedVariable p K r m (y j) ^ N j) =
       monomial (∑ j, Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
-    simp only [hPowBound8, monomial_sum_one]
-  rw [← dvd_iff_exists_eq_mul_right, hProdBound, monomial_one_dvd_iff_le_support]
+    simp only [hCoeffPow, monomial_sum_one]
+  rw [← dvd_iff_exists_eq_mul_right, hProdMonomial, monomial_one_dvd_iff_le_support]
   intro a ha u
   rw [Finsupp.finsetSum_apply]
   by_cases hu : ∃ j, zeroCoordIndex7 r m (y j) = u
@@ -422,7 +422,7 @@ theorem distinct_power_product_divisibility : DistinctPowerProductDivisibility :
     rw [Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne (fun h => hij (hIndexInjective h.symm)))
       (fun h => absurd (Finset.mem_univ j) h), Finsupp.single_eq_same]
     have hj := hQ j
-    rw [← dvd_iff_exists_eq_mul_right, hPowBound8, monomial_one_dvd_iff_le_support] at hj
+    rw [← dvd_iff_exists_eq_mul_right, hCoeffPow, monomial_one_dvd_iff_le_support] at hj
     simpa using hj a ha (zeroCoordIndex7 r m (y j))
   · simp only [not_exists] at hu
     rw [Finset.sum_eq_zero fun i _ => Finsupp.single_eq_of_ne (Ne.symm (hu i))]

@@ -57,18 +57,18 @@ theorem summable_derivative_term_norm {y : ℂ⸨X⸩}
     ((summable_coeff_norm_mul_rpow_int hy h₁ (by linarith)).add (summable_coeff_norm_mul_rpow_int hy (by linarith) h₂)).congr
       fun i => by ring
   set q := ‖s‖ / r₂ with hq
-  have hqPos2 : 0 ≤ q := by positivity
-  have hqLower : q < 1 := (div_lt_one (by linarith)).mpr hs₂
+  have hqNonneg : 0 ≤ q := by positivity
+  have hqLtOne : q < 1 := (div_lt_one (by linarith)).mpr hs₂
   set C := (∑' k : ℕ, (k : ℝ) ^ 1 * q ^ k) + ∑' k : ℕ, (k : ℝ) ^ 1 * (1 / 2 : ℝ) ^ k
-  have hOneLe2 : 0 ≤ ∑' k : ℕ, (k : ℝ) ^ 1 * q ^ k := tsum_nonneg fun k => by positivity
-  have hCTwoLe : 0 ≤ ∑' k : ℕ, (k : ℝ) ^ 1 * (1 / 2 : ℝ) ^ k := tsum_nonneg fun k => by positivity
+  have hSumQNonneg : 0 ≤ ∑' k : ℕ, (k : ℝ) ^ 1 * q ^ k := tsum_nonneg fun k => by positivity
+  have hSumHalfNonneg : 0 ≤ ∑' k : ℕ, (k : ℝ) ^ 1 * (1 / 2 : ℝ) ^ k := tsum_nonneg fun k => by positivity
   have hbound : ∀ i : ℤ, |(i : ℝ)| * ‖s‖ ^ i ≤ C * (r₁ ^ i + r₂ ^ i) := by
     intro i
     rcases Int.eq_nat_or_neg i with ⟨n, rfl | rfl⟩
     · simp only [zpow_natCast, Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n)]
       have e : ‖s‖ ^ n = q ^ n * r₂ ^ n := by
         rw [hq, div_pow, div_mul_cancel₀]; exact pow_ne_zero _ (by linarith)
-      have := nat_mul_pow_le_geometric_moment hqPos2 hqLower n
+      have := nat_mul_pow_le_geometric_moment hqNonneg hqLtOne n
       have hPowBound21 : 0 ≤ r₁ ^ n := pow_nonneg h₁.le n
       have hInvPowTwoNonneg : 0 ≤ r₂ ^ n := pow_nonneg (by linarith) n
       calc (n : ℝ) * ‖s‖ ^ n = (n * q ^ n) * r₂ ^ n := by rw [e]; ring
@@ -122,9 +122,9 @@ theorem has_deriv_at_laurent_sum {y : ℂ⸨X⸩}
   have hu : Summable fun i : ℤ => ‖y.coeff i‖ * (r₁ ^ i + r₂ ^ i) :=
     ((summable_coeff_norm_mul_rpow_int hy h₁ (by linarith)).add (summable_coeff_norm_mul_rpow_int hy (by linarith) h₂)).congr
       fun i => by ring
-  have hNonzero : ∀ w ∈ U, w ≠ 0 := fun w hw => norm_pos_iff.mp (h₁.trans hw.1)
+  have hUNeZero : ∀ w ∈ U, w ≠ 0 := fun w hw => norm_pos_iff.mp (h₁.trans hw.1)
   have hF : ∀ i : ℤ, DifferentiableOn ℂ (fun w : ℂ => y.coeff i * w ^ i) U := fun i w hw =>
-    ((differentiableAt_zpow.mpr (Or.inl (hNonzero w hw))).const_mul _).differentiableWithinAt
+    ((differentiableAt_zpow.mpr (Or.inl (hUNeZero w hw))).const_mul _).differentiableWithinAt
   have hle : ∀ (i : ℤ) (w : ℂ), w ∈ U → ‖y.coeff i * w ^ i‖ ≤ ‖y.coeff i‖ * (r₁ ^ i + r₂ ^ i) :=
     fun i w hw => by
       rw [norm_mul, norm_zpow]
@@ -153,9 +153,9 @@ theorem tendsto_rescaled_laurent_sum {y : ℂ⸨X⸩}
   have hM := summable_coeff_norm_mul_rpow_int hy (r := 1 / 2) (by norm_num) (by norm_num)
   set M := ∑' n : ℤ, ‖y.coeff n‖ * (1 / 2 : ℝ) ^ n
   set K : ℝ := 2 * (1 / 2 : ℝ) ^ (-k) * M
-  have hBounded3 : ∀ s : ℂ, s ≠ 0 → ‖s‖ < 1 / 2 →
+  have hLaurentApprox : ∀ s : ℂ, s ≠ 0 → ‖s‖ < 1 / 2 →
       ‖(∑' n : ℤ, y.coeff n * s ^ n) * s ^ (-k) - y.coeff k‖ ≤ K * ‖s‖ := by
-    intro s hs hSqrtLe4
+    intro s hs hsSmall
     have hs' : 0 < ‖s‖ := norm_pos_iff.mpr hs
     have hsum : Summable fun n : ℤ => y.coeff n * s ^ (n - k) := by
       refine Summable.of_norm (((hy s hs (by linarith)).mul_right ‖s ^ (-k)‖).congr fun n => ?_)
@@ -165,7 +165,7 @@ theorem tendsto_rescaled_laurent_sum {y : ℂ⸨X⸩}
       refine tsum_congr fun n => ?_
       rw [mul_assoc, ← zpow_add₀ hs, sub_eq_add_neg]
     rw [e1, hsum.tsum_eq_add_tsum_ite k, sub_self, zpow_zero, mul_one, add_sub_cancel_left]
-    have hPointwise : ∀ n : ℤ, ‖(if n = k then (0 : ℂ) else y.coeff n * s ^ (n - k))‖ ≤
+    have hTermBound : ∀ n : ℤ, ‖(if n = k then (0 : ℂ) else y.coeff n * s ^ (n - k))‖ ≤
         2 * (1 / 2 : ℝ) ^ (-k) * ‖s‖ * (‖y.coeff n‖ * (1 / 2 : ℝ) ^ n) := by
       intro n
       split_ifs with h
@@ -174,7 +174,7 @@ theorem tendsto_rescaled_laurent_sum {y : ℂ⸨X⸩}
       · rw [hk n hlt, zero_mul, norm_zero]; positivity
       obtain ⟨j, hj⟩ : ∃ j : ℕ, n - k = (j : ℤ) + 1 := ⟨(n - k - 1).toNat, by omega⟩
       rw [norm_mul, norm_zpow, hj, zpow_add_one₀ hs'.ne', zpow_natCast]
-      have hsj : ‖s‖ ^ j ≤ (1 / 2 : ℝ) ^ j := pow_le_pow_left₀ hs'.le hSqrtLe4.le j
+      have hsj : ‖s‖ ^ j ≤ (1 / 2 : ℝ) ^ j := pow_le_pow_left₀ hs'.le hsSmall.le j
       have e2 : (1 / 2 : ℝ) ^ (-k) * (1 / 2 : ℝ) ^ n = (1 / 2 : ℝ) ^ j * (1 / 2) := by
         rw [← zpow_add₀ (by norm_num), ← zpow_natCast, ← zpow_add_one₀ (by norm_num), ← hj]
         ring_nf
@@ -184,7 +184,7 @@ theorem tendsto_rescaled_laurent_sum {y : ℂ⸨X⸩}
           rw [← e2]; ring
     calc ‖∑' n : ℤ, (if n = k then (0 : ℂ) else y.coeff n * s ^ (n - k))‖
         ≤ ∑' n : ℤ, 2 * (1 / 2 : ℝ) ^ (-k) * ‖s‖ * (‖y.coeff n‖ * (1 / 2 : ℝ) ^ n) :=
-          tsum_of_norm_bounded (hM.mul_left _).hasSum hPointwise
+          tsum_of_norm_bounded (hM.mul_left _).hasSum hTermBound
       _ = K * ‖s‖ := by rw [tsum_mul_left]; ring
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have hlim : Tendsto (fun s : ℂ => K * ‖s‖) (𝓝[≠] 0) (𝓝 0) := by
@@ -195,7 +195,7 @@ theorem tendsto_rescaled_laurent_sum {y : ℂ⸨X⸩}
   refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hlim
   have hball : Metric.ball (0 : ℂ) (1 / 2) ∈ 𝓝[≠] (0 : ℂ) :=
     mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds _ (by norm_num))
-  filter_upwards [hball, self_mem_nhdsWithin] with s hSqrtLe4 hs0
-  exact hBounded3 s hs0 (by simpa using hSqrtLe4)
+  filter_upwards [hball, self_mem_nhdsWithin] with s hsSmall hs0
+  exact hLaurentApprox s hs0 (by simpa using hsSmall)
 
 end ArithmeticCore.MilnorWood2.PlaneCurveHeights.ComplexBranchEstimates.ComplexBranchDifferentialBound.LaurentDifferentiation

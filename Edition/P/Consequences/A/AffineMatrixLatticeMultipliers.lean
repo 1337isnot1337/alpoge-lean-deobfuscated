@@ -23,17 +23,17 @@ private lemma mem_period_pair_lattice_iff {τ : ℍ} {x : ℂ} :
 private lemma automorphy_factor_ne_zero (hX : IsMobiusTransform X τ₁ τ₂) : (X 1 0 : ℂ) * τ₁ + X 1 1 ≠ 0 := by
   intro h
   have hImEq := congrArg Complex.im h
-  have hTailBound := congrArg Complex.re h
+  have hRealPart := congrArg Complex.re h
   simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, coe_re,
     coe_im, zero_mul, add_zero, Complex.zero_im, mul_eq_zero] at hImEq
   have hc : X 1 0 = 0 := by
     rcases hImEq with h | h
     · exact_mod_cast h
     · exact absurd h τ₁.im_pos.ne'
-  have hd : X 1 1 = 0 := by simpa [hc] using hTailBound
-  have hDetAux4 := hX.1
-  rw [Matrix.det_fin_two, hc, hd] at hDetAux4
-  simp at hDetAux4
+  have hd : X 1 1 = 0 := by simpa [hc] using hRealPart
+  have hDet := hX.1
+  rw [Matrix.det_fin_two, hc, hd] at hDet
+  simp at hDet
 
 private lemma det_quotient_eq_first_column2 (hX : IsMobiusTransform X τ₁ τ₂) :
     detAutomorphyQuotient X τ₁ = X 0 0 - X 1 0 * τ₂ := by
@@ -74,12 +74,12 @@ theorem det_quotient_torsion_congr (hX : IsMobiusTransform X τ₁ τ₂) (p : �
   obtain ⟨k₀, hk₀⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h0
   obtain ⟨k₁, hk₁⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h1
   have hk₀' := congrArg (Int.cast : ℤ → ℂ) hk₀
-  have hCastK := congrArg (Int.cast : ℤ → ℂ) hk₁
-  push_cast at hk₀' hCastK
+  have hk1Cast := congrArg (Int.cast : ℤ → ℂ) hk₁
+  push_cast at hk₀' hk1Cast
   refine mem_period_pair_lattice_iff.2 ⟨-k₀, k₁, ?_⟩
   rw [torsionPoint, torsionPoint, mul_div_assoc', div_sub_div_same, eq_div_iff hp]
   push_cast
-  linear_combination hk₀' - (τ₂ : ℂ) * hCastK - ((v 0).val : ℂ) * det_quotient_eq_first_column2 hX +
+  linear_combination hk₀' - (τ₂ : ℂ) * hk1Cast - ((v 0).val : ℂ) * det_quotient_eq_first_column2 hX +
     ((v 1).val : ℂ) * det_quotient_mul_tau2 hX
 
 theorem affine_compatible_mul (h₁ : IsMobiusTransform X τ₁ τ₂) (h₂ : IsMobiusTransform X' τ₂ τ₃) : IsMobiusTransform (X' * X) τ₁ τ₃ := by

@@ -53,28 +53,28 @@ theorem exists_bounded_regular_chart_system {G : ℕ → ℕ} (hG : Good G) {k :
         (augmentedCoordinates2 (algebraMap k F θ) ζ e (aeval ζ (specialise2 θ qs))) ∧
       (∀ i ∉ freeCoordinateVariables o, Bounded2 (G g) (augmentedEquations (B := B) μ' qs e o i)) ∧
       Fintype.card (ChartVariable r B) ≤ G g := by
-  obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hμ
-  obtain ⟨μ', ⟨⟩, hMuSize, h0, h1⟩ := hSpan5.exists_bounded_simple_relation hμ0 hRelBound4 (g' := G g)
+  obtain ⟨μ, hμ0, hMuSpec, hMuBound⟩ := hμ
+  obtain ⟨μ', ⟨⟩, hMuPrimeSpec, h0, h1⟩ := hMuSpec.exists_bounded_simple_relation hμ0 hMuBound (g' := G g)
     ((by nlinarith : g * (g + 1) ≤ (g + 2) ^ 2).trans
       ((Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 g)))
   have hg : 1 ≤ g := by omega
-  have hgGrowth : g + 2 ≤ G g := (Nat.le_self_pow (by omega) (g + 2)).trans (hG.2 g)
+  have hgAddTwoLe : g + 2 ≤ G g := (Nat.le_self_pow (by omega) (g + 2)).trans (hG.2 g)
   set x : ChartVariable r B → F := augmentedCoordinates2 (algebraMap k F θ) ζ e (aeval ζ (specialise2 θ qs))
     with hx
-  have hEvalZero24 : aeval x (rename (fun _ : Unit => (ChartVariable.doubleLowerThreshold : ChartVariable r B)) μ') = 0 := by
+  have hAevalMuPrime : aeval x (rename (fun _ : Unit => (ChartVariable.doubleLowerThreshold : ChartVariable r B)) μ') = 0 := by
     rw [aeval_rename]
     change aeval (algebraMap k F ∘ fun _ : Unit => θ) μ' = 0
     rw [aeval_algebraMap_apply, h0, map_zero]
-  have hThetaDiff : aeval x (rename (fun _ : Unit => (ChartVariable.doubleLowerThreshold : ChartVariable r B))
+  have hAevalRename : aeval x (rename (fun _ : Unit => (ChartVariable.doubleLowerThreshold : ChartVariable r B))
       (pderiv () μ')) ≠ 0 := by
     rw [aeval_rename]
     change aeval (algebraMap k F ∘ fun _ : Unit => θ) (pderiv () μ') ≠ 0
     rw [aeval_algebraMap_apply]
     exact (map_ne_zero _).mpr h1
   have hb : ∀ b : B, ζ b ≠ 0 := fun b => hB b b.2
-  refine ⟨μ', hMuSize, h0, ⟨fun i _ => ?_, fun v hWitness hKer => ?_⟩, fun i _ => ?_, ?_⟩
+  refine ⟨μ', hMuPrimeSpec, h0, ⟨fun i _ => ?_, fun v hv hvCond => ?_⟩, fun i _ => ?_, ?_⟩
   · rcases i with ⟨⟩ | l | ⟨l, b⟩ | ⟨l, b⟩ | b
-    · exact hEvalZero24
+    · exact hAevalMuPrime
     · change aeval x (if l = o then X (ChartVariable.coord2 l) - 1 else 0) = 0
       split_ifs with hl
       · rw [map_sub, aeval_X, map_one]
@@ -96,7 +96,7 @@ theorem exists_bounded_regular_chart_system {G : ℕ → ℕ} (hG : Good G) {k :
       rw [map_sub, map_mul, map_pow, aeval_X, aeval_X, hs]
       change aeval ζ (specialise2 θ qs) / ζ b ^ e * ζ b ^ e - aeval ζ (specialise2 θ qs) = 0
       rw [div_mul_cancel₀ _ (pow_ne_zero e (hb b)), sub_self]
-  · have key : ∀ i ∉ freeCoordinateVariables o, directionalDerivative2 x v (augmentedEquations (B := B) μ' qs e o i) = 0 := hKer
+  · have key : ∀ i ∉ freeCoordinateVariables o, directionalDerivative2 x v (augmentedEquations (B := B) μ' qs e o i) = 0 := hvCond
     have hc : ∀ l, v (ChartVariable.coord2 l) = 0 := by
       intro l
       by_cases hl : l = o
@@ -106,14 +106,14 @@ theorem exists_bounded_regular_chart_system {G : ℕ → ℕ} (hG : Good G) {k :
         rw [hrel, directional_derivative_sub, directional_derivative_X2, directional_derivative_one, sub_zero] at h
         rw [hl]
         exact h
-      · exact hWitness _ ((coord_mem_freeCoordinates_iff o l).mpr hl)
+      · exact hv _ ((coord_mem_freeCoordinates_iff o l).mpr hl)
     have hθ : v ChartVariable.doubleLowerThreshold = 0 := by
       have h := key _ (theta_not_mem_freeCoordinates o)
       have hrel : augmentedEquations (B := B) μ' qs e o ChartVariable.doubleLowerThreshold =
           rename (fun _ : Unit => (ChartVariable.doubleLowerThreshold : ChartVariable r B)) μ' := rfl
       rw [hrel, directional_derivative_rename_unit] at h
-      exact (mul_eq_zero.mp h).resolve_right hThetaDiff
-    have hBounds2 : directionalDerivative2 x v (renameToChartVariables qs) = 0 := directional_derivative_eq_zero x v fun l hl => by
+      exact (mul_eq_zero.mp h).resolve_right hAevalRename
+    have hVanishQs : directionalDerivative2 x v (renameToChartVariables qs) = 0 := directional_derivative_eq_zero x v fun l hl => by
       obtain ⟨i, -, rfl⟩ :=
         mem_vars_rename (fun o : Option (Fin (r + 1)) => o.elim ChartVariable.doubleLowerThreshold ChartVariable.coord2) qs hl
       cases i with
@@ -138,13 +138,13 @@ theorem exists_bounded_regular_chart_system {G : ℕ → ℕ} (hG : Good G) {k :
       have h := key _ (auxiliary_not_mem_freeCoordinates o b)
       have hrel : augmentedEquations (B := B) μ' qs e o (ChartVariable.sectionRatio b) =
           X (ChartVariable.sectionRatio b) * X (ChartVariable.coord2 b.1) ^ e - renameToChartVariables qs := rfl
-      have hPowBound8 : directionalDerivative2 x v (X (ChartVariable.coord2 (B := B) b.1) ^ e) = 0 :=
+      have hVanishXPow : directionalDerivative2 x v (X (ChartVariable.coord2 (B := B) b.1) ^ e) = 0 :=
         directional_derivative_eq_zero x v fun l hl => by
           have h' := vars_pow (X (ChartVariable.coord2 (B := B) b.1) : MvPolynomial (ChartVariable r B) ℤ) e hl
           rw [vars_X, Finset.mem_singleton] at h'
           rw [h']
           exact hc _
-      simp only [hrel, directional_derivative_sub, directional_derivative_mul2, directional_derivative_X2, hPowBound8, hBounds2, mul_zero,
+      simp only [hrel, directional_derivative_sub, directional_derivative_mul2, directional_derivative_X2, hVanishXPow, hVanishQs, mul_zero,
         add_zero, sub_zero, map_pow, aeval_X] at h
       exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero e (hb b))
     funext w
@@ -155,7 +155,7 @@ theorem exists_bounded_regular_chart_system {G : ℕ → ℕ} (hG : Good G) {k :
     · exact hs l b
     · exact hd b
   · rcases i with ⟨⟩ | l | ⟨l, b⟩ | ⟨l, b⟩ | b
-    · exact Bounded2.rename _ hMuSize
+    · exact Bounded2.rename _ hMuPrimeSpec
     · change Bounded2 (G g) (if l = o then X (ChartVariable.coord2 l) - 1 else 0)
       split_ifs
       · exact Bounded2.mono (by omega) (Bounded2.sub2 (bounded_X _) (bounded_one 1))

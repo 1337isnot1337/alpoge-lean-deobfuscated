@@ -47,8 +47,8 @@ private lemma prob_nonneg2 (μ : FiniteDistribution Ω) (hμ : μ.IsProbability)
 
 private lemma fibre_prob_le_of_determines (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) {X : Ω → α} {Y : Ω → β}
     (h : μ.IsDeterminedBy Y X) {ω : Ω} (hω : ω ∈ μ.supp) : fibreProb μ Y ω ≤ fibreProb μ X ω := by
-  refine Finset.sum_le_sum_of_subset_of_nonneg (fun ω' hOmega => ?_) fun ω' _ _ => hμ.1 ω'
-  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hOmega
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun ω' hOmegaMem19 => ?_) fun ω' _ _ => hμ.1 ω'
+  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hOmegaMem19
   exact Finset.mem_filter.2 ⟨h1, h ω' h1 ω hω h2⟩
 
 private lemma partition_entropy_eq_of_fibres_iff_on_supp2 (μ : FiniteDistribution Ω) {X : Ω → α} {Y : Ω → β}
@@ -56,7 +56,7 @@ private lemma partition_entropy_eq_of_fibres_iff_on_supp2 (μ : FiniteDistributi
   rw [partition_entropy_eq_sum_neg_log_fibre_prob2, partition_entropy_eq_sum_neg_log_fibre_prob2]
   refine Finset.sum_congr rfl fun ω hω => ?_
   simp only [fibreProb, hProb2]
-  rw [Finset.filter_congr fun ω' hOmega => h ω hω ω' hOmega]
+  rw [Finset.filter_congr fun ω' hOmegaMem19 => h ω hω ω' hOmegaMem19]
 
 private lemma sum_fibre_probs_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) :
     ∑ x ∈ μ.supp.image X, μ.hProb2 (fun ω => X ω = x) = 1 := by
@@ -66,13 +66,13 @@ private lemma sum_fibre_probs_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsPr
 private lemma entropy_le_log_card_image (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) :
     μ.partitionEntropy X ≤ log #(μ.supp.image X) := by
   set t := μ.supp.image X
-  have hNonzero : μ.supp.Nonempty := by
+  have hSuppNonempty : μ.supp.Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
     have := hμ.2
     rw [h, Finset.sum_empty] at this
     exact zero_ne_one this
-  have hn : (0 : ℝ) < #t := by exact_mod_cast (hNonzero.image X).card_pos
+  have hn : (0 : ℝ) < #t := by exact_mod_cast (hSuppNonempty.image X).card_pos
   have hj := concaveOn_negMulLog.le_map_sum (t := t) (w := fun _ => 1 / (#t : ℝ))
     (p := fun x => μ.hProb2 fun ω => X ω = x) (fun _ _ => by positivity)
     (by rw [Finset.sum_const, nsmul_eq_mul]; field_simp)
@@ -113,7 +113,7 @@ private lemma weighted_fibre_ratio_sum_le_one (μ : FiniteDistribution Ω) (hμ 
     (hDataZ : μ.IsDeterminedBy Z Y) :
     ∑ ω ∈ μ.supp, μ.w ω * (fibreProb μ (fun ω => (X ω, Y ω)) ω * fibreProb μ Z ω /
       (fibreProb μ Y ω * fibreProb μ (fun ω => (X ω, Z ω)) ω)) ≤ 1 := by
-  have hExp : ∀ ω ∈ μ.supp, μ.w ω * (fibreProb μ (fun ω => (X ω, Y ω)) ω * fibreProb μ Z ω /
+  have hWeightBound : ∀ ω ∈ μ.supp, μ.w ω * (fibreProb μ (fun ω => (X ω, Y ω)) ω * fibreProb μ Z ω /
       (fibreProb μ Y ω * fibreProb μ (fun ω => (X ω, Z ω)) ω)) =
       ∑ a ∈ μ.supp, ∑ b ∈ μ.supp, if Y b = Y a then μ.w a / fibreProb μ Y a * μ.w b *
         (if (X ω, Z ω) = (X a, Z b) then μ.w ω / fibreProb μ (fun ω => (X ω, Z ω)) ω else 0) else 0 := by
@@ -140,7 +140,7 @@ private lemma weighted_fibre_ratio_sum_le_one (μ : FiniteDistribution Ω) (hμ 
       · rw [ite_eq_left hyb, ite_eq_right (fun e => hc ⟨(congrArg Prod.fst e).symm,
           ((hDataZ ω hω b hb (congrArg Prod.snd e)).trans hyb).symm, (congrArg Prod.snd e).symm⟩), mul_zero]
       · rw [ite_eq_right hyb]
-  rw [Finset.sum_congr rfl hExp, Finset.sum_comm]
+  rw [Finset.sum_congr rfl hWeightBound, Finset.sum_comm]
   calc ∑ a ∈ μ.supp, ∑ ω ∈ μ.supp, ∑ b ∈ μ.supp, (if Y b = Y a then μ.w a / fibreProb μ Y a * μ.w b *
         (if (X ω, Z ω) = (X a, Z b) then μ.w ω / fibreProb μ (fun ω => (X ω, Z ω)) ω else 0) else 0)
       = ∑ a ∈ μ.supp, ∑ b ∈ μ.supp, ∑ ω ∈ μ.supp, (if Y b = Y a then μ.w a / fibreProb μ Y a * μ.w b *
@@ -179,12 +179,12 @@ private lemma cond_entropy_le_of_refinement (μ : FiniteDistribution Ω) (hμ : 
     · rw [← h, zero_mul, zero_mul]
     have p1 := h.trans_le (weight_le_fibre_prob μ hμ (fun ω => (X ω, Y ω)) hω)
     have p2 := h.trans_le (weight_le_fibre_prob μ hμ Z hω)
-    have hStep16 := h.trans_le (weight_le_fibre_prob μ hμ Y hω)
-    have hSucc := h.trans_le (weight_le_fibre_prob μ hμ (fun ω => (X ω, Z ω)) hω)
+    have hFibreY := h.trans_le (weight_le_fibre_prob μ hμ Y hω)
+    have hFibreXZ := h.trans_le (weight_le_fibre_prob μ hμ (fun ω => (X ω, Z ω)) hω)
     refine mul_le_mul_of_nonneg_left ?_ h.le
     have hu := one_sub_inv_le_log_of_pos (x := fibreProb μ Y ω * fibreProb μ (fun ω => (X ω, Z ω)) ω /
       (fibreProb μ (fun ω => (X ω, Y ω)) ω * fibreProb μ Z ω)) (by positivity)
-    rw [log_div (by positivity) (by positivity), log_mul hStep16.ne' hSucc.ne', log_mul p1.ne' p2.ne', inv_div] at hu
+    rw [log_div (by positivity) (by positivity), log_mul hFibreY.ne' hFibreXZ.ne', log_mul p1.ne' p2.ne', inv_div] at hu
     linarith
   rw [condEntropy, condEntropy, partition_entropy_eq_sum_neg_log_fibre_prob2, partition_entropy_eq_sum_neg_log_fibre_prob2, partition_entropy_eq_sum_neg_log_fibre_prob2, partition_entropy_eq_sum_neg_log_fibre_prob2]
   have hs := Finset.sum_le_sum key
@@ -214,8 +214,8 @@ theorem finite_entropy_laws : EntropyBasics := by
   refine ⟨cond_entropy_nonneg μ hμ X Y, hXY, entropy_le_log_card_image μ hμ X, cond_entropy_le_of_refinement μ hμ X Y Z, ?_, ?_⟩
   · intro h
     rw [condEntropy, sub_eq_zero]
-    refine partition_entropy_eq_of_fibres_iff_on_supp2 μ fun ω hω ω' hOmega => ⟨fun e => congrArg Prod.snd e, fun e => ?_⟩
-    exact Prod.ext (h ω' hOmega ω hω e) e
+    refine partition_entropy_eq_of_fibres_iff_on_supp2 μ fun ω hω ω' hOmegaMem19 => ⟨fun e => congrArg Prod.snd e, fun e => ?_⟩
+    exact Prod.ext (h ω' hOmegaMem19 ω hω e) e
   · have e1 : μ.partitionEntropy (fun ω => ((X ω, Z ω), Y ω)) = μ.partitionEntropy (fun ω => (X ω, (Y ω, Z ω))) :=
       partition_entropy_eq_of_fibres_iff_on_supp2 μ fun ω _ ω' _ => by simp only [Prod.mk.injEq]; tauto
     have e2 : μ.partitionEntropy (fun ω => (Z ω, Y ω)) = μ.partitionEntropy (fun ω => (Y ω, Z ω)) :=

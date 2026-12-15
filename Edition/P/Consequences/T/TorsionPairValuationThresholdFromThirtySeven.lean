@@ -29,19 +29,19 @@ private lemma det_modular_reduction_eq_one2 {p : ℕ} (g : SL(2, ℤ)) : (g.1.ma
 private lemma inv_sign_smul_of_det_one {p : ℕ} {ε : ZMod p} (hε : ε = 1 ∨ ε = -1)
     {M : Matrix (Fin 2) (Fin 2) (ZMod p)} (hM : M.det = 1) : (ε • M)⁻¹ = ε • M⁻¹ := by
   have hu : IsUnit M.det := by rw [hM]; exact isUnit_one
-  have hEpsLe6 : ε * ε = 1 := by rcases hε with rfl | rfl <;> ring
+  have hEpsSq : ε * ε = 1 := by rcases hε with rfl | rfl <;> ring
   refine Matrix.inv_eq_left_inv ?_
-  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hEpsLe6, one_smul, Matrix.nonsing_inv_mul _ hu]
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hEpsSq, one_smul, Matrix.nonsing_inv_mul _ hu]
 
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
   [FiniteDimensional F L] [IsGalois F L]
 
 theorem exists_uniform_bound_for_two_translates
-    (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
-    (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
-    (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hSubset2 : puiseuxRootBound) (hQLower : QExpansionPolynomialInJ)
-    (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDisc : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
+    (hFrickeInv : frickeInvariance) (hFrickeExp : frickeIntegralExpansion) (hFrickeAux : frickeGaloisAction) (hFricke3 : frickeRelations)
+    (hWpUnits : wpDifferenceUnits) (hOrbitPoly : orbitPolynomialIntegral) (hRigidity7 : matrixAgreementRigidity) (hSurjective7 : jSurjectiveOrbits)
+    (hJRamification : jRamificationOrder) (hIndexJ : latticeJEqJ) (hPuiseux : puiseuxRootBound) (hQExpPoly : QExpansionPolynomialInJ)
+    (hSymmPoly : SymmetricFunctionsPolynomialInJ) (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ)
+    {W₁ W₂ : WeierstrassCurve F} (hΔ₁ : W₁.Δ ≠ 0) (hDiscTwo : W₂.Δ ≠ 0) {p : ℕ} [Fact p.Prime]
     (hp : 37 ≤ p) {ι : L →+* ℂ} {ζ : L} (hζ : IsPrimitiveRoot ζ p) (P₁ : CompatibleTorsionBasis F L W₁ p ι ζ)
     (P₂ : CompatibleTorsionBasis F L W₂ p ι ζ) {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ}
     {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
@@ -49,7 +49,7 @@ theorem exists_uniform_bound_for_two_translates
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ρ : L) (hρ : ι ρ = R ψ P₁.τ P₂.τ)
     {w : HeightOneSpectrum (𝓞 L)} {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v)
-    (hvSix : projectiveVanishingOrder v (6 * p : F) = 0)
+    (hOrdZero3 : projectiveVanishingOrder v (6 * p : F) = 0)
     (h₁ : 0 < -projectiveVanishingOrder v (jInv2 W₁))
     (h₂ : 0 < -projectiveVanishingOrder v (jInv2 W₂))
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] [Algebra L Ω] (ν : AddValuation Ω (WithTop ℝ))
@@ -67,18 +67,18 @@ theorem exists_uniform_bound_for_two_translates
             m (g₂.1.map ((↑) : ℤ → ZMod p) * ψ * (g₁.1.map ((↑) : ℤ → ZMod p))⁻¹) i i' *
               β i a * β i' b') x₁ x₂ D) := by
   obtain ⟨c, -, hc⟩ := j_integral_expansion
-  obtain ⟨hAOne5, hB₁⟩ := mod_matrix_eq_up_to_sign_of_approx hWBound hHoms hΔ₁ hp P₁ hvSix h₁ ν hν
+  obtain ⟨firstBound, hB₁⟩ := mod_matrix_eq_up_to_sign_of_approx hFrickeExp hRigidity7 hΔ₁ hp P₁ hOrdZero3 h₁ ν hν
     κ ((relativeRamificationIndex (F := F) w : ℝ) * (-projectiveVanishingOrder v (jInv2 W₁) : ℤ) / p)
-  obtain ⟨hATwo2, hB₂⟩ := mod_matrix_eq_up_to_sign_of_approx hWBound hHoms hDisc hp P₂ hvSix h₂ ν hν
+  obtain ⟨secondBound, hB₂⟩ := mod_matrix_eq_up_to_sign_of_approx hFrickeExp hRigidity7 hDiscTwo hp P₂ hOrdZero3 h₂ ν hν
     κ ((relativeRamificationIndex (F := F) w : ℝ) * (-projectiveVanishingOrder v (jInv2 W₂) : ℤ) / p)
-  obtain ⟨hJSource, hJt⟩ := exists_uniform_two_variable_bound hW8 hWBound hIndexJ hQBound hΔ₁ hDisc hp P₁ P₂ hR ψ hψ ρ hρ hwv
-    hvSix h₁ h₂ ν hν κ hκ hc (max Λ (max hAOne5 hATwo2))
-  obtain ⟨Λ₁, hJ₁⟩ := exists_uniform_fricke_approx_bound hWBound hWAux4 hScale hIndexJ hΔ₁ hp P₁ hwv hvSix h₁ ν hν κ hc hJSource
-  obtain ⟨Λ₂, hNonempty⟩ := exists_uniform_fricke_approx_bound hWBound hWAux4 hScale hIndexJ hDisc hp P₂ hwv hvSix h₂ ν hν κ hc hJSource
-  refine ⟨max (max Λ₁ Λ₂) (max hAOne5 hATwo2), fun x₁ x₂ g₁ g₂ hx₁ hx₂ hm₁ hm₂ => ?_⟩
+  obtain ⟨jData, hJt⟩ := exists_uniform_two_variable_bound hFrickeInv hFrickeExp hIndexJ hTwoVarQExp hΔ₁ hDiscTwo hp P₁ P₂ hR ψ hψ ρ hρ hwv
+    hOrdZero3 h₁ h₂ ν hν κ hκ hc (max Λ (max firstBound secondBound))
+  obtain ⟨Λ₁, hJ₁⟩ := exists_uniform_fricke_approx_bound hFrickeExp hFricke3 hWpUnits hIndexJ hΔ₁ hp P₁ hwv hOrdZero3 h₁ ν hν κ hc jData
+  obtain ⟨Λ₂, hLambdaTwo⟩ := exists_uniform_fricke_approx_bound hFrickeExp hFricke3 hWpUnits hIndexJ hDiscTwo hp P₂ hwv hOrdZero3 h₂ ν hν κ hc jData
+  refine ⟨max (max Λ₁ Λ₂) (max firstBound secondBound), fun x₁ x₂ g₁ g₂ hx₁ hx₂ hm₁ hm₂ => ?_⟩
   obtain ⟨k₁, k₂, hk₁, hk₂, D₀, hD⟩ := hJt x₁ x₂ hx₁ hx₂
     (hJ₁ x₁ g₁ hx₁ (hm₁.mono (le_trans (le_max_left _ _) (le_max_left _ _))))
-    (hNonempty x₂ g₂ hx₂ (hm₂.mono (le_trans (le_max_right _ _) (le_max_left _ _))))
+    (hLambdaTwo x₂ g₂ hx₂ (hm₂.mono (le_trans (le_max_right _ _) (le_max_left _ _))))
   obtain ⟨ε₁, hε₁, he₁⟩ := hB₁ x₁ g₁ k₁ hx₁
     (hm₁.mono (le_trans (le_max_left _ _) (le_max_right _ _)))
     (hk₁.mono (le_trans (le_max_left _ _) (le_max_right _ _)))
@@ -90,7 +90,7 @@ theorem exists_uniform_bound_for_two_translates
   have hψ' : (G₂ * ψ * G₁⁻¹).det = t := by
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, hG₁, hG₂, det_modular_reduction_eq_one2,
       det_modular_reduction_eq_one2, Ring.inverse_one, hψ, one_mul, mul_one]
-  have hMapEq2 : k₂.1.map ((↑) : ℤ → ZMod p) * ψ * (k₁.1.map ((↑) : ℤ → ZMod p))⁻¹ =
+  have hConj17 : k₂.1.map ((↑) : ℤ → ZMod p) * ψ * (k₁.1.map ((↑) : ℤ → ZMod p))⁻¹ =
       G₂ * ψ * G₁⁻¹ ∨
       k₂.1.map ((↑) : ℤ → ZMod p) * ψ * (k₁.1.map ((↑) : ℤ → ZMod p))⁻¹ = -(G₂ * ψ * G₁⁻¹) := by
     rw [he₁, he₂, inv_sign_smul_of_det_one (M := G₁) hε₁ (det_modular_reduction_eq_one2 g₁)]
@@ -103,11 +103,11 @@ theorem exists_uniform_bound_for_two_translates
       simp
     · left
       simp
-  refine ⟨D₀, fun D hDAux => le_trans (WithTop.coe_le_coe.2 (le_max_left Λ (max hAOne5 hATwo2))) ?_⟩
-  have hΛ := hD D hDAux
-  rcases hMapEq2 with hMapEq2 | hMapEq2
-  · rwa [hMapEq2] at hΛ
-  · rw [hMapEq2] at hΛ
+  refine ⟨D₀, fun D hD2 => le_trans (WithTop.coe_le_coe.2 (le_max_left Λ (max firstBound secondBound))) ?_⟩
+  have hΛ := hD D hD2
+  rcases hConj17 with hConj17 | hConj17
+  · rwa [hConj17] at hΛ
+  · rw [hConj17] at hΛ
     simpa only [hR.coeff_sum_neg_matrix_eq hψ'] using hΛ
 
 end ArithmeticResults

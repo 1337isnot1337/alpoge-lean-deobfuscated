@@ -45,11 +45,11 @@ theorem exists_line_frequently_ne_zero2 {V : Set E} (hV : IsOpen V) {x : E} (hx 
     (hb : DifferentiableOn ℂ b V) (h0 : ∃ᶠ z in 𝓝 x, b z ≠ 0) :
     ∃ v : E, ∃ᶠ ζ : ℂ in 𝓝 0, b (x + ζ • v) ≠ 0 := by
   obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 hV x hx
-  obtain ⟨y, hyPos, one_le_y⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
+  obtain ⟨y, hyProp, hyNonzero⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
   refine ⟨y - x, frequently_ne_zero_on_ball2 (x := 0) (y := 1) (η := 2)
     (f := fun ζ => b (x + ζ • (y - x)))
-    (hb.comp (by fun_prop) fun ζ hζ => hε ?_) (by simp) (by simpa using hyPos) 0 (by simp)⟩
-  rw [dist_eq_norm] at one_le_y
+    (hb.comp (by fun_prop) fun ζ hζ => hε ?_) (by simp) (by simpa using hyProp) 0 (by simp)⟩
+  rw [dist_eq_norm] at hyNonzero
   rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul]
   nlinarith [mem_ball_zero_iff.1 hζ, norm_nonneg ζ, norm_nonneg (y - x)]
 
@@ -100,8 +100,8 @@ theorem exists_uniform_nonvanishing_circle2 {U : Set (E × ℂ)} (hU : IsOpen U)
     (hU.preimage (by fun_prop)).mem_nhds hw
   have ne := ((hG.comp (f := fun ζ : ℂ => (w, ζ)) (by fun_prop) fun _ k => k).analyticAt u
     ).eventually_eq_zero_or_eventually_ne_zero.resolve_left fun e => h (e.mono fun _ => not_not.2)
-  obtain ⟨ρ, hRhoPositive, hρ⟩ := Metric.mem_nhds_iff.1 ((eventually_nhdsWithin_iff.1 ne).and u)
-  obtain ⟨s, s0, s1⟩ := exists_between (lt_min hRhoPositive hε)
+  obtain ⟨ρ, hRhoPos, hρ⟩ := Metric.mem_nhds_iff.1 ((eventually_nhdsWithin_iff.1 ne).and u)
+  obtain ⟨s, s0, s1⟩ := exists_between (lt_min hRhoPos hε)
   have s2 := closedBall_subset_ball (x := (0 : ℂ)) (lt_min_iff.1 s1).1
   have o : IsOpen {w | w ∈ U ∧ G w ≠ 0} :=
     hG.continuousOn.isOpen_inter_preimage hU isOpen_compl_singleton
@@ -134,10 +134,10 @@ theorem local_division_of_frequent_slices {U : Set (E × ℂ)} (hU : IsOpen U) {
     (k : ∀ s > 0, ∀ᶠ y in 𝓝 w, ∃ᶠ z in 𝓝 y, (∀ ζ ∈ ball (0 : ℂ) s, (z, ζ) ∈ U) →
       ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, F (z, ζ) = c ζ * G (z, ζ)) :
     ∃ c : E → ℂ, ∀ᶠ z in 𝓝 w, DifferentiableAt ℂ c z ∧ F (z, 0) = c z * G (z, 0) := by
-  obtain ⟨ε, η', ε0, -, hEtaSpec3, h'⟩ := exists_uniform_nonvanishing_circle2 hU hG hw h one_pos
+  obtain ⟨ε, η', ε0, -, hEtaProp, h'⟩ := exists_uniform_nonvanishing_circle2 hU hG hw h one_pos
   obtain ⟨s, η, s0, s1, hEtaPos, hη⟩ := exists_uniform_nonvanishing_circle2 hU hG hw h ε0
   refine ⟨fun z => (2 * Real.pi * I)⁻¹ * ∮ ζ in C(0, s), (ζ - 0)⁻¹ * (F (z, ζ) / G (z, ζ)), ?_⟩
-  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEtaSpec3))] with y one_le_y y2
+  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEtaProp))] with y hyNonzero y2
   have m := fun {z} (hz : z ∈ ball w (min η η')) => hη z (ball_subset_ball (min_le_left _ _) hz)
   have d := (differentiableAt_cauchy_quotient2 hU hF hG s0 fun ζ k =>
     ⟨(m y2).1 ζ (sphere_subset_closedBall k), (m y2).2 ζ k⟩).const_mul (2 * Real.pi * I)⁻¹
@@ -146,7 +146,7 @@ theorem local_division_of_frequent_slices {U : Set (E × ℂ)} (hU : IsOpen U) {
   refine ⟨d, eq_of_frequently_eq_of_continuousAt ((hF.continuousOn.continuousAt u).comp'
     (f := fun z : E => (z, (0 : ℂ))) t)
     (d.continuousAt.mul ((hG.continuousOn.continuousAt u).comp' (f := fun z : E => (z, (0 : ℂ))) t))
-    ((one_le_y.and_eventually (isOpen_ball.mem_nhds y2)).mono fun z hz => ?_)⟩
+    ((hyNonzero.and_eventually (isOpen_ball.mem_nhds y2)).mono fun z hz => ?_)⟩
   obtain ⟨c, c1, c2⟩ := hz.1 fun ζ k =>
     (h' z (ball_subset_ball (min_le_right _ _) hz.2)).1 ζ (ball_subset_closedBall k)
   have := (c1.mono (closedBall_subset_ball s1)).circleIntegral_sub_inv_smul (mem_ball_self s0)
@@ -189,12 +189,12 @@ theorem holomorphic_division_of_bound {V : Set E} (hV : IsOpen V) {f ρ : E →
     (h : ∀ z ∈ V, ρ z ≠ 0 → ‖f z‖ ≤ C * ‖ρ z‖) :
     ∃ c, DifferentiableOn ℂ c V ∧ ∀ z ∈ V, f z = c z * ρ z := by
   refine glue_local_holomorphic_quotients hV h₀ fun w hw => ?_
-  obtain ⟨v, hWitness⟩ := exists_line_frequently_ne_zero2 hV hw hρ (h₀ w hw)
+  obtain ⟨v, hV2⟩ := exists_line_frequently_ne_zero2 hV hw hρ (h₀ w hw)
   simpa using local_division_of_frequent_slices (U := (fun q : E × ℂ => q.1 + q.2 • v) ⁻¹' V)
     (hV.preimage (by fun_prop))
     (F := fun q => f (q.1 + q.2 • v)) (G := fun q => ρ (q.1 + q.2 • v))
     (hf.comp (by fun_prop) fun _ k => k) (hρ.comp (by fun_prop) fun _ k => k) (w := w) (by simpa)
-    hWitness fun s _ => mem_of_superset (hV.mem_nhds hw) fun y hy => (h₀ y hy).mono fun z hz k =>
+    hV2 fun s _ => mem_of_superset (hV.mem_nhds hw) fun y hy => (h₀ y hy).mono fun z hz k =>
       holomorphic_division_on_disc_of_bound (C := C) (hf.comp (by fun_prop) k) (hρ.comp (by
         fun_prop) k) (by simpa)
         fun ζ m => h _ (k ζ m)
@@ -268,7 +268,7 @@ theorem factor_polynomial_zeros_on_compact {K : Set ℂ} (hK : IsCompact K)
         rcases eq_or_ne z a with rfl | k
         · simpa using hEventuallyEq.self_of_nhds
         · rw [Function.update_of_ne k, mul_div_cancel₀ _ (pow_ne_zero _ (sub_ne_zero.2 k))]
-    obtain ⟨Q, u, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
+    obtain ⟨Q, u, hHomogeneous15, hqSpec12, hFactor50, hBound122⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
       (fun z k => by
         rcases eq_or_ne z a with rfl | k'
         · refine g1.congr (hEventuallyEq.mono fun y hy => ?_)
@@ -283,9 +283,9 @@ theorem factor_polynomial_zeros_on_compact {K : Set ℂ} (hK : IsCompact K)
         (Finset.mem_insert.1 (hs z k (by rw [e, k', mul_zero]))).resolve_left
           fun t => g2 (by simpa [t] using k')
     refine ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hHomogeneous15, fun z k => ?_,
-      hDeltaLe4, fun z k => ⟨(fourCoordinateTensor z k).1, by simp [e z, (fourCoordinateTensor z k).2, mul_assoc]⟩⟩
+      hFactor50, fun z k => ⟨(hBound122 z k).1, by simp [e z, (hBound122 z k).2, mul_assoc]⟩⟩
     simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, mul_eq_zero] at k
-    exact k.elim (fun t => sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hSecondProduct z)
+    exact k.elim (fun t => sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hqSpec12 z)
 
 theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P (closedBall 0 r))
     (hB : AnalyticOnNhd ℂ B (closedBall 0 r)) (h : ∀ ζ ∈ sphere (0 : ℂ) r, B ζ ≠ 0) :
@@ -298,17 +298,17 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
           ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, a ζ = c ζ * S.eval ζ) := by
   have sp := sphere_subset_closedBall (x := (0 : ℂ)) (ε := r)
   have m : (r : ℂ) ∈ sphere (0 : ℂ) r := by simp [hr.le]
-  obtain ⟨Q, u, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ :=
+  obtain ⟨Q, u, hHomogeneous15, hqSpec12, hFactor50, hBound122⟩ :=
     factor_polynomial_zeros_on_compact (isCompact_closedBall 0 r)
     ((convex_closedBall 0 r).isConnected ⟨_, sp m⟩) hB (sp m) (h _ m)
   have c := (hP.continuousOn.mono sp).div (hB.continuousOn.mono sp) h
   have d : ∀ T : ℂ[X], DifferentiableOn ℂ (fun ζ => T.eval ζ * P ζ / u ζ) (closedBall 0 r) :=
-    fun T => (T.differentiableOn.mul hP.differentiableOn).div hDeltaLe4.differentiableOn fun z k =>
-      (fourCoordinateTensor z k).1
+    fun T => (T.differentiableOn.mul hP.differentiableOn).div hFactor50.differentiableOn fun z k =>
+      (hBound122 z k).1
   have e : ∀ T : ℂ[X], ∀ ζ ∈ sphere (0 : ℂ) r, Q.eval ζ * (T.eval ζ * (P / B) ζ) =
       T.eval ζ * P ζ / u ζ := fun T ζ k => by
     have := h ζ k
-    rw [Pi.div_apply, (fourCoordinateTensor ζ (sp k)).2] at *
+    rw [Pi.div_apply, (hBound122 ζ (sp k)).2] at *
     field_simp [left_ne_zero_of_mul this, right_ne_zero_of_mul this]
   have hQ : AnnihilatesPolynomialMultiples (P / B) r Q := fun T => by
     rw [circleMoment_eq_integral hr c, circleIntegral.integral_congr hr.le (g := fun ζ =>
@@ -324,8 +324,8 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
       fun ζ k => by
         simp only [← e S ζ k, smul_eq_mul], (d S).circleIntegral_sub_inv_smul hw, smul_eq_mul,
       ← eq_inv_mul_iff_mul_eq₀ two_pi_I_ne_zero,
-        div_eq_iff (fourCoordinateTensor w (ball_subset_closedBall hw)).1] at this
-    rw [this, (fourCoordinateTensor w (ball_subset_closedBall hw)).2]
+        div_eq_iff (hBound122 w (ball_subset_closedBall hw)).1] at this
+    rw [this, (hBound122 w (ball_subset_closedBall hw)).2]
     ring
   refine ⟨by simpa only [mul_comm (P 0), mul_div_assoc, H,
     Pi.div_apply] using k 0 (mem_ball_self hr), fun S1 min => ?_⟩
@@ -333,8 +333,8 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
     (modByMonic_eq_zero_iff_dvd S1).1 (min _ (degree_modByMonic_lt _ S1) fun T => by
     rw [modByMonic_eq_sub_mul_div, sub_mul, map_sub, hQ, mul_assoc, hS, sub_zero])
   have hRootsVanish : ∀ ζ, S.eval ζ = 0 → Q.eval ζ = 0 := fun ζ t => eval_eq_zero_of_dvd_of_eval_eq_zero hSDvd t
-  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hSecondProduct _ (hRootsVanish ζ t)),
-    by rw [(fourCoordinateTensor _ (hSecondProduct _ (hRootsVanish ζ t))).2, hRootsVanish ζ t, zero_mul]⟩, fun s sr a a' ha ha' hEqA => ?_⟩
+  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hqSpec12 _ (hRootsVanish ζ t)),
+    by rw [(hBound122 _ (hqSpec12 _ (hRootsVanish ζ t))).2, hRootsVanish ζ t, zero_mul]⟩, fun s sr a a' ha ha' hEqA => ?_⟩
   have fr : ∀ T : ℂ[X], T ≠ 0 → ∀ w, ∀ᶠ z in 𝓝[≠] w, T.eval z ≠ 0 := fun T t w =>
     mem_of_superset (nhdsNE_le_cofinite w (finite_setOfPred_isRoot t).compl_mem_cofinite) fun _ k =>
       k
@@ -347,8 +347,8 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
   swap
   · refine ⟨fun z => a z / S.eval z, ?_⟩
     filter_upwards [ha.eventually_differentiableAt o, S.continuous.continuousAt.eventually_ne t]
-      with z hOneLeZ2 topGram
-    exact ⟨hOneLeZ2.div S.differentiableAt topGram, (div_mul_cancel₀ _ topGram).symm⟩
+      with z hDiff29 hPoint16
+    exact ⟨hDiff29.div S.differentiableAt hPoint16, (div_mul_cancel₀ _ hPoint16).symm⟩
   have H0 : H w ≠ 0 := fun z => by
     have e := mul_divByMonic_eq_iff_isRoot.2 t
     refine S1.ne_zero (e.symm.trans (mul_eq_zero_of_right _
@@ -369,15 +369,15 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
   have o' := isOpen_ball.mem_nhds hw'
   have h1 := (hHDiff.continuousOn.continuousAt o').eventually_ne H0
   have h2 : ∀ᶠ z in 𝓝[≠] w, a z = a' z / H z * S.eval z := by
-    filter_upwards [fr Q hHomogeneous15 w, nhdsWithin_le_nhds (h1.and o)] with z hOneLeZ2 topGram
-    have hBallSub := ball_subset_ball sr topGram.2
-    have hTensorBound := fourCoordinateTensor z (ball_subset_closedBall hBallSub)
-    rw [div_mul_eq_mul_div, eq_div_iff topGram.1]
-    refine mul_right_cancel₀ (hTensorBound.2 ▸ mul_ne_zero hOneLeZ2 hTensorBound.1 : B z ≠ 0) ?_
-    linear_combination S.eval z * hEqA z topGram.2 - a z * k z hBallSub
+    filter_upwards [fr Q hHomogeneous15 w, nhdsWithin_le_nhds (h1.and o)] with z hDiff29 hPoint16
+    have hBallSub := ball_subset_ball sr hPoint16.2
+    have hTensorBound := hBound122 z (ball_subset_closedBall hBallSub)
+    rw [div_mul_eq_mul_div, eq_div_iff hPoint16.1]
+    refine mul_right_cancel₀ (hTensorBound.2 ▸ mul_ne_zero hDiff29 hTensorBound.1 : B z ≠ 0) ?_
+    linear_combination S.eval z * hEqA z hPoint16.2 - a z * k z hBallSub
   have h3 : ∀ᶠ z in 𝓝 w, DifferentiableAt ℂ (fun z => a' z / H z) z := by
     filter_upwards [ha'.eventually_differentiableAt o, hHDiff.eventually_differentiableAt o', h1]
-      with z hOneLeZ2 topGram hBallSub using hOneLeZ2.div topGram hBallSub
+      with z hDiff29 hPoint16 hBallSub using hDiff29.div hPoint16 hBallSub
   refine ⟨_, h3.and ?_⟩
   rw [← nhdsNE_sup_pure, eventually_sup]
   exact ⟨h2, eq_of_frequently_eq_of_continuousAt (ha.continuousOn.continuousAt o)

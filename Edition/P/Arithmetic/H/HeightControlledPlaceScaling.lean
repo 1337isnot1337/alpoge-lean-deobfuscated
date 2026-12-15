@@ -80,8 +80,8 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
   have hR' : (0 : ℝ) < R := by exact_mod_cast hR
   set N : FinitePlace F → ℕ := fun w ↦ Ideal.absNorm w.maximalIdeal.asIdeal
   have hN (w : FinitePlace F) : 1 < N w := HeightOneSpectrum.one_lt_absNorm _
-  have hNBound (w : FinitePlace F) : (0 : ℝ) < N w := by exact_mod_cast (hN w).trans' one_pos
-  have hLogNormBound (w : FinitePlace F) : 0 < log (N w) := log_pos (by exact_mod_cast hN w)
+  have hNPos (w : FinitePlace F) : (0 : ℝ) < N w := by exact_mod_cast (hN w).trans' one_pos
+  have hLogPos (w : FinitePlace F) : 0 < log (N w) := log_pos (by exact_mod_cast hN w)
   set a : FinitePlace F → ℝ := fun w ↦ ∑ m, |log (w (x m))| with ha
   set k : FinitePlace F → ℕ := fun w ↦ ⌊a w / (R * log (N w))⌋₊ + 1 with hk
   set M := ∑ v : InfinitePlace F, ∑ m, |log (v (x m))| with hM
@@ -89,38 +89,38 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
   have ha0 (w : FinitePlace F) : 0 ≤ a w := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   have hka (w : FinitePlace F) : a w < R * k w * log (N w) := by
     have := Nat.lt_floor_add_one (a w / (R * log (N w)))
-    rw [div_lt_iff₀ (mul_pos hR' (hLogNormBound w))] at this
+    rw [div_lt_iff₀ (mul_pos hR' (hLogPos w))] at this
     push_cast [hk]
     linarith
-  have hKindsBound (w : FinitePlace F) : k w * log (N w) ≤ a w / R + log (N w) := by
-    have := Nat.floor_le (div_nonneg (ha0 w) (mul_pos hR' (hLogNormBound w)).le)
-    rw [le_div_iff₀ (mul_pos hR' (hLogNormBound w))] at this
+  have hLogBound55 (w : FinitePlace F) : k w * log (N w) ≤ a w / R + log (N w) := by
+    have := Nat.floor_le (div_nonneg (ha0 w) (mul_pos hR' (hLogPos w)).le)
+    rw [le_div_iff₀ (mul_pos hR' (hLogPos w))] at this
     have h2 : (⌊a w / (R * log (N w))⌋₊ : ℝ) * log (N w) ≤ a w / R := by
       rw [le_div_iff₀ hR']
       calc _ = (⌊a w / (R * log (N w))⌋₊ : ℝ) * (R * log (N w)) := by ring
         _ ≤ a w := this
     push_cast [hk]
     linarith
-  have hExp : 1 ≤ exp (M / R) := one_le_exp (div_nonneg (by positivity) hR'.le)
-  have hqLower : exp (M / R) ≤ q := by
+  have hOneLeExp : 1 ≤ exp (M / R) := one_le_exp (div_nonneg (by positivity) hR'.le)
+  have hExpLeQ : exp (M / R) ≤ q := by
     push_cast [hq]
     linarith [Nat.le_ceil (exp (M / R))]
   have hq3 : (q : ℝ) ≤ 3 * exp (M / R) := by
     push_cast [hq]
     linarith [Nat.ceil_lt_add_one (exp_pos (M / R)).le]
-  have hTwoLe7 : 2 ≤ q := by
+  have hTwoLeQ : 2 ≤ q := by
     have := Nat.ceil_pos.2 (exp_pos (M / R))
     omega
   set P := ∏ w ∈ S, N w ^ k w with hP
   have hP0 : 0 < P := Finset.prod_pos fun w _ ↦ pow_pos ((hN w).trans' one_pos) _
   have hU : 0 < q * n * P := by positivity
   refine ⟨q * n * P, hU, Dvd.intro (q * P) (by ring), fun w hw ↦ ?_, fun v ↦ ?_, ?_⟩
-  · have hUnitAt : w ((q * n * P : ℕ) : F) ≤ ((N w : ℝ) ^ k w)⁻¹ := by
+  · have hValLe : w ((q * n * P : ℕ) : F) ≤ ((N w : ℝ) ^ k w)⁻¹ := by
       have hsplit := Finset.mul_prod_erase S (fun w' ↦ w (N w' : F) ^ k w') hw
-      have hRest : ∏ w' ∈ S.erase w, w (N w' : F) ^ k w' ≤ 1 :=
+      have hProdLeOne : ∏ w' ∈ S.erase w, w (N w' : F) ^ k w' ≤ 1 :=
         Finset.prod_le_one₀ (fun _ _ ↦ by positivity)
           fun w' _ ↦ pow_le_one₀ (by positivity) (finite_place_nat_cast_le_one14 w _)
-      have hwAux : w (N w : F) ^ k w ≤ ((N w : ℝ) ^ k w)⁻¹ := by
+      have hValPow : w (N w : F) ^ k w ≤ ((N w : ℝ) ^ k w)⁻¹ := by
         rw [← inv_pow]
         exact pow_le_pow_left₀ (by positivity) (finite_place_abs_norm_le_inv w) _
       simp only [hP, Nat.cast_mul, Nat.cast_prod, Nat.cast_pow, map_mul, map_prod, map_pow]
@@ -129,24 +129,24 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
       have := finite_place_nat_cast_le_one14 w n
       calc w (q : F) * w (n : F) * (w (N w : F) ^ k w * ∏ w' ∈ S.erase w, w (N w' : F) ^ k w')
           ≤ 1 * 1 * (w (N w : F) ^ k w * 1) := by gcongr
-        _ ≤ ((N w : ℝ) ^ k w)⁻¹ := by simpa using hwAux
+        _ ≤ ((N w : ℝ) ^ k w)⁻¹ := by simpa using hValPow
     have hpos : 0 < w ((q * n * P : ℕ) : F) :=
       FinitePlace.pos_iff.2 (Nat.cast_ne_zero.2 hU.ne')
-    have hNLeK : 1 < (N w : ℝ) ^ k w :=
+    have hPowGtOne : 1 < (N w : ℝ) ^ k w :=
       one_lt_pow₀ (by exact_mod_cast hN w) (Nat.succ_ne_zero _)
-    have hlt : w ((q * n * P : ℕ) : F) < 1 := hUnitAt.trans_lt (inv_lt_one_of_one_lt₀ hNLeK)
+    have hlt : w ((q * n * P : ℕ) : F) < 1 := hValLe.trans_lt (inv_lt_one_of_one_lt₀ hPowGtOne)
     refine ⟨hlt, fun m ↦ ?_⟩
-    have hlog : k w * log (N w) ≤ |log (w ((q * n * P : ℕ) : F))| := by
+    have hKLogLe : k w * log (N w) ≤ |log (w ((q * n * P : ℕ) : F))| := by
       rw [abs_of_neg (log_neg hpos hlt), ← log_pow, le_neg, ← log_inv]
-      exact log_le_log hpos hUnitAt
+      exact log_le_log hpos hValLe
     have hm : |log (w (x m))| ≤ a w := Finset.single_le_sum (f := fun m ↦ |log (w (x m))|)
       (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ m)
     nlinarith [hka w]
   · rw [InfinitePlace.map_natCast]
-    have hSizeEstimate : (q : ℝ) ≤ ((q * n * P : ℕ) : ℝ) := by
+    have hQLeProd : (q : ℝ) ≤ ((q * n * P : ℕ) : ℝ) := by
       rw [mul_assoc]
       exact_mod_cast Nat.le_mul_of_pos_right q (Nat.mul_pos hn hP0)
-    have hQBound13 : (2 : ℝ) ≤ q := by exact_mod_cast hTwoLe7
+    have hTwoLeQ2 : (2 : ℝ) ≤ q := by exact_mod_cast hTwoLeQ
     refine ⟨by linarith, fun m ↦ ?_⟩
     have hm : |log (v (x m))| ≤ M := by
       refine (Finset.single_le_sum (f := fun m ↦ |log (v (x m))|) (fun _ _ ↦ abs_nonneg _)
@@ -155,7 +155,7 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ v)
     have : M / R ≤ log ((q * n * P : ℕ) : ℝ) := by
       rw [← log_exp (M / R)]
-      exact log_le_log (exp_pos _) (hqLower.trans hSizeEstimate)
+      exact log_le_log (exp_pos _) (hExpLeQ.trans hQLeProd)
     rw [div_le_iff₀ hR'] at this
     linarith
   · have hsum : M + ∑ w ∈ S, a w ≤ 2 * Fintype.card μ * C₁ * J := by
@@ -166,25 +166,25 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
       calc _ ≤ ∑ m : μ, 2 * (C₁ * J) := Finset.sum_le_sum fun m _ ↦
             (sum_abs_logs_le_twice_height (hx m) S).trans (by linarith [hh m])
         _ = _ := by simp [Finset.sum_const, Finset.card_univ]; ring
-    have hLog2 : log ((q * n * P : ℕ) : ℝ) =
+    have hLogProdEq : log ((q * n * P : ℕ) : ℝ) =
         log q + log n + ∑ w ∈ S, k w * log (N w) := by
       have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
       have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast (by omega : q ≠ 0)
       push_cast [hP]
       rw [log_mul (mul_ne_zero hq' hn') (Finset.prod_ne_zero_iff.2 fun w _ ↦
-        pow_ne_zero _ (hNBound w).ne'), log_mul hq' hn', log_prod fun w _ ↦
-        pow_ne_zero _ (hNBound w).ne']
+        pow_ne_zero _ (hNPos w).ne'), log_mul hq' hn', log_prod fun w _ ↦
+        pow_ne_zero _ (hNPos w).ne']
       simp [log_pow]
-    have hLogQBound : log q ≤ M / R + log 3 := by
+    have hLogQLe : log q ≤ M / R + log 3 := by
       calc log q ≤ log (3 * exp (M / R)) := log_le_log (by positivity) hq3
         _ = M / R + log 3 := by rw [log_mul (by norm_num) (exp_pos _).ne', log_exp]; ring
-    have hPowAux5 : ∑ w ∈ S, k w * log (N w) ≤ (∑ w ∈ S, a w) / R + ∑ w ∈ S, log (N w) := by
+    have hSumKLogLe : ∑ w ∈ S, k w * log (N w) ≤ (∑ w ∈ S, a w) / R + ∑ w ∈ S, log (N w) := by
       rw [Finset.sum_div, ← Finset.sum_add_distrib]
-      exact Finset.sum_le_sum fun w _ ↦ hKindsBound w
-    have hDivEq2 : (M + ∑ w ∈ S, a w) / R ≤ 2 * Fintype.card μ * C₁ * J / R :=
+      exact Finset.sum_le_sum fun w _ ↦ hLogBound55 w
+    have hSumBound : (M + ∑ w ∈ S, a w) / R ≤ 2 * Fintype.card μ * C₁ * J / R :=
       div_le_div_of_nonneg_right hsum hR'.le
-    rw [hLog2]
-    rw [add_div] at hDivEq2
+    rw [hLogProdEq]
+    rw [add_div] at hSumBound
     linarith
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

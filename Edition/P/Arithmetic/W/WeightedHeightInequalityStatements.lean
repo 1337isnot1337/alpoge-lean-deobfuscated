@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Normed.Ring.Ultra
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+namespace ArithmeticCore.hData34.heightBound29
 
 def WeightedMixedDifferenceBound : Prop := ∀ (W A I : Type) [Fintype W] [Fintype A] [Fintype I] (wt : W → ℝ) (L : A → I → W → ℝ)
   (μ : I → W → ℝ) (c R : A → W → ℝ) (m : A → ℝ), (∀ w, 0 ≤ wt w) → (∀ a, 0 < m a) →
@@ -33,4 +33,4 @@ def NonarchimedeanDeterminantBound : Prop := ∀ (F : Type) [Field F] (w : Absol
     (∀ a b, w (s a * s' b - s' a * s b) ≤ μ) → (∀ a, w (α a) ≤ κ) → (∀ b, w (β b) ≤ κ') →
       w ((∑ a, α a * s a) * (∑ b, β b * s' b) - (∑ b, β b * s b) * (∑ a, α a * s' a)) ≤ κ * κ' * μ
 
-end ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy
+end ArithmeticCore.hData34.heightBound29

@@ -111,8 +111,8 @@ lemma integral_torsion_x_bound (hT : NonarchimedeanTorsionXBound2) {v : Absolute
     (hWitness : IsNonarchimedean v) {a b x y : K} {m : ℕ} (h : (shortWeierstrassModel a b).toAffine.Nonsingular x y)
     (ha : v a ≤ 1) (hb : v b ≤ 1) (hP : m • (.some x y h : (shortWeierstrassModel a b).toAffine.Point) = 0) :
     v ((m : K) ^ 2 * x) ≤ 1 := by
-  have hPow27 : v (27 : K) ≤ 1 := by exact_mod_cast map_nat_cast_le_one hWitness 27
-  have hArith3 : v (54 : K) ≤ 1 := by exact_mod_cast map_nat_cast_le_one hWitness 54
+  have hVal27Le : v (27 : K) ≤ 1 := by exact_mod_cast map_nat_cast_le_one hWitness 27
+  have hVal54Le : v (54 : K) ≤ 1 := by exact_mod_cast map_nat_cast_le_one hWitness 54
   refine hT K v (shortWeierstrassModel a b) m x y h hWitness ?_ ?_ ?_ ?_ ?_ hP <;>
     simp only [shortWeierstrassModel, map_zero, zero_le_one, map_mul, AbsoluteValue.map_neg]
   · nlinarith [v.nonneg (27 : K), v.nonneg a]
@@ -125,30 +125,30 @@ theorem torsion_x_bound_of_integral_case : NonarchimedeanTorsionXBound := by
   intro hT K _ v c₄ c₆ x y m h hWitness hc _ hP
   have hsq : c₆ ^ 2 = c₄ ^ 3 + -1728 := by linear_combination -hc
   have h1728 : v (1728 : K) ≤ 1 := by exact_mod_cast map_nat_cast_le_one hWitness 1728
-  by_cases hcFour : v c₄ ≤ 1
-  · have hSixAux : v c₆ ≤ 1 := by
-      have h6 : v c₆ ^ 2 ≤ 1 := by
+  by_cases hLt30 : v c₄ ≤ 1
+  · have hC6ValLe : v c₆ ≤ 1 := by
+      have hC6SqLe : v c₆ ^ 2 ≤ 1 := by
         rw [← map_pow, hsq]
         refine (hWitness _ _).trans (max_le ?_ ?_)
-        · rw [map_pow]; exact pow_le_one₀ (v.nonneg _) hcFour
+        · rw [map_pow]; exact pow_le_one₀ (v.nonneg _) hLt30
         · rwa [AbsoluteValue.map_neg]
       nlinarith [v.nonneg c₆]
-    exact (integral_torsion_x_bound hT hWitness h hcFour hSixAux hP).trans (le_max_left _ _)
-  · replace hcFour := lt_of_not_ge hcFour
+    exact (integral_torsion_x_bound hT hWitness h hLt30 hC6ValLe hP).trans (le_max_left _ _)
+  · replace hLt30 := lt_of_not_ge hLt30
     set a := v c₄ with ha
-    have hvSix : v c₆ ^ 2 = a ^ 3 := by
+    have hC6SqEq : v c₆ ^ 2 = a ^ 3 := by
       rw [← map_pow, hsq, ← map_pow]
       refine IsNonarchimedean.add_eq_left_of_lt (fun z => AbsoluteValue.map_neg v z) ?_ hWitness
       rw [AbsoluteValue.map_neg, map_pow]
-      exact h1728.trans_lt (one_lt_pow₀ hcFour (by norm_num))
+      exact h1728.trans_lt (one_lt_pow₀ hLt30 (by norm_num))
     set b := v c₆ with hb
-    have ha0 : 0 < a := zero_lt_one.trans hcFour
-    have hb1 : 1 ≤ b := by nlinarith [v.nonneg c₆, one_lt_pow₀ hcFour (n := 3) (by norm_num)]
+    have ha0 : 0 < a := zero_lt_one.trans hLt30
+    have hb1 : 1 ≤ b := by nlinarith [v.nonneg c₆, one_lt_pow₀ hLt30 (n := 3) (by norm_num)]
     have hC4Ne : c₄ ≠ 0 := fun h0 => by rw [h0, map_zero] at ha; linarith
     have hC6Ne2 : c₆ ≠ 0 := fun h0 => by rw [h0, map_zero] at hb; linarith
     have ht : c₄ / c₆ ≠ 0 := div_ne_zero hC4Ne hC6Ne2
     have hvt : v (c₄ / c₆) ^ 2 = a⁻¹ := by
-      rw [map_div₀, div_pow, hvSix, ← ha]
+      rw [map_div₀, div_pow, hC6SqEq, ← ha]
       field_simp
     have hP' : m • (.some _ _ (nonsingular_scale ht h) :
         (shortWeierstrassModel (c₄ * (c₄ / c₆) ^ 4) (c₆ * (c₄ / c₆) ^ 6)).toAffine.Point) = 0 := by
@@ -158,12 +158,12 @@ theorem torsion_x_bound_of_integral_case : NonarchimedeanTorsionXBound := by
     have hA : v (c₄ * (c₄ / c₆) ^ 4) ≤ 1 := by
       rw [map_mul, map_pow, show (4 : ℕ) = 2 * 2 by rfl, pow_mul, hvt, ← ha]
       rw [show a * (a⁻¹) ^ 2 = a⁻¹ by field_simp]
-      exact inv_le_one_of_one_le₀ hcFour.le
+      exact inv_le_one_of_one_le₀ hLt30.le
     have hB : v (c₆ * (c₄ / c₆) ^ 6) ≤ 1 := by
       rw [map_mul, map_pow, show (6 : ℕ) = 2 * 3 by rfl, pow_mul, hvt, ← hb]
       have : b * (a⁻¹) ^ 3 = b⁻¹ := by
         field_simp
-        nlinarith [hvSix]
+        nlinarith [hC6SqEq]
       rw [this]
       exact inv_le_one_of_one_le₀ hb1
     have key := integral_torsion_x_bound hT hWitness (nonsingular_scale ht h) hA hB hP'

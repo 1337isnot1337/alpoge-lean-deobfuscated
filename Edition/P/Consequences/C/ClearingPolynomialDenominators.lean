@@ -60,10 +60,10 @@ private theorem support_card_le_sq_of_total_degree_le {g : ℕ} {Q : MvPolynomia
     _ = (g + 1) ^ 2 := by simp [sq]
 
 theorem integer_model_bounds : RationalCurveExceptionalLift := by
-  intro G G' hG g Q hQ hdeg hcoeff t ht
+  intro G G' hG g Q hQ hDegLe hcoeff t ht
   have hden (m : Fin 2 →₀ ℕ) : (Q.coeff m).den ∣ g.factorial :=
     Nat.dvd_factorial (Q.coeff m).den_pos (hcoeff m).2
-  have hMapEq12 := map_clear_denominators hden
+  have hDenBound := map_clear_denominators hden
   set H := clearDenominators2 g.factorial Q
   have hsupp : H.support ⊆ Q.support := fun m hm ↦ by
     rw [mem_support_iff, coeff_clear_denominators2] at hm
@@ -77,7 +77,7 @@ theorem integer_model_bounds : RationalCurveExceptionalLift := by
     calc ∑ m ∈ H.support, (H.coeff m).natAbs ≤ ∑ m ∈ Q.support, (H.coeff m).natAbs :=
           Finset.sum_le_sum_of_subset hsupp
       _ ≤ Q.support.card * (g * g.factorial) := Finset.sum_le_card_nsmul _ _ _ fun m _ ↦ hCoeffAbsBound2 m
-      _ ≤ (g + 1) ^ 2 * (g * g.factorial) := Nat.mul_le_mul_right _ (support_card_le_sq_of_total_degree_le hdeg)
+      _ ≤ (g + 1) ^ 2 * (g * g.factorial) := Nat.mul_le_mul_right _ (support_card_le_sq_of_total_degree_le hDegLe)
   have hg₀ : g ≤ G^[0] g := le_rfl
   have hg₁ : g + 1 ≤ G^[1] g := by simpa using hG.1.lowerTail g
   have htwo : 2 ≤ G^[1] g := by
@@ -85,15 +85,15 @@ theorem integer_model_bounds : RationalCurveExceptionalLift := by
     rw [Function.iterate_one]
     omega
   have hsq : (g + 1) ^ 2 ≤ G^[2] g := hG.1.twice_pow_le hg₁ htwo
-  have hProdBound : g * g.factorial ≤ G^[2] g :=
+  have hMulFactLe : g * g.factorial ≤ G^[2] g :=
     hG.1.val_prod_le_add (hG.1.up hg₀ (by norm_num)) (hG.1.factorial_le_growth hg₀)
-  have hN : (g + 1) ^ 2 * (g * g.factorial) ≤ G' g := hG.le (hG.1.val_prod_le_add hsq hProdBound) (by norm_num)
+  have hN : (g + 1) ^ 2 * (g * g.factorial) ≤ G' g := hG.le (hG.1.val_prod_le_add hsq hMulFactLe) (by norm_num)
   refine ⟨H, fun h0 ↦ ?_, ⟨?_, ?_⟩, ?_⟩
-  · rw [h0, map_zero, eq_comm, mul_eq_zero, C_eq_zero, Nat.cast_eq_zero] at hMapEq12
-    exact hMapEq12.elim g.factorial_ne_zero hQ
+  · rw [h0, map_zero, eq_comm, mul_eq_zero, C_eq_zero, Nat.cast_eq_zero] at hDenBound
+    exact hDenBound.elim g.factorial_ne_zero hQ
   · refine (mem_restrictTotalDegree (Fin 2) _ H).mp fun m hm ↦ ?_
-    exact ((le_totalDegree (hsupp hm)).trans hdeg).trans (hG.le hg₀ (by norm_num))
+    exact ((le_totalDegree (hsupp hm)).trans hDegLe).trans (hG.le hg₀ (by norm_num))
   · exact (hsum.trans hN).trans Nat.lt_two_pow_self.le
-  · rw [aeval_def, algebraMap_int_eq, ← eval_map, hMapEq12, eval_mul, ht, mul_zero]
+  · rw [aeval_def, algebraMap_int_eq, ← eval_map, hDenBound, eval_mul, ht, mul_zero]
 
 end ArithmeticResults.HomogeneousMap

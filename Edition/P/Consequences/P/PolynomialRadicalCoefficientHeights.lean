@@ -38,14 +38,14 @@ theorem dvd_radical_pow_natDegree :
     obtain ⟨p, hp, hpa⟩ := WfDvdMonoid.exists_irreducible_factor hu ha
     intro h'
     exact hp.not_isUnit (isUnit_of_dvd_unit ((dvd_radical_iff_of_irreducible hp ha).2 hpa) h')
-  have hdNonneg : EuclideanDomain.divRadical a ≠ 0 := EuclideanDomain.divRadical_ne_zero ha
+  have hNeZero93 : EuclideanDomain.divRadical a ≠ 0 := EuclideanDomain.divRadical_ne_zero ha
   have hIndexWeightEq : (radical a).natDegree + (EuclideanDomain.divRadical a).natDegree = n := by
-    rw [← h, ← natDegree_mul radical_ne_zero hdNonneg, EuclideanDomain.radical_mul_divRadical]
+    rw [← h, ← natDegree_mul radical_ne_zero hNeZero93, EuclideanDomain.radical_mul_divRadical]
   have hpos : 0 < (radical a).natDegree := by
     rcases Nat.eq_zero_or_pos (radical a).natDegree with h0 | h0
     · exact absurd ((eq_one_of_monic_natDegree_zero (monic_radical a) h0) ▸ isUnit_one) hr
     · exact h0
-  have h1 := ih _ (by omega) _ hdNonneg rfl
+  have h1 := ih _ (by omega) _ hNeZero93 rfl
   have h2 : radical (EuclideanDomain.divRadical a) ∣ radical a :=
     radical_dvd_radical (EuclideanDomain.divRadical_dvd_self a) ha
   calc a = radical a * EuclideanDomain.divRadical a :=
@@ -80,9 +80,9 @@ theorem radical_dvd_of_mul_derivative_eq [CharZero F] (a : F[X]) :
       · exfalso
         have hIndexWeightEq : 0 < p.natDegree :=
           natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible hp.irreducible)
-        have hdNonneg : derivative p ≠ 0 := fun h0 =>
+        have hNeZero93 : derivative p ≠ 0 := fun h0 =>
           hIndexWeightEq.ne' (derivative_eq_zero.mp h0)
-        exact absurd (natDegree_le_of_dvd h hdNonneg) (not_le.mpr (natDegree_derivative_lt hIndexWeightEq.ne'))
+        exact absurd (natDegree_le_of_dvd h hNeZero93) (not_le.mpr (natDegree_derivative_lt hIndexWeightEq.ne'))
   | @hcp x y hpxy hx hy =>
     intro r q hrq
     have hc : IsCoprime x y := isRelPrime_iff_isCoprime.mp hpxy
@@ -91,11 +91,11 @@ theorem radical_dvd_of_mul_derivative_eq [CharZero F] (a : F[X]) :
     have hrx : radical x ∣ r := by
       have := hx (r * y) (q * y - r * derivative y) (by linear_combination hrq)
       exact (hc.of_isCoprime_of_dvd_left radical_dvd_self).dvd_of_dvd_mul_right this
-    have hDistLe : radical y ∣ r := by
+    have hRadDvd : radical y ∣ r := by
       have := hy (r * x) (q * x - r * derivative x) (by linear_combination hrq)
       exact (hc.symm.of_isCoprime_of_dvd_left radical_dvd_self).dvd_of_dvd_mul_right this
     exact ((hc.of_isCoprime_of_dvd_left radical_dvd_self).of_isCoprime_of_dvd_right
-      radical_dvd_self).mul_dvd hrx hDistLe
+      radical_dvd_self).mul_dvd hrx hRadDvd
 
 end Radical
 
@@ -162,38 +162,38 @@ theorem ht_normalized_kernel_coord_le {κ ι ρ : Type} [Fintype κ] [Fintype ι
       exacts [(bounded_zero_and_one b).2, (bounded_zero_and_one b).1]
     | some l => exact hA l i
   let M : Matrix (Option ρ) ι F := fun l i => MvPolynomial.aeval z (A' l i)
-  have hRow : ∀ x : ι → F, (Matrix.mulVec M x) none = x i₀ := by
+  have hMulVecNone : ∀ x : ι → F, (Matrix.mulVec M x) none = x i₀ := by
     intro x; simp [M, A', Matrix.mulVec, dotProduct]
-  have hMSome : ∀ (x : ι → F) l,
+  have hMulVecSome : ∀ (x : ι → F) l,
       (Matrix.mulVec M x) (some l) = ∑ i, MvPolynomial.aeval z (A l i) * x i := by
     intro x l; simp [M, A', Matrix.mulVec, dotProduct]
   have hinj : Function.Injective M.mulVecLin := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro x hx
     have hx' : ∀ l, (Matrix.mulVec M x) l = 0 := fun l => congrFun hx l
-    exact huniq x (fun l => (hMSome x l).symm.trans (hx' (some l)))
-      ((hRow x).symm.trans (hx' none))
-  have hSpan : Submodule.span F (Set.range M) = ⊤ := by
+    exact huniq x (fun l => (hMulVecSome x l).symm.trans (hx' (some l)))
+      ((hMulVecNone x).symm.trans (hx' none))
+  have hSpanTop : Submodule.span F (Set.range M) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     have h1 := Matrix.rank_eq_finrank_span_row M
     rw [Matrix.rank, LinearMap.finrank_range_of_inj hinj] at h1
     exact h1.symm
-  obtain ⟨s, hSqrtM, hsspan, hBasisIndep⟩ := exists_linearIndependent F (Set.range M)
-  let B := Basis.mk hBasisIndep (by rw [Subtype.range_coe, hsspan, hSpan])
-  have : Fintype s := ((Set.finite_range M).subset hSqrtM).fintype
+  obtain ⟨s, hsSub, hsspan, hsLinInd⟩ := exists_linearIndependent F (Set.range M)
+  let B := Basis.mk hsLinInd (by rw [Subtype.range_coe, hsspan, hSpanTop])
+  have : Fintype s := ((Set.finite_range M).subset hsSub).fintype
   have hcard : Fintype.card s = N := by
     rw [← Module.finrank_eq_card_basis B, Module.finrank_fintype_fun_eq_card]
-  let hIdentity5 : Fin N ≃ s := (Fintype.equivFinOfCardEq hcard).symm
-  let selectionMatrix : Fin N → Option ρ := fun j => (hSqrtM (hIdentity5 j).2).choose
-  have hRep : ∀ j, M (selectionMatrix j) = hIdentity5 j := fun j => (hSqrtM (hIdentity5 j).2).choose_spec
-  have hrows : LinearIndependent F (fun j => M (selectionMatrix j)) := by
-    have := hBasisIndep.comp hIdentity5 hIdentity5.injective
+  let finEquiv : Fin N ≃ s := (Fintype.equivFinOfCardEq hcard).symm
+  let indexOf : Fin N → Option ρ := fun j => (hsSub (finEquiv j).2).choose
+  have hIndexSpec : ∀ j, M (indexOf j) = finEquiv j := fun j => (hsSub (finEquiv j).2).choose_spec
+  have hrows : LinearIndependent F (fun j => M (indexOf j)) := by
+    have := hsLinInd.comp finEquiv finEquiv.injective
     convert this using 1
     ext j : 1
-    simp [hRep]
-  have hSelInj : Function.Injective selectionMatrix := fun j j' h =>
-    hIdentity5.injective (Subtype.ext (by rw [← hRep, ← hRep, h]))
-  let M' : Matrix (Fin N) (Fin N) F := fun j i => M (selectionMatrix j) (e.symm i)
+    simp [hIndexSpec]
+  have hSelInj : Function.Injective indexOf := fun j j' h =>
+    finEquiv.injective (Subtype.ext (by rw [← hIndexSpec, ← hIndexSpec, h]))
+  let M' : Matrix (Fin N) (Fin N) F := fun j i => M (indexOf j) (e.symm i)
   have hLinIndep12 : LinearIndependent F (fun j => M' j) := by
     have := hrows.map' (LinearEquiv.funCongrLeft F F e.symm).toLinearMap (LinearEquiv.ker _)
     convert this using 1
@@ -205,7 +205,7 @@ theorem ht_normalized_kernel_coord_le {κ ι ρ : Type} [Fintype κ] [Fintype ι
   have hsum : ∀ q, ∑ i : Fin N, MvPolynomial.aeval z (A' q (e.symm i)) * v (e.symm i) =
       ∑ i, MvPolynomial.aeval z (A' q i) * v i := fun q =>
     Equiv.sum_comp e.symm (fun i => MvPolynomial.aeval z (A' q i) * v i)
-  obtain ⟨p, hp⟩ : ∃ p, selectionMatrix p = none := by
+  obtain ⟨p, hp⟩ : ∃ p, indexOf p = none := by
     by_contra hNonzero
     push Not at hNonzero
     apply hdet'
@@ -221,9 +221,9 @@ theorem ht_normalized_kernel_coord_le {κ ι ρ : Type} [Fintype κ] [Fintype ι
   have hN : 0 < N := Fintype.card_pos_iff.mpr ⟨i₀⟩
   let o : Fin N := ⟨0, hN⟩
   let σ := Equiv.swap o p
-  let Pm : Fin N → Fin N → MvPolynomial κ ℤ := fun l i => A' (selectionMatrix (σ l)) (e.symm i)
+  let Pm : Fin N → Fin N → MvPolynomial κ ℤ := fun l i => A' (indexOf (σ l)) (e.symm i)
   let t : Fin N → F := fun i => v (e.symm i)
-  have hDetAux4 : (Matrix.of fun l i => MvPolynomial.aeval z (Pm l i)).det ≠ 0 := by
+  have hDetNe : (Matrix.of fun l i => MvPolynomial.aeval z (Pm l i)).det ≠ 0 := by
     have : (Matrix.of fun l i => MvPolynomial.aeval z (Pm l i)) = M'.submatrix σ id := by
       ext l i; rfl
     rw [this, Matrix.det_permute]
@@ -247,7 +247,7 @@ theorem ht_normalized_kernel_coord_le {κ ι ρ : Type} [Fintype κ] [Fintype ι
       obtain ⟨l', hl'⟩ := Option.ne_none_iff_exists'.mp fun h => hσ (hSelInj (h.trans hp.symm))
       rw [hl']
       exact hWitness l'
-  have key := PolynomialLinearSystemHeight.polynomial_linear_system_height_bound F N b κ Pm (fun _ _ => hA' _ _) z t hDetAux4 heq
+  have key := PolynomialLinearSystemHeight.polynomial_linear_system_height_bound F N b κ Pm (fun _ _ => hA' _ _) z t hDetNe heq
   calc ht (v i) = ht (t (e i)) := by simp [t]
     _ ≤ Heights7.normalizedLogHeight2 t := ht_coord_le_tuple_height  t (e i)
     _ ≤ _ := by simpa only [ht] using key
@@ -347,57 +347,57 @@ theorem ht_radical_coeff_le (Δ : F[X]) (hΔ : Δ ≠ 0) {D : ℕ} (hD : Δ.natD
     (hB : ∀ j, ht (Δ.coeff j) ≤ B) (j : ℕ) :
     ht ((radical Δ).coeff j) ≤
       PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * D + 1) (2 * D + 1) * ((D + 1) * B + 1) := by
-  set D_one_pos := Δ.natDegree with hD0
+  set degDelta := Δ.natDegree with hD0
   set r := radical Δ with hr
   set k := r.natDegree with hk
-  have hFactorD : k ≤ D_one_pos := natDegree_radical_le
+  have hRadDegLe : k ≤ degDelta := natDegree_radical_le
   have hB0 : 0 ≤ B := (ht_nonneg _).trans (hB 0)
   obtain ⟨w, hw⟩ := divRadical_dvd_derivative Δ
   have hrs : r * derivative Δ = w * Δ := by
     rw [hw]
     conv_rhs => rw [← EuclideanDomain.radical_mul_divRadical (a := Δ)]
     ring
-  have hWDegree : w = 0 ∨ w.natDegree < k := by
+  have hwCases : w = 0 ∨ w.natDegree < k := by
     by_cases hw0 : w = 0
     · exact Or.inl hw0
     right
-    have hdNonneg : derivative Δ ≠ 0 := fun h => hw0 (by
+    have hNeZero93 : derivative Δ ≠ 0 := fun h => hw0 (by
       rw [h, mul_zero] at hrs
       exact (mul_eq_zero.mp hrs.symm).resolve_right hΔ)
-    have hD1 : D_one_pos ≠ 0 := fun h => hdNonneg (derivative_of_natDegree_zero h)
-    have h1 : k + (derivative Δ).natDegree = w.natDegree + D_one_pos := by
+    have hD1 : degDelta ≠ 0 := fun h => hNeZero93 (derivative_of_natDegree_zero h)
+    have h1 : k + (derivative Δ).natDegree = w.natDegree + degDelta := by
       have := congrArg natDegree hrs
-      rwa [natDegree_mul radical_ne_zero hdNonneg, natDegree_mul hw0 hΔ] at this
-    have h2 : (derivative Δ).natDegree ≤ D_one_pos - 1 := natDegree_derivative_le Δ
+      rwa [natDegree_mul radical_ne_zero hNeZero93, natDegree_mul hw0 hΔ] at this
+    have h2 : (derivative Δ).natDegree ≤ degDelta - 1 := natDegree_derivative_le Δ
     omega
-  let z : Fin (D_one_pos + 1) → F := fun c => Δ.coeff c
-  let cP2 : ℕ → MvPolynomial (Fin (D_one_pos + 1)) ℤ := fun j =>
-    if h : j ≤ D_one_pos then MvPolynomial.X ⟨j, by omega⟩ else 0
-  have hGenCond : ∀ j, MvPolynomial.aeval z (cP2 j) = Δ.coeff j := by
+  let z : Fin (degDelta + 1) → F := fun c => Δ.coeff c
+  let coeffPoly : ℕ → MvPolynomial (Fin (degDelta + 1)) ℤ := fun j =>
+    if h : j ≤ degDelta then MvPolynomial.X ⟨j, by omega⟩ else 0
+  have hCoeffEval : ∀ j, MvPolynomial.aeval z (coeffPoly j) = Δ.coeff j := by
     intro j
-    by_cases h : j ≤ D_one_pos
-    · simp [cP2, h, z]
-    · simp only [cP2, h, dite_false, map_zero]
+    by_cases h : j ≤ degDelta
+    · simp [coeffPoly, h, z]
+    · simp only [coeffPoly, h, dite_false, map_zero]
       exact (coeff_eq_zero_of_natDegree_lt (by omega)).symm
-  have hcPBounded : ∀ j, Bounded2 1 (cP2 j) := by
+  have hcPBounded : ∀ j, Bounded2 1 (coeffPoly j) := by
     intro j
-    by_cases h : j ≤ D_one_pos
-    · simp only [cP2, h, dite_true]; exact bounded_X _
-    · simp only [cP2, h, dite_false]; exact bounded_zero _
-  let A : Fin (k + D_one_pos) → Fin (k + 1) ⊕ Fin k → MvPolynomial (Fin (D_one_pos + 1)) ℤ := fun l i =>
+    by_cases h : j ≤ degDelta
+    · simp only [coeffPoly, h, dite_true]; exact bounded_X _
+    · simp only [coeffPoly, h, dite_false]; exact bounded_zero _
+  let A : Fin (k + degDelta) → Fin (k + 1) ⊕ Fin k → MvPolynomial (Fin (degDelta + 1)) ℤ := fun l i =>
     Sum.elim (fun a : Fin (k + 1) => if (a : ℕ) ≤ l then
-        cP2 (l - a + 1) * MvPolynomial.C (((l - a : ℕ) : ℤ) + 1) else 0)
-      (fun b : Fin k => if (b : ℕ) ≤ l then -cP2 (l - b) else 0) i
-  have hAStep : ∀ l i, Bounded2 (k + D_one_pos + 1) (A l i) := by
+        coeffPoly (l - a + 1) * MvPolynomial.C (((l - a : ℕ) : ℤ) + 1) else 0)
+      (fun b : Fin k => if (b : ℕ) ≤ l then -coeffPoly (l - b) else 0) i
+  have hHomog : ∀ l i, Bounded2 (k + degDelta + 1) (A l i) := by
     intro l i
     cases i with
     | inl a =>
       simp only [A, Sum.elim_inl]
       split_ifs with h
-      · have habs : (((l - a : ℕ) : ℤ) + 1).natAbs ≤ 2 ^ (k + D_one_pos) := by
+      · have habs : (((l - a : ℕ) : ℤ) + 1).natAbs ≤ 2 ^ (k + degDelta) := by
           have : (((l - a : ℕ) : ℤ) + 1).natAbs = l - a + 1 := by omega
           rw [this]
-          exact (show (l : ℕ) - a + 1 ≤ k + D_one_pos by omega).trans Nat.lt_two_pow_self.le
+          exact (show (l : ℕ) - a + 1 ≤ k + degDelta by omega).trans Nat.lt_two_pow_self.le
         exact polynomial_bound_mono (by omega) (bounded_mul44 (hcPBounded _) (bounded_c_of_nat_abs_le _ habs))
       · exact bounded_zero _
     | inr b =>
@@ -405,7 +405,7 @@ theorem ht_radical_coeff_le (Δ : F[X]) (hΔ : Δ ≠ 0) {D : ℕ} (hD : Δ.natD
       split_ifs
       · exact polynomial_bound_mono (by omega) (bounded_neg2 (hcPBounded _))
       · exact bounded_zero _
-  have hComponents : ∀ (x : Fin (k + 1) ⊕ Fin k → F) (l : Fin (k + D_one_pos)),
+  have hMulVecLow : ∀ (x : Fin (k + 1) ⊕ Fin k → F) (l : Fin (k + degDelta)),
       ∑ i, MvPolynomial.aeval z (A l i) * x i =
         (polynomialOfCoeffs3 (fun a => x (Sum.inl a)) * derivative Δ -
           polynomialOfCoeffs3 (fun b => x (Sum.inr b)) * Δ).coeff l := by
@@ -414,13 +414,13 @@ theorem ht_radical_coeff_le (Δ : F[X]) (hΔ : Δ ≠ 0) {D : ℕ} (hD : Δ.natD
     congr 1 <;> refine Finset.sum_congr rfl fun a _ => ?_
     · simp only [A, Sum.elim_inl]
       split_ifs
-      · simp [hGenCond, mul_comm]
+      · simp [hCoeffEval, mul_comm]
       · simp
     · simp only [A, Sum.elim_inr]
       split_ifs
-      · simp [hGenCond, mul_comm]
+      · simp [hCoeffEval, mul_comm]
       · simp
-  have hEvalZero : ∀ (x : Fin (k + 1) ⊕ Fin k → F) (l : ℕ), k + D_one_pos ≤ l →
+  have hMulVecHigh : ∀ (x : Fin (k + 1) ⊕ Fin k → F) (l : ℕ), k + degDelta ≤ l →
       (polynomialOfCoeffs3 (fun a => x (Sum.inl a)) * derivative Δ -
           polynomialOfCoeffs3 (fun b => x (Sum.inr b)) * Δ).coeff l = 0 := by
     intro x l hl
@@ -435,24 +435,24 @@ theorem ht_radical_coeff_le (Δ : F[X]) (hΔ : Δ ≠ 0) {D : ℕ} (hD : Δ.natD
   have hv₀ : v i₀ = 1 := (monic_radical Δ).coeff_natDegree
   have hWitness : ∀ l, ∑ i, MvPolynomial.aeval z (A l i) * v i = 0 := by
     intro l
-    rw [hComponents]
+    rw [hMulVecLow]
     have e1 : polynomialOfCoeffs3 (fun a : Fin (k + 1) => v (Sum.inl a)) = r :=
       poly_of_coeffs_eq_self r (Or.inr (by omega))
-    have e2 : polynomialOfCoeffs3 (fun b : Fin k => v (Sum.inr b)) = w := poly_of_coeffs_eq_self w hWDegree
+    have e2 : polynomialOfCoeffs3 (fun b : Fin k => v (Sum.inr b)) = w := poly_of_coeffs_eq_self w hwCases
     rw [e1, e2, hrs, sub_self, coeff_zero]
   have huniq : ∀ x : Fin (k + 1) ⊕ Fin k → F,
       (∀ l, ∑ i, MvPolynomial.aeval z (A l i) * x i = 0) → x i₀ = 0 → x = 0 := by
     intro x hx hx0
-    have hPolyBound4 : polynomialOfCoeffs3 (fun a => x (Sum.inl a)) * derivative Δ =
+    have hPolyEq : polynomialOfCoeffs3 (fun a => x (Sum.inl a)) * derivative Δ =
         polynomialOfCoeffs3 (fun b => x (Sum.inr b)) * Δ := by
       rw [← sub_eq_zero]
       ext l
       rw [coeff_zero]
-      by_cases hl : l < k + D_one_pos
-      · rw [show l = ((⟨l, hl⟩ : Fin (k + D_one_pos)) : ℕ) from rfl, ← hComponents x ⟨l, hl⟩]
+      by_cases hl : l < k + degDelta
+      · rw [show l = ((⟨l, hl⟩ : Fin (k + degDelta)) : ℕ) from rfl, ← hMulVecLow x ⟨l, hl⟩]
         exact hx ⟨l, hl⟩
-      · exact hEvalZero x l (by omega)
-    have hdvd := radical_dvd_of_mul_derivative_eq Δ _ _ hPolyBound4
+      · exact hMulVecHigh x l (by omega)
+    have hdvd := radical_dvd_of_mul_derivative_eq Δ _ _ hPolyEq
     have hr0 : polynomialOfCoeffs3 (fun a => x (Sum.inl a)) = 0 := by
       by_contra hNonzero
       have h1 : k ≤ (polynomialOfCoeffs3 (fun a => x (Sum.inl a))).natDegree := natDegree_le_of_dvd hdvd hNonzero
@@ -464,29 +464,29 @@ theorem ht_radical_coeff_le (Δ : F[X]) (hΔ : Δ ≠ 0) {D : ℕ} (hD : Δ.natD
         exact hx0
       have h4 : (polynomialOfCoeffs3 (fun a => x (Sum.inl a))).natDegree = k := by omega
       exact hNonzero (leadingCoeff_eq_zero.mp (by rw [leadingCoeff, h4, h3]))
-    have hqPos2 : polynomialOfCoeffs3 (fun b => x (Sum.inr b)) = 0 := by
-      rw [hr0, zero_mul] at hPolyBound4
-      exact (mul_eq_zero.mp hPolyBound4.symm).resolve_right hΔ
+    have hInrZero : polynomialOfCoeffs3 (fun b => x (Sum.inr b)) = 0 := by
+      rw [hr0, zero_mul] at hPolyEq
+      exact (mul_eq_zero.mp hPolyEq.symm).resolve_right hΔ
     funext i
     cases i with
     | inl a =>
       have := congrArg (fun p => p.coeff a) hr0
       simpa [coeff_polynomial_of_coeffs3, a.isLt] using this
     | inr b =>
-      have := congrArg (fun p => p.coeff b) hqPos2
+      have := congrArg (fun p => p.coeff b) hInrZero
       simpa [coeff_polynomial_of_coeffs3, b.isLt] using this
   have hsum : ∑ c, ht (z c) ≤ (D + 1) * B := by
-    calc ∑ c, ht (z c) ≤ ∑ _c : Fin (D_one_pos + 1), B := Finset.sum_le_sum fun c _ => hB _
-      _ = (D_one_pos + 1 : ℕ) * B := by simp
-      _ ≤ (D + 1) * B := by gcongr; push_cast; exact_mod_cast (by omega : D_one_pos + 1 ≤ D + 1)
-  have hC : PolynomialLinearSystemHeight.linearSystemHeightFactor (Fintype.card (Fin (k + 1) ⊕ Fin k)) (k + D_one_pos + 1) ≤
+    calc ∑ c, ht (z c) ≤ ∑ _c : Fin (degDelta + 1), B := Finset.sum_le_sum fun c _ => hB _
+      _ = (degDelta + 1 : ℕ) * B := by simp
+      _ ≤ (D + 1) * B := by gcongr; push_cast; exact_mod_cast (by omega : degDelta + 1 ≤ D + 1)
+  have hC : PolynomialLinearSystemHeight.linearSystemHeightFactor (Fintype.card (Fin (k + 1) ⊕ Fin k)) (k + degDelta + 1) ≤
       PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * D + 1) (2 * D + 1) := by
     rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     exact linear_system_height_factor_mono (by omega) (by omega)
   have hpos : 0 ≤ (PolynomialLinearSystemHeight.linearSystemHeightFactor (2 * D + 1) (2 * D + 1) : ℝ) * ((D + 1) * B + 1) := by
     positivity
   by_cases hj : j ≤ k
-  · have key := ht_normalized_kernel_coord_le A hAStep z v i₀ hv₀ hWitness huniq (Sum.inl ⟨j, by omega⟩)
+  · have key := ht_normalized_kernel_coord_le A hHomog z v i₀ hv₀ hWitness huniq (Sum.inl ⟨j, by omega⟩)
     calc ht (r.coeff j) = ht (v (Sum.inl ⟨j, by omega⟩)) := rfl
       _ ≤ _ := key
       _ ≤ _ := mul_le_mul (by exact_mod_cast hC) (by linarith [hsum])

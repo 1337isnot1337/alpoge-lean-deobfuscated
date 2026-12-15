@@ -87,8 +87,7 @@ private theorem logHouse_le_of_forall_place_le_exp {F : Type} [Field F] [NumberF
   rw [← Real.log_exp t]
   exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le h1 hh)
 
-theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAndPlaceLogHouseBounds) :
-    BoundedComplementaryProductRepresentation := by
+theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAndPlaceLogHouseBounds) : BoundedComplementaryProductRepresentation := by
   intro d F _ _ hd ι _ _ V x hV hx hloc
   have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
   have hdm : (0 : ℝ) ≤ (d : ℝ) - 1 := by
@@ -105,25 +104,25 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
       (by positivity)
     linarith
   have hHeightNonneg : ∀ a : 𝓞 F, 0 ≤ HeightElimination.logHouse a := fun a => Real.log_nonneg (le_max_left _ _)
-  have hLogNonneg10 : 0 ≤ integerLogHeight x := Real.log_nonneg (le_max_left _ _)
+  have hLogHeightNonneg : 0 ≤ integerLogHeight x := Real.log_nonneg (le_max_left _ _)
   obtain ⟨L, hLDef⟩ : ∃ L : ℝ, L = ∑ g, HeightElimination.logHouse (V g) := ⟨_, rfl⟩
   have hLNonneg : 0 ≤ L := hLDef ▸ Finset.sum_nonneg fun g _ => hHeightNonneg _
-  obtain ⟨W, hCast2⟩ : ∃ W : ι → 𝓞 F, ∀ g, W g = ∏ g' ∈ Finset.univ.erase g, V g' := ⟨_, fun _ => rfl⟩
+  obtain ⟨W, hWDef⟩ : ∃ W : ι → 𝓞 F, ∀ g, W g = ∏ g' ∈ Finset.univ.erase g, V g' := ⟨_, fun _ => rfl⟩
   have hW : ∀ g, W g ≠ 0 := fun g => by
-    rw [hCast2]
+    rw [hWDef]
     exact Finset.prod_ne_zero_iff.mpr fun g' _ => hV g'
   have hVW : ∀ g, V g * W g = ∏ g', V g' := fun g => by
-    rw [hCast2]
+    rw [hWDef]
     exact Finset.mul_prod_erase _ _ (Finset.mem_univ g)
   have hWPlaceLeExp : ∀ g (w : InfinitePlace F),
       w (W g : F) ≤ Real.exp (∑ g' ∈ Finset.univ.erase g, HeightElimination.logHouse (V g')) := by
     intro g w
-    rw [hCast2, RingOfIntegers.coe_eq_algebraMap, map_prod, map_prod, Real.exp_sum]
+    rw [hWDef, RingOfIntegers.coe_eq_algebraMap, map_prod, map_prod, Real.exp_sum]
     exact Finset.prod_le_prod₀ (fun g' _ => infinitePlace_nonneg _ _) fun g' _ => place_le_exp_logHouse (V g') w
   obtain ⟨B, hB⟩ := Ideal.mem_span_range_iff_exists_fun.mp
     (mem_span_of_forall_place_le W hW (x : 𝓞 F) fun v => by
       obtain ⟨g, hg⟩ := hloc v
-      exact ⟨g, by rw [hCast2]; exact hg⟩)
+      exact ⟨g, by rw [hWDef]; exact hg⟩)
   obtain ⟨g₀⟩ : Nonempty ι := by
     by_contra hNonzero
     rw [not_nonempty_iff] at hNonzero
@@ -159,7 +158,7 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
     intro g hg w
     rw [hAOther g hg]
     simpa only [RingOfIntegers.coe_eq_algebraMap, map_sub, map_mul] using hθ g w
-  have hArchBound3 : ∀ w : InfinitePlace F, w (A g₀ : F) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L +
+  have hPlaceBound : ∀ w : InfinitePlace F, w (A g₀ : F) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L +
       (Fintype.card ι : ℝ) + ((d : ℝ) - 1) * L) := by
     intro w
     let ψ : 𝓞 F →+* ℂ := w.embedding.comp (algebraMap (𝓞 F) F)
@@ -188,25 +187,23 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
         · rw [nsmul_eq_mul]
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_univ _) (Real.exp_pos _).le
     have hExpLeNormPsiW : Real.exp (-(((d : ℝ) - 1) * L)) ≤ ‖ψ (W g₀)‖ := by
-      have hWHeight2 : HeightElimination.logHouse (W g₀) ≤ L := by
+      have hWHouseLe : HeightElimination.logHouse (W g₀) ≤ L := by
         refine (logHouse_le_of_forall_place_le_exp (W g₀) (Finset.sum_nonneg fun g _ => hHeightNonneg _) (hWPlaceLeExp g₀)).trans ?_
         rw [hLDef]
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) fun g _ _ => hHeightNonneg _
       have hpos : 0 < w (W g₀ : F) := InfinitePlace.pos_iff.mpr (RingOfIntegers.coe_ne_zero_iff.mpr (hW g₀))
       have h1 := (hN d F hd (W g₀)).2 (hW g₀) w
       rw [← hψ, ← Real.exp_log hpos]
-      exact Real.exp_le_exp.mpr (le_trans (neg_le_neg (mul_le_mul_of_nonneg_left hWHeight2 hdm)) h1)
-    have hSumEq5 : Real.exp (integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discriminantHeightBound F d + L) ≤
+      exact Real.exp_le_exp.mpr (le_trans (neg_le_neg (mul_le_mul_of_nonneg_left hWHouseLe hdm)) h1)
+    have hExpSumLe : Real.exp (integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discriminantHeightBound F d + L) ≤
         Real.exp (integerLogHeight x + discriminantHeightBound F d + L + (Fintype.card ι : ℝ)) := by
-      have e1 : Real.exp (integerLogHeight x) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
-          Real.exp_le_exp.mpr (by linarith)
+      have e1 : Real.exp (integerLogHeight x) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) := Real.exp_le_exp.mpr (by linarith)
       have e2 : Real.exp (discriminantHeightBound F d + L) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
         Real.exp_le_exp.mpr (by linarith)
       have hOneAddCardLeExp : 1 + (Fintype.card ι : ℝ) ≤ Real.exp (Fintype.card ι : ℝ) := by
         linarith [Real.add_one_le_exp (Fintype.card ι : ℝ)]
       calc Real.exp (integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discriminantHeightBound F d + L)
-          ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) + (Fintype.card ι :
-              ℝ) * Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
+          ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) + (Fintype.card ι : ℝ) * Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
             add_le_add e1 (mul_le_mul_of_nonneg_left e2 (Nat.cast_nonneg _))
         _ = Real.exp (integerLogHeight x + discriminantHeightBound F d + L) * (1 + (Fintype.card ι : ℝ)) := by ring
         _ ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) * Real.exp (Fintype.card ι : ℝ) :=
@@ -214,7 +211,7 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
         _ = Real.exp (integerLogHeight x + discriminantHeightBound F d + L + (Fintype.card ι : ℝ)) := by rw [← Real.exp_add]
     have key : ‖ψ (A g₀)‖ * Real.exp (-(((d : ℝ) - 1) * L)) ≤
         Real.exp (integerLogHeight x + discriminantHeightBound F d + L + (Fintype.card ι : ℝ)) :=
-      (mul_le_mul_of_nonneg_left hExpLeNormPsiW (norm_nonneg _)).trans (hnorm.trans hSumEq5)
+      (mul_le_mul_of_nonneg_left hExpLeNormPsiW (norm_nonneg _)).trans (hnorm.trans hExpSumLe)
     rw [hψ]
     calc ‖ψ (A g₀)‖ = ‖ψ (A g₀)‖ * Real.exp (-(((d : ℝ) - 1) * L)) * Real.exp (((d : ℝ) - 1) * L) := by
           rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
@@ -226,15 +223,14 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
   have hCardNonneg : 0 ≤ (Fintype.card ι : ℝ) := Nat.cast_nonneg _
   refine ⟨A, ?_, fun g => ?_⟩
   · rw [← hsum]
-    exact Finset.sum_congr rfl fun g _ => by rw [hCast2]
+    exact Finset.sum_congr rfl fun g _ => by rw [hWDef]
   · by_cases hg : g = g₀
     · rw [hg]
-      refine (logHouse_le_of_forall_place_le_exp (A g₀) (by nlinarith) hArchBound3).trans ?_
+      refine (logHouse_le_of_forall_place_le_exp (A g₀) (by nlinarith) hPlaceBound).trans ?_
       rw [← hLDef]
       nlinarith
     · refine (logHouse_le_of_forall_place_le_exp (A g) (by linarith [hHeightNonneg (V g)]) (hAOtherPlaceBound g hg)).trans ?_
-      have hVLoc : HeightElimination.logHouse (V g) ≤ L := hLDef ▸ Finset.single_le_sum (fun g' _ =>
-          hHeightNonneg (V g')) (Finset.mem_univ g)
+      have hVHouseLe : HeightElimination.logHouse (V g) ≤ L := hLDef ▸ Finset.single_le_sum (fun g' _ => hHeightNonneg (V g')) (Finset.mem_univ g)
       rw [← hLDef]
       nlinarith
 

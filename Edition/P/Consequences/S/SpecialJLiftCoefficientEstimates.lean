@@ -29,13 +29,13 @@ private theorem universal_adapted_lift_identities (j₀ : ℤ) (p : ℕ → Poly
       adaptedLiftResidual (j₀ : Polynomial ℚ) (PowerSeries.mk p) = 0 := by
   set ι := algebraMap (Polynomial ℚ) (RatFunc ℚ) with iota3
   have hι : Function.Injective ι := RatFunc.algebraMap_injective ℚ
-  have hAuxBound6 : (PowerSeries.mk fun n => Polynomial.aeval (RatFunc.X : RatFunc ℚ) (p n)) =
+  have hSeriesEq : (PowerSeries.mk fun n => Polynomial.aeval (RatFunc.X : RatFunc ℚ) (p n)) =
       map ι (PowerSeries.mk p) := by
     ext n
     rw [coeff_mk, coeff_map, coeff_mk, ← RatFunc.algebraMap_X, Polynomial.aeval_algebraMap_apply,
       Polynomial.aeval_X_left_apply]
   obtain ⟨h0, h1, h2⟩ := hp (RatFunc ℚ) RatFunc.X RatFunc.X_ne_zero
-  rw [hAuxBound6] at h0 h1 h2
+  rw [hSeriesEq] at h0 h1 h2
   refine ⟨?_, ?_, ?_⟩
   · apply hι
     rw [map_zero, ← h0, ← coeff_zero_eq_constantCoeff_apply, ← coeff_zero_eq_constantCoeff_apply,
@@ -61,8 +61,8 @@ private theorem recurrence_factor_at_1728 (m : ℕ) :
 
 private theorem eight_sixty_four_dvd_six_mul_factorial (n : ℕ) (hn : 2 ≤ n) : 2 ^ 5 * 3 ^ 3 ∣ 6 * (3 * n + 1).factorial := by
   have h7 : (7 : ℕ).factorial ∣ (3 * n + 1).factorial := Nat.factorial_dvd_factorial (by omega)
-  have hOneFortyFour : 144 ∣ (7 : ℕ).factorial := by decide
-  have : 6 * 144 ∣ 6 * (3 * n + 1).factorial := Nat.mul_dvd_mul_left 6 (hOneFortyFour.trans h7)
+  have hDvdFact : 144 ∣ (7 : ℕ).factorial := by decide
+  have : 6 * 144 ∣ 6 * (3 * n + 1).factorial := Nat.mul_dvd_mul_left 6 (hDvdFact.trans h7)
   simpa using this
 
 private theorem triple_product_dvd_factorial_cube (n a b c : ℕ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -74,7 +74,7 @@ private theorem triple_product_dvd_factorial_cube (n a b c : ℕ) (ha : 0 < a) (
     ((Nat.dvd_factorial hb hb').trans hF)) ((Nat.dvd_factorial hc hc').trans hF)
 
 private theorem recurrence_factor_ne_zero_and_dvd (j₀ : ℤ) (hj : j₀ = 0 ∨ j₀ = 1728) (N n : ℕ) (hN : 2 ≤ N)
-    (hNatCast : N ≤ n) : adaptedLiftRecurrenceFactor j₀ N ≠ 0 ∧
+    (hNLe37 : N ≤ n) : adaptedLiftRecurrenceFactor j₀ N ≠ 0 ∧
       adaptedLiftRecurrenceFactor j₀ N ∣ ((6 * (3 * n + 1).factorial : ℕ) : ℤ) ^ 8 := by
   obtain ⟨m, rfl⟩ : ∃ m, N = m + 2 := ⟨N - 2, by omega⟩
   have hb := eight_sixty_four_dvd_six_mul_factorial n (by omega)
@@ -108,49 +108,49 @@ private theorem adapted_lift_coeff_bound_up_to (hR : AdaptedLiftCoeffRecurrence)
     (h1 : coeff 1 φ = Polynomial.X) (hE : adaptedLiftResidual (j₀ : Polynomial ℚ) φ = 0) (n : ℕ)
     (hn : 2 ≤ n) : ∀ N, 2 ≤ N → N ≤ n →
       HasScaledCoeffBound (6 * (3 * n + 1).factorial) (100 * ((N : ℤ) - 1) - 50) (coeff N φ) := by
-  obtain ⟨hDegreeInput10, hH2⟩ := factorial_bounds n hn
-  obtain ⟨hmono, -, -, -, -, -, hneg, -, hDivEq2, hCubeMono, -, -⟩ :=
+  obtain ⟨hDegreeInput10, hCoeffBound⟩ := factorial_bounds n hn
+  obtain ⟨hmono, -, -, -, -, -, hneg, -, hLogHeightDiv, hCubeMono, -, -⟩ :=
     hW (6 * (3 * n + 1).factorial) (by omega)
   intro N
   induction N using Nat.strong_induction_on with
   | _ N ih =>
-  intro hN hNatCast
+  intro hN hNLe37
   have hrec := hR (Polynomial ℚ) j₀ φ N hj hN h0
   rw [hE, map_zero, h1] at hrec
   have hB := hD (6 * (3 * n + 1).factorial) N j₀ φ hj hN hDegreeInput10 (by omega) h0 h1
-    (fun k hk hkLe => ih k hkLe hk (by omega))
+    (fun k hk hLt => ih k hLt hk (by omega))
   have heq : Polynomial.C ((adaptedLiftRecurrenceFactor j₀ N : ℤ) : ℚ) * (Polynomial.X ^ 3 * coeff N φ) =
       -coeff (N + 1) (adaptedLiftResidual (j₀ : Polynomial ℚ) (trunc N φ : (Polynomial ℚ)⟦X⟧)) := by
     rw [Polynomial.C_eq_intCast]
     linear_combination -hrec
-  obtain ⟨hLBound, hLocal⟩ := recurrence_factor_ne_zero_and_dvd j₀ hj N n hN hNatCast
-  have hStep17 := hDivEq2 _ 8 _ _ hLBound hLocal (heq ▸ hneg _ _ hB)
-  exact hmono _ _ _ (by push_cast; omega) (hCubeMono _ _ hStep17)
+  obtain ⟨hLBound, hLocal⟩ := recurrence_factor_ne_zero_and_dvd j₀ hj N n hN hNLe37
+  have hLogHeight := hLogHeightDiv _ 8 _ _ hLBound hLocal (heq ▸ hneg _ _ hB)
+  exact hmono _ _ _ (by push_cast; omega) (hCubeMono _ _ hLogHeight)
 
 theorem adapted_lift_coeff_bound_reduction : AdaptedLiftBoundsOfRecurrence := by
   intro hR hW hD j₀ p hj _ hp n
   obtain ⟨h0, h1, hE⟩ := universal_adapted_lift_identities j₀ p hp
-  have hEntropyLe : 2 ≤ 6 * (3 * n + 1).factorial := by
+  have hTwoLe : 2 ≤ 6 * (3 * n + 1).factorial := by
     have := Nat.factorial_pos (3 * n + 1)
     omega
-  obtain ⟨-, hZeroTerm, hX, -, -, -, -, -, -, -, -, hfin⟩ := hW _ hEntropyLe
-  have hPowBound8 : ∀ a b : ℕ, a ≤ b →
+  obtain ⟨-, hRegular, hX, -, -, -, -, -, -, -, -, hfin⟩ := hW _ hTwoLe
+  have hPowMono : ∀ a b : ℕ, a ≤ b →
       (6 * (3 * n + 1).factorial) ^ a ≤ (6 * (3 * n + 1).factorial) ^ b :=
     fun a b hab => Nat.pow_le_pow_right (by omega) hab
   rcases (by omega : n = 0 ∨ n = 1 ∨ 2 ≤ n) with rfl | rfl | hn
   · have hp0 : p 0 = 0 := by simpa using h0
-    obtain ⟨Q, hQ, hQb⟩ := hfin 0 (100 * 0) (p 0) (by rw [hp0]; exact hZeroTerm 0) (by omega)
-    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowBound8 _ _ (by omega))⟩
+    obtain ⟨Q, hQ, hQb⟩ := hfin 0 (100 * 0) (p 0) (by rw [hp0]; exact hRegular 0) (by omega)
+    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowMono _ _ (by omega))⟩
   · have hp1 : p 1 = Polynomial.X := by simpa using h1
     obtain ⟨Q, hQ, hQb⟩ := hfin 0 (100 * 1) (p 1) (by rw [hp1]; exact hX) (by omega)
-    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowBound8 _ _ (by omega))⟩
-  · have hComp2 := adapted_lift_coeff_bound_up_to hR hW hD j₀ (PowerSeries.mk p) hj h0 h1 hE n hn n hn le_rfl
-    rw [coeff_mk] at hComp2
-    have hGrowthBound : HasScaledCoeffBound (6 * (3 * n + 1).factorial) ((100 * n - 150 : ℕ) : ℤ) (p n) := by
-      convert hComp2 using 2
+    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowMono _ _ (by omega))⟩
+  · have hCoeffEst := adapted_lift_coeff_bound_up_to hR hW hD j₀ (PowerSeries.mk p) hj h0 h1 hE n hn n hn le_rfl
+    rw [coeff_mk] at hCoeffEst
+    have hBoundedCoeff : HasScaledCoeffBound (6 * (3 * n + 1).factorial) ((100 * n - 150 : ℕ) : ℤ) (p n) := by
+      convert hCoeffEst using 2
       push_cast [Nat.cast_sub (by omega : 150 ≤ 100 * n)]
       ring
-    obtain ⟨Q, hQ, hQb⟩ := hfin (100 * n - 150) (100 * n) (p n) hGrowthBound (by omega)
-    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowBound8 _ _ (by omega))⟩
+    obtain ⟨Q, hQ, hQb⟩ := hfin (100 * n - 150) (100 * n) (p n) hBoundedCoeff (by omega)
+    exact ⟨Q, hQ, fun i => (hQb i).trans (hPowMono _ _ (by omega))⟩
 
 end ArithmeticResults

@@ -40,7 +40,7 @@ private lemma integral_cutoff_mul_hessian_eq {χ v : ComplexVec n → ℝ} {U : 
   have hv1 : ContDiffOn ℝ 1 (fderiv ℝ v) U := hWitness.fderiv_of_isOpen hU (by norm_num)
   have hVSpec3 : ContinuousOn (fderiv ℝ (fderiv ℝ v)) U :=
     (hv1.fderiv_of_isOpen hU (by norm_num) : ContDiffOn ℝ 0 _ U).continuousOn
-  have hWeightEq : ∀ x ∈ U, DifferentiableAt ℝ v x := fun x hx =>
+  have hVDiff : ∀ x ∈ U, DifferentiableAt ℝ v x := fun x hx =>
     (hWitness.differentiableOn (by norm_num) x hx).differentiableAt (hU.mem_nhds hx)
   have hDerivV : ∀ x ∈ U, HasFDerivAt (fderiv ℝ v) (fderiv ℝ (fderiv ℝ v) x) x := fun x hx =>
     ((hv1.differentiableOn (by norm_num) x hx).differentiableAt (hU.mem_nhds hx)).hasFDerivAt
@@ -48,7 +48,7 @@ private lemma integral_cutoff_mul_hessian_eq {χ v : ComplexVec n → ℝ} {U : 
   have hDerivG : ∀ x ∈ U, HasFDerivAt g₁
       ((ContinuousLinearMap.apply ℝ ℝ u).comp (fderiv ℝ (fderiv ℝ v) x)) x := fun x hx =>
     (ContinuousLinearMap.apply ℝ ℝ u).hasFDerivAt.comp x (hDerivV x hx)
-  have hgOneBound : ∀ x ∈ U, fderiv ℝ g₁ x u = fderiv ℝ (fderiv ℝ v) x u u := fun x hx => by
+  have hFderivEq : ∀ x ∈ U, fderiv ℝ g₁ x u = fderiv ℝ (fderiv ℝ v) x u u := fun x hx => by
     rw [(hDerivG x hx).fderiv]; rfl
   have hContG : ContinuousOn g₁ U :=
     ((ContinuousLinearMap.apply ℝ ℝ u).continuous.comp_continuousOn hv1.continuousOn)
@@ -56,18 +56,18 @@ private lemma integral_cutoff_mul_hessian_eq {χ v : ComplexVec n → ℝ} {U : 
     have : ContinuousOn (fun x => fderiv ℝ (fderiv ℝ v) x u u) U :=
       ((ContinuousLinearMap.apply ℝ ℝ u).continuous.comp
         (ContinuousLinearMap.apply ℝ (ComplexVec n →L[ℝ] ℝ) u).continuous).comp_continuousOn hVSpec3
-    exact this.congr fun x hx => hgOneBound x hx
-  have hEvalAux19 : ContDiff ℝ 1 (fderiv ℝ χ) := hχ.fderiv_right (by norm_num)
-  have hChiDeriv : ∀ x, DifferentiableAt ℝ χ x := fun x => (hχ.differentiable (by norm_num)) x
+    exact this.congr fun x hx => hFderivEq x hx
+  have hChiC1 : ContDiff ℝ 1 (fderiv ℝ χ) := hχ.fderiv_right (by norm_num)
+  have hChiDiff : ∀ x, DifferentiableAt ℝ χ x := fun x => (hχ.differentiable (by norm_num)) x
   set f₂ : ComplexVec n → ℝ := fun x => fderiv ℝ χ x u with hf₂
   have hDerivF2 : ∀ x, HasFDerivAt f₂
       ((ContinuousLinearMap.apply ℝ ℝ u).comp (fderiv ℝ (fderiv ℝ χ) x)) x := fun x =>
     (ContinuousLinearMap.apply ℝ ℝ u).hasFDerivAt.comp x
-      ((hEvalAux19.differentiable (by norm_num)) x).hasFDerivAt
+      ((hChiC1.differentiable (by norm_num)) x).hasFDerivAt
   have hf₂' : ∀ x, fderiv ℝ f₂ x u = fderiv ℝ (fderiv ℝ χ) x u u := fun x => by
     rw [(hDerivF2 x).fderiv]; rfl
   have hContF : Continuous f₂ :=
-    (ContinuousLinearMap.apply ℝ ℝ u).continuous.comp hEvalAux19.continuous
+    (ContinuousLinearMap.apply ℝ ℝ u).continuous.comp hChiC1.continuous
   have hContSecond : Continuous (fun x => fderiv ℝ (fderiv ℝ χ) x u u) :=
     ((ContinuousLinearMap.apply ℝ ℝ u).continuous.comp
       (ContinuousLinearMap.apply ℝ (ComplexVec n →L[ℝ] ℝ) u).continuous).comp
@@ -93,14 +93,14 @@ private lemma integral_cutoff_mul_hessian_eq {χ v : ComplexVec n → ℝ} {U : 
     closure_minimal hSuppSecond (isClosed_tsupport χ)
   have hvc : ContinuousOn v U := hWitness.continuousOn
   have hContDerivV : ContinuousOn (fun x => fderiv ℝ v x u) U := hContG
-  have pathRayCut : ∫ x, χ x * fderiv ℝ g₁ x u = -∫ x, fderiv ℝ χ x u * g₁ x :=
+  have hIntByParts2 : ∫ x, χ x * fderiv ℝ g₁ x u = -∫ x, fderiv ℝ χ x u * g₁ x :=
     integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
       (integrable_mul_of_tsupport_subset hU hContF hCompactF hContG (hTsuppF.trans hsU))
       (integrable_mul_of_tsupport_subset hU hχ.continuous hChiSupport hContDerivG hsU)
       (integrable_mul_of_tsupport_subset hU hχ.continuous hChiSupport hContG hsU)
-      (fun x _ => hChiDeriv x)
+      (fun x _ => hChiDiff x)
       (fun x hx => (hDerivG x (hsU hx)).differentiableAt)
-  have hEstimate21 : ∫ x, f₂ x * fderiv ℝ v x u = -∫ x, fderiv ℝ f₂ x u * v x :=
+  have hIntByPartsV : ∫ x, f₂ x * fderiv ℝ v x u = -∫ x, fderiv ℝ f₂ x u * v x :=
     integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
       (by
         have := integrable_mul_of_tsupport_subset hU hContSecond hCompactSecond hvc (hTsuppSecond.trans hsU)
@@ -108,16 +108,16 @@ private lemma integral_cutoff_mul_hessian_eq {χ v : ComplexVec n → ℝ} {U : 
       (integrable_mul_of_tsupport_subset hU hContF hCompactF hContDerivV (hTsuppF.trans hsU))
       (integrable_mul_of_tsupport_subset hU hContF hCompactF hvc (hTsuppF.trans hsU))
       (fun x _ => (hDerivF2 x).differentiableAt)
-      (fun x hx => hWeightEq x (hsU (hTsuppF hx)))
+      (fun x hx => hVDiff x (hsU (hTsuppF hx)))
   have lhs : ∫ x, χ x * fderiv ℝ (fderiv ℝ v) x u u = ∫ x, χ x * fderiv ℝ g₁ x u := by
     congr 1; funext x
     by_cases hx : x ∈ U
-    · rw [hgOneBound x hx]
+    · rw [hFderivEq x hx]
     · have : χ x = 0 := eq_zero_of_not_mem_tsupport (fun h => hx (hsU h))
       simp [this]
-  rw [lhs, pathRayCut]
+  rw [lhs, hIntByParts2]
   change -∫ x, f₂ x * fderiv ℝ v x u = _
-  rw [hEstimate21, neg_neg]
+  rw [hIntByPartsV, neg_neg]
   congr 1; funext x; rw [hf₂' x]
 
 theorem exists_leviTrace_integral_bound {n : ℕ} (y₀ : ComplexVec n) {r₁ r₂ : ℝ} (h₁ : 0 < r₁) (h₁₂ : r₁ < r₂) :
@@ -132,75 +132,75 @@ theorem exists_leviTrace_integral_bound {n : ℕ} (y₀ : ComplexVec n) {r₁ r�
   have hsU : tsupport χ ⊆ U := by
     rw [χ.tsupport_eq]; exact closedBall_subset_ball (by simp [χ]; linarith)
   set Q : (ComplexVec n → ℝ) → ComplexVec n → ComplexVec n → ℝ := fun f x u => fderiv ℝ (fderiv ℝ f) x u u with hQ
-  have hStepError : ∀ (f : ComplexVec n → ℝ) x, leviTrace f x = ∑ j, (Q f x (restrictToVar j) + Q f x (I • restrictToVar j)) / 4 := by
+  have hLeviTraceEq : ∀ (f : ComplexVec n → ℝ) x, leviTrace f x = ∑ j, (Q f x (restrictToVar j) + Q f x (I • restrictToVar j)) / 4 := by
     intro f x; rfl
   set T : ComplexVec n → ℝ := leviTrace χ with hT
-  have hSecondCont : Continuous (fderiv ℝ (fderiv ℝ χ)) :=
+  have hFderiv2Cont : Continuous (fderiv ℝ (fderiv ℝ χ)) :=
     (hχ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
   have hContQ : ∀ u, Continuous (fun x => Q χ x u) := fun u =>
     ((ContinuousLinearMap.apply ℝ ℝ u).continuous.comp
-      (ContinuousLinearMap.apply ℝ (ComplexVec n →L[ℝ] ℝ) u).continuous).comp hSecondCont
-  have hCountBound : Continuous T := by
-    have : T = fun x => ∑ j, (Q χ x (restrictToVar j) + Q χ x (I • restrictToVar j)) / 4 := funext fun x => hStepError χ x
+      (ContinuousLinearMap.apply ℝ (ComplexVec n →L[ℝ] ℝ) u).continuous).comp hFderiv2Cont
+  have hTCont : Continuous T := by
+    have : T = fun x => ∑ j, (Q χ x (restrictToVar j) + Q χ x (I • restrictToVar j)) / 4 := funext fun x => hLeviTraceEq χ x
     rw [this]
     exact continuous_finsetSum _ fun j _ => ((hContQ _).add (hContQ _)).div_const _
-  have hT0 : ∀ x, x ∉ tsupport χ → T x = 0 := by
+  have hTZeroOff : ∀ x, x ∉ tsupport χ → T x = 0 := by
     intro x hx
     have : fderiv ℝ (fderiv ℝ χ) x = 0 := eq_zero_of_not_mem_tsupport
       (fun h' => hx (tsupport_fderiv_subset ℝ (tsupport_fderiv_subset ℝ h')))
-    rw [hT, hStepError]; simp [hQ, this]
+    rw [hT, hLeviTraceEq]; simp [hQ, this]
   have hTs : Function.support T ⊆ tsupport χ := fun x hx => by
-    by_contra h; exact hx (hT0 x h)
+    by_contra h; exact hx (hTZeroOff x h)
   have hCompactT : HasCompactSupport T := hasCompactSupport_of_support_subset hChiSupport hTs
   have hTsuppT : tsupport T ⊆ U := (closure_minimal hTs (isClosed_tsupport χ)).trans hsU
   refine ⟨ENNReal.ofReal (∫ x, |T x|), ENNReal.ofReal_ne_top, ?_⟩
   intro b v hWitness hb hnn
-  have hNonneg6 : 0 ≤ b := (abs_nonneg _).trans (hb y₀ (mem_ball_self (h₁.trans h₁₂)))
+  have hBNonneg : 0 ≤ b := (abs_nonneg _).trans (hb y₀ (mem_ball_self (h₁.trans h₁₂)))
   have hvU : ContDiffOn ℝ 2 v U := fun x hx => (hWitness x hx).contDiffWithinAt
   have hvc : ContinuousOn v U := hvU.continuousOn
-  have hQAux2 : ∀ u, ContinuousOn (fun x => Q v x u) U := fun u => by
+  have hQCont : ∀ u, ContinuousOn (fun x => Q v x u) U := fun u => by
     have hv1 : ContDiffOn ℝ 1 (fderiv ℝ v) U := hvU.fderiv_of_isOpen hU (by norm_num)
     have hVSpec3 : ContinuousOn (fderiv ℝ (fderiv ℝ v)) U :=
       (hv1.fderiv_of_isOpen hU (by norm_num) : ContDiffOn ℝ 0 _ U).continuousOn
     exact ((ContinuousLinearMap.apply ℝ ℝ u).continuous.comp
       (ContinuousLinearMap.apply ℝ (ComplexVec n →L[ℝ] ℝ) u).continuous).comp_continuousOn hVSpec3
-  have hRegularity : ∀ u, Integrable (fun x => χ x * Q v x u) := fun u =>
-    integrable_mul_of_tsupport_subset hU hχ.continuous hChiSupport (hQAux2 u) hsU
-  have hRegularity5 : ∀ u, Integrable (fun x => Q χ x u * v x) := fun u => by
-    have hsu : Function.support (fun x => Q χ x u) ⊆ tsupport χ := by
+  have hChiQInt : ∀ u, Integrable (fun x => χ x * Q v x u) := fun u =>
+    integrable_mul_of_tsupport_subset hU hχ.continuous hChiSupport (hQCont u) hsU
+  have hQChiInt : ∀ u, Integrable (fun x => Q χ x u * v x) := fun u => by
+    have hQSupport : Function.support (fun x => Q χ x u) ⊆ tsupport χ := by
       intro x hx
       by_contra h
       apply hx
       have : fderiv ℝ (fderiv ℝ χ) x = 0 := eq_zero_of_not_mem_tsupport
         (fun h' => h (tsupport_fderiv_subset ℝ (tsupport_fderiv_subset ℝ h')))
       simp [hQ, this]
-    exact integrable_mul_of_tsupport_subset hU (hContQ u) (hasCompactSupport_of_support_subset hChiSupport hsu) hvc
-      ((closure_minimal hsu (isClosed_tsupport χ)).trans hsU)
-  have hIntByParts : ∀ u, ∫ x, χ x * Q v x u = ∫ x, Q χ x u * v x := fun u =>
+    exact integrable_mul_of_tsupport_subset hU (hContQ u) (hasCompactSupport_of_support_subset hChiSupport hQSupport) hvc
+      ((closure_minimal hQSupport (isClosed_tsupport χ)).trans hsU)
+  have hQIntEq : ∀ u, ∫ x, χ x * Q v x u = ∫ x, Q χ x u * v x := fun u =>
     integral_cutoff_mul_hessian_eq hU hχ hChiSupport hsU hvU u
-  have hRatioPowLeQ : (fun x => χ x * leviTrace v x) =
+  have hChiLeviEq : (fun x => χ x * leviTrace v x) =
       fun x => ∑ j, (χ x * Q v x (restrictToVar j) + χ x * Q v x (I • restrictToVar j)) / 4 := by
-    funext x; rw [hStepError, Finset.mul_sum]; congr 1; funext j; ring
-  have hErrorLe7 : (fun x => T x * v x) =
+    funext x; rw [hLeviTraceEq, Finset.mul_sum]; congr 1; funext j; ring
+  have hTVEq : (fun x => T x * v x) =
       fun x => ∑ j, (Q χ x (restrictToVar j) * v x + Q χ x (I • restrictToVar j) * v x) / 4 := by
-    funext x; rw [hT, hStepError, Finset.sum_mul]; congr 1; funext j; ring
+    funext x; rw [hT, hLeviTraceEq, Finset.sum_mul]; congr 1; funext j; ring
   have hint : Integrable (fun x => χ x * leviTrace v x) := by
-    rw [hRatioPowLeQ]
-    exact integrable_finsetSum _ fun j _ => ((hRegularity _).add (hRegularity _)).div_const _
+    rw [hChiLeviEq]
+    exact integrable_finsetSum _ fun j _ => ((hChiQInt _).add (hChiQInt _)).div_const _
   have hIntegrable18 : Integrable (fun x => T x * v x) := by
-    rw [hErrorLe7]
-    exact integrable_finsetSum _ fun j _ => ((hRegularity5 _).add (hRegularity5 _)).div_const _
+    rw [hTVEq]
+    exact integrable_finsetSum _ fun j _ => ((hQChiInt _).add (hQChiInt _)).div_const _
   have heq : ∫ x, χ x * leviTrace v x = ∫ x, T x * v x := by
-    have one_le_I_two : ∀ j ∈ (Finset.univ : Finset (Fin n)), Integrable
+    have hSummandInt2 : ∀ j ∈ (Finset.univ : Finset (Fin n)), Integrable
         (fun x => (χ x * Q v x (restrictToVar j) + χ x * Q v x (I • restrictToVar j)) / 4) :=
-      fun j _ => ((hRegularity _).add (hRegularity _)).div_const _
-    have alpha_add_three_le_two_pow_I_two : ∀ j ∈ (Finset.univ : Finset (Fin n)), Integrable
+      fun j _ => ((hChiQInt _).add (hChiQInt _)).div_const _
+    have hSummandInt : ∀ j ∈ (Finset.univ : Finset (Fin n)), Integrable
         (fun x => (Q χ x (restrictToVar j) * v x + Q χ x (I • restrictToVar j) * v x) / 4) :=
-      fun j _ => ((hRegularity5 _).add (hRegularity5 _)).div_const _
-    rw [hRatioPowLeQ, hErrorLe7, integral_finsetSum _ one_le_I_two, integral_finsetSum _ alpha_add_three_le_two_pow_I_two]
+      fun j _ => ((hQChiInt _).add (hQChiInt _)).div_const _
+    rw [hChiLeviEq, hTVEq, integral_finsetSum _ hSummandInt2, integral_finsetSum _ hSummandInt]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [integral_div, integral_div, integral_add (hRegularity _) (hRegularity _),
-      integral_add (hRegularity5 _) (hRegularity5 _), hIntByParts, hIntByParts]
+    rw [integral_div, integral_div, integral_add (hChiQInt _) (hChiQInt _),
+      integral_add (hQChiInt _) (hQChiInt _), hQIntEq, hQIntEq]
   have hnn' : ∀ x, 0 ≤ χ x * leviTrace v x := by
     intro x
     by_cases hx : x ∈ U
@@ -208,13 +208,13 @@ theorem exists_leviTrace_integral_bound {n : ℕ} (y₀ : ComplexVec n) {r₁ r�
     · have : χ x = 0 := eq_zero_of_not_mem_tsupport (fun h => hx (hsU h))
       simp [this]
   have hbound : ∫ x, T x * v x ≤ ∫ x, |T x| * b := by
-    refine integral_mono hIntegrable18 ((hCountBound.abs.integrable_of_hasCompactSupport hCompactT.abs).mul_const b) ?_
+    refine integral_mono hIntegrable18 ((hTCont.abs.integrable_of_hasCompactSupport hCompactT.abs).mul_const b) ?_
     intro x
     by_cases hx : x ∈ U
     · calc T x * v x ≤ |T x * v x| := le_abs_self _
         _ = |T x| * |v x| := abs_mul _ _
         _ ≤ |T x| * b := mul_le_mul_of_nonneg_left (hb x hx) (abs_nonneg _)
-    · have : T x = 0 := hT0 x (fun h => hx (hsU h))
+    · have : T x = 0 := hTZeroOff x (fun h => hx (hsU h))
       simp [this]
   calc ∫⁻ y in ball y₀ r₁, ENNReal.ofReal (leviTrace v y)
       = ∫⁻ y in ball y₀ r₁, ENNReal.ofReal (χ y * leviTrace v y) := by
@@ -225,6 +225,6 @@ theorem exists_leviTrace_integral_bound {n : ℕ} (y₀ : ComplexVec n) {r₁ r�
         (ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall hnn')).symm
     _ ≤ ENNReal.ofReal (∫ x, |T x| * b) := by rw [heq]; exact ENNReal.ofReal_le_ofReal hbound
     _ = ENNReal.ofReal b * ENNReal.ofReal (∫ x, |T x|) := by
-        rw [integral_mul_const, mul_comm, ENNReal.ofReal_mul hNonneg6]
+        rw [integral_mul_const, mul_comm, ENNReal.ofReal_mul hBNonneg]
 
 end ArithmeticCore.Hyperbolic2.LeviTraceMassBound

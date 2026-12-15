@@ -24,7 +24,7 @@ theorem exists_pos_pow_eq_of_mul_pow_eq {Γ : Type*} [LinearOrderedCommGroupWith
     rw [h, mul_assoc, ← pow_add]
     congr 2
     omega
-  have hyStep : y ^ (d + 1) < 1 := by
+  have hyPowLt : y ^ (d + 1) < 1 := by
     rw [pow_succ]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' (pow_le_one' hy1.le d)) hy1
   rcases le_or_gt α β with hab | hab
@@ -35,7 +35,7 @@ theorem exists_pos_pow_eq_of_mul_pow_eq {Γ : Type*} [LinearOrderedCommGroupWith
         _ = x ^ (α + r) * y ^ (d + 1) := h'
         _ = x ^ α * (x ^ r * y ^ (d + 1)) := by rw [pow_add, mul_assoc]
     have h2 := mul_left_cancel₀ (pow_ne_zero α hx) h1
-    exact lt_irrefl (1 : Γ) (h2.trans_lt (lt_of_le_of_lt (mul_le_of_le_one_left' (pow_le_one' hx1 r)) hyStep))
+    exact lt_irrefl (1 : Γ) (h2.trans_lt (lt_of_le_of_lt (mul_le_of_le_one_left' (pow_le_one' hx1 r)) hyPowLt))
   · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_lt hab
     refine ⟨d + 1, r + 1, Nat.succ_pos _, Nat.succ_pos _, ?_⟩
     apply mul_left_cancel₀ (pow_ne_zero β hx)
@@ -46,15 +46,15 @@ end ValuationPowerRelation
 theorem valuation_power_relation : ValuationPowerRelation := by
   intro K _ _ O n h z i a hz hO ha ha0
   classical
-  obtain ⟨p, hpa, hpb, hpX⟩ := LocalPoleEquationProperties.exists_bounded_relation_not_divisible i hz ha
+  obtain ⟨p, hpa, hpb, hpX⟩ := IntegralClosure4.exists_bounded_relation_not_divisible i hz ha
   set c : ℕ → K := fun l => aeval z (p.coeff l) with hc
   set D := p.natDegree
-  have hEvalMem3 : ∀ j, z j ∈ O := hO.1.2
+  have hzMem : ∀ j, z j ∈ O := hO.1.2
   have hzi : O.valuation (z i) ≠ 0 := O.valuation.ne_zero_iff.2 (hz.ne_zero i)
   have hValNe6 : O.valuation a ≠ 0 := O.valuation.ne_zero_iff.2 ha0
-  have hcSpec : ∀ l, p.coeff l ≠ 0 → ∃ α ≤ h, O.valuation (c l) = O.valuation (z i) ^ α := by
+  have hCoeffVal : ∀ l, p.coeff l ≠ 0 → ∃ α ≤ h, O.valuation (c l) = O.valuation (z i) ^ α := by
     intro l hl
-    obtain ⟨α, c', hα, he, hb, hX⟩ := LocalPoleEquationProperties.exists_bounded_factor_not_X_dvd i hl (hpb l)
+    obtain ⟨α, c', hα, he, hb, hX⟩ := IntegralClosure4.exists_bounded_factor_not_X_dvd i hl (hpb l)
     refine ⟨α, hα, ?_⟩
     simp only [hc, he, map_mul, map_pow, aeval_X]
     rw [hO.2.2 c' hb hX, mul_one]
@@ -68,58 +68,57 @@ theorem valuation_power_relation : ValuationPowerRelation := by
   set k₀ := Nat.find hex
   have hCoeffNe6 : p.coeff k₀ ≠ 0 := Nat.find_spec hex
   have hK0Le3 : k₀ ≤ D := Polynomial.le_natDegree_of_ne_zero hCoeffNe6
-  refine ⟨fun haMemO => ?_, fun hav => ?_⟩
+  refine ⟨fun hLeft => ?_, fun hav => ?_⟩
   ·
     have hbelow : ∀ l < k₀, c l = 0 := fun l hl => by
       have h0 : p.coeff l = 0 := not_not.mp (Nat.find_min hex hl)
       simp [hc, h0]
     set T := ∑ l ∈ Finset.Ico (k₀ + 1) (D + 1), c l * a ^ (l - (k₀ + 1)) with hT
-    have hLow4 : ∑ l ∈ Finset.range k₀, c l * a ^ l = 0 :=
+    have hLowSum : ∑ l ∈ Finset.range k₀, c l * a ^ l = 0 :=
       Finset.sum_eq_zero fun l hl => by rw [hbelow l (Finset.mem_range.1 hl), zero_mul]
-    have hkLeT : a ^ k₀ * (c k₀ + a * T) = ∑ l ∈ Finset.range (D + 1), c l * a ^ l := by
-      rw [← Finset.sum_range_add_sum_Ico _ (Nat.le_succ_of_le hK0Le3), hLow4, zero_add,
+    have hFactorSum : a ^ k₀ * (c k₀ + a * T) = ∑ l ∈ Finset.range (D + 1), c l * a ^ l := by
+      rw [← Finset.sum_range_add_sum_Ico _ (Nat.le_succ_of_le hK0Le3), hLowSum, zero_add,
         Finset.sum_eq_sum_Ico_succ_bot (by omega : k₀ < D + 1), hT, Finset.mul_sum, mul_add, Finset.mul_sum]
       congr 1
       · ring
       · refine Finset.sum_congr rfl fun l hl => ?_
         rw [Finset.mem_Ico] at hl
-        have hPowBound8 : a ^ l = a ^ k₀ * a * a ^ (l - (k₀ + 1)) := by
+        have hPowSplit : a ^ l = a ^ k₀ * a * a ^ (l - (k₀ + 1)) := by
           rw [← pow_succ, ← pow_add, Nat.add_sub_cancel' hl.1]
-        rw [hPowBound8]
+        rw [hPowSplit]
         ring
-    obtain ⟨α, c', hα, he, hb', hX'⟩ := LocalPoleEquationProperties.exists_bounded_factor_not_X_dvd i hCoeffNe6 (hpb k₀)
+    obtain ⟨α, c', hα, he, hb', hX'⟩ := IntegralClosure4.exists_bounded_factor_not_X_dvd i hCoeffNe6 (hpb k₀)
     have hu : O.valuation (aeval z c') = 1 := hO.2.2 c' hb' hX'
     have hu0 : aeval z c' ≠ 0 := fun h0 => by rw [h0, map_zero] at hu; exact zero_ne_one hu
-    have hHeightBound : c k₀ = z i ^ α * aeval z c' := by simp only [hc, he, map_mul, map_pow, aeval_X]
-    have hCLogT : c k₀ = -(a * T) :=
-      eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp (hkLeT.trans hsum)).resolve_left (pow_ne_zero _ ha0))
-    have hTMem9 : T ∈ O :=
-      sum_mem fun l _ => mul_mem (LocalPoleEquationProperties.aeval_mem_subring2 (S :=
-          O.toSubring) hEvalMem3 (p.coeff l)) (pow_mem haMemO _)
-    have huMem2 : (aeval z c')⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hu, inv_one])
+    have hCoeffEq : c k₀ = z i ^ α * aeval z c' := by simp only [hc, he, map_mul, map_pow, aeval_X]
+    have hCoeffNeg : c k₀ = -(a * T) :=
+      eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp (hFactorSum.trans hsum)).resolve_left (pow_ne_zero _ ha0))
+    have hTMem : T ∈ O :=
+      sum_mem fun l _ => mul_mem (IntegralClosure4.aeval_mem_subring2 (S := O.toSubring) hzMem (p.coeff l)) (pow_mem hLeft _)
+    have hInvMem : (aeval z c')⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hu, inv_one])
     obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hα
-    have hZPow4 : z i ^ α = -(a * T) * (aeval z c')⁻¹ := by
-      rw [← hCLogT, hHeightBound, mul_assoc, mul_inv_cancel₀ hu0, mul_one]
-    have auxiliaryBlockCompatibility : z i ^ h / a = z i ^ r * (-T * (aeval z c')⁻¹) := by
-      rw [div_eq_iff ha0, hr, pow_add, hZPow4]
+    have hPowEq : z i ^ α = -(a * T) * (aeval z c')⁻¹ := by
+      rw [← hCoeffNeg, hCoeffEq, mul_assoc, mul_inv_cancel₀ hu0, mul_one]
+    have hDivEq : z i ^ h / a = z i ^ r * (-T * (aeval z c')⁻¹) := by
+      rw [div_eq_iff ha0, hr, pow_add, hPowEq]
       ring
-    rw [auxiliaryBlockCompatibility]
-    exact mul_mem (pow_mem (hEvalMem3 i) _) (mul_mem (neg_mem hTMem9) huMem2)
+    rw [hDivEq]
+    exact mul_mem (pow_mem (hzMem i) _) (mul_mem (neg_mem hTMem) hInvMem)
   ·
     have htv : ∀ l, O.valuation (c l * a ^ l) ≠ 0 →
         ∃ α, O.valuation (c l * a ^ l) = O.valuation (z i) ^ α * O.valuation a ^ l := by
       intro l hl
-      have hClosed4 : p.coeff l ≠ 0 := fun h0 => hl (by simp [hc, h0])
-      obtain ⟨α, -, hWitness⟩ := hcSpec l hClosed4
+      have hCoeffNe : p.coeff l ≠ 0 := fun h0 => hl (by simp [hc, h0])
+      obtain ⟨α, -, hWitness⟩ := hCoeffVal l hCoeffNe
       exact ⟨α, by rw [map_mul, map_pow, hWitness]⟩
     have hmem : k₀ ∈ Finset.range (D + 1) := Finset.mem_range.2 (Nat.lt_succ_of_le hK0Le3)
     have hValCNe : O.valuation (c k₀ * a ^ k₀) ≠ 0 := by
-      obtain ⟨α, -, hWitness⟩ := hcSpec k₀ hCoeffNe6
+      obtain ⟨α, -, hWitness⟩ := hCoeffVal k₀ hCoeffNe6
       rw [map_mul, map_pow, hWitness]
       exact mul_ne_zero (pow_ne_zero _ hzi) (pow_ne_zero _ hValNe6)
     obtain ⟨l₁, hl₁, hmax⟩ := Finset.exists_max_image (Finset.range (D + 1))
       (fun l => O.valuation (c l * a ^ l)) ⟨k₀, hmem⟩
-    have hNonzero : O.valuation (c l₁ * a ^ l₁) ≠ 0 := fun h0 =>
+    have hValNe : O.valuation (c l₁ * a ^ l₁) ≠ 0 := fun h0 =>
       hValCNe (le_antisymm (h0 ▸ hmax k₀ hmem) zero_le')
     have htwo : ∃ l₂ ∈ Finset.range (D + 1), l₂ ≠ l₁ ∧
         O.valuation (c l₂ * a ^ l₂) = O.valuation (c l₁ * a ^ l₁) := by
@@ -129,10 +128,10 @@ theorem valuation_power_relation : ValuationPowerRelation := by
         rw [Finset.mem_sdiff, Finset.mem_singleton] at hl
         exact lt_of_le_of_ne (hmax l hl.1) (hno l hl.1 hl.2)
       simp only [hsum, map_zero] at h1
-      exact hNonzero h1.symm
+      exact hValNe h1.symm
     obtain ⟨l₂, -, hl₂, heq⟩ := htwo
-    obtain ⟨α₁, h₁⟩ := htv l₁ hNonzero
-    obtain ⟨α₂, h₂⟩ := htv l₂ (heq ▸ hNonzero)
+    obtain ⟨α₁, h₁⟩ := htv l₁ hValNe
+    obtain ⟨α₂, h₂⟩ := htv l₂ (heq ▸ hValNe)
     rcases lt_or_gt_of_ne hl₂ with hlt | hlt
     · exact ValuationPowerRelation.exists_pos_pow_eq_of_mul_pow_eq hzi hValNe6 hO.2.1.le hav hlt (h₂.symm.trans (heq.trans h₁))
     · exact ValuationPowerRelation.exists_pos_pow_eq_of_mul_pow_eq hzi hValNe6 hO.2.1.le hav hlt (h₁.symm.trans (heq.symm.trans h₂))

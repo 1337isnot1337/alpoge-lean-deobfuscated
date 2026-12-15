@@ -87,99 +87,99 @@ end unit_height_step2
 
 open unit_height_step2 in
 theorem unit_height_step2 : UnitHeightStep := by
-  intro hRefinement hSC G G' hG hS hRb hSt s d m X b O u hy hm hb hO hu hunit hω
-  have hGood := hG.1
-  have hInd2 : ∀ k, s ≤ G^[k] s := fun k => hGood.le_growth_iterate k s
+  intro hSize hSC G G' hG hS hRb hSt s d m X b O u hy hm hb hO hu hunit hω
+  have hGMono := hG.1
+  have hsLe : ∀ k, s ≤ G^[k] s := fun k => hGMono.le_growth_iterate k s
   have hn : X.n ≤ s := hu.1
   have hcard : ∀ k, Fintype.card (Fin X.n) ≤ G^[k] s := fun k => by
-    rw [Fintype.card_fin]; exact hn.trans (hInd2 k)
-  have hInputNeZero : base_scale_input (⇑X.D) u ≠ 0 := fun h => hω (by rw [log_jacobian_eq_jacobian_div_prod3, h, zero_div])
-  obtain ⟨hind, D, hDStep, hchain⟩ := (hRefinement X.K X.n (⇑X.D) u).2 hInputNeZero
-  have hUpdate := (hRefinement X.K X.n D u).1 hDStep
-  obtain ⟨hStepBound15, hStepError⟩ := hRb s X.K X.n X.τ u (has_point_expansion_of_frame X hy) hind hu.2
+    rw [Fintype.card_fin]; exact hn.trans (hsLe k)
+  have hValNe : base_scale_input (⇑X.D) u ≠ 0 := fun h => hω (by rw [log_jacobian_eq_jacobian_div_prod3, h, zero_div])
+  obtain ⟨hind, D, hDProp, hchain⟩ := (hSize X.K X.n (⇑X.D) u).2 hValNe
+  have hIndep := (hSize X.K X.n D u).1 hDProp
+  obtain ⟨hRbFirst, hRbSecond⟩ := hRb s X.K X.n X.τ u (has_point_expansion_of_frame X hy) hind hu.2
   let E₀ : IndependentParameterField := ⟨X.K, Fin X.n, X.τ, X.basis.1⟩
-  have hMAux8 := hS.1
-  have hBallMem := hS.2.1
-  have hScoreEq := hS.2.2.2.2.2.2.2.1
+  have hS1 := hS.1
+  have hS2 := hS.2.1
+  have hS8 := hS.2.2.2.2.2.2.2.1
   have hτ : ∀ {k k' : ℕ} {x : X.K}, k ≤ k' → AlgOfSize2 (G^[k] s) X.τ x →
       AlgOfSize2 (G^[k'] s) X.τ x :=
-    fun hk hx => alg_of_size_mono2 (hGood.iterate_growth_le_tower hk le_rfl) hx
+    fun hk hx => alg_of_size_mono2 (hGMono.iterate_growth_le_tower hk le_rfl) hx
   have hU : ∀ {k k' : ℕ} {x : X.K}, k ≤ k' → AlgOfSize2 (G^[k] s) u x → AlgOfSize2 (G^[k'] s) u x :=
-    fun hk hx => alg_of_size_mono2 (hGood.iterate_growth_le_tower hk le_rfl) hx
-  have hHouseStep : ∀ {k : ℕ} {x : X.K}, AlgOfSize2 (G^[k] s) X.τ x → AlgOfSize2 (G^[k + 1] s) u x := by
-    intro k x hx; rw [Function.iterate_succ_apply']; exact (hStepError _ (hInd2 k) x).1 hx
+    fun hk hx => alg_of_size_mono2 (hGMono.iterate_growth_le_tower hk le_rfl) hx
+  have hTransfer : ∀ {k : ℕ} {x : X.K}, AlgOfSize2 (G^[k] s) X.τ x → AlgOfSize2 (G^[k + 1] s) u x := by
+    intro k x hx; rw [Function.iterate_succ_apply']; exact (hRbSecond _ (hsLe k) x).1 hx
   have toT : ∀ {k : ℕ} {x : X.K}, AlgOfSize2 (G^[k] s) u x → AlgOfSize2 (G^[k + 1] s) X.τ x := by
-    intro k x hx; rw [Function.iterate_succ_apply']; exact (hStepError _ (hInd2 k) x).2 hx
+    intro k x hx; rw [Function.iterate_succ_apply']; exact (hRbSecond _ (hsLe k) x).2 hx
   have h0 : ∀ {x : X.K}, AlgOfSize2 s X.τ x → AlgOfSize2 (G^[0] s) X.τ x := fun hx => hx
   have hconst : ∀ k : ℤ, k.natAbs ≤ 2 ^ s → AlgOfSize2 (G^[1] s) X.τ (k : X.K) :=
-    (hMAux8 E₀ s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)).2.2.2.2.2
-  have hBase4 : AlgOfSize2 (G^[1] s) X.τ (1 : X.K) := by
+    (hS1 E₀ s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)).2.2.2.2.2
+  have hOneAlg : AlgOfSize2 (G^[1] s) X.τ (1 : X.K) := by
     simpa using hconst 1 (by simp [Nat.one_le_two_pow])
-  have hEst : ∀ a i, AlgOfSize2 (G^[2] s) X.τ (X.D a (u i)) := by
+  have hDerivAlg : ∀ a i, AlgOfSize2 (G^[2] s) X.τ (X.D a (u i)) := by
     intro a i
-    have hFrameCond : E₀.StructuralData (G^[1] s) fun l => X.D a (E₀.y l) := by
+    have hDerivE : E₀.StructuralData (G^[1] s) fun l => X.D a (E₀.y l) := by
       refine ⟨hcard 1, hcard 1, fun l => ?_⟩
       change AlgOfSize2 (G^[1] s) X.τ (X.D a (X.τ l))
       rw [show X.D a (X.τ l) = _ from X.dual a l]
       split_ifs
-      · exact hBase4
+      · exact hOneAlg
       · simpa using hconst 0 (by simp)
     rw [Function.iterate_succ_apply']
-    exact hScoreEq E₀ (G^[1] s) (X.D a) (u i) hFrameCond (hτ (k := 0) (by norm_num) (hu.2 i))
-  have hInvMem22 : ∀ i, AlgOfSize2 (G^[1] s) X.τ (u i)⁻¹ := fun i =>
-    (hMAux8 E₀ s (u i) (u i) (hu.2 i) (hu.2 i)).2.2.2.1
+    exact hS8 E₀ (G^[1] s) (X.D a) (u i) hDerivE (hτ (k := 0) (by norm_num) (hu.2 i))
+  have hInvAlg : ∀ i, AlgOfSize2 (G^[1] s) X.τ (u i)⁻¹ := fun i =>
+    (hS1 E₀ s (u i) (u i) (hu.2 i) (hu.2 i)).2.2.2.1
   have hentry : ∀ a i, AlgOfSize2 (G^[3] s) X.τ (X.D a (u i) / u i) := by
     intro a i
     rw [div_eq_mul_inv, Function.iterate_succ_apply']
-    exact (hMAux8 E₀ _ _ _ (hEst a i) (hτ (by norm_num) (hInvMem22 i))).2.1
-  have hHouseDeriv : AlgOfSize2 (G^[4] s) X.τ (placeVolumeSum (⇑X.D) u) := by
+    exact (hS1 E₀ _ _ _ (hDerivAlg a i) (hτ (by norm_num) (hInvAlg i))).2.1
+  have hWronskAlg : AlgOfSize2 (G^[4] s) X.τ (placeVolumeSum (⇑X.D) u) := by
     rw [Function.iterate_succ_apply']
-    exact (hBallMem E₀ (G^[3] s) (Fin X.n)).2 (Matrix.of fun a i => X.D a (u i) / u i) (hcard 3)
+    exact (hS2 E₀ (G^[3] s) (Fin X.n)).2 (Matrix.of fun a i => X.D a (u i) / u i) (hcard 3)
       fun a i => hentry a i
-  have hSubset27 : ∀ a c, AlgOfSize2 (G^[2] s) X.τ (X.y a - X.y c) := fun a c => by
+  have hDiffAlg : ∀ a c, AlgOfSize2 (G^[2] s) X.τ (X.y a - X.y c) := fun a c => by
     rw [sub_eq_add_neg, Function.iterate_succ_apply']
-    exact (hMAux8 E₀ (G^[1] s) _ _ (hτ (k := 0) (k' := 1) (by norm_num) (hy.2 a))
+    exact (hS1 E₀ (G^[1] s) _ _ (hτ (k := 0) (k' := 1) (by norm_num) (hy.2 a))
       (show AlgOfSize2 (G^[1] s) X.τ (-X.y c) from
-        (hMAux8 E₀ s (X.y c) (X.y c) (hy.2 c) (hy.2 c)).2.2.1)).1
+        (hS1 E₀ s (X.y c) (X.y c) (hy.2 c) (hy.2 c)).2.2.1)).1
   have hDiffInvAlg : ∀ a c, AlgOfSize2 (G^[3] s) X.τ (X.y a - X.y c)⁻¹ := fun a c => by
     rw [Function.iterate_succ_apply']
-    exact (hMAux8 E₀ _ _ _ (hSubset27 a c) (hSubset27 a c)).2.2.2.1
+    exact (hS1 E₀ _ _ _ (hDiffAlg a c) (hDiffAlg a c)).2.2.2.1
   set ω := placeVolumeSum (⇑X.D) u with hOmega10
-  have hGPrime : s ≤ G' s := hG.le (i := 0) le_rfl (by norm_num)
+  have hsLeG : s ≤ G' s := hG.le (i := 0) le_rfl (by norm_num)
   by_cases hExists32 : ∃ x ∈ O, AlgOfSize2 (G (G^[7] s)) u x ∧ ∃ j, D j x ∉ O
   ·
     obtain ⟨x, hxMem21, hxs, j, hxj⟩ := hExists32
     right; left
     rw [← Function.iterate_succ_apply' G 7 s] at hxs
-    have hxScale : AlgOfSize2 (G^[9] s) X.τ x := toT hxs
-    obtain ⟨w, hw1, hwMem, hws⟩ : ∃ w, O.valuation w = 1 ∧ D j w = D j x ∧
+    have hxAlg : AlgOfSize2 (G^[9] s) X.τ x := toT hxs
+    obtain ⟨w, hw1, hDEq, hws⟩ : ∃ w, O.valuation w = 1 ∧ D j w = D j x ∧
         AlgOfSize2 (G^[10] s) X.τ w := by
       by_cases hx1 : O.valuation x = 1
-      · exact ⟨x, hx1, rfl, hτ (by norm_num) hxScale⟩
-      · have hValLtOne8 : O.valuation x < 1 := lt_of_le_of_ne ((O.valuation_le_one_iff x).2 hxMem21) hx1
-        refine ⟨1 + x, Valuation.map_one_add_of_lt _ hValLtOne8, by simp, ?_⟩
+      · exact ⟨x, hx1, rfl, hτ (by norm_num) hxAlg⟩
+      · have hxLt : O.valuation x < 1 := lt_of_le_of_ne ((O.valuation_le_one_iff x).2 hxMem21) hx1
+        refine ⟨1 + x, Valuation.map_one_add_of_lt _ hxLt, by simp, ?_⟩
         rw [Function.iterate_succ_apply']
-        exact (hMAux8 E₀ _ 1 x (hτ (k := 1) (by norm_num) hBase4) hxScale).1
-    have hUnit3 : ∀ l, O.valuation (Function.update u j w l) = 1 := by
+        exact (hS1 E₀ _ 1 x (hτ (k := 1) (by norm_num) hOneAlg) hxAlg).1
+    have hUpdateVal : ∀ l, O.valuation (Function.update u j w l) = 1 := by
       intro l
       rcases eq_or_ne l j with rfl | hl
       · simpa using hw1
       · simpa [hl] using hunit l
-    have hUpdate6 : base_scale_input (⇑X.D) (Function.update u j w) = D j x * base_scale_input (⇑X.D) u := by
-      rw [hchain (Function.update u j w), hUpdate j w, hwMem]
-    have hCoeff2 : 1 < O.valuation (D j x) := by
+    have hWronskUpdate : base_scale_input (⇑X.D) (Function.update u j w) = D j x * base_scale_input (⇑X.D) u := by
+      rw [hchain (Function.update u j w), hIndep j w, hDEq]
+    have hDGt : 1 < O.valuation (D j x) := by
       rw [← not_le, O.valuation_le_one_iff]
       exact hxj
     have hlt : O.valuation ω < O.valuation (placeVolumeSum (⇑X.D) (Function.update u j w)) := by
-      rw [hOmega10, valuation_log_jacobian_eq_of_units O _ hunit, valuation_log_jacobian_eq_of_units O _ hUnit3, hUpdate6, map_mul]
+      rw [hOmega10, valuation_log_jacobian_eq_of_units O _ hunit, valuation_log_jacobian_eq_of_units O _ hUpdateVal, hWronskUpdate, map_mul]
       have hpos : 0 < O.valuation (base_scale_input (⇑X.D) u) := by
         rw [zero_lt_iff]
-        exact (Valuation.ne_zero_iff _).2 hInputNeZero
-      simpa using mul_lt_mul_of_pos_right hCoeff2 hpos
-    refine ⟨Function.update u j w, ⟨hn.trans hGPrime, fun l => ?_⟩, hUnit3, hlt⟩
+        exact (Valuation.ne_zero_iff _).2 hValNe
+      simpa using mul_lt_mul_of_pos_right hDGt hpos
+    refine ⟨Function.update u j w, ⟨hn.trans hsLeG, fun l => ?_⟩, hUpdateVal, hlt⟩
     rcases eq_or_ne l j with rfl | hl
     · simpa using alg_of_size_mono2 (hG.le le_rfl (by norm_num)) hws
-    · simpa [hl] using alg_of_size_mono2 hGPrime (hu.2 l)
+    · simpa [hl] using alg_of_size_mono2 hsLeG (hu.2 l)
   ·
     push Not at hExists32
     by_cases hle : X.Le O m b u
@@ -189,22 +189,22 @@ theorem unit_height_step2 : UnitHeightStep := by
     have hBNeZero : b ≠ 0 := by
       rintro rfl
       simp at hlt
-    have hBetaT2 : AlgOfSize2 (G^[4] s) X.τ b := hτ (k := 0) (by norm_num) hb
-    have hIterPos : 1 ≤ G^[4] s := by have := hGood.add_le_iterate 4 s; omega
+    have hbAlg : AlgOfSize2 (G^[4] s) X.τ b := hτ (k := 0) (by norm_num) hb
+    have hOneLe : 1 ≤ G^[4] s := by have := hGMono.add_le_iterate 4 s; omega
     have hc : AlgOfSize2 (G^[5] s) X.τ (ω ^ m * b⁻¹) := by
       rw [Function.iterate_succ_apply']
-      refine (hBallMem E₀ (G^[4] s) (Fin 2)).1 ![ω, b] _ (fun l => by fin_cases l; exacts [hHouseDeriv, hBetaT2])
-        ⟨MvPolynomial.X 0 ^ m, MvPolynomial.X 1 ^ 1, bounded_X_pow 0 (hm.trans (hInd2 4)),
-          bounded_X_pow 1 hIterPos, by simpa using hBNeZero, ?_⟩
+      refine (hS2 E₀ (G^[4] s) (Fin 2)).1 ![ω, b] _ (fun l => by fin_cases l; exacts [hWronskAlg, hbAlg])
+        ⟨MvPolynomial.X 0 ^ m, MvPolynomial.X 1 ^ 1, bounded_X_pow 0 (hm.trans (hsLe 4)),
+          bounded_X_pow 1 hOneLe, by simpa using hBNeZero, ?_⟩
       simp
       field_simp
     have hl : AlgOfSize2 (G^[5] s) X.τ (ω ^ m)⁻¹ := by
       rw [Function.iterate_succ_apply']
-      refine (hBallMem E₀ (G^[4] s) (Fin 1)).1 ![ω] _ (fun l => by fin_cases l; exact hHouseDeriv)
-        ⟨MvPolynomial.C 1, MvPolynomial.X 0 ^ m, bounded_c_one _, bounded_X_pow 0 (hm.trans (hInd2 4)),
+      refine (hS2 E₀ (G^[4] s) (Fin 1)).1 ![ω] _ (fun l => by fin_cases l; exact hWronskAlg)
+        ⟨MvPolynomial.C 1, MvPolynomial.X 0 ^ m, bounded_c_one _, bounded_X_pow 0 (hm.trans (hsLe 4)),
           by simpa using pow_ne_zero m hω, ?_⟩
       simp [hω]
-    have hcU : AlgOfSize2 (G^[7] s) u (ω ^ m * b⁻¹) := hU (by norm_num) (hHouseStep hc)
+    have hcU : AlgOfSize2 (G^[7] s) u (ω ^ m * b⁻¹) := hU (by norm_num) (hTransfer hc)
     have hcb : ω ^ m * b⁻¹ * b = ω ^ m := inv_mul_cancel_right₀ hBNeZero _
     have hvc : O.valuation (ω ^ m * b⁻¹) < 1 := by
       by_contra hValLe26
@@ -214,30 +214,30 @@ theorem unit_height_step2 : UnitHeightStep := by
       exact absurd hlt (not_lt.2 h')
     have hc0 : ω ^ m * b⁻¹ ≠ 0 := mul_ne_zero (pow_ne_zero _ hω) (inv_ne_zero hBNeZero)
     have hOu : ContainsRationalsAndCoordinates O u := ⟨hO.1.1, fun l => (O.valuation_le_one_iff _).1 (hunit l).le⟩
-    obtain ⟨O', hDivEq2, hDifferentials, hdom⟩ := hSt (G^[7] s) X.K O X.n u D (ω ^ m * b⁻¹)
-      (has_bounded_field_generators_mono (show G s ≤ G^[7] s from hGood.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) hStepBound15)
-      hDStep hOu hc0 hcU hvc hExists32
-    have hIntegralMem : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x → x ∈ O → x ∈ O' :=
+    obtain ⟨O', hOPrime, hOPrimeSpec, hdom⟩ := hSt (G^[7] s) X.K O X.n u D (ω ^ m * b⁻¹)
+      (has_bounded_field_generators_mono (show G s ≤ G^[7] s from hGMono.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) hRbFirst)
+      hDProp hOu hc0 hcU hvc hExists32
+    have hMemO : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x → x ∈ O → x ∈ O' :=
       fun hk hx hxMem21 => (hdom _ (hU hk hx)).1 hxMem21
-    have hIntegralAux7 : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x →
+    have hMemTransfer : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x →
         AlgOfSize2 (G^[k] s) u x⁻¹ → O.valuation x = 1 → O'.valuation x = 1 := by
       intro k x hk hx hxi h1
       have hx0 : x ≠ 0 := by rintro rfl; simp at h1
-      refine valuation_eq_one_of_mem_of_inv_mem6 O' hx0 (hIntegralMem hk hx ((O.valuation_le_one_iff _).1 h1.le))
-        (hIntegralMem hk hxi ((O.valuation_le_one_iff _).1 ?_))
+      refine valuation_eq_one_of_mem_of_inv_mem6 O' hx0 (hMemO hk hx ((O.valuation_le_one_iff _).1 h1.le))
+        (hMemO hk hxi ((O.valuation_le_one_iff _).1 ?_))
       rw [map_inv₀, h1, inv_one]
     have hu' : ∀ i, O'.valuation (u i) = 1 := fun i =>
-      hIntegralAux7 (k := 2) (by norm_num) (hU (by norm_num) (hHouseStep (h0 (hu.2 i)))) (hHouseStep (hInvMem22 i))
+      hMemTransfer (k := 2) (by norm_num) (hU (by norm_num) (hTransfer (h0 (hu.2 i)))) (hTransfer (hInvAlg i))
         (hunit i)
     have hIntegralO : X.Good O' := by
-      refine ⟨⟨fun q => by simpa using hDivEq2.1 q, fun a => ?_⟩, fun a c hac => ?_⟩
-      · exact hIntegralMem (k := 1) (by norm_num) (hHouseStep (h0 (hy.2 a))) (hO.1.2 a)
-      · exact hIntegralAux7 (k := 4) (by norm_num) (hU (by norm_num) (hHouseStep (hSubset27 a c)))
-          (hHouseStep (hDiffInvAlg a c)) (hO.2 a c hac)
-    have hUIntegral : ContainsRationalsAndCoordinates O' u := ⟨hIntegralO.1.1, fun i => (O'.valuation_le_one_iff _).1 (hu' i).le⟩
-    obtain ⟨I, hI⟩ := hSC X.K O' X.n u D hind hDStep hUIntegral hDifferentials
-    refine ⟨O', (ω ^ m)⁻¹, ⟨u ∘ I, ⟨hUIntegral.1, fun i => hUIntegral.2 (I i)⟩,
-      fun i => alg_of_size_mono2 hGPrime (hu.2 (I i)), hI⟩,
+      refine ⟨⟨fun q => by simpa using hOPrime.1 q, fun a => ?_⟩, fun a c hac => ?_⟩
+      · exact hMemO (k := 1) (by norm_num) (hTransfer (h0 (hy.2 a))) (hO.1.2 a)
+      · exact hMemTransfer (k := 4) (by norm_num) (hU (by norm_num) (hTransfer (hDiffAlg a c)))
+          (hTransfer (hDiffInvAlg a c)) (hO.2 a c hac)
+    have hIntegralU : ContainsRationalsAndCoordinates O' u := ⟨hIntegralO.1.1, fun i => (O'.valuation_le_one_iff _).1 (hu' i).le⟩
+    obtain ⟨I, hI⟩ := hSC X.K O' X.n u D hind hDProp hIntegralU hOPrimeSpec
+    refine ⟨O', (ω ^ m)⁻¹, ⟨u ∘ I, ⟨hIntegralU.1, fun i => hIntegralU.2 (I i)⟩,
+      fun i => alg_of_size_mono2 hsLeG (hu.2 (I i)), hI⟩,
       alg_of_size_mono2 (hG.le le_rfl (by norm_num)) hl, ?_, ?_⟩
     · intro hbl
       have hc' := (hdom _ hcU).2 hvc
@@ -247,15 +247,15 @@ theorem unit_height_step2 : UnitHeightStep := by
       rw [← map_mul, h1, map_one] at h'
       exact lt_irrefl _ (lt_of_le_of_lt h' hc')
     · intro f hf
-      obtain ⟨u'', hUImp, hLeAlpha⟩ := hf O' hDivEq2
+      obtain ⟨u'', hUImp, huDoubleProp⟩ := hf O' hOPrime
       have hu'' := hUImp hIntegralO
-      have hLow3 : O'.valuation (base_scale_input D u'') ≤ 1 := (O'.valuation_le_one_iff _).2
-        (jacobian_mem_of_derivation_stable O' D hDifferentials fun l => (O'.valuation_le_one_iff _).1 (hu'' l).le)
+      have hWronskLe : O'.valuation (base_scale_input D u'') ≤ 1 := (O'.valuation_le_one_iff _).2
+        (jacobian_mem_of_derivation_stable O' D hOPrimeSpec fun l => (O'.valuation_le_one_iff _).1 (hu'' l).le)
       have hvol : O'.valuation (placeVolumeSum (⇑X.D) u'') ≤ O'.valuation ω := by
         rw [valuation_log_jacobian_eq_of_units O' _ hu'', hchain u'', map_mul, hOmega10, valuation_log_jacobian_eq_of_units O' _ hu']
-        exact mul_le_of_le_one_left' hLow3
+        exact mul_le_of_le_one_left' hWronskLe
       have hf' : O'.valuation f ≤ O'.valuation ω ^ m :=
-        le_trans (by simpa [DifferentialFieldPresentation.Le] using hLeAlpha) (pow_le_pow_left' hvol m)
+        le_trans (by simpa [DifferentialFieldPresentation.Le] using huDoubleProp) (pow_le_pow_left' hvol m)
       rw [← O'.valuation_le_one_iff]
       by_contra hgt
       push Not at hgt

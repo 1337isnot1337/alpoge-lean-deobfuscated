@@ -61,7 +61,7 @@ private theorem levi_pairing_conj_symm (B : ComplexVec n →L[ℝ] ComplexVec n 
 
 private theorem levi_pairing_eq_matrix_form (B : ComplexVec n →L[ℝ] ComplexVec n →L[ℝ] ℝ) (v : ComplexVec n) :
     leviPairing B v v = star v ⬝ᵥ (Matrix.of fun j k => leviPairing B (Pi.single j 1) (Pi.single k 1)).mulVec v := by
-  have hWitness : v = ∑ j, v j • (Pi.single j 1 : ComplexVec n) := by
+  have hBasisExpand : v = ∑ j, v j • (Pi.single j 1 : ComplexVec n) := by
     conv_lhs => rw [← Finset.univ_sum_single v]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← Pi.single_smul', smul_eq_mul, mul_one]
@@ -69,13 +69,13 @@ private theorem levi_pairing_eq_matrix_form (B : ComplexVec n →L[ℝ] ComplexV
   let R : ComplexVec n → ComplexVec n →+ ℂ := fun u => AddMonoidHom.mk' (leviPairing B u) (levi_pairing_add_right B u)
   have hL : leviPairing B v v = ∑ j, (starRingEnd ℂ) (v j) * leviPairing B (Pi.single j 1) v := by
     change L v = _
-    conv_lhs => rw [hWitness]
+    conv_lhs => rw [hBasisExpand]
     rw [map_sum]
     exact Finset.sum_congr rfl fun j _ => levi_pairing_smul_left B _ _ _
   have hR : ∀ j, leviPairing B (Pi.single j 1) v = ∑ k, v k * leviPairing B (Pi.single j 1) (Pi.single k 1) := by
     intro j
     change R _ v = _
-    conv_lhs => rw [hWitness]
+    conv_lhs => rw [hBasisExpand]
     rw [map_sum]
     exact Finset.sum_congr rfl fun k _ => levi_pairing_smul_right B _ _ _
   rw [hL]
@@ -106,10 +106,10 @@ private theorem levi_comp_analytic (E F : Type) [NormedAddCommGroup E] [NormedSp
   have hfE : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ f (g x) :=
     hg.continuousAt.eventually ((hf.eventually (by simp)).mono fun p hp =>
       hp.differentiableAt (by norm_num))
-  have hg4 : ∀ᶠ x in 𝓝 y, AnalyticAt ℂ g x := hg.eventually_analyticAt
+  have hgAnalyticNear : ∀ᶠ x in 𝓝 y, AnalyticAt ℂ g x := hg.eventually_analyticAt
   have hD : fderiv ℝ (f ∘ g) =ᶠ[𝓝 y] fun x =>
       (fderiv ℝ f (g x)).comp ((fderiv ℂ g x).restrictScalars ℝ) := by
-    filter_upwards [hfE, hg4] with x hx hgx
+    filter_upwards [hfE, hgAnalyticNear] with x hx hgx
     have hgd := hgx.differentiableAt
     rw [fderiv_comp x hx (hgd.restrictScalars ℝ), hgd.fderiv_restrictScalars ℝ]
   have hc : HasFDerivAt (fun x => fderiv ℝ f (g x))
@@ -131,29 +131,29 @@ private theorem levi_comp_real (E : Type) [NormedAddCommGroup E] [NormedSpace �
     (f : E → ℝ) (y v : E) (hf : ContDiffAt ℝ 2 f y) (hχ : ContDiffAt ℝ 2 χ (f y)) :
     leviForm2 (χ ∘ f) y v =
       deriv χ (f y) * leviForm2 f y v + deriv (deriv χ) (f y) * ‖exists_conjugating (fun z => (f z : ℂ)) y v‖ ^ 2 := by
-  have hLocal17 : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ f x :=
+  have hfDiffNear : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ f x :=
     (hf.eventually (by simp)).mono fun x hx => hx.differentiableAt (by norm_num)
-  have hEventuallyLower : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ χ (f x) :=
+  have hChiDiffNear : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ χ (f x) :=
     hf.continuousAt.eventually ((hχ.eventually (by simp)).mono fun t ht => ht.differentiableAt (by norm_num))
   have heq : fderiv ℝ (χ ∘ f) =ᶠ[𝓝 y] fun x => deriv χ (f x) • fderiv ℝ f x := by
-    filter_upwards [hLocal17, hEventuallyLower] with x hx hx'
+    filter_upwards [hfDiffNear, hChiDiffNear] with x hx hx'
     exact (hx'.hasDerivAt.comp_hasFDerivAt x hx.hasFDerivAt).fderiv
   have hd : DifferentiableAt ℝ (fderiv ℝ f) y :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  have hDerivChi : DifferentiableAt ℝ (deriv χ) (f y) := by
+  have hDerivChiDiff : DifferentiableAt ℝ (deriv χ) (f y) := by
     have h1 := (hχ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
     exact h1.clm_apply (differentiableAt_const (1 : ℝ))
   have hc : HasFDerivAt (fun x => deriv χ (f x)) (deriv (deriv χ) (f y) • fderiv ℝ f y) y :=
-    hDerivChi.hasDerivAt.comp_hasFDerivAt y (hf.differentiableAt (by norm_num)).hasFDerivAt
+    hDerivChiDiff.hasDerivAt.comp_hasFDerivAt y (hf.differentiableAt (by norm_num)).hasFDerivAt
   have h2 : fderiv ℝ (fderiv ℝ (χ ∘ f)) y = deriv χ (f y) • fderiv ℝ (fderiv ℝ f) y +
       (deriv (deriv χ) (f y) • fderiv ℝ f y).smulRight (fderiv ℝ f y) := by
     rw [heq.fderiv_eq]
     exact (hc.smul hd.hasFDerivAt).fderiv
-  have hDerivAux4 : fderiv ℝ (fun z => (f z : ℂ)) y = ofRealCLM.comp (fderiv ℝ f y) :=
+  have hFderivCoe : fderiv ℝ (fun z => (f z : ℂ)) y = ofRealCLM.comp (fderiv ℝ f y) :=
     (ofRealCLM.hasFDerivAt.comp y (hf.differentiableAt (by norm_num)).hasFDerivAt).fderiv
   have hn : ‖exists_conjugating (fun z => (f z : ℂ)) y v‖ ^ 2 =
       ((fderiv ℝ f y v) ^ 2 + (fderiv ℝ f y (I • v)) ^ 2) / 4 := by
-    rw [exists_conjugating, hDerivAux4, Complex.sq_norm, Complex.normSq_apply]
+    rw [exists_conjugating, hFderivCoe, Complex.sq_norm, Complex.normSq_apply]
     simp
     ring
   rw [hn, leviForm2, leviForm2, h2]

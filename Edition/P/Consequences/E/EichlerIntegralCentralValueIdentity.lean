@@ -24,10 +24,10 @@ private lemma summable_eichler_series_q_param {M : ℕ} {f : CuspForm (Gamma0 M)
   have hn : Summable fun n : ℕ => ‖(a n : ℂ) * Function.Periodic.qParam 1 w ^ n‖ :=
     summable_norm_iff.mpr hs.summable
   refine Summable.of_norm_bounded hn fun n => ?_
-  rcases Nat.eq_zero_or_pos n with rfl | hnNonneg
+  rcases Nat.eq_zero_or_pos n with rfl | hnPos18
   · simp
   · have h1 : (1 : ℝ) ≤ ‖(n : ℂ)‖ := by
-      rw [Complex.norm_natCast]; exact_mod_cast hnNonneg
+      rw [Complex.norm_natCast]; exact_mod_cast hnPos18
     rw [norm_mul, norm_mul, norm_div]
     gcongr
     exact div_le_self (norm_nonneg _) h1
@@ -63,9 +63,9 @@ private lemma sum_translated_q_param_pow {l : ℕ} (hl : l ≠ 0) (n : ℕ) (w :
     congr 1
     push_cast
     field_simp
-  · have hNonzero : Complex.exp (2 * π * Complex.I / l) ^ n ≠ 1 :=
+  · have hRootNeOne : Complex.exp (2 * π * Complex.I / l) ^ n ≠ 1 :=
       fun h => hdvd ((hζ.pow_eq_one_iff_dvd n).mp h)
-    rw [geom_sum_eq hNonzero, ← pow_mul, mul_comm n l, pow_mul, hζ.pow_eq_one, one_pow, sub_self,
+    rw [geom_sum_eq hRootNeOne, ← pow_mul, mul_comm n l, pow_mul, hζ.pow_eq_one, one_pow, sub_self,
       zero_div, mul_zero]
 
 private lemma prime_coeff_eq_point_count_trace {W : WeierstrassCurve ℤ} {a : ℕ → ℤ} {l : ℕ}
@@ -82,7 +82,7 @@ private lemma eichler_series_hecke_relation {W : WeierstrassCurve ℤ} {M : ℕ}
       a l * eichlerQSeries a (Function.Periodic.qParam 1 w) := by
   set q := Function.Periodic.qParam 1 w with hq
   have hlPos : (0 : ℝ) < l := by exact_mod_cast hl.pos
-  have hMapAux4 : ∀ j : ℕ, 0 < ((w + j) / l).im := by
+  have hImPos : ∀ j : ℕ, 0 < ((w + j) / l).im := by
     intro j
     rw [Complex.div_natCast_im]
     simp only [Complex.add_im, Complex.natCast_im, add_zero]
@@ -90,13 +90,13 @@ private lemma eichler_series_hecke_relation {W : WeierstrassCurve ℤ} {M : ℕ}
   have hImPos5 : 0 < ((l : ℂ) * w).im := by simpa using mul_pos hlPos hw
   have hinj : Function.Injective (fun m : ℕ => l * m) :=
     fun x y h => Nat.eq_of_mul_eq_mul_left hl.pos h
-  have haLe4 : a l = primeTrace W l := prime_coeff_eq_point_count_trace hE hl
-  have hGood : goodReductionIndicator W l = 1 := by simp [goodReductionIndicator, hNotDvdDelta]
+  have haTrace : a l = primeTrace W l := prime_coeff_eq_point_count_trace hE hl
+  have hIndicatorOne : goodReductionIndicator W l = 1 := by simp [goodReductionIndicator, hNotDvdDelta]
   have h1 : HasSum (fun m : ℕ => (l : ℂ) * ((a (l * m) : ℂ) / (l * m : ℕ)) * q ^ m)
       (∑ j ∈ Finset.range l, eichlerQSeries a (Function.Periodic.qParam 1 ((w + j) / l))) := by
     simp only [eichlerQSeries]
     have hs := hasSum_sum fun j (_ : j ∈ Finset.range l) =>
-      (summable_eichler_series_q_param hf (hMapAux4 j)).hasSum
+      (summable_eichler_series_q_param hf (hImPos j)).hasSum
     rw [← hasSum_extend_zero hinj]
     convert hs using 1
     funext n
@@ -129,7 +129,7 @@ private lemma eichler_series_hecke_relation {W : WeierstrassCurve ℤ} {M : ℕ}
       have hx := hinj.extend_apply (fun m : ℕ => (a m : ℂ) / m * q ^ (l * m)) 0 m
       rw [hx]
       have he := hE.2.2 l (l * m) hl
-      simp only [dvd_mul_right l m, ↓reduceIte, hGood, Nat.mul_div_cancel_left m hl.pos, ← haLe4]
+      simp only [dvd_mul_right l m, ↓reduceIte, hIndicatorOne, Nat.mul_div_cancel_left m hl.pos, ← haTrace]
         at he
       rw [he]
       rcases eq_or_ne m 0 with rfl | hm
@@ -141,7 +141,7 @@ private lemma eichler_series_hecke_relation {W : WeierstrassCurve ℤ} {M : ℕ}
         ring
     · rw [Function.extend_apply' _ _ _ (by rintro ⟨m, rfl⟩; exact hd (dvd_mul_right _ _))]
       have he := hE.2.2 l n hl
-      simp only [hd, ↓reduceIte, sub_zero, ← haLe4] at he
+      simp only [hd, ↓reduceIte, sub_zero, ← haTrace] at he
       have hn : (n : ℂ) ≠ 0 := by
         exact_mod_cast fun h : n = 0 => hd (h ▸ dvd_zero l)
       have hl' : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne_zero
@@ -157,38 +157,38 @@ private lemma eichler_series_hecke_relation {W : WeierstrassCurve ℤ} {M : ℕ}
   exact (h1.add h2).unique h3
 
 private lemma smul_S_translate_div_eq (g : SL(2, ℤ)) {j l : ℕ} (hj : g 0 1 = j) (hl : g 1 1 = l)
-    (hLowerBound : l ≠ 0) (z : ℍ) (hz : 0 < (((z : ℂ) + (g 1 0 : ℂ)) / l).im) :
+    (hlNe10 : l ≠ 0) (z : ℍ) (hz : 0 < (((z : ℂ) + (g 1 0 : ℂ)) / l).im) :
     ((g • (ModularGroup.S • UpperHalfPlane.mk (((z : ℂ) + (g 1 0 : ℂ)) / l) hz) : ℍ) : ℂ) =
       (((ModularGroup.S • z : ℍ) : ℂ) + j) / l := by
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have h := g.det_coe
     rwa [Matrix.det_fin_two] at h
-  have hDetEq : (g 0 0 : ℂ) * l - j * g 1 0 = 1 := by
-    have h := congrArg (Int.cast : ℤ → ℂ) hDetAux4
+  have hDetCast : (g 0 0 : ℂ) * l - j * g 1 0 = 1 := by
+    have h := congrArg (Int.cast : ℤ → ℂ) hDet
     rw [hj, hl] at h
     push_cast at h
     exact h
-  have hZero : (z : ℂ) ≠ 0 := UpperHalfPlane.ne_zero z
-  have hInput5 : (z : ℂ) + (g 1 0 : ℂ) ≠ 0 := fun h => by
+  have hzNe : (z : ℂ) ≠ 0 := UpperHalfPlane.ne_zero z
+  have hzShiftNe : (z : ℂ) + (g 1 0 : ℂ) ≠ 0 := fun h => by
     have h' := congrArg Complex.im h
     simp only [Complex.add_im, Complex.intCast_im, add_zero, Complex.zero_im] at h'
     exact z.im_pos.ne' h'
-  have hl' : (l : ℂ) ≠ 0 := by exact_mod_cast hLowerBound
+  have hl' : (l : ℂ) ≠ 0 := by exact_mod_cast hlNe10
   rw [coe_specialLinearGroup_apply, modular_S_smul, modular_S_smul]
   simp only [algebraMap_int_eq, eq_intCast, hj, hl, Complex.ofReal_intCast,
     Int.cast_natCast]
   field_simp
   push_cast
   have hden : -((g 1 0 : ℂ) * l) + ((z : ℂ) + (g 1 0 : ℂ)) * l = z * l := by ring
-  rw [hden, div_eq_iff (mul_ne_zero hZero hl')]
-  linear_combination (-((z : ℂ) * l)) * hDetEq
+  rw [hden, div_eq_iff (mul_ne_zero hzNe hl')]
+  linear_combination (-((z : ℂ) * l)) * hDetCast
 
-private lemma exists_gamma_zero_with_second_col {M l j : ℕ} (hl : l.Prime) (hLogMax : ¬ l ∣ M) (hj0 : 0 < j)
+private lemma exists_gamma_zero_with_second_col {M l j : ℕ} (hl : l.Prime) (hlDvd3 : ¬ l ∣ M) (hj0 : 0 < j)
     (hjl : j < l) : ∃ g ∈ Gamma0 M, g 0 1 = j ∧ g 1 1 = l := by
   have hcop : Nat.Coprime l (j * M) :=
     Nat.Coprime.mul_right
       ((Nat.Prime.coprime_iff_not_dvd hl).2 fun h => (Nat.not_lt.2 (Nat.le_of_dvd hj0 h)) hjl)
-      ((Nat.Prime.coprime_iff_not_dvd hl).2 hLogMax)
+      ((Nat.Prime.coprime_iff_not_dvd hl).2 hlDvd3)
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hcop
   push_cast at huv
   refine ⟨(⟨!![u, (j : ℤ); -(v * M), l], ?_⟩ : SL(2, ℤ)), ?_, ?_, ?_⟩
@@ -200,32 +200,32 @@ private lemma exists_gamma_zero_with_second_col {M l j : ℕ} (hl : l.Prime) (hL
   · simp
 
 private lemma central_value_eq_eichler_limit {M : ℕ} {f : CuspForm (Gamma0 M) 2} {a : ℕ → ℤ}
-    {G : ℂ → ℂ} {L : ℂ} (hModularInput : CuspFormMellinContinuation) (hM : 1 ≤ M) (hf : hasIntegralQCoefficients f a)
+    {G : ℂ → ℂ} {L : ℂ} (hMellin3 : CuspFormMellinContinuation) (hM : 1 ≤ M) (hf : hasIntegralQCoefficients f a)
     (hG : IsEntireLSeriesContinuation a G) (hAn : AnalyticOnNhd ℂ (eichlerQSeries a) (Metric.ball 0 1))
-    (hDerivationAux : ∀ (σ : SL(2, ℤ)) (τ : ℍ), HasDerivAt (fun z : ℂ => eichlerIntegral a (σ • ofComplex z))
+    (hDeriv41 : ∀ (σ : SL(2, ℤ)) (τ : ℍ), HasDerivAt (fun z : ℂ => eichlerIntegral a (σ • ofComplex z))
       (2 * π * Complex.I * ((f : ℍ → ℂ) ∣[(2 : ℤ)] σ) τ) τ)
     (hL : Tendsto (fun τ : ℍ => eichlerIntegral a (ModularGroup.S • τ)) atImInfty (𝓝 L)) :
     G 1 = L := by
-  obtain ⟨hconv, hEvalEq6⟩ := (hModularInput M f a hM hf).2 G hG 1
+  obtain ⟨hconv, hMellinEq⟩ := (hMellin3 M f a hM hf).2 G hG 1
   set F : ℝ → ℂ := fun t => f (ofComplex (Complex.I * t)) with hF
   have hint : IntegrableOn F (Set.Ioi 0) := by
     simpa [MellinConvergent] using hconv
-  have hMellin : mellin F 1 = ∫ t in Set.Ioi (0 : ℝ), F t := by simp [mellin]
-  rw [hEvalEq6, hMellin]
+  have hMellinOne : mellin F 1 = ∫ t in Set.Ioi (0 : ℝ), F t := by simp [mellin]
+  rw [hMellinEq, hMellinOne]
   set g : ℝ → ℂ := fun t => if 0 < t then eichlerIntegral a (ofComplex (Complex.I * t)) else L with hg
   have hderiv : ∀ x ∈ Set.Ioi (0 : ℝ), HasDerivAt g (-(2 * (π : ℂ)) * F x) x := by
     intro x hx
     have hx' : (0 : ℝ) < x := hx
-    have hRealization : g =ᶠ[𝓝 x] fun t : ℝ => eichlerIntegral a (ofComplex (Complex.I * t)) := by
+    have hgEq : g =ᶠ[𝓝 x] fun t : ℝ => eichlerIntegral a (ofComplex (Complex.I * t)) := by
       filter_upwards [Ioi_mem_nhds hx'] with t ht
       simp [hg, show (0 : ℝ) < t from ht]
-    refine HasDerivAt.congr_of_eventuallyEq ?_ hRealization
+    refine HasDerivAt.congr_of_eventuallyEq ?_ hgEq
     have hτ : 0 < (Complex.I * x).im := by simpa using hx'
-    have hTauAux : ((ofComplex (Complex.I * x) : ℍ) : ℂ) = Complex.I * x := by
+    have hOfComplex : ((ofComplex (Complex.I * x) : ℍ) : ℂ) = Complex.I * x := by
       rw [ofComplex_apply_of_im_pos hτ]
-    have h1 := hDerivationAux 1 (ofComplex (Complex.I * x))
+    have h1 := hDeriv41 1 (ofComplex (Complex.I * x))
     simp only [one_smul, SlashAction.slash_one] at h1
-    rw [hTauAux] at h1
+    rw [hOfComplex] at h1
     have h2 := (h1.comp (x : ℂ) ((hasDerivAt_id (x : ℂ)).const_mul Complex.I)).comp_ofReal
     convert h2 using 1
     · rfl
@@ -281,11 +281,11 @@ private lemma central_value_eq_eichler_limit {M : ℕ} {f : CuspForm (Gamma0 M) 
   linear_combination -hI
 
 theorem mellin_eichler_imply_central_identity : MellinEichlerImplyCentralIdentity := by
-  intro hModularInput hEichlerPeriod W M l f a G hM hE hf hG hl hLogMax hNotDvdDelta
-  obtain ⟨hAn, hDerivationAux, hCurveAux, hRank⟩ := hEichlerPeriod M f a hM hf
-  obtain ⟨L, hL⟩ := hRank ModularGroup.S
-  rw [central_value_eq_eichler_limit hModularInput hM hf hG hAn hDerivationAux hL]
-  have haLe4 : a l = primeTrace W l := prime_coeff_eq_point_count_trace hE hl
+  intro hMellin3 hEichlerPeriod W M l f a G hM hE hf hG hl hlDvd3 hNotDvdDelta
+  obtain ⟨hAn, hDeriv41, hCurveAux, hPeriodAux⟩ := hEichlerPeriod M f a hM hf
+  obtain ⟨L, hL⟩ := hPeriodAux ModularGroup.S
+  rw [central_value_eq_eichler_limit hMellin3 hM hf hG hAn hDeriv41 hL]
+  have haTrace : a l = primeTrace W l := prime_coeff_eq_point_count_trace hE hl
   have hlPos : (0 : ℝ) < l := by exact_mod_cast hl.pos
   set P : ℂ → Prop := fun x => ∃ γ ∈ Gamma0 M,
     eichlerIntegral a (γ • UpperHalfPlane.I) - eichlerIntegral a UpperHalfPlane.I = x with hP
@@ -295,20 +295,20 @@ theorem mellin_eichler_imply_central_identity : MellinEichlerImplyCentralIdentit
     refine ⟨γ₁ * γ₂, mul_mem h₁ h₂, ?_⟩
     rw [mul_smul]
     linear_combination hCurveAux γ₁ h₁ (γ₂ • UpperHalfPlane.I) UpperHalfPlane.I
-  have hNeg3 : ∀ x, P x → P (-x) := by
+  have hNegClosed : ∀ x, P x → P (-x) := by
     rintro x ⟨γ, h, rfl⟩
     refine ⟨γ⁻¹, inv_mem h, ?_⟩
     have h' := hCurveAux γ h (γ⁻¹ • UpperHalfPlane.I) UpperHalfPlane.I
     rw [smul_inv_smul] at h'
     linear_combination -h'
   have htend : Tendsto UpperHalfPlane.im atImInfty atTop := tendsto_comap
-  have hTendsto5 : ∀ h : ℍ → ℍ, Tendsto (fun z => (h z).im) atImInfty atTop →
+  have hImTendsto : ∀ h : ℍ → ℍ, Tendsto (fun z => (h z).im) atImInfty atTop →
       Tendsto (fun z => eichlerIntegral a (ModularGroup.S • h z)) atImInfty (𝓝 L) := by
     intro h hh
     refine hL.comp ?_
     rw [atImInfty, tendsto_comap_iff]
     exact hh
-  have hStep17 : ∀ j ∈ Finset.range l, ∃ (h : ℍ → ℍ) (c : ℂ), P (-c) ∧
+  have hTranslates : ∀ j ∈ Finset.range l, ∃ (h : ℍ → ℍ) (c : ℂ), P (-c) ∧
       Tendsto (fun z => (h z).im) atImInfty atTop ∧
       ∀ z : ℍ, eichlerQSeries a (Function.Periodic.qParam 1
         ((((ModularGroup.S • z : ℍ) : ℂ) + j) / l)) = eichlerIntegral a (ModularGroup.S • h z) + c := by
@@ -328,40 +328,40 @@ theorem mellin_eichler_imply_central_identity : MellinEichlerImplyCentralIdentit
         rw [modular_S_smul, modular_S_smul]
         simp only [Nat.cast_zero, add_zero]
         field_simp
-    · obtain ⟨g, hg, hGMul, hgl⟩ := exists_gamma_zero_with_second_col hl hLogMax hj0 hj
+    · obtain ⟨g, hg, hgEq2, hgl⟩ := exists_gamma_zero_with_second_col hl hlDvd3 hj0 hj
       have hpos : ∀ z : ℍ, 0 < (((z : ℂ) + (g 1 0 : ℂ)) / l).im := by
         intro z
         rw [Complex.div_natCast_im]
         simp only [Complex.add_im, Complex.intCast_im, add_zero, UpperHalfPlane.coe_im]
         exact div_pos z.im_pos hlPos
       refine ⟨fun z => UpperHalfPlane.mk (((z : ℂ) + (g 1 0 : ℂ)) / l) (hpos z),
-        eichlerIntegral a (g • UpperHalfPlane.I) - eichlerIntegral a UpperHalfPlane.I, hNeg3 _ ⟨g, hg, rfl⟩,
+        eichlerIntegral a (g • UpperHalfPlane.I) - eichlerIntegral a UpperHalfPlane.I, hNegClosed _ ⟨g, hg, rfl⟩,
         ?_, ?_⟩
       · refine (htend.atTop_div_const hlPos).congr' (Eventually.of_forall fun z => ?_)
         change z.im / l = (((z : ℂ) + (g 1 0 : ℂ)) / l).im
         rw [Complex.div_natCast_im]
         simp
       · intro z
-        rw [← smul_S_translate_div_eq g hGMul hgl hl.ne_zero z (hpos z)]
+        rw [← smul_S_translate_div_eq g hgEq2 hgl hl.ne_zero z (hpos z)]
         have h' := hCurveAux g hg (ModularGroup.S • UpperHalfPlane.mk (((z : ℂ) + (g 1 0 : ℂ)) / l)
           (hpos z)) UpperHalfPlane.I
         change eichlerIntegral a _ = _
         linear_combination h'
-  choose! h c hPc hT hExpandEq using hStep17
+  choose! h c hPc hT hSRel3 using hTranslates
   have hTendstoSum3 : Tendsto (fun z : ℍ => ∑ j ∈ Finset.range l, eichlerQSeries a (Function.Periodic.qParam 1
       ((((ModularGroup.S • z : ℍ) : ℂ) + j) / l)) + eichlerQSeries a (Function.Periodic.qParam 1
       (l * ((ModularGroup.S • z : ℍ) : ℂ)))) atImInfty
       (𝓝 (∑ j ∈ Finset.range l, (L + c j) + L)) := by
     refine Tendsto.add (tendsto_finsetSum _ fun j hj => ?_) ?_
-    · have hFun : (fun z : ℍ => eichlerQSeries a (Function.Periodic.qParam 1
+    · have hFunEq16 : (fun z : ℍ => eichlerQSeries a (Function.Periodic.qParam 1
           ((((ModularGroup.S • z : ℍ) : ℂ) + j) / l))) =
-          fun z => eichlerIntegral a (ModularGroup.S • h j z) + c j := funext (hExpandEq j hj)
-      rw [hFun]
-      exact (hTendsto5 _ (hT j hj)).add_const _
+          fun z => eichlerIntegral a (ModularGroup.S • h j z) + c j := funext (hSRel3 j hj)
+      rw [hFunEq16]
+      exact (hImTendsto _ (hT j hj)).add_const _
     · have hpos : ∀ z : ℍ, 0 < ((z : ℂ) / l).im := fun z => by
         rw [Complex.div_natCast_im]
         exact div_pos z.im_pos hlPos
-      have hFun : (fun z : ℍ => eichlerQSeries a (Function.Periodic.qParam 1
+      have hFunEq16 : (fun z : ℍ => eichlerQSeries a (Function.Periodic.qParam 1
           (l * ((ModularGroup.S • z : ℍ) : ℂ)))) =
           fun z : ℍ => eichlerIntegral a (ModularGroup.S • UpperHalfPlane.mk ((z : ℂ) / l) (hpos z)) := by
         funext z
@@ -369,8 +369,8 @@ theorem mellin_eichler_imply_central_identity : MellinEichlerImplyCentralIdentit
         congr 2
         rw [modular_S_smul, modular_S_smul]
         field_simp
-      rw [hFun]
-      refine hTendsto5 _ ((htend.atTop_div_const hlPos).congr' (Eventually.of_forall fun z => ?_))
+      rw [hFunEq16]
+      refine hImTendsto _ ((htend.atTop_div_const hlPos).congr' (Eventually.of_forall fun z => ?_))
       change z.im / l = ((z : ℂ) / l).im
       rw [Complex.div_natCast_im]
       simp
@@ -381,11 +381,11 @@ theorem mellin_eichler_imply_central_identity : MellinEichlerImplyCentralIdentit
     refine eichler_series_hecke_relation hE hf hl hNotDvdDelta ?_
     rw [UpperHalfPlane.coe_im]
     exact (ModularGroup.S • z).im_pos
-  have hProdEq : P (∑ j ∈ Finset.range l, -c j) :=
+  have hSumMem : P (∑ j ∈ Finset.range l, -c j) :=
     Finset.sum_induction _ P hAdd6 hP0 fun j hj => hPc j hj
-  obtain ⟨γ, hγ, hGammaVal⟩ := hProdEq
+  obtain ⟨γ, hγ, hGammaEq⟩ := hSumMem
   refine ⟨γ, hγ, ?_⟩
-  rw [hGammaVal, ← haLe4, Finset.sum_neg_distrib]
+  rw [hGammaEq, ← haTrace, Finset.sum_neg_distrib]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at heq
   push_cast
   linear_combination heq

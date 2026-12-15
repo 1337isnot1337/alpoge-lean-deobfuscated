@@ -35,11 +35,11 @@ private theorem subspace_cover_forces_top {K V α : Type*} [Field K] [Fintype K]
     omega
   have hsub : Finset.univ.erase (0 : V) ⊆
       s.biUnion (fun i => (Finset.univ.filter (· ∈ W i)).erase 0) := by
-    intro v hWitness
-    obtain ⟨i, hi, hNormLe⟩ := h v
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hWitness
+    intro v hv
+    obtain ⟨i, hi, hvi⟩ := h v
+    simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hv
     simp only [Finset.mem_biUnion, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨i, hi, hWitness, hNormLe⟩
+    exact ⟨i, hi, hv, hvi⟩
   have h1 := (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans (Finset.sum_le_sum hW))
   rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ _),
     Finset.card_univ, show Fintype.card V = q ^ n from Module.card_eq_pow_finrank] at h1

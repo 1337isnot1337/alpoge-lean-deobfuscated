@@ -33,7 +33,7 @@ theorem top [Infinite k] {f : MvPolynomial (Fin (m + 1)) k} (h : f ≠ 0) : ∃ 
 
 theorem sub2 (w : Fin (m + 1) → k) (g : MvPolynomial (Fin (m + 1)) k) : ∃ P : Polynomial (MvPolynomial (Fin m) k),
     (∀ y t, (P.map (eval y)).eval t = eval (Fin.cons 0 y + t • w) g) ∧ ∀ i, P.coeff i ≠ 0 → (P.coeff i).totalDegree + i ≤ g.totalDegree := by
-  obtain ⟨L, l1, routing_lower_bound⟩ : ∃ L : Fin (m + 1) → MvPolynomial (Fin (m + 1)) k, (∀ i, (L i).totalDegree ≤ 1) ∧
+  obtain ⟨L, l1, hLProp⟩ : ∃ L : Fin (m + 1) → MvPolynomial (Fin (m + 1)) k, (∀ i, (L i).totalDegree ≤ 1) ∧
       ∀ y t i, eval (Fin.cons t y : Fin (m + 1) → k) (L i) = (Fin.cons 0 y + t • w : Fin (m + 1) → k) i :=
     ⟨fun i => C (if i = 0 then 0 else 1) * X i + C (w i) * X 0, fun i => (totalDegree_add _ _).trans (max_le ((totalDegree_mul _ _).trans (by simp only [totalDegree_C, totalDegree_X, le_refl]))
       ((totalDegree_mul _ _).trans (by simp only [totalDegree_C, totalDegree_X, le_refl]))), fun y t i => by
@@ -41,7 +41,7 @@ theorem sub2 (w : Fin (m + 1) → k) (g : MvPolynomial (Fin (m + 1)) k) : ∃ P 
   refine ⟨finSuccEquiv k m (∑ s ∈ g.support, C (g.coeff s) * ∏ i ∈ s.support, L i ^ s i), fun y t => ?_,
     fun i h => (totalDegree_coeff_finSuccEquiv_add_le _ i h).trans (totalDegree_finsetSum_le fun s u => (totalDegree_mul _ _).trans ?_)⟩
   · rw [← eval_eq_eval_mv_eval', eval_eq _ g]
-    simp only [map_sum, map_mul, map_prod, map_pow, eval_C, routing_lower_bound]
+    simp only [map_sum, map_mul, map_prod, map_pow, eval_C, hLProp]
   · rw [totalDegree_C, zero_add]
     exact (totalDegree_finsetProd _ _).trans (le_trans (sum_le_sum fun i _ => (totalDegree_pow _ _).trans (mul_le_of_le_one_right (Nat.zero_le _) (l1 i))) (le_totalDegree u))
 
@@ -63,11 +63,11 @@ theorem hSegment [IsAlgClosed k] (m : ℕ) : ∀ (D : ℕ) (V : Finset (Fin m �
     have h : ∀ x ∉ V, ∃ g : MvPolynomial (Fin (m + 1)) k, g.totalDegree ≤ D ∧ (∀ y ∈ V, eval y g = 0) ∧ eval x g ≠ 0 := fun x n => by
       simpa only [not_forall, exists_prop] using mt (h x) n
     obtain ⟨x, n⟩ := Infinite.exists_notMem_finset V
-    obtain ⟨f, f1, f2, hCombined3⟩ := h x n
-    obtain ⟨w, w0, hw⟩ := top (f := f) (by rintro rfl; exact hCombined3 (map_zero _))
+    obtain ⟨f, f1, f2, hfNe⟩ := h x n
+    obtain ⟨w, hwNe, hw⟩ := top (f := f) (by rintro rfl; exact hfNe (map_zero _))
     choose φ p1 p2 using sub2 w
-    have hStep16 : ∀ g i, ((φ g).coeff i).totalDegree ≤ g.totalDegree := fun g i => (eq_or_ne ((φ g).coeff i) 0).elim (fun z => by simp [z]) fun z => le_of_add_le_left (p2 g i z)
-    have hSucc : ∀ g y, ((φ g).map (eval y)).natDegree ≤ g.totalDegree := fun g y => Polynomial.natDegree_map_le.trans
+    have hCoeffDeg : ∀ g i, ((φ g).coeff i).totalDegree ≤ g.totalDegree := fun g i => (eq_or_ne ((φ g).coeff i) 0).elim (fun z => by simp [z]) fun z => le_of_add_le_left (p2 g i z)
+    have hMapDeg : ∀ g y, ((φ g).map (eval y)).natDegree ≤ g.totalDegree := fun g y => Polynomial.natDegree_map_le.trans
       (Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun i l => by_contra fun z => l.not_ge (le_of_add_le_right (p2 g i z)))
     have c : ∀ y, ((φ f).map (eval y)).coeff f.totalDegree ≠ 0 := fun y => by
       have a := hw ((φ f).map (eval 0)) fun t => by
@@ -78,30 +78,30 @@ theorem hSegment [IsAlgClosed k] (m : ℕ) : ∀ (D : ℕ) (V : Finset (Fin m �
       exact a
     have c0 : ∀ y, (φ f).map (eval y) ≠ 0 := fun y z => c y (by rw [z, Polynomial.coeff_zero])
     obtain ⟨ρ, r1, r2⟩ : ∃ ρ : (Fin (m + 1) → k) → Fin m → k, (∀ x, Fin.cons 0 (ρ x) + (x 0 / w 0) • w = x) ∧ ∀ y (t : k), ρ (Fin.cons 0 y + t • w) = y :=
-      ⟨fun x i => x i.succ - x 0 / w 0 * w i.succ, fun x => funext fun i => by induction i using Fin.cases <;> simp [w0], fun y t => funext fun i => by simp [w0]⟩
-    have hImageEq2 : ∀ x ∈ V, x 0 / w 0 ∈ ((φ f).map (eval (ρ x))).roots := fun x u => (Polynomial.mem_roots (c0 _)).2 (by rw [Polynomial.IsRoot, p1, r1, f2 x u])
+      ⟨fun x i => x i.succ - x 0 / w 0 * w i.succ, fun x => funext fun i => by induction i using Fin.cases <;> simp [hwNe], fun y t => funext fun i => by simp [hwNe]⟩
+    have hRootMem : ∀ x ∈ V, x 0 / w 0 ∈ ((φ f).map (eval (ρ x))).roots := fun x u => (Polynomial.mem_roots (c0 _)).2 (by rw [Polynomial.IsRoot, p1, r1, f2 x u])
     have s1 : #V ≤ D * #(V.image ρ) := card_le_mul_card_image V D fun y _ => (card_le_card_of_injOn (t := ((φ f).map (eval y)).roots.toFinset) (fun x => x 0 / w 0)
       (fun x u => by
         obtain ⟨v, rfl⟩ := mem_filter.1 u
-        exact Multiset.mem_toFinset.2 (hImageEq2 x v)) fun x u x' u' e => by
+        exact Multiset.mem_toFinset.2 (hRootMem x v)) fun x u x' u' e => by
         rw [← r1 x, ← r1 x', (mem_filter.1 u).2, (mem_filter.1 u').2, show x 0 / w 0 = x' 0 / w 0 from e]).trans
-      ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans ((hSucc f y).trans f1)))
+      ((Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans ((hMapDeg f y).trans f1)))
     have s2 := ih (2 * D * D) (V.image ρ) fun y q => by_contra fun n => by
       let W : Submodule k (MvPolynomial (Fin (m + 1)) k) := restrictTotalDegree _ k D ⊓ ⨅ y ∈ V, LinearMap.ker (aeval y).toLinearMap
-      have hWMeasurable : ∀ g, g ∈ W ↔ g.totalDegree ≤ D ∧ ∀ y ∈ V, eval y g = 0 := fun g => by simp [W, mem_restrictTotalDegree, Submodule.mem_iInf]
+      have hMemW : ∀ g, g ∈ W ↔ g.totalDegree ≤ D ∧ ∀ y ∈ V, eval y g = 0 := fun g => by simp [W, mem_restrictTotalDegree, Submodule.mem_iInf]
       obtain ⟨g, hg⟩ := Submodule.exists_forall_notMem_of_forall_ne_top (fun t : ((φ f).map (eval y)).roots.toFinset =>
         LinearMap.ker ((aeval (Fin.cons 0 y + t.1 • w : Fin (m + 1) → k)).toLinearMap ∘ₗ W.subtype)) fun t e => by
-          obtain ⟨g, g1, g2, hComp10⟩ := h (Fin.cons 0 y + t.1 • w) fun u => n (mem_image.2 ⟨_, u, r2 y t⟩)
-          exact hComp10 (e.ge (Submodule.mem_top (x := ⟨g, (hWMeasurable g).2 ⟨g1, g2⟩⟩)))
-      obtain ⟨g1, g2⟩ := (hWMeasurable g).1 g.2
+          obtain ⟨g, g1, g2, hgNe⟩ := h (Fin.cons 0 y + t.1 • w) fun u => n (mem_image.2 ⟨_, u, r2 y t⟩)
+          exact hgNe (e.ge (Submodule.mem_top (x := ⟨g, (hMemW g).2 ⟨g1, g2⟩⟩)))
+      obtain ⟨g1, g2⟩ := (hMemW g).1 g.2
       have e : ∀ z, eval z ((φ f).resultant (φ g) f.totalDegree D) = 0 ↔ ∃ t ∈ ((φ f).map (eval z)).roots, eval (Fin.cons 0 z + t • w) g.1 = 0 := fun z => by
-        rw [← Polynomial.resultant_map_map, ← Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (hSucc f z) (c z),
-          Polynomial.resultant_eq_prod_eval _ _ _ ((hSucc g z).trans g1) (IsAlgClosed.splits _), mul_eq_zero, or_iff_right (pow_ne_zero _ (Polynomial.leadingCoeff_ne_zero.2 (c0 z))),
+        rw [← Polynomial.resultant_map_map, ← Polynomial.natDegree_eq_of_le_of_coeff_ne_zero (hMapDeg f z) (c z),
+          Polynomial.resultant_eq_prod_eval _ _ _ ((hMapDeg g z).trans g1) (IsAlgClosed.splits _), mul_eq_zero, or_iff_right (pow_ne_zero _ (Polynomial.leadingCoeff_ne_zero.2 (c0 z))),
           Multiset.prod_eq_zero_iff, Multiset.mem_map]
         simp only [p1]
-      obtain ⟨t, t1, t2⟩ := (e y).1 (q _ ((resultant_totalDegree_le _ _ (fun i => (hStep16 f i).trans f1) fun i => (hStep16 g i).trans g1).trans (Nat.mul_le_mul_right D (by omega))) fun z u => by
+      obtain ⟨t, t1, t2⟩ := (e y).1 (q _ ((resultant_totalDegree_le _ _ (fun i => (hCoeffDeg f i).trans f1) fun i => (hCoeffDeg g i).trans g1).trans (Nat.mul_le_mul_right D (by omega))) fun z u => by
         obtain ⟨x, v, rfl⟩ := mem_image.1 u
-        exact (e _).2 ⟨_, hImageEq2 x v, by rw [r1, g2 x v]⟩)
+        exact (e _).2 ⟨_, hRootMem x v, by rw [r1, g2 x v]⟩)
       exact hg ⟨t, Multiset.mem_toFinset.2 t1⟩ t2
     rw [show 2 * (2 * D * D) = (2 * D) ^ 2 by ring, ← pow_mul, ← pow_succ'] at s2
     refine ((Nat.mul_le_mul_left _ s1).trans ?_).trans s2
@@ -113,7 +113,7 @@ variable [IsAlgClosed k] {ι Z : Type} [Fintype ι] (x : Z → ι → k) (β e :
   (cl : ∀ b, (∀ p : (Fin e → ι) → k, (∀ a ∈ K, ∑ w, p w * ∏ s, x a (w s) = 0) → ∑ w, p w * ∏ s, x b (w s) = 0) → b ∈ K)
 include inj cut cl
 theorem card_chart_le (ε : Fin (m + 1) ≃ ι) : #{a ∈ K | x a (ε 0) ≠ 0} ≤ (2 * (e + β + 1)) ^ 2 ^ m := by
-  have scaleChain : ∀ (n : ℕ) (p : (Fin n → ι) → k) (c : k) (y : ι → k), ∑ w, p w * ∏ s, (c • y) (w s) = c ^ n * ∑ w, p w * ∏ s, y (w s) := fun n p c y => by
+  have hHomogScale : ∀ (n : ℕ) (p : (Fin n → ι) → k) (c : k) (y : ι → k), ∑ w, p w * ∏ s, (c • y) (w s) = c ^ n * ∑ w, p w * ∏ s, y (w s) := fun n p c y => by
     simp [prod_mul_distrib, mul_sum, mul_left_comm]
   obtain ⟨π, a1⟩ : ∃ π : Z → Fin m → k, ∀ a, x a (ε 0) ≠ 0 → (Fin.cons 1 (π a) : Fin (m + 1) → k) ∘ ε.symm = (x a (ε 0))⁻¹ • x a :=
     ⟨fun a i => (x a (ε 0))⁻¹ * x a (ε i.succ), fun a n => funext fun i => by
@@ -134,12 +134,12 @@ theorem card_chart_le (ε : Fin (m + 1) ≃ ι) : #{a ∈ K | x a (ε 0) ≠ 0} 
     · rw [totalDegree_C, zero_add]
       exact (totalDegree_finsetProd _ _).trans ((sum_le_card_nsmul _ _ 1 fun s _ => (d z _).2).trans (by simpa using l))
     · obtain ⟨a, o, rfl⟩ := mem_image.1 u
-      rw [g, a1 a (mem_filter.1 o).2, scaleChain, v a (mem_filter.1 o).1, mul_zero]
+      rw [g, a1 a (mem_filter.1 o).2, hHomogScale, v a (mem_filter.1 o).1, mul_zero]
   obtain ⟨a, c, c0, r⟩ := cut _ (Function.ne_iff.2 ⟨ε 0, by simp⟩) fun p v => b β (by omega) p fun a _ => v a
   have o : c * x a (ε 0) = 1 := by simpa using (congrFun r (ε 0)).symm
   refine mem_image.2 ⟨a, mem_filter.2 ⟨cl a fun p v => ?_, right_ne_zero_of_mul_eq_one o⟩, funext fun i => ?_⟩
   · have := b e (by omega) p v
-    rw [r, scaleChain] at this
+    rw [r, hHomogScale] at this
     exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ c0)
   · have := a1 a (right_ne_zero_of_mul_eq_one o)
     rw [← eq_inv_of_mul_eq_one_left o, ← r] at this

@@ -27,7 +27,7 @@ private theorem algOfSize_mono37 {τ K : Type} [CommRing K] {y : τ → K} {x : 
 private theorem algOfSize_one6 {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g) :
     AlgOfSize2 g y (1 : K) := by
   classical
-  have hNonzero : (Finsupp.single none 1 : Option τ →₀ ℕ) ≠ 0 :=
+  have hZSpec : (Finsupp.single none 1 : Option τ →₀ ℕ) ≠ 0 :=
     Finsupp.single_ne_zero.mpr one_ne_zero
   have hs : (X none - 1 : MvPolynomial (Option τ) ℤ).support ⊆ {Finsupp.single none 1, 0} := by
     refine (support_sub _ _ _).trans ?_
@@ -37,7 +37,7 @@ private theorem algOfSize_one6 {τ K : Type} [CommRing K] (y : τ → K) {g : �
     simp only [Finset.mem_insert, Finset.mem_singleton]
     exact ha
   have hc1 : (X none - 1 : MvPolynomial (Option τ) ℤ).coeff (Finsupp.single none 1) = 1 := by
-    rw [coeff_sub, coeff_X_same, coeff_one, ite_eq_right hNonzero.symm, sub_zero]
+    rw [coeff_sub, coeff_X_same, coeff_one, ite_eq_right hZSpec.symm, sub_zero]
   have hc0 : (X none - 1 : MvPolynomial (Option τ) ℤ).coeff 0 = -1 := by
     rw [coeff_sub, coeff_zero_X, coeff_one, ite_eq_left rfl, zero_sub]
   refine ⟨X none - 1, fun h => by simp [h] at hc1, ⟨?_, ?_⟩, by simp⟩
@@ -45,7 +45,7 @@ private theorem algOfSize_one6 {τ K : Type} [CommRing K] (y : τ → K) {g : �
     rw [totalDegree_X, totalDegree_one]
     omega
   · rw [Finset.sum_subset hs fun a _ ha => by rw [notMem_support_iff.mp ha]; rfl,
-      Finset.sum_pair hNonzero, hc1, hc0]
+      Finset.sum_pair hZSpec, hc1, hc0]
     calc (1 : ℤ).natAbs + (-1 : ℤ).natAbs = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ g := Nat.pow_le_pow_right two_pos hg
 

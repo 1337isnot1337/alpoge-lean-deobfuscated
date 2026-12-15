@@ -73,7 +73,7 @@ theorem lift_rational_distance_finiteness : CardinalityFromBoundedDistances := b
       ⟨rat_mem_boundedRatioSet ht₀ (Rat.cast_nonneg.mp (h₀ ▸ dist_nonneg)),
         rat_mem_boundedRatioSet ht₁ (Rat.cast_nonneg.mp (h₁ ▸ dist_nonneg))⟩
     exact Set.mem_iUnion₂.mpr ⟨_, hmem, h₀, h₁⟩
-  have hCount : S.encard ≤ ((D.card * D.card * 2 : ℕ) : ℕ∞) := by
+  have hEncardLe : S.encard ≤ ((D.card * D.card * 2 : ℕ) : ℕ∞) := by
     refine (Set.encard_le_encard hsub).trans ((Finset.set_encard_biUnion_le _ _).trans ?_)
     refine (Finset.sum_le_card_nsmul _ _ 2 fun r _ => two_circles_inter_encard_le_two hp _ _).trans ?_
     simp [Finset.card_product]
@@ -82,6 +82,6 @@ theorem lift_rational_distance_finiteness : CardinalityFromBoundedDistances := b
     exact hG.val_add_le (by rw [Function.iterate_one]) (by omega)
   have hD : D.card ≤ G^[3] g := (card_boundedRatioSet_le _).trans (hG.val_prod_le_add hb hb)
   have h₂ : 2 ≤ G^[4] g := hG.up (le_trans (by norm_num) (hG.thousand_le_iterate g)) (by norm_num)
-  exact hCount.trans (Nat.cast_le.mpr (hL.le (hG.val_prod_le_add (hG.val_prod_le_add hD hD) h₂) (by norm_num)))
+  exact hEncardLe.trans (Nat.cast_le.mpr (hL.le (hG.val_prod_le_add (hG.val_prod_le_add hD hD) h₂) (by norm_num)))
 
 end ArithmeticResults.HomogeneousMap

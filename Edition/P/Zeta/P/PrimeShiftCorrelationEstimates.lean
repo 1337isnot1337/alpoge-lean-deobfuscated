@@ -17,14 +17,14 @@ open Real MeasureTheory
 
 variable {G : Type*} [Group G] [Fintype G]
 
-noncomputable def firstVariableCoeff (η : ℝ) (ψ : ℕ → ℝ) (s : ℕ) (u : ℝ) : ℝ :=
+noncomputable def shiftedStepFunction (η : ℝ) (ψ : ℕ → ℝ) (s : ℕ) (u : ℝ) : ℝ :=
   if (s : ℝ) * η ≤ u then ψ ⌊(u - s * η) / η⌋₊ else 0
 
 open scoped Classical in
-noncomputable def weighted_sum_over_places_above {ι : Type*} [Fintype ι] (η : ℝ) (φ : G → ℕ → ℕ → ℕ → ℝ)
+noncomputable def stepSum {ι : Type*} [Fintype ι] (η : ℝ) (φ : G → ℕ → ℕ → ℕ → ℝ)
     (component2 : ι → G) (num start : ι → ℕ) : G → ℝ → ℝ :=
   fun τ u => ∑ i with component2 i = τ,
-    firstVariableCoeff η (φ τ ⌊(start i : ℝ) * η⌋₊ (num i)) (start i) u
+    shiftedStepFunction η (φ τ ⌊(start i : ℝ) * η⌋₊ (num i)) (start i) u
 
 noncomputable def primeShiftCorrelation (sh : G → ℕ → ℝ) (K0 : ℕ) (T : ℝ) (f : G → ℝ → ℝ) : ℝ :=
   ∑ p ∈ Finset.Iic ⌊rexp T⌋₊ with p.Prime ∧ K0 < p,
@@ -51,12 +51,11 @@ def layeredCorrelationBound (sh : G → ℕ → ℝ) : Prop :=
           (∀ i, (start i : ℝ) * η + β ≤ T) →
           (∀ i j, i ≠ j → component2 i = component2 j →
             (start i : ℝ) * η + β < start j * η ∨ (start j : ℝ) * η + β < start i * η) →
-          primeShiftCorrelation sh K0 T (weighted_sum_over_places_above η φ component2 num start) ≤
-            dampedMass T (weighted_sum_over_places_above η φ component2 num start) * mass2 T
-                (weighted_sum_over_places_above η φ component2 num start) /
+          primeShiftCorrelation sh K0 T (stepSum η φ component2 num start) ≤
+            dampedMass T (stepSum η φ component2 num start) * mass2 T (stepSum η φ component2 num start) /
                 Fintype.card G +
               ∑ i, (num i : ℝ) ^ 2 * rexp (-((start i : ℝ) * η)) *
                 (C1 * Real.log (num i) + δ * T) +
-              rexp (ε * T) * (1 + dampedMass T (weighted_sum_over_places_above η φ component2 num start))
+              rexp (ε * T) * (1 + dampedMass T (stepSum η φ component2 num start))
 
 end ZetaTheory

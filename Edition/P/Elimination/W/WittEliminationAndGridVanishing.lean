@@ -18,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 
 theorem grid_extension_and_elimination : GridExtension gridBound ∧ Elimination ∧ AuxiliaryToBoundedConclusion ∧
-    CertificateFamily E.GrowthParameters.extendedOffset E.GrowthParameters.basePowerFourBound parameterEliminationBound ∧
+    CertificateFamily E.params5.extendedOffset E.params5.basePowerFourBound parameterEliminationBound ∧
     ∀ d, GridVanishing d :=
   elimination_conclusions_of_inputs
     polynomialDependence reduceSubspacePreservingImage uniqueBoxRemainder weightedRemainderBound divisorPreservesSupport

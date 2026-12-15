@@ -150,22 +150,22 @@ private lemma listRecEval_eq_recSeqList (c u0 : List ℤ) (k : ℕ) :
     rw [listRecEval, this, paddedSkolemSequence, reverseStateRecurrenceTerm]
     simp only [List.length_nil, Nat.lt_irrefl, ↓reduceDIte]
     rcases listRecStep_nil_iterate k with h' | h' <;> rw [h'] <;> rfl
-  · have hPrefixEq : listRecInit c u0 = List.ofFn fun i : Fin c.length => u0.getD i 0 := by
+  · have hListEq : listRecInit c u0 = List.ofFn fun i : Fin c.length => u0.getD i 0 := by
       apply List.ext_getElem (by simp [listRecInit])
       intro j h1 h2
       simp [listRecInit]
-    rw [listRecEval, hPrefixEq, listRecStep_iterate_ofFn c hN, paddedSkolemSequence, reverseStateRecurrenceTerm]
+    rw [listRecEval, hListEq, listRecStep_iterate_ofFn c hN, paddedSkolemSequence, reverseStateRecurrenceTerm]
     simp [List.getD_eq_getElem?_getD, hN]
 
 private lemma primrec2_listRecNextTerm : Primrec₂ listRecNextTerm := by
   have hN : Primrec fun p : List ℤ × List ℤ => p.1.length := Primrec.list_length.comp Primrec.fst
-  have hPointwise : Primrec₂ fun (p : List ℤ × List ℤ) (j : ℕ) =>
+  have hPrimrec : Primrec₂ fun (p : List ℤ × List ℤ) (j : ℕ) =>
       p.1.getD j 0 * p.2.getD (p.1.length - 1 - j) 0 :=
     primrec2_int_mul.comp ((Primrec.list_getD 0).comp (Primrec.fst.comp Primrec.fst) Primrec.snd)
       ((Primrec.list_getD 0).comp (Primrec.snd.comp Primrec.fst)
         (Primrec.nat_sub.comp (Primrec.nat_sub.comp (hN.comp Primrec.fst) (Primrec.const 1))
           Primrec.snd))
-  exact primrec_list_int_sum.comp (Primrec.list_map (Primrec.list_range.comp hN) hPointwise)
+  exact primrec_list_int_sum.comp (Primrec.list_map (Primrec.list_range.comp hN) hPrimrec)
 
 private lemma primrec2_listRecStep : Primrec₂ listRecStep :=
   Primrec.list_concat.comp (Primrec.list_tail.comp Primrec.snd) primrec2_listRecNextTerm

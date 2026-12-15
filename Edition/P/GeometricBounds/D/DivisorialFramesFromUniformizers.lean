@@ -63,11 +63,11 @@ theorem valuation_aeval_cons_eq_one {R : Type} [CommRing R] [Algebra R K] (O : V
     (hw : ∀ c : MvPolynomial (Fin m) R, c ≠ 0 → O.valuation (aeval w c) = 1)
     (P : MvPolynomial (Fin (m + 1)) R) (hP : (finSuccEquiv R m P).coeff 0 ≠ 0) :
     O.valuation (aeval (Fin.cons π w : Fin (m + 1) → K) P) = 1 := by
-  have hEvalMem3 : ∀ i, (Fin.cons π w : Fin (m + 1) → K) i ∈ O := fun i =>
+  have hzMem26 : ∀ i, (Fin.cons π w : Fin (m + 1) → K) i ∈ O := fun i =>
     Fin.cases (motive := fun i => (Fin.cons π w : Fin (m + 1) → K) i ∈ O)
       (by simpa using hPiMem) (fun j => by simpa using hWMem3 j) i
   obtain ⟨r, hr⟩ := exists_eq_rename_coeff_zero_add_X_zero_mul P
-  have hIntegral15 := aeval_mem_valuation_subring20 O _ hR hEvalMem3 r
+  have hValMem := aeval_mem_valuation_subring20 O _ hR hzMem26 r
   have hcomp : (Fin.cons π w : Fin (m + 1) → K) ∘ Fin.succ = w :=
     funext fun i => Fin.cons_succ _ _ _
   have h1 := hw _ hP
@@ -75,7 +75,7 @@ theorem valuation_aeval_cons_eq_one {R : Type} [CommRing R] [Algebra R K] (O : V
     Valuation.map_add_eq_of_lt_left, h1]
   rw [h1, map_mul]
   calc O.valuation π * O.valuation (aeval (Fin.cons π w : Fin (m + 1) → K) r)
-      ≤ O.valuation π := mul_le_of_le_one_right' ((O.valuation_le_one_iff _).mpr hIntegral15)
+      ≤ O.valuation π := mul_le_of_le_one_right' ((O.valuation_le_one_iff _).mpr hValMem)
     _ < 1 := hπ
 
 theorem algebraic_independent_cons_of_valuation (O : ValuationSubring K) {m : ℕ} (π : K) (w : Fin m → K)
@@ -103,40 +103,38 @@ theorem algebraic_independent_cons_of_valuation (O : ValuationSubring K) {m : �
   · rw [h, map_zero] at hu
     exact zero_ne_one hu
 
-theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivationGrowth) (hDLe :
-    LogJacobianBounds.DualDerivationsExist2) {m : ℕ}
+theorem exists_integral_derivations_volume_one (hGrowth55 : DivisorialDerivationGrowth) (hDualDerivations2 : LogJacobianBounds.DualDerivationsExist2) {m : ℕ}
     (τ : Fin (m + 1) → K) (hb : IsTranscendenceBasis ℚ τ) (O : ValuationSubring K)
-    (hDivEq2 : IsDivisorial2 (m + 1) O) (π : K) (hPiNeZero : π ≠ 0) (hπ : O.valuation π < 1)
+    (hDivisorial5 : IsDivisorial2 (m + 1) O) (π : K) (hPiNeZero : π ≠ 0) (hπ : O.valuation π < 1)
     (hPiSpec9 : ∀ x, O.valuation x < 1 → x / π ∈ O) :
     (∃ (E : Fin (m + 1) → Derivation ℚ K K) (u : Fin (m + 1) → K), placeVolumeSum E u = 1 ∧
       ∀ j x, E j x / x ∈ O) ∧
     ∃ (E : Fin (m + 1) → Derivation ℚ K K) (u : Fin (m + 1) → K), placeVolumeSum E u = 1 ∧
       (∀ i, O.valuation (u i) = 1) ∧ ∀ j, ∀ x ∈ O, E j x ∈ O := by
-  obtain ⟨hq, -, w, hWMem3, hw⟩ := hDivEq2
+  obtain ⟨hq, -, w, hWMem3, hw⟩ := hDivisorial5
   have hPiMem : π ∈ O := (O.valuation_le_one_iff π).mp hπ.le
   set z : Fin (m + 1) → K := Fin.cons π w with hz
-  have hEvalMem3 : ∀ i, z i ∈ O := fun i =>
+  have hzMem26 : ∀ i, z i ∈ O := fun i =>
     Fin.cases (motive := fun i => z i ∈ O) (by simpa [hz] using hPiMem)
       (fun j => by simpa [hz] using hWMem3 j) i
   have hind : AlgebraicIndependent ℚ z := algebraic_independent_cons_of_valuation O π w hq hPiNeZero hπ hPiMem hWMem3 hw
   have hbasis : IsTranscendenceBasis ℚ z :=
     hind.isTranscendenceBasis_of_lift_trdeg_le_of_finite hb.lift_cardinalMk_eq_trdeg.symm.le
   have : Algebra.IsIntegral ℚ (⊥ : IntermediateField ℚ K) := Algebra.IsIntegral.of_finite ℚ _
-  have hTransBasis5 : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) z :=
+  have hTrBasis : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) z :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).mp hbasis
-  obtain ⟨D', -, hDual⟩ := hDLe K ⊥ (Fin (m + 1)) z hTransBasis5
-  have hDataZ : ∀ a : ℤ, algebraMap ℤ K a ∈ O := fun a => by
+  obtain ⟨D', -, hDBasis⟩ := hDualDerivations2 K ⊥ (Fin (m + 1)) z hTrBasis
+  have hIntMem : ∀ a : ℤ, algebraMap ℤ K a ∈ O := fun a => by
     rw [eq_intCast]; exact intCast_mem O a
-  have hEvalW2 : ∀ c : MvPolynomial (Fin m) ℤ, c ≠ 0 → O.valuation (aeval w c) = 1 := fun c hc => by
+  have hValOne : ∀ c : MvPolynomial (Fin m) ℤ, c ≠ 0 → O.valuation (aeval w c) = 1 := fun c hc => by
     have h := hw (map (algebraMap ℤ ℚ) c) (fun h => hc (map_injective _
       (algebraMap ℤ ℚ).injective_int (by rw [h, map_zero])))
     rwa [aeval_map_algebraMap] at h
-  have hLocalCondition5 : IsCoordinateValuation O z 0 := fun h =>
-    ⟨⟨fun a => by have h' := hq a; rwa [eq_ratCast] at h', hEvalMem3⟩, by simpa [hz] using hπ,
-      fun c _ hc => valuation_aeval_cons_eq_one (R := ℤ) O π w hDataZ hπ hPiMem hWMem3 hEvalW2 c
-          (coeff_zero_ne_zero_of_not_X_zero_dvd c hc)⟩
-  have hlog := hReduction24 K O (m + 1) z D' 0 hbasis hDual hLocalCondition5
-  have hZero : ∀ i, z i ≠ 0 := by
+  have hzGood : IsCoordinateValuation O z 0 := fun h =>
+    ⟨⟨fun a => by have h' := hq a; rwa [eq_ratCast] at h', hzMem26⟩, by simpa [hz] using hπ,
+      fun c _ hc => valuation_aeval_cons_eq_one (R := ℤ) O π w hIntMem hπ hPiMem hWMem3 hValOne c (coeff_zero_ne_zero_of_not_X_zero_dvd c hc)⟩
+  have hKey := hGrowth55 K O (m + 1) z D' 0 hbasis hDBasis hzGood
+  have hzNe : ∀ i, z i ≠ 0 := by
     intro i
     refine Fin.cases (motive := fun i => z i ≠ 0) ?_ (fun j => ?_) i
     · simpa [hz] using hPiNeZero
@@ -147,7 +145,7 @@ theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivat
       rw [hz, Fin.cons_succ] at h0
       rw [h0, map_zero] at h
       exact zero_ne_one h
-  have hAux4 : ∀ i, O.valuation (1 + z i) = 1 := by
+  have hOneAddVal : ∀ i, O.valuation (1 + z i) = 1 := by
     intro i
     refine Fin.cases (motive := fun i => O.valuation (1 + z i) = 1) ?_ (fun j => ?_) i
     · rw [hz, Fin.cons_zero, Valuation.map_add_eq_of_lt_left _ (by rwa [map_one]), map_one]
@@ -160,14 +158,14 @@ theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivat
   have hD0 : ∀ y, O.valuation y = 1 → D' 0 y ∈ O := by
     intro y hy
     have hy0 : y ≠ 0 := fun h => by rw [h, map_zero] at hy; exact zero_ne_one hy
-    have h2 := hPiSpec9 _ ((hlog y).1.2 trivial hy)
+    have h2 := hPiSpec9 _ ((hKey y).1.2 trivial hy)
     have e : (z 0 • D' 0) y / y / π * y = D' 0 y := by
       rw [Derivation.smul_apply, smul_eq_mul]
       simp only [hz, Fin.cons_zero]
       field_simp
     rw [← e]
     exact mul_mem h2 ((O.valuation_le_one_iff y).mp hy.le)
-  have hMemAux : ∀ j, ∀ x ∈ O, D' j x ∈ O := by
+  have hDPreserves : ∀ j, ∀ x ∈ O, D' j x ∈ O := by
     intro j x hx
     by_cases hj : j = 0
     · subst hj
@@ -180,45 +178,45 @@ theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivat
         rwa [map_add, Derivation.map_one_eq_zero, zero_add] at h2
     · by_cases hx0 : x = 0
       · rw [hx0, map_zero]; exact zero_mem O
-      · have h := ((hlog x).2 j hj).1
+      · have h := ((hKey x).2 j hj).1
         rw [O.valuation_le_one_iff] at h
         rw [← div_mul_cancel₀ (D' j x) hx0]
         exact mul_mem h hx
   refine ⟨⟨fun j => z j • D' j, z, ?_, fun j x => ?_⟩,
-    ⟨fun j => (1 + z j) • D' j, fun i => 1 + z i, ?_, hAux4, fun j x hx => ?_⟩⟩
+    ⟨fun j => (1 + z j) • D' j, fun i => 1 + z i, ?_, hOneAddVal, fun j x hx => ?_⟩⟩
   · unfold placeVolumeSum
     have e : (Matrix.of fun a i => (z a • D' a) (z i) / z i) = 1 := by
       ext a i
-      simp only [Matrix.of_apply, Derivation.smul_apply, smul_eq_mul, hDual, Matrix.one_apply]
+      simp only [Matrix.of_apply, Derivation.smul_apply, smul_eq_mul, hDBasis, Matrix.one_apply]
       split_ifs with h
-      · subst h; rw [mul_one, div_self (hZero a)]
+      · subst h; rw [mul_one, div_self (hzNe a)]
       · rw [mul_zero, zero_div]
     rw [e, Matrix.det_one]
   · by_cases hj : j = 0
     · subst hj
-      exact (O.valuation_le_one_iff _).mp (hlog x).1.1
-    · have h := (O.valuation_le_one_iff _).mp ((hlog x).2 j hj).1
+      exact (O.valuation_le_one_iff _).mp (hKey x).1.1
+    · have h := (O.valuation_le_one_iff _).mp ((hKey x).2 j hj).1
       simp only [Derivation.smul_apply, smul_eq_mul, mul_div_assoc]
-      exact mul_mem (hEvalMem3 j) h
+      exact mul_mem (hzMem26 j) h
   · unfold placeVolumeSum
     have e : (Matrix.of fun a i => ((1 + z a) • D' a) (1 + z i) / (1 + z i)) = 1 := by
       ext a i
       simp only [Matrix.of_apply, Derivation.smul_apply, smul_eq_mul, map_add,
-        Derivation.map_one_eq_zero, zero_add, hDual, Matrix.one_apply]
+        Derivation.map_one_eq_zero, zero_add, hDBasis, Matrix.one_apply]
       split_ifs with h
       · subst h
         have h0 : (1 + z a) ≠ 0 := fun h0 => by
-          have := hAux4 a; rw [h0, map_zero] at this; exact zero_ne_one this
+          have := hOneAddVal a; rw [h0, map_zero] at this; exact zero_ne_one this
         rw [mul_one, div_self h0]
       · rw [mul_zero, zero_div]
     rw [e, Matrix.det_one]
   · simp only [Derivation.smul_apply, smul_eq_mul]
-    exact mul_mem (add_mem (one_mem O) (hEvalMem3 j)) (hMemAux j x hx)
+    exact mul_mem (add_mem (one_mem O) (hzMem26 j)) (hDPreserves j x hx)
 
 end divisorial_frames_from_uniformizers
 
 theorem divisorial_frames_from_uniformizers : DivisorialFramesFromUniformizers := by
-  intro hReduction24 hDLe hU n
+  intro hGrowth55 hDualDerivations2 hU n
   cases n with
   | zero =>
     intro X O _
@@ -226,9 +224,8 @@ theorem divisorial_frames_from_uniformizers : DivisorialFramesFromUniformizers :
       ⟨fun i => i.elim0, fun i => i.elim0, ?_, fun i => i.elim0, fun j => j.elim0⟩⟩ <;>
     · unfold placeVolumeSum; exact Matrix.det_isEmpty
   | succ m =>
-    intro X O hDivEq2
-    obtain ⟨π, hPiNeZero, hπ, hPiSpec9⟩ := hU (m + 1) X O hDivEq2
-    exact divisorial_frames_from_uniformizers.exists_integral_derivations_volume_one hReduction24 hDLe X.τ
-        X.basis O hDivEq2 π hPiNeZero hπ hPiSpec9
+    intro X O hDivisorial5
+    obtain ⟨π, hPiNeZero, hπ, hPiSpec9⟩ := hU (m + 1) X O hDivisorial5
+    exact divisorial_frames_from_uniformizers.exists_integral_derivations_volume_one hGrowth55 hDualDerivations2 X.τ X.basis O hDivisorial5 π hPiNeZero hπ hPiSpec9
 
 end ArithmeticCore.MilnorWood2.Cone

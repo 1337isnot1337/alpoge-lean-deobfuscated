@@ -45,22 +45,22 @@ private lemma norm_root_le_of_invariant_bounds (L : PeriodPair) {S : ℝ} (hS : 
   nlinarith [mul_lt_mul_of_pos_right hlt (show 0 < 23 * S ^ 2 / 300 by positivity), pow_pos hS 3]
 
 private lemma exists_primitive_lattice_vector (L : PeriodPair) {ω : ℂ} (hω : ω ∈ L.lattice) (h0 : ω ≠ 0) :
-    ∃ pt2 ∈ L.lattice, pt2 ≠ 0 ∧ ‖pt2‖ ≤ ‖ω‖ ∧
-      ∀ s : ℝ, 0 < s → s < 1 → (s : ℂ) * pt2 ∉ L.lattice := by
+    ∃ period4 ∈ L.lattice, period4 ≠ 0 ∧ ‖period4‖ ≤ ‖ω‖ ∧
+      ∀ s : ℝ, 0 < s → s < 1 → (s : ℂ) * period4 ∉ L.lattice := by
   have hfin : (Metric.closedBall (0 : ℂ) ‖ω‖ ∩ (L.lattice : Set ℂ)).Finite :=
     haveI : DiscreteTopology (L.lattice : Set ℂ) := inferInstanceAs (DiscreteTopology L.lattice)
     Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete Metric.isBounded_closedBall
       L.isClosed_lattice
-  have hNonzero : ((hfin.sdiff (t := {0})).toFinset).Nonempty :=
+  have hPunctNonempty : ((hfin.sdiff (t := {0})).toFinset).Nonempty :=
     ⟨ω, by simp [hω, h0]⟩
-  obtain ⟨pt2, h₀, hMin2⟩ := Finset.exists_min_image _ (fun x : ℂ ↦ ‖x‖) hNonzero
+  obtain ⟨period4, h₀, hPointwiseBound4⟩ := Finset.exists_min_image _ (fun x : ℂ ↦ ‖x‖) hPunctNonempty
   simp only [Finite.mem_toFinset, mem_sdiff, mem_inter_iff, Metric.mem_closedBall, dist_zero_right,
     SetLike.mem_coe, mem_singleton_iff] at h₀
-  refine ⟨pt2, h₀.1.2, h₀.2, h₀.1.1, fun s hs0 hs1 hmem ↦ ?_⟩
-  have hnorm : ‖(s : ℂ) * pt2‖ = s * ‖pt2‖ := by
+  refine ⟨period4, h₀.1.2, h₀.2, h₀.1.1, fun s hs0 hs1 hmem ↦ ?_⟩
+  have hnorm : ‖(s : ℂ) * period4‖ = s * ‖period4‖ := by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hs0.le]
-  have hpos : 0 < ‖pt2‖ := norm_pos_iff.2 h₀.2
-  have h := hMin2 ((s : ℂ) * pt2) (by
+  have hpos : 0 < ‖period4‖ := norm_pos_iff.2 h₀.2
+  have h := hPointwiseBound4 ((s : ℂ) * period4) (by
     simp only [Finite.mem_toFinset, mem_sdiff, mem_inter_iff, Metric.mem_closedBall,
       dist_zero_right, SetLike.mem_coe, mem_singleton_iff, hmem, and_true, mul_eq_zero,
       Complex.ofReal_eq_zero, hs0.ne', h₀.2, or_self, not_false_eq_true]
@@ -71,7 +71,7 @@ private lemma exists_primitive_lattice_vector (L : PeriodPair) {ω : ℂ} (hω :
 
 private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS : 0 < S)
     (h₂ : ‖L.g₂‖ ≤ S ^ 2 / 12) (h₃ : ‖L.g₃‖ ≤ S ^ 3 / 216) {ω : ℂ} (h0 : ω ≠ 0)
-    (hMin2 : ∀ s : ℝ, 0 < s → s < 1 → (s : ℂ) * ω ∉ L.lattice) :
+    (hPointwiseBound4 : ∀ s : ℝ, 0 < s → s < 1 → (s : ℂ) * ω ∉ L.lattice) :
     4 ≤ ‖ω‖ ^ 2 * (‖L.weierstrassP (ω / 2)‖ + S / 8) := by
   set A := ‖L.weierstrassP (ω / 2)‖ + S / 8 with hA
   have hAPos : 0 < A := by positivity
@@ -79,12 +79,12 @@ private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS :
   by_contra hlt
   push Not at hlt
   set γ := ‖ω‖ * √A with hγ
-  have hGamma : 0 ≤ γ := by positivity
+  have hGammaNonneg : 0 ≤ γ := by positivity
   have hGammaSq : γ ^ 2 = ‖ω‖ ^ 2 * A := by rw [hγ, mul_pow, Real.sq_sqrt hAPos.le]
-  have hGammaBound2 : γ < 2 := by nlinarith
+  have hGammaLtTwo : γ < 2 := by nlinarith
   set K := A / (1 - γ / 2) ^ 2 with hK
   have hnot : ∀ u : ℝ, 0 ≤ u → u < 1 / 2 → ((1 / 2 - u : ℝ) : ℂ) * ω ∉ L.lattice :=
-    fun u hu0 hu1 ↦ hMin2 _ (by linarith) (by linarith)
+    fun u hu0 hu1 ↦ hPointwiseBound4 _ (by linarith) (by linarith)
   have hderiv : ∀ u : ℝ, 0 ≤ u → u < 1 / 2 →
       HasDerivAt (fun u : ℝ ↦ L.weierstrassP (((1 / 2 - u : ℝ) : ℂ) * ω))
         (L.derivWeierstrassP (((1 / 2 - u : ℝ) : ℂ) * ω) * (-ω)) u := by
@@ -101,23 +101,23 @@ private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS :
     exact h2.comp u h1
   have hbound : ∀ t : ℝ, 0 ≤ t → t < 1 / 2 →
       ‖L.weierstrassP (((1 / 2 - t : ℝ) : ℂ) * ω)‖ ≤ K := by
-    intro t hPos12 htLower
+    intro t hLogHeightNonneg hValSeparation
     have hD : ∀ u ∈ Icc (0 : ℝ) t, 0 < 1 - γ * u := by
       intro u hu
-      nlinarith [hu.1, hu.2, mul_le_mul_of_nonneg_left hu.2 hGamma]
+      nlinarith [hu.1, hu.2, mul_le_mul_of_nonneg_left hu.2 hGammaNonneg]
     have hImageNorm := image_norm_le_of_norm_deriv_right_lt_deriv_boundary' (a := 0) (b := t)
       (f := fun u : ℝ ↦ L.weierstrassP (((1 / 2 - u : ℝ) : ℂ) * ω))
       (f' := fun u ↦ L.derivWeierstrassP (((1 / 2 - u : ℝ) : ℂ) * ω) * (-ω))
       (B := fun u ↦ A / (1 - γ * u) ^ 2 - S / 8) (B' := fun u ↦ 2 * γ * A / (1 - γ * u) ^ 3)
       (fun u hu ↦ (hderiv u hu.1 (by linarith [hu.2])).continuousAt.continuousWithinAt)
       (fun u hu ↦ (hderiv u hu.1 (by linarith [hu.2])).hasDerivWithinAt) ?_ ?_ ?_ ?_
-      (right_mem_Icc.2 hPos12)
-    · have hDNe := hD t (right_mem_Icc.2 hPos12)
+      (right_mem_Icc.2 hLogHeightNonneg)
+    · have hDenomPos := hD t (right_mem_Icc.2 hLogHeightNonneg)
       have hle : A / (1 - γ * t) ^ 2 ≤ K := by
         rw [hK]
         apply div_le_div_of_nonneg_left hAPos.le (by nlinarith)
         apply pow_le_pow_left₀ (by nlinarith)
-        nlinarith [mul_le_mul_of_nonneg_left htLower.le hGamma]
+        nlinarith [mul_le_mul_of_nonneg_left hValSeparation.le hGammaNonneg]
       linarith
     · simp only [sub_zero, mul_zero, one_pow, div_one]
       rw [hA]
@@ -129,21 +129,21 @@ private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS :
       intro u hu
       exact pow_ne_zero _ (hD u hu).ne'
     · intro u hu
-      have hEst := hD u (Ico_subset_Icc_self hu)
+      have hDAtU := hD u (Ico_subset_Icc_self hu)
       have h1 : HasDerivAt (fun u : ℝ ↦ (1 - γ * u) ^ 2) (2 * (1 - γ * u) * (-γ)) u := by
         have := (((hasDerivAt_id u).const_mul γ).const_sub 1).pow 2
         exact this.congr_deriv (by simp)
-      have h2 := ((hasDerivAt_const u A).div h1 (pow_ne_zero _ hEst.ne')).sub_const (S / 8)
+      have h2 := ((hasDerivAt_const u A).div h1 (pow_ne_zero _ hDAtU.ne')).sub_const (S / 8)
       refine (h2.congr_deriv ?_).hasDerivWithinAt
       field_simp
       ring_nf
     · intro u hu heq
-      have hEst := hD u (Ico_subset_Icc_self hu)
+      have hDAtU := hD u (Ico_subset_Icc_self hu)
       have hsq := norm_wp_deriv_sq_lt L hS h₂ h₃ (hnot u hu.1 (by linarith [hu.2]))
       rw [heq] at hsq
       rw [norm_mul, norm_neg]
       have hDerivPos : 0 < 2 * γ * A / (1 - γ * u) ^ 3 := by
-        have hGammaPos3 : 0 < γ := by positivity
+        have hGammaPos : 0 < γ := by positivity
         positivity
       apply lt_of_pow_lt_pow_left₀ 2 hDerivPos.le
       have e1 : (A / (1 - γ * u) ^ 2 - S / 8 + S / 8) = A / (1 - γ * u) ^ 2 := by ring
@@ -158,9 +158,9 @@ private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS :
   have hcont : ContinuousAt E 0 :=
     ((L.differentiableOn_weierstrassPExcept 0).differentiableAt
       (L.isOpen_compl_lattice_sdiff.mem_nhds (by simp))).continuousAt
-  obtain ⟨δ, hδ, hEProperty3⟩ := Metric.continuousAt_iff.1 hcont 1 one_pos
+  obtain ⟨δ, hδ, hBallBound⟩ := Metric.continuousAt_iff.1 hcont 1 one_pos
   set R := K + ‖E 0‖ + 1 with hR
-  have hPos2 : 0 < R := by positivity
+  have hRPos : 0 < R := by positivity
   set s := min (1 / 2) (min (δ / (2 * ‖ω‖)) (1 / (‖ω‖ * (R + 1)))) with hs
   have hs0 : 0 < s := by positivity
   have hs1 : s ≤ 1 / 2 := min_le_left _ _
@@ -169,21 +169,21 @@ private lemma four_le_norm_sq_mul_half_wp_bound (L : PeriodPair) {S : ℝ} (hS :
     calc s * ‖ω‖ ≤ δ / (2 * ‖ω‖) * ‖ω‖ := by gcongr
       _ = δ / 2 := by field_simp
       _ < δ := by linarith
-  have hsAux2 : s * ‖ω‖ * (R + 1) ≤ 1 := by
+  have hScaleBound : s * ‖ω‖ * (R + 1) ≤ 1 := by
     have : s ≤ 1 / (‖ω‖ * (R + 1)) := (min_le_right _ _).trans (min_le_right _ _)
     calc s * ‖ω‖ * (R + 1) ≤ 1 / (‖ω‖ * (R + 1)) * ‖ω‖ * (R + 1) := by gcongr
       _ = 1 := by field_simp
   set w : ℂ := (s : ℂ) * ω with hw
   have hwn : ‖w‖ = s * ‖ω‖ := by
     rw [hw, norm_mul, Complex.norm_real, Real.norm_of_nonneg hs0.le]
-  have hwPos : 0 < ‖w‖ := by rw [hwn]; positivity
+  have hNormWPos : 0 < ‖w‖ := by rw [hwn]; positivity
   have hP : L.weierstrassP w = E w + 1 / w ^ 2 := by
     have h := L.weierstrassPExcept_add 0 w
     simp only [ZeroMemClass.coe_zero, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
       zero_pow, div_zero] at h
     rw [← h, hE]
-  have hESpec2 : ‖E w‖ ≤ ‖E 0‖ + 1 := by
-    have := hEProperty3 (x := w) (by rw [dist_zero_right]; linarith)
+  have hNormELe : ‖E w‖ ≤ ‖E 0‖ + 1 := by
+    have := hBallBound (x := w) (by rw [dist_zero_right]; linarith)
     rw [dist_eq_norm] at this
     calc ‖E w‖ = ‖(E w - E 0) + E 0‖ := by ring_nf
       _ ≤ ‖E w - E 0‖ + ‖E 0‖ := norm_add_le _ _
@@ -203,15 +203,15 @@ theorem invariant_size_period_lower_bound (W : WeierstrassCurve ℂ) (L : Period
     3 * invariantSize W ^ (-(1 / 12 : ℝ)) ≤ ‖ω‖ := by
   set S := invariantSize W ^ ((6 : ℕ) : ℝ)⁻¹ with hS4
   have hS : 0 < S := Real.rpow_pos_of_pos hs _
-  have hLeSix : S ^ 6 = invariantSize W := Real.rpow_inv_natCast_pow hs.le (by norm_num)
-  have hcFour : ‖W.c₄‖ ≤ S ^ 2 := by
+  have hSPowSix : S ^ 6 = invariantSize W := Real.rpow_inv_natCast_pow hs.le (by norm_num)
+  have hNormC4Le : ‖W.c₄‖ ≤ S ^ 2 := by
     have : ‖W.c₄‖ ^ 3 ≤ (S ^ 2) ^ 3 := by
-      rw [← pow_mul, hLeSix]
+      rw [← pow_mul, hSPowSix]
       exact le_max_left _ _
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) this
-  have hSixAux : ‖W.c₆‖ ≤ S ^ 3 := by
+  have hNormC6Le : ‖W.c₆‖ ≤ S ^ 3 := by
     have : ‖W.c₆‖ ^ 2 ≤ (S ^ 3) ^ 2 := by
-      rw [← pow_mul, hLeSix]
+      rw [← pow_mul, hSPowSix]
       exact le_max_right _ _
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) this
   have h₂ : ‖L.g₂‖ ≤ S ^ 2 / 12 := by
@@ -222,36 +222,36 @@ theorem invariant_size_period_lower_bound (W : WeierstrassCurve ℂ) (L : Period
     rw [hW.2, norm_div]
     norm_num
     linarith
-  obtain ⟨pt2, hOmegaAux8, hZeroAux, hle, hMin2⟩ := exists_primitive_lattice_vector L hω h0
-  have key := four_le_norm_sq_mul_half_wp_bound L hS h₂ h₃ hZeroAux hMin2
-  have hHalf2 : pt2 / 2 ∉ L.lattice := by
-    have := hMin2 (1 / 2) (by norm_num) (by norm_num)
+  obtain ⟨period4, hPtNeZero, hPtNotLattice, hle, hPointwiseBound4⟩ := exists_primitive_lattice_vector L hω h0
+  have key := four_le_norm_sq_mul_half_wp_bound L hS h₂ h₃ hPtNotLattice hPointwiseBound4
+  have hHalfNotLattice : period4 / 2 ∉ L.lattice := by
+    have := hPointwiseBound4 (1 / 2) (by norm_num) (by norm_num)
     convert this using 1
     push_cast
     ring_nf
-  have hd : L.derivWeierstrassP (pt2 / 2) = 0 := by
-    have h1 : L.derivWeierstrassP (pt2 / 2 - pt2) = L.derivWeierstrassP (pt2 / 2) :=
-      L.derivWeierstrassP_sub_coe (pt2 / 2) ⟨pt2, hOmegaAux8⟩
-    rw [show pt2 / 2 - pt2 = -(pt2 / 2) by ring, L.derivWeierstrassP_neg] at h1
+  have hd : L.derivWeierstrassP (period4 / 2) = 0 := by
+    have h1 : L.derivWeierstrassP (period4 / 2 - period4) = L.derivWeierstrassP (period4 / 2) :=
+      L.derivWeierstrassP_sub_coe (period4 / 2) ⟨period4, hPtNeZero⟩
+    rw [show period4 / 2 - period4 = -(period4 / 2) by ring, L.derivWeierstrassP_neg] at h1
     linear_combination -h1 / 2
-  have hRoot5 : 4 * L.weierstrassP (pt2 / 2) ^ 3 - L.g₂ * L.weierstrassP (pt2 / 2) - L.g₃ = 0 := by
-    have := L.derivWeierstrassP_sq _ hHalf2
+  have hCubicZero : 4 * L.weierstrassP (period4 / 2) ^ 3 - L.g₂ * L.weierstrassP (period4 / 2) - L.g₃ = 0 := by
+    have := L.derivWeierstrassP_sq _ hHalfNotLattice
     rw [hd] at this
     linear_combination -this
-  have he := norm_root_le_of_invariant_bounds L hS h₂ h₃ hRoot5
-  have hMapLe : ‖pt2‖ ^ 2 ≤ ‖ω‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hle 2
-  have hGrowth : 9 ≤ ‖ω‖ ^ 2 * S := by
-    have h1 : ‖pt2‖ ^ 2 * (‖L.weierstrassP (pt2 / 2)‖ + S / 8) ≤ ‖pt2‖ ^ 2 * (13 * S / 40) :=
+  have he := norm_root_le_of_invariant_bounds L hS h₂ h₃ hCubicZero
+  have hNormPtSqLe : ‖period4‖ ^ 2 ≤ ‖ω‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hle 2
+  have hNineLe : 9 ≤ ‖ω‖ ^ 2 * S := by
+    have h1 : ‖period4‖ ^ 2 * (‖L.weierstrassP (period4 / 2)‖ + S / 8) ≤ ‖period4‖ ^ 2 * (13 * S / 40) :=
       mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
-    nlinarith [mul_le_mul_of_nonneg_right hMapLe hS.le]
+    nlinarith [mul_le_mul_of_nonneg_right hNormPtSqLe hS.le]
   set r := invariantSize W ^ (-(1 / 12 : ℝ)) with hr
   have hr0 : 0 < r := Real.rpow_pos_of_pos hs _
-  have hR5 : r ^ 2 * S = 1 := by
+  have hRSqS : r ^ 2 * S = 1 := by
     rw [hr, hS4, ← Real.rpow_natCast, ← Real.rpow_mul hs.le, ← Real.rpow_add hs]
     norm_num
   have h3 : (3 * r) ^ 2 ≤ ‖ω‖ ^ 2 := by
-    have e : ‖ω‖ ^ 2 = ‖ω‖ ^ 2 * S * r ^ 2 := by linear_combination (-‖ω‖ ^ 2) * hR5
-    nlinarith [mul_le_mul_of_nonneg_right hGrowth (sq_nonneg r)]
+    have e : ‖ω‖ ^ 2 = ‖ω‖ ^ 2 * S * r ^ 2 := by linear_combination (-‖ω‖ ^ 2) * hRSqS
+    nlinarith [mul_le_mul_of_nonneg_right hNineLe (sq_nonneg r)]
   exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) h3
 
 end ArithmeticResults

@@ -11,7 +11,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Bounded2)
 
-section SystemBoundWithLead
+section Section4
 variable {γ ι ω : Type}
 
 private def coeffNorm9 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
@@ -129,7 +129,7 @@ private theorem bounded_homogenize2 (K : ℕ) {P : MvPolynomial (γ ⊕ ι) ℤ}
       (coeffNorm_sum_le3 _ _).trans_eq (by simp only [coeffNorm_monomial]; rfl)
     exact h.trans (hP.2.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
 
-end SystemBoundWithLead
+end Section4
 
 theorem exists_bounded_bihomogenization {γ ι κ ω : Type} (ρ : κ → MvPolynomial (γ ⊕ ι) ℤ) (K : ℕ)
     (hρ : ∀ i, Bounded2 K (ρ i)) :

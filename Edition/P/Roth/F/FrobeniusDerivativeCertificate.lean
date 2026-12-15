@@ -19,8 +19,7 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_lift_X_of_all_depth_pos (h0 : ∀ l, 1 ≤ dep l) (l : ι) :
     wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
-  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p :=
-      p) (PolynomialElimination.map_const_bot h0 l)]
+  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
   rfl
 
 omit [DecidableEq ι] in
@@ -28,8 +27,7 @@ private theorem exists_homogeneous_lift_of_depth_one (h1 : ∀ l, dep l = 1) {Q 
     (hγ : Q ∈ exactWeight p dep K 1 γ) :
     ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ (δ : ℝ) = γ ∧ wittFrobeniusSubstitution p dep K h = Q := by
   have h0 : ∀ l, 1 ≤ dep l := fun l => (h1 l).ge
-  obtain ⟨h, hh, hs⟩ := PolynomialElimination.exists_preimage_of_support_in_range (frobenius_lift_X_of_all_depth_pos (p :=
-      p) h0) (R := Q) fun b _ =>
+  obtain ⟨h, hh, hs⟩ := PolynomialElimination.exists_preimage_of_support_in_range (frobenius_lift_X_of_all_depth_pos (p := p) h0) (R := Q) fun b _ =>
     PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
       (fun w hw => absurd ⟨w.1.1, Subtype.ext (Prod.ext rfl (Nat.lt_one_iff.1 (h1 _ ▸ w.2)).symm)⟩ hw)
       fun l => by rw [h1, Nat.sub_self, pow_zero]; exact one_dvd _
@@ -43,8 +41,7 @@ private theorem exists_homogeneous_lift_of_depth_one (h1 : ∀ l, dep l = 1) {Q 
   refine ⟨h, Finsupp.weight (1 : ι → ℕ) a, hHNeZero, fun b hb => ?_, hSupportWeightEq a ha, hh⟩
   exact_mod_cast (hSupportWeightEq b (mem_support_iff.2 hb)).trans (hSupportWeightEq a ha).symm
 
-private theorem exists_depth_reduction_in_deriv_ideal [CharP K p] [Infinite K] {l : ι} (hl : 2 ≤ dep l) {Q :
-    CoordPolynomial K dep} {γ : ℝ}
+private theorem exists_depth_reduction_in_deriv_ideal [CharP K p] [Infinite K] {l : ι} (hl : 2 ≤ dep l) {Q : CoordPolynomial K dep} {γ : ℝ}
     {N₁ : ℕ} (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hN : γ ≤ N₁) (hp : N₁ < p) :
     ∃ (Q' : CoordPolynomial K (Function.update dep l (dep l - 1))) (γ' : ℝ), Q' ≠ 0 ∧ Q' ∈ exactWeight p _ K 1 γ' ∧
       γ' ≤ ((N₁ + 1) * N₁ : ℕ) ∧ frobeniusDepthLift p dep _ K Q' ∈ derivativeIdeal p 2 Q := by
@@ -94,9 +91,9 @@ theorem bounded_frobenius_certificate : HomogeneousFrobeniusCertificate := by
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ :=
       exists_depth_reduction_in_deriv_ideal hDepGeTwo hQ hγ hN ((le_certificateDegreeBound _ _).trans_lt hp)
     obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hDepGeTwo hS
-    obtain ⟨h, δ, hh, hδ, hDeltaLeKappa, hb⟩ :=
+    obtain ⟨h, δ, hh, hδ, hbBound, hb⟩ :=
       ih ((N₁ + 1) * N₁) p ((certificateDegreeBound_step_le S N₁).trans_lt hp) K ι _ Q' γ' hDepthBound hS' hQ' hγ' hN'
-    refine ⟨h, δ, hh, hδ, hDeltaLeKappa.trans (certificateDegreeBound_step_le S N₁), ?_⟩
+    refine ⟨h, δ, hh, hδ, hbBound.trans (certificateDegreeBound_step_le S N₁), ?_⟩
     have h2 : (2 * (S + 1 : ℕ) : ℝ) = 2 + 2 * S := by push_cast; ring
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)

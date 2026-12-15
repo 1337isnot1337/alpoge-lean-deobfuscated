@@ -33,17 +33,17 @@ theorem logHeight_aeval_le2 {F κ : Type} [Field F] [NumberField F] [Finite κ] 
     logHeight (fun j => aeval b (Q j)) ≤
       S * logHeight (fun o : Option κ => o.elim 1 b) + S * finrank ℚ F * Real.log 2 := by
   have := Fintype.ofFinite κ
-  have hBase4 : (fun _ : Unit => (1 : F)) ≠ 0 := fun h => one_ne_zero (congrFun h ())
+  have hOneNe : (fun _ : Unit => (1 : F)) ≠ 0 := fun h => one_ne_zero (congrFun h ())
   have hb : ∀ _j : Unit, (fun o : Option κ => o.elim 1 b) ≠ 0 :=
     fun _ h => one_ne_zero (congrFun h none)
   have key := ArithmeticCore.V.Northcott3.logHeight_le_of_local_bounds3 (fun j => aeval b (Q j))
-    (fun _ : Unit => (1 : F)) hBase4 (fun _ : Unit => fun o : Option κ => o.elim 1 b) hb (fun _ => S)
+    (fun _ : Unit => (1 : F)) hOneNe (fun _ : Unit => fun o : Option κ => o.elim 1 b) hb (fun _ => S)
     (c := 2 ^ S) (one_le_pow₀ one_le_two)
-    (fun v _ => iSup_aeval_le_bound v Q b _ fun j _R hR hbAux2 => by
-      simpa [mul_pow] using abs_aeval_le_of_bounded v (hQ j) b hR hbAux2)
-    (fun v hWitness => (iSup_aeval_le_bound (S := S) v Q b 1 fun j _R hR hbAux2 => by
+    (fun v _ => iSup_aeval_le_bound v Q b _ fun j _R hR hNorm17 => by
+      simpa [mul_pow] using abs_aeval_le_of_bounded v (hQ j) b hR hNorm17)
+    (fun v hvMem => (iSup_aeval_le_bound (S := S) v Q b 1 fun j _R hR hNorm17 => by
       simpa using abs_aeval_le_pow_of_nonarchimedean v
-        (AdmissibleAbsValues.isNonarchimedean v hWitness) (hQ j) b hR hbAux2).trans_eq (one_mul _))
+        (AdmissibleAbsValues.isNonarchimedean v hvMem) (hQ j) b hR hNorm17).trans_eq (one_mul _))
   have hcard : (Multiset.card (AdmissibleAbsValues.archAbsVal (K := F)) : ℝ) = finrank ℚ F := by
     exact_mod_cast totalWeight_eq_finrank F
   have hHeightOne2 : logHeight (fun _ : Unit => (1 : F)) = 0 := logHeight_one

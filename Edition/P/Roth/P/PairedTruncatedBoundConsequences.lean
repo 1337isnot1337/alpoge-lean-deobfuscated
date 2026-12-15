@@ -11,8 +11,7 @@ public import P.Roth.F.FactorAuxiliaryAndCountingReductions
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff
-    (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) + 1))) := by
+private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) + 1))) := by
   unfold ThueSiegelAdmissibleChernoff
   have hOneLeTAddOne : (1 : ℝ) ≤ (t : ℝ) + 1 := by
     have : (0 : ℝ) ≤ t := Nat.cast_nonneg t
@@ -53,7 +52,7 @@ private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (
   have hExponentCast : ((12 * (t + 1) ^ 2 : ℕ) : ℝ) = 12 * ((t : ℝ) + 1) ^ 2 := by
     push_cast
     ring
-  have hpPow : (1 - x) ^ (12 * (t + 1) ^ 2) ≤ 1 / 2 :=
+  have hPowLeHalf : (1 - x) ^ (12 * (t + 1) ^ 2) ≤ 1 / 2 :=
     calc (1 - x) ^ (12 * (t + 1) ^ 2) ≤ Real.exp (-x) ^ (12 * (t + 1) ^ 2) := pow_le_pow_left₀ hOneSubXNonneg hOneSubXLeExp _
       _ = Real.exp (((12 * (t + 1) ^ 2 : ℕ) : ℝ) * (-x)) := (Real.exp_nat_mul (-x) _).symm
       _ ≤ Real.exp (-1) := Real.exp_le_exp.mpr (by rw [hExponentCast]; linarith)
@@ -67,8 +66,8 @@ private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (
     calc (1 - x) ^ chernoffDimensionParameter d t ≤ (1 - x) ^ (12 * (t + 1) ^ 2 * (Nat.log 2 d + 1)) :=
           pow_le_pow_of_le_one hOneSubXNonneg (by linarith) (by omega)
       _ = ((1 - x) ^ (12 * (t + 1) ^ 2)) ^ (Nat.log 2 d + 1) := pow_mul _ _ _
-      _ ≤ (1 / 2) ^ (Nat.log 2 d + 1) := pow_le_pow_left₀ (pow_nonneg hOneSubXNonneg _) hpPow _
-  have hBasicBound : (d : ℝ) * (1 - x) ^ chernoffDimensionParameter d t ≤ 1 :=
+      _ ≤ (1 / 2) ^ (Nat.log 2 d + 1) := pow_le_pow_left₀ (pow_nonneg hOneSubXNonneg _) hPowLeHalf _
+  have hScaledPowLeOne : (d : ℝ) * (1 - x) ^ chernoffDimensionParameter d t ≤ 1 :=
     calc (d : ℝ) * (1 - x) ^ chernoffDimensionParameter d t ≤ d * (1 / 2) ^ (Nat.log 2 d + 1) :=
           mul_le_mul_of_nonneg_left hpn (Nat.cast_nonneg d)
       _ ≤ 2 ^ (Nat.log 2 d + 1) * (1 / 2) ^ (Nat.log 2 d + 1) :=
@@ -79,7 +78,7 @@ private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (
   rw [hq, mul_pow, pow_mul]
   calc (d : ℝ) * (((2 + δ) ^ 2) ^ chernoffDimensionParameter d t * (1 - x) ^ chernoffDimensionParameter d t)
       = ((2 + δ) ^ 2) ^ chernoffDimensionParameter d t * ((d : ℝ) * (1 - x) ^ chernoffDimensionParameter d t) := by ring
-    _ ≤ ((2 + δ) ^ 2) ^ chernoffDimensionParameter d t * 1 := mul_le_mul_of_nonneg_left hBasicBound (by positivity)
+    _ ≤ ((2 + δ) ^ 2) ^ chernoffDimensionParameter d t * 1 := mul_le_mul_of_nonneg_left hScaledPowLeOne (by positivity)
     _ = ((2 + δ) ^ 2) ^ chernoffDimensionParameter d t := mul_one _
 
 private theorem exponent_precision_identity (d t : ℕ) :

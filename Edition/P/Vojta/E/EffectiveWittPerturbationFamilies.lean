@@ -12,8 +12,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
-  ArithmeticCore.V.WittConstruction.GeomLift ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Finite2 ArithmeticCore.V.Lifts3
+  ArithmeticCore.V.Lifts3.GeomLift ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 

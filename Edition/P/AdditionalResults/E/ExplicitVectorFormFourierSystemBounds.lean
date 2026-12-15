@@ -116,7 +116,7 @@ private theorem BihomogeneousSystem.denominator_pow_le_combined_norm (χ : γ �
 theorem BihomogeneousSystem.exists_system_of_product_data {A : ℕ} (hA : X.Sized2 A) (hn : Fintype.card γ + n = k * e) :
     ∃ Y : System σ _ S (combinedSystemBound A k m e),
       Y.domain = X.domain ∧ Y.reduced = X.reduced ∧ Y.value = X.abelian_unit_and_product_data χ e n := by
-  have exists_cubic_dominant : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (linear_bound_le_combined_system_bound A k m e)
+  have hSuccLe : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (linear_bound_le_combined_system_bound A k m e)
   have hσ := hA.card.1
   have hS := hA.card.2.2.2.2
   refine ⟨

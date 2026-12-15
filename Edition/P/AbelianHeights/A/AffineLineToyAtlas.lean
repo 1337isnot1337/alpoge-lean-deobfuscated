@@ -131,11 +131,11 @@ noncomputable def polynomialGrading : (affineLineModel k).dualNumberDatum.Gradin
   chartGenerated _ v _ :=
     AddSubgroup.closure_mono (Set.subset_inter le_rfl fun _ _ => trivial) (mem_closure_homogeneous_monomials v)
   twist V _ ξ τ := by
-    let pZero : Polynomial (MvPolynomial Unit ℤ) →+* V := ξ
-    refine ⟨Polynomial.eval₂RingHom (scaledEvalHom V ((pZero.comp Polynomial.C).comp C) τ
-      (pZero.comp Polynomial.C (X ()))) (pZero Polynomial.X), ?_⟩
+    let xiHom : Polynomial (MvPolynomial Unit ℤ) →+* V := ξ
+    refine ⟨Polynomial.eval₂RingHom (scaledEvalHom V ((xiHom.comp Polynomial.C).comp C) τ
+      (xiHom.comp Polynomial.C (X ()))) (xiHom Polynomial.X), ?_⟩
     rintro _ _ ⟨m, j, b, rfl, hb, rfl⟩
-    change Polynomial.eval₂ _ _ _ = _ * pZero _
+    change Polynomial.eval₂ _ _ _ = _ * xiHom _
     rw [Polynomial.eval₂_monomial, twist_eval_homogeneous _ _ hb, ← Polynomial.C_mul_X_pow_eq_monomial]
     simp [mul_assoc]
 

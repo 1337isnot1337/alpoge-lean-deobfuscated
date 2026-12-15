@@ -30,18 +30,18 @@ def amplifiedCardBound (a N d : ℕ) : ℕ := PrimeBounds.amplifiedGrowth (Prime
 theorem prime_selection_bound_holds (a N d : ℕ) (hd : 1 ≤ d) : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (scaledPrimeThreshold a N d)
     (max (amplifiedCardBound a N d) ((10 ^ 4 * complexityBlockSize a N d ^ 8 * (amplifiedCardBound a N d + 1)) ^ 2))
     ((amplifiedCardBound a N d + 1 + 1) * complexityBlockSize a N d) := by
-  have hIntegralBound6 := PrimeBounds.lengthToSelectionReduction_holds PolynomialElimination.extend_from_bounded_grid _ (PrimeBounds.apply_rule_with_height @PrimeBounds.local_estimate _
+  have hUniform := PrimeBounds.lengthToSelectionReduction_holds PolynomialElimination.extend_from_bounded_grid _ (PrimeBounds.apply_rule_with_height @PrimeBounds.local_estimate _
     (PrimeBounds.rule_of_scale_and_sizes PrimeBounds.choose_scale (PrimeBounds.realize_sizes_of_lifts @E.PrimeLifting.provide_lifts)))
   have h5 := five_le_bound a N d
-  have hBound5 := five_mul_le_bound a N d
-  have hkBound2 : scaledPrimeThreshold a N d ≤ complexityBlockSize a N d := le_trans (Nat.le_self_pow (by norm_num) _) (number_field_vanishing_reduction.1 _)
+  have hSizeAux := five_mul_le_bound a N d
+  have hSizeLe : scaledPrimeThreshold a N d ≤ complexityBlockSize a N d := le_trans (Nat.le_self_pow (by norm_num) _) (number_field_vanishing_reduction.1 _)
   have hLeSelfPow : complexityBlockSize a N d ≤ complexityBlockSize a N d ^ 8 := Nat.le_self_pow (by norm_num) _
-  have hkAux : 1000 * complexityBlockSize a N d ≤ PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) := by unfold PositivelyHomogeneous.hSecondCoord; omega
+  have hThousand : 1000 * complexityBlockSize a N d ≤ PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) := by unfold PositivelyHomogeneous.hSecondCoord; omega
   have hι : Fintype.card (PositivelyHomogeneous.ExtendedIndex2 (Fin 5 × Fin d) Unit 1) = 5 * d + 5 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
   have hκ : Fintype.card (PositivelyHomogeneous.RelationIndex (Fin 2 × Fin d) Unit 1) = 2 * d + 2 := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
-  have hQ := hIntegralBound6 (PositivelyHomogeneous.ExtendedIndex2 (Fin 5 × Fin d) Unit 1) (PositivelyHomogeneous.RelationIndex (Fin 2 × Fin d) Unit 1) Unit 2 1 (10 * d)
+  have hQ := hUniform (PositivelyHomogeneous.ExtendedIndex2 (Fin 5 × Fin d) Unit 1) (PositivelyHomogeneous.RelationIndex (Fin 2 × Fin d) Unit 1) Unit 2 1 (10 * d)
     (PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d)) (by omega) (by omega) (by rw [Fintype.card_unit]; omega) (by omega) (by omega)
     (by norm_num) (by omega) (by omega)
   have hC := coordinate_vanishing_to_prime_selection (Fin 5 × Fin d) (Fin 2 × Fin d) Unit 2 1 (complexityBlockSize a N d) _ _
@@ -95,13 +95,13 @@ theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents :=
   generalize complexityBlockSize a N d = K at hK ⊢
   have h2 : 2 ≤ X := by omega
   have hK' : ImportedBelow X 36 K := ⟨hK⟩
-  have hIndexJ := (((ImportedBelow.const (a := 10 ^ 4) (by omega : 30 ≤ X) 3 (by norm_num)).mul (hK'.pow 8)).mul (hT.succ_of_scale_by_q h2)).pow 2
+  have hBoundMul := (((ImportedBelow.const (a := 10 ^ 4) (by omega : 30 ≤ X) 3 (by norm_num)).mul (hK'.pow 8)).mul (hT.succ_of_scale_by_q h2)).pow 2
   have hmax : ImportedBelow X (6300000000000000 * d) (max T ((10 ^ 4 * K ^ 8 * (T + 1)) ^ 2)) :=
-    ⟨max_le (hT.mono h2 (by omega)).le (hIndexJ.mono h2 (by omega)).le⟩
+    ⟨max_le (hT.mono h2 (by omega)).le (hBoundMul.mono h2 (by omega)).le⟩
   have hQ : ImportedBelow X (6300000000000000 * d) ((T + 1 + 1) * K) := (((hT.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').mono h2 (by omega)
   exact ((((ImportedBelow.mk hc).succ_of_scale_by_q h2).mul ((hmax.add h2 hQ).succ_of_scale_by_q h2)).mono h2 (by omega)).le
 
-theorem transfer {X Y H L S T h : ℝ} {e e' k : ℕ} (hX : 2 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (hWAuxiliary : 0 ≤ Y) (hY : Y ≤ X ^ e)
+theorem transfer {X Y H L S T h : ℝ} {e e' k : ℕ} (hX : 2 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (hYNonneg11 : 0 ≤ Y) (hY : Y ≤ X ^ e)
     (he : e + 2 * k + 2 ≤ e') (hS : S ≤ X ^ k * (1 + H)) (hT : T ≤ Y * (1 + S + L)) (hh : h ≤ X ^ k * (1 + H + T)) :
     h ≤ X ^ e' * (1 + H + L) := by
   have hX1 : 1 ≤ X := by linarith
@@ -110,7 +110,7 @@ theorem transfer {X Y H L S T h : ℝ} {e e' k : ℕ} (hX : 2 ≤ X) (hH : 0 ≤
   have hA : 0 ≤ 1 + H + L := by linarith
   have h₁ : 1 + S + L ≤ 2 * (X ^ k * (1 + H + L)) := by nlinarith
   have h₂ : T ≤ X ^ e * (2 * (X ^ k * (1 + H + L))) :=
-    hT.trans ((mul_le_mul_of_nonneg_left h₁ hWAuxiliary).trans (mul_le_mul_of_nonneg_right hY (by positivity)))
+    hT.trans ((mul_le_mul_of_nonneg_left h₁ hYNonneg11).trans (mul_le_mul_of_nonneg_right hY (by positivity)))
   have h₃ : 1 + H ≤ X ^ e * (X ^ k * (1 + H + L)) :=
     le_trans (by linarith) ((le_mul_of_one_le_left hA hk).trans (le_mul_of_one_le_left (by positivity) hE))
   have h₄ : 1 + H + T ≤ X ^ 2 * (X ^ e * (X ^ k * (1 + H + L))) := by
@@ -151,11 +151,11 @@ theorem smooth_plane_ratio_height_bound : sourceSmoothPlane := by
   have hH : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hL := log_abs_discr_nonneg43 F
   have hN' : (4 : ℝ) ≤ N := by exact_mod_cast hN
-  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
+  have hNLe : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
   have he : 7 * 10 ^ 15 * d + 2 * 6 + 2 ≤ 10 ^ 16 * d := by omega
   generalize 7 * 10 ^ 15 * d = e at hT he
   generalize 10 ^ 16 * d = e' at he ⊢
-  generalize (15 : ℝ) * N * d = X at hT hMulDegree ⊢
+  generalize (15 : ℝ) * N * d = X at hT hNLe ⊢
   have hX : (2 : ℝ) ≤ X := by linarith
   have hc : ((100 * (N + 1) ^ 6 : ℕ) : ℝ) ≤ X ^ 6 := by
     have h2 : ((N : ℝ) + 1) ^ 6 ≤ (X / 10) ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) 6

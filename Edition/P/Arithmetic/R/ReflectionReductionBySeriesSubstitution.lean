@@ -37,10 +37,10 @@ private theorem clear_mul_X_mul_C_sub_one [IsDomain R] {n : ℕ} {d : R} (hd : d
   have h1 : (Polynomial.X * Polynomial.C d - 1 : Polynomial R).natDegree = 1 := by
     rw [e, pow_one, pow_zero, mul_one]
     exact Polynomial.natDegree_linear hd
-  have hNonzero : (Polynomial.X * Polynomial.C d - 1 : Polynomial R) ≠ 0 := fun h2 => by
+  have hPolyNe : (Polynomial.X * Polynomial.C d - 1 : Polynomial R) ≠ 0 := fun h2 => by
     rw [h2, Polynomial.natDegree_zero] at h1
     exact zero_ne_one h1
-  rw [Polynomial.natDegree_mul h0 hNonzero, h1] at hn
+  rw [Polynomial.natDegree_mul h0 hPolyNe, h1] at hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   change Polynomial.eval d (Polynomial.reflect (m + 1) _) = 0
   rw [Polynomial.reflect_mul _ _ (by omega : h.natDegree ≤ m) h1.le, Polynomial.eval_mul, e, Polynomial.reflect_add,
@@ -106,7 +106,7 @@ private theorem rectangle_representation_one : S.IsWeightedSeriesMonomial K 1 0 
 private theorem IsWeightedSeriesMonomial.mul {F F' m m'} (h : S.IsWeightedSeriesMonomial K F m) (h' : S.IsWeightedSeriesMonomial K F' m') : S.IsWeightedSeriesMonomial K (F * F') (m + m') := by
   rcases h with rfl | ⟨e, i, q, w, rfl, hq, h1, h2⟩
   · exact Or.inl (zero_mul _)
-  rcases h' with rfl | ⟨e', i', q', w', rfl, hq', hFirst, h2'⟩
+  rcases h' with rfl | ⟨e', i', q', w', rfl, hq', hQEq15, h2'⟩
   · exact Or.inl (mul_zero _)
   refine Or.inr ⟨e + e', i + i', q * q', w + w', ?_, ?_, ?_, ?_⟩
   · simp only [pow_add, map_mul]
@@ -114,7 +114,7 @@ private theorem IsWeightedSeriesMonomial.mul {F F' m m'} (h : S.IsWeightedSeries
   · have := Submodule.mul_mem_mul hq hq'
     rw [mul_mul_mul_comm, ← pow_add] at this
     exact mul_le_mul' le_rfl weight_at_most_mul_le9 this
-  · rw [multiIndexWeight_add, h1, hFirst]
+  · rw [multiIndexWeight_add, h1, hQEq15]
     push_cast
     ring
   · rw [multiIndexWeight_add, h2, h2']
@@ -196,9 +196,9 @@ private theorem shift_coeff_degree_and_clear_mem [CharP K p] (facts : wittEvalPr
     exact ⟨(Polynomial.natDegree_add_le _ _).trans (max_le h.1 h'.1), add_mem h.2 h'.2⟩
   have hm₁ := mem_weightAtMost_iff.1 h₁ m hm
   have hm₂ := mem_weightAtMost_iff.1 h₂ m hm
-  have hMon : monomial m ((S.shift K A).coeff m) = (S.shift K A).coeff m • monomial m 1 := by
+  have hMonomialSmul : monomial m ((S.shift K A).coeff m) = (S.shift K A).coeff m • monomial m 1 := by
     rw [smul_monomial, smul_eq_mul, mul_one]
-  rw [hMon, map_smul, Polynomial.coeff_smul, LinearMap.map_smul_of_tower]
+  rw [hMonomialSmul, map_smul, Polynomial.coeff_smul, LinearMap.map_smul_of_tower]
   refine ⟨(Polynomial.natDegree_smul_le _ _).trans ?_, Submodule.smul_mem _ _ ?_⟩ <;>
     rcases rectangle_representation_monomial S K m with h | ⟨e, i, q, w, h, hq, h1, h2⟩ <;> rw [h]
   · simp
@@ -223,14 +223,14 @@ private theorem shift_coeff_degree_and_clear_mem [CharP K p] (facts : wittEvalPr
       rw [mul_assoc] at h4
       refine mul_le_mul' le_rfl (weight_at_most_mul_le9.trans (weight_at_most_mono22 ?_)) h4
       have h5 : ((2 * p - i : ℕ) : ℝ) ≤ 2 * p := by exact_mod_cast Nat.sub_le _ _
-      have h6 : ((2 * p - i : ℕ) : ℝ) * (c * 1 / p) ≤ 2 * c :=
+      have hTermLe : ((2 * p - i : ℕ) : ℝ) * (c * 1 / p) ≤ 2 * c :=
         calc ((2 * p - i : ℕ) : ℝ) * (c * 1 / p) ≤ 2 * p * (c * 1 / p) := by gcongr
           _ = 2 * c := by field_simp
       have h7 : (c : ℝ) * j / p ≤ c := by
         rw [div_le_iff₀ hp]
         gcongr
-      have hAuxBound : w - c * j / p ≤ b := h1 ▸ hm₁
-      exact (add_le_add (sub_le_iff_le_add.1 hAuxBound) h6).trans (by linarith only [h7])
+      have hWLe : w - c * j / p ≤ b := h1 ▸ hm₁
+      exact (add_le_add (sub_le_iff_le_add.1 hWLe) hTermLe).trans (by linarith only [h7])
     · simp
 
 private theorem zeroCoeffSpan_pow_le_map_exactWeight (e : ℕ) : S.zeroCoeffSpan K ^ e ≤ (exactWeight p (fun _ : κ => 2) K 1 (e / p)).map
@@ -288,7 +288,7 @@ private theorem ev_series_rename_inl_coeff (f : MvPolynomial ι ℤ) {j : ℕ} (
 private theorem ev_series_shift_ideal_decomposition {H : JetCoeffIndex K 2 (ι ⊕ Option κ)} (hH : H ∈ S.shiftRelationIdeal K) :
     ∃ a b, ev K _ (S.seriesSubstitution K) H = a * Polynomial.X ^ p +
       b * Polynomial.C (Polynomial.X * Polynomial.C ((wittEvalPoly p K S.Δ).coeff 0) - 1) := by
-  have hWitness : ev K _ (S.seriesSubstitution K)
+  have hEvShift : ev K _ (S.seriesSubstitution K)
       ((wittEvalPoly (ι := ι ⊕ Option κ) p K (X (.inr none) * rename .inl S.Δ - 1)).coeff 0) =
         Polynomial.C (Polynomial.X * Polynomial.C ((wittEvalPoly p K S.Δ).coeff 0) - 1) := by
     rw [(facts p K _ _).2.2 _ _ 0 Nat.two_pos, map_sub, map_mul, map_one, aeval_X, aeval_series_rename_inl,
@@ -306,7 +306,7 @@ private theorem ev_series_shift_ideal_decomposition {H : JetCoeffIndex K 2 (ι �
       rw [← ev_series_aux_variable_coeff_zero S K facts i] at h1
       exact h1
     · rintro _ ⟨_, rfl, rfl⟩
-      exact Ideal.subset_span hWitness
+      exact Ideal.subset_span hEvShift
   obtain ⟨u, hu, v, hv', h⟩ := Submodule.mem_sup.1 (hle (Ideal.mem_map_of_mem _ hH))
   obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.1 hu
   obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.1 hv'
@@ -365,7 +365,7 @@ theorem reduction_from_reflection_properties : ReductionFromReflectionProperties
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 hp1
   have hc : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   have hb : (0 : ℝ) ≤ b := Nat.cast_nonneg b
-  have hMeasureZero : ∀ {w : ℝ}, w = 1 → (exactWeight p (fun _ : κ => 2) K 1 w).map
+  have hMapOne : ∀ {w : ℝ}, w = 1 → (exactWeight p (fun _ : κ => 2) K 1 w).map
       (ev K (fun _ : κ => 2) fun i => wittEvalPoly p K (S.ρ i)).toLinearMap ≤
         relationSpace p K 2 (b + (9 * c + 2)) fun i => wittEvalPoly p K (S.ρ i) := by
     rintro _ rfl
@@ -373,7 +373,7 @@ theorem reduction_from_reflection_properties : ReductionFromReflectionProperties
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).le.trans ?_⟩
     push_cast
     linarith
-  have hDataZ := (zeroCoeffSpan_pow_le_map_exactWeight S K p).trans (hMeasureZero (div_self hp.ne'))
+  have hDivEq := (zeroCoeffSpan_pow_le_map_exactWeight S K p).trans (hMapOne (div_self hp.ne'))
   let 𝒯 := (placeEmbedding ι κ c p S K).1.mk' _
   change A ∈ (weightedRelationSpace2 p K S.ρ (b + (9 * c + 2))).comap 𝒯
   refine (?_ : relationIdealSpan p K S.ρ b ≤ _) hA
@@ -390,19 +390,19 @@ theorem reduction_from_reflection_properties : ReductionFromReflectionProperties
           ev_series_rename_inl_coeff S K facts _ hj]
         simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_C, Polynomial.map_one, Polynomial.map_X]
         ring)]
-    have hTelescope := sum_coeff_sub_X_mul (ev K _ (S.seriesSubstitution K) (S.shift K B)) (p - 1)
-    rw [Nat.sub_add_cancel hp1] at hTelescope
+    have hCoeffEv := sum_coeff_sub_X_mul (ev K _ (S.seriesSubstitution K) (S.shift K B)) (p - 1)
+    rw [Nat.sub_add_cancel hp1] at hCoeffEv
     simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_C, Polynomial.map_one, Polynomial.map_X,
       mul_assoc, sub_mul, one_mul, Polynomial.coeff_C_mul, clear_C_mul]
-    rw [← Finset.mul_sum, ← map_sum (clear _ _), hTelescope]
+    rw [← Finset.mul_sum, ← map_sum (clear _ _), hCoeffEv]
     have h1 := Submodule.mul_mem_mul h0 (shift_coeff_degree_and_clear_mem S K facts weight hB (Nat.sub_lt hp1 one_pos)).2
     rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hp1] at h1
-    refine mul_le_mul' hDataZ (weight_at_most_mono22 ?_) h1
+    refine mul_le_mul' hDivEq (weight_at_most_mono22 ?_) h1
     push_cast
     linarith
   · have h1 : (wittEvalPoly p K (S.ρ i)).coeff 1 ∈
         relationSpace p K 2 (b + (9 * c + 2)) fun i => wittEvalPoly p K (S.ρ i) :=
-      hMeasureZero (w := coordWeight (dep := fun _ : κ => 2) p ⟨(i, 1), hj⟩) (div_self (pow_pos hp 2).ne')
+      hMapOne (w := coordWeight (dep := fun _ : κ => 2) p ⟨(i, 1), hj⟩) (div_self (pow_pos hp 2).ne')
         ⟨X ⟨(i, 1), hj⟩, coord_variable_mem_exactWeight _, aeval_X _ _⟩
     rw [reflection_mul_eq_sum_clear S K facts weight h₀ hG.2 hB hrel
       (γ := Polynomial.C ((wittEvalPoly p K (S.ρ i)).coeff 1) + Polynomial.C ((wittEvalPoly p K (S.ρ i)).coeff 0 ^ p) *
@@ -427,7 +427,7 @@ theorem reduction_from_reflection_properties : ReductionFromReflectionProperties
     · rw [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_map, eq_intCast, mul_comm (_ ^ p),
         ← zsmul_eq_mul,
         Polynomial.coeff_C]
-      refine add_mem ?_ (zsmul_mem (hDataZ (Submodule.pow_mem_pow _ h0 p)) _)
+      refine add_mem ?_ (zsmul_mem (hDivEq (Submodule.pow_mem_pow _ h0 p)) _)
       split_ifs
       exacts [h1, zero_mem _]
     · refine ((mul_le_mul' (zeroCoeffSpan_pow_le_weightAtMost S K facts _) le_rfl).trans (weight_at_most_mul_le9.trans (weight_at_most_mono22 ?_)))

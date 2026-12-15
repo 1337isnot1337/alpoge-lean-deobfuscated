@@ -45,19 +45,19 @@ theorem minimal_natDegree_le_of_scaled_root {K : Type} [Field K] {r : ℕ} (u : 
     (hM : ∀ q : Polynomial (MvPolynomial (Fin r) ℤ), q.eval₂ (aeval u).toRingHom θ = 0 ↔ M ∣ q)
     (P : Polynomial (MvPolynomial (Fin r) ℤ)) (hP : P.Monic) (N : ℕ) (hN : N ≠ 0)
     (hEvalZero27 : P.eval₂ (aeval u).toRingHom ((N : K) * θ) = 0) : M.natDegree ≤ P.natDegree := by
-  have hLin2 : (Polynomial.C (N : MvPolynomial (Fin r) ℤ) * Polynomial.X).natDegree = 1 :=
+  have hDegOne : (Polynomial.C (N : MvPolynomial (Fin r) ℤ) * Polynomial.X).natDegree = 1 :=
     Polynomial.natDegree_C_mul_X _ (by exact_mod_cast hN)
   have hQ : P.comp (Polynomial.C (N : MvPolynomial (Fin r) ℤ) * Polynomial.X) ≠ 0 := by
     intro h0
     have h1 := congrArg Polynomial.leadingCoeff h0
-    rw [Polynomial.leadingCoeff_comp (by rw [hLin2]; exact one_ne_zero), hP.leadingCoeff, one_mul,
+    rw [Polynomial.leadingCoeff_comp (by rw [hDegOne]; exact one_ne_zero), hP.leadingCoeff, one_mul,
       Polynomial.leadingCoeff_zero, Polynomial.leadingCoeff_C_mul_X] at h1
     exact pow_ne_zero _ (by exact_mod_cast hN) h1
   have hdvd : M ∣ P.comp (Polynomial.C (N : MvPolynomial (Fin r) ℤ) * Polynomial.X) := by
     rw [← hM, Polynomial.eval₂_comp]
     simpa using hEvalZero27
   have := Polynomial.natDegree_le_of_dvd hdvd hQ
-  rwa [Polynomial.natDegree_comp, hLin2, mul_one] at this
+  rwa [Polynomial.natDegree_comp, hDegOne, mul_one] at this
 
 theorem pow_natDegree_eq_neg_lower_sum {K : Type} [Field K] {r : ℕ} (u : Fin r → K)
     (M : Polynomial (MvPolynomial (Fin r) ℤ)) (hM : M.Monic) (θ : K)
@@ -93,7 +93,7 @@ theorem mem_span_powers_of_mem_adjoin_scaled {K : Type} [Field K] [CharZero K] {
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp]
     exact hMRoot
   have hint : IsIntegral (gen u) θ := ⟨M.map (aevalToGen2 u), hM.map _, hThetaRoot⟩
-  have hdeg : (M.map (aevalToGen2 u)).natDegree = M.natDegree := hM.natDegree_map _
+  have hDegMap : (M.map (aevalToGen2 u)).natDegree = M.natDegree := hM.natDegree_map _
   have hne1 : M.map (aevalToGen2 u) ≠ 1 := by
     intro h1
     rw [h1, map_one] at hThetaRoot
@@ -101,9 +101,9 @@ theorem mem_span_powers_of_mem_adjoin_scaled {K : Type} [Field K] [CharZero K] {
   have hle : IntermediateField.adjoin (gen u) {ϑ} ≤ IntermediateField.adjoin (gen u) {θ} := by
     rw [IntermediateField.adjoin_simple_le_iff]
     have hN' : (N : K) ≠ 0 := by exact_mod_cast hN
-    have hComparisonStep : ϑ = (N : K)⁻¹ * θ := by
+    have hTheta : ϑ = (N : K)⁻¹ * θ := by
       rw [hθ, inv_mul_cancel_left₀ hN']
-    rw [hComparisonStep]
+    rw [hTheta]
     exact mul_mem (inv_mem (natCast_mem _ N)) (IntermediateField.mem_adjoin_simple_self _ θ)
   have hx' : x ∈ Algebra.adjoin (gen u) {θ} := by
     rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic]
@@ -115,7 +115,7 @@ theorem mem_span_powers_of_mem_adjoin_scaled {K : Type} [Field K] [CharZero K] {
       sub_zero]
   change Polynomial.aeval θ g ∈ _
   rw [hg, Polynomial.aeval_eq_sum_range' (n := M.natDegree)
-    (by rw [← hdeg]; exact Polynomial.natDegree_modByMonic_lt _ (hM.map _) hne1), Finset.sum_range]
+    (by rw [← hDegMap]; exact Polynomial.natDegree_modByMonic_lt _ (hM.map _) hne1), Finset.sum_range]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
 theorem coeffs_eq_zero_of_power_combination_zero {K : Type} [Field K] {r : ℕ} (u : Fin r → K)
@@ -132,7 +132,7 @@ theorem coeffs_eq_zero_of_power_combination_zero {K : Type} [Field K] {r : ℕ} 
     ring
   let R : Polynomial (MvPolynomial (Fin r) ℤ) :=
     ∑ j : Fin M.natDegree, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ)
-  have hAlgebraAux : R.eval₂ (aeval u).toRingHom θ = 0 := by
+  have hEval : R.eval₂ (aeval u).toRingHom θ = 0 := by
     simp only [R, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
       Polynomial.eval₂_X_pow, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, hc]
     have hfac : ∑ j : Fin M.natDegree, e j * (∏ i, aeval u (q i)) * θ ^ (j : ℕ) =
@@ -140,15 +140,15 @@ theorem coeffs_eq_zero_of_power_combination_zero {K : Type} [Field K] {r : ℕ} 
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by ring
     rw [hfac, hsum, mul_zero]
-  have hRBound : R = 0 := by
+  have hRZero : R = 0 := by
     by_contra h0
-    have h1 := Polynomial.degree_le_of_dvd ((hM R).1 hAlgebraAux) h0
+    have h1 := Polynomial.degree_le_of_dvd ((hM R).1 hEval) h0
     have h2 := Polynomial.degree_sum_fin_lt c
     rw [Polynomial.degree_eq_natDegree hMonic56.ne_zero] at h1
     exact lt_irrefl _ (h1.trans_lt h2)
   intro j
   have hcj : c j = 0 := by
-    have h := congrArg (fun R => Polynomial.coeff R (j : ℕ)) hRBound
+    have h := congrArg (fun R => Polynomial.coeff R (j : ℕ)) hRZero
     simpa [R, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using h
   have h := hc j
   rw [hcj, map_zero] at h

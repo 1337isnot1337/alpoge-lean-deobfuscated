@@ -37,12 +37,12 @@ private theorem coeff_eval_scaled2 {σ R : Type} [Finite σ] [CommRing R] [Algeb
     have hX (i : σ) (e : ℕ) :
         (s • X i : MvPolynomial σ R) ^ e = C (algebraMap k R s) ^ e * X i ^ e := by
       rw [← algebraMap_smul R s (X i : MvPolynomial σ R), smul_eq_C_mul, mul_pow]
-    have hIndexJ : (J.prod fun i e => (s • X i : MvPolynomial σ R) ^ e) =
+    have hProdSmul : (J.prod fun i e => (s • X i : MvPolynomial σ R) ^ e) =
         monomial J (algebraMap k R (s ^ J.degree)) := by
       simp only [hX, Finsupp.prod_mul, monomial_eq, map_pow]
       congr 1
       rw [Finsupp.prod_pow, Finset.prod_pow_eq_pow_sum, Finsupp.degree_eq_sum]
-    rw [eval₂_monomial, hIndexJ, RingHom.comp_apply, C_mul_monomial, coeff_monomial, coeff_monomial]
+    rw [eval₂_monomial, hProdSmul, RingHom.comp_apply, C_mul_monomial, coeff_monomial, coeff_monomial]
     split_ifs with h
     · rw [h, Algebra.smul_def, mul_comm]
     · rw [map_zero, smul_zero]
@@ -70,9 +70,9 @@ private theorem LiftingAtlas.scaling_one_act_eq {𝒮 : ProductCompatibility k} 
 private theorem totalDegree_le_dim (hDegreeInput11 : DetDegreeBound) {p : ℕ} {𝒮 : ProductCompatibility k}
     {𝒜 : LiftingAtlas 𝒮} {P : 𝒮.FunctionDualIndex → 𝒮.Frame → MvPolynomial 𝒮.Coord 𝒮.Red}
     (hP : 𝒜.isAtlasPolynomialFamily p P) (l : 𝒮.FunctionDualIndex) (f : 𝒮.Frame) : (P l f).totalDegree ≤ 𝒮.dim := by
-  obtain ⟨-, hDeltaMem2, ϖ, -, -, hPolyBound4⟩ := hP.1
+  obtain ⟨-, hRed, ϖ, -, -, hUnif⟩ := hP.1
   rw [← totalDegree_map_of_injective (φ := (𝒜.gen.coord : 𝒮.Red →+* 𝒜.Gen)) 𝒜.inj_map,
-    show map _ (P l f) = _ from hPolyBound4 l f, DifferentialReductionData.FormData.polynomial, DifferentialReductionData.FormData.formDeterminant]
+    show map _ (P l f) = _ from hUnif l f, DifferentialReductionData.FormData.polynomial, DifferentialReductionData.FormData.formDeterminant]
   refine hDegreeInput11 _ _ _ _ _ (fun i a => ?_) fun i b => ?_
   · simp only [Matrix.of_apply, Sum.elim_inl, Pi.add_apply, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, DifferentialReductionData.FormData.evalForm2]

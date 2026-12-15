@@ -66,7 +66,7 @@ private lemma lift_iterate_pow_ninety_nine_succ (hG : Good G) (i : ℕ) : Lift G
   ⟨is_growth_function_iterate_of_pos hG (Nat.one_le_pow _ _ (by norm_num)), fun b => by rw [← Function.iterate_mul, pow_succ]⟩
 
 theorem assemble_size_bounds_of_three_lifts : SizeEstimatesOfThreeJumps := by
-  intro arithmetic independence count dependent indep2 aeval_eval_eq_zero solve2 cramer rank5 quot span simple deriv norm
+  intro hBase hAux count dependent indep2 aeval_eval_eq_zero solve2 cramer rank5 quot span simple deriv norm
     card4 base_homogeneous_lift_extraction etale reduceSubspacePreservingImage exists_bounded_monic_relation integral primal G G' hIndexJ
   obtain ⟨hG, hTop⟩ := hIndexJ
   have hJ1 := is_growth_function_jump hG
@@ -83,34 +83,34 @@ theorem assemble_size_bounds_of_three_lifts : SizeEstimatesOfThreeJumps := by
   have hLift99 : IteratedLift 1 G^[99 ^ 1] G' :=
     ⟨is_growth_function_iterate_of_pos hG (by norm_num), fun b => (jump_le_of_pointwise_le hJ1 (iterate_pow_ninety_nine_le_jump hG (by norm_num)) b).trans
       ((growth_le_jump hJ2 b).trans (hTop b))⟩
-  have hBaseG0 := arithmetic _ _ (hGLift 0)
+  have hBaseG0 := hBase _ _ (hGLift 0)
   have hCountG0 := count _ _ (hGLift 0)
   have hDepG1 := dependent _ _ (hGLift 1) hBaseG0 hCountG0
-  have hBaseG2 := arithmetic _ _ (hGLift 2)
+  have hBaseG2 := hBase _ _ (hGLift 2)
   have hIndepG2 := indep2 _ _ (hGLift 2) hDepG1
   have hSections4 : ∀ i, QuotientClosure (jump2 (jump2 G))^[99 ^ i] := fun i =>
-    independence _ _ (hIterLift 1 (by norm_num) i) hBaseG0
+    hAux _ _ (hIterLift 1 (by norm_num) i) hBaseG0
   have hFinalG3 := reduceSubspacePreservingImage _ _ (hIterLift 3 (by norm_num) 5) hBaseG2 hIndepG2
-  have hBaseJ0 := arithmetic _ _ (hJLift 0)
-  have hBaseJ1 := arithmetic _ _ (hJLift 1)
-  have hShiftCount := count _ _ (hJLift 1)
+  have hBaseJ0 := hBase _ _ (hJLift 0)
+  have hBaseJ1 := hBase _ _ (hJLift 1)
+  have hCount := count _ _ (hJLift 1)
   have hAuxJ1 := aeval_eval_eq_zero _ _ (hJLift 1)
   have hCramerJ1 := cramer _ _ (hJLift 1) hBaseJ0 (hSections4 1)
-  have hBaseJ2 := arithmetic _ _ (hJLift 2)
+  have hBaseJ2 := hBase _ _ (hJLift 2)
   have hCountJ2 := count _ _ (hJLift 2)
   have hAuxJ2 := aeval_eval_eq_zero _ _ (hJLift 2)
-  have hDepJ2 := dependent _ _ (hJLift 2) hBaseJ1 hShiftCount
+  have hDepJ2 := dependent _ _ (hJLift 2) hBaseJ1 hCount
   have hSolveJ2 := solve2 _ _ (hJLift 2) hAuxJ1
   have hCramerJ2 := cramer _ _ (hJLift 2) hBaseJ1 (hSections4 2)
   have hRankJ2 := rank5 _ _ (hJLift 2) hBaseJ1 hCramerJ1
-  have hBaseJ3 := arithmetic _ _ (hJLift 3)
+  have hBaseJ3 := hBase _ _ (hJLift 3)
   have hCountJ3 := count _ _ (hJLift 3)
   have hDepJ3 := dependent _ _ (hJLift 3) hBaseJ2 hCountJ2
   have hSolveJ3 := solve2 _ _ (hJLift 3) hAuxJ2
   have hCramerJ3 := cramer _ _ (hJLift 3) hBaseJ2 (hSections4 3)
   have hRankJ3 := rank5 _ _ (hJLift 3) hBaseJ2 hCramerJ2
   have hQuotJ3 := quot _ _ (hJLift 3) (hSections4 3) hDepJ2 hSolveJ2 hRankJ2
-  have hBaseJ4 := arithmetic _ _ (hJLift 4)
+  have hBaseJ4 := hBase _ _ (hJLift 4)
   have hCountJ4 := count _ _ (hJLift 4)
   have hSimpleJ4 := simple _ _ (hJLift 4)
   have hDepJ4 := dependent _ _ (hJLift 4) hBaseJ3 hCountJ3
@@ -122,7 +122,7 @@ theorem assemble_size_bounds_of_three_lifts : SizeEstimatesOfThreeJumps := by
   have hCardJ4 := card4 _ _ (hJLift 4) hCountJ3
   have hSpanJ4 := span _ _ (hJLift 4) hBaseJ3 (hSections4 4) hDepJ3 hCramerJ3 hRankJ3 hQuotJ3
   have top := liftDigit2 5 (by norm_num)
-  exact ⟨arithmetic _ _ top, independence _ _ hLift99 hBaseG0, dependent _ _ top hBaseJ4 hCountJ4,
+  exact ⟨hBase _ _ top, hAux _ _ hLift99 hBaseG0, dependent _ _ top hBaseJ4 hCountJ4,
     indep2 _ _ top hDepJ4, quot _ _ top (hSections4 5) hDepJ4 hSolveJ4 hRankJ4,
     span _ _ top hBaseJ4 (hSections4 5) hDepJ4 hCramerJ4 hRankJ4 hQuotJ4, simple _ _ top,
     deriv _ _ top hBaseJ4 (hSections4 5) hSimpleJ4, norm _ _ top (hSections4 5),

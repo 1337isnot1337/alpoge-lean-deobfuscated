@@ -37,7 +37,7 @@ theorem valuation_shifted_coeff_mul_pow_le {K : Type*} [Field K] (v : Valuation 
     (P : MvPolynomial (Fin 2) K) (x₀ a : K) (w M : ℕ) (hw : 0 < w) (r : ℝ≥0) (hr1 : r ≤ 1)
     (hint : ∀ m, v ((MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C x₀) P).coeff m)
       ≤ 1)
-    (hLow4 : ∀ m, (MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C x₀) P).coeff m ≠ 0 →
+    (hCoeff29 : ∀ m, (MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C x₀) P).coeff m ≠ 0 →
       M ≤ w * m 0 + w * m 1)
     (ha : v (a - x₀) ≤ r) (n : ℕ) :
     v (((MvPolynomial.eval₂Hom (Polynomial.C.comp (RingHom.id K))
@@ -45,10 +45,10 @@ theorem valuation_shifted_coeff_mul_pow_le {K : Type*} [Field K] (v : Valuation 
       r ^ ((M : ℝ) / w) := by
   rw [specialize_comp_add_eq_translate, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq', Polynomial.finsetSum_coeff]
   set Q := MvPolynomial.aeval (fun k => MvPolynomial.X k + MvPolynomial.C x₀) P with hQ
-  have hPointwise : ∀ m ∈ Q.support, v ((Polynomial.C (Q.coeff m) * ∏ i, (![Polynomial.C (a - x₀),
+  have hTermValBound : ∀ m ∈ Q.support, v ((Polynomial.C (Q.coeff m) * ∏ i, (![Polynomial.C (a - x₀),
       Polynomial.X] i) ^ m i).coeff n) * r ^ n ≤ r ^ ((M : ℝ) / w) := by
     intro m hm
-    have hM := hLow4 m (MvPolynomial.mem_support_iff.mp hm)
+    have hM := hCoeff29 m (MvPolynomial.mem_support_iff.mp hm)
     rw [Fin.prod_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ← Polynomial.C_pow,
       ← mul_assoc, ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow]
@@ -68,6 +68,6 @@ theorem valuation_shifted_coeff_mul_pow_le {K : Type*} [Field K] (v : Valuation 
   · rw [← le_div_iff₀ (pos_iff_ne_zero.mpr hr)]
     refine Valuation.map_sum_le v fun m hm => ?_
     rw [le_div_iff₀ (pos_iff_ne_zero.mpr hr)]
-    exact hPointwise m hm
+    exact hTermValBound m hm
 
 end ArithmeticResults.DegreeTheory

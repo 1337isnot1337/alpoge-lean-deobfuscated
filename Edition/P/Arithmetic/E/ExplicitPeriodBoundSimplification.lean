@@ -9,8 +9,7 @@ import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
-    ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
 
 namespace ExplicitPeriodBounds
 
@@ -59,30 +58,30 @@ theorem error_term_le_scaled_bound {m g B S C l E d : ℕ} {L ℓ : ℝ} (hm : m
     (m : ℝ) * (B * (d * (1 + Real.log d) ^ B + L) + d) / d + (4 * g + 2) * ℓ + 1 ≤
       E * (L / d + (1 + Real.log d) ^ E) := by
   have hc : 1 ≤ 1 + Real.log d := le_add_of_nonneg_right (Real.log_natCast_nonneg d)
-  have hBE : B ≤ E := (Nat.le_mul_of_pos_left B (Nat.mul_pos (by omega) (by omega))).trans hE
+  have hBLeE : B ≤ E := (Nat.le_mul_of_pos_left B (Nat.mul_pos (by omega) (by omega))).trans hE
   have hdPos : (0 : ℝ) < d := by exact_mod_cast hd
-  have hYX : (1 + Real.log d) ^ B ≤ (1 + Real.log d) ^ E := pow_le_pow_right₀ hc hBE
-  have hYBound : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ hc
+  have hYX : (1 + Real.log d) ^ B ≤ (1 + Real.log d) ^ E := pow_le_pow_right₀ hc hBLeE
+  have hOneLeY11 : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ hc
   have hX1 : 1 ≤ (1 + Real.log d) ^ E := one_le_pow₀ hc
-  generalize (1 + Real.log d) ^ B = Y at hYX hYBound
+  generalize (1 + Real.log d) ^ B = Y at hYX hOneLeY11
   generalize (1 + Real.log d) ^ E = X at hYX hX1
   have e1 : (m : ℝ) * (B * (d * Y + L) + d) / d = m * B * Y + m * B * (L / d) + m := by
     field_simp
   rw [e1]
-  have hKey5 : ((g * B + g + (4 * g + 2) * (l + 1) + 1 : ℕ) : ℝ) ≤ E := by exact_mod_cast (budget_linear_le_product hB hS).trans hE
-  have hBLe3 : ((m * B : ℕ) : ℝ) ≤ E := by exact_mod_cast mul_le_of_product_le hm hB hS hE
-  push_cast at hKey5 hBLe3
+  have hBudgetLe4 : ((g * B + g + (4 * g + 2) * (l + 1) + 1 : ℕ) : ℝ) ≤ E := by exact_mod_cast (budget_linear_le_product hB hS).trans hE
+  have hMBLeE : ((m * B : ℕ) : ℝ) ≤ E := by exact_mod_cast mul_le_of_product_le hm hB hS hE
+  push_cast at hBudgetLe4 hMBLeE
   have hm' : (m : ℝ) ≤ g := by exact_mod_cast hm
-  have hLocal : 0 ≤ L / d := div_nonneg hL hdPos.le
+  have hLdNonneg3 : 0 ≤ L / d := div_nonneg hL hdPos.le
   have a1 : (m : ℝ) * B * Y ≤ g * B * X := by gcongr
-  have a2 : (m : ℝ) * B * (L / d) ≤ E * (L / d) := mul_le_mul_of_nonneg_right hBLe3 hLocal
+  have a2 : (m : ℝ) * B * (L / d) ≤ E * (L / d) := mul_le_mul_of_nonneg_right hMBLeE hLdNonneg3
   have hK : (0 : ℝ) ≤ g + (4 * g + 2) * (l + 1) + 1 := by positivity
   have a3 : (m : ℝ) + (4 * g + 2) * ℓ + 1 ≤ (g + (4 * g + 2) * (l + 1) + 1) * X := by
     have : (4 * (g : ℝ) + 2) * ℓ ≤ (4 * g + 2) * (l + 1) := mul_le_mul_of_nonneg_left hℓ (by positivity)
     exact (by linarith : (m : ℝ) + (4 * g + 2) * ℓ + 1 ≤ g + (4 * g + 2) * (l + 1) + 1).trans
       (le_mul_of_one_le_right hK hX1)
-  have hMulLeftLe : ((g : ℝ) * B + g + (4 * g + 2) * (l + 1) + 1) * X ≤ E * X :=
-    mul_le_mul_of_nonneg_right hKey5 (by linarith)
+  have hMulLe76 : ((g : ℝ) * B + g + (4 * g + 2) * (l + 1) + 1) * X ≤ E * X :=
+    mul_le_mul_of_nonneg_right hBudgetLe4 (by linarith)
   nlinarith
 
 theorem scaled_error_le_bound {B S C l E d : ℕ} {L ℓ : ℝ} (hB : 1 ≤ B) (hS : 1 ≤ S) (hC : 1 ≤ C) (hE : S * (C + l + 3) * B ≤ E)
@@ -93,25 +92,25 @@ theorem scaled_error_le_bound {B S C l E d : ℕ} {L ℓ : ℝ} (hB : 1 ≤ B) (
   have h2 : S * (B + l + 3) ≤ E := by
     have : B + l + 3 ≤ (C + l + 3) * B := by nlinarith
     exact le_trans (by nlinarith [Nat.mul_le_mul_left S this]) hE
-  have hBE : B ≤ E := le_trans (Nat.le_mul_of_pos_left B hS) h1
+  have hBLeE : B ≤ E := le_trans (Nat.le_mul_of_pos_left B hS) h1
   have hdPos : (0 : ℝ) < d := by exact_mod_cast hd
-  have hYX : (1 + Real.log d) ^ B ≤ (1 + Real.log d) ^ E := pow_le_pow_right₀ hc hBE
-  have hYBound : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ hc
+  have hYX : (1 + Real.log d) ^ B ≤ (1 + Real.log d) ^ E := pow_le_pow_right₀ hc hBLeE
+  have hOneLeY11 : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ hc
   have hX1 : 1 ≤ (1 + Real.log d) ^ E := one_le_pow₀ hc
-  generalize (1 + Real.log d) ^ B = Y at hYX hYBound
+  generalize (1 + Real.log d) ^ B = Y at hYX hOneLeY11
   generalize (1 + Real.log d) ^ E = X at hYX hX1
   have e1 : ((B : ℝ) * (d * Y + L) + d) / d = B * Y + B * (L / d) + 1 := by
     field_simp
   rw [e1]
-  have hFirst : (S : ℝ) * B ≤ E := by exact_mod_cast h1
+  have hSBLeE : (S : ℝ) * B ≤ E := by exact_mod_cast h1
   have h2' : (S : ℝ) * (B + l + 3) ≤ E := by exact_mod_cast h2
   have hS0 : (0 : ℝ) ≤ S := Nat.cast_nonneg S
-  have hLocal : 0 ≤ L / d := div_nonneg hL hdPos.le
+  have hLdNonneg3 : 0 ≤ L / d := div_nonneg hL hdPos.le
   have a1 : (S : ℝ) * B * Y ≤ S * B * X := by gcongr
-  have a2 : (S : ℝ) * B * (L / d) ≤ E * (L / d) := mul_le_mul_of_nonneg_right hFirst hLocal
+  have a2 : (S : ℝ) * B * (L / d) ≤ E * (L / d) := mul_le_mul_of_nonneg_right hSBLeE hLdNonneg3
   have a3 : (S : ℝ) * (ℓ + 2) ≤ S * (l + 3) * X :=
     (mul_le_mul_of_nonneg_left (by linarith) hS0).trans (le_mul_of_one_le_right (by positivity) hX1)
-  have hMulLeftLe : (S : ℝ) * (B + l + 3) * X ≤ E * X := mul_le_mul_of_nonneg_right h2' (by linarith)
+  have hMulLe76 : (S : ℝ) * (B + l + 3) * X ≤ E * X := mul_le_mul_of_nonneg_right h2' (by linarith)
   nlinarith
 
 theorem scaled_sum_le_mul_div_add_error {m g T S C l E d : ℕ} {L ℓ : ℝ} (hm : m ≤ g) (hT : 1 ≤ T) (hS : 4 * g + 2 ≤ S)
@@ -122,9 +121,9 @@ theorem scaled_sum_le_mul_div_add_error {m g T S C l E d : ℕ} {L ℓ : ℝ} (h
   have h1 : (m : ℝ) * T / d ≤ m * T := div_le_self (by positivity) (by exact_mod_cast hd)
   have hm' : (m : ℝ) ≤ g := by exact_mod_cast hm
   have h2 : (m : ℝ) * T ≤ g * T := mul_le_mul_of_nonneg_right hm' (Nat.cast_nonneg T)
-  have hKey5 : ((g * T + g + (4 * g + 2) * (l + 1) + 1 : ℕ) : ℝ) ≤ E := by
+  have hBudgetLe4 : ((g * T + g + (4 * g + 2) * (l + 1) + 1 : ℕ) : ℝ) ≤ E := by
     exact_mod_cast (budget_linear_le_product (C := C) hT hS).trans hE
-  push_cast at hKey5
+  push_cast at hBudgetLe4
   have h3 : (4 * (g : ℝ) + 2) * ℓ ≤ (4 * g + 2) * (l + 1) := mul_le_mul_of_nonneg_left hℓ (by positivity)
   have : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   nlinarith
@@ -147,31 +146,26 @@ theorem periodBounds_simplify (hB : ∀ g, 1 ≤ B g) (hS : ∀ g, 4 * g + 2 ≤
   intro g P T m k r f p q hF hD hP hq F _ _ y hy
   refine (h g P T m k r f p q hF hD hP hq F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono
     (add_le_of_product_le (hB g) (by have := hS g; omega) (hE g))) fun hH => hH.trans (add_le_add le_rfl ?_)
-  exact error_term_le_scaled_bound (by have := hF.2.1; omega) (hB g) (hS g) (hE g) Module.finrank_pos
-      (LangVojtaReduction.log_abs_discr_nonneg35 F)
+  exact error_term_le_scaled_bound (by have := hF.2.1; omega) (hB g) (hS g) (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F)
     (Real.log_natCast_nonneg _) (log_le_natLog_add_one _)
 
-theorem lang_bound_of_dominating_bound {Q : ℕ → ∀ (P : Pair) (_ : ℕ), (Fin (P.n + 1) → P.K) → Prop} (hB : ∀ g,
-    1 ≤ B g) (hC : ∀ g, 1 ≤ C g)
+theorem lang_bound_of_dominating_bound {Q : ℕ → ∀ (P : Pair) (_ : ℕ), (Fin (P.n + 1) → P.K) → Prop} (hB : ∀ g, 1 ≤ B g) (hC : ∀ g, 1 ≤ C g)
     (hS : ∀ g, 4 * g + 2 ≤ S g) (hE : ∀ g, S g * (C g + Nat.log 2 (N g) + 3) * B g ≤ E g)
     (h : LangBound2 Q S (fun g _ => B g + C g) fun g d L =>
       S g * ((B g * (d * (1 + Real.log d) ^ B g + L) + d) / d + Real.log (N g) + 1)) :
     LangBound2 Q E (fun g _ => E g) fun g d L => logPowerErrorBound (E g) d L := by
   intro g P T m f hF hQ hI F _ _ y hy
   have hS₁ : 1 ≤ S g := by have := hS g; omega
-  refine (h g P T m f hF hQ hI F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono
-      (add_le_of_product_le (hB g) hS₁ (hE g)))
+  refine (h g P T m f hF hQ hI F y hy).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (add_le_of_product_le (hB g) hS₁ (hE g)))
     fun hH => hH.trans (add_le_add ?_ ?_)
   · exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (le_of_product_le (hB g) (hE g))) (LangVojtaReduction.truncCount_nonneg P y)
   · exact scaled_error_le_bound (hB g) hS₁ (hC g) (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F)
       (log_le_natLog_add_one _)
 
-theorem projectiveBound_mono_constant (hE : ∀ g, E g ≤ E' g) (h : ProjectiveHeightBound3 (fun g _ =>
-    E g) fun g d L => logPowerErrorBound (E g) d L) :
+theorem projectiveBound_mono_constant (hE : ∀ g, E g ≤ E' g) (h : ProjectiveHeightBound3 (fun g _ => E g) fun g d L => logPowerErrorBound (E g) d L) :
     ProjectiveHeightBound3 (fun g _ => E' g) fun g d L => logPowerErrorBound (E' g) d L := by
-  intro g k _ _ θ V b hb n m T f w t h1 h2 h3 h4 h5 h6 F _ _ _ x hx hxb
-  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 h6 F x hx hxb).imp
-      (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (hE g))
+  intro g k _ _ θ V b hb n m T f w t h1 h2 h3 h4 h5 hCond F _ _ _ x hx hxb
+  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 hCond F x hx hxb).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (hE g))
     fun hH => hH.trans (errorBound_mono (hE g) Module.finrank_pos (LangVojtaReduction.log_abs_discr_nonneg35 F))
 
 theorem sharp_inequalities_and_all_degrees {T : ℕ → ℕ → ℕ} (hT : ∀ g d, 1 ≤ T g d) (hS : ∀ g, 4 * g + 2 ≤ S g)
@@ -192,11 +186,9 @@ theorem explicit_period_bounds : EffectiveTranscendence.ExplicitPeriodBounds := 
   have hC : ∀ L, 1 ≤ size L := fun L => by unfold size; exact Nat.one_le_two_pow
   unfold MainPeriodBound MainLangBound MainProjectiveBound
   dsimp only
-  exact ⟨periodBounds_simplify (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g =>
-      specializationTransferCost g) hB
+  exact ⟨periodBounds_simplify (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g) hB
       (fun g => (hT g 0).2.2.1) fun g => (hT g 0).1,
-    lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N :=
-        fun g => specializationTransferCost g) hB
+    lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g) hB
       (fun _ => hC _) (fun g => (hT g 0).2.2.1) fun g => (hT g 0).1,
     projectiveBound_mono_constant (E := fun g => mainExponent ((g + 2) ^ 2)) fun g => (hT g 0).2.2.2⟩
 

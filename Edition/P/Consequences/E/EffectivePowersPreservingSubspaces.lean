@@ -25,15 +25,15 @@ variable {E : Type} [Field E]
 
 theorem rootMultiplicity_comp_pow_le [CharZero E] {h : E[X]} (hh : h ≠ 0) {i : ℕ} (hi : i ≠ 0) {x : E}
     (hx : x ≠ 0) : rootMultiplicity x (h.comp (X ^ i)) ≤ rootMultiplicity (x ^ i) h := by
-  obtain ⟨r, hr, hNotDvd2⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd h hh (x ^ i)
+  obtain ⟨r, hr, hNotDvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd h hh (x ^ i)
   set a := rootMultiplicity (x ^ i) h
-  have hRoot5 : ¬ (r.comp (X ^ i)).IsRoot x := by
+  have hNotRoot3 : ¬ (r.comp (X ^ i)).IsRoot x := by
     rw [IsRoot, eval_comp, eval_pow, eval_X]
-    exact fun h0 => hNotDvd2 (dvd_iff_isRoot.2 h0)
+    exact fun h0 => hNotDvd (dvd_iff_isRoot.2 h0)
   have hp0 : (X ^ i - C (x ^ i) : E[X]) ≠ 0 := X_pow_sub_C_ne_zero (Nat.pos_of_ne_zero hi) _
   have hsep : Separable (X ^ i - C (x ^ i) : E[X]) :=
     separable_X_pow_sub_C _ (by exact_mod_cast hi) (pow_ne_zero _ hx)
-  have hr0 : r.comp (X ^ i) ≠ 0 := fun h0 => hRoot5 (by rw [h0]; simp)
+  have hr0 : r.comp (X ^ i) ≠ 0 := fun h0 => hNotRoot3 (by rw [h0]; simp)
   have hcomp : h.comp (X ^ i) = (X ^ i - C (x ^ i)) ^ a * r.comp (X ^ i) := by
     conv_lhs => rw [hr]
     rw [mul_comp, pow_comp, sub_comp, X_comp, C_comp]
@@ -45,7 +45,7 @@ theorem rootMultiplicity_comp_pow_le [CharZero E] {h : E[X]} (hh : h ≠ 0) {i :
       rw [pow_succ, rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hp0) hp0)]
       have := rootMultiplicity_le_one_of_separable hsep x
       omega
-  rw [hcomp, rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hp0) hr0), rootMultiplicity_eq_zero hRoot5, add_zero]
+  rw [hcomp, rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ hp0) hr0), rootMultiplicity_eq_zero hNotRoot3, add_zero]
   exact key a
 
 theorem exists_inverse_pow_mod_monic [IsAlgClosed E] [CharZero E] {m : E[X]} (hm : m.Monic) {i : ℕ}
@@ -69,7 +69,7 @@ theorem exists_inverse_pow_mod_monic [IsAlgClosed E] [CharZero E] {m : E[X]} (hm
     · have := congrArg natDegree h2
       rw [natDegree_X_pow, natDegree_C] at this
       exact hi this
-  have hdeg : m.natDegree ≤ h.natDegree := by
+  have hNatDegreeLe : m.natDegree ≤ h.natDegree := by
     rw [← IsAlgClosed.card_roots_eq_natDegree, ← Multiset.card_map (· ^ i)]
     refine le_trans (Multiset.card_le_card ?_) (card_roots' h)
     rw [Multiset.le_iff_count]
@@ -86,14 +86,14 @@ theorem exists_inverse_pow_mod_monic [IsAlgClosed E] [CharZero E] {m : E[X]} (hm
         obtain ⟨x, hx, hx'⟩ := Multiset.mem_map.1 hmem
         exact hν ⟨x, hx, hx'⟩
   have htop : Algebra.adjoin E {y} = ⊤ := by
-    let powerBasis2 := Algebra.adjoin.powerBasis hy
+    let powerBasis3 := Algebra.adjoin.powerBasis hy
     apply Subalgebra.toSubmodule_injective
     apply Submodule.eq_top_of_finrank_eq
     refine le_antisymm (Submodule.finrank_le _) ?_
-    have e1 : Module.finrank E (Algebra.adjoin E {y}) = h.natDegree := powerBasis2.finrank
+    have e1 : Module.finrank E (Algebra.adjoin E {y}) = h.natDegree := powerBasis3.finrank
     have e2 : Module.finrank E (AdjoinRoot m) = m.natDegree := pb.finrank
     rw [Subalgebra.finrank_toSubmodule, e1, e2]
-    exact hdeg
+    exact hNatDegreeLe
   have hr : AdjoinRoot.root m ∈ Algebra.adjoin E {y} := htop ▸ Algebra.mem_top
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hr
   obtain ⟨p, hp⟩ := hr
@@ -149,13 +149,13 @@ theorem rational_matrix_root_degree_bound [CharZero E] {A : Matrix n n ℚ} {x :
     (hx : x ∈ (minpoly E (A.map (algebraMap ℚ E))).roots) :
     IsIntegral ℚ x ∧ (minpoly ℚ x).natDegree ≤ Fintype.card n := by
   have hint : IsIntegral E (A.map (algebraMap ℚ E)) := IsIntegral.of_finite E _
-  have hRoot5 := (mem_roots (minpoly.ne_zero hint)).1 hx
+  have hNotRoot3 := (mem_roots (minpoly.ne_zero hint)).1 hx
   have hd : minpoly E (A.map (algebraMap ℚ E)) ∣ A.charpoly.map (algebraMap ℚ E) := by
     rw [← Matrix.charpoly_map]
     exact Matrix.minpoly_dvd_charpoly _
   obtain ⟨c, hc⟩ := hd
   have h0 : aeval x A.charpoly = 0 := by
-    rw [aeval_def, ← eval_map, hc, eval_mul, hRoot5.eq_zero, zero_mul]
+    rw [aeval_def, ← eval_map, hc, eval_mul, hNotRoot3.eq_zero, zero_mul]
   have hi : IsIntegral ℚ x := ⟨A.charpoly, A.charpoly_monic, h0⟩
   refine ⟨hi, ?_⟩
   calc (minpoly ℚ x).natDegree ≤ A.charpoly.natDegree :=
@@ -163,7 +163,7 @@ theorem rational_matrix_root_degree_bound [CharZero E] {A : Matrix n n ℚ} {x :
     _ = Fintype.card n := A.charpoly_natDegree_eq_dim
 
 theorem minpoly_div_degree_le_sq [CharZero E] {x y : E} {N : ℕ} (hx : IsIntegral ℚ x) (hy : IsIntegral ℚ y)
-    (hxFamily : (minpoly ℚ x).natDegree ≤ N) (hClosed3 : (minpoly ℚ y).natDegree ≤ N) :
+    (hDegX5 : (minpoly ℚ x).natDegree ≤ N) (hDegY5 : (minpoly ℚ y).natDegree ≤ N) :
     (minpoly ℚ (x / y)).natDegree ≤ N * N := by
   have : FiniteDimensional ℚ ℚ⟮x⟯ := adjoin.finiteDimensional hx
   have : FiniteDimensional ℚ ℚ⟮y⟯ := adjoin.finiteDimensional hy
@@ -176,18 +176,18 @@ theorem minpoly_div_degree_le_sq [CharZero E] {x y : E} {N : ℕ} (hx : IsIntegr
     _ ≤ Module.finrank ℚ ℚ⟮x⟯ * Module.finrank ℚ ℚ⟮y⟯ := finrank_sup_le _ _
     _ ≤ N * N := by
       rw [adjoin.finrank hx, adjoin.finrank hy]
-      exact Nat.mul_le_mul hxFamily hClosed3
+      exact Nat.mul_le_mul hDegX5 hDegY5
 
 theorem root_ratio_pow_factorial_eq_one [CharZero E] {A : Matrix n n ℚ} {M : ℕ}
     (hM : 2 * (Fintype.card n * Fintype.card n) ≤ M) {x y : E}
     (hx : x ∈ (minpoly E (A.map (algebraMap ℚ E))).roots) (hy : y ∈ (minpoly E (A.map (algebraMap ℚ E))).roots)
     {k : ℕ} (hk : k ≠ 0) (h : (x / y) ^ k = 1) : (x / y) ^ M ! = 1 := by
-  obtain ⟨hxi, hxFamily⟩ := rational_matrix_root_degree_bound hx
-  obtain ⟨hyi, hClosed3⟩ := rational_matrix_root_degree_bound hy
-  have hD := minpoly_div_degree_le_sq hxi hyi hxFamily hClosed3
+  obtain ⟨hxi, hDegX5⟩ := rational_matrix_root_degree_bound hx
+  obtain ⟨hyi, hDegY5⟩ := rational_matrix_root_degree_bound hy
+  have hD := minpoly_div_degree_le_sq hxi hyi hDegX5 hDegY5
   have hfin : IsOfFinOrder (x / y) := isOfFinOrder_iff_pow_eq_one.2 ⟨k, Nat.pos_of_ne_zero hk, h⟩
   have hpos := hfin.orderOf_pos
-  have hDegree : φ (orderOf (x / y)) ≤ Fintype.card n * Fintype.card n := by
+  have hTotientLe : φ (orderOf (x / y)) ≤ Fintype.card n * Fintype.card n := by
     rw [← natDegree_cyclotomic (orderOf (x / y)) ℚ, cyclotomic_eq_minpoly_rat (IsPrimitiveRoot.orderOf _) hpos]
     exact hD
   exact orderOf_dvd_iff_pow_eq_one.1 (dvd_factorial_of_twice_totient_le hpos.ne' (by omega))
@@ -233,16 +233,16 @@ theorem exists_pow_mulVec_of_semilinear [CharZero E] (s : E ≃+* E) (A : Matrix
   | succ t ih =>
     intro v hWitness
     obtain ⟨u, hu, hvu⟩ := ih v hWitness
-    obtain ⟨u', hu', hsu⟩ := hT u hu
+    obtain ⟨u', hu', hUSpec⟩ := hT u hu
     refine ⟨u', hu', ?_⟩
-    have hApprox : A.map (algebraMap ℚ E) ^ t = (A ^ t).map (algebraMap ℚ E) :=
+    have hMapPow : A.map (algebraMap ℚ E) ^ t = (A ^ t).map (algebraMap ℚ E) :=
       (map_pow (algebraMap ℚ E).mapMatrix A t).symm
     have e : (fun i => (s ^ (t + 1)) (v i)) = fun i => s ((A.map (algebraMap ℚ E) ^ t *ᵥ u) i) := by
       funext i
       rw [pow_succ']
       change s ((s ^ t) (v i)) = s ((A.map (algebraMap ℚ E) ^ t *ᵥ u) i)
       rw [← congrFun hvu i]
-    rw [e, hApprox, map_rational_mulVec s (A ^ t) u, hsu, ← hApprox, Matrix.mulVec_mulVec, ← pow_succ]
+    rw [e, hMapPow, map_rational_mulVec s (A ^ t) u, hUSpec, ← hMapPow, Matrix.mulVec_mulVec, ← pow_succ]
 
 theorem exists_invariant_pow_of_periodic [CharZero E] (s : E ≃+* E) (hs : ∀ a, ∃ j : ℕ, j ≠ 0 ∧ (s ^ j) a = a)
     (A : Matrix n n ℚ) (T : Submodule E (n → E))
@@ -251,23 +251,23 @@ theorem exists_invariant_pow_of_periodic [CharZero E] (s : E ≃+* E) (hs : ∀ 
   classical
   set A' := A.map (algebraMap ℚ E)
   obtain ⟨S, hS⟩ := (Submodule.fg_iff_finiteDimensional T).2 inferInstance
-  let remaining_condition : E → ℕ := fun a => Classical.choose (hs a)
-  have hper : ∀ a, remaining_condition a ≠ 0 ∧ (s ^ remaining_condition a) a = a := fun a => Classical.choose_spec (hs a)
-  set r := ∏ v ∈ S, ∏ i, remaining_condition (v i)
+  let period : E → ℕ := fun a => Classical.choose (hs a)
+  have hper : ∀ a, period a ≠ 0 ∧ (s ^ period a) a = a := fun a => Classical.choose_spec (hs a)
+  set r := ∏ v ∈ S, ∏ i, period (v i)
   have hr : r ≠ 0 := Finset.prod_ne_zero_iff.2 fun v _ => Finset.prod_ne_zero_iff.2 fun i _ => (hper _).1
   have hfix : ∀ v ∈ S, ∀ i, (s ^ r) (v i) = v i := by
     intro v hWitness i
-    obtain ⟨c, hc⟩ : remaining_condition (v i) ∣ r :=
-      (Finset.dvd_prod_of_mem (fun i => remaining_condition (v i)) (Finset.mem_univ i)).trans
-        (Finset.dvd_prod_of_mem (fun v : n → E => ∏ i, remaining_condition (v i)) hWitness)
+    obtain ⟨c, hc⟩ : period (v i) ∣ r :=
+      (Finset.dvd_prod_of_mem (fun i => period (v i)) (Finset.mem_univ i)).trans
+        (Finset.dvd_prod_of_mem (fun v : n → E => ∏ i, period (v i)) hWitness)
     rw [hc, pow_mul]
     exact pow_apply_eq_of_fixed _ (hper _).2 c
   refine ⟨r, hr, ?_⟩
   have hle : T ≤ T.map (Matrix.mulVecLin (A' ^ r)) := by
     rw [← hS, Submodule.span_le]
     intro v hWitness
-    have hVZero : v ∈ T := hS ▸ Submodule.subset_span hWitness
-    obtain ⟨u, hu, hvu⟩ := exists_pow_mulVec_of_semilinear s A T hT r v hVZero
+    have hvMemT : v ∈ T := hS ▸ Submodule.subset_span hWitness
+    obtain ⟨u, hu, hvu⟩ := exists_pow_mulVec_of_semilinear s A T hT r v hvMemT
     refine ⟨u, hS ▸ hu, ?_⟩
     rw [Matrix.mulVecLin_apply, ← hvu]
     funext i
@@ -279,7 +279,7 @@ theorem exists_invariant_pow_of_periodic [CharZero E] (s : E ≃+* E) (hs : ∀ 
 
 theorem invariant_pow_of_root_ratio_bound [IsAlgClosed E] [CharZero E] (s : E ≃+* E)
     (hs : ∀ a, ∃ j : ℕ, j ≠ 0 ∧ (s ^ j) a = a) (A : Matrix n n ℚ) (hA : IsUnit A) {j : ℕ} (hj : j ≠ 0)
-    (hRoot5 : ∀ x ∈ (minpoly E (A.map (algebraMap ℚ E))).roots, ∀ y ∈ (minpoly E (A.map (algebraMap ℚ E))).roots,
+    (hNotRoot3 : ∀ x ∈ (minpoly E (A.map (algebraMap ℚ E))).roots, ∀ y ∈ (minpoly E (A.map (algebraMap ℚ E))).roots,
       ∀ k : ℕ, k ≠ 0 → (x / y) ^ k = 1 → (x / y) ^ j = 1)
     (T : Submodule E (n → E)) (hT : ∀ v ∈ T, ∃ u ∈ T, (fun i => s (v i)) = (A.map (algebraMap ℚ E)) *ᵥ u) :
     ∀ v ∈ T, A.map (algebraMap ℚ E) ^ j *ᵥ v ∈ T := by
@@ -287,13 +287,13 @@ theorem invariant_pow_of_root_ratio_bound [IsAlgClosed E] [CharZero E] (s : E �
   set A' := A.map (algebraMap ℚ E)
   have hA' : IsUnit A' := hA.map (algebraMap ℚ E).mapMatrix
   set M := (minpoly E A').roots
-  have hMBound : ∀ x ∈ M, x ≠ 0 := fun x hx =>
+  have hRootsNeZero : ∀ x ∈ M, x ≠ 0 := fun x hx =>
     minpoly_root_ne_zero_of_isUnit hA' ((mem_roots (minpoly.ne_zero (IsIntegral.of_finite E A'))).1 hx)
-  obtain ⟨r, hr, hTRpow⟩ := exists_invariant_pow_of_periodic s hs A T hT
+  obtain ⟨r, hr, hrSpec⟩ := exists_invariant_pow_of_periodic s hs A T hT
   set m : E[X] := ((M.map (· ^ j)).map fun a => X - C a).prod
-  have hMon : m.Monic := monic_multiset_prod_of_monic _ _ fun a _ => monic_X_sub_C a
+  have hMonic2 : m.Monic := monic_multiset_prod_of_monic _ _ fun a _ => monic_X_sub_C a
   have hroots : m.roots = M.map (· ^ j) := roots_multiset_prod_X_sub_C _
-  have hSumZero2 : aeval (A' ^ j) m = 0 := by
+  have hAevalZero : aeval (A' ^ j) m = 0 := by
     have hsplit : (M.map fun a => X - C a).prod = minpoly E A' :=
       prod_multiset_X_sub_C_of_monic_of_roots_card_eq (minpoly.monic (IsIntegral.of_finite E A'))
         IsAlgClosed.card_roots_eq_natDegree
@@ -310,34 +310,34 @@ theorem invariant_pow_of_root_ratio_bound [IsAlgClosed E] [CharZero E] (s : E �
     intro x hx
     rw [hroots] at hx
     obtain ⟨hyPos, hy0, rfl⟩ := Multiset.mem_map.1 hx
-    exact pow_ne_zero _ (hMBound hyPos hy0)
+    exact pow_ne_zero _ (hRootsNeZero hyPos hy0)
   have hinj : ∀ x ∈ m.roots, ∀ y ∈ m.roots, x ^ r = y ^ r → x = y := by
     intro x hx y hy hxy
     rw [hroots] at hx hy
     obtain ⟨x0, hx0, rfl⟩ := Multiset.mem_map.1 hx
     obtain ⟨hyPos, hy0, rfl⟩ := Multiset.mem_map.1 hy
-    have hyNeZero2 := hMBound hyPos hy0
+    have hPowEq := hRootsNeZero hyPos hy0
     have hk : (x0 / hyPos) ^ (j * r) = 1 := by
-      rw [div_pow, div_eq_one_iff_eq (pow_ne_zero _ hyNeZero2), pow_mul, pow_mul]
+      rw [div_pow, div_eq_one_iff_eq (pow_ne_zero _ hPowEq), pow_mul, pow_mul]
       exact hxy
-    have := hRoot5 x0 hx0 hyPos hy0 (j * r) (mul_ne_zero hj hr) hk
-    rwa [div_pow, div_eq_one_iff_eq (pow_ne_zero _ hyNeZero2)] at this
-  obtain ⟨p, hp⟩ := exists_inverse_pow_mod_monic hMon hr h0 hinj
-  have hMonic : aeval ((A' ^ j) ^ r) p = A' ^ j := by
+    have := hNotRoot3 x0 hx0 hyPos hy0 (j * r) (mul_ne_zero hj hr) hk
+    rwa [div_pow, div_eq_one_iff_eq (pow_ne_zero _ hPowEq)] at this
+  obtain ⟨p, hp⟩ := exists_inverse_pow_mod_monic hMonic2 hr h0 hinj
+  have hAevalPowEq : aeval ((A' ^ j) ^ r) p = A' ^ j := by
     obtain ⟨c, hc⟩ := hp
     have := congrArg (aeval (A' ^ j)) hc
-    rw [map_mul, hSumZero2, zero_mul, map_sub, aeval_comp, map_pow, aeval_X, sub_eq_zero] at this
+    rw [map_mul, hAevalZero, zero_mul, map_sub, aeval_comp, map_pow, aeval_X, sub_eq_zero] at this
     exact this
-  have hTB : ∀ v ∈ T, (A' ^ j) ^ r *ᵥ v ∈ T := by
+  have hTInvariant : ∀ v ∈ T, (A' ^ j) ^ r *ᵥ v ∈ T := by
     intro v hWitness
     rw [← pow_mul, mul_comm, pow_mul]
-    exact pow_mulVec_mem_of_invariant _ T hTRpow j v hWitness
+    exact pow_mulVec_mem_of_invariant _ T hrSpec j v hWitness
   intro v hWitness
-  rw [← hMonic]
-  exact aeval_mulVec_mem_of_invariant _ T hTB p v hWitness
+  rw [← hAevalPowEq]
+  exact aeval_mulVec_mem_of_invariant _ T hTInvariant p v hWitness
 
 theorem twice_sq_le_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (N : ℕ) : 2 * (N * N) ≤ G' N := by
-  have auxiliaryBlockCompatibility : ∀ m x, x ≤ G^[m] x := by
+  have hIterGe : ∀ m x, x ≤ G^[m] x := by
     intro m
     induction m with
     | zero => intro x; rfl
@@ -349,16 +349,16 @@ theorem twice_sq_le_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1
     rw [Function.iterate_succ_apply']
     exact (Nat.one_le_pow _ _ (by omega)).trans (hIndexJ.1.2 _)
   obtain ⟨m, hm⟩ : ∃ m, G^[99] N = m + 1 := ⟨G^[99] N - 1, by omega⟩
-  have hJump : G N ≤ G' N := by
+  have hGLeGPrime : G N ≤ G' N := by
     have h := hIndexJ.2 N
     rw [Function.iterate_one, jump2, hm, Function.iterate_succ_apply] at h
-    exact (auxiliaryBlockCompatibility m (G N)).trans h
+    exact (hIterGe m (G N)).trans h
   have hsq : 2 * (N * N) ≤ (N + 2) ^ (N + 2) := by
     rcases Nat.eq_zero_or_pos N with rfl | hN
     · exact Nat.zero_le _
     · calc 2 * (N * N) ≤ (N + 2) ^ 3 := by nlinarith
         _ ≤ (N + 2) ^ (N + 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  exact hsq.trans ((hIndexJ.1.2 N).trans hJump)
+  exact hsq.trans ((hIndexJ.1.2 N).trans hGLeGPrime)
 
 end FactorialStabilityStatement
 

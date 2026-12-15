@@ -22,29 +22,29 @@ private lemma radical_dvd_radical2 {m n : ℕ} (h : m ∣ n) (hn : n ≠ 0) : ab
 private lemma isFull_mul_sq_of_simple_dvd {m P : ℕ} (hm : 0 < m) (hP : 0 < P)
     (h : ∀ l : ℕ, l.Prime → l ∣ m → ¬ l ^ 2 ∣ m → l ∣ P) : IsKFull 2 (m * P ^ 2) := by
   refine ⟨by positivity, fun l hl hlm => ?_⟩
-  by_cases hLogP2 : l ∣ P
-  · exact Dvd.dvd.mul_left (pow_dvd_pow_of_dvd hLogP2 2) m
-  · have hl' : l ∣ m := (hl.dvd_mul.1 hlm).resolve_right fun h' => hLogP2 (hl.dvd_of_dvd_pow h')
+  by_cases hlDvdP : l ∣ P
+  · exact Dvd.dvd.mul_left (pow_dvd_pow_of_dvd hlDvdP 2) m
+  · have hl' : l ∣ m := (hl.dvd_mul.1 hlm).resolve_right fun h' => hlDvdP (hl.dvd_of_dvd_pow h')
     by_cases hsq : l ^ 2 ∣ m
     · exact Dvd.dvd.mul_right hsq _
-    · exact absurd (h l hl hl' hsq) hLogP2
+    · exact absurd (h l hl hl' hsq) hlDvdP
 
 theorem simple_primes_of_radical_lower : SimpleFibPrimesOfRadicalLower := by
-  intro hDistBound hMemRadical hfin
+  intro hHyp hAux hfin
   set P := ∏ p ∈ hfin.toFinset, p
   have hP : 0 < P := Finset.prod_pos fun p hp => (hfin.mem_toFinset.1 hp).1.pos
-  obtain ⟨c, hc, hcF⟩ := hMemRadical (1 / 4) (by norm_num)
+  obtain ⟨c, hc, hcF⟩ := hAux (1 / 4) (by norm_num)
   have key (n : ℕ) (hn : 1 ≤ n) : c ^ 4 * (Nat.fib n : ℝ) ≤ (P : ℝ) ^ 4 := by
     have hm : 0 < Nat.fib n := Nat.fib_pos.2 hn
-    have hmP : IsKFull 2 (Nat.fib n * P ^ 2) := isFull_mul_sq_of_simple_dvd hm hP fun l hl hlm hsq =>
+    have hNotPow : IsKFull 2 (Nat.fib n * P ^ 2) := isFull_mul_sq_of_simple_dvd hm hP fun l hl hlm hsq =>
       Finset.dvd_prod_of_mem _ (hfin.mem_toFinset.2 ⟨hl, n, hlm, hsq⟩)
     have hle : abcRadical (Nat.fib n) ^ 2 ≤ Nat.fib n * P ^ 2 :=
       (Nat.pow_le_pow_left (Nat.le_of_dvd (natural_radical_pos2 _)
-        (radical_dvd_radical2 (dvd_mul_right _ _) hmP.1.ne')) 2).trans (hDistBound 2 _ hmP)
+        (radical_dvd_radical2 (dvd_mul_right _ _) hNotPow.1.ne')) 2).trans (hHyp 2 _ hNotPow)
     have hle' : ((abcRadical (Nat.fib n) : ℕ) : ℝ) ^ 2 ≤ (Nat.fib n : ℝ) * (P : ℝ) ^ 2 := by
       exact_mod_cast hle
-    have hLow4 := hcF n hn
-    rw [show (1 : ℝ) - 1 / 4 = 3 / 4 by norm_num] at hLow4
+    have hBoundF := hcF n hn
+    rw [show (1 : ℝ) - 1 / 4 = 3 / 4 by norm_num] at hBoundF
     have hx : ((Nat.fib n : ℝ) ^ ((3 : ℝ) / 4)) ^ 4 = (Nat.fib n : ℝ) ^ 3 := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
       norm_num
@@ -52,7 +52,7 @@ theorem simple_primes_of_radical_lower : SimpleFibPrimesOfRadicalLower := by
     refine le_of_mul_le_mul_left ?_ hm'
     calc (Nat.fib n : ℝ) ^ 2 * (c ^ 4 * Nat.fib n)
         = (c * (Nat.fib n : ℝ) ^ ((3 : ℝ) / 4)) ^ 4 := by rw [mul_pow, hx]; ring
-      _ ≤ ((abcRadical (Nat.fib n) : ℕ) : ℝ) ^ 4 := pow_le_pow_left₀ (by positivity) hLow4 4
+      _ ≤ ((abcRadical (Nat.fib n) : ℕ) : ℝ) ^ 4 := pow_le_pow_left₀ (by positivity) hBoundF 4
       _ = (((abcRadical (Nat.fib n) : ℕ) : ℝ) ^ 2) ^ 2 := by ring
       _ ≤ ((Nat.fib n : ℝ) * (P : ℝ) ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) hle' 2
       _ = (Nat.fib n : ℝ) ^ 2 * (P : ℝ) ^ 4 := by ring

@@ -23,7 +23,7 @@ private theorem eval2_isWeightedHomogeneous {M M' : Type} [AddCommMonoid M] [Add
   rw [map_nsmul]
   exact (hh l).pow _
 
-theorem structure_constant_bound_mono {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (h : Small2 β m G) (hn : m ≤ n) : Small2 β n G :=
+theorem small_mono34 {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (h : Small2 β m G) (hn : m ≤ n) : Small2 β n G :=
   ⟨h.1, h.2.1.trans hn, fun α => (h.2.2 α).trans hn⟩
 
 theorem IsBlockHomogeneous.rename [Fintype B] {β : ι → B} {β' : ι' → B'} {φ : ι → ι'} (ψ : B → B') (hφ : ∀ l, β' (φ l) = ψ (β l))
@@ -59,54 +59,54 @@ theorem small_rename_of_injective [Fintype B] {β : ι → B} {β' : ι' → B'}
   · rw [coeff_rename_eq_zero φ G α fun u hu => absurd ⟨u, hu⟩ e]
     exact Nat.zero_le n
 
-private theorem derivAlong_C [Fintype ι] (x w : ι → F) (c : R) : residueRatio x w (C c) = 0 := by
-  simp [residueRatio]
+private theorem derivAlong_C [Fintype ι] (x w : ι → F) (c : R) : directionalDeriv6 x w (C c) = 0 := by
+  simp [directionalDeriv6]
 
 private theorem derivAlong_add [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
-    residueRatio x w (p + q) = residueRatio x w p + residueRatio x w q := by
-  simp [residueRatio, mul_add, Finset.sum_add_distrib]
+    directionalDeriv6 x w (p + q) = directionalDeriv6 x w p + directionalDeriv6 x w q := by
+  simp [directionalDeriv6, mul_add, Finset.sum_add_distrib]
 
-private theorem slope_mul_block_matrix [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
-    residueRatio x w (p * q) = aeval x p * residueRatio x w q + aeval x q * residueRatio x w p := by
-  simp only [residueRatio, Derivation.leibniz, smul_eq_mul, map_add, map_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+private theorem directional_deriv_mul4 [Fintype ι] (x w : ι → F) (p q : MvPolynomial ι R) :
+    directionalDeriv6 x w (p * q) = aeval x p * directionalDeriv6 x w q + aeval x q * directionalDeriv6 x w p := by
+  simp only [directionalDeriv6, Derivation.leibniz, smul_eq_mul, map_add, map_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ => by ring
 
-private theorem derivAlong_X [Fintype ι] (x w : ι → F) (l : ι) : residueRatio x w (X l : MvPolynomial ι R) = w l := by
+private theorem derivAlong_X [Fintype ι] (x w : ι → F) (l : ι) : directionalDeriv6 x w (X l : MvPolynomial ι R) = w l := by
   classical
-  simp [residueRatio, pderiv_X, Pi.single_apply, apply_ite (aeval x)]
+  simp [directionalDeriv6, pderiv_X, Pi.single_apply, apply_ite (aeval x)]
 
 theorem derivAlong_rename [Fintype ι] [Fintype ι'] (φ : ι → ι') (x w : ι' → F) (G : MvPolynomial ι R) :
-    residueRatio x w (rename φ G) = residueRatio (x ∘ φ) (w ∘ φ) G := by
+    directionalDeriv6 x w (rename φ G) = directionalDeriv6 (x ∘ φ) (w ∘ φ) G := by
   induction G using MvPolynomial.induction_on with
   | C c => rw [rename_C, derivAlong_C, derivAlong_C]
   | add p q hp hq => rw [map_add, derivAlong_add, derivAlong_add, hp, hq]
-  | mul_X p l hp => simp [slope_mul_block_matrix, derivAlong_X, hp, aeval_rename]
+  | mul_X p l hp => simp [directional_deriv_mul4, derivAlong_X, hp, aeval_rename]
 
 theorem aeval_specialize3 (z : Z → F) (x : ι → F) (G : MvPolynomial (Z ⊕ ι) ℤ) :
-    aeval x (stableLead z G) = aeval (Sum.elim z x) G := by
+    aeval x (specialize8 z G) = aeval (Sum.elim z x) G := by
   induction G using MvPolynomial.induction_on with
-  | C c => simp [stableLead]
-  | add p q hp hq => simpa [stableLead] using congrArg₂ (· + ·) hp hq
+  | C c => simp [specialize8]
+  | add p q hp hq => simpa [specialize8] using congrArg₂ (· + ·) hp hq
   | mul_X p l hp =>
-    unfold stableLead at hp ⊢
+    unfold specialize8 at hp ⊢
     rw [map_mul, map_mul, map_mul, hp]
     cases l <;> simp
 
 theorem derivAlong_specialize [Fintype Z] [Fintype ι] (z : Z → F) (x w : ι → F) (G : MvPolynomial (Z ⊕ ι) ℤ) :
-    residueRatio x w (stableLead z G) = residueRatio (Sum.elim z x) (Sum.elim 0 w) G := by
+    directionalDeriv6 x w (specialize8 z G) = directionalDeriv6 (Sum.elim z x) (Sum.elim 0 w) G := by
   induction G using MvPolynomial.induction_on with
-  | C c => rw [stableLead, aeval_C, MvPolynomial.algebraMap_apply, derivAlong_C, derivAlong_C]
+  | C c => rw [specialize8, aeval_C, MvPolynomial.algebraMap_apply, derivAlong_C, derivAlong_C]
   | add p q hp hq =>
-    unfold stableLead at hp hq ⊢
+    unfold specialize8 at hp hq ⊢
     rw [map_add, derivAlong_add, derivAlong_add, hp, hq]
   | mul_X p l hp =>
     have e := aeval_specialize3 z x p
-    unfold stableLead at hp e ⊢
-    rw [map_mul, slope_mul_block_matrix, slope_mul_block_matrix, hp, e, derivAlong_X, aeval_X]
+    unfold specialize8 at hp e ⊢
+    rw [map_mul, directional_deriv_mul4, directional_deriv_mul4, hp, e, derivAlong_X, aeval_X]
     cases l <;> simp [derivAlong_C, derivAlong_X]
 
-theorem totalDegree_specialize_le2 (z : Z → F) (G : MvPolynomial (Z ⊕ ι) ℤ) : (stableLead z G).totalDegree ≤ G.totalDegree := by
-  rw [stableLead, aeval_def, eval₂_eq]
+theorem totalDegree_specialize_le2 (z : Z → F) (G : MvPolynomial (Z ⊕ ι) ℤ) : (specialize8 z G).totalDegree ≤ G.totalDegree := by
+  rw [specialize8, aeval_def, eval₂_eq]
   refine totalDegree_finsetSum_le fun d hd => (totalDegree_mul _ _).trans ?_
   rw [MvPolynomial.algebraMap_apply, totalDegree_C, zero_add]
   refine (totalDegree_finsetProd _ _).trans (le_trans (Finset.sum_le_sum fun l _ => ?_) (le_totalDegree hd))
@@ -115,12 +115,12 @@ theorem totalDegree_specialize_le2 (z : Z → F) (G : MvPolynomial (Z ⊕ ι) �
   | inl i => simp
   | inr i => exact (isHomogeneous_X F i).totalDegree_le
 
-theorem IsBlockHomogeneous.stableLead {r : ℕ} (z : Z → F) {G : MvPolynomial (Z ⊕ Fin r × ι) ℤ} (h : IsBlockHomogeneous glue2 G) :
-    IsBlockHomogeneous Prod.fst (stableLead z G) := by
+theorem IsBlockHomogeneous.specialize8 {r : ℕ} (z : Z → F) {G : MvPolynomial (Z ⊕ Fin r × ι) ℤ} (h : IsBlockHomogeneous glue2 G) :
+    IsBlockHomogeneous Prod.fst (specialize8 z G) := by
   obtain ⟨k, hk⟩ := h
   let T : (Option (Fin r) → ℕ) →+ Fin r → ℕ := (LinearMap.funLeft ℕ ℕ some).toAddMonoidHom
   refine ⟨T k, ?_⟩
-  rw [Bound3.stableLead, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
+  rw [Bound3.specialize8, aeval_def, Subsingleton.elim (algebraMap ℤ _) (C.comp (Int.castRingHom F))]
   refine eval2_isWeightedHomogeneous T (Int.castRingHom F) (fun l => ?_) hk
   cases l with
   | inl i =>

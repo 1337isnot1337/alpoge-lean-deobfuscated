@@ -40,13 +40,12 @@ namespace ArithmeticResults.EllipticTorsionTheory
 
 open StatementData
 
-theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3)
-    (hTB : GeometricTorsionProductIdentity)
-    (hSP : LatticePeriodLowerBound) (hPowLe8 : GLTwoSubgroupDichotomy) (hD : PrimeToPSubgroupClassification) :
+theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (hUniformization13 : ComplexUniformization3) (hTorsionProduct2 : GeometricTorsionProductIdentity)
+    (hSP : LatticePeriodLowerBound) (hDichotomy11 : GLTwoSubgroupDichotomy) (hD : PrimeToPSubgroupClassification) :
     ExplicitPrimeBoundConjunction := by
-  have hLogLeS : WeierstrassPBounds := weierstrassP_bounds
-  have hAdmissible31 : HalfPeriodSecondDerivativeBounds := half_period_derivative_bound
-  have hLatticeBound2 : ComplexTorsionXBound := lattice_bound_from_curve hU hKeyLe hSP hLogLeS hAdmissible31
+  have hBounds : WeierstrassPBounds := weierstrassP_bounds
+  have hHalfPeriod : HalfPeriodSecondDerivativeBounds := half_period_derivative_bound
+  have hTorsionX : ComplexTorsionXBound := lattice_bound_from_curve hU hUniformization13 hSP hBounds hHalfPeriod
   have hDL : PeriodAndPolynomialValueBounds :=
     EllipticHeightBounds.elliptic_estimate_of_auxiliary_bounds EllipticHeightBounds.complex_embedding_height_bound
       EllipticHeightBounds.log_height_aeval_int_le
@@ -58,15 +57,13 @@ theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (h
       EllipticHeightBounds.half_period_product_of_uniformization
       EllipticHeightBounds.normalized_period_bounds_of_estimates
       EllipticHeightBounds.elliptic_bounds_of_height_estimates
-      hKeyLe hSP hAdmissible31 torsion_x_integral_bound hLatticeBound2
+      hUniformization13 hSP hHalfPeriod torsion_x_integral_bound hTorsionX
   have hAF : AuxiliaryCombinationExists :=
-    parameter_choice_assembly strip_interpolation_bound disk_interpolation_bound
-        (sine_product_bounds_of_wp_estimates hLogLeS) exists_close_digit_combinations
+    parameter_choice_assembly strip_interpolation_bound disk_interpolation_bound (sine_product_bounds_of_wp_estimates hBounds) exists_close_digit_combinations
   have hLE : CompatibleTorsionPrimeBound :=
-    auxiliary_function_exists hLogLeS hSP hDL (half_period_consequence hAdmissible31 hDL)
-      (column_basis_bound_assembly column_orthonormal_bound hLogLeS) (derivative_polynomial_assembly
-          exists_iterated_deriv_polys hDL) hAF base_supported_elimination_power
-  exact exceptional_prime_bound (galois_image_assembly hU hKeyLe hTB (galois_image_reduction hPowLe8 hD)) hLE
+    auxiliary_function_exists hBounds hSP hDL (half_period_consequence hHalfPeriod hDL)
+      (column_basis_bound_assembly column_orthonormal_bound hBounds) (derivative_polynomial_assembly exists_iterated_deriv_polys hDL) hAF base_supported_elimination_power
+  exact exceptional_prime_bound (galois_image_assembly hU hUniformization13 hTorsionProduct2 (galois_image_reduction hDichotomy11 hD)) hLE
     normalizer_case_excluded
 
 end ArithmeticResults.EllipticTorsionTheory

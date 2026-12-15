@@ -20,7 +20,7 @@ def IsBasePointFree {k F : Type} [Field k] [Field F] [Algebra k F] (U : Submodul
 structure AdmissibleFramePair {k F F' : Type} [Field k] [Field F] [Field F'] [Algebra k F] [Algebra k F'] (X : Frame k F)
     (X' : Frame k F') (g : ℕ) (U : Submodule k (F × F')) : Prop where
   genus2 : genus2 k F = g ∧ genus2 k F' = g
-  pairwise_first_rows_independent : IsEmpty (F ≃ₐ[k] F')
+  notIsomorphic : IsEmpty (F ≃ₐ[k] F')
   le : U ≤ (X.R 2 0).prod (X'.R 2 0)
   inj : ∀ u ∈ U, u.1 = 0 ∨ u.2 = 0 → u = 0
 
@@ -33,12 +33,12 @@ variable {V V' : Type} [AddCommGroup V] [Module Ω V] [AddCommGroup V'] [Module 
 def intermediateFieldSpan (e : Fin r → V) : Set V := {v | ∃ g : Fin r → Ω, (∀ i, g i ∈ N.1) ∧ v = ∑ i, g i • e i}
 
 structure SemilinearGraphData (j : V ≃+ V') (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (e : Fin r → V) : Prop where
-  move_agreeOn : ∃ c ∈ N.1, σ c ≠ c
+  hSemilinear2 : ∃ c ∈ N.1, σ c ≠ c
   hFixed66 : ∀ (c : Ω) v, j (c • v) = σ c • j v
   conj : ∀ b b', b.IsPullbackBy σ b' → ∀ v, ν' b (j v) = ν b' v
   ind : LinearIndependent Ω e
   degreeSub : HasGaloisOrthonormalBasis ν (.span Ω (Set.range e))
-  independence : IsGaloisEquivariantNormFamily N ν e
+  independentSections : IsGaloisEquivariantNormFamily N ν e
   value : ∀ b, ∀ v ∈ intermediateFieldSpan N e, ∃ c ∈ N.1, ν b v = b.1 c
 
 def graphBallUnion (j : V ≃+ V') (ν : NormalizedPlace L t → V → ℝ≥0) (ν' : NormalizedPlace L t → V' → ℝ≥0) (e : Fin r → V) (b : NormalizedPlace L t) :

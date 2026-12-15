@@ -99,11 +99,11 @@ theorem quadratic_minpoly_pow_dvd (a : ℝ) (ha : (minpoly ℚ a).natDegree = 2)
   | zero => intro Q _ _; simp
   | succ i ih =>
     intro Q hQ hi
-    have hRoot5 : Polynomial.aeval a Q = 0 := by
+    have hAevalQZero : Polynomial.aeval a Q = 0 := by
       have hpos : 0 < (Q.map (algebraMap ℚ ℝ)).rootMultiplicity a := by omega
       rw [Polynomial.rootMultiplicity_pos (Polynomial.map_ne_zero hQ)] at hpos
       rwa [Polynomial.IsRoot, Polynomial.eval_map_algebraMap] at hpos
-    obtain ⟨Q', rfl⟩ := minpoly.dvd ℚ a hRoot5
+    obtain ⟨Q', rfl⟩ := minpoly.dvd ℚ a hAevalQZero
     have hQ' : Q' ≠ 0 := right_ne_zero_of_mul hQ
     have hsep : ((minpoly ℚ a).map (algebraMap ℚ ℝ)).Separable :=
       (minpoly.irreducible hint).separable.map
@@ -114,13 +114,13 @@ theorem quadratic_minpoly_pow_dvd (a : ℝ) (ha : (minpoly ℚ a).natDegree = 2)
     exact mul_dvd_mul_left _ (ih Q' hQ' (by omega))
 
 theorem eq_const_mul_quadratic_minpoly_pow (E : Polynomial ℚ) (a : ℝ) (k : ℕ)
-    (ha : (minpoly ℚ a).natDegree = 2) (hE : E ≠ 0) (hdeg : E.natDegree ≤ 2 * k)
+    (ha : (minpoly ℚ a).natDegree = 2) (hE : E ≠ 0) (hENatDegLe : E.natDegree ≤ 2 * k)
     (hm : (E.map (algebraMap ℚ ℝ)).rootMultiplicity a = k) :
     ∃ c : ℚ, c ≠ 0 ∧ E = Polynomial.C c * minpoly ℚ a ^ k := by
   obtain ⟨Q, rfl⟩ := quadratic_minpoly_pow_dvd a ha k E hE hm.ge
   have hQ : Q ≠ 0 := right_ne_zero_of_mul hE
   have hp : minpoly ℚ a ^ k ≠ 0 := left_ne_zero_of_mul hE
-  rw [Polynomial.natDegree_mul hp hQ, Polynomial.natDegree_pow, ha] at hdeg
+  rw [Polynomial.natDegree_mul hp hQ, Polynomial.natDegree_pow, ha] at hENatDegLe
   have h0 : Q.natDegree = 0 := by omega
   refine ⟨Q.coeff 0, ?_, ?_⟩
   · intro h
@@ -131,8 +131,8 @@ theorem eq_const_mul_quadratic_minpoly_pow (E : Polynomial ℚ) (a : ℝ) (k : �
 theorem dehomogenize_quadratic_minpoly (a : ℝ) (ha : (minpoly ℚ a).natDegree = 2) :
     dehomogenizeSecondVar (homogenizedQuadraticMinpoly a) = minpoly ℚ a := by
   have hint : IsIntegral ℚ a := minpoly.ne_zero_iff.mp (by intro h; simp [h] at ha)
-  have hMon : (minpoly ℚ a).Monic := minpoly.monic hint
-  conv_rhs => rw [hMon.as_sum, ha]
+  have hMinpolyMonic : (minpoly ℚ a).Monic := minpoly.monic hint
+  conv_rhs => rw [hMinpolyMonic.as_sum, ha]
   simp [homogenizedQuadraticMinpoly, dehomogenizeSecondVar, Finset.sum_range_succ]
   ring
 
@@ -143,18 +143,18 @@ theorem homogeneous_quadratic_minpoly (a : ℝ) : (homogenizedQuadraticMinpoly a
 theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : ℝ) (hk : 1 ≤ k) (htop : IsMaxWeight f 1 (2 * k))
     (ha : (minpoly ℚ a).natDegree = 2) (hm : edgeRootMultiplicity f 1 (2 * k) a = k) :
     ∃ (c : ℚ) (R : BinaryPolynomial2), c ≠ 0 ∧ R.totalDegree < 2 * k ∧ f = C c * homogenizedQuadraticMinpoly a ^ k + R := by
-  have hENonneg : edgePolynomial f 1 (2 * k) ≠ 0 := by
+  have hEdgeNeZero : edgePolynomial f 1 (2 * k) ≠ 0 := by
     obtain ⟨m, hm, hw⟩ := htop.2
     intro h
     have := coeff_weight_one_slice f k m (sum_eq_of_weight_one_eq m k hw)
     rw [h, Polynomial.coeff_zero] at this
     exact (mem_support_iff.mp hm) this.symm
-  obtain ⟨c, hc, hComponent⟩ := eq_const_mul_quadratic_minpoly_pow _ a k ha hENonneg (nat_degree_weight_one_slice_le f k) hm
+  obtain ⟨c, hc, hCoeffSpec⟩ := eq_const_mul_quadratic_minpoly_pow _ a k ha hEdgeNeZero (nat_degree_weight_one_slice_le f k) hm
   refine ⟨c, f - C c * homogenizedQuadraticMinpoly a ^ k, hc, ?_, by ring⟩
   have hF : (C c * homogenizedQuadraticMinpoly a ^ k : BinaryPolynomial2).IsHomogeneous (2 * k) :=
     ((homogeneous_quadratic_minpoly a).pow k).C_mul c
-  have hDetNe6 : dehomogenizeSecondVar (C c * homogenizedQuadraticMinpoly a ^ k) = edgePolynomial f 1 (2 * k) := by
-    rw [map_mul, map_pow, dehomogenize_quadratic_minpoly a ha, hComponent]
+  have hEdgeEq : dehomogenizeSecondVar (C c * homogenizedQuadraticMinpoly a ^ k) = edgePolynomial f 1 (2 * k) := by
+    rw [map_mul, map_pow, dehomogenize_quadratic_minpoly a ha, hCoeffSpec]
     simp [dehomogenizeSecondVar]
   have hcoeff : ∀ m : Fin 2 →₀ ℕ, (f - C c * homogenizedQuadraticMinpoly a ^ k).coeff m ≠ 0 → m 0 + m 1 < 2 * k := by
     intro m hm'
@@ -170,7 +170,7 @@ theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : 
         hF.coeff_eq_zero (by rw [degree_eq_add_fin_two]; omega)
       rw [h1, h2, sub_zero]
     · apply hm'
-      rw [← coeff_dehomogenize_of_homogeneous _ (2 * k) hF m heq.symm, hDetNe6, coeff_weight_one_slice f k m heq.symm, sub_self]
+      rw [← coeff_dehomogenize_of_homogeneous _ (2 * k) hF m heq.symm, hEdgeEq, coeff_weight_one_slice f k m heq.symm, sub_self]
   rw [totalDegree, Finset.sup_lt_iff (by rw [bot_eq_zero]; omega)]
   intro m hm'
   have := hcoeff m (mem_support_iff.mp hm')

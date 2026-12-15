@@ -26,7 +26,7 @@ private lemma mul_vec_eq_sum_smul_col (B : Matrix m r K) (y : r → K) : B *ᵥ 
 private lemma exists_independent_subfamily_span_eq {V : Type*} [AddCommGroup V] [Module K V] (v : n → V) :
     ∃ t : Finset n, LinearIndependent K (fun a : t => v a) ∧
       Submodule.span K (Set.range fun a : t => v a) = Submodule.span K (Set.range v) := by
-  obtain ⟨b, -, -, hSpan, hli⟩ :=
+  obtain ⟨b, -, -, hSpanEq53, hli⟩ :=
     exists_linearIndepOn_extension (linearIndepOn_empty K v) (Set.subset_univ _)
   refine ⟨b.toFinite.toFinset, ?_, ?_⟩
   · show LinearIndepOn K v ↑b.toFinite.toFinset
@@ -41,15 +41,15 @@ private lemma exists_independent_subfamily_span_eq {V : Type*} [AddCommGroup V] 
     rw [hr]
     refine le_antisymm (Submodule.span_mono (Set.image_subset_range _ _)) (Submodule.span_le.mpr ?_)
     rintro _ ⟨j, rfl⟩
-    exact hSpan ⟨j, trivial, rfl⟩
+    exact hSpanEq53 ⟨j, trivial, rfl⟩
 
 private lemma exists_independent_spanning_columns (A : Matrix m n K) : ∃ t : Finset n,
     LinearIndependent K (A.submatrix id ((↑) : t → n)).col ∧
       ∀ j, ∃ c : t → K, A.submatrix id ((↑) : t → n) *ᵥ c = A.col j := by
-  obtain ⟨t, hli, hSpan⟩ := exists_independent_subfamily_span_eq (K := K) A.col
+  obtain ⟨t, hli, hSpanEq53⟩ := exists_independent_subfamily_span_eq (K := K) A.col
   refine ⟨t, hli, fun j => ?_⟩
   have hj : A.col j ∈ Submodule.span K (Set.range fun a : t => A.col a) :=
-    hSpan ▸ Submodule.subset_span ⟨j, rfl⟩
+    hSpanEq53 ▸ Submodule.subset_span ⟨j, rfl⟩
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hj
   exact ⟨c, by rw [mul_vec_eq_sum_smul_col]; exact hc⟩
 
@@ -172,7 +172,7 @@ theorem exists_fibrewise_kernel_generators (M : Matrix m n (heightControlledRing
 theorem exists_left_inverse_of_fibrewise_col_li [DecidableEq n] (M : Matrix m n (heightControlledRing F H))
     (h : ∀ o, LinearIndependent (F o) (M.map (value2 o)).col) :
     ∃ N : Matrix n m (heightControlledRing F H), N * M = 1 := by
-  have hAction4 : ∀ k : n, ∃ x : m → heightControlledRing F H, Mᵀ *ᵥ x = Pi.single k 1 := fun k =>
+  have hExistsPreimage : ∀ k : n, ∃ x : m → heightControlledRing F H, Mᵀ *ᵥ x = Pi.single k 1 := fun k =>
     exists_mul_vec_eq_of_fibrewise_solvable Mᵀ _ fun o => by
       classical
       obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective (M.map (value2 o)).mulVecLin
@@ -187,7 +187,7 @@ theorem exists_left_inverse_of_fibrewise_col_li [DecidableEq n] (M : Matrix m n 
         simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm] using this
       · simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm, hjk, Matrix.one_apply,
           Ne.symm hjk] using this
-  choose N hN using hAction4
+  choose N hN using hExistsPreimage
   refine ⟨Matrix.of N, Matrix.ext fun k j => ?_⟩
   have := congr_fun (hN k) j
   rw [Matrix.mulVec_transpose] at this

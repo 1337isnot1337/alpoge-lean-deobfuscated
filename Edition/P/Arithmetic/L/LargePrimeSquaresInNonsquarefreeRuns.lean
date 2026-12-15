@@ -20,7 +20,7 @@ private lemma count_shifted_multiples_le (y t d : ℕ) (hd : 0 < d) :
       (y + i) / d ∈ Ioc (y / d) ((y + t) / d) := by
     intro i hi
     simp only [mem_filter, mem_Icc] at hi
-    obtain ⟨⟨hi1, CanMatch⟩, k, hk⟩ := hi
+    obtain ⟨⟨hi1, hiLe7⟩, k, hk⟩ := hi
     rw [mem_Ioc, hk, Nat.mul_div_cancel_left _ hd]
     refine ⟨?_, ?_⟩
     · rw [Nat.div_lt_iff_lt_mul hd]
@@ -76,35 +76,35 @@ end LargePrimeSquareCoverage
 
 open LargePrimeSquareCoverage Finset in
 theorem large_prime_square_count_in_run : LargePrimeSquareCoverage := by
-  intro y t _ hApplication
+  intro y t _ htPos
   classical
   let P : ℕ → Prop := fun i => ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ y + i
-  have hLevelSet : {i : ℕ | 1 ≤ i ∧ i ≤ t ∧ ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ y + i} =
+  have hSetEq : {i : ℕ | 1 ≤ i ∧ i ≤ t ∧ ∃ p : ℕ, p.Prime ∧ t < 10 * p ∧ p ^ 2 ∣ y + i} =
       ↑((Icc 1 t).filter P) := by
     ext i
     simp [P, and_assoc]
-  rw [hLevelSet, Set.ncard_coe_finset]
+  rw [hSetEq, Set.ncard_coe_finset]
   have hsplit := card_filter_add_card_filter_not (s := Icc 1 t) P
   rw [Nat.card_Icc, Nat.add_sub_cancel] at hsplit
   have hsub : (Icc 1 t).filter (fun i => ¬ P i) ⊆
       (Icc 2 (t / 10)).biUnion (fun m => (Icc 1 t).filter (fun i => m ^ 2 ∣ y + i)) := by
     intro i hi
     rw [mem_filter, mem_Icc] at hi
-    obtain ⟨⟨hi1, CanMatch⟩, hLogBound⟩ := hi
-    have hns := hApplication i hi1 CanMatch
+    obtain ⟨⟨hi1, hiLe7⟩, hExists⟩ := hi
+    have hns := htPos i hi1 hiLe7
     rw [Nat.squarefree_iff_prime_squarefree] at hns
     push Not at hns
     obtain ⟨p, hp, hpd⟩ := hns
-    have hpDvd2 : p ^ 2 ∣ y + i := by rwa [sq]
-    have hPoint4 : 10 * p ≤ t := by
+    have hSqDvd : p ^ 2 ∣ y + i := by rwa [sq]
+    have hTenP : 10 * p ≤ t := by
       by_contra h
-      exact hLogBound ⟨p, hp, by omega, hpDvd2⟩
+      exact hExists ⟨p, hp, by omega, hSqDvd⟩
     rw [mem_biUnion]
     refine ⟨p, ?_, ?_⟩
     · rw [mem_Icc, Nat.le_div_iff_mul_le (by norm_num)]
       exact ⟨hp.two_le, by omega⟩
     · rw [mem_filter, mem_Icc]
-      exact ⟨⟨hi1, CanMatch⟩, hpDvd2⟩
+      exact ⟨⟨hi1, hiLe7⟩, hSqDvd⟩
   have hR : ((Icc 1 t).filter (fun i => ¬ P i)).card ≤ ∑ m ∈ Icc 2 (t / 10), (t / m ^ 2 + 1) :=
     calc _ ≤ _ := card_le_card hsub
       _ ≤ _ := card_biUnion_le
@@ -117,7 +117,7 @@ theorem large_prime_square_count_in_run : LargePrimeSquareCoverage := by
     have h2 : ((t / 10 : ℕ) : ℝ) ≤ (t : ℝ) / ((10 : ℕ) : ℝ) := Nat.cast_div_le
     norm_num at h2
     linarith
-  have hRStep : (((Icc 1 t).filter (fun i => ¬ P i)).card : ℝ) ≤ (t : ℝ) * (3 / 4) + (t : ℝ) / 10 :=
+  have hCard : (((Icc 1 t).filter (fun i => ¬ P i)).card : ℝ) ≤ (t : ℝ) * (3 / 4) + (t : ℝ) / 10 :=
     calc (((Icc 1 t).filter (fun i => ¬ P i)).card : ℝ)
         ≤ ((∑ m ∈ Icc 2 (t / 10), (t / m ^ 2 + 1) : ℕ) : ℝ) := by exact_mod_cast hR
       _ = ∑ m ∈ Icc 2 (t / 10), (((t / m ^ 2 : ℕ) : ℝ) + 1) := by

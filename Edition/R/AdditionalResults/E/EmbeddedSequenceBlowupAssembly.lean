@@ -43,16 +43,16 @@ variable {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}} [AlgebraicGeometry
 
 variable (S : EmbeddedSequenceData k Y hDimY)
 
-theorem isNoetherian_level (i : ℕ) (hi : i ≤ S.residueCount) :
+theorem isNoetherian_level (i : ℕ) (hi : i ≤ S.length3) :
     AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := by
-  have hMulEq : IsNoetherianRing ↥(CommRingCat.of k) := by
+  have hkNoetherian : IsNoetherianRing ↥(CommRingCat.of k) := by
     show IsNoetherianRing k
     infer_instance
   have hspec : AlgebraicGeometry.IsNoetherian (Spec (CommRingCat.of k)) :=
-    AlgebraicGeometry.isNoetherian_Spec.mpr hMulEq
-  have hComparison37 : AlgebraicGeometry.IsNoetherian S.ambient2 :=
+    AlgebraicGeometry.isNoetherian_Spec.mpr hkNoetherian
+  have hSchemeNoeth : AlgebraicGeometry.IsNoetherian S.ambient2 :=
     noetherian_of_finite_type S.ambientStructureMap
-  have h0 : AlgebraicGeometry.IsNoetherian (S.blowupSequence.modelOver 0) :=
+  have h0 : AlgebraicGeometry.IsNoetherian (S.blowupSequence.obj2 0) :=
     noetherian_of_iso S.blowupSequence.isoZero.symm
   revert hi
   induction i with
@@ -61,7 +61,7 @@ theorem isNoetherian_level (i : ℕ) (hi : i ≤ S.residueCount) :
     exact h0
   | succ n ih =>
     intro hi
-    have hn : AlgebraicGeometry.IsNoetherian (S.blowupSequence.modelOver n) :=
+    have hn : AlgebraicGeometry.IsNoetherian (S.blowupSequence.obj2 n) :=
       ih (Nat.le_of_succ_le hi)
     exact noetherian_of_blowup (S.blowupSequence.step_center_spec n hi)
 
@@ -73,8 +73,8 @@ private theorem noetherianSpace_of_closedImmersion
     (h : TopologicalSpace.NoetherianSpace ↥X) :
     TopologicalSpace.NoetherianSpace ↥Z := by
   have := h
-  have hClosed4 := AlgebraicGeometry.Scheme.Hom.isClosedEmbedding f
-  exact hClosed4.toIsEmbedding.toIsInducing.noetherianSpace
+  have hClosedEmb := AlgebraicGeometry.Scheme.Hom.isClosedEmbedding f
+  exact hClosedEmb.toIsEmbedding.toIsInducing.noetherianSpace
 
 theorem noetherianSpace_strictSubscheme (j : ℕ)
     (h : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound j)) :
@@ -150,8 +150,8 @@ theorem image_components_subset_center (i : ℕ) :
       ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)) := by
   rintro x ⟨y, hy, rfl⟩
   rw [S.componentsInCenterUnion_eq i, Set.mem_sUnion] at hy
-  obtain ⟨C, hC, hYMem⟩ := hy
-  exact ((S.mem_componentsInCenter i C).mp hC).2 ⟨y, hYMem, rfl⟩
+  obtain ⟨C, hC, hyC⟩ := hy
+  exact ((S.mem_componentsInCenter i C).mp hC).2 ⟨y, hyC, rfl⟩
 
 theorem closureCenter_support_subset_keptOpen (i : ℕ)
     (hn : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i))
@@ -159,11 +159,11 @@ theorem closureCenter_support_subset_keptOpen (i : ℕ)
     ((S.closureCenterIdeal i).support : Set ↥(S.strictSubscheme i)) ⊆
       ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
   have := hn
-  have hSelection : ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) =
+  have hKeptOpenEq : ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) =
       (S.componentsInCenterUnion i)ᶜ := by
     rw [S.coe_keptOpen i, S.droppedClosed_eq_union i]
-  have hOpenEmbedding := (S.keptOpen i).ι.isOpenEmbedding
-  have hNoetherian8 := hOpenEmbedding.toIsEmbedding.toIsInducing.noetherianSpace
+  have hOpenEmb := (S.keptOpen i).ι.isOpenEmbedding
+  have hNoetherian8 := hOpenEmb.toIsEmbedding.toIsInducing.noetherianSpace
   have hNoetherianSub := noetherianSpace_of_closedImmersion
     ((S.centerOnStrict i).comap (S.keptOpen i).ι).subschemeι hNoetherian8
   have hqc : AlgebraicGeometry.QuasiCompact
@@ -173,15 +173,15 @@ theorem closureCenter_support_subset_keptOpen (i : ℕ)
   have hr : Set.range ⇑(S.keptOpen i).ι.base =
       ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) :=
     (S.keptOpen i).range_ι
-  rw [S.closureCenterIdeal_eq i, Scheme.Hom.support_ker, hSelection]
+  rw [S.closureCenterIdeal_eq i, Scheme.Hom.support_ker, hKeptOpenEq]
   refine closure_minimal ?_ h.isClosed_compl
   rintro y ⟨z, rfl⟩
-  rw [← hSelection, ← hr]
+  rw [← hKeptOpenEq, ← hr]
   exact ⟨_, rfl⟩
 
 theorem isReduced_strictSubscheme [AlgebraicGeometry.IsReduced Y]
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
-    (i : ℕ) (hi : i ≤ S.residueCount) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j))
+    (i : ℕ) (hi : i ≤ S.length3) :
     AlgebraicGeometry.IsReduced (S.strictSubscheme i) := by
   revert hi
   induction i with
@@ -239,8 +239,8 @@ private theorem range_inr_eq_preimage {A B X : Scheme.{u}} (a : A ⟶ X) (b : B 
     exact hb y
   · intro z hz
     rw [range_inr_eq_compl_range_inl]
-    intro hz4
-    obtain ⟨x, rfl⟩ := hz4
+    intro hxRange
+    obtain ⟨x, rfl⟩ := hxRange
     have h1 : (coprod.desc a b).base ((coprod.inl : A ⟶ A ⨿ B).base x) = a.base x := by
       have h := congrArg (fun f : A ⟶ X => f.base x) (coprod.inl_desc a b)
       exact h
@@ -281,39 +281,39 @@ private theorem isBlowup_coprod_desc {A A' F : Scheme.{u}} (g : A' ⟶ A) (j : F
     (restrictedMap : A' ⟶ V.toScheme) (hRestrictEq12 : restrictedMap ≫ V.ι = g)
     (hBlowup3 : isBlowup restrictedMap (I.comap V.ι)) :
     isBlowup (coprod.desc g j) I := by
-  have hrAux : Set.range ⇑(coprod.inl : A' ⟶ A' ⨿ F).base
+  have hInlRange : Set.range ⇑(coprod.inl : A' ⟶ A' ⨿ F).base
       = Set.range ⇑(coprod.desc g j ⁻¹ᵁ V).ι.base := by
     rw [Scheme.Opens.range_ι]
     exact range_inl_eq_preimage g j _ _ hdisj hgV hRangeMem6
-  have hrSq : Set.range ⇑(coprod.inr : F ⟶ A' ⨿ F).base
+  have hInrRange : Set.range ⇑(coprod.inr : F ⟶ A' ⨿ F).base
       = Set.range ⇑(coprod.desc g j ⁻¹ᵁ W).ι.base := by
     rw [Scheme.Opens.range_ι]
     exact range_inr_eq_preimage g j _ _ hdisj hgV hRangeMem6
   obtain ⟨δ, hδ⟩ : ∃ δ : A' ≅ (coprod.desc g j ⁻¹ᵁ V).toScheme,
       δ.hom ≫ (coprod.desc g j ⁻¹ᵁ V).ι = (coprod.inl : A' ⟶ A' ⨿ F) :=
-    ⟨IsOpenImmersion.isoOfRangeEq _ _ hrAux, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hrAux⟩
+    ⟨IsOpenImmersion.isoOfRangeEq _ _ hInlRange, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hInlRange⟩
   obtain ⟨ε, hε⟩ : ∃ ε : F ≅ (coprod.desc g j ⁻¹ᵁ W).toScheme,
       ε.hom ≫ (coprod.desc g j ⁻¹ᵁ W).ι = (coprod.inr : F ⟶ A' ⨿ F) :=
-    ⟨IsOpenImmersion.isoOfRangeEq _ _ hrSq, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hrSq⟩
-  have hGDivSub : δ.hom ≫ (coprod.desc g j ∣_ V) = restrictedMap := by
+    ⟨IsOpenImmersion.isoOfRangeEq _ _ hInrRange, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hInrRange⟩
+  have hDeltaComp : δ.hom ≫ (coprod.desc g j ∣_ V) = restrictedMap := by
     rw [← cancel_mono V.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, hδ,
       coprod.inl_desc, hRestrictEq12]
-  have hRatioLe5 : ε.hom ≫ (coprod.desc g j ∣_ W) = e.hom := by
+  have hEpsComp : ε.hom ≫ (coprod.desc g j ∣_ W) = e.hom := by
     rw [← cancel_mono W.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, hε,
       coprod.inr_desc, he]
   have hV : isBlowup (coprod.desc g j ∣_ V) (I.comap V.ι) := by
     have hb := hBlowup3.comp_iso δ.symm
-    rw [← hGDivSub, Iso.symm_hom, Iso.inv_hom_id_assoc] at hb
+    rw [← hDeltaComp, Iso.symm_hom, Iso.inv_hom_id_assoc] at hb
     exact hb
   have hRestrictIso3 : IsIso (coprod.desc g j ∣_ W) := by
     have hw : (coprod.desc g j ∣_ W) = ε.inv ≫ e.hom := by
-      rw [← hRatioLe5, Iso.inv_hom_id_assoc]
+      rw [← hEpsComp, Iso.inv_hom_id_assoc]
     rw [hw]
     infer_instance
   have hW : isBlowup (coprod.desc g j ∣_ W) (I.comap W.ι) := by
     rw [hRestrictAux]
     exact isBlowup.of_is_iso_top _
-  have hOpenImmersion : ∀ b : Bool,
+  have hBoolOpenImm : ∀ b : Bool,
       IsOpenImmersion (Bool.rec (motive := fun b =>
         (Bool.rec (motive := fun _ => Scheme.{u}) V.toScheme W.toScheme b) ⟶ A) V.ι W.ι b) := by
     intro b
@@ -345,23 +345,23 @@ private theorem isBlowup_coprod_desc {A A' F : Scheme.{u}} (g : A' ⟶ A) (j : F
       rwa [pullbackRestrictIsoRestrict_hom_morphismRestrict] at hb
 
 theorem isBlowup_strictDropped [AlgebraicGeometry.IsReduced Y]
-    [AlgebraicGeometry.QuasiCompact hDimY] (i : ℕ) (hi : i < S.residueCount)
+    [AlgebraicGeometry.QuasiCompact hDimY] (i : ℕ) (hi : i < S.length3)
     (h : IsOpen (S.componentsInCenterUnion i))
-    (hN : ∀ j ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) :
+    (hN : ∀ j ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound j)) :
     isBlowup (coprod.desc (S.strictStep i) (S.droppedInclusion i)) (S.closureCenterIdeal i) := by
-  have hnNonneg : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := hN i hi.le
+  have hLevelNoeth : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i) := hN i hi.le
   have hn1 : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound (i + 1)) := hN (i + 1) hi
-  have hLevelAux4 : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound i) := inferInstance
-  have hNextNoetherian : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (i + 1)) := inferInstance
-  have hLevelNoetherian : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
-    S.noetherianSpace_strictSubscheme i hLevelAux4
-  have hNextLevelNoetherian : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (i + 1)) :=
-    S.noetherianSpace_strictSubscheme (i + 1) hNextNoetherian
+  have hNoethSpace : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound i) := inferInstance
+  have hNoethSucc : TopologicalSpace.NoetherianSpace ↥(S.importedProjectiveLevelBound (i + 1)) := inferInstance
+  have hStrictNoeth : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
+    S.noetherianSpace_strictSubscheme i hNoethSpace
+  have hStrictSuccNoeth : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme (i + 1)) :=
+    S.noetherianSpace_strictSubscheme (i + 1) hNoethSucc
   have hReduced24 : AlgebraicGeometry.IsReduced (S.strictSubscheme i) :=
     S.isReduced_strictSubscheme hN i hi.le
   have hMapQuasiCompact2 : AlgebraicGeometry.QuasiCompact
       (offCenterInclusion (S.stepMap3 i) (S.centerAt2 i) (S.strictIdeal i)) :=
-    S.quasiCompact_strictTransform_aux i hNextNoetherian
+    S.quasiCompact_strictTransform_aux i hNoethSucc
   have hUc : IsClosed ((S.componentsUnionOpen i h : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
     rw [S.coe_componentsUnionOpen i h]
     exact S.isClosed_componentsInCenterUnion i
@@ -384,14 +384,14 @@ theorem isBlowup_strictDropped [AlgebraicGeometry.IsReduced Y]
     exact isBlowup_strictTransform_restrict (S.strictInclusion i) (S.stepMap3 i) (S.centerAt2 i)
       (S.blowupSequence.step_center_spec i hi) (S.strictIdeal i) (by simp) (S.strictStep i)
       (S.strictStep_comm i)
-  have hAV : ∀ x : ↥(S.strictSubscheme (i + 1)),
+  have hStepMaps : ∀ x : ↥(S.strictSubscheme (i + 1)),
       (S.strictStep i).base x ∈
         ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
-    have hSetClosed : IsClosed ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) :=
-      S.isClosed_keptOpen i hLevelNoetherian h
-    have hImageClosed3 : IsClosed (⇑(S.strictInclusion i).base ''
+    have hKeptClosed : IsClosed ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) :=
+      S.isClosed_keptOpen i hStrictNoeth h
+    have hImageClosed : IsClosed (⇑(S.strictInclusion i).base ''
         ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i))) :=
-      (AlgebraicGeometry.Scheme.Hom.isClosedEmbedding (S.strictInclusion i)).isClosedMap _ hSetClosed
+      (AlgebraicGeometry.Scheme.Hom.isClosedEmbedding (S.strictInclusion i)).isClosedMap _ hKeptClosed
     have hsub : (((S.strictIdeal i).support : Set ↥(S.importedProjectiveLevelBound i)) \
           ((S.centerAt2 i).support : Set ↥(S.importedProjectiveLevelBound i)))
         ⊆ ⇑(S.strictInclusion i).base ''
@@ -421,19 +421,19 @@ theorem isBlowup_strictDropped [AlgebraicGeometry.IsReduced Y]
         ⊆ ⇑(S.stepMap3 i).base ⁻¹' (⇑(S.strictInclusion i).base ''
             ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i))) :=
       closure_minimal (Set.preimage_mono hsub)
-        (hImageClosed3.preimage (S.stepMap3 i).base.hom.continuous)
-    obtain ⟨v, hWitness, hValEqOfEq⟩ := h2 h1
+        (hImageClosed.preimage (S.stepMap3 i).base.hom.continuous)
+    obtain ⟨v, hvMem, hvEq⟩ := h2 h1
     have h3 : (S.strictInclusion i).base ((S.strictStep i).base x)
         = (S.stepMap3 i).base ((S.strictInclusion (i + 1)).base x) := by
       have hc := congrArg (fun f : S.strictSubscheme (i + 1) ⟶ S.importedProjectiveLevelBound i => f.base x)
         (S.strictStep_comm i)
       simpa using hc
     have h4 : (S.strictInclusion i).base v = (S.strictInclusion i).base ((S.strictStep i).base x) := by
-      rw [h3, hValEqOfEq]
+      rw [h3, hvEq]
     have h5 := (AlgebraicGeometry.Scheme.Hom.isClosedEmbedding (S.strictInclusion i)).injective h4
     rw [← h5]
-    exact hWitness
-  have hRangeAux3 : Set.range ⇑(𝟙 (S.strictSubscheme (i + 1))).base
+    exact hvMem
+  have hRangeEq : Set.range ⇑(𝟙 (S.strictSubscheme (i + 1))).base
       = Set.range ⇑(S.strictStep i ⁻¹ᵁ (S.keptOpen i)).ι.base := by
     rw [Scheme.Opens.range_ι]
     have hA : Set.range ⇑(𝟙 (S.strictSubscheme (i + 1))).base = Set.univ := by simp
@@ -441,10 +441,10 @@ theorem isBlowup_strictDropped [AlgebraicGeometry.IsReduced Y]
     symm
     rw [Set.eq_univ_iff_forall]
     intro z
-    exact hAV z
+    exact hStepMaps z
   obtain ⟨ζ, hζ⟩ : ∃ ζ : S.strictSubscheme (i + 1) ≅ (S.strictStep i ⁻¹ᵁ (S.keptOpen i)).toScheme,
       ζ.hom ≫ (S.strictStep i ⁻¹ᵁ (S.keptOpen i)).ι = 𝟙 (S.strictSubscheme (i + 1)) :=
-    ⟨IsOpenImmersion.isoOfRangeEq _ _ hRangeAux3, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hRangeAux3⟩
+    ⟨IsOpenImmersion.isoOfRangeEq _ _ hRangeEq, IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hRangeEq⟩
   have hRestrictEq12 : (ζ.hom ≫ (S.strictStep i ∣_ (S.keptOpen i))) ≫ (S.keptOpen i).ι
       = S.strictStep i := by
     rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, hζ, Category.id_comp]
@@ -461,30 +461,30 @@ theorem isBlowup_strictDropped [AlgebraicGeometry.IsReduced Y]
       ((((S.centerOnStrict i).comap (S.keptOpen i).ι).subschemeι) ≫
         (S.keptOpen i).ι) :=
     ⟨fun _ _ _ => TopologicalSpace.NoetherianSpace.isCompact _⟩
-  have hWEq10 : (S.closureCenterIdeal i).comap (S.keptOpen i).ι
+  have hComapEq : (S.closureCenterIdeal i).comap (S.keptOpen i).ι
       = (S.centerOnStrict i).comap (S.keptOpen i).ι := by
     rw [S.closureCenterIdeal_eq i]
     exact comap_ker_subscheme_open_immersion _ _
   have hRestrictedMapsCompat : isBlowup (ζ.hom ≫ (S.strictStep i ∣_ (S.keptOpen i)))
       ((S.closureCenterIdeal i).comap (S.keptOpen i).ι) := by
-    rw [hWEq10]
+    rw [hComapEq]
     exact (hMapsCompat.restrict2 (S.keptOpen i)).comp_iso ζ
   have hRestrictAux : (S.closureCenterIdeal i).comap (S.componentsUnionOpen i h).ι = ⊤ := by
     refine comap_eq_top_of_avoids_support _ _ ?_
     intro x hx
     have h1 : (S.componentsUnionOpen i h).ι.base x ∈
         ((S.keptOpen i : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) :=
-      S.closureCenter_support_subset_keptOpen i hLevelNoetherian h hx
+      S.closureCenter_support_subset_keptOpen i hStrictNoeth h hx
     have h2 : (S.componentsUnionOpen i h).ι.base x ∈
         ((S.componentsUnionOpen i h : (S.strictSubscheme i).Opens) : Set ↥(S.strictSubscheme i)) := by
       rw [← Scheme.Opens.range_ι]
       exact ⟨x, rfl⟩
-    exact Set.disjoint_left.mp (S.disjoint_components_keptOpen i h hLevelNoetherian) h2 h1
+    exact Set.disjoint_left.mp (S.disjoint_components_keptOpen i h hStrictNoeth) h2 h1
   refine isBlowup_coprod_desc (S.strictStep i) (S.droppedInclusion i) (S.closureCenterIdeal i)
-      (S.keptOpen i) (S.componentsUnionOpen i h) ((S.disjoint_components_keptOpen i h hLevelNoetherian).symm)
-      ?_ hAV ?_ e he hRestrictAux (ζ.hom ≫ (S.strictStep i ∣_ (S.keptOpen i))) hRestrictEq12 hRestrictedMapsCompat
+      (S.keptOpen i) (S.componentsUnionOpen i h) ((S.disjoint_components_keptOpen i h hStrictNoeth).symm)
+      ?_ hStepMaps ?_ e he hRestrictAux (ζ.hom ≫ (S.strictStep i ∣_ (S.keptOpen i))) hRestrictEq12 hRestrictedMapsCompat
   · rw [Set.union_comm]
-    exact S.components_union_keptOpen i h hLevelNoetherian
+    exact S.components_union_keptOpen i h hStrictNoeth
   · intro y
     have hy : (S.droppedInclusion i).base y ∈ Set.range ⇑(S.componentsUnionOpen i h).ι.base := by
       refine ⟨e.hom.base y, ?_⟩
@@ -527,11 +527,11 @@ theorem isBlowup_totalStep_of_coprod (i : ℕ)
   have hQuasiCompact4 : AlgebraicGeometry.QuasiCompact
       ((S.closureCenterIdeal i).subschemeι ≫
         (coprod.inl : S.strictSubscheme i ⟶ S.totalStage i)) := inferInstance
-  have hKer : Scheme.Hom.ker (S.closureCenterIdeal i).subschemeι = S.closureCenterIdeal i := by simp
+  have hKerEq : Scheme.Hom.ker (S.closureCenterIdeal i).subschemeι = S.closureCenterIdeal i := by simp
   have hl : (S.totalCenter i).comap (coprod.inl : S.strictSubscheme i ⟶ S.totalStage i)
       = S.closureCenterIdeal i := by
     rw [S.totalCenter_eq i,
-      comp_inl_ker_comap_inl (Y := S.droppedAccum i) (S.closureCenterIdeal i).subschemeι, hKer]
+      comp_inl_ker_comap_inl (Y := S.droppedAccum i) (S.closureCenterIdeal i).subschemeι, hKerEq]
   have hr : (S.totalCenter i).comap (coprod.inr : S.droppedAccum i ⟶ S.totalStage i) = ⊤ := by
     rw [S.totalCenter_eq i,
       comp_inl_ker_comap_inr_eq_top (Y := S.droppedAccum i) (S.closureCenterIdeal i).subschemeι]
@@ -541,7 +541,7 @@ theorem isBlowup_totalStep_of_coprod (i : ℕ)
   have h₂ : isBlowup (𝟙 (S.droppedAccum i))
       ((S.totalCenter i).comap (coprod.inr : S.droppedAccum i ⟶ S.totalStage i)) := by
     rw [hr]; exact identity_is_blowup_top _
-  have hMapEq12 := isBlowup.coprod_map h₁ h₂
+  have hTwoStep := isBlowup.coprod_map h₁ h₂
   have hcomp :
       (coprodReassocIso (S.strictSubscheme (i + 1)) (S.droppedSubscheme i) (S.droppedAccum i)).hom ≫
           coprod.map (coprod.desc (S.strictStep i) (S.droppedInclusion i)) (𝟙 (S.droppedAccum i)) =
@@ -552,7 +552,7 @@ theorem isBlowup_totalStep_of_coprod (i : ℕ)
     · refine coprod.hom_ext ?_ ?_ <;>
         simp [coprodReassocIso_hom, coprodReassocHom, EmbeddedSequenceData.totalStep,
           coprod.inl_desc, coprod.inr_desc]
-  have hfin := hMapEq12.comp_iso
+  have hfin := hTwoStep.comp_iso
     (coprodReassocIso (S.strictSubscheme (i + 1)) (S.droppedSubscheme i) (S.droppedAccum i))
   rw [hcomp] at hfin
   exact hfin
@@ -562,12 +562,12 @@ end EmbeddedSequenceData
 def EmbeddedSequenceData.HasOpenComponentUnions {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : EmbeddedSequenceData k Y hDimY) : Prop :=
-  ∀ i < S.residueCount, IsOpen (S.componentsInCenterUnion i)
+  ∀ i < S.length3, IsOpen (S.componentsInCenterUnion i)
 
 def EmbeddedSequenceData.LevelsNoetherian {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] {hDimY : Y ⟶ Spec (CommRingCat.of k)}
     [AlgebraicGeometry.LocallyOfFiniteType hDimY] (S : EmbeddedSequenceData k Y hDimY) : Prop :=
-  ∀ i ≤ S.residueCount, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i)
+  ∀ i ≤ S.length3, AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound i)
 
 theorem totalStepsAreBlowups_of_open_noetherian {k : Type u} [Field k] [CharZero k] {Y : Scheme.{u}}
     [AlgebraicGeometry.IsAffine Y] [AlgebraicGeometry.IsReduced Y]
@@ -634,7 +634,7 @@ theorem smooth_vanishingIdeal_clopen {k : Type u} [Field k] {X : Scheme.{u}}
     AlgebraicGeometry.Smooth
       ((Scheme.IdealSheafData.vanishingIdeal
         (⟨C, hC.isClosed⟩ : TopologicalSpace.Closeds ↥X)).subschemeι ≫ p) := by
-  have hRegularity3 : AlgebraicGeometry.IsReduced X := reduced_of_smooth_over_field p
+  have hReduced : AlgebraicGeometry.IsReduced X := reduced_of_smooth_over_field p
   obtain ⟨e, he⟩ := exists_vanishing_iso_of_isClosed
     (⟨C, hC.isOpen⟩ : X.Opens) hC.isClosed
   have key : AlgebraicGeometry.Smooth
@@ -661,9 +661,9 @@ def strictStructureMap (i : ℕ) : S.strictSubscheme i ⟶ Spec (CommRingCat.of 
 theorem strictStructureMap_eq (i : ℕ) :
     S.strictStructureMap i = S.strictInclusion i ≫ S.levelStructureMap i := rfl
 
-theorem locallyOfFiniteType_levelStructureMap (i : ℕ) (hi : i ≤ S.residueCount) :
+theorem locallyOfFiniteType_levelStructureMap (i : ℕ) (hi : i ≤ S.length3) :
     AlgebraicGeometry.LocallyOfFiniteType (S.levelStructureMap i) := by
-  have key : ∀ j : ℕ, j ≤ S.residueCount →
+  have key : ∀ j : ℕ, j ≤ S.length3 →
       AlgebraicGeometry.LocallyOfFiniteType (S.blowupSequence.structureMap2 j) := by
     intro j
     induction j with
@@ -677,7 +677,7 @@ theorem locallyOfFiniteType_levelStructureMap (i : ℕ) (hi : i ≤ S.residueCou
         ih (Nat.le_of_succ_le hn)
       have hno : AlgebraicGeometry.IsNoetherian (S.importedProjectiveLevelBound n) :=
         S.isNoetherian_level n (Nat.le_of_succ_le hn)
-      have hProp : AlgebraicGeometry.IsProper (S.blowupSequence.stepMap2 n) :=
+      have hProper : AlgebraicGeometry.IsProper (S.blowupSequence.stepMap2 n) :=
         blowup_properness_holds (S.importedProjectiveLevelBound n) (S.importedProjectiveLevelBound (n + 1)) (S.blowupSequence.stepMap2 n)
           (S.centerAt2 n) (S.blowupSequence.step_center_spec n hn)
       have hLevelFiniteType : AlgebraicGeometry.LocallyOfFiniteType (S.blowupSequence.stepMap2 n) :=
@@ -688,9 +688,9 @@ theorem locallyOfFiniteType_levelStructureMap (i : ℕ) (hi : i ≤ S.residueCou
   rw [S.levelStructureMap_eq i]
   infer_instance
 
-theorem locallyOfFiniteType_strictStructureMap (i : ℕ) (hi : i ≤ S.residueCount) :
+theorem locallyOfFiniteType_strictStructureMap (i : ℕ) (hi : i ≤ S.length3) :
     AlgebraicGeometry.LocallyOfFiniteType (S.strictStructureMap i) := by
-  have hComp2 : AlgebraicGeometry.LocallyOfFiniteType (S.levelStructureMap i) :=
+  have hFiniteType : AlgebraicGeometry.LocallyOfFiniteType (S.levelStructureMap i) :=
     S.locallyOfFiniteType_levelStructureMap i hi
   have hι : AlgebraicGeometry.LocallyOfFiniteType (S.strictInclusion i) := inferInstance
   rw [S.strictStructureMap_eq i]

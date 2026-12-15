@@ -42,14 +42,14 @@ theorem adjoin_ratios_eq_top3 (R : ℕ → Submodule k K) (one : 1 ∈ R 0) (mul
     adjoin k {a | ∃ g ∈ (R w : Set K), ∃ g' ∈ (R w : Set K), a = g / g'} = ⊤ := by
   obtain ⟨a, b, rfl⟩ := exists_decomposition_of_le m0 hw
   have mm : ∀ {a b x y}, x ∈ R a → y ∈ R b → x * y ∈ R (a + b) := fun p q => mul _ _ (Submodule.mul_mem_mul p q)
-  have scale2 : ∀ {a x}, x ∈ R a → ∀ i, x ^ i ∈ R (i * a) := fun p i => by
+  have hPowMem : ∀ {a x}, x ∈ R a → ∀ i, x ^ i ∈ R (i * a) := fun p i => by
     induction i with
     | zero => rwa [pow_zero, zero_mul]
     | succ i ih => rw [pow_succ, Nat.succ_mul]; exact mm ih p
   obtain ⟨h, hh, h0⟩ : ∃ h ∈ R (c * m + 1), h ≠ 0 := by
     by_contra! n
     exact top_ne_bot (sp.symm.trans (Submodule.span_eq_bot.2 n))
-  have t := mm (scale2 hg a) (scale2 hh b)
+  have t := mm (hPowMem hg a) (hPowMem hh b)
   have t0 := mul_ne_zero (pow_ne_zero a hStepAux5) (pow_ne_zero b h0)
   refine top_unique fun x _ => ?_
   rw [← mul_div_cancel_right₀ x h0]
@@ -103,7 +103,7 @@ theorem eq_top_of_adjoin_eq_top (E : IntermediateField k K) (top : adjoin F (ran
     obtain ⟨e, rfl⟩ := Submodule.mem_span_singleton.1 m
     rw [← Algebra.algebraMap_eq_smul_one] at n
     exact n e.2) inferInstance
-  have hStep16 : π 1 = 0 := p2.le ⟨1, Submodule.subset_span rfl, rfl⟩
+  have hPiOne : π 1 = 0 := p2.le ⟨1, Submodule.subset_span rfl, rfl⟩
   obtain ⟨Φ, hΦ⟩ := ext j hl ((Algebra.linearMap E K ∘ₗ π).restrictScalars k)
   have key : ∀ y : K, ∀ r ∈ Algebra.adjoin F (range (j.comp E.val)), Φ (r * j y) = r * j (π y) := fun y r hr =>
     LinearMap.eqOn_span (f := Φ ∘ₗ LinearMap.mulRight F (j y)) (g := LinearMap.mulRight F (j (π y))) (by
@@ -118,7 +118,7 @@ theorem eq_top_of_adjoin_eq_top (E : IntermediateField k K) (top : adjoin F (ran
   have u := key a s hs
   have v := key 1 r hr
   rw [e, mul_div_cancel₀ _ s0] at u
-  rw [map_one, mul_one, hStep16, ZeroMemClass.coe_zero, map_zero, mul_zero, u] at v
+  rw [map_one, mul_one, hPiOne, ZeroMemClass.coe_zero, map_zero, mul_zero, u] at v
   exact p1 (Subtype.ext ((map_eq_zero j).1 ((mul_eq_zero.1 v).resolve_left s0)))
 
 theorem dropUnit {U : Set K} (a : adjoin F {a | ∃ g ∈ (Submodule.span F (j '' U) : Set L),

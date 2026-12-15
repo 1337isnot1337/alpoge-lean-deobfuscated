@@ -40,9 +40,9 @@ theorem valuation_lt_one_iff_zero_or_inv {x : C.X} (W : ValuationSubring C.field
     mem_nonunits_iff, mem_nonunits_iff, not_iff_not]
   constructor
   · rintro ⟨U, hU⟩
-    have hWitness : ((↑U⁻¹ : W) : C.field) ∈ W.toSubring := (↑U⁻¹ : W).2
-    rw [hW] at hWitness
-    obtain ⟨b, hb⟩ := hWitness
+    have hInvMem : ((↑U⁻¹ : W) : C.field) ∈ W.toSubring := (↑U⁻¹ : W).2
+    rw [hW] at hInvMem
+    obtain ⟨b, hb⟩ := hInvMem
     refine IsUnit.of_mul_eq_one b (hinj ?_)
     have h1 := congrArg Subtype.val U.mul_inv
     rw [hU] at h1
@@ -167,14 +167,14 @@ theorem localRing_points : PointsImplication := by
   have : IsLocalRing (CommRingCat.of F) := inferInstanceAs (IsLocalRing F)
   have hloc : ∀ s : C.RationalPoint2, IsLocalHom (Scheme.stalkClosedPointTo s.1).hom :=
     fun s => Scheme.isLocalHom_stalkClosedPointTo' s.1
-  have auxiliaryBlockCompatibility : ∀ s : C.RationalPoint2, (Scheme.stalkClosedPointTo s.1).hom.comp (constantsToStalk C s.centre2) =
+  have hStalkComp : ∀ s : C.RationalPoint2, (Scheme.stalkClosedPointTo s.1).hom.comp (constantsToStalk C s.centre2) =
       RingHom.id F := by
     intro s
     have := stalk_closed_point_comp_constants C s.1 (𝟙 _) (by rw [s.2, Spec.map_id])
     exact this
   let f : C.RationalPoint2 → rationalValuationRings F C.field := fun s =>
     ⟨(e s.centre2).1,
-      rational_valuation_of_stalk_retraction C _ (he s.centre2).1 (Scheme.stalkClosedPointTo s.1) (hloc s) (auxiliaryBlockCompatibility s)⟩
+      rational_valuation_of_stalk_retraction C _ (he s.centre2).1 (Scheme.stalkClosedPointTo s.1) (hloc s) (hStalkComp s)⟩
   have hinj : Function.Injective f := by
     intro s s' h
     have h' : (e s.centre2).1 = (e s'.centre2).1 := by
@@ -184,7 +184,7 @@ theorem localRing_points : PointsImplication := by
     apply Subtype.ext
     refine (Scheme.Spec_stalkClosedPointTo_fromSpecStalk s.1).symm.trans
       (Eq.trans ?_ (Scheme.Spec_stalkClosedPointTo_fromSpecStalk s'.1))
-    exact point_eq_of_stalk_retractions C hc _ (he s.centre2).1 (f s).2 _ _ (hloc s) (hloc s') (auxiliaryBlockCompatibility s) (auxiliaryBlockCompatibility s')
+    exact point_eq_of_stalk_retractions C hc _ (he s.centre2).1 (f s).2 _ _ (hloc s) (hloc s') (hStalkComp s) (hStalkComp s')
   have hsurj : Function.Surjective f := by
     rintro ⟨W, hP⟩
     set x := e.symm ⟨W, hP.1⟩ with hxDef
@@ -192,7 +192,7 @@ theorem localRing_points : PointsImplication := by
     have hW : W.toSubring = localRing2 x := hx ▸ (he x).1
     obtain ⟨σ, hloc, hσ⟩ := exists_stalk_retraction C W hW hP
     let s : Spec (.of F) ⟶ C.X := Spec.map σ ≫ C.X.fromSpecStalk x
-    have hPoint4 : s (closedPoint _) = x := by
+    have hsClosed : s (closedPoint _) = x := by
       change C.X.fromSpecStalk x ((Spec.map σ) (closedPoint (CommRingCat.of F))) = x
       rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
     obtain ⟨φ, hφ⟩ := Spec.map_surjective (s ≫ C.hom)
@@ -209,7 +209,7 @@ theorem localRing_points : PointsImplication := by
       rfl
     refine ⟨⟨s, by rw [← hφ, hφ1, Spec.map_id]⟩, Subtype.ext ?_⟩
     change (e (s (closedPoint _))).1 = W
-    rw [hPoint4, hx]
+    rw [hsClosed, hx]
   exact ⟨Equiv.ofBijective f ⟨hinj, hsurj⟩, fun s => (he s.centre2).1⟩
 
 end ArithmeticCore.SmoothCurveData

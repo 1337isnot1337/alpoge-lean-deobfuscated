@@ -60,7 +60,7 @@ theorem Q.pivot_column_elimination {g : Matrix ι ι K} (b : IsBlockDiagonal κ 
 theorem of_offdiag_zero_outside (S : Finset ι) : ∀ g : Matrix ι ι K, IsBlockDiagonal κ g → (∀ i j, i ≠ j → i ∉ S ∨ j ∉ S → g i j = 0) → Q O κ g := by
   induction S using Finset.strongInduction with
   | H S ih =>
-  have hMatrixAux8 : ∀ g : Matrix ι ι K, IsBlockDiagonal κ g → (∀ i j, i ≠ j → i ∉ S ∨ j ∉ S → g i j = 0) → ∀ i₀ ∈ S, g i₀ i₀ ≠ 0 →
+  have hBlockDiag : ∀ g : Matrix ι ι K, IsBlockDiagonal κ g → (∀ i j, i ≠ j → i ∉ S ∨ j ∉ S → g i j = 0) → ∀ i₀ ∈ S, g i₀ i₀ ≠ 0 →
       (∀ i ∈ S, ∀ j ∈ S, O.valuation (g i j) ≤ O.valuation (g i₀ i₀)) → Q O κ g := fun g b o i₀ m z l => by
     have x : ∀ i j, κ i ≠ κ j → g i i₀ / g i₀ i₀ * g i₀ j = 0 := fun i j n => by
       by_cases e : κ i = κ i₀
@@ -104,14 +104,14 @@ theorem of_offdiag_zero_outside (S : Finset ι) : ∀ g : Matrix ι ι K, IsBloc
   push Not at z
   obtain ⟨i, m768693, j, hjMem11, n⟩ := z
   obtain ⟨⟨a, c⟩, m, l⟩ := (S ×ˢ S).exists_max_image (fun t => O.valuation (g t.1 t.2)) ⟨(i, j), Finset.mk_mem_product m768693 hjMem11⟩
-  obtain ⟨hMeasA2, hMem8⟩ := Finset.mem_product.1 m
+  obtain ⟨hiMem, hjMem⟩ := Finset.mem_product.1 m
   have z : g a c ≠ 0 := O.valuation.pos_iff.1 ((O.valuation.pos_iff.2 n).trans_le (l (i, j) (Finset.mk_mem_product m768693 hjMem11)))
   have k : κ a = κ c := by_contra fun n => z (b a c n)
   have k' : ∀ i, κ (Equiv.swap a c i) = κ i := Equiv.apply_swap_eq_self k
-  have s' : ∀ i, (Equiv.swap a c i ∈ S) = (i ∈ S) := Equiv.apply_swap_eq_self (v := (· ∈ S)) (propext (iff_of_true hMeasA2 hMem8))
-  have fx : ∀ i ∉ S, Equiv.swap a c i = i := fun i h => Equiv.swap_apply_of_ne_of_ne (fun t => h (t ▸ hMeasA2)) fun t => h (t ▸ hMem8)
-  have := (hMatrixAux8 (g.submatrix (Equiv.swap a c) id) (fun i j n => b _ j (by rwa [k'])) (fun i j n c => o _ j (fun t => n (c.elim
-    (fun c => (fx i c).symm.trans t) fun c => (Equiv.swap a _).injective (t.trans (fx j c).symm))) (by rwa [s'])) c hMem8 (by simpa using z) fun i m768693 j hjMem11 => by
+  have s' : ∀ i, (Equiv.swap a c i ∈ S) = (i ∈ S) := Equiv.apply_swap_eq_self (v := (· ∈ S)) (propext (iff_of_true hiMem hjMem))
+  have fx : ∀ i ∉ S, Equiv.swap a c i = i := fun i h => Equiv.swap_apply_of_ne_of_ne (fun t => h (t ▸ hiMem)) fun t => h (t ▸ hjMem)
+  have := (hBlockDiag (g.submatrix (Equiv.swap a c) id) (fun i j n => b _ j (by rwa [k'])) (fun i j n c => o _ j (fun t => n (c.elim
+    (fun c => (fx i c).symm.trans t) fun c => (Equiv.swap a _).injective (t.trans (fx j c).symm))) (by rwa [s'])) c hjMem (by simpa using z) fun i m768693 j hjMem11 => by
       simpa using l (Equiv.swap a c i, j) (Finset.mk_mem_product (by rwa [s']) hjMem11)).mul (a := (1 : Matrix ι ι O).submatrix (Equiv.swap a c) id)
     (fun i j n => isBlockDiagonal_one (κ := κ) _ j (by rwa [k'])) (by
       rw [det_permute, det_one, mul_one]

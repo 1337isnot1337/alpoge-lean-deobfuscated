@@ -20,9 +20,9 @@ variable {S : Set (EuclideanSpace ℝ (Fin 2))}
 private theorem mem_line_of_collinear {a b c : EuclideanSpace ℝ (Fin 2)}
     (h : Collinear ℝ {a, b, c}) :
     c ∈ euclideanLine (a 1 - b 1) (b 0 - a 0) ((a 1 - b 1) * a 0 + (b 0 - a 0) * a 1) := by
-  obtain ⟨v, hWitness⟩ := (collinear_iff_of_mem (Set.mem_insert a _)).1 h
-  obtain ⟨r, hr⟩ := hWitness b (by simp)
-  obtain ⟨s, hs⟩ := hWitness c (by simp)
+  obtain ⟨v, hvSpec⟩ := (collinear_iff_of_mem (Set.mem_insert a _)).1 h
+  obtain ⟨r, hr⟩ := hvSpec b (by simp)
+  obtain ⟨s, hs⟩ := hvSpec c (by simp)
   have hb : ∀ i, b i = r * v i + a i := fun i => by rw [hr]; simp
   have hc : ∀ i, c i = s * v i + a i := fun i => by rw [hs]; simp
   simp only [euclideanLine, Set.mem_ofPred_eq, hb, hc]
@@ -107,8 +107,8 @@ theorem derive_count_and_algebraic_conclusions : CountAndVanishingConsequences :
     · exact exists_vanishing_poly_of_finite hfin
     · rcases subset_line_or_reference_points hS hinf with ⟨a, b, c, hab, hsub⟩ | ⟨g, p, hp⟩
       · exact exists_vanishing_poly_of_subset_line hab hsub
-      · obtain ⟨P, hP, -, hPIn⟩ := hB g S p hp
-        exact ⟨P, hP, hPIn⟩
+      · obtain ⟨P, hP, -, hPSpec⟩ := hB g S p hp
+        exact ⟨P, hP, hPSpec⟩
 
 theorem derive_distance_set_conclusions : PlaneDistanceBoundConsequences := by
   refine fun B => ⟨fun hB S hS hinf => ?_, fun hB S hS hd => ?_, fun hB S hS hinf => ?_⟩
@@ -133,17 +133,17 @@ theorem derive_distance_set_conclusions : PlaneDistanceBoundConsequences := by
       · exact ha (by linarith)
       · exact hb (by linarith)
     · obtain ⟨y, hy⟩ := hB g S p hp 0 1 one_pos
-      obtain ⟨z, hz, hzLeS⟩ := hd.inter_open_nonempty _ Metric.isOpen_ball
+      obtain ⟨z, hz, hzMem⟩ := hd.inter_open_nonempty _ Metric.isOpen_ball
         (Metric.nonempty_ball.2 (by positivity : (0 : ℝ) < 1 / (B g + 1)))
-      exact (hy hz).2 hzLeS
+      exact (hy hz).2 hzMem
   · rcases subset_line_or_reference_points hS hinf with ⟨a, b, c, hab, hsub⟩ | ⟨g, p, hp⟩
     · exact .inl ⟨a, b, c, hab, by rwa [Set.inter_eq_left.2 hsub]⟩
     · have hPrimesNe : p 0 ≠ p 1 := hp.2.1.1.ne (by decide)
-      have hRest : ∀ Γ, BoundedDistancesTo (B g) (S \ Γ) p → (S ∩ Γ).Infinite := fun Γ hN hfin =>
+      have hInfinite : ∀ Γ, BoundedDistancesTo (B g) (S \ Γ) p → (S ∩ Γ).Infinite := fun Γ hN hfin =>
         hinf (by rw [← Set.inter_union_sdiff S Γ]; exact hfin.union (hN.finite_of_ne hPrimesNe))
       rcases hB g S p hp with hN | ⟨Γ, ⟨a, b, c, hab, rfl⟩ | ⟨c, r, hr, rfl⟩, -, hN⟩
       · exact absurd (hN.finite_of_ne hPrimesNe) hinf
-      · exact .inl ⟨a, b, c, hab, hRest _ hN⟩
-      · exact .inr ⟨c, r, hr, hRest _ hN⟩
+      · exact .inl ⟨a, b, c, hab, hInfinite _ hN⟩
+      · exact .inr ⟨c, r, hr, hInfinite _ hN⟩
 
 end ArithmeticResults.HomogeneousMap

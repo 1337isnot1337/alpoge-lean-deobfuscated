@@ -41,9 +41,9 @@ theorem pivoted_factors_le_one_of_nonarchimedean (minorBound : LeadingMinorPivot
   unfold reductionPair
   split_ifs with h
   · set τ := choosePivotOrder w M
-    obtain ⟨Y, B, hYBound3⟩ := pivotFactor F _ _ M τ h
+    obtain ⟨Y, B, hBSpec⟩ := pivotFactor F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F ×
-      Matrix (Fin (s + r)) (Fin (s + r)) F => PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hYBound3⟩
+      Matrix (Fin (s + r)) (Fin (s + r)) F => PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hBSpec⟩
     have hτ : ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := by
       obtain ⟨τ', h', hp⟩ := minorBound F _ w _ M τ (h (Fin.last _))
       exact (Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
@@ -63,18 +63,18 @@ theorem finite_place_chart_bound2 : FinitePlaceChartBound := by
   intro minorBound pivotFactor F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e j w i
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK, hMin, -⟩ := hP
   obtain ⟨hu, -, hfin, -⟩ := hK
-  obtain ⟨hInitialWitness, hNormProd, -, huw, hExp, hBase4⟩ := hfin w
-  have hAux4 := (hu false).1
-  obtain ⟨hKey6, horder⟩ := hC.2.1 (d.κ₁ w) hInitialWitness
+  obtain ⟨hInitialWitness, hWitnessSpec, -, huw, hExp, hOrderSpec⟩ := hfin w
+  have hUFalse := (hu false).1
+  obtain ⟨orderBound, horder⟩ := hC.2.1 (d.κ₁ w) hInitialWitness
     fun j => choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j)
-  replace hKey6 : ch.shape (d.finitePlaceClass ch w) = d.κ₁ w := hKey6
+  replace orderBound : ch.shape (d.finitePlaceClass ch w) = d.κ₁ w := orderBound
   replace horder : ch.order (d.finitePlaceClass ch w) =
       fun j : Fin (s + 1) => choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j) := horder
   have hΦ : ∀ a b, w (rectanglePlaceMatrix (d.κ₁ w) (d.u false) a b) ≤ 1 :=
-    finite_place_rectangle_entry_le_one hAux4 huw hInitialWitness.2.2 fun h => (hBase4 h).2
+    finite_place_rectangle_entry_le_one hUFalse huw hInitialWitness.2.2 fun h => (hOrderSpec h).2
   have hM : ∀ (stage2 : ℕ) l levelStepCount, w (d.scaledStageMatrix ch (d.κ₁ w) stage2 l levelStepCount) ≤ 1 := by
     intro stage2 l levelStepCount
-    simp only [HeightSetup.scaledStageMatrix, hNormProd, HeightSetup.inverseScale2, Bool.false_eq_true, ↓reduceIte,
+    simp only [HeightSetup.scaledStageMatrix, hWitnessSpec, HeightSetup.inverseScale2, Bool.false_eq_true, ↓reduceIte,
       one_pow, Matrix.diagonal_one, Matrix.mul_one]
     by_cases hk : (levelStepCount : ℕ) < stage2 ∧ (levelStepCount : ℕ) < s
     · simpa [Matrix.mul_apply, HeightSetup.eventual_base_mem, hk] using (hMin.2.2.1 l ⟨levelStepCount, hk.2⟩).1 w
@@ -83,27 +83,27 @@ theorem finite_place_chart_bound2 : FinitePlaceChartBound := by
       (∀ l i, w ((d.stageFactorization ch (d.finitePlaceClass ch w) j₀).1 l i) ≤ 1) ∧
         ∀ i k', w ((d.stageFactorization ch (d.finitePlaceClass ch w) j₀).2 i k') ≤ 1 := by
     intro j₀
-    rw [HeightSetup.stageFactorization, hKey6, horder]
+    rw [HeightSetup.stageFactorization, orderBound, horder]
     dsimp only
     rw [Fin.ofNat_val_eq_self]
     exact pivoted_factors_le_one_of_nonarchimedean minorBound pivotFactor (fun x y => w.add_le x y) (hM j₀)
-  have hfEq := hfac (j.getD 0)
+  have hFactor := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd] using (hExp l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, Sum.elim_inl,
+  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using huw
+  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using (hExp l).1
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     convert (hExp l).2 using 2
     by_cases hKindTwo : (d.κ₁ w).kind = 2 <;>
-      simp only [hKindTwo, ↓reduceIte, pow_one, pow_zero, add_zero, zpow_add₀ hAux4, zpow_one, zpow_neg,
+      simp only [hKindTwo, ↓reduceIte, pow_one, pow_zero, add_zero, zpow_add₀ hUFalse, zpow_one, zpow_neg,
         div_eq_mul_inv, mul_inv, inv_inv] <;> ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, Sum.elim_inl,
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
-    split_ifs <;> first | exact hfEq.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, hKey6, hNormProd, Sum.elim_inl,
+    split_ifs <;> first | exact hFactor.1 _ _ | simp
+  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
-    split_ifs <;> first | exact hfEq.1 _ _ | simp
-  · simp [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, hKey6, hNormProd]
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hfEq.2 q.1 q.2
+    split_ifs <;> first | exact hFactor.1 _ _ | simp
+  · simp [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, orderBound, hWitnessSpec]
+  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hFactor.2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2

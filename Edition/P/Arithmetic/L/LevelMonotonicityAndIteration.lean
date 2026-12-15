@@ -64,13 +64,13 @@ theorem functional_bound_of_level_step : LevelStepConsequenceReduction := by
     have hBoxStep : LocalModels.IsIntegerStep (y ⊞₂ g • y) (2 * ρ) := by rw [two_mul]; exact ly.box hShiftStepRho
     have hBoxEstimate := FiltrationApproximation.defect_sum_le_add_quadratic d c0 S.hA.box S.one_le compatibility_of_successive_data fg (ly.mono hRhoLeWidth) hShiftStepWidth
     have hBoxDLe : d.D (y ⊞₂ g • y) ≤ 2 * D + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2 := by linarith
-    have hScaleBound25 : 2 ^ j * ((2 * D + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2) + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2) ≤
+    have hScaledSumBound : 2 ^ j * ((2 * D + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2) + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2) ≤
         S.Db := by linarith
     have hDoubleEAddSqrtNonneg : 0 ≤ 2 * e + S.translateWitt := by linarith
     have hIteratedCardLt : m + S.levelBounds3 + 2 * (j : ℝ) * S.levelBounds3 < S.W.card := by linarith
     have IH := ih (y ⊞₂ g • y) (2 * ρ) (2 * D + 2 * S.c₀ * (S.depth5 : ℝ) ^ 2) (2 * e + S.translateWitt)
         (m + S.levelBounds3)
-      hBoxAdmissible hBoxStep hBoxDLe hDoubleRhoBound hScaleBound25 hShiftSpec hDoubleEAddSqrtNonneg hIteratedCardLt
+      hBoxAdmissible hBoxStep hBoxDLe hDoubleRhoBound hScaledSumBound hShiftSpec hDoubleEAddSqrtNonneg hIteratedCardLt
     have hOneLeSqrtPow : 1 ≤ Real.sqrt 2 ^ j := one_le_pow₀ hs1
     have hSqrtPowNeZero : Real.sqrt 2 ^ j ≠ 0 := by positivity
     have hsne : Real.sqrt 2 ≠ 0 := by positivity

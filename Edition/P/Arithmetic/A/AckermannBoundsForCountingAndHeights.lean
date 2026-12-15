@@ -19,13 +19,13 @@ namespace ArithmeticCore.AckermannEstimates
 open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
 
 structure CountingAndHeightBounds (A B C : ℕ → ℕ) : Prop where
-  bound14 : Integral.integralPointBoundWith A
+  integral_point_bound : Integral.integralPointBoundWith A
   degree : UniformPointCountBound B
   importedPlaneHeightTheorem : UniformAffineZeroCountBound B
-  abelian_bound_spec : Integral.numberFieldThueBoundWith C
+  thue_bound : Integral.numberFieldThueBoundWith C
   line : ConjugateSquareBounds.RationalDistanceStructureAt (C 0)
   importedLogarithmicGeneralBound : ConjugateSquareBounds.GeneralPositionBoundAt (C 0)
-  hExceptionBound : HyperellipticHeights.lineOrCircleExceptionBound (C 0)
+  final_bound2 : HyperellipticHeights.lineOrCircleExceptionBound (C 0)
 
 theorem bounds_of_step_estimates {G A B C : ℕ → ℕ} (h : Good G) (frames : DegreeBoundStatement G G) (hA : IteratedLift 1 (jump2^[1] G) A)
     (hB : IteratedLift 5 (jump2^[1] G) B) (hC : IteratedLift (0 + 1) (jump2^[6] G) C) : CountingAndHeightBounds A B C := by
@@ -52,9 +52,9 @@ theorem uniform_count_ack : UniformPointCountBound fun g => ack 11 (g + 5) := cl
 
 theorem plane_height_bound_ack : UniformAffineZeroCountBound fun g => ack 11 (g + 5) := closing_condition.importedPlaneHeightTheorem
 
-theorem integral_bound_ack_seven : Integral.integralPointBoundWith fun g => ack 7 (g + 5) := closing_condition.bound14
+theorem integral_bound_ack_seven : Integral.integralPointBoundWith fun g => ack 7 (g + 5) := closing_condition.integral_point_bound
 
-theorem integral_bound_ack_twelve : Integral.numberFieldThueBoundWith fun g => ack 12 (g + 5) := closing_condition.abelian_bound_spec
+theorem integral_bound_ack_twelve : Integral.numberFieldThueBoundWith fun g => ack 12 (g + 5) := closing_condition.thue_bound
 
 theorem line_bound_ack : ConjugateSquareBounds.RationalDistanceStructureAt (ack 12 5) := by
   have h := closing_condition.line
@@ -67,7 +67,7 @@ theorem logarithmic_general_bound_ack : ConjugateSquareBounds.GeneralPositionBou
   rwa [Nat.zero_add] at h
 
 theorem auxiliary_bound_ack_twelve : HyperellipticHeights.lineOrCircleExceptionBound (ack 12 5) := by
-  have h := closing_condition.hExceptionBound
+  have h := closing_condition.final_bound2
   beta_reduce at h
   rwa [Nat.zero_add] at h
 

@@ -56,8 +56,8 @@ theorem adjoin_pair_coords_eq_top (W : ι → C) : IntermediateField.adjoin ℚ 
   have hz : (z : C) ∈ (IntermediateField.adjoin ℚ (Set.range (pairCoords W))).map (gen W).val := by
     rw [IntermediateField.adjoin_map, ← Set.range_comp]
     exact (adjoin_padded_coordinates_eq_gen W).symm ▸ z.2
-  obtain ⟨z', hz', hzAux⟩ := hz
-  exact (Subtype.ext hzAux : z' = z) ▸ hz'
+  obtain ⟨z', hz', hValEq⟩ := hz
+  exact (Subtype.ext hValEq : z' = z) ▸ hz'
 
 def pairOfGenerators (W : ι → C) {n : ℕ} (shiftDerivation : Basis (Fin n) (gen W) (Derivation ℚ (gen W) (gen W))) : Pair where
   K := gen W

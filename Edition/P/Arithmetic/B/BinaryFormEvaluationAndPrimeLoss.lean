@@ -6,7 +6,7 @@ normalized valuation losses, and proves invariance under rescaling and compatibl
 import P.Arithmetic.S.SquarefreeFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open Polynomial NumberField ArithmeticCore.HeightElimination
 
 private def embeddingAbsoluteValue {K : Type} [Field K] (σ : K →+* ℂ) : AbsoluteValue K ℝ where
@@ -64,7 +64,7 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
   set fF := f.map φ with hFDef6
   have hFDeg : fF.natDegree = q := by rw [hFDef6, natDegree_map_eq_of_injective hφ, hIndexWeightEq]
   have hDerivDeg : (derivative fF).natDegree = q - 1 := by rw [natDegree_derivative, hFDeg]
-  obtain ⟨u, w, -, -, auxiliaryBlockCompatibility⟩ := exists_mul_add_mul_eq_C_resultant (m := q) (n := q - 1) f
+  obtain ⟨u, w, -, -, hResultantBezout⟩ := exists_mul_add_mul_eq_C_resultant (m := q) (n := q - 1) f
       (derivative f)
     hIndexWeightEq.le ((natDegree_derivative_le f).trans (by rw [hIndexWeightEq])) (Or.inl (by omega))
   have hMapRes : φ (resultant f (derivative f) q (q - 1)) =
@@ -75,7 +75,7 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
     have hResNeZero := resultant_ne_zero fF (derivative fF) hsep
     rw [hFDeg, hDerivDeg, ← hMapRes, h0, map_zero] at hResNeZero
     exact hResNeZero rfl
-  · rw [← auxiliaryBlockCompatibility]; ring
+  · rw [← hResultantBezout]; ring
   ·
     have hc : ∀ k, house (φ (f.coeff k)) ≤ Real.exp B' := by
       intro k
@@ -121,12 +121,12 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
     · exact Real.one_le_exp (by positivity)
     · exact hHouseLe.trans (factorial_mul_pow_le_exp q B' hq hB)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 namespace HomogeneousEvalLogHouseBound
@@ -216,12 +216,12 @@ theorem homogeneous_eval_log_house_bound : HomogeneousEvalLogHouseBound := by
     mul_le_mul_of_nonneg_left (log_max_house_le_max_log_house x y) (Nat.cast_nonneg q)
   have hWitness : logHouse (evalBinaryForm G x y) = Real.log (max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F))) := rfl
   linarith
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open NumberField Module IsDedekindDomain ArithmeticCore.F
 
 namespace EvaluationRadicalBound
@@ -339,12 +339,12 @@ theorem eval_radical_le_loss_add_log_norm : EvaluationRadicalBound := by
   · rw [ite_eq_right hWitness]
     split_ifs <;> linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField IsDedekindDomain
 
 namespace ProjectiveLossInvariance
@@ -393,12 +393,12 @@ theorem loss_eq_of_cross_mul_eq : ProjectiveLossInvariance := by
   refine finsum_congr fun v => ?_
   rw [propext (ProjectiveLossInvariance.valuation_drop_iff_of_cross_mul_eq hG hb hμ h v)]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Poly3
 open MvPolynomial NumberField IsDedekindDomain
 
 namespace ShearLossFromIdentities
@@ -429,6 +429,6 @@ theorem loss_shear_of_shear_identities : ShearLossFromIdentities := by
   unfold normalizedValuationLoss
   simp only [hValEq14, max_valuation_shear_eq]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Poly3
 
 end

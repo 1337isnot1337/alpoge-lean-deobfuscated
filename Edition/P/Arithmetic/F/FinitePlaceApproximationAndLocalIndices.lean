@@ -136,10 +136,10 @@ private lemma exists_span_eq_pow_mul_not_le (P : Ideal (𝓞 F)) [P.IsPrime] (hP
     refine Nat.exists_eq_succ_of_ne_zero fun h0 => Nat.find_spec hex ?_
     rw [h0, pow_zero, Ideal.one_eq_top]
     exact Submodule.mem_top (R := 𝓞 F)
-  have hmError : m ∈ P ^ e := by
+  have hmMem : m ∈ P ^ e := by
     have := Nat.find_min hex (show e < Nat.find hex by omega)
     simpa using this
-  obtain ⟨I, hI⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 hmError)
+  obtain ⟨I, hI⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 hmMem)
   refine ⟨e, I, hI, fun hle => Nat.find_spec hex ?_⟩
   rw [he, pow_succ]
   have hle' : Ideal.span {m} ≤ P ^ e * P := hI ▸ Ideal.mul_mono_right hle
@@ -149,26 +149,26 @@ theorem single_place_integral_approximation : SinglePlaceIntegralApproximation :
   intro F _ _ w x
   obtain ⟨y, m, hm0, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 F) x
   have hm : m ≠ 0 := nonZeroDivisors.ne_zero hm0
-  have hLeading2 : algebraMap (𝓞 F) F m ≠ 0 :=
+  have hmNeZero : algebraMap (𝓞 F) F m ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective (𝓞 F) F)).2 hm
-  set PowerOfTwoConstraints := FinitePlace.maximalIdeal w with hGeneratedAux
-  have hmax : PowerOfTwoConstraints.asIdeal.IsMaximal := PowerOfTwoConstraints.isMaximal
-  obtain ⟨e, I, hI, hIP⟩ := exists_span_eq_pow_mul_not_le PowerOfTwoConstraints.asIdeal hmax.ne_top hm
-  have hsup : I ⊔ PowerOfTwoConstraints.asIdeal = ⊤ :=
+  set maxIdeal := FinitePlace.maximalIdeal w with hGeneratedAux
+  have hmax : maxIdeal.asIdeal.IsMaximal := maxIdeal.isMaximal
+  obtain ⟨e, I, hI, hIP⟩ := exists_span_eq_pow_mul_not_le maxIdeal.asIdeal hmax.ne_top hm
+  have hsup : I ⊔ maxIdeal.asIdeal = ⊤ :=
     hmax.out.2 _ (lt_of_le_not_ge le_sup_right fun h => hIP (le_sup_left.trans h))
-  have hPermLe : I ⊔ PowerOfTwoConstraints.asIdeal ^ e = ⊤ :=
+  have hSupTop : I ⊔ maxIdeal.asIdeal ^ e = ⊤ :=
     Ideal.isCoprime_iff_sup_eq.1 ((Ideal.isCoprime_iff_sup_eq.2 hsup).pow_right)
   obtain ⟨c, hc, p, hp, hcp⟩ :=
-    Submodule.mem_sup.1 (show (1 : 𝓞 F) ∈ I ⊔ PowerOfTwoConstraints.asIdeal ^ e by rw [hPermLe]; trivial)
-  have hmul : ∀ q ∈ PowerOfTwoConstraints.asIdeal ^ e, ∀ i ∈ I, ∃ t, q * i = t * m := by
+    Submodule.mem_sup.1 (show (1 : 𝓞 F) ∈ I ⊔ maxIdeal.asIdeal ^ e by rw [hSupTop]; trivial)
+  have hmul : ∀ q ∈ maxIdeal.asIdeal ^ e, ∀ i ∈ I, ∃ t, q * i = t * m := by
     intro q hq i hi
-    have hq5 : q * i ∈ Ideal.span {m} := hI ▸ Ideal.mul_mem_mul hq hi
-    obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 hq5
+    have hqiMem : q * i ∈ Ideal.span {m} := hI ▸ Ideal.mul_mem_mul hq hi
+    obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 hqiMem
     exact ⟨t, ht.symm⟩
   refine ⟨algebraMap (𝓞 F) F c * (algebraMap (𝓞 F) F y / algebraMap (𝓞 F) F m), ?_, ?_⟩
-  · obtain ⟨i, hi, hPoint12⟩ := Set.not_subset.1 hIP
+  · obtain ⟨i, hi, hiNotMem⟩ := Set.not_subset.1 hIP
     obtain ⟨t, ht⟩ := hmul p hp i hi
-    refine le_one_of_mul_eq_local_denominator w (s := i) (t := t * y) hPoint12 ?_
+    refine le_one_of_mul_eq_local_denominator w (s := i) (t := t * y) hiNotMem ?_
     have hp' : algebraMap (𝓞 F) F p = 1 - algebraMap (𝓞 F) F c := by
       rw [eq_sub_iff_add_eq, ← map_add, add_comm, hcp, map_one]
     have ht' := congrArg (algebraMap (𝓞 F) F) ht
@@ -177,7 +177,7 @@ theorem single_place_integral_approximation : SinglePlaceIntegralApproximation :
     field_simp
     linear_combination (algebraMap (𝓞 F) F y) * ht'
   · intro v hWitness
-    have hnle : ¬ PowerOfTwoConstraints.asIdeal ^ e ≤ (FinitePlace.maximalIdeal v).asIdeal := by
+    have hnle : ¬ maxIdeal.asIdeal ^ e ≤ (FinitePlace.maximalIdeal v).asIdeal := by
       intro hle
       have hle' := Ideal.IsPrime.le_of_pow_le hle
       have heq := hmax.eq_of_le (FinitePlace.maximalIdeal v).isPrime.ne_top hle'
@@ -251,10 +251,10 @@ end ScalarLocalIndexFormula
 
 open ScalarLocalIndexFormula in
 theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
-  intro F _ _ w d hd hVariance
+  intro F _ _ w d hd hDIntegral
   set v := w.maximalIdeal
-  have hMulAux : v.valuation F d ≤ 1 := (finite_place_le_one_iff_valuation_le_one w d).1 hVariance
-  obtain ⟨n, ⟨s, hs⟩, hns⟩ := v.exists_primeCompl_mul_eq_of_integer d hMulAux
+  have hValLeOne : v.valuation F d ≤ 1 := (finite_place_le_one_iff_valuation_le_one w d).1 hDIntegral
+  obtain ⟨n, ⟨s, hs⟩, hns⟩ := v.exists_primeCompl_mul_eq_of_integer d hValLeOne
   have hs1 : w (s : F) = 1 := by
     have h := (valuation_eq_one_iff_notMem (K := F) (v := v)).2 hs
     exact le_antisymm (finite_place_integer_le_one9 w s) ((one_le_finite_place_iff_valuation w _).2 h.ge)
@@ -287,13 +287,13 @@ theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
     rw [QuotientAddGroup.eq, AddSubgroup.mem_addSubgroupOf, mem_local_integral_vectors_one_iff]
     have hlt : w ((x : F) - d * (a : Fin 1 → F) 0) < w d :=
       (finite_place_lt_iff_valuation_lt5 w _ _).2 (by simpa using hx)
-    have hdPos : 0 < w d := FinitePlace.pos_iff.2 hd
+    have hWPos : 0 < w d := FinitePlace.pos_iff.2 hd
     have heq : -((x : F) / d) + (a : Fin 1 → F) 0 = (d * (a : Fin 1 → F) 0 - x) / d := by
       field_simp; ring
     change w (-((x : F) / d) + (a : Fin 1 → F) 0) ≤ 1
-    rw [heq, map_div₀, div_le_one hdPos, map_sub_rev]
+    rw [heq, map_div₀, div_le_one hWPos, map_sub_rev]
     exact hlt.le
-  have hKer : Φ.ker = (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})).toAddSubgroup := by
+  have hKerEq : Φ.ker = (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})).toAddSubgroup := by
     ext x
     rw [AddMonoidHom.mem_ker, Submodule.mem_toAddSubgroup, ← finite_place_le_iff_mem_prime_pow w x n hnNeZero, hwn]
     change (QuotientAddGroup.mk (g x) : localIntegralPreimage w !![d] ⧸ H) = 0 ↔ _
@@ -303,7 +303,7 @@ theorem scalar_local_index_formula : ScalarLocalIndexFormula := by
   have hidx : localPreimageIndex w !![d] =
       Ideal.absNorm (v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {n})) := by
     rw [localPreimageIndex, AddSubgroup.index_eq_card,
-      ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective Φ hsurj).toEquiv, hKer,
+      ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective Φ hsurj).toEquiv, hKerEq,
       Ideal.absNorm_apply, Submodule.cardQuot_apply]
     rfl
   rw [hidx, map_pow, Nat.cast_pow, ← hwn]

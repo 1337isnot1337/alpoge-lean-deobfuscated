@@ -35,10 +35,10 @@ theorem weighted_posLog_le_logHeight (w : InfinitePlace L) (x : L) :
 theorem log_norm_embedding_le_logHeight (σ : L →+* ℂ) (x : L) : log ‖σ x‖ ≤ Height.logHeight₁ x := by
   have h := weighted_posLog_le_logHeight (InfinitePlace.mk σ) x
   rw [InfinitePlace.apply] at h
-  have hlog : log ‖σ x‖ ≤ log⁺ ‖σ x‖ := by
+  have hLogLePos : log ‖σ x‖ ≤ log⁺ ‖σ x‖ := by
     rw [posLog_apply]
     exact le_max_right _ _
-  have hMult : log⁺ ‖σ x‖ ≤ ((InfinitePlace.mk σ).mult : ℝ) * log⁺ ‖σ x‖ :=
+  have hPosLogLeMult : log⁺ ‖σ x‖ ≤ ((InfinitePlace.mk σ).mult : ℝ) * log⁺ ‖σ x‖ :=
     le_mul_of_one_le_left posLog_nonneg InfinitePlace.one_le_mult
   linarith
 

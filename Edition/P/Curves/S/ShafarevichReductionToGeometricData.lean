@@ -23,7 +23,7 @@ theorem genus_eq_of_has_genus (hTranscRank : IntegralClosureChartProperties) {k 
   obtain ⟨φ, hφ⟩ := h.1
   obtain ⟨tr, fin, ev⟩ := h.2 φ hφ
   obtain ⟨N, hN⟩ := genus_spec (k := k) (F := L)
-  obtain ⟨m, hm, hundred_le_lam⟩ := (ev.and (eventually_ge_atTop N.toNat)).exists
+  obtain ⟨m, hm, hmProp⟩ := (ev.and (eventually_ge_atTop N.toNat)).exists
   have ne : φ ≠ 0 := fun e => tr (e ▸ isAlgebraic_zero)
   have deg : (m • (principalDivisorOfFunction k φ)⁻).degree = (m * finrank k⟮φ⟯ L : ℕ) := by simp [degree_pole_divisor_eq_finrank tr]
   have key (P : Place2 k L) (f : L) : P.1.valuationSubring.valuation f ≤ max 1 (P.1.valuationSubring.valuation φ) ^ m ↔
@@ -61,11 +61,11 @@ theorem ExplicitBoundsAndTwoVarietyInputs.exists_geometric_base_change (T : Expl
   have up := T.lift10 F C.field _ L fn inferInstance top _ gen
   refine ⟨L, _, _, _, _, ‹_›, ‹_›, (T.familyData F C.field _ L fn inferInstance top).1, function_field_of_has_genus up,
     genus_eq_of_has_genus T.standard up, fun l good => ?_⟩
-  obtain ⟨hFirstCoord2, ExtendedLabel, _, _, _, _, W, ρ, τ, x, jet_block_map_eq_top, hMuSurj, const, base, low, ⟨y, hy⟩, tr, deg, span⟩ :=
+  obtain ⟨definedOver, label, _, _, _, _, W, ρ, τ, x, hJetTop, hReconstruct, const, base, low, ⟨y, hy⟩, tr, deg, span⟩ :=
     T.descend3 F C.field _ L _ _ top gen ((T.genus_input F C _ _ (T.orderValuationSubring F l)).1 good)
-  let R : FrobeniusPointReduction (AlgebraicClosure F) L hFirstCoord2 ExtendedLabel := ⟨W, ρ, τ, jet_block_map_eq_top, (T.jetLift L ExtendedLabel W ρ ⊤ jet_block_map_eq_top).1, hMuSurj, const⟩
+  let R : FrobeniusPointReduction (AlgebraicClosure F) L definedOver label := ⟨W, ρ, τ, hJetTop, (T.jetLift L label W ρ ⊤ hJetTop).1, hReconstruct, const⟩
   have res (f : W) : R.residueMap8 f = ρ f := FrobeniusPointReduction.reduce_coe (R := R) f
-  refine ⟨hFirstCoord2, ExtendedLabel, _, _, _, ‹_›, function_field_of_has_genus low, R, fun a => (base a).trans (T.orderValuationSubring F l a).symm,
+  refine ⟨definedOver, label, _, _, _, ‹_›, function_field_of_has_genus low, R, fun a => (base a).trans (T.orderValuationSubring F l a).symm,
     ⟨y, hy ▸ ⟨x.2, (res x).symm ▸ tr, (res x).symm ▸ deg⟩⟩,
     (genus_eq_of_has_genus T.standard up).trans (genus_eq_of_has_genus T.standard low).symm, top_unique (span.ge.trans ?_)⟩
   refine adjoin.mono _ _ _ ?_
@@ -82,8 +82,8 @@ theorem companion_bound_of_input (T : ExplicitBoundsAndTwoVarietyInputs) (h : Fi
   obtain ⟨B, hB⟩ := h F g S two
   obtain ⟨n, C, -, hC⟩ := T.classes F B fun G => FractionRing (MvPolynomial (Fin 2) F ⧸ Ideal.span {G.1})
   refine ⟨n, C, fun C' gen good => ?_⟩
-  obtain ⟨L, _, _, _, _, _, _, push, fn, target2, red⟩ := T.exists_geometric_base_change C'
-  obtain ⟨G, mem, -, e⟩ := hB _ L push fn (target2.trans gen) fun l hl => red l (good l hl)
+  obtain ⟨L, _, _, _, _, _, _, push, fn, hFnProp, red⟩ := T.exists_geometric_base_change C'
+  obtain ⟨G, mem, -, e⟩ := hB _ L push fn (hFnProp.trans gen) fun l hl => red l (good l hl)
   exact hC C' ⟨G, mem⟩ e
 
 end ArithmeticCore.SmoothCurveData

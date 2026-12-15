@@ -1,0 +1,37 @@
+/- Reading edition
+Combines the many previously proved local steps, including Gauss sums, coordinate bounds
+and denominator clearing, to derive the local ring existence statement from the ground
+hypothesis.
+-/
+
+import P.Arithmetic.L.LocalRingExistenceAssembly
+import P.Arithmetic.C.CofiniteValuationLocalStep
+import P.Arithmetic.D.DenominatorClearingProof
+import P.Arithmetic.L.LocalEstimateStepProof
+import P.Arithmetic.C.CoordinateCoverProof
+import P.Arithmetic.D.DegreeTheorySimultaneousPoles
+import P.Arithmetic.D.DimensionStepProof
+import P.Arithmetic.B.BinaryFormValuationBound
+import P.Arithmetic.S.SectionFillingStepProof
+import P.Arithmetic.I.ImportedGaussSumProof
+import P.Arithmetic.C.ControlledGeneratorsProof
+import P.Arithmetic.P.ParametrizationStatementProof
+import P.Arithmetic.L.LaurentParametrizationProof
+import P.Arithmetic.L.LiftStepProof
+import P.Arithmetic.U.UniformBoundsStepProof
+import P.Arithmetic.G.GapChangeFromBasisReductionProof
+import P.Arithmetic.R.ReductionDifferentialStepProof
+import P.Arithmetic.G.GluedSkeletonStepProof
+import P.Arithmetic.S.SkeletonSpecificationProof
+import P.Arithmetic.S.SplitReductionProof
+import P.Arithmetic.D.DiagonalUnitInvarianceProof
+import P.Arithmetic.G.GaussPointStepProof
+import P.Arithmetic.H.HasValueStepProof
+
+namespace ArithmeticCore.ValuedFunctionFields.LocalData
+
+theorem done : GlobalGeometryInputs → LocalModelInputs :=
+  local_results_of_inputs2 glued_skeleton_holds skeleton_spec_holds imported_gauss_sum_holds gauss_point_step reduction_differential_holds local_subspace_result_of_ground local_model_result_of_ground branch_result_of_coordinate_cover one_of_order_and_reduction bounded_factor_of_one_criterion laurent_parametrization_holds local_branch_result_of_ground local_value_result_of_branch_data
+    split_of_bounded_parameter_expansion local_branch_result_of_factorization valued_local_step_holds uniform_bounds_step_holds local_estimate_holds controlled_generators_holds degree_theory_of_local_data section_filling_holds gap_change_from_basis_reduction
+
+end ArithmeticCore.ValuedFunctionFields.LocalData

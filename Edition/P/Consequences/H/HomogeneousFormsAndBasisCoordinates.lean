@@ -44,13 +44,13 @@ theorem coeff_single_eq_eval_basis_vector {J : Type} [Fintype J] [DecidableEq J]
     by_cases hk : k = i
     · subst hk; simp
     · simp [hk]
-  · intro d hd hNonzero
+  · intro d hd hdProp
     have hIndexWeightEq : Finsupp.degree d = m := by
       by_contra h
       exact (mem_support_iff.mp hd) (hP.coeff_eq_zero h)
     obtain ⟨k, hki, hk⟩ : ∃ k, k ≠ i ∧ d k ≠ 0 := by
       by_contra! h
-      apply hNonzero
+      apply hdProp
       ext k
       by_cases hk : k = i
       · subst hk
@@ -113,7 +113,7 @@ theorem exists_eval_basis_ne_zero [Fintype A] [DecidableEq A] {N : ℕ} {ℋ : F
     | zero => simp
     | add y z _ _ hy hz => simp [hy, hz]
     | smul c y _ hy => simp [hy]
-  have hSpan : ∀ y ∈ Submodule.span (AlgebraicClosure L) ((fun w c => algebraMap L (AlgebraicClosure L) (w c)) ''
+  have hSpanEq58 : ∀ y ∈ Submodule.span (AlgebraicClosure L) ((fun w c => algebraMap L (AlgebraicClosure L) (w c)) ''
       (Submodule.span L (v '' ↑(Finset.univ.erase a)) : Set (A → L))),
       ∑ c, algebraMap L (AlgebraicClosure L) (ℓ c) * y c = 0 := by
     intro y hy
@@ -130,12 +130,11 @@ theorem exists_eval_basis_ne_zero [Fintype A] [DecidableEq A] {N : ℕ} {ℋ : F
       aeval_algebraMap_apply]
     have h0 : aeval (v a) R = 0 := imported_bound_spec R hR
     rw [h0, map_zero]
-  have h1 := hSpan _ hmem
+  have h1 := hSpanEq58 _ hmem
   simp only [← map_mul, ← map_sum, hℓ, Module.Basis.repr_self, Finsupp.single_eq_same, map_one] at h1
   exact one_ne_zero h1
 
-theorem exists_filtered_elimination_on_basis_span [Fintype A] [DecidableEq A] [CharZero L] (hE :
-    FilteredSubspaceElimination) (n : ℕ) (hn : 0 < n)
+theorem exists_filtered_elimination_on_basis_span [Fintype A] [DecidableEq A] [CharZero L] (hE : FilteredSubspaceElimination) (n : ℕ) (hn : 0 < n)
     (ℋ : Finset (MvPolynomial A L)) (v : Module.Basis A L (A → L)) (h₀ : InvariantHomogeneousSystem ⊥ n ℋ) (s : Finset A) :
     ∃ (N : ℕ) (hLevel13 : Finset (MvPolynomial A L)) (e : A → ℕ), 0 < N ∧
       InvariantHomogeneousSystem (Submodule.span L (v '' ↑s)) N hLevel13 ∧ (∀ b, e b + N ≤ 2 ^ s.card * N) ∧
@@ -148,15 +147,15 @@ theorem exists_filtered_elimination_on_basis_span [Fintype A] [DecidableEq A] [C
     intro M J _ S wt u j η _ hEta14 H hH
     simpa using hEta14 H hH
   | insert b s hb ih =>
-    obtain ⟨N, hLevel13, e, hN, hComponents, he, hsize⟩ := ih
-    obtain ⟨correction2, hSystemEq, hsize'⟩ := hE L A _ N hLevel13 (v b) hComponents
+    obtain ⟨N, hLevel13, e, hN, hNProp, he, hsize⟩ := ih
+    obtain ⟨eWitness, hEWitnessSpec, hsize'⟩ := hE L A _ N hLevel13 (v b) hNProp
       (v.linearIndependent.notMem_span_image (by simpa using hb))
-    refine ⟨N ^ 2, correction2, fun c => 2 * N * e c + if c = b then N ^ 2 else 0, by positivity, ?_, ?_, ?_⟩
-    · have hSpan : Submodule.span L (v '' ↑(insert b s)) =
+    refine ⟨N ^ 2, eWitness, fun c => 2 * N * e c + if c = b then N ^ 2 else 0, by positivity, ?_, ?_, ?_⟩
+    · have hSpanEq58 : Submodule.span L (v '' ↑(insert b s)) =
           Submodule.span L (v '' ↑s) ⊔ Submodule.span L {v b} := by
         rw [Finset.coe_insert, Set.image_insert_eq, Submodule.span_insert, sup_comm]
-      rw [hSpan]
-      exact hSystemEq
+      rw [hSpanEq58]
+      exact hEWitnessSpec
     · intro c
       rw [Finset.card_insert_of_notMem hb, pow_succ 2 s.card]
       dsimp only
@@ -180,17 +179,17 @@ open CoordinateBoundFromElimination MvPolynomial in
 theorem coordinate_bounds_of_family_extension : CoordinateBoundFromElimination := by
   classical
   intro hE L A _ _ _ _ n ℋ v a hn h₀
-  obtain ⟨m, hLevel13, e, hm, hComponents, he, hsize⟩ := exists_filtered_elimination_on_basis_span hE n hn ℋ v h₀ (Finset.univ.erase a)
-  obtain ⟨R, hR, hBallMem⟩ := exists_eval_basis_ne_zero v a hComponents
+  obtain ⟨m, hLevel13, e, hm, hNProp, he, hsize⟩ := exists_filtered_elimination_on_basis_span hE n hn ℋ v h₀ (Finset.univ.erase a)
+  obtain ⟨R, hR, hRSpec⟩ := exists_eval_basis_ne_zero v a hNProp
   have hcard : (Finset.univ.erase a).card ≤ Fintype.card A := Finset.card_erase_le
-  refine ⟨eval (v a) R, m, e, hBallMem, hm, fun b => ?_, ?_⟩
+  refine ⟨eval (v a) R, m, e, hRSpec, hm, fun b => ?_, ?_⟩
   · calc e b ≤ 2 ^ (Finset.univ.erase a).card * m := by have := he b; omega
       _ ≤ 2 ^ Fintype.card A * m := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos hcard)
   · intro M J _ S wt u j η hη hu hEta14 i
     have h := hsize M J S wt u j η hu hEta14 R hR (Finsupp.single i m)
     rw [Finsupp.sum_single_index (zero_smul ℕ (wt i)),
-      coeff_single_eq_eval_basis_vector (segmentPoint_isHomogeneous u (hComponents.homogeneous R hR)), eval_single_segmentPoint,
-      eval_eq_mul_repr_pow_of_invariant v a (hComponents.homogeneous R hR) (hComponents.invariant R hR)] at h
+      coeff_single_eq_eval_basis_vector (segmentPoint_isHomogeneous u (hNProp.homogeneous R hR)), eval_single_segmentPoint,
+      eval_eq_mul_repr_pow_of_invariant v a (hNProp.homogeneous R hR) (hNProp.invariant R hR)] at h
     refine S.mono _ _ _ ?_ h
     have h2 : (2 : ℝ) ^ (Finset.univ.erase a).card ≤ 2 ^ Fintype.card A :=
       pow_le_pow_right₀ (by norm_num) hcard

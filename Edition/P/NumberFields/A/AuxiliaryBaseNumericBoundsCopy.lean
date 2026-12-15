@@ -215,7 +215,7 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
   intro F _ _ n m J hn hnm hIndexJ
   have hm : 1 ≤ m := hn.trans_le hnm
   obtain ⟨Q, hQ⟩ : ∃ Q, 100 * m ^ 3 = Q := ⟨_, rfl⟩
-  obtain ⟨K, hK⟩ : ∃ K, ArithmeticCore.E.PrimeLifting.levelParameter2 n * 530 = K := ⟨_, rfl⟩
+  obtain ⟨K, hK⟩ : ∃ K, ArithmeticCore.E.Lifting6.levelParameter2 n * 530 = K := ⟨_, rfl⟩
   obtain ⟨E, hE⟩ : ∃ E, projectiveExponent n = E := ⟨_, rfl⟩
   obtain ⟨B, hB2⟩ : ∃ B, parameterHeight2 n m = B := ⟨_, rfl⟩
   have hEDef18 : E = 12000 * n * K ^ 2 := by
@@ -236,7 +236,7 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
     exact Nat.mul_le_mul_left 100 (hnm.trans (Nat.le_self_pow (by norm_num) m))
   have hNLeQ : n ≤ Q := by omega
   have hNAddFourLeK : n + 4 ≤ K := by
-    rw [← hK, ArithmeticCore.E.PrimeLifting.levelParameter2]
+    rw [← hK, ArithmeticCore.E.Lifting6.levelParameter2]
     omega
   have hK₂ : K ≤ K ^ 2 := Nat.le_self_pow two_ne_zero K
   have h100LeE : 100 ≤ E := by

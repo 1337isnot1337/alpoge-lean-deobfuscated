@@ -15,15 +15,15 @@ theorem two_norm_le_of_nonneg_rotation {l b : ℂ} {a : ℝ} (hl : ‖l‖ = 1)
     2 * ‖b‖ ≤ a := by
   rcases eq_or_ne b 0 with rfl | hb
   · simpa using h 0
-  have hOneLe12 : 0 < ‖b‖ := norm_pos_iff.mpr hb
+  have hNormPos : 0 < ‖b‖ := norm_pos_iff.mpr hb
   set w : ℂ := -(starRingEnd ℂ b) / (‖b‖ : ℂ) with hw
   have hwn : ‖w‖ = 1 := by
     rw [hw, norm_div, norm_neg, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos hOneLe12, div_self hOneLe12.ne']
-  have hNormB2 : (‖b‖ : ℂ) ≠ 0 := by exact_mod_cast hOneLe12.ne'
-  have hbSq : b * starRingEnd ℂ b = (‖b‖ : ℂ) ^ 2 := Complex.mul_conj' b
+      abs_of_pos hNormPos, div_self hNormPos.ne']
+  have hNormNe : (‖b‖ : ℂ) ≠ 0 := by exact_mod_cast hNormPos.ne'
+  have hMulConj : b * starRingEnd ℂ b = (‖b‖ : ℂ) ^ 2 := Complex.mul_conj' b
   have hbw2 : b * w = -(‖b‖ : ℂ) := by
-    rw [hw, mul_div_assoc', mul_neg, hbSq]
+    rw [hw, mul_div_assoc', mul_neg, hMulConj]
     field_simp
   have hbw : (b * w).re = -‖b‖ := by
     rw [hbw2]
@@ -40,7 +40,7 @@ theorem two_norm_le_of_nonneg_rotation {l b : ℂ} {a : ℝ} (hl : ‖l‖ = 1)
     rw [norm_mul] at this
     linarith
   have h2 : ‖b‖ * ‖l ^ m - w‖ ≤ ‖b‖ * ((2 * ‖b‖ - a) / (4 * ‖b‖)) :=
-    mul_le_mul_of_nonneg_left hm.le hOneLe12.le
+    mul_le_mul_of_nonneg_left hm.le hNormPos.le
   have h3 : ‖b‖ * ((2 * ‖b‖ - a) / (4 * ‖b‖)) = (2 * ‖b‖ - a) / 4 := by
     field_simp
   have := h m
@@ -72,7 +72,7 @@ theorem eventually_nonneg_trig_form {A B C g₀ : ℝ} (hA : 0 < A) (hg : 0 < g�
   rcases hg with hg | ⟨rfl, rfl⟩
   · refine ⟨(B ^ 2 / (2 * g₀) + |C|) / A, fun x hx θ => ?_⟩
     set P := A * x + C with hP
-    have hBControl : B ^ 2 ≤ 2 * P * g₀ := by
+    have hDiscrBound : B ^ 2 ≤ 2 * P * g₀ := by
       have h1 : B ^ 2 / (2 * g₀) + |C| ≤ A * x := by
         rw [div_le_iff₀ hA] at hx
         linarith
@@ -87,26 +87,26 @@ theorem eventually_nonneg_trig_form {A B C g₀ : ℝ} (hA : 0 < A) (hg : 0 < g�
       have h := Real.cos_two_mul (θ / 2)
       rw [show 2 * (θ / 2) = θ by ring] at h
       linarith
-    have hsAux5 : Real.sin θ = 2 * s * c := by
+    have hSinDouble : Real.sin θ = 2 * s * c := by
       have h := Real.sin_two_mul (θ / 2)
       rwa [show 2 * (θ / 2) = θ by ring] at h
-    have hFourK : B * (s * c) ≥ -(|B| * |s|) := by
+    have hCrossLower : B * (s * c) ≥ -(|B| * |s|) := by
       have : |B * (s * c)| ≤ |B| * |s| := by
         rw [abs_mul, abs_mul]
         exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (abs_nonneg s)
           (Real.abs_cos_le_one _)) (abs_nonneg B)
       linarith [neg_abs_le (B * (s * c))]
-    rw [hcos, hsAux5]
-    have hSqrtLe4 : s ^ 2 = |s| ^ 2 := (sq_abs s).symm
+    rw [hcos, hSinDouble]
+    have hSqAbs : s ^ 2 = |s| ^ 2 := (sq_abs s).symm
     have key : 0 ≤ 2 * P * |s| ^ 2 - 2 * |B| * |s| + g₀ := by
       have h1 : 0 ≤ (|B| * |s| - g₀) ^ 2 := sq_nonneg _
       have h2 : B ^ 2 * |s| ^ 2 ≤ 2 * P * g₀ * |s| ^ 2 :=
-        mul_le_mul_of_nonneg_right hBControl (sq_nonneg _)
+        mul_le_mul_of_nonneg_right hDiscrBound (sq_nonneg _)
       have h3 : 0 ≤ g₀ * (2 * P * |s| ^ 2 - 2 * |B| * |s| + g₀) := by
         rw [← sq_abs B] at h2
         nlinarith [h1, h2]
       exact (mul_nonneg_iff_of_pos_left hg).mp h3
-    rw [hSqrtLe4]
+    rw [hSqAbs]
     linarith
   · refine ⟨-C / A, fun x hx θ => ?_⟩
     have : 0 ≤ A * x + C := by

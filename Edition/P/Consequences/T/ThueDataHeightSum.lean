@@ -11,8 +11,7 @@ import P.Consequences.R.RationalQuotientHeightBound
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
-    ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
 
 private lemma log_height_int_cast_le_log {a : ℤ} {H : ℝ} (hH : 1 ≤ H) (ha : |(a : ℝ)| ≤ H) :
     logHeight₁ (a : ℚ) ≤ Real.log H := by
@@ -29,13 +28,13 @@ theorem thue_data_log_height_sum_le {n H : ℕ} {φ : ℤ[X]} {m x y : ℤ} (hn 
         4 * Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) := by
   have hy1 : (1 : ℝ) ≤ |(y : ℝ)| := by
     rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hy
-  have hxM : |(x : ℝ)| ≤ max |(x : ℝ)| |(y : ℝ)| := le_max_left _ _
-  have hyAux4 : |(y : ℝ)| ≤ max |(x : ℝ)| |(y : ℝ)| := le_max_right _ _
-  have hM1 : 1 ≤ max |(x : ℝ)| |(y : ℝ)| := hy1.trans hyAux4
-  have hTwoM2 : (1 : ℝ) ≤ 2 * max |(x : ℝ)| |(y : ℝ)| := by linarith
-  have hx' := abs_le.mp hxM
-  have hy' := abs_le.mp hyAux4
-  have hHeightSum3 : ∑ j, logHeight₁ (homogeneousParamValues n φ m j) ≤
+  have hxLeMax : |(x : ℝ)| ≤ max |(x : ℝ)| |(y : ℝ)| := le_max_left _ _
+  have hyLeMax : |(y : ℝ)| ≤ max |(x : ℝ)| |(y : ℝ)| := le_max_right _ _
+  have hM1 : 1 ≤ max |(x : ℝ)| |(y : ℝ)| := hy1.trans hyLeMax
+  have hOneLeMax : (1 : ℝ) ≤ 2 * max |(x : ℝ)| |(y : ℝ)| := by linarith
+  have hx' := abs_le.mp hxLeMax
+  have hy' := abs_le.mp hyLeMax
+  have hHeightSum : ∑ j, logHeight₁ (homogeneousParamValues n φ m j) ≤
       ((n : ℝ) + 1) * Real.log H + Real.log |(m : ℝ)| + Real.log n := by
     rw [Fintype.sum_sum_type, Fin.sum_univ_two]
     have hc : ∑ i : Fin (n + 1), logHeight₁ (homogeneousParamValues n φ m (Sum.inl i)) ≤
@@ -52,19 +51,19 @@ theorem thue_data_log_height_sum_le {n H : ℕ} {φ : ℤ[X]} {m x y : ℤ} (hn 
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hc
     push_cast at hc
     linarith
-  have hPoint4 : ∑ l, logHeight₁ (homogeneousPointValues x y l) ≤ 4 * Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) := by
+  have hHeightSumXY : ∑ l, logHeight₁ (homogeneousPointValues x y l) ≤ 4 * Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) := by
     rw [Fintype.sum_sum_type, Fin.sum_univ_three, Fintype.sum_unique]
     have h0 : logHeight₁ (homogeneousPointValues x y (Sum.inl default)) ≤
         Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) :=
-      log_height_int_cast_le_log hTwoM2 (by linarith)
+      log_height_int_cast_le_log hOneLeMax (by linarith)
     have h1 : logHeight₁ (homogeneousPointValues x y (Sum.inr 0)) ≤ Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) :=
-      log_height_int_cast_le_log hTwoM2 (by linarith)
+      log_height_int_cast_le_log hOneLeMax (by linarith)
     have h2 : logHeight₁ (homogeneousPointValues x y (Sum.inr 1)) ≤ Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) := by
-      have h := log_height_int_cast_le_log (a := x + 1) hTwoM2
+      have h := log_height_int_cast_le_log (a := x + 1) hOneLeMax
         (by push_cast; exact abs_le.mpr ⟨by linarith, by linarith⟩)
       simpa [homogeneousPointValues] using h
     have h3 : logHeight₁ (homogeneousPointValues x y (Sum.inr 2)) ≤ Real.log (2 * max |(x : ℝ)| |(y : ℝ)|) := by
-      have h := log_height_int_cast_le_log (a := y + 1) hTwoM2
+      have h := log_height_int_cast_le_log (a := y + 1) hOneLeMax
         (by push_cast; exact abs_le.mpr ⟨by linarith, by linarith⟩)
       simpa [homogeneousPointValues] using h
     linarith

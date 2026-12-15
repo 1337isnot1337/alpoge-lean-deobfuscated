@@ -102,7 +102,7 @@ theorem infinite_place_pos (v : InfinitePlace F) {x : F} (hx : x ≠ 0) : 0 < v 
 theorem finite_log_sum_le_of_fiber_bounds {φ : Type} [Fintype φ] (A : ℕ) (R : ℝ) {U Θ : F} {n β : φ → F}
     (b : FinitePlace F → φ)
     (hU : U ≠ 0) (hΘ : Θ ≠ 0) (hn : ∀ f, n f ≠ 0) (hβ : ∀ f, β f ≠ 0)
-    (hDivEq2 : ∀ w : FinitePlace F, w (U * (n (b w) ^ A / (β (b w) * Θ))) ≤ 1)
+    (hLocalBound43 : ∀ w : FinitePlace F, w (U * (n (b w) ^ A / (β (b w) * Θ))) ≤ 1)
     (hfin : ∀ f (S : Finset (FinitePlace F)), (∀ w ∈ S, b w = f) → ∑ w ∈ S,
         -Real.log (w (n f)) ≤ R) :
     ∑ᶠ w : FinitePlace F, Real.log (w U) ≤
@@ -116,7 +116,7 @@ theorem finite_log_sum_le_of_fiber_bounds {φ : Type} [Fintype φ] (A : ℕ) (R 
       fun w hw => Finset.mem_coe.2 (by
     rw [hS]; exact Finset.mem_union_left _
         (Finset.mem_union_left _ ((Set.Finite.mem_toFinset _).2 hw)))
-  have hSupport13 : Function.support (fun w : FinitePlace F => Real.log (w Θ)) ⊆ S :=
+  have hSupport : Function.support (fun w : FinitePlace F => Real.log (w Θ)) ⊆ S :=
       fun w hw => Finset.mem_coe.2 (by
     rw [hS]; exact Finset.mem_union_left _
         (Finset.mem_union_right _ ((Set.Finite.mem_toFinset _).2 hw)))
@@ -126,10 +126,10 @@ theorem finite_log_sum_le_of_fiber_bounds {φ : Type} [Fintype φ] (A : ℕ) (R 
       exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨b w, Finset.mem_univ _,
         (Set.Finite.mem_toFinset (finite_support_log_finitePlace (hβ (b w)))).2 hw⟩))
   rw [finsum_eq_sum_of_support_subset _ hsU, finsum_eq_sum_of_support_subset _ hBetaSupport,
-    finsum_eq_sum_of_support_subset _ hSupport13]
+    finsum_eq_sum_of_support_subset _ hSupport]
   have hLogUBound : ∀ w : FinitePlace F, Real.log (w U) ≤
       -(A * Real.log (w (n (b w)))) + Real.log (w (β (b w))) + Real.log (w Θ) := fun w => by
-    have h1 := hDivEq2 w
+    have h1 := hLocalBound43 w
     have hU' := finite_place_pos w hU
     have hn' := finite_place_pos w (hn (b w))
     have hβ' := finite_place_pos w (hβ (b w))
@@ -236,8 +236,8 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hZHeightBound f i
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
     rw [hν]; nlinarith
-  choose n w hNormEq hLogHouseBound5 hDenUniform using fun f => hden F ζ (z f) ν (hSumHeightLe f)
-  have hNNeZero : ∀ f s, (n f s : F) ≠ 0 := fun f s h => (hNormEq f s).1 (by exact_mod_cast h)
+  choose n w hNonzero79 hLogHouseBound5 hDenUniform using fun f => hden F ζ (z f) ν (hSumHeightLe f)
+  have hNNeZero : ∀ f s, (n f s : F) ≠ 0 := fun f s h => (hNonzero79 f s).1 (by exact_mod_cast h)
   obtain ⟨y, hy, hyEq⟩ := hdom F φ fun f => (n f true : F) ^ A / β f
   obtain ⟨Θ, hΘ⟩ : ∃ x : F, x = ∑ f, (y f : F) * n f true ^ A / β f := ⟨_, rfl⟩
   have hSumEqTheta : ∑ f', (y f' : F) * ((n f' true : F) ^ A / β f') = Θ := by
@@ -281,10 +281,10 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
       have h2 := logHouse_mul_le (y f) (n f true ^ A)
       have h3 := logHouse_pow_le (n f true) A
       have h4 : (A : ℝ) * logHouse (n f true) ≤ A * ν :=
-          mul_le_mul_of_nonneg_left (hNormEq f true).2.1 (Nat.cast_nonneg A)
+          mul_le_mul_of_nonneg_left (hNonzero79 f true).2.1 (Nat.cast_nonneg A)
       linarith [(hy f), ((hDenomSpec true).2.2 f).2]
     rwa [Finset.card_univ] at h
-  have hHtTheta : ht Θ ≤ ((Fintype.card φ + 2 : ℝ) * fieldConstant2 F + A * ν + heightBudget + Fintype.card φ) +
+  have hHeightBound : ht Θ ≤ ((Fintype.card φ + 2 : ℝ) * fieldConstant2 F + A * ν + heightBudget + Fintype.card φ) +
       heightBudget := by
     have hq : Θ = ((∑ f, y f * n f true ^ A * q true f : 𝓞 F) : F) / D true := by
       rw [hNumEq]; field_simp
@@ -298,7 +298,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h2 := height_mul_le2 (β f) Θ
     rw [height_pow3] at h1
     have h3 : (A : ℝ) * ht (n f false : F) ≤ A * ν := mul_le_mul_of_nonneg_left
-      ((ArithmeticCore.V.QuotientAndDeterminantSizeBounds.height_le_log_house _).trans (hNormEq f false).2.1) (Nat.cast_nonneg A)
+      ((ArithmeticCore.V.QuotientAndDeterminantSizeBounds.height_le_log_house _).trans (hNonzero79 f false).2.1) (Nat.cast_nonneg A)
     linarith [hBetaHeightBound f]
   have hQuotSumHeight : ∑ f, ht ((n f false : F) ^ A / (β f * Θ)) + (Fintype.card φ + 5) * fieldConstant2 F ≤
       Fintype.card φ * (A * ν + max C 0 * J +
@@ -307,7 +307,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have h := Finset.sum_le_sum fun f (_ : f ∈ Finset.univ) =>
       (show ht ((n f false : F) ^ A / (β f * Θ)) ≤
           A * ν + max C 0 * J + (((Fintype.card φ + 2 : ℝ) * fieldConstant2 F +
-        A * ν + heightBudget + Fintype.card φ) + heightBudget) by linarith [hQuotHeight f, hHtTheta])
+        A * ν + heightBudget + Fintype.card φ) + heightBudget) by linarith [hQuotHeight f, hHeightBound])
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
     linarith
   obtain ⟨hK1, hK2, hThree, hKLower, hTermAux⟩ := explicit_coefficient_inequalities (Nat.cast_nonneg A)
@@ -320,14 +320,14 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     push_cast; ring
   have hNMulJ := mul_le_mul_of_nonneg_right hHundredLe hJNonneg
   have hNMulField := mul_le_mul_of_nonneg_right hHundredLe (by linarith : (0 : ℝ) ≤ fieldConstant2 F)
-  have hLogHouseList : ∀ x ∈ U :: μ :: (Finset.univ.toList.map g), logHouse x ≤ unitAdjustmentConstant ζ φ A C * J :=
+  have hListBound : ∀ x ∈ U :: μ :: (Finset.univ.toList.map g), logHouse x ≤ unitAdjustmentConstant ζ φ A C * J :=
       fun x hx => by
     have h := hlist x hx
     rw [hν, hBudgetEq] at hQuotSumHeight
     linarith
-  have hLogHouseU := hLogHouseList U List.mem_cons_self
-  have hLogHouseMu := hLogHouseList μ (List.mem_cons_of_mem _ List.mem_cons_self)
-  have hLogHouseG : ∀ f, logHouse (g f) ≤ unitAdjustmentConstant ζ φ A C * J := fun f => hLogHouseList (g f)
+  have hLogHouseU := hListBound U List.mem_cons_self
+  have hLogHouseMu := hListBound μ (List.mem_cons_of_mem _ List.mem_cons_self)
+  have hLogHouseG : ∀ f, logHouse (g f) ≤ unitAdjustmentConstant ζ φ A C * J := fun f => hListBound (g f)
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
         (List.mem_map.2 ⟨f, Finset.mem_toList.2 (Finset.mem_univ f), rfl⟩)))
   have hinf : ∀ v : InfinitePlace F, A * (ν - 2) - Real.log (v (β (a v))) ≤ Real.log (v Θ) :=
@@ -344,7 +344,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     linarith
   have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hLogSumBound3 : (finrank ℚ F : ℝ) * (A * (ν - 2)) - ∑ v : InfinitePlace F,
+  have hRankBound : (finrank ℚ F : ℝ) * (A * (ν - 2)) - ∑ v : InfinitePlace F,
       v.mult * Real.log (v (β (a v))) ≤
       ∑ v : InfinitePlace F, v.mult * Real.log (v Θ) := by
     have h := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) =>
@@ -370,7 +370,7 @@ theorem residue_to_unit_adjustment : residueToUnitAdjustment := by
     have e : ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) / finrank ℚ F * finrank ℚ F = ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) :=
       div_mul_cancel₀ _ hDegPos.ne'
     linarith
-  refine ⟨n, w, y, g, U, M, μ, ν, (Fintype.card φ + 2) * fieldConstant2 F, fun f s => hNormEq f s,
+  refine ⟨n, w, y, g, U, M, μ, ν, (Fintype.card φ + 2) * fieldConstant2 F, fun f s => hNonzero79 f s,
     fun f => ⟨hy f, hLogHouseG f⟩, ?_, ?_, hUNeZero, hLogHouseU, hMBound, ?_, hLogHouseMu, ?_, ?_, ?_⟩
   · rw [hν]; linarith
   · linarith

@@ -54,21 +54,21 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
   intro G G' hL hS hR E g α β _ _ a b ha hb H F _ _ z w hz hw
   classical
   have hG := hL.1
-  have hMAux8 := hS.1
-  have hComp2 : ∀ {i : ℕ}, i ≤ 99 → G^[i] g ≤ G' g := fun hi => Lift.le hL le_rfl hi
-  have hMemAlgebra : ∀ {i : ℕ} {f : E.K}, i ≤ 99 → AlgOfSize2 (G^[i] g) E.y f → f ∈ z.A :=
-    fun hi hf => hz _ (algOfSize_mono11 (hComp2 hi) hf)
+  have hS1 := hS.1
+  have hIterLe : ∀ {i : ℕ}, i ≤ 99 → G^[i] g ≤ G' g := fun hi => Lift.le hL le_rfl hi
+  have hMemA : ∀ {i : ℕ} {f : E.K}, i ≤ 99 → AlgOfSize2 (G^[i] g) E.y f → f ∈ z.A :=
+    fun hi hf => hz _ (algOfSize_mono11 (hIterLe hi) hf)
   obtain ⟨k₁, hk₁⟩ : ∃ k, b k ≠ 0 := by
     obtain ⟨k, hk⟩ := H ⊤ (fun _ => trivial) (fun _ => trivial)
     refine ⟨k, fun h0 => ?_⟩
     rw [h0, map_zero, Valuation.map_zero] at hk
     exact absurd hk (not_le.2 zero_lt_one)
   have hinv : ∀ k, AlgOfSize2 (G^[1] g) E.y (b k)⁻¹ := fun k =>
-    (hMAux8 E g (b k) (b k) (hb.2.2 k) (hb.2.2 k)).2.2.2.1
-  have hScaleEq : ∀ k, b k ∈ z.A := fun k => hMemAlgebra (i := 0) (by norm_num) (hb.2.2 k)
-  have hInvMem23 : ∀ k, (b k)⁻¹ ∈ z.A := fun k => hMemAlgebra (by norm_num) (hinv k)
-  have hValZero : ∀ k, b k ≠ 0 → z.val (b k) ≠ 0 := fun k hk h0 => by
-    have := val_mul23 z (hScaleEq k) (hInvMem23 k)
+    (hS1 E g (b k) (b k) (hb.2.2 k) (hb.2.2 k)).2.2.2.1
+  have hbMem : ∀ k, b k ∈ z.A := fun k => hMemA (i := 0) (by norm_num) (hb.2.2 k)
+  have hbInvMem : ∀ k, (b k)⁻¹ ∈ z.A := fun k => hMemA (by norm_num) (hinv k)
+  have hValNe : ∀ k, b k ≠ 0 → z.val (b k) ≠ 0 := fun k hk h0 => by
+    have := val_mul23 z (hbMem k) (hbInvMem k)
     rw [mul_inv_cancel₀ hk, h0, zero_mul] at this
     exact one_ne_zero ((val_one2 z).symm.trans this)
   have : Nonempty β := ⟨k₁⟩
@@ -79,17 +79,17 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
     have h2 : z.val (b k₀) = 0 := by
       rw [h0]; simpa using val_intCast2 z (K := E.K) 0
     rw [h2, map_zero] at h1
-    exact absurd h1 (not_le.2 (w.pos (hValZero k₁ hk₁)))
-  have hv₀ := hValZero k₀ hb₀
+    exact absurd h1 (not_le.2 (w.pos (hValNe k₁ hk₁)))
+  have hv₀ := hValNe k₀ hb₀
   have hw₀ : 0 < w (z.val (b k₀)) := w.pos hv₀
   let c : Empty → E.K := fun e => e.elim
   let y : α ⊕ β → E.K := Sum.elim a fun k => b k * (b k₀)⁻¹
   have hq : ∀ k, AlgOfSize2 (G^[2] g) E.y (b k * (b k₀)⁻¹) := fun k => by
     rw [show G^[2] g = G (G^[1] g) from Function.iterate_succ_apply' G 1 g]
-    exact (hMAux8 E (G^[1] g) (b k) (b k₀)⁻¹ (algOfSize_mono11 (hG.le_growth_iterate 1 g) (hb.2.2 k)) (hinv k₀)).2.1
+    exact (hS1 E (G^[1] g) (b k) (b k₀)⁻¹ (algOfSize_mono11 (hG.le_growth_iterate 1 g) (hb.2.2 k)) (hinv k₀)).2.1
   have hcard : card E.τ ≤ G^[2] g := hb.1.trans (hG.le_growth_iterate 2 g)
   have hFc : E.StructuralData (G^[2] g) c := ⟨hcard, by simp, fun l => l.elim⟩
-  have hAevalY : E.StructuralData (G^[2] g) y := by
+  have hEy : E.StructuralData (G^[2] g) y := by
     refine ⟨hcard, ?_, ?_⟩
     · rw [Fintype.card_sum]
       exact hG.up (hG.val_add_le (i := 0) ha.2.1 hb.2.1) (by norm_num)
@@ -109,16 +109,16 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
         rw [← map_ratCast (algebraMap E.K (AlgebraicClosure E.K)) q, hO]
         exact hV (hgen q))
       (fun i => (hO _).2 (hV (Algebra.subset_adjoin ⟨Sum.inl i, rfl⟩)))
-    have hbAux3 : b k ≠ 0 := by
+    have hbkNe : b k ≠ 0 := by
       rintro h0
       rw [h0, map_zero, Valuation.map_zero] at hk
       exact absurd hk (not_le.2 zero_lt_one)
-    have hx : algebraMap E.K (AlgebraicClosure E.K) (b k) ≠ 0 := (map_ne_zero _).2 hbAux3
+    have hx : algebraMap E.K (AlgebraicClosure E.K) (b k) ≠ 0 := (map_ne_zero _).2 hbkNe
     rw [Valuation.one_le_val_iff _ hx, ValuationSubring.valuation_le_one_iff, ← map_inv₀, hO] at hk
     have hqV : b k * (b k₀)⁻¹ ∈ V := hV (Algebra.subset_adjoin ⟨Sum.inr k, rfl⟩)
     apply hnot
     have := V.mul_mem _ _ hk hqV
-    rwa [← mul_assoc, inv_mul_cancel₀ hbAux3, one_mul] at this
+    rwa [← mul_assoc, inv_mul_cancel₀ hbkNe, one_mul] at this
   have hint : IsIntegral (Algebra.adjoin (gen c) (Set.range y)) (b k₀)⁻¹ := by
     set A := Algebra.adjoin (gen c) (Set.range y)
     have hmem : (b k₀)⁻¹ ∈ ⨅ V : {V : ValuationSubring E.K // (A : Set E.K) ⊆ V.toSubring}, V.1.toSubring :=
@@ -129,18 +129,18 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
     refine ⟨p.map (Subring.inclusion hle), hp.map _, ?_⟩
     rw [Polynomial.eval₂_map]
     exact hpx
-  obtain ⟨S, hFinite5, hSAux6, hSAux2⟩ := hR E (G^[2] g) Empty (α ⊕ β) c y (b k₀)⁻¹ hFc hAevalY hρ hint
-  have hSizeBound30 : ∀ s ∈ S, AlgOfSize2 (G^[3] g) E.y s := fun s hs => by
+  obtain ⟨S, hSCard, hSSpan, hSSpec⟩ := hR E (G^[2] g) Empty (α ⊕ β) c y (b k₀)⁻¹ hFc hEy hρ hint
+  have hSHeight : ∀ s ∈ S, AlgOfSize2 (G^[3] g) E.y s := fun s hs => by
     rw [Function.iterate_succ_apply' G 2 g]
-    exact hFinite5.2 s hs
+    exact hSCard.2 s hs
   have hc0 : gen c = ⊥ := by
     show IntermediateField.adjoin ℚ (Set.range c) = ⊥
     rw [Set.range_eq_empty, IntermediateField.adjoin_empty]
-  have hwAux7 : ∀ s ∈ S, ∃ r : ℚ, algebraMap ℚ E.K r = s := fun s hs =>
-    IntermediateField.mem_bot.1 (hc0 ▸ hSAux6 s hs)
-  choose r hr using hwAux7
+  have hSRational : ∀ s ∈ S, ∃ r : ℚ, algebraMap ℚ E.K r = s := fun s hs =>
+    IntermediateField.mem_bot.1 (hc0 ▸ hSSpan s hs)
+  choose r hr using hSRational
   have hden : ∀ s (hs : s ∈ S), (r s hs).den ≤ 2 ^ G^[3] g ∧ (r s hs).num.natAbs ≤ 2 ^ (2 * G^[3] g) :=
-    fun s hs => ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.BoundedMonicRelations.rat_den_num_le_of_alg_of_size E.indep _ (by rw [hr]; exact hSizeBound30 s hs)
+    fun s hs => ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.BoundedMonicRelations.rat_den_num_le_of_alg_of_size E.indep _ (by rw [hr]; exact hSHeight s hs)
   set N := ∏ s ∈ S.attach, (r s.1 s.2).den
   have hNPos : 0 < N := Finset.prod_pos fun s _ => (r s.1 s.2).den_pos
   have hdvd : ∀ s (hs : s ∈ S), (r s hs).den ∣ N := fun s hs =>
@@ -150,7 +150,7 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
   have hN : N ≤ G^[5] g := by
     have hc : S.attach.card ≤ G^[4] g := by
       rw [Finset.card_attach]
-      exact hG.up (i := 3) (by rw [Function.iterate_succ_apply' G 2 g]; exact hFinite5.1) (by norm_num)
+      exact hG.up (i := 3) (by rw [Function.iterate_succ_apply' G 2 g]; exact hSCard.1) (by norm_num)
     calc N ≤ (2 ^ G^[3] g) ^ S.attach.card := Finset.prod_le_pow_card _ _ _ fun s _ => (hden s.1 s.2).1
       _ ≤ (G^[4] g) ^ (G^[4] g) :=
           (Nat.pow_le_pow_right (Nat.one_le_two_pow) hc).trans (Nat.pow_le_pow_left h4 _)
@@ -158,11 +158,11 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
   set M := N * 2 ^ (2 * G^[3] g) with hMDef
   have hM : G (G^[2] g) * M ≤ G' g := by
     have h5 : 2 ^ (2 * G^[3] g) ≤ G^[5] g := hG.two_pow_le_growth (hG.val_prod_le_add (i := 3) h2 le_rfl)
-    have h6 : M ≤ G^[6] g := hG.val_prod_le_add hN h5
+    have hMLe : M ≤ G^[6] g := hG.val_prod_le_add hN h5
     rw [← Function.iterate_succ_apply' G 2 g]
-    exact hComp2 (i := 7) (by norm_num) |>.trans' (hG.val_prod_le_add (hG.up (i := 3) le_rfl (by norm_num)) h6)
-  have hSA : ∀ s ∈ S, s ∈ z.A := fun s hs => hMemAlgebra (i := 3) (by norm_num) (hSizeBound30 s hs)
-  have hcAux3 : ∀ s (hs : s ∈ S), z.val s * (N : F) = (((r s hs).num * (N / (r s hs).den : ℕ) : ℤ) : F) := by
+    exact hIterLe (i := 7) (by norm_num) |>.trans' (hG.val_prod_le_add (hG.up (i := 3) le_rfl (by norm_num)) hMLe)
+  have hSA : ∀ s ∈ S, s ∈ z.A := fun s hs => hMemA (i := 3) (by norm_num) (hSHeight s hs)
+  have hScaledInt : ∀ s (hs : s ∈ S), z.val s * (N : F) = (((r s hs).num * (N / (r s hs).den : ℕ) : ℤ) : F) := by
     intro s hs
     have h1 : s * (((r s hs).den : ℤ) : E.K) = ((r s hs).num : E.K) := by
       obtain ⟨q, hq⟩ : ∃ q : ℚ, q = r s hs := ⟨_, rfl⟩
@@ -177,47 +177,47 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
     have h3 : (N : F) = (((r s hs).den : ℤ) : F) * ((N / (r s hs).den : ℕ) : F) := by
       rw [Int.cast_natCast, ← Nat.cast_mul, Nat.mul_div_cancel' (hdvd s hs)]
     rw [h3, ← mul_assoc, h2, Int.cast_mul, Int.cast_natCast]
-  have hNSetAux : 0 < w (N : F) := w.pos (Nat.cast_ne_zero.2 hNPos.ne')
+  have hwNPos : 0 < w (N : F) := w.pos (Nat.cast_ne_zero.2 hNPos.ne')
   have hyA : ∀ i, y i ∈ z.A := by
     rintro (i | k)
-    · exact hMemAlgebra (i := 0) (by norm_num) (ha.2.2 i)
-    · exact hMemAlgebra (i := 2) (by norm_num) (hq k)
+    · exact hMemA (i := 0) (by norm_num) (ha.2.2 i)
+    · exact hMemA (i := 2) (by norm_num) (hq k)
   have hy1 : ∀ i, w (z.val (y i)) ≤ 1 := by
     rintro (i | k)
     · exact hw i
     · show w (z.val (b k * (b k₀)⁻¹)) ≤ 1
-      rw [val_mul23 z (hScaleEq k) (hInvMem23 k₀), val_inv12 z (hScaleEq k₀) (hInvMem23 k₀) hb₀, map_mul, map_inv₀, ← div_eq_mul_inv]
+      rw [val_mul23 z (hbMem k) (hbInvMem k₀), val_inv12 z (hbMem k₀) (hbInvMem k₀) hb₀, map_mul, map_inv₀, ← div_eq_mul_inv]
       exact (div_le_one hw₀).2 (hk₀ k)
-  have hValInv : w (z.val (b k₀)⁻¹) = (w (z.val (b k₀)))⁻¹ := by
-    rw [val_inv12 z (hScaleEq k₀) (hInvMem23 k₀) hb₀, map_inv₀]
-  have hProductAux4 : ∀ s (hs : s ∈ S), w (z.val s) * w (N : F) = w ((((r s hs).num * (N / (r s hs).den : ℕ) : ℤ)) : F) :=
-    fun s hs => by rw [← map_mul, hcAux3 s hs]
-  refine ⟨N, hN.trans (hComp2 (by norm_num)), hNPos, k₀, ?_⟩
+  have hwInv : w (z.val (b k₀)⁻¹) = (w (z.val (b k₀)))⁻¹ := by
+    rw [val_inv12 z (hbMem k₀) (hbInvMem k₀) hb₀, map_inv₀]
+  have hwMul : ∀ s (hs : s ∈ S), w (z.val s) * w (N : F) = w ((((r s hs).num * (N / (r s hs).den : ℕ) : ℤ)) : F) :=
+    fun s hs => by rw [← map_mul, hScaledInt s hs]
+  refine ⟨N, hN.trans (hIterLe (by norm_num)), hNPos, k₀, ?_⟩
   unfold archimedeanFactor2
   split_ifs with hna
   ·
-    have hRegularity : ∀ m : ℤ, w (m : F) ≤ 1 := fun m =>
+    have hwIntLe : ∀ m : ℤ, w (m : F) ≤ 1 := fun m =>
       hna.apply_intCast_le_one (by simp) w.map_one (fun x => w.map_neg x)
-    have hOneLeAux3 : 1 ≤ 1 / w (N : F) :=
-      (one_le_div hNSetAux).2 (by simpa using hRegularity N)
-    have hRatioBound10 : ∀ s ∈ S, w (z.val s) ≤ 1 / w (N : F) := fun s hs =>
-      (le_div_iff₀ hNSetAux).2 ((hProductAux4 s hs).trans_le (hRegularity _))
-    have h := (hSAux2 F z hSA hyA (hInvMem23 k₀) w _ hOneLeAux3 hRatioBound10 hy1).2 hna
-    rw [hValInv, inv_eq_one_div, div_le_div_iff₀ hw₀ hNSetAux, one_mul, one_mul] at h
+    have hOneLe62 : 1 ≤ 1 / w (N : F) :=
+      (one_le_div hwNPos).2 (by simpa using hwIntLe N)
+    have hValLe32 : ∀ s ∈ S, w (z.val s) ≤ 1 / w (N : F) := fun s hs =>
+      (le_div_iff₀ hwNPos).2 ((hwMul s hs).trans_le (hwIntLe _))
+    have h := (hSSpec F z hSA hyA (hbInvMem k₀) w _ hOneLe62 hValLe32 hy1).2 hna
+    rw [hwInv, inv_eq_one_div, div_le_div_iff₀ hw₀ hwNPos, one_mul, one_mul] at h
     rw [one_mul]
     exact h
   ·
     have hMN : (N : ℝ) ≤ M := by
       rw [hMDef]; exact_mod_cast Nat.le_mul_of_pos_right N (Nat.two_pow_pos _)
-    have hOneLeAux3 : 1 ≤ (M : ℝ) / w (N : F) :=
-      (one_le_div hNSetAux).2 ((w.apply_nat_le_self N).trans hMN)
-    have hRatioBound10 : ∀ s ∈ S, w (z.val s) ≤ (M : ℝ) / w (N : F) := by
+    have hOneLe62 : 1 ≤ (M : ℝ) / w (N : F) :=
+      (one_le_div hwNPos).2 ((w.apply_nat_le_self N).trans hMN)
+    have hValLe32 : ∀ s ∈ S, w (z.val s) ≤ (M : ℝ) / w (N : F) := by
       intro s hs
-      refine (le_div_iff₀ hNSetAux).2 ((hProductAux4 s hs).trans_le ((absoluteValue_intCast_le w _).trans ?_))
+      refine (le_div_iff₀ hwNPos).2 ((hwMul s hs).trans_le ((absoluteValue_intCast_le w _).trans ?_))
       rw [Int.natAbs_mul, Int.natAbs_natCast, hMDef, mul_comm N]
       exact_mod_cast Nat.mul_le_mul (hden s hs).2 (Nat.div_le_self _ _)
-    have h := (hSAux2 F z hSA hyA (hInvMem23 k₀) w _ hOneLeAux3 hRatioBound10 hy1).1
-    rw [hValInv] at h
+    have h := (hSSpec F z hSA hyA (hbInvMem k₀) w _ hOneLe62 hValLe32 hy1).1
+    rw [hwInv] at h
     have hGM : (G (G^[2] g) : ℝ) * M ≤ G' g := by exact_mod_cast hM
     calc w (N : F) = (w (z.val (b k₀)))⁻¹ * (w (N : F) * w (z.val (b k₀))) := by field_simp
       _ ≤ (G (G^[2] g) : ℝ) * (M / w (N : F)) * (w (N : F) * w (z.val (b k₀))) :=

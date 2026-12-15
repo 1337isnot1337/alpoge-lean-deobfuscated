@@ -29,8 +29,8 @@ end CubicMomentGrowthBound
 
 theorem cubic_moment_growth_bound_holds (hK : FullRangeEighthMomentBound) (hR : EpsilonCountBound) (hT : IteratedIntegralForm)
     (hC : LiftSeventhPowerBound) : CubicMomentGrowthBound := by
-  intro G G' hG hCount n N hN a
-  have hbound := hK _ (hR G hCount)
+  intro G G' hG hGMemR n N hN a
+  have hbound := hK _ (hR G hGMemR)
   have hε : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
   have h := hbound _ hε N hN a
   simp only at h

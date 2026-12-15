@@ -30,7 +30,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {m : ι → Type} [∀ i, Fin
   [∀ i, DecidableEq (m i)] {W : ∀ i, Matrix (m i) (m i) ℂ}
 
 def inj (i : ι) : RatCharSpace (m i) →ₗ[ℚ] RatCharSpace (Σ i, m i) where
-  toFun a := exists_pow_eval_lower_bound (Pi.single i a)
+  toFun a := exists_glue_of_local (Pi.single i a)
   map_add' a b := by rw [Pi.single_add]; rfl
   map_smul' c a := by rw [Pi.single_smul]; rfl
 

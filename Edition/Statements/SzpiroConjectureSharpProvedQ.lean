@@ -40,9 +40,9 @@ theorem SharpSzpiroRationalProof.is_globally_minimal_eq : @SzpiroConjectureSharp
 
 theorem SharpSzpiroRationalProof.size_root_eq : @SzpiroConjectureSharp.Corollaries.sizeRoot = @_root_.ArithmeticResults.importedSizeRoot := rfl
 
-theorem SharpSzpiroRationalProof.integerConstant_eq : @SzpiroConjectureSharp.Arithmetic.ExplicitConstantsForm.integerConstant = @_root_.ArithmeticCore.ExplicitConstantsForm2.importedIntegerConstant := by
+theorem SharpSzpiroRationalProof.integerConstant_eq : @SzpiroConjectureSharp.Arithmetic.ExplicitConstantsForm.integerConstant = @_root_.ArithmeticCore.ImportedConstants.importedIntegerConstant := by
   funext n
-  unfold SzpiroConjectureSharp.Arithmetic.ExplicitConstantsForm.integerConstant _root_.ArithmeticCore.ExplicitConstantsForm2.importedIntegerConstant
+  unfold SzpiroConjectureSharp.Arithmetic.ExplicitConstantsForm.integerConstant _root_.ArithmeticCore.ImportedConstants.importedIntegerConstant
   rw [SharpSzpiroRationalProof.tower_eq]
 
 theorem SharpSzpiroRationalProof.oggValues_eq : @SzpiroConjectureSharp.Corollaries.ConductorCount.oggValues = @_root_.ArithmeticResults.ConductorCount2.importedOggValues := by

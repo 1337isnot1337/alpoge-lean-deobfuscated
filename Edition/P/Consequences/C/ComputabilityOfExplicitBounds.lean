@@ -16,10 +16,10 @@ private theorem primrec_nat_pow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) :
 private theorem find_greatest_pow_two_eq_log (n : ℕ) :
     Nat.findGreatest (fun k => 2 ^ k ≤ n) n = Nat.log 2 n := by
   rw [Nat.findGreatest_eq_iff]
-  refine ⟨Nat.log_le_self 2 n, fun h => Nat.pow_log_le_self 2 ?_, fun k hk _ hUpper13 => ?_⟩
+  refine ⟨Nat.log_le_self 2 n, fun h => Nat.pow_log_le_self 2 ?_, fun k hk _ hKLe => ?_⟩
   · rintro rfl
     simp at h
-  · exact hk.not_ge (Nat.le_log_of_pow_le one_lt_two hUpper13)
+  · exact hk.not_ge (Nat.le_log_of_pow_le one_lt_two hKLe)
 
 theorem primrec_nat_log_two : Primrec (Nat.log 2) :=
   (Primrec.nat_findGreatest (p := fun n k => 2 ^ k ≤ n) Primrec.id

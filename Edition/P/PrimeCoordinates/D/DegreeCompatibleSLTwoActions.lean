@@ -69,14 +69,14 @@ theorem ratAction_diagonal_of_eigenvector (t : (RatFunc K)ˣ) {i : ℤ} {w} (h :
 
 variable {R}
 theorem ratAction_mem_localLattice_of_regular {c : K} {z : ℤ → Submodule K W} (hz : ∀ a, R.toGradedSLTwoRepresentation.BoundedTensorSublattice (z a)) {g}
-    (hg : matrixRegularAt (c : OnePoint K) g) {w} (hw : w ∈ logBalancedWordCount c z) : (R.ϱ g).1 w ∈ logBalancedWordCount c z :=
-  map_mem_of_mem_localLattice (R.ϱ g).1 (logBalancedWordCount c z) (fun a _ hr _ hx => zpow_smul_mem_localLattice a
+    (hg : matrixRegularAt (c : OnePoint K) g) {w} (hw : w ∈ localNodeWeight c z) : (R.ϱ g).1 w ∈ localNodeWeight c z :=
+  map_mem_of_mem_localLattice (R.ϱ g).1 (localNodeWeight c z) (fun a _ hr _ hx => zpow_smul_mem_localLattice a
     (R.preserves_regular _ g hg _ (hz a) _ (tmul_mem_local_sections hr hx))) hw
 
 theorem ratAction_nodeFactor_mem_localLattice {c : K} {z z' : ℤ → Submodule K W} {κ : SpecialLinearGroup (Fin 2) K} {n : ℕ}
-    (hz : ∀ a i, ∀ x ∈ z a, (R.ρ κ).1 (R.π i x) ∈ z' (a + n * (2 * i + 1))) {w} (hw : w ∈ logBalancedWordCount c z) :
-    (R.ϱ (constantLift κ * diagonalTorus (xSubCPowUnit c n))).1 w ∈ logBalancedWordCount c z' := by
-  refine map_mem_of_mem_localLattice _ (logBalancedWordCount c z') (fun a r hr x hx => ?_) hw
+    (hz : ∀ a i, ∀ x ∈ z a, (R.ρ κ).1 (R.π i x) ∈ z' (a + n * (2 * i + 1))) {w} (hw : w ∈ localNodeWeight c z) :
+    (R.ϱ (constantLift κ * diagonalTorus (xSubCPowUnit c n))).1 w ∈ localNodeWeight c z' := by
+  refine map_mem_of_mem_localLattice _ (localNodeWeight c z') (fun a r hr x hx => ?_) hw
   simp only [R.ratAction_mul, R.map_diag, R.map_baseChange2, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
     Finset.smul_sum, smul_smul, LinearMap.baseChange_tmul]
   refine Submodule.sum_mem _ fun i _ => ?_

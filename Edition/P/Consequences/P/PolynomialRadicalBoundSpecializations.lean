@@ -71,42 +71,42 @@ theorem homogeneous_bound_of_den_radical {K : ℕ → ℕ → ℕ → ℕ} (h : 
   set d : ℝ := (f.natDegree : ℝ)
   set k : ℝ := (K f.natDegree H n : ℝ)
   have hk : 0 ≤ k := Nat.cast_nonneg _
-  have hOneLeRad : (1 : ℝ) ≤ abcRadical (homogenizedEval2 f a b).natAbs := by exact_mod_cast one_le_naturalRadical _
+  have hRadOneLe : (1 : ℝ) ≤ abcRadical (homogenizedEval2 f a b).natAbs := by exact_mod_cast one_le_naturalRadical _
   by_cases hb : b = 0
   · subst hb
     rw [max_abs_eq_one_of_coprime_zero hab, Real.one_rpow]
     nlinarith
   set M : ℝ := max |(a : ℝ)| |(b : ℝ)|
-  have hMBound : 0 < M := one_pos.trans_le (one_le_max_abs_of_coprime2 hab)
+  have hMPos : 0 < M := one_pos.trans_le (one_le_max_abs_of_coprime2 hab)
   have hF' : (homogenizedEval2 f a b).natAbs ≠ 0 := Int.natAbs_ne_zero.2 hF
-  have hOneLe12 : b.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hb
+  have hbNatAbsNe : b.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hb
   have h1 := h f hf H n hH a b hab (mul_ne_zero hb hF)
   have h2 : (abcRadical (b * homogenizedEval2 f a b).natAbs : ℝ) ≤ M * abcRadical (homogenizedEval2 f a b).natAbs := by
     rw [Int.natAbs_mul]
-    have e3 : ((abcRadical (b.natAbs * (homogenizedEval2 f a b).natAbs) : ℕ) : ℝ) ≤
+    have hRadMulLe : ((abcRadical (b.natAbs * (homogenizedEval2 f a b).natAbs) : ℕ) : ℝ) ≤
         (b.natAbs : ℝ) * abcRadical (homogenizedEval2 f a b).natAbs := by
-      exact_mod_cast (naturalRadical_mul_le hOneLe12 hF').trans (Nat.mul_le_mul_right _ (naturalRadical_le_self hOneLe12))
-    refine e3.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      exact_mod_cast (naturalRadical_mul_le hbNatAbsNe hF').trans (Nat.mul_le_mul_right _ (naturalRadical_le_self hbNatAbsNe))
+    refine hRadMulLe.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     rw [Nat.cast_natAbs, Int.cast_abs]
     exact le_max_right _ _
   have h3 : M ^ (d - 1 - ε) = M ^ (d - 2 - ε) * M := by
-    rw [show d - 1 - ε = (d - 2 - ε) + 1 by ring, Real.rpow_add hMBound, Real.rpow_one]
+    rw [show d - 1 - ε = (d - 2 - ε) + 1 by ring, Real.rpow_add hMPos, Real.rpow_one]
   have h4 : M ^ (d - 2 - ε) * M ≤ k * abcRadical (homogenizedEval2 f a b).natAbs * M := by
     rw [← h3, mul_assoc, mul_comm _ M]
     exact h1.trans (mul_le_mul_of_nonneg_left h2 hk)
-  have h5 := le_of_mul_le_mul_right h4 hMBound
+  have h5 := le_of_mul_le_mul_right h4 hMPos
   nlinarith
 
 theorem integer_bound_of_den_radical {K : ℕ → ℕ → ℕ → ℕ} (h : HomogeneousRadicalWithDenominator K) :
     IntegerEvaluationRadicalBound K := by
   intro f hf H n hH m hm hfm
-  have hRealization : homogenizedEval2 f m 1 = f.eval m := homogenized_eval_one f m
+  have hHomogEval : homogenizedEval2 f m 1 = f.eval m := homogenized_eval_one f m
   have hmax : max |(m : ℝ)| |((1 : ℤ) : ℝ)| = |(m : ℝ)| := by
     rw [Int.cast_one, abs_one, max_eq_left]
     rw [← Int.cast_abs, ← Int.cast_one, Int.cast_le]
     exact Int.one_le_abs hm
-  have key := h f hf H n hH m 1 isCoprime_one_right (by rw [hRealization, one_mul]; exact hfm)
-  rwa [hmax, hRealization, one_mul] at key
+  have key := h f hf H n hH m 1 isCoprime_one_right (by rw [hHomogEval, one_mul]; exact hfm)
+  rwa [hmax, hHomogEval, one_mul] at key
 
 theorem den_radical_bound_forall_epsilon {K : ℕ → ℕ → ℕ → ℕ} (h : HomogeneousRadicalWithDenominator K) : RadicalHeightBound := by
   intro f hf ε hε

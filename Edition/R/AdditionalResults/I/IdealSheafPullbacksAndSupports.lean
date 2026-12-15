@@ -32,12 +32,12 @@ private theorem map_ideal_le_pullback_fst_ker (I : Y.IdealSheafData) (f : X ⟶ 
     (U : Y.affineOpens) (V : X.affineOpens) (e : (V : X.Opens) ≤ f ⁻¹ᵁ (U : Y.Opens)) :
     Ideal.map (f.appLE (U : Y.Opens) (V : X.Opens) e).hom (I.ideal U) ≤
       RingHom.ker ((Limits.pullback.fst f I.subschemeι).app (V : X.Opens)).hom := by
-  have hCompare : Limits.pullback.fst f I.subschemeι ≫ f
+  have hPullbackCond : Limits.pullback.fst f I.subschemeι ≫ f
       = Limits.pullback.snd f I.subschemeι ≫ I.subschemeι := Limits.pullback.condition
   have h2 : (Limits.pullback.fst f I.subschemeι) ⁻¹ᵁ (f ⁻¹ᵁ (U : Y.Opens))
       = (Limits.pullback.snd f I.subschemeι) ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ (U : Y.Opens)) := by
     have h3 := congrArg
-      (fun g : (Limits.pullback f I.subschemeι) ⟶ Y => g ⁻¹ᵁ (U : Y.Opens)) hCompare
+      (fun g : (Limits.pullback f I.subschemeι) ⟶ Y => g ⁻¹ᵁ (U : Y.Opens)) hPullbackCond
     simpa using h3
   have hle : (Limits.pullback.fst f I.subschemeι) ⁻¹ᵁ (V : X.Opens)
       ≤ (Limits.pullback.snd f I.subschemeι) ⁻¹ᵁ (I.subschemeι ⁻¹ᵁ (U : Y.Opens)) := by
@@ -51,16 +51,16 @@ private theorem map_ideal_le_pullback_fst_ker (I : Y.IdealSheafData) (f : X ⟶ 
             ((Limits.pullback.fst f I.subschemeι) ⁻¹ᵁ (V : X.Opens)) hle := by
     rw [← Scheme.Hom.appLE_eq_app (Limits.pullback.fst f I.subschemeι),
       ← Scheme.Hom.appLE_eq_app I.subschemeι, Scheme.Hom.appLE_comp_appLE,
-      Scheme.Hom.appLE_comp_appLE, app_le_congr_of_hom_eq2 hCompare]
+      Scheme.Hom.appLE_comp_appLE, app_le_congr_of_hom_eq2 hPullbackCond]
   rw [Ideal.map_le_iff_le_comap]
   intro a ha
-  have hKer : (I.subschemeι.app (U : Y.Opens)).hom a = 0 := by
+  have hAppZero : (I.subschemeι.app (U : Y.Opens)).hom a = 0 := by
     have hd := I.ker_subschemeι_app U
     rw [← RingHom.mem_ker, hd]
     exact ha
   simp only [Ideal.mem_comap, RingHom.mem_ker]
   rw [← RingHom.comp_apply, ← CommRingCat.hom_comp, happ, CommRingCat.hom_comp,
-    RingHom.comp_apply, hKer, map_zero]
+    RingHom.comp_apply, hAppZero, map_zero]
 
 private theorem app_le_top_eq_app_top_aux (f : X ⟶ Y) (e0 : (⊤ : X.Opens) ≤ f ⁻¹ᵁ (⊤ : Y.Opens)) :
     f.appLE (⊤ : Y.Opens) (⊤ : X.Opens) e0 = f.appTop := by
@@ -134,12 +134,12 @@ private theorem exists_factor_through_pullback_app (I : Y.IdealSheafData) (f : X
     intro i
     have hi : i = 𝟙 _ := rfl
     rw [hi, CategoryTheory.Functor.map_id]
-  have hExpansion : hV.fromSpec.appLE (V : X.Opens) (⊤ : (Spec Γ(X, (V : X.Opens))).Opens) e₁
+  have hFromSpecApp : hV.fromSpec.appLE (V : X.Opens) (⊤ : (Spec Γ(X, (V : X.Opens))).Opens) e₁
       = hV.fromSpec.app (V : X.Opens)
         ≫ (Spec Γ(X, (V : X.Opens))).presheaf.map (homOfLE e₁).op := rfl
   have ha : hV.fromSpec.appLE (V : X.Opens) (⊤ : (Spec Γ(X, (V : X.Opens))).Opens) e₁
       = (Scheme.ΓSpecIso Γ(X, (V : X.Opens))).inv := by
-    rw [hExpansion, hV.fromSpec_app_self, Category.assoc, ← Functor.map_comp, ← op_comp,
+    rw [hFromSpecApp, hV.fromSpec_app_self, Category.assoc, ← Functor.map_comp, ← op_comp,
       h0, Category.comp_id]
   have hb : (Spec.map q).appTop
       = (Scheme.ΓSpecIso Γ(X, (V : X.Opens))).hom ≫ q ≫ (Scheme.ΓSpecIso C).inv := by
@@ -245,38 +245,38 @@ theorem comap_iSup {X Y : Scheme.{u}} (f : X ⟶ Y) {ι : Sort*} (I : ι → Y.I
 
 theorem comap_open_eq_top_iff_ideal_eq_top {Y : Scheme.{u}} (I : Y.IdealSheafData) {V : Y.Opens}
     (hV : IsAffineOpen V) : I.comap V.ι = ⊤ ↔ I.ideal ⟨V, hV⟩ = ⊤ := by
-  have hAffineOpen : IsAffine V.toScheme := hV
+  have hAffineV : IsAffine V.toScheme := hV
   have htop : ∀ U : V.toScheme.affineOpens, (⊤ : V.toScheme.IdealSheafData).ideal U = ⊤ := by
     intro U
     simp
   have e : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := by simp
-  have hCompat : V.ι ''ᵁ (⊤ : V.toScheme.Opens) = V := by simp
+  have hImageTop : V.ι ''ᵁ (⊤ : V.toScheme.Opens) = V := by simp
   have hiso : ∀ U : Y.Opens, U = V.ι ''ᵁ (⊤ : V.toScheme.Opens) →
       ∀ e' : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ U,
         IsIso (V.ι.appLE U (⊤ : V.toScheme.Opens) e') := by
     rintro U rfl e'
     rw [← Scheme.Hom.appIso_hom' V.ι (⊤ : V.toScheme.Opens)]
     infer_instance
-  obtain ⟨φ, hφ, hMapEq12⟩ : ∃ φ : Γ(Y, V) ⟶ Γ(V.toScheme, ⊤), IsIso φ ∧
+  obtain ⟨φ, hφ, hPhiProp⟩ : ∃ φ : Γ(Y, V) ⟶ Γ(V.toScheme, ⊤), IsIso φ ∧
       (I.comap V.ι).ideal ⟨⊤, isAffineOpen_top V.toScheme⟩
         = (I.ideal ⟨V, hV⟩).map φ.hom :=
-    ⟨V.ι.appLE V (⊤ : V.toScheme.Opens) e, hiso V hCompat.symm e,
+    ⟨V.ι.appLE V (⊤ : V.toScheme.Opens) e, hiso V hImageTop.symm e,
       comap_ideal_eq_map I V.ι ⟨V, hV⟩ ⟨⊤, isAffineOpen_top V.toScheme⟩ e⟩
   have hcomp : (CommRingCat.Hom.hom (CategoryTheory.inv φ)).comp (CommRingCat.Hom.hom φ)
       = RingHom.id _ := by
     rw [← CommRingCat.hom_comp, IsIso.hom_inv_id, CommRingCat.hom_id]
   constructor
   · intro h
-    rw [h, htop] at hMapEq12
+    rw [h, htop] at hPhiProp
     have h3 : ((I.ideal ⟨V, hV⟩).map φ.hom).map (CategoryTheory.inv φ).hom
         = I.ideal ⟨V, hV⟩ := by
       rw [Ideal.map_map, hcomp, Ideal.map_id]
-    rw [← hMapEq12, Ideal.map_top] at h3
+    rw [← hPhiProp, Ideal.map_top] at h3
     exact h3.symm
   · intro h
     have h2 : (I.comap V.ι).ideal ⟨⊤, isAffineOpen_top V.toScheme⟩
         = (⊤ : V.toScheme.IdealSheafData).ideal ⟨⊤, isAffineOpen_top V.toScheme⟩ := by
-      rw [hMapEq12, h, Ideal.map_top, htop]
+      rw [hPhiProp, h, Ideal.map_top, htop]
     exact (equivOfIsAffine (X := V.toScheme)).injective h2
 
 theorem of_ideal_top_mul [IsAffine X] (I J : Ideal Γ(X, ⊤)) :
@@ -439,14 +439,14 @@ private theorem stalk_reduced_of_radical_ideals (I : X.IdealSheafData)
     (hRadical8 : ∀ U : X.affineOpens, (I.ideal U).IsRadical) (y : ↥I.subscheme) :
     _root_.IsReduced (I.subscheme.presheaf.stalk y) := by
   obtain ⟨U, hU⟩ := Scheme.exists_affineOpen_mem (I.subschemeι.base y)
-  have hAffine2 : IsAffineOpen (U : X.Opens) := U.2
+  have hAffineU : IsAffineOpen (U : X.Opens) := U.2
   have hy : y ∈ I.subschemeι ⁻¹ᵁ (U : X.Opens) := hU
   have hV : IsAffineOpen (I.subschemeι ⁻¹ᵁ (U : X.Opens)) :=
-    IsAffineOpen.preimage hAffine2 I.subschemeι
+    IsAffineOpen.preimage hAffineU I.subschemeι
   have hquot := (Ideal.isRadical_iff_quotient_reduced (I.ideal U)).mp (hRadical8 U)
-  have hInvariant15 := is_reduced_of_ring_equiv (I.subschemeObjIso U).commRingCatIsoToRingEquiv hquot
+  have hQuotIso := is_reduced_of_ring_equiv (I.subschemeObjIso U).commRingCatIsoToRingEquiv hquot
   have hTop := is_reduced_of_ring_equiv (Scheme.Opens.topIso
-    (I.subschemeι ⁻¹ᵁ (U : X.Opens))).commRingCatIsoToRingEquiv hInvariant15
+    (I.subschemeι ⁻¹ᵁ (U : X.Opens))).commRingCatIsoToRingEquiv hQuotIso
   have : IsAffine (↑(I.subschemeι ⁻¹ᵁ (U : X.Opens)) : Scheme.{u}) := hV
   have := hTop
   have : IsReduced (↑(I.subschemeι ⁻¹ᵁ (U : X.Opens)) : Scheme.{u}) :=
@@ -554,24 +554,24 @@ theorem comap_ker_comp_open_immersion {A B C : Scheme.{u}} (j : A ⟶ B) (f : B 
   have hPreimageEq2 : j ⁻¹ᵁ V.1 = (j ≫ f) ⁻¹ᵁ (f ''ᵁ V.1) := by
     show j ⁻¹ᵁ V.1 = j ⁻¹ᵁ (f ⁻¹ᵁ (f ''ᵁ V.1))
     rw [hpre]
-  have hab2 : j ⁻¹ᵁ V.1 ≤ (j ≫ f) ⁻¹ᵁ (f ''ᵁ V.1) := hPreimageEq2.le
+  have hPreimageLe : j ⁻¹ᵁ V.1 ≤ (j ≫ f) ⁻¹ᵁ (f ''ᵁ V.1) := hPreimageEq2.le
   have key : f.appLE (f ''ᵁ V.1) V.1 e ≫ j.app V.1
-      = (j ≫ f).app (f ''ᵁ V.1) ≫ A.presheaf.map (homOfLE hab2).op := by
+      = (j ≫ f).app (f ''ᵁ V.1) ≫ A.presheaf.map (homOfLE hPreimageLe).op := by
     rw [Scheme.Hom.app_eq_appLE j]
     exact Scheme.Hom.appLE_comp_appLE j f (f ''ᵁ V.1) V.1 (j ⁻¹ᵁ V.1) e le_rfl
   have hAppEq : ∀ x, (CommRingCat.Hom.hom (j.app V.1))
         ((CommRingCat.Hom.hom (f.appLE (f ''ᵁ V.1) V.1 e)) x)
-      = (CommRingCat.Hom.hom (A.presheaf.map (homOfLE hab2).op))
+      = (CommRingCat.Hom.hom (A.presheaf.map (homOfLE hPreimageLe).op))
         ((CommRingCat.Hom.hom ((j ≫ f).app (f ''ᵁ V.1))) x) := by
     intro x
     have h' := congrArg (fun m => (CommRingCat.Hom.hom m) x) key
     simpa only [CommRingCat.hom_comp, RingHom.comp_apply] using h'
-  have hρ : ∀ y, (CommRingCat.Hom.hom (A.presheaf.map (homOfLE hab2).op)) y = 0 → y = 0 := by
+  have hρ : ∀ y, (CommRingCat.Hom.hom (A.presheaf.map (homOfLE hPreimageLe).op)) y = 0 → y = 0 := by
     intro y hy
-    have hcomp : A.presheaf.map (homOfLE hab2).op ≫ A.presheaf.map (homOfLE hPreimageEq2.ge).op
+    have hcomp : A.presheaf.map (homOfLE hPreimageLe).op ≫ A.presheaf.map (homOfLE hPreimageEq2.ge).op
         = 𝟙 (A.presheaf.obj (Opposite.op ((j ≫ f) ⁻¹ᵁ (f ''ᵁ V.1)))) := by
       rw [← CategoryTheory.Functor.map_comp, ← op_comp,
-        Subsingleton.elim (homOfLE hPreimageEq2.ge ≫ homOfLE hab2) (𝟙 _), op_id,
+        Subsingleton.elim (homOfLE hPreimageEq2.ge ≫ homOfLE hPreimageLe) (𝟙 _), op_id,
         CategoryTheory.Functor.map_id]
     have h2 := congrArg (fun m => (CommRingCat.Hom.hom m) y) hcomp
     simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_id, RingHom.id_apply,
@@ -618,12 +618,12 @@ theorem exists_subscheme_iso_of_iso {Y Y' : Scheme.{u}} (g : Y ⟶ Y') [IsIso g]
     intro J
     rw [← Scheme.IdealSheafData.comap_comp, IsIso.inv_hom_id,
       Scheme.IdealSheafData.comap_id]
-  have hKLe : ((I.comap g).subschemeι ≫ g).ker = I.subschemeι.ker := by
+  have hKerEq : ((I.comap g).subschemeι ≫ g).ker = I.subschemeι.ker := by
     rw [Scheme.IdealSheafData.ker_subschemeι,
       ← e1 (((I.comap g).subschemeι ≫ g).ker), hq, e1]
   refine ⟨IsClosedImmersion.lift I.subschemeι ((I.comap g).subschemeι ≫ g)
-      (le_of_eq hKLe.symm), ?_, IsClosedImmersion.lift_fac _ _ _⟩
+      (le_of_eq hKerEq.symm), ?_, IsClosedImmersion.lift_fac _ _ _⟩
   exact IsClosedImmersion.isIso_of_ker_eq ((I.comap g).subschemeι ≫ g) I.subschemeι _
-    (IsClosedImmersion.lift_fac _ _ _) hKLe
+    (IsClosedImmersion.lift_fac _ _ _) hKerEq
 
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -53,27 +53,27 @@ private theorem mul_deriv_mem_of_generators {R : Type*} [CommRing R] {A : Type*}
       rw [h, mul_add]
       exact P.add_mem ihy ihz
   | smul a y hy ih =>
-      have hyAux2 : y ∈ P := by rw [← hP]; exact hy
+      have hyMemP : y ∈ P := by rw [← hP]; exact hy
       rw [smul_eq_mul, D₀.leibniz]
       simp only [smul_eq_mul, mul_add]
       refine P.add_mem ?_ ?_
       · have h1 : c * (a * D₀ y) = a * (c * D₀ y) := by ring
         rw [h1]
         exact P.mul_mem_left a ih
-      · exact P.mul_mem_left c (P.mul_mem_right (D₀ a) hyAux2)
+      · exact P.mul_mem_left c (P.mul_mem_right (D₀ a) hyMemP)
 
-private theorem exists_aeval_ratio_of_adjoin_simple {A : Type*} [CommRing A] {B : Type*} [CommRing B] [Algebra A B]
+private theorem exists_fraction_of_mem_map {A : Type*} [CommRing A] {B : Type*} [CommRing B] [Algebra A B]
     (M : Submonoid A) [IsLocalization M B] (J : Ideal A) {x : B}
     (hx : x ∈ J.map (algebraMap A B)) :
     ∃ (y : A) (t : M), y ∈ J ∧ x * algebraMap A B (t : A) = algebraMap A B y := by
   obtain ⟨u, hu⟩ := (IsLocalization.mem_map_algebraMap_iff (M := M) (S := B)).mp hx
   exact ⟨u.1, u.2, u.1.2, hu⟩
 
-private theorem exists_coordinate_denominator {A : Type*} [CommRing A] {B : Type*} [CommRing B] [Algebra A B]
+private theorem exists_mul_mem_of_algebra_map_mem_map {A : Type*} [CommRing A] {B : Type*} [CommRing B] [Algebra A B]
     (M : Submonoid A) [IsLocalization M B] (P : Ideal A) {y : A}
     (hy : algebraMap A B y ∈ P.map (algebraMap A B)) :
     ∃ m : M, (m : A) * y ∈ P := by
-  obtain ⟨p, t, hp, h⟩ := exists_aeval_ratio_of_adjoin_simple M P hy
+  obtain ⟨p, t, hp, h⟩ := exists_fraction_of_mem_map M P hy
   have h2 : algebraMap A B (y * (t : A)) = algebraMap A B p := by
     rw [map_mul]; linear_combination h
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (M := M) (S := B)).mp h2
@@ -119,26 +119,26 @@ theorem exists_preserving_deriv_denominator (M : Submonoid S) [IsLocalization M 
     (hD : D ∈ preservingDerivations k (P.map (algebraMap S S'))) :
     ∃ (m : M) (D₁ : Derivation k S S), D₁ ∈ preservingDerivations k P ∧
       ∀ s : S, algebraMap S S' (m : S) * D (algebraMap S S' s) = algebraMap S S' (D₁ s) := by
-  have hDNe := (mem_preservingDerivations k (P.map (algebraMap S S')) D).mp hD
-  obtain ⟨m₀, D₀, hDAux⟩ :=
+  have hDecomp := (mem_preservingDerivations k (P.map (algebraMap S S')) D).mp hD
+  obtain ⟨m₀, D₀, hDEq⟩ :=
     Derivation.exists_denominator_of_localization (S' := S') M D
   obtain ⟨G, hG⟩ := hP
   have key : ∀ g : S, ∃ n : M, g ∈ G → (n : S) * D₀ g ∈ P := by
     intro g
     by_cases hg : g ∈ G
-    · have hgAux2 : g ∈ P := by
+    · have hgMemP : g ∈ P := by
         rw [← hG]
         exact Ideal.subset_span (Finset.mem_coe.mpr hg)
-      have h1 : algebraMap S S' g ∈ P.map (algebraMap S S') := Ideal.mem_map_of_mem _ hgAux2
-      have h2 : D (algebraMap S S' g) ∈ P.map (algebraMap S S') := hDNe _ h1
+      have h1 : algebraMap S S' g ∈ P.map (algebraMap S S') := Ideal.mem_map_of_mem _ hgMemP
+      have h2 : D (algebraMap S S' g) ∈ P.map (algebraMap S S') := hDecomp _ h1
       have h3 : algebraMap S S' (D₀ g) ∈ P.map (algebraMap S S') := by
-        rw [← hDAux g]
+        rw [← hDEq g]
         exact Ideal.mul_mem_left _ _ h2
-      obtain ⟨n, hn⟩ := exists_coordinate_denominator M P h3
+      obtain ⟨n, hn⟩ := exists_mul_mem_of_algebra_map_mem_map M P h3
       exact ⟨n, fun _ => hn⟩
     · exact ⟨1, fun h => absurd h hg⟩
   choose f hf using key
-  obtain ⟨c, hcM, hGenCond⟩ : ∃ c : S, c ∈ M ∧ ∀ g ∈ G, c * D₀ g ∈ P := by
+  obtain ⟨c, hcM, hcSpec⟩ : ∃ c : S, c ∈ M ∧ ∀ g ∈ G, c * D₀ g ∈ P := by
     refine ⟨Finset.prod G (fun g => ((f g : S))),
       Submonoid.prod_mem M (fun g _ => (f g).2), ?_⟩
     intro g hg
@@ -147,7 +147,7 @@ theorem exists_preserving_deriv_denominator (M : Submonoid S) [IsLocalization M 
     rw [hr, h4]
     exact P.mul_mem_left _ (hf g hg)
   refine ⟨⟨c * (m₀ : S), M.mul_mem hcM m₀.2⟩, c • D₀, ?_, ?_⟩
-  · have hgen : ∀ g ∈ (↑G : Set S), c * D₀ g ∈ P := fun g hg => hGenCond g (Finset.mem_coe.mp hg)
+  · have hgen : ∀ g ∈ (↑G : Set S), c * D₀ g ∈ P := fun g hg => hcSpec g (Finset.mem_coe.mp hg)
     rw [mem_preservingDerivations]
     intro x hx
     have h := mul_deriv_mem_of_generators hG D₀ c hgen x hx
@@ -156,7 +156,7 @@ theorem exists_preserving_deriv_denominator (M : Submonoid S) [IsLocalization M 
   · intro s
     show algebraMap S S' (c * (m₀ : S)) * D (algebraMap S S' s)
         = algebraMap S S' ((c • D₀) s)
-    rw [smul_derivation_apply_eq_mul, map_mul, map_mul, mul_assoc, hDAux s]
+    rw [smul_derivation_apply_eq_mul, map_mul, map_mul, mul_assoc, hDEq s]
 
 theorem log_deriv_ideal_le_map (M : Submonoid S) [IsLocalization M S']
     [Module.FinitePresentation S (KaehlerDifferential k S)]
@@ -166,8 +166,8 @@ theorem log_deriv_ideal_le_map (M : Submonoid S) [IsLocalization M S']
   rw [logDerivIdeal_le_iff]
   refine ⟨Ideal.map_mono (le_logDerivIdeal k P J), ?_⟩
   intro D hD x hx
-  obtain ⟨m, D₁, hDBound, hm⟩ := exists_preserving_deriv_denominator k M hP D hD
-  obtain ⟨y, t, hy, hxt⟩ := exists_aeval_ratio_of_adjoin_simple M J hx
+  obtain ⟨m, D₁, hDOneSpec, hm⟩ := exists_preserving_deriv_denominator k M hP D hD
+  obtain ⟨y, t, hy, hxt⟩ := exists_fraction_of_mem_map M J hx
   have hxL : x ∈ (logDerivIdeal k P J).map (algebraMap S S') :=
     Ideal.map_mono (le_logDerivIdeal k P J) hx
   have h1 : D (x * algebraMap S S' (t : S)) = D (algebraMap S S' y) := by rw [hxt]
@@ -183,7 +183,7 @@ theorem log_deriv_ideal_le_map (M : Submonoid S) [IsLocalization M S']
       (logDerivIdeal k P J).map (algebraMap S S') := by
     rw [hmul]
     refine sub_mem ?_ ?_
-    · exact Ideal.mem_map_of_mem _ (deriv_mem_logDerivIdeal k P J D₁ hDBound hy)
+    · exact Ideal.mem_map_of_mem _ (deriv_mem_logDerivIdeal k P J D₁ hDOneSpec hy)
     · exact Ideal.mul_mem_right _ _ hxL
   have hu : IsUnit (algebraMap S S' ((m : S) * (t : S))) := by
     rw [map_mul]

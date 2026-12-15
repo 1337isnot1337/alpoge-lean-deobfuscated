@@ -37,8 +37,7 @@ theorem valuation_mul_lt_one_of_mem_right2 {O : ValuationSubring K} {a b : K} (h
   rw [map_mul]
   exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff b).2 hb)).trans_lt ha
 
-theorem derivation_aeval_eq_aeval_pderiv [CharZero K] {D : Fin n → Derivation ℚ K K} {z : Fin n →
-    K} (hD : isDualDerivationBasis D z) (j : Fin n)
+theorem derivation_aeval_eq_aeval_pderiv [CharZero K] {D : Fin n → Derivation ℚ K K} {z : Fin n → K} (hD : isDualDerivationBasis D z) (j : Fin n)
     (p : MvPolynomial (Fin n) ℤ) : D j (aeval z p) = aeval z (pderiv j p) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp [Derivation.map_intCast]
@@ -60,26 +59,25 @@ theorem derivative_det_mem [CharZero K] {O : ValuationSubring K} (D : Fin n → 
   rw [hM]
   exact M.det.2
 
-theorem generated_mono [CharZero K] {g g' : ℕ} {z : Fin n → K} (h : g ≤ g') (hz : HasBoundedFieldGenerators g z) :
-    HasBoundedFieldGenerators g' z := by
+theorem generated_mono [CharZero K] {g g' : ℕ} {z : Fin n → K} (h : g ≤ g') (hz : HasBoundedFieldGenerators g z) : HasBoundedFieldGenerators g' z := by
   obtain ⟨hi, hn, s, hs, w, hw, hgen⟩ := hz
   exact ⟨hi, hn.trans h, s, hs.trans h, w, fun l => alg_of_size_mono2 h (hw l), hgen⟩
 
 theorem alg_of_size_two_coord2 (z : Fin n → K) (l : Fin n) : AlgOfSize2 2 z (z l) := by
   obtain ⟨-, -, hX, -, hneg, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (X (some l)) (0 : MvPolynomial (Option (Fin n)) ℤ)
-  obtain ⟨-, -, -, -, -, hAdd2, -⟩ :=
+  obtain ⟨-, -, -, -, -, hDetEq, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (-X (some l)) (X none)
-  refine ⟨-X (some l) + X none, ?_, hAdd2 (hneg (hX _)) (hX _), by simp⟩
+  refine ⟨-X (some l) + X none, ?_, hDetEq (hneg (hX _)) (hX _), by simp⟩
   rw [Ne, neg_add_eq_zero]
   exact fun h => Option.some_ne_none l (X_injective h)
 
 theorem alg_of_size_aeval_of_bounded4 (z : Fin n → K) {b : ℕ} {p : MvPolynomial (Fin n) ℤ} (hp : Bounded2 b p) :
     AlgOfSize2 (b + 2) z (aeval z p) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 (Fin n) (Option (Fin n)) b b p 0
+  obtain ⟨-, -, -, -, -, -, -, -, -, hComponent, -⟩ := polynomial_bound_properties2 (Fin n) (Option (Fin n)) b b p 0
   have h1 : Bounded2 (b + 1) (-rename some p : MvPolynomial (Option (Fin n)) ℤ) :=
     (polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) (b + 1) (b + 1) (rename some p) 0).2.2.2.2.1
-      (polynomial_bound_mono (Nat.le_succ b) (hRename hp some))
+      (polynomial_bound_mono (Nat.le_succ b) (hComponent hp some))
   have h2 : Bounded2 (b + 1) (X none : MvPolynomial (Option (Fin n)) ℤ) :=
     polynomial_bound_mono (by omega) ((polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 0 0).2.2.1 none)
   refine ⟨-rename some p + X none, ?_,
@@ -134,73 +132,72 @@ end TrailingCoeffCriterion
 
 open TrailingCoeffCriterion in
 theorem small_derivative_criterion : TrailingCoeffCriterion := by
-  intro hSAux5 hRefinement G G' hLift2 _ hDescent2 hSA g K _ _ O n z D c hSpan hD hz hc hcs hcSpec hStarEq
-  have hG : Good G := hLift2.1
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hcs
+  intro hSAux hRefinement G G' hLift _ hDescent hSA g K _ _ O n z D c hSpan hD hz hc hcs hcSpec hStarEq
+  have hG : Good G := hLift.1
+  obtain ⟨H, hHSpec, hErrorBound, hHNonneg3⟩ := hcs
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = optionEquivLeft ℤ (Fin n) H := ⟨_, rfl⟩
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rw [hQ]
-    exact fun h => hHNonneg ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hInjOpt, -⟩ := polynomial_bound_properties2 (Fin n) (Fin n) g g 0 0
-  have hCoeffBound25 : Bounded2 g Q.trailingCoeff := hQ ▸ (hInjOpt H hErrorBound).2 _
-  have hc0 : Q.trailingCoeff ≠ 0 := mt Polynomial.trailingCoeff_eq_zero.mp hQNonneg
-  have hEvalAux17 := trailing_coeff_valuation_lt hz hc hcSpec (hQ ▸ (aeval_option_eq_eval2 z c H).symm.trans hHNonneg2)
-  obtain ⟨p, i, hpb, -, hvAux6, hpu⟩ := hSAux5 K O n g z Q.trailingCoeff hz hc0 hCoeffBound25 hEvalAux17
+    exact fun h => hHSpec ((optionEquivLeft ℤ (Fin n)).injective (h.trans (map_zero _).symm))
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLast, -⟩ := polynomial_bound_properties2 (Fin n) (Fin n) g g 0 0
+  have hTrailingBounded : Bounded2 g Q.trailingCoeff := hQ ▸ (hLast H hErrorBound).2 _
+  have hc0 : Q.trailingCoeff ≠ 0 := mt Polynomial.trailingCoeff_eq_zero.mp hQNeZero
+  have hTrailingRel := trailing_coeff_valuation_lt hz hc hcSpec (hQ ▸ (aeval_option_eq_eval2 z c H).symm.trans hHNonneg3)
+  obtain ⟨p, i, hpb, -, hpVal, hpu⟩ := hSAux K O n g z Q.trailingCoeff hz hc0 hTrailingBounded hTrailingRel
   obtain ⟨-, -, -, -, -, -, -, -, hpd, -⟩ := polynomial_bound_properties2 (Fin n) (Fin n) (g * g + g) (g * g + g) p 0
   obtain ⟨z', hz'⟩ : ∃ z', z' = Function.update z i (aeval z p) := ⟨_, rfl⟩
-  have hJac : jacobianDet4 D z' = aeval z (pderiv i p) := by rw [hz', (hRefinement K n D z).1 hD i, derivation_aeval_eq_aeval_pderiv hD]
-  have hJacUnit : O.valuation (jacobianDet4 D z') = 1 := hJac ▸ hpu
-  have hInputNeZero : jacobianDet4 D z' ≠ 0 := fun h => by rw [h, map_zero] at hJacUnit; exact zero_ne_one hJacUnit
-  obtain ⟨hzPrime3, D', hD', hchain⟩ := (hRefinement K n D z').2 hInputNeZero
+  have hBinaryEq : jacobianDet4 D z' = aeval z (pderiv i p) := by rw [hz', (hRefinement K n D z).1 hD i, derivation_aeval_eq_aeval_pderiv hD]
+  have hBinaryValOne : O.valuation (jacobianDet4 D z') = 1 := hBinaryEq ▸ hpu
+  have hBinaryNeZero : jacobianDet4 D z' ≠ 0 := fun h => by rw [h, map_zero] at hBinaryValOne; exact zero_ne_one hBinaryValOne
+  obtain ⟨hDerivInput, D', hD', hchain⟩ := (hRefinement K n D z').2 hBinaryNeZero
   have hg1 : 2 * (g * g + g) + 3 ≤ G^[4] g := by
     have hB : g * g + g ≤ G^[2] g := hG.val_add_le (hG.val_prod_le_add le_rfl le_rfl) (hG.le_growth_iterate 1 g)
     have h3 : 3 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
     exact hG.val_add_le (hG.val_prod_le_add (le_trans (by norm_num) h3) hB) (hG.up h3 (by norm_num))
   obtain ⟨g₁, hg₁⟩ : ∃ g₁, g₁ = 2 * (g * g + g) + 3 := ⟨_, rfl⟩
-  have hg1LeG : g₁ ≤ G' g := hLift2.le (hg₁ ▸ hg1) (by norm_num)
-  have hPowLe : G (G (G g₁)) ≤ G' g := hLift2.le (i := 3 + 4) (hG.iterate_mono_step 3 (hg₁ ▸ hg1)) (by norm_num)
+  have hG1Le : g₁ ≤ G' g := hLift.le (hg₁ ▸ hg1) (by norm_num)
+  have hTripleLe : G (G (G g₁)) ≤ G' g := hLift.le (i := 3 + 4) (hG.iterate_mono_step 3 (hg₁ ▸ hg1)) (by norm_num)
   have hpz : AlgOfSize2 g₁ z (aeval z p) := alg_of_size_mono2 (by omega) (alg_of_size_aeval_of_bounded4 z hpb)
-  have hzDist : AlgOfSize2 g₁ z (aeval z (pderiv i p)) := alg_of_size_mono2 (by omega) (alg_of_size_aeval_of_bounded4 z (hpd hpb i))
-  have hCoord : ∀ l, AlgOfSize2 g₁ z (z l) := fun l => alg_of_size_mono2 (by omega) (alg_of_size_two_coord2 z l)
-  have hzPrimeAlg : ∀ l, AlgOfSize2 g₁ z (z' l) := by
+  have hDerivSize : AlgOfSize2 g₁ z (aeval z (pderiv i p)) := alg_of_size_mono2 (by omega) (alg_of_size_aeval_of_bounded4 z (hpd hpb i))
+  have hzSize : ∀ l, AlgOfSize2 g₁ z (z l) := fun l => alg_of_size_mono2 (by omega) (alg_of_size_two_coord2 z l)
+  have hzPrimeSize : ∀ l, AlgOfSize2 g₁ z (z' l) := by
     intro l
     rcases eq_or_ne l i with rfl | hl
     · simpa [hz'] using hpz
-    · simpa [hz', Function.update_apply, hl] using hCoord l
-  have hzMem7 : ∀ l, z' l ∈ O := by
+    · simpa [hz', Function.update_apply, hl] using hzSize l
+  have hzPrimeMem : ∀ l, z' l ∈ O := by
     intro l
     rcases eq_or_ne l i with rfl | hl
     · simpa [hz'] using aeval_mem_of_contains_coords3 hz p
     · simpa [hz', Function.update_apply, hl] using hz.2 l
-  obtain ⟨hSpanEq, hTailBound⟩ := hDescent2 g₁ K n z z' (generated_mono (by omega) hSpan) hzPrime3 hzPrimeAlg
-  have hRestrict11 : ∀ x ∈ O, AlgOfSize2 (G (G g₁)) z' x → ∀ j, D' j x ∈ O := by
+  obtain ⟨hDescentBound, hDescentDeriv⟩ := hDescent g₁ K n z z' (generated_mono (by omega) hSpan) hDerivInput hzPrimeSize
+  have hDerivMem : ∀ x ∈ O, AlgOfSize2 (G (G g₁)) z' x → ∀ j, D' j x ∈ O := by
     intro x hx hxs j
-    have hxz : AlgOfSize2 (G (G (G g₁))) z x := (hTailBound (G (G g₁)) (hG.le_growth_iterate 2 g₁) x).2 hxs
-    have hEntryBound : ∀ l, Function.update z' j x l ∈ O ∧ AlgOfSize2 (G' g) z (Function.update z' j x l) := by
+    have hxz : AlgOfSize2 (G (G (G g₁))) z x := (hDescentDeriv (G (G g₁)) (hG.le_growth_iterate 2 g₁) x).2 hxs
+    have hUpdateMem4 : ∀ l, Function.update z' j x l ∈ O ∧ AlgOfSize2 (G' g) z (Function.update z' j x l) := by
       intro l
       rcases eq_or_ne l j with rfl | hl
-      · simpa using ⟨hx, alg_of_size_mono2 hPowLe hxz⟩
-      · simpa [Function.update_apply, hl] using ⟨hzMem7 l, alg_of_size_mono2 hg1LeG (hzPrimeAlg l)⟩
-    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k =>
-        hStarEq _ (hEntryBound l).1 (hEntryBound l).2 k
-    have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hJacUnit, inv_one])
+      · simpa using ⟨hx, alg_of_size_mono2 hTripleLe hxz⟩
+      · simpa [Function.update_apply, hl] using ⟨hzPrimeMem l, alg_of_size_mono2 hG1Le (hzPrimeSize l)⟩
+    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k => hStarEq _ (hUpdateMem4 l).1 (hUpdateMem4 l).2 k
+    have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hBinaryValOne, inv_one])
     have h3 : D' j x = jacobianDet4 D (Function.update z' j x) * (jacobianDet4 D z')⁻¹ := by
-      rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hInputNeZero]
+      rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hBinaryNeZero]
     rw [h3]
     exact mul_mem hmem hinv
-  have hzPrimeValLt : O.valuation (z' i) < 1 := by simpa [hz'] using hvAux6
-  obtain ⟨O', hDivEq2, hstab, hdom⟩ := hSA (G g₁) K O n z' D' i hSpanEq hD' ⟨hz.1, hzMem7⟩ hzPrimeValLt hRestrict11
-  have hto : ∀ x, AlgOfSize2 g₁ z x → AlgOfSize2 (G g₁) z' x := fun x hx => (hTailBound g₁ le_rfl x).1 hx
-  refine ⟨O', hDivEq2, fun j x hx => ?_, fun x hx => hdom x (hto x (alg_of_size_mono2 (by omega) hx))⟩
-  have hZMem6 : ∀ l, z l ∈ O' := fun l => (hdom (z l) (hto _ (hCoord l))).1 (hz.2 l)
-  have hEntryBound : ∀ l, Function.update z j x l ∈ O' := by
+  have hzPrimeValLt : O.valuation (z' i) < 1 := by simpa [hz'] using hpVal
+  obtain ⟨O', hOPrimeProp, hstab, hdom⟩ := hSA (G g₁) K O n z' D' i hDescentBound hD' ⟨hz.1, hzPrimeMem⟩ hzPrimeValLt hDerivMem
+  have hto : ∀ x, AlgOfSize2 g₁ z x → AlgOfSize2 (G g₁) z' x := fun x hx => (hDescentDeriv g₁ le_rfl x).1 hx
+  refine ⟨O', hOPrimeProp, fun j x hx => ?_, fun x hx => hdom x (hto x (alg_of_size_mono2 (by omega) hx))⟩
+  have hzMemOPrime : ∀ l, z l ∈ O' := fun l => (hdom (z l) (hto _ (hzSize l))).1 (hz.2 l)
+  have hUpdateMem4 : ∀ l, Function.update z j x l ∈ O' := by
     intro l
     rcases eq_or_ne l j with rfl | hl
     · simpa using hx
-    · simpa [Function.update_apply, hl] using hZMem6 l
-  have hmem : jacobianDet4 D' (Function.update z j x) ∈ O' := derivative_det_mem D' fun l k => hstab k _ (hEntryBound l)
-  have hJacMem : jacobianDet4 D z' ∈ O' := by rw [hJac]; exact (hdom _ (hto _ hzDist)).1 (aeval_mem_of_contains_coords3 hz _)
+    · simpa [Function.update_apply, hl] using hzMemOPrime l
+  have hmem : jacobianDet4 D' (Function.update z j x) ∈ O' := derivative_det_mem D' fun l k => hstab k _ (hUpdateMem4 l)
+  have hBinaryMemOPrime : jacobianDet4 D z' ∈ O' := by rw [hBinaryEq]; exact (hdom _ (hto _ hDerivSize)).1 (aeval_mem_of_contains_coords3 hz _)
   rw [← (hRefinement K n D z).1 hD j x, hchain]
-  exact mul_mem hmem hJacMem
+  exact mul_mem hmem hBinaryMemOPrime
 
 end ArithmeticCore.ProofSteps

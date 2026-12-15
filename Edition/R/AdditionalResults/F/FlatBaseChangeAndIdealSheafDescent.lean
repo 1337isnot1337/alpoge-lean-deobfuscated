@@ -26,7 +26,7 @@ theorem comap_map_of_flat_pullback {W X X' W' : Scheme.{u}} {f : W ⟶ X} {g : X
   have hqc : QuasiCompact (I.subschemeι ≫ f) := inferInstance
   have S : IsPullback (pullback.snd g' I.subschemeι) (pullback.fst g' I.subschemeι ≫ f')
       (I.subschemeι ≫ f) g := (IsPullback.of_hasPullback g' I.subschemeι).flip.paste_vert H
-  have hCompQuasiCompact : QuasiCompact (pullback.fst g' I.subschemeι ≫ f') := quasi_compact_of_pullback S
+  have hQuasiCompactComp : QuasiCompact (pullback.fst g' I.subschemeι ≫ f') := quasi_compact_of_pullback S
   have h1 := ker_eq_comap_of_flat_pullback S
   rw [map_eq_ker_subscheme_comp2, ← h1, Scheme.Hom.ker_comp, comap_eq_ker_pullback_fst]
 

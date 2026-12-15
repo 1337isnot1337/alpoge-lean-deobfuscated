@@ -37,8 +37,8 @@ structure KroneckerFrickeInputs : Prop where
   symmetricFunctions : SymmetricFunctionsPolynomialInJ
   separation : wpDifferenceUnits
   linear : matrixAgreementRigidity
-  hReduction7 : jSurjectiveOrbits
-  exists_sum_bound : jRamificationOrder
+  jSurjective : jSurjectiveOrbits
+  localInverse2 : jRamificationOrder
   latticeJ : latticeJEqJ
   frickeInvariant : frickeInvariance
   frickeExpansion : frickeIntegralExpansion

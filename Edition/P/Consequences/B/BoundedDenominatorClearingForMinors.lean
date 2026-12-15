@@ -30,7 +30,7 @@ private theorem pow_mul_aeval_inv_mem_subalgebra {F K : Type} [Field F] [Field K
   refine A.sum_mem fun m hm => ?_
   have hmN : m (Sum.inr ()) ≤ N :=
     (Finsupp.le_degree (Sum.inr ()) m).trans ((le_totalDegree hm).trans hC)
-  have hPowBound8 : y ^ N * y⁻¹ ^ m (Sum.inr ()) = y ^ (N - m (Sum.inr ())) := by
+  have hWMonic2 : y ^ N * y⁻¹ ^ m (Sum.inr ()) = y ^ (N - m (Sum.inr ())) := by
     obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hmN
     rw [Nat.add_sub_cancel_left, pow_add, mul_right_comm, ← mul_pow, mul_inv_cancel₀ hy0, one_pow,
       one_mul]
@@ -41,7 +41,7 @@ private theorem pow_mul_aeval_inv_mem_subalgebra {F K : Type} [Field F] [Field K
         ((∏ k, a k ^ m (Sum.inl k)) * y⁻¹ ^ m (Sum.inr ()))) =
       algebraMap F K (C.coeff m) * (∏ k, a k ^ m (Sum.inl k)) * (y ^ N * y⁻¹ ^ m (Sum.inr ())) := by
     ring
-  rw [hmul, hPowBound8]
+  rw [hmul, hWMonic2]
   exact A.mul_mem (A.mul_mem (A.algebraMap_mem _) (A.prod_mem fun k _ => A.pow_mem (ha k) _))
     (A.pow_mem hy _)
 
@@ -54,9 +54,9 @@ private theorem isIntegral_pow_mul_of_monic_relation {F K : Type} [Field F] [Fie
   classical
   obtain ⟨P, hP⟩ : ∃ P : Polynomial K, P = W.map (aeval (Sum.elim a fun _ => y⁻¹)).toRingHom :=
     ⟨_, rfl⟩
-  have hPm : P.Monic := hP ▸ hWMonic6.map _
+  have hScaleMonic : P.Monic := hP ▸ hWMonic6.map _
   have hPx : P.eval x = 0 := by rw [hP, Polynomial.eval_map]; exact hW
-  have hQ2 : (P.scaleRoots (y ^ N)).Monic := (Polynomial.monic_scaleRoots_iff _).mpr hPm
+  have hqLifts : (P.scaleRoots (y ^ N)).Monic := (Polynomial.monic_scaleRoots_iff _).mpr hScaleMonic
   have hQ : (P.scaleRoots (y ^ N)).eval (y ^ N * x) = 0 := by
     rw [Polynomial.scaleRoots_eval_mul, hPx, mul_zero]
   have hlift : P.scaleRoots (y ^ N) ∈ Polynomial.lifts (algebraMap A K) := by
@@ -75,12 +75,12 @@ private theorem isIntegral_pow_mul_of_monic_relation {F K : Type} [Field F] [Fie
       exact A.mul_mem (A.pow_mem (A.pow_mem hy N) e) h2
     · rw [Nat.sub_eq_zero_of_le hj, pow_zero, mul_one]
       rcases hj.eq_or_lt with hj | hj
-      · rw [← hj, hPm.coeff_natDegree]
+      · rw [← hj, hScaleMonic.coeff_natDegree]
         exact A.one_mem
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hj]
         exact A.zero_mem
-  obtain ⟨q, hMapEq36, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift hQ2
-  exact ⟨q, hqm, by rw [← Polynomial.eval_map, hMapEq36, hQ]⟩
+  obtain ⟨q, hWMonic, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift hqLifts
+  exact ⟨q, hqm, by rw [← Polynomial.eval_map, hWMonic, hQ]⟩
 
 theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.Integral G) (E : IndependentParameterField) (g : ℕ)
     {γ κ : Type} [Fintype γ] [Fintype κ] (c : γ → E.K) (a : κ → E.K) (hc : E.StructuralData g c)
@@ -106,18 +106,18 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
     have hz : E.StructuralData g (Sum.elim a fun _ : Unit => s⁻¹) :=
       ⟨hc.1, by rw [Fintype.card_sum, Fintype.card_unit]; exact hcard,
         by rintro (k | _); exacts [ha.2.2 k, hEvalNe50]⟩
-    obtain ⟨W, hWMonic6, hDense, -, hW⟩ := hint E g γ (κ ⊕ Unit) c _ s⁻¹ hc hz hEvalNe50
+    obtain ⟨W, hWMonic6, hwSpan, -, hW⟩ := hint E g γ (κ ⊕ Unit) c _ s⁻¹ hc hz hEvalNe50
       (isIntegral_of_mem_subalgebra2 _ (Algebra.subset_adjoin ⟨Sum.inr (), rfl⟩))
-    refine lt_of_lt_of_le (Nat.pos_of_ne_zero fun h0 => ?_) hDense
+    refine lt_of_lt_of_le (Nat.pos_of_ne_zero fun h0 => ?_) hwSpan
     rw [Polynomial.eq_one_of_monic_natDegree_zero hWMonic6 h0, Polynomial.eval₂_one] at hW
     exact one_ne_zero hW
   have hw' : ∀ j, ∃ (m : ℕ) (r u : Fin m → E.K), (∀ i, r i ∈ Algebra.adjoin (gen c) (Set.range a)) ∧
       (∀ i, u i ∈ Algebra.adjoin (gen c) (Set.range a)) ∧ w j = ∑ i, r i • fun l => D l (u i) := by
     intro j
-    obtain ⟨m, r, v, hWitness⟩ := Submodule.mem_span_set'.mp (hw j)
+    obtain ⟨m, r, v, hSFinite2⟩ := Submodule.mem_span_set'.mp (hw j)
     choose u hu huv using fun i => (v i).2
     refine ⟨m, fun i => r i, u, fun i => (r i).2, hu, ?_⟩
-    rw [← hWitness]
+    rw [← hSFinite2]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← huv i]
     rfl
@@ -129,7 +129,7 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
         Fin (n + 1) → Fin (n + 1) → E.K)).det / f) ∪
     Set.range (fun p : (j : Fin g') × Fin (m j) => r p.1 p.2) ∪
     Set.range (fun p : (j : Fin g') × Fin (m j) => u p.1 p.2)
-  have hSFinite : S.Finite := by
+  have hAdjoinLe : S.Finite := by
     simp only [S]
     exact ((((((Set.finite_range _).union (Set.finite_range _)).union
       (Set.finite_singleton _)).union (Set.finite_range _)).union (Set.finite_range _)).union
@@ -144,12 +144,12 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
     · exact hDetUpdate3 J
     · exact hr p.1 p.2
     · exact hu p.1 p.2
-  have hSubset21 : Algebra.adjoin ℚ S ≤ (Algebra.adjoin (gen c) (Set.range a)).restrictScalars ℚ :=
+  have hAdjoinMem : Algebra.adjoin ℚ S ≤ (Algebra.adjoin (gen c) (Set.range a)).restrictScalars ℚ :=
     Algebra.adjoin_le fun x hx => (Subalgebra.mem_restrictScalars _).mpr (hSA x hx)
-  have hFG : (Algebra.adjoin ℚ S).FG := Subalgebra.fg_def.mpr ⟨S, hSFinite, rfl⟩
+  have hFG : (Algebra.adjoin ℚ S).FG := Subalgebra.fg_def.mpr ⟨S, hAdjoinLe, rfl⟩
   have hAdjoinSub : Algebra.adjoin ℚ (Set.range c ∪ Set.range a) ≤ Algebra.adjoin ℚ S :=
     Algebra.adjoin_mono fun x hx => Or.inl (Or.inl (Or.inl (Or.inl (Or.inl hx))))
-  have hAL : ∀ x ∈ Algebra.adjoin (gen c) (Set.range a),
+  have hSpanMem : ∀ x ∈ Algebra.adjoin (gen c) (Set.range a),
       x ∈ IntermediateField.adjoin ℚ (Set.range c ∪ Set.range a) := fun x hx => by
     induction hx using Algebra.adjoin_induction with
     | mem x hx => exact IntermediateField.subset_adjoin ℚ _ (Or.inr hx)
@@ -159,11 +159,11 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
   have hK' : ∀ x : E.K, ∃ p ∈ Algebra.adjoin ℚ S, ∃ q ∈ Algebra.adjoin ℚ S, x = p / q := by
     intro x
     obtain ⟨p, hp, q, hq, rfl⟩ := hK x
-    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp (hAL p hp)
-    obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp (hAL q hq)
+    obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp (hSpanMem p hp)
+    obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp (hSpanMem q hq)
     exact ⟨p₁ * q₂, mul_mem (hAdjoinSub hp₁) (hAdjoinSub hq₂), p₂ * q₁, mul_mem (hAdjoinSub hp₂) (hAdjoinSub hq₁),
       div_div_div_eq _ _ _ _⟩
-  have hwAux4 : ∀ j, w j ∈ Submodule.span (Algebra.adjoin ℚ S)
+  have hpMem : ∀ j, w j ∈ Submodule.span (Algebra.adjoin ℚ S)
       {y | ∃ u ∈ Algebra.adjoin ℚ S, y = fun i => D i u} := by
     intro j
     rw [hCoeffEq19 j]
@@ -172,7 +172,7 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
     have hui : u j i ∈ Algebra.adjoin ℚ S := Algebra.subset_adjoin (Or.inr ⟨⟨j, i⟩, rfl⟩)
     exact Submodule.smul_mem _ (⟨r j i, hri⟩ : Algebra.adjoin ℚ S)
       (Submodule.subset_span ⟨u j i, hui, rfl⟩)
-  obtain ⟨N₀, -, hN₀⟩ := determinant_integrality E.K n g' D (Algebra.adjoin ℚ S) hFG hK' w s f hwAux4
+  obtain ⟨N₀, -, hN₀⟩ := determinant_integrality E.K n g' D (Algebra.adjoin ℚ S) hFG hK' w s f hpMem
     (Algebra.subset_adjoin (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr rfl)))))) hs0 hfNe14
     (fun I => Algebra.subset_adjoin (Or.inl (Or.inl (Or.inl (Or.inr ⟨I, rfl⟩)))))
     (fun J => Algebra.subset_adjoin (Or.inl (Or.inl (Or.inr ⟨J, rfl⟩))))
@@ -191,7 +191,7 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
       (Set.range (Sum.elim a fun _ : Unit => ((Matrix.of fun i => w (I i)).det / f)⁻¹))) s⁻¹ := by
     let φ : Algebra.adjoin ℚ S →+* Algebra.adjoin (gen c)
         (Set.range (Sum.elim a fun _ : Unit => ((Matrix.of fun i => w (I i)).det / f)⁻¹)) :=
-      { toFun := fun x => ⟨x, hAB _ (hSubset21 x.2)⟩
+      { toFun := fun x => ⟨x, hAB _ (hAdjoinMem x.2)⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl
         map_zero' := rfl
@@ -199,8 +199,8 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
     have h1 : IsIntegral (Algebra.adjoin (gen c)
         (Set.range (Sum.elim a fun _ : Unit => ((Matrix.of fun i => w (I i)).det / f)⁻¹)))
         (((Matrix.of fun i => w (I i)).det / f) ^ N₀ / s) := by
-      obtain ⟨p, hpPow, hp⟩ := hN₀ I
-      refine ⟨p.map φ, hpPow.map φ, ?_⟩
+      obtain ⟨p, hDetInvMem, hp⟩ := hN₀ I
+      refine ⟨p.map φ, hDetInvMem.map φ, ?_⟩
       rw [Polynomial.eval₂_map]
       exact hp
     have h2 : s⁻¹ = ((Matrix.of fun i => w (I i)).det / f)⁻¹ ^ N₀ *
@@ -209,10 +209,10 @@ theorem exists_pos_bounded_integral_minor_pow {G : ℕ → ℕ} (hint : Size2.In
         rw [div_eq_mul_inv, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ ht, one_pow, one_mul]
       exact key _ hy0
     rw [h2]
-    have hyMem : ((Matrix.of fun i => w (I i)).det / f)⁻¹ ∈ Algebra.adjoin (gen c)
+    have hExp : ((Matrix.of fun i => w (I i)).det / f)⁻¹ ∈ Algebra.adjoin (gen c)
         (Set.range (Sum.elim a fun _ : Unit => ((Matrix.of fun i => w (I i)).det / f)⁻¹)) :=
       Algebra.subset_adjoin ⟨Sum.inr (), rfl⟩
-    exact ((isIntegral_of_mem_subalgebra2 _ hyMem).pow _).mul h1
+    exact ((isIntegral_of_mem_subalgebra2 _ hExp).pow _).mul h1
   obtain ⟨W, hWMonic6, -, hDegLe80, hW⟩ := hint E g γ (κ ⊕ Unit) c _ s⁻¹ hc hz hEvalNe50 hint'
   rw [div_eq_mul_inv]
   exact isIntegral_pow_mul_of_monic_relation (Algebra.adjoin (gen c) (Set.range a)) a

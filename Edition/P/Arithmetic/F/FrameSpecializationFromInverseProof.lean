@@ -10,8 +10,8 @@ import P.Vojta.M.MultivariatePolynomialSizeBounds
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.WittConstruction
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Lifts3
   ArithmeticCore.V.FrameSpecialization
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
@@ -162,16 +162,16 @@ theorem univariate_coefficient_bound_derivative5 {σ : Type} {g : ℕ} {W : Poly
 
 theorem specialized_polynomial_bound {K γ ι : Type} [Field K] [CharZero K] (c : γ → K)
     (x : ι → K) (ϑ : K)
-    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hWAux : W.Monic) (hW : evalCoeffPoly c x ϑ W = 0)
+    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hMonic111 : W.Monic) (hW : evalCoeffPoly c x ϑ W = 0)
     (hBelowFind : IsMinimalForEvaluation c x ϑ W) : evalCoeffPoly c x ϑ (Polynomial.derivative W) ≠ 0 := by
   intro h
   have hn : W.natDegree ≠ 0 := fun h0 => by
-    rw [hWAux.natDegree_eq_zero] at h0
+    rw [hMonic111.natDegree_eq_zero] at h0
     rw [h0] at hW
     simp [evalCoeffPoly] at hW
-  have := hBelowFind _ (Polynomial.degree_derivative_lt hWAux.ne_zero) h (W.natDegree - 1)
+  have := hBelowFind _ (Polynomial.degree_derivative_lt hMonic111.ne_zero) h (W.natDegree - 1)
   rw [Polynomial.coeff_derivative, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hn),
-      hWAux.coeff_natDegree] at this
+      hMonic111.coeff_natDegree] at this
   simp [evalParamsVars] at this
   exact_mod_cast this
 
@@ -187,9 +187,9 @@ theorem thousand_mul_succ_sq_le_growth2 {a : ℕ} {G : ℕ → ℕ} (hG : IsGrow
 
 theorem exists_bounded_quotient_of_inverse_at_root {G : ℕ → ℕ} (inverse : BoundedInverseAtRoot G) {K γ : Type} {s N : ℕ} [Field K]
     (c : γ → K)
-    (t : Fin s → K) (ϑ : K) {W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hWAux : W.Monic)
+    (t : Fin s → K) (ϑ : K) {W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hMonic111 : W.Monic)
     (hW : UnivariateCoefficientBound N W)
-    (hEvalW : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W) {y : K}
+    (hEvalZero111 : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W) {y : K}
     {b₁ b₂ : MvPolynomial (Option (γ ⊕ Fin s)) ℤ}
     (h₁ : Bounded2 N b₁) (h₂ : Bounded2 N b₂) (h0 : aeval (fun o => o.elim ϑ (Sum.elim c t)) b₂ ≠ 0)
     (hy : aeval (fun o => o.elim ϑ (Sum.elim c t)) b₂ * y =
@@ -197,8 +197,8 @@ theorem exists_bounded_quotient_of_inverse_at_root {G : ℕ → ℕ} (inverse : 
     ∃ (D : MvPolynomial (γ ⊕ Fin s) ℤ) (P : MvPolynomial (Option (γ ⊕ Fin s)) ℤ), Bounded2 (G N) D ∧
       Bounded2 (2 * G N + 1 + N) P ∧ evalParamsVars c t D ≠ 0 ∧
       evalParamsVars c t D * y = aeval (fun o => o.elim ϑ (Sum.elim c t)) P := by
-  obtain ⟨q, b', hq, hb', hInverseRelation, hInverseBound⟩ := inverse N K γ (Fin s) c t ϑ W (optionEquivLeft ℤ _ b₂) hWAux hW
-    (univariate_bound_option_equiv_left h₂) hEvalW hBelowFind (by rwa [aeval_option_eq2])
+  obtain ⟨q, b', hq, hb', hInverseRelation, hInverseBound⟩ := inverse N K γ (Fin s) c t ϑ W (optionEquivLeft ℤ _ b₂) hMonic111 hW
+    (univariate_bound_option_equiv_left h₂) hEvalZero111 hBelowFind (by rwa [aeval_option_eq2])
   refine ⟨q, (optionEquivLeft ℤ _).symm b' * b₁, hq,
       bounded_mul35 (aeval_of_bounded hb') h₁, hInverseRelation, ?_⟩
   rw [map_mul, eval_at_root_eq_aeval, hInverseBound, aeval_option_eq2, mul_assoc, hy]
@@ -278,8 +278,8 @@ end InverseConstruction
 open InverseConstruction in
 theorem relative_height_model : relativeHeightModel := by
   intro _ cover a G hG inverse g s F K γ ι Ψ _ _ _ _ _ _ _ c e x θ W B A num den hs hcard _ hW hB hA
-      hWAux hind hx0
-    hnd hEvalW hBelowFind hBNe hBA
+      hMonic111 hind hx0
+    hnd hEvalZero111 hBelowFind hBNe hBA
   classical
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   set c' : γ → K := algebraMap F K ∘ c with hc'
@@ -293,7 +293,7 @@ theorem relative_height_model : relativeHeightModel := by
       push_cast at h2
       linear_combination h2 - h
     · exact ⟨1, by norm_num, by simpa using h, by norm_num⟩
-  have hW' := specialized_polynomial_bound c' t ϑ hWAux hEvalW hBelowFind
+  have hW' := specialized_polynomial_bound c' t ϑ hMonic111 hEvalZero111 hBelowFind
   let N₁ := 10 * (g + 1) ^ 2
   let isBoundedQuot : K → Prop := fun y => ∃ b₁ b₂ : MvPolynomial (Option (γ ⊕ Fin s)) ℤ, Bounded2 N₁ b₁ ∧
       Bounded2 N₁ b₂ ∧
@@ -386,10 +386,10 @@ theorem relative_height_model : relativeHeightModel := by
       Bounded2 N₂ D ∧ Bounded2 N₂ P ∧ evalParamsVars c' t D ≠ 0 ∧ evalParamsVars c' t D * y.1 = ev P := by
     intro y
     obtain ⟨b₁, b₂, h₁, h₂, h0, hy⟩ := (hF₀ y.1 y.2).2.2
-    obtain ⟨D, P, hD, hP, hD0, hDBound3⟩ := exists_bounded_quotient_of_inverse_at_root inverse c' t ϑ hWAux hWBounded hEvalW hBelowFind h₁
+    obtain ⟨D, P, hD, hP, hD0, hFinalPiece⟩ := exists_bounded_quotient_of_inverse_at_root inverse c' t ϑ hMonic111 hWBounded hEvalZero111 hBelowFind h₁
         h₂ h0 hy
-    exact ⟨D, P, polynomial_bound_mono (by omega) hD, hP, hD0, hDBound3⟩
-  choose D P hD hP hD0 hDBound3 using hrep
+    exact ⟨D, P, polynomial_bound_mono (by omega) hD, hP, hD0, hFinalPiece⟩
+  choose D P hD hP hD0 hFinalPiece using hrep
   let dl : MvPolynomial (γ ⊕ Fin s) ℤ := ∏ f, D f
   have hDlNe : evalParamsVars c' t dl ≠ 0 := by
     rw [map_prod]
@@ -421,7 +421,7 @@ theorem relative_height_model : relativeHeightModel := by
           (Finset.card_erase_le).trans (by simp)
         show _ ≤ (2 * F₀.card + 1) * N₂
         nlinarith
-      · rw [map_mul, ← hDBound3, aeval_rename_some_eq_eval_params_vars, map_prod, map_prod,
+      · rw [map_mul, ← hFinalPiece, aeval_rename_some_eq_eval_params_vars, map_prod, map_prod,
             ← Finset.mul_prod_erase Finset.univ _
           (Finset.mem_univ (⟨f.1, h⟩ : {y // y ∈ F₀}))]
         ring
@@ -461,7 +461,7 @@ theorem relative_height_model : relativeHeightModel := by
       u := fun _ => pt
       u' := fun _ => pt
       twistedBlock := fun _ => pt
-      monic := ⟨hWAux, fun _ => Polynomial.monic_one⟩
+      monic := ⟨hMonic111, fun _ => Polynomial.monic_one⟩
       rk_le := fun _ => Nat.zero_le _
       rk_root := rfl
       step := fun β h => absurd (Subsingleton.elim β ()) h }
@@ -473,7 +473,7 @@ theorem relative_height_model : relativeHeightModel := by
       ∀ H : MvPolynomial ((γ ⊕ Fin s) ⊕ Option Φ) ℤ, aeval (frameValues c' t ϑ Subtype.val) H = 0 →
         aeval (frameValues c'' T Θ v') H = 0 := by
     intro S _ c'' T Θ v' hc hu hΘ hWitness H hH
-    exact cover K S γ (Fin s) Φ 𝓜.dl W 𝓜.el c' t ϑ Subtype.val c'' T Θ v' hWAux hBelowFind hEvalW hgen
+    exact cover K S γ (Fin s) Φ 𝓜.dl W 𝓜.el c' t ϑ Subtype.val c'' T Θ v' hMonic111 hBelowFind hEvalZero111 hgen
       (fun f hf => algebraic_independence_lift c t hind c'' T hc hf) hu hΘ hWitness H
           (RingHom.mem_ker.2 hH)
   let ρ : γ ⊕ ι → (γ ⊕ Fin s) ⊕ Option Φ :=
@@ -547,7 +547,7 @@ theorem relative_height_model : relativeHeightModel := by
     · simp only [Finset.card_univ, Fintype.card_coe]
       exact Nat.mul_le_mul_right _ (by omega)
   refine ⟨Φ, inferInstance, 𝓜, Subtype.val, co, sym, ⟨hModel, complete, bounded⟩, rfl,
-    ⟨isUnit_iff_ne_zero.2 hDlNe, hEvalW, hgen⟩, rfl, ?_⟩
+    ⟨isUnit_iff_ne_zero.2 hDlNe, hEvalZero111, hgen⟩, rfl, ?_⟩
   intro S _ c'' T Θ v' hc ⟨hu, hΘ, hWitness⟩
   refine ⟨funext (hUniversal S c'' T Θ v' hc hu hΘ hWitness), fun f => ⟨?_, ?_⟩, fun h hh => ?_⟩
   · have h := spec S c'' T Θ v' hc hu hΘ hWitness (X (Sum.inr (some (invDen f))) * rename ρ (den f) - 1) (by
@@ -565,4 +565,4 @@ theorem relative_height_model : relativeHeightModel := by
         (by rw [specialize_eval]; exact hh)
     rwa [specialize_eval] at h'
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2

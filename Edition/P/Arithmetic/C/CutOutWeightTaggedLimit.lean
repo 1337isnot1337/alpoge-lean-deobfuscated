@@ -11,7 +11,7 @@ section
 open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+namespace ArithmeticCore.E.Admissible9.LocalConstruction
 open AuxiliaryTheory MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
 
@@ -204,7 +204,7 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWei
     linarith [low m N]
   have ε : Tendsto (fun N : ℕ => √(C / (N + 1))) atTop (𝓝 0) := by
     simpa using (tendsto_const_div_atTop_nhds_zero_nat C |>.comp (tendsto_add_atTop_nat 1)).sqrt
-  have hGraphTendsto : ∀ m, Tendsto (fun N => O.inducedMap (β m N)) atTop (𝓝 basisPairValue) :=
+  have hTendstoCombined : ∀ m, Tendsto (fun N => O.inducedMap (β m N)) atTop (𝓝 basisPairValue) :=
       fun m => tendsto_iff_dist_tendsto_zero.2
     (squeeze_zero (fun _ => dist_nonneg)
         (fun N => Real.le_sqrt_of_sq_le (by nlinarith [hDistSqAddSqLe m N])) ε)
@@ -213,17 +213,17 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWei
     (map_preserves_cone_geometry h hG O.T hx hy).1
   obtain ⟨Φ, lim⟩ : ∃ Φ, Tendsto (β 0) atTop (𝓝 Φ) := by
     refine cauchySeq_tendsto_of_complete ?_
-    have := (hGraphTendsto 0).cauchySeq
+    have := (hTendstoCombined 0).cauchySeq
     rw [Metric.cauchySeq_iff] at this ⊢
     simpa only [iso (mem_growth_closure_of_matches (single_coordinate_condition 0 _)) (mem_growth_closure_of_matches (single_coordinate_condition 0 _))] using this
   have hRouteSlots : Φ ∈ closedLevelSet G 1 {0, 1} (upperThreshold η' l') :=
       mem_closure_of_tendsto lim (Eventually.of_forall (single_coordinate_condition 0))
   have inducedMap : O.inducedMap Φ = basisPairValue := by
-    refine tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2 ?_) (hGraphTendsto 0)
+    refine tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2 ?_) (hTendstoCombined 0)
     simpa only [iso (mem_growth_closure_of_matches (single_coordinate_condition 0 _)) (closedLevelSet.mem_growth_matching_closure hRouteSlots)] using tendsto_iff_dist_tendsto_zero.1 lim
   have lim' : ∀ m, Tendsto (β m) atTop (𝓝 Φ) := fun m => tendsto_iff_dist_tendsto_zero.2 (by
     simpa only [← inducedMap, iso (mem_growth_closure_of_matches (single_coordinate_condition m _)) (closedLevelSet.mem_growth_matching_closure hRouteSlots)] using
-        tendsto_iff_dist_tendsto_zero.1 (hGraphTendsto m))
+        tendsto_iff_dist_tendsto_zero.1 (hTendstoCombined m))
   have on : SupportedOn (pairIndexSet p j 0 1) Φ := fun γ I hγ hd => by
     obtain ⟨m, hm⟩ := exists_doubling_element (p := p) (j := j) I
     refine (fixed_set_closed_subcone {γ}).2.mem_of_tendsto (lim' m) (Eventually.of_forall fun N => ?_) γ rfl
@@ -253,7 +253,7 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWei
     exact (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
         (le_antisymm (by linarith) (sq_nonneg _)))).symm
 
-end ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+end ArithmeticCore.E.Admissible9.LocalConstruction
 
 end
 
@@ -264,7 +264,7 @@ section
 open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+namespace ArithmeticCore.E.Admissible9.LocalConstruction
 open AuxiliaryTheory MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
 variable [K : MeasurableCutSet]
@@ -343,16 +343,16 @@ theorem HasTaggedMatrixLimit.flat (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (i 
       SubFamily 1 ({0, 1} ∪ {2 * i + 2, 2 * i + 3}) := by
     have one := fun l (hl : l ∈ ({0, 1} ∪ {2 * i + 2, 2 * i + 3} : Finset ℕ)) =>
         survives_mem_subFamily (1 : LinearGroup p j) hl
-    have period_matrices_of_integral_pairing := fun l (hl : l ∈ ({0, 1} ∪ {2 * i + 2, 2 * i + 3} : Finset ℕ)) =>
+    have hOnFourIndices := fun l (hl : l ∈ ({0, 1} ∪ {2 * i + 2, 2 * i + 3} : Finset ℕ)) =>
         survives_mem_subFamily (shearFromBase p j i) hl
     refine subFamily_eq_of_mutual_mem ?_ ?_ <;>
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, or_imp, forall_and,
-          forall_eq] at one period_matrices_of_integral_pairing ⊢
+          forall_eq] at one hOnFourIndices ⊢
     · rw [b₀, b₁, b₃, b₄]
       exact ⟨⟨add_mem one.1.1 one.2.1, add_mem one.1.2 one.2.2⟩, one.2⟩
-    · rw [b₀, b₁, b₃, b₄] at period_matrices_of_integral_pairing
-      exact ⟨⟨(Submodule.add_mem_iff_left _ period_matrices_of_integral_pairing.2.1).1 period_matrices_of_integral_pairing.1.1,
-        (Submodule.add_mem_iff_left _ period_matrices_of_integral_pairing.2.2).1 period_matrices_of_integral_pairing.1.2⟩, period_matrices_of_integral_pairing.2⟩
+    · rw [b₀, b₁, b₃, b₄] at hOnFourIndices
+      exact ⟨⟨(Submodule.add_mem_iff_left _ hOnFourIndices.2.1).1 hOnFourIndices.1.1,
+        (Submodule.add_mem_iff_left _ hOnFourIndices.2.2).1 hOnFourIndices.1.2⟩, hOnFourIndices.2⟩
   rw [← dist_eq_zero, ← (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure (closedLevelSet.toFamily2 h hG sp (closedLevelSet.box h hG hIndexPairsDisjoint m₃ m₄)))
       (closedLevelSet.mem_growth_matching_closure (closedLevelSet.box h hG hIndexPairsDisjoint hΦ.hRouteSlots hPairAtM))).1, (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure m₃) (closedLevelSet.mem_growth_matching_closure m₄)).2.1,
     (map_preserves_cone_geometry h hG O.T (closedLevelSet.mem_growth_matching_closure hΦ.hRouteSlots) (closedLevelSet.mem_growth_matching_closure hPairAtM)).2.1, dist_eq_zero]
@@ -394,7 +394,7 @@ theorem HasTaggedMatrixLimit.perm_apply_eq_of_fixes_torsion (hΦ : HasTaggedMatr
       (copySupport_adapted_iff.2 off)).1,
     box_comm, ← e, box_comm, dist_self]
 
-end ArithmeticCore.E.PreliminaryApproximation.LocalConstruction
+end ArithmeticCore.E.Admissible9.LocalConstruction
 
 end
 

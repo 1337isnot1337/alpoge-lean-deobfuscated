@@ -54,13 +54,13 @@ theorem pole_functional_eq_neg_remainder_coeff {t : F} (ht : IsSeparatingElement
     cases o with
     | none => simp only [iff_true]; rw [← Place2.order_nonneg_iff_valuation_le_one2, e1]; omega
     | some a =>
-      have hNonzero : e (some a) ≠ e none := by simp
+      have hNoneIff : e (some a) ≠ e none := by simp
       have h0 := congrArg (fun D : Divisor3 k k⟮t⟯ => D (e (some a))) (e2 0)
       simp [principal_divisor_apply] at h0
-      simp only [hNonzero, iff_false, not_not]
+      simp only [hNoneIff, iff_false, not_not]
       rw [← Place2.order_nonneg_iff_valuation_le_one2, h0, Finsupp.single_apply]
       split_ifs <;> omega
-  have hOver : ∀ Q : Place2 k F, (placeRestriction t).upper_companion Q = e none ↔ ¬ Q.1 t ≤ 1 := by
+  have hDiffSpec : ∀ Q : Place2 k F, (placeRestriction t).upper_companion Q = e none ↔ ¬ Q.1 t ≤ 1 := by
     intro Q
     rw [← pole, ← (over_induced_place (placeRestriction t) Q ξ)]
     rfl
@@ -70,10 +70,10 @@ theorem pole_functional_eq_neg_remainder_coeff {t : F} (ht : IsSeparatingElement
   refine finsum_congr fun Q => ?_
   rw [finsum_eq_if, archChart]
   by_cases h : Q.1 t ≤ 1
-  · have h' : ¬ (placeRestriction t).upper_companion Q = e none := fun e => (hOver Q).1 e h
+  · have h' : ¬ (placeRestriction t).upper_companion Q = e none := fun e => (hDiffSpec Q).1 e h
     simp only [h, h', ↓reduceIte]
     simpa using residue_algebraMap_mul ht Q 0 0
-  · simp only [h, (hOver Q).2 h, ↓reduceIte]
+  · simp only [h, (hDiffSpec Q).2 h, ↓reduceIte]
 
 theorem pole_functional_eq_neg_trace_coeff {x t : F} (hx : IsSeparatingElement k x) (ht : IsSeparatingElement k t) {f : F} {Q : k[X]}
     (hf : Algebra.trace k⟮t⟯ F f = aeval (AdjoinSimple.gen k t) Q) (n : ℕ) :

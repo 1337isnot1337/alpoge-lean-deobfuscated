@@ -24,26 +24,26 @@ variable {F : Type} [Field F] {W : WeierstrassCurve F} {p : ℕ} [Fact p.Prime] 
   [Field L] [NumberField L]
 
 theorem exists_stable_point_of_matrix_generator (f : Frame W p L) (hΔ : W.Δ ≠ 0) (a b : F →+* L)
-    {X₀ : Matrix (Fin 2) (Fin 2) ℤ} (hXZero2 : IsMobiusTransform X₀ (f.τ a) (f.τ b))
+    {X₀ : Matrix (Fin 2) (Fin 2) ℤ} (hCompat88 : IsMobiusTransform X₀ (f.τ a) (f.τ b))
     (hgen : ∀ X, IsMobiusTransform X (f.τ a) (f.τ b) → ∃ k : ℤ, X = k • X₀) :
     ∃ P : (W.map (f.ι.comp a)).toAffine.Point, (addOrderOf P : ℤ) = X₀.det ∧
       ∀ (τ : ℂ ≃+* ℂ) (h : (W.map (f.ι.comp a)).map (τ : ℂ →+* ℂ) = W.map (f.ι.comp a)),
         (∀ y, τ (f.ι (a y)) = f.ι (a y)) → (∀ y, τ (f.ι (b y)) = f.ι (b y)) →
           mapAffinePointTo (τ : ℂ →+* ℂ) h P ∈ AddSubgroup.zmultiples P := by
   have hF := weierstrassP_surjective_and_fibers
-  obtain ⟨sourceLattice, hAgreement2, hLambdaAux2, hca, hPeriodA⟩ := exists_compatible_scaled_period_pair f hΔ a
+  obtain ⟨sourceLattice, denomCoeff, hLambdaAux2, hca, hPeriodA⟩ := exists_compatible_scaled_period_pair f hΔ a
   obtain ⟨hDimLe2, finalCost, hBInv, hcb, hPeriodB⟩ := exists_compatible_scaled_period_pair f hΔ b
   have hMemAlgebra := mem_scaled_lattice_iff_exists hPeriodA
   have hPreserved2 := mem_scaled_lattice_iff_exists hPeriodB
   set μ := detAutomorphyQuotient X₀ (f.τ a) with hMuDef
-  have hμ0 : μ ≠ 0 := det_automorphy_quotient_ne_zero hXZero2
-  obtain ⟨hμ₁, hμ₂⟩ := det_quotient_period_coords hXZero2
+  have hμ0 : μ ≠ 0 := det_automorphy_quotient_ne_zero hCompat88
+  obtain ⟨hμ₁, hμ₂⟩ := det_quotient_period_coords hCompat88
   have hAux : ∀ m k : ℤ, μ * (m + k * f.τ a) =
       ((m * X₀ 0 0 - k * X₀ 0 1 : ℤ) : ℂ) + ((k * X₀ 1 1 - m * X₀ 1 0 : ℤ) : ℂ) * f.τ b := by
     intro m k
     push_cast
     linear_combination (m : ℂ) * hμ₁ + (k : ℂ) * hμ₂
-  obtain ⟨β, hBetaDef⟩ : ∃ β, β = finalCost / hAgreement2 * μ := ⟨_, rfl⟩
+  obtain ⟨β, hBetaDef⟩ : ∃ β, β = finalCost / denomCoeff * μ := ⟨_, rfl⟩
   have hBeta : β ≠ 0 := hBetaDef ▸ mul_ne_zero (div_ne_zero hcb hca) hμ0
   have hMult : β ∈ multiplierSubgroup sourceLattice hDimLe2 := by
     intro ω hω
@@ -53,29 +53,29 @@ theorem exists_stable_point_of_matrix_generator (f : Frame W p L) (hΔ : W.Δ �
     field_simp
   have hBetaGen : ∀ γ ∈ multiplierSubgroup sourceLattice hDimLe2, ∃ k : ℤ, γ = k * β := by
     intro γ hγ
-    rcases eq_or_ne γ 0 with rfl | hGamma
+    rcases eq_or_ne γ 0 with rfl | hGammaNe16
     · exact ⟨0, by simp⟩
-    have hγ' : γ * hAgreement2 / finalCost ∈ multiplierSubgroup (periodPairOf (f.τ a)) (periodPairOf (f.τ b)) := by
+    have hγ' : γ * denomCoeff / finalCost ∈ multiplierSubgroup (periodPairOf (f.τ a)) (periodPairOf (f.τ b)) := by
       intro ω hω
       obtain ⟨m, k, rfl⟩ := mem_period_lattice_iff_exists.mp hω
       obtain ⟨u, v, huv⟩ := (hPreserved2 _).mp (hγ _ ((hMemAlgebra _).mpr ⟨m, k, rfl⟩))
       refine mem_period_lattice_iff_exists.mpr ⟨u, v, ?_⟩
       field_simp
       linear_combination huv
-    obtain ⟨X, hX, hXScale⟩ := exists_matrix_of_multiplier hγ' (div_ne_zero (mul_ne_zero hGamma hca) hcb)
+    obtain ⟨X, hX, hXScale⟩ := exists_matrix_of_multiplier hγ' (div_ne_zero (mul_ne_zero hGammaNe16 hca) hcb)
     obtain ⟨k, rfl⟩ := hgen X hX
     refine ⟨k, ?_⟩
     rw [det_automorphy_quotient_zsmul, ← hMuDef, eq_div_iff hcb] at hXScale
-    have hγ : γ = k * μ * finalCost / hAgreement2 := by
+    have hγ : γ = k * μ * finalCost / denomCoeff := by
       rw [hXScale]
       field_simp
     rw [hγ, hBetaDef]
     ring
-  let ℓ : (Fin 2 → ℤ) →+ ℂ := AddMonoidHom.mk' (fun w ↦ hAgreement2 * ((w 0 : ℂ) + w 1 * f.τ b) / μ)
+  let ℓ : (Fin 2 → ℤ) →+ ℂ := AddMonoidHom.mk' (fun w ↦ denomCoeff * ((w 0 : ℂ) + w 1 * f.τ b) / μ)
     fun w w' ↦ by
       simp only [Pi.add_apply, Int.cast_add]
       ring
-  have hℓ : ∀ w, ℓ w = hAgreement2 * ((w 0 : ℂ) + w 1 * f.τ b) / μ := fun _ ↦ rfl
+  have hℓ : ∀ w, ℓ w = denomCoeff * ((w 0 : ℂ) + w 1 * f.τ b) / μ := fun _ ↦ rfl
   have hrange : ∀ z, β * z ∈ hDimLe2.lattice ↔ ∃ w, ℓ w = z := by
     intro z
     rw [hPreserved2]
@@ -84,8 +84,8 @@ theorem exists_stable_point_of_matrix_generator (f : Frame W p L) (hΔ : W.Δ �
       refine ⟨![u, v], ?_⟩
       rw [hℓ, div_eq_iff hμ0]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      calc hAgreement2 * ((u : ℂ) + v * f.τ b) = hAgreement2 / finalCost * (finalCost * (u + v * f.τ b)) := by field_simp
-        _ = hAgreement2 / finalCost * (β * z) := by rw [huv]
+      calc denomCoeff * ((u : ℂ) + v * f.τ b) = denomCoeff / finalCost * (finalCost * (u + v * f.τ b)) := by field_simp
+        _ = denomCoeff / finalCost * (β * z) := by rw [huv]
         _ = z * μ := by
           rw [hBetaDef]
           field_simp
@@ -100,7 +100,7 @@ theorem exists_stable_point_of_matrix_generator (f : Frame W p L) (hΔ : W.Δ �
     ring
   have hprim : ∀ d : ℤ, (∀ i j, d ∣ A i j) → IsUnit d := by
     intro d hd
-    refine common_dvd_generator_is_unit hXZero2 hgen d fun i j ↦ ?_
+    refine common_dvd_generator_is_unit hCompat88 hgen d fun i j ↦ ?_
     fin_cases i <;> fin_cases j
     · simpa [A] using hd 0 0
     · simpa [A] using hd 0 1
@@ -131,7 +131,7 @@ theorem exists_stable_point_of_matrix_generator (f : Frame W p L) (hΔ : W.Δ �
       congr 1
       simp [A, mulVec, dotProduct, Fin.sum_univ_two]
       ring
-  obtain ⟨w₀, hValEq, hcyc⟩ := exists_generator_of_primitive_kernel (hDetNeZero3 ▸ hXZero2.1) hprim φ hKer
+  obtain ⟨w₀, hValEq, hcyc⟩ := exists_generator_of_primitive_kernel (hDetNeZero3 ▸ hCompat88.1) hprim φ hKer
   refine ⟨φ w₀, hValEq.trans hDetNeZero3, fun τ h _ hRatioLe ↦ ?_⟩
   have hτ₂ : (W.map (f.ι.comp b)).map (τ : ℂ →+* ℂ) = W.map (f.ι.comp b) := by
     rw [WeierstrassCurve.map_map]

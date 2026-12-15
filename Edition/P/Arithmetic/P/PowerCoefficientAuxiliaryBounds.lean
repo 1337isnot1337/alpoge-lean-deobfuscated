@@ -123,7 +123,7 @@ theorem sized_add_nat_cast_mul_X_mul_C_pow {A : (𝓞 K)[X][X]} {Δ : (𝓞 K)[X
   have hM1 : (1 : ℝ) ≤ (2 * δ ^ 3 + 1) * Real.exp Λ :=
     one_le_mul_of_one_le_of_one_le (le_add_of_nonneg_left (by positivity))
       (Real.one_le_exp hΛ)
-  have hPowBound8 : ∀ l, house (((Δ ^ n).coeff l : 𝓞 K) : K) ≤ ((2 * δ ^ 3 + 1) * Real.exp Λ) ^ n := fun l => by
+  have hCoeffHouse : ∀ l, house (((Δ ^ n).coeff l : 𝓞 K) : K) ≤ ((2 * δ ^ 3 + 1) * Real.exp Λ) ^ n := fun l => by
     have h := house_coeff_coeff_le_house_sum (C (Δ ^ n)) 0 l
     rw [coeff_C_zero] at h
     refine h.trans ?_
@@ -136,7 +136,7 @@ theorem sized_add_nat_cast_mul_X_mul_C_pow {A : (𝓞 K)[X][X]} {Δ : (𝓞 K)[X
     have hc : house (((c : 𝓞 K) * (Δ ^ n).coeff l : 𝓞 K) : K) ≤ c * ((2 * δ ^ 3 + 1) * Real.exp Λ) ^ n := by
       push_cast
       rw [house_nat_mul]
-      exact mul_le_mul_of_nonneg_left (hPowBound8 l) (Nat.cast_nonneg _)
+      exact mul_le_mul_of_nonneg_left (hCoeffHouse l) (Nat.cast_nonneg _)
     have hOneLeHouseBoundPow : (1 : ℝ) ≤ ((2 * δ ^ 3 + 1) * Real.exp Λ) ^ n := one_le_pow₀ hM1
     have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg _
     calc Real.log (max 1 (house (((c : 𝓞 K) * (Δ ^ n).coeff l : 𝓞 K) : K)))

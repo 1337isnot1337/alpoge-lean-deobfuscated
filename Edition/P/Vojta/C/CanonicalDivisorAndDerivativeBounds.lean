@@ -14,15 +14,15 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] [IsCurveFunctionField k 
 include L
 
 theorem canonical_positive_sum_le (X : Frame k K) (s : Finset (Place5 k K)) (hs1 : X.K.support ⊆ s)
-    (hSqrtLe4 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s) :
+    (hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s) :
     ∑ P ∈ s, max 0 (X.K P) ≤ 2 * (genus2 k K : ℤ) - 2 + 2 * functionDegree k X.x := by
-  have hdeg : X.K.indexWeight = 2 * (genus2 k K : ℤ) - 2 := L.degreeAdd k K X
-  rw [degree_eq_sum_of_support_subset3 X.K s hs1] at hdeg
+  have hDegreeK : X.K.indexWeight = 2 * (genus2 k K : ℤ) - 2 := L.degreeAdd k K X
+  rw [degree_eq_sum_of_support_subset3 X.K s hs1] at hDegreeK
   have h1 : ∑ P ∈ s, max 0 (X.K P) = ∑ P ∈ s, X.K P + ∑ P ∈ s, max 0 (-X.K P) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun P _ => by simp only [max_def]; split_ifs <;> omega
   have h2 : ∑ P ∈ s, max 0 (-X.K P) ≤ 2 * functionDegree k X.x := by
-    rw [functionDegree_eq_sum_poles L (frame_x_ne_zero X) s hSqrtLe4, Finset.mul_sum]
+    rw [functionDegree_eq_sum_poles L (frame_x_ne_zero X) s hxSupport6, Finset.mul_sum]
     exact Finset.sum_le_sum fun P _ => (canonical_pole_bound L X P).1
   linarith
 
@@ -30,7 +30,7 @@ theorem canonical_support_card_le (X : Frame k K) :
     {P | X.K P ≠ 0}.ncard ≤ 2 * genus2 k K + 4 * functionDegree k X.x := by
   let s := X.K.support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k X.x).support
   have hs1 : X.K.support ⊆ s := Finset.subset_union_left
-  have hSqrtLe4 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
+  have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L (frame_x_ne_zero X) h)
   have e1 : {P | X.K P ≠ 0} = ↑X.K.support := by ext P; simp
   rw [e1, Set.ncard_coe_finset]
@@ -45,8 +45,8 @@ theorem canonical_support_card_le (X : Frame k K) :
             · simp only [max_def]; split_ifs <;> omega
       _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hs1 fun P _ _ => by
           simp only [max_def]; split_ifs <;> omega
-  rw [Finset.sum_add_distrib, ← functionDegree_eq_sum_poles L (frame_x_ne_zero X) s hSqrtLe4] at hc
-  have := canonical_positive_sum_le L X s hs1 hSqrtLe4
+  rw [Finset.sum_add_distrib, ← functionDegree_eq_sum_poles L (frame_x_ne_zero X) s hxSupport6] at hc
+  have := canonical_positive_sum_le L X s hs1 hxSupport6
   have hp : (0 : ℤ) ≤ functionDegree k X.x := by positivity
   zify; linarith
 
@@ -62,14 +62,14 @@ theorem pole_degree_regular_form_le (X : Frame k K) (w : ℕ) :
     simpa using this
   let s := X.K.support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k X.x).support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k φ).support
   have hs1 : X.K.support ⊆ s := fun P h => Finset.mem_union_left _ (Finset.mem_union_left _ h)
-  have hSqrtLe4 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
+  have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L (frame_x_ne_zero X) h))
-  have hAuxBound2 : ∀ P : Place5 k K, P.order3 φ ≠ 0 → P ∈ s := fun P h =>
+  have hSupport46 : ∀ P : Place5 k K, P.order3 φ ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L h0 h)
   have hw : (0 : ℤ) ≤ w := by positivity
-  have hK := canonical_positive_sum_le L X s hs1 hSqrtLe4
+  have hK := canonical_positive_sum_le L X s hs1 hxSupport6
   zify
-  rw [functionDegree_eq_sum_poles L h0 s hAuxBound2]
+  rw [functionDegree_eq_sum_poles L h0 s hSupport46]
   calc ∑ P ∈ s, max 0 (-P.order3 φ) ≤ ∑ P ∈ s, (w : ℤ) * max 0 (X.K P) :=
         Finset.sum_le_sum fun P _ => by
           rcases hm P with h | h
@@ -92,20 +92,20 @@ theorem pole_degree_derivative_le (X : Frame k K) (f : K) :
     (ValuedFunctionFields.isBetweenAt_of_affine k (X.D f)).support
   have hs1 : X.K.support ⊆ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ h))
-  have hSqrtLe4 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
+  have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _
       (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L (frame_x_ne_zero X) h)))
-  have hAuxBound2 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
+  have hSupport46 : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hf h))
-  have hsAux : ∀ P : Place5 k K, P.order3 (X.D f) ≠ 0 → P ∈ s := fun P h =>
+  have hSupportSub : ∀ P : Place5 k K, P.order3 (X.D f) ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L hD h)
   zify
-  rw [functionDegree_eq_sum_poles L hD s hsAux]
+  rw [functionDegree_eq_sum_poles L hD s hSupportSub]
   have h1 : ∑ P ∈ s, max 0 (-P.order3 (X.D f)) ≤
       ∑ P ∈ s, (max 0 (X.K P) + 2 * max 0 (-P.order3 f)) :=
     Finset.sum_le_sum fun P _ => deriv_pole_bound L X P hf hD
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← functionDegree_eq_sum_poles L hf s hAuxBound2] at h1
-  have := canonical_positive_sum_le L X s hs1 hSqrtLe4
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← functionDegree_eq_sum_poles L hf s hSupport46] at h1
+  have := canonical_positive_sum_le L X s hs1 hxSupport6
   linarith
 
 end ArithmeticCore.Vojta.DivisorSpaces

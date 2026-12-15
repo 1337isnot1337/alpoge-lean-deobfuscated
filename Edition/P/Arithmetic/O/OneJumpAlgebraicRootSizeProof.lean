@@ -15,9 +15,9 @@ open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem one_jump_root_size_holds : OneJumpAlgebraicRootSize := by
   intro A hA G' hG'
-  have hGood : Good A := hA.1
-  have hlift : Lift A G' := ⟨hGood, fun b => by
-    have h := hGood.iterate_le_of_le_ninety_nine (i := 1) (by norm_num) b
+  have hAProp : Good A := hA.1
+  have hlift : Lift A G' := ⟨hAProp, fun b => by
+    have h := hAProp.iterate_le_of_le_ninety_nine (i := 1) (by norm_num) b
     rw [pow_one] at h
     exact h.trans (hG' b)⟩
   exact HeightTransfer2.heightTransfer_holds A G' hlift (hA.2.2.1 A fun _ => le_rfl).1.1

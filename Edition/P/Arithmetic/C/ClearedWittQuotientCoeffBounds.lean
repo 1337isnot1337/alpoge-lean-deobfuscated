@@ -147,14 +147,14 @@ theorem cleared_witt_quotient_coeff_bound : ClearedWittQuotientCoeffBound := by
   set v0 := (w o).coeff 0 with hNz2
   set t := WittVector.teichmuller p (v0 ^ σ) with ht
   set τ := WittVector.teichmuller p (v0⁻¹ ^ σ) with hτ
-  have htAux5 : τ * t = 1 := by rw [ht, hτ, ← map_mul, ← mul_pow, hu, one_pow, map_one]
+  have hTauMul : τ * t = 1 := by rw [ht, hτ, ← map_mul, ← mul_pow, hu, one_pow, map_one]
   set D := t - w o ^ σ with hD
   have hD0 : D.coeff 0 = 0 := by
     rw [hD, ← WittVector.constantCoeff_apply, map_sub, map_pow, WittVector.constantCoeff_apply,
       WittVector.constantCoeff_apply, ht, WittVector.teichmuller_coeff_zero, sub_self]
   have hrec : a = τ * w o' + a * (τ * D) := by
     have h1 : a * t = w o' + a * D := by rw [← hab, hD]; ring_nf
-    calc a = a * (τ * t) := by rw [htAux5, mul_one]
+    calc a = a * (τ * t) := by rw [hTauMul, mul_one]
       _ = τ * (a * t) := by ring_nf
       _ = τ * w o' + a * (τ * D) := by rw [h1]; ring_nf
   have hsum : ∀ r, a = ∑ k ∈ Finset.range r, τ ^ (k + 1) * w o' * D ^ k + a * (τ * D) ^ r := by
@@ -167,18 +167,18 @@ theorem cleared_witt_quotient_coeff_bound : ClearedWittQuotientCoeffBound := by
         _ = ∑ k ∈ Finset.range r, τ ^ (k + 1) * w o' * D ^ k +
             (τ * w o' + a * (τ * D)) * (τ * D) ^ r := by rw [← hrec]
         _ = _ := by ring_nf
-  have hPointwise : ∀ k ∈ Finset.range (j + 1),
+  have hTermEq : ∀ k ∈ Finset.range (j + 1),
       t ^ (j + 1) * (τ ^ (k + 1) * w o' * D ^ k) = t ^ (j - k) * w o' * D ^ k := by
     intro k hk
     have hk' : j + 1 = (j - k) + (k + 1) := by have := Finset.mem_range.1 hk; omega
     rw [hk', pow_add]
     calc t ^ (j - k) * t ^ (k + 1) * (τ ^ (k + 1) * w o' * D ^ k)
         = t ^ (j - k) * (τ * t) ^ (k + 1) * w o' * D ^ k := by ring_nf
-      _ = _ := by rw [htAux5, one_pow, mul_one]
+      _ = _ := by rw [hTauMul, one_pow, mul_one]
   have hsplit : t ^ (j + 1) * a = ∑ k ∈ Finset.range (j + 1), t ^ (j - k) * w o' * D ^ k +
       t ^ (j + 1) * a * τ ^ (j + 1) * D ^ (j + 1) := by
     conv_lhs => rw [hsum (j + 1)]
-    rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl hPointwise]
+    rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl hTermEq]
     ring_nf
   have hlhs : (t ^ (j + 1) * a).coeff j = v0 ^ (σ * (j + 1) * p ^ j) * a.coeff j := by
     rw [ht, ← map_pow, coeff_teichmuller_mul, ← pow_mul, ← pow_mul, mul_assoc]
@@ -189,20 +189,20 @@ theorem cleared_witt_quotient_coeff_bound : ClearedWittQuotientCoeffBound := by
     exact WittVector.iterate_verschiebung_coeff_eq_zero _ (by omega)
   rw [← hlhs, hsplit, coeff_add_of_low_coeffs_zero _ _ _ affine_height_le_projection_add_const]
   have hn : 0 < m + 1 := Nat.succ_pos m
-  have hMem : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o) := by simpa using hgen o
-  have hUniform : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o') := by simpa using hgen o'
+  have hwInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o) := by simpa using hgen o
+  have hwPrimeInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 : ℕ) : ℝ) (w o') := by simpa using hgen o'
   have htS : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) t := by
     rw [ht, map_pow]
     exact weightedSpanBound_pow2 w (teichmuller_coeff_zero_weightedSpanBound w o hn) σ
-  have hDLe2 : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) D := by
-    have h2 := weightedSpanBound_pow2 w hMem σ
+  have hDInterp : PeriodRepresentation.WittWeightBound p K (m + 1) w ((σ * 1 : ℕ) : ℝ) D := by
+    have h2 := weightedSpanBound_pow2 w hwInterp σ
     rw [hD, sub_eq_add_neg]
     exact (hAddRelation _ _ _ htS (hAddRelation _ _ _ h2 h2).2).1
   have hS : PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 + σ * j : ℕ) : ℝ)
       (∑ k ∈ Finset.range (j + 1), t ^ (j - k) * w o' * D ^ k) := by
     refine Finset.sum_induction _ (fun y => PeriodRepresentation.WittWeightBound p K (m + 1) w ((1 + σ * j : ℕ) : ℝ) y)
       (fun y z hy hz => (hAddRelation _ _ _ hy hz).1) (weightedSpanBound_zero2 w _) fun k hk => ?_
-    have h := hmul _ _ _ _ (hmul _ _ _ _ (weightedSpanBound_pow2 w htS (j - k)) hUniform) (weightedSpanBound_pow2 w hDLe2 k)
+    have h := hmul _ _ _ _ (hmul _ _ _ _ (weightedSpanBound_pow2 w htS (j - k)) hwPrimeInterp) (weightedSpanBound_pow2 w hDInterp k)
     have hk' : k ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
     have e : (j - k) * (σ * 1) + 1 + k * (σ * 1) = 1 + σ * j := by
       rw [mul_one, add_comm _ 1, add_assoc, ← add_mul, Nat.sub_add_cancel hk', mul_comm]
@@ -364,7 +364,7 @@ private theorem evaluatedFiltration_mono {p : ℕ} {K : Type} [Field K] {n : ℕ
   exact fun a ha => le_trans (hP ha) h
 
 theorem triangular_monomial_bound_reduction : TriangularMonomialBoundReduction := by
-  intro hOpenAux2 hSM p _ m N j T y G s K S _ _ _ _ a b v σ I hWitness hab affine_height_le_projection_add_const hσ hI2 hAction4 hcol hExpansion hDerivedEstimate
+  intro hOpenAux hSM p _ m N j T y G s K S _ _ _ _ a b v σ I hWitness hab affine_height_le_projection_add_const hσ hI2 hTensorHeight hcol hExpansion hDerivedEstimate
   by_cases hbelow : ∃ q ∈ I.support, q.1.1.2 < q.1.1.1
   · obtain ⟨q, hq, hlt⟩ := hbelow
     have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
@@ -373,30 +373,30 @@ theorem triangular_monomial_bound_reduction : TriangularMonomialBoundReduction :
       have h := hab q.1.1
       rw [affine_height_le_projection_add_const q.1.1 hlt] at h
       exact hu.mul_left_eq_zero.1 h
-    have hRealization : ev K _ a (monomial I (1 : K)) = 0 := by
+    have hEvalZero : ev K _ a (monomial I (1 : K)) = 0 := by
       simp only [ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
       refine Finset.prod_eq_zero hq ?_
       rw [ha, WittVector.zero_coeff]
       exact zero_pow (Finsupp.mem_support_iff.1 hq)
-    rw [hRealization, mul_zero]
+    rw [hEvalZero, mul_zero]
     exact Submodule.zero_mem _
   push Not at hbelow
   have hpos : 0 < p := (Fact.out : p.Prime).pos
   set e := (T - 2 * y - 1) * p ^ m with he
-  have hdiag := hOpenAux2 p m N j T y I hbelow hI2 hAction4 hcol hExpansion
+  have hdiag := hOpenAux p m N j T y I hbelow hI2 hTensorHeight hcol hExpansion
   let dg : Fin N → CoordIndex fun _ : Fin N × Fin N => m + 1 := fun i => ⟨((i, i), 0), Nat.succ_pos m⟩
-  have third_joint_of_generation_and_bounds : Function.Injective dg := fun i i' h => by
+  have hDgInj : Function.Injective dg := fun i i' h => by
     simpa [dg] using congrArg (fun w : CoordIndex fun _ : Fin N × Fin N => m + 1 => w.1.1.1) h
   let D : WittMultiIndex fun _ : Fin N × Fin N => m + 1 := ∑ i : Fin N with j ≤ i.val, Finsupp.single (dg i) e
-  have hDFamily : D ≤ I := by
+  have hDLeI : D ≤ I := by
     refine Finsupp.le_def.2 fun q => ?_
     simp only [D, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
     by_cases h : ∃ i, j ≤ i.val ∧ dg i = q
     · obtain ⟨i, hi, rfl⟩ := h
       rw [Finset.sum_eq_single i]
       · simpa using hdiag i hi
-      · intro i' _ hNonzero
-        exact ite_eq_right_iff.2 fun h' => absurd (third_joint_of_generation_and_bounds h') hNonzero
+      · intro i' _ hNe
+        exact ite_eq_right_iff.2 fun h' => absurd (hDgInj h') hNe
       · intro h'
         simp [hi] at h'
     · rw [Finset.sum_eq_zero]
@@ -404,28 +404,28 @@ theorem triangular_monomial_bound_reduction : TriangularMonomialBoundReduction :
       · intro i hi
         exact ite_eq_right_iff.2 fun h' => absurd ⟨i, (Finset.mem_filter.1 hi).2, h'⟩ h
   set J := I - D with hJDef2
-  have hIJ : I = D + J := (add_tsub_cancel_of_le hDFamily).symm
+  have hIJ : I = D + J := (add_tsub_cancel_of_le hDLeI).symm
   have hw : ∀ w : (CoordIndex fun _ : Fin N × Fin N => m + 1) → ℕ,
       Finsupp.weight w I = Finsupp.weight w D + Finsupp.weight w J := fun w => by
     conv_lhs => rw [hIJ]
     exact map_add _ _ _
-  have hwMem : ∀ w : (CoordIndex fun _ : Fin N × Fin N => m + 1) → ℕ,
+  have hWeightProp : ∀ w : (CoordIndex fun _ : Fin N × Fin N => m + 1) → ℕ,
       Finsupp.weight w D = ∑ i : Fin N with j ≤ i.val, e * w (dg i) := fun w => by
     simp only [D, map_sum, Finsupp.weight_single, smul_eq_mul]
-  have hAux31 : ∑ k, σ k * ∑ i, slotDegree p I (i, k) =
+  have hWeightSum : ∑ k, σ k * ∑ i, slotDegree p I (i, k) =
       Finsupp.weight (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => σ v.1.1.2 * p ^ v.1.2) I := by
     rw [← sum_mul_slotDegree_eq_weight (fun q => σ q.2) I, Fintype.sum_prod_type, Finset.sum_comm]
     simp only [Finset.mul_sum]
-  have hPsiLocal : Finsupp.weight (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => σ v.1.1.2 * p ^ v.1.2) D
+  have hWeightD : Finsupp.weight (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => σ v.1.1.2 * p ^ v.1.2) D
       = e * ∑ i : Fin N with j ≤ i.val, σ i := by
-    rw [hwMem, Finset.mul_sum]
+    rw [hWeightProp, Finset.mul_sum]
     simp [dg]
-  have hPiEval : Finsupp.weight (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ v.1.2) I ≤
+  have hWeightLe : Finsupp.weight (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ v.1.2) I ≤
       N * T * p ^ m := by
     have h := sum_mul_slotDegree_eq_weight (p := p) (fun _ => 1) I
     simp only [one_mul] at h
     rw [← h, Fintype.sum_prod_type]
-    calc ∑ i, ∑ k, slotDegree p I (i, k) ≤ ∑ _i : Fin N, T * p ^ m := Finset.sum_le_sum fun i _ => hAction4 i
+    calc ∑ i, ∑ k, slotDegree p I (i, k) ≤ ∑ _i : Fin N, T * p ^ m := Finset.sum_le_sum fun i _ => hTensorHeight i
       _ = N * T * p ^ m := by simp [mul_assoc]
   have f1 : Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 =>
         σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2) J ≤
@@ -442,15 +442,15 @@ theorem triangular_monomial_bound_reduction : TriangularMonomialBoundReduction :
     refine Nat.mul_le_mul_left _ ?_
     have := hw (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 => q.1.2 * p ^ q.1.2)
     omega
-  have hCombined3 := hw (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => σ v.1.1.2 * p ^ v.1.2)
-  have hConstraint := hw (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ v.1.2)
-  rw [hAux31] at hDerivedEstimate
+  have hWeightSigma := hw (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => σ v.1.1.2 * p ^ v.1.2)
+  have hWeightPow := hw (fun v : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ v.1.2)
+  rw [hWeightSum] at hDerivedEstimate
   set E := G * p ^ m - e * ∑ i : Fin N with j ≤ i.val, σ i with hE
   have hGE : G * p ^ m = E + e * ∑ i : Fin N with j ≤ i.val, σ i := by omega
-  have hJEstimate5 : Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 =>
+  have hWeightBound : Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 =>
       σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2) J ≤ E := by omega
-  have hRest := hSM p m N K S a b v σ J E hWitness hab hJEstimate5
-  have hdeg : ((E + Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ q.1.2) J : ℕ)
+  have hSMResult := hSM p m N K S a b v σ J E hWitness hab hWeightBound
+  have hDegCast : ((E + Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ q.1.2) J : ℕ)
       / p ^ m : ℝ) ≤ (G + N * T : ℕ) := by
     rw [div_le_iff₀ (pow_pos (Nat.cast_pos.2 hpos) m)]
     have h : E + Finsupp.weight (fun q : CoordIndex fun _ : Fin N × Fin N => m + 1 => p ^ q.1.2) J ≤
@@ -458,31 +458,31 @@ theorem triangular_monomial_bound_reduction : TriangularMonomialBoundReduction :
       rw [add_mul]
       omega
     exact_mod_cast h
-  have hZeroTerm : ∀ q, (a q).coeff 0 * v.coeff 0 ^ σ q.2 = (b q).coeff 0 := fun q => by
+  have hCoeffRel : ∀ q, (a q).coeff 0 * v.coeff 0 ^ σ q.2 = (b q).coeff 0 := fun q => by
     rw [← hab q, WittVector.mul_coeff_zero, coeff_zero_pow8]
-  have hMon : monomial I (1 : K) = monomial D 1 * monomial J 1 := by
+  have hMonomialSplit : monomial I (1 : K) = monomial D 1 * monomial J 1 := by
     rw [monomial_mul_monomial, one_mul, ← hIJ]
-  have hEvalEq17 :
+  have hEvalD :
       ev K _ a (monomial D (1 : K)) = ∏ i : Fin N with j ≤ i.val, (a (i, i)).coeff 0 ^ e := by
     simp only [D, monomial_sum_one, map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← X_pow_eq_monomial, map_pow]
     congr 1
     exact aeval_X _ _
-  have hProdBound : (∏ i : Fin N with j ≤ i.val, (b (i, i)).coeff 0) ^ e =
+  have hProdPow : (∏ i : Fin N with j ≤ i.val, (b (i, i)).coeff 0) ^ e =
       (∏ i : Fin N with j ≤ i.val, (a (i, i)).coeff 0 ^ e) *
         v.coeff 0 ^ (e * ∑ i : Fin N with j ≤ i.val, σ i) := by
     rw [← Finset.prod_pow, Finset.mul_sum, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [← hZeroTerm (i, i)]
+    rw [← hCoeffRel (i, i)]
     ring
   have hCoeffEq20 : v.coeff 0 ^ (G * p ^ m) * ev K _ a (monomial I (1 : K)) =
       (∏ i : Fin N with j ≤ i.val, (b (i, i)).coeff 0) ^ e *
         (v.coeff 0 ^ E * ev K _ a (monomial J (1 : K))) := by
-    rw [hMon, map_mul, hEvalEq17, hProdBound, hGE]
+    rw [hMonomialSplit, map_mul, hEvalD, hProdPow, hGE]
     ring
   rw [hCoeffEq20]
-  exact Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) (evaluatedFiltration_mono _ hdeg hRest)
+  exact Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) (evaluatedFiltration_mono _ hDegCast hSMResult)
 
 end ArithmeticCore.FixedDegree2
 

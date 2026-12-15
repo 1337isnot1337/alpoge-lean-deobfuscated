@@ -30,21 +30,21 @@ noncomputable def jHeckeLogDistance (τ w : ℍ) (x : ℕ × ℕ × ℕ) : ℝ :
 def InTruncatedFundamentalDomain (w : ℍ) : Prop := w ∈ ModularGroup.fd ∧ w.im ≤ 2
 variable {τ w : ℍ}
 
-theorem hecke_pos_log_sum_le (hτ : InTruncatedFundamentalDomain τ) (h : InTruncatedFundamentalDomain w) {k : ℕ} (hkBound5 : 1 ≤ k) :
+theorem hecke_pos_log_sum_le (hτ : InTruncatedFundamentalDomain τ) (h : InTruncatedFundamentalDomain w) {k : ℕ} (hkPos19 : 1 ≤ k) :
     ∑ x ∈ heckeRepresentatives k, jHeckeLogDistance τ w x ≤ 10 ^ 5 * (ArithmeticFunction.sigma 1 k * log (2 * k)) := by
-  obtain ⟨hw, hWeightAux4⟩ := h
-  have hIndexJ := j_invariant_core_facts.1; have hS := j_invariant_core_facts.2.2.1; have hH := hecke_orbit_height_sum_bound
-  have hPoint4 := hH k hkBound5 w hw hWeightAux4 (fun x => ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) (by
+  obtain ⟨hw, hImLe9⟩ := h
+  have hJFact := j_invariant_core_facts.1; have hS := j_invariant_core_facts.2.2.1; have hH := hecke_orbit_height_sum_bound
+  have hHk := hH k hkPos19 w hw hImLe9 (fun x => ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) (by
     intro x hx
     obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hx
     have ha : 0 < x.1 := Nat.pos_of_ne_zero fun h => by rw [h] at h1; omega
     have hd : 0 < x.2.2 := by omega
-    have hMapAux4 : 0 < ((x.1 * (w : ℂ) + x.2.1) / x.2.2).im := by
+    have hImPos : 0 < ((x.1 * (w : ℂ) + x.2.1) / x.2.2).im := by
       have := w.im_pos
       simp only [Complex.div_natCast_im, Complex.add_im, Complex.mul_im, Complex.natCast_re,
         coe_im, Complex.natCast_im, zero_mul, add_zero]
       positivity
-    rw [ofComplex_apply_of_im_pos hMapAux4])
+    rw [ofComplex_apply_of_im_pos hImPos])
   have hx : ∀ x ∈ heckeRepresentatives k,
       log⁺ ‖modularJ τ - modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2))‖ ≤
         (log⁺ ‖modularJ τ‖ + 101) + 7 * orbitHeight (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)) := by
@@ -52,7 +52,7 @@ theorem hecke_pos_log_sum_le (hτ : InTruncatedFundamentalDomain τ) (h : InTrun
     have h1 := Real.posLog_norm_add_le (modularJ τ)
       (-modularJ (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)))
     rw [norm_neg, ← sub_eq_add_neg] at h1
-    linarith [logPos_j_le_orbit_height hIndexJ hS (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)),
+    linarith [logPos_j_le_orbit_height hJFact hS (ofComplex ((x.1 * (w : ℂ) + x.2.1) / x.2.2)),
       Real.log_two_lt_d9]
   have hsum := Finset.sum_le_sum hx
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum] at hsum
@@ -64,10 +64,10 @@ theorem hecke_pos_log_sum_le (hτ : InTruncatedFundamentalDomain τ) (h : InTrun
     rw [show a = a' from Nat.eq_of_mul_eq_mul_right (Nat.zero_lt_of_lt (mem_filter.1 u).2.2)
       ((mem_filter.1 u).2.1.trans (mem_filter.1 v).2.1.symm)]
   have c2 : 1 / 2 ≤ log (2 * k) := le_trans (by linarith [log_two_gt_d9]) (log_le_log two_pos
-    (le_mul_of_one_le_right two_pos.le (Nat.one_le_cast.2 hkBound5)))
-  have finiteness_branch_of_auxiliary_results : log⁺ ‖modularJ τ‖ + 101 ≤ 217 := by nlinarith [(abs_le.1 (hS τ hτ.1)).2, pi_le_four, pi_pos, hτ.2]
+    (le_mul_of_one_le_right two_pos.le (Nat.one_le_cast.2 hkPos19)))
+  have hLogLe77 : log⁺ ‖modularJ τ‖ + 101 ≤ 217 := by nlinarith [(abs_le.1 (hS τ hτ.1)).2, pi_le_four, pi_pos, hτ.2]
   unfold jHeckeLogDistance
-  linarith [mul_le_mul c1 finiteness_branch_of_auxiliary_results (add_nonneg posLog_nonneg (by norm_num)) (Nat.cast_nonneg _),
+  linarith [mul_le_mul c1 hLogLe77 (add_nonneg posLog_nonneg (by norm_num)) (Nat.cast_nonneg _),
     mul_le_mul_of_nonneg_left c2 (Nat.cast_nonneg (ArithmeticFunction.sigma 1 k)),
     (Nat.cast_nonneg (ArithmeticFunction.sigma 1 k) : (0 : ℝ) ≤ _)]
 
@@ -93,7 +93,7 @@ theorem sum_exp_posLog_of_dvd_le (hτ : InTruncatedFundamentalDomain τ) (h : In
   have p0 : (0 : ℝ) < p := Nat.cast_pos.2 hp.pos
   refine (sum_dvd_le_sum_multiples hp.pos M fun k => mul_nonneg (exp_pos _).le (sum_nonneg fun x _ => jHeckeLogDistance_nonneg x)).trans
     (((sum_le_sum fun k a => ?_).trans_eq (mul_sum _ _ _).symm).trans (mul_le_mul_of_nonneg_left (sum_exp_sigma_log_le hb M) (by positivity)))
-  have k1_2 := (mem_Icc.1 a).1
+  have hLowerMem := (mem_Icc.1 a).1
   have c1 : ArithmeticFunction.sigma 1 (p * k) ≤ 2 * p * ArithmeticFunction.sigma 1 k := by
     simp only [ArithmeticFunction.sigma_one_apply]
     rw [Nat.divisors_mul, mul_def]
@@ -101,12 +101,12 @@ theorem sum_exp_posLog_of_dvd_le (hτ : InTruncatedFundamentalDomain τ) (h : In
     rw [sum_product, ← sum_mul_sum, hp.sum_divisors]
     exact Nat.mul_le_mul_right _ (by have := hp.pos; omega)
   have c2 : 1 / 2 ≤ log (2 * k) := le_trans (by linarith [log_two_gt_d9]) (log_le_log two_pos
-    (le_mul_of_one_le_right two_pos.le (Nat.one_le_cast.2 k1_2)))
-  have finiteness_branch_of_auxiliary_results : log (2 * (p * k : ℕ)) ≤ 3 * log p * log (2 * k) := by
+    (le_mul_of_one_le_right two_pos.le (Nat.one_le_cast.2 hLowerMem)))
+  have hLogLe77 : log (2 * (p * k : ℕ)) ≤ 3 * log p * log (2 * k) := by
     rw [Nat.cast_mul, mul_left_comm, log_mul p0.ne' (by positivity)]; nlinarith
   rw [show -((p * k : ℕ) : ℝ) / (p * b) = -k / b by push_cast; field_simp, mul_left_comm]
-  refine mul_le_mul_of_nonneg_left ((hecke_pos_log_sum_le hτ h (Nat.mul_pos hp.pos k1_2)).trans ((mul_le_mul_of_nonneg_left (mul_le_mul
-    (Nat.cast_le.2 c1) finiteness_branch_of_auxiliary_results (by exact_mod_cast log_natCast_nonneg (2 * (p * k))) (Nat.cast_nonneg _)) (by norm_num)).trans_eq
+  refine mul_le_mul_of_nonneg_left ((hecke_pos_log_sum_le hτ h (Nat.mul_pos hp.pos hLowerMem)).trans ((mul_le_mul_of_nonneg_left (mul_le_mul
+    (Nat.cast_le.2 c1) hLogLe77 (by exact_mod_cast log_natCast_nonneg (2 * (p * k))) (Nat.cast_nonneg _)) (by norm_num)).trans_eq
     (by push_cast; ring))) (exp_pos _).le
 
 theorem sum_exp_posLog_divisible_le (hτ : InTruncatedFundamentalDomain τ) (h : InTruncatedFundamentalDomain w) (M : ℕ) : ∑ k ∈ Icc 1 M, exp (-(k : ℝ) / p ^ 2) *
@@ -149,8 +149,8 @@ theorem posLog_le_of_symmetric_family (hp : 37 ≤ p) (f : SL(2, ZMod p) → ℍ
     (Nat.cast_nonneg _) (one_le_pow₀ (by linarith)) (Nat.ceil_pos.2 (by
       have := log_pos (one_lt_pow₀ (show (1 : ℝ) < p by linarith) (n := 160) (by norm_num))
       positivity)) (fun g γ z => by rw [hnorm, hnorm, disc_im_pow_invariant, h2]) (exists_many_lifts_bounded bounded_lift_count_lower_bound hp)
-  obtain ⟨hw0, hw1, hWeightAux4⟩ := mem_fd_of_mem_ball_center hw
-  refine ⟨w, ⟨hw0, hWeightAux4⟩, fun z => ?_⟩
+  obtain ⟨hw0, hw1, hImLe9⟩ := mem_fd_of_mem_ball_center hw
+  refine ⟨w, ⟨hw0, hImLe9⟩, fun z => ?_⟩
   obtain ⟨γ, hτ⟩ := ModularGroup.exists_smul_mem_fd z
   rw [← inv_mul_cancel (SpecialLinearGroup.map (Int.castRingHom (ZMod p)) γ), ← h2, ← modular_j_smul_eq γ z]
   generalize γ • z = τ₂ at hτ
@@ -159,7 +159,7 @@ theorem posLog_le_of_symmetric_family (hp : 37 ≤ p) (f : SL(2, ZMod p) → ℍ
   have h3 := norm_comparison_error_le hp (Nat.cast_nonneg (6 * a))
   simp only [hnorm] at h1
   rw [prod_mul_distrib, prod_const, card_univ, ← norm_prod] at h1
-  have hNonempty : 0 ≤ log⁺ ‖modularJ τ₂‖ := posLog_nonneg
+  have hPosLogNonneg : 0 ≤ log⁺ ‖modularJ τ₂‖ := posLog_nonneg
   rcases le_total ‖f g τ₂‖ 1 with h0 | h0
   · rw [(posLog_eq_zero_iff _).2 (by rwa [abs_norm]), mul_zero]
     exact add_nonneg posLog_nonneg (by positivity)
@@ -168,13 +168,13 @@ theorem posLog_le_of_symmetric_family (hp : 37 ≤ p) (f : SL(2, ZMod p) → ℍ
   generalize Fintype.card SL(2, ZMod p) = G at h1
   have hy : 1 / 2 ≤ τ₂.im := by
     nlinarith [ModularGroup.three_le_four_mul_im_sq_of_mem_fd hτ, τ₂.im_pos]
-  have hInd2 : ‖ModularForm.discriminant w‖ * w.im ^ 6 ≤ exp 255 := by
+  have hDeltaBound : ‖ModularForm.discriminant w‖ * w.im ^ 6 ≤ exp 255 := by
     have h2 : exp (-2 * π * w.im) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [Real.pi_pos])
     calc _ ≤ (4 * 1 * 2 ^ 6 : ℝ) := by
           gcongr
           exact (discriminant_norm_le_four_mul_exp w (by linarith)).trans (by gcongr)
       _ ≤ exp 255 := by linarith [Real.add_one_le_exp 255]
-  have hLow4 : exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ≤
+  have hExpBound : exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ≤
       ‖ModularForm.discriminant τ₂‖ * τ₂.im ^ 6 := by
     rw [Real.exp_add, show 6 * log τ₂.im = log (τ₂.im ^ 6) by rw [Real.log_pow]; norm_num,
       Real.exp_log (pow_pos τ₂.im_pos 6), Real.exp_sub]
@@ -187,16 +187,16 @@ theorem posLog_le_of_symmetric_family (hp : 37 ≤ p) (f : SL(2, ZMod p) → ℍ
     rw [one_div, Real.log_inv] at h5
     exact abs_le.2 ⟨by linarith [Real.log_two_lt_d9], by linarith⟩
   have h5 := (abs_le.1 (j_invariant_core_facts.2.2.1 τ₂ hτ)).1
-  have h6 : (exp (log ‖f g τ₂‖) * exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ^ a) ^ G ≤
+  have hExpPowBound : (exp (log ‖f g τ₂‖) * exp (-2 * π * τ₂.im - 3 + 6 * log τ₂.im) ^ a) ^ G ≤
       exp (log⁺ ‖∏ g, f g w‖) * (exp 255 ^ a) ^ G * exp (G * ((6 * a : ℕ) * |log τ₂.im| + E)) := by
     rw [exp_log (one_pos.trans_le h0)]
     refine le_trans (by gcongr) (h1.trans ?_)
     gcongr
     exact (le_exp_log _).trans (exp_le_exp.2 (le_max_right _ _))
-  simp only [← exp_nat_mul, ← exp_add, exp_le_exp] at h6
-  push_cast at h3 h6
+  simp only [← exp_nat_mul, ← exp_add, exp_le_exp] at hExpPowBound
+  push_cast at h3 hExpPowBound
   have q : (0 : ℝ) ≤ G * a := by positivity
   linarith [mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg G), mul_le_mul_of_nonneg_left h4 q, mul_le_mul_of_nonneg_left h5 q,
-    mul_le_mul_of_nonneg_left hL q, mul_nonneg q hNonempty]
+    mul_le_mul_of_nonneg_left hL q, mul_nonneg q hPosLogNonneg]
 
 end LargeGaloisImages.E

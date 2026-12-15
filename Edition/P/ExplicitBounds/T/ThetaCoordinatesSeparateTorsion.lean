@@ -184,34 +184,34 @@ private theorem mem_lattice_of_level_r_proportional (h₀ : (r : k) ≠ 0)
   have hl : r ^ 2 • a ∈ integerLattice2 (Fin g) := by rw [_root_.sq, mul_smul]; exact nsmul_mem ha r
   have key : ∀ u, r ^ 2 • u ∈ integerLattice2 (Fin g) →
       e ((r ^ 2 • a).1 ⬝ᵥ (r ^ 2 • a).2) * e (2 * rationalSymplecticPairing u (r ^ 2 • a)) = c := fun u hu => by
-    obtain ⟨β, b1, b2⟩ := hs u
+    obtain ⟨β, hBetaMem, hBetaSpec⟩ := hs u
     obtain ⟨b, hb⟩ := exists_bounded_torsion_rep (pow_ne_zero 2 hrNe) (u := u + β) (by
       rw [smul_add]
-      exact add_mem hu (by rw [_root_.sq, mul_smul]; exact nsmul_mem b1 r))
+      exact add_mem hu (by rw [_root_.sq, mul_smul]; exact nsmul_mem hBetaMem r))
     have p1 := h.hPeriodic18 (boundedToRationalPair b) _ hb
     rw [add_sub_cancel] at p1
-    have p2 : θ (boundedToRationalPair b) ≠ 0 := right_ne_zero_of_mul (p1 ▸ b2)
-    have hStep16 := congrFun hc b
-    simp only [rationalThetaCoordinates, Pi.smul_apply, smul_zero, zero_add, smul_eq_mul] at hStep16
+    have p2 : θ (boundedToRationalPair b) ≠ 0 := right_ne_zero_of_mul (p1 ▸ hBetaSpec)
+    have hcB := congrFun hc b
+    simp only [rationalThetaCoordinates, Pi.smul_apply, smul_zero, zero_add, smul_eq_mul] at hcB
     rw [add_comm, h.hPeriodic18 _ _ hl, symplectic_skew2 _ 0, symplectic_zero_left, neg_zero,
       character_zero3 h, one_mul, ← mul_assoc,
-      mul_left_inj' p2] at hStep16
-    have hSucc : rationalSymplecticPairing β (r ^ 2 • a) ∈ rationalIntegers := by
-      have := symplectic_pair_integral b1 ha
+      mul_left_inj' p2] at hcB
+    have hPairMem : rationalSymplecticPairing β (r ^ 2 • a) ∈ rationalIntegers := by
+      have := symplectic_pair_integral hBetaMem ha
       rw [← Nat.cast_smul_eq_nsmul ℚ r β, symplectic_smul_left2, ← symplectic_smul_right2,
         Nat.cast_smul_eq_nsmul,
         ← mul_smul, ← _root_.sq] at this
       exact this
-    have hAux12 := character_twice_integral h (sub_mem (symplectic_pair_integral hb hl) hSucc)
-    have hScaledG : rationalSymplecticPairing u (r ^ 2 • a) = rationalSymplecticPairing (boundedToRationalPair b) (r ^ 2 • a) +
+    have hDiffMem := character_twice_integral h (sub_mem (symplectic_pair_integral hb hl) hPairMem)
+    have hPairSplit : rationalSymplecticPairing u (r ^ 2 • a) = rationalSymplecticPairing (boundedToRationalPair b) (r ^ 2 • a) +
         (rationalSymplecticPairing (u + β - boundedToRationalPair b) (r ^ 2 • a) - rationalSymplecticPairing β
           (r ^ 2 • a)) := by
       rw [← add_sub_assoc, ← symplectic_add_left2, add_sub_cancel, symplectic_add_left2,
         add_sub_cancel_right]
-    rw [hScaledG, mul_add, h.add, hAux12, mul_one, ← hStep16, h.add, two_mul, h.add]
+    rw [hPairSplit, mul_add, h.add, hDiffMem, mul_one, ← hcB, h.add, two_mul, h.add]
     ring
-  have hK6 := key 0 (by simp)
-  rw [symplectic_zero_left, mul_zero, character_zero3 h, mul_one] at hK6
+  have hKeyZero := key 0 (by simp)
+  rw [symplectic_zero_left, mul_zero, character_zero3 h, mul_one] at hKeyZero
   refine mem_lattice_of_integral_pairings2 fun w hw =>
     integral_of_character_twice_eq_one h he h₀ ?_ ?_
   · rw [← symplectic_smul_right2, Nat.cast_smul_eq_nsmul]
@@ -219,7 +219,7 @@ private theorem mem_lattice_of_level_r_proportional (h₀ : (r : k) ≠ 0)
   · have := key (((r : ℚ) ^ 2)⁻¹ • w) (by
       rwa [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, Nat.cast_pow, mul_inv_cancel₀ (pow_ne_zero 2 r1),
         one_smul])
-    rw [← hK6, mul_eq_left₀ (character_ne_zero2 h _), symplectic_smul_left2,
+    rw [← hKeyZero, mul_eq_left₀ (character_ne_zero2 h _), symplectic_smul_left2,
       ← Nat.cast_smul_eq_nsmul ℚ, symplectic_smul_right2, Nat.cast_pow,
       inv_mul_cancel_left₀ (pow_ne_zero 2 r1)] at this
     exact this
@@ -304,12 +304,12 @@ theorem mem_lattice_of_torsion_proportional (h : RationalThetaLaws r e θ) (hr :
     rw [add_zero] at hC0
     rw [zero_add, symplectic_zero_left, add_zero] at hZeroCase
     rw [hC, hZeroCase, hC0, smul_smul, smul_smul, hEval65, mul_add, h.add, symplectic_skew2 a] at hApplied8
-    have hMulLe18 : e ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a) = e ((r ^ 2 : ℕ) ^ 2 * -rationalSymplecticPairing l a) :=
+    have hExpNeg : e ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a) = e ((r ^ 2 : ℕ) ^ 2 * -rationalSymplecticPairing l a) :=
       mul_left_cancel₀ (mul_ne_zero z0 (character_ne_zero2 h ((r ^ 2 : ℕ) ^ 2 * l.1 ⬝ᵥ l.2)))
         (by linear_combination inj 0 _ _ hApplied8)
-    have hLeMulL := character_mul_neg h ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a)
-    rw [← mul_neg, ← hMulLe18, ← h.add] at hLeMulL
-    rw [← hLeMulL, ← Nat.cast_smul_eq_nsmul ℚ, symplectic_smul_right2]
+    have hAddChar := character_mul_neg h ((r ^ 2 : ℕ) ^ 2 * rationalSymplecticPairing l a)
+    rw [← mul_neg, ← hExpNeg, ← h.add] at hAddChar
+    rw [← hAddChar, ← Nat.cast_smul_eq_nsmul ℚ, symplectic_smul_right2]
     congr 1
     push_cast
     ring)
@@ -413,12 +413,12 @@ theorem galois_theta_four_proportional {n : Type} [Fintype n] [DecidableEq n]
     ∃ c : RationalAlgebraicClosure, ∀ b, τ.1 (rationalThetaCoordinates 4 ε Y.θ a b) = c * rationalThetaCoordinates 4 ε Y.θ a' b := by
   have h := Y.thetaData2.hThetaRel2 2 le_rfl
   obtain ⟨m, m₀, hm⟩ := exists_nsmul_mem_lattice2 a
-  obtain ⟨U, u₁, secondVolume, u₃⟩ := exists_theta_lift_fixing_divisors Y.thetaData2 τ (N := 2 * 4 ^ 2 * m) (by
+  obtain ⟨U, u₁, secondPart, u₃⟩ := exists_theta_lift_fixing_divisors Y.thetaData2 τ (N := 2 * 4 ^ 2 * m) (by
     positivity)
   have ha : (2 * 4 ^ 2 * m) • a ∈ integerLattice2 n :=
     smul_mem_lattice_of_dvd (dvd_mul_left _ _) hm
   have w := theta_four_add_lattice h a' (QuotientAddGroup.eq_iff_sub_mem.1
-    ((secondVolume a ha).symm.trans u))
+    ((secondPart a ha).symm.trans u))
   rw [add_sub_cancel] at w
   refine ⟨_, fun b => Eq.trans ?_ (congrFun w b)⟩
   have hb := nsmul_bounded_pair_mem_lattice four_ne_zero b

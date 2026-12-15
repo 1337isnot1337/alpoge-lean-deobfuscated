@@ -34,8 +34,8 @@ theorem map_division_condition {M N : Type} [Group M] [AddCommGroup N] (f : Addi
     (h : ∀ Q ∈ Γ, ∃ n : ℕ, n ≠ 0 ∧ Q ^ n ∈ Γ₀) :
     ∀ v ∈ Γ.toAddSubgroup.map f.toAddMonoidHom, ∃ n : ℕ, n ≠ 0 ∧ n • v ∈ Γ₀.toAddSubgroup.map f.toAddMonoidHom := by
   rintro _ ⟨Q, hQ, rfl⟩
-  obtain ⟨n, hn, hQAux6⟩ := h (Additive.toMul Q) hQ
-  refine ⟨n, hn, ⟨.ofMul (Additive.toMul Q ^ n), hQAux6, ?_⟩⟩
+  obtain ⟨n, hn, hPowMem⟩ := h (Additive.toMul Q) hQ
+  refine ⟨n, hn, ⟨.ofMul (Additive.toMul Q ^ n), hPowMem, ?_⟩⟩
   change f (.ofMul (Additive.toMul Q ^ n)) = n • f Q
   rw [ofMul_pow, ofMul_toMul, map_nsmul]
 
@@ -43,11 +43,11 @@ end FiniteCosetsFromDivisionStatement
 
 open FiniteCosetsFromDivisionStatement in
 theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := by
-  intro toChartAtlas hProjModel cut presentation hExists31 K _ A X hX Γ Γ₀ hGamma18 hDivEq2
+  intro toChartAtlas shiftMap cut presentation hExists31 K _ A X hX Γ Γ₀ hGamma18 hDivEq2
   obtain ⟨m, ⟨c⟩⟩ := toChartAtlas K A
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (ne_zero_of_ne_zero c)
   obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut K A r c X hX
-  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model hProjModel presentation c
+  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model shiftMap presentation c
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
   obtain ⟨s, hs⟩ := hExists31 K r (Fin n) (Fin n') ρ hρ ω G span closed (integral_division_of_empty_boundary G hΛ) Algebraic2
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
@@ -73,12 +73,12 @@ namespace AbelianGroupModel
 
 open FiniteCosetsFromDivisionStatement in
 theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := by
-  intro ext embeds hChart10 toChartAtlas sat hExists31 K _ G X hX Γ Γ₀ hGamma18 hDivEq2
-  obtain ⟨r, n, ρ, T, E, ψ, hρ, hRecover, hψ⟩ := ext K G
-  obtain ⟨r', n', ρ', T', φ, o, e, ω, h, hRhoBound2, hφ, h0, hΛ, hTest⟩ := embeds K r (Fin n) ρ hρ T hRecover G.t E
-  obtain ⟨H, span, closed, hH⟩ := hChart10 K r' (Fin n') ρ' hRhoBound2 T' o e h0 ω h hΛ hTest
+  intro ext embeds lift toChartAtlas sat hExists31 K _ G X hX Γ Γ₀ hGamma18 hDivEq2
+  obtain ⟨r, n, ρ, T, E, ψ, hρ, hTBound, hψ⟩ := ext K G
+  obtain ⟨r', n', ρ', T', φ, o, e, ω, h, hRhoBound, hφ, h0, hΛ, hTest⟩ := embeds K r (Fin n) ρ hρ T hTBound G.t E
+  obtain ⟨H, span, closed, hH⟩ := lift K r' (Fin n') ρ' hRhoBound T' o e h0 ω h hΛ hTest
   have countable_saturation_internal : H.integralDivision :=
-    sat K r (Fin n) ρ hρ T hRecover G.t E r' (Fin n') ρ' hRhoBound2 T' φ hφ ω H hΛ hH
+    sat K r (Fin n) ρ hρ T hTBound G.t E r' (Fin n') ρ' hRhoBound T' φ hφ ω H hΛ hH
   let ψ' : ∀ (R : Type) [CommRing R] [Algebra K R],
       T'.CoordinateFamily R ≃+ Additive (Over.mk (specMap2 (algebraMap K R)) ⟶ G.X) := fun R _ _ => (φ R).symm.trans (ψ R)
   have hψ' : ∀ (R S : Type) [CommRing R] [Algebra K R] [CommRing S] [Algebra K S] (f : R →ₐ[K] S) (P : T'.CoordinateFamily R),
@@ -88,21 +88,21 @@ theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := b
     simp only [ψ', AddEquiv.trans_apply]
     rw [← hφ, AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply]
     exact hψ R S f Q
-  obtain ⟨-, hEstimate⟩ := toChartAtlas K G r' (Fin n') ρ' T' ψ' hψ'
-  obtain ⟨eL, hExpAux3⟩ := hH Algebraic2
+  obtain ⟨-, hCharts⟩ := toChartAtlas K G r' (Fin n') ρ' T' ψ' hψ'
+  obtain ⟨eL, hEquiv⟩ := hH Algebraic2
   let f : Additive G.RationalPoint2 ≃+ H.RationalPoint2 Algebraic2 := (ψ' Algebraic2).symm.trans eL
-  obtain ⟨n'', σ, hSigmaHalf, hσ⟩ := hEstimate X hX
+  obtain ⟨n'', σ, hSigmaHalf, hσ⟩ := hCharts X hX
   have on : ∀ P : G.RationalPoint2, (f (.ofMul P)).On2 (fun i => map (algebraMap K Algebraic2) (σ i)) ↔
       Set.range P.left ⊆ X := by
     intro P
-    have hQ := (hExpAux3 ((ψ' Algebraic2).symm (.ofMul P)) _).1
+    have hQ := (hEquiv ((ψ' Algebraic2).symm (.ofMul P)) _).1
       ⟨(eL ((ψ' Algebraic2).symm (.ofMul P))).1.rep_nonzero, (eL ((ψ' Algebraic2).symm (.ofMul P))).1.mk_rep⟩
     have key := hσ _ _ hQ
     rw [AddEquiv.apply_symm_apply, toMul_ofMul] at key
     rw [key]
     simp only [f, AddEquiv.trans_apply, importedLogForms.RationalPoint2.On2, aeval_map_algebraMap]
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
-  obtain ⟨s, hs⟩ := hExists31 K r' (Fin n') (Fin n'') ρ' hRhoBound2 ω H span closed countable_saturation_internal Algebraic2
+  obtain ⟨s, hs⟩ := hExists31 K r' (Fin n') (Fin n'') ρ' hRhoBound ω H span closed countable_saturation_internal Algebraic2
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
     (Γ.toAddSubgroup.map f.toAddMonoidHom) (Γ₀.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hGamma18)
     (map_division_condition f hDivEq2)

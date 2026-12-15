@@ -135,7 +135,7 @@ private lemma eval_coeff_one_eq_derivative_term_add (p : ℕ) [Fact p.Prime] {S 
     rw [sq, ← WittVector.verschiebung_mul_frobenius, WittVector.frobenius_verschiebung]
   have hu : (y * (y * (p : WittVector p S))).coeff 0 = 0 := by
     rw [WittVector.mul_coeff_zero, WittVector.mul_charP_coeff_zero, mul_zero]
-  have hPos12 : t.coeff 0 = θ.coeff 0 := WittVector.teichmuller_coeff_zero p _
+  have hTeichCoeff : t.coeff 0 = θ.coeff 0 := WittVector.teichmuller_coeff_zero p _
   calc (h.eval θ).coeff 1
       = (h.eval t + (Polynomial.derivative h).eval t * WittVector.verschiebung y +
           K * WittVector.verschiebung (y * (y * (p : WittVector p S)))).coeff 1 := by
@@ -146,7 +146,7 @@ private lemma eval_coeff_one_eq_derivative_term_add (p : ℕ) [Fact p.Prime] {S 
           mul_comm]
     _ = ((Polynomial.derivative h).eval θ).coeff 0 ^ p * θ.coeff 1 + (h.eval t).coeff 1 := by
         rw [coeff_one_add_verschiebung, WittVector.mul_coeff_zero,
-          WittVector.coeff_frobenius_charP, eval_coeff_zero_eq_of_coeff_zero_eq2 p _ hPos12, hy,
+          WittVector.coeff_frobenius_charP, eval_coeff_zero_eq_of_coeff_zero_eq2 p _ hTeichCoeff, hy,
           WittVector.coeff_mk, zero_add]
         ring
 
@@ -275,13 +275,13 @@ private lemma eval_teichmuller_coeff_one (p : ℕ) [Fact p.Prime] {S : Type*} [C
   have hsum : h.eval (WittVector.teichmuller p r) = ∑ k ∈ Finset.range (d + 1), w k := by
     rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hd)]
     exact Finset.sum_congr rfl fun k _ => by simp only [hw, map_pow]
-  have hLow4 : ∀ k < d + 1, (w k).coeff 0 = aeval (Sum.elim (Sum.elim
+  have hCoeffZeroEq : ∀ k < d + 1, (w k).coeff 0 = aeval (Sum.elim (Sum.elim
       (fun k : Fin (d + 1) => (h.coeff k).coeff 0) (fun k : Fin (d + 1) => (h.coeff k).coeff 1))
       fun _ => r) (zeroCoordEvalTerm d k) := by
     intro k hk
     simp only [zeroCoordEvalTerm, hk, ↓reduceDIte, hw, (coeffs_mul_teichmuller p _ _).1]
     simp
-  have hHigh : ∀ k < d + 1, (w k).coeff 1 = aeval (Sum.elim (Sum.elim
+  have hCoeffOneEq : ∀ k < d + 1, (w k).coeff 1 = aeval (Sum.elim (Sum.elim
       (fun k : Fin (d + 1) => (h.coeff k).coeff 0) (fun k : Fin (d + 1) => (h.coeff k).coeff 1))
       fun _ => r) (firstCoordEvalTerm d p k) := by
     intro k hk
@@ -289,12 +289,12 @@ private lemma eval_teichmuller_coeff_one (p : ℕ) [Fact p.Prime] {S : Type*} [C
     simp [← pow_mul, mul_comm]
   rw [hsum, coeff_one_sum_range_sub_carries, teichmullerEvalCoeffOnePolynomial, map_sub, map_sum, map_sum]
   congr 1
-  · exact Finset.sum_congr rfl fun k hk => hHigh k (Finset.mem_range.mp hk)
+  · exact Finset.sum_congr rfl fun k hk => hCoeffOneEq k (Finset.mem_range.mp hk)
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.mp hk
-    rw [map_witt_addition_carry, map_sum, hLow4 k hk']
+    rw [map_witt_addition_carry, map_sum, hCoeffZeroEq k hk']
     congr 1
-    exact Finset.sum_congr rfl fun j hj => hLow4 j (by have := Finset.mem_range.mp hj; omega)
+    exact Finset.sum_congr rfl fun j hj => hCoeffZeroEq j (by have := Finset.mem_range.mp hj; omega)
 
 public theorem exists_witt_eval_coeff_one_polynomial : WittEvalFirstCoeffFormula := by
   intro d p _

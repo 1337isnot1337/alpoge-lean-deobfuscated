@@ -110,11 +110,11 @@ variable {v F κ}
 include hNonarch8
 
 theorem IsUnimodularReduction.trans {a b c : Matrix ι ι L} (h : IsUnimodularReduction v F κ a b) (h' : IsUnimodularReduction v F κ b c) : IsUnimodularReduction v F κ a c := by
-  obtain ⟨-, k, rfl, k1_2, k2, hLower8⟩ := h
-  obtain ⟨o, l, rfl, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := h'
-  refine ⟨o, k * l, (Matrix.mul_assoc _ _ _).symm, fun i j => ⟨sum_mem fun t _ => mul_mem (k1_2 i t).1 (l1 t j).1, fun n => Finset.sum_eq_zero fun t _ => ?_⟩,
-    fun i j => sum_le_of_le2 hNonarch8 _ zero_le_one fun t => (v.map_mul _ _).trans_le (mul_le_one₀ (k2 i t) (v.nonneg _) (routing_lower_bound t j)), by rw [det_mul, map_mul, hLower8, routing_index_count_le_two_pow_T, mul_one]⟩
-  exact mul_eq_zero.2 ((eq_or_ne (κ i) (κ t)).symm.imp (k1_2 i t).2 fun e => (l1 t j).2 fun u => n (e.trans u))
+  obtain ⟨-, k, rfl, hkEntries, hkAddTwo, hLower⟩ := h
+  obtain ⟨o, l, rfl, l1, hlBound, hlCount⟩ := h'
+  refine ⟨o, k * l, (Matrix.mul_assoc _ _ _).symm, fun i j => ⟨sum_mem fun t _ => mul_mem (hkEntries i t).1 (l1 t j).1, fun n => Finset.sum_eq_zero fun t _ => ?_⟩,
+    fun i j => sum_le_of_le2 hNonarch8 _ zero_le_one fun t => (v.map_mul _ _).trans_le (mul_le_one₀ (hkAddTwo i t) (v.nonneg _) (hlBound t j)), by rw [det_mul, map_mul, hLower, hlCount, mul_one]⟩
+  exact mul_eq_zero.2 ((eq_or_ne (κ i) (κ t)).symm.imp (hkEntries i t).2 fun e => (l1 t j).2 fun u => n (e.trans u))
 
 omit hNonarch8 in
 theorem row_operation_reduction {b : Matrix ι ι L} (o : withinBounds F κ b) (p : ι) (w : ι → L) (hwZero3 : w p = 0) (h : ∀ i, w i ∈ F ∧ v (w i) ≤ 1 ∧ (κ i ≠ κ p → w i = 0)) :
@@ -139,22 +139,22 @@ theorem row_operation_reduction {b : Matrix ι ι L} (o : withinBounds F κ b) (
 
 theorem exists_triangular_reduction (n : ι → ℕ) (U : Finset ι) : (∀ i, ∀ j ∈ U, n i < n j → i ∈ U) → ∀ b, withinBounds F κ b → (∀ i, ∀ j ∉ U, i ∈ U ∨ n i < n j → b i j = 0) →
     ∃ c, IsUnimodularReduction v F κ b c ∧ ∀ i j, n i < n j → c i j = 0 := by
-  have degreeBound3 : ∀ b, withinBounds F κ b → IsUnimodularReduction v F κ b b := fun b o => ⟨o, 1, (Matrix.one_mul b).symm, fun i j => by rw [one_apply]; split_ifs with e <;> simp [e],
+  have hRefl : ∀ b, withinBounds F κ b → IsUnimodularReduction v F κ b b := fun b o => ⟨o, 1, (Matrix.one_mul b).symm, fun i j => by rw [one_apply]; split_ifs with e <;> simp [e],
     fun i j => by rw [one_apply]; split_ifs <;> simp, by simp⟩
   induction U using Finset.induction_on_max_value n with
-  | empty => exact fun _ b o z => ⟨b, degreeBound3 b o, fun i j l => z i j (Finset.notMem_empty j) (.inr l)⟩
+  | empty => exact fun _ b o z => ⟨b, hRefl b o, fun i j l => z i j (Finset.notMem_empty j) (.inr l)⟩
   | insert j U hjNotMem5 hLower38 ih =>
     intro lo b o z
-    have metric_and_inverse_scale_bounds := Finset.mem_insert_self j U
+    have hjMem := Finset.mem_insert_self j U
     obtain ⟨b, r, z, top⟩ : ∃ c, IsUnimodularReduction v F κ b c ∧ (∀ i, ∀ t ∉ insert j U, i ∈ insert j U ∨ n i < n t → c i t = 0) ∧ ∀ i ∈ U, v (c i j) ≤ v (c j j) := by
-      obtain ⟨p, mp, hp⟩ := (insert j U).exists_max_image (fun i => v (b i j)) ⟨j, metric_and_inverse_scale_bounds⟩
+      obtain ⟨p, mp, hp⟩ := (insert j U).exists_max_image (fun i => v (b i j)) ⟨j, hjMem⟩
       rcases le_or_gt (v (b p j)) (v (b j j)) with l | l
-      · exact ⟨b, degreeBound3 b o, z, fun i m => (hp i (Finset.mem_insert_of_mem m)).trans l⟩
+      · exact ⟨b, hRefl b o, z, fun i m => (hp i (Finset.mem_insert_of_mem m)).trans l⟩
       have pj : p ≠ j := fun e => l.ne (by rw [e])
-      have hCeilLe : κ p = κ j := by_contra fun e => ((v.nonneg _).trans_lt l).ne' (by rw [(o p j).2 e, map_zero])
+      have hKappaEq : κ p = κ j := by_contra fun e => ((v.nonneg _).trans_lt l).ne' (by rw [(o p j).2 e, map_zero])
       refine ⟨_, row_operation_reduction o p (Pi.single j 1) (Pi.single_eq_of_ne pj 1) fun i => ?_, fun i t m u => by rw [of_apply, z i t m u, z p t m (.inl mp), mul_zero, sub_zero], fun i m => ?_⟩
       · rw [Pi.single_apply]
-        split_ifs with e <;> simp [e, hCeilLe]
+        split_ifs with e <;> simp [e, hKappaEq]
       · rw [of_apply, of_apply, Pi.single_eq_of_ne (ne_of_mem_of_not_mem m hjNotMem5), Pi.single_eq_same, zero_mul, sub_zero, one_mul]
         have := hNonarch8 (b j j) (-(b j j - b p j))
         rw [← sub_eq_add_neg, sub_sub_cancel, v.map_neg] at this
@@ -166,14 +166,14 @@ theorem exists_triangular_reduction (n : ι → ℕ) (U : Finset ι) : (∀ i, �
     have lo' : ∀ i t, t ∈ insert j U → n t ≤ n j → n i < n t → i ∈ U := fun i t m a l => (Finset.mem_insert.1 (lo i t m l)).resolve_left fun e => (l.trans_le a).ne (by rw [e])
     obtain ⟨c, t, e⟩ := ih (fun i t m => lo' i t (Finset.mem_insert_of_mem m) (hLower38 t m)) _ s.1 fun i t m u => by
       rcases eq_or_ne t j with rfl | htNe4
-      · have m768693 := u.elim id (lo' i t metric_and_inverse_scale_bounds le_rfl)
+      · have m768693 := u.elim id (lo' i t hjMem le_rfl)
         rw [of_apply, if_pos m768693]
         by_cases q : b t t = 0
         · rw [q, mul_zero, sub_zero]
           exact v.nonpos_iff.1 ((top i m768693).trans_eq (by rw [q, map_zero]))
         · rw [div_mul_cancel₀ _ q, sub_self]
       · have m' : t ∉ insert j U := fun w => (Finset.mem_insert.1 w).elim htNe4 m
-        rw [of_apply, z i t m' (u.imp_left Finset.mem_insert_of_mem), z j t m' (.inl metric_and_inverse_scale_bounds), mul_zero, sub_zero]
+        rw [of_apply, z i t m' (u.imp_left Finset.mem_insert_of_mem), z j t m' (.inl hjMem), mul_zero, sub_zero]
     exact ⟨c, (r.trans hNonarch8 s).trans hNonarch8 t, e⟩
 
 end ProjectiveVarieties2.K.ValMinor

@@ -125,11 +125,11 @@ def ApproxImpliesOffRoot : Prop := WeightedLeadingApprox → OffRootDomination
 
 def NewtonPolygonStep : Prop := ∀ (f : BinaryPolynomial2) (lam μ : ℚ), IsMaxWeight f lam μ → 0 < lam →
   (∃ A : ℚ, HoldsForPositiveParameters (powerSector lam) fun S => IsMonomialDominant f (S ∩ {z | A < z.1})) ∨
-  ∃ alpha2 μ' : ℚ, 0 < alpha2 ∧ alpha2 < lam ∧ IsMaxWeight f alpha2 μ' ∧
-    (edgePolynomial f alpha2 μ').natDegree = (edgePolynomial f lam μ).natTrailingDegree ∧
-    (edgePolynomial f alpha2 μ').natTrailingDegree < (edgePolynomial f lam μ).natTrailingDegree ∧
+  ∃ lowerExp3 μ' : ℚ, 0 < lowerExp3 ∧ lowerExp3 < lam ∧ IsMaxWeight f lowerExp3 μ' ∧
+    (edgePolynomial f lowerExp3 μ').natDegree = (edgePolynomial f lam μ).natTrailingDegree ∧
+    (edgePolynomial f lowerExp3 μ').natTrailingDegree < (edgePolynomial f lam μ).natTrailingDegree ∧
     ∃ κ : ℝ, 0 < κ ∧ ∀ κ' : ℝ, 0 < κ' → ∃ c : ℝ, 0 < c ∧
-      IsMonomialDominant f (powerSector lam κ c \ (powerSector alpha2 κ' c ∪ rootStrips f alpha2 μ' κ' c))
+      IsMonomialDominant f (powerSector lam κ c \ (powerSector lowerExp3 κ' c ∪ rootStrips f lowerExp3 μ' κ' c))
 
 def OffRootImpliesNewtonStep : Prop := OffRootDomination → NewtonPolygonStep
 
@@ -418,12 +418,12 @@ theorem PackingReductionLemmas.binary_values_and_pairings_from_estimates (h : Pa
     (h.all_sectors_conclusion h.powerSaving_closure (h.domination_of_away_root_bound a) h.weighted_lattice_count h.quadratic_case_trichotomy s)
   have w := h.assemble_four_quadrants h.powerSaving_closure h.transport h.quadratic_case_trichotomy m
   have v := h.curve_value_sqrt_count K h.poly_deriv_lower_count h.parameter h.curve_height_bound
-  obtain ⟨o₁, o₂, hThirdOpposite⟩ := h.assemble_lattice_obstructions h.transport
+  obtain ⟨o₁, o₂, hTransportSpec⟩ := h.assemble_lattice_obstructions h.transport
   have l := h.few_values_of_special_form h.poly_deriv_lower_count h.quadratic_norm_character_exists (h.count_bound_from_prime_power_sieve h.admissible_reciprocal_sum_bound)
   have b := h.assemble_bounded_below_value_cases o₂ w v l
   exact ⟨h.natural_range_obstruction b h.exists_missing_nat_of_landau_bound, b,
     h.real_case_of_rational_case (h.total_degree_le_two_of_bijection m (h.section_coverage_of_sparse_count v) h.exists_nat_pair_avoiding_curves o₁ l h.exists_missing_nat_of_landau_bound)
       (h.quadratic_case_reduction o₁ l h.exists_missing_nat_of_landau_bound) h.quadratic_bijection_coefficients,
-    h.assemble_bijection_obstructions w (h.section_coverage_of_sparse_count v) h.exists_nat_pair_avoiding_curves o₁ hThirdOpposite l h.exists_missing_nat_of_landau_bound⟩
+    h.assemble_bijection_obstructions w (h.section_coverage_of_sparse_count v) h.exists_nat_pair_avoiding_curves o₁ hTransportSpec l h.exists_missing_nat_of_landau_bound⟩
 
 end ArithmeticCore.Deduction2.BinaryValues2

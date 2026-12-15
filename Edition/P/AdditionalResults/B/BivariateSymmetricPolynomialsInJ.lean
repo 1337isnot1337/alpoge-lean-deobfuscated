@@ -25,16 +25,16 @@ theorem exists_esymm_bivariate_polynomial_in_j (I : Ideal A) {ι : Type*} [Finty
       (∀ s, P.coeff s ∈ I ^ k) ∧ ∀ τ σ, (Finset.univ.val.map fun i ↦ F i τ σ).esymm k =
         MvPolynomial.aeval ![jInvariant τ, jInvariant σ] P := by
   classical
-  obtain ⟨e, heMem3, hExp⟩ := HasBiQExpansionWithPoles.exists_esymm_coeffs_mem_ideal_pow I hc he k
+  obtain ⟨e, heSpec, hExp⟩ := HasBiQExpansionWithPoles.exists_esymm_coeffs_mem_ideal_pow I hc he k
   have key : ∀ (γ δ : SL(2, ℤ)) τ σ, (Finset.univ.val.map fun i ↦ F i (γ • τ) (δ • σ)).esymm k =
       (Finset.univ.val.map fun i ↦ F i τ σ).esymm k := by
     intro γ δ τ σ
     obtain ⟨π, hπ⟩ := hF γ δ
-    have hRewrite2 : Multiset.map π Finset.univ.val = Finset.univ.val := by
+    have hMapUniv : Multiset.map π Finset.univ.val = Finset.univ.val := by
       simp
     simp only [hπ]
-    rw [show (fun i ↦ F (π i) τ σ) = (fun i ↦ F i τ σ) ∘ π from rfl, ← Multiset.map_map, hRewrite2]
-  refine exists_bivariate_j_polynomial (I ^ k) hN (fun γ τ σ ↦ ?_) (fun γ τ σ ↦ ?_) heMem3 hExp
+    rw [show (fun i ↦ F (π i) τ σ) = (fun i ↦ F i τ σ) ∘ π from rfl, ← Multiset.map_map, hMapUniv]
+  refine exists_bivariate_j_polynomial (I ^ k) hN (fun γ τ σ ↦ ?_) (fun γ τ σ ↦ ?_) heSpec hExp
   · simpa using key γ 1 τ σ
   · simpa using key 1 γ τ σ
 

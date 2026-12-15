@@ -12,7 +12,7 @@ namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory ArithmeticCore.V ArithmeticCore.V.PeriodRepresentation Polynomial NumberField
 
 theorem period_transfer_of_level_downward_closure : PeriodTransferOfLevelDownwardClosure := by
-  intro γ σ ν ζ φ 𝒜 I M E τ ℬ e B δ C r ρ hE intervalProjection2 hτ hℬ hB F _ _ J c t ϑ a b hD hc hCoeffBound3 htJ hComparisonStep hDNe2 hW
+  intro γ σ ν ζ φ 𝒜 I M E τ ℬ e B δ C r ρ hE intervalProjection hτ hℬ hB F _ _ J c t ϑ a b hD hc hCoeffBound htJ hComparisonStep hDNe hW
       hβ hzf hzi hδ
   let t' : σ ⊕ Option ν → F := Sum.elim (fun l => t (.inl l)) fun o => o.elim ϑ fun l => t (.inr l)
   have ht't : t' ∘ Sum.map id some = t := by
@@ -23,7 +23,7 @@ theorem period_transfer_of_level_downward_closure : PeriodTransferOfLevelDownwar
     exact hW
   have hW' : (derivative (𝒜.W.map (evalParamsVars c t))).eval ϑ ≠ 0 := by
     rw [derivative_map, eval_map]
-    exact intervalProjection2 F c t ϑ hc hDNe2 hW
+    exact intervalProjection F c t ϑ hc hDNe hW
   have hN : 0 < 𝒜.W.natDegree := by
     rcases Nat.eq_zero_or_pos 𝒜.W.natDegree with h | h
     · have h1 := (Polynomial.Monic.natDegree_eq_zero 𝒜.monic).1 h
@@ -35,7 +35,7 @@ theorem period_transfer_of_level_downward_closure : PeriodTransferOfLevelDownwar
     have h := hℬ.ne_zero F c t'
     dsimp only at h
     rw [ht't] at h
-    refine h hDNe2 hWEval hW' (fun f => ?_) (by rw [hτ1]; exact one_ne_zero)
+    refine h hDNe hWEval hW' (fun f => ?_) (by rw [hτ1]; exact one_ne_zero)
     rw [eval_map]
     exact hβ f
   have hWitness := hℬ.values F c t' (isUnit_iff_ne_zero.2 hBD)
@@ -44,7 +44,7 @@ theorem period_transfer_of_level_downward_closure : PeriodTransferOfLevelDownwar
   simp only [show t' (.inr none) = ϑ from rfl] at hWitness
   obtain ⟨u, hu, -, hWitness⟩ := hWitness
   have hη : (𝒜.W.map (evalParamsVars c t)).eval ϑ * u = 0 := by rw [hWEval, zero_mul]
-  have hAD : evalParamsVars c t 𝒜.D ≠ 0 := hDNe2
+  have hAD : evalParamsVars c t 𝒜.D ≠ 0 := hDNe
   have hRatio : ∀ f, evalCoeffPoly c t' 0 (ℬ.β f) / evalParamsVars c t' ℬ.D =
       evalCoeffPoly c t ϑ (𝒜.β f) / evalParamsVars c t 𝒜.D := by
     intro f
@@ -101,7 +101,7 @@ theorem period_transfer_of_level_downward_closure : PeriodTransferOfLevelDownwar
     have hn : 0 ≤ StatementData.ht ϑ := div_nonneg (Height.zero_le_logHeight₁ ϑ) (Nat.cast_nonneg _)
     rw [h0]
     exact hn.trans hComparisonStep
-  refine hB F J c t' 0 a b hD hc hCoeffBound3 ?_ hZeroHeightBound hBD ?_ ?_ ?_ ?_ ?_
+  refine hB F J c t' 0 a b hD hc hCoeffBound ?_ hZeroHeightBound hBD ?_ ?_ ?_ ?_ ?_
   · rintro (l | _ | l)
     exacts [htJ _, hComparisonStep, htJ _]
   · rw [evalCoeffPoly, hℬ.trivial, eval₂_X]
@@ -139,7 +139,7 @@ theorem integral_presentation_mono (hL : heightScaleProperties) {γ α β F : Ty
   transferCost := ((hL F).2 B').2.2 B hB |>.trans h.transferCost
   small := h.small
   size l := ⟨(h.size l).1, (h.size l).2.trans (Nat.cast_le.2 hk)⟩
-  hDenNeZero2 := h.hDenNeZero2
+  denNe := h.denNe
   rel := h.rel
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 
@@ -166,7 +166,7 @@ theorem vanishes_on_ideal_of_reduction {γ F R : Type} [Fintype γ] [Field F] [N
   intro P hP
   have h0 : aeval c P = 0 := hc P hP
   set D := P.totalDegree
-  have hF := HeightEstimates2.eval_homogeneous_scale (Int.castRingHom F) P D le_rfl (algebraMap (𝓞 F) F m) c
+  have hF := Discriminant4.eval_homogeneous_scale (Int.castRingHom F) P D le_rfl (algebraMap (𝓞 F) F m) c
   rw [← coe_eval₂Hom, ← algebraMap_int_eq, ← aeval_eq_eval₂Hom, h0, mul_zero] at hF
   set X : 𝓞 F := ∑ a ∈ P.support, Int.castRingHom (𝓞 F) (P.coeff a) * m ^ (D - a.degree) * ∏ i,
       y i ^ a i
@@ -176,14 +176,14 @@ theorem vanishes_on_ideal_of_reduction {γ F R : Type} [Fintype γ] [Field F] [N
     rw [hX, map_zero, hF, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [map_mul, map_pow, map_prod, map_intCast, eq_intCast, hy]
-  have hR := HeightEstimates2.eval_homogeneous_scale (Int.castRingHom R) P D le_rfl (s m) fun g => u * s (y g)
-  have hSqrtBound3 : ∑ a ∈ P.support, Int.castRingHom R (P.coeff a) * s m ^ (D - a.degree) * ∏ i,
+  have hR := Discriminant4.eval_homogeneous_scale (Int.castRingHom R) P D le_rfl (s m) fun g => u * s (y g)
+  have hHomogeneousSum : ∑ a ∈ P.support, Int.castRingHom R (P.coeff a) * s m ^ (D - a.degree) * ∏ i,
       (s m * (u * s (y i))) ^ a i
       = s X := by
     rw [hX, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [map_mul, map_pow, map_prod, map_intCast, eq_intCast, ← mul_assoc, hu, one_mul]
-  rw [hSqrtBound3, hXZero, map_zero, ← coe_eval₂Hom, ← algebraMap_int_eq, ← aeval_eq_eval₂Hom] at hR
+  rw [hHomogeneousSum, hXZero, map_zero, ← coe_eval₂Hom, ← algebraMap_int_eq, ← aeval_eq_eval₂Hom] at hR
   have hunit : IsUnit (s m ^ D) := (isUnit_iff_exists_inv.mpr ⟨u, hu⟩).pow D
   exact hunit.mul_right_eq_zero.mp hR
 

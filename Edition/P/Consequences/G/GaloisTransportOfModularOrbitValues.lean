@@ -10,12 +10,12 @@ public import P.Consequences.C.CyclotomicActionOnPolynomialsInJ
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Matrix Real
 open scoped MatrixGroups
 
-section WeierstrassTheory
+section Auxiliary68
 
 variable {p : ℕ}
 
@@ -133,9 +133,9 @@ private theorem snd_eq_of_fst_eq_of_mem_expansion_graph {x y : (ℍ → ℂ) × 
   subst e'
   exact eq_of_same_q_expansion hc₂ hd₂
 
-end WeierstrassTheory
+end Auxiliary68
 
-private theorem map_orbit_polynomial_identity (hJEstimate5 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
+private theorem map_orbit_polynomial_identity (hPolyInput4 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
     {ι : Type} [Fintype ι] (f : ι → ℍ → ℂ) (β : ι → ℕ → cyclotomicIntegers p) (M : ℕ)
     (hf : ∀ a, HasShiftedQExpansion p M (f a) fun k => (β a k : ℂ))
     (σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p) (l : ι ≃ ι) (hl : ∀ a k, σ (β a k) = β (l a) k)
@@ -178,11 +178,11 @@ private theorem map_orbit_polynomial_identity (hJEstimate5 : jIntegralExpansion)
   have hy : ((fun t => Polynomial.aeval (modularJ t) (H.coeff m)),
       fun t => Polynomial.aeval (modularJ t) ((H.coeff m).map
         (σ : cyclotomicIntegers p →+* cyclotomicIntegers p))) ∈ conjugateExpansionGraph σ :=
-    ⟨A, c, hc₁, j_polynomial_expansion_map_aut hJEstimate5 _ A c hc₁ σ⟩
+    ⟨A, c, hc₁, j_polynomial_expansion_map_aut hPolyInput4 _ A c hc₁ σ⟩
   have := snd_eq_of_fst_eq_of_mem_expansion_graph σ (Q.coeff m).2 hy hx
   exact congrFun this τ
 
-private theorem exists_perm_matching_conjugate_values (hJEstimate5 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
+private theorem exists_perm_matching_conjugate_values (hPolyInput4 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
     {ι : Type} [Fintype ι] (f : ι → ℍ → ℂ) (β : ι → ℕ → cyclotomicIntegers p) (M : ℕ)
     (hf : ∀ a, HasShiftedQExpansion p M (f a) fun k => (β a k : ℂ))
     (σ : cyclotomicIntegers p ≃+* cyclotomicIntegers p) (l : ι ≃ ι) (hl : ∀ a k, σ (β a k) = β (l a) k)
@@ -197,7 +197,7 @@ private theorem exists_perm_matching_conjugate_values (hJEstimate5 : jIntegralEx
       MvPolynomial.map (Polynomial.eval₂RingHom (cyclotomicIntegers p).subtype (modularJ τ)) H) :
     ∃ e ∈ S, ∀ a, s ⟨f (e a) τ₀, hWitness _⟩ = f (l a) τ' := by
   classical
-  have hrel := map_orbit_polynomial_identity hJEstimate5 f β M hf σ l hl S H hH τ'
+  have hrel := map_orbit_polynomial_identity hPolyInput4 f β M hf σ l hl S H hH τ'
   let incl : cyclotomicIntegers p →+* E :=
     (cyclotomicIntegers p).subtype.codRestrict E fun x => hE x x.2
   let ε : Polynomial (cyclotomicIntegers p) →+* E := Polynomial.eval₂RingHom incl ⟨modularJ τ₀, hj⟩
@@ -207,7 +207,7 @@ private theorem exists_perm_matching_conjugate_values (hJEstimate5 : jIntegralEx
       simp [ε, incl]
       rfl
     · simp [ε]
-  have hEpsProductBound : s.comp ε = (Polynomial.eval₂RingHom (cyclotomicIntegers p).subtype (modularJ τ')).comp
+  have hCompEq : s.comp ε = (Polynomial.eval₂RingHom (cyclotomicIntegers p).subtype (modularJ τ')).comp
       (Polynomial.mapRingHom (σ : cyclotomicIntegers p →+* cyclotomicIntegers p)) := by
     apply Polynomial.ringHom_ext
     · intro r
@@ -218,33 +218,33 @@ private theorem exists_perm_matching_conjugate_values (hJEstimate5 : jIntegralEx
       rw [Polynomial.eval₂_C]
       exact hs r r.2
     · simpa [ε] using hj'.symm
-  let hMeasureEq : MvPolynomial (Option ι) E := ∏ e ∈ S, (MvPolynomial.X none - ∑ a,
+  let prodPoly : MvPolynomial (Option ι) E := ∏ e ∈ S, (MvPolynomial.X none - ∑ a,
     MvPolynomial.X (some a) * MvPolynomial.C (⟨f (e a) τ₀, hWitness _⟩ : E))
-  have hDetermined2 : hMeasureEq = MvPolynomial.map ε H := by
+  have hMapEq : prodPoly = MvPolynomial.map ε H := by
     apply MvPolynomial.map_injective E.subtype Subtype.val_injective
     rw [MvPolynomial.map_map, hε, ← hH τ₀]
-    simp [hMeasureEq, map_prod, MvPolynomial.map_X, MvPolynomial.map_C]
-  have hMainBound : ∏ e ∈ S, (MvPolynomial.X none - ∑ a, MvPolynomial.X (some a) *
+    simp [prodPoly, map_prod, MvPolynomial.map_X, MvPolynomial.map_C]
+  have hProdEq : ∏ e ∈ S, (MvPolynomial.X none - ∑ a, MvPolynomial.X (some a) *
       MvPolynomial.C (s ⟨f (e a) τ₀, hWitness _⟩)) = ∏ e ∈ S, (MvPolynomial.X none - ∑ a,
       MvPolynomial.X (some a) * MvPolynomial.C (f (l (e a)) τ')) := by
-    rw [hrel, MvPolynomial.map_map, ← hEpsProductBound, ← MvPolynomial.map_map, ← hDetermined2]
-    simp [hMeasureEq, map_prod, MvPolynomial.map_X, MvPolynomial.map_C]
+    rw [hrel, MvPolynomial.map_map, ← hCompEq, ← MvPolynomial.map_map, ← hMapEq]
+    simp [prodPoly, map_prod, MvPolynomial.map_X, MvPolynomial.map_C]
   let w : Option ι → MvPolynomial ι ℂ := fun o =>
     o.elim (∑ a, MvPolynomial.X a * MvPolynomial.C (f (l a) τ')) MvPolynomial.X
-  have hz := congrArg (MvPolynomial.aeval w) hMainBound
+  have hz := congrArg (MvPolynomial.aeval w) hProdEq
   have hR : MvPolynomial.aeval w (∏ e ∈ S, (MvPolynomial.X none - ∑ a,
       MvPolynomial.X (some a) * MvPolynomial.C (f (l (e a)) τ'))) = 0 := by
     rw [map_prod]
     refine Finset.prod_eq_zero hS ?_
     simp [w]
   rw [hR, map_prod, Finset.prod_eq_zero_iff] at hz
-  obtain ⟨e, he, hzE⟩ := hz
+  obtain ⟨e, he, heSpec2⟩ := hz
   refine ⟨e, he, fun a => ?_⟩
   have : f (l a) τ' - s ⟨f (e a) τ₀, hWitness _⟩ = 0 := by
-    simpa [w] using congrArg (MvPolynomial.eval fun b => if b = a then (1 : ℂ) else 0) hzE
+    simpa [w] using congrArg (MvPolynomial.eval fun b => if b = a then (1 : ℂ) else 0) heSpec2
   exact (sub_eq_zero.1 this).symm
 
-theorem exists_sl2_matching_conjugate_values (hTranslate2 : orbitPolynomialIntegral) (hJEstimate5 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
+theorem exists_sl2_matching_conjugate_values (hAlgebraicity2 : orbitPolynomialIntegral) (hPolyInput4 : jIntegralExpansion) {p : ℕ} [Fact (1 < p)]
     {ι : Type} [Finite ι] [MulAction SL(2, ℤ) ι] (f : ι → ℍ → ℂ) (β : ι → ℕ → cyclotomicIntegers p)
     (M : ℕ) (hf : ∀ a, HasShiftedQExpansion p M (f a) fun k => (β a k : ℂ))
     (hinv : ∀ (g : SL(2, ℤ)) a τ, f (g • a) (g • τ) = f a τ)
@@ -256,12 +256,12 @@ theorem exists_sl2_matching_conjugate_values (hTranslate2 : orbitPolynomialInteg
     ∃ g : SL(2, ℤ), ∀ a, s ⟨f (g • a) τ₀, hWitness _⟩ = f (l a) τ' := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
-  obtain ⟨H, hH⟩ := hTranslate2 (cyclotomicIntegers p) ι p M f (level_bounds_of_one_lt p).pos
+  obtain ⟨H, hH⟩ := hAlgebraicity2 (cyclotomicIntegers p) ι p M f (level_bounds_of_one_lt p).pos
     (fun a => ⟨fun k => (β a k : ℂ), fun k => (β a k).2, hf a⟩) hinv
-  obtain ⟨e, he, heProp⟩ := exists_perm_matching_conjugate_values hJEstimate5 f β M hf σ l hl E hE s hs τ₀ τ' hWitness hj hj' _
+  obtain ⟨e, he, heSpec⟩ := exists_perm_matching_conjugate_values hPolyInput4 f β M hf σ l hl E hE s hs τ₀ τ' hWitness hj hj' _
     (Finset.mem_filter.2 ⟨Finset.mem_univ _, 1, fun a => by simp⟩) H hH
   obtain ⟨g, hg⟩ := (Finset.mem_filter.1 he).2
   refine ⟨g, fun a => ?_⟩
-  rw [← heProp a, hg a]
+  rw [← heSpec a, hg a]
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

@@ -127,7 +127,7 @@ def HeightBoundFromAuxiliary : Prop := WittSolutionBound explicitHeightThreshold
   ∀ a N d, WeightedParameterHeightBound a N d (residueRatio a N d) (shift a N d)
 end Field
 
-section CutParameters
+section ExplicitBounds3
 def BlockSizeAndCardBounds : Prop := ∀ a N d : ℕ, 1 ≤ a → 2 ≤ N → 1 ≤ d → complexityBlockSize a N d ≤ (15 * a * N * d) ^ 36 ∧
   48 * d + 56 ≤ PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) ∧ 2 * PositivelyHomogeneous.hSecondCoord (complexityBlockSize a N d) + 2 ≤ (15 * a * N * d) ^ 288
 def ComparisonDegreeBound : Prop := ∀ b R : ℕ, 52 ≤ b → (2 * b) ^ (7 * b) ≤ R → comparisonDegree b 2 R ≤ R ^ (602 * b ^ 2)
@@ -136,7 +136,7 @@ def HeightThresholdBound : Prop := ∀ a N d : ℕ, 1 ≤ a → 2 ≤ N → 1 �
 def ExplicitHeightConstantsBound : Prop := ∀ a N d : ℕ, 1 ≤ a → 2 ≤ N → 1 ≤ d →
   residueRatio a N d ≤ (15 * a * N * d) ^ (10 ^ 13 * d ^ 3) ∧ shift a N d ≤ (15 * a * N * d) ^ (10 ^ 38 * d ^ 3)
 def ConstantBoundsAssembly : Prop := BlockSizeAndCardBounds → ComparisonDegreeBound → CombinedParameterNumericBound → HeightThresholdBound → ExplicitHeightConstantsBound
-end CutParameters
+end ExplicitBounds3
 
 def ExplicitCurveHeightFromBounds : Prop :=
   (∀ a N d, WeightedParameterHeightBound a N d (residueRatio a N d) (shift a N d)) → ExplicitHeightConstantsBound → ExplicitCurveHeightBound

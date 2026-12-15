@@ -27,10 +27,10 @@ private lemma modulus_layer_sum_shift {n : ℕ} (e z : Fin n → ℂ) {R : ℝ} 
   unfold modulusLayerSum
   rw [← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
-  have hPowBound8 : (R : ℂ) ^ p * (z s / (R : ℂ)) ^ p = z s ^ p := by
+  have hPowCancel : (R : ℂ) ^ p * (z s / (R : ℂ)) ^ p = z s ^ p := by
     rw [← mul_pow, mul_div_cancel₀ _ hR']
   calc e s * z s ^ (m₁ + p) = e s * z s ^ m₁ * ((R : ℂ) ^ p * (z s / (R : ℂ)) ^ p) := by
-        rw [hPowBound8, pow_add]; ring
+        rw [hPowCancel, pow_add]; ring
     _ = (R : ℂ) ^ p * (e s * z s ^ m₁ + e s * z s ^ m₁ * ((z s / (R : ℂ)) ^ p - 1)) := by ring
 
 theorem dominant_layer_nonvanishing : DominantSumInfinitelyNegReduction := by
@@ -40,12 +40,12 @@ theorem dominant_layer_nonvanishing : DominantSumInfinitelyNegReduction := by
   set C : ℝ := ∑ s ∈ F, ‖e s * z s ^ m₁‖ with hC
   have hCNonneg : 0 ≤ C := Finset.sum_nonneg fun _ _ => norm_nonneg _
   set η : ℝ := -V.re / (C + 1)
-  have hEta : 0 < η := div_pos (by linarith) (by linarith)
-  have hEtaComponent : η * (C + 1) = -V.re := div_mul_cancel₀ _ (by linarith)
-  obtain ⟨p, hMp, -, hp⟩ := hTR n _ (normalized_on_unit_torus z hR) η hEta M
+  have hEtaPos : 0 < η := div_pos (by linarith) (by linarith)
+  have hEtaMul : η * (C + 1) = -V.re := div_mul_cancel₀ _ (by linarith)
+  obtain ⟨p, hMp, -, hp⟩ := hTR n _ (normalized_on_unit_torus z hR) η hEtaPos M
   refine ⟨m₁ + p, le_add_left hMp, ?_⟩
   set W := ∑ s ∈ F, e s * z s ^ m₁ * ((z s / (R : ℂ)) ^ p - 1) with hW
-  have hPowerEstimate : ‖W‖ ≤ C * η := by
+  have hWNormLe : ‖W‖ ≤ C * η := by
     calc ‖W‖ ≤ ∑ s ∈ F, ‖e s * z s ^ m₁ * ((z s / (R : ℂ)) ^ p - 1)‖ := norm_sum_le _ _
       _ ≤ ∑ s ∈ F, ‖e s * z s ^ m₁‖ * η := by
           refine Finset.sum_le_sum fun s hs => ?_
@@ -56,7 +56,7 @@ theorem dominant_layer_nonvanishing : DominantSumInfinitelyNegReduction := by
           exact mul_le_mul_of_nonneg_left hps.le (norm_nonneg _)
       _ = C * η := by rw [hC, Finset.sum_mul]
   have hsum : (V + W).re < 0 := by
-    have hTailBound : W.re ≤ ‖W‖ := Complex.re_le_norm W
+    have hReLeNorm : W.re ≤ ‖W‖ := Complex.re_le_norm W
     rw [Complex.add_re]
     nlinarith
   rw [modulus_layer_sum_shift e z hR.ne' m₁ p, ← hV, ← hW]

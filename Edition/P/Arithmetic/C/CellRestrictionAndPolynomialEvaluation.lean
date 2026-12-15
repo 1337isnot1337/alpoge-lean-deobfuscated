@@ -44,8 +44,8 @@ end CellRestrictionReduction
 
 open CellRestrictionReduction in
 theorem cell_restriction_reduction : CellRestrictionReduction := by
-  intro hResult2 G V hG hV g r s Z _ ρ z B T hcard hρ hB hsize hRestrict2 hframe hReduction
-  choose! v hWitness using hRestrict2
+  intro hResult G V hG hV g r s Z _ ρ z B T hcard hρ hB hsize hRestrict hframe hReduction
+  choose! v hWitness using hRestrict
   let T' : Set ((Fin r ⊕ Fin s → ℚ) × (Fin r → Fin r ⊕ Fin s → ℚ)) :=
     (fun x => ((fun l => (x l : ℚ)), v x)) '' (T : Set (Fin r ⊕ Fin s → ℤ))
   have hnd : ¬ ArithmeticResults.RelativeHeightBounds.HasDenseRange (G g) T' := by
@@ -54,7 +54,7 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
       (by rintro _ ⟨x, hx, rfl⟩; exact hWitness x hx) hD
     obtain ⟨x, hx, rfl⟩ := hpT
     obtain ⟨I, b, hI, hb, hlt⟩ := hframe x hx (v x) (hWitness x hx)
-    have hle := ((hResult2 Z (Fin r) (Fin s) z (fun l => (x l : ℚ)) (v x) _).1 hp) I b hI hb
+    have hle := ((hResult Z (Fin r) (Fin s) z (fun l => (x l : ℚ)) (v x) _).1 hp) I b hI hb
     have hsum : ∑ l, logHeight₁ ((x l : ℤ) : ℚ) ≤ ((r + s : ℕ) : ℝ) * Real.log B := by
       calc _ ≤ ∑ _l : Fin r ⊕ Fin s, Real.log B :=
             Finset.sum_le_sum fun l _ => log_height_int_cast_le_log3 hB (hsize x hx l)
@@ -67,7 +67,7 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
       unfold cellHeightThreshold
       gcongr
     exact absurd (hle.trans hE) (not_le.2 hlt)
-  obtain ⟨H, hHNonneg, hHDegree, hHT⟩ : ∃ H : MvPolynomial (Fin r) ℚ, H ≠ 0 ∧ H.totalDegree ≤ G g ∧
+  obtain ⟨H, hHNe, hHDeg, hHT⟩ : ∃ H : MvPolynomial (Fin r) ℚ, H ≠ 0 ∧ H.totalDegree ≤ G g ∧
       ∀ x ∈ T, eval (fun a => (x (.inl a) : ℚ)) H = 0 := by
     by_contra hNonzero
     refine hnd fun H h0 hd => ?_
@@ -75,7 +75,7 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
     refine hNonzero ⟨H, h0, hd, fun x hx => ?_⟩
     by_contra hx0
     exact imported_bound_spec ⟨((fun l => (x l : ℚ)), v x), ⟨x, hx, rfl⟩, hx0⟩
-  obtain ⟨hK, hno⟩ := hReduction H hHNonneg hHDegree
+  obtain ⟨hK, hno⟩ := hReduction H hHNe hHDeg
   let e : (Fin r ⊕ Fin s → ℤ) → (Fin (r + s) → ℤ) := fun x m => x (finSumFinEquiv.symm m)
   have he : Function.Injective e := by
     intro x y h
@@ -85,16 +85,15 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
     have := hcard
     simp only [Fintype.card_sum, Fintype.card_fin] at this
     omega
-  have hdeg : ∀ F ∈ restrictedCellEquations ρ z H, F.totalDegree ≤ G g + g := by
+  have hDegLe : ∀ F ∈ restrictedCellEquations ρ z H, F.totalDegree ≤ G g + g := by
     intro F hF
     rcases hF with rfl | ⟨i, rfl⟩
-    · exact (totalDegree_rename_le _ _).trans (hHDegree.trans (Nat.le_add_right _ _))
+    · exact (totalDegree_rename_le _ _).trans (hHDeg.trans (Nat.le_add_right _ _))
     · refine (totalDegree_rename_le _ _).trans ((total_degree_aeval_le_of_degree_le_one13 _ ?_ _).trans
         ((hρ i).1.trans (Nat.le_add_left _ _)))
       rintro (j | l) <;> simp [totalDegree_C, totalDegree_X]
-  have hPeriod : ∀ y ∈ T.image e, (∀ i, |(y i : ℝ)| ≤ B) ∧
-      (∀ F ∈ restrictedCellEquations ρ z H, aeval (fun i => (y i : ℚ)) F = 0) ∧
-          ¬ LiesOnPolynomialCurve (restrictedCellEquations ρ z H) y := by
+  have hImageProp : ∀ y ∈ T.image e, (∀ i, |(y i : ℝ)| ≤ B) ∧
+      (∀ F ∈ restrictedCellEquations ρ z H, aeval (fun i => (y i : ℚ)) F = 0) ∧ ¬ LiesOnPolynomialCurve (restrictedCellEquations ρ z H) y := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
     refine ⟨fun m => hsize x hx _, fun F hF => ?_, hno x hx (hHT x hx)⟩
@@ -107,7 +106,7 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
         simp [e]
       rw [hcomp]
       exact (hWitness x hx).1 i
-  have key := hV (G g + g) (r + s) hrs B hB (restrictedCellEquations ρ z H) (T.image e) hdeg hK hPeriod
+  have key := hV (G g + g) (r + s) hrs B hB (restrictedCellEquations ρ z H) (T.image e) hDegLe hK hImageProp
   rw [Finset.card_image_of_injective _ he] at key
   have hcast : ((G g + g : ℕ) : ℝ) + 1 = (G g : ℝ) + g + 1 := by push_cast; ring
   rwa [hcast] at key

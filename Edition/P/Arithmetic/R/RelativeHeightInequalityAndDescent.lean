@@ -126,11 +126,11 @@ open ArithmeticCore.One (LeadingMinorPivotBounds)
 theorem assemble_torsion_evaluation (hz : SmallTangentOfZeroCodimension) (hh : LargeCoordinateOfNoSmallTangent)
     (hb : ParameterBoundStatement) (hfc : NonsingularColumnChoicesExist) (hn : TorsionCutParameterBound) (hfi : TorsionScaleAdmissibility)
     (hu : TorsionNonvanishingCondition) (he : TorsionCoordinateHeightBound) (hrel : TorsionChartEquationsVanish) (hinf : InfinitePlaceChartBound)
-    (hfin : FinitePlaceChartBound) (toHeightOne : IndexedBetaLogSumLowerBound) (hg : DiagonalLogSumLowerBound) (hm : SectionMassInequality)
-    (hx : FiniteScaleLogSumBound) (productConfig : UnindexedBetaLogSumLowerBound) (heO : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := by
+    (hfin : FinitePlaceChartBound) (hAux84 : IndexedBetaLogSumLowerBound) (hg : DiagonalLogSumLowerBound) (hm : SectionMassInequality)
+    (hx : FiniteScaleLogSumBound) (productConfig : UnindexedBetaLogSumLowerBound) (hCoordLogLower : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := by
   intro hF hB hBD hQ hP hD hC F _ _ K k s r D W T θ y g 𝓛 c x V A J u integerShift κ₁ S ν L hk hs hK hLast
-    hKBound22 hKW hθ hT hNatDeg2 hL hHeightBound53 hIndexJ hxJ hPhiInput hxSpec12 hCardLeTwo2 hBelowFind hLProdLower
-  obtain ⟨hSGood, hsg, hSBound⟩ := hb F K k s r W T y g 𝓛.γ c J hk hs hK hKBound22 hKW hT hNatDeg2 hIndexJ
+    hKBound22 hKW hθ hT hTorus3 hL hHeightBound53 hIndexJ hxJ hPhiInput hxSpec12 hCardLeTwo2 hBelowFind hLProdLower
+  obtain ⟨hSGood, hsg, hSBound⟩ := hb F K k s r W T y g 𝓛.γ c J hk hs hK hKBound22 hKW hT hTorus3 hIndexJ
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · exact absurd (hz F s x V (J / k) hs (div_nonneg hSBound (Nat.cast_nonneg _)) hHeightBound53.ne_zero hHeightBound53.dual)
       hPhiInput
@@ -146,7 +146,7 @@ theorem assemble_torsion_evaluation (hz : SmallTangentOfZeroCodimension) (hh : L
     fun κ' τ' => if h : κ'.IsAdmissible12 W then (hsurj κ' h τ').choose else Classical.choice hPhiNonempty
   let ch : StageChoices s r φ := ⟨π, l₁, κ, τ, cls⟩
   have hp : PairedTorsionHypotheses d k θ g 𝓛 c V A S :=
-    ⟨hk, hs, hr, hK, hLast, hKBound22, hKW, hθ, hT, hNatDeg2, hL, hHeightBound53, hIndexJ, hxJ, hPhiInput, hxSpec12, hCardLeTwo2, hBelowFind, hLProdLower,
+    ⟨hk, hs, hr, hK, hLast, hKBound22, hKW, hθ, hT, hTorus3, hL, hHeightBound53, hIndexJ, hxJ, hPhiInput, hxSpec12, hCardLeTwo2, hBelowFind, hLProdLower,
       rfl⟩
   have hc : AdmissibleChartChoices d g ch := by
     refine ⟨hClsSpec, fun κ' h τ' => ?_, hπ, hl₁⟩
@@ -166,8 +166,8 @@ theorem assemble_torsion_evaluation (hz : SmallTangentOfZeroCodimension) (hh : L
       hinf hP hD F s r φ d k θ g 𝓛 c V A S ch hp hc e,
       hfin hP hD F s r φ d k θ g 𝓛 c V A S ch hp hc e, fun j hj => ?_⟩⟩
   cases j with
-  | none => exact productConfig heO F s r φ d k θ g 𝓛 c V A S ch hp hc e
-  | some j' => exact toHeightOne hP hD hg hm hx F s r φ d k θ g 𝓛 c V A S ch hp hc e j' (hj j' rfl)
+  | none => exact productConfig hCoordLogLower F s r φ d k θ g 𝓛 c V A S ch hp hc e
+  | some j' => exact hAux84 hP hD hg hm hx F s r φ d k θ g 𝓛 c V A S ch hp hc e j' (hj j' rfl)
 
 end ArithmeticCore.FixedDegree2
 
@@ -197,10 +197,10 @@ theorem assemble_torsion_with_growth (hz : SmallTangentOfZeroCodimension) (hh : 
     (hb : ParameterBoundStatement) (hfc : NonsingularColumnChoicesExist) (hn : TorsionCutParameterBound) (hfi : TorsionScaleAdmissibility)
     (hu : TorsionNonvanishingCondition) (he : TorsionCoordinateHeightBound) (hrel : TorsionChartEquationsVanish) (hinf : InfinitePlaceChartBoundFromGrowth)
     (hfin : FinitePlaceChartBound)
-    (toHeightOne : IndexedBetaLogSumBoundFromGrowth) (hg : DiagonalLogSumBoundFromGrowth) (hm : SectionMassInequalityFromGrowth) (hx : FiniteScaleLogSumBound)
-    (productConfig : UnindexedBetaLogSumLowerBound) (heO : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := fun hF =>
+    (hAux84 : IndexedBetaLogSumBoundFromGrowth) (hg : DiagonalLogSumBoundFromGrowth) (hm : SectionMassInequalityFromGrowth) (hx : FiniteScaleLogSumBound)
+    (productConfig : UnindexedBetaLogSumLowerBound) (hCoordLogLower : CoordinatePowerLocalLogLowerBound) : StageConstructionFromScaling := fun hF =>
   assemble_torsion_evaluation hz hh hb hfc hn hfi hu he hrel
-    (hinf hF) hfin (toHeightOne hF) (hg hF) (hm hF) hx productConfig heO hF
+    (hinf hF) hfin (hAux84 hF) (hg hF) (hm hF) hx productConfig hCoordLogLower hF
 
 end ArithmeticCore.FixedDegree2
 
@@ -274,8 +274,8 @@ def ExtensionReductionStatement : Prop := ∀ (k F : Type) [Field k] [NumberFiel
   ht x₀ / (n + 2) ≤ symmetricTowerExcess x₀ →
   (2 ^ 2 ^ recursiveHeightThreshold d n L : ℕ) * (parameterHeight c + logDegreeDiscScale (2 ^ recursiveHeightThreshold d n L) k) ≤
     ht x₀ →
-  ∃ (extendedSystem : RationalPolynomialData (Fin d) 0) (c' : extendedSystem.γ → k), extendedSystem.s = s ∧ extendedSystem.Size2 (2 ^ 2 ^ (L + descentLevelIncrement d)) ∧
-    isRegularAtPoint extendedSystem c' (lmulCharpolyCoeffs k d x₀) ∧ parameterHeight c' ≤ ((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) *
+  ∃ (subSystem2 : RationalPolynomialData (Fin d) 0) (c' : subSystem2.γ → k), subSystem2.s = s ∧ subSystem2.Size2 (2 ^ 2 ^ (L + descentLevelIncrement d)) ∧
+    isRegularAtPoint subSystem2 c' (lmulCharpolyCoeffs k d x₀) ∧ parameterHeight c' ≤ ((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) *
       parameterHeight c
 
 def TangentSystemDescentContradiction : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F] [NumberField F]

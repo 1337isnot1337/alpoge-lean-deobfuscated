@@ -14,7 +14,7 @@ open StatementData
 
 theorem smooth_sum_bound_of_natural_abc : SmoothSumBoundOfNaturalAbc := by
   intro hprim ε K _ hK a b y ha hb hab hy
-  have hMemRadical : (abcRadical (a * b * (a + b)) : ℝ) ≤ (4 : ℝ) ^ y := by
+  have hRadLe : (abcRadical (a * b * (a + b)) : ℝ) ≤ (4 : ℝ) ^ y := by
     exact_mod_cast hprim _ y (by positivity) hy
   have hc := hK a b (a + b) ha hb hab rfl
   have hK0 : 0 ≤ K := by

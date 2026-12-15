@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyReductions
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy
-open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open ArithmeticCore.IntegralPointCounting2 ArithmeticCore.IntegralPointCounting2.MainBound
 
 namespace SphereSetEnergyBound
 
@@ -44,12 +44,12 @@ private lemma sum_conv_sq_le_quadruple_energy (S : Finset (Fin 4 → ℤ)) (a : 
       ∑ x₁ ∈ S, ∑ x₂ ∈ S, ∑ x₃ ∈ S, ∑ x₄ ∈ S,
         if x₁ + x₂ = x₃ + x₄ then ‖a x₁‖ * ‖a x₂‖ * ‖a x₃‖ * ‖a x₄‖ else 0 := by
   set b : (Fin 4 → ℤ) × (Fin 4 → ℤ) → ℝ := fun p => ‖a p.1‖ * ‖a p.2‖ with hb
-  have hStep17 : ∀ y, ‖∑ p ∈ (S ×ˢ S).filter (fun p => p.1 + p.2 = y), a p.1 * a p.2‖ ^ 2 ≤
+  have hConvolutionNormBound : ∀ y, ‖∑ p ∈ (S ×ˢ S).filter (fun p => p.1 + p.2 = y), a p.1 * a p.2‖ ^ 2 ≤
       (∑ p ∈ (S ×ˢ S).filter (fun p => p.1 + p.2 = y), b p) ^ 2 := fun y => by
     gcongr
     refine (norm_sum_le _ _).trans (le_of_eq ?_)
     simp [hb]
-  refine (Finset.sum_le_sum fun y _ => hStep17 y).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum fun y _ => hConvolutionNormBound y).trans (le_of_eq ?_)
   have hsq : ∀ y, (∑ p ∈ (S ×ˢ S).filter (fun p => p.1 + p.2 = y), b p) ^ 2 =
       ∑ p ∈ (S ×ˢ S).filter (fun p => p.1 + p.2 = y),
         b p * ∑ q ∈ S ×ˢ S, if p.1 + p.2 = q.1 + q.2 then b q else 0 := fun y => by
@@ -77,14 +77,14 @@ theorem sphere_set_energy_bound_holds : SphereSetEnergyBound := by
   intro K hK n m hm S a hS
   classical
   set ε : ℝ := 1 / ((n : ℝ) + 1) with hε
-  have hEpsPos : 0 < ε := by positivity
+  have hEpsilonPos : 0 < ε := by positivity
   have hsub : S ⊆ spherePoints 4 m := fun x hx => mem_sphere_of_dot_self_eq (hS x hx)
   set a' : (Fin 4 → ℤ) → ℂ := fun x => if x ∈ S then a x else 0 with ha'
-  have hMass : sphereL2NormSq 4 m a' = ∑ x ∈ S, ‖a x‖ ^ 2 := by
+  have hNormSumEq : sphereL2NormSq 4 m a' = ∑ x ∈ S, ‖a x‖ ^ 2 := by
     unfold sphereL2NormSq
     rw [← Finset.sum_subset hsub fun x _ hx => by simp [ha', hx]]
     exact Finset.sum_congr rfl fun x hx => by simp [ha', hx]
-  have hSumEq20 : ∑ x₁ ∈ S, ∑ x₂ ∈ S, ∑ x₃ ∈ S, ∑ x₄ ∈ S,
+  have hQuadrupleSum : ∑ x₁ ∈ S, ∑ x₂ ∈ S, ∑ x₃ ∈ S, ∑ x₄ ∈ S,
       (if x₁ + x₂ = x₃ + x₄ then ‖a x₁‖ * ‖a x₂‖ * ‖a x₃‖ * ‖a x₄‖ else 0) ≤ sphereAdditiveEnergy 4 m a' := by
     unfold sphereAdditiveEnergy quadrupleSum
     refine le_trans (le_of_eq ?_) (quadruple_sum_mono_subset hsub _ fun x₁ x₂ x₃ x₄ => ?_)
@@ -92,16 +92,16 @@ theorem sphere_set_energy_bound_holds : SphereSetEnergyBound := by
         Finset.sum_congr rfl fun x₃ h₃ => Finset.sum_congr rfl fun x₄ h₄ => ?_
       split_ifs <;> simp [ha', h₁, h₂, h₃, h₄]
     · split_ifs <;> positivity
-  have hbound := hK ε hEpsPos m a' (by exact_mod_cast hm)
-  rw [hMass] at hbound
+  have hbound := hK ε hEpsilonPos m a' (by exact_mod_cast hm)
+  rw [hNormSumEq] at hbound
   have hceil : K ε ≤ (⌈K ε⌉₊ : ℝ) := Nat.le_ceil _
-  have hRest : 0 ≤ (m : ℝ) ^ ε * (∑ x ∈ S, ‖a x‖ ^ 2) ^ 2 := by positivity
+  have hScaledNormNonneg : 0 ≤ (m : ℝ) ^ ε * (∑ x ∈ S, ‖a x‖ ^ 2) ^ 2 := by positivity
   show _ ≤ (⌈K ε⌉₊ : ℝ) * (m : ℝ) ^ ε * (∑ x ∈ S, ‖a x‖ ^ 2) ^ 2
   calc _ ≤ _ := sum_conv_sq_le_quadruple_energy S a
-    _ ≤ sphereAdditiveEnergy 4 m a' := hSumEq20
+    _ ≤ sphereAdditiveEnergy 4 m a' := hQuadrupleSum
     _ ≤ K ε * (m : ℝ) ^ ε * (∑ x ∈ S, ‖a x‖ ^ 2) ^ 2 := hbound
     _ ≤ (⌈K ε⌉₊ : ℝ) * (m : ℝ) ^ ε * (∑ x ∈ S, ‖a x‖ ^ 2) ^ 2 := by
       rw [mul_assoc, mul_assoc]
-      exact mul_le_mul_of_nonneg_right hceil hRest
+      exact mul_le_mul_of_nonneg_right hceil hScaledNormNonneg
 
 end ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy

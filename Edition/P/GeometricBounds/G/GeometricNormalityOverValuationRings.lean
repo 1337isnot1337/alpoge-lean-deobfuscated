@@ -22,7 +22,7 @@ theorem geometric_normality_of_both_fibers (c : CellDecomposition) (ge : MainInp
   have key : ∀ (k : Type) [Field k] [PerfectField k] (σ : O →+* k) (ρ' : k →+* L), (∀ a, ρ' (σ a) = ρ a) →
       IsIntegrallyClosed (C.map σ).ring → IsIntegrallyClosed (C.map ρ).ring := fun k _ _ σ ρ' h hk => by
     obtain rfl : ρ'.comp σ = ρ := RingHom.ext h
-    exact (ge k g _ ((c.polynomial_action.hReduce O g C hC).2.2.2.2.2.1 k σ).1 hk L ρ').1 ⟨(), by simp⟩
+    exact (ge k g _ ((c.order_zero_constant_coeff.hReduce O g C hC).2.2.2.2.2.1 k σ).1 hk L ρ').1 ⟨(), by simp⟩
   refine iff_of_true ⟨(), by simp⟩ ?_
   by_cases h : RingHom.ker ρ = ⊥
   · have hi := (RingHom.injective_iff_ker_eq_bot ρ).2 h

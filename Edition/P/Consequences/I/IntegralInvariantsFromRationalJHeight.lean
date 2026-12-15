@@ -43,15 +43,15 @@ private lemma j_height_eq_log_max_of_coprime {W : WeierstrassCurve ℤ} (hΔ : W
     hden, Int.natAbs_pow]
 
 theorem integral_bounds_of_j_height_bound : IntegralBoundsFromExceptionalHeight := by
-  intro hSemiconj B hB W p hΔ hcop hp hComboSwap13 hUpper
-  have hDeltaRatNeZero : (W.baseChange ℚ).Δ ≠ 0 := by simpa [baseChange, map_Δ] using hΔ
-  have hHeight := hB ℚ (W.baseChange ℚ) p hDeltaRatNeZero hp hComboSwap13 hUpper
-  rw [hSemiconj W hΔ hcop, finrank_self, discr_rat, j_height_eq_log_max_of_coprime hΔ hcop] at hHeight
-  simp only [mul_zero, zero_add, Int.cast_one, abs_one, log_one, add_zero, mul_one] at hHeight
+  intro hSemiconj B hB W p hΔ hcop hp hComboSwap hUpper
+  have hDeltaQNeZero : (W.baseChange ℚ).Δ ≠ 0 := by simpa [baseChange, map_Δ] using hΔ
+  have hBaseChange := hB ℚ (W.baseChange ℚ) p hDeltaQNeZero hp hComboSwap hUpper
+  rw [hSemiconj W hΔ hcop, finrank_self, discr_rat, j_height_eq_log_max_of_coprime hΔ hcop] at hBaseChange
+  simp only [mul_zero, zero_add, Int.cast_one, abs_one, log_one, add_zero, mul_one] at hBaseChange
   set M := max (W.c₄.natAbs ^ 3) W.Δ.natAbs
   have hM : 0 < (M : ℝ) := by exact_mod_cast (Int.natAbs_pos.mpr hΔ).trans_le (le_max_right _ _)
   have hle : (M : ℝ) ≤ 3 ^ B 1 := by
-    calc (M : ℝ) ≤ exp (B 1) := (log_le_iff_le_exp hM).mp hHeight
+    calc (M : ℝ) ≤ exp (B 1) := (log_le_iff_le_exp hM).mp hBaseChange
       _ = exp 1 ^ B 1 := by rw [← exp_nat_mul, mul_one]
       _ ≤ 3 ^ B 1 := by gcongr; exact exp_one_lt_three.le
   have hle' : M ≤ 3 ^ B 1 := by exact_mod_cast hle

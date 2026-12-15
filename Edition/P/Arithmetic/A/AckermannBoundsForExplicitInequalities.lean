@@ -86,12 +86,12 @@ theorem graded_map_le_of_low_weight (hx : 4 ≤ x) (k : ℕ) : ∀ j e H n, Le 0
   | zero => exact fun j e H n he hH hn => have s := (le_bounds_of_descent hx he hH hn).2; ⟨s.1, s.2.1⟩
   | succ k ih =>
     intro j e H n he hH hn
-    obtain ⟨⟨s1, s2, hSumEstimate3⟩, hFrame6, hFrame7, -⟩ := le_bounds_of_descent hx he hH hn
-    have hFrame8 : Le 0 (j + 30) x (descentHeightBound e H) := ⟨(Nat.le_add_right _ _).trans s2.le⟩
-    obtain ⟨t1, t2⟩ := ih _ _ _ _ s1 hFrame8 hSumEstimate3
-    refine ⟨(hFrame6.mono (by omega)).max (t1.mono (by omega)), (hFrame7.mono (by omega)).max ?_⟩
-    exact ((t2.add ((le_bounds_of_descent hx s1 hFrame8 hSumEstimate3).2.2.2.1.mono (by omega))).add
-      ((le_bounds_of_descent hx s1 s2 hSumEstimate3).2.2.2.2.mono (by omega))).mono (by omega)
+    obtain ⟨⟨s1, s2, hThreeIterates⟩, hCurveVanish, hAckFiveScale, -⟩ := le_bounds_of_descent hx he hH hn
+    have hLeZero : Le 0 (j + 30) x (descentHeightBound e H) := ⟨(Nat.le_add_right _ _).trans s2.le⟩
+    obtain ⟨t1, t2⟩ := ih _ _ _ _ s1 hLeZero hThreeIterates
+    refine ⟨(hCurveVanish.mono (by omega)).max (t1.mono (by omega)), (hAckFiveScale.mono (by omega)).max ?_⟩
+    exact ((t2.add ((le_bounds_of_descent hx s1 hLeZero hThreeIterates).2.2.2.1.mono (by omega))).add
+      ((le_bounds_of_descent hx s1 s2 hThreeIterates).2.2.2.2.mono (by omega))).mono (by omega)
 
 theorem le_final_bounds {G K : ℕ → ℕ} (hG : ∀ b, G b ≤ ack 12 b) (hK : ∀ n, K n ≤ ack 4 (10 + 2 ^ 15 * (n + 2)))
     (hx : 84 ≤ x) : Le 5 19 x (bound x ((x + 3) ^ 3) G (binaryRadicalConstant polynomialTransferDenominator polynomialTransferConstant K)) ∧
@@ -103,10 +103,10 @@ theorem le_final_bounds {G K : ℕ → ℕ} (hG : ∀ b, G b ≤ ack 12 b) (hK :
   have h3 : Le 5 6 x (G (auxDegreeBound3 n ^ 4)) := .of_le_ack (hG _) le_rfl (by bound_by_arithmetic_rules)
   have h4 : Le 5 7 x (coeffHeightBound2 n + 1) := by unfold coeffHeightBound2; bound_by_arithmetic_rules
   have h5 : Le 5 7 x (2 * quadraticDegreeBound n) := by bound_by_arithmetic_rules
-  have h6 : Le 5 4 x (6 * n ^ 2) := by bound_by_arithmetic_rules
+  have hLeSquare : Le 5 4 x (6 * n ^ 2) := by bound_by_arithmetic_rules
   have h7 : Le 5 16 x ((Finset.range (6 * n ^ 2 + 1)).sup fun d =>
       binaryRadicalConstant polynomialTransferDenominator polynomialTransferConstant K d (coeffHeightBound2 n) (2 * quadraticDegreeBound n)) := ⟨Finset.sup_le fun d hd => by
-    have hd : Le 5 4 x d := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 hd)).trans h6.le⟩
+    have hd : Le 5 4 x d := ⟨(Nat.lt_succ_iff.1 (Finset.mem_range.1 hd)).trans hLeSquare.le⟩
     have hy : Le 5 7 x ((ack (5 + 7))^[7] x) := ⟨le_rfl⟩
     obtain ⟨a, b⟩ := graded_map_le_of_low_weight (Le.base_proof (m := 5) (j := 7) (show 4 ≤ x by omega)).le d 0 _ _ _
       ⟨(hd.mono (by omega)).le⟩ ⟨h4.le⟩ ⟨h5.le⟩

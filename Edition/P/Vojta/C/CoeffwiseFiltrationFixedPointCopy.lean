@@ -9,7 +9,7 @@ import P.Vojta.W.WittHenselLiftAndHomogeneousClearing
 section
 
 noncomputable section
-namespace ArithmeticCore.V.WittConstruction
+namespace ArithmeticCore.V.Lifts3
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 section CommRingLemmas
@@ -391,4 +391,4 @@ theorem approx_fixed_point_exists : ApproxFixedPointExists := by
       exact_mod_cast h3
     · exact absurd h0 (mem_support_iff.mp hIndexJ)
 
-end ArithmeticCore.V.WittConstruction
+end ArithmeticCore.V.Lifts3

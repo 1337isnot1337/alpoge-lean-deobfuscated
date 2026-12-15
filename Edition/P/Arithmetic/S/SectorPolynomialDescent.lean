@@ -56,10 +56,9 @@ theorem eval_lift_polynomials_inverse (p : UnimodularSectorPiece) (k : ℕ) (y :
   · linear_combination y 1 * cast_det_mul_det_eq_one (R := ℝ) p
 
 theorem eq_zero_of_vanish_on_lifts (p : UnimodularSectorPiece) (k : ℕ) (D : MvPolynomial (Fin 2) ℝ)
-    (hD : ∀ x y : ℕ, eval ![((inverseShearedLatticePoint p k x y).1 : ℝ), ((inverseShearedLatticePoint p k x y).2 :
-        ℝ)] D = 0) : D = 0 := by
+    (hD : ∀ x y : ℕ, eval ![((inverseShearedLatticePoint p k x y).1 : ℝ), ((inverseShearedLatticePoint p k x y).2 : ℝ)] D = 0) : D = 0 := by
   set E := aeval (liftPolynomials p k) D with hE
-  have hENonneg : E = 0 := by
+  have hEEqZero : E = 0 := by
     set d := E.totalDegree
     refine eq_zero_of_eval_zero_at_prod_finset E
       ![(Finset.range (d + 1)).image (fun i : ℕ => (i : ℝ)),
@@ -85,58 +84,58 @@ theorem eq_zero_of_vanish_on_lifts (p : UnimodularSectorPiece) (k : ℕ) (D : Mv
       rw [hx', hE, eval_aeval_eq_eval_comp3, eval_lift_polynomials]
       exact hD i j
   refine MvPolynomial.funext fun y => ?_
-  rw [map_zero, ← eval_lift_polynomials_inverse p k y, ← eval_aeval_eq_eval_comp3, ← hE, hENonneg, map_zero]
+  rw [map_zero, ← eval_lift_polynomials_inverse p k y, ← eval_aeval_eq_eval_comp3, ← hE, hEEqZero, map_zero]
 
 end PolynomialDescent
 
 open PolynomialDescent in
 theorem sector_descent_of_inputs : AngularSectorDegreeReduction := by
-  intro hCut hPowLe8 s t f hst hf
-  have hS := hCut s t hst
+  intro hSetConstruction hPolynomialAux s t f hst hf
+  have hS := hSetConstruction s t hst
   set S : Set (ℚ × ℚ) := {z | ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t} with hS4
-  have hMemSIff : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ↔ ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t := by
+  have hIntPairMemIff : ∀ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ↔ ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t := by
     intro z
     simp only [hS4, Set.mem_ofPred_eq, Rat.cast_intCast]
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one ℚ (one_ne_zero : (1 : ℝ) ≠ 0)
   set F := projectCoefficients φ f with hFDef
-  have hVal2 : ∀ z : ℤ × ℤ, ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t →
+  have hIntPairCondition : ∀ z : ℤ × ℤ, ((z.1 : ℝ), (z.2 : ℝ)) ∈ sourceSector s t →
       (val F z : ℝ) = eval ![(z.1 : ℝ), (z.2 : ℝ)] f := by
     intro z hz
     obtain ⟨n, hn⟩ := hf.mapsTo hz
     simp only at hn
     rw [val, ev, hFDef, eval_project_coefficients, cast_int_pair_through_rat, ← hn, ← nsmul_one, map_nsmul, hφ, nsmul_one,
       nsmul_eq_mul, mul_one, Rat.cast_natCast]
-  obtain ⟨P, hNonzero, hPIn⟩ := id hS
-  obtain ⟨p, hpP⟩ := List.exists_mem_of_ne_nil P hNonzero
+  obtain ⟨P, hPNeNil, hPSpec⟩ := id hS
+  obtain ⟨p, hpP⟩ := List.exists_mem_of_ne_nil P hPNeNil
   obtain ⟨k, hk⟩ := exists_nat_ge (1 / p.α)
-  have hAlphaSpec5 : 1 ≤ (k : ℝ) * p.α := (div_le_iff₀ p.pos).1 hk
-  have hFSpec : f = map (algebraMap ℚ ℝ) F := by
+  have hOneLeKMulAlpha : 1 ≤ (k : ℝ) * p.α := (div_le_iff₀ p.pos).1 hk
+  have hFEqMap : f = map (algebraMap ℚ ℝ) F := by
     rw [← sub_eq_zero]
     refine eq_zero_of_vanish_on_lifts p k _ fun x y => ?_
-    have hz := (hMemSIff _).1 ((hPIn _).2 ⟨p, hpP, transformed_grid_mem_piece hAlphaSpec5 x y⟩)
+    have hz := (hIntPairMemIff _).1 ((hPSpec _).2 ⟨p, hpP, transformed_grid_mem_piece hOneLeKMulAlpha x y⟩)
     have hm := eval_map_rat_to_real2 F ![((inverseShearedLatticePoint p k x y).1 : ℚ), ((inverseShearedLatticePoint p k x y).2 : ℚ)]
     rw [cast_int_pair_through_rat] at hm
-    rw [map_sub, hm, ← hVal2 _ hz, val, ev, sub_self]
-  have hStructure2 : PacksLatticeSet F S := by
+    rw [map_sub, hm, ← hIntPairCondition _ hz, val, ev, sub_self]
+  have hFOnS : PacksLatticeSet F S := by
     refine ⟨fun z hz => ?_, fun z hz w hw hzw => ?_, ?_⟩
-    · obtain ⟨n, hn⟩ := hf.mapsTo ((hMemSIff z).1 hz)
+    · obtain ⟨n, hn⟩ := hf.mapsTo ((hIntPairMemIff z).1 hz)
       refine ⟨n, ?_⟩
-      have h := hVal2 z ((hMemSIff z).1 hz)
+      have h := hIntPairCondition z ((hIntPairMemIff z).1 hz)
       simp only at hn
       rw [← hn] at h
       exact_mod_cast h.symm
     · have h : eval ![(z.1 : ℝ), (z.2 : ℝ)] f = eval ![(w.1 : ℝ), (w.2 : ℝ)] f := by
-        rw [← hVal2 z ((hMemSIff z).1 hz), ← hVal2 w ((hMemSIff w).1 hw), hzw]
-      exact hf.injOn ((hMemSIff z).1 hz) ((hMemSIff w).1 hw) h
+        rw [← hIntPairCondition z ((hIntPairMemIff z).1 hz), ← hIntPairCondition w ((hIntPairMemIff w).1 hw), hzw]
+      exact hf.injOn ((hIntPairMemIff z).1 hz) ((hIntPairMemIff w).1 hw) h
     · rintro y ⟨n, rfl⟩
       obtain ⟨z, hz, hn⟩ := hf.surjOn (Set.mem_range_self n)
-      refine ⟨z, (hMemSIff z).2 hz, ?_⟩
-      have h := hVal2 z hz
+      refine ⟨z, (hIntPairMemIff z).2 hz, ?_⟩
+      have h := hIntPairCondition z hz
       simp only at hn
       rw [hn] at h
       exact_mod_cast h
   have hm : (map (algebraMap ℚ ℝ) F).totalDegree = F.totalDegree := by
     simp [totalDegree, support_map_of_injective _ (algebraMap ℚ ℝ).injective]
-  rw [hFSpec, hm, hPowLe8 F S hS hStructure2]
+  rw [hFEqMap, hm, hPolynomialAux F S hS hFOnS]
 
 end ArithmeticCore.Deduction2.SectorPacking2

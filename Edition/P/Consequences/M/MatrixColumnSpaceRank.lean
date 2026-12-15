@@ -39,21 +39,21 @@ theorem column_orthonormal_bound : OrthonormalColumnBasis := by
   let x : n → W := fun k => ⟨WithLp.toLp 2 (M.col k), col_mem_colSpace M k⟩
   let c : Fin (finrank ℂ W) → n → ℂ := fun j k => inner ℂ (b j) (x k)
   let e : Fin (finrank ℂ W) → EuclideanSpace ℂ n := fun j => (b j : EuclideanSpace ℂ n)
-  have hExp : ∀ i k, M i k = ∑ j, c j k * (e j).ofLp i := by
+  have hEntryExpand : ∀ i k, M i k = ∑ j, c j k * (e j).ofLp i := by
     intro i k
     have h := congrArg (fun v : W => (v : EuclideanSpace ℂ n).ofLp i) (b.sum_repr' (x k))
     simp only [Submodule.coe_sum, Submodule.coe_smul, WithLp.ofLp_sum, WithLp.ofLp_smul,
       Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
     exact h.symm
-  have hStepError : M.trace = ∑ j, ∑ k, c j k * (e j).ofLp k := by
+  have hTraceExpand : M.trace = ∑ j, ∑ k, c j k * (e j).ofLp k := by
     rw [Matrix.trace, Finset.sum_comm]
-    exact Finset.sum_congr rfl fun k _ => hExp k k
+    exact Finset.sum_congr rfl fun k _ => hEntryExpand k k
   have hunit : ∀ j, ∑ k, ‖(e j).ofLp k‖ ^ 2 = 1 := by
     intro j
     rw [← EuclideanSpace.norm_sq_eq]
     change ‖(b j : W)‖ ^ 2 = 1
     rw [b.orthonormal.1 j, one_pow]
-  have hSumAux18 : ∀ k, ∑ j, ‖c j k‖ ^ 2 = ∑ i, ‖M i k‖ ^ 2 := by
+  have hColNormSq : ∀ k, ∑ j, ‖c j k‖ ^ 2 = ∑ i, ‖M i k‖ ^ 2 := by
     intro k
     rw [b.sum_sq_norm_inner_right (x k)]
     change ‖(WithLp.toLp 2 (M.col k) : EuclideanSpace ℂ n)‖ ^ 2 = _
@@ -66,7 +66,7 @@ theorem column_orthonormal_bound : OrthonormalColumnBasis := by
           Finset.sum_mul_sq_le_sq_mul_sq _ _ _
       _ = ∑ k, ‖c j k‖ ^ 2 := by rw [hunit j, mul_one]
   have hnorm : ‖M.trace‖ ≤ ∑ j, a j := by
-    rw [hStepError]
+    rw [hTraceExpand]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     refine (norm_sum_le _ _).trans (le_of_eq ?_)
     simp [a]
@@ -77,4 +77,4 @@ theorem column_orthonormal_bound : OrthonormalColumnBasis := by
         exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => ha j) (Nat.cast_nonneg _)
     _ = (M.rank : ℝ) * ∑ i, ∑ k, ‖M i k‖ ^ 2 := by
         rw [Finset.sum_comm, Finset.sum_comm (f := fun i k => ‖M i k‖ ^ 2)]
-        simp_rw [hSumAux18]
+        simp_rw [hColNormSq]

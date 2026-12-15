@@ -82,10 +82,10 @@ private lemma finrank_mul_relHeight_le_baseChange {K L E E' : Type} [Field K] [N
   exact neg_add_le_scaled_neg (Nat.cast_nonneg _) _ hF
 
 public theorem rel_height_base_change_of_parts : relHeightBaseChangeOfParts := by
-  intro hImported hsum hfin g K L E E' _ _ _ _ _ _ _ _ _ φ hφ hE m hm
-  obtain ⟨m', hCoord, hcoeff, hArchCompat⟩ := hImported g K L E E' φ hφ m
+  intro hBase hsum hfin g K L E E' _ _ _ _ _ _ _ _ _ φ hφ hE m hm
+  obtain ⟨m', hMLe, hcoeff, hArchCompat⟩ := hBase g K L E E' φ hφ m
   have hm' := regular_of_arch_sq_norm_eq m m' hm hArchCompat
   exact ⟨m', hm', finrank_mul_relHeight_le_baseChange hsum m m' hm hArchCompat
-    (hfin g K L E E' φ hφ hE m m' hm hm' hCoord hcoeff)⟩
+    (hfin g K L E E' φ hφ hE m m' hm hm' hMLe hcoeff)⟩
 
 end ArithmeticCore.AbelianHeights2

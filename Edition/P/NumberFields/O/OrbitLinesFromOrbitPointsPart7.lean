@@ -1,0 +1,28 @@
+/- Reading edition
+Combines Teichmüller expansions, Witt frame completion and auxiliary constructions to
+derive existence of orbit line data from existence of orbit point data.
+-/
+
+import P.NumberFields.O.OrbitLinesFromOrbitPointsPart6
+import P.NumberFields.T.TeichmullerExpansionModuloPrimePowersPart3
+import P.NumberFields.Z.ZeroErrorFiltrationEqualityPart3
+import P.NumberFields.Z.ZeroCoordinateApproximationCancellationPart3
+import P.NumberFields.G.GeometricClosureOfOrbitConditionsPart3
+import P.NumberFields.T.TeichmullerWordSumsPart3
+import P.NumberFields.O.OrbitPointCompatibilityProofPart3
+import P.NumberFields.O.OrbitLineBaseCasePart3
+import P.NumberFields.L.LineLawGeneratorMoveProofPart3
+import P.NumberFields.T.TorusApproximationOfCoordinateScalingPart3
+import P.NumberFields.S.SwapFixedLinePointsPart3
+import P.NumberFields.S.SwapCommutesWithCoordinateStabilizerPart3
+import P.NumberFields.S.SwapFixedTorusLimitsPart3
+import P.NumberFields.P.PrimitiveVectorClosureCriterionPart3
+
+namespace ArithmeticCore.NumberFields
+open AuxiliaryEstimates AuxiliaryEstimates.ProjectiveLineIndex
+
+theorem orbit_lines_of_orbit_points : OrbitLinesOfOrbitPoints :=
+  orbitLines_of_orbitPoints exists_teichmuller_expansion_mod_pow zero_distance_eq shift_cancellation over_closed_under_limits teichmuller_words_of_digits orbitPoint_eq_of_compatible orbit_line_base_case line_law_generator_move line_law_torus_move
+    swap_fixes_line_zeta swap_commutes_of_fixes swap_fixes_torus_limit primitive_mem_of_closure_props
+
+end ArithmeticCore.NumberFields

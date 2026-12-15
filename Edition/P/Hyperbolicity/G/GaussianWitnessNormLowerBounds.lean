@@ -17,20 +17,20 @@ variable {N n : ℕ}
 theorem one_le_dim_mul_bound_mul_norm_of_witness {C : Cone N n} {T : ℝ} {X : ℂ → ComplexVec N} {B : ℂ → Fin n → ComplexVec N}
     {L : ℂ → Fin (n + 1) → ComplexVec N} (h : C.IsBoundedDualFrame T X B L) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1) :
     1 ≤ N * T * ‖X z‖ := by
-  have hDual := (h.1 z hz).2 0 0
-  simp only [Fin.cons_zero, ite_true] at hDual
-  have hLBound : ‖L z 0‖ ≤ T := (norm_le_pi_norm (L z) 0).trans (h.2.2.2.2.1 z hz)
+  have hCoordZero := (h.1 z hz).2 0 0
+  simp only [Fin.cons_zero, ite_true] at hCoordZero
+  have hNormL0LeT : ‖L z 0‖ ≤ T := (norm_le_pi_norm (L z) 0).trans (h.2.2.2.2.1 z hz)
   have key : (1 : ℝ) ≤ ∑ i, ‖L z 0 i‖ * ‖X z i‖ := by
     calc (1 : ℝ) = ‖∑ i, L z 0 i * X z i‖ := by
-          rw [show (∑ i, L z 0 i * X z i) = L z 0 ⬝ᵥ X z from rfl, hDual]; simp
+          rw [show (∑ i, L z 0 i * X z i) = L z 0 ⬝ᵥ X z from rfl, hCoordZero]; simp
       _ ≤ ∑ i, ‖L z 0 i * X z i‖ := norm_sum_le _ _
       _ = ∑ i, ‖L z 0 i‖ * ‖X z i‖ := by simp
   calc (1 : ℝ) ≤ ∑ i, ‖L z 0 i‖ * ‖X z i‖ := key
     _ ≤ ∑ _i : Fin N, T * ‖X z‖ := by
         apply Finset.sum_le_sum
         intro i _
-        exact mul_le_mul ((norm_le_pi_norm _ i).trans hLBound) (norm_le_pi_norm _ i) (norm_nonneg _)
-          ((norm_nonneg _).trans hLBound)
+        exact mul_le_mul ((norm_le_pi_norm _ i).trans hNormL0LeT) (norm_le_pi_norm _ i) (norm_nonneg _)
+          ((norm_nonneg _).trans hNormL0LeT)
     _ = N * T * ‖X z‖ := by simp [Finset.sum_const]; ring
 
 theorem one_le_sq_mul_coord_norm_sq_sum {C : Cone N n} {T : ℝ} {X : ℂ → ComplexVec N} {B : ℂ → Fin n → ComplexVec N}

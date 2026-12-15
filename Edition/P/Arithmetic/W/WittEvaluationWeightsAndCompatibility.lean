@@ -31,7 +31,7 @@ private theorem aeval_coeff_congr_of_agree_first_two [Fact p.Prime] {S L : Type}
 private theorem prime_mul_carry_sum_eq_pow_add_pow_sub [hp : Fact p.Prime] {R : Type} [CommRing R] (a b : R) :
     (p : R) * ∑ i ∈ Finset.Ico 1 p, ((-((p.choose i : ℤ) / p) : ℤ) : R) * (a ^ i * b ^ (p - i)) =
       a ^ p + b ^ p - (a + b) ^ p := by
-  have hPointwise : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
+  have hChooseDiv : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *
       (a ^ i * b ^ (p - i))) = -(a ^ i * b ^ (p - i) * p.choose i) := by
     intro i hi
     rw [Finset.mem_Ico] at hi
@@ -41,7 +41,7 @@ private theorem prime_mul_carry_sum_eq_pow_add_pow_sub [hp : Fact p.Prime] {R : 
       exact_mod_cast congrArg (Int.cast (R := R)) (Int.mul_ediv_cancel' hd)
     rw [Int.cast_neg]
     linear_combination (-(a ^ i * b ^ (p - i))) * hc
-  rw [Finset.mul_sum, Finset.sum_congr rfl hPointwise, add_pow, Finset.sum_range_succ,
+  rw [Finset.mul_sum, Finset.sum_congr rfl hChooseDiv, add_pow, Finset.sum_range_succ,
     Finset.sum_range_eq_add_Ico _ hp.out.pos, Finset.sum_neg_distrib]
   simp only [pow_zero, Nat.sub_zero, Nat.choose_zero_right, Nat.sub_self, Nat.choose_self,
     Nat.cast_one, one_mul, mul_one]
@@ -106,8 +106,7 @@ private theorem C_mem_weight_at_most2 (c : K) {g : ℝ} (hg : 0 ≤ g) : C c ∈
   change indexWeight p ω 0 ≤ g
   rwa [indexWeight, map_zero]
 
-private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
-    (ω v.1.1 * coordWeight p v) := by
+private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) := by
   classical
   rw [weightAtMost, mem_restrictSupport_iff, support_X]
   intro m hm
@@ -157,11 +156,11 @@ private theorem WittCoeffWeightBound.mul {g g' : ℝ} {a b : WittVector p (Coord
     (ha : WittCoeffWeightBound ω g a) (hb : WittCoeffWeightBound ω g' b) :
     WittCoeffWeightBound ω (g + g') (a * b) := by
   have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-  have hPowBound8 : ∀ {c : ℝ} {x : CoordPolynomial K dep}, x ∈ weightAtMost p dep K ω (c / p) → x ^ p ∈ weightAtMost p dep K ω c :=
+  have hPowWeight : ∀ {c : ℝ} {x : CoordPolynomial K dep}, x ∈ weightAtMost p dep K ω (c / p) → x ^ p ∈ weightAtMost p dep K ω c :=
     fun hx => by simpa [mul_div_cancel₀ _ hp0] using pow_mem_weight_at_most hx p
   refine ⟨by simpa [WittVector.mul_coeff_zero, add_div] using mul_mem_weight_at_most2 ha.1 hb.1, ?_⟩
   rw [witt_mul_coeff_one4, ← nsmul_eq_mul]
-  exact add_mem (add_mem (mul_mem_weight_at_most2 (hPowBound8 ha.1) hb.2) (mul_mem_weight_at_most2 ha.2 (hPowBound8 hb.1)))
+  exact add_mem (add_mem (mul_mem_weight_at_most2 (hPowWeight ha.1) hb.2) (mul_mem_weight_at_most2 ha.2 (hPowWeight hb.1)))
     (Submodule.smul_of_tower_mem _ _ (mul_mem_weight_at_most2 ha.2 hb.2))
 
 private theorem witt_coeff_weight_bound_intCast (c : ℤ) :

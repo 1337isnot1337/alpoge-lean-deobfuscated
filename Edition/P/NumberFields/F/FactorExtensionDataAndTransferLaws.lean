@@ -322,7 +322,7 @@ open NumberField Module
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 
-namespace IdealSheafHeightBounds
+namespace Reduction30
 
 theorem log_balance_constant_eq (F : Type) [Field F] [NumberField F] :
     Real.log (balanceConstant F) = Real.log 2 + 2 * Real.log (finrank ℚ F) + logRootDiscriminant F := by
@@ -338,7 +338,7 @@ theorem balance_constant_pos (F : Type) [Field F] [NumberField F] : 0 < balanceC
   unfold balanceConstant
   positivity
 
-end IdealSheafHeightBounds
+end Reduction30
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 

@@ -12,8 +12,7 @@ import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 noncomputable section
 namespace ArithmeticResults.Curves2.DifferentialBasisExpansions
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
-    ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
 
 section ForGenericSequence
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -85,7 +84,7 @@ theorem polynomial_bound_sub2 {p p' : F[X]} {n c : ℕ} {A : ℝ} (hA : 1 ≤ A)
 theorem polynomial_bound_mul4 {p p' : F[X]} {n n' c c' : ℕ} {A : ℝ} (hA : 1 ≤ A)
     (hp : PolynomialBound2 n (c * A) p) (hp' : PolynomialBound2 n' (c' * A) p') :
     PolynomialBound2 (n + n') ((((n + n' + 1) * (c + c' + 1) : ℕ) : ℝ) * A) (p * p') := by
-  have hNonneg : (0 : ℝ) ≤ A := by linarith
+  have hANonneg23 : (0 : ℝ) ≤ A := by linarith
   refine ⟨natDegree_mul_le.trans (Nat.add_le_add hp.1 hp'.1), fun j => ?_⟩
   by_cases hj : n + n' < j
   · rw [coeff_eq_zero_of_natDegree_lt
@@ -104,7 +103,7 @@ theorem polynomial_bound_mul4 {p p' : F[X]} {n n' c c' : ℕ} {A : ℝ} (hA : 1 
 
 theorem polynomial_bound_derivative {p : F[X]} {n c : ℕ} {A : ℝ} (hA : 1 ≤ A)
     (hp : PolynomialBound2 n (c * A) p) : PolynomialBound2 n (((n * (c + 1) : ℕ) : ℝ) * A) (derivative p) := by
-  have hNonneg : (0 : ℝ) ≤ A := by linarith
+  have hANonneg23 : (0 : ℝ) ≤ A := by linarith
   refine ⟨natDegree_derivative_le p |>.trans (Nat.sub_le _ _ |>.trans hp.1), fun j => ?_⟩
   rw [coeff_derivative]
   by_cases hj : n < j + 1
@@ -134,7 +133,7 @@ theorem aeval_ne_zero_of_basis_independent (x : K) {M : ℕ} (b : Fin M → K)
 omit [NumberField F] in
 theorem expand_scaled_basis_sum (x : K) {M : ℕ} (b : Fin M → K) {ι : Type} [Fintype ι]
     (v : ι → K) (Q : F[X]) (E : ι → Fin M → Fin M → F[X])
-    (hExpandEq : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
+    (hEProduct : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
     (C' : Fin M → ι → F[X]) :
     aeval x Q * ∑ l, ∑ i, aeval x (C' l i) * b l * v i =
       ∑ a, aeval x (∑ l, ∑ i, C' l i * E i l a) * b a := by
@@ -142,7 +141,7 @@ theorem expand_scaled_basis_sum (x : K) {M : ℕ} (b : Fin M → K) {ι : Type} 
       ∑ a, aeval x (C' l i * E i l a) * b a := by
     intro l i
     rw [show aeval x Q * (aeval x (C' l i) * b l * v i) =
-      aeval x (C' l i) * (aeval x Q * (b l * v i)) by ring, hExpandEq, Finset.mul_sum]
+      aeval x (C' l i) * (aeval x Q * (b l * v i)) by ring, hEProduct, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [map_mul]
     ring
@@ -157,10 +156,10 @@ theorem expansion_iff_coeff_system (x : K) {M : ℕ} (b : Fin M → K)
     (hb : ∀ p : Fin M → F[X], ∑ a, aeval x (p a) * b a = 0 → ∀ a, p a = 0)
     {ι : Type} [Fintype ι] (v : ι → K) (f : K) (Q : F[X]) (hQx : aeval x Q ≠ 0)
     (E : ι → Fin M → Fin M → F[X]) (R : Fin M → F[X])
-    (hExpandEq : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
-    (hMapEvalEq : aeval x Q * f = ∑ a, aeval x (R a) * b a) (C' : Fin M → ι → F[X]) :
+    (hEProduct : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
+    (hQfEq : aeval x Q * f = ∑ a, aeval x (R a) * b a) (C' : Fin M → ι → F[X]) :
     f = ∑ l, ∑ i, aeval x (C' l i) * b l * v i ↔ ∀ a, ∑ l, ∑ i, C' l i * E i l a = R a := by
-  rw [← mul_right_inj' hQx, hMapEvalEq, expand_scaled_basis_sum x b v Q E hExpandEq C']
+  rw [← mul_right_inj' hQx, hQfEq, expand_scaled_basis_sum x b v Q E hEProduct C']
   constructor
   · intro h a
     have h0 : ∑ a, aeval x (R a - ∑ l, ∑ i, C' l i * E i l a) * b a = 0 := by
@@ -173,55 +172,55 @@ omit [NumberField F] in
 theorem exists_expansion_degree_le_twice (x : K) {M : ℕ} (b : Fin M → K)
     (hb : ∀ p : Fin M → F[X], ∑ a, aeval x (p a) * b a = 0 → ∀ a, p a = 0) (hM : 0 < M)
     {ι : Type} [Fintype ι] (v : ι → K) (i₀ : ι) (hWitness : v i₀ = 1) (f : K)
-    (Q : F[X]) (hQNonneg : Q ≠ 0) (E : ι → Fin M → Fin M → F[X]) (R : Fin M → F[X]) (n : ℕ)
+    (Q : F[X]) (hQNe19 : Q ≠ 0) (E : ι → Fin M → Fin M → F[X]) (R : Fin M → F[X]) (n : ℕ)
     (hQ : Q.natDegree ≤ n) (hE : ∀ i l a, (E i l a).natDegree ≤ n)
     (hR : ∀ a, (R a).natDegree ≤ n)
-    (hExpandEq : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
-    (hMapEvalEq : aeval x Q * f = ∑ a, aeval x (R a) * b a)
+    (hEProduct : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
+    (hQfEq : aeval x Q * f = ∑ a, aeval x (R a) * b a)
     (hf : ∃ C' : Fin M → ι → F[X], f = ∑ l, ∑ i, aeval x (C' l i) * b l * v i) :
     ∃ C' : Fin M → ι → F[X], (∀ l i, (C' l i).natDegree ≤ 2 * n) ∧
       f = ∑ l, ∑ i, aeval x (C' l i) * b l * v i := by
   classical
   classical
-  obtain ⟨C0, hCNonneg⟩ := hf
-  have hQx := aeval_ne_zero_of_basis_independent x b hb hM hQNonneg
+  obtain ⟨C0, hC0⟩ := hf
+  have hQx := aeval_ne_zero_of_basis_independent x b hb hM hQNe19
   set U : Fin M → ι → F[X] := fun l i => C0 l i / Q with hU
-  set inWidth : Fin M → ι → F[X] := fun l i => C0 l i % Q with hSize
+  set reducedCoeffs : Fin M → ι → F[X] := fun l i => C0 l i % Q with hSize
   set W : Fin M → F[X] := fun a => ∑ l, ∑ i, U l i * E i l a with hW
-  set C' : Fin M → ι → F[X] := fun l i => inWidth l i + if i = i₀ then W l else 0 with hC'
-  have h1 : ∑ l, ∑ i, aeval x (C0 l i) * b l * v i = ∑ l, ∑ i, aeval x (inWidth l i) * b l * v i +
+  set C' : Fin M → ι → F[X] := fun l i => reducedCoeffs l i + if i = i₀ then W l else 0 with hC'
+  have h1 : ∑ l, ∑ i, aeval x (C0 l i) * b l * v i = ∑ l, ∑ i, aeval x (reducedCoeffs l i) * b l * v i +
       aeval x Q * ∑ l, ∑ i, aeval x (U l i) * b l * v i := by
     simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun i _ => ?_
     conv_lhs => rw [← EuclideanDomain.div_add_mod (C0 l i) Q]
     simp only [hU, hSize, map_add, map_mul]
     ring
-  rw [expand_scaled_basis_sum x b v Q E hExpandEq U] at h1
+  rw [expand_scaled_basis_sum x b v Q E hEProduct U] at h1
   have h2 : ∑ l, ∑ i, aeval x (C' l i) * b l * v i =
-      ∑ l, ∑ i, aeval x (inWidth l i) * b l * v i + ∑ a, aeval x (W a) * b a := by
+      ∑ l, ∑ i, aeval x (reducedCoeffs l i) * b l * v i + ∑ a, aeval x (W a) * b a := by
     simp only [hC', map_add, add_mul, Finset.sum_add_distrib, apply_ite (aeval x), map_zero,
       ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, hWitness, mul_one]
   have hfExpansion3 : f = ∑ l, ∑ i, aeval x (C' l i) * b l * v i := by
-    rw [h2, hCNonneg, h1]
+    rw [h2, hC0, h1]
   refine ⟨C', fun l i => ?_, hfExpansion3⟩
-  have hCoeffDegreeLe2 : ∀ l i, (inWidth l i).natDegree ≤ n := by
+  have hCoeffDegreeLe2 : ∀ l i, (reducedCoeffs l i).natDegree ≤ n := by
     intro l i
-    by_cases hQAux : Q.natDegree = 0
+    by_cases hQDegZero : Q.natDegree = 0
     · have hunit : IsUnit Q := by
-        rw [Polynomial.isUnit_iff_degree_eq_zero, Polynomial.degree_eq_natDegree hQNonneg, hQAux]
+        rw [Polynomial.isUnit_iff_degree_eq_zero, Polynomial.degree_eq_natDegree hQNe19, hQDegZero]
         rfl
       simp only [hSize, EuclideanDomain.mod_eq_zero.mpr (hunit.dvd), natDegree_zero, zero_le]
-    · exact (Polynomial.natDegree_mod_lt _ hQAux).le.trans hQ
+    · exact (Polynomial.natDegree_mod_lt _ hQDegZero).le.trans hQ
   by_cases hi : i = i₀
   swap
   · simp only [hC', hi, ite_false, add_zero]
     exact (hCoeffDegreeLe2 l i).trans (by omega)
   subst hi
-  have hPolyBound4 := (expansion_iff_coeff_system x b hb v f Q hQx E R hExpandEq hMapEvalEq C').1 hfExpansion3 l
-  have hENonneg : ∀ l' a, E i l' a = if a = l' then Q else 0 := by
+  have hCoeffEq53 := (expansion_iff_coeff_system x b hb v f Q hQx E R hEProduct hQfEq C').1 hfExpansion3 l
+  have hEDiag : ∀ l' a, E i l' a = if a = l' then Q else 0 := by
     intro l' a
     have h0 : ∑ a, aeval x (E i l' a - if a = l' then Q else 0) * b a = 0 := by
-      have := hExpandEq i l'
+      have := hEProduct i l'
       rw [hWitness, mul_one] at this
       simp only [map_sub, sub_mul, Finset.sum_sub_distrib, ← this, apply_ite (aeval x), ite_mul,
         zero_mul, map_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, sub_self]
@@ -230,16 +229,16 @@ theorem exists_expansion_degree_le_twice (x : K) {M : ℕ} (b : Fin M → K)
       C' l' i * E i l' l + ∑ i' ∈ Finset.univ.erase i, C' l' i' * E i' l' l := by
     intro l'
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-  simp only [hsplit, Finset.sum_add_distrib, hENonneg, mul_ite, mul_zero, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true] at hPolyBound4
-  have hMulDet := eq_sub_of_add_eq hPolyBound4
+  simp only [hsplit, Finset.sum_add_distrib, hEDiag, mul_ite, mul_zero, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true] at hCoeffEq53
+  have hRSubEq := eq_sub_of_add_eq hCoeffEq53
   have hdvd : C' l i ∣ R l - ∑ l', ∑ i' ∈ Finset.univ.erase i, C' l' i' * E i' l' l :=
-    ⟨Q, hMulDet.symm⟩
+    ⟨Q, hRSubEq.symm⟩
   by_cases hz : R l - ∑ l', ∑ i' ∈ Finset.univ.erase i, C' l' i' * E i' l' l = 0
-  · rw [hz] at hMulDet
-    rcases mul_eq_zero.mp hMulDet with h | h
+  · rw [hz] at hRSubEq
+    rcases mul_eq_zero.mp hRSubEq with h | h
     · rw [h, natDegree_zero]; exact Nat.zero_le _
-    · exact absurd h hQNonneg
+    · exact absurd h hQNe19
   refine (Polynomial.natDegree_le_of_dvd hdvd hz).trans ?_
   refine (natDegree_sub_le _ _).trans (max_le ((hR l).trans (by omega)) ?_)
   refine natDegree_sum_le_of_forall_le _ _ fun l' _ => natDegree_sum_le_of_forall_le _ _
@@ -297,63 +296,63 @@ theorem ht_coeff_fin_sum_C_mul_X_pow_le {N : ℕ} (w : Fin N → F) {B : ℝ} (h
 theorem expression_bound_of_basis_expansions (hS : LinearSystemSolutionHeightBound) (x : K) {M : ℕ} (b : Fin M → K)
     (hb : ∀ p : Fin M → F[X], ∑ a, aeval x (p a) * b a = 0 → ∀ a, p a = 0) (hM : 0 < M)
     {ι : Type} [Fintype ι] (v : ι → K) (i₀ : ι) (hWitness : v i₀ = 1) (f : K)
-    (Q : F[X]) (hQNonneg : Q ≠ 0) (E : ι → Fin M → Fin M → F[X]) (R : Fin M → F[X]) (n c : ℕ) (A : ℝ)
+    (Q : F[X]) (hQNe19 : Q ≠ 0) (E : ι → Fin M → Fin M → F[X]) (R : Fin M → F[X]) (n c : ℕ) (A : ℝ)
     (hA : 1 ≤ A) (hQ : PolynomialBound2 n (c * A) Q) (hE : ∀ i l a, PolynomialBound2 n (c * A) (E i l a))
     (hR : ∀ a, PolynomialBound2 n (c * A) (R a))
-    (hExpandEq : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
-    (hMapEvalEq : aeval x Q * f = ∑ a, aeval x (R a) * b a)
+    (hEProduct : ∀ i l, aeval x Q * (b l * v i) = ∑ a, aeval x (E i l a) * b a)
+    (hQfEq : aeval x Q * f = ∑ a, aeval x (R a) * b a)
     (hf : ∃ C' : Fin M → ι → F[X], f = ∑ l, ∑ i, aeval x (C' l i) * b l * v i) :
     BoundedBasisExpansion F x b (2 * n)
       ((((M * (3 * n + 1) + M * Fintype.card ι * (2 * n + 1) + 2) ^
         (M * (3 * n + 1) + M * Fintype.card ι * (2 * n + 1) + 2) : ℕ) : ℝ) * (1 + c * A)) v f := by
   classical
-  have hQx := aeval_ne_zero_of_basis_independent x b hb hM hQNonneg
-  obtain ⟨C', hdeg, hC'⟩ := exists_expansion_degree_le_twice x b hb hM v i₀ hWitness f Q hQNonneg E R n hQ.1
-    (fun i l a => (hE i l a).1) (fun a => (hR a).1) hExpandEq hMapEvalEq hf
-  have hPolyBound4 := (expansion_iff_coeff_system x b hb v f Q hQx E R hExpandEq hMapEvalEq C').1 hC'
-  have hIAux : Fintype.card (Fin M × Fin (3 * n + 1)) = M * (3 * n + 1) := by simp
-  have hCoeffBound3 : Fintype.card (Fin M × ι × Fin (2 * n + 1)) = M * Fintype.card ι * (2 * n + 1) := by
+  have hQx := aeval_ne_zero_of_basis_independent x b hb hM hQNe19
+  obtain ⟨C', hCprimeBound, hC'⟩ := exists_expansion_degree_le_twice x b hb hM v i₀ hWitness f Q hQNe19 E R n hQ.1
+    (fun i l a => (hE i l a).1) (fun a => (hR a).1) hEProduct hQfEq hf
+  have hCoeffEq53 := (expansion_iff_coeff_system x b hb v f Q hQx E R hEProduct hQfEq C').1 hC'
+  have hCardRows : Fintype.card (Fin M × Fin (3 * n + 1)) = M * (3 * n + 1) := by simp
+  have hCardCols : Fintype.card (Fin M × ι × Fin (2 * n + 1)) = M * Fintype.card ι * (2 * n + 1) := by
     simp [mul_assoc]
-  set rowEquiv := Fintype.equivFinOfCardEq hIAux
-  set hRewrite6 := Fintype.equivFinOfCardEq hCoeffBound3
-  let coeffMatrix9 : Matrix (Fin (M * (3 * n + 1))) (Fin (M * Fintype.card ι * (2 * n + 1))) F :=
-    Matrix.of fun r s => (X ^ ((hRewrite6.symm s).2.2 : ℕ) *
-      E (hRewrite6.symm s).2.1 (hRewrite6.symm s).1 (rowEquiv.symm r).1).coeff (rowEquiv.symm r).2
+  set rowEquiv := Fintype.equivFinOfCardEq hCardRows
+  set colEquiv := Fintype.equivFinOfCardEq hCardCols
+  let coeffMatrix : Matrix (Fin (M * (3 * n + 1))) (Fin (M * Fintype.card ι * (2 * n + 1))) F :=
+    Matrix.of fun r s => (X ^ ((colEquiv.symm s).2.2 : ℕ) *
+      E (colEquiv.symm s).2.1 (colEquiv.symm s).1 (rowEquiv.symm r).1).coeff (rowEquiv.symm r).2
   let rhsVec : Fin (M * (3 * n + 1)) → F := fun r => (R (rowEquiv.symm r).1).coeff (rowEquiv.symm r).2
   have hmul : ∀ (w : Fin M × ι × Fin (2 * n + 1) → F) r,
-      coeffMatrix9.mulVec (fun s => w (hRewrite6.symm s)) r = (∑ l, ∑ i, (∑ j : Fin (2 * n + 1),
+      coeffMatrix.mulVec (fun s => w (colEquiv.symm s)) r = (∑ l, ∑ i, (∑ j : Fin (2 * n + 1),
         C (w (l, i, j)) * X ^ (j : ℕ)) * E i l (rowEquiv.symm r).1).coeff (rowEquiv.symm r).2 := by
     intro w r
     rw [coeff_sum_mul_eq_sum_coeff_mul]
-    simp only [Matrix.mulVec, dotProduct, coeffMatrix9, Matrix.of_apply]
-    exact Equiv.sum_comp hRewrite6.symm
+    simp only [Matrix.mulVec, dotProduct, coeffMatrix, Matrix.of_apply]
+    exact Equiv.sum_comp colEquiv.symm
       (fun s => (X ^ (s.2.2 : ℕ) * E s.2.1 s.1 (rowEquiv.symm r).1).coeff (rowEquiv.symm r).2 * w s)
   have hCoeffReconstruct : ∀ l i, ∑ j : Fin (2 * n + 1), C ((C' l i).coeff j) * X ^ (j : ℕ) = C' l i :=
-    fun l i => (eq_fin_sum_C_mul_X_pow _ (by have := hdeg l i; omega)).symm
-  have hSolvable : ∃ w, coeffMatrix9.mulVec w = rhsVec := by
-    refine ⟨fun s => (C' (hRewrite6.symm s).1 (hRewrite6.symm s).2.1).coeff (hRewrite6.symm s).2.2, funext fun r => ?_⟩
+    fun l i => (eq_fin_sum_C_mul_X_pow _ (by have := hCprimeBound l i; omega)).symm
+  have hSolvable : ∃ w, coeffMatrix.mulVec w = rhsVec := by
+    refine ⟨fun s => (C' (colEquiv.symm s).1 (colEquiv.symm s).2.1).coeff (colEquiv.symm s).2.2, funext fun r => ?_⟩
     have := hmul (fun s => (C' s.1 s.2.1).coeff s.2.2) r
-    simp only [hCoeffReconstruct, hPolyBound4] at this
+    simp only [hCoeffReconstruct, hCoeffEq53] at this
     exact this
-  have hEntryBound : ∀ r s, ht (coeffMatrix9 r s) ≤ c * A := by
+  have hEntryHeight : ∀ r s, ht (coeffMatrix r s) ≤ c * A := by
     intro r s
-    simp only [coeffMatrix9, Matrix.of_apply, coeff_X_pow_mul']
+    simp only [coeffMatrix, Matrix.of_apply, coeff_X_pow_mul']
     split_ifs
     · exact (hE _ _ _).2 _
     · rw [ht_zero]; positivity
   have hRhsHeight : ∀ r, ht (rhsVec r) ≤ c * A := fun r => (hR _).2 _
-  obtain ⟨w, hw, hHtBound⟩ := hS F _ _ coeffMatrix9 rhsVec (c * A) (by positivity) hEntryBound hRhsHeight hSolvable
-  set z : Fin M × ι × Fin (2 * n + 1) → F := fun s => w (hRewrite6 s) with hz
-  have hzw : (fun s => z (hRewrite6.symm s)) = w := funext fun s => by simp [z]
+  obtain ⟨w, hw, hwHeight⟩ := hS F _ _ coeffMatrix rhsVec (c * A) (by positivity) hEntryHeight hRhsHeight hSolvable
+  set z : Fin M × ι × Fin (2 * n + 1) → F := fun s => w (colEquiv s) with hz
+  have hzw : (fun s => z (colEquiv.symm s)) = w := funext fun s => by simp [z]
   have hPdeg : ∀ l i, (∑ j : Fin (2 * n + 1), C (z (l, i, j)) * X ^ (j : ℕ)).natDegree ≤ 2 * n :=
     fun l i => (nat_degree_fin_sum_C_mul_X_pow_le _).trans (by omega)
   refine ⟨fun l i => ∑ j : Fin (2 * n + 1), C (z (l, i, j)) * X ^ (j : ℕ),
     fun l i => ⟨hPdeg l i, fun k => ?_⟩, ?_⟩
   · refine ht_coeff_fin_sum_C_mul_X_pow_le _ (by positivity) (fun j => ?_) k
-    refine (hHtBound _).trans (le_of_eq ?_)
+    refine (hwHeight _).trans (le_of_eq ?_)
     push_cast
     ring
-  · rw [expansion_iff_coeff_system x b hb v f Q hQx E R hExpandEq hMapEvalEq]
+  · rw [expansion_iff_coeff_system x b hb v f Q hQx E R hEProduct hQfEq]
     intro a
     ext k
     by_cases hk : k < 3 * n + 1

@@ -68,22 +68,22 @@ theorem trace_charpoly_of_vandermonde {K : Type} [Field K] {d : ℕ} (v w : Fin 
 
 theorem map_trace_charpoly_of_distinct_roots (hm : m.Monic) (a : B[X]) {K : Type} [Field K] (φ : B →+* K)
     (v : Fin (AdjoinRoot.powerBasis' hm).dim → K) (hWitness : Function.Injective v)
-    (hRoot5 : ∀ k, m.eval₂ φ (v k) = 0) :
+    (hRoots24 : ∀ k, m.eval₂ φ (v k) = 0) :
     φ (adjoinRootMulMatrix hm a).trace = ∑ k, a.eval₂ φ (v k) ∧
       (adjoinRootMulMatrix hm a).charpoly.map φ = ∏ k, (X - C (a.eval₂ φ (v k))) := by
-  have hVAux10 : Matrix.vandermonde v * (adjoinRootMulMatrix hm a).map φ =
+  have hVandermondeMul : Matrix.vandermonde v * (adjoinRootMulMatrix hm a).map φ =
       Matrix.diagonal (fun k => a.eval₂ φ (v k)) * Matrix.vandermonde v := by
     ext k l
     obtain ⟨q, hq⟩ := dvd_mul_pow_sub_matrix_column hm a l
     have hk := congrArg (Polynomial.eval₂ φ (v k)) hq
-    simp only [eval₂_mul, eval₂_sub, eval₂_finset_sum, eval₂_C, eval₂_X_pow, hRoot5, zero_mul, sub_eq_zero] at hk
+    simp only [eval₂_mul, eval₂_sub, eval₂_finset_sum, eval₂_C, eval₂_X_pow, hRoots24, zero_mul, sub_eq_zero] at hk
     rw [Matrix.diagonal_mul, Matrix.mul_apply]
     simp only [Matrix.vandermonde_apply, Matrix.map_apply]
     rw [hk]
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  obtain ⟨hStepError, hch⟩ := trace_charpoly_of_vandermonde v _ hWitness _ hVAux10
+  obtain ⟨hTrace14, hch⟩ := trace_charpoly_of_vandermonde v _ hWitness _ hVandermondeMul
   refine ⟨?_, by rw [← Matrix.charpoly_map, hch]⟩
-  rw [← hStepError]
+  rw [← hTrace14]
   simp only [Matrix.trace, Matrix.diag, Matrix.map_apply, map_sum]
 
 theorem map_trace_charpoly_of_split2 (hm : m.Monic) (a : B[X]) {R : Type} [CommRing R] [IsDomain R]
@@ -97,20 +97,20 @@ theorem map_trace_charpoly_of_split2 (hm : m.Monic) (a : B[X]) {R : Type} [CommR
     rw [hm.natDegree_map, natDegree_finset_prod_X_sub_C_eq_card] at h1
     rw [AdjoinRoot.powerBasis'_dim, h1, Finset.card_univ]
   obtain ⟨e⟩ : Nonempty (Fin (AdjoinRoot.powerBasis' hm).dim ≃ ι) := ⟨(Fintype.equivFinOfCardEq hcard).symm⟩
-  have hRoot5 : ∀ k, m.eval₂ ((algebraMap R (FractionRing R)).comp χ) (algebraMap R _ (ρ (e k))) = 0 := by
+  have hRoots24 : ∀ k, m.eval₂ ((algebraMap R (FractionRing R)).comp χ) (algebraMap R _ (ρ (e k))) = 0 := by
     intro k
     rw [← eval₂_map, hs]
     simp only [eval₂_finset_prod, eval₂_sub, eval₂_X, eval₂_C]
     exact Finset.prod_eq_zero (Finset.mem_univ (e k)) (sub_self _)
-  obtain ⟨hStepError, hch⟩ := map_trace_charpoly_of_distinct_roots hm a ((algebraMap R (FractionRing R)).comp χ)
-    (fun k => algebraMap R _ (ρ (e k))) (fun k l h => e.injective (hρ (hinj h))) hRoot5
+  obtain ⟨hTrace14, hch⟩ := map_trace_charpoly_of_distinct_roots hm a ((algebraMap R (FractionRing R)).comp χ)
+    (fun k => algebraMap R _ (ρ (e k))) (fun k l h => e.injective (hρ (hinj h))) hRoots24
   have hw : ∀ k, a.eval₂ ((algebraMap R (FractionRing R)).comp χ) (algebraMap R _ (ρ (e k))) =
       algebraMap R (FractionRing R) (a.eval₂ χ (ρ (e k))) := fun k => (hom_eval₂ a χ _ _).symm
-  simp only [hw] at hStepError hch
+  simp only [hw] at hTrace14 hch
   constructor
   · apply hinj
     change ((algebraMap R (FractionRing R)).comp χ) (adjoinRootMulMatrix hm a).trace = _
-    rw [hStepError, map_sum]
+    rw [hTrace14, map_sum]
     exact e.sum_comp fun i => algebraMap R (FractionRing R) (a.eval₂ χ (ρ i))
   · apply Polynomial.map_injective _ hinj
     rw [Polynomial.map_map, hch, Polynomial.map_prod]

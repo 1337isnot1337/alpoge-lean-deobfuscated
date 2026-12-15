@@ -124,8 +124,7 @@ end Mat
 
 section ProductCompatibility
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι M : Type} [DecidableEq ι]
-  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ :
-      RelativeHeightBounds Y e) (p : M → ι)
+  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ : RelativeHeightBounds Y e) (p : M → ι)
 
 def weightedBaseDerivation (i : M) : Derivation ℚ P.L P.L :=
   ratDerivationOfLeibniz (fun c => ∑ j, kernelCorrectionCoeff P (p i) j • P.pd (.inl j) c)
@@ -134,8 +133,7 @@ def weightedBaseDerivation (i : M) : Derivation ℚ P.L P.L :=
       simp only [Derivation.leibniz, smul_eq_mul, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
       congr 1 <;> exact Finset.sum_congr rfl fun j _ => by ring)
 
-lemma weightedBaseDerivation_apply (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ j,
-    kernelCorrectionCoeff P (p i) j • P.pd (.inl j) c := rfl
+lemma weightedBaseDerivation_apply (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ j, kernelCorrectionCoeff P (p i) j • P.pd (.inl j) c := rfl
 
 def weightedExtensionDerivation (i : M) : Derivation ℚ Y.E Y.E :=
   ratDerivationOfLeibniz (fun g => ∑ j, kernelCorrectionCoeff P (p i) j • Y.pd (.inl j) g)
@@ -144,8 +142,7 @@ def weightedExtensionDerivation (i : M) : Derivation ℚ Y.E Y.E :=
       simp only [Derivation.leibniz, smul_eq_mul, smul_add, mul_smul_comm, Finset.sum_add_distrib,
         Finset.mul_sum])
 
-lemma weightedExtensionDerivation_apply (i : M) (g : Y.E) : weightedExtensionDerivation Y p i g = ∑ j,
-    kernelCorrectionCoeff P (p i) j • Y.pd (.inl j) g := rfl
+lemma weightedExtensionDerivation_apply (i : M) (g : Y.E) : weightedExtensionDerivation Y p i g = ∑ j, kernelCorrectionCoeff P (p i) j • Y.pd (.inl j) g := rfl
 
 lemma weightedExtensionDerivation_mem (i : M) (g : Y.E) (hg : g ∈ Φ.O) : weightedExtensionDerivation Y p i g ∈ Φ.O :=
   Φ.O.sum_mem fun _ _ => Φ.O.smul_mem (Φ.bounded_images_form_sublattice _ g hg) _
@@ -155,16 +152,13 @@ def weightedSubringDerivation (i : M) : Derivation ℚ Φ.O Φ.O :=
     (fun a b => Subtype.ext (map_add (weightedExtensionDerivation Y p i) (a : Y.E) b))
     (fun a b => Subtype.ext (by simp))
 
-lemma coe_weightedSubringDerivation (i : M) (g : Φ.O) : (weightedSubringDerivation Y Φ p i g : Y.E) =
-    weightedExtensionDerivation Y p i g := rfl
+lemma coe_weightedSubringDerivation (i : M) (g : Φ.O) : (weightedSubringDerivation Y Φ p i g : Y.E) = weightedExtensionDerivation Y p i g := rfl
 
 def rationalDualDerivation (a : 𝓑.Index2) : Derivation ℚ P.L P.L :=
   ratDerivationOfLeibniz (coordinateDerivation P a) (map_add _) (fun a b => by simp [Derivation.leibniz, smul_eq_mul])
 
-lemma matrix_weightedSubringDerivation (i : M) (g : Φ.O) (a b : Fin (𝓑.m + 1)) :
-    Φ.mat (weightedSubringDerivation Y Φ p i g) a b = weightedBaseDerivation p i (Φ.mat g a b) := by
-  have h : weightedSubringDerivation Y Φ p i g = ∑ j, kernelCorrectionCoeff P (p i) j • (⟨_,
-      Φ.bounded_images_form_sublattice (.inl j) g g.2⟩ : Φ.O) := by
+lemma matrix_weightedSubringDerivation (i : M) (g : Φ.O) (a b : Fin (𝓑.m + 1)) : Φ.mat (weightedSubringDerivation Y Φ p i g) a b = weightedBaseDerivation p i (Φ.mat g a b) := by
+  have h : weightedSubringDerivation Y Φ p i g = ∑ j, kernelCorrectionCoeff P (p i) j • (⟨_, Φ.bounded_images_form_sublattice (.inl j) g g.2⟩ : Φ.O) := by
     apply Subtype.ext
     simp [coe_weightedSubringDerivation, weightedExtensionDerivation_apply]
   rw [h, map_sum, weightedBaseDerivation_apply, Matrix.sum_apply]
@@ -188,25 +182,25 @@ lemma nat_cast_sub_coord_ne_zero (q : 𝓑.Index2 ⊕ ι) : ((e : P.L) - P.x q �
   exact isAlgebraic_algebraMap _
 
 lemma left_partial_right_embedding (j : 𝓑.Index2) (q : ι) (f : K) : P.pd (.inl j) (P.x (.inr q) f) = 0 := by
-  rw [P.pd_apply_x]
+  rw [P.pdOnVars]
   simp
 
 lemma partial_shiftedParameterProduct (j : 𝓑.Index2) :
     P.pd (.inl j) (shiftedParameterProduct P e) = -(((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹ * shiftedParameterProduct P e) := by
   have hN : shiftedParameterProduct P e = ((e : P.L) - P.x (.inl j) 𝓑.t) * ∏ l ∈ univ.erase j, ((e : P.L) - P.x (.inl l) 𝓑.t) :=
     (Finset.mul_prod_erase _ _ (mem_univ j)).symm
-  have hRest : P.pd (.inl j) (∏ l ∈ univ.erase j, ((e : P.L) - P.x (.inl l) 𝓑.t)) = 0 := by
+  have hDerivZero : P.pd (.inl j) (∏ l ∈ univ.erase j, ((e : P.L) - P.x (.inl l) 𝓑.t)) = 0 := by
     apply Finset.prod_induction _ (fun x => P.pd (.inl j) x = 0)
     · intro a b ha hb
       rw [Derivation.leibniz, ha, hb, smul_zero, smul_zero, add_zero]
     · exact Derivation.map_one_eq_zero _
     · intro l hl
-      rw [map_sub, Derivation.map_natCast, P.pd_apply_x]
+      rw [map_sub, Derivation.map_natCast, P.pdOnVars]
       simp [Ne.symm (Finset.ne_of_mem_erase hl)]
   have hj : P.pd (.inl j) ((e : P.L) - P.x (.inl j) 𝓑.t) = -1 := by
-    rw [map_sub, Derivation.map_natCast, P.pd_apply_x]
+    rw [map_sub, Derivation.map_natCast, P.pdOnVars]
     simp [𝓑.hTrans4]
-  rw [hN, Derivation.leibniz, hRest, hj, smul_zero, zero_add, smul_eq_mul, ← mul_assoc,
+  rw [hN, Derivation.leibniz, hDerivZero, hj, smul_zero, zero_add, smul_eq_mul, ← mul_assoc,
     inv_mul_cancel₀ (nat_cast_sub_coord_ne_zero (e := e) (.inl j)), one_mul, mul_neg_one]
 
 lemma dual_derivation_eq_inverse_sum (a : 𝓑.Index2) (c : P.L) :
@@ -216,12 +210,12 @@ lemma dual_derivation_eq_inverse_sum (a : 𝓑.Index2) (c : P.L) :
 lemma dual_derivation_parameter (a : 𝓑.Index2) (j : 𝓑.Index2) :
     coordinateDerivation P a (P.x (.inl j) 𝓑.t) = (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ a j := by
   rw [dual_derivation_eq_inverse_sum]
-  simp [P.pd_apply_x, 𝓑.hTrans4]
+  simp [P.pdOnVars, 𝓑.hTrans4]
 
 lemma kernel_difference_coeff_mem (q : ι) (n : ℕ) : Y.normalizedKernelTaylorCoeff q n ∈ Φ.O := by
   have h0 : Y.kernel (.inr q) - ∑ j, kernelCorrectionCoeff P q j • Y.kernel (.inl j) ∈ Φ.O :=
     Φ.O.sub_mem (Φ.kernelMem _) (Φ.O.sum_mem fun _ _ => Φ.O.smul_mem (Φ.kernelMem _) _)
-  have CanMatch : ∀ m, (Y.pd (.inr q))^[m] (Y.kernel (.inr q) - ∑ j, kernelCorrectionCoeff P q j • Y.kernel (.inl j)) ∈ Φ.O := by
+  have hIterMem4 : ∀ m, (Y.pd (.inr q))^[m] (Y.kernel (.inr q) - ∑ j, kernelCorrectionCoeff P q j • Y.kernel (.inl j)) ∈ Φ.O := by
     intro m
     induction m with
     | zero => exact h0
@@ -229,7 +223,7 @@ lemma kernel_difference_coeff_mem (q : ι) (n : ℕ) : Y.normalizedKernelTaylorC
       rw [Function.iterate_succ_apply']
       exact Φ.bounded_images_form_sublattice _ _ ih
   rw [IndependentDifferentialExtension.normalizedKernelTaylorCoeff, Rat.smul_def, ← map_ratCast (algebraMap P.L Y.E)]
-  exact Φ.O.mul_mem (Φ.O.algebraMap_mem _) (CanMatch n)
+  exact Φ.O.mul_mem (Φ.O.algebraMap_mem _) (hIterMem4 n)
 
 lemma trace_kernel_difference_zero (q : ι) : (Φ.mat ⟨Y.normalizedKernelTaylorCoeff q 0, kernel_difference_coeff_mem Y Φ q 0⟩).trace =
     ((e : P.L) - P.x (.inr q) 𝓑.t)⁻¹ - ∑ j, kernelCorrectionCoeff P q j * ((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹ := by
@@ -244,7 +238,7 @@ lemma trace_kernel_difference_zero (q : ι) : (Φ.mat ⟨Y.normalizedKernelTaylo
 
 end Points
 
-section FieldEmbeddings
+section BasisOps
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι M : Type} [DecidableEq ι]
   {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (p : M → ι)
 
@@ -257,29 +251,25 @@ lemma weighted_derivation_inv_shift (i : M) (e : ℕ) (q : ι) : weightedBaseDer
   rw [Derivation.leibniz_inv, map_sub, Derivation.map_natCast, left_partial_right_embedding]
   simp
 
-lemma weighted_derivation_eq_dual_sum (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ a,
-    mul_vec_eq_of_cm_fixed_torsion P (.inr (p i)) a * coordinateDerivation P a c := by
+lemma weighted_derivation_eq_dual_sum (i : M) (c : P.L) : weightedBaseDerivation p i c = ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr (p i)) a * coordinateDerivation P a c := by
   simp only [weightedBaseDerivation_apply, kernelCorrectionCoeff, dual_derivation_parameter]
   simp only [dual_derivation_eq_inverse_sum, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-end FieldEmbeddings
+end BasisOps
 
 section Main
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι M : Type} [DecidableEq ι] [Fintype M]
-  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ :
-      RelativeHeightBounds Y e) (p : M → ι)
+  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ : RelativeHeightBounds Y e) (p : M → ι)
 
 lemma weighted_and_dual_poly_derivations (deltaBase : Derivation ℚ (MvPolynomial M P.L) (MvPolynomial M P.L))
     (hProductAux13 : ∀ q, deltaBase q = weightedCoeffDerivative (fun i => ⇑(weightedBaseDerivation p i)) q)
     (delta8 : Derivation ℚ (MvPolynomial 𝓑.Index2 P.L) (MvPolynomial 𝓑.Index2 P.L))
-    (hDeltaNe : ∀ q, delta8 q = weightedCoeffDerivative (fun a => ⇑(rationalDualDerivation (P :=
-        P) a)) q) (q : MvPolynomial 𝓑.Index2 P.L) :
-    segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (directionalDerivation P q) =
-        deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q) := by
-  have hF : ∀ q, directionalDerivation P q = delta8 q := fun q => (hDeltaNe q).symm
-  have hXBound2 : ∀ a, deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.X a)) = 0 := by
+    (hPsMap : ∀ q, delta8 q = weightedCoeffDerivative (fun a => ⇑(rationalDualDerivation (P := P) a)) q) (q : MvPolynomial 𝓑.Index2 P.L) :
+    segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (directionalDerivation P q) = deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q) := by
+  have hF : ∀ q, directionalDerivation P q = delta8 q := fun q => (hPsMap q).symm
+  have hDeltaZero : ∀ a, deltaBase (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.X a)) = 0 := by
     intro a
     rw [segmentPoint, MvPolynomial.aeval_X, map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
@@ -287,8 +277,7 @@ lemma weighted_and_dual_poly_derivations (deltaBase : Derivation ℚ (MvPolynomi
     simp [mul_vec_eq_of_cm_fixed_torsion, weighted_derivation_right_embedding]
   induction q using MvPolynomial.induction_on
   next c =>
-    rw [hF, polynomial_derivation_C _ delta8 hDeltaNe, segmentPoint, segmentPoint, map_sum, MvPolynomial.aeval_C,
-        MvPolynomial.algebraMap_eq,
+    rw [hF, polynomial_derivation_C _ delta8 hPsMap, segmentPoint, segmentPoint, map_sum, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq,
       polynomial_derivation_C _ deltaBase hProductAux13]
     simp only [map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq, weighted_derivation_eq_dual_sum,
       Finset.sum_mul, map_sum, Finset.mul_sum]
@@ -301,22 +290,20 @@ lemma weighted_and_dual_poly_derivations (deltaBase : Derivation ℚ (MvPolynomi
     simp only [segmentPoint, map_add] at hf hg ⊢
     rw [hf, hg]
   next f a hf =>
-    rw [hF, Derivation.leibniz, polynomial_derivation_X _ delta8 hDeltaNe, smul_zero, zero_add, smul_eq_mul, ← hF]
-    have h := hXBound2 a
+    rw [hF, Derivation.leibniz, polynomial_derivation_X _ delta8 hPsMap, smul_zero, zero_add, smul_eq_mul, ← hF]
+    have h := hDeltaZero a
     simp only [segmentPoint, map_mul] at hf h ⊢
     rw [hf, Derivation.leibniz, h, smul_zero, zero_add, smul_eq_mul]
 
 lemma polynomialMatrixHom_derivation (derivation3 : Derivation ℚ (MvPolynomial M Φ.O) (MvPolynomial M Φ.O))
-    (hDelta19 : ∀ q, derivation3 q = weightedCoeffDerivative (fun i => ⇑(weightedSubringDerivation Y Φ p i)) q)
+    (hPsHom : ∀ q, derivation3 q = weightedCoeffDerivative (fun i => ⇑(weightedSubringDerivation Y Φ p i)) q)
     (deltaBase : Derivation ℚ (MvPolynomial M P.L) (MvPolynomial M P.L))
     (hProductAux13 : ∀ q, deltaBase q = weightedCoeffDerivative (fun i => ⇑(weightedBaseDerivation p i)) q) (g : MvPolynomial M Φ.O) :
     polynomialMatrixHom Φ.mat.toRingHom (derivation3 g) = (polynomialMatrixHom Φ.mat.toRingHom g).map deltaBase := by
   refine Matrix.ext fun a b => ?_
-  rw [Matrix.map_apply, hDelta19, hProductAux13, derivation_sum_eq_X_mul_mapCoeffs, derivation_sum_eq_X_mul_mapCoeffs,
-      map_sum, Matrix.sum_apply]
+  rw [Matrix.map_apply, hPsHom, hProductAux13, derivation_sum_eq_X_mul_mapCoeffs, derivation_sum_eq_X_mul_mapCoeffs, map_sum, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [polynomialMatrixHom_X_mul, polynomialMatrixHom_apply, polynomialMatrixHom_apply,
-      mapCoefficients_comp (⇑(weightedSubringDerivation Y Φ p i)) (map_zero _) _ (by simp),
+  rw [polynomialMatrixHom_X_mul, polynomialMatrixHom_apply, polynomialMatrixHom_apply, mapCoefficients_comp (⇑(weightedSubringDerivation Y Φ p i)) (map_zero _) _ (by simp),
     mapCoefficients_comp _ (by simp) (⇑(weightedBaseDerivation p i)) (map_zero _)]
   congr 2
   funext o
@@ -331,8 +318,7 @@ lemma trace_weighted_kernel_polynomial :
   refine Finset.sum_congr rfl fun i _ => ?_
   have h : (polynomialMatrixHom Φ.mat.toRingHom (MvPolynomial.X i * MvPolynomial.C
       (⟨Y.normalizedKernelTaylorCoeff (p i) 0, kernel_difference_coeff_mem Y Φ (p i) 0⟩ : Φ.O))).trace =
-      MvPolynomial.X i * MvPolynomial.C (Φ.mat ⟨Y.normalizedKernelTaylorCoeff (p i) 0,
-          kernel_difference_coeff_mem Y Φ (p i) 0⟩).trace := by
+      MvPolynomial.X i * MvPolynomial.C (Φ.mat ⟨Y.normalizedKernelTaylorCoeff (p i) 0, kernel_difference_coeff_mem Y Φ (p i) 0⟩).trace := by
     simp only [Matrix.trace, Matrix.diag, polynomialMatrixHom_X_mul, polynomialMatrixHom_C, ← Finset.mul_sum, map_sum]
     rfl
   rw [h, trace_kernel_difference_zero, sub_eq_add_neg, map_add]
@@ -342,11 +328,10 @@ end Main
 
 section Trunc
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {ι M : Type} [DecidableEq ι] [Fintype M]
-  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ :
-      RelativeHeightBounds Y e) (p : M → ι)
+  {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P) {e : ℕ} (Φ : RelativeHeightBounds Y e) (p : M → ι)
 
 lemma X_pow_dvd_matrix_series_sub (κ : PowerSeries (MvPolynomial M P.L)) (γ : M → ℕ → PowerSeries (MvPolynomial M P.L))
-    (hExp : Y.IsKernelSeriesExpansion p κ γ) (T : PowerSeries (MvPolynomial M Φ.O))
+    (hKernel24 : Y.IsKernelSeriesExpansion p κ γ) (T : PowerSeries (MvPolynomial M Φ.O))
     (hB : ∀ m β, ((PowerSeries.coeff m T).coeff β : Y.E) = (PowerSeries.coeff m (Y.kernelSeries p)).coeff β)
     (n : ℕ) (a b : Fin (𝓑.m + 1)) :
     PowerSeries.X ^ n ∣ (κ • (1 : Matrix _ _ _) + ∑ l, ∑ j ∈ range n, γ l j •
@@ -362,28 +347,27 @@ lemma X_pow_dvd_matrix_series_sub (κ : PowerSeries (MvPolynomial M P.L)) (γ : 
       ∑ l, ∑ j ∈ range m, (PowerSeries.coeff m (γ l j)).coeff β •
         (⟨Y.normalizedKernelTaylorCoeff (p l) j, kernel_difference_coeff_mem Y Φ (p l) j⟩ : Φ.O) := by
     apply Subtype.ext
-    rw [hB, hExp.2]
+    rw [hB, hKernel24.2]
     simp
-  have hMapEq2 : ∀ l j, Φ.matrixValue (Y.normalizedKernelTaylorCoeff (p l) j) = Φ.mat ⟨_,
-      kernel_difference_coeff_mem Y Φ (p l) j⟩ := fun l j => by
+  have hEntryEq : ∀ l j, Φ.matrixValue (Y.normalizedKernelTaylorCoeff (p l) j) = Φ.mat ⟨_, kernel_difference_coeff_mem Y Φ (p l) j⟩ := fun l j => by
     unfold RelativeHeightBounds.matrixValue
     simp [kernel_difference_coeff_mem Y Φ (p l) j]
-  have hConstBound2 : ∀ (q : MvPolynomial M P.L) (x : P.L) β, (q * MvPolynomial.C x).coeff β = q.coeff β * x :=
+  have hCoeffMulC : ∀ (q : MvPolynomial M P.L) (x : P.L) β, (q * MvPolynomial.C x).coeff β = q.coeff β * x :=
     fun q x β => by rw [mul_comm, MvPolynomial.coeff_C_mul, mul_comm]
   have hsum : ∀ F : M → ℕ → P.L, ∑ l, ∑ j ∈ range n, (PowerSeries.coeff m (γ l j)).coeff β * F l j =
       ∑ l, ∑ j ∈ range m, (PowerSeries.coeff m (γ l j)).coeff β * F l j := by
     intro F
     refine Finset.sum_congr rfl fun l _ => (Finset.sum_subset (Finset.range_mono hm.le) fun j _ hj => ?_).symm
-    have hz := PowerSeries.X_pow_dvd_iff.mp (hExp.1 l j) m (by simp at hj; omega)
+    have hz := PowerSeries.X_pow_dvd_iff.mp (hKernel24.1 l j) m (by simp at hj; omega)
     simp [hz]
   rw [hu]
-  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.map_apply, hMapEq2, smul_eq_mul,
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.map_apply, hEntryEq, smul_eq_mul,
     map_add, map_sum, PowerSeries.coeff_mul_C,
     AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.commutes, Matrix.algebraMap_matrix_apply, map_smul]
   by_cases hab : a = b
   · subst hab
-    simp [hsum, hConstBound2]
-  · simp [hab, hsum, hConstBound2]
+    simp [hsum, hCoeffMulC]
+  · simp [hab, hsum, hCoeffMulC]
 
 end Trunc
 
@@ -391,67 +375,59 @@ end DetCongruenceFromSeriesIdentities
 
 open DetCongruenceFromSeriesIdentities in
 theorem matrix_series_of_derivation_hypotheses : DetCongruenceFromSeriesIdentities := by
-  intro hSlotAdd hps k K _ _ _ _ 𝓑 ι M _ _ P Y e Φ p κ γ hExp n
-  obtain ⟨derivation3, hDelta19⟩ := (hps Φ.O M (weightedSubringDerivation Y Φ p)).1
+  intro hP hps k K _ _ _ _ 𝓑 ι M _ _ P Y e Φ p κ γ hKernel24 n
+  obtain ⟨derivation3, hPsHom⟩ := (hps Φ.O M (weightedSubringDerivation Y Φ p)).1
   obtain ⟨deltaBase, hProductAux13⟩ := (hps P.L M (weightedBaseDerivation p)).1
-  obtain ⟨delta8, hDeltaNe⟩ := (hps P.L 𝓑.Index2 (rationalDualDerivation (P := P))).1
-  set succRename : MvPolynomial M Φ.O :=
-    ∑ i, MvPolynomial.X i * MvPolynomial.C (⟨Y.normalizedKernelTaylorCoeff (p i) 0,
-        kernel_difference_coeff_mem Y Φ (p i) 0⟩ : Φ.O) with hfLocal
-  have hB : ∀ m β, ((PowerSeries.coeff m (frobeniusRootMatrix derivation3 succRename)).coeff β : Y.E) =
+  obtain ⟨delta8, hPsMap⟩ := (hps P.L 𝓑.Index2 (rationalDualDerivation (P := P))).1
+  set linSum : MvPolynomial M Φ.O :=
+    ∑ i, MvPolynomial.X i * MvPolynomial.C (⟨Y.normalizedKernelTaylorCoeff (p i) 0, kernel_difference_coeff_mem Y Φ (p i) 0⟩ : Φ.O) with hfLocal
+  have hB : ∀ m β, ((PowerSeries.coeff m (frobeniusRootMatrix derivation3 linSum)).coeff β : Y.E) =
       (PowerSeries.coeff m (Y.kernelSeries p)).coeff β := by
     intro m β
-    have h1 : frobeniusRootMatrix (⇑derivation3) succRename = frobeniusRootMatrix (weightedCoeffDerivative fun i =>
-        ⇑(weightedSubringDerivation Y Φ p i)) succRename := by
+    have h1 : frobeniusRootMatrix (⇑derivation3) linSum = frobeniusRootMatrix (weightedCoeffDerivative fun i => ⇑(weightedSubringDerivation Y Φ p i)) linSum := by
       congr 1
       funext q
-      exact hDelta19 q
-    have h2 : MvPolynomial.map Φ.O.val.toRingHom succRename =
+      exact hPsHom q
+    have h2 : MvPolynomial.map Φ.O.val.toRingHom linSum =
         ∑ i, MvPolynomial.X i * MvPolynomial.C (Y.normalizedKernelTaylorCoeff (p i) 0) := by
       simp [hfLocal]
-    have h3 := (hps Φ.O M (weightedSubringDerivation Y Φ p)).2 Y.E (weightedExtensionDerivation Y p) Φ.O.val.toRingHom
-        (fun _ _ => rfl) succRename m
+    have h3 := (hps Φ.O M (weightedSubringDerivation Y Φ p)).2 Y.E (weightedExtensionDerivation Y p) Φ.O.val.toRingHom (fun _ _ => rfl) linSum m
     rw [h2] at h3
     have h4 := congrArg (fun q => q.coeff β) h3
     rw [MvPolynomial.coeff_map] at h4
     rw [h1]
     exact h4.symm
-  obtain ⟨-, -, -, hDetAux4⟩ := hSlotAdd (MvPolynomial M Φ.O) derivation3
-  have hA := hDetAux4 (MvPolynomial M P.L) (Fin (𝓑.m + 1)) deltaBase (polynomialMatrixHom Φ.mat.toRingHom)
-    (polynomialMatrixHom_derivation Y Φ p derivation3 hDelta19 deltaBase hProductAux13) succRename
-  obtain ⟨hListSum, hExpL, hSlotThird, -⟩ := hSlotAdd (MvPolynomial M P.L) deltaBase
-  rw [trace_weighted_kernel_polynomial, hListSum, hExpL] at hA
-  · have hWitness : deltaBase (MvPolynomial.C (shiftedParameterProduct P e)) = (∑ i, MvPolynomial.X i *
-        MvPolynomial.C (-∑ j, kernelCorrectionCoeff P (p i) j * ((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹)) *
-            MvPolynomial.C (shiftedParameterProduct P e) := by
+  obtain ⟨-, -, -, hSlotFourth⟩ := hP (MvPolynomial M Φ.O) derivation3
+  have hA := hSlotFourth (MvPolynomial M P.L) (Fin (𝓑.m + 1)) deltaBase (polynomialMatrixHom Φ.mat.toRingHom)
+    (polynomialMatrixHom_derivation Y Φ p derivation3 hPsHom deltaBase hProductAux13) linSum
+  obtain ⟨hSlotFirst, hSlotSecond, hSlotThird, -⟩ := hP (MvPolynomial M P.L) deltaBase
+  rw [trace_weighted_kernel_polynomial, hSlotFirst, hSlotSecond] at hA
+  · have hDeltaC : deltaBase (MvPolynomial.C (shiftedParameterProduct P e)) = (∑ i, MvPolynomial.X i *
+        MvPolynomial.C (-∑ j, kernelCorrectionCoeff P (p i) j * ((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹)) * MvPolynomial.C (shiftedParameterProduct P e) := by
       rw [polynomial_derivation_C _ deltaBase hProductAux13, Finset.sum_mul]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [weightedBaseDerivation_apply, mul_assoc, ← map_mul]
       congr 2
       simp only [partial_shiftedParameterProduct, smul_eq_mul, neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
-    have hOff2 : ∀ (c : P.L) (q : MvPolynomial 𝓑.Index2 P.L),
-        segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (c • q) = c • segmentPoint (fun i =>
-            mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q :=
+    have hCoeffMul : ∀ (c : P.L) (q : MvPolynomial 𝓑.Index2 P.L),
+        segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (c • q) = c • segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q :=
       fun c q => map_smul (MvPolynomial.aeval _) c q
-    have hC : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.C
-        (shiftedParameterProduct P e)) = MvPolynomial.C (shiftedParameterProduct P e) :=
+    have hC : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (MvPolynomial.C (shiftedParameterProduct P e)) = MvPolynomial.C (shiftedParameterProduct P e) :=
       MvPolynomial.aeval_C _ _
-    have CanMatch : ∀ r q, segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) ((directionalDerivation P)^[r] q) =
+    have hIterMem4 : ∀ r q, segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) ((directionalDerivation P)^[r] q) =
         (⇑deltaBase)^[r] (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) q) := by
       intro r
       induction r with
       | zero => exact fun q => rfl
       | succ r ih =>
         intro q
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-            weighted_and_dual_poly_derivations p deltaBase hProductAux13 delta8 hDeltaNe, ih]
+        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', weighted_and_dual_poly_derivations p deltaBase hProductAux13 delta8 hPsMap, ih]
     have hT : PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P e)) * frobeniusRootMatrix deltaBase (∑ i, MvPolynomial.X i *
         MvPolynomial.C (-∑ j, kernelCorrectionCoeff P (p i) j * ((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹)) =
         restrictedTaylorSeries P p (shiftedParameterProduct P e) := by
       ext m
-      rw [PowerSeries.coeff_C_mul, hSlotThird _ _ m hWitness, restrictedTaylorSeries, PowerSeries.coeff_mk,
-          taylorCoeff, hOff2, CanMatch, hC,
+      rw [PowerSeries.coeff_C_mul, hSlotThird _ _ m hDeltaC, restrictedTaylorSeries, PowerSeries.coeff_mk, taylorCoeff, hCoeffMul, hIterMem4, hC,
         ← algebraMap_smul P.L ((m.factorial : ℚ)⁻¹)]
       congr 1
       simp
@@ -465,7 +441,7 @@ theorem matrix_series_of_derivation_hypotheses : DetCongruenceFromSeriesIdentiti
     rw [← Ideal.mem_span_singleton]
     refine det_sub_mem_ideal_of_entrywise _ _ _ fun a b => Ideal.mem_span_singleton.mpr ?_
     rw [Matrix.of_apply]
-    exact X_pow_dvd_matrix_series_sub Y Φ p κ γ hExp _ hB n a b
+    exact X_pow_dvd_matrix_series_sub Y Φ p κ γ hKernel24 _ hB n a b
   · rw [map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [Derivation.leibniz, polynomial_derivation_X _ deltaBase hProductAux13, polynomial_derivation_C _ deltaBase hProductAux13]

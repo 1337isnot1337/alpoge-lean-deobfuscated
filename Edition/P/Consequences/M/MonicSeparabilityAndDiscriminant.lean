@@ -21,10 +21,10 @@ theorem monic_separable_iff_discr_ne_zero : SeparableIffDiscrNeZero := by
   · obtain rfl : f = 1 := eq_one_of_monic_natDegree_zero hf h0
     have h1 : (1 : ℤ[X]).discr = 1 := by simpa using discr_C (1 : ℤ)
     simp [g, h1]
-  have hdeg : g.natDegree = f.natDegree := hf.natDegree_map _
+  have hDegEq : g.natDegree = f.natDegree := hf.natDegree_map _
   have hres : resultant g (derivative g) =
       resultant g (derivative g) f.natDegree (f.natDegree - 1) := by
-    rw [natDegree_derivative, hdeg]
+    rw [natDegree_derivative, hDegEq]
   rw [separable_def, ← isUnit_resultant_iff_isCoprime hg, isUnit_iff_ne_zero, hres, hgDef2,
     derivative_map, resultant_map_map, resultant_deriv (natDegree_pos_iff_degree_pos.mp hpos),
     hf.leadingCoeff]

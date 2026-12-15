@@ -24,22 +24,22 @@ private theorem exists_wedge_increasing_nullity (alt : Eᵀ = -E) (h0 : E ≠ 0)
     by_contra! h
     exact h0 (Matrix.ext h)
   have al : ∀ u v, E v u = -E u v := fun u v => congrFun₂ alt u v
-  have hGram : E x x = 0 := by linarith [al x x]
+  have hDiagZero : E x x = 0 := by linarith [al x x]
   obtain ⟨y, hy⟩ := Finset.gcd_eq_sum_mul Finset.univ (E x)
   choose a ha using fun v => Finset.gcd_dvd (f := E x) (Finset.mem_univ v)
   generalize Finset.univ.gcd (E x) = d at hy ha
   have d0 : d ≠ 0 := fun h => hz (by rw [ha, h, zero_mul])
-  have horizontalPoints : a x = 0 := (mul_eq_zero.1 ((ha x).symm.trans hGram)).resolve_left d0
+  have haZero : a x = 0 := (mul_eq_zero.1 ((ha x).symm.trans hDiagZero)).resolve_left d0
   have ay : a ⬝ᵥ y = 1 := mul_left_cancel₀ d0 (by
     rw [mul_one, dotProduct, Finset.mul_sum]
     exact (hy.trans (Finset.sum_congr rfl fun v _ => by rw [ha, mul_assoc])).symm)
   let b : κ → ℤ := y ᵥ* E
   have hb : E *ᵥ y = -b := by rw [← neg_neg E, ← alt, neg_mulVec, mulVec_transpose]
-  have hArithmetic2 : b ⬝ᵥ y = 0 := by
+  have hDotZero : b ⬝ᵥ y = 0 := by
     have : b ⬝ᵥ y = y ⬝ᵥ E *ᵥ y := (dotProduct_mulVec _ _ _).symm
     rw [hb, dotProduct_neg, dotProduct_comm y] at this
     linarith
-  have boxFinset : b x = -d := by
+  have hbNeg : b x = -d := by
     have := congrFun hb x
     rw [Pi.neg_apply, mulVec, dotProduct, ← hy] at this
     linarith
@@ -64,21 +64,21 @@ private theorem exists_wedge_increasing_nullity (alt : Eᵀ = -E) (h0 : E ≠ 0)
           ext v; simp [b, vecMul, dotProduct]
         rw [this, ← dotProduct_mulVec, hw, dotProduct_zero]
       exact ⟨by simp [act, hw, h1, h2], h1⟩
-    · have : Pi.single x 1 ∈ W := ⟨funext fun u => by simp [act, horizontalPoints, boxFinset, al x u, ha], by simp [horizontalPoints]⟩
+    · have : Pi.single x 1 ∈ W := ⟨funext fun u => by simp [act, haZero, hbNeg, al x u, ha], by simp [haZero]⟩
       have := congrFun (LinearMap.mem_ker.1 (e ▸ this)) z
       simp [al x z, hz] at this
-  have routing_lower_bound : W < LinearMap.ker (E'.map ((↑) : ℤ → ℝ)).mulVecLin := by
+  have hKerLt : W < LinearMap.ker (E'.map ((↑) : ℤ → ℝ)).mulVecLin := by
     have c1 : (((↑) : ℤ → ℝ) ∘ a) ⬝ᵥ (↑) ∘ y = 1 := by
       simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) ay
     have c2 : (((↑) : ℤ → ℝ) ∘ b) ⬝ᵥ (↑) ∘ y = 0 := by
-      simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) hArithmetic2
-    have finiteness_branch_of_auxiliary_results : E.map ((↑) : ℤ → ℝ) *ᵥ (↑) ∘ y = -(↑) ∘ b := funext fun u => by
+      simpa [dotProduct] using congrArg ((↑) : ℤ → ℝ) hDotZero
+    have hMulVec2 : E.map ((↑) : ℤ → ℝ) *ᵥ (↑) ∘ y = -(↑) ∘ b := funext fun u => by
       simpa [mulVec, dotProduct] using congrArg ((↑) : ℤ → ℝ) (congrFun hb u)
     refine lt_of_le_of_ne inf_le_left fun e => ?_
-    have : (↑) ∘ y ∈ W := e ▸ LinearMap.mem_ker.2 (by simp [act, c1, c2, finiteness_branch_of_auxiliary_results])
+    have : (↑) ∘ y ∈ W := e ▸ LinearMap.mem_ker.2 (by simp [act, c1, c2, hMulVec2])
     exact one_ne_zero (c1.symm.trans this.2)
   exact (Nat.succ_le_succ (Submodule.finrank_lt_finrank_of_lt l1)).trans
-    (Submodule.finrank_lt_finrank_of_lt routing_lower_bound)
+    (Submodule.finrank_lt_finrank_of_lt hKerLt)
 
 private theorem exists_sum_of_integral_wedges (alt : Eᵀ = -E)
     (h : Fintype.card κ ≤ Module.finrank ℝ (LinearMap.ker (E.map ((↑) : ℤ → ℝ)).mulVecLin) + 2 *
@@ -199,7 +199,7 @@ theorem exists_principal_complexStructure {Ω : Matrix (Fin g) (Fin g) ℂ} (h :
   have hX : Xᵀ = X := by
     ext a b
     simpa using congrArg Complex.re (congrFun₂ h.1 a b)
-  have hYAux6 : Yᵀ = Y := hY.1
+  have hYSymm : Yᵀ = Y := hY.1
   have u : IsUnit Y.det := (isUnit_iff_isUnit_det _).1 hY.isUnit
   have one : (1 : Matrix (Fin g) (Fin g) ℝ).map ((↑) : ℝ → ℂ) = 1 :=
     Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one
@@ -229,7 +229,7 @@ theorem exists_principal_complexStructure {Ω : Matrix (Fin g) (Fin g) ℂ} (h :
       map_J _ (Int.castRingHom ℝ), J, fromBlocks_neg, fromBlocks_transpose,
         conjTranspose_eq_transpose_of_trivial,
       fromBlocks_transpose]
-    simp [fromBlocks_multiply, transpose_nonsing_inv, hX, hYAux6, Matrix.mul_assoc]
+    simp [fromBlocks_multiply, transpose_nonsing_inv, hX, hYSymm, Matrix.mul_assoc]
   · rw [det_neg]
     exact (isUnit_one.neg.pow _).mul (isUnit_det_J _ _)
 
@@ -459,40 +459,40 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g →
     (hQ : ∀ z ∈ periodLattice3 Ω, Q *ᵥ z ∈ Λ) (hM : ∀ z, z ∈ Λ ↔ M *ᵥ z ∈ periodLattice3 Ω) {j}
     (p : IsComplexStructure (periodMatrix Ω) j) (k₀ : k ≠ 0)
     (all : ∀ e ∈ endomorphismRing j, e * e = e → HasBoundedSplitting j e k) : IsIsogenousToPeriodLattice Λ k := by
-  obtain ⟨e, hIdem4, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
+  obtain ⟨e, hRank, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
     rw [← mulVec_mulVec]; exact (hM _).1 (hQ z hz)
   set P := periodMatrix Ω with hP
-  have heAux9 : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
+  have hProjFix : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
     rw [Matrix.mul_assoc, he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLeftInv10, Matrix.one_mul]
   have idem : e * e = e := by
     refine Matrix.map_injective (Int.cast_injective (α := ℝ)) (p.real_matrix_eq_of_mul_eq ?_)
     change _ * Matrix.map (Matrix.map _ _) _ = _ * Matrix.map (Matrix.map _ _) _
     rw [ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, map_intCast_mul7, ← Matrix.mul_assoc, he,
       Matrix.mul_assoc M,
-      Matrix.mul_assoc M, heAux9]
-  obtain ⟨G, alt, DominatesIterates, hPosDef10, ker⟩ := all e hIdem4 idem
-  obtain ⟨r, A, B, mem_top_of_mem_bot, AB⟩ := exists_integral_idempotent_splitting idem
-  have eB : e * B = B := by rw [← mem_top_of_mem_bot, Matrix.mul_assoc, AB, Matrix.mul_one]
-  have hGEq : eᵀ * G = G := by
-    have := congrArg transpose DominatesIterates
+      Matrix.mul_assoc M, hProjFix]
+  obtain ⟨G, alt, hPos, hPosDef10, ker⟩ := all e hRank idem
+  obtain ⟨r, A, B, hEB, AB⟩ := exists_integral_idempotent_splitting idem
+  have eB : e * B = B := by rw [← hEB, Matrix.mul_assoc, AB, Matrix.mul_one]
+  have hTransposeFix : eᵀ * G = G := by
+    have := congrArg transpose hPos
     rwa [transpose_mul, alt, Matrix.mul_neg, neg_inj] at this
-  have hABLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
+  have hLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, ← map_intCast_mul7, AB, Matrix.map_one _ Int.cast_zero Int.cast_one,
       one_mulVec]
-  have heFixB : ∀ x : Fin r → ℝ, e.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = B.map ((↑) : ℤ →
+  have hMulVec : ∀ x : Fin r → ℝ, e.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = B.map ((↑) : ℤ →
     ℝ) *ᵥ x :=
     fun x => by rw [mulVec_mulVec, ← map_intCast_mul7, eB]
-  have hGBIntegral : ∀ (x : Fin r → ℝ) (y : _ → ℤ), G.map (↑) *ᵥ B.map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
+  have hIntegral : ∀ (x : Fin r → ℝ) (y : _ → ℤ), G.map (↑) *ᵥ B.map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
       ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => by
     obtain ⟨z, hz⟩ := ker _ y hy
     refine ⟨A *ᵥ z, ?_⟩
-    rw [← intCast_matrix_mulVec, ← hz, heFixB, mulVec_smul, hABLeftInv]
+    rw [← intCast_matrix_mulVec, ← hz, hMulVec, mulVec_smul, hLeftInv]
   have hPeriodic18 : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ →
     ℝ)) := by
     refine ⟨?_, fun x y hxy => ?_, fun z => ?_⟩
     · rw [map_ofReal_mul5, map_ofReal_mul5, ofReal_map_intCast_matrix, ofReal_map_intCast_matrix,
         ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul7, mem_top_of_mem_bot, heAux9, Matrix.mul_assoc Q,
+        ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul7, hEB, hProjFix, Matrix.mul_assoc Q,
           p.1,
         Matrix.mul_smul, Matrix.smul_mul]
     · have key : ∀ x : Fin r → ℝ, M *ᵥ (Q * P * B.map ((↑) : ℤ → ℂ)) *ᵥ (fun i => (x i : ℂ)) =
@@ -502,22 +502,22 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g →
           ← mulVec_mulVec, intCast_mulVec_ofReal]
       have := congrArg (M *ᵥ ·) hxy
       simp only [key] at this
-      rw [← hABLeftInv x, ← hABLeftInv y, p.2.1 this]
+      rw [← hLeftInv x, ← hLeftInv y, p.2.1 this]
     · obtain ⟨y, hy⟩ := p.2.2 (M *ᵥ z)
       refine ⟨A.map ((↑) : ℤ → ℝ) *ᵥ y, ?_⟩
       have hy' : P *ᵥ (fun i => (y i : ℂ)) = M *ᵥ z := hy
       change _ *ᵥ (fun i => ((A.map ((↑) : ℤ → ℝ) *ᵥ y) i : ℂ)) = z
       rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul7,
-        mem_top_of_mem_bot, heAux9,
+        hEB, hProjFix,
         ← mulVec_mulVec, hy', mulVec_mulVec, hLeftInv10, one_mulVec]
   have AE : Aᵀ * (Bᵀ * G * B) = G * B := by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, mem_top_of_mem_bot, hGEq]
-  have hGramIntegral4 : ∀ (x : Fin r → ℝ) (y : Fin r → ℤ), (Bᵀ * G * B).map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
-      ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => hGBIntegral x (Aᵀ *ᵥ y) (by
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, hEB, hTransposeFix]
+  have hGramIntegral : ∀ (x : Fin r → ℝ) (y : Fin r → ℤ), (Bᵀ * G * B).map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
+      ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => hIntegral x (Aᵀ *ᵥ y) (by
     rw [mulVec_mulVec, ← map_intCast_mul7, ← AE, map_intCast_mul7, ← mulVec_mulVec x, hy,
       intCast_matrix_mulVec])
-  refine hPeriodic18.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound hPeriodic18.mul_self_eq_neg_one k₀ ?_ hGramIntegral4)
-    (fun z => ?_) hGramIntegral4
+  refine hPeriodic18.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound hPeriodic18.mul_self_eq_neg_one k₀ ?_ hGramIntegral)
+    (fun z => ?_) hGramIntegral
   · rw [transpose_mul, transpose_mul, transpose_transpose, alt, Matrix.neg_mul, Matrix.mul_neg,
       Matrix.mul_assoc]
   · have := hPosDef10.conjTranspose_mul_mul_same (B.map ((↑) : ℤ → ℝ))
@@ -530,7 +530,7 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g →
       obtain ⟨m, hm⟩ := mem_periodLattice_iff3.1 ((hM z).1 hz)
       refine ⟨A *ᵥ m, ?_⟩
       rw [← intCast_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul7,
-        mem_top_of_mem_bot, heAux9,
+        hEB, hProjFix,
         ← mulVec_mulVec]
       exact (congrArg (Q *ᵥ ·) hm).trans (by simp only [mulVec_mulVec, hLeftInv10, one_mulVec])
     · rintro ⟨m, rfl⟩

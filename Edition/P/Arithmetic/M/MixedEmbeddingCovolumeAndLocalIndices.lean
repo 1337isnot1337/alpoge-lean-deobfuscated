@@ -8,7 +8,7 @@ import P.Arithmetic.S.SuccessiveMinimaAndLocalLatticeIndices
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open NumberField NumberField.mixedEmbedding Matrix MeasureTheory
-open ArithmeticCore.Roth2.Subspace2 (mixedEmbeddingCoords mixed_coordinates_apply)
+open ArithmeticCore.Geometry3.Minkowski (mixedEmbeddingCoords mixed_coordinates_apply)
 open scoped Classical Kronecker
 
 namespace MixedEmbeddingCovolumeBound
@@ -103,8 +103,8 @@ theorem range_integer_embedding_eq_span :
     LinearMap.range (integerLatticeEmbedding F n) = Submodule.span ℤ (Set.range (embeddingBasis F n)) := by
   apply le_antisymm
   · rintro _ ⟨y, rfl⟩
-    let integralBasis2 := Pi.basis fun _ : Fin n => RingOfIntegers.basis F
-    rw [← integralBasis2.sum_repr y, map_sum]
+    let piBasis := Pi.basis fun _ : Fin n => RingOfIntegers.basis F
+    rw [← piBasis.sum_repr y, map_sum]
     refine Submodule.sum_mem _ fun q _ => ?_
     rw [map_smul]
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨(basisIndexEquiv F q.2, q.1), ?_⟩)
@@ -118,12 +118,12 @@ theorem range_integer_embedding_eq_span :
 theorem mixed_embedding_coords_injective : Function.Injective (mixedEmbeddingCoords F n) := by
   refine (injective_iff_map_eq_zero (mixedEmbeddingCoords F n)).2 fun z hz => ?_
   funext k
-  have hIdentity2 : mixedEmbedding F (z k) = 0 := by
+  have hEmbZero : mixedEmbedding F (z k) = 0 := by
     apply (mixedEmbedding.stdBasis F).repr.injective
     ext τ
     have := congrFun hz (τ, k)
     simpa [mixed_coordinates_apply] using this
-  simpa using (map_eq_zero_iff _ (mixedEmbedding F).injective).1 hIdentity2
+  simpa using (map_eq_zero_iff _ (mixedEmbedding F).injective).1 hEmbZero
 
 theorem mixed_lattice_span_eq_map :
     (Submodule.span ℤ (Set.range (embeddingBasis F n))).toAddSubgroup =
@@ -143,7 +143,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
   intro F _ _ n Λ N hN hle hden
   set L₀ := Submodule.span ℤ (Set.range (embeddingBasis F n)) with hLogEstimate
   set L := (Λ.map (mixedEmbeddingCoords F n)).toIntSubmodule with hL
-  have hSubfieldLe2 : L₀ ≤ L := by
+  have hL0Le : L₀ ≤ L := by
     intro y hy
     have hy' : y ∈ L₀.toAddSubgroup := hy
     rw [hLogEstimate, mixed_lattice_span_eq_map] at hy'
@@ -166,7 +166,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
   have : IsZLattice ℝ L := ⟨by
     refine eq_top_iff.2 ?_
     rw [← (IsZLattice.span_top : Submodule.span ℝ (L₀ : Set (index F × Fin n → ℝ)) = ⊤)]
-    exact Submodule.span_mono hSubfieldLe2⟩
+    exact Submodule.span_mono hL0Le⟩
   refine ⟨L, inferInstance, inferInstance, ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact ⟨z, hz, rfl⟩
@@ -174,7 +174,7 @@ theorem mixed_embedding_covolume_bound : MixedEmbeddingCovolumeBound := by
         ((integralVectorSubgroup F n).addSubgroupOf Λ).index := by
       rw [mixed_lattice_span_eq_map]
       exact AddSubgroup.relIndex_map_map_of_injective _ _ (mixed_embedding_coords_injective F n)
-    have hcov := ZLattice.covolume_div_covolume_eq_relIndex L₀ L hSubfieldLe2
+    have hcov := ZLattice.covolume_div_covolume_eq_relIndex L₀ L hL0Le
     rw [hrel, div_eq_iff (ZLattice.covolume_pos L volume).ne'] at hcov
     rw [mul_comm, ← hcov, covolume_span_eq_det_pow, abs_det_stdBasis]
     refine pow_le_pow_left₀ (by positivity) ?_ _
@@ -245,11 +245,11 @@ theorem scaled_mul_vec_place_le_one {ι : Type} [Fintype ι] [DecidableEq ι] {s
     {a : Fin s → F} (ha : a ∈ integralLattice2 V Φ) (w : FinitePlace F) (l : ι) :
     w ((N : F) * (V *ᵥ a) l) ≤ 1 := by
   have ha' : ∀ (w : FinitePlace F) l, w (((Φ w * V) *ᵥ a) l) ≤ 1 := ha
-  obtain ⟨hDetAux4, -, hS⟩ := hst.2 w
+  obtain ⟨hW, -, hS⟩ := hst.2 w
   by_cases hw : w ∈ S
   · have e : V *ᵥ a = (Φ w)⁻¹ *ᵥ ((Φ w * V) *ᵥ a) := by
       rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetAux4), Matrix.one_mul]
+        Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hW), Matrix.one_mul]
     have hb : ∀ j, w (((Φ w * V) *ᵥ a) j) ≤ 1 := ha' w
     rw [e]
     generalize (Φ w * V) *ᵥ a = b at hb ⊢
@@ -270,15 +270,15 @@ theorem local_lattice_denominator_bound : LocalLatticeDenominatorBound := by
   intro F ι _ _ _ _ s V Φ S hst
   classical
   obtain ⟨U, hU⟩ := exists_left_inverse_matrix V hst.1
-  obtain ⟨N, hNBound, hN⟩ := exists_common_integral_multiplier2
+  obtain ⟨N, hNPos, hN⟩ := exists_common_integral_multiplier2
     (Finset.univ.image (fun p : Fin s × ι => U p.1 p.2) ∪
       S.biUnion fun w => Finset.univ.image fun p : ι × ι => (Φ w)⁻¹ p.1 p.2)
-  refine ⟨N * N, Nat.mul_pos hNBound hNBound, fun a ha k => ?_⟩
-  have extended_coordinate_height_bounds : ∀ l, IsIntegral ℤ ((N : F) * (V *ᵥ a) l) := fun l =>
+  refine ⟨N * N, Nat.mul_pos hNPos hNPos, fun a ha k => ?_⟩
+  have hIntegralVa : ∀ l, IsIntegral ℤ ((N : F) * (V *ᵥ a) l) := fun l =>
     is_integral_of_finite_places_le_one2 fun w => scaled_mul_vec_place_le_one hst
       (fun w hw i j => hN _ (Finset.mem_union_right _ (Finset.mem_biUnion.2
         ⟨w, hw, Finset.mem_image.2 ⟨(i, j), Finset.mem_univ _, rfl⟩⟩))) ha w l
-  have hNondegX2 : ∀ l, IsIntegral ℤ ((N : F) * U k l) := fun l =>
+  have hIntegralU : ∀ l, IsIntegral ℤ ((N : F) * U k l) := fun l =>
     hN _ (Finset.mem_union_left _ (Finset.mem_image.2 ⟨(k, l), Finset.mem_univ _, rfl⟩))
   have e : ((N * N : ℕ) : F) * a k = ∑ l, ((N : F) * U k l) * ((N : F) * (V *ᵥ a) l) := by
     conv_lhs => rw [← hU a]
@@ -286,7 +286,7 @@ theorem local_lattice_denominator_bound : LocalLatticeDenominatorBound := by
     simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, Nat.cast_mul]
     exact Finset.sum_congr rfl fun l _ => by ring
   rw [e]
-  exact IsIntegral.sum _ fun l _ => (hNondegX2 l).mul (extended_coordinate_height_bounds l)
+  exact IsIntegral.sum _ fun l _ => (hIntegralU l).mul (hIntegralVa l)
 
 end ArithmeticCore.FixedDegree2
 
@@ -391,15 +391,15 @@ theorem exp_neg_sum_le_local_index (hExistsBound5 : AdmissibleSetsAreSubgroups) 
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr (relative_index_ne_zero_of_le hle' hNonzero)
     simpa using h1
   | insert w T hw ih =>
-    intro ho G₃ hOneLeG
+    intro ho G₃ hG3
     obtain ⟨G₁, hG₁⟩ := (hExistsBound5 F ι n M Φ T).2
     obtain ⟨G₂, hG₂⟩ := (hExistsBound5 F ι n M Φ {w}).2
-    have h₁ := ih (fun v hWitness => ho v (Finset.mem_insert_of_mem hWitness)) G₁ hG₁
+    have h₁ := ih (fun v hvMem => ho v (Finset.mem_insert_of_mem hvMem)) G₁ hG₁
     have h₂ := hLocalStep3 F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
       (ho w (Finset.mem_insert_self w T))
-    obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hOneLeG
+    obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hG3
     have h₃ := hCombine13 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
-      hOneLeG (relative_index_ne_zero_of_le hle' hNonzero)
+      hG3 (relative_index_ne_zero_of_le hle' hNonzero)
     have h₃' : (((integralVectorSubgroup F n).addSubgroupOf G₁).index : ℝ) *
         ((integralVectorSubgroup F n).addSubgroupOf G₂).index ≤ ((integralVectorSubgroup F n).addSubgroupOf G₃).index := by
       exact_mod_cast h₃
@@ -412,11 +412,11 @@ open LocalMinorCovolumeReduction in
 theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
   intro hden hExistsBound5 hfin hLocalStep3 hCombine13 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
   obtain ⟨⟨G, hG⟩, G', hG'⟩ := hExistsBound5 F ι n M Φ T
-  obtain ⟨N, hN, hIsIntegral3⟩ := hden F ι n M Φ S hst
+  obtain ⟨N, hN, hNSpec⟩ := hden F ι n M Φ S hst
   obtain ⟨hint, hle', hNonzero⟩ := hfin F ι n M Φ S T G G' hst hunit hG hG'
-  obtain ⟨L, hdisc, hM4, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
-    (fun a ha k => hIsIntegral3 a (hG ▸ ha) k)
-  refine ⟨L, hdisc, hM4, fun y hy => ?_, ?_⟩
+  obtain ⟨L, hdisc, hLSpec, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
+    (fun a ha k => hNSpec a (hG ▸ ha) k)
+  refine ⟨L, hdisc, hLSpec, fun y hy => ?_, ?_⟩
   · obtain ⟨z, hz, rfl⟩ := hmem y hy
     exact ⟨z, hG ▸ hz, rfl⟩
   · have hloc := exp_neg_sum_le_local_index hExistsBound5 hfin hLocalStep3 hCombine13 hst hunit G hG o T ho G' hG'

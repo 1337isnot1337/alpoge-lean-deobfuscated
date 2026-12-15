@@ -86,32 +86,32 @@ theorem hRescale2 (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q :
     (hWitness : Vec2 Γ fun a (q : Fin (c a) × Fin (p a) × Fin (p a)) => v a q.1 q.2.1 q.2.2) (hξ : Vec2 Γ ξ) (hf : AdmissibleSubspaceSequence Γ f) :
     IsFormula Γ fun a => badPair (E a) (b a) (m a) (y a) (τ a) (u a) (v a) (ξ a) (f a) := by
   have yp := sort_fin2 K h.p
-  have hIndexJ : Vec2 Γ fun a j => base_scale_input (u a j) (v a j) := isVector_of_coords K fun _ σ w j hj =>
+  have hGammaProp : Vec2 Γ fun a j => base_scale_input (u a j) (v a j) := isVector_of_coords K fun _ σ w j hj =>
     is_scalar_binary_values_input K M (u := fun e => u (σ e) (j e)) (v := fun e => v (σ e) (j e)) (is_nat_comp K w h.p) (is_vector_fixed_row K (isVector_pullback K w hu :) hj :)
       (is_vector_fixed_row K (isVector_pullback K w hWitness :) hj :)
   have s1 := (R Γ (fun a => Fin (p a)) yp E τ h.E h.τ).1
   have s2 := hActive K yp (Φ := fun a i => τ a i ≠ 0 ∧ HasBoundedRationalExpression (b a) (y a) (τ a i)) fun _ _ w _ hi =>
     isFormula_and2 K (isFormula_ne_zero K (definable_comp_apply2 K w h.τ hi :) :) (is_formula_has_bounded_rational_expression V (h.reindex6 K w) (definable_comp_apply2 K w h.τ hi :) :)
-  have hSumEstimate3 := hActive K (sort_fin2 K h.c) (Φ := fun a j => ξ a j ≠ 0 ∧ base_scale_input (u a j) (v a j) ≠ 0 ∧ HasBoundedRationalExpression (b a) (y a) (ξ a j) ∧
+  have hUnif := hActive K (sort_fin2 K h.c) (Φ := fun a j => ξ a j ≠ 0 ∧ base_scale_input (u a j) (v a j) ≠ 0 ∧ HasBoundedRationalExpression (b a) (y a) (ξ a j) ∧
       ∀ i, HasBoundedRationalExpression (b a) (y a) (u a j i) ∧ HasBoundedImplicitDerivative (b a) (τ a) (u a j i) fun l => v a j l i) fun _ σ w j hj =>
-    isFormula_and2 K (isFormula_ne_zero K (definable_comp_apply2 K w hξ hj :) :) (isFormula_and2 K (isFormula_ne_zero K (definable_comp_apply2 K w hIndexJ hj :) :) (isFormula_and2 K (is_formula_has_bounded_rational_expression V (h.reindex6 K w) (definable_comp_apply2 K w hξ hj :) :)
+    isFormula_and2 K (isFormula_ne_zero K (definable_comp_apply2 K w hξ hj :) :) (isFormula_and2 K (isFormula_ne_zero K (definable_comp_apply2 K w hGammaProp hj :) :) (isFormula_and2 K (is_formula_has_bounded_rational_expression V (h.reindex6 K w) (definable_comp_apply2 K w hξ hj :) :)
       (is_formula_bounded_values_and_derivatives K V R (u := fun e => u (σ e) (j e)) (v := fun e => v (σ e) (j e)) (h.reindex6 K w) (is_vector_fixed_row K (isVector_pullback K w hu :) hj :)
         (is_vector_fixed_row K (isVector_pullback K w hWitness :) hj :))))
-  have hFrame6 := C Γ (fun _ => Unit) (embed4 K Γ) (fun a => Option (Fin (p a))) b c (fun _ _ => 0)
+  have hTriv := C Γ (fun _ => Unit) (embed4 K Γ) (fun a => Option (Fin (p a))) b c (fun _ _ => 0)
     (fun a j i => base_scale_input (u a j) (v a j) ^ m a / f a / i.elim 1 (τ a)) (fun _ _ _ => 0) (isType_option K yp) h.b h.c (definable_zero2 K _)
-    (isVector_of_coords K fun _ _ w _ hq => (is_scalar_div M (is_scalar_div M (scale2 K (definable_comp_apply2 K w hIndexJ (isIndex_prod_components K hq).1 :) (is_nat_comp K w h.m)) (hAbsBound4 K w hf))
+    (isVector_of_coords K fun _ _ w _ hq => (is_scalar_div M (is_scalar_div M (scale2 K (definable_comp_apply2 K w hGammaProp (isIndex_prod_components K hq).1 :) (is_nat_comp K w h.m)) (hAbsBound4 K w hf))
       (definable_comp_apply2 K w (isVector_option_elim_one K yp h.τ) (isIndex_prod_components K hq).2 :) :)) (definable_zero2 K _)
-  have hFrame7 := C Γ ι h.t (fun a => Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a))) b c y
+  have hMain := C Γ ι h.t (fun a => Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a))) b c y
     (fun a j => hundred_le_lam ((base_scale_input (u a j) (v a j) * ξ a j) ^ m a / f a) (τ a) (u a j) (ξ a j))
     (fun a j => Sum.elim (fun _ => 0) fun _ => (ξ a j)⁻¹) (is_index_sum K (isType_option K yp) (isType_option K (is_index_sum K yp yp))) h.b h.c h.y
     (isVector_of_coords K fun _ _ w _ hq => by
       have j := (isIndex_prod_components K hq).1
       have x := definable_comp_apply2 K w hξ j
-      have s := definable_apply K (is_vector_implicit_derivative_input K M (is_nat_comp K w h.p) (is_scalar_div M (scale2 K (segmentProfile K (definable_comp_apply2 K w hIndexJ j :) x) (is_nat_comp K w h.m)) (hAbsBound4 K w hf)) (isVector_pullback K w h.τ :)
+      have s := definable_apply K (is_vector_implicit_derivative_input K M (is_nat_comp K w h.p) (is_scalar_div M (scale2 K (segmentProfile K (definable_comp_apply2 K w hGammaProp j :) x) (is_nat_comp K w h.m)) (hAbsBound4 K w hf)) (isVector_pullback K w h.τ :)
         (is_vector_fixed_row K (isVector_pullback K w hu :) j :) x) (isIndex_prod_components K hq).2
       exact s)
     (isVector_of_coords K fun _ _ w _ hq => (definable_apply K (admissible_zero_inverse_vector K M (is_nat_comp K w h.p) (definable_comp_apply2 K w hξ (isIndex_prod_components K hq).1 :)) (isIndex_prod_components K hq).2 :))
-  have s := isFormula_and2 K s1 (isFormula_and2 K (isFormula_ne_zero K hf) (isFormula_and2 K (is_formula_has_bounded_rational_expression V h hf) (isFormula_and2 K s2 (isFormula_and2 K hSumEstimate3 (isFormula_and2 K hFrame6 hFrame7)))))
+  have s := isFormula_and2 K s1 (isFormula_and2 K (isFormula_ne_zero K hf) (isFormula_and2 K (is_formula_has_bounded_rational_expression V h hf) (isFormula_and2 K s2 (isFormula_and2 K hUnif (isFormula_and2 K hTriv hMain)))))
   exact s
 
 theorem hSecondProduct (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q : Fin (c a) × Fin (p a)) => u a q.1 q.2)
@@ -125,10 +125,10 @@ theorem hSecondProduct (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a
 theorem is_formula_exists_jacobian_certificate (h : AdmissibleData2 Γ E b m c y τ) : IsFormula Γ fun a => ∃ (u : Fin (c a) → Fin (p a) → ℂ) (v : _) (ξ : _) (f : ℂ),
     badPair (E a) (b a) (m a) (y a) (τ a) u v ξ f := by
   have yp := sort_fin2 K h.p
-  have hInvLogMulLe := sort_fin2 K h.c
-  have s := is_formula_exists_vector K (lift6 K hInvLogMulLe yp) (Φ := fun a U => ∃ W : Fin (c a) × Fin (p a) × Fin (p a) → ℂ, ∃ ξ f,
+  have hcSpec := sort_fin2 K h.c
+  have s := is_formula_exists_vector K (lift6 K hcSpec yp) (Φ := fun a U => ∃ W : Fin (c a) × Fin (p a) × Fin (p a) → ℂ, ∃ ξ f,
       badPair (E a) (b a) (m a) (y a) (τ a) (fun j i => U (j, i)) (fun j l i => W (j, l, i)) ξ f) fun _ σ w U hU =>
-    is_formula_exists_vector K (hOrth3 K w (lift6 K hInvLogMulLe (lift6 K yp yp)) :) (Φ := fun e W => ∃ ξ f, badPair (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e))
+    is_formula_exists_vector K (hOrth3 K w (lift6 K hcSpec (lift6 K yp yp)) :) (Φ := fun e W => ∃ ξ f, badPair (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e))
       (fun j i => U e (j, i)) (fun j l i => W (j, l, i)) ξ f) fun _ ρ w' W hW =>
         hSecondProduct K M V R C (u := fun e j i => U (ρ e) (j, i)) (v := fun e j l i => W e (j, l, i)) (h.reindex6 K (computable_comp3 K w w'))
           (isVector_pullback K w' hU :) hW

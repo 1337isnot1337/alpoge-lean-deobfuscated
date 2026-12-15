@@ -48,7 +48,7 @@ theorem algClosedCharZeroModel_standard : AlgClosedCharZeroModel := by
       ⟨Nat.cast_succ (R := ℂ) n, Nat.cast_ne_zero (R := ℂ).2 n.succ_ne_zero⟩, rfl, rfl, rfl, rfl, fun h => (exists_horner_root e n).elim h⟩⟩, fun M ⟨h1, h2⟩ => ?_⟩
   let o := M.constantSymbol (a := .k) (0 : ℂ)
   let e₀ := M.constantSymbol (a := .e) (0 : E)
-  have pathValue : ∀ a, numeral M (a + 1) = M.ap (a := .n) (b := .n) (c := .n) (fun a _ : ℕ => a + 1) (numeral M a) (numeral M a) := fun a => Function.iterate_succ_apply' _ a _
+  have hDigitSucc : ∀ a, numeral M (a + 1) = M.ap (a := .n) (b := .n) (c := .n) (fun a _ : ℕ => a + 1) (numeral M a) (numeral M a) := fun a => Function.iterate_succ_apply' _ a _
   have co : ∀ (m : ℕ) (v : ℕ → M.T .k), ∃ e, ∀ i < m, readModelSequence M e i = v i := fun m => by
     induction m with
     | zero => exact fun _ => ⟨e₀, fun _ h => absurd h (Nat.not_lt_zero _)⟩
@@ -59,7 +59,7 @@ theorem algClosedCharZeroModel_standard : AlgClosedCharZeroModel := by
       cases i with
       | zero => exact (h2 (v 0) e (numeral M 0)).2.2.1
       | succ i =>
-        rw [readModelSequence, pathValue]
+        rw [readModelSequence, hDigitSucc]
         exact Eq.trans (h2 (v 0) e (numeral M i)).2.2.2.1 (he i (Nat.lt_of_succ_lt_succ l))
   let K : Field (M.T .k) := @Field.ofMinimalAxioms _ ⟨M.ap (a := .k) (b := .k) (c := .k) (· + ·)⟩ ⟨M.ap (a := .k) (b := .k) (c := .k) (· * ·)⟩
     ⟨fun x => M.ap (a := .k) (b := .k) (c := .k) (fun x _ => -x) x x⟩ ⟨fun x => M.ap (a := .k) (b := .k) (c := .k) (fun x _ => x⁻¹) x x⟩ ⟨o⟩ ⟨M.constantSymbol (a := .k) (1 : ℂ)⟩
@@ -74,11 +74,11 @@ theorem algClosedCharZeroModel_standard : AlgClosedCharZeroModel := by
       induction n with
       | zero => exact Eq.symm (h2 x e (numeral M 0)).2.2.2.2.1
       | succ n ih =>
-        rw [hornerEval, ih, readModelSequence.eq_1 M _ (n + 1), pathValue]
+        rw [hornerEval, ih, readModelSequence.eq_1 M _ (n + 1), hDigitSucc]
         exact Eq.symm (h2 x e (numeral M n)).2.2.2.2.2.1
     refine ⟨readModelSequence M e, x, he, ?_⟩
-    rw [this, readModelSequence, pathValue]
+    rw [this, readModelSequence, hDigitSucc]
     exact hx
-  · simp only [pathValue]
+  · simp only [hDigitSucc]
     exact (h2 o e₀ (numeral M n)).2.1
 end Complexes.FieldModelAxioms

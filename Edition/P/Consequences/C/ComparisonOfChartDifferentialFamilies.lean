@@ -95,12 +95,12 @@ private theorem algebraic_of_mem_all_chart_algebras {k K : Type} [Field k] [Fiel
   have hnot : f ∉ (integralClosure k K).toSubring := fun h => hna (IsIntegral.isAlgebraic h)
   haveI : IsIntegrallyClosedIn (integralClosure k K).toSubring K :=
     inferInstanceAs (IsIntegrallyClosedIn (integralClosure k K) K)
-  obtain ⟨V, hSubset2, hMapAux2⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hnot
+  obtain ⟨V, hLeV, hNotMemV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hnot
   have hk : ∀ t : k, algebraMap k K t ∈ V := fun t =>
-    hSubset2 (show algebraMap k K t ∈ (integralClosure k K).toSubring from isIntegral_algebraMap)
+    hLeV (show algebraMap k K t ∈ (integralClosure k K).toSubring from isIntegral_algebraMap)
   obtain ⟨b, -, hb⟩ := Finset.exists_max_image Finset.univ (fun l => V.valuation (ζ l)) ⟨o, Finset.mem_univ _⟩
   have hvo : V.valuation (ζ o) ≠ 0 := (Valuation.ne_zero_iff _).2 ho
-  have hZetaBaseNeZero : ζ b ≠ 0 := by
+  have hZetaNe : ζ b ≠ 0 := by
     intro h0
     have h1 := hb o (Finset.mem_univ _)
     rw [h0, map_zero] at h1
@@ -109,8 +109,8 @@ private theorem algebraic_of_mem_all_chart_algebras {k K : Type} [Field k] [Fiel
     intro l
     rw [← V.valuation_le_one_iff, map_div₀]
     exact div_le_one_of_le₀ (hb l (Finset.mem_univ _)) zero_le'
-  exact hMapAux2 (Algebra.adjoin_induction (p := fun x _ => x ∈ V) (fun x hx => by obtain ⟨l, rfl⟩ := hx; exact hmem l)
-    hk (fun x y _ _ hx hy => add_mem hx hy) (fun x y _ _ hx hy => mul_mem hx hy) (hf b hZetaBaseNeZero))
+  exact hNotMemV (Algebra.adjoin_induction (p := fun x _ => x ∈ V) (fun x hx => by obtain ⟨l, rfl⟩ := hx; exact hmem l)
+    hk (fun x y _ _ hx hy => add_mem hx hy) (fun x y _ _ hx hy => mul_mem hx hy) (hf b hZetaNe))
 
 private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] {o : Fin (S.r + 1)}
     {ζ : Fin (S.r + 1) → K} (hζ : S.ω.IsGenericPoint2 o ζ) {f : K} (hAlg16 : IsAlgebraic S.k f)
@@ -120,13 +120,13 @@ private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibilit
   let P₀ : S.ω.RationalPoint2 S.k := (0 : S.G.RationalPoint2 S.k)
   obtain ⟨b, e, he, hPe⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous P₀
   obtain ⟨u, hu, hxu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul hPe (importedLogForms.RationalPoint2.has_rep P₀)
-  have hEvalZero : ∀ (q : MvPolynomial (Fin (S.r + 1)) S.k) (N : ℕ), q.IsHomogeneous N → aeval ζ q = 0 →
+  have hHomVanish : ∀ (q : MvPolynomial (Fin (S.r + 1)) S.k) (N : ℕ), q.IsHomogeneous N → aeval ζ q = 0 →
       aeval e q = 0 := fun q N hq h0 => by
     have h1 := hζ.2.2 S.k P₀ q N hq h0
     rw [hxu, aeval_smul_of_homogeneous hq, mul_eq_zero] at h1
     exact h1.resolve_left (pow_ne_zero _ hu)
   have hb : ζ b ≠ 0 := fun h0 => by
-    have h1 := hEvalZero (X b) 1 (isHomogeneous_X _ _) (by rw [aeval_X, h0])
+    have h1 := hHomVanish (X b) 1 (isHomogeneous_X _ _) (by rw [aeval_X, h0])
     rw [aeval_X, he.2.1] at h1
     exact one_ne_zero h1
   have hfb := hf b hb
@@ -140,19 +140,19 @@ private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibilit
     rw [← Polynomial.aeval_algHom_apply]
     change Polynomial.aeval (aeval (fun l => ζ l / ζ b) a) (minpoly S.k f) = 0
     rw [ha, minpoly.aeval]
-  obtain ⟨A', hHomogeneous8, hAHomogenize⟩ := exists_homogeneous_chart_extension A b A.totalDegree le_rfl
+  obtain ⟨A', hHomogeneous8, hDegLe⟩ := exists_homogeneous_chart_extension A b A.totalDegree le_rfl
   have hAevalZero11 : aeval ζ A' = 0 := by
     have hScale46 : ζ = ζ b • (fun l => ζ l / ζ b) := funext fun l => by
       simp [Pi.smul_apply, smul_eq_mul, mul_div_cancel₀ _ hb]
-    rw [hScale46, aeval_smul_of_homogeneous hHomogeneous8, hAHomogenize K _ (by simp [hb]), hA, mul_zero]
-  have heAux3 : aeval e A = 0 := by
-    rw [← hAHomogenize S.k e he.2.1]
-    exact hEvalZero A' _ hHomogeneous8 hAevalZero11
-  have hRoot5 : Polynomial.aeval (aeval e a) (minpoly S.k f) = 0 := by
+    rw [hScale46, aeval_smul_of_homogeneous hHomogeneous8, hDegLe K _ (by simp [hb]), hA, mul_zero]
+  have hAevalZero : aeval e A = 0 := by
+    rw [← hDegLe S.k e he.2.1]
+    exact hHomVanish A' _ hHomogeneous8 hAevalZero11
+  have hMinpolyRoot : Polynomial.aeval (aeval e a) (minpoly S.k f) = 0 := by
     rw [Polynomial.aeval_algHom_apply]
-    exact heAux3
+    exact hAevalZero
   have hIndexWeightEq := Polynomial.degree_eq_one_of_irreducible_of_root (minpoly.irreducible hint)
-    (x := aeval e a) (by simpa [Polynomial.IsRoot, Polynomial.coe_aeval_eq_eval] using hRoot5)
+    (x := aeval e a) (by simpa [Polynomial.IsRoot, Polynomial.coe_aeval_eq_eval] using hMinpolyRoot)
   have hq : (minpoly S.k f).leadingCoeff = 1 := minpoly.monic hint
   have hx : Polynomial.aeval f (minpoly S.k f) = 0 := minpoly.aeval _ _
   rw [Polynomial.eq_X_add_C_of_degree_eq_one hIndexWeightEq, hq, Polynomial.C_1, one_mul, Polynomial.aeval_add,
@@ -171,39 +171,39 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
   classical
   obtain ⟨Φ⟩ := hConstruction11 S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.spanning S.closed K o ζ hζ
   obtain ⟨μ, hμ⟩ := hc
-  have hMkEq2 : ζ o = 1 := hζ.1.2.1
-  have hZetaNeZero3 : ζ o ≠ 0 := by rw [hMkEq2]; exact one_ne_zero
+  have hZetaOne : ζ o = 1 := hζ.1.2.1
+  have hZetaNeZero3 : ζ o ≠ 0 := by rw [hZetaOne]; exact one_ne_zero
   let Ω := AlgebraicClosure K
-  let localizationLift2 : S.E →ₐ[S.k] Ω := IsAlgClosed.lift
-  letI : Algebra S.E Ω := localizationLift2.toRingHom.toAlgebra
-  haveI : IsScalarTower S.k S.E Ω := IsScalarTower.of_algebraMap_eq fun c => (localizationLift2.commutes c).symm
+  let embedE : S.E →ₐ[S.k] Ω := IsAlgClosed.lift
+  letI : Algebra S.E Ω := embedE.toRingHom.toAlgebra
+  haveI : IsScalarTower S.k S.E Ω := IsScalarTower.of_algebraMap_eq fun c => (embedE.commutes c).symm
   have hcomp : ∀ (z : Fin (S.r + 1) → K) (q : MvPolynomial (Fin (S.r + 1)) S.k),
       aeval (fun l => algebraMap K Ω (z l)) q = algebraMap K Ω (aeval z q) := fun z q =>
     aeval_map_coords (IsScalarTower.toAlgHom S.k K Ω) z q
-  have hOmegaPos : ∀ (D : Derivation S.k K K) (b : Fin (S.r + 1)), ζ b ≠ 0 →
+  have hDerivRel : ∀ (D : Derivation S.k K K) (b : Fin (S.r + 1)), ζ b ≠ 0 →
       (∀ a, algebraMap K Ω (chartDifferential ζ b (S.ω.c a b) D) =
         ∑ i, μ a i • algebraMap K Ω (chartDifferential ζ b (c i b) D)) ∧
       ∀ i b', ζ b' ≠ 0 → chartDifferential ζ b (c i b) D = chartDifferential ζ b' (c i b') D := by
     intro D b hb
-    obtain ⟨D₁, hDBound⟩ := FieldDerivations.exists_derivation_extension (E := S.k) (C := K) (K := Ω) D
+    obtain ⟨D₁, hDExt⟩ := FieldDerivations.exists_derivation_extension (E := S.k) (C := K) (K := Ω) D
     have hE : ∀ f : S.E, D₁ (algebraMap S.E Ω f) = 0 := fun f =>
       FieldDerivations.derivation_eq_zero_of_isAlgebraic D₁ (Algebra.IsAlgebraic.isAlgebraic (R := S.k) f).algebraMap
-    obtain ⟨derivExt, hImageAux2⟩ := FieldDerivations.exists_derivation_over_of_vanishes (E := S.k) (C := S.E) (K := Ω) D₁ hE
-    have hCoeff2 : ∀ t : K, derivExt (algebraMap K Ω t) = algebraMap K Ω (D t) := fun t => by rw [hImageAux2, hDBound]
+    obtain ⟨derivExt, hDerivExt⟩ := FieldDerivations.exists_derivation_over_of_vanishes (E := S.k) (C := S.E) (K := Ω) D₁ hE
+    have hExtEq : ∀ t : K, derivExt (algebraMap K Ω t) = algebraMap K Ω (D t) := fun t => by rw [hDerivExt, hDExt]
     have hconv : ∀ (z : Fin (S.r + 1) → K) (q : Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.k),
         ∑ l, aeval (fun j => algebraMap K Ω (z j)) (q l) * derivExt (algebraMap K Ω (z l)) =
           algebraMap K Ω (∑ l, aeval z (q l) * D (z l)) := fun z q => by
-      simp only [hcomp, hCoeff2, map_sum, map_mul]
+      simp only [hcomp, hExtEq, map_sum, map_mul]
     have hxb : algebraMap K Ω (ζ b / ζ b) = 1 := by rw [div_self hb, map_one]
     have hScale46 : (fun l => ζ l / ζ b) = (ζ b)⁻¹ • ζ := funext fun l => by simp [div_eq_inv_mul]
-    have hRhoX : ∀ i, aeval (fun l => algebraMap K Ω (ζ l / ζ b)) (S.ρ i) = 0 := fun i => by
+    have hRhoZero : ∀ i, aeval (fun l => algebraMap K Ω (ζ l / ζ b)) (S.ρ i) = 0 := fun i => by
       obtain ⟨e, he⟩ := S.homogeneous i
       rw [hcomp (fun l => ζ l / ζ b), hScale46, aeval_smul_of_homogeneous he, hζ.1.2.2 i, mul_zero, map_zero]
     have hx0 : (fun l => algebraMap K Ω (ζ l / ζ b)) ≠ 0 := fun h => by
       have h1 := congrFun h b
       rw [hxb] at h1
       exact one_ne_zero h1
-    have hExpandedSolution := (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 hx0).1 hRhoX
+    have hExpandedSolution := (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 hx0).1 hRhoZero
     obtain ⟨-, hD⟩ := hμ Ω b (fun l => algebraMap K Ω (ζ l / ζ b)) (hΛ b) hxb hExpandedSolution
     obtain ⟨h1, h2⟩ := hD derivExt
     refine ⟨fun a => ?_, fun i b' hb' => ?_⟩
@@ -218,30 +218,30 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
       have h := h2 i b' ((map_ne_zero _).2 (div_ne_zero hb' hb))
       simp only [chartLogDifferential, hΛ b', Finset.notMem_empty, if_false, hq, hconv] at h
       exact (algebraMap K Ω).injective h
-  have hVSpec : ∀ D i b, ζ b ≠ 0 → chartDifferential ζ b (c i b) D = chartDifferential ζ o (c i o) D := fun D i b hb =>
-    ((hOmegaPos D o hZetaNeZero3).2 i b hb).symm
-  have hFrame : ∀ D a b, ζ b ≠ 0 → chartDifferential ζ b (S.ω.c a b) D = chartDifferential ζ o (S.ω.c a o) D := by
+  have hDiffIndep : ∀ D i b, ζ b ≠ 0 → chartDifferential ζ b (c i b) D = chartDifferential ζ o (c i o) D := fun D i b hb =>
+    ((hDerivRel D o hZetaNeZero3).2 i b hb).symm
+  have hDiffIndepC : ∀ D a b, ζ b ≠ 0 → chartDifferential ζ b (S.ω.c a b) D = chartDifferential ζ o (S.ω.c a o) D := by
     intro D a b hb
     apply (algebraMap K Ω).injective
-    rw [(hOmegaPos D b hb).1 a, (hOmegaPos D o hZetaNeZero3).1 a]
-    exact Finset.sum_congr rfl fun i _ => by rw [(hOmegaPos D b hb).2 i o hZetaNeZero3]
+    rw [(hDerivRel D b hb).1 a, (hDerivRel D o hZetaNeZero3).1 a]
+    exact Finset.sum_congr rfl fun i _ => by rw [(hDerivRel D b hb).2 i o hZetaNeZero3]
   have hW : ∀ j a, chartDifferential ζ o (S.ω.c a o) (Φ.D j) = algebraMap S.k K (Φ.e j a) := by
     intro j a
     rw [← Φ.coeffEq j a]
-    simp only [chartDifferential, importedLogForms.value2, hMkEq2, div_one]
+    simp only [chartDifferential, importedLogForms.value2, hZetaOne, div_one]
   have hf : ∀ i j, ∃ F : S.k, chartDifferential ζ o (c i o) (Φ.D j) = algebraMap S.k K F := by
     intro i j
     have hadj : ∀ b, ζ b ≠ 0 →
         chartDifferential ζ o (c i o) (Φ.D j) ∈ Algebra.adjoin S.k (Set.range fun l => ζ l / ζ b) := by
       intro b hb
-      rw [← hVSpec (Φ.D j) i b hb]
+      rw [← hDiffIndep (Φ.D j) i b hb]
       refine Subalgebra.sum_mem _ fun l _ => Subalgebra.mul_mem _ ?_ (Φ.regular b (hΛ b) j l)
       rw [Algebra.adjoin_range_eq_range_aeval]
       exact ⟨c i b l, rfl⟩
     obtain ⟨F, hF⟩ := mem_base_of_algebraic_regular_on_charts S hζ (algebraic_of_mem_all_chart_algebras hZetaNeZero3 hadj) hadj
     exact ⟨F, hF.symm⟩
   choose F hF using hf
-  obtain ⟨lam, hLamBound⟩ := exists_right_inverse_of_independent Φ.independent
+  obtain ⟨lam, hLam⟩ := exists_right_inverse_of_independent Φ.independent
   let κ : Fin p → Fin S.ω.g → S.k := fun i a => ∑ j', F i j' * lam a j'
   have hκ : ∀ i j, ∑ a, algebraMap S.k K (κ i a) * algebraMap S.k K (Φ.e j a) = algebraMap S.k K (F i j) := by
     intro i j
@@ -251,7 +251,7 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
           simp only [κ, Finset.sum_mul, Finset.mul_sum]
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-      _ = F i j := by simp [hLamBound]
+      _ = F i j := by simp [hLam]
   obtain ⟨π, hπ⟩ := LinearMap.exists_leftInverse_of_injective (Algebra.linearMap S.k S.E)
     (LinearMap.ker_eq_bot.2 (algebraMap S.k S.E).injective)
   let μ' : Fin S.ω.g → Fin p → S.k := fun a i => π (μ a i)
@@ -260,14 +260,14 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
     intro j a
     have hE : algebraMap S.k S.E (Φ.e j a) = ∑ i, F i j • μ a i := by
       apply (algebraMap S.E Ω).injective
-      have h := (hOmegaPos (Φ.D j) o hZetaNeZero3).1 a
+      have h := (hDerivRel (Φ.D j) o hZetaNeZero3).1 a
       simp only [hW, hF, Algebra.smul_def, ← IsScalarTower.algebraMap_apply] at h
       simp only [map_sum, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
       rw [h]
       exact Finset.sum_congr rfl fun i _ => mul_comm _ _
     have h := congrArg π hE
-    have hProjEq6 : π (algebraMap S.k S.E (Φ.e j a)) = Φ.e j a := LinearMap.congr_fun hπ (Φ.e j a)
-    rw [hProjEq6, map_sum] at h
+    have hPiFix : π (algebraMap S.k S.E (Φ.e j a)) = Φ.e j a := LinearMap.congr_fun hπ (Φ.e j a)
+    rw [hPiFix, map_sum] at h
     simp only [map_smul, smul_eq_mul] at h
     simp only [← map_mul, ← map_sum]
     congr 1
@@ -298,8 +298,8 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
       by_cases hb : ζ b = 0
       · simp [hb]
       · show chartDifferential ζ b (c i b) D = ∑ a, algebraMap S.k K (κ i a) * chartDifferential ζ b (S.ω.c a b) D
-        rw [hVSpec D i b hb, hA D i]
-        exact Finset.sum_congr rfl fun a _ => by rw [hFrame D a b hb]
+        rw [hDiffIndep D i b hb, hA D i]
+        exact Finset.sum_congr rfl fun a _ => by rw [hDiffIndepC D a b hb]
     have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hHomog24 hVanishing20 L x y b hxy hxb hyb
       (fun l => c i b l - ∑ a, C (κ i a) * S.ω.c a b l) hyp
     rwa [eval_pairing_sub_linear_combination x y (c i b) (fun a => S.ω.c a b) (κ i), sub_eq_zero] at h
@@ -311,8 +311,8 @@ theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence
       by_cases hb : ζ b = 0
       · simp [hb]
       · show chartDifferential ζ b (S.ω.c a b) D = ∑ i, algebraMap S.k K (μ' a i) * chartDifferential ζ b (c i b) D
-        rw [hFrame D a b hb, hB D a]
-        exact Finset.sum_congr rfl fun i _ => by rw [hVSpec D i b hb]
+        rw [hDiffIndepC D a b hb, hB D a]
+        exact Finset.sum_congr rfl fun i _ => by rw [hDiffIndep D i b hb]
     have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hHomog24 hVanishing20 L x y b hxy hxb hyb
       (fun l => S.ω.c a b l - ∑ i, C (μ' a i) * c i b l) hyp
     rwa [eval_pairing_sub_linear_combination x y (S.ω.c a b) (fun i => c i b) (μ' a), sub_eq_zero] at h

@@ -10,9 +10,8 @@ public import P.Arithmetic.S.SmoothBasisGenusReduction
 
 @[expose] public section
 
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
-theorem genus_specialization_reduction : ArithmeticResults.Curves2.GenusSpecializationReduction :=
-    genus_reduction_of_basis_inputs establish_basis_specialization derive_curve_specialization
+theorem genus_specialization_reduction : ArithmeticResults.Curves2.GenusSpecializationReduction := genus_reduction_of_basis_inputs establish_basis_specialization derive_curve_specialization
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

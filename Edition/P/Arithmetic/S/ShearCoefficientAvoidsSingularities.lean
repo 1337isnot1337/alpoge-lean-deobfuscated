@@ -72,7 +72,7 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
       value2 (lift _ G) x y z = 0 → value2 (lift _ (weightedDirectionalDerivative G 1 j (MvPolynomial.C ((j : F) ^ 2)))) x y z ≠ 0 := by
   classical
   have : CharZero (AlgebraicClosure F) := charZero_of_injective_algebraMap (algebraMap F _).injective
-  have hFormAux : (MvPolynomial.map (algebraMap F (AlgebraicClosure F)) (normInAdjoinRoot G (derivative G))).IsHomogeneous
+  have hHomogeneous : (MvPolynomial.map (algebraMap F (AlgebraicClosure F)) (normInAdjoinRoot G (derivative G))).IsHomogeneous
       (N * (1 * (N - 1))) := (resultant_isHomogeneous hF).map _
   have hMappedResultantNeZero : MvPolynomial.map (algebraMap F (AlgebraicClosure F)) (normInAdjoinRoot G (derivative G)) ≠ 0 := by
     intro h
@@ -85,11 +85,11 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
     ⟨_, rfl⟩
   have hp0 : p ≠ 0 := by
     intro h
-    refine hMappedResultantNeZero (dehomogenize_injective_of_hom hFormAux (MvPolynomial.isHomogeneous_zero _ _ _) ?_)
+    refine hMappedResultantNeZero (dehomogenize_injective_of_hom hHomogeneous (MvPolynomial.isHomogeneous_zero _ _ _) ?_)
     rw [← hp, h, map_zero]
   have hT : p.roots.toFinset.card ≤ N * (1 * (N - 1)) :=
     (Multiset.toFinset_card_le _).trans ((card_roots' p).trans
-      (hp ▸ (natDegree_dehomogenize_le _).trans (hFormAux.totalDegree hMappedResultantNeZero).le))
+      (hp ▸ (natDegree_dehomogenize_le _).trans (hHomogeneous.totalDegree hMappedResultantNeZero).le))
   obtain ⟨B, hB⟩ : ∃ B : Finset (AlgebraicClosure F × AlgebraicClosure F),
       B = insert (0, 1) (p.roots.toFinset.image fun t => (1, t)) := ⟨_, rfl⟩
   have hBc : B.card ≤ N * (1 * (N - 1)) + 1 := by
@@ -136,7 +136,7 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
       rw [inv_mul_cancel₀ hx]
       refine Finset.mem_insert_of_mem (Finset.mem_image.2 ⟨x⁻¹ * z, ?_, rfl⟩)
       rw [Multiset.mem_toFinset, mem_roots hp0, IsRoot.def, hp, eval_dehomogenize2]
-      have h := eval_binary_smul_of_is_homogeneous hFormAux x⁻¹ x z
+      have h := eval_binary_smul_of_is_homogeneous hHomogeneous x⁻¹ x z
       rw [inv_mul_cancel₀ hx, hYz, mul_zero] at h
       exact h
   have hCoeffHomogeneous2 : ∀ i, (G.coeff i).IsHomogeneous (N - i) := fun i => by
@@ -147,7 +147,7 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
       exact MvPolynomial.isHomogeneous_zero _ _ _
   have hCoeffZeroAbove : ∀ i, N < i → G.coeff i = 0 := fun i hi =>
     Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hF.deg]; exact hi)
-  have hCoeffHomogeneous : ∀ i, ((weightedDirectionalDerivative G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i).IsHomogeneous (N - 1 - i) :=
+  have hCoeffHomog2 : ∀ i, ((weightedDirectionalDerivative G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i).IsHomogeneous (N - 1 - i) :=
     fun i => by
       have h := vector_field_deriv_coeff_homogeneous (degreeBound_of_form hF) le_rfl
         (MvPolynomial.isHomogeneous_C (Fin 2) ((j : F) ^ 2)) 1 (j : F) i
@@ -158,7 +158,7 @@ theorem exists_direction_nonzero_over_discriminant [CharZero F] {N : ℕ} {G : (
     exact vector_field_deriv_coeff_eq_zero_of_ge (degreeBound_of_form hF) (by omega)
   have hScaledEvalZero : value2 (lift _ G) (c * x) (c * y) (c * z) = 0 := by
     rw [value_lift_smul_of_homogeneous_coeffs hCoeffHomogeneous2 hCoeffZeroAbove, hG, mul_zero]
-  have hfb := value_lift_smul_of_homogeneous_coeffs (K := AlgebraicClosure F) hCoeffHomogeneous hfz c x y z
+  have hfb := value_lift_smul_of_homogeneous_coeffs (K := AlgebraicClosure F) hCoeffHomog2 hfz c x y z
   rw [hf, mul_zero, value_lift_directional_derivative] at hfb
   simp only [map_one, map_natCast, map_pow, one_mul] at hfb
   have hScaledCoordsNonzero : c * x ≠ 0 ∨ c * y ≠ 0 ∨ c * z ≠ 0 := by

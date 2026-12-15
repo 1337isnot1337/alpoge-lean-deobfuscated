@@ -19,10 +19,10 @@ private theorem aeval_smul_of_homogeneous {R T σ : Type} [CommSemiring R] [Comm
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem aeval_rep_eq_zero_iff_of_homogeneous (S : ProductCompatibility) {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L]
@@ -51,11 +51,11 @@ private theorem exists_ultrafilter_point_hom (S : ProductCompatibility) {I : Typ
       ∀ (σ : S.E ≃ₐ[S.k] S.E) (s : L ≃ₐ[S.k] L), (∀ a, s (g a) = g fun i => σ (a i)) →
         ∀ t, S.G.map S.homogeneous (s : L →ₐ[S.k] L) (γ t) = γ fun i => S.act2 σ (t i) := by
   classical
-  have hgEq5 : ∀ a b, g a = g b ↔ ∀ᶠ i in (𝒰 : Filter I), a i = b i := by
+  have hgEq : ∀ a b, g a = g b ↔ ∀ᶠ i in (𝒰 : Filter I), a i = b i := by
     intro a b
     rw [← sub_eq_zero, ← map_sub, hg]
     simp only [Pi.sub_apply, sub_eq_zero]
-  have hNonzero : ∀ a, (∀ᶠ i in (𝒰 : Filter I), a i ≠ 0) → g a ≠ 0 := by
+  have hgNe : ∀ a, (∀ᶠ i in (𝒰 : Filter I), a i ≠ 0) → g a ≠ 0 := by
     intro a ha h
     obtain ⟨i, hi, hi'⟩ := (((hg a).1 h).and ha).exists
     exact hi' hi
@@ -70,9 +70,9 @@ private theorem exists_ultrafilter_point_hom (S : ProductCompatibility) {I : Typ
     · obtain ⟨o, ho⟩ := (Ultrafilter.eventually_exists_iff
         (P := fun o i => S.ω.Λ o = ∅ ∧ (t i).1.rep o ≠ 0)).1 (Filter.Eventually.of_forall fun i => (t i).2.2)
       obtain ⟨i, hi, -⟩ := ho.exists
-      exact ⟨o, hi, hNonzero _ (ho.mono fun i hi => hi.2)⟩
+      exact ⟨o, hi, hgNe _ (ho.mono fun i hi => hi.2)⟩
   let γ₀ : (I → S.G.RationalPoint2 S.E) → S.G.RationalPoint2 L := fun t => Classical.choose (hξ t)
-  have hGammaProp : ∀ t, (γ₀ t).Has2 (ξ t) := fun t => Classical.choose_spec (hξ t)
+  have hXi : ∀ t, (γ₀ t).Has2 (ξ t) := fun t => Classical.choose_spec (hξ t)
   have hHas4 : ∀ (t : I → S.G.RationalPoint2 S.E) (x : I → Fin (S.r + 1) → S.E),
       (∀ᶠ i in (𝒰 : Filter I), (t i).Has2 (x i)) → (γ₀ t).Has2 fun l => g fun i => x i l := by
     intro t x hx
@@ -83,19 +83,19 @@ private theorem exists_ultrafilter_point_hom (S : ProductCompatibility) {I : Typ
       have h := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep (t i)) hi
       simp only [u, dif_pos h]
       exact Classical.choose_spec h
-    have hgu : g u ≠ 0 := hNonzero u (hu.mono fun i hi => hi.1)
+    have hgu : g u ≠ 0 := hgNe u (hu.mono fun i hi => hi.1)
     have e : (fun l => g fun i => x i l) = g u • ξ t := by
       funext l
-      rw [Pi.smul_apply, smul_eq_mul, ← map_mul, hgEq5]
+      rw [Pi.smul_apply, smul_eq_mul, ← map_mul, hgEq]
       filter_upwards [hu] with i hi
       rw [hi.2]
       rfl
     rw [e]
-    exact (hGammaProp t).smul hgu
+    exact (hXi t).smul hgu
   have hsub : ∀ t t', γ₀ (t - t') = γ₀ t - γ₀ t' := by
     intro t t'
-    have hc : ∀ᶠ i in (𝒰 : Filter I), ∃ jacobian_eq_prod_mul_log_jacobian : Fin S.G.n × Fin (S.r + 1),
-        aeval (Sum.elim (t i).1.rep (t' i).1.rep) (S.G.law jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2) ≠ 0 :=
+    have hc : ∀ᶠ i in (𝒰 : Filter I), ∃ lawIdx : Fin S.G.n × Fin (S.r + 1),
+        aeval (Sum.elim (t i).1.rep (t' i).1.rep) (S.G.law lawIdx.1 lawIdx.2) ≠ 0 :=
       Filter.Eventually.of_forall fun i => by
         obtain ⟨j, l, h⟩ := S.G.complete S.E (t i) (t' i) _ _ (importedLogForms.RationalPoint2.has_rep _)
           (importedLogForms.RationalPoint2.has_rep _)
@@ -116,37 +116,36 @@ private theorem exists_ultrafilter_point_hom (S : ProductCompatibility) {I : Typ
       rw [hf]
       exact this
     have h2 : (γ₀ t - γ₀ t').Has2 fun l' => g fun i => z i l' := by
-      have := S.G.sound L (γ₀ t) (γ₀ t') (ξ t) (ξ t') (hGammaProp t) (hGammaProp t') j l
-        (by rw [hz]; exact hNonzero _ hjl)
+      have := S.G.sound L (γ₀ t) (γ₀ t') (ξ t) (ξ t') (hXi t) (hXi t') j l
+        (by rw [hz]; exact hgNe _ hjl)
       simp only [hz] at this
       exact this
     exact importedLogForms.RationalPoint2.Has2.ext h1 h2
   refine ⟨AddMonoidHom.ofMapSub γ₀ hsub, hHas4, fun t => ?_, fun σ s hs t => ?_⟩
   · obtain ⟨F, hF⟩ := IsNoetherian.noetherian
       (RingHom.ker (aeval (ξ t) : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] L))
-    have hRealization : ∀ q ∈ F, ∀ᶠ i in (𝒰 : Filter I), aeval (t i).1.rep q = 0 := by
+    have hEvZero : ∀ q ∈ F, ∀ᶠ i in (𝒰 : Filter I), aeval (t i).1.rep q = 0 := by
       intro q hq
       have hq' : q ∈ RingHom.ker (aeval (ξ t) : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] L) :=
         hF ▸ Submodule.subset_span hq
       rw [RingHom.mem_ker, show aeval (ξ t) q = g fun i => aeval (t i).1.rep q from
         aeval_pi_alg_hom g (fun i => (t i).1.rep) q, hg] at hq'
       exact hq'
-    filter_upwards [(Filter.eventually_all_finset F).2 hRealization] with i hi
+    filter_upwards [(Filter.eventually_all_finset F).2 hEvZero] with i hi
     intro q e hq h0
-    have h1 : aeval (ξ t) q = 0 := (aeval_rep_eq_zero_iff_of_homogeneous S (hGammaProp t) hq).1 h0
+    have h1 : aeval (ξ t) q = 0 := (aeval_rep_eq_zero_iff_of_homogeneous S (hXi t) hq).1 h0
     have hmem : q ∈ Submodule.span (MvPolynomial (Fin (S.r + 1)) S.E) (F : Set (MvPolynomial (Fin (S.r + 1)) S.E)) :=
       hF ▸ RingHom.mem_ker.2 h1
     have hle : Submodule.span (MvPolynomial (Fin (S.r + 1)) S.E) (F : Set (MvPolynomial (Fin (S.r + 1)) S.E)) ≤
         RingHom.ker (aeval (t i).1.rep : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] S.E) :=
       Submodule.span_le.2 fun q hq => RingHom.mem_ker.2 (hi q hq)
     exact RingHom.mem_ker.1 (hle hmem)
-  · have h1 := importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (s : L →ₐ[S.k] L) (hGammaProp t)
+  · have h1 := importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (s : L →ₐ[S.k] L) (hXi t)
     have e : (fun l => (s : L →ₐ[S.k] L) (ξ t l)) = fun l => g fun i => σ ((t i).1.rep l) :=
       funext fun l => hs _
     rw [e] at h1
     have h2 := hHas4 (fun i => S.act2 σ (t i)) (fun i l => σ ((t i).1.rep l)) (Filter.Eventually.of_forall fun i =>
-      importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (σ : S.E →ₐ[S.k] S.E)
-          (importedLogForms.RationalPoint2.has_rep (t i)))
+      importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (σ : S.E →ₐ[S.k] S.E) (importedLogForms.RationalPoint2.has_rep (t i)))
     exact importedLogForms.RationalPoint2.Has2.ext h1 h2
 
 private def germRingEquiv {E I : Type} [Field E] (l : Filter I) (σ : E ≃+* E) : l.Germ E ≃+* l.Germ E where
@@ -181,9 +180,9 @@ private def germRingEquiv {E I : Type} [Field E] (l : Filter I) (σ : E ≃+* E)
 
 theorem exists_equivariant_ultrafilter_model : EquivariantPointUltraproduct := by
   intro S I 𝒰
-  letI algE : Algebra S.E ((𝒰 : Filter I).Germ S.E) :=
+  letI germAlgebra7 : Algebra S.E ((𝒰 : Filter I).Germ S.E) :=
     ((Filter.Germ.coeRingHom (𝒰 : Filter I)).comp (Pi.constRingHom I S.E)).toAlgebra
-  letI integrable_fderiv_smul : Algebra S.k ((𝒰 : Filter I).Germ S.E) :=
+  letI germScalarAlgebra : Algebra S.k ((𝒰 : Filter I).Germ S.E) :=
     ((algebraMap S.E ((𝒰 : Filter I).Germ S.E)).comp (algebraMap S.k S.E)).toAlgebra
   haveI := IsScalarTower.of_algebraMap_eq (R := S.k) (S := S.E) (A := (𝒰 : Filter I).Germ S.E) fun _ => rfl
   let g : (I → S.E) →ₐ[S.E] (𝒰 : Filter I).Germ S.E :=
@@ -191,9 +190,9 @@ theorem exists_equivariant_ultrafilter_model : EquivariantPointUltraproduct := b
   have hg : ∀ a, g a = 0 ↔ ∀ᶠ i in (𝒰 : Filter I), a i = 0 := fun a => by
     rw [show (0 : (𝒰 : Filter I).Germ S.E) = g 0 from (map_zero g).symm]
     exact Filter.Germ.coe_eq
-  obtain ⟨γ, hHas4, hPointMem, hact⟩ := exists_ultrafilter_point_hom S 𝒰 g hg
-  refine ⟨(𝒰 : Filter I).Germ S.E, inferInstance, integrable_fderiv_smul, algE, inferInstance, g, γ,
-    fun x => Filter.Germ.inductionOn x fun f => ⟨f, rfl⟩, hg, hHas4, hPointMem, fun σ => ?_⟩
+  obtain ⟨γ, hHas4, hGammaProp2, hact⟩ := exists_ultrafilter_point_hom S 𝒰 g hg
+  refine ⟨(𝒰 : Filter I).Germ S.E, inferInstance, germScalarAlgebra, germAlgebra7, inferInstance, g, γ,
+    fun x => Filter.Germ.inductionOn x fun f => ⟨f, rfl⟩, hg, hHas4, hGammaProp2, fun σ => ?_⟩
   let s : (𝒰 : Filter I).Germ S.E ≃ₐ[S.k] (𝒰 : Filter I).Germ S.E :=
     AlgEquiv.ofRingEquiv (f := germRingEquiv (𝒰 : Filter I) (σ : S.E ≃+* S.E)) fun c => by
       show Filter.Germ.map σ (((fun _ : I => algebraMap S.k S.E c) : I → S.E) : (𝒰 : Filter I).Germ S.E) =

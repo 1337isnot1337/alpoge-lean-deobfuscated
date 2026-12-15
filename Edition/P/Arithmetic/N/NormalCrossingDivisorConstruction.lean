@@ -65,13 +65,13 @@ private theorem germ_generator_dvd {U W : X.affineOpens} {g : Γ(X, U.1)} {h : �
     (hxW : x ∈ W.1) :
     ∃ c : X.presheaf.stalk x, X.presheaf.germ U.1 x hxU g = c * X.presheaf.germ W.1 x hxW h := by
   obtain ⟨f, f', hff', hxf⟩ := exists_basicOpen_le_affine_inter U.2 W.2 x ⟨hxU, hxW⟩
-  have hBSubsetU : X.affineBasicOpen f ≤ U := X.affineBasicOpen_le f
-  have hWMem : X.affineBasicOpen f ≤ W := by
+  have hBasicLeU : X.affineBasicOpen f ≤ U := X.affineBasicOpen_le f
+  have hBasicLeW : X.affineBasicOpen f ≤ W := by
     change X.basicOpen f ≤ W.1
     rw [hff']
     exact X.basicOpen_le f'
-  have hU' := D.map_ideal hBSubsetU
-  have hW' := D.map_ideal hWMem
+  have hU' := D.map_ideal hBasicLeU
+  have hW' := D.map_ideal hBasicLeW
   rw [hg, Ideal.map_span, Set.image_singleton] at hU'
   rw [hh, Ideal.map_span, Set.image_singleton] at hW'
   have hmem := hU'.le.trans hW'.ge (Ideal.mem_span_singleton_self _)
@@ -113,7 +113,7 @@ end NormalCrossingDivisorReduction
 
 open NormalCrossingDivisorReduction in
 theorem normal_crossing_divisor_exists : NormalCrossingDivisorReduction := by
-  intro hLimit k _ V D hD
+  intro hLocalCover k _ V D hD
   choose U hU g hg using exists_affine_principal_ideal hD
   let D' : V.Divisor2 :=
     { eqn := fun x => algebraMap _ V.K (V.X.presheaf.germ (U x).1 x (hU x) (g x))
@@ -121,7 +121,7 @@ theorem normal_crossing_divisor_exists : NormalCrossingDivisorReduction := by
         rw [germ_algebraMap_independent (g x) (hU x) hy]
         exact generator_ratio_isUnit hD (hg x) (hg y) hy (hU y)⟩ }
   refine ⟨D', fun W h x hx hW => generator_ratio_isUnit hD hW (hg x) hx (hU x), ?_, ?_⟩
-  · refine hLimit k V D' V.X (𝟙 V.X) D (fun y => ⟨y, rfl⟩) hD fun y =>
+  · refine hLocalCover k V D' V.X (𝟙 V.X) D (fun y => ⟨y, rfl⟩) hD fun y =>
       ⟨V.X.presheaf.germ (U y).1 y (hU y) (g y), U y, hU y, rfl, ?_⟩
     rw [hg y, Ideal.map_span, Set.image_singleton, Scheme.Hom.stalkMap_id]
     rfl

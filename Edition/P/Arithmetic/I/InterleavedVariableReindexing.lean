@@ -95,8 +95,8 @@ theorem sum_ite_eq_filter_length {β : Type} (l : List β) (b : β) {d : ∀ b',
 
 theorem diophantine_congr {α : Type} [Primcodable α] {R S : α → (ℕ → ℂ) → Prop} (hR : IsDiophantineRel R)
     (h : ∀ a x, R a x ↔ S a x) : IsDiophantineRel S := by
-  obtain ⟨E, hE, hBounds⟩ := hR
-  exact ⟨E, hE, fun a x => (h a x).symm.trans (hBounds a x)⟩
+  obtain ⟨E, hE, hERel⟩ := hR
+  exact ⟨E, hE, fun a x => (h a x).symm.trans (hERel a x)⟩
 
 section Computability
 

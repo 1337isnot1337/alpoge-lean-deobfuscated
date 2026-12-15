@@ -51,7 +51,7 @@ private lemma cexp_two_pi_sub_int (t : ℝ) (z : ℤ) :
   rw [this, Complex.exp_sub, Complex.exp_int_mul_two_pi_mul_I, div_one]
 
 private lemma exists_int_shift_orthogonal {n : ℕ} (θ : Fin n → ℝ) (L : Submodule ℤ (Fin n → ℤ))
-    (hPreserved : ∀ (q : ℤ) (c : Fin n → ℤ), q ≠ 0 → q • c ∈ L → c ∈ L)
+    (hSaturated10 : ∀ (q : ℤ) (c : Fin n → ℤ), q ≠ 0 → q • c ∈ L → c ∈ L)
     (hint : ∀ c ∈ L, ∃ z : ℤ, ∑ j, (c j : ℝ) * θ j = z) :
     ∃ m : Fin n → ℤ, ∀ c ∈ L, ∑ j, (c j : ℝ) * (θ j - m j) = 0 := by
   classical
@@ -64,7 +64,7 @@ private lemma exists_int_shift_orthogonal {n : ℕ} (θ : Fin n → ℝ) (L : Su
       · exact Or.inl hq
       · right
         rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero] at hx
-        exact (Submodule.Quotient.mk_eq_zero L).2 (hPreserved q c hq hx)
+        exact (Submodule.Quotient.mk_eq_zero L).2 (hSaturated10 q c hq hx)
   obtain ⟨s, hs⟩ := Module.projective_lifting_property L.mkQ LinearMap.id L.mkQ_surjective
   set P : (Fin n → ℤ) →ₗ[ℤ] (Fin n → ℤ) := LinearMap.id - s ∘ₗ L.mkQ with hPEq
   have hPL : ∀ v, P v ∈ L := by
@@ -83,11 +83,11 @@ private lemma exists_int_shift_orthogonal {n : ℕ} (θ : Fin n → ℝ) (L : Su
     simp [hPEq, this]
   choose m hm using fun j : Fin n => hint _ (hPL (fun k => if j = k then 1 else 0))
   refine ⟨m, fun c hc => ?_⟩
-  have hExp : c = ∑ j, c j • P (fun k => if j = k then 1 else 0) := by
+  have hcDecomp : c = ∑ j, c j • P (fun k => if j = k then 1 else 0) := by
     conv_lhs => rw [← hPc c hc, LinearMap.pi_apply_eq_sum_univ P c]
   simp only [mul_sub, Finset.sum_sub_distrib, sub_eq_zero]
   simp_rw [← hm]
-  conv_lhs => rw [hExp]
+  conv_lhs => rw [hcDecomp]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul,
     Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -152,7 +152,7 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
   set ρ := Nat.findGreatest P n with hRhoDef
   have hP0 : P 0 := ⟨Fin.elim0, Fin.elim0, by simp⟩
   have hρ : P ρ := Nat.findGreatest_spec (Nat.zero_le n) hP0
-  have hRhoBound3 : ρ ≤ n := Nat.findGreatest_le n
+  have hRhoLe : ρ ≤ n := Nat.findGreatest_le n
   have hmax : ∀ (f : Fin (ρ + 1) → Fin r) (g : Fin (ρ + 1) → Fin n),
       ((Matrix.of b).submatrix f g).det = 0 := by
     intro f g
@@ -169,7 +169,7 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
   set d := ((Matrix.of b).submatrix f₀ g₀).det with hdDef2
   set B : Fin n → Fin n → ℤ := fun j k =>
     if k ∈ Set.range g₀ then 0 else submatrixCofactorVec b f₀ (Fin.cons k g₀) j with hBDef
-  have hPairing : ∀ i k, ∑ j, b i j * B j k = 0 := by
+  have hProdZero : ∀ i k, ∑ j, b i j * B j k = 0 := by
     intro i k
     by_cases hk : k ∈ Set.range g₀
     · simp only [hBDef, hk, ↓reduceIte, mul_zero, Finset.sum_const_zero]
@@ -193,7 +193,7 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
       simp only [Fin.cons_succ]
       exact fun h => hj ⟨t', h⟩
     · simp
-  refine ⟨B, ?_, hPairing, ?_⟩
+  refine ⟨B, ?_, hProdZero, ?_⟩
   · intro j k
     by_cases hk : k ∈ Set.range g₀
     · simp only [hBDef, ite_eq_left hk, abs_zero]
@@ -203,9 +203,9 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
         Fin.cons_injective_iff.2 ⟨hk, hg₀⟩
       refine (abs_submatrixCofactorVec_le b hb f₀ hinj j).trans ?_
       have h1 : ρ.factorial * β ^ ρ ≤ n.factorial * (β + 1) ^ n :=
-        Nat.mul_le_mul (Nat.factorial_le hRhoBound3)
+        Nat.mul_le_mul (Nat.factorial_le hRhoLe)
           ((Nat.pow_le_pow_left (Nat.le_succ β) ρ).trans
-            (Nat.pow_le_pow_right (Nat.succ_pos β) hRhoBound3))
+            (Nat.pow_le_pow_right (Nat.succ_pos β) hRhoLe))
       unfold factorialPowBound
       exact_mod_cast h1
   · intro θ hθ
@@ -232,14 +232,14 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
         Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun k _ => ?_
-      have h := congrArg (Int.cast : ℤ → ℝ) (hPairing i k)
+      have h := congrArg (Int.cast : ℤ → ℝ) (hProdZero i k)
       push_cast at h
       calc ∑ j, (b i j : ℝ) * ((B j k : ℝ) * φ k) = (∑ j, (b i j : ℝ) * B j k) * φ k := by
             rw [Finset.sum_mul]
             refine Finset.sum_congr rfl fun j _ => ?_
             ring
         _ = 0 := by rw [h, zero_mul]
-    have hComponents : ((Matrix.of b).submatrix f₀ g₀).map (Int.cast : ℤ → ℝ) *ᵥ (u ∘ g₀) = 0 := by
+    have hMulVecZero : ((Matrix.of b).submatrix f₀ g₀).map (Int.cast : ℤ → ℝ) *ᵥ (u ∘ g₀) = 0 := by
       funext i
       have h := hRowSumZero2 (f₀ i)
       rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image g₀))
@@ -248,10 +248,10 @@ private lemma exists_bounded_integer_kernel_basis {r n β : ℕ} (b : Fin r → 
             mul_zero]),
         Finset.sum_image (fun t₁ _ t₂ _ h => hg₀ h)] at h
       simpa [Matrix.mulVec, dotProduct] using h
-    have hDetAux4 : (((Matrix.of b).submatrix f₀ g₀).map (Int.cast : ℤ → ℝ)).det ≠ 0 := by
+    have hDetNe : (((Matrix.of b).submatrix f₀ g₀).map (Int.cast : ℤ → ℝ)).det ≠ 0 := by
       rw [← Int.cast_det]
       exact hdR
-    have hu0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hComponents
+    have hu0 := Matrix.eq_zero_of_mulVec_eq_zero hDetNe hMulVecZero
     have hu : ∀ j, u j = 0 := by
       intro j
       by_cases hj : j ∈ Set.range g₀
@@ -290,7 +290,7 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
     simp only [monomialEval]
     simp_rw [hθ]
     exact prod_cexp_two_pi_zpow θ c
-  have hPreserved : ∀ (q : ℤ) (c : Fin n → ℤ), q ≠ 0 → q • c ∈ L → c ∈ L := by
+  have hSaturated10 : ∀ (q : ℤ) (c : Fin n → ℤ), q ≠ 0 → q • c ∈ L → c ∈ L := by
     rintro q c hq ⟨q', hq', h⟩
     exact ⟨q' * q, mul_ne_zero hq' hq, by rwa [mul_smul]⟩
   have hint : ∀ c ∈ L, ∃ z : ℤ, ∑ j, (c j : ℝ) * θ j = z := by
@@ -298,20 +298,20 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
     have h := (hL c).1 hc
     rw [hmono] at h
     exact exists_int_of_cexp_two_pi_eq_one h
-  obtain ⟨m, hm⟩ := exists_int_shift_orthogonal θ L hPreserved hint
+  obtain ⟨m, hm⟩ := exists_int_shift_orthogonal θ L hSaturated10 hint
   have hbL : ∀ i, b i ∈ L := fun i =>
     ⟨1, one_ne_zero, by rw [one_smul]; exact Submodule.subset_span ⟨i, rfl⟩⟩
-  obtain ⟨B, hBb, hBSpec13, hSpan⟩ := exists_bounded_integer_kernel_basis b hb
+  obtain ⟨B, hBSpec, hBSpec13, hSpan⟩ := exists_bounded_integer_kernel_basis b hb
   obtain ⟨φ, hφ⟩ := hSpan (fun j => θ j - m j) (fun i => hm (b i) (hbL i))
   refine ⟨n, B, fun k => Complex.exp (((2 * π * φ k : ℝ) : ℂ) * I),
-    le_rfl, fun k => Complex.norm_exp_ofReal_mul_I _, hBb, ?_, ?_⟩
+    le_rfl, fun k => Complex.norm_exp_ofReal_mul_I _, hBSpec, ?_, ?_⟩
   · intro j
     simp only [monomialEval]
     rw [prod_cexp_two_pi_zpow φ (B j), hφ j, cexp_two_pi_sub_int, hθ j]
   · intro x hx c hc
     obtain ⟨α, hα⟩ := exists_unitTorus_phases hx
-    obtain ⟨q, hq, hq2⟩ := (hrel c).1 hc
-    have hZeroTerm : ∀ k, ∑ j, B j k * c j = 0 := by
+    obtain ⟨q, hq, hqSpec⟩ := (hrel c).1 hc
+    have hBcZero : ∀ k, ∑ j, B j k * c j = 0 := by
       intro k
       have key : ∀ v ∈ S, ∑ j, B j k * v j = 0 := by
         intro v hvSpan
@@ -326,10 +326,10 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
         | smul a w _ h =>
           simp_rw [Pi.smul_apply, smul_eq_mul, mul_left_comm (B _ k) a, ← Finset.mul_sum, h,
             mul_zero]
-      have h := key _ hq2
+      have h := key _ hqSpec
       simp_rw [Pi.smul_apply, smul_eq_mul, mul_left_comm (B _ k) q, ← Finset.mul_sum] at h
       exact (mul_eq_zero.1 h).resolve_left hq
-    have hBounds2 : ∀ j, ∏ k, x k ^ B j k =
+    have hProdExp : ∀ j, ∏ k, x k ^ B j k =
         Complex.exp (((2 * π * ∑ k, (B j k : ℝ) * α k : ℝ) : ℂ) * I) := by
       intro j
       simp_rw [hα]
@@ -338,14 +338,14 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun k _ => ?_
-      have h := congrArg (Int.cast : ℤ → ℝ) (hZeroTerm k)
+      have h := congrArg (Int.cast : ℤ → ℝ) (hBcZero k)
       push_cast at h
       calc ∑ j, (c j : ℝ) * ((B j k : ℝ) * α k) = (∑ j, (B j k : ℝ) * c j) * α k := by
             rw [Finset.sum_mul]
             exact Finset.sum_congr rfl fun j _ => by ring
         _ = 0 := by rw [h, zero_mul]
     simp only [monomialEval]
-    simp_rw [hBounds2]
+    simp_rw [hProdExp]
     have h := prod_cexp_two_pi_zpow (fun j => ∑ k, (B j k : ℝ) * α k) c
     rw [h, hs]
     simp

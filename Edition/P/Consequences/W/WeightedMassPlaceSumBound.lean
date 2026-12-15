@@ -34,43 +34,43 @@ private lemma finitePlace_weierstrass_vector_le_one {F : Type} [Field F] [Number
   · simpa [map_pow] using pow_le_one₀ (apply_nonneg w b) hb (n := 2)
 
 private lemma exists_scaling_with_finite_place_bounds (hloc : EllipticLocalEstimates) {F : Type} [Field F] [NumberField F] {a b x y : F}
-    (S : Finset F) (hReduction : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0)
-    (hGood : ∀ w : FinitePlace F, (∀ s ∈ S, w s = 1) →
+    (S : Finset F) (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0)
+    (hGoodRed4 : ∀ w : FinitePlace F, (∀ s ∈ S, w s = 1) →
       w 6 = 1 ∧ w a ≤ 1 ∧ w b ≤ 1 ∧ w x ≤ 1 ∧ w (4 * a ^ 3 + 27 * b ^ 2) = 1) (w : FinitePlace F) :
     ∃ e, ((∀ s ∈ S, w s = 1) → w (auxCoordinates a x y e) = 1 ∧ w (y * auxRatios a x y e) = 1) ∧
       ∀ i, w 3 ^ 6 * w (![x ^ 6, a ^ 3, b ^ 2] i) ≤ w (y * auxRatios a x y e) ^ 12 := by
   by_cases hg : ∀ s ∈ S, w s = 1
-  · obtain ⟨h6, ha, hb, hxw, hΔ⟩ := hGood w hg
-    obtain ⟨e, he, hu⟩ := exists_index_unit_at_good_place hloc w h6 ha hb hxw hΔ hReduction hx hy hdy
+  · obtain ⟨point, ha, hb, hxw, hΔ⟩ := hGoodRed4 w hg
+    obtain ⟨e, he, hu⟩ := exists_index_unit_at_good_place hloc w point ha hb hxw hΔ hOnCurve2 hx hy hdy
     refine ⟨e, fun _ => ⟨he, hu⟩, fun i => ?_⟩
     rw [hu, one_pow]
     have h := mul_le_mul (pow_le_one₀ (n := 6) (apply_nonneg w _) (finite_place_three_le_one w))
       (finitePlace_weierstrass_vector_le_one w ha hb hxw i) (apply_nonneg w _) zero_le_one
     rwa [one_mul] at h
-  · obtain ⟨e, he⟩ := finitePlace_weighted_bound hloc w hReduction hx hy hdy
+  · obtain ⟨e, he⟩ := finitePlace_weighted_bound hloc w hOnCurve2 hx hy hdy
     exact ⟨e, fun h => absurd h hg, he⟩
 
 theorem weightedMass_le_placeLogSum (hloc : EllipticLocalEstimates) {F : Type} [Field F] [NumberField F]
-    {a b x y : F} (S : Finset F) (hS : ∀ s ∈ S, s ≠ 0) (hReduction : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0)
+    {a b x y : F} (S : Finset F) (hS : ∀ s ∈ S, s ≠ 0) (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0)
     (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0)
-    (hGood : ∀ w : FinitePlace F, (∀ s ∈ S, w s = 1) →
+    (hGoodRed4 : ∀ w : FinitePlace F, (∀ s ∈ S, w s = 1) →
       w 6 = 1 ∧ w a ≤ 1 ∧ w b ≤ 1 ∧ w x ≤ 1 ∧ w (4 * a ^ 3 + 27 * b ^ 2) = 1) :
     ∃ (p : InfinitePlace F → Fin 5) (q : FinitePlace F → Fin 5),
       (∀ w : FinitePlace F, (∀ s ∈ S, w s = 1) → w (auxCoordinates a x y (q w)) = 1) ∧
       weightedPointHeight2 a b x - 1 ≤
         normalizedPlaceLogSum (fun v => auxRatios a x y (p v)) (fun w => auxRatios a x y (q w)) := by
   classical
-  choose p hp using fun v : InfinitePlace F => infinitePlace_weighted_bound hloc v hReduction hx hy hdy
-  choose q hq using exists_scaling_with_finite_place_bounds hloc S hReduction hx hy hdy hGood
+  choose p hp using fun v : InfinitePlace F => infinitePlace_weighted_bound hloc v hOnCurve2 hx hy hdy
+  choose q hq using exists_scaling_with_finite_place_bounds hloc S hOnCurve2 hx hy hdy hGoodRed4
   refine ⟨p, q, fun w hw => ((hq w).1 hw).1, ?_⟩
   rw [weightedPointHeight2, normalizedPlaceLogSum]
   set V : Fin 3 → F := ![x ^ 6, a ^ 3, b ^ 2] with hV
   set L := auxRatios a x y with hL
   have hV0 : V 0 ≠ 0 := by simpa [V] using hx
-  have hVNontrivial : V ≠ 0 := fun h => hV0 (by rw [h, Pi.zero_apply])
+  have hVNe : V ≠ 0 := fun h => hV0 (by rw [h, Pi.zero_apply])
   have h3 : (3 : F) ≠ 0 := three_ne_zero
   have hT := finite_bad_places2 S hS
-  have hMove : ∀ v : InfinitePlace F, 0 < ⨆ i, v (V i) :=
+  have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ i, v (V i) :=
     fun v => (InfinitePlace.pos_iff.2 hV0).trans_le
       (le_ciSup (f := fun i : Fin 3 => v (V i)) (Finite.bddAbove_range _) 0)
   have hinf : ∀ v : InfinitePlace F, 0 < v (y * L (p v)) ∧
@@ -80,43 +80,43 @@ theorem weightedMass_le_placeLogSum (hloc : EllipticLocalEstimates) {F : Type} [
     have hf : 0 < v (y * L (p v)) := by
       refine lt_of_le_of_ne (apply_nonneg v _) fun h => ?_
       rw [← h, zero_pow (by norm_num)] at hM
-      exact absurd ((hMove v).trans_le hM) (lt_irrefl 0)
+      exact absurd ((hInfSupPos v).trans_le hM) (lt_irrefl 0)
     refine ⟨hf, ?_⟩
-    have h := Real.log_le_log (hMove v) hM
+    have h := Real.log_le_log (hInfSupPos v) hM
     rwa [Real.log_pow, Nat.cast_ofNat] at h
-  have hLogCard2 : ∀ v : InfinitePlace F,
+  have hInfLogEq : ∀ v : InfinitePlace F,
       Real.log (v (L (p v))) = Real.log (v (y * L (p v))) - Real.log (v y) := by
     intro v
     have hf := (hinf v).1
     rw [map_mul] at hf ⊢
-    have hLBound : v (L (p v)) ≠ 0 := fun h => by rw [h, mul_zero] at hf; exact lt_irrefl 0 hf
-    rw [Real.log_mul (InfinitePlace.pos_iff.2 hy).ne' hLBound]
+    have hValNeZero13 : v (L (p v)) ≠ 0 := fun h => by rw [h, mul_zero] at hf; exact lt_irrefl 0 hf
+    rw [Real.log_mul (InfinitePlace.pos_iff.2 hy).ne' hValNeZero13]
     ring
-  have hSupPos : ∀ w : FinitePlace F, 0 < ⨆ i, w (V i) :=
+  have hFinSupPos : ∀ w : FinitePlace F, 0 < ⨆ i, w (V i) :=
     fun w => (FinitePlace.pos_iff.2 hV0).trans_le
       (le_ciSup (f := fun i : Fin 3 => w (V i)) (Finite.bddAbove_range _) 0)
   have hfin : ∀ w : FinitePlace F, 0 < w (y * L (q w)) ∧
       6 * Real.log (w 3) + Real.log (⨆ i, w (V i)) ≤ 12 * Real.log (w (y * L (q w))) := by
     intro w
-    have hwThree : 0 < w 3 ^ 6 := pow_pos (FinitePlace.pos_iff.2 h3) 6
+    have hW3Pos : 0 < w 3 ^ 6 := pow_pos (FinitePlace.pos_iff.2 h3) 6
     have hM : ⨆ i, w (V i) ≤ w (y * L (q w)) ^ 12 / w 3 ^ 6 :=
-      ciSup_le fun i => (le_div_iff₀' hwThree).2 ((hq w).2 i)
+      ciSup_le fun i => (le_div_iff₀' hW3Pos).2 ((hq w).2 i)
     have hf : 0 < w (y * L (q w)) := by
       refine lt_of_le_of_ne (apply_nonneg w _) fun h => ?_
       rw [← h, zero_pow (by norm_num), zero_div] at hM
-      exact absurd ((hSupPos w).trans_le hM) (lt_irrefl 0)
+      exact absurd ((hFinSupPos w).trans_le hM) (lt_irrefl 0)
     refine ⟨hf, ?_⟩
-    have h := Real.log_le_log (hSupPos w) hM
-    rw [Real.log_div (pow_pos hf 12).ne' hwThree.ne', Real.log_pow, Real.log_pow] at h
+    have h := Real.log_le_log (hFinSupPos w) hM
+    rw [Real.log_div (pow_pos hf 12).ne' hW3Pos.ne', Real.log_pow, Real.log_pow] at h
     push_cast at h
     linarith
-  have hLogBound12 : ∀ w : FinitePlace F,
+  have hFinLogEq : ∀ w : FinitePlace F,
       Real.log (w (L (q w))) = Real.log (w (y * L (q w))) - Real.log (w y) := by
     intro w
     have hf := (hfin w).1
     rw [map_mul] at hf ⊢
-    have hLBound : w (L (q w)) ≠ 0 := fun h => by rw [h, mul_zero] at hf; exact lt_irrefl 0 hf
-    rw [Real.log_mul (FinitePlace.pos_iff.2 hy).ne' hLBound]
+    have hValNeZero13 : w (L (q w)) ≠ 0 := fun h => by rw [h, mul_zero] at hf; exact lt_irrefl 0 hf
+    rw [Real.log_mul (FinitePlace.pos_iff.2 hy).ne' hValNeZero13]
     ring
   have hLogProductSupport : (Function.support fun w : FinitePlace F => Real.log (w (y * L (q w)))).Finite := by
     refine hT.subset fun w hw => ?_
@@ -136,16 +136,16 @@ theorem weightedMass_le_placeLogSum (hloc : EllipticLocalEstimates) {F : Type} [
     by_contra hc
     simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not, Function.mem_mulSupport] at hc
     obtain ⟨hg, hx1⟩ := hc
-    obtain ⟨-, ha, hb, hxw, -⟩ := hGood w hg
+    obtain ⟨-, ha, hb, hxw, -⟩ := hGoodRed4 w hg
     have hle : ⨆ i, w (V i) ≤ 1 := ciSup_le fun i => finitePlace_weierstrass_vector_le_one w ha hb hxw i
-    have hControl4 : 1 ≤ ⨆ i, w (V i) :=
+    have hSupGeOne : 1 ≤ ⨆ i, w (V i) :=
       le_ciSup_of_le (f := fun i : Fin 3 => w (V i)) (Finite.bddAbove_range _) 0 (by simp [V, map_pow, hx1])
-    exact hw (by rw [le_antisymm hle hControl4, Real.log_one])
+    exact hw (by rw [le_antisymm hle hSupGeOne, Real.log_one])
   have hTwelveLogProductSupport : (Function.support fun w : FinitePlace F => 12 * Real.log (w (y * L (q w)))).Finite := by
     refine hLogProductSupport.subset fun w hw => ?_
     simp only [Function.mem_support] at hw ⊢
     exact right_ne_zero_of_mul hw
-  have hSum17 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v y) + ∑ᶠ w : FinitePlace F, Real.log (w y) = 0 := by
+  have hProductFormula : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v y) + ∑ᶠ w : FinitePlace F, Real.log (w y) = 0 := by
     have h := NumberField.prod_abs_eq_one hy
     have h' := congrArg Real.log h
     rw [Real.log_mul (left_ne_zero_of_mul_eq_one h) (right_ne_zero_of_mul_eq_one h),
@@ -160,20 +160,20 @@ theorem weightedMass_le_placeLogSum (hloc : EllipticLocalEstimates) {F : Type} [
   have hH : logHeight V = ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (⨆ i, v (V i)) +
       ∑ᶠ w : FinitePlace F, Real.log (⨆ i, w (V i)) := by
     have hpos : 0 < ∏ᶠ w : FinitePlace F, ⨆ i, w (V i) :=
-      finprod_induction (fun t : ℝ => 0 < t) zero_lt_one (fun _ _ => mul_pos) hSupPos
-    rw [Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hVNontrivial,
-      Real.log_mul (Finset.prod_ne_zero_iff.2 fun v _ => pow_ne_zero _ (hMove v).ne') hpos.ne',
-      Real.log_prod (fun v _ => pow_ne_zero _ (hMove v).ne'), Real.log_finprod hSupPos]
+      finprod_induction (fun t : ℝ => 0 < t) zero_lt_one (fun _ _ => mul_pos) hFinSupPos
+    rw [Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hVNe,
+      Real.log_mul (Finset.prod_ne_zero_iff.2 fun v _ => pow_ne_zero _ (hInfSupPos v).ne') hpos.ne',
+      Real.log_prod (fun v _ => pow_ne_zero _ (hInfSupPos v).ne'), Real.log_finprod hFinSupPos]
     simp only [Real.log_pow]
-  have supportFiberLimit : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (L (p v))) =
+  have hInfSumEq : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (L (p v))) =
       ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (y * L (p v))) -
         ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v y) := by
     rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun v _ => by rw [hLogCard2 v]; ring
-  have truncatedSupportFiber : ∑ᶠ w : FinitePlace F, Real.log (w (L (q w))) =
+    exact Finset.sum_congr rfl fun v _ => by rw [hInfLogEq v]; ring
+  have hFinSumEq : ∑ᶠ w : FinitePlace F, Real.log (w (L (q w))) =
       ∑ᶠ w : FinitePlace F, Real.log (w (y * L (q w))) - ∑ᶠ w : FinitePlace F, Real.log (w y) := by
     rw [← finsum_sub_distrib hLogProductSupport hLogYSupport]
-    exact finsum_congr hLogBound12
+    exact finsum_congr hFinLogEq
   have hInfiniteSumLe3 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (⨆ i, v (V i)) ≤
       12 * ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (y * L (p v))) := by
     rw [Finset.mul_sum]
@@ -192,7 +192,7 @@ theorem weightedMass_le_placeLogSum (hloc : EllipticLocalEstimates) {F : Type} [
   have hn : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
   have hX : ∀ X : ℝ, (X / finrank ℚ F + 1) * (12 * finrank ℚ F) = 12 * X + 12 * finrank ℚ F := fun X => by
     field_simp
-  rw [supportFiberLimit, truncatedSupportFiber, hH, sub_le_iff_le_add, div_le_iff₀ (by positivity), hX]
+  rw [hInfSumEq, hFinSumEq, hH, sub_le_iff_le_add, div_le_iff₀ (by positivity), hX]
   nlinarith [mul_le_mul_of_nonneg_left hLogThreeLeTwo hn.le]
 
 end ArithmeticResults.Integral

@@ -55,33 +55,33 @@ private theorem exists_independent_mod_height_one (k A : Type) [Field k] [CommRi
       exact le_self_add
     · rw [Order.one_le_iff_ne_zero, Ne, Ideal.height_eq_zero_iff_eq_bot]
       exact hqNeBot
-  obtain ⟨h, hActMem2, hProdSpec⟩ := Ideal.IsPrime.exists_mem_prime_of_ne_bot inferInstance hqNeBot
-  have hqs := q.eq_span_singleton_of_height_eq_one hq hActMem2 hProdSpec
+  obtain ⟨h, hMemPrime, hProdSpec⟩ := Ideal.IsPrime.exists_mem_prime_of_ne_bot inferInstance hqNeBot
+  have hqs := q.eq_span_singleton_of_height_eq_one hq hMemPrime hProdSpec
   obtain ⟨i, hi⟩ := exists_degreeOf_ne_zero_of_nonunit hProdSpec.ne_zero hProdSpec.not_isUnit
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.2; omega⟩
   rw [Nat.add_sub_cancel]
   refine ⟨fun j => g (X (i.succAbove j)), fun F hF hmem => ?_⟩
-  have hVal2 : aeval (fun j => g (X (i.succAbove j))) F = g (rename i.succAbove F) := by
+  have hAevalEq11 : aeval (fun j => g (X (i.succAbove j))) F = g (rename i.succAbove F) := by
     have he : (aeval fun j => g (X (i.succAbove j)) : MvPolynomial (Fin m) k →ₐ[k] A) =
         g.comp (rename i.succAbove) := by
       ext j
       simp
     exact DFunLike.congr_fun he F
-  have hIdealMem7 : rename i.succAbove F ∈ q := by
+  have hRenameMem : rename i.succAbove F ∈ q := by
     rw [Ideal.mem_comap]
-    rw [hVal2] at hmem
+    rw [hAevalEq11] at hmem
     exact hmem
-  rw [hqs, Ideal.mem_span_singleton] at hIdealMem7
-  obtain ⟨c, hc⟩ := hIdealMem7
+  rw [hqs, Ideal.mem_span_singleton] at hRenameMem
+  obtain ⟨c, hc⟩ := hRenameMem
   have hF0 : rename i.succAbove F ≠ 0 := fun h0 =>
     hF (rename_injective _ Fin.succAbove_right_injective (h0.trans (map_zero _).symm))
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hc
     exact hF0 hc
-  have hdeg := degreeOf_mul_eq (n := i) hProdSpec.ne_zero hc0
-  rw [← hc] at hdeg
-  have hZeroTerm : degreeOf i (rename i.succAbove F) = 0 := by
+  have hDegMul := degreeOf_mul_eq (n := i) hProdSpec.ne_zero hc0
+  rw [← hc] at hDegMul
+  have hDegZero : degreeOf i (rename i.succAbove F) = 0 := by
     rw [degreeOf_eq_sup]
     refine Nat.eq_zero_of_le_zero (Finset.sup_le fun e he => ?_)
     rw [support_rename_of_injective Fin.succAbove_right_injective, Finset.mem_image] at he
@@ -118,15 +118,15 @@ private theorem trdeg_chart_algebra_eq {n : ℕ} {A : Subalgebra k K} (hA : IsRe
   simpa using h2
 
 theorem height_one_divisorial : HeightOneDivisorial := by
-  intro k K _ _ _ _ n A hY hStepError p hp
+  intro k K _ _ _ _ n A hY hHeightOne p hp
   have hfr : IsFractionRing A K := isFractionRing_of_chart_algebra hY
   have hft : Algebra.FiniteType k A := ⟨(Subalgebra.fg_top A).mpr hY.1⟩
   have hle : p.asIdeal.primeCompl ≤ nonZeroDivisors A :=
     p.asIdeal.primeCompl_le_nonZeroDivisors
   set L := Localization.subalgebra.ofField K p.asIdeal.primeCompl hle
-  have hNonzero : ∀ s : A, s ∉ p.asIdeal → (s : K) ≠ 0 := fun s hs h0 =>
+  have hNonzeroCast : ∀ s : A, s ∉ p.asIdeal → (s : K) ≠ 0 := fun s hs h0 =>
     hs (by rw [show s = 0 from Subtype.ext h0]; exact p.asIdeal.zero_mem)
-  have hMembership6 : ∀ x : K, x ∈ L ↔ x ∈ localizationSet A p := by
+  have hMemIff : ∀ x : K, x ∈ L ↔ x ∈ localizationSet A p := by
     intro x
     change (∃ (a s : A) (_ : s ∈ p.asIdeal.primeCompl),
       x = algebraMap A K a * (algebraMap A K s)⁻¹) ↔ _
@@ -134,12 +134,12 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     · rintro ⟨a, s, hs, rfl⟩
       refine ⟨s, hs, ?_⟩
       change (s : K) * ((a : K) * (s : K)⁻¹) ∈ A
-      rw [mul_left_comm, mul_inv_cancel₀ (hNonzero s hs), mul_one]
+      rw [mul_left_comm, mul_inv_cancel₀ (hNonzeroCast s hs), mul_one]
       exact a.2
     · rintro ⟨s, hs, hsx⟩
       refine ⟨⟨_, hsx⟩, s, hs, ?_⟩
       change x = (s : K) * x * (s : K)⁻¹
-      rw [mul_comm (s : K) x, mul_assoc, mul_inv_cancel₀ (hNonzero s hs), mul_one]
+      rw [mul_comm (s : K) x, mul_assoc, mul_inv_cancel₀ (hNonzeroCast s hs), mul_one]
   have := hY.2.2.1 p
   have hreg : IsRegularLocalRing L :=
     IsRegularLocalRing.of_ringEquiv
@@ -147,7 +147,7 @@ theorem height_one_divisorial : HeightOneDivisorial := by
   have hdim : ringKrullDim L = 1 := by
     rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.asIdeal L, hp]
     rfl
-  have hParamBound2 : ¬ IsField L := fun h => by
+  have hNotField : ¬ IsField L := fun h => by
     let := h.toField
     rw [ringKrullDim_eq_zero_of_field L] at hdim
     exact zero_ne_one hdim
@@ -155,8 +155,8 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     have := (IsRegularLocalRing.iff_finrank_cotangentSpace L).mp hreg
     rw [hdim] at this
     exact_mod_cast this
-  have hVal2 : ValuationRing L := ((IsDiscreteValuationRing.TFAE L hParamBound2).out 2 6).mpr hCotangentDim
-  have hOrderCond : ∀ x : K, x ∈ L.toSubring ∨ x⁻¹ ∈ L.toSubring := fun x => by
+  have hAevalEq11 : ValuationRing L := ((IsDiscreteValuationRing.TFAE L hNotField).out 2 6).mpr hCotangentDim
+  have hValuationRing : ∀ x : K, x ∈ L.toSubring ∨ x⁻¹ ∈ L.toSubring := fun x => by
     rcases ValuationRing.isInteger_or_isInteger L x with ⟨y, hy⟩ | ⟨y, hy⟩
     · left
       rw [← hy]
@@ -164,35 +164,35 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     · right
       rw [← hy]
       exact y.2
-  set O := ValuationSubring.ofSubring L.toSubring hOrderCond
-  have hAevalMem : ∀ x : K, x ∈ O ↔ x ∈ localizationSet A p := hMembership6
+  set O := ValuationSubring.ofSubring L.toSubring hValuationRing
+  have hMemIffLoc : ∀ x : K, x ∈ O ↔ x ∈ localizationSet A p := hMemIff
   have hA : ∀ a : A, (a : K) ∈ O := fun a =>
-    (hAevalMem _).mpr ⟨1, p.asIdeal.primeCompl.one_mem, by simp⟩
+    (hMemIffLoc _).mpr ⟨1, p.asIdeal.primeCompl.one_mem, by simp⟩
   obtain ⟨z, hz⟩ :=
-    exists_independent_mod_height_one k A n (trdeg_chart_algebra_eq hY hStepError) p.asIdeal hp
+    exists_independent_mod_height_one k A n (trdeg_chart_algebra_eq hY hHeightOne) p.asIdeal hp
   refine ⟨O, ⟨fun a => hA (algebraMap k A a), fun htop => ?_, fun j => (z j : K),
-    fun j => hA (z j), fun P hP => ?_⟩, Set.ext hAevalMem⟩
-  · obtain ⟨t, htp, hPos12⟩ :=
+    fun j => hA (z j), fun P hP => ?_⟩, Set.ext hMemIffLoc⟩
+  · obtain ⟨t, htp, htNeZero⟩ :=
       Submodule.exists_mem_ne_zero_of_ne_bot (p.asIdeal.ne_bot_of_height_eq_one hp)
-    have htAux4 : (t : K) ≠ 0 := fun h => hPos12 (Subtype.ext h)
+    have htCastNeZero : (t : K) ≠ 0 := fun h => htNeZero (Subtype.ext h)
     have hmem : (t : K)⁻¹ ∈ O := by
       rw [htop]
       exact ValuationSubring.mem_top _
-    obtain ⟨s, hs, hst⟩ := (hAevalMem _).mp hmem
+    obtain ⟨s, hs, hst⟩ := (hMemIffLoc _).mp hmem
     apply hs
     have hs' : s = ⟨_, hst⟩ * t := Subtype.ext (by
       change (s : K) = (s : K) * (t : K)⁻¹ * t
-      rw [mul_assoc, inv_mul_cancel₀ htAux4, mul_one])
+      rw [mul_assoc, inv_mul_cancel₀ htCastNeZero, mul_one])
     rw [hs']
     exact p.asIdeal.mul_mem_left _ htp
   · set w := aeval z P
     have hw := hz P hP
-    have hRealization : aeval (fun j => (z j : K)) P = (w : K) :=
+    have hAevalEq : aeval (fun j => (z j : K)) P = (w : K) :=
       (DFunLike.congr_fun (MvPolynomial.comp_aeval (R := k) z A.val) P).symm
-    rw [hRealization]
-    have hw0 := hNonzero w hw
+    rw [hAevalEq]
+    have hw0 := hNonzeroCast w hw
     have hinv : (w : K)⁻¹ ∈ O :=
-      (hAevalMem _).mpr ⟨w, hw, by rw [mul_inv_cancel₀ hw0]; exact one_mem _⟩
+      (hMemIffLoc _).mpr ⟨w, hw, by rw [mul_inv_cancel₀ hw0]; exact one_mem _⟩
     exact (O.valuation_eq_one_iff ⟨_, hA w⟩).mp
       (isUnit_iff_exists_inv.mpr ⟨⟨_, hinv⟩, Subtype.ext (mul_inv_cancel₀ hw0)⟩)
 

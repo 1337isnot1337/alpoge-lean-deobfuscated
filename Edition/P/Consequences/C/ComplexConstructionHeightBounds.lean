@@ -64,12 +64,12 @@ private theorem dist_gram_identity (u₀ u₁ z o : ℂ) :
   ring
 
 theorem constructible_point_bounded : TwoAnchorDistanceReduction := by
-  rintro G G' hGG' g u₀ u₁ z o hNonzero ⟨e, he, hde⟩ ⟨a, ha, hda⟩ ⟨c, hc, hdc⟩ ⟨b, hb, hdb⟩
+  rintro G G' hGG' g u₀ u₁ z o hGLe ⟨e, he, hde⟩ ⟨a, ha, hda⟩ ⟨c, hc, hdc⟩ ⟨b, hb, hdb⟩
     ⟨d, hd, hDegreeLe⟩ ⟨t, hdt⟩
   have hG := hGG'.1
   have he0 : e ≠ 0 := by
     rintro rfl
-    exact hNonzero (dist_eq_zero.1 (by exact_mod_cast hde))
+    exact hGLe (dist_eq_zero.1 (by exact_mod_cast hde))
   set A := a ^ 2 + e ^ 2 - c ^ 2 with hA
   set B := b ^ 2 + e ^ 2 - d ^ 2 with hB
   set P := (4 * a ^ 2 * e ^ 2 - A ^ 2) * (4 * b ^ 2 * e ^ 2 - B ^ 2) with hP
@@ -84,10 +84,10 @@ theorem constructible_point_bounded : TwoAnchorDistanceReduction := by
     ring
   have hsq {x : ℚ} (hx : RatHeightBound g x) : RatHeightBound (G^[1] g) (x ^ 2) :=
     bounded_sq_step (i := 0) hG hx
-  have hProductBound5 : RatHeightBound (G^[5] g) A :=
+  have hBoundA : RatHeightBound (G^[5] g) A :=
     bounded_sub_two_steps hG (bounded_add_two_steps hG (hsq ha) (hsq he))
       (bounded_iterate_mono hG (hsq hc) (by norm_num))
-  have hBBound7 : RatHeightBound (G^[5] g) B :=
+  have hBoundB : RatHeightBound (G^[5] g) B :=
     bounded_sub_two_steps hG (bounded_add_two_steps hG (hsq hb) (hsq he))
       (bounded_iterate_mono hG (hsq hd) (by norm_num))
   have h4 : RatHeightBound (G^[5] g) 4 :=
@@ -97,20 +97,20 @@ theorem constructible_point_bounded : TwoAnchorDistanceReduction := by
     rw [mul_assoc]
     exact bounded_sub_two_steps hG (bounded_mul_step hG h4
       (bounded_iterate_mono hG (bounded_mul_step hG (hsq hx) (hsq he)) (by norm_num))) (bounded_sq_step hG hX)
-  have hNinthIter : RatHeightBound (G^[9] g) Q := by
+  have hBoundQ : RatHeightBound (G^[9] g) Q := by
     refine RatHeightBound.of_sq ?_
     rw [hQP, hP]
-    exact bounded_mul_step hG (hfac ha hProductBound5) (hfac hb hBBound7)
+    exact bounded_mul_step hG (hfac ha hBoundA) (hfac hb hBoundB)
   have hnum : RatHeightBound (G^[11] g) (A * B + Q) :=
-    bounded_add_two_steps hG (bounded_iterate_mono hG (bounded_mul_step hG hProductBound5 hBBound7) (by norm_num)) hNinthIter
+    bounded_add_two_steps hG (bounded_iterate_mono hG (bounded_mul_step hG hBoundA hBoundB) (by norm_num)) hBoundQ
   have hden : RatHeightBound (G^[11] g) (2 * e ^ 2) := by
     refine bounded_iterate_mono hG (bounded_mul_step hG (bounded_small_nat (n := 2) hG (by norm_num))
       (bounded_iterate_mono hG (hsq he) (by norm_num))) (by norm_num)
-  have hFourteenBound2 : RatHeightBound (G^[14] g) t := by
+  have hBoundT : RatHeightBound (G^[14] g) t := by
     refine RatHeightBound.of_sq ?_
     rw [ht]
     exact bounded_sub_two_steps hG (bounded_iterate_mono hG (bounded_add_two_steps hG (hsq ha) (hsq hb)) (by norm_num))
       (bounded_div_step hG hnum hden)
-  exact ⟨t, hFourteenBound2.mono (hGG'.le le_rfl (by norm_num)), hdt⟩
+  exact ⟨t, hBoundT.mono (hGG'.le le_rfl (by norm_num)), hdt⟩
 
 end ArithmeticResults.HomogeneousMap

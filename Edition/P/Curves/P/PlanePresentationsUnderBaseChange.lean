@@ -49,17 +49,17 @@ theorem plane_presentation_base_change : PlanePresentationStep := by
   intro g F E _ _ _ _ _ C C' p n z G hp hG
   obtain ⟨i, hi, htop, -⟩ := g.baseChange7 F E C C' p hp
   have hinj : Function.Injective (algebraMap F E) := (algebraMap F E).injective
-  obtain ⟨hz, hGNonneg, hRealization, hdeg⟩ := hG
+  obtain ⟨hz, hGNonzero, hGHomog, hGVanish⟩ := hG
   refine ⟨i ∘ z, MvPolynomial.map (algebraMap F E) G, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · exact plane_presentation_base_change.adjoin_range_comp_eq_top i hi htop z hz
-  · exact fun h => hGNonneg (MvPolynomial.map_injective _ hinj (by simpa using h))
+  · exact fun h => hGNonzero (MvPolynomial.map_injective _ hinj (by simpa using h))
   · rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_map]
     have : (algebraMap E C'.field).comp (algebraMap F E) = i.comp (algebraMap F C.field) := by
       ext a; exact (hi a).symm
-    rw [this, ← MvPolynomial.eval₂_comp_left, ← MvPolynomial.aeval_def, hRealization, map_zero]
+    rw [this, ← MvPolynomial.eval₂_comp_left, ← MvPolynomial.aeval_def, hGHomog, map_zero]
   · rw [MvPolynomial.totalDegree, MvPolynomial.support_map_of_injective _ hinj]
-    exact hdeg
+    exact hGVanish
   · simp only [coefficientHeightSum3, MvPolynomial.support_map_of_injective _ hinj, MvPolynomial.coeff_map,
-      plane_presentation_base_change.logHeight_algebraMap_eq_finrank_mul g.coneInput2, Finset.mul_sum]
+      plane_presentation_base_change.logHeight_algebraMap_eq_finrank_mul g.heightEq2, Finset.mul_sum]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

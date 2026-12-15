@@ -59,7 +59,7 @@ theorem eval_monic_ne_zero_of_injective (p : ℕ) [Fact p.Prime] (K : Type) [Fie
       (MvPolynomial.aeval_X _ _).trans (if_pos rfl)
     rw [hX, Polynomial.eval₂_C_X]
   have hNonzero : W.eval₂ h (v θ) ≠ 0 := fun h0 => (hW.map h).ne_zero (by rw [← hQ, h0, map_zero])
-  have hRealization : (ev K (fun _ : ι => n) x : CoordPolynomial K (fun _ : ι => n) →+* Ω) (W.eval₂ h (v θ)) =
+  have hEvEval : (ev K (fun _ : ι => n) x : CoordPolynomial K (fun _ : ι => n) →+* Ω) (W.eval₂ h (v θ)) =
       W.eval₂ (evalParamsVars (algebraMap K Ω ∘ c) fun l => (x (e l)).coeff 0) ((x θ).coeff 0) := by
     rw [Polynomial.hom_eval₂]
     congr 1
@@ -70,7 +70,7 @@ theorem eval_monic_ne_zero_of_injective (p : ℕ) [Fact p.Prime] (K : Type) [Fie
           MvPolynomial.eval₂_X, Sum.elim_inr, v]
         exact MvPolynomial.aeval_X _ _
     · exact MvPolynomial.aeval_X _ _
-  rw [← hRealization]
+  rw [← hEvEval]
   exact (map_ne_zero_iff _ hx).2 hNonzero
 
 def someIdx {ζ : Type} (n : ℕ) (v : CoordIndex fun _ : ζ => n) : CoordIndex fun _ : Option ζ => n :=
@@ -223,11 +223,11 @@ theorem exists_witt_root_of_simple_root [CharP Ω p] [PerfectRing Ω p] (g : (Wi
     (ha : (g.map WittVector.constantCoeff).eval a = 0)
     (hd : (derivative (g.map WittVector.constantCoeff)).eval a ≠ 0) :
     ∃ θ : WittVector p Ω, g.eval θ = 0 ∧ θ.coeff 0 = a := by
-  have := ArithmeticCore.WittAdicLifting.importedComplete p (k := Ω)
+  have := ArithmeticCore.Henselian2.importedComplete p (k := Ω)
   have := IsAdicComplete.henselianRing (WittVector p Ω) (Ideal.span {(p : WittVector p Ω)})
   have h1 : ∀ z : WittVector p Ω, z ∈ Ideal.span {(p : WittVector p Ω)} ↔ z.coeff 0 = 0 := by
     intro z
-    rw [Ideal.mem_span_singleton, ← pow_one (p : WittVector p Ω), ArithmeticCore.WittAdicLifting.p_pow_dvd_iff_coeff_zero2]
+    rw [Ideal.mem_span_singleton, ← pow_one (p : WittVector p Ω), ArithmeticCore.Henselian2.p_pow_dvd_iff_coeff_zero2]
     exact ⟨fun h => h 0 Nat.one_pos, fun h i hi => by rw [Nat.lt_one_iff.mp hi]; exact h⟩
   obtain ⟨θ, hθ, hRoot⟩ := HenselianRing.is_henselian g hg (WittVector.teichmuller p a) (by
       rw [h1, eval_coeff_zero_eq_eval_map_constant_coeff, WittVector.teichmuller_coeff_zero]; exact ha) (by

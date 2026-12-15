@@ -84,7 +84,7 @@ theorem lies_over_int_prime_of_mem {K : Type} [Field K] [NumberField K] (q : ℕ
   exact hWitness
 
 theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
-  intro L F _ _ _ _ _ σ w q P hw hqAux2
+  intro L F _ _ _ _ _ σ w q P hw hP
   obtain ⟨hq, hqw⟩ := hw
   classical
   let : Algebra F L := σ.toRingHom.toAlgebra
@@ -93,11 +93,11 @@ theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
   set v := intPrimeSpectrum q hq with hWitness
   have : v.asIdeal.IsMaximal := v.isPrime.isMaximal v.ne_bot
   have hwv : w.asIdeal.LiesOver v.asIdeal := lies_over_int_prime_of_mem q hq w hqw
-  have hPApply : P.asIdeal.LiesOver v.asIdeal := lies_over_int_prime_of_mem q hq P hqAux2
+  have hLies : P.asIdeal.LiesOver v.asIdeal := lies_over_int_prime_of_mem q hq P hP
   set G := L ≃ₐ[ℚ] L
   set X := v.asIdeal.primesOver (𝓞 L)
   set Y := P.asIdeal.primesOver (𝓞 L)
-  have hwAux2 : w.asIdeal ∈ X := ⟨inferInstance, hwv⟩
+  have hwMem : w.asIdeal ∈ X := ⟨inferInstance, hwv⟩
   have hOrbitMem : ∀ g : G, g • w.asIdeal ∈ X := fun g => ⟨inferInstance, inferInstance⟩
   have hValuationCardEq : Nat.card {g : G // ∀ y : F, P.valuation F y < 1 ↔ w.valuation L (g (σ y)) < 1} =
       Nat.card {g : G // g • w.asIdeal ∈ Y} := by
@@ -119,25 +119,25 @@ theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
     exact ⟨inferInstance, Ideal.LiesOver.trans Q P.asIdeal v.asIdeal⟩
   have hPrimesOverVFormula := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.asIdeal (𝓞 L) G
   have hPrimesOverPFormula := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn P.asIdeal (𝓞 L) (L ≃ₐ[F] L)
-  have hGNonneg : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have hHNonneg : Nat.card (L ≃ₐ[F] L) ≠ 0 := Nat.card_pos.ne'
-  have hXBound2 : X.ncard ≠ 0 := fun h => hGNonneg (by rw [← hPrimesOverVFormula, h, zero_mul])
-  have hYPow : Y.ncard ≠ 0 := fun h => hHNonneg (by rw [← hPrimesOverPFormula, h, zero_mul])
-  have hDep : X.Finite := Set.finite_of_ncard_ne_zero hXBound2
-  have hFinitePlus : Y.Finite := Set.finite_of_ncard_ne_zero hYPow
+  have hCardG : Nat.card G ≠ 0 := Nat.card_pos.ne'
+  have hCardAut : Nat.card (L ≃ₐ[F] L) ≠ 0 := Nat.card_pos.ne'
+  have hXCard : X.ncard ≠ 0 := fun h => hCardG (by rw [← hPrimesOverVFormula, h, zero_mul])
+  have hYCard : Y.ncard ≠ 0 := fun h => hCardAut (by rw [← hPrimesOverPFormula, h, zero_mul])
+  have hXFin : X.Finite := Set.finite_of_ncard_ne_zero hXCard
+  have hYFin : Y.Finite := Set.finite_of_ncard_ne_zero hYCard
   have hGX : Nat.card G = X.ncard * Nat.card {h : G // h • w.asIdeal = w.asIdeal} := by
-    rw [← card_smul_mem_eq_ncard_mul_card_stabilizer w.asIdeal X hDep hXSubsetOrbit]
+    rw [← card_smul_mem_eq_ncard_mul_card_stabilizer w.asIdeal X hXFin hXSubsetOrbit]
     exact (Nat.card_congr (Equiv.subtypeUnivEquiv hOrbitMem)).symm
-  have hNY := card_smul_mem_eq_ncard_mul_card_stabilizer w.asIdeal Y hFinitePlus (hYX.trans hXSubsetOrbit)
-  obtain ⟨Q, hQ⟩ := Set.nonempty_of_ncard_ne_zero hYPow
+  have hKey := card_smul_mem_eq_ncard_mul_card_stabilizer w.asIdeal Y hYFin (hYX.trans hXSubsetOrbit)
+  obtain ⟨Q, hQ⟩ := Set.nonempty_of_ncard_ne_zero hYCard
   obtain ⟨_, _⟩ := hQ
   have : Q.LiesOver v.asIdeal := Ideal.LiesOver.trans Q P.asIdeal v.asIdeal
   have heX := Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal Q G
   have hfX := Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal Q G
-  have heAux12 := Ideal.ramificationIdxIn_eq_ramificationIdx P.asIdeal Q (L ≃ₐ[F] L)
-  have hInvariant6 := Ideal.inertiaDegIn_eq_inertiaDeg P.asIdeal Q (L ≃ₐ[F] L)
-  have hEOverT := Ideal.ramificationIdx_tower (R := ℤ) (q := P.asIdeal) (r := Q)
-  have hTControl := Ideal.inertiaDeg_tower (R := ℤ) (q := P.asIdeal) (r := Q)
+  have hRam := Ideal.ramificationIdxIn_eq_ramificationIdx P.asIdeal Q (L ≃ₐ[F] L)
+  have hInert := Ideal.inertiaDegIn_eq_inertiaDeg P.asIdeal Q (L ≃ₐ[F] L)
+  have hRamTower := Ideal.ramificationIdx_tower (R := ℤ) (q := P.asIdeal) (r := Q)
+  have hInertTower := Ideal.inertiaDeg_tower (R := ℤ) (q := P.asIdeal) (r := Q)
   have hGH : Nat.card (L ≃ₐ[F] L) * Module.finrank ℚ F = Nat.card G := by
     rw [IsGalois.card_aut_eq_finrank, IsGalois.card_aut_eq_finrank, mul_comm,
       Module.finrank_mul_finrank ℚ F L]
@@ -145,11 +145,11 @@ theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
       Nat.card G * (P.asIdeal.ramificationIdx ℤ * P.asIdeal.inertiaDeg ℤ) := by
     have hS : Nat.card {h : G // h • w.asIdeal = w.asIdeal} =
         v.asIdeal.ramificationIdxIn (𝓞 L) * v.asIdeal.inertiaDegIn (𝓞 L) := by
-      apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hXBound2)
+      apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hXCard)
       rw [← hGX, hPrimesOverVFormula]
-    rw [hNY, hS, heX, hfX, hEOverT, hTControl, ← hGH, ← hPrimesOverPFormula, heAux12, hInvariant6]
+    rw [hKey, hS, heX, hfX, hRamTower, hInertTower, ← hGH, ← hPrimesOverPFormula, hRam, hInert]
     ring
-  have hValEq : ord2 P (q : F) = P.asIdeal.ramificationIdx ℤ := by
+  have hVal : ord2 P (q : F) = P.asIdeal.ramificationIdx ℤ := by
     have h1 := HeightOneSpectrum.intValuation_liesOver v P (q : ℤ)
     rw [HeightOneSpectrum.intValuation_singleton v (by exact_mod_cast hq.ne_zero) rfl,
       Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal P.asIdeal v.ne_bot] at h1
@@ -161,7 +161,7 @@ theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
   have hnorm : (Ideal.absNorm P.asIdeal : ℝ) = (q : ℝ) ^ P.asIdeal.inertiaDeg ℤ := by
     rw [← Ideal.absNorm_pow_inertiaDeg (p := v.asIdeal) (q := P.asIdeal)]
     simp [hWitness, intPrimeSpectrum]
-  rw [hValuationCardEq, hValEq, hnorm, Real.log_pow]
+  rw [hValuationCardEq, hVal, hnorm, Real.log_pow]
   have hRealCardMulFinrank : (Nat.card {g : G // g • w.asIdeal ∈ Y} : ℝ) * Module.finrank ℚ F =
       Nat.card G * ((P.asIdeal.ramificationIdx ℤ : ℝ) * P.asIdeal.inertiaDeg ℤ) := by
     exact_mod_cast hCardMulFinrank

@@ -45,10 +45,10 @@ private theorem supported_of_factor_bezout {d : ℕ} (f : ProjectiveDynamics F d
     (hb : ∀ k, v.valuation F (b.coeff k) ≤ 1) (hqv : ∀ k, v.valuation F (q.coeff k) ≤ 1)
     {x : F} (hx : v.valuation F x ≤ 1) (hPx : v.valuation F (P.eval x) < 1) :
     IsValuationCloseTo v β (f.apply^[i] ![x, 1]) := by
-  have hTAux2 : v.valuation F ((dehomogenize4 (f.preimageForm β i)).eval x) < 1 := by
+  have hValLt : v.valuation F ((dehomogenize4 (f.preimageForm β i)).eval x) < 1 := by
     rw [hq, Polynomial.eval_mul, Valuation.map_mul]
     exact (mul_le_of_le_one_right' (valuation_eval_le_one hqv hx)).trans_lt hPx
-  have hMatVec : 1 ≤ v.valuation F ((dehomogenize4 (f.iterateForms i 1)).eval x) := by
+  have hOneLeVal : 1 ≤ v.valuation F ((dehomogenize4 (f.iterateForms i 1)).eval x) := by
     have h1 := congrArg (fun p => v.valuation F (p.eval x)) hab
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one, map_one] at h1
     have h2 := Valuation.map_add (v.valuation F) (a.eval x * (dehomogenize4 (f.preimageForm β i)).eval x)
@@ -56,10 +56,10 @@ private theorem supported_of_factor_bezout {d : ℕ} (f : ProjectiveDynamics F d
     rw [h1, le_max_iff, Valuation.map_mul, Valuation.map_mul] at h2
     rcases h2 with h | h
     · exact absurd h
-        (not_le.2 ((mul_le_of_le_one_left' (valuation_eval_le_one ha hx)).trans_lt hTAux2))
+        (not_le.2 ((mul_le_of_le_one_left' (valuation_eval_le_one ha hx)).trans_lt hValLt))
     · exact h.trans (mul_le_of_le_one_left' (valuation_eval_le_one hb hx))
   rw [IsValuationCloseTo, ← eval_dehomogenize_diff_form, ← eval_dehomogenize_second_coord]
-  exact hTAux2.trans_le hMatVec
+  exact hValLt.trans_le hOneLeVal
 
 private theorem not_supported_of_bezout_unit {d : ℕ} (f : ProjectiveDynamics F d) (β : F) (s : ℕ)
     {P u w : Polynomial F} (huw : u * P + w * dehomogenize4 (f.preimageForm β s) = 1)
@@ -91,18 +91,18 @@ private theorem triple_iterate_product_le_eightfold_iterate {G : ℕ → ℕ} (h
     le_trans (by norm_num) (hG.up (hG.thousand_le_iterate g) hj)
   have h4 : 3 * g ≤ G^[4] g := hG.val_prod_le_add (hc 3 (by norm_num)) (hG.le_growth_iterate 3 g)
   have h5 : 3 * g + 3 ≤ G^[5] g := hG.val_add_le h4 (hc 4 (by norm_num))
-  have hFiveBound : G (G (G g)) + 1 ≤ G^[5] g :=
+  have hIterLe : G (G (G g)) + 1 ≤ G^[5] g :=
     hG.val_add_le (hG.up h3 (by norm_num)) (le_trans (by norm_num) (hc 4 (by norm_num)))
   have h7 : 2 * ((3 * g + 3) * (G (G (G g)) + 1)) ≤ G^[7] g :=
-    hG.val_prod_le_add (le_trans (by norm_num) (hc 6 (by norm_num))) (hG.val_prod_le_add h5 hFiveBound)
+    hG.val_prod_le_add (le_trans (by norm_num) (hc 6 (by norm_num))) (hG.val_prod_le_add h5 hIterLe)
   exact hG.val_prod_le_add h7 (hG.up h3 (by norm_num))
 
 theorem projective_preimage_support_bound : NewFactorPrimeTransferReduction := by
-  intro G G' hL hCountable hNe hLimitAux hDiv hBezoutAux hDecompose3 g F _ _ d f β i P hd hf hβ hi hP
+  intro G G' hL hCountable hNe hLimitAux hDiv hBezoutAux hDecompose g F _ _ d f β i P hd hf hβ hi hP
   classical
   have hG := hL.1
-  have hgGrowth : G g ≤ G (G g) := (hG.lowerTail _).le
-  have hGGLe : G (G g) ≤ G (G (G g)) := (hG.lowerTail _).le
+  have hGMono : G g ≤ G (G g) := (hG.lowerTail _).le
+  have hGGMono : G (G g) ≤ G (G (G g)) := (hG.lowerTail _).le
   have hT : ∀ s ≤ i, PolynomialHeightBound (G g) (dehomogenize4 (f.preimageForm β s)) ∧
       PolynomialHeightBound (G g) (dehomogenize4 (f.iterateForms s 1)) := fun s hs =>
     hLimitAux g F d f β s hf hβ (hs.trans hi)
@@ -110,24 +110,24 @@ theorem projective_preimage_support_bound : NewFactorPrimeTransferReduction := b
     hDiv (G g) F _ P (hNe F d f β i hd) (hT i le_rfl).1 hP.1 hP.2.2.1
   obtain ⟨q, hq⟩ := hP.2.2.1
   have hqb : PolynomialHeightBound (G (G (G g))) q :=
-    hDecompose3 (G (G g)) F P q hP.1.ne_zero hPb (by rw [← hq]; exact (hT i le_rfl).1.mono hgGrowth)
+    hDecompose (G (G g)) F P q hP.1.ne_zero hPb (by rw [← hq]; exact (hT i le_rfl).1.mono hGMono)
   obtain ⟨a, b, ha, hb, hab⟩ := hBezoutAux (G g) F _ _ (hT i le_rfl).1 (hT i le_rfl).2
     (isCoprime_preimage_denominator f β i)
   choose u w hu hw huw using fun s : Fin i =>
-    hBezoutAux (G (G g)) F P _ hPb ((hT s s.2.le).1.mono hgGrowth) (hP.2.2.2 s s.2)
+    hBezoutAux (G (G g)) F P _ hPb ((hT s s.2.le).1.mono hGMono) (hP.2.2.2 s s.2)
   let L : Finset (Polynomial F) := {q, a, b} ∪ Finset.univ.image u ∪ Finset.univ.image w ∪
     Finset.univ.image fun s : Fin i => dehomogenize4 (f.iterateForms s 1)
-  have hLUpper : ∀ p ∈ L, PolynomialHeightBound (G (G (G g))) p := by
+  have hDominates : ∀ p ∈ L, PolynomialHeightBound (G (G (G g))) p := by
     intro p hp
     simp only [L, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_image,
       Finset.mem_univ, true_and] at hp
     rcases hp with (((rfl | rfl | rfl) | ⟨s, rfl⟩) | ⟨s, rfl⟩) | ⟨s, rfl⟩
     · exact hqb
-    · exact ha.mono hGGLe
-    · exact hb.mono hGGLe
+    · exact ha.mono hGGMono
+    · exact hb.mono hGGMono
     · exact hu s
     · exact hw s
-    · exact (hT s s.2.le).2.mono (hgGrowth.trans hGGLe)
+    · exact (hT s s.2.le).2.mono (hGMono.trans hGGMono)
   have hCardLe3g : L.card ≤ 3 * g + 3 := by
     have himage {ι : Type} (e : Fin i → ι) [DecidableEq ι] :
         (Finset.univ.image e).card ≤ i :=
@@ -148,24 +148,24 @@ theorem projective_preimage_support_bound : NewFactorPrimeTransferReduction := b
     intro y hy
     obtain ⟨p, hp, k, -, rfl⟩ : ∃ p ∈ L, ∃ k ∈ Finset.range (M + 1), p.coeff k = y := by
       simpa [Y] using hy
-    exact (hLUpper p hp).2 k
+    exact (hDominates p hp).2 k
   have hYCard : Y.card ≤ (3 * g + 3) * (M + 1) :=
     (Finset.card_biUnion_le_card_mul L _ (M + 1) fun p _ =>
       Finset.card_image_le.trans (Finset.card_range _).le).trans
       (Nat.mul_le_mul_right _ hCardLe3g)
-  obtain ⟨S, hS, hSApply⟩ := hCountable F Y M hY
+  obtain ⟨S, hS, hSSpec⟩ := hCountable F Y M hY
   refine ⟨hPb.mono (hL.le (i := 2) le_rfl (by norm_num)), S, ?_, ?_⟩
   · have hN : 2 * Y.card * M ≤ G' g := hL.le
       ((Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hYCard)).trans (triple_iterate_product_le_eightfold_iterate hG g))
       (by norm_num)
     exact hS.trans (by exact_mod_cast hN)
-  intro v hWitness x hx hPx
+  intro v hvMem x hx hPx
   have hint : ∀ p ∈ L, ∀ k, v.valuation F (p.coeff k) ≤ 1 := by
     intro p hp k
     by_cases h0 : p.coeff k = 0
     · simp [h0]
-    have hk : k ≤ M := (Polynomial.le_natDegree_of_ne_zero h0).trans (hLUpper p hp).1
-    refine (hSApply v hWitness _ (Finset.mem_biUnion.2 ⟨p, hp, Finset.mem_image.2
+    have hk : k ≤ M := (Polynomial.le_natDegree_of_ne_zero h0).trans (hDominates p hp).1
+    refine (hSSpec v hvMem _ (Finset.mem_biUnion.2 ⟨p, hp, Finset.mem_image.2
       ⟨k, Finset.mem_range.2 (by omega), rfl⟩⟩) h0).le
   refine ⟨supported_of_factor_bezout f β i hq hab (hint a (by simp [L])) (hint b (by simp [L]))
     (hint q (by simp [L])) hx hPx, fun s hs => ?_⟩

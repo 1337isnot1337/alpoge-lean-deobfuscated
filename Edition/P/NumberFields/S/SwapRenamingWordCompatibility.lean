@@ -193,11 +193,11 @@ theorem primitive_mem_of_closure_props : PrimitiveClosureCriterion := by
     · exact Finsupp.mem_support_iff.1 ha (hFamily _ hf)
   let w : Matrix Unit v.support (ResidueClosureWittVectors p) := fun _ l => v l
   have hw : IsFrame2 w := by
-    obtain ⟨hvSupport, hLowerBound⟩ := hWitness
+    obtain ⟨hvSupport, hNeZero101⟩ := hWitness
     rw [IsFrame2, linearIndependent_unique_iff]
     intro h
-    have h0 := congrFun h ⟨hvSupport, Finsupp.mem_support_iff.2 hLowerBound.ne_zero⟩
-    exact (hLowerBound.map WittVector.constantCoeff).ne_zero
+    have h0 := congrFun h ⟨hvSupport, Finsupp.mem_support_iff.2 hNeZero101.ne_zero⟩
+    exact (hNeZero101.map WittVector.constantCoeff).ne_zero
         (by simpa [WittVector.constantCoeff_apply, w] using h0)
   obtain ⟨i, g, hg, hgSpec⟩ := hFAux p v.support Unit w hw
   have hQ := (hBase p (m + 1) (Option v.support) (CancelsOnSteps ν C)
@@ -333,10 +333,10 @@ theorem swap_fix_of_coords_zero {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGene
   simp only [Finsupp.sum, map_sum]
   refine Finset.sum_congr rfl fun l hl => ?_
   have hw := Finsupp.mem_support_iff.1 hl
-  have hLowerBound : l ≠ 0 := by rintro rfl; exact hw h0
+  have hNeZero101 : l ≠ 0 := by rintro rfl; exact hw h0
   have hli : l ≠ i := by rintro rfl; exact hw hi
   have e := hs l
-  rw [Equiv.swap_apply_of_ne_of_ne hLowerBound hli] at e
+  rw [Equiv.swap_apply_of_ne_of_ne hNeZero101 hli] at e
   rw [← Finsupp.smul_single_one, map_smul]
   exact congrArg _ e
 

@@ -37,42 +37,42 @@ theorem exists_abelian_variety_of_theta_coords {F k G J : Type} [Field F] [Field
   let f : (k ≃ₐ[F] k) → AbelianVarietyArithmetic.Invariant2 (Set.range i) := fun g => ⟨g.toRingEquiv, by
     rintro _ ⟨y, rfl⟩
     exact g.commutes y⟩
-  have scaleChain : ∀ g a, ∃ u : k, u ≠ 0 ∧ (fun j => g.1 (x a j)) = u • x (ρ g a) :=
+  have hGalAction : ∀ g a, ∃ u : k, u ≠ 0 ∧ (fun j => g.1 (x a j)) = u • x (ρ g a) :=
     fun g a => (hρ g a).imp fun u hu => ⟨fun z => h.ne a (funext fun j => by
       simpa [z] using congrFun hu j), hu⟩
-  have lift2 : ∀ (g : k ≃ₐ[F] k) a, ρ (f g) (ρ (f g.symm) a) = a := fun g a => by
-    obtain ⟨u, -, hu⟩ := scaleChain (f g.symm) a
-    obtain ⟨v, -, hWitness⟩ := scaleChain (f g) (ρ (f g.symm) a)
+  have hRhoInv : ∀ (g : k ≃ₐ[F] k) a, ρ (f g) (ρ (f g.symm) a) = a := fun g a => by
+    obtain ⟨u, -, hu⟩ := hGalAction (f g.symm) a
+    obtain ⟨v, -, hVSpec⟩ := hGalAction (f g) (ρ (f g.symm) a)
     refine (h.inj _ _ (g u * v) (funext fun j => ?_)).symm
     have := congrArg g (congrFun hu j)
     rw [Pi.smul_apply, smul_eq_mul, map_mul] at this
-    rw [mul_smul, ← hWitness]
+    rw [mul_smul, ← hVSpec]
     exact (g.apply_symm_apply _).symm.trans this
-  have firstCost : ∀ (g : k ≃ₐ[F] k) a, ∃ u : k, u ≠ 0 ∧ (fun j => g (x (ρ (f g.symm) a) j)) = u • x a :=
+  have hGalInv : ∀ (g : k ≃ₐ[F] k) a, ∃ u : k, u ≠ 0 ∧ (fun j => g (x (ρ (f g.symm) a) j)) = u • x a :=
     fun g a => by
-      have := scaleChain (f g) (ρ (f g.symm) a)
-      rwa [lift2] at this
+      have := hGalAction (f g) (ρ (f g.symm) a)
+      rwa [hRhoInv] at this
   obtain ⟨X, _, _, c, θ, h₁, -⟩ := exists_proper_integral_projective_model (k := F) h fun g a => ⟨_, hρ (f g) a⟩
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   obtain ⟨_, _⟩ := integral_finite_type_product X X
   obtain ⟨_, _⟩ := integral_finite_type_product (X ⊗ X) X
-  have combinedGeneratorSystem : ∀ (T : Over (Spec (.of F))) [LocallyOfFiniteType T.hom],
+  have hLaw : ∀ (T : Over (Spec (.of F))) [LocallyOfFiniteType T.hom],
       HitsLocallyClosed ((·.left) '' (Set.univ : Set (spec i ⟶ T))) := fun T _ => by
     rw [Set.image_univ]
     exact alg_closed_points_very_dense _ T
-  have hJoint5 := descend_projective_laws (k := F) law fun g a => ⟨(ρ (f g.symm) a.1, ρ (f g.symm) a.2), fun j => by
+  have hSymLaw := descend_projective_laws (k := F) law fun g a => ⟨(ρ (f g.symm) a.1, ρ (f g.symm) a.2), fun j => by
     fin_cases j
-    · exact firstCost g a.1
-    · exact firstCost g a.2, by
-    simpa only [← map_sub] using (firstCost g (a.1 - a.2)).imp fun _ h => h.2⟩
-  obtain ⟨s, hs⟩ := exists_hom_of_points c (combinedGeneratorSystem (X ⊗ X))
+    · exact hGalInv g a.1
+    · exact hGalInv g a.2, by
+    simpa only [← map_sub] using (hGalInv g (a.1 - a.2)).imp fun _ h => h.2⟩
+  obtain ⟨s, hs⟩ := exists_hom_of_points c (hLaw (X ⊗ X))
     (fun P => θ.symm (θ (P.1 ≫ fst X X) - θ (P.1 ≫ snd X X))) fun P =>
-      (exists_local_subtraction_sections h₁ ![fst X X, snd X X] hJoint5 P.1).imp fun _ a => a.imp fun _ b => ⟨b.1, fun Q => b.2 Q.1⟩
+      (exists_local_subtraction_sections h₁ ![fst X X, snd X X] hSymLaw P.1).imp fun _ a => a.imp fun _ b => ⟨b.1, fun Q => b.2 Q.1⟩
   obtain ⟨z, hz⟩ : ∃ z : 𝟙_ (Over (Spec (.of F))) ⟶ X, θ (toUnit _ ≫ z) = 0 := by
     obtain ⟨j, hj⟩ := Function.ne_iff.1 (h.ne 0)
     choose y hy using fun l => IntermediateField.mem_bot.1 ((InfiniteGalois.mem_bot_iff_fixed (k := F)
       (x 0 l / x 0 j)).2 fun g => by
-        obtain ⟨u, u0, hu⟩ := scaleChain (f g) 0
+        obtain ⟨u, u0, hu⟩ := hGalAction (f g) 0
         rw [map_div₀]
         rw [map_zero] at hu
         exact (congrArg₂ (· / ·) (congrFun hu l) (congrFun hu j)).trans (mul_div_mul_left _ _ u0))
@@ -87,7 +87,7 @@ theorem exists_abelian_variety_of_theta_coords {F k G J : Type} [Field F] [Field
       Equiv.apply_symm_apply]
   obtain ⟨grp, hg⟩ := exists_group_object_of_subtraction θ s z (fun P Q => by
       rw [hs ⟨lift P Q, trivial⟩, Equiv.apply_symm_apply, lift_fst, lift_snd]) hz
-    (fun f g e => ext4 (combinedGeneratorSystem X) fun P _ => e P) fun f g e => ext4 (combinedGeneratorSystem _) fun P _ => e P
+    (fun f g e => ext4 (hLaw X) fun P _ => e P) fun f g e => ext4 (hLaw _) fun P _ => e P
   exact ⟨⟨X, grp, inferInstance, inferInstance⟩, c, ⟨Additive.toMul.trans θ, hg⟩, h₁⟩
 
 open MvPolynomial in
@@ -116,10 +116,10 @@ theorem exists_abelian_variety_of_torus_param {E J : Type} [NormedAddCommGroup E
       obtain ⟨z, -, c, -, -, e⟩ := h.exists_torsion_mul_eval_ne_zero ⟨_, c, hCoordEq26⟩ ⟨_, d, hRemaining2⟩
       exact e (v _ H z c)⟩ (fun _ => AddMonoidHom.id _)
     (fun g a => ⟨1, funext fun j => (g.2 _ ⟨_, rfl⟩).trans (one_mul _).symm⟩) fun a₀ => by
-      obtain ⟨p, d, p1, p2, hStep16⟩ := h.additionLawsExistIff (J := Fin 2) (.proj 0 - .proj 1)
+      obtain ⟨p, d, p1, p2, hAddLaw⟩ := h.additionLawsExistIff (J := Fin 2) (.proj 0 - .proj 1)
         (fun z k => sub_mem (k 0) (k 1)) fun j => (![a₀.1, a₀.2] j).out
       refine ⟨p, d, p1, p2, fun a => ?_⟩
-      obtain ⟨c, e⟩ := hStep16 fun j => (![a.1, a.2] j).out
+      obtain ⟨c, e⟩ := hAddLaw fun j => (![a.1, a.2] j).out
       obtain ⟨c', -, e'⟩ := o (a.1.out - a.2.out)
       rw [QuotientAddGroup.mk_sub, QuotientAddGroup.out_eq', QuotientAddGroup.out_eq'] at e'
       exact ⟨c * c', e.trans (by rw [mul_smul, ← e']; rfl)⟩
@@ -153,15 +153,15 @@ theorem full_lattice_of_period_membership (h : CellAssignment Ω) (k : ∀ a, re
     · exact ⟨(0, Pi.single i 1), by ext j <;> simp [localShiftPoint, Pi.single_apply]⟩
 
 open CategoryTheory in
-theorem exists_conjugate_theta_data2 (h : CellAssignment Ω) (σ : RingAut ℂ) : ∃ Λ G, sameValueAt Ω σ Λ (standardLattice2 g) G := by
-  obtain ⟨Λ, k, hPowLe10⟩ := exists_level_four_parametrization h
-  obtain ⟨A, c, u₀, u1, rfl, hLeU⟩ := exists_abelian_variety_of_torus_param hPowLe10
+theorem exists_conjugate_theta_data2 (h : CellAssignment Ω) (σ : RingAut ℂ) : ∃ Λ G, ConjugateThetaData Ω σ Λ (standardLattice2 g) G := by
+  obtain ⟨Λ, k, hLambda⟩ := exists_level_four_parametrization h
+  obtain ⟨A, c, u₀, u1, rfl, hRest⟩ := exists_abelian_variety_of_torus_param hLambda
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
   obtain ⟨n, ⟨C⟩⟩ := Hypotheses.ComplexUniformization.exists_etale_identity_chart A
-  obtain ⟨u, hu, hCoordEq26, hRemaining2, hLower8⟩ := Hypotheses.ComplexUniformization.exists_holomorphic_lattice_cover C (σ : ℂ →+* ℂ)
+  obtain ⟨u, hu, hCoordEq26, hRemaining2, hConj⟩ := Hypotheses.ComplexUniformization.exists_holomorphic_lattice_cover C (σ : ℂ →+* ℂ)
   let m := Hypotheses.CoordinateFamily.map A (i := RingHom.id ℂ) (σ : ℂ →+* ℂ) rfl
   have m1 : Function.Injective m := Hypotheses.map_injective_of_field A _ rfl
-  have rho_inv_mul_rho : Function.Surjective m := fun Q =>
+  have hSurj : Function.Surjective m := fun Q =>
     ⟨Hypotheses.CoordinateFamily.map A (σ.symm : ℂ →+* ℂ) (RingHom.ext σ.symm_apply_apply) Q, Hypotheses.CoordinateFamily.ext (by
       change Hypotheses.specMap2 _ ≫ Hypotheses.specMap2 _ ≫ Q.exists_morphism_of_point_map = Q.exists_morphism_of_point_map
       rw [← CategoryTheory.Category.assoc, ← AlgebraicGeometry.Spec.map_comp,
@@ -170,24 +170,24 @@ theorem exists_conjugate_theta_data2 (h : CellAssignment Ω) (σ : RingAut ℂ) 
   have km : (m.comp u₀).ker = u₀.ker := AddSubgroup.ext fun z => map_eq_zero_iff m m1
   obtain rfl : n = g := by
     have a := (Hypotheses.TorsionDescent.nsmul_surjective_of_lattice_quotient hu hCoordEq26 hRemaining2 two_ne_zero).2
-    have b := (Hypotheses.TorsionDescent.nsmul_surjective_of_lattice_quotient (u := m.comp u₀) (rho_inv_mul_rho.comp u1) (km ▸ (full_lattice_of_period_membership h k).1)
+    have b := (Hypotheses.TorsionDescent.nsmul_surjective_of_lattice_quotient (u := m.comp u₀) (hSurj.comp u1) (km ▸ (full_lattice_of_period_membership h k).1)
       (km ▸ (full_lattice_of_period_membership h k).2) two_ne_zero).2
     have := Nat.pow_right_injective le_rfl (a.symm.trans b)
     simpa using this
   let ψ := (m.comp u₀).comp (P : V (Fin n) →+ Fin n → ℂ)
   refine ⟨u.ker, (u.comp (.fst _ _)).eqLocus (ψ.comp (.snd _ _)), h, ⟨hCoordEq26, hRemaining2⟩,
     ⟨le_rfl, 1, one_ne_zero, fun l hl => by rwa [one_smul]⟩,
-    fun z => (((rho_inv_mul_rho.comp u1).comp P.surjective) (u z)).imp fun _ => Eq.symm, fun a => hu (ψ a),
+    fun z => (((hSurj.comp u1).comp P.surjective) (u z)).imp fun _ => Eq.symm, fun a => hu (ψ a),
     fun z => ?_, fun a => ?_, fun x => ?_⟩
   · exact ⟨fun e => Eq.trans e ψ.map_zero, fun e => Eq.trans e ψ.map_zero.symm⟩
   · rw [← k, ← km, ← hP]
     exact ⟨fun e => Eq.trans (Eq.symm e) u.map_zero, fun e => u.map_zero.trans (Eq.symm e)⟩
   obtain ⟨y, j, hj, -⟩ := c.exists_coords_of_local_ring (u x).exists_morphism_of_point_map
   refine ⟨fun z b => Hypotheses.ev (u z).exists_morphism_of_point_map (c.U j) (c.t j b), ?_⟩
-  filter_upwards [(hLower8 x _ (c.t j j) hj).1] with z hz
-  refine ⟨differentiableAt_pi.2 fun b => (hLower8 z _ (c.t j b) hz).2, fun a e => ?_⟩
+  filter_upwards [(hConj x _ (c.t j j) hj).1] with z hz
+  refine ⟨differentiableAt_pi.2 fun b => (hConj z _ (c.t j b) hz).2, fun a e => ?_⟩
   have e' : (u z).exists_morphism_of_point_map = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (u₀ (P a)).exists_morphism_of_point_map := congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map e
-  have := (e' ▸ (hLeU (P a)).map c (σ : ℂ →+* ℂ)).chart2 c j
+  have := (e' ▸ (hRest (P a)).map c (σ : ℂ →+* ℂ)).chart2 c j
   rw [h.shifted_eq_exp_smul, ← hP]
   generalize ex _ = t
   refine ⟨σ t * σ (thetaLevel 4 Ω (P a) j), funext fun b => ?_⟩

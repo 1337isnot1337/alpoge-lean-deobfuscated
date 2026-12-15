@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RegularDifferentialTraceStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 
 open nonZeroDivisors
 
@@ -20,14 +20,14 @@ theorem ramification_power_not_dvd_different : DifferentExponentLtRamification :
   obtain ⟨Q, hQ⟩ := hPe
   have hp' : p.map (algebraMap A B) ≠ ⊥ :=
     (Ideal.map_eq_bot_iff_of_injective (FaithfulSMul.algebraMap_injective A B)).not.mpr hp
-  have hPBot : P ≠ ⊥ := by
+  have hPNeBot : P ≠ ⊥ := by
     rintro rfl
     apply hp'
     rw [hQ, ← Ideal.zero_eq_bot, zero_pow he.ne', zero_mul]
   have hPQ : ¬ P ∣ Q := by
     rintro ⟨R, rfl⟩
     exact hNotDvd12 ⟨R, by rw [hQ, pow_succ, mul_assoc]⟩
-  have hPPrime : Prime P := (Ideal.prime_iff_isPrime hPBot).mpr inferInstance
+  have hPPrime : Prime P := (Ideal.prime_iff_isPrime hPNeBot).mpr inferInstance
   have hcop : IsCoprime (P ^ e) Q := by
     rw [← hPPrime.irreducible.gcd_eq_one_iff, ← Ideal.isCoprime_iff_gcd] at hPQ
     exact hPQ.pow_left
@@ -66,4 +66,4 @@ theorem ramification_power_not_dvd_different : DifferentExponentLtRamification :
       ← map_one (algebraMap (A ⧸ p) (B ⧸ P ^ e)), Algebra.trace_algebraMap, nsmul_one]
     exact Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

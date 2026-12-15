@@ -9,7 +9,7 @@ section
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 open AuxiliaryTheory MetricCone ArithmeticCore.NumberFields.SlopeEstimates
 
 private theorem sum_Ioc_split (f : ℤ → ℝ) {m n k : ℤ} (hmn : m ≤ n) (hnk : n ≤ k) :
@@ -44,7 +44,7 @@ theorem integral_eq_remove_interval_add_sum : IntervalRemovalIntegralIdentity :=
       ∑ i ∈ Finset.Ioc (-M) M, χ (y.step (i : ℝ)) =
         ∑ i ∈ Finset.Ioc (-M) M, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) +
           ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) := by
-    intro M low high hSqrtBound2
+    intro M low high hInterval
     have zero : ∑ j ∈ Finset.Ioc M (M + L), χ (y.step (j : ℝ)) = 0 :=
         Finset.sum_eq_zero fun j hj => by
       have hj : (R : ℤ) < j := by have := (Finset.mem_Ioc.1 hj).1; omega
@@ -76,7 +76,7 @@ theorem integral_eq_remove_interval_add_sum : IntervalRemovalIntegralIdentity :=
         χ (y.step (i : ℝ)) :=
         (congrArg (fun t => t + ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ))) hStepIntegral).symm
 
-end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Splitting4
 
 end
 
@@ -89,7 +89,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-namespace AdjustedJoinMeetEstimates
+namespace Series2
 
 theorem join_defect_away_nonneg_of_summable (A : LocalExpansionData) (q : Nat.Primes) {S T : A.M.Sub Unit}
     (h : Summable fun ℓ : Nat.Primes => Real.log ℓ * A.B.localJoinDefect ℓ S T) : 0 ≤ A.B.joinDefectAwayFrom q S T := by
@@ -100,12 +100,12 @@ theorem join_defect_away_nonneg_of_summable (A : LocalExpansionData) (q : Nat.Pr
   unfold ArithmeticModel2.joinDefectAwayFrom ArithmeticModel2.joinDefect
   linarith
 
-end AdjustedJoinMeetEstimates
+end Series2
 
-theorem adjusted_join_meet_bound_of_parts (deg : JoinMeetEstimates.IndexWeightJoinMeetBound) (summable : JoinMeetEstimates.WeightedJoinDefectSummability)
-    (hBoundInput5 : JoinMeetEstimates.LocalHeightJoinMeetBound) : ConstrainedValueJoinDefectBound := by
+theorem adjusted_join_meet_bound_of_parts (deg : Splitting4.IndexWeightJoinMeetBound) (summable : Splitting4.WeightedJoinDefectSummability)
+    (hBoundInput5 : Splitting4.LocalHeightJoinMeetBound) : ConstrainedValueJoinDefectBound := by
   intro A q n S T hS hT
-  refine ⟨AdjustedJoinMeetEstimates.join_defect_away_nonneg_of_summable A q (summable A S T hS hT), ?_⟩
+  refine ⟨Series2.join_defect_away_nonneg_of_summable A q (summable A S T hS hT), ?_⟩
   have hDegreeBound := deg A S T hS hT
   have hb := mul_le_mul_of_nonneg_left (hBoundInput5 A q S T n hS hT) (Real.log_natCast_nonneg (q : ℕ))
   unfold LocalExpansionData.constrainedValue ArithmeticModel2.joinDefectAwayFrom

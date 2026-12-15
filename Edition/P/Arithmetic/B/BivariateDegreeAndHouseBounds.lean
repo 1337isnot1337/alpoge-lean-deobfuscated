@@ -182,13 +182,13 @@ private theorem antidiagonal_indicator_sum_nonneg (i A : ℕ) :
     0 ≤ ∑ x ∈ Finset.HasAntidiagonal.antidiagonal i, (if x.1 ≤ A then (1 : ℝ) else 0) :=
   Finset.sum_nonneg fun x _ => by split_ifs <;> norm_num
 
-theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hProduct3 : bidegreeAtMost A T P)
+theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hCoeffP : bidegreeAtMost A T P)
     (hP : coeffHouseBound P B)
     (hQ : coeffHouseBound Q C) : coeffHouseBound (P * Q) ((A + 1) * (T + 1) * (B * C)) := by
   rintro ⟨i, j⟩
   have hB := hP.nonneg2
   have hC := hQ.nonneg2
-  have hPointwise : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal i,
+  have hAntidiagonal : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal i,
       ∀ y ∈ Finset.HasAntidiagonal.antidiagonal j,
       house ((((P.coeff x.1).coeff y.1 * (Q.coeff x.2).coeff y.2 : 𝓞 F)) : F) ≤
         (if x.1 ≤ A then (1 : ℝ) else 0) * (if y.1 ≤ T then (1 : ℝ) else 0) * (B * C) := by
@@ -198,11 +198,11 @@ theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hPro
       · rw [if_pos hx, if_pos hy, one_mul, one_mul]
         exact (house_int_mul_le _ _).trans
           (mul_le_mul (hP (x.1, y.1)) (hQ (x.2, y.2)) (house_int_nonneg _) hB)
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hProduct3.2 x.1) (not_le.1 hy)),
+      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hCoeffP.2 x.1) (not_le.1 hy)),
             zero_mul,
           house_int_zero, if_neg hy]
         simp
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hProduct3.1 (not_le.1 hx)),
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hCoeffP.1 (not_le.1 hx)),
           Polynomial.coeff_zero,
         zero_mul, house_int_zero, if_neg hx]
       simp
@@ -213,7 +213,7 @@ theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hPro
         (house_int_sum_le _ _).trans (Finset.sum_le_sum fun x _ => house_int_sum_le _ _)
     _ ≤ ∑ x ∈ Finset.HasAntidiagonal.antidiagonal i, ∑ y ∈ Finset.HasAntidiagonal.antidiagonal j,
         (if x.1 ≤ A then (1 : ℝ) else 0) * (if y.1 ≤ T then (1 : ℝ) else 0) * (B * C) :=
-        Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun y hy => hPointwise x hx y hy
+        Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun y hy => hAntidiagonal x hx y hy
     _ = (∑ x ∈ Finset.HasAntidiagonal.antidiagonal i, (if x.1 ≤ A then (1 : ℝ) else 0)) *
         (∑ y ∈ Finset.HasAntidiagonal.antidiagonal j, (if y.1 ≤ T then (1 : ℝ) else 0)) *
             (B * C) := by

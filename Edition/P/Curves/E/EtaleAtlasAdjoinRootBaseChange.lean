@@ -86,18 +86,18 @@ abbrev baseChangeSubalgebra (B : Subalgebra R K) : Subalgebra (AdjoinRoot h) K' 
   Algebra.adjoin (AdjoinRoot h) ((fun f => i (AdjoinRoot.of _ f)) '' (B : Set K))
 
 lemma symm_map_adjoin_root_mk
-    (hOfEq : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
-    (hRoot5 : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (p : R[X]) :
+    (hOfComm : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
+    (hRootComm : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (p : R[X]) :
     i.symm (algebraMap _ K' (AdjoinRoot.mk h p)) = AdjoinRoot.mk _ (p.map (algebraMap R K)) := by
   induction p using Polynomial.induction_on with
-  | C a => simp [hOfEq]
+  | C a => simp [hOfComm]
   | add p q hp hq => simp only [map_add, Polynomial.map_add, hp, hq]
-  | monomial n a _ => simp [hOfEq, hRoot5]
+  | monomial n a _ => simp [hOfComm, hRootComm]
 
 lemma mapped_mk_mem_base_changed_chart (B : Subalgebra R K)
-    (hRoot5 : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (q : B[X]) :
+    (hRootComm : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (q : B[X]) :
     i (AdjoinRoot.mk _ (q.map (algebraMap B K))) ∈ baseChangeSubalgebra i B := by
-  have hr : i (AdjoinRoot.root _) ∈ baseChangeSubalgebra i B := hRoot5 ▸ Subalgebra.algebraMap_mem _ _
+  have hr : i (AdjoinRoot.root _) ∈ baseChangeSubalgebra i B := hRootComm ▸ Subalgebra.algebraMap_mem _ _
   have ha : ∀ a : B, i (AdjoinRoot.of _ (a : K)) ∈ baseChangeSubalgebra i B :=
     fun a => Algebra.subset_adjoin ⟨(a : K), a.2, rfl⟩
   induction q using Polynomial.induction_on with
@@ -106,8 +106,8 @@ lemma mapped_mk_mem_base_changed_chart (B : Subalgebra R K)
   | monomial n a _ => simpa using mul_mem (ha a) (pow_mem hr (n + 1))
 
 lemma exists_polynomial_repr_of_mem_base_change (B : Subalgebra R K)
-    (hOfEq : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
-    (hRoot5 : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) {y : K'}
+    (hOfComm : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
+    (hRootComm : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) {y : K'}
     (hy : y ∈ baseChangeSubalgebra i B) : ∃ q : B[X], i.symm y = AdjoinRoot.mk _ (q.map (algebraMap B K)) := by
   induction hy using Algebra.adjoin_induction with
   | mem x hx =>
@@ -116,7 +116,7 @@ lemma exists_polynomial_repr_of_mem_base_change (B : Subalgebra R K)
   | algebraMap r =>
     obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective r
     refine ⟨p.map (algebraMap R B), ?_⟩
-    rw [symm_map_adjoin_root_mk i hOfEq hRoot5, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
+    rw [symm_map_adjoin_root_mk i hOfComm hRootComm, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
   | add x y _ _ hx hy =>
     obtain ⟨p, hp⟩ := hx
     obtain ⟨q, hq⟩ := hy
@@ -127,27 +127,27 @@ lemma exists_polynomial_repr_of_mem_base_change (B : Subalgebra R K)
     exact ⟨p * q, by simp [hp, hq]⟩
 
 lemma chart2 (B : Subalgebra R K) (hm : h.Monic)
-    (hOfEq : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
-    (hRoot5 : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (z : K)
+    (hOfComm : ∀ a, algebraMap _ K' (AdjoinRoot.of h a) = i (AdjoinRoot.of _ (algebraMap R K a)))
+    (hRootComm : algebraMap _ K' (AdjoinRoot.root h) = i (AdjoinRoot.root _)) (z : K)
     (hc : IsAffineChart B z) : IsAffineChart (baseChangeSubalgebra i B) (i (AdjoinRoot.of _ z)) := by
   obtain ⟨hfr, hz, het⟩ := hc
-  have hPhiMem : ∀ f ∈ B, i (AdjoinRoot.of _ f) ∈ baseChangeSubalgebra i B :=
+  have hOfMem : ∀ f ∈ B, i (AdjoinRoot.of _ f) ∈ baseChangeSubalgebra i B :=
     fun f hf => Algebra.subset_adjoin ⟨f, hf, rfl⟩
-  have rescaleUnit : IsFractionRing (baseChangeSubalgebra i B) K' := by
+  have hFracRing : IsFractionRing (baseChangeSubalgebra i B) K' := by
     have := hfr
     refine IsFractionRing.of_field _ _ fun y => ?_
     obtain ⟨p, hp⟩ := AdjoinRoot.mk_surjective (i.symm y)
-    obtain ⟨d, hShiftLe, hd⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) p
-    have hNonzero : i (AdjoinRoot.of _ (d : K)) ≠ 0 := by
+    obtain ⟨d, hdMem, hd⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) p
+    have hdNe : i (AdjoinRoot.of _ (d : K)) ≠ 0 := by
       rw [← copy_index_apply2, _root_.map_ne_zero]
-      exact_mod_cast nonZeroDivisors.ne_zero hShiftLe
-    refine ⟨⟨_, mapped_mk_mem_base_changed_chart i B hRoot5 (IsLocalization.integerNormalization (nonZeroDivisors B) p)⟩,
-      ⟨_, hPhiMem _ d.2⟩, ?_⟩
+      exact_mod_cast nonZeroDivisors.ne_zero hdMem
+    refine ⟨⟨_, mapped_mk_mem_base_changed_chart i B hRootComm (IsLocalization.integerNormalization (nonZeroDivisors B) p)⟩,
+      ⟨_, hOfMem _ d.2⟩, ?_⟩
     show y = i (AdjoinRoot.mk _ _) / i (AdjoinRoot.of _ (d : K))
-    rw [eq_div_iff hNonzero, hd]
+    rw [eq_div_iff hdNe, hd]
     simp [Algebra.smul_def, hp, mul_comm]
   let g : B →+* baseChangeSubalgebra i B :=
-    ((copyIndex i).comp (algebraMap B K)).codRestrict (baseChangeSubalgebra i B) fun x => hPhiMem x.1 x.2
+    ((copyIndex i).comp (algebraMap B K)).codRestrict (baseChangeSubalgebra i B) fun x => hOfMem x.1 x.2
   let _ : Algebra B (baseChangeSubalgebra i B) := g.toAlgebra
   let _ : Algebra R (baseChangeSubalgebra i B) :=
     ((algebraMap (AdjoinRoot h) (baseChangeSubalgebra i B)).comp (algebraMap R (AdjoinRoot h))).toAlgebra
@@ -156,7 +156,7 @@ lemma chart2 (B : Subalgebra R K) (hm : h.Monic)
     show algebraMap (AdjoinRoot h) K' (algebraMap R (AdjoinRoot h) r) =
       i (AdjoinRoot.of _ (algebraMap R K r))
     rw [AdjoinRoot.algebraMap_eq]
-    exact hOfEq r
+    exact hOfComm r
   have hdim : h.natDegree = (h.map (algebraMap R K)).natDegree := (hm.natDegree_map _).symm
   let rootPowerBasis := AdjoinRoot.powerBasis' (hm.map (algebraMap R K))
   let b : Module.Basis (Fin rootPowerBasis.dim) R (AdjoinRoot h) :=
@@ -169,7 +169,7 @@ lemma chart2 (B : Subalgebra R K) (hm : h.Monic)
   have hsum : ∀ w : Fin rootPowerBasis.dim → B, ((∑ j, w j • c j : baseChangeSubalgebra i B) : K') =
       i (∑ j, ((w j : B) : K) • rootPowerBasis.basis j) := by
     intro w
-    simp [c, hb, Algebra.smul_def, g, RingHom.algebraMap_toAlgebra, hRoot5, map_sum,
+    simp [c, hb, Algebra.smul_def, g, RingHom.algebraMap_toAlgebra, hRootComm, map_sum,
       AdjoinRoot.algebraMap_eq, rootPowerBasis, PowerBasis.coe_basis]
     all_goals rfl
   have li : LinearIndependent B c := by
@@ -183,12 +183,12 @@ lemma chart2 (B : Subalgebra R K) (hm : h.Monic)
     exact Subtype.ext (by simpa using this)
   have sp : ⊤ ≤ Submodule.span B (Set.range c) := by
     rintro ⟨y, hy⟩ -
-    obtain ⟨q, hq⟩ := exists_polynomial_repr_of_mem_base_change i B hOfEq hRoot5 hy
-    have hBLe3 : (h.map (algebraMap R B)).Monic := hm.map _
+    obtain ⟨q, hq⟩ := exists_polynomial_repr_of_mem_base_change i B hOfComm hRootComm hy
+    have hMonicMap : (h.map (algebraMap R B)).Monic := hm.map _
     let w : Fin rootPowerBasis.dim → B := fun j => (q %ₘ h.map (algebraMap R B)).coeff j
     have e : q.map (algebraMap B K) %ₘ h.map (algebraMap R K) =
         (q %ₘ h.map (algebraMap R B)).map (algebraMap B K) := by
-      rw [Polynomial.map_modByMonic _ hBLe3, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
+      rw [Polynomial.map_modByMonic _ hMonicMap, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
     have hr : i.symm y = ∑ j, ((w j : B) : K) • rootPowerBasis.basis j := by
       rw [hq]
       conv_lhs => rw [← rootPowerBasis.basis.sum_repr (AdjoinRoot.mk _ (q.map (algebraMap B K)))]
@@ -203,27 +203,27 @@ lemma chart2 (B : Subalgebra R K) (hm : h.Monic)
       rw [hsum, ← hr, i.apply_symm_apply]
     rw [hw]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  let modelInst : Module.Basis (Fin rootPowerBasis.dim) B (baseChangeSubalgebra i B) := Module.Basis.mk li sp
+  let basisSegre : Module.Basis (Fin rootPowerBasis.dim) B (baseChangeSubalgebra i B) := Module.Basis.mk li sp
   have _ : Algebra.IsPushout R B (AdjoinRoot h) (baseChangeSubalgebra i B) :=
-    is_pushout_of_compatible_bases b modelInst fun j => by simp [modelInst, c]
-  have hRegular6 :=
+    is_pushout_of_compatible_bases b basisSegre fun j => by simp [basisSegre, c]
+  have hIntegral :=
     etale_aeval_of_pushout (R := R) (R' := AdjoinRoot h) (B := B) (T := baseChangeSubalgebra i B) ⟨z, hz⟩ het
-  exact ⟨rescaleUnit, hPhiMem z hz, hRegular6⟩
+  exact ⟨hFracRing, hOfMem z hz, hIntegral⟩
 
 end chart2
 
 end atlas_adjoin_root_base_change
 
 theorem atlas_adjoin_root_base_change : AtlasAdjoinRootBaseChange := by
-  intro R K K' _ _ _ _ h _ i 𝒜 hm hOfEq hRoot5 hA
+  intro R K K' _ _ _ _ h _ i 𝒜 hm hOfComm hRootComm hA
   have hOver : ∀ W : ValuationSubring K', Over (AdjoinRoot h) W →
       Over R (W.comap (atlas_adjoin_root_base_change.copyIndex i)) := by
     intro W hW r
-    rw [ValuationSubring.mem_comap, atlas_adjoin_root_base_change.copy_index_apply2, ← hOfEq]
+    rw [ValuationSubring.mem_comap, atlas_adjoin_root_base_change.copy_index_apply2, ← hOfComm]
     exact hW _
   refine ⟨?_, ?_, ?_⟩
   · rintro _ ⟨c, hc, rfl⟩
-    exact atlas_adjoin_root_base_change.chart2 i c.1 hm hOfEq hRoot5 c.2 (hA.chart2 c hc)
+    exact atlas_adjoin_root_base_change.chart2 i c.1 hm hOfComm hRootComm c.2 (hA.chart2 c hc)
   · intro W hW
     obtain ⟨c, hc, hsub⟩ := hA.cover _ (hOver W hW)
     refine ⟨_, ⟨c, hc, rfl⟩, ?_⟩
@@ -245,26 +245,26 @@ theorem atlas_adjoin_root_base_change : AtlasAdjoinRootBaseChange := by
     induction hb using Algebra.adjoin_induction with
     | mem x hx =>
       obtain ⟨f, hf, rfl⟩ := hx
-      obtain ⟨s, hs, hWitness, hMulEvalBound⟩ := hA.separated _ c hc c' hc' s1 s2 f hf
+      obtain ⟨s, hs, hWitness, hSep⟩ := hA.separated _ c hc c' hc' s1 s2 f hf
       refine ⟨i (AdjoinRoot.of _ s), Algebra.subset_adjoin ⟨s, hs, rfl⟩,
         (atlas_adjoin_root_base_change.comap_valuation_eq_one_iff2 W _ s).mp hWitness, ?_⟩
       rw [← map_mul, ← map_mul]
-      exact Algebra.subset_adjoin ⟨_, hMulEvalBound, rfl⟩
+      exact Algebra.subset_adjoin ⟨_, hSep, rfl⟩
     | algebraMap r =>
       exact ⟨1, one_mem _, by simp, by rw [one_mul]; exact Subalgebra.algebraMap_mem _ r⟩
     | add x y _ _ hx hy =>
       obtain ⟨s, hs, hWitness, hsx⟩ := hx
-      obtain ⟨t, ht, hw, hScaledY⟩ := hy
+      obtain ⟨t, ht, hw, hMem169⟩ := hy
       refine ⟨s * t, mul_mem hs ht, by rw [map_mul, hWitness, hw, one_mul], ?_⟩
       have e : s * t * (x + y) = t * (s * x) + s * (t * y) := by ring
       rw [e]
-      exact add_mem (mul_mem ht hsx) (mul_mem hs hScaledY)
+      exact add_mem (mul_mem ht hsx) (mul_mem hs hMem169)
     | mul x y _ _ hx hy =>
       obtain ⟨s, hs, hWitness, hsx⟩ := hx
-      obtain ⟨t, ht, hw, hScaledY⟩ := hy
+      obtain ⟨t, ht, hw, hMem169⟩ := hy
       refine ⟨s * t, mul_mem hs ht, by rw [map_mul, hWitness, hw, one_mul], ?_⟩
       have e : s * t * (x * y) = (s * x) * (t * y) := by ring
       rw [e]
-      exact mul_mem hsx hScaledY
+      exact mul_mem hsx hMem169
 
 end ArithmeticCore.SmoothCurveData

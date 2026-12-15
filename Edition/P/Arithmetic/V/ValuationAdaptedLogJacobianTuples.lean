@@ -15,30 +15,30 @@ namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobia
 open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem exists_valuation_adapted_tuple (P : Pair) (O : ValuationSubring P.K) {S : Set P.K} (hS : S.Finite)
-    {τ : Fin P.n → P.K} (hScaledLe2 : ∀ c, τ c ∈ S) (hτ : P.logJacobian2 τ ≠ 0) :
+    {τ : Fin P.n → P.K} (hTauMem24 : ∀ c, τ c ∈ S) (hτ : P.logJacobian2 τ ≠ 0) :
     ∃ u : Fin P.n → P.K, (∀ l, u l ∈ S) ∧ P.logJacobian2 u ≠ 0 ∧
       ∀ l, ∀ a ∈ S, EffectiveDerivationBounds.HasBoundedGaussianWitness.dualLogDerivation P u l a / a ∈ O := by
   have : Finite S := hS.to_subtype
-  have : Nonempty (Fin P.n → S) := ⟨fun c => ⟨τ c, hScaledLe2 c⟩⟩
+  have : Nonempty (Fin P.n → S) := ⟨fun c => ⟨τ c, hTauMem24 c⟩⟩
   obtain ⟨w, hw⟩ := Finite.exists_max fun w : Fin P.n → S =>
     O.valuation (P.logJacobian2 fun l => (w l : P.K))
-  have hNonzero : P.logJacobian2 (fun l => (w l : P.K)) ≠ 0 := by
+  have hEvalNe : P.logJacobian2 (fun l => (w l : P.K)) ≠ 0 := by
     intro h0
-    have h₁ := hw fun c => ⟨τ c, hScaledLe2 c⟩
+    have h₁ := hw fun c => ⟨τ c, hTauMem24 c⟩
     rw [h0, map_zero, le_zero_iff, Valuation.zero_iff] at h₁
     exact hτ h₁
-  refine ⟨fun l => w l, fun l => (w l).2, hNonzero, fun l a ha => ?_⟩
-  have h := EffectiveDerivationBounds.HasBoundedGaussianWitness.log_jacobian_update P (fun l => (w l : P.K)) hNonzero l a
+  refine ⟨fun l => w l, fun l => (w l).2, hEvalNe, fun l a ha => ?_⟩
+  have h := EffectiveDerivationBounds.HasBoundedGaussianWitness.log_jacobian_update P (fun l => (w l : P.K)) hEvalNe l a
   have hmax := hw (Function.update w l ⟨a, ha⟩)
-  have hInd2 : (fun m => ((Function.update w l ⟨a, ha⟩ m : S) : P.K)) =
+  have hUpdateEq : (fun m => ((Function.update w l ⟨a, ha⟩ m : S) : P.K)) =
       Function.update (fun m => (w m : P.K)) l a := by
     funext m
     by_cases hm : m = l
     · subst hm
       simp
     · simp [hm]
-  rw [hInd2] at hmax
-  rw [← O.valuation_le_one_iff, eq_div_of_mul_eq hNonzero h.symm, map_div₀]
+  rw [hUpdateEq] at hmax
+  rw [← O.valuation_le_one_iff, eq_div_of_mul_eq hEvalNe h.symm, map_div₀]
   exact div_le_one_of_le₀ hmax zero_le
 
 theorem log_jacobian_coords_eq_prod_inv {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) :

@@ -23,15 +23,15 @@ private lemma finite_place_eq_one_iff_valuation {L : Type} [Field L] [NumberFiel
       (HeightOneSpectrum.one_lt_absNorm_nnreal _).ne']
 
 theorem separation_of_unramified_quotient : SeparationOfUnramifiedQuotient := by
-  intro F L R _ _ _ _ _ _ n I χ v O B hO hSpan hfin hunr hinj hI
+  intro F L R _ _ _ _ _ _ n I χ v O B hO hBasis hfin hunr hinj hI
   classical
   set V := v.maximalIdeal.valuation L
   have hφ : ∀ a : O, algebraMap O L a ∈ V.integer := fun a => (le_one_iff_valuation v _).1 (hO a a.2)
   let : Algebra O V.integer := ((algebraMap O L).codRestrict V.integer hφ).toAlgebra
   have : IsScalarTower O V.integer L := IsScalarTower.of_algebraMap_eq fun _ => rfl
   set J := I.comap B.val
-  have hIndexJ : ∀ i, ∀ b ∈ J, ((χ i).restrictScalars O).comp B.val b = 0 := fun i b hb => hI i _ hb
-  let ψ : Fin n → (B ⧸ J) →ₐ[O] L := fun i => Ideal.Quotient.liftₐ J _ (hIndexJ i)
+  have hVanish : ∀ i, ∀ b ∈ J, ((χ i).restrictScalars O).comp B.val b = 0 := fun i b hb => hI i _ hb
+  let ψ : Fin n → (B ⧸ J) →ₐ[O] L := fun i => Ideal.Quotient.liftₐ J _ (hVanish i)
   have : Algebra.IsIntegral O (B ⧸ J) := Algebra.IsIntegral.of_finite O _
   have hint : ∀ i (b : B), χ i b ∈ V.integer := fun i b =>
     (Valuation.integer.integers V).mem_of_integral
@@ -55,7 +55,7 @@ theorem separation_of_unramified_quotient : SeparationOfUnramifiedQuotient := by
     have hle : V (χ i b - χ j b) ≤ 1 := V.integer.sub_mem (hint i b) (hint j b)
     exact lt_of_le_of_ne hle fun h => hNonzero b b.2 ((finite_place_eq_one_iff_valuation v _).2 h)
   have hij : χ i = χ j := by
-    refine AlgHom.toLinearMap_injective (LinearMap.ext_on hSpan fun f hf => ?_)
+    refine AlgHom.toLinearMap_injective (LinearMap.ext_on hBasis fun f hf => ?_)
     exact congrArg Subtype.val (AlgHom.congr_fun key (Ideal.Quotient.mk J ⟨f, hf⟩))
   exact hji (hinj hij).symm
 

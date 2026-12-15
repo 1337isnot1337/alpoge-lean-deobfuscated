@@ -122,8 +122,8 @@ theorem sheared_coeff_totalDegree (f : MvPolynomial (Fin 2) ℚ) (c : ℚ) :
     simp
 
 theorem top_degree_slope_ne_zero {f : MvPolynomial (Fin 2) ℚ} (hf : f ≠ 0) : topDegreeSlopePolynomial f ≠ 0 := by
-  have hNonzero : f.support.Nonempty := Finset.nonempty_iff_ne_empty.2 (by simpa using hf)
-  obtain ⟨m, hm, hmax⟩ := Finset.exists_mem_eq_sup f.support hNonzero fun s => s.sum fun _ e => e
+  have hSupportNonempty : f.support.Nonempty := Finset.nonempty_iff_ne_empty.2 (by simpa using hf)
+  obtain ⟨m, hm, hmax⟩ := Finset.exists_mem_eq_sup f.support hSupportNonempty fun s => s.sum fun _ e => e
   have hd : m 0 + m 1 = f.totalDegree := by
     rw [← finsupp_sum_exponents_fin_two, MvPolynomial.totalDegree, hmax]
   intro h0
@@ -164,17 +164,17 @@ theorem monic_bijection_reduction : Estimates5 := by
   have hfNe : f ≠ 0 := by
     rintro rfl
     simp at hd
-  have imported_bound_spec : ¬ ∀ r, (topDegreeSlopePolynomial f).eval r = 0 := fun h =>
+  have hNotAllZero : ¬ ∀ r, (topDegreeSlopePolynomial f).eval r = 0 := fun h =>
     top_degree_slope_ne_zero hfNe (Polynomial.funext fun r => by simpa using h r)
-  obtain ⟨c, hc⟩ := not_forall.1 imported_bound_spec
+  obtain ⟨c, hc⟩ := not_forall.1 hNotAllZero
   set e := (topDegreeSlopePolynomial f).eval c
   have hcoeff : (C (C e⁻¹) * shearedPolynomial f c).coeff f.totalDegree = 1 := by
     rw [coeff_C_mul, sheared_coeff_totalDegree, ← map_mul, inv_mul_cancel₀ hc, map_one]
-  have hdeg : (C (C e⁻¹) * shearedPolynomial f c).natDegree = f.totalDegree :=
+  have hDegEq : (C (C e⁻¹) * shearedPolynomial f c).natDegree = f.totalDegree :=
     natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_C_mul_le _ _).trans (sheared_natDegree_le_totalDegree f c))
       (by rw [hcoeff]; exact one_ne_zero)
-  refine ⟨C (C e⁻¹) * shearedPolynomial f c, ?_, hdeg ▸ hd, ?_⟩
-  · rw [Monic, leadingCoeff, hdeg, hcoeff]
+  refine ⟨C (C e⁻¹) * shearedPolynomial f c, ?_, hDegEq ▸ hd, ?_⟩
+  · rw [Monic, leadingCoeff, hDegEq, hcoeff]
   · have h : ev (C (C e⁻¹) * shearedPolynomial f c) = (fun w => e⁻¹ * w) ∘
         (fun z : ℚ × ℚ => MvPolynomial.eval ![z.1, z.2] f) ∘
           fun z : ℚ × ℚ => (z.1 + c * z.2, z.2) := by

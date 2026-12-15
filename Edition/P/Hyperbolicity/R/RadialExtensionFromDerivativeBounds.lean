@@ -71,35 +71,35 @@ private lemma radial_norm_exp_bounds {X : ℂ → E} {M : ℝ} (hd : Differentia
   set f : ℝ → E := fun s => X (((2 * s - s ^ 2 : ℝ) : ℂ) * z)
   set f' : ℝ → E := fun s => (((2 - 2 * s : ℝ) : ℂ) * z) • deriv X (((2 * s - s ^ 2 : ℝ) : ℂ) * z)
   have hsub : ∀ s ∈ Icc (0 : ℝ) σ, s ∈ Ico (0 : ℝ) 1 := fun s hs => ⟨hs.1, hs.2.trans_lt hσ.2⟩
-  have hDerivative : ∀ s ∈ Icc (0 : ℝ) σ, HasDerivAt f (f' s) s := fun s hs => has_deriv_at_quadratic_radial_path hd hz (hsub s hs)
-  have hBounded3 : ∀ s ∈ Icc (0 : ℝ) σ, ‖f' s‖ ≤ K * ‖f s‖ := fun s hs => radial_deriv_norm_le hb hz (hsub s hs)
-  have hfNeZero2 : f 0 = X 0 := by simp [f]
-  have hSigma : 0 ≤ σ := hσ.1
+  have hDeriv : ∀ s ∈ Icc (0 : ℝ) σ, HasDerivAt f (f' s) s := fun s hs => has_deriv_at_quadratic_radial_path hd hz (hsub s hs)
+  have hDerivBound : ∀ s ∈ Icc (0 : ℝ) σ, ‖f' s‖ ≤ K * ‖f s‖ := fun s hs => radial_deriv_norm_le hb hz (hsub s hs)
+  have hFZero : f 0 = X 0 := by simp [f]
+  have hSigmaNonneg : 0 ≤ σ := hσ.1
   have hσ1 : σ ≤ 1 := hσ.2.le
   constructor
   · set g : ℝ → E := fun τ => f (σ - τ)
     have hgd : ∀ τ ∈ Icc (0 : ℝ) σ, HasDerivAt g (-f' (σ - τ)) τ := fun τ hτ =>
-      HasDerivAt.comp_const_sub σ τ (hDerivative _ ⟨by linarith [hτ.2], by linarith [hτ.1]⟩)
+      HasDerivAt.comp_const_sub σ τ (hDeriv _ ⟨by linarith [hτ.2], by linarith [hτ.1]⟩)
     have := norm_le_gronwallBound_of_norm_deriv_right_le (f := g) (f' := fun τ => -f' (σ - τ)) (δ := ‖f σ‖)
       (K := K) (ε := 0) (a := 0) (b := σ)
       (fun τ hτ => (hgd τ hτ).continuousAt.continuousWithinAt)
       (fun τ hτ => (hgd τ (Ico_subset_Icc_self hτ)).hasDerivWithinAt)
       (by simp [g])
       (fun τ hτ => by
-        have h := hBounded3 (σ - τ) ⟨by linarith [hτ.2], by linarith [hτ.1]⟩
-        simpa [g] using h) σ ⟨hSigma, le_rfl⟩
+        have h := hDerivBound (σ - τ) ⟨by linarith [hτ.2], by linarith [hτ.1]⟩
+        simpa [g] using h) σ ⟨hSigmaNonneg, le_rfl⟩
     rw [gronwallBound_ε0] at this
-    simp only [g, sub_self, sub_zero, hfNeZero2] at this
+    simp only [g, sub_self, sub_zero, hFZero] at this
     have he : Real.exp (K * σ) ≤ Real.exp K := Real.exp_le_exp.2 (by nlinarith)
     have h1 : ‖X 0‖ ≤ ‖f σ‖ * Real.exp K := this.trans (by gcongr)
     calc ‖X 0‖ * Real.exp (-K) ≤ ‖f σ‖ * Real.exp K * Real.exp (-K) := by gcongr
       _ = ‖f σ‖ := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
   · have := norm_le_gronwallBound_of_norm_deriv_right_le (f := f) (f' := f') (δ := ‖X 0‖)
       (K := K) (ε := 0) (a := 0) (b := σ)
-      (fun s hs => (hDerivative s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hDerivative s (Ico_subset_Icc_self hs)).hasDerivWithinAt)
-      (by rw [hfNeZero2])
-      (fun s hs => by simpa using hBounded3 s (Ico_subset_Icc_self hs)) σ ⟨hSigma, le_rfl⟩
+      (fun s hs => (hDeriv s hs).continuousAt.continuousWithinAt)
+      (fun s hs => (hDeriv s (Ico_subset_Icc_self hs)).hasDerivWithinAt)
+      (by rw [hFZero])
+      (fun s hs => by simpa using hDerivBound s (Ico_subset_Icc_self hs)) σ ⟨hSigmaNonneg, le_rfl⟩
     rw [gronwallBound_ε0, sub_zero] at this
     refine this.trans ?_
     gcongr
@@ -140,7 +140,7 @@ theorem exists_nonvanishing_disk_extension [CompleteSpace E] {X : ℂ → E} {M 
   set t : ℕ → ℝ := fun k => (k : ℝ) / (k + 1)
   have ht : ∀ k, t k ∈ Ico (0 : ℝ) 1 := fun k => ⟨by positivity, by
     rw [div_lt_one (by positivity)]; linarith⟩
-  have htLower : ∀ k, 1 - t k = 1 / (k + 1) := fun k => by
+  have hOneSubT : ∀ k, 1 - t k = 1 / (k + 1) := fun k => by
     simp only [t]; field_simp; ring
   set G : ℕ → ℂ → E := fun k z => X (((2 * t k - t k ^ 2 : ℝ) : ℂ) * z)
   have hlip : ∀ k m, ∀ z ∈ closedBall (0 : ℂ) 1, ‖G k z - G m z‖ ≤ L * (1 / (k + 1) + 1 / (m + 1)) := by
@@ -148,7 +148,7 @@ theorem exists_nonvanishing_disk_extension [CompleteSpace E] {X : ℂ → E} {M 
     refine (radial_lipschitz_bound hd hb hz (ht m) (ht k)).trans ?_
     gcongr
     rw [abs_le]
-    constructor <;> linarith [htLower k, htLower m, (ht k).2, (ht m).2, (ht k).1, (ht m).1]
+    constructor <;> linarith [hOneSubT k, hOneSubT m, (ht k).2, (ht m).2, (ht k).1, (ht m).1]
   have hU : UniformCauchySeqOn G atTop (closedBall 0 1) := by
     rw [Metric.uniformCauchySeqOn_iff]
     intro e he
@@ -169,25 +169,25 @@ theorem exists_nonvanishing_disk_extension [CompleteSpace E] {X : ℂ → E} {M 
   set Y : ℂ → E := fun z => limUnder atTop fun k => G k z
   have hlim : ∀ z ∈ closedBall (0 : ℂ) 1, Tendsto (fun k => G k z) atTop (𝓝 (Y z)) := fun z hz =>
     (hU.cauchySeq hz).tendsto_limUnder
-  have hGAux : ∀ k, ContinuousOn (G k) (closedBall 0 1) := fun k =>
+  have hGCont : ∀ k, ContinuousOn (G k) (closedBall 0 1) := fun k =>
     hd.continuousOn.comp (continuous_const.mul continuous_id).continuousOn
       fun z hz => (radial_point_mem_and_gap_bound hz (ht k)).1
   have hc : ContinuousOn Y (closedBall 0 1) :=
-    (hU.tendstoUniformlyOn_of_tendsto hlim).continuousOn (Frequently.of_forall hGAux)
-  have hXZero : 0 < ‖X 0‖ * Real.exp (-K) := by positivity
+    (hU.tendstoUniformlyOn_of_tendsto hlim).continuousOn (Frequently.of_forall hGCont)
+  have hLowerPos : 0 < ‖X 0‖ * Real.exp (-K) := by positivity
   refine ⟨Y, hc, fun z hz => ?_, fun z hz => ⟨?_, ?_⟩, ‖X 0‖ * Real.exp K, fun z hz => ?_⟩
-  · have htSpec : Tendsto t atTop (𝓝 1) := tendsto_natCast_div_add_atTop 1
+  · have hTLim : Tendsto t atTop (𝓝 1) := tendsto_natCast_div_add_atTop 1
     have hγ : Tendsto (fun k => (((2 * t k - t k ^ 2 : ℝ) : ℂ) * z)) atTop (𝓝 z) := by
       have hc' : Continuous fun s : ℝ => ((2 * s - s ^ 2 : ℝ) : ℂ) * z := by fun_prop
-      have h := (hc'.tendsto 1).comp htSpec
+      have h := (hc'.tendsto 1).comp hTLim
       norm_num [Function.comp_def] at h
       simpa using h
-    have hXNe : ContinuousAt X z := (hd.differentiableAt (isOpen_ball.mem_nhds hz)).continuousAt
-    exact tendsto_nhds_unique (hlim z (ball_subset_closedBall hz)) (hXNe.tendsto.comp hγ)
+    have hXCont : ContinuousAt X z := (hd.differentiableAt (isOpen_ball.mem_nhds hz)).continuousAt
+    exact tendsto_nhds_unique (hlim z (ball_subset_closedBall hz)) (hXCont.tendsto.comp hγ)
   · exact hS.mem_of_tendsto (hlim z hz) (Eventually.of_forall fun k => hXMem16 _ (radial_point_mem_and_gap_bound hz (ht k)).1)
-  · have hControl4 : ‖X 0‖ * Real.exp (-K) ≤ ‖Y z‖ :=
+  · have hYLower : ‖X 0‖ * Real.exp (-K) ≤ ‖Y z‖ :=
       ge_of_tendsto' (hlim z hz).norm fun k => (radial_norm_exp_bounds hd hb hz (ht k)).1
-    exact norm_pos_iff.1 (hXZero.trans_le hControl4)
+    exact norm_pos_iff.1 (hLowerPos.trans_le hYLower)
   · exact le_of_tendsto' (hlim z hz).norm fun k => (radial_norm_exp_bounds hd hb hz (ht k)).2
 
 end ArithmeticCore.Hyperbolic2.RadialDiskExtension

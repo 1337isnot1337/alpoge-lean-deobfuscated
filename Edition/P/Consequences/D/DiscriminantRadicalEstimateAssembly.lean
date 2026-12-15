@@ -19,17 +19,17 @@ open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matri
 open scoped MatrixGroups Classical
 
 theorem discr_radical_bound_of_frame_estimates : discriminantBoundAssembly := by
-  intro hFE hIM hLP hStep12 hGEq3 B hB F _ _ W p d hW hp hd hForty hGrowthAux14 hBMax
+  intro hFE hIM hLP hStep hGEq B hB F _ _ W p d hW hp hd hpLowerBound hGrowthAux14 hBMax
   have : Fact p.Prime := ⟨hp⟩
-  have hpThreshold : 1000 ≤ p := le_trans (by norm_num) hForty
-  obtain ⟨L, _, _, ⟨f⟩⟩ := hFE F W p hpThreshold hW
+  have hpThousand : 1000 ≤ p := le_trans (by norm_num) hpLowerBound
+  obtain ⟨L, _, _, ⟨f⟩⟩ := hFE F W p hpThousand hW
   have : Finite (F →+* L) := finite_ringHom F
   let : Fintype (F →+* L) := Fintype.ofFinite _
   have hex := fun (a b : F →+* L) (hab : a ≠ b) =>
-    exists_finite_inertia_trace_witnesses hLP hStep12 hB f hW hd hpThreshold hGrowthAux14 hBMax hab
-  choose psiPrime M₀ hM5 apply_bound hPsiLift using hex
+    exists_finite_inertia_trace_witnesses hLP hStep hB f hW hd hpThousand hGrowthAux14 hBMax hab
+  choose matrixSets M₀ hM5 apply_bound hPsiLift using hex
   set Ψ : (F →+* L) → (F →+* L) → Finset (Matrix (Fin 2) (Fin 2) (ZMod p)) :=
-    fun a b => if h : a ≠ b then psiPrime a b h else ∅ with hPsiDef2
+    fun a b => if h : a ≠ b then matrixSets a b h else ∅ with hPsiDef2
   set M : (F →+* L) → (F →+* L) → ℕ := fun a b => if h : a ≠ b then M₀ a b h else 1 with hMDef
   have hΨ : ∀ a b, a ≠ b → (Ψ a b).card ≤ 6 * d ^ 2 + 2 ∧
       (∀ ψ ∈ Ψ a b, ψ.det ≠ 0 ∧ IsIsogenyAvoiding ψ (f.τ a) (f.τ b)) ∧
@@ -46,16 +46,16 @@ theorem discr_radical_bound_of_frame_estimates : discriminantBoundAssembly := by
     split_ifs with h
     · exact hM5 a b h
     · exact one_pos
-  have hSizeBound : ∀ a b, a ≠ b → M a b ≤ p ^ 2 := by
+  have hMLe : ∀ a b, a ≠ b → M a b ≤ p ^ 2 := by
     intro a b hab
     simp only [hMDef]
     split_ifs
     exact apply_bound a b hab
-  set input_bound_double_exp : Finset ((F →+* L) × (F →+* L)) := Finset.univ.filter (fun x => x.1 ≠ x.2)
-  set prodM : ℕ := ∏ x ∈ input_bound_double_exp, M x.1 x.2 with hProdMax2
+  set offDiagPairs : Finset ((F →+* L) × (F →+* L)) := Finset.univ.filter (fun x => x.1 ≠ x.2)
+  set prodM : ℕ := ∏ x ∈ offDiagPairs, M x.1 x.2 with hProdMax2
   have hProdMNeZero : prodM ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x _ => (hMPos x.1 x.2).ne'
   set P := (discr F).natAbs.primeFactors with hPEq
-  have hPMem : ∀ l ∈ P, l.Prime ∧ (l : ℤ) ∣ discr F := by
+  have hPPrimeDvd : ∀ l ∈ P, l.Prime ∧ (l : ℤ) ∣ discr F := by
     intro l hl
     rw [hPEq, Nat.mem_primeFactors] at hl
     exact ⟨hl.1, Int.natCast_dvd.mpr hl.2.1⟩
@@ -70,18 +70,18 @@ theorem discr_radical_bound_of_frame_estimates : discriminantBoundAssembly := by
       Finset.sum_filter_add_sum_filter_not]
   have h₁ : ∑ l ∈ P.filter (fun l => l ∣ 6 * p), log (l : ℝ) ≤ log (6 * p) := by
     have := sum_log_primes_le_log (m := 6 * p) (by positivity) (P.filter (fun l => l ∣ 6 * p))
-      (fun l hl => ⟨(hPMem l (Finset.mem_filter.mp hl).1).1, (Finset.mem_filter.mp hl).2⟩)
+      (fun l hl => ⟨(hPPrimeDvd l (Finset.mem_filter.mp hl).1).1, (Finset.mem_filter.mp hl).2⟩)
     simpa using this
   have h₂ : ∑ l ∈ Q.filter pole, log (l : ℝ) ≤ d * logDenominatorRadical (jInv2 W) := by
     have := sum_log_primes_le_radical (jInv2 W) (Q.filter pole) (fun l hl => by
       rw [Finset.mem_filter, hQ, Finset.mem_filter] at hl
-      exact ⟨(hPMem l hl.1.1).1, hl.2⟩)
+      exact ⟨(hPPrimeDvd l hl.1.1).1, hl.2⟩)
     refine this.trans (mul_le_mul_of_nonneg_right ?_ (logDenominatorRadical_nonneg _))
     exact_mod_cast hd
-  have hLogP3 : 0 ≤ log (p : ℝ) := Real.log_nonneg (by exact_mod_cast hp.one_lt.le)
-  have hcard : (input_bound_double_exp.card : ℝ) ≤ (d : ℝ) ^ 2 := by
-    have h1 : input_bound_double_exp.card ≤ Fintype.card (F →+* L) ^ 2 := by
-      calc input_bound_double_exp.card ≤ (Finset.univ : Finset ((F →+* L) × (F →+* L))).card :=
+  have hLogPNonneg : 0 ≤ log (p : ℝ) := Real.log_nonneg (by exact_mod_cast hp.one_lt.le)
+  have hcard : (offDiagPairs.card : ℝ) ≤ (d : ℝ) ^ 2 := by
+    have h1 : offDiagPairs.card ≤ Fintype.card (F →+* L) ^ 2 := by
+      calc offDiagPairs.card ≤ (Finset.univ : Finset ((F →+* L) × (F →+* L))).card :=
             Finset.card_filter_le _ _
         _ = Fintype.card (F →+* L) ^ 2 := by rw [Finset.card_univ, Fintype.card_prod, sq]
     have h2 : Fintype.card (F →+* L) ≤ d := by
@@ -90,42 +90,42 @@ theorem discr_radical_bound_of_frame_estimates : discriminantBoundAssembly := by
   have h₃ : ∑ l ∈ R.filter (fun l => l ∣ prodM), log (l : ℝ) ≤ 2 * d ^ 2 * log p := by
     have := sum_log_primes_le_log hProdMNeZero (R.filter (fun l => l ∣ prodM)) (fun l hl => by
       rw [Finset.mem_filter, hR, Finset.mem_filter, hQ, Finset.mem_filter] at hl
-      exact ⟨(hPMem l hl.1.1.1).1, hl.2⟩)
+      exact ⟨(hPPrimeDvd l hl.1.1.1).1, hl.2⟩)
     refine this.trans ?_
     rw [hProdMax2, Nat.cast_prod, Real.log_prod (fun x _ => by
       exact_mod_cast (hMPos x.1 x.2).ne')]
-    calc ∑ x ∈ input_bound_double_exp, log (M x.1 x.2 : ℝ) ≤ ∑ _x ∈ input_bound_double_exp, 2 * log (p : ℝ) := by
+    calc ∑ x ∈ offDiagPairs, log (M x.1 x.2 : ℝ) ≤ ∑ _x ∈ offDiagPairs, 2 * log (p : ℝ) := by
           refine Finset.sum_le_sum fun x hx => ?_
           have hx' : x.1 ≠ x.2 := (Finset.mem_filter.mp hx).2
           rw [show (2 : ℝ) * log (p : ℝ) = log ((p : ℝ) ^ 2) by rw [Real.log_pow]; norm_num]
           refine Real.log_le_log (by exact_mod_cast hMPos x.1 x.2) ?_
-          exact_mod_cast hSizeBound x.1 x.2 hx'
-      _ = input_bound_double_exp.card * (2 * log (p : ℝ)) := by rw [Finset.sum_const, nsmul_eq_mul]
+          exact_mod_cast hMLe x.1 x.2 hx'
+      _ = offDiagPairs.card * (2 * log (p : ℝ)) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (d : ℝ) ^ 2 * (2 * log (p : ℝ)) :=
           mul_le_mul_of_nonneg_right hcard (by positivity)
       _ = 2 * d ^ 2 * log p := by ring
-  have h₄ := log_prime_sum_le_of_inertia_witnesses hIM hGEq3 f hW hd hForty Ψ M hΨ (R.filter (fun l => ¬ l ∣ prodM))
+  have h₄ := log_prime_sum_le_of_inertia_witnesses hIM hGEq f hW hd hpLowerBound Ψ M hΨ (R.filter (fun l => ¬ l ∣ prodM))
     (fun l hl => by
       rw [Finset.mem_filter, hR, Finset.mem_filter, hQ, Finset.mem_filter] at hl
-      refine ⟨(hPMem l hl.1.1.1).1, (hPMem l hl.1.1.1).2, hl.1.1.2, fun a b hab hdvd => hl.2 ?_, ?_⟩
+      refine ⟨(hPPrimeDvd l hl.1.1.1).1, (hPPrimeDvd l hl.1.1.1).2, hl.1.1.2, fun a b hab hdvd => hl.2 ?_, ?_⟩
       · exact hdvd.trans (Finset.dvd_prod_of_mem (fun x : (F →+* L) × (F →+* L) => M x.1 x.2)
           (Finset.mem_filter.mpr ⟨Finset.mem_univ (a, b), hab⟩))
-      · intro v hWitness
+      · intro v hv
         by_contra hlt
-        exact hl.1.2 ⟨v, hWitness, lt_of_not_ge hlt⟩)
-  have hOneLeF : 1 ≤ finrank ℚ F := Module.finrank_pos
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeF.trans hd
-  have hDiff : (finrank ℚ F : ℝ) ≤ d := by exact_mod_cast hd
+        exact hl.1.2 ⟨v, hv, lt_of_not_ge hlt⟩)
+  have hFinrankPos : 1 ≤ finrank ℚ F := Module.finrank_pos
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hFinrankPos.trans hd
+  have hFinrankLeD : (finrank ℚ F : ℝ) ≤ d := by exact_mod_cast hd
   have hh : 0 ≤ ht (jInv2 W) := div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have hq : 0 < (p : ℝ) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos (by exact_mod_cast hp.pos) _
   have hT : 0 ≤ ht (jInv2 W) + log p ^ 3 := by positivity
-  have hIterLin : (finrank ℚ F : ℝ) ^ 2 * (6 * d ^ 2 + 2) *
+  have hMainBound : (finrank ℚ F : ℝ) ^ 2 * (6 * d ^ 2 + 2) *
       (16 * 10 ^ 30 * d ^ 2 * (2 * ht (jInv2 W) + log p ^ 3) / (p : ℝ) ^ (1 / 4 : ℝ)) ≤
       10 ^ 33 * d ^ 6 * (ht (jInv2 W) + log p ^ 3) / (p : ℝ) ^ (1 / 4 : ℝ) := by
     rw [mul_div_assoc', div_le_div_iff_of_pos_right hq]
-    have hNormSq : (finrank ℚ F : ℝ) ^ 2 ≤ (d : ℝ) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hDiff 2
-    have hTPowLe3 : (6 * (d : ℝ) ^ 2 + 2) ≤ 8 * d ^ 2 := by nlinarith
-    have hTwoDivT : 2 * ht (jInv2 W) + log p ^ 3 ≤ 2 * (ht (jInv2 W) + log p ^ 3) := by
+    have hFinrankSq : (finrank ℚ F : ℝ) ^ 2 ≤ (d : ℝ) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hFinrankLeD 2
+    have hPolyLe : (6 * (d : ℝ) ^ 2 + 2) ≤ 8 * d ^ 2 := by nlinarith
+    have hHtLogLe : 2 * ht (jInv2 W) + log p ^ 3 ≤ 2 * (ht (jInv2 W) + log p ^ 3) := by
       have : 0 ≤ log (p : ℝ) ^ 3 := by positivity
       linarith
     have hA : 0 ≤ 2 * ht (jInv2 W) + log (p : ℝ) ^ 3 := by positivity

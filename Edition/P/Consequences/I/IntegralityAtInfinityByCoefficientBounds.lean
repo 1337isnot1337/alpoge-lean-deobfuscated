@@ -147,7 +147,7 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
       q.eval 0 ≠ 0 ∧
       aeval t⁻¹ q * x = ∑ j ∈ Finset.range P.natDegree, aeval t⁻¹ (c j) * (y / t ^ e) ^ j)
     (B : F[X]) (hB : B ≠ 0) (M : ℕ → F[X]) (x : K) (hx : IsIntegral (Algebra.adjoin F {t}) x)
-    (hxM : aeval t B * x = ∑ j ∈ Finset.range P.natDegree, aeval t (M j) * y ^ j) :
+    (hRelation54 : aeval t B * x = ∑ j ∈ Finset.range P.natDegree, aeval t (M j) * y ^ j) :
     IsIntegral (Algebra.adjoin F {t⁻¹}) (x / t ^ d) ↔
       ∀ j < P.natDegree, ∀ m, d + B.natDegree < m + e * j → (M j).coeff m = 0 := by
   have ht : t ≠ 0 := fun h => hM.transcendental (h ▸ isAlgebraic_zero)
@@ -160,7 +160,7 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
     set L := (Finset.range n).sup fun j => (c j).natDegree
     have hDegLe : ∀ j ∈ Finset.range n, (c j).natDegree ≤ L := fun j hj =>
       Finset.le_sup (f := fun j => (c j).natDegree) hj
-    have auxiliaryBlockCompatibility : ∀ j < n, reflect degQ q * X ^ (L + e * n) * M j =
+    have hLeIter2 : ∀ j < n, reflect degQ q * X ^ (L + e * n) * M j =
         B * X ^ (d + e * (n - j) + degQ) * reflect L (c j) := by
       have hsum : ∑ j ∈ Finset.range n, aeval t (reflect degQ q * X ^ (L + e * n) * M j -
           B * X ^ (d + e * (n - j) + degQ) * reflect L (c j)) * y ^ j = 0 := by
@@ -177,22 +177,22 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
           field_simp
           ring
         rw [Finset.sum_congr rfl hValLe7, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-          ← hxM, ← hqc]
+          ← hRelation54, ← hqc]
         field_simp
         ring
       have := model_power_relation_coeff_eq_zero hM _ hsum
       intro j hj
       exact sub_eq_zero.mp (this j hj)
-    have h := auxiliaryBlockCompatibility j hj
+    have h := hLeIter2 j hj
     have hQ : reflect degQ q ≠ 0 ∧ degQ ≤ (reflect degQ q).natDegree := by
       have hc : (reflect degQ q).coeff degQ ≠ 0 := by
         rwa [coeff_reflect, revAt_le le_rfl, Nat.sub_self, coeff_zero_eq_eval_zero]
       exact ⟨fun h0 => hc (by rw [h0, coeff_zero]), le_natDegree_of_ne_zero hc⟩
-    have hMAux13 : M j ≠ 0 := fun h0 => hNonzero (by rw [h0, coeff_zero])
+    have hMjNe : M j ≠ 0 := fun h0 => hNonzero (by rw [h0, coeff_zero])
     have hml : m ≤ (M j).natDegree := le_natDegree_of_ne_zero hNonzero
     have hlhs : (reflect degQ q * X ^ (L + e * n) * M j).natDegree =
         (reflect degQ q).natDegree + (L + e * n) + (M j).natDegree := by
-      rw [natDegree_mul (mul_ne_zero hQ.1 (pow_ne_zero _ X_ne_zero)) hMAux13,
+      rw [natDegree_mul (mul_ne_zero hQ.1 (pow_ne_zero _ X_ne_zero)) hMjNe,
         natDegree_mul hQ.1 (pow_ne_zero _ X_ne_zero), natDegree_X_pow]
     have hrhs : (B * X ^ (d + e * (n - j) + degQ) * reflect L (c j)).natDegree ≤
         B.natDegree + (d + e * (n - j) + degQ) + L := by
@@ -211,10 +211,10 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
       intro j hj
       by_contra hlt
       rw [not_le] at hlt
-      have hMAux13 : M j ≠ 0 := by
+      have hMjNe : M j ≠ 0 := by
         intro h0; rw [h0, natDegree_zero] at hlt; omega
       have := hB2 j hj (M j).natDegree (by omega)
-      exact hMAux13 (leadingCoeff_eq_zero.1 this)
+      exact hMjNe (leadingCoeff_eq_zero.1 this)
     have hReverseEq : aeval t⁻¹ (reverse B) * (x / t ^ d) = ∑ j ∈ Finset.range n,
         aeval t⁻¹ (reflect (d + β - e * j) (M j)) * (y / t ^ e) ^ j := by
       have hReverseEval : aeval t⁻¹ (reverse B) = aeval t B * t⁻¹ ^ β := by
@@ -239,7 +239,7 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
             have h0 : (M j).natDegree = 0 := by have := hIndexWeightEq j hj'; omega
             rw [eq_C_of_natDegree_eq_zero h0, hB2 j hj' 0 (by omega), map_zero]
           simp [hMZero]
-      rw [Finset.sum_congr rfl hValLe7, ← Finset.mul_sum, ← hxM, hReverseEval]
+      rw [Finset.sum_congr rfl hValLe7, ← Finset.mul_sum, ← hRelation54, hReverseEval]
       simp only [inv_pow]
       field_simp
       ring
@@ -256,12 +256,12 @@ theorem integral_at_infinity_iff_coeff_eq_zero {P : F[X][X]} {t y : K} (hM : imp
     rw [← coeff_zero_eq_eval_zero, coeff_zero_reverse]
     exact leadingCoeff_ne_zero.2 hB
 
-theorem is_integral_of_monic_model {P : F[X][X]} {t y : K} (hM : importedIsModel P t y) (hPm : P.Monic) :
+theorem is_integral_of_monic_model {P : F[X][X]} {t y : K} (hM : importedIsModel P t y) (hMonic92 : P.Monic) :
     IsIntegral (Algebra.adjoin F {t}) y := by
   let φ : F[X] →+* Algebra.adjoin F {t} :=
     ((aeval t : F[X] →ₐ[F] K).codRestrict (Algebra.adjoin F {t})
       (fun p => by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact ⟨p, rfl⟩)).toRingHom
-  refine ⟨P.map φ, hPm.map φ, ?_⟩
+  refine ⟨P.map φ, hMonic92.map φ, ?_⟩
   rw [eval₂_map]
   convert hM.root using 2
   exact RingHom.ext fun p => rfl
@@ -280,16 +280,16 @@ theorem eval₂_eq_sum {R : F[X][X]} {t y : K} {n : ℕ} (hn : 0 < n)
 
 end Algebra
 
-section TranscendenceBasisAlgSize
+section RelativeExtension
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 
 theorem degree_compatible_mono {t y f : K} {g g' : ℕ} {H H' : ℝ} (h : DegreeCompatible F t y g H f) (hg : g ≤ g')
     (hH : H ≤ H') : DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := h
-  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBAux.trans hg,
-    fun i j => (hAH i j).trans hH, fun j => (hB8 j).trans hH, he⟩
+  obtain ⟨A, B, hB, hA, hBBound, hAHeight, hBHeight, he⟩ := h
+  exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBBound.trans hg,
+    fun i j => (hAHeight i j).trans hH, fun j => (hBHeight j).trans hH, he⟩
 
-end TranscendenceBasisAlgSize
+end RelativeExtension
 
 theorem lt_growth_function2 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b < G b := by
   have h1 : b + 2 ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
@@ -300,7 +300,7 @@ theorem iterate_le_iterate_of_le_of_le3 {G : ℕ → ℕ} (hG : Good G) {i j b b
     (hb : b ≤ b') : G^[i] b ≤ G^[j] b' := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
   have hmono : Monotone G^[i] := hG.1.iterate i
-  have auxiliaryBlockCompatibility : ∀ x, x ≤ G^[k] x := by
+  have hLeIter2 : ∀ x, x ≤ G^[k] x := by
     intro x
     clear hij
     induction k with
@@ -309,7 +309,7 @@ theorem iterate_le_iterate_of_le_of_le3 {G : ℕ → ℕ} (hG : Good G) {i j b b
       rw [Function.iterate_succ_apply']
       exact ih.trans (lt_growth_function2 hG _).le
   calc G^[i] b ≤ G^[i] b' := hmono hb
-    _ ≤ G^[i] (G^[k] b') := hmono (auxiliaryBlockCompatibility b')
+    _ ≤ G^[i] (G^[k] b') := hmono (hLeIter2 b')
     _ = G^[i + k] b' := (Function.iterate_add_apply G i k b').symm
 
 theorem self_pow_le_next_iterate {G : ℕ → ℕ} (hG : Good G) (i b m : ℕ) (hm : m ≤ G^[i] b) :
@@ -341,11 +341,11 @@ theorem succ_pow_le_third_iterate {G : ℕ → ℕ} (hG : Good G) (b k : ℕ) (h
       (Nat.pow_le_pow_left h4 4).trans (Nat.pow_le_pow_right (by omega) h4)
     have : (4 : ℕ) ^ 4 = 256 := by norm_num
     omega
-  have hNAux : b + 1 ≤ N := by
+  have hNDef9 : b + 1 ≤ N := by
     have : m ≤ m ^ m := Nat.le_self_pow (by omega) _
     omega
   have h3 : N ^ N ≤ G^[3] b := self_pow_le_next_iterate hG 2 b N le_rfl
-  calc (b + 1) ^ k ≤ N ^ k := Nat.pow_le_pow_left hNAux _
+  calc (b + 1) ^ k ≤ N ^ k := Nat.pow_le_pow_left hNDef9 _
     _ ≤ N ^ N := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G^[3] b := h3
 
@@ -370,10 +370,10 @@ theorem degree_and_factorial_bounds_le_iterate2 {G : ℕ → ℕ} (hG : Good G) 
   have hcCube : c ≤ c ^ 3 := Nat.le_self_pow (by norm_num) c
   have hSqLeCube : c ^ 2 ≤ c ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hcSixIterate : c ^ 6 ≤ G^[3] b := succ_pow_le_third_iterate hG b 6 (by norm_num)
-  set sizeBound := g * (d + (g * g + (g + 1) ^ 2) + 1) + g with hNAux
+  set sizeBound := g * (d + (g * g + (g + 1) ^ 2) + 1) + g with hNDef9
   have hLevelPowBound : sizeBound ≤ c ^ 6 := by
     have h1 : sizeBound ≤ c * (c + (c * c + c ^ 2) + 1) + c := by
-      rw [hNAux]; gcongr
+      rw [hNDef9]; gcongr
     have h2 : c * (c + (c * c + c ^ 2) + 1) + c ≤ 5 * c ^ 3 := by nlinarith
     calc sizeBound ≤ 5 * c ^ 3 := h1.trans h2
       _ ≤ c ^ 3 * c ^ 3 := Nat.mul_le_mul_right _ (by omega)

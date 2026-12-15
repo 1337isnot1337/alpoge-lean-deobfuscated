@@ -26,7 +26,7 @@ theorem minpoly_roots_card_and_separation [DecidableEq E] [FiniteDimensional K E
     intro r hr
     rw [Multiset.mem_toFinset, Polynomial.mem_aroots] at hr
     exact minpoly.exists_algEquiv_of_root' halg hr.2
-  refine ⟨?_, hconj, fun r hr => ?_, fun r hr r' hr' hNonzero => ?_⟩
+  refine ⟨?_, hconj, fun r hr => ?_, fun r hr r' hr' hrNe => ?_⟩
   · rw [Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hMinpolyMapSeparable),
       Polynomial.splits_iff_card_roots.mp hsplit, Polynomial.natDegree_map]
   · obtain ⟨σ, rfl⟩ := hconj r hr
@@ -37,7 +37,7 @@ theorem minpoly_roots_card_and_separation [DecidableEq E] [FiniteDimensional K E
     rw [h, valuation_eq_of_preserves_subring O τ (hσ τ)]
     rcases hsep (σ.trans τ.symm) with h' | h'
     · rw [AlgEquiv.trans_apply] at h'
-      exact absurd (τ.symm.injective (h'.trans (τ.symm_apply_apply γ).symm)) hNonzero
+      exact absurd (τ.symm.injective (h'.trans (τ.symm_apply_apply γ).symm)) hrNe
     · rwa [AlgEquiv.trans_apply] at h'
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.LogDifferentialLattice

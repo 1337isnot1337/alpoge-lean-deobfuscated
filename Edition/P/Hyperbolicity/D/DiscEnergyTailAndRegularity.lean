@@ -16,10 +16,10 @@ variable {N n : ℕ}
 
 private lemma norm_sq_le_sq_norm (v : ComplexVec N) : ‖v‖ ^ 2 ≤ normSq2 v := by
   have h0 : 0 ≤ normSq2 v := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hWitness : ‖v‖ ≤ Real.sqrt (normSq2 v) := (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i =>
+  have hNormLeSqrt : ‖v‖ ≤ Real.sqrt (normSq2 v) := (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i =>
     Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun i => ‖v i‖ ^ 2) (fun _ _ => sq_nonneg _)
       (Finset.mem_univ i))
-  calc ‖v‖ ^ 2 ≤ Real.sqrt (normSq2 v) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hWitness 2
+  calc ‖v‖ ^ 2 ≤ Real.sqrt (normSq2 v) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hNormLeSqrt 2
     _ = normSq2 v := Real.sq_sqrt h0
 
 private lemma sq_norm_le_dim_mul_norm_sq (v : ComplexVec N) : normSq2 v ≤ N * ‖v‖ ^ 2 := by
@@ -43,23 +43,23 @@ private lemma disc_energy_tail_bound (hD : DiscRescalingEstimates) {C : MetricCo
       diskEnergy X - ∫ z in ball (0 : ℂ) r, normSq2 (deriv X z) / normSq2 (X z) ≤ K * (1 - r) := by
   obtain ⟨b, hb⟩ := hD N n C δ φ hφ
   set f := projectiveMetricSq (X 0) (deriv X 0) with hf
-  refine ⟨2 * (|f| + |b * diskEnergy X|) / ε, by positivity, fun r hr1 hR5 => ?_⟩
+  refine ⟨2 * (|f| + |b * diskEnergy X|) / ε, by positivity, fun r hr1 hrBound => ?_⟩
   have hr0 : 0 < r := by linarith
-  obtain ⟨hadm, hElim2, hch⟩ := hb x X hX.1 r ⟨hr0, hR5⟩
+  obtain ⟨hadm, hAdmAux, hch⟩ := hb x X hX.1 r ⟨hr0, hrBound⟩
   have hg := hX.2 _ hadm
-  have hFieldAux : DifferentiableAt ℂ X 0 :=
+  have hXDiff0 : DifferentiableAt ℂ X 0 :=
     hX.1.1.1.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self one_pos))
   have hDerivEq22 : deriv (fun z => X (r * z)) 0 = (r : ℂ) • deriv X 0 := by
     have hh : HasDerivAt (fun z : ℂ => (r : ℂ) * z) (r : ℂ) 0 := by
       simpa using (hasDerivAt_id (0 : ℂ)).const_mul (r : ℂ)
-    have hXZero : HasDerivAt X (deriv X 0) ((fun z : ℂ => (r : ℂ) * z) 0) := by
-      simpa using hFieldAux.hasDerivAt
-    exact (hXZero.scomp (0 : ℂ) hh).deriv
+    have hXHasDeriv : HasDerivAt X (deriv X 0) ((fun z : ℂ => (r : ℂ) * z) 0) := by
+      simpa using hXDiff0.hasDerivAt
+    exact (hXHasDeriv.scomp (0 : ℂ) hh).deriv
   simp only [MetricCone3.auxiliary_structure_of_components, mul_zero, hDerivEq22, projective_form_smul_vector, Complex.norm_real, Real.norm_eq_abs, sq_abs,
-    hElim2] at hg
+    hAdmAux] at hg
   rw [← hf] at hg
-  have hLogNonneg : 0 ≤ -Real.log r := neg_nonneg.2 (Real.log_nonpos hr0.le hR5.le)
-  have hlog : -Real.log r ≤ 2 * (1 - r) := by
+  have hNegLogNonneg : 0 ≤ -Real.log r := neg_nonneg.2 (Real.log_nonpos hr0.le hrBound.le)
+  have hNegLogLe : -Real.log r ≤ 2 * (1 - r) := by
     have h1 := Real.one_sub_inv_le_log_of_pos hr0
     have h2 : r⁻¹ * r = 1 := inv_mul_cancel₀ hr0.ne'
     have h3 : 0 < r⁻¹ := inv_pos.2 hr0
@@ -72,7 +72,7 @@ private lemma disc_energy_tail_bound (hD : DiscRescalingEstimates) {C : MetricCo
     have := neg_abs_le (C.weightedGreenEnergy δ φ X - C.weightedGreenEnergy δ φ fun z => X (r * z))
     linarith
   have h4 : b * diskEnergy X * (-Real.log r) ≤ |b * diskEnergy X| * (2 * (1 - r)) :=
-    mul_le_mul (le_abs_self _) hlog hLogNonneg (abs_nonneg _)
+    mul_le_mul (le_abs_self _) hNegLogLe hNegLogNonneg (abs_nonneg _)
   rw [div_mul_eq_mul_div, le_div_iff₀ hε]
   nlinarith
 
@@ -82,14 +82,14 @@ private lemma weighted_derivative_bound (hE : DiscEnergyMeanValueBound) (hD : Di
     ∃ M, ∀ z ∈ ball (0 : ℂ) 1, ‖deriv X z‖ ^ 2 * (1 - ‖z‖) ≤ M * ‖X z‖ ^ 2 := by
   obtain ⟨K, hK0, hK⟩ := disc_energy_tail_bound hD hφ hε hX
   set e : ℂ → ℝ := fun z => normSq2 (deriv X z) / normSq2 (X z) with he
-  have hEEq : diskEnergy X = ∫ z in ball (0 : ℂ) 1, e z := rfl
+  have hIntDef : diskEnergy X = ∫ z in ball (0 : ℂ) 1, e z := rfl
   have hd : DifferentiableOn ℂ X (ball 0 1) := hX.1.1.1
-  have hNonzero : ∀ z ∈ ball (0 : ℂ) 1, X z ≠ 0 := fun z hz => (hX.1.1.2 z hz).1.1
+  have hXNeZero : ∀ z ∈ ball (0 : ℂ) 1, X z ≠ 0 := fun z hz => (hX.1.1.2 z hz).1.1
   have hint : IntegrableOn e (ball 0 1) := hX.1.2.2
   have he0 : ∀ z, 0 ≤ e z := fun z => div_nonneg (sq_norm_nonneg _) (sq_norm_nonneg _)
   obtain ⟨b', hb'⟩ := hE N (diskEnergy X)
-  have hSumZero2 : ∀ a : ℂ, 2 / 3 ≤ ‖a‖ → ‖a‖ < 1 → e a * (1 - ‖a‖) ≤ 6 * |b'| * K := by
-    intro a hA7 haAux6
+  have hEdgeBound : ∀ a : ℂ, 2 / 3 ≤ ‖a‖ → ‖a‖ < 1 → e a * (1 - ‖a‖) ≤ 6 * |b'| * K := by
+    intro a hANormGe hANormLt
     set s := (1 - ‖a‖) / 2 with hsDef2
     set r := (3 * ‖a‖ - 1) / 2 with hrDef
     have hs : 0 < s := by linarith
@@ -99,7 +99,7 @@ private lemma weighted_derivative_bound (hE : DiscEnergyMeanValueBound) (hD : Di
       rw [mem_ball_zero_iff]
       have h := norm_sub_norm_le z a
       linarith
-    have hCSubset2 : ball (0 : ℂ) r ⊆ ball 0 1 := ball_subset_ball (by linarith)
+    have hBallSub : ball (0 : ℂ) r ⊆ ball 0 1 := ball_subset_ball (by linarith)
     have hdisj : Disjoint (ball a s) (ball (0 : ℂ) r) := by
       rw [Set.disjoint_left]
       intro z hz hz'
@@ -109,42 +109,42 @@ private lemma weighted_derivative_bound (hE : DiscEnergyMeanValueBound) (hD : Di
       rw [norm_sub_rev] at h
       linarith
     have hI : ∫ z in ball a s, e z ≤ diskEnergy X - ∫ z in ball (0 : ℂ) r, e z := by
-      have hu := setIntegral_union hdisj measurableSet_ball (hint.mono_set hsub) (hint.mono_set hCSubset2)
+      have hu := setIntegral_union hdisj measurableSet_ball (hint.mono_set hsub) (hint.mono_set hBallSub)
       have hm : ∫ z in ball a s ∪ ball 0 r, e z ≤ ∫ z in ball (0 : ℂ) 1, e z :=
         setIntegral_mono_set hint (Eventually.of_forall fun z => he0 z)
-          (union_subset hsub hCSubset2).eventuallyLE
-      rw [hEEq]
+          (union_subset hsub hBallSub).eventuallyLE
+      rw [hIntDef]
       linarith
     have hIE : ∫ z in ball a s, e z ≤ diskEnergy X := by
-      rw [hEEq]
+      rw [hIntDef]
       exact setIntegral_mono_set hint (Eventually.of_forall fun z => he0 z) hsub.eventuallyLE
-    have hTowerMono := hb' X a s hs (hd.mono hsub) (fun z hz => hNonzero z (hsub hz)) (hint.mono_set hsub) hIE
+    have hBallBound := hb' X a s hs (hd.mono hsub) (fun z hz => hXNeZero z (hsub hz)) (hint.mono_set hsub) hIE
     have hT := hK r (by linarith) (by linarith)
     have hI0 : 0 ≤ ∫ z in ball a s, e z := setIntegral_nonneg measurableSet_ball fun z _ => he0 z
     have h5 : b' * ∫ z in ball a s, e z ≤ |b'| * ∫ z in ball a s, e z :=
       mul_le_mul_of_nonneg_right (le_abs_self b') hI0
-    have h6 : |b'| * ∫ z in ball a s, e z ≤ |b'| * (K * (1 - r)) :=
+    have hIntBound : |b'| * ∫ z in ball a s, e z ≤ |b'| * (K * (1 - r)) :=
       mul_le_mul_of_nonneg_left (hI.trans hT) (abs_nonneg _)
     have h7 : s * (s * e a) ≤ s * (3 * |b'| * K) := by
-      have hAuxBound : 1 - r = 3 * s := by linarith
-      rw [hAuxBound] at h6
+      have hOneSubR : 1 - r = 3 * s := by linarith
+      rw [hOneSubR] at hIntBound
       linarith
-    have hGrowth := le_of_mul_le_mul_left h7 hs
-    have hAux2 : e a * (1 - ‖a‖) = 2 * (s * e a) := by rw [hsDef2]; ring
+    have hDivBound := le_of_mul_le_mul_left h7 hs
+    have hEaEq : e a * (1 - ‖a‖) = 2 * (s * e a) := by rw [hsDef2]; ring
     linarith
-  have hCompact4 : IsCompact (closedBall (0 : ℂ) (2 / 3)) := isCompact_closedBall _ _
-  have hSubsetClosure : closedBall (0 : ℂ) (2 / 3) ⊆ ball 0 1 := closedBall_subset_ball (by norm_num)
+  have hCompact : IsCompact (closedBall (0 : ℂ) (2 / 3)) := isCompact_closedBall _ _
+  have hClosedSub : closedBall (0 : ℂ) (2 / 3) ⊆ ball 0 1 := closedBall_subset_ball (by norm_num)
   have hdc : ContinuousOn (deriv X) (ball 0 1) := (hd.analyticOnNhd isOpen_ball).deriv.continuousOn
-  obtain ⟨D, hD⟩ := hCompact4.exists_bound_of_continuousOn (hdc.mono hSubsetClosure)
-  obtain ⟨z0, hZero, hMin2⟩ := hCompact4.exists_isMinOn (nonempty_closedBall.2 (by norm_num))
-    (continuous_norm.comp_continuousOn (hd.continuousOn.mono hSubsetClosure))
-  have hm : 0 < ‖X z0‖ := norm_pos_iff.2 (hNonzero z0 (hSubsetClosure hZero))
+  obtain ⟨D, hD⟩ := hCompact.exists_bound_of_continuousOn (hdc.mono hClosedSub)
+  obtain ⟨z0, hZ0Mem, hMin⟩ := hCompact.exists_isMinOn (nonempty_closedBall.2 (by norm_num))
+    (continuous_norm.comp_continuousOn (hd.continuousOn.mono hClosedSub))
+  have hm : 0 < ‖X z0‖ := norm_pos_iff.2 (hXNeZero z0 (hClosedSub hZ0Mem))
   refine ⟨max (6 * |b'| * K * N) (D ^ 2 / ‖X z0‖ ^ 2), fun a ha => ?_⟩
   have ha' : ‖a‖ < 1 := mem_ball_zero_iff.1 ha
-  by_cases hA7 : 2 / 3 ≤ ‖a‖
-  · have h1 := hSumZero2 a hA7 ha'
+  by_cases hANormGe : 2 / 3 ≤ ‖a‖
+  · have h1 := hEdgeBound a hANormGe ha'
     have hpos : 0 < normSq2 (X a) :=
-      lt_of_lt_of_le (by have := norm_pos_iff.2 (hNonzero a ha); positivity) (norm_sq_le_sq_norm _)
+      lt_of_lt_of_le (by have := norm_pos_iff.2 (hXNeZero a ha); positivity) (norm_sq_le_sq_norm _)
     have hq : normSq2 (deriv X a) = e a * normSq2 (X a) := (div_mul_cancel₀ _ hpos.ne').symm
     calc ‖deriv X a‖ ^ 2 * (1 - ‖a‖) ≤ normSq2 (deriv X a) * (1 - ‖a‖) :=
           mul_le_mul_of_nonneg_right (norm_sq_le_sq_norm _) (by linarith)
@@ -153,15 +153,15 @@ private lemma weighted_derivative_bound (hE : DiscEnergyMeanValueBound) (hD : Di
           mul_le_mul h1 (sq_norm_le_dim_mul_norm_sq _) hpos.le (by positivity)
       _ = (6 * |b'| * K * N) * ‖X a‖ ^ 2 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
-  · have hStageLe : a ∈ closedBall (0 : ℂ) (2 / 3) := mem_closedBall_zero_iff.2 (by linarith)
-    have hEvalNe := hD a hStageLe
-    have hLe4 : ‖X z0‖ ≤ ‖X a‖ := isMinOn_iff.1 hMin2 a hStageLe
+  · have hAMem : a ∈ closedBall (0 : ℂ) (2 / 3) := mem_closedBall_zero_iff.2 (by linarith)
+    have hDa := hD a hAMem
+    have hXMinLe : ‖X z0‖ ≤ ‖X a‖ := isMinOn_iff.1 hMin a hAMem
     calc ‖deriv X a‖ ^ 2 * (1 - ‖a‖) ≤ D ^ 2 * 1 :=
-          mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hEvalNe 2) (by linarith [norm_nonneg a]) (by linarith)
+          mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hDa 2) (by linarith [norm_nonneg a]) (by linarith)
             (sq_nonneg _)
       _ = D ^ 2 / ‖X z0‖ ^ 2 * ‖X z0‖ ^ 2 := by rw [mul_one, div_mul_cancel₀ _ (pow_ne_zero 2 hm.ne')]
       _ ≤ D ^ 2 / ‖X z0‖ ^ 2 * ‖X a‖ ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hLe4 2) (by positivity)
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hXMinLe 2) (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)
 
 theorem regularity : RegularOfInitialAndIndependent := by
@@ -171,16 +171,16 @@ theorem regularity : RegularOfInitialAndIndependent := by
     simp only [Set.ofPred_forall]
     exact isClosed_iInter fun j => isClosed_eq (MvPolynomial.continuous_eval _) continuous_const
   have hd : DifferentiableOn ℂ X (ball 0 1) := hX.1.1.1
-  obtain ⟨Y, hYProperty, hYX, hYSpec18, B, hB⟩ := ArithmeticCore.Hyperbolic2.RadialDiskExtension.exists_nonvanishing_disk_extension hS hd
+  obtain ⟨Y, hYSpec, hYX, hYAux, B, hB⟩ := ArithmeticCore.Hyperbolic2.RadialDiskExtension.exists_nonvanishing_disk_extension hS hd
     (fun z hz => (hX.1.1.2 z hz).1.2) (hX.1.1.2 0 (mem_ball_self one_pos)).1.1 hM
-  have hYBound7 : DifferentiableOn ℂ Y (ball 0 1) := hd.congr fun z hz => hYX hz
-  refine ⟨Y, ⟨hYProperty, hYBound7, ?_⟩, hYX, fun z hz => ⟨(hYSpec18 z hz).2, (hYSpec18 z hz).1⟩⟩
+  have hYDiffOn : DifferentiableOn ℂ Y (ball 0 1) := hd.congr fun z hz => hYX hz
+  refine ⟨Y, ⟨hYSpec, hYDiffOn, ?_⟩, hYX, fun z hz => ⟨(hYAux z hz).2, (hYAux z hz).1⟩⟩
   have hDerivEq22 : EqOn (deriv Y) (deriv X) (ball 0 1) := fun z hz =>
     (Filter.eventuallyEq_of_mem (isOpen_ball.mem_nhds hz) hYX).deriv_eq
   refine (hX.1.2.2.const_mul ((N : ℝ) * B ^ 2)).mono'
-    (((hYBound7.analyticOnNhd isOpen_ball).deriv.continuousOn.norm.pow 2).aestronglyMeasurable measurableSet_ball)
+    (((hYDiffOn.analyticOnNhd isOpen_ball).deriv.continuousOn.norm.pow 2).aestronglyMeasurable measurableSet_ball)
     ((ae_restrict_mem measurableSet_ball).mono fun z hz => ?_)
-  have hXNe : X z ≠ 0 := (hX.1.1.2 z hz).1.1
+  have hXzNeZero : X z ≠ 0 := (hX.1.1.2 z hz).1.1
   have hpos : 0 < normSq2 (X z) := lt_of_lt_of_le (by positivity) (norm_sq_le_sq_norm (X z))
   have hXB : ‖X z‖ ≤ B := hYX hz ▸ hB z (ball_subset_closedBall hz)
   rw [hDerivEq22 hz, Real.norm_of_nonneg (sq_nonneg _)]

@@ -23,19 +23,19 @@ theorem exists_torsion_basis_fricke_values {F : Type} [Field F] (W : Weierstrass
   have hV : (W.map σ).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero σ).2 hΔ
-  obtain ⟨Λ, e, ⟨hg₂, hg₃⟩, hMapAux4, he, hr, hx⟩ :=
+  obtain ⟨Λ, e, ⟨hg₂, hg₃⟩, hLatticeSpec, he, hr, hx⟩ :=
     exists_torsion_basis_weierstrass exists_complex_weierstrass_periods uniformization_group_hom (W.map σ) hV p
-  let τ : ℍ := ⟨Λ.ω₁ / Λ.ω₂, hMapAux4⟩
+  let τ : ℍ := ⟨Λ.ω₁ / Λ.ω₂, hLatticeSpec⟩
   have hd : σ W.Δ = (σ W.c₄ ^ 3 - σ W.c₆ ^ 2) / 1728 := by
     rw [eq_div_iff (by norm_num), mul_comm]
     simpa only [map_mul, map_sub, map_pow, map_ofNat] using congrArg σ W.c_relation
-  refine ⟨τ, e, ?_, he, hr, fun k v hWitness => ?_⟩
+  refine ⟨τ, e, ?_, he, hr, fun k v hv => ?_⟩
   · rw [j_eq_period_formula j_invariant_core_facts.2.2.2.1 Λ τ rfl, hg₂, hg₃, WeierstrassCurve.map_c₄,
       WeierstrassCurve.map_c₆, map_div₀, map_pow, hd]
     ring
   · obtain ⟨h₀, h₁, h₂⟩ := fricke_functions_eq_period_formulas p Λ τ rfl v
     have hP : Λ.weierstrassP (torsionPeriodArgument p Λ v) = (e v).xRep 0 + σ W.b₂ / 12 := by
-      rw [hx v hWitness, WeierstrassCurve.map_b₂]
+      rw [hx v hv, WeierstrassCurve.map_b₂]
       ring
     fin_cases k
     · change frickeFunction 0 p v τ = frickeCoordinate 0 _ _ _ _

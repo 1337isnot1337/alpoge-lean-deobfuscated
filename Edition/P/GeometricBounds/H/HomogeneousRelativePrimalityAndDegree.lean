@@ -19,9 +19,9 @@ private lemma homogeneousComponent_totalDegree_ne_zero4 {f : MvPolynomial (Fin 3
   intro h
   have hc := congrArg (fun p : MvPolynomial (Fin 3) L => p.coeff d) h
   simp only [coeff_homogeneousComponent] at hc
-  have hDegBound : d.degree = f.totalDegree := by
+  have hDegEq : d.degree = f.totalDegree := by
     rw [totalDegree, hDegLt14]; rfl
-  simp only [hDegBound, ↓reduceIte] at hc
+  simp only [hDegEq, ↓reduceIte] at hc
   exact (mem_support_iff.mp hd) (by simpa using hc)
 
 private lemma homogeneousComponent_totalDegree_mul2 (f g : MvPolynomial (Fin 3) L) :
@@ -33,7 +33,7 @@ private lemma homogeneousComponent_totalDegree_mul2 (f g : MvPolynomial (Fin 3) 
           (∑ j ∈ Finset.range (g.totalDegree + 1), homogeneousComponent j g)) := by
     rw [sum_homogeneousComponent, sum_homogeneousComponent]
   rw [hsum, Finset.sum_mul_sum, map_sum]
-  have hPointwise : ∀ i ∈ Finset.range (f.totalDegree + 1), ∀ j ∈ Finset.range (g.totalDegree + 1),
+  have hCoeffProd : ∀ i ∈ Finset.range (f.totalDegree + 1), ∀ j ∈ Finset.range (g.totalDegree + 1),
       homogeneousComponent (f.totalDegree + g.totalDegree)
         (homogeneousComponent i f * homogeneousComponent j g) =
       if i = f.totalDegree ∧ j = g.totalDegree then
@@ -44,7 +44,7 @@ private lemma homogeneousComponent_totalDegree_mul2 (f g : MvPolynomial (Fin 3) 
       (homogeneousComponent_isHomogeneous j g)))]
     split_ifs <;> first | rfl | omega
   rw [Finset.sum_congr rfl fun i hi => map_sum _ _ _, Finset.sum_congr rfl fun i hi =>
-    Finset.sum_congr rfl fun j hj => hPointwise i hi j hj]
+    Finset.sum_congr rfl fun j hj => hCoeffProd i hi j hj]
   rw [Finset.sum_eq_single f.totalDegree, Finset.sum_eq_single g.totalDegree]
   · simp
   · intro j _ hj; simp [hj]
@@ -75,7 +75,7 @@ theorem isRelPrime_of_trivial_common_zero2
     (hA : A.IsHomogeneous a) (hB : B.IsHomogeneous b) (hE : E.IsHomogeneous c) (hc : 0 < c)
     (hANe9 : A ≠ 0) (h : ∀ x, eval x A = 0 → eval x B = 0 → eval x E = 0 → x = 0) :
     IsRelPrime A B := by
-  intro D hDA hHeightSum
+  intro D hDA hDPos
   by_contra hu
   have hD0 : D ≠ 0 := by rintro rfl; exact hANe9 (zero_dvd_iff.mp hDA)
   have hpos : 0 < D.totalDegree := by
@@ -87,18 +87,18 @@ theorem isRelPrime_of_trivial_common_zero2
     have hc0 : D.coeff 0 ≠ 0 := by
       intro hc0; rw [hc0, map_zero] at h0; exact hD0 h0
     exact (Ne.isUnit hc0).map C
-  have hT4 := top_homogeneous_dvd_of_dvd hA hANe9 hDA
-  have hTB : homogeneousComponent D.totalDegree D ∣ B := by
+  have hDvdAux := top_homogeneous_dvd_of_dvd hA hANe9 hDA
+  have hTopDvd : homogeneousComponent D.totalDegree D ∣ B := by
     by_cases hB0 : B = 0
     · rw [hB0]; exact dvd_zero _
-    · exact top_homogeneous_dvd_of_dvd hB hB0 hHeightSum
-  obtain ⟨x, hx, hxScale, hxE⟩ := hz hpos hc (homogeneousComponent_isHomogeneous _ D) hE
+    · exact top_homogeneous_dvd_of_dvd hB hB0 hDPos
+  obtain ⟨x, hx, hxEval, hxE⟩ := hz hpos hc (homogeneousComponent_isHomogeneous _ D) hE
   apply hx
   refine h x ?_ ?_ hxE
-  · obtain ⟨K, hK⟩ := hT4
-    rw [hK, map_mul, hxScale, zero_mul]
-  · obtain ⟨K, hK⟩ := hTB
-    rw [hK, map_mul, hxScale, zero_mul]
+  · obtain ⟨K, hK⟩ := hDvdAux
+    rw [hK, map_mul, hxEval, zero_mul]
+  · obtain ⟨K, hK⟩ := hTopDvd
+    rw [hK, map_mul, hxEval, zero_mul]
 
 private lemma coeff_mul_homogeneous_of_degree_lt {m : ℕ} {A : MvPolynomial (Fin 3) L} (hA : A.IsHomogeneous m)
     (a : MvPolynomial (Fin 3) L) {d : Fin 3 →₀ ℕ} (hd : d.degree < m) : (a * A).coeff d = 0 := by

@@ -39,16 +39,16 @@ theorem exists_coupling {A : Type} [CommRing A] [Algebra S.E A] (i : A →ₐ[S.
     · have := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E L) (RationalPoint2.has_rep c)
       simpa [ProductCompatibility.const, AlgHom.commutes] using this
   have hsub : ∀ x ∈ s, ∀ y ∈ s, x - y ∈ s := by
-    rintro ⟨P, p⟩ ⟨z, hPz, hpz⟩ ⟨Q, q⟩ ⟨w, hPowNonnegQ, hqw⟩
+    rintro ⟨P, p⟩ ⟨z, hPz, hpz⟩ ⟨Q, q⟩ ⟨w, hQw, hqw⟩
     obtain ⟨j, l, hjl⟩ := S.G.complete L p q _ _ hpz hqw
     let v : Fin (S.r + 1) → A := fun m => aeval (Sum.elim z w) (MvPolynomial.map (algebraMap S.k S.E) (S.G.law j m))
-    have hNonzero : aeval (Sum.elim (fun l => i (z l)) fun l => i (w l)) (S.G.law j l) ≠ 0 := by
+    have hLawNe : aeval (Sum.elim (fun l => i (z l)) fun l => i (w l)) (S.G.law j l) ≠ 0 := by
       rw [← algHom_aeval_map]
       intro h0
       apply hjl
       rw [← algHom_aeval_map, hi (h0.trans (map_zero i).symm), map_zero]
     refine ⟨v, ?_, ?_⟩
-    · have := S.G.sound K P Q _ _ hPz hPowNonnegQ j l hNonzero
+    · have := S.G.sound K P Q _ _ hPz hQw j l hLawNe
       simp only [← algHom_aeval_map] at this
       exact this
     · have := S.G.sound L p q _ _ hpz hqw j l hjl
@@ -60,11 +60,11 @@ theorem exists_coupling {A : Type} [CommRing A] [Algebra S.E A] (i : A →ₐ[S.
 private theorem exists_specialising_subgroup {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} (h : P.Specialises2 S.E p) :
     ∃ J : AddSubgroup (S.G.RationalPoint2 K × S.G.RationalPoint2 L), (P, p) ∈ J ∧ (∀ c, (S.const K c, S.const L c) ∈ J) ∧
       ∀ Q q, (Q, q) ∈ J → Q.Specialises2 S.E q := by
-  obtain ⟨b, ξ, x, hHas, hpx, -, -, hs⟩ := h.local_model_log_estimate S.homogeneous
+  obtain ⟨b, ξ, x, hbSpec, hpx, -, -, hs⟩ := h.local_model_log_estimate S.homogeneous
   obtain ⟨φ, hφ⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := S.E) ξ x hs
   let A := (aeval ξ : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] K).range
   obtain ⟨J, hIndexJ, hc⟩ := exists_coupling S A.val Subtype.val_injective φ
-  refine ⟨J, (hIndexJ P p).2 ⟨fun l => ⟨ξ l, X l, aeval_X ξ l⟩, hHas, ?_⟩, hc, fun Q q hQ => ?_⟩
+  refine ⟨J, (hIndexJ P p).2 ⟨fun l => ⟨ξ l, X l, aeval_X ξ l⟩, hbSpec, ?_⟩, hc, fun Q q hQ => ?_⟩
   · convert hpx using 1
     funext l
     exact hφ l
@@ -76,8 +76,7 @@ theorem specialises_zsmul {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} 
   obtain ⟨J, hP, -, hIndexJ⟩ := exists_specialising_subgroup S h
   exact hIndexJ _ _ (J.zsmul_mem hP n)
 
-theorem specialises_add_const {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} (h : P.Specialises2 S.E p)
-    (c : S.G.RationalPoint2 S.E) :
+theorem specialises_add_const {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} (h : P.Specialises2 S.E p) (c : S.G.RationalPoint2 S.E) :
     (P + S.const K c).Specialises2 S.E (p + S.const L c) := by
   obtain ⟨J, hP, hc, hIndexJ⟩ := exists_specialising_subgroup S h
   exact hIndexJ _ _ (J.add_mem hP (hc c))
@@ -91,7 +90,7 @@ private theorem aeval_eq_zero_iff_of_has_coords {M : Type} [Field M] [Algebra S.
 theorem locus_vanishing_iff_specialises (P : S.G.RationalPoint2 K) (δ : S.G.RationalPoint2 L) :
     S.zariskiDominated (S.specialisations P) δ ↔ P.Specialises2 S.E δ := by
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
-  refine ⟨fun h q e hq h0 => h q e hq fun p hp => hp q e hq h0, fun hPDelta q e hq hEvalZero => hPDelta q e hq ?_⟩
+  refine ⟨fun h q e hq h0 => h q e hq fun p hp => hp q e hq h0, fun hAll q e hq hEvalZero => hAll q e hq ?_⟩
   obtain ⟨o, ξ, ho, hξ⟩ := RationalPoint2.exists_normalized_rep S.homogeneous P
   rw [aeval_eq_zero_iff_of_has_coords S (RationalPoint2.has_rep P) hξ hq]
   let I := RingHom.ker (aeval ξ : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] K)
@@ -119,14 +118,13 @@ theorem exists_generating_model (P : S.G.RationalPoint2 K) : ∃ (K₀ : Interme
     S.Generates2 P₀ ∧ S.G.map S.homogeneous (K₀.val.restrictScalars S.k) P₀ = P := by
   obtain ⟨o, ξ, ho, hP⟩ := RationalPoint2.exists_normalized_rep S.homogeneous P
   let K₀ := IntermediateField.adjoin S.E (Set.range ξ)
-  let pZero : Fin (S.r + 1) → K₀ := fun l => ⟨ξ l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
-  have hZeroChart : S.ω.InChart2 o pZero := by
+  let xiK0 : Fin (S.r + 1) → K₀ := fun l => ⟨ξ l, IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩⟩
+  have hInChart : S.ω.InChart2 o xiK0 := by
     refine ⟨ho.1, Subtype.ext ho.2.1, fun i => Subtype.val_injective ?_⟩
-    have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars S.k) pZero (S.ρ i)
+    have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars S.k) xiK0 (S.ρ i)
     exact this.symm.trans (ho.2.2 i)
-  obtain ⟨P₀, hP₀⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hZeroChart.2.2 ⟨o,
-      ho.1, by rw [hZeroChart.2.1]; exact one_ne_zero⟩
-  refine ⟨K₀, P₀, ⟨o, pZero, hZeroChart, hP₀, ?_⟩, RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hP₀) hP⟩
+  obtain ⟨P₀, hP₀⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hInChart.2.2 ⟨o, ho.1, by rw [hInChart.2.1]; exact one_ne_zero⟩
+  refine ⟨K₀, P₀, ⟨o, xiK0, hInChart, hP₀, ?_⟩, RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hP₀) hP⟩
   apply IntermediateField.lift_injective
   rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
   rfl
@@ -134,14 +132,14 @@ theorem exists_generating_model (P : S.G.RationalPoint2 K) : ∃ (K₀ : Interme
 theorem Generates2.adjoin_eq_top2 {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {ξ : Fin (S.r + 1) → K} (hξ : P.Has2 ξ) :
     IntermediateField.adjoin S.E (Set.range ξ) = ⊤ := by
   obtain ⟨o, η, ho, hη, htop⟩ := h
-  obtain ⟨u, hu, hEtaAux13⟩ := hξ.exists_finite_approx_smul hη
+  obtain ⟨u, hu, huEq⟩ := hξ.exists_finite_approx_smul hη
   have hu' : u = (ξ o)⁻¹ := by
-    have := congrFun hEtaAux13 o
+    have := congrFun huEq o
     simp only [ho.2.1, Pi.smul_apply, smul_eq_mul] at this
     exact eq_inv_of_mul_eq_one_left this.symm
   rw [eq_top_iff, ← htop, IntermediateField.adjoin_le_iff]
   rintro _ ⟨l, rfl⟩
-  rw [hEtaAux13, Pi.smul_apply, smul_eq_mul, hu']
+  rw [huEq, Pi.smul_apply, smul_eq_mul, hu']
   exact mul_mem (inv_mem (IntermediateField.subset_adjoin _ _ ⟨o, rfl⟩))
     (IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩)
 
@@ -179,28 +177,27 @@ theorem Generates2.algHom_ext_of_map_eq {P : S.G.RationalPoint2 K} (h : S.Genera
   obtain ⟨a, ha, b, hb, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hz
   rw [map_div₀, map_div₀, (hle ha : f a = g a), (hle hb : f b = g b)]
 
-theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q :
-    S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
+theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q : S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
     (hQP : Q.Specialises2 S.E P) : ∃ f : K →ₐ[S.E] L, S.G.map S.homogeneous (f.restrictScalars S.k) P = Q := by
   obtain ⟨o, ξ, ho, hξ, htop⟩ := h
   have hy0 : Q.1.rep o ≠ 0 := hQP.ne_zero_of_ne_zero (RationalPoint2.has_rep Q) hξ (by rw [ho.2.1]; exact one_ne_zero)
   let y := (Q.1.rep o)⁻¹ • Q.1.rep
-  have hQLe8 : Q.Has2 y := (RationalPoint2.has_rep Q).smul (inv_ne_zero hy0)
+  have hHasY : Q.Has2 y := (RationalPoint2.has_rep Q).smul (inv_ne_zero hy0)
   have hyo : y o = 1 := by simp [y, hy0]
-  have h1 := (RationalPoint2.specialises_iff_normalized_aeval hξ hQLe8 ho.2.1 hyo).1 hPQ
-  have h2 := (RationalPoint2.specialises_iff_normalized_aeval hQLe8 hξ hyo ho.2.1).1 hQP
+  have h1 := (RationalPoint2.specialises_iff_normalized_aeval hξ hHasY ho.2.1 hyo).1 hPQ
+  have h2 := (RationalPoint2.specialises_iff_normalized_aeval hHasY hξ hyo ho.2.1).1 hQP
   obtain ⟨φ, hφ⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := S.E) ξ y h1
   let T := (aeval ξ : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] K).range
   let gen : Fin (S.r + 1) → T := fun l => ⟨ξ l, X l, aeval_X ξ l⟩
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨a, q, hq⟩ ha
-    have hAuxBound6 : (⟨a, q, hq⟩ : T) = aeval gen q :=
+    have hAevalGen : (⟨a, q, hq⟩ : T) = aeval gen q :=
       Subtype.ext (hq.symm.trans (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 T.val gen q))
-    rw [hAuxBound6, ← SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4] at ha
+    rw [hAevalGen, ← SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4] at ha
     have hy : (fun l => φ (gen l)) = y := funext hφ
     have hq : aeval y q = 0 := by rw [← hy]; exact ha
-    rw [hAuxBound6]
+    rw [hAevalGen]
     exact Subtype.ext ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 T.val gen q).symm.trans (h2 q hq))
   haveI : IsFractionRing T K := IsFractionRing.of_field T K fun z => by
     have hz : z ∈ IntermediateField.adjoin S.E (Set.range ξ) := htop ▸ IntermediateField.mem_top
@@ -208,7 +205,7 @@ theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint
     rw [Algebra.adjoin_range_eq_range_aeval] at ha hb
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, rfl⟩
   refine ⟨IsFractionRing.liftAlgHom (K := K) hinj, RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hξ) ?_⟩
-  convert hQLe8 using 1
+  convert hHasY using 1
   funext l
   exact (IsFractionRing.lift_algebraMap hinj (gen l)).trans (hφ l)
 

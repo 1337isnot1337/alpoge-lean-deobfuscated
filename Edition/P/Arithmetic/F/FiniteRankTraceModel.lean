@@ -123,20 +123,20 @@ theorem finiteRankTrace_axioms_hold : FiniteRankTraceStep := by
     let q : s → (I →₀ k) := fun x => Finsupp.single x.1 1
     have hq : LinearIndependent k q :=
       (Finsupp.linearIndependent_single_one k I).comp _ Subtype.val_injective
-    have homogeneous_eq_span_variable_pow : ∀ f : I →₀ k, f.support ⊆ s → f ∈ Submodule.span k (Set.range q) := by
+    have hSuppSpan : ∀ f : I →₀ k, f.support ⊆ s → f ∈ Submodule.span k (Set.range q) := by
       intro f hf
       rw [← Finsupp.sum_single f, Finsupp.sum_of_support_subset f hf _ (by simp)]
       refine Submodule.sum_mem _ fun x hx => ?_
       rw [← Finsupp.smul_single_one]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨x, hx⟩, rfl⟩)
-    have hExp : ∀ f : I →₀ k, f.support ⊆ s → f = ∑ y : s, f y • q y := by
+    have hSuppSum : ∀ f : I →₀ k, f.support ⊆ s → f = ∑ y : s, f y • q y := by
       intro f hf
       conv_lhs => rw [← Finsupp.sum_single f, Finsupp.sum_of_support_subset f hf _ (by simp)]
       rw [← Finset.sum_coe_sort s]
       refine Finset.sum_congr rfl fun y _ => ?_
       simp [q]
-    obtain ⟨h1, h2⟩ := finiteRank_trace_of_basis_matrix q (fun x y => E (q x) y) E hq (fun f => homogeneous_eq_span_variable_pow _ (hE f))
-      (fun x => hExp _ (hE _))
+    obtain ⟨h1, h2⟩ := finiteRank_trace_of_basis_matrix q (fun x y => E (q x) y) E hq (fun f => hSuppSpan _ (hE f))
+      (fun x => hSuppSum _ (hE _))
     refine ⟨h1, ?_⟩
     rw [h2, ← Finset.sum_coe_sort s]
 

@@ -23,9 +23,9 @@ theorem isIso_ratio_chart_restrict {π : X' ⟶ X} {J : X.IdealSheafData}
     (hι' : ι' ≫ π = Spec.map (CommRingCat.ofHom (Subalgebra.inclusion hAPrime).toRingHom) ≫ ι)
     {W : X'.Opens} (affineOpen2 : IsAffineOpen W) (hW : W ≤ π ⁻¹ᵁ (ι ''ᵁ ⊤))
     (hC : IsRegularDividingGenerator π ι am l W hW) : IsIso (ι' ∣_ W) := by
-  obtain ⟨ρ₀, hBoundAux⟩ := exists_factorization_through_affine_chart hπ hAPrime hIndexJ u hu l hua hgen ha hι' affineOpen2 hW hC
+  obtain ⟨ρ₀, hRho0⟩ := exists_factorization_through_affine_chart hπ hAPrime hIndexJ u hu l hua hgen ha hι' affineOpen2 hW hC
   have hρ : (affineOpen2.isoSpec.hom ≫ ρ₀) ≫ ι' = W.ι := by
-    rw [Category.assoc, hBoundAux, IsAffineOpen.isoSpec_hom_fromSpec]
+    rw [Category.assoc, hRho0, IsAffineOpen.isoSpec_hom_fromSpec]
   have hrange : Set.range (affineOpen2.isoSpec.hom ≫ ρ₀) ⊆ Set.range (ι' ⁻¹ᵁ W).ι := by
     rintro _ ⟨w, rfl⟩
     rw [Scheme.Opens.range_ι]
@@ -66,23 +66,23 @@ theorem exists_ratio_chart_neighborhood {π : X' ⟶ X} {J : X.IdealSheafData}
     change π (ι' q) ∈ ι ''ᵁ ⊤
     rw [← Scheme.Hom.comp_apply, hι', Scheme.Hom.comp_apply]
     exact ⟨_, trivial, rfl⟩
-  obtain ⟨W₀, f, hW0Affine, hWZero, hf, auxiliaryBlockCompatibility⟩ := exists_principal_affine_inside hπ.1 hx
-  have hSpan : Ideal.span {f} =
+  obtain ⟨W₀, f, hW0Le, hWZero, hf, hWAux⟩ := exists_principal_affine_inside hπ.1 hx
+  have hSpanEq : Ideal.span {f} =
       Ideal.span (Set.range fun m => (chartPullbackToSections π ι W₀.1 hWZero).hom (am m)) := by
-    rw [← auxiliaryBlockCompatibility, comap_ideal_eq_map_chart_hom J π ι W₀ hWZero, hIndexJ, Ideal.map_span, ← Set.range_comp]
+    rw [← hWAux, comap_ideal_eq_map_chart_hom J π ι W₀ hWZero, hIndexJ, Ideal.map_span, ← Set.range_comp]
     rfl
-  obtain ⟨v, hWitness⟩ : ∃ v, (chartPullbackToSections π ι W₀.1 hWZero).hom (am l) = v * f := by
+  obtain ⟨v, hFactor⟩ : ∃ v, (chartPullbackToSections π ι W₀.1 hWZero).hom (am l) = v * f := by
     have hmem : (chartPullbackToSections π ι W₀.1 hWZero).hom (am l) ∈ Ideal.span {f} :=
-      hSpan ▸ Ideal.subset_span ⟨l, rfl⟩
+      hSpanEq ▸ Ideal.subset_span ⟨l, rfl⟩
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hmem
     exact ⟨c, hc.symm⟩
   obtain ⟨r, hr⟩ : ∃ r : Fin n → Γ(X', W₀.1),
       ∑ m, r m * (chartPullbackToSections π ι W₀.1 hWZero).hom (am m) = f := by
     have hmem : f ∈ Ideal.span (Set.range fun m => (chartPullbackToSections π ι W₀.1 hWZero).hom (am m)) :=
-      hSpan ▸ Ideal.mem_span_singleton_self f
+      hSpanEq ▸ Ideal.mem_span_singleton_self f
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hmem
     exact ⟨c, hc⟩
-  have hq : q ∈ ι' ⁻¹ᵁ W₀.1 := hW0Affine
+  have hq : q ∈ ι' ⁻¹ᵁ W₀.1 := hW0Le
   have happ := chart_hom_comp_app π ι (Subalgebra.inclusion hAPrime).toRingHom ι' hι' W₀.1 hWZero
   have hβ : ∀ a : A, ι'.app W₀.1 ((chartPullbackToSections π ι W₀.1 hWZero).hom a) =
       (Spec (CommRingCat.of A')).presheaf.map (homOfLE (le_top : ι' ⁻¹ᵁ W₀.1 ≤ ⊤)).op
@@ -121,7 +121,7 @@ theorem exists_ratio_chart_neighborhood {π : X' ⟶ X} {J : X.IdealSheafData}
         (Spec (CommRingCat.of A')).presheaf.map (homOfLE (le_top : ι' ⁻¹ᵁ W₀.1 ≤ ⊤)).op
           ((Scheme.ΓSpecIso (CommRingCat.of A')).inv ⟨u m, hu m⟩)) *
       ι'.app W₀.1 ((chartPullbackToSections π ι W₀.1 hWZero).hom (am l)) := by
-    conv_lhs => rw [hWitness, map_mul, ← hr, map_sum]
+    conv_lhs => rw [hFactor, map_mul, ← hr, map_sum]
     rw [mul_assoc, Finset.sum_mul]
     congr 1
     refine Finset.sum_congr rfl fun m _ => ?_
@@ -129,7 +129,7 @@ theorem exists_ratio_chart_neighborhood {π : X' ⟶ X} {J : X.IdealSheafData}
   have hunit : IsUnit (ι'.app W₀.1 v) :=
     IsUnit.of_mul_eq_one _ (mul_right_cancel₀ hNonzero (key.symm.trans (one_mul _).symm))
   refine ⟨X'.basicOpen v, W₀.2.basicOpen v, (X'.basicOpen_le v).trans hWZero,
-    regular_dividing_generator_basicOpen hIndexJ W₀ hWZero f hf auxiliaryBlockCompatibility l v hWitness, ?_⟩
+    regular_dividing_generator_basicOpen hIndexJ W₀ hWZero f hf hWAux l v hFactor, ?_⟩
   have hmem : q ∈ ι' ⁻¹ᵁ X'.basicOpen v := by
     rw [Scheme.preimage_basicOpen, Scheme.basicOpen_of_isUnit _ hunit]
     exact hq

@@ -11,7 +11,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 theorem zeros_periodic_after_explicit_bound : UniformZeroPeriodicity skolemResiduePeriod explicitSkolemSearchBound := fun N M c u0 hc hu => by
   obtain ⟨h0, h⟩ := skolem_periodicity_of_bounds explicitRecBound cubicDegreeBound explicit_rec_bound_valid cube_bound_valid
     N M c u0 hc hu
-  have h1 := ExplicitConstantsForm2.skolem_bound_le_explicit N M
+  have h1 := ExponentialSums.skolem_bound_le_explicit N M
   unfold zeroSearchCutoff at h1
   have hB : zeroPeriodicityCutoff explicitRecBound cubicDegreeBound N M ≤ explicitSkolemSearchBound N M :=
     (Nat.le_add_right _ _).trans h1

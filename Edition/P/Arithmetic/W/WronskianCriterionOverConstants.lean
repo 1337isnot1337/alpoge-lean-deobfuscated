@@ -72,12 +72,12 @@ theorem exists_constant_relation_of_det_zero : ∀ (n : ℕ) (φ : Fin n → K),
         funext i
         refine Fin.lastCases hl (fun i => ?_) i
         simpa using congr_fun hz i
-      obtain ⟨v, hNz2, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
+      obtain ⟨v, hvNe, hMulVec⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
       have hv' : ∀ j < n + 1, derivativeLinearCombination D φ j v = 0 := fun j hj => by
-        have := congr_fun hWitness ⟨j, hj⟩
+        have := congr_fun hMulVec ⟨j, hj⟩
         rwa [wronskian_mulVec_apply D] at this
       have hlast : v (Fin.last n) ≠ 0 := fun hl =>
-        hNz2 (key v hl fun j hj => hv' j (Nat.lt_succ_of_lt hj))
+        hvNe (key v hl fun j hj => hv' j (Nat.lt_succ_of_lt hj))
       set c : Fin (n + 1) → K := fun i => (v (Fin.last n))⁻¹ * v i with hcEq
       have hc1 : c (Fin.last n) = 1 := inv_mul_cancel₀ hlast
       have hc' : ∀ j < n + 1, derivativeLinearCombination D φ j c = 0 := fun j hj => by
@@ -97,11 +97,11 @@ open WronskianCriterion in
 theorem wronskian_criterion3 : WronskianCriterion := by
   intro K _ _ D n φ
   constructor
-  · intro h hDetAux4
-    obtain ⟨c, hc, hsum, hNonzero⟩ := exists_constant_relation_of_det_zero D n φ hDetAux4
+  · intro h hDet36
+    obtain ⟨c, hc, hsum, hNonzero⟩ := exists_constant_relation_of_det_zero D n φ hDet36
     exact hNonzero (h c hc hsum)
-  · intro hDetAux4 c hc hsum
-    refine Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 (funext fun j => ?_)
+  · intro hDet36 c hc hsum
+    refine Matrix.eq_zero_of_mulVec_eq_zero hDet36 (funext fun j => ?_)
     rw [wronskian_mulVec_apply D]
     exact genericLinearForm_eq_zero_of_relation D φ c hc hsum j
 

@@ -19,7 +19,7 @@ private lemma local_coordinate_divisibility_step (y z : A) (χ : A →ₐ[L] L)
       ∃ u ∈ (aeval (R := L) ![y, z]).range, s * (w - algebraMap L A (χ w)) = (y - algebraMap L A (χ y)) * u := by
   obtain ⟨P, rfl⟩ := hw
   set B := (aeval (R := L) ![y, z]).range with hBDef
-  have hWitness : ∀ i : Fin 2, ![y, z] i ∈ B ∧ ∃ s ∈ B, χ s ≠ 0 ∧ ∃ u ∈ B,
+  have hPairMem : ∀ i : Fin 2, ![y, z] i ∈ B ∧ ∃ s ∈ B, χ s ≠ 0 ∧ ∃ u ∈ B,
       s * (![y, z] i - algebraMap L A (χ (![y, z] i))) = (y - algebraMap L A (χ y)) * u := by
     intro i
     refine ⟨⟨X i, by simp⟩, ?_⟩
@@ -29,18 +29,18 @@ private lemma local_coordinate_divisibility_step (y z : A) (χ : A →ₐ[L] L)
   induction P using MvPolynomial.induction_on with
   | C a => exact ⟨1, B.one_mem, by simp, 0, B.zero_mem, by simp⟩
   | add p q hp hq =>
-    obtain ⟨s1, hs1, hSupport7, u1, hu1, h1⟩ := hp
-    obtain ⟨s2, hSqrtLe4, hSecondBound11, hLeMul3, hu2, h2⟩ := hq
-    refine ⟨s1 * s2, B.mul_mem hs1 hSqrtLe4, by simp [hSupport7, hSecondBound11], s2 * u1 + s1 * hLeMul3,
-      B.add_mem (B.mul_mem hSqrtLe4 hu1) (B.mul_mem hs1 hu2), ?_⟩
+    obtain ⟨s1, hs1, hsProp, u1, hu1, h1⟩ := hp
+    obtain ⟨s2, hs2Mem, hChiS2NeZero, u2, hu2, h2⟩ := hq
+    refine ⟨s1 * s2, B.mul_mem hs1 hs2Mem, by simp [hsProp, hChiS2NeZero], s2 * u1 + s1 * u2,
+      B.add_mem (B.mul_mem hs2Mem hu1) (B.mul_mem hs1 hu2), ?_⟩
     simp only [map_add]
     linear_combination s2 * h1 + s1 * h2
   | mul_X p i hp =>
-    obtain ⟨s1, hs1, hSupport7, u1, hu1, h1⟩ := hp
-    obtain ⟨hBMem, s0, hs0, hsPos, u0, hu0, h0⟩ := hWitness i
-    refine ⟨s1 * s0, B.mul_mem hs1 hs0, by simp [hSupport7, hsPos],
+    obtain ⟨s1, hs1, hsProp, u1, hu1, h1⟩ := hp
+    obtain ⟨hMemB, s0, hs0, hChiS0NeZero, u0, hu0, h0⟩ := hPairMem i
+    refine ⟨s1 * s0, B.mul_mem hs1 hs0, by simp [hsProp, hChiS0NeZero],
       s0 * u1 * ![y, z] i + algebraMap L A (χ (aeval ![y, z] p)) * s1 * u0,
-      B.add_mem (B.mul_mem (B.mul_mem hs0 hu1) hBMem) (B.mul_mem (B.mul_mem (B.algebraMap_mem _) hs1) hu0), ?_⟩
+      B.add_mem (B.mul_mem (B.mul_mem hs0 hu1) hMemB) (B.mul_mem (B.mul_mem (B.algebraMap_mem _) hs1) hu0), ?_⟩
     have hX : (aeval (R := L) ![y, z]).toRingHom (X i) = ![y, z] i := aeval_X (R := L) ![y, z] i
     simp only [map_mul, hX]
     linear_combination s0 * ![y, z] i * h1 + algebraMap L A (χ (aeval ![y, z] p)) * s1 * h0
@@ -59,13 +59,13 @@ private lemma clear_polynomial_denominators2 [IsDomain A] (y z : A) (hy : ∀ t 
     | zero => intro s hs hs' h; exact ⟨s, hs, hs', by simpa using h⟩
     | succ k ih =>
       intro s hs hs' h
-      obtain ⟨s1, hs1, hSupport7, u, hu, h1⟩ := local_coordinate_divisibility_step y z χ hE _ h
+      obtain ⟨s1, hs1, hsProp, u, hu, h1⟩ := local_coordinate_divisibility_step y z χ hE _ h
       have hχ : χ ((y - algebraMap L A (χ y)) ^ (k + 1) * s * x) = 0 := by simp
       rw [hχ, map_zero, sub_zero] at h1
       have h2 : s1 * ((y - algebraMap L A (χ y)) ^ k * s * x) = u := by
         apply mul_left_cancel₀ hπ
         rw [← h1]; ring
-      refine ih (s1 * s) (B.mul_mem hs1 hs) (by simp [hSupport7, hs']) ?_
+      refine ih (s1 * s) (B.mul_mem hs1 hs) (by simp [hsProp, hs']) ?_
       rw [show (y - algebraMap L A (χ y)) ^ k * (s1 * s) * x = s1 * ((y - algebraMap L A (χ y)) ^ k * s * x) by ring,
         h2]
       exact hu
@@ -97,18 +97,18 @@ theorem coordinate_denominator_criterion [IsDomain A] (y z : A) (hy : ∀ t : L,
       fin_cases i <;> simp [h1, h2]
     exact DFunLike.congr_fun this P
   refine ⟨fun χ' h1 h2 => AlgHom.ext fun x => ?_, ?_⟩
-  · obtain ⟨σ, hσ, hσ', hSigmaEq2⟩ := clear_polynomial_denominators2 y z hy hyTrans χ hE x
+  · obtain ⟨σ, hσ, hσ', hDenom16⟩ := clear_polynomial_denominators2 y z hy hyTrans χ hE x
     have e1 := hB χ' h1 h2 σ hσ
-    have e2 := hB χ' h1 h2 _ hSigmaEq2
+    have e2 := hB χ' h1 h2 _ hDenom16
     rw [map_mul, map_mul, e1] at e2
     exact mul_left_cancel₀ hσ' e2
   · intro x hx
     have hx0 : χ x = 0 := hx
-    obtain ⟨σ, hσ, hσ', hSigmaEq2⟩ := clear_polynomial_denominators2 y z hy hyTrans χ hE x
-    obtain ⟨s1, hs1, hSupport7, u, hu, h1⟩ := local_coordinate_divisibility_step y z χ hE _ hSigmaEq2
+    obtain ⟨σ, hσ, hσ', hDenom16⟩ := clear_polynomial_denominators2 y z hy hyTrans χ hE x
+    obtain ⟨s1, hs1, hsProp, u, hu, h1⟩ := local_coordinate_divisibility_step y z χ hE _ hDenom16
     have hχ : χ (σ * x) = 0 := by simp [hx0]
     rw [hχ, map_zero, sub_zero] at h1
-    have hc : χ (s1 * σ) ≠ 0 := by simp [hSupport7, hσ']
+    have hc : χ (s1 * σ) ≠ 0 := by simp [hsProp, hσ']
     have hmem : s1 * σ - algebraMap L A (χ (s1 * σ)) ∈ RingHom.ker χ := by
       show χ (s1 * σ - algebraMap L A (χ (s1 * σ))) = 0
       simp

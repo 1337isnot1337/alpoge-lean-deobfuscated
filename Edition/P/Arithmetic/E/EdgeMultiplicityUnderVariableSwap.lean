@@ -136,8 +136,8 @@ theorem sum_monomials_ne_zero_of_inj_on {ι : Type*} {s : Finset ι} (e : ι →
   have hcoeff := congrArg (fun p : ℝ[X] => p.coeff (e i₀)) h
   simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single i₀ (fun b hb hb₀ => by
-      have hNonzero : e b ≠ e i₀ := fun h' => hb₀ (he hb hi₀ h')
-      simp [hNonzero]) (fun h' => absurd hi₀ h')] at hcoeff
+      have hImagesNe : e b ≠ e i₀ := fun h' => hb₀ (he hb hi₀ h')
+      simp [hImagesNe]) (fun h' => absurd hi₀ h')] at hcoeff
   simpa using hcoeff
 
 theorem map_rat_sum_monomials {ι : Type*} (s : Finset ι) (e : ι → ℕ) (g : ι → ℚ) :
@@ -153,61 +153,61 @@ theorem swap_exponent_one (m : Fin 2 →₀ ℕ) :
     Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m 1 = m 0 := by
   simp
 
-theorem weight_swap_reciprocal {lam : ℚ} (hLamBound : lam ≠ 0) (m : Fin 2 →₀ ℕ) :
+theorem weight_swap_reciprocal {lam : ℚ} (hLamNe4 : lam ≠ 0) (m : Fin 2 →₀ ℕ) :
     wt (1 / lam) (Finsupp.mapDomain (Equiv.swap (0 : Fin 2) 1) m) = wt lam m / lam := by
   simp only [wt, swap_exponent_zero, swap_exponent_one]
   field_simp
   ring
 
-theorem eq_of_weight_eq_and_coord_eq {lam : ℚ} (hLamBound : lam ≠ 0) {m m' : Fin 2 →₀ ℕ} (h : wt lam m = wt lam m')
-    (hPair2 : m 0 = m' 0 ∨ m 1 = m' 1) : m = m' := by
+theorem eq_of_weight_eq_and_coord_eq {lam : ℚ} (hLamNe4 : lam ≠ 0) {m m' : Fin 2 →₀ ℕ} (h : wt lam m = wt lam m')
+    (hCoordEq36 : m 0 = m' 0 ∨ m 1 = m' 1) : m = m' := by
   simp only [wt] at h
   have key : m 0 = m' 0 ∧ m 1 = m' 1 := by
-    rcases hPair2 with h0 | h1
+    rcases hCoordEq36 with h0 | h1
     · refine ⟨h0, ?_⟩
       rw [h0] at h
       exact_mod_cast add_left_cancel h
     · refine ⟨?_, h1⟩
       rw [h1] at h
-      exact_mod_cast mul_right_cancel₀ hLamBound (add_right_cancel h)
+      exact_mod_cast mul_right_cancel₀ hLamNe4 (add_right_cancel h)
   ext i
   fin_cases i
   · exact key.1
   · exact key.2
 
-theorem top_weight_swap {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) (hLamBound : 0 < lam) :
+theorem top_weight_swap {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) (hLamNe4 : 0 < lam) :
     IsMaxWeight (rename (Equiv.swap 0 1) f) (1 / lam) (μ / lam) := by
-  obtain ⟨hle, m, hm, hmAux⟩ := h
+  obtain ⟨hle, m, hm, hWitnessSpec⟩ := h
   rw [IsMaxWeight, support_rename_of_injective (Equiv.injective _)]
   refine ⟨fun m' hm' => ?_, Finsupp.mapDomain (Equiv.swap 0 1) m, Finset.mem_image_of_mem _ hm,
-    by rw [weight_swap_reciprocal hLamBound.ne', hmAux]⟩
+    by rw [weight_swap_reciprocal hLamNe4.ne', hWitnessSpec]⟩
   obtain ⟨m, hm, rfl⟩ := Finset.mem_image.1 hm'
-  rw [weight_swap_reciprocal hLamBound.ne']
-  exact div_le_div_of_nonneg_right (hle m hm) hLamBound.le
+  rw [weight_swap_reciprocal hLamNe4.ne']
+  exact div_le_div_of_nonneg_right (hle m hm) hLamNe4.le
 
-theorem edge_swap_eq_sum (f : BinaryPolynomial2) {lam : ℚ} (hLamBound : lam ≠ 0) (μ : ℚ) :
+theorem edge_swap_eq_sum (f : BinaryPolynomial2) {lam : ℚ} (hLamNe4 : lam ≠ 0) (μ : ℚ) :
     edgePolynomial (rename (Equiv.swap 0 1) f) (1 / lam) (μ / lam) =
       ∑ m ∈ f.support.filter (fun m => wt lam m = μ), Polynomial.monomial (m 1) (f.coeff m) := by
   unfold edgePolynomial
   rw [support_rename_of_injective (Equiv.injective _), Finset.filter_image,
     Finset.sum_image fun m _ m' _ h => Finsupp.mapDomain_injective (Equiv.injective _) h]
   refine Finset.sum_congr (Finset.filter_congr fun m _ => ?_) fun m _ => ?_
-  · rw [weight_swap_reciprocal hLamBound, div_left_inj' hLamBound]
+  · rw [weight_swap_reciprocal hLamNe4, div_left_inj' hLamNe4]
   · rw [coeff_rename_mapDomain _ (Equiv.injective _), swap_exponent_zero]
 
 end SwapEdgeMultiplicity
 
 open SwapEdgeMultiplicity in
 theorem swap_preserves_edge_multiplicity : SwapPreservesSlice := by
-  intro f lam μ a htop hLamBound ha
-  have hLamNonneg : lam ≠ 0 := hLamBound.ne'
-  refine ⟨top_weight_swap htop hLamBound, ?_⟩
+  intro f lam μ a htop hLamNe4 ha
+  have hLamNeZero : lam ≠ 0 := hLamNe4.ne'
+  refine ⟨top_weight_swap htop hLamNe4, ?_⟩
   set S := f.support.filter (fun m => wt lam m = μ)
   have hF : (edgePolynomial f lam μ).map (algebraMap ℚ ℝ) =
       ∑ m ∈ S, Polynomial.monomial (m 0) ((f.coeff m : ℝ)) := map_rat_sum_monomials _ _ _
   have hG : (edgePolynomial (rename (Equiv.swap 0 1) f) (1 / lam) (μ / lam)).map (algebraMap ℚ ℝ) =
       ∑ m ∈ S, Polynomial.monomial (m 1) ((f.coeff m : ℝ)) := by
-    rw [edge_swap_eq_sum f hLamNonneg]
+    rw [edge_swap_eq_sum f hLamNeZero]
     exact map_rat_sum_monomials _ _ _
   have hw : ∀ m ∈ S, (m 1 : ℝ) = μ - m 0 * lam := by
     intro m hm
@@ -215,27 +215,27 @@ theorem swap_preserves_edge_multiplicity : SwapPreservesSlice := by
     simp only [wt, Rat.cast_add, Rat.cast_mul, Rat.cast_natCast] at h1
     linarith
   obtain ⟨m₀, hm₀, hMZeroTop⟩ := htop.2
-  have hMZeroMem : m₀ ∈ S := Finset.mem_filter.2 ⟨hm₀, hMZeroTop⟩
+  have hMZeroMemS : m₀ ∈ S := Finset.mem_filter.2 ⟨hm₀, hMZeroTop⟩
   have hc₀ : (f.coeff m₀ : ℝ) ≠ 0 := by exact_mod_cast (MvPolynomial.mem_support_iff.1 hm₀)
   have hinj : ∀ i : Fin 2, (i = 0 ∨ i = 1) → Set.InjOn (fun m : Fin 2 →₀ ℕ => m i) S := by
     intro i hi m hm m' hm' hmm
-    refine eq_of_weight_eq_and_coord_eq hLamNonneg
+    refine eq_of_weight_eq_and_coord_eq hLamNeZero
       (((Finset.mem_filter.1 hm).2).trans ((Finset.mem_filter.1 hm').2).symm) ?_
     rcases hi with rfl | rfl
     · exact Or.inl hmm
     · exact Or.inr hmm
   have hF0 := sum_monomials_ne_zero_of_inj_on (fun m : Fin 2 →₀ ℕ => m 0) (fun m => (f.coeff m : ℝ))
-    (hinj 0 (Or.inl rfl)) hMZeroMem hc₀
-  have hGNonneg := sum_monomials_ne_zero_of_inj_on (fun m : Fin 2 →₀ ℕ => m 1) (fun m => (f.coeff m : ℝ))
-    (hinj 1 (Or.inr rfl)) hMZeroMem hc₀
+    (hinj 0 (Or.inl rfl)) hMZeroMemS hc₀
+  have hSecondExponentSum := sum_monomials_ne_zero_of_inj_on (fun m : Fin 2 →₀ ℕ => m 1) (fun m => (f.coeff m : ℝ))
+    (hinj 1 (Or.inr rfl)) hMZeroMemS hc₀
   have hb : 0 < a ^ (-(1 / lam : ℝ)) := Real.rpow_pos_of_pos ha _
-  have hEq5 : ∀ k, k ≤ (∑ m ∈ S, Polynomial.monomial (m 0) ((f.coeff m : ℝ))).rootMultiplicity a ↔
+  have hFirstMultiplicityIff : ∀ k, k ≤ (∑ m ∈ S, Polynomial.monomial (m 0) ((f.coeff m : ℝ))).rootMultiplicity a ↔
       VanishingMoments S (fun m => (f.coeff m : ℝ)) (fun m => (m 0 : ℝ)) (fun m => a ^ m 0) k :=
     multiplicity_iff_vanishing_moments S (fun m => m 0) _ ha.ne' hF0
-  have hGrowth5 : ∀ k, k ≤ (∑ m ∈ S, Polynomial.monomial (m 1) ((f.coeff m : ℝ))).rootMultiplicity
+  have hSecondMultiplicityIff : ∀ k, k ≤ (∑ m ∈ S, Polynomial.monomial (m 1) ((f.coeff m : ℝ))).rootMultiplicity
       (a ^ (-(1 / lam : ℝ))) ↔ VanishingMoments S (fun m => (f.coeff m : ℝ)) (fun m => (m 1 : ℝ))
         (fun m => (a ^ (-(1 / lam : ℝ))) ^ m 1) k :=
-    multiplicity_iff_vanishing_moments S (fun m => m 1) _ hb.ne' hGNonneg
+    multiplicity_iff_vanishing_moments S (fun m => m 1) _ hb.ne' hSecondExponentSum
   have hx : ∀ m ∈ S, (a ^ (-(1 / lam : ℝ))) ^ m 1 = a ^ (-((μ : ℝ) / lam)) * a ^ m 0 := by
     intro m hm
     rw [← Real.rpow_mul_natCast ha.le, ← Real.rpow_natCast a (m 0), ← Real.rpow_add ha, hw m hm]
@@ -248,7 +248,7 @@ theorem swap_preserves_edge_multiplicity : SwapPreservesSlice := by
       (a ^ (-(1 / lam : ℝ))) ↔
       k ≤ (∑ m ∈ S, Polynomial.monomial (m 0) ((f.coeff m : ℝ))).rootMultiplicity a := by
     intro k
-    rw [hGrowth5, hEq5, vanishing_moments_congr he hx, vanishing_moments_scale_iff hK]
+    rw [hSecondMultiplicityIff, hFirstMultiplicityIff, vanishing_moments_congr he hx, vanishing_moments_scale_iff hK]
     constructor
     · intro h
       refine (vanishing_moments_congr (fun m _ => ?_) (fun _ _ => rfl)).1

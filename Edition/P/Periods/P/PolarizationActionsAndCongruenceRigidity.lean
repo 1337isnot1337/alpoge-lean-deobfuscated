@@ -363,7 +363,7 @@ theorem IsPolarizationForm.aut_eq_one_of_congruent_mod_sixteen (h : IsPolarizati
 theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : InvariantPolarizationBound := by
   obtain ⟨H, hH, h⟩ := h
   refine ⟨fun t => H (t + (16 ^ t) ^ t * 16), by
-    fun_prop, fun κ G _ _ _ j ρ χ E t hκ dual right_base_of_compatible_forms ⟨conj, keep⟩ lin => ?_⟩
+    fun_prop, fun κ G _ _ _ j ρ χ E t hκ dual hDualAux ⟨conj, keep⟩ lin => ?_⟩
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   choose F alt pos conj using conj
   have hF s := similitude_iff_twisted_form_action.1 (conj s)
@@ -386,7 +386,7 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
   have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := ProfiniteIntegers2.map_intCast_injective (by
     rw [hF, hF, twisted_form_action_mul, ← similitude_iff_twisted_form_action.1 (keep u (ker hu).1 (ker hu).2)])
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    (right_base_of_compatible_forms.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
+    (hDualAux.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
       (fun a b e => by
         simpa only [mul_one, ← fix 1 hu, one_mul] using adjoint u 1 1 a b e) fun a => by
         have := congrArg π.mapMatrix (hα u a)
@@ -403,7 +403,7 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
       exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_left (Nat.pow_le_pow_right (by
         decide) hκ) _).trans
         (Nat.pow_le_pow_right (by positivity) hκ))))) (dual.of_dvd3 d)
-    (by rintro ⟨s⟩; exact (right_base_of_compatible_forms.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by
+    (by rintro ⟨s⟩; exact (hDualAux.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by
       rintro ⟨s⟩; exact trace s)
     (by rintro ⟨γ⟩ ⟨s⟩ ⟨u⟩; exact adjoint γ s u)
   refine ⟨_, k, fun γ => similitude_iff_twisted_form_action.2 ?_⟩

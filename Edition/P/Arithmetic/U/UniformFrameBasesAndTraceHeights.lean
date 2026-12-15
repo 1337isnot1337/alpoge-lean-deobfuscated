@@ -37,14 +37,14 @@ theorem FrameSystem.exists_uniform_reduced_lattice_bases (m d : ℕ) : ∃ c : �
   obtain ⟨cf, hcf⟩ := exists_integral_basis_pair_of_bounds
   obtain ⟨c, hc⟩ : ∃ c, c = cf m d := ⟨_, rfl⟩
   refine ⟨c, ?_⟩
-  intro Φ _ n D B k Ω F K _ _ _ _ J S E b C₀ hB hd hdisc hMemAll hli hSpan hStepError
+  intro Φ _ n D B k Ω F K _ _ _ _ J S E b C₀ hB hd hdisc hSpanAux hli hSpanE hAux
   classical
   have hL : ∀ o, 1 ≤ max 1 (J o) := fun o => le_max_left _ _
-  obtain ⟨C₁, hFirstConstantNonneg, hC₁⟩ := finite_bddAbove (F := F) (H := J)
+  obtain ⟨C₁, hCOnePos, hC₁⟩ := finite_bddAbove (F := F) (H := J)
     (α := {t : Φ × (Fin m → Fin (n + 1)) × Fin (n * D + 1) // ∑ a, (t.2.1 a : ℕ) ≤ n})
-    fun t => ⟨_, hStepError t.1.1 (fun a => t.1.2.1 a) t.2 t.1.2.2⟩
-  have hMul3 : ∀ o a, b o a ∈ E o := fun o a => hSpan o ▸ Submodule.subset_span ⟨a, rfl⟩
-  have hGeneric : ∀ o c₀ (γ : Fin m → ℕ), ∑ a, γ a ≤ n → ∀ i,
+    fun t => ⟨_, hAux t.1.1 (fun a => t.1.2.1 a) t.2 t.1.2.2⟩
+  have hbMem : ∀ o a, b o a ∈ E o := fun o a => hSpanE o ▸ Submodule.subset_span ⟨a, rfl⟩
+  have hBoundAll : ∀ o c₀ (γ : Fin m → ℕ), ∑ a, γ a ≤ n → ∀ i,
       ht ((((S o).frame c₀).tracePoly (∏ a, ((S o).frame c₀).triv k (b o a) ^ γ a)).coeff i) ≤
         C₁ * max 1 (J o) := by
     intro o c₀ γ hγ i
@@ -53,11 +53,11 @@ theorem FrameSystem.exists_uniform_reduced_lattice_bases (m d : ℕ) : ∃ c : �
         ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ a)).trans hγ)
       exact hC₁ ⟨(c₀, fun a => ⟨γ a, hγ' a⟩, ⟨i, Nat.lt_succ_of_le hi⟩), hγ⟩ o
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt, ht_zero]
-      · exact mul_nonneg hFirstConstantNonneg (zero_le_one.trans (hL o))
-      · have h1 := (Frame.degree_bound_prod_pow (fun a => (hMemAll o).isBounded c₀ _ (hMul3 o a)) γ).tracePoly_natDegree_le
+      · exact mul_nonneg hCOnePos (zero_le_one.trans (hL o))
+      · have h1 := (Frame.degree_bound_prod_pow (fun a => (hSpanAux o).isBounded c₀ _ (hbMem o a)) γ).tracePoly_natDegree_le
         have h2 : (∑ a, γ a) * D ≤ n * D := Nat.mul_le_mul_right D hγ
         omega
-  obtain ⟨C, hCNonneg, hCs⟩ := FrameSystem.exists_basis_control_of_trace_height Φ m n D B d hB
+  obtain ⟨C, hCPos, hCs⟩ := FrameSystem.exists_basis_control_of_trace_height Φ m n D B d hB
   have key : ∀ o, ∃ (f : Fin m → K o) (lam : Fin m → ℝ) (P P' : Matrix (Fin m) (Fin m) (F o)),
       IsReducedBasis (E o) ((S o).levelLattice (E o) k) ((S o).norm B k) (c * ((discr (F o)).natAbs : ℝ) ^ c) f lam ∧
       (∀ a, f a = ∑ i, P a i • b o i) ∧ P' * P = 1 ∧
@@ -65,34 +65,34 @@ theorem FrameSystem.exists_uniform_reduced_lattice_bases (m d : ℕ) : ∃ c : �
       (∀ a i, ht (P' a i) ≤ (5 * (C * (C₁ + 1)) + 3 * (Real.log c + c * C₀)) * max 1 (J o)) ∧
       ∀ a, 0 < lam a ∧ |Real.log (lam a)| ≤ (2 * (C * (C₁ + 1)) + 2 * (Real.log c + c * C₀)) * max 1 (J o) := by
     intro o
-    obtain ⟨M, hM, hSwap⟩ := hCs (F o) (K o) (S o) (E o) k (b o) (C₁ * max 1 (J o)) (hd o)
-      (mul_nonneg hFirstConstantNonneg (zero_le_one.trans (hL o))) (hMemAll o) (hli o) (hSpan o) (hGeneric o)
-    obtain ⟨f, lam, hf⟩ := hcf (F o) (K o) m M (E o) _ _ (b o) hSwap (fun v s t => FrameSystem.norm_add_le4 s t)
+    obtain ⟨M, hM, hOneLeM⟩ := hCs (F o) (K o) (S o) (E o) k (b o) (C₁ * max 1 (J o)) (hd o)
+      (mul_nonneg hCOnePos (zero_le_one.trans (hL o))) (hSpanAux o) (hli o) (hSpanE o) (hBoundAll o)
+    obtain ⟨f, lam, hf⟩ := hcf (F o) (K o) m M (E o) _ _ (b o) hOneLeM (fun v s t => FrameSystem.norm_add_le4 s t)
       (fun v a s => FrameSystem.norm_smul2 a s)
     rw [hd o, ← hc] at hf
-    obtain ⟨P, P', hP, hPP', hPSpec, hPPrimeSpec3⟩ := hSwap.exists_bounded_change_of_basis hf
-    obtain ⟨N₀, hN₀, hIndexBound13, -⟩ := hf.index
-    have hQLower : (1 : ℝ) ≤ c * ((discr (F o)).natAbs : ℝ) ^ c := le_trans (by exact_mod_cast hN₀) hIndexBound13
+    obtain ⟨P, P', hP, hPP', hPBound, hPPrimeBound⟩ := hOneLeM.exists_bounded_change_of_basis hf
+    obtain ⟨N₀, hN₀, hNLeDiscPow, -⟩ := hf.index
+    have hOneLeDiscPow : (1 : ℝ) ≤ c * ((discr (F o)).natAbs : ℝ) ^ c := le_trans (by exact_mod_cast hN₀) hNLeDiscPow
     have hc0 : c ≠ 0 := by
       rintro h
-      rw [h] at hQLower
-      norm_num at hQLower
-    have hDiscrNeZero : ((discr (F o)).natAbs : ℝ) ≠ 0 := by
+      rw [h] at hOneLeDiscPow
+      norm_num at hOneLeDiscPow
+    have hDiscNeZero : ((discr (F o)).natAbs : ℝ) ≠ 0 := by
       exact_mod_cast Int.natAbs_ne_zero.mpr (discr_ne_zero (F o))
-    have hLogQ2 : Real.log (c * ((discr (F o)).natAbs : ℝ) ^ c) ≤ (Real.log c + c * C₀) * max 1 (J o) := by
-      rw [Real.log_mul (by exact_mod_cast hc0) (pow_ne_zero _ hDiscrNeZero), Real.log_pow]
+    have hLogDiscBound : Real.log (c * ((discr (F o)).natAbs : ℝ) ^ c) ≤ (Real.log c + c * C₀) * max 1 (J o) := by
+      rw [Real.log_mul (by exact_mod_cast hc0) (pow_ne_zero _ hDiscNeZero), Real.log_pow]
       have h1 := le_mul_of_one_le_right (Real.log_natCast_nonneg c) (hL o)
       have h2 := mul_le_mul_of_nonneg_left (hdisc o) (Nat.cast_nonneg c : (0 : ℝ) ≤ c)
       linarith
-    have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hSwap.pos
-    have hLogM2 : Real.log M ≤ C * (C₁ + 1) * max 1 (J o) :=
-      hM.trans (by nlinarith [mul_le_mul_of_nonneg_left (hL o) hCNonneg])
-    have hQNonneg := Real.log_nonneg hQLower
-    have hMBound := Real.log_nonneg hM1
-    refine ⟨f, lam, P, P', hf, hP, hPP', fun a i => (hPSpec a i).trans (by linarith),
-      fun a i => (hPPrimeSpec3 a i).trans (by linarith), fun a => ?_⟩
-    have hlo := hSwap.inv_sq_le_minimum hf a
-    have hhi := hSwap.lam_le_sq_mul_sq hf a
+    have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hOneLeM.pos
+    have hLogMBound : Real.log M ≤ C * (C₁ + 1) * max 1 (J o) :=
+      hM.trans (by nlinarith [mul_le_mul_of_nonneg_left (hL o) hCPos])
+    have hLogDiscNonneg := Real.log_nonneg hOneLeDiscPow
+    have hLogMNonneg := Real.log_nonneg hM1
+    refine ⟨f, lam, P, P', hf, hP, hPP', fun a i => (hPBound a i).trans (by linarith),
+      fun a i => (hPPrimeBound a i).trans (by linarith), fun a => ?_⟩
+    have hlo := hOneLeM.inv_sq_le_minimum hf a
+    have hhi := hOneLeM.lam_le_sq_mul_sq hf a
     have hpos : 0 < lam a := lt_of_lt_of_le (by positivity) hlo
     refine ⟨hpos, abs_le.mpr ⟨?_, ?_⟩⟩
     · have := Real.log_le_log (by positivity) hlo
@@ -103,10 +103,10 @@ theorem FrameSystem.exists_uniform_reduced_lattice_bases (m d : ℕ) : ∃ c : �
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at this
       push_cast at this
       linarith
-  choose f lam P P' hf hfP hPP' hPSpec hPPrimeSpec3 hLamBound using key
-  refine ⟨f, lam, Matrix.of fun a i => ⟨fun o => P o a i, mem_subsystem_iff.mpr ⟨_, fun o => hPSpec o a i⟩⟩,
-    Matrix.of fun a i => ⟨fun o => P' o a i, mem_subsystem_iff.mpr ⟨_, fun o => hPPrimeSpec3 o a i⟩⟩, _, ?_,
-    fun o => ⟨hf o, hfP o, hLamBound o⟩⟩
+  choose f lam P P' hf hfP hPP' hPBound hPPrimeBound hWeightPos11 using key
+  refine ⟨f, lam, Matrix.of fun a i => ⟨fun o => P o a i, mem_subsystem_iff.mpr ⟨_, fun o => hPBound o a i⟩⟩,
+    Matrix.of fun a i => ⟨fun o => P' o a i, mem_subsystem_iff.mpr ⟨_, fun o => hPPrimeBound o a i⟩⟩, _, ?_,
+    fun o => ⟨hf o, hfP o, hWeightPos11 o⟩⟩
   ext a i o
   have h := congrFun (congrFun (hPP' o) a) i
   rw [Matrix.mul_apply] at h

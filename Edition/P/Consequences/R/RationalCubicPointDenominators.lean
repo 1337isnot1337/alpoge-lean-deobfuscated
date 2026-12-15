@@ -49,14 +49,14 @@ public theorem rational_cubic_point_denominators : DenominatorIsSquare := by
     rw [← Nat.pow_dvd_pow_iff two_ne_zero, he]
     exact pow_dvd_pow _ (by norm_num)
   obtain ⟨f, hf⟩ := hdvd
-  have hDeg4 : x.den = f ^ 2 := by
+  have hxDen : x.den = f ^ 2 := by
     rw [hf] at he
     have h2 : x.den ^ 2 * f ^ 2 = x.den ^ 2 * x.den := by rw [← mul_pow, he]; ring
     exact (Nat.eq_of_mul_eq_mul_left (by positivity) h2).symm
-  refine ⟨f, hDeg4, y.num, ?_⟩
-  have hyEq2 : y.den = f ^ 3 := by rw [hf, hDeg4]; ring
+  refine ⟨f, hxDen, y.num, ?_⟩
+  have hyDen : y.den = f ^ 3 := by rw [hf, hxDen]; ring
   have hy : (y.num : ℚ) = y * y.den := (Rat.mul_den_eq_num y).symm
-  rw [hy, hyEq2]
+  rw [hy, hyDen]
   push_cast
   ring
 

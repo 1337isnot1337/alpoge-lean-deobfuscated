@@ -15,7 +15,7 @@ theorem exists_nonsingular_matrix_rows_mem {κ : Type} [Fintype κ] [DecidableEq
     ∃ A : Matrix κ κ ℤ, A.det ≠ 0 ∧ ∀ (χ : κ → ℤ) (i : κ), χ i ≠ 0 → A i ∈ V (∑ l, χ l • A l) := by
   obtain ⟨c, c1⟩ : ∃ c : (κ → ℤ) →ₗ[ℤ] κ → ℚ, ∀ x i, c x i = x i := ⟨(Algebra.linearMap ℤ ℚ).compLeft κ, fun _ _ => rfl⟩
   have ci : Function.Injective c := fun x y h => funext fun i => Int.cast_injective (α := ℚ) (by rw [← c1, ← c1, h])
-  have combinedGeneratorSystem (S : Set (κ → ℤ)) (h : S.Nonempty) : ∃ y ∈ S, ∀ x ∈ S, y ∈ V x := by
+  have hMinExists (S : Set (κ → ℤ)) (h : S.Nonempty) : ∃ y ∈ S, ∀ x ∈ S, y ∈ V x := by
     obtain ⟨y, m, k⟩ := exists_minimalFor_of_wellFoundedLT (· ∈ S) (fun y => Submodule.span ℚ (c '' V y)) h
     refine ⟨y, m, fun x p => (tot y x).elim id fun q => ?_⟩
     obtain ⟨t, e⟩ := multiple_mem_span_of_mem_localization_span (nonZeroDivisors ℤ) ℚ _ _
@@ -29,7 +29,7 @@ theorem exists_nonsingular_matrix_rows_mem {κ : Type} [Fintype κ] [DecidableEq
     | zero => exact ⟨0, linearIndependent_empty_type, fun i => i.elim0⟩
     | succ m ih =>
       obtain ⟨a, p, q⟩ := ih (by omega)
-      obtain ⟨y, r, s⟩ := combinedGeneratorSystem {x | c x ∉ Submodule.span ℚ (Set.range (c ∘ a))} (by_contra fun n => by
+      obtain ⟨y, r, s⟩ := hMinExists {x | c x ∉ Submodule.span ℚ (Set.range (c ∘ a))} (by_contra fun n => by
         have := finrank_le_of_span_eq_top (top_unique ((Pi.basisFun ℚ κ).span_eq.ge.trans (Submodule.span_le.2 (Set.range_subset_iff.2
           fun i => by_contra fun k => n ⟨Pi.single i 1, by
             rwa [Set.mem_setOf_eq, show c (Pi.single i 1) = Pi.basisFun ℚ κ i from funext fun j => by simp [c1, Pi.single_apply]]⟩))))

@@ -44,7 +44,7 @@ structure ImportedModel (lead : S.B → S.σ) : Type 1 where
   hLeads : ∀ b, P.x b = 1 ∨ ∃ l, P.x b = X l
   coord : ∀ l, X l = 0 ∨ ∃ b, P.x b = X l
   free : Fin P.n ≃ S.GridBoundary lead
-  dual : ∀ j s, P.shiftDerivation j (X (.inl s)) = if (free j).1 = s then 1 else 0
+  dual : ∀ j s, P.derivBasis2 j (X (.inl s)) = if (free j).1 = s then 1 else 0
 
 def ImportedModel.gen {S : System} {lead : S.B → S.σ} (M : S.ImportedModel lead) (l : S.σ ⊕ S.ν) :
     Algebra.adjoin ℚ (Set.range M.X) :=

@@ -57,26 +57,26 @@ theorem radical_bound_of_pole_orders : PoleRadicalFromHeightFormulas := by
   intro hS F _ _ p j hp hj
   classical
   rw [logDenominatorRadical, ht]
-  obtain ⟨hfEq, -, hCoeffSucc⟩ := hS F j
+  obtain ⟨hpRoot, -, hpPow⟩ := hS F j
   have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
-  obtain ⟨hfp, hProdBound, -⟩ := hS F (p : F)
+  obtain ⟨hfp, hpVal, -⟩ := hS F (p : F)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hp' : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hq : 0 < (p : ℝ) ^ 2 - 1 := by nlinarith
   set N : HeightOneSpectrum (𝓞 F) → ℝ := fun v => log (Ideal.absNorm v.asIdeal)
   have hNNonneg : ∀ v, 0 ≤ N v := fun v => Real.log_natCast_nonneg _
-  set s := (hfEq.union hfp).toFinset
+  set s := (hpRoot.union hfp).toFinset
   have hsj : ∀ v, v ∉ s → projectiveVanishingOrder v j = 0 := fun v hWitness => by
     by_contra h; exact hWitness (by simp [s, h])
-  have homogeneous_eq_span_variable_pow : ∀ v, v ∉ s → projectiveVanishingOrder v (p : F) = 0 := fun v hWitness => by
+  have hVanishOff : ∀ v, v ∉ s → projectiveVanishingOrder v (p : F) = 0 := fun v hWitness => by
     by_contra h; exact hWitness (by simp [s, h])
-  have hUpperEstimate : (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : 1 < v.valuation F j), N v) =
+  have hSumValGt : (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : 1 < v.valuation F j), N v) =
       ∑ v ∈ s, if projectiveVanishingOrder v j < 0 then N v else 0 := by
     simp_rw [finsum_eq_if, one_lt_valuation_iff_vanishing_order_neg2]
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     by_contra h
     simp [hsj v h] at hWitness
-  have hHeightBound4 : (∑ᶠ v : HeightOneSpectrum (𝓞 F), max (-(projectiveVanishingOrder v j : ℝ)) 0 * N v) =
+  have hSumMax : (∑ᶠ v : HeightOneSpectrum (𝓞 F), max (-(projectiveVanishingOrder v j : ℝ)) 0 * N v) =
       ∑ v ∈ s, max (-(projectiveVanishingOrder v j : ℝ)) 0 * N v := by
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     by_contra h
@@ -85,18 +85,18 @@ theorem radical_bound_of_pole_orders : PoleRadicalFromHeightFormulas := by
       ∑ v ∈ s, (projectiveVanishingOrder v (p : F) : ℝ) * N v := by
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     by_contra h
-    simp [homogeneous_eq_span_variable_pow v h] at hWitness
-  have hLogP3 : ∑ v ∈ s, (projectiveVanishingOrder v (p : F) : ℝ) * N v = finrank ℚ F * log p := by
-    rw [← hprime, hProdBound hp0]
+    simp [hVanishOff v h] at hWitness
+  have hSumValP : ∑ v ∈ s, (projectiveVanishingOrder v (p : F) : ℝ) * N v = finrank ℚ F * log p := by
+    rw [← hprime, hpVal hp0]
     simp [Embeddings.card]
-  have hSup4 : 0 ≤ ∑ σ : F →+* ℂ, log (max 1 ‖σ j‖) :=
+  have hLogSumNonneg : 0 ≤ ∑ σ : F →+* ℂ, log (max 1 ‖σ j‖) :=
     Finset.sum_nonneg fun σ _ => Real.log_nonneg (le_max_left _ _)
   have hlt : ∑ v ∈ s, max (-(projectiveVanishingOrder v j : ℝ)) 0 * N v ≤ Height.logHeight₁ j := by
-    rw [hCoeffSucc, ← hHeightBound4]
+    rw [hpPow, ← hSumMax]
     linarith
   have hsum : (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : 1 < v.valuation F j), N v) ≤
       Height.logHeight₁ j / p + 12 * (finrank ℚ F * log p) / ((p : ℝ) ^ 2 - 1) := by
-    rw [hUpperEstimate, ← hLogP3]
+    rw [hSumValGt, ← hSumValP]
     calc (∑ v ∈ s, if projectiveVanishingOrder v j < 0 then N v else 0)
         ≤ ∑ v ∈ s, (max (-(projectiveVanishingOrder v j : ℝ)) 0 / p +
             12 * (projectiveVanishingOrder v (p : F) : ℝ) / ((p : ℝ) ^ 2 - 1)) * N v := by
@@ -110,7 +110,7 @@ theorem radical_bound_of_pole_orders : PoleRadicalFromHeightFormulas := by
           refine Finset.sum_congr rfl fun v _ => ?_
           ring
       _ ≤ _ := by gcongr
-  have hlog : 12 * log p / ((p : ℝ) ^ 2 - 1) ≤ 12 := by
+  have hLogRatioLe : 12 * log p / ((p : ℝ) ^ 2 - 1) ≤ 12 := by
     rw [div_le_iff₀ hq]
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < p)
     nlinarith

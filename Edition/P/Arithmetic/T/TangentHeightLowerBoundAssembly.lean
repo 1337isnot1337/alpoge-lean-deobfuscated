@@ -28,8 +28,8 @@ def NonzeroTangentEvaluationDeterminant : Prop :=
     ∃ (N₀ D : ℕ) (τ : Fin D → Fin n → ℤ), 0 < D ∧ IsUnisolvent F τ (N₀ + (2 * N₀ + 1) * s.m) ∧
       ∀ (b : Fin (r + 1)) (z : Fin (r + 1) → F) (y : Fin n → Fin (r + 1) → F), (∀ j, IsTangentVectorAt3 ρ z (y j)) →
         eval z g ≠ 0 → z b ≠ 0 → augmentedMinor z y ≠ 0 →
-        ∃ selectionMatrix : Fin D → (Fin (2 * N₀ + 1) → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1)),
-          (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det ≠ 0
+        ∃ indexMap19 : Fin D → (Fin (2 * N₀ + 1) → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1)),
+          (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det ≠ 0
 
 def TangentEvaluationSelectionReduction : Prop :=
   TangentIncidenceRadicalMembership → HomogeneousFormsInTangentIdeal → RestrictedTangentFormHomogeneity → LogFormsHomogeneousAndSpanning → HomogeneousFormProductSpanning → IntegerUnisolventPoints → UnisolventBasisSelection →
@@ -40,14 +40,14 @@ def LocalTangentMinorInequality : Prop :=
     (∀ i, (ρ i).IsHomogeneous (deg i)) → ∀ (s : LogTangentForms ρ) (n N₀ D : ℕ) (τ : Fin D → Fin n → ℤ),
     IsUnisolvent F τ (N₀ + (2 * N₀ + 1) * s.m) → ∃ Λ : ℝ, 1 ≤ Λ ∧ ∀ (v : AbsoluteValue F ℝ) (z : Fin (r + 1) → F)
     (y : Fin n → Fin (r + 1) → F) (b b₀ : Fin (r + 1))
-    (selectionMatrix : Fin D → (Fin (2 * N₀ + 1) → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1))),
+    (indexMap19 : Fin D → (Fin (2 * N₀ + 1) → Fin s.N) × (Fin N₀ → Fin (r + 1) × Fin (r + 1))),
     (∀ j, IsTangentVectorAt3 ρ z (y j)) → z b ≠ 0 → (∀ l, v (z l) ≤ v (z b)) → augmentedMinor z y ≠ 0 →
-      v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det ^ n *
+      v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det ^ n *
           v (z b) ^ (n * ((N₀ + (2 * N₀ + 1) * s.m + 1) * D) + (N₀ + (2 * N₀ + 1) * s.m) * D) ≤
         (Λ * localCoefficientProduct2 s v ^ ((2 * N₀ + 1) * D)) ^ n * v (z b₀) ^ (n * ((s.M + s.m + 1) * (2 * N₀ + 1) * D)) *
           (⨆ I, v (augmentedMinor z y I)) ^ ((N₀ + (2 * N₀ + 1) * s.m) * D) ∧
       (IsNonarchimedean v →
-        v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (selectionMatrix k).1 (selectionMatrix k).2).det ^ n *
+        v (evaluationMatrix2 τ fun k => formProduct (restrictedTangentForm s z y b₀) (tangentWedgeForm z y) (indexMap19 k).1 (indexMap19 k).2).det ^ n *
             v (z b) ^ (n * ((N₀ + (2 * N₀ + 1) * s.m + 1) * D) + (N₀ + (2 * N₀ + 1) * s.m) * D) ≤
           (localCoefficientProduct2 s v ^ ((2 * N₀ + 1) * D)) ^ n * v (z b₀) ^ (n * ((s.M + s.m + 1) * (2 * N₀ + 1) * D)) *
             (⨆ I, v (augmentedMinor z y I)) ^ ((N₀ + (2 * N₀ + 1) * s.m) * D))

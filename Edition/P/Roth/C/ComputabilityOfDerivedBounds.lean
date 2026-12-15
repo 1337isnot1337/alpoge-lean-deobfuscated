@@ -38,8 +38,8 @@ def BinaryAndUnaryBoundsComputable : Prop :=
       Computable fun n : ℕ => integerRadicalBoundConstant (fun n d t => A (n, d, t)) n
 
 def RecBoundComputable : Prop :=
-  ∀ (A : ℕ × ℕ × ℕ → ℕ) (c1_2 : ℕ → ℕ), Computable A → Computable c1_2 →
-    Computable fun p : ℕ × ℕ × ℕ => exponentialZeroBoundConstant (fun n d t => A (n, d, t)) c1_2 p.1 p.2.1 p.2.2
+  ∀ (A : ℕ × ℕ × ℕ → ℕ) (discBound2 : ℕ → ℕ), Computable A → Computable discBound2 →
+    Computable fun p : ℕ × ℕ × ℕ => exponentialZeroBoundConstant (fun n d t => A (n, d, t)) discBound2 p.1 p.2.1 p.2.2
 
 def PowerSumEstimateOfExplicitConstant : Prop := ∀ A : ℕ → ℕ → ℕ → ℕ, UniformZeroSumRadicalBound A → VanishingSumRatioHeightBound A
 

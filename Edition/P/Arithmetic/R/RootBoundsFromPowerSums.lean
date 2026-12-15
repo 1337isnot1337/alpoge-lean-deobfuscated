@@ -59,21 +59,21 @@ theorem max_root_le_of_relative_power_sums {ι : Type*} [Fintype ι] (z : ι →
   rcases (show 0 ≤ M from norm_nonneg _).eq_or_lt with h0 | hpos
   · rw [← h0]
     positivity
-  have hdeg : P.natDegree = n := by
+  have hPDeg : P.natDegree = n := by
     rw [hP, natDegree_finsetProd_X_sub_C_eq_card, Finset.card_univ]
-  have hMon : P.Monic := monic_prod_of_monic _ _ (fun a _ => monic_X_sub_C (z a))
+  have hPMonic : P.Monic := monic_prod_of_monic _ _ (fun a _ => monic_X_sub_C (z a))
   have hc : P.coeff n = 1 := by
-    rw [← hdeg]
-    exact hMon.coeff_natDegree
-  have hRealization : P.eval (z a₀) = 0 := by
+    rw [← hPDeg]
+    exact hPMonic.coeff_natDegree
+  have hPRoot : P.eval (z a₀) = 0 := by
     rw [hP, eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ a₀) (by simp)
-  rw [eval_eq_sum_range, hdeg, Finset.sum_range_succ, hc, one_mul] at hRealization
-  have hzBound : z a₀ ^ n = -∑ k ∈ Finset.range n, P.coeff k * z a₀ ^ k := by
-    linear_combination hRealization
+  rw [eval_eq_sum_range, hPDeg, Finset.sum_range_succ, hc, one_mul] at hPRoot
+  have hPowEq : z a₀ ^ n = -∑ k ∈ Finset.range n, P.coeff k * z a₀ ^ k := by
+    linear_combination hPRoot
   have bound : M ^ n ≤ n * (2 ^ n * δ * M ^ (n - 1)) := by
     calc M ^ n = ‖z a₀ ^ n‖ := by rw [norm_pow]
-      _ = ‖∑ k ∈ Finset.range n, P.coeff k * z a₀ ^ k‖ := by rw [hzBound, norm_neg]
+      _ = ‖∑ k ∈ Finset.range n, P.coeff k * z a₀ ^ k‖ := by rw [hPowEq, norm_neg]
       _ ≤ ∑ k ∈ Finset.range n, ‖P.coeff k‖ * M ^ k :=
           (norm_sum_le _ _).trans (by simp only [norm_mul, norm_pow, M, le_refl])
       _ ≤ ∑ k ∈ Finset.range n, 2 ^ n * δ * M ^ (n - 1) := by

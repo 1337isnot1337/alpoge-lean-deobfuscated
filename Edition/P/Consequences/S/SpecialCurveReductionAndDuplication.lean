@@ -78,7 +78,7 @@ private lemma IntegralCongruent.div2 {a b c d : L} (h : IntegralCongruent w a b)
     (hd : w.valuation L d = 1) : IntegralCongruent w (a / c) (b / d) := by
   have hc : w.valuation L c = 1 := h'.valuation_eq_one w hd
   have hc0 : c ≠ 0 := fun h0 => by simp [h0] at hc
-  have hdNonneg : d ≠ 0 := fun h0 => by simp [h0] at hd
+  have hdNeZero : d ≠ 0 := fun h0 => by simp [h0] at hd
   refine ⟨by rw [map_div₀, hc, div_one]; exact h.1, by rw [map_div₀, hd, div_one]; exact h.2.1, ?_⟩
   rw [show a / c - b / d = ((a - b) * d - b * (c - d)) / (c * d) by field_simp; ring,
     map_div₀, map_mul, hc, hd, mul_one, div_one]
@@ -87,8 +87,8 @@ private lemma IntegralCongruent.div2 {a b c d : L} (h : IntegralCongruent w a b)
   · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_left' h.2.1) h'.2.2
 
 private lemma IntegralCongruent.sub_valuation_eq_one {a b c d : L} (h : IntegralCongruent w a b) (h' : IntegralCongruent w c d)
-    (hBounded3 : w.valuation L (b - d) = 1) : w.valuation L (a - c) = 1 :=
-  (h.sub2 w h').valuation_eq_one w hBounded3
+    (hValOne40 : w.valuation L (b - d) = 1) : w.valuation L (a - c) = 1 :=
+  (h.sub2 w h').valuation_eq_one w hValOne40
 
 private lemma exists_factor_valuation_lt_one (m : Multiset L) (f : L → L)
     (hm : ∀ r ∈ m, w.valuation L (f r) ≤ 1) (h : w.valuation L (m.map f).prod < 1) :
@@ -118,10 +118,10 @@ private lemma root_valuation_le_one_of_unit_lead (q : (w.valuation L).integer[X]
     (hq : IsUnit q.leadingCoeff) {x : L} (hx : (q.map (w.valuation L).integer.subtype).eval x = 0) :
     w.valuation L x ≤ 1 := by
   obtain ⟨u, hu⟩ := hq
-  have hMon : (C (↑u⁻¹ : (w.valuation L).integer) * q).Monic :=
+  have hScaledMonic : (C (↑u⁻¹ : (w.valuation L).integer) * q).Monic :=
     monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [← hu]; simp)
   have hint : IsIntegral (w.valuation L).integer x := by
-    refine ⟨_, hMon, ?_⟩
+    refine ⟨_, hScaledMonic, ?_⟩
     rw [eval₂_eq_eval_map, Polynomial.map_mul, eval_mul]
     have : (q.map (algebraMap (w.valuation L).integer L)).eval x = 0 := hx
     rw [this, mul_zero]
@@ -273,31 +273,31 @@ private lemma special_duplication_bezout_identity (j₀ : ℤ) (hj : j₀ = 0 �
 end Reduction
 
 theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
-  intro exists_polynomial_data hPairs L _ _ w j₀ t₀ p s P hj hp hFifth hw ht hs homogeneous_eq_span_variable_pow hP
+  intro hPolynomialData hPairs L _ _ w j₀ t₀ p s P hj hp hFifth hw ht hs hsAux hP
   have : Fact p.Prime := ⟨hp⟩
-  have hSixP : w.valuation L 6 * w.valuation L (p : L) = 1 := by rw [← map_mul]; exact hw
-  have h6 : w.valuation L 6 ≤ 1 := valuation_nat_cast_le_one2 w 6
+  have hValSixMulP : w.valuation L 6 * w.valuation L (p : L) = 1 := by rw [← map_mul]; exact hw
+  have hValSixLeOne : w.valuation L 6 ≤ 1 := valuation_nat_cast_le_one2 w 6
   have hp1 : w.valuation L (p : L) = 1 :=
-    eq_one_of_mul_eq_one_of_le_one3 (valuation_nat_cast_le_one2 w p) h6 (by rw [mul_comm]; exact hSixP)
-  have hT61 : w.valuation L 6 = 1 :=
-    eq_one_of_mul_eq_one_of_le_one3 h6 (valuation_nat_cast_le_one2 w p) hSixP
+    eq_one_of_mul_eq_one_of_le_one3 (valuation_nat_cast_le_one2 w p) hValSixLeOne (by rw [mul_comm]; exact hValSixMulP)
+  have hValSixOne : w.valuation L 6 = 1 :=
+    eq_one_of_mul_eq_one_of_le_one3 hValSixLeOne (valuation_nat_cast_le_one2 w p) hValSixMulP
   have h23 : w.valuation L 2 * w.valuation L 3 = 1 := by
-    rw [← map_mul, show (2 : L) * 3 = 6 by norm_num]; exact hT61
+    rw [← map_mul, show (2 : L) * 3 = 6 by norm_num]; exact hValSixOne
   have h2 : w.valuation L 2 = 1 := eq_one_of_mul_eq_one_of_le_one3 (valuation_nat_cast_le_one2 w 2)
     (valuation_nat_cast_le_one2 w 3) h23
   have h3 : w.valuation L 3 = 1 := eq_one_of_mul_eq_one_of_le_one3 (valuation_nat_cast_le_one2 w 3)
     (valuation_nat_cast_le_one2 w 2) (by rw [mul_comm]; exact h23)
-  have hPowLe : w.valuation L (104976 : L) = 1 := by
+  have hValConstantOne : w.valuation L (104976 : L) = 1 := by
     rw [show (104976 : L) = 2 ^ 4 * 3 ^ 8 by norm_num, map_mul, map_pow, map_pow, h2, h3]
     simp
-  obtain ⟨hA7, haAux6, haLower2⟩ := special_curve_short_coeffs j₀ t₀
-  obtain ⟨hb1, hb2, hBBound⟩ := special_curve_short_coeffs j₀ (0 : L)
-  have htLower : ∀ n : ℕ, 0 < n → t₀ ^ n ≠ 1 := fun n hn h => by
+  obtain ⟨haOneZero, haTwoZero, haThreeZero⟩ := special_curve_short_coeffs j₀ t₀
+  obtain ⟨hb1, hb2, hBaseAThreeZero⟩ := special_curve_short_coeffs j₀ (0 : L)
+  have htPowNeOne : ∀ n : ℕ, 0 < n → t₀ ^ n ≠ 1 := fun n hn h => by
     have h' := congrArg (w.valuation L) h
     rw [map_pow, map_one] at h'
     exact (pow_lt_one₀ zero_le ht hn.ne').ne h'
-  have hΔ := special_curve_discriminant_ne_zero j₀ t₀ htLower
-  have hDiscNeZero := special_curve_discriminant_ne_zero j₀ (0 : L) (fun n hn => by simp [zero_pow hn.ne'])
+  have hΔ := special_curve_discriminant_ne_zero j₀ t₀ htPowNeOne
+  have hSpecialAtZero := special_curve_discriminant_ne_zero j₀ (0 : L) (fun n hn => by simp [zero_pow hn.ne'])
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   have hpL : (p : L) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have htc : IntegralCongruent w t₀ 0 := ⟨ht.le, by simp, by simpa using ht⟩
@@ -311,18 +311,18 @@ theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
     split_ifs
     · simpa using ((integral_close_numeral w 54).mul w htc).neg2 w
     · exact (integral_close_numeral w 54).neg2 w
-  have hIntegral : ∀ R : (specialJFamily j₀ t₀).toAffine.Point, R ≠ 0 → p • R = 0 →
+  have hTorsionXAux : ∀ R : (specialJFamily j₀ t₀).toAffine.Point, R ≠ 0 → p • R = 0 →
       w.valuation L (R.xRep 0) ≤ 1 := by
-    intro R hR hpAux3
-    have hRoot5 := (exists_polynomial_data L (specialJFamily j₀ t₀) R p hΔ hodd hpL hR).mp hpAux3
+    intro R hR hpKillsR
+    have hPrePsiEvalZero := (hPolynomialData L (specialJFamily j₀ t₀) R p hΔ hodd hpL hR).mp hpKillsR
     have ht' : t₀ ∈ (w.valuation L).integer := (Valuation.mem_integer_iff _ _).mpr ht.le
     refine root_valuation_le_one_of_unit_lead w
       ((specialJFamily j₀ (⟨t₀, ht'⟩ : (w.valuation L).integer)).preΨ p) ?_ ?_
-    · have hPlace6 : (((p : ℤ) : (w.valuation L).integer)) ≠ 0 := by
+    · have hpIntegerNeZero : (((p : ℤ) : (w.valuation L).integer)) ≠ 0 := by
         intro h
         apply hpL
         simpa using congrArg (fun u : (w.valuation L).integer => (u : L)) h
-      rw [leadingCoeff_preΨ _ hPlace6,
+      rw [leadingCoeff_preΨ _ hpIntegerNeZero,
         ite_eq_right (by simpa [Int.even_coe_nat] using Nat.not_even_iff_odd.mpr hodd)]
       refine (Valuation.integer.integers (w.valuation L)).isUnit_of_one' ?_
       simpa using hp1
@@ -330,41 +330,41 @@ theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
           (w.valuation L).integer.subtype = specialJFamily j₀ t₀ := by
         rw [map_special_curve]; rfl
       rw [← map_preΨ, e]
-      exact hRoot5
+      exact hPrePsiEvalZero
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, addOrderOf_zero] at hP
     exact hp.one_lt.ne hP
   have hpP : p • P = 0 := hP ▸ addOrderOf_nsmul_eq_zero P
-  have hRootAux : ∀ Q ∈ s, Q ≠ 0 → ((specialJFamily j₀ (0 : L)).preΨ p).eval (Q.xRep 0) = 0 :=
-    fun Q hQ hQNonneg => (exists_polynomial_data L _ Q p hDiscNeZero hodd hpL hQNonneg).mp (homogeneous_eq_span_variable_pow Q hQ)
-  have hPsiNonneg : (specialJFamily j₀ (0 : L)).preΨ p ≠ 0 := preΨ_ne_zero _ (by exact_mod_cast hpL)
+  have hPrePsiRoots : ∀ Q ∈ s, Q ≠ 0 → ((specialJFamily j₀ (0 : L)).preΨ p).eval (Q.xRep 0) = 0 :=
+    fun Q hQ hQNe24 => (hPolynomialData L _ Q p hSpecialAtZero hodd hpL hQNe24).mp (hsAux Q hQ)
+  have hPrePsiNeZero : (specialJFamily j₀ (0 : L)).preΨ p ≠ 0 := preΨ_ne_zero _ (by exact_mod_cast hpL)
   have hNotEvenCast : ¬ Even (p : ℤ) := by
     simpa [Int.even_coe_nat] using Nat.not_even_iff_odd.mpr hodd
-  have hdeg : ((specialJFamily j₀ (0 : L)).preΨ p).natDegree = (p ^ 2 - 1) / 2 := by
+  have hPrePsiDegree : ((specialJFamily j₀ (0 : L)).preΨ p).natDegree = (p ^ 2 - 1) / 2 := by
     rw [natDegree_preΨ _ (by exact_mod_cast hpL), ite_eq_right hNotEvenCast]
     simp
   have hlc : ((specialJFamily j₀ (0 : L)).preΨ p).leadingCoeff = p := by
     rw [leadingCoeff_preΨ _ (by exact_mod_cast hpL), ite_eq_right hNotEvenCast]
     simp
-  have hNotMem22 : (s.filter (· ≠ 0)).image (fun Q => Q.xRep 0) ⊆
+  have hXImageSubsetRoots : (s.filter (· ≠ 0)).image (fun Q => Q.xRep 0) ⊆
       ((specialJFamily j₀ (0 : L)).preΨ p).roots.toFinset := by
     intro x hx
     obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hx
     rw [Finset.mem_filter] at hQ
-    rw [Multiset.mem_toFinset, mem_roots hPsiNonneg]
-    exact hRootAux Q hQ.1 hQ.2
-  have hFiberSum : (s.filter (· ≠ 0)).card ≤
+    rw [Multiset.mem_toFinset, mem_roots hPrePsiNeZero]
+    exact hPrePsiRoots Q hQ.1 hQ.2
+  have hNonzeroCardLeTwiceImage : (s.filter (· ≠ 0)).card ≤
       2 * ((s.filter (· ≠ 0)).image (fun Q => Q.xRep 0)).card := by
     apply Finset.card_le_mul_card_image _ 2
     intro x hx
     obtain ⟨Q₁, hQ₁, rfl⟩ := Finset.mem_image.mp hx
-    have hQOneAux3 := (Finset.mem_filter.mp hQ₁).2
+    have hQOneNeZero := (Finset.mem_filter.mp hQ₁).2
     calc _ ≤ ({Q₁, -Q₁} : Finset _).card := Finset.card_le_card (by
           intro Q hQ
           simp only [Finset.mem_filter] at hQ
-          obtain ⟨⟨_, hQNonneg⟩, hx⟩ := hQ
-          have hxr : Q.xRep = Q₁.xRep := by rw [x_rep_of_ne_zero hQNonneg, x_rep_of_ne_zero hQOneAux3, hx]
+          obtain ⟨⟨_, hQNe24⟩, hx⟩ := hQ
+          have hxr : Q.xRep = Q₁.xRep := by rw [x_rep_of_ne_zero hQNe24, x_rep_of_ne_zero hQOneNeZero, hx]
           rcases Affine.Point.eq_or_eq_neg_of_xRep_eq_xRep hxr with h | h <;> simp [h])
       _ ≤ 2 := Finset.card_le_two
   have hcard : p ^ 2 - 1 ≤ (s.filter (· ≠ 0)).card := by
@@ -375,62 +375,62 @@ theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
       rw [ha.2, hb.2])
     omega
   have hr1 := Multiset.toFinset_card_le ((specialJFamily j₀ (0 : L)).preΨ p).roots
-  have hR5 := card_roots' ((specialJFamily j₀ (0 : L)).preΨ p)
-  have hCube := Finset.card_le_card hNotMem22
+  have hRootsCardLeDegree := card_roots' ((specialJFamily j₀ (0 : L)).preΨ p)
+  have hImageCardLeRoots := Finset.card_le_card hXImageSubsetRoots
   have hroots : Multiset.card ((specialJFamily j₀ (0 : L)).preΨ p).roots =
       ((specialJFamily j₀ (0 : L)).preΨ p).natDegree := by
-    rw [hdeg] at hR5 ⊢
+    rw [hPrePsiDegree] at hRootsCardLeDegree ⊢
     omega
-  have hTEq : ((specialJFamily j₀ (0 : L)).preΨ p).roots.toFinset =
+  have hRootsFinsetEq : ((specialJFamily j₀ (0 : L)).preΨ p).roots.toFinset =
       (s.filter (· ≠ 0)).image (fun Q => Q.xRep 0) :=
-    (Finset.eq_of_subset_of_card_le hNotMem22 (by rw [hdeg] at hR5; omega)).symm
+    (Finset.eq_of_subset_of_card_le hXImageSubsetRoots (by rw [hPrePsiDegree] at hRootsCardLeDegree; omega)).symm
   have hsplit := C_leadingCoeff_mul_prod_multiset_X_sub_C hroots
-  have hxP := hIntegral P hP0 hpP
-  obtain ⟨P₀, hPZeroMem2, hPZeroNe2, hClosed4⟩ : ∃ Q ∈ s, Q ≠ 0 ∧ w.valuation L (P.xRep 0 - Q.xRep 0) < 1 := by
+  have hxP := hTorsionXAux P hP0 hpP
+  obtain ⟨P₀, hPZeroMem2, hPZeroNeZero, hXDiffValLtOne⟩ : ∃ Q ∈ s, Q ≠ 0 ∧ w.valuation L (P.xRep 0 - Q.xRep 0) < 1 := by
     have hd := pre_psi_eval_close_to_specialization w j₀ ht (p : ℤ) hxP
-    rw [(exists_polynomial_data L (specialJFamily j₀ t₀) P p hΔ hodd hpL hP0).mp hpP, zero_sub, Valuation.map_neg,
+    rw [(hPolynomialData L (specialJFamily j₀ t₀) P p hΔ hodd hpL hP0).mp hpP, zero_sub, Valuation.map_neg,
       ← hsplit, eval_mul, eval_C, hlc, map_mul, hp1, one_mul, eval_multiset_prod] at hd
     have hmem : ∀ x ∈ ((specialJFamily j₀ (0 : L)).preΨ p).roots,
         ∃ Q ∈ s, Q ≠ 0 ∧ Q.xRep 0 = x := by
       intro x hx
       have hx' : x ∈ ((specialJFamily j₀ (0 : L)).preΨ p).roots.toFinset := Multiset.mem_toFinset.mpr hx
-      rw [hTEq] at hx'
+      rw [hRootsFinsetEq] at hx'
       obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hx'
       rw [Finset.mem_filter] at hQ
       exact ⟨Q, hQ.1, hQ.2, rfl⟩
     have hint : ∀ x ∈ ((specialJFamily j₀ (0 : L)).preΨ p).roots, w.valuation L (P.xRep 0 - x) ≤ 1 := by
       intro x hx
-      obtain ⟨Q, hQ, hQNonneg, rfl⟩ := hmem x hx
-      have hQi := (hPairs L w j₀ p s hj hp hFifth hw hs homogeneous_eq_span_variable_pow Q Q (homogeneous_eq_span_variable_pow Q hQ) (homogeneous_eq_span_variable_pow Q hQ) hQNonneg).1
+      obtain ⟨Q, hQ, hQNe24, rfl⟩ := hmem x hx
+      have hQi := (hPairs L w j₀ p s hj hp hFifth hw hs hsAux Q Q (hsAux Q hQ) (hsAux Q hQ) hQNe24).1
       exact ((integral_close_refl w hxP).sub2 w (integral_close_refl w hQi)).1
     obtain ⟨x, hx, hxv⟩ := exists_factor_valuation_lt_one w _ (fun x => P.xRep 0 - x) hint
       (by simpa [Multiset.map_map, Function.comp_def] using hd)
-    obtain ⟨Q, hQ, hQNonneg, rfl⟩ := hmem x hx
-    exact ⟨Q, hQ, hQNonneg, hxv⟩
-  have hpSmulPZero := homogeneous_eq_span_variable_pow P₀ hPZeroMem2
-  have hPZeroOrder : addOrderOf P₀ = p := addOrderOf_eq_prime hpSmulPZero hPZeroNe2
+    obtain ⟨Q, hQ, hQNe24, rfl⟩ := hmem x hx
+    exact ⟨Q, hQ, hQNe24, hxv⟩
+  have hpSmulPZero := hsAux P₀ hPZeroMem2
+  have hPZeroOrder : addOrderOf P₀ = p := addOrderOf_eq_prime hpSmulPZero hPZeroNeZero
   refine ⟨P₀, hPZeroOrder, ?_⟩
-  have hkReal : ∀ k, 0 < k → k < p → k • P ≠ 0 :=
+  have hPMultiplesNeZero : ∀ k, 0 < k → k < p → k • P ≠ 0 :=
     fun k h0 hk => nsmul_ne_zero_of_lt_addOrderOf h0.ne' (hP ▸ hk)
-  have hMulNonzero : ∀ k, 0 < k → k < p → k • P₀ ≠ 0 :=
+  have hPZeroMultiplesNeZero : ∀ k, 0 < k → k < p → k • P₀ ≠ 0 :=
     fun k h0 hk => nsmul_ne_zero_of_lt_addOrderOf h0.ne' (hPZeroOrder ▸ hk)
   have hkp : ∀ k : ℕ, p • (k • P) = 0 := fun k => by rw [smul_comm, hpP, smul_zero]
-  have hpMulAux : ∀ k : ℕ, p • (k • P₀) = 0 := fun k => by rw [smul_comm, hpSmulPZero, smul_zero]
-  have hsep := hPairs L w j₀ p s hj hp hFifth hw hs homogeneous_eq_span_variable_pow
+  have hpKillsPZeroMultiples : ∀ k : ℕ, p • (k • P₀) = 0 := fun k => by rw [smul_comm, hpSmulPZero, smul_zero]
+  have hsep := hPairs L w j₀ p s hj hp hFifth hw hs hsAux
   have hxi : ∀ k, 0 < k → k < p → w.valuation L ((k • P).xRep 0) ≤ 1 :=
-    fun k h0 hk => hIntegral _ (hkReal k h0 hk) (hkp k)
+    fun k h0 hk => hTorsionXAux _ (hPMultiplesNeZero k h0 hk) (hkp k)
   have hyi : ∀ k, 0 < k → k < p → w.valuation L ((k • P₀).xRep 0) ≤ 1 :=
-    fun k h0 hk => (hsep _ _ (hpMulAux k) hpSmulPZero (hMulNonzero k h0 hk)).1
+    fun k h0 hk => (hsep _ _ (hpKillsPZeroMultiples k) hpSmulPZero (hPZeroMultiplesNeZero k h0 hk)).1
   have hc1 : IntegralCongruent w (P.xRep 0) (P₀.xRep 0) :=
-    ⟨hxP, (hsep _ _ hpSmulPZero hpSmulPZero hPZeroNe2).1, hClosed4⟩
-  have hFixTwoP : P + P ≠ 0 := by rw [← two_nsmul]; exact hkReal 2 (by norm_num) (by omega)
-  have hDoubleNe2 : P₀ + P₀ ≠ 0 := by rw [← two_nsmul]; exact hMulNonzero 2 (by norm_num) (by omega)
-  have hx2 := short_curve_double_x_formula (specialJFamily j₀ t₀) hA7 haAux6 haLower2 P hP0 hFixTwoP
-  have hy2 := short_curve_double_x_formula (specialJFamily j₀ (0 : L)) hb1 hb2 hBBound P₀ hPZeroNe2 hDoubleNe2
+    ⟨hxP, (hsep _ _ hpSmulPZero hpSmulPZero hPZeroNeZero).1, hXDiffValLtOne⟩
+  have hDoublePNeZero : P + P ≠ 0 := by rw [← two_nsmul]; exact hPMultiplesNeZero 2 (by norm_num) (by omega)
+  have hDoubleNe2 : P₀ + P₀ ≠ 0 := by rw [← two_nsmul]; exact hPZeroMultiplesNeZero 2 (by norm_num) (by omega)
+  have hx2 := short_curve_double_x_formula (specialJFamily j₀ t₀) haOneZero haTwoZero haThreeZero P hP0 hDoublePNeZero
+  have hy2 := short_curve_double_x_formula (specialJFamily j₀ (0 : L)) hb1 hb2 hBaseAThreeZero P₀ hPZeroNeZero hDoubleNe2
   have hD0 : w.valuation L (4 * (P₀.xRep 0 ^ 3 + (specialJFamily j₀ (0 : L)).a₄ * P₀.xRep 0 +
       (specialJFamily j₀ (0 : L)).a₆)) = 1 := by
-    have hNondeg4 := ((integral_close_numeral w 4).mul w (((hc1.pow w 3).add w (hA.mul w hc1)).add w hB)).2.1
-    refine le_antisymm hNondeg4 (not_lt.mp fun hlt => ?_)
+    have hDoubleDenomAux := ((integral_close_numeral w 4).mul w (((hc1.pow w 3).add w (hA.mul w hc1)).add w hB)).2.1
+    refine le_antisymm hDoubleDenomAux (not_lt.mp fun hlt => ?_)
     have hDoubleXIntegral : w.valuation L ((P₀ + P₀).xRep 0) ≤ 1 := by
       rw [← two_nsmul]; exact hyi 2 (by norm_num) (by omega)
     have hN : w.valuation L (P₀.xRep 0 ^ 4 - 2 * (specialJFamily j₀ (0 : L)).a₄ * P₀.xRep 0 ^ 2 -
@@ -444,18 +444,18 @@ theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
       refine (w.valuation L).map_add_lt ?_ ?_
       · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_left' hc) hN
       · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_left' hd) hlt
-    rw [hPowLe] at this
+    rw [hValConstantOne] at this
     exact lt_irrefl _ this
-  have hcBound3 : IntegralCongruent w ((2 • P).xRep 0) ((2 • P₀).xRep 0) := by
+  have hDoubleXRelation : IntegralCongruent w ((2 • P).xRep 0) ((2 • P₀).xRep 0) := by
     rw [two_nsmul, two_nsmul, hx2.2, hy2.2]
     refine IntegralCongruent.div2 w ?_ ?_ hD0
     · exact ((((hc1.pow w 4).sub2 w (((integral_close_numeral w 2).mul w hA).mul w (hc1.pow w 2))).sub2 w
         (((integral_close_numeral w 8).mul w hB).mul w hc1)).add w (hA.pow w 2))
     · exact (integral_close_numeral w 4).mul w (((hc1.pow w 3).add w (hA.mul w hc1)).add w hB)
-  have hStep17 : ∀ m, 1 ≤ m → m + 2 < p → IntegralCongruent w ((m • P).xRep 0) ((m • P₀).xRep 0) →
+  have hXRelationStep : ∀ m, 1 ≤ m → m + 2 < p → IntegralCongruent w ((m • P).xRep 0) ((m • P₀).xRep 0) →
       IntegralCongruent w (((m + 1) • P).xRep 0) (((m + 1) • P₀).xRep 0) →
       IntegralCongruent w (((m + 2) • P).xRep 0) (((m + 2) • P₀).xRep 0) := by
-    intro m hm hmp hExpFactor hSubOneLeOne
+    intro m hm hmp hXRelationM hXRelationSucc
     have hne1 : P₀ ≠ (m + 1) • P₀ := by
       intro h
       have h' : 1 • P₀ = (m + 1) • P₀ := by rw [one_nsmul]; exact h
@@ -470,40 +470,40 @@ theorem special_curve_reduction_of_inputs : TorsionSpecializationReduction := by
       have := Nat.le_of_dvd (by omega) (hPZeroOrder ▸ addOrderOf_dvd_of_nsmul_eq_zero h')
       omega
     have hu : w.valuation L (((m + 1) • P₀).xRep 0 - P₀.xRep 0) = 1 :=
-      (hsep _ _ (hpMulAux (m + 1)) hpSmulPZero (hMulNonzero (m + 1) (by omega) (by omega))).2.2 hPZeroNe2 hne1 hne2
+      (hsep _ _ (hpKillsPZeroMultiples (m + 1)) hpSmulPZero (hPZeroMultiplesNeZero (m + 1) (by omega) (by omega))).2.2 hPZeroNeZero hne1 hne2
     have hu' : w.valuation L (((m + 1) • P).xRep 0 - P.xRep 0) = 1 :=
-      hSubOneLeOne.sub_valuation_eq_one w hc1 hu
-    have hNonzero : ((m + 1) • P).xRep 0 ≠ P.xRep 0 := fun h => by
+      hXRelationSucc.sub_valuation_eq_one w hc1 hu
+    have hSuccXNeX : ((m + 1) • P).xRep 0 ≠ P.xRep 0 := fun h => by
       rw [h, sub_self, map_zero] at hu'; exact zero_ne_one hu'
-    have hNeZero : ((m + 1) • P₀).xRep 0 ≠ P₀.xRep 0 := fun h => by
+    have hSuccXZeroNeXZero : ((m + 1) • P₀).xRep 0 ≠ P₀.xRep 0 := fun h => by
       rw [h, sub_self, map_zero] at hu; exact zero_ne_one hu
     have e1 : (m + 1) • P + P = (m + 2) • P := (succ_nsmul P (m + 1)).symm
     have e2 : (m + 1) • P - P = m • P := by rw [succ_nsmul, add_sub_cancel_right]
-    have e1_2 : (m + 1) • P₀ + P₀ = (m + 2) • P₀ := (succ_nsmul P₀ (m + 1)).symm
-    have hGramEq2 : (m + 1) • P₀ - P₀ = m • P₀ := by rw [succ_nsmul, add_sub_cancel_right]
-    have hs1 := short_curve_add_x_via_sub (specialJFamily j₀ t₀) hA7 haAux6 haLower2 ((m + 1) • P) P
-      (hkReal (m + 1) (by omega) (by omega)) hP0 hNonzero
-    have hs0 := short_curve_add_x_via_sub (specialJFamily j₀ (0 : L)) hb1 hb2 hBBound ((m + 1) • P₀) P₀
-      (hMulNonzero (m + 1) (by omega) (by omega)) hPZeroNe2 hNeZero
+    have hSuccAddPZero : (m + 1) • P₀ + P₀ = (m + 2) • P₀ := (succ_nsmul P₀ (m + 1)).symm
+    have hSuccSubPZero : (m + 1) • P₀ - P₀ = m • P₀ := by rw [succ_nsmul, add_sub_cancel_right]
+    have hs1 := short_curve_add_x_via_sub (specialJFamily j₀ t₀) haOneZero haTwoZero haThreeZero ((m + 1) • P) P
+      (hPMultiplesNeZero (m + 1) (by omega) (by omega)) hP0 hSuccXNeX
+    have hs0 := short_curve_add_x_via_sub (specialJFamily j₀ (0 : L)) hb1 hb2 hBaseAThreeZero ((m + 1) • P₀) P₀
+      (hPZeroMultiplesNeZero (m + 1) (by omega) (by omega)) hPZeroNeZero hSuccXZeroNeXZero
     rw [e1, e2] at hs1
-    rw [e1_2, hGramEq2] at hs0
+    rw [hSuccAddPZero, hSuccSubPZero] at hs0
     rw [hs1, hs0]
-    refine IntegralCongruent.sub2 w (IntegralCongruent.div2 w ?_ ((hSubOneLeOne.sub2 w hc1).pow w 2) (by rw [map_pow, hu, one_pow]))
-      hExpFactor
-    exact (((integral_close_numeral w 2).mul w (hSubOneLeOne.add w hc1)).mul w ((hSubOneLeOne.mul w hc1).add w hA)).add w
+    refine IntegralCongruent.sub2 w (IntegralCongruent.div2 w ?_ ((hXRelationSucc.sub2 w hc1).pow w 2) (by rw [map_pow, hu, one_pow]))
+      hXRelationM
+    exact (((integral_close_numeral w 2).mul w (hXRelationSucc.add w hc1)).mul w ((hXRelationSucc.mul w hc1).add w hA)).add w
       ((integral_close_numeral w 4).mul w hB)
   have hind : ∀ n, n + 2 < p → IntegralCongruent w (((n + 1) • P).xRep 0) (((n + 1) • P₀).xRep 0) ∧
       IntegralCongruent w (((n + 2) • P).xRep 0) (((n + 2) • P₀).xRep 0) := by
     intro n
     induction n with
-    | zero => intro _; exact ⟨by simpa using hc1, by simpa using hcBound3⟩
+    | zero => intro _; exact ⟨by simpa using hc1, by simpa using hDoubleXRelation⟩
     | succ n ih =>
       intro hn
       obtain ⟨h1, h2⟩ := ih (by omega)
       refine ⟨h2, ?_⟩
-      have := hStep17 (n + 1) (by omega) (by omega) h1 h2
+      have := hXRelationStep (n + 1) (by omega) (by omega) h1 h2
       rwa [show n + 1 + 2 = n + 1 + 1 + 1 by rfl] at this ⊢
-  intro k hkCast hKpLeTwo
+  intro k hkPos hKpLeTwo
   rcases Nat.lt_or_ge k 2 with hk | hk
   · obtain rfl : k = 1 := by omega
     simpa using hc1.2.2

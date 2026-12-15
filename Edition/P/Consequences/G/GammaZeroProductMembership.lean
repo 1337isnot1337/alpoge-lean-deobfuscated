@@ -17,7 +17,7 @@ theorem mul_mem_gamma0_of_bottom_row_congr {M : ℕ} {γ σ : SL(2, ℤ)} {g u :
     (hu : IsCoprime u M) (h₀ : g * γ 1 0 ≡ u * σ⁻¹ 1 0 [ZMOD M])
     (h₁ : g * γ 1 1 ≡ u * σ⁻¹ 1 1 [ZMOD M]) :
     γ * σ ∈ Gamma0 M := by
-  have hDetAux4 : σ 0 0 * σ 1 1 - σ 0 1 * σ 1 0 = 1 := by
+  have hDetEq : σ 0 0 * σ 1 1 - σ 0 1 * σ 1 0 = 1 := by
     have h := σ.det_coe
     rwa [Matrix.det_fin_two] at h
   have hi₀ : σ⁻¹ 1 0 = -σ 1 0 := by
@@ -31,7 +31,7 @@ theorem mul_mem_gamma0_of_bottom_row_congr {M : ℕ} {γ σ : SL(2, ℤ)} {g u :
   obtain ⟨α, β, hαβ⟩ := hu
   have hg : IsCoprime g M :=
     ⟨α * (σ 1 1 * γ 1 1 + σ 0 1 * γ 1 0), α * (σ 1 1 * k₁ + σ 0 1 * k₀) + β, by
-      linear_combination hαβ + α * u * hDetAux4 - α * σ 1 1 * hk₁ - α * σ 0 1 * hk₀⟩
+      linear_combination hαβ + α * u * hDetEq - α * σ 1 1 * hk₁ - α * σ 0 1 * hk₀⟩
   have hdvd : (M : ℤ) ∣ g * (γ * σ) 1 0 :=
     ⟨-(σ 0 0 * k₀ + σ 1 0 * k₁), by
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]

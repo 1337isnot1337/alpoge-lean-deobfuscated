@@ -29,13 +29,13 @@ private theorem coe_eisenstein_monomial (a b d : ℕ) (hab : 4 * a + 6 * b = d) 
 private theorem eisenstein_monomial_coeff_zero (a b d : ℕ) (hab : 4 * a + 6 * b = d) :
     (qExpansion 1 (eisensteinMonomial2 a b d hab)).coeff 0 = 1 := by
   have h4 := EisensteinSeries.E_qExpansion_coeff_zero (by norm_num : 3 ≤ 4) ⟨2, rfl⟩
-  have h6 := EisensteinSeries.E_qExpansion_coeff_zero (by norm_num : 3 ≤ 6) ⟨3, rfl⟩
-  simp only [PowerSeries.coeff_zero_eq_constantCoeff] at h4 h6 ⊢
+  have hE6Coeff := EisensteinSeries.E_qExpansion_coeff_zero (by norm_num : 3 ≤ 6) ⟨3, rfl⟩
+  simp only [PowerSeries.coeff_zero_eq_constantCoeff] at h4 hE6Coeff ⊢
   rw [eisensteinMonomial2, ModularForm.qExpansion_mcast,
     ModularForm.qExpansion_mul one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL, map_mul, map_pow, map_pow]
-  simp [h4, h6]
+  simp [h4, hE6Coeff]
 
 private theorem eisenstein_monomial_weighted (c : ℂ) (a b d : ℕ) (hab : 4 * a + 6 * b = d) :
     (MvPolynomial.C c * MvPolynomial.X 0 ^ a * MvPolynomial.X 1 ^ b :
@@ -52,49 +52,49 @@ private theorem exists_weighted_eisenstein_polynomial (d : ℕ) (f : ModularForm
       ∀ (τ : ℍ) (w : ℂ), MvPolynomial.eval ![ModularForm.E₄ τ, ModularForm.E₆ τ, w] P = f τ := by
   induction d using Nat.strong_induction_on with
   | _ d ih =>
-  have hZeroTerm : ⇑f = 0 → ∃ P : MvPolynomial (Fin 3) ℂ, P.IsWeightedHomogeneous ![4, 6, 4] d ∧
+  have hZeroCase : ⇑f = 0 → ∃ P : MvPolynomial (Fin 3) ℂ, P.IsWeightedHomogeneous ![4, 6, 4] d ∧
       ∀ (τ : ℍ) (w : ℂ), MvPolynomial.eval ![ModularForm.E₄ τ, ModularForm.E₆ τ, w] P = f τ :=
     fun h ↦ ⟨0, MvPolynomial.isWeightedHomogeneous_zero _ _ _, fun τ w ↦ by simp [h]⟩
-  rcases Nat.even_or_odd d with hRealization | hodd
+  rcases Nat.even_or_odd d with hEvalEq80 | hodd
   swap
-  · apply hZeroTerm
+  · apply hZeroCase
     rw [ModularForm.levelOne_odd_weight_eq_zero ((Int.odd_coe_nat d).mpr hodd) f]
     rfl
-  rcases (show d = 0 ∨ d = 2 ∨ 4 ≤ d by rcases hRealization with ⟨m, rfl⟩; omega) with rfl | rfl | hd
+  rcases (show d = 0 ∨ d = 2 ∨ 4 ≤ d by rcases hEvalEq80 with ⟨m, rfl⟩; omega) with rfl | rfl | hd
   · obtain ⟨c, hc⟩ := ModularFormClass.levelOne_weight_zero_const
       (ModularForm.mcast (by simp) f : ModularForm 𝒮ℒ 0)
     refine ⟨MvPolynomial.C c, MvPolynomial.isWeightedHomogeneous_C _ _, fun τ w ↦ ?_⟩
     have := congr_fun hc τ
     simp only [ModularForm.coe_mcast, Function.const_apply] at this
     simp [this]
-  · apply hZeroTerm
+  · apply hZeroCase
     have h0 := rank_zero_iff_forall_zero.mp ModularForm.levelOne_weight_two_rank_zero
       (ModularForm.mcast (by simp) f : ModularForm 𝒮ℒ 2)
     have := congrArg DFunLike.coe h0
     simpa using this
   obtain ⟨a, b, hab⟩ : ∃ a b : ℕ, 4 * a + 6 * b = d := by
-    obtain ⟨m, rfl⟩ := hRealization
+    obtain ⟨m, rfl⟩ := hEvalEq80
     rcases Nat.even_or_odd m with ⟨j, rfl⟩ | ⟨j, rfl⟩
     · exact ⟨j, 0, by ring⟩
     · exact ⟨j - 1, 1, by omega⟩
   have hcusp := (ModularForm.isCuspForm_iff_coeffZero_eq_zero
     (f - (qExpansion 1 f).coeff 0 • eisensteinMonomial2 a b d hab)).mp
       (ModularForm.sub_smul_isCuspForm f _ (eisenstein_monomial_coeff_zero a b d hab))
-  obtain ⟨h, hAux⟩ : ∃ h : ModularForm 𝒮ℒ ((d : ℤ) - 12), ∀ τ : ℍ,
+  obtain ⟨h, hDivEq⟩ : ∃ h : ModularForm 𝒮ℒ ((d : ℤ) - 12), ∀ τ : ℍ,
       ModularForm.discriminant τ * h τ =
         f τ - (qExpansion 1 f).coeff 0 * eisensteinMonomial2 a b d hab τ :=
     ⟨CuspForm.discriminantEquiv (ModularForm.toCuspForm _ hcusp), fun τ ↦ by
       rw [ModularForm.discriminant_mul_discriminantEquiv_apply]
       simp⟩
-  obtain ⟨R, hR, hR2⟩ : ∃ R : MvPolynomial (Fin 3) ℂ, R.IsWeightedHomogeneous ![4, 6, 4] d ∧
+  obtain ⟨R, hR, hREq⟩ : ∃ R : MvPolynomial (Fin 3) ℂ, R.IsWeightedHomogeneous ![4, 6, 4] d ∧
       ∀ (τ : ℍ) (w : ℂ), MvPolynomial.eval ![ModularForm.E₄ τ, ModularForm.E₆ τ, w] R =
         ModularForm.discriminant τ * h τ := by
-    rcases lt_or_ge d 12 with hTwelve | hTwelve
+    rcases lt_or_ge d 12 with hd2 | hd2
     · refine ⟨0, MvPolynomial.isWeightedHomogeneous_zero _ _ _, fun τ w ↦ ?_⟩
       have := ModularFormClass.levelOne_neg_weight_eq_zero (by omega : (d : ℤ) - 12 < 0) h
       simp [congr_fun this τ]
-    · obtain ⟨Q, hQ, hQAux2⟩ := ih (d - 12) (by omega)
-        (ModularForm.mcast (by push_cast [Nat.cast_sub hTwelve]; ring) h)
+    · obtain ⟨Q, hQ, hQEq⟩ := ih (d - 12) (by omega)
+        (ModularForm.mcast (by push_cast [Nat.cast_sub hd2]; ring) h)
       refine ⟨MvPolynomial.C (1 / 1728 : ℂ) * (MvPolynomial.X 0 ^ 3 - MvPolynomial.X 1 ^ 2) * Q,
         ?_, fun τ w ↦ ?_⟩
       · have h12 : (MvPolynomial.C (1 / 1728 : ℂ) * (MvPolynomial.X 0 ^ 3 - MvPolynomial.X 1 ^ 2) :
@@ -106,7 +106,7 @@ private theorem exists_weighted_eisenstein_polynomial (d : ℕ) (f : ModularForm
           ring
         convert h12.mul hQ using 1
         omega
-      · have := hQAux2 τ w
+      · have := hQEq τ w
         simp only [ModularForm.mcast_apply] at this
         simp only [map_mul, MvPolynomial.eval_C, map_sub, map_pow, MvPolynomial.eval_X,
           Matrix.cons_val_zero, Matrix.cons_val_one, this,
@@ -118,7 +118,7 @@ private theorem exists_weighted_eisenstein_polynomial (d : ℕ) (f : ModularForm
   have hm := congr_fun (coe_eisenstein_monomial a b d hab) τ
   simp only [Pi.mul_apply, Pi.pow_apply] at hm
   simp only [map_add, map_mul, MvPolynomial.eval_C, map_pow, MvPolynomial.eval_X,
-    Matrix.cons_val_zero, Matrix.cons_val_one, hR2, hAux, hm]
+    Matrix.cons_val_zero, Matrix.cons_val_one, hREq, hDivEq, hm]
   ring
 
 private def slTwoVecMulEquiv (γ : SL(2, ℤ)) : (Fin 2 → ℤ) ≃ (Fin 2 → ℤ) where
@@ -135,14 +135,14 @@ private theorem eis_four_sum_locally_uniform (s : Set (Fin 2 → ℤ)) :
     TendstoLocallyUniformly (fun (t : Finset s) ↦ (∑ x ∈ t, EisensteinSeries.eisSummand 4 x ·))
       (fun z ↦ ∑' v : s, EisensteinSeries.eisSummand 4 v z) Filter.atTop := by
   have hk' : (2 : ℝ) < ((4 : ℤ) : ℝ) := by norm_num
-  have primrecRel_interleave : Summable fun x : s ↦ ‖x.val‖ ^ (-(4 : ℤ)) :=
+  have hSummable : Summable fun x : s ↦ ‖x.val‖ ^ (-(4 : ℤ)) :=
     mod_cast (EisensteinSeries.summable_one_div_norm_rpow hk').subtype s
   simp only [tendstoLocallyUniformly_iff_forall_isCompact]
   intro K hK
-  obtain ⟨A, B, hB, hStrip⟩ := subset_verticalStrip_of_isCompact hK
+  obtain ⟨A, B, hB, hKSub⟩ := subset_verticalStrip_of_isCompact hK
   refine (tendstoUniformlyOn_tsum
-    (hu := primrecRel_interleave.mul_left <| EisensteinSeries.r ⟨⟨A, B⟩, hB⟩ ^ (-(4 : ℤ) : ℝ))
-    (fun p z hz ↦ ?_)).mono hStrip
+    (hu := hSummable.mul_left <| EisensteinSeries.r ⟨⟨A, B⟩, hB⟩ ^ (-(4 : ℤ) : ℝ))
+    (fun p z hz ↦ ?_)).mono hKSub
   simpa only [EisensteinSeries.eisSummand, one_div, ← zpow_neg, norm_zpow, ← Real.rpow_intCast,
     Int.cast_neg] using
     EisensteinSeries.summand_bound_of_mem_verticalStrip (by positivity) p.1 hB hz
@@ -303,8 +303,8 @@ private theorem coeff_one_prod_linear {ι : Type*} [DecidableEq ι] (s : Finset 
     ring
 
 private theorem coeff_mem_of_eval_mem (V : Submodule ℂ (ℍ → ℂ)) (N : ℕ)
-    (Φ : ℍ → Polynomial ℂ) (hdeg : ∀ τ, (Φ τ).natDegree ≤ N)
-    (hRealization : ∀ t : ℂ, (fun τ => (Φ τ).eval t) ∈ V) (m : ℕ) : (fun τ => (Φ τ).coeff m) ∈ V := by
+    (Φ : ℍ → Polynomial ℂ) (hProdEq51 : ∀ τ, (Φ τ).natDegree ≤ N)
+    (hEvalEq80 : ∀ t : ℂ, (fun τ => (Φ τ).eval t) ∈ V) (m : ℕ) : (fun τ => (Φ τ).coeff m) ∈ V := by
   classical
   have hinj : Set.InjOn (fun i : ℕ => (i : ℂ)) (Finset.range (N + 1) : Set ℕ) :=
     fun i _ j _ h => by simpa using h
@@ -315,12 +315,12 @@ private theorem coeff_mem_of_eval_mem (V : Submodule ℂ (ℍ → ℂ)) (N : ℕ
     have hlt : (Φ τ).degree < (Finset.range (N + 1)).card := by
       rw [Finset.card_range]
       exact lt_of_le_of_lt Polynomial.degree_le_natDegree
-        (by exact_mod_cast Nat.lt_succ_of_le (hdeg τ))
+        (by exact_mod_cast Nat.lt_succ_of_le (hProdEq51 τ))
     conv_lhs => rw [Lagrange.eq_interpolate hinj hlt]
     rw [Lagrange.interpolate_apply, Polynomial.finsetSum_coeff]
     simp [Finset.sum_apply, mul_comm]
   rw [key]
-  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hRealization _)
+  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hEvalEq80 _)
 
 open Polynomial in
 private theorem interpolation_nat_degree_le {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ℂ)
@@ -342,15 +342,15 @@ private theorem homogenized_interpolation_at_node {ι : Type*} [Fintype ι] [Dec
       a ^ Fintype.card ι * (h i₀ * ∏ q' ∈ Finset.univ.erase i₀, (x - G q')) := by
   set P := ∑ q, C (h q) * ∏ q' ∈ Finset.univ.erase q, (C a * X - C (G q')) with hP
   have hcard : 0 < Fintype.card ι := Fintype.card_pos_iff.mpr ⟨i₀⟩
-  have hdeg := interpolation_nat_degree_le a G h
-  rw [← hP] at hdeg
+  have hProdEq51 := interpolation_nat_degree_le a G h
+  rw [← hP] at hProdEq51
   by_cases ha : a = 0
   · rw [ha, zero_pow hcard.ne', zero_mul]
     refine Finset.sum_eq_zero fun m hm => ?_
     rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)) with hlt | rfl
     · rw [zero_pow (by omega), mul_zero]
     · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul, zero_mul]
-  · have hRealization : P.eval (x / a) = h i₀ * ∏ q' ∈ Finset.univ.erase i₀, (x - G q') := by
+  · have hEvalEq80 : P.eval (x / a) = h i₀ * ∏ q' ∈ Finset.univ.erase i₀, (x - G q') := by
       rw [hP, eval_finsetSum, Finset.sum_eq_single i₀]
       · simp [eval_prod, mul_div_cancel₀ _ ha]
       · intro q _ hq
@@ -358,7 +358,7 @@ private theorem homogenized_interpolation_at_node {ι : Type*} [Fintype ι] [Dec
         rw [Finset.prod_eq_zero (i := i₀) (Finset.mem_erase.mpr ⟨Ne.symm hq, Finset.mem_univ _⟩)
           (by rw [hx, mul_div_cancel₀ _ ha, sub_self]), mul_zero]
       · simp
-    rw [← hRealization, eval_eq_sum_range' (n := Fintype.card ι + 1) (by omega), Finset.mul_sum]
+    rw [← hEvalEq80, eval_eq_sum_range' (n := Fintype.card ι + 1) (by omega), Finset.mul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
     have hm' : m ≤ Fintype.card ι := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
     rw [← pow_sub_mul_pow a hm', div_pow]
@@ -424,7 +424,7 @@ theorem eisenstein_representation_reduction : EisensteinRepresentationReduction 
   set h := extendGammaOneWeightFour M hM g
   choose γ hγ hGamma2 using exists_sl2_coset_representative M
   set q0 : Q := ((1 : 𝒮ℒ) : Q)
-  have hqPos2 : ∀ f : ModularForm (gammaOneWithNegOne M) 4, ⇑f ∣[(4 : ℤ)] γ q0 = ⇑f := fun f => by
+  have hSlashInv : ∀ f : ModularForm (gammaOneWithNegOne M) 4, ⇑f ∣[(4 : ℤ)] γ q0 = ⇑f := fun f => by
     rw [← hγ q0 f]
     show ⇑f ∣[(4 : ℤ)] ((1 : 𝒮ℒ) : GL (Fin 2) ℝ)⁻¹ = ⇑f
     simp
@@ -456,13 +456,13 @@ theorem eisenstein_representation_reduction : EisensteinRepresentationReduction 
       Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     rw [show (⇑E : ℍ → ℂ) = ModularForm.E₄ from rfl, ← e1]
     ring
-  have hCoeffBound : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (m : ℕ),
+  have hPowExpand : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (m : ℕ),
       (fun τ => (∑ q, C ((⇑h' ∣[(4 : ℤ)] γ q) τ) * ∏ q' ∈ Finset.univ.erase q,
         (C (ModularForm.E₄ τ) * X - C ((⇑G ∣[(4 : ℤ)] γ q') τ))).coeff m) ∈ V := by
     intro h' m
     refine coeff_mem_of_eval_mem V n _
       (fun τ => (interpolation_nat_degree_le _ _ _).trans (Nat.sub_le _ _)) (fun t => ?_) m
-    have hdeg : ∀ τ : ℍ, (∏ q, (C (t * ModularForm.E₄ τ - (⇑G ∣[(4 : ℤ)] γ q) τ) +
+    have hProdEq51 : ∀ τ : ℍ, (∏ q, (C (t * ModularForm.E₄ τ - (⇑G ∣[(4 : ℤ)] γ q) τ) +
         C ((⇑h' ∣[(4 : ℤ)] γ q) τ) * X)).natDegree ≤ n := by
       intro τ
       refine (natDegree_prod_le _ _).trans ?_
@@ -471,7 +471,7 @@ theorem eisenstein_representation_reduction : EisensteinRepresentationReduction 
           ((natDegree_C_mul_le _ _).trans natDegree_X_le))).trans ?_
       simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one]
       exact le_rfl
-    have h1 := coeff_mem_of_eval_mem V n _ hdeg (fun s => by
+    have h1 := coeff_mem_of_eval_mem V n _ hProdEq51 (fun s => by
       convert hnorm h' t s using 1
       funext τ
       rw [eval_prod]
@@ -486,18 +486,18 @@ theorem eisenstein_representation_reduction : EisensteinRepresentationReduction 
     congr 1
     refine Finset.prod_congr rfl fun q' _ => ?_
     ring
-  have hPolyBound4 : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (m : ℕ), ∃ P : MvPolynomial (Fin 3) ℂ,
+  have hPolyExists : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (m : ℕ), ∃ P : MvPolynomial (Fin 3) ℂ,
       P.IsWeightedHomogeneous ![4, 6, 4] (4 * n) ∧ ∀ τ : ℍ, ∀ w : ℂ,
         MvPolynomial.eval ![ModularForm.E₄ τ, ModularForm.E₆ τ, w] P =
           (∑ q, C ((⇑h' ∣[(4 : ℤ)] γ q) τ) * ∏ q' ∈ Finset.univ.erase q,
             (C (ModularForm.E₄ τ) * X - C ((⇑G ∣[(4 : ℤ)] γ q') τ))).coeff m := by
     intro h' m
-    obtain ⟨f, hf⟩ := hCoeffBound h' m
+    obtain ⟨f, hf⟩ := hPowExpand h' m
     obtain ⟨P, hP, hP'⟩ := exists_weighted_eisenstein_polynomial (4 * n) f
     exact ⟨P, hP, fun τ w => (hP' τ w).trans (congrFun hf τ)⟩
-  choose geomProduct hA3 hEvalE2 using hPolyBound4 E
-  choose PB hBControl hCoeffBound23 using hPolyBound4 h
-  have hRealization : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (P : ℕ → MvPolynomial (Fin 3) ℂ),
+  choose coeffFun4 hA3 hEvalE2 using hPolyExists E
+  choose PB hBControl hCoeffBound23 using hPolyExists h
+  have hEvalEq80 : ∀ (h' : ModularForm (gammaOneWithNegOne M) 4) (P : ℕ → MvPolynomial (Fin 3) ℂ),
       (∀ m τ w, MvPolynomial.eval ![ModularForm.E₄ τ, ModularForm.E₆ τ, w] (P m) =
           (∑ q, C ((⇑h' ∣[(4 : ℤ)] γ q) τ) * ∏ q' ∈ Finset.univ.erase q,
             (C (ModularForm.E₄ τ) * X - C ((⇑G ∣[(4 : ℤ)] γ q') τ))).coeff m) →
@@ -509,47 +509,47 @@ theorem eisenstein_representation_reduction : EisensteinRepresentationReduction 
     simp only [map_sum, map_mul, map_pow, MvPolynomial.eval_X, hP]
     simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, Matrix.cons_val_zero]
     rw [homogenized_interpolation_at_node q0 (ModularForm.E₄ τ) (restrictedEisensteinSeries M τ) (fun q => (⇑G ∣[(4 : ℤ)] γ q) τ)
-      (fun q => (⇑h' ∣[(4 : ℤ)] γ q) τ) (by simp only [hqPos2]; rfl)]
-    simp only [hqPos2]
+      (fun q => (⇑h' ∣[(4 : ℤ)] γ q) τ) (by simp only [hSlashInv]; rfl)]
+    simp only [hSlashInv]
     rfl
-  have hEAux2 : (⇑ModularForm.E₄ : ℍ → ℂ) ≠ 0 := fun h0 =>
+  have hE4Ne : (⇑ModularForm.E₄ : ℍ → ℂ) ≠ 0 := fun h0 =>
     EisensteinSeries.E_ne_zero (by norm_num : 3 ≤ 4) ⟨2, rfl⟩ (DFunLike.coe_injective h0)
   have hstab : ∀ q, q ≠ q0 → ⇑G ∣[(4 : ℤ)] γ q ≠ ⇑G := by
     intro q hq heq
     exact hq (hGamma2 q ((hS M hM (γ q)).mp heq))
-  refine ⟨∑ m ∈ Finset.range (n + 1), geomProduct m * MvPolynomial.X 2 ^ m * MvPolynomial.X 0 ^ (n - m),
+  refine ⟨∑ m ∈ Finset.range (n + 1), coeffFun4 m * MvPolynomial.X 2 ^ m * MvPolynomial.X 0 ^ (n - m),
     MvPolynomial.X 0 * ∑ m ∈ Finset.range (n + 1),
       PB m * MvPolynomial.X 2 ^ m * MvPolynomial.X 0 ^ (n - m), 8 * n,
-    weighted_homogeneous_interpolation n geomProduct hA3, ?_, ?_, fun τ => ?_⟩
+    weighted_homogeneous_interpolation n coeffFun4 hA3, ?_, ?_, fun τ => ?_⟩
   · have := (MvPolynomial.isWeightedHomogeneous_X ℂ ![4, 6, 4] 0).mul
       (weighted_homogeneous_interpolation n PB hBControl)
     convert this using 1
     simp
     ring
-  · let weightedColumnBlocks : Q → ℍ → ℂ := fun q => if q = q0 then ⇑ModularForm.E₄ else ⇑G - ⇑G ∣[(4 : ℤ)] γ q
-    have hFrameCond : ∏ q, weightedColumnBlocks q ≠ 0 := by
+  · let factorFun : Q → ℍ → ℂ := fun q => if q = q0 then ⇑ModularForm.E₄ else ⇑G - ⇑G ∣[(4 : ℤ)] γ q
+    have hProdNe : ∏ q, factorFun q ≠ 0 := by
       rw [Ne, UpperHalfPlane.prod_eq_zero_iff (fun q _ => ?_)]
       · rintro ⟨q, -, hq⟩
         by_cases hq' : q = q0
-        · simp only [weightedColumnBlocks, hq', ↓reduceIte] at hq
-          exact hEAux2 hq
-        · simp only [weightedColumnBlocks, hq', ↓reduceIte] at hq
+        · simp only [factorFun, hq', ↓reduceIte] at hq
+          exact hE4Ne hq
+        · simp only [factorFun, hq', ↓reduceIte] at hq
           exact hstab q hq' (sub_eq_zero.mp hq).symm
-      · simp only [weightedColumnBlocks]
+      · simp only [factorFun]
         split_ifs
         · exact ModularForm.E₄.holo'
         · exact G.holo'.sub (G.holo'.slash _ _)
-    obtain ⟨τ, hτ⟩ := Function.ne_iff.mp hFrameCond
+    obtain ⟨τ, hτ⟩ := Function.ne_iff.mp hProdNe
     refine ⟨τ, ?_⟩
-    rw [hRealization E geomProduct hEvalE2 τ]
+    rw [hEvalEq80 E coeffFun4 hEvalE2 τ]
     rw [Finset.prod_apply, ← Finset.mul_prod_erase _ _ (Finset.mem_univ q0)] at hτ
-    have h1 : weightedColumnBlocks q0 τ = ModularForm.E₄ τ := by simp [weightedColumnBlocks]
-    have h2 : ∏ q ∈ Finset.univ.erase q0, weightedColumnBlocks q τ = ∏ q' ∈ Finset.univ.erase q0,
+    have h1 : factorFun q0 τ = ModularForm.E₄ τ := by simp [factorFun]
+    have h2 : ∏ q ∈ Finset.univ.erase q0, factorFun q τ = ∏ q' ∈ Finset.univ.erase q0,
         (restrictedEisensteinSeries M τ - (⇑G ∣[(4 : ℤ)] γ q') τ) :=
-      Finset.prod_congr rfl fun q hq => by simp [weightedColumnBlocks, Finset.ne_of_mem_erase hq]; rfl
+      Finset.prod_congr rfl fun q hq => by simp [factorFun, Finset.ne_of_mem_erase hq]; rfl
     rw [h1, h2] at hτ
     exact mul_ne_zero (pow_ne_zero _ (left_ne_zero_of_mul hτ)) hτ
-  · rw [hRealization E geomProduct hEvalE2 τ, map_mul, hRealization h PB hCoeffBound23 τ, MvPolynomial.eval_X]
+  · rw [hEvalEq80 E coeffFun4 hEvalE2 τ, map_mul, hEvalEq80 h PB hCoeffBound23 τ, MvPolynomial.eval_X]
     simp only [Matrix.cons_val_zero]
     change _ = _ * (_ * (g τ * _))
     change ModularForm.E₄ τ ^ n * (ModularForm.E₄ τ * _) * g τ = _

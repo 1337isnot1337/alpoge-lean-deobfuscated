@@ -14,23 +14,23 @@ open scoped Manifold
 
 private lemma coe_hecke_action_none {l : ℕ} (hl : 0 < l) (τ : ℍ) :
     (heckeAction l none τ : ℂ) = (l : ℂ) * τ := by
-  have hMapAux4 : 0 < ((l : ℂ) * τ).im := by
+  have hImPos16 : 0 < ((l : ℂ) * τ).im := by
     rw [Complex.mul_im, Complex.natCast_re, Complex.natCast_im, zero_mul, add_zero]
     exact mul_pos (by exact_mod_cast hl) τ.im_pos
   simp only [heckeAction]
-  rw [ofComplex_apply_of_im_pos hMapAux4]
+  rw [ofComplex_apply_of_im_pos hImPos16]
 
 private lemma mdiff_hecke_action_none {l : ℕ} (hl : 0 < l) :
     MDiff (heckeAction l none) := by
   intro τ
-  have hMapAux4 : 0 < ((l : ℂ) * τ).im := by
+  have hImPos16 : 0 < ((l : ℂ) * τ).im := by
     rw [Complex.mul_im, Complex.natCast_re, Complex.natCast_im, zero_mul, add_zero]
     exact mul_pos (by exact_mod_cast hl) τ.im_pos
   have hmul : MDiff fun σ : ℍ => (l : ℂ) * σ := by
     rw [mdifferentiable_iff]
     exact (differentiable_id.const_mul (l : ℂ)).differentiableOn.congr fun z hz => by
       simp [ofComplex_apply_of_im_pos hz]
-  exact (mdifferentiableAt_ofComplex hMapAux4).comp τ (hmul τ)
+  exact (mdifferentiableAt_ofComplex hImPos16).comp τ (hmul τ)
 
 private lemma q_param_nat_mul (N l : ℕ) (z : ℂ) :
     Function.Periodic.qParam N ((l : ℂ) * z) = Function.Periodic.qParam N z ^ l := by

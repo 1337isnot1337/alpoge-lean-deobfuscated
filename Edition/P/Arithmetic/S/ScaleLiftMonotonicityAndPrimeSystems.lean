@@ -19,14 +19,14 @@ section
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.Scales
+namespace ArithmeticCore.Scale3
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone
 
 section OrderedLevels
 variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 
 theorem eventually_errorBound_mono {a a' c c' : ℕ} (ha : a' ≤ a) (hc : c ≤ c') : ∀ᶠ s : Sc in scaleFilter,
-    (ArithmeticCore.Scales.invLogPow s) a ≤ (ArithmeticCore.Scales.invLogPow s) a' ∧ s.lam ^ c ≤ s.lam ^ c' := by
+    (ArithmeticCore.Scale3.invLogPow s) a ≤ (ArithmeticCore.Scale3.invLogPow s) a' ∧ s.lam ^ c ≤ s.lam ^ c' := by
   filter_upwards [eventually_invPowers_pos_antitone, eventually_scale_pos] with s h₁ h₂
   exact ⟨h₁.2.1 ha, pow_le_pow_right₀ (by linarith [h₂.1, h₂.2.1]) hc⟩
 
@@ -71,4 +71,4 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
                 (l, j) then 1 else 0) ≤
               2 * t⁻¹ ^ 5
 
-end ArithmeticCore.Scales
+end ArithmeticCore.Scale3

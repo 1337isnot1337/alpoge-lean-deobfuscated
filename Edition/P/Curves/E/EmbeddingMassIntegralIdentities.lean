@@ -62,54 +62,54 @@ theorem lintegral_regular_eq_mass [NumberField F] (σ : F →+* ℂ) (m : ℕ) (
     simp [r]
   have hrj : ∀ (f : K) (hf : j f ∈ regularOff2 j), r ⟨j f, hf⟩ = f := fun f hf => hj (hr _)
   let B : Subalgebra F K := (regularOff2 j).comap j
-  have hPreserved2 : ∀ f, Field.IsRegularAwayFromCenter j f → f ∈ B := fun f hf => (hA _).2 ⟨f, hf, rfl⟩
+  have hDerivMem : ∀ f, Field.IsRegularAwayFromCenter j f → f ∈ B := fun f hf => (hA _).2 ⟨f, hf, rfl⟩
   haveI : IsFractionRing B K := IsFractionRing.of_field B K fun z => by
-    obtain ⟨c, hc, hc1, hcBound3⟩ := hfr z
-    exact ⟨⟨c * z, hPreserved2 _ hcBound3⟩, ⟨c, hPreserved2 _ hc1⟩, (mul_div_cancel_left₀ z hc).symm⟩
+    obtain ⟨c, hc, hc1, hMem168⟩ := hfr z
+    exact ⟨⟨c * z, hDerivMem _ hMem168⟩, ⟨c, hDerivMem _ hc1⟩, (mul_div_cancel_left₀ z hc).symm⟩
   let ι : B →ₐ[F] regularOff2 j := (j.comp B.val).codRestrict (regularOff2 j) fun f => f.2
-  have hIota7 : ∀ f : B, r (ι f) = f := fun f => hrj f.1 f.2
-  have hLiftEq17 : φ₀ ∈ B := show j φ₀ ∈ regularOff2 j by rw [hPhiEq3]; exact φ.2
-  have hInclusionEq : ι ⟨φ₀, hLiftEq17⟩ = φ := Subtype.ext hPhiEq3
-  have hContPair : r φ = φ₀ := by rw [← hInclusionEq, hIota7]
+  have hRetract : ∀ f : B, r (ι f) = f := fun f => hrj f.1 f.2
+  have hPhi0Mem : φ₀ ∈ B := show j φ₀ ∈ regularOff2 j by rw [hPhiEq3]; exact φ.2
+  have hInclusionEq : ι ⟨φ₀, hPhi0Mem⟩ = φ := Subtype.ext hPhiEq3
+  have hRPhi : r φ = φ₀ := by rw [← hInclusionEq, hRetract]
   have hra : r a = a₀ := hj (by rw [hr, hae])
-  have computable_bound_principle : r b = b₀ := hj (by rw [hr, hbe])
+  have hRb : r b = b₀ := hj (by rw [hr, hbe])
   have hinj : ∀ x : regularOff2 j →+* ℂ, x.comp (algebraMap F (regularOff2 j)) = σ →
       (∀ p : F[X], p.eval₂ σ (x φ) = 0 → p = 0) →
         Function.Injective (x.comp ι.toRingHom) := by
-    intro x hSigmaX hT
+    intro x hxMem24 hT
     rw [injective_iff_map_eq_zero]
     intro b' hb'
     by_contra hNonzero
     let R := Algebra.adjoin F {φ₀}
-    have hRRestrict : R ≤ B := Algebra.adjoin_le (Set.singleton_subset_iff.2 hLiftEq17)
-    letI : Algebra R B := (Subalgebra.inclusion hRRestrict).toRingHom.toAlgebra
+    have hAdjoinLe : R ≤ B := Algebra.adjoin_le (Set.singleton_subset_iff.2 hPhi0Mem)
+    letI : Algebra R B := (Subalgebra.inclusion hAdjoinLe).toRingHom.toAlgebra
     obtain ⟨p, hp0, hpb⟩ : IsAlgebraic R (b' : K) :=
       IntermediateField.isAlgebraic_adjoin_iff.1 (halg.isAlgebraic _)
-    have hExtensionRel : p.eval₂ (algebraMap R B) b' = 0 := by
+    have hEvalZero : p.eval₂ (algebraMap R B) b' = 0 := by
       apply Subtype.val_injective
       have h1 := hom_eval₂ p (algebraMap R B) (B.val : B →+* K) b'
       refine h1.trans ?_
       rw [ZeroMemClass.coe_zero, ← hpb, aeval_def]
       rfl
     obtain ⟨i, hi, hmem⟩ :=
-      Ideal.exists_coeff_ne_zero_mem_comap_of_root_mem hNonzero (RingHom.mem_ker.2 hb') hp0 hExtensionRel
+      Ideal.exists_coeff_ne_zero_mem_comap_of_root_mem hNonzero (RingHom.mem_ker.2 hb') hp0 hEvalZero
     have hc : (p.coeff i : K) ∈ Algebra.adjoin F {φ₀} := (p.coeff i).2
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hc
     obtain ⟨q, hq⟩ := hc
     replace hq : aeval φ₀ q = (p.coeff i : K) := hq
-    have hMapC3 : ι (algebraMap R B (p.coeff i)) = aeval φ q := by
+    have hCoeffImage : ι (algebraMap R B (p.coeff i)) = aeval φ q := by
       apply Subtype.ext
       rw [aeval_subalgebra_coe, ← hPhiEq3, aeval_algHom_apply, hq]
       rfl
     have hx0 : q.eval₂ σ (x φ) = 0 := by
       have h2 : x (aeval φ q) = 0 := by
-        rw [← hMapC3]; exact RingHom.mem_ker.1 (Ideal.mem_comap.1 hmem)
-      rw [aeval_def, hom_eval₂, hSigmaX] at h2
+        rw [← hCoeffImage]; exact RingHom.mem_ker.1 (Ideal.mem_comap.1 hmem)
+      rw [aeval_def, hom_eval₂, hxMem24] at h2
       exact h2
-    have hqPos2 := hT q hx0
+    have hTq := hT q hx0
     apply hi
     apply Subtype.val_injective
-    rw [← hq, hqPos2, map_zero]
+    rw [← hq, hTq, map_zero]
     rfl
   have hsum : ∀ T : ℂ, (∀ p : F[X], p.eval₂ σ T = 0 → p = 0) →
       ∑' x : {x : regularOff2 j →+* ℂ // x.comp (algebraMap F (regularOff2 j)) = σ ∧ x φ = T},
@@ -122,7 +122,7 @@ theorem lintegral_regular_eq_mass [NumberField F] (σ : F →+* ℂ) (m : ℕ) (
           show χ.1.1 (r (algebraMap F (regularOff2 j) c)) = σ c
           rw [r.commutes]
           exact RingHom.congr_fun χ.1.2 c,
-        by show χ.1.1 (r φ) = T; rw [hContPair]; exact χ.2⟩
+        by show χ.1.1 (r φ) = T; rw [hRPhi]; exact χ.2⟩
     have he : Function.Bijective e := by
       constructor
       · intro χ₁ χ₂ h
@@ -131,38 +131,38 @@ theorem lintegral_regular_eq_mass [NumberField F] (σ : F →+* ℂ) (m : ℕ) (
           IsLocalization.ringHom_ext (nonZeroDivisors B) <| RingHom.ext fun f => by
             have := RingHom.congr_fun h' (ι f)
             simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
-              RingHom.coe_coe, hIota7] at this
+              RingHom.coe_coe, hRetract] at this
             exact this
         exact Subtype.ext (Subtype.ext this)
-      · rintro ⟨x, hSigmaX, hxScale⟩
-        have hi := hinj x hSigmaX (hxScale ▸ hT)
+      · rintro ⟨x, hxMem24, hComp⟩
+        have hi := hinj x hxMem24 (hComp ▸ hT)
         let χ : K →+* ℂ := IsFractionRing.lift hi
         have hχ : ∀ f : B, χ (f : K) = x (ι f) := fun f => IsFractionRing.lift_algebraMap hi f
         refine ⟨⟨⟨χ, RingHom.ext fun c => ?_⟩, ?_⟩, Subtype.ext (RingHom.ext fun y => ?_)⟩
         · show χ (algebraMap F K c) = σ c
           exact (hχ (algebraMap F B c)).trans
-            ((congrArg x (ι.commutes c)).trans (RingHom.congr_fun hSigmaX c))
+            ((congrArg x (ι.commutes c)).trans (RingHom.congr_fun hxMem24 c))
         · show χ φ₀ = T
-          exact (hχ ⟨φ₀, hLiftEq17⟩).trans ((congrArg x hInclusionEq).trans hxScale)
+          exact (hχ ⟨φ₀, hPhi0Mem⟩).trans ((congrArg x hInclusionEq).trans hComp)
         · show χ (r y) = x y
           have hy : r y ∈ B := show j (r y) ∈ regularOff2 j by rw [hr]; exact y.2
-          have hIotaY : ι ⟨r y, hy⟩ = y := Subtype.ext (hr y)
-          exact (hχ ⟨r y, hy⟩).trans (congrArg x hIotaY)
+          have hIotaR : ι ⟨r y, hy⟩ = y := Subtype.ext (hr y)
+          exact (hχ ⟨r y, hy⟩).trans (congrArg x hIotaR)
     refine (Equiv.tsum_eq (Equiv.ofBijective e he)
       (fun x : {x : regularOff2 j →+* ℂ // x.comp (algebraMap F (regularOff2 j)) = σ ∧ x φ = T} =>
         ‖x.1 a / x.1 b‖ₑ ^ (2 / m : ℝ))).symm.trans (tsum_congr fun χ => ?_)
     show ‖χ.1.1 (r a) / χ.1.1 (r b)‖ₑ ^ (2 / m : ℝ) = _
-    rw [hra, computable_bound_principle, map_div₀]
+    rw [hra, hRb, map_div₀]
   unfold embeddingMass
   exact lintegral_congr_ae ((ae_transcendental_over_numberField σ).mono hsum)
 
 end Auxiliary20
 
 theorem mass_identity : IntegralComparisonOfDerivativeBounds := by
-  intro hG hMainBound2 hCBound F K _ _ _ _ hF3 j t m hz ht hm σ s
+  intro hG hMainBound hCBound F K _ _ _ _ hF j t m hz ht hm σ s
   open MilnorWood2 KaehlerDifferential in
   · haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
-    obtain ⟨hfin, -, hbij⟩ := hG.hExtension12 F K hF3.1
+    obtain ⟨hfin, -, hbij⟩ := hG.hExtension12 F K hF.1
     have halg : ∀ u : K, Transcendental F u →
         Algebra.IsAlgebraic (IntermediateField.adjoin F {u}) K := fun u hu => by
       haveI := hfin u hu
@@ -170,26 +170,26 @@ theorem mass_identity : IntegralComparisonOfDerivativeBounds := by
     have hsep : ∀ u : K, Transcendental F u → IsSeparatingTranscendental F u := fun u hu => by
       haveI := hfin u hu
       exact ⟨hu, inferInstance⟩
-    have hgen := ((hG.hArithmeticData2 F K).1 _).2 ⟨hF3, rfl⟩
+    have hgen := ((hG.hArithmeticData2 F K).1 _).2 ⟨hF, rfl⟩
     obtain ⟨hA, -⟩ := hG.place_properties F K _ j hgen hz
     obtain ⟨y₀, hy₀, hyZeroAux⟩ := hG.closureBound F K _ j hgen hz
     obtain ⟨-, -, hfr⟩ := hG.order_nonpos_and_gap_encard_eq F K _ j hgen hz
-    obtain ⟨hjAux, hch⟩ := hCBound F K hF3 j t m hz ht hm
-    have hjInjective : Function.Injective j := j.toRingHom.injective
-    have hDerivPowNeZero : LaurentSeries.derivative F (j t) ^ m ≠ 0 := pow_ne_zero _ hjAux
+    obtain ⟨hChoice, hch⟩ := hCBound F K hF j t m hz ht hm
+    have hjInj : Function.Injective j := j.toRingHom.injective
+    have hDerivPowNeZero : LaurentSeries.derivative F (j t) ^ m ≠ 0 := pow_ne_zero _ hChoice
     have hbt := hbij t (hsep t ht)
     constructor
-    · rintro ⟨φ, a, b, hNonneg6, heq, hint⟩
+    · rintro ⟨φ, a, b, hInt, heq, hint⟩
       obtain ⟨φ₀, -, hPhiEq3⟩ := (hA φ).1 φ.2
       obtain ⟨a₀, -, hae⟩ := (hA a).1 a.2
       obtain ⟨b₀, -, hbe⟩ := (hA b).1 b.2
       obtain ⟨d, hd⟩ := hbt.2 (D F K φ₀)
       replace hd : d • D F K t = D F K φ₀ := hd
-      have hDerivative : LaurentSeries.derivative F (j φ₀) = j d * LaurentSeries.derivative F (j t) :=
+      have hDerivPhi0 : LaurentSeries.derivative F (j φ₀) = j d * LaurentSeries.derivative F (j t) :=
         (hch φ₀ d).1 hd.symm
       have hb₀ : b₀ ≠ 0 := by
         rintro rfl
-        exact hNonneg6 (Subtype.ext (by simp [← hbe]))
+        exact hInt (Subtype.ext (by simp [← hbe]))
       have hs : s = a₀ / b₀ * d ^ m := by
         have h1 : j (b₀ * s) * LaurentSeries.derivative F (j t) ^ m =
             j (a₀ * d ^ m) * LaurentSeries.derivative F (j t) ^ m := by
@@ -198,41 +198,41 @@ theorem mass_identity : IntegralComparisonOfDerivativeBounds := by
                 rw [map_mul, hbe, mul_assoc]
             _ = a.1 * LaurentSeries.derivative F φ.1 ^ m := heq
             _ = j (a₀ * d ^ m) * LaurentSeries.derivative F (j t) ^ m := by
-                rw [← hPhiEq3, hDerivative, map_mul, map_pow, hae, mul_pow, mul_assoc]
-        have h2 := hjInjective (mul_right_cancel₀ hDerivPowNeZero h1)
+                rw [← hPhiEq3, hDerivPhi0, map_mul, map_pow, hae, mul_pow, mul_assoc]
+        have h2 := hjInj (mul_right_cancel₀ hDerivPowNeZero h1)
         rw [div_mul_eq_mul_div, eq_div_iff hb₀]
         linear_combination h2
       by_cases hφa : IsAlgebraic F φ₀
-      · obtain ⟨c, rfl⟩ := hF3.2 φ₀ hφa
-        have hdNonneg : d = 0 := by
+      · obtain ⟨c, rfl⟩ := hF.2 φ₀ hφa
+        have hdZero3 : d = 0 := by
           apply hbt.1
           show d • D F K t = (0 : K) • D F K t
           rw [hd, zero_smul]
           exact (D F K).map_algebraMap c
-        rw [hs, hdNonneg, zero_pow hm.ne', mul_zero, mass_zero_eq_zero σ hm]
+        rw [hs, hdZero3, zero_pow hm.ne', mul_zero, mass_zero_eq_zero σ hm]
         exact zero_le_one
-      · rw [hs, ← hMainBound2 F K hF3 σ m t φ₀ _ d hm ht hd.symm,
+      · rw [hs, ← hMainBound F K hF σ m t φ₀ _ d hm ht hd.symm,
           ← lintegral_regular_eq_mass σ m j hA hfr φ₀ a₀ b₀ (halg φ₀ hφa) φ a b hPhiEq3 hae hbe]
         exact hint
-    · intro hLeOne2
+    · intro hTrans
       have hyTranscendental : Transcendental F y₀ := fun hy => by
-        obtain ⟨c, rfl⟩ := hF3.2 y₀ hy
+        obtain ⟨c, rfl⟩ := hF.2 y₀ hy
         rw [j.commutes] at hyZeroAux
         exact algebraMap_order_not_neg c hyZeroAux
       obtain ⟨d, hd⟩ := hbt.2 (D F K y₀)
       replace hd : d • D F K t = D F K y₀ := hd
-      have hdNonneg : d ≠ 0 := by
+      have hdZero3 : d ≠ 0 := by
         rintro rfl
         have h1 := (hbij y₀ (hsep y₀ hyTranscendental)).1
           (show (1 : K) • D F K y₀ = (0 : K) • D F K y₀ by rw [← hd]; simp)
         exact one_ne_zero h1
-      have hdm : d ^ m ≠ 0 := pow_ne_zero _ hdNonneg
-      obtain ⟨c, hc, hc1, hcBound3⟩ := hfr (s / d ^ m)
-      refine ⟨⟨j y₀, (hA _).2 ⟨y₀, hy₀, rfl⟩⟩, ⟨j (c * (s / d ^ m)), (hA _).2 ⟨_, hcBound3, rfl⟩⟩,
+      have hdm : d ^ m ≠ 0 := pow_ne_zero _ hdZero3
+      obtain ⟨c, hc, hc1, hMem168⟩ := hfr (s / d ^ m)
+      refine ⟨⟨j y₀, (hA _).2 ⟨y₀, hy₀, rfl⟩⟩, ⟨j (c * (s / d ^ m)), (hA _).2 ⟨_, hMem168, rfl⟩⟩,
         ⟨j c, (hA _).2 ⟨_, hc1, rfl⟩⟩, ?_, ?_, ?_⟩
       · intro h
         apply hc
-        apply hjInjective
+        apply hjInj
         rw [map_zero]
         exact congrArg Subtype.val h
       · show j c * (j s * LaurentSeries.derivative F (j t) ^ m) =
@@ -246,8 +246,8 @@ theorem mass_identity : IntegralComparisonOfDerivativeBounds := by
                 mul_assoc]
       · rw [lintegral_regular_eq_mass σ m j hA hfr y₀ (c * (s / d ^ m)) c (halg y₀ hyTranscendental) _ _ _
             rfl rfl rfl,
-          mul_div_cancel_left₀ _ hc, hMainBound2 F K hF3 σ m t y₀ _ d hm ht hd.symm,
+          mul_div_cancel_left₀ _ hc, hMainBound F K hF σ m t y₀ _ d hm ht hd.symm,
           div_mul_cancel₀ _ hdm]
-        exact hLeOne2
+        exact hTrans
 
 end ArithmeticCore.SmoothCurveData

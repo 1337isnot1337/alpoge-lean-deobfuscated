@@ -13,11 +13,11 @@ open UpperHalfPlane
 open scoped MatrixGroups
 
 private theorem coeffs_eq_zero_of_linear_eq_zero {c d : ℤ} {τ : ℍ} (h : (c : ℂ) * τ + d = 0) : c = 0 ∧ d = 0 := by
-  have hMapAux4 := congrArg Complex.im h
+  have hImPos11 := congrArg Complex.im h
   simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-    add_zero, Complex.zero_im] at hMapAux4
+    add_zero, Complex.zero_im] at hImPos11
   have hc : c = 0 := by
-    rcases mul_eq_zero.1 hMapAux4 with hc | hc
+    rcases mul_eq_zero.1 hImPos11 with hc | hc
     · exact_mod_cast hc
     · exact absurd hc τ.im_ne_zero
   subst hc
@@ -28,9 +28,9 @@ private theorem modular_group_denom_ne_zero (g : SL(2, ℤ)) (τ : ℍ) :
     ((g 1 0 : ℤ) : ℂ) * τ + ((g 1 1 : ℤ) : ℂ) ≠ 0 := by
   intro h
   obtain ⟨h0, h1⟩ := coeffs_eq_zero_of_linear_eq_zero h
-  have hDetAux4 := g.2
-  rw [Matrix.det_fin_two] at hDetAux4
-  simp [h0, h1] at hDetAux4
+  have hDet := g.2
+  rw [Matrix.det_fin_two] at hDet
+  simp [h0, h1] at hDet
 
 private theorem hecke_matrix_bottom_row (l : ℕ) (hl : 0 < l) (B : Option (Fin l)) :
     heckeMatrix l B 1 0 = 0 ∧ heckeMatrix l B 1 1 ≠ 0 := by
@@ -43,16 +43,16 @@ private theorem coe_hecke_action_eq_fraction {l : ℕ} (hl : 0 < l) (B : Option 
   have hl' : (0 : ℝ) < l := by exact_mod_cast hl
   cases B with
   | none =>
-    have hMapAux4 : 0 < ((l : ℂ) * τ).im := by
+    have hImPos11 : 0 < ((l : ℂ) * τ).im := by
       simpa using mul_pos hl' τ.im_pos
     simp only [heckeAction, heckeMatrix]
-    rw [ofComplex_apply_of_im_pos hMapAux4]
+    rw [ofComplex_apply_of_im_pos hImPos11]
     simp
   | some k =>
-    have hMapAux4 : 0 < (((τ : ℂ) + k.val) / l).im := by
+    have hImPos11 : 0 < (((τ : ℂ) + k.val) / l).im := by
       simpa using div_pos τ.im_pos hl'
     simp only [heckeAction, heckeMatrix]
-    rw [ofComplex_apply_of_im_pos hMapAux4]
+    rw [ofComplex_apply_of_im_pos hImPos11]
     simp
 
 private theorem fractional_linear_comp_eq_mul (M N : Matrix (Fin 2) (Fin 2) ℤ) (z : ℂ)

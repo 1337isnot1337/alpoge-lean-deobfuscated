@@ -19,7 +19,7 @@ open CategoryTheory AlgebraicGeometry
 
 namespace SchemeGeometry
 
-private theorem support_nonempty_iff_ne_top {A : Scheme.{u}} (I : A.IdealSheafData) :
+private theorem exists_mem_support_iff_ne_top {A : Scheme.{u}} (I : A.IdealSheafData) :
     (∃ x, x ∈ I.support) ↔ I ≠ ⊤ := by
   constructor
   · rintro ⟨x, hx⟩ rfl
@@ -34,10 +34,10 @@ private theorem support_nonempty_iff_ne_top {A : Scheme.{u}} (I : A.IdealSheafDa
 private theorem comap_iso_eq_top_iff {A B : Scheme.{u}} (e : A ≅ B) (J : B.IdealSheafData) :
     J.comap e.hom = ⊤ ↔ J = ⊤ := by
   constructor
-  · intro hIndexJ
+  · intro hPrev
     have h1 : (J.comap e.hom).comap e.inv = J := by
       rw [← Scheme.IdealSheafData.comap_comp, e.inv_hom_id, Scheme.IdealSheafData.comap_id]
-    rw [← h1, hIndexJ]
+    rw [← h1, hPrev]
     simp
   · rintro rfl
     simp
@@ -78,16 +78,16 @@ theorem trim_unit_centers {X' X : Scheme.{u}} {φ : X' ⟶ X}
     {t : BlowupSequence2 X'} {s : BlowupSequence2 X}
     (h : IsSequencePullback φ t s) :
     isPullbackAfterOmittingEmptyCenters φ t.trimUnitCenters s := by
-  obtain ⟨hlen, σ, hZeroTerm, hStep17, hInvariant3⟩ := h
+  obtain ⟨hlen, σ, ho, hStageProp, hInvariant⟩ := h
   have hStagePullback : ∀ (i : ℕ) (hi : i ≤ t.length),
       IsPullback (σ i hi) (t.structureMap2 i) (s.structureMap2 i) φ :=
-    isPullback_projection φ t s t.length σ hZeroTerm hStep17
+    isPullback_projection φ t s t.length σ ho hStageProp
   have hIntervalPullback : ∀ (a b : ℕ) (hab : a ≤ b) (hb : b ≤ t.length),
       IsPullback (σ b hb) (t.dropUnit hab) (s.dropUnit hab) (σ a (hab.trans hb)) :=
-    isPullback_transition t s t.length σ hStep17
-  obtain ⟨e, he1, hESq⟩ :
+    isPullback_transition t s t.length σ hStageProp
+  obtain ⟨e, he1, heSpec⟩ :
       ∃ e : ∀ i : ℕ, i ≤ t.trimUnitCenters.length →
-          (t.trimUnitCenters.modelOver i ≅ Limits.pullback φ (s.structureMap2 (t.retainedIndex i))),
+          (t.trimUnitCenters.obj2 i ≅ Limits.pullback φ (s.structureMap2 (t.retainedIndex i))),
         (∀ (i : ℕ) (hi : i ≤ t.trimUnitCenters.length),
             (e i hi).hom ≫ Limits.pullback.fst φ (s.structureMap2 (t.retainedIndex i))
               = t.structureMap2 (t.retainedIndex i)) ∧
@@ -116,8 +116,8 @@ theorem trim_unit_centers {X' X : Scheme.{u}} {φ : X' ⟶ X}
         (((hStagePullback i hi'.le).flip).isoPullback.hom) = t.center i := by
       rw [← Scheme.IdealSheafData.comap_comp,
         ((hStagePullback i hi'.le).flip).isoPullback_hom_snd]
-      exact (hInvariant3 i hi').symm
-    rw [support_nonempty_iff_ne_top]
+      exact (hInvariant i hi').symm
+    rw [exists_mem_support_iff_ne_top]
     constructor
     · intro hNonzero
       refine t.exists_retained_index_of_ne_top hi' ?_
@@ -131,18 +131,18 @@ theorem trim_unit_centers {X' X : Scheme.{u}} {φ : X' ⟶ X}
   · intro i hi
     rw [he1 i hi, t.trim_unit_centers_to_base]
   · intro i hi hr
-    have hbIntegrable : t.retainedIndex (i + 1) ≤ t.length :=
+    have hRetainedLe : t.retainedIndex (i + 1) ≤ t.length :=
       t.retained_index_le_length (show i + 1 ≤ t.trimmedLength from hi)
     apply Limits.pullback.hom_ext
     · rw [Category.assoc, Category.assoc, he1, s.base_change_transition_comp_fst, he1, t.trim_unit_centers_step i]
       exact t.transition_comp_structure_map (t.monotone_retained_index (Nat.le_succ i))
-    · rw [Category.assoc, Category.assoc, hESq, s.base_change_transition_comp_snd, ← Category.assoc, hESq,
+    · rw [Category.assoc, Category.assoc, heSpec, s.base_change_transition_comp_snd, ← Category.assoc, heSpec,
         t.trim_unit_centers_step i]
       exact (hIntervalPullback (t.retainedIndex i) (t.retainedIndex (i + 1))
-        (t.monotone_retained_index (Nat.le_succ i)) hbIntegrable).w.symm
+        (t.monotone_retained_index (Nat.le_succ i)) hRetainedLe).w.symm
   · intro i hi
-    rw [hESq i hi.le]
-    exact hInvariant3 (t.retainedIndex i) (t.retained_index_lt_length hi)
+    rw [heSpec i hi.le]
+    exact hInvariant (t.retainedIndex i) (t.retained_index_lt_length hi)
 
 end IsSequencePullback
 

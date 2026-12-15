@@ -73,22 +73,22 @@ end PowerBalancingFromIdealBounds
 open PowerBalancingFromIdealBounds in
 theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
   classical
-  intro hApproximation4 field_estimates F _ _ r hr y hy
+  intro lDef hFieldEstimates F _ _ r hr y hy
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hy' : (y : F) ≠ 0 := by exact_mod_cast hy
-  have hGSize := (field_estimates F y y).2.2.2.2.2.1 hy
-  have hNBound : 0 ≤ logNorm2 y := hGSize.1
-  have hLD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD4
-  set g : InfinitePlace F → ℝ := fun w => (logNorm2 y / finrank ℚ F - Real.log (w (y : F))) / r with hgDef2
+  have hEst := (hFieldEstimates F y y).2.2.2.2.2.1 hy
+  have hLogNormNonneg : 0 ≤ logNorm2 y := hEst.1
+  have hOneLeLD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD4
+  set g : InfinitePlace F → ℝ := fun w => (logNorm2 y / finrank ℚ F - Real.log (w (y : F))) / r with hTermEq13
   have hRG : ∀ w : InfinitePlace F, (r : ℝ) * g w = logNorm2 y / finrank ℚ F - Real.log (w (y : F)) := by
     intro w
-    simp only [hgDef2]
+    simp only [hTermEq13]
     field_simp
   have hg : ∑ w : InfinitePlace F, (w.mult : ℝ) * g w = 0 := by
     have e1 : ∀ w : InfinitePlace F, (w.mult : ℝ) * g w =
         ((w.mult : ℝ) * (logNorm2 y / finrank ℚ F) - (w.mult : ℝ) * Real.log (w (y : F))) / r := by
-      intro w; simp only [hgDef2]; ring
+      intro w; simp only [hTermEq13]; ring
     rw [Finset.sum_congr rfl (fun w _ => e1 w), ← Finset.sum_div, Finset.sum_sub_distrib,
       ← Finset.sum_mul, sum_place_mult_eq_finrank2, sum_mult_log_eq_log_norm y hy]
     have : (finrank ℚ F : ℝ) * (logNorm2 y / finrank ℚ F) = logNorm2 y := by field_simp
@@ -108,7 +108,7 @@ theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
       rw [← Real.exp_nat_mul]
     rw [this, hg, Real.exp_zero, Ideal.absNorm_top]
     simp
-  obtain ⟨ζ, -, hZetaNe, hζ⟩ := hApproximation4 F ⊤ top_ne_bot (fun w => Real.exp (g w)) (fun w => Real.exp_pos _) hNormLe
+  obtain ⟨ζ, -, hZetaNe, hζ⟩ := lDef F ⊤ top_ne_bot (fun w => Real.exp (g w)) (fun w => Real.exp_pos _) hNormLe
   have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZetaNe
   have hLogBound : ∀ w : InfinitePlace F, Real.log (w (ζ : F)) ≤ onePlusLogAbsDiscriminant F + g w := by
     intro w
@@ -146,10 +146,10 @@ theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
     exact_mod_cast Int.natAbs_ne_zero.2 hNormNe
   have hα0 : α ≠ 0 := left_ne_zero_of_mul (hα ▸ hCastNe)
   have hα' : (α : F) ≠ 0 := by exact_mod_cast hα0
-  have hGapLe : 0 ≤ logHouse y - logNorm2 y / finrank ℚ F := by
+  have hHouseGap : 0 ≤ logHouse y - logNorm2 y / finrank ℚ F := by
     have : logNorm2 y / finrank ℚ F ≤ logHouse y := by
       rw [div_le_iff₀ hd, mul_comm]
-      exact hGSize.2
+      exact hEst.2
     linarith
   refine ⟨ζ, α, ((Algebra.norm ℤ ζ).natAbs : ℤ), ?_, ?_, ?_, ?_, ?_⟩
   · exact_mod_cast Int.natAbs_ne_zero.2 hNormNe
@@ -158,7 +158,7 @@ theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
       rw [Int.natCast_natAbs, Int.cast_abs, abs_abs]
     rw [hs]
     exact hLogNormLe
-  · refine logHouse_le (add_nonneg (div_nonneg hNBound hd.le) (mul_nonneg hr'.le (by linarith))) fun w => ?_
+  · refine logHouse_le (add_nonneg (div_nonneg hLogNormNonneg hd.le) (mul_nonneg hr'.le (by linarith))) fun w => ?_
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
     have hPos51 : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
     have e : w (((y * ζ ^ r : 𝓞 F)) : F) =
@@ -171,7 +171,7 @@ theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
     have h1 := mul_le_mul_of_nonneg_left (hLogBound w) hr'.le
     rw [mul_add, hRG w] at h1
     linarith
-  · refine logHouse_le (add_nonneg (div_nonneg hGapLe hr'.le) (mul_nonneg hd.le (by linarith)))
+  · refine logHouse_le (add_nonneg (div_nonneg hHouseGap hr'.le) (mul_nonneg hd.le (by linarith)))
       fun w => ?_
     have hAlphaPos : 0 < w (α : F) := InfinitePlace.pos_iff.2 hα'
     have hPos51 : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
@@ -187,10 +187,10 @@ theorem power_balancing_from_ideal_bounds : PowerBalancingFromIdealBounds := by
       unfold logNorm2
       rw [← hProdEq, Real.log_mul hAlphaPos.ne' hPos51.ne']
       ring
-    have hMain : -g w ≤ (logHouse y - logNorm2 y / finrank ℚ F) / r := by
+    have hNegGLe : -g w ≤ (logHouse y - logNorm2 y / finrank ℚ F) / r := by
       have h1 : Real.log (w (y : F)) ≤ logHouse y := log_place_le_logHouse2 y hy w
       have h3 : -g w = (Real.log (w (y : F)) - logNorm2 y / finrank ℚ F) / r := by
-        simp only [hgDef2]
+        simp only [hTermEq13]
         ring
       rw [h3]
       gcongr

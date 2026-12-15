@@ -62,7 +62,7 @@ theorem irreducible_map_iff_of_is_alg_closed [IsAlgClosed k] (P : MvPolynomial �
   rw [← e, total_degree_map_of_injective2 (algebraMap k K).injective] at d1
   rw [← e2] at d2
   have d3 := (total_degree_map_le3 φ.toRingHom a).trans_eq (total_degree_map_of_injective2 i a).symm
-  have twice_combined_width_bound := (total_degree_map_le3 φ.toRingHom b).trans_eq (total_degree_map_of_injective2 i b).symm
+  have hBoundEq := (total_degree_map_le3 φ.toRingHom b).trans_eq (total_degree_map_of_injective2 i b).symm
   exact (h.2 e2).imp (fun u => is_unit_iff_ne_zero_and_total_degree_eq_zero.2 ⟨n.1, by have := (is_unit_iff_ne_zero_and_total_degree_eq_zero.1 u).2; omega⟩) fun u => is_unit_iff_ne_zero_and_total_degree_eq_zero.2 ⟨n.2, by have := (is_unit_iff_ne_zero_and_total_degree_eq_zero.1 u).2; omega⟩
 
 theorem irreducible_dvd_of_common_root {D : Type} [CommRing D] [IsDomain D] [UniqueFactorizationMonoid D] {g : D →+* K} (i : Function.Injective g) {t : K}

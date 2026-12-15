@@ -50,12 +50,12 @@ private theorem exists_int_poly_bound (f : ℤ[X]) : ∃ g, IntPolynomialBound g
     exact Int.natCast_nonneg _
 
 theorem uniform_bounds_assembly : FieldBoundConsequences := by
-  refine ⟨fun F _ _ B ↦ ⟨fun h d f α β hd hα hfin hIdentity ↦ ?_, fun h d f α β hd hα hfin hPrimeAux ↦ ?_⟩,
+  refine ⟨fun F _ _ B ↦ ⟨fun h d f α β hd hα hfin hIdentity ↦ ?_, fun h d f α β hd hα hfin hAltHyp ↦ ?_⟩,
     fun B h f α hd hf hinf ↦ ?_⟩
   · obtain ⟨g, hF, hf, hβ⟩ := exists_projective_height_bound f β
     exact ⟨B g, h g hF d f α β hd hf hβ hα hfin hIdentity⟩
   · obtain ⟨g, hF, hf, hβ⟩ := exists_projective_height_bound f β
-    exact ⟨B g, h g hF d f α β hd hf hβ hα hfin hPrimeAux⟩
+    exact ⟨B g, h g hF d f α β hd hf hβ hα hfin hAltHyp⟩
   · obtain ⟨g, hg⟩ := exists_int_poly_bound f
     exact ⟨B g, h g f α hg hd hf hinf⟩
 

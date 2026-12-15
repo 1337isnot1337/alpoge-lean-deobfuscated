@@ -6,7 +6,7 @@ constructs a connected frame by allowing direction changes at other vertices.
 import P.Arithmetic.R.ResidueFieldDirectionValuations
 
 noncomputable section
-namespace ArithmeticCore.GaussNorm.AlgebraicOrbits
+namespace ArithmeticCore.GaussNorm.CoverLemmas
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F]
@@ -27,8 +27,7 @@ theorem gauss_mem_of_equiv {t : F} {w v : Valuation F Γ} (hw : w ∈ gaussValua
 
 variable {D : Derivation K F F} {base : Set F} {pairing_radical_bound : (F → F) → Set F}
 
-def isGaussVertex (C : Complex 2 K F D base pairing_radical_bound) (t : F) (x : C.V) : Prop :=
-    (C.S x).projectedUnitValuation ∈ gaussValuations K t
+def isGaussVertex (C : Complex 2 K F D base pairing_radical_bound) (t : F) (x : C.V) : Prop := (C.S x).projectedUnitValuation ∈ gaussValuations K t
 
 inductive DirectionStep (C : Complex 2 K F D base pairing_radical_bound) (t : F) : (Σ x, (C.S x).Dir) → (Σ x, (C.S x).Dir) → Prop
   | edge {e e'} : C.Edge e e' → DirectionStep C t e e'
@@ -53,32 +52,30 @@ theorem vertex_path_connected (x y : C.V) : Relation.ReflTransGen (fun y z : C.V
 theorem reachable_gauss_vertex_or_direction_path (x0 : {x // isGaussVertex C t x}) (z : C.V)
     (hz : Relation.ReflTransGen (fun y z : C.V => ∃ d d', C.Edge ⟨y, d⟩ ⟨z, d'⟩) x0.1 z) :
     (∃ h : isGaussVertex C t z, Relation.ReflTransGen (fun y z => ∃ d d', GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 ⟨z, h⟩) ∨
-    (¬ isGaussVertex C t z ∧ ∃ v : {x // isGaussVertex C t x}, Relation.ReflTransGen (fun y z => ∃ d d',
-        GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 v ∧
-      ∃ coordWeight, ∀ d, Relation.TransGen (DirectionStep C t) ⟨v.1, coordWeight⟩ ⟨z, d⟩) := by
+    (¬ isGaussVertex C t z ∧ ∃ v : {x // isGaussVertex C t x}, Relation.ReflTransGen (fun y z => ∃ d d', GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 v ∧
+      ∃ startDir, ∀ d, Relation.TransGen (DirectionStep C t) ⟨v.1, startDir⟩ ⟨z, d⟩) := by
   induction hz with
   | refl => exact Or.inl ⟨x0.2, Relation.ReflTransGen.refl⟩
   | @tail y z _ hyz ih =>
     obtain ⟨e1, e2, he⟩ := hyz
-    rcases ih with ⟨hy, r⟩ | ⟨hy, v, r, coordWeight, p⟩
+    rcases ih with ⟨hy, r⟩ | ⟨hy, v, r, startDir, p⟩
     · by_cases hz : isGaussVertex C t z
       · exact Or.inl ⟨hz, r.tail ⟨e1, e2, Relation.TransGen.single (DirectionStep.edge he)⟩⟩
       · exact Or.inr ⟨hz, ⟨y, hy⟩, r, e1, fun d =>
           (Relation.TransGen.single (DirectionStep.edge he)).tail (DirectionStep.permutePairing e2 d hz)⟩
     · by_cases hz : isGaussVertex C t z
-      · exact Or.inl ⟨hz, r.tail ⟨coordWeight, e2, (p e1).tail (DirectionStep.edge he)⟩⟩
-      · exact Or.inr ⟨hz, v, r, coordWeight, fun d => ((p e1).tail (DirectionStep.edge he)).tail (DirectionStep.permutePairing e2 d hz)⟩
+      · exact Or.inl ⟨hz, r.tail ⟨startDir, e2, (p e1).tail (DirectionStep.edge he)⟩⟩
+      · exact Or.inr ⟨hz, v, r, startDir, fun d => ((p e1).tail (DirectionStep.edge he)).tail (DirectionStep.permutePairing e2 d hz)⟩
 
 variable {C t}
-def gaussFrame (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅) (hcov : ∀ w ∈ gaussValuations K t,
-    ∃ x, (C.S x).projectedUnitValuation.IsEquiv w)
+def gaussFrame (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (C.S x).projectedUnitValuation.IsEquiv w)
     (x0 : {x // isGaussVertex C t x}) : Frame D t where
   V := {x // isGaussVertex C t x}
   finite := by haveI := C.finite; infer_instance
   root := x0
   S x := C.S x.1
-  coneMetricMatrix x := x.2
-  jet_block_map_eq_top w hw := by
+  ultrametric2 x := x.2
+  compat17 w hw := by
     obtain ⟨x, hx⟩ := hcov w hw
     exact ⟨⟨x, gauss_mem_of_equiv hw hx⟩, hx⟩
   localSpec x := hc x.1
@@ -88,7 +85,7 @@ def gaussFrame (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C
     · exact r
     · exact absurd x.2 h
 
-section coneMetricMatrix
+section ultrametric2
 variable [IsUltrametricDist K] [IsAlgClosed K]
 
 theorem to_absolute_value_apply (x : K) : NormedField.toAbsoluteValue K x = ‖x‖ := rfl
@@ -117,8 +114,7 @@ theorem gauss_norm_X_sub_C2 (r : K) :
       (p := Polynomial.X - Polynomial.C r) (hc := zero_le_one) (i := 0)
     rwa [c0, to_absolute_value_apply, norm_neg, pow_zero, mul_one] at this
 
-theorem exists_const_matching_linear_valuation (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t =
-    1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
+theorem exists_const_matching_linear_valuation (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t = 1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
     (r : K) : ∃ m : K, ‖m‖ = max 1 ‖r‖ ∧ w (t - ι r) = w (ι m) := by
   by_cases hr : ‖r‖ ≤ 1
   · refine ⟨1, by simp [max_eq_left hr], ?_⟩
@@ -138,7 +134,7 @@ theorem exists_const_matching_gauss_norm_and_value (w : Valuation F Γ) (hN : is
   have hm : ∀ P Q : Polynomial K, (P * Q).gaussNorm (NormedField.toAbsoluteValue K) 1 =
       P.gaussNorm (NormedField.toAbsoluteValue K) 1 * Q.gaussNorm (NormedField.toAbsoluteValue K) 1 :=
     fun P Q => Polynomial.gaussNorm_mul (c := 1) (hna := hna) (hc := one_pos) (p := P) (q := Q)
-  have hProdBound : ∀ s : Multiset K, ∃ m : K,
+  have hGaussNormProd : ∀ s : Multiset K, ∃ m : K,
       ‖m‖ = (s.map fun a => Polynomial.X - Polynomial.C a).prod.gaussNorm (NormedField.toAbsoluteValue K) 1 ∧
       w (Polynomial.aeval t (s.map fun a => Polynomial.X - Polynomial.C a).prod) = w (ι m) := by
     intro s
@@ -147,18 +143,18 @@ theorem exists_const_matching_gauss_norm_and_value (w : Valuation F Γ) (hN : is
       refine ⟨1, ?_, by simp⟩
       rw [Multiset.map_zero, Multiset.prod_zero, ← map_one Polynomial.C, Polynomial.gaussNorm_C, to_absolute_value_apply]
     | cons r s ih =>
-      obtain ⟨m, hm1, hHalfBound⟩ := ih
-      obtain ⟨m', hOneLeM, hSumBound31⟩ := exists_const_matching_linear_valuation w hN h1 hs r
+      obtain ⟨m, hm1, hmBound⟩ := ih
+      obtain ⟨m', hOneLeM, hSumBound⟩ := exists_const_matching_linear_valuation w hN h1 hs r
       refine ⟨m' * m, ?_, ?_⟩
       · rw [Multiset.map_cons, Multiset.prod_cons, hm, gauss_norm_X_sub_C2, norm_mul, hOneLeM, hm1]
       · simp only [Multiset.map_cons, Multiset.prod_cons, map_mul, map_sub, Polynomial.aeval_X,
           Polynomial.aeval_C]
-        rw [hHalfBound, hSumBound31]
-  obtain ⟨m, hFirst, h2'⟩ := hProdBound P.roots
+        rw [hmBound, hSumBound]
+  obtain ⟨m, hMRoots, h2'⟩ := hGaussNormProd P.roots
   have e := Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C (p := P) IsAlgClosed.card_roots_eq_natDegree
   refine ⟨P.leadingCoeff * m, ?_, ?_⟩
   · conv_rhs => rw [← e]
-    rw [hm, Polynomial.gaussNorm_C, to_absolute_value_apply, norm_mul, hFirst]
+    rw [hm, Polynomial.gaussNorm_C, to_absolute_value_apply, norm_mul, hMRoots]
   · conv_lhs => rw [← e]
     simp only [map_mul, Polynomial.aeval_C]
     rw [h2']
@@ -181,28 +177,26 @@ theorem mem_centered_of_sub_not_lt_one2 (w : Valuation F Γ) (hN : isNormCompati
   · have := Polynomial.le_gaussNorm (v := NormedField.toAbsoluteValue K) (c := 1) (p := P) (hc := zero_le_one) (i := n)
     rw [to_absolute_value_apply, one_pow, mul_one] at this
     rw [hm]; exact this
-end coneMetricMatrix
+end ultrametric2
 
-theorem direction_le_one_of_order_zero {S : DirectionalValuationSystem 2 K F D} (d : S.Dir) {g : F} (h :
-    S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) :
+theorem direction_le_one_of_order_zero {S : DirectionalValuationSystem 2 K F D} (d : S.Dir) {g : F} (h : S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) :
     S.w d g ≤ 1 := by
-  by_cases hStepAux5 : g = 0
-  · simp [hStepAux5]
-  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
-  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hStepAux5
+  by_cases hNeZero97 : g = 0
+  · simp [hNeZero97]
+  have hx : S.w d g ≠ 0 := (Valuation.ne_zero_iff _).2 hNeZero97
+  have hx0 : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hNeZero97
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx0 one_ne_zero] at h
   rw [le_iff_dim_lt_or_eq_and_order_ge2 hx one_ne_zero, S.size d g, ho]
   rcases h with h | ⟨h, h'⟩
   · exact Or.inl h
   · exact Or.inr ⟨h, by rwa [S.real2 g] at h'⟩
 
-theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t : F} (homogeneous_eq_span_variable_pow :
-    ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1)) :
+theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t : F} (hNotGenericUnit : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1)) :
     (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
   rcases lt_trichotomy (S.projectedUnitValuation t) 1 with h | h | h
   · exact Or.inl fun d => (dir_lt_one_of_base_lt_one (S := S) d h).le
-  · push_neg at homogeneous_eq_span_variable_pow
-    obtain ⟨c, hc⟩ := homogeneous_eq_span_variable_pow h
+  · push_neg at hNotGenericUnit
+    obtain ⟨c, hc⟩ := hNotGenericUnit h
     left; intro d
     have hc1 : S.projectedUnitValuation (ι c) ≤ 1 := by
       have := S.projectedUnitValuation.map_sub t (t - ι c)
@@ -211,11 +205,9 @@ theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t 
     have := (S.w d).map_add (t - ι c) (ι c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one (S := S) d hc).le (direction_le_one_of_order_zero d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 <
-      S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
 
-theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (core : Core C) {t : F} (h1 :
-    (1 : F) ∈ base) (htBound5 : t ∈ base)
+theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (core : Core C) {t : F} (h1 : (1 : F) ∈ base) (htBase : t ∈ base)
     (hT : ∀ δ, t ∈ pairing_radical_bound δ) (hD : D t ≠ 0) :
     ∃ x, (C.S x).projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ (C.S x).projectedUnitValuation (t - ι c) < 1 := by
   by_contra hno
@@ -223,8 +215,8 @@ theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (c
   have sg : ∀ x, (∀ d, (C.S x).w d t ≤ 1) ∨ ∀ d, 1 < (C.S x).w d t := fun x =>
     directions_le_one_or_gt_one (C.S x) fun ⟨a, b⟩ => by obtain ⟨c, hc⟩ := hno x a; exact b c hc
   have t0 : t ≠ 0 := fun h => hD (by rw [h, map_zero])
-  obtain ⟨x, d, hx⟩ := core.full t htBound5 1 h1 (by rwa [div_one])
-  obtain ⟨x', d', hx'⟩ := core.full 1 h1 t htBound5 (by
+  obtain ⟨x, d, hx⟩ := core.full t htBase 1 h1 (by rwa [div_one])
+  obtain ⟨x', d', hx'⟩ := core.full 1 h1 t htBase (by
     intro h
     have := D.leibniz t (1 / t)
     rw [mul_one_div_cancel t0, D.map_one_eq_zero, h, smul_zero, zero_add, smul_eq_mul] at this
@@ -243,10 +235,9 @@ theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (c
   exact not_lt.2 (key x' (vertex_path_connected C _ _) d') hx'
 
 theorem exists_gauss_vertex [IsUltrametricDist K] [IsAlgClosed K] (C : Complex 2 K F D base pairing_radical_bound) (core : Core C)
-    (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t : F} (h1 : (1 : F) ∈ base) (htBound5 :
-        t ∈ base) (hT : ∀ δ, t ∈ pairing_radical_bound δ)
+    (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t : F} (h1 : (1 : F) ∈ base) (htBase : t ∈ base) (hT : ∀ δ, t ∈ pairing_radical_bound δ)
     (hD : D t ≠ 0) : ∃ x, isGaussVertex C t x := by
-  obtain ⟨x, a, b⟩ := exists_gauss_vertex3 C core h1 htBound5 hT hD
+  obtain ⟨x, a, b⟩ := exists_gauss_vertex3 C core h1 htBase hT hD
   exact ⟨x, mem_centered_of_sub_not_lt_one2 _ (hN x) a b⟩
 
-end ArithmeticCore.GaussNorm.AlgebraicOrbits
+end ArithmeticCore.GaussNorm.CoverLemmas

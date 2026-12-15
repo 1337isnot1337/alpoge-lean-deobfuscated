@@ -9,7 +9,7 @@ public import P.Arithmetic.C.CartanAndIsotropicStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -37,27 +37,27 @@ end ScaledVectorInjectiveFromFirstColumn
 
 open ScaledVectorInjectiveFromFirstColumn in
 theorem scaled_vector_injective_from_first_column : ScaledVectorInjectiveFromFirstColumn := by
-  intro hinj p _ hp J hStepError hDetAux4 g hg g' hg' v v' hWitness hlen hAux2 hTenLe2 hq hVEq
+  intro hinj p _ hp J hTraceBound hDetLe g hg g' hg' v v' hWitness hlen hAux hTenLe hq hVEq
   rcases scalar_eq_or_neg_of_same_length hWitness hlen hVEq with hβ | hβ
   · have hc : g' 1 0 = g 1 0 := _root_.inv_inj.mp hβ
     have ha : g' 0 0 = g 0 0 := by
       rw [hc] at hq
-      exact ((div_left_inj' hAux2).mp hq).symm
-    refine Or.inl ⟨(hinj p hp J hStepError hDetAux4 g hg g' hg' ha.symm hc.symm).symm, ?_⟩
+      exact ((div_left_inj' hAux).mp hq).symm
+    refine Or.inl ⟨(hinj p hp J hTraceBound hDetLe g hg g' hg' ha.symm hc.symm).symm, ?_⟩
     rw [hβ] at hVEq
-    exact (smul_right_injective _ (inv_ne_zero hAux2) hVEq).symm
+    exact (smul_right_injective _ (inv_ne_zero hAux) hVEq).symm
   · have hc : g' 1 0 = -g 1 0 := by rw [← _root_.inv_inj, inv_neg, hβ]
     have ha : g' 0 0 = -g 0 0 := by
       rw [hc, div_neg, eq_neg_iff_add_eq_zero, ← add_div, div_eq_zero_iff] at hq
       rcases hq with hq | hq
       · linear_combination hq
-      · exact absurd hq hAux2
+      · exact absurd hq hAux
     have hng := neg_mem_cartan_normalizer              hg
-    refine Or.inr ⟨(hinj p hp J hStepError hDetAux4 (-g) hng g' hg' ?_ ?_).symm, ?_⟩
+    refine Or.inr ⟨(hinj p hp J hTraceBound hDetLe (-g) hng g' hg' ?_ ?_).symm, ?_⟩
     · simp [Matrix.SpecialLinearGroup.coe_neg, ha]
     · simp [Matrix.SpecialLinearGroup.coe_neg, hc]
     · rw [hβ, neg_smul, ← smul_neg] at hVEq
-      have := (smul_right_injective _ (inv_ne_zero hAux2) hVEq)
+      have := (smul_right_injective _ (inv_ne_zero hAux) hVEq)
       rw [this, neg_neg]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

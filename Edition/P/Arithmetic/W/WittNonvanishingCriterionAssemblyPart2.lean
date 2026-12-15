@@ -1,0 +1,30 @@
+/- Reading edition
+Combines the characteristic-polynomial degree bound and supporting Witt-lifting lemmas
+with an auxiliary criterion hypothesis to prove the prime Witt nonvanishing statement.
+-/
+
+import P.Arithmetic.W.WeightedBivariateDivisionBoundsPart2
+import P.Arithmetic.W.WeightedCharpolyDegreeBoundsPart2
+import P.Arithmetic.Q.QuotientCharpolysAndMultiplicationRankPart2
+import P.Arithmetic.B.BoundedRemaindersFromRankEstimatesPart2
+import P.Arithmetic.C.CurveCongruenceDifferentialClosurePart2
+import P.Arithmetic.C.CurveDifferentialNondivisibilityPart3
+import P.Arithmetic.W.WeightedRemaindersAndNormCongruencesPart2
+import P.Arithmetic.C.CoefficientDivisionAndReducedRepresentativesPart2
+import P.Arithmetic.W.WittCarryAndWeightedPolynomialLiftsPart2
+import P.Arithmetic.D.DehomogenizationDerivAndLiftRelationPart2
+import P.Arithmetic.D.DerivationProjectionIdealPropertiesPart2
+import P.Arithmetic.W.WeightedHomogeneityOfWittProjectionPart2
+import P.Arithmetic.W.WeightedHomogeneousIdealMembershipPart2
+import P.Arithmetic.B.BivariateHomogeneousBezoutSplitPart2
+import P.Arithmetic.H.HomogeneousNormAndRenamingAssemblyPart2
+
+namespace ArithmeticCore.D
+
+theorem witt_nonvanishing_of_aux_criterion (hNonvanish13 : CurveRepresentationEstimate) : AuxPolynomialModPStatement :=
+  aux_poly_mod_p_of_components weighted_degree_arithmetic_bounds charpoly_coeff_degree_bound_holds orthonormalColumnBasis_holds (bounded_nondivisible_pair_of_rank orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility
+    (exists_pointwise_nonvanishing_pair_of_aux weighted_degree_arithmetic_bounds (bounded_nondivisible_pair_of_rank orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility) (reduced_rep_of_weighted_degree_laws weighted_degree_arithmetic_bounds) weighted_witt_lift_correction
+    (exists_lift_relation weighted_degree_arithmetic_bounds charpoly_coeff_degree_bound_holds) hNonvanish13 iteratedDerivPow proj_weighted_homogeneous_holds weighted_homogeneous_ideal_mem_holds
+    homogeneous_bezout_decomp_holds arithmetic_reduction
+
+end ArithmeticCore.D

@@ -61,7 +61,7 @@ theorem mulHeight_binary_int_comb_le {K : Type*} [Field K] [AdmissibleAbsValues 
     simp [ha k, hu]
   have : Nonempty ι' := (Function.ne_iff.mp h).nonempty
   have : Nonempty ι := (Function.ne_iff.mp hu).nonempty
-  have hSup4 (v : AbsoluteValue K ℝ) : ⨆ k, v (a k) ≤ 2 * B * ⨆ i, v (u i) := by
+  have hSupLe8 (v : AbsoluteValue K ℝ) : ⨆ k, v (a k) ≤ 2 * B * ⨆ i, v (u i) := by
     refine ciSup_le fun k ↦ ?_
     have h1 : v (u (f k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (f k) le_rfl
     have h2 : v (u (g k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (g k) le_rfl
@@ -104,15 +104,15 @@ theorem mulHeight_binary_int_comb_le {K : Type*} [Field K] [AdmissibleAbsValues 
     (Multiset.prod_map_nonneg fun v _ ↦
       mul_nonneg (by linarith) (Real.iSup_nonneg_of_nonnegHomClass v _))
   · exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
-      fun v _ ↦ hSup4 v
+      fun v _ ↦ hSupLe8 v
   · exact finprod_le_finprod₀ (nonarch_iSup_hasFiniteMulSupport h)
       (fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
       (nonarch_iSup_hasFiniteMulSupport hu) hnon
 
 theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
   intro F _ _ m α y x hy hyx
-  obtain ⟨j₀, hjZero⟩ := Function.ne_iff.mp hy
-  have hc0 : (y j₀ : F) ≠ 0 := Int.cast_ne_zero.mpr hjZero
+  obtain ⟨j₀, hyj0Ne⟩ := Function.ne_iff.mp hy
+  have hc0 : (y j₀ : F) ≠ 0 := Int.cast_ne_zero.mpr hyj0Ne
   refine ⟨fun i ↦ α (j₀.succAbove i) - (y (j₀.succAbove i) : F) / (y j₀ : F) * α j₀,
     x ∘ j₀.succAbove, ?_, ?_, ?_⟩
   · have hyx' : (y j₀ : F) * x j₀ + ∑ i, (y (j₀.succAbove i) : F) * x (j₀.succAbove i) = 0 := by
@@ -136,19 +136,19 @@ theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
       (Real.iSup_nonneg fun i ↦ abs_nonneg _)
   · set α' : Fin m → F := fun i ↦ α (j₀.succAbove i) - (y (j₀.succAbove i) : F) / (y j₀ : F) * α j₀
       with hα'
-    have hyMem : ∀ j, |(y j : ℝ)| ≤ intSupNorm y := fun j ↦ Finite.le_ciSup_of_le j le_rfl
+    have hAbsLe17 : ∀ j, |(y j : ℝ)| ≤ intSupNorm y := fun j ↦ Finite.le_ciSup_of_le j le_rfl
     have hB : 1 ≤ intSupNorm y := by
-      have : (1 : ℝ) ≤ |(y j₀ : ℝ)| := by exact_mod_cast Int.one_le_abs hjZero
-      exact this.trans (hyMem j₀)
+      have : (1 : ℝ) ≤ |(y j₀ : ℝ)| := by exact_mod_cast Int.one_le_abs hyj0Ne
+      exact this.trans (hAbsLe17 j₀)
     set u : Fin (m + 2) → F := Fin.cons 1 α with hu
     set w : Fin (m + 1) → F := (y j₀ : F) • (Fin.cons 1 α' : Fin (m + 1) → F) with hw
     have hle : mulHeight w ≤ (2 * intSupNorm y) ^ totalWeight F * mulHeight u := by
       refine mulHeight_binary_int_comb_le u w (fun _ ↦ y j₀) (Fin.cons 0 fun i ↦ -y (j₀.succAbove i))
         (Fin.cons 0 fun i ↦ (j₀.succAbove i).succ) (fun _ ↦ j₀.succ) (intSupNorm y) hB
-        (fun _ ↦ hyMem j₀) (fun k ↦ ?_) (fun k ↦ ?_)
+        (fun _ ↦ hAbsLe17 j₀) (fun k ↦ ?_) (fun k ↦ ?_)
       · refine Fin.cases ?_ (fun i ↦ ?_) k
         · simpa using zero_le_one.trans hB
-        · simpa using hyMem _
+        · simpa using hAbsLe17 _
       · refine Fin.cases ?_ (fun i ↦ ?_) k
         · simp [hw, hu]
         · simp only [hw, hu, hα', Pi.smul_apply, smul_eq_mul, Fin.cons_succ, Int.cast_neg]
@@ -166,12 +166,12 @@ theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
       rw [NumberField.mulHeight_eq hne2]
       rfl
     have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by exact_mod_cast Module.finrank_pos
-    have hSlotAdd : (totalWeight F : ℝ) = Module.finrank ℚ F := by
+    have hTotalWeight : (totalWeight F : ℝ) = Module.finrank ℚ F := by
       exact_mod_cast totalWeight_eq_finrank F
     have h2B : (0 : ℝ) < 2 * intSupNorm y := by linarith
-    have hlog : Real.log (mulHeight (Fin.cons 1 α' : Fin (m + 1) → F)) ≤
+    have hLogHeightLe : Real.log (mulHeight (Fin.cons 1 α' : Fin (m + 1) → F)) ≤
         (Module.finrank ℚ F : ℝ) * Real.log (2 * intSupNorm y) + Real.log (mulHeight u) := by
-      rw [← hmw, ← hSlotAdd, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
+      rw [← hmw, ← hTotalWeight, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
       exact Real.log_le_log (mulHeight_pos w) hle
     show Real.log (relativeMultiplicativeHeight (Fin.cons 1 α' : Fin (m + 1) → F)) / (Module.finrank ℚ F : ℝ) ≤
       Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm y)

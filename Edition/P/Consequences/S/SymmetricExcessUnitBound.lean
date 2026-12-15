@@ -15,8 +15,7 @@ noncomputable section
 namespace ArithmeticResults.HyperellipticHeights
 
 open NumberField IsDedekindDomain Module Real Height Function
-open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.ConjugateSquareBounds
-    ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
+open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -51,8 +50,8 @@ private lemma near_bad_of_place_ne_one {M : ℕ} {e e' : Fin M → K} (he : Dist
   rcases lt_or_gt_of_ne (mt (finite_place_eq_one_iff_valuation_eq_one w _).mpr hx) with h | h
   · exact .inr ⟨a, h⟩
   · refine .inl (lt_of_not_ge fun hx1 ↦ h.not_ge ?_)
-    have heProp : v.valuation K (e a) = 1 := hunit (.inl (.inl a)) (he.2 a)
-    exact (Valuation.map_sub _ _ _).trans (max_le hx1 heProp.le)
+    have hValOne : v.valuation K (e a) = 1 := hunit (.inl (.inl a)) (he.2 a)
+    exact (Valuation.map_sub _ _ _).trans (max_le hx1 hValOne.le)
 
 private lemma exists_place_ne_one_of_near {M : ℕ} [NeZero M] {e e' : Fin M → K} {x : K}
     {w : FinitePlace K} (h : isNearBadPlace e e' x (FinitePlace.maximalIdeal w)) :
@@ -64,7 +63,7 @@ private lemma exists_place_ne_one_of_near {M : ℕ} [NeZero M] {e e' : Fin M →
   · exact ⟨a, fun h1 ↦ ha.ne ((finite_place_eq_one_iff_valuation_eq_one w _).mp h1)⟩
 
 theorem degree_mul_excess_le_of_bound : SymmetricExcessComparison := by
-  intro M K _ _ e e' x E hM he hOneLeE4 hx hUpper
+  intro M K _ _ e e' x E hM he hOneLeE4 hx hxSpec
   classical
   have : NeZero M := ⟨hM.ne'⟩
   set u := invDiffVector e x with huDef
@@ -84,7 +83,7 @@ theorem degree_mul_excess_le_of_bound : SymmetricExcessComparison := by
     by_cases h : isNearBadPlace e e' x (FinitePlace.maximalIdeal w)
     · exact Set.mem_iUnion.mpr (exists_place_ne_one_of_near h)
     · simp [g, h] at hw
-  have h := hUpper (fun w _ ↦ .inr (a w)) (fun w _ ↦ .inr (b w))
+  have h := hxSpec (fun w _ ↦ .inr (a w)) (fun w _ ↦ .inr (b w))
     (fun w ↦ by rw [weight_unit_inr_eq_inverse]; exact hu _)
     (fun w ↦ by rw [weight_unit_inr_eq_inverse]; exact hu _)
   simp only [weight_unit_inr_eq_inverse, ← huDef] at h
@@ -121,19 +120,19 @@ theorem degree_mul_excess_le_of_bound : SymmetricExcessComparison := by
       log_mul (Finset.prod_pos fun w _ ↦ hinf w).ne' (finprod_ne_zero fun w ↦ (hfin w).ne'),
       log_prod fun w _ ↦ (hinf w).ne', log_finprod hfin]
     simp [hia, hib, log_pow]
-  have hMass : (∑ᶠ (v : HeightOneSpectrum (𝓞 K)) (_ : IsGoodPlace e v ∧ IsGoodPlace e' v ∧
+  have hFinsumEq : (∑ᶠ (v : HeightOneSpectrum (𝓞 K)) (_ : IsGoodPlace e v ∧ IsGoodPlace e' v ∧
       (1 < v.valuation K x ∨ ∃ a, v.valuation K (x - e a) < 1)), log (Ideal.absNorm v.asIdeal)) =
       ∑ᶠ w, g w := by
     rw [← finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm]
     refine finsum_congr fun v ↦ ?_
-    have hWitness : FinitePlace.maximalIdeal (FinitePlace.equivHeightOneSpectrum.symm v) = v :=
+    have hIdealEq : FinitePlace.maximalIdeal (FinitePlace.equivHeightOneSpectrum.symm v) = v :=
       FinitePlace.maximalIdeal_mk v
     rw [finsum_eq_if]
-    simp only [g, isNearBadPlace, ArithmeticCore.V.importedCharts.logNorm2, hWitness]
+    simp only [g, isNearBadPlace, ArithmeticCore.V.importedCharts.logNorm2, hIdealEq]
   have hex : (finrank ℚ K : ℝ) * heightMinusMass e e' x = logHeight u - ∑ᶠ w, g w := by
     have hd : (finrank ℚ K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
     simp only [heightMinusMass, mass2, normalizedLogHeight, ← huDef]
-    rw [hMass]
+    rw [hFinsumEq]
     field_simp
   rw [finsum_sub_distrib hL hc] at h
   have := finsum_le_finsum hc hg hcg

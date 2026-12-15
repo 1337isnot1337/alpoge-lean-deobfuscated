@@ -49,12 +49,12 @@ theorem shear_scale_integral_of_coeffs (p : BinaryPolynomial F) (m : 𝓞 F) (j 
 
 theorem log_house_shear_scale_coeff_le {p : BinaryPolynomial F} {n : ℕ} (hp : p.IsHomogeneous n) (m : F) (j c : ℕ)
     (hnc : 1 ≤ n + c) {B ℓ : ℝ} (hB : 0 ≤ B) (hℓ : 0 ≤ ℓ) (hm : Real.log (max 1 (house m)) ≤ B)
-    (hpPow : ∀ e, Real.log (max 1 (house (m * p.coeff e))) ≤ B) (hj : Real.log (1 + j) ≤ ℓ) (e' : Fin 2 →₀ ℕ) :
+    (hCoeffLog2 : ∀ e, Real.log (max 1 (house (m * p.coeff e))) ≤ B) (hj : Real.log (1 + j) ≤ ℓ) (e' : Fin 2 →₀ ℕ) :
     Real.log (max 1 (house ((MvPolynomial.C (m ^ c) * shearScale m (j : F) p).coeff e'))) ≤
       n + (n + c) * B + n * ℓ := by
-  have hBLe3 : house m ≤ Real.exp B := house_le_exp_of_log_max_le hm
+  have hHouseLe : house m ≤ Real.exp B := house_le_exp_of_log_max_le hm
   have hExpBound25 : 1 + (j : ℝ) ≤ Real.exp ℓ := (Real.log_le_iff_le_exp (by positivity)).1 hj
-  have hPointwise : ∀ e ∈ p.support, house (p.coeff e * m ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0 ≤
+  have hTermBound : ∀ e ∈ p.support, house (p.coeff e * m ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0 ≤
       Real.exp ((n + c) * B + n * ℓ) := by
     intro e he
     have hw := hp (MvPolynomial.mem_support_iff.1 he)
@@ -65,8 +65,8 @@ theorem log_house_shear_scale_coeff_le {p : BinaryPolynomial F} {n : ℕ} (hp : 
       rw [hk, pow_succ, pow_succ, show p.coeff e * (m ^ k * m) = (m * p.coeff e) * m ^ k by ring]
       calc house ((m * p.coeff e) * m ^ k) ≤ house (m * p.coeff e) * house (m ^ k) := house_mul_le _ _
         _ ≤ Real.exp B * Real.exp B ^ k :=
-            mul_le_mul (house_le_exp_of_log_max_le (hpPow e)) ((house_pow _ _).le.trans
-              (pow_le_pow_left₀ (house_nonneg _) hBLe3 _)) (house_nonneg _) (Real.exp_pos _).le
+            mul_le_mul (house_le_exp_of_log_max_le (hCoeffLog2 e)) ((house_pow _ _).le.trans
+              (pow_le_pow_left₀ (house_nonneg _) hHouseLe _)) (house_nonneg _) (Real.exp_pos _).le
         _ = Real.exp B ^ k * Real.exp B := mul_comm _ _
     have h3 : (1 + (j : ℝ)) ^ e 0 ≤ Real.exp ℓ ^ n :=
       calc (1 + (j : ℝ)) ^ e 0 ≤ Real.exp ℓ ^ e 0 := pow_le_pow_left₀ (by positivity) hExpBound25 _
@@ -84,7 +84,7 @@ theorem log_house_shear_scale_coeff_le {p : BinaryPolynomial F} {n : ℕ} (hp : 
   refine log_max_one_house_le_of_house_le_exp hT ?_
   refine (house_coeff_le_coeff_house_sum _ _).trans (hsum.trans ?_)
   calc ∑ e ∈ p.support, house (p.coeff e * m ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0
-      ≤ ∑ e ∈ p.support, Real.exp ((n + c) * B + n * ℓ) := Finset.sum_le_sum hPointwise
+      ≤ ∑ e ∈ p.support, Real.exp ((n + c) * B + n * ℓ) := Finset.sum_le_sum hTermBound
     _ = p.support.card * Real.exp ((n + c) * B + n * ℓ) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ Real.exp n * Real.exp ((n + c) * B + n * ℓ) := by
         refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le

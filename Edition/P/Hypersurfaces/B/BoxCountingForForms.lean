@@ -31,17 +31,17 @@ theorem hom {K : Type} [CommRing K] {n d : ℕ} {F : MvPolynomial (Fin n) K} (h 
 end SmoothHypersurfaces2.Vojta.FormCounting
 
 theorem SmoothHypersurfaces2.Vojta.form_count_bound : SmoothHypersurfaces2.Vojta.ArithmeticComputability2 → SmoothHypersurfaces2.Vojta.BoundedHeightCounting → SmoothHypersurfaces2.Vojta.Szpiro2 → SmoothHypersurfaces2.Vojta.Count2 := by
-  intro bounded_slope_input no ⟨G, cG, sz⟩
-  refine ⟨fun σ => σ * σ + 4 + G σ, ((bounded_slope_input _ G).2 (Primrec.nat_add.comp (Primrec.nat_mul.comp Primrec.id Primrec.id) (Primrec.const 4)).to_comp cG).1, fun n d d3 K _ _ S => ?_⟩
-  have hrZeroCond : 0 < finrank ℚ K := finrank_pos
-  have c1 : 1 ≤ SmoothHypersurfaces2.Vojta.cond2 S := (le_add_of_nonneg_right (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _)).trans
+  intro hPrim no ⟨G, cG, sz⟩
+  refine ⟨fun σ => σ * σ + 4 + G σ, ((hPrim _ G).2 (Primrec.nat_add.comp (Primrec.nat_mul.comp Primrec.id Primrec.id) (Primrec.const 4)).to_comp cG).1, fun n d d3 K _ _ S => ?_⟩
+  have hFinrankPos : 0 < finrank ℚ K := finrank_pos
+  have c1 : 1 ≤ SmoothHypersurfaces2.Vojta.discriminantBound5 S := (le_add_of_nonneg_right (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _)).trans
     (le_add_of_nonneg_right (by rw [Real.log_abs]; exact Real.log_intCast_nonneg _))
-  have hBOne := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := G (n + d)) (show (1 : ℝ) ≤ 2 * finrank ℚ K by exact_mod_cast (show 1 ≤ 2 * finrank ℚ K by omega))) c1
-  obtain ⟨T, hCard7, hT⟩ := no K _ hBOne
-  obtain ⟨U, cLift, hU⟩ := SmoothHypersurfaces2.Vojta.FormCounting.box n d T
-  refine ⟨U, (Nat.cast_le.2 cLift).trans ?_, fun F h o => (sz n d d3 K S F h o).imp fun a => Exists.imp fun g p => hU _ (SmoothHypersurfaces2.Vojta.FormCounting.hom h _ _) fun α => hT _ (p α)⟩
+  have hOneLe := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := G (n + d)) (show (1 : ℝ) ≤ 2 * finrank ℚ K by exact_mod_cast (show 1 ≤ 2 * finrank ℚ K by omega))) c1
+  obtain ⟨T, hTSpec, hT⟩ := no K _ hOneLe
+  obtain ⟨U, hUSpec, hU⟩ := SmoothHypersurfaces2.Vojta.FormCounting.box n d T
+  refine ⟨U, (Nat.cast_le.2 hUSpec).trans ?_, fun F h o => (sz n d d3 K S F h o).imp fun a => Exists.imp fun g p => hU _ (SmoothHypersurfaces2.Vojta.FormCounting.hom h _ _) fun α => hT _ (p α)⟩
   rw [Nat.cast_pow]
-  refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hCard7 _).trans ((Real.exp_nat_mul _ _).ge.trans (Real.exp_le_exp.2 ?_))
+  refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hTSpec _).trans ((Real.exp_nat_mul _ _).ge.trans (Real.exp_le_exp.2 ?_))
   refine (mul_assoc _ _ _).ge.trans ((mul_le_mul_of_nonneg_right (b := ((d + 1) ^ n : ℕ) * (16 * (finrank ℚ K : ℝ) ^ 2)) (c := (2 * (finrank ℚ K : ℝ)) ^ ((n + d) * (n + d) + 4))
-    (by exact_mod_cast SmoothHypersurfaces2.Vojta.FormCounting.monomial_count_mul_square_le_pow hrZeroCond) (zero_le_one.trans hBOne)).trans_eq ?_)
+    (by exact_mod_cast SmoothHypersurfaces2.Vojta.FormCounting.monomial_count_mul_square_le_pow hFinrankPos) (zero_le_one.trans hOneLe)).trans_eq ?_)
   rw [← mul_assoc, ← pow_add]

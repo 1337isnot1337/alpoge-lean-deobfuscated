@@ -138,8 +138,8 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
       Φ (Ψ z) = z) :
     ∀ᶠ p in 𝓝 (Ψ (c • f u)), q p = 0 → ∃ z ∈ coneSet U f, Ψ z = p := by
   have := FiniteDimensional.complete ℂ E
-  have A_le_next_scale := analyticAt_smul_family h (w := (c, u)) hu
-  have hCompAnalytic : AnalyticAt ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) := hΨ.comp_of_eq A_le_next_scale rfl
+  have hAnalytic := analyticAt_smul_family h (w := (c, u)) hu
+  have hCompAnalytic : AnalyticAt ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) := hΨ.comp_of_eq hAnalytic rfl
   have hStrictDeriv := hCompAnalytic.hasStrictFDerivAt
   generalize fderiv ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) = Γ' at hStrictDeriv
   have hEventuallyU : ∀ᶠ w : ℂ × E in 𝓝 (c, u), w.2 ∈ U :=
@@ -155,7 +155,7 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
   have hSmulDeriv := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, u))).smul
     ((h.hAnalytic2 u hu).differentiableAt.hasFDerivAt.comp (c, u) hasFDerivAt_snd)
   have e2 := (hΦ.hasFDerivAt.comp (c, u) hStrictDeriv.hasFDerivAt).unique (hSmulDeriv.congr_of_eventuallyEq (by
-    filter_upwards [hEventuallyU, A_le_next_scale.continuousAt.eventually h₂] with w a b
+    filter_upwards [hEventuallyU, hAnalytic.continuousAt.eventually h₂] with w a b
     exact b ⟨_, a, _, rfl⟩))
   have inj : Function.Injective ((ContinuousLinearMap.fst ℂ _ _).comp Γ').toLinearMap := by
     rw [injective_iff_map_eq_zero]
@@ -166,12 +166,12 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
     rw [(mul_eq_zero.1 hEval65).resolve_right hq'] at k
     have hApplied8 := DFunLike.congr_fun e2 (a, t)
     rw [ContinuousLinearMap.comp_apply, k, Prod.mk_zero_zero, map_zero] at hApplied8
-    have hLower8 : c • fderiv ℂ f u t + a • f u = 0 := by simpa using hApplied8.symm
+    have hODE : c • fderiv ℂ f u t + a • f u = 0 := by simpa using hApplied8.symm
     obtain rfl := h.vanishing4 u hu t (-(c⁻¹ * a)) (by
       rw [neg_smul, mul_smul, ← smul_neg, eq_inv_smul_iff₀ hc]
-      exact eq_neg_of_add_eq_zero_left hLower8)
-    rw [map_zero, smul_zero, zero_add] at hLower8
-    rw [(smul_eq_zero.1 hLower8).resolve_right (h.ne u hu)]
+      exact eq_neg_of_add_eq_zero_left hODE)
+    rw [map_zero, smul_zero, zero_add] at hODE
+    rw [(smul_eq_zero.1 hODE).resolve_right (h.ne u hu)]
     rfl
   have sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (le_antisymm
     (LinearMap.finrank_le_finrank_of_injective inj) (by simpa [add_comm] using hκ))).1 inj
@@ -182,10 +182,10 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
   obtain ⟨pa, a, pb, b, lo⟩ := lo
   have W := image_mem_map (m := fun w : ℂ × E => (Ψ (w.1 • f w.2)).1)
     (hEventuallyU.and (hCompAnalytic.continuousAt.eventually b))
-  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWidthBound, hNotMemRange⟩, e⟩ p0
-  refine ⟨_, ⟨_, hWidthBound, w.1, rfl⟩, ?_⟩
+  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWSpec19, hNotMemRange⟩, e⟩ p0
+  refine ⟨_, ⟨_, hWSpec19, w.1, rfl⟩, ?_⟩
   have k := lo p1 hNotMemRange
-  have z := h₁ _ ⟨_, hWidthBound, w.1, rfl⟩
+  have z := h₁ _ ⟨_, hWSpec19, w.1, rfl⟩
   generalize Ψ (w.1 • f w.2) = p' at k e z
   have hEval65 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
   simp only [p0, z, hEval65] at k
@@ -194,9 +194,9 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
   refine Prod.ext e (sub_eq_zero.1 (norm_le_zero_iff.1 ?_)).symm
   nlinarith [norm_pos_iff.2 hq', norm_nonneg (p.2 - p'.2)]
 
-theorem exists_root_bound_monic_near {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic) (baseMap : κ → ℂ) :
-    ∃ C : ℝ, ∀ η ∈ Metric.closedBall baseMap 1, ∀ t, Q.eval₂ (eval η) t = 0 → ‖t‖ ≤ C := by
-  obtain ⟨B, hB⟩ := (isCompact_closedBall baseMap 1).exists_bound_of_continuousOn
+theorem exists_root_bound_monic_near {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic) (basePoint31 : κ → ℂ) :
+    ∃ C : ℝ, ∀ η ∈ Metric.closedBall basePoint31 1, ∀ t, Q.eval₂ (eval η) t = 0 → ‖t‖ ≤ C := by
+  obtain ⟨B, hB⟩ := (isCompact_closedBall basePoint31 1).exists_bound_of_continuousOn
     (f := fun η (k : Fin Q.natDegree) => eval η (Q.coeff k))
     (continuous_pi fun k => MvPolynomial.continuous_eval _).continuousOn
   refine ⟨B + 1, fun η hη t ht => ?_⟩
@@ -227,10 +227,10 @@ theorem exists_root_near_of_small_value {p : Polynomial ℂ} (hm : p.Monic) {t :
     (IsAlgClosed.splits p).natDegree_eq_card_roots] at h
   exact h.not_ge (k _ fun r hr => c r (Polynomial.isRoot_of_mem_roots hr))
 
-theorem frequently_eval_ne_zero2 {D : MvPolynomial κ ℂ} (h : D ≠ 0) (baseMap : κ → ℂ) :
-    ∃ᶠ η in 𝓝 baseMap, eval η D ≠ 0 := fun c => h (MvPolynomial.funext fun _ =>
+theorem frequently_eval_ne_zero2 {D : MvPolynomial κ ℂ} (h : D ≠ 0) (basePoint31 : κ → ℂ) :
+    ∃ᶠ η in 𝓝 basePoint31, eval η D ≠ 0 := fun c => h (MvPolynomial.funext fun _ =>
   (AnalyticOnNhd.eval_mvPolynomial D).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (z₀ := baseMap) trivial (c.mono fun _ e => not_not.1 e) trivial)
+    isPreconnected_univ (z₀ := basePoint31) trivial (c.mono fun _ e => not_not.1 e) trivial)
 
 end ArithBounds.IsDecidableDiophantine
 
@@ -312,9 +312,9 @@ private theorem vanishing_of_high_order_at_finite_set (h : AnalyticConeFamily U 
     (∀ a ∈ A, (fun y => eval (f (a + y)) Q) =O[𝓝 0] fun y => ‖y‖ ^ (N + 1)) →
       ∀ u ∈ U, eval (f u) Q = 0 := by
   have := FiniteDimensional.proper ℂ E
-  obtain ⟨K, hEval65, hApplied8, hLower8⟩ := h.exists_compact
+  obtain ⟨K, hEval65, hApplied8, hODE⟩ := h.exists_compact
   rcases K.eq_empty_or_nonempty with rfl | ne
-  · exact ⟨∅, 0, by simp, fun _ _ _ _ _ _ u hu => by simpa using hLower8 u hu⟩
+  · exact ⟨∅, 0, by simp, fun _ _ _ _ _ _ u hu => by simpa using hODE u hu⟩
   obtain ⟨δ, δ0, hδ⟩ := hEval65.exists_cthickening_subset_open h.isOpen hApplied8
   obtain ⟨A, a1, a2, a3⟩ := hEval65.finite_cover_balls (half_pos δ0)
   obtain ⟨M, hM⟩ := (hEval65.cthickening (r := δ)).exists_bound_of_continuousOn
@@ -340,7 +340,7 @@ private theorem vanishing_of_high_order_at_finite_set (h : AnalyticConeFamily U 
     (R₂ := 2 ^ N * ‖eval (f z) Q‖) (n := N)
     (fun w hw => (analyticAt_eval_family h Q (hδ (sub hw))).differentiableAt.differentiableWithinAt)
     (fun w hw => by
-      obtain ⟨k, hk, c, e⟩ := hLower8 w (hδ (sub hw))
+      obtain ⟨k, hk, c, e⟩ := hODE w (hδ (sub hw))
       have c1 : ‖c‖ ≤ 2 ^ L := by
         refine le_trans ?_ hL.le
         rw [le_div_iff₀ m0]
@@ -367,7 +367,7 @@ private theorem vanishing_of_high_order_at_finite_set (h : AnalyticConeFamily U 
   rw [pow_succ, mul_right_comm, ← mul_assoc, ← mul_pow] at S
   norm_num at S
   intro u hu
-  obtain ⟨k, hk, c, e⟩ := hLower8 u hu
+  obtain ⟨k, hk, c, e⟩ := hODE u hu
   have : ‖eval (f k) Q‖ ≤ ‖eval (f z) Q‖ := hMaxOn hk
   rw [e, eval_smul_of_homogeneous17 hQ, norm_le_zero_iff.1 (by
     linarith : ‖eval (f k) Q‖ ≤ 0), mul_zero]
@@ -404,10 +404,10 @@ theorem AnalyticConeFamily.exists_polynomial_relation_on_cone (h : AnalyticConeF
             exact Nat.mul_lt_mul_of_pos_right k.lt_succ_self (by positivity)
         _ ≤ _ := Nat.pow_le_pow_right k.succ_pos hκ))
   let e : (κ → Fin (k + 1)) → κ →₀ ℕ := fun β => Finsupp.equivFunOnFinite.symm fun j => (β j).1
-  have chartData4 : Function.Injective e := fun β β' z => funext fun j =>
+  have heInj : Function.Injective e := fun β β' z => funext fun j =>
     Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective z) j)
   refine ⟨∑ β, monomial (e β) (c β), fun z => c0 (funext fun β => ?_), fun u hu t => ?_⟩
-  · simpa [coeff_sum, coeff_monomial, chartData4.eq_iff] using congrArg (fun q : MvPolynomial _ _ =>
+  · simpa [coeff_sum, coeff_monomial, heInj.eq_iff] using congrArg (fun q : MvPolynomial _ _ =>
       q.coeff (e β)) z
   have e1 : eval (fun j => eval (t • f u) (y j)) (∑ β, monomial (e β) (c β)) =
       eval (t • f u) (∑ β, c β • m β) := by

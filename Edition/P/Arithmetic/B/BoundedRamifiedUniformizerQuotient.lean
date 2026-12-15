@@ -96,7 +96,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
       omega
     simpa using w.1.map_add_le h1 (coordinateData.V.valuation_constant_le_one w b)
   have hvy : w.1 y ≤ 1 := (coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w y).1 (hy w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt))
-  obtain ⟨T, hTAux2, hIntegers⟩ := exists_uniformizer_regular_at_finite_places transData.transcendental w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt)
+  obtain ⟨T, hTMem2, hTSpec⟩ := exists_uniformizer_regular_at_finite_places transData.transcendental w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt)
   let L := AlgNumbers⟮transData.t⟯
   let evalGen : AlgNumbers[X] →+* L := (aeval (AdjoinSimple.gen AlgNumbers transData.t)).toRingHom
   have hcomp : (algebraMap L Ω).comp evalGen = (aeval transData.t).toRingHom := RingHom.ext fun q => by
@@ -118,7 +118,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
   have hgy : aeval y (derivative (minpoly L y)) = ev (derivative gPoly) := by
     rw [hMinpolyEq, hgt, derivative_map, aeval_def, eval₂_map, hcomp]
     rfl
-  have hE := FunctionFields.derivative_minpoly_mul_mem_adjoin ht hy hgen.2.1 T hIntegers
+  have hE := FunctionFields.derivative_minpoly_mul_mem_adjoin ht hy hgen.2.1 T hTSpec
   rw [hgy] at hE
   have hrep : ∀ f ∈ Algebra.adjoin AlgNumbers {transData.t, y}, ∃ F : AlgNumbers[X][X], ev F = f := by
     intro f hf
@@ -150,11 +150,11 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
     · exact Algebra.subset_adjoin (by simp)
   have hOrderSubEq : w.ord2 (transData.t - algebraMap AlgNumbers Ω b) = e := by
     rw [coordinateData.V.ord_eq_neg_of_valuation_eq_exp (n := -(e : ℤ)) hOver.2, neg_neg]
-  have hOrderTEqOne : w.ord2 T = 1 := by rw [coordinateData.V.ord_eq_neg_of_valuation_eq_exp hTAux2, neg_neg]
+  have hOrderTEqOne : w.ord2 T = 1 := by rw [coordinateData.V.ord_eq_neg_of_valuation_eq_exp hTMem2, neg_neg]
   have hTNeZero : T ≠ 0 := fun h => by simp [h, coordinateData.V.Place2.ord2] at hOrderTEqOne
   have hDeltaRoot : deltaPoly.eval b = 0 := by
     by_contra hNonneg6
-    set hzPrimeBound := FunctionFields.derivativeWrt AlgNumbers w.u with hDz
+    set derivZ := FunctionFields.derivativeWrt AlgNumbers w.u with hDz
     have hDeltaValuationOne : w.1 deltaVal = 1 := by
       have hDeltaDivision := modByMonic_add_div deltaPoly (X - Polynomial.C b)
       rw [modByMonic_X_sub_C_eq_C_eval] at hDeltaDivision
@@ -168,7 +168,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
       refine (mul_le_of_le_one_right' (coordinateData.V.valuation_aeval_le_one4 w hvt _)).trans_lt ?_
       rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
       omega
-    have hDerivTLtOne : w.1 (hzPrimeBound transData.t) < 1 := by
+    have hDerivTLtOne : w.1 (derivZ transData.t) < 1 := by
       have h0 : transData.t - algebraMap AlgNumbers Ω b ≠ 0 := fun h => by
         have := hOver.2
         rw [h, map_zero] at this
@@ -178,13 +178,13 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
       refine this.trans_lt ?_
       rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
       omega
-    have hDerivAevalLtOne : ∀ q : AlgNumbers[X], w.1 (hzPrimeBound (aeval transData.t q)) < 1 := fun q => by
+    have hDerivAevalLtOne : ∀ q : AlgNumbers[X], w.1 (derivZ (aeval transData.t q)) < 1 := fun q => by
       rw [Derivation.map_aeval, smul_eq_mul, map_mul]
       exact (mul_le_of_le_one_left' (coordinateData.V.valuation_aeval_le_one4 w hvt _)).trans_lt hDerivTLtOne
-    have hD2 : w.1 (hzPrimeBound y) < 1 := by
-      have hd := FunctionFields.derivation_aeval_sub_derivative hzPrimeBound gt y
+    have hBoundedLt : w.1 (derivZ y) < 1 := by
+      have hd := FunctionFields.derivation_aeval_sub_derivative derivZ gt y
       rw [hGtRoot, map_zero, zero_sub, ← hMinpolyEq, hgy, hMinpolyEq] at hd
-      have hsum : w.1 (ev (derivative gPoly) * hzPrimeBound y) < 1 := by
+      have hsum : w.1 (ev (derivative gPoly) * derivZ y) < 1 := by
         rw [← Valuation.map_neg, hd]
         refine w.1.map_sum_lt one_ne_zero fun j _ => ?_
         have hc : ((gt.coeff j : L) : Ω) = aeval transData.t (gPoly.coeff j) := by
@@ -192,12 +192,12 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
           exact congrArg (fun f => f (gPoly.coeff j)) hcomp
         rw [hc, map_mul, map_pow]
         exact (mul_le_of_le_one_left' (pow_le_one' hvy _)).trans_lt (hDerivAevalLtOne _)
-      have : w.1 (deltaVal * hzPrimeBound y) < 1 := by
+      have : w.1 (deltaVal * derivZ y) < 1 := by
         rw [hDeltaFactor, mul_assoc, map_mul]
         exact (mul_le_of_le_one_left' (hEvLeOne _)).trans_lt hsum
       rwa [map_mul, hDeltaValuationOne, one_mul] at this
     let S : Subalgebra AlgNumbers Ω :=
-      { carrier := {f | w.1 f ≤ 1 ∧ w.1 (hzPrimeBound f) < 1}
+      { carrier := {f | w.1 f ≤ 1 ∧ w.1 (derivZ f) < 1}
         mul_mem' := fun {a c} ha hc => by
           refine ⟨by rw [map_mul]; exact mul_le_one' ha.1 hc.1, ?_⟩
           rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
@@ -211,20 +211,20 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
     have hAdjoinLeS : Algebra.adjoin AlgNumbers {transData.t, y} ≤ S := Algebra.adjoin_le (by
       rintro f (rfl | rfl)
       · exact ⟨hvt, hDerivTLtOne⟩
-      · exact ⟨hvy, hD2⟩)
+      · exact ⟨hvy, hBoundedLt⟩)
     have hEvProdMem := hAdjoinLeS (hmem (bPoly * repPoly))
     have hDeltaMem : deltaVal ∈ S := by rw [hDeltaEq7, ← hEvConst]; exact hAdjoinLeS (hmem _)
     rw [← hP] at hEvProdMem
-    have hDT : w.1 (hzPrimeBound T) = 1 := by
+    have hBoundedOne : w.1 (derivZ T) = 1 := by
       obtain ⟨h1, h2⟩ := FunctionFields.valuation_derivative_eq_sub_one w hTNeZero (by rw [hOrderTEqOne, Int.cast_one]; exact one_ne_zero)
       rw [coordinateData.V.Place2.v_eq_sum_V w h1, h2, hOrderTEqOne, sub_self, neg_zero, WithZero.exp_zero]
-    have hlt : w.1 (T * hzPrimeBound deltaVal) < w.1 (deltaVal * hzPrimeBound T) := by
-      rw [map_mul, map_mul, hDeltaValuationOne, hDT, one_mul]
-      have hTLeOne : w.1 T ≤ 1 := by rw [hTAux2, ← WithZero.exp_zero, WithZero.exp_le_exp]; omega
+    have hlt : w.1 (T * derivZ deltaVal) < w.1 (deltaVal * derivZ T) := by
+      rw [map_mul, map_mul, hDeltaValuationOne, hBoundedOne, one_mul]
+      have hTLeOne : w.1 T ≤ 1 := by rw [hTMem2, ← WithZero.exp_zero, WithZero.exp_le_exp]; omega
       exact (mul_le_of_le_one_left' hTLeOne).trans_lt hDeltaMem.2
     have := hEvProdMem.2
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, w.1.map_add_eq_of_lt_left hlt, map_mul,
-      hDeltaValuationOne, hDT, one_mul] at this
+      hDeltaValuationOne, hBoundedOne, one_mul] at this
     exact lt_irrefl _ this
   refine ⟨?_, ?_⟩
   · rw [value2, eval₂_C, coe_eval₂RingHom, ← eval_map]
@@ -264,8 +264,8 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
     rw [map_mul, map_pow]
     exact mul_le_one' (coordinateData.V.valuation_aeval_le_one4 w hvt _) (pow_le_one' hvy _)
   have hValDivDelta : w.1 (s / deltaVal) = exp (-1) := by
-    rw [hDivDeltaEq, w.1.map_add_eq_of_lt_left, hTAux2]
-    rw [Valuation.map_neg, map_mul, show w.1 (transData.t - _) = v.1 _ from rfl, hOver.2, hTAux2]
+    rw [hDivDeltaEq, w.1.map_add_eq_of_lt_left, hTMem2]
+    rw [Valuation.map_neg, map_mul, show w.1 (transData.t - _) = v.1 _ from rfl, hOver.2, hTMem2]
     refine (mul_le_of_le_one_right' hValHLeOne).trans_lt ?_
     rw [WithZero.exp_lt_exp]
     omega

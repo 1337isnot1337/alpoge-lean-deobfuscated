@@ -73,8 +73,8 @@ theorem cond_entropy_le_disagreement_bound (μ : FiniteDistribution Ω) (hμ : �
     have := prob_and_add_prob_not_and μ B (fun ω => W ω = y)
     have : 0 ≤ μ.hProb2 fun ω => ¬ B ω ∧ W ω = y := Finset.sum_nonneg fun ω _ => hμ.1 ω
     simp only [haDef, hValMul]; linarith
-  have hqPos2 : ∀ y, 0 ≤ a y / m y := fun y => div_nonneg (ha0 y) (hm0 y)
-  have hqLower : ∀ y, a y / m y ≤ 1 := fun y => div_le_one_of_le₀ (ham y) (hm0 y)
+  have hRatioNonneg : ∀ y, 0 ≤ a y / m y := fun y => div_nonneg (ha0 y) (hm0 y)
+  have hRatioLeOne : ∀ y, a y / m y ≤ 1 := fun y => div_le_one_of_le₀ (ham y) (hm0 y)
   have hsum : ∑ y ∈ μ.supp.image W, m y = 1 := by
     rw [← hμ.2]
     have := sum_prob_event_fibers μ (fun _ => True) W
@@ -85,11 +85,11 @@ theorem cond_entropy_le_disagreement_bound (μ : FiniteDistribution Ω) (hμ : �
   calc ∑ y ∈ μ.supp.image W, m y * binEntropy (a y / m y)
       ≤ ∑ y ∈ μ.supp.image W, m y * tailWeight (2 * (a y / m y) * (1 - a y / m y)) :=
         Finset.sum_le_sum fun y _ => mul_le_mul_of_nonneg_left
-          (binEntropy_le_gauge_disagreement (hqPos2 y) (hqLower y)) (hm0 y)
+          (binEntropy_le_gauge_disagreement (hRatioNonneg y) (hRatioLeOne y)) (hm0 y)
     _ ≤ tailWeight (∑ y ∈ μ.supp.image W, m y * (2 * (a y / m y) * (1 - a y / m y))) := by
         have := concaveOn_entropyGauge.le_map_sum (t := μ.supp.image W) (w := m)
           (p := fun y => 2 * (a y / m y) * (1 - a y / m y)) (fun y _ => hm0 y) hsum
-          (fun y _ => Set.mem_Ici.mpr (mul_nonneg (mul_nonneg zero_le_two (hqPos2 y)) (by linarith [hqLower y])))
+          (fun y _ => Set.mem_Ici.mpr (mul_nonneg (mul_nonneg zero_le_two (hRatioNonneg y)) (by linarith [hRatioLeOne y])))
         simpa only [smul_eq_mul] using this
     _ = tailWeight (∑ y ∈ μ.supp.image W, 2 * a y * (m y - a y) / m y) := by
         congr 1
@@ -98,13 +98,12 @@ theorem cond_entropy_le_disagreement_bound (μ : FiniteDistribution Ω) (hμ : �
         · rw [← h]; simp
         · field_simp
 
-theorem copy_prob_true_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω →
-    γ) : (μ.copyFiltration W).hProb2 (fun _ => True) = 1 := by
+theorem copy_prob_true_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).hProb2 (fun _ => True) = 1 := by
   rw [conditional_copy_prob_eq_sum_over_fibres, ← hμ.2]
   have hs := sum_prob_event_fibers μ (fun _ => True) W
   simp only [true_and] at hs
-  have imported_bound_spec : (μ.hProb2 fun _ => True) = ∑ ω ∈ μ.supp, μ.w ω := by simp [FiniteDistribution.hProb2]
-  rw [← imported_bound_spec, ← hs]
+  have hTotalProb : (μ.hProb2 fun _ => True) = ∑ ω ∈ μ.supp, μ.w ω := by simp [FiniteDistribution.hProb2]
+  rw [← hTotalProb, ← hs]
   refine Finset.sum_congr rfl fun y _ => ?_
   set S := μ.supp.filter fun ω => W ω = y
   have hm : (μ.hProb2 fun ω => W ω = y) = ∑ ω ∈ S, μ.w ω := by simp [S, FiniteDistribution.hProb2]

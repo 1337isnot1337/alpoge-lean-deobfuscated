@@ -18,8 +18,7 @@ def graphRelationCoord (R : ℕ) {n : ℕ} (v : CoordIndex fun _ : Option (Fin 3
 def extendedFactorCoord (R : ℕ) {n : ℕ} (v : CoordIndex fun _ : Option (Fin 3) => n) : CoordIndex fun _ : FactorSystemVar R => n :=
   ⟨(Option.elim v.1.1 (baseCoordIndex R 0) (baseCoordIndex R), v.1.2), v.2⟩
 
-private theorem index_weight_map_domain_of_preserves_weight {p : ℕ} [Fact p.Prime] {ι ι' : Type} {dep : ι →
-    ℕ} {depPrime : ι' → ℕ} (ω : ι → ℝ) (ω' : ι' → ℝ)
+private theorem index_weight_map_domain_of_preserves_weight {p : ℕ} [Fact p.Prime] {ι ι' : Type} {dep : ι → ℕ} {depPrime : ι' → ℕ} (ω : ι → ℝ) (ω' : ι' → ℝ)
     (f : CoordIndex dep → CoordIndex depPrime) (a : WittMultiIndex dep)
     (hf : ∀ v ∈ a.support, ω' (f v).1.1 * coordWeight p (f v) = ω v.1.1 * coordWeight p v) :
     indexWeight p ω' (Finsupp.mapDomain f a) = indexWeight p ω a := by
@@ -43,10 +42,10 @@ private theorem indexWeight_filter_none {p : ℕ} [Fact p.Prime] {n : ℕ} (a : 
 
 theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
   classical
-  intro p _ n d k R F Q E hd _ hExpPow2 hQ
+  intro p _ n d k R F Q E hd _ hDegBound hQ
   obtain ⟨hE, hg⟩ := Submodule.mem_inf.1 hQ
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hMain : ∀ l, auxOnlyWeight l ≤ degreeWeights d l := fun l => by
+  have hWeightLe : ∀ l, auxOnlyWeight l ≤ degreeWeights d l := fun l => by
     unfold auxOnlyWeight degreeWeights; split_ifs <;> linarith
   have hw1 : ∀ l, (1 : Option (Fin 3) → ℝ) l ≤ degreeWeights d l := fun l => by
     unfold degreeWeights; split_ifs <;> simp [hd']
@@ -54,45 +53,42 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
     unfold degreeWeights; split_ifs <;> linarith
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
-  have hOff2 : monomial a (Q.coeff a) = Q.coeff a • monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) := by
+  have hMonomialEq : monomial a (Q.coeff a) = Q.coeff a • monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) := by
     rw [smul_monomial, smul_eq_mul, mul_one]
-  rw [hOff2, map_smul]
+  rw [hMonomialEq, map_smul]
   refine Submodule.smul_mem _ _ ?_
-  have hAMem2 : indexWeight p (degreeWeights d) a = E := mem_exactWeight_iff.1 hE a ha
-  have haAux : 1 ≤ indexWeight p auxOnlyWeight a := mem_weightedDegGeOne.1 hg a ha
-  set algebraic_coord := a.filter fun v => v.1.1 = none with hFilterDef3
-  set sign2 := a.filter fun v => ¬ v.1.1 = none with hFilterNotDef
-  have hsplit : indexWeight p (degreeWeights d) a = indexWeight p (degreeWeights d) algebraic_coord +
-      indexWeight p (degreeWeights d) sign2 := by
+  have hIndexWeightEq : indexWeight p (degreeWeights d) a = E := mem_exactWeight_iff.1 hE a ha
+  have hAuxWeightPos : 1 ≤ indexWeight p auxOnlyWeight a := mem_weightedDegGeOne.1 hg a ha
+  set noneCoords := a.filter fun v => v.1.1 = none with hFilterDef3
+  set someCoords := a.filter fun v => ¬ v.1.1 = none with hFilterNotDef
+  have hsplit : indexWeight p (degreeWeights d) a = indexWeight p (degreeWeights d) noneCoords + indexWeight p (degreeWeights d) someCoords := by
     rw [← multiIndexWeight_add, hFilterDef3, hFilterNotDef, Finsupp.filter_add_filter_not]
-  have hWeightNonneg7 : 0 ≤ indexWeight p (degreeWeights d) algebraic_coord := indexWeight_nonneg hw0 algebraic_coord
-  have hWeightLe9 : indexWeight p auxOnlyWeight algebraic_coord ≤ k := by
+  have hWeightNonneg7 : 0 ≤ indexWeight p (degreeWeights d) noneCoords := indexWeight_nonneg hw0 noneCoords
+  have hWeightLe9 : indexWeight p auxOnlyWeight noneCoords ≤ k := by
     rw [indexWeight_filter_none]
-    exact (indexWeight_mono hMain a).trans (hAMem2.trans_le hExpPow2)
-  have hWeightOneLe : indexWeight p 1 sign2 ≤ k := by
-    refine (indexWeight_mono hw1 sign2).trans ?_
+    exact (indexWeight_mono hWeightLe a).trans (hIndexWeightEq.trans_le hDegBound)
+  have hWeightOneLe : indexWeight p 1 someCoords ≤ k := by
+    refine (indexWeight_mono hw1 someCoords).trans ?_
     linarith
   rw [substitutionHom, aeval_monomial, map_one, one_mul,
     ← Finsupp.prod_filter_mul_prod_filter_not (fun v => v.1.1 = none)]
   refine Submodule.mul_mem_mul ?_ ?_
   ·
-    have hdeg : indexWeight p 1 (Finsupp.mapDomain (graphRelationCoord R) algebraic_coord) =
-        indexWeight p auxOnlyWeight algebraic_coord := by
-      refine index_weight_map_domain_of_preserves_weight auxOnlyWeight 1 (graphRelationCoord R (n :=
-          n)) algebraic_coord fun v hWitness => ?_
+    have hMapWeight : indexWeight p 1 (Finsupp.mapDomain (graphRelationCoord R) noneCoords) = indexWeight p auxOnlyWeight noneCoords := by
+      refine index_weight_map_domain_of_preserves_weight auxOnlyWeight 1 (graphRelationCoord R (n := n)) noneCoords fun v hWitness => ?_
       rw [hFilterDef3, Finsupp.support_filter, Finset.mem_filter] at hWitness
       have h1 : auxOnlyWeight v.1.1 = 1 := by simp [auxOnlyWeight, hWitness.2]
       rw [h1, Pi.one_apply]
       rfl
-    refine Submodule.mem_map.2 ⟨monomial (Finsupp.mapDomain (graphRelationCoord R) algebraic_coord) 1,
+    refine Submodule.mem_map.2 ⟨monomial (Finsupp.mapDomain (graphRelationCoord R) noneCoords) 1,
       Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun b hb => ?_, mem_weightAtMost_iff.2 fun b hb => ?_⟩, ?_⟩
     · rw [support_monomial, if_neg one_ne_zero, Finset.mem_singleton] at hb
       subst hb
-      rw [hdeg, indexWeight_filter_none]
-      exact haAux
+      rw [hMapWeight, indexWeight_filter_none]
+      exact hAuxWeightPos
     · rw [support_monomial, if_neg one_ne_zero, Finset.mem_singleton] at hb
       subst hb
-      rw [hdeg]
+      rw [hMapWeight]
       exact hWeightLe9
     · rw [AlgHom.toLinearMap_apply, ev, aeval_monomial, map_one, one_mul,
         Finsupp.prod_mapDomain_index (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)]
@@ -102,12 +98,12 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
       obtain rfl : l = none := hWitness.2
       rfl
   ·
-    have key : monomial (Finsupp.mapDomain (extendedFactorCoord R) sign2) (1 : PrimeCoordinates.PrimeFieldClosure p) ∈
+    have key : monomial (Finsupp.mapDomain (extendedFactorCoord R) someCoords) (1 : PrimeCoordinates.PrimeFieldClosure p) ∈
         weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
       refine mem_weightAtMost_iff.2 fun b hb => ?_
       rw [support_monomial, if_neg one_ne_zero, Finset.mem_singleton] at hb
       subst hb
-      rw [index_weight_map_domain_of_preserves_weight 1 1 (extendedFactorCoord R (n := n)) sign2 fun v _ => rfl]
+      rw [index_weight_map_domain_of_preserves_weight 1 1 (extendedFactorCoord R (n := n)) someCoords fun v _ => rfl]
       exact hWeightOneLe
     convert key using 1
     rw [monomial_eq, C_1, one_mul,

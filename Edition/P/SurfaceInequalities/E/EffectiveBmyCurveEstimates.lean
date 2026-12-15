@@ -1,0 +1,16 @@
+/- Reading edition
+Combines the shared and secondary estimates with effective regularity, small models and
+mixed Shimura bounds to obtain both computable curve bounds.
+-/
+
+import P.SurfaceInequalities.S.SchemeSettingAndBmyInputs
+import P.Vojta.E.EffectiveBoundsFromShafarevichInputs
+
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2
+
+theorem importedComputableBoundsProof : ComputableBmyBound := Vojta.importedComputableBoundsProof (height_bound_transfer scheme_base_of_smooth_curve_inputs) reduction_index_support_vanishing combinedExplicitBounds
+
+theorem computable_curve_model_bound : ComputableCurveModelBound :=
+  Vojta.computable_curve_model_bound (local_invariant_identities scheme_base_of_smooth_curve_inputs) reduction_index_support_vanishing mixed_shimura_second_consequence Vojta.computable_ack_twenty_eight_shift (Vojta.point_bound_of_effective_shafarevich SmoothCurveData.importedSmallModelProof)
+
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2

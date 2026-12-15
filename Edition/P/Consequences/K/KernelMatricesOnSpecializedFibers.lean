@@ -48,7 +48,7 @@ theorem coeff_eq_zero_of_expansion_eq_zero (a : Fin (𝓑.m + 1) → P.L[X])
   have hN : ∀ l, (a l).natDegree < N := fun l =>
     Nat.lt_succ_of_le (le_sup (f := fun l => (a l).natDegree) (mem_univ l))
   let v : Fin N × Fin (𝓑.m + 1) → K := fun q => 𝓑.t ^ (q.1 : ℕ) * 𝓑.ω q.2
-  have hWitness : LinearIndependent P.L (Y.y ∘ v) := by
+  have hLinIndep : LinearIndependent P.L (Y.y ∘ v) := by
     have h1 := Y.independent _ (v ∘ finProdFinEquiv.symm)
       ((powers_mul_basis_linear_independent N).comp _ finProdFinEquiv.symm.injective)
     have h2 := h1.comp _ finProdFinEquiv.injective
@@ -64,7 +64,7 @@ theorem coeff_eq_zero_of_expansion_eq_zero (a : Fin (𝓑.m + 1) → P.L[X])
     simp [v, coord2]
   ext n
   by_cases hn : n < N
-  · simpa using Fintype.linearIndependent_iff.mp hWitness _ hsum (⟨n, hn⟩, l)
+  · simpa using Fintype.linearIndependent_iff.mp hLinIndep _ hsum (⟨n, hn⟩, l)
   · simp [coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le (hN l) (not_lt.mp hn))]
 
 def HasPolynomialExpansion (f : Y.E) : Prop :=
@@ -404,7 +404,7 @@ theorem basis_trace_eq_ite (l : Fin (𝓑.m + 1)) :
     rw [𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω]
     simp
-  · exact 𝓑.trace_pow_eq l h
+  · exact 𝓑.traceZero l h
 
 theorem sum_table_diagonal (l : Fin (𝓑.m + 1)) :
     ∑ a, 𝓑.table l a a = if l = 0 then ((𝓑.m + 1 : ℕ) : k[X]) else 0 := by
@@ -425,7 +425,7 @@ theorem dual_zero_mul_rank_eq_one : 𝓑.dual 0 * ((𝓑.m + 1 : ℕ) : K) = 1 :
     have hc : ((𝓑.m + 1 : ℕ) : K) = algebraMap k⟮𝓑.t⟯ K ((𝓑.m + 1 : ℕ) : k⟮𝓑.t⟯) := by simp
     rw [Algebra.traceForm_apply, LinearMap.zero_apply, sub_mul, one_mul, map_sub, hc,
       mul_assoc, mul_comm, mul_assoc, ← Algebra.smul_def, LinearMap.map_smul,
-      𝓑.trace_dualBasis_mul, basis_trace_eq_ite]
+      𝓑.deltaBound, basis_trace_eq_ite]
     split_ifs <;> simp
   exact LinearMap.congr_fun h n
 

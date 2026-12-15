@@ -105,7 +105,7 @@ theorem exists_finset_bounded_polynomials (n E : ℕ) : ∃ S : Finset (MvPolyno
       exact_mod_cast h0
     exact abs_le.mp h
   have inj : Set.InjOn ψ {H : MvPolynomial (Fin n) ℤ | Size2 E H} := by
-    intro H hH H' hHReal h
+    intro H hH H' hHEq h
     ext d
     by_cases hd : ∀ i, d i ≤ E
     · have hm : e (fun i => ⟨d i, Nat.lt_succ_of_le (hd i)⟩) = d := by
@@ -121,7 +121,7 @@ theorem exists_finset_bounded_polynomials (n E : ℕ) : ∃ S : Finset (MvPolyno
         intro hmem
         have : d i ≤ E := le_trans (Finsupp.le_degree i d) ((le_totalDegree hmem).trans hP.1)
         omega
-      rw [zero H hH, zero H' hHReal]
+      rw [zero H hH, zero H' hHEq]
   have fin := Set.Finite.of_finite_image (T.finite_toSet.subset (Set.image_subset_iff.mpr maps)) inj
   refine ⟨fin.toFinset, fun P => fin.mem_toFinset, ?_⟩
   refine (Finset.card_le_card_of_injOn (t := T) ψ (fun H hH => maps H (by simpa using hH))
@@ -150,12 +150,12 @@ theorem exists_annihilator_of_log_height_le {F : Type} [Field F] [NumberField F]
     (hz : Height.logHeight₁ z ≤ B) :
     ∃ q ∈ boundedIntPolynomials d (2 ^ (5 * B * d + d)), q ≠ 0 ∧ Polynomial.aeval z q = 0 := by
   classical
-  obtain ⟨m, hm, p, hp, hFAux6⟩ := exists_scaled_root_of_log_height_le hz
-  obtain ⟨hm1, hBLe3⟩ := Finset.mem_Icc.1 hm
-  have hCubeLe : m ≤ 3 ^ B := hBLe3.trans (Nat.floor_le_of_le (by exact_mod_cast exp_nat_le_three_pow2 B))
-  obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hFAux6
+  obtain ⟨m, hm, p, hp, hMPRelation⟩ := exists_scaled_root_of_log_height_le hz
+  obtain ⟨hm1, hMLeFloor⟩ := Finset.mem_Icc.1 hm
+  have hMLeThreePow : m ≤ 3 ^ B := hMLeFloor.trans (Nat.floor_le_of_le (by exact_mod_cast exp_nat_le_three_pow2 B))
+  obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hMPRelation
   obtain ⟨hp0, hw⟩ := Polynomial.mem_roots'.1 (Multiset.mem_toFinset.1 hw)
-  have hdeg := nat_degree_le_of_mem_bounded_int_polynomials hp
+  have hDegLe109 := nat_degree_le_of_mem_bounded_int_polynomials hp
   have hm0 : m ≠ 0 := by omega
   refine ⟨p.comp (Polynomial.C (m : ℤ) * Polynomial.X), mem_bounded_int_polynomials ?_ fun i => ?_, fun h0 => hp0 ?_, ?_⟩
   · refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun i hi => ?_
@@ -167,7 +167,7 @@ theorem exists_annihilator_of_log_height_le {F : Type} [Field F] [NumberField F]
         calc 2 ^ finrank ℚ F * 9 ^ (B * finrank ℚ F) * m ^ i ≤ 2 ^ d * 9 ^ (B * d) * (3 ^ B) ^ d :=
               Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right two_pos hd)
                 (Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left _ hd)))
-                ((Nat.pow_le_pow_right hm1 (hi.trans hd)).trans (Nat.pow_le_pow_left hCubeLe _))
+                ((Nat.pow_le_pow_right hm1 (hi.trans hd)).trans (Nat.pow_le_pow_left hMLeThreePow _))
           _ = 2 ^ d * 27 ^ (B * d) := by rw [← pow_mul, mul_assoc, ← mul_pow]; norm_num
           _ ≤ 2 ^ d * 32 ^ (B * d) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by norm_num) _)
           _ = 2 ^ (5 * B * d + d) := by rw [pow_add, mul_assoc 5, pow_mul 2 5, mul_comm]; norm_num
@@ -216,14 +216,14 @@ theorem exists_homogenization_coeffAbsSum_le {M n : ℕ} (b : Fin (M + 1)) (T : 
   refine ⟨∑ a ∈ H.support, C (H.coeff a) * X b ^ (H.totalDegree - a.degree) * ∏ l, X (T l) ^ (a l), ?_, ?_, ?_⟩
   · apply IsHomogeneous.sum
     intro a ha
-    have hdeg : a.degree ≤ H.totalDegree := le_totalDegree ha
+    have hDegLe109 : a.degree ≤ H.totalDegree := le_totalDegree ha
     have h1 : (C (H.coeff a) * X b ^ (H.totalDegree - a.degree) :
         MvPolynomial (Fin (M + 1)) ℤ).IsHomogeneous (0 + (H.totalDegree - a.degree)) :=
       (isHomogeneous_C _ _).mul (isHomogeneous_X_pow _ _)
     have h2 : (∏ l, X (T l) ^ (a l) : MvPolynomial (Fin (M + 1)) ℤ).IsHomogeneous (∑ l, a l) :=
       IsHomogeneous.prod _ _ _ fun l _ => isHomogeneous_X_pow _ _
     convert h1.mul h2 using 1
-    rw [Finsupp.degree_eq_sum] at hdeg ⊢
+    rw [Finsupp.degree_eq_sum] at hDegLe109 ⊢
     omega
   · refine (coeffAbsSum_sum_le5 _ _).trans (Finset.sum_le_sum fun a _ => ?_)
     refine (coeffAbsSum_mul_le5 _ _).trans ((Nat.mul_le_mul (coeffAbsSum_mul_le5 _ _) (coeffAbsSum_prod_le3 _ _)).trans ?_)
@@ -236,12 +236,12 @@ theorem exists_homogenization_coeffAbsSum_le {M n : ℕ} (b : Fin (M + 1)) (T : 
     rw [hH]
     simp only [map_sum, map_mul, map_pow, aeval_C, aeval_X, map_prod, aeval_monomial, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a ha => ?_
-    have hdeg : a.degree ≤ H.totalDegree := le_totalDegree ha
+    have hDegLe109 : a.degree ≤ H.totalDegree := le_totalDegree ha
     rw [Finsupp.prod_fintype _ _ (fun i => pow_zero _)]
     simp only [div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum]
-    rw [Finsupp.degree_eq_sum] at hdeg
+    rw [Finsupp.degree_eq_sum] at hDegLe109
     have hsplit : x b ^ H.totalDegree = x b ^ (H.totalDegree - ∑ l, a l) * x b ^ (∑ l, a l) := by
-      rw [← pow_add, Nat.sub_add_cancel hdeg]
+      rw [← pow_add, Nat.sub_add_cancel hDegLe109]
     rw [hsplit, Finsupp.degree_eq_sum]
     field_simp
 
@@ -288,7 +288,7 @@ theorem exists_uniform_vanishing_form (M n E d B : ℕ) (b : Fin (M + 1)) (T : F
       omega
     · rw [hc]
       nlinarith [Nat.zero_le (B * d), Nat.zero_le (B * d * d), Nat.zero_le (d * d)]
-  obtain ⟨Q, hQ, hQs, hRealization⟩ := exists_homogenization_coeffAbsSum_le b T H
+  obtain ⟨Q, hQ, hQs, hQProperty⟩ := exists_homogenization_coeffAbsSum_le b T H
   have hhom : (X b * Q).IsHomogeneous (H.totalDegree + 1) := by
     have := (isHomogeneous_X ℤ b).mul hQ
     rwa [Nat.add_comm 1] at this
@@ -304,13 +304,13 @@ theorem exists_uniform_vanishing_form (M n E d B : ℕ) (b : Fin (M + 1)) (T : F
   · intro hx
     rw [map_mul, aeval_X, hx, zero_mul]
   · intro hx
-    rw [map_mul, aeval_X, hRealization L x hx, pow_succ', mul_assoc]
+    rw [map_mul, aeval_X, hQProperty L x hx, pow_succ', mul_assoc]
   · intro F _ _ hd y hy
     rw [hH, map_mul, map_prod, map_prod]
     rcases hy with ⟨P, hP0, hP, hy⟩ | hy
     · exact mul_eq_zero_of_left (Finset.prod_eq_zero (Finset.mem_filter.2 ⟨(hS P).2 hP, hP0⟩) hy) _
-    · obtain ⟨q, hq, hqPos2, hy⟩ := exists_annihilator_of_log_height_le hd hy
-      refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_filter.2 ⟨hq, hqPos2⟩) ?_)
+    · obtain ⟨q, hq, hQFilter, hy⟩ := exists_annihilator_of_log_height_le hd hy
+      refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_filter.2 ⟨hq, hQFilter⟩) ?_)
       rw [aeval_toMvPolynomial, hy]
 
 end ArithmeticCore.PolynomialSizeBounds

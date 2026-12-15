@@ -48,7 +48,7 @@ theorem exists_descended_map : DescendedMapExists := by
     exact f.homogeneous e (right_ne_zero_of_mul hd)
   · intro x hx
     let φ : AlgebraicClosure E →ₐ[E] AlgebraicClosure F := IsAlgClosed.lift
-    have hZeroTerm : ∀ e, aeval (φ ∘ x) (f.form e) = 0 := by
+    have hFormZero : ∀ e, aeval (φ ∘ x) (f.form e) = 0 := by
       intro e
       have h1 : aeval (φ ∘ x) (g e) = 0 := by
         change aeval (fun i => φ (x i)) (g e) = 0
@@ -56,7 +56,7 @@ theorem exists_descended_map : DescendedMapExists := by
       rw [← aeval_map_algebraMap F, hg e, map_mul, aeval_C] at h1
       exact (mul_eq_zero.1 h1).resolve_left
         ((map_ne_zero_iff _ (algebraMap F (AlgebraicClosure F)).injective).2 hc)
-    have h2 := f.coprime (φ ∘ x) hZeroTerm
+    have h2 := f.coprime (φ ∘ x) hFormZero
     funext i
     exact φ.toRingHom.injective (by simpa using congrFun h2 i)
 

@@ -47,18 +47,18 @@ private theorem exists_prime_factor_pos_totalDegree {N : ℕ} {p : MvPolynomial 
   have hp0 : p ≠ 0 := by
     rintro rfl
     simp at hp
-  obtain ⟨f, hprime, hRes2⟩ := UniqueFactorizationMonoid.exists_prime_factors p hp0
+  obtain ⟨f, hprime, hfDvd⟩ := UniqueFactorizationMonoid.exists_prime_factors p hp0
   by_contra hno
   push Not at hno
-  have hdeg : ∀ π ∈ f, π.totalDegree = 0 := fun π hπ => by
+  have hDegZero8 : ∀ π ∈ f, π.totalDegree = 0 := fun π hπ => by
     by_contra h
-    exact hno π (hprime π hπ) (Nat.pos_of_ne_zero h) ((Multiset.dvd_prod hπ).trans hRes2.dvd)
+    exact hno π (hprime π hπ) (Nat.pos_of_ne_zero h) ((Multiset.dvd_prod hπ).trans hfDvd.dvd)
   have hProductSqBound : f.prod.totalDegree = 0 := by
     refine Nat.eq_zero_of_le_zero ((totalDegree_multiset_prod f).trans (le_of_eq ?_))
     refine Multiset.sum_eq_zero fun d hd => ?_
     obtain ⟨π, hπ, rfl⟩ := Multiset.mem_map.mp hd
-    exact hdeg π hπ
-  obtain ⟨u, hu⟩ := hRes2
+    exact hDegZero8 π hπ
+  obtain ⟨u, hu⟩ := hfDvd
   have hu0 : (u : MvPolynomial (Fin N) ℤ).totalDegree = 0 :=
     (isUnit_iff_totalDegree_of_isReduced.mp u.isUnit).2
   have := totalDegree_mul f.prod (u : MvPolynomial (Fin N) ℤ)
@@ -70,27 +70,27 @@ private theorem exists_common_prime_pos_totalDegree {N : ℕ} {A B : MvPolynomia
     ∃ π : MvPolynomial (Fin N) ℤ, Prime π ∧ 0 < π.totalDegree ∧ π ∣ A ∧ π ∣ B := by
   unfold CoprimeOverRat at h
   push Not at h
-  obtain ⟨q, hq, hQLower2⟩ := h
+  obtain ⟨q, hq, hqDvd⟩ := h
   have hinj : Function.Injective (map (σ := Fin N) (Int.castRingHom ℚ)) :=
     map_injective _ (RingHom.injective_int (Int.castRingHom ℚ))
-  have hProduct : q ∣ A.map (Int.castRingHom ℚ) := by simpa using hq 0
-  have hQLe : q ∣ B.map (Int.castRingHom ℚ) := by simpa using hq 1
-  have hBetaPos2 : A.map (Int.castRingHom ℚ) ≠ 0 := fun h0 => hA (hinj (by rw [h0, map_zero]))
+  have hqDvdA : q ∣ A.map (Int.castRingHom ℚ) := by simpa using hq 0
+  have hqDvdB : q ∣ B.map (Int.castRingHom ℚ) := by simpa using hq 1
+  have hAMapNe : A.map (Int.castRingHom ℚ) ≠ 0 := fun h0 => hA (hinj (by rw [h0, map_zero]))
   have hQNeZero : q ≠ 0 := by
     rintro rfl
-    exact hBetaPos2 (zero_dvd_iff.mp hProduct)
-  have hqDeg : 0 < q.totalDegree := by
+    exact hAMapNe (zero_dvd_iff.mp hqDvdA)
+  have hDegPos : 0 < q.totalDegree := by
     by_contra h0
-    apply hQLower2
+    apply hqDvd
     have hC := totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_not_pos h0)
     rw [isUnit_iff_totalDegree_of_isReduced]
     refine ⟨isUnit_iff_ne_zero.mpr fun hc => hQNeZero ?_, Nat.eq_zero_of_not_pos h0⟩
     rw [hC, hc, C_0]
   obtain ⟨q₁, m, hm, hq₁⟩ := exists_integer_multiple_of_rat_poly q
-  have hTotalDegEq : q₁.totalDegree = q.totalDegree := by
+  have hDegEq : q₁.totalDegree = q.totalDegree := by
     rw [← totalDegree_map_intCast_rat, hq₁, totalDegree_mul_of_isDomain (by simpa using hm) hQNeZero,
       totalDegree_C, zero_add]
-  obtain ⟨π, hπ, hPiSpec10, hPiLtOne⟩ := exists_prime_factor_pos_totalDegree (hTotalDegEq ▸ hqDeg)
+  obtain ⟨π, hπ, hPiSpec10, hPiDvd⟩ := exists_prime_factor_pos_totalDegree (hDegEq ▸ hDegPos)
   have key : ∀ P : MvPolynomial (Fin N) ℤ, q ∣ P.map (Int.castRingHom ℚ) → π ∣ P := by
     rintro P ⟨r, hr⟩
     obtain ⟨r₁, k, hk, hr₁⟩ := exists_integer_multiple_of_rat_poly r
@@ -99,13 +99,13 @@ private theorem exists_common_prime_pos_totalDegree {N : ℕ} {A B : MvPolynomia
       simp only [map_mul, map_C, hq₁, hr₁, hr]
       simp only [eq_intCast]
       ring
-    have hπ' : π ∣ C (m * k) * P := hProductSqBound ▸ dvd_mul_of_dvd_left hPiLtOne r₁
+    have hπ' : π ∣ C (m * k) * P := hProductSqBound ▸ dvd_mul_of_dvd_left hPiDvd r₁
     rcases hπ.dvd_or_dvd hπ' with hc | hc
     · have := totalDegree_le_of_dvd_of_isDomain hc (by simpa using mul_ne_zero hm hk)
       rw [totalDegree_C] at this
       omega
     · exact hc
-  exact ⟨π, hπ, hPiSpec10, key A hProduct, key B hQLe⟩
+  exact ⟨π, hπ, hPiSpec10, key A hqDvdA, key B hqDvdB⟩
 
 private theorem exists_common_factor_reduced_pair {N : ℕ} (d : ℕ) :
     ∀ A B : MvPolynomial (Fin N) ℤ, A ≠ 0 → A.totalDegree ≤ d →
@@ -115,8 +115,8 @@ private theorem exists_common_factor_reduced_pair {N : ℕ} (d : ℕ) :
     intro A B hA hd
     refine ⟨1, A, B, (one_mul A).symm, (one_mul B).symm, ?_⟩
     by_contra h
-    obtain ⟨π, -, hPiSpec10, hMapBot, -⟩ := exists_common_prime_pos_totalDegree hA h
-    have := totalDegree_le_of_dvd_of_isDomain hMapBot hA
+    obtain ⟨π, -, hPiSpec10, hPiDvd2, -⟩ := exists_common_prime_pos_totalDegree hA h
+    have := totalDegree_le_of_dvd_of_isDomain hPiDvd2 hA
     omega
   | succ d ih =>
     intro A B hA hd
@@ -124,7 +124,7 @@ private theorem exists_common_factor_reduced_pair {N : ℕ} (d : ℕ) :
     · exact ⟨1, A, B, (one_mul A).symm, (one_mul B).symm, h⟩
     obtain ⟨π, hπ, hPiSpec10, ⟨A', rfl⟩, ⟨B', rfl⟩⟩ := exists_common_prime_pos_totalDegree hA h
     have hA' : A' ≠ 0 := right_ne_zero_of_mul hA
-    have hdeg := totalDegree_mul_of_isDomain hπ.ne_zero hA'
+    have hDegZero8 := totalDegree_mul_of_isDomain hπ.ne_zero hA'
     obtain ⟨g, a, b, rfl, rfl, hab⟩ := ih A' B' hA' (by omega)
     exact ⟨π * g, a, b, by ring, by ring, hab⟩
 
@@ -156,9 +156,8 @@ private theorem family_height_bound_le_succ (n e s : ℕ) :
     rw [family_height_bound_succ s, family_height_bound_succ (s + 1)]
     exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (ih _)) _
 
-private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialProductSizeBound) (hHeightTransfer2 :
-    PolynomialFactorSizeBound)
-    (hNondeg : EffectivePairElimination) (n e : ℕ) :
+private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialProductSizeBound) (hInput73 : PolynomialFactorSizeBound)
+    (hPairElim2 : EffectivePairElimination) (n e : ℕ) :
     ∀ (s : ℕ) (G : Fin (s + 1) → MvPolynomial (Fin (n + 1)) ℤ) (H : ℕ), CoprimeOverRat G →
       (∀ i, DegreeHeightBound e H (G i)) →
         ∃ (u : Fin (s + 1) → MvPolynomial (Fin (n + 1)) ℤ) (R : MvPolynomial (Fin n) ℤ), R ≠ 0 ∧
@@ -170,16 +169,16 @@ private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialPro
     intro G H hG hsize
     have hu : IsUnit ((G 0).map (Int.castRingHom ℚ)) :=
       hG _ (Fin.forall_fin_succ.mpr ⟨dvd_rfl, fun i => i.elim0⟩)
-    have hdeg : (G 0).totalDegree = 0 := by
+    have hDegZero8 : (G 0).totalDegree = 0 := by
       rw [← totalDegree_map_intCast_rat]
       exact (isUnit_iff_totalDegree_of_isReduced.mp hu).2
-    have hGNonneg : G 0 ≠ 0 := by
+    have hG0Ne : G 0 ≠ 0 := by
       intro h
       rw [h, map_zero] at hu
       exact not_isUnit_zero hu
-    have hC := totalDegree_eq_zero_iff_eq_C.mp hdeg
+    have hC := totalDegree_eq_zero_iff_eq_C.mp hDegZero8
     have hR : C ((G 0).coeff 0) ≠ (0 : MvPolynomial (Fin n) ℤ) := fun h =>
-      hGNonneg (hC.trans (by rw [C_eq_zero] at h ⊢; exact h))
+      hG0Ne (hC.trans (by rw [C_eq_zero] at h ⊢; exact h))
     refine ⟨fun _ => 1, C ((G 0).coeff 0), hR, ?_, ?_⟩
     · rw [Fin.sum_univ_one, one_mul, rename_C]
       exact hC
@@ -193,65 +192,65 @@ private theorem exists_bounded_family_eliminant (hProductSqBound : PolynomialPro
       · simp
   | succ s ih =>
     intro G H hG hsize
-    by_cases hGNonneg : G 0 = 0
+    by_cases hG0Ne : G 0 = 0
     · have htail : CoprimeOverRat fun i : Fin (s + 1) => G i.succ := by
         intro q hq
         refine hG q (Fin.forall_fin_succ.mpr ⟨?_, hq⟩)
-        rw [hGNonneg, map_zero]
+        rw [hG0Ne, map_zero]
         exact dvd_zero q
-      obtain ⟨u, R, hR, hsum, hSumSize⟩ := ih (fun i => G i.succ) H htail fun i => hsize _
-      refine ⟨Fin.cons 0 u, R, hR, ?_, degree_height_bound_mono2 hSumSize ?_ (family_height_bound_le_succ n e _ H)⟩
+      obtain ⟨u, R, hR, hsum, hTailSpec⟩ := ih (fun i => G i.succ) H htail fun i => hsize _
+      refine ⟨Fin.cons 0 u, R, hR, ?_, degree_height_bound_mono2 hTailSpec ?_ (family_height_bound_le_succ n e _ H)⟩
       · rw [Fin.sum_univ_succ]
-        simpa [hGNonneg] using hsum
+        simpa [hG0Ne] using hsum
       · unfold familyEliminationDegree
         exact Nat.mul_le_mul_right _ (Nat.le_succ _)
-    obtain ⟨g, a₀, a₁, h0, h1, hcop⟩ := exists_common_factor_reduced_pair _ (G 0) (G 1) hGNonneg le_rfl
-    have hg0 : g ≠ 0 := left_ne_zero_of_mul (h0 ▸ hGNonneg)
-    have hSizeG2 : DegreeHeightBound e (factorHeightBound (n + 1) e H) g :=
-      hHeightTransfer2 (n + 1) (G 0) g a₀ e H h0 hGNonneg (hsize 0)
+    obtain ⟨g, a₀, a₁, h0, h1, hcop⟩ := exists_common_factor_reduced_pair _ (G 0) (G 1) hG0Ne le_rfl
+    have hg0 : g ≠ 0 := left_ne_zero_of_mul (h0 ▸ hG0Ne)
+    have hFactorBound : DegreeHeightBound e (factorHeightBound (n + 1) e H) g :=
+      hInput73 (n + 1) (G 0) g a₀ e H h0 hG0Ne (hsize 0)
     have hSizeA0 : DegreeHeightBound e (factorHeightBound (n + 1) e H) a₀ :=
-      hHeightTransfer2 (n + 1) (G 0) a₀ g e H (by rw [h0, mul_comm]) hGNonneg (hsize 0)
+      hInput73 (n + 1) (G 0) a₀ g e H (by rw [h0, mul_comm]) hG0Ne (hsize 0)
     have hSizeA1 : DegreeHeightBound e (factorHeightBound (n + 1) e H) a₁ := by
-      by_cases hGOne : G 1 = 0
-      · have ha : a₁ = 0 := (mul_eq_zero.mp (h1.symm.trans hGOne)).resolve_left hg0
+      by_cases hG1Zero : G 1 = 0
+      · have ha : a₁ = 0 := (mul_eq_zero.mp (h1.symm.trans hG1Zero)).resolve_left hg0
         subst ha
         exact ⟨by simp, fun m => by simp⟩
-      · exact hHeightTransfer2 (n + 1) (G 1) a₁ g e H (by rw [h1, mul_comm]) hGOne (hsize 1)
-    obtain ⟨α, β, r, hr, hαβ, hrBound5⟩ :=
-      hNondeg n a₀ a₁ e (factorHeightBound (n + 1) e H) hcop hSizeA0 hSizeA1
+      · exact hInput73 (n + 1) (G 1) a₁ g e H (by rw [h1, mul_comm]) hG1Zero (hsize 1)
+    obtain ⟨α, β, r, hr, hαβ, hRelation⟩ :=
+      hPairElim2 n a₀ a₁ e (factorHeightBound (n + 1) e H) hcop hSizeA0 hSizeA1
     let F : Fin (s + 1) → MvPolynomial (Fin (n + 1)) ℤ := Fin.cons g fun i => G i.succ.succ
     have hNonzeroF : CoprimeOverRat F := by
       intro q hq
       apply hG q
-      have hqAux14 : q ∣ g.map (Int.castRingHom ℚ) := by simpa [F] using hq 0
+      have hqDvdG : q ∣ g.map (Int.castRingHom ℚ) := by simpa [F] using hq 0
       refine Fin.forall_fin_succ.mpr ⟨?_, Fin.forall_fin_succ.mpr ⟨?_, fun i => ?_⟩⟩
       · rw [h0, map_mul]
-        exact hqAux14.mul_right _
+        exact hqDvdG.mul_right _
       · rw [Fin.succ_zero_eq_one, h1, map_mul]
-        exact hqAux14.mul_right _
+        exact hqDvdG.mul_right _
       · simpa [F] using hq i.succ
     have hSizeF : ∀ i, DegreeHeightBound e (factorHeightBound (n + 1) e H) (F i) := by
       refine Fin.forall_fin_succ.mpr ⟨?_, fun i => ?_⟩
-      · simpa [F] using hSizeG2
+      · simpa [F] using hFactorBound
       · simpa [F] using degree_height_bound_mono2 (hsize _) le_rfl (le_factor_height_bound _ _ _)
-    obtain ⟨w, R', hR', hWeightedSum, hResultSpec⟩ := ih F (factorHeightBound (n + 1) e H) hNonzeroF hSizeF
+    obtain ⟨w, R', hR', hRSpec, hResultSpec⟩ := ih F (factorHeightBound (n + 1) e H) hNonzeroF hSizeF
     refine ⟨Fin.cons (w 0 * α) (Fin.cons (w 0 * β) fun i => rename Fin.succ r * w i.succ),
       r * R', mul_ne_zero hr hR', ?_, ?_⟩
-    · rw [map_mul, ← hWeightedSum]
+    · rw [map_mul, ← hRSpec]
       simp only [Fin.sum_univ_succ, F, Fin.cons_zero, Fin.cons_succ, Fin.succ_zero_eq_one, h0,
         h1]
       rw [mul_add, Finset.mul_sum]
       simp only [mul_assoc]
       rw [← hαβ]
       ring
-    · refine degree_height_bound_mono2 (hProductSqBound n r R' _ _ _ _ hrBound5 hResultSpec) (le_of_eq ?_) ?_
+    · refine degree_height_bound_mono2 (hProductSqBound n r R' _ _ _ _ hRelation hResultSpec) (le_of_eq ?_) ?_
       · unfold familyEliminationDegree
         ring
       · rw [family_height_bound_succ (s + 1)]
         exact Nat.le_add_right _ _
 
 theorem family_elimination_of_pair_bounds : FamilyEliminationFromPairBounds := by
-  intro hProductSqBound hHeightTransfer2 hNondeg n s G e H hG hsize
+  intro hProductSqBound hInput73 hPairElim2 n s G e H hG hsize
   cases s with
   | zero =>
     exfalso
@@ -259,6 +258,6 @@ theorem family_elimination_of_pair_bounds : FamilyEliminationFromPairBounds := b
     have := (isUnit_iff_totalDegree_of_isReduced.mp hu).2
     rw [totalDegree_X] at this
     exact one_ne_zero this
-  | succ s => exact exists_bounded_family_eliminant hProductSqBound hHeightTransfer2 hNondeg n e s G H hG hsize
+  | succ s => exact exists_bounded_family_eliminant hProductSqBound hInput73 hPairElim2 n e s G H hG hsize
 
 end ArithmeticResults.PolynomialSieveBounds

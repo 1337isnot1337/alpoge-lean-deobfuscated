@@ -130,11 +130,11 @@ private lemma torsion_wp_rho_ne_zero (hS : wpDifferenceUnits) (hp : 3 < p) {u : 
       (by omega)
   have key : u 0 = 0 → u 1 = 0 → False := fun h0 h1 =>
     hu (by ext i; fin_cases i <;> simp [h0, h1])
-  have hMeasure : (rhoStabilizerGenerator p).adjugate *ᵥ u = ![u 0 + u 1, -u 0] := by
+  have hStabilizer6 : (rhoStabilizerGenerator p).adjugate *ᵥ u = ![u 0 + u 1, -u 0] := by
     ext i
     fin_cases i <;> simp [rhoStabilizerGenerator, adjugate_fin_two, mulVec, dotProduct, Fin.sum_univ_two]
   rcases eq_or_eq_neg_of_torsionWeierstrassP_rho_eq hS (rho_adjugate_mul_vec_ne_zero hu) hu
-    (by rw [torsion_wp_adjugate_at_rho, h0, mul_zero]) with e | e <;> rw [hMeasure] at e
+    (by rw [torsion_wp_adjugate_at_rho, h0, mul_zero]) with e | e <;> rw [hStabilizer6] at e
   · have e0 : u 0 + u 1 = u 0 := congrFun e 0
     have e1 : -u 0 = u 1 := congrFun e 1
     exact key (by linear_combination -e1 - e0) (by linear_combination e0)
@@ -161,7 +161,7 @@ theorem fricke_two_rho_stabilizer (hS : wpDifferenceUnits) (hp : 6 < p) (h : GL 
     have h3 := hh u hu
     simp only [frickeFunction, div_left_inj' (latticeDisc_ne_zero ρ),
       mul_right_inj' lattice_c6_rho_ne_zero] at h3
-    have hCases : ∀ j : Fin 3, (rhoStabilizerGenerator p ^ j.val).adjugate *ᵥ u ≠ 0 →
+    have hAdjugateActionStep : ∀ j : Fin 3, (rhoStabilizerGenerator p ^ j.val).adjugate *ᵥ u ≠ 0 →
         torsionWeierstrassP p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ u) ρ =
           torsionWeierstrassP p ((rhoStabilizerGenerator p ^ j.val).adjugate *ᵥ u) ρ →
         ∃ i, (h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ u =
@@ -173,7 +173,7 @@ theorem fricke_two_rho_stabilizer (hS : wpDifferenceUnits) (hp : 6 < p) (h : GL 
     have hsq : (rhoStabilizerGenerator p ^ 2).adjugate *ᵥ u =
         (rhoStabilizerGenerator p).adjugate *ᵥ (rhoStabilizerGenerator p).adjugate *ᵥ u := by
       rw [sq, adjugate_mul_distrib, mulVec_mulVec]
-    generalize hx : torsionWeierstrassP p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ u) ρ = x at h3 hCases
+    generalize hx : torsionWeierstrassP p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ u) ρ = x at h3 hAdjugateActionStep
     have hfac : (x - torsionWeierstrassP p u ρ) * (x - (ρ : ℂ) ^ 2 * torsionWeierstrassP p u ρ) *
         (x - (ρ : ℂ) ^ 2 * ((ρ : ℂ) ^ 2 * torsionWeierstrassP p u ρ)) = 0 := by
       generalize torsionWeierstrassP p u ρ = y at h3
@@ -183,10 +183,10 @@ theorem fricke_two_rho_stabilizer (hS : wpDifferenceUnits) (hp : 6 < p) (h : GL 
       linear_combination h3 + (x - y) * (-x * y + y ^ 2 * ((ρ : ℂ) - 1)) * ρ_sq
     rcases mul_eq_zero.1 hfac with e | e
     · rcases mul_eq_zero.1 e with e | e
-      · exact hCases 0 (by simpa using hu) (by simpa using sub_eq_zero.1 e)
-      · exact hCases 1 (by simpa using rho_adjugate_mul_vec_ne_zero hu)
+      · exact hAdjugateActionStep 0 (by simpa using hu) (by simpa using sub_eq_zero.1 e)
+      · exact hAdjugateActionStep 1 (by simpa using rho_adjugate_mul_vec_ne_zero hu)
           (by rw [Fin.val_one, pow_one, torsion_wp_adjugate_at_rho]; exact sub_eq_zero.1 e)
-    · refine hCases 2 ?_ ?_
+    · refine hAdjugateActionStep 2 ?_ ?_
       · change (rhoStabilizerGenerator p ^ 2).adjugate *ᵥ u ≠ 0
         rw [hsq]
         exact rho_adjugate_mul_vec_ne_zero (rho_adjugate_mul_vec_ne_zero hu)
@@ -221,24 +221,24 @@ theorem frickeDerivAtRho_ne_zero (hE : frickeIntegralExpansion) (hS : wpDifferen
     frickeDerivAtRho u ≠ 0 := by
   have hj : modularJ ρ = 0 := by simp [← hIndexJ ρ, latticeJ, latticeC4_rho_eq_zero]
   have h3 : analyticOrderAt (fun z => modularJ (ofComplex z)) (ρ : ℂ) = 3 := by simpa [hj] using hO ρ
-  have hajNe : AnalyticAt ℂ (fun z => modularJ (ofComplex z)) (ρ : ℂ) := by
+  have hJAnalyticAtRho : AnalyticAt ℂ (fun z => modularJ (ofComplex z)) (ρ : ℂ) := by
     by_contra hn
     rw [analyticOrderAt_eq_zero.2 (Or.inl hn)] at h3
     exact absurd h3 (by norm_num)
   have h0 := fricke_analytic_at_rho hE 0 hu
   have h2 := fricke_analytic_at_rho hE 2 hu
-  have hAnalyticJ : AnalyticAt ℂ (fun z => modularJ (ofComplex z) - 1728) (ρ : ℂ) := hajNe.sub analyticAt_const
+  have hAnalyticJ : AnalyticAt ℂ (fun z => modularJ (ofComplex z) - 1728) (ρ : ℂ) := hJAnalyticAtRho.sub analyticAt_const
   have hrel : (fun z => frickeFunction 0 p u (ofComplex z)) ^ 3 = (fun z => modularJ (ofComplex z)) *
       (fun z => modularJ (ofComplex z) - 1728) * fun z => frickeFunction 2 p u (ofComplex z) :=
     funext fun z => (hR p u (ofComplex z)).2
-  have hValEq := congrArg (analyticOrderAt · (ρ : ℂ)) hrel
+  have hOrderRelation := congrArg (analyticOrderAt · (ρ : ℂ)) hrel
   have e1 : analyticOrderAt (fun z => modularJ (ofComplex z) - 1728) (ρ : ℂ) = 0 :=
     analyticOrderAt_eq_zero.2 (Or.inr (by simp [hj]))
   have e2 : analyticOrderAt (fun z => frickeFunction 2 p u (ofComplex z)) (ρ : ℂ) = 0 :=
     analyticOrderAt_eq_zero.2 (Or.inr (by
       simp [frickeFunction, lattice_c6_rho_ne_zero, latticeDisc_ne_zero, torsion_wp_rho_ne_zero hS hp hu]))
-  simp only [analyticOrderAt_pow h0, analyticOrderAt_mul (hajNe.mul hAnalyticJ) h2,
-    analyticOrderAt_mul hajNe hAnalyticJ, h3, e1, e2, add_zero] at hValEq
+  simp only [analyticOrderAt_pow h0, analyticOrderAt_mul (hJAnalyticAtRho.mul hAnalyticJ) h2,
+    analyticOrderAt_mul hJAnalyticAtRho hAnalyticJ, h3, e1, e2, add_zero] at hOrderRelation
   intro hd
   have hle : ((2 : ℕ) : ℕ∞) ≤ analyticOrderAt (fun z => frickeFunction 0 p u (ofComplex z)) (ρ : ℂ) := by
     rw [natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero h0]
@@ -248,7 +248,7 @@ theorem frickeDerivAtRho_ne_zero (hE : frickeIntegralExpansion) (hS : wpDifferen
     · rw [iteratedDeriv_one]
       exact hd
   have := nsmul_le_nsmul_right hle 3
-  rw [hValEq] at this
+  rw [hOrderRelation] at this
   exact absurd this (by decide)
 
 private lemma fricke_zero_deriv_rho_neg (u : Fin 2 → ZMod p) : frickeDerivAtRho (-u) = frickeDerivAtRho u := by
@@ -257,7 +257,7 @@ private lemma fricke_zero_deriv_rho_neg (u : Fin 2 → ZMod p) : frickeDerivAtRh
 private lemma fricke_zero_deriv_rho_adjugate (hW : frickeInvariance) (hE : frickeIntegralExpansion) {u : Fin 2 → ZMod p}
     (hu : u ≠ 0) : frickeDerivAtRho ((rhoStabilizerGenerator p).adjugate *ᵥ u) = (ρ : ℂ) ^ 2 * frickeDerivAtRho u := by
   have hfix : -((ρ : ℂ) + 1)⁻¹ = ρ := by rw [← coe_st_smul, st_smul_rho]
-  have hBounds2 : HasDerivAt (fun z : ℂ => -(z + 1)⁻¹) ((ρ : ℂ) ^ 2) ρ := by
+  have hMobiusDeriv : HasDerivAt (fun z : ℂ => -(z + 1)⁻¹) ((ρ : ℂ) ^ 2) ρ := by
     refine (((hasDerivAt_id (ρ : ℂ)).add_const 1).inv rho_add_one_ne_zero).neg.congr_deriv ?_
     conv_rhs => rw [← hfix]
     simp [neg_div]
@@ -272,15 +272,15 @@ private lemma fricke_zero_deriv_rho_adjugate (hW : frickeInvariance) (hE : frick
     rw [st_mod_eq_rho_generator, rho_generator_mul_adjugate_mul_vec] at h
     rw [ofComplex_apply_of_im_pos hz, ← h, Function.comp_apply,
       show -(z + 1)⁻¹ = _ from (coe_st_smul ⟨z, hz⟩).symm, ofComplex_apply]
-  rw [frickeDerivAtRho, heq.deriv_eq, (hout.comp (ρ : ℂ) hBounds2).deriv, mul_comm]
+  rw [frickeDerivAtRho, heq.deriv_eq, (hout.comp (ρ : ℂ) hMobiusDeriv).deriv, mul_comm]
 
 theorem weighted_fricke_deriv_rho_transform (hW : frickeInvariance) (hE : frickeIntegralExpansion) {k : ℕ}
     {w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hw : ∀ Y, w (-Y) = w Y)
-    (hMeasure : ∀ Y, w (Y * rhoStabilizerGenerator p) = (ρ : ℂ) ^ (2 * k) * w Y) (i : Bool × Fin 3)
+    (hStabilizer6 : ∀ Y, w (Y * rhoStabilizerGenerator p) = (ρ : ℂ) ^ (2 * k) * w Y) (i : Bool × Fin 3)
     (Y : Matrix (Fin 2) (Fin 2) (ZMod p)) {u : Fin 2 → ZMod p} (hu : u ≠ 0) :
     w Y * frickeDerivAtRho ((signedRhoGeneratorPower p i).adjugate *ᵥ u) ^ k =
       w (Y * signedRhoGeneratorPower p i) * frickeDerivAtRho u ^ k := by
-  have hPowBound8 : ∀ j : ℕ, (rhoStabilizerGenerator p ^ j).adjugate *ᵥ u ≠ 0 ∧
+  have hAdjugateAction : ∀ j : ℕ, (rhoStabilizerGenerator p ^ j).adjugate *ᵥ u ≠ 0 ∧
       w Y * frickeDerivAtRho ((rhoStabilizerGenerator p ^ j).adjugate *ᵥ u) ^ k =
         w (Y * rhoStabilizerGenerator p ^ j) * frickeDerivAtRho u ^ k := by
     intro j
@@ -288,12 +288,12 @@ theorem weighted_fricke_deriv_rho_transform (hW : frickeInvariance) (hE : fricke
     | zero => simpa using hu
     | succ j ih =>
       rw [pow_succ, adjugate_mul_distrib, ← mulVec_mulVec, fricke_zero_deriv_rho_adjugate hW hE ih.1,
-        ← Matrix.mul_assoc, hMeasure, mul_assoc, ← ih.2]
+        ← Matrix.mul_assoc, hStabilizer6, mul_assoc, ← ih.2]
       exact ⟨rho_adjugate_mul_vec_ne_zero ih.1, by ring⟩
   unfold signedRhoGeneratorPower
   split_ifs
   · rw [adjugate_neg_fin_two, neg_mulVec, fricke_zero_deriv_rho_neg, Matrix.mul_neg, hw]
-    exact (hPowBound8 _).2
-  · exact (hPowBound8 _).2
+    exact (hAdjugateAction _).2
+  · exact (hAdjugateAction _).2
 
 end ArithmeticResults

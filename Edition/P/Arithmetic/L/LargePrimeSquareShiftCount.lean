@@ -62,19 +62,19 @@ theorem card_shift_dvd_le_div_add_one (N i q : ℕ) (hq : 0 < q) :
       simp only at hab
       have : a + i = b + i := by rw [← h1, ← h2, hab]
       omega
-  have hDivEq2 : (N + i) / q ≤ N / q + i / q + 1 := by
+  have hDivAddLe : (N + i) / q ≤ N / q + i / q + 1 := by
     have hN := Nat.div_add_mod N q
     have hi := Nat.div_add_mod i q
-    have hqBound3 := Nat.mod_lt N hq
-    have hiBound2 := Nat.mod_lt i hq
+    have hModLtN := Nat.mod_lt N hq
+    have hModLtI := Nat.mod_lt i hq
     have : (N + i) / q < N / q + i / q + 2 := by
       rw [Nat.div_lt_iff_lt_mul hq]
       nlinarith
     omega
-  have hEstimate20 : ((Icc 1 N).filter (fun m => q ∣ m + i)).card ≤ N / q + 1 :=
+  have hFilterCardLe : ((Icc 1 N).filter (fun m => q ∣ m + i)).card ≤ N / q + 1 :=
     hcard.trans (by rw [Nat.sub_le_iff_le_add']; linarith)
   calc (((Icc 1 N).filter (fun m => q ∣ m + i)).card : ℝ) ≤ ((N / q + 1 : ℕ) : ℝ) := by
-        exact_mod_cast hEstimate20
+        exact_mod_cast hFilterCardLe
     _ = ((N / q : ℕ) : ℝ) + 1 := by push_cast; ring
     _ ≤ (N : ℝ) / q + 1 := by gcongr; exact Nat.cast_div_le
 
@@ -85,14 +85,14 @@ theorem _root_.ArithmeticCore.ExplicitTowerInstances.large_prime_sq_shift_count_
     (fun p => (Icc 1 N).filter (fun m => p ^ 2 ∣ m + i))) with hT
   have hsub : {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ ∃ i ≤ g, ∃ p : ℕ, p.Prime ∧ z < p ∧ p ^ 2 ∣ m + i} ⊆
       (T : Set ℕ) := by
-    rintro m ⟨h1, h2, i, hi, p, -, hFAux6, hdvd⟩
+    rintro m ⟨h1, h2, i, hi, p, -, hpBound, hdvd⟩
     rw [mem_coe]
     simp only [hT, mem_biUnion, mem_range, mem_Ioc, mem_filter, mem_Icc]
-    refine ⟨i, by omega, p, ⟨hFAux6, ?_⟩, ⟨h1, h2⟩, hdvd⟩
+    refine ⟨i, by omega, p, ⟨hpBound, ?_⟩, ⟨h1, h2⟩, hdvd⟩
     rw [hs, Nat.le_sqrt']
     have := Nat.le_of_dvd (by omega) hdvd
     omega
-  have hCardLeT : (T.card : ℝ) ≤ ∑ i ∈ range (g + 1), ∑ p ∈ Ioc z s,
+  have hCardLeSum : (T.card : ℝ) ≤ ∑ i ∈ range (g + 1), ∑ p ∈ Ioc z s,
       (((Icc 1 N).filter (fun m => p ^ 2 ∣ m + i)).card : ℝ) := by
     have : T.card ≤ ∑ i ∈ range (g + 1), ∑ p ∈ Ioc z s,
         ((Icc 1 N).filter (fun m => p ^ 2 ∣ m + i)).card :=
@@ -125,7 +125,7 @@ theorem _root_.ArithmeticCore.ExplicitTowerInstances.large_prime_sq_shift_count_
       ≤ T.card := by
         exact_mod_cast (Set.ncard_le_ncard hsub T.finite_toSet).trans (Set.ncard_coe_finset T).le
     _ ≤ ∑ i ∈ range (g + 1), ∑ p ∈ Ioc z s,
-        (((Icc 1 N).filter (fun m => p ^ 2 ∣ m + i)).card : ℝ) := hCardLeT
+        (((Icc 1 N).filter (fun m => p ^ 2 ∣ m + i)).card : ℝ) := hCardLeSum
     _ ≤ ∑ i ∈ range (g + 1), ((N : ℝ) / z + Real.sqrt (N + g)) := sum_le_sum fun i _ => hinner i
     _ = (g + 1) * ((N : ℝ) / z + Real.sqrt (N + g)) := by
         simp only [sum_const, card_range, nsmul_eq_mul]

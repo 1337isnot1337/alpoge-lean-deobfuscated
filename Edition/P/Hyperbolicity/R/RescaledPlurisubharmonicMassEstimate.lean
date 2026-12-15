@@ -29,11 +29,11 @@ private lemma levi_affine_combination {E : Type} [NormedAddCommGroup E] [NormedS
     leviForm2 (fun x => α * f x + β * g x + γ) y v = α * leviForm2 f y v + β * leviForm2 g y v := by
   have hfe : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ f x :=
     (hf.eventually (by simp)).mono fun x hx => hx.differentiableAt (by norm_num)
-  have hControl4 : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ g x :=
+  have hDiffNear : ∀ᶠ x in 𝓝 y, DifferentiableAt ℝ g x :=
     (hg.eventually (by simp)).mono fun x hx => hx.differentiableAt (by norm_num)
   have heq : fderiv ℝ (fun x => α * f x + β * g x + γ) =ᶠ[𝓝 y]
       fun x => α • fderiv ℝ f x + β • fderiv ℝ g x := by
-    filter_upwards [hfe, hControl4] with x hx1 hx2
+    filter_upwards [hfe, hDiffNear] with x hx1 hx2
     rw [fderiv_add_const]
     exact ((hx1.hasFDerivAt.const_mul α).add (hx2.hasFDerivAt.const_mul β)).fderiv
   have hf1 : DifferentiableAt ℝ (fderiv ℝ f) y :=
@@ -75,50 +75,50 @@ theorem lintegral_exp_sub_le_of_unit_mass (hL : leviFormCalculus) (hP : viscosit
   set t : ℝ := 2 * s with htDef
   have ht : 0 < t := by positivity
   set c : ℝ := 64 * n * L * s ^ 2 with hcDef
-  set hSegment : ComplexVec n → ComplexVec n := fun ζ => a + t • ζ with hAffineDef
-  have hAffineCont : Continuous hSegment := continuous_const.add (continuous_const_smul t)
-  have hAffineMaps : ∀ ζ ∈ ball (0 : ComplexVec n) 4, hSegment ζ ∈ ball a (8 * s) := by
+  set affineMap : ComplexVec n → ComplexVec n := fun ζ => a + t • ζ with hAffineDef
+  have hAffineCont : Continuous affineMap := continuous_const.add (continuous_const_smul t)
+  have hAffineBall : ∀ ζ ∈ ball (0 : ComplexVec n) 4, affineMap ζ ∈ ball a (8 * s) := by
     intro ζ hζ
     rw [mem_ball, dist_eq_norm] at hζ ⊢
     rw [sub_zero] at hζ
-    simp only [hSegment, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
+    simp only [affineMap, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
     nlinarith
-  have hAffineEq : hSegment = fun ζ => a + (t : ℂ) • ζ := by
-    funext ζ; simp [hSegment, Complex.coe_smul]
-  have hAffineDeriv : ∀ ζ, HasFDerivAt (𝕜 := ℂ) hSegment ((t : ℂ) • ContinuousLinearMap.id ℂ (ComplexVec n)) ζ := by
+  have hAffineEq : affineMap = fun ζ => a + (t : ℂ) • ζ := by
+    funext ζ; simp [affineMap, Complex.coe_smul]
+  have hAffineDeriv : ∀ ζ, HasFDerivAt (𝕜 := ℂ) affineMap ((t : ℂ) • ContinuousLinearMap.id ℂ (ComplexVec n)) ζ := by
     intro ζ
     rw [hAffineEq]
     exact ((hasFDerivAt_id ζ).const_smul (t : ℂ)).const_add a
-  have hAffineAnalytic : ∀ ζ, AnalyticAt ℂ hSegment ζ := by
+  have hAffineAnalytic : ∀ ζ, AnalyticAt ℂ affineMap ζ := by
     intro ζ
     rw [hAffineEq]
     exact analyticAt_const.add
       (((t : ℂ) • ContinuousLinearMap.id ℂ (ComplexVec n)).analyticAt ζ)
-  have hFDerivEq : ∀ ζ v, fderiv ℂ hSegment ζ v = t • v := by
+  have hFderivEq : ∀ ζ v, fderiv ℂ affineMap ζ v = t • v := by
     intro ζ v
     rw [(hAffineDeriv ζ).fderiv]
     simp [Complex.coe_smul]
-  set W' : ComplexVec n → ℝ := fun ζ => W (hSegment ζ) with hWDef
+  set W' : ComplexVec n → ℝ := fun ζ => W (affineMap ζ) with hWDef
   have hW' : isPlurisubharmonic (ball 0 4) W' := by
-    obtain ⟨⟨hUSC, hbdd⟩, hIntegralZero⟩ := hW
-    refine ⟨⟨hUSC.comp hAffineCont.continuousOn hAffineMaps, ?_⟩, ?_⟩
+    obtain ⟨⟨hWCont, hbdd⟩, hWProp⟩ := hW
+    refine ⟨⟨hWCont.comp hAffineCont.continuousOn hAffineBall, ?_⟩, ?_⟩
     · intro y hy
-      obtain ⟨b, hb⟩ := hbdd (hSegment y) (hAffineMaps y hy)
+      obtain ⟨b, hb⟩ := hbdd (affineMap y) (hAffineBall y hy)
       exact ⟨b, (hAffineCont.tendsto y).eventually hb⟩
-    · intro y v hWitness
-      have key : ∀ ζ : ℂ, hSegment (y + ζ • v) = hSegment y + ζ • (t • v) := by
+    · intro y v hv
+      have key : ∀ ζ : ℂ, affineMap (y + ζ • v) = affineMap y + ζ • (t • v) := by
         intro ζ
-        simp only [hSegment, smul_add, add_assoc, smul_comm t ζ v]
-      have := hIntegralZero (hSegment y) (t • v) (fun ζ hζ => by rw [← key]; exact hAffineMaps _ (hWitness ζ hζ))
+        simp only [affineMap, smul_add, add_assoc, smul_comm t ζ v]
+      have := hWProp (affineMap y) (t • v) (fun ζ hζ => by rw [← key]; exact hAffineBall _ (hv ζ hζ))
       simpa only [W', key] using this
   set G : ComplexVec n → ℝ := fun x => -1 * S x + L * normSq2 (x - a) + -c with hGDef
-  have hNormSqSmooth : ContDiff ℝ 2 (fun x : ComplexVec n => normSq2 (x - a)) :=
+  have hNormSmooth : ContDiff ℝ 2 (fun x : ComplexVec n => normSq2 (x - a)) :=
     cont_diff_norm_sq2.comp (contDiff_id.sub contDiff_const)
-  have hGSq : ∀ x ∈ ball a (8 * s), ContDiffAt ℝ 2 G x := by
+  have hGSmooth : ∀ x ∈ ball a (8 * s), ContDiffAt ℝ 2 G x := by
     intro x hx
     have hS2 : ContDiffAt ℝ 2 S x := (hS x hx).1.of_le (by norm_cast)
-    exact ((contDiffAt_const.mul hS2).add (contDiffAt_const.mul hNormSqSmooth.contDiffAt)).add contDiffAt_const
-  have hNormSqHess : ∀ x u, leviForm2 (fun x : ComplexVec n => normSq2 (x - a)) x u = normSq2 u := by
+    exact ((contDiffAt_const.mul hS2).add (contDiffAt_const.mul hNormSmooth.contDiffAt)).add contDiffAt_const
+  have hLeviNorm : ∀ x u, leviForm2 (fun x : ComplexVec n => normSq2 (x - a)) x u = normSq2 u := by
     intro x u
     have hfd : HasFDerivAt (𝕜 := ℂ) (fun x : ComplexVec n => x - a) (ContinuousLinearMap.id ℂ (ComplexVec n)) x :=
       (hasFDerivAt_id x).sub_const a
@@ -130,48 +130,48 @@ theorem lintegral_exp_sub_le_of_unit_mass (hL : leviFormCalculus) (hP : viscosit
     simp only [ContinuousLinearMap.id_apply] at this
     rw [show (fun x : ComplexVec n => normSq2 (x - a)) = normSq2 ∘ (fun x : ComplexVec n => x - a) from rfl, this]
     exact (hL.2.2.2 n (x - a) u).1
-  have hGHess : ∀ x ∈ ball a (8 * s), ∀ u, leviForm2 G x u = -1 * leviForm2 S x u + L * normSq2 u := by
+  have hLeviG : ∀ x ∈ ball a (8 * s), ∀ u, leviForm2 G x u = -1 * leviForm2 S x u + L * normSq2 u := by
     intro x hx u
     have hS2 : ContDiffAt ℝ 2 S x := (hS x hx).1.of_le (by norm_cast)
-    rw [hGDef, levi_affine_combination hS2 hNormSqSmooth.contDiffAt (-1) L (-c) u, hNormSqHess]
-  set Q : ComplexVec n → ℝ := fun ζ => G (hSegment ζ) with hQEq2
+    rw [hGDef, levi_affine_combination hS2 hNormSmooth.contDiffAt (-1) L (-c) u, hLeviNorm]
+  set Q : ComplexVec n → ℝ := fun ζ => G (affineMap ζ) with hQEq2
   have hQ : ∀ z ∈ ball (0 : ComplexVec n) 4, ContDiffAt ℝ 2 Q z ∧ ∀ v, 0 ≤ leviForm2 Q z v := by
     intro z hz
-    have hx := hAffineMaps z hz
-    have hAffineSmooth : ContDiff ℝ 2 hSegment := contDiff_const.add (contDiff_id.const_smul t)
-    refine ⟨(hGSq _ hx).comp z hAffineSmooth.contDiffAt, fun v => ?_⟩
-    · have := hL.2.1 (ComplexVec n) (ComplexVec n) G hSegment z v (hGSq _ hx) (hAffineAnalytic z)
-      rw [show Q = G ∘ hSegment from rfl, this, hFDerivEq, levi_form_real_smul2, hGHess _ hx]
+    have hx := hAffineBall z hz
+    have hAffineSmooth : ContDiff ℝ 2 affineMap := contDiff_const.add (contDiff_id.const_smul t)
+    refine ⟨(hGSmooth _ hx).comp z hAffineSmooth.contDiffAt, fun v => ?_⟩
+    · have := hL.2.1 (ComplexVec n) (ComplexVec n) G affineMap z v (hGSmooth _ hx) (hAffineAnalytic z)
+      rw [show Q = G ∘ affineMap from rfl, this, hFderivEq, levi_form_real_smul2, hLeviG _ hx]
       have h1 := (hS _ hx).2 v
-      have : 0 ≤ -1 * leviForm2 S (hSegment z) v + L * normSq2 v := by linarith
+      have : 0 ≤ -1 * leviForm2 S (affineMap z) v + L * normSq2 v := by linarith
       positivity
   have hk := DiskSubmeanAddition.disk_submean_add_of_levi_nonneg hP isOpen_ball hW' hQ
-  have hQuadLe : ∀ ζ ∈ ball (0 : ComplexVec n) 4, L * normSq2 (hSegment ζ - a) ≤ c := by
+  have hNormTermLe : ∀ ζ ∈ ball (0 : ComplexVec n) 4, L * normSq2 (affineMap ζ - a) ≤ c := by
     intro ζ hζ
     rw [mem_ball, dist_zero_right] at hζ
     have h1 := sq_norm_real_smul_le ζ t 4 hζ.le
-    simp only [hSegment, add_sub_cancel_left]
+    simp only [affineMap, add_sub_cancel_left]
     calc L * normSq2 (t • ζ) ≤ L * (t ^ 2 * (n * 4 ^ 2)) := mul_le_mul_of_nonneg_left h1 hLNonneg27
       _ = c := by rw [hcDef, htDef]; ring
-  have hSumEq12 : ∀ ζ, (W' + Q) ζ = W (hSegment ζ) - S (hSegment ζ) + L * normSq2 (hSegment ζ - a) - c := by
+  have hCompEq : ∀ ζ, (W' + Q) ζ = W (affineMap ζ) - S (affineMap ζ) + L * normSq2 (affineMap ζ - a) - c := by
     intro ζ; simp only [Pi.add_apply, W', Q, G]; ring
-  have hMass := hE (W' + Q) hk (fun y hy => by
-      rw [hSumEq12]; have := hWLeS _ (hAffineMaps y hy); have := hQuadLe y hy; linarith)
+  have hEst := hE (W' + Q) hk (fun y hy => by
+      rw [hCompEq]; have := hWLeS _ (hAffineBall y hy); have := hNormTermLe y hy; linarith)
     (by
-      rw [hSumEq12]
-      have h0 : hSegment 0 = a := by simp [hSegment]
+      rw [hCompEq]
+      have h0 : affineMap 0 = a := by simp [affineMap]
       rw [h0, sub_self]
       have : normSq2 (0 : ComplexVec n) = 0 := by simp [normSq2]
       rw [this]; linarith)
   rw [BallCoveringByRescaling.lintegral_ball_rescale _ a ht]
-  refine mul_le_mul' le_rfl (le_trans ?_ hMass)
+  refine mul_le_mul' le_rfl (le_trans ?_ hEst)
   unfold mass2
   refine setLIntegral_mono' measurableSet_ball fun ζ hζ => ?_
   apply ENNReal.ofReal_le_ofReal
-  rw [Pi.one_apply, one_mul, hSumEq12]
+  rw [Pi.one_apply, one_mul, hCompEq]
   apply Real.exp_le_exp.2
-  have := hQuadLe ζ (ball_subset_ball (by norm_num) hζ)
-  simp only [hSegment] at this ⊢
+  have := hNormTermLe ζ (ball_subset_ball (by norm_num) hζ)
+  simp only [affineMap] at this ⊢
   linarith
 
 end ArithmeticCore.Hyperbolic2.RescaledMassEstimates

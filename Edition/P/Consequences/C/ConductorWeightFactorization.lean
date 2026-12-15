@@ -55,21 +55,21 @@ private theorem local_power_dvd_scaled_disc_cube (hI : DiscriminantFactorization
     (hD : discriminantForm A B ≠ 0) {p : ℕ} (hp : p.Prime) (hs : IsLocalCorrectionPrime p A B) :
     p ^ (excessDiscriminantExponent p A B + 2) ∣ 36 * (discriminantForm A B).natAbs ^ 3 := by
   obtain ⟨hIndexJ, hloc⟩ := hI A B hD
-  obtain ⟨hfac, -, -, hErrorBound19⟩ := hloc p hp
+  obtain ⟨hfac, -, -, hExcess⟩ := hloc p hp
   have hpi : p ^ excessDiscriminantExponent p A B ∣ (discriminantForm A B).natAbs :=
     (hfac ▸ Nat.ordProj_dvd (discriminantToLargeConductorRatio A B) p).trans (Dvd.intro_left _ hIndexJ)
   rw [pow_add]
   by_cases h5 : p < 5
-  · have hPowMono3 : p ^ 2 ∣ 36 := by
+  · have hpSqDvd36 : p ^ 2 ∣ 36 := by
       have := hp.two_le
       interval_cases p <;> first | decide | exact absurd hp (by norm_num)
     rw [mul_comm]
-    exact mul_dvd_mul hPowMono3 (hpi.trans (dvd_pow_self _ three_ne_zero))
-  · have h1 : excessDiscriminantExponent p A B ≠ 0 := by have := (hErrorBound19 (by omega)).mp hs; omega
-    have hpAux : p ∣ (discriminantForm A B).natAbs := (dvd_pow_self p h1).trans hpi
+    exact mul_dvd_mul hpSqDvd36 (hpi.trans (dvd_pow_self _ three_ne_zero))
+  · have h1 : excessDiscriminantExponent p A B ≠ 0 := by have := (hExcess (by omega)).mp hs; omega
+    have hpDvdDisc3 : p ∣ (discriminantForm A B).natAbs := (dvd_pow_self p h1).trans hpi
     rw [show (discriminantForm A B).natAbs ^ 3 = (discriminantForm A B).natAbs * (discriminantForm A B).natAbs ^ 2 by
       ring]
-    exact Dvd.dvd.mul_left (mul_dvd_mul hpi (pow_dvd_pow_of_dvd hpAux 2)) 36
+    exact Dvd.dvd.mul_left (mul_dvd_mul hpi (pow_dvd_pow_of_dvd hpDvdDisc3 2)) 36
 
 private theorem sum_local_weight_monomials (hI : DiscriminantFactorizationIdentities) (f : ℕ → ℤ → ℤ → ℕ) {A B : ℤ}
     (hD : discriminantForm A B ≠ 0) {p : ℕ} (hp : p ∈ (36 * (discriminantForm A B).natAbs ^ 3).primeFactors) :
@@ -79,9 +79,9 @@ private theorem sum_local_weight_monomials (hI : DiscriminantFactorizationIdenti
         (realIndicator (IsLocallyFourthSixthPrimitive p A B)) := by
   have hp' := Nat.prime_of_mem_primeFactors hp
   have hM : 36 * (discriminantForm A B).natAbs ^ 3 ≠ 0 := (Nat.mem_primeFactors.mp hp).2.2
-  obtain ⟨v, hWitness⟩ := Nat.exists_eq_add_of_le'
+  obtain ⟨v, hvEq⟩ := Nat.exists_eq_add_of_le'
     ((hp'.dvd_iff_one_le_factorization hM).mp (Nat.dvd_of_mem_primeFactors hp))
-  rw [hWitness, Finset.sum_range_succ', Finset.sum_range_succ']
+  rw [hvEq, Finset.sum_range_succ', Finset.sum_range_succ']
   by_cases hs : IsLocalCorrectionPrime p A B
   · have hlt : excessDiscriminantExponent p A B < v := by
       have := (hp'.pow_dvd_iff_le_factorization hM).mp (local_power_dvd_scaled_disc_cube hI hD hp' hs)
@@ -124,10 +124,10 @@ private theorem prod_local_primitive_indicators {A B : ℤ} (hD : discriminantFo
   · rw [realIndicator, ite_eq_right h]
     obtain ⟨p, hp, hnr⟩ : ∃ p, p.Prime ∧ ¬ IsLocallyFourthSixthPrimitive p A B := by
       simpa [IsMinimalPair, IsLocallyFourthSixthPrimitive] using h
-    have hpAux : p ∣ (discriminantForm A B).natAbs := Int.natCast_dvd.mp
+    have hpDvdDisc3 : p ∣ (discriminantForm A B).natAbs := Int.natCast_dvd.mp
       ((dvd_pow_self (p : ℤ) two_ne_zero).trans (sq_dvd_disc_form_of_not_primitive hnr))
     refine Finset.prod_eq_zero (i := p) (Nat.mem_primeFactors.mpr ⟨hp, ?_, hM⟩) ?_
-    · exact (hpAux.trans (dvd_pow_self _ three_ne_zero)).mul_left 36
+    · exact (hpDvdDisc3.trans (dvd_pow_self _ three_ne_zero)).mul_left 36
     · rw [realIndicator, ite_eq_right hnr]
 
 private theorem prod_local_ratios_eq_disc_quotient (hI : DiscriminantFactorizationIdentities) (f : ℕ → ℤ → ℤ → ℕ) {A B : ℤ}
@@ -138,17 +138,17 @@ private theorem prod_local_ratios_eq_disc_quotient (hI : DiscriminantFactorizati
   set M := 36 * (discriminantForm A B).natAbs ^ 3
   have hM : M ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero _ (Int.natAbs_ne_zero.mpr hD))
   obtain ⟨hIndexJ, hloc⟩ := hI A B hD
-  have hJNonneg : discriminantToLargeConductorRatio A B ≠ 0 := right_ne_zero_of_mul (hIndexJ.trans_ne (Int.natAbs_ne_zero.mpr hD))
-  have hNBound : conductorAwayFromTwoThree A B ≠ 0 :=
+  have hRatioNeZero : discriminantToLargeConductorRatio A B ≠ 0 := right_ne_zero_of_mul (hIndexJ.trans_ne (Int.natAbs_ne_zero.mpr hD))
+  have hCondNeZero : conductorAwayFromTwoThree A B ≠ 0 :=
     left_ne_zero_of_mul (hIndexJ.trans_ne (Int.natAbs_ne_zero.mpr hD))
-  have hMAjorant : discriminantToLargeConductorRatio A B ∣ M :=
+  have hRatioDvd : discriminantToLargeConductorRatio A B ∣ M :=
     ((Dvd.intro_left _ hIndexJ).trans (dvd_pow_self _ three_ne_zero)).mul_left 36
-  have hIndex6 : ∏ p ∈ M.primeFactors, p ^ excessDiscriminantExponent p A B = discriminantToLargeConductorRatio A B := by
-    conv_rhs => rw [← Nat.prod_factorization_pow_eq_self hJNonneg]
-    rw [Finsupp.prod_of_support_subset _ (by simpa using Nat.primeFactors_mono hMAjorant hM) _
+  have hProdEq : ∏ p ∈ M.primeFactors, p ^ excessDiscriminantExponent p A B = discriminantToLargeConductorRatio A B := by
+    conv_rhs => rw [← Nat.prod_factorization_pow_eq_self hRatioNeZero]
+    rw [Finsupp.prod_of_support_subset _ (by simpa using Nat.primeFactors_mono hRatioDvd hM) _
       fun _ _ ↦ pow_zero _]
     exact Finset.prod_congr rfl fun p hp ↦ by rw [(hloc p (Nat.prime_of_mem_primeFactors hp)).1]
-  have hSmallPrimes : ∏ p ∈ M.primeFactors, (p : ℝ) ^ (if p < 5 then f p A B else 0) =
+  have hProdReal : ∏ p ∈ M.primeFactors, (p : ℝ) ^ (if p < 5 then f p A B else 0) =
       2 ^ f 2 A B * 3 ^ f 3 A B := by
     have hsub : ({2, 3} : Finset ℕ) ⊆ M.primeFactors := by
       simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Nat.mem_primeFactors]
@@ -164,8 +164,8 @@ private theorem prod_local_ratios_eq_disc_quotient (hI : DiscriminantFactorizati
         norm_num at hp'
       rw [ite_eq_right h5, pow_zero]
   have hProdEq19 : ∏ p ∈ M.primeFactors, ((p : ℕ) : ℝ) ^ excessDiscriminantExponent p A B = discriminantToLargeConductorRatio A B := by
-    exact_mod_cast hIndex6
-  rw [Finset.prod_div_distrib, hSmallPrimes, hProdEq19, ← Int.natCast_natAbs, ← hIndexJ, conductorWithLocalExponents]
+    exact_mod_cast hProdEq
+  rw [Finset.prod_div_distrib, hProdReal, hProdEq19, ← Int.natCast_natAbs, ← hIndexJ, conductorWithLocalExponents]
   push_cast
   field_simp
 

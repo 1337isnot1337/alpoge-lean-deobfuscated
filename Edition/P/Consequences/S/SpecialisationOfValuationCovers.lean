@@ -49,11 +49,10 @@ lemma exists_clear_inverse_denominators {α : Type} (S : Finset α) (q : MvPolyn
           exact hi ((hWitness i).2 h)
         simp [h0]
 
-section TransformedCoefficientSizeTransfer
+section GeneratedPoints
 variable {α K L : Type} [Field K] [Field L] [Algebra E K] [Algebra E L] {ξ : α → K} {x : α → L}
 
-lemma ne_zero_iff_of_specialisation (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 →
-    x i ≠ 0) (i : α) : ξ i ≠ 0 ↔ x i ≠ 0 :=
+lemma ne_zero_iff_of_specialisation (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 → x i ≠ 0) (i : α) : ξ i ≠ 0 ↔ x i ≠ 0 :=
   ⟨hx i, fun hxi hξ => hxi (by simpa using h (X i) (by simpa using hξ))⟩
 
 lemma specialises_with_inverses2 [Finite α] (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 → x i ≠ 0) :
@@ -83,7 +82,7 @@ lemma aeval_div_eq_zero_of_specialisation [Finite α] {β : Type} (h : Specializ
   rw [key] at hp ⊢
   exact specialises_with_inverses2 h hx _ hp
 
-end TransformedCoefficientSizeTransfer
+end GeneratedPoints
 
 lemma aeval_mem_valuation_subring {β : Type} (O : ValuationSubring E) (p : MvPolynomial β E) (hp : ∀ c ∈ p.coeffs, c ∈ O)
     (v : β → E) (hWitness : ∀ b, v b ∈ O) : aeval v p ∈ O := by
@@ -119,18 +118,17 @@ lemma exists_ratio_unit_identity {K : Type} [Field K] [Algebra E K] (Λ : Fin (r
     (ξ : Option (Fin N) × Fin (r + 1) → K)
     (H : ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → HasIntegralChartWithEmptyBoundary Λ O (fun l => ξ (none, l)) →
       ∃ j, HasIntegralChartWithEmptyBoundary Λ O fun l => ξ (some j, l))
-    (o : Fin (r + 1)) (ch : Fin N × Fin (r + 1) → Fin (r + 1)) (ho : Λ o = ∅) (hXiBase : ξ (none, o) ≠ 0)
+    (o : Fin (r + 1)) (ch : Fin N × Fin (r + 1) → Fin (r + 1)) (ho : Λ o = ∅) (hXiNe6 : ξ (none, o) ≠ 0)
     (hch : ∀ k ∈ nonzeroEmptyBoundaryIndices Λ ξ, ξ (some k.1, ch k) ≠ 0) :
     ∃ c : Fin N × Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ (Fin N × Fin (r + 1))) E,
-      aeval (fun b => ξ (ratioNumeratorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o b) / ξ (ratioDenominatorIndex
-          (nonzeroEmptyBoundaryIndices Λ ξ) o ch b))
+      aeval (fun b => ξ (ratioNumeratorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o b) / ξ (ratioDenominatorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o ch b))
         (1 - ∑ k, c k * activeRatioVariable (nonzeroEmptyBoundaryIndices Λ ξ) k) = 0 := by
   classical
   set S := nonzeroEmptyBoundaryIndices Λ ξ
   set z : Fin (r + 1) ⊕ (Fin N × Fin (r + 1)) → K := fun b => ξ (ratioNumeratorIndex S o b) / ξ (ratioDenominatorIndex S o ch b)
   set A := (Algebra.adjoin E (Set.range z)).toSubring
-  have hAnalyticAux : ∀ b, z b ∈ A := fun b => Algebra.subset_adjoin ⟨b, rfl⟩
-  let f : Fin N × Fin (r + 1) → A := fun k => if k ∈ S then ⟨z (.inr k), hAnalyticAux _⟩ else 0
+  have hzMem : ∀ b, z b ∈ A := fun b => Algebra.subset_adjoin ⟨b, rfl⟩
+  let f : Fin N × Fin (r + 1) → A := fun k => if k ∈ S then ⟨z (.inr k), hzMem _⟩ else 0
   have hf : ∀ k, (f k : K) = aeval z (activeRatioVariable (E := E) S k) := by
     intro k
     simp only [f, activeRatioVariable]
@@ -150,11 +148,11 @@ lemma exists_ratio_unit_identity {K : Type} [Field K] [Algebra E K] (Λ : Fin (r
     simp only [map_sub, map_one, map_sum, map_mul, hp, ← hf]
     rw [sub_eq_zero, eq_comm]
     simpa using h2
-  · obtain ⟨V, hAV, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
-    have hE : ∀ c, algebraMap E K c ∈ V := fun c => hAV (Subalgebra.algebraMap_mem _ c)
+  · obtain ⟨V, hRangeSub, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+    have hE : ∀ c, algebraMap E K c ∈ V := fun c => hRangeSub (Subalgebra.algebraMap_mem _ c)
     have hint : HasIntegralChartWithEmptyBoundary Λ V (fun l => ξ (none, l)) := by
-      refine ⟨o, ho, hXiBase, fun l => ?_⟩
-      have := hAV (hAnalyticAux (.inl l))
+      refine ⟨o, ho, hXiNe6, fun l => ?_⟩
+      have := hRangeSub (hzMem (.inl l))
       simpa [z, ratioNumeratorIndex, ratioDenominatorIndex] using this
     obtain ⟨j, o', ho', hNonzero, imported_bound_spec⟩ := H V hE hint
     have hk : (j, o') ∈ S := ⟨ho', hNonzero⟩
@@ -184,46 +182,45 @@ lemma exists_coeffs_preventing_ratio_drop {K : Type} [Field K] [Algebra E K] (Λ
           x (some k.1, ch k) ≠ 0 ∧ O.valuation (x (some k.1, k.2) / x (some k.1, ch k)) < 1 := by
   classical
   by_cases hWitness : Λ o = ∅ ∧ ξ (none, o) ≠ 0 ∧ ∀ k ∈ nonzeroEmptyBoundaryIndices Λ ξ, ξ (some k.1, ch k) ≠ 0
-  · obtain ⟨ho, hXiBase, hch⟩ := hWitness
-    obtain ⟨c, hc⟩ := exists_ratio_unit_identity Λ ξ H o ch ho hXiBase hch
+  · obtain ⟨ho, hXiNe6, hch⟩ := hWitness
+    obtain ⟨c, hc⟩ := exists_ratio_unit_identity Λ ξ H o ch ho hXiNe6 hch
     refine ⟨Finset.univ.biUnion fun k => (c k).coeffs, fun x hs hx O hO _ hxo hl imported_bound_spec => ?_⟩
     have hrel := aeval_div_eq_zero_of_specialisation hs hx _ _ _ hc
     set S := nonzeroEmptyBoundaryIndices Λ ξ
-    set hCrossIntegral : Fin (r + 1) ⊕ (Fin N × Fin (r + 1)) → E := fun b => x (ratioNumeratorIndex S o b) /
-        x (ratioDenominatorIndex S o ch b)
+    set coordRatio : Fin (r + 1) ⊕ (Fin N × Fin (r + 1)) → E := fun b => x (ratioNumeratorIndex S o b) / x (ratioDenominatorIndex S o ch b)
     have hS : ∀ k, k ∈ S → Λ k.2 = ∅ ∧ x (some k.1, k.2) ≠ 0 :=
       fun k hk => ⟨hk.1, (ne_zero_iff_of_specialisation hs hx _).1 hk.2⟩
-    have hEvalMem3 : ∀ b, hCrossIntegral b ∈ O := by
+    have hRatioMem : ∀ b, coordRatio b ∈ O := by
       rintro (l | k)
-      · simpa [hCrossIntegral, ratioNumeratorIndex, ratioDenominatorIndex] using hl l
+      · simpa [coordRatio, ratioNumeratorIndex, ratioDenominatorIndex] using hl l
       · by_cases hk : k ∈ S
         · have := (imported_bound_spec k (hS k hk).1 (hS k hk).2).2.le
           rw [O.valuation_le_one_iff] at this
-          simpa [hCrossIntegral, ratioNumeratorIndex, ratioDenominatorIndex, hk] using this
-        · simp [hCrossIntegral, ratioNumeratorIndex, ratioDenominatorIndex, hk, div_self hxo]
+          simpa [coordRatio, ratioNumeratorIndex, ratioDenominatorIndex, hk] using this
+        · simp [coordRatio, ratioNumeratorIndex, ratioDenominatorIndex, hk, div_self hxo]
     simp only [map_sub, map_one, map_sum, map_mul, sub_eq_zero] at hrel
-    have hlt : O.valuation (∑ k, aeval hCrossIntegral (c k) * aeval hCrossIntegral (activeRatioVariable (E := E) S k)) < 1 := by
+    have hlt : O.valuation (∑ k, aeval coordRatio (c k) * aeval coordRatio (activeRatioVariable (E := E) S k)) < 1 := by
       refine Valuation.map_sum_lt _ one_ne_zero fun k _ => ?_
       rw [map_mul]
       by_cases hk : k ∈ S
-      · have h1 : aeval hCrossIntegral (activeRatioVariable (E := E) S k) = x (some k.1, k.2) / x (some k.1, ch k) := by
-          simp [activeRatioVariable, hk, hCrossIntegral, ratioNumeratorIndex, ratioDenominatorIndex]
+      · have h1 : aeval coordRatio (activeRatioVariable (E := E) S k) = x (some k.1, k.2) / x (some k.1, ch k) := by
+          simp [activeRatioVariable, hk, coordRatio, ratioNumeratorIndex, ratioDenominatorIndex]
         rw [h1]
         refine (mul_le_of_le_one_left' ?_).trans_lt (imported_bound_spec k (hS k hk).1 (hS k hk).2).2
         exact (O.valuation_le_one_iff _).mpr (aeval_mem_valuation_subring O _
-          (fun t ht => hO t (Finset.mem_biUnion.2 ⟨k, Finset.mem_univ _, ht⟩)) _ hEvalMem3)
+          (fun t ht => hO t (Finset.mem_biUnion.2 ⟨k, Finset.mem_univ _, ht⟩)) _ hRatioMem)
       · simp [activeRatioVariable, hk]
     rw [← hrel, map_one] at hlt
     exact lt_irrefl _ hlt
   · refine ⟨∅, fun x hs hx O _ ho hxo _ imported_bound_spec => ?_⟩
-    have hXiBase : ξ (none, o) ≠ 0 := (ne_zero_iff_of_specialisation hs hx _).2 hxo
-    obtain ⟨k, hk, hkReal⟩ : ∃ k ∈ nonzeroEmptyBoundaryIndices Λ ξ, ξ (some k.1, ch k) = 0 := by
+    have hXiNe6 : ξ (none, o) ≠ 0 := (ne_zero_iff_of_specialisation hs hx _).2 hxo
+    obtain ⟨k, hk, hXiZero⟩ : ∃ k ∈ nonzeroEmptyBoundaryIndices Λ ξ, ξ (some k.1, ch k) = 0 := by
       by_contra h
       push_neg at h
-      exact hWitness ⟨ho, hXiBase, h⟩
+      exact hWitness ⟨ho, hXiNe6, h⟩
     refine (imported_bound_spec k hk.1 ((ne_zero_iff_of_specialisation hs hx _).1 hk.2)).1 ?_
     by_contra h0
-    exact (ne_zero_iff_of_specialisation hs hx _).2 h0 hkReal
+    exact (ne_zero_iff_of_specialisation hs hx _).2 h0 hXiZero
 
 end ValuationCoverSpecialisation
 
@@ -236,13 +233,13 @@ theorem specialise_valuation_cover : ValuationCoverSpecialisation := by
   by_contra hno
   push_neg at hno
   obtain ⟨o, ho, hxo, hl⟩ := hint
-  have hExceptional : ∀ k : Fin N × Fin (r + 1), Λ k.2 = ∅ → x (some k.1, k.2) ≠ 0 →
+  have hEmptyNeZero : ∀ k : Fin N × Fin (r + 1), Λ k.2 = ∅ → x (some k.1, k.2) ≠ 0 →
       ∃ l, x (some k.1, l) / x (some k.1, k.2) ∉ O := by
     intro k hk hNonzero
     by_contra h
     push_neg at h
     exact hno k.1 ⟨k.2, hk, hNonzero, h⟩
-  choose! ch hch using hExceptional
+  choose! ch hch using hEmptyNeZero
   refine hT (o, ch) x hs hx O (fun t ht => hO t (Finset.mem_biUnion.2 ⟨_, Finset.mem_univ _, ht⟩)) ho hxo hl ?_
   intro k hk hNonzero
   have h1 := hch k hk hNonzero

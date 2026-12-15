@@ -68,31 +68,30 @@ theorem algOfSize_change_base {G : ℕ → ℕ} (hD : Size2.HasTranscendenceBoun
 end ChangeOfTranscendenceBasis
 
 theorem change_of_transcendence_basis : ChangeOfTranscendenceBasis := by
-  intro hS G G' hL hEstimates g K _ _ n z z' hSpan hz' hZPrime
+  intro hS G G' hL hEstimates g K _ _ n z z' hSpan hz' hzBound
   have hD : Size2.HasTranscendenceBound G := hEstimates.2.2.1
   have hG := hL.1
   obtain ⟨hz, hn, s, hs, w, hw, hgen⟩ := hSpan
   have hb : IsTranscendenceBasis ℚ z := (hS K n z).1 g ⟨hz, hn, s, hs, w, hw, hgen⟩
   have fwd : ∀ m, g ≤ m → n + 1 ≤ m → ∀ x, AlgOfSize2 m z x → AlgOfSize2 (G m) z' x := fun m hgm hnm x hx =>
-    ChangeOfTranscendenceBasis.algOfSize_change_base hD hb hz hnm (fun l =>
-        EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hgm (hZPrime l)) hx
-  have hzAux : ∀ l, AlgOfSize2 (G (g + 1)) z' (z l) := fun l =>
+    ChangeOfTranscendenceBasis.algOfSize_change_base hD hb hz hnm (fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hgm (hzBound l)) hx
+  have hzRel : ∀ l, AlgOfSize2 (G (g + 1)) z' (z l) := fun l =>
     fwd (g + 1) (by omega) (by omega) (z l)
       (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (ChangeOfTranscendenceBasis.algOfSize_self z l))
-  have hgLe : ∀ b, b + 2 ≤ G b := hG.add_two_le_growth
-  have hGOne : ∀ h, G (h + 1) ≤ G' h := fun h =>
-    hL.le (i := 2) (show G (h + 1) ≤ G (G h) from hG.1 (by have := hgLe h; omega)) (by norm_num)
+  have hGGrowth : ∀ b, b + 2 ≤ G b := hG.add_two_le_growth
+  have hGLe : ∀ h, G (h + 1) ≤ G' h := fun h =>
+    hL.le (i := 2) (show G (h + 1) ≤ G (G h) from hG.1 (by have := hGGrowth h; omega)) (by norm_num)
   refine ⟨⟨hz', hn.trans (hL.le (i := 0) le_rfl (by norm_num)), s, hs.trans (hL.le (i := 0) le_rfl (by norm_num)),
-    w, fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (hGOne g) (fwd (g + 1) (by omega) (by omega) (w l)
+    w, fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (hGLe g) (fwd (g + 1) (by omega) (by omega) (w l)
       (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (hw l))), hgen⟩, fun h hh x => ⟨fun hx => ?_, fun hx => ?_⟩⟩
-  · exact EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (hGOne h)
+  · exact EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (hGLe h)
       (fwd (h + 1) (by omega) (by omega) x (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) hx))
-  · have hLower : h + 1 ≤ G (h + 1) := by have := hgLe (h + 1); omega
-    have hInvSmul := ChangeOfTranscendenceBasis.algOfSize_change_base         hD hb hz' (m := G (h + 1)) (by omega)
-      (fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2     (hG.1 (by omega)) (hzAux l))
+  · have hSucc : h + 1 ≤ G (h + 1) := by have := hGGrowth (h + 1); omega
+    have hStep := ChangeOfTranscendenceBasis.algOfSize_change_base         hD hb hz' (m := G (h + 1)) (by omega)
+      (fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2     (hG.1 (by omega)) (hzRel l))
       (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2              (by omega) hx)
-    refine EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2          ?_ hInvSmul
-    exact hL.le (i := 3) (show G (G (h +    1)) ≤ G (G (G h)) from hG.1 (hG.1 (by have := hgLe h; omega)))
+    refine EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2          ?_ hStep
+    exact hL.le (i := 3) (show G (G (h +    1)) ≤ G (G (G h)) from hG.1 (hG.1 (by have := hGGrowth h; omega)))
       (by norm_num)
 
 end ArithmeticCore.ProofSteps

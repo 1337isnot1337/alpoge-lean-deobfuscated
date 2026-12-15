@@ -38,16 +38,16 @@ private theorem one_le_fieldHeightConstant (F : Type) [Field F] [NumberField F] 
 
 private theorem exists_level_bound (hF : GrowthIterationProperties) (g : ℕ) : ∃ N : ℕ, g ≤ N ∧
     importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) ≤ N ∧ ∀ x, x ≤ (N + 2) ^ 14 → x ≤ importedProjectiveLevelBound 0 2 g := by
-  obtain ⟨hGrowth2, -, hGrowthAux3⟩ := hF 0
-  obtain ⟨hmono, hPowBound8, -, -⟩ := hGrowthAux3 (baseGrowth 0) hGrowth2
+  obtain ⟨hGrowth, -, hGrowthAux⟩ := hF 0
+  obtain ⟨hmono, hHeightPow, -, -⟩ := hGrowthAux (baseGrowth 0) hGrowth
   have h1 : (g + 1) ^ 3 ≤ (baseGrowth 0)^[0 + 1] g :=
-    hPowBound8 0 g (g + 1) 3 (by simp only [Function.iterate_zero, id_eq]; omega) (by norm_num)
+    hHeightPow 0 g (g + 1) 3 (by simp only [Function.iterate_zero, id_eq]; omega) (by norm_num)
   refine ⟨(baseGrowth 0)^[10] g, hmono 0 10 g g (by norm_num) le_rfl, ?_, ?_⟩
   · calc importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) = (baseGrowth 0)^[9] ((g + 1) ^ 3) := rfl
       _ ≤ (baseGrowth 0)^[9] ((baseGrowth 0)^[1] g) := hmono 9 9 _ _ le_rfl h1
       _ = (baseGrowth 0)^[10] g := (Function.iterate_add_apply _ 9 1 g).symm
   · intro x hx
-    have h2 := hPowBound8 10 g ((baseGrowth 0)^[10] g + 2) 14 (by omega) (by norm_num)
+    have h2 := hHeightPow 10 g ((baseGrowth 0)^[10] g + 2) 14 (by omega) (by norm_num)
     calc x ≤ _ := hx
       _ ≤ (baseGrowth 0)^[11] g := h2
       _ ≤ (baseGrowth 0)^[81] g := hmono 11 81 g g (by norm_num) le_rfl
@@ -159,9 +159,9 @@ private theorem ceil_div_log_scale_le {x : ℝ} {C : ℕ} (hK : 0 < d.K) (hT : 0
 private theorem size_le2 {B : ℕ} (hK : 0 < d.K) (hT : 0 < d.T) (hIndexJ : 1 ≤ d.J)
     (hsr : s + r ≤ d.K) (hL : ∀ a, d.L a ≤ B * d.J) (j : ℕ) (k : Fin (s + r)) :
     d.size j k ≤ (B + d.K ^ 2) * 10 * d.K * d.T := by
-  have hJNonneg : (0 : ℝ) < d.J := by linarith
+  have hJPos : (0 : ℝ) < d.J := by linarith
   have hB : (0 : ℝ) ≤ B * d.J := by positivity
-  have hlog : (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤ (d.K : ℝ) ^ 2 * d.J := by
+  have hLogLe : (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤ (d.K : ℝ) ^ 2 * d.J := by
     have h2 : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
     have h3 : (((s + r) ^ 2 : ℕ) : ℝ) ≤ (d.K : ℝ) ^ 2 := by
       exact_mod_cast Nat.pow_le_pow_left hsr 2
@@ -172,12 +172,12 @@ private theorem size_le2 {B : ℕ} (hK : 0 < d.K) (hT : 0 < d.T) (hIndexJ : 1 �
       _ ≤ (d.K : ℝ) ^ 2 * d.J := by gcongr
   unfold HeightSetup.size
   split_ifs with h
-  · apply ceil_div_log_scale_le d hK hT hJNonneg
+  · apply ceil_div_log_scale_le d hK hT hJPos
     have hm : max (d.L ⟨k, h.2⟩) 0 ≤ B * d.J := max_le (hL _) hB
-    push_cast at hlog ⊢
+    push_cast at hLogLe ⊢
     linarith
-  · apply ceil_div_log_scale_le d hK hT hJNonneg
-    push_cast at hlog ⊢
+  · apply ceil_div_log_scale_le d hK hT hJPos
+    push_cast at hLogLe ⊢
     linarith
 
 private theorem power_le_bound {Z : ℕ} (hDataZ : ∀ j k, d.size j k ≤ Z) (hy : ∀ j, d.sectionMassDefect j ≤ d.T)
@@ -185,7 +185,7 @@ private theorem power_le_bound {Z : ℕ} (hDataZ : ∀ j k, d.size j k ≤ Z) (h
   have hsum : ∑ i, d.size j i ≤ (s + r) * Z := by
     simpa using Finset.sum_le_card_nsmul Finset.univ (d.size j) Z (fun i _ => hDataZ j i)
   have hsup : Finset.univ.sup (d.size j) ≤ Z := Finset.sup_le fun i _ => hDataZ j i
-  have hAbsBound : d.firstColumnSize j ≤ Z := by
+  have hSizeLe : d.firstColumnSize j ≤ Z := by
     unfold HeightSetup.firstColumnSize
     split_ifs
     · exact hDataZ _ _
@@ -196,11 +196,11 @@ private theorem power_le_bound {Z : ℕ} (hDataZ : ∀ j k, d.size j k ≤ Z) (h
     · exact hDataZ _ _
     · exact Nat.zero_le _
   have h1 : d.T * ∑ i, d.size j i ≤ d.T * ((s + r) * Z) := Nat.mul_le_mul_left _ hsum
-  have hyAux6 := hy j
+  have hyj := hy j
   unfold HeightSetup.power2
   split_ifs
   · have : (d.sectionMassDefect j + 3) * d.firstColumnSize j ≤ (d.T + 3) * Z :=
-      Nat.mul_le_mul (by omega) hAbsBound
+      Nat.mul_le_mul (by omega) hSizeLe
     omega
   · have : d.sectionMassDefect j * d.previousColumnSize j ≤ (d.T + 3) * Z :=
       Nat.mul_le_mul (by omega) hlast
@@ -222,12 +222,12 @@ private theorem length_le_of_quotient_height_bound {F : Type} [Field F] [NumberF
   have hx0 : ∀ l, 0 ≤ ht (d.x l) := fun l => ht_nonneg4 _
   have hxl : ∀ l, ht (d.x l) ≤ d.K * d.J := fun l =>
     (Finset.single_le_sum (fun l _ => hx0 l) (Finset.mem_univ l)).trans hx
-  have hWitness2 : ∑ q, ht (c q) + 1 + fieldConstant2 F ≤ d.J := by
+  have hSumLe : ∑ q, ht (c q) + 1 + fieldConstant2 F ≤ d.J := by
     unfold parameterHeight at hIndexJ; linarith
   have hJ1 : 1 ≤ d.J := by linarith
   have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg _
   have hK0 : (0 : ℝ) ≤ d.K := Nat.cast_nonneg _
-  have hPointwise : ∀ l b, ht (logTangentMatrix d.x V l b) ≤ (((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J := by
+  have hHeightLe : ∀ l b, ht (logTangentMatrix d.x V l b) ≤ (((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J := by
     intro l b
     have h1 := hGrowth6 ((g + 1) ^ 3) F _ (Sum.elim c d.x) (V b l) (hQ b l)
     rw [Fintype.sum_sum_type] at h1
@@ -243,7 +243,7 @@ private theorem length_le_of_quotient_height_bound {F : Type} [Field F] [NumberF
       (((s + r) * s : ℕ) : ℝ) * ((((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J) := by
     calc ∑ l, ∑ b, ht (logTangentMatrix d.x V l b)
         ≤ ∑ _l : Fin s ⊕ Fin r, ∑ _b : Fin s, (((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J :=
-          Finset.sum_le_sum fun l _ => Finset.sum_le_sum fun b _ => hPointwise l b
+          Finset.sum_le_sum fun l _ => Finset.sum_le_sum fun b _ => hHeightLe l b
       _ = _ := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
             nsmul_eq_mul]
@@ -253,7 +253,7 @@ private theorem length_le_of_quotient_height_bound {F : Type} [Field F] [NumberF
     exact_mod_cast Nat.mul_le_mul hsr (by omega)
   have hP0 : (0 : ℝ) ≤ (((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J := by positivity
   have h5 := mul_le_mul_of_nonneg_right hss hP0
-  have h6 : fieldConstant2 F ≤ d.J := by linarith
+  have hHeightJ : fieldConstant2 F ≤ d.J := by linarith
   calc d.L a ≤ _ := hLBound8 a
     _ ≤ ((d.K * d.K : ℕ) : ℝ) * ((((M + 1) * (d.K + 1) : ℕ) : ℝ) * d.J) + 2 * d.J := by
         linarith
@@ -261,14 +261,14 @@ private theorem length_le_of_quotient_height_bound {F : Type} [Field F] [NumberF
 
 theorem torsion_cut_parameter_bound : TorsionCutParameterBound := by
   intro hF hGrowth6 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC
-  obtain ⟨hk, hs, hr, hsr, hDT, hApproximation, hKW, hθ, hTLowerTen, hNatDeg2, -, -, hIndexJ, hx, -, hQ, -, hMin, -, -⟩ :=
+  obtain ⟨hk, hs, hr, hsr, hDT, hApproximation, hKW, hθ, hTLowerTen, hNatDeg, -, -, hIndexJ, hx, -, hQ, -, hMin, -, -⟩ :=
     hP
   obtain ⟨-, hmono, -, hLBound8, -⟩ := hMin
-  obtain ⟨hKLower8, -, -, -⟩ := hC
+  obtain ⟨hKBound, -, -, -⟩ := hC
   have hK : 0 < d.K := by omega
   have hT : 0 < d.T := by omega
-  obtain ⟨N, hgEq2, hMN, hN⟩ := exists_level_bound hF g
-  have hComp2 : (1 : ℝ) ≤ importedProjectiveLevelBound 0 2 g := by
+  obtain ⟨N, hNPos, hMN, hN⟩ := exists_level_bound hF g
+  have hOneLeBound : (1 : ℝ) ≤ importedProjectiveLevelBound 0 2 g := by
     have : 1 ≤ importedProjectiveLevelBound 0 2 g := hN 1 (Nat.one_le_pow _ _ (by omega))
     exact_mod_cast this
   have hfe := one_le_fieldHeightConstant F
@@ -277,19 +277,19 @@ theorem torsion_cut_parameter_bound : TorsionCutParameterBound := by
     have : 0 ≤ ∑ q, ht (c q) := Finset.sum_nonneg fun q _ => ht_nonneg4 _
     linarith
   have hJ' : parameterHeight c + fieldConstant2 F ≤ d.J :=
-    le_trans (le_mul_of_one_le_left (by linarith) hComp2) hIndexJ
+    le_trans (le_mul_of_one_le_left (by linarith) hOneLeBound) hIndexJ
   have hL := length_le_of_quotient_height_bound d c V hGrowth6 hQ hx hsr hJ' hLBound8
   have hDataZ := size_le2 d hK hT (by linarith) hsr hL
   have hy := sectionMassDefect_le d hk hTLowerTen
-  have hKAux2 : d.K + 1 ≤ (d.K + 1) ^ d.K := Nat.le_self_pow hK.ne' _
+  have hSelfPow : d.K + 1 ≤ (d.K + 1) ^ d.K := Nat.le_self_pow hK.ne' _
   have hKN : d.K ≤ N := by omega
-  have hTAux : d.T ≤ N := by omega
-  have hZAux9 : (d.K * d.K * (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) + 1) * (d.K + 1) + 2 + d.K ^ 2) * 10 * d.K *
+  have hTLeN : d.T ≤ N := by omega
+  have hBigBound : (d.K * d.K * (importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) + 1) * (d.K + 1) + 2 + d.K ^ 2) * 10 * d.K *
       d.T ≤ (N * N * (N + 1) * (N + 1) + 2 + N ^ 2) * 10 * N * N := by
     gcongr
-  have hPolyBound4 := arith_bound_pow_fourteen N
+  have hAuxN := arith_bound_pow_fourteen N
   have hOneLeFirst : 1 ≤ d.first := le_max_left _ _
-  have hFirstLe3 : d.first ≤ s := by
+  have hFirstLe : d.first ≤ s := by
     refine max_le hs ?_
     calc _ ≤ (Finset.univ : Finset (Fin s)).card := Finset.card_filter_le _ _
       _ = s := by simp
@@ -300,10 +300,10 @@ theorem torsion_cut_parameter_bound : TorsionCutParameterBound := by
       positivity
     linarith
   simp only [Wiring.CutParameters, HeightSetup.exists_routing]
-  refine ⟨hOneLeFirst, hFirstLe3, by rw [section_mass_defect_at_end]; exact hθ, hKLower8, ?_, ?_, ?_⟩
+  refine ⟨hOneLeFirst, hFirstLe, by rw [section_mass_defect_at_end]; exact hθ, hKBound, ?_, ?_, ?_⟩
   · intro j
     refine ⟨hN _ ?_, fun i => hN _ ?_⟩
-    · refine le_trans (power_le_bound d hDataZ hy j) (le_trans ?_ hPolyBound4)
+    · refine le_trans (power_le_bound d hDataZ hy j) (le_trans ?_ hAuxN)
       calc d.T * ((s + r) * _) + _ + (d.T + 3) * _
           ≤ N * (N * ((N * N * (N + 1) * (N + 1) + 2 + N ^ 2) * 10 * N * N)) +
             (N * N * (N + 1) * (N + 1) + 2 + N ^ 2) * 10 * N * N +
@@ -311,16 +311,16 @@ theorem torsion_cut_parameter_bound : TorsionCutParameterBound := by
             gcongr
             omega
         _ = _ := by ring
-    · refine le_trans (hDataZ j i) (le_trans hZAux9 (le_trans ?_ hPolyBound4))
+    · refine le_trans (hDataZ j i) (le_trans hBigBound (le_trans ?_ hAuxN))
       exact Nat.le_mul_of_pos_left _ (by omega)
-  · intro i hi1 hDivUpper
-    have hNonzero : (i : ℕ) + 1 ≠ d.first := by omega
+  · intro i hi1 hiNe
+    have hSuccNe : (i : ℕ) + 1 ≠ d.first := by omega
     have hlast : d.previousColumnSize (i + 1) = d.size (i + 1) i := by
       unfold HeightSetup.previousColumnSize
       rw [dite_eq_left_of_eq_true (eq_true (by omega))]
       congr 1
     unfold HeightSetup.power2
-    rw [ite_eq_right_of_eq_false _ _ (eq_false hNonzero), hlast, Nat.add_sub_cancel]
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hSuccNe), hlast, Nat.add_sub_cancel]
     exact le_tsub_add
   · refine ⟨d.firstColumnSize d.first, ?_, ?_⟩
     · intro i hi
@@ -394,8 +394,8 @@ theorem chosen_factorization_upper_triangular (hD : TriangularFactorization) {ι
   unfold reductionPair
   split_ifs with h
   · have hex : ∃ p : Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F, PivotedFactorizationConditions M τ p.1 p.2 := by
-      obtain ⟨Y, B, hYBound3⟩ := hD F ι n M τ h
-      exact ⟨(Y, B), hYBound3⟩
+      obtain ⟨Y, B, hFactorWitness⟩ := hD F ι n M τ h
+      exact ⟨(Y, B), hFactorWitness⟩
     have := Classical.epsilon_spec hex
     exact ⟨this.1, this.2.1⟩
   · exact ⟨(Matrix.mul_one M).symm, fun i k hik => Matrix.one_apply_ne hik.ne'⟩
@@ -464,13 +464,13 @@ private lemma reduction_diag_ne_zero (hD : TriangularFactorization) {F ι : Type
     (M : Matrix ι (Fin n) F) (τ : Fin n ≃ ι) (i : Fin n) : (reductionPair M τ).2 i i ≠ 0 := by
   unfold reductionPair
   split_ifs with h
-  · obtain ⟨Y, B, hYBound3⟩ := hD F ι n M τ h
+  · obtain ⟨Y, B, hFactorWitness⟩ := hD F ι n M τ h
     have hs : PivotedFactorizationConditions M τ (Classical.epsilon fun p :
         Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F =>
         PivotedFactorizationConditions M τ p.1 p.2).1 (Classical.epsilon fun p : Matrix ι (Fin n) F ×
         Matrix (Fin n) (Fin n) F => PivotedFactorizationConditions M τ p.1 p.2).2 :=
       Classical.epsilon_spec (p := fun p : Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F =>
-        PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hYBound3⟩
+        PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hFactorWitness⟩
     intro h0
     have hi := hs.2.2.1 i
     rw [h0, zero_mul] at hi
@@ -484,8 +484,8 @@ private lemma inverse_scale_ne_zero {F : Type} [Field F] [NumberField F] {s r : 
 
 theorem torsion_nonvanishing_condition : TorsionNonvanishingCondition := by
   intro hD F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hApprox, -, -, -, -, hK, -⟩ := hP
-  refine ⟨fun l => hApprox.ne_zero l, fun a => ⟨(hK.1 a).1, inverse_scale_ne_zero d a⟩, fun j => ⟨?_, ?_⟩⟩
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hPComponent, -, -, -, -, hK, -⟩ := hP
+  refine ⟨fun l => hPComponent.ne_zero l, fun a => ⟨(hK.1 a).1, inverse_scale_ne_zero d a⟩, fun j => ⟨?_, ?_⟩⟩
   · exact hC.2.2.1 j
   · intro f i
     exact reduction_diag_ne_zero hD _ _ i

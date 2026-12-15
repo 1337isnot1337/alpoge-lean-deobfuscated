@@ -33,7 +33,7 @@ private lemma ev_eq_sum_support {p : ℕ} {m : ℕ} {S η : Type} [CommRing S]
   rfl
 
 theorem column_evaluation_filtration_bound : ColumnEvaluationFiltrationBound := by
-  intro hL p _ m c d K S ι κ η _ _ _ _ ν w 𝔅 k G hν hG hdeg
+  intro hL p _ m c d K S ι κ η _ _ _ _ ν w 𝔅 k G hν hG hBound
   obtain ⟨hmono, -, hmul, -, -, -, -, hsub⟩ := hL p K (m + 1) η S w
   set y : ι × κ → WittVector p S := fun q => ν q.1 q.2
   set z : ι → WittVector p S := fun l => ν l k
@@ -43,13 +43,13 @@ theorem column_evaluation_filtration_bound : ColumnEvaluationFiltrationBound := 
   change ev S _ y (G.coeff γ) * _ ∈ _
   rw [ev_eq_sum_support, Finset.sum_mul]
   refine Submodule.sum_mem _ fun b hb => ?_
-  have hNonneg6 : (G.coeff γ).coeff b ≠ 0 := mem_support_iff.mp hb
+  have hCoeffNe : (G.coeff γ).coeff b ≠ 0 := mem_support_iff.mp hb
   have hB : (G.coeff γ).coeff b ∈ 𝔅 := hG γ b
   have h1 := hsub (ι × κ) y c _ (fun q => hν q.1 q.2) (prod_mem_filtration3 (K := K) y b)
   have h2 := hsub ι z c _ (fun l => hν l k) (prod_mem_filtration3 (K := K) z γ)
   have h3 := hmul _ _ _ _ h1 h2
   have hle : (c : ℝ) * indexWeight p (1 : ι × κ → ℝ) b + c * indexWeight p (1 : ι → ℝ) γ ≤ ((c * d : ℕ) : ℝ) := by
-    have := hdeg γ b hNonneg6
+    have := hBound γ b hCoeffNe
     rw [← mul_add]
     push_cast
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg c)

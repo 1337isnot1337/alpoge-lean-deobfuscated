@@ -26,28 +26,28 @@ theorem jacobian_mulVec_eq_sum_extend (x : τ → F) (D : Finset τ) (P : τ →
 theorem det_ne_zero_of_orthogonal_eq_zero (x : τ → F) (D : Finset τ) (P : τ → MvPolynomial τ ℤ)
     (h : ∀ w : τ → F, (∀ l ∉ D, w l = 0) → (∀ i ∈ D, ∑ l, aeval x (pderiv l (P i)) * w l = 0) → w = 0) :
     (Matrix.of fun i j : D => aeval x (pderiv j.1 (P i.1))).det ≠ 0 := by
-  intro hDetAux4
-  obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  intro hDetNe69
+  obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetNe69
   apply hu
   have hw := h (extendByZero6 D u) (fun l hl => by simp [extendByZero6, hl]) (fun i hi => by
-    rw [← jacobian_mulVec_eq_sum_extend x D P u ⟨i, hi⟩, hMAux3]; rfl)
+    rw [← jacobian_mulVec_eq_sum_extend x D P u ⟨i, hi⟩, hMulVecZero]; rfl)
   funext j
   simpa [extendByZero6] using congrFun hw j.1
 
 theorem eq_zero_of_supported_jacobian_kernel (x : τ → F) (D : Finset τ) (P : τ → MvPolynomial τ ℤ)
-    (hDetAux4 : (Matrix.of fun i j : D => aeval x (pderiv j.1 (P i.1))).det ≠ 0) (w : τ → F)
-    (hw0 : ∀ l ∉ D, w l = 0) (hAction4 : ∀ i ∈ D, ∑ l, aeval x (pderiv l (P i)) * w l = 0) : w = 0 := by
-  have hLimit4 : extendByZero6 D (fun j => w j.1) = w := by
+    (hDetNe69 : (Matrix.of fun i j : D => aeval x (pderiv j.1 (P i.1))).det ≠ 0) (w : τ → F)
+    (hw0 : ∀ l ∉ D, w l = 0) (hKernel26 : ∀ i ∈ D, ∑ l, aeval x (pderiv l (P i)) * w l = 0) : w = 0 := by
+  have hRestrict : extendByZero6 D (fun j => w j.1) = w := by
     funext l
     by_cases hl : l ∈ D <;> simp [extendByZero6, hl, hw0]
   have hM : Matrix.mulVec (Matrix.of fun i j : D => aeval x (pderiv j.1 (P i.1))) (fun j : D => w j.1) = 0 := by
     funext i
-    rw [jacobian_mulVec_eq_sum_extend, hLimit4]
-    exact hAction4 i.1 i.2
+    rw [jacobian_mulVec_eq_sum_extend, hRestrict]
+    exact hKernel26 i.1 i.2
   by_contra hNonzero
-  apply hDetAux4
+  apply hDetNe69
   refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨fun j => w j.1, fun h0 => hNonzero ?_, hM⟩
-  rw [← hLimit4, h0]
+  rw [← hRestrict, h0]
   funext l
   simp [extendByZero6]
 
@@ -60,8 +60,8 @@ end RelationExtension
 
 open RelationExtension in
 theorem relation_extension_holds : RelationExtension := by
-  intro τ F _ _ _ β x n n' S v H s hWitness hn hH hx hs hderiv hbase
-  have hvs := hWitness s hs
+  intro τ F _ _ _ β x n n' S v H s hS hn hH hx hs hderiv hbase
+  have hvs := hS s hs
   have hNonzero : ∀ l ∈ S.D, l ≠ s := fun l hl h => hs (h ▸ hl)
   refine ⟨⟨insert s S.D, Function.update S.R s H, ?_, ?_, ?_, ?_⟩, rfl⟩
   · intro l hl
@@ -75,7 +75,7 @@ theorem relation_extension_holds : RelationExtension := by
     · rw [Function.update_of_ne (hNonzero l hl)]
       exact S.zero l hl
   · apply det_ne_zero_of_orthogonal_eq_zero
-    intro w hw0 hAction4
+    intro w hw0 hKernel26
     have hw' : (fun l => w l - w s * v s l) = 0 := by
       refine eq_zero_of_supported_jacobian_kernel x S.D S.R S.jacobian _ (fun l hl => ?_) (fun i hi => ?_)
       · by_cases hls : l = s
@@ -83,7 +83,7 @@ theorem relation_extension_holds : RelationExtension := by
           simp [hvs.1 l hs]
         · have hl' : l ∉ insert s S.D := by simp [hls, hl]
           simp [hw0 l hl', hvs.1 l hl, Ne.symm hls]
-      · have h1 := hAction4 i (Finset.mem_insert_of_mem hi)
+      · have h1 := hKernel26 i (Finset.mem_insert_of_mem hi)
         rw [Function.update_of_ne (hNonzero i hi)] at h1
         have h2 := hvs.2 i hi
         simp only [mul_sub, Finset.sum_sub_distrib, h1, zero_sub, neg_eq_zero]
@@ -93,7 +93,7 @@ theorem relation_extension_holds : RelationExtension := by
           exact Finset.sum_congr rfl fun l _ => by ring, h2, mul_zero]
     have hw : ∀ l, w l = w s * v s l := fun l => sub_eq_zero.mp (congrFun hw' l)
     have hs0 : w s = 0 := by
-      have h1 := hAction4 s (Finset.mem_insert_self s S.D)
+      have h1 := hKernel26 s (Finset.mem_insert_self s S.D)
       simp only [Function.update_self] at h1
       have h2 : w s * ∑ l, v s l * aeval x (pderiv l H) = 0 := by
         rw [← h1, Finset.mul_sum]

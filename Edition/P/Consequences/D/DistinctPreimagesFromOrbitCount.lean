@@ -16,15 +16,15 @@ theorem distinct_preimages_of_orbit_encard {M : ℕ} {a : ℕ → ℤ} {c : ℕ}
     (hk : (k : ℕ∞) ≤ {x : MulAction.orbitRel.Quotient (Gamma0 M) ℍ |
       ∃ τ : ℍ, Quotient.mk'' τ = x ∧ c * eichlerIntegral a τ - w ∈ L.lattice}.encard) :
     hasDistinctPeriodPreimages M a c L k w := by
-  obtain ⟨t, htSpec, hStrictAtK⟩ := Set.exists_subset_encard_eq hk
-  have htf : t.Finite := Set.finite_of_encard_eq_coe hStrictAtK
+  obtain ⟨t, htSubset, htCard⟩ := Set.exists_subset_encard_eq hk
+  have htf : t.Finite := Set.finite_of_encard_eq_coe htCard
   have hcard : Nat.card t = k := by
     rw [Nat.card_coe_set_eq]
-    exact_mod_cast htf.cast_ncard_eq.trans hStrictAtK
+    exact_mod_cast htf.cast_ncard_eq.trans htCard
   have : Finite t := htf.to_subtype
   let e : Fin k ≃ t := (finCongr hcard.symm).trans (Finite.equivFin t).symm
   have hmem : ∀ i, ∃ τ : ℍ, Quotient.mk'' τ = (e i : MulAction.orbitRel.Quotient (Gamma0 M) ℍ) ∧
-      c * eichlerIntegral a τ - w ∈ L.lattice := fun i => htSpec (e i).2
+      c * eichlerIntegral a τ - w ∈ L.lattice := fun i => htSubset (e i).2
   choose τ hτ using hmem
   refine ⟨τ, fun i => (hτ i).2, fun i j γ hγ h => ?_⟩
   have hq : (Quotient.mk'' (τ j) : MulAction.orbitRel.Quotient (Gamma0 M) ℍ) =

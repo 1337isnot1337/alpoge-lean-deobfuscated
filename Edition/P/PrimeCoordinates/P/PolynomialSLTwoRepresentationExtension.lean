@@ -234,7 +234,7 @@ theorem torusUnit_val_of_weights (I : Finset ℤ) (w : ℤ → ℤ) (π : ℤ �
       rw [← TensorProduct.smul_tmul, smul_eq_mul, mul_one, Units.val_zpow_eq_zpow_val])
     R 1 t 0 0
 
-theorem exists_graded_extension_with_bounds (F : Type) [Field F] [Algebra K F] :
+theorem exists_base_change_representation (F : Type) [Field F] [Algebra K F] :
     ∃ ϱ : SpecialLinearGroup (Fin 2) F →* (F ⊗[K] A)ˣ, (∀ a, ϱ (lowerUnipotent a) = r.u.scaleParameter a) ∧
       (∀ b, ϱ (upperUnipotent b) = r.v.scaleParameter b) ∧ (∀ t, ϱ (diagonalTorus t) = r.h₀ t) ∧
       ∀ g, ϱ (SpecialLinearGroup.map (algebraMap K F) g) = const F (r.ρ g) := by

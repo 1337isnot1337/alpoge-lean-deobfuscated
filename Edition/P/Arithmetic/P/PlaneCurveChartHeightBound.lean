@@ -137,7 +137,7 @@ private lemma chart_eq_sum_monomials {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH 
   · simp [Nat.choose_eq_zero_of_lt (show m 0 < j by omega)]
 
 private lemma nested_coeff_height_sum_C_mul_sum_monomial_le [NumberField F] {ι : Type*} (T : Finset ι) (e : ι → ℕ) (f : ι → Fin 2 →₀ ℕ)
-    (a : ι → F) (c : F) (P : Finset (ℕ × (Fin 2 →₀ ℕ))) (hTop2 : ∀ t ∈ T, (e t, f t) ∈ P) :
+    (a : ι → F) (c : F) (P : Finset (ℕ × (Fin 2 →₀ ℕ))) (hMapsTo21 : ∀ t ∈ T, (e t, f t) ∈ P) :
     nestedCoeffHeightSum (Polynomial.C (MvPolynomial.C c) *
              ∑ t ∈ T, Polynomial.monomial (e t) (MvPolynomial.monomial (f t) (a t))) ≤
       P.card * StatementData.ht c + ∑ t ∈ T, StatementData.ht (a t) + T.card := by
@@ -170,8 +170,8 @@ private lemma nested_coeff_height_sum_C_mul_sum_monomial_le [NumberField F] {ι 
     obtain ⟨t, ht, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul h')
     rw [Finset.mem_filter] at ht
     rw [← ht.2]
-    exact hTop2 t ht.1
-  have hFiberSum := Finset.sum_fiberwise_of_maps_to (g := fun t => (e t, f t)) hTop2 (fun t => StatementData.ht (a t) + 1)
+    exact hMapsTo21 t ht.1
+  have hFiberSum := Finset.sum_fiberwise_of_maps_to (g := fun t => (e t, f t)) hMapsTo21 (fun t => StatementData.ht (a t) + 1)
   calc nestedCoeffHeightSum H = ∑ x ∈ H.support.sigma (fun i => (H.coeff i).support), StatementData.ht ((H.coeff x.1).coeff x.2) := by
         simp only [D.nestedCoeffHeightSum, D.multivariateCoeffHeightSum]
         rw [Finset.sum_sigma]
@@ -200,23 +200,23 @@ theorem nested_coeff_height_sum_masked_pushforward_le [NumberField F] {N : ℕ} 
   set c : F := MvPolynomial.eval ![(u : F), 1, (v : F)] G with hc
   obtain ⟨T, hT⟩ : ∃ T : Finset ((Fin 3 →₀ ℕ) × ℕ × ℕ),
       T = G.support ×ˢ (Finset.range (N + 1) ×ˢ Finset.range (N + 1)) := ⟨_, rfl⟩
-  obtain ⟨P, hPEq⟩ : ∃ P : Finset (ℕ × (Fin 2 →₀ ℕ)), P = (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).image
+  obtain ⟨P, hPDef⟩ : ∃ P : Finset (ℕ × (Fin 2 →₀ ℕ)), P = (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).image
       (fun q => (N - q.1 - q.2, Finsupp.single 0 q.1 + Finsupp.single 1 q.2)) := ⟨_, rfl⟩
-  have hTop2 : ∀ t ∈ T, (N - t.2.1 - t.2.2, Finsupp.single 0 t.2.1 + Finsupp.single 1 t.2.2) ∈ P := by
+  have hMapsTo21 : ∀ t ∈ T, (N - t.2.1 - t.2.2, Finsupp.single 0 t.2.1 + Finsupp.single 1 t.2.2) ∈ P := by
     intro t ht
     rw [hT] at ht
-    rw [hPEq]
+    rw [hPDef]
     exact Finset.mem_image.mpr ⟨t.2, (Finset.mem_product.mp ht).2, rfl⟩
   have key := nested_coeff_height_sum_C_mul_sum_monomial_le T (fun t => N - t.2.1 - t.2.2) (fun t => Finsupp.single 0 t.2.1 + Finsupp.single 1 t.2.2)
     (fun t => G.coeff t.1 * (((t.1 0).choose t.2.1 : F) * (u : F) ^ (t.1 0 - t.2.1) *
-      ((t.1 2).choose t.2.2 : F) * (v : F) ^ (t.1 2 - t.2.2))) c⁻¹ P hTop2
+      ((t.1 2).choose t.2.2 : F) * (v : F) ^ (t.1 2 - t.2.2))) c⁻¹ P hMapsTo21
   rw [normalizedSpecialization, chart_eq_sum_monomials hH, ← hT]
   refine key.trans ?_
   rw [ht_inv2]
   have hS : (G.support.card : ℝ) ≤ ((N : ℝ) + 1) ^ 2 := by exact_mod_cast card_support_homogeneous_ternary_le hH
   have hPc : (P.card : ℝ) ≤ ((N : ℝ) + 1) ^ 2 := by
     have : P.card ≤ (N + 1) ^ 2 := by
-      rw [hPEq]
+      rw [hPDef]
       exact Finset.card_image_le.trans (by simp [Finset.card_product, sq])
     exact_mod_cast this
   have hTCard : (T.card : ℝ) = G.support.card * ((N : ℝ) + 1) ^ 2 := by
@@ -248,7 +248,7 @@ theorem nested_coeff_height_sum_masked_pushforward_le [NumberField F] {N : ℕ} 
         mul_le_mul_of_nonneg_left hu' (Nat.cast_nonneg _)
       have p2 : ((m 2 : ℕ) : ℝ) * StatementData.ht (v : F) ≤ (m 2 : ℝ) * N :=
         mul_le_mul_of_nonneg_left hv' (Nat.cast_nonneg _)
-      have hStep16 : ((m 0 : ℝ) + m 2) * N ≤ (N : ℝ) * N :=
+      have hSumLe54 : ((m 0 : ℝ) + m 2) * N ≤ (N : ℝ) * N :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : m 0 + m 2 ≤ N)) (Nat.cast_nonneg _)
       nlinarith
     rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at h2
@@ -264,7 +264,7 @@ theorem nested_coeff_height_sum_masked_pushforward_le [NumberField F] {N : ℕ} 
       ((t.1 2).choose t.2.2 : F) * (v : F) ^ (t.1 2 - t.2.2))
     have e2 := ht_mul_le_add (((t.1 0).choose t.2.1 : F) * (u : F) ^ (t.1 0 - t.2.1) *
       ((t.1 2).choose t.2.2 : F)) ((v : F) ^ (t.1 2 - t.2.2))
-    have e3 := ht_mul_le_add (((t.1 0).choose t.2.1 : F) * (u : F) ^ (t.1 0 - t.2.1)) ((t.1 2).choose t.2.2 : F)
+    have hBinom := ht_mul_le_add (((t.1 0).choose t.2.1 : F) * (u : F) ^ (t.1 0 - t.2.1)) ((t.1 2).choose t.2.2 : F)
     have hChoosePowProductBound := ht_mul_le_add ((t.1 0).choose t.2.1 : F) ((u : F) ^ (t.1 0 - t.2.1))
     have c1 : StatementData.ht ((t.1 0).choose t.2.1 : F) ≤ t.1 0 := ht_nat_cast_choose_le _ _
     have c2 : StatementData.ht ((t.1 2).choose t.2.2 : F) ≤ t.1 2 := ht_nat_cast_choose_le _ _
@@ -273,7 +273,7 @@ theorem nested_coeff_height_sum_masked_pushforward_le [NumberField F] {N : ℕ} 
       mul_le_mul (by exact_mod_cast Nat.sub_le _ _) hu' (zero_le_ht2 _) (Nat.cast_nonneg _)
     have p2 : ((t.1 2 - t.2.2 : ℕ) : ℝ) * StatementData.ht (v : F) ≤ (t.1 2 : ℝ) * N :=
       mul_le_mul (by exact_mod_cast Nat.sub_le _ _) hv' (zero_le_ht2 _) (Nat.cast_nonneg _)
-    have hStep16 : ((t.1 0 : ℝ) + t.1 2) * N ≤ (N : ℝ) * N :=
+    have hSumLe54 : ((t.1 0 : ℝ) + t.1 2) * N ≤ (N : ℝ) * N :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : t.1 0 + t.1 2 ≤ N)) (Nat.cast_nonneg _)
     have hExponentSumLeN : (t.1 0 : ℝ) + t.1 2 ≤ N := by exact_mod_cast (by omega : t.1 0 + t.1 2 ≤ N)
     nlinarith

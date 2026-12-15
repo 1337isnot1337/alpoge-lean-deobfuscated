@@ -24,8 +24,7 @@ variable {A : ArithmeticModel} (d : DegreeTheory A) (C : ℝ)
 private theorem log_two_mul_nat_nonneg (n : ℕ) : 0 ≤ Real.log (2 * n) := by
   exact_mod_cast Real.log_natCast_nonneg (2 * n)
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound {C : ℝ} (hC : 200 ≤ C) :
-    d.DisjointPrimeEvaluationBound C := by
+theorem _root_.ArithmeticCore.E.Estimates34.disjoint_prime_evaluation_bound {C : ℝ} (hC : 200 ≤ C) : d.DisjointPrimeEvaluationBound C := by
   intro k E p ν 𝔓 hc hp hd hν
   have hScaledRadiusLe := mul_le_mul_of_nonneg_right hC
       (mul_nonneg (sq_nonneg (E.degree2 : ℝ)) (log_two_mul_nat_nonneg E.degree2))
@@ -35,8 +34,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound 
     rw [Finset.sum_const_zero] at sum
     simp only [primeLogWeight]
     linarith
-  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ =>
-      IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
+  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ => IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
     rw [IntegralEvaluation.sum_restrictedVolume_sub_eq_correction d (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)] at sum
     simp only [primeLogWeight]
     linarith
@@ -87,8 +85,7 @@ private theorem log_abs_u_le_height_add (hc : IsCoprime p.1 p.2) (hp : E.IsAdapt
 private theorem pairwise_common_divisor_bound (hc : IsCoprime p.1 p.2) : Pairwise fun v w => ∃ D : ℤ, D ≠ 0 ∧
     Real.log |(D : ℝ)| ≤ 2 * Real.log (2 * E.H) ∧ ∀ m, m ∣ E.u v p → m ∣ E.u w p → m ∣ D :=
         fun v w h => by
-  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e =>
-      E.pairwise_first_rows_independent h <| by
+  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e => E.pairwise_first_rows_independent h <| by
     simp only [E.cast, intMatrixCast, Matrix.map_apply]
     exact_mod_cast sub_eq_zero.1 e
   have le : |E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0| ≤ (2 * E.H) ^ 2 := by
@@ -123,8 +120,7 @@ private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 
     linarith [mul_le_mul_of_nonneg_right hBound (mul_nonneg (normOf_nonneg z.center2) (normOf_nonneg y.center2))]
 
 variable {d C} in
-private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius (h : d.AdjustedSectionDegreeBound C)
-    (ν : LocalPointData A) :
+private theorem AdjustedSectionDegreeBound.adjustedDegree_lower_at_twice_radius (h : d.AdjustedSectionDegreeBound C) (ν : LocalPointData A) :
     -∑ v, d.adjustedD ν (E.z v) - 4 * C * (E.degree2 ^ 2 * Real.log (2 * E.H) + E.degree2 ^ 2 * Real.log
         (2 * E.degree2)) ≤
       d.adjustedDegree2 ν (E.product_le_sections (2 * E.degree2)) := by
@@ -144,8 +140,7 @@ private theorem centered_norm_sq_weighted_lower (hp : E.IsAdapted (intPairToRat 
   have degree2 : (E.degree2 : ℝ) = k * R := by simp [LocalModels.Data2.degree2, hR]
   have inner : t * (E.degree2 - (E.eval2 (intPairToRat p)).mean2) - 2 * R * ∑ v, δ v ≤ ∑ v,
       (E.R v - (E.z v).mean2) * ln v := by
-    rw [IntegralEvaluation.supportFiltration_degree_eq_sum E hp, LocalModels.Data2.degree2, Nat.cast_sum,
-        ← Finset.sum_sub_distrib, Finset.mul_sum,
+    rw [IntegralEvaluation.supportFiltration_degree_eq_sum E hp, LocalModels.Data2.degree2, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.mul_sum,
         Finset.mul_sum,
       ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun v _ => ?_
@@ -163,8 +158,7 @@ private theorem centered_norm_sq_weighted_lower (hp : E.IsAdapted (intPairToRat 
   linarith
 end Branching
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.evaluation_degree_bound_of_section_and_prime {C₁ C₂ C :
-    ℝ} (indicatorWeight : d.AdjustedSectionDegreeBound C₁) (h₁ : 0 ≤ C₁)
+theorem _root_.ArithmeticCore.E.Estimates34.evaluation_degree_bound_of_section_and_prime {C₁ C₂ C : ℝ} (indicatorWeight : d.AdjustedSectionDegreeBound C₁) (h₁ : 0 ≤ C₁)
     (star : d.DisjointPrimeEvaluationBound C₂) (h₂ : 0 ≤ C₂) (hC : 8 * C₁ + C₂ ≤ C) : d.EvaluationDegreeBound C := by
   intro k E p hc hp
   have low := indicatorWeight.adjustedDegree_lower_at_twice_radius E (LocalPointData.triv A)
@@ -179,19 +173,18 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.evaluation_degree_bound_of_secti
     linarith
   have hLogTwoH : Real.log (2 * E.H) ≤ Real.log (2 * E.H * E.degree2) :=
       Real.log_le_log (by positivity) (by nlinarith)
-  have hLogTwoRadius : Real.log (2 * E.degree2) ≤ Real.log (2 * E.H * E.degree2) :=
+  have hLogRadiusLe : Real.log (2 * E.degree2) ≤ Real.log (2 * E.H * E.degree2) :=
       Real.log_le_log (by positivity) (by nlinarith)
   have sq := sq_nonneg (E.degree2 : ℝ)
   linarith [mul_le_mul_of_nonneg_left hLogTwoH (mul_nonneg h₁ sq),
-      mul_le_mul_of_nonneg_left hLogTwoRadius (mul_nonneg h₁ sq),
-    mul_le_mul_of_nonneg_left hLogTwoRadius (mul_nonneg h₂ sq),
-    mul_le_mul_of_nonneg_right hC (mul_nonneg sq ((log_two_mul_nat_nonneg E.degree2).trans hLogTwoRadius))]
+      mul_le_mul_of_nonneg_left hLogRadiusLe (mul_nonneg h₁ sq),
+    mul_le_mul_of_nonneg_left hLogRadiusLe (mul_nonneg h₂ sq),
+    mul_le_mul_of_nonneg_right hC (mul_nonneg sq ((log_two_mul_nat_nonneg E.degree2).trans hLogRadiusLe))]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.evaluation_degree_bound {C : ℝ} (hC : 8 * 90 + 200 ≤ C) :
+theorem _root_.ArithmeticCore.E.Estimates34.evaluation_degree_bound {C : ℝ} (hC : 8 * 90 + 200 ≤ C) :
     d.EvaluationDegreeBound C :=
-  ArithmeticCore.E.DegreeConstants.evaluation_degree_bound_of_section_and_prime d (indicatorWeight :=
-      ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound d (le_refl (90 : ℝ)))
-      (h₁ := by norm_num) (star := ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
+  ArithmeticCore.E.Estimates34.evaluation_degree_bound_of_section_and_prime d (indicatorWeight := ArithmeticCore.E.Estimates34.adjusted_section_degree_bound d (le_refl (90 : ℝ)))
+      (h₁ := by norm_num) (star := ArithmeticCore.E.Estimates34.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
           (h₂ := by norm_num) hC
 
 private theorem combined_errors_le_evaluationError {C C₁ C₂ : ℝ} (h₁ : 0 ≤ C₁) (h₂ : 0 ≤ C₂) (hC : 4 * C₁ + C₂ + 10 ≤ C)
@@ -210,8 +203,7 @@ private theorem combined_errors_le_evaluationError {C C₁ C₂ : ℝ} (h₁ : 0
   linarith [mul_le_mul_of_nonneg_right hC X', mul_le_mul_of_nonneg_right hC Y, mul_nonneg h₂ X',
     mul_le_mul_of_nonneg_right ResidueVector (mul_nonneg h₁ X)]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prime {C₁ C₂ C : ℝ} (indicatorWeight :
-    d.AdjustedSectionDegreeBound C₁) (h₁ : 0 ≤ C₁)
+theorem _root_.ArithmeticCore.E.Estimates34.local_bounds_of_section_and_prime {C₁ C₂ C : ℝ} (indicatorWeight : d.AdjustedSectionDegreeBound C₁) (h₁ : 0 ≤ C₁)
     (star : d.DisjointPrimeEvaluationBound C₂) (h₂ : 0 ≤ C₂) (hC : 4 * C₁ + C₂ + 10 ≤ C) : d.LocalEvaluationBounds C := by
   intro k E R p ν hR hc hp hν
   have degree2 : E.degree2 = k * R := by simp [LocalModels.Data2.degree2, hR]
@@ -223,13 +215,11 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prim
   have hLogTwoH := log_two_mul_nat_nonneg E.H
   have hProdLe : ∀ v, norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 ≤ k * R ^ 2 := fun v => by
     have := mul_le_mul (IntegralEvaluation.norm_truncation_le (E.int v))
-        (IntegralEvaluation.norm_truncation_le (IntegralEvaluation.supportFiltration_eval_boundedBy E hp))
-            (normOf_nonneg _) (by positivity)
+        (IntegralEvaluation.norm_truncation_le (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)) (normOf_nonneg _) (by positivity)
     rw [hR, degree2, Nat.cast_mul] at this
     linarith
   have hSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 *
-          R ^ 2 * Real.log (2 * E.H)) := by
+      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) := by
     refine (Finset.sum_le_sum fun v _ => ((share v).2.2 _ _).trans (add_le_add_right
       (mul_le_mul_of_nonneg_left (hProdLe v) (by positivity)) _)).trans_eq ?_
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -257,8 +247,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prim
   · have := mid (fun _ => 0) _ (fun v => le_max_right _ 0) hLogDiffLe
     simp only [mul_zero, Finset.sum_const_zero, add_zero] at this
     linarith
-  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le
-      (IntegralEvaluation.u_ne_zero_of_adapted E hp v) (E.eval2 (intPairToRat p))
+  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le (IntegralEvaluation.u_ne_zero_of_adapted E hp v) (E.eval2 (intPairToRat p))
         (E.z v))
     have err := combined_errors_le_evaluationError (C := C) le_rfl le_rfl (by linarith) k R E.H
     have ResidueVector : (k : ℝ) ≤ k ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero k
@@ -282,15 +271,13 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prim
     have main := inf v₀ hWitness h
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
         ← Finset.sum_filter] at this
-    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R =
-        d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
+    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R = d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
     linarith
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.local_evaluation_bounds {C : ℝ} (hC : 4 * 90 + 200 + 10 ≤ C) :
+theorem _root_.ArithmeticCore.E.Estimates34.local_evaluation_bounds {C : ℝ} (hC : 4 * 90 + 200 + 10 ≤ C) :
     d.LocalEvaluationBounds C :=
-  ArithmeticCore.E.DegreeConstants.local_bounds_of_section_and_prime d (indicatorWeight :=
-      ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound d (le_refl (90 : ℝ)))
-      (h₁ := by norm_num) (star := ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
+  ArithmeticCore.E.Estimates34.local_bounds_of_section_and_prime d (indicatorWeight := ArithmeticCore.E.Estimates34.adjusted_section_degree_bound d (le_refl (90 : ℝ)))
+      (h₁ := by norm_num) (star := ArithmeticCore.E.Estimates34.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ)))
           (h₂ := by norm_num) hC
 
 end DegreeTheory

@@ -8,8 +8,7 @@ import P.NumberFields.W.WittShearsUnitsAndFrameContinuity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-    ArithmeticCore.NumberFields.AuxiliaryEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace SingleRowBoundOfAveraging
@@ -17,8 +16,7 @@ namespace SingleRowBoundOfAveraging
 section Witt
 variable {p : ℕ} [Fact p.Prime]
 
-theorem coeff_zero_eq_of_prime_pow_dvd_sub {x y : ResidueClosureWittVectors p} {n : ℕ} (hn : 0 < n) (h : (p :
-    ResidueClosureWittVectors p) ^ n ∣ x - y) :
+theorem coeff_zero_eq_of_prime_pow_dvd_sub {x y : ResidueClosureWittVectors p} {n : ℕ} (hn : 0 < n) (h : (p : ResidueClosureWittVectors p) ^ n ∣ x - y) :
     x.coeff 0 = y.coeff 0 := by
   obtain ⟨z, hz⟩ := h
   have e := congrArg WittVector.constantCoeff hz
@@ -43,12 +41,12 @@ theorem isFrame_singleRowMatrix_of_eq_one {A : Type} {r : A → ResidueClosureWi
   have := congrFun h a
   simp [singleRowMatrix, ha] at this
 
-theorem exists_digit_row_with_sum_identity (hEAux5 : teichmullerExpansionModPow) {A : Type} [Fintype A] [DecidableEq A] (n : ℕ)
+theorem exists_digit_row_with_sum_identity (hExists45 : teichmullerExpansionModPow) {A : Type} [Fintype A] [DecidableEq A] (n : ℕ)
     (r : A → ResidueClosureWittVectors p) :
     ∃ (L : ℕ) (k : Fin L → A) (c : Fin L → ℕ) (t : Fin L → PrimeFieldClosure p),
       (∀ a, (p : ResidueClosureWittVectors p) ^ n ∣ r a - teichmullerDigitRow k c t a) ∧ ∀ f : A → ℝ, ∑ q, f (k q) = n * ∑ a,
           f a := by
-  choose T hT using fun a => hEAux5 p n (r a)
+  choose T hT using fun a => hExists45 p n (r a)
   let e := Fintype.equivFin (A × Fin n)
   refine ⟨Fintype.card (A × Fin n), fun q => (e.symm q).1, fun q => (e.symm q).2,
     fun q => T (e.symm q).1 (e.symm q).2, fun a => ?_, fun f => ?_⟩
@@ -148,7 +146,7 @@ theorem single_row_eq_auxiliaryWittRow {A B : Type} [DecidableEq A] [DecidableEq
 theorem dist_auxiliaryRowBoxSum_le_sum (hT : WittFrameBaseLaws ζ ξ) {A : Type} [Fintype A] [DecidableEq A]
     (Z Z' : A → SampleDomain → ZMod (p ^ n))
     {N L : ℕ} (V : Fin (N + 1) × Fin L → SampleDomain → ZMod (p ^ n)) (hSumNondeg3 : Uniform2 fun ω α => Sum.elim Z V α ω)
-    (hNondegenerate6 : Uniform2 fun ω α => Sum.elim Z' V α ω) (hL : 0 < L) (k : Fin L → A) (c : Fin L → ℕ)
+    (hNondeg43 : Uniform2 fun ω α => Sum.elim Z' V α ω) (hL : 0 < L) (k : Fin L → A) (c : Fin L → ℕ)
     (t : Fin L → PrimeFieldClosure p)
     (j : Fin n) (i : Fin (N + 1)) {D : Fin L → ℝ}
     (hD : ∀ q, dist (ξ (Sum.elim Z V) (teichmullerPairRow (i, q) (k q) (c q) (t q)) (Pi.single ((), j) 1))
@@ -158,7 +156,7 @@ theorem dist_auxiliaryRowBoxSum_le_sum (hT : WittFrameBaseLaws ζ ξ) {A : Type}
     (r := fun q : Fin (N + 1) × Fin L => if q.1 = i then (1 : ResidueClosureWittVectors p) else 0) (i, ⟨0, hL⟩) (by simp)
   unfold auxiliaryRowBoxSum
   beta_reduce
-  rw [single_row_zero_left_eq hT Z V hSumNondeg3 _ hg, single_row_zero_left_eq hT Z' V hNondegenerate6 _ hg]
+  rw [single_row_zero_left_eq hT Z V hSumNondeg3 _ hg, single_row_zero_left_eq hT Z' V hNondeg43 _ hg]
   refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
   rw [dist_self, zero_add]
   refine (dist_finset_box_sum_le _ _ _).trans (Finset.sum_le_sum fun q _ => ?_)
@@ -170,11 +168,10 @@ end Rule
 end SingleRowBoundOfAveraging
 
 theorem single_row_bound_of_averaging : SingleRowBoundOfAveraging := by
-  intro hlim hEAux5 hIntegralZero hVanish p _ _ W n ζ ξ κ hn hp hex hT hfr κ₁ l hz A _ _ Z Z' v j fibreInterpInt hZ' hv2
+  intro hlim hExists45 hIntegralZero hVanish p _ _ W n ζ ξ κ hn hp hex hT hfr κ₁ l hz A _ _ Z Z' v j fibreInterpInt hZ' hv2
   beta_reduce at hfr hz ⊢
-  obtain ⟨L, k, c, t, htSpec, hsum⟩ := SingleRowBoundOfAveraging.exists_digit_row_with_sum_identity hEAux5 n (v ())
-  have hcong : ∀ α q, (p : ResidueClosureWittVectors p) ^ n ∣ v α q - singleRowMatrix (teichmullerDigitRow k c t) α q :=
-      fun _ q => htSpec q
+  obtain ⟨L, k, c, t, htSpec, hsum⟩ := SingleRowBoundOfAveraging.exists_digit_row_with_sum_identity hExists45 n (v ())
+  have hcong : ∀ α q, (p : ResidueClosureWittVectors p) ^ n ∣ v α q - singleRowMatrix (teichmullerDigitRow k c t) α q := fun _ q => htSpec q
   have hv' : IsFrame2 (singleRowMatrix (teichmullerDigitRow k c t)) := SingleRowBoundOfAveraging.isFrame_of_prime_pow_congr hv2 hn hcong
   have hL : 0 < L := by
     rcases Nat.eq_zero_or_pos L with h | h
@@ -188,16 +185,16 @@ theorem single_row_bound_of_averaging : SingleRowBoundOfAveraging := by
     ring
   rw [e]
   refine SingleRowBoundOfAveraging.le_of_vanishing_sq_errors (B := L * ((j : ℝ) + 1) * κ) fun N => ?_
-  obtain ⟨V, hSumNondeg3, hNondegenerate6, hVSpec⟩ := hT.remove_basic_tensor (B := Fin (N + 1) × Fin L) Z Z' fibreInterpInt hZ'
+  obtain ⟨V, hSumNondeg3, hNondeg43, hVSpec⟩ := hT.remove_basic_tensor (B := Fin (N + 1) × Fin L) Z Z' fibreInterpInt hZ'
   have h1 := hIntegralZero p W n ζ ξ κ hfr Z N L V k c t j hSumNondeg3 hv'
-  have h2 := hIntegralZero p W n ζ ξ κ hfr Z' N L V k c t j hNondegenerate6 hv'
+  have h2 := hIntegralZero p W n ζ ξ κ hfr Z' N L V k c t j hNondeg43 hv'
   have hN : (0 : ℝ) < N + 1 := by positivity
   rw [le_div_iff₀ hN] at h1 h2
   have hmid := SingleRowBoundOfAveraging.dist_box_average_le2 (auxiliaryRowBoxSum ξ Z V k c t j)
       (auxiliaryRowBoxSum ξ Z' V k c t j) fun i =>
-    SingleRowBoundOfAveraging.dist_auxiliaryRowBoxSum_le_sum hT Z Z' V hSumNondeg3 hNondegenerate6 hL k c t j i
+    SingleRowBoundOfAveraging.dist_auxiliaryRowBoxSum_le_sum hT Z Z' V hSumNondeg3 hNondeg43 hL k c t j i
       (D := fun q => 4 * (l : ℝ) * √(PrimeCoordinates.H fun ω => Z (k q) ω - Z' (k q) ω)) fun q =>
-        hVanish hlim p W n ζ ξ κ hn hp hex hT hfr κ₁ l hz Z Z' V hSumNondeg3 hNondegenerate6 hVSpec (i, q) (k q)
+        hVanish hlim p W n ζ ξ κ hn hp hex hT hfr κ₁ l hz Z Z' V hSumNondeg3 hNondeg43 hVSpec (i, q) (k q)
             (c q) (t q) j
   refine ⟨_, _, ?_, h1, h2⟩
   refine (dist_triangle4 _ _ _ _).trans (add_le_add (add_le_add le_rfl hmid)

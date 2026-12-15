@@ -365,7 +365,7 @@ private theorem downward_closed_remove_max_level {r m : ℕ} {S : Set (CoordInde
   have hvy : v.1.2 ≤ u.1.2 := hmax v ⟨hWitness.1, by simp only [Set.mem_ofPred_eq]; omega⟩
   exact hWitness.2 (Subtype.ext (Prod.ext hu₁.symm (le_antisymm hvy hu₂)))
 
-private theorem eliminate_remaining_higher_coords (hDrop : RemovePositiveLevelCoordinate) (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
+private theorem eliminate_remaining_higher_coords (hBase92 : RemovePositiveLevelCoordinate) (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
     [IsAlgClosed K]
     [CharP K p] (r m : ℕ) (Q : CoordPolynomial K (constantDepth r (m + 1))) (γ δ e : ℕ) (hγ : Q ∈ weightAtMost p _ K 1 γ)
         (hδ : 0 < δ)
@@ -376,12 +376,12 @@ private theorem eliminate_remaining_higher_coords (hDrop : RemovePositiveLevelCo
   intro n
   induction n with
   | zero =>
-    intro S c _ hsub hn _ hDropUniv
+    intro S c _ hsub hn _ hRec5
     have hS : S = {v | v.1.2 = 0} :=
       le_antisymm (Set.sdiff_eq_empty.mp ((Set.ncard_eq_zero).mp hn)) hsub
-    simpa [hS] using hDropUniv
+    simpa [hS] using hRec5
   | succ n ih =>
-    intro S c hS hsub hn hc hDropUniv
+    intro S c hS hsub hn hc hRec5
     classical
     have hfin : (S \ {v | v.1.2 = 0}).Finite := Set.toFinite _
     have hNonzero : (S \ {v | v.1.2 = 0}).Nonempty := (Set.ncard_pos hfin).mp (by omega)
@@ -398,7 +398,7 @@ private theorem eliminate_remaining_higher_coords (hDrop : RemovePositiveLevelCo
     have hpk : Sᶜ.ncard.factorial * e ^ (Sᶜ.ncard + 1) ≤ p :=
       le_trans (Nat.mul_le_mul (Nat.factorial_le (by omega))
           (Nat.pow_le_pow_right he0 (by omega))) hp
-    have hDropApplied := hDrop p K r m S y Q c γ δ e hS hy0 hγ hδ hUpper8 he hpk hDropUniv
+    have hDropApplied := hBase92 p K r m S y Q c γ δ e hS hy0 hγ hδ hUpper8 he hpk hRec5
     have hCardCompl := Set.ncard_add_ncard_compl S
     have hCardComplErase := Set.ncard_add_ncard_compl (S \ {y})
     have hdiff : (S \ {y}).ncard = S.ncard - 1 := Set.ncard_sdiff_singleton_of_mem hyT.1
@@ -415,22 +415,22 @@ private theorem eliminate_remaining_higher_coords (hDrop : RemovePositiveLevelCo
     exact h
 
 theorem reduceToLevelZero : BasePowerOfCoordinateRemoval := by
-  intro hInd hDrop p _ K _ _ _ r m Q γ δ e hQ hγ hδ hUpper8 he hp
+  intro hInd hBase92 p _ K _ _ _ r m Q γ δ e hQ hγ hδ hUpper8 he hp
   have hstart : HasSupportedNonzero (derivativeIdeal p 0 Q) (Set.univ : Set (CoordIndex (constantDepth r (m + 1)))) :=
     ⟨Q, Ideal.subset_span ⟨0, by simp [indexWeight], by rw [D_zero]; rfl⟩,
         hQ, by simp [MvPolynomial.supported_univ]⟩
-  have hDropUniv := eliminate_remaining_higher_coords hDrop p K r m Q γ δ e hγ hδ hUpper8 he hp (r * m) Set.univ 0
+  have hRec5 := eliminate_remaining_higher_coords hBase92 p K r m Q γ δ e hγ hδ hUpper8 he hp (r * m) Set.univ 0
       (fun _ _ _ _ _ => trivial)
     (Set.subset_univ _) (by rw [← Set.compl_eq_univ_sdiff, ncard_positive_level_coords]) (by simp) hstart
-  obtain ⟨ρ, R, hρ, hR, hsupp, hmem, hdeg⟩ :=
+  obtain ⟨ρ, R, hρ, hR, hsupp, hmem, hRemainderSpec⟩ :=
     hInd p K r m {v | v.1.2 = 0} Q (0 + 2 * δ * (r * m : ℕ)) γ δ e
-        (lowest_coords_downward_closed r m) hγ hδ hUpper8 he hDropUniv
-  rw [ncard_positive_level_coords] at hdeg
+        (lowest_coords_downward_closed r m) hγ hδ hUpper8 he hRec5
+  rw [ncard_positive_level_coords] at hRemainderSpec
   have hc : (0 : ℝ) + 2 * δ * ((r * m : ℕ) : ℝ) + δ = (2 * (r * m) + 1) * δ := by
     push_cast
     ring
   rw [hc] at hmem
-  exact ⟨ρ, R, hρ, hR, hsupp, hmem, hdeg⟩
+  exact ⟨ρ, R, hρ, hR, hsupp, hmem, hRemainderSpec⟩
 
 end ArithmeticCore.PolynomialElimination
 

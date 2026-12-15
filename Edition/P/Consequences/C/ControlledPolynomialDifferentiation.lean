@@ -30,10 +30,10 @@ private lemma coeff_ne_zero_of_pderiv_coeff_ne_zero {G : MvPolynomial τ ℤ} {s
 private lemma pderiv_ne_zero_of_mem_vars2 {G : MvPolynomial τ ℤ} {s : τ} (hs : s ∈ G.vars) :
     pderiv s G ≠ 0 := by
   classical
-  obtain ⟨m, hm, hOff2⟩ := (mem_vars_iff_mem_support s).mp hs
+  obtain ⟨m, hm, hsSupport⟩ := (mem_vars_iff_mem_support s).mp hs
   have hle : Finsupp.single s 1 ≤ m := by
     rw [Finsupp.single_le_iff]
-    exact Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hOff2)
+    exact Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hsSupport)
   intro h
   have hc := congrArg (fun p => p.coeff (m - Finsupp.single s 1)) h
   simp only [coeff_pderiv, tsub_add_cancel_of_le hle, Finsupp.coe_tsub, Pi.sub_apply,

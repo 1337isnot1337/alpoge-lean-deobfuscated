@@ -12,7 +12,7 @@ open MilnorWood2 Module NumberField Height IsDedekindDomain Polynomial
 
 theorem bad_reduction_places_finite {F : Type} [Field F] [NumberField F] {f : F[X]} (hf : f.Monic) (sep : f.Separable) :
     {w : FinitePlace F | ¬ HasGoodReductionAt4 f w}.Finite := by
-  have additional_joint_input_proof : f.discr ≠ 0 := by
+  have hDiscNe : f.discr ≠ 0 := by
     rcases (Polynomial.zero_le_degree_iff.2 hf.ne_zero).eq_or_lt with h | h
     · rw [Polynomial.eq_C_of_degree_eq_zero h.symm, discr_C]
       exact one_ne_zero
@@ -20,7 +20,7 @@ theorem bad_reduction_places_finite {F : Type} [Field F] [NumberField F] {f : F[
       have h₁ := resultant_deriv h
       rw [e, mul_zero, ← natDegree_derivative f] at h₁
       exact resultant_ne_zero f _ sep h₁
-  refine ((FinitePlace.hasFiniteMulSupport additional_joint_input_proof).union (f.support.finite_toSet.biUnion
+  refine ((FinitePlace.hasFiniteMulSupport hDiscNe).union (f.support.finite_toSet.biUnion
     (t := fun i => {w : FinitePlace F | w (f.coeff i) ≠ 1}) fun i hi =>
       FinitePlace.hasFiniteMulSupport (mem_support_iff.1 hi))).subset fun w hw => ?_
   by_contra no
@@ -30,8 +30,7 @@ theorem bad_reduction_places_finite {F : Type} [Field F] [NumberField F] {f : F[
   · exact (no.2 i hi).le
   · simp [notMem_support_iff.1 hi]
 
-theorem bad_locus_finite_of_inputs (curve_existence_of_inputs : DegreeTwoPairsAndGoodOutside) (lines :
-    GenusZeroMonicModels) (red : PairGoodReductionCriteria)
+theorem bad_locus_finite_of_inputs (curve_existence_of_inputs : DegreeTwoPairsAndGoodOutside) (lines : GenusZeroMonicModels) (red : PairGoodReductionCriteria)
     (ring : ∀ (F : Type) [Field F] [NumberField F] (l : HeightOneSpectrum (𝓞 F)) (c : F),
       c ∈ (l.valuation F).valuationSubring ↔ FinitePlace.mk l c ≤ 1) : BadLocusFinite := by
   intro F _ _ P
@@ -50,27 +49,24 @@ theorem good_outside_bad_locus_bound {F : Type} [Field F] [NumberField F] {P : P
   rw [bound, Pair.normalizedLogConductor2, finsum_mem_eq_finite_toFinset_sum _ fin]
   field_simp
 
-theorem height_conductor_of_pointed (fin : BadLocusFinite) (H : ∀ g n, 2 < 2 * g + n → PointedHeight2 g n) :
-    HeightConductorInequality := by
-  rintro γ n d hn - hyp ε hε h ⟨Φ, ν, ν', s, r, k, c, common_condition_proof, exists_independent_annihilator_tuple,
-      hk, exists_decomp2, all⟩
-  obtain ⟨B, hB⟩ := H γ (n - 1) (by omega) Φ ν ν' s r k common_condition_proof exists_independent_annihilator_tuple
-      hk exists_decomp2 d ε hε
+theorem height_conductor_of_pointed (fin : BadLocusFinite) (H : ∀ g n, 2 < 2 * g + n → PointedHeight2 g n) : HeightConductorInequality := by
+  rintro γ n d hn - hyp ε hε h ⟨Φ, ν, ν', s, r, k, c, hPhiSpec, hNuSpec, hk, hcSpec, all⟩
+  obtain ⟨B, hB⟩ := H γ (n - 1) (by omega) Φ ν ν' s r k hPhiSpec hNuSpec hk hcSpec d ε hε
   refine ⟨|B| + c, fun F _ _ deg P gen card => ?_⟩
-  obtain ⟨w, ⟨E, _, _, _, σ, t, i, a, b, h₁, h₂, h₃, h₄, rfl⟩, controlled_approx_of_same_point⟩ := all F P gen card
+  obtain ⟨w, ⟨E, _, _, _, σ, t, i, a, b, h₁, h₂, h₃, h₄, rfl⟩, hwSpec⟩ := all F P gen card
   obtain ⟨good, eq⟩ := good_outside_bad_locus_bound (fin F P) (1 + ε) B
   have le := hB F E P σ _ deg gen good t i a b h₁ h₂ h₃ h₄
   have one : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast finrank_pos
   have pos : (0 : ℝ) < finrank ℚ E := by exact_mod_cast finrank_pos
-  have expTower : (finrank ℚ F : ℝ) * finrank F E = finrank ℚ E := by exact_mod_cast finrank_mul_finrank ℚ F E
+  have hFinrankMul : (finrank ℚ F : ℝ) * finrank F E = finrank ℚ E := by exact_mod_cast finrank_mul_finrank ℚ F E
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have : (logHeight a - logHeight b) / (k * finrank ℚ E) ≤ (1 + ε) * P.normalizedLogConductor2 + |B| := by
-    rw [div_le_iff₀ (by positivity), ← expTower]
+    rw [div_le_iff₀ (by positivity), ← hFinrankMul]
     refine le.trans ?_
     rw [eq]
     have : B ≤ finrank ℚ F * |B| := (le_abs_self B).trans (le_mul_of_one_le_left (abs_nonneg B) one)
     calc _ ≤ k * finrank F E * (finrank ℚ F * ((1 + ε) * P.normalizedLogConductor2) + finrank ℚ F * |B|) := by gcongr
       _ = _ := by ring
-  linarith [(abs_le.1 controlled_approx_of_same_point).2]
+  linarith [(abs_le.1 hwSpec).2]
 
 end ArithmeticCore.SmoothCurveData

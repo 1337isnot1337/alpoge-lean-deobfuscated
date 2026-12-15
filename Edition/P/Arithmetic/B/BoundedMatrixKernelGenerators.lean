@@ -31,7 +31,7 @@ theorem exists_bounded_kernel_generators {A : Matrix m n F} (hn : Nat.card n ≤
     exact Finset.card_le_univ t
   have hB : ∀ k l, (scaledHeightSize F J).size (B k l) ≤ G^[i] b := fun k l => hA k l
   choose y hy using hcol
-  have hUpper : ∀ a l, (scaledHeightSize F J).size (y a l) ≤ G^[i + 5] b := fun a l =>
+  have hSizeLe : ∀ a l, (scaledHeightSize F J).size (y a l) ≤ G^[i + 5] b := fun a l =>
     solution_size_le_of_independent hG ht hB (fun k => hA k a) hli (hy a) l
   refine ⟨fun a => Pi.single a 1 - extendByZero9 t (y a), fun a l => ?_, fun x => ?_⟩
   · have h1 : (scaledHeightSize F J).size ((Pi.single a (1 : F) : n → F) l) ≤ G^[i + 5] b := by
@@ -41,7 +41,7 @@ theorem exists_bounded_kernel_generators {A : Matrix m n F} (hn : Nat.card n ≤
       · simp [hl]
     have h2 : (scaledHeightSize F J).size (extendByZero9 t (y a) l) ≤ G^[i + 5] b := by
       by_cases hl : l ∈ t
-      · simpa [extendByZero9, hl] using hUpper a ⟨l, hl⟩
+      · simpa [extendByZero9, hl] using hSizeLe a ⟨l, hl⟩
       · simp [extendByZero9, hl]
     exact hG.up ((scaledHeightSize F J).scheme_sub_le_sum_pair hG h1 h2) (by omega)
   constructor

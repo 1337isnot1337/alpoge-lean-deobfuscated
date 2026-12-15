@@ -25,23 +25,23 @@ private theorem local_index_bounds (hT : TateNormalFormExists) (hA : AdditiveDis
     1 ≤ importedLocalIndex (W.baseChange ℤ_[p]) ∧
       importedLocalIndex (W.baseChange ℤ_[p]) ≤ max 1 (padicValInt p W.Δ) := by
   obtain ⟨C, κ, hu, hκ⟩ := hT W p hΔ hW
-  have hDeltaAux : (C • W.baseChange ℤ_[p]).Δ = (W.Δ : ℤ_[p]) := by
+  have hDeltaEq : (C • W.baseChange ℤ_[p]).Δ = (W.Δ : ℤ_[p]) := by
     simp [variableChange_Δ, hu, baseChange, map_Δ]
-  have hNonzero : (W.Δ : ℤ_[p]) ≠ 0 := Int.cast_ne_zero.mpr hΔ
+  have hDeltaNe : (W.Δ : ℤ_[p]) ≠ 0 := Int.cast_ne_zero.mpr hΔ
   rw [← hL p (W.baseChange ℤ_[p]) C]
   by_cases hI : ∃ n, κ = .importedTypeI n
   · obtain ⟨n, rfl⟩ := hI
     obtain ⟨h1, h2⟩ := hN p _ n hκ
     have hn : n ≤ padicValInt p W.Δ := by
-      rw [← valuation_intCast_eq_padicValInt, ← PadicInt.mem_span_pow_iff_le_valuation _ hNonzero,
-        Ideal.mem_span_singleton, ← hDeltaAux]
+      rw [← valuation_intCast_eq_padicValInt, ← PadicInt.mem_span_pow_iff_le_valuation _ hDeltaNe,
+        Ideal.mem_span_singleton, ← hDeltaEq]
       exact hκ.1
     exact ⟨h1, h2.trans (max_le (le_max_of_le_right hn) (le_max_left _ _))⟩
   · push Not at hI
-    have hne' : (C • W.baseChange ℤ_[p]).Δ ≠ 0 := hDeltaAux ▸ hNonzero
+    have hne' : (C • W.baseChange ℤ_[p]).Δ ≠ 0 := hDeltaEq ▸ hDeltaNe
     obtain ⟨h1, h2⟩ := hAI p _ κ hne' hκ hI
     have h3 := (hA p _ κ hne' hκ hI).2.1
-    rw [hDeltaAux, valuation_intCast_eq_padicValInt] at h3
+    rw [hDeltaEq, valuation_intCast_eq_padicValInt] at h3
     exact ⟨h1, h2.trans ((min_le_right _ _).trans (le_max_of_le_right (by omega)))⟩
 
 private noncomputable def localIndexAt (W : WeierstrassCurve ℤ) (n : ℕ) : ℕ :=

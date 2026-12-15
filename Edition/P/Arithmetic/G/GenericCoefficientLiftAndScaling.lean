@@ -10,7 +10,7 @@ import P.Vojta.M.MultivariatePolynomialSizeBounds
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
@@ -137,9 +137,9 @@ theorem map_specialize_params_to_univariate {τ F : Type} [CommRing F] {s : ℕ}
         optionEquivLeft_C]
   exact RingHom.congr_fun h R
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools
 
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.V.FrameSpecialization
 
 theorem eval_params_vars_eq_aeval_comp_specialize {γ' F K : Type} [Field F] [Field K] [Algebra F K] {s : ℕ} (c' : γ' → F)
@@ -252,9 +252,9 @@ theorem is_minimal_at_root_of_scaled_minimality {γ' F K : Type} [Field F] [Fiel
     simp at h1
     exact absurd h1 hℓ
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools
 
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 theorem pderiv_specialize_params {τ σ F : Type} [CommRing F] [DecidableEq σ] (w : τ → F) (i : σ)
@@ -318,4 +318,4 @@ theorem univariate_coefficient_bound_mono {σ : Type} {g g' : ℕ} {q : Polynomi
 theorem bounded_one {σ : Type} (g : ℕ) : Bounded2 g (1 : MvPolynomial σ ℤ) := by
   simpa using bounded_c_of_nat_abs_le2 (σ := σ) (g := g) (m := 1) (by simpa using Nat.one_le_two_pow)
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools
+end ArithmeticCore.ExtendedVars.PrimeDefects.Fibre2.MonicRelationTools

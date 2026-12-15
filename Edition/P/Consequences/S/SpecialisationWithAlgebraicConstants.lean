@@ -74,13 +74,13 @@ theorem algebra_map_mem_of_algebraic_rat {E Ω : Type} [Field E] [CharZero E] [A
   have hmem : algebraMap E Ω (N • c) ∈ O := by
     rw [← hy]
     exact y.2
-  have hScalarAux3 : (N : Ω) ≠ 0 := by
+  have hNNeZero : (N : Ω) ≠ 0 := by
     rw [← map_intCast (algebraMap E Ω)]
     exact (map_ne_zero _).2 (Int.cast_ne_zero.2 hN)
   have e : algebraMap E Ω c = (((N : ℚ)⁻¹ : ℚ) : Ω) * algebraMap E Ω (N • c) := by
     rw [zsmul_eq_mul, map_mul, map_intCast]
     push_cast
-    rw [inv_mul_cancel_left₀ hScalarAux3]
+    rw [inv_mul_cancel_left₀ hNNeZero]
   rw [e]
   exact mul_mem (hO _) hmem
 

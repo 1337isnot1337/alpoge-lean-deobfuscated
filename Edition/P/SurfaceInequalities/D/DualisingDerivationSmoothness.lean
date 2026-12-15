@@ -25,25 +25,25 @@ theorem linear_forms_cross_eq {R M k : Type} [CommRing R] [IsDomain R] [AddCommG
     intro i j
     have e1 := congrArg (· i) h1
     have e2 := congrArg (· j) h2
-    have e3 := congrArg (· j) h1
-    have hEstimate12 := congrArg (· i) h2
-    simp only [Finsupp.smul_apply, smul_eq_mul] at e1 e2 e3 hEstimate12
+    have hEvalJ := congrArg (· j) h1
+    have hEvalI := congrArg (· i) h2
+    simp only [Finsupp.smul_apply, smul_eq_mul] at e1 e2 hEvalJ hEvalI
     have h : (c * c) * (s x i * s y j - s x j * s y i) = 0 := by
-      linear_combination (c * s y j) * e1 + (a * s z i) * e2 - (c * s y i) * e3 - (a * s z j) * hEstimate12
+      linear_combination (c * s y j) * e1 + (a * s z i) * e2 - (c * s y i) * hEvalJ - (a * s z j) * hEvalI
     rcases mul_eq_zero.mp h with h | h
     · exact absurd h (mul_ne_zero hc hc)
     · exact sub_eq_zero.mp h
   set T := (s x).support ∪ (s y).support
-  have hExp : ∀ v : M, (s v).support ⊆ T → ∀ χ : M →ₗ[R] k, χ v = ∑ i ∈ T, s v i • χ i := by
-    intro v hWitness χ
+  have hCombination : ∀ v : M, (s v).support ⊆ T → ∀ χ : M →ₗ[R] k, χ v = ∑ i ∈ T, s v i • χ i := by
+    intro v hSupport χ
     have hv' : Finsupp.linearCombination R id (s v) = v := LinearMap.congr_fun hs v
     conv_lhs => rw [← hv']
-    rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset _ hWitness _ (by simp),
+    rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset _ hSupport _ (by simp),
       map_sum]
     simp [map_smul]
-  have hxScale : (s x).support ⊆ T := Finset.subset_union_left
+  have hSupportSub : (s x).support ⊆ T := Finset.subset_union_left
   have hyT : (s y).support ⊆ T := Finset.subset_union_right
-  rw [hExp x hxScale φ, hExp y hyT ψ, hExp y hyT φ, hExp x hxScale ψ, Finset.sum_mul_sum,
+  rw [hCombination x hSupportSub φ, hCombination y hyT ψ, hCombination y hyT φ, hCombination x hSupportSub ψ, Finset.sum_mul_sum,
     Finset.sum_mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp only [Algebra.smul_def]
@@ -75,13 +75,13 @@ theorem formallySmooth_localization_of_away {A B : Type} [CommRing A] [CommRing 
   have : Algebra.FormallySmooth A (Localization.Away r) := Algebra.Smooth.formallySmooth
   exact Algebra.FormallySmooth.comp A (Localization.Away r) _
 
-theorem dualising_derivation_not_in_prime (hLinearSolution : WeightedCopyFamily.IndependentDerivationsAtDualisingZero) (hRowSelection : WeightedCopyFamily.BoundedLinearSystemSolution) {A B : Type}
+theorem dualising_derivation_not_in_prime (hEstimate60 : WeightedCopyFamily.IndependentDerivationsAtDualisingZero) (hRowSelection : WeightedCopyFamily.BoundedLinearSystemSolution) {A B : Type}
     [CommRing A] [CommRing B] [IsDomain B] [Algebra A B] (δ : Derivation A B B)
     (hD : IsDualising2 δ) (hδ : δ ≠ 0) (p : Ideal B) [p.IsPrime]
     [Algebra.FormallySmooth A (Localization.AtPrime p)] (hp : ∀ b, δ b ∈ p) : False := by
   let R := Localization.AtPrime p
   let k := IsLocalRing.ResidueField R
-  obtain ⟨d, d', u, f, hNonzero⟩ := hLinearSolution A B δ hD k (fun b => by
+  obtain ⟨d, d', u, f, hDecomp⟩ := hEstimate60 A B δ hD k (fun b => by
     rw [IsScalarTower.algebraMap_apply B R k, IsLocalRing.ResidueField.algebraMap_eq,
       IsLocalRing.residue_eq_zero_iff]
     exact (IsLocalization.AtPrime.to_map_mem_maximal_iff R p _).mpr (hp b))
@@ -93,30 +93,30 @@ theorem dualising_derivation_not_in_prime (hLinearSolution : WeightedCopyFamily.
   let e := KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale A B R
   let ext : Derivation A B k → (Ω[R⁄A] →ₗ[R] k) := fun d =>
     (d.liftKaehlerDifferential.liftBaseChange R) ∘ₗ e.symm.toLinearMap
-  have hLimit4 : ∀ (d : Derivation A B k) b,
+  have hExtD : ∀ (d : Derivation A B k) b,
       ext d (KaehlerDifferential.D A R (algebraMap B R b)) = d b := by
     intro d b
     simp [ext, e, KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap]
-  let derivCoeffs3 := (KaehlerDifferential.D A R).compAlgebraMap B
-  have hUpper2 : ∀ v w, algebraMap B R (δ v) • KaehlerDifferential.D A R (algebraMap B R w) =
+  let derivComp := (KaehlerDifferential.D A R).compAlgebraMap B
+  have hSmulD : ∀ v w, algebraMap B R (δ v) • KaehlerDifferential.D A R (algebraMap B R w) =
       algebraMap B R (δ w) • KaehlerDifferential.D A R (algebraMap B R v) := by
     intro v w
-    have := hRowSelection A B δ hD Ω[R⁄A] derivCoeffs3 v w
-    simpa [derivCoeffs3, algebraMap_smul] using this
+    have := hRowSelection A B δ hD Ω[R⁄A] derivComp v w
+    simpa [derivComp, algebraMap_smul] using this
   have inj : Function.Injective (algebraMap B R) :=
     IsLocalization.injective R (Ideal.primeCompl_le_nonZeroDivisors p)
   have hc : algebraMap B R (δ g) ≠ 0 := (map_ne_zero_iff _ inj).mpr hg
-  have := linear_forms_cross_eq _ _ _ _ _ _ hc (hUpper2 g u) (hUpper2 g f) (ext d) (ext d')
-  rw [hLimit4, hLimit4, hLimit4, hLimit4] at this
-  exact hNonzero this
+  have := linear_forms_cross_eq _ _ _ _ _ _ hc (hSmulD g u) (hSmulD g f) (ext d) (ext d')
+  rw [hExtD, hExtD, hExtD, hExtD] at this
+  exact hDecomp this
 
 theorem dualising_smoothness_reduction_holds : DualisingSmoothnessReduction := by
-  intro hLinearSolution hRowSelection hSub A B _ _ _ _ δ hD hδ p _
+  intro hEstimate60 hRowSelection hSub A B _ _ _ _ δ hD hδ p _
   constructor
-  · intro hOff2
+  · intro hAssume
     by_contra hno
     push Not at hno
-    exact dualising_derivation_not_in_prime hLinearSolution hRowSelection δ hD hδ p (fun b => by simpa using hno b)
+    exact dualising_derivation_not_in_prime hEstimate60 hRowSelection δ hD hδ p (fun b => by simpa using hno b)
   · rintro ⟨b, hb⟩
     obtain ⟨r, hr, hst⟩ := hSub A B δ hD p inferInstance ⟨b, hb⟩
     exact formallySmooth_localization_of_away p r hr hst

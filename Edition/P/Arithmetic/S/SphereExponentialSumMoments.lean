@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Fourier.AddCircleMulti
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.LevelBounds
-open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+open UnitAddTorus MeasureTheory ArithmeticCore.IntegralPointCounting2.MainBound
 
 def sphereFourierSum (d n : ℕ) (a : (Fin d → ℤ) → ℂ) (t : UnitAddTorus (Fin d)) : ℂ :=
   ∑ x ∈ spherePoints d n, a x * mFourier x t

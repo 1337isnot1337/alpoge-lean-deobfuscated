@@ -65,10 +65,10 @@ theorem norm_coeff_le_of_eval_bound {D : ℕ} {Q : ℂ[X]} {M : ℝ} (hQ : Q.nat
   have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
   have hM : 0 ≤ M := (norm_nonneg _).trans (h 0 (Nat.zero_le _))
   rcases le_or_gt i D with hi | hi
-  · have hdeg : Q.degree < s.card := by
+  · have hDegLtCard : Q.degree < s.card := by
       rw [Finset.card_range]
       exact (degree_le_of_natDegree_le hQ).trans_lt (by exact_mod_cast Nat.lt_succ_self D)
-    rw [Lagrange.eq_interpolate scaled_liouville_fraction_injective.injOn hdeg, Lagrange.interpolate_apply, finsetSum_coeff]
+    rw [Lagrange.eq_interpolate scaled_liouville_fraction_injective.injOn hDegLtCard, Lagrange.interpolate_apply, finsetSum_coeff]
     simp only [coeff_C_mul]
     calc ‖∑ j ∈ s, Q.eval (scaledLiouvilleFraction j) * (Lagrange.basis s scaledLiouvilleFraction j).coeff i‖
         ≤ ∑ j ∈ s, M * ‖(Lagrange.basis s scaledLiouvilleFraction j).coeff i‖ := by

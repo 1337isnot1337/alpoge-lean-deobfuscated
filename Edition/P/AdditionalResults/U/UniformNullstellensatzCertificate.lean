@@ -111,12 +111,12 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
   have hDegreeBound : ∀ i o, Bounded2 g (augmentCol A e i o) := fun i o => by cases o <;> simp [augmentCol, he, hA]
   obtain ⟨j, hj⟩ : ∃ j, (A.map (aeval c)).rank = j := ⟨_, rfl⟩
   have hjm : j ≤ card m := hj ▸ Matrix.rank_le_card_height _
-  by_cases hBounds2 : (fun i => aeval c (e i)) ∈ Submodule.span Ω (Set.range (A.map (aeval c)).col)
-  · have hRankGe := (mem_span_iff_rank_le _ _).mp hBounds2
+  by_cases hNotInSpan : (fun i => aeval c (e i)) ∈ Submodule.span Ω (Set.range (A.map (aeval c)).col)
+  · have hRankGe := (mem_span_iff_rank_le _ _).mp hNotInSpan
     rw [hj] at hRankGe
     obtain ⟨r, s, hrs⟩ := exists_nonzero_minor (A.map (aeval c)) hj.ge
-    refine ⟨(A.submatrix r s).det, Finset.univ.image fun project2 : (Fin (j + 1) → m) × (Fin (j + 1) → Option n) =>
-      ((augmentCol A e).submatrix project2.1 project2.2).det, ⟨j, by omega, minor_det_bounded A hA r s⟩,
+    refine ⟨(A.submatrix r s).det, Finset.univ.image fun indexPair11 : (Fin (j + 1) → m) × (Fin (j + 1) → Option n) =>
+      ((augmentCol A e).submatrix indexPair11.1 indexPair11.2).det, ⟨j, by omega, minor_det_bounded A hA r s⟩,
       by rwa [aeval_minor_det], ?_, ?_⟩
     · simp only [Finset.mem_image, Finset.mem_univ, true_and, forall_exists_index, Prod.exists]
       rintro _ r' s' rfl
@@ -126,7 +126,7 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
       have := le_rank_of_minor_ne_zero _ r' s' h
       omega
     · intro L _ c' hμ hR
-      simp only [hBounds2, iff_true]
+      simp only [hNotInSpan, iff_true]
       rw [mem_span_iff_rank_le]
       rw [aeval_minor_det] at hμ
       have h1 := le_rank_of_minor_ne_zero _ r s hμ
@@ -138,11 +138,11 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
         exact hR _ (Finset.mem_image.mpr ⟨(r', s'), Finset.mem_univ _, rfl⟩)
       omega
   · have hRankGe : j + 1 ≤ (augmentCol (A.map (aeval c)) fun i => aeval c (e i)).rank := by
-      rw [mem_span_iff_rank_le, hj] at hBounds2
+      rw [mem_span_iff_rank_le, hj] at hNotInSpan
       omega
     obtain ⟨r, s, hrs⟩ := exists_nonzero_minor _ hRankGe
-    refine ⟨((augmentCol A e).submatrix r s).det, Finset.univ.image fun project2 : (Fin (j + 1) → m) × (Fin (j + 1) → n) =>
-      (A.submatrix project2.1 project2.2).det, ⟨j + 1, by omega, minor_det_bounded _ hDegreeBound r s⟩,
+    refine ⟨((augmentCol A e).submatrix r s).det, Finset.univ.image fun indexPair11 : (Fin (j + 1) → m) × (Fin (j + 1) → n) =>
+      (A.submatrix indexPair11.1 indexPair11.2).det, ⟨j + 1, by omega, minor_det_bounded _ hDegreeBound r s⟩,
       by rwa [aeval_minor_det, augment_map], ?_, ?_⟩
     · simp only [Finset.mem_image, Finset.mem_univ, true_and, forall_exists_index, Prod.exists]
       rintro _ r' s' rfl
@@ -152,7 +152,7 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
       have := le_rank_of_minor_ne_zero _ r' s' h
       omega
     · intro L _ c' hμ hR
-      simp only [hBounds2, iff_false]
+      simp only [hNotInSpan, iff_false]
       rw [mem_span_iff_rank_le]
       rw [aeval_minor_det, augment_map] at hμ
       have h1 := le_rank_of_minor_ne_zero _ r s hμ
@@ -352,8 +352,8 @@ theorem solvable_iff_linear_system (hMain29 : EffectiveWeakNullstellensatz) {Ω 
     apply hx
     obtain ⟨H, hH, hsum⟩ := hMain29 Ω ι κ g P hP (by
       intro y
-      by_contra imported_bound_spec
-      push Not at imported_bound_spec
+      by_contra hRootVanish
+      push Not at hRootVanish
       apply hSolution
       obtain ⟨yBase, hy0⟩ : ∃ yBase : ι → Ω, algebraMap Ω (AlgebraicClosure Ω) ∘ yBase = y := by
         choose yBase hy0 using fun l => IsSepClosed.algebraMap_surjective Ω (AlgebraicClosure Ω) (y l)
@@ -365,7 +365,7 @@ theorem solvable_iff_linear_system (hMain29 : EffectiveWeakNullstellensatz) {Ω 
         | add p q hp hq => simp [hp, hq]
         | mul_X p v hp => simp [hp]
       refine ⟨yBase, fun i => ?_⟩
-      have h := imported_bound_spec i
+      have h := hRootVanish i
       rw [← hy0, key, map_eq_zero_iff _ (algebraMap Ω (AlgebraicClosure Ω)).injective, hPEq,
         eval_specialize] at h
       exact h)

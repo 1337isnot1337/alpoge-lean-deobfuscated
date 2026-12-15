@@ -1,0 +1,23 @@
+/- Reading edition
+Combines the stabilizer subalgebra, translation field, extreme field, independence,
+coupling and constrained value results to prove the analytic uniformization statement.
+-/
+
+import Mathlib
+import P.AdditionalResults.U.UniformizationAssemblyFromSteps
+import P.AdditionalResults.S.StabilizerLieSubalgebra
+import P.AdditionalResults.T.TranslationFieldStabilizesIdeal
+import P.AdditionalResults.E.ExtremeFieldsExistence
+import P.AdditionalResults.S.SlTwoSimplicityAndFieldIndependence
+import P.AdditionalResults.B.BracketAutomorphismBasisFormulas
+import P.AdditionalResults.C.ConstrainedValueVanishing
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+namespace ModularUnlikelyIntersections.I
+
+theorem analytic_uniformization3 : ModularUnlikelyIntersections.I.AnalyticUniformization :=
+  ModularUnlikelyIntersections.I.uniformization_of_steps ModularUnlikelyIntersections.I.stabilizer_is_lie_subalgebra ModularUnlikelyIntersections.I.translation_field_stabilizes ModularUnlikelyIntersections.I.extreme_fields_exist ModularUnlikelyIntersections.I.independence_of_separating ModularUnlikelyIntersections.I.coupled_isomorphism ModularUnlikelyIntersections.I.automorphism_middle_basis ModularUnlikelyIntersections.I.automorphism_quadratic_formula ModularUnlikelyIntersections.I.constrained_value_vanishes
+
+end ModularUnlikelyIntersections.I

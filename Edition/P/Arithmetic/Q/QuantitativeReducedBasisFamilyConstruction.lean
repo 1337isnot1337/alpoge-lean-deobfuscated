@@ -27,7 +27,7 @@ variable {G : ℕ → ℕ} {s : WeightedBasisSetup} {d b : ℕ} {Ω : Type}
 theorem BoundedDatumFamily.PolynomialSizeBound.exists_reduced_basis_family (hG : Good G) (hT : ChartTreeHypotheses) (hs : s.PolynomialSizeBound b) (hd : d ≤ b)
     {V : BoundedDatumFamily s d Ω} (hV : V.PolynomialSizeBound b) :
     ∃ W : ReducedBasisFamily hT s d Ω, W.toBoundedDatumFamily = V ∧ W.PolynomialSizeBound (jump2^[6] G b) := by
-  have hbSq : b ≤ jump2^[5] G b := hG.le_iterated_jump_of_le 5 le_rfl
+  have hBLeIter : b ≤ jump2^[5] G b := hG.le_iterated_jump_of_le 5 le_rfl
   have key : ∀ (k : PluricanonicalIndex s.σ.g) (o : Ω), ∃ (f : Fin (weightSpaceDimension s.σ.g k.1) → (V.X o).K)
       (lam : Fin (weightSpaceDimension s.σ.g k.1) → ℝ),
       IsReducedBasis ((V.X o).indexedComponent k.1) (((V.C o).selectedLineFrames hT).levelLattice ((V.X o).indexedComponent k.1) k.1)
@@ -35,7 +35,7 @@ theorem BoundedDatumFamily.PolynomialSizeBound.exists_reduced_basis_family (hG :
         ((jump2^[5] G (jump2^[5] G b) : ℕ) * ((discr (V.X o).F).natAbs : ℝ) ^ jump2^[5] G (jump2^[5] G b)) f lam ∧
       ∀ a, (V.X o).BoundedSectionRepresentation (V.J o) (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart) k.1 (jump2^[5] G (jump2^[5] G b)) (f a) ∧
         0 < lam a ∧ |Real.log (lam a)| ≤ (jump2^[5] G (jump2^[5] G b) : ℕ) * V.J o := fun k o =>
-    (hV.chart_frame_bounds_of_family hG hs hd o).exists_integral_basis_pair_of_bounds hG (hs.mono hbSq) hT (hd.trans hbSq) (V.weight_four_span_and_bound o)
+    (hV.chart_frame_bounds_of_family hG hs hd o).exists_integral_basis_pair_of_bounds hG (hs.mono hBLeIter) hT (hd.trans hBLeIter) (V.weight_four_span_and_bound o)
       (V.size_le o) k
   choose f lam hf using key
   have hL : jump2^[5] G (jump2^[5] G b) ≤ jump2^[6] G b := by

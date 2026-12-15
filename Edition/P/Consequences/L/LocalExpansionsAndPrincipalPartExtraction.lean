@@ -67,20 +67,17 @@ private lemma HasLocalExpansion.unique2 (h : HasLocalExpansion 𝒪 q f s) (h' :
   obtain ⟨hf', rfl⟩ := h'
   rfl
 
-private lemma HasLocalExpansion.add (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
-    HasLocalExpansion 𝒪 q (f + g) (s + u) := by
+private lemma HasLocalExpansion.add (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f + g) (s + u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨add_mem hf hg, by rw [← map_add]; rfl⟩
 
-private lemma HasLocalExpansion.sub2 (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
-    HasLocalExpansion 𝒪 q (f - g) (s - u) := by
+private lemma HasLocalExpansion.sub2 (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f - g) (s - u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨sub_mem hf hg, by rw [← map_sub]; rfl⟩
 
-private lemma HasLocalExpansion.mul (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) :
-    HasLocalExpansion 𝒪 q (f * g) (s * u) := by
+private lemma HasLocalExpansion.mul (h : HasLocalExpansion 𝒪 q f s) (h' : HasLocalExpansion 𝒪 q g u) : HasLocalExpansion 𝒪 q (f * g) (s * u) := by
   obtain ⟨hf, rfl⟩ := h
   obtain ⟨hg, rfl⟩ := h'
   exact ⟨mul_mem hf hg, by rw [← map_mul]; rfl⟩
@@ -109,8 +106,7 @@ private lemma has_local_expansion_sum {A : Type} (S : Finset A) (F : A → Y.E) 
     rw [sum_insert ha, sum_insert ha]
     exact (h a (mem_insert_self a S)).add (ih fun b hb => h b (mem_insert_of_mem hb))
 
-private lemma has_local_expansion_parameter : HasLocalExpansion 𝒪 q (Y.chartDisplacement q) PowerSeries.X :=
-    ⟨𝒪.paramValue_mem_coord_subalgebra q, 𝒪.tensorEval_param_eq_X q⟩
+private lemma has_local_expansion_parameter : HasLocalExpansion 𝒪 q (Y.chartDisplacement q) PowerSeries.X := ⟨𝒪.paramValue_mem_coord_subalgebra q, 𝒪.tensorEval_param_eq_X q⟩
 
 private lemma local_coeff_zero (t : ℕ) : 𝒪.coeff q t 0 = 0 := by
   rw [has_local_expansion_zero.coeff, map_zero]
@@ -225,25 +221,24 @@ end ScaledLevelEstimates
 
 
 theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
-  intro hP4 hBTau k K _ _ _ _ 𝓑 ι M _ _ P Y 𝒪 p
+  intro hPAux hYAux k K _ _ _ _ 𝓑 ι M _ _ P Y 𝒪 p
   classical
-  obtain ⟨hoff, hq, hx⟩ := hBTau k K 𝓑 ι M P Y 𝒪 p
-  obtain ⟨hrp, -, -, hSpan⟩ := hP4 k K 𝓑 ι P Y 𝒪
+  obtain ⟨hoff, hq, hx⟩ := hYAux k K 𝓑 ι M P Y 𝒪 p
+  obtain ⟨hrp, -, -, hCoeffSpec⟩ := hPAux k K 𝓑 ι P Y 𝒪
   choose Ξ hValNe8 hFiltrationRelation using hx
-  have hS : ∀ i m β, HasLocalExpansion 𝒪 (.inr (p i)) (Y.chartDisplacement (.inr (p i)) ^ m * (PowerSeries.coeff m
-      (Y.kernelSeries p)).coeff β)
+  have hS : ∀ i m β, HasLocalExpansion 𝒪 (.inr (p i)) (Y.chartDisplacement (.inr (p i)) ^ m * (PowerSeries.coeff m (Y.kernelSeries p)).coeff β)
       (∑ a ∈ range (m + 1), ((a.factorial : P.L)⁻¹) • (PowerSeries.X ^ (m - a) *
         localExpansion 𝒪 (.inr (p i)) ((MvPolynomial.X i ^ a * PowerSeries.coeff (m - a) (Ξ i)).coeff β))) :=
     fun i m β => local_expansion_cleared_exp_coeff _ _ _ i (hValNe8 i) (hFiltrationRelation i) m β
-  have hExp : ∀ m β, (PowerSeries.coeff m (Y.kernelSeries p)).coeff β =
+  have hCoeffEq : ∀ m β, (PowerSeries.coeff m (Y.kernelSeries p)).coeff β =
       algebraMap P.L Y.E (constantRemainder 𝒪 (univ.map p) m ((PowerSeries.coeff m (Y.kernelSeries p)).coeff β)) +
         ∑ l, ∑ n ∈ range m, principalPartCoeff 𝒪 (p l) m n ((PowerSeries.coeff m (Y.kernelSeries p)).coeff β) •
           Y.normalizedKernelTaylorCoeff (p l) n := by
     intro m β
     have := eq_constant_add_principal_parts (𝒪 := 𝒪) (univ.map p) m ((PowerSeries.coeff m (Y.kernelSeries p)).coeff β) ?_
     · rwa [sum_map] at this
-    obtain ⟨c, hc⟩ := hSpan (univ.map p) m _
-      (fun v hWitness => hoff m β v (fun j h => hWitness ⟨_, h.symm⟩) (fun i h => hWitness ⟨_, h.symm⟩)) (hq m β)
+    obtain ⟨c, hc⟩ := hCoeffSpec (univ.map p) m _
+      (fun v hNotRange => hoff m β v (fun j h => hNotRange ⟨_, h.symm⟩) (fun i h => hNotRange ⟨_, h.symm⟩)) (hq m β)
       (fun i hi => hoff m β _ (fun j h => by simpa using 𝒪.pt.injective h)
         (fun i' h => hi (by rw [Sum.inr.inj (𝒪.pt.injective h)]; exact mem_map_of_mem _ (mem_univ _))))
       (fun i hi => by obtain ⟨i', -, rfl⟩ := mem_map.mp hi; exact (hS i' m β).mem5)
@@ -271,7 +266,7 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
     rw [hγ, principalPartCoeff, if_neg (by omega)]
     simp
   · simp only [hκ, hγ]
-    exact hExp m β
+    exact hCoeffEq m β
   · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
     have h0 : PowerSeries.coeff 0 (Y.kernelSeries p) = 1 := by simp [IndependentDifferentialExtension.kernelSeries, frobeniusRootMatrix]
     have hc : constantRemainder 𝒪 (univ.map p) 0 1 = 1 := by
@@ -307,12 +302,12 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
     intro m hm
     rw [map_sub, sub_eq_zero]
     ext β
-    have hUnitBound : ((PowerSeries.coeff m) (if j = 0 then κ else 0)).coeff β =
+    have hIteCoeff : ((PowerSeries.coeff m) (if j = 0 then κ else 0)).coeff β =
         if j = 0 then constantRemainder 𝒪 (univ.map p) m ((PowerSeries.coeff m (Y.kernelSeries p)).coeff β) else 0 := by
       split_ifs
       · exact hκ m β
       · simp
-    rw [map_add, MvPolynomial.coeff_add, hUnitBound, map_sum, MvPolynomial.coeff_sum, map_sum, MvPolynomial.coeff_sum]
+    rw [map_add, MvPolynomial.coeff_add, hIteCoeff, map_sum, MvPolynomial.coeff_sum, map_sum, MvPolynomial.coeff_sum]
     simp only [map_sum, MvPolynomial.coeff_sum, PowerSeries.coeff_mul_C, coeff_mul_C2, hγ, coeff_mul_exp_monomial, hχ]
     set f := (PowerSeries.coeff m (Y.kernelSeries p)).coeff β with hF4
     set c := constantRemainder 𝒪 (univ.map p) m f with hcEq
@@ -329,16 +324,15 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
       ext e; simp only [mem_filter, mem_range]; omega]
     have hg := (has_local_expansion_algebra_map (𝒪 := 𝒪) (q := .inr (p i)) c).add (has_local_expansion_sum univ
       (fun l => ∑ k ∈ range m, principalPartCoeff 𝒪 (p l) m k f • Y.regularKernelPart (p l) k (p i)) _
-      fun l _ => has_local_expansion_sum _ _ _ fun k _ => (has_local_expansion_of_mem (hrp _ _ _)).smul
-          (principalPartCoeff 𝒪 (p l) m k f))
+      fun l _ => has_local_expansion_sum _ _ _ fun k _ => (has_local_expansion_of_mem (hrp _ _ _)).smul (principalPartCoeff 𝒪 (p l) m k f))
     have hgf : algebraMap P.L Y.E c + ∑ l, ∑ k ∈ range m, principalPartCoeff 𝒪 (p l) m k f •
         Y.regularKernelPart (p l) k (p i) = f - ∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f • z⁻¹ ^ (k + 1) := by
-      have hf := hExp m β
+      have hf := hCoeffEq m β
       rw [← hF4] at hf
       simp only [IndependentDifferentialExtension.regularKernelPart, smul_sub, sum_sub_distrib, smul_ite, smul_zero, p.injective.eq_iff]
       simp only [Finset.sum_ite_irrel, sum_const_zero, Finset.sum_ite_eq', mem_univ, ite_true, ← hzDef]
       linear_combination -hf
-    have hGoodAll : HasLocalExpansion 𝒪 (.inr (p i)) (z ^ m * (f - ∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f • z⁻¹ ^ (k + 1)))
+    have hOrdBound : HasLocalExpansion 𝒪 (.inr (p i)) (z ^ m * (f - ∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f • z⁻¹ ^ (k + 1)))
         ((∑ a ∈ range (m + 1), ((a.factorial : P.L)⁻¹) • (PowerSeries.X ^ (m - a) *
           localExpansion 𝒪 (.inr (p i)) ((MvPolynomial.X i ^ a * PowerSeries.coeff (m - a) (Ξ i)).coeff β))) -
           ∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f • PowerSeries.X ^ (m - 1 - k)) := by
@@ -352,14 +346,14 @@ theorem principal_part_decomposition_reduction : ExpansionFromLocalSeries := by
           show m - (k + 1) = m - 1 - k by omega]
       rw [e]
       exact (hS i m β).sub2 (has_local_expansion_sum _ _ _ fun k _ => (has_local_expansion_parameter.pow _).smul _)
-    rw [← hgf] at hGoodAll
-    have key := congrArg (PowerSeries.coeff (j + m)) (((has_local_expansion_parameter.pow m).mul hg).unique2 hGoodAll)
-    have hZero : PowerSeries.coeff (j + m) (∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f •
+    rw [← hgf] at hOrdBound
+    have key := congrArg (PowerSeries.coeff (j + m)) (((has_local_expansion_parameter.pow m).mul hg).unique2 hOrdBound)
+    have hCoeffSum : PowerSeries.coeff (j + m) (∑ k ∈ range m, principalPartCoeff 𝒪 (p i) m k f •
         (PowerSeries.X : PowerSeries P.L) ^ (m - 1 - k)) = 0 := by
       rw [map_sum]
       exact sum_eq_zero fun k hk => by
         rw [PowerSeries.coeff_smul, PowerSeries.coeff_X_pow, if_neg (by have := mem_range.mp hk; omega), smul_zero]
-    rw [PowerSeries.coeff_X_pow_mul, map_sub, hZero, sub_zero, coeff_factorial_weighted_shift_sum, map_add, PowerSeries.coeff_C] at key
+    rw [PowerSeries.coeff_X_pow_mul, map_sub, hCoeffSum, sub_zero, coeff_factorial_weighted_shift_sum, map_add, PowerSeries.coeff_C] at key
     simp only [map_sum, PowerSeries.coeff_smul, localExpansion, PowerSeries.coeff_mk, smul_eq_mul] at key
     rw [key]
     refine sum_congr rfl fun a ha => ?_

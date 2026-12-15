@@ -30,8 +30,7 @@ def nz (c : SearchProcedure2) : SearchProcedure2 := ((doubleVariableIndices c).m
 
 def productCode (l : List SearchProcedure2) : SearchProcedure2 := l.foldr SearchProcedure2.mul [(false, [])]
 
-theorem val_liftIndex {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (doubleVariableIndices c).val v =
-    c.val fun j => v (2 * j) := by
+theorem val_liftIndex {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (doubleVariableIndices c).val v = c.val fun j => v (2 * j) := by
   simp [doubleVariableIndices, SearchProcedure2.val, List.map_map, Function.comp_def]
 
 theorem val_nz {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (nz c).val v = v 1 * (doubleVariableIndices c).val v - 1 := by
@@ -77,14 +76,14 @@ open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable OpenComplementProof
 open scoped Classical
 
 theorem open_complement_criterion : OpenComplementStatement := by
-  intro jump_iterate_property hTLeL hCompact2 E x hx
+  intro hDiagram hPlaces hCompat E x hx
   obtain ⟨N, hN⟩ : ∃ N, ¬∃ x', ∀ i ≤ N, HasAuxiliarySolution (diagramCodes E x i) x' := by
     by_contra hc
-    obtain ⟨x', hx'⟩ := hCompact2 (diagramCodes E x) fun N => by
+    obtain ⟨x', hx'⟩ := hCompat (diagramCodes E x) fun N => by
       by_contra h
       exact hc ⟨N, h⟩
-    refine hx (hTLeL.shadow E x' x (fun p => ?_) (hx' 0))
-    obtain ⟨r, hr, -⟩ := (jump_iterate_property.code [] []).2.2.2.2.2.2 p
+    refine hx (hPlaces.shadow E x' x (fun p => ?_) (hx' 0))
+    obtain ⟨r, hr, -⟩ := (hDiagram.code [] []).2.2.2.2.2.2 p
     have key := hx' (encode r + 1)
     simp only [diagramCodes, encodek] at key
     rw [← hr, ← val_eq_aeval, ← val_eq_aeval]
@@ -95,7 +94,7 @@ theorem open_complement_criterion : OpenComplementStatement := by
   refine ⟨L.filter fun c => c.val x = 0, productCode (L.filter fun c => c.val x ≠ 0), ?_, ?_, ?_⟩
   · intro c hc
     simpa using (List.mem_filter.mp hc).2
-  · rw [val_productCode jump_iterate_property.code]
+  · rw [val_productCode hDiagram.code]
     refine List.prod_ne_zero fun h0 => ?_
     obtain ⟨c, hc, e⟩ := List.mem_map.mp h0
     exact (by simpa using (List.mem_filter.mp hc).2 : c.val x ≠ 0) e
@@ -105,15 +104,15 @@ theorem open_complement_criterion : OpenComplementStatement := by
     | zero => exact hE
     | succ n =>
       simp only [diagramCodes]
-      cases hDecomp : (decode n : Option SearchProcedure2) with
+      cases hDecode3 : (decode n : Option SearchProcedure2) with
       | none => exact ⟨0, by simp⟩
       | some c =>
-        have hcLarge : c ∈ L := List.mem_filterMap.mpr ⟨n, List.mem_range.mpr (by omega), hDecomp⟩
+        have hcMem : c ∈ L := List.mem_filterMap.mpr ⟨n, List.mem_range.mpr (by omega), hDecode3⟩
         simp only
         split_ifs with h0
-        · exact (satisfies_liftIndex_iff c x').mpr (hA c (List.mem_filter.mpr ⟨hcLarge, by simpa using h0⟩))
+        · exact (satisfies_liftIndex_iff c x').mpr (hA c (List.mem_filter.mpr ⟨hcMem, by simpa using h0⟩))
         · refine (satisfies_nz_iff c x').mpr fun h1 => hd ?_
-          rw [val_productCode jump_iterate_property.code]
-          exact List.prod_eq_zero (List.mem_map.mpr ⟨c, List.mem_filter.mpr ⟨hcLarge, by simpa using h0⟩, h1⟩)
+          rw [val_productCode hDiagram.code]
+          exact List.prod_eq_zero (List.mem_map.mpr ⟨c, List.mem_filter.mpr ⟨hcMem, by simpa using h0⟩, h1⟩)
 
 end ArithmeticCore.Vojta

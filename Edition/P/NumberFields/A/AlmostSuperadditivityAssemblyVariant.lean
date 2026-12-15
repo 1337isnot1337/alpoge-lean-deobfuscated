@@ -45,7 +45,7 @@ structure SlopeInputs : Prop where
   geometryStep : RepresentationDistanceReduction
   genericFiberReduction : BoundedIntegerReduction
   intermediateOrder : RowShearReduction
-  hBaseTransfer : ModularInputReduction
+  slope_transfer_bound : ModularInputReduction
   midpoint : CenteredDistanceComparisonReduction
   slopeEstimate2 : DirectSumRepresentationReduction
   baseInput12 : ConeHalvingDistanceBound
@@ -53,7 +53,7 @@ structure SlopeInputs : Prop where
   intervalModel2 : ModelExistenceFromWittCounts
 
 theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A) (extend : jetExtensionStatement) (additionLawsExistIff : allDataBoxEstimates) (baseInput11 : WittHomCountBounds)
-    (constant_taylor_jet_closure : ConstantTaylorJetClosure) (hHouseAux : DifferentPowerGivesConstantJet) (divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence) (reduced_basis_exists : LatticeBasisAndCoordinateBounds)
+    (constant_taylor_jet_closure : ConstantTaylorJetClosure) (hHouseAux : DifferentPowerGivesConstantJet) (divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence) (hFrameInput8 : LatticeBasisAndCoordinateBounds)
     (hWeighted9 : weightedPresentationStatement) (level : frobeniusDataWithWittEstimates) (bounded_slope_input : SlopeInputs)
     (st : AuxiliaryParameterEstimates) : MainStatement4 := by
   have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux baseInput11
@@ -68,7 +68,7 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have geometryStep : RepresentationDistanceTransfer := bounded_slope_input.geometryStep inputAux transfer modelPointGeometry frameApproximation2
   have genericFiberReduction : GenericFiberReductionEstimate := bounded_slope_input.genericFiberReduction inputAux baseBound10
   have intermediateOrder : RowShearEstimates := bounded_slope_input.intermediateOrder inputAux modelPointGeometry genericFiberReduction
-  have hBaseTransfer : NearFixedApproxLawsHold := bounded_slope_input.hBaseTransfer inputAux transfer modelPointGeometry
+  have slope_transfer_bound : NearFixedApproxLawsHold := bounded_slope_input.slope_transfer_bound inputAux transfer modelPointGeometry
   have hTransfer : IteratedLiftingWithRetainedIndices :=
     st.comparisonProperty2 transfer (st.transferProperty inputAux transfer st.relabel_preserves_independence (st.compatibility4 st.relabel_preserves_independence))
   have midpoint : BusemannDistance := bounded_slope_input.midpoint
@@ -81,8 +81,8 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have transferStep3 : ScaleAssembly := st.transferStep3 inputAux transfer slopeBase slopeEstimate2 finish
   have intermediate : AdjacentLevelShearLift := st.intermediate inputAux baseBound10 modelPointGeometry frameApproximation2 slopeBase genericFiberReduction baseInput12 finish
   have finalStep2 : LiftDistance := st.finalStep2 inputAux modelSetup modelPointGeometry frameApproximation2 slopeBase geometryStep finish
-  have hStepFinish : LiftOfScaledSumLift := st.hStepFinish inputAux frameApproximation2 slopeBase slopeAux finish
-  have omega_exists : monomialBasisExists := st.omega_exists constant_taylor_jet_closure hHouseAux divisible_trace_dual_frame_exists reduced_basis_exists
+  have slope_finish_step : LiftOfScaledSumLift := st.slope_finish_step inputAux frameApproximation2 slopeBase slopeAux finish
+  have spanning_basis_exists : monomialBasisExists := st.spanning_basis_exists constant_taylor_jet_closure hHouseAux divisible_trace_dual_frame_exists hFrameInput8
   have stepLimit : LevelWeightNormAndMassLaws := st.stepLimit
   have exponentStep : OrderRespectingMatrixInvariance := st.exponentStep stepLimit
   have swapAt : UnitScaleAndSwapInvariance := st.swapAt modelPointGeometry stepLimit
@@ -97,15 +97,15 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
     stepLimit swapAt exponentOrderStep transferBound2 stepPrelim
   have orderStep : BasicOrderLiftProperties := st.orderStep inputAux frameApproximation2 slopeBase finish slopeChain transferStep3 stepLimit exponentStep
   have chainStep3 : DecrementOrderLift := st.chainStep3 baseBound10 slopeChain finalStep2 stepLimit stepAux slopePrelim orderStep
-  have finishStep : SingleCoordHalvingStep := st.finishStep slopeChain transferStep3 intermediate finalStep2 hStepFinish
+  have finishStep : SingleCoordHalvingStep := st.finishStep slopeChain transferStep3 intermediate finalStep2 slope_finish_step
   have pairedProcess : IteratedSingleCoordLift := st.pairedProcess slopeChain finishStep
   have pairStep2 : SubsetMonomialOrderLift := st.pairStep2 slopeChain stepLimit stepAux slopeTransferStep orderStep
-  have hOrderConclusion : FlagPrimeSelection := st.hOrderConclusion pairStep2 chainStep3 orderStep
-  have hFinalOrder : PrimeSelectionAlongChain := st.hFinalOrder constant_taylor_jet_closure baseBound10 stepLimit stepAux slopePrelim chainStep3 hOrderConclusion
+  have shift_order_step : FlagPrimeSelection := st.shift_order_step pairStep2 chainStep3 orderStep
+  have bounded_coeff_row_lift : PrimeSelectionAlongChain := st.bounded_coeff_row_lift constant_taylor_jet_closure baseBound10 stepLimit stepAux slopePrelim chainStep3 shift_order_step
     (st.baseProperty chainStep3 orderStep)
     orderStep
   have bounded_filtration_laws : UniversalFiltrationBounds := st.bounded_filtration_laws transfer
-  have valueRep : UniversalLocalFactorNetworkLaws := st.valueRep inputAux transfer modelPointGeometry frameApproximation2 hBaseTransfer bounded_filtration_laws
+  have valueRep : UniversalLocalFactorNetworkLaws := st.valueRep inputAux transfer modelPointGeometry frameApproximation2 slope_transfer_bound bounded_filtration_laws
   have representationInput : ShearFrameLaws := st.representationInput
   have pairedRep : LocalFactorNetworkZeroExtension := st.pairedRep inputAux modelPointGeometry valueRep representationInput
   have contractionLaws : pairedWeightShearInvariance := st.contractionLaws valueRep representationInput
@@ -115,8 +115,8 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have expansionInput2 : hasBoundedWittRepresentatives := st.expansionInput2 inputAux modelPointGeometry frameApproximation2 geometryStep representationInput
   have slopeStep : GenericFiberShearLocalFactorNetwork := st.slopeStep inputAux baseBound10 frameApproximation2 intermediateOrder
   have integralRep2 : IntegralRepresentation := st.integralRep2 inputAux baseBound10 valueRep representationInput slopeControlStep orderBound3 slopeStep
-  have slope_transfer : DisjointScaleTransfer := st.slope_transfer inputAux transfer modelPointGeometry frameApproximation2 bounded_filtration_laws
-  have replicate2 : DisjointCopySystem := st.replicate2 bounded_filtration_laws valueRep slopeControlStep orderBound3 slope_transfer
+  have filtration_slope_step : DisjointScaleTransfer := st.filtration_slope_step inputAux transfer modelPointGeometry frameApproximation2 bounded_filtration_laws
+  have replicate2 : DisjointCopySystem := st.replicate2 bounded_filtration_laws valueRep slopeControlStep orderBound3 filtration_slope_step
   have upperBound : upperLengthBound := st.upperBound
   have initialData10 : localLiouvilleInequality := st.initialData10
   have chainIndexLaws : layeredChainIndexLaws := st.chainIndexLaws
@@ -137,17 +137,17 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have shearDisplacement : towerPointShearDisplacementBound := st.shearDisplacement chainIndexLaws valueRep representationInput slopeControlStep orderBound3
   have independence2 : exponentBoundsAndShearRenamings := st.independence2 chainIndexLaws projection3 slopeControlStep
   have stabilizerLaws2 : reductionStabilizerLaws := st.stabilizerLaws2 modelPointGeometry representationInput
-  have degreeLower : weightedDegreeLowerBound := st.degreeLower hBaseTransfer chainIndexLaws layeredWeight bounded_filtration_laws valueRep slopeControlStep orderBound3
-  have uniformInput : existsStepWithValueLowerBound := st.uniformInput hBaseTransfer bounded_filtration_laws valueRep
+  have degreeLower : weightedDegreeLowerBound := st.degreeLower slope_transfer_bound chainIndexLaws layeredWeight bounded_filtration_laws valueRep slopeControlStep orderBound3
+  have uniformInput : existsStepWithValueLowerBound := st.uniformInput slope_transfer_bound bounded_filtration_laws valueRep
   have frameExistence3 : frameEvaluationExistence := st.frameExistence3 chainIndexLaws layeredWeight expansionInput2 valueRep slopeControlStep orderBound3 bounded_filtration_laws uniformInput
   have scaledReduction2 : scaledStepReductionEstimate := st.scaledReduction2 inputAux modelPointGeometry frameApproximation2 bounded_filtration_laws
   have jointInput : reductionApproximationLatticeLaws := st.jointInput inputAux
   have localLattice2 : LocalApproximationLatticeLaws := st.localLattice2 inputAux chainIndexLaws slopeControlStep jointInput
   have frameEvaluation : frameEvaluationReductionEstimates := st.frameEvaluation valueRep representationInput contractionLaws scaledReduction2 jointInput
   have renamingControl : RenamingControl := st.renamingControl inputAux stabilizerLaws2 localLattice2 frameEvaluation
-  have towerBound8 : expressionValueGramUpperBound := st.towerBound8 hBaseTransfer bounded_filtration_laws valueRep renamingControl upperBound
+  have towerBound8 : expressionValueGramUpperBound := st.towerBound8 slope_transfer_bound bounded_filtration_laws valueRep renamingControl upperBound
   have corner : RectangleThreshold := st.corner modelSetup chainIndexLaws valueRep representationInput slopeControlStep orderBound3
-  have pairComparison : BoundedExpressionReduction := st.pairComparison hBaseTransfer bounded_filtration_laws representationInput renamingControl
+  have pairComparison : BoundedExpressionReduction := st.pairComparison slope_transfer_bound bounded_filtration_laws representationInput renamingControl
   have stageLowerBound : stageValueLowerBound := st.stageLowerBound representationInput localLattice2 frameEvaluation
   have congruence : UniformityBounds := st.congruence baseBound10 bounded_filtration_laws valueRep representationInput contractionLaws slopeStep degreeLower
     scaledReduction2 localLattice2 frameEvaluation
@@ -168,8 +168,8 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   have presentation2 : ContextValuationBound := st.presentation2 frameReduction2
   have auxSizes : GridPointsBase := st.auxSizes baseInput11 chartSize frameReduction2
   have liftCondition : AdmissibleScaleOfFrame := st.liftCondition frameReduction2 presentation2 auxSizes pairedProcess
-  have hPullbackInput : FrameValueContextBounds := st.hPullbackInput baseBound10 frameReduction2
-  have hStepConclusion3 : FrameContextLaws := st.hStepConclusion3 inputAux baseBound10 frameApproximation2 hFinalOrder frameReduction2 presentation2 liftCondition
+  have house_norm_step : FrameValueContextBounds := st.house_norm_step baseBound10 frameReduction2
+  have frame_representation_conditions : FrameContextLaws := st.frame_representation_conditions inputAux baseBound10 frameApproximation2 bounded_coeff_row_lift frameReduction2 presentation2 liftCondition
   intro F _ _ T s m J hyp one hPar
   obtain ⟨A₀, frob⟩ := arith
   obtain ⟨d₀⟩ := degreeTheory_nonempty A₀
@@ -177,7 +177,7 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   obtain ⟨nm, n0, -, -⟩ := E.InfiniteDepthScaling.stageHypotheses_bounds hyp
   obtain ⟨tol, V, U, p, j₀, t, par⟩ := chartBounds F T.n m J n0 nm hPar
   obtain ⟨G⟩ := hWeighted9 F T.n (U ^ 13) n0
-  obtain ⟨Ω⟩ := omega_exists F T.n n0
+  obtain ⟨Ω⟩ := spanning_basis_exists F T.n n0
   obtain ⟨s₁, s₂⟩ := chartSize F _ _ _ _ _ _ _ _ G par
   obtain ⟨S₀, num, hS0Spec, sizes, -, ξ, cont⟩ := level d₀ T.n J t _ n0 par.level.1 par.level.2.1 par.level.2.2
     (fun z hz => ⟨(s₁ z hz).1, (s₁ z hz).2.1⟩) s₂
@@ -185,6 +185,6 @@ theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
   obtain ⟨S, hSSpec⟩ := intervalModel2 (A := A) S₀ ξ (additionLawsExistIff A) (S₀.kappa_nonneg3.trans num.ackermannBound2.2.1) cont
   have pre : FrameReduction (A := A) S₀ S _ _ (100 * m ^ 3) V U p j₀ J t G Ω := ⟨par, num, hS0Spec, hSSpec, sizes, hBExt⟩
   exact finalConclusion (A := A) T (frameValueContext S (100 * m ^ 3) V U j₀ J t Ω) s m _
-    ⟨hPullbackInput pre, (hStepConclusion3 pre).1, (hStepConclusion3 pre).2⟩ hyp one rfl tol
+    ⟨house_norm_step pre, (frame_representation_conditions pre).1, (frame_representation_conditions pre).2⟩ hyp one rfl tol
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

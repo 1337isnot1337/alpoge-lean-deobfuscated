@@ -19,18 +19,18 @@ theorem one_le_naturalRadical (m : ℕ) : (1 : ℝ) ≤ (StatementData.abcRadica
   exact_mod_cast h
 
 theorem exp_neg_mul_rpow_le_of_log_bound {E c H R : ℝ} (hE : 0 ≤ E) (hc : 0 ≤ c) (hH : 0 < H) (hR : 1 ≤ R)
-    (hSAux : c ≤ Real.log H → E * Real.log H ≤ Real.log R) :
+    (hImp5 : c ≤ Real.log H → E * Real.log H ≤ Real.log R) :
     Real.exp (-(E * c)) * H ^ E ≤ R := by
   rw [Real.rpow_def_of_pos hH, ← Real.exp_add]
-  by_cases hcHAux : c ≤ Real.log H
+  by_cases hcLe10 : c ≤ Real.log H
   · calc Real.exp (-(E * c) + Real.log H * E) ≤ Real.exp (Real.log R) := by
           apply Real.exp_le_exp.mpr
-          have := hSAux hcHAux
+          have := hImp5 hcLe10
           nlinarith [mul_nonneg hE hc]
       _ = R := Real.exp_log (by linarith)
   · calc Real.exp (-(E * c) + Real.log H * E) ≤ Real.exp 0 := by
           apply Real.exp_le_exp.mpr
-          nlinarith [mul_le_mul_of_nonneg_left (le_of_lt (not_le.mp hcHAux)) hE]
+          nlinarith [mul_le_mul_of_nonneg_left (le_of_lt (not_le.mp hcLe10)) hE]
       _ = 1 := Real.exp_zero
       _ ≤ R := hR
 
@@ -38,8 +38,8 @@ end LogToMultiplicativeRadicalBound
 
 open LogToMultiplicativeRadicalBound in
 theorem exp_radical_bound_of_log_bound : LogToMultiplicativeRadicalBound := by
-  intro n δ A hn hδ hA hSAux g hdeg hsep B hB a b hab hNonzero
-  have hb : b ≠ 0 := left_ne_zero_of_mul hNonzero
+  intro n δ A hn hδ hA hImp5 g hgDeg hsep B hB a b hab hPairNeZero
+  have hb : b ≠ 0 := left_ne_zero_of_mul hPairNeZero
   have hb1 : (1 : ℝ) ≤ |(b : ℝ)| := by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs hb
@@ -49,7 +49,7 @@ theorem exp_radical_bound_of_log_bound : LogToMultiplicativeRadicalBound := by
   have hE : 0 ≤ (n : ℝ) - 1 - δ := by linarith
   have hc : 0 ≤ A * (1 + B) := mul_nonneg hA (by linarith)
   have key := exp_neg_mul_rpow_le_of_log_bound hE hc hH (one_le_naturalRadical _)
-    (hSAux g hdeg hsep B hB a b hab hNonzero)
+    (hImp5 g hgDeg hsep B hB a b hab hPairNeZero)
   simpa only [mul_assoc] using key
 
 end ArithmeticCore.PolynomialValues2

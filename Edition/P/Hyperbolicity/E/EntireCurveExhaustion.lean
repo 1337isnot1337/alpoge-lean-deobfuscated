@@ -16,15 +16,15 @@ namespace ArithmeticCore.Hyperbolic2.EntireCurveExhaustion
 private lemma exists_entire_approx_on_ball {φ : ℂ → ℂ} {m : ℕ} (hφ : DifferentiableOn ℂ φ (ball 0 (m + 1))) :
     ∃ E : ℂ → ℂ, Differentiable ℂ E ∧ ∀ z ∈ ball (0 : ℂ) (m + 1 / 2), ‖φ z - E z‖ ≤ (1 / 2) ^ m := by
   set R : ℝ≥0 := (m : ℝ≥0) + 3 / 4 with hRDef
-  have hRStep : (R : ℝ) = m + 3 / 4 := by rw [hRDef]; push_cast; ring
+  have hREq : (R : ℝ) = m + 3 / 4 := by rw [hRDef]; push_cast; ring
   have hR : (0 : ℝ≥0) < R := by rw [hRDef]; positivity
   have hd : DifferentiableOn ℂ φ (closedBall 0 R) :=
-    hφ.mono (closedBall_subset_ball (by rw [hRStep]; linarith))
+    hφ.mono (closedBall_subset_ball (by rw [hREq]; linarith))
   have hp := hd.hasFPowerSeriesOnBall hR
   set r' : ℝ≥0 := (m : ℝ≥0) + 1 / 2 with hrDef3
-  have hrPrime : (r' : ℝ) = m + 1 / 2 := by rw [hrDef3]; push_cast; ring
+  have hrEq : (r' : ℝ) = m + 1 / 2 := by rw [hrDef3]; push_cast; ring
   have hlt : (r' : ℝ≥0∞) < R := by
-    rw [ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, hRStep, hrPrime]; linarith
+    rw [ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, hREq, hrEq]; linarith
   have hu := hp.tendstoUniformlyOn hlt
   have hε : (0 : ℝ) < (1 / 2) ^ m := by positivity
   obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.mp hu _ hε).exists
@@ -41,7 +41,7 @@ private lemma exists_entire_approx_on_ball {φ : ℂ → ℂ} {m : ℕ} (hφ : D
     rw [this]
     fun_prop
   · intro z hz
-    have hz' : z ∈ ball (0 : ℂ) r' := by rw [hrPrime]; exact hz
+    have hz' : z ∈ ball (0 : ℂ) r' := by rw [hrEq]; exact hz
     have := hn z hz'
     rw [zero_add, dist_eq_norm] at this
     exact this.le
@@ -89,11 +89,11 @@ theorem exists_entire_curve_in_cone {N : ℕ} {S : Set (ComplexVec N)} (hS : ∀
     rw [hΦ]
     refine DifferentiableOn.add (DifferentiableOn.neg ?_) (hTDiff K)
     exact (Differentiable.fun_sum fun j _ => hE j).differentiableOn
-  have hDiff11 : ∀ K : ℕ, DifferentiableOn ℂ (F K) (ball 0 (K + 1 / 2)) := by
+  have hDiff : ∀ K : ℕ, DifferentiableOn ℂ (F K) (ball 0 (K + 1 / 2)) := by
     intro K
     rw [hF]
     exact ((hPhiDiff K).cexp).smul ((hL K).mono (ball_subset_ball (by linarith)))
-  have hStep17 : ∀ K : ℕ, ∀ z ∈ ball (0 : ℂ) (K + 1 / 2), F (K + 1) z = F K z := by
+  have hCompat : ∀ K : ℕ, ∀ z ∈ ball (0 : ℂ) (K + 1 / 2), F (K + 1) z = F K z := by
     intro K z hz
     have hz' : z ∈ ball (0 : ℂ) (K + 1) := ball_subset_ball (by linarith) hz
     rw [hF, hΦ]
@@ -107,7 +107,7 @@ theorem exists_entire_curve_in_cone {N : ℕ} {S : Set (ComplexVec N)} (hS : ∀
     | zero => intro z _; rfl
     | succ d ih =>
       intro z hz
-      rw [← add_assoc, hStep17 (K + d) z (ball_subset_ball (by push_cast; linarith
+      rw [← add_assoc, hCompat (K + d) z (ball_subset_ball (by push_cast; linarith
         [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]) hz), ih z hz]
   have hceil : ∀ z : ℂ, z ∈ ball (0 : ℂ) ((⌈‖z‖⌉₊ : ℕ) + 1 / 2) := by
     intro z
@@ -126,7 +126,7 @@ theorem exists_entire_curve_in_cone {N : ℕ} {S : Set (ComplexVec N)} (hS : ∀
     filter_upwards [isOpen_ball.mem_nhds hz] with w hw using hfeq K w hw
   refine ⟨fun z => F ⌈‖z‖⌉₊ z, ?_, ?_, ?_⟩
   · intro z
-    exact ((hDiff11 _).differentiableAt (isOpen_ball.mem_nhds (hceil z))).congr_of_eventuallyEq
+    exact ((hDiff _).differentiableAt (isOpen_ball.mem_nhds (hceil z))).congr_of_eventuallyEq
       (hloc _ z (hceil z))
   · intro z
     have hz := hceil z
@@ -135,15 +135,15 @@ theorem exists_entire_curve_in_cone {N : ℕ} {S : Set (ComplexVec N)} (hS : ∀
     exact hS _ (hBallMem5 _ z (ball_subset_ball (by linarith) hz)) _ (Complex.exp_ne_zero _)
   · have h0 : (0 : ℂ) ∈ ball (0 : ℂ) (((0 : ℕ) : ℝ) + 1 / 2) := by
       rw [mem_ball_zero_iff]; norm_num
-    have hPhi : HasDerivAt (Φ 0) (deriv (Φ 0) 0) 0 :=
+    have hDerivPhi : HasDerivAt (Φ 0) (deriv (Φ 0) 0) 0 :=
       ((hPhiDiff 0).differentiableAt (isOpen_ball.mem_nhds h0)).hasDerivAt
-    have hLBound : HasDerivAt (L 0) (deriv (L 0) 0) 0 :=
+    have hDerivL : HasDerivAt (L 0) (deriv (L 0) 0) 0 :=
       ((hL 0).differentiableAt (isOpen_ball.mem_nhds (by rw [mem_ball_zero_iff]; norm_num))).hasDerivAt
-    have hDerivative := hPhi.cexp.smul hLBound
+    have hExpDeriv := hDerivPhi.cexp.smul hDerivL
     refine ⟨exp (Φ 0 0), exp (Φ 0 0) * deriv (Φ 0) 0, Complex.exp_ne_zero _, ?_, ?_⟩
     · show F ⌈‖(0 : ℂ)‖⌉₊ 0 = _
       rw [hfeq 0 0 h0, hF]
     · rw [(hloc 0 0 h0).deriv_eq, hF]
-      exact hDerivative.deriv
+      exact hExpDeriv.deriv
 
 end ArithmeticCore.Hyperbolic2.EntireCurveExhaustion

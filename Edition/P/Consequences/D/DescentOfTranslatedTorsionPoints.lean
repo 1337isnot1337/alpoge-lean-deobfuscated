@@ -59,7 +59,7 @@ open TranslatedTorsionDescent in
 theorem translated_torsion_of_wp_torsion : TranslatedTorsionDescent := by
   intro hW p _ L _ j Λ A _ hL
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  obtain ⟨hdisc, -, ⟨u, v, hu, hWitness⟩, x, y, hxy, -⟩ := hL
+  obtain ⟨hdisc, -, ⟨u, v, hu, hUV⟩, x, y, hxy, -⟩ := hL
   let S : Set AlgebraicNumbers2 :=
     Set.range (fun q : (Fin 2 → ZMod 2) × (Fin 2 → ZMod p) => x q.1 q.2) ∪
       Set.range (fun q : (Fin 2 → ZMod 2) × (Fin 2 → ZMod p) => y q.1 q.2)
@@ -70,28 +70,28 @@ theorem translated_torsion_of_wp_torsion : TranslatedTorsionDescent := by
   let M : IntermediateField ℚ AlgebraicNumbers2 := L ⊔ IntermediateField.adjoin ℚ S
   have : FiniteDimensional ℚ M := IntermediateField.finiteDimensional_sup _ _
   have : NumberField M := ⟨⟩
-  have hLocAux : L ≤ M := le_sup_left
+  have hLM : L ≤ M := le_sup_left
   have hSM : ∀ z ∈ S, z ∈ M := fun z hz => le_sup_right (a := L) (IntermediateField.subset_adjoin ℚ S hz)
   let f : M →+* ℂ := (algebraicClosure ℚ ℂ).val.toRingHom.comp M.val.toRingHom
   have hf : ∀ z : M, f z = ((z : AlgebraicNumbers2) : ℂ) := fun _ => rfl
-  let c₄ : M := IntermediateField.inclusion hLocAux u / 108
-  let c₆ : M := IntermediateField.inclusion hLocAux v / 216
+  let c₄ : M := IntermediateField.inclusion hLM u / 108
+  let c₆ : M := IntermediateField.inclusion hLM v / 216
   have h₄ : f c₄ = Λ.g₂ / 108 := by
     simp only [c₄, map_div₀, map_ofNat]
     rw [hf]; exact congrArg (· / 108) hu
   have h₆ : f c₆ = Λ.g₃ / 216 := by
     simp only [c₆, map_div₀, map_ofNat]
-    rw [hf]; exact congrArg (· / 216) hWitness
-  refine ⟨M, inferInstance, c₄, c₆, hLocAux, h₄, h₆, fun h a hz => ?_⟩
+    rw [hf]; exact congrArg (· / 216) hUV
+  refine ⟨M, inferInstance, c₄, c₆, hLM, h₄, h₆, fun h a hz => ?_⟩
   let xM : M := ⟨x h a, hSM _ (Or.inl ⟨(h, a), rfl⟩)⟩
-  let chainModule : M := ⟨y h a, hSM _ (Or.inr ⟨(h, a), rfl⟩)⟩ / 2
+  let halfY : M := ⟨y h a, hSM _ (Or.inr ⟨(h, a), rfl⟩)⟩ / 2
   have hx : f xM = Λ.weierstrassP (halfPeriodAddTorsionLift Λ h a) := (hxy h a).1
-  have hy : f chainModule = Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a) / 2 := by
-    simp only [chainModule, map_div₀, map_ofNat]
+  have hy : f halfY = Λ.derivWeierstrassP (halfPeriodAddTorsionLift Λ h a) / 2 := by
+    simp only [halfY, map_div₀, map_ofNat]
     exact congrArg (· / 2) (hxy h a).2
-  have hDiscStep : Λ.g₂ ^ 3 - 27 * Λ.g₃ ^ 2 ≠ 0 := by rw [hdisc]; norm_num
-  obtain ⟨hP, hn⟩ := short_curve_torsion_descent f c₄ c₆ xM chainModule _ _ _ _ h₄ h₆ hx hy (2 * p)
-    (hW Λ _ (2 * p) hDiscStep hz (two_mul_p_smul_translate_mem_lattice Λ h a))
-  exact ⟨xM, chainModule, hP, hx, hy, hn⟩
+  have hDiscNeZero : Λ.g₂ ^ 3 - 27 * Λ.g₃ ^ 2 ≠ 0 := by rw [hdisc]; norm_num
+  obtain ⟨hP, hn⟩ := short_curve_torsion_descent f c₄ c₆ xM halfY _ _ _ _ h₄ h₆ hx hy (2 * p)
+    (hW Λ _ (2 * p) hDiscNeZero hz (two_mul_p_smul_translate_mem_lattice Λ h a))
+  exact ⟨xM, halfY, hP, hx, hy, hn⟩
 
 end ArithmeticResults.EllipticTorsionTheory.EllipticHeightBounds

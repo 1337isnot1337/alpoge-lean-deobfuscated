@@ -9,21 +9,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Witness Parameters for Effective Roth's Theorem
 
-Reading edition of project 11, `P.M10391` (lines 8–18, 64–66), `P.M74725` (lines 8–15),
-`P.M75506` (lines 122–138), and `P.M33124`.
+Reading edition of project 11, `P.M10391` (lines 8, 12, 64–66), `P.M74725` (lines 8–15),
+`P.M75506` (lines 122–125, 134–138), and `P.M33124`.
 
 Defines the explicit parameter schedule (`paramE`, `elimBound`, `paramK`, `paramH`,
 `witnessLevel`, `scaledCutoff`, `witnessCutoff`), the witness constraint predicates
-(`GoodWitnessParams`, `WitnessConstraints`), and proves `admissible_binary_parameters`
-showing that every `SimpleAdmissible n d κ` admits valid witness parameters satisfying the
-strict binary-growth inequality.
+(`GoodWitnessParams`, `WitnessConstraints`), and proves `admissible_binary_parameters`.
+For `2 ≤ n`, `3 ≤ d`, `SimpleAdmissible n d κ` and `1 / (t + 1) ≤ d - κ`,
+the chosen parameters satisfy the strict binary-growth inequality.
 -/
 
 noncomputable section
 
 namespace EffectiveRothReading
 
--- Project 11 · P.M10391 · lines 8, 12, 18
+-- Project 11 · P.M10391 · line 8
 /-- Auxiliary exponent parameter `e` in the binary-form construction. -/
 def paramE (n d t : ℕ) : ℕ := 32 * n * d ^ 2 * (t + 1)
 
@@ -152,7 +152,7 @@ private theorem binary_parameter_strict_ineq {n : ℕ} {d κ e ν η : ℝ}
       _ ≤ κ ^ (2 * n) * ((1 + lam) ^ n * e ^ (2 * n)) := mul_le_mul_of_nonneg_right hκn hB
   exact lt_of_mul_lt_mul_left hmul hκ2n.le
 
--- Project 11 · P.M33124 · lines 95–214 & P.M75506 · lines 134–138
+-- Project 11 · P.M33124 · lines 94–214 & P.M75506 · lines 134–138
 /-- Every `SimpleAdmissible n d κ` (with `2 ≤ n`, `3 ≤ d`, `1 / (t + 1) ≤ d - κ`) admits
 witness parameters `(K, h, e, t₀, ν, lam)` satisfying `GoodWitnessParams`,
 `WitnessConstraints`, and the strict binary-growth inequality. -/

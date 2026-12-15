@@ -25,11 +25,11 @@ theorem one_le_radius_of_qexp {c : ℕ → ℂ} {f : ℍ → ℂ}
   · simp
   lift r to NNReal using hr.ne_top
   have hq : ‖((r : ℝ) : ℂ)‖ < 1 := by simpa using hr
-  have hqPos2 : ((r : ℝ) : ℂ) ≠ 0 := by simpa using hr0
+  have hrNeZero : ((r : ℝ) : ℂ) ≠ 0 := by simpa using hr0
   let τ : ℍ := ⟨Function.Periodic.invQParam 1 (r : ℝ),
-    Function.Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hqPos2⟩
+    Function.Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hrNeZero⟩
   have hτ : Function.Periodic.qParam 1 (τ : ℂ) = ((r : ℝ) : ℂ) :=
-    Function.Periodic.qParam_right_inv one_ne_zero hqPos2
+    Function.Periodic.qParam_right_inv one_ne_zero hrNeZero
   have hs := (hf τ).summable.norm
   rw [hτ] at hs
   apply le_radius_of_summable
@@ -80,37 +80,37 @@ theorem integral_qexp_quotient_of_unit_const {b g : ℕ → ℤ} {f e : ℍ → 
   have hF := has_power_series_on_unit_ball_of_qexp hf
   have hG := has_power_series_on_unit_ball_of_qexp he
   have hF0 : AnalyticAt ℂ F 0 := hF.analyticAt
-  have hGNonneg : AnalyticAt ℂ G 0 := hG.analyticAt
-  have hGZero2 : G 0 = 1 := by
+  have hGAnalytic : AnalyticAt ℂ G 0 := hG.analyticAt
+  have hGZero : G 0 = 1 := by
     have h0 := iterated_deriv_div_factorial_eq_coeff he 0
     rw [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, div_one, hg0, Int.cast_one] at h0
     exact h0
-  have hGNe : G 0 ≠ 0 := by rw [hGZero2]; exact one_ne_zero
-  have hu0 : AnalyticAt ℂ (F / G) 0 := hF0.div hGNonneg hGNe
-  let badTail : PowerSeries ℤ := PowerSeries.mk b
-  let IsBoundedData : PowerSeries ℤ := PowerSeries.mk g
-  have hInvMul6 : IsBoundedData * IsBoundedData.invOfUnit 1 = 1 := PowerSeries.mul_invOfUnit _ _ (by simp [IsBoundedData, hg0])
+  have hGNeZero : G 0 ≠ 0 := by rw [hGZero]; exact one_ne_zero
+  have hu0 : AnalyticAt ℂ (F / G) 0 := hF0.div hGAnalytic hGNeZero
+  let seriesB : PowerSeries ℤ := PowerSeries.mk b
+  let seriesG : PowerSeries ℤ := PowerSeries.mk g
+  have hInvMul6 : seriesG * seriesG.invOfUnit 1 = 1 := PowerSeries.mul_invOfUnit _ _ (by simp [seriesG, hg0])
   let A := PowerSeries.mk fun n ↦ iteratedDeriv n (F / G) 0 / n.factorial
   have hmul : F / G * G =ᶠ[nhds 0] F := by
-    filter_upwards [hGNonneg.continuousAt.eventually_ne hGNe] with q hq
+    filter_upwards [hGAnalytic.continuousAt.eventually_ne hGNeZero] with q hq
     simp [div_mul_cancel₀ _ hq]
-  have hMapSpec : PowerSeries.map (Int.castRingHom ℂ) badTail =
+  have hMapB : PowerSeries.map (Int.castRingHom ℂ) seriesB =
       PowerSeries.mk fun n ↦ iteratedDeriv n (F / G * G) 0 / n.factorial := by
     ext n
-    simp only [badTail, PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
+    simp only [seriesB, PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
     rw [hmul.iteratedDeriv_eq n]
     exact (iterated_deriv_div_factorial_eq_coeff hf n).symm
-  have hMapG : PowerSeries.map (Int.castRingHom ℂ) IsBoundedData =
+  have hMapG : PowerSeries.map (Int.castRingHom ℂ) seriesG =
       PowerSeries.mk fun n ↦ iteratedDeriv n G 0 / n.factorial := by
     ext n
-    simp only [IsBoundedData, PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
+    simp only [seriesG, PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
     exact (iterated_deriv_div_factorial_eq_coeff he n).symm
-  have hBA : PowerSeries.map (Int.castRingHom ℂ) badTail =
-      A * PowerSeries.map (Int.castRingHom ℂ) IsBoundedData := by
-    rw [hMapSpec, hMapG, taylor_series_mul hu0 hGNonneg]
-  have hA : A = PowerSeries.map (Int.castRingHom ℂ) (badTail * IsBoundedData.invOfUnit 1) := by
+  have hBA : PowerSeries.map (Int.castRingHom ℂ) seriesB =
+      A * PowerSeries.map (Int.castRingHom ℂ) seriesG := by
+    rw [hMapB, hMapG, taylor_series_mul hu0 hGAnalytic]
+  have hA : A = PowerSeries.map (Int.castRingHom ℂ) (seriesB * seriesG.invOfUnit 1) := by
     rw [map_mul, hBA, mul_assoc, ← map_mul, hInvMul6, map_one, mul_one]
-  refine ⟨F / G, fun n ↦ PowerSeries.coeff n (badTail * IsBoundedData.invOfUnit 1), ?_, fun τ ↦ ?_, ?_⟩
+  refine ⟨F / G, fun n ↦ PowerSeries.coeff n (seriesB * seriesG.invOfUnit 1), ?_, fun τ ↦ ?_, ?_⟩
   · have hball : Metric.ball (0 : ℂ) 1 ⊆ Metric.eball 0 1 := by
       rw [← ENNReal.coe_one, Metric.eball_coe, NNReal.coe_one]
     exact (show AnalyticOnNhd ℂ F (Metric.ball 0 1) from
@@ -120,7 +120,7 @@ theorem integral_qexp_quotient_of_unit_const {b g : ℕ → ℤ} {f e : ℍ → 
   · simp [scalar_series_qparam_eq hf, scalar_series_qparam_eq he, F, G]
   · filter_upwards [hu0.hasFPowerSeriesAt.eventually_hasSum] with q hq
     have hc : ∀ n, iteratedDeriv n (F / G) 0 / n.factorial =
-        ((PowerSeries.coeff n (badTail * IsBoundedData.invOfUnit 1) : ℤ) : ℂ) := fun n ↦ by
+        ((PowerSeries.coeff n (seriesB * seriesG.invOfUnit 1) : ℤ) : ℂ) := fun n ↦ by
       have h := congr_arg (PowerSeries.coeff n) hA
       rw [PowerSeries.coeff_map] at h
       simpa [A] using h
@@ -180,42 +180,42 @@ end EisensteinQuotientCriterion
 
 open EisensteinQuotientCriterion in
 theorem eisenstein_quotient_of_stable_qexp : EisensteinQuotientCriterion := by
-  rintro ⟨κ, hκ, hExp⟩ hstab M hM
-  obtain ⟨b, hb⟩ := hExp M hM
-  set hBezout3 := restrictedEisensteinSeries M
-  have hBoundsFour : ∀ γ : SL(2, ℤ), ⇑ModularForm.E₄ ∣[(4 : ℤ)] γ = ModularForm.E₄ := fun γ ↦ by
+  rintro ⟨κ, hκ, hBound⟩ hstab M hM
+  obtain ⟨b, hb⟩ := hBound M hM
+  set auxForm := restrictedEisensteinSeries M
+  have hE4Invariant : ∀ γ : SL(2, ℤ), ⇑ModularForm.E₄ ∣[(4 : ℤ)] γ = ModularForm.E₄ := fun γ ↦ by
     rw [ModularForm.SL_slash]
     exact SlashInvariantForm.slash_action_eqn ModularForm.E₄ _ ⟨γ, rfl⟩
-  have hSmulCompat : ∀ (γ : SL(2, ℤ)) (τ : ℍ), κ * hBezout3 (γ • τ) / ModularForm.E₄ (γ • τ) =
-      κ * (hBezout3 ∣[(4 : ℤ)] γ) τ / ModularForm.E₄ τ := fun γ τ ↦ by
-    rw [quotient_smul_eq_slash_div (fun τ ↦ κ * hBezout3 τ) _ γ (hBoundsFour γ) τ]
+  have hQuotInvariant : ∀ (γ : SL(2, ℤ)) (τ : ℍ), κ * auxForm (γ • τ) / ModularForm.E₄ (γ • τ) =
+      κ * (auxForm ∣[(4 : ℤ)] γ) τ / ModularForm.E₄ τ := fun γ τ ↦ by
+    rw [quotient_smul_eq_slash_div (fun τ ↦ κ * auxForm τ) _ γ (hE4Invariant γ) τ]
     simp [ModularForm.SL_slash_apply, mul_assoc]
-  have hSmallBound3 : MDiff hBezout3 := by
+  have hMDiff : MDiff auxForm := by
     have h := (mdifferentiable_const (c := κ⁻¹)).mul (mdiff_of_qexp hb)
     convert h using 1
     funext τ
     simp [hκ]
-  refine ⟨fun τ ↦ κ * hBezout3 τ / ModularForm.E₄ τ,
+  refine ⟨fun τ ↦ κ * auxForm τ / ModularForm.E₄ τ,
     integral_qexp_quotient_of_unit_const (by simp) hb has_sum_eisenstein_four_int_coeff, fun γ hγ τ ↦ ?_, fun γ hγ hγ' ↦ ?_⟩
-  · have hγs : hBezout3 ∣[(4 : ℤ)] γ = hBezout3 := (hstab M hM γ).mpr (Or.inl hγ)
+  · have hγs : auxForm ∣[(4 : ℤ)] γ = auxForm := (hstab M hM γ).mpr (Or.inl hγ)
     beta_reduce
-    rw [hSmulCompat, hγs]
-  · have hNonzero : hBezout3 ∣[(4 : ℤ)] γ ≠ hBezout3 := fun h ↦ ((hstab M hM γ).mp h).elim hγ hγ'
+    rw [hQuotInvariant, hγs]
+  · have hNonzero : auxForm ∣[(4 : ℤ)] γ ≠ auxForm := fun h ↦ ((hstab M hM γ).mp h).elim hγ hγ'
     have h₁ := countable_zeros_of_mdiff_nonzero (ModularFormClass.holo ModularForm.E₄) (by
       by_contra! h
       exact EisensteinSeries.E_ne_zero (k := 4) (by norm_num) (by decide)
         (ModularForm.ext h))
-    have h₂ := countable_zeros_of_mdiff_nonzero (f := hBezout3 ∣[(4 : ℤ)] γ - hBezout3)
-      ((show MDiff (hBezout3 ∣[(4 : ℤ)] γ) by
-        rw [ModularForm.SL_slash]; exact hSmallBound3.slash _ _).sub hSmallBound3) (by
+    have h₂ := countable_zeros_of_mdiff_nonzero (f := auxForm ∣[(4 : ℤ)] γ - auxForm)
+      ((show MDiff (auxForm ∣[(4 : ℤ)] γ) by
+        rw [ModularForm.SL_slash]; exact hMDiff.slash _ _).sub hMDiff) (by
         by_contra! h
         exact hNonzero (funext fun τ ↦ sub_eq_zero.mp (h τ)))
     refine (h₁.union h₂).mono fun τ hτ ↦ ?_
     by_cases h0 : ModularForm.E₄ τ = 0
     · exact Or.inl h0
     · refine Or.inr (sub_eq_zero.mpr ?_)
-      have hτ' : κ * (hBezout3 ∣[(4 : ℤ)] γ) τ / ModularForm.E₄ τ = κ * hBezout3 τ / ModularForm.E₄ τ := by
-        simpa only [Set.mem_ofPred_eq, hSmulCompat] using hτ
+      have hτ' : κ * (auxForm ∣[(4 : ℤ)] γ) τ / ModularForm.E₄ τ = κ * auxForm τ / ModularForm.E₄ τ := by
+        simpa only [Set.mem_ofPred_eq, hQuotInvariant] using hτ
       exact mul_left_cancel₀ hκ ((div_left_inj' h0).mp hτ')
 
 end ArithmeticResults

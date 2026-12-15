@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ArithmeticResults.HomogeneousMap
 
-open MvPolynomial ProjectiveDynamics SquarefreeHomogeneousForm
+open MvPolynomial ProjectiveDynamics ComputableLemmas
 
 variable {F : Type} [Field F]
 
@@ -32,7 +32,7 @@ private theorem coeff_dehomogenize_eq_zero_or_coeff {n : ℕ} {P : MvPolynomial 
   by_cases h : ∃ m ∈ P.support, m 0 = k
   · obtain ⟨m, hm, rfl⟩ := h
     refine Or.inr ⟨m, ?_⟩
-    rw [Finset.sum_eq_single m (fun m' hm' hNonzero => ite_eq_right fun h0 => hNonzero ?_) (absurd hm),
+    rw [Finset.sum_eq_single m (fun m' hm' hNe => ite_eq_right fun h0 => hNe ?_) (absurd hm),
       ite_eq_left rfl]
     have h1 := hP (mem_support_iff.mp hm)
     have h2 := hP (mem_support_iff.mp hm')

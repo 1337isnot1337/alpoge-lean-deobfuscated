@@ -70,7 +70,7 @@ theorem alg_of_size_coordinates_jacobians (hG : Good G) (hS : Size2.BoxEstimates
   classical
   obtain ⟨hMr, hind, hx, hg⟩ := hP
   have hT : Function.Injective T := Function.Injective.of_comp hind.injective
-  have hMBound7 : P.n ≤ P.M + 1 := by simpa using Fintype.card_le_of_injective T hT
+  have hNLeM : P.n ≤ P.M + 1 := by simpa using Fintype.card_le_of_injective T hT
   have hr : 0 < P.r := by obtain ⟨j, -⟩ := P.proper; exact Fin.pos j
   have h0 : g ≤ G g := le_growth22 hG g
   have h1 : G g ≤ G^[2] g := le_growth22 hG _
@@ -81,12 +81,12 @@ theorem alg_of_size_coordinates_jacobians (hG : Good G) (hS : Size2.BoxEstimates
   have hn : P.n ≤ G g := by omega
   have hx1 : ∀ b, AlgOfSize2 (G g) (P.x ∘ T) (P.x b) := fun b => alg_of_size_mono2 (hx b) h0
   have hxi : ∀ b, AlgOfSize2 (G g) (P.x ∘ T) (P.x b)⁻¹ := fun b => alg_of_size_inv hS hind (hx b)
-  have hwAux7 : ∀ i b, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.x i / P.x b) := fun i b => by
+  have hRatioAlg : ∀ i b, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.x i / P.x b) := fun i b => by
     rw [div_eq_mul_inv]; exact alg_of_size_mul hS hind (hx1 i) (hxi b)
   have hu1 : ∀ l, AlgOfSize2 (G g) (P.x ∘ T) (u l) := fun l =>
     (hS.2.1 (coordinateParameterField P T hind) g (Fin (P.M + 1))).1 P.x (u l) hx (hu l)
   have hui : ∀ l, AlgOfSize2 (G^[2] g) (P.x ∘ T) (u l)⁻¹ := fun l => alg_of_size_inv hS hind (hu1 l)
-  have hFrameCond :
+  have hShiftFamily :
       ∀ j, (coordinateParameterField P T hind).StructuralData (G g) (fun i => P.shiftDerivation j ((coordinateParameterField P T hind).y i)) := by
     intro j
     refine ⟨?_, (Fintype.card_fin P.n).le.trans hn, fun l => ?_⟩
@@ -98,29 +98,29 @@ theorem alg_of_size_coordinates_jacobians (hG : Good G) (hS : Size2.BoxEstimates
     · simpa using alg_of_size_int_cast hS hind (hx 0) 1 (by simpa using Nat.one_le_two_pow)
     · simpa using alg_of_size_int_cast hS hind (hx 0) 0 (by simp)
   have hdu : ∀ j l, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j (u l)) := fun j l =>
-    hS.2.2.2.2.2.2.2.1 (coordinateParameterField P T hind) (G g) (P.shiftDerivation j) (u l) (hFrameCond j) (hu1 l)
-  have hEntryBound : ∀ (I : Fin P.n → Fin t) i j,
+    hS.2.2.2.2.2.2.2.1 (coordinateParameterField P T hind) (G g) (P.shiftDerivation j) (u l) (hShiftFamily j) (hu1 l)
+  have hDerivRatio : ∀ (I : Fin P.n → Fin t) i j,
       AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.shiftDerivation j ((u ∘ I) i) / (u ∘ I) i) := fun I i j => by
     rw [div_eq_mul_inv]; exact alg_of_size_mul hS hind (hdu j _) (hui _)
-  have hJac : ∀ I : Fin P.n → Fin t, AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 (u ∘ I)) :=
+  have hWronskAlg : ∀ I : Fin P.n → Fin t, AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 (u ∘ I)) :=
     fun I => (hS.2.1 (coordinateParameterField P T hind) (G^[3] g) (Fin P.n)).2 _
-      (by rw [Fintype.card_fin]; omega) (fun i j => hEntryBound I i j)
+      (by rw [Fintype.card_fin]; omega) (fun i j => hDerivRatio I i j)
   have hInvJacobianAlg : ∀ I : Fin P.n → Fin t, AlgOfSize2 (G^[5] g) (P.x ∘ T) (P.logJacobian2 (u ∘ I))⁻¹ :=
-    fun I => alg_of_size_inv hS hind (hJac I)
-  have hEvalEq6 : ∀ j b, AlgOfSize2 (G^[3] g) (P.x ∘ T) (aeval (fun i => P.x i / P.x b) (P.g j)) :=
+    fun I => alg_of_size_inv hS hind (hWronskAlg I)
+  have hEvalAlg : ∀ j b, AlgOfSize2 (G^[3] g) (P.x ∘ T) (aeval (fun i => P.x i / P.x b) (P.g j)) :=
     fun j b => (hS.2.1 (coordinateParameterField P T hind) (G^[2] g) (Fin (P.M + 1))).1 (fun i => P.x i / P.x b) _
-      (fun i => hwAux7 i b)
+      (fun i => hRatioAlg i b)
       ⟨P.g j, 1, bounded_mono155 (hg j) (by omega), bounded_one _, by simp,
         by rw [map_one]; exact one_mul _⟩
   have hInvEvalAlg : ∀ j b, AlgOfSize2 (G^[4] g) (P.x ∘ T) (aeval (fun i => P.x i / P.x b) (P.g j))⁻¹ :=
-    fun j b => alg_of_size_inv hS hind (hEvalEq6 j b)
+    fun j b => alg_of_size_inv hS hind (hEvalAlg j b)
   refine ⟨fun b => ⟨alg_of_size_mono2 (hx b) (by omega), alg_of_size_mono2 (hxi b) (by omega)⟩,
-    fun i b => alg_of_size_mono2 (hwAux7 i b) (by omega),
+    fun i b => alg_of_size_mono2 (hRatioAlg i b) (by omega),
     fun l => ⟨alg_of_size_mono2 (hu1 l) (by omega), alg_of_size_mono2 (hui l) (by omega)⟩,
-    fun I I' => ⟨alg_of_size_mono2 (hJac I) (by omega), alg_of_size_mono2 (hInvJacobianAlg I) (by omega), ?_⟩,
-    fun j b => ⟨alg_of_size_mono2 (hEvalEq6 j b) (by omega),
+    fun I I' => ⟨alg_of_size_mono2 (hWronskAlg I) (by omega), alg_of_size_mono2 (hInvJacobianAlg I) (by omega), ?_⟩,
+    fun j b => ⟨alg_of_size_mono2 (hEvalAlg j b) (by omega),
       alg_of_size_mono2 (hInvEvalAlg j b) (by omega)⟩⟩
   rw [div_eq_mul_inv]
-  exact alg_of_size_mul hS hind (alg_of_size_mono2 (hJac I') h4) (hInvJacobianAlg I)
+  exact alg_of_size_mul hS hind (alg_of_size_mono2 (hWronskAlg I') h4) (hInvJacobianAlg I)
 
 end ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer

@@ -10,7 +10,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Lifts3
   ArithmeticCore.V.FourPointHypotheses.SimpleRootToPowerBasisExpansion
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -110,12 +110,12 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   obtain ⟨a₀, hA2, b₀, e₀, hE⟩ := hC2
   by_cases hU : Nontrivial (UniversalRootRing 𝓜 c)
   swap
-  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hPoint4 => ?_⟩
+  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hFactorNetwork => ?_⟩
     rcases subsingleton_or_nontrivial S with hS' | hS'
     · exact Subsingleton.elim _ _
-    obtain ⟨φ, -, -⟩ := exists_specialization_of_is_point 𝓜 c hPoint4
+    obtain ⟨φ, -, -⟩ := exists_specialization_of_is_point 𝓜 c hFactorNetwork
     exact absurd φ.domain_nontrivial hU
-  obtain ⟨wittFrame, hFrame, hThetaPos, hTheta⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
+  obtain ⟨wittFrame, hFrame, hTeichmuller, hTheta⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
   set tU := universalWittVars 𝓜 c with hTU
   set cLift := liftedParams 𝓜 c with hcU
   set thetaZero := AdjoinRoot.root (localizedModelPolynomial 𝓜 c) with hθ₀
@@ -125,7 +125,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     simpa [WittVector.constantCoeff_apply] using hD.map
         (WittVector.constantCoeff (p := p) (R := UniversalRootRing 𝓜 c))
   set u : UniversalRootRing 𝓜 c := ↑hD0.unit⁻¹ with huEq
-  have hUD : D.coeff 0 * u = 1 := hD0.mul_val_inv
+  have hCoeffZeroMulInv : D.coeff 0 * u = 1 := hD0.mul_val_inv
   set x : Option (Fin s) → WittVector p (UniversalRootRing 𝓜 c) :=
       fun o => o.elim (WittVector.teichmuller p thetaZero) tU with hx
   set y : Option (Option (Fin s)) → WittVector p (UniversalRootRing 𝓜 c) :=
@@ -172,10 +172,10 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     have e1 := map_evalCoeffPoly4 WittVector.constantCoeff cLift tU wittFrame a'
     have e2 := map_evalCoeffPoly4 WittVector.constantCoeff cLift tU (WittVector.teichmuller p thetaZero) a'
     simp only [WittVector.constantCoeff_apply] at e1 e2
-    rw [e1, e2, hThetaPos, WittVector.teichmuller_coeff_zero]
+    rw [e1, e2, hTeichmuller, WittVector.teichmuller_coeff_zero]
   have hParameterCoeffZero : (hFrame e₀).coeff 0 =
       u * (evalCoeffPoly cLift tU (WittVector.teichmuller p thetaZero) (𝓜.el e₀)).coeff 0 := by
-    rw [← hPolyEvalCoeff, ← hTheta.2.2 e₀, WittVector.mul_coeff_zero, ← mul_assoc, mul_comm u, hUD, one_mul]
+    rw [← hPolyEvalCoeff, ← hTheta.2.2 e₀, WittVector.mul_coeff_zero, ← mul_assoc, mul_comm u, hCoeffZeroMulInv, one_mul]
   have hEvalBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ)
       (WittVector.teichmuller p ((hFrame e₀).coeff 0)) := by
     rw [hParameterCoeffZero, map_mul]
@@ -183,12 +183,12 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     exact weighted_span_bound_mono2 (hSpanMul _ _ _ _ huy hz) (by omega)
   have hThetaLiftBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₁ wittFrame :=
     hR₁ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y mappedW wittFrame ((hFrame e₀).coeff 0) hMappedWDeg hMappedWCoeffBound hMappedWEval hDerivativeCoeffInv
-      (by rw [hThetaPos]; exact weighted_span_bound_mono2 hTeichThetaCastBound (by omega)) hEvalBound
+      (by rw [hTeichmuller]; exact weighted_span_bound_mono2 hTeichThetaCastBound (by omega)) hEvalBound
   set dInv : WittVector p (UniversalRootRing 𝓜 c) := ↑hD.unit⁻¹ with hTSq
   have hDMulInv : D * dInv = 1 := hD.mul_val_inv
   have hDInvCoeffZero : dInv.coeff 0 = u := by
     apply hD0.mul_left_cancel
-    rw [hUD, ← WittVector.mul_coeff_zero, hDMulInv, WittVector.one_coeff_zero]
+    rw [hCoeffZeroMulInv, ← WittVector.mul_coeff_zero, hDMulInv, WittVector.one_coeff_zero]
   set q : Polynomial (WittVector p (UniversalRootRing 𝓜 c)) := Polynomial.C D * Polynomial.X - 1 with hq
   have hQDegLeOne : q.natDegree ≤ 1 := by rw [hq]; compute_degree
   have hQCoeffBound : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (q.coeff k) := by
@@ -206,7 +206,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     exact (hSpanAdd g _ _ hA' (hSpanAdd g _ _ hB' hB').2).1
   have hQEvalDInv : q.eval dInv = 0 := by simp [hq, hDMulInv]
   have hUMulDerivativeCoeff : u * ((Polynomial.derivative q).eval dInv).coeff 0 = 1 := by
-    simp [hq, mul_comm u, hUD]
+    simp [hq, mul_comm u, hCoeffZeroMulInv]
   have hDInvBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₂ dInv :=
     hR₂ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y q dInv u hQDegLeOne hQCoeffBound hQEvalDInv hUMulDerivativeCoeff
       (by rw [hDInvCoeffZero]; exact weighted_span_bound_mono2 huy hg1) (weighted_span_bound_mono2 huy hg1)
@@ -222,7 +222,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   have hTeichDZeroBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x g (WittVector.teichmuller p (D.coeff 0)) :=
     weighted_span_bound_teichmuller_coeff_zero2 (weight_eval_bounded x cLift tU hcx hTBoundX _ hBSpec.1)
   have hInvBoundAux := PeriodRepresentation.clearInverseWeight_holds p (PrimeFieldClosure p) n (Option (Fin s)) (UniversalRootRing 𝓜 c) x (D.coeff 0) u g
-    ((c₂ + (g + g * c₁)) * g) hn hUD hTeichDZeroBound _ hEvalMemSpan
+    ((c₂ + (g + g * c₁)) * g) hn hCoeffZeroMulInv hTeichDZeroBound _ hEvalMemSpan
   set ω : Fin 𝓜.W.natDegree → CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s => n) := fun k =>
     evalParamsVars (fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n))
       (fun l => (X ⟨(l, 0), hn⟩ : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) (𝓜.W.coeff k) with hω
@@ -255,9 +255,9 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     rw [← Finset.sum_range (fun k => evalParamsVars (toUniversalRootRing2 𝓜 c ∘ residueParams c) (toUniversalRootRing2 𝓜 c ∘ residueVars p s)
       (𝓜.W.coeff k) * thetaZero ^ k)]
     linear_combination h0
-  obtain ⟨A, hA, hAEq⟩ := exists_witt_relation ω hOmegaWeight hθ hInvBoundAux
+  obtain ⟨A, hA, hASpec⟩ := exists_witt_relation ω hOmegaWeight hθ hInvBoundAux
   refine ⟨A, fun j => mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (hA j) d hd).trans ?_,
-      fun S _ _ T Θ v hPoint4 => ?_⟩
+      fun S _ _ T Θ v hFactorNetwork => ?_⟩
   · have h := hbound
     have h' : ((g : ℝ) + 1) * (((g + 1) * ((c₂ + (g + g * c₁)) * g) : ℕ) : ℝ) ≤ (G' g : ℝ) := by
       exact_mod_cast h
@@ -265,7 +265,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   rcases subsingleton_or_nontrivial S with hS' | hS'
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_hom3 (algebraMap (PrimeFieldClosure p) S)
-  obtain ⟨φ, hφ, hPhiSpec⟩ := exists_specialization_of_is_point 𝓜 c hPoint4
+  obtain ⟨φ, hφ, hPhiSpec⟩ := exists_specialization_of_is_point 𝓜 c hFactorNetwork
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g) with hSRel
   have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c) k) = algebraMap (PrimeFieldClosure p) S k := fun k => by
     rw [← to_universal_root_ring_C, hφ, eval₂_C]
@@ -277,23 +277,23 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   rw [hP', hC] at hS2
   have hΘ : WittVector.map φ wittFrame = Θ := by
     refine witt_root_unique_of_isUnit_derivative2 (𝓜.W.map (evalParamsVars cS T)) ?_ ?_ ?_ ?_
-    · rw [Polynomial.eval_map]; exact hPoint4.2.1
+    · rw [Polynomial.eval_map]; exact hFactorNetwork.2.1
     · rw [Polynomial.eval_map]; exact hS2.2.1
-    · rw [WittVector.map_coeff, hThetaPos, hPhiSpec]
+    · rw [WittVector.map_coeff, hTeichmuller, hPhiSpec]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
       have hMappedConstraint : VanishesOnIdeal I cS := vanishesOnIdeal_comp3 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hPoint4.1 hPoint4.2.1 hPoint4.2.2).1).map
+      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hFactorNetwork.1 hFactorNetwork.2.1 hFactorNetwork.2.2).1).map
         WittVector.constantCoeff
   have hMapEqV : (fun f => WittVector.map φ (hFrame f)) = v := by
     funext f
-    apply hPoint4.1.mul_left_cancel
-    rw [hPoint4.2.2 f]
+    apply hFactorNetwork.1.mul_left_cancel
+    rw [hFactorNetwork.2.2 f]
     have := hS2.2.2 f
     rw [hΘ] at this
     exact this
   have hD' : φ (D.coeff 0) = (evalParamsVars cS T 𝓜.dl).coeff 0 := by
     rw [← WittVector.map_coeff, hDDef, map_evalParamsVars3, hP', hC]
-  have key := congrArg φ hAEq
+  have key := congrArg φ hASpec
   simp only [map_mul, map_pow, map_sum] at key
   rw [hD', hPhiSpec, ← ev_map_algHom φ hf hFrame P, hMapEqV] at key
   simp only [← ev_map_algHom φ hf tU, show (fun l => WittVector.map φ (tU l)) = T from hC] at key
@@ -309,11 +309,11 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction ArithmeticCore.V.FourPointHypotheses.ResidueLifting
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Lifts3 ArithmeticCore.V.FourPointHypotheses.Unit2
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
-section ResidueLifting
+section Unit2
 variable {p : ℕ} [Fact p.Prime] {γ Φ : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ Unit)
   (c : γ → WittVector p (PrimeFieldClosure p)) (n : ℕ) (hn : 0 < n)
 
@@ -364,7 +364,7 @@ private theorem normalizedFactor_eval_root (i : Fin (factorList (residuePolynomi
   rw [e, ← Polynomial.map_map, Polynomial.eval_map]
   exact AdjoinRoot.eval₂_root _
 
-end ResidueLifting
+end Unit2
 
 theorem finite_generic_realizations : FiniteGenericWittComponents := by
   intro γ Φ _ _ s 𝓜 I n g hV hn p _ c hc
@@ -401,7 +401,7 @@ theorem finite_generic_realizations : FiniteGenericWittComponents := by
               (monicFactor q i * cofactor2 q i).map (evalResidueVars (factorWittPoint 𝓜 c n hn i) :
                 MvPolynomial (Fin s) (PrimeFieldClosure p) →+* FactorField 𝓜 c n hn i) by rw [monicFactor_mul_cofactor hq i],
           Polynomial.map_mul, Polynomial.eval_mul, normalizedFactor_eval_root, zero_mul])
-  choose Θ v hThetaPos hPoint4 using hex
+  choose Θ v hTeichmuller hFactorNetwork using hex
   let G : Option (Fin s) → MvPolynomial Φ (PrimeFieldClosure p) :=
     fun o => o.elim (X a - X a') fun l => X (𝓜.fr 𝓜.root l)
   have hG : ∀ o, (G o).totalDegree ≤ 1 := by
@@ -416,8 +416,8 @@ theorem finite_generic_realizations : FiniteGenericWittComponents := by
         ((cofactor2 q i).map (evalResidueVars (factorWittPoint 𝓜 c n hn j) :
           MvPolynomial (Fin s) (PrimeFieldClosure p) →+* _)).eval ((Θ j).coeff 0) := by
     intro i j
-    obtain ⟨-, -, hfr, -, -⟩ := hM _ _ _ _ _ (hCompat j) (hPoint4 j).1 (hPoint4 j).2.1 (hPoint4 j).2.2
-    have hCeFirst := (hCe _ _ _ _ _ (hCompat j) (hPoint4 j).1 (hPoint4 j).2.1 (hPoint4 j).2.2).1
+    obtain ⟨-, -, hfr, -, -⟩ := hM _ _ _ _ _ (hCompat j) (hFactorNetwork j).1 (hFactorNetwork j).2.1 (hFactorNetwork j).2.2
+    have hCeFirst := (hCe _ _ _ _ _ (hCompat j) (hFactorNetwork j).1 (hFactorNetwork j).2.1 (hFactorNetwork j).2.2).1
     rw [aeval_bind₁]
     have hy : (fun o => aeval (fun f => (v j f).coeff 0) (G o)) =
         fun o => o.elim ((Θ j).coeff 0) fun l => (factorWittPoint 𝓜 c n hn j l).coeff 0 := by
@@ -433,7 +433,7 @@ theorem finite_generic_realizations : FiniteGenericWittComponents := by
   refine ⟨(factorList q).length, FactorField 𝓜 c n hn, fun i => inferInstance,
     fun i => inferInstance, factorWittPoint 𝓜 c n hn, Θ, v,
     fun i => bind₁ G ((optionEquivLeft (PrimeFieldClosure p) (Fin s)).symm (cofactor2 q i)),
-    fun i => ⟨hPoint4 i, ?_, ?_, fun j => ?_⟩, ?_⟩
+    fun i => ⟨hFactorNetwork i, ?_, ?_, fun j => ?_⟩, ?_⟩
   · rw [ev_factorWittPoint]; exact factorAlgHom_injective 𝓜 c n hn i
   · refine (totalDegree_aeval_le_of_degree_le_one G hG _).trans ?_
     have hsym := totalDegree_optionEquivLeft_symm_le q g (Polynomial.natDegree_map_le.trans hB.2.2.1.1)
@@ -453,18 +453,18 @@ theorem finite_generic_realizations : FiniteGenericWittComponents := by
     · subst hij
       simp only [iff_true]
       intro h0
-      have hu := ((hM _ _ _ _ _ (hCompat i) (hPoint4 i).1 (hPoint4 i).2.1 (hPoint4 i).2.2).1).map
+      have hu := ((hM _ _ _ _ _ (hCompat i) (hFactorNetwork i).1 (hFactorNetwork i).2.1 (hFactorNetwork i).2.2).1).map
         WittVector.constantCoeff
       rw [WittVector.constantCoeff_apply, coeff_zero_evalCoeffPoly, ← Polynomial.derivative_map,
         ← Polynomial.derivative_map] at hu
       change IsUnit (Polynomial.eval _ (Polynomial.derivative (q.map _))) at hu
       rw [← monicFactor_mul_cofactor hq i, Polynomial.map_mul, Polynomial.derivative_mul, Polynomial.eval_add,
-        Polynomial.eval_mul, Polynomial.eval_mul, h0, hThetaPos i, normalizedFactor_eval_root] at hu
+        Polynomial.eval_mul, Polynomial.eval_mul, h0, hTeichmuller i, normalizedFactor_eval_root] at hu
       simp at hu
     · simp only [hij, iff_false, not_not]
       rw [cofactor2, Polynomial.map_prod, Polynomial.eval_prod]
       refine Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩) ?_
-      rw [hThetaPos j]
+      rw [hTeichmuller j]
       exact normalizedFactor_eval_root 𝓜 c n hn j
   · intro Ω' _ _ T' thetaBase2 v' h hinj
     have hOmegaCompat : VanishesOnIdeal I (baseChangeParams c Ω') :=
@@ -516,14 +516,14 @@ theorem finite_generic_realizations : FiniteGenericWittComponents := by
         rw [RingHom.coe_coe, hChiEv, ev]
         exact aeval_X _ _
       · simp [hk]
-    have hWittMap := isPoint_map3 𝓜 (WittVector.map (χ : FactorField 𝓜 c n hn i →+* Ω')) (hPoint4 i)
+    have hWittMap := isPoint_map3 𝓜 (WittVector.map (χ : FactorField 𝓜 c n hn i →+* Ω')) (hFactorNetwork i)
     rw [hP, hT] at hWittMap
     have : CharP Ω' p := charP_of_injective_ringHom (algebraMap (PrimeFieldClosure p) Ω').injective p
     have hMapTheta : WittVector.map (χ : FactorField 𝓜 c n hn i →+* Ω') (Θ i) = hBase := by
       refine witt_root_unique_of_isUnit_derivative2 (𝓜.W.map (evalParamsVars (baseChangeParams c Ω') (truncateFamily n T'))) ?_ ?_ ?_ ?_
       · rw [Polynomial.eval_map]; exact h''.2.1
       · rw [Polynomial.eval_map]; exact hWittMap.2.1
-      · rw [WittVector.map_coeff, hThetaPos i, hVProp]
+      · rw [WittVector.map_coeff, hTeichmuller i, hVProp]
         exact hChiRoot.symm
       · rw [Polynomial.derivative_map, Polynomial.eval_map]
         exact ((hM _ _ _ _ _ hOmegaCompat h''.1 h''.2.1 h''.2.2).1).map WittVector.constantCoeff

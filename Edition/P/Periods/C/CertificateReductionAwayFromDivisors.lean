@@ -23,7 +23,7 @@ def IsInertiaFixedAwayFrom (K : AlgebraicIntermediateField2) (δ z : AlgebraicCl
 
 structure ThetaCertificate2.HasGoodReductionAwayFrom {g k m : ℕ} (c : ThetaCertificate2 g k m) (K : AlgebraicIntermediateField2) (δ : AlgebraicClosureRat) :
     Prop where
-  dist_reduction_is_little_o : ∀ a b : BoundedCoordinatePair (Fin g) 8, IsNormDominatedAwayFrom δ (c.thetaNullValue a) (c.thetaNullValue '' {b' | ∃ t,
+  vanishing5 : ∀ a b : BoundedCoordinatePair (Fin g) 8, IsNormDominatedAwayFrom δ (c.thetaNullValue a) (c.thetaNullValue '' {b' | ∃ t,
     integerRepresentatives b' = integerRepresentatives b + 2 • t})
   fixed : ∀ l, ∀ a ∈ c.classes, ∀ t,
     integerRepresentatives l = (4 * certificateDenominator g k) • (integerRepresentatives a + k • t) →
@@ -55,7 +55,7 @@ private theorem approximates_iff_max_in_each_class {p g : ℕ} [Fact p.Prime] {�
     simp only [nsmul_eq_mul]
     push_cast
     exact ⟨fun h => by linarith, fun h => by linarith⟩
-  have controlled_approx_of_same_point (b b' : BoundedCoordinatePair (Fin g) 8) (t) :
+  have hShiftIff3 (b b' : BoundedCoordinatePair (Fin g) 8) (t) :
     integerRepresentatives b' = integerRepresentatives b + 2 • t ↔
     4 • (boundedToRealPair b' - boundedToRealPair b) = integerToRealPair t := by
     simp only [Prod.ext_iff, funext_iff]
@@ -63,9 +63,9 @@ private theorem approximates_iff_max_in_each_class {p g : ℕ} [Fact p.Prime] {�
   refine ⟨fun h b => ?_, fun h a b => ?_⟩
   · obtain ⟨a, ha⟩ := Finite.exists_max fun a => ‖ι (y a)‖
     obtain ⟨c, t, q, z, le⟩ := h a b
-    exact ⟨c, ⟨t, (controlled_approx_of_same_point b c t).1 q⟩, z, fun a' => (ha a').trans le⟩
+    exact ⟨c, ⟨t, (hShiftIff3 b c t).1 q⟩, z, fun a' => (ha a').trans le⟩
   · obtain ⟨c, ⟨t, q⟩, z, le⟩ := h b
-    exact ⟨c, t, (controlled_approx_of_same_point b c t).2 q, z, le a⟩
+    exact ⟨c, t, (hShiftIff3 b c t).2 q, z, le a⟩
 
 theorem AnalyticUniformization2.inertiaFixesTorsion_iff {K : AlgebraicIntermediateField} [NumberField K] {A : AbelianVariety5 K}
     {e : RationalAlgebraicClosure →+* ℂ} {g k : ℕ}
@@ -101,24 +101,24 @@ theorem AnalyticUniformization2.inertiaFixesTorsion_iff {K : AlgebraicIntermedia
   have value (c) : κ * e (y c) = X.c * e (X.θ (boundedToRationalPair c)) :=
     (congrFun hy c).symm.trans (point c ▸ X.thetaRelation.hFourier (boundedToRationalPair c) :)
   have c₀ : X.c ≠ 0 := (exists_nonzero_half_theta_translate X.thetaRelation 0).elim fun _ => left_ne_zero_of_mul
-  have controlled_approx_of_same_point (c c' : BoundedCoordinatePair (Fin g) 8) :
+  have hShiftIff3 (c c' : BoundedCoordinatePair (Fin g) 8) :
     4 • (boundedToRationalPair c' - boundedToRationalPair c) ∈ integerLattice2 _ ↔ ∃ l,
     4 • (boundedToRealPair c' - boundedToRealPair c) = integerToRealPair l := by
     rw [mem_lattice_iff_real_int_pair,
       show rationalToRealPair (4 • (boundedToRationalPair c' - boundedToRationalPair c)) = 4 • (boundedToRealPair
       c' - boundedToRealPair c) by
         ext <;> simp [boundedToRealPair, rationalToRealPair, boundedToRationalPair]]
-  have coordWeight (E : PadicEmbeddingAtPlace w) (m : ℕ) : dividesInteger w m ↔ E.p ∣ m :=
+  have hDvdIff (E : PadicEmbeddingAtPlace w) (m : ℕ) : dividesInteger w m ↔ E.p ∣ m :=
     (PadicEmbeddingAbove.factor_membership_iff_prime_dvd ⟨E.p, E.e, E.above⟩ _).trans Int.natCast_dvd_natCast
   have key (E : PadicEmbeddingAtPlace w) :=
-    fixes_prime_to_p_iff_four_and_theta (ι := E.e) b (fun q => odd ((coordWeight E 2).2 q.dvd)) (r := 8)
+    fixes_prime_to_p_iff_four_and_theta (ι := E.e) b (fun q => odd ((hDvdIff E 2).2 q.dvd)) (r := 8)
     (by decide) dvd_rfl
   refine ⟨fun h E => ?_, fun h γ ⟨E, f⟩ m R o => (key E).2 ⟨(h E).2, fun c =>
     ((h E).1 c).imp fun c' q =>
-    ⟨(controlled_approx_of_same_point c c').2 q.1, padic_max_of_proportional _ hNonzero55 value q.2⟩⟩ γ f m R fun d => o ((coordWeight E m).2 d)⟩
-  obtain ⟨four, maxCoordIndex⟩ := (key E).1 fun γ f m R o => h γ ⟨E, f⟩ m R fun d => o ((coordWeight E m).1 d)
-  exact ⟨fun c => (maxCoordIndex c).imp fun c' q =>
-    ⟨(controlled_approx_of_same_point c c').1 q.1, padic_max_of_proportional E.e c₀ (fun a => (value a).symm) q.2⟩, four⟩
+    ⟨(hShiftIff3 c c').2 q.1, padic_max_of_proportional _ hNonzero55 value q.2⟩⟩ γ f m R fun d => o ((hDvdIff E m).2 d)⟩
+  obtain ⟨four, hKey⟩ := (key E).1 fun γ f m R o => h γ ⟨E, f⟩ m R fun d => o ((hDvdIff E m).1 d)
+  exact ⟨fun c => (hKey c).imp fun c' q =>
+    ⟨(hShiftIff3 c c').1 q.1, padic_max_of_proportional E.e c₀ (fun a => (value a).symm) q.2⟩, four⟩
 
 end Reduction24
 
@@ -180,16 +180,16 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_abelianVariety [NumberField
   have cone := @h.span_relations_iff2 _ _ _ _ e _ _ _ _ _ _ s M₀ dvd_rfl _ val _ v.kernel
   have tor := h.tor (e := e) alg
   obtain ⟨P, hP⟩ := hOmegaPos.exists_period_map_equiv
-  have hLiftPoint (l) {a} (q : 16 • a = scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)) :
+  have hSixteenSmul (l) {a} (q : 16 • a = scaledLatticePoint (certificateDenominator g k) (integerRepresentatives l)) :
     RepresentsPoint3 e (c.value · l) (f (P a)) :=
     (h.value a).imp fun _ r => ⟨r.1, hP ▸ r.2.trans (congrArg _ (funext fun i => q ▸ val i l))⟩
-  have homogeneous_vanish_degenerate : RepresentsPoint3 e c.origin (f 0) := by
-    simpa only [origin, map_zero] using hLiftPoint 0 ((smul_zero _).trans t₀.symm)
+  have hOrigin : RepresentsPoint3 e c.origin (f 0) := by
+    simpa only [origin, map_zero] using hSixteenSmul 0 ((smul_zero _).trans t₀.symm)
   have fix (σ : pointwiseFixingSubgroup2 (e '' K)) {x} (hx : x ∈ K) : σ.1 (e x) = e x := σ.2 _ ⟨x, hx, rfl⟩
-  obtain ⟨A, F, ch, T, ker, interp, coord, is_galois_of_algebraic_alg_closed⟩ := exists_abelian_variety_of_theta K h.embeds
+  obtain ⟨A, F, ch, T, ker, hTSpec, coord, hCoordSpec⟩ := exists_abelian_variety_of_theta K h.embeds
     (fun n z n₀ q => (tor.alg z n n₀ q).elim fun a ⟨y, r⟩ =>
       ⟨y, a, left_ne_zero_of_smul (r.symm.trans_ne (tor.ne z)), r⟩)
-    fun σ => ⟨homogeneous_vanish_degenerate.elim fun a r => ⟨σ.1 a / a, funext fun i => by
+    fun σ => ⟨hOrigin.elim fun a r => ⟨σ.1 a / a, funext fun i => by
       simp [r.2, fix σ (v.hLattice15.1 i), ← mul_assoc, r.1]⟩, fun z =>
         (cone fun q => tor.ne z (funext fun i =>
         (map_eq_zero σ.1).1 (congrFun q i))).2 fun Q hQ => by
@@ -200,22 +200,22 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_abelianVariety [NumberField
     map_points_injective_of_fields (Abelian2.toVariety4 A) e rfl
   have rep (Q : GeometricPoints2 A) : ∃ a, Points4.mapPoints A e rfl Q = F.exp (T (P a)) :=
     ((F.exponential.surj.comp (T.surjective.comp P.surjective)) _).imp fun _ => Eq.symm
-  have hInvLogQuarter (l x) (hl : integerRepresentatives l = (4 * certificateDenominator g k) • x) : ∃ R : GeometricPoints2 A,
+  have hLift (l x) (hl : integerRepresentatives l = (4 * certificateDenominator g k) • x) : ∃ R : GeometricPoints2 A,
       Points4.mapPoints A e rfl R = F.exp (T (P ((4 : ℝ)⁻¹ • integralPairHom g x))) ∧
         ∀ γ : absoluteFixingGroup2 K, γ • R = R ↔
         ∀ i j, γ.1 (c.value i l / c.value j l) = c.value i l / c.value j l := by
     have M₁ : (certificateDenominator g k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 M₀
-    have y := hLiftPoint l (a := (4 : ℝ)⁻¹ • integralPairHom g x) (by
+    have y := hSixteenSmul l (a := (4 : ℝ)⁻¹ • integralPairHom g x) (by
       rw [scaledLatticePoint, hl, show integerToRealPair (_ • x) = _ • integralPairHom g x from map_nsmul (integralPairHom g) _ _]
       match_scalars
       field_simp
       norm_num)
-    exact (interp _ _ y).imp fun R hR => ⟨hR, fun γ => is_galois_of_algebraic_alg_closed R _ γ ((coord R _ _ hR).2 y)⟩
-  refine ⟨A, F.dim_eq, ⟨ch, (coord 0 _ 0 (by simp)).2 homogeneous_vanish_degenerate, fun y => ?_⟩, fun w odd =>
+    exact (hTSpec _ _ y).imp fun R hR => ⟨hR, fun γ => hCoordSpec R _ γ ((coord R _ _ hR).2 y)⟩
+  refine ⟨A, F.dim_eq, ⟨ch, (coord 0 _ 0 (by simp)).2 hOrigin, fun y => ?_⟩, fun w odd =>
     (F.inertiaFixesTorsion_iff k₀ ⟨hOmegaPos, LinearMap.toMatrix' T.toLinearMap, ?_, fun z q => ?_, fun z q => ?_⟩ ⟨κ,
       hNonzero55, funext hy⟩
       odd).trans (forall_congr' fun E => and_congr_right' (forall₂_congr fun γ _ =>
-        ⟨fun four l a ha t hl => ?_, fun mem_galois_subgroup_spec Q hQ => ?_⟩))⟩
+        ⟨fun four l a ha t hl => ?_, fun hArg Q hQ => ?_⟩))⟩
   · have ne : e ∘ y ≠ 0 ↔ y ≠ 0 := by simp [funext_iff]
     have forms2 (y₀ : y ≠ 0) : (∃ z, ∃ a : ℂ, e ∘ y = a • f z) ↔ ∀ Q ∈ c.forms2, ∑ μ, Q μ * ∏ j,
       y (μ j) = 0 :=
@@ -229,7 +229,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_abelianVariety [NumberField
     · obtain ⟨z, b, r⟩ := (forms2 y₀).2 q
       have b₀ := left_ne_zero_of_smul (r.symm.trans_ne (ne.2 y₀))
       have y : RepresentsPoint3 e y (f z) := ⟨_, inv_ne_zero b₀, (eq_inv_smul_iff₀ b₀).2 r.symm⟩
-      exact (interp _ _ y).imp fun R hR => (coord R _ _ hR).2 y
+      exact (hTSpec _ _ y).imp fun R hR => (coord R _ _ hR).2 y
   · rw [LinearMap.det_toMatrix']
     exact T.isUnit_det'.ne_zero
   · obtain ⟨a, rfl⟩ := P.surjective z
@@ -239,7 +239,7 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_abelianVariety [NumberField
   · obtain ⟨l, rfl⟩ := mem_periodLattice_iff2.1 q
     rw [LinearMap.toMatrix'_mulVec, ← hP, ← map_nsmul, ← map_nsmul]
     exact (ker _).2 ((mem _).2 (X.exponent l))
-  · obtain ⟨R, hR, iff⟩ := hInvLogQuarter l _ hl
+  · obtain ⟨R, hR, iff⟩ := hLift l _ hl
     refine (iff γ).1 (four R (inj ?_))
     rw [map_nsmul, hR, ← map_nsmul, ← map_nsmul, ← map_nsmul, map_zero,
       show ∀ x : RealCoordinatePair (Fin g), 4 • (4 : ℝ)⁻¹ • x = x from fun x => by module]
@@ -260,8 +260,8 @@ theorem ThetaCertificate2.IsValidCertificate3.exists_abelianVariety [NumberField
           exists_scaled_division_index (s := 4 * certificateDenominator g k) (t := 16 * k * certificateDenominator g k) (by
             positivity)
           (by ring) r
-        obtain ⟨R, hR, iff⟩ := hInvLogQuarter l _ hl
-        refine ⟨R, ?_, (iff γ).2 (mem_galois_subgroup_spec l a ha (t - 4 • u) ?_)⟩
+        obtain ⟨R, hR, iff⟩ := hLift l _ hl
+        refine ⟨R, ?_, (iff γ).2 (hArg l a ha (t - 4 • u) ?_)⟩
         · rw [hR, hu, map_add, map_zsmul, smul_add, map_add, map_add, map_add,
             show (4 : ℝ)⁻¹ • ((4 * k : ℕ) : ℤ) • integralPairHom g u = k • integralPairHom g u by module,
             (ker _).2 ((mem (k • integralPairHom g u)).2 (X.exponent u)), add_zero]
@@ -332,7 +332,7 @@ theorem ThetaCertificate2.IsValidCertificate3.certificate_iff_goodReduction (v :
   refine ⟨fun h w E u => (v.inertiaFixesTorsion_iff d w (odd E u)).2 fun E' => ?_, fun h => ?_⟩
   · replace u := (norm_eq_one_iff_not_mem_prime E' _).2 ((norm_eq_one_iff_not_mem_prime E _).1 u)
     refine ⟨fun a b => ?_, fun s f l a ha t e i j => h.fixed l a ha t e i j E'.p E'.e s u f⟩
-    obtain ⟨_, ⟨b', ⟨t, e⟩, rfl⟩, o⟩ := h.dist_reduction_is_little_o a b E'.p E'.e u
+    obtain ⟨_, ⟨b', ⟨t, e⟩, rfl⟩, o⟩ := h.vanishing5 a b E'.p E'.e u
     exact ⟨b', t, e, o⟩
   have key (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosureRat →+* PadicAlgCl p) (u : ‖ι ((2 * x : 𝓞 K) : K)‖ = 1) :=
     let E : PadicEmbeddingAtPlace (IndexSet.primeOfPadicEmbedding (ι.comp (algebraMap K AlgebraicClosureRat))) :=

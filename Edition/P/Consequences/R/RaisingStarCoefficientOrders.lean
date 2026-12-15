@@ -66,12 +66,12 @@ private theorem raise_even_star_orders (hq : QuadraticRepeatedRootModP) {W : Wei
   rw [show (2 * m + 2 + 4) / 2 = m + 3 by omega] at h₃
   rw [show (2 * m + 2 + 5) / 2 = m + 3 by omega] at hδ
   rw [pow_one] at h₁ hβ
-  have hBetaP : ¬ (p : ℤ_[p]) ∣ β := fun h ↦ h₂' (hβ ▸ pow_two (p : ℤ_[p]) ▸ mul_dvd_mul_left _ h)
+  have hNotDvd : ¬ (p : ℤ_[p]) ∣ β := fun h ↦ h₂' (hβ ▸ pow_two (p : ℤ_[p]) ▸ mul_dvd_mul_left _ h)
   have hd' : W.a₄ ^ 2 - 4 * W.a₂ * W.a₆ = (p : ℤ_[p]) ^ (2 * m + 6) * (δ ^ 2 - 4 * β * γ) := by
     rw [hβ, hδ, hγ]
     ring
   rw [hd'] at hd
-  obtain ⟨x, hx₁, hx₂⟩ := hq p β δ γ hBetaP (dvd_of_succ_pow_dvd_pow_mul hd)
+  obtain ⟨x, hx₁, hx₂⟩ := hq p β δ γ hNotDvd (dvd_of_succ_pow_dvd_pow_mul hd)
   have hp : (p : ℤ_[p]) ∣ (p : ℤ_[p]) ^ (m + 1) := dvd_pow_self _ (Nat.succ_ne_zero m)
   refine ⟨_, ⟨(p : ℤ_[p]) ^ (m + 2) * x, 0, 0, rfl⟩, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩ <;>
     simp only [variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄,
@@ -99,14 +99,14 @@ private theorem raise_even_star_orders (hq : QuadraticRepeatedRootModP) {W : Wei
     exact dvd_mul_of_dvd_left (pow_dvd_pow _ (by omega)) x
 
 theorem raise_star_orders_of_quadratic_root : StarSuccessorFromQuadraticRoot := by
-  intro hq p _ W n hn hW hActionAux
-  unfold SatisfiesStarCondition2 at hActionAux
+  intro hq p _ W n hn hW hCond
+  unfold SatisfiesStarCondition2 at hCond
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-    simp only [Nat.not_odd_iff_even.mpr (even_two_mul _), ite_false, not_not] at hActionAux
-    rw [show 2 * (m + 1) = 2 * m + 2 by ring] at hW hActionAux ⊢
-    exact raise_even_star_orders hq hW hActionAux
-  · simp only [odd_two_mul_add_one k, ite_true, not_not] at hActionAux
-    exact raise_odd_star_orders hq hW hActionAux
+    simp only [Nat.not_odd_iff_even.mpr (even_two_mul _), ite_false, not_not] at hCond
+    rw [show 2 * (m + 1) = 2 * m + 2 by ring] at hW hCond ⊢
+    exact raise_even_star_orders hq hW hCond
+  · simp only [odd_two_mul_add_one k, ite_true, not_not] at hCond
+    exact raise_odd_star_orders hq hW hCond
 
 end ArithmeticResults.ConductorCount2

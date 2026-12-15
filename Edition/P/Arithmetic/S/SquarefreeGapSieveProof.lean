@@ -27,12 +27,12 @@ theorem squarefree_iff_small_sieve {z g m : ℕ}
     · exact h p hp hpz hdvd
     · exact H ⟨i, hi, p, hp, by omega, hdvd⟩
 
-theorem squarefree_gap_iff_sieved_of_no_large_sq (hGapLe : NextSquarefreeGapCharacterization) {z g m : ℕ} (hg : 1 ≤ g)
+theorem squarefree_gap_iff_sieved_of_no_large_sq (hCount11 : NextSquarefreeGapCharacterization) {z g m : ℕ} (hg : 1 ≤ g)
     (H : ¬ ∃ i ≤ g, ∃ p : ℕ, p.Prime ∧ z < p ∧ p ^ 2 ∣ m + i) :
     (Squarefree m ∧ nextSquarefreeGap m = g) ↔ isSievedGap z g m := by
   have e := squarefree_iff_small_sieve H
   have e0 : Squarefree m ↔ avoidsSmallPrimeSquares z m := by simpa using e 0 (Nat.zero_le g)
-  rw [hGapLe m g hg, isSievedGap, e0, e g le_rfl]
+  rw [hCount11 m g hg, isSievedGap, e0, e g le_rfl]
   refine and_congr_right fun _ => and_congr_right fun _ => ?_
   exact forall_congr' fun i => forall_congr' fun _ => forall_congr' fun h2 => by rw [e i h2.le]
 
@@ -53,13 +53,13 @@ end SieveApproxFromHyps
 
 open SieveApproxFromHyps in
 theorem sieve_approx_proof : SieveApproxFromHyps := by
-  intro hGapLe hEstimate4 z g N hz hg
+  intro hCount11 hPrimeSquareBound z g N hz hg
   set B : ℕ → Prop := fun m => ∃ i ≤ g, ∃ p : ℕ, p.Prime ∧ z < p ∧ p ^ 2 ∣ m + i
   have h1 := ncard_le_add_exceptional (fun m => Squarefree m ∧ nextSquarefreeGap m = g) (isSievedGap z g) B N
-    fun m hB hP => (squarefree_gap_iff_sieved_of_no_large_sq hGapLe hg hB).1 hP
+    fun m hB hP => (squarefree_gap_iff_sieved_of_no_large_sq hCount11 hg hB).1 hP
   have h2 := ncard_le_add_exceptional (isSievedGap z g) (fun m => Squarefree m ∧ nextSquarefreeGap m = g) B N
-    fun m hB hP => (squarefree_gap_iff_sieved_of_no_large_sq hGapLe hg hB).2 hP
-  have hB := hEstimate4 z g N hz
+    fun m hB hP => (squarefree_gap_iff_sieved_of_no_large_sq hCount11 hg hB).2 hP
+  have hB := hPrimeSquareBound z g N hz
   have c1 : ({m : ℕ | 1 ≤ m ∧ m ≤ N ∧ Squarefree m ∧ nextSquarefreeGap m = g}.ncard : ℝ) ≤
       {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ isSievedGap z g m}.ncard +
         {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ B m}.ncard := by exact_mod_cast h1

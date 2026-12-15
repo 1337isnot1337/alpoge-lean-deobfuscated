@@ -43,10 +43,10 @@ theorem branch_ring_above_and_spec [IsAlgClosed (ResidueField W)] (b : GoodReduc
     rw [b.1.reduce_algebraMap3]; exact valuation_constant_le_one b.2 _
   · obtain ⟨hxV, hxP⟩ := (hU x).1.1 hx
     obtain ⟨a, ha⟩ := residue_surjective (b.2.ev (b.1.reduce2 x))
-    have haMemV := (b.1.above a).2 a.2
+    have hAbove := (b.1.above a).2 a.2
     have hlt : U.valuation (x - algebraMap K L a) < 1 := by
-      refine (hU _).2.2 ⟨sub_mem hxV haMemV, ?_⟩
-      rw [b.1.reduce_sub5 hxV haMemV, b.1.reduce_algebraMap3, ha]; exact b.2.valuation_sub_ev_lt_one hxP
+      refine (hU _).2.2 ⟨sub_mem hxV hAbove, ?_⟩
+      rw [b.1.reduce_sub5 hxV hAbove, b.1.reduce_algebraMap3, ha]; exact b.2.valuation_sub_ev_lt_one hxP
     exact absurd (hm a) (not_le.2 hlt)
 
 theorem exists_place_composite_valuation [IsAlgClosed K] [hasGraphSizeBound K L] (Q : Place2 K L) : ∃ U : ValuationSubring L, compositeValuationSubring W Q = U ∧ ∀ x,

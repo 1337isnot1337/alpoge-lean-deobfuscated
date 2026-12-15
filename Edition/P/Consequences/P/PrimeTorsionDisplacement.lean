@@ -44,8 +44,8 @@ theorem exists_eval_eq_pow (p : ℕ) (hp : p.Prime) (k : ℕ) : ∀ (τ : Module
     have hk : p ^ k • ((τ ^ p) t - t) = p ^ (k + 1) • u := by
       rw [hsum, Finset.smul_sum, Finset.sum_congr rfl fun i _ => p_pow_smul_iterate_eq hτ h2 i, Finset.sum_const,
         Finset.card_range, smul_comm, ← mul_nsmul', pow_succ]
-    have hNormPos : ∀ w, p ^ 2 • w = 0 → (τ ^ p) w = w := fun w hw => pow_apply_of_fixed2 (hτ w hw) p
-    obtain ⟨j, hj1, hj2⟩ := ih (τ ^ p) hNormPos t (fun h => h3 (by rw [← hk, h, sub_self, smul_zero]))
+    have hTauPowFix : ∀ w, p ^ 2 • w = 0 → (τ ^ p) w = w := fun w hw => pow_apply_of_fixed2 (hτ w hw) p
+    obtain ⟨j, hj1, hj2⟩ := ih (τ ^ p) hTauPowFix t (fun h => h3 (by rw [← hk, h, sub_self, smul_zero]))
       (by
         have e : p ^ (k + 1) • ((τ ^ p) t - t) = p • (p ^ k • ((τ ^ p) t - t)) := by rw [← mul_nsmul', ← pow_succ']
         rw [e, hk, ← mul_nsmul', ← pow_succ']; exact h2)

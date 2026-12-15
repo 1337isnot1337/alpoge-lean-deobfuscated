@@ -12,7 +12,7 @@ open ArithmeticCore.V.SchemeSetting2 MvPolynomial ArithmeticCore.Hyperbolic2.Tra
 namespace ArithmeticCore.Hyperbolic2
 
 theorem transcendence_basis_step : TerminalConsequenceStep := by
-  intro hDTerm k K _ _ _ _ n Y ξ hn hξ
+  intro hBase k K _ _ _ _ n Y ξ hn hξ
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   let : Algebra (MvPolynomial (Fin (m + 1)) k) K := (aeval ξ).toRingHom.toAlgebra
   have hφ : ∀ p, algebraMap (MvPolynomial (Fin (m + 1)) k) K p = aeval ξ p := fun _ => rfl
@@ -29,24 +29,24 @@ theorem transcendence_basis_step : TerminalConsequenceStep := by
     (RingHom.charZero_iff (algebraMap (FractionRing (MvPolynomial (Fin (m + 1)) k)) K).injective).2
       inferInstance
   have : Algebra.IsSeparable (FractionRing (MvPolynomial (Fin (m + 1)) k)) K := inferInstance
-  obtain ⟨h, hhNonneg2, hhx⟩ := exists_common_integral_denominator2 hξ hφ Y
+  obtain ⟨h, hHNonzero, hhx⟩ := exists_common_integral_denominator2 hξ hφ Y
   refine ⟨fun E => ?_, ?_⟩
-  · have hIndexJ : ∀ b, ∃ J, TraceSectionBounds.Dominated k ξ J
+  · have hPowerWitness : ∀ b, ∃ J, TraceSectionBounds.Dominated k ξ J
         (algebraMap (MvPolynomial (Fin (m + 1)) k) K h ^ E * Y.x b ^ E) := fun b =>
-      exists_tuple_bound_of_integral hDTerm hξ.1 hφ (by rw [← mul_pow]; exact (hhx b).pow E)
-    choose J hIndexJ using hIndexJ
+      exists_tuple_bound_of_integral hBase hξ.1 hφ (by rw [← mul_pow]; exact (hhx b).pow E)
+    choose J hPowerWitness using hPowerWitness
     exact ⟨Finset.univ.sup J, algebraMap (MvPolynomial (Fin (m + 1)) k) K h ^ E,
-      pow_ne_zero _ ((map_ne_zero_iff _ hinj).2 hhNonneg2),
-      fun b => (hIndexJ b).mono (Finset.le_sup (Finset.mem_univ b))⟩
-  · obtain ⟨ι, _, bv, Δ, hΔ, hbIntegral, hDual⟩ := exists_integral_trace_denominator (A := MvPolynomial (Fin (m + 1)) k)
+      pow_ne_zero _ ((map_ne_zero_iff _ hinj).2 hHNonzero),
+      fun b => (hPowerWitness b).mono (Finset.le_sup (Finset.mem_univ b))⟩
+  · obtain ⟨ι, _, bv, Δ, hΔ, hBasisSpec, hDeltaSpec⟩ := exists_integral_trace_denominator (A := MvPolynomial (Fin (m + 1)) k)
       (F := FractionRing (MvPolynomial (Fin (m + 1)) k)) (K := K)
     have hC : ∀ a, ∃ J, TraceSectionBounds.Dominated k ξ J (bv a) := fun a =>
-      exists_tuple_bound_of_integral hDTerm hξ.1 hφ (hbIntegral a)
+      exists_tuple_bound_of_integral hBase hξ.1 hφ (hBasisSpec a)
     choose C0 hBound95 using hC
-    refine ⟨Fintype.card ι * (Finset.univ.sup C0 + 1) ^ m, fun E j i r s h0 hLin2 hs => ?_⟩
-    have key := section_count_bound_of_trace_dual (F := FractionRing (MvPolynomial (Fin (m + 1)) k)) hDTerm hξ.1 hφ
-      bv Δ hΔ hDual (C0 := Finset.univ.sup C0)
-      (fun a => (hBound95 a).mono (Finset.le_sup (Finset.mem_univ a))) Y h hhNonneg2 hhx s h0 hLin2 hs
+    refine ⟨Fintype.card ι * (Finset.univ.sup C0 + 1) ^ m, fun E j i r s h0 hBound hs => ?_⟩
+    have key := section_count_bound_of_trace_dual (F := FractionRing (MvPolynomial (Fin (m + 1)) k)) hBase hξ.1 hφ
+      bv Δ hΔ hDeltaSpec (C0 := Finset.univ.sup C0)
+      (fun a => (hBound95 a).mono (Finset.le_sup (Finset.mem_univ a))) Y h hHNonzero hhx s h0 hBound hs
     refine key.trans ?_
     set S := Finset.univ.sup C0
     have h1 : j + i + S + 1 ≤ (S + 1) * (j + i + 1) := by nlinarith

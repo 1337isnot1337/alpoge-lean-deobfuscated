@@ -69,13 +69,13 @@ private lemma exists_vanishing_aux_polynomial (𝒟 : Set ℕ) (gate : TransferC
           eval (fun i => z.val (X.T i)) H = 0 := by
   rcases Nat.eq_zero_or_pos X.s with hs | hs
   · refine ⟨∅, ∅, by simp, fun δ hδ C => ⟨0, fun d _ c _ => ⟨1, one_pos, ?_⟩⟩⟩
-    intro F _ _ hd z J hIndexJ _ _ _ _ a b hle
+    intro F _ _ hd z J hJBound _ _ _ _ a b hle
     have : IsEmpty (Fin X.s) := by rw [hs]; infer_instance
     have h1 : (fun β : NondegenerateIndices P 𝒰 X ι => z.val (logJacobianDet X.D (ι ∘ 𝒰.u β.1.1 ∘ β.1.2))) = fun _ => 1 := by
       funext β; rw [logJacobianDet, Matrix.det_isEmpty, val_one2]
     rw [h1, place_log_sum_one_of_is_empty] at hle
     have hdPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-    exact absurd hle (not_le.mpr (mul_pos (mul_pos hδ hdPos) hIndexJ))
+    exact absurd hle (not_le.mpr (mul_pos (mul_pos hδ hdPos) hJBound))
   · obtain ⟨extraSet, Gg, hGate2, -, -, hg⟩ := gate X hs (NondegenerateIndices P 𝒰 X ι) (fun β => ι ∘ 𝒰.u β.1.1 ∘ β.1.2)
       (fun β i => (map_ne_zero ι).mpr (𝒰.ne_zero _ _)) (fun β => β.2)
     refine ⟨extraSet, Gg, hGate2, fun δ hδ C => ?_⟩
@@ -85,19 +85,19 @@ private lemma exists_vanishing_aux_polynomial (𝒟 : Set ℕ) (gate : TransferC
     exact ⟨ρ, hρ, fun F _ _ hF z J _ hG hD hS hC a b hle => h F hF z J hG hD hS hC a b hle⟩
 
 theorem small_relation_of_transfer : SmallRelationFromTransfer := by
-  intro independence coordinate compare contraction 𝒟 gate P 𝒰 ε hε γ _ X c ι T₀ hκ hT hgen
+  intro hSetup coordinate compare contraction 𝒟 gate P 𝒰 ε hε γ _ X c ι T₀ hκ hT hgen
   classical
-  obtain ⟨hG7, C0, hCNonneg, hRBound⟩ := independence P.K (Fin (P.M + 1)) P.x (Finset.univ.image 𝒰.gen)
+  obtain ⟨placeParameterSpace, C0, hCNonneg, hRBound⟩ := hSetup P.K (Fin (P.M + 1)) P.x (Finset.univ.image 𝒰.gen)
     (fun f _ => by rw [P.auxProof]; exact IntermediateField.mem_top)
-  obtain ⟨ψ, Sc, Gc, N, hContractionData, -, -, hcon⟩ := contraction X P.K (top_fg P) ι P.n P.shiftDerivation T₀ hT 𝒰.B 𝒰.u 𝒰.ne_zero
+  obtain ⟨ψ, Sc, Gc, N, hNBound, -, -, hcon⟩ := contraction X P.K (top_fg P) ι P.n P.shiftDerivation T₀ hT 𝒰.B 𝒰.u 𝒰.ne_zero
     (fun a => by rw [logJacobianDet_eq_logJacobian2]; exact 𝒰.jacobian_det_ne_zero2 a)
   obtain ⟨extraSet, Gg, hGate2, hg⟩ := exists_vanishing_aux_polynomial 𝒟 gate P 𝒰 X ι
-  obtain ⟨hOneLe11, C1, hOneLe2, hR1⟩ := independence X.K γ c (Sc ∪ extraSet) (fun f hf => by
+  obtain ⟨finiteGens, C1, hC1Nonneg, hR1⟩ := hSetup X.K γ c (Sc ∪ extraSet) (fun f hf => by
     rw [← hκ]; rcases Finset.mem_union.1 hf with h | h
-    exacts [hContractionData f h, hGate2 f h])
-  obtain ⟨G2, hTwoLeC, hCTwoLe, hSqBound⟩ := independence X.K (γ ⊕ 𝒰.Index2) (Sum.elim c (ι ∘ 𝒰.gen)) Gg
+    exacts [hNBound f h, hGate2 f h])
+  obtain ⟨G2, constTwo, hCTwoLe, hRTwoBound⟩ := hSetup X.K (γ ⊕ 𝒰.Index2) (Sum.elim c (ι ∘ 𝒰.gen)) Gg
     (fun f _ => by rw [hgen]; exact IntermediateField.mem_top)
-  obtain ⟨generatedGroup, hSwap3, hGammaPow⟩ : ∃ generatedGroup : Finset P.K, (∀ β i, 𝒰.u β i ∈ generatedGroup) ∧ ∀ β, P.logJacobian2 (𝒰.u β) ∈ generatedGroup :=
+  obtain ⟨generatedGroup, hUMem, hLogJacMem⟩ : ∃ generatedGroup : Finset P.K, (∀ β i, 𝒰.u β i ∈ generatedGroup) ∧ ∀ β, P.logJacobian2 (𝒰.u β) ∈ generatedGroup :=
     ⟨Finset.univ.image (fun q : 𝒰.B × Fin P.n => 𝒰.u q.1 q.2) ∪ Finset.univ.image (fun β => P.logJacobian2 (𝒰.u β)),
       fun β i => Finset.mem_union_left _ (Finset.mem_image_of_mem (fun q : 𝒰.B × Fin P.n => 𝒰.u q.1 q.2)
         (Finset.mem_univ (β, i))),
@@ -105,53 +105,53 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
         (Finset.mem_univ β))⟩
   set gammaSize : ℝ := (Fintype.card γ : ℝ)
   set A : ℝ := C1 * (1 + gammaSize)
-  have hA : 0 ≤ A := mul_nonneg hOneLe2 (by positivity)
+  have hA : 0 ≤ A := mul_nonneg hC1Nonneg (by positivity)
   obtain ⟨e, he⟩ := hg (ε / 2) (by positivity)
-    (hTwoLeC * (1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))))
-  refine ⟨hG7 ∪ generatedGroup ∪ generatedGroup.image (·⁻¹), Gc ∪ Gg ∪ hOneLe11 ∪ G2, e, fun d hd η hη => ?_⟩
-  obtain ⟨bigConst2, hSizeBound6, hgd⟩ := he d hd η hη
+    (constTwo * (1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))))
+  refine ⟨placeParameterSpace ∪ generatedGroup ∪ generatedGroup.image (·⁻¹), Gc ∪ Gg ∪ finiteGens ∪ G2, e, fun d hd η hη => ?_⟩
+  obtain ⟨bigConst2, hBigConstPos, hgd⟩ := he d hd η hη
   have hA1 : 0 < A + 1 := by linarith
   have hN1 : 0 < (N : ℝ) + Sc.card * A + 1 := by positivity
-  obtain ⟨ρ, hRhoPos, hRhoIneq, hRhoEstimate, hRhoBound16⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ ρ * (A + 1) ≤ bigConst2 ∧
+  obtain ⟨ρ, hRhoPos, hRhoLeOne, hRhoScaled, hRhoBound⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ 1 ∧ ρ * (A + 1) ≤ bigConst2 ∧
       ρ * (N + Sc.card * A + 1) ≤ ε / 2 :=
     ⟨min 1 (min (bigConst2 / (A + 1)) ((ε / 2) / (N + Sc.card * A + 1))),
-      lt_min one_pos (lt_min (div_pos hSizeBound6 hA1) (div_pos (by positivity) hN1)), min_le_left _ _,
+      lt_min one_pos (lt_min (div_pos hBigConstPos hA1) (div_pos (by positivity) hN1)), min_le_left _ _,
       (le_div_iff₀ hA1).1 ((min_le_right _ _).trans (min_le_left _ _)),
       (le_div_iff₀ hN1).1 ((min_le_right _ _).trans (min_le_right _ _))⟩
   refine ⟨ρ, hRhoPos, ?_⟩
-  intro F _ _ hF z₀ z hG₀ hG hMapCompat hcst hNoPair
-  obtain ⟨hdisc, a, b, hab⟩ := hNoPair
-  have hGAux : ∀ g ∈ Gc, g ∈ z.A := fun g h => hG g (by simp [h])
-  have hgGrowth : ∀ g ∈ Gg, g ∈ z.A := fun g h => hG g (by simp [h])
-  have hGOne : ∀ g ∈ hOneLe11, g ∈ z.A := fun g h => hG g (by simp [h])
-  have hGSq : ∀ g ∈ G2, g ∈ z.A := fun g h => hG g (by simp [h])
-  have hGNonneg : ∀ g ∈ hG7, g ∈ z₀.A := fun g h => hG₀ g (by simp [h])
-  have hVal2 : ∀ y ∈ generatedGroup, y ≠ 0 → z₀.val y ≠ 0 := fun y hy hy0 => val_ne_zero_of_unit2 z₀ hy0
+  intro F _ _ hF z₀ z hG₀ hG hValCompat hcst hDiscPair
+  obtain ⟨hdisc, a, b, hab⟩ := hDiscPair
+  have hGcMem : ∀ g ∈ Gc, g ∈ z.A := fun g h => hG g (by simp [h])
+  have hGgMem : ∀ g ∈ Gg, g ∈ z.A := fun g h => hG g (by simp [h])
+  have hSpecMem : ∀ g ∈ finiteGens, g ∈ z.A := fun g h => hG g (by simp [h])
+  have hG2Mem : ∀ g ∈ G2, g ∈ z.A := fun g h => hG g (by simp [h])
+  have hParamMem : ∀ g ∈ placeParameterSpace, g ∈ z₀.A := fun g h => hG₀ g (by simp [h])
+  have hValNeZero : ∀ y ∈ generatedGroup, y ≠ 0 → z₀.val y ≠ 0 := fun y hy hy0 => val_ne_zero_of_unit2 z₀ hy0
     (hG₀ y (Finset.mem_union_left _ (Finset.mem_union_right _ hy)))
     (hG₀ _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hy)))
   set s0 := scale_transfer_props P z₀ with hSymbolDef
   have hdPos : (0 : ℝ) < d := by rw [← hF]; exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  have hRhoAux5 : 1 ≤ ρ * s0 := le_trans (by linarith [log_discr_nonneg F]) hdisc
+  have hOneLeRhoS : 1 ≤ ρ * s0 := le_trans (by linarith [log_discr_nonneg F]) hdisc
   have hsPosPrime : 0 < s0 := lt_of_not_ge fun h => by
     have := mul_nonpos_of_nonneg_of_nonpos hRhoPos.le h; linarith
-  have hs0 : 1 ≤ s0 := by have := mul_le_mul_of_nonneg_right hRhoIneq hsPosPrime.le; linarith
-  have hSumLe3 : ∑ j, ht (z.val (c j)) ≤ gammaSize * (ρ * s0) := by
+  have hs0 : 1 ≤ s0 := by have := mul_le_mul_of_nonneg_right hRhoLeOne hsPosPrime.le; linarith
+  have hHeightSum : ∑ j, ht (z.val (c j)) ≤ gammaSize * (ρ * s0) := by
     calc ∑ j, ht (z.val (c j)) ≤ ∑ _j : γ, ρ * s0 := Finset.sum_le_sum fun j _ => hcst j
       _ = gammaSize * (ρ * s0) := by simp [gammaSize]
   have hS1 : ∀ f ∈ Sc ∪ extraSet, ht (z.val f) ≤ A * (ρ * s0) := fun f hf =>
-    calc ht (z.val f) ≤ C1 * (1 + ∑ j, ht (z.val (c j))) := hR1 F z hGOne f hf
-      _ ≤ C1 * ((1 + gammaSize) * (ρ * s0)) := mul_le_mul_of_nonneg_left (by linarith) hOneLe2
+    calc ht (z.val f) ≤ C1 * (1 + ∑ j, ht (z.val (c j))) := hR1 F z hSpecMem f hf
+      _ ≤ C1 * ((1 + gammaSize) * (ρ * s0)) := mul_le_mul_of_nonneg_left (by linarith) hC1Nonneg
       _ = A * (ρ * s0) := by ring
   obtain ⟨a', b', hab'⟩ := compare F 𝒰.B (NondegenerateIndices P 𝒰 X ι) (Fin P.n) (Fin X.s) Sc
     (fun β => z₀.val (P.logJacobian2 (𝒰.u β))) (fun β i => z₀.val (𝒰.u β i))
     (fun β => z.val (logJacobianDet X.D (ι ∘ 𝒰.u β.1.1 ∘ β.1.2))) (fun β i => z.val (ι (𝒰.u β.1.1 (β.1.2 i))))
-    (fun k => z.val k) (z.val ψ) N (hcon F z hGAux).1 (fun β => hVal2 _ (hGammaPow β) (𝒰.jacobian_det_ne_zero2 β))
-    (fun β i => hVal2 _ (hSwap3 β i) (𝒰.ne_zero β i)) (fun w μ hμ hk β => by
-      obtain ⟨e', hNonzero, h1, h3⟩ := (hcon F z hGAux).2 w μ hμ (fun y hy => hk ⟨y, hy⟩) β
+    (fun k => z.val k) (z.val ψ) N (hcon F z hGcMem).1 (fun β => hValNeZero _ (hLogJacMem β) (𝒰.jacobian_det_ne_zero2 β))
+    (fun β i => hValNeZero _ (hUMem β i) (𝒰.ne_zero β i)) (fun w μ hμ hk β => by
+      obtain ⟨e', hEMem, h1, h3⟩ := (hcon F z hGcMem).2 w μ hμ (fun y hy => hk ⟨y, hy⟩) β
       have hj : z.val (ι (logJacobianDet P.shiftDerivation (𝒰.u β))) = z₀.val (P.logJacobian2 (𝒰.u β)) := by
-        rw [logJacobianDet_eq_logJacobian2]; exact hMapCompat (Sum.inr (Sum.inr β))
-      refine ⟨⟨(β, e'), fun h0 => hNonzero (by rw [h0, val_zero2])⟩,
-        fun i' => ⟨e' i', hMapCompat (Sum.inr (Sum.inl (β, e' i')))⟩, ?_, ?_⟩
+        rw [logJacobianDet_eq_logJacobian2]; exact hValCompat (Sum.inr (Sum.inr β))
+      refine ⟨⟨(β, e'), fun h0 => hEMem (by rw [h0, val_zero2])⟩,
+        fun i' => ⟨e' i', hValCompat (Sum.inr (Sum.inl (β, e' i')))⟩, ?_, ?_⟩
       · rw [← hj]; exact h1
       · intro hw; rw [← hj]; exact h3 hw) a b
   rw [hF] at hab'
@@ -163,16 +163,16 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
       calc ∑ k : Sc, ht (z.val k) ≤ ∑ _k : Sc, A * (ρ * s0) :=
             Finset.sum_le_sum fun k _ => hS1 k (Finset.mem_union_left _ k.2)
         _ = Sc.card * (A * (ρ * s0)) := by simp
-    have e2 : (N : ℝ) ≤ N * (ρ * s0) := le_mul_of_one_le_right (Nat.cast_nonneg _) hRhoAux5
-    have e3 : ((N : ℝ) + Sc.card * A) * ρ ≤ ε / 2 := by linarith
-    have hEstimate12 : ((N : ℝ) + Sc.card * A) * (ρ * s0) ≤ ε / 2 * s0 := by
-      rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right e3 hsPosPrime.le
+    have e2 : (N : ℝ) ≤ N * (ρ * s0) := le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLeRhoS
+    have hErrRho : ((N : ℝ) + Sc.card * A) * ρ ≤ ε / 2 := by linarith
+    have hErrScaled : ((N : ℝ) + Sc.card * A) * (ρ * s0) ≤ ε / 2 * s0 := by
+      rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hErrRho hsPosPrime.le
     linarith
   have hfin : ε / 2 * d * s0 ≤ placeLogSum (fun β : NondegenerateIndices P 𝒰 X ι => z.val (logJacobianDet X.D (ι ∘ 𝒰.u β.1.1 ∘ β.1.2)))
       (fun β i => z.val (ι (𝒰.u β.1.1 (β.1.2 i)))) a' b' := by
     have := mul_le_mul_of_nonneg_left hK hdPos.le
     linarith
-  have hLiftMap2 : 0 ≤ ρ * A := mul_nonneg hRhoPos.le hA
+  have hRhoANonneg : 0 ≤ ρ * A := mul_nonneg hRhoPos.le hA
   have hRhoLe7 : ρ ≤ bigConst2 := by linarith
   have hD : 1 + Real.log |(discr F : ℝ)| ≤ bigConst2 * s0 :=
     hdisc.trans (mul_le_mul_of_nonneg_right hRhoLe7 hsPosPrime.le)
@@ -184,30 +184,30 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
   have hx : ∑ k, ht (z₀.val (P.x k)) ≤ (P.M + 1) * s0 := by
     calc ∑ k, ht (z₀.val (P.x k)) ≤ ∑ _k : Fin (P.M + 1), s0 := Finset.sum_le_sum fun k _ => coordinate_height_le_scale coordinate P z₀ k
       _ = (P.M + 1) * s0 := by simp
-  have hGenAux2 : ∀ i, ht (z₀.val (𝒰.gen i)) ≤ C0 * (P.M + 2) * s0 := fun i =>
+  have hGenHeight : ∀ i, ht (z₀.val (𝒰.gen i)) ≤ C0 * (P.M + 2) * s0 := fun i =>
     calc ht (z₀.val (𝒰.gen i)) ≤ C0 * (1 + ∑ k, ht (z₀.val (P.x k))) :=
-          hRBound F z₀ hGNonneg _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
+          hRBound F z₀ hParamMem _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
       _ ≤ C0 * ((P.M + 2) * s0) := mul_le_mul_of_nonneg_left (by linarith) hCNonneg
       _ = C0 * (P.M + 2) * s0 := by ring
-  have hC4 : ∀ g ∈ Gg, ht (z.val g) ≤ hTwoLeC * (1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))) * s0 :=
+  have hGgHeight : ∀ g ∈ Gg, ht (z.val g) ≤ constTwo * (1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))) * s0 :=
     fun g hg => by
-      have h1 := hSqBound F z hGSq g hg
+      have h1 := hRTwoBound F z hG2Mem g hg
       rw [Fintype.sum_sum_type] at h1
       have h2 : ∑ i : 𝒰.Index2, ht (z.val (Sum.elim c (ι ∘ 𝒰.gen) (Sum.inr i))) ≤
           Fintype.card 𝒰.Index2 * (C0 * (P.M + 2) * s0) := by
         calc _ ≤ ∑ _i : 𝒰.Index2, C0 * (P.M + 2) * s0 := Finset.sum_le_sum fun i _ => by
-              simp only [Sum.elim_inr, Function.comp_apply]; rw [hMapCompat i]; exact hGenAux2 i
+              simp only [Sum.elim_inr, Function.comp_apply]; rw [hValCompat i]; exact hGenHeight i
           _ = _ := by simp
       have h3 : ∑ j : γ, ht (z.val (Sum.elim c (ι ∘ 𝒰.gen) (Sum.inl j))) ≤ gammaSize * s0 := by
         simp only [Sum.elim_inl]
-        have := mul_le_mul_of_nonneg_right hRhoIneq hsPosPrime.le
-        have hNotMem7 : 0 ≤ gammaSize := by positivity
-        exact hSumLe3.trans (mul_le_mul_of_nonneg_left (by linarith) hNotMem7)
-      calc ht (z.val g) ≤ hTwoLeC * (1 + (∑ j : γ, ht (z.val (Sum.elim c (ι ∘ 𝒰.gen) (Sum.inl j))) +
+        have := mul_le_mul_of_nonneg_right hRhoLeOne hsPosPrime.le
+        have hGammaNonneg : 0 ≤ gammaSize := by positivity
+        exact hHeightSum.trans (mul_le_mul_of_nonneg_left (by linarith) hGammaNonneg)
+      calc ht (z.val g) ≤ constTwo * (1 + (∑ j : γ, ht (z.val (Sum.elim c (ι ∘ 𝒰.gen) (Sum.inl j))) +
             ∑ i : 𝒰.Index2, ht (z.val (Sum.elim c (ι ∘ 𝒰.gen) (Sum.inr i))))) := h1
-        _ ≤ hTwoLeC * ((1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))) * s0) :=
+        _ ≤ constTwo * ((1 + gammaSize + Fintype.card 𝒰.Index2 * (C0 * (P.M + 2))) * s0) :=
             mul_le_mul_of_nonneg_left (by linarith) hCTwoLe
         _ = _ := by ring
-  exact hgd F hF z s0 hsPosPrime hgGrowth hD hHtBound2 hC4 a' b' hfin
+  exact hgd F hF z s0 hsPosPrime hGgMem hD hHtBound2 hGgHeight a' b' hfin
 
 end ArithmeticCore.V.SmallHeight

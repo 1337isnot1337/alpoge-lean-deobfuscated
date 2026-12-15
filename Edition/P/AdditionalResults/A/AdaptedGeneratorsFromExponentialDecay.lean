@@ -59,7 +59,7 @@ private theorem BihomogeneousSystem.selected_product_norm_upper_bound (hχ : X.H
     exact pow_le_pow_right₀ (le_max_right _ _) (Finset.card_le_univ _)
   have h4 := h1 u.1
   have h5 := h2 u.2
-  have h6 := (norm_nonneg _).trans hc
+  have hcNonneg := (norm_nonneg _).trans hc
   have h7 := (norm_nonneg _).trans h4
   simp only [BihomogeneousSystem.abelian_unit_and_product_data, Sum.elim_inl, Bool.cond_true]
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ c)]
@@ -78,26 +78,26 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
   have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
-  have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
-  have hInvJNonneg : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
+  have hFibreNeZero : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
+  have hFormNe : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
   have ne := fourier_monomial_ne_zero2 X.denominator
-  have standardPencil : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
+  have hDenomDiff : DifferentiableAt ℂ (fun t : ℂ => fourierMonomial X.denominator (ξ + t • v)) 0 := by
     unfold fourierMonomial
     fun_prop
   have dA (a) : DifferentiableAt ℂ (fun t : ℂ => X.base s (ξ + t • v) a) 0 :=
     differentiable_at_zero_along_line2 (X.leftFourier s a) X.isOpen mem v
-  have hMAux (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
+  have hFibreDiff (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
     simpa only [mul_div_cancel_left₀ _ (ne _)] using
-      (differentiable_at_zero_along_line2 (X.rightFourier s b) X.isOpen mem v).fun_div standardPencil (ne _)
-  have hSplitBound : DifferentiableAt ℂ (fun t : ℂ => X.form s (ξ + t • v) j) 0 := by
+      (differentiable_at_zero_along_line2 (X.rightFourier s b) X.isOpen mem v).fun_div hDenomDiff (ne _)
+  have hDiff : DifferentiableAt ℂ (fun t : ℂ => X.form s (ξ + t • v) j) 0 := by
     simpa only [mul_div_cancel_left₀ _ (pow_ne_zero m (ne _))] using
-      (differentiable_at_zero_along_line2 (X.hasBoundedFourierExpansion_frame s j) X.isOpen mem v).fun_div (standardPencil.fun_pow m) (pow_ne_zero m (ne _))
-  have hApprox12 := (standardPencil.fun_pow (m * e + 1)).fun_mul (hSplitBound.fun_pow e)
-  have hA (a) := has_deriv_at_of_mul_eq_scaled (c := c) (hApprox12.fun_mul (hMAux b₀)) (by simp [ne, hInvJNonneg, prodB]) (dA a) (by
+      (differentiable_at_zero_along_line2 (X.hasBoundedFourierExpansion_frame s j) X.isOpen mem v).fun_div (hDenomDiff.fun_pow m) (pow_ne_zero m (ne _))
+  have hPowMul := (hDenomDiff.fun_pow (m * e + 1)).fun_mul (hDiff.fun_pow e)
+  have hA (a) := has_deriv_at_of_mul_eq_scaled (c := c) (hPowMul.fun_mul (hFibreDiff b₀)) (by simp [ne, hFormNe, hFibreNeZero]) (dA a) (by
     convert h (j, a, b₀) using 2 <;>
     · simp [BihomogeneousSystem.abelian_unit_and_product_data]
       ring)
-  have hB (b) := has_deriv_at_of_mul_eq_scaled (c := c) (hApprox12.fun_mul (dA a₀)) (by simp [ne, hInvJNonneg, a0]) (hMAux b) (by
+  have hB (b) := has_deriv_at_of_mul_eq_scaled (c := c) (hPowMul.fun_mul (dA a₀)) (by simp [ne, hFormNe, a0]) (hFibreDiff b) (by
     convert h (j, a₀, b) using 2 <;>
     · simp [BihomogeneousSystem.abelian_unit_and_product_data]
       ring)
@@ -114,9 +114,9 @@ theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBa
   have pos (ξ) : 0 < ‖fourierMonomial X.denominator ξ‖ ^ (m * e + 1) :=
     pow_pos (norm_pos_iff.2 (fourier_monomial_ne_zero2 _ _)) _
   refine ⟨K, hK, hd ▸ sub, fun ξ hξ h0 => ?_, fun ξ hξ h => ?_⟩
-  · obtain ⟨s', combined, hXi, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
-    have h1 := low s' combined (hr ▸ hXi)
-    have h2 : Y.value s' combined ∘ Prod.map Sum.inr id = 0 := by
+  · obtain ⟨s', hsSub, hReduce, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
+    have h1 := low s' hsSub (hr ▸ hReduce)
+    have h2 : Y.value s' hsSub ∘ Prod.map Sum.inr id = 0 := by
       rw [h] at h0
       exact (smul_eq_zero_iff_right ha).1 h0
     rw [← hWitness, h2, norm_zero] at h1

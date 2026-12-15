@@ -31,10 +31,10 @@ private theorem pow_dvd_mul_deriv_pow {k : Type*} [CommRing k] {S : Type*}
   | succ m ih =>
       obtain ⟨c, hc⟩ := ih
       refine ⟨c + Δ b, ?_⟩
-      have hDistSwap : b ^ (m + 1) = b * b ^ m := by ring
+      have hPowSucc : b ^ (m + 1) = b * b ^ m := by ring
       have hl : Δ (b * b ^ m) = b * Δ (b ^ m) + b ^ m * Δ b := by
         simp
-      rw [hDistSwap, hl]
+      rw [hPowSucc, hl]
       linear_combination b * hc
 
 theorem pow_mul_iterate_mem_of_deriv_le (k : Type*) [CommRing k] {S : Type*} [CommRing S] [Algebra k S]
@@ -48,20 +48,20 @@ theorem pow_mul_iterate_mem_of_deriv_le (k : Type*) [CommRing k] {S : Type*} [Co
       simpa using hg
   | succ j ih =>
       intro g hg
-      have hIAux3 : b ^ j * (⇑Δ)^[j] g ∈ J := ih g hg
-      have hAux : b * Δ (b ^ j * (⇑Δ)^[j] g) ∈ J :=
-        hMulLe72 (Ideal.mul_mem_mul hb (deriv_mem_derivIdeal k J Δ hIAux3))
+      have hIter : b ^ j * (⇑Δ)^[j] g ∈ J := ih g hg
+      have hMulDelta : b * Δ (b ^ j * (⇑Δ)^[j] g) ∈ J :=
+        hMulLe72 (Ideal.mul_mem_mul hb (deriv_mem_derivIdeal k J Δ hIter))
       obtain ⟨c, hc⟩ := pow_dvd_mul_deriv_pow Δ b j
       have hDiffMul : Δ (b ^ j * (⇑Δ)^[j] g)
           = b ^ j * Δ ((⇑Δ)^[j] g) + (⇑Δ)^[j] g * Δ (b ^ j) := by
         simp
-      have hIterate : (⇑Δ)^[j + 1] g = Δ ((⇑Δ)^[j] g) := Function.iterate_succ_apply' (⇑Δ) j g
+      have hIterSucc : (⇑Δ)^[j + 1] g = Δ ((⇑Δ)^[j] g) := Function.iterate_succ_apply' (⇑Δ) j g
       have hRewrite32 : b ^ (j + 1) * (⇑Δ)^[j + 1] g
           = b * Δ (b ^ j * (⇑Δ)^[j] g) - c * (b ^ j * (⇑Δ)^[j] g) := by
-        rw [hIterate, hDiffMul]
+        rw [hIterSucc, hDiffMul]
         linear_combination (-((⇑Δ)^[j] g)) * hc
       rw [hRewrite32]
-      exact Submodule.sub_mem J hAux (Ideal.mul_mem_left J c hIAux3)
+      exact Submodule.sub_mem J hMulDelta (Ideal.mul_mem_left J c hIter)
 
 end Stability
 
@@ -79,7 +79,7 @@ theorem truncated_taylor_of_deriv_sq_zero (σ : R →+* S) (D : Derivation A R R
   have h2 : (⇑D)^[2] f = 0 := by
     rw [show (2 : ℕ) = 1 + 1 from rfl, Function.iterate_add_apply]
     simp [hf]
-  have hEvalZero : ∀ j : ℕ, 2 ≤ j → (⇑D)^[j] f = 0 := by
+  have hIterVanish : ∀ j : ℕ, 2 ≤ j → (⇑D)^[j] f = 0 := by
     intro j hj
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
     rw [Nat.add_comm, Function.iterate_add_apply, h2]
@@ -96,7 +96,7 @@ theorem truncated_taylor_of_deriv_sq_zero (σ : R →+* S) (D : Derivation A R R
       rcases Nat.lt_or_ge j 2 with h | h
       · exact absurd (Finset.mem_range.mpr h) hj
       · exact h
-    rw [hEvalZero j hj2]
+    rw [hIterVanish j hj2]
     simp
   rw [DerivationLift.truncated_taylor_eq_sum, ← hsum]
   simp [Finset.sum_range_succ]
@@ -218,10 +218,10 @@ private theorem lift_congruence_of_unramified (P : Type*) {R B : Type*} [CommRin
         show Ideal.Quotient.mk (m ^ (k + 1)) (T (a + b) - φ' (a + b))
             = Ideal.Quotient.mk (m ^ (k + 1)) (T a - φ' a)
               + Ideal.Quotient.mk (m ^ (k + 1)) (T b - φ' b)
-        have hRatioBound2 : T (a + b) - φ' (a + b) = T a - φ' a + (T b - φ' b) := by
+        have hAddDiff : T (a + b) - φ' (a + b) = T a - φ' a + (T b - φ' b) := by
           rw [hAdd2, map_add]
           ring
-        rw [hRatioBound2, map_add]
+        rw [hAddDiff, map_add]
       map_smul' := by
         intro p a
         show Ideal.Quotient.mk (m ^ (k + 1)) (T (p • a) - φ' (p • a))
@@ -271,7 +271,7 @@ theorem taylor_congruent_of_unramified (P : Type*) [CommRing P] {A R B : Type*}
     (N : ℕ) (hN : 1 ≤ N) (f : R) :
     DerivationLift.truncatedTaylor φ D β N f - φ' f ∈ maximalIdeal B ^ N := by
   have hPowMem7 : β ^ N ∈ maximalIdeal B ^ N := Ideal.pow_mem_pow hβ N
-  have hMulMem8 : ∀ x y : R,
+  have hMulProp : ∀ x y : R,
       DerivationLift.truncatedTaylor φ D β N (x * y)
         - DerivationLift.truncatedTaylor φ D β N x * DerivationLift.truncatedTaylor φ D β N y
         ∈ maximalIdeal B ^ N :=
@@ -297,20 +297,20 @@ theorem taylor_congruent_of_unramified (P : Type*) [CommRing P] {A R B : Type*}
     induction k with
     | zero => intro h; exact absurd h (by omega)
     | succ k ih =>
-      intro _ hkLe
-      rcases Nat.eq_zero_or_pos k with hkReal | hkBound5
-      · subst hkReal
+      intro _ hHyp
+      rcases Nat.eq_zero_or_pos k with hkZero | hkBound5
+      · subst hkZero
         exact hbase
-      · have hUpper5 : 1 ≤ k := hkBound5
+      · have hOneLeK : 1 ≤ k := hkBound5
         have hkle : maximalIdeal B ^ N ≤ maximalIdeal B ^ (k + 1) :=
-          Ideal.pow_le_pow_right hkLe
+          Ideal.pow_le_pow_right hHyp
         exact fun x =>
-          lift_congruence_of_unramified P φ' (maximalIdeal B) (DerivationLift.truncatedTaylor φ D β N) k hUpper5
+          lift_congruence_of_unramified P φ' (maximalIdeal B) (DerivationLift.truncatedTaylor φ D β N) k hOneLeK
             (fun a b => DerivationLift.truncated_taylor_add2 φ D β N a b)
             (DerivationLift.truncated_taylor_one2 φ D β N hN)
-            (fun a b => hkle (hMulMem8 a b))
+            (fun a b => hkle (hMulProp a b))
             (fun p => hkle (hPN p))
-            (ih hUpper5 (by omega)) x
+            (ih hOneLeK (by omega)) x
   exact key N hN le_rfl f
 
 theorem sub_mem_span_sup_maximalIdeal_pow (P : Type*) [CommRing P] {A R B : Type*}
@@ -353,22 +353,22 @@ theorem sub_mem_iInf_span_sup_maximal_pow (P : Type*) [CommRing P] {A R B : Type
 private theorem mem_of_mem_sup_maximalIdeal_pow {B : Type*} [CommRing B] [IsLocalRing B]
     [IsNoetherianRing B] (J : Ideal B) (hIndexJ : J ≤ IsLocalRing.maximalIdeal B) (x : B)
     (hx : ∀ N : ℕ, x ∈ J ⊔ IsLocalRing.maximalIdeal B ^ N) : x ∈ J := by
-  have hValueNeZero4 : IsLocalRing.maximalIdeal B ≠ ⊤ := (IsLocalRing.maximalIdeal.isMaximal B).ne_top
-  have hJNe : J ≠ ⊤ := by
+  have hMaxNeTop : IsLocalRing.maximalIdeal B ≠ ⊤ := (IsLocalRing.maximalIdeal.isMaximal B).ne_top
+  have hJNeTop : J ≠ ⊤ := by
     intro h
-    apply hValueNeZero4
+    apply hMaxNeTop
     rw [eq_top_iff]
     rw [h] at hIndexJ
     exact hIndexJ
   have : Nontrivial (B ⧸ J) := by
-    refine ⟨0, 1, fun h => hJNe ?_⟩
+    refine ⟨0, 1, fun h => hJNeTop ?_⟩
     rw [Ideal.eq_top_iff_one]
     refine Ideal.Quotient.eq_zero_iff_mem.1 ?_
     rw [map_one]
     exact h.symm
   have : IsLocalRing (B ⧸ J) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective
-  have hNeTop3 : Ideal.map (Ideal.Quotient.mk J) (IsLocalRing.maximalIdeal B) ≠ ⊤ := by
+  have hMapNeTop : Ideal.map (Ideal.Quotient.mk J) (IsLocalRing.maximalIdeal B) ≠ ⊤ := by
     intro h
     have h1 : (1 : B ⧸ J) ∈ Ideal.map (Ideal.Quotient.mk J) (IsLocalRing.maximalIdeal B) := by
       rw [h]
@@ -381,11 +381,11 @@ private theorem mem_of_mem_sup_maximalIdeal_pow {B : Type*} [CommRing B] [IsLoca
     have h3 : (1 : B) ∈ IsLocalRing.maximalIdeal B := by
       have h4 := Submodule.add_mem (IsLocalRing.maximalIdeal B) (hIndexJ h2) hy
       simp at h4
-    exact hValueNeZero4 ((Ideal.eq_top_iff_one _).2 h3)
+    exact hMaxNeTop ((Ideal.eq_top_iff_one _).2 h3)
   have hbot : (⨅ i : ℕ,
       (Ideal.map (Ideal.Quotient.mk J) (IsLocalRing.maximalIdeal B)) ^ i) = ⊥ := by
     apply Ideal.iInf_pow_eq_bot_of_isLocalRing
-    exact hNeTop3
+    exact hMapNeTop
   have hmem : ∀ N : ℕ, Ideal.Quotient.mk J x ∈
       (Ideal.map (Ideal.Quotient.mk J) (IsLocalRing.maximalIdeal B)) ^ N := by
     intro N
@@ -411,10 +411,10 @@ theorem sub_mem_span_of_taylor_congruence (P : Type*) [CommRing P] {A R B : Type
     (f : R) :
     φ f - φ' f ∈ Ideal.span ({β} : Set B) := by
   have h := sub_mem_iInf_span_sup_maximal_pow P φ φ' D β hcong hβ hrep f
-  have imported_bound_spec : ∀ N : ℕ, φ f - φ' f ∈ Ideal.span ({β} : Set B) ⊔ maximalIdeal B ^ N :=
+  have hDiffMem : ∀ N : ℕ, φ f - φ' f ∈ Ideal.span ({β} : Set B) ⊔ maximalIdeal B ^ N :=
     (Submodule.mem_iInf _).1 h
   exact mem_of_mem_sup_maximalIdeal_pow (Ideal.span ({β} : Set B))
-    (Ideal.span_le.2 (Set.singleton_subset_iff.2 hβ)) (φ f - φ' f) imported_bound_spec
+    (Ideal.span_le.2 (Set.singleton_subset_iff.2 hβ)) (φ f - φ' f) hDiffMem
 
 theorem sub_mem_of_taylor_congruence (P : Type*) [CommRing P] {A R B : Type*}
     [CommRing A] [CommRing R] [CommRing B] [Algebra P R] [Algebra A R]

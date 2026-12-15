@@ -43,21 +43,21 @@ theorem eq_of_pow_eq_of_ne_zero {Γ : Type} [LinearOrderedCommGroupWithZero Γ] 
   · exact h'
   · exact absurd h (pow_lt_pow_left₀ h' zero_le hn).ne'
 
-theorem exists_val_eq_base_of_pow_eq [IsAlgClosed K] (V : ResidualTranscendentalValuation L W) {x : L} (x0 : x ≠ 0) {ci powAct : K} (hci : ci ≠ 0) {i j : ℕ}
+theorem exists_val_eq_base_of_pow_eq [IsAlgClosed K] (V : ResidualTranscendentalValuation L W) {x : L} (x0 : x ≠ 0) {ci cj : K} (hci : ci ≠ 0) {i j : ℕ}
     (hij : j < i) (h : V.V.valuation (algebraMap K L ci) * V.V.valuation x ^ i =
-      V.V.valuation (algebraMap K L powAct) * V.V.valuation x ^ j) :
+      V.V.valuation (algebraMap K L cj) * V.V.valuation x ^ j) :
     ∃ a : K, V.V.valuation x = V.V.valuation (algebraMap K L a) := by
   obtain ⟨m, rfl⟩ : ∃ m, i = j + (m + 1) := ⟨i - j - 1, by omega⟩
   have hx : V.V.valuation x ≠ 0 := (Valuation.ne_zero_iff _).2 x0
-  have hCoord8 : V.V.valuation (algebraMap K L ci) ≠ 0 := (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero _).2 hci)
+  have hValNeZero : V.V.valuation (algebraMap K L ci) ≠ 0 := (Valuation.ne_zero_iff _).2 ((_root_.map_ne_zero _).2 hci)
   rw [pow_add] at h
   have h' : (V.V.valuation (algebraMap K L ci) * V.V.valuation x ^ (m + 1)) * V.V.valuation x ^ j =
-      V.V.valuation (algebraMap K L powAct) * V.V.valuation x ^ j := by
+      V.V.valuation (algebraMap K L cj) * V.V.valuation x ^ j := by
     rw [← h, mul_assoc, mul_comm (V.V.valuation x ^ (m + 1))]
   have h2 := mul_right_cancel₀ (pow_ne_zero j hx) h'
-  have h3 : V.V.valuation x ^ (m + 1) = V.V.valuation (algebraMap K L powAct) / V.V.valuation (algebraMap K L ci) :=
-    eq_div_of_mul_eq hCoord8 (by rw [mul_comm]; exact h2)
-  obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq (powAct / ci) (Nat.succ_pos m)
+  have h3 : V.V.valuation x ^ (m + 1) = V.V.valuation (algebraMap K L cj) / V.V.valuation (algebraMap K L ci) :=
+    eq_div_of_mul_eq hValNeZero (by rw [mul_comm]; exact h2)
+  obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq (cj / ci) (Nat.succ_pos m)
   refine ⟨b, eq_of_pow_eq_of_ne_zero (Nat.succ_ne_zero m) ?_⟩
   rw [h3, ← map_pow, ← map_pow, hb, map_div₀, map_div₀]
 
@@ -66,33 +66,33 @@ theorem exists_scalar_valuation_eq [IsAlgClosed K] [coordinateData.V.hasGraphSiz
   classical
   rcases eq_or_ne x 0 with rfl | x0
   · exact ⟨0, by simp⟩
-  obtain ⟨t, ht⟩ := V.hundred_le_lam
-  have hStepError := transcendental_of_residue_transcendental2 V ht
-  have := coordinateData.V.finite_dimensional_over_parameter hStepError
+  obtain ⟨t, ht⟩ := V.hGenusBound4
+  have hRelation48 := transcendental_of_residue_transcendental2 V ht
+  have := coordinateData.V.finite_dimensional_over_parameter hRelation48
   obtain ⟨p, hp, hpx⟩ := Algebra.IsAlgebraic.isAlgebraic (R := K⟮t⟯) x
-  obtain ⟨D, hD, hq⟩ := exists_common_polynomial_denominator3 hStepError (Finset.range (p.natDegree + 1)) (fun i => p.coeff i)
+  obtain ⟨D, hD, hq⟩ := exists_common_polynomial_denominator3 hRelation48 (Finset.range (p.natDegree + 1)) (fun i => p.coeff i)
   choose! q hq using hq
   have hsum : ∑ i ∈ Finset.range (p.natDegree + 1), aeval t (q i) * x ^ i = 0 := by
     calc _ = ∑ i ∈ Finset.range (p.natDegree + 1), aeval t D * (p.coeff i • x ^ i) :=
           Finset.sum_congr rfl fun i hi => by rw [hq i hi, Algebra.smul_def]; ring
       _ = 0 := by rw [← Finset.mul_sum, ← aeval_eq_sum_range, hpx, mul_zero]
-  have hNonzero : ∀ i ∈ Finset.range (p.natDegree + 1), p.coeff i ≠ 0 → aeval t (q i) * x ^ i ≠ 0 :=
+  have hTermNeZero : ∀ i ∈ Finset.range (p.natDegree + 1), p.coeff i ≠ 0 → aeval t (q i) * x ^ i ≠ 0 :=
     fun i hi hc => by
       rw [hq i hi]
-      exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hc) fun e => hStepError ⟨D, hD, e⟩) (pow_ne_zero _ x0)
-  have hVal2 : ∀ i, aeval t (q i) * x ^ i ≠ 0 → ∃ c : K, c ≠ 0 ∧
+      exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hc) fun e => hRelation48 ⟨D, hD, e⟩) (pow_ne_zero _ x0)
+  have hCoeffExists : ∀ i, aeval t (q i) * x ^ i ≠ 0 → ∃ c : K, c ≠ 0 ∧
       V.V.valuation (aeval t (q i) * x ^ i) = V.V.valuation (algebraMap K L c) * V.V.valuation x ^ i :=
     fun i h => by
-      have hqPos2 : q i ≠ 0 := by rintro e; rw [e, map_zero, zero_mul] at h; exact h rfl
-      obtain ⟨c, c0, hc, -⟩ := exists_scalar_bounding_coeff_valuation V ht (q i) hqPos2
+      have hqNe20 : q i ≠ 0 := by rintro e; rw [e, map_zero, zero_mul] at h; exact h rfl
+      obtain ⟨c, c0, hc, -⟩ := exists_scalar_bounding_coeff_valuation V ht (q i) hqNe20
       exact ⟨c, c0, by rw [map_mul, map_pow, hc]⟩
   have hlm := Finset.self_mem_range_succ p.natDegree
   obtain ⟨one_le_I_two, hi1, hmax⟩ := (Finset.range (p.natDegree + 1)).exists_max_image
     (fun i => V.V.valuation (aeval t (q i) * x ^ i)) ⟨_, hlm⟩
-  have hlead := hNonzero _ hlm (by rwa [coeff_natDegree, Ne, leadingCoeff_eq_zero])
+  have hlead := hTermNeZero _ hlm (by rwa [coeff_natDegree, Ne, leadingCoeff_eq_zero])
   have h1 : aeval t (q one_le_I_two) * x ^ one_le_I_two ≠ 0 := fun e =>
     hlead ((Valuation.zero_iff _).1 (le_antisymm ((hmax _ hlm).trans (by rw [e, map_zero])) zero_le))
-  obtain ⟨j, -, hji, hjNe⟩ : ∃ j ∈ Finset.range (p.natDegree + 1), j ≠ one_le_I_two ∧
+  obtain ⟨j, -, hji, hjSpec⟩ : ∃ j ∈ Finset.range (p.natDegree + 1), j ≠ one_le_I_two ∧
       V.V.valuation (aeval t (q j) * x ^ j) = V.V.valuation (aeval t (q one_le_I_two) * x ^ one_le_I_two) := by
     by_contra! H
     have hlt : ∀ j ∈ (Finset.range (p.natDegree + 1)).erase one_le_I_two,
@@ -104,46 +104,46 @@ theorem exists_scalar_valuation_eq [IsAlgClosed K] [coordinateData.V.hasGraphSiz
     rw [← Finset.add_sum_erase _ _ hi1, Valuation.map_add_eq_of_lt_left _ hl, map_zero] at e2
     exact (Valuation.ne_zero_iff _).2 h1 e2
   have hj0 : aeval t (q j) * x ^ j ≠ 0 := fun e => by
-    rw [e, map_zero, eq_comm, Valuation.zero_iff] at hjNe; exact h1 hjNe
-  obtain ⟨ci, hInvNeZero2, hci⟩ := hVal2 one_le_I_two h1
-  obtain ⟨powAct, hjSpec4, hcj⟩ := hVal2 j hj0
-  rw [hci, hcj] at hjNe
+    rw [e, map_zero, eq_comm, Valuation.zero_iff] at hjSpec; exact h1 hjSpec
+  obtain ⟨ci, hciSpec, hci⟩ := hCoeffExists one_le_I_two h1
+  obtain ⟨cj, hjSpec4, hcj⟩ := hCoeffExists j hj0
+  rw [hci, hcj] at hjSpec
   rcases lt_or_gt_of_ne hji with h | h
-  · exact exists_val_eq_base_of_pow_eq V x0 hInvNeZero2 h hjNe.symm
-  · exact exists_val_eq_base_of_pow_eq V x0 hjSpec4 h hjNe
+  · exact exists_val_eq_base_of_pow_eq V x0 hciSpec h hjSpec.symm
+  · exact exists_val_eq_base_of_pow_eq V x0 hjSpec4 h hjSpec
 
 theorem linear_independent_lift_of_residue [IsAlgClosed K] [coordinateData.V.hasGraphSizeBound K L] [IsAlgClosed (ResidueField W)] (V : ResidualTranscendentalValuation L W) {t : L}
     (ht : HasTranscendentalResidue K V.V t) (s : Finset V.residueField4)
     (hs : LinearIndependent (ResidueField W)⟮V.reduce2 t⟯ fun i : s => (i : V.residueField4))
     (l : V.residueField4 → L) (hl : ∀ y, l y ∈ V.V ∧ V.reduce2 (l y) = y) : LinearIndependent K⟮t⟯ fun i : s => l i := by
   classical
-  have hStepError := transcendental_of_residue_transcendental2 V ht
+  have hRelation48 := transcendental_of_residue_transcendental2 V ht
   have hτ := (label_symmetry_iff_transcendental_residue V t).1 ht
   rw [linearIndependent_iff'] at hs ⊢
-  intro s' g hg i0 hiBound3
+  intro s' g hg i0 hi0Mem
   by_contra hg0
-  obtain ⟨D, hD, hq⟩ := exists_common_polynomial_denominator3 hStepError s' g
+  obtain ⟨D, hD, hq⟩ := exists_common_polynomial_denominator3 hRelation48 s' g
   choose! q hq using hq
   have hrel : ∑ i ∈ s', aeval t (q i) * l i = 0 := by
     calc _ = ∑ i ∈ s', aeval t D * (g i • l i) :=
           Finset.sum_congr rfl fun i hi => by rw [hq i hi, Algebra.smul_def]; ring
       _ = 0 := by rw [← Finset.mul_sum, hg, mul_zero]
-  have hqPos2 : q i0 ≠ 0 := fun e => by
-    have := hq i0 hiBound3
+  have hqNe20 : q i0 ≠ 0 := fun e => by
+    have := hq i0 hi0Mem
     rw [e, map_zero, eq_comm] at this
-    exact mul_ne_zero ((_root_.map_ne_zero _).2 hg0) (fun e => hStepError ⟨D, hD, e⟩) this
-  obtain ⟨c, -, p, hp, one_le_I_two, hi1, n, hn⟩ := exists_normalized_polynomial_family (W := W) s' q ⟨i0, hiBound3, hqPos2⟩
+    exact mul_ne_zero ((_root_.map_ne_zero _).2 hg0) (fun e => hRelation48 ⟨D, hD, e⟩) this
+  obtain ⟨c, -, p, hp, one_le_I_two, hi1, n, hn⟩ := exists_normalized_polynomial_family (W := W) s' q ⟨i0, hi0Mem, hqNe20⟩
   have hmem : ∀ i ∈ s', aeval t ((p i).map W.subtype) * l i ∈ V.V := fun i _ =>
     mul_mem (red_aeval V ht.1 (p i)).1 (hl i).1
-  have hSumZero3 : ∑ i ∈ s', aeval t ((p i).map W.subtype) * l i = 0 := by
+  have hSumZero : ∑ i ∈ s', aeval t ((p i).map W.subtype) * l i = 0 := by
     calc _ = ∑ i ∈ s', algebraMap K L c⁻¹ * (aeval t (q i) * l i) :=
           Finset.sum_congr rfl fun i hi => by rw [hp i hi, map_mul, aeval_C, mul_assoc]
       _ = 0 := by rw [← Finset.mul_sum, hrel, mul_zero]
-  have hReductionBound := (sum_mem_and_residue_sum V s' _ hmem).2
-  rw [hSumZero3, V.residue_zero] at hReductionBound
+  have hMemProp := (sum_mem_and_residue_sum V s' _ hmem).2
+  rw [hSumZero, V.residue_zero] at hMemProp
   have h0 : ∑ i ∈ s', aeval (AdjoinSimple.gen (ResidueField W) (V.reduce2 t)) ((p i).map (residue W)) •
       (i : V.residueField4) = 0 := by
-    rw [hReductionBound]
+    rw [hMemProp]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [V.residue_mul2 (red_aeval V ht.1 (p i)).1 (hl i).1, (red_aeval V ht.1 (p i)).2, (hl i).2,
       Algebra.smul_def, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
@@ -155,13 +155,13 @@ theorem linear_independent_lift_of_residue [IsAlgClosed K] [coordinateData.V.has
 
 theorem residue_field_has_graph_size_bound [IsAlgClosed K] [coordinateData.V.hasGraphSizeBound K L] [IsAlgClosed (ResidueField W)] (V : ResidualTranscendentalValuation L W) :
     coordinateData.V.hasGraphSizeBound (ResidueField W) V.residueField4 := by
-  obtain ⟨t, ht⟩ := V.hundred_le_lam
+  obtain ⟨t, ht⟩ := V.hGenusBound4
   have := coordinateData.V.finite_dimensional_over_parameter (transcendental_of_residue_transcendental2 V ht)
-  choose l hLamBound2 hLogTwo3 using V.reduce_surjective5
+  choose l hLift60 hLiftEq35 using V.reduce_surjective5
   refine ⟨⟨V.reduce2 t, (label_symmetry_iff_transcendental_residue V t).1 ht, ?_⟩⟩
   refine Module.rank_lt_aleph0_iff.1 ((_root_.rank_le (n := finrank K⟮t⟯ L) fun s hs => ?_).trans_lt
     (Cardinal.natCast_lt_aleph0))
-  have := (linear_independent_lift_of_residue V ht s hs l fun y => ⟨hLamBound2 y, hLogTwo3 y⟩).fintype_card_le_finrank
+  have := (linear_independent_lift_of_residue V ht s hs l fun y => ⟨hLift60 y, hLiftEq35 y⟩).fintype_card_le_finrank
   simpa using this
 
 end ArithmeticCore.Pipeline.ComponentValuations

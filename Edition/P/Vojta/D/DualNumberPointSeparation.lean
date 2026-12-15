@@ -66,19 +66,19 @@ private theorem exists_separating_poly_degree_bound (R ι : Type) [CommRing R] [
   | succ c ih =>
     intro S z hS
     set V := S.image fun k => (z k 0).fst
-    obtain ⟨v, hvV, hvMin⟩ :=
+    obtain ⟨v, hvMemV, hvMin⟩ :=
       V.exists_min_image (fun w => (S.filter fun k => (z k 0).fst = w).card) (hS.image _)
     set T := S.filter fun k => (z k 0).fst = v
-    have hTNeZero : T.Nonempty := by
-      obtain ⟨k, hk, hkv⟩ := Finset.mem_image.mp hvV
+    have hTNonempty : T.Nonempty := by
+      obtain ⟨k, hk, hkv⟩ := Finset.mem_image.mp hvMemV
       exact ⟨k, Finset.mem_filter.mpr ⟨hk, hkv⟩⟩
-    obtain ⟨i, hiAux2, ν, P, hν, hIndexWeightEq, hfst, hiso⟩ := ih T (fun k j => z k j.succ) hTNeZero
-    have hiS := (Finset.mem_filter.mp hiAux2).1
-    have hiBound3 : (z i 0).fst = v := (Finset.mem_filter.mp hiAux2).2
-    have hVPos : 0 < V.card := Finset.card_pos.mpr ⟨v, hvV⟩
-    have hW : (V.erase v).card = V.card - 1 := Finset.card_erase_of_mem hvV
+    obtain ⟨i, hiMem, ν, P, hν, hIndexWeightEq, hfst, hiso⟩ := ih T (fun k j => z k j.succ) hTNonempty
+    have hiS := (Finset.mem_filter.mp hiMem).1
+    have hFstEq : (z i 0).fst = v := (Finset.mem_filter.mp hiMem).2
+    have hCardPos : 0 < V.card := Finset.card_pos.mpr ⟨v, hvMemV⟩
+    have hW : (V.erase v).card = V.card - 1 := Finset.card_erase_of_mem hvMemV
     set Q : MvPolynomial (Fin (c + 1)) R := ∏ w ∈ V.erase v, (X 0 - C w) ^ 2 with hQ
-    have hEvalEq33 : ∀ k, aeval (z k) Q = ∏ w ∈ V.erase v, (z k 0 - algebraMap R _ w) ^ 2 := by
+    have hAevalQ : ∀ k, aeval (z k) Q = ∏ w ∈ V.erase v, (z k 0 - algebraMap R _ w) ^ 2 := by
       intro k
       simp [hQ, map_prod]
     have hRenameEval : ∀ k, aeval (z k) (rename Fin.succ P) = aeval (fun j => z k j.succ) P := by
@@ -110,23 +110,23 @@ private theorem exists_separating_poly_degree_bound (R ι : Type) [CommRing R] [
         simp only [Fin.cons_succ]
         have := hIndexWeightEq j'
         omega
-    · rw [fst_aeval_eq_aeval_fst, map_mul, ← fst_aeval_eq_aeval_fst, ← fst_aeval_eq_aeval_fst, hEvalEq33, hRenameEval]
+    · rw [fst_aeval_eq_aeval_fst, map_mul, ← fst_aeval_eq_aeval_fst, ← fst_aeval_eq_aeval_fst, hAevalQ, hRenameEval]
       refine mul_ne_zero ?_ hfst
       rw [show ∀ (s : Finset R) (f : R → DualNumber R),
           (∏ w ∈ s, f w).fst = ∏ w ∈ s, (f w).fst
         from fun s f => map_prod (TrivSqZeroExt.fstHom R R R) f s]
       refine Finset.prod_ne_zero_iff.mpr fun w hw => ?_
-      simp only [TrivSqZeroExt.fst_pow, TrivSqZeroExt.fst_sub, hiBound3,
+      simp only [TrivSqZeroExt.fst_pow, TrivSqZeroExt.fst_sub, hFstEq,
         TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.fst_inl]
       exact pow_ne_zero _ (sub_ne_zero.mpr (Finset.ne_of_mem_erase hw).symm)
     · intro k hk
-      rw [map_mul, hEvalEq33, hRenameEval]
+      rw [map_mul, hAevalQ, hRenameEval]
       by_cases hkv : (z k 0).fst = v
       · rcases hiso k (Finset.mem_filter.mpr ⟨hk, hkv⟩) with h | h
         · left
           intro j
           refine Fin.cases ?_ (fun j' => h j') j
-          rw [hkv, hiBound3]
+          rw [hkv, hFstEq]
         · right
           rw [h, mul_zero]
       · right

@@ -39,7 +39,7 @@ private theorem logHeight_aeval_le {ι : Type} [Fintype ι] (w : ι → F) {g : 
     refine le_trans ?_ hP.2
     simpa using Finset.card_nsmul_le_sum P.support (fun m => (P.coeff m).natAbs) 1
       fun m hm => Int.natAbs_pos.mpr (mem_support_iff.mp hm)
-  have hPointwise (m) (hm : m ∈ P.support) :
+  have hCoeffHeight (m) (hm : m ∈ P.support) :
       logHeight₁ ((P.coeff m : F) * ∏ l, w l ^ m l) ≤ d * (P.coeff m).natAbs + g * H := by
     refine (logHeight₁_mul_le _ _).trans (add_le_add (logHeight_intCast_le2 _) ?_)
     refine (logHeight₁_prod_le _ _).trans ?_
@@ -55,7 +55,7 @@ private theorem logHeight_aeval_le {ι : Type} [Fintype ι] (w : ι → F) {g : 
   rw [totalWeight_eq_finrank]
   have hLogBound28 : Real.log P.support.card ≤ 2 ^ g :=
     (Real.log_le_self (Nat.cast_nonneg _)).trans (by exact_mod_cast hcard)
-  have hs := Finset.sum_le_sum hPointwise
+  have hs := Finset.sum_le_sum hCoeffHeight
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul] at hs
   have hc : (∑ m ∈ P.support, ((P.coeff m).natAbs : ℝ)) ≤ 2 ^ g := by exact_mod_cast hP.2
   have hk : (P.support.card : ℝ) ≤ 2 ^ g := by exact_mod_cast hcard
@@ -74,22 +74,22 @@ private theorem two_pow_mul_succ_le_pow_self (b : ℕ) : 2 ^ (b + 2) * (b + 1) �
 
 private theorem succ_pow_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (b : ℕ) :
     (b + 2) ^ (b + 2) ≤ G' b := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun c =>
+  have hIdLe : id ≤ G := fun c =>
     (Nat.le_add_right c 2).trans ((Nat.le_self_pow (by omega) _).trans (h.1.2 c))
   calc (b + 2) ^ (b + 2) ≤ G b := h.1.2 b
-    _ ≤ G^[98] (G b) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G b)
+    _ ≤ G^[98] (G b) := Function.id_le_iterate_of_id_le hIdLe 98 (G b)
     _ = G^[99] b := (Function.iterate_succ_apply G 98 b).symm
     _ ≤ G' b := h.2 b
 
 theorem quot_height_bound_holds : QuotientHeightBoundOfLift := by
-  intro G G' hG g F ι _ _ _ w x ⟨a, b, ha, hb, hNonneg6, hx⟩
+  intro G G' hG g F ι _ _ _ w x ⟨a, b, ha, hb, hRel, hx⟩
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
   set H := ∑ l, logHeight₁ (w l)
   have hH : 0 ≤ H := Finset.sum_nonneg fun l _ => zero_le_logHeight₁ (w l)
   have hK : ((2 : ℝ) ^ (g + 2) * (g + 1)) ≤ G' g := by
     exact_mod_cast (two_pow_mul_succ_le_pow_self g).trans (succ_pow_le_lift hG g)
   have hLogBound28 : logHeight₁ x ≤ logHeight₁ (aeval w a) + logHeight₁ (aeval w b) := by
-    rw [eq_div_of_mul_eq hNonneg6 (by rw [mul_comm, hx] : x * aeval w b = aeval w a), div_eq_mul_inv,
+    rw [eq_div_of_mul_eq hRel (by rw [mul_comm, hx] : x * aeval w b = aeval w a), div_eq_mul_inv,
       ← logHeight₁_inv (aeval w b)]
     exact logHeight₁_mul_le _ _
   have hA := logHeight_aeval_le w ha

@@ -21,10 +21,10 @@ private theorem eval_smul_of_isHomogeneous {σ : Type} [Fintype σ] {p : MvPolyn
   classical
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg := hp (mem_support_iff.mp hd)
+  have hpd := hp (mem_support_iff.mp hd)
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   have hw : Finsupp.weight 1 d = ∑ i ∈ d.support, d i := by simp [Finsupp.weight_apply, Finsupp.sum]
-  rw [← hdeg, hw]
+  rw [← hpd, hw]
   ring
 
 private theorem exists_smul_of_det_eq_zero2 {u v : Fin 2 → F} (hu : u ≠ 0) (h : wedge3 u v = 0) :
@@ -32,11 +32,11 @@ private theorem exists_smul_of_det_eq_zero2 {u v : Fin 2 → F} (hu : u ≠ 0) (
   unfold wedge3 at h
   by_cases h0 : u 0 = 0
   · have h1 : u 1 ≠ 0 := fun h1 => hu (funext fun i => by fin_cases i <;> simp [h0, h1])
-    have hNz2 : v 0 = 0 := by
+    have hv0 : v 0 = 0 := by
       rw [h0, zero_mul, zero_sub, neg_eq_zero] at h
       exact (mul_eq_zero.mp h).resolve_left h1
     refine ⟨v 1 / u 1, funext fun i => ?_⟩
-    fin_cases i <;> simp [hNz2, h0, h1]
+    fin_cases i <;> simp [hv0, h0, h1]
   · refine ⟨v 0 / u 0, funext fun i => ?_⟩
     fin_cases i
     · simp [h0]

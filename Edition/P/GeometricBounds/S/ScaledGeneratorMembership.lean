@@ -12,11 +12,11 @@ noncomputable section
 namespace ArithmeticCore.MilnorWood2.Cone.ScaledGenerators
 open MvPolynomial ArithmeticCore.V.Vojta
 
-theorem pow_mul_scale_mem_gen (hScale2 : SystemScalingProperties) {Q : System} {K : Type} [Field K] [CharZero K]
+theorem pow_mul_scale_mem_gen (hScaleTransfer2 : SystemScalingProperties) {Q : System} {K : Type} [Field K] [CharZero K]
     {x : Fin Q.N → K} (hL : Q.BoxEstimates) (hx : Q.IsPoint2 x) {p₀ : Fin Q.N} (hp₀ : 0 < Q.wt p₀) (hx₀ : x p₀ = 1)
     {a : K} (ha : a ≠ 0) (p : Fin Q.N) (k : ℕ) : Q.pow x p * a ^ (k * Q.W) ∈ gen (Q.scale_transfer_props a⁻¹ x) := by
   have h2 : ∀ q, Q.pow (Q.scale_transfer_props a⁻¹ x) q = a⁻¹ ^ Q.W * Q.pow x q :=
-    (hScale2 Q K K (RingHom.id K) x a⁻¹ hL hx (inv_ne_zero ha)).2.1
+    (hScaleTransfer2 Q K K (RingHom.id K) x a⁻¹ hL hx (inv_ne_zero ha)).2.1
   have hmem : ∀ q, Q.pow (Q.scale_transfer_props a⁻¹ x) q ∈ gen (Q.scale_transfer_props a⁻¹ x) := by
     intro q
     unfold System.pow
@@ -45,7 +45,7 @@ theorem exists_lift_of_range_subset {A B C : Type} [Field A] [Field B] [Field C]
 theorem gen_append_eq_top_of_range {K L : Type} [Field K] [CharZero K] [Field L] [CharZero L] {N : ℕ} (ι : K →+* L)
     (x z : Fin N → L) (x' z' : Fin N → K) (hr : Set.range ι = (gen (Fin.append x z) : Set L))
     (hx : ι ∘ x' = x) (hz : ι ∘ z' = z) : gen (Fin.append x' z') = ⊤ := by
-  have hCompat : ι.toRatAlgHom '' Set.range (Fin.append x' z') = Set.range (Fin.append x z) := by
+  have hImageRange : ι.toRatAlgHom '' Set.range (Fin.append x' z') = Set.range (Fin.append x z) := by
     rw [← Set.range_comp]
     congr 1
     funext i
@@ -54,14 +54,14 @@ theorem gen_append_eq_top_of_range {K L : Type} [Field K] [CharZero K] [Field L]
       exact congrFun hx j
     · simp only [Function.comp_apply, Fin.append_right]
       exact congrFun hz j
-  have hMapEq12 : (gen (Fin.append x' z')).map ι.toRatAlgHom = gen (Fin.append x z) := by
-    rw [IntermediateField.adjoin_map, hCompat]
+  have hGenMap : (gen (Fin.append x' z')).map ι.toRatAlgHom = gen (Fin.append x z) := by
+    rw [IntermediateField.adjoin_map, hImageRange]
   rw [eq_top_iff]
   intro y _
   have hy : ι y ∈ (gen (Fin.append x z) : Set L) := hr ▸ ⟨y, rfl⟩
-  rw [← hMapEq12] at hy
+  rw [← hGenMap] at hy
   obtain ⟨y', hy', he⟩ := hy
-  have heBound2 : ι y' = ι y := he
-  rwa [ι.injective heBound2] at hy'
+  have hIotaEq : ι y' = ι y := he
+  rwa [ι.injective hIotaEq] at hy'
 
 end ArithmeticCore.MilnorWood2.Cone.ScaledGenerators

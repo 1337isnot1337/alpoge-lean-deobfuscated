@@ -171,11 +171,11 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
     intro l
     ext n
     simp [WittVector.map_coeff, φ]
-  have hCoord : ∀ v : CoordIndex fun _ : ι => m + 1,
+  have hCoeffMap : ∀ v : CoordIndex fun _ : ι => m + 1,
       (WittVector.map C (x v.1.1) + ζ v.1.1).coeff v.1.2 = φ ((z v.1.1).coeff v.1.2) := by
     intro v
     have hj : v.1.2 < m + 1 := v.2
-    have hStepError : WittVector.truncate (m + 1) (WittVector.map φ.toRingHom (z v.1.1)) =
+    have hTruncMap : WittVector.truncate (m + 1) (WittVector.map φ.toRingHom (z v.1.1)) =
         WittVector.truncate (m + 1) (WittVector.map C (x v.1.1) + ζ v.1.1) := by
       simp only [z, Pi.add_apply, map_add]
       congr 1
@@ -185,7 +185,7 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
           witt_variable_coeff_of_lt i.2]
         simp only [φ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
         erw [aeval_X]
-    have := congrArg (fun y => y.coeff ⟨v.1.2, hj⟩) hStepError
+    have := congrArg (fun y => y.coeff ⟨v.1.2, hj⟩) hTruncMap
     simp only [WittVector.coeff_truncate, WittVector.map_coeff] at this
     exact this.symm
   have hom : (aeval fun v : CoordIndex (fun _ : ι => m + 1) =>
@@ -193,7 +193,7 @@ private lemma shifted_eval_coeff_eq_sum (x : CoordinateFamily p ι S) (ζ : Coor
       (φ.restrictScalars K).comp (aeval fun v => (z v.1.1).coeff v.1.2) := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rw [aeval_X, AlgHom.comp_apply, aeval_X, AlgHom.restrictScalars_apply]
-    exact hCoord v
+    exact hCoeffMap v
   have key : ev K _ (fun l => WittVector.map C (x l) + ζ l) Q = φ (shift p m x Q) := by
     rw [hz]
     exact congrArg (fun f => f Q) hom
@@ -255,25 +255,25 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
   intro hSL hSub p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u u₁ y v w 𝔅 hLevelSet hu₁ hSetAux
     J hIndexJ
   classical
-  obtain ⟨hΓ, hk, -, -, hδ, -, -, -, ⟨-, a', hLocalAux3, ha'⟩, hx, -⟩ := hLevelSet
-  have hUnitEq2 : u₁ = a' := by
-    calc u₁ = u₁ * (u * a') := by rw [hLocalAux3, mul_one]
+  obtain ⟨hΓ, hk, -, -, hδ, -, -, -, ⟨-, a', haUnit, ha'⟩, hx, -⟩ := hLevelSet
+  have hu1Eq : u₁ = a' := by
+    calc u₁ = u₁ * (u * a') := by rw [haUnit, mul_one]
       _ = (u * u₁) * a' := by ring
       _ = a' := by rw [hu₁, one_mul]
-  rw [← hUnitEq2] at ha'
+  rw [← hu1Eq] at ha'
   have hδ1 : δ ≤ 1 := by rcases hδ with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> omega
-  obtain ⟨hmono, hBase4, hIntTwo, -, -, -, -, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, hBase4, hSLMul, -, -, -, -, -⟩ := hSL p K (m + 1) η S w
   have hp : 0 < p := (Fact.out : p.Prime).pos
   set n := (θ + 1) * p ^ m with hn
   let ζ : CoordinateFamily p ι (CoordPolynomial S fun _ : Option ι => m + 1) := fun l =>
     rescaledWittFamily p m x u₁ e δ (n + 1) l - WittVector.map C (x l)
   have hP : rescaledWittJet p m Q x u₁ e δ (n + 1) =
       ev K _ (fun l => WittVector.map C (x l) + ζ l) Q := by
-    have hPoint4 : rescaledWittFamily p m x u₁ e δ (n + 1) =
+    have hShiftEq : rescaledWittFamily p m x u₁ e δ (n + 1) =
         fun l => WittVector.map C (x l) + ζ l := by
       funext l
       exact (add_sub_cancel _ _).symm
-    rw [rescaledWittJet, hPoint4]
+    rw [rescaledWittJet, hShiftEq]
   rw [hP, shifted_eval_coeff_eq_sum]
   refine Submodule.sum_mem _ fun I _ => ?_
   by_cases h0 : (ev K _ ζ (monomial I 1)).coeff J = 0
@@ -281,21 +281,21 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     exact zero_mem _
   let ω : (CoordIndex fun _ : Option ι => m + 1) → ℤ := fun v =>
     (p : ℤ) ^ v.1.2 * ((Γ : ℤ) - 2 * v.1.2)
-  have hWeightEqJ : Finsupp.weight ω J = (index p m Γ J : ℤ) := (index_eq_weight (by omega) J).symm
+  have hWeightIndex : Finsupp.weight ω J = (index p m Γ J : ℤ) := (index_eq_weight (by omega) J).symm
   have hJ' : (index p m Γ J : ℤ) < θ * (p : ℤ) ^ m := by exact_mod_cast hIndexJ
   let Φ₁ : ℤ → Submodule K S := fun a => if a < 0 then ⊥ else ⊤
   have hΦ₁ : Monotone Φ₁ := by
     intro a b hab
     simp only [Φ₁]
     split_ifs <;> first | exact le_rfl | exact bot_le | exact le_top | (exfalso; omega)
-  have hOne3 : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
+  have hOneMem : (1 : S) ∈ Φ₁ 0 := by simp [Φ₁]
   have hSuperMulOne : ∀ a b, Φ₁ a * Φ₁ b ≤ Φ₁ (a + b) := by
     intro a b
     simp only [Φ₁]
     split_ifs <;> first | (exfalso; omega) | simp
-  obtain ⟨hSubFirst, hSubSecond, hsub₁⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOne3 hSuperMulOne
-  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hSubFirst, hSubSecond⟩
-  have hWittBound : ∀ s : WittVector p S, weightedCoeffBound Φ₁ ω 0 (WittVector.map C s) := fun s =>
+  obtain ⟨hSubData, hSubProp2, hsub₁⟩ := hSub p m K S (Option ι) Φ₁ ω hΦ₁ hOneMem hSuperMulOne
+  have hC₁ : Closed2 (p := p) Φ₁ ω := ⟨hSubData, hSubProp2⟩
+  have hConstMem : ∀ s : WittVector p S, weightedCoeffBound Φ₁ ω 0 (WittVector.map C s) := fun s =>
     weighted_coeff_bound_map_const fun j _ => by
       have h1 := pow_nonneg (Int.natCast_nonneg p) j
       have h2 := Int.natCast_nonneg j
@@ -303,15 +303,15 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       simp only [Φ₁, hnn, ↓reduceIte]
       exact Submodule.mem_top
   have hζ₁ : ∀ l, weightedCoeffBound Φ₁ ω Γ (ζ l) := fun l =>
-    (weighted_perturbation_bound hC₁ hΦ₁ hOne3 (fun _ => rfl) (by positivity) le_rfl (by positivity)
-      (fun l => hWittBound _) (hWittBound _) e hδ1 n l).mono hΦ₁ (by simp)
+    (weighted_perturbation_bound hC₁ hΦ₁ hOneMem (fun _ => rfl) (by positivity) le_rfl (by positivity)
+      (fun l => hConstMem _) (hConstMem _) e hδ1 n l).mono hΦ₁ (by simp)
   have hv₁ := hsub₁ ι (fun _ => (Γ : ℤ)) ζ hζ₁ I J
   beta_reduce at hv₁
-  obtain ⟨hV0_2, -⟩ := nonneg_and_mem_of_conditional_mem hv₁ h0
+  obtain ⟨hv1Left, -⟩ := nonneg_and_mem_of_conditional_mem hv₁ h0
   have hI := index_eq_weight (p := p) (κ := ι) (by omega : 2 * m ≤ Γ) I
-  rw [← hI] at hV0_2
+  rw [← hI] at hv1Left
   have hle : (index p m Γ I : ℤ) < θ * (p : ℤ) ^ m := by linarith
-  have hLow4 : (shift p m x Q).coeff I ∈ 𝔅 := hSetAux I (by exact_mod_cast hle)
+  have hCoeffMemB : (shift p m x Q).coeff I ∈ 𝔅 := hSetAux I (by exact_mod_cast hle)
   have hp0 : (0 : ℝ) < (p : ℝ) ^ m := by positivity
   let Φ₂ : ℤ → Submodule K S := fun a =>
     if a < 0 then ⊥ else evalSpace p K (m + 1) w ((c : ℝ) * a / (p : ℝ) ^ m)
@@ -324,7 +324,7 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     · exfalso; omega
     · exact hmono (div_le_div_of_nonneg_right
         (mul_le_mul_of_nonneg_left (by exact_mod_cast hab) (Nat.cast_nonneg c)) hp0.le)
-  have hOneMem6 : (1 : S) ∈ Φ₂ 0 := by simpa [Φ₂] using hBase4
+  have hOneMem2 : (1 : S) ∈ Φ₂ 0 := by simpa [Φ₂] using hBase4
   have hSuperMulTwo : ∀ a b, Φ₂ a * Φ₂ b ≤ Φ₂ (a + b) := by
     intro a b
     by_cases ha : a < 0
@@ -338,9 +338,9 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       push_cast
       ring
     rw [e]
-    exact hIntTwo _ _ y z hy hz
-  obtain ⟨hSubTwoA, hSubTwoB, hDegLeOne2⟩ := hSub p m K S (Option ι) Φ₂ ω hΦ₂ hOneMem6 hSuperMulTwo
-  have hC₂ : Closed2 (p := p) Φ₂ ω := ⟨hSubTwoA, hSubTwoB⟩
+    exact hSLMul _ _ y z hy hz
+  obtain ⟨hSubData2, hSubProp, hSubRest⟩ := hSub p m K S (Option ι) Φ₂ ω hΦ₂ hOneMem2 hSuperMulTwo
+  have hC₂ : Closed2 (p := p) Φ₂ ω := ⟨hSubData2, hSubProp⟩
   have hWittImp : ∀ s : WittVector p S, WittWeightBound p K (m + 1) w c s →
       weightedCoeffBound Φ₂ ω (-1) (WittVector.map C s) := fun s hs => weighted_coeff_bound_map_const fun j hj => by
     have h1 := pow_nonneg (Int.natCast_nonneg p) j
@@ -349,11 +349,11 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     simp only [Φ₂, hnn, ↓reduceIte]
     exact hmono (scaled_power_le_weight_bound hp) (hs j (by omega))
   have hζ₂ : ∀ l, weightedCoeffBound Φ₂ ω (-1 + ((Γ : ℤ) + -1)) (ζ l) := fun l =>
-    weighted_perturbation_bound hC₂ hΦ₂ hOneMem6 (fun _ => rfl) (by positivity) (by norm_num) (by omega)
+    weighted_perturbation_bound hC₂ hΦ₂ hOneMem2 (fun _ => rfl) (by positivity) (by norm_num) (by omega)
       (fun l => hWittImp _ (hx l).1) (hWittImp _ ha') e hδ1 n l
-  have hv₂ := hDegLeOne2 ι (fun _ => -1 + ((Γ : ℤ) + -1)) ζ hζ₂ I J
+  have hv₂ := hSubRest ι (fun _ => -1 + ((Γ : ℤ) + -1)) ζ hζ₂ I J
   beta_reduce at hv₂
-  obtain ⟨-, hSecondProp⟩ := nonneg_and_mem_of_conditional_mem hv₂ h0
+  obtain ⟨-, hv2Right⟩ := nonneg_and_mem_of_conditional_mem hv₂ h0
   have hw₀ := index_weight_nonneg (p := p) (κ := ι) (γ := -1 + ((Γ : ℤ) + -1)) (by omega) I
   have hA : ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * (-1 + ((Γ : ℤ) + -1) - 2 * v.1.2)) I : ℤ) : ℝ) ≤ θ * (p : ℝ) ^ m := by
@@ -364,7 +364,7 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
     calc c * θ ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul (by omega) (by omega)
       _ = (c + k + 2) ^ 2 := (sq _).symm
       _ ≤ (c + k + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hdeg : (c : ℝ) * ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
+  have hWeightIneq : (c : ℝ) * ((Finsupp.weight ω J - Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) =>
       (p : ℤ) ^ v.1.2 * (-1 + ((Γ : ℤ) + -1) - 2 * v.1.2)) I : ℤ) : ℝ) / (p : ℝ) ^ m ≤
       (((c + k + 2) ^ 5 : ℕ) : ℝ) := by
     rw [div_le_iff₀ hp0]
@@ -372,6 +372,6 @@ theorem shifted_coefficient_estimate : RescaledActiveCoeffReduction := by
       _ = ((c * θ : ℕ) : ℝ) * (p : ℝ) ^ m := by push_cast; ring
       _ ≤ (((c + k + 2) ^ 5 : ℕ) : ℝ) * (p : ℝ) ^ m :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast hθ) hp0.le
-  exact Submodule.mul_mem_mul hLow4 (hmono hdeg hSecondProp)
+  exact Submodule.mul_mem_mul hCoeffMemB (hmono hWeightIneq hv2Right)
 
 end ArithmeticCore.FixedDegree2

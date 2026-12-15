@@ -114,7 +114,7 @@ private theorem size_det_le2 {n : Type*} [Fintype n] [DecidableEq n] (hν : NatS
   rw [det_apply]
   refine (size_sum_le2 hν _ _).trans ?_
   calc ∑ τ : Equiv.Perm n, ν (Equiv.Perm.sign τ • ∏ i, M (τ i) i)
-        ≤ ∑ tau3 : Equiv.Perm n, E ^ Fintype.card n := by
+        ≤ ∑ perm9 : Equiv.Perm n, E ^ Fintype.card n := by
         refine Finset.sum_le_sum fun τ _ => ?_
         have hs : ν (Equiv.Perm.sign τ • ∏ i, M (τ i) i) = ν (∏ i, M (τ i) i) := by
           rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with h | h <;> rw [h]
@@ -193,17 +193,17 @@ private theorem size_disc_row_poly_le (δ : ℕ) (r : DiscRowIndex δ) :
 theorem discriminant_coeff_sum_le {δ : ℕ} (hδ : 2 ≤ δ) :
     ∑ m ∈ (discriminantPoly δ).support, ((discriminantPoly δ).coeff m).natAbs ≤
       2 ^ (3 * δ) ^ 5 := by
-  have hDetAux4 : coeffSizeSum Int.natAbs (discriminantPoly δ) ≤
+  have hNatAbsLe : coeffSizeSum Int.natAbs (discriminantPoly δ) ≤
       (Fintype.card (DiscColIndex δ)).factorial * degreeBound15 δ ^ Fintype.card (DiscColIndex δ) := by
     refine size_det_le2 int_poly_size_is_size _ fun c γ => ?_
     exact (size_coeff_le_coeff_size_sum int_poly_size_is_size _ γ.1).trans
       (size_disc_row_poly_le δ _)
-  refine hDetAux4.trans ?_
+  refine hNatAbsLe.trans ?_
   have hN : Fintype.card (DiscColIndex δ) = (2 * δ - 2).choose 2 := by
     rw [Fintype.card_coe, card_monomials_of_degree, show 2 * δ - 4 + 2 = 2 * δ - 2 by omega]
   rw [hN]
   set N := (2 * δ - 2).choose 2
-  have hPowBound8 : ∀ a b : ℕ, a ≤ b → 2 ^ a ≤ 2 ^ b := fun a b h => Nat.pow_le_pow_right (by norm_num) h
+  have hTwoPowMono : ∀ a b : ℕ, a ≤ b → 2 ^ a ≤ 2 ^ b := fun a b h => Nat.pow_le_pow_right (by norm_num) h
   have hcard : ∀ n, (degreeAntidiag n).card ≤ 2 ^ (n + 2) := fun n => by
     rw [card_monomials_of_degree]
     exact Nat.choose_le_two_pow _ _
@@ -214,29 +214,29 @@ theorem discriminant_coeff_sum_le {δ : ℕ} (hδ : 2 ≤ δ) :
   have hB : (degreeAntidiag (δ - 1)).card * ((degreeAntidiag δ).card * δ) ≤
       2 ^ (3 * δ + 3) := by
     calc _ ≤ 2 ^ (δ + 1) * 2 ^ (2 * δ + 2) :=
-          Nat.mul_le_mul ((hcard _).trans (hPowBound8 _ _ (by omega))) hA
+          Nat.mul_le_mul ((hcard _).trans (hTwoPowMono _ _ (by omega))) hA
       _ = 2 ^ (3 * δ + 3) := by rw [← pow_add]; ring_nf
   have hE : degreeBound15 δ ≤ 2 ^ (9 * δ + 12) := by
     unfold degreeBound15
     have h3 : ((degreeAntidiag (δ - 1)).card * ((degreeAntidiag δ).card * δ)) ^ 3 ≤
         2 ^ (9 * δ + 9) :=
       (Nat.pow_le_pow_left hB 3).trans_eq (by rw [← pow_mul]; ring_nf)
-    have h4 : 2 ^ (2 * δ + 2) ≤ 2 ^ (9 * δ + 9) := hPowBound8 _ _ (by omega)
+    have h4 : 2 ^ (2 * δ + 2) ≤ 2 ^ (9 * δ + 9) := hTwoPowMono _ _ (by omega)
     calc _ ≤ 2 ^ (9 * δ + 9) + 6 * 2 ^ (9 * δ + 9) := Nat.add_le_add (hA.trans h4) (by omega)
       _ ≤ 2 ^ (9 * δ + 12) := by
-        have hAuxBound : 2 ^ (9 * δ + 12) = 8 * 2 ^ (9 * δ + 9) := by
+        have hTwoPowSplit : 2 ^ (9 * δ + 12) = 8 * 2 ^ (9 * δ + 9) := by
           rw [show 9 * δ + 12 = 3 + (9 * δ + 9) by omega, pow_add]
           norm_num
         omega
   have hN2 : N ≤ 2 ^ (2 * δ) :=
-    (Nat.choose_le_two_pow _ _).trans (hPowBound8 _ _ (by omega))
-  have hNFourth : N ≤ 4 * δ ^ 2 :=
+    (Nat.choose_le_two_pow _ _).trans (hTwoPowMono _ _ (by omega))
+  have hNLe : N ≤ 4 * δ ^ 2 :=
     (Nat.choose_le_pow _ _).trans (by
       calc (2 * δ - 2) ^ 2 ≤ (2 * δ) ^ 2 := Nat.pow_le_pow_left (by omega) 2
         _ = 4 * δ ^ 2 := by ring)
-  have hNoCurve : N * degreeBound15 δ ≤ 2 ^ (11 * δ + 12) :=
+  have hNMulLe : N * degreeBound15 δ ≤ 2 ^ (11 * δ + 12) :=
     (Nat.mul_le_mul hN2 hE).trans_eq (by rw [← pow_add]; ring_nf)
-  have hExp : (11 * δ + 12) * (4 * δ ^ 2) ≤ (3 * δ) ^ 5 := by
+  have hExpBound : (11 * δ + 12) * (4 * δ ^ 2) ≤ (3 * δ) ^ 5 := by
     have h2 : 4 ≤ δ ^ 2 := by nlinarith
     have h3 : 2 * δ ^ 2 ≤ δ ^ 3 := by nlinarith
     have h5 : 4 * δ ^ 3 ≤ δ ^ 5 := by nlinarith
@@ -244,8 +244,8 @@ theorem discriminant_coeff_sum_le {δ : ℕ} (hδ : 2 ≤ δ) :
   calc N.factorial * degreeBound15 δ ^ N ≤ N ^ N * degreeBound15 δ ^ N :=
         Nat.mul_le_mul_right _ (Nat.factorial_le_pow N)
     _ = (N * degreeBound15 δ) ^ N := (mul_pow _ _ _).symm
-    _ ≤ (2 ^ (11 * δ + 12)) ^ N := Nat.pow_le_pow_left hNoCurve N
+    _ ≤ (2 ^ (11 * δ + 12)) ^ N := Nat.pow_le_pow_left hNMulLe N
     _ = 2 ^ ((11 * δ + 12) * N) := (pow_mul _ _ _).symm
-    _ ≤ 2 ^ (3 * δ) ^ 5 := hPowBound8 _ _ ((Nat.mul_le_mul_left _ hNFourth).trans hExp)
+    _ ≤ 2 ^ (3 * δ) ^ 5 := hTwoPowMono _ _ ((Nat.mul_le_mul_left _ hNLe).trans hExpBound)
 
 end ArithmeticCore.MilnorWood2.PlaneCurveHeights.ComplexBranchEstimates.DiscriminantExists.DiscriminantCoefficientBound2

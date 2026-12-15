@@ -22,10 +22,10 @@ theorem homogeneousEval_smul {R : Type} [CommRing R] {G : MvPolynomial (Fin 2) R
     fin_cases i <;> rfl
   rw [hPairMulEq, eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : (∑ i ∈ m.support, m i) = n := by
+  have hSupportSum : (∑ i ∈ m.support, m i) = n := by
     have := hG (mem_support_iff.mp hm)
     simpa [Finsupp.weight_apply, Finsupp.sum, Finsupp.degree] using this
-  simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hSupportSum]
   ring
 
 theorem lD_nonneg : 0 ≤ onePlusLogAbsDiscriminant F := by
@@ -63,46 +63,46 @@ end BoundedShearFromCoordinateBounds
 
 open BoundedShearFromCoordinateBounds in
 theorem sheared_form_reduction_of_bounds : BoundedShearFromCoordinateBounds := by
-  intro hComparison2 hSetAux hTransfer36 hAlg hCoeff _ F _ _ q G B a b hG hhom hB hGEstimate3 hb hVal2
-  obtain ⟨a₁, μ, hμ, hab, hmax, hnorm⟩ := hComparison2 F a b hb
-  have hMuCastNeZero : (μ : F) ≠ 0 := by exact_mod_cast hμ
+  intro hComparison hSetAux hTransfer hAlg hCoeff _ F _ _ q G B a b hG hhom hB hGEstimate hb signBit
+  obtain ⟨a₁, μ, hμ, hab, hmax, hnorm⟩ := hComparison F a b hb
+  have hMuNe : (μ : F) ≠ 0 := by exact_mod_cast hμ
   have hbF : (b : F) ≠ 0 := by exact_mod_cast hb
-  have hPoint4 : (a₁ : F) / μ = (a : F) / b := by
-    rw [div_eq_div_iff hMuCastNeZero hbF]
+  have hRatioEq : (a₁ : F) / μ = (a : F) / b := by
+    rw [div_eq_div_iff hMuNe hbF]
     have h : ((a₁ * b : 𝓞 F) : F) = ((μ * a : 𝓞 F) : F) := by rw [hab]
     push_cast at h
     linear_combination h
-  have hLow4 := hSetAux F a₁ μ hμ (by rw [hPoint4]; exact hmax)
-  rw [hPoint4] at hLow4
-  obtain ⟨j, hj, hj0, hValAux3⟩ := hTransfer36 F q G hG hhom a₁ μ _ hLow4
-  have hGOne : evalBinaryForm G a₁ μ ≠ 0 := by
+  have hSetBound := hSetAux F a₁ μ hμ (by rw [hRatioEq]; exact hmax)
+  rw [hRatioEq] at hSetBound
+  obtain ⟨j, hj, hj0, hNonvanish⟩ := hTransfer F q G hG hhom a₁ μ _ hSetBound
+  have hNeZero : evalBinaryForm G a₁ μ ≠ 0 := by
     intro h0
     have e : μ ^ q * evalBinaryForm G a b = b ^ q * evalBinaryForm G a₁ μ := by
       rw [← homogeneousEval_smul hhom μ a b, ← homogeneousEval_smul hhom b a₁ μ,
         mul_comm b a₁, hab, mul_comm b μ]
     rw [h0, mul_zero] at e
-    exact mul_ne_zero (pow_ne_zero _ hμ) hVal2 e
+    exact mul_ne_zero (pow_ne_zero _ hμ) signBit e
   have hL : 0 ≤ StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F := add_nonneg (ht_nonneg _) lD_nonneg
   have hM : ∀ w : InfinitePlace F, max (w (a₁ : F)) (w (μ : F)) ≤ Real.exp (StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F) := by
     intro w
     have hpos : 0 < max (w (a₁ : F)) (w (μ : F)) :=
-      lt_max_of_lt_right (InfinitePlace.pos_iff.2 hMuCastNeZero)
+      lt_max_of_lt_right (InfinitePlace.pos_iff.2 hMuNe)
     exact (Real.log_le_iff_le_exp hpos).1 (hmax w)
-  have hjSuccLe : (j : ℝ) ≤ finrank ℚ F + q := by exact_mod_cast hj
+  have hjReal : (j : ℝ) ≤ finrank ℚ F + q := by exact_mod_cast hj
   refine ⟨a₁ + j * μ, μ, j, by rw [add_sub_cancel_right]; exact hab, hμ, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [(hAlg (𝓞 F) (j : 𝓞 F) G).2.1 a₁ μ]
-    exact hGOne
+    exact hNeZero
   · rw [(hAlg (𝓞 F) (j : 𝓞 F) G).2.2.1]
     exact hj0
   · intro i
-    have h1 := hCoeff F q G B j hhom hB hGEstimate3 i
+    have h1 := hCoeff F q G B j hhom hB hGEstimate i
     have h2 : Real.log (2 * ((j : ℝ) + 1)) ≤ Real.log (2 * (finrank ℚ F + q + 1)) :=
       Real.log_le_log (by positivity) (by linarith)
     have h3 := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) q)
     linarith
   · intro w
     push_cast
-    exact hValAux3 w
+    exact hNonvanish w
   · have hn : (0 : ℝ) < finrank ℚ F + q + 1 := by positivity
     refine log_house_le_of_infinite_place_le_exp (by have := Real.log_nonneg     (by linarith : (1 : ℝ) ≤ finrank ℚ F + q + 1); linarith)
       fun w => ?_

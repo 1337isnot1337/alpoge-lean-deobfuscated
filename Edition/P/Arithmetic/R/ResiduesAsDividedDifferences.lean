@@ -33,9 +33,9 @@ theorem divided_diff_of_inverse_residue : inverseResidueImpliesDividedDiff := by
           G.eval b • (aeval x (linearFactorProduct (b :: L)))⁻¹ := by
       rw [hG, add_div, Algebra.smul_def, ← div_eq_mul_inv, aeval_linear_factor_product, aeval_linear_factor_product,
         List.map_cons, List.prod_cons, mul_div_mul_left _ _ hxb]
-    have hBase4 := hconst k K R x B hR (b :: L) (List.cons_ne_nil _ _) hL
+    have hConstCons := hconst k K R x B hR (b :: L) (List.cons_ne_nil _ _) hL
     rw [hsplit, map_add, map_smul, ih _ fun c hc => hL c (List.mem_cons_of_mem b hc),
-      aeval_linear_factor_product, hBase4]
+      aeval_linear_factor_product, hConstCons]
     cases L with
     | nil => simp [dividedDifference]
     | cons c L => simp [dividedDifference]

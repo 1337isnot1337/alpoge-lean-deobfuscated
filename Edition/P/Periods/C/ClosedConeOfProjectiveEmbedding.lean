@@ -42,17 +42,17 @@ private theorem exists_analytic_left_inverse {E F : Type} [NormedAddCommGroup E]
 private theorem IsProjectiveLatticeEmbedding.exists_compact_bounded_preimages (h : IsProjectiveLatticeEmbedding f Λ) (R : ℝ) :
     ∃ T : Set (ℂ × (Fin g → ℂ)), IsCompact T ∧
     ∀ x, ‖x‖ < R → (∃ z, ∃ a : ℂ, x = a • f z) → ∃ y ∈ T, y.1 • f y.2 = x := by
-  obtain ⟨K, hK, hMulLambdaPos⟩ := h.compact
-  obtain ⟨m, hm, hmAux2⟩ := hK.exists_forall_le' h.differentiable.continuous.norm.continuousOn
+  obtain ⟨K, hK, hKSpec⟩ := h.compact
+  obtain ⟨m, hm, hmMin⟩ := hK.exists_forall_le' h.differentiable.continuous.norm.continuousOn
     fun z _ => norm_pos_iff.2 (h.ne_zero z)
   refine ⟨Metric.closedBall 0 (R / m) ×ˢ K, (isCompact_closedBall _ _).prod hK, ?_⟩
   rintro _ hx ⟨z, a, rfl⟩
-  obtain ⟨w, hw, hzw⟩ := hMulLambdaPos z
+  obtain ⟨w, hw, hzw⟩ := hKSpec z
   obtain ⟨c, hc⟩ := (h.fibre z w).2 hzw
   rw [hc, smul_smul] at hx ⊢
   refine ⟨(a * c, w), ⟨?_, hw⟩, rfl⟩
   rw [mem_closedBall_zero_iff, le_div_iff₀ hm]
-  exact (mul_le_mul_of_nonneg_left (hmAux2 w hw) (norm_nonneg _)).trans
+  exact (mul_le_mul_of_nonneg_left (hmMin w hw) (norm_nonneg _)).trans
     ((norm_smul _ _).ge.trans hx.le)
 
 omit [Fintype ι] in
@@ -67,7 +67,7 @@ private theorem IsProjectiveLatticeEmbedding.eventually_near_proportional (h : I
   have ha : a ≠ 0 := fun e => smul_ne_zero hc (h.ne_zero w) (by rw [← hz, e, zero_smul])
   have hΛ : z - w ∈ Λ := (h.fibre z w).1 ⟨a⁻¹ * c, by rw [mul_smul, ← hz, inv_smul_smul₀ ha]⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne_zero w)
-  have hiBound3 : f w i ≠ 0 := hi
+  have hfwNe : f w i ≠ 0 := hi
   have hf : Continuous fun u => f u i := (continuous_apply i).comp h.differentiable.continuous
   have hshift : Continuous fun y : ℂ × (Fin g → ℂ) => y.2 - (z - w) :=
     continuous_snd.sub continuous_const
@@ -78,31 +78,31 @@ private theorem IsProjectiveLatticeEmbedding.eventually_near_proportional (h : I
     y.2 - (z - w))) (a, z) :=
     ((continuous_fst.mul (hf.comp continuous_snd)).continuousAt.div hcd hden).prodMk
       hshift.continuousAt
-  have hVal2 : (a * f z i / f (z - (z - w)) i, z - (z - w)) = (c, w) := by
+  have hPairEq : (a * f z i / f (z - (z - w)) i, z - (z - w)) = (c, w) := by
     have := congrFun hz i
     simp only [Pi.smul_apply, smul_eq_mul] at this
-    rw [sub_sub_cancel, this, mul_div_cancel_right₀ _ hiBound3]
+    rw [sub_sub_cancel, this, mul_div_cancel_right₀ _ hfwNe]
   filter_upwards [hθ.preimage_mem_nhds (show N ∈ 𝓝 (_, _) by
-    rwa [hVal2]), hcd.eventually_ne hden] with y hy hy1
+    rwa [hPairEq]), hcd.eventually_ne hden] with y hy hy1
   refine ⟨_, hy, ?_⟩
   obtain ⟨b, hb⟩ := (h.fibre y.2 (y.2 - (z - w))).2 (by rwa [sub_sub_cancel])
-  have hbIntegrable : f y.2 i = b * f (y.2 - (z - w)) i := congrFun hb i
+  have hfShift : f y.2 i = b * f (y.2 - (z - w)) i := congrFun hb i
   dsimp only
-  rw [hbIntegrable, ← mul_assoc, mul_div_cancel_right₀ _ hy1, mul_smul, ← hb]
+  rw [hfShift, ← mul_assoc, mul_div_cancel_right₀ _ hy1, mul_smul, ← hb]
 
 private theorem IsProjectiveLatticeEmbedding.eventually_mem_image_near (h : IsProjectiveLatticeEmbedding f Λ) (w : Fin g → ℂ) {c : ℂ} (hc : c ≠ 0)
     {N : Set (ℂ × (Fin g → ℂ))} (hN : N ∈ 𝓝 (c, w)) :
     ∀ᶠ x in 𝓝 (c • f w), (∃ z, ∃ a : ℂ, x = a • f z) → ∃ y ∈ N, y.1 • f y.2 = x := by
-  obtain ⟨T, hT, hTMul2⟩ := h.exists_compact_bounded_preimages (‖c • f w‖ + 1)
+  obtain ⟨T, hT, hTSpec22⟩ := h.exists_compact_bounded_preimages (‖c • f w‖ + 1)
   let V := interior {y : ℂ × (Fin g → ℂ) | ∃ y' ∈ N, y'.1 • f y'.2 = y.1 • f y.2}
-  have hClosed4 := ((hT.diff (isOpen_interior : IsOpen V)).image h.continuous_smul_apply).isClosed
+  have hClosedImage := ((hT.diff (isOpen_interior : IsOpen V)).image h.continuous_smul_apply).isClosed
   have hx0 : c • f w ∉ (fun y : ℂ × (Fin g → ℂ) => y.1 • f y.2) '' (T \ V) := by
     rintro ⟨y, hy, e⟩
     exact hy.2 (mem_interior_iff_mem_nhds.2 (h.eventually_near_proportional hc e hN))
-  filter_upwards [hClosed4.isOpen_compl.mem_nhds hx0,
+  filter_upwards [hClosedImage.isOpen_compl.mem_nhds hx0,
     continuous_norm.continuousAt.eventually_lt continuousAt_const (lt_add_one ‖c • f w‖)] with x hx
       hR hcone
-  obtain ⟨y, hy, rfl⟩ := hTMul2 x hR hcone
+  obtain ⟨y, hy, rfl⟩ := hTSpec22 x hR hcone
   have hV : y ∈ V := not_not.1 fun hV => hx ⟨y, ⟨hy, hV⟩, rfl⟩
   have := interior_subset hV
   exact this
@@ -116,7 +116,7 @@ theorem IsProjectiveLatticeEmbedding.exists_local_analytic_inverse2 (h : IsProje
       (Set.mem_univ w)
   have hD := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, w))).smul
     ((h.differentiable w).hasFDerivAt.comp (c, w) hasFDerivAt_snd)
-  obtain ⟨r, hr, hrAux⟩ :=
+  obtain ⟨r, hr, hrSpec⟩ :=
     exists_analytic_left_inverse (Φ := fun y : ℂ × (Fin g → ℂ) => y.1 • f y.2) (e := (c, w))
     (analyticAt_fst.smul (AnalyticAt.comp hf analyticAt_snd)) (by
       rintro ⟨a, t⟩ hWitness
@@ -127,16 +127,16 @@ theorem IsProjectiveLatticeEmbedding.exists_local_analytic_inverse2 (h : IsProje
       have ha : a = 0 := by simpa [ht, h.ne_zero w] using hrel
       rw [ha, ht, Prod.mk_zero_zero])
   refine ⟨fun x => (r x).2, fun x => (r x).1, analyticAt_snd.comp hr, analyticAt_fst.comp hr,
-    congrArg Prod.snd hrAux.self_of_nhds, ?_⟩
-  filter_upwards [h.eventually_mem_image_near w hc hrAux] with x hx hcone
+    congrArg Prod.snd hrSpec.self_of_nhds, ?_⟩
+  filter_upwards [h.eventually_mem_image_near w hc hrSpec] with x hx hcone
   obtain ⟨y, hy, rfl⟩ := hx hcone
   rw [show r (y.1 • f y.2) = y from hy]
 
 theorem IsProjectiveLatticeEmbedding.isClosed_proportional_image (h : IsProjectiveLatticeEmbedding f Λ) : IsClosed {x | ∃ z, ∃ a : ℂ, x = a • f z} := by
   refine isClosed_of_closure_subset fun x hx => ?_
-  obtain ⟨T, hT, hTMul2⟩ := h.exists_compact_bounded_preimages (‖x‖ + 1)
+  obtain ⟨T, hT, hTSpec22⟩ := h.exists_compact_bounded_preimages (‖x‖ + 1)
   obtain ⟨y, -, rfl⟩ :=
-    closure_minimal (fun u hu => hTMul2 u hu.1 hu.2) (hT.image h.continuous_smul_apply).isClosed
+    closure_minimal (fun u hu => hTSpec22 u hu.1 hu.2) (hT.image h.continuous_smul_apply).isClosed
     ((isOpen_lt continuous_norm continuous_const).inter_closure ⟨lt_add_one ‖x‖, hx⟩)
   exact ⟨y.2, y.1, rfl⟩
 
@@ -171,13 +171,13 @@ theorem IsProjectiveLatticeEmbedding.proportional_of_eventually_proportional (h 
   have hc : IsClosed (interior S) := by
     refine isClosed_of_closure_subset fun u hu => ?_
     obtain ⟨u', c, e⟩ := closure_minimal interior_subset hS hu
-    obtain ⟨p, q, ap, mem_adjoin, -, hx⟩ := h'.exists_local_analytic_inverse2 u' (h.scalar_ne_zero2 e)
-    rw [← e] at ap mem_adjoin hx
-    have A_le_next_scale : AnalyticAt ℂ (fun z => f z - q (f z) • f' (p (f z))) u :=
-      (h.analyticAt2 u).sub ((mem_adjoin.comp (h.analyticAt2 u)).smul ((h'.analyticAt2 _).comp
+    obtain ⟨p, q, ap, hqProp, -, hx⟩ := h'.exists_local_analytic_inverse2 u' (h.scalar_ne_zero2 e)
+    rw [← e] at ap hqProp hx
+    have hAnalytic : AnalyticAt ℂ (fun z => f z - q (f z) • f' (p (f z))) u :=
+      (h.analyticAt2 u).sub ((hqProp.comp (h.analyticAt2 u)).smul ((h'.analyticAt2 _).comp
         (ap.comp (h.analyticAt2 u))))
     obtain ⟨r, r₀, hr⟩ := Metric.eventually_nhds_iff_ball.1
-      (A_le_next_scale.eventually_analyticAt.and ((h.analyticAt2 u).continuousAt.eventually hx))
+      (hAnalytic.eventually_analyticAt.and ((h.analyticAt2 u).continuousAt.eventually hx))
     obtain ⟨v, hWitness, hv'⟩ := mem_closure_iff.1 hu _ Metric.isOpen_ball (Metric.mem_ball_self r₀)
     have z₀ := AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero (fun y hy =>
       (hr y hy).1)
@@ -234,14 +234,14 @@ private theorem IsProjectiveLatticeEmbedding.exists_local_analytic_lift (h : IsP
 
 private theorem IsProjectiveLatticeEmbedding.fderiv_eq_of_local_lifts (h : IsProjectiveLatticeEmbedding f Λ) (h' : IsProjectiveLatticeEmbedding f' Λ') {P Q : (Fin g → ℂ) →
     Fin g → ℂ}
-    {w : Fin g → ℂ} (cP2 : ContinuousAt P w) (cutBoxAtSix : ContinuousAt Q w)
+    {w : Fin g → ℂ} (hPCont : ContinuousAt P w) (hQCont : ContinuousAt Q w)
     (hP : ∀ᶠ z in 𝓝 w, ∃ a : ℂ, f z = a • f' (P z)) (hQ : ∀ᶠ z in 𝓝 w, ∃ a : ℂ,
       f z = a • f' (Q z)) :
     fderiv ℂ P w = fderiv ℂ Q w := by
   have m : ∀ᶠ z in 𝓝 w, P z - Q z ∈ Λ' :=
     (hP.and hQ).mono fun z hz => (h.sub_mem_iff_proportional h' hz.1).2 hz.2
   have t : Tendsto (fun z => P z - Q z - (P w - Q w)) (𝓝 w) (𝓝 0) := by
-    exact tendsto_sub_nhds_zero_iff.2 (cP2.sub cutBoxAtSix).tendsto
+    exact tendsto_sub_nhds_zero_iff.2 (hPCont.sub hQCont).tendsto
   rw [← fderiv_add_const (f := Q) (P w - Q w)]
   refine Filter.EventuallyEq.fderiv_eq ?_
   filter_upwards [m, t.eventually h'.eventually_eq_zero_of_mem] with z z₁ z₂
@@ -252,12 +252,12 @@ private theorem IsProjectiveLatticeEmbedding.exists_constant_derivative_lifts (h
       ∃ T : (Fin g → ℂ) →L[ℂ] Fin g → ℂ, ∀ w, ∃ P, AnalyticAt ℂ P w ∧
       (∀ᶠ z in 𝓝 w, ∃ a : ℂ, f z = a • f' (P z)) ∧ ∀ᶠ z in 𝓝 w, fderiv ℂ P z = T := by
   choose P hAnalyticP hP using h.exists_local_analytic_lift h' k
-  have controlled_approx_of_same_point (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
+  have hFderivEq (w) : (fun z => fderiv ℂ (P z) z) =ᶠ[𝓝 w] fderiv ℂ (P w) := by
     filter_upwards [(hAnalyticP w).eventually_analyticAt, (hP w).eventually_nhds] with z z₁ z₂
     exact h.fderiv_eq_of_local_lifts h' (hAnalyticP z).continuousAt z₁.continuousAt (hP z) z₂
   have d : Differentiable ℂ fun z => fderiv ℂ (P z) z := fun w =>
-    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (controlled_approx_of_same_point w)
-  have remaining_condition (z w) (m : z - w ∈ Λ) : fderiv ℂ (P z) z = fderiv ℂ (P w) w := by
+    (hAnalyticP w).fderiv.differentiableAt.congr_of_eventuallyEq (hFderivEq w)
+  have hFderivEq2 (z w) (m : z - w ∈ Λ) : fderiv ℂ (P z) z = fderiv ℂ (P w) w := by
     obtain ⟨v, rfl⟩ : ∃ v, z = w + v := ⟨z - w, by abel⟩
     have c : ContinuousAt (fun x => x + v) w := by fun_prop
     rw [← fderiv_comp_add_right]
@@ -270,8 +270,8 @@ private theorem IsProjectiveLatticeEmbedding.exists_constant_derivative_lifts (h
     d.exists_const_forall_eq_of_bounded ((hK.image d.continuous).isBounded.subset (by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw, m⟩ := cover z
-    exact ⟨w, hw, (remaining_condition z w m).symm⟩))
-  exact ⟨T, fun w => ⟨P w, hAnalyticP w, hP w, (controlled_approx_of_same_point w).mono fun z hz => hz ▸ hT z⟩⟩
+    exact ⟨w, hw, (hFderivEq2 z w m).symm⟩))
+  exact ⟨T, fun w => ⟨P w, hAnalyticP w, hP w, (hFderivEq w).mono fun z hz => hz ▸ hT z⟩⟩
 
 theorem IsProjectiveLatticeEmbedding.exists_linear_transfer (h : IsProjectiveLatticeEmbedding f Λ) (h' : IsProjectiveLatticeEmbedding f' Λ') (k : ∀ z, ∃ z', ∃ a : ℂ,
     f z = a • f' z')

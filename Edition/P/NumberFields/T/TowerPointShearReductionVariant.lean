@@ -68,9 +68,9 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     · exact Or.inl (by simp [h, ValueContext.val])
     · have h' := not_or.1 (mt (hz _) h)
       exact Or.inr fun l => (congrArg (level2 · l) (shift_eq_of_slot_at_top hR ω β (not_not.1 h'.1) (not_not.1 h'.2))).le
-  have weightedColumnBlocks : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
+  have hGradedFamily : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
     ((hStageReduction K hK).2 R.Z (budget K dep τ) R.hCoordFamily hR.card.1).1 (fun α => (hR.size α).2) 10 (by norm_num)
-  have hd := secondConsequence K hK R.Z _ _ _ _ _ _ _ 99 100 _ _ weightedColumnBlocks hTranslatedNetwork hBaseNetwork (by norm_num) (by norm_num) hSixLeQPow
+  have hd := secondConsequence K hK R.Z _ _ _ _ _ _ _ 99 100 _ _ hGradedFamily hTranslatedNetwork hBaseNetwork (by norm_num) (by norm_num) hSixLeQPow
   have one_le := hK.one_le_invLogPow (i := 60) (by norm_num)
   have hActionDistLe : dist (g • (R.y₀ ⊞₂ R.Θ ω)) (R.y₀ ⊞₂ R.Θ ω) ≤ 7 * K.invLogPow 60 := by
     have := (abs_le.1 hd.1).2

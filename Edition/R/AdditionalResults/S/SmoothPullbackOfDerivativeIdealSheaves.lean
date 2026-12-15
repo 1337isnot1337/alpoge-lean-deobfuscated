@@ -34,7 +34,7 @@ theorem app_le_base_ring_hom_apply (k : Type u) [CommRing k] {X Y : Scheme.{u}}
     (h.appLE W V e).hom (baseRingHom2 k p W a) = baseRingHom2 k (h ≫ p) V a :=
   DFunLike.congr_fun (app_le_comp_base_ring_hom k p h W V e) a
 
-private theorem clear_denominator_of_mem_map_ideal {R S : Type*} [CommRing R] [CommRing S]
+private theorem exists_pow_mul_mem_of_mem_map_away2 {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (f : R) [IsLocalization.Away f S] (N : Ideal R) (x : R)
     (hx : algebraMap R S x ∈ N.map (algebraMap R S)) : ∃ n : ℕ, f ^ n * x ∈ N := by
   obtain ⟨⟨a, t⟩, hmul⟩ :=
@@ -42,7 +42,7 @@ private theorem clear_denominator_of_mem_map_ideal {R S : Type*} [CommRing R] [C
   have hmul' : algebraMap R S (x * (t : R)) = algebraMap R S (a : R) := by
     rw [map_mul]
     exact hmul
-  obtain ⟨c, hcEq5⟩ :=
+  obtain ⟨c, hcEq⟩ :=
     (IsLocalization.eq_iff_exists (M := Submonoid.powers f) (S := S)).mp hmul'
   obtain ⟨i, hi⟩ := t.2
   obtain ⟨j, hj⟩ := c.2
@@ -50,7 +50,7 @@ private theorem clear_denominator_of_mem_map_ideal {R S : Type*} [CommRing R] [C
   have hj' : f ^ j = (c : R) := hj
   refine ⟨i + j, ?_⟩
   have key : f ^ (i + j) * x = f ^ j * (x * f ^ i) := by ring
-  rw [key, hi', hj', hcEq5]
+  rw [key, hi', hj', hcEq]
   exact N.mul_mem_left _ a.2
 
 private theorem ideal_le_of_affine_open_eq {Y : Scheme.{u}} (J₁ J₂ : Y.IdealSheafData)
@@ -76,23 +76,23 @@ private theorem ideal_le_of_local_affine_le2 {Y : Scheme.{u}} (J₁ J₂ : Y.Ide
       refine ideal_le_of_affine_open_eq J₁ J₂ hAffineBasicOpenEq ?_
       rw [← J₁.map_ideal_basicOpen ⟨V, hV⟩ g, ← J₂.map_ideal_basicOpen ⟨V, hV⟩ g]
       exact Ideal.map_mono hle
-    have hFrameEstimate : f ∈ s := by
+    have hfMem : f ∈ s := by
       have := U.2.isLocalization_basicOpen f
       rw [hs]
-      refine clear_denominator_of_mem_map_ideal (S := Γ(Y, Y.basicOpen f)) f (J₂.ideal U) x ?_
+      refine exists_pow_mul_mem_of_mem_map_away2 (S := Γ(Y, Y.basicOpen f)) f (J₂.ideal U) x ?_
       have halg : (algebraMap Γ(Y, U.1) Γ(Y, Y.basicOpen f))
           = (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom := rfl
       rw [halg]
       exact hres (Ideal.mem_map_of_mem _ hx)
-    exact Opens.mem_iSup.mpr ⟨⟨f, hFrameEstimate⟩, hzf⟩
-  have hSpan : Ideal.span s = ⊤ := (U.2.self_le_iSup_basicOpen_iff).mp hcover
-  refine Submodule.mem_of_span_eq_top_of_smul_pow_mem (J₂.ideal U) s hSpan x ?_
+    exact Opens.mem_iSup.mpr ⟨⟨f, hfMem⟩, hzf⟩
+  have hSpanTop : Ideal.span s = ⊤ := (U.2.self_le_iSup_basicOpen_iff).mp hcover
+  refine Submodule.mem_of_span_eq_top_of_smul_pow_mem (J₂.ideal U) s hSpanTop x ?_
   rintro ⟨f, hf⟩
   rw [hs] at hf
   obtain ⟨n, hn⟩ := hf
   exact ⟨n, by rw [smul_eq_mul]; exact hn⟩
 
-private theorem idealSheaf_ext_of_local_eq {Y : Scheme.{u}} (J₁ J₂ : Y.IdealSheafData)
+private theorem ideal_sheaf_eq_of_local_eq {Y : Scheme.{u}} (J₁ J₂ : Y.IdealSheafData)
     (H : ∀ y : Y, ∃ (V : Y.Opens) (hV : IsAffineOpen V), y ∈ V ∧
       J₁.ideal ⟨V, hV⟩ = J₂.ideal ⟨V, hV⟩) : J₁ = J₂ := by
   have key : ∀ U : Y.affineOpens, J₁.ideal U = J₂.ideal U := by
@@ -115,22 +115,22 @@ private theorem exists_affine_deriv_comap_eq (k : Type u) [Field k] [IsNoetheria
       (derivIdealSheaf k (h ≫ p) (I.comap h)).ideal ⟨V, hV⟩
         = ((derivIdealSheaf k p I).comap h).ideal ⟨V, hV⟩ := by
   classical
-  obtain ⟨W₀, m, hW0Affine, -, ⟨c₀⟩⟩ := exists_affine_jacobian_chart p (h.base y)
-  obtain ⟨W, V, d, e, hW, hV, hyV, hMapsTo6, -, g, hg4, hg⟩ :=
-    RegularAffineCharts.exists_etale_resLE_in_neighborhoods h y W₀ hW0Affine ⊤ (by trivial)
+  obtain ⟨W₀, m, hyMem, -, ⟨c₀⟩⟩ := exists_affine_jacobian_chart p (h.base y)
+  obtain ⟨W, V, d, e, hW, hV, hyV, hMapsTo6, -, g, hgSpec, hg⟩ :=
+    RegularAffineCharts.exists_etale_resLE_in_neighborhoods h y W₀ hyMem ⊤ (by trivial)
   refine ⟨V, hV, hyV, ?_⟩
-  have : Etale g := hg4
-  let c : JacobianChart p W m := c₀.restrict2 hMapsTo6
-  let algKW2 : Algebra k Γ(X, W) := sectionAlgebra k p W
-  let algKV : Algebra k Γ(Y, V) := sectionAlgebra k (h ≫ p) V
-  let polyAlgW : Algebra (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) := c.algebra
-  let towerKPolyW : IsScalarTower k (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) := c.isScalarTower_fractionRing
-  have hChartFormallyEtale : Algebra.FormallyEtale (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) :=
+  have : Etale g := hgSpec
+  let c : EtaleCoordinateChart p W m := c₀.restrict2 hMapsTo6
+  let algKW2 : Algebra k Γ(X, W) := sectionsAlgebra4 k p W
+  let algKV : Algebra k Γ(Y, V) := sectionsAlgebra4 k (h ≫ p) V
+  let algW : Algebra (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) := c.algebra
+  let towerKPolyW : IsScalarTower k (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) := c.is_scalar_tower
+  have hWEtale : Algebra.FormallyEtale (MvPolynomial (ULift.{u} (Fin m)) k) Γ(X, W) :=
     c.algebra_formally_etale hW
-  let algPolyT : Algebra (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V) := chartAlgebra4 hW g
-  have hRelativeFormallyEtale : Algebra.FormallyEtale (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V) :=
+  let algV : Algebra (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V) := chartAlgebra4 hW g
+  have hVEtale : Algebra.FormallyEtale (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V) :=
     chartAlgebra_ringHom_etale hW hV g
-  let algCompat : Algebra Γ(X, W) Γ(Y, V) := (h.appLE W V e).hom.toAlgebra
+  let algWV : Algebra Γ(X, W) Γ(Y, V) := (h.appLE W V e).hom.toAlgebra
   let towerKWV : IsScalarTower k Γ(X, W) Γ(Y, V) :=
     IsScalarTower.of_algebraMap_eq fun a => (app_le_base_ring_hom_apply k p h W V e a).symm
   let towerWPolyV : IsScalarTower Γ(X, W) (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V) :=
@@ -157,11 +157,11 @@ private theorem exists_affine_deriv_comap_eq (k : Type u) [Field k] [IsNoetheria
       IsScalarTower.algebraMap_apply k Γ(X, W) (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) a,
       ← IsScalarTower.algebraMap_apply Γ(X, W) (MvPolynomial (ULift.{u} (Fin d)) Γ(X, W)) Γ(Y, V),
       ← IsScalarTower.algebraMap_apply k Γ(X, W) Γ(Y, V)]
-  have hCompositeFormallyEtale : Algebra.FormallyEtale
+  have hSumEtale : Algebra.FormallyEtale
       (MvPolynomial (ULift.{u} (Fin m) ⊕ ULift.{u} (Fin d)) k) Γ(Y, V) :=
     CoordinateDerivations2.formallyEtale_comp_extendCoords k (ULift.{u} (Fin m)) (ULift.{u} (Fin d))
       Γ(X, W) Γ(Y, V)
-  have hCoord : ∀ i : ULift.{u} (Fin m),
+  have hCoordMap : ∀ i : ULift.{u} (Fin m),
       algebraMap Γ(X, W) Γ(Y, V) (CoordinateDerivations2.coord2 k (ULift.{u} (Fin m)) Γ(X, W) i)
         = CoordinateDerivations2.coord2 k (ULift.{u} (Fin m) ⊕ ULift.{u} (Fin d)) Γ(Y, V)
             (Sum.inl i) := by
@@ -176,13 +176,13 @@ private theorem exists_affine_deriv_comap_eq (k : Type u) [Field k] [IsNoetheria
   simp only [derivIdealSheaf_ideal]
   rw [Scheme.IdealSheafData.comap_ideal_eq_map I h ⟨W, hW⟩ ⟨V, hV⟩ e]
   exact (CoordinateDerivations2.map_deriv_ideal_sum_coords k (ULift.{u} (Fin m)) (ULift.{u} (Fin d))
-    Γ(X, W) Γ(Y, V) hCoord (I.ideal ⟨W, hW⟩)).symm
+    Γ(X, W) Γ(Y, V) hCoordMap (I.ideal ⟨W, hW⟩)).symm
 
 theorem deriv_ideal_sheaf_smooth_comap (k : Type u) [Field k] [IsNoetherianRing k] {X Y : Scheme.{u}}
     (p : X ⟶ Spec (CommRingCat.of k)) [Smooth p] [LocallyOfFiniteType p]
     (h : Y ⟶ X) [Smooth h] [LocallyOfFiniteType (h ≫ p)] (I : X.IdealSheafData) :
     derivIdealSheaf k (h ≫ p) (I.comap h) = (derivIdealSheaf k p I).comap h :=
-  idealSheaf_ext_of_local_eq _ _ fun y => exists_affine_deriv_comap_eq k p h I y
+  ideal_sheaf_eq_of_local_eq _ _ fun y => exists_affine_deriv_comap_eq k p h I y
 
 theorem iterated_deriv_ideal_sheaf_smooth_comap (k : Type u) [Field k] [IsNoetherianRing k] {X Y : Scheme.{u}}
     (p : X ⟶ Spec (CommRingCat.of k)) [Smooth p] [LocallyOfFiniteType p]

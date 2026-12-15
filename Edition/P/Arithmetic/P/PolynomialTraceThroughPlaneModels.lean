@@ -54,11 +54,11 @@ theorem iterated_polynomial_trace_map (f : R →+* S) {n m : ℕ} (hm : 0 < m) {
 theorem trace_aeval_eq_polynomial_trace {k K : Type} [Field k] [Field K] [Algebra k K] (pb : PowerBasis k K) (P : k[X]) :
     Algebra.trace k K (aeval pb.gen P) = polynomialTrace pb.dim (minpoly k pb.gen) P := by
   classical
-  have hMon := minpoly.monic pb.isIntegral_gen
+  have hMonic82 := minpoly.monic pb.isIntegral_gen
   rw [Algebra.trace_eq_matrix_trace pb.basis, Matrix.trace, polynomialTrace, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hlt : ((P * X ^ (j : ℕ)) %ₘ minpoly k pb.gen).natDegree < pb.dim := by
-    exact (natDegree_modByMonic_lt _ hMon (minpoly.ne_one _ _)).trans_eq pb.natDegree_minpoly
+    exact (natDegree_modByMonic_lt _ hMonic82 (minpoly.ne_one _ _)).trans_eq pb.natDegree_minpoly
   have hsum : aeval pb.gen P * pb.basis j =
       ∑ i : Fin pb.dim, ((P * X ^ (j : ℕ)) %ₘ minpoly k pb.gen).coeff i • pb.basis i := by
     have e : aeval pb.gen P * pb.gen ^ (j : ℕ) = aeval pb.gen ((P * X ^ (j : ℕ)) %ₘ minpoly k pb.gen) := by
@@ -99,9 +99,9 @@ private theorem irreducible_sub_adjoin_gen (hx : Transcendental k x) (hm : 0 < m
   let ι : RatFunc k →ₐ[k] K := (k⟮x⟯).val.comp (RatFunc.algEquivOfTranscendental x hx).toAlgHom
   have hι : ι f = aeval x π := by
     simp [ι, hf, RatFunc.algEquivOfTranscendental_algebraMap]
-  have hMapEq12 : k⟮f⟯.map ι = k⟮aeval x π⟯ := by
+  have hAdjoinMap : k⟮f⟯.map ι = k⟮aeval x π⟯ := by
     rw [adjoin_map, Set.image_singleton, hι]
-  let φ : k⟮f⟯ ≃ₐ[k] k⟮aeval x π⟯ := (equivMap k⟮f⟯ ι).trans (equivOfEq hMapEq12)
+  let φ : k⟮f⟯ ≃ₐ[k] k⟮aeval x π⟯ := (equivMap k⟮f⟯ ι).trans (equivOfEq hAdjoinMap)
   have hφ : ∀ u, (φ u : K) = ι u := fun u => rfl
   have hirr := (MulEquiv.irreducible_iff (mapEquiv φ.toRingEquiv).toMulEquiv).2 (f.irreducible_minpolyX hfC)
   have hnum : f.num = π := by rw [hf, RatFunc.num_algebraMap]
@@ -117,14 +117,14 @@ private theorem irreducible_sub_adjoin_gen (hx : Transcendental k x) (hm : 0 < m
 
 private theorem minpoly_over_adjoin_aeval (hx : Transcendental k x) (hm : 0 < m) (hπ : MonicOfDegree m π) :
     minpoly k⟮aeval x π⟯ x = (π.map C - C X).map (aeval (AdjoinSimple.gen k (aeval x π))).toRingHom := by
-  have hMon := (monic_map_sub_c_x hm hπ).map (aeval (AdjoinSimple.gen k (aeval x π))).toRingHom
-  rw [map_sub_c_x_at_adjoin_gen] at hMon ⊢
-  exact (minpoly.eq_of_irreducible_of_monic (irreducible_sub_adjoin_gen hx hm hπ) (aeval_sub_adjoin_gen_eq_zero x π) hMon).symm
+  have hMonic82 := (monic_map_sub_c_x hm hπ).map (aeval (AdjoinSimple.gen k (aeval x π))).toRingHom
+  rw [map_sub_c_x_at_adjoin_gen] at hMonic82 ⊢
+  exact (minpoly.eq_of_irreducible_of_monic (irreducible_sub_adjoin_gen hx hm hπ) (aeval_sub_adjoin_gen_eq_zero x π) hMonic82).symm
 
 private theorem is_integral_over_adjoin_aeval (hm : 0 < m) (hπ : MonicOfDegree m π) : IsIntegral k⟮aeval x π⟯ x := by
-  have hMon := (monic_map_sub_c_x hm hπ).map (aeval (AdjoinSimple.gen k (aeval x π))).toRingHom
-  rw [map_sub_c_x_at_adjoin_gen] at hMon
-  exact ⟨_, hMon, by rw [← aeval_def]; exact aeval_sub_adjoin_gen_eq_zero x π⟩
+  have hMonic82 := (monic_map_sub_c_x hm hπ).map (aeval (AdjoinSimple.gen k (aeval x π))).toRingHom
+  rw [map_sub_c_x_at_adjoin_gen] at hMonic82
+  exact ⟨_, hMonic82, by rw [← aeval_def]; exact aeval_sub_adjoin_gen_eq_zero x π⟩
 
 private theorem finrank_adjoin_over_aeval_eq_degree (hx : Transcendental k x) (hm : 0 < m) (hπ : MonicOfDegree m π) :
     finrank k⟮aeval x π⟯ k⟮aeval x π⟯⟮x⟯ = m := by
@@ -162,24 +162,24 @@ private theorem IsPlaneModel.finrank_over_adjoin_aeval_adjoin_x (h : IsPlaneMode
   rw [← Algebra.finrank_eq_of_equiv_equiv (adjoinAevalTowerEquiv x π) (RingEquiv.refl K) (by ext; rfl),
     ← h.natDegree_eq, hn.natDegree_eq3]
 
-theorem IsPlaneModel.finrank_over_adjoin_aeval (h : IsPlaneModel x y G) (hn : MonicOfDegree n G) (hnNonneg : 0 < n) (hm : 0 < m)
+theorem IsPlaneModel.finrank_over_adjoin_aeval (h : IsPlaneModel x y G) (hn : MonicOfDegree n G) (hnPos9 : 0 < n) (hm : 0 < m)
     (hπ : MonicOfDegree m π) : finrank k⟮aeval x π⟯ K = n * m := by
   have hE := h.finrank_over_adjoin_aeval_adjoin_x (π := π) hn
   rw [← Module.finrank_mul_finrank k⟮aeval x π⟯ k⟮aeval x π⟯⟮x⟯ K, finrank_adjoin_over_aeval_eq_degree h.transcendental hm hπ,
     hE, mul_comm]
 
-theorem IsPlaneModel.trace_eq_iterated_polynomial_trace (h : IsPlaneModel x y G) (hn : MonicOfDegree n G) (hnNonneg : 0 < n) (hm : 0 < m)
+theorem IsPlaneModel.trace_eq_iterated_polynomial_trace (h : IsPlaneModel x y G) (hn : MonicOfDegree n G) (hnPos9 : 0 < n) (hm : 0 < m)
     (hπ : MonicOfDegree m π) (P : k[X][Y]) :
     algebraMap k⟮aeval x π⟯ K (Algebra.trace k⟮aeval x π⟯ K (aevalAeval x y P)) =
       aeval (aeval x π) (iteratedPolynomialTrace n m G π P) := by
   have hint := is_integral_over_adjoin_aeval (x := x) hm hπ
   have := adjoin.finiteDimensional hint
   have hE := h.finrank_over_adjoin_aeval_adjoin_x (π := π) hn
-  have : FiniteDimensional k⟮aeval x π⟯⟮x⟯ K := Module.finite_of_finrank_pos (by rw [hE]; exact hnNonneg)
+  have : FiniteDimensional k⟮aeval x π⟯⟮x⟯ K := Module.finite_of_finrank_pos (by rw [hE]; exact hnPos9)
   set Q := polynomialTrace n G P
   have : Module.Free k⟮aeval x π⟯ k⟮aeval x π⟯⟮x⟯ := Module.Free.of_divisionRing _ _
   have : Module.Free k⟮aeval x π⟯⟮x⟯ K := Module.Free.of_divisionRing _ _
-  have hBounds2 : Algebra.trace k⟮aeval x π⟯⟮x⟯ K (aevalAeval x y P) =
+  have hTraceEq : Algebra.trace k⟮aeval x π⟯⟮x⟯ K (aevalAeval x y P) =
       aeval (AdjoinSimple.gen k⟮aeval x π⟯ x) (Q.map (algebraMap k k⟮aeval x π⟯)) := by
     apply (algebraMap k⟮aeval x π⟯⟮x⟯ K).injective
     rw [Algebra.trace_eq_of_equiv_equiv (adjoinAevalTowerEquiv x π).symm (RingEquiv.refl K) (by ext; rfl),
@@ -195,7 +195,7 @@ theorem IsPlaneModel.trace_eq_iterated_polynomial_trace (h : IsPlaneModel x y G)
   rw [adjoin.powerBasis_gen, minpoly_gen, adjoin.powerBasis_dim, minpoly_over_adjoin_aeval h.transcendental hm hπ,
     (monic_map_sub_c_x hm hπ).natDegree_map, natDegree_sub_C, natDegree_map_eq_of_injective C_injective,
     hπ.natDegree_eq3, hQ, polynomial_trace_map _ _ (monic_map_sub_c_x hm hπ)] at hpb
-  rw [← Algebra.trace_trace (S := k⟮aeval x π⟯⟮x⟯), hBounds2, hQ, hpb, ← AdjoinSimple.algebraMap_gen k (aeval x π),
+  rw [← Algebra.trace_trace (S := k⟮aeval x π⟯⟮x⟯), hTraceEq, hQ, hpb, ← AdjoinSimple.algebraMap_gen k (aeval x π),
     aeval_algebraMap_apply]
   rfl
 

@@ -142,38 +142,38 @@ open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
 open FinitePlaceUnitReduction in
 theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
-  intro G G' hIndexJ hT hP hLocalAux2 hUPlace g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hΛ hb ι' _ τ hcard hTauLe5 hcodim
+  intro G G' hBound hT hP hLocalAux hUPlace g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hΛ hb ι' _ τ hcard hTauLe hcodim
     F _ _ z hz V hV
   classical
-  have hG : Good G := hIndexJ.1
+  have hG : Good G := hBound.1
   let E : IndependentParameterField := orthogonalCore.combinedParameterField hΦ
-  have hMAux8 : Size2.ArithmeticSizeBounds G := hT.1.1
-  have hResult2 : Size2.QuotientClosure G := hT.1.2.1
-  have hDerivationAux : Size2.DerivationSizeBound G := hT.1.2.2.2.2.2.2.2.1
-  have hGrowth6 : QuotientHeightBound G := hT.2.2.2.2.2.1
-  have hTauAux := card_sum_le_of_data_and_laws_of_size2 hΦ
+  have hSize : Size2.ArithmeticSizeBounds G := hT.1.1
+  have hIndepSections : Size2.QuotientClosure G := hT.1.2.1
+  have hDerivSize : Size2.DerivationSizeBound G := hT.1.2.2.2.2.2.2.2.1
+  have hGrowth : QuotientHeightBound G := hT.2.2.2.2.2.1
+  have hPhiSpec := card_sum_le_of_data_and_laws_of_size2 hΦ
   have hg1 : 1 ≤ g := by have := hΦ.2.1; omega
   have hγ : Fintype.card γ ≤ g := by have := hΦ.2.1; omega
   have hn : Φ.n ≤ g := by have := hΦ.2.1; have := n_le_dimension_of_data_and_laws_of_size hΦ; omega
   have hr : r + 1 ≤ g := by have := hΦ.2.1; omega
   have it : ∀ i, G (G^[i] g) = G^[i + 1] g := fun i => (Function.iterate_succ_apply' G i g).symm
-  have hIteratesLe : ∀ {i}, i ≤ 12 → G^[i] g ≤ G' g := fun hi => iterate_le_lift_of_le_ninety_nine3 hIndexJ (by omega) g
-  have gen_le_gen_of_forall_exists : ∀ i, g ≤ G^[i] g := fun i => (add_le_iterate hG g i).trans' (by omega)
+  have hIteratesLe : ∀ {i}, i ≤ 12 → G^[i] g ≤ G' g := fun hi => iterate_le_lift_of_le_ninety_nine3 hBound (by omega) g
+  have hGLeIter : ∀ i, g ≤ G^[i] g := fun i => (add_le_iterate hG g i).trans' (by omega)
   have mono : ∀ {i j}, i ≤ j → G^[i] g ≤ G^[j] g := fun h => growth_iterate_mono_count3 hG g h
   have hinv : ∀ {s : ℕ} {a : K}, AlgOfSize2 s (combinedParameters c U ξ T) a → AlgOfSize2 (G s) (combinedParameters c U ξ T) a⁻¹ :=
-    fun ha => (hMAux8 E _ _ _ ha ha).2.2.2.1
+    fun ha => (hSize E _ _ _ ha ha).2.2.2.1
   have hmul : ∀ {s : ℕ} {a a' : K}, AlgOfSize2 s (combinedParameters c U ξ T) a → AlgOfSize2 s (combinedParameters c U ξ T) a' →
-      AlgOfSize2 (G s) (combinedParameters c U ξ T) (a * a') := fun ha ha' => (hMAux8 E _ _ _ ha ha').2.1
-  have hAdd2 : ∀ {s : ℕ} {a a' : K}, AlgOfSize2 s (combinedParameters c U ξ T) a → AlgOfSize2 s (combinedParameters c U ξ T) a' →
-      AlgOfSize2 (G s) (combinedParameters c U ξ T) (a + a') := fun ha ha' => (hMAux8 E _ _ _ ha ha').1
-  have hBase4 : ∀ {s : ℕ}, 1 ≤ s → AlgOfSize2 (G s) (combinedParameters c U ξ T) 1 := fun hs => by
-    have := (hMAux8 E _ _ _ (alg_of_size_zero hs) (alg_of_size_zero hs)).2.2.2.2.2 1 (by simpa using Nat.one_le_two_pow)
+      AlgOfSize2 (G s) (combinedParameters c U ξ T) (a * a') := fun ha ha' => (hSize E _ _ _ ha ha').2.1
+  have hMulSize : ∀ {s : ℕ} {a a' : K}, AlgOfSize2 s (combinedParameters c U ξ T) a → AlgOfSize2 s (combinedParameters c U ξ T) a' →
+      AlgOfSize2 (G s) (combinedParameters c U ξ T) (a + a') := fun ha ha' => (hSize E _ _ _ ha ha').1
+  have hOneSize : ∀ {s : ℕ}, 1 ≤ s → AlgOfSize2 (G s) (combinedParameters c U ξ T) 1 := fun hs => by
+    have := (hSize E _ _ _ (alg_of_size_zero hs) (alg_of_size_zero hs)).2.2.2.2.2 1 (by simpa using Nat.one_le_two_pow)
     rw [Int.cast_one] at this
     exact this
   have hderiv : ∀ {s : ℕ}, g ≤ s → ∀ (i : Fin Φ.n) {v : K}, AlgOfSize2 s (combinedParameters c U ξ T) v →
       AlgOfSize2 (G s) (combinedParameters c U ξ T) (Φ.D i v) := by
     intro s hs i v hWitness
-    refine hDerivationAux E s ((Φ.D i).restrictScalars ℚ) v ⟨hTauAux.trans hs, hTauAux.trans hs, ?_⟩ hWitness
+    refine hDerivSize E s ((Φ.D i).restrictScalars ℚ) v ⟨hPhiSpec.trans hs, hPhiSpec.trans hs, ?_⟩ hWitness
     rintro (⟨j, hj⟩ | ⟨l, hl⟩)
     · show AlgOfSize2 s (combinedParameters c U ξ T) (Φ.D i (algebraMap k K (c j)))
       rw [Derivation.map_algebraMap]; exact alg_of_size_zero (hg1.trans hs)
@@ -185,17 +185,17 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
   have hxs : ∀ l, AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (ξ l / ξ b) := by
     intro l
     rw [div_eq_mul_inv, ← it 1]
-    exact hmul (alg_of_size_mono (gen_le_gen_of_forall_exists 1) (hΦ.2.2.2.2.2.2 l).1) (hinv (hΦ.2.2.2.2.2.2 b).1)
-  have htSpec : ∀ i, AlgOfSize2 g (combinedParameters c U ξ T) (t i) := hTauLe5
-  have hInvTAlg : ∀ i, AlgOfSize2 (G g) (combinedParameters c U ξ T) (t i)⁻¹ := fun i => hinv (htSpec i)
+    exact hmul (alg_of_size_mono (hGLeIter 1) (hΦ.2.2.2.2.2.2 l).1) (hinv (hΦ.2.2.2.2.2.2 b).1)
+  have hTSize : ∀ i, AlgOfSize2 g (combinedParameters c U ξ T) (t i) := hTauLe
+  have hInvTAlg : ∀ i, AlgOfSize2 (G g) (combinedParameters c U ξ T) (t i)⁻¹ := fun i => hinv (hTSize i)
   have hqs : ∀ i i0, AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (t i / t i0) := fun i i0 => by
-    rw [div_eq_mul_inv]; exact hmul (alg_of_size_mono (gen_le_gen_of_forall_exists 1) (htSpec i)) (hInvTAlg i0)
-  have ht : ∀ i, t i ∈ z.A := fun i => hmem (i := 0) (by omega) (htSpec i)
+    rw [div_eq_mul_inv]; exact hmul (alg_of_size_mono (hGLeIter 1) (hTSize i)) (hInvTAlg i0)
+  have ht : ∀ i, t i ∈ z.A := fun i => hmem (i := 0) (by omega) (hTSize i)
   have hti : ∀ i, (t i)⁻¹ ∈ z.A := fun i => hmem (i := 1) (by omega) (hInvTAlg i)
   obtain ⟨S0, hSZeroCard, hS0⟩ := BoundedAlgebraicCount.finite_algOfSize_card_le hG (combinedParameters c U ξ T) hΦ.2.2.2.2.1 (G g)
-    (hTauAux.trans (lt_growth_apply2 hG g).le)
+    (hPhiSpec.trans (lt_growth_apply2 hG g).le)
   let S' := S0.filter fun u => AlgOfSize2 (G g) (combinedParameters c U ξ T) u
-  have hFilterCard : S'.card ≤ G^[4] g := (Finset.card_filter_le _ _).trans hSZeroCard
+  have hCardLe : S'.card ≤ G^[4] g := (Finset.card_filter_le _ _).trans hSZeroCard
   have hus : ∀ p : S', AlgOfSize2 (G g) (combinedParameters c U ξ T) p.1 := fun p => (Finset.mem_filter.1 p.2).2
   have hps : ∀ w (p : S'), AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (invertIfLarge z w p.1) := fun w p => by
     rcases invert_if_large_cases z w p.1 with h | h <;> rw [h]
@@ -206,14 +206,14 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
     rcases translate_to_unit_cases z w (invertIfLarge z w p.1) with h | h <;> rw [h]
     · exact alg_of_size_mono (mono (by omega : 2 ≤ 4)) (hps w p)
     · rw [← it 3]
-      refine hAdd2 ?_ (alg_of_size_mono (mono (by omega : 2 ≤ 3)) (hps w p))
-      rw [← it 2]; exact hBase4 (le_trans hg1 (gen_le_gen_of_forall_exists 2))
+      refine hMulSize ?_ (alg_of_size_mono (mono (by omega : 2 ≤ 3)) (hps w p))
+      rw [← it 2]; exact hOneSize (le_trans hg1 (hGLeIter 2))
   have hds : ∀ w (p : S') (i : Fin Φ.n), AlgOfSize2 (G^[3] g) (combinedParameters c U ξ T) (Φ.D i (invertIfLarge z w p.1)) :=
-    fun w p i => by rw [← it 2]; exact hderiv (gen_le_gen_of_forall_exists 2) i (hps w p)
-  have hpPow : ∀ p : S', p.1 ∈ z.A ∧ p.1⁻¹ ∈ z.A := fun p =>
+    fun w p i => by rw [← it 2]; exact hderiv (hGLeIter 2) i (hps w p)
+  have hMemInv : ∀ p : S', p.1 ∈ z.A ∧ p.1⁻¹ ∈ z.A := fun p =>
     ⟨hmem (i := 1) (by omega) (hus p), hmem (i := 2) (by omega) (by rw [← it 1]; exact hinv (hus p))⟩
   have hvm : ∀ w (p : S'), invertIfLarge z w p.1 ∈ z.A := fun w p => hmem (i := 2) (by omega) (hps w p)
-  have hOff2 : ∀ w (p : S'), translateToUnit z w (invertIfLarge z w p.1) ∈ z.A ∧
+  have hTranslateMem : ∀ w (p : S'), translateToUnit z w (invertIfLarge z w p.1) ∈ z.A ∧
       (translateToUnit z w (invertIfLarge z w p.1))⁻¹ ∈ z.A := fun w p =>
     ⟨hmem (i := 4) (by omega) (hss w p), hmem (i := 5) (by omega) (by rw [← it 4]; exact hinv (hss w p))⟩
   have hdm : ∀ w (p : S') (i : Fin Φ.n), Φ.D i (invertIfLarge z w p.1) ∈ z.A :=
@@ -224,57 +224,57 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
   have hLeGTwo : G^[4] g ≤ g2 := by
     rw [hg2, it 6]
     exact (mono (by omega : 4 ≤ 7)).trans (Nat.le_mul_of_pos_left _ (by omega))
-  let idx5 : Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} → F :=
+  let candidate : Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} → F :=
     fun β => β.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1)
-  let isUniformizer_of : Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} → Unit → F :=
+  let candidateFamily : Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} → Unit → F :=
     fun β _ => β.elim 1 fun β => z.val β.1.1
   let cand : FinitePlace F → S' × Fin Φ.n →
       Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} := fun w p =>
     if h : AlgOfSize2 g2 (combinedParameters c U ξ T) (translateToUnit z w (invertIfLarge z w p.1.1)) ∧
         Φ.D p.2 (translateToUnit z w (invertIfLarge z w p.1.1)) ≠ 0 then
       some ⟨(translateToUnit z w (invertIfLarge z w p.1.1), p.2), h⟩ else none
-  let candidates2 : FinitePlace F → Finset _ := fun w => insert none (Finset.univ.image (cand w))
-  have hCandidates : ∀ w, ∃ β ∈ candidates2 w, ∀ β' ∈ candidates2 w, w (idx5 β') ≤ w (idx5 β) := fun w =>
-    Finset.exists_max_image (candidates2 w) (fun β => w (idx5 β)) ⟨none, Finset.mem_insert_self _ _⟩
-  choose maxIndex3 hChoice5 hbmax using hCandidates
-  let μ : FinitePlace F → ℝ := fun w => w (idx5 (maxIndex3 w))
+  let candidates : FinitePlace F → Finset _ := fun w => insert none (Finset.univ.image (cand w))
+  have hExistsMax : ∀ w, ∃ β ∈ candidates w, ∀ β' ∈ candidates w, w (candidate β') ≤ w (candidate β) := fun w =>
+    Finset.exists_max_image (candidates w) (fun β => w (candidate β)) ⟨none, Finset.mem_insert_self _ _⟩
+  choose maxIndex3 hChoice5 hbmax using hExistsMax
+  let μ : FinitePlace F → ℝ := fun w => w (candidate (maxIndex3 w))
   have hμ1 : ∀ w, 1 ≤ μ w := fun w => by
     have := hbmax w none (Finset.mem_insert_self _ _)
-    simpa [idx5] using this
-  have hMuBound7 : ∀ w (p : S' × Fin Φ.n), w (z.val (Φ.D p.2 (invertIfLarge z w p.1.1))) ≤ μ w := by
+    simpa [candidate] using this
+  have hValLeMu : ∀ w (p : S' × Fin Φ.n), w (z.val (Φ.D p.2 (invertIfLarge z w p.1.1))) ≤ μ w := by
     intro w p
     by_cases hD0 : Φ.D p.2 (invertIfLarge z w p.1.1) = 0
     · rw [hD0, val_zero2, map_zero]; exact zero_le_one.trans (hμ1 w)
-    have hDSpec : Φ.D p.2 (translateToUnit z w (invertIfLarge z w p.1.1)) ≠ 0 := by rw [derivation_translate_to_unit]; exact hD0
-    have hAtomCount2 : AlgOfSize2 g2 (combinedParameters c U ξ T) (translateToUnit z w (invertIfLarge z w p.1.1)) :=
+    have hDNeZero : Φ.D p.2 (translateToUnit z w (invertIfLarge z w p.1.1)) ≠ 0 := by rw [derivation_translate_to_unit]; exact hD0
+    have hSizeTranslate : AlgOfSize2 g2 (combinedParameters c U ξ T) (translateToUnit z w (invertIfLarge z w p.1.1)) :=
       alg_of_size_mono hLeGTwo (hss w p.1)
-    have hc : cand w p = some ⟨(translateToUnit z w (invertIfLarge z w p.1.1), p.2), hAtomCount2, hDSpec⟩ := dif_pos ⟨hAtomCount2, hDSpec⟩
-    have hm : cand w p ∈ candidates2 w := Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ p))
+    have hc : cand w p = some ⟨(translateToUnit z w (invertIfLarge z w p.1.1), p.2), hSizeTranslate, hDNeZero⟩ := dif_pos ⟨hSizeTranslate, hDNeZero⟩
+    have hm : cand w p ∈ candidates w := Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ p))
     have h := hbmax w _ hm
     rw [hc] at h
     refine le_trans (le_of_eq ?_) h
     show w (z.val (Φ.D p.2 (invertIfLarge z w p.1.1))) =
       w (z.val (Φ.D p.2 (translateToUnit z w (invertIfLarge z w p.1.1)) / translateToUnit z w (invertIfLarge z w p.1.1)))
-    rw [derivation_translate_to_unit, div_eq_mul_inv, mem_and_val_mul z (hdm w p.1 p.2) (hOff2 w p.1).2, val_inv_of_mem z (hOff2 w p.1).1 (hOff2 w p.1).2,
+    rw [derivation_translate_to_unit, div_eq_mul_inv, mem_and_val_mul z (hdm w p.1 p.2) (hTranslateMem w p.1).2, val_inv_of_mem z (hTranslateMem w p.1).1 (hTranslateMem w p.1).2,
       map_mul, map_inv₀, translate_to_unit_val_eq_one z w (hvm w p.1)
-        (invert_if_large_val_le_one z w (hpPow p.1).1 (hpPow p.1).2), inv_one, mul_one]
-  have hunit : ∀ w, ∀ β ∈ candidates2 w, ∀ i, w (isUniformizer_of β i) = 1 := by
+        (invert_if_large_val_le_one z w (hMemInv p.1).1 (hMemInv p.1).2), inv_one, mul_one]
+  have hunit : ∀ w, ∀ β ∈ candidates w, ∀ i, w (candidateFamily β i) = 1 := by
     intro w β hβ i
     rcases Finset.mem_insert.1 hβ with rfl | hβ
-    · simp [isUniformizer_of]
+    · simp [candidateFamily]
     obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hβ
     simp only [cand]
     split_ifs
-    · exact translate_to_unit_val_eq_one z w (hvm w p.1) (invert_if_large_val_le_one z w (hpPow p.1).1 (hpPow p.1).2)
-    · simp [isUniformizer_of]
-  let logChordalDist : FinitePlace F → Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} :=
+    · exact translate_to_unit_val_eq_one z w (hvm w p.1) (invert_if_large_val_le_one z w (hMemInv p.1).1 (hMemInv p.1).2)
+    · simp [candidateFamily]
+  let choice : FinitePlace F → Option {β : K × Fin Φ.n // AlgOfSize2 g2 (combinedParameters c U ξ T) β.1 ∧ Φ.D β.2 β.1 ≠ 0} :=
     fun w => if w ∈ V then maxIndex3 w else none
-  have hframe : ArithmeticCore.V.placeLogSum idx5 isUniformizer_of (fun _ => none) logChordalDist = ∑ w ∈ V, Real.log (μ w) := by
+  have hframe : ArithmeticCore.V.placeLogSum candidate candidateFamily (fun _ => none) choice = ∑ w ∈ V, Real.log (μ w) := by
     unfold ArithmeticCore.V.placeLogSum
-    have h0 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (idx5 none)) = 0 := by simp [idx5]
+    have h0 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (candidate none)) = 0 := by simp [candidate]
     rw [h0, zero_add, finsum_eq_sum_of_support_subset _ (s := V) ?_]
     · refine Finset.sum_congr rfl fun w hw => ?_
-      simp only [logChordalDist, if_pos hw]
+      simp only [choice, if_pos hw]
       rw [if_neg, sub_zero]
       push_neg
       exact hunit w (maxIndex3 w) (hChoice5 w)
@@ -282,151 +282,151 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
       by_contra hwV
       have hV' : w ∉ V := fun h => hwV (Finset.mem_coe.2 h)
       apply hw
-      simp [logChordalDist, hV', idx5, isUniformizer_of]
+      simp [choice, hV', candidate, candidateFamily]
   have hModelCombined : HasFiniteFieldModel (G g2) (combinedParameters c U ξ T) z := fun a ha =>
     hz a (alg_of_size_mono ((hG.1 hGTwoLe).trans ((it 8).le.trans (hIteratesLe (by omega)))) ha)
-  have hMuAux8 : ∑ w ∈ V, Real.log (μ w) ≤
+  have hLogSumLe : ∑ w ∈ V, Real.log (μ w) ≤
       ω.localHeightAllowance G g2 (fun j => z.val (algebraMap k K (c j))) fun l => z.val (ξ l) := by
     rw [← hframe]
-    exact hLocalAux2 g2 γ k c r ι ρ hρ ω K o ξ Φ U T (grid_of_size_mono hΦ (le_trans (gen_le_gen_of_forall_exists 4) hLeGTwo)) F z hModelCombined
-      (fun _ => none) logChordalDist
+    exact hLocalAux g2 γ k c r ι ρ hρ ω K o ξ Φ U T (grid_of_size_mono hΦ (le_trans (hGLeIter 4) hLeGTwo)) F z hModelCombined
+      (fun _ => none) choice
   let c' : γ → K := fun j => algebraMap k K (c j)
   have hcs : ∀ j, AlgOfSize2 g (combinedParameters c U ξ T) (c' j) := fun j => orthogonalCore.alg_of_size_algebra_map_parameter hΦ j
   have hden : ∀ q : MvPolynomial γ ℤ, Bounded2 (G (G^[6] g)) q → aeval c' q ≠ 0 → z.val (aeval c' q) ≠ 0 := by
-    intro q hq hqPos2
+    intro q hq hDegree
     have hQ : QuotOfSize2 (G (G^[6] g)) c' (aeval c' q) :=
       ⟨q, 1, hq, ⟨by simp, by simp [Nat.one_le_two_pow]⟩, by simp, by simp⟩
     have hqs : AlgOfSize2 (G (G (G^[6] g))) (combinedParameters c U ξ T) (aeval c' q) :=
-      (hResult2 E _ γ).1 c' (aeval c' q) (fun j => alg_of_size_mono ((gen_le_gen_of_forall_exists 7).trans (it 6).ge) (hcs j)) hQ
+      (hIndepSections E _ γ).1 c' (aeval c' q) (fun j => alg_of_size_mono ((hGLeIter 7).trans (it 6).ge) (hcs j)) hQ
     rw [it 6, it 7] at hqs
-    exact (hz _ (alg_of_size_mono (hIteratesLe (by omega)) hqs)).2 hqPos2
-  obtain ⟨ν, hLower3, hNuMulLe, hNuSpec3⟩ := ValuationHeightBound.exists_place_bounds_for_specialisation hG hGrowth6 (G (G^[6] g)) c' z
+    exact (hz _ (alg_of_size_mono (hIteratesLe (by omega)) hqs)).2 hDegree
+  obtain ⟨ν, hNuPos, hNuBound, hValBound⟩ := ValuationHeightBound.exists_place_bounds_for_specialisation hG hGrowth (G (G^[6] g)) c' z
     (fun j => hmem (i := 0) (by omega) (hcs j)) hden
-  have hKey2 : ∀ w ∈ V, -Real.log (⨆ i, w (z.val (t i))) ≤
+  have hNegLogLe : ∀ w ∈ V, -Real.log (⨆ i, w (z.val (t i))) ≤
       Real.log (ν w.1) + (G (G^[6] g) : ℝ) * Real.log (μ w) := by
     intro w hw
     have hR : 0 ≤ Real.log (ν w.1) + (G (G^[6] g) : ℝ) * Real.log (μ w) :=
-      add_nonneg (Real.log_nonneg (hLower3 _)) (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (hμ1 w)))
+      add_nonneg (Real.log_nonneg (hNuPos _)) (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (hμ1 w)))
     rcases isEmpty_or_nonempty ι' with hι | hι
     · rw [Real.iSup_of_isEmpty, Real.log_zero, neg_zero]; exact hR
-    obtain ⟨i0, hiBound3⟩ := Finite.exists_max fun i => w (z.val (t i))
+    obtain ⟨i0, hMaxSpec⟩ := Finite.exists_max fun i => w (z.val (t i))
     have hsup : (⨆ i, w (z.val (t i))) = w (z.val (t i0)) :=
-      le_antisymm (ciSup_le hiBound3) (le_ciSup (f := fun i => w (z.val (t i))) (Finite.bddAbove_range _) i0)
+      le_antisymm (ciSup_le hMaxSpec) (le_ciSup (f := fun i => w (z.val (t i))) (Finite.bddAbove_range _) i0)
     rw [hsup]
     by_cases h0 : z.val (t i0) = 0
     · rw [h0, map_zero, Real.log_zero, neg_zero]; exact hR
-    let hy3 : Fin (r + 1) ⊕ (ι' ⊕ (S' × Fin Φ.n)) → K :=
+    let coords : Fin (r + 1) ⊕ (ι' ⊕ (S' × Fin Φ.n)) → K :=
       Sum.elim (fun l => ξ l / ξ b) (Sum.elim (fun i => t i / t i0) fun p => Φ.D p.2 (invertIfLarge z w p.1.1))
     have hIndexCard4 : Fintype.card (Fin (r + 1) ⊕ (ι' ⊕ (S' × Fin Φ.n))) ≤ G^[6] g := by
       simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_coe]
-      have hFifthIterate : G^[4] g + G^[4] g ≤ G^[5] g := (add_and_mul_le_growth_iterate_succ hG le_rfl le_rfl).1
-      have hMulBound13 : G^[4] g * G^[4] g ≤ G^[5] g := (add_and_mul_le_growth_iterate_succ hG le_rfl le_rfl).2
-      have h6 : G^[4] g + G^[4] g + G^[4] g * G^[4] g ≤ G^[6] g := (add_and_mul_le_growth_iterate_succ hG hFifthIterate hMulBound13).1
-      have hp : S'.card * Φ.n ≤ G^[4] g * G^[4] g := Nat.mul_le_mul hFilterCard (hn.trans (gen_le_gen_of_forall_exists 4))
-      have := gen_le_gen_of_forall_exists 4
+      have hAddLe : G^[4] g + G^[4] g ≤ G^[5] g := (add_and_mul_le_growth_iterate_succ hG le_rfl le_rfl).1
+      have hMulLe : G^[4] g * G^[4] g ≤ G^[5] g := (add_and_mul_le_growth_iterate_succ hG le_rfl le_rfl).2
+      have h6 : G^[4] g + G^[4] g + G^[4] g * G^[4] g ≤ G^[6] g := (add_and_mul_le_growth_iterate_succ hG hAddLe hMulLe).1
+      have hp : S'.card * Φ.n ≤ G^[4] g * G^[4] g := Nat.mul_le_mul hCardLe (hn.trans (hGLeIter 4))
+      have := hGLeIter 4
       generalize S'.card * Φ.n = P at *
       generalize G^[4] g * G^[4] g = Q at *
       omega
-    have hGradedFamily3 : E.StructuralData (G^[6] g) hy3 := by
-      refine ⟨hTauAux.trans (gen_le_gen_of_forall_exists 6), hIndexCard4, ?_⟩
+    have hGradedFamily3 : E.StructuralData (G^[6] g) coords := by
+      refine ⟨hPhiSpec.trans (hGLeIter 6), hIndexCard4, ?_⟩
       rintro (l | i | p)
       · exact alg_of_size_mono (mono (by omega)) (hxs l)
       · exact alg_of_size_mono (mono (by omega)) (hqs i i0)
       · exact alg_of_size_mono (mono (by omega)) (hds w p.1 p.2)
-    have hGraded8 : E.StructuralData (G^[6] g) c' :=
-      ⟨hTauAux.trans (gen_le_gen_of_forall_exists 6), hγ.trans (gen_le_gen_of_forall_exists 6), fun j => alg_of_size_mono (gen_le_gen_of_forall_exists 6) (hcs j)⟩
-    have hMulEq : ∀ O : ValuationSubring K, (∀ a ∈ gen c', a ∈ O) → (∀ i, hy3 i ∈ O) → (t i0)⁻¹ ∈ O := by
-      intro O hCAux8 hY5
+    have hGraded : E.StructuralData (G^[6] g) c' :=
+      ⟨hPhiSpec.trans (hGLeIter 6), hγ.trans (hGLeIter 6), fun j => alg_of_size_mono (hGLeIter 6) (hcs j)⟩
+    have hInvMem : ∀ O : ValuationSubring K, (∀ a ∈ gen c', a ∈ O) → (∀ i, coords i ∈ O) → (t i0)⁻¹ ∈ O := by
+      intro O hGenMem hCoordMem
       by_contra hf
-      have hk : ∀ a : k, algebraMap k K a ∈ O := fun a => hCAux8 _ (algebraMap_mem_gen_of_gen_eq_top hΦ.1 a)
-      have hx : ∀ l, ξ l / ξ b ∈ O := fun l => hY5 (Sum.inl l)
-      have hPos12 : t i0 ≠ 0 := by
+      have hk : ∀ a : k, algebraMap k K a ∈ O := fun a => hGenMem _ (algebraMap_mem_gen_of_gen_eq_top hΦ.1 a)
+      have hx : ∀ l, ξ l / ξ b ∈ O := fun l => hCoordMem (Sum.inl l)
+      have hTNeZero : t i0 ≠ 0 := by
         rintro h; apply hf; rw [h, inv_zero]; exact O.zero_mem
-      have hNz2 : O.valuation (t i0) < 1 := by
+      have hValLtOne : O.valuation (t i0) < 1 := by
         have h1 : 1 < O.valuation (t i0)⁻¹ := by
           rw [← not_le, ValuationSubring.valuation_le_one_iff]; exact hf
-        rwa [Valuation.one_lt_val_iff _ (inv_ne_zero hPos12), inv_inv] at h1
-      have hMemO13 : ∀ i, O.valuation (aeval (fun l => ξ l / ξ b) (τ i)) < 1 := by
+        rwa [Valuation.one_lt_val_iff _ (inv_ne_zero hTNeZero), inv_inv] at h1
+      have hTauValLt : ∀ i, O.valuation (aeval (fun l => ξ l / ξ b) (τ i)) < 1 := by
         intro i
-        have hq : O.valuation (t i / t i0) ≤ 1 := (O.valuation_le_one_iff _).2 (hY5 (Sum.inr (Sum.inl i)))
+        have hq : O.valuation (t i / t i0) ≤ 1 := (O.valuation_le_one_iff _).2 (hCoordMem (Sum.inr (Sum.inl i)))
         have he : t i = t i / t i0 * t i0 := by field_simp
         show O.valuation (t i) < 1
         rw [he, map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_left' hq) hNz2
-      obtain ⟨u, i, hu, huMem2, huPrimeMem3, hD⟩ :=
-        hUPlace g γ k c r ι ρ hρ ω K o ξ Φ U T hΦ b hΛ hb ι' τ hcard hTauLe5 hcodim O hk hx hMemO13
-      have hScaleBound7 : u ∈ S' := Finset.mem_filter.2 ⟨hS0 u hu, hu⟩
-      have hDivisor : Φ.D i (invertIfLarge z w u) ∈ O := hY5 (Sum.inr (Sum.inr (⟨u, hScaleBound7⟩, i)))
+        exact lt_of_le_of_lt (mul_le_of_le_one_left' hq) hValLtOne
+      obtain ⟨u, i, hu, hUSpec, hDNe, hD⟩ :=
+        hUPlace g γ k c r ι ρ hρ ω K o ξ Φ U T hΦ b hΛ hb ι' τ hcard hTauLe hcodim O hk hx hTauValLt
+      have hUMem : u ∈ S' := Finset.mem_filter.2 ⟨hS0 u hu, hu⟩
+      have hDMem : Φ.D i (invertIfLarge z w u) ∈ O := hCoordMem (Sum.inr (Sum.inr (⟨u, hUMem⟩, i)))
       apply hD
-      rcases invert_if_large_cases z w u with h | h <;> rw [h] at hDivisor
-      · exact hDivisor
+      rcases invert_if_large_cases z w u with h | h <;> rw [h] at hDMem
+      · exact hDMem
       · have hu0 : u ≠ 0 := by rintro rfl; exact hD (by simp)
         have h2 : u ^ 2 * u⁻¹ ^ 2 = 1 := by rw [← mul_pow, mul_inv_cancel₀ hu0, one_pow]
         have he : Φ.D i u = -(u ^ 2) * Φ.D i u⁻¹ := by
           rw [Derivation.leibniz_inv, smul_eq_mul]
           linear_combination (-(Φ.D i u)) * h2
         rw [he]
-        exact O.mul_mem _ _ (O.neg_mem _ (O.pow_mem huMem2 2)) hDivisor
-    have hyMu : ∀ j, w (z.val (hy3 j)) ≤ μ w := by
+        exact O.mul_mem _ _ (O.neg_mem _ (O.pow_mem hUSpec 2)) hDMem
+    have hCoordLe : ∀ j, w (z.val (coords j)) ≤ μ w := by
       rintro (l | i | p)
       · exact (hV w hw l).trans (hμ1 w)
       · show w (z.val (t i / t i0)) ≤ μ w
         refine le_trans ?_ (hμ1 w)
         rw [div_eq_mul_inv, mem_and_val_mul z (ht i) (hti i0), val_inv_of_mem z (ht i0) (hti i0), map_mul, map_inv₀]
-        exact mul_inv_le_one_of_le₀ (hiBound3 i) (apply_nonneg w _)
-      · exact hMuBound7 w p
+        exact mul_inv_le_one_of_le₀ (hMaxSpec i) (apply_nonneg w _)
+      · exact hValLeMu w p
     have hModelY : HasFiniteFieldModel (G (G^[6] g)) E.y z := fun a ha =>
       hz a (alg_of_size_mono ((it 6).le.trans (hIteratesLe (by omega))) ha)
-    have hfin := (hP E (G^[6] g) γ _ c' hy3 (t i0)⁻¹ hGraded8 hGradedFamily3
-      (alg_of_size_mono (mono (by omega : 1 ≤ 6)) (hInvTAlg i0)) hMulEq F z hModelY w.1 (μ w) (ν w.1)
-      (hμ1 w) (hLower3 _) hyMu (fun a ha hA => hNuMulLe w.1 a ha hA)).2 (fun x y => w.add_le x y)
-    have hFinite : w (z.val (t i0))⁻¹ ≤ ν w.1 * μ w ^ G (G^[6] g) := by
+    have hfin := (hP E (G^[6] g) γ _ c' coords (t i0)⁻¹ hGraded hGradedFamily3
+      (alg_of_size_mono (mono (by omega : 1 ≤ 6)) (hInvTAlg i0)) hInvMem F z hModelY w.1 (μ w) (ν w.1)
+      (hμ1 w) (hNuPos _) hCoordLe (fun a ha hA => hNuBound w.1 a ha hA)).2 (fun x y => w.add_le x y)
+    have hInvLe : w (z.val (t i0))⁻¹ ≤ ν w.1 * μ w ^ G (G^[6] g) := by
       rw [← val_inv_of_mem z (ht i0) (hti i0)]; exact hfin
     have hpos : 0 < w (z.val (t i0)) := w.pos_iff.2 h0
     rw [← Real.log_inv, ← map_inv₀]
     calc Real.log (w (z.val (t i0))⁻¹) ≤ Real.log (ν w.1 * μ w ^ G (G^[6] g)) :=
-          Real.log_le_log (by rw [map_inv₀]; positivity) hFinite
+          Real.log_le_log (by rw [map_inv₀]; positivity) hInvLe
       _ = _ := by
-          rw [Real.log_mul (by linarith [hLower3 w.1]) (by have := hμ1 w; positivity), Real.log_pow]
+          rw [Real.log_mul (by linarith [hNuPos w.1]) (by have := hμ1 w; positivity), Real.log_pow]
   have hsum : ∑ w ∈ V, -Real.log (⨆ i, w (z.val (t i))) ≤
       ∑ w ∈ V, Real.log (ν w.1) + (G (G^[6] g) : ℝ) * ∑ w ∈ V, Real.log (μ w) := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]; exact Finset.sum_le_sum hKey2
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]; exact Finset.sum_le_sum hNegLogLe
   have hLogSumBound7 : ∑ w ∈ V, Real.log (ν w.1) ≤ (G^[3] (G (G^[6] g) + Fintype.card γ) : ℝ) *
       (finrank ℚ F + ∑ j, logHeight₁ (z.val (c' j))) := by
-    have h := hNuSpec3 V
+    have h := hValBound V
     have : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (ν v.1) :=
-      Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (hLower3 _))
+      Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (hNuPos _))
     linarith
-  have hPowAux : G (G^[6] g) = G^[7] g := it 6
+  have hIterEq : G (G^[6] g) = G^[7] g := it 6
   have hC : G^[3] (G (G^[6] g) + Fintype.card γ) ≤ G^[11] g := by
     have h : G (G^[6] g) + Fintype.card γ ≤ G^[8] g :=
-      (add_and_mul_le_growth_iterate_succ hG hPowAux.le (hγ.trans (gen_le_gen_of_forall_exists 7))).1
+      (add_and_mul_le_growth_iterate_succ hG hIterEq.le (hγ.trans (hGLeIter 7))).1
     exact (growth_iterate_mono_arg hG 3 h).trans_eq (Function.iterate_add_apply G 3 8 g).symm
-  have hTotalBound7 : G (G^[6] g) * G g2 + G^[3] (G (G^[6] g) + Fintype.card γ) ≤ G' g := by
-    have hGrowthLe6 : G g2 ≤ G^[9] g := (hG.1 hGTwoLe).trans (it 8).le
-    have hNinthBound : G (G^[6] g) ≤ G^[9] g := hPowAux.le.trans (mono (by omega))
-    have hProdBound := (add_and_mul_le_growth_iterate_succ hG hNinthBound hGrowthLe6).2
-    exact (add_and_mul_le_growth_iterate_succ hG (hProdBound.trans (mono (by omega))) hC).1.trans (hIteratesLe (by omega))
-  have hTotalBound9 : G^[3] (G (G^[6] g) + Fintype.card γ) * finrank ℚ F + G (G^[6] g) * G (g2 + finrank ℚ F) ≤
+  have hTotalLe : G (G^[6] g) * G g2 + G^[3] (G (G^[6] g) + Fintype.card γ) ≤ G' g := by
+    have hGG2Le : G g2 ≤ G^[9] g := (hG.1 hGTwoLe).trans (it 8).le
+    have hGIterLe : G (G^[6] g) ≤ G^[9] g := hIterEq.le.trans (mono (by omega))
+    have hMulBound := (add_and_mul_le_growth_iterate_succ hG hGIterLe hGG2Le).2
+    exact (add_and_mul_le_growth_iterate_succ hG (hMulBound.trans (mono (by omega))) hC).1.trans (hIteratesLe (by omega))
+  have hTotalBound : G^[3] (G (G^[6] g) + Fintype.card γ) * finrank ℚ F + G (G^[6] g) * G (g2 + finrank ℚ F) ≤
       G' (g + finrank ℚ F) := by
-    have hEq3 : g ≤ g + finrank ℚ F := by omega
-    have hDLeMul : ∀ i, finrank ℚ F ≤ G^[i] (g + finrank ℚ F) := fun i =>
+    have hGLeAdd : g ≤ g + finrank ℚ F := by omega
+    have hRankLeIter : ∀ i, finrank ℚ F ≤ G^[i] (g + finrank ℚ F) := fun i =>
       (add_le_iterate hG (g + finrank ℚ F) i).trans' (by omega)
-    have hCProp := (add_and_mul_le_growth_iterate_succ hG (hC.trans (growth_iterate_mono_arg hG 11 hEq3)) (hDLeMul 11)).2
-    have hs := (add_and_mul_le_growth_iterate_succ hG (hGTwoLe.trans (growth_iterate_mono_arg hG 8 hEq3)) (hDLeMul 8)).1
-    have hGProperty : G (g2 + finrank ℚ F) ≤ G^[10] (g + finrank ℚ F) :=
+    have hMulBound2 := (add_and_mul_le_growth_iterate_succ hG (hC.trans (growth_iterate_mono_arg hG 11 hGLeAdd)) (hRankLeIter 11)).2
+    have hs := (add_and_mul_le_growth_iterate_succ hG (hGTwoLe.trans (growth_iterate_mono_arg hG 8 hGLeAdd)) (hRankLeIter 8)).1
+    have hG2Le : G (g2 + finrank ℚ F) ≤ G^[10] (g + finrank ℚ F) :=
       (hG.1 hs).trans (Function.iterate_succ_apply' G 9 _).ge
-    have hNLe10 : G (G^[6] g) ≤ G^[10] (g + finrank ℚ F) :=
-      hPowAux.le.trans (growth_iterate_mono4 hG (by omega) hEq3)
-    have hNAux := (add_and_mul_le_growth_iterate_succ hG hNLe10 hGProperty).2
-    exact (add_and_mul_le_growth_iterate_succ hG hCProp (hNAux.trans (growth_iterate_mono_count3 hG _ (by omega)))).1.trans
-      (iterate_le_lift_of_le_ninety_nine3 hIndexJ (by omega) _)
+    have hGIterLe2 : G (G^[6] g) ≤ G^[10] (g + finrank ℚ F) :=
+      hIterEq.le.trans (growth_iterate_mono4 hG (by omega) hGLeAdd)
+    have hAddBound := (add_and_mul_le_growth_iterate_succ hG hGIterLe2 hG2Le).2
+    exact (add_and_mul_le_growth_iterate_succ hG hMulBound2 (hAddBound.trans (growth_iterate_mono_count3 hG _ (by omega)))).1.trans
+      (iterate_le_lift_of_le_ninety_nine3 hBound (by omega) _)
   have hdisc : 1 ≤ 1 + Real.log |(discr F : ℝ)| := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     linarith [Real.log_nonneg this]
-  unfold importedLogForms.localHeightAllowance at hMuAux8 ⊢
-  have hmid := add_le_add hLogSumBound7 (mul_le_mul_of_nonneg_left hMuAux8 (Nat.cast_nonneg (α := ℝ) (G (G^[6] g))))
+  unfold importedLogForms.localHeightAllowance at hLogSumLe ⊢
+  have hmid := add_le_add hLogSumBound7 (mul_le_mul_of_nonneg_left hLogSumLe (Nat.cast_nonneg (α := ℝ) (G (G^[6] g))))
   refine le_trans hsum (le_trans hmid (height_bound_of_coefficient_bounds ?_ ?_ ?_ ?_ ?_ ?_ ?_ hdisc ?_ ?_ ?_ ?_ ?_ ?_))
   · positivity
   · positivity
@@ -440,7 +440,7 @@ theorem finite_place_unit_reduction : FinitePlaceUnitReduction := by
   · positivity
   · positivity
   · rw [hg2]; push_cast; nlinarith
-  · exact_mod_cast hTotalBound7
-  · exact_mod_cast hTotalBound9
+  · exact_mod_cast hTotalLe
+  · exact_mod_cast hTotalBound
 
 end ArithmeticResults.LogCotangent2

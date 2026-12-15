@@ -35,10 +35,10 @@ theorem log_product_formula5 {x : F} (hx : x ≠ 0) :
   have hsub : Function.support (fun w : FinitePlace F => log (w x)) ⊆ hfin.toFinset := fun w hw => by
     simp only [Set.Finite.coe_toFinset, Function.mem_mulSupport]
     exact fun h1 => hw (by simp [h1])
-  have hSubset4 : Function.mulSupport (fun w : FinitePlace F => w x) ⊆ hfin.toFinset := by
+  have hSupport : Function.mulSupport (fun w : FinitePlace F => w x) ⊆ hfin.toFinset := by
     rw [Set.Finite.coe_toFinset]
   have h := congrArg log (prod_abs_eq_one hx)
-  rw [finprod_eq_prod_of_mulSupport_subset _ hSubset4] at h
+  rw [finprod_eq_prod_of_mulSupport_subset _ hSupport] at h
   rw [log_mul (Finset.prod_ne_zero_iff.2 fun v _ => pow_ne_zero _ (by simpa using hx))
     (Finset.prod_ne_zero_iff.2 fun w _ => by simpa using hx), log_prod fun v _ => pow_ne_zero _ (by simpa using hx),
     log_prod fun w _ => by simpa using hx, log_one] at h
@@ -112,7 +112,7 @@ theorem extended_state_factor_count_le (K W n s : ℕ) (hn : n ≤ K) (hs : s �
     obtain rfl : K = 1 := by omega
     simp only [pow_one, Nat.factorial_one, one_pow, mul_one]
     nlinarith [Nat.mul_le_mul hKW hKW]
-  have h6 : 6 * n ≤ (W + 2) ^ 2 := by nlinarith
+  have hSixLe : 6 * n ≤ (W + 2) ^ 2 := by nlinarith
   have h2 : 2 ^ n ≤ W + 2 :=
     calc 2 ^ n ≤ 2 ^ K := Nat.pow_le_pow_right (by norm_num) hn
       _ ≤ (K + 1) ^ K := Nat.pow_le_pow_left (by omega) _
@@ -123,7 +123,7 @@ theorem extended_state_factor_count_le (K W n s : ℕ) (hn : n ≤ K) (hs : s �
       _ ≤ W + 2 := by omega
   have hw : (2 * W + 1) ^ n ≤ 2 ^ n * (W + 2) ^ n := by
     rw [← mul_pow]; exact Nat.pow_le_pow_left (by omega) n
-  have hFrameEstimate : n.factorial ^ (s + 1) ≤ (W + 2) ^ (n + 1) :=
+  have hFactLe : n.factorial ^ (s + 1) ≤ (W + 2) ^ (n + 1) :=
     (Nat.pow_le_pow_left hf _).trans (Nat.pow_le_pow_right (by omega) (by omega))
   calc 3 * 2 * (2 * W + 1) ^ n * n * n.factorial ^ (s + 1)
       = (6 * n) * (2 * W + 1) ^ n * n.factorial ^ (s + 1) := by ring

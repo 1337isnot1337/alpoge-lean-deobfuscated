@@ -25,11 +25,11 @@ theorem transcendental_of_pos_nat_degree {f : BivariateRatPolynomial} (hf : 1 �
   have key : aeval f p = (p.map (algebraMap ℚ ℚ[X])).comp f := by
     rw [comp, eval₂_map, aeval_def]
     rfl
-  have hdeg := natDegree_comp (p := p.map (algebraMap ℚ ℚ[X])) (q := f)
+  have hDegComp := natDegree_comp (p := p.map (algebraMap ℚ ℚ[X])) (q := f)
   rw [← key, hpf, natDegree_zero,
-    natDegree_map_eq_of_injective (algebraMap ℚ ℚ[X]).injective] at hdeg
+    natDegree_map_eq_of_injective (algebraMap ℚ ℚ[X]).injective] at hDegComp
   have hp0 : p.natDegree = 0 := by
-    rcases Nat.mul_eq_zero.mp hdeg.symm with h | h
+    rcases Nat.mul_eq_zero.mp hDegComp.symm with h | h
     · exact h
     · omega
   rw [eq_C_of_natDegree_eq_zero hp0, aeval_C] at hpf
@@ -66,7 +66,7 @@ theorem generic_fiber_aeval_aeval_injective {Ω : Type} [Field Ω] [CharZero Ω]
   have hk : Transcendental ℚ (e (ι f)) :=
     mt ((isAlgebraic_algHom_iff (algebraMap E Ω).fieldRange.subtype.toRatAlgHom
       Subtype.val_injective).mpr) hTranscendental6
-  have hNondeg : AlgebraicIndependent ℚ
+  have hIndep : AlgebraicIndependent ℚ
       (Sum.elim ![x] (algebraMap (algebraMap E Ω).fieldRange Ω ∘ ![e (ι f)])) :=
     AlgebraicIndependent.sumElim_comp (algebraicIndependent_iff_transcendental.mpr hk)
       (algebraicIndependent_iff_transcendental.mpr hxK)
@@ -76,16 +76,16 @@ theorem generic_fiber_aeval_aeval_injective {Ω : Type} [Field Ω] [CharZero Ω]
   set a : A := hA (C X)
   set b : A := hA X
   set c : A := hA f
-  have hFrameCond : AlgebraicIndependent ℚ (Sum.elim ![a] ![c]) := by
+  have hIndepAC : AlgebraicIndependent ℚ (Sum.elim ![a] ![c]) := by
     refine AlgebraicIndependent.of_comp A.val ?_
-    convert hNondeg using 1
+    convert hIndep using 1
     funext i
     rcases i with i | i <;> obtain rfl : i = 0 := Subsingleton.elim _ _
     · simp [a, hA]
     · simp only [Sum.elim_inr, Function.comp_apply, Matrix.cons_val_fin_one]
       exact hρ
   have h2 : Cardinal.mk (Fin 2) ≤ Algebra.trdeg ℚ A := by
-    have := hFrameCond.cardinalMk_le_trdeg
+    have := hIndepAC.cardinalMk_le_trdeg
     rwa [Cardinal.mk_congr finSumFinEquiv] at this
   have hadj : ∀ z : A, z ∈ Algebra.adjoin ℚ (Set.range ![a, b]) := by
     intro z
@@ -103,7 +103,7 @@ theorem generic_fiber_aeval_aeval_injective {Ω : Type} [Field Ω] [CharZero Ω]
     ⟨fun z => isAlgebraic_algebraMap (⟨z, hadj z⟩ : Algebra.adjoin ℚ (Set.range ![a, b]))⟩
   have hab : AlgebraicIndependent ℚ ![a, b] :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite ℚ ![a, b] h2).1
-  have hRhoEvalZero : AlgebraicIndependent ℚ ![x, ρ] := by
+  have hIndepXRho : AlgebraicIndependent ℚ ![x, ρ] := by
     have := hab.map' (f := A.val) Subtype.val_injective
     convert this using 1
     funext i
@@ -114,7 +114,7 @@ theorem generic_fiber_aeval_aeval_injective {Ω : Type} [Field Ω] [CharZero Ω]
       (MvPolynomial.aeval ![x, ρ]).comp (aevalAeval (MvPolynomial.X 0) (MvPolynomial.X 1)) :=
     GenericFiberEvaluation.alg_hom_ext_of_eq_on_vars (by simp) (by simp)
   rw [hcomp, AlgHom.coe_comp]
-  exact (algebraicIndependent_iff_injective_aeval.mp hRhoEvalZero).comp
+  exact (algebraicIndependent_iff_injective_aeval.mp hIndepXRho).comp
     GenericFiberEvaluation.aeval_aeval_mv_vars_injective
 
 end AlgebraicResidueAtInfinity

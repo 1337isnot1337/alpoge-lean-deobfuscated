@@ -44,8 +44,8 @@ theorem multiplicity_chart_le_mul [IsGalois ℚ L] {k : ℕ} (hk : finrank ℚ K
   have := w.isMaximal
   have hl := residueChar_prime w
   set P := w.asIdeal.under (𝓞 K) with hP
-  have hNonzero : Ideal.span {(residueChar2 w : 𝓞 K) ^ k} ≠ ⊥ := by simp [hl.ne_zero]
-  obtain ⟨a, Q, hQ, hQ'⟩ := split hNonzero P
+  have hSpanNeBot : Ideal.span {(residueChar2 w : 𝓞 K) ^ k} ≠ ⊥ := by simp [hl.ne_zero]
+  obtain ⟨a, Q, hQ, hQ'⟩ := split hSpanNeBot P
   obtain ⟨y, hy, x, hx, hxy⟩ := Ideal.isCoprime_iff_exists.1
     ((Ideal.isCoprime_iff_sup_eq.2 hQ).pow_left (m := a + 1))
   have hnd : ¬ P ^ a ∣ differentIdeal ℤ (𝓞 K) := by
@@ -57,14 +57,13 @@ theorem multiplicity_chart_le_mul [IsGalois ℚ L] {k : ℕ} (hk : finrank ℚ K
       exact Ideal.mul_mem_mul (Ideal.pow_le_pow_right (Nat.le_succ a) hy) hx
     obtain ⟨u, hu⟩ := Ideal.mem_span_singleton'.1 hxx
     have hint : IsIntegral ℚ (algebraMap K L x) := Algebra.IsIntegral.isIntegral _
-    have hMin2 : minpoly ℚ (algebraMap K L x) = minpoly ℚ (x : K) :=
+    have hMinpolyEq : minpoly ℚ (algebraMap K L x) = minpoly ℚ (x : K) :=
       minpoly.algebraMap_eq (algebraMap K L).injective _
-    have hStepError := trace_eq_sum_roots (K := ℚ) (F := L) (x := (x : K)) (hMin2 ▸ Normal.splits inferInstance _)
+    have hTraceSum := trace_eq_sum_roots (K := ℚ) (F := L) (x := (x : K)) (hMinpolyEq ▸ Normal.splits inferInstance _)
     have hxL : algebraMap K L x = algebraMap (𝓞 L) L (algebraMap (𝓞 K) (𝓞 L) x) := rfl
-    have hs := valuation_sum_sub_filter_card_le (w.valuation L) (γ := w.valuation L (residueChar2 w : L) ^ k)
-        ((minpoly ℚ (x : K)).aroots L)
+    have hs := valuation_sum_sub_filter_card_le (w.valuation L) (γ := w.valuation L (residueChar2 w : L) ^ k) ((minpoly ℚ (x : K)).aroots L)
       fun b hb => by
-        rw [← hMin2, ← isConjRoot_iff_mem_minpoly_aroots hint] at hb
+        rw [← hMinpolyEq, ← isConjRoot_iff_mem_minpoly_aroots hint] at hb
         obtain ⟨σ, rfl⟩ := hb.symm.exists_algEquiv
         have e : σ (algebraMap K L x) * (σ (algebraMap K L x) - 1) =
             algebraMap (𝓞 L) L (σ • algebraMap (𝓞 K) (𝓞 L) (-u)) * (residueChar2 w : L) ^ k := by
@@ -75,9 +74,9 @@ theorem multiplicity_chart_le_mul [IsGalois ℚ L] {k : ℕ} (hk : finrank ℚ K
         rw [e, map_mul, map_pow]
         exact mul_le_of_le_one_left' (w.valuation_le_one _)
     set n := (((minpoly ℚ (x : K)).aroots L).filter fun a => 1 ≤ w.valuation L a).card with hn
-    have hnNonneg : 0 < n := by
+    have hnPos : 0 < n := by
       refine Multiset.card_pos_iff_exists_mem.2 ⟨algebraMap K L x, Multiset.mem_filter.2 ⟨?_, ?_⟩⟩
-      · rw [← hMin2, ← isConjRoot_iff_mem_minpoly_aroots hint]
+      · rw [← hMinpolyEq, ← isConjRoot_iff_mem_minpoly_aroots hint]
         exact rfl
       · rw [hxL, valuation_eq_one_of_not_mem3 w fun h => ?_]
         have h1 : y + x ∈ P := add_mem (Ideal.pow_le_self (Nat.succ_ne_zero a) hy) h
@@ -89,16 +88,16 @@ theorem multiplicity_chart_le_mul [IsGalois ℚ L] {k : ℕ} (hk : finrank ℚ K
         ((Polynomial.card_roots' _).trans Polynomial.natDegree_map_le)
     have hr := finrank_mul_finrank ℚ (IntermediateField.adjoin ℚ {(x : K)}) K
     have hr0 : 0 < finrank (IntermediateField.adjoin ℚ {(x : K)}) K := finrank_pos
-    generalize finrank (IntermediateField.adjoin ℚ {(x : K)}) K = r at hr hr0 hStepError
+    generalize finrank (IntermediateField.adjoin ℚ {(x : K)}) K = r at hr hr0 hTraceSum
     have h1 := Algebra.algebraMap_intTrace (A := ℤ) (K := ℚ) (L := K) x
     rw [show algebraMap (𝓞 K) K x = (x : K) from rfl] at h1
-    rw [← h1, ← hz, nsmul_eq_mul] at hStepError
-    simp only [map_mul, map_pow, map_natCast, eq_intCast, map_intCast] at hStepError
+    rw [← h1, ← hz, nsmul_eq_mul] at hTraceSum
+    simp only [map_mul, map_pow, map_natCast, eq_intCast, map_intCast] at hTraceSum
     have h2 : residueChar2 w ^ k ∣ n * r := by
       refine residueChar_pow_dvd_of_valuation_le w (by positivity) ?_
       have e : ((n * r : ℕ) : L) = z * (residueChar2 w : L) ^ k - r * (((minpoly ℚ (x : K)).aroots L).sum - n) := by
         push_cast
-        linear_combination -hStepError
+        linear_combination -hTraceSum
       rw [e]
       refine Valuation.map_sub_le _ ?_ ?_ <;> rw [map_mul]
       · rw [map_pow]
@@ -130,8 +129,7 @@ theorem extendedDifferent_tower (N : Type) [Field N] [NumberField N] [Algebra K 
     ← IsScalarTower.algebraMap_eq]
 
 open Polynomial in
-theorem different_mult_le_derivative_order (M : Type) [Field M] [NumberField M] [Algebra M L] [IsGalois M L]
-    (hM : ¬ w.asIdeal ∣ coordinateChart L M)
+theorem different_mult_le_derivative_order (M : Type) [Field M] [NumberField M] [Algebra M L] [IsGalois M L] (hM : ¬ w.asIdeal ∣ coordinateChart L M)
     (t : 𝓞 L) (hK : ∀ σ : L ≃ₐ[M] L, σ t = t → ∀ x : K, σ (algebraMap K L x) = algebraMap K L x) :
     (multiplicity w.asIdeal (coordinateChart L K) : ℤ) ≤ projectiveVanishingOrder w (aeval (t : L) (derivative (minpoly M (t : L)))) := by
   let N := IntermediateField.adjoin M {(t : L)}
@@ -168,8 +166,7 @@ theorem different_mult_le_derivative_order (M : Type) [Field M] [NumberField M] 
 open Polynomial in
 theorem multiplicity_chart_le [IsGalois ℚ L] {t : L} (ht : w.valuation L t ≤ 1)
     (hK : ∀ σ, IsInertia w σ → σ t = t → ∀ x : K, σ (algebraMap K L x) = algebraMap K L x) :
-    (multiplicity w.asIdeal (coordinateChart L K) : ℝ) ≤ ∑ᶠ t' ∈ {t' | ∃ σ, IsInertia w σ ∧ σ t = t'},
-        (projectiveVanishingOrder w (t' - t) : ℝ) := by
+    (multiplicity w.asIdeal (coordinateChart L K) : ℝ) ≤ ∑ᶠ t' ∈ {t' | ∃ σ, IsInertia w σ ∧ σ t = t'}, (projectiveVanishingOrder w (t' - t) : ℝ) := by
   have := w.isPrime
   let I := w.asIdeal.inertia (L ≃ₐ[ℚ] L)
   let M := IntermediateField.fixedField I
@@ -190,16 +187,15 @@ theorem multiplicity_chart_le [IsGalois ℚ L] {t : L} (ht : w.valuation L t ≤
   set u := algebraMap (𝓞 L) L (d * c) with hu'
   have hu1 : w.valuation L u = 1 := valuation_eq_one_of_not_mem3 w hu
   have hu0 : u ≠ 0 := fun h => by simp [h] at hu1
-  have hSigmaBound : ∀ σ, IsInertia w σ → σ u = u := fun σ hσ => by
+  have hFixU : ∀ σ, IsInertia w σ → σ u = u := fun σ hσ => by
     have := Finset.smul_prod_perm d (⟨σ, (isInertiaAt_iff_mem_inertia w σ).1 hσ⟩ : I)
     rw [hc] at this
     exact congrArg (algebraMap (𝓞 L) L) this
   have ht₁ : ((n * c : 𝓞 L) : L) = t * u := by
     change algebraMap (𝓞 L) L (n * c) = _
     rw [hu', map_mul, map_mul, ← hnd, mul_assoc]
-  have h := different_mult_le_derivative_order w K M ((not_dvd_different_iff_inertia_fixes w M).2 hfix) (n *
-      c) fun σ hσ => hK _ (hres σ) (by
-    rw [ht₁, map_mul, show σ u = u from hSigmaBound _ (hres σ)] at hσ
+  have h := different_mult_le_derivative_order w K M ((not_dvd_different_iff_inertia_fixes w M).2 hfix) (n * c) fun σ hσ => hK _ (hres σ) (by
+    rw [ht₁, map_mul, show σ u = u from hFixU _ (hres σ)] at hσ
     exact mul_right_cancel₀ hu0 hσ)
   rw [ht₁] at h
   have hint : IsIntegral M (t * u) := Algebra.IsIntegral.isIntegral _
@@ -216,19 +212,18 @@ theorem multiplicity_chart_le [IsGalois ℚ L] {t : L} (ht : w.valuation L t ≤
     · rintro ⟨σ, hσ, rfl⟩
       refine ⟨σ (t * u), (hR _).2
         (isConjRoot_of_algEquiv _ (AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) (hfix σ hσ))), ?_⟩
-      simp only [map_mul, hSigmaBound σ hσ, mul_div_cancel_right₀ _ hu0]
+      simp only [map_mul, hFixU σ hσ, mul_div_cancel_right₀ _ hu0]
     · rintro ⟨b, hb, rfl⟩
       obtain ⟨σ, rfl⟩ := ((hR b).1 hb).symm.exists_algEquiv
       refine ⟨_, hres σ, ?_⟩
-      simp only [map_mul, show σ u = u from hSigmaBound _ (hres σ), mul_div_cancel_right₀ _ hu0]
+      simp only [map_mul, show σ u = u from hFixU _ (hres σ), mul_div_cancel_right₀ _ hu0]
       rfl
   rw [e1, vanishingOrder_prod2 w _ _ fun a ha => sub_ne_zero.2 (Finset.ne_of_mem_erase ha).symm,
     Finset.sum_erase _ (by simp [projectiveVanishingOrder])] at h
   rw [e2, finsum_mem_image (fun a _ b _ h => (div_left_inj' hu0).1 h), finsum_mem_coe_finset]
-  have e3 : ∀ a, projectiveVanishingOrder w (a / u - t) = projectiveVanishingOrder w (t * u - a) := fun a => by
-    rw [projectiveVanishingOrder, projectiveVanishingOrder, show a / u - t = -(t * u - a) / u by field_simp; ring,
-        map_div₀, hu1, div_one, Valuation.map_neg]
-  simp only [e3]
+  have hSymm : ∀ a, projectiveVanishingOrder w (a / u - t) = projectiveVanishingOrder w (t * u - a) := fun a => by
+    rw [projectiveVanishingOrder, projectiveVanishingOrder, show a / u - t = -(t * u - a) / u by field_simp; ring, map_div₀, hu1, div_one, Valuation.map_neg]
+  simp only [hSymm]
   exact_mod_cast h
 
 theorem mdiff_of_family : DiscriminantBoundByInertia := fun L K _ _ _ _ _ _ b hb h => by

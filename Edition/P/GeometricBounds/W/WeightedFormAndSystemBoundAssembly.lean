@@ -1,0 +1,67 @@
+/- Reading edition
+Combines analytic and algebraic ingredients to establish weighted form valuation bounds,
+derive system bounds and construct finite type valuation data.
+-/
+
+import P.GeometricBounds.I.ImportedLogFormsProof
+import P.GeometricBounds.I.ImportedComponentAssembly
+import P.GeometricBounds.A.AuxiliaryParameterIngredientsPart2
+import P.GeometricBounds.A.AuxiliaryParameterAssemblyPart2
+import P.GeometricBounds.F.FinitePointLociFromDualNumberRigidity
+import P.GeometricBounds.L.LocalModelsFromCenteredValuations
+import P.GeometricBounds.M.MonomialAtlasFromLocalModels
+import P.GeometricBounds.R.RatioAlgebrasAndTwoPointCharts
+import P.GeometricBounds.M.MonomialDerivationVolumeFrame
+import P.GeometricBounds.P.PrincipalWeightComparisonAndGrowth
+import P.GeometricBounds.A.AdmissibilityViaPrincipalChartBounds
+import P.GeometricBounds.F.FiniteMassFromJacobianCover
+import P.GeometricBounds.E.EffectiveSumsOfHolomorphicWeights
+import P.GeometricBounds.A.AdjointBoundsViaWeightedMass
+import P.GeometricBounds.S.ShiftedBoundViaFiberSums
+import P.GeometricBounds.A.AtlasWeightsFromJacobianBounds
+import P.GeometricBounds.A.AnalyticChartsFromAtlasWeights
+import P.GeometricBounds.T.TargetWeightDecompositionAndIncrement
+import P.GeometricBounds.V.ValuationBoundsFromAnalyticCharts
+import P.GeometricBounds.F.FormValuationBoundsFromAtlasSections
+import P.GeometricBounds.S.SystemBoundsFromWeightedValuations
+import P.GeometricBounds.S.SymmetricFunctionValuationBounds
+import P.GeometricBounds.P.ProductCriteriaForFormValuations
+import P.GeometricBounds.D.DualNumberPolynomialSpecialization
+import P.GeometricBounds.I.IntegralModelsForSpecialization
+import P.GeometricBounds.S.SplitFiberBaseChange
+import P.GeometricBounds.S.SymmetricValuationDataDescent
+
+namespace ArithmeticCore.MilnorWood2.Cone
+open ArithmeticModel
+
+theorem second_effective_companion : ConeInputs :=
+  have h := cone_reduction_inputs
+  have baseStep := bounded_derivation_facts2
+  have common := common_chart_domain_reduction additionLawsExistIff
+  have combined := finite_cover_and_regular_evaluations h.exists_local_sheets_of_covering localized_chart_point_facts
+  have proj := projection_lift_of_jacobian additionLawsExistIff common
+  have levels := OrderedLevels.grid_extension_and_elimination additionLawsExistIff
+  ⟨additionLawsExistIff, l2_extension_estimate, h.smoothModelMonomial, h.regularity5, baseStep, principal_localization_facts, monomial_chart_localization_of_fg principal_localization_facts, exists_homogeneous_chart_refinement,
+    chart_jacobian_ratio_facts, compatible_section_of_derivation_facts baseStep principal_localization_facts chart_jacobian_ratio_facts, contains_special_linear,
+    realization_from_affine_cover additionLawsExistIff h.cover localized_chart_point_facts combined (derivation_compatibility_of_cover localized_chart_point_facts combined)
+      (affine_point_bounds_reduction h.bounded localized_chart_point_facts) (affine_cover_condition_reduction h.card_weightLevel_sqrt_growth h.bound32 localized_chart_point_facts),
+    proj, exists_finite_adapted_chart_cover polynomial_complement_facts common closed_embedding_and_range_of_adjoin
+      (coordinate_local_homeomorph_reduction (cotangent_realization_of_derivations baseStep) closed_embedding_and_range_of_adjoin) exists_finite_inverse_ball_charts exists_generic_point_extension proj,
+    analytic_conditions_of_atlas, common,
+    weighted_pointwise_bound_reduction additionLawsExistIff (polydisc_mean_reduction additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra additionLawsExistIff.stepBound4 polynomial_complement_facts),
+    finite_mass_of_chart_integrals additionLawsExistIff common, lintegral_monomial_weight_lt_top, section_closure_reduction additionLawsExistIff, levels.level, levels.bound,
+    levels.thetaEstimate, levels.spanning2, levels.admissible6,
+    Core.slope_one_ingredients.top additionLawsExistIff closing_condition l2_extension_estimate Core.field_arithmetic_inputs levels.level levels.discPullback⟩
+
+theorem weighted_form_valuation_bound : WeightedFormValuationBound :=
+  form_bound_of_jacobian_hypotheses local_model_of_jacobian_hypotheses atlas_from_local_monomial_model two_point_charts_of_jacobian_facts monomial_volume_frame_holds principal_weight_comparison_facts
+    admissibility_from_principal_facts finite_mass_from_jacobian effective_sum_of_jacobian_hypotheses adjoint_from_jacobian_hypotheses shifted_bound_from_jacobian
+    atlas_weights_from_jacobian_hypotheses analytic_charts_from_atlas_weights target_weight_of_principal_facts valuation_bound_from_analytic_charts form_bound_from_atlas_and_sections second_effective_companion
+
+theorem system_bound_from_weighted_forms : SystemBoundFromWeightedForms := system_bounds_of_form_valuation_bound weighted_form_valuation_bound
+
+theorem finite_type_valuation_data : Genus2.FiniteTypeValuationData :=
+  finite_type_data_of_symm_and_split reflected_norm_symmetry_holds form_valuation_product_criteria (specialization_via_dual_numbers Genus2.LaurentFiltrations.base_locus_finite_step) exists_integral_specialization_models
+    split_fiber_base_change
+
+end ArithmeticCore.MilnorWood2.Cone

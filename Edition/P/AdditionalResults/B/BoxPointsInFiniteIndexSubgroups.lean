@@ -30,7 +30,7 @@ theorem AddSubgroup.prod_succ_le_index_mul_card_box {ι : Type*} [Fintype ι] [D
   have hcard : #B = ∏ i, (U i + 1) := by
     simp only [hB, Fintype.card_piFinset, Int.card_Icc, sub_zero]
     exact Finset.prod_congr rfl fun i _ => by omega
-  have hFiberCard3 : ∀ y, #{x ∈ B | q x = y} ≤ S := by
+  have hFiberCard : ∀ y, #{x ∈ B | q x = y} ≤ S := by
     intro y
     rcases Finset.eq_empty_or_nonempty {x ∈ B | q x = y} with he | ⟨s, hs⟩
     · simp [he]
@@ -52,7 +52,7 @@ theorem AddSubgroup.prod_succ_le_index_mul_card_box {ι : Type*} [Fintype ι] [D
   calc ∏ i, (U i + 1) = #B := hcard.symm
     _ = ∑ y, #{x ∈ B | q x = y} :=
         Finset.card_eq_sum_card_fiberwise fun x _ => Finset.mem_univ _
-    _ ≤ ∑ _y : (ι → ℤ) ⧸ H, S := Finset.sum_le_sum fun y _ => hFiberCard3 y
+    _ ≤ ∑ _y : (ι → ℤ) ⧸ H, S := Finset.sum_le_sum fun y _ => hFiberCard y
     _ = H.index * S := by
         rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, AddSubgroup.index,
           Nat.card_eq_fintype_card]

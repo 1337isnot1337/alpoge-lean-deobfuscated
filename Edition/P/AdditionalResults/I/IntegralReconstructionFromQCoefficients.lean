@@ -38,7 +38,7 @@ theorem exists_integer_matrix_for_j_expansion (a : ℕ) : ∃ M : ℕ → ℕ �
   obtain ⟨M', hM'⟩ := exists_integral_basis_expansion a
   obtain ⟨B, hB, hBint, -, -⟩ := exists_integral_form_leading_coeff_one (le_refl a)
   choose d hd using hBint
-  have hAbsAux : qExpansion 1 (fun τ ↦ ModularForm.discriminant τ ^ a) = qExpansion 1 B := by
+  have hQExpEq : qExpansion 1 (fun τ ↦ ModularForm.discriminant τ ^ a) = qExpansion 1 B := by
     congr 1
     funext τ
     simp [hB τ]
@@ -47,10 +47,10 @@ theorem exists_integer_matrix_for_j_expansion (a : ℕ) : ∃ M : ℕ → ℕ �
   intro f c hf hc τ
   obtain ⟨g, hg, hgq⟩ := exists_form_discriminant_pow_mul hf hc
   have hΔ : ModularForm.discriminant τ ≠ 0 := discriminant_ne_zero τ
-  have hCoeffBound : ∀ k ≤ a, (qExpansion 1 g).coeff k =
+  have hCoeff : ∀ k ≤ a, (qExpansion 1 g).coeff k =
       ∑ r ∈ Finset.range (a + 1), (if r ≤ k then (d (k - r + a) : ℂ) else 0) * c r := by
     intro k hk
-    rw [hgq, hAbsAux, reindex_convolution_sum hk (fun l ↦ (qExpansion 1 B).coeff (l + a)) c]
+    rw [hgq, hQExpEq, reindex_convolution_sum hk (fun l ↦ (qExpansion 1 B).coeff (l + a)) c]
     simp [hd]
   have hf' : f τ = g τ / ModularForm.discriminant τ ^ a := by
     rw [hg τ]
@@ -63,16 +63,16 @@ theorem exists_integer_matrix_for_j_expansion (a : ℕ) : ∃ M : ℕ → ℕ �
       ∑ r ∈ Finset.range (a + 1), ((∑ k ∈ Finset.range (a + 1),
         if r ≤ k then M' (a - i) k * d (k - r + a) else 0 : ℤ) : ℂ) * c r := by
     rw [Finset.sum_congr rfl fun k hk ↦ by
-      rw [hCoeffBound k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]]
+      rw [hCoeff k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]]
     simp_rw [Finset.mul_sum, Int.cast_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
     split_ifs <;> push_cast <;> ring
   rw [hsum]
-  have hPowBound8 : ModularForm.discriminant τ ^ a =
+  have hDiscSplit : ModularForm.discriminant τ ^ a =
       ModularForm.discriminant τ ^ (a - i) * ModularForm.discriminant τ ^ i := by
     rw [← pow_add, Nat.sub_add_cancel hi']
-  rw [hPowBound8, jInvariant, div_pow, ← pow_mul]
+  rw [hDiscSplit, jInvariant, div_pow, ← pow_mul]
   field_simp
 
 end ModularForm

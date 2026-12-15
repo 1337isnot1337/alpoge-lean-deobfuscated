@@ -33,10 +33,10 @@ private lemma multipliers_isFractional [FiniteDimensional K E] (hden : boundedDe
   obtain ⟨j, hj⟩ := DFunLike.ne_iff.mp (b.repr.map_ne_zero_iff.mpr hf)
   obtain ⟨⟨u, v⟩, huv⟩ := IsLocalization.surj (𝓞 K)⁰ ((n : K) * b.repr f j)
   simp only at huv
-  have hnNonneg : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hnCastNe : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hu : algebraMap (𝓞 K) K u ≠ 0 := by
     rw [← huv]
-    exact mul_ne_zero (mul_ne_zero hnNonneg hj) (by simp)
+    exact mul_ne_zero (mul_ne_zero hnCastNe hj) (by simp)
   refine ⟨u, mem_nonZeroDivisors_of_ne_zero (by simpa using hu), fun a ha => ?_⟩
   obtain ⟨x, hx⟩ := IsIntegralClosure.isIntegral_iff (A := 𝓞 K).mp
     (hint _ (mem_multipliers_iff.mp ha) j)
@@ -56,15 +56,15 @@ theorem coefficient_ideal_exists : coefficientIdealExists := by
     rw [h, FractionalIdeal.one_le, FractionalIdeal.mem_zero_iff] at h1
     exact one_ne_zero h1
   have h2 : A⁻¹ ≤ 1 := by simpa using inv_anti_mono one_ne_zero hA h1
-  obtain ⟨J, hIndexJ⟩ := le_one_iff_exists_coeIdeal.mp h2
+  obtain ⟨J, hJEq⟩ := le_one_iff_exists_coeIdeal.mp h2
   have hJNeBot : J ≠ ⊥ := by
     rintro rfl
-    exact inv_ne_zero hA (by simpa using hIndexJ.symm)
+    exact inv_ne_zero hA (by simpa using hJEq.symm)
   refine ⟨Units.mk0 A hA, Ideal.absNorm J, hmem,
     Nat.one_le_iff_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr hJNeBot), ?_, fun a ha => ?_⟩
-  · rw [Units.val_mk0, ← coeIdeal_absNorm (K := K), hIndexJ, ← map_mul, inv_mul_cancel₀ hA, map_one]
+  · rw [Units.val_mk0, ← coeIdeal_absNorm (K := K), hJEq, ← map_mul, inv_mul_cancel₀ hA, map_one]
   · have hI : (Ideal.absNorm J : K) ∈ A⁻¹ := by
-      rw [← hIndexJ, ← map_natCast (algebraMap (𝓞 K) K)]
+      rw [← hJEq, ← map_natCast (algebraMap (𝓞 K) K)]
       exact mem_coeIdeal_of_mem _ (Ideal.absNorm_mem J)
     obtain ⟨x, hx⟩ := (mem_one_iff _).mp (inv_mul_cancel₀ hA ▸ mul_mem_mul hI ha)
     exact hx ▸ RingOfIntegers.isIntegral_coe x

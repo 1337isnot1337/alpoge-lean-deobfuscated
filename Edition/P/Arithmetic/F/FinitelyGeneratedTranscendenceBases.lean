@@ -23,8 +23,8 @@ theorem exists_fin_trans_basis_of_fg {F : Type} [Field F] [CharZero F]
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (s : Set F)) F := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top, hs, Algebra.isAlgebraic_iff_isIntegral]
     exact Algebra.isIntegral_of_surjective IntermediateField.topEquiv.surjective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set F)
-  have := (s.finite_toSet.subset htSpec).fintype
+  obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (s : Set F)
+  have := (s.finite_toSet.subset htSubset).fintype
   exact ⟨Fintype.card t, _, ht.comp_equiv (Fintype.equivFin t).symm⟩
 
 theorem is_algebraic_adjoin_transcendence_basis {F : Type} [Field F] [CharZero F] {r : ℕ} {t : Fin r → F}

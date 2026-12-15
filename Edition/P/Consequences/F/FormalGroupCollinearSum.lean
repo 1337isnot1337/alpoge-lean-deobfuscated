@@ -25,7 +25,7 @@ private lemma point_some_congr2 {x y x' y' : F} {h : W.Nonsingular x y}
 
 private lemma collinear_sum_zero {x₁ x₂ x₃ y₁ y₂ y₃ L ν : F}
     (h₁ : W.Nonsingular x₁ y₁) (h₂ : W.Nonsingular x₂ y₂) (h₃ : W.Nonsingular x₃ y₃)
-    (hy₁ : y₁ = L * x₁ + ν) (hy₂ : y₂ = L * x₂ + ν) (hThirdAux2 : y₃ = L * x₃ + ν)
+    (hy₁ : y₁ = L * x₁ + ν) (hy₂ : y₂ = L * x₂ + ν) (hyThree : y₃ = L * x₃ + ν)
     (e₂ : x₁ + x₂ + x₃ = L ^ 2 + W.a₁ * L - W.a₂)
     (e₁ : x₁ * x₂ + x₁ * x₃ + x₂ * x₃ = -2 * L * ν - W.a₃ * L - W.a₁ * ν + W.a₄) :
     Affine.Point.some x₁ y₁ h₁ + .some x₂ y₂ h₂ + .some x₃ y₃ h₃ = 0 := by
@@ -47,27 +47,27 @@ private lemma collinear_sum_zero {x₁ x₂ x₃ y₁ y₂ y₃ L ν : F}
       rcases ((Affine.nonsingular_iff' _ _).mp h₁).2 with h | h
       · exact h (by linear_combination hd - L * hW)
       · exact h hW
-    · have hFactor : W.slope x₁ x₁ y₁ y₁ = L := by
+    · have hSlope4 : W.slope x₁ x₁ y₁ y₁ = L := by
         rw [Affine.slope_of_Y_ne rfl hY, div_eq_iff (sub_ne_zero.mpr hY)]
         simp only [Affine.negY]
         linear_combination -hd
       rw [Affine.Point.add_of_Y_ne' hY]
       congr 1
       apply point_some_congr2
-      · simp only [Affine.addX, hFactor]
+      · simp only [Affine.addX, hSlope4]
         linear_combination -e₂
-      · simp only [Affine.negAddY, Affine.addX, hFactor]
-        linear_combination hy₁ - hThirdAux2 - L * e₂
-  · have hFactor : W.slope x₁ x₂ y₁ y₂ = L := by
+      · simp only [Affine.negAddY, Affine.addX, hSlope4]
+        linear_combination hy₁ - hyThree - L * e₂
+  · have hSlope4 : W.slope x₁ x₂ y₁ y₂ = L := by
       rw [Affine.slope_of_X_ne hx, div_eq_iff (sub_ne_zero.mpr hx)]
       linear_combination hy₁ - hy₂
     rw [Affine.Point.add_of_X_ne' hx]
     congr 1
     apply point_some_congr2
-    · simp only [Affine.addX, hFactor]
+    · simp only [Affine.addX, hSlope4]
       linear_combination -e₂
-    · simp only [Affine.negAddY, Affine.addX, hFactor]
-      linear_combination hy₁ - hThirdAux2 - L * e₂
+    · simp only [Affine.negAddY, Affine.addX, hSlope4]
+      linear_combination hy₁ - hyThree - L * e₂
 
 private def LiesOver2 (W : WeierstrassCurve.Affine F) (l n T : F) (P : W.Point) : Prop :=
   (T = 0 ∧ P = 0) ∨ ∃ x y h, P = .some x y h ∧ x * (l * T + n) = T ∧ y * (l * T + n) = -1
@@ -94,12 +94,12 @@ private lemma collinear_sum_zero_origin {l T₁ T₂ T₃ : F} {P₁ P₂ P₃ :
     obtain ⟨-, rfl⟩ | ⟨x, y, h, -, -, hy⟩ := r₃
     · rw [zero_add]
     · simp [hT₃] at hy
-  obtain ⟨hT₃, rfl⟩ | ⟨x₃, y₃, h₃, rfl, hx₃, hThirdAux2⟩ := r₃
+  obtain ⟨hT₃, rfl⟩ | ⟨x₃, y₃, h₃, rfl, hx₃, hyThree⟩ := r₃
   · subst hT₃
     have hl : l = 0 := by linear_combination -V₂
     simp [hl] at hy₂
   have hlTTwoNe : l * T₂ ≠ 0 := fun h => by simp [h] at hy₂
-  have hlTThreeNe : l * T₃ ≠ 0 := fun h => by simp [h] at hThirdAux2
+  have hlTThreeNe : l * T₃ ≠ 0 := fun h => by simp [h] at hyThree
   have hl : l ≠ 0 := left_ne_zero_of_mul hlTTwoNe
   have hxTwoMul2 : x₂ * l = 1 := by
     have : (x₂ * l - 1) * T₂ = 0 := by linear_combination hx₂
@@ -109,7 +109,7 @@ private lemma collinear_sum_zero_origin {l T₁ T₂ T₃ : F} {P₁ P₂ P₃ :
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right (right_ne_zero_of_mul hlTThreeNe))
   have hx : x₂ = x₃ := mul_right_cancel₀ hl (hxTwoMul2.trans hxThreeMul2.symm)
   have hsum : (y₂ + y₃ + W.a₁ * x₃ + W.a₃) * ((l * T₂) * (l * T₃) * c) = 0 := by
-    linear_combination (l * T₃ * c) * hy₂ + (l * T₂ * c) * hThirdAux2 + (W.a₁ * l * T₂ * c) * hx₃ -
+    linear_combination (l * T₃ * c) * hy₂ + (l * T₂ * c) * hyThree + (W.a₁ * l * T₂ * c) * hx₃ -
       l * V₁ - (W.a₁ + W.a₃ * l) * l * V₂
   have hy : y₂ = W.negY x₃ y₃ := by
     have h0 := (mul_eq_zero.mp hsum).resolve_right (mul_ne_zero (mul_ne_zero hlTTwoNe hlTThreeNe) hc)
@@ -146,10 +146,10 @@ private lemma collinear_sum_zero_general {l n T₁ T₂ T₃ : F} {P₁ P₂ P�
         r₃ r₁ r₂
   obtain ⟨x₁, y₁, h₁, rfl, hx₁, hy₁⟩ := r₁.resolve_left fun h => hn (z₁ h.1)
   obtain ⟨x₂, y₂, h₂, rfl, hx₂, hy₂⟩ := r₂.resolve_left fun h => hn (z₂ h.1)
-  obtain ⟨x₃, y₃, h₃, rfl, hx₃, hThirdAux2⟩ := r₃.resolve_left fun h => hn (z₃ h.1)
+  obtain ⟨x₃, y₃, h₃, rfl, hx₃, hyThree⟩ := r₃.resolve_left fun h => hn (z₃ h.1)
   have hw₁ : l * T₁ + n ≠ 0 := fun h => by simp [h] at hy₁
   have hw₂ : l * T₂ + n ≠ 0 := fun h => by simp [h] at hy₂
-  have hw₃ : l * T₃ + n ≠ 0 := fun h => by simp [h] at hThirdAux2
+  have hw₃ : l * T₃ + n ≠ 0 := fun h => by simp [h] at hyThree
   have line : ∀ {x y T : F}, x * (l * T + n) = T → y * (l * T + n) = -1 →
       y = l / n * x + -1 / n := by
     intro x y T hx hy
@@ -174,7 +174,7 @@ private lemma collinear_sum_zero_general {l n T₁ T₂ T₃ : F} {P₁ P₂ P�
       (3 * l * n ^ 2 - (2 * l - W.a₃ * l * n + W.a₁ * n + W.a₄ * n ^ 2) * l ^ 3) * V₃
   have hLineOne := line hx₁ hy₁
   have hLineTwo := line hx₂ hy₂
-  have hLineThree := line hx₃ hThirdAux2
+  have hLineThree := line hx₃ hyThree
   have hL : l / n * n = l := div_mul_cancel₀ l hn
   have hν : -1 / n * n = -1 := div_mul_cancel₀ (-1) hn
   set L := l / n
@@ -211,7 +211,7 @@ private lemma formal_snd_zero_of_fst_zero {k : Type} [Field k] {W : WeierstrassC
 open scoped Classical in
 theorem formal_collinear_sum_zero : EvaluatedChordTripleSumZero := by
   intro k K _ _ _ W ι hι P Q S P' Q' S' hP hQ hS hcol hP' hQ' hS'
-  obtain ⟨l, n, hl, hLP, hRankMul2, hLogLeS, V₁, V₂, V₃⟩ := hcol
+  obtain ⟨l, n, hl, hLP, hLQ, hLS, V₁, V₂, V₃⟩ := hcol
   have hC : ∀ a : k, ι (C a) = algebraMap k K a := fun a => ι.commutes a
   have hc0 : (1 + C W.a₂ * l + C W.a₄ * l ^ 2 + C W.a₆ * l ^ 3 : k⟦X⟧) ≠ 0 := by
     intro h
@@ -238,6 +238,6 @@ theorem formal_collinear_sum_zero : EvaluatedChordTripleSumZero := by
     rw [h1, h2, mul_zero, zero_add] at hL
     rw [← hL, map_zero]
   exact collinear_sum_zero_general (W := (W.baseChange K).toAffine) hc hMapVOne hMapVTwo hMapVThree
-    (zero hP hLP) (zero hQ hRankMul2) (zero hS hLogLeS) (rep hLP hP') (rep hRankMul2 hQ') (rep hLogLeS hS')
+    (zero hP hLP) (zero hQ hLQ) (zero hS hLS) (rep hLP hP') (rep hLQ hQ') (rep hLS hS')
 
 end ArithmeticResults

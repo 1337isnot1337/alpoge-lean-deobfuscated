@@ -272,7 +272,7 @@ private theorem initial_indicator_coeff_eq_delta {m : ℕ} (s : Fin r → 𝓞 F
 end NumberFields4
 
 theorem construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts := by
-  intro F _ _ r m k s ℓ H T hm hAuxBound6 hFlat3
+  intro F _ _ r m k s ℓ H T hm hH hT
   refine ⟨{
     g := frequencyProfileMatrix m
     unit := by rw [profile_matrix_det_eq_one]; exact isUnit_one
@@ -311,7 +311,7 @@ theorem construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts := b
         · rw [if_neg hIndexJ, abs_zero]
           split_ifs <;> norm_num
     · have hProfileEq : blockMultiDegree (profileSubset (k := k) (blockMultiDegree I.1)) = blockMultiDegree I.1 :=
-        frequency_profile_subset (small_subset_frequency_le hAuxBound6 I)
+        frequency_profile_subset (small_subset_frequency_le hH I)
       have hNonzero : I.1 ≠ profileSubset (blockMultiDegree I.1) := fun h => hI h.symm
       have hcard : (profileSubset (k := k) (blockMultiDegree I.1)).card = I.1.card := by
         rw [← frequency_profile_degree, hProfileEq, frequency_profile_degree]
@@ -349,18 +349,18 @@ theorem construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts := b
           · rw [indicatorDifference, if_neg h1, if_neg h2, sub_self, abs_zero]
             split_ifs <;> norm_num
   · intro x hx
-    obtain ⟨P, hP, hle⟩ := hFlat3 x hx
-    have hPBound4 : ∀ α ∈ P.support, ∀ i, α i ≤ k := fun α hα i => degreeOf_le_iff.1 (hle.1 i) α hα
-    have hdiag := flatten_profile_coefficients hPBound4
+    obtain ⟨P, hP, hle⟩ := hT x hx
+    have hDegLe : ∀ α ∈ P.support, ∀ i, α i ≤ k := fun α hα i => degreeOf_le_iff.1 (hle.1 i) α hα
+    have hdiag := flatten_profile_coefficients hDegLe
     have hB : 0 ≤ Real.exp T * house (x : F) + Real.exp H :=
       add_nonneg (mul_nonneg (Real.exp_pos _).le (house_nonneg _)) (Real.exp_pos _).le
-    refine ⟨profileCoefficients P, ?_, ?_, weight_bound_profile_coefficients hPBound4 hB hle.2⟩
+    refine ⟨profileCoefficients P, ?_, ?_, weight_bound_profile_coefficients hDegLe hB hle.2⟩
     · rw [flattened_eq_aeval, hdiag, ← constant_coeff_subst_taylor_hom2, constantCoeff_eq,
         hP 0 (by rw [(Finsupp.degree_eq_zero_iff 0).2 rfl]; exact hm), coeff_zero_C]
-    · intro I hEstimate
+    · intro I hIMem
       have hI : IsProfileSubset I.1 := by
         by_contra h
-        exact absurd hEstimate (not_le.2 (noninitial_rank_lt_threshold h))
+        exact absurd hIMem (not_le.2 (noninitial_rank_lt_threshold h))
       rw [transformed_coeff_of_initial_zero_set s _ hI, hdiag, hP _ (by rw [frequency_profile_degree]; exact I.2.2), coeff_C, if_neg]
       intro h
       have h2 := frequency_profile_degree (k := k) I.1

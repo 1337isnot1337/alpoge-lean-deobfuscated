@@ -259,7 +259,7 @@ theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
   have hMulLeGamma : (M : ℝ) * (i * θ) ≤ γ := Nat.le_ceil _
   have hGammaLtAddOne : (γ : ℝ) < M * (i * θ) + 1 := Nat.ceil_lt_add_one (by positivity)
   have hδ1 : 0 < δ := Nat.le_floor (by push_cast; linarith [show (0 : ℝ) ≤ N * M by positivity])
-  have hUpper8 : δ ≤ γ := by
+  have hDeltaLeGamma : δ ≤ γ := by
     have h1 : x ≤ N * x := le_mul_of_one_le_left hx0
         (by rw [hN]; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])
     have h2 : i * θ ≤ (M : ℝ) * (i * θ) := le_mul_of_one_le_left (by positivity) hM1
@@ -279,7 +279,7 @@ theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
     calc (i : ℝ) * (M * θ) = M * (i * θ) := by ring
       _ ≤ γ := hMulLeGamma
   obtain ⟨ρ, R, hρ, hRBound, hRs, hMemR, hDegR⟩ :=
-    fibreInterpInt p K 1 m (Q ^ i) γ δ e (pow_ne_zero _ hQNonneg) hQi hδ1 hUpper8 hGammaSuccLeEDelta hp
+    fibreInterpInt p K 1 m (Q ^ i) γ δ e (pow_ne_zero _ hQNonneg) hQi hδ1 hDeltaLeGamma hGammaSuccLeEDelta hp
   refine hRBound (hL p K m (gridBound 1 (m + 1) M) (ρ * δ) R hB (by positivity) hRs ?_ fun ω hω => ?_)
   · refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hDegR a ha).trans ?_
     have hGammaLeEDelta : γ ≤ e * δ := by omega

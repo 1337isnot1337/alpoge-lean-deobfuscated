@@ -23,13 +23,13 @@ theorem tendsto_norm_j_atImInfty :
   have hE : Tendsto (fun τ : ℍ ↦ E₄ τ) atImInfty (𝓝 1) := by
     have h := ModularFormClass.tendsto_atImInfty E₄ one_pos one_mem_strictPeriods_SL
     rwa [E_qExpansion_coeff_zero _ ⟨2, rfl⟩] at h
-  have hEThree : Tendsto (fun τ : ℍ ↦ ‖E₄ τ ^ 3‖) atImInfty (𝓝 1) := by
+  have hE4CubeTendsto : Tendsto (fun τ : ℍ ↦ ‖E₄ τ ^ 3‖) atImInfty (𝓝 1) := by
     simpa using ((hE.pow 3).norm)
   have hΔ : Tendsto (fun τ : ℍ ↦ discriminant τ) atImInfty (𝓝[≠] 0) :=
     tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ discriminant_isZeroAtImInfty
       (Eventually.of_forall discriminant_ne_zero)
   have hinv := (tendsto_norm_inv_nhdsNE_zero_atTop (α := ℂ)).comp hΔ
-  refine (hEThree.pos_mul_atTop one_pos hinv).congr fun τ ↦ ?_
+  refine (hE4CubeTendsto.pos_mul_atTop one_pos hinv).congr fun τ ↦ ?_
   simp [jInvariant, div_eq_mul_inv]
 
 theorem infinite_range_j : (Set.range jInvariant).Infinite := by

@@ -16,13 +16,13 @@ theorem aeval_smul_of_homogeneous {σ R A : Type} [Fintype σ] [CommRing R] [Com
     aeval (t • v) G = t ^ d * aeval v G := by
   simp only [aeval_def, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : ∑ i, m i = d := by
+  have hDegSum : ∑ i, m i = d := by
     have := hG (mem_support_iff.mp hm)
     rw [Finsupp.weight_apply, Finsupp.sum_fintype] at this
     · simpa using this
     · simp
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
-    hdeg]
+    hDegSum]
   ring
 
 theorem exists_smul_of_cross_eq_zero {K : Type} [Field K] {u v : Fin 3 → K} (hu : u ≠ 0)

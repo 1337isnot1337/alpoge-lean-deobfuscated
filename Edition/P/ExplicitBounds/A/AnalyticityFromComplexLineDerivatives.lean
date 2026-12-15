@@ -74,7 +74,7 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
     ContinuousMap.mkD_apply_of_continuous (hc.comp_continuous (by fun_prop) (mem x hx))
   have hPhiCont : ContinuousOn Φ (ball a r) := ContinuousMap.continuousOn_mkD_of_uncurry _ _
     (hc.comp (f := fun z : E × T => (z.1, γ z.2)) (by fun_prop) fun z hz => mem _ hz.1 _)
-  have hInduct4 := ih isOpen_ball Φ hPhiCont (fun x hx t => by
+  have hIH := ih isOpen_ball Φ hPhiCont (fun x hx t => by
     obtain ⟨ρ, hRhoPos23, hρ⟩ :=
       nhds_basis_closedBall.mem_iff.1 ((show Continuous fun s : ℂ => x + s • t by
       fun_prop).continuousAt (x := 0).preimage_mem_nhds (isOpen_ball.mem_nhds (by simpa using hx)))
@@ -109,7 +109,7 @@ theorem analyticOnNhd_prod_of_line_deriv2 {U : Set (E × ℂ)} (hU : IsOpen U) {
   have hIntegrandAnalytic : AnalyticAt ℂ (fun z : E × ℂ => (2 * Real.pi * I : ℂ)⁻¹ •
       L ((δ * Ring.inverse (γ - algebraMap ℂ C(T, ℂ) z.2)) • Φ z.1)) (a, b) :=
     analyticAt_const.smul ((L.analyticAt _).comp
-      ((analyticAt_const.mul hInvAnalytic).smul (hInduct4.comp_of_eq analyticAt_fst rfl)))
+      ((analyticAt_const.mul hInvAnalytic).smul (hIH.comp_of_eq analyticAt_fst rfl)))
   refine hIntegrandAnalytic.congr (Filter.eventually_of_mem (prod_mem_nhds (ball_mem_nhds a hDivNe)
     (ball_mem_nhds b hDivNe)) ?_)
   rintro ⟨x, s⟩ ⟨hx, hs⟩

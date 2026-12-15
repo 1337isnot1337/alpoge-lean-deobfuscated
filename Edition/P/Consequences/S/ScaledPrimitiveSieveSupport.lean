@@ -59,9 +59,9 @@ private theorem scaled_support_modulus_factorization {d J : ℕ} (hd : d ≠ 0) 
 private theorem disc_quotient_ne_zero (hI : DiscriminantFactorizationIdentities) {A B : ℤ} (hD : discriminantForm A B ≠ 0) :
     discriminantToLargeConductorRatio A B ≠ 0 := by
   intro h
-  have hAbsNormNeZero := (hI A B hD).1
-  rw [h, mul_zero, eq_comm, Int.natAbs_eq_zero] at hAbsNormNeZero
-  exact hD hAbsNormNeZero
+  have hNatAbs := (hI A B hD).1
+  rw [h, mul_zero, eq_comm, Int.natAbs_eq_zero] at hNatAbs
+  exact hD hNatAbs
 
 private theorem local_scale_weight_nonneg (f : ℕ → ℤ → ℤ → ℕ) (p e : ℕ) (A B : ℤ) :
     0 ≤ localDiscriminantScale f p e A B := by
@@ -74,41 +74,41 @@ private theorem scaled_local_exponent_and_factor_bounds (hI : DiscriminantFactor
     e ≤ (36 * d * discriminantToLargeConductorRatio A' B' ^ 3).factorization p ∧
       localDiscriminantScale f p e ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') ≤
         (p : ℝ) ^ (discriminantToLargeConductorRatio A' B').factorization p := by
-  obtain ⟨hJPrime, -, -, hErrorBound19⟩ := (hI A' B' hD).2 p hp
+  obtain ⟨hpCond, -, -, hpLast⟩ := (hI A' B' hD).2 p hp
   have hIndexJ := disc_quotient_ne_zero hI hD
   have hM := scaled_support_modulus_factorization (by omega : d ≠ 0) hIndexJ p
-  have hPowMono3 : p < 5 → 2 ≤ (36 : ℕ).factorization p := fun h5 => by
+  have hFactorization : p < 5 → 2 ≤ (36 : ℕ).factorization p := fun h5 => by
     rw [← hp.pow_dvd_iff_le_factorization (by norm_num)]
     interval_cases p <;> first | (norm_num at hp; done) | norm_num
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
   rcases Nat.lt_or_ge e 2 with hECase | hECase
   · obtain rfl : e = 1 := by omega
-    have hSqrtPos : IsLocalCorrectionPrime p ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') := by
+    have hScaledMinimal : IsLocalCorrectionPrime p ((d : ℤ) ^ 4 * A') ((d : ℤ) ^ 6 * B') := by
       by_contra h
       simp [localSignedWeight, h] at hs
     refine ⟨?_, by simpa [localDiscriminantScale] using one_le_pow₀ hp1⟩
     by_cases h5 : p < 5
-    · have := hPowMono3 h5
+    · have := hFactorization h5
       omega
     by_cases hpd : p ∣ d
     · have := (hp.dvd_iff_one_le_factorization (by omega)).mp hpd
       omega
-    · have := (hErrorBound19 (by omega)).mp (sieve_condition_of_coprime_scale hp hpd hSqrtPos)
+    · have := (hpLast (by omega)).mp (sieve_condition_of_coprime_scale hp hpd hScaledMinimal)
       omega
-  · have hNonzero : ¬ (e = 0) ∧ ¬ (e = 1) := by omega
-    simp only [localSignedWeight, hNonzero.1, hNonzero.2, ↓reduceIte] at hs
+  · have hENotZeroOne : ¬ (e = 0) ∧ ¬ (e = 1) := by omega
+    simp only [localSignedWeight, hENotZeroOne.1, hENotZeroOne.2, ↓reduceIte] at hs
     split_ifs at hs with hc
-    · obtain ⟨-, hSqrtPos, hReductionBound, hidx⟩ := hc
+    · obtain ⟨-, hScaledMinimal, hcProp, hidx⟩ := hc
       have hpd : ¬ p ∣ d := by
         rintro ⟨k, rfl⟩
-        exact hReductionBound ⟨Dvd.intro (k ^ 4 * A') (by push_cast; ring),
+        exact hcProp ⟨Dvd.intro (k ^ 4 * A') (by push_cast; ring),
           Dvd.intro (k ^ 6 * B') (by push_cast; ring)⟩
-      rw [quotient_order_scale_of_not_dvd hp hpd hD, ← hJPrime]         at hidx
+      rw [quotient_order_scale_of_not_dvd hp hpd hD, ← hpCond]         at hidx
       refine ⟨?_, ?_⟩
       · by_cases h5 : p < 5
-        · have := hPowMono3 h5
+        · have := hFactorization h5
           omega
-        · have := (hErrorBound19 (by omega)).mp (sieve_condition_of_coprime_scale hp hpd hSqrtPos)
+        · have := (hpLast (by omega)).mp (sieve_condition_of_coprime_scale hp hpd hScaledMinimal)
           omega
       · simp only [localDiscriminantScale, show ¬ e < 2        by omega, ↓reduceIte]
         rw [← hidx, Nat.add_sub_cancel]

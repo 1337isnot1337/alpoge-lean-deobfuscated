@@ -17,19 +17,19 @@ private lemma disc_scale_pow (A B u : ℤ) :
   ring
 
 theorem torsion_order_bound_of_minimal : TorsionCountStep := by
-  intro N hScale2 hReduced hModular A B hD P hP
+  intro N hScale hReduced hModular A B hD P hP
   obtain ⟨A', B', u, hu, hReducedPair, rfl, rfl⟩ := hReduced A B hD
   have hD' : shortDiscriminantFactor A' B' ≠ 0 := by
     intro h
     apply hD
     rw [disc_scale_pow, h, mul_zero]
-  obtain ⟨e⟩ := hScale2 A' B' u hu hD'
-  have hOrderBound3 : addOrderOf (e.symm P) = addOrderOf P :=
+  obtain ⟨e⟩ := hScale A' B' u hu hD'
+  have hOrderEq : addOrderOf (e.symm P) = addOrderOf P :=
     addOrderOf_injective e.symm.toAddMonoidHom e.symm.injective P
-  have truncatedSupportFiber : IsOfFinAddOrder (e.symm P) := by
-    rw [← addOrderOf_pos_iff, hOrderBound3]
+  have hFinOrder : IsOfFinAddOrder (e.symm P) := by
+    rw [← addOrderOf_pos_iff, hOrderEq]
     exact addOrderOf_pos_iff.mpr hP
-  rw [← hOrderBound3]
-  exact hModular A' B' hD' hReducedPair (e.symm P) truncatedSupportFiber
+  rw [← hOrderEq]
+  exact hModular A' B' hD' hReducedPair (e.symm P) hFinOrder
 
 end ArithmeticResults

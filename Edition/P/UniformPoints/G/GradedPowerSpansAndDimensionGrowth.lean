@@ -49,14 +49,14 @@ theorem hCoordNeZero (c c' : ℕ) : filteredCoefficientPowerSpan R y c * filtere
   exact mem_of_eq_of_mem (by rw [map_mul, pow_add, mul_mul_mul_comm]) (monomial_mem_truncated_power_span (add_le_add l l') (mul a a' (mul_mem_mul m m')))
 
 theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0) (f : ∀ a, (R a).FG) (ty : Transcendental K y) (top : IntermediateField.adjoin K {y} = ⊤)
-    {l N L : ℕ} (relativeMass : 0 < l) {z : σ → K} (hActive : AlgebraicIndependent k z) {g c d : K} (hStepAux5 : g ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0)
+    {l N L : ℕ} (hlPos13 : 0 < l) {z : σ → K} (hIndep92 : AlgebraicIndependent k z) {g c d : K} (hStepAux5 : g ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0)
     (hg : ∀ a ∈ insert 1 (range z), g * a ∈ R l) (hc : c ∈ R (l * N + 1)) {S : Set K} (hS : IntermediateField.adjoin k S = ⊤)
     (hd : ∀ a ∈ insert 1 S, d * a ∈ R (l * L)) : ∃ J > 0, IntermediateField.adjoin k
       {a | ∃ g ∈ (filteredCoefficientPowerSpan R y (2 * l * J) : Set M), ∃ g' ∈ (filteredCoefficientPowerSpan R y (2 * l * J) : Set M), a = g / g'} = ⊤ ∧ ∀ i > 0,
         l * (i * J) ^ (Fintype.card σ + 1) ≤ (Fintype.card σ + 1).factorial * finrank k (filteredCoefficientPowerSpan R y (2 * l * J) ^ i :) := by
   classical
-  obtain ⟨J, hFirstCond, hSum8⟩ : ∃ J, l * N + 1 ≤ J ∧ L ≤ J := ⟨_, le_max_left _ _, le_max_right _ _⟩
-  have hyPos : y ≠ 0 := fun e => ty (e ▸ isAlgebraic_zero)
+  obtain ⟨J, hJLower, hJUpper⟩ : ∃ J, l * N + 1 ≤ J ∧ L ≤ J := ⟨_, le_max_left _ _, le_max_right _ _⟩
+  have hyNe : y ≠ 0 := fun e => ty (e ▸ isAlgebraic_zero)
   have g1 : g ∈ R l := mul_one g ▸ hg 1 (.inl rfl)
   refine ⟨J, by omega, ?_, fun i i0 => ?_⟩
   · generalize hF : IntermediateField.adjoin k (_ : Set M) = F
@@ -66,33 +66,33 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
         monomial_mem_truncated_power_span (by linarith [Nat.zero_le (l * J)]) s, rfl⟩
     have hK : ∀ a, algebraMap K M a ∈ F := fun a =>
       (hS.ge.trans (IntermediateField.adjoin_le_iff (T := F.comap (IsScalarTower.toAlgHom k K M)).2 fun a m => by
-        have := q (Nat.mul_le_mul_left l hSum8) (Nat.mul_le_mul_left l hSum8) (hd a (.inr m)) (hd 1 (.inl rfl))
-        rwa [mul_div_mul_right _ _ (pow_ne_zero _ hyPos), ← map_div₀, mul_div_mul_left _ _ d0, div_one] at this)) trivial
-    have jacobian_eq_prod_mul_log_jacobian := hFirstCond.trans (Nat.le_mul_of_pos_left J relativeMass)
-    have := F.mul_mem (hK (g ^ N / c)) (q jacobian_eq_prod_mul_log_jacobian (by omega) hc (scale2 one mul l N (pow_mem_pow _ g1 N)))
-    rw [mul_div_mul_comm, pow_succ, mul_div_cancel_left₀ _ (pow_ne_zero _ hyPos), ← mul_assoc, ← map_div₀, ← map_mul,
+        have := q (Nat.mul_le_mul_left l hJUpper) (Nat.mul_le_mul_left l hJUpper) (hd a (.inr m)) (hd 1 (.inl rfl))
+        rwa [mul_div_mul_right _ _ (pow_ne_zero _ hyNe), ← map_div₀, mul_div_mul_left _ _ d0, div_one] at this)) trivial
+    have hLe := hJLower.trans (Nat.le_mul_of_pos_left J hlPos13)
+    have := F.mul_mem (hK (g ^ N / c)) (q hLe (by omega) hc (scale2 one mul l N (pow_mem_pow _ g1 N)))
+    rw [mul_div_mul_comm, pow_succ, mul_div_cancel_left₀ _ (pow_ne_zero _ hyNe), ← mul_assoc, ← map_div₀, ← map_mul,
       div_mul_div_cancel₀ c0, div_self (pow_ne_zero _ hStepAux5), map_one, one_mul] at this
     exact top_le_iff.1 fun x _ => (top.ge.trans (IntermediateField.adjoin_simple_le_iff
       (K := F.toSubfield.toIntermediateField hK).2 this) : _ ≤ _) trivial
   let T := (Finset.univ : Finset (Option (Option σ))).finsuppAntidiag (J * i)
-  have scaleChain : ∀ α : T, α.1 none + (α.1 (some none) + ∑ j, α.1 (some (some j))) = J * i := fun α => by
+  have hDegSum : ∀ α : T, α.1 none + (α.1 (some none) + ∑ j, α.1 (some (some j))) = J * i := fun α => by
     rw [← (Finset.mem_finsuppAntidiag.1 α.2).1, Fintype.sum_option, Fintype.sum_option]
   have l1 : LinearIndependent k fun β : σ →₀ ℕ => MvPolynomial.aeval z (MvPolynomial.basisMonomials σ k β) :=
-    (MvPolynomial.basisMonomials σ k).linearIndependent.map' (MvPolynomial.aeval z).toLinearMap (LinearMap.ker_eq_bot.2 hActive)
-  have routing_lower_bound := (((Polynomial.basisMonomials K).linearIndependent.map' (Polynomial.aeval y).toLinearMap
+    (MvPolynomial.basisMonomials σ k).linearIndependent.map' (MvPolynomial.aeval z).toLinearMap (LinearMap.ker_eq_bot.2 hIndep92)
+  have hLinIndep := (((Polynomial.basisMonomials K).linearIndependent.map' (Polynomial.aeval y).toLinearMap
     (LinearMap.ker_eq_bot.2 (transcendental_iff_injective.1 ty))).comp (fun p : Fin l × ℕ => (l * N + 1) * p.1 + l * p.2)
       fun p p' e => by
         have e1 : p.1 = p'.1 := Fin.ext (by
           simpa [add_mul, mul_assoc, Nat.mod_eq_of_lt p.1.2, Nat.mod_eq_of_lt p'.1.2] using congrArg (· % l) e)
         simp only [e1, add_right_inj] at e
-        exact Prod.ext e1 (Nat.eq_of_mul_eq_mul_left relativeMass e)).units_smul
+        exact Prod.ext e1 (Nat.eq_of_mul_eq_mul_left hlPos13 e)).units_smul
       fun p => Units.mk0 (c ^ p.1.1 * g ^ p.2) (mul_ne_zero (pow_ne_zero _ c0) (pow_ne_zero _ hStepAux5))
-  have routing_index_count_le_two_pow_T := (linearIndependent_smul l1 routing_lower_bound).comp (fun p : Fin l × T =>
+  have hLinIndepComp := (linearIndependent_smul l1 hLinIndep).comp (fun p : Fin l × T =>
     (p.2.1.some.some, p.1, p.2.1 (some none) + ∑ j, p.2.1 (some (some j)))) fun p p' e => by
       simp only [Prod.mk.injEq] at e
       have e1 : ∀ j, p.2.1 (some (some j)) = p'.2.1 (some (some j)) := DFunLike.congr_fun e.1
-      have a := scaleChain p.2
-      have b := scaleChain p'.2
+      have a := hDegSum p.2
+      have b := hDegSum p'.2
       have d := e.2.2
       simp only [e1] at a d
       exact Prod.ext e.2.1 (Subtype.ext (Finsupp.ext (Option.forall.2 ⟨by omega, Option.forall.2 ⟨by omega, e1⟩⟩)))
@@ -101,15 +101,15 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
   let v : Option (Option σ) → M := fun o => o.elim 1 fun o => algebraMap K M (g * o.elim 1 z) * y ^ l
   let F : Fin l × T → M := fun p => algebraMap K M (c ^ p.1.1) * y ^ ((l * N + 1) * p.1) * ∏ o, v o ^ p.2.1 o
   have le := Submodule.finrank_mono (s := span k (range F)) (t := filteredCoefficientPowerSpan R y (2 * l * J) ^ i) (span_le.2 (range_subset_iff.2 fun p => by
-    have hWitness : ∀ o, v o ∈ filteredCoefficientPowerSpan R y l := Option.forall.2 ⟨u0 l, Option.forall.2
+    have hvMem : ∀ o, v o ∈ filteredCoefficientPowerSpan R y l := Option.forall.2 ⟨u0 l, Option.forall.2
       ⟨monomial_mem_truncated_power_span le_rfl (hg _ (.inl rfl)), fun j => monomial_mem_truncated_power_span le_rfl (hg _ (.inr ⟨j, rfl⟩))⟩⟩
     have pr : ∀ s : Finset (Option (Option σ)), ∏ o ∈ s, v o ^ p.2.1 o ∈ filteredCoefficientPowerSpan R y l ^ ∑ o ∈ s, p.2.1 o := fun s => by
       induction s using Finset.cons_induction with
       | empty => exact one_le.1 (pow_zero _).ge
       | cons a s n ih =>
         rw [Finset.prod_cons, Finset.sum_cons, pow_add]
-        exact mul_mem_mul (pow_mem_pow _ (hWitness a) _) ih
-    have m := Submodule.mul_mem_mul (monomial_mem_truncated_power_span (y := y) (c := l * J) (mul_comm l J ▸ Nat.mul_le_mul hFirstCond p.1.2.le)
+        exact mul_mem_mul (pow_mem_pow _ (hvMem a) _) ih
+    have m := Submodule.mul_mem_mul (monomial_mem_truncated_power_span (y := y) (c := l * J) (mul_comm l J ▸ Nat.mul_le_mul hJLower p.1.2.le)
       (scale2 one mul _ p.1 (pow_mem_pow _ hc _))) (pr Finset.univ)
     have w := scale2 (R := filteredCoefficientPowerSpan R y) (u0 0) (hCoordNeZero mul) l J
     have two : filteredCoefficientPowerSpan R y (l * J) * filteredCoefficientPowerSpan R y (l * J) ≤ filteredCoefficientPowerSpan R y (2 * l * J) := (hCoordNeZero mul _ _).trans_eq (congrArg _ (by ring))
@@ -119,7 +119,7 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
     exact mul_le_mul' ((mul_le_mul' le_rfl w).trans two) (pow_le_pow_left' (w.trans fun x h =>
       one_mul x ▸ two (mul_mem_mul (u0 _) h)) i) m))
   rw [finrank_span_eq_card (by
-    convert routing_index_count_le_two_pow_T using 1
+    convert hLinIndepComp using 1
     funext p
     simp [F, v, Units.smul_def, Fintype.prod_option, MvPolynomial.aeval_monomial, Finsupp.prod_fintype, Algebra.smul_def, mul_pow,
       Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, pow_add, pow_mul]

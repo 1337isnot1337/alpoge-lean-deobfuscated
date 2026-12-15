@@ -20,7 +20,7 @@ theorem cut_weight_one_add_three_le {a A : ℕ} (hA : endpointCutWeight a 3 ≤ 
   have h3 : endpointCutWeight a 3 = endpointCutWeight a 1 ^ 3 := by
     unfold endpointCutWeight
     rw [pow_one]
-  have hIneq2 : endpointCutWeight a 1 + 3 ≤ endpointCutWeight a 1 ^ 3 := by
+  have hCubeLe : endpointCutWeight a 1 + 3 ≤ endpointCutWeight a 1 ^ 3 := by
     rw [show endpointCutWeight a 1 ^ 3 = endpointCutWeight a 1 * endpointCutWeight a 1 * endpointCutWeight a 1 by ring]
     nlinarith [Nat.mul_le_mul hc hc]
   omega

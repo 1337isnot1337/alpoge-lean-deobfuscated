@@ -203,7 +203,7 @@ theorem ev_monomial_coeff_eq_specialization (ρ : ν → MvPolynomial (σ ⊕ ν
         (formalWittSubstitution ρ x v A) (monomial I' 1)).coeff I) := by
   have hN := funext (specialise_formalWittSubstitution (m := m) ρ x v A)
   rw [← hN]
-  have hRealization : ev S (fun _ : σ ⊕ ν => m + 1) (fun l =>
+  have hEvSpecialise : ev S (fun _ : σ ⊕ ν => m + 1) (fun l =>
       WittVector.map (MvPolynomial.map (coeffSpecialization (m := m) ρ x v A).toRingHom)
         (formalWittSubstitution (m := m) ρ x v A l)) (monomial I' 1) =
       MvPolynomial.map (coeffSpecialization (m := m) ρ x v A).toRingHom
@@ -211,7 +211,7 @@ theorem ev_monomial_coeff_eq_specialization (ρ : ν → MvPolynomial (σ ⊕ ν
           (monomial I' 1)) := by
     simp only [ev, aeval_monomial, map_one, one_mul, Finsupp.prod, map_prod, map_pow,
       WittVector.map_coeff]
-  rw [hRealization, coeff_map]
+  rw [hEvSpecialise, coeff_map]
   rfl
 
 theorem specialise_mem_iSup_weight_mul (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K))
@@ -224,27 +224,27 @@ theorem specialise_mem_iSup_weight_mul (ρ : ν → MvPolynomial (σ ⊕ ν) (Wi
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   rw [f.as_sum, map_sum]
   refine Submodule.sum_mem _ fun d hd => ?_
-  obtain ⟨hP, hIndexJ⟩ := hf d (mem_support_iff.1 hd)
+  obtain ⟨hP, hCoeffMem⟩ := hf d (mem_support_iff.1 hd)
   refine Submodule.mem_iSup_of_mem
     (Finsupp.weight (fun q : CoordIndex fun _ : ν × A => m + 1 => p ^ q.1.2) d)
     (Submodule.mem_iSup_of_mem hP ?_)
-  have hMon : coeffSpecialization ρ x v A (monomial d (f.coeff d)) =
+  have hSpecialiseMonomial : coeffSpecialization ρ x v A (monomial d (f.coeff d)) =
       ev K (fun _ : ν × A => m + 1) (derivJacobian p ρ x v A) (monomial d 1) * f.coeff d := by
     simp only [coeffSpecialization, ev, aeval_monomial, map_one, one_mul, Algebra.algebraMap_self,
       RingHom.id_apply]
     ring
-  rw [hMon]
-  refine Submodule.mul_mem_mul (Submodule.mem_map_of_mem ?_) hIndexJ
-  have hdeg := indexWeight_one_eq_weight_div_pow (p := p) d
+  rw [hSpecialiseMonomial]
+  refine Submodule.mul_mem_mul (Submodule.mem_map_of_mem ?_) hCoeffMem
+  have hDMem := indexWeight_one_eq_weight_div_pow (p := p) d
   refine Submodule.mem_inf.2 ⟨?_, ?_⟩
   · rw [weightAtLeast, mem_restrictSupport_iff]
     intro a ha
     obtain rfl := Finset.mem_singleton.1 (support_monomial_subset (Finset.mem_coe.1 ha))
-    rw [Set.mem_setOf_eq, hdeg]
+    rw [Set.mem_setOf_eq, hDMem]
   · rw [weightAtMost, mem_restrictSupport_iff]
     intro a ha
     obtain rfl := Finset.mem_singleton.1 (support_monomial_subset (Finset.mem_coe.1 ha))
-    rw [Set.mem_setOf_eq, hdeg]
+    rw [Set.mem_setOf_eq, hDMem]
 end Frame
 
 end ArithmeticCore.FixedDegree2.WittGroundRelation
@@ -395,7 +395,7 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
       simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
     rw [e]
     exact hC _
-  have hGroundMem : ∀ a ∈ A, GroundRelation p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1)
+  have hWittCondition : ∀ a ∈ A, GroundRelation p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1)
       (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a ha
     refine GroundRelation.wittVariables hΦ a fun j hj => ?_
@@ -411,7 +411,7 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
   have hGroundAll : ∀ a, GroundRelation p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a
     by_cases ha : a ∈ A
-    · exact hGroundMem a ha
+    · exact hWittCondition a ha
     · exact GroundRelation.mono hΦ (by omega) (hGroundOut a ha)
   have hGroundL : ∀ l, GroundRelation p m Φ ω Γ (liftedLinearIncrement v A l) := by
     intro l
@@ -445,7 +445,7 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
             GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (GroundRelation.eval hSub hΦ _ _ hK hx _) (hS _))
         exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ h0 (hGroundOut a (Finset.mem_compl.1 ha)))
       · refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hGroundConst (i, a)) (hGroundMem a a.2))
+        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hGroundConst (i, a)) (hWittCondition a a.2))
   have hM := GroundRelation.ev_monomial_coeff_mem hSub hΦ γ (formalWittSubstitution ρ x v A) hGroundSubst I' I
   have h0 := add_weight_nonneg_of_coeff_ne_zero hM h
   rw [weight_eq_index_add_compl_slotDegree hΓ A I, weight_eq_index_add_inr_slotDegree hΓ I'] at h0

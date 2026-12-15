@@ -34,7 +34,7 @@ theorem clear_integral_denominator_in_f {z : E} (hz : IsIntegral (Algebra.adjoin
     rw [hqDef, coeff_map]
     exact has_denominator_of_mem_xy_algebra f (Algebra.adjoin_mono (Set.singleton_subset_iff.2 (Set.mem_insert _ _))
       (p.coeff i).2)
-  obtain ⟨c, hc, hc0, hcAux⟩ := HasDenominator.exists_common_denominator (polynomialsInF_le_binaryRange f) _ _ hden
+  obtain ⟨c, hc, hc0, hcSpec⟩ := HasDenominator.exists_common_denominator (polynomialsInF_le_binaryRange f) _ _ hden
   have hlift : q.scaleRoots c ∈ lifts (algebraMap BivariateRatPolynomial E) := by
     rw [lifts_iff_coeff_lifts]
     intro n
@@ -47,17 +47,17 @@ theorem clear_integral_denominator_in_f {z : E} (hz : IsIntegral (Algebra.adjoin
       rw [e2]
       exact RingHom.mem_range.1 (binaryPolynomialRange.mul_mem
         (binaryPolynomialRange.pow_mem (polynomialsInF_le_binaryRange f hc) e)
-        (hcAux n (Finset.mem_range.2 (by omega))))
+        (hcSpec n (Finset.mem_range.2 (by omega))))
     · rw [h, hq.coeff_natDegree, Nat.sub_self, pow_zero, mul_one]
       exact ⟨1, map_one _⟩
     · rw [coeff_eq_zero_of_natDegree_lt h, zero_mul]
       exact ⟨0, map_zero _⟩
-  obtain ⟨Q, hQ, -, hQ2⟩ := lifts_and_natDegree_eq_and_monic hlift ((monic_scaleRoots_iff c).2 hq)
+  obtain ⟨Q, hQ, -, hQMonic⟩ := lifts_and_natDegree_eq_and_monic hlift ((monic_scaleRoots_iff c).2 hq)
   have hqz : eval₂ (RingHom.id E) z q = 0 := by
     rw [hqDef, eval₂_map, RingHom.id_comp]
     exact hpz
   have hint : IsIntegral BivariateRatPolynomial (c * z) := by
-    refine ⟨Q, hQ2, ?_⟩
+    refine ⟨Q, hQMonic, ?_⟩
     rw [← eval_map, hQ]
     simpa using scaleRoots_eval₂_eq_zero (RingHom.id E) (s := c) hqz
   obtain ⟨g, hg⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
@@ -67,7 +67,7 @@ theorem mem_of_integral_over_inverse_chart (O : ValuationSubring E) (hk : ∀ c 
     (hx : ι (C X) ∉ O) {z : E} (hz : IsIntegral (Algebra.adjoin (ℚ⟮ι f⟯) {(ι (C X))⁻¹}) z) :
     z ∈ O := by
   have hinv : (ι (C X))⁻¹ ∈ O := (O.mem_or_inv_mem _).resolve_left hx
-  have hSubring : ∀ w ∈ Algebra.adjoin (ℚ⟮ι f⟯) {(ι (C X))⁻¹}, w ∈ O := by
+  have hAdjoinMem : ∀ w ∈ Algebra.adjoin (ℚ⟮ι f⟯) {(ι (C X))⁻¹}, w ∈ O := by
     intro w hw
     induction hw using Algebra.adjoin_induction with
     | mem w hw =>
@@ -77,7 +77,7 @@ theorem mem_of_integral_over_inverse_chart (O : ValuationSubring E) (hk : ∀ c 
     | add _ _ _ _ h1 h2 => exact add_mem h1 h2
     | mul _ _ _ _ h1 h2 => exact mul_mem h1 h2
   let ρ : Algebra.adjoin (ℚ⟮ι f⟯) {(ι (C X))⁻¹} →+* O :=
-    (algebraMap _ E).codRestrict O.toSubring (fun w => hSubring w w.2)
+    (algebraMap _ E).codRestrict O.toSubring (fun w => hAdjoinMem w w.2)
   obtain ⟨p, hp, hpz⟩ := hz
   have hint : IsIntegral O z := by
     refine ⟨p.map ρ, hp.map ρ, ?_⟩
@@ -124,7 +124,7 @@ theorem minpoly_div_coeff_mem_adjoin (hf : f.Monic) (hd : 1 ≤ f.natDegree) (i 
     (minpolyDiv (genericBaseField f) (ι X)).coeff i ∈ Algebra.adjoin (ℚ⟮ι f⟯) {ι (C X), ι X} := by
   have hy : ι X ∈ Algebra.adjoin (ℚ⟮ι f⟯) {ι (C X), ι X} :=
     Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-  have hSelection : ∀ j, algebraMap (genericBaseField f) E ((minpoly (genericBaseField f) (ι X)).coeff (j + 1)) ∈
+  have hCoeffMem : ∀ j, algebraMap (genericBaseField f) E ((minpoly (genericBaseField f) (ι X)).coeff (j + 1)) ∈
       Algebra.adjoin (ℚ⟮ι f⟯) {ι (C X), ι X} := by
     intro j
     rw [minpoly_x_eq_generic_fiber_polynomial hf hd, genericFiberPolynomial, coeff_sub, coeff_C_succ, sub_zero, coeff_map]
@@ -139,7 +139,7 @@ theorem minpoly_div_coeff_mem_adjoin (hf : f.Monic) (hd : 1 ≤ f.natDegree) (i 
       intro H'
       apply IH
       rw [coeff_minpolyDiv]
-      exact add_mem (hSelection _) (mul_mem H' hy)
+      exact add_mem (hCoeffMem _) (mul_mem H' hy)
   apply this ((minpolyDiv (genericBaseField f) (ι X)).natDegree + 1)
   rw [coeff_eq_zero_of_natDegree_lt (by omega)]
   exact zero_mem _
@@ -155,7 +155,7 @@ theorem clear_trace_dual_derivative_den (hf : f.Monic) (hd : 1 ≤ f.natDegree) 
       aeval_def,
       eval₂_map]
     exact eval2_iota_X _
-  have hExp : α * ι (derivative f) = ∑ i : Fin (genericFiberPowerBasis hf hd).dim,
+  have hAlphaMul : α * ι (derivative f) = ∑ i : Fin (genericFiberPowerBasis hf hd).dim,
       (Algebra.trace (genericBaseField f) E (α * ι X ^ (i : ℕ)) : E) *
         (minpolyDiv (genericBaseField f) (ι X)).coeff (i : ℕ) := by
     conv_lhs => rw [← (genericFiberPowerBasis hf hd).basis.traceDual.sum_repr α]
@@ -166,12 +166,12 @@ theorem clear_trace_dual_derivative_den (hf : f.Monic) (hd : 1 ≤ f.natDegree) 
       IntermediateField.algebraMap_apply]
     field_simp
   have hmem : α * ι (derivative f) ∈ Algebra.adjoin (ℚ⟮ι f⟯) {ι (C X), ι X} := by
-    rw [hExp]
+    rw [hAlphaMul]
     refine Subalgebra.sum_mem _ fun i _ => mul_mem ?_ (minpoly_div_coeff_mem_adjoin hf hd i)
     exact Algebra.adjoin_mono (Set.singleton_subset_iff.2 (Set.mem_insert _ _))
       (hα _ ((y_integral_over_x_algebra hf hd).pow _))
-  obtain ⟨c, hc, hc0, hExpFactor⟩ := has_denominator_of_mem_xy_algebra f hmem
-  obtain ⟨A, hA⟩ := RingHom.mem_range.1 hExpFactor
+  obtain ⟨c, hc, hc0, hMemRange⟩ := has_denominator_of_mem_xy_algebra f hmem
+  obtain ⟨A, hA⟩ := RingHom.mem_range.1 hMemRange
   exact ⟨c, hc, hc0, A, hA⟩
 
 theorem exists_independent_generic_differentials (hf : f.Monic) (hd : 1 ≤ f.natDegree) (α : Fin 2 → E)
@@ -188,9 +188,9 @@ theorem exists_independent_generic_differentials (hf : f.Monic) (hd : 1 ≤ f.na
   · let w : Fin 2 → (ℚ⟮ι f⟯)ˣ := fun i =>
       Units.mk0 ⟨c i, mem_adjoin_of_mem_polynomialsInF f (hc i)⟩
         (fun h0 => hc0 i (congrArg Subtype.val h0))
-    have hKer : LinearMap.ker (LinearMap.mulRight (ℚ⟮ι f⟯) (ι (derivative f))) = ⊥ :=
+    have hKerBot : LinearMap.ker (LinearMap.mulRight (ℚ⟮ι f⟯) (ι (derivative f))) = ⊥ :=
       LinearMap.ker_eq_bot.2 (mul_left_injective₀ hfy)
-    convert (hli.units_smul w).map' _ hKer using 1
+    convert (hli.units_smul w).map' _ hKerBot using 1
     funext i
     rw [Function.comp_apply, LinearMap.mulRight_apply, Pi.smul_apply', Units.smul_def,
       Units.val_mk0, Algebra.smul_def, IntermediateField.algebraMap_apply]
@@ -216,9 +216,9 @@ open IntegralToGenericFiberDichotomy in
 theorem integral_to_generic_fiber_dichotomy : IntegralToGenericFiberDichotomy := by
   intro R f hf hd hc
   have hfin : FiniteDimensional (genericBaseField f) E := (genericFiberPowerBasis hf hd).finite
-  have hClosed4 : ∀ z : E, IsAlgebraic (ℚ⟮ι f⟯) z → ∃ c : ℚ⟮ι f⟯, algebraMap (ℚ⟮ι f⟯) E c = z :=
+  have hAlgSurj : ∀ z : E, IsAlgebraic (ℚ⟮ι f⟯) z → ∃ c : ℚ⟮ι f⟯, algebraMap (ℚ⟮ι f⟯) E c = z :=
     fun z hz => ⟨⟨z, hc z hz⟩, rfl⟩
-  rcases R (ℚ⟮ι f⟯) E (ι (C X)) (x_transcendental_over_f hd) hfin hClosed4 with ⟨φ, hli, hx, hint⟩ | ⟨α, hli, h⟩
+  rcases R (ℚ⟮ι f⟯) E (ι (C X)) (x_transcendental_over_f hd) hfin hAlgSurj with ⟨φ, hli, hx, hint⟩ | ⟨α, hli, h⟩
   · exact Or.inl (exists_polynomial_family_at_infinity _ (finrank_generic_base_field_eq_nat_degree hf hd) φ hli hx hint)
   · exact Or.inr (exists_independent_generic_differentials hf hd α hli h)
 

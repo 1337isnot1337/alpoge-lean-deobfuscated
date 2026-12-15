@@ -25,7 +25,7 @@ private theorem comap_eq_ker_of_factorization {U V : Scheme.{u}} (j : U ⟶ V) [
     I.comap j = Scheme.Hom.ker lam := by
   have hc : I.comap j = Scheme.Hom.ker (Limits.pullback.fst j I.subschemeι) := rfl
   have hcomm : lam ≫ j = 𝟙 I.subscheme ≫ I.subschemeι := by rw [hLift54, Category.id_comp]
-  obtain ⟨e, hFst2, heSnd⟩ : ∃ e : I.subscheme ⟶ Limits.pullback j I.subschemeι,
+  obtain ⟨e, heComm, heSnd⟩ : ∃ e : I.subscheme ⟶ Limits.pullback j I.subschemeι,
       e ≫ Limits.pullback.fst j I.subschemeι = lam ∧
         e ≫ Limits.pullback.snd j I.subschemeι = 𝟙 I.subscheme :=
     ⟨Limits.pullback.lift lam (𝟙 I.subscheme) hcomm, Limits.pullback.lift_fst _ _ _,
@@ -36,10 +36,10 @@ private theorem comap_eq_ker_of_factorization {U V : Scheme.{u}} (j : U ⟶ V) [
   have : IsIso e := by
     refine ⟨Limits.pullback.snd j I.subschemeι, heSnd, ?_⟩
     refine Limits.pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, hFst2, hSndComp, Category.id_comp]
+    · rw [Category.assoc, heComm, hSndComp, Category.id_comp]
     · rw [Category.assoc, heSnd, Category.comp_id, Category.id_comp]
   rw [hc]
-  exact (ker_eq_of_iso_factorization lam (Limits.pullback.fst j I.subschemeι) e hFst2).symm
+  exact (ker_eq_of_iso_factorization lam (Limits.pullback.fst j I.subschemeι) e heComm).symm
 
 theorem map_eq_ker_subscheme_comp {U V : Scheme.{u}} (j : U ⟶ V) (K : U.IdealSheafData) :
     K.map j = Scheme.Hom.ker (K.subschemeι ≫ j) := by
@@ -125,10 +125,10 @@ private theorem map_restricted_subscheme_ker {A A' A₁ AOnePrime : Scheme.{u}} 
               (j₁ ⁻¹ᵁ V').ι (π ≫ j),
             Scheme.IdealSheafData.comap_comp (Scheme.Hom.ker (D.subschemeι ≫ j)) π j,
             ← map_eq_ker_subscheme_comp j D, comap_map_of_closed_immersion j D]
-  have hCompatEq : ((((D.comap π).comap (j₁ ⁻¹ᵁ V').ι).subschemeι ≫ (j₁ ⁻¹ᵁ V').ι) ≫ j₁)
+  have hCompEq : ((((D.comap π).comap (j₁ ⁻¹ᵁ V').ι).subschemeι ≫ (j₁ ⁻¹ᵁ V').ι) ≫ j₁)
       = ((((D.comap π).comap (j₁ ⁻¹ᵁ V').ι).subschemeι ≫ (j₁ ∣_ V')) ≫ V'.ι) := by
     simp only [Category.assoc, morphismRestrict_ι]
-  rw [← Scheme.Hom.ker_comp, hCompatEq,
+  rw [← Scheme.Hom.ker_comp, hCompEq,
     Scheme.Hom.ker_comp (((D.comap π).comap (j₁ ⁻¹ᵁ V').ι).subschemeι ≫ (j₁ ∣_ V')) V'.ι,
     ker_subscheme_comp_of_comap (j₁ ∣_ V')
       (((Scheme.Hom.ker (D.subschemeι ≫ j)).comap π').comap V'.ι) hRestrictedKer
@@ -148,11 +148,11 @@ theorem ker_strict_transform_subscheme_comp {A A' A₁ AOnePrime : Scheme.{u}} (
         (Scheme.Hom.ker (D.subschemeι ≫ j)) := by
   have : IsClosedImmersion
       (j₁ ∣_ exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j))) := inferInstance
-  have hDBound2 : Scheme.Hom.ker j ≤ Scheme.Hom.ker (D.subschemeι ≫ j) := by
+  have hKerLe : Scheme.Hom.ker j ≤ Scheme.Hom.ker (D.subschemeι ≫ j) := by
     rw [Scheme.Hom.ker_comp, Scheme.IdealSheafData.ker_subschemeι,
       ← Scheme.IdealSheafData.map_bot j]
     exact Scheme.IdealSheafData.map_mono j bot_le
-  have hOpenEq : j₁ ⁻¹ᵁ exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j))
+  have hPreimageEq : j₁ ⁻¹ᵁ exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j))
       = exceptionalComplement π Z := preimage_exceptional_complement j Z π π' j₁ hsq
   have hRestrictedKer : Scheme.Hom.ker (j₁ ∣_ exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j)))
       ≤ ((Scheme.Hom.ker (D.subschemeι ≫ j)).comap π').comap
@@ -163,11 +163,11 @@ theorem ker_strict_transform_subscheme_comp {A A' A₁ AOnePrime : Scheme.{u}} (
         (Scheme.Hom.ker j)]
     exact Scheme.IdealSheafData.comap_mono
       (exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j))).ι
-      (Scheme.IdealSheafData.comap_mono π' hDBound2)
-  have hMapEq23 : Scheme.Hom.ker ((strictTransformIdeal π Z D).subschemeι ≫ j₁)
+      (Scheme.IdealSheafData.comap_mono π' hKerLe)
+  have hKerEq : Scheme.Hom.ker ((strictTransformIdeal π Z D).subschemeι ≫ j₁)
       = (strictTransformIdeal π Z D).map j₁ := by
     rw [Scheme.Hom.ker_comp, Scheme.IdealSheafData.ker_subschemeι]
-  rw [hMapEq23, strict_transform_ideal_eq_ker2 π Z D, ← hOpenEq,
+  rw [hKerEq, strict_transform_ideal_eq_ker2 π Z D, ← hPreimageEq,
     map_restricted_subscheme_ker j D π π' j₁ hsq
       (exceptionalComplement π' (Scheme.Hom.ker (Z.subschemeι ≫ j))) hRestrictedKer]
   exact (strict_transform_ideal_eq_ker2 π' (Scheme.Hom.ker (Z.subschemeι ≫ j))
@@ -179,12 +179,12 @@ theorem map_strict_transform_ideal {A A' A₁ AOnePrime : Scheme.{u}} (j : A ⟶
     (hsq : j₁ ≫ π' = π ≫ j)
     (hKerEq14 : Scheme.Hom.ker j₁ = strictTransformIdeal π' (Z.map j) (Scheme.Hom.ker j)) :
     (strictTransformIdeal π Z D).map j₁ = strictTransformIdeal π' (Z.map j) (D.map j) := by
-  have hDataZ : Z.map j = Scheme.Hom.ker (Z.subschemeι ≫ j) := map_eq_ker_subscheme_comp j Z
+  have hMapKer : Z.map j = Scheme.Hom.ker (Z.subschemeι ≫ j) := map_eq_ker_subscheme_comp j Z
   have hD : D.map j = Scheme.Hom.ker (D.subschemeι ≫ j) := map_eq_ker_subscheme_comp j D
   have hT : (strictTransformIdeal π Z D).map j₁
       = Scheme.Hom.ker ((strictTransformIdeal π Z D).subschemeι ≫ j₁) :=
     map_eq_ker_subscheme_comp j₁ (strictTransformIdeal π Z D)
-  rw [hT, hD, hDataZ]
-  exact ker_strict_transform_subscheme_comp j Z D π π' j₁ hsq (by rw [hKerEq14, hDataZ])
+  rw [hT, hD, hMapKer]
+  exact ker_strict_transform_subscheme_comp j Z D π π' j₁ hsq (by rw [hKerEq14, hMapKer])
 
 end SchemeGeometry

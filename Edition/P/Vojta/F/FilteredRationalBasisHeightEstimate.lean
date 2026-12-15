@@ -70,7 +70,7 @@ private theorem exists_primitive_integer_scaling {ι : Type} [Fintype ι] [Nonem
     exact (mul_eq_zero.mp h2).resolve_left hD
   refine ⟨D / ((Finset.univ.gcd y₀ : ℤ) : ℚ), y, div_ne_zero hD (by exact_mod_cast hg0), ?_, hg⟩
   funext a
-  have hDenNe : ((Finset.univ.gcd y₀ : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hg0
+  have hGcdNe : ((Finset.univ.gcd y₀ : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hg0
   simp only [Pi.smul_apply, smul_eq_mul, Function.comp_apply]
   rw [div_mul_eq_mul_div, hy₀ a, hy a (Finset.mem_univ a)]
   push_cast
@@ -151,7 +151,7 @@ private theorem finsum_log_iSup_eq_log_height (hPL : stages2.ProductFormulaPrope
   obtain ⟨c, y, hc, hPrimitive7, hy⟩ := exists_primitive_integer_scaling hx
   obtain ⟨hfin, hsum, -⟩ := hPL.2.2 c hc
   have hy' : (fun a => (y a : ℚ)) = c • x := by rw [hPrimitive7]; rfl
-  have hPoint4 : ∀ w : Option Nat.Primes,
+  have hLogSup : ∀ w : Option Nat.Primes,
       Real.log (⨆ a, placeNorm w (x a)) = Real.log (⨆ a, placeNorm w (y a : ℚ)) - Real.log (placeNorm w c) := by
     intro w
     have : ⨆ a, placeNorm w (y a : ℚ) = placeNorm w c * ⨆ a, placeNorm w (x a) := by
@@ -161,11 +161,11 @@ private theorem finsum_log_iSup_eq_log_height (hPL : stages2.ProductFormulaPrope
       rfl
     rw [this, Real.log_mul (place_norm_pos hPL w hc).ne' (iSup_place_norm_pos hPL w hx).ne']
     ring
-  have hyNeZero : (fun a => (y a : ℚ)) ≠ 0 := by
+  have hYNe : (fun a => (y a : ℚ)) ≠ 0 := by
     rw [hy']
     exact smul_ne_zero hc hx
-  simp_rw [hPoint4]
-  rw [finsum_sub_distrib (finite_support_log_iSup_place_norm hPL hyNeZero) hfin, hsum, sub_zero,
+  simp_rw [hLogSup]
+  rw [finsum_sub_distrib (finite_support_log_iSup_place_norm hPL hYNe) hfin, hsum, sub_zero,
     primitive_log_sum_eq_log_max hy, ← logHeight_smul_eq_logHeight x hc, hPrimitive7,
     Rat.logHeight_eq_max_abs_of_gcd_eq_one hy]
 
@@ -186,8 +186,8 @@ private theorem extend_filtered_greedy_selection {ν τ : Type} (x : τ → ν �
     rw [Submodule.span_le] at h
     obtain ⟨v, ⟨t, ht, rfl⟩, hWitness⟩ := Set.not_subset.mp h
     exact ⟨n t, t, rfl, ht, hWitness⟩
-  obtain ⟨t₀, hk₀, hjZero, hP₀⟩ := Nat.find_spec hex
-  have hMin2 : ∀ t, n t < j → x t ∉ P → n t₀ ≤ n t := fun t ht hWitness => by
+  obtain ⟨t₀, hk₀, hNt0, hP₀⟩ := Nat.find_spec hex
+  have hMinimal : ∀ t, n t < j → x t ∉ P → n t₀ ≤ n t := fun t ht hWitness => by
     rw [hk₀]
     exact Nat.find_min' hex ⟨t, rfl, ht, hWitness⟩
   have hrange : Set.range (Fin.cons t₀ c : Fin (m + 1) → τ) = insert t₀ (Set.range c) :=
@@ -196,32 +196,32 @@ private theorem extend_filtered_greedy_selection {ν τ : Type} (x : τ → ν �
   · rw [Fin.comp_cons, linearIndependent_finCons]
     exact ⟨hli, by rwa [Set.range_comp]⟩
   rw [hrange]
-  have hPBound3 : P ≤ Submodule.span ℚ (x '' insert t₀ (Set.range c)) :=
+  have hPLeSpan : P ≤ Submodule.span ℚ (x '' insert t₀ (Set.range c)) :=
     Submodule.span_mono (Set.image_mono (Set.subset_insert _ _))
   refine ⟨?_, ?_, ?_⟩
   · rintro t (rfl | ht)
-    · exact hjZero
+    · exact hNt0
     · exact hg.1 t ht
   · rintro t (rfl | ht) t' ht' hWitness
-    · exact hMin2 t' ht' fun h => hWitness (hPBound3 h)
-    · exact hg.2.1 t ht t' ht' fun h => hWitness (hPBound3 h)
+    · exact hMinimal t' ht' fun h => hWitness (hPLeSpan h)
+    · exact hg.2.1 t ht t' ht' fun h => hWitness (hPLeSpan h)
   · intro k hk
     by_cases hKLe : k ≤ n t₀
-    · have hLow4 : Submodule.span ℚ (x '' {t | n t < k}) ≤ P := by
+    · have hSpanLe : Submodule.span ℚ (x '' {t | n t < k}) ≤ P := by
         rw [Submodule.span_le]
         rintro _ ⟨t, ht, rfl⟩
         by_contra hWitness
-        have := hMin2 t (lt_of_lt_of_le ht (hKLe.trans hjZero.le)) hWitness
+        have := hMinimal t (lt_of_lt_of_le ht (hKLe.trans hNt0.le)) hWitness
         exact absurd (lt_of_lt_of_le ht hKLe) (not_lt.mpr this)
-      refine (hg.2.2 k hLow4).trans (Submodule.span_mono (Set.image_mono ?_))
-      rintro t ⟨ht, hStrictAtK⟩
-      exact ⟨Set.mem_insert_of_mem _ ht, hStrictAtK⟩
+      refine (hg.2.2 k hSpanLe).trans (Submodule.span_mono (Set.image_mono ?_))
+      rintro t ⟨ht, htProp⟩
+      exact ⟨Set.mem_insert_of_mem _ ht, htProp⟩
     · refine hk.trans (Submodule.span_mono (Set.image_mono ?_))
       intro t ht
       refine ⟨ht, ?_⟩
       rcases ht with rfl | ht
       · exact lt_of_not_ge hKLe
-      · exact lt_of_le_of_lt (hg.2.1 t ht t₀ hjZero hP₀) (lt_of_not_ge hKLe)
+      · exact lt_of_le_of_lt (hg.2.1 t ht t₀ hNt0 hP₀) (lt_of_not_ge hKLe)
 
 private theorem complete_filtered_greedy_selection {ν τ : Type} [Fintype ν] (x : τ → ν → ℚ) (n : τ → ℕ)
     (j d : ℕ) : ∀ (m : ℕ) (c : Fin m → τ), card ν - m ≤ d → LinearIndependent ℚ (x ∘ c) →
@@ -302,7 +302,7 @@ private theorem minor_eq_of_lower_span_row_changes {ν : Type} {m : ℕ} (X Y : 
     intro i k hki
     rw [transpose_apply, Matrix.add_apply, one_apply_ne (fun h => lt_irrefl _ (h ▸ hki)),
       hN k i hki.le, zero_add]
-  have hDetAux4 : (1 + N).det = 1 := by
+  have hDetOne : (1 + N).det = 1 := by
     rw [← det_transpose, hT.det]
     refine Finset.prod_eq_one fun a _ => ?_
     have : (1 + N)ᵀ.toSquareBlock b a = 1 := by
@@ -317,7 +317,7 @@ private theorem minor_eq_of_lower_span_row_changes {ν : Type} {m : ℕ} (X Y : 
   have hsub : (Matrix.of Y).submatrix id I = (1 + N) * (Matrix.of X).submatrix id I := by
     rw [hY]
     rfl
-  rw [hsub, det_mul, hDetAux4, one_mul]
+  rw [hsub, det_mul, hDetOne, one_mul]
 
 private theorem exists_submatrix_det_ne_zero {ν : Type} [Finite ν] {m : ℕ} (B : Matrix (Fin m) ν ℚ)
     (hB : LinearIndependent ℚ B.row) : ∃ I : Fin m → ν, (B.submatrix id I).det ≠ 0 := by
@@ -340,11 +340,11 @@ private theorem exists_submatrix_det_ne_zero {ν : Type} [Finite ν] {m : ℕ} (
   have htop : Submodule.span ℚ (Set.range Bᵀ.row) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     rw [← Matrix.rank_eq_finrank_span_row, hrank, Module.finrank_fin_fun]
-  obtain ⟨κ, a, -, hSpan, hli⟩ := exists_linearIndependent' ℚ Bᵀ.row
+  obtain ⟨κ, a, -, hRange, hli⟩ := exists_linearIndependent' ℚ Bᵀ.row
   have : Finite κ := hli.finite
   let : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = m := by
-    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hSpan, htop, finrank_top,
+    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hRange, htop, finrank_top,
       Module.finrank_fin_fun]
   let σ := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨a ∘ σ, ?_⟩
@@ -356,7 +356,7 @@ private theorem exists_submatrix_det_ne_zero {ν : Type} [Finite ν] {m : ℕ} (
 private theorem placeNorm_det_le2 (hPL : stages2.ProductFormulaProperties) (w : Option Nat.Primes) {m : ℕ}
     (Z : Matrix (Fin m) (Fin m) ℚ) (c : Fin m → ℝ) (hDataZ : ∀ i l, placeNorm w (Z i l) ≤ c i) :
     placeNorm w Z.det ≤ w.elim (m.factorial : ℝ) (fun _ => 1) * ∏ i, c i := by
-  have hPointwise : ∀ σ : Equiv.Perm (Fin m),
+  have hPermBound : ∀ σ : Equiv.Perm (Fin m),
       stages2.stageFactor w (((Equiv.Perm.sign σ : ℤ) : ℚ) * ∏ i, Z (σ i) i) ≤ ∏ i, c i := by
     intro σ
     have hs : stages2.stageFactor w ((Equiv.Perm.sign σ : ℤ) : ℚ) = 1 := by
@@ -370,13 +370,13 @@ private theorem placeNorm_det_le2 (hPL : stages2.ProductFormulaProperties) (w : 
   rw [place_norm_eq_absolute_value hPL, det_apply']
   rcases w with _ | q
   · refine (AbsoluteValue.sum_le _ _ _).trans ?_
-    calc _ ≤ ∑ _σ : Equiv.Perm (Fin m), ∏ i, c i := Finset.sum_le_sum fun σ _ => hPointwise σ
+    calc _ ≤ ∑ _σ : Equiv.Perm (Fin m), ∏ i, c i := Finset.sum_le_sum fun σ _ => hPermBound σ
       _ = (m.factorial : ℝ) * ∏ i, c i := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
   · refine (IsNonarchimedean.apply_sum_univ_le (hPL.2.1 q)).trans ?_
     change _ ≤ 1 * ∏ i, c i
     rw [one_mul]
-    exact ciSup_le hPointwise
+    exact ciSup_le hPermBound
 
 private theorem log_factorial_le_sq4 {m N : ℕ} (hm : m ≤ N) :
     Real.log m.factorial ≤ (N : ℝ) ^ 2 := by
@@ -415,8 +415,8 @@ theorem assemble_filtered_basis_height : FilteredBasisHeightAssembly := by
     obtain ⟨M, hM⟩ : ∃ M, M = ⨆ l, placeNorm w (ψ l) := ⟨_, rfl⟩
     rw [← hM]
     have hMPos : 0 < M := hM ▸ iSup_place_norm_pos hPL w hψ
-    have hPsiAux15 : ∀ l, placeNorm w (ψ l) ≤ M := fun l => hM ▸ place_norm_le_iSup w ψ l
-    choose y hy1 hy2 using fun i => hyp w M hPsiAux15 (c i) (hg.1 _ ⟨i, rfl⟩)
+    have hPsiLeM : ∀ l, placeNorm w (ψ l) ≤ M := fun l => hM ▸ place_norm_le_iSup w ψ l
+    choose y hy1 hy2 using fun i => hyp w M hPsiLeM (c i) (hg.1 _ ⟨i, rfl⟩)
     have hbound : ∀ I, placeNorm w (D I) ≤ w.elim (m.factorial : ℝ) (fun _ => 1) *
         (M ^ m * (w.elim δ fun _ => 1) ^ S) := by
       intro I
@@ -442,9 +442,9 @@ theorem assemble_filtered_basis_height : FilteredBasisHeightAssembly := by
       ring
     · change Real.log (1 * (M ^ m * 1 ^ S)) = (m : ℝ) * Real.log M + 0
       rw [one_mul, one_pow, mul_one, Real.log_pow, add_zero]
-  have hFinite17 := finite_support_log_iSup_place_norm hPL hD
+  have hDBound := finite_support_log_iSup_place_norm hPL hD
   have hPsiAux10 := finite_support_log_iSup_place_norm hPL hψ
-  have hFinDim4 :
+  have hFiniteSupport :
       (Function.support fun w : Option Nat.Primes => w.elim E fun _ => (0 : ℝ)).Finite := by
     refine (Set.finite_singleton none).subset fun w hw => ?_
     rcases w with _ | q
@@ -454,11 +454,11 @@ theorem assemble_filtered_basis_height : FilteredBasisHeightAssembly := by
       (m : ℝ) * Real.log (⨆ l, placeNorm w (ψ l))).Finite :=
     hPsiAux10.subset (Function.support_mul_subset_right (fun _ => (m : ℝ))
       fun w => Real.log (⨆ l, placeNorm w (ψ l)))
-  have hsum := finsum_le_finsum hFinite17 (hSupport17.union hFinDim4 |>.subset (Function.support_add _ _)) hloc
-  rw [finsum_add_distrib hSupport17 hFinDim4, ← mul_finsum, finsum_log_iSup_eq_log_height hPL hψ,
+  have hsum := finsum_le_finsum hDBound (hSupport17.union hFiniteSupport |>.subset (Function.support_add _ _)) hloc
+  rw [finsum_add_distrib hSupport17 hFiniteSupport, ← mul_finsum, finsum_log_iSup_eq_log_height hPL hψ,
     finsum_eq_single (fun w : Option Nat.Primes => w.elim E fun _ => (0 : ℝ)) none
     fun w hw => ?_] at hsum
-  · have hFactor2 := log_factorial_le_sq4 hCardLe27
+  · have hLogHeight := log_factorial_le_sq4 hCardLe27
     change logHeight D ≤ _
     rw [← finsum_log_iSup_eq_log_height hPL hD]
     have hsum' : ∑ᶠ w : Option Nat.Primes, Real.log (⨆ I, placeNorm w (D I)) ≤

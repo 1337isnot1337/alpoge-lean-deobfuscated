@@ -51,13 +51,13 @@ end ArithBounds.Embedding6
 
 namespace ArithBounds.Embedding6
 
-section KernelLocalData
+section WittSetup
 variable (k : Type) [Field k] (p : ℕ) [Fact p.Prime]
 
 def HasIntegralPadicNormExponents : Prop :=
   ∀ (ι : k →+* PadicAlgCl p) (z : k), z ≠ 0 → ∃ m : ℤ, ‖ι z‖ = (p : ℝ) ^ m
 
-end KernelLocalData
+end WittSetup
 
 end ArithBounds.Embedding6
 

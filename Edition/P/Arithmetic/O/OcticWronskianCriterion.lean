@@ -8,7 +8,7 @@ import P.Arithmetic.O.OcticFourTermFinitenessAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+namespace ArithmeticCore.OcticBounds
 
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth IntermediateField
 
@@ -56,8 +56,8 @@ theorem exists_const_mul_of_cross_deriv_eq (hF : RegularDerivationWithConstantKe
     have e2 := congrArg D e
     rw [deriv_mul2] at e2
     have : x * (y / x * D x + x * D (y / x) - D y) = 0 := by rw [← e2]; ring
-    have e3 : x * (y / x) = y := by field_simp
-    have h5 : x * x * D (y / x) = 0 := by linear_combination this + h - D x * e3
+    have hValFactor : x * (y / x) = y := by field_simp
+    have h5 : x * x * D (y / x) = 0 := by linear_combination this + h - D x * hValFactor
     simpa [hx] using h5
   obtain ⟨r, hr⟩ := hF.ker _ hD
   exact ⟨r, by rw [← hr]; field_simp⟩
@@ -80,8 +80,8 @@ theorem diff_three_term_octic [CharZero K] {α β γ : K} {x y z : F}
   have := char_zero_of_base_char_zero (K := K) (F := F)
   have h1 := congrArg D h
   rw [map_zero, map_add, map_add, diff_const_mul, diff_const_mul, diff_const_mul, diff_pow_eight, diff_pow_eight, diff_pow_eight] at h1
-  have hAuxBound : (8 : F) ≠ 0 := by norm_num
-  apply mul_left_cancel₀ hAuxBound
+  have hEightNeZero : (8 : F) ≠ 0 := by norm_num
+  apply mul_left_cancel₀ hEightNeZero
   linear_combination h1
 
 theorem square_interp_cyclic [CharZero K] {α β γ : K} (hα : α ≠ 0) (hγ : γ ≠ 0) {x y z : F} (hx : x ≠ 0)
@@ -120,20 +120,20 @@ theorem square_interp_bounds_of_z_max {u : Valuation F Γ} (hu : IsGeometricValu
     {γ : K} (hγ : γ ≠ 0) {x y z : F} (hz : z ≠ 0) (hxz : u x ≤ u z) (hyz : u y ≤ u z) :
     u (scaledWronskianQuotient D γ x y z * x ^ 5) ≤ 1 ∧ u (scaledWronskianQuotient D γ x y z * y ^ 5) ≤ 1 ∧
       u (scaledWronskianQuotient D γ x y z * z ^ 5) ≤ 1 := by
-  have huZ : u z ≠ 0 := (Valuation.ne_zero_iff u).2 hz
+  have huzNe : u z ≠ 0 := (Valuation.ne_zero_iff u).2 hz
   obtain ⟨x', rfl⟩ : ∃ x', x = z * x' := ⟨x / z, by field_simp⟩
   obtain ⟨y', rfl⟩ : ∃ y', y = z * y' := ⟨y / z, by field_simp⟩
-  have hx1 : u x' ≤ 1 := le_one_of_mul_le_left2 huZ (by rw [← map_mul]; exact hxz)
-  have hy1 : u y' ≤ 1 := le_one_of_mul_le_left2 huZ (by rw [← map_mul]; exact hyz)
+  have hx1 : u x' ≤ 1 := le_one_of_mul_le_left2 huzNe (by rw [← map_mul]; exact hxz)
+  have hy1 : u y' ≤ 1 := le_one_of_mul_le_left2 huzNe (by rw [← map_mul]; exact hyz)
   have f670928 : scaledWronskianQuotient D γ (z * x') (z * y') z = scaledWronskianQuotient D γ x' y' 1 / z ^ 5 := by
     rw [← square_interp_scale D γ hz, mul_one]
   have hp := scaled_wronskian_quotient_one_le_one D hu hreg hγ hx1 hy1
-  have hRelBound : ∀ a c : F, a / z ^ 5 * (z * c) ^ 5 = a * c ^ 5 := by
+  have hScale : ∀ a c : F, a / z ^ 5 * (z * c) ^ 5 = a * c ^ 5 := by
     intro a c; rw [mul_pow]; field_simp
   refine ⟨?_, ?_, ?_⟩
-  · rw [f670928, hRelBound, map_mul, map_pow]
+  · rw [f670928, hScale, map_mul, map_pow]
     exact mul_le_one' hp (pow_le_one' hx1 _)
-  · rw [f670928, hRelBound, map_mul, map_pow]
+  · rw [f670928, hScale, map_mul, map_pow]
     exact mul_le_one' hp (pow_le_one' hy1 _)
   · rw [f670928, div_mul_cancel₀ _ (pow_ne_zero _ hz)]
     exact hp
@@ -157,25 +157,24 @@ theorem square_interp_bounds_of_octic [CharZero K] {u : Valuation F Γ} (hu : Is
     · have := square_interp_bounds_of_z_max D hu hreg hβ hy (hzx.trans hxy) hxy (x := z) (y := x) (z := y)
       rw [c1, c2]; exact ⟨this.2.1, this.2.2, this.1⟩
 
-theorem cross_deriv_eq_of_ternary_octic [CharZero K] (hF : RegularDerivationWithConstantKernel D) {α β γ :
-    K} (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0)
+theorem cross_deriv_eq_of_ternary_octic [CharZero K] (hF : RegularDerivationWithConstantKernel D) {α β γ : K} (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0)
     {x y z : F} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0)
     (h : algebraMap K F α * x ^ 8 + algebraMap K F β * y ^ 8 + algebraMap K F γ * z ^ 8 = 0) :
     x * D y = y * D x ∧ y * D z = z * D y := by
   have := char_zero_of_base_char_zero (K := K) (F := F)
   have key : scaledWronskianQuotient D γ x y z = 0 := by
     by_contra hNonzero
-    obtain ⟨k1_2, hkBound5⟩ := hF.const (scaledWronskianQuotient D γ x y z * x ^ 5)
+    obtain ⟨constX, hConstX⟩ := hF.const (scaledWronskianQuotient D γ x y z * x ^ 5)
       (fun u hu => (square_interp_bounds_of_octic D hu (hF.reg u hu) hα hβ hγ hx hy hz h).1)
-    obtain ⟨k2, hkBound6⟩ := hF.const (scaledWronskianQuotient D γ x y z * y ^ 5)
+    obtain ⟨constY, hConstY⟩ := hF.const (scaledWronskianQuotient D γ x y z * y ^ 5)
       (fun u hu => (square_interp_bounds_of_octic D hu (hF.reg u hu) hα hβ hγ hx hy hz h).2.1)
-    have e : algebraMap K F k1_2 * y ^ 5 = algebraMap K F k2 * x ^ 5 := by
-      rw [← hkBound5, ← hkBound6]; ring
+    have e : algebraMap K F constX * y ^ 5 = algebraMap K F constY * x ^ 5 := by
+      rw [← hConstX, ← hConstY]; ring
     have e' := congrArg D e
     rw [diff_const_mul, diff_const_mul, diff_pow_five, diff_pow_five] at e'
-    have hk : algebraMap K F k1_2 ≠ 0 := by
-      rw [← hkBound5]; exact mul_ne_zero hNonzero (pow_ne_zero _ hx)
-    have h0 : (5 : F) * algebraMap K F k1_2 * y ^ 4 * (x * D y - y * D x) = 0 := by
+    have hk : algebraMap K F constX ≠ 0 := by
+      rw [← hConstX]; exact mul_ne_zero hNonzero (pow_ne_zero _ hx)
+    have h0 : (5 : F) * algebraMap K F constX * y ^ 4 * (x * D y - y * D x) = 0 := by
       linear_combination x * e' - 5 * D x * e
     have h1 : x * D y - y * D x = 0 := by
       simpa [hk, hy] using h0
@@ -192,10 +191,10 @@ def U (c : Fin 4 → K) (a : Fin 4 → F) (i : Fin 4) : F := algebraMap K F (c i
 theorem all_minors_zero_of_one_zero2 [CharZero K] (hF : RegularDerivationWithConstantKernel D) (c : Fin 4 → K) (a : Fin 4 → F)
     (hc : ∀ i, c i ≠ 0 ∧ a i ≠ 0) (hoff : ∀ i j, i ≠ j → U c a i + U c a j ≠ 0)
     {i j k l : Fin 4} (hij : i ≠ j) (hcov : ∀ p, p = i ∨ p = j ∨ p = k ∨ p = l)
-    (hsum : U c a i + U c a j + U c a k + U c a l = 0) (hLabelBound : derivativeBracket D a i j = 0) :
+    (hsum : U c a i + U c a j + U c a k + U c a l = 0) (hDigitCombo : derivativeBracket D a i j = 0) :
     ∀ p q, derivativeBracket D a p q = 0 := by
-  unfold derivativeBracket at hLabelBound
-  obtain ⟨r, hr⟩ := exists_const_mul_of_cross_deriv_eq D hF (hc i).2 (sub_eq_zero.1 hLabelBound)
+  unfold derivativeBracket at hDigitCombo
+  obtain ⟨r, hr⟩ := exists_const_mul_of_cross_deriv_eq D hF (hc i).2 (sub_eq_zero.1 hDigitCombo)
   have hNonzero : c i + c j * r ^ 8 ≠ 0 := by
     intro h0
     apply hoff i j hij
@@ -211,7 +210,7 @@ theorem all_minors_zero_of_one_zero2 [CharZero K] (hF : RegularDerivationWithCon
   have t1 := cross_deriv_eq_of_ternary_octic D hF hNonzero (hc k).1 (hc l).1 (hc i).2 (hc k).2 (hc l).2 h3
   have t2 := cross_deriv_eq_of_ternary_octic D hF (hc l).1 hNonzero (hc k).1 (hc l).2 (hc i).2 (hc k).2
     (by linear_combination h3)
-  have imported_bound_spec : ∀ p, a i * D (a p) = a p * D (a i) := by
+  have hWronsk : ∀ p, a i * D (a p) = a p * D (a i) := by
     intro p
     rcases hcov p with rfl | rfl | rfl | rfl
     · rfl
@@ -221,30 +220,30 @@ theorem all_minors_zero_of_one_zero2 [CharZero K] (hF : RegularDerivationWithCon
   intro p q
   unfold derivativeBracket
   have h5 : a i * (a p * D (a q) - a q * D (a p)) = 0 := by
-    linear_combination a p * imported_bound_spec q - a q * imported_bound_spec p
+    linear_combination a p * hWronsk q - a q * hWronsk p
   simpa [(hc i).2] using h5
 
 theorem all_minors_zero_of_one_zero [CharZero K] (hF : RegularDerivationWithConstantKernel D) (c : Fin 4 → K) (a : Fin 4 → F)
     (hc : ∀ i, c i ≠ 0 ∧ a i ≠ 0) (hoff : ∀ i j, i ≠ j → U c a i + U c a j ≠ 0)
-    (hsum : ∑ i, U c a i = 0) {i j : Fin 4} (hij : i ≠ j) (hLabelBound : derivativeBracket D a i j = 0) :
+    (hsum : ∑ i, U c a i = 0) {i j : Fin 4} (hij : i ≠ j) (hDigitCombo : derivativeBracket D a i j = 0) :
     ∀ p q, derivativeBracket D a p q = 0 := by
   rw [Fin.sum_univ_four] at hsum
   fin_cases i <;> fin_cases j <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hLabelBound hij ⊢ <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hDigitCombo hij ⊢ <;>
   first
     | exact absurd rfl hij
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 0) (l := 1) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 0) (l := 2) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 0) (l := 3) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 1) (l := 2) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 1) (l := 3) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
     | exact all_minors_zero_of_one_zero2 D hF c a hc hoff (k := 2) (l := 3) (by decide) (by decide)
-        (by linear_combination hsum) hLabelBound
+        (by linear_combination hsum) hDigitCombo
 
 def tripleWronskian2 (x y z : F) : F :=
   x * (D y * D (D z) - D z * D (D y)) - y * (D x * D (D z) - D z * D (D x)) +
@@ -255,8 +254,7 @@ def mulDeriv (t : F) : F := t * D t
 def octicSecondDerivFactor (t : F) : F := 7 * D t ^ 2 + t * D (D t)
 
 def reducedOcticWronskian (x y z : F) : F :=
-  x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D y) - y ^ 2 *
-      (mulDeriv D x * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D x) +
+  x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D y) - y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D x) +
     z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y - mulDeriv D y * octicSecondDerivFactor D x)
 
 theorem diff_pow_seven (x : F) : D (x ^ 7) = 7 * x ^ 6 * D x := by
@@ -270,58 +268,43 @@ theorem diff_weighted_eighth_power_aux (c : K) (x : F) : D (algebraMap K F (8 * 
     algebraMap K F (8 * c) * (x ^ 7 * D (D x) + D x * (7 * x ^ 6 * D x)) := by
   rw [diff_const_mul, deriv_mul2, diff_pow_seven]
 
-theorem weighted_octic_wronskian_factor (hcLe2 constantFamily2 matrixCentralizer : K) (x y z : F) :
-    tripleWronskian2 D (algebraMap K F hcLe2 * x ^ 8) (algebraMap K F constantFamily2 * y ^ 8)
-        (algebraMap K F matrixCentralizer * z ^ 8) =
-      64 * algebraMap K F (hcLe2 * constantFamily2 * matrixCentralizer) * (x * y * z) ^ 6 * reducedOcticWronskian D x y z := by
+theorem weighted_octic_wronskian_factor (coeffA8 coeffB10 coeffC4 : K) (x y z : F) :
+    tripleWronskian2 D (algebraMap K F coeffA8 * x ^ 8) (algebraMap K F coeffB10 * y ^ 8) (algebraMap K F coeffC4 * z ^ 8) =
+      64 * algebraMap K F (coeffA8 * coeffB10 * coeffC4) * (x * y * z) ^ 6 * reducedOcticWronskian D x y z := by
   unfold tripleWronskian2 reducedOcticWronskian mulDeriv octicSecondDerivFactor
-  rw [diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power_aux,
-      diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux]
+  rw [diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux]
   simp only [map_mul, map_ofNat]
   ring
 
-theorem wronskian_signs_of_four_sum_zero (x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n :
-    F) (h : x0 + x1 + scaled_C_zero_add_beta_le_C_zero_aux + cubic_constant_bound_le_n = 0) :
-    tripleWronskian2 D x0 x1 cubic_constant_bound_le_n = -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧
-        tripleWronskian2 D x0 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n =
-        tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧
-      tripleWronskian2 D x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n =
-          -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux := by
-  rw [show cubic_constant_bound_le_n = -(x0 + x1 + scaled_C_zero_add_beta_le_C_zero_aux) by linear_combination h]
+theorem wronskian_signs_of_four_sum_zero (x0 x1 thirdTerm4 fourthTerm2 : F) (h : x0 + x1 + thirdTerm4 + fourthTerm2 = 0) :
+    tripleWronskian2 D x0 x1 fourthTerm2 = -tripleWronskian2 D x0 x1 thirdTerm4 ∧ tripleWronskian2 D x0 thirdTerm4 fourthTerm2 = tripleWronskian2 D x0 x1 thirdTerm4 ∧
+      tripleWronskian2 D x1 thirdTerm4 fourthTerm2 = -tripleWronskian2 D x0 x1 thirdTerm4 := by
+  rw [show fourthTerm2 = -(x0 + x1 + thirdTerm4) by linear_combination h]
   unfold tripleWronskian2
   simp only [map_neg, map_add]
   refine ⟨by ring, by ring, by ring⟩
 
-theorem reduced_wronskian_scale (h x y z : F) : reducedOcticWronskian D (h * x) (h * y) (h * z) =
-    h ^ 6 * reducedOcticWronskian D x y z := by
+theorem reduced_wronskian_scale (h x y z : F) : reducedOcticWronskian D (h * x) (h * y) (h * z) = h ^ 6 * reducedOcticWronskian D x y z := by
   unfold reducedOcticWronskian mulDeriv octicSecondDerivFactor
   simp only [deriv_mul2, map_add]
   ring
 
 theorem reduced_wronskian_expand (x y z : F) : reducedOcticWronskian D x y z =
-    x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z) + -(x ^ 2 * (mulDeriv D z * octicSecondDerivFactor D y)) +
-        -(y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z)) +
-      y ^ 2 * (mulDeriv D z * octicSecondDerivFactor D x) + z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y) +
-          -(z ^ 2 * (mulDeriv D y * octicSecondDerivFactor D x)) := by
+    x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z) + -(x ^ 2 * (mulDeriv D z * octicSecondDerivFactor D y)) + -(y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z)) +
+      y ^ 2 * (mulDeriv D z * octicSecondDerivFactor D x) + z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y) + -(z ^ 2 * (mulDeriv D y * octicSecondDerivFactor D x)) := by
   unfold reducedOcticWronskian; ring
 
-theorem valuation_signed_sum_six_le (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both
-    all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 ≤ M)
-    (h2 : u t2 ≤ M) (h3 : u hEstimate13 ≤ M) (h4 : u zilber_pink_of_orthogonal_to_both ≤ M) (h5 :
-        u all_statements_of_orthogonal_to_both ≤ M) (h6 : u both_finiteness_of_orthogonality ≤ M) :
-    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both +
-        -both_finiteness_of_orthogonality) ≤ M := by
-  rw [← Valuation.map_neg u t2, ← Valuation.map_neg u hEstimate13, ← Valuation.map_neg u both_finiteness_of_orthogonality] at *
-  exact u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le h1 h2) h3) h4) h5) h6
+theorem valuation_signed_sum_six_le (u : Valuation F Γ) {M : Γ} (t1 t2 termC2 termD2 termE termF : F) (h1 : u t1 ≤ M)
+    (h2 : u t2 ≤ M) (h3 : u termC2 ≤ M) (h4 : u termD2 ≤ M) (h5 : u termE ≤ M) (hPowBound44 : u termF ≤ M) :
+    u (t1 + -t2 + -termC2 + termD2 + termE + -termF) ≤ M := by
+  rw [← Valuation.map_neg u t2, ← Valuation.map_neg u termC2, ← Valuation.map_neg u termF] at *
+  exact u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le h1 h2) h3) h4) h5) hPowBound44
 
-theorem valuation_signed_six_sum_lt (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both
-    all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 < M)
-    (h2 : u t2 < M) (h3 : u hEstimate13 < M) (h4 : u zilber_pink_of_orthogonal_to_both < M) (h5 :
-        u all_statements_of_orthogonal_to_both < M) (h6 : u both_finiteness_of_orthogonality < M) :
-    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both +
-        -both_finiteness_of_orthogonality) < M := by
-  rw [← Valuation.map_neg u t2, ← Valuation.map_neg u hEstimate13, ← Valuation.map_neg u both_finiteness_of_orthogonality] at *
-  exact u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt h1 h2) h3) h4) h5) h6
+theorem valuation_signed_six_sum_lt (u : Valuation F Γ) {M : Γ} (t1 t2 termC2 termD2 termE termF : F) (h1 : u t1 < M)
+    (h2 : u t2 < M) (h3 : u termC2 < M) (h4 : u termD2 < M) (h5 : u termE < M) (hPowBound44 : u termF < M) :
+    u (t1 + -t2 + -termC2 + termD2 + termE + -termF) < M := by
+  rw [← Valuation.map_neg u t2, ← Valuation.map_neg u termC2, ← Valuation.map_neg u termF] at *
+  exact u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt h1 h2) h3) h4) h5) hPowBound44
 
 theorem valuation_octic_wronskian_term_le [CharZero K] {u : Valuation F Γ} (hu : IsGeometricValuation K u)
     (hreg : ∀ g, u g ≤ 1 → u (D g) ≤ 1) {p q r : F} (hp : u p ≤ 1) (hr : u r ≤ 1) :
@@ -346,23 +329,23 @@ theorem reduced_wronskian_le_of_term_bounds [CharZero K] {u : Valuation F Γ} (h
     (hreg : ∀ g, u g ≤ 1 → u (D g) ≤ 1) {x y z : F} (hx : u x ≤ 1) (hy : u y ≤ 1)
     (hz : u z ≤ 1) {M : Γ} (h1 : u x * (u y * u (D y)) ≤ M) (h2 : u x * (u z * u (D z)) ≤ M)
     (h3 : u y * (u x * u (D x)) ≤ M) (h4 : u y * (u z * u (D z)) ≤ M)
-    (h5 : u z * (u x * u (D x)) ≤ M) (h6 : u z * (u y * u (D y)) ≤ M) : u (reducedOcticWronskian D x y z) ≤ M := by
+    (h5 : u z * (u x * u (D x)) ≤ M) (hPowBound44 : u z * (u y * u (D y)) ≤ M) : u (reducedOcticWronskian D x y z) ≤ M := by
   rw [reduced_wronskian_expand]
   exact valuation_signed_sum_six_le u _ _ _ _ _ _ ((valuation_octic_wronskian_term_le D hu hreg hx hz).trans h1)
     ((valuation_octic_wronskian_term_le D hu hreg hx hy).trans h2) ((valuation_octic_wronskian_term_le D hu hreg hy hz).trans h3)
     ((valuation_octic_wronskian_term_le D hu hreg hy hx).trans h4) ((valuation_octic_wronskian_term_le D hu hreg hz hy).trans h5)
-    ((valuation_octic_wronskian_term_le D hu hreg hz hx).trans h6)
+    ((valuation_octic_wronskian_term_le D hu hreg hz hx).trans hPowBound44)
 
 theorem reduced_wronskian_lt_of_term_bounds [CharZero K] {u : Valuation F Γ} (hu : IsGeometricValuation K u)
     (hreg : ∀ g, u g ≤ 1 → u (D g) ≤ 1) {x y z : F} (hx : u x ≤ 1) (hy : u y ≤ 1)
     (hz : u z ≤ 1) {M : Γ} (h1 : u x * (u y * u (D y)) < M) (h2 : u x * (u z * u (D z)) < M)
     (h3 : u y * (u x * u (D x)) < M) (h4 : u y * (u z * u (D z)) < M)
-    (h5 : u z * (u x * u (D x)) < M) (h6 : u z * (u y * u (D y)) < M) : u (reducedOcticWronskian D x y z) < M := by
+    (h5 : u z * (u x * u (D x)) < M) (hPowBound44 : u z * (u y * u (D y)) < M) : u (reducedOcticWronskian D x y z) < M := by
   rw [reduced_wronskian_expand]
   exact valuation_signed_six_sum_lt u _ _ _ _ _ _ ((valuation_octic_wronskian_term_le D hu hreg hx hz).trans_lt h1)
     ((valuation_octic_wronskian_term_le D hu hreg hx hy).trans_lt h2) ((valuation_octic_wronskian_term_le D hu hreg hy hz).trans_lt h3)
     ((valuation_octic_wronskian_term_le D hu hreg hy hx).trans_lt h4) ((valuation_octic_wronskian_term_le D hu hreg hz hy).trans_lt h5)
-    ((valuation_octic_wronskian_term_le D hu hreg hz hx).trans_lt h6)
+    ((valuation_octic_wronskian_term_le D hu hreg hz hx).trans_lt hPowBound44)
 
 theorem mul_lt_one_of_lt_of_le4 {a b : Γ} (ha : a < 1) (hb : b ≤ 1) : a * b < 1 :=
   lt_of_le_of_lt (by simpa using mul_le_mul_of_nonneg_left hb (zero_le (a := a))) ha
@@ -375,17 +358,16 @@ theorem wronskian_scale (h x y z : F) : tripleWronskian2 D (h * x) (h * y) (h * 
   simp only [deriv_mul2, map_add]
   ring
 
-theorem linear_dependence_of_wronskian_eq_zero (hF : RegularDerivationWithConstantKernel D) {x y z : F} (hx :
-    x ≠ 0) (hw : tripleWronskian2 D x y z = 0) :
+theorem linear_dependence_of_wronskian_eq_zero (hF : RegularDerivationWithConstantKernel D) {x y z : F} (hx : x ≠ 0) (hw : tripleWronskian2 D x y z = 0) :
     (∃ l : K, y = algebraMap K F l * x) ∨
       ∃ k m : K, z = algebraMap K F k * y + algebraMap K F m * x := by
   set v1 := y / x
   set v2 := z / x
-  have hScale8 : y = x * v1 := by simp only [v1]; field_simp
-  have hSplit5 : z = x * v2 := by simp only [v2]; field_simp
-  have hWeightAux4 : D v1 * D (D v2) - D v2 * D (D v1) = 0 := by
+  have hyEq : y = x * v1 := by simp only [v1]; field_simp
+  have hzEq : z = x * v2 := by simp only [v2]; field_simp
+  have hWronskZero : D v1 * D (D v2) - D v2 * D (D v1) = 0 := by
     have := wronskian_scale D x 1 v1 v2
-    rw [mul_one, ← hScale8, ← hSplit5, hw] at this
+    rw [mul_one, ← hyEq, ← hzEq, hw] at this
     unfold tripleWronskian2 at this
     rw [Derivation.map_one_eq_zero, map_zero] at this
     have h3 : x ^ 3 ≠ 0 := pow_ne_zero _ hx
@@ -393,21 +375,21 @@ theorem linear_dependence_of_wronskian_eq_zero (hF : RegularDerivationWithConsta
     simpa [h3] using this
   by_cases h1 : D v1 = 0
   · obtain ⟨l, hl⟩ := hF.ker _ h1
-    left; exact ⟨l, by rw [hScale8, ← hl]; ring⟩
+    left; exact ⟨l, by rw [hyEq, ← hl]; ring⟩
   · right
     have hr : D (D v2 / D v1) = 0 := by
       have e : D v2 = D v2 / D v1 * D v1 := by field_simp
       have e2 := congrArg D e
       rw [deriv_mul2] at e2
-      have e3 : D v1 * (D v2 / D v1) = D v2 := by field_simp
+      have hValFactor : D v1 * (D v2 / D v1) = D v2 := by field_simp
       have : D v1 * D v1 * D (D v2 / D v1) = 0 := by
-        linear_combination (-(D v1)) * e2 + hWeightAux4 - D (D v1) * e3
+        linear_combination (-(D v1)) * e2 + hWronskZero - D (D v1) * hValFactor
       simpa [h1] using this
     obtain ⟨k, hk⟩ := hF.ker _ hr
     have hs : D (v2 - algebraMap K F k * v1) = 0 := by
       rw [map_sub, diff_const_mul, ← hk, div_mul_cancel₀ _ h1, sub_self]
     obtain ⟨m, hm⟩ := hF.ker _ hs
-    exact ⟨k, m, by rw [hSplit5, hScale8, show v2 = algebraMap K F k * v1 + algebraMap K F m by
+    exact ⟨k, m, by rw [hzEq, hyEq, show v2 = algebraMap K F k * v1 + algebraMap K F m by
       rw [← hm]; ring]; ring⟩
 
 def G (c : Fin 4 → K) (a : Fin 4 → F) : F :=
@@ -430,13 +412,13 @@ theorem exists_chart_valuation_eq [CharZero K] {u : Valuation F Γ} (hu : IsGeom
     ∃ x y z : Fin 4, (x ≠ m ∧ y ≠ m ∧ z ≠ m ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z) ∧
       u (G D c a) = u (reducedOcticWronskian D (a x / a m) (a y / a m) (a z / a m)) := by
   rw [Fin.sum_univ_four] at hsum
-  obtain ⟨hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩ := wronskian_signs_of_four_sum_zero D _ _ _ _ hsum
-  have hVal2 : ∀ x y z : Fin 4, (tripleWronskian2 D (U c a x) (U c a y) (U c a z) =
+  obtain ⟨hSignA, hSignB, hWeights⟩ := wronskian_signs_of_four_sum_zero D _ _ _ _ hsum
+  have hWronskForm : ∀ x y z : Fin 4, (tripleWronskian2 D (U c a x) (U c a y) (U c a z) =
       tripleWronskian2 D (U c a 0) (U c a 1) (U c a 2) ∨ tripleWronskian2 D (U c a x) (U c a y) (U c a z) =
       -tripleWronskian2 D (U c a 0) (U c a 1) (U c a 2)) → a 0 * a 1 * a 2 * a 3 = a x * a y * a z * a m →
       u (G D c a) = u (reducedOcticWronskian D (a x / a m) (a y / a m) (a z / a m)) := by
     intro x y z hw hp
-    have hMulLe15 : u (64 * algebraMap K F (c x * c y * c z)) = 1 := by
+    have hValUnit : u (64 * algebraMap K F (c x * c y * c z)) = 1 := by
       have h1 : u (64 : F) = 1 := by
         have := place_nat_cast_eq_one2 hu (n := 64) (by norm_num); simpa using this
       rw [map_mul, h1, one_mul]
@@ -445,14 +427,14 @@ theorem exists_chart_valuation_eq [CharZero K] {u : Valuation F Γ} (hu : IsGeom
     unfold G
     rw [hp]
     rcases hw with h | h
-    · rw [← h, ht, map_mul, hMulLe15, one_mul]
+    · rw [← h, ht, map_mul, hValUnit, one_mul]
     · rw [show tripleWronskian2 D (U c a 0) (U c a 1) (U c a 2) = -tripleWronskian2 D (U c a x) (U c a y) (U c a z) by
-        rw [h, neg_neg], neg_div, Valuation.map_neg, ht, map_mul, hMulLe15, one_mul]
+        rw [h, neg_neg], neg_div, Valuation.map_neg, ht, map_mul, hValUnit, one_mul]
   obtain rfl | rfl | rfl | rfl : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 := by fin_cases m <;> simp
-  · exact ⟨1, 2, 3, by decide, hVal2 1 2 3 (Or.inr hMul7) (by ring)⟩
-  · exact ⟨0, 2, 3, by decide, hVal2 0 2 3 (Or.inl two_mul_dist_le_of_geodesics) (by ring)⟩
-  · exact ⟨0, 1, 3, by decide, hVal2 0 1 3 (Or.inr hWidthBound) (by ring)⟩
-  · exact ⟨0, 1, 2, by decide, hVal2 0 1 2 (Or.inl rfl) (by ring)⟩
+  · exact ⟨1, 2, 3, by decide, hWronskForm 1 2 3 (Or.inr hWeights) (by ring)⟩
+  · exact ⟨0, 2, 3, by decide, hWronskForm 0 2 3 (Or.inl hSignB) (by ring)⟩
+  · exact ⟨0, 1, 3, by decide, hWronskForm 0 1 3 (Or.inr hSignA) (by ring)⟩
+  · exact ⟨0, 1, 2, by decide, hWronskForm 0 1 2 (Or.inl rfl) (by ring)⟩
 
 theorem two_of_three_mem_pair_of_avoid : ∀ x y z m i j : Fin 4, x ≠ m → y ≠ m → z ≠ m → x ≠ y → x ≠ z → y ≠ z →
     i ≠ j → i ≠ m → j ≠ m → ((x = i ∨ x = j) ∧ (y = i ∨ y = j)) ∨
@@ -483,12 +465,12 @@ theorem valuation_div_lt_one4 {u : Valuation F Γ} {s t : F} (ht : t ≠ 0) (h :
 end wronskian_criterion2
 
 theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
-  intro K F _ _ _ _ D c a hF hca hsum hoff hUnfold
+  intro K F _ _ _ _ D c a hF hca hsum hoff hExtra
   have hUSum : ∑ i, wronskian_criterion2.U c a i = 0 := hsum
   have hOffDiag5 : ∀ i j, i ≠ j → wronskian_criterion2.U c a i + wronskian_criterion2.U c a j ≠ 0 := hoff
-  have hLabelBound : ∀ i j, i ≠ j → derivativeBracket D a i j ≠ 0 := by
+  have hDigitCombo : ∀ i j, i ≠ j → derivativeBracket D a i j ≠ 0 := by
     intro i j hij h0
-    obtain ⟨p, q, hpq⟩ := hUnfold
+    obtain ⟨p, q, hpq⟩ := hExtra
     exact hpq (wronskian_criterion2.all_minors_zero_of_one_zero D hF c a hca hOffDiag5 hUSum hij h0 p q)
   have hmax : ∀ u : Valuation F Γ, ∃ m, ∀ i, u (a i) ≤ u (a m) := by
     intro u
@@ -507,7 +489,7 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
     exact wronskian_criterion2.reduced_wronskian_le_of_term_bounds D hu hr (hb x) (hb y) (hb z) (hp x y) (hp x z) (hp y x) (hp y z)
       (hp z x) (hp z y)
   obtain ⟨κ, hκ⟩ := hF.const _ hPlaceBound11
-  have hGNonneg : wronskian_criterion2.G D c a ≠ 0 := by
+  have hGNe : wronskian_criterion2.G D c a ≠ 0 := by
     intro h0
     have hw : wronskian_criterion2.tripleWronskian2 D (wronskian_criterion2.U c a 0) (wronskian_criterion2.U c a 1)
         (wronskian_criterion2.U c a 2) = 0 := by
@@ -515,24 +497,24 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
       rw [div_eq_zero_iff] at h0
       refine h0.resolve_right (pow_ne_zero _ ?_)
       exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hca 0).2 (hca 1).2) (hca 2).2) (hca 3).2
-    have hU3 : wronskian_criterion2.U c a 0 ≠ 0 :=
+    have hU0Ne : wronskian_criterion2.U c a 0 ≠ 0 :=
       mul_ne_zero ((map_ne_zero _).2 (hca 0).1) (pow_ne_zero _ (hca 0).2)
-    rcases wronskian_criterion2.linear_dependence_of_wronskian_eq_zero D hF hU3 hw with ⟨l, hl⟩ | ⟨k, m, hkm2⟩
-    · exact hLabelBound 0 1 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 1).1 (hca 1).2 hl)
+    rcases wronskian_criterion2.linear_dependence_of_wronskian_eq_zero D hF hU0Ne hw with ⟨l, hl⟩ | ⟨k, m, hRel44⟩
+    · exact hDigitCombo 0 1 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 1).1 (hca 1).2 hl)
     · by_cases hm : m = 0
-      · rw [hm, map_zero, zero_mul, add_zero] at hkm2
-        exact hLabelBound 1 2 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 2).1 (hca 2).2 hkm2)
+      · rw [hm, map_zero, zero_mul, add_zero] at hRel44
+        exact hDigitCombo 1 2 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 2).1 (hca 2).2 hRel44)
       by_cases hk : k = 0
-      · rw [hk, map_zero, zero_mul, zero_add] at hkm2
-        exact hLabelBound 0 2 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 2).1 (hca 2).2 hkm2)
+      · rw [hk, map_zero, zero_mul, zero_add] at hRel44
+        exact hDigitCombo 0 2 (by decide) (wronskian_criterion2.minor_zero_of_proportional_terms D c a (hca 2).1 (hca 2).2 hRel44)
       obtain ⟨t, -⟩ := wronskian_criterion2.cross_deriv_eq_of_ternary_octic D hF (mul_ne_zero hm (hca 0).1)
         (mul_ne_zero hk (hca 1).1) (neg_ne_zero.2 (hca 2).1) (hca 0).2 (hca 1).2 (hca 2).2
-        (by unfold wronskian_criterion2.U at hkm2; simp only [map_mul, map_neg]; linear_combination -hkm2)
-      exact hLabelBound 0 1 (by decide) (by unfold derivativeBracket; rw [t, sub_self])
-  have hKappaPos : κ ≠ 0 := by rintro rfl; rw [map_zero] at hκ; exact hGNonneg hκ
+        (by unfold wronskian_criterion2.U at hRel44; simp only [map_mul, map_neg]; linear_combination -hRel44)
+      exact hDigitCombo 0 1 (by decide) (by unfold derivativeBracket; rw [t, sub_self])
+  have hKappaNe : κ ≠ 0 := by rintro rfl; rw [map_zero] at hκ; exact hGNe hκ
   have hu1 : ∀ u, IsGeometricValuation K u → u (wronskian_criterion2.G D c a) = 1 := fun u hu => by
-    rw [hκ]; exact wronskian_criterion2.place_algebra_map_eq_one hu hKappaPos
-  refine ⟨hLabelBound, ?_, ?_⟩
+    rw [hκ]; exact wronskian_criterion2.place_algebra_map_eq_one hu hKappaNe
+  refine ⟨hDigitCombo, ?_, ?_⟩
   · intro u hu i j hij
     obtain ⟨m, hm⟩ := hmax u
     have hnA : n746359 u a = u (a m) :=
@@ -543,9 +525,9 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
     by_contra hlt
     push Not at hlt
     have hi := max_lt_iff.1 hlt
-    have hMapAux4 : i ≠ m := by rintro rfl; exact lt_irrefl _ hi.1
+    have hiNeM : i ≠ m := by rintro rfl; exact lt_irrefl _ hi.1
     have hjm : j ≠ m := by rintro rfl; exact lt_irrefl _ hi.2
-    obtain ⟨x, y, z, ⟨h1, h2, h3, h4, h5, h6⟩, hWitness⟩ := wronskian_criterion2.exists_chart_valuation_eq D hu c a hca hUSum m
+    obtain ⟨x, y, z, ⟨h1, h2, h3, h4, h5, hPowBound44⟩, hWitness⟩ := wronskian_criterion2.exists_chart_valuation_eq D hu c a hca hUSum m
     have hb : ∀ i, u (a i / a m) ≤ 1 := fun i => wronskian_criterion2.valuation_div_le_one4 (hca m).2 (hm i)
     have hs : ∀ p, (p = i ∨ p = j) → u (a p / a m) < 1 := by
       rintro p (rfl | rfl)
@@ -558,8 +540,8 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
       · exact wronskian_criterion2.mul_lt_one_of_lt_of_le4 (hs p hq) (mul_le_one' (hb q) (hr _ (hb q)))
       · exact wronskian_criterion2.mul_lt_one_of_le_of_lt2 (hb p)
           (wronskian_criterion2.mul_lt_one_of_lt_of_le4 (hs q hq) (hr _ (hb q)))
-    have hStrict3 : u (wronskian_criterion2.reducedOcticWronskian D (a x / a m) (a y / a m) (a z / a m)) < 1 := by
-      rcases wronskian_criterion2.two_of_three_mem_pair_of_avoid x y z m i j h1 h2 h3 h4 h5 h6 hij hMapAux4 hjm with
+    have hWronskLt : u (wronskian_criterion2.reducedOcticWronskian D (a x / a m) (a y / a m) (a z / a m)) < 1 := by
+      rcases wronskian_criterion2.two_of_three_mem_pair_of_avoid x y z m i j h1 h2 h3 h4 h5 hPowBound44 hij hiNeM hjm with
         ⟨hx, hy⟩ | ⟨hx, hz⟩ | ⟨hy, hz⟩
       · exact wronskian_criterion2.reduced_wronskian_lt_of_term_bounds D hu hr (hb x) (hb y) (hb z) (hp _ _ (Or.inl hx))
           (hp _ _ (Or.inl hx)) (hp _ _ (Or.inl hy)) (hp _ _ (Or.inl hy)) (hp _ _ (Or.inr hx))
@@ -570,8 +552,8 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
       · exact wronskian_criterion2.reduced_wronskian_lt_of_term_bounds D hu hr (hb x) (hb y) (hb z) (hp _ _ (Or.inr hy))
           (hp _ _ (Or.inr hz)) (hp _ _ (Or.inl hy)) (hp _ _ (Or.inl hy)) (hp _ _ (Or.inl hz))
           (hp _ _ (Or.inl hz))
-    rw [← hWitness, hu1 u hu] at hStrict3
-    exact lt_irrefl _ hStrict3
+    rw [← hWitness, hu1 u hu] at hWronskLt
+    exact lt_irrefl _ hWronskLt
   · intro u hu
     by_contra hno
     push Not at hno
@@ -582,9 +564,9 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
     have hb : ∀ i, u (a i / a m) ≤ 1 := fun i => wronskian_criterion2.valuation_div_le_one4 (hca m).2 (hm i)
     have hp : ∀ p q, u (a p / a m) * (u (a q / a m) * u (D (a q / a m))) < 1 := fun p q =>
       wronskian_criterion2.mul_lt_one_of_le_of_lt2 (hb p) (wronskian_criterion2.mul_lt_one_of_le_of_lt2 (hb q) (hD _ (hb q)))
-    have hStrict3 := wronskian_criterion2.reduced_wronskian_lt_of_term_bounds D hu hr (hb x) (hb y) (hb z) (hp x y) (hp x z) (hp y x)
+    have hWronskLt := wronskian_criterion2.reduced_wronskian_lt_of_term_bounds D hu hr (hb x) (hb y) (hb z) (hp x y) (hp x z) (hp y x)
       (hp y z) (hp z x) (hp z y)
-    rw [← hWitness, hu1 u hu] at hStrict3
-    exact lt_irrefl _ hStrict3
+    rw [← hWitness, hu1 u hu] at hWronskLt
+    exact lt_irrefl _ hWronskLt
 
-end ArithmeticCore.ExistsOcticWithUniqueSingularRoot
+end ArithmeticCore.OcticBounds

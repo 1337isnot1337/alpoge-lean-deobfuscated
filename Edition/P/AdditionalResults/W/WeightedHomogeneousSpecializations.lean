@@ -36,7 +36,7 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
     (h : ∀ a, ∃ i, ψ (X ⟨a, i⟩) ≠ 0) : ∃ T : (Σ a, Fin (n a)) → k, (∀ a, ∃ i, T ⟨a, i⟩ ≠ 0) ∧
       ∀ (P : MvPolynomial (Σ a, Fin (n a)) k) (d : ℕ →₀ ℕ), P.IsWeightedHomogeneous (fun v => Finsupp.single v.1 1) d →
         ψ P = 0 → eval T P = 0 := by
-  have hMax2 : ∀ a, ∃ j : Fin (n a), ψ (X ⟨a, j⟩) ≠ 0 ∧ ∀ i, ψ (X ⟨a, i⟩) * (ψ (X ⟨a, j⟩))⁻¹ ∈ O := fun a => by
+  have hMaxCoord : ∀ a, ∃ j : Fin (n a), ψ (X ⟨a, j⟩) ≠ 0 ∧ ∀ i, ψ (X ⟨a, i⟩) * (ψ (X ⟨a, j⟩))⁻¹ ∈ O := fun a => by
     obtain ⟨i₀, h₀⟩ := h a
     have : Nonempty (Fin (n a)) := ⟨i₀⟩
     obtain ⟨j, hj⟩ := Finite.exists_max fun i : Fin (n a) => O.valuation (ψ (X ⟨a, i⟩))
@@ -46,7 +46,7 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
       exact (map_eq_zero O.valuation).1 this
     · rw [← div_eq_mul_inv, map_div₀]
       exact div_le_one_of_le₀ (hj i) zero_le
-  choose j hPivotNeZero2 hRatioMem10 using hMax2
+  choose j hPivotNeZero2 hRatioMem10 using hMaxCoord
   let s : (Σ a, Fin (n a)) → O := fun v => ⟨ψ (X v) * (ψ (X ⟨v.1, j v.1⟩))⁻¹, hRatioMem10 v.1 v.2⟩
   refine ⟨ξ ∘ s, fun a => ⟨j a, ?_⟩, fun P d hP z => ?_⟩
   · have : s ⟨a, j a⟩ = 1 := Subtype.ext (mul_inv_cancel₀ (hPivotNeZero2 a))
@@ -54,16 +54,16 @@ theorem stageFactor {k K : Type} [Field k] [Field K] {n : ℕ → ℕ} (ψ : MvP
     exact one_ne_zero
   · have e1 : O.subtype.comp φ = ψ.comp C := RingHom.ext h1
     have e2 : ξ.comp φ = RingHom.id k := RingHom.ext h2
-    have e3 : eval₂ (ψ.comp C) (ψ ∘ X) P = 0 := by rw [← eval₂_comp_left, eval₂_eta, z]
-    have hEstimate12 : O.subtype (eval₂ φ s P) = 0 := by
+    have hEvalZero : eval₂ (ψ.comp C) (ψ ∘ X) P = 0 := by rw [← eval₂_comp_left, eval₂_eta, z]
+    have hSubtypeZero : O.subtype (eval₂ φ s P) = 0 := by
       rw [eval₂_comp_left, e1]
       have := eval_weighted_scaling_eq_prod_mul (fun v : (Σ a, Fin (n a)) => v.1) (ψ.comp C) (ψ ∘ X) (fun a => (ψ (X ⟨a, j a⟩))⁻¹) hP
-      rw [e3, mul_zero] at this
+      rw [hEvalZero, mul_zero] at this
       exact this
-    have hRelBound : eval₂ φ s P = 0 := Subtype.ext hEstimate12
-    have hSix2 := eval₂_comp_left ξ φ s P
-    rw [hRelBound, map_zero, e2] at hSix2
-    exact hSix2.symm
+    have hEvalPhi : eval₂ φ s P = 0 := Subtype.ext hSubtypeZero
+    have hEvalXi := eval₂_comp_left ξ φ s P
+    rw [hEvalPhi, map_zero, e2] at hEvalXi
+    exact hEvalXi.symm
 
 section
 variable {σ k : Type} [Field k] (V : ℕ → ValuationSubring k) (U : Ultrafilter ℕ) (T : ℕ → σ → k)

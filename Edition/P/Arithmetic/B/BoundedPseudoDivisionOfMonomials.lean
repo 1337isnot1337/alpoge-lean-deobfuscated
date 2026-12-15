@@ -85,9 +85,9 @@ private theorem bounded_pseudo_division_self_exponent {g : ℕ} (ν : Polynomial
         (bounded_mono169 (by omega) (bounded_mul42 (hB (n - 1)).2 (hν        k)))
 
 theorem bounded_monomial_pseudo_division : pseudoDivisionBound := by
-  intro τ g e j ν hν hn hjProp
+  intro τ g e j ν hν hn hNuSpec
   have ha : Bounded2 g ν.leadingCoeff := hν.2 _
-  have hPowBound8 := (polynomial_bound_properties2 τ τ g 0 ν.leadingCoeff 0).2.2.2.2.2.2.2.1 ha
+  have hLeadingBound := (polynomial_bound_properties2 τ τ g 0 ν.leadingCoeff 0).2.2.2.2.2.2.2.1 ha
   by_cases hj : j < ν.natDegree
   · refine ⟨0, C ν.leadingCoeff ^ e * X ^ j, by simp, ?_, by simp,
       fun k => ⟨by simpa using bounded_zero _, ?_⟩, fun _ => rfl⟩
@@ -95,19 +95,19 @@ theorem bounded_monomial_pseudo_division : pseudoDivisionBound := by
       exact (natDegree_C_mul_X_pow_le _ _).trans_lt hj
     · rw [← C_pow, coeff_C_mul_X_pow]
       split_ifs
-      exacts [bounded_mono169 (by nlinarith) (hPowBound8 e), bounded_zero _]
+      exacts [bounded_mono169 (by nlinarith) (hLeadingBound e), bounded_zero _]
   obtain ⟨q, r, hqr, hr, hq, hB⟩ := bounded_pseudo_division_self_exponent ν hν.2 hn j
   have hs : (e - j) * g + j * (g + 1) ≤ e * (g + 1) := by
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hjProp
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hNuSpec
     rw [Nat.add_sub_cancel_left]
     nlinarith
   refine ⟨C (ν.leadingCoeff ^ (e - j)) * q, C (ν.leadingCoeff ^ (e - j)) * r, ?_,
     (natDegree_C_mul_le _ _).trans_lt hr, (natDegree_C_mul_le _ _).trans hq, fun k => ?_,
     fun h => absurd h hj⟩
-  · rw [← pow_sub_mul_pow _ hjProp, mul_assoc, hqr, C_pow]
+  · rw [← pow_sub_mul_pow _ hNuSpec, mul_assoc, hqr, C_pow]
     ring
   · simp only [coeff_C_mul]
-    exact ⟨bounded_mono169 hs (bounded_mul42 (hPowBound8 _) (hB k).1),
-      bounded_mono169 hs (bounded_mul42 (hPowBound8 _) (hB k).2)⟩
+    exact ⟨bounded_mono169 hs (bounded_mul42 (hLeadingBound _) (hB k).1),
+      bounded_mono169 hs (bounded_mul42 (hLeadingBound _) (hB k).2)⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

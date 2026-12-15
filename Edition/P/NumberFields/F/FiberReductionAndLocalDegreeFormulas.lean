@@ -105,7 +105,7 @@ theorem fiber_reduction_estimates : FiberReductionEstimates := by
   · refine (TowerExcessBound.weighted_residue_sum_le GenericFiberDegreeEstimates.section_degree_with_defects_bound C.E t).trans ?_
     have hz : ∀ v, C.E.z v = z v := C.component2
     simp only [hz, C.H_eq_map_weight, rr, boxErrorTerm]
-    have tensor2 : (0 : ℝ) ≤ k * R := by positivity
+    have hKRNonneg : (0 : ℝ) ≤ k * R := by positivity
     have L : 0 ≤ Real.log (2 * H * (k * R)) := by
       exact_mod_cast Real.log_natCast_nonneg (2 * H * (k * R))
     have : 90 * (k * R : ℝ) ^ 2 * Real.log (2 * H * (k * R)) ≤

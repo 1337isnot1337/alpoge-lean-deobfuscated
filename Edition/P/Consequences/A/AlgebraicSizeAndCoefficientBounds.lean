@@ -63,18 +63,18 @@ theorem exists_bounded_univariate_relation {K τ : Type} [Field K] [CharZero K] 
     (halg : IsAlgebraic ℚ a) :
     ∃ p : MvPolynomial Unit ℤ, p ≠ 0 ∧ Bounded2 g p ∧ aeval (fun _ => a) p = 0 := by
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := ha
+  obtain ⟨H, hHNeZero, hHSpec, hH⟩ := ha
   set L := algebraicClosure ℚ K
-  have hLimitEq : a ∈ L := mem_algebraicClosure_iff.mpr halg
+  have haMemL : a ∈ L := mem_algebraicClosure_iff.mpr halg
   have hyL : AlgebraicIndependent L y := hy.extendScalars L
   set H' := optionEquivRight ℤ τ H
-  have hQ : map (Polynomial.aeval (⟨a, hLimitEq⟩ : L)).toRingHom H' = 0 := by
+  have hQ : map (Polynomial.aeval (⟨a, haMemL⟩ : L)).toRingHom H' = 0 := by
     refine (injective_iff_map_eq_zero (aeval (R := L) y)).mp hyL _ ?_
     rw [aeval_option_equiv_right_map]
     exact hH
-  obtain ⟨β, hβ⟩ := ne_zero_iff.mp ((map_ne_zero_iff _ (optionEquivRight ℤ τ).injective).mpr hHNonneg)
+  obtain ⟨β, hβ⟩ := ne_zero_iff.mp ((map_ne_zero_iff _ (optionEquivRight ℤ τ).injective).mpr hHNeZero)
   set h := H'.coeff β
-  have hh : Polynomial.aeval (⟨a, hLimitEq⟩ : L) h = 0 := by
+  have hh : Polynomial.aeval (⟨a, haMemL⟩ : L) h = 0 := by
     have := congrArg (fun P => P.coeff β) hQ
     rw [coeff_map] at this
     simpa using this
@@ -86,14 +86,14 @@ theorem exists_bounded_univariate_relation {K τ : Type} [Field K] [CharZero K] 
     exact MvPolynomial.mem_support_iff.mp hd
   refine ⟨p, (map_ne_zero_iff _ (uniqueAlgEquiv ℤ Unit).symm.injective).mpr hβ, ⟨?_, ?_⟩, ?_⟩
   · refine Finset.sup_le fun d hd => ?_
-    refine le_trans ?_ ((le_totalDegree (hsupp d hd)).trans hErrorBound.1)
-    have hdeg := Finsupp.le_degree none (β.optionElim (d ()))
-    rw [Finsupp.optionElim_apply_none] at hdeg
-    refine le_trans (le_of_eq ?_) hdeg
+    refine le_trans ?_ ((le_totalDegree (hsupp d hd)).trans hHSpec.1)
+    have hLeDegree := Finsupp.le_degree none (β.optionElim (d ()))
+    rw [Finsupp.optionElim_apply_none] at hLeDegree
+    refine le_trans (le_of_eq ?_) hLeDegree
     simp [Finsupp.sum_fintype]
   · have hinj : Set.InjOn (fun d : Unit →₀ ℕ => β.optionElim (d ())) p.support :=
-      fun d _ d' _ hDegreeLe => by
-        have hnone := congrArg (fun f => f none) hDegreeLe
+      fun d _ d' _ hImgEq => by
+        have hnone := congrArg (fun f => f none) hImgEq
         simp only [Finsupp.optionElim_apply_none] at hnone
         ext
         exact hnone
@@ -104,7 +104,7 @@ theorem exists_bounded_univariate_relation {K τ : Type} [Field K] [CharZero K] 
           (Finset.sum_image (f := fun x => (H.coeff x).natAbs) hinj).symm
       _ ≤ ∑ x ∈ H.support, (H.coeff x).natAbs :=
           Finset.sum_le_sum_of_subset (Finset.image_subset_iff.mpr hsupp)
-      _ ≤ 2 ^ g := hErrorBound.2
+      _ ≤ 2 ^ g := hHSpec.2
   · have key : (Polynomial.aeval a).comp (uniqueAlgEquiv ℤ Unit).toAlgHom =
         aeval fun _ : Unit => a :=
       MvPolynomial.algHom_ext fun _ => by simp
@@ -113,7 +113,7 @@ theorem exists_bounded_univariate_relation {K τ : Type} [Field K] [CharZero K] 
     rw [show ((uniqueAlgEquiv ℤ Unit : MvPolynomial Unit ℤ →ₐ[ℤ] Polynomial ℤ))
         ((uniqueAlgEquiv ℤ Unit).symm h) = h
       from (uniqueAlgEquiv ℤ Unit).apply_symm_apply h]
-    have := Polynomial.aeval_algebraMap_apply K (⟨a, hLimitEq⟩ : L) h
+    have := Polynomial.aeval_algebraMap_apply K (⟨a, haMemL⟩ : L) h
     rw [hh, map_zero] at this
     exact this
 
@@ -130,12 +130,12 @@ theorem alg_of_size_of_eq_zero_or_one {τ K : Type} [Field K] (y : τ → K) {x 
     norm_num
   · rcases hx with rfl | rfl <;> simp
 
-theorem alg_of_size_div2 {G : ℕ → ℕ} (hGrowthAux3 : Size2.BoxEstimates G) (E : IndependentParameterField) {g : ℕ} (hg : 1 ≤ g) {u v : E.K}
-    (hu : AlgOfSize2 g E.y u) (hWitness : AlgOfSize2 g E.y v) (hNz2 : v ≠ 0) :
+theorem alg_of_size_div2 {G : ℕ → ℕ} (hBoxEst : Size2.BoxEstimates G) (E : IndependentParameterField) {g : ℕ} (hg : 1 ≤ g) {u v : E.K}
+    (hu : AlgOfSize2 g E.y u) (hWitness : AlgOfSize2 g E.y v) (hvNe14 : v ≠ 0) :
     AlgOfSize2 (G g) E.y (u / v) := by
-  refine (hGrowthAux3.2.1 E g (Fin 2)).1 ![u, v] _ (fun j => by fin_cases j <;> assumption)
-    ⟨X 0, X 1, Bounded2.mono hg (bounded_X _), Bounded2.mono hg (bounded_X _), by simpa using hNz2, ?_⟩
-  simp [mul_div_cancel₀ _ hNz2]
+  refine (hBoxEst.2.1 E g (Fin 2)).1 ![u, v] _ (fun j => by fin_cases j <;> assumption)
+    ⟨X 0, X 1, Bounded2.mono hg (bounded_X _), Bounded2.mono hg (bounded_X _), by simpa using hvNe14, ?_⟩
+  simp [mul_div_cancel₀ _ hvNe14]
 
 theorem graded_family_mono {E : IndependentParameterField} {g g' : ℕ} {κ : Type} [Fintype κ] {w : κ → E.K} (hg : g ≤ g')
     (h : E.StructuralData g w) : E.StructuralData g' w :=
@@ -158,10 +158,10 @@ theorem log_bound_of_power_identity {X Y σ ζ ρ' Q : ℝ} {e N : ℕ} (hX : 0 
       field_simp
     rw [heq]
     gcongr
-  have hlog := Real.log_le_log (by positivity) key
+  have hLogLe := Real.log_le_log (by positivity) key
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-    Real.log_mul (by positivity) (by positivity)] at hlog
-  simp only [Real.log_pow] at hlog
+    Real.log_mul (by positivity) (by positivity)] at hLogLe
+  simp only [Real.log_pow] at hLogLe
   linarith
 
 end ArithmeticResults.GeneratedCotangent2.Vojta.AlgebraicSize

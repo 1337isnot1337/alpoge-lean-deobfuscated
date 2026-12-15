@@ -160,22 +160,22 @@ theorem interpolated_degree_le_instance_size {q s l m κ d r : ℕ} (hd : 1 ≤ 
     d * (initialNumeratorDegree q s l m + κ) + (d - 1) * ∑ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) ≤
       annihilatingPolynomialDegreeBound d q r s l m κ := by
   set P := (8 * d) ^ d * successorOrderBase q s l m κ with hPEq
-  have hPowBound8 : 1 ≤ (8 * d) ^ d := Nat.one_le_pow _ _ (by omega)
+  have hPowPos : 1 ≤ (8 * d) ^ d := Nat.one_le_pow _ _ (by omega)
   have hK : initialNumeratorDegree q s l m + κ ≤ P := by
     have : initialNumeratorDegree q s l m + κ ≤ successorOrderBase q s l m κ := by unfold successorOrderBase; omega
-    exact this.trans (Nat.le_mul_of_pos_left _ hPowBound8)
-  have hPointwise : ∀ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) ≤ P := fun i hi => by
+    exact this.trans (Nat.le_mul_of_pos_left _ hPowPos)
+  have hStageLe : ∀ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) ≤ P := fun i hi => by
     have hi' : i + 1 ≤ d := by have := Finset.mem_range.1 hi; omega
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) hi')
   have hS : ∑ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) ≤ d * P := by
-    refine (Finset.sum_le_card_nsmul _ _ _ hPointwise).trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ _ hStageLe).trans ?_
     rw [Finset.card_range, smul_eq_mul]
     exact Nat.mul_le_mul_right _ hj
   have hlast : stageVanishingOrder d q s l m κ (d + 1) = 8 * d * P := by
     simp only [stageVanishingOrder, hPEq, pow_succ]
     ring
   have hqr : 1 ≤ q * r ^ 4 := Nat.mul_le_mul hq (Nat.one_le_pow _ _ (by omega))
-  have hPowLe : 100 * d * q * r ^ 4 * stageVanishingOrder d q s l m κ (d + 1) ≤ annihilatingPolynomialDegreeBound d q r s l m κ := by
+  have hStageBound : 100 * d * q * r ^ 4 * stageVanishingOrder d q s l m κ (d + 1) ≤ annihilatingPolynomialDegreeBound d q r s l m κ := by
     unfold annihilatingPolynomialDegreeBound
     exact Nat.mul_le_mul_left _ (Nat.le_add_left _ _)
   have hsub : (d - 1) * ∑ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) ≤ d * (d * P) :=
@@ -183,27 +183,27 @@ theorem interpolated_degree_le_instance_size {q s l m κ d r : ℕ} (hd : 1 ≤ 
   have hdP : d * P + d * (d * P) ≤ 100 * d * q * r ^ 4 * (8 * d * P) := by
     have e1 : d * P ≤ d * (8 * d * P) := Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
     have e2 : d * (d * P) ≤ d * (8 * d * P) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by omega))
-    have e3 : 2 * (d * (8 * d * P)) ≤ 100 * (q * r ^ 4) * (d * (8 * d * P)) :=
+    have hMulLe : 2 * (d * (8 * d * P)) ≤ 100 * (q * r ^ 4) * (d * (8 * d * P)) :=
       Nat.mul_le_mul_right _ (by omega)
     calc d * P + d * (d * P) ≤ 2 * (d * (8 * d * P)) := by omega
-      _ ≤ 100 * (q * r ^ 4) * (d * (8 * d * P)) := e3
+      _ ≤ 100 * (q * r ^ 4) * (d * (8 * d * P)) := hMulLe
       _ = 100 * d * q * r ^ 4 * (8 * d * P) := by ring
-  rw [hlast] at hPowLe
+  rw [hlast] at hStageBound
   calc d * (initialNumeratorDegree q s l m + κ) + (d - 1) * ∑ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1)
       ≤ d * P + d * (d * P) := Nat.add_le_add (Nat.mul_le_mul_left _ hK) hsub
-    _ ≤ _ := hdP.trans hPowLe
+    _ ≤ _ := hdP.trans hStageBound
 
 end InterpolatedProductWeightBound
 
 open InterpolatedProductWeightBound in
 theorem interpolated_product_weight_bound : InterpolatedProductWeightBound := by
-  intro q s l m κ d r hd hq hr p _ K _ h δ hh τ hτ j hj1 hjBound2
+  intro q s l m κ d r hd hq hr p _ K _ h δ hh τ hτ j hj1 hDetNe
   obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
   refine ⟨?_, ?_⟩
   · have H := frobenius_interpolated_weight_bound (p := p) (K := K) (r := r) (m := m) (1 : Constraint r × Fin d → ℝ) zero_le_one
-      (initialNumeratorDegree q s l m) κ (stageVanishingOrder d q s l m κ) h δ hh (fun _ => le_rfl) (fun _ => le_rfl) hjBound2
+      (initialNumeratorDegree q s l m) κ (stageVanishingOrder d q s l m κ) h δ hh (fun _ => le_rfl) (fun _ => le_rfl) hDetNe
     refine mem_weight_at_most_of_le20 ?_ H
-    have hN := interpolated_degree_le_instance_size (s := s) (l := l) (m := m) (κ := κ) hd hq hr (j := j) hjBound2
+    have hN := interpolated_degree_le_instance_size (s := s) (l := l) (m := m) (κ := κ) hd hq hr (j := j) hDetNe
     have hR : ((d * (initialNumeratorDegree q s l m + κ) + (d - 1) * ∑ i ∈ Finset.range (j + 1), stageVanishingOrder d q s l m κ (i + 1) : ℕ) :
         ℝ) ≤ (annihilatingPolynomialDegreeBound d q r s l m κ : ℝ) := by exact_mod_cast hN
     push_cast [Nat.cast_sub hd] at hR
@@ -211,7 +211,7 @@ theorem interpolated_product_weight_bound : InterpolatedProductWeightBound := by
   · have hM : 0 ≤ binaryWeightBound q r τ := (hτ _).trans (le_max_left _ _)
     have H := frobenius_interpolated_weight_bound (p := p) (K := K) (d := d) (r := r) (m := m) (fun x => τ x.1) hM
       (initialNumeratorDegree q s l m) κ (stageVanishingOrder d q s l m κ) h δ hh (fun _ => le_max_left _ _)
-      (fun _ => (le_max_left _ _).trans (le_max_right _ _)) hjBound2
+      (fun _ => (le_max_left _ _).trans (le_max_right _ _)) hDetNe
     refine mem_weight_at_most_of_le20 (le_of_eq ?_) H
     simp only [stageThreshold]
 

@@ -57,18 +57,18 @@ private lemma exists_derivWeierstrassP_ne_zero (L : PeriodPair) :
 
 private lemma deriv_derivWeierstrassP2 (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     deriv L.derivWeierstrassP z = 6 * L.weierstrassP z ^ 2 - L.g₂ / 2 := by
-  obtain ⟨z₀, hz₀, hNonzero⟩ := exists_derivWeierstrassP_ne_zero L
+  obtain ⟨z₀, hz₀, hz0Spec⟩ := exists_derivWeierstrassP_ne_zero L
   have han : AnalyticOnNhd ℂ
       (fun w ↦ deriv L.derivWeierstrassP w - (6 * L.weierstrassP w ^ 2 - L.g₂ / 2))
       (L.lattice : Set ℂ)ᶜ :=
     L.analyticOnNhd_derivWeierstrassP.deriv.sub
       ((analyticOnNhd_const.mul (L.analyticOnNhd_weierstrassP.pow 2)).sub analyticOnNhd_const)
-  have hZeroTerm := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+  have hEqOnZero := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
     (isPreconnected_lattice_compl L) hz₀ (by
       filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz₀,
-        (L.analyticOnNhd_derivWeierstrassP z₀ hz₀).continuousAt.eventually_ne hNonzero] with w hw hw'
+        (L.analyticOnNhd_derivWeierstrassP z₀ hz₀).continuousAt.eventually_ne hz0Spec] with w hw hw'
       exact (mul_eq_zero.mp (wp_deriv_mul_second_deriv_error_zero L hw)).resolve_left hw') hz
-  exact sub_eq_zero.mp hZeroTerm
+  exact sub_eq_zero.mp hEqOnZero
 
 theorem hasDerivAt_derivWeierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt L.derivWeierstrassP (6 * L.weierstrassP z ^ 2 - L.g₂ / 2) z :=

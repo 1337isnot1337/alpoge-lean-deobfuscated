@@ -19,31 +19,31 @@ private lemma scaled_height_terms_le {m R d x z t : ℝ} (hm : 1 ≤ m) (hR : 0 
   rw [one_div_mul_eq_div, div_le_iff₀ hpos]
   have h5 : 5 * m * z ≤ 5 * m * (m * (R + 1) * (x + 2 * d)) :=
     mul_le_mul_of_nonneg_left hz (by positivity)
-  have h6 : 5 * m ^ 2 ≤ (m + 1) ^ 3 := by nlinarith [sq_nonneg (m - 1)]
+  have hFiveSqLe : 5 * m ^ 2 ≤ (m + 1) ^ 3 := by nlinarith [sq_nonneg (m - 1)]
   have h7 : 0 ≤ (x + 2 * d) * (R + 1) * ((m + 1) ^ 3 - 5 * m ^ 2) :=
     mul_nonneg (mul_nonneg hx (by linarith)) (by linarith)
-  have hAuxBound : 2 * (m + 1) + m ^ 2 ≤ 8 * (m + 1) ^ 3 * (R + 1) := by
+  have hBoundM : 2 * (m + 1) + m ^ 2 ≤ 8 * (m + 1) ^ 3 * (R + 1) := by
     have : 2 * (m + 1) + m ^ 2 ≤ 8 * (m + 1) ^ 3 := by nlinarith
     nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 8 * (m + 1) ^ 3) hR]
-  have hGrowth := mul_le_mul_of_nonneg_right hAuxBound hd
-  have hAux2 : 0 ≤ (x + 2 * d) / 8 := by positivity
+  have hMulLe := mul_le_mul_of_nonneg_right hBoundM hd
+  have hNonneg : 0 ≤ (x + 2 * d) / 8 := by positivity
   nlinarith
 
 private lemma height_error_coefficient_le {m R C d D : ℝ} (hm : 1 ≤ m) (hR : 0 ≤ R) (hC : 0 ≤ C)
     (hd : 0 ≤ d) (hD : 1 ≤ D) :
     m * (R + 1) * (2 * C * D + 10 * (m + 1) ^ 3 * d) ≤
       4 * (m + 1) ^ 3 * (R + 1) * (C + (R + m + 2) ^ 2 * (d + 1)) * D := by
-  have hCubeLe : 2 * m ≤ 4 * (m + 1) ^ 3 := by nlinarith [sq_nonneg (m + 1)]
+  have hCubeBound19 : 2 * m ≤ 4 * (m + 1) ^ 3 := by nlinarith [sq_nonneg (m + 1)]
   have hsq : 10 * m ≤ 4 * (R + m + 2) ^ 2 := by nlinarith
-  have hProductNonneg9 : 0 ≤ (R + 1) * C * D := by positivity
+  have hProdNonneg : 0 ≤ (R + 1) * C * D := by positivity
   have e1 : 2 * m * ((R + 1) * C * D) ≤ 4 * (m + 1) ^ 3 * ((R + 1) * C * D) :=
-    mul_le_mul_of_nonneg_right hCubeLe hProductNonneg9
-  have hMBound2 : 0 ≤ (m + 1) ^ 3 * (R + 1) := by positivity
-  have hDLeMul : d ≤ (d + 1) * D := by nlinarith
+    mul_le_mul_of_nonneg_right hCubeBound19 hProdNonneg
+  have hCubeNonneg : 0 ≤ (m + 1) ^ 3 * (R + 1) := by positivity
+  have hdLe : d ≤ (d + 1) * D := by nlinarith
   have e2 : 10 * m * d ≤ 4 * (R + m + 2) ^ 2 * ((d + 1) * D) := by
-    have := mul_le_mul hsq hDLeMul hd (by positivity)
+    have := mul_le_mul hsq hdLe hd (by positivity)
     linarith
-  have e3 := mul_le_mul_of_nonneg_left e2 hMBound2
+  have hScaledLe := mul_le_mul_of_nonneg_left e2 hCubeNonneg
   nlinarith
 
 theorem height_le_of_coupled_bounds2 {m R C d : ℕ} (hm : 1 ≤ m) {hf Z₁ hθ hz D B : ℝ} (hD : 1 ≤ D) (hhf : 0 ≤ hf)
@@ -61,8 +61,8 @@ theorem height_le_of_coupled_bounds2 {m R C d : ℕ} (hm : 1 ≤ m) {hf Z₁ hθ
     push_cast; ring
   rw [hcast] at h4
   have hx : 0 ≤ hf + 2 * d := by positivity
-  have hRatioBound := scaled_height_terms_le hm₁ hR hd hx h2 h3
-  have hThetaBound11 :
+  have hBound := scaled_height_terms_le hm₁ hR hd hx h2 h3
+  have hThetaLe :
       2 * ((m : ℝ) + 1) ^ 2 * (d + hθ) ≤ 2 * ((m : ℝ) + 1) ^ 2 * (d + 2 * (m + 1) * d) := by
     gcongr
   have hf_le : hf + 2 * d ≤ 2 * C * D + 10 * ((m : ℝ) + 1) ^ 3 * d + 2 * B := by
@@ -75,19 +75,19 @@ theorem height_le_of_coupled_bounds2 {m R C d : ℕ} (hm : 1 ≤ m) {hf Z₁ hθ
       have : (4 : ℝ) ≤ ((m : ℝ) + 1) ^ 3 := by nlinarith
       exact mul_le_mul_of_nonneg_right this hd
     have hP : 0 ≤ ((m : ℝ) + 1) ^ 3 * d := by positivity
-    linear_combination (8 / 7 : ℝ) * h4 + (8 / 7 : ℝ) * hRatioBound + (8 / 7 : ℝ) * hThetaBound11 + (8 / 7 : ℝ) * e1 +
+    linear_combination (8 / 7 : ℝ) * h4 + (8 / 7 : ℝ) * hBound + (8 / 7 : ℝ) * hThetaLe + (8 / 7 : ℝ) * e1 +
       (6 / 7 : ℝ) * e2 + (6 / 7 : ℝ) * hCD + (6 / 7 : ℝ) * hB + (24 / 7 : ℝ) * hP
-  have height_le_total : hz ≤ m * (R + 1) * (2 * C * D + 10 * ((m : ℝ) + 1) ^ 3 * d) +
+  have hzBound : hz ≤ m * (R + 1) * (2 * C * D + 10 * ((m : ℝ) + 1) ^ 3 * d) +
       2 * m * (R + 1) * B := by
     have : (m : ℝ) * (R + 1) * (hf + 2 * d) ≤
         m * (R + 1) * (2 * C * D + 10 * ((m : ℝ) + 1) ^ 3 * d + 2 * B) :=
       mul_le_mul_of_nonneg_left hf_le (by positivity)
     linarith
-  have hMainBound := height_error_coefficient_le hm₁ hR hC hd hD
-  have hCubeLe : 2 * (m : ℝ) ≤ 4 * ((m : ℝ) + 1) ^ 3 := by nlinarith [sq_nonneg ((m : ℝ) + 1)]
-  have hRRestrict : 0 ≤ ((R : ℝ) + 1) * B := by positivity
-  have hBUpper := mul_le_mul_of_nonneg_right hCubeLe hRRestrict
+  have hAux := height_error_coefficient_le hm₁ hR hC hd hD
+  have hCubeBound19 : 2 * (m : ℝ) ≤ 4 * ((m : ℝ) + 1) ^ 3 := by nlinarith [sq_nonneg ((m : ℝ) + 1)]
+  have hRBNonneg : 0 ≤ ((R : ℝ) + 1) * B := by positivity
+  have hMulLe2 := mul_le_mul_of_nonneg_right hCubeBound19 hRBNonneg
   push_cast
-  linear_combination height_le_total + hMainBound + hBUpper
+  linear_combination hzBound + hAux + hMulLe2
 
 end ArithmeticResults.LogCotangent2.LocalHeightEstimates

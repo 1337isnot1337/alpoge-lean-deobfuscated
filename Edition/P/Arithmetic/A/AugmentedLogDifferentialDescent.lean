@@ -131,28 +131,28 @@ theorem is_algebraic_aeval {E : IntermediateField k L} {x : L} (hx : IsAlgebraic
 theorem log_pair_mem_of_algebraic_unit [CharZero k] [IsAlgClosed L] (alg : AlgebraicLogDifferentialMemSpan) {O : ValuationSubring L} {l : L → ℚ}
     {E : IntermediateField k L} (hk : ∀ a : k, algebraMap k L a ∈ O) (hl : IsValuationCharacter O l) {ε : L}
     (hε : O.valuation ε = 1) (hEpsAux6 : IsAlgebraic E ε) : (logDifferential2 k ε, (0 : L)) ∈ augmentedLogLattice k O l E := by
-  obtain ⟨Q, hMemO11, hQ2, hQAux⟩ := exists_residue_relation_unit_deriv2 hk hε (exists_residue_relation_of_alg_unit hε hEpsAux6)
-  have hEpsMem3 : ε ∈ O := (O.valuation_le_one_iff _).1 hε.le
+  obtain ⟨Q, hQMonic, hQDeg, hQEval⟩ := exists_residue_relation_unit_deriv2 hk hε (exists_residue_relation_of_alg_unit hε hEpsAux6)
+  have hEpsMem : ε ∈ O := (O.valuation_le_one_iff _).1 hε.le
   have hε0 : ε ≠ 0 := by rintro rfl; simp at hε
   have hDiffMem5 : (KaehlerDifferential.D k L (aeval ε Q), (0 : L)) ∈ augmentedLogLattice k O l E := by
     by_cases hμ0 : aeval ε Q = 0
     · rw [hμ0, map_zero]; exact zero_pair_mem_augmented_lattice
-    have hM4 : logDifferential2 k (aeval ε Q) ∈ logDifferentialSpan2 k O E := alg k L O E _ hk (is_algebraic_aeval hEpsAux6 Q)
-    have := small_smul_log_lattice_mem_augmented (l := l) hk hQ2 hM4
+    have hLogDerivMem : logDifferential2 k (aeval ε Q) ∈ logDifferentialSpan2 k O E := alg k L O E _ hk (is_algebraic_aeval hEpsAux6 Q)
+    have := small_smul_log_lattice_mem_augmented (l := l) hk hQDeg hLogDerivMem
     convert this using 2
     simp [logDifferential2, smul_smul, mul_inv_cancel₀ hμ0]
   have hsum : (∑ i ∈ Finset.range (Q.natDegree + 1),
       ε ^ i • (KaehlerDifferential.D k L (Q.coeff i : L), (0 : L))) ∈ augmentedLogLattice k O l E :=
-    Submodule.sum_mem _ fun i _ => smul_mem_log_pair_span (pow_mem hEpsMem3 i) (d_pair_mem_of_integral hk hl (Q.coeff i).2 (hMemO11 i))
-  have hMainBound : (aeval ε (derivative Q) • KaehlerDifferential.D k L ε, (0 : L)) ∈ augmentedLogLattice k O l E := by
+    Submodule.sum_mem _ fun i _ => smul_mem_log_pair_span (pow_mem hEpsMem i) (d_pair_mem_of_integral hk hl (Q.coeff i).2 (hQMonic i))
+  have hPairMem : (aeval ε (derivative Q) • KaehlerDifferential.D k L ε, (0 : L)) ∈ augmentedLogLattice k O l E := by
     have := Submodule.sub_mem _ hDiffMem5 hsum
     convert this using 1
     rw [d_aeval_eq_derivative_add_coeffs]
     ext <;> simp [Prod.fst_sum, Prod.snd_sum]
-  have hu0 : aeval ε (derivative Q) ≠ 0 := by intro h; rw [h, map_zero] at hQAux; exact zero_ne_one hQAux
+  have hu0 : aeval ε (derivative Q) ≠ 0 := by intro h; rw [h, map_zero] at hQEval; exact zero_ne_one hQEval
   have hunit : (aeval ε (derivative Q) * ε)⁻¹ ∈ O := by
-    rw [← O.valuation_le_one_iff, map_inv₀, map_mul, hQAux, hε]; simp
-  have := smul_mem_log_pair_span hunit hMainBound
+    rw [← O.valuation_le_one_iff, map_inv₀, map_mul, hQEval, hε]; simp
+  have := smul_mem_log_pair_span hunit hPairMem
   convert this using 1
   ext
   · simp only [logDifferential2, Prod.smul_fst, smul_smul]
@@ -166,35 +166,35 @@ namespace ArithmeticCore.ImportedLogarithmicSpecialAck
 
 open AugmentedLogDescent in
 theorem augmented_descent_of_log_descent : AugmentedLogDescentStep := by
-  intro alg k L _ _ _ _ _ O l E y hk hl hy hP3
+  intro alg k L _ _ _ _ _ O l E y hk hl hy hTrans
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
-  obtain ⟨e, he, a, hAMem2, ha0, hWitness⟩ := exists_pow_valuation_eq_of_algebraic (O := O) hy hP3
-  have hyEq2 : y ^ e ≠ 0 := pow_ne_zero _ hy
+  obtain ⟨e, he, a, haMem, ha0, hWitness⟩ := exists_pow_valuation_eq_of_algebraic (O := O) hy hTrans
+  have hPowNe : y ^ e ≠ 0 := pow_ne_zero _ hy
   set ε := y ^ e / a with hEpsEq3
-  have hε0 : ε ≠ 0 := div_ne_zero hyEq2 ha0
+  have hε0 : ε ≠ 0 := div_ne_zero hPowNe ha0
   have hε : O.valuation ε = 1 := by
     rw [hEpsEq3, map_div₀, hWitness, div_self]
     exact (Valuation.ne_zero_iff _).2 ha0
-  have hAlg4 : IsAlgebraic E a := isAlgebraic_algebraMap (⟨a, hAMem2⟩ : E)
+  have hAlg4 : IsAlgebraic E a := isAlgebraic_algebraMap (⟨a, haMem⟩ : E)
   have hEpsAux6 : IsAlgebraic E ε := by
-    rw [isAlgebraic_iff_isIntegral] at hP3 hAlg4 ⊢
+    rw [isAlgebraic_iff_isIntegral] at hTrans hAlg4 ⊢
     rw [hEpsEq3, div_eq_mul_inv]
-    exact (hP3.pow e).mul hAlg4.inv
+    exact (hTrans.pow e).mul hAlg4.inv
   have h1 := log_pair_mem_of_algebraic_unit alg hk hl hε hEpsAux6
-  have h2 : (logDifferential2 k a, (l a : L)) ∈ augmentedLogLattice k O l E := log_pair_mem_of_mem hAMem2 ha0
+  have h2 : (logDifferential2 k a, (l a : L)) ∈ augmentedLogLattice k O l E := log_pair_mem_of_mem haMem ha0
   have hPowEq6 : y ^ e = a * ε := by rw [hEpsEq3, mul_div_cancel₀ _ ha0]
-  have hLogEps : l ε = 0 := hl.2 ε hε
-  have hExpAux3 : (e : L) ≠ 0 := Nat.cast_ne_zero.2 he.ne'
+  have hLEps : l ε = 0 := hl.2 ε hε
+  have hECast : (e : L) ≠ 0 := Nat.cast_ne_zero.2 he.ne'
   have key : (logDifferential2 k y, (l y : L)) = (e : L)⁻¹ • ((logDifferential2 k a, (l a : L)) + (logDifferential2 k ε, (0 : L))) := by
     have hd : logDifferential2 k a + logDifferential2 k ε = (e : L) • logDifferential2 k y := by
       rw [← log_differential_mul2 ha0 hε0, ← hPowEq6, log_differential_pow_eq_cast_smul hy]
     have hl' : (l a : L) = (e : L) * (l y : L) := by
       have := valuation_character_pow hl hy e
-      rw [hPowEq6, hl.1 _ _ ha0 hε0, hLogEps, add_zero] at this
+      rw [hPowEq6, hl.1 _ _ ha0 hε0, hLEps, add_zero] at this
       rw [this]; push_cast; ring
     ext
-    · simp only [Prod.smul_fst, Prod.fst_add, hd, smul_smul, inv_mul_cancel₀ hExpAux3, one_smul]
-    · simp only [Prod.smul_snd, Prod.snd_add, add_zero, hl', smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hExpAux3,
+    · simp only [Prod.smul_fst, Prod.fst_add, hd, smul_smul, inv_mul_cancel₀ hECast, one_smul]
+    · simp only [Prod.smul_snd, Prod.snd_add, add_zero, hl', smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hECast,
         one_mul]
   rw [key]
   refine smul_mem_log_pair_span ?_ (Submodule.add_mem _ h2 h1)

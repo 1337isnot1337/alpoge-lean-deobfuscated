@@ -31,20 +31,20 @@ theorem total_radius_eq_card_mul_radius {A : ArithmeticModel} {σ : Type} [Finty
   simp [F.range]
 
 theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
-  intro _hV hW hEstimates5 hReductionAux9 hFinKaehler
-  obtain ⟨-, -, -, -, -, -, -, -, -, most_primes_finset_forall, -, -, most_primes_of_log_weighted_bound, most_primes_unit_criterion, -⟩ := hW
+  intro _hV hW hFirstInput hSecondInput hThirdInput
+  obtain ⟨-, -, -, -, -, -, -, -, -, hPrimeForall, -, -, hLogWeighted, hUnitCriterion, -⟩ := hW
   intro A σ _ _ Z α γ y ρ k H N π' F d n S s T hData hH hT
   obtain ⟨-, hDenNeZero, hDenBound⟩ := hData
   obtain ⟨reductionDefect, hReduction, hReductionBound, hHeightGap⟩ := S.hA.goodReduction F.E
-  have hRadius : (F.E.degree2 : ℝ) = k * ρ := total_radius_eq_card_mul_radius F
+  have hRadiusEq : (F.E.degree2 : ℝ) = k * ρ := total_radius_eq_card_mul_radius F
   have hsum : ∀ t : Finset Nat.Primes, ∑ P ∈ t, reductionDefect P * Real.log (P : ℕ) ≤
       2 * ((k : ℝ) * ρ) * F.UpperStack S := by
     intro t
     refine (hReductionBound t).trans (le_of_eq ?_)
-    rw [hRadius, sum_degree_eq_card_mul_degree d F, F.H_eq_map_weight]
+    rw [hRadiusEq, sum_degree_eq_card_mul_degree d F, F.H_eq_map_weight]
     unfold Datum3.UpperStack
     ring
-  have m1 := most_primes_of_log_weighted_bound S reductionDefect (2 * ((k : ℝ) * ρ) * F.UpperStack S) S.η hReduction S.inv_sq_pos hsum
+  have m1 := hLogWeighted S reductionDefect (2 * ((k : ℝ) * ρ) * F.UpperStack S) S.η hReduction S.inv_sq_pos hsum
   have hM : ((max s.1.natAbs s.2.natAbs : ℕ) : ℝ) = Real.exp (ht s) := by
     unfold ht
     rw [Real.exp_log]
@@ -80,11 +80,11 @@ theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
         rw [Real.exp_add, Real.exp_log (by positivity)]
         ring
       _ ≤ Real.exp T := Real.exp_le_exp.2 (by linarith)
-  have hMostPrimesDenUnit := most_primes_unit_criterion S s.2 T hDenNeZero (by push_cast; exact hb2)
-  have hMostPrimesAllIndices := most_primes_finset_forall S (Finset.univ : Finset (Fin k)) (2 * T)
+  have hMostPrimesDenUnit := hUnitCriterion S s.2 T hDenNeZero (by push_cast; exact hb2)
+  have hMostPrimesAllIndices := hPrimeForall S (Finset.univ : Finset (Fin k)) (2 * T)
     (fun v P => ¬ ((P : ℕ) : ℤ) ∣ (s.1 - N v * s.2) ∧
         IsUnit ((s.1 - N v * s.2 : ℤ) : ZMod ((P : ℕ) ^ n)))
-    (fun v _ => most_primes_unit_criterion S (s.1 - N v * s.2) T (sub_ne_zero.2 (hDenBound v))
+    (fun v _ => hUnitCriterion S (s.1 - N v * s.2) T (sub_ne_zero.2 (hDenBound v))
         (by push_cast at hbv ⊢; exact hbv v))
   obtain ⟨defectExceptions, c1, h1⟩ := m1
   obtain ⟨unitExceptions, c2, h2⟩ := hMostPrimesDenUnit
@@ -104,11 +104,11 @@ theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
     obtain ⟨⟨hB1, hOutsideUnitExceptions⟩, hOutsideIndexExceptions⟩ := hB
     have hDefectLeEta : reductionDefect P ≤ S.η := h1 P hP hB1
     obtain ⟨hPrimeNotDvdDen, -⟩ := h2 P hP hOutsideUnitExceptions
-    have hDeltaLe4 := h3 P hP hOutsideIndexExceptions
+    have hAtPrime := h3 P hP hOutsideIndexExceptions
     have hP2 : ((s.2 : ℤ) : ZMod (P : ℕ)) ≠ 0 :=
         fun e => hPrimeNotDvdDen ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 e)
     have hP1 : ∀ v, ((s.1 - N v * s.2 : ℤ) : ZMod (P : ℕ)) ≠ 0 := fun v e =>
-      (hDeltaLe4 v (Finset.mem_univ _)).1 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 e)
+      (hAtPrime v (Finset.mem_univ _)).1 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 e)
     have hp : 2 * (H : ℤ) < ((P : ℕ) : ℤ) := by
       have := (S.hP P hP).1
       omega
@@ -122,7 +122,7 @@ theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
       exact F.inj (Int.eq_of_sub_eq_zero (Int.eq_zero_of_abs_lt_dvd hd hlt)).symm
     have hPrimeEstimate := ClassWordReduction.dist_reduced_fiber_eval_sq_le F.E F.mappedLift P (b := 4 * ((k : ℝ) * ρ) * S.η)
       (fun E' red off => ((hHeightGap P E' red).2 s off).trans (by
-        rw [hRadius]
+        rw [hRadiusEq]
         exact mul_le_mul_of_nonneg_left hDefectLeEta (by positivity))) hinj hP2 hP1
     exact ⟨hPrimeNotDvdDen, hinj, hP1, Real.le_sqrt_of_sq_le hPrimeEstimate⟩
 

@@ -28,7 +28,7 @@ private theorem height_empty_eq_one (k : Type) [Field k] [NumberField k] (c : Em
 
 private theorem trivialSystem_solves (k : Type) [Field k] (d : ℕ) (c : (trivialTangentSystem d).γ → k)
     (a : Fin d → k) : isRegularAtPoint (trivialTangentSystem d) c a := by
-  refine ⟨fun i hi => absurd (mem_map_trivialSystem d i) hi, fun v hWitness _ => funext fun l => hWitness l (mem_map_trivialSystem d l)⟩
+  refine ⟨fun i hi => absurd (mem_map_trivialSystem d i) hi, fun v hVEq _ => funext fun l => hVEq l (mem_map_trivialSystem d l)⟩
 
 end TrivialSystemExists
 

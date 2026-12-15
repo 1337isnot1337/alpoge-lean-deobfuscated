@@ -15,7 +15,7 @@ noncomputable section
 
 namespace ArithmeticResults.HomogeneousMap
 
-open MvPolynomial ProjectiveDynamics SquarefreeHomogeneousForm ArithmeticCore.V.Vojta
+open MvPolynomial ProjectiveDynamics ComputableLemmas ArithmeticCore.V.Vojta
 
 variable {F : Type} [Field F]
 
@@ -24,7 +24,7 @@ private lemma coprime_forms_of_coordinate_one {d : ℕ} (f : ProjectiveDynamics 
   refine (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed F (AlgebraicClosure F) _ _).2
     fun a => ?_
   by_contra! h
-  have h0 := f.onlyTrivialZero (fun i => Polynomial.aeval a (c i)) fun e => by
+  have h0 := f.injective15 (fun i => Polynomial.aeval a (c i)) fun e => by
     fin_cases e
     · simpa [comp_aeval_apply] using h.1
     · simpa [comp_aeval_apply] using h.2
@@ -35,10 +35,10 @@ private theorem exists_bezout_degree_le_pred {A B : F[X]} {n : ℕ} (hA : A.natD
     (hB : B.natDegree ≤ n) (h : IsCoprime A B) :
     ∃ u v : F[X], u.natDegree ≤ n - 1 ∧ v.natDegree ≤ n - 1 ∧ u * A + v * B = 1 := by
   rcases Nat.eq_zero_or_pos (max A.natDegree B.natDegree) with h0 | hn
-  · have hNonneg : A.natDegree = 0 := Nat.eq_zero_of_le_zero (h0 ▸ le_max_left _ _)
+  · have hADegZero : A.natDegree = 0 := Nat.eq_zero_of_le_zero (h0 ▸ le_max_left _ _)
     have hB0 : B.natDegree = 0 := Nat.eq_zero_of_le_zero (h0 ▸ le_max_right _ _)
     obtain ⟨u₀, v₀, huv⟩ := h
-    rw [eq_C_of_natDegree_eq_zero hNonneg, eq_C_of_natDegree_eq_zero hB0] at huv ⊢
+    rw [eq_C_of_natDegree_eq_zero hADegZero, eq_C_of_natDegree_eq_zero hB0] at huv ⊢
     refine ⟨C (u₀.coeff 0), C (v₀.coeff 0), by simp, by simp, ?_⟩
     have h₀ := congr_arg (coeff · 0) huv
     simp only [Polynomial.coeff_add, Polynomial.coeff_mul_C, Polynomial.coeff_one_zero] at h₀
@@ -78,15 +78,15 @@ private theorem exists_bounded_bezout_X_one {G : ℕ → ℕ} (hG : Good G) (hD 
         ∑ j, q j * f.form j = X 1 ^ (d - 1 + d) := by
   have hA := hD g d F (f.form 0) (f.homogeneous 0) (hf.2 0)
   have hB := hD g d F (f.form 1) (f.homogeneous 1) (hf.2 1)
-  obtain ⟨u₀, v₀, hAux4, hv₀, h₀⟩ := exists_bezout_degree_le_pred
+  obtain ⟨u₀, v₀, hu0, hv₀, h₀⟩ := exists_bezout_degree_le_pred
     (natDegree_dehomogenize_one_le (f.homogeneous 0)) (natDegree_dehomogenize_one_le (f.homogeneous 1))
     (coprime_forms_of_coordinate_one f (c := ![Polynomial.X, 1]) (k := 1) rfl)
-  obtain ⟨u, v, hu, hWitness, hUpperBound7, hvb, huv⟩ :=
-    hC g (d - 1) F _ _ 1 (by have := hf.1; omega) hA hB (bounded_polynomial_one2 g) ⟨u₀, v₀, hAux4, hv₀, h₀⟩
+  obtain ⟨u, v, hu, hWitness, hub, hvb, huv⟩ :=
+    hC g (d - 1) F _ _ 1 (by have := hf.1; omega) hA hB (bounded_polynomial_one2 g) ⟨u₀, v₀, hu0, hv₀, h₀⟩
   have hn : d - 1 ≤ G g := by have := hf.1; have := hG.lowerTail g; omega
   refine ⟨![u.homogenize (d - 1), v.homogenize (d - 1)], fun j => ?_, ?_⟩
   · fin_cases j
-    · exact ⟨Polynomial.isHomogeneous_homogenize u, bounded_homogenize hn hUpperBound7⟩
+    · exact ⟨Polynomial.isHomogeneous_homogenize u, bounded_homogenize hn hub⟩
     · exact ⟨Polynomial.isHomogeneous_homogenize v, bounded_homogenize hn hvb⟩
   have h₁ : (X 1 : MvPolynomial (Fin 2) F) ^ (d - 1 + d) =
       (u * dehomogenize4 (f.form 0) + v * dehomogenize4 (f.form 1)).homogenize (d - 1 + d) := by
@@ -111,7 +111,7 @@ theorem derive_homogeneous_bezout_bounds : HomogeneousBezoutReduction := by
   let f' : ProjectiveDynamics F d :=
     ⟨fun e => rename (Equiv.swap 0 1) (f.form e), fun e => (f.homogeneous e).rename_isHomogeneous,
       fun x hx => by
-        have h := f.onlyTrivialZero (x ∘ Equiv.swap 0 1) fun e => by simpa [aeval_rename] using hx e
+        have h := f.injective15 (x ∘ Equiv.swap 0 1) fun e => by simpa [aeval_rename] using hx e
         funext i
         simpa using congrFun h (Equiv.swap 0 1 i)⟩
   obtain ⟨q₁, hq₁, h₁⟩ := exists_bounded_bezout_X_one hL.1 hD hC f hf

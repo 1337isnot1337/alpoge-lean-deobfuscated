@@ -17,11 +17,11 @@ variable {K : Type*} [Field K] [NumberField K]
 theorem exists_maximal_of_prime_dvd_norm {x : 𝓞 K} {l : ℕ} (hl : l.Prime)
     (hx : l ∣ (Algebra.norm ℤ x).natAbs) :
     ∃ q : Ideal (𝓞 K), q.IsMaximal ∧ (l : 𝓞 K) ∈ q ∧ x ∈ q := by
-  obtain ⟨q, hq, hUnderEq, hdvd⟩ := Ideal.exists_isMaximal_dvd_of_dvd_absNorm' hl
+  obtain ⟨q, hq, hqAbsNorm, hdvd⟩ := Ideal.exists_isMaximal_dvd_of_dvd_absNorm' hl
     (Ideal.span {x}) (by rwa [Ideal.absNorm_span_singleton])
   refine ⟨q, hq, ?_, ?_⟩
   · have hmem : (l : ℤ) ∈ q.under ℤ := by
-      rw [hUnderEq]
+      rw [hqAbsNorm]
       exact Ideal.mem_span_singleton_self _
     rw [Ideal.mem_comap] at hmem
     simpa using hmem

@@ -14,18 +14,18 @@ open NumberField Filter TensorValuationExtension Assumptions2 Matrix
 
 theorem exists_nonsingular_column_minor_of_indep_rows {K : Type} [Field K] {r s : ℕ} (N : Matrix (Fin r) (Fin s) K)
     (hN : LinearIndependent K N) : ∃ J : Fin r → Fin s, (N.submatrix id J).det ≠ 0 := by
-  obtain ⟨κ, a, ha, homogeneous_eq_span_variable_pow, hli⟩ : ∃ (κ : Type) (a : κ → Fin s), Function.Injective a ∧
+  obtain ⟨κ, a, ha, hSel, hli⟩ : ∃ (κ : Type) (a : κ → Fin s), Function.Injective a ∧
       Submodule.span K (Set.range (N.col ∘ a)) = Submodule.span K (Set.range N.col) ∧
       LinearIndependent K (N.col ∘ a) := exists_linearIndependent' K N.col
-  have hAction4 : LinearIndependent K N.row := hN
+  have hRowIndep : LinearIndependent K N.row := hN
   have hrank : N.rank = r := by
-    rw [rank_eq_finrank_span_row, finrank_span_eq_card hAction4, Fintype.card_fin]
+    rw [rank_eq_finrank_span_row, finrank_span_eq_card hRowIndep, Fintype.card_fin]
   have htop : Submodule.span K (Set.range N.col) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     rw [← rank_eq_finrank_span_cols, hrank, Module.finrank_fin_fun]
   haveI : Finite κ := Finite.of_injective a ha
   haveI := Fintype.ofFinite κ
-  let b := Module.Basis.mk hli (by rw [homogeneous_eq_span_variable_pow, htop])
+  let b := Module.Basis.mk hli (by rw [hSel, htop])
   have hcard : Fintype.card κ = r := by
     rw [← Module.finrank_eq_card_basis b, Module.finrank_fin_fun]
   let e : Fin r ≃ κ := (Fintype.equivFinOfCardEq hcard).symm
@@ -111,35 +111,35 @@ theorem exists_admissible_scaled_log_deriv {𝒮 : ProductCompatibility} (X : Sc
     (h2 : 𝒮.𝔸.val i (X.ι (1 + (X.T j)⁻¹)) = 1 + (𝒮.𝔸.val i (X.ι (X.T j)))⁻¹) :
     ∃ c l : X.K, c ∈ Φ ∧ X.admissibleTermAssignment i w c ∧ l ≠ 0 ∧ ∀ a, v a c / c = l * (v a (X.T j) / X.T j) := by
   obtain ⟨hNonzero, hT⟩ := hΦ
-  obtain ⟨hm0, hm1, hHalfBound⟩ := hT j
+  obtain ⟨hm0, hm1, hTj⟩ := hT j
   have ht : X.T j ≠ 0 := hNonzero _ hm0
-  have htLower : 1 + X.T j ≠ 0 := hNonzero _ hm1
-  have hGrowthLe3 : X.admissibleTermAssignment i w (X.T j) → ∃ c l : X.K, c ∈ Φ ∧ X.admissibleTermAssignment i w c ∧ l ≠ 0 ∧
+  have hOneAddTNe : 1 + X.T j ≠ 0 := hNonzero _ hm1
+  have hAssignExists : X.admissibleTermAssignment i w (X.T j) → ∃ c l : X.K, c ∈ Φ ∧ X.admissibleTermAssignment i w c ∧ l ≠ 0 ∧
       ∀ a, v a c / c = l * (v a (X.T j) / X.T j) :=
     fun h => ⟨X.T j, 1, hm0, h, one_ne_zero, fun a => (one_mul _).symm⟩
   by_cases hw : ∃ q, w = some q ∧ q ∉ 𝒮.E i
   · obtain ⟨q, rfl, hq⟩ := hw
     haveI : Fact (q : ℕ).Prime := ⟨q.2⟩
     rcases padicNorm_eq_one_or_one_add (q : ℕ) h0 with h | h | h
-    · refine hGrowthLe3 fun q' hq' _ => ?_
+    · refine hAssignExists fun q' hq' _ => ?_
       obtain rfl := Option.some.inj hq'
       show ((padicNorm q (𝒮.𝔸.val i (X.ι (X.T j))) : ℚ) : ℝ) = 1
       rw [h]; simp
-    · refine ⟨1 + X.T j, X.T j / (1 + X.T j), hm1, fun q' hq' _ => ?_, div_ne_zero ht htLower,
-        fun a => log_deriv_one_add _ ht htLower⟩
+    · refine ⟨1 + X.T j, X.T j / (1 + X.T j), hm1, fun q' hq' _ => ?_, div_ne_zero ht hOneAddTNe,
+        fun a => log_deriv_one_add _ ht hOneAddTNe⟩
       obtain rfl := Option.some.inj hq'
       show ((padicNorm q (𝒮.𝔸.val i (X.ι (1 + X.T j))) : ℚ) : ℝ) = 1
       rw [h1, h]; simp
-    · refine ⟨1 + (X.T j)⁻¹, -(1 + X.T j)⁻¹, hHalfBound, fun q' hq' _ => ?_, neg_ne_zero.2 (inv_ne_zero htLower),
-        fun a => log_deriv_one_add_inv _ ht htLower⟩
+    · refine ⟨1 + (X.T j)⁻¹, -(1 + X.T j)⁻¹, hTj, fun q' hq' _ => ?_, neg_ne_zero.2 (inv_ne_zero hOneAddTNe),
+        fun a => log_deriv_one_add_inv _ ht hOneAddTNe⟩
       obtain rfl := Option.some.inj hq'
       show ((padicNorm q (𝒮.𝔸.val i (X.ι (1 + (X.T j)⁻¹))) : ℚ) : ℝ) = 1
       rw [h2, h]; simp
   · push_neg at hw
-    exact hGrowthLe3 fun q hq hqAux6 => absurd (hw q hq) hqAux6
+    exact hAssignExists fun q hq hNot => absurd (hw q hq) hNot
 
 theorem localVolume_pos_and_attained {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {Φ : Finset X.K} {r : ℕ} (v : Fin r → Derivation ℚ X.K X.K)
-    (i : ℕ) (w : Option Nat.Primes) (hZeroTerm : 𝒮.𝔸.val i 0 = 0)
+    (i : ℕ) (w : Option Nat.Primes) (hZero59 : 𝒮.𝔸.val i 0 = 0)
     (hValEq14 : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0)
     (hex : ∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧ logJacobianDet v f ≠ 0) :
     0 < X.localVolume Φ (X.logDerivVector v) i w ∧
@@ -156,14 +156,14 @@ theorem localVolume_pos_and_attained {𝒮 : ProductCompatibility} (X : ScaledEm
   haveI : Finite {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} :=
     Finite.of_injective (fun f k => (⟨f.1 k, (f.2 k).1⟩ : Φ)) fun f g h =>
       Subtype.ext (funext fun k => congrArg Subtype.val (congrFun h k))
-  obtain ⟨hAtZero3, hfNeZero2, hj0⟩ := hex
-  haveI : Nonempty {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} := ⟨⟨hAtZero3, hfNeZero2⟩⟩
+  obtain ⟨coeffFn, hCoeffSpec, hj0⟩ := hex
+  haveI : Nonempty {f : Fin r → X.K // ∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)} := ⟨⟨coeffFn, hCoeffSpec⟩⟩
   have hle : ∀ f, m f ≤ ⨆ f, m f := fun f => le_ciSup (Set.finite_range m).bddAbove f
-  have hpos : 0 < ⨆ f, m f := (place_norm_pos5 w (hValEq14 hAtZero3 (fun k => (hfNeZero2 k).1) hj0)).trans_le (hle ⟨hAtZero3, hfNeZero2⟩)
+  have hpos : 0 < ⨆ f, m f := (place_norm_pos5 w (hValEq14 coeffFn (fun k => (hCoeffSpec k).1) hj0)).trans_le (hle ⟨coeffFn, hCoeffSpec⟩)
   obtain ⟨f1, hf1⟩ := exists_eq_ciSup_of_finite (f := m)
   refine ⟨hpos, ⟨f1.1, f1.2, fun h => ?_, hf1.symm⟩, fun f hf => hle ⟨f, hf⟩⟩
   rw [← hf1] at hpos
-  simp only [m, h, map_zero, hZeroTerm, place_norm_zero, lt_self_iff_false] at hpos
+  simp only [m, h, map_zero, hZero59, place_norm_zero, lt_self_iff_false] at hpos
 
 end ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.VolumeAxioms
 
@@ -174,9 +174,9 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
   intro values expansion product 𝒮 X Φ r v hΦ hWitness
   classical
   obtain ⟨hq, -, hinv, hNonzero, -⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
-  obtain ⟨J, hIndexJ⟩ := exists_nonsingular_column_minor_of_indep_rows _ (linearIndependent_deriv_basis_matrix X expansion hWitness)
-  have hT0 : ∀ j, X.T j ≠ 0 := fun j => hΦ.1 _ (hΦ.2 j).1
-  have hInvSize : logJacobianDet v (X.T ∘ J) ≠ 0 := by
+  obtain ⟨J, hJ⟩ := exists_nonsingular_column_minor_of_indep_rows _ (linearIndependent_deriv_basis_matrix X expansion hWitness)
+  have hTNeZero : ∀ j, X.T j ≠ 0 := fun j => hΦ.1 _ (hΦ.2 j).1
+  have hDetNeZero : logJacobianDet v (X.T ∘ J) ≠ 0 := by
     have h : logJacobianDet v (X.T ∘ J) =
         (∏ k, (X.T (J k))⁻¹) * ((Matrix.of fun a j => v a (X.T j)).submatrix id J).det := by
       unfold logJacobianDet
@@ -185,15 +185,15 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
       ext a k
       simp [div_eq_mul_inv, mul_comm]
     rw [h]
-    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => inv_ne_zero (hT0 _)) hIndexJ
+    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => inv_ne_zero (hTNeZero _)) hJ
   let jac : (Fin r → Φ) → X.K := fun g => logJacobianDet v fun k => (g k : X.K)
   let S : Finset (Fin r → Φ) := Finset.univ.filter fun g => jac g ≠ 0
   choose C hC using fun g : Fin r → Φ => 𝒮.𝔸.bounded (X.ι (jac g))
   refine ⟨∑ g ∈ S, 2 * C g, ?_⟩
-  have coe_generator_eval_eq_aeval : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := by
+  have hEventuallyZero : ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i 0 = 0 := by
     filter_upwards [hq 0] with i hi
     simpa using hi
-  have coordinates_reindex : ∀ᶠ i in 𝒮.U, ∀ g ∈ S, 𝒮.𝔸.val i (X.ι (jac g)) ≠ 0 ∧
+  have hEventuallyJac : ∀ᶠ i in 𝒮.U, ∀ g ∈ S, 𝒮.𝔸.val i (X.ι (jac g)) ≠ 0 ∧
       StatementData.ht (𝒮.𝔸.val i (X.ι (jac g))) ≤ C g * 𝒮.J i := by
     refine (Filter.eventually_all_finset S).2 fun g hg => ?_
     have hg' : jac g ≠ 0 := (Finset.mem_filter.1 hg).2
@@ -203,12 +203,12 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
       𝒮.𝔸.val i (X.ι (1 + X.T j)) = 1 + 𝒮.𝔸.val i (X.ι (X.T j)) ∧
       𝒮.𝔸.val i (X.ι (1 + (X.T j)⁻¹)) = 1 + (𝒮.𝔸.val i (X.ι (X.T j)))⁻¹ := by
     refine Filter.eventually_all.2 fun j => ?_
-    filter_upwards [hNonzero _ ((map_ne_zero X.ι).2 (hT0 j)), 𝒮.𝔸.val_one, 𝒮.𝔸.val_add 1 (X.ι (X.T j)),
+    filter_upwards [hNonzero _ ((map_ne_zero X.ι).2 (hTNeZero j)), 𝒮.𝔸.val_one, 𝒮.𝔸.val_add 1 (X.ι (X.T j)),
       𝒮.𝔸.val_add 1 (X.ι (X.T j))⁻¹, hinv (X.ι (X.T j))] with i h0 h1 h2 h3 h4
     refine ⟨h0, ?_, ?_⟩
     · rw [map_add, map_one, h2, h1]
     · rw [map_add, map_one, map_inv₀, h3, h1, h4]
-  filter_upwards [coe_generator_eval_eq_aeval, coordinates_reindex, isScalar_eval] with i h0 hS hT
+  filter_upwards [hEventuallyZero, hEventuallyJac, isScalar_eval] with i h0 hS hT
   have hValEq14 : ∀ f : Fin r → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ≠ 0 → 𝒮.𝔸.val i (X.ι (logJacobianDet v f)) ≠ 0 :=
     fun f hf hj => (hS (fun k => ⟨f k, hf k⟩) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hj⟩)).1
   have hex : ∀ w, ∃ f : Fin r → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment i w (f k)) ∧ logJacobianDet v f ≠ 0 := by
@@ -217,9 +217,9 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
       exists_admissible_scaled_log_deriv X hΦ v i w (J k) (hT (J k)).1 (hT (J k)).2.1 (hT (J k)).2.2
     refine ⟨c, fun k => ⟨(hc k).1, (hc k).2.1⟩, ?_⟩
     rw [log_jacobian_det_mul_cols v c (X.T ∘ J) l fun a k => (hc k).2.2.2 a]
-    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hc k).2.2.1) hInvSize
+    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hc k).2.2.1) hDetNeZero
   have hloc := fun w => localVolume_pos_and_attained X v i w h0 hValEq14 (hex w)
-  have hPick : ∀ w, ∃ g ∈ S, X.localVolume Φ (X.logDerivVector v) i w = placeNorm w (𝒮.𝔸.val i (X.ι (jac g))) := by
+  have hValExists : ∀ w, ∃ g ∈ S, X.localVolume Φ (X.logDerivVector v) i w = placeNorm w (𝒮.𝔸.val i (X.ι (jac g))) := by
     intro w
     obtain ⟨f, hf, hj, heq⟩ := (hloc w).2.1
     exact ⟨fun k => ⟨f k, (hf k).1⟩, Finset.mem_filter.2 ⟨Finset.mem_univ _, hj⟩, heq⟩
@@ -230,7 +230,7 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
     fun g hg w hw => Finset.mem_biUnion.2 ⟨⟨g, hg⟩, Finset.mem_attach _ _, (hfin g hg).mem_toFinset.2 hw⟩
   have hsupp : (Function.support fun w => Real.log (X.localVolume Φ (X.logDerivVector v) i w)) ⊆ P := by
     intro w hw
-    obtain ⟨g, hg, heq⟩ := hPick w
+    obtain ⟨g, hg, heq⟩ := hValExists w
     rw [Function.mem_support, heq] at hw
     exact hmem g hg w hw
   refine ⟨fun w => hloc w, P.finite_toSet.subset hsupp, ?_⟩
@@ -239,7 +239,7 @@ theorem local_volume_bound_of_product : LocalVolumePropertiesStep := by
       ≤ ∑ w ∈ P, |Real.log (X.localVolume Φ (X.logDerivVector v) i w)| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ w ∈ P, ∑ g ∈ S, |Real.log (placeNorm w (𝒮.𝔸.val i (X.ι (jac g))))| := by
         refine Finset.sum_le_sum fun w _ => ?_
-        obtain ⟨g, hg, heq⟩ := hPick w
+        obtain ⟨g, hg, heq⟩ := hValExists w
         rw [heq]
         exact Finset.single_le_sum (f := fun g => |Real.log (placeNorm w (𝒮.𝔸.val i (X.ι (jac g))))|)
           (fun _ _ => abs_nonneg _) hg

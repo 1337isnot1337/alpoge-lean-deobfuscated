@@ -53,20 +53,20 @@ end ValuationCoverTransferAssembly
 
 open ValuationCoverTransferAssembly in
 theorem local_place_bounds_of_reduction : ValuationCoverTransferAssembly := by
-  intro hL hR hT F _ _ 𝒢 a L q s t hStageBound hq ht hO w
+  intro hL hR hT F _ _ 𝒢 a L q s t hst hq ht hO w
   obtain ⟨i₁, -⟩ := hO ⊤ fun c => ValuationSubring.mem_top _
   rcases isEmpty_or_nonempty (Fin s) with hs | hs
   · exact ⟨i₁, fun j => isEmptyElim j⟩
   choose φ hφ using fun i => Finite.exists_max fun j => w.norm (𝒢.z.val (t i j))
   have h₀ : 𝒢.Admissible4 a 2 L 0 :=
-    locally_realizable_of_level_increase 𝒢 hStageBound le_rfl (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
+    locally_realizable_of_level_increase 𝒢 hst le_rfl (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
   have h₁ : 𝒢.Admissible4 a 2 (L + 1) 0 :=
-    locally_realizable_of_level_increase 𝒢 hStageBound (by omega) (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
-  have hDistEq := fun i => (hR F 𝒢 a 2 L).2.2.2.2.1 (t i (φ i)) h₀ (ht i (φ i)).2
+    locally_realizable_of_level_increase 𝒢 hst (by omega) (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
+  have hRVal := fun i => (hR F 𝒢 a 2 L).2.2.2.2.1 (t i (φ i)) h₀ (ht i (φ i)).2
   obtain ⟨i₀, -, hi₀⟩ := hT F Empty (Fin q) 𝒢 a (L + 1) Empty.elim (fun i => (t i (φ i))⁻¹) h₁
-    (by simpa using hq) (fun l => l.elim) (fun i => (hDistEq i).2)
-    (fun O hOAux => by
-      obtain ⟨i, hi⟩ := hO O hOAux.1
+    (by simpa using hq) (fun l => l.elim) (fun i => (hRVal i).2)
+    (fun O hOMem => by
+      obtain ⟨i, hi⟩ := hO O hOMem.1
       refine ⟨i, ?_⟩
       have hle : O.valuation (t i (φ i)) ≤ 1 := (O.valuation_le_one_iff _).2 (hi.2 _)
       calc (1 : _) = O.valuation (t i (φ i) * (t i (φ i))⁻¹) := by
@@ -75,13 +75,13 @@ theorem local_place_bounds_of_reduction : ValuationCoverTransferAssembly := by
         _ ≤ 1 * O.valuation (t i (φ i))⁻¹ := by gcongr
         _ = _ := one_mul _)
     w 1 (fun l => l.elim)
-  have hNonzero : 𝒢.z.val (t i₀ (φ i₀)) ≠ 0 := (hDistEq i₀).1 (ht i₀ (φ i₀)).1
-  have hVal2 : 𝒢.z.val (t i₀ (φ i₀))⁻¹ = (𝒢.z.val (t i₀ (φ i₀)))⁻¹ :=
-    val_inv_of_ne_zero 𝒢.z (ht i₀ (φ i₀)).2.1 (hDistEq i₀).2.1 (ht i₀ (φ i₀)).1
-  obtain ⟨-, hNormInv, hTermNonneg3, hZeroTerm, -⟩ := (hL F).1 w (𝒢.z.val (t i₀ (φ i₀))) 0
+  have hValNe : 𝒢.z.val (t i₀ (φ i₀)) ≠ 0 := (hRVal i₀).1 (ht i₀ (φ i₀)).1
+  have hValInv : 𝒢.z.val (t i₀ (φ i₀))⁻¹ = (𝒢.z.val (t i₀ (φ i₀)))⁻¹ :=
+    val_inv_of_ne_zero 𝒢.z (ht i₀ (φ i₀)).2.1 (hRVal i₀).2.1 (ht i₀ (φ i₀)).1
+  obtain ⟨-, hLocal, hLocalAux, hLocalBound, -⟩ := (hL F).1 w (𝒢.z.val (t i₀ (φ i₀))) 0
   have hpos : 0 < w.norm (𝒢.z.val (t i₀ (φ i₀))) :=
-    lt_of_le_of_ne hTermNonneg3 fun h => hNonzero (hZeroTerm.1 h.symm)
-  rw [hVal2, hNormInv, ← div_eq_mul_inv, one_le_div hpos] at hi₀
+    lt_of_le_of_ne hLocalAux fun h => hValNe (hLocalBound.1 h.symm)
+  rw [hValInv, hLocal, ← div_eq_mul_inv, one_le_div hpos] at hi₀
   refine ⟨i₀, fun j => (hφ i₀ j).trans (hi₀.trans ?_)⟩
   exact place_bound_mono_of_dvd hL w (transfer_cost_one_dvd_of_le (size_mono10 (succ_add_fourth_weight_le_fifth a L)))
 

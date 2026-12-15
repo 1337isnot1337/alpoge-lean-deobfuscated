@@ -40,21 +40,21 @@ private theorem primrec_sum_range2 {α : Type*} [Primcodable α] {f : α → ℕ
   | succ n ih => rw [Finset.sum_range_succ, ← ih]
 
 private theorem primrec_gap_moment_factor : Primrec gapMomentFactor := by
-  have hApplication : Primrec gapMomentPowerBase :=
+  have hPrimrec : Primrec gapMomentPowerBase :=
     Primrec.nat_add.comp (primrec_pow_of_iterate.comp (Primrec.nat_mul.comp (Primrec.const 60) Primrec.id)
       (Primrec.const 2)) (Primrec.const 100)
-  exact Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2) (primrec_pow_of_iterate.comp hApplication Primrec.id))
+  exact Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2) (primrec_pow_of_iterate.comp hPrimrec Primrec.id))
     (Primrec.nat_mul.comp (Primrec.const 5)
       (primrec_pow_of_iterate.comp (Primrec.nat_mul.comp (Primrec.const 1200) Primrec.id) Primrec.id))
 
 private theorem primrec_gap_cutoff : Primrec₂ gapCutoff := by
-  have haAux6 : Primrec fun p : ℕ × ℕ => p.1 + 2 := Primrec.nat_add.comp Primrec.fst (Primrec.const 2)
+  have hPrimrecAddTwo : Primrec fun p : ℕ × ℕ => p.1 + 2 := Primrec.nat_add.comp Primrec.fst (Primrec.const 2)
   exact Primrec.nat_add.comp
     (Primrec.nat_mul.comp
       (Primrec.nat_mul.comp
         (Primrec.nat_mul.comp (Primrec.const 8)
           (primrec_pow_of_iterate.comp (Primrec.const 2) (Primrec.nat_add.comp Primrec.fst (Primrec.const 3))))
-        (Primrec.nat_mul.comp (Primrec.const 2) (primrec_gap_moment_factor.comp haAux6)))
+        (Primrec.nat_mul.comp (Primrec.const 2) (primrec_gap_moment_factor.comp hPrimrecAddTwo)))
       (Primrec.nat_add.comp Primrec.snd (Primrec.const 1)))
     (Primrec.const 1)
 
@@ -76,7 +76,7 @@ private theorem primrec_gap_error_term : Primrec₂ gapErrorTerm := by
 private theorem primrec_gap_error_sum : Primrec₂ fun a j : ℕ =>
     ∑ g ∈ Finset.range (gapCutoff a j + 1),
       gapErrorTerm g (2 * (j + 1) * gapCutoff a j ^ (a + 1)) := by
-  have hEstimate : Primrec fun q : (ℕ × ℕ) × ℕ => gapCutoff q.1.1 q.1.2 :=
+  have hPrimrecComp : Primrec fun q : (ℕ × ℕ) × ℕ => gapCutoff q.1.1 q.1.2 :=
     primrec_gap_cutoff.comp (Primrec.fst.comp Primrec.fst) (Primrec.snd.comp Primrec.fst)
   have hf : Primrec₂ fun (p : ℕ × ℕ) (g : ℕ) =>
       gapErrorTerm g (2 * (p.2 + 1) * gapCutoff p.1 p.2 ^ (p.1 + 1)) :=
@@ -84,7 +84,7 @@ private theorem primrec_gap_error_sum : Primrec₂ fun a j : ℕ =>
       (Primrec.nat_mul.comp
         (Primrec.nat_mul.comp (Primrec.const 2)
           (Primrec.nat_add.comp (Primrec.snd.comp Primrec.fst) (Primrec.const 1)))
-        (primrec_pow_of_iterate.comp hEstimate (Primrec.nat_add.comp (Primrec.fst.comp Primrec.fst) (Primrec.const 1))))
+        (primrec_pow_of_iterate.comp hPrimrecComp (Primrec.nat_add.comp (Primrec.fst.comp Primrec.fst) (Primrec.const 1))))
   exact (primrec_sum_range2 hf).comp Primrec.id
     (Primrec.nat_add.comp (primrec_gap_cutoff.comp Primrec.fst Primrec.snd) (Primrec.const 1))
 
@@ -100,12 +100,12 @@ private theorem computable_gap_base_constant {c : ℕ → ℕ → ℕ} (hc : Com
 
 theorem computable_gap_moment_constant : momentModulusComputable := by
   intro c hc
-  have hAbsBound : Computable fun p : ℕ × ℕ => 8 * (p.2 + 1) * gapBaseConstant c (p.1 + 2) ^ (p.1 + 1) :=
+  have hComputable : Computable fun p : ℕ × ℕ => 8 * (p.2 + 1) * gapBaseConstant c (p.1 + 2) ^ (p.1 + 1) :=
     Primrec.nat_mul.to_comp.comp
       (Primrec.nat_mul.comp (Primrec.const 8) (Primrec.nat_add.comp Primrec.snd (Primrec.const 1))).to_comp
       (primrec_pow_of_iterate.to_comp.comp
         ((computable_gap_base_constant hc).comp (Primrec.nat_add.comp Primrec.fst (Primrec.const 2)).to_comp)
         (Primrec.nat_add.comp Primrec.fst (Primrec.const 1)).to_comp)
-  exact (Primrec.nat_add.to_comp.comp hAbsBound primrec_gap_error_sum.to_comp).to₂
+  exact (Primrec.nat_add.to_comp.comp hComputable primrec_gap_error_sum.to_comp).to₂
 
 end ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2

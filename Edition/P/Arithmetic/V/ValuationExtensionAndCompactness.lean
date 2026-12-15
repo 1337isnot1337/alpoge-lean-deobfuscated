@@ -21,7 +21,7 @@ theorem valuation_extension_and_compactness (_h : HypLeftRegularity) : Valuation
     have h1 : (r : K) = 0 := congrArg Prod.fst hr
     have h2 : ψ r = b := congrArg Prod.snd hr
     rw [← h2, show r = 0 from Subtype.ext h1, map_zero]
-  obtain ⟨M, hMAdmissible, hM, hmax⟩ := exists_maximal_single_valued_extension Γ hΓ
+  obtain ⟨M, hMMem, hM, hmax⟩ := exists_maximal_single_valued_extension Γ hΓ
   have hE := maximal_partial_hom_of_maximal_graph hM hmax
   let W : ValuationSubring K :=
     { graphDomain M with
@@ -29,14 +29,14 @@ theorem valuation_extension_and_compactness (_h : HypLeftRegularity) : Valuation
         rcases eq_or_ne x 0 with rfl | x0
         · exact .inl (graphDomain M).zero_mem
         · exact val hE x0 }
-  have hSpanAux2 : R ≤ W.toSubring := fun a ha => fst_mem_graph_domain (hMAdmissible ⟨⟨a, ha⟩, rfl⟩)
+  have hRLe : R ≤ W.toSubring := fun a ha => fst_mem_graph_domain (hMMem ⟨⟨a, ha⟩, rfl⟩)
   let ψ' : W →+* Ω :=
     { toFun := fun a => graphHom hM ⟨a.1, a.2⟩
       map_one' := (graphHom hM).map_one
       map_mul' := fun a b => (graphHom hM).map_mul ⟨a.1, a.2⟩ ⟨b.1, b.2⟩
       map_zero' := (graphHom hM).map_zero
       map_add' := fun a b => (graphHom hM).map_add ⟨a.1, a.2⟩ ⟨b.1, b.2⟩ }
-  refine ⟨W, hSpanAux2, ψ', fun a => graph_hom_apply_fst hM (hMAdmissible ⟨a, rfl⟩), fun a => ⟨fun h => ?_, fun h => ?_⟩⟩
+  refine ⟨W, hRLe, ψ', fun a => graph_hom_apply_fst hM (hMMem ⟨a, rfl⟩), fun a => ⟨fun h => ?_, fun h => ?_⟩⟩
   · by_contra c
     have v1 : W.valuation (a : K) = 1 := le_antisymm (W.valuation_le_one a) (not_lt.1 c)
     have u := ((W.valuation_eq_one_iff a).2 v1).map ψ'

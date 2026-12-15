@@ -68,20 +68,20 @@ private theorem good_approx_has_bi_q_expansion {S : Type} [CommRing S] [Algebra 
     {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
-    {ψ₁ : Matrix (Fin 2) (Fin 2) (ZMod p)} (hDetAux4 : ψ₁.det = t) :
+    {ψ₁ : Matrix (Fin 2) (Fin 2) (ZMod p)} (hDet29 : ψ₁.det = t) :
     ∃ c : ℕ → ℕ → S, ModularForm.HasBiQExpansionWithPoles p A A c (R ψ₁) := by
-  obtain ⟨ζ', G, -, hG⟩ := hR.cusp_of_orders_11223 ψ₁ ∅ hDetAux4 (by simp)
+  obtain ⟨ζ', G, -, hG⟩ := hR.compatibility5 ψ₁ ∅ hDet29 (by simp)
   set e : ℕ × ℕ → Fin 2 →₀ ℕ := fun q => Finsupp.single 0 q.1 + Finsupp.single 1 q.2 with he
   have he0 : ∀ q, e q 0 = q.1 := fun q => by simp [he]
   have he1 : ∀ q, e q 1 = q.2 := fun q => by simp [he]
-  have hGAux : ∀ q : ℕ × ℕ, ∃ a : S, algebraMap S ℂ a =
+  have hCoeffExists : ∀ q : ℕ × ℕ, ∃ a : S, algebraMap S ℂ a =
       ((MvPowerSeries.coeff (e q) G : cyclotomicIntegers p) : ℂ) := fun q => hcyc _ (SetLike.coe_mem _)
-  choose c hc using hGAux
+  choose c hc using hCoeffExists
   refine ⟨fun k l => c (k, l), fun z₁ z₂ => ?_⟩
   have hn : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hR.pos.2.ne'
   set T : ℂ := Function.Periodic.qParam p z₁ with hT
   set U : ℂ := Function.Periodic.qParam p z₂ with hU
-  have hbSq : ∀ i i', HasSum (fun q : ℕ × ℕ => (β i q.1 : ℂ) * (β i' q.2 : ℂ) * T ^ q.1 * U ^ q.2)
+  have hHasSum : ∀ i i', HasSum (fun q : ℕ × ℕ => (β i q.1 : ℂ) * (β i' q.2 : ℂ) * T ^ q.1 * U ^ q.2)
       ((T ^ A * b i z₁) * (U ^ A * b i' z₂)) := by
     intro i i'
     have hF : HasSum (fun k => (β i k : ℂ) * T ^ k) (T ^ A * b i z₁) := (hR.expansion i).2 z₁
@@ -92,7 +92,7 @@ private theorem good_approx_has_bi_q_expansion {S : Type} [CommRing S] [Algebra 
     convert hF.mul hG' hs using 2 with q
     ring
   have hsum := hasSum_sum (s := Finset.univ) fun i _ => hasSum_sum (s := Finset.univ) fun i' _ =>
-    (hbSq i i').mul_left (m ψ₁ i i' : ℂ)
+    (hHasSum i i').mul_left (m ψ₁ i i' : ℂ)
   rw [← hasSum_mul_left_iff hn]
   convert hsum using 1
   · funext q
@@ -107,7 +107,7 @@ private theorem good_approx_has_bi_q_expansion {S : Type} [CommRing S] [Algebra 
     refine Finset.sum_congr rfl fun i' _ => ?_
     ring
   · rw [show T ^ A * U ^ A * R ψ₁ z₁ z₂ = (T ^ A * U ^ A) * R ψ₁ z₁ z₂ from rfl, ← mul_assoc,
-      mul_comm (n : ℂ), mul_assoc, hR.tensor ψ₁ z₁ z₂ hDetAux4, Finset.mul_sum]
+      mul_comm (n : ℂ), mul_assoc, hR.tensor ψ₁ z₁ z₂ hDet29, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i' _ => ?_
@@ -121,7 +121,7 @@ private lemma univ_val_map_equiv {α β : Type} [Fintype α] [Fintype β] (e : �
   rfl
 
 omit [NumberField L] in
-private theorem exists_translate_family_over_j (hQBound : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
+private theorem exists_translate_family_over_j (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
     (hζ : IsPrimitiveRoot ζ p) {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
@@ -145,75 +145,75 @@ private theorem exists_translate_family_over_j (hQBound : TwoVariableQExpansionP
   let _ : Algebra v'.integer ℂ := (K.subtype.comp v'.integer.subtype).toAlgebra
   have hcyc : ∀ z ∈ cyclotomicIntegers p, ∃ a : v'.integer, ((a : K) : ℂ) = z := by
     set u : ℂ := ZMod.stdAddChar (1 : ZMod p) with hu
-    have hInd2 : u ^ p = 1 := by
+    have huPow : u ^ p = 1 := by
       rw [hu, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one, ZMod.natCast_self,
         AddChar.map_zero_eq_one]
-    obtain ⟨i, -, hi⟩ := (hζ.map_of_injective ι.injective).eq_pow_of_pow_eq_one hInd2
-    have hAdjoinAux : u ∈ K := by
+    obtain ⟨i, -, hi⟩ := (hζ.map_of_injective ι.injective).eq_pow_of_pow_eq_one huPow
+    have huMem : u ∈ K := by
       rw [← hi, ← map_pow]
       exact hK _
-    have hx : v' ⟨u, hAdjoinAux⟩ ≤ 1 := by
-      have h1 : (⟨u, hAdjoinAux⟩ : K) ^ p = 1 := Subtype.ext (by simp [hInd2])
+    have hx : v' ⟨u, huMem⟩ ≤ 1 := by
+      have h1 : (⟨u, huMem⟩ : K) ^ p = 1 := Subtype.ext (by simp [huPow])
       exact (pow_le_one_iff (Fact.out : p.Prime).ne_zero).1 (by rw [← map_pow, h1, map_one])
     have hle : cyclotomicIntegers p ≤ v'.integer.map K.subtype :=
-      Subring.closure_le.2 (Set.singleton_subset_iff.2 (Subring.mem_map.2 ⟨⟨u, hAdjoinAux⟩, hx, rfl⟩))
+      Subring.closure_le.2 (Set.singleton_subset_iff.2 (Subring.mem_map.2 ⟨⟨u, huMem⟩, hx, rfl⟩))
     intro z hz
     obtain ⟨k, hk, rfl⟩ := Subring.mem_map.1 (hle hz)
     exact ⟨⟨k, hk⟩, rfl⟩
   set red : SL(2, ℤ) →* SL(2, ZMod p) := Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p))
     with hReductionBound
-  have hRedMatrix : ∀ γ : SL(2, ℤ), ((red γ : SL(2, ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) =
+  have hRedApply : ∀ γ : SL(2, ℤ), ((red γ : SL(2, ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) =
       γ.1.map ((↑) : ℤ → ZMod p) := fun γ => rfl
   set H := red.range with hH
   have hlift : ∀ x : H, ∃ g : SL(2, ℤ), red g = x := fun x => x.2
   choose lift hlift using hlift
-  have hBase4 : ∀ {γ : SL(2, ℤ)}, red γ = 1 → γ.1.map ((↑) : ℤ → ZMod p) = 1 := fun h => by
-    rw [← hRedMatrix, h]
+  have hRedKer : ∀ {γ : SL(2, ℤ)}, red γ = 1 → γ.1.map ((↑) : ℤ → ZMod p) = 1 := fun h => by
+    rw [← hRedApply, h]
     rfl
-  have hAgreement : ∀ {g g' : SL(2, ℤ)}, red g = red g' → red (g * g'⁻¹) = 1 := fun h => by
+  have hRedMulInv : ∀ {g g' : SL(2, ℤ)}, red g = red g' → red (g * g'⁻¹) = 1 := fun h => by
     rw [map_mul, map_inv, h, mul_inv_cancel]
-  have hSmulCompat : ∀ (g g' : SL(2, ℤ)) (z : ℍ), g • z = (g * g'⁻¹) • g' • z := fun g g' z => by
+  have hSmulSplit : ∀ (g g' : SL(2, ℤ)) (z : ℍ), g • z = (g * g'⁻¹) • g' • z := fun g g' z => by
     rw [mul_smul, inv_smul_smul]
   set F₀ : H × H → ℍ → ℍ → ℂ := fun i z₁ z₂ => R ψ (lift i.1 • z₁) (lift i.2 • z₂) *
     T₁ (lift i.1 • z₁) * T₂ (lift i.2 • z₂) with hF₀
-  have hRedCompat : ∀ (g h : SL(2, ℤ)) (x y : H), red g = x → red h = y → ∀ z₁ z₂,
+  have hRedAct : ∀ (g h : SL(2, ℤ)) (x y : H), red g = x → red h = y → ∀ z₁ z₂,
       R ψ (g • z₁) (h • z₂) * T₁ (g • z₁) * T₂ (h • z₂) = F₀ (x, y) z₁ z₂ := by
     intro g h x y hx hy z₁ z₂
-    have h₁ := hAgreement (g := g) (g' := lift x) (by rw [hx, hlift])
-    have h₂ := hAgreement (g := h) (g' := lift y) (by rw [hy, hlift])
+    have h₁ := hRedMulInv (g := g) (g' := lift x) (by rw [hx, hlift])
+    have h₂ := hRedMulInv (g := h) (g' := lift y) (by rw [hy, hlift])
     simp only [hF₀]
-    rw [hSmulCompat g (lift x), hSmulCompat h (lift y), hl₁ _ (hBase4 h₁), hl₂ _ (hBase4 h₂),
-      (hR.center_equivariant ψ _ 1 _ _ hψ).2, hBase4 h₁, mul_one]
-    have h3 := (hR.center_equivariant ψ 1 (h * (lift y)⁻¹) (lift x • z₁) (lift y • z₂) hψ).1
-    rw [hBase4 h₂, one_mul] at h3
+    rw [hSmulSplit g (lift x), hSmulSplit h (lift y), hl₁ _ (hRedKer h₁), hl₂ _ (hRedKer h₂),
+      (hR.transport7 ψ _ 1 _ _ hψ).2, hRedKer h₁, mul_one]
+    have h3 := (hR.transport7 ψ 1 (h * (lift y)⁻¹) (lift x • z₁) (lift y • z₂) hψ).1
+    rw [hRedKer h₂, one_mul] at h3
     rw [h3]
-  have hRewrite2 : ∀ γ δ : SL(2, ℤ), ∃ σ : Equiv.Perm (H × H), ∀ i z₁ z₂,
+  have hPerm : ∀ γ δ : SL(2, ℤ), ∃ σ : Equiv.Perm (H × H), ∀ i z₁ z₂,
       F₀ i (γ • z₁) (δ • z₂) = F₀ (σ i) z₁ z₂ := by
     intro γ δ
     refine ⟨Equiv.prodCongr (Equiv.mulRight ⟨red γ, γ, rfl⟩) (Equiv.mulRight ⟨red δ, δ, rfl⟩),
       fun i z₁ z₂ => ?_⟩
     simp only [hF₀, ← mul_smul]
-    exact hRedCompat _ _ _ _ (by rw [map_mul, hlift]; rfl) (by rw [map_mul, hlift]; rfl) z₁ z₂
-  have hExpEq : ∀ g h : SL(2, ℤ), ∃ c : ℕ → ℕ → v'.integer,
+    exact hRedAct _ _ _ _ (by rw [map_mul, hlift]; rfl) (by rw [map_mul, hlift]; rfl) z₁ z₂
+  have hIntegral : ∀ g h : SL(2, ℤ), ∃ c : ℕ → ℕ → v'.integer,
       ModularForm.HasBiQExpansionWithPoles p A A c fun z₁ z₂ => R ψ (g • z₁) (h • z₂) := by
     intro g h
     set ψ₁ := ((red h⁻¹ : SL(2, ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) *
       (ψ * (red g : Matrix (Fin 2) (Fin 2) (ZMod p))) with hψ₁
-    have hDetAux4 : ψ₁.det = t := by
+    have hDet29 : ψ₁.det = t := by
       rw [hψ₁, Matrix.det_mul, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe,
         Matrix.SpecialLinearGroup.det_coe, hψ, one_mul, mul_one]
-    have hDist8 : ∀ z₁ z₂, R ψ (g • z₁) (h • z₂) = R ψ₁ z₁ z₂ := by
+    have hRShift : ∀ z₁ z₂, R ψ (g • z₁) (h • z₂) = R ψ₁ z₁ z₂ := by
       intro z₁ z₂
-      have h1 := (hR.center_equivariant ψ g 1 z₁ (h • z₂) hψ).2
-      have h2 := (hR.center_equivariant ψ₁ 1 h z₁ z₂ hDetAux4).1
+      have h1 := (hR.transport7 ψ g 1 z₁ (h • z₂) hψ).2
+      have h2 := (hR.transport7 ψ₁ 1 h z₁ z₂ hDet29).1
       have h3 : h.1.map ((↑) : ℤ → ZMod p) * ψ₁ = ψ * g.1.map ((↑) : ℤ → ZMod p) := by
-        rw [hψ₁, ← Matrix.mul_assoc, ← hRedMatrix, ← Matrix.SpecialLinearGroup.coe_mul, ← map_mul,
-          mul_inv_cancel, map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul, hRedMatrix]
+        rw [hψ₁, ← Matrix.mul_assoc, ← hRedApply, ← Matrix.SpecialLinearGroup.coe_mul, ← map_mul,
+          mul_inv_cancel, map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul, hRedApply]
       rw [h1, ← h3, h2]
     obtain ⟨c, hc⟩ := good_approx_has_bi_q_expansion (S := v'.integer)
-      (fun z hz => hcyc z hz) hR hDetAux4
-    exact ⟨c, fun z₁ z₂ => by simpa only [hDist8] using hc z₁ z₂⟩
-  have hTExp : ∀ (T : ℍ → ℂ), (∀ γ : SL(2, ℤ), ∃ (B : ℕ) (φ : ℕ → ℂ),
+      (fun z hz => hcyc z hz) hR hDet29
+    exact ⟨c, fun z₁ z₂ => by simpa only [hRShift] using hc z₁ z₂⟩
+  have hExpansion : ∀ (T : ℍ → ℂ), (∀ γ : SL(2, ℤ), ∃ (B : ℕ) (φ : ℕ → ℂ),
       HasShiftedQExpansion2 p B (fun z => T (γ • z)) φ ∧ ∀ k, ∃ h : φ k ∈ K, v' ⟨φ k, h⟩ ≤ 1) →
       ∃ B : ℕ, ∀ x : H, ∃ c : ℕ → v'.integer,
         ModularForm.HasQExpansionWithPole p B c fun z => T (lift x • z) := by
@@ -221,20 +221,20 @@ private theorem exists_translate_family_over_j (hQBound : TwoVariableQExpansionP
     have h1 : ∀ x : H, ∃ (B : ℕ) (c : ℕ → v'.integer),
         ModularForm.HasQExpansionWithPole p B c fun z => T (lift x • z) := by
       intro x
-      obtain ⟨B, φ, hφ, hWitness⟩ := hT (lift x)
-      choose hK' hv' using hWitness
+      obtain ⟨B, φ, hφ, hPhiSpec⟩ := hT (lift x)
+      choose hK' hv' using hPhiSpec
       exact ⟨B, fun k => ⟨⟨φ k, hK' k⟩, hv' k⟩, hφ.2⟩
     choose B c hc using h1
     refine ⟨Finset.univ.sup B, fun x => ?_⟩
     have h := (hc x).shift_coeffs (Finset.univ.sup B - B x)
     rw [Nat.add_sub_cancel' (Finset.le_sup (Finset.mem_univ x))] at h
     exact ⟨_, h⟩
-  obtain ⟨B₁, hB₁⟩ := hTExp T₁ he₁
-  obtain ⟨B₂, hB₂⟩ := hTExp T₂ he₂
+  obtain ⟨B₁, hB₁⟩ := hExpansion T₁ he₁
+  obtain ⟨B₂, hB₂⟩ := hExpansion T₂ he₂
   have hmem : ∀ i : H × H, ∃ c : ℕ → ℕ → v'.integer,
       ModularForm.HasBiQExpansionWithPoles p (A + B₁) (A + B₂) c (F₀ i) := by
     intro i
-    obtain ⟨hSqTermNonneg, hcR⟩ := hExpEq (lift i.1) (lift i.2)
+    obtain ⟨cR, hcR⟩ := hIntegral (lift i.1) (lift i.2)
     obtain ⟨c₁, hc₁⟩ := hB₁ i.1
     obtain ⟨c₂, hc₂⟩ := hB₂ i.2
     have h := bi_q_expansion_with_poles_mul hcR (ModularForm.HasBiQExpansionWithPoles.external_product hc₁ hc₂)
@@ -243,23 +243,23 @@ private theorem exists_translate_family_over_j (hQBound : TwoVariableQExpansionP
       funext z₁ z₂
       simp only [hF₀, mul_assoc]] at h
     exact ⟨_, h⟩
-  choose cm hExpFactor using hmem
-  have hPolyBound4 : ∀ k, ∃ P : MvPolynomial (Fin 2) v'.integer, ∀ z₁ z₂,
+  choose cm hFixedMatrix using hmem
+  have hPoly : ∀ k, ∃ P : MvPolynomial (Fin 2) v'.integer, ∀ z₁ z₂,
       (Finset.univ.val.map fun i => F₀ i z₁ z₂).esymm k = MvPolynomial.aeval ![modularJ z₁, modularJ z₂] P := by
     intro k
     obtain ⟨c, -, hc⟩ := ModularForm.HasBiQExpansionWithPoles.exists_esymm_coeffs_mem_ideal_pow ⊤ (fun _ _ _ => Submodule.mem_top)
-      hExpFactor k
+      hFixedMatrix k
     have hinv : ∀ (γ δ : SL(2, ℤ)) z₁ z₂, (Finset.univ.val.map fun i => F₀ i (γ • z₁) (δ • z₂)).esymm k =
         (Finset.univ.val.map fun i => F₀ i z₁ z₂).esymm k := by
       intro γ δ z₁ z₂
-      obtain ⟨σ, hσ⟩ := hRewrite2 γ δ
+      obtain ⟨σ, hσ⟩ := hPerm γ δ
       simp only [hσ]
       rw [univ_val_map_equiv σ fun i => F₀ i z₁ z₂]
-    obtain ⟨P, -, -, -, hP⟩ := hQBound v'.integer ⊤ p _ _ c _ (Fact.out : p.Prime).pos
+    obtain ⟨P, -, -, -, hP⟩ := hTwoVarQExp v'.integer ⊤ p _ _ c _ (Fact.out : p.Prime).pos
       (fun γ z₁ z₂ => by simpa using hinv γ 1 z₁ z₂) (fun δ z₁ z₂ => by simpa using hinv 1 δ z₁ z₂)
       (fun _ _ => Submodule.mem_top) hc
     exact ⟨P, hP⟩
-  choose P hP using hPolyBound4
+  choose P hP using hPoly
   set eq := Fintype.equivFin (H × H) with heq
   refine ⟨Fintype.card (H × H), fun i => F₀ (eq.symm i), fun k => (P k).map v'.integer.subtype,
     fun k e => ?_, fun k z₁ z₂ => ?_, ⟨eq (1, 1), fun z₁ z₂ => ?_⟩, fun i => ?_⟩
@@ -269,17 +269,17 @@ private theorem exists_translate_family_over_j (hQBound : TwoVariableQExpansionP
       MvPolynomial.eval_map, MvPolynomial.aeval_def]
     rfl
   · beta_reduce
-    rw [Equiv.symm_apply_apply, ← hRedCompat 1 1 1 1 (map_one red) (map_one red), one_smul, one_smul]
+    rw [Equiv.symm_apply_apply, ← hRedAct 1 1 1 1 (map_one red) (map_one red), one_smul, one_smul]
   · exact ⟨lift (eq.symm i).1, lift (eq.symm i).2, fun z₁ z₂ => rfl⟩
 
 theorem exists_approx_polynomial_relation
-    (hQBound : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
+    (hTwoVarQExp : TwoVariableQExpansionPolynomialInJ) {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
     (hζ : IsPrimitiveRoot ζ p) {w : HeightOneSpectrum (𝓞 L)} {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
     {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R)
     (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (K : Subfield ℂ)
-    (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0) (hLimit4 : ValuationExtendsPrimeOrder ι w K hK v')
+    (hK : ∀ x : L, ι x ∈ K) (v' : Valuation K ℝ≥0) (hExtends4 : ValuationExtendsPrimeOrder ι w K hK v')
     {τ₁ τ₂ : ℍ} (s : Finset (Matrix (Fin 2) (Fin 2) ℤ))
     (hs : ∀ X ∈ s, IsSmallModularWitness ψ X ∧ IsMobiusTransform X τ₁ τ₂ ∧ -X ∉ s) {T₁ T₂ : ℍ → ℂ}
     (hl₁ : ∀ γ : SL(2, ℤ), γ.1.map ((↑) : ℤ → ZMod p) = 1 → ∀ z, T₁ (γ • z) = T₁ z)
@@ -302,8 +302,8 @@ theorem exists_approx_polynomial_relation
       ∀ (z₁ z₂ : ℍ) (h₁ : modularJ z₁ ∈ K) (h₂ : modularJ z₂ ∈ K) (h : R ψ z₁ z₂ * T₁ z₁ * T₂ z₂ ∈ K),
         (Q.map (MvPolynomial.eval (![⟨_, h₁⟩, ⟨_, h₂⟩] : Fin 2 → K))).eval ⟨_, h⟩ = 0 := by
   classical
-  obtain ⟨d, F, P, hIntegral46, hPEval3, ⟨i₀, hi₀⟩, hFg⟩ :=
-    exists_translate_family_over_j hQBound hζ hR ψ hψ K hK v' hl₁ hl₂ he₁ he₂
+  obtain ⟨d, F, P, hPSpec, hFProp, ⟨i₀, hi₀⟩, hFg⟩ :=
+    exists_translate_family_over_j hTwoVarQExp hζ hR ψ hψ K hK v' hl₁ hl₂ he₁ he₂
   have hc₁ : Continuous T₁ := by
     obtain ⟨B, φ, hφ, -⟩ := he₁ 1
     simpa using hφ.1.continuous
@@ -318,47 +318,47 @@ theorem exists_approx_polynomial_relation
     obtain ⟨C, r₀, hr₀, hC⟩ :=
       norm_translate_product_le_pow hR ψ hψ s hs hc₁ hc₂ hv₁ hv₂ g h
     exact ⟨C, r₀, hr₀, fun z₁ z₂ ε hε h₁ h₂ => (hgh z₁ z₂).symm ▸ hC z₁ z₂ ε hε h₁ h₂⟩
-  choose squareSite degreeBound3 hrf hCf using hmem
-  have hNonzero : (Finset.univ : Finset (Fin d)).Nonempty := ⟨i₀, Finset.mem_univ _⟩
-  set r₁ := Finset.univ.inf' hNonzero degreeBound3 with hr₁
-  have hrOne2 : 0 < r₁ := (Finset.lt_inf'_iff hNonzero).2 fun i _ => hrf i
-  set fiberTranslationCentralizer := ∑ i, |squareSite i| with hCBound2
-  have hCentNonneg : 0 ≤ fiberTranslationCentralizer := Finset.sum_nonneg fun i _ => abs_nonneg _
-  have hFLe : ∀ i (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
-      ‖F i z₁ z₂‖ ≤ fiberTranslationCentralizer * ε ^ μ := by
+  choose radiusOf2 radiusBound5 hrf hCf using hmem
+  have hUnivNonempty : (Finset.univ : Finset (Fin d)).Nonempty := ⟨i₀, Finset.mem_univ _⟩
+  set r₁ := Finset.univ.inf' hUnivNonempty radiusBound5 with hr₁
+  have hrOnePos : 0 < r₁ := (Finset.lt_inf'_iff hUnivNonempty).2 fun i _ => hrf i
+  set absSum := ∑ i, |radiusOf2 i| with hCBound2
+  have hAbsNonneg : 0 ≤ absSum := Finset.sum_nonneg fun i _ => abs_nonneg _
+  have hLocalBound : ∀ i (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
+      ‖F i z₁ z₂‖ ≤ absSum * ε ^ μ := by
     intro i z₁ z₂ ε hε h₁ h₂
     have hε0 : 0 ≤ ε := dist_nonneg.trans h₁
     refine (hCf i z₁ z₂ ε (hε.trans_le (Finset.inf'_le _ (Finset.mem_univ i))) h₁ h₂).trans ?_
     refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hε0 _)
     exact (le_abs_self _).trans
-      (Finset.single_le_sum (f := fun i => |squareSite i|) (fun i _ => abs_nonneg _) (Finset.mem_univ i))
+      (Finset.single_le_sum (f := fun i => |radiusOf2 i|) (fun i _ => abs_nonneg _) (Finset.mem_univ i))
   set E : ℕ → ℍ → ℍ → ℂ := fun k z₁ z₂ => (Finset.univ.val.map fun i => F i z₁ z₂).esymm k with hE
-  have hELe : ∀ k (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
-      ‖E k z₁ z₂‖ ≤ ((Finset.univ : Finset (Fin d)).powersetCard k).card * fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+  have hLocalBoundK : ∀ k (z₁ z₂ : ℍ) (ε : ℝ), ε < r₁ → dist z₁ τ₁ ≤ ε → dist z₂ τ₂ ≤ ε →
+      ‖E k z₁ z₂‖ ≤ ((Finset.univ : Finset (Fin d)).powersetCard k).card * absSum ^ k * ε ^ (k * μ) := by
     intro k z₁ z₂ ε hε h₁ h₂
     have hε0 : 0 ≤ ε := dist_nonneg.trans h₁
     simp only [hE]
     rw [Finset.esymm_map_val]
     refine (norm_sum_le _ _).trans ?_
-    have hPointwise : ∀ u ∈ (Finset.univ : Finset (Fin d)).powersetCard k,
-        ‖∏ i ∈ u, F i z₁ z₂‖ ≤ fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+    have hSubsetBound : ∀ u ∈ (Finset.univ : Finset (Fin d)).powersetCard k,
+        ‖∏ i ∈ u, F i z₁ z₂‖ ≤ absSum ^ k * ε ^ (k * μ) := by
       intro u hu
       rw [Finset.mem_powersetCard] at hu
       rw [norm_prod]
-      calc ∏ i ∈ u, ‖F i z₁ z₂‖ ≤ ∏ _i ∈ u, fiberTranslationCentralizer * ε ^ μ :=
-            Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hFLe i z₁ z₂ ε hε h₁ h₂
-        _ = fiberTranslationCentralizer ^ k * ε ^ (k * μ) := by
+      calc ∏ i ∈ u, ‖F i z₁ z₂‖ ≤ ∏ _i ∈ u, absSum * ε ^ μ :=
+            Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hLocalBound i z₁ z₂ ε hε h₁ h₂
+        _ = absSum ^ k * ε ^ (k * μ) := by
           rw [Finset.prod_const, hu.2, mul_pow, ← pow_mul, mul_comm μ k]
-    refine (Finset.sum_le_sum hPointwise).trans ?_
+    refine (Finset.sum_le_sum hSubsetBound).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
   set c : Fin d → MvPolynomial (Fin 2) K :=
     fun i => MvPolynomial.C ((-1) ^ (d - (i : ℕ))) * P (d - (i : ℕ)) with hc
   set Q : Polynomial (MvPolynomial (Fin 2) K) :=
     Polynomial.X ^ d + ∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ) with hQ
-  have hdeg : (∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
+  have hDegLt : (∑ i : Fin d, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ)).degree < (d : WithBot ℕ) :=
     Polynomial.degree_sum_fin_lt c
-  have hQ2 : Q.Monic := Polynomial.monic_X_pow_add hdeg
-  have hQAux : Q.natDegree = d := by
+  have hQMonic : Q.Monic := Polynomial.monic_X_pow_add hDegLt
+  have hQNatDeg : Q.natDegree = d := by
     rw [hQ, Polynomial.natDegree_add_eq_left_of_degree_lt (by rwa [Polynomial.degree_X_pow]),
       Polynomial.natDegree_X_pow]
   have hcoeff : ∀ k, Q.coeff k = if k = d then 1 else if hk : k < d then c ⟨k, hk⟩ else 0 := by
@@ -372,28 +372,28 @@ theorem exists_approx_polynomial_relation
     · rw [Finset.sum_eq_zero fun (i : Fin d) _ => ite_eq_right fun (h : k = (i : ℕ)) => hk (h ▸ i.2), dite_eq_right hk, add_zero]
   have hv1 : ∀ k : ℕ, v' ((-1 : K) ^ k) = 1 := fun k => by
     rw [map_pow, Valuation.map_neg, map_one, one_pow]
-  have hCoeffFormula3 : ∀ (k : ℕ) (hk : k < d) (z₁ z₂ : ℍ),
+  have hEvalCoeff : ∀ (k : ℕ) (hk : k < d) (z₁ z₂ : ℍ),
       MvPolynomial.eval ![modularJ z₁, modularJ z₂] (MvPolynomial.map K.subtype (c ⟨k, hk⟩)) =
         (-1) ^ (d - k) * E (d - k) z₁ z₂ := by
     intro k hk z₁ z₂
-    simp only [hc, hE, map_mul, MvPolynomial.map_C, MvPolynomial.eval_C, ← hPEval3]
+    simp only [hc, hE, map_mul, MvPolynomial.map_C, MvPolynomial.eval_C, ← hFProp]
     simp
-  refine ⟨Q, hQ2, fun i e => ?_, fun i => ?_, fun z₁ z₂ h₁ h₂ h => ?_⟩
+  refine ⟨Q, hQMonic, fun i e => ?_, fun i => ?_, fun z₁ z₂ h₁ h₂ h => ?_⟩
   · rw [hcoeff]
     split_ifs with h1 h2
     · rw [MvPolynomial.coeff_one]
       split_ifs <;> simp
     · rw [hc, MvPolynomial.coeff_C_mul, map_mul, hv1, one_mul]
-      exact hIntegral46 _ e
+      exact hPSpec _ e
     · simp
-  · rw [hQAux]
+  · rw [hQNatDeg]
     by_cases hi : i < d
     · obtain ⟨C, hC⟩ : ∃ C : ℝ, C = ((Finset.univ : Finset (Fin d)).powersetCard (d - i)).card *
-          fiberTranslationCentralizer ^ (d - i) := ⟨_, rfl⟩
-      refine ⟨C, r₁, hrOne2, fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
-      rw [hcoeff, ite_eq_right hi.ne, dite_eq_left hi, hCoeffFormula3, norm_mul, norm_pow, norm_neg, norm_one, one_pow,
+          absSum ^ (d - i) := ⟨_, rfl⟩
+      refine ⟨C, r₁, hrOnePos, fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
+      rw [hcoeff, ite_eq_right hi.ne, dite_eq_left hi, hEvalCoeff, norm_mul, norm_pow, norm_neg, norm_one, one_pow,
         one_mul, hC]
-      exact hELe _ z₁ z₂ ε hε h₁ h₂
+      exact hLocalBoundK _ z₁ z₂ ε hε h₁ h₂
     · refine ⟨1, 1, one_pos, fun z₁ z₂ ε hε h₁ h₂ => ?_⟩
       rw [Nat.sub_eq_zero_of_le (not_lt.1 hi), zero_mul, pow_zero, hcoeff]
       split_ifs <;> simp
@@ -405,21 +405,21 @@ theorem exists_approx_polynomial_relation
       refine MvPolynomial.ringHom_ext (fun a => by simp) fun j => ?_
       fin_cases j <;> simp [hx]
     set S : Multiset ℂ := Finset.univ.val.map fun i => F i z₁ z₂ with hS
-    have hCardS : Multiset.card S = d := by simp [hS]
-    have hProdBound : (Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
+    have hCard : Multiset.card S = d := by simp [hS]
+    have hMapEval : (Q.map ((MvPolynomial.eval ![modularJ z₁, modularJ z₂]).comp
         (MvPolynomial.map K.subtype))) = (S.map fun u => Polynomial.X - Polynomial.C u).prod := by
       ext k
       rw [Polynomial.coeff_map, hcoeff]
       by_cases hk : k ≤ d
-      · rw [Multiset.prod_X_sub_C_coeff S (hCardS ▸ hk), hCardS]
+      · rw [Multiset.prod_X_sub_C_coeff S (hCard ▸ hk), hCard]
         rcases hk.lt_or_eq with hk | rfl
-        · rw [ite_eq_right hk.ne, dite_eq_left hk, RingHom.comp_apply, hCoeffFormula3]
+        · rw [ite_eq_right hk.ne, dite_eq_left hk, RingHom.comp_apply, hEvalCoeff]
         · simp [Multiset.esymm, Multiset.powersetCard_zero_left]
       · rw [ite_eq_right (by omega), dite_eq_right (by omega), map_zero, Polynomial.coeff_eq_zero_of_natDegree_lt]
-        rw [Polynomial.natDegree_multiset_prod_X_sub_C_eq_card, hCardS]
+        rw [Polynomial.natDegree_multiset_prod_X_sub_C_eq_card, hCard]
         omega
     rw [map_zero, ← Polynomial.eval₂_at_apply, ← Polynomial.eval_map, Polynomial.map_map, hcomp,
-      hProdBound, Polynomial.eval_multiset_prod]
+      hMapEval, Polynomial.eval_multiset_prod]
     rw [Multiset.map_map]
     refine Multiset.prod_eq_zero (Multiset.mem_map.2 ⟨F i₀ z₁ z₂,
       Multiset.mem_map.2 ⟨i₀, Finset.mem_univ_val _, rfl⟩, ?_⟩)

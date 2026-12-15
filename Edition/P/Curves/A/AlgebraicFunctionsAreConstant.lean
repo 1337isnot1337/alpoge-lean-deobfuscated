@@ -31,27 +31,27 @@ open CategoryTheory AlgebraicGeometry Limits TensorProduct in
 theorem algebraic_functions_constant_proof : AlgebraicFunctionsAreConstant := by
   intro F _ C f hf
   have hint : IsIntegral F f := hf.isIntegral
-  obtain ⟨U, hGenMem3, s, hs⟩ := C.X.presheaf.exists_germ_eq (x := genericPoint C.X) f
-  obtain ⟨_, ⟨V, hV, rfl⟩, hEtaVBound, hVU⟩ :=
-    C.X.isBasis_affineOpens.exists_subset_of_mem_open hGenMem3 U.2
+  obtain ⟨U, hGenericMem, s, hs⟩ := C.X.presheaf.exists_germ_eq (x := genericPoint C.X) f
+  obtain ⟨_, ⟨V, hV, rfl⟩, hGenericMemV, hVU⟩ :=
+    C.X.isBasis_affineOpens.exists_subset_of_mem_open hGenericMem U.2
   have hVU' : V ≤ U := hVU
   replace hV : IsAffineOpen V := hV
-  have : Nonempty V := ⟨⟨genericPoint C.X, hEtaVBound⟩⟩
+  have : Nonempty V := ⟨⟨genericPoint C.X, hGenericMemV⟩⟩
   let A := Γ(C.X, V)
   let a : A := C.X.presheaf.map (homOfLE hVU').op s
   let ψ : F →+* A := ((Scheme.ΓSpecIso (.of F)).inv ≫ C.hom.appTop ≫
     C.X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom
   let : Algebra F A := ψ.toAlgebra
   let g : A →ₐ[F] C.field :=
-    { (C.X.presheaf.germ V (genericPoint C.X) hEtaVBound).hom with
+    { (C.X.presheaf.germ V (genericPoint C.X) hGenericMemV).hom with
       commutes' := fun c => by
-        change (C.X.presheaf.germ V _ hEtaVBound).hom (ψ c) = (SmoothCurveData.constants2 C.hom) c
+        change (C.X.presheaf.germ V _ hGenericMemV).hom (ψ c) = (SmoothCurveData.constants2 C.hom) c
         simp only [ψ, SmoothCurveData.constants2]
         rw [← CommRingCat.comp_apply]
         simp only [Category.assoc, TopCat.Presheaf.germ_res] }
-  have hg : Function.Injective g := germ_injective_of_isIntegral _ _ hEtaVBound
+  have hg : Function.Injective g := germ_injective_of_isIntegral _ _ hGenericMemV
   have hga : g a = f := by
-    change (C.X.presheaf.germ V _ hEtaVBound).hom (C.X.presheaf.map (homOfLE hVU').op s) = f
+    change (C.X.presheaf.germ V _ hGenericMemV).hom (C.X.presheaf.map (homOfLE hVU').op s) = f
     rw [TopCat.Presheaf.germ_res_apply]
     exact hs
   have hp : Polynomial.aeval a (minpoly F f) = 0 := by

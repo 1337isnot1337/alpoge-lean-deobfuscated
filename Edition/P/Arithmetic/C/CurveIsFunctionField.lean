@@ -10,7 +10,7 @@ public import P.Arithmetic.U.UniformityCountingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 open IntermediateField
 
 namespace CurveFieldIsOneVar
@@ -41,4 +41,4 @@ theorem curve_is_function_field : CurveFieldIsOneVar := by
   obtain ⟨⟨t, ht, hfin⟩, hclosed⟩ := h
   exact ⟨fg_top_of_finite_dimensional_adjoin t, trdeg_eq_one_of_finite t ht, fun x hx => hclosed x hx⟩
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

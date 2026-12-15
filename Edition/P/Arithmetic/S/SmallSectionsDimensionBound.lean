@@ -63,22 +63,22 @@ theorem finrank_small_sections_le (heightFacts : NormScalingInvarianceAll) (hC :
   induction r with
   | zero =>
     intro e he hr ha h1 U hU hx
-    have hU3 : finrank L U = 0 := Module.finrank_zero_of_subsingleton
-    have hWitness : ∀ b : NormalizedPlace L t, determinantNorm Ω (ν b) e = 1 := fun b => by simp [determinantNorm]
-    have haDegreeBound : avgLogCovolume ν (Submodule.span Ω (Set.range e)) = 0 := by
+    have hRankZero : finrank L U = 0 := Module.finrank_zero_of_subsingleton
+    have hEval : ∀ b : NormalizedPlace L t, determinantNorm Ω (ν b) e = 1 := fun b => by simp [determinantNorm]
+    have hZero : avgLogCovolume ν (Submodule.span Ω (Set.range e)) = 0 := by
       rw [(hB L Ω t hb V V V ν 0 e ha he).2.1]
       have hz : (fun b : NormalizedPlace L t => size2 (determinantNorm Ω (ν b) e)) = 0 := funext fun b => by
-        rw [hWitness b, neg_log_one]
+        rw [hEval b, neg_log_one]
         rfl
       rw [hz]
       exact hM.linear2.map_zero10
-    rw [hU3, haDegreeBound]
+    rw [hRankZero, hZero]
     simp
   | succ n ih =>
     intro e he hr ha h1 U hU hx
-    obtain ⟨D, hD0, hDBound2, hPairNondeg⟩ := exists_divisor_bounding_last_coeff heightFacts hC hS hB hb hM N ν e he hr ha h1
-    obtain ⟨hApproxCtl, -⟩ := hM.slot_optional_label_card_le N
-    have := hApproxCtl
+    obtain ⟨D, hD0, hDBound, hDSpec⟩ := exists_divisor_bounding_last_coeff heightFacts hC hS hB hb hM N ν e he hr ha h1
+    obtain ⟨hMFirst, -⟩ := hM.slot_optional_label_card_le N
+    have := hMFirst
     have := hC.finiteDim L N.1 D
     let φ : U →ₗ[L] Ω := (LinearMap.proj (R := L) (φ := fun _ : Fin (n + 1) => Ω) (Fin.last n)).comp
       U.subtype
@@ -90,7 +90,7 @@ theorem finrank_small_sections_le (heightFacts : NormScalingInvarianceAll) (hC :
     have hrange : LinearMap.range φ ≤ (riemannRochSpace2 L D).map ι := by
       rintro _ ⟨u, rfl⟩
       obtain ⟨hN, hν⟩ := hx u.1 u.2
-      refine ⟨⟨u.1 (Fin.last n), hN _⟩, hPairNondeg _ ⟨fun i => u.1 i.castSucc, fun b => ?_⟩, rfl⟩
+      refine ⟨⟨u.1 (Fin.last n), hN _⟩, hDSpec _ ⟨fun i => u.1 i.castSucc, fun b => ?_⟩, rfl⟩
       have h := hν b
       rw [Fin.sum_univ_castSucc] at h
       exact h
@@ -110,12 +110,12 @@ theorem finrank_small_sections_le (heightFacts : NormScalingInvarianceAll) (hC :
       refine Fin.lastCases ?_ (fun i => ?_) j
       · rw [hlast k, hlast k']
       · exact congrFun h i
-    have hKer : finrank L (LinearMap.ker φ) = finrank L (LinearMap.range τ) :=
+    have hRankEq : finrank L (LinearMap.ker φ) = finrank L (LinearMap.range τ) :=
       (LinearMap.finrank_range_of_inj hτ).symm
     have hle : Submodule.span Ω (Set.range fun i : Fin n => e i.castSucc) ≤
         Submodule.span Ω (Set.range e) :=
       Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i.castSucc, rfl⟩)
-    have hIH2 := ih (fun i => e i.castSucc) (he.comp Fin.castSucc (Fin.castSucc_injective n))
+    have hIndStep := ih (fun i => e i.castSucc) (he.comp Fin.castSucc (Fin.castSucc_injective n))
       (independent_sections_castSucc hr) (hS L Ω t hb V V V ν _ _ ha hle) (fun b j => h1 b _) (LinearMap.range τ)
       inferInstance (by
         rintro _ ⟨k, rfl⟩
@@ -124,9 +124,9 @@ theorem finrank_small_sections_le (heightFacts : NormScalingInvarianceAll) (hC :
         have h := hν b
         rw [Fin.sum_univ_castSucc, hlast k, zero_smul, add_zero] at h
         exact h)
-    rw [← hrk, hKer]
+    rw [← hrk, hRankEq]
     push_cast
-    have hrAux5 : (finrank L (LinearMap.range φ) : ℝ) ≤ finrank L (riemannRochSpace2 L D) := by exact_mod_cast hr1
+    have hRankLe : (finrank L (LinearMap.range φ) : ℝ) ≤ finrank L (riemannRochSpace2 L D) := by exact_mod_cast hr1
     linarith
 
 end ArithmeticCore.ValuedFunctionFields.SmallSections
@@ -136,8 +136,8 @@ namespace ArithmeticCore.ValuedFunctionFields
 open Module
 
 theorem small_sections_step_holds : SmallSectionsStep := by
-  intro heightFacts hAddBound2 hC hS hB _ L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ N ν r s e g he hr ha hg hgi hgν h1
-  have h := SmallSections.finrank_small_sections_le heightFacts hC hS hB hb (hAddBound2 L Ω t hb) N ν r e he hr ha h1
+  intro heightFacts hGStep hC hS hB _ L Ω _ _ _ t hb V V' V'' _ _ _ _ _ _ N ν r s e g he hr ha hg hgi hgν h1
+  have h := SmallSections.finrank_small_sections_le heightFacts hC hS hB hb (hGStep L Ω t hb) N ν r e he hr ha h1
     (Submodule.span L (Set.range g)) (FiniteDimensional.span_of_finite L (Set.finite_range g))
     (SmallSections.span_preserves_small_sections ha hg hgν)
   rwa [finrank_span_eq_card hgi, Fintype.card_fin] at h

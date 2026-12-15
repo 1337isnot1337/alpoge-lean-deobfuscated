@@ -99,13 +99,13 @@ theorem split [IsAlgClosed k] {u : Fin 2 → S} {d : Fin 2 → Derivation A S S}
     simp only [hd'] at h3
     rw [jacobian_det_map2 φ hd', h0, hρ, hρ] at h3
     exact mul_ne_zero (pow_ne_zero 2 hs) hH (by simpa using h3)
-  obtain ⟨d'', hcAux2⟩ := hc'.exists_coordinates_away_jacobian_det y
+  obtain ⟨d'', hD⟩ := hc'.exists_coordinates_away_jacobian_det y
   simp only [map_mul] at hu
   have l : ∀ x, IsLocalization.Away.liftAlgHom (S := Localization.Away (base_scale_input d' y)) (base_scale_input d' y) h4
     (algebraMap T _ x) = ρ' x := fun x => IsLocalization.Away.lift_eq _ h4 x
   refine ⟨Localization.Away (base_scale_input d' y), inferInstance, inferInstance, IsScalarTower.toAlgHom A S _,
     IsLocalization.Away.liftAlgHom (base_scale_input d' y) h4, fun i => algebraMap T _ (y i),
-    RingHom.etale_algebraMap.mpr inferInstance, hcAux2.etale_aeval, fun x => (l (φ x)).trans (hρ x),
+    RingHom.etale_algebraMap.mpr inferInstance, hD.etale_aeval, fun x => (l (φ x)).trans (hρ x),
     fun i => (l _).trans (hy i), ?_, ?_, ?_⟩
   · exact (isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_left (isUnit_of_mul_isUnit_right hu))).map (algebraMap T _)
   · exact (isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_right hu)).map (algebraMap T _)
@@ -130,7 +130,7 @@ theorem exists_local_quadratic_expansion [IsNoetherianRing S] {u : Fin 2 → S} 
     rw [← Ideal.Quotient.eq, hU, hU]
     exact this
   have hUI : ∀ i, U i ∈ I := fun i => hU i ▸ hI _
-  obtain ⟨e, he, heBound2⟩ := Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup (I := I) (N := Ideal.span {U 0, U 1})
+  obtain ⟨e, he, hSmulLe⟩ := Submodule.exists_sub_one_mem_and_smul_le_of_fg_of_le_sup (I := I) (N := Ideal.span {U 0, U 1})
     (N' := I) (P := I) (IsNoetherian.noetherian _) le_rfl fun s hs => by
       have h0 : τ s = 0 := hs
       have := key s
@@ -141,10 +141,10 @@ theorem exists_local_quadratic_expansion [IsNoetherianRing S] {u : Fin 2 → S} 
     rwa [sub_add_cancel] at this
   have h2 : ∀ x ∈ I * I, ∃ α β γ, e * e * x = α * (U 0 * U 0) + β * (U 0 * U 1) + γ * (U 1 * U 1) := fun x hx => by
     refine Submodule.mul_induction_on hx (fun a ha b hb => ?_) ?_
-    · obtain ⟨a0, a1, ha⟩ := Ideal.mem_span_pair.mp (heBound2 (Submodule.smul_mem_pointwise_smul a e I ha))
-      obtain ⟨prodB, b1, hb⟩ := Ideal.mem_span_pair.mp (heBound2 (Submodule.smul_mem_pointwise_smul b e I hb))
+    · obtain ⟨a0, a1, ha⟩ := Ideal.mem_span_pair.mp (hSmulLe (Submodule.smul_mem_pointwise_smul a e I ha))
+      obtain ⟨coeffA, coeffB, hb⟩ := Ideal.mem_span_pair.mp (hSmulLe (Submodule.smul_mem_pointwise_smul b e I hb))
       rw [smul_eq_mul] at ha hb
-      exact ⟨a0 * prodB, a0 * b1 + a1 * prodB, a1 * b1, by linear_combination -(e * b) * ha - (a0 * U 0 + a1 * U 1) * hb⟩
+      exact ⟨a0 * coeffA, a0 * coeffB + a1 * coeffA, a1 * coeffB, by linear_combination -(e * b) * ha - (a0 * U 0 + a1 * U 1) * hb⟩
     · rintro x y ⟨a, b, c, h⟩ ⟨a', b', c', h'⟩
       exact ⟨a + a', b + b', c + c', by linear_combination h + h'⟩
   obtain ⟨α, β, γ, h⟩ := h2 _ h1

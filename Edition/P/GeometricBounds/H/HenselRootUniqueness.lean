@@ -10,7 +10,7 @@ noncomputable section
 
 open Polynomial
 
-namespace ArithmeticCore.MilnorWood2.PlaneCurveHeights.ComplexBranchEstimates.LaurentBranchProperties.HenselUniqueness
+namespace ArithmeticCore.MilnorWood2.PlaneCurveHeights.setup8.LaurentBranchProperties.HenselUniqueness
 
 theorem hensel_root_exists {A : Type} [CommRing A] (I : Ideal A) [IsAdicComplete I A] (f : A[X]) (a₀ : A)
     (h₁ : f.eval a₀ ∈ I) (h₂ : IsUnit (f.derivative.eval a₀)) : ∃ a, f.IsRoot a ∧ a - a₀ ∈ I := by
@@ -18,55 +18,55 @@ theorem hensel_root_exists {A : Type} [CommRing A] (I : Ideal A) [IsAdicComplete
     intro b hb
     obtain ⟨u, hu⟩ := h₂
     obtain ⟨q, hq⟩ := Polynomial.sub_dvd_eval_sub b a₀ f.derivative
-    have hMemRadical : f.derivative.eval b - f.derivative.eval a₀ ∈ Ideal.jacobson (⊥ : Ideal A) :=
+    have hDerivJac : f.derivative.eval b - f.derivative.eval a₀ ∈ Ideal.jacobson (⊥ : Ideal A) :=
       IsAdicComplete.le_jacobson_bot I (hq ▸ I.mul_mem_right q hb)
     have hsplit : (u : A) * ((f.derivative.eval b - f.derivative.eval a₀) * ↑u⁻¹ + 1) =
         f.derivative.eval b := by
       rw [← hu]
       linear_combination (f.derivative.eval b - ↑u) * u.mul_inv
-    exact hsplit ▸ u.isUnit.mul (Ideal.mem_jacobson_bot.mp hMemRadical _)
-  set newton_power_sum_recurrence : A → A := fun b => b - f.eval b * Ring.inverse (f.derivative.eval b) with hRewrite26
-  have move : ∀ b, newton_power_sum_recurrence b - b = -(f.eval b * Ring.inverse (f.derivative.eval b)) := fun b => by
+    exact hsplit ▸ u.isUnit.mul (Ideal.mem_jacobson_bot.mp hDerivJac _)
+  set newtonStep : A → A := fun b => b - f.eval b * Ring.inverse (f.derivative.eval b) with hRewrite26
+  have move : ∀ b, newtonStep b - b = -(f.eval b * Ring.inverse (f.derivative.eval b)) := fun b => by
     rw [hRewrite26]; ring
   have hStep39 : ∀ (n : ℕ) (b : A), b - a₀ ∈ I → f.eval b ∈ I ^ (n + 1) →
-      newton_power_sum_recurrence b - b ∈ I ^ (n + 1) ∧ f.eval (newton_power_sum_recurrence b) ∈ I ^ (n + 2) := by
+      newtonStep b - b ∈ I ^ (n + 1) ∧ f.eval (newtonStep b) ∈ I ^ (n + 2) := by
     intro n b hb hfb
-    have hStep17 : newton_power_sum_recurrence b - b ∈ I ^ (n + 1) := move b ▸ (Ideal.neg_mem_iff _).mpr (Ideal.mul_mem_right _ _ hfb)
-    refine ⟨hStep17, ?_⟩
-    obtain ⟨r, hr⟩ := Polynomial.binomExpansion f b (newton_power_sum_recurrence b - b)
-    have hLin2 : f.eval b + f.derivative.eval b * (newton_power_sum_recurrence b - b) = 0 := by
+    have hStepDiff : newtonStep b - b ∈ I ^ (n + 1) := move b ▸ (Ideal.neg_mem_iff _).mpr (Ideal.mul_mem_right _ _ hfb)
+    refine ⟨hStepDiff, ?_⟩
+    obtain ⟨r, hr⟩ := Polynomial.binomExpansion f b (newtonStep b - b)
+    have hNewtonEq : f.eval b + f.derivative.eval b * (newtonStep b - b) = 0 := by
       rw [move, mul_neg, mul_left_comm, Ring.mul_inverse_cancel _ (hDerivativeUnit b hb), mul_one,
         add_neg_cancel]
-    rw [add_sub_cancel, hLin2, zero_add] at hr
+    rw [add_sub_cancel, hNewtonEq, zero_add] at hr
     rw [hr]
-    have hsq : (newton_power_sum_recurrence b - b) ^ 2 ∈ I ^ ((n + 1) * 2) := pow_mul I (n + 1) 2 ▸ Ideal.pow_mem_pow hStep17 2
+    have hsq : (newtonStep b - b) ^ 2 ∈ I ^ ((n + 1) * 2) := pow_mul I (n + 1) 2 ▸ Ideal.pow_mem_pow hStepDiff 2
     exact Ideal.mul_mem_left _ _ (Ideal.pow_le_pow_right (by omega) hsq)
-  set seq : ℕ → A := fun n => newton_power_sum_recurrence^[n] a₀ with hseq
-  have hSeqSucc2 : ∀ n, seq (n + 1) = newton_power_sum_recurrence (seq n) := fun n => Function.iterate_succ_apply' newton_power_sum_recurrence n a₀
-  have bounds2 : ∀ n, seq n - a₀ ∈ I ∧ f.eval (seq n) ∈ I ^ (n + 1) := by
+  set seq : ℕ → A := fun n => newtonStep^[n] a₀ with hseq
+  have hSeqSucc2 : ∀ n, seq (n + 1) = newtonStep (seq n) := fun n => Function.iterate_succ_apply' newtonStep n a₀
+  have hSeqProp : ∀ n, seq n - a₀ ∈ I ∧ f.eval (seq n) ∈ I ^ (n + 1) := by
     intro n
     induction n with
     | zero => exact ⟨by simp [hseq], by simpa [hseq] using h₁⟩
     | succ n ih =>
-      obtain ⟨hDist8, hVal2⟩ := hStep39 n (seq n) ih.1 ih.2
+      obtain ⟨hDiffMem, hEvalMem⟩ := hStep39 n (seq n) ih.1 ih.2
       rw [hSeqSucc2]
-      refine ⟨?_, hVal2⟩
-      have hsum : newton_power_sum_recurrence (seq n) - a₀ = (newton_power_sum_recurrence (seq n) - seq n) + (seq n - a₀) := by ring
-      exact hsum ▸ I.add_mem (Ideal.pow_le_self n.succ_ne_zero hDist8) ih.1
+      refine ⟨?_, hEvalMem⟩
+      have hsum : newtonStep (seq n) - a₀ = (newtonStep (seq n) - seq n) + (seq n - a₀) := by ring
+      exact hsum ▸ I.add_mem (Ideal.pow_le_self n.succ_ne_zero hDiffMem) ih.1
   have hPowSmulTop : ∀ m : ℕ, (I ^ m • ⊤ : Submodule A A) = I ^ m := fun m => by
     rw [Ideal.smul_eq_mul, Ideal.mul_top]
-  have hCauchy3 : ∀ {m n : ℕ}, m ≤ n → seq m ≡ seq n [SMOD (I ^ m • ⊤ : Submodule A A)] := by
+  have hSeqCauchy : ∀ {m n : ℕ}, m ≤ n → seq m ≡ seq n [SMOD (I ^ m • ⊤ : Submodule A A)] := by
     intro m n hmn
     rw [SModEq.sub_mem, hPowSmulTop]
     induction n, hmn using Nat.le_induction with
     | base => simp
     | succ k hAuxBound6 ih =>
-      have hdiff : seq m - seq (k + 1) = (seq m - seq k) - (newton_power_sum_recurrence (seq k) - seq k) := by
+      have hdiff : seq m - seq (k + 1) = (seq m - seq k) - (newtonStep (seq k) - seq k) := by
         rw [hSeqSucc2]; ring
       rw [hdiff]
       exact Ideal.sub_mem _ ih (Ideal.pow_le_pow_right (by omega)
-        (hStep39 k (seq k) (bounds2 k).1 (bounds2 k).2).1)
-  obtain ⟨a, ha⟩ := IsPrecomplete.prec' seq hCauchy3
+        (hStep39 k (seq k) (hSeqProp k).1 (hSeqProp k).2).1)
+  obtain ⟨a, ha⟩ := IsPrecomplete.prec' seq hSeqCauchy
   have close : ∀ n, seq n - a ∈ I ^ n := fun n => by
     have := ha n
     rwa [SModEq.sub_mem, hPowSmulTop] at this
@@ -74,13 +74,13 @@ theorem hensel_root_exists {A : Type} [CommRing A] (I : Ideal A) [IsAdicComplete
   · refine IsHausdorff.haus' (I := I) (f.eval a) fun n => ?_
     rw [SModEq.sub_mem, sub_zero, hPowSmulTop]
     obtain ⟨q, hq⟩ := Polynomial.sub_dvd_eval_sub (seq n) a f
-    have hIdentity : f.eval a = f.eval (seq n) - (seq n - a) * q := by rw [← hq]; ring
-    rw [hIdentity]
-    exact Ideal.sub_mem _ (Ideal.pow_le_pow_right (by omega) (bounds2 n).2)
+    have hEvalDiff : f.eval a = f.eval (seq n) - (seq n - a) * q := by rw [← hq]; ring
+    rw [hEvalDiff]
+    exact Ideal.sub_mem _ (Ideal.pow_le_pow_right (by omega) (hSeqProp n).2)
       (Ideal.mul_mem_right _ _ (close n))
   · have hsum : a - a₀ = (seq 1 - a₀) - (seq 1 - a) := by ring
     rw [hsum]
-    exact I.sub_mem (bounds2 1).1 (by simpa using close 1)
+    exact I.sub_mem (hSeqProp 1).1 (by simpa using close 1)
 
 theorem derivative_aeval_line {R A σ : Type} [CommRing R] [CommRing A] [Algebra R A] [DecidableEq σ]
     (G : MvPolynomial σ R) (v : σ → A) (k : σ) :
@@ -136,14 +136,14 @@ theorem eq_of_common_zero_unit_pderiv {R A σ : Type} [CommRing R] [CommRing A] 
       ring
     rw [this]
     exact u.isUnit.mul h1
-  have hZeroTerm : (w k - v k) = 0 := by
+  have hDiffZero : (w k - v k) = 0 := by
     have : (MvPolynomial.aeval v (MvPolynomial.pderiv k G) + c * (w k - v k)) * (w k - v k) = 0 := by
       linear_combination -hc
     exact (hunit.mul_right_eq_zero).mp this
   rw [hw']
   funext j
   by_cases h : j = k
-  · subst h; simp only [Function.update_self]; exact (sub_eq_zero.mp hZeroTerm).symm
+  · subst h; simp only [Function.update_self]; exact (sub_eq_zero.mp hDiffZero).symm
   · rw [Function.update_of_ne h, hvw j h]
 
-end ArithmeticCore.MilnorWood2.PlaneCurveHeights.ComplexBranchEstimates.LaurentBranchProperties.HenselUniqueness
+end ArithmeticCore.MilnorWood2.PlaneCurveHeights.setup8.LaurentBranchProperties.HenselUniqueness

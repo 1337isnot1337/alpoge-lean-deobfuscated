@@ -50,26 +50,23 @@ theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero 
   intro z₀ dist3 m
   obtain ⟨F⟩ := S.exists_shearSupportWitness hDataZ hNonzero hz w (eventually_injective_int_cast k) a
   rw [sum_term_eq_triple_form] at hL ⊢
-  obtain ⟨x, y, hy, e, lower, upper, controlled_approx_of_same_point⟩ :=
-      S.coprime_combination_bound hn F hDataZ hNonzero k.succ_pos (eventually_injective_int_cast k) hw
-      𝔭.convolveMatrix (den 𝔭)
-    (numerator_denominator_bounds hWithinBounds3).1 (numerator_denominator_bounds hWithinBounds3).2
-        (eventually_coprime_avoid_nodes hWithinBounds3 k) hL
+  obtain ⟨x, y, hy, e, lower, upper, hBoundSpec⟩ := S.coprime_combination_bound hn F hDataZ hNonzero k.succ_pos (eventually_injective_int_cast k) hw 𝔭.convolveMatrix (den 𝔭)
+    (numerator_denominator_bounds hWithinBounds3).1 (numerator_denominator_bounds hWithinBounds3).2 (eventually_coprime_avoid_nodes hWithinBounds3 k) hL
   have pos : (0 : ℝ) < k + 1 := by positivity
   have depth := (tendsto_log_div_J hWithinBounds3).2
   have additionLawsExistIff := S.additionLawsExistIff hWithinBounds3
-  refine ⟨((k + 1 : ℕ) : ℝ≥0)⁻¹ • x, by exact_mod_cast controlled_approx_of_same_point, ?_⟩
+  refine ⟨((k + 1 : ℕ) : ℝ≥0)⁻¹ • x, by exact_mod_cast hBoundSpec, ?_⟩
   push_cast at lower upper
   have main := div_le_div_of_nonneg_right (evaluation_height_le_slope F hWithinBounds3 hy e) pos.le
-  have normalize_to_quadric := mul_le_mul_of_nonneg_left (quadratic_comparison_of_linear_bound k.cast_nonneg lower) depth
+  have hDepthLower := mul_le_mul_of_nonneg_left (quadratic_comparison_of_linear_bound k.cast_nonneg lower) depth
   have move : (S.stageFactor 𝔭).busemannSlope x ((S.stageFactor 𝔭).ν (S.truncate2 a z₀)) / (k + 1) ≤
       (S.stageFactor 𝔭).busemannSlope x ((S.stageFactor 𝔭).ν z₀) / (k + 1) + dist3 * norm2 z₀ := by
-    have profile_le_add_abs := busemannSlope_sub_le_norm_mul_dist additionLawsExistIff x (S.truncate2 a z₀) z₀
-    rw [dist_comm] at profile_le_add_abs
+    have hDistBound := busemannSlope_sub_le_norm_mul_dist additionLawsExistIff x (S.truncate2 a z₀) z₀
+    rw [dist_comm] at hDistBound
     have := mul_le_mul_of_nonneg_right upper (dist_nonneg : 0 ≤ dist3)
     rw [div_add' _ _ _ pos.ne']
     exact div_le_div_of_nonneg_right (by linarith) pos.le
-  have dim_column_span_move_eq := mul_le_mul_of_nonneg_left move depth
+  have hDepthMove := mul_le_mul_of_nonneg_left move depth
   have split : (𝔭.depth R * norm2 x ^ 2 - k * (𝔭.depth R * norm2 z₀ * norm2 x) + S.D x - (k + 1) * S.D z₀) / (k + 1) =
       𝔭.depth R * ((norm2 x ^ 2 - k * (norm2 z₀ * norm2 x)) / (k + 1)) + S.D x / (k + 1) - S.D z₀ := by
     field_simp

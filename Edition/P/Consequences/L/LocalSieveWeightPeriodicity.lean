@@ -30,13 +30,13 @@ private lemma ne_zero_and_padic_val_eq_of_mod_eq {p m : ℕ} [Fact p.Prime] {D D
     (h : D ≡ D' [ZMOD (p : ℤ) ^ m]) (hD : D ≠ 0) (hm : padicValInt p D < m) :
     D' ≠ 0 ∧ padicValInt p D' = padicValInt p D := by
   have hk := (pow_dvd_iff_of_modEq_pow h hm.le).1 ((padicValInt_dvd_iff _ _).2 (Or.inr le_rfl))
-  have hkBound5 : ¬ (p : ℤ) ^ (padicValInt p D + 1) ∣ D' := by
+  have hNotDvd : ¬ (p : ℤ) ^ (padicValInt p D + 1) ∣ D' := by
     rw [← pow_dvd_iff_of_modEq_pow h hm, padicValInt_dvd_iff]
     omega
   have hD' : D' ≠ 0 := by
     rintro rfl
-    exact hkBound5 (dvd_zero _)
-  rw [padicValInt_dvd_iff] at hk hkBound5
+    exact hNotDvd (dvd_zero _)
+  rw [padicValInt_dvd_iff] at hk hNotDvd
   exact ⟨hD', le_antisymm (by omega) (hk.resolve_left hD')⟩
 
 variable {p m : ℕ} {A B A' B' : ℤ}
@@ -63,16 +63,15 @@ private lemma large_prime_exponent_le_two : largePrimeConductorExponent p A B �
 
 private lemma local_support_conditions_of_modEq {e : ℕ} [Fact p.Prime] (he : 2 ≤ e)
     (hA : A ≡ A' [ZMOD (p : ℤ) ^ (6 * e)]) (hB : B ≡ B' [ZMOD (p : ℤ) ^ (6 * e)])
-    (h : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧
-        excessDiscriminantExponent p A B + 2 = e) :
+    (h : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧ excessDiscriminantExponent p A B + 2 = e) :
     discriminantForm A' B' ≠ 0 ∧ IsLocalCorrectionPrime p A' B' ∧ IsLocallyFourthSixthPrimitive p A' B' ∧
       excessDiscriminantExponent p A' B' + 2 = e := by
   obtain ⟨hD, hs, hr, hi⟩ := h
   have hT := large_prime_exponent_eq_of_modEq (by omega) hA hB
   have hle : largePrimeConductorExponent p A B ≤ 2 := large_prime_exponent_le_two
   unfold excessDiscriminantExponent at hi ⊢
-  have hWitness : discriminantFactorValuation p A B < 6 * e := by omega
-  obtain ⟨hD', hv'⟩ := ne_zero_and_padic_val_eq_of_mod_eq (discriminant_mod_eq hA hB) hD hWitness
+  have hValLt : discriminantFactorValuation p A B < 6 * e := by omega
+  obtain ⟨hD', hv'⟩ := ne_zero_and_padic_val_eq_of_mod_eq (discriminant_mod_eq hA hB) hD hValLt
   have hv'' : discriminantFactorValuation p A' B' = discriminantFactorValuation p A B := hv'
   refine ⟨hD', (sieve_condition_iff_of_modEq (by omega) hA hB).1 hs,
     (local_primitivity_iff_of_modEq (by omega) hA hB).1 hr, ?_⟩
@@ -96,28 +95,28 @@ theorem local_sieve_periodicity : LocalSievePeriodicity := by
       excessDiscriminantExponent p A B + 2 = e) ↔ (discriminantForm A' B' ≠ 0 ∧ IsLocalCorrectionPrime p A' B' ∧
       IsLocallyFourthSixthPrimitive p A' B' ∧ excessDiscriminantExponent p A' B' + 2 = e) :=
     ⟨local_support_conditions_of_modEq he hA hB, local_support_conditions_of_modEq he hA.symm hB.symm⟩
-  have hSign : localSignedWeight p e A B = localSignedWeight p e A' B' := by
+  have hWeightEq : localSignedWeight p e A B = localSignedWeight p e A' B' := by
     simp only [localSignedWeight, h0, h1, ↓reduceIte]
     split_ifs with h₁ h₂ h₂
     · rfl
     · exact absurd (hiff.1 h₁) h₂
     · exact absurd (hiff.2 h₂) h₁
     · rfl
-  refine ⟨hSign, fun hNonzero => ?_⟩
+  refine ⟨hWeightEq, fun hp2 => ?_⟩
   have hc : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧
       excessDiscriminantExponent p A B + 2 = e := by
     by_contra hc
-    exact hNonzero (by simp only [localSignedWeight, h0, h1, ↓reduceIte, hc])
-  by_cases hFifth : p < 5
-  · have hPair23 : p = 2 ∨ p = 3 := by
+    exact hp2 (by simp only [localSignedWeight, h0, h1, ↓reduceIte, hc])
+  by_cases hpLtFive2 : p < 5
+  · have hPSmall : p = 2 ∨ p = 3 := by
       interval_cases p <;> simp_all (config := {decide := true})
-    have hT : largePrimeConductorExponent p A B = 0 := by simp [largePrimeConductorExponent, hFifth]
-    have hCongr3 : 6 * (discriminantFactorValuation p A B + 2) = 6 * e := by
+    have hT : largePrimeConductorExponent p A B = 0 := by simp [largePrimeConductorExponent, hpLtFive2]
+    have hValEq : 6 * (discriminantFactorValuation p A B + 2) = 6 * e := by
       have := hc.2.2.2
       unfold excessDiscriminantExponent at this
       omega
-    have hfeq := hf p hPair23 A B A' B' hc.1 (hCongr3 ▸ hA) (hCongr3 ▸ hB)
+    have hfeq := hf p hPSmall A B A' B' hc.1 (hValEq ▸ hA) (hValEq ▸ hB)
     simp only [localDiscriminantScale, hfeq]
-  · simp [localDiscriminantScale, hFifth]
+  · simp [localDiscriminantScale, hpLtFive2]
 
 end ArithmeticResults.ConductorCount2

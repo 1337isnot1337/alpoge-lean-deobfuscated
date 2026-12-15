@@ -31,7 +31,7 @@ theorem exists_finite_valuation_subcover (A : Set K) (s : ValuationSubring K →
     (∀ W ∈ T, A ⊆ W) ∧ ∀ W' : ValuationSubring K, A ⊆ W' → ∃ W ∈ T, ↑(s W) ⊆ (W' : Set K) := by
   by_contra c
   push Not at c
-  obtain ⟨W₀, hWZero, -⟩ := c ∅ (by simp)
+  obtain ⟨W₀, hW0Prop, -⟩ := c ∅ (by simp)
   set X : Set (ValuationSubring K) := {W | A ⊆ W}
   set F : ValuationSubring K → Set (ValuationSubring K) := fun W => {W' | A ⊆ W' ∧ ¬ ↑(s W) ⊆ (W' : Set K)}
   have hGenerateNeBot : (Filter.generate (F '' X)).NeBot := by
@@ -42,7 +42,7 @@ theorem exists_finite_valuation_subcover (A : Set K) (s : ValuationSubring K →
     exact ⟨W', Set.mem_sInter.2 fun _ ⟨W, hW, e⟩ => e ▸ ⟨h1, h2 W (fin.mem_toFinset.2 hW)⟩⟩
   set U := @Ultrafilter.of _ _ hGenerateNeBot
   have mF : ∀ W ∈ X, F W ∈ U := fun W h => Ultrafilter.of_le _ (Filter.mem_generate_of_mem ⟨W, h, rfl⟩)
-  have hA : A ⊆ ultrafilterLimit3 U := fun a ha => Filter.mem_of_superset (mF W₀ hWZero) fun W h => h.1 ha
+  have hA : A ⊆ ultrafilterLimit3 U := fun a ha => Filter.mem_of_superset (mF W₀ hW0Prop) fun W h => h.1 ha
   have all : {W : ValuationSubring K | ↑(s (ultrafilterLimit3 U)) ⊆ (W : Set K)} ∈ U := by
     have : {W : ValuationSubring K | ↑(s (ultrafilterLimit3 U)) ⊆ (W : Set K)} =
         ⋂ x ∈ s (ultrafilterLimit3 U), {W : ValuationSubring K | x ∈ W} := by ext W; simp [Set.subset_def]

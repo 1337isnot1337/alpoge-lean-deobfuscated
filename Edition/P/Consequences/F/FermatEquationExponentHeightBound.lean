@@ -111,10 +111,10 @@ private lemma large_exponent_height_contradiction {n K c s h : ℝ} (hc : 0 < c)
     (hh : c ≤ h) (hn : (K / c + K + 1) * (1 + s) ≤ n) (hb : n * h ≤ K * (1 + s + h)) :
     False := by
   have hq : K / c * c = K := div_mul_cancel₀ K hc.ne'
-  have hqPos2 : 0 ≤ K / c := div_nonneg hK hc.le
+  have hKDivNonneg : 0 ≤ K / c := div_nonneg hK hc.le
   have h₁ : K / c * (1 + s) + 1 ≤ n - K := by linarith [mul_nonneg hK hs]
   have h₂ : (K / c * (1 + s) + 1) * c ≤ (n - K) * h :=
-    mul_le_mul h₁ hh hc.le (by linarith [mul_nonneg hqPos2 hs])
+    mul_le_mul h₁ hh hc.le (by linarith [mul_nonneg hKDivNonneg hs])
   have h₃ : (K / c * (1 + s) + 1) * c = K * (1 + s) + c := by
     rw [add_mul, mul_comm (K / c) (1 + s), mul_assoc, hq]
     ring
@@ -141,7 +141,7 @@ private lemma cast_firstAuxConst (A : ℕ → ℕ → ℕ) (C g : ℕ → ℕ) (
   rw [one_div, div_inv_eq_mul]
 
 theorem fermat_exponent_bound_of_estimates : GeneratedFermatFromInputs := by
-  intro A C g hg hS hDiscr3 hLAux3 hA d
+  intro A C g hg hS hCond1 hCond2 hA d
   classical
   set c : ℝ := 1 / (g d : ℝ) with hcDef
   have hc : 0 < c := by
@@ -149,7 +149,7 @@ theorem fermat_exponent_bound_of_estimates : GeneratedFermatFromInputs := by
     have : (0 : ℝ) < g d := by exact_mod_cast hg d
     positivity
   set M : ℝ := (summedConst A C d : ℝ) with hM
-  have hMBound : 0 ≤ M := Nat.cast_nonneg _
+  have hMNonneg : 0 ≤ M := Nat.cast_nonneg _
   set K : ℝ := (fermatScale A C d : ℝ) with hK
   have hK0 : 0 ≤ K := Nat.cast_nonneg _
   have hKM : K = 2 * (5 + M + M * M * d) := cast_quadratic_height_bound A C d
@@ -163,36 +163,36 @@ theorem fermat_exponent_bound_of_estimates : GeneratedFermatFromInputs := by
   set e := finrank ℚ F with he
   have hD : (0 : ℝ) < e := finrank_pos_real
   have hD1 : (1 : ℝ) ≤ e := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  have hDStep : (e : ℝ) ≤ d := by exact_mod_cast hd
+  have hELeD : (e : ℝ) ≤ d := by exact_mod_cast hd
   have hmem : e ∈ Finset.range (d + 1) := Finset.mem_range.mpr (by omega)
-  have hSingle : (A e 0 : ℝ) + C e ≤ M := by
+  have hSumLeM : (A e 0 : ℝ) + C e ≤ M := by
     rw [hM, cast_degree_bound_sum]
     exact Finset.single_le_sum (f := fun e' ↦ (A e' 0 : ℝ) + C e')
       (fun e' _ ↦ by positivity) hmem
-  have hMAux8 : (A e 0 : ℝ) ≤ M := by linarith [(Nat.cast_nonneg (C e) : (0 : ℝ) ≤ C e)]
-  have hcSpec2 : (C e : ℝ) ≤ M := by linarith [(Nat.cast_nonneg (A e 0) : (0 : ℝ) ≤ A e 0)]
-  have hUpperBound10 := ht_nonneg a
-  have hBoundAux5 := ht_nonneg b
+  have hALeM : (A e 0 : ℝ) ≤ M := by linarith [(Nat.cast_nonneg (C e) : (0 : ℝ) ≤ C e)]
+  have hCLeM : (C e : ℝ) ≤ M := by linarith [(Nat.cast_nonneg (A e 0) : (0 : ℝ) ≤ A e 0)]
+  have hHtA := ht_nonneg a
+  have hHtB := ht_nonneg b
   have hhx := ht_nonneg x
   have hhy := ht_nonneg y
   set hsum := ht a + ht b + ht x + ht y with hHSumDef
-  have hSum : 0 ≤ hsum := by positivity
+  have hSumNonneg : 0 ≤ hsum := by positivity
   set t := a * x ^ n with htDef
-  have hPos12 : t ≠ 0 := mul_ne_zero ha (pow_ne_zero _ hx0)
-  have htLower : t ≠ 1 := by
+  have hTNeZero : t ≠ 0 := mul_ne_zero ha (pow_ne_zero _ hx0)
+  have hTNeOne : t ≠ 1 := by
     intro h₁
     have : b * y ^ n = 0 := by linear_combination heq - h₁
     exact mul_ne_zero hb (pow_ne_zero _ hy0) this
-  have hRadicalLe2 : logarithmicRadical2 t ≤ 2 * hsum := by
+  have hHtTLe : logarithmicRadical2 t ≤ 2 * hsum := by
     have h₁ := hS F {a, b, x, y} t
       (fun z hz ↦ by
         simp only [Finset.mem_insert, Finset.mem_singleton] at hz
         rcases hz with h | h | h | h <;> rw [h] <;> assumption)
-      hPos12 htLower (fun v hWitness ↦ exists_nonunit_of_fermat_support heq v hWitness)
+      hTNeZero hTNeOne (fun v hWitness ↦ exists_nonunit_of_fermat_support heq v hWitness)
     linarith [sum_four_heights_le a b x y]
   have hdisc : log |(discr F : ℝ)| ≤ M * (d * (1 + hsum)) := by
-    have hIndexJ : (1 : ℝ) ≤ 1 + e * hsum := le_add_of_nonneg_right (mul_nonneg hD.le hSum)
-    have h₁ := hDiscr3 e F rfl {a, b, x, y} (1 + e * hsum) hIndexJ
+    have hOneLe : (1 : ℝ) ≤ 1 + e * hsum := le_add_of_nonneg_right (mul_nonneg hD.le hSumNonneg)
+    have h₁ := hCond1 e F rfl {a, b, x, y} (1 + e * hsum) hOneLe
       (fun z hz ↦ by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
         rw [logHeight_eq_finrank_mul_ht]
@@ -201,26 +201,26 @@ theorem fermat_exponent_bound_of_estimates : GeneratedFermatFromInputs := by
         have := mul_le_mul_of_nonneg_left hz' hD.le
         linarith) hgen
     have h₂ : (C e : ℝ) * (1 + e * hsum) ≤ M * (1 + e * hsum) :=
-      mul_le_mul_of_nonneg_right hcSpec2 (by linarith)
+      mul_le_mul_of_nonneg_right hCLeM (by linarith)
     have h₃ : 1 + e * hsum ≤ d * (1 + hsum) := by
-      have := mul_le_mul_of_nonneg_right hDStep hSum
+      have := mul_le_mul_of_nonneg_right hELeD hSumNonneg
       linarith
-    have h₄ := mul_le_mul_of_nonneg_left h₃ hMBound
+    have h₄ := mul_le_mul_of_nonneg_left h₃ hMNonneg
     linarith
-  have hDiscrNeZero : 0 ≤ log |(discr F : ℝ)| := by
+  have hLogDiscNonneg : 0 ≤ log |(discr F : ℝ)| := by
     apply Real.log_nonneg
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hat : ht t ≤ 4 * hsum + M + M * M * d * (1 + hsum) := by
-    have h₁ := hA e 0 F rfl t hPos12 htLower
+    have h₁ := hA e 0 F rfl t hTNeZero hTNeOne
     rw [Nat.cast_zero, zero_add, div_one] at h₁
     have h₂ : (A e 0 : ℝ) * (1 + log |(discr F : ℝ)|) ≤ M * (1 + M * (d * (1 + hsum))) := by
       gcongr
     linarith
-  have hLogTwo : log 2 ≤ 1 := Real.log_two_lt_d9.le.trans (by norm_num)
+  have hLogTwoLe : log 2 ≤ 1 := Real.log_two_lt_d9.le.trans (by norm_num)
   have hnx := mul_ht_le_ht_coeff_add_ht_term ha n (x := x)
   have hny := mul_ht_y_le_of_fermat_equation hb heq
-  have hMSumNonneg : 0 ≤ M * hsum := mul_nonneg hMBound hSum
+  have hMSumNonneg : 0 ≤ M * hsum := mul_nonneg hMNonneg hSumNonneg
   have hMMDNonneg : 0 ≤ M * M * d := by positivity
   have hK2 : K / 2 * (1 + hsum) =
       5 + 5 * hsum + M + M * hsum + M * M * d + M * M * d * hsum := by
@@ -231,20 +231,20 @@ theorem fermat_exponent_bound_of_estimates : GeneratedFermatFromInputs := by
   set h := max (ht x) (ht y) with hh
   have hch : c ≤ h := by
     rcases not_and_or.mp hfin with hfx | hfy
-    · exact (hLAux3 d F hd x hx0 hfx).trans (le_max_left _ _)
-    · exact (hLAux3 d F hd y hy0 hfy).trans (le_max_right _ _)
+    · exact (hCond2 d F hd x hx0 hfx).trans (le_max_left _ _)
+    · exact (hCond2 d F hd y hy0 hfy).trans (le_max_right _ _)
   have hbound : (n : ℝ) * h ≤ K * (1 + (ht a + ht b) + h) := by
-    have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     have hxh : ht x ≤ h := le_max_left _ _
     have hyh : ht y ≤ h := le_max_right _ _
     have hmax : (n : ℝ) * h = max ((n : ℝ) * ht x) ((n : ℝ) * ht y) := by
-      rw [hh, mul_max_of_nonneg _ _ hnNonneg]
+      rw [hh, mul_max_of_nonneg _ _ hNNonneg]
     have hKx := mul_le_mul_of_nonneg_left hxh hK0
-    have hyAux9 := mul_le_mul_of_nonneg_left hyh hK0
-    have hProdNonneg16 := mul_nonneg hK0 (add_nonneg hUpperBound10 hBoundAux5)
+    have hKY := mul_le_mul_of_nonneg_left hyh hK0
+    have hProdNonneg16 := mul_nonneg hK0 (add_nonneg hHtA hHtB)
     rw [hmax]
     apply max_le <;> linarith
-  refine large_exponent_height_contradiction hc hK0 (add_nonneg hUpperBound10 hBoundAux5) hch ?_ hbound
+  refine large_exponent_height_contradiction hc hK0 (add_nonneg hHtA hHtB) hch ?_ hbound
   calc (K / c + K + 1) * (1 + (ht a + ht b)) = (K / c + K + 1) * (1 + ht a + ht b) := by ring
     _ ≤ n := hn
 

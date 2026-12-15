@@ -41,9 +41,9 @@ theorem chain_contraction_conclusion : contractionConsequence := by
   have initialData := initialInput K dep τ hK hS
   have hInitialResult := hInitialConsequence K dep τ hK hS
   have hloc : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
-  have hPowLe : ∀ α, K.hXAux ≤ budget K dep τ α := fun α => (initialData.size α).2
-  have hFrameCond : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
-    ((hStageReduction K hK).2 R.Z (budget K dep τ) R.hCoordFamily initialData.card.1).1 hPowLe 10 (by norm_num)
+  have hBudgetLe : ∀ α, K.hXAux ≤ budget K dep τ α := fun α => (initialData.size α).2
+  have hSmall : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
+    ((hStageReduction K hK).2 R.Z (budget K dep τ) R.hCoordFamily initialData.card.1).1 hBudgetLe 10 (by norm_num)
   have hc : (1 : ℕ) + 1 ≤ K.Q ^ 59 := by
     have h := hK.hundred_mul_pow_le_pow_nat (i := 0) (j := 59) (by norm_num)
     rw [pow_zero, mul_one] at h
@@ -57,7 +57,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
     have hB := (extraInput R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
     have h5 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
-      100 100 1 1 hFrameCond R.extension9 R.hYp.2 (by norm_num) (by norm_num) hc
+      100 100 1 1 hSmall R.extension9 R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
       linarith [(abs_le.1 h5.1).2, hInitialResult.top_and_neg_decomposition]
@@ -88,11 +88,11 @@ theorem chain_contraction_conclusion : contractionConsequence := by
     nlinarith [hd, hScaledUnitBound]
   ·
     intro g hoff
-    have hLeftGeodesic : JointLawApproximation (R.Z ∘ Prod.map Sum.inl id) (K.flipFirstBlock (budget K dep τ ∘ Sum.inl)) 0 :=
+    have hInl : JointLawApproximation (R.Z ∘ Prod.map Sum.inl id) (K.flipFirstBlock (budget K dep τ ∘ Sum.inl)) 0 :=
       ArithmeticCore.E.witt_coordinate_laws.1 R.Z _ 0 R.hCoordFamily
         ⟨Prod.map Sum.inl id, Sum.inl_injective.prodMap Function.injective_id⟩
     have hLeftStageTenPi : K.S.StructuralData (R.Z ∘ Prod.map Sum.inl id) ((10 : ℕ) * K.π) :=
-      ((hStageReduction K hK).2 _ (budget K dep τ ∘ Sum.inl) hLeftGeodesic initialData.card.2.1).1 (fun α => hPowLe _) 10
+      ((hStageReduction K hK).2 _ (budget K dep τ ∘ Sum.inl) hInl initialData.card.2.1).1 (fun α => hBudgetLe _) 10
         (by norm_num)
     have hIdCompatibility : IsRowFormPullback id (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) (K.importedIteratedJumpAckermannBound (DigitLayerIndex K dep)) :=
       ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
@@ -110,7 +110,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
     exact (dist_smul_nu_self_le g m R.y₀).trans (mul_le_mul_of_nonneg_left hy hm)
   ·
     have h4 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) (prodA K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60)
-      100 100 1 1 hFrameCond R.extension9 R.extension9 (by norm_num) (by norm_num) hc
+      100 100 1 1 hSmall R.extension9 R.extension9 (by norm_num) (by norm_num) hc
     have hN : 0 ≤ norm2 R.y₀.center2 := by
       have h := dist_nonneg (x := (A.bracket2 q).nu2 R.y₀) (y := ImportedChain.o)
       rwa [IndexSet.dist_center_origin] at h

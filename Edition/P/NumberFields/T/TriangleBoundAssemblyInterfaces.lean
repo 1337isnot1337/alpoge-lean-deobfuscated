@@ -66,16 +66,16 @@ end
 namespace ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem
 open ArithmeticCore.NumberFields.BoxEstimates
 
-theorem powered_bound_of_assembly (assemble : PoweredBoundAssembly) (le : RelHeightUpper) (hAssemblyAux : LogNormFormula) :
+theorem powered_bound_of_assembly (assemble : PoweredBoundAssembly) (le : RelHeightUpper) (hLower43 : LogNormFormula) :
     RelativeHeightAwayBounds :=
-  assemble le hAssemblyAux
+  assemble le hLower43
 
 theorem triangle_of_assembly (assemble : TriangleAssembly) (lift_inf_compat : LiftInfCompat) (summable : JoinDefectSummable)
-    (index_formula_away_from : JoinDefectSummable → JoinDefectAwayBound) (sup : JoinDefectSummable → RelHeightSup)
+    (hDefect2 : JoinDefectSummable → JoinDefectAwayBound) (sup : JoinDefectSummable → RelHeightSup)
     (inf : LiftInfCompat → JoinDefectSummable → RelHeightInf) (lower : JoinDefectSummable → RelHeightLower)
-    (hAssemblyAux : LogNormFormula) :
+    (hLower43 : LogNormFormula) :
     RelativeHeightAwayJoinMeetBounds :=
-  assemble (sup summable) (inf lift_inf_compat summable) (lower summable) hAssemblyAux (index_formula_away_from summable)
+  assemble (sup summable) (inf lift_inf_compat summable) (lower summable) hLower43 (hDefect2 summable)
 
 end ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem
 
@@ -112,11 +112,11 @@ end TriangleAssembly
 
 open TriangleAssembly in
 theorem assemble_triangle : TriangleAssembly := by
-  intro sup inf lower hAssemblyAux index_formula_away_from A q a U U' V ha hU hU'
+  intro sup inf lower hLower43 hDefect2 A q a U U' V ha hU hU'
   classical
   set s := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q with hs
   have hq : q ∉ s := Finset.notMem_erase q _
-  have hidx := index_formula_away_from A q U U' s hU hU' hq
+  have hidx := hDefect2 A q U U' s hU hU' hq
   have hlen : ∀ W W', A.B.relativeHeightAwayFrom q a W W' = ∑ ℓ ∈ s, Real.log ℓ * A.B.frobeniusRelativeValue ℓ a W W' :=
       fun W W' => by
     simp only [ArithmeticModel2.relativeHeightAwayFrom, hs]
@@ -135,7 +135,7 @@ theorem assemble_triangle : TriangleAssembly := by
       exact sum_log_mul_le_sum_log_mul2 s fun ℓ => inf A ℓ a U U' V ha hU hU'
     rw [hlen, hlen, hlen]
     linarith
-  · have hRel := (hAssemblyAux A.F q a ha).2
+  · have hRel := (hLower43 A.F q a ha).2
     have key : logNormAwayFrom q a * ValuedLattice.rel U U' ≤
         ∑ ℓ ∈ s, Real.log ℓ * A.B.frobeniusRelativeValue ℓ a U U' + ∑ ℓ ∈ s, Real.log ℓ * A.B.localJoinDefect ℓ U U' := by
       rw [hRel, Finset.sum_mul, ← Finset.sum_add_distrib]

@@ -67,24 +67,24 @@ private theorem exists_algebraicIndependent_coordRatios [NumberField k] (hS : Re
   have := isAlgebraic_adjoin_coordRatios V hS
   have : FaithfulSMul k V.K :=
     (faithfulSMul_iff_algebraMap_injective k V.K).2 (algebraMap k V.K).injective
-  obtain ⟨t, htSpec, ht⟩ := exists_isTranscendenceBasis_subset (R := k)
+  obtain ⟨t, hTSub, ht⟩ := exists_isTranscendenceBasis_subset (R := k)
     (Set.range fun i => V.coord i / V.coord 0)
   obtain ⟨q, s, 𝒜, -, -⟩ := hA k (toVariety3 V) Empty Empty.elim
   have hτ : AlgebraicIndependent k (𝒜.t 0 ∘ 𝒜.base) := 𝒜.independent.extendScalars k
   have hle : #(Fin V.dim) ≤ #t := hτ.cardinalMk_le_trdeg.trans_eq ht.cardinalMk_eq_trdeg.symm
   obtain ⟨e⟩ := Cardinal.le_def _ _ |>.1 hle
   refine ⟨fun l => (e l : V.K), ht.1.comp e e.injective, fun l => ?_⟩
-  obtain ⟨i, hi⟩ := htSpec (e l).2
+  obtain ⟨i, hi⟩ := hTSub (e l).2
   exact ⟨i, hi.symm⟩
 
 private theorem exists_hyperplane_big_by_one [NumberField k] (hS : RegularFractionOnAffine) (hA : FiniteAtlasExistence) :
     ∃ σ, (coordinateHyperplaneDivisor V).IsBigBy2 1 σ := by
-  obtain ⟨τ, hτ, hTauLe5⟩ := exists_algebraicIndependent_coordRatios V hS hA
+  obtain ⟨τ, hτ, hTauSpec⟩ := exists_algebraicIndependent_coordRatios V hS hA
   refine ⟨Fin.cons (1 : V.K) τ, one_pos, by simp, fun l => ?_, ?_⟩
   · refine Fin.cases ?_ (fun j => ?_) l
     · have h := coord_ratio_is_section V 0
       rwa [div_self (V.coordNeZero 0)] at h
-    · obtain ⟨i, hi⟩ := hTauLe5 j
+    · obtain ⟨i, hi⟩ := hTauSpec j
       simpa [hi] using coord_ratio_is_section V i
   · convert hτ using 1
     funext l

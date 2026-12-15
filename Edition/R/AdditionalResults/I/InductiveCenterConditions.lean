@@ -63,7 +63,7 @@ inductive AuxiliaryCenterCondition {k : Type u} [Field k] :
         AuxiliaryCenterCondition (U z hz).toScheme ((U z hz).ι ≫ p) (N.comap (U z hz).ι) μ
           ((U z hz).ι.base ⁻¹' Mem) (Z.comap (U z hz).ι)) :
       AuxiliaryCenterCondition W p N μ Mem Z
-  | exists_factor_of_surjective {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)} {N : W.IdealSheafData} {μ : ℕ}
+  | descend5 {W : Scheme.{u}} {p : W ⟶ Spec (CommRingCat.of k)} {N : W.IdealSheafData} {μ : ℕ}
       {Mem : Set ↥W} {Z : W.IdealSheafData}
       (U : ∀ z : ↥W, z ∈ Z.support → W.Opens)
       (hU : ∀ (z : ↥W) (hz : z ∈ Z.support), z ∈ U z hz)

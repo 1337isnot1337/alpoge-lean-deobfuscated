@@ -37,9 +37,9 @@ theorem exists_line_frequently_ne_zero {V : Set E} (hV : IsOpen V) {x : E} (hx :
     (hb : DifferentiableOn ℂ b V) (h0 : ∃ᶠ z in 𝓝 x, b z ≠ 0) :
     ∃ v : E, ∃ᶠ ζ : ℂ in 𝓝 0, b (x + ζ • v) ≠ 0 := by
   obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 hV x hx
-  obtain ⟨y, hyPos, hRel25⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
+  obtain ⟨y, hyProp, hRel25⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
   refine ⟨y - x, frequently_ne_zero_on_ball (x := 0) (y := 1) (η := 2) (f := fun ζ => b (x + ζ • (y - x)))
-    (hb.comp (by fun_prop) fun ζ hζ => hε ?_) (by simp) (by simpa using hyPos) 0 (by simp)⟩
+    (hb.comp (by fun_prop) fun ζ hζ => hε ?_) (by simp) (by simpa using hyProp) 0 (by simp)⟩
   rw [dist_eq_norm] at hRel25
   rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul]
   nlinarith [mem_ball_zero_iff.1 hζ, norm_nonneg ζ, norm_nonneg (y - x)]
@@ -87,8 +87,8 @@ theorem exists_uniform_nonvanishing_circle {U : Set (E × ℂ)} (hU : IsOpen U) 
     (hU.preimage (by fun_prop)).mem_nhds hw
   have ne := ((hG.comp (f := fun ζ : ℂ => (w, ζ)) (by fun_prop) fun _ k => k).analyticAt u
     ).eventually_eq_zero_or_eventually_ne_zero.resolve_left fun e => h (e.mono fun _ => not_not.2)
-  obtain ⟨ρ, hRhoPositive, hρ⟩ := Metric.mem_nhds_iff.1 ((eventually_nhdsWithin_iff.1 ne).and u)
-  obtain ⟨s, s0, s1⟩ := exists_between (lt_min hRhoPositive hε)
+  obtain ⟨ρ, hRhoPos, hρ⟩ := Metric.mem_nhds_iff.1 ((eventually_nhdsWithin_iff.1 ne).and u)
+  obtain ⟨s, s0, s1⟩ := exists_between (lt_min hRhoPos hε)
   have s2 := closedBall_subset_ball (x := (0 : ℂ)) (lt_min_iff.1 s1).1
   have o : IsOpen {w | w ∈ U ∧ G w ≠ 0} :=
     hG.continuousOn.isOpen_inter_preimage hU isOpen_compl_singleton
@@ -118,10 +118,10 @@ theorem local_division_of_fiberwise_division {U : Set (E × ℂ)} (hU : IsOpen U
     (k : ∀ s > 0, ∀ᶠ y in 𝓝 w, ∃ᶠ z in 𝓝 y, (∀ ζ ∈ ball (0 : ℂ) s, (z, ζ) ∈ U) →
       ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, F (z, ζ) = c ζ * G (z, ζ)) :
     ∃ c : E → ℂ, ∀ᶠ z in 𝓝 w, DifferentiableAt ℂ c z ∧ F (z, 0) = c z * G (z, 0) := by
-  obtain ⟨ε, η', ε0, -, hEtaSpec3, h'⟩ := exists_uniform_nonvanishing_circle hU hG hw h one_pos
+  obtain ⟨ε, η', ε0, -, hEpsSpec, h'⟩ := exists_uniform_nonvanishing_circle hU hG hw h one_pos
   obtain ⟨s, η, s0, s1, hEtaPos, hη⟩ := exists_uniform_nonvanishing_circle hU hG hw h ε0
   refine ⟨fun z => (2 * Real.pi * I)⁻¹ * ∮ ζ in C(0, s), (ζ - 0)⁻¹ * (F (z, ζ) / G (z, ζ)), ?_⟩
-  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEtaSpec3))] with y hRel25 y2
+  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEpsSpec))] with y hRel25 y2
   have m := fun {z} (hz : z ∈ ball w (min η η')) => hη z (ball_subset_ball (min_le_left _ _) hz)
   have d := (differentiableAt_cauchy_quotient hU hF hG s0 fun ζ k =>
     ⟨(m y2).1 ζ (sphere_subset_closedBall k), (m y2).2 ζ k⟩).const_mul (2 * Real.pi * I)⁻¹
@@ -166,11 +166,11 @@ theorem holomorphic_dvd_of_norm_bound {V : Set E} (hV : IsOpen V) {f ρ : E → 
     (h : ∀ z ∈ V, ρ z ≠ 0 → ‖f z‖ ≤ C * ‖ρ z‖) :
     ∃ c, DifferentiableOn ℂ c V ∧ ∀ z ∈ V, f z = c z * ρ z := by
   refine exists_quotient_of_locally_dvd hV h₀ fun w hw => ?_
-  obtain ⟨v, hWitness⟩ := exists_line_frequently_ne_zero hV hw hρ (h₀ w hw)
+  obtain ⟨v, hvMem⟩ := exists_line_frequently_ne_zero hV hw hρ (h₀ w hw)
   simpa using local_division_of_fiberwise_division (U := (fun q : E × ℂ => q.1 + q.2 • v) ⁻¹' V) (hV.preimage (by fun_prop))
     (F := fun q => f (q.1 + q.2 • v)) (G := fun q => ρ (q.1 + q.2 • v))
     (hf.comp (by fun_prop) fun _ k => k) (hρ.comp (by fun_prop) fun _ k => k) (w := w) (by simpa)
-    hWitness fun s _ => mem_of_superset (hV.mem_nhds hw) fun y hy => (h₀ y hy).mono fun z hz k =>
+    hvMem fun s _ => mem_of_superset (hV.mem_nhds hw) fun y hy => (h₀ y hy).mono fun z hz k =>
       holomorphic_dvd_of_bound_on_disk (C := C) (hf.comp (by fun_prop) k) (hρ.comp (by fun_prop) k) (by simpa)
         fun ζ m => h _ (k ζ m)
 

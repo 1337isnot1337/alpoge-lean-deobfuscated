@@ -82,19 +82,19 @@ lemma weighted_sq_add_le (w : Valuation F Γ) (a b : F) (m : Γ) (ha : w (t * a 
 
 lemma tripleMul_le_mul (w : Valuation F Γ) (h2 : w 2 ≤ 1) (x y : FormTriple F) (m n : Γ) (hx : Le t w x m)
     (hy : Le t w y n) : Le t w (tripleMul t x y) (m * n) := by
-  obtain ⟨xa, stageCost, xc⟩ := hx
-  obtain ⟨orderedDeltaFourthPowerValue, yb, hInvLogMulLe⟩ := hy
-  have e1 : w ((x.A * y.A) ^ 2) ≤ m * n := by rw [valuation_mul_sq]; exact mul_le_mul' xa orderedDeltaFourthPowerValue
+  obtain ⟨xa, hxB2, hxC2⟩ := hx
+  obtain ⟨hyA2, yb, hyC2⟩ := hy
+  have e1 : w ((x.A * y.A) ^ 2) ≤ m * n := by rw [valuation_mul_sq]; exact mul_le_mul' xa hyA2
   have e2 : w ((t * x.B * y.B) ^ 2) ≤ m * n := by
     have : (t * x.B * y.B) ^ 2 = (t * x.B ^ 2) * (t * y.B ^ 2) := by ring
-    rw [this, map_mul]; exact mul_le_mul' stageCost yb
-  have e3 : w (t * (x.A * y.B) ^ 2) ≤ m * n := by
+    rw [this, map_mul]; exact mul_le_mul' hxB2 yb
+  have hBoundAB : w (t * (x.A * y.B) ^ 2) ≤ m * n := by
     have : t * (x.A * y.B) ^ 2 = x.A ^ 2 * (t * y.B ^ 2) := by ring
     rw [this, map_mul]; exact mul_le_mul' xa yb
-  have hEstimate12 : w (t * (y.A * x.B) ^ 2) ≤ m * n := by
+  have hBoundBA : w (t * (y.A * x.B) ^ 2) ≤ m * n := by
     have : t * (y.A * x.B) ^ 2 = (t * x.B ^ 2) * y.A ^ 2 := by ring
-    rw [this, map_mul]; exact mul_le_mul' stageCost orderedDeltaFourthPowerValue
-  have hRelBound : w (t * x.A * y.A * x.B * y.B) ≤ m * n := by
+    rw [this, map_mul]; exact mul_le_mul' hxB2 hyA2
+  have hBoundCross : w (t * x.A * y.A * x.B * y.B) ≤ m * n := by
     have h : w (t * x.A * y.A * x.B * y.B) ^ 2 ≤ (m * n) ^ 2 := by
       have : (t * x.A * y.A * x.B * y.B) ^ 2 =
           x.A ^ 2 * (t * x.B ^ 2) * (y.A ^ 2 * (t * y.B ^ 2)) := by
@@ -102,34 +102,34 @@ lemma tripleMul_le_mul (w : Valuation F Γ) (h2 : w 2 ≤ 1) (x y : FormTriple F
       rw [← map_pow, this, Valuation.map_mul w (x.A ^ 2 * (t * x.B ^ 2)),
         Valuation.map_mul w (x.A ^ 2),
         Valuation.map_mul w (y.A ^ 2), mul_pow, sq m, sq n]
-      exact mul_le_mul' (mul_le_mul' xa stageCost) (mul_le_mul' orderedDeltaFourthPowerValue yb)
+      exact mul_le_mul' (mul_le_mul' xa hxB2) (mul_le_mul' hyA2 yb)
     exact le_of_sq_le_sq4 h
   have two : ∀ e : F, w (2 * e) ≤ w e := fun e => by
     rw [map_mul]; exact mul_le_of_le_one_left' h2
-  refine ⟨valuation_add_sq_le w _ _ _ e1 e2, weighted_sq_add_le w _ _ _ e3 hEstimate12, ?_⟩
+  refine ⟨valuation_add_sq_le w _ _ _ e1 e2, weighted_sq_add_le w _ _ _ hBoundAB hBoundBA, ?_⟩
   refine w.map_add_le (w.map_add_le (w.map_add_le ?_ ?_) ?_) ?_
-  · rw [Valuation.map_neg]; exact le_trans (two _) hRelBound
-  · rw [map_mul]; exact mul_le_mul' xc (w.map_add_le orderedDeltaFourthPowerValue yb)
-  · rw [map_mul, mul_comm m n]; exact mul_le_mul' hInvLogMulLe (w.map_add_le xa stageCost)
-  · exact le_trans (two _) (by rw [map_mul]; exact mul_le_mul' xc hInvLogMulLe)
+  · rw [Valuation.map_neg]; exact le_trans (two _) hBoundCross
+  · rw [map_mul]; exact mul_le_mul' hxC2 (w.map_add_le hyA2 yb)
+  · rw [map_mul, mul_comm m n]; exact mul_le_mul' hyC2 (w.map_add_le xa hxB2)
+  · exact le_trans (two _) (by rw [map_mul]; exact mul_le_mul' hxC2 hyC2)
 
 lemma tripleAdd_le (w : Valuation F Γ) (_h2 : w 2 ≤ 1) (x y : FormTriple F) (m : Γ) (hx : Le t w x m)
     (hy : Le t w y m) : Le t w (tripleAdd t x y) m := by
-  obtain ⟨xa, stageCost, xc⟩ := hx
-  obtain ⟨orderedDeltaFourthPowerValue, yb, hInvLogMulLe⟩ := hy
-  refine ⟨valuation_add_sq_le w _ _ _ xa orderedDeltaFourthPowerValue, weighted_sq_add_le w _ _ _ stageCost yb, ?_⟩
+  obtain ⟨xa, hxB2, hxC2⟩ := hx
+  obtain ⟨hyA2, yb, hyC2⟩ := hy
+  refine ⟨valuation_add_sq_le w _ _ _ xa hyA2, weighted_sq_add_le w _ _ _ hxB2 yb, ?_⟩
   have hA : w (x.A * y.A) ≤ m := by
     have h : w (x.A * y.A) ^ 2 ≤ m ^ 2 := by
-      rw [← map_pow, mul_pow, Valuation.map_mul w (x.A ^ 2), sq m]; exact mul_le_mul' xa orderedDeltaFourthPowerValue
+      rw [← map_pow, mul_pow, Valuation.map_mul w (x.A ^ 2), sq m]; exact mul_le_mul' xa hyA2
     exact le_of_sq_le_sq4 h
   have hB : w (t * x.B * y.B) ≤ m := by
     have h : w (t * x.B * y.B) ^ 2 ≤ m ^ 2 := by
       have : (t * x.B * y.B) ^ 2 = (t * x.B ^ 2) * (t * y.B ^ 2) := by ring
-      rw [← map_pow, this, Valuation.map_mul w (t * x.B ^ 2), sq m]; exact mul_le_mul' stageCost yb
+      rw [← map_pow, this, Valuation.map_mul w (t * x.B ^ 2), sq m]; exact mul_le_mul' hxB2 yb
     exact le_of_sq_le_sq4 h
   show w (x.C + y.C - x.A * y.A - t * x.B * y.B) ≤ m
   rw [sub_eq_add_neg, sub_eq_add_neg]
-  refine w.map_add_le (w.map_add_le (w.map_add_le xc hInvLogMulLe) ?_) ?_
+  refine w.map_add_le (w.map_add_le (w.map_add_le hxC2 hyC2) ?_) ?_
   · rw [Valuation.map_neg]; exact hA
   · rw [Valuation.map_neg]; exact hB
 
@@ -181,7 +181,7 @@ lemma disc_const_eq_one (a ρ s : K) (h : ‖s‖ = 1) : H.v a ρ (ι s) = 1 := 
   rw [disc_const_eq_mk_log_norm H a ρ s hs, h, Real.log_one, mk_zero_zero5]
 
 lemma disc_normalized_coordinate_eq_one (a ρ : K) (hA : AdmissibleRadius c a ρ) : H.v a ρ ((z - ι a) / ι ρ) = 1 := by
-  have := H.coneMetricMatrix a ρ hA Polynomial.X
+  have := H.ultrametric2 a ρ hA Polynomial.X
   rwa [Polynomial.aeval_X, Polynomial.support_X (R := PadicAlgCl p), Finset.sup_singleton,
     Polynomial.coeff_X_one,
     map_one, map_one] at this
@@ -193,14 +193,14 @@ lemma disc_z_sub_center_eq_radius (a ρ : K) (hA : AdmissibleRadius c a ρ) : H.
 lemma disc_z_sub_const_lower_bounds (a ρ r : K) (hA : AdmissibleRadius c a ρ) :
     H.v a ρ (ι (a - r)) ≤ H.v a ρ (z - ι r) ∧ H.v a ρ (ι ρ) ≤ H.v a ρ (z - ι r) := by
   have hρ : (ι ρ) ≠ 0 := (map_ne_zero _).mpr hA.2.1
-  set P : Polynomial K := Polynomial.C ρ * Polynomial.X + Polynomial.C (a - r) with hPEq
+  set P : Polynomial K := Polynomial.C ρ * Polynomial.X + Polynomial.C (a - r) with hPDef21
   have hP : Polynomial.aeval ((z - ι a) / ι ρ) P = z - ι r := by
-    simp only [hPEq, map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, map_sub]
+    simp only [hPDef21, map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, map_sub]
     rw [mul_div_cancel₀ _ hρ]; ring
-  have hg := H.coneMetricMatrix a ρ hA P
+  have hg := H.ultrametric2 a ρ hA P
   rw [hP] at hg
-  have c0 : P.coeff 0 = a - r := by simp [hPEq]
-  have c1 : P.coeff 1 = ρ := by simp [hPEq]
+  have c0 : P.coeff 0 = a - r := by simp [hPDef21]
+  have c1 : P.coeff 1 = ρ := by simp [hPDef21]
   constructor
   · by_cases h0 : a - r = 0
     · rw [h0, map_zero, map_zero]; exact zero_le
@@ -244,8 +244,7 @@ lemma point_z_sub_const_eq_one_of_ne (b : K) (hb : InOpenDiscOrAnnulus c b) (r :
   rw [point_const_eq_one H b hb _ (sub_ne_zero.mpr hr.symm)]
   exact point_z_sub_center_lt_one H b hb
 
-lemma point_le_one_of_weighted_sq_le_one (b : K) (hb : InOpenDiscOrAnnulus c b) (B : F) (h : H.u b ((z - ι b) *
-    B ^ 2) ≤ 1) : H.u b B ≤ 1 := by
+lemma point_le_one_of_weighted_sq_le_one (b : K) (hb : InOpenDiscOrAnnulus c b) (B : F) (h : H.u b ((z - ι b) * B ^ 2) ≤ 1) : H.u b B ≤ 1 := by
   by_cases hB : B = 0
   · rw [hB, map_zero]; exact zero_le
   have h0 : H.u b B ≠ 0 := by rw [Valuation.ne_zero_iff]; exact hB
@@ -278,28 +277,28 @@ lemma val_square_triple (t h : F) : val t (squareTriple h) = h ^ 2 := by simp [v
 lemma square_triple_le (t : F) (w : Valuation F Γ) (h : F) : Le t w (squareTriple h) (w (h ^ 2)) := by
   refine ⟨le_rfl, ?_, ?_⟩ <;> simp [squareTriple]
 
-def Good (a : K) (badLocus : Set K) (y : F) : Prop := ∃ x : FormTriple F, val (z - ι a) x = y ∧
+def Good (a : K) (exceptSet4 : Set K) (y : F) : Prop := ∃ x : FormTriple F, val (z - ι a) x = y ∧
   (∀ ρ, AdmissibleRadius c a ρ → Le (z - ι a) (H.v a ρ) x (H.v a ρ y)) ∧
   (InOpenDiscOrAnnulus c a → Le (z - ι a) (H.u a) x (H.u a y)) ∧
-  ∀ b, InOpenDiscOrAnnulus c b → b ∉ badLocus → Le (z - ι a) (H.u b) x 1
+  ∀ b, InOpenDiscOrAnnulus c b → b ∉ exceptSet4 → Le (z - ι a) (H.u b) x 1
 
-lemma isGrowthFunction_mono (a : K) (badLocus goodLocus : Set K) (hb : badLocus ⊆ goodLocus) (y : F) (h : Good H a badLocus y) :
+lemma isGrowthFunction_mono (a : K) (exceptSet4 goodLocus : Set K) (hb : exceptSet4 ⊆ goodLocus) (y : F) (h : Good H a exceptSet4 y) :
     Good H a goodLocus y := by
   obtain ⟨x, h1, h2, h3, h4⟩ := h
   exact ⟨x, h1, h2, h3, fun b hb1 hb2 => h4 b hb1 (fun h' => hb2 (hb h'))⟩
 
-lemma isGrowthFunction_mul (a : K) (badLocus : Set K) (y y' : F) (h : Good H a badLocus y) (h' : Good H a badLocus y') :
-    Good H a badLocus (y * y') := by
+lemma isGrowthFunction_mul (a : K) (exceptSet4 : Set K) (y y' : F) (h : Good H a exceptSet4 y) (h' : Good H a exceptSet4 y') :
+    Good H a exceptSet4 (y * y') := by
   obtain ⟨x, h1, h2, h3, h4⟩ := h
-  obtain ⟨x', hFirst, h2', hTLe, hFour2⟩ := h'
-  refine ⟨tripleMul (z - ι a) x x', by rw [val_tripleMul, h1, hFirst], fun ρ hρ => ?_, fun ha => ?_,
+  obtain ⟨x', hVal17, h2', hXSpecThree, hXSpecFour⟩ := h'
+  refine ⟨tripleMul (z - ι a) x x', by rw [val_tripleMul, h1, hVal17], fun ρ hρ => ?_, fun ha => ?_,
     fun b hb hb' => ?_⟩
   · rw [map_mul]; exact tripleMul_le_mul _ (disc_two_le_one H a ρ) _ _ _ _ (h2 ρ hρ) (h2' ρ hρ)
-  · rw [map_mul]; exact tripleMul_le_mul _ (point_two_le_one H a ha) _ _ _ _ (h3 ha) (hTLe ha)
-  · rw [← one_mul (1 : Γ)]; exact tripleMul_le_mul _ (point_two_le_one H b hb) _ _ _ _ (h4 b hb hb') (hFour2 b hb hb')
+  · rw [map_mul]; exact tripleMul_le_mul _ (point_two_le_one H a ha) _ _ _ _ (h3 ha) (hXSpecThree ha)
+  · rw [← one_mul (1 : Γ)]; exact tripleMul_le_mul _ (point_two_le_one H b hb) _ _ _ _ (h4 b hb hb') (hXSpecFour b hb hb')
 
-lemma isGrowthFunction_sq (a : K) (badLocus : Set K) (h : F) (hh : ∀ b, InOpenDiscOrAnnulus c b → b ∉ badLocus → H.u b h ≤ 1) :
-    Good H a badLocus (h ^ 2) := by
+lemma isGrowthFunction_sq (a : K) (exceptSet4 : Set K) (h : F) (hh : ∀ b, InOpenDiscOrAnnulus c b → b ∉ exceptSet4 → H.u b h ≤ 1) :
+    Good H a exceptSet4 (h ^ 2) := by
   refine ⟨squareTriple h, val_square_triple _ _, fun ρ _ => square_triple_le _ _ _, fun _ => square_triple_le _ _ _,
     fun b hb hb' => ?_⟩
   refine ⟨?_, ?_, ?_⟩
@@ -312,8 +311,8 @@ lemma isGrowthFunction_const (a s : K) : Good H a ∅ (ι s) := by
   have : ι s = (ι r) ^ 2 := by rw [← map_pow, hr]
   rw [this]; exact isGrowthFunction_sq H a ∅ (ι r) (fun b hb _ => point_const_le_one H b hb r)
 
-lemma isGrowthFunction_one (a : K) (badLocus : Set K) : Good H a badLocus 1 := by
-  have := isGrowthFunction_sq H a badLocus 1 (fun b _ _ => by rw [map_one])
+lemma isGrowthFunction_one (a : K) (exceptSet4 : Set K) : Good H a exceptSet4 1 := by
+  have := isGrowthFunction_sq H a exceptSet4 1 (fun b _ _ => by rw [map_one])
   rwa [one_pow] at this
 
 lemma controlled_decomp_z_sub_const (a r : K) : Good H a ∅ (z - ι r) := by
@@ -358,13 +357,13 @@ lemma controlled_decomp_z_sub_const (a r : K) : Good H a ∅ (z - ι r) := by
 
 lemma isGrowthFunction_inv_sub (a r : K) (hz : z - ι r ≠ 0) : Good H a {r} (z - ι r)⁻¹ := by
   have := isGrowthFunction_mul H a {r} _ _ (isGrowthFunction_mono H a ∅ {r} (Set.empty_subset _) _ (controlled_decomp_z_sub_const H a r))
-    (isGrowthFunction_sq H a {r} (z - ι r)⁻¹ (fun b hb hSumBound => by
-      rw [map_inv₀, point_z_sub_const_eq_one_of_ne H b hb r (fun h => hSumBound (by rw [h]; rfl)), inv_one]))
+    (isGrowthFunction_sq H a {r} (z - ι r)⁻¹ (fun b hb hBNe => by
+      rw [map_inv₀, point_z_sub_const_eq_one_of_ne H b hb r (fun h => hBNe (by rw [h]; rfl)), inv_one]))
   rwa [sq, ← mul_assoc, mul_inv_cancel₀ hz, one_mul] at this
 
-lemma isGrowthFunction_multiset_prod (a : K) (badLocus : Set K) (m : Multiset F) (hm : ∀ y ∈ m, Good H a badLocus y) :
-    Good H a badLocus m.prod :=
-  Multiset.prod_induction _ m (fun y y' h h' => isGrowthFunction_mul H a badLocus y y' h h') (isGrowthFunction_one H a badLocus) hm
+lemma isGrowthFunction_multiset_prod (a : K) (exceptSet4 : Set K) (m : Multiset F) (hm : ∀ y ∈ m, Good H a exceptSet4 y) :
+    Good H a exceptSet4 m.prod :=
+  Multiset.prod_induction _ m (fun y y' h h' => isGrowthFunction_mul H a exceptSet4 y y' h h') (isGrowthFunction_one H a exceptSet4) hm
 
 lemma aeval_eq_leading_coeff_mul_roots2 (P : Polynomial K) : Polynomial.aeval z P =
     ι P.leadingCoeff * (P.roots.map (fun r => z - ι r)).prod := by
@@ -450,19 +449,19 @@ lemma norm_monomial_sum_lt_one {J : Type} (s : Finset J) (cf : J → K) (hc : �
   refine lt_of_le_of_lt hle ?_
   rw [norm_mul, norm_prod]
   simp only [norm_pow]
-  have hLeOne2 : ∀ t : Finset (Fin 3), ∏ i ∈ t, ‖y i‖ ^ e j i ≤ 1 := fun t =>
+  have hProdLeOne : ∀ t : Finset (Fin 3), ∏ i ∈ t, ‖y i‖ ^ e j i ≤ 1 := fun t =>
     Finset.prod_le_one₀ (fun i _ => pow_nonneg (norm_nonneg _) _)
       (fun i _ => pow_le_one₀ (norm_nonneg _) (hy i).le)
   have hnn : ∀ t : Finset (Fin 3), 0 ≤ ∏ i ∈ t, ‖y i‖ ^ e j i := fun t =>
     Finset.prod_nonneg (fun i _ => pow_nonneg (norm_nonneg _) _)
   rcases hs j hj with h | h
-  · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h (hLeOne2 _)
-  · obtain ⟨i0, hiBound3⟩ := Function.ne_iff.mp h
+  · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h (hProdLeOne _)
+  · obtain ⟨i0, hNeAt⟩ := Function.ne_iff.mp h
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i0)]
     refine mul_lt_one_of_nonneg_of_lt_one_right (hc j)
       (mul_nonneg (pow_nonneg (norm_nonneg _) _) (hnn _)) ?_
     exact mul_lt_one_of_nonneg_of_lt_one_left (pow_nonneg (norm_nonneg _) _)
-      (pow_lt_one₀ (norm_nonneg _) (hy i0) hiBound3) (hLeOne2 _)
+      (pow_lt_one₀ (norm_nonneg _) (hy i0) hNeAt) (hProdLeOne _)
 
 lemma mv_aeval_eq_support_sum (X : Fin 3 → F) (B : MvPolynomial (Fin 3) K) :
     MvPolynomial.aeval X B = ∑ d ∈ B.support, ι (B.coeff d) * ∏ i, X i ^ d i := by
@@ -499,13 +498,13 @@ lemma disc_z_lt_one (a ρ : K) (hA : AdmissibleRadius c a ρ) : H.v a ρ z < 1 :
   rwa [sub_add_cancel] at this
 
 lemma disc_c_div_z_lt_one (a ρ : K) (hA : AdmissibleRadius c a ρ) : H.v a ρ (ι c / z) < 1 := by
-  obtain ⟨l1, routing_lower_bound⟩ := disc_z_sub_const_lower_bounds H a ρ 0 hA
-  simp only [sub_zero, map_zero] at l1 routing_lower_bound
+  obtain ⟨l1, hSecondBound27⟩ := disc_z_sub_const_lower_bounds H a ρ 0 hA
+  simp only [sub_zero, map_zero] at l1 hSecondBound27
   have hc : H.v a ρ (ι c) < H.v a ρ z := by
     rcases le_total ‖a‖ ‖ρ‖ with h | h
     · have h3 := hA.2.2.2
       rw [max_eq_right h] at h3
-      exact lt_of_lt_of_le (disc_const_lt_of_norm_lt H a ρ c ρ h3) routing_lower_bound
+      exact lt_of_lt_of_le (disc_const_lt_of_norm_lt H a ρ c ρ h3) hSecondBound27
     · have h3 := hA.2.2.2
       rw [max_eq_left h] at h3
       exact lt_of_lt_of_le (disc_const_lt_of_norm_lt H a ρ c a h3) l1
@@ -532,18 +531,16 @@ lemma norm_chosen_sqrt_le_one (s : K) (hs : ‖s‖ ≤ 1) : ‖chosenSqrt s‖ 
 def HasBoundedDecomposition (a : K) (y : F) : Prop :=
   ∃ x : FormTriple F, val (z - ι a) x = y ∧ ∀ w, IsRelevantValuation H a w → Le (z - ι a) w x 1
 
-lemma bounded_decomp_mul (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') :
-    HasBoundedDecomposition H a (y * y') := by
+lemma bounded_decomp_mul (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') : HasBoundedDecomposition H a (y * y') := by
   obtain ⟨x, h1, h2⟩ := h
-  obtain ⟨x', hFirst, h2'⟩ := h'
-  refine ⟨tripleMul _ x x', by rw [val_tripleMul, h1, hFirst], fun w hw => ?_⟩
+  obtain ⟨x', hVal17, h2'⟩ := h'
+  refine ⟨tripleMul _ x x', by rw [val_tripleMul, h1, hVal17], fun w hw => ?_⟩
   rw [← one_mul (1 : Γ)]; exact tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _ (h2 w hw) (h2' w hw)
 
-lemma bounded_decomp_add (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') :
-    HasBoundedDecomposition H a (y + y') := by
+lemma bounded_decomp_add (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') : HasBoundedDecomposition H a (y + y') := by
   obtain ⟨x, h1, h2⟩ := h
-  obtain ⟨x', hFirst, h2'⟩ := h'
-  exact ⟨tripleAdd _ x x', by rw [val_tripleAdd, h1, hFirst], fun w hw =>
+  obtain ⟨x', hVal17, h2'⟩ := h'
+  exact ⟨tripleAdd _ x x', by rw [val_tripleAdd, h1, hVal17], fun w hw =>
     tripleAdd_le _ (boundary_two_le_one H a hw) _ _ _ (h2 w hw) (h2' w hw)⟩
 
 lemma bounded_decomp_sq (a : K) (h : F) (hh : ∀ w, IsRelevantValuation H a w → w h ≤ 1) : HasBoundedDecomposition H a (h ^ 2) :=
@@ -575,8 +572,7 @@ lemma bounded_decomp_pow (a : K) {y : F} (h : HasBoundedDecomposition H a y) (n 
   | zero => rw [pow_zero]; exact bounded_decomp_one H a
   | succ n ih => rw [pow_succ]; exact bounded_decomp_mul H a ih h
 
-lemma bounded_decomp_inv_of_unit (a : K) {y : F} (h : HasBoundedDecomposition H a y) (h1 : ∀ w,
-    IsRelevantValuation H a w → w y = 1) : HasBoundedDecomposition H a y⁻¹ := by
+lemma bounded_decomp_inv_of_unit (a : K) {y : F} (h : HasBoundedDecomposition H a y) (h1 : ∀ w, IsRelevantValuation H a w → w y = 1) : HasBoundedDecomposition H a y⁻¹ := by
   by_cases hy : y = 0
   · rw [hy, inv_zero]; exact bounded_decomp_zero H a
   have := bounded_decomp_mul H a h (bounded_decomp_sq H a y⁻¹ (fun w hw => by rw [map_inv₀, h1 w hw, inv_one]))
@@ -600,16 +596,16 @@ lemma bounded_decomp_z (a : K) (ha : ‖a‖ ≤ 1) : HasBoundedDecomposition H 
 lemma coordinate_triple_le_val_z (a : K) (hc : c ≠ 0) {w : Valuation F Γ} (hw : IsRelevantValuation H a w) :
     Le (z - ι a) w (sqrtTriple a) (w z) := by
   rcases hw with ⟨ρ, hρ, rfl⟩ | ⟨b, hb, rfl⟩
-  · obtain ⟨l1, routing_lower_bound⟩ := disc_z_sub_const_lower_bounds H a ρ 0 hρ
-    simp only [sub_zero, map_zero] at l1 routing_lower_bound
+  · obtain ⟨l1, hSecondBound27⟩ := disc_z_sub_const_lower_bounds H a ρ 0 hρ
+    simp only [sub_zero, map_zero] at l1 hSecondBound27
     refine ⟨by simp only [sqrtTriple]; rw [← map_pow, chosen_sqrt_sq]; exact l1, ?_, by simp [sqrtTriple]⟩
-    simp only [sqrtTriple]; rw [one_pow, mul_one, disc_z_sub_center_eq_radius H a ρ hρ]; exact routing_lower_bound
-  · have hNonneg6 : b ≠ 0 := by
+    simp only [sqrtTriple]; rw [one_pow, mul_one, disc_z_sub_center_eq_radius H a ρ hρ]; exact hSecondBound27
+  · have hbNe28 : b ≠ 0 := by
       rintro rfl; rcases hb.2 with h | h
       · exact hc h
       · simp at h; exact absurd h (not_lt.mpr (norm_nonneg c))
-    have hLt : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hNonneg6.symm
-    rw [hLt]
+    have huOne3 : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hbNe28.symm
+    rw [huOne3]
     refine ⟨by simp only [sqrtTriple]; rw [map_pow]; exact pow_le_one' (point_const_le_one H b hb _) 2, ?_, by simp [sqrtTriple]⟩
     simp only [sqrtTriple]; rw [one_pow, mul_one]; exact (H.u b).map_sub_le (point_z_le_one H b hb) (point_const_le_one H b hb a)
 
@@ -619,12 +615,12 @@ lemma boundary_c_div_z_le_one (a : K) {w : Valuation F Γ} (hw : IsRelevantValua
   · by_cases hc : c = 0
     · have e0 : ι c / z = 0 := by rw [hc, map_zero, zero_div]
       rw [e0, map_zero]; exact zero_le
-    have hNonneg6 : b ≠ 0 := by
+    have hbNe28 : b ≠ 0 := by
       rintro rfl; rcases hb.2 with h | h
       · exact hc h
       · simp at h; exact absurd h (not_lt.mpr (norm_nonneg c))
-    have hLt : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hNonneg6.symm
-    rw [map_div₀, hLt, div_one]; exact point_const_le_one H b hb c
+    have huOne3 : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hbNe28.symm
+    rw [map_div₀, huOne3, div_one]; exact point_const_le_one H b hb c
 
 lemma bounded_decomp_c_div_z (a : K) (hz : z ≠ 0) : HasBoundedDecomposition H a (ι c / z) := by
   by_cases hc : c = 0
@@ -632,10 +628,8 @@ lemma bounded_decomp_c_div_z (a : K) (hz : z ≠ 0) : HasBoundedDecomposition H 
     rw [e0]; exact bounded_decomp_zero H a
   have e : ι c / z = z * (ι (chosenSqrt c) / z) ^ 2 := by
     rw [div_pow, ← map_pow, chosen_sqrt_sq]; field_simp
-  refine ⟨tripleMul _ (sqrtTriple a) (squareTriple (ι (chosenSqrt c) / z)), by rw [val_tripleMul,
-      val_coordinate_triple, val_square_triple, ← e], fun w hw => ?_⟩
-  refine tripleLe_mono _ _ _ _ _ (tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _
-      (coordinate_triple_le_val_z H a hc hw) (square_triple_le _ _ _)) ?_
+  refine ⟨tripleMul _ (sqrtTriple a) (squareTriple (ι (chosenSqrt c) / z)), by rw [val_tripleMul, val_coordinate_triple, val_square_triple, ← e], fun w hw => ?_⟩
+  refine tripleLe_mono _ _ _ _ _ (tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _ (coordinate_triple_le_val_z H a hc hw) (square_triple_le _ _ _)) ?_
   rw [← map_mul, ← e]; exact boundary_c_div_z_le_one H a hw
 
 def e2 (m : Fin 3 →₀ ℕ) : Fin 3 → ℕ := ![m 0, m 1, 2 * (m 2 / 2)]
@@ -658,7 +652,7 @@ lemma exists_small_coordinate_approx (a : K) {w : Valuation F Γ} (hw : IsReleva
     · simpa using disc_z_lt_one H a ρ hρ
     · simpa using disc_c_div_z_lt_one H a ρ hρ
     · simpa using hf.small a ρ hρ
-  · obtain ⟨s, hs, hEtaPowBound⟩ := hf.value b hb
+  · obtain ⟨s, hs, hValueEq⟩ := hf.value b hb
     by_cases hc : c = 0
     · refine ⟨![b, 0, s], fun i => ?_, fun i => ?_⟩
       · fin_cases i
@@ -668,30 +662,30 @@ lemma exists_small_coordinate_approx (a : K) {w : Valuation F Γ} (hw : IsReleva
       · fin_cases i
         · simpa using point_z_sub_center_lt_one H b hb
         · simp [hc]
-        · simpa using hEtaPowBound
+        · simpa using hValueEq
     have hcb : ‖c‖ < ‖b‖ := hb.2.resolve_left hc
-    have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hcb; exact absurd hcb (not_lt.mpr (norm_nonneg c))
-    have hLt : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hNonneg6.symm
-    have hZero : z ≠ 0 := by
+    have hbNe28 : b ≠ 0 := by rintro rfl; simp at hcb; exact absurd hcb (not_lt.mpr (norm_nonneg c))
+    have huOne3 : H.u b z = 1 := by simpa using point_z_sub_const_eq_one_of_ne H b hb 0 hbNe28.symm
+    have hzNe30 : z ≠ 0 := by
       intro h
       have h2 : H.u b z = 0 := (Valuation.zero_iff _).mpr h
-      rw [hLt] at h2; exact one_ne_zero h2
+      rw [huOne3] at h2; exact one_ne_zero h2
     refine ⟨![b, c / b, s], fun i => ?_, fun i => ?_⟩
     · fin_cases i
       · simpa using hb.1
       · show ‖c / b‖ < 1
-        rw [norm_div, div_lt_one (norm_pos_iff.mpr hNonneg6)]; exact hcb
+        rw [norm_div, div_lt_one (norm_pos_iff.mpr hbNe28)]; exact hcb
       · simpa using hs
     · fin_cases i
       · simpa using point_z_sub_center_lt_one H b hb
       · show H.u b (ι c / z - ι (c / b)) < 1
         have e : ι c / z - ι (c / b) = -(ι (c / b)) * (z - ι b) / z := by
-          have : (ι b) ≠ 0 := (map_ne_zero _).mpr hNonneg6
+          have : (ι b) ≠ 0 := (map_ne_zero _).mpr hbNe28
           rw [map_div₀]; field_simp; ring
-        rw [e, map_div₀, map_mul, Valuation.map_neg, hLt, div_one,
-          point_const_eq_one H b hb _ (div_ne_zero hc hNonneg6), one_mul]
+        rw [e, map_div₀, map_mul, Valuation.map_neg, huOne3, div_one,
+          point_const_eq_one H b hb _ (div_ne_zero hc hbNe28), one_mul]
         exact point_z_sub_center_lt_one H b hb
-      · simpa using hEtaPowBound
+      · simpa using hValueEq
 
 lemma boundary_coordinate_le_one (a : K) {w : Valuation F Γ} (hw : IsRelevantValuation H a w) (i : Fin 3) :
     w (![z, ι c / z, η] i) ≤ 1 := by
@@ -713,10 +707,10 @@ lemma boundary_mv_aeval_eq_one (a : K) {w : Valuation F Γ} (hw : IsRelevantValu
   have hd := valuation_sum_monomials_sub_lt_one B.support (fun d => B.coeff d) hB (fun d => ⇑d) _ y (boundary_coordinate_le_one H hf a hw)
     (fun i => (hy i).le) hres (valuation_const_le_one6 H a hw)
   set S := ∑ d ∈ B.support, B.coeff d * ∏ i, y i ^ d i with hS
-  have hZeroMem3 : (0 : Fin 3 →₀ ℕ) ∈ B.support := MvPolynomial.mem_support_iff.mpr (by
+  have hZeroMem : (0 : Fin 3 →₀ ℕ) ∈ B.support := MvPolynomial.mem_support_iff.mpr (by
     intro h; rw [h, norm_zero] at h0; exact zero_ne_one h0)
   have hn : ‖S‖ = 1 := by
-    rw [hS, Finset.sum_eq_add_sum_sdiff_singleton_of_mem hZeroMem3]
+    rw [hS, Finset.sum_eq_add_sum_sdiff_singleton_of_mem hZeroMem]
     have hr := norm_monomial_sum_lt_one (B.support \ {0}) (fun d => B.coeff d) hB (fun d => ⇑d) y hy (fun d hd => by
       right; rw [Ne, Finsupp.coe_eq_zero]
       exact (Finset.mem_sdiff.mp hd).2 ∘ Finset.mem_singleton.mpr)
@@ -751,10 +745,10 @@ lemma mv_aeval_split_eta_parity (Φ : MvPolynomial (Fin 3) K) : MvPolynomial.aev
   · refine Finset.sum_congr rfl fun m hm => ?_
     have h2 := (Finset.mem_filter.mp hm).2
     obtain ⟨k, hk⟩ : ∃ k, m 2 = 2 * k + 1 := ⟨m 2 / 2, by omega⟩
-    have hkBound6 : (2 * k + 1) / 2 = k := by omega
+    have hHalfEq : (2 * k + 1) / 2 = k := by omega
     rw [coordinate_monomial_eq, coordinate_monomial_eq]
     simp only [e2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.tail_cons, Matrix.head_cons, hk, hkBound6]
+      Matrix.tail_cons, Matrix.head_cons, hk, hHalfEq]
     ring
 
 omit hf in
@@ -780,16 +774,15 @@ lemma bounded_decomp_even_eta_term (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (
       Matrix.tail_cons, Matrix.head_cons]
   rw [pow_mul']
   refine bounded_decomp_mul H a (bounded_decomp_const H a _ (he.int m)) (bounded_decomp_mul H a (bounded_decomp_mul H a
-    (bounded_decomp_pow H a (bounded_decomp_z H a ha) _) (bounded_decomp_pow H a (bounded_decomp_c_div_z H a hz) _))
-        (bounded_decomp_sq H a _ fun w hw => ?_))
+    (bounded_decomp_pow H a (bounded_decomp_z H a ha) _) (bounded_decomp_pow H a (bounded_decomp_c_div_z H a hz) _)) (bounded_decomp_sq H a _ fun w hw => ?_))
   rw [map_pow]; exact pow_le_one' (by simpa using boundary_coordinate_le_one H hf a hw 2) _
 
 lemma boundary_one_sub_odd_part_eq_one (a : K) {w : Valuation F Γ} (hw : IsRelevantValuation H a w) :
     w ((1 : F) - oddPartQuotientEval (p := p) (F := F) Φ (![z, ι c / z, η] : Fin 3 → F)) = 1 := by
   obtain ⟨y, hy, hres⟩ := exists_small_coordinate_approx H hf a hw
-  have hdNonneg := valuation_sum_monomials_sub_lt_one (p := p) (Φ.support.filter (fun m => m 2 % 2 = 1)) (fun m => Φ.coeff m)
+  have hSumAux := valuation_sum_monomials_sub_lt_one (p := p) (Φ.support.filter (fun m => m 2 % 2 = 1)) (fun m => Φ.coeff m)
     he.int e2 _ y (boundary_coordinate_le_one H hf a hw) (fun i => (hy i).le) hres (valuation_const_le_one6 H a hw)
-  have hd : w (oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] - ι (oddPartQuotientEvalBase (p := p) Φ y)) < 1 := hdNonneg
+  have hd : w (oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] - ι (oddPartQuotientEvalBase (p := p) Φ y)) < 1 := hSumAux
   have hS1 : ‖oddPartQuotientEvalBase (p := p) Φ y‖ < 1 := norm_monomial_sum_lt_one _ (fun m => Φ.coeff m) he.int e2 y hy (fun m hm => by
     by_cases he0 : e2 m = 0
     · left
@@ -803,7 +796,7 @@ lemma boundary_one_sub_odd_part_eq_one (a : K) {w : Valuation F Γ} (hw : IsRele
         ext i; fin_cases i <;> simp <;> omega
       rw [hm1]; exact he.one
     · exact Or.inr he0)
-  have hOneMem2 : ‖1 - oddPartQuotientEvalBase (p := p) Φ y‖ = 1 := by
+  have hNormOneSub : ‖1 - oddPartQuotientEvalBase (p := p) Φ y‖ = 1 := by
     rw [sub_eq_add_neg, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (by
       rw [norm_one, norm_neg]; exact hS1.ne'), norm_one, norm_neg]
     exact max_eq_left hS1.le
@@ -811,8 +804,8 @@ lemma boundary_one_sub_odd_part_eq_one (a : K) {w : Valuation F Γ} (hw : IsRele
       ι (1 - oddPartQuotientEvalBase (p := p) Φ y) +
         -(oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] - ι (oddPartQuotientEvalBase (p := p) Φ y)) := by
     rw [map_sub, map_one]; ring
-  rw [e, w.map_add_eq_of_lt_left, boundary_const_eq_one H a hw _ hOneMem2]
-  rw [Valuation.map_neg, boundary_const_eq_one H a hw _ hOneMem2]; exact hd
+  rw [e, w.map_add_eq_of_lt_left, boundary_const_eq_one H a hw _ hNormOneSub]
+  rw [Valuation.map_neg, boundary_const_eq_one H a hw _ hNormOneSub]; exact hd
 
 lemma bounded_decomp_eta (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) : HasBoundedDecomposition H a η := by
   have hsplit : MvPolynomial.aeval ![z, ι c / z, η] Φ =
@@ -832,8 +825,7 @@ lemma bounded_decomp_eta (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ 
     rw [eq_mul_inv_iff_mul_eq₀ hNonzero]
     linear_combination he.root.trans hsplit
   rw [heq]
-  refine bounded_decomp_mul H a (bounded_decomp_sum H a _ _ fun m _ => bounded_decomp_even_eta_term H hf he a ha hz m)
-      (bounded_decomp_inv_of_unit H a ?_ h1)
+  refine bounded_decomp_mul H a (bounded_decomp_sum H a _ _ fun m _ => bounded_decomp_even_eta_term H hf he a ha hz m) (bounded_decomp_inv_of_unit H a ?_ h1)
   have e : (1 : F) - oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] =
       1 + ι (-1) * oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] := by
     rw [map_neg, map_one]; ring
@@ -866,8 +858,7 @@ lemma bounded_decomp_and_le_of_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (
     exact boundary_mv_aeval_le_one H hf a hw A hA
 
 lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 :
-        g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
+    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
   intro w hw
   have a1 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).2 w hw
   have a2 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g⁻¹ hg').2 w hw
@@ -880,31 +871,30 @@ lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex
   exact lt_irrefl _ this
 
 lemma controlled_decomp_of_unit_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 :
-        g ≠ 0) : Good H a ∅ g := by
+    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : Good H a ∅ g := by
   obtain ⟨x, hx1, hx2⟩ := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).1
   have h1 := valuation_eq_one_of_unit3 H hf he a ha hz hex g hg hg' hg0
-  refine ⟨x, hx1, fun ρ hρ => ?_, fun hBounds2 => ?_, fun b hb _ => hx2 _ (Or.inr ⟨b, hb, rfl⟩)⟩
+  refine ⟨x, hx1, fun ρ hρ => ?_, fun haMem39 => ?_, fun b hb _ => hx2 _ (Or.inr ⟨b, hb, rfl⟩)⟩
   · have hw : IsRelevantValuation H a (H.v a ρ) := Or.inl ⟨ρ, hρ, rfl⟩
     rw [h1 _ hw]; exact hx2 _ hw
-  · have hw : IsRelevantValuation H a (H.u a) := Or.inr ⟨a, hBounds2, rfl⟩
+  · have hw : IsRelevantValuation H a (H.u a) := Or.inr ⟨a, haMem39, rfl⟩
     rw [h1 _ hw]; exact hx2 _ hw
 
 omit hf he in
-lemma point_aeval_eq_one_of_not_root (b : K) (hb : InOpenDiscOrAnnulus c b) (P : Polynomial K) (hP : P ≠ 0) (hbData : b ∉ P.roots) :
+lemma point_aeval_eq_one_of_not_root (b : K) (hb : InOpenDiscOrAnnulus c b) (P : Polynomial K) (hP : P ≠ 0) (hbNotRoot : b ∉ P.roots) :
     H.u b (Polynomial.aeval z P) = 1 := by
   rw [aeval_eq_leading_coeff_mul_roots2, map_mul, point_const_eq_one H b hb _ (Polynomial.leadingCoeff_ne_zero.mpr hP), one_mul,
     map_multiset_prod, Multiset.map_map]
   apply Multiset.prod_eq_one
   intro x hx
   obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
-  exact point_z_sub_const_eq_one_of_ne H b hb r (fun h => hbData (h ▸ hr))
+  exact point_z_sub_const_eq_one_of_ne H b hb r (fun h => hbNotRoot (h ▸ hr))
 
 omit hf he in
-lemma point_aeval_lt_one_of_root (b : K) (hb : InOpenDiscOrAnnulus c b) (Q : Polynomial K) (hqAux5 : b ∈ Q.roots) :
+lemma point_aeval_lt_one_of_root (b : K) (hb : InOpenDiscOrAnnulus c b) (Q : Polynomial K) (hbRoot2 : b ∈ Q.roots) :
     H.u b (Polynomial.aeval z Q) < 1 := by
   rw [aeval_eq_leading_coeff_mul_roots2]
-  obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem hqAux5
+  obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem hbRoot2
   rw [hs, Multiset.map_cons, Multiset.prod_cons, map_mul, map_mul]
   have h2 : H.u b (s.map fun r => z - ι r).prod ≤ 1 := by
     rw [map_multiset_prod, Multiset.map_map]
@@ -919,14 +909,14 @@ lemma point_aeval_lt_one_of_root (b : K) (hb : InOpenDiscOrAnnulus c b) (Q : Pol
 end
 
 lemma published_result : ExistsControlledSquareDecomposition := by
-  intro p _ F _ _ D _ z c η Φ H he hf hRepBound2 a ha
+  intro p _ F _ _ D _ z c η Φ H he hf hHyp a ha
   have hz : ∀ r : PadicAlgCl p, z - algebraMap (PadicAlgCl p) F r ≠ 0 := by
     intro r h; apply he.free; rw [sub_eq_zero] at h; rw [h]; exact isAlgebraic_algebraMap r
-  have hZero : z ≠ 0 := by simpa using hz 0
+  have hzNe30 : z ≠ 0 := by simpa using hz 0
   have hex : ∃ w, IsRelevantValuation H a w := by
     obtain ⟨ρ, hρ⟩ := exists_admissible_extension a ha H.thin
     exact ⟨_, Or.inl ⟨ρ, hρ, rfl⟩⟩
-  have hA7 : ‖a‖ ≤ 1 := by
+  have hNormALe : ‖a‖ ≤ 1 := by
     rcases ha with h | rfl
     · exact h.1.le
     · simp
@@ -943,35 +933,34 @@ lemma published_result : ExistsControlledSquareDecomposition := by
         rw [sq, mul_zero] at this; rw [hg]; exact this
       refine ⟨squareTriple 0, by rw [val_square_triple, hg]; ring, fun ρ _ => e _, fun _ => e _, fun b _ hgb => ?_⟩
       exact tripleLe_mono _ _ _ _ _ (e _) hgb
-    obtain ⟨P, Q, hcop, hP, hQ, hw0, hwNeZero⟩ := hRepBound2 g hg
+    obtain ⟨P, Q, hcop, hP, hQ, hw0, hGEq⟩ := hHyp g hg
     have hP' := hpz P hP
     have hQ' := hpz Q hQ
-    set w0 := g * Polynomial.aeval z Q / Polynomial.aeval z P with hBaseEq5
-    have hBaseNe : w0 ≠ 0 := div_ne_zero (mul_ne_zero hg hQ') hP'
-    have hBaseInvMem : w0⁻¹ ∈ compare_of_coordinate_dependence z c η := by rw [hBaseEq5, inv_div]; exact hwNeZero
-    have hMain : g = Polynomial.aeval z P * (Polynomial.aeval z Q)⁻¹ * w0 := by
-      rw [hBaseEq5]; field_simp
-    have hGood := isGrowthFunction_mul H a _ _ _ (isGrowthFunction_mul H a _ _ _
+    set gScaled := g * Polynomial.aeval z Q / Polynomial.aeval z P with hGenDef2
+    have hBaseNe : gScaled ≠ 0 := div_ne_zero (mul_ne_zero hg hQ') hP'
+    have hBaseInvMem : gScaled⁻¹ ∈ compare_of_coordinate_dependence z c η := by rw [hGenDef2, inv_div]; exact hGEq
+    have hGEq2 : g = Polynomial.aeval z P * (Polynomial.aeval z Q)⁻¹ * gScaled := by
+      rw [hGenDef2]; field_simp
+    have hProdMem := isGrowthFunction_mul H a _ _ _ (isGrowthFunction_mul H a _ _ _
       (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (isGrowthFunction_aeval H a P)) (controlled_decomp_inv_aeval H a Q hz))
-      (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (controlled_decomp_of_unit_mem H hf he a hA7 hZero
-          hex w0 hw0 hBaseInvMem hBaseNe))
-    rw [← hMain] at hGood
-    obtain ⟨x, hx1, hx2, hx3, hxBound⟩ := hGood
-    refine ⟨x, hx1, hx2, hx3, fun b hb hgb => hxBound b hb fun hqAux5 => ?_⟩
-    have hRootQ2 : b ∈ Q.roots := hqAux5
-    have hbData : b ∉ P.roots := by
-      intro hbData
+      (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (controlled_decomp_of_unit_mem H hf he a hNormALe hzNe30 hex gScaled hw0 hBaseInvMem hBaseNe))
+    rw [← hGEq2] at hProdMem
+    obtain ⟨x, hx1, hx2, hx3, hRootCond⟩ := hProdMem
+    refine ⟨x, hx1, hx2, hx3, fun b hb hgb => hRootCond b hb fun hbRoot2 => ?_⟩
+    have hBRoot : b ∈ Q.roots := hbRoot2
+    have hbNotRoot : b ∉ P.roots := by
+      intro hbNotRoot
       obtain ⟨u, v, huv⟩ := hcop
       have := congrArg (Polynomial.eval b) huv
       rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_mul,
-        (Polynomial.mem_roots hP).mp hbData, (Polynomial.mem_roots hQ).mp hRootQ2, Polynomial.eval_one]
+        (Polynomial.mem_roots hP).mp hbNotRoot, (Polynomial.mem_roots hQ).mp hBRoot, Polynomial.eval_one]
         at this
       simp at this
-    have h1 := point_aeval_eq_one_of_not_root H b hb P hP hbData
-    have h2 := point_aeval_lt_one_of_root H b hb Q hRootQ2
-    have h3 := valuation_eq_one_of_unit3 H hf he a hA7 hZero hex w0 hw0 hBaseInvMem hBaseNe (H.u b) (Or.inr ⟨b, hb, rfl⟩)
-    have e : g * Polynomial.aeval z Q = Polynomial.aeval z P * w0 := by
-      rw [hBaseEq5]; field_simp
+    have h1 := point_aeval_eq_one_of_not_root H b hb P hP hbNotRoot
+    have h2 := point_aeval_lt_one_of_root H b hb Q hBRoot
+    have h3 := valuation_eq_one_of_unit3 H hf he a hNormALe hzNe30 hex gScaled hw0 hBaseInvMem hBaseNe (H.u b) (Or.inr ⟨b, hb, rfl⟩)
+    have e : g * Polynomial.aeval z Q = Polynomial.aeval z P * gScaled := by
+      rw [hGenDef2]; field_simp
     have := congrArg (H.u b) e
     rw [map_mul, map_mul, h1, h3, one_mul] at this
     have h4 := mul_le_mul' hgb (le_refl (H.u b (Polynomial.aeval z Q)))
@@ -979,13 +968,13 @@ lemma published_result : ExistsControlledSquareDecomposition := by
     exact absurd (lt_of_le_of_lt h4 h2) (lt_irrefl _)
   choose X hX using key
   refine ⟨fun g => (X g).A, fun g => (X g).B, fun g => (X g).C, fun g => (hX g).1.symm,
-    fun ρ hρ g => (hX g).2.1 ρ hρ, fun hBounds2 g => (hX g).2.2.1 hBounds2, fun b g hb hgb => ?_⟩
-  obtain ⟨l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := (hX g).2.2.2 b hb hgb
-  refine ⟨(pow_le_one_iff two_ne_zero).mp (by rwa [map_pow] at l1), ?_, routing_index_count_le_two_pow_T⟩
+    fun ρ hρ g => (hX g).2.1 ρ hρ, fun haMem39 g => (hX g).2.2.1 haMem39, fun b g hb hgb => ?_⟩
+  obtain ⟨l1, hSecondBound27, hThird⟩ := (hX g).2.2.2 b hb hgb
+  refine ⟨(pow_le_one_iff two_ne_zero).mp (by rwa [map_pow] at l1), ?_, hThird⟩
   by_cases hab : a = b
-  · subst hab; exact point_le_one_of_weighted_sq_le_one H a hb _ routing_lower_bound
-  · rw [map_mul, point_z_sub_const_eq_one_of_ne H b hb a hab, one_mul, map_pow] at routing_lower_bound
-    exact (pow_le_one_iff two_ne_zero).mp routing_lower_bound
+  · subst hab; exact point_le_one_of_weighted_sq_le_one H a hb _ hSecondBound27
+  · rw [map_mul, point_z_sub_const_eq_one_of_ne H b hb a hab, one_mul, map_pow] at hSecondBound27
+    exact (pow_le_one_iff two_ne_zero).mp hSecondBound27
 
 
 end exists_bounded_quadratic_decomposition

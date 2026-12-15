@@ -9,7 +9,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Matrix UpperHalfPlane
 open scoped MatrixGroups
@@ -59,13 +59,13 @@ theorem stdAddChar_crt_split (p : ℕ) [NeZero p] (u w : ℤ) (huw : u * p + 24 
   linear_combination (-(n : ℂ)) * h
 
 theorem eq_zero_of_casts_eq_zero (p : ℕ) (hcop : IsCoprime (24 : ℤ) p) (d : ZMod (24 * p))
-    (hTwentyFour : ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) d = 0)
+    (hMod6 : ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) d = 0)
     (hp : ZMod.castHom (dvd_mul_left p 24) (ZMod p) d = 0) : d = 0 := by
   obtain ⟨n, rfl⟩ := ZMod.intCast_surjective d
-  rw [map_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd] at hTwentyFour hp
+  rw [map_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd] at hMod6 hp
   rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
   push_cast
-  exact hcop.mul_dvd (by exact_mod_cast hTwentyFour) hp
+  exact hcop.mul_dvd (by exact_mod_cast hMod6) hp
 
 theorem kernel_eq_of_mod24_eq (κ : (Fin 3 → ℤ) → ℤ) (hper : ∀ v w, κ (v + 24 • w) = κ v)
     {v w : Fin 3 → ℤ} (h : ∀ i, (v i : ZMod 24) = w i) : κ v = κ w := by
@@ -76,12 +76,12 @@ theorem kernel_eq_of_mod24_eq (κ : (Fin 3 → ℤ) → ℤ) (hper : ∀ v w, κ
   have : v = w + 24 • k := funext fun i => by simp [hk i]
   rw [this, hper]
 
-theorem not_dvd_48_of_ge_20 (p : ℕ) (hp : p.Prime) (hPow20 : 20 ≤ p) : ¬ p ∣ 48 := by
+theorem not_dvd_48_of_ge_20 (p : ℕ) (hp : p.Prime) (hpGe : 20 ≤ p) : ¬ p ∣ 48 := by
   intro h
   have := Nat.le_of_dvd (by norm_num) h
   interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
-theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 → ℤ) → ℤ) (hPow20 : 20 ≤ p)
+theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 → ℤ) → ℤ) (hpGe : 20 ≤ p)
     (hκ : IsTernaryThetaKernel n κ) : ∃ K : ℂ, ∀ (x : Fin 3 → ZMod p) (t : Fin 3 → ZMod (24 * p)),
       ∑ c : Fin 3 → ZMod (24 * p),
         (if (fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) = x then
@@ -89,31 +89,30 @@ theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 →
         K * κ (fun i => ((t i).val : ℤ)) *
           scaledAddChar (-2 * (x ⬝ᵥ fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i))) := by
   have hpr : p.Prime := Fact.out
-  have hnd := not_dvd_48_of_ge_20 p hpr hPow20
+  have hnd := not_dvd_48_of_ge_20 p hpr hpGe
   have hcop : IsCoprime (24 : ℤ) p := by
     have : Nat.Coprime p 24 :=
       (Nat.Prime.coprime_iff_not_dvd hpr).mpr fun h => hnd (h.trans (by norm_num))
     exact Nat.isCoprime_iff_coprime.mpr this.symm
   obtain ⟨a, b, hab⟩ := hcop
   have huw : b * p + 24 * a = 1 := by linarith
-  have hU9 : IsCoprime b 6 := ⟨p, 4 * a, by linear_combination huw⟩
-  obtain ⟨K, hK⟩ := hκ.2.2 b hU9
+  have hCoprime : IsCoprime b 6 := ⟨p, 4 * a, by linear_combination huw⟩
+  obtain ⟨K, hK⟩ := hκ.2.2 b hCoprime
   refine ⟨K, fun x t => ?_⟩
   have hTwentyFourMul : (24 : ZMod p) * a = 1 := by
     have := congrArg (Int.cast : ℤ → ZMod p) huw
     push_cast at this
     simpa using this
-  have hLarge2 : (48 : ZMod p) ≠ 0 := fun h =>
+  have h48Ne : (48 : ZMod p) ≠ 0 := fun h =>
     hnd ((ZMod.natCast_eq_zero_iff 48 p).mp (by exact_mod_cast h))
-  have hDistSwap : ((b * p : ℤ) : ZMod 24) = 1 := by
+  have hBP : ((b * p : ℤ) : ZMod 24) = 1 := by
     have := congrArg (Int.cast : ℤ → ZMod 24) huw
     push_cast at this
     have h0 : (24 : ZMod 24) = 0 := by decide
     simpa [h0] using this
   have hsplit : ∀ c : Fin 3 → ZMod (24 * p), (fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) = x →
       ZMod.stdAddChar (-(c ⬝ᵥ t)) =
-        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i =>
-            ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) *
+        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) *
           scaledAddChar (-2 * (x ⬝ᵥ fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i))) := by
     intro c hc
     subst hc
@@ -124,14 +123,13 @@ theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 →
     linear_combination (-(2 * (48 : ZMod p)⁻¹ * ((fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) ⬝ᵥ
         fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i)))) * hTwentyFourMul +
       (a * ((fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) ⬝ᵥ
-        fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i))) * mul_inv_cancel₀ hLarge2
+        fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i))) * mul_inv_cancel₀ h48Ne
   rw [← Finset.sum_filter, Finset.sum_congr rfl fun c hc => by
     rw [hsplit c (Finset.mem_filter.mp hc).2, ← mul_assoc], ← Finset.sum_mul]
   congr 1
   have hbij : ∑ c ∈ Finset.univ.filter (fun c : Fin 3 → ZMod (24 * p) => (fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) = x),
       (κ (fun i => ((c i).val : ℤ)) : ℂ) *
-        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i =>
-            ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) =
+        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) =
       ∑ y : Fin 3 → ZMod 24, (κ (fun i => ((y i).val : ℤ)) : ℂ) *
         ZMod.stdAddChar ((b : ZMod 24) * -(y ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) := by
     refine Finset.sum_nbij (fun c i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) (by simp) ?_ ?_ ?_
@@ -151,7 +149,7 @@ theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 →
         push_cast
         rw [ZMod.natCast_self, mul_zero, zero_mul, zero_add, hTwentyFourMul, one_mul]
       · funext i
-        simp only [map_add, map_mul, map_intCast, map_natCast, ZMod.natCast_zmod_val, hDistSwap]
+        simp only [map_add, map_mul, map_intCast, map_natCast, ZMod.natCast_zmod_val, hBP]
         push_cast
         have h0 : (24 : ZMod 24) = 0 := by decide
         rw [h0]
@@ -183,8 +181,8 @@ end ThetaSTransformation
 
 open ThetaSTransformation in
 theorem theta_S_transformation (hp : ThetaComponentAsUnaryProduct) (hs : PartialThetaInversion) : ThetaComponentSTransformation := by
-  intro p n _ κ hPow20 _ hκ
-  obtain ⟨K, hK⟩ := exists_kernel_fourier_factor p n κ hPow20 hκ
+  intro p n _ κ hpGe _ hκ
+  obtain ⟨K, hK⟩ := exists_kernel_fourier_factor p n κ hpGe hκ
   refine ⟨K / (Real.sqrt ((24 * p : ℕ) : ℝ) : ℂ) ^ 3, fun τ x => ?_⟩
   have hτ : 0 < (τ : ℂ).im := τ.im_pos
   have hS : ((ModularGroup.S • τ : ℍ) : ℂ) = -1 / τ := by
@@ -218,4 +216,4 @@ theorem theta_S_transformation (hp : ThetaComponentAsUnaryProduct) (hs : Partial
         rw [Finset.sum_comm]
         simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

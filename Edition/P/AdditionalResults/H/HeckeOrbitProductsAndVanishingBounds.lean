@@ -89,21 +89,21 @@ private theorem toNat_averagedLattice_eq (H : IsAdmissibleData t N₀ m₀ c F) 
     constructor
     · rintro ⟨k, g, hg⟩
       have e := fun i j => congrFun (congrFun hg i) j
-      have hZeroAux : (d : ℤ) = p * k * g 0 0 := by simpa using e 0 0
-      have hPair2 : -(b : ℤ) = p * k * g 0 1 := by simpa using e 0 1
-      have hEleven : (a : ℤ) = p * k * g 1 1 := by simpa using e 1 1
-      have hk : (p : ℤ) * k ≠ 0 := fun h => by rw [h] at hZeroAux; omega
-      have hAux2 : g 1 0 = 0 := (mul_eq_zero.1 (show (p * k : ℤ) * g 1 0 = 0 by
+      have hdEq : (d : ℤ) = p * k * g 0 0 := by simpa using e 0 0
+      have hbEq : -(b : ℤ) = p * k * g 0 1 := by simpa using e 0 1
+      have haEq : (a : ℤ) = p * k * g 1 1 := by simpa using e 1 1
+      have hk : (p : ℤ) * k ≠ 0 := fun h => by rw [h] at hdEq; omega
+      have hgLowerZero : g 1 0 = 0 := (mul_eq_zero.1 (show (p * k : ℤ) * g 1 0 = 0 by
         simpa only [Matrix.smul_apply, smul_eq_mul] using
           (e 1 0).symm.trans (by simp))).resolve_left hk
-      have hDetAux4 : g 0 0 * g 1 1 = 1 := by
+      have hDiagProd : g 0 0 * g 1 1 = 1 := by
         have := g.det_coe
-        rwa [Matrix.det_fin_two, hAux2, mul_zero, sub_zero] at this
+        rwa [Matrix.det_fin_two, hgLowerZero, mul_zero, sub_zero] at this
       have hdb : (d : ℤ) ∣ b := ⟨-(g 1 1 * g 0 1), by
-        rw [hZeroAux]; linear_combination -hPair2 + (p * k * g 0 1) * hDetAux4⟩
+        rw [hdEq]; linear_combination -hbEq + (p * k * g 0 1) * hDiagProd⟩
       refine ⟨Nat.eq_zero_of_dvd_of_lt (Int.natCast_dvd_natCast.1 hdb) hb, ?_,
-        Int.natCast_dvd_natCast.1 ⟨k * g 0 0, by rw [hZeroAux]; ring⟩⟩
-      rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDetAux4 with h | h <;> simp only [h] at hZeroAux hEleven <;>
+        Int.natCast_dvd_natCast.1 ⟨k * g 0 0, by rw [hdEq]; ring⟩⟩
+      rcases Int.eq_one_or_neg_one_of_mul_eq_one' hDiagProd with h | h <;> simp only [h] at hdEq haEq <;>
         omega
     · rintro ⟨rfl, rfl, k, rfl⟩
       refine ⟨k, 1, ?_⟩
@@ -166,18 +166,18 @@ theorem triangular_product_eq_hecke_product (H : IsAdmissibleData t N₀ m₀ c 
       simp [ite_and, ha0, ha]
     rw [h1, ← Finset.prod_mul_distrib, Finset.prod_comm]
     refine Finset.prod_congr rfl fun d hd => ?_
-    have hdNonneg : 0 < d := (Finset.mem_Icc.1 hd).1
+    have hdPos : 0 < d := (Finset.mem_Icc.1 hd).1
     rw [← Finset.prod_mul_distrib, Finset.prod_comm]
     refine (Finset.prod_congr rfl fun b _ => ?_).trans ((weighted_qparam_product_identity ha0 d (triangularWeight2 V c a · d)
-      (fun b => (averagedCoeff_properties H O ha0 hdNonneg b).1)
-      (fun h b => (averagedCoeff_properties H O ha0 hdNonneg b).2.2 h) T σ).trans
+      (fun b => (averagedCoeff_properties H O ha0 hdPos b).1)
+      (fun h b => (averagedCoeff_properties H O ha0 hdPos b).2.2 h) T σ).trans
       (Finset.prod_congr rfl fun b hb => ?_))
     · rw [triangularWeight2, ← Finset.prod_pow_eq_pow_sum]
       refine Finset.prod_congr rfl fun ψ hψ => ?_
       obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le
-        (triangular_coeff_nonneg_and_support H (O.1 ψ) ha0 hdNonneg b).1
+        (triangular_coeff_nonneg_and_support H (O.1 ψ) ha0 hdPos b).1
       rw [hn, zpow_natCast, Int.toNat_natCast, ← pow_mul, mul_comm n]
-    · rw [toNat_averagedLattice_eq H O hdNonneg (Finset.mem_range.1 hb)]
+    · rw [toNat_averagedLattice_eq H O hdPos (Finset.mem_range.1 hb)]
       split_ifs with h
       · obtain ⟨rfl, rfl, -⟩ := h
         simp [ha0.ne']
@@ -204,7 +204,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
   have hw : ((1 / 3 : ℝ) * Complex.I : ℂ).im = 1 / 3 := by simp
   obtain ⟨r, hr, hr1⟩ := exists_radius_qParam_lt_one (p := p) hK (w := (1 / 3 : ℝ) * Complex.I)
     (by rw [hw]; norm_num)
-  obtain ⟨Y, hYNonneg, hY⟩ := exists_im_bound_qParam_half (p := p) (K * (1 / (4 * r)))
+  obtain ⟨Y, hYPos, hY⟩ := exists_im_bound_qParam_half (p := p) (K * (1 / (4 * r)))
   refine ⟨Y, fun σ hσ ψ hψ => ?_⟩
   set ρ := exp (K * r) * ‖qParam p ((1 / 3 : ℝ) * Complex.I)‖ with hρ
   have hU : IsOpen {z : ℂ | 1 / 3 < z.im} := isOpen_lt continuous_const Complex.continuous_im
@@ -217,7 +217,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
     nlinarith [Real.pi_pos, show 1 / 3 < z.im from hz]
   have hs := summable_geometric_majorant (p := p) (by positivity) hr1 (by norm_num)
     (by norm_num : (1 / 2 : ℝ) < 1) C
-  have hLow4 : DifferentiableOn ℂ (fun z => ∑' x, weightedLogTerm (fun _ => c ψ) 0 x z σ) {z | 1 / 3 < z.im} :=
+  have hDiffOn : DifferentiableOn ℂ (fun z => ∑' x, weightedLogTerm (fun _ => c ψ) 0 x z σ) {z | 1 / 3 < z.im} :=
     Complex.differentiableOn_tsum_of_summable_norm hs (fun x z hz =>
       (differentiableAt_weightedLogTerm x (((hb x z hz).1).trans_lt
         (by norm_num))).differentiableWithinAt) hU fun x z hz => (hb x z hz).2
@@ -229,7 +229,7 @@ theorem exp_logTail_nonvanishing (H : IsAdmissibleData t N₀ m₀ c F) :
       simpa [seriesTerm] using ((((qParam_tendsto_atImInfty hp).pow (x.1 + 1)).const_mul
         (ZMod.stdAddChar x.2.1)).mul_const (qParam p σ ^ (x.2.2 + 1))).const_sub 1
     simpa [weightedLogTerm] using (h1.clog Complex.one_mem_slitPlane).const_mul _
-  refine ⟨fun τ hτ => (hLow4.cexp.differentiableAt (hU.mem_nhds hτ)).mdifferentiableAt.comp τ
+  refine ⟨fun τ hτ => (hDiffOn.cexp.differentiableAt (hU.mem_nhds hτ)).mdifferentiableAt.comp τ
     (mdifferentiable_coe τ), fun _ _ => Complex.exp_ne_zero _, one_ne_zero, 0, ?_⟩
   simpa [show ∀ τ, logTail c ψ τ σ = _ from fun τ => logTail_eq_tsum (c := fun _ => c ψ) (ψ := 0) τ σ] using hlim.cexp
 
@@ -245,7 +245,7 @@ theorem mdiff_auxiliary_both (h : AuxiliaryData c m₀ N₀ t A r b β n m R) (h
   exact ⟨.const_mul (.fun_sum fun i _ => .fun_sum fun _ _ => ((hb i).const_mul _).mul_const _) _,
     .const_mul (.fun_sum fun _ _ => .fun_sum fun i _ => (hb i).const_mul _) _⟩
 
-private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : IsAdmissibleData t N₀ m₀ c F) (O : IsInvariantFamily V t) {L₀ L₁ : ι → ℂ} (hAux4 : ∀ ψ, NonvanishingNearCusp p (scaledDiscriminantProduct 0 c (V ψ) N₀) (L₀ ψ))
+private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : IsAdmissibleData t N₀ m₀ c F) (O : IsInvariantFamily V t) {L₀ L₁ : ι → ℂ} (hLatticePoints : ∀ ψ, NonvanishingNearCusp p (scaledDiscriminantProduct 0 c (V ψ) N₀) (L₀ ψ))
     (hu₁ : ∀ ψ, NonvanishingNearCusp p (secondFrameUnit c N₀ (V ψ)) (L₁ ψ)) (hU : AuxModularInvariant t c N₀)
     (h : AuxiliaryData c m₀ N₀ t A r b β n m R) : ∀ᶠ σ in atImInfty, ∀ τ : ℍ,
     ∏ ψ, R (V ψ) τ σ =
@@ -254,16 +254,16 @@ private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : Is
           (modularJ τ - modularJ (ofComplex ((x.1 * (σ : ℂ) + x.2.1) / x.2.2))) ^
             (24 * summedAdjugateCoeff c V !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat := by
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  obtain ⟨Y₁, hYSpec2⟩ := exp_logTail_nonvanishing H
-  obtain ⟨Y₂, hPos29⟩ := exists_factor_qParam_sub_j (p := p) hIndexJ
-  choose! u hu using hPos29
+  obtain ⟨Y₁, hYOne⟩ := exp_logTail_nonvanishing H
+  obtain ⟨Y₂, hYTwo⟩ := exists_factor_qParam_sub_j (p := p) hIndexJ
+  choose! u hu using hYTwo
   choose! C hC using h.agree
   obtain ⟨B, hB⟩ := (Set.finite_range C).bddAbove
   refine (atImInfty_mem _).2 ⟨(m₀ + 1) * |Y₂| + |Y₁| + 3 * |B| + 1, fun σ hσ => ?_⟩
   have hpos : 0 ≤ m₀ * |Y₂| ∧ 0 ≤ |Y₂| ∧ 0 ≤ |Y₁| ∧ 0 ≤ |B| := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;> positivity
-  have hSigmaZero : 1 / 3 < σ.im := by linarith
-  have hPowerRelation : Y₂ < σ.im := by linarith [le_abs_self Y₂]
+  have hThirdLt : 1 / 3 < σ.im := by linarith
+  have hYLtIm : Y₂ < σ.im := by linarith [le_abs_self Y₂]
   set ρ : ℕ × ℕ × ℕ → ℍ := fun x => ofComplex ((x.1 * (σ : ℂ) + x.2.1) / x.2.2)
   set e : ℕ × ℕ × ℕ → ℕ := fun x => (24 * summedAdjugateCoeff c V !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat
   set E := ∑ a ∈ Finset.Icc 1 m₀, if p ∣ a then triangularWeight2 V c a 0 a else 0
@@ -280,24 +280,24 @@ private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : Is
     nlinarith [le_abs_self Y₂, σ.im_pos, (Nat.cast_nonneg x.2.2 : (0 : ℝ) ≤ _)]
   have hg := (NonvanishingNearCusp.prod6 (s := Finset.univ) fun ψ hψ =>
     (((((nonvanishingNearCusp_qParam_zpow (-exponentSum2 0 c (V ψ) m₀)).mul (NonvanishingNearCusp.const (zpow_ne_zero
-      (-exponentSum2 1 c (V ψ) m₀) (qParam_ne_zero (h := p) σ)))).mul (hYSpec2 σ
+      (-exponentSum2 1 c (V ψ) m₀) (qParam_ne_zero (h := p) σ)))).mul (hYOne σ
       (by linarith [le_abs_self Y₁]) _ (O.1 ψ))).pow 24).mul
-      (hAux4 ψ)).mul (NonvanishingNearCusp.const ((hu₁ ψ).ne_zero σ hSigmaZero))).mul
+      (hLatticePoints ψ)).mul (NonvanishingNearCusp.const ((hu₁ ψ).ne_zero σ hThirdLt))).mul
     ((NonvanishingNearCusp.prod6 (s := Finset.Icc 1 m₀) fun k hk => NonvanishingNearCusp.prod6 (s := heckeRepresentatives k)
-      fun x hx => (hu _ (hρ k hk x hx).2).1.pow (e x)).mul ((hu σ hPowerRelation).1.pow E))
-  obtain ⟨g, hgDef, hg⟩ := (⟨_, rfl, hg⟩ : ∃ g, g = _ ∧ NonvanishingNearCusp p g _)
+      fun x hx => (hu _ (hρ k hk x hx).2).1.pow (e x)).mul ((hu σ hYLtIm).1.pow E))
+  obtain ⟨g, hgEq, hg⟩ := (⟨_, rfl, hg⟩ : ∃ g, g = _ ∧ NonvanishingNearCusp p g _)
   set M : ℍ → ℂ := fun τ => ∏ k ∈ Finset.Icc 1 m₀, ∏ x ∈ heckeRepresentatives k,
     (modularJ τ - modularJ (ρ x)) ^ e x with hM
-  have hMAux4 : MDiff M := mdiff_finset_prod fun _ _ => mdiff_finset_prod fun _ _ =>
+  have hMDiff : MDiff M := mdiff_finset_prod fun _ _ => mdiff_finset_prod fun _ _ =>
     (mdiff_j.sub mdifferentiable_const).pow _
-  have hRAux : MDiff fun τ => ∏ ψ, R (V ψ) τ σ :=
+  have hMDiffProd2 : MDiff fun τ => ∏ ψ, R (V ψ) τ σ :=
     mdiff_finset_prod fun ψ hψ => (mdiff_auxiliary_both h (O.1 ψ) σ).1
   have hrel : ∀ τ : ℍ, 1 / 3 < τ.im → modularJ τ ≠ modularJ σ → ∏ ψ, R (V ψ) τ σ = g τ * M τ := by
     intro τ hτ hj
     have hj' := sub_ne_zero.2 hj
     have h1 : ∏ ψ, finiteProduct c (V ψ) m₀ τ σ ^ 24 = (∏ k ∈ Finset.Icc 1 m₀,
         ∏ x ∈ heckeRepresentatives k, u (ρ x) τ ^ e x) * M τ * (u σ τ * (modularJ τ - modularJ σ)) ^ E := by
-      rw [← (hu σ hPowerRelation).2 τ hτ, hM, ← Finset.prod_mul_distrib]
+      rw [← (hu σ hYLtIm).2 τ hτ, hM, ← Finset.prod_mul_distrib]
       refine (triangular_product_eq_hecke_product H O _ _).trans (congrArg (· * _) (Finset.prod_congr rfl fun k hk => ?_))
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun x hx => ?_
@@ -306,28 +306,28 @@ private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : Is
       rw [prod_zpow_eq_zpow_sum _ _ hj', sum_j_exponent_eq_diagonal_weight H O, zpow_natCast]
     rw [mul_pow, ← mul_assoc, mul_right_comm _ (M τ), ← h2,
       ← div_eq_iff (h2 ▸ pow_ne_zero _ hj'), ← Finset.prod_div_distrib] at h1
-    simp only [hgDef]
+    simp only [hgEq]
     rw [mul_assoc, ← h1, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun ψ hψ => ?_
     rw [hC _ (O.1 ψ) τ σ
       ((hB ⟨_, rfl⟩).trans_lt (by nlinarith [le_abs_self B])) hj, modularRatio, normalizedProduct,
       secondFrameUnit]
     ring
-  have hMBound : ∀ᶠ τ in atImInfty, M τ * (modularJ τ - modularJ σ) ≠ 0 := by
+  have hEventuallyNe : ∀ᶠ τ in atImInfty, M τ * (modularJ τ - modularJ σ) ≠ 0 := by
     filter_upwards [j_eventually_ne (modularJ σ), (eventually_all_finset (Finset.Icc 1 m₀)).2
       fun k _ => (eventually_all_finset (heckeRepresentatives k)).2 fun x _ =>
         j_eventually_ne (modularJ (ρ x))] with τ h₁ h₂
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun k hk => Finset.prod_ne_zero_iff.2 fun x hx =>
       pow_ne_zero _ (sub_ne_zero.2 (h₂ k hk x hx))) (sub_ne_zero.2 h₁)
-  have hgSpec := fun τ => hg.eq_limit_of_invariant_ratio (τ := τ)
+  have hDerivMul := fun τ => hg.eq_limit_of_invariant_ratio (τ := τ)
     (N := fun τ => (∏ ψ, R (V ψ) τ σ) * (modularJ τ - modularJ σ)) (M := fun τ => M τ * (modularJ τ - modularJ σ))
     (fun γ τ => ?_) (fun γ τ => by simp only [hM, modular_j_smul_eq])
-    (hMAux4.mul (mdiff_j.sub mdifferentiable_const))
-    (fun h0 => by simpa [congrFun h0] using hMBound.exists) fun τ hτ => ?_
-  · refine eq_of_eventually_eq_atImInfty hRAux (mdifferentiable_const.mul hMAux4) ?_
+    (hMDiff.mul (mdiff_j.sub mdifferentiable_const))
+    (fun h0 => by simpa [congrFun h0] using hEventuallyNe.exists) fun τ hτ => ?_
+  · refine eq_of_eventually_eq_atImInfty hMDiffProd2 (mdifferentiable_const.mul hMDiff) ?_
     filter_upwards [j_eventually_ne (modularJ σ),
       (tendsto_comap (f := im)).eventually (eventually_gt_atTop (1 / 3))] with τ h₁ h₂
-    rw [hrel τ h₂ h₁, hgSpec τ h₂, ← prod_second_frame_unit_eq_limits O hu₁ hU hSigmaZero, ← Finset.prod_mul_distrib (f := L₀)]
+    rw [hrel τ h₂ h₁, hDerivMul τ h₂, ← prod_second_frame_unit_eq_limits O hu₁ hU hThirdLt, ← Finset.prod_mul_distrib (f := L₀)]
     congr 1
     have h1 := triangular_product_eq_hecke_product H O 0 σ
     have h2 : ∀ ψ : ι, ∏ a ∈ Finset.Icc 1 m₀, ∏ d ∈ Finset.Icc 1 m₀, ∏ b : ZMod p,
@@ -353,7 +353,7 @@ private theorem prod_hecke_j_difference_eq (hIndexJ : jSurjectiveOrbits) (H : Is
     · simp [hj]
     · rw [hrel τ hτ hj, mul_assoc]
 
-theorem AuxiliaryData.prod_eq (hIndexJ : jSurjectiveOrbits) (H : IsAdmissibleData t N₀ m₀ c F) (O : IsInvariantFamily V t) {L₀ L₁ : ι → ℂ} (hAux4 : ∀ ψ, NonvanishingNearCusp p (scaledDiscriminantProduct 0 c (V ψ) N₀) (L₀ ψ))
+theorem AuxiliaryData.prod_eq (hIndexJ : jSurjectiveOrbits) (H : IsAdmissibleData t N₀ m₀ c F) (O : IsInvariantFamily V t) {L₀ L₁ : ι → ℂ} (hLatticePoints : ∀ ψ, NonvanishingNearCusp p (scaledDiscriminantProduct 0 c (V ψ) N₀) (L₀ ψ))
     (hu₁ : ∀ ψ, NonvanishingNearCusp p (secondFrameUnit c N₀ (V ψ)) (L₁ ψ)) (hU : AuxModularInvariant t c N₀)
     (h : AuxiliaryData c m₀ N₀ t A r b β n m R) (τ₁ τ₂ : ℍ) :
     ∏ ψ, R (V ψ) τ₁ τ₂ =
@@ -364,7 +364,7 @@ theorem AuxiliaryData.prod_eq (hIndexJ : jSurjectiveOrbits) (H : IsAdmissibleDat
   refine eq_of_eventually_eq_atImInfty (mdiff_finset_prod fun ψ hψ =>
     (mdiff_auxiliary_both h (O.1 ψ) τ₁).2) (mdifferentiable_const.mul
       (mdiff_finset_prod fun k hk => mdiff_finset_prod fun x hx => ?_))
-    ((prod_hecke_j_difference_eq hIndexJ H O hAux4 hu₁ hU h).mono fun σ hσ => hσ τ₁) τ₂
+    ((prod_hecke_j_difference_eq hIndexJ H O hLatticePoints hu₁ hU h).mono fun σ hσ => hσ τ₁) τ₂
   simp only [heckeRepresentatives, Finset.mem_Icc, Finset.mem_filter] at hk hx
   exact (mdifferentiable_const.sub (mdiff_j.comp (mdiff_ofComplex_affine _
     (Nat.pos_of_mul_pos_right (hx.2.1 ▸ hk.1)) (Nat.zero_lt_of_lt hx.2.2)))).pow _
@@ -387,11 +387,11 @@ private theorem latticeCoeff_mul_right_SL2Z (H : IsAdmissibleData t N₀ m₀ c 
   have h1 := hinv 1 (Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p)) g) (-X.det)
     (X.map ((↑) : ℤ → ZMod p))
   simp only [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul, LevelSubspace.one_mul2] at h1
-  have hMapEq12 : (X * g.1).map ((↑) : ℤ → ZMod p) =
+  have hMapMul : (X * g.1).map ((↑) : ℤ → ZMod p) =
       X.map ((↑) : ℤ → ZMod p) * g.1.map ((↑) : ℤ → ZMod p) :=
     Matrix.map_mul (f := Int.castRingHom (ZMod p))
   unfold latticeCoeff
-  rw [Matrix.det_mul, g.2, mul_one, hMapEq12]
+  rw [Matrix.det_mul, g.2, mul_one, hMapMul]
   exact if_congr hiff rfl h1
 
 private theorem sum_latticeCoeff_triangular_eq (H : IsAdmissibleData t N₀ m₀ c F) (O : IsInvariantFamily V t) (x : ℕ × ℕ × ℕ)
@@ -431,7 +431,7 @@ private theorem exists_ramified_sum_eq (hIndexJ : jSurjectiveOrbits) (hS : stabi
     simp only [I, Finset.mem_sigma, heckeRepresentatives, Finset.mem_filter, Finset.mem_Icc] at hi
     obtain ⟨⟨hk, -⟩, ⟨-, hx, hb⟩, hg⟩ := hi
     exact ⟨Nat.pos_of_ne_zero fun h0 => by simp [h0] at hx; omega, hb, hx, hg⟩
-  have hUpdate2 : ∀ i ∈ I, IsMobiusTransform (f i) τ₁ τ₂ := fun i hi =>
+  have hFamilyOnI : ∀ i ∈ I, IsMobiusTransform (f i) τ₁ τ₂ := fun i hi =>
     affineCompatible_triangular_mul (hI i hi).1 (Nat.zero_lt_of_lt (hI i hi).2.1) (hG _ _ (hI i hi).2.2.2).1
   have hinj : Set.InjOn f I := by
     rintro ⟨k, x, g⟩ hi ⟨k', x', g'⟩ hi' h
@@ -442,7 +442,7 @@ private theorem exists_ramified_sum_eq (hIndexJ : jSurjectiveOrbits) (hS : stabi
     rfl
   refine ⟨I.image f, fun X hX => ?_, ?_⟩
   · obtain ⟨⟨k, x, g⟩, hi, rfl⟩ := Finset.mem_image.mp hX
-    refine ⟨hUpdate2 _ hi, fun hc => ?_⟩
+    refine ⟨hFamilyOnI _ hi, fun hc => ?_⟩
     obtain ⟨⟨k', x', g'⟩, hi', h⟩ := Finset.mem_image.mp hc
     obtain ⟨-, hb, -, hg⟩ := hI _ hi
     obtain ⟨ha', hb', -, hg'⟩ := hI _ hi'
@@ -452,7 +452,7 @@ private theorem exists_ramified_sum_eq (hIndexJ : jSurjectiveOrbits) (hS : stabi
     obtain ⟨rfl, rfl⟩ := triangular_mul_unique ha' hb' hb h'
     exact (hG _ _ hg).2 hg'
   have hpos : ∀ ψ : ι, (V ψ).IsAdmissible13 t → ∀ i ∈ I, 0 ≤ latticeCoeff c (V ψ) (f i) := fun ψ hψ i hi =>
-    (lattice_coeff_bounds H hψ (hUpdate2 i hi).1).1
+    (lattice_coeff_bounds H hψ (hFamilyOnI i hi).1).1
   apply Nat.cast_injective (R := ℤ)
   have hR : ∀ ψ ∈ Finset.univ,
       ((24 * ∑ X ∈ I.image f, latticeCoeff c (V ψ) X).toNat : ℤ) =
@@ -464,7 +464,7 @@ private theorem exists_ramified_sum_eq (hIndexJ : jSurjectiveOrbits) (hS : stabi
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Nat.cast_sum, Finset.sum_sigma]
   refine Finset.sum_congr rfl fun x hx => ?_
-  have hPointwise : ∀ g ∈ G x, ∑ ψ,
+  have hSumWeight : ∀ g ∈ G x, ∑ ψ,
       24 * latticeCoeff c (V ψ) (f ⟨k, x, g⟩) =
         ((24 * summedAdjugateCoeff c V !![(x.1 : ℤ), x.2.1; 0, x.2.2]).toNat : ℤ) := by
     intro g hg
@@ -473,7 +473,7 @@ private theorem exists_ramified_sum_eq (hIndexJ : jSurjectiveOrbits) (hS : stabi
       exact ⟨hk, hx, hg⟩
     rw [← sum_latticeCoeff_triangular_eq H O x g, Int.toNat_of_nonneg (mul_nonneg (by norm_num)
       (Finset.sum_nonneg fun ψ hψ => hpos ψ (O.1 ψ) _ hi)), Finset.mul_sum]
-  rw [Finset.sum_congr rfl hPointwise, Finset.sum_const, hcard, nsmul_eq_mul, Nat.cast_mul, mul_comm]
+  rw [Finset.sum_congr rfl hSumWeight, Finset.sum_const, hcard, nsmul_eq_mul, Nat.cast_mul, mul_comm]
 
 theorem exists_bounded_second_unit_limit (H : IsAdmissibleData t N₀ m₀ c F) (hy : t.2 ≤ p ^ (4 - t.1)) (hψ : ψ.IsAdmissible13 t) :
     ∃ L, ‖L‖ ≤ p ^ (12 * (2 * N₀) + 12 * (10 ^ 6 * N₀)) ∧ NonvanishingNearCusp p (secondFrameUnit c N₀ ψ) L := by
@@ -504,15 +504,15 @@ theorem AuxiliaryData.vanishing_le_lattice_coeff_sum (h : AuxiliaryData c m₀ N
       (∀ X ∈ s, IsMobiusTransform X τ₁ τ₂) ∧ upperHalfOrder (R ψ τ₁) τ₂ ≤ (24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat := by
   have O := orbit_is_invariant_family hψ
   obtain ⟨s, hs, hsum⟩ := exists_ramified_sum_eq j_invariant_core_facts.1 j_invariant_core_facts.2.2.2.2.2 H O τ₁ τ₂
-  choose L₀ _ hAux4 using fun z => exists_bounded_scaled_product_limit 0 c N₀ (doubleCosetAction ψ z)
+  choose L₀ _ hLatticePoints using fun z => exists_bounded_scaled_product_limit 0 c N₀ (doubleCosetAction ψ z)
   choose L₁ _ hu₁ using fun z => exists_bounded_second_unit_limit H hy (O.1 z)
-  have hProdBound := analytic_order_finset_prod Finset.univ (fun z (w : ℂ) => R (doubleCosetAction ψ z) τ₁ (ofComplex w)) τ₂
+  have hSumPoly := analytic_order_finset_prod Finset.univ (fun z (w : ℂ) => R (doubleCosetAction ψ z) τ₁ (ofComplex w)) τ₂
     fun z _ => h.analyticOn_ratio (O.1 z) τ₁ _ τ₂.im_pos
-  simp only [h.prod_eq j_invariant_core_facts.1 H O hAux4 hu₁ hU τ₁] at hProdBound
-  rw [analytic_order_hecke_product j_invariant_core_facts.2.1 τ₁ τ₂ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun z _ => (hAux4 z).neZero2)
-    (Finset.prod_ne_zero_iff.2 fun z _ => (hu₁ z).neZero2)), hsum] at hProdBound
+  simp only [h.prod_eq j_invariant_core_facts.1 H O hLatticePoints hu₁ hU τ₁] at hSumPoly
+  rw [analytic_order_hecke_product j_invariant_core_facts.2.1 τ₁ τ₂ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun z _ => (hLatticePoints z).neZero2)
+    (Finset.prod_ne_zero_iff.2 fun z _ => (hu₁ z).neZero2)), hsum] at hSumPoly
   have := term_le_of_sum_le_and_lower_bounds _ _ (fun z => (24 * ∑ X ∈ s, latticeCoeff c (doubleCosetAction ψ z) X).toNat) (Finset.mem_univ 1)
-    (fun z _ => h.analyticOrder_ge_lattice_sum matrix_fourier_identities H (O.1 z) τ₁ τ₂ s hs) hProdBound.ge
+    (fun z _ => h.analyticOrder_ge_lattice_sum matrix_fourier_identities H (O.1 z) τ₁ τ₂ s hs) hSumPoly.ge
   exact ⟨s, fun X a => (hs X a).1, by simpa [doubleCosetAction, upperHalfOrder] using this⟩
 
 end LargeGaloisImages.E

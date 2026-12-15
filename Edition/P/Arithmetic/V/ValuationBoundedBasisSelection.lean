@@ -24,39 +24,39 @@ theorem exists_bounded_basis_of_span_top {V ι : Type} [AddCommGroup V] [Module 
       ∀ i, ∃ c : Fin n → F, (∀ a, v (c a) ≤ 1) ∧ w i = ∑ a, c a • w (J a) := by
   subst hn
   classical
-  obtain ⟨κ, a, ha, hSpanEq22, hLinIndep7⟩ := exists_linearIndependent' F w
+  obtain ⟨κ, a, ha, hSpanTop2, hLinIndep7⟩ := exists_linearIndependent' F w
   have : Finite κ := Finite.of_injective a ha
   have : Fintype κ := Fintype.ofFinite κ
-  let basis7 : Basis κ F V := Basis.mk hLinIndep7 (by rw [hSpanEq22, hw])
-  let eqv : Fin (finrank F V) ≃ κ := (Fintype.equivFinOfCardEq (finrank_eq_card_basis basis7).symm).symm
-  have hInvAux2 : LinearIndependent F (w ∘ (a ∘ eqv)) := hLinIndep7.comp eqv eqv.injective
-  let prodB : Basis (Fin (finrank F V)) F V :=
-    Basis.mk hInvAux2 (hInvAux2.span_eq_top_of_card_eq_finrank' (by simp)).ge
-  have hNonneg6 : ⇑prodB = w ∘ (a ∘ eqv) := Basis.coe_mk _ _
+  let basisW : Basis κ F V := Basis.mk hLinIndep7 (by rw [hSpanTop2, hw])
+  let eqv : Fin (finrank F V) ≃ κ := (Fintype.equivFinOfCardEq (finrank_eq_card_basis basisW).symm).symm
+  have hLinIndepComp : LinearIndependent F (w ∘ (a ∘ eqv)) := hLinIndep7.comp eqv eqv.injective
+  let basisFin : Basis (Fin (finrank F V)) F V :=
+    Basis.mk hLinIndepComp (hLinIndepComp.span_eq_top_of_card_eq_finrank' (by simp)).ge
+  have hBasisCoe : ⇑basisFin = w ∘ (a ∘ eqv) := Basis.coe_mk _ _
   have : Nonempty (Fin (finrank F V) → ι) := ⟨a ∘ eqv⟩
-  obtain ⟨J, hIndexJ⟩ := Finite.exists_max fun K : Fin (finrank F V) → ι => v (prodB.det (w ∘ K))
-  have h1 : prodB.det (w ∘ (a ∘ eqv)) = 1 := by rw [← hNonneg6]; exact prodB.det_self
-  have hNonzero : prodB.det (w ∘ J) ≠ 0 := by
+  obtain ⟨J, hIndexJ⟩ := Finite.exists_max fun K : Fin (finrank F V) → ι => v (basisFin.det (w ∘ K))
+  have h1 : basisFin.det (w ∘ (a ∘ eqv)) = 1 := by rw [← hBasisCoe]; exact basisFin.det_self
+  have hDetNe : basisFin.det (w ∘ J) ≠ 0 := by
     intro h
     have := hIndexJ (a ∘ eqv)
     simp [h1, h] at this
-  obtain ⟨hIndep23, hSpanTop⟩ := (Module.Basis.is_basis_iff_det prodB).2 (isUnit_iff_ne_zero.2 hNonzero)
-  refine ⟨J, hIndep23, fun i => ⟨fun k => (Basis.mk hIndep23 hSpanTop.ge).coord k (w i), fun k => ?_, ?_⟩⟩
-  · have hk := LinearMap.congr_fun (prodB.det_smul_mk_coord_eq_det_update hIndep23 hSpanTop.ge k) (w i)
+  obtain ⟨hBasisLin, hBasisSpan⟩ := (Module.Basis.is_basis_iff_det basisFin).2 (isUnit_iff_ne_zero.2 hDetNe)
+  refine ⟨J, hBasisLin, fun i => ⟨fun k => (Basis.mk hBasisLin hBasisSpan.ge).coord k (w i), fun k => ?_, ?_⟩⟩
+  · have hk := LinearMap.congr_fun (basisFin.det_smul_mk_coord_eq_det_update hBasisLin hBasisSpan.ge k) (w i)
     simp only [LinearMap.smul_apply, smul_eq_mul, MultilinearMap.toLinearMap_apply] at hk
-    have hc : (Basis.mk hIndep23 hSpanTop.ge).coord k (w i) =
-        prodB.det (w ∘ Function.update J k i) * (prodB.det (w ∘ J))⁻¹ := by
-      rw [Function.comp_update, eq_mul_inv_iff_mul_eq₀ hNonzero, mul_comm]
+    have hc : (Basis.mk hBasisLin hBasisSpan.ge).coord k (w i) =
+        basisFin.det (w ∘ Function.update J k i) * (basisFin.det (w ∘ J))⁻¹ := by
+      rw [Function.comp_update, eq_mul_inv_iff_mul_eq₀ hDetNe, mul_comm]
       exact hk
-    have hWitness : v (prodB.det (w ∘ J)) ≠ 0 := (Valuation.ne_zero_iff v).2 hNonzero
+    have hValDetNe : v (basisFin.det (w ∘ J)) ≠ 0 := (Valuation.ne_zero_iff v).2 hDetNe
     dsimp only
     rw [hc, map_mul, map_inv₀]
-    calc v (prodB.det (w ∘ Function.update J k i)) * (v (prodB.det (w ∘ J)))⁻¹
-        ≤ v (prodB.det (w ∘ J)) * (v (prodB.det (w ∘ J)))⁻¹ := by
+    calc v (basisFin.det (w ∘ Function.update J k i)) * (v (basisFin.det (w ∘ J)))⁻¹
+        ≤ v (basisFin.det (w ∘ J)) * (v (basisFin.det (w ∘ J)))⁻¹ := by
           gcongr
           exact hIndexJ _
-      _ = 1 := mul_inv_cancel₀ hWitness
-  · conv_lhs => rw [← (Basis.mk hIndep23 hSpanTop.ge).sum_repr (w i)]
+      _ = 1 := mul_inv_cancel₀ hValDetNe
+  · conv_lhs => rw [← (Basis.mk hBasisLin hBasisSpan.ge).sum_repr (w i)]
     simp [Basis.coord_apply]
 
 theorem exists_bounded_basis_subfamily {E ι : Type} [AddCommGroup E] [Module F E] [Finite ι] (m : ι → E) :
@@ -97,14 +97,14 @@ theorem exists_normalized_echelon_basis {ι : Type} [Finite ι] (E : Submodule F
       (∀ a b, (e a : ι → F) (J b) = if a = b then 1 else 0) ∧ ∀ a i, v ((e a : ι → F) i) ≤ 1 := by
   let m : ι → Module.Dual F E := fun i => (LinearMap.proj i : (ι → F) →ₗ[F] F).comp E.subtype
   have hm : Submodule.span F (Set.range m) = ⊤ := by
-    have hSelection : (Submodule.span F (Set.range m)).dualCoannihilator = ⊥ := by
+    have hCoannihilator : (Submodule.span F (Set.range m)).dualCoannihilator = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
       rw [Submodule.mem_dualCoannihilator] at hx
       rw [Submodule.mem_bot]
       ext i
       simpa [m] using hx (m i) (Submodule.subset_span (Set.mem_range_self i))
-    rw [← Subspace.dualCoannihilator_dualAnnihilator_eq (W := Submodule.span F (Set.range m)), hSelection,
+    rw [← Subspace.dualCoannihilator_dualAnnihilator_eq (W := Submodule.span F (Set.range m)), hCoannihilator,
       Submodule.dualAnnihilator_bot]
   obtain ⟨J, hli, hc⟩ :=
     exists_bounded_basis_of_span_top v m hm _ (Subspace.dual_finrank_eq (K := F) (V := E))

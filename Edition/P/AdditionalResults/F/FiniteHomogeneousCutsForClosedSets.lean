@@ -28,7 +28,7 @@ theorem exists_finite_chart_equations (c : A.importedCharts m) (X : Set A.X.left
   classical
   have hU := c.affine j
   let Z : Set (PrimeSpectrum Γ(A.X.left, c.domain j)) := hU.fromSpec ⁻¹' X
-  have hDataZ : IsClosed Z := hX.preimage hU.fromSpec.continuous
+  have hZClosed : IsClosed Z := hX.preimage hU.fromSpec.continuous
   haveI : IsNoetherianRing Γ(A.X.left, c.domain j) :=
     isNoetherianRing_of_surjective _ _ (c.chartEvalHom3 j) (c.residue_alg_hom_surjective j)
   obtain ⟨s, hs⟩ := IsNoetherian.noetherian (PrimeSpectrum.vanishingIdeal Z)
@@ -40,7 +40,7 @@ theorem exists_finite_chart_equations (c : A.importedCharts m) (X : Set A.X.left
     ⟨fun H => H ⟨x₀, rfl⟩, fun H _ ⟨x, hx⟩ => hx ▸ Subsingleton.elim x₀ x ▸ H⟩
   have hx0 : x₀.asIdeal = ⊥ := (Ideal.eq_bot_or_top x₀.asIdeal).resolve_right x₀.2.ne_top
   have e1 : Z = PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Z : Set _) := by
-    rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hDataZ.closure_eq]
+    rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hZClosed.closure_eq]
   have hx : P.left x₀ = hU.fromSpec (PrimeSpectrum.comap (sectionRingHom h) x₀) :=
     (congrArg (fun f => f x₀) (spec_map_section_eval_from_spec hU h)).symm
   rw [hrange, hx]
@@ -75,10 +75,10 @@ theorem closed_sets_have_homogeneous_cuts : ClosedSetHomogeneousCuts := by
   let e := S.equivFin
   refine ⟨S.card, fun i => MvPolynomial.X (e.symm i).1.1 * hom (e.symm i).1,
     fun i => ⟨_, (isHomogeneous_X K _).mul (hhom _).1⟩, ?_⟩
-  rintro P y ⟨j₀, h₀, hAux4, hy⟩
+  rintro P y ⟨j₀, h₀, hj0Mem, hy⟩
   have hDomainIff : ∀ j, ⊤ ≤ P.left ⁻¹ᵁ c.domain j ↔ y j ≠ 0 := fun j => by
     rw [c.mem_chart_iff_is_unit_ratio h₀ j, hy j, isUnit_iff_ne_zero, mul_ne_zero_iff,
-      and_iff_right hAux4.ne_zero]
+      and_iff_right hj0Mem.ne_zero]
   have eval : ∀ (a : Σ _ : Fin (r + 1), MvPolynomial (Fin (r + 1)) K) (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain a.1),
       aeval y (MvPolynomial.X a.1 * hom a) = y a.1 * (y a.1 ^ a.2.totalDegree * sectionRingHom h (c.chartEvalHom3 a.1 a.2)) := by
     intro a h
@@ -105,7 +105,7 @@ theorem closed_sets_have_homogeneous_cuts : ClosedSetHomogeneousCuts := by
     have := H (e ⟨_, hmem⟩)
     simp only [Equiv.symm_apply_apply] at this
     rw [eval ⟨j₀, q⟩ h₀] at this
-    exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hAux4.ne_zero)).resolve_left
-      (pow_ne_zero _ hAux4.ne_zero)
+    exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hj0Mem.ne_zero)).resolve_left
+      (pow_ne_zero _ hj0Mem.ne_zero)
 
 end AbelianSetting2

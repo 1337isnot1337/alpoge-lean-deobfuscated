@@ -29,10 +29,10 @@ theorem iterate_poly_bound_of_bounds (hH : 0 ≤ H) {p : F[X]} {D k X : ℕ} {c 
     (hD : D ≤ G^[k] g) (hX : X ≤ G^[k] g) (hc : c ≤ X * (1 + H)) : IteratePolyBound G g k H p :=
   polynomial_bound_mono4 h hD (hc.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hX) (by linarith)))
 
-theorem iterate_bivariate_bound_of_bounds (hH : 0 ≤ H) {A : F[X][X]} {hYBound8 Datum2 k X : ℕ} {c : ℝ}
-    (h : BivariatePolynomialBound2 A hYBound8 Datum2 c) (hD2 : hYBound8 ≤ G^[k] g) (hDNe : Datum2 ≤ G^[k] g) (hX : X ≤ G^[k] g)
+theorem iterate_bivariate_bound_of_bounds (hH : 0 ≤ H) {A : F[X][X]} {degBound12 Datum2 k X : ℕ} {c : ℝ}
+    (h : BivariatePolynomialBound2 A degBound12 Datum2 c) (hDegLeIter : degBound12 ≤ G^[k] g) (hBoundLeIter : Datum2 ≤ G^[k] g) (hX : X ≤ G^[k] g)
     (hc : c ≤ X * (1 + H)) : IterateBivariateBound G g k H A :=
-  ⟨h.1.trans hD2, fun i => iterate_poly_bound_of_bounds hH (h.2 i) hDNe hX hc⟩
+  ⟨h.1.trans hDegLeIter, fun i => iterate_poly_bound_of_bounds hH (h.2 i) hBoundLeIter hX hc⟩
 
 theorem iterate_poly_bound_mono (hG : Good G) (hH : 0 ≤ H) {p : F[X]} {k k' : ℕ}
     (h : IteratePolyBound G g k H p) (hk : k ≤ k') : IteratePolyBound G g k' H p :=
@@ -224,8 +224,8 @@ theorem iterate_bound_of_monic_model_operation (hG : Good G) (hH : 0 ≤ H) {P A
 
 theorem iterate_poly_bound_of_exact_div (hG : Good G) (hH : 0 ≤ H) {D N Q : F[X]} {k : ℕ} (hD0 : D ≠ 0)
     (hD : IteratePolyBound G g k H D) (hN : ∀ j, ht (N.coeff j) ≤ G^[k] g * (1 + H))
-    (hQ : Q.natDegree ≤ G^[k] g) (hDAux7 : D * Q = N) : IteratePolyBound G g (k + 5) H Q := by
-  have h := polynomial_bound_exact_quotient hD0 hD.2 hN hQ hDAux7
+    (hQ : Q.natDegree ≤ G^[k] g) (hMulEq24 : D * Q = N) : IteratePolyBound G g (k + 5) H Q := by
+  have h := polynomial_bound_exact_quotient hD0 hD.2 hN hQ hMulEq24
   set M := G^[k] g with hM
   have a1 : (M + 1) * (M + 1) ≤ G^[k + 2] g :=
     hG.val_prod_le_add (succ_le_next_iterate hG le_rfl) (succ_le_next_iterate hG le_rfl)

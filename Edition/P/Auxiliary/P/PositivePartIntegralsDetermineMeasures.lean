@@ -35,7 +35,7 @@ theorem tendsto_scaled_positivePart_diff {μ : Measure ℝ} [IsFiniteMeasure μ]
       have := inv_lt_of_inv_lt₀ (sub_pos.2 ha) hξ
       rw [max_eq_right (by linarith), max_eq_right (by linarith)]
       simp [ha]
-  · rw [integral_const_mul, integral_sub (integrable_pos_part_sub int _) (integrable_pos_part_sub int _)]
+  · rw [integral_const_mul, integral_sub (integrable_cutoff int _) (integrable_cutoff int _)]
 
 theorem measure_eq_of_positivePart_integrals_eq {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hμ : Integrable (fun a => a) μ) (hν : Integrable (fun a => a) ν)

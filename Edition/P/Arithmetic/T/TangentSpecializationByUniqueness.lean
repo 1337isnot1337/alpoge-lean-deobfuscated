@@ -51,9 +51,9 @@ end TangentSpecialization
 
 open TangentSpecialization in
 theorem tangent_specialization_of_uniqueness : TangentSpecializationOfUniqueness := by
-  intro hU σ ν K F _ _ _ _ _ _ ρ z x' v' x v hv' hWitness hx hA s l
+  intro hU σ ν K F _ _ _ _ _ _ ρ z x' v' x v hv' hVSpec hx hA s l
   have hT : IsTangentData ρ x (fun s l => z.val (v' s l)) := by
-    refine ⟨hWitness.1, hWitness.2.1, fun s t => ?_, fun s i => ?_⟩
+    refine ⟨hVSpec.1, hVSpec.2.1, fun s t => ?_, fun s i => ?_⟩
     · simp only [hv'.2.2.1 s t, val_ite_one_zero]
     · have hm : ∀ l, v' s l * aeval x' (pderiv l (ρ i)) ∈ z.A := fun l =>
         z.A.mul_mem (hA s l) (aeval_mem_and_val_eq2 z x' x hx _).1
@@ -69,6 +69,6 @@ theorem tangent_specialization_of_uniqueness : TangentSpecializationOfUniqueness
       rw [hs, map_sum]
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [map_mul, ← val_eq_phi_of_mem15 z (hA s l), ← val_eq_phi_of_mem15 z, (aeval_mem_and_val_eq2 z x' x hx _).2]
-  exact (congrFun (congrFun (hU σ ν F ρ x v _ hWitness hT) s) l).symm
+  exact (congrFun (congrFun (hU σ ν F ρ x v _ hVSpec hT) s) l).symm
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep

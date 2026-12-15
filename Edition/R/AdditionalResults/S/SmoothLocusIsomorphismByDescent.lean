@@ -34,18 +34,18 @@ private theorem isIso_smooth_locus_pullback_snd (d : LocalSequenceCover k f s) (
   have hp := isPullback_morphismRestrict s.finalMap f.smoothLocus
   have hc := isPullback_morphismRestrict (d.cover.f i) f.smoothLocus
   have ht := isPullback_morphismRestrict ((d.seq i).finalMap) (d.cover.f i ⁻¹ᵁ f.smoothLocus)
-  have hPowLe := ht.paste_vert (d.isPullback_local_sequence i).flip
+  have hPaste := ht.paste_vert (d.isPullback_local_sequence i).flip
   have hw : (((d.seq i).finalMap ∣_ (d.cover.f i ⁻¹ᵁ f.smoothLocus)) ≫
         (d.cover.f i ∣_ f.smoothLocus)) ≫ f.smoothLocus.ι
       = ((((d.seq i).finalMap ⁻¹ᵁ (d.cover.f i ⁻¹ᵁ f.smoothLocus)).ι) ≫ d.topMap i)
         ≫ s.finalMap := by
     rw [Category.assoc, hc.w]
-    exact hPowLe.w
+    exact hPaste.w
   have hsq : IsPullback ((d.seq i).finalMap ∣_ (d.cover.f i ⁻¹ᵁ f.smoothLocus))
       (hp.lift _ _ hw) (d.cover.f i ∣_ f.smoothLocus) (s.finalMap ∣_ f.smoothLocus) := by
     refine IsPullback.of_bot ?_ ?_ hp
     · rw [hp.lift_snd, hc.w]
-      exact hPowLe
+      exact hPaste
     · rw [hp.lift_fst]
   have hiso : IsIso ((d.seq i).finalMap ∣_ (d.cover.f i ⁻¹ᵁ f.smoothLocus)) := by
     rw [d.preimage_smoothLocus i]

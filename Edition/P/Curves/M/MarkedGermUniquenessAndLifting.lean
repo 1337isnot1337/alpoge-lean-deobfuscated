@@ -44,7 +44,7 @@ theorem exists_mul_mem_sup_maximalIdeal_map {O B : Type} [CommRing O] [IsLocalRi
     let φ : B →+* R := (Ideal.Quotient.mk _).comp (Ideal.Quotient.mk J)
     have hφ : Function.Surjective φ :=
       Ideal.Quotient.mk_surjective.comp Ideal.Quotient.mk_surjective
-    have hKer : ∀ y, φ y = 0 ↔ y ∈ J ⊔ (maximalIdeal O).map (algebraMap O B) := by
+    have hPhiZeroIff : ∀ y, φ y = 0 ↔ y ∈ J ⊔ (maximalIdeal O).map (algebraMap O B) := by
       intro y
       show Ideal.Quotient.mk _ (Ideal.Quotient.mk J y) = 0 ↔ _
       rw [Ideal.Quotient.eq_zero_iff_mem]
@@ -52,7 +52,7 @@ theorem exists_mul_mem_sup_maximalIdeal_map {O B : Type} [CommRing O] [IsLocalRi
           ((maximalIdeal O).map (algebraMap O B)).map (Ideal.Quotient.mk J) := by
         rw [Ideal.map_map]; rfl
       rw [this, Ideal.mem_quotient_iff_mem_sup, sup_comm]
-    have hk : RingHom.ker φ ≤ Q := fun y hy => hI ((hKer y).mp hy)
+    have hk : RingHom.ker φ ≤ Q := fun y hy => hI ((hPhiZeroIff y).mp hy)
     have : (Q.map φ).IsPrime := Ideal.map_isPrime_of_surjective hφ hk
     have : Algebra.FiniteType O R := Algebra.FiniteType.of_surjective
       ((Ideal.Quotient.mkₐ O _).comp (Ideal.Quotient.mkₐ O J))
@@ -62,10 +62,10 @@ theorem exists_mul_mem_sup_maximalIdeal_map {O B : Type} [CommRing O] [IsLocalRi
     obtain ⟨t', ht', h0⟩ := exists_annihilator_outside_prime (k := O ⧸ maximalIdeal O) (Q.map φ)
       (Ideal.mem_map_of_mem φ hx)
     obtain ⟨t, rfl⟩ := hφ t'
-    refine ⟨t, fun h => ht' (Ideal.mem_map_of_mem φ h), (hKer _).mp ?_⟩
+    refine ⟨t, fun h => ht' (Ideal.mem_map_of_mem φ h), (hPhiZeroIff _).mp ?_⟩
     rw [map_mul, h0]
-  · obtain ⟨t, hCoordMem11, hLocalAux4⟩ := Set.not_subset.mp hI
-    exact ⟨t, hLocalAux4, Ideal.mul_mem_right x _ hCoordMem11⟩
+  · obtain ⟨t, hTinI, htProp⟩ := Set.not_subset.mp hI
+    exact ⟨t, htProp, Ideal.mul_mem_right x _ hTinI⟩
 
 theorem valuation_eq_one_of_mem_inv_mem6 {K : Type} [Field K] {P : ValuationSubring K} {x : K} (hx : x ≠ 0) (h1 : x ∈ P)
     (h2 : x⁻¹ ∈ P) : P.valuation x = 1 := by
@@ -86,14 +86,14 @@ theorem valuation_mul_lt_one7 {K : Type} [Field K] {P : ValuationSubring K} {x y
 
 theorem valuation_algebraMap_nonzero_eq_one (M : ImportedModel) {P : ValuationSubring M.K} (hP : Over M.F P) {e : M.O} (he : e ≠ 0) :
     P.valuation (algebraMap M.O M.K e) = 1 := by
-  have heBound2 : algebraMap M.O M.F e ≠ 0 :=
+  have hImageNe4 : algebraMap M.O M.F e ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective M.O M.F)).mpr he
   rw [IsScalarTower.algebraMap_apply M.O M.F M.K]
-  refine valuation_eq_one_of_mem_inv_mem6 ((map_ne_zero_iff _ (algebraMap M.F M.K).injective).mpr heBound2) (hP _) ?_
+  refine valuation_eq_one_of_mem_inv_mem6 ((map_ne_zero_iff _ (algebraMap M.F M.K).injective).mpr hImageNe4) (hP _) ?_
   rw [← map_inv₀]; exact hP _
 
 def smallValuationIdeal {M : ImportedModel} (P : ValuationSubring M.K) (A : Subalgebra M.O M.K)
-    (hAAux : (A : Set M.K) ⊆ P) : Ideal A where
+    (hASub : (A : Set M.K) ⊆ P) : Ideal A where
   carrier := {x | P.valuation x.1 < 1}
   zero_mem' := by simp
   add_mem' {x y} hx hy := by
@@ -101,7 +101,7 @@ def smallValuationIdeal {M : ImportedModel} (P : ValuationSubring M.K) (A : Suba
     exact lt_of_le_of_lt (P.valuation.map_add _ _) (max_lt hx hy)
   smul_mem' c x hx := by
     show P.valuation (c.1 * x.1) < 1
-    exact valuation_mul_lt_one7 (hAAux c.2) hx
+    exact valuation_mul_lt_one7 (hASub c.2) hx
 
 def pulledBackMaximalIdeal {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     (hA : IsComponentGerm Γ Q A) (B : Subalgebra M.O M.K) (hBA : B ≤ A) : Ideal B where
@@ -151,47 +151,47 @@ theorem rho_mem_of_mem {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : Va
 
 theorem mem_of_smul_mem (M : ImportedModel) {P : ValuationSubring M.K} (hP : Over M.F P) {e : M.O} (he : e ≠ 0)
     {x : M.K} (hx : e • x ∈ P) : x ∈ P := by
-  have heBound2 : algebraMap M.O M.F e ≠ 0 :=
+  have hImageNe4 : algebraMap M.O M.F e ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective M.O M.F)).mpr he
   have h1 : (algebraMap M.O M.K e)⁻¹ ∈ P := by
     rw [IsScalarTower.algebraMap_apply M.O M.F M.K, ← map_inv₀]; exact hP _
   have h2 : algebraMap M.O M.K e ≠ 0 := by
     rw [IsScalarTower.algebraMap_apply M.O M.F M.K]
-    exact (map_ne_zero_iff _ (algebraMap M.F M.K).injective).mpr heBound2
+    exact (map_ne_zero_iff _ (algebraMap M.F M.K).injective).mpr hImageNe4
   have : x = (algebraMap M.O M.K e)⁻¹ * (e • x) := by
     rw [Algebra.smul_def, ← mul_assoc, inv_mul_cancel₀ h2, one_mul]
   rw [this]; exact P.mul_mem _ _ h1 hx
 
 theorem exists_decomposition_of_valuation_lt_one (b : CurveArithmeticPrerequisites) {M : ImportedModel} {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
     {A : Subalgebra M.O M.K} (hA : IsComponentGerm Γ Q A) {c : Subalgebra M.O M.K × M.K}
-    (hc : c ∈ M.toImportedCharts) (hMemA : c.1 ≤ A)
+    (hc : c ∈ M.toImportedCharts) (hSubset64 : c.1 ≤ A)
     (hloc : ∀ f ∈ A, ∃ s ∈ c.1, s ≠ 0 ∧ s⁻¹ ∈ A ∧ s * f ∈ c.1)
-    (J : Ideal c.1) (hJPow : Algebra.FormallyUnramified M.O (c.1 ⧸ J)) {ϖ : M.O}
+    (J : Ideal c.1) (hUnramified5 : Algebra.FormallyUnramified M.O (c.1 ⧸ J)) {ϖ : M.O}
     (hm : maximalIdeal M.O = Ideal.span {ϖ}) (f : Γ.V) (hfA : f.1 ∈ A)
     (hf : Q.valuation (Γ.ρ f) < 1) :
     ∃ a ∈ A, ∃ u ∈ A, ∃ j ∈ J, f.1 = ϖ • a + u * (j : M.K) := by
   have hft : Algebra.FiniteType M.O c.1 :=
     (b.hExtrapolationInput M.O M.K c.1 c.2 (M.atlas.chart2 c hc)).2.2.1
-  obtain ⟨s, hs, hs0, hInvMem2, hMulEvalBound⟩ := hloc f.1 hfA
-  have hx : (⟨s * f.1, hMulEvalBound⟩ : c.1) ∈ pulledBackMaximalIdeal hA c.1 hMemA := by
-    show Q.valuation (Γ.ρ ⟨s * f.1, hA.le (hMemA hMulEvalBound)⟩) < 1
-    have : (⟨s * f.1, hA.le (hMemA hMulEvalBound)⟩ : Γ.V) = ⟨s, hA.le (hMemA hs)⟩ * f := rfl
+  obtain ⟨s, hs, hs0, hSLocal, hMem172⟩ := hloc f.1 hfA
+  have hx : (⟨s * f.1, hMem172⟩ : c.1) ∈ pulledBackMaximalIdeal hA c.1 hSubset64 := by
+    show Q.valuation (Γ.ρ ⟨s * f.1, hA.le (hSubset64 hMem172)⟩) < 1
+    have : (⟨s * f.1, hA.le (hSubset64 hMem172)⟩ : Γ.V) = ⟨s, hA.le (hSubset64 hs)⟩ * f := rfl
     rw [this, map_mul]
-    exact valuation_mul_lt_one7 (rho_mem_of_mem hA _ (hMemA hs)) hf
-  obtain ⟨t, hLocalAux4, htx⟩ := exists_mul_mem_sup_maximalIdeal_map (O := M.O) J (pulledBackMaximalIdeal hA c.1 hMemA) hx
+    exact valuation_mul_lt_one7 (rho_mem_of_mem hA _ (hSubset64 hs)) hf
+  obtain ⟨t, htProp, htx⟩ := exists_mul_mem_sup_maximalIdeal_map (O := M.O) J (pulledBackMaximalIdeal hA c.1 hSubset64) hx
   rw [hm, Ideal.map_span, Set.image_singleton, Submodule.mem_sup] at htx
   obtain ⟨y, hy, z, hz, hyz⟩ := htx
   obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.mp hz
-  have htLower : Q.valuation (Γ.ρ ⟨t.1, hA.le (hMemA t.2)⟩) = 1 :=
-    le_antisymm (valuation_rho_le_one hA _ (hMemA t.2)) (not_lt.mp hLocalAux4)
-  have hInvPow2 : t.1⁻¹ ∈ A := hA.unit _ (hMemA t.2) htLower
-  have hPos12 : t.1 ≠ 0 := by
+  have hRhoTValOne : Q.valuation (Γ.ρ ⟨t.1, hA.le (hSubset64 t.2)⟩) = 1 :=
+    le_antisymm (valuation_rho_le_one hA _ (hSubset64 t.2)) (not_lt.mp htProp)
+  have hInvTinA : t.1⁻¹ ∈ A := hA.unit _ (hSubset64 t.2) hRhoTValOne
+  have hTNeZero : t.1 ≠ 0 := by
     intro h
-    have : (⟨t.1, hA.le (hMemA t.2)⟩ : Γ.V) = 0 := Subtype.ext h
-    rw [this, map_zero, map_zero] at htLower
-    exact zero_ne_one htLower
-  refine ⟨(t.1⁻¹ * s⁻¹) * a.1, A.mul_mem (A.mul_mem hInvPow2 hInvMem2) (hMemA a.2), t.1⁻¹ * s⁻¹,
-    A.mul_mem hInvPow2 hInvMem2, y, hy, ?_⟩
+    have : (⟨t.1, hA.le (hSubset64 t.2)⟩ : Γ.V) = 0 := Subtype.ext h
+    rw [this, map_zero, map_zero] at hRhoTValOne
+    exact zero_ne_one hRhoTValOne
+  refine ⟨(t.1⁻¹ * s⁻¹) * a.1, A.mul_mem (A.mul_mem hInvTinA hSLocal) (hSubset64 a.2), t.1⁻¹ * s⁻¹,
+    A.mul_mem hInvTinA hSLocal, y, hy, ?_⟩
   have e := congrArg Subtype.val hyz
   simp only [Subalgebra.coe_add, Subalgebra.coe_mul, Subalgebra.coe_algebraMap] at e
   rw [Algebra.smul_def]
@@ -199,18 +199,18 @@ theorem exists_decomposition_of_valuation_lt_one (b : CurveArithmeticPrerequisit
   linear_combination -e
 
 theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquenessAndLifting := by
-  intro M Γ Q A T hA hT hTop2 P hP hAAux
-  obtain ⟨c, hc, hMemA, hloc⟩ := hA.chart2
-  obtain ⟨J, hIndexJ, hJPow⟩ := hT c hc
+  intro M Γ Q A T hA hT hAux P hP hASub
+  obtain ⟨c, hc, hSubset64, hloc⟩ := hA.chart2
+  obtain ⟨J, hJSpec, hUnramified5⟩ := hT c hc
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible M.O
   have hm := (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ
-  have hVarpiPos : ϖ ≠ 0 := hϖ.ne_zero
+  have hUniformizerNeZero : ϖ ≠ 0 := hϖ.ne_zero
   have hJP : ∀ P' ∈ T, (A : Set M.K) ⊆ P' → ∀ j ∈ J, P'.valuation (j : M.K) < 1 :=
-    fun P' hP' hPPrimeAux2 j hj => hIndexJ j hj P' hP' (fun x hx => hPPrimeAux2 (hMemA hx))
-  have hKappaSqEq : ∀ P₁ ∈ T, ∀ hPFirstAux : (A : Set M.K) ⊆ P₁,
-      smallValuationIdeal P₁ A hPFirstAux ≤ J.map (Subalgebra.inclusion hMemA) := by
+    fun P' hP' hPPrimeAux2 j hj => hJSpec j hj P' hP' (fun x hx => hPPrimeAux2 (hSubset64 hx))
+  have hValuationAux : ∀ P₁ ∈ T, ∀ hPFirstAux : (A : Set M.K) ⊆ P₁,
+      smallValuationIdeal P₁ A hPFirstAux ≤ J.map (Subalgebra.inclusion hSubset64) := by
     intro P₁ hP₁ hPFirstAux
-    have hNoetherian : IsNoetherianRing A := hA.noetherian
+    have hANoetherian : IsNoetherianRing A := hA.noetherian
     refine Submodule.le_of_le_smul_of_le_jacobson_bot
       (I := Ideal.span {algebraMap M.O A ϖ}) (IsNoetherian.noetherian _) ?_ ?_
     · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_jacobson_bot]
@@ -222,14 +222,14 @@ theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquene
         (IsLocalRing.residue_eq_zero_iff ϖ).mpr (hm ▸ Ideal.mem_span_singleton_self ϖ)
       have hρ : Γ.ρ ⟨z.1, hA.le z.2⟩ = 1 := by
         rw [hz, map_add, map_mul, Γ.const, hres, map_zero, zero_mul, zero_add, map_one]
-      have hWitness : Q.valuation (Γ.ρ ⟨z.1, hA.le z.2⟩) = 1 := by rw [hρ, map_one]
-      have hinv : z.1⁻¹ ∈ A := hA.unit _ z.2 hWitness
-      have hZero : z.1 ≠ 0 := by
+      have hRhoZValOne : Q.valuation (Γ.ρ ⟨z.1, hA.le z.2⟩) = 1 := by rw [hρ, map_one]
+      have hinv : z.1⁻¹ ∈ A := hA.unit _ z.2 hRhoZValOne
+      have hZNeZero : z.1 ≠ 0 := by
         intro h
         have : (⟨z.1, hA.le z.2⟩ : Γ.V) = 0 := Subtype.ext h
         rw [this, map_zero] at hρ
         exact zero_ne_one hρ
-      exact (Units.mkOfMulEqOne z ⟨z.1⁻¹, hinv⟩ (Subtype.ext (mul_inv_cancel₀ hZero))).isUnit
+      exact (Units.mkOfMulEqOne z ⟨z.1⁻¹, hinv⟩ (Subtype.ext (mul_inv_cancel₀ hZNeZero))).isUnit
     · intro x hx
       have hx' : P₁.valuation x.1 < 1 := hx
       have hxQ : Q.valuation (Γ.ρ ⟨x.1, hA.le x.2⟩) < 1 := by
@@ -243,7 +243,7 @@ theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquene
         rw [valuation_eq_one_of_mem_inv_mem6 hx0 (hPFirstAux x.2) (hPFirstAux hinv)] at hx'
         exact lt_irrefl _ hx'
       obtain ⟨a, ha, u, hu, j, hj, he⟩ :=
-        exists_decomposition_of_valuation_lt_one b hA hc hMemA hloc J hJPow hm ⟨x.1, hA.le x.2⟩ x.2 hxQ
+        exists_decomposition_of_valuation_lt_one b hA hc hSubset64 hloc J hUnramified5 hm ⟨x.1, hA.le x.2⟩ x.2 hxQ
       have hva : P₁.valuation a < 1 := by
         have h1 : ϖ • a = x.1 - u * (j : M.K) := by
           change x.1 = _ at he
@@ -252,8 +252,8 @@ theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquene
           rw [h1]
           exact lt_of_le_of_lt (P₁.valuation.map_sub _ _)
             (max_lt hx' (valuation_mul_lt_one7 (hPFirstAux hu) (hJP P₁ hP₁ hPFirstAux j hj)))
-        rwa [Algebra.smul_def, map_mul, valuation_algebraMap_nonzero_eq_one M (hTop2 P₁ hP₁).1 hVarpiPos, one_mul] at h2
-      have hxe : x = (⟨u, hu⟩ : A) * Subalgebra.inclusion hMemA j +
+        rwa [Algebra.smul_def, map_mul, valuation_algebraMap_nonzero_eq_one M (hAux P₁ hP₁).1 hUniformizerNeZero, one_mul] at h2
+      have hxe : x = (⟨u, hu⟩ : A) * Subalgebra.inclusion hSubset64 j +
           algebraMap M.O A ϖ • (⟨a, ha⟩ : A) := by
         apply Subtype.ext
         change x.1 = _ at he
@@ -265,32 +265,32 @@ theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquene
       exact Submodule.add_mem_sup (Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hj))
         (Submodule.smul_mem_smul (Ideal.mem_span_singleton_self _)
           (show P₁.valuation a < 1 from hva))
-  have hAgreement : ∀ P₁ ∈ T, (A : Set M.K) ⊆ P₁ → ∀ P₂ ∈ T, (A : Set M.K) ⊆ P₂ →
+  have hPairValuation : ∀ P₁ ∈ T, (A : Set M.K) ⊆ P₁ → ∀ P₂ ∈ T, (A : Set M.K) ⊆ P₂ →
       ∀ x ∈ A, P₁.valuation x < 1 → P₂.valuation x < 1 := by
     intro P₁ hP₁ hPFirstAux P₂ hP₂ hPSecondAux x hx hx1
-    have h := hKappaSqEq P₁ hP₁ hPFirstAux (show (⟨x, hx⟩ : A) ∈ smallValuationIdeal P₁ A hPFirstAux from hx1)
-    have hle : J.map (Subalgebra.inclusion hMemA) ≤ smallValuationIdeal P₂ A hPSecondAux :=
+    have h := hValuationAux P₁ hP₁ hPFirstAux (show (⟨x, hx⟩ : A) ∈ smallValuationIdeal P₁ A hPFirstAux from hx1)
+    have hle : J.map (Subalgebra.inclusion hSubset64) ≤ smallValuationIdeal P₂ A hPSecondAux :=
       Ideal.map_le_iff_le_comap.mpr fun j hj => hJP P₂ hP₂ hPSecondAux j hj
     exact hle h
   have hle : ∀ P₁ ∈ T, (A : Set M.K) ⊆ P₁ → ∀ P₂ ∈ T, (A : Set M.K) ⊆ P₂ → P₁ ≤ P₂ := by
     intro P₁ hP₁ hPFirstAux P₂ hP₂ hPSecondAux f hf
-    obtain ⟨hCover3, -, hAF⟩ := b.hGenerated11 M c hc
+    obtain ⟨hChartSpec, -, hAF⟩ := b.hGenerated11 M c hc
     have hsub : ((Algebra.adjoin M.F (c.1 : Set M.K)).toSubring : Set M.K) ⊆ P₁ := by
       intro x hx
       obtain ⟨e, he0, hex⟩ := (hAF x).mp hx
-      exact mem_of_smul_mem M (hTop2 P₁ hP₁).1 he0 (hPFirstAux (hMemA hex))
-    obtain ⟨s, hs, hs1, hMulEvalBound⟩ := ((b.hNormalize4 M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring
-      hCover3.isDedekind hCover3.fraction).2.2 P₁ hsub).1 f hf
-    obtain ⟨e, he0, exists_integer_log_deriv_relation⟩ := (hAF s).mp hs
-    obtain ⟨e', heSpec3, hImageMem19⟩ := (hAF (s * f)).mp hMulEvalBound
-    have hu : e' • e • s ∈ c.1 := c.1.smul_mem exists_integer_log_deriv_relation e'
-    have hw : e • e' • (s * f) ∈ c.1 := c.1.smul_mem hImageMem19 e
+      exact mem_of_smul_mem M (hAux P₁ hP₁).1 he0 (hPFirstAux (hSubset64 hex))
+    obtain ⟨s, hs, hs1, hMem172⟩ := ((b.hNormalize4 M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring
+      hChartSpec.isDedekind hChartSpec.fraction).2.2 P₁ hsub).1 f hf
+    obtain ⟨e, he0, hSmulSMem⟩ := (hAF s).mp hs
+    obtain ⟨e', hEPrimeNeZero, hSmulProductMem⟩ := (hAF (s * f)).mp hMem172
+    have hu : e' • e • s ∈ c.1 := c.1.smul_mem hSmulSMem e'
+    have hw : e • e' • (s * f) ∈ c.1 := c.1.smul_mem hSmulProductMem e
     have hu1 : P₁.valuation (e' • e • s) = 1 := by
-      rw [Algebra.smul_def, Algebra.smul_def, map_mul, map_mul, valuation_algebraMap_nonzero_eq_one M (hTop2 P₁ hP₁).1 heSpec3,
-        valuation_algebraMap_nonzero_eq_one M (hTop2 P₁ hP₁).1 he0, hs1, one_mul, one_mul]
+      rw [Algebra.smul_def, Algebra.smul_def, map_mul, map_mul, valuation_algebraMap_nonzero_eq_one M (hAux P₁ hP₁).1 hEPrimeNeZero,
+        valuation_algebraMap_nonzero_eq_one M (hAux P₁ hP₁).1 he0, hs1, one_mul, one_mul]
     have hu2 : P₂.valuation (e' • e • s) = 1 := by
-      refine le_antisymm ((P₂.valuation_le_one_iff _).mpr (hPSecondAux (hMemA hu))) (not_lt.mp fun h => ?_)
-      have := hAgreement P₂ hP₂ hPSecondAux P₁ hP₁ hPFirstAux _ (hMemA hu) h
+      refine le_antisymm ((P₂.valuation_le_one_iff _).mpr (hPSecondAux (hSubset64 hu))) (not_lt.mp fun h => ?_)
+      have := hPairValuation P₂ hP₂ hPSecondAux P₁ hP₁ hPFirstAux _ (hSubset64 hu) h
       rw [hu1] at this
       exact lt_irrefl _ this
     have hu0 : e' • e • s ≠ 0 := by
@@ -303,14 +303,14 @@ theorem markedGerm_holds (b : CurveArithmeticPrerequisites) : MarkedGermUniquene
       simp only [Algebra.smul_def]
       ring
     rw [hfe]
-    exact P₂.mul_mem _ _ (hPSecondAux (hMemA hw)) hinv
-  refine ⟨fun P' hP' hPPrimeAux2 => le_antisymm (hle P' hP' hPPrimeAux2 P hP hAAux) (hle P hP hAAux P' hP' hPPrimeAux2),
+    exact P₂.mul_mem _ _ (hPSecondAux (hSubset64 hw)) hinv
+  refine ⟨fun P' hP' hPPrimeAux2 => le_antisymm (hle P' hP' hPPrimeAux2 P hP hASub) (hle P hP hASub P' hP' hPPrimeAux2),
     ?_⟩
   intro f hfA hf
-  obtain ⟨a, ha, u, hu, j, hj, he⟩ := exists_decomposition_of_valuation_lt_one b hA hc hMemA hloc J hJPow hm f hfA hf
+  obtain ⟨a, ha, u, hu, j, hj, he⟩ := exists_decomposition_of_valuation_lt_one b hA hc hSubset64 hloc J hUnramified5 hm f hfA hf
   refine ⟨ϖ, hm ▸ Ideal.mem_span_singleton_self ϖ, a, ha, ?_⟩
   rw [he, add_sub_cancel_left]
-  exact valuation_mul_lt_one7 (hAAux hu) (hJP P hP hAAux j hj)
+  exact valuation_mul_lt_one7 (hASub hu) (hJP P hP hASub j hj)
 
 end model_compatibility_input_holds
 

@@ -14,12 +14,12 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.TowerApproximation
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {s : Sc} {n C₀ : ℕ}
-  (h : ArithmeticCore.Scales.ParameterSet s n C₀ p)
+  (h : ArithmeticCore.Scale3.ParameterSet s n C₀ p)
 include h
-theorem _root_.ArithmeticCore.Scales.exists_affine_residue_proj_coupling {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : SampleDomain → ℤ} {Q : ℤ}
+theorem _root_.ArithmeticCore.Scale3.exists_affine_residue_proj_coupling {x x' : (SampleDomain → ZMod (p ^ n)) → W.M.F} {X Y : SampleDomain → ℤ} {Q : ℤ}
     {E' L₀ : SampleDomain → ZMod (p ^ n)} (hx : EquivariantPolarFamily x)
     (hx' : EquivariantPolarFamily x') (le : Le x (partitionValue W)) (hNondegL : Uniform2 L₀)
     (hLZeroIndep : prob (fun ω => L₀ ω ≠ project2 _ (fun ω => X ω + Q * Y ω) ω) ≤ 2 * s.J⁻¹ ^ 5) (hEPrimeNondegenerate : Uniform2 E')

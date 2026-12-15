@@ -18,19 +18,19 @@ variable {σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableE
 theorem tangent_eq_vecMul_of_pderiv_sum_zero {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → F} {v : σ → σ ⊕ ν → F}
     (h : IsTangentData ρ x v) {u : σ ⊕ ν → F} (hu : ∀ i, ∑ l, u l * aeval x (pderiv l (ρ i)) = 0) :
     (u ∘ Sum.inl) ᵥ* Matrix.of v = u := by
-  obtain ⟨-, hDetAux4, hVanish, hWitness⟩ := h
+  obtain ⟨-, hB, hC, hD⟩ := h
   have hvm : ∀ l, ((u ∘ Sum.inl) ᵥ* Matrix.of v) l = ∑ s, u (.inl s) * v s l := fun l => by
     simp [vecMul, dotProduct]
   have hl : ∀ t, (u - (u ∘ Sum.inl) ᵥ* Matrix.of v) (.inl t) = 0 := fun t => by
-    simp [hvm, hVanish]
+    simp [hvm, hC]
   have hw : ∀ i, ∑ l, ((u ∘ Sum.inl) ᵥ* Matrix.of v) l * aeval x (pderiv l (ρ i)) = 0 := fun i => by
     simp_rw [hvm, Finset.sum_mul]
     rw [Finset.sum_comm]
-    simp_rw [mul_assoc, ← Finset.mul_sum, hWitness, mul_zero, Finset.sum_const_zero]
+    simp_rw [mul_assoc, ← Finset.mul_sum, hD, mul_zero, Finset.sum_const_zero]
   have hi : ∀ i, ∑ l, (u - (u ∘ Sum.inl) ᵥ* Matrix.of v) l * aeval x (pderiv l (ρ i)) = 0 := fun i => by
     simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hu, hw, sub_zero]
   have hr : (fun j => (u - (u ∘ Sum.inl) ᵥ* Matrix.of v) (.inr j)) = 0 := by
-    apply Matrix.eq_zero_of_mulVec_eq_zero hDetAux4
+    apply Matrix.eq_zero_of_mulVec_eq_zero hB
     funext i
     have h := hi i
     rw [Fintype.sum_sum_type] at h
@@ -53,12 +53,12 @@ variable {σ F : Type} [Fintype σ] [DecidableEq σ] [Field F]
 theorem span_eq_top_of_columns_linear_independent {s : ℕ} {e : Fin s → σ → F} (h : LinearIndependent F fun t : σ => fun a => e a t) :
     Submodule.span F (Set.range e) = ⊤ := by
   by_contra hNonzero
-  obtain ⟨f, hf, hMapEq12⟩ :=
+  obtain ⟨f, hf, hfZero⟩ :=
     Submodule.exists_dual_map_eq_bot_of_lt_top (lt_top_iff_ne_top.2 hNonzero) inferInstance
   have hfe : ∀ a, f (e a) = 0 := fun a => by
     have hm : f (e a) ∈ (Submodule.span F (Set.range e)).map f :=
       Submodule.mem_map_of_mem (Submodule.subset_span ⟨a, rfl⟩)
-    rw [hMapEq12] at hm
+    rw [hfZero] at hm
     exact (Submodule.mem_bot F).1 hm
   set c : σ → F := fun t => f fun j => if t = j then 1 else 0
   have hc : ∀ y : σ → F, f y = ∑ t, y t * c t := fun y => by
@@ -92,9 +92,9 @@ end Span
 theorem exceptional_of_comp_equiv {α β R : Type} [CommRing R] (q : α ≃ β) {e : ℕ} {t : β → R}
     (h : Exceptional2 e (t ∘ q)) : Exceptional2 e t := by
   classical
-  obtain ⟨H, hH, ⟨hdeg, hsum⟩, hz⟩ := h
+  obtain ⟨H, hH, ⟨hHomog, hsum⟩, hz⟩ := h
   refine ⟨rename q H, fun h0 => hH (rename_injective _ q.injective (by rw [h0, map_zero])), ⟨?_, ?_⟩, ?_⟩
-  · exact (totalDegree_rename_le _ _).trans hdeg
+  · exact (totalDegree_rename_le _ _).trans hHomog
   · rw [support_rename_of_injective q.injective,
       Finset.sum_image fun a _ b _ hab => Finsupp.mapDomain_injective q.injective hab]
     simpa [coeff_rename_mapDomain _ q.injective] using hsum

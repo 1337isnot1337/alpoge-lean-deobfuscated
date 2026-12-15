@@ -22,7 +22,7 @@ theorem mem_inertia_of_is_inertia_at {L : Type} [Field L] [NumberField L] [IsGal
   exact (HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w _).mp h2
 
 theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
-  intro L F _ _ _ _ _ σ w P q γ hOver hgen hVal2 y
+  intro L F _ _ _ _ _ σ w P q γ hOver hgen hSign y
   letI : Algebra F L := σ.toRingHom.toAlgebra
   haveI : IsScalarTower ℚ F L := IsScalarTower.of_algebraMap_eq fun x => (σ.commutes x).symm
   haveI : FiniteDimensional F L := Module.Finite.of_restrictScalars_finite ℚ F L
@@ -35,10 +35,10 @@ theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
     have e : σ (algebraMap (𝓞 F) F z) = algebraMap (𝓞 L) L (algebraMap (𝓞 F) (𝓞 L) z) := by
       rw [← IsScalarTower.algebraMap_apply (𝓞 F) (𝓞 L) L, IsScalarTower.algebraMap_apply (𝓞 F) F L]; rfl
     rw [← HeightOneSpectrum.valuation_lt_one_iff_mem (K := F) P z,
-      ← HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w, hVal2, e]
+      ← HeightOneSpectrum.valuation_lt_one_iff_mem (K := L) w, hSign, e]
   haveI : w.asIdeal.LiesOver P.asIdeal := ⟨hlo⟩
-  have hValEq := order_algebra_map_eq_ramification_idx_mul2 w P (q : F)
-  rw [map_natCast, order_prime_eq_ramification_idx2 w q hOver, ramification_idx_int_eq_inertia_card] at hValEq
+  have hFrob := order_algebra_map_eq_ramification_idx_mul2 w P (q : F)
+  rw [map_natCast, order_prime_eq_ramification_idx2 w q hOver, ramification_idx_int_eq_inertia_card] at hFrob
   have hcard : Nat.card (w.asIdeal.inertia (L ≃ₐ[F] L)) = P.asIdeal.ramificationIdx' w.asIdeal := by
     rw [Ideal.ramificationIdx'_eq_ramificationIdx P.asIdeal w.asIdeal P.ne_bot,
       ← Ideal.ramificationIdxIn_eq_ramificationIdx P.asIdeal w.asIdeal (L ≃ₐ[F] L),
@@ -49,21 +49,21 @@ theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
     { toFun := fun g => g.restrictScalars ℚ, map_one' := rfl, map_mul' := fun _ _ => rfl }
   have hρ : Function.Injective ρ := AlgEquiv.restrictScalars_injective ℚ
   let J := (w.asIdeal.inertia (L ≃ₐ[F] L)).map ρ
-  have hJAuxStep : J ≤ Subgroup.zpowers γ := by
+  have hJLe : J ≤ Subgroup.zpowers γ := by
     rintro _ ⟨g, hg, rfl⟩
     exact hgen.2 _ (is_inertia_at_of_mem_inertia2 w _ fun x => hg x)
-  have hGenEq5 : Subgroup.zpowers γ = inertiaSubgroup4 w :=
+  have hZpowEq : Subgroup.zpowers γ = inertiaSubgroup4 w :=
     le_antisymm ((Subgroup.zpowers_le).mpr (mem_inertia_of_is_inertia_at w γ hgen.1))
       fun g hg => hgen.2 g (is_inertia_at_of_mem_inertia2 w g hg)
-  have hCardAux8 : Nat.card (Subgroup.zpowers γ) = Nat.card (inertiaSubgroup4 w) := by rw [hGenEq5]
+  have hCardEq : Nat.card (Subgroup.zpowers γ) = Nat.card (inertiaSubgroup4 w) := by rw [hZpowEq]
   haveI : (J.subgroupOf (Subgroup.zpowers γ)).Normal := Subgroup.normal_of_comm _
   have hidx := Subgroup.card_mul_index (J.subgroupOf (Subgroup.zpowers γ))
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJAuxStep).toEquiv, Subgroup.card_map_of_injective hρ, hcard,
-    hCardAux8] at hidx
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJLe).toEquiv, Subgroup.card_map_of_injective hρ, hcard,
+    hCardEq] at hidx
   have hk : (ord2 P (q : F)).toNat = (J.subgroupOf (Subgroup.zpowers γ)).index := by
     have h1 : ord2 P (q : F) = ((J.subgroupOf (Subgroup.zpowers γ)).index : ℤ) := by
       refine mul_left_cancel₀ he ?_
-      rw [ord2, ← hValEq, ← hidx]
+      rw [ord2, ← hFrob, ← hidx]
       push_cast; ring
     rw [h1, Int.toNat_natCast]
   have hmem := Subgroup.pow_index_mem (J.subgroupOf (Subgroup.zpowers γ))

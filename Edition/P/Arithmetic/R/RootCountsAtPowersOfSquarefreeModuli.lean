@@ -38,15 +38,14 @@ theorem root_count_prod_prime_powers (hM : RootCountMultiplicative) (f : ℤ[X])
 end SquarefreePowerRootCountBound
 
 open SquarefreePowerRootCountBound in
-theorem squarefree_power_root_count_bound (hM : RootCountMultiplicative) (hB : IntegralBezoutWithDerivative)
-    (hP : PrimeRootCountDegreeBound)
+theorem squarefree_power_root_count_bound (hM : RootCountMultiplicative) (hB : IntegralBezoutWithDerivative) (hP : PrimeRootCountDegreeBound)
     (hL : PrimePowerRootCountBound) : SquarefreePowerRootCountBound := by
   classical
-  intro f k hsep hdeg hk
+  intro f k hsep hDisc hk
   obtain ⟨u, w, D, hD, hBezout⟩ := hB f hsep
   have hf : f ≠ 0 := by
     rintro rfl
-    simp at hdeg
+    simp at hDisc
   set E : ℤ := D * f.leadingCoeff with hEEq2
   have hE : E ≠ 0 := mul_ne_zero hD (leadingCoeff_ne_zero.mpr hf)
   set P := E.natAbs.primeFactors with hPDef4
@@ -58,15 +57,15 @@ theorem squarefree_power_root_count_bound (hM : RootCountMultiplicative) (hB : I
       rootCountMod2 f (p ^ k) ≤ (if p ∈ P then p ^ k else 1) * f.natDegree := by
     intro p hp
     have hpp := hprime p hp
-    split_ifs with hEAuxBound
-    · exact (root_count_le_modulus2 f _).trans (Nat.le_mul_of_pos_right _ hdeg)
-    · have hNormBound7 : ¬ (p : ℤ) ∣ E := by
+    split_ifs with hMem215
+    · exact (root_count_le_modulus2 f _).trans (Nat.le_mul_of_pos_right _ hDisc)
+    · have hpNotDvdE : ¬ (p : ℤ) ∣ E := by
         intro h
-        exact hEAuxBound (Nat.mem_primeFactors.mpr ⟨hpp, Int.natCast_dvd.mp h, Int.natAbs_ne_zero.mpr hE⟩)
-      have hNormComparison : ¬ (p : ℤ) ∣ D := fun h => hNormBound7 (h.mul_right _)
-      have hnl : ¬ (p : ℤ) ∣ f.leadingCoeff := fun h => hNormBound7 (h.mul_left _)
+        exact hMem215 (Nat.mem_primeFactors.mpr ⟨hpp, Int.natCast_dvd.mp h, Int.natAbs_ne_zero.mpr hE⟩)
+      have hpNotDvdD : ¬ (p : ℤ) ∣ D := fun h => hpNotDvdE (h.mul_right _)
+      have hnl : ¬ (p : ℤ) ∣ f.leadingCoeff := fun h => hpNotDvdE (h.mul_left _)
       rw [one_mul]
-      exact (hL f u w D hBezout p hpp hNormComparison k hk).trans (hP f p hpp hnl)
+      exact (hL f u w D hBezout p hpp hpNotDvdD k hk).trans (hP f p hpp hnl)
   have hsub : (d.primeFactors.filter (· ∈ P)) ⊆ P := fun _ hx => (Finset.mem_filter.mp hx).2
   have hC : ∏ p ∈ d.primeFactors.filter (· ∈ P), p ^ k ≤ ∏ p ∈ P, p ^ k := by
     refine Nat.le_of_dvd ?_ (Finset.prod_dvd_prod_of_subset _ _ _ hsub)

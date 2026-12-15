@@ -90,7 +90,7 @@ theorem exists_symplectic_period_change {M : ℕ} {L : Type} [Field L] [NumberFi
     (hM : twiceFactorialPeriodBound g ∣ M) {Ω' : Matrix (Fin g) (Fin g) ℂ} (h : Transcendence.K.CellAssignment Ω') {c : ℂ}
     (k : thetaNullValue M z.Ω = c • thetaNullValue M Ω') : ∃ (T : Matrix (Fin g) (Fin g) ℂ) (U : Matrix _ _ ℤ),
       T * periodMatrix z.Ω = periodMatrix Ω' * U.map ((↑) : ℤ → ℂ) ∧ Uᵀ * J (Fin g) ℤ * U = J (Fin g) ℤ := by
-  obtain ⟨T, hT, hWitness⟩ := exists_lattice_equiv_of_thetaNull_proportional z M₀ hM h k
+  obtain ⟨T, hT, hTSpec⟩ := exists_lattice_equiv_of_thetaNull_proportional z M₀ hM h k
   obtain ⟨P, hP⟩ := z.siegelProof.exists_differential_equiv_rat
   obtain ⟨P', hP'⟩ := h.exists_differential_equiv_rat
   let S : V (Fin g) →L[ℝ] V (Fin g) := P'.symm.toContinuousLinearMap ∘L
@@ -105,7 +105,7 @@ theorem exists_symplectic_period_change {M : ℕ} {L : Type} [Field L] [NumberFi
     rw [hP', hS, ← period_mulVec_eq_lattice_point, ← period_mulVec_eq_lattice_point]
     exact hu.symm
   have form := sym_eq_of_proportional_theta z.siegelProof h S (fun l => (image (Sum.elim l.1 l.2)).elim fun u hu => ⟨_, hu⟩) fun a => by
-    obtain ⟨c, hc⟩ := hWitness (remaining_condition z.Ω a)
+    obtain ⟨c, hc⟩ := hTSpec (remaining_condition z.Ω a)
     rw [z.siegelProof.shifted_eq_exp_smul, h.shifted_eq_exp_smul, hS, hc, smul_smul]
     exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (ex_ne_zero2 _)]⟩
   choose u hu using fun k => image (Pi.single k 1)

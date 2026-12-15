@@ -21,11 +21,11 @@ private theorem abs_norm_le_inverse_embedding_norm {y : F} (hy : y ≠ 0) (v : H
     (Ideal.absNorm v.asIdeal : ℝ) ≤ ‖FinitePlace.embedding v y⁻¹‖ := by
   rw [FinitePlace.norm_embedding', map_inv₀]
   have hx0 : v.valuation F y ≠ 0 := (Valuation.ne_zero_iff _).2 hy
-  have hInvNeZero3 : (v.valuation F y)⁻¹ ≠ 0 := inv_ne_zero hx0
+  have hInvNe : (v.valuation F y)⁻¹ ≠ 0 := inv_ne_zero hx0
   have hx1 : 1 < (v.valuation F y)⁻¹ := (one_lt_inv₀ (zero_lt_iff.2 hx0)).2 hWitness
-  rw [WithZeroMulInt.toNNReal_neg_apply _ hInvNeZero3]
-  have hk : 1 ≤ (WithZero.unzero hInvNeZero3).toAdd := by
-    have h1 : (1 : Multiplicative ℤ) < WithZero.unzero hInvNeZero3 := by
+  rw [WithZeroMulInt.toNNReal_neg_apply _ hInvNe]
+  have hk : 1 ≤ (WithZero.unzero hInvNe).toAdd := by
+    have h1 : (1 : Multiplicative ℤ) < WithZero.unzero hInvNe := by
       rw [← WithZero.coe_lt_coe, WithZero.coe_unzero]
       exact hx1
     exact h1

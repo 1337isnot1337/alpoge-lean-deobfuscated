@@ -77,11 +77,11 @@ end ExceptionalSets
 
 open Module NumberField MvPolynomial Height in
 theorem specialized_root_height_bound2 : SpecializedRootHeightBoundOfRootBound := by
-  intro _ channelSide ι _ P
+  intro _ hIntro ι _ P
   choose C hCNonneg hC using fun Q : MvPolynomial ι ℤ => logHeight_eval_mvPolynomial_le Q
   refine ⟨2 * ∑ i ∈ P.support, C (P.coeff i) + P.natDegree,
-    fun E _ _ w α hNonzero hRoot5 => ?_⟩
-  have hb := channelSide E _ α hNonzero hRoot5
+    fun E _ _ w α hAlpha hW => ?_⟩
+  have hb := hIntro E _ α hAlpha hW
   have h2 : 0 ≤ ∑ i, logHeight₁ (w i) := Finset.sum_nonneg fun i _ => zero_le_logHeight₁ _
   have hsum : ∑ i ∈ (P.map (eval₂Hom (Int.castRingHom E) w)).support,
       logHeight₁ ((P.map (eval₂Hom (Int.castRingHom E) w)).coeff i) ≤
@@ -92,10 +92,10 @@ theorem specialized_root_height_bound2 : SpecializedRootHeightBoundOfRootBound :
       _ ≤ ∑ i ∈ P.support, C (P.coeff i) * (∑ i, logHeight₁ (w i) + finrank ℚ E) :=
           Finset.sum_le_sum fun i _ => by rw [Polynomial.coeff_map]; exact hC _ E w
       _ = _ := by rw [Finset.sum_mul]
-  have hdeg : ((P.map (eval₂Hom (Int.castRingHom E) w)).natDegree : ℝ) ≤ P.natDegree := by
+  have hNatDegLe : ((P.map (eval₂Hom (Int.castRingHom E) w)).natDegree : ℝ) ≤ P.natDegree := by
     exact_mod_cast Polynomial.natDegree_map_le
   have hd : (0 : ℝ) ≤ finrank ℚ E := by positivity
   have hP : (0 : ℝ) ≤ P.natDegree := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hdeg hd, mul_nonneg hP h2]
+  nlinarith [mul_le_mul_of_nonneg_left hNatDegLe hd, mul_nonneg hP h2]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

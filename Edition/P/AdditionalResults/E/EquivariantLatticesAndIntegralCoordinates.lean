@@ -18,7 +18,7 @@ structure AdjointEmbedding (R V : Type) [Ring R] [NormedAddCommGroup V] [InnerPr
   adjoint : R → R
   embed_mul : ∀ a b, embed (a * b) = action a (embed b)
   action_adjoint : ∀ a u v, ⟪action a u, v⟫ = ⟪u, action (adjoint a) v⟫
-  innerEmbedMul : ∀ a b x, ⟪embed (a * x), embed b⟫ = ⟪embed a, embed (b * adjoint x)⟫
+  inner_mul_adjoint : ∀ a b x, ⟪embed (a * x), embed b⟫ = ⟪embed a, embed (b * adjoint x)⟫
   norm_action_le2 : ∀ a v, ‖action a v‖ ≤ ‖embed a‖ * ‖v‖
   integral : ∀ a b, ∃ z : ℤ, ⟪embed a, embed b⟫ = z
   injective : Function.Injective embed
@@ -77,14 +77,14 @@ theorem norm_contract_le_twice_half (W : Submodule ℝ V) (s : ℝ) (v : V) :
   nlinarith [sq_nonneg ‖W.starProjection v‖]
 
 theorem contract_toward_commutes (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {W : Submodule ℝ V}
-    (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W) (s : ℝ) (a : σ) (v : V) :
+    (hInvariant31 : ∀ a, ∀ v ∈ W, B a v ∈ W) (s : ℝ) (a : σ) (v : V) :
       scaleOrthComplement2 W s (B a v) = B a (scaleOrthComplement2 W s v) := by
   obtain ⟨a', ha⟩ := adjoint a
   have h : W.starProjection (B a v) = B a (W.starProjection v) :=
-    Submodule.eq_starProjection_of_mem_of_inner_eq_zero (bounded_images_form_sublattice a _ (W.starProjection_apply_mem v))
+    Submodule.eq_starProjection_of_mem_of_inner_eq_zero (hInvariant31 a _ (W.starProjection_apply_mem v))
       fun w hw => by
       rw [← map_sub, ha]
-      exact W.starProjection_inner_eq_zero v _ (bounded_images_form_sublattice a' w hw)
+      exact W.starProjection_inner_eq_zero v _ (hInvariant31 a' w hw)
   simp only [scaleOrthComplement2, h, map_add, map_smul, map_sub]
 
 theorem exists_outside_projection_le {ι : M →+ V} {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
@@ -113,7 +113,7 @@ theorem exists_outside_projection_le {ι : M →+ V} {r ρ : ℕ} {x : Fin r →
 theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {ι : M →+ V}
     (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k,
       ‖ι (x k)‖ ≤ ρ)
-    {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a,
+    {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (hInvariant31 : ∀ a,
       ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (ι' : M →+ V) (y : M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧
       IsSeparated3 ι' ∧
@@ -133,7 +133,7 @@ theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, �
     y, fun a m => ?_, fun m hm => ?_, fun k => contract_toward_eq_of_mem _ (hW ▸ Submodule.subset_span ⟨k,
       rfl⟩),
     fun h => hy (mem_of_contract_toward_mem (by positivity) h), hn⟩
-  · simp only [AddMonoidHom.mk'_apply, hA, contract_toward_commutes adjoint bounded_images_form_sublattice]
+  · simp only [AddMonoidHom.mk'_apply, hA, contract_toward_commutes adjoint hInvariant31]
   · rw [AddMonoidHom.mk'_apply]
     by_cases hmMem5 : ι m ∈ W
     · rw [contract_toward_eq_of_mem _ hmMem5]; exact hι m hm
@@ -157,7 +157,7 @@ private theorem exists_equivariant_shrink_new_short_vector (adjoint : ∀ a, ∃
       (∀ k, ι' (x k) = ι (x k)) ∧
       ι' y ∉ Submodule.span ℝ (Set.range fun k => ι (x k)) ∧ ‖ι' y‖ ≤ (t + 2) * ρ := by
   have hr' : (r : ℝ) ≤ t := by exact_mod_cast hr
-  have hRhoBound2 : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
+  have hOneLeRho : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
   by_cases h : ∀ a, (∀ v, ‖B a v‖ ≤ t * ‖v‖) → ∀ k,
     B a (ι (x k)) ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
   · obtain ⟨ι', y, h1, h2, h3, h4, h5⟩ := exists_equivariant_short_extension adjoint hA hι hx rfl
@@ -220,13 +220,13 @@ omit [DecidableEq κ] in
 theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q ≠ 0) :
     ∃ q : ℕ, q ≠ 0 ∧ q ≤ Q ^ Fintype.card κ ∧ ∃ z : κ → ℤ, ∀ k, |q * a k - z k| < 1 / Q := by
   classical
-  have hQZero2 : (0 : ℝ) < Q := Nat.cast_pos.2 (Nat.pos_of_ne_zero Q₀)
+  have hQPos : (0 : ℝ) < Q := Nat.cast_pos.2 (Nat.pos_of_ne_zero Q₀)
   have key : ∀ p q : ℕ, p < q → q < Q ^ Fintype.card κ + 1 →
       (∀ k, ⌊Q * Int.fract (p * a k)⌋ = ⌊Q * Int.fract (q * a k)⌋) →
       ∃ q : ℕ, q ≠ 0 ∧ q ≤ Q ^ Fintype.card κ ∧ ∃ z : κ → ℤ, ∀ k, |q * a k - z k| < 1 / Q :=
     fun p q hpq hq e => ⟨q - p, by omega, by omega, fun k => ⌊q * a k⌋ - ⌊p * a k⌋, fun k => by
       have := Int.abs_sub_lt_one_of_floor_eq_floor (e k).symm
-      rw [← mul_sub, abs_mul, abs_of_pos hQZero2, ← lt_div_iff₀' hQZero2] at this
+      rw [← mul_sub, abs_mul, abs_of_pos hQPos, ← lt_div_iff₀' hQPos] at this
       convert this using 2
       rw [Nat.cast_sub hpq.le, Int.fract, Int.fract]
       push_cast
@@ -236,8 +236,8 @@ theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q 
       Finset.Ico (0 : ℤ) Q)
     (f := fun (q : ℕ) k => ⌊Q * Int.fract (q * a k)⌋) (by simp) fun q _ => by
       simp only [Finset.mem_coe, Fintype.mem_piFinset, Finset.mem_Ico]
-      exact fun k => ⟨Int.floor_nonneg.2 (mul_nonneg hQZero2.le (Int.fract_nonneg _)),
-        Int.floor_lt.2 (by simpa using mul_lt_of_lt_one_right hQZero2 (Int.fract_lt_one _))⟩
+      exact fun k => ⟨Int.floor_nonneg.2 (mul_nonneg hQPos.le (Int.fract_nonneg _)),
+        Int.floor_lt.2 (by simpa using mul_lt_of_lt_one_right hQPos (Int.fract_lt_one _))⟩
   rcases lt_or_gt_of_ne hNonzero with h | h
   · exact key p q h (Finset.mem_range.1 hq) (congrFun e)
   · exact key q p h (Finset.mem_range.1 hp) (congrFun e.symm)

@@ -62,7 +62,7 @@ private theorem integral_and_finrank_of_irreducible_relation2 (F : MvPolynomial 
     rw [bivariate_equiv_apply, map_zero, eq_C_of_natDegree_eq_zero h0, hc, map_zero]
   have hprim : φ.IsPrimitive := hPhiIrreducible.isPrimitive (by rwa [hPhiNatDegree])
   let ψ := φ.map (algebraMap (Algebra.adjoin AlgNumbers {x}) AlgNumbers⟮x⟯)
-  have hIrred5 : Irreducible ψ := (hprim.irreducible_iff_irreducible_map_fraction_map (K := AlgNumbers⟮x⟯)).1 hPhiIrreducible
+  have hPsiIrred : Irreducible ψ := (hprim.irreducible_iff_irreducible_map_fraction_map (K := AlgNumbers⟮x⟯)).1 hPhiIrreducible
   have hPsiNatDegree : ψ.natDegree = (toBivariate4 F).natDegree := by
     rw [natDegree_map_eq_of_injective (IsFractionRing.injective _ AlgNumbers⟮x⟯), hPhiNatDegree]
   have hcomp : ((algebraMap AlgNumbers⟮x⟯ Ω).comp (algebraMap (Algebra.adjoin AlgNumbers {x}) AlgNumbers⟮x⟯)).comp
@@ -71,10 +71,10 @@ private theorem integral_and_finrank_of_irreducible_relation2 (F : MvPolynomial 
   have hAevalZero13 : aeval y ψ = 0 := by
     rw [aeval_def, eval₂_map, eval₂_map, hcomp]
     exact hF'
-  have hint : IsIntegral AlgNumbers⟮x⟯ y := (show IsAlgebraic AlgNumbers⟮x⟯ y from ⟨ψ, hIrred5.ne_zero, hAevalZero13⟩).isIntegral
+  have hint : IsIntegral AlgNumbers⟮x⟯ y := (show IsAlgebraic AlgNumbers⟮x⟯ y from ⟨ψ, hPsiIrred.ne_zero, hAevalZero13⟩).isIntegral
   refine ⟨hint, ?_⟩
-  rw [adjoin.finrank hint, ← minpoly.eq_of_irreducible hIrred5 hAevalZero13,
-    natDegree_mul_C (inv_ne_zero (leadingCoeff_ne_zero.2 hIrred5.ne_zero)), hPsiNatDegree]
+  rw [adjoin.finrank hint, ← minpoly.eq_of_irreducible hPsiIrred hAevalZero13,
+    natDegree_mul_C (inv_ne_zero (leadingCoeff_ne_zero.2 hPsiIrred.ne_zero)), hPsiNatDegree]
 
 theorem exists_analytic_tangent_curve (F : MvPolynomial (Fin 2) AlgNumbers) (x y : Ω) (e : AlgNumbers) (hx : Transcendental AlgNumbers x)
     (hgen : AlgNumbers⟮x, y⟯ = ⊤) (hF : MvPolynomial.aeval ![x, y] F = 0) (hirr : Irreducible F) :

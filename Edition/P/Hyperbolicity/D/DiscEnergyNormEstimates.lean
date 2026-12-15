@@ -49,21 +49,21 @@ theorem proj_deriv_ratio_exp_twist_eq {y x v w r : ℂ → ComplexVec N} {a : �
   have hdy : HasDerivAt y (deriv x z + t • deriv v z + t ^ 2 • deriv w z + t ^ 3 • deriv r z) z :=
     (((hx.hasDerivAt.add (hWitness.hasDerivAt.const_smul t)).add (hw.hasDerivAt.const_smul (t ^ 2))).add
       (hr.hasDerivAt.const_smul (t ^ 3))).congr_of_eventuallyEq hyz
-  have hyEq2 : y z = x z + t • v z + t ^ 2 • w z + t ^ 3 • r z := hy z (ball_subset_closedBall hz)
+  have hyExpand : y z = x z + t • v z + t ^ 2 • w z + t ^ 3 • r z := hy z (ball_subset_closedBall hz)
   have he : HasDerivAt (fun u => exp (-t * a u)) (exp (-t * a z) * (-t * deriv a z)) z :=
     (ha.hasDerivAt.const_mul (-t)).cexp
   have hd := he.smul hdy
-  rw [show (fun u => exp (-t * a u) • y u) = (fun u => exp (-t * a u)) • y from rfl, hd.deriv, hyEq2]
+  rw [show (fun u => exp (-t * a u) • y u) = (fun u => exp (-t * a u)) • y from rfl, hd.deriv, hyExpand]
   set D := deriv x z + t • deriv v z + t ^ 2 • deriv w z + t ^ 3 • deriv r z
   set P := x z + t • v z + t ^ 2 • w z + t ^ 3 • r z
-  have thetaLevel : exp (-t * a z) • D + (exp (-t * a z) * (-t * deriv a z)) • P =
+  have hDerivEq : exp (-t * a z) • D + (exp (-t * a z) * (-t * deriv a z)) • P =
       exp (-t * a z) • (D - (t * deriv a z) • P) := by
     rw [smul_sub, smul_smul, sub_eq_add_neg, ← neg_smul]
     congr 2
     ring
-  rw [thetaLevel, norm_sq_smul6, norm_sq_smul6]
-  have hNonzero : ‖exp (-t * a z)‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 (exp_ne_zero _))
-  rw [mul_div_mul_left _ _ hNonzero]
+  rw [hDerivEq, norm_sq_smul6, norm_sq_smul6]
+  have hNormSqNe : ‖exp (-t * a z)‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 (exp_ne_zero _))
+  rw [mul_div_mul_left _ _ hNormSqNe]
 
 theorem integrable_on_norm_sq_deriv {f : ℂ → ComplexVec N} (hf : AnalyticOnNhd ℂ f (closedBall 0 1)) :
     IntegrableOn (fun z => normSq2 (deriv f z)) (ball 0 1) := by

@@ -57,11 +57,11 @@ private theorem abs_leading_mul_root_le_coeff_sum (v : AbsoluteValue L ℝ) {f :
         omega
       exact mul_le_mul (intCast_le_abs v _) (pow_le_pow_right₀ h1.le hi')
         (pow_nonneg (v.nonneg _) _) (abs_nonneg _)
-    have hPowBound8 : v x ^ f.natDegree = v x * v x ^ (f.natDegree - 1) := by
+    have hPowSplit17 : v x ^ f.natDegree = v x * v x ^ (f.natDegree - 1) := by
       rw [← pow_succ']
       congr 1
       omega
-    rw [hPowBound8, ← mul_assoc] at key
+    rw [hPowSplit17, ← mul_assoc] at key
     have := le_of_mul_le_mul_right key (pow_pos hx1 _)
     linarith [abs_nonneg ((f.leadingCoeff : ℤ) : ℝ)]
 
@@ -84,11 +84,11 @@ private theorem nonarch_leading_mul_root_le_one {v : AbsoluteValue L ℝ} (hWitn
         omega
       exact mul_le_mul (hint _) (pow_le_pow_right₀ h1.le hi') (pow_nonneg (v.nonneg _) _)
         zero_le_one
-    have hPowBound8 : v x ^ f.natDegree = v x * v x ^ (f.natDegree - 1) := by
+    have hPowSplit17 : v x ^ f.natDegree = v x * v x ^ (f.natDegree - 1) := by
       rw [← pow_succ']
       congr 1
       omega
-    rw [hPowBound8, ← mul_assoc] at key
+    rw [hPowSplit17, ← mul_assoc] at key
     exact le_of_mul_le_mul_right key (pow_pos hx1 _)
 
 theorem root_height_le_log_coeff_sum : HeightBoundOfPolynomialRoot := by
@@ -108,7 +108,7 @@ theorem root_height_le_log_coeff_sum : HeightBoundOfPolynomialRoot := by
     ha (by simpa using congrFun h 1)
   have heq : mulHeight₁ x = mulHeight ![(f.leadingCoeff : L) * x, (f.leadingCoeff : L)] := by
     rw [← mulHeight₁_div_eq_mulHeight, mul_div_cancel_left₀ x ha]
-  have hSup4 : (archAbsVal.map fun v ↦
+  have hArchProductLe : (archAbsVal.map fun v ↦
       ⨆ i, v (![(f.leadingCoeff : L) * x, (f.leadingCoeff : L)] i)).prod ≤
       S ^ totalWeight L := by
     refine (Multiset.prod_map_le_prod_map₀ _ (fun _ ↦ S)
@@ -135,7 +135,7 @@ theorem root_height_le_log_coeff_sum : HeightBoundOfPolynomialRoot := by
   have hM : mulHeight₁ x ≤ S ^ finrank ℚ L := by
     rw [heq, Height.mulHeight_eq hNonzero, ← NumberField.totalWeight_eq_finrank]
     calc _ ≤ S ^ totalWeight L * 1 :=
-          mul_le_mul hSup4 hnon (finprod_nonneg fun v ↦ Real.iSup_nonneg fun i ↦ v.val.nonneg _)
+          mul_le_mul hArchProductLe hnon (finprod_nonneg fun v ↦ Real.iSup_nonneg fun i ↦ v.val.nonneg _)
             (by positivity)
       _ = _ := mul_one _
   have hd : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos

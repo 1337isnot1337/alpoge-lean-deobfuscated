@@ -40,52 +40,52 @@ def hasIndependentTangents (d : ℕ) (F : Fin R → MvPolynomial (Fin n) ℤ) (p
   ∃ V : Fin d → Fin n → ℤ, (∀ a, TangentWitness F par (x i₀) x (V a)) ∧ (∀ a, ∀ j ∈ zc, |(V a j : ℝ)| ≤ b j) ∧
     LinearIndependent ℚ fun a (j : zc) => (V a j : ℚ)
 
-def avoidsLowDegreeCurves {d : ℕ} (map_log_jacobian_det : Fin d → Fin n) (D : ℕ) (δ J : ℝ) (T : Finset (Fin n → ℤ)) : Prop :=
+def avoidsLowDegreeCurves {d : ℕ} (coords14 : Fin d → Fin n) (D : ℕ) (δ J : ℝ) (T : Finset (Fin n → ℤ)) : Prop :=
   ∀ G : MvPolynomial (Fin d) ℚ, G ≠ 0 → G.totalDegree ≤ D →
-    ((T.filter fun x => eval (fun a => (x (map_log_jacobian_det a) : ℚ)) G = 0).card : ℝ) ≤ Real.exp (δ * J / 3)
+    ((T.filter fun x => eval (fun a => (x (coords14 a) : ℚ)) G = 0).card : ℝ) ≤ Real.exp (δ * J / 3)
 
 def frameExtractionStatement : Prop := ∀ (n R d : ℕ) (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-  (map_log_jacobian_det : Fin d → Fin n) (C δ γ : ℝ), 0 < δ → 0 < γ → i₀ ∈ par → (∀ a, map_log_jacobian_det a ∈ zc) →
+  (coords14 : Fin d → Fin n) (C δ γ : ℝ), 0 < δ → 0 < γ → i₀ ∈ par → (∀ a, coords14 a ∈ zc) →
     ∃ D : ℕ, ∃ J₀ : ℝ, ∀ J ≥ J₀, ∀ (r : Fin n → ℝ) (T : Finset (Fin n → ℤ)), HasBoundedFibers F par zc i₀ C J r T →
-      Real.exp (δ * J) ≤ T.card → avoidsLowDegreeCurves map_log_jacobian_det D δ J T →
+      Real.exp (δ * J) ≤ T.card → avoidsLowDegreeCurves coords14 D δ J T →
         ∃ x ∈ T, hasIndependentTangents d F par zc i₀ (fun j => Real.exp (γ * J) * r j) x
 
 def avoidsBoundedRelations {σ : Type} (ρ : ℕ → ℝ) (e : ℕ) (J : ℝ) (t : σ → ℚ) : Prop := ∀ P : MvPolynomial σ ℤ, P.totalDegree ≤ e →
   (∀ a, |(P.coeff a : ℝ)| ≤ Real.exp (ρ P.totalDegree * J)) → aeval t P = 0 → P = 0
 
-def Choice : Prop := ∀ (n d k : ℕ) (map_log_jacobian_det : Fin d → Fin n), ∀ δ > (0 : ℝ), ∃ ρ : ℕ → ℝ, (∀ e, 0 < ρ e) ∧ ∀ e : ℕ,
-  ∃ J₀ : ℝ, ∀ J ≥ J₀, ∀ T : Finset (Fin n → ℤ), Real.exp (δ * J) ≤ T.card → avoidsLowDegreeCurves map_log_jacobian_det e δ J T →
-    ∃ x : Fin k → Fin n → ℤ, (∀ l, x l ∈ T) ∧ avoidsBoundedRelations ρ e J fun p : Fin k × Fin d => (x p.1 (map_log_jacobian_det p.2) : ℚ)
+def Choice : Prop := ∀ (n d k : ℕ) (coords14 : Fin d → Fin n), ∀ δ > (0 : ℝ), ∃ ρ : ℕ → ℝ, (∀ e, 0 < ρ e) ∧ ∀ e : ℕ,
+  ∃ J₀ : ℝ, ∀ J ≥ J₀, ∀ T : Finset (Fin n → ℤ), Real.exp (δ * J) ≤ T.card → avoidsLowDegreeCurves coords14 e δ J T →
+    ∃ x : Fin k → Fin n → ℤ, (∀ l, x l ∈ T) ∧ avoidsBoundedRelations ρ e J fun p : Fin k × Fin d => (x p.1 (coords14 p.2) : ℚ)
 
 def isBadSequence {d : ℕ} (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-    (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ) (ρ : ℕ → ℝ) (e : ℕ) (J : ℝ) (r : Fin n → ℝ) {k : ℕ}
+    (coords14 : Fin d → Fin n) (C γ : ℝ) (ρ : ℕ → ℝ) (e : ℕ) (J : ℝ) (r : Fin n → ℝ) {k : ℕ}
     (y : Fin (k + 1) → Fin n → ℤ) : Prop :=
   HasBoundedFibers F par zc i₀ C J r (Set.range y) ∧
     (∀ l : Fin k, ¬ hasIndependentTangents d F par zc i₀ (fun j => Real.exp (γ * J) * r j) (y l.succ)) ∧
-    avoidsBoundedRelations ρ e J fun p : Fin k × Fin d => (y p.1.succ (map_log_jacobian_det p.2) : ℚ)
+    avoidsBoundedRelations ρ e J fun p : Fin k × Fin d => (y p.1.succ (coords14 p.2) : ℚ)
 
 def EventualBadSequenceExclusion : Prop := ∀ (n R d : ℕ) (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-  (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, map_log_jacobian_det a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∀ ρ : ℕ → ℝ,
+  (coords14 : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, coords14 a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∀ ρ : ℕ → ℝ,
     (∀ e, 0 < ρ e) → ∃ e : ℕ, ∀ J ≥ (e : ℝ), ∀ (r : Fin n → ℝ) (y : Fin (k + 1) → Fin n → ℤ),
-      ¬ isBadSequence F par zc i₀ map_log_jacobian_det C γ ρ e J r y
+      ¬ isBadSequence F par zc i₀ coords14 C γ ρ e J r y
 
 structure BadSequenceLimit {d : ℕ} (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-    (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ) (k : ℕ) (ρ : ℕ → ℝ) : Type 1 where
+    (coords14 : Fin d → Fin n) (C γ : ℝ) (k : ℕ) (ρ : ℕ → ℝ) : Type 1 where
   𝒮 : ProductCompatibility
   x : Fin (k + 1) → Fin n → 𝒮.𝔸.L
   y : ℕ → Fin (k + 1) → Fin n → ℤ
   r : ℕ → Fin n → ℝ
   val : ∀ l j, ∀ᶠ i in 𝒮.U, 𝒮.𝔸.val i (x l j) = y i l j
-  badLocus : ∀ e : ℕ, ∀ᶠ i in 𝒮.U, isBadSequence F par zc i₀ map_log_jacobian_det C γ ρ e (𝒮.J i) (r i) (y i)
+  badLocus : ∀ e : ℕ, ∀ᶠ i in 𝒮.U, isBadSequence F par zc i₀ coords14 C γ ρ e (𝒮.J i) (r i) (y i)
 
 def noIndependentClusterSequence : Prop := ∀ (n R d : ℕ) (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-  (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, map_log_jacobian_det a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∀ ρ : ℕ → ℝ,
-    (∀ e, 0 < ρ e) → IsEmpty (BadSequenceLimit F par zc i₀ map_log_jacobian_det C γ k ρ)
+  (coords14 : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, coords14 a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∀ ρ : ℕ → ℝ,
+    (∀ e, 0 < ρ e) → IsEmpty (BadSequenceLimit F par zc i₀ coords14 C γ k ρ)
 
 def clusterSequenceIndependence : Prop := ∀ {n R d : ℕ} (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n))
-  (i₀ : Fin n) (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ) (k : ℕ) (ρ : ℕ → ℝ) (Z : BadSequenceLimit F par zc i₀ map_log_jacobian_det C γ k ρ),
+  (i₀ : Fin n) (coords14 : Fin d → Fin n) (C γ : ℝ) (k : ℕ) (ρ : ℕ → ℝ) (Z : BadSequenceLimit F par zc i₀ coords14 C γ k ρ),
     (∀ e, 0 < ρ e) → ∀ P : MvPolynomial (Fin k × Fin d) Z.𝒮.𝔸.L, (∀ a, Z.𝒮.𝔸.SmallHeight (P.coeff a)) →
-      eval (fun p => Z.x p.1.succ (map_log_jacobian_det p.2)) P = 0 → P = 0
+      eval (fun p => Z.x p.1.succ (coords14 p.2)) P = 0 → P = 0
 
 def TangentFrameLocalBounds {k s : ℕ} (Λ : ℝ) (y : Fin (k + 1) → Fin n → ℤ) (D : Fin s → Fin (k + 1) → Fin n → ℚ) : Prop :=
   (∀ a l j, |(D a l j : ℝ)| ≤ Real.exp Λ * |(y l j : ℝ)| ∧
@@ -96,11 +96,11 @@ def TangentFrameLocalBounds {k s : ℕ} (Λ : ℝ) (y : Fin (k + 1) → Fin n �
       padicValRat q ((y l j - y 0 j : ℤ) : ℚ) * ρ a) ≤ 1)
 
 def AsymptoticDeterminantVanishing : Prop := ∀ (n R d : ℕ) (F : Fin R → MvPolynomial (Fin n) ℤ) (par zc : Finset (Fin n)) (i₀ : Fin n)
-  (map_log_jacobian_det : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, map_log_jacobian_det a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∃ η > (0 : ℝ),
+  (coords14 : Fin d → Fin n) (C γ : ℝ), 0 < γ → i₀ ∈ par → (∀ a, coords14 a ∈ zc) → ∃ k₀ : ℕ, ∀ k ≥ k₀, ∃ η > (0 : ℝ),
     ∃ J₀ : ℝ, ∀ J ≥ J₀, ∀ (r : Fin n → ℝ) (s : ℕ) (y : Fin (k + 1) → Fin n → ℤ)
       (D : Fin s → Fin (k + 1) → Fin n → ℚ), HasBoundedFibers F par zc i₀ C J r (Set.range y) → TangentFrameLocalBounds (η * J) y D →
       (∀ a l, IsTangentVector2 F (y l) (D a l)) →
-      LinearIndependent ℚ (fun (p : Fin k × Fin d) (a : Fin s) => D a p.1.succ (map_log_jacobian_det p.2)) →
+      LinearIndependent ℚ (fun (p : Fin k × Fin d) (a : Fin s) => D a p.1.succ (coords14 p.2)) →
         ∃ l : Fin k, hasIndependentTangents d F par zc i₀ (fun j => Real.exp (γ * J) * r j) (y l.succ)
 
 def pigeonholeBoxRank : Prop := ∀ (N H M : ℕ) (cl : (Fin N → Fin (H + 1)) → Fin M), 0 < M →
@@ -116,13 +116,13 @@ def padicApproxIntegrality : Prop := ∀ (f : ℤ) (v : ℚ), f ≠ 0 → (∀ q
 
 def determinantVanishingReduction : Prop := pigeonholeBoxRank → rankForcesSurjectiveProjection → padicApproxIntegrality → AsymptoticDeterminantVanishing
 def clusterIndependenceReduction : Prop := Assumptions2.PlaceResidueProperties → clusterSequenceIndependence
-def clusterSequenceExclusionReduction : Prop := Assumptions2.PlaceResidueProperties → ScaledEmbeddingsExist → RationalRowTransformBound → V.Torsion2.independentDerivationRows → clusterSequenceIndependence →
+def clusterSequenceExclusionReduction : Prop := Assumptions2.PlaceResidueProperties → ScaledEmbeddingsExist → RationalRowTransformBound → V.Reduction29.independentDerivationRows → clusterSequenceIndependence →
   AsymptoticDeterminantVanishing → noIndependentClusterSequence
 def BadSequenceExclusionReduction : Prop := BoundedUltraproductExists → noIndependentClusterSequence → EventualBadSequenceExclusion
 def framesFromChoiceAndMinimal : Prop := Choice → EventualBadSequenceExclusion → frameExtractionStatement
 
 theorem frame_extraction_holds (values : Assumptions2.PlaceResidueProperties) (hInput42 : BoundedUltraproductExists) (reduction9 : ScaledEmbeddingsExist)
-    (pole : RationalRowTransformBound) (rank : V.Torsion2.independentDerivationRows) (choice : Choice) (box : pigeonholeBoxRank)
+    (pole : RationalRowTransformBound) (rank : V.Reduction29.independentDerivationRows) (choice : Choice) (box : pigeonholeBoxRank)
     (component : rankForcesSurjectiveProjection) (integral : padicApproxIntegrality) (hComponentAux5 : determinantVanishingReduction) (hFormula9 : clusterIndependenceReduction)
     (sequence : clusterSequenceExclusionReduction) (relation : BadSequenceExclusionReduction) (frames : framesFromChoiceAndMinimal) : frameExtractionStatement :=
   frames choice (relation hInput42 (sequence values reduction9 pole rank (hFormula9 values) (hComponentAux5 box component integral)))

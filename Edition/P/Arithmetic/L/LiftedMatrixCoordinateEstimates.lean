@@ -37,7 +37,7 @@ end SystemHeightBound
 
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.NormalizedSystemHeightBound SystemHeightBound in
 theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
-  intro euler G G' hG quot slot_optional_label_card_le of_le_const_level S lead n d hl hn hρ F _ _ hd x v hyp hnx
+  intro euler G G' hG quot hQuotSpec hQuotAux S lead n d hl hn hρ F _ _ hd x v hyp hnx
   classical
   have hCardLeN : card (S.GridBoundary lead ⊕ S.ν) ≤ n :=
     (Fintype.card_le_of_injective _ include_boundary_variables_injective).trans hn
@@ -47,7 +47,7 @@ theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
     rw [h]
     have := Nat.mul_le_mul hn (Nat.mul_le_mul_right 3 hn)
     nlinarith
-  have hSliceIff : ∀ i, Bounded2 (4 * (n + 1) ^ 2 + d) (normalizedRelations2 lead i) := fun i => by
+  have hLeadBounded : ∀ i, Bounded2 (4 * (n + 1) ^ 2 + d) (normalizedRelations2 lead i) := fun i => by
     have h0 := bounded_of_small_of_card_le (hρ i) hn
     have h1 := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 ((n + 1) ^ 2) 1 (S.ρ i) 0 le_rfl).2.2.2.2.2 _ (normalizedVariable lead) h0
       (bounded_dehomogenized_variable lead)
@@ -63,16 +63,16 @@ theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
       have hm := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 1 1 _ _ le_rfl).2.2.2.1 hc (bounded_dehomogenized_variable lead k.2.1)
       have ha := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 1 (1 + 1) _ _ le_rfl).2.2.1 (bounded_dehomogenized_variable lead k.1) hm
       exact ⟨bounded_mono116 ha (by omega), bounded_mono116 (bounded_dehomogenized_variable lead k.2.1) (by omega)⟩
-  have hdeg : finrank ℚ F ≤ 4 * (n + 1) ^ 2 + d := by omega
-  obtain ⟨a, b, ha, hb, hab⟩ := slot_optional_label_card_le S lead hl F x v hyp hnx
+  have hFinrankLe : finrank ℚ F ≤ 4 * (n + 1) ^ 2 + d := by omega
+  obtain ⟨a, b, ha, hb, hab⟩ := hQuotSpec S lead hl F x v hyp hnx
   rcases quot (4 * (n + 1) ^ 2 + d) (S.GridBoundary lead) S.ν (ShiftedRatioIndex S) (normalizedRelations2 lead) (shiftedRatioNumerator lead x)
-      (shiftedRatioDenominator2 lead x) hsize hSliceIff hentry F hdeg (x ∘ includeBoundaryVariables lead) (fun s m => v s.1 (includeBoundaryVariables lead m))
+      (shiftedRatioDenominator2 lead x) hsize hLeadBounded hentry F hFinrankLe (x ∘ includeBoundaryVariables lead) (fun s m => v s.1 (includeBoundaryVariables lead m))
       (shiftedRatio x) (shiftedRatioDerivative x v) (tangent_normalized_relations2 hyp hnx) (shifted_ratio_denominator_spec hnx) (shifted_ratio_derivative_identity hyp hnx) with hex | hfr
   · left
     have hσ : card S.σ ≤ G (4 * (n + 1) ^ 2 + d) :=
       (Fintype.card_le_of_injective _ Sum.inl_injective).trans
         (hn.trans ((by nlinarith : n ≤ 4 * (n + 1) ^ 2 + d).trans (le_growth17 hG.1 _)))
-    obtain ⟨H, hH, hs, hx⟩ := of_le_const_level S lead _ hl hσ F x hnx hex
+    obtain ⟨H, hH, hs, hx⟩ := hQuotAux S lead _ hl hσ F x hnx hex
     exact ⟨H, hH, ⟨hs.1, hs.2.1.trans (double_growth_quadratic_le_lift hG n d), fun α => (hs.2.2 α).trans (double_growth_quadratic_le_lift hG n d)⟩,
       hx⟩
   · right
@@ -90,12 +90,12 @@ theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
         _ ≤ n * ∑ b, blockLogHeight S.β x b := mul_le_mul_of_nonneg_right (by exact_mod_cast hCardLeN) hT
     have hmono := mul_le_mul_of_nonneg_left hsum
       (by positivity : (0 : ℝ) ≤ 1 / (((4 * (n + 1) ^ 2 + d : ℕ) : ℝ) + 1))
-    have hRatioBound := scaled_reciprocal_le_of_quadratic (g := 4 * (n + 1) ^ 2 + d) (Nat.le_add_right _ _) hT
+    have hApply := scaled_reciprocal_le_of_quadratic (g := 4 * (n + 1) ^ 2 + d) (Nat.le_add_right _ _) hT
     have hc : ((G (4 * (n + 1) ^ 2 + d) : ℕ) : ℝ) + (G (card (S.σ ⊕ S.ν)) : ℝ) * finrank ℚ F ≤ G' (n + d) := by
       rw [hd]
       exact_mod_cast growth_four_mul_succ_sq_add_mul_le_lift hG hn d
     simp only [ArithmeticCore.V.MatrixHeightBoundExists.rhs]
-    push_cast at hf hmono hRatioBound ⊢
+    push_cast at hf hmono hApply ⊢
     linarith
 
 end ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists

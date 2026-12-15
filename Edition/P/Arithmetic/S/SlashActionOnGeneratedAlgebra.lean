@@ -8,7 +8,7 @@ public import P.Arithmetic.W.WeightedModularAlgebraGaloisCriteria
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open UpperHalfPlane Matrix CongruenceSubgroup
 open scoped MatrixGroups ModularForm
@@ -68,13 +68,13 @@ end AdjoinSlashStable
 
 open AdjoinSlashStable in
 theorem adjoin_stable_under_slash : AdjoinSlashStable := by
-  intro N ι _ k g _ hSpan F hF γ
+  intro N ι _ k g _ hgSpec F hF γ
   set A := weightedModularAlgebra k (fun i => g i)
   have hgen : ∀ j, weightedSlashAction γ (weightedGenerators k (fun i => g i) j) ∈ A ∧
       (γ ∈ Gamma N → weightedSlashAction γ (weightedGenerators k (fun i => g i) j) = weightedGenerators k (fun i => g i) j) := by
     rintro (i | j)
     · simp only [weightedGenerators, Sum.elim_inl, slashLift_weightLift]
-      exact ⟨weightLift_mem_adjoin_of_span k _ i (hSpan i γ), fun hγ => by rw [modularForm_slash_of_mem_Gamma _ hγ]⟩
+      exact ⟨weightLift_mem_adjoin_of_span k _ i (hgSpec i γ), fun hγ => by rw [modularForm_slash_of_mem_Gamma _ hγ]⟩
     · fin_cases j
       · have h : weightedGenerators k (fun i => g i) (.inr 0) = weightLift2 4 ModularForm.E₄ := rfl
         simp only [Fin.zero_eta, h]
@@ -91,4 +91,4 @@ theorem adjoin_stable_under_slash : AdjoinSlashStable := by
       Algebra.adjoin_le (by rintro _ ⟨j, rfl⟩; exact (hgen j).2 hγ)
     exact hle hF
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

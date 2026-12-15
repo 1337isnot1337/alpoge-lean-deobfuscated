@@ -40,17 +40,17 @@ theorem row_expansion_by_minor_ratios [Field L] (M : Matrix ι (Fin n) L) (τ : 
 end MaximalMinorRowExpansion
 
 theorem maximal_minor_row_expansion : MaximalMinorRowExpansion := by
-  intro L ι _ _ _ w n M ⟨τ₀, hTauHalf⟩
+  intro L ι _ _ _ w n M ⟨τ₀, hTau0⟩
   have : Nonempty (Fin n → ι) := ⟨τ₀⟩
   obtain ⟨τ, hτ⟩ := Finite.exists_max fun τ : Fin n → ι => w (M.submatrix τ id).det
-  have hDetAux4 : (M.submatrix τ id).det ≠ 0 := by
+  have hMinorNe : (M.submatrix τ id).det ≠ 0 := by
     intro h
     have h₀ := hτ τ₀
     rw [h, map_zero] at h₀
-    exact hTauHalf (w.eq_zero.mp (le_antisymm h₀ (w.nonneg _)))
-  refine ⟨τ, hDetAux4, hτ, fun l => ⟨fun r => (M.submatrix (Function.update τ r l) id).det /
-    (M.submatrix τ id).det, fun r => ?_, MaximalMinorRowExpansion.row_expansion_by_minor_ratios M τ hDetAux4 l⟩⟩
+    exact hTau0 (w.eq_zero.mp (le_antisymm h₀ (w.nonneg _)))
+  refine ⟨τ, hMinorNe, hτ, fun l => ⟨fun r => (M.submatrix (Function.update τ r l) id).det /
+    (M.submatrix τ id).det, fun r => ?_, MaximalMinorRowExpansion.row_expansion_by_minor_ratios M τ hMinorNe l⟩⟩
   rw [map_div₀]
-  exact (div_le_one (w.pos hDetAux4)).mpr (hτ _)
+  exact (div_le_one (w.pos hMinorNe)).mpr (hτ _)
 
 end ArithmeticCore.FixedDegree2

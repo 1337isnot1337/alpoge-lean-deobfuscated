@@ -79,7 +79,7 @@ theorem order_one_of_neg_even_shift (c z : ℂ) (h : ∃ n : ℕ, z + c = -(2 * 
     rw [hzEqNegTwoNSubC]
     ring
 
-theorem order_zero2 (c z : ℂ) (h : ¬ ∃ n : ℕ, z + c = -(2 * (n : ℂ))) :
+theorem analytic_order_inv_gamma_real_shift_eq_zero (c z : ℂ) (h : ¬ ∃ n : ℕ, z + c = -(2 * (n : ℂ))) :
     analyticOrderAt (fun s : ℂ => (Gammaℝ (s + c))⁻¹) z = 0 := by
   exact analyticOrderAt_eq_zero.2 (Or.inr (inv_ne_zero fun h0 => h (Gammaℝ_eq_zero_iff.mp h0)))
 
@@ -124,14 +124,14 @@ theorem order_of_completed_function_ne_zero (F Ξ : ℂ → ℂ) (e a b : ℕ) (
     rw [e0]
     split_ifs with h
     · exact ReciprocalGamma.order_one_of_neg_even_shift 0 z (by simpa only [add_zero] using h)
-    · exact ReciprocalGamma.order_zero2 0 z (by simpa only [add_zero] using h)
+    · exact ReciprocalGamma.analytic_order_inv_gamma_real_shift_eq_zero 0 z (by simpa only [add_zero] using h)
   have hB : analyticOrderAt (fun s : ℂ => (Gammaℝ (s + 1))⁻¹) z =
       if ∃ n : ℕ, z = -(2 * n + 1 : ℂ) then 1 else 0 := by
     have hiff : (∃ n : ℕ, z + 1 = -(2 * (n : ℂ))) ↔ ∃ n : ℕ, z = -(2 * n + 1 : ℂ) :=
       exists_congr fun n => ⟨fun h => by linear_combination h, fun h => by linear_combination h⟩
     split_ifs with h
     · exact ReciprocalGamma.order_one_of_neg_even_shift 1 z (hiff.2 h)
-    · exact ReciprocalGamma.order_zero2 1 z (fun h' => h (hiff.1 h'))
+    · exact ReciprocalGamma.analytic_order_inv_gamma_real_shift_eq_zero 1 z (fun h' => h (hiff.1 h'))
   have hI : analyticOrderAt (fun s : ℂ => s) z = if z = 0 then 1 else 0 := by
     split_ifs with h
     · subst h

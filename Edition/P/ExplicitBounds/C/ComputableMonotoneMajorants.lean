@@ -8,13 +8,13 @@ import P.ExplicitBounds.A.AlgebraicHomomorphismsOfGeometricPoints
 
 section
 open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
-namespace ArithBounds.EffectiveBounds.UniformCoordinateBounds
+namespace ArithBounds.EffectiveBounds.Computable3
 
 open NumberField Matrix Complex
 
 def IsComputableGrowthBound (Φ : ℕ → ℕ) : Prop := Computable Φ ∧ Monotone Φ ∧ ∀ n, n < Φ n
 
-end ArithBounds.EffectiveBounds.UniformCoordinateBounds
+end ArithBounds.EffectiveBounds.Computable3
 
 end
 
@@ -35,7 +35,7 @@ end ArithBounds.EffectiveBounds.ComputableOperations
 
 section
 open ArithBounds.Embedding6
-namespace ArithBounds.EffectiveBounds.UniformCoordinateBounds
+namespace ArithBounds.EffectiveBounds.Computable3
 
 open NumberField Matrix Complex
 
@@ -66,11 +66,11 @@ theorem IsComputableMonotone.pow (h : IsComputableMonotone f) (k : IsComputableM
     (Nat.pow_le_pow_left (Nat.succ_le_succ (h.2 e)) _).trans (Nat.pow_le_pow_right (Nat.succ_pos _)
       (k.2 e))⟩
 
-end ArithBounds.EffectiveBounds.UniformCoordinateBounds
+end ArithBounds.EffectiveBounds.Computable3
 
 end
 
-namespace ArithBounds.EffectiveBounds.UniformCoordinateBounds
+namespace ArithBounds.EffectiveBounds.Computable3
 
 open NumberField Matrix Complex
 
@@ -89,4 +89,4 @@ theorem exists_computable_growth_majorant {Φ : ℕ → ℕ} (h : Computable Φ)
     · exact Nat.le_succ _
     · rw [s]; omega
 
-end ArithBounds.EffectiveBounds.UniformCoordinateBounds
+end ArithBounds.EffectiveBounds.Computable3

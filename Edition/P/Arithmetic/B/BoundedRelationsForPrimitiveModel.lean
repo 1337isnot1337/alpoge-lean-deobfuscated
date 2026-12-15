@@ -106,72 +106,72 @@ private theorem pow_le_iterate_max_succ4 (hx : x ≤ G^[i] b) (hy : y ≤ G^[j] 
 end GrowthBounds7
 
 theorem bounded_relations_of_model : BoundedRelationsOfModel := by
-  intro G G' hL hHoms hExtension3 E g ι _ w hw
+  intro G G' hL hHoms hSecondHyp E g ι _ w hw
   classical
-  obtain ⟨hExtend3, hPeriodAux, -⟩ := hHoms
+  obtain ⟨hHomsBound, hHomsSpec, -⟩ := hHoms
   have hG := hL.1
-  obtain ⟨M⟩ := hExtension3 E g ι w hw
-  have FieldInequalityAt : G g ≤ G^[1] g := le_rfl
-  have BigradedExtensionSystem : card ι ≤ G^[1] g := hw.2.1.trans (hG.lowerTail g).le
+  obtain ⟨M⟩ := hSecondHyp E g ι w hw
+  have hGLeIter : G g ≤ G^[1] g := le_rfl
+  have hCardLe : card ι ≤ G^[1] g := hw.2.1.trans (hG.lowerTail g).le
   have A1 : 1 ≤ G^[1] g := by have := hG.add_two_le_growth g; simp only [Function.iterate_one]; omega
   have A2 : 2 ≤ G^[1] g := by have := hG.add_two_le_growth g; simp only [Function.iterate_one]; omega
-  have hInd2 : ∀ {x : ℕ}, x ≤ G^[99] g → x ≤ G' g := fun hx => hx.trans (hL.2 g)
+  have hIterLe : ∀ {x : ℕ}, x ≤ G^[99] g → x ≤ G' g := fun hx => hx.trans (hL.2 g)
   have hS : relationMatrixSizeBound (G g) (card ι) ≤ G^[30] g := by
-    have tt := add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG A2 FieldInequalityAt) A1
-    exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG FieldInequalityAt (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG
-      (mul_le_iterate_max_succ4 hG BigradedExtensionSystem FieldInequalityAt) FieldInequalityAt) FieldInequalityAt) A1)) (add_le_iterate_max_succ4 hG (pow_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG FieldInequalityAt A1) BigradedExtensionSystem)
-      (add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG BigradedExtensionSystem FieldInequalityAt) FieldInequalityAt) A1))) (add_le_iterate_max_succ4 hG FieldInequalityAt (add_le_iterate_max_succ4 hG
-      (mul_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG BigradedExtensionSystem FieldInequalityAt) tt) (mul_le_iterate_max_succ4 hG BigradedExtensionSystem (mul_le_iterate_max_succ4 hG FieldInequalityAt (add_le_iterate_max_succ4 hG tt tt))))))
+    have tt := add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG A2 hGLeIter) A1
+    exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hGLeIter (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG
+      (mul_le_iterate_max_succ4 hG hCardLe hGLeIter) hGLeIter) hGLeIter) A1)) (add_le_iterate_max_succ4 hG (pow_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hGLeIter A1) hCardLe)
+      (add_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG hCardLe hGLeIter) hGLeIter) A1))) (add_le_iterate_max_succ4 hG hGLeIter (add_le_iterate_max_succ4 hG
+      (mul_le_iterate_max_succ4 hG (mul_le_iterate_max_succ4 hG hCardLe hGLeIter) tt) (mul_le_iterate_max_succ4 hG hCardLe (mul_le_iterate_max_succ4 hG hGLeIter (add_le_iterate_max_succ4 hG tt tt))))))
       (by norm_num)
   set g1 := relationMatrixSizeBound (G g) (card ι)
   have hB1 : G g1 ≤ G^[31] g := hG.growth_le_step hS
-  have hTwoLe : G (G g1) ≤ G^[32] g := hG.growth_le_step hB1
-  obtain ⟨m, B, hBs, hAB, hJacobian⟩ := hExtend3 g1 (Fin M.dim) _ _ M.relationMatrix M.small_relation_matrix
-  have hT := hPeriodAux (G g1) _ _ _ B hBs
-  have hKer := rational_kernel_to_integral M.relationMatrix B (G (G g1))! (fun x hx => hJacobian ℚ trivial
+  have hGGLe : G (G g1) ≤ G^[32] g := hG.growth_le_step hB1
+  obtain ⟨m, B, hBs, hAB, hJacobian⟩ := hHomsBound g1 (Fin M.dim) _ _ M.relationMatrix M.small_relation_matrix
+  have hT := hHomsSpec (G g1) _ _ _ B hBs
+  have hFactBound := rational_kernel_to_integral M.relationMatrix B (G (G g1))! (fun x hx => hJacobian ℚ trivial
     (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)).isUnit x hx) hT
   have hcol : ∀ j, M.relationMatrix *ᵥ (fun r => B r j) = 0 := fun j => funext fun i => by
     have := congrFun (congrFun hAB i) j
     rw [Matrix.mul_apply] at this
     exact this
-  let coneGenerators : ι ⊕ Fin m → MvPolynomial ι ℤ := Sum.elim M.scaledEquation fun j => M.scaledMonomialSum fun β => B (.inl β) j
+  let genFamily : ι ⊕ Fin m → MvPolynomial ι ℤ := Sum.elim M.scaledEquation fun j => M.scaledMonomialSum fun β => B (.inl β) j
   have hm : m ≤ G g1 := by have := hBs.1; simp only [Fintype.card_fin] at this; omega
-  have hCount : card (ι ⊕ Fin m) ≤ G' g := by
+  have hCardSumLe : card (ι ⊕ Fin m) ≤ G' g := by
     rw [Fintype.card_sum, Fintype.card_fin]
-    exact hInd2 (hG.up (add_le_iterate_max_succ4 hG BigradedExtensionSystem (hB1.trans' hm)) (by norm_num))
-  obtain ⟨f, hfNeZero2, hf1⟩ := exists_padded_enum coneGenerators hCount
-  have hInvGen : ∀ a, coneGenerators a ∈ Ideal.span (Set.range f) := fun a => by
+    exact hIterLe (hG.up (add_le_iterate_max_succ4 hG hCardLe (hB1.trans' hm)) (by norm_num))
+  obtain ⟨f, hFSpec, hf1⟩ := exists_padded_enum genFamily hCardSumLe
+  have hConeMem : ∀ a, genFamily a ∈ Ideal.span (Set.range f) := fun a => by
     obtain ⟨k, hk⟩ := hf1 a
     exact Ideal.subset_span ⟨k, hk⟩
   refine ⟨f, fun k => ?_, fun F hF => ?_⟩
-  · rcases hfNeZero2 k with h | ⟨a, h⟩
+  · rcases hFSpec k with h | ⟨a, h⟩
     · rw [h]
       exact ⟨zero_mem _, bounded_zero5⟩
     · rw [h]
       rcases a with l | j
-      · refine ⟨M.scaled_equation_mem_ker l, bounded_of_le5 (hInd2 ?_) (M.bounded_scaled_equation l)⟩
-        exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG FieldInequalityAt (mul_le_iterate_max_succ4 hG FieldInequalityAt FieldInequalityAt))
-          (mul_le_iterate_max_succ4 hG FieldInequalityAt (add_le_iterate_max_succ4 hG FieldInequalityAt A1))) (add_le_iterate_max_succ4 hG FieldInequalityAt A1)) (by norm_num)
+      · refine ⟨M.scaled_equation_mem_ker l, bounded_of_le5 (hIterLe ?_) (M.bounded_scaled_equation l)⟩
+        exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hGLeIter (mul_le_iterate_max_succ4 hG hGLeIter hGLeIter))
+          (mul_le_iterate_max_succ4 hG hGLeIter (add_le_iterate_max_succ4 hG hGLeIter A1))) (add_le_iterate_max_succ4 hG hGLeIter A1)) (by norm_num)
       · change M.scaledMonomialSum (fun β => B (.inl β) j) ∈ differenceChartEquations w ∧
           Bounded2 (G' g) (M.scaledMonomialSum fun β => B (.inl β) j)
-        refine ⟨M.expansion_mem_ker_of_mul_vec_zero (fun r => B r j) (hcol j), bounded_of_le5 (hInd2 ?_)
+        refine ⟨M.expansion_mem_ker_of_mul_vec_zero (fun r => B r j) (hcol j), bounded_of_le5 (hIterLe ?_)
           (M.bounded_expansion (b := G g1) _ fun β => hBs.2 _ _)⟩
-        exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hB1 (mul_le_iterate_max_succ4 hG hB1 FieldInequalityAt))
-          (mul_le_iterate_max_succ4 hG BigradedExtensionSystem (mul_le_iterate_max_succ4 hG FieldInequalityAt (add_le_iterate_max_succ4 hG FieldInequalityAt A1)))) (pow_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG FieldInequalityAt A1) BigradedExtensionSystem))
+        exact hG.up (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hB1 (mul_le_iterate_max_succ4 hG hB1 hGLeIter))
+          (mul_le_iterate_max_succ4 hG hCardLe (mul_le_iterate_max_succ4 hG hGLeIter (add_le_iterate_max_succ4 hG hGLeIter A1)))) (pow_le_iterate_max_succ4 hG (add_le_iterate_max_succ4 hG hGLeIter A1) hCardLe))
           (by norm_num)
   ·
     obtain ⟨k, a, hk⟩ := M.exists_scaled_expansion_mod_equations F
-    have hIndexJ : Ideal.span (Set.range M.scaledEquation) ≤ Ideal.span (Set.range f) :=
-      Ideal.span_le.mpr (by rintro _ ⟨l, rfl⟩; exact hInvGen (.inl l))
+    have hSpanLe : Ideal.span (Set.range M.scaledEquation) ≤ Ideal.span (Set.range f) :=
+      Ideal.span_le.mpr (by rintro _ ⟨l, rfl⟩; exact hConeMem (.inl l))
     have hJ' : Ideal.span (Set.range M.scaledEquation) ≤ differenceChartEquations w :=
       Ideal.span_le.mpr (by rintro _ ⟨l, rfl⟩; exact M.scaled_equation_mem_ker l)
     have ha : M.scaledMonomialSum a ∈ differenceChartEquations w := by
       have := Ideal.sub_mem _ (Ideal.mul_mem_left _ ((M.lead : MvPolynomial ι ℤ) ^ k) hF) (hJ' hk)
       rwa [sub_sub_cancel] at this
     obtain ⟨s, hs⟩ := M.exists_mul_vec_zero_of_expansion_mem a ha
-    obtain ⟨e, z, hz⟩ := hKer _ hs
+    obtain ⟨e, z, hz⟩ := hFactBound _ hs
     set N := (G (G g1))!
-    have hExp : (N ^ e) • M.scaledMonomialSum a ∈ Ideal.span (Set.range f) := by
+    have hScaledMem : (N ^ e) • M.scaledMonomialSum a ∈ Ideal.span (Set.range f) := by
       have h1 : M.scaledMonomialSum (fun β => ∑ j, B (.inl β) j * z j) = (N ^ e) • M.scaledMonomialSum a := by
         rw [← M.frame_coords_nsmul]
         congr 1
@@ -180,24 +180,24 @@ theorem bounded_relations_of_model : BoundedRelationsOfModel := by
         simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, Sum.elim_inl] at this
         exact this
       rw [← h1, M.expansion_sum_mul]
-      exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (hInvGen (.inr j))
+      exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (hConeMem (.inr j))
     have hF' : (N ^ e) • ((M.lead : MvPolynomial ι ℤ) ^ k * F) ∈ Ideal.span (Set.range f) := by
       have : (N ^ e) • ((M.lead : MvPolynomial ι ℤ) ^ k * F) =
           (N ^ e) • M.scaledMonomialSum a + (N ^ e) • ((M.lead : MvPolynomial ι ℤ) ^ k * F - M.scaledMonomialSum a) := by
         rw [← smul_add, add_sub_cancel]
       rw [this]
-      refine add_mem hExp ?_
+      refine add_mem hScaledMem ?_
       rw [nsmul_eq_mul]
-      exact Ideal.mul_mem_left _ _ (hIndexJ hk)
-    obtain ⟨r1, hr1⟩ := Nat.factorial_dvd_factorial (hInd2 (hG.up hTwoLe (by norm_num)))
-    have hlead : M.lead ≤ G' g := hInd2 (hG.up (M.size.2.1.trans FieldInequalityAt) (by norm_num))
-    obtain ⟨r2, hR5⟩ := Nat.dvd_factorial M.lead_pos hlead
+      exact Ideal.mul_mem_left _ _ (hSpanLe hk)
+    obtain ⟨r1, hr1⟩ := Nat.factorial_dvd_factorial (hIterLe (hG.up hGGLe (by norm_num)))
+    have hlead : M.lead ≤ G' g := hIterLe (hG.up (M.size.2.1.trans hGLeIter) (by norm_num))
+    obtain ⟨r2, hR2Eq⟩ := Nat.dvd_factorial M.lead_pos hlead
     refine ⟨e + k, ?_⟩
     have key : (G' g)! ^ (e + k) • F =
         ((r1 ^ e * r2 ^ k : ℕ) : MvPolynomial ι ℤ) * ((N ^ e) • ((M.lead : MvPolynomial ι ℤ) ^ k * F)) := by
-      have hKPow : (G' g)! ^ e = (N * r1) ^ e := by rw [← hr1]
-      have E2 : (G' g)! ^ k = (M.lead * r2) ^ k := by rw [← hR5]
-      rw [pow_add, hKPow, E2, nsmul_eq_mul, nsmul_eq_mul]
+      have hFactPowEq : (G' g)! ^ e = (N * r1) ^ e := by rw [← hr1]
+      have E2 : (G' g)! ^ k = (M.lead * r2) ^ k := by rw [← hR2Eq]
+      rw [pow_add, hFactPowEq, E2, nsmul_eq_mul, nsmul_eq_mul]
       push_cast
       ring
     rw [key]

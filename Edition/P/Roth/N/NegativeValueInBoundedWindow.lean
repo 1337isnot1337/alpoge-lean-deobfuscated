@@ -126,14 +126,14 @@ private theorem liouville_norm_sub_one_lower {K : Type} [Field K] [NumberField K
     linarith
   rw [map_sub, map_one] at hL
   have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
-  have hEvalEq6 : formHeight2 ![w - 1] = scalarHeight (w - 1) := rfl
+  have hHeightEq : formHeight2 ![w - 1] = scalarHeight (w - 1) := rfl
   calc 1 / ((3 : ℝ) ^ (Module.finrank ℚ K * (A + 1)))
       ≤ 1 / Real.exp ((Module.finrank ℚ K * (A + 1) : ℕ) : ℝ) :=
         one_div_le_one_div_of_le (Real.exp_pos _) (exp_nat_le_three_pow _)
     _ = Real.exp (-((Module.finrank ℚ K * (A + 1) : ℕ) : ℝ)) := by rw [Real.exp_neg, one_div]
     _ ≤ Real.exp (-((Module.finrank ℚ K : ℝ) * formHeight2 ![w - 1])) := by
         apply Real.exp_le_exp.2
-        rw [hEvalEq6]
+        rw [hHeightEq]
         push_cast
         nlinarith
     _ ≤ ‖σ w - 1‖ := hL
@@ -195,7 +195,7 @@ private theorem torusSum_conj_extension {K : Type} [Field K] (σ : K →+* ℂ) 
   simp [h1, s.2]
 
 private theorem window_index_upper_bound {N₀ L Lt q ρ ε W a r : ℕ} (hdm : 2 * L * a + r = N₀)
-    (hHalfBound : 2 * L * (q + 1) ≤ 2 * L * (a + 1 + W)) (hCubeLe : L * (W + 1) ≤ Lt * (W + 1))
+    (hScaledLe19 : 2 * L * (q + 1) ≤ 2 * L * (a + 1 + W)) (hMulLe81 : L * (W + 1) ≤ Lt * (W + 1))
     (hLtLower : 1 ≤ Lt) (hρ : ρ + 1 ≤ L) (hε : ε ≤ 1) :
     2 * (L * q + ρ) + ε < N₀ + 2 * Lt * (W + 2) := by
   nlinarith
@@ -206,70 +206,69 @@ private theorem window_index_lower_bound {N₀ L q ρ ε a r : ℕ} (hdm : 2 * L
 
 theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K →+* ℂ)
     (τ : K →+* K) (hτ : ∀ x, σ (τ x) = starRingEnd ℂ (σ x)) (n h : ℕ) (α e : Fin n → K) (R : ℝ)
-    (hα0 : ∀ s, α s ≠ 0) (hAlpha6 : ∀ s, scalarHeight (α s) ≤ h) (hEstimate45 : ∀ s, scalarHeight (e s) ≤ h)
+    (hα0 : ∀ s, α s ≠ 0) (hAlphaHeightLe : ∀ s, scalarHeight (α s) ≤ h) (hEHeightLe : ∀ s, scalarHeight (e s) ≤ h)
     (hneg : ∃ m₁, (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R m₁).re < 0) (N₀ : ℕ) :
     ∃ m, N₀ ≤ m ∧ m < N₀ + negativeWindowLength n (Module.finrank ℚ K) h ∧
       (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R m).re ≤
         -(R ^ m) / negativeDepthDenominator n (Module.finrank ℚ K) h := by
-  have hTorsionCard : TorsionOrderBoundSpec := exists_bounded_torsion_exponent
-  have hHeightEstimates : MultiplicativeRelationBasisSpec :=
+  have hAuxFact : TorsionOrderBoundSpec := exists_bounded_torsion_exponent
+  have hRelBasis : MultiplicativeRelationBasisSpec :=
     small_torsion_relations_generate small_height_root_of_unity twice_degree_height_eq_abs_log_sum scalar_height_basic_facts
-  have hCoreAux2 : BoundedTorusParametrization := exists_torus_multiplicative_param
-  have hKW2 : QuantitativeTorusApproximation := quantitative_torus_approximation
-  have hMin : TorusLaurentNegativityGapSpec := torus_exponential_sum_assembly exists_torus_minimizer_critical_eq
-      exists_bounded_laurent_mul_matrix
+  have hAuxSpec : BoundedTorusParametrization := exists_torus_multiplicative_param
+  have hAux2 : QuantitativeTorusApproximation := quantitative_torus_approximation
+  have hMin : TorusLaurentNegativityGapSpec := torus_exponential_sum_assembly exists_torus_minimizer_critical_eq exists_bounded_laurent_mul_matrix
     leading_coeff_vanishes_of_unbounded_roots charPoly_height_bound_holds root_norm_lower_bound_of_height scalar_height_basic_facts
-  have hHC : BasicScalarHeightBounds := scalar_height_basic_facts
+  have hFact : BasicScalarHeightBounds := scalar_height_basic_facts
   classical
-  obtain ⟨L, hLBound, hLBound3, hTorsion7⟩ := hTorsionCard K
+  obtain ⟨L, hLLower, hLLeLt2, hLSpec⟩ := hAuxFact K
   set Lt := torsionBound2 (Module.finrank ℚ K) with hLtDef
-  set hRel11 := 2 * h * Lt with hRelDef
+  set heightScale := 2 * h * Lt with hRelDef
   set Hc := 2 * h + 2 * h * Lt + 2 with hHcDef
-  set D₀ := factorialPowBound n (boxSizeBound n (Module.finrank ℚ K) hRel11) with hDZeroDef
+  set D₀ := factorialPowBound n (boxSizeBound n (Module.finrank ℚ K) heightScale) with hDZeroDef
   set δ := nonvanishingDepth (Module.finrank ℚ K) n (2 * n) D₀ Hc with hDeltaDef
   set k := 4 * n * 3 ^ (Module.finrank ℚ K * Hc) * δ + 1 with hkDef2
-  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * hRel11 + 1)) with hKappa4
-  have hSigmaAlpha : ∀ s, σ (α s) ≠ 0 := fun s => (map_ne_zero σ).2 (hα0 s)
-  have hTauAlpha : ∀ s, τ (α s) ≠ 0 := fun s => (map_ne_zero τ).2 (hα0 s)
-  have hRatioBound7 : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hHC K).2.2.2.2.1 τ
-  have hhNonneg2 : ∀ x : K, 0 ≤ scalarHeight x := (hHC K).2.2.1
-  have hPairNondeg : (L : ℝ) ≤ Lt := by exact_mod_cast hLBound3
-  have hNotMaxIdeal : (0 : ℝ) ≤ h := Nat.cast_nonneg _
+  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * heightScale + 1)) with hKappaDef2
+  have hSigmaNe : ∀ s, σ (α s) ≠ 0 := fun s => (map_ne_zero σ).2 (hα0 s)
+  have hTauNe : ∀ s, τ (α s) ≠ 0 := fun s => (map_ne_zero τ).2 (hα0 s)
+  have hHeightTau : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hFact K).2.2.2.2.1 τ
+  have hHeightNonneg : ∀ x : K, 0 ≤ scalarHeight x := (hFact K).2.2.1
+  have hLLeLt : (L : ℝ) ≤ Lt := by exact_mod_cast hLLeLt2
+  have hhNonneg : (0 : ℝ) ≤ h := Nat.cast_nonneg _
   obtain ⟨μ, hμ⟩ : ∃ μ : Fin n → K, μ = fun s => α s * (τ (α s))⁻¹ := ⟨_, rfl⟩
   obtain ⟨ν, hν⟩ : ∃ ν : Fin n → K, ν = fun s => μ s ^ L := ⟨_, rfl⟩
   have hμs : ∀ s, μ s = α s * (τ (α s))⁻¹ := fun s => by rw [hμ]
   have hνs : ∀ s, ν s = μ s ^ L := fun s => by rw [hν]
   have hμ0 : ∀ s, μ s ≠ 0 := fun s => by
-    rw [hμs]; exact mul_ne_zero (hα0 s) (inv_ne_zero (hTauAlpha s))
-  have hSignBound : ∀ s, ν s ≠ 0 := fun s => by rw [hνs]; exact pow_ne_zero _ (hμ0 s)
+    rw [hμs]; exact mul_ne_zero (hα0 s) (inv_ne_zero (hTauNe s))
+  have hNuNe : ∀ s, ν s ≠ 0 := fun s => by rw [hνs]; exact pow_ne_zero _ (hμ0 s)
   have hSigmaMu : ∀ s, σ (μ s) = σ (α s) / starRingEnd ℂ (σ (α s)) := fun s => by
     rw [hμs, map_mul, map_inv₀, hτ, div_eq_mul_inv]
   have hNormMu : ∀ s, ‖σ (μ s)‖ = 1 := fun s => by
-    rw [hSigmaMu, norm_div, Complex.norm_conj, div_self (norm_ne_zero_iff.2 (hSigmaAlpha s))]
+    rw [hSigmaMu, norm_div, Complex.norm_conj, div_self (norm_ne_zero_iff.2 (hSigmaNe s))]
   have hsq : ∀ s, ‖σ (α s)‖ = R → σ (α s) ^ 2 = (R : ℂ) ^ 2 * σ (μ s) := fun s hs => by
-    have hc : starRingEnd ℂ (σ (α s)) ≠ 0 := (map_ne_zero _).2 (hSigmaAlpha s)
+    have hc : starRingEnd ℂ (σ (α s)) ≠ 0 := (map_ne_zero _).2 (hSigmaNe s)
     have hm : σ (α s) * starRingEnd ℂ (σ (α s)) = (R : ℂ) ^ 2 := by
       rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hs]; push_cast; ring
     rw [hSigmaMu, ← hm]
     field_simp
-  have hMuDivPos : ∀ s, scalarHeight (μ s) ≤ 2 * h := fun s => by
+  have hHeightMu : ∀ s, scalarHeight (μ s) ≤ 2 * h := fun s => by
     have h1 := logHeight_mul_le3 (α s) (τ (α s))⁻¹
-    rw [logHeight_inv, hRatioBound7] at h1
-    have := hAlpha6 s
+    rw [logHeight_inv, hHeightTau] at h1
+    have := hAlphaHeightLe s
     rw [hμs]; linarith
-  have hNuBound6 : ∀ s, scalarHeight (ν s) ≤ (hRel11 : ℝ) := fun s => by
+  have hNuHeight : ∀ s, scalarHeight (ν s) ≤ (heightScale : ℝ) := fun s => by
     rw [hνs, logHeight_pow3, hRelDef]
-    have h1 := hMuDivPos s
+    have h1 := hHeightMu s
     push_cast
     nlinarith [mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg L : (0 : ℝ) ≤ L),
-      mul_le_mul_of_nonneg_right hPairNondeg (by positivity : (0 : ℝ) ≤ 2 * h)]
-  obtain ⟨r, b, hbBound, hbRoot, hSpanAux8⟩ := hHeightEstimates K n ν hRel11 hSignBound hNuBound6
-  have hSigmaNu : IsOnUnitTorus (fun j => σ (ν j)) := fun j => by
+      mul_le_mul_of_nonneg_right hLLeLt (by positivity : (0 : ℝ) ≤ 2 * h)]
+  obtain ⟨r, b, hbBound, hbRoot, hSpan⟩ := hRelBasis K n ν heightScale hNuNe hNuHeight
+  have hTorus : IsOnUnitTorus (fun j => σ (ν j)) := fun j => by
     change ‖σ (ν j)‖ = 1
     rw [hνs, map_pow, norm_pow, hNormMu, one_pow]
   have hmono : ∀ c : Fin n → ℤ, monomialEval (fun j => σ (ν j)) c = σ (∏ j, ν j ^ c j) :=
     fun c => by simp [monomialEval, map_prod, map_zpow₀]
-  have hPower3 : ∀ c : Fin n → ℤ, ∏ j, ν j ^ c j = (∏ j, μ j ^ c j) ^ L := fun c => by
+  have hProdPow : ∀ c : Fin n → ℤ, ∏ j, ν j ^ c j = (∏ j, μ j ^ c j) ^ L := fun c => by
     rw [← Finset.prod_pow]
     exact Finset.prod_congr rfl fun j _ => by rw [hνs, pow_zpow_comm]
   have hiff : ∀ c : Fin n → ℤ, monomialEval (fun j => σ (ν j)) c = 1 ↔
@@ -278,32 +277,32 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     constructor
     · intro h1
       rw [hmono, ← map_one σ] at h1
-      exact hSpanAux8 c ⟨1, one_pos, by rw [σ.injective h1, one_pow]⟩
+      exact hSpan c ⟨1, one_pos, by rw [σ.injective h1, one_pow]⟩
     · rintro ⟨q, hq, hmem⟩
-      obtain ⟨M, hM, hRoot5⟩ := torsion_of_zpow_torsion (∏ j, ν j ^ c j) q hq
-        (by rw [← prod_zpow_smul_eq_zpow]; exact torsion_of_mem_span_torsion ν hSignBound b hbRoot _ hmem)
-      have hVanish2 := hTorsion7 (∏ j, μ j ^ c j)
-        ⟨L * M, Nat.mul_pos hLBound hM, by rw [pow_mul, ← hPower3, hRoot5]⟩
-      rw [hmono, hPower3, hVanish2, map_one]
-  obtain ⟨hyPolar, B, y, hsn, hy, hBasisData, hRelations4, hExpand3⟩ :=
-    hCoreAux2 n (fun j => σ (ν j)) hSigmaNu r (boxSizeBound n (Module.finrank ℚ K) hRel11) b hbBound hiff
+      obtain ⟨M, hM, hMSpec⟩ := torsion_of_zpow_torsion (∏ j, ν j ^ c j) q hq
+        (by rw [← prod_zpow_smul_eq_zpow]; exact torsion_of_mem_span_torsion ν hNuNe b hbRoot _ hmem)
+      have hTorsion := hLSpec (∏ j, μ j ^ c j)
+        ⟨L * M, Nat.mul_pos hLLower hM, by rw [pow_mul, ← hProdPow, hMSpec]⟩
+      rw [hmono, hProdPow, hTorsion, map_one]
+  obtain ⟨reducedDim, B, y, hsn, hy, hBasisData, hRelations, hExpand⟩ :=
+    hAuxSpec n (fun j => σ (ν j)) hTorus r (boxSizeBound n (Module.finrank ℚ K) heightScale) b hbBound hiff
   obtain ⟨E, hE⟩ : ∃ E : Fin n → Fin n → ℤ,
-      E = fun j (i : Fin n) => if hi : (i : ℕ) < hyPolar then B j ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
-  have hEvalAux14 : ∀ (x : Fin n → ℂ) j, monomialEval x (E j) =
-      monomialEval (fun i : Fin hyPolar => x (Fin.castLE hsn i)) (B j) := fun x j => by
+      E = fun j (i : Fin n) => if hi : (i : ℕ) < reducedDim then B j ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
+  have hEvalCast : ∀ (x : Fin n → ℂ) j, monomialEval x (E j) =
+      monomialEval (fun i : Fin reducedDim => x (Fin.castLE hsn i)) (B j) := fun x j => by
     rw [hE]; exact torusMonomial_zero_extend hsn x (B j)
   obtain ⟨y', hy'⟩ : ∃ y' : Fin n → ℂ,
-      y' = fun (i : Fin n) => if hi : (i : ℕ) < hyPolar then y ⟨i, hi⟩ else 1 := ⟨_, rfl⟩
-  have hyPrimeSpec : (fun i : Fin hyPolar => y' (Fin.castLE hsn i)) = y := funext fun i => by
+      y' = fun (i : Fin n) => if hi : (i : ℕ) < reducedDim then y ⟨i, hi⟩ else 1 := ⟨_, rfl⟩
+  have hRestrict : (fun i : Fin reducedDim => y' (Fin.castLE hsn i)) = y := funext fun i => by
     simp [hy', i.2]
-  have hyPrimeUnit : IsOnUnitTorus y' := fun i => by
+  have hYTorus : IsOnUnitTorus y' := fun i => by
     rw [hy']
-    by_cases hi : (i : ℕ) < hyPolar
+    by_cases hi : (i : ℕ) < reducedDim
     · simp only [hi, dite_true]; exact hy _
     · simp [hi]
-  have hSigmaNuEq : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
-    rw [hEvalAux14, hyPrimeSpec]; exact hRelations4 j
-  have hEBound17 : ∀ j i, |E j i| ≤ (D₀ : ℤ) := fun j i => by
+  have hSigmaNu2 : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
+    rw [hEvalCast, hRestrict]; exact hRelations j
+  have hExpBound2 : ∀ j i, |E j i| ≤ (D₀ : ℤ) := fun j i => by
     rw [hE]; dsimp only
     split_ifs
     · exact hBasisData _ _
@@ -312,10 +311,10 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
   obtain ⟨ε, t₁, hε, rfl⟩ : ∃ ε t, ε < 2 ∧ m₁ = 2 * t + ε :=
     ⟨m₁ % 2, m₁ / 2, Nat.mod_lt _ two_pos, (Nat.div_add_mod m₁ 2).symm⟩
   obtain ⟨ρ, q₁, hρ, rfl⟩ : ∃ ρ q, ρ < L ∧ t₁ = L * q + ρ :=
-    ⟨t₁ % L, t₁ / L, Nat.mod_lt _ hLBound, (Nat.div_add_mod t₁ L).symm⟩
+    ⟨t₁ % L, t₁ / L, Nat.mod_lt _ hLLower, (Nat.div_add_mod t₁ L).symm⟩
   obtain ⟨c, hc⟩ : ∃ c : Fin n → K,
       c = fun s => if ‖σ (α s)‖ = R then e s * α s ^ ε * μ s ^ ρ else 0 := ⟨_, rfl⟩
-  have hHAux4 : ∀ q, modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R (2 * (L * q + ρ) + ε) =
+  have hSumEq : ∀ q, modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R (2 * (L * q + ρ) + ε) =
       ((R : ℂ) ^ 2) ^ (L * q + ρ) * ∑ s, σ (c s) * σ (ν s) ^ q := by
     intro q
     rw [modulusLayerSum, Finset.sum_filter, Finset.mul_sum]
@@ -327,118 +326,118 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
         pow_mul (σ (μ s))]
       ring
     · simp [hs]
-  have hBezout2 : ∀ q, (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R (2 * (L * q + ρ) + ε)).re =
+  have hReEq : ∀ q, (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R (2 * (L * q + ρ) + ε)).re =
       (R ^ 2) ^ (L * q + ρ) * (∑ s, σ (c s) * σ (ν s) ^ q).re := fun q => by
-    rw [hHAux4]
+    rw [hSumEq]
     have h1 : ((R : ℂ) ^ 2) ^ (L * q + ρ) = (((R ^ 2) ^ (L * q + ρ) : ℝ) : ℂ) := by push_cast; ring
     rw [h1, Complex.re_ofReal_mul]
-  have hOneLeH : (∑ s, σ (c s) * σ (ν s) ^ q₁).re < 0 := by
+  have hReNeg : (∑ s, σ (c s) * σ (ν s) ^ q₁).re < 0 := by
     have h1 := hm₁
-    rw [hBezout2] at h1
+    rw [hReEq] at h1
     by_contra hcon
     push Not at hcon
     exact absurd h1 (not_lt.2 (mul_nonneg (pow_nonneg (sq_nonneg R) _) hcon))
   have hR : R ≠ 0 := by
     rintro rfl
     have h1 := hm₁
-    rw [modulusLayerSum, Finset.filter_false_of_mem (fun s _ => norm_ne_zero_iff.2 (hSigmaAlpha s)),
+    rw [modulusLayerSum, Finset.filter_false_of_mem (fun s _ => norm_ne_zero_iff.2 (hSigmaNe s)),
       Finset.sum_empty] at h1
     simp at h1
-  have hSqBound : 0 < R ^ 2 := lt_of_le_of_ne (sq_nonneg R) (Ne.symm (pow_ne_zero 2 hR))
+  have hRSqPos : 0 < R ^ 2 := lt_of_le_of_ne (sq_nonneg R) (Ne.symm (pow_ne_zero 2 hR))
   have hch : ∀ s, scalarHeight (c s) ≤ (Hc : ℝ) := fun s => by
-    have hRhoLe8 : (ρ : ℝ) ≤ L := by exact_mod_cast hρ.le
-    have hLeOne : (ε : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.1 hε
+    have hRhoLeL : (ρ : ℝ) ≤ L := by exact_mod_cast hρ.le
+    have hEpsLe : (ε : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.1 hε
     rw [hc, hHcDef]; dsimp only
     split_ifs
     · have h1 := logHeight_mul_le3 (e s * α s ^ ε) (μ s ^ ρ)
       have h2 := logHeight_mul_le3 (e s) (α s ^ ε)
       rw [logHeight_pow3] at h1 h2
-      have h3 := hMuDivPos s
-      have h4 := hEstimate45 s
-      have h5 := hAlpha6 s
-      have h6 := hhNonneg2 (α s)
+      have h3 := hHeightMu s
+      have h4 := hEHeightLe s
+      have h5 := hAlphaHeightLe s
+      have hIdentity16 := hHeightNonneg (α s)
       push_cast
       nlinarith [mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg ρ : (0 : ℝ) ≤ ρ),
-        mul_le_mul_of_nonneg_right hLeOne h6,
-        mul_le_mul_of_nonneg_right (hRhoLe8.trans hPairNondeg) (by positivity : (0 : ℝ) ≤ 2 * h)]
+        mul_le_mul_of_nonneg_right hEpsLe hIdentity16,
+        mul_le_mul_of_nonneg_right (hRhoLeL.trans hLLeLt) (by positivity : (0 : ℝ) ≤ 2 * h)]
     · rw [logHeight_zero2]; positivity
-  have hNormC : ∀ s, ‖σ (c s)‖ ≤ (3 : ℝ) ^ (Module.finrank ℚ K * Hc) := fun s => by
-    refine ((hHC K).2.2.2.2.2 σ (c s)).trans ?_
+  have hCoeffNorm2 : ∀ s, ‖σ (c s)‖ ≤ (3 : ℝ) ^ (Module.finrank ℚ K * Hc) := fun s => by
+    refine ((hFact K).2.2.2.2.2 σ (c s)).trans ?_
     refine (Real.exp_le_exp.2 ?_).trans (exp_nat_le_three_pow (Module.finrank ℚ K * Hc))
-    have hdNonneg : (0 : ℝ) ≤ Module.finrank ℚ K := Nat.cast_nonneg _
+    have hDegNonneg : (0 : ℝ) ≤ Module.finrank ℚ K := Nat.cast_nonneg _
     push_cast
-    exact mul_le_mul_of_nonneg_left (hch s) hdNonneg
+    exact mul_le_mul_of_nonneg_left (hch s) hDegNonneg
   obtain ⟨cc, hcc⟩ : ∃ cc : Fin (2 * n) → K, cc = fun (i : Fin (2 * n)) =>
       if hi : (i : ℕ) < n then c ⟨i, hi⟩ else τ (c ⟨i - n, by have := i.isLt; omega⟩) :=
     ⟨_, rfl⟩
-  obtain ⟨hIdem4, hee⟩ : ∃ hIdem4 : Fin (2 * n) → Fin n → ℤ, hIdem4 = fun (i : Fin (2 * n)) =>
+  obtain ⟨expVecs, hee⟩ : ∃ expVecs : Fin (2 * n) → Fin n → ℤ, expVecs = fun (i : Fin (2 * n)) =>
       if hi : (i : ℕ) < n then E ⟨i, hi⟩ else -E ⟨i - n, by have := i.isLt; omega⟩ :=
     ⟨_, rfl⟩
-  have hNondeg : ∀ x : Fin n → ℂ, IsOnUnitTorus x → laurentPolyEval (fun i => σ (cc i)) hIdem4 x =
+  have hEvalTorus : ∀ x : Fin n → ℂ, IsOnUnitTorus x → laurentPolyEval (fun i => σ (cc i)) expVecs x =
       ((2 * ∑ s, (σ (c s) * monomialEval x (E s)).re : ℝ) : ℂ) := fun x hx => by
     have h1 := torusSum_conj_extension σ τ c E x
     simp_rw [hτ] at h1
     rw [hcc, hee]
     exact h1.trans (sum_add_conj_eq_two_re _ E hx)
-  have hEntryBound13 : ∀ i j, |hIdem4 i j| ≤ (D₀ : ℤ) := by
+  have hExpBound : ∀ i j, |expVecs i j| ≤ (D₀ : ℤ) := by
     intro i j
     rw [hee]; dsimp only
     split_ifs
-    · exact hEBound17 _ _
-    · rw [Pi.neg_apply, abs_neg]; exact hEBound17 _ _
-  have hHeightCC : ∀ i, scalarHeight (cc i) ≤ (Hc : ℝ) := by
+    · exact hExpBound2 _ _
+    · rw [Pi.neg_apply, abs_neg]; exact hExpBound2 _ _
+  have hHeightCc : ∀ i, scalarHeight (cc i) ≤ (Hc : ℝ) := by
     intro i
     rw [hcc]; dsimp only
     split_ifs
     · exact hch _
-    · rw [hRatioBound7]; exact hch _
-  have hyEq3 : ∀ q : ℕ, ∑ s, (σ (c s) * monomialEval (fun i => y' i ^ q) (E s)).re =
+    · rw [hHeightTau]; exact hch _
+  have hReSum : ∀ q : ℕ, ∑ s, (σ (c s) * monomialEval (fun i => y' i ^ q) (E s)).re =
       (∑ s, σ (c s) * σ (ν s) ^ q).re := fun q => by
     rw [Complex.re_sum]
-    exact Finset.sum_congr rfl fun s _ => by rw [torusMonomial_pow_coords, ← hSigmaNuEq]
-  rcases hMin K σ n (2 * n) D₀ Hc cc hIdem4 hEntryBound13 hHeightCC
-      (fun x hx => by rw [hNondeg x hx, Complex.ofReal_im]) with hpos | ⟨xs, hxs, hXsSpec⟩
+    exact Finset.sum_congr rfl fun s _ => by rw [torusMonomial_pow_coords, ← hSigmaNu2]
+  rcases hMin K σ n (2 * n) D₀ Hc cc expVecs hExpBound hHeightCc
+      (fun x hx => by rw [hEvalTorus x hx, Complex.ofReal_im]) with hpos | ⟨xs, hxs, hXsSpec⟩
   · exfalso
-    have h1 := hpos _ (onTorus_pow hyPrimeUnit q₁)
-    rw [hNondeg _ (onTorus_pow hyPrimeUnit q₁), Complex.ofReal_re, hyEq3] at h1
+    have h1 := hpos _ (onTorus_pow hYTorus q₁)
+    rw [hEvalTorus _ (onTorus_pow hYTorus q₁), Complex.ofReal_re, hReSum] at h1
     linarith
   have hxs' : 2 * (∑ s, σ (c s) * monomialEval xs (E s)).re ≤ -1 / (δ : ℝ) := by
     have h1 := hXsSpec
-    rw [hNondeg xs hxs, Complex.ofReal_re, ← Complex.re_sum] at h1
+    rw [hEvalTorus xs hxs, Complex.ofReal_re, ← Complex.re_sum] at h1
     exact h1
   have hz : IsOnUnitTorus (fun j => monomialEval xs (E j)) := fun j => norm_torusMonomial_eq_one hxs _
-  have hRelation21 : ∀ c' : Fin n → ℤ, monomialEval (fun j => σ (ν j)) c' = 1 →
+  have hRelImp : ∀ c' : Fin n → ℤ, monomialEval (fun j => σ (ν j)) c' = 1 →
       monomialEval (fun j => monomialEval xs (E j)) c' = 1 := by
     intro c' hc'
-    have hres : IsOnUnitTorus (fun i : Fin hyPolar => xs (Fin.castLE hsn i)) := fun i => hxs _
-    have h1 := hExpand3 _ hres c' hc'
-    simpa only [hEvalAux14] using h1
-  have hGap : ∀ c' : Fin n → ℤ, (∀ j, |c' j| ≤ gridScale2 n k) →
+    have hres : IsOnUnitTorus (fun i : Fin reducedDim => xs (Fin.castLE hsn i)) := fun i => hxs _
+    have h1 := hExpand _ hres c' hc'
+    simpa only [hEvalCast] using h1
+  have hBoundedImp : ∀ c' : Fin n → ℤ, (∀ j, |c' j| ≤ gridScale2 n k) →
       monomialEval (fun j => σ (ν j)) c' ≠ 1 →
       1 / (κ : ℝ) ≤ ‖monomialEval (fun j => σ (ν j)) c' - 1‖ := by
-    intro c' hCoeffNorm hNonzero
+    intro c' hcBound hNonzero
     rw [hmono] at hNonzero ⊢
     have hw1 : ∏ j, ν j ^ c' j ≠ 1 := fun h1 => hNonzero (by rw [h1, map_one])
-    have hHtBound : scalarHeight (∏ j, ν j ^ c' j) ≤ ((n * gridScale2 n k * hRel11 : ℕ) : ℝ) := by
-      refine ((hHC K).2.1 (Fin n) Finset.univ (fun j => ν j ^ c' j)).trans ?_
+    have hProdHeight : scalarHeight (∏ j, ν j ^ c' j) ≤ ((n * gridScale2 n k * heightScale : ℕ) : ℝ) := by
+      refine ((hFact K).2.1 (Fin n) Finset.univ (fun j => ν j ^ c' j)).trans ?_
       calc ∑ j, scalarHeight (ν j ^ c' j)
-          ≤ ∑ _j : Fin n, ((gridScale2 n k : ℝ) * (hRel11 : ℝ)) := by
+          ≤ ∑ _j : Fin n, ((gridScale2 n k : ℝ) * (heightScale : ℝ)) := by
             refine Finset.sum_le_sum fun j _ => ?_
             rw [logHeight_zpow]
-            have h1 : |((c' j : ℤ) : ℝ)| ≤ gridScale2 n k := by exact_mod_cast hCoeffNorm j
-            exact mul_le_mul h1 (hNuBound6 j) (hhNonneg2 _) (Nat.cast_nonneg _)
-        _ = ((n * gridScale2 n k * hRel11 : ℕ) : ℝ) := by
+            have h1 : |((c' j : ℤ) : ℝ)| ≤ gridScale2 n k := by exact_mod_cast hcBound j
+            exact mul_le_mul h1 (hNuHeight j) (hHeightNonneg _) (Nat.cast_nonneg _)
+        _ = ((n * gridScale2 n k * heightScale : ℕ) : ℝ) := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
             push_cast; ring
-    have h2 := liouville_norm_sub_one_lower σ _ hw1 _ hHtBound
-    rw [hKappa4]
+    have h2 := liouville_norm_sub_one_lower σ _ hw1 _ hProdHeight
+    rw [hKappaDef2]
     push_cast
     exact h2
-  have hkReal : 0 < k := by rw [hkDef2]; exact Nat.succ_pos _
-  have hKappaPos : 0 < κ := by rw [hKappa4]; positivity
-  obtain ⟨q, hqLower, hTwoLe7, hqz⟩ := hKW2 n (fun j => σ (ν j)) (fun j => monomialEval xs (E j))
-    hSigmaNu hz hRelation21 k κ hkReal hKappaPos hGap (N₀ / (2 * L) + 1)
-  have hApprox2 : ‖(∑ s, σ (c s) * σ (ν s) ^ q) - ∑ s, σ (c s) * monomialEval xs (E s)‖ ≤
+  have hkPos : 0 < k := by rw [hkDef2]; exact Nat.succ_pos _
+  have hKappaPos : 0 < κ := by rw [hKappaDef2]; positivity
+  obtain ⟨q, hqLower, hqUpper, hqz⟩ := hAux2 n (fun j => σ (ν j)) (fun j => monomialEval xs (E j))
+    hTorus hz hRelImp k κ hkPos hKappaPos hBoundedImp (N₀ / (2 * L) + 1)
+  have hApproxNorm : ‖(∑ s, σ (c s) * σ (ν s) ^ q) - ∑ s, σ (c s) * monomialEval xs (E s)‖ ≤
       n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
     rw [← Finset.sum_sub_distrib]
     refine (norm_sum_le _ _).trans ?_
@@ -446,17 +445,17 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
         ≤ ∑ _s : Fin n, (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
           refine Finset.sum_le_sum fun s _ => ?_
           rw [← mul_sub, norm_mul]
-          exact mul_le_mul (hNormC s) (hqz s).le (norm_nonneg _) (by positivity)
+          exact mul_le_mul (hCoeffNorm2 s) (hqz s).le (norm_nonneg _) (by positivity)
       _ = n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
-  have hTailBound := (Complex.re_le_norm _).trans hApprox2
-  rw [Complex.sub_re] at hTailBound
-  have hDeltaNonneg : (0 : ℝ) < δ := by
+  have hReLe := (Complex.re_le_norm _).trans hApproxNorm
+  rw [Complex.sub_re] at hReLe
+  have hDeltaPos : (0 : ℝ) < δ := by
     rw [hDeltaDef]; unfold nonvanishingDepth; positivity
-  have hAux : 2 * (n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k)) ≤ 1 / (2 * δ) := by
-    have hCast : (k : ℝ) = 4 * n * 3 ^ (Module.finrank ℚ K * Hc) * δ + 1 := by
+  have hScaleLe : 2 * (n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k)) ≤ 1 / (2 * δ) := by
+    have hkEq : (k : ℝ) = 4 * n * 3 ^ (Module.finrank ℚ K * Hc) * δ + 1 := by
       rw [hkDef2]; push_cast; ring
-    rw [hCast]
+    rw [hkEq]
     have hA : (0 : ℝ) ≤ 4 * n * 3 ^ (Module.finrank ℚ K * Hc) := by positivity
     have hpos : (0 : ℝ) < 4 * n * 3 ^ (Module.finrank ℚ K * Hc) * δ + 1 := by positivity
     have h1 : 2 * (n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) *
@@ -466,14 +465,14 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
       ring
     rw [h1, div_le_div_iff₀ hpos (by positivity)]
     nlinarith
-  have hHAux3 : (∑ s, σ (c s) * σ (ν s) ^ q).re ≤ -((1 / (δ : ℝ)) / 4) := by
+  have hReUpper : (∑ s, σ (c s) * σ (ν s) ^ q).re ≤ -((1 / (δ : ℝ)) / 4) := by
     have h1 : 2 * (∑ s, σ (c s) * σ (ν s) ^ q).re ≤
         2 * (∑ s, σ (c s) * monomialEval xs (E s)).re +
           2 * (n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k)) := by linarith
     have h3 := hxs'
     have h5 : -1 / (δ : ℝ) = -(1 / δ) := by ring
     rw [h5] at h3
-    have h6 : (1 : ℝ) / (2 * δ) = (1 / δ) / 2 := by ring
+    have hIdentity16 : (1 : ℝ) / (2 * δ) = (1 / δ) / 2 := by ring
     linarith
   obtain ⟨s₀, hs₀⟩ : ∃ s, ‖σ (α s)‖ = R := by
     by_contra hcon
@@ -481,52 +480,52 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     have h1 := hm₁
     rw [modulusLayerSum, Finset.filter_false_of_mem (fun s _ => hcon s), Finset.sum_empty] at h1
     simp at h1
-  have hRAux3 : R ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
+  have hRLe : R ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
     rw [← hs₀]
-    refine ((hHC K).2.2.2.2.2 σ (α s₀)).trans ?_
+    refine ((hFact K).2.2.2.2.2 σ (α s₀)).trans ?_
     refine (Real.exp_le_exp.2 ?_).trans (exp_nat_le_three_pow (Module.finrank ℚ K * h))
     push_cast
-    exact mul_le_mul_of_nonneg_left (hAlpha6 s₀) (Nat.cast_nonneg _)
+    exact mul_le_mul_of_nonneg_left (hAlphaHeightLe s₀) (Nat.cast_nonneg _)
   have hOneLePow13 : (1 : ℝ) ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := one_le_pow₀ (by norm_num)
-  have hRpowBound : R ^ ε ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
+  have hRPowLe : R ^ ε ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
     interval_cases ε
     · simpa using hOneLePow13
-    · simpa using hRAux3
-  have hMAux6 : negativeDepthDenominator n (Module.finrank ℚ K) h =
+    · simpa using hRLe
+  have hConstEq : negativeDepthDenominator n (Module.finrank ℚ K) h =
       4 * δ * 3 ^ (Module.finrank ℚ K * h) := by
     rw [hDeltaDef, hDZeroDef, hHcDef, hRelDef, hLtDef]
     simp only [negativeDepthDenominator]
-  have hMReal : (negativeDepthDenominator n (Module.finrank ℚ K) h : ℝ) =
+  have hConstCast : (negativeDepthDenominator n (Module.finrank ℚ K) h : ℝ) =
       4 * δ * (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
-    rw [hMAux6]; push_cast; ring
+    rw [hConstEq]; push_cast; ring
   have hW : negativeWindowLength n (Module.finrank ℚ K) h = 2 * Lt * (pigeonholeBound n k κ + 2) := by
-    rw [hKappa4, hkDef2, hDeltaDef, hDZeroDef, hHcDef, hRelDef, hLtDef]
+    rw [hKappaDef2, hkDef2, hDeltaDef, hDZeroDef, hHcDef, hRelDef, hLtDef]
     simp only [negativeWindowLength]
   have hP : 0 < 2 * L := by omega
   have hdm := Nat.div_add_mod N₀ (2 * L)
-  have hCongr3 := Nat.mod_lt N₀ hP
+  have hModLt := Nat.mod_lt N₀ hP
   have hm1 := Nat.mul_le_mul_left (2 * L) hqLower
-  have hQBound13 : q + 1 ≤ N₀ / (2 * L) + 1 + pigeonholeBound n k κ := hTwoLe7
-  have hHalfBound := Nat.mul_le_mul_left (2 * L) hQBound13
-  have hCubeLe := Nat.mul_le_mul_right (pigeonholeBound n k κ + 1) hLBound3
-  have hLtLower : 1 ≤ Lt := le_trans hLBound hLBound3
+  have hqSucc : q + 1 ≤ N₀ / (2 * L) + 1 + pigeonholeBound n k κ := hqUpper
+  have hScaledLe19 := Nat.mul_le_mul_left (2 * L) hqSucc
+  have hMulLe81 := Nat.mul_le_mul_right (pigeonholeBound n k κ + 1) hLLeLt2
+  have hLtLower : 1 ≤ Lt := le_trans hLLower hLLeLt2
   refine ⟨2 * (L * q + ρ) + ε, ?_, ?_, ?_⟩
-  · exact window_index_lower_bound hdm hCongr3 hm1
+  · exact window_index_lower_bound hdm hModLt hm1
   · rw [hW]
-    exact window_index_upper_bound hdm hHalfBound hCubeLe hLtLower hρ (Nat.lt_succ_iff.1 hε)
-  · have hPrimeBound : 0 < (R ^ 2) ^ (L * q + ρ) := pow_pos hSqBound _
-    have hb := mul_le_mul_of_nonneg_left hRpowBound
-      (mul_nonneg hPrimeBound.le (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaNonneg).le)
-    rw [hBezout2]
+    exact window_index_upper_bound hdm hScaledLe19 hMulLe81 hLtLower hρ (Nat.lt_succ_iff.1 hε)
+  · have hPowPos : 0 < (R ^ 2) ^ (L * q + ρ) := pow_pos hRSqPos _
+    have hb := mul_le_mul_of_nonneg_left hRPowLe
+      (mul_nonneg hPowPos.le (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaPos).le)
+    rw [hReEq]
     calc (R ^ 2) ^ (L * q + ρ) * (∑ s, σ (c s) * σ (ν s) ^ q).re
         ≤ (R ^ 2) ^ (L * q + ρ) * -((1 / (δ : ℝ)) / 4) :=
-          mul_le_mul_of_nonneg_left hHAux3 hPrimeBound.le
+          mul_le_mul_of_nonneg_left hReUpper hPowPos.le
       _ = -((R ^ 2) ^ (L * q + ρ) / (4 * δ)) := by ring
       _ ≤ -((R ^ 2) ^ (L * q + ρ) * R ^ ε / (4 * δ * 3 ^ (Module.finrank ℚ K * h))) := by
-          rw [neg_le_neg_iff, div_le_div_iff₀ (mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaNonneg)
-            (pow_pos (by norm_num : (0 : ℝ) < 3) _)) (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaNonneg)]
+          rw [neg_le_neg_iff, div_le_div_iff₀ (mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaPos)
+            (pow_pos (by norm_num : (0 : ℝ) < 3) _)) (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaPos)]
           nlinarith
       _ = -(R ^ (2 * (L * q + ρ) + ε)) / negativeDepthDenominator n (Module.finrank ℚ K) h := by
-          rw [hMReal, pow_add, pow_mul]; ring
+          rw [hConstCast, pow_add, pow_mul]; ring
 
 end ArithmeticCore.Roth2.Positivity2

@@ -100,14 +100,14 @@ private lemma period_conductor_lower_bounds (hR : RealPeriodLowerBound) (hP : La
   have key := neg_twelfth_power_bound hMaxPos4 hC (weighted_radical_pos W) (hS W hΔ hW).1
   have hpos : 0 ≤ C ^ (-(1 / 12 : ℝ)) * (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ)) := by positivity
   constructor
-  · have hDiscNe4 : (W.map (Int.castRingHom ℝ)).Δ ≠ 0 := by
+  · have hDiscNe : (W.map (Int.castRingHom ℝ)).Δ ≠ 0 := by
       rw [map_Δ, eq_intCast]
       exact_mod_cast hΔ
-    have h := hR _ hDiscNe4
+    have h := hR _ hDiscNe
     rw [max_c4_c6_map_real] at h
     nlinarith
-  · intro L hL ω hω hOmega2
-    have h := hP _ L hL ω hω hOmega2
+  · intro L hL ω hω hCond
+    have h := hP _ L hL ω hω hCond
     rw [invariantSize_complex_of_int] at h
     nlinarith
 

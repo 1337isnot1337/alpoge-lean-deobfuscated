@@ -74,14 +74,14 @@ theorem reduce_pow2 (f : L) (n : ℕ) : R.residueMap8 (f ^ n) = R.residueMap8 f 
   · cases n with
     | zero => simp
     | succ n =>
-      have hfNeZero2 : f ≠ 0 := fun h => hf (h ▸ zero_mem _)
+      have hfNeZero : f ≠ 0 := fun h => hf (h ▸ zero_mem _)
       have hinv : f⁻¹ ∈ R.W := (R.W.mem_or_inv_mem f).resolve_left hf
-      have hPowBound8 : f ^ (n + 1) ∉ R.W := fun h => hf (by
+      have hPowNotMemW : f ^ (n + 1) ∉ R.W := fun h => hf (by
         have : f ^ (n + 1) * f⁻¹ ^ n = f := by
-          rw [inv_pow, pow_succ, mul_comm (f ^ n) f, mul_assoc, mul_inv_cancel₀ (pow_ne_zero n hfNeZero2),
+          rw [inv_pow, pow_succ, mul_comm (f ^ n) f, mul_assoc, mul_inv_cancel₀ (pow_ne_zero n hfNeZero),
             mul_one]
         exact this ▸ mul_mem h (pow_mem hinv n))
-      rw [reduce_of_not_mem hPowBound8, reduce_of_not_mem hf, zero_pow n.succ_ne_zero]
+      rw [reduce_of_not_mem hPowNotMemW, reduce_of_not_mem hf, zero_pow n.succ_ne_zero]
 
 theorem reduce_sum2 {ι : Type} {s : Finset ι} {f : ι → L} (hf : ∀ i ∈ s, f i ∈ R.W) :
     R.residueMap8 (∑ i ∈ s, f i) = ∑ i ∈ s, R.residueMap8 (f i) := by
@@ -226,13 +226,13 @@ theorem mem_reducedSubmodule_iff {E : Submodule k L} {b : boundedField} :
     · exact ⟨0, E.zero_mem, zero_mem _, by rw [reduce_zero2, reduce_of_not_mem hf]⟩
   | zero => exact ⟨0, E.zero_mem, zero_mem _, reduce_zero2⟩
   | add b c _ _ hb hc =>
-    obtain ⟨f, hfE, hResult3, rfl⟩ := hb
-    obtain ⟨g, hg4, hMemW, rfl⟩ := hc
-    exact ⟨f + g, E.add_mem hfE hg4, add_mem hResult3 hMemW, reduce_add2 hResult3 hMemW⟩
+    obtain ⟨f, hfE, hFMemW, rfl⟩ := hb
+    obtain ⟨g, hgMemE, hgMemW, rfl⟩ := hc
+    exact ⟨f + g, E.add_mem hfE hgMemE, add_mem hFMemW hgMemW, reduce_add2 hFMemW hgMemW⟩
   | smul c b _ hb =>
-    obtain ⟨f, hfE, hResult3, rfl⟩ := hb
+    obtain ⟨f, hfE, hFMemW, rfl⟩ := hb
     obtain ⟨a, ha, rfl⟩ := R.reduceBase_surjective c
-    exact ⟨a • f, E.smul_mem a hfE, (smul_mem_and_reduce_smul ha hResult3).1, (smul_mem_and_reduce_smul ha hResult3).2⟩
+    exact ⟨a • f, E.smul_mem a hfE, (smul_mem_and_reduce_smul ha hFMemW).1, (smul_mem_and_reduce_smul ha hFMemW).2⟩
 
 theorem reducedSubmodule_le_iff {E : Submodule k L} {E' : Submodule residueField6 boundedField} :
     R.reducedSubmodule E ≤ E' ↔ ∀ f ∈ E, R.residueMap8 f ∈ E' := by

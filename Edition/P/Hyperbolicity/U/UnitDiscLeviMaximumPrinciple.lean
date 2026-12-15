@@ -28,14 +28,14 @@ theorem levi_eq_norm_sq_mul_levi_one {u : ℂ → ℝ} {z : ℂ} (c : ℂ) : lev
   have h1 : (0 : ℝ) • (1 : ℂ) + (1 : ℝ) • I = I • (1 : ℂ) := by simp
   have e1 := bilinear_diagonal_re_im_expansion D c.re c.im
   have e2 := bilinear_diagonal_re_im_expansion D (-c.im) c.re
-  have e3 := bilinear_diagonal_re_im_expansion D 1 0
-  have hEstimate12 := bilinear_diagonal_re_im_expansion D 0 1
+  have hExpand10 := bilinear_diagonal_re_im_expansion D 1 0
+  have hExpand01 := bilinear_diagonal_re_im_expansion D 0 1
   rw [hc] at e1
   rw [hIc] at e2
-  rw [h0] at e3
-  rw [h1] at hEstimate12
+  rw [h0] at hExpand10
+  rw [h1] at hExpand01
   simp only [leviForm2]
-  rw [e1, e2, e3, hEstimate12, Complex.sq_norm, Complex.normSq_apply]
+  rw [e1, e2, hExpand10, hExpand01, Complex.sq_norm, Complex.normSq_apply]
   ring
 
 private def discAutomorphism (a z : ℂ) : ℂ := (z + a) / (1 + conj a * z)
@@ -89,35 +89,35 @@ private theorem analyticAt_disc_automorphism {a z : ℂ} (ha : ‖a‖ < 1) (hz 
 theorem le_on_closedDisc_of_levi_nonneg (hL : leviFormCalculus) (hG : diskGreenFormulas) {u : ℂ → ℝ} {M : ℝ}
     (hu : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 u z) (hNonneg55 : ∀ z ∈ ball (0 : ℂ) 1, 0 ≤ leviForm2 u z 1)
     (hM : ∀ z ∈ sphere (0 : ℂ) 1, u z ≤ M) : ∀ z ∈ closedBall (0 : ℂ) 1, u z ≤ M := by
-  intro a hStageLe
-  rw [mem_closedBall_zero_iff] at hStageLe
-  rcases hStageLe.lt_or_eq with ha | ha
+  intro a haBall
+  rw [mem_closedBall_zero_iff] at haBall
+  rcases haBall.lt_or_eq with ha | ha
   swap
   · exact hM a (mem_sphere_zero_iff_norm.2 ha)
   set φ := discAutomorphism a with hφ
-  have hMapEq12 : ∀ z ∈ closedBall (0 : ℂ) 1, φ z ∈ closedBall (0 : ℂ) 1 := fun z hz =>
+  have hMapsBall : ∀ z ∈ closedBall (0 : ℂ) 1, φ z ∈ closedBall (0 : ℂ) 1 := fun z hz =>
     mem_closedBall_zero_iff.2 (disc_automorphism_norm_le_one ha (mem_closedBall_zero_iff.1 hz))
-  have hCTwoLe : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (u ∘ φ) z := fun z hz =>
-    (hu (φ z) (hMapEq12 z hz)).comp z
+  have hContDiff : ∀ z ∈ closedBall (0 : ℂ) 1, ContDiffAt ℝ 2 (u ∘ φ) z := fun z hz =>
+    (hu (φ z) (hMapsBall z hz)).comp z
       ((analyticAt_disc_automorphism ha (mem_closedBall_zero_iff.1 hz)).contDiffAt.restrict_scalars ℝ)
-  have hCompBound := hG.1 (u ∘ φ) hCTwoLe
+  have hCompBound := hG.1 (u ∘ φ) hContDiff
   have hint : 0 ≤ ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * (-Real.log ‖z‖) * leviForm2 (u ∘ φ) z 1 := by
     refine setIntegral_nonneg measurableSet_ball fun z hz => ?_
     have hz' := mem_ball_zero_iff.1 hz
     have hzC : z ∈ closedBall (0 : ℂ) 1 := ball_subset_closedBall hz
-    have hlog : 0 ≤ -Real.log ‖z‖ := neg_nonneg.2 (Real.log_nonpos (norm_nonneg z) hz'.le)
+    have hNegLogNonneg : 0 ≤ -Real.log ‖z‖ := neg_nonneg.2 (Real.log_nonpos (norm_nonneg z) hz'.le)
     have hcomp : leviForm2 (u ∘ φ) z 1 = leviForm2 u (φ z) (fderiv ℂ φ z 1) :=
-      hL.2.1 ℂ ℂ u φ z 1 (hu (φ z) (hMapEq12 z hzC)) (analyticAt_disc_automorphism ha hz'.le)
-    have hComp2 : 0 ≤ leviForm2 (u ∘ φ) z 1 := by
+      hL.2.1 ℂ ℂ u φ z 1 (hu (φ z) (hMapsBall z hzC)) (analyticAt_disc_automorphism ha hz'.le)
+    have hLapNonneg : 0 ≤ leviForm2 (u ∘ φ) z 1 := by
       rw [hcomp, levi_eq_norm_sq_mul_levi_one]
       exact mul_nonneg (by positivity)
         (hNonneg55 (φ z) (mem_ball_zero_iff.2 (disc_automorphism_norm_lt_one ha hz')))
     have : 0 ≤ 2 / Real.pi := by positivity
     positivity
-  have hBoundary3 : Real.circleAverage (u ∘ φ) 0 1 ≤ M := by
+  have hAvgLe : Real.circleAverage (u ∘ φ) 0 1 ≤ M := by
     refine Real.circleAverage_mono_on_of_le_circle ?_ ?_
     · exact ContinuousOn.circleIntegrable zero_le_one fun z hz =>
-        (hCTwoLe z (sphere_subset_closedBall hz)).continuousAt.continuousWithinAt
+        (hContDiff z (sphere_subset_closedBall hz)).continuousAt.continuousWithinAt
     · intro z hz
       rw [abs_one] at hz
       exact hM (φ z) (mem_sphere_zero_iff_norm.2

@@ -13,13 +13,13 @@ open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 
 variable {A : LocalExpansionData} {n : ℕ}
 
-private theorem is_witt_representation_mono (hMost : ForMostGoodPrimesLawsHold) (hDistBound9 : FrameApproximationLawsHold) (S : IntervalDimensionModel A n) {𝒜 σ : Type}
+private theorem is_witt_representation_mono (hGoodPrimeLaws : ForMostGoodPrimesLawsHold) (hFrameLaws3 : FrameApproximationLawsHold) (S : IntervalDimensionModel A n) {𝒜 σ : Type}
     [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] {Z : 𝒜 → IntegerObservable} {w : σ → 𝒜 → A.CoordPolynomial}
     {a : σ × Fin n → ℝ≥0} {y : A.M.F} {e p m e' p' m' : ℝ} (h : S.IsWittRepresentation Z w a y e p m)
     (he : e ≤ e') (hp : p' ≤ p) (hm : m ≤ m') : S.IsWittRepresentation Z w a y e' p' m' := by
   classical
-  exact (hMost S).mono h hm fun P hP hR =>
-    (hDistBound9 S P Z w a y e p hP hR).controlled_approx_of_same_point y e' p' (by simpa using he) hp
+  exact (hGoodPrimeLaws S).mono h hm fun P hP hR =>
+    (hFrameLaws3 S P Z w a y e p hP hR).controlled_approx_of_same_point y e' p' (by simpa using he) hp
 
 private theorem labeled_graded_family_mono {R : ℕ} {D D' : ℝ} {y : A.M.F} (h : A.AdmissibleData R D y) (hD : D ≤ D') :
     A.AdmissibleData R D' y :=
@@ -95,7 +95,7 @@ private theorem combined_lift_error_le {q u v l J κ c X a z : ℝ} (hq : 100 �
     (hκ : κ ≤ 2 / 5 * l ^ 2) (ha0 : 0 ≤ a) (ha : a ≤ q) (hX : X * q ^ 95 ≤ 3 * J) :
     κ * (a * (z + X)) + c * (l ^ 2 * (v * J) / u) + c * (l ^ 2 * (v * J) / u ^ 3) ≤
       a * κ * z + l / q ^ 90 * l * J := by
-  have hqPos2 : 0 < q := by linarith
+  have hQPos : 0 < q := by linarith
   have hu0 : 0 < u := by linarith
   have hw : 0 ≤ l ^ 2 * J := by positivity
   have hXLeThreeJDivQPow : X ≤ 3 * J / q ^ 95 := by rw [le_div_iff₀ (by positivity)]; exact hX
@@ -129,10 +129,10 @@ private theorem unit_level_weights_eq_single (j : Fin n) :
   simp [orderIndicator, Pi.single_apply, Fin.ext_iff]
 
 theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
-  intro hMost field_estimates hDistBound9 hWeightStep hBControl hBase8 hSizeParams3 A n _ S _ _ Q V U p j₀ J t G Ω hP
+  intro hGoodPrimeLaws hFieldEstimates hFrameLaws3 hWeightStep hBControl hBase hSizeParams A n _ S _ _ Q V U p j₀ J t G Ω hP
   classical
-  have hL := hBase8 hP
-  have hF := hSizeParams3 hP
+  have hL := hBase hP
+  have hF := hSizeParams hP
   have hpb := hBControl hP
   have hHundredLeQ : 100 ≤ Q := hP.par.Q_lower_bound.1
   have hNLeQ : n ≤ Q := hP.par.Q_lower_bound.2.2.1
@@ -169,7 +169,7 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
   have hKappaNonneg8 : 0 ≤ S.κ := le_trans (by positivity) hL.lam.2.1
   have hx0 : 0 ≤ Ω.x := (Real.log_nonneg (le_max_left _ _)).trans (Ω.le.1 ∅)
   have hJPos : 0 < J := lt_of_lt_of_le (by positivity) hTPowLeJ
-  refine ⟨fun b z j W hsize hBaseRelation => ?_, fun y z hy hz hx => ?_⟩
+  refine ⟨fun b z j W hsize hWSpec => ?_, fun y z hy hz hx => ?_⟩
   · have hj : (j : ℕ) + 1 ≤ n := j.isLt
     have ha0 : (0 : ℝ) ≤ ((j : ℕ) : ℝ) + 1 := by positivity
     have hJCastAddOneLeQ : ((j : ℕ) : ℝ) + 1 ≤ Q := by exact_mod_cast hj.trans hNLeQ
@@ -188,14 +188,14 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
           _ = J + J / (Q : ℝ) ^ 13 := by field_simp
       have hIMulJDivQPowNonneg : 0 ≤ (i : ℝ) * (J / (Q : ℝ) ^ 13) := by positivity
       have h12 : 0 ≤ J / (Q : ℝ) ^ 12 := by positivity
-      have hPos12 := sq_nonneg t
+      have hTSqNonneg := sq_nonneg t
       refine ⟨by linarith, by linarith, fun h => ?_⟩
       linarith [(div_le_iff₀ (by positivity)).1 (Nat.ceil_le.1 (hr h))]
     have hint : ∀ N : ℤ, |(N : ℝ)| ≤ 1 → logHouse (N : 𝓞 A.F) ≤ 0 := fun N h =>
-      (field_estimates (F := A.F) 0 0).2.2.2.2.2.2.1 N 0 le_rfl (by rwa [Real.exp_zero])
-    have hBase4 : logHouse (1 : 𝓞 A.F) ≤ 0 := by simpa using hint 1 (by simp)
-    have hZeroTerm : logHouse (0 : 𝓞 A.F) ≤ 0 := by simpa using hint 0 (by simp)
-    have hAction4 : ∀ I : Finset (Fin Ω.r), HasConstantTaylorJet n ((frameValueContext S Q V U j₀ J t Ω).row b I) ∧
+      (hFieldEstimates (F := A.F) 0 0).2.2.2.2.2.2.1 N 0 le_rfl (by rwa [Real.exp_zero])
+    have hOneLe : logHouse (1 : 𝓞 A.F) ≤ 0 := by simpa using hint 1 (by simp)
+    have hZeroLe : logHouse (0 : 𝓞 A.F) ≤ 0 := by simpa using hint 0 (by simp)
+    have hRowProp : ∀ I : Finset (Fin Ω.r), HasConstantTaylorJet n ((frameValueContext S Q V U j₀ J t Ω).row b I) ∧
         max (t ^ 2) (z - if I = ∅ then 0 else Ω.x) + logHouse ((frameValueContext S Q V U j₀ J t Ω).row b I) ≤ z := by
       intro I
       by_cases hI : I = ∅
@@ -223,11 +223,11 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
     set c : ℕ := ((j : ℕ) + 1) * (35 * n * (6 * n * (p + 1) ^ n + 1) * (G.r + 1) ^ n) with hcEq
     have hS := hWeightStep (liftContext S V U J t) hL G _ hF ((frameValueContext S Q V U j₀ J t Ω).row b)
       (fun I => max (t ^ 2) (z - if I = ∅ then 0 else Ω.x)) z ⟨∅, by cases b; exacts [Ω.one, if_pos rfl]⟩
-      (fun I => (hAction4 I).1) (fun I => ⟨le_max_left _ _, (hAction4 I).2⟩) hcard
+      (fun I => (hRowProp I).1) (fun I => ⟨le_max_left _ _, (hRowProp I).2⟩) hcard
       (show _ ≤ (V : ℝ) * J by nlinarith [hz.2.1]) ((j : ℕ) + 1) hj
     unfold LiftParameters.AbcCriteria at hS
     rw [unit_level_weights_eq_single] at hS
-    obtain ⟨y, hy1, hy2⟩ := hS W hBaseRelation
+    obtain ⟨y, hy1, hy2⟩ := hS W hWSpec
     have hCVMulQPowLeU : c * V * Q ^ 95 ≤ U := chain_count_le_U hHundredLeQ hj hNLeQ (hP.par.count G.r G.r_le)
     have hcR : (c : ℝ) * V * (Q : ℝ) ^ 95 ≤ U := by exact_mod_cast hCVMulQPowLeU
     have hcU : (c : ℝ) ≤ U := by
@@ -237,7 +237,7 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
       linarith
     have hX : presentationLiftBound A.F n * (Q : ℝ) ^ 95 ≤ 3 * J := by
       linarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeQ (show 95 ≤ 100 by norm_num)) hfg]
-    refine ⟨y, labeled_graded_family_mono hy1 ?_, is_witt_representation_mono hMost hDistBound9 S hy2 (mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _) hcU)
+    refine ⟨y, labeled_graded_family_mono hy1 ?_, is_witt_representation_mono hGoodPrimeLaws hFrameLaws3 S hy2 (mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _) hcU)
       le_rfl (mul_rpow_le_pow_six_div_pow_twenty hOneLeQ hU hUPowLeJ hcU)⟩
     have key := combined_lift_error_le (q := Q) (u := U) (v := V) (l := (S.lam : ℝ)) (J := J) (κ := S.κ) (c := c)
       (a := ((j : ℕ) : ℝ) + 1) (z := z) hq hOneLeU hcR (Nat.cast_nonneg _) (Nat.cast_nonneg _) hJNonneg hKappaNonneg8 hL.lam.2.2 ha0 hJCastAddOneLeQ hX
@@ -246,10 +246,10 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
   · obtain ⟨c, h1, h2, h3⟩ := Ω.coeffRepresentation y z hy hz hx
     refine ⟨c, h1, h2, fun I => (h3 I).trans (Real.exp_le_exp.2 ?_)⟩
     have h : degreeLogConstant A.F ≤ J / (Q : ℝ) ^ 13 := by
-      have hQLe2 : (Q : ℝ) ^ 13 ≤ t := ((pow_le_pow_right₀ hOneLeQ (by norm_num)).trans hU).trans
+      have hQPowLe : (Q : ℝ) ^ 13 ≤ t := ((pow_le_pow_right₀ hOneLeQ (by norm_num)).trans hU).trans
         ((le_self_pow₀ hOneLeU (by norm_num)).trans hP.par.Q_lower_bound.2.2.2.2)
       rw [le_div_iff₀ (by positivity)]
-      nlinarith [mul_le_mul hP.par.degree.2 hQLe2 (by positivity) (by linarith)]
+      nlinarith [mul_le_mul hP.par.degree.2 hQPowLe (by positivity) (by linarith)]
     exact sub_le_sub_right (add_le_add le_rfl h) _
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

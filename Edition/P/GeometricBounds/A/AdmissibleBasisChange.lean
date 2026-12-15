@@ -67,14 +67,14 @@ theorem exists_normalized_basis_change (hS : FiltrationProperties) {C : Saturate
     refine Finset.sum_eq_zero fun h _ => ?_
     rw [HahnSeries.coeff_smul, admissible_coeff_eq_zero_of_lt hE h (by have := h.isLt; omega), smul_zero]
   have hm := is_monic_pole_f_of_nongap hC hE h2g
-  have hMon : IsMonicPole (2 * g) (C.subst_computed_inputs b) := by
+  have hMonicPole : IsMonicPole (2 * g) (C.subst_computed_inputs b) := by
     refine ⟨?_, fun m hm' => ?_⟩
     · simp only [SaturatedFiltration.subst_computed_inputs, HahnSeries.coeff_add, hsum _ le_rfl, hm.1, add_zero]
     · simp only [SaturatedFiltration.subst_computed_inputs, HahnSeries.coeff_add, hsum _ hm'.le, hm.2 m hm', add_zero]
-  obtain ⟨Φ, ⟨hΦ, hImageY⟩, -⟩ := hS.root R (2 * g) (C.subst_computed_inputs b) (by omega) hunit hMon
+  obtain ⟨Φ, ⟨hΦ, hPhiRoot⟩, -⟩ := hS.root R (2 * g) (C.subst_computed_inputs b) (by omega) hunit hMonicPole
   have hcell : IsGapSet g C.order_nonpos_and_gap_encard_eq := ⟨hC.card, hC.range⟩
   obtain ⟨C', hC', hCornerEq4, hiso⟩ := (hS.move R g C 1 Φ C.order_nonpos_and_gap_encard_eq hC hΦ hcell).mp (gapMinorDet_isUnit_of_scale_one hC hE hΦ)
-  exact ⟨C', hb, hC', hCornerEq4, Φ, hiso, hImageY⟩
+  exact ⟨C', hb, hC', hCornerEq4, Φ, hiso, hPhiRoot⟩
 
 private theorem finsum_coeff_eq_zero {F : ℕ → R⸨X⸩} {m : ℤ} (h : ∀ l, (F l).coeff m = 0) :
     (∑ᶠ l, F l).coeff m = 0 := by
@@ -93,11 +93,11 @@ theorem admissible_zeta_of_equivariant_basis_changes (hS : FiltrationProperties)
   rw [← hΦ.2] at hmem
   obtain ⟨z, hz, hzf⟩ := Subalgebra.mem_map.mp hmem
   have hPhiZ : Φ z = C'.f j := hzf
-  have hExp := ((hS.hReduce R g C hC).1 z).mp hz
+  have hZMemIff := ((hS.hReduce R g C hC).1 z).mp hz
   have step : ∀ k : ℕ, j < k → (∀ m < -(k : ℤ), z.coeff m = 0) → z.coeff (-(k : ℤ)) = 0 := by
     intro k hjk hQ
     by_cases hk : k ∈ C.order_nonpos_and_gap_encard_eq
-    · rw [hExp]
+    · rw [hZMemIff]
       refine finsum_coeff_eq_zero fun l => ?_
       rw [HahnSeries.coeff_smul]
       rcases lt_trichotomy l k with hlk | rfl | hlk

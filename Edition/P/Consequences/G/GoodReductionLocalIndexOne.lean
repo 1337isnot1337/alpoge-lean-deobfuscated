@@ -24,7 +24,7 @@ private theorem norm_y_le_one_of_norm_x_le_one (W : WeierstrassCurve ℤ_[p]) {x
   have hX : x = X := rfl
   by_contra! hy
   have hc : ‖((W.a₁ * X + W.a₃ : ℤ_[p]) : ℚ_[p])‖ < ‖y‖ := (PadicInt.norm_le_one _).trans_lt hy
-  have hAdd2 : ‖y + ((W.a₁ * X + W.a₃ : ℤ_[p]) : ℚ_[p])‖ = ‖y‖ := by
+  have hNormEq : ‖y + ((W.a₁ * X + W.a₃ : ℤ_[p]) : ℚ_[p])‖ = ‖y‖ := by
     rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hc.ne', max_eq_left hc.le]
   have hr : y * (y + ((W.a₁ * X + W.a₃ : ℤ_[p]) : ℚ_[p])) =
       ((X ^ 3 + W.a₂ * X ^ 2 + W.a₄ * X + W.a₆ : ℤ_[p]) : ℚ_[p]) := by
@@ -35,13 +35,13 @@ private theorem norm_y_le_one_of_norm_x_le_one (W : WeierstrassCurve ℤ_[p]) {x
   have hb : ‖((X ^ 3 + W.a₂ * X ^ 2 + W.a₄ * X + W.a₆ : ℤ_[p]) : ℚ_[p])‖ ≤ 1 :=
     PadicInt.norm_le_one _
   have := congrArg norm hr
-  rw [norm_mul, hAdd2] at this
+  rw [norm_mul, hNormEq] at this
   nlinarith
 
 private theorem p_dvd_disc_of_singular_reduction (W : WeierstrassCurve ℤ_[p]) {x y : ℚ_[p]}
     (h : (W.baseChange ℚ_[p]).toAffine.Equation x y) (hs : HasSingularReduction W x y) :
     (p : ℤ_[p]) ∣ W.Δ := by
-  obtain ⟨hx, hAevalY, hFixed⟩ := hs
+  obtain ⟨hx, hyInt, hEquation⟩ := hs
   set X : ℤ_[p] := ⟨x, hx⟩
   set Y : ℤ_[p] := ⟨y, norm_y_le_one_of_norm_x_le_one W h hx⟩
   have hX : x = algebraMap ℤ_[p] ℚ_[p] X := rfl
@@ -50,21 +50,21 @@ private theorem p_dvd_disc_of_singular_reduction (W : WeierstrassCurve ℤ_[p]) 
   have hYDeriv : PadicInt.toZMod (2 * Y + W.a₁ * X + W.a₃) = 0 := by
     rw [to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_def]
     push_cast
-    exact hAevalY
-  have hXDeriv : PadicInt.toZMod (W.a₁ * Y - (3 * X ^ 2 + 2 * W.a₂ * X + W.a₄)) = 0 := by
+    exact hyInt
+  have hPartialZero : PadicInt.toZMod (W.a₁ * Y - (3 * X ^ 2 + 2 * W.a₂ * X + W.a₄)) = 0 := by
     rw [to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_def]
     push_cast
-    exact hFixed
+    exact hEquation
   by_contra hΔ
-  have hDeltaAux : (W.map PadicInt.toZMod).Δ ≠ 0 := by
+  have hDiscNe : (W.map PadicInt.toZMod).Δ ≠ 0 := by
     rw [map_Δ, Ne, to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_lt_one_iff_dvd]
     exact hΔ
-  have hns := ((W.map PadicInt.toZMod).toAffine.equation_iff_nonsingular_of_Δ_ne_zero hDeltaAux).1
+  have hns := ((W.map PadicInt.toZMod).toAffine.equation_iff_nonsingular_of_Δ_ne_zero hDiscNe).1
     (h.map PadicInt.toZMod)
   rw [Affine.nonsingular_iff'] at hns
   simp only [map_a₁, map_a₂, map_a₃, map_a₄] at hns
-  simp only [map_sub, map_add, map_mul, map_pow, map_ofNat] at hYDeriv hXDeriv
-  exact hns.2.elim (· hXDeriv) (· hYDeriv)
+  simp only [map_sub, map_add, map_mul, map_pow, map_ofNat] at hYDeriv hPartialZero
+  exact hns.2.elim (· hPartialZero) (· hYDeriv)
 
 open Classical in
 theorem local_index_one_of_good_reduction : GoodReductionIndexOne := by

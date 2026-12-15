@@ -113,9 +113,9 @@ private theorem ScaledIntegralL1Bound.intCast_mul {H : ℕ} {e : ℤ} {B : ℚ} 
 private theorem ScaledIntegralL1Bound.shift {H : ℕ} (hH : 1 ≤ H) {e : ℤ} {B : ℚ} {P : ℚ[X]} (d : ℕ)
     (h : ScaledIntegralL1Bound H e B P) : ScaledIntegralL1Bound H (e + d) ((H : ℚ) ^ d * B) P := by
   obtain ⟨Q, hQ, hb⟩ := h
-  have hHNonneg : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
+  have hHNe20 : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
   refine ⟨C ((H : ℤ) ^ d) * Q, ?_, ?_⟩
-  · rw [Polynomial.map_mul, hQ, Polynomial.map_C, zpow_add₀ hHNonneg, zpow_natCast, mul_comm,
+  · rw [Polynomial.map_mul, hQ, Polynomial.map_C, zpow_add₀ hHNe20, zpow_natCast, mul_comm,
       mul_smul]
     simp [Polynomial.smul_eq_C_mul, mul_comm, mul_left_comm]
     ring
@@ -130,9 +130,9 @@ private theorem ScaledIntegralL1Bound.mul {H : ℕ} (hH : 1 ≤ H) {e f : ℤ} {
     ScaledIntegralL1Bound H (e + f) (B * B') (P * P') := by
   obtain ⟨Q, hQ, hb⟩ := h
   obtain ⟨Q', hQ', hb'⟩ := h'
-  have hHNonneg : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
+  have hHNe20 : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
   refine ⟨Q * Q', ?_, ?_⟩
-  · rw [Polynomial.map_mul, hQ, hQ', smul_mul_smul_comm, zpow_add₀ hHNonneg]
+  · rw [Polynomial.map_mul, hQ, hQ', smul_mul_smul_comm, zpow_add₀ hHNe20]
   · calc (l1Norm3 (Q * Q') : ℚ) ≤ (l1Norm3 Q * l1Norm3 Q' : ℕ) := by
           exact_mod_cast l1Norm_mul_le3 Q Q'
       _ ≤ B * B' := by
@@ -150,26 +150,26 @@ private theorem scaled_integral_l1_bound_one (H : ℕ) : ScaledIntegralL1Bound H
 private theorem ScaledIntegralL1Bound.absorb_scale_power {H : ℕ} (hH : 1 ≤ H) {e : ℤ} {B : ℚ} {P : ℚ[X]} (m : ℕ)
     (h : ScaledIntegralL1Bound H e B (C ((H : ℚ) ^ m) * P)) : ScaledIntegralL1Bound H (e + m) B P := by
   obtain ⟨Q, hQ, hb⟩ := h
-  have hHNonneg : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
+  have hHNe20 : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
   refine ⟨Q, ?_, hb⟩
-  rw [hQ, zpow_add₀ hHNonneg, zpow_natCast, mul_smul, Polynomial.smul_eq_C_mul ((H : ℚ) ^ m)]
+  rw [hQ, zpow_add₀ hHNe20, zpow_natCast, mul_smul, Polynomial.smul_eq_C_mul ((H : ℚ) ^ m)]
 
 theorem scaled_coeff_bound_rules : ScaledCoeffBoundRules := by
   intro H hH
   have hOneLeH : 1 ≤ H := by omega
-  have hHNonneg : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
-  have hHAux3 : (2 : ℚ) ≤ H := by exact_mod_cast hH
-  have hPositive : (0 : ℚ) < H := by linarith
-  have hz : ∀ a b : ℤ, (H : ℚ) ^ (a + b) = (H : ℚ) ^ a * (H : ℚ) ^ b := fun a b => zpow_add₀ hHNonneg a b
-  have hzpos : ∀ a : ℤ, 0 < (H : ℚ) ^ a := fun a => zpow_pos hPositive a
+  have hHNe20 : (H : ℚ) ≠ 0 := by exact_mod_cast (show H ≠ 0 by omega)
+  have hTwoLeH : (2 : ℚ) ≤ H := by exact_mod_cast hH
+  have hHPos : (0 : ℚ) < H := by linarith
+  have hz : ∀ a b : ℤ, (H : ℚ) ^ (a + b) = (H : ℚ) ^ a * (H : ℚ) ^ b := fun a b => zpow_add₀ hHNe20 a b
+  have hzpos : ∀ a : ℤ, 0 < (H : ℚ) ^ a := fun a => zpow_pos hHPos a
   have hsq : ∀ e : ℤ, (H : ℚ) ^ (2 * (e + 1)) = (H : ℚ) ^ (2 * e) * ((H : ℚ) * H) := by
     intro e
     rw [mul_add, hz, mul_one, show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, zpow_natCast, sq]
   have hmono : ∀ (e e' : ℤ) (P : ℚ[X]), e ≤ e' → HasScaledCoeffBound H e P → HasScaledCoeffBound H e' P := by
     intro e e' P hee h
     obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le (sub_nonneg.mpr hee)
-    have heBound2 : e' = e + d := by omega
-    subst heBound2
+    have hEq : e' = e + d := by omega
+    subst hEq
     refine (ScaledIntegralL1Bound.shift hOneLeH d h).mono9 ?_
     rw [mul_add, hz, show 2 * (d : ℤ) = ((2 * d : ℕ) : ℤ) by push_cast; ring, zpow_natCast,
       mul_comm]
@@ -193,7 +193,7 @@ theorem scaled_coeff_bound_rules : ScaledCoeffBoundRules := by
     refine ((ScaledIntegralL1Bound.add hP hQ).shift hOneLeH 1).mono9 ?_
     rw [hsq, pow_one]
     have h2 : 0 ≤ ((H : ℚ) - 2) * H * (H : ℚ) ^ (2 * e) :=
-      mul_nonneg (mul_nonneg (by linarith) hPositive.le) (hzpos _).le
+      mul_nonneg (mul_nonneg (by linarith) hHPos.le) (hzpos _).le
     nlinarith [h2]
   ·
     intro e P ⟨Q, hQ, hb⟩
@@ -204,25 +204,25 @@ theorem scaled_coeff_bound_rules : ScaledCoeffBoundRules := by
     have hc' : (c.natAbs : ℚ) ≤ H := by exact_mod_cast hc
     rw [hsq, pow_one]
     have h2 : 0 ≤ ((H : ℚ) - c.natAbs) * H * (H : ℚ) ^ (2 * e) :=
-      mul_nonneg (mul_nonneg (by linarith) hPositive.le) (hzpos _).le
+      mul_nonneg (mul_nonneg (by linarith) hHPos.le) (hzpos _).le
     nlinarith [h2]
   ·
-    intro e m L P hLBound hLocal hP
-    obtain ⟨k, hk⟩ := hLocal
+    intro e m L P hLNe hDvd hP
+    obtain ⟨k, hk⟩ := hDvd
     have h := ScaledIntegralL1Bound.intCast_mul k hP
-    have hPolyBound4 : C (k : ℚ) * (C (L : ℚ) * P) = C ((H : ℚ) ^ m) * P := by
+    have hScaled : C (k : ℚ) * (C (L : ℚ) * P) = C ((H : ℚ) ^ m) * P := by
       rw [← mul_assoc, ← C_mul]
       congr 2
       exact_mod_cast (by rw [hk]; ring : (k * L : ℤ) = (H : ℤ) ^ m)
-    rw [hPolyBound4] at h
+    rw [hScaled] at h
     refine (h.absorb_scale_power hOneLeH m).mono9 ?_
-    have hkm2 : k.natAbs ≤ H ^ m := by
+    have hkLe : k.natAbs ≤ H ^ m := by
       have h1 : ((H : ℤ) ^ m).natAbs = L.natAbs * k.natAbs := by rw [hk, Int.natAbs_mul]
       rw [Int.natAbs_pow, Int.natAbs_natCast] at h1
-      have : 1 ≤ L.natAbs := Int.natAbs_pos.mpr hLBound
+      have : 1 ≤ L.natAbs := Int.natAbs_pos.mpr hLNe
       rw [h1]
       exact Nat.le_mul_of_pos_left _ this
-    have hkm' : (k.natAbs : ℚ) ≤ (H : ℚ) ^ m := by exact_mod_cast hkm2
+    have hkm' : (k.natAbs : ℚ) ≤ (H : ℚ) ^ m := by exact_mod_cast hkLe
     rw [mul_add, hz, show 2 * (m : ℤ) = ((2 * m : ℕ) : ℤ) by push_cast; ring, zpow_natCast]
     have : (H : ℚ) ^ m ≤ (H : ℚ) ^ (2 * m) := pow_le_pow_right₀ (by linarith) (by omega)
     have hp := hzpos (2 * e)
@@ -241,22 +241,22 @@ theorem scaled_coeff_bound_rules : ScaledCoeffBoundRules := by
     · rw [Polynomial.X_pow_eq_monomial, coeff_l1_norm_monomial_mul] at hb
       simpa using hb
   ·
-    intro A B w w' v M hM hA hB hWitness k hk
+    intro A B w w' v M hM hA hB hAB k hk
     rw [PowerSeries.coeff_mul]
-    have hPointwise : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+    have hTermBound : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal k,
         ScaledIntegralL1Bound H (v k) ((H : ℚ) ^ (2 * v k))
         (PowerSeries.coeff p.1 A * PowerSeries.coeff p.2 B) := by
       intro p hp
       rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
       have h := ScaledIntegralL1Bound.mul hOneLeH (hA p.1 (by omega)) (hB p.2 (by omega))
       rw [← hz, ← mul_add] at h
-      exact hmono _ _ _ (by rw [← hp]; exact hWitness p.1 p.2 (by omega)) h
-    have hs := (ScaledIntegralL1Bound.sum2 _ _ _ hPointwise).shift hOneLeH 1
+      exact hmono _ _ _ (by rw [← hp]; exact hAB p.1 p.2 (by omega)) h
+    have hs := (ScaledIntegralL1Bound.sum2 _ _ _ hTermBound).shift hOneLeH 1
     refine hs.mono9 ?_
     rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul, hsq, pow_one]
-    have hkBound5 : ((k + 1 : ℕ) : ℚ) ≤ H := by exact_mod_cast (by omega : k + 1 ≤ H)
+    have hkSuccLeH : ((k + 1 : ℕ) : ℚ) ≤ H := by exact_mod_cast (by omega : k + 1 ≤ H)
     have h2 : 0 ≤ ((H : ℚ) - ((k + 1 : ℕ) : ℚ)) * H * (H : ℚ) ^ (2 * v k) :=
-      mul_nonneg (mul_nonneg (by linarith) hPositive.le) (hzpos _).le
+      mul_nonneg (mul_nonneg (by linarith) hHPos.le) (hzpos _).le
     nlinarith [h2]
   ·
     intro e E P ⟨Q, hQ, hb⟩ heE

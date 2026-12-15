@@ -103,21 +103,21 @@ lemma uniform_sign_of_pointwise_sign {V P : Type*} [AddCommGroup V] [AddCommGrou
     exact ha (by rw [ha0, map_zero, map_zero])
   · rw [map_add, map_add, fa, fb] at hab
     have : g (b + b) = g 0 := by rw [map_add, map_zero]; linear_combination (norm := abel_nf) hab
-    have hNonneg6 := h2 b (hg this)
-    exact hb (by rw [hNonneg6, map_zero, map_zero, neg_zero])
+    have hbEqZero := h2 b (hg this)
+    exact hb (by rw [hbEqZero, map_zero, map_zero, neg_zero])
 
 lemma two_mul_mem_lattice_of_deriv_zero (W : WeierstrassCurve ℂ) (L : PeriodPair) (hL : IsCompatiblePeriodPair W L)
-    (φ : ℂ →+ W.toAffine.Point) (hKer : ∀ z, φ z = 0 ↔ z ∈ L.lattice)
+    (φ : ℂ →+ W.toAffine.Point) (hKerIff11 : ∀ z, φ z = 0 ↔ z ∈ L.lattice)
     (hx : ∀ z ∉ L.lattice, (φ z).xRep 0 = L.weierstrassP z - W.b₂ / 12) (z : ℂ) (hz : z ∉ L.lattice)
     (h : L.derivWeierstrassP z = 0) : 2 * z ∈ L.lattice := by
   have hrel := L.derivWeierstrassP_sq z hz
   rw [h, hL.1, hL.2] at hrel
   have hxz := hx z hz
-  have hNonzero : φ z ≠ 0 := fun h0 => hz ((hKer z).1 h0)
+  have hPhiNe : φ z ≠ 0 := fun h0 => hz ((hKerIff11 z).1 h0)
   have hP : -φ z = φ z := by
-    generalize φ z = P at hxz hNonzero
+    generalize φ z = P at hxz hPhiNe
     cases P with
-    | zero => exact absurd rfl hNonzero
+    | zero => exact absurd rfl hPhiNe
     | some x y hxy =>
       have hx' : x = L.weierstrassP z - W.b₂ / 12 := hxz
       have heq := (WeierstrassCurve.Affine.equation_iff x y).1 hxy.1
@@ -136,7 +136,7 @@ lemma two_mul_mem_lattice_of_deriv_zero (W : WeierstrassCurve ℂ) (L : PeriodPa
         rfl
       rw [WeierstrassCurve.Affine.Point.neg_some]
       exact key _ _ hy
-  rw [← hKer, two_mul, map_add]
+  rw [← hKerIff11, two_mul, map_add]
   nth_rewrite 1 [← hP]
   exact neg_add_cancel _
 
@@ -157,10 +157,10 @@ lemma torsion_point_add_sub_mem_lattice (a b : Fin 2 → ZMod p) :
       (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice := by
   have hp : (p : ℂ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   rw [PeriodPair.mem_lattice]
-  obtain ⟨q0, hqPos2⟩ : ∃ q : ℕ, q = ((a 0).val + (b 0).val) / p := ⟨_, rfl⟩
-  obtain ⟨hFirstProduct, hqLower⟩ : ∃ q : ℕ, q = ((a 1).val + (b 1).val) / p := ⟨_, rfl⟩
-  refine ⟨-(q0 : ℤ), -(hFirstProduct : ℤ), ?_⟩
-  simp only [torsionPoint, Pi.add_apply, ZMod.val_add, complex_cast_nat_mod, ScaledPeriods.scaledPeriodPair, ← hqPos2, ← hqLower]
+  obtain ⟨q0, hq0Def⟩ : ∃ q : ℕ, q = ((a 0).val + (b 0).val) / p := ⟨_, rfl⟩
+  obtain ⟨q1, hq1Def⟩ : ∃ q : ℕ, q = ((a 1).val + (b 1).val) / p := ⟨_, rfl⟩
+  refine ⟨-(q0 : ℤ), -(q1 : ℤ), ?_⟩
+  simp only [torsionPoint, Pi.add_apply, ZMod.val_add, complex_cast_nat_mod, ScaledPeriods.scaledPeriodPair, ← hq0Def, ← hq1Def]
   push_cast
   field_simp
   ring
@@ -176,20 +176,20 @@ lemma torsion_point_mem_lattice_iff_zero (a : Fin 2 → ZMod p) :
       push_cast
       field_simp at h
       linear_combination h
-    have hMapAux4 := congrArg Complex.im h'
-    have hTailBound := congrArg Complex.re h'
+    have hIm := congrArg Complex.im h'
+    have hRe := congrArg Complex.re h'
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-      add_zero, Complex.zero_im, Complex.add_re, Complex.mul_re, sub_zero, Complex.zero_re] at hMapAux4 hTailBound
+      add_zero, Complex.zero_im, Complex.add_re, Complex.mul_re, sub_zero, Complex.zero_re] at hIm hRe
     have hτ : (τ : ℂ).im ≠ 0 := τ.im_pos.ne'
     have h0 : ((m * p - (a 0).val : ℤ) : ℝ) = 0 := by
-      rcases mul_eq_zero.1 hMapAux4 with h | h
+      rcases mul_eq_zero.1 hIm with h | h
       · exact h
       · exact absurd h hτ
-    rw [h0, zero_mul, zero_add] at hTailBound
-    have hAuxBound15 := ZMod.val_lt (a 0)
-    have hStrict3 := ZMod.val_lt (a 1)
+    rw [h0, zero_mul, zero_add] at hRe
+    have ha0Lt := ZMod.val_lt (a 0)
+    have ha1Lt := ZMod.val_lt (a 1)
     have e0 : (m * p - (a 0).val : ℤ) = 0 := by exact_mod_cast h0
-    have e1 : (n * p - (a 1).val : ℤ) = 0 := by exact_mod_cast hTailBound
+    have e1 : (n * p - (a 1).val : ℤ) = 0 := by exact_mod_cast hRe
     have hpz : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
     have v0 : (a 0).val = 0 := by
       have : m = 0 := by
@@ -226,41 +226,41 @@ lemma exists_torsion_point_mod_lattice (w : ℂ) (hw : (p : ℂ) * w ∈ (Scaled
   refine ⟨m / p, n / p, ?_⟩
   have cm : (((m : ZMod p).val : ℕ) : ℂ) = ((m % p : ℤ) : ℂ) := by exact_mod_cast ZMod.val_intCast m
   have cn : (((n : ZMod p).val : ℕ) : ℂ) = ((n % p : ℤ) : ℂ) := by exact_mod_cast ZMod.val_intCast n
-  have complexDimension2 : (m : ℂ) = ((m % p : ℤ) : ℂ) + p * ((m / p : ℤ) : ℂ) := by exact_mod_cast (Int.emod_add_mul_ediv m p).symm
-  have down2 : (n : ℂ) = ((n % p : ℤ) : ℂ) + p * ((n / p : ℤ) : ℂ) := by exact_mod_cast (Int.emod_add_mul_ediv n p).symm
+  have hmDecomp : (m : ℂ) = ((m % p : ℤ) : ℂ) + p * ((m / p : ℤ) : ℂ) := by exact_mod_cast (Int.emod_add_mul_ediv m p).symm
+  have hnDecomp : (n : ℂ) = ((n % p : ℤ) : ℂ) + p * ((n / p : ℤ) : ℂ) := by exact_mod_cast (Int.emod_add_mul_ediv n p).symm
   simp only [torsionPoint, ScaledPeriods.scaledPeriodPair, Matrix.cons_val_zero, Matrix.cons_val_one, cm, cn] at h ⊢
-  rw [complexDimension2, down2] at h
+  rw [hmDecomp, hnDecomp] at h
   field_simp at h ⊢
   linear_combination h
 
 noncomputable def torsionPointHom {P : Type*} [AddCommGroup P] (φ : ℂ →+ P)
-    (hKer : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) : (Fin 2 → ZMod p) →+ P where
+    (hKerIff11 : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) : (Fin 2 → ZMod p) →+ P where
   toFun a := φ (torsionPoint τ μ a)
   map_zero' := by simp [torsionPoint]
   map_add' a b := by
-    have h := (hKer _).2 (torsion_point_add_sub_mem_lattice τ μ hμ a b)
+    have h := (hKerIff11 _).2 (torsion_point_add_sub_mem_lattice τ μ hμ a b)
     rw [← map_add, ← sub_eq_zero, ← map_sub]
     rw [← h]
     congr 1
     ring
 
 lemma torsion_point_hom_injective {P : Type*} [AddCommGroup P] (φ : ℂ →+ P)
-    (hKer : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) :
-    Function.Injective (torsionPointHom (p := p) τ μ hμ φ hKer) := by
+    (hKerIff11 : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) :
+    Function.Injective (torsionPointHom (p := p) τ μ hμ φ hKerIff11) := by
   rw [injective_iff_map_eq_zero]
   intro a ha
-  exact (torsion_point_mem_lattice_iff_zero τ μ hμ a).1 ((hKer _).1 ha)
+  exact (torsion_point_mem_lattice_iff_zero τ μ hμ a).1 ((hKerIff11 _).1 ha)
 
 lemma mem_range_torsion_point_hom {P : Type*} [AddCommGroup P] (φ : ℂ →+ P) (hφ : Function.Surjective φ)
-    (hKer : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) (T : P) (hT : p • T = 0) :
-    T ∈ (torsionPointHom (p := p) τ μ hμ φ hKer).range := by
+    (hKerIff11 : ∀ z, φ z = 0 ↔ z ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice) (T : P) (hT : p • T = 0) :
+    T ∈ (torsionPointHom (p := p) τ μ hμ φ hKerIff11).range := by
   obtain ⟨w, rfl⟩ := hφ T
   have hw : (p : ℂ) * w ∈ (ScaledPeriods.scaledPeriodPair τ μ hμ).lattice := by
-    rw [← hKer, ← nsmul_eq_mul, map_nsmul, hT]
+    rw [← hKerIff11, ← nsmul_eq_mul, map_nsmul, hT]
   obtain ⟨a, ha⟩ := exists_torsion_point_mod_lattice τ μ hμ w hw
   refine ⟨a, ?_⟩
   change φ _ = φ w
-  rw [← sub_eq_zero, ← map_sub, hKer, ← neg_mem_iff, neg_sub]
+  rw [← sub_eq_zero, ← map_sub, hKerIff11, ← neg_mem_iff, neg_sub]
   exact ha
 
 end Points

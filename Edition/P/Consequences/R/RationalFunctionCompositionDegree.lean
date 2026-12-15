@@ -105,7 +105,7 @@ private lemma coprime_representation_degree_eq {K : Type} [Field K] [Algebra k K
     (huv : u ≠ 0 ∨ v ≠ 0) (h : u * aeval ξ Q = v * aeval ξ P)
     (h' : u * aeval ξ Q' = v * aeval ξ P') :
     max P.natDegree Q.natDegree = max P'.natDegree Q'.natDegree := by
-  have hPolyBound4 : P * Q' = P' * Q := by
+  have hCrossEq3 : P * Q' = P' * Q := by
     have h0 : aeval ξ (P * Q' - P' * Q) = 0 := by
       rw [map_sub, map_mul, map_mul]
       rcases huv with hu | hWitness
@@ -114,17 +114,17 @@ private lemma coprime_representation_degree_eq {K : Type} [Field K] [Algebra k K
       · apply mul_left_cancel₀ hWitness
         linear_combination -(aeval ξ Q') * h + (aeval ξ Q) * h'
     exact sub_eq_zero.mp (transcendental_iff.mp hξ _ h0)
-  have d₁ : P ∣ P' := h₁.dvd_of_dvd_mul_right (Dvd.intro _ hPolyBound4)
-  have d₂ : P' ∣ P := h₂.dvd_of_dvd_mul_right (Dvd.intro _ hPolyBound4.symm)
+  have d₁ : P ∣ P' := h₁.dvd_of_dvd_mul_right (Dvd.intro _ hCrossEq3)
+  have d₂ : P' ∣ P := h₂.dvd_of_dvd_mul_right (Dvd.intro _ hCrossEq3.symm)
   have d₃ : Q ∣ Q' := h₁.symm.dvd_of_dvd_mul_right
-    (Dvd.intro_left P' (by rw [mul_comm Q' P, hPolyBound4]))
-  have hTri : Q' ∣ Q := h₂.symm.dvd_of_dvd_mul_right
-    (Dvd.intro_left P (by rw [hPolyBound4, mul_comm]))
+    (Dvd.intro_left P' (by rw [mul_comm Q' P, hCrossEq3]))
+  have hDvd : Q' ∣ Q := h₂.symm.dvd_of_dvd_mul_right
+    (Dvd.intro_left P (by rw [hCrossEq3, mul_comm]))
   rw [natDegree_eq_of_degree_eq (degree_eq_degree_of_associated (associated_of_dvd_dvd d₁ d₂)),
-    natDegree_eq_of_degree_eq (degree_eq_degree_of_associated (associated_of_dvd_dvd d₃ hTri))]
+    natDegree_eq_of_degree_eq (degree_eq_degree_of_associated (associated_of_dvd_dvd d₃ hDvd))]
 
 public theorem rational_composition_degree_mul : RationalMapDegreeComposition := by
-  intro k K _ _ _ ξ η u v N D N₁ D₁ N₂ D₂ hξ hND hNum3 hDenom5 huv hη hu₁ hu₂
+  intro k K _ _ _ ξ η u v N D N₁ D₁ N₂ D₂ hξ hNDef hNum3 hDenom5 huv hη hu₁ hu₂
   have hN : N.natDegree ≤ max N.natDegree D.natDegree := le_max_left _ _
   have hD : D.natDegree ≤ max N.natDegree D.natDegree := le_max_right _ _
   set m := max N₁.natDegree D₁.natDegree
@@ -133,30 +133,30 @@ public theorem rational_composition_degree_mul : RationalMapDegreeComposition :=
     refine (isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := k) (K := AlgebraicClosure k) _ _).mpr
       fun z => ?_
     rw [aeval_homogeneous_substitution, aeval_homogeneous_substitution]
-    exact coprime_homogeneous_pair_ne_zero hNum3 (aeval_ne_zero_of_isCoprime hND z)
-  have hdeg : max (homogeneousSubstitution m N₁ N D).natDegree (homogeneousSubstitution m D₁ N D).natDegree =
+    exact coprime_homogeneous_pair_ne_zero hNum3 (aeval_ne_zero_of_isCoprime hNDef z)
+  have hDegMax : max (homogeneousSubstitution m N₁ N D).natDegree (homogeneousSubstitution m D₁ N D).natDegree =
       m * n := by
     refine le_antisymm (max_le (nat_degree_homogeneous_subst_le _ hN hD)
       (nat_degree_homogeneous_subst_le _ hN hD)) ?_
-    have key := coprime_homogeneous_pair_ne_zero (L := k) hNum3 (max_degree_coeff_ne_zero_of_coprime hND)
+    have key := coprime_homogeneous_pair_ne_zero (L := k) hNum3 (max_degree_coeff_ne_zero_of_coprime hNDef)
     rw [← coeff_homogeneous_subst_degree_mul _ hN hD, ← coeff_homogeneous_subst_degree_mul _ hN hD] at key
     rcases key with hc | hc
     · exact le_max_of_le_left (le_natDegree_of_ne_zero hc)
     · exact le_max_of_le_right (le_natDegree_of_ne_zero hc)
-  have hDXi : aeval ξ D ≠ 0 := by
+  have hDNeZero : aeval ξ D ≠ 0 := by
     intro h0
     have hD0 : D = 0 := transcendental_iff.mp hξ D h0
-    have hNBound : N = 0 := transcendental_iff.mp hξ N (by rw [← hη, h0, mul_zero])
-    rw [hD0, hNBound] at hND
-    exact not_isCoprime_zero_zero hND
-  have hEtaEq6 : η = aeval ξ N / aeval ξ D := (eq_div_iff hDXi).mpr hη
-  have hRealization : ∀ P : k[X], P.natDegree ≤ m →
+    have hNZero : N = 0 := transcendental_iff.mp hξ N (by rw [← hη, h0, mul_zero])
+    rw [hD0, hNZero] at hNDef
+    exact not_isCoprime_zero_zero hNDef
+  have hEta : η = aeval ξ N / aeval ξ D := (eq_div_iff hDNeZero).mpr hη
+  have hSubst : ∀ P : k[X], P.natDegree ≤ m →
       aeval ξ (homogeneousSubstitution m P N D) = aeval ξ D ^ m * aeval η P := by
     intro P hP
-    rw [aeval_homogeneous_substitution, homogeneous_sum_eq_scaled_aeval hP _ hDXi, hEtaEq6]
+    rw [aeval_homogeneous_substitution, homogeneous_sum_eq_scaled_aeval hP _ hDNeZero, hEta]
   have hu' : u * aeval ξ (homogeneousSubstitution m D₁ N D) = v * aeval ξ (homogeneousSubstitution m N₁ N D) := by
-    rw [hRealization D₁ (le_max_right _ _), hRealization N₁ (le_max_left _ _)]
+    rw [hSubst D₁ (le_max_right _ _), hSubst N₁ (le_max_left _ _)]
     linear_combination (aeval ξ D ^ m) * hu₁
-  rw [coprime_representation_degree_eq hξ hDenom5 hcop huv hu₂ hu', hdeg]
+  rw [coprime_representation_degree_eq hξ hDenom5 hcop huv hu₂ hu', hDegMax]
 
 end ArithmeticResults

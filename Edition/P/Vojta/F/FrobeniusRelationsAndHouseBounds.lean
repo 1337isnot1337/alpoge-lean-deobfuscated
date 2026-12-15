@@ -18,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
 
-namespace WeightedChartLifting
+namespace Denominators2
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
 theorem mem_weight_at_most_of_le16 {ι : Type} {ω : ι → ℝ} {x y : ℝ} {A : JetCoeffIndex K n ι} (h : A ∈ weightAtMost p _ K ω x)
@@ -162,7 +162,7 @@ theorem denominator_frobenius_power_weight_bound {α β : Type} (hn : 0 < n) {de
   simp only [mul_one]
   exact_mod_cast this
 
-end WeightedChartLifting
+end Denominators2
 
 end ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 
@@ -391,7 +391,7 @@ theorem height_le_log_house {F : Type} [Field F] [NumberField F] (x : 𝓞 F) : 
 theorem logHeight_norm_eq {F : Type} [Field F] [NumberField F] (x : 𝓞 F) (hx : x ≠ 0) :
     integerLogHeight (Algebra.norm ℤ x) = logNorm2 x := by
   unfold integerLogHeight logNorm2
-  rw [max_eq_right (LogHouse.one_le_abs_norm_of_ne_zero2 x hx)]
+  rw [max_eq_right (HeightLemmas3.one_le_abs_norm_of_ne_zero2 x hx)]
 
 theorem period_height_bounds : HouseBoundsStatement := by
   intro F _ _

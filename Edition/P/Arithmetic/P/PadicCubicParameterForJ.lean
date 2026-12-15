@@ -32,19 +32,19 @@ theorem norm_729_eq_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 3) : ‖(729 : Padi
     rw [map_natCast]; norm_num
   rw [h, PadicAlgCl.norm_extends, Padic.norm_natCast_eq_one_iff]
   have h3 : Nat.Coprime p 3 := (Nat.coprime_primes (Fact.out) Nat.prime_three).2 hp
-  have h6 := Nat.Coprime.pow_right 6 h3
-  norm_num at h6
-  exact h6
+  have hCoprimePow := Nat.Coprime.pow_right 6 h3
+  norm_num at hCoprimePow
+  exact hCoprimePow
 
 end exists_cubic_parameter_for_j
 
 theorem exists_cubic_parameter_for_j : AdmissibleParameterForJ := by
   intro p _ j hp
   set Q : (PadicAlgCl p)[X] := (X + C 27) * (X + C 3) ^ 3 - C j * X with hQ
-  have hdeg : Q.natDegree = 4 := by rw [hQ]; compute_degree!
-  have hMon : Q.Monic := by rw [hQ]; monicity!
-  have hSplit7 : Q.Splits := IsAlgClosed.splits Q
-  have h0 := hSplit7.coeff_zero_eq_prod_roots_of_monic hMon
+  have hDegreeFour : Q.natDegree = 4 := by rw [hQ]; compute_degree!
+  have hMonicQ : Q.Monic := by rw [hQ]; monicity!
+  have hSplitsQ : Q.Splits := IsAlgClosed.splits Q
+  have h0 := hSplitsQ.coeff_zero_eq_prod_roots_of_monic hMonicQ
   have hc : Q.coeff 0 = 729 := by
     rw [coeff_zero_eq_eval_zero, hQ]; simp; norm_num
   have hn : ‖Q.roots.prod‖ = 1 := by
@@ -52,18 +52,18 @@ theorem exists_cubic_parameter_for_j : AdmissibleParameterForJ := by
     rw [hc, exists_cubic_parameter_for_j.norm_729_eq_one hp, norm_mul, norm_pow, norm_neg, norm_one, one_pow,
       one_mul] at this
     exact this.symm
-  obtain ⟨γ, hGammaLift, hγ⟩ : ∃ γ ∈ Q.roots, 1 ≤ ‖γ‖ := by
+  obtain ⟨γ, hRootMem, hγ⟩ : ∃ γ ∈ Q.roots, 1 ≤ ‖γ‖ := by
     by_contra hcon
     push Not at hcon
     rcases exists_cubic_parameter_for_j.empty_or_norm_prod_lt_one Q.roots hcon with h | h
     · obtain ⟨x, hx⟩ := IsAlgClosed.exists_root Q (by
-        rw [degree_eq_natDegree hMon.ne_zero, hdeg]; decide)
-      have hm := (mem_roots hMon.ne_zero).2 hx
+        rw [degree_eq_natDegree hMonicQ.ne_zero, hDegreeFour]; decide)
+      have hm := (mem_roots hMonicQ.ne_zero).2 hx
       rw [h] at hm
       simp at hm
     · linarith
   have heq : (γ + 27) * (γ + 3) ^ 3 - j * γ = 0 := by
-    have := (mem_roots hMon.ne_zero).1 hGammaLift
+    have := (mem_roots hMonicQ.ne_zero).1 hRootMem
     simpa [hQ] using this
   obtain ⟨α, hα⟩ := IsAlgClosed.exists_pow_nat_eq (γ + 27) (by norm_num : 0 < 3)
   refine ⟨α, ?_, ?_⟩

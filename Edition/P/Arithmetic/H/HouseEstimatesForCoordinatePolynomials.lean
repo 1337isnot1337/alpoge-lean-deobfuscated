@@ -10,7 +10,7 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore
-namespace IntegerCoordinatePolynomials
+namespace Tower3
 open AuxiliaryTheory MvPolynomial NumberField
 
 section House
@@ -50,6 +50,6 @@ theorem house_pow_le2 (x : F) (e : ℕ) : house (x ^ e) ≤ house x ^ e := by
 
 end House
 
-end IntegerCoordinatePolynomials
+end Tower3
 
 end ArithmeticCore

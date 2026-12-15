@@ -59,7 +59,7 @@ theorem logDeriv_residual_mem_valuationSubring {F : Type} [Field F] (𝒢 : Germ
     have h1 : ¬ O.valuation g ≤ 1 := fun h => hg ((O.valuation_le_one_iff g).mp h)
     rw [map_inv₀]
     exact inv_lt_one_of_one_lt₀ (lt_of_not_ge h1)
-  have hVal2 : ∀ x : 𝒢.K, φ x ∈ O → O.valuation (g⁻¹ * φ x) < 1 := fun x hx => by
+  have hValLt : ∀ x : 𝒢.K, φ x ∈ O → O.valuation (g⁻¹ * φ x) < 1 := fun x hx => by
     rw [map_mul]
     exact mul_lt_one_of_lt_of_le hπ ((O.valuation_le_one_iff _).mpr hx)
   obtain ⟨c, hc⟩ := hRelated3 v' (fun i x => hv' i x) O (trivialValuationCharData O b hValNat4) (g⁻¹ • D')
@@ -72,7 +72,7 @@ theorem logDeriv_residual_mem_valuationSubring {F : Type} [Field F] (𝒢 : Germ
             g⁻¹ * φ (D (f m) / f m) := by
           simp [trivialValuationCharData, hD', map_div₀, mul_div_assoc]
         rw [e]
-        exact hVal2 _ (hf m))
+        exact hValLt _ (hf m))
   set e : ι → AlgebraicClosure 𝒢.K := fun l' =>
     g⁻¹ * φ (D (ξ l') / ξ l') + ∑ i, c i * φ (v i (ξ l') / ξ l') with heDef
   have he : ∀ l', O.valuation (e l') < 1 := fun l' => by
@@ -83,9 +83,9 @@ theorem logDeriv_residual_mem_valuationSubring {F : Type} [Field F] (𝒢 : Germ
         sum_smul_derivation_apply6, smul_eq_mul, hD', hv', map_div₀, add_div,
         Finset.sum_div, mul_div_assoc]
   have key : g⁻¹ * g = e l - ∑ k, e (I' k) * φ (W k l) := by
-    have hPhiRelation : ∀ i, φ (v i (ξ l) / ξ l) = ∑ k, φ (v i (ξ (I' k)) / ξ (I' k)) * φ (W k l) :=
+    have hPhiSum : ∀ i, φ (v i (ξ l) / ξ l) = ∑ k, φ (v i (ξ (I' k)) / ξ (I' k)) * φ (W k l) :=
       fun i => by rw [hW i l]; simp [map_sum, map_mul]
-    simp only [hgDef, heDef, map_sub, map_sum, map_mul, hPhiRelation, add_mul, Finset.sum_add_distrib,
+    simp only [hgDef, heDef, map_sub, map_sum, map_mul, hPhiSum, add_mul, Finset.sum_add_distrib,
       Finset.sum_mul, Finset.mul_sum, mul_sub]
     rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
       (f := fun k i => c i * φ (v i (ξ (I' k)) / ξ (I' k)) * φ (W k l))]
@@ -163,17 +163,17 @@ theorem logDeriv_elimination_identity {F β ι μ κ : Type} [Field F] [Fintype 
       ∑ a, (C ᵥ* matA2) (If a) / muVec (If a) * (((ratioMinorMatrix muVec matA2 If)⁻¹ * coeffMatrix4) a l / xi l -
         ∑ k, ((ratioMinorMatrix muVec matA2 If)⁻¹ * coeffMatrix4) a (xiIndices k) / xi (xiIndices k) *
           (((ratioMinorMatrix xi weightedWittMinor xiIndices)⁻¹ * weightedWittMinor) k l / xi l)) := by
-  set rowProfile := ratioMinorMatrix muVec matA2 If
-  set SingleStepContraction := ratioMinorMatrix xi weightedWittMinor xiIndices
+  set logDerivA := ratioMinorMatrix muVec matA2 If
+  set logDerivB := ratioMinorMatrix xi weightedWittMinor xiIndices
   set c : β → F := fun a => (C ᵥ* matA2) (If a) / muVec (If a) with hcEq
-  have hc : C ᵥ* rowProfile = c := by
+  have hc : C ᵥ* logDerivA = c := by
     ext a
-    simp only [rowProfile, c, ratioMinorMatrix, Matrix.vecMul, dotProduct, Matrix.of_apply, Finset.sum_div,
+    simp only [logDerivA, c, ratioMinorMatrix, Matrix.vecMul, dotProduct, Matrix.of_apply, Finset.sum_div,
       mul_div_assoc]
-  have hC : C = c ᵥ* rowProfile⁻¹ := by
+  have hC : C = c ᵥ* logDerivA⁻¹ := by
     rw [← hc, Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hu),
       Matrix.vecMul_one]
-  have hVecMulEq2 : C ᵥ* coeffMatrix4 = c ᵥ* (rowProfile⁻¹ * coeffMatrix4) := by rw [← Matrix.vecMul_vecMul, ← hC]
+  have hVecMulEq2 : C ᵥ* coeffMatrix4 = c ᵥ* (logDerivA⁻¹ * coeffMatrix4) := by rw [← Matrix.vecMul_vecMul, ← hC]
   change _ = ∑ a, c a * _
   rw [Matrix.neg_vecMul, Matrix.vecMul_vecMul, hVecMulEq2]
   simp only [Pi.add_apply, Pi.neg_apply, Matrix.vecMul, dotProduct]
@@ -226,14 +226,14 @@ theorem linear_independent_rows_of_log_det_ne_zero {F : Type} [Field F] [CharZer
   have hRowIndep : LinearIndependent 𝒢.K M.row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
-    have hWitness : g ᵥ* (Matrix.of fun a i => v a ((ξ ∘ I) i) / (ξ ∘ I) i) = 0 := by
+    have hMulZero : g ᵥ* (Matrix.of fun a i => v a ((ξ ∘ I) i) / (ξ ∘ I) i) = 0 := by
       ext j
       have := congrFun hg (I j)
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.row, hM, Matrix.of_apply,
         Pi.zero_apply] at this
       simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, Function.comp_apply, Pi.zero_apply,
         ← mul_div_assoc, ← Finset.sum_div, this, zero_div]
-    exact congrFun (Matrix.eq_zero_of_vecMul_eq_zero hDetNe43 hWitness)
+    exact congrFun (Matrix.eq_zero_of_vecMul_eq_zero hDetNe43 hMulZero)
   have h1 := (hChainRule6 F 𝒢 a X L hRealizable6).1 (Fin r) ι M hι fun i j => hreg i j
   have h2 : M.map 𝒢.z.val = 𝒢.importedIteratedJumpAckermannBound v ξ := by ext i l; rfl
   rw [h2, hRowIndep.rank_matrix, Matrix.rank_eq_finrank_span_row] at h1
@@ -291,11 +291,11 @@ theorem cut_weight_sum_le (a' L r : ℕ) (hr : r ≤ a') :
     calc c = c ^ 1 := (pow_one c).symm
       _ ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
   have e2 : c ^ 2 ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
-  have e3 : c ^ 3 ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
-  have hEstimate12 : c ^ 4 ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
+  have hCPowThree : c ^ 3 ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
+  have hCPowFour : c ^ 4 ≤ c ^ 5 := Nat.pow_le_pow_right hc0 (by norm_num)
   have e0 : 1 ≤ c ^ 5 := Nat.one_le_pow _ _ hc0
-  have invLogPow : (r + 6) * c ≤ c ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right c hrc
-  have hSix2 : 6 * c ^ 5 ≤ c ^ 6 := by
+  have hMulLeSq : (r + 6) * c ≤ c ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right c hrc
+  have hSixMulLe : 6 * c ^ 5 ≤ c ^ 6 := by
     rw [pow_succ, mul_comm 6]
     exact Nat.mul_le_mul_left _ (by omega)
   omega
@@ -329,9 +329,9 @@ theorem logDeriv_expand_in_dual_basis {K : Type} [Field K] [CharZero K] {r : ℕ
     simp only [Matrix.mul_apply, hG, Matrix.of_apply, Matrix.one_apply, ← mul_div_assoc,
       ← Finset.sum_div, h]
     split_ifs <;> simp [hξ]
-  have hG3 : G * P = 1 := mul_eq_one_comm.mp hPG
+  have hGPInv : G * P = 1 := mul_eq_one_comm.mp hPG
   have e : ∀ b, ∑ k, G i k * P k b = if i = b then 1 else 0 := fun b => by
-    have h := congrFun (congrFun hG3 i) b
+    have h := congrFun (congrFun hGPInv i) b
     simpa [Matrix.mul_apply, Matrix.one_apply] using h
   calc v i (ξ l) / ξ l = ∑ b, (∑ k, G i k * P k b) * (v b (ξ l) / ξ l) := by
         simp [e]

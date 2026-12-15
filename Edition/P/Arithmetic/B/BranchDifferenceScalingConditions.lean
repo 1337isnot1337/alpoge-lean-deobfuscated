@@ -68,14 +68,14 @@ structure BranchScalingData (c : ChartPairSelection s ψ φ) (lam : WeightedBasi
     ScaledDifferenceBounds v.1 (U : X.F)⁻¹ C.a (c.raise (infiniteLabel v)) (c.lower (infiniteLabel v))
 
 structure CompatibleScaledChartData (c : ChartPairSelection s ψ φ) (f : WeightedBasisIndex s.σ.g → X.K) (U q : ℕ) (t : ChartPairTables s ψ φ X.F) : Prop where
-  isProjective : C.CompatibleBranchData f t.base
+  compat16 : C.CompatibleBranchData f t.base
   U_eq : t.base.U = U
   baseInvU : t.base.invU = (U : X.F)⁻¹
-  mk_eq_of_eventuallyEq : t.base.q = q
+  hBaseQ : t.base.q = q
   baseInvQ : t.base.scale33 = (q : X.F)⁻¹
   canonical : ∀ i η, (t.classes.table i η).RepresentsEquationsAndTraces (C.eventual_base_mem η)
     fun j => c.scale_transfer_props (q : X.F) (q : X.F)⁻¹ i j • C.extendedFrameValues f η j
-  multiplicity_slice_apply : ∀ i j k, t.part i j k = rescaleByPowers (C.a k - C.a j) (t.small c i) (c.raise i j k) (c.lower i j k)
+  partEq : ∀ i j k, t.part i j k = rescaleByPowers (C.a k - C.a j) (t.small c i) (c.raise i j k) (c.lower i j k)
   ratioEq : ∀ i j k, t.complement2 i j k = t.small c i / t.part i j k
   pair : ∀ p, ∀ l ∉ X.S, C.pair l = (c.first p, c.second p) → ∀ z ∈ t.selectiveStack c (.inl p), FinitePlace.mk l z ≤ 1
 

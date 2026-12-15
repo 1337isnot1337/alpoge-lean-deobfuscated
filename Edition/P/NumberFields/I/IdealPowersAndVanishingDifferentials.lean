@@ -48,26 +48,26 @@ theorem local_power_criterion_of_different : reductionFromSharedHypothesis := by
   have hA : ∀ a, a ∈ A ↔ a • ω = 0 := fun a => Submodule.mem_annihilator_span_singleton ω a
   have hD : differentIdeal ℤ (𝓞 F) ≤ A := fun δ hδ => (hA δ).2 (LocalPowerCriterionForZeroDifferential.different_smul_eq_zero hK hδ ω)
   by_contra hNonzero
-  have hTop5 : A ≠ ⊤ := by
+  have hANeTop : A ≠ ⊤ := by
     intro h
     apply hNonzero
     simpa using (hA 1).1 (h ▸ Submodule.mem_top)
-  obtain ⟨M, hM, hMAux8⟩ := Ideal.exists_le_maximal A hTop5
+  obtain ⟨M, hM, hALeM⟩ := Ideal.exists_le_maximal A hANeTop
   have hD0 : differentIdeal ℤ (𝓞 F) ≠ ⊥ := differentIdeal_ne_bot
-  have hDNe3 : differentIdeal ℤ (𝓞 F) ≠ 0 := hD0
-  have hMBound : M ≠ ⊥ := fun h => hD0 (le_bot_iff.1 (h ▸ hD.trans hMAux8))
-  let v : HeightOneSpectrum (𝓞 F) := ⟨M, hM.isPrime, hMBound⟩
-  have hNz2 : v.asIdeal ≠ 0 := by simpa using v.ne_bot
-  have hLBound : differentTimesRadical F ≠ 0 :=
-    mul_ne_zero hDNe3 fun h => hD0 (by rw [eq_bot_iff, ← Submodule.zero_eq_bot, ← h]; exact Ideal.le_radical)
-  obtain ⟨e, c, hc, hLc⟩ := WfDvdMonoid.max_power_factor hLBound v.irreducible
+  have hDifferentNeZero : differentIdeal ℤ (𝓞 F) ≠ 0 := hD0
+  have hMNeBot : M ≠ ⊥ := fun h => hD0 (le_bot_iff.1 (h ▸ hD.trans hALeM))
+  let v : HeightOneSpectrum (𝓞 F) := ⟨M, hM.isPrime, hMNeBot⟩
+  have hIdealNeZero : v.asIdeal ≠ 0 := by simpa using v.ne_bot
+  have hProductNeZero : differentTimesRadical F ≠ 0 :=
+    mul_ne_zero hDifferentNeZero fun h => hD0 (by rw [eq_bot_iff, ← Submodule.zero_eq_bot, ← h]; exact Ideal.le_radical)
+  obtain ⟨e, c, hc, hLc⟩ := WfDvdMonoid.max_power_factor hProductNeZero v.irreducible
   have he1 : v.asIdeal ^ e ∣ differentTimesRadical F := ⟨c, hLc⟩
-  have hESq : ¬ v.asIdeal ^ (e + 1) ∣ differentTimesRadical F := by
+  have hPowSuccNotDvdProduct : ¬ v.asIdeal ^ (e + 1) ∣ differentTimesRadical F := by
     rintro ⟨d, hd⟩
     apply hc
     rw [hLc, pow_succ, mul_assoc] at hd
-    exact ⟨d, mul_left_cancel₀ (pow_ne_zero _ hNz2) hd⟩
-  obtain ⟨y, N, hN, -, hxy⟩ := hx v e he1 hESq
+    exact ⟨d, mul_left_cancel₀ (pow_ne_zero _ hIdealNeZero) hd⟩
+  obtain ⟨y, N, hN, -, hxy⟩ := hx v e he1 hPowSuccNotDvdProduct
   have hω : ω ∈ (v.asIdeal ^ (e - 1)) • (⊤ : Submodule (𝓞 F) (Ω[𝓞 F⁄ℤ])) := by
     have h1 := LocalPowerCriterionForZeroDifferential.differential_mem_pow_pred_smul v.asIdeal e _ hxy
     have h2 : KaehlerDifferential.D ℤ (𝓞 F) (y ^ N) ∈
@@ -78,40 +78,40 @@ theorem local_power_criterion_of_different : reductionFromSharedHypothesis := by
       rw [← map_add, sub_add_cancel]
     rw [h3]
     exact Submodule.add_mem _ h1 h2
-  have hDSpec : ¬ v.asIdeal ^ (e - 1 + 1) ∣ differentIdeal ℤ (𝓞 F) := by
+  have hPowSuccNotDvdDifferent : ¬ v.asIdeal ^ (e - 1 + 1) ∣ differentIdeal ℤ (𝓞 F) := by
     intro h
     rcases Nat.eq_zero_or_pos e with rfl | he
-    · apply hESq
+    · apply hPowSuccNotDvdProduct
       unfold differentTimesRadical
       exact h.trans (dvd_mul_right _ _)
     · rw [Nat.sub_add_cancel he] at h
-      apply hESq
+      apply hPowSuccNotDvdProduct
       have hle : differentIdeal ℤ (𝓞 F) ≤ v.asIdeal :=
         (Ideal.dvd_iff_le.1 h).trans (Ideal.pow_le_self he.ne')
-      have hMemRadical : (differentIdeal ℤ (𝓞 F)).radical ≤ v.asIdeal := v.isPrime.radical_le_iff.2 hle
+      have hRadicalLeIdeal : (differentIdeal ℤ (𝓞 F)).radical ≤ v.asIdeal := v.isPrime.radical_le_iff.2 hle
       unfold differentTimesRadical
       rw [pow_succ]
-      exact mul_dvd_mul h (Ideal.dvd_iff_le.2 hMemRadical)
-  obtain ⟨a, J, hIndexJ, hDJ⟩ := WfDvdMonoid.max_power_factor hDNe3 v.irreducible
+      exact mul_dvd_mul h (Ideal.dvd_iff_le.2 hRadicalLeIdeal)
+  obtain ⟨a, J, hFactorEq, hNotDvdJ⟩ := WfDvdMonoid.max_power_factor hDifferentNeZero v.irreducible
   have ha : a ≤ e - 1 := by
     by_contra h
-    apply hDSpec
-    rw [hDJ]
+    apply hPowSuccNotDvdDifferent
+    rw [hNotDvdJ]
     exact dvd_mul_of_dvd_left (pow_dvd_pow _ (by omega)) _
   obtain ⟨t, htJ, htv⟩ : ∃ t ∈ J, t ∉ v.asIdeal := by
     by_contra h
     push_neg at h
-    exact hIndexJ (Ideal.dvd_iff_le.2 fun t ht => h t ht)
-  have hVanish2 : ∀ m ∈ (v.asIdeal ^ (e - 1)) • (⊤ : Submodule (𝓞 F) (Ω[𝓞 F⁄ℤ])), t • m = 0 := by
+    exact hFactorEq (Ideal.dvd_iff_le.2 fun t ht => h t ht)
+  have hAnnihilatesPowSmul : ∀ m ∈ (v.asIdeal ^ (e - 1)) • (⊤ : Submodule (𝓞 F) (Ω[𝓞 F⁄ℤ])), t • m = 0 := by
     intro m hm
     refine Submodule.smul_induction_on (p := fun m => t • m = 0) hm ?_ ?_
     · intro r hr n _
       rw [smul_smul]
       apply LocalPowerCriterionForZeroDifferential.different_smul_eq_zero hK
-      rw [hDJ, mul_comm t r]
+      rw [hNotDvdJ, mul_comm t r]
       exact Ideal.mul_mem_mul (Ideal.pow_le_pow_right ha hr) htJ
     · intro m₁ m₂ h1 h2
       rw [smul_add, h1, h2, add_zero]
-  exact htv (hMAux8 ((hA t).2 (hVanish2 ω hω)))
+  exact htv (hALeM ((hA t).2 (hAnnihilatesPowSmul ω hω)))
 
 end ArithmeticCore.NumberFields

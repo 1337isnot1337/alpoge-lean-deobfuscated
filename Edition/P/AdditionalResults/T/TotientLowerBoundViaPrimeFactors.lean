@@ -41,9 +41,9 @@ theorem le_log_two_succ_mul_totient (n : ℕ) : n ≤ (Nat.log 2 n + 1) * n.toti
   · simp
   have hprime : ∀ q ∈ n.primeFactors, 2 ≤ q := fun q hq =>
     (Nat.prime_of_mem_primeFactors hq).two_le
-  have hProdBound : 0 < ∏ q ∈ n.primeFactors, q :=
+  have hRadPos : 0 < ∏ q ∈ n.primeFactors, q :=
     Finset.prod_pos fun q hq => by have := hprime q hq; omega
-  have hlog : n.primeFactors.card ≤ Nat.log 2 n := by
+  have hCardLeLog : n.primeFactors.card ≤ Nat.log 2 n := by
     apply Nat.le_log_of_pow_le one_lt_two
     calc 2 ^ n.primeFactors.card ≤ ∏ q ∈ n.primeFactors, q :=
           Finset.pow_card_le_prod _ _ _ hprime
@@ -57,7 +57,7 @@ theorem le_log_two_succ_mul_totient (n : ℕ) : n ≤ (Nat.log 2 n + 1) * n.toti
       _ = (n.primeFactors.card + 1) * (n.totient * ∏ q ∈ n.primeFactors, q) := by
           rw [Nat.totient_mul_prod_primeFactors]
       _ = ((n.primeFactors.card + 1) * n.totient) * ∏ q ∈ n.primeFactors, q := by ring
-  calc n ≤ (n.primeFactors.card + 1) * n.totient := Nat.le_of_mul_le_mul_right key hProdBound
+  calc n ≤ (n.primeFactors.card + 1) * n.totient := Nat.le_of_mul_le_mul_right key hRadPos
     _ ≤ (Nat.log 2 n + 1) * n.totient := Nat.mul_le_mul_right _ (by omega)
 
 end Nat

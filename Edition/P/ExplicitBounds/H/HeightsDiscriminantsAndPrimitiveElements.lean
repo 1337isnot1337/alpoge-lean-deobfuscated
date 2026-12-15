@@ -136,7 +136,7 @@ theorem nonarch_sup_mulSupport_finite {K ι : Type*} [Field K] [Height.Admissibl
       ⨆ i, v.val (x i)).HasFiniteMulSupport := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
   refine (Set.finite_iUnion fun j : {j // x j ≠ 0} =>
-    Height.AdmissibleAbsValues.hasFiniteMulSupport j.2).subset fun v hWitness => by_contra fun c => hWitness ?_
+    Height.AdmissibleAbsValues.hasFiniteMulSupport j.2).subset fun v hvMem => by_contra fun c => hvMem ?_
   have e (j) (h : x j ≠ 0) : v.val (x j) = 1 :=
     by_contra fun n => c (Set.mem_iUnion.2 ⟨⟨j, h⟩, n⟩)
   have : Nonempty ι := ⟨i⟩
@@ -192,15 +192,15 @@ theorem mulHeight1_le_of_integral_bound {z : K} (hz : IsIntegral ℤ z) {C : ℝ
   rw [← InfinitePlace.norm_embedding_eq]
   exact h _
 
-theorem mul_height_le_of_integral_mul {z : K} {d : ℕ} (hd : d ≠ 0) {C : ℝ} (hC : 1 ≤ C) (hNeZero2 : (d : ℝ) ≤ C)
+theorem mul_height_le_of_integral_mul {z : K} {d : ℕ} (hd : d ≠ 0) {C : ℝ} (hC : 1 ≤ C) (hDLeC2 : (d : ℝ) ≤ C)
     (hz : IsIntegral ℤ (d * z)) (h : ∀ φ : K →+* ℂ, ‖φ z‖ ≤ C) :
     mulHeight₁ z ≤ C ^ (3 * Module.finrank ℚ K) := by
   have h1 : mulHeight₁ (d : K) ≤ C ^ Module.finrank ℚ K :=
-    mulHeight1_le_of_integral_bound (isIntegral_natCast d) hC fun φ => by simpa using hNeZero2
+    mulHeight1_le_of_integral_bound (isIntegral_natCast d) hC fun φ => by simpa using hDLeC2
   have h2 : mulHeight₁ (d * z : K) ≤ (C * C) ^ Module.finrank ℚ K :=
     mulHeight1_le_of_integral_bound hz (one_le_mul_of_one_le_of_one_le hC hC) fun φ => by
       rw [map_mul, norm_mul]
-      exact mul_le_mul (by simpa using hNeZero2) (h φ) (norm_nonneg _) (by linarith)
+      exact mul_le_mul (by simpa using hDLeC2) (h φ) (norm_nonneg _) (by linarith)
   have hd' : (d : K) ≠ 0 := by exact_mod_cast hd
   calc mulHeight₁ z = mulHeight₁ ((d : K)⁻¹ * (d * z)) := by rw [inv_mul_cancel_left₀ hd']
     _ ≤ mulHeight₁ (d : K)⁻¹ * mulHeight₁ (d * z : K) := mulHeight₁_mul_le _ _
@@ -293,7 +293,7 @@ theorem discr_le_of_primitive_element {a : K} (ha : IsIntegral ℤ a) (hg : ℚ�
     rwa [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ ha, derivative_map,
       aeval_map_algebraMap, ← h3] at this
   set C := (n + 1) * ((B * 2) ^ n * (n + 1) * B ^ n) with hC
-  have hOneLe2 : 1 ≤ C := Nat.pos_of_ne_zero (by positivity)
+  have hOneLeC : 1 ≤ C := Nat.pos_of_ne_zero (by positivity)
   have h5 : ∀ φ : K →+* ℂ, ‖φ y‖ ≤ C := fun φ => by
     rw [h3, aeval_eq_sum_range' (n := n + 1)
       (Nat.lt_succ_of_le ((natDegree_derivative_le _).trans
@@ -301,34 +301,34 @@ theorem discr_le_of_primitive_element {a : K} (ha : IsIntegral ℤ a) (hg : ℚ�
     refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _
       (((B * 2) ^ n * (n + 1) * B ^ n : ℕ) : ℝ) fun i hi => ?_).trans (by simp [hC]))
     have hi : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.1 hi)
-    have h6 : ((|(minpoly ℤ a).coeff (i + 1)| : ℤ) : ℝ) ≤ ((B * 2) ^ n : ℕ) := by
+    have hCoeffBound56 : ((|(minpoly ℤ a).coeff (i + 1)| : ℤ) : ℝ) ≤ ((B * 2) ^ n : ℕ) := by
       rw [Int.abs_eq_natAbs]
       exact_mod_cast minpoly_coeff_natAbs_le ha hn hB h (i + 1)
     rw [coeff_derivative, zsmul_eq_mul, map_mul, map_intCast, map_pow, norm_mul, norm_pow,
       Complex.norm_intCast, Int.cast_mul, abs_mul, ← Int.cast_abs, Nat.cast_mul, Nat.cast_mul]
-    refine mul_le_mul (mul_le_mul h6 ?_ (abs_nonneg _) (by positivity)) ?_ (by positivity)
+    refine mul_le_mul (mul_le_mul hCoeffBound56 ?_ (abs_nonneg _) (by positivity)) ?_ (by positivity)
       (by positivity)
     · rw [abs_of_nonneg (by positivity)]
       exact_mod_cast Nat.succ_le_succ hi
     · rw [Nat.cast_pow]
       exact (pow_le_pow_left₀ (norm_nonneg _) (h φ) _).trans
         (pow_le_pow_right₀ (by exact_mod_cast hB) hi)
-  have h6 := mulHeight1_le_of_integral_bound y.isIntegral_coe (by exact_mod_cast hOneLe2) h5
+  have hCoeffBound56 := mulHeight1_le_of_integral_bound y.isIntegral_coe (by exact_mod_cast hOneLeC) h5
   obtain ⟨d, hd, hle, hint⟩ := exists_nat_le_mulHeight₁ (y : K)⁻¹
   rw [mulHeight₁_inv] at hle
   have h7 : d ≤ C ^ n := by
-    have : d ≤ C ^ finrank ℚ K := by exact_mod_cast hle.trans h6
-    exact this.trans (Nat.pow_le_pow_right hOneLe2 hn)
-  have hAuxBound : (d : 𝓞 K) = y * ⟨_, hint⟩ := by
+    have : d ≤ C ^ finrank ℚ K := by exact_mod_cast hle.trans hCoeffBound56
+    exact this.trans (Nat.pow_le_pow_right hOneLeC hn)
+  have hDEq : (d : 𝓞 K) = y * ⟨_, hint⟩ := by
     apply RingOfIntegers.ext
     change ((d : 𝓞 K) : K) = y * (d * (y : K)⁻¹)
     rw [show ((d : 𝓞 K) : K) = d from map_natCast (algebraMap (𝓞 K) K) d]
     field_simp
-  have hGrowth := Ideal.absNorm_dvd_absNorm_of_le
-    ((Ideal.span_singleton_le_iff_mem _).2 (hAuxBound ▸ Ideal.mul_mem_right _ _ h1 :
+  have hNormDvd := Ideal.absNorm_dvd_absNorm_of_le
+    ((Ideal.span_singleton_le_iff_mem _).2 (hDEq ▸ Ideal.mul_mem_right _ _ h1 :
       (d : 𝓞 K) ∈ differentIdeal ℤ (𝓞 K)))
-  rw [absNorm_differentIdeal K, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hGrowth
-  exact (Nat.le_of_dvd (by positivity) hGrowth).trans ((Nat.pow_le_pow_left h7 _).trans
+  rw [absNorm_differentIdeal K, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at hNormDvd
+  exact (Nat.le_of_dvd (by positivity) hNormDvd).trans ((Nat.pow_le_pow_left h7 _).trans
     (Nat.pow_le_pow_right (by positivity) hn))
 
 open MeasureTheory mixedEmbedding InfinitePlace NNReal ENNReal in

@@ -169,7 +169,7 @@ def HasNondegenerateNodes (h f : R[X]) : Prop := ∀ (k : Type) [CommRing k] [Is
 
 theorem hRootBound2 (hH : HasNondegenerateNodes h f) (rep : ∀ b, ∃ p q : R[X], b = aeval x p + aeval x q * v)
     (e1 : v ^ 2 + aeval x h * v = aeval x f) (e2 : 2 * v + aeval x h = 0)
-    (e3 : aeval x h.derivative * v = aeval x f.derivative) : Algebra.FormallyUnramified R B := by
+    (hDerivEq27 : aeval x h.derivative * v = aeval x f.derivative) : Algebra.FormallyUnramified R B := by
   have u : IsUnit (aeval x h.derivative ^ 2 - 2 * (aeval x h.derivative.derivative * v -
       aeval x f.derivative.derivative)) := by
     by_contra hu
@@ -178,29 +178,29 @@ theorem hRootBound2 (hH : HasNondegenerateNodes h f) (rep : ∀ b, ∃ p q : R[X
     refine hH (B ⧸ M) (π x) (π v) ?_ ?_ ?_ ?_ <;> simp only [aeval_algHom_apply]
     · simpa only [map_add, map_mul, map_pow] using congrArg π e1
     · simpa only [map_add, map_mul, map_ofNat, map_zero] using congrArg π e2
-    · simpa only [map_mul] using congrArg π e3
+    · simpa only [map_mul] using congrArg π hDerivEq27
     · have : π _ = 0 := Ideal.Quotient.eq_zero_iff_mem.2 hm
       simpa only [map_sub, map_mul, map_pow, map_ofNat] using this
   have d2 := congrArg (D R B) e2
-  have d3 := congrArg (D R B) e3
+  have d3 := congrArg (D R B) hDerivEq27
   rw [two_mul, map_add, map_add, map_zero, Derivation.map_aeval] at d2
   rw [Derivation.leibniz, Derivation.map_aeval, Derivation.map_aeval] at d3
-  have hxBound3 : D R B x = 0 := u.smul_eq_zero.1 (by
+  have hDxZero : D R B x = 0 := u.smul_eq_zero.1 (by
     linear_combination (norm := module) aeval x h.derivative • d2 - (2 : B) • d3)
-  have coordWeight : D R B v = 0 := u.smul_eq_zero.1 (by
+  have hDvZero : D R B v = 0 := u.smul_eq_zero.1 (by
     linear_combination (norm := module) aeval x h.derivative • d3 -
       (aeval x h.derivative.derivative * v - aeval x f.derivative.derivative) • d2)
   refine ⟨subsingleton_of_forall_eq 0 fun ω => ?_⟩
   have : Submodule.span B (Set.range (D R B)) ≤ ⊥ := Submodule.span_le.2 (by
     rintro _ ⟨b, rfl⟩
     obtain ⟨p, q, rfl⟩ := rep b
-    simp [Derivation.map_aeval, hxBound3, coordWeight])
+    simp [Derivation.map_aeval, hDxZero, hDvZero])
   exact this (span_range_derivation R B ▸ Submodule.mem_top)
 
 theorem IsBoundedPlanePresentation.exists_dualising_nodal_derivation2 (hIndexJ : WeightedCopyFamily.JacobianDerivationExists) (H : IsBoundedPlanePresentation h f x v) (hH : HasNondegenerateNodes h f) :
     ∃ δ : Derivation R B B, δ x = -(2 * v + aeval x h) ∧ IsDualising2 δ ∧ IsNodal2 δ := by
   obtain ⟨δ, hδ⟩ := hIndexJ R B 1 H.exists_decomp2
-  have hDeltaPos : ∀ p, δ (MvPolynomial.aeval ![v, x] p) =
+  have hDeltaAeval : ∀ p, δ (MvPolynomial.aeval ![v, x] p) =
       MvPolynomial.aeval ![v, x] (jacobianDet2 (fun _ : Fin 1 => rel h f) p) := hδ
   have jac : ∀ p, jacobianDet2 (fun _ : Fin 1 => rel h f) p = MvPolynomial.pderiv 0 p *
       (aeval (MvPolynomial.X 1) h.derivative * .X 0 - aeval (MvPolynomial.X 1) f.derivative) -
@@ -208,12 +208,12 @@ theorem IsBoundedPlanePresentation.exists_dualising_nodal_derivation2 (hIndexJ :
     unfold jacobianDet2
     rw [Matrix.det_fin_two]
     simp [rel, Derivation.map_aeval, MvPolynomial.pderiv_X, mul_comm]
-  have hxBound3 := hDeltaPos (.X 1)
-  have coordWeight := hDeltaPos (.X 0)
-  simp only [jac, map_sub, map_mul, map_add, ← aeval_algHom_apply, map_ofNat] at hxBound3 coordWeight
-  replace hxBound3 : δ x = -(2 * v + aeval x h) := by simpa [MvPolynomial.pderiv_X] using hxBound3
-  replace coordWeight : δ v = aeval x h.derivative * v - aeval x f.derivative := by simpa [MvPolynomial.pderiv_X] using coordWeight
-  refine ⟨δ, hxBound3, ⟨1, _, hδ⟩, ?_⟩
+  have hDxZero := hDeltaAeval (.X 1)
+  have hDvZero := hDeltaAeval (.X 0)
+  simp only [jac, map_sub, map_mul, map_add, ← aeval_algHom_apply, map_ofNat] at hDxZero hDvZero
+  replace hDxZero : δ x = -(2 * v + aeval x h) := by simpa [MvPolynomial.pderiv_X] using hDxZero
+  replace hDvZero : δ v = aeval x h.derivative * v - aeval x f.derivative := by simpa [MvPolynomial.pderiv_X] using hDvZero
+  refine ⟨δ, hDxZero, ⟨1, _, hδ⟩, ?_⟩
   let π := Ideal.Quotient.mkₐ R (Ideal.span (Set.range δ))
   have z : ∀ b, π (δ b) = 0 := fun b => Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨b, rfl⟩)
   refine hRootBound2 (x := π x) (v := π v) hH (fun b => ?_) ?_ ?_ ?_ <;> simp only [aeval_algHom_apply]
@@ -221,7 +221,7 @@ theorem IsBoundedPlanePresentation.exists_dualising_nodal_derivation2 (hIndexJ :
     obtain ⟨p, q, rfl⟩ := H.rep b
     exact ⟨p, q, by rw [map_add, map_mul]⟩
   · simpa only [map_add, map_mul, map_pow] using congrArg π H.eq
-  · simpa only [hxBound3, map_add, map_mul, map_ofNat, map_neg, neg_eq_zero] using z x
-  · simpa only [coordWeight, map_sub, map_mul, sub_eq_zero] using z v
+  · simpa only [hDxZero, map_add, map_mul, map_ofNat, map_neg, neg_eq_zero] using z x
+  · simpa only [hDvZero, map_sub, map_mul, sub_eq_zero] using z v
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.Surfaces

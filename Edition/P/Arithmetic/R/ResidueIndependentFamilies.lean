@@ -26,11 +26,11 @@ theorem valuation_coeff_le_of_residue_indep {M ι : Type} [Field M] [Algebra M L
     (s : Finset ι) (c : ι → M) {i : ι} (hi : i ∈ s) :
     R.valuation4 (algebraMap M L (c i)) ≤ R.valuation4 (∑ j ∈ s, c j • u j) := by
   classical
-  obtain ⟨i0, hiBound3, hmax⟩ := s.exists_max_image (fun j => R.valuation4 (algebraMap M L (c j))) ⟨i, hi⟩
+  obtain ⟨i0, hi0Mem2, hmax⟩ := s.exists_max_image (fun j => R.valuation4 (algebraMap M L (c j))) ⟨i, hi⟩
   refine (hmax i hi).trans ?_
   by_cases h0 : c i0 = 0
   · simp [h0]
-  have hNz2 : 0 < R.valuation4 (algebraMap M L (c i0)) := by
+  have hValPos : 0 < R.valuation4 (algebraMap M L (c i0)) := by
     rw [zero_lt_iff, Ne, Valuation.zero_iff, map_eq_zero]
     exact h0
   by_contra hlt
@@ -40,9 +40,9 @@ theorem valuation_coeff_le_of_residue_indep {M ι : Type} [Field M] [Algebra M L
       R.valuation4 (algebraMap M L (c j)) / R.valuation4 (algebraMap M L (c i0)) := by
     intro j
     simp only [haDef, map_div₀]
-  have haCondition : ∀ j ∈ s, algebraMap M L (a j) ∈ R.W := by
+  have hMemW : ∀ j ∈ s, algebraMap M L (a j) ∈ R.W := by
     intro j hj
-    rw [mem_iff_valuation_le_one, hva j, div_le_one₀ hNz2]
+    rw [mem_iff_valuation_le_one, hva j, div_le_one₀ hValPos]
     exact hmax j hj
   have hS : ∑ j ∈ s, c j • u j = c i0 • ∑ j ∈ s, a j • u j := by
     rw [Finset.smul_sum]
@@ -52,16 +52,16 @@ theorem valuation_coeff_le_of_residue_indep {M ι : Type} [Field M] [Algebra M L
     rw [hS, Algebra.smul_def, map_mul] at hlt
     have := hlt
     rw [← mul_one (R.valuation4 (algebraMap M L (c i0))), mul_assoc, one_mul] at this
-    exact (mul_lt_mul_iff_right₀ hNz2).mp this
+    exact (mul_lt_mul_iff_right₀ hValPos).mp this
   have hmem : ∀ j ∈ s, a j • u j ∈ R.W := fun j hj => by
     rw [Algebra.smul_def]
-    exact mul_mem (haCondition j hj) (hu j)
-  have hRootSum : ∑ j ∈ s, a j • u j ∈ R.W := R.W.sum_mem hmem
+    exact mul_mem (hMemW j hj) (hu j)
+  have hSumMem : ∑ j ∈ s, a j • u j ∈ R.W := R.W.sum_mem hmem
   have hres : ∑ j ∈ s, R.residueMap8 (algebraMap M L (a j)) * R.residueMap8 (u j) = 0 := by
-    rw [← (reduce_eq_zero_iff_valuation_lt_one2 hRootSum).mpr hlt', reduce_sum2 hmem]
+    rw [← (reduce_eq_zero_iff_valuation_lt_one2 hSumMem).mpr hlt', reduce_sum2 hmem]
     refine Finset.sum_congr rfl fun j hj => ?_
-    rw [Algebra.smul_def, reduce_mul3 (haCondition j hj) (hu j)]
-  have := h s a hres i0 hiBound3
+    rw [Algebra.smul_def, reduce_mul3 (hMemW j hj) (hu j)]
+  have := h s a hres i0 hi0Mem2
   simp [haDef, div_self h0] at this
 
 variable {ι : Type} {u : ι → L}
@@ -86,8 +86,8 @@ theorem HasIndependentReductions.sum_mem_iff (hu : R.HasIndependentReductions u)
 
 theorem HasIndependentReductions.exists_valuation_eq (hu : R.HasIndependentReductions u) {s : Finset ι} (hs : s.Nonempty)
     (c : ι → k) : ∃ i ∈ s, R.valuation4 (∑ j ∈ s, c j • u j) = R.valuation4 (algebraMap k L (c i)) := by
-  obtain ⟨i0, hiBound3, hmax⟩ := s.exists_max_image (fun j => R.valuation4 (algebraMap k L (c j))) hs
-  refine ⟨i0, hiBound3, le_antisymm ?_ (hu.valuation_coeff_le_sum s c hiBound3)⟩
+  obtain ⟨i0, hi0Mem2, hmax⟩ := s.exists_max_image (fun j => R.valuation4 (algebraMap k L (c j))) hs
+  refine ⟨i0, hi0Mem2, le_antisymm ?_ (hu.valuation_coeff_le_sum s c hi0Mem2)⟩
   refine Valuation.map_sum_le _ fun j hj => ?_
   rw [Algebra.smul_def, map_mul, hu.valuation_eq_one2, mul_one]
   exact hmax j hj

@@ -116,9 +116,9 @@ private structure CertificateValid (n : ℕ) (s : ChartCertificate2) (ρ target8
 private lemma certificateValid_of_check {n : ℕ} {s : ChartCertificate2} {ρ target8 : List SparsePoly}
     (h : s.check n ρ target8 = true) : s.CertificateValid n ρ target8 := by
   simp only [check, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, hAuxBound⟩, hGrowth⟩, hAux2⟩, hEleven⟩, h12⟩,
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, hValArchBounds⟩, h7⟩, hAuxBound⟩, hGrowth⟩, hAux⟩, hEleven⟩, h12⟩,
     h13⟩, hFour⟩, hPowLe2⟩, hSixteenLe⟩, hNumericalBound⟩, hPow18⟩, hPow19⟩, hLast13⟩ := h
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, hAuxBound, hGrowth, hAux2, hEleven, h12, h13, hFour, hPowLe2, hSixteenLe, hNumericalBound, hPow18, hPow19,
+  exact ⟨h1, h2, h3, h4, h5, hValArchBounds, h7, hAuxBound, hGrowth, hAux, hEleven, h12, h13, hFour, hPowLe2, hSixteenLe, hNumericalBound, hPow18, hPow19,
     fun x hx => ⟨(hLast13 x hx).1.1, (hLast13 x hx).1.2, (hLast13 x hx).2⟩⟩
 
 variable (n : ℕ) (s : ChartCertificate2)
@@ -382,15 +382,15 @@ private lemma exists_equationAt_of_mem (hc : s.CertificateValid n ρ target8) {e
     simp only [Fin.val_last, ↓reduceIte]
   · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 he
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hp
-    have hkBound5 : k < s.others.length := by rw [List.length_zip] at hk; omega
-    have hkBound6 : k < s.relations3.length := by rw [List.length_zip] at hk; omega
-    have hlt : s.others[k] < n := hc.hOthersLt _ (List.getElem_mem hkBound5)
+    have hkOthers : k < s.others.length := by rw [List.length_zip] at hk; omega
+    have hkLen : k < s.relations3.length := by rw [List.length_zip] at hk; omega
+    have hlt : s.others[k] < n := hc.hOthersLt _ (List.getElem_mem hkOthers)
     refine ⟨⟨s.others[k], by omega⟩,
-      (mem_dependentVars_iff n s _).2 (Or.inr (List.getElem_mem hkBound5)), ?_⟩
+      (mem_dependentVars_iff n s _).2 (Or.inr (List.getElem_mem hkOthers)), ?_⟩
     rw [equationAt]
     simp only [Nat.ne_of_lt hlt, ↓reduceIte, List.getElem_zip,
-      hc.hOthersNodup.idxOf_getElem k hkBound5]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hkBound6, Option.getD_some]
+      hc.hOthersNodup.idxOf_getElem k hkOthers]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hkLen, Option.getD_some]
 
 private lemma delta_mul_relation_mem_span (hc : s.CertificateValid n ρ target8) (j : Fin ρ.length) :
     (ordinaryCotangentRealization laws hc).Δ * rename Fin.castSucc ((ρ.get j).toMvPolynomial2 n) ∈
@@ -405,10 +405,10 @@ private lemma delta_mul_relation_mem_span (hc : s.CertificateValid n ρ target8)
   rw [List.get_eq_getElem, h]
   refine list_sum_mem fun y hy => ?_
   obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hy
-  obtain ⟨i, hi, hIntegrableExp⟩ := exists_equationAt_of_mem hc (List.of_mem_zip (a := x.1) (b := x.2) hx).2
+  obtain ⟨i, hi, hiSpec⟩ := exists_equationAt_of_mem hc (List.of_mem_zip (a := x.1) (b := x.2) hx).2
   refine Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨⟨i, hi⟩, ?_⟩)
   change (s.equationAt n i).toMvPolynomial2 (n + 1) = _
-  rw [hIntegrableExp]
+  rw [hiSpec]
 
 private lemma presentation_isBounded (hc : s.CertificateValid n ρ target8) {b : ℕ} (hb : s.size n ≤ b) :
     (ordinaryCotangentRealization laws hc).HasComplexityAtMost b := by
@@ -418,8 +418,8 @@ private lemma presentation_isBounded (hc : s.CertificateValid n ρ target8) {b :
     have h1 := List.le_sum_of_mem (List.mem_map_of_mem (f := SparsePoly.size (n + 1)) hp)
     have h2 : ((s.delta :: s.equations n).map (SparsePoly.size (n + 1))).sum ≤ b := by
       unfold ChartCertificate2.size at hb; omega
-    obtain ⟨hd, hCoeffBound⟩ := laws.2.2.2.2.2.2.2.2.2.2.2.2.1 (n + 1) p
-    refine ⟨by omega, fun a => (hCoeffBound a).trans ?_⟩
+    obtain ⟨hd, hTail⟩ := laws.2.2.2.2.2.2.2.2.2.2.2.2.1 (n + 1) p
+    refine ⟨by omega, fun a => (hTail a).trans ?_⟩
     exact_mod_cast h1.trans h2
   refine ⟨?_, fun i => hp _ (List.mem_cons_of_mem _ (equationAt_mem_equations hc i i.2)),
     hp _ (List.mem_cons.2 (Or.inl rfl))⟩
@@ -444,14 +444,14 @@ end ChartCertificate2
 
 theorem check_sound : soundFromInterpretation := by
   classical
-  intro laws n ρ c hValid7
+  intro laws n ρ c hCheck
   simp only [checkCover, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq, List.all_eq_true,
-    List.mem_range] at hValid7
-  obtain ⟨⟨⟨⟨hN, -⟩, -⟩, auxiliaryBlockCompatibility⟩, imported_bound_spec⟩ := hValid7
+    List.mem_range] at hCheck
+  obtain ⟨⟨⟨⟨hN, -⟩, -⟩, hBound⟩, hRest⟩ := hCheck
   have hc : ∀ t : Fin c.1.length,
       (c.1.get t).CertificateValid n ρ ((c.1.map (ChartCertificate2.substitutedDelta n)).take t) := by
     intro t
-    have h := imported_bound_spec t t.isLt
+    have h := hRest t t.isLt
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem t.isLt, Option.getD_some] at h
     exact ChartCertificate2.certificateValid_of_check h
   have hsize : ∀ t : Fin c.1.length, (c.1.get t).size n ≤ sizeBound9 n c := by
@@ -473,7 +473,7 @@ theorem check_sound : soundFromInterpretation := by
       aeval x ((c.1[t].substitutedDelta n).toMvPolynomial2 n) ≠ 0 := by
     by_contra hno
     push Not at hno
-    have h := congrArg (aeval x) ((laws.polyEq_true_iff _ _ _).1 auxiliaryBlockCompatibility)
+    have h := congrArg (aeval x) ((laws.polyEq_true_iff _ _ _).1 hBound)
     rw [laws.asUnivariate_add, map_add,
       laws.aeval_sumProducts_eq_zero x _ (fun p hp => hρ _ (List.of_mem_zip (a := p.1) hp).2),
       laws.aeval_sumProducts_eq_zero x _ ?_, laws.2.2.2.2.1, aeval_C, add_zero] at h

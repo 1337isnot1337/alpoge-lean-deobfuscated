@@ -12,8 +12,8 @@ namespace SmoothHypersurfaces2.Vojta
 
 theorem succ_witness_bound : ArithmeticComputability2 → HeightScaleEstimates → LocalMatrixApproximationBound := by
   refine fun _ _ => ⟨Nat.succ, Computable.succ, fun σ n hn K _ _ S g hg => ?_⟩
-  obtain ⟨γ, b, prodB, b1, hb⟩ := BoundedLatticeApproximation.exists_gl_bounded_lattice_approximation (BoundedLatticeApproximation.exists_ideal_element_dvd_bounded_multiple K) S g hg
-  refine ⟨γ, b, prodB, b1.trans ?_, hb⟩
+  obtain ⟨γ, b, hProdB, hScaledLe, hb⟩ := BoundedLatticeApproximation.exists_gl_bounded_lattice_approximation (BoundedLatticeApproximation.exists_ideal_element_dvd_bounded_multiple K) S g hg
+  refine ⟨γ, b, hProdB, hScaledLe.trans ?_, hb⟩
   have d1 : (1 : ℝ) ≤ |(NumberField.discr K : ℝ)| := by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero K)
   have r1 : 0 < Module.finrank ℚ K := Module.finrank_pos
   generalize |(NumberField.discr K : ℝ)| = D at d1 ⊢

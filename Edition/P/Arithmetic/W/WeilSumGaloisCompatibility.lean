@@ -10,7 +10,7 @@ public import P.Arithmetic.C.CartanNormalizerSumGaloisDescent
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open StatementData ArithmeticResults Matrix
 open scoped MatrixGroups Classical
@@ -32,33 +32,33 @@ theorem sum_normalizer_mul_right {M : Type*} [AddCommMonoid M] {H : Subgroup SL(
 end SubgroupSumCyclotomicDescent
 
 open NormalizerSumGaloisDescent SubgroupSumCyclotomicDescent in
-theorem weil_sum_galois_compatible : ArithmeticCore.ExtendedVars.RationalPlaces.SubgroupSumCyclotomicDescent := by
+theorem weil_sum_galois_compatible : ArithmeticCore.ExtendedVars.HasNormalizerImage.SubgroupSumCyclotomicDescent := by
   intro F _ _ p _ ρ H ι f ζ hW hζ hσ
   have hprim : IsPrimitiveRoot ζ p := isPrimitiveRoot_of_map_stdAddChar ι ζ hζ
   set K := IntermediateField.adjoin F {ζ} with hKDef
-  choose c hCastC hc using exists_weil_entry_preimage_in_adjoin (F := F) ι ζ hζ ρ hW
+  choose c hcSpec10 hc using exists_weil_entry_preimage_in_adjoin (F := F) ι ζ hζ ρ hW
   let Z : ((Fin 3 → ZMod p) → AlgebraicClosure F) → (Fin 3 → ZMod p) → AlgebraicClosure F :=
     fun h x => ∑ m ∈ Finset.univ.filter (· ∈ H), ∑ y, (∏ i, c m (x i) (y i)) * h y
-  have hDataZ : ∀ h x, ι (Z h x) =
+  have hIotaZExpand : ∀ h x, ι (Z h x) =
       ∑ m ∈ Finset.univ.filter (· ∈ H), tensorAction ρ m (fun y => ι (h y)) x := by
     intro h x
     simp only [Z, tensorAction, map_sum, map_mul, map_prod, hc]
   have hfix : ∀ σ ∈ K.fixingSubgroup, ∀ x, σ (Z f x) = Z f x := by
-    intro σ hSigmaBase x
-    have hSigma4 : ∀ a ∈ K, σ a = a := fun a ha =>
-      (IntermediateField.mem_fixingSubgroup_iff _ _).mp hSigmaBase a ha
-    obtain ⟨g, hGH2, hfg⟩ := hσ σ (hSigma4 ζ (IntermediateField.mem_adjoin_simple_self F ζ))
+    intro σ hSigmaFix x
+    have hFixesK : ∀ a ∈ K, σ a = a := fun a ha =>
+      (IntermediateField.mem_fixingSubgroup_iff _ _).mp hSigmaFix a ha
+    obtain ⟨g, hgMem, hfg⟩ := hσ σ (hFixesK ζ (IntermediateField.mem_adjoin_simple_self F ζ))
     have hSigmaZ : σ (Z f x) = Z (fun y => σ (f y)) x := by
       simp only [Z, map_sum, map_mul, map_prod]
       refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun y _ => ?_
       congr 1
-      exact Finset.prod_congr rfl fun i _ => hSigma4 _ (hCastC _ _ _)
+      exact Finset.prod_congr rfl fun i _ => hFixesK _ (hcSpec10 _ _ _)
     apply ι.injective
-    rw [hSigmaZ, hDataZ, hDataZ]
+    rw [hSigmaZ, hIotaZExpand, hIotaZExpand]
     simp_rw [hfg]
     rw [show (fun y => tensorAction ρ g (fun y => ι (f y)) y) = tensorAction ρ g (fun y => ι (f y)) from rfl]
     simp_rw [tensor_action_comp2]
-    exact sum_normalizer_mul_right hGH2 (fun m => tensorAction ρ m (fun y => ι (f y)) x)
+    exact sum_normalizer_mul_right hgMem (fun m => tensorAction ρ m (fun y => ι (f y)) x)
   have hmem : ∀ x, Z f x ∈ K := by
     intro x
     rw [← InfiniteGalois.fixedField_fixingSubgroup K]
@@ -69,7 +69,7 @@ theorem weil_sum_galois_compatible : ArithmeticCore.ExtendedVars.RationalPlaces.
     ι.comp (algebraMap K (AlgebraicClosure F)), fun x => ⟨Z f x, hmem x⟩,
     hprim.intermediateField_adjoin_isCyclotomicExtension F, fun a => rfl, fun x => ?_⟩
   show ι (Z f x) = _
-  rw [hDataZ]
+  rw [hIotaZExpand]
   simp only [sumTensorActions, Finset.sum_apply]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

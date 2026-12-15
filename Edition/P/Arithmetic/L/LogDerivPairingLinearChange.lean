@@ -64,12 +64,12 @@ theorem log_deriv_pairing_linear_change : LogDerivPairingLinearChange := by
   have : Infinite F := CharZero.infinite F
   refine ⟨fun a => MvPolynomial.funext fun t => ?_, fun p => MvPolynomial.funext fun t => ?_⟩
   · rw [eval_matrix_subst, eval_log_deriv_pairing, eval_log_deriv_pairing]
-    have hFun : (fun l => ∑ j, (∑ k, G j k • y k + c j • z) l * t j) =
+    have hSumEq : (fun l => ∑ j, (∑ k, G j k • y k + c j • z) l * t j) =
         (fun l => ∑ k, y k l * ∑ j, G.transpose k j * t j) + (∑ j, c j * t j) • z := by
       funext l
       rw [sum_basis_change_rearrange]
       simp
-    rw [hFun]
+    rw [hSumEq]
     exact hs.pairCondition _ (is_tangent_vector_sum_mul hy _) a b _
   · rw [eval_matrix_subst, eval_log_forms, eval_log_forms, sum_basis_change_rearrange, sum_basis_change_rearrange]
     ring

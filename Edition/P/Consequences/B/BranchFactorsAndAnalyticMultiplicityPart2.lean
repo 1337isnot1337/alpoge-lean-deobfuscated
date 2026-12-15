@@ -135,7 +135,7 @@ private theorem tsum_eq_zero_of_exponent_sums_zero {E : Type*} (W : E → ℂ) (
     (hz : ∀ i, ∑ᶠ e, (if i = k e then W e else 0) = 0) :
     ∑' e, W e * u ^ k e = 0 := by
   have h := hW.hasSum.tsum_fiberwise k
-  have hFiberSum : ∀ i, ∑' e : k ⁻¹' {i}, W e * u ^ k e = 0 := by
+  have hSumZero : ∀ i, ∑' e : k ⁻¹' {i}, W e * u ^ k e = 0 := by
     intro i
     rw [tsum_subtype (k ⁻¹' {i}) (fun e => W e * u ^ k e)]
     have : (k ⁻¹' {i}).indicator (fun e => W e * u ^ k e) =
@@ -145,7 +145,7 @@ private theorem tsum_eq_zero_of_exponent_sums_zero {E : Type*} (W : E → ℂ) (
       · simp [he]
       · simp [he, Ne.symm he]
     rw [this, tsum_mul_right, tsum_eq_finsum (hfin i), hz i, zero_mul]
-  simp only [hFiberSum] at h
+  simp only [hSumZero] at h
   exact h.unique hasSum_zero
 
 private theorem locally_uniform_iterated_deriv {ι : Type*} {φ : Filter ι}
@@ -239,7 +239,7 @@ private theorem AuxiliaryData.exists_power_series_factorization (h : AuxiliaryDa
         (MvPowerSeries.X 1 ^ (k * d) - MvPowerSeries.C (qParam p ((b₀ : ℂ) / d) ^ (k * d)) *
           MvPowerSeries.X 0 ^ (k * a)) ^ (N₀ / 50)) := by
   classical
-  obtain ⟨ζ, G, hζ, hG⟩ := h.cusp_of_orders_11223 ψ
+  obtain ⟨ζ, G, hζ, hG⟩ := h.compatibility5 ψ
     (s.image fun k : ℕ => (k * a, ((k * b₀ : ℤ) : ZMod p), k * d)) hψ (by
       intro z hz
       obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hz
@@ -274,7 +274,7 @@ theorem AuxiliaryData.card_mul_le_analytic_order_at_affine_image (h : AuxiliaryD
   have hp : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hd' : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
   set z₀ : ℂ := (a * (τ₁ : ℂ) + b₀) / d with hz₀
-  have hMapAux4 : 0 < z₀.im := by
+  have hImPos : 0 < z₀.im := by
     have : z₀.im = a * τ₁.im / d := by
       rw [hz₀, Complex.div_natCast_im]
       simp
@@ -291,19 +291,19 @@ theorem AuxiliaryData.card_mul_le_analytic_order_at_affine_image (h : AuxiliaryD
     simp only [u, ω, hz₀, qParam, ← Complex.exp_nat_mul, ← Complex.exp_add]
     congr 1
     ring
-  let τ' : ℍ := ⟨z₀ / 2, by simpa using hMapAux4⟩
+  let τ' : ℍ := ⟨z₀ / 2, by simpa using hImPos⟩
   have hρ : ‖qParam p z₀‖ < ‖qParam p τ'‖ := by
     rw [norm_qParam p τ', norm_qParam_lt_iff hp]
     change (z₀ / 2).im < z₀.im
     rw [Complex.div_ofNat_im]
     linarith
-  obtain ⟨han, hValEq⟩ := analytic_order_ge_of_deriv_sums_zero
+  obtain ⟨han, hSum⟩ := analytic_order_ge_of_deriv_sums_zero
     (fun e : Fin 2 →₀ ℕ => MvPowerSeries.coeff e H * qParam p τ₁ ^ e 0) (fun e => e 1)
     (by simpa only [norm_mul, norm_pow] using (hsum τ').summable.norm) hρ
     (M := N₀ / 50 * s.card) (by
       intro l hl S hS
       obtain ⟨hfin, hz⟩ := forall_and.mp (finite_coeff_sum_zero_of_y_pow_dvd ha hd ω H hdvd hl)
-      have hLowerBound : (l.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr l.factorial_ne_zero
+      have hFactNe : (l.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr l.factorial_ne_zero
       have hS' : HasSum (fun e : Fin 2 →₀ ℕ => MvPowerSeries.coeff e H *
           (((e 1).choose l : ℂ) * ω ^ (e 1 - l)) * u ^ (d * e 0 + a * (e 1 - l)))
           ((l.factorial : ℂ)⁻¹ * S) := by
@@ -314,7 +314,7 @@ theorem AuxiliaryData.card_mul_le_analytic_order_at_affine_image (h : AuxiliaryD
         ring
       have h0 := tsum_eq_zero_of_exponent_sums_zero _ _ u hS'.summable hfin hz
       rw [hS'.tsum_eq] at h0
-      simpa [hLowerBound] using h0)
+      simpa [hFactNe] using h0)
   have hq : AnalyticAt ℂ (qParam p) z₀ := by
     unfold qParam
     fun_prop
@@ -324,7 +324,7 @@ theorem AuxiliaryData.card_mul_le_analytic_order_at_affine_image (h : AuxiliaryD
   have heq : (fun z : ℂ => R ψ τ₁ (ofComplex z)) =ᶠ[nhds z₀]
       (fun z => ((qParam p τ₁ * qParam p z) ^ A)⁻¹) * ((fun y => ∑' e : Fin 2 →₀ ℕ,
         MvPowerSeries.coeff e H * qParam p τ₁ ^ e 0 * y ^ e 1) ∘ qParam p) := by
-    filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hMapAux4] with z hz
+    filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hImPos] with z hz
     have h1 := (hsum ⟨z, hz⟩).tsum_eq
     rw [ofComplex_apply_of_im_pos hz]
     simp only [Pi.mul_apply, Function.comp_apply]
@@ -334,6 +334,6 @@ theorem AuxiliaryData.card_mul_le_analytic_order_at_affine_image (h : AuxiliaryD
     han.analyticOrderAt_comp hq]
   have h1 : 1 ≤ analyticOrderAt (fun z => qParam p z - qParam p z₀) z₀ :=
     Order.one_le_iff_ne_zero.mpr (analyticOrderAt_ne_zero.mpr ⟨hq.sub analyticAt_const, sub_self _⟩)
-  exact (hValEq.trans (le_mul_of_one_le_right' h1)).trans le_add_self
+  exact (hSum.trans (le_mul_of_one_le_right' h1)).trans le_add_self
 
 end ArithmeticResults

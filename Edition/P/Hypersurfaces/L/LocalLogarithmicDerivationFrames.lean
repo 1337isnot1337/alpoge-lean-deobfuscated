@@ -52,18 +52,18 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
     {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (q : PrimeSpectrum A) {n : Fin p → ℕ} {e : E} (e0 : e ≠ 0)
     (hz : ∀ i, z i ∈ hModLoc q ∧ z i ≠ 0) (sp : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ KaehlerDifferential.D k E w = ∑ i, c i • KaehlerDifferential.D k E (z i))
     (u₁ : (∏ i, z i ^ n i) / e ∈ hModLoc q) (hInvMem42 : e / ∏ i, z i ^ n i ∈ hModLoc q) : ∃ σ : A, σ ∉ q.asIdeal ∧ Frame2 p A e σ := by
-  have hSpanAux : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ ∀ D : Derivation k E E, D w = ∑ i, c i * D (z i) := fun w m => (sp w m).imp fun c h => ⟨h.1, fun D => by
+  have hSpanDeriv : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ ∀ D : Derivation k E E, D w = ∑ i, c i * D (z i) := fun w m => (sp w m).imp fun c h => ⟨h.1, fun D => by
     simpa only [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, smul_eq_mul] using congrArg D.liftKaehlerDifferential h.2⟩
-  have hgZero2 : ∀ l, γ l ∈ hModLoc q := fun l => ⟨1, q.2.one_notMem, mul_mem (one_mem A) (hA.ge (Algebra.subset_adjoin ⟨l, rfl⟩))⟩
-  obtain ⟨d, hd⟩ := exists_dual_derivations_of_separating (z := z) hδ fun D o => fr D fun l => let ⟨c, _, h⟩ := hSpanAux _ (hgZero2 l); by simp [h, o]
-  have hCeilLe : ∀ i, ∀ w ∈ hModLoc q, z i * d i w ∈ hModLoc q := fun i w m => by
-    obtain ⟨c, a, h⟩ := hSpanAux w m
+  have hGammaMem : ∀ l, γ l ∈ hModLoc q := fun l => ⟨1, q.2.one_notMem, mul_mem (one_mem A) (hA.ge (Algebra.subset_adjoin ⟨l, rfl⟩))⟩
+  obtain ⟨d, hd⟩ := exists_dual_derivations_of_separating (z := z) hδ fun D o => fr D fun l => let ⟨c, _, h⟩ := hSpanDeriv _ (hGammaMem l); by simp [h, o]
+  have hDerivMem : ∀ i, ∀ w ∈ hModLoc q, z i * d i w ∈ hModLoc q := fun i w m => by
+    obtain ⟨c, a, h⟩ := hSpanDeriv w m
     simpa [h, hd] using mul_mem (hz i).1 (a i)
-  have hDist7 : ∀ i j, z i * d i (z j) / z j = if i = j then 1 else 0 := fun i j => by
+  have hDerivDelta : ∀ i j, z i * d i (z j) / z j = if i = j then 1 else 0 := fun i j => by
     rcases eq_or_ne i j with rfl | o
     · simp [hd, (hz i).2]
     · simp [hd, o, o.symm]
-  have size2 : ∀ i, z i * d i e / e ∈ hModLoc q := fun i => by
+  have hDerivEMem : ∀ i, z i * d i e / e ∈ hModLoc q := fun i => by
     let Q : Submonoid E :=
       { carrier := {w | w ≠ 0 ∧ z i * d i w / w ∈ hModLoc q}
         one_mem' := ⟨one_ne_zero, by simp⟩
@@ -71,17 +71,17 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
           rw [(d i).leibniz, smul_eq_mul, smul_eq_mul, div_add_div _ _ a.1 b.1]
           ring) (show _ ∈ (hModLoc q : Set E) from add_mem a.2 b.2)⟩ }
     have m : ∏ j, z j ^ n j ∈ Q := prod_mem fun j _ => pow_mem (show z j ∈ Q from ⟨(hz j).2, by
-      rw [hDist7]
+      rw [hDerivDelta]
       split_ifs
       exacts [one_mem _, zero_mem _]⟩) _
     have t := mul_mem (show e / ∏ j, z j ^ n j ∈ Q from ⟨div_ne_zero e0 m.1, by
       rw [div_eq_mul_inv _ (e / _), inv_div]
-      exact mul_mem (hCeilLe i _ hInvMem42) u₁⟩) m
+      exact mul_mem (hDerivMem i _ hInvMem42) u₁⟩) m
     rw [div_mul_cancel₀ _ m.1] at t
     exact t.2
   obtain ⟨σ, s0, s⟩ := den q (y := fun l : Fin p × Option ι => l.2.elim (z l.1 * d l.1 e / e) fun j => z l.1 * d l.1 (γ j)) fun l => by
     rcases l with ⟨i, _ | j⟩
-    exacts [size2 i, hCeilLe i _ (hgZero2 j)]
+    exacts [hDerivEMem i, hDerivMem i _ (hGammaMem j)]
   refine ⟨σ, s0, fun i => (σ : E) • z i • d i, z, fun i => ⟨fun a m => ?_, mem_of_eq_of_mem (mul_div_assoc _ _ _) (show _ ∈ (A : Set E) from s (i, none))⟩, fun i => (hz i).2, ?_⟩
   · show ((σ : E) • z i • d i) a ∈ A
     generalize hD : (σ : E) • z i • d i = D
@@ -94,7 +94,7 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
   · rw [← Fin.prod_const, ← Matrix.det_diagonal]
     refine congrArg _ (Matrix.ext fun i j => (mul_div_assoc _ _ _).trans ?_)
     show _ * (z i * d i (z j) / z j) = _
-    rw [hDist7, Matrix.diagonal_apply, mul_ite, mul_one, mul_zero]
+    rw [hDerivDelta, Matrix.diagonal_apply, mul_ite, mul_one, mul_zero]
 theorem exists_finite_valuation_unit_cover {P : A → Prop} (h : ∀ q : PrimeSpectrum A, q.asIdeal.IsMaximal → ∃ σ ∉ q.asIdeal, P σ) : ∃ T : Finset A, (∀ σ ∈ T, (σ : E) ≠ 0 ∧ P σ) ∧
     ∀ O : ValuationSubring E, (∀ a ∈ A, a ∈ O) → ∃ σ ∈ T, O.valuation σ = 1 := by
   obtain ⟨T, a, b⟩ := Submodule.mem_span_finite_of_mem_span ((Ideal.eq_top_iff_one (.span {σ : A | (σ : E) ≠ 0 ∧ P σ})).1 (by_contra fun n => by

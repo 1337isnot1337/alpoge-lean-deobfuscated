@@ -328,15 +328,15 @@ private theorem rootDerivativePowerSum_bounds_le_growth {G : ℕ → ℕ} (hG : 
     E + E * (N + 1) ≤ G (G (N + E)) ∧
       (N + 1) ^ E * ((N + 1) ^ E * ((N + 1) * (E * (N + 1) + 1).factorial)) ≤
         2 ^ G (G (N + E)) := by
-  obtain ⟨-, hGSq⟩ := hG
-  have hy := hGSq (N + E)
+  obtain ⟨-, hGrowth59⟩ := hG
+  have hy := hGrowth59 (N + E)
   set y := G (N + E)
   have h2 : (N + E + 2) ^ 2 ≤ (N + E + 2) ^ (N + E + 2) :=
     Nat.pow_le_pow_right (by omega) (by omega)
   have hK : 2 * E + 1 + (E * (N + 1) + 1) ≤ y := by nlinarith
   have hN : N + 1 ≤ y := by nlinarith
-  have hyEq3 : y * y ≤ G y := by
-    have h := hGSq y
+  have hSqLe : y * y ≤ G y := by
+    have h := hGrowth59 y
     have : (y + 2) ^ 2 ≤ (y + 2) ^ (y + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     nlinarith
   refine ⟨by nlinarith, ?_⟩
@@ -347,29 +347,29 @@ private theorem rootDerivativePowerSum_bounds_le_growth {G : ℕ → ℕ} (hG : 
     _ ≤ y ^ y := Nat.pow_le_pow_right (by omega) hK
     _ ≤ (2 ^ y) ^ y := Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
     _ = 2 ^ (y * y) := (pow_mul 2 y y).symm
-    _ ≤ 2 ^ G y := Nat.pow_le_pow_right (by norm_num) hyEq3
+    _ ≤ 2 ^ G y := Nat.pow_le_pow_right (by norm_num) hSqLe
 
 private theorem growth_twice_le_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (b : ℕ) : G (G b) ≤ G' b := by
-  obtain ⟨⟨hmono, hGSq⟩, hJ2⟩ := hIndexJ
+  obtain ⟨⟨hmono, hGrowth59⟩, hJ2⟩ := hIndexJ
   have hle : ∀ x, x + 2 ≤ G x := fun x =>
-    (Nat.le_self_pow (by omega : x + 2 ≠ 0) (x + 2)).trans (hGSq x)
-  have hIterate := hmono.monotone_iterate_of_le_map (by have := hle b; omega : b ≤ G b)
-  have hIterate2 : 2 ≤ G^[99] b :=
+    (Nat.le_self_pow (by omega : x + 2 ≠ 0) (x + 2)).trans (hGrowth59 x)
+  have hIterMono := hmono.monotone_iterate_of_le_map (by have := hle b; omega : b ≤ G b)
+  have hTwoLe : 2 ≤ G^[99] b :=
     (by rw [Function.iterate_one]; have := hle b; omega : 2 ≤ G^[1] b).trans
-      (hIterate (by norm_num : 1 ≤ 99))
+      (hIterMono (by norm_num : 1 ≤ 99))
   calc G (G b) = G^[2] b := rfl
-    _ ≤ G^[G^[99] b] b := hIterate hIterate2
+    _ ≤ G^[G^[99] b] b := hIterMono hTwoLe
     _ ≤ G' b := by simpa [jump2] using hJ2 b
 
 end bounds2
 
 theorem root_derivative_power_sum_bound : powerSumPolynomialStep := by
   intro G G' hIndexJ N E
-  have hGLePow := growth_twice_le_iterated_lift hIndexJ (N + E)
-  obtain ⟨hdeg, hnorm⟩ := rootDerivativePowerSum_bounds_le_growth hIndexJ.1 N E
+  have hTorusMul := growth_twice_le_iterated_lift hIndexJ (N + E)
+  obtain ⟨hHomog, hnorm⟩ := rootDerivativePowerSum_bounds_le_growth hIndexJ.1 N E
   refine ⟨rootDerivativePowerSumPoly N E, ⟨?_, ?_⟩, represents_rootDerivativePowerSum E⟩
-  · exact (totalDegree_rootDerivativePowerSumPoly_le N E).trans (hdeg.trans hGLePow)
+  · exact (totalDegree_rootDerivativePowerSumPoly_le N E).trans (hHomog.trans hTorusMul)
   · exact (coeffL1Norm_rootDerivativePowerSumPoly_le N E).trans
-      (hnorm.trans (Nat.pow_le_pow_right (by norm_num) hGLePow))
+      (hnorm.trans (Nat.pow_le_pow_right (by norm_num) hTorusMul))
 
 end ArithmeticCore.V.Vojta.TransferCertificate

@@ -166,7 +166,7 @@ theorem IsBoundedIntegralRelation.of_homogeneous_cyclotomic_relation [Fintype ι
     exact IsIntegral.of_pow m0 (by
       rw [← map_pow, show ζ ^ m = 1 from Subtype.ext hζ, map_one]
       exact isIntegral_one)) fun σ η hη => (hDataZ _).2 (((hDataZ η).1 hη).elim fun τ e => ⟨τ.trans σ, congrArg σ e⟩)
-  have hSumEstimate4 (η) (hη : η ∈ Z) : (map (Polynomial.aeval η).toRingHom G).IsHomogeneous n ∧
+  have hHomogMap (η) (hη : η ∈ Z) : (map (Polynomial.aeval η).toRingHom G).IsHomogeneous n ∧
       (map (Polynomial.aeval η).toRingHom G).coeff (Finsupp.single none n) ≠ 0 ∧
       ‖v ((map (Polynomial.aeval η).toRingHom G).coeff (Finsupp.single none n))‖ ≤ R := by
     obtain ⟨σ, rfl⟩ := (hDataZ η).1 hη
@@ -174,25 +174,25 @@ theorem IsBoundedIntegralRelation.of_homogeneous_cyclotomic_relation [Fintype ι
     exact ⟨(hG.of_map v.injective).map _, (map_ne_zero _).2 ((map_ne_zero v).1 hn),
       norm_embedding_root_sum_le hR (v.comp σ)⟩
   have hom : (∏ η ∈ Z, map (Polynomial.aeval η).toRingHom G).IsHomogeneous (Z.card * n) := by
-    simpa using IsHomogeneous.prod Z _ (fun _ => n) fun η hη => (hSumEstimate4 η hη).1
+    simpa using IsHomogeneous.prod Z _ (fun _ => n) fun η hη => (hHomogMap η hη).1
   have top : (Q.coeff (Finsupp.single none (Z.card * n)) : algebraicClosure ℚ ℂ) =
       ∏ η ∈ Z, (map (Polynomial.aeval η).toRingHom G).coeff (Finsupp.single none n) := by
     refine C_injective ι _ ?_
     rw [← eq_intCast (Int.castRingHom _), ← coeff_map, hQ, ← optionEquivLeft_coeff_degree hom, map_prod, map_prod,
-      Polynomial.coeff_prod_of_natDegree_le _ _ _ fun η hη => natDegree_optionEquivLeft_le (hSumEstimate4 η hη).1]
-    exact Finset.prod_congr rfl fun η hη => optionEquivLeft_coeff_degree (hSumEstimate4 η hη).1
+      Polynomial.coeff_prod_of_natDegree_le _ _ _ fun η hη => natDegree_optionEquivLeft_le (hHomogMap η hη).1]
+    exact Finset.prod_congr rfl fun η hη => optionEquivLeft_coeff_degree (hHomogMap η hη).1
   have own : ζ ∈ Z := (hDataZ ζ).2 ⟨AlgEquiv.refl, rfl⟩
   refine (IsBoundedIntegralRelation.of_homogeneous_relation (Q := Q) (n := Z.card * n) (IsHomogeneous.of_map (RingHom.injective_int _) (hQ ▸ hom))
-    (Int.cast_ne_zero.1 (top.trans_ne (Finset.prod_ne_zero_iff.2 fun η hη => (hSumEstimate4 η hη).2.1)))
+    (Int.cast_ne_zero.1 (top.trans_ne (Finset.prod_ne_zero_iff.2 fun η hη => (hHomogMap η hη).2.1)))
     fun d hd => ?_).mono ?_ (by rw [mul_comm]; exact Nat.mul_le_mul_left _ card)
   · have e := congrArg (fun P => eval (fun o => o.elim (f d) (x d)) (map v P)) hQ
     rw [map_prod, map_prod, Finset.prod_eq_zero own (h d hd), map_map, eval_map] at e
     exact e
-  · have hRNonneg3 : 0 < R := Nat.cast_pos.1 ((norm_pos_iff.2 hn).trans_le (hSumEstimate4 ζ own).2.2)
-    refine le_trans (Nat.cast_le (α := ℝ).1 ?_) (Nat.pow_le_pow_right hRNonneg3 card)
+  · have hRPos : 0 < R := Nat.cast_pos.1 ((norm_pos_iff.2 hn).trans_le (hHomogMap ζ own).2.2)
+    refine le_trans (Nat.cast_le (α := ℝ).1 ?_) (Nat.pow_le_pow_right hRPos card)
     have e := congrArg (fun z => ‖v z‖) top
     simp only [map_intCast, Complex.norm_intCast, map_prod, norm_prod] at e
     rw [Nat.cast_natAbs, Int.cast_abs, e, Nat.cast_pow, ← Finset.prod_const]
-    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun η hη => (hSumEstimate4 η hη).2.2
+    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun η hη => (hHomogMap η hη).2.2
 
 end PeriodLatticeRealization

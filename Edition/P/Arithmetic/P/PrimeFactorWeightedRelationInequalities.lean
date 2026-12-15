@@ -38,7 +38,7 @@ theorem mul_factorization_nonneg {m : ℕ} {φ : ℝ} (hφ : 0 ≤ φ) (ℓ : Na
 end WeightedRelationEstimates
 
 open WeightedRelationEstimates in
-theorem trueTaggedIndex : hKPow := by
+theorem taggedIndexImage : hKPow := by
   intro A m φ U U' hφ
   refine ⟨?_, ?_⟩
   · unfold weightedShiftedRelation

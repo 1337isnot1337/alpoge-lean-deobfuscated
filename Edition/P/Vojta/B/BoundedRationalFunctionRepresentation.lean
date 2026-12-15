@@ -40,82 +40,82 @@ theorem exists_bounded_monomial_sum_ratio {x y : K} (hP : degreeAxiomsHold) (hxc
   · refine ⟨0, fun p => if p = (0, ⟨0, hN1⟩) then 1 else 0, ?_, ?_⟩
     · simp
     · simp [hf]
-  obtain ⟨ExponentVector, hExponentNonneg2, hXWeight, hxE⟩ := (hPl.le x (functionDegree k x)).mp le_rfl
-  obtain ⟨inverseExponentialWeight, hYAdmissible, hYWeight, hP3⟩ := (hPl.le y (functionDegree k y)).mp le_rfl
-  obtain ⟨isIntegralChart, hEAux15, hEField, hfE⟩ := (hPl.le f (functionDegree k f)).mp le_rfl
-  have hFirstWeightNonneg := index_weight_nonneg2 ExponentVector hExponentNonneg2
-  have hSecondWeightNonneg := index_weight_nonneg2 inverseExponentialWeight hYAdmissible
-  have hThirdWeightNonneg := index_weight_nonneg2 isIntegralChart hEAux15
-  let E : Divisor2 k K := (D : ℤ) • ExponentVector + ((N : ℤ) - 1) • inverseExponentialWeight + isIntegralChart
-  have hDegreeFormula2 : E.indexWeight = (D : ℤ) * ExponentVector.indexWeight + ((N : ℤ) - 1) * inverseExponentialWeight.indexWeight + isIntegralChart.indexWeight := by
+  obtain ⟨divX, hDivXProp, hDivXDeg, hxE⟩ := (hPl.le x (functionDegree k x)).mp le_rfl
+  obtain ⟨divY, hDivYProp, hDivYDeg, hyE⟩ := (hPl.le y (functionDegree k y)).mp le_rfl
+  obtain ⟨remainderDivisor, auxDivisor, hEField, hfE⟩ := (hPl.le f (functionDegree k f)).mp le_rfl
+  have hFirstWeightNonneg := index_weight_nonneg2 divX hDivXProp
+  have hSecondWeightNonneg := index_weight_nonneg2 divY hDivYProp
+  have hThirdWeightNonneg := index_weight_nonneg2 remainderDivisor auxDivisor
+  let E : Divisor2 k K := (D : ℤ) • divX + ((N : ℤ) - 1) • divY + remainderDivisor
+  have hWeightEq : E.indexWeight = (D : ℤ) * divX.indexWeight + ((N : ℤ) - 1) * divY.indexWeight + remainderDivisor.indexWeight := by
     simp only [E]; rw [degree_add2, index_weight_add_smul]
-  have hESpec : ∀ P, E P = (D : ℤ) * ExponentVector P + ((N : ℤ) - 1) * inverseExponentialWeight P + isIntegralChart P := by
+  have hDivisorEq : ∀ P, E P = (D : ℤ) * divX P + ((N : ℤ) - 1) * divY P + remainderDivisor P := by
     intro P; simp [E]
-  have a3 : ∀ P, 0 ≤ isIntegralChart P := fun P => by simpa using Finsupp.le_def.mp hEAux15 P
+  have a3 : ∀ P, 0 ≤ remainderDivisor P := fun P => by simpa using Finsupp.le_def.mp auxDivisor P
   have mono : ∀ (p : Fin (D + 1) × Fin N) (P : Place5 k K),
-      P.OrderAtLeast3 (-((D : ℤ) * ExponentVector P + ((N : ℤ) - 1) * inverseExponentialWeight P)) (v p) := by
+      P.OrderAtLeast3 (-((D : ℤ) * divX P + ((N : ℤ) - 1) * divY P)) (v p) := by
     intro p P
-    have hx := (L.spaceMono k K ExponentVector x).mp hxE P
-    have hy' := (L.spaceMono k K inverseExponentialWeight y).mp hP3 P
+    have hx := (L.spaceMono k K divX x).mp hxE P
+    have hy' := (L.spaceMono k K divY y).mp hyE P
     have h1 := bounded_mul67 L (upper_tail_pow L hx p.1) (upper_tail_pow L hy' p.2)
     apply upper_tail_of_le3 L h1
-    have a1 : 0 ≤ ExponentVector P := by simpa using Finsupp.le_def.mp hExponentNonneg2 P
-    have a2 : 0 ≤ inverseExponentialWeight P := by simpa using Finsupp.le_def.mp hYAdmissible P
-    have b1 : ((p.1 : ℕ) : ℤ) ≤ D := by have := p.1.2; omega
-    have b2 : ((p.2 : ℕ) : ℤ) ≤ (N : ℤ) - 1 := by have := p.2.2; omega
+    have a1 : 0 ≤ divX P := by simpa using Finsupp.le_def.mp hDivXProp P
+    have a2 : 0 ≤ divY P := by simpa using Finsupp.le_def.mp hDivYProp P
+    have hpLeD : ((p.1 : ℕ) : ℤ) ≤ D := by have := p.1.2; omega
+    have hSndLe : ((p.2 : ℕ) : ℤ) ≤ (N : ℤ) - 1 := by have := p.2.2; omega
     nlinarith
   let V := Submodule.span k (Set.range v)
-  have hComp12 : V ≤ riemannRochSpace2 k E := by
+  have hVLe : V ≤ riemannRochSpace2 k E := by
     rw [Submodule.span_le]
     rintro _ ⟨p, rfl⟩
     rw [SetLike.mem_coe, L.spaceMono k K]
     intro P
-    exact upper_tail_of_le3 L (mono p P) (by rw [hESpec]; linarith [a3 P])
+    exact upper_tail_of_le3 L (mono p P) (by rw [hDivisorEq]; linarith [a3 P])
   let W := V.map (LinearMap.mulLeft k f)
-  have hWBound : W ≤ riemannRochSpace2 k E := by
+  have hWLe : W ≤ riemannRochSpace2 k E := by
     rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
     rintro _ ⟨p, rfl⟩
     rw [SetLike.mem_coe, Submodule.mem_comap, LinearMap.mulLeft_apply, L.spaceMono k K]
     intro P
-    have := bounded_mul67 L ((L.spaceMono k K isIntegralChart f).mp hfE P) (mono p P)
-    exact upper_tail_of_le3 L this (by rw [hESpec]; linarith)
+    have := bounded_mul67 L ((L.spaceMono k K remainderDivisor f).mp hfE P) (mono p P)
+    exact upper_tail_of_le3 L this (by rw [hDivisorEq]; linarith)
   haveI := L.finiteDim k K E
   have hli : LinearIndependent k v := (linearIndependent_monomial_basis L hxc htop).comp
     (fun p : Fin (D + 1) × Fin N => ((p.1 : ℕ), p.2))
     (by intro a b h; simp only [Prod.mk.injEq] at h; exact Prod.ext (Fin.ext h.1) h.2)
   have hV : Module.finrank k V = (D + 1) * N := by
     rw [finrank_span_eq_card hli]; simp
-  haveI : FiniteDimensional k V := Submodule.finiteDimensional_of_le hComp12
+  haveI : FiniteDimensional k V := Submodule.finiteDimensional_of_le hVLe
   have hW : Module.finrank k W = (D + 1) * N := by
     rw [← hV]
     exact (LinearEquiv.finrank_eq
       (Submodule.equivMapOfInjective _ (mul_right_injective₀ hf) V)).symm
-  haveI : FiniteDimensional k W := Submodule.finiteDimensional_of_le hWBound
+  haveI : FiniteDimensional k W := Submodule.finiteDimensional_of_le hWLe
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq V W
   have hsup : Module.finrank k ↥(V ⊔ W) ≤ Module.finrank k (riemannRochSpace2 k E) :=
-    finrank_le_of_submodule_le (sup_le hComp12 hWBound)
-  have hENonneg : 0 ≤ E.indexWeight := by
-    rw [hDegreeFormula2]
+    finrank_le_of_submodule_le (sup_le hVLe hWLe)
+  have hWeightNonneg : 0 ≤ E.indexWeight := by
+    rw [hWeightEq]
     have : (0 : ℤ) ≤ (N : ℤ) - 1 := by omega
     positivity
-  have hdim := L.weightPos k K E hENonneg
+  have hdim := L.weightPos k K E hWeightNonneg
   have hinf : V ⊓ W ≠ ⊥ := by
     intro hbot
     rw [hbot, finrank_bot] at hsum
-    rw [hDegreeFormula2] at hdim
-    have c1 : ExponentVector.indexWeight ≤ N := by omega
-    have c2 : inverseExponentialWeight.indexWeight ≤ n := by omega
-    have finiteness_branch_of_auxiliary_results : (N : ℤ) ≤ n := by exact_mod_cast hN
-    have slotLabels : isIntegralChart.indexWeight + ((n : ℤ) + 1) ^ 2 ≤ D := by
+    rw [hWeightEq] at hdim
+    have c1 : divX.indexWeight ≤ N := by omega
+    have c2 : divY.indexWeight ≤ n := by omega
+    have hNLe : (N : ℤ) ≤ n := by exact_mod_cast hN
+    have hWeightSqLe : remainderDivisor.indexWeight + ((n : ℤ) + 1) ^ 2 ≤ D := by
       have : (functionDegree k f : ℤ) + ((n : ℤ) + 1) ^ 2 ≤ D := by exact_mod_cast hD
       linarith
-    have widthFactor : (((D + 1) * N : ℕ) : ℤ) + ((D + 1) * N : ℕ) ≤ Module.finrank k (riemannRochSpace2 k E) := by
+    have hFinrankGe : (((D + 1) * N : ℕ) : ℤ) + ((D + 1) * N : ℕ) ≤ Module.finrank k (riemannRochSpace2 k E) := by
       have := hsup; omega
-    push_cast at widthFactor
+    push_cast at hFinrankGe
     nlinarith
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hinf
-  obtain ⟨hwV, hwW⟩ := Submodule.mem_inf.mp hw
-  obtain ⟨u, hu, hfu⟩ := Submodule.mem_map.mp hwW
+  obtain ⟨hwV, hwMap⟩ := Submodule.mem_inf.mp hw
+  obtain ⟨u, hu, hfu⟩ := Submodule.mem_map.mp hwMap
   rw [LinearMap.mulLeft_apply] at hfu
   have hu0 : u ≠ 0 := by rintro rfl; rw [mul_zero] at hfu; exact hw0 hfu.symm
   obtain ⟨c', hc'⟩ := (Submodule.mem_span_range_iff_exists_fun k).mp hu

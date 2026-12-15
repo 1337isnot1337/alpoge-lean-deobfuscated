@@ -99,23 +99,23 @@ private theorem residue_eq_one_iff_sub_small (x : Oˣ) :
 private theorem unit_monomial_eq_one_iff (s : Ωˣ →* (ResidueAlgebraicClosure O)ˣ)
     (hs : ∀ x : Oˣ, s (valuationUnitInclusion O x) = Units.map (residueToClosure O).toMonoidHom x)
     (u : Ωˣ) : unitMonomial O s u = 1 ↔ O.valuation ((u : Ω) - 1) < 1 := by
-  have hVal2 : unitValuation O u = 1 ↔ O.valuation (u : Ω) = 1 := by
+  have hValOneIff : unitValuation O u = 1 ↔ O.valuation (u : Ω) = 1 := by
     rw [Units.ext_iff]
     rfl
   change MonoidAlgebra.single _ _ = MonoidAlgebra.single 1 1 ↔ _
   rw [MonoidAlgebra.single_inj]
   simp only [one_ne_zero, and_false, or_false]
   constructor
-  · rintro ⟨hWitness, hsu⟩
-    obtain ⟨x, rfl⟩ := exists_unit_of_valuation_eq_one2 O (hVal2.mp hWitness)
-    rw [hs, Units.coe_map] at hsu
-    exact (residue_eq_one_iff_sub_small O x).mp hsu
+  · rintro ⟨hWitness, hvProp⟩
+    obtain ⟨x, rfl⟩ := exists_unit_of_valuation_eq_one2 O (hValOneIff.mp hWitness)
+    rw [hs, Units.coe_map] at hvProp
+    exact (residue_eq_one_iff_sub_small O x).mp hvProp
   · intro h
     have hWitness : O.valuation (u : Ω) = 1 := by
       have := O.valuation.map_add_eq_of_lt_right (x := (u : Ω) - 1) (y := 1)
         (by rwa [map_one])
       rwa [sub_add_cancel, map_one] at this
-    refine ⟨hVal2.mpr hWitness, ?_⟩
+    refine ⟨hValOneIff.mpr hWitness, ?_⟩
     obtain ⟨x, rfl⟩ := exists_unit_of_valuation_eq_one2 O hWitness
     rw [hs, Units.coe_map]
     exact (residue_eq_one_iff_sub_small O x).mpr h
@@ -137,13 +137,13 @@ theorem valuation_residue_representation : ValuationResidueRepresentation := by
         simp [valuationMonomial]
       · rw [valuation_monomial_of_ne_zero O s hu]
         exact unit_monomial_eq_one_iff O s hs (Units.mk0 u hu)
-    have hNonzero : valuationMonomial O s y' ≠ 0 := by
+    have hNe : valuationMonomial O s y' ≠ 0 := by
       rw [valuation_monomial_of_ne_zero O s hy']
       exact MonoidAlgebra.single_eq_zero.not.mpr (Units.ne_zero _)
     have hy : valuationMonomial O s y = valuationMonomial O s (y / y') * valuationMonomial O s y' := by
       rw [← map_mul, div_mul_cancel₀ y hy']
     rw [hy, ← hχ]
-    exact ⟨fun h => mul_right_cancel₀ hNonzero (h.trans (one_mul _).symm),
+    exact ⟨fun h => mul_right_cancel₀ hNe (h.trans (one_mul _).symm),
       fun h => by rw [h, one_mul]⟩
 
 end ArithmeticCore.V.AtlasAssembly

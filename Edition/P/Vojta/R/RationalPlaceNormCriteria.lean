@@ -55,8 +55,8 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
   have one : (w.elim (1 : ℝ) fun _ => (1 : ℝ)) = 1 := by cases w <;> rfl
   have hy : ∀ i, placeNorm w (y i) ≤ 1 ∧ placeNorm w (y' i) ≤ 1 := by
     intro i
-    rcases scaleParameter hR hc i with ⟨h0, hAtZero⟩ | ⟨l, hxl, hul, hCoordSpec2⟩
-    · rw [h0, hAtZero]
+    rcases scaleParameter hR hc i with ⟨h0, hRest⟩ | ⟨l, hxl, hul, hCoordSpec2⟩
+    · rw [h0, hRest]
       cases w <;> simp [placeNorm]
     · have a := (((hball w 1 u).1 hu l).1 (hxl ▸ hg i))
       have a' := (((hball w 1 u').1 hu' l).1 (hxl ▸ hg i))
@@ -109,7 +109,7 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
         refine Finset.sum_congr rfl fun i _ => ?_
         simp only [hAlphaEq2, hAlphaPrimeDef]
         ring
-      have logPeriodicDefect : ∀ (v : ι → ℚ) (b : ℚ), ∑ i, g i * (v (I i) / x (I i)) = 0 →
+      have hRatRel : ∀ (v : ι → ℚ) (b : ℚ), ∑ i, g i * (v (I i) / x (I i)) = 0 →
           (∀ l, padicNorm q (v l / x l - b * padicValRat q (x l)) ≤ 1) →
           padicNorm q (b * ∑ i, e i * g i) ≤ 1 := by
         intro v b hWitness hb
@@ -129,26 +129,26 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
         · exact mul_le_one_of_nonneg_right (hAbsLe14 i).2 (padicNorm.nonneg _) (hα (I i))
         · exact mul_le_one_of_nonneg_right (hAbsLe14 i).1 (padicNorm.nonneg _) (hα' (I i))
       have hB : padicNorm q (c * ∑ i, e i * y' i - c' * ∑ i, e i * y i) ≤ 1 := by
-        rcases hc e (fun i => hR' i) with ⟨h0, hAtZero⟩ | ⟨l, hxl, hul, hCoordSpec2⟩
-        · simp [h0, hAtZero]
+        rcases hc e (fun i => hR' i) with ⟨h0, hRest⟩ | ⟨l, hxl, hul, hCoordSpec2⟩
+        · simp [h0, hRest]
         · have hxu : ∀ v : ι → ℚ, v l = x l * (v l / x l - c * padicValRat q (x l) +
               c * padicValRat q (x l)) := fun v => by
             rw [sub_add_cancel, mul_div_cancel₀ _ (hx l)]
-          have hAddHas : ∀ v : ι → ℚ, v l = x l * (v l / x l - c' * padicValRat q (x l) +
+          have hDecomp : ∀ v : ι → ℚ, v l = x l * (v l / x l - c' * padicValRat q (x l) +
               c' * padicValRat q (x l)) := fun v => by
             rw [sub_add_cancel, mul_div_cancel₀ _ (hx l)]
           have eq : c * ∑ i, e i * y' i - c' * ∑ i, e i * y i =
               (c * x l) * (u' l / x l - c' * padicValRat q (x l)) -
                 (c' * x l) * (u l / x l - c * padicValRat q (x l)) := by
             rw [← hul, ← hCoordSpec2]
-            conv_lhs => rw [hAddHas u', hxu u]
+            conv_lhs => rw [hDecomp u', hxu u]
             ring
-          have hcx : padicNorm q (c * x l) ≤ 1 := by rw [hxl]; exact logPeriodicDefect u c hk hα
-          have hScaledIntegral2 : padicNorm q (c' * x l) ≤ 1 := by rw [hxl]; exact logPeriodicDefect u' c' hk' hα'
+          have hcx : padicNorm q (c * x l) ≤ 1 := by rw [hxl]; exact hRatRel u c hk hα
+          have hNormLe : padicNorm q (c' * x l) ≤ 1 := by rw [hxl]; exact hRatRel u' c' hk' hα'
           rw [eq]
           refine padicNorm.sub.trans (max_le ?_ ?_) <;> rw [padicNorm.mul]
           · exact mul_le_one_of_nonneg_right hcx (padicNorm.nonneg _) (hα' l)
-          · exact mul_le_one_of_nonneg_right hScaledIntegral2 (padicNorm.nonneg _) (hα l)
+          · exact mul_le_one_of_nonneg_right hNormLe (padicNorm.nonneg _) (hα l)
       have hS : padicNorm q (∑ i, (y' i * (u (I i) / x (I i)) - y i * (u' (I i) / x (I i)))) ≤ 1 := by
         rw [split]; exact padicNorm.nonarchimedean.trans (max_le hT hB)
       exact_mod_cast (placeNorm_some_le_iff q _ 1).2 hS

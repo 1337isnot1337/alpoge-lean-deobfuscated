@@ -53,13 +53,13 @@ private theorem modByMonic_coeff_degree_le (hW : W.Monic)
       omega
     have hLeadEq : p.leadingCoeff = q.leadingCoeff := by
       rw [hq, leadingCoeff_mul_monic hW, leadingCoeff_C_mul_X_pow]
-    have hLow4 : (p - q).degree < p.degree := degree_sub_lt_left hIndexWeightEq hp0 hLeadEq
-    have hEstimate20 : (p - q).natDegree ≤ m := by
+    have hDegLt : (p - q).degree < p.degree := degree_sub_lt_left hIndexWeightEq hp0 hLeadEq
+    have hNatDegLe : (p - q).natDegree ≤ m := by
       by_cases h0 : p - q = 0
       · simp [h0]
-      have := natDegree_lt_natDegree h0 hLow4
+      have := natDegree_lt_natDegree h0 hDegLt
       omega
-    have hDiff3 : p %ₘ W = (p - q) %ₘ W := by
+    have hModEq3 : p %ₘ W = (p - q) %ₘ W := by
       rw [sub_modByMonic, (modByMonic_eq_zero_iff_dvd hW).2 (dvd_mul_left _ _), sub_zero]
     have hcoeff : ∀ i, ((p - q).coeff i).totalDegree ≤ d + e := by
       intro i
@@ -68,8 +68,8 @@ private theorem modByMonic_coeff_degree_le (hW : W.Monic)
         (max_le ((hd i).trans (Nat.le_add_right _ _)) ?_)
       exact (coeff_C_mul_X_pow_mul_degree_le he _ _ _).trans
         (Nat.add_le_add_right (hd p.natDegree) _)
-    rw [hDiff3]
-    have := ih (d + e) (p - q) hEstimate20 hcoeff j
+    rw [hModEq3]
+    have := ih (d + e) (p - q) hNatDegLe hcoeff j
     nlinarith
 end Division
 
@@ -95,19 +95,19 @@ private theorem model_degree_add_natDegree_le {γ Φ B : Type} [Fintype γ] [Fin
     {s g : ℕ} {𝓜 : ImportedModel γ s Φ B} (h : ImportedModelSize g 𝓜) :
     modelDegreeBound2 𝓜 + 𝓜.W.natDegree ≤
       g * g + 2 * g + 1 + g * ((g + 1) * ((g + 1) * (g + 2 * g * g))) := by
-  obtain ⟨hcard, hdl, hW, heAux, hP⟩ := h
-  have hDiff3 : ∀ f (a b : Fin (𝓜.W.natDegree + 1)),
+  obtain ⟨hcard, hdl, hW, hDeg, hP⟩ := h
+  have hModEq3 : ∀ f (a b : Fin (𝓜.W.natDegree + 1)),
       ((elementPowerRemainder 𝓜 f a).coeff b).totalDegree ≤ g + 2 * g * g := by
     intro f a b
     have ha := a.2
     have hIndexWeightEq : (𝓜.el f * X ^ (a : ℕ)).natDegree ≤ 2 * g :=
       natDegree_mul_le.trans (by
-        have := (heAux f).1
+        have := (hDeg f).1
         have := natDegree_X_pow_le (R := MvPolynomial (γ ⊕ Fin s) ℤ) (a : ℕ)
         have := hW.1
         omega)
     have := modByMonic_coeff_degree_le 𝓜.monic.1 (fun j => (hW.2 j).1) (2 * g) g _ hIndexWeightEq
-      (fun j => by rw [coeff_mul_X_pow']; split_ifs <;> simp [((heAux f).2 _).1]) b
+      (fun j => by rw [coeff_mul_X_pow']; split_ifs <;> simp [((hDeg f).2 _).1]) b
     rw [elementPowerRemainder]
     linarith
   have hB : ∑ β, (𝓜.P β).totalDegree ≤ Fintype.card B * g := by
@@ -120,10 +120,10 @@ private theorem model_degree_add_natDegree_le {γ Φ B : Type} [Fintype γ] [Fin
       (by rw [Finset.card_univ, smul_eq_mul])
     refine (Finset.sum_le_card_nsmul _ _ _ fun a _ => ?_).trans_eq
       (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul])
-    exact (Finset.sum_le_card_nsmul _ _ _ fun b _ => hDiff3 f a b).trans_eq
+    exact (Finset.sum_le_card_nsmul _ _ _ fun b _ => hModEq3 f a b).trans_eq
       (by rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul])
   have hρ : 𝓜.W.natDegree ≤ g := hW.1
-  have hPhiCardLe : Fintype.card Φ * ((𝓜.W.natDegree + 1) * ((𝓜.W.natDegree + 1) * (g + 2 * g * g))) ≤
+  have hCardBound : Fintype.card Φ * ((𝓜.W.natDegree + 1) * ((𝓜.W.natDegree + 1) * (g + 2 * g * g))) ≤
       g * ((g + 1) * ((g + 1) * (g + 2 * g * g))) := by
     gcongr
     omega
@@ -134,16 +134,16 @@ private theorem model_degree_add_natDegree_le {γ Φ B : Type} [Fintype γ] [Fin
 end Size
 
 theorem projective_action_step_holds : projectiveActionStep := by
-  intro G G' hGG' γ Φ B _ _ _ s 𝓜 g hGen
-  refine ⟨ArithmeticCore.V.AuxiliaryTower.RootModel.modelDegreeBound2 𝓜, 𝓜.W.natDegree, ?_, fun I hMBound8 Λ _ c hc => ?_⟩
-  · have auxiliaryBlockCompatibility : id ≤ G := fun b => (Nat.le_add_right b 2).trans
+  intro G G' hGG' γ Φ B _ _ _ s 𝓜 g hG
+  refine ⟨ArithmeticCore.V.AuxiliaryTower.RootModel.modelDegreeBound2 𝓜, 𝓜.W.natDegree, ?_, fun I hI Λ _ c hc => ?_⟩
+  · have hIdLe : id ≤ G := fun b => (Nat.le_add_right b 2).trans
       ((Nat.le_self_pow (by omega) _).trans (hGG'.1.2 b))
-    calc _ ≤ _ := model_degree_add_natDegree_le hGen
+    calc _ ≤ _ := model_degree_add_natDegree_le hG
       _ ≤ (g + 2) ^ (g + 2) := degree_sum_le_tower g
       _ ≤ G g := hGG'.1.2 g
-      _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
+      _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le hIdLe 98 (G g)
       _ ≤ G' g := (Function.iterate_succ_apply G 98 g).symm.le.trans (hGG'.2 g)
-  · exact ⟨_, inferInstance, inferInstance, ArithmeticCore.V.AuxiliaryTower.RootModel.realizedModel c 𝓜 hMBound8 hc,
-      ArithmeticCore.V.AuxiliaryTower.RootModel.realized_model_compatible c 𝓜 hMBound8 hc⟩
+  · exact ⟨_, inferInstance, inferInstance, ArithmeticCore.V.AuxiliaryTower.RootModel.realizedModel c 𝓜 hI hc,
+      ArithmeticCore.V.AuxiliaryTower.RootModel.realized_model_compatible c 𝓜 hI hc⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

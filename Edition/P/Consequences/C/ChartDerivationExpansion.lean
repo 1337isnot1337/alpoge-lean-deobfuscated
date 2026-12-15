@@ -45,24 +45,24 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
   {K : Type} [Field K] [Algebra k K] {o : Fin (r + 1)} {ζ : Fin (r + 1) → K}
 
 theorem derivation_chart_coord_eq_sum (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ζ) {b : Fin (r + 1)}
-    (hb : ω.Λ b = ∅) (hZetaBaseNeZero : ζ b ≠ 0) (d : Fin ω.g → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k)
+    (hb : ω.Λ b = ∅) (hzetaNe : ζ b ≠ 0) (d : Fin ω.g → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k)
     (hd : ∀ i l, ∑ a, algebraMap k K (Φ.e i a) * aeval (fun m => ζ m / ζ b) (d a l) = Φ.D i (ζ l / ζ b))
     (D : Derivation k K K) (l : Fin (r + 1)) :
     D (ζ l / ζ b) = ∑ a, ω.value2 a b (fun m => ζ m / ζ b) D * aeval (fun m => ζ m / ζ b) (d a l) := by
   classical
   set ζ' : Fin (r + 1) → K := fun m => ζ m / ζ b with hζ'
-  have hOff2 : ζ' = (ζ b)⁻¹ • ζ := funext fun m => by simp [ζ', div_eq_inv_mul]
-  have hiBound4 : ω.InChart2 b ζ' := by
-    refine ⟨hb, by simp [ζ', hZetaBaseNeZero], fun i => ?_⟩
+  have hZetaEq : ζ' = (ζ b)⁻¹ • ζ := funext fun m => by simp [ζ', div_eq_inv_mul]
+  have hZetaNormal : ω.InChart2 b ζ' := by
+    refine ⟨hb, by simp [ζ', hzetaNe], fun i => ?_⟩
     obtain ⟨e, he⟩ := hρ i
-    rw [hOff2, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 he, Φ.inChart.2.2 i, mul_zero]
+    rw [hZetaEq, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 he, Φ.inChart.2.2 i, mul_zero]
   obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ Φ.inChart.2.2
     ⟨o, Φ.inChart.1, by rw [Φ.inChart.2.1]; exact one_ne_zero⟩
   have hP' : P.Has2 ζ' := by
-    rw [hOff2]
-    exact hP.smul (inv_ne_zero hZetaBaseNeZero)
+    rw [hZetaEq]
+    exact hP.smul (inv_ne_zero hzetaNe)
   have hValEq14 : ∀ i a, ω.value2 a b ζ' (Φ.D i) = algebraMap k K (Φ.e i a) := fun i a =>
-    (importedLogForms.value_eq_of_normalized_reps hρ hP' hP hiBound4 Φ.inChart a (Φ.D i)).trans (Φ.coeffEq i a)
+    (importedLogForms.value_eq_of_normalized_reps hρ hP' hP hZetaNormal Φ.inChart a (Φ.D i)).trans (Φ.coeffEq i a)
   let W : Fin (r + 1) → K := fun m =>
     (if m = l then 1 else 0) - ∑ a, aeval ζ' (ω.c a b m) * aeval ζ' (d a l)
   have hR : ∀ Δ : Derivation k K K,
@@ -74,7 +74,7 @@ theorem derivation_chart_coord_eq_sum (hρ : Homogeneous2 ρ) (Φ : ω.GenericFr
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun a _ => ?_
     ring
-  have hRAux4 : ∀ i, ∑ m, W m * Φ.D i (ζ' m) = 0 := by
+  have hWSum : ∀ i, ∑ m, W m * Φ.D i (ζ' m) = 0 := by
     intro i
     rw [← hR, sub_eq_zero]
     simp only [hValEq14]
@@ -88,14 +88,14 @@ theorem derivation_chart_coord_eq_sum (hρ : Homogeneous2 ρ) (Φ : ω.GenericFr
   simp only [hΔ, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun i _ => ?_
-  have := hRAux4 i
+  have := hWSum i
   calc ∑ m, W m * (Φ.D.repr D i * Φ.D i (ζ' m)) = Φ.D.repr D i * ∑ m, W m * Φ.D i (ζ' m) := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun m _ => by ring
     _ = 0 := by rw [this, mul_zero]
 
 theorem derivation_chart_coord_eq_sum_of_algHom [CharZero k] (hρ : Homogeneous2 ρ) (Φ : ω.GenericFrame o ζ) {b : Fin (r + 1)}
-    (hb : ω.Λ b = ∅) (hZetaBaseNeZero : ζ b ≠ 0) (d : Fin ω.g → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k)
+    (hb : ω.Λ b = ∅) (hzetaNe : ζ b ≠ 0) (d : Fin ω.g → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k)
     (hd : ∀ i l, ∑ a, algebraMap k K (Φ.e i a) * aeval (fun m => ζ m / ζ b) (d a l) = Φ.D i (ζ l / ζ b))
     {M : Type} [Field M] [Algebra k M] (κ : K →ₐ[k] M) (Δ : Derivation k M M) (l : Fin (r + 1)) :
     Δ (κ (ζ l / ζ b)) = ∑ a, ω.value2 a b (fun m => κ (ζ m / ζ b)) Δ * aeval (fun m => κ (ζ m / ζ b)) (d a l) := by
@@ -103,20 +103,20 @@ theorem derivation_chart_coord_eq_sum_of_algHom [CharZero k] (hρ : Homogeneous2
   letI : Algebra K M := κ.toRingHom.toAlgebra
   haveI : IsScalarTower k K M := IsScalarTower.of_algebraMap_eq fun c => (κ.commutes c).symm
   obtain ⟨n, y, hy⟩ := FieldDerivations.exists_finite_transcendence_basis (E := k) (C := K) (K := K) Φ.adjoin
-  obtain ⟨bas, transcendence_basis_scaled_coords⟩ := FieldDerivations.exists_dual_derivation_basis2 (E := k) (C := K) (K := K) hy
-  have hExp : ∀ m, Δ (κ (ζ m / ζ b)) = ∑ s, Δ (κ (y s)) * κ (bas s (ζ m / ζ b)) := fun m =>
-    SpecialisationsClosedUnderSubAdd.derivation_eq_sum_dual_basis (E := k) (L := K) (M := M) hy (fun s => bas s) transcendence_basis_scaled_coords Δ _
-  have hK := fun s => derivation_chart_coord_eq_sum hρ Φ hb hZetaBaseNeZero d hd (bas s)
+  obtain ⟨bas, hBasSpec⟩ := FieldDerivations.exists_dual_derivation_basis2 (E := k) (C := K) (K := K) hy
+  have hDeltaExpand : ∀ m, Δ (κ (ζ m / ζ b)) = ∑ s, Δ (κ (y s)) * κ (bas s (ζ m / ζ b)) := fun m =>
+    SpecialisationsClosedUnderSubAdd.derivation_eq_sum_dual_basis (E := k) (L := K) (M := M) hy (fun s => bas s) hBasSpec Δ _
+  have hK := fun s => derivation_chart_coord_eq_sum hρ Φ hb hzetaNe d hd (bas s)
   have hc : ∀ p : MvPolynomial (Fin (r + 1)) k,
       aeval (fun m => κ (ζ m / ζ b)) p = κ (aeval (fun m => ζ m / ζ b) p) := fun p =>
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 κ _ p
   have hValEq14 : ∀ a, ω.value2 a b (fun m => κ (ζ m / ζ b)) Δ =
       ∑ s, Δ (κ (y s)) * κ (ω.value2 a b (fun m => ζ m / ζ b) (bas s)) := by
     intro a
-    simp only [importedLogForms.value2, hExp, hc, map_sum, map_mul, Finset.mul_sum]
+    simp only [importedLogForms.value2, hDeltaExpand, hc, map_sum, map_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun m _ => by ring
-  rw [hExp, Finset.sum_congr rfl fun s _ => by rw [hK s l]]
+  rw [hDeltaExpand, Finset.sum_congr rfl fun s _ => by rw [hK s l]]
   simp only [hValEq14, hc, map_sum, map_mul, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun s _ => by ring

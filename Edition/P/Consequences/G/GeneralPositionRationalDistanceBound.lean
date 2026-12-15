@@ -21,28 +21,28 @@ private lemma exists_subset_encard_succ {k : ℕ∞} (hTS : T ⊆ S) (h : k < T.
   exact ⟨U, hUT.trans hTS, hUT, hU⟩
 
 private lemma collinear_encard_le_two (hTS : T ⊆ S)
-    (hSAux : ∀ U ⊆ S, U.encard = 3 → ¬ Collinear ℝ U) (hT : Collinear ℝ T) : T.encard ≤ 2 := by
+    (hNoThreeCollinear : ∀ U ⊆ S, U.encard = 3 → ¬ Collinear ℝ U) (hT : Collinear ℝ T) : T.encard ≤ 2 := by
   by_contra! h
   obtain ⟨U, hUS, hUT, hU⟩ := exists_subset_encard_succ hTS h
-  exact hSAux U hUS hU (hT.subset hUT)
+  exact hNoThreeCollinear U hUS hU (hT.subset hUT)
 
 private lemma cospherical_encard_le_three (hTS : T ⊆ S)
-    (hBoundary3 : ∀ U ⊆ S, U.encard = 4 → ¬ EuclideanGeometry.Cospherical U)
+    (hNoFourCospherical : ∀ U ⊆ S, U.encard = 4 → ¬ EuclideanGeometry.Cospherical U)
     (hT : EuclideanGeometry.Cospherical T) : T.encard ≤ 3 := by
   by_contra! h
   obtain ⟨U, hUS, hUT, hU⟩ := exists_subset_encard_succ hTS h
-  exact hBoundary3 U hUS hU (hT.subset hUT)
+  exact hNoFourCospherical U hUS hU (hT.subset hUT)
 
 theorem general_position_of_concentration : BoundTransferWithSevenExtraPoints := by
-  intro N hN S hS hSAux hBoundary3
+  intro N hN S hS hNoThreeCollinear hNoFourCospherical
   rcases le_or_gt S.encard N with h | h
   · exact h.trans (by exact_mod_cast Nat.le_add_right N 7)
   obtain ⟨T, hTS, hdiff, hT⟩ := hN S hS h
-  have hTCube : T.encard ≤ 3 := hT.elim
-    (fun hc ↦ (collinear_encard_le_two hTS hSAux hc).trans (by norm_num))
-    (cospherical_encard_le_three hTS hBoundary3)
+  have hTCard : T.encard ≤ 3 := hT.elim
+    (fun hc ↦ (collinear_encard_le_two hTS hNoThreeCollinear hc).trans (by norm_num))
+    (cospherical_encard_le_three hTS hNoFourCospherical)
   calc S.encard = (S \ T).encard + T.encard := (Set.encard_sdiff_add_encard_of_subset hTS).symm
-    _ ≤ 4 + 3 := add_le_add hdiff hTCube
+    _ ≤ 4 + 3 := add_le_add hdiff hTCard
     _ = (7 : ℕ) := by norm_num
     _ ≤ (N + 7 : ℕ) := by exact_mod_cast Nat.le_add_left 7 N
 

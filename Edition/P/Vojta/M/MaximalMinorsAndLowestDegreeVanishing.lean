@@ -17,7 +17,7 @@ theorem exists_linear_independent_subfamily_span_eq2 {K V α : Type*} [Field K] 
     [FiniteDimensional K V] (u : α → V) :
     ∃ (r : ℕ) (f : Fin r → α), LinearIndependent K (u ∘ f) ∧
       Submodule.span K (Set.range (u ∘ f)) = Submodule.span K (Set.range u) := by
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent K (Set.range u)
+  obtain ⟨s, hs, hSpanRange3, hli⟩ := exists_linearIndependent K (Set.range u)
   have hfin : s.Finite := hli.setFinite
   have := hfin.fintype
   let eqv := (Fintype.equivFin s).symm
@@ -29,12 +29,12 @@ theorem exists_linear_independent_subfamily_span_eq2 {K V α : Type*} [Field K] 
     exact hli.comp eqv eqv.injective
   · have hrange : Set.range (u ∘ f) = s := by
       rw [hcomp, Set.range_comp, eqv.range_eq_univ, Set.image_univ, Subtype.range_coe]
-    rw [hrange, hSpan]
+    rw [hrange, hSpanRange3]
 
 theorem exists_nonsingular_minor_spanning_rows2 {K μ ι : Type*} [Field K] [Fintype ι] (A : μ → ι → K) :
     ∃ (r : ℕ) (f : Fin r → μ) (e : Fin r → ι), (Matrix.of fun k k' => A (f k) (e k')).det ≠ 0 ∧
       ∀ m, A m ∈ Submodule.span K (Set.range (A ∘ f)) := by
-  obtain ⟨r, f, hli, hSpan⟩ := exists_linear_independent_subfamily_span_eq2 (K := K) A
+  obtain ⟨r, f, hli, hSpanRange3⟩ := exists_linear_independent_subfamily_span_eq2 (K := K) A
   let B : Matrix (Fin r) ι K := Matrix.of (A ∘ f)
   obtain ⟨r', e, hColEmbedding, hColProperty⟩ := exists_linear_independent_subfamily_span_eq2 (K := K) B.col
   have hr : r' = r := by
@@ -49,7 +49,7 @@ theorem exists_nonsingular_minor_spanning_rows2 {K μ ι : Type*} [Field K] [Fin
   · have hcols : LinearIndependent K (Matrix.of fun k k' => A (f k) (e k')).col := hColEmbedding
     exact ((Matrix.isUnit_iff_isUnit_det _).mp
         (Matrix.linearIndependent_cols_iff_isUnit.mp hcols)).ne_zero
-  · rw [hSpan]
+  · rw [hSpanRange3]
     exact Submodule.subset_span ⟨m, rfl⟩
 
 end BoundedLinearSolution
@@ -63,14 +63,14 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.Variant.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
 variable {ι : Type} [DecidableEq ι]
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.Variant.Size2
 
-namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.Variant.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
 def DerivativeVanishing : Prop := ∀ (S F N : Type) [CommRing S] [Field F] [CharZero F] [Fintype N]
@@ -79,7 +79,7 @@ def DerivativeVanishing : Prop := ∀ (S F N : Type) [CommRing S] [Field F] [Cha
   (∀ j, φ (z j) = 0) → φ d ≠ 0 → (∀ k j, D k (z j) = if k = j then d else 0) → eval z P = 0 →
     (∀ β' ∈ P.support, β.degree ≤ β'.degree) → φ (P.coeff β) = 0
 
-end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.Variant.Size2
 
 end
 

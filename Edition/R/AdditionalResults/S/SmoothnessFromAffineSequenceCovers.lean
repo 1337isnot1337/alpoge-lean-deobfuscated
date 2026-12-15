@@ -54,7 +54,7 @@ private theorem smooth_local_affine_chart_appTop (d : LocalSequenceCover k f s) 
 
 theorem smooth_global_top_over_field (d : LocalSequenceCover k f s) :
     AlgebraicGeometry.Smooth (s.finalMap ≫ f) := by
-  have hCover3 : ∀ i : (d.topOpenCover.bind fun j => (d.topOpenCover.X j).affineCover).I₀,
+  have hCover : ∀ i : (d.topOpenCover.bind fun j => (d.topOpenCover.X j).affineCover).I₀,
       AlgebraicGeometry.IsAffine
         ((d.topOpenCover.bind fun j => (d.topOpenCover.X j).affineCover).X i) := by
     rintro ⟨j, a⟩

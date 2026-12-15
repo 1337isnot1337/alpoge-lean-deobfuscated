@@ -87,9 +87,9 @@ private lemma logHeight_powers_le {K : Type*} [Field K] [AdmissibleAbsValues K] 
       (fun I : Fin D → Fin 2 ↦ ∏ a, (![x, 1] : Fin 2 → K) (I a)) ∘ f := by
     funext i
     simp only [Function.comp, f]
-    have hVal2 : ∀ a : Fin D, (![x, 1] : Fin 2 → K) (if (a : ℕ) < i then 0 else 1) =
+    have hCoordSelect : ∀ a : Fin D, (![x, 1] : Fin 2 → K) (if (a : ℕ) < i then 0 else 1) =
         if (a : ℕ) < i then x else 1 := fun a ↦ by split_ifs <;> simp
-    simp only [hVal2, Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, hcard]
+    simp only [hCoordSelect, Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, hcard]
   rw [hf]
   calc _ ≤ _ := logHeight_comp_le _ _
     _ = _ := by
@@ -98,23 +98,23 @@ private lemma logHeight_powers_le {K : Type*} [Field K] [AdmissibleAbsValues K] 
 
 private lemma logHeight_le_of_local_bounds2 {K : Type*} [Field K] [AdmissibleAbsValues K] {ι : Type*}
     [Finite ι] [Nonempty ι] (a : ι → K) (ha : a ≠ 0) (H : ℝ) (hH : 1 ≤ H)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), ∀ i, v (a i) ≤ H)
+    (hArchBound11 : ∀ v ∈ archAbsVal (K := K), ∀ i, v (a i) ≤ H)
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), ∀ i, v (a i) ≤ 1) :
     logHeight a ≤ totalWeight K * log H := by
   have hm : mulHeight a ≤ H ^ totalWeight K := by
     rw [mulHeight_eq ha]
-    have hArchBound2 : (archAbsVal.map fun v ↦ ⨆ i, v (a i)).prod ≤ H ^ totalWeight K := by
+    have hArchProdLe : (archAbsVal.map fun v ↦ ⨆ i, v (a i)).prod ≤ H ^ totalWeight K := by
       rw [← Multiset.prod_replicate, totalWeight, ← Multiset.map_const']
       exact Multiset.prod_map_le_prod_map₀ _ _
-        (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) fun v hWitness ↦ ciSup_le (hSup4 v hWitness)
-    have hNonarchProdLeOne : ∏ᶠ v : nonarchAbsVal, ⨆ i, v.val (a i) ≤ 1 := by
+        (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _) fun v hWitness ↦ ciSup_le (hArchBound11 v hWitness)
+    have hNonarchProdLe : ∏ᶠ v : nonarchAbsVal, ⨆ i, v.val (a i) ≤ 1 := by
       rcases (Function.mulSupport fun v : (nonarchAbsVal : Set (AbsoluteValue K ℝ)) ↦
           ⨆ i, v.val (a i)).finite_or_infinite with hf | hf
       · rw [finprod_eq_prod _ hf]
         exact Finset.prod_le_one₀ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
           fun v _ ↦ ciSup_le (hnon v.val v.prop)
       · rw [finprod_of_infinite_mulSupport hf]
-    calc _ ≤ H ^ totalWeight K * 1 := mul_le_mul hArchBound2 hNonarchProdLeOne
+    calc _ ≤ H ^ totalWeight K * 1 := mul_le_mul hArchProdLe hNonarchProdLe
           (finprod_nonneg fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _) (by positivity)
       _ = _ := mul_one _
   rw [logHeight_eq_log_mulHeight, ← Real.log_pow]
@@ -122,30 +122,30 @@ private lemma logHeight_le_of_local_bounds2 {K : Type*} [Field K] [AdmissibleAbs
 
 theorem height_bivariate_aeval_le : PolynomialEvalHeightBound := by
   intro L _ _ B D H x y hH hB hcoeff
-  let A : Fin 2 × (Fin (D + 1) × Fin (D + 1)) → L := fun hBlockEnd ↦
-    if hBlockEnd.1 = 0 then algebraMap ℚ L (B.coeff (gridExponent hBlockEnd.2))
-    else if hBlockEnd.2 = 0 then 1 else 0
+  let A : Fin 2 × (Fin (D + 1) × Fin (D + 1)) → L := fun coeffIndex5 ↦
+    if coeffIndex5.1 = 0 then algebraMap ℚ L (B.coeff (gridExponent coeffIndex5.2))
+    else if coeffIndex5.2 = 0 then 1 else 0
   let m : Fin (D + 1) × Fin (D + 1) → L := fun k ↦ x ^ (k.1 : ℕ) * y ^ (k.2 : ℕ)
-  have hLin2 : (![aeval ![x, y] B, 1] : Fin 2 → L) = fun j ↦ ∑ k, A (j, k) * m k := by
+  have hVectorMatrix : (![aeval ![x, y] B, 1] : Fin 2 → L) = fun j ↦ ∑ k, A (j, k) * m k := by
     funext j
     fin_cases j
     · simp [A, m, aeval_eq_sum_grid B D hB x y]
     · simp [A, m]
-  have hMainBound := logHeight_linearMap_apply_le A m
-  rw [← hLin2, ← logHeight₁_eq_logHeight] at hMainBound
-  have hNonneg : A ≠ 0 := Function.ne_iff.mpr ⟨(1, 0), by simp [A]⟩
+  have hLinMapHeight := logHeight_linearMap_apply_le A m
+  rw [← hVectorMatrix, ← logHeight₁_eq_logHeight] at hLinMapHeight
+  have hANeZero : A ≠ 0 := Function.ne_iff.mpr ⟨(1, 0), by simp [A]⟩
   have hA : logHeight A ≤ totalWeight L * log H := by
-    refine logHeight_le_of_local_bounds2 A hNonneg H hH (fun v _ hBlockEnd ↦ ?_) fun v hWitness hBlockEnd ↦ ?_
-    · obtain ⟨z, hz, hHEval2⟩ := hcoeff (gridExponent hBlockEnd.2)
+    refine logHeight_le_of_local_bounds2 A hANeZero H hH (fun v _ coeffIndex5 ↦ ?_) fun v hWitness coeffIndex5 ↦ ?_
+    · obtain ⟨z, hz, hCoeffEq⟩ := hcoeff (gridExponent coeffIndex5.2)
       simp only [A]
       split_ifs
       · rw [hz, map_intCast]
-        exact (absoluteValue_intCast_le_abs2 v z).trans hHEval2
+        exact (absoluteValue_intCast_le_abs2 v z).trans hCoeffEq
       · rw [map_one]
         exact hH
       · rw [map_zero]
         linarith
-    · obtain ⟨z, hz, -⟩ := hcoeff (gridExponent hBlockEnd.2)
+    · obtain ⟨z, hz, -⟩ := hcoeff (gridExponent coeffIndex5.2)
       simp only [A]
       split_ifs
       · rw [hz, map_intCast]
@@ -162,22 +162,22 @@ theorem height_bivariate_aeval_le : PolynomialEvalHeightBound := by
     rw [Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_fin]
     push_cast
     ring
-  rw [hcard, Real.log_mul (by positivity) (by positivity), hm] at hMainBound
+  rw [hcard, Real.log_mul (by positivity) (by positivity), hm] at hLinMapHeight
   have hpx := logHeight_powers_le x D
   have hpy := logHeight_powers_le y D
-  have hSlotAdd : (totalWeight L : ℝ) = finrank ℚ L := by
+  have hWeightCast : (totalWeight L : ℝ) = finrank ℚ L := by
     exact_mod_cast NumberField.totalWeight_eq_finrank L
-  rw [hSlotAdd] at hMainBound hA
+  rw [hWeightCast] at hLinMapHeight hA
   have hn : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   change logHeight₁ (aeval ![x, y] B) / finrank ℚ L ≤ log H + 2 * log (D + 1) +
     D * (logHeight₁ x / finrank ℚ L + logHeight₁ y / finrank ℚ L)
   rw [div_le_iff₀ hn]
-  have hExp : (log H + 2 * log (D + 1) +
+  have hHeightExpand : (log H + 2 * log (D + 1) +
       D * (logHeight₁ x / finrank ℚ L + logHeight₁ y / finrank ℚ L)) * finrank ℚ L =
       finrank ℚ L * (log H + 2 * log (D + 1)) + D * logHeight₁ x + D * logHeight₁ y := by
     field_simp
     ring
-  rw [hExp]
-  linear_combination hMainBound + hA + hpx + hpy
+  rw [hHeightExpand]
+  linear_combination hLinMapHeight + hA + hpx + hpy
 
 end ArithmeticResults

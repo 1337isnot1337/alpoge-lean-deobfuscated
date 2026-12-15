@@ -15,16 +15,16 @@ namespace ArithmeticCore.MilnorWood2.Approximation3
 private theorem norm_pow_le_circleAverage {f : ℂ → ℂ} {ρ p : ℝ} (hρ : 0 < ρ) (hp : 0 < p)
     (hf : AnalyticOnNhd ℂ f (closedBall 0 ρ)) :
     ‖f 0‖ ^ p ≤ circleAverage (fun z ↦ ‖f z‖ ^ p) 0 ρ := by
-  have hSphereBound : sphere (0 : ℂ) |ρ| ⊆ closedBall 0 ρ := by
+  have hSphereSub : sphere (0 : ℂ) |ρ| ⊆ closedBall 0 ρ := by
     rw [abs_of_pos hρ]; exact sphere_subset_closedBall
-  have hcont : ContinuousOn f (sphere (0 : ℂ) |ρ|) := hf.continuousOn.mono hSphereBound
-  have hPowBound8 : ContinuousOn (fun z ↦ ‖f z‖ ^ p) (sphere (0 : ℂ) |ρ|) :=
+  have hcont : ContinuousOn f (sphere (0 : ℂ) |ρ|) := hf.continuousOn.mono hSphereSub
+  have hContPow : ContinuousOn (fun z ↦ ‖f z‖ ^ p) (sphere (0 : ℂ) |ρ|) :=
     hcont.norm.rpow_const fun _ _ ↦ Or.inr hp.le
   by_cases h0 : f 0 = 0
   · rw [h0, norm_zero, Real.zero_rpow hp.ne']
     exact circleAverage_nonneg_of_nonneg fun x _ ↦ Real.rpow_nonneg (norm_nonneg _) _
   have hf' : AnalyticOnNhd ℂ f (closedBall 0 |ρ|) := by rwa [abs_of_pos hρ]
-  have hlog : Real.log ‖f 0‖ ≤ circleAverage (fun z ↦ Real.log ‖f z‖) 0 ρ := by
+  have hJensen : Real.log ‖f 0‖ ≤ circleAverage (fun z ↦ Real.log ‖f z‖) 0 ρ := by
     rw [hf'.circleAverage_log_norm hρ.ne' h0]
     refine le_add_of_nonneg_left (finsum_nonneg fun u ↦ ?_)
     by_cases hu : u ∈ closedBall (0 : ℂ) |ρ|
@@ -36,27 +36,27 @@ private theorem norm_pow_le_circleAverage {f : ℂ → ℂ} {ρ p : ℝ} (hρ : 
         rw [zero_sub, norm_neg, ← div_eq_mul_inv, one_le_div hn]
         simpa [abs_of_pos hρ] using hu
     · simp [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
-  have hZeroTerm : f ⁻¹' {0}ᶜ ∈ Filter.codiscreteWithin (sphere (0 : ℂ) |ρ|) :=
-    Filter.codiscreteWithin_mono hSphereBound
+  have hCodiscrete : f ⁻¹' {0}ᶜ ∈ Filter.codiscreteWithin (sphere (0 : ℂ) |ρ|) :=
+    Filter.codiscreteWithin_mono hSphereSub
       (hf.preimage_zero_mem_codiscreteWithin h0 (mem_closedBall_self hρ.le)
         (isConnected_closedBall hρ.le))
   have hI1 : CircleIntegrable (fun z ↦ Real.log ‖f z‖) 0 ρ :=
-    MeromorphicOn.circleIntegrable_log_norm (hf.meromorphicOn.mono_set hSphereBound)
+    MeromorphicOn.circleIntegrable_log_norm (hf.meromorphicOn.mono_set hSphereSub)
   have key : ∀ ε > 0, ‖f 0‖ ^ p ≤ circleAverage (fun z ↦ ‖f z‖ ^ p) 0 ρ + ε ^ p := by
     intro ε hε
     set m : ℂ → ℝ := fun z ↦ max ‖f z‖ ε with hm
     have hmPos : ∀ z, 0 < m z := fun z ↦ lt_max_of_lt_right hε
     have hContinuousSphere : ContinuousOn m (sphere (0 : ℂ) |ρ|) :=
       hcont.norm.sup continuousOn_const
-    have hLogM : ContinuousOn (fun z ↦ Real.log (m z)) (sphere (0 : ℂ) |ρ|) :=
+    have hContLog : ContinuousOn (fun z ↦ Real.log (m z)) (sphere (0 : ℂ) |ρ|) :=
       hContinuousSphere.log fun z _ ↦ (hmPos z).ne'
-    have hI2 : CircleIntegrable (fun z ↦ Real.log (m z)) 0 ρ := hLogM.circleIntegrable'
+    have hI2 : CircleIntegrable (fun z ↦ Real.log (m z)) 0 ρ := hContLog.circleIntegrable'
     set g : ℂ → ℝ := fun z ↦ if f z = 0 then Real.log (m z) else Real.log ‖f z‖ with hg
     have hfg : (fun z ↦ Real.log ‖f z‖) =ᶠ[Filter.codiscreteWithin (sphere (0 : ℂ) |ρ|)] g := by
-      filter_upwards [hZeroTerm] with z hz
+      filter_upwards [hCodiscrete] with z hz
       simp only [Set.mem_preimage, Set.mem_compl_iff, Set.mem_singleton_iff] at hz
       simp [hg, hz]
-    have hIndexCardLe2 : CircleIntegrable g 0 ρ := hI1.congr_codiscreteWithin hfg
+    have hgInt : CircleIntegrable g 0 ρ := hI1.congr_codiscreteWithin hfg
     have hgm : ∀ z, g z ≤ Real.log (m z) := by
       intro z
       by_cases hz : f z = 0
@@ -71,27 +71,27 @@ private theorem norm_pow_le_circleAverage {f : ℂ → ℂ} {ρ p : ℝ} (hρ : 
           circleAverage_fun_smul (a := p) (f := fun z ↦ Real.log (m z)) (c := 0) (R := ρ)
       rw [ha, e]
       refine mul_le_mul_of_nonneg_left ?_ hp.le
-      calc Real.log ‖f 0‖ ≤ circleAverage (fun z ↦ Real.log ‖f z‖) 0 ρ := hlog
+      calc Real.log ‖f 0‖ ≤ circleAverage (fun z ↦ Real.log ‖f z‖) 0 ρ := hJensen
         _ = circleAverage g 0 ρ := circleAverage_congr_codiscreteWithin hfg hρ.ne'
-        _ ≤ _ := circleAverage_mono hIndexCardLe2 hI2 fun z _ ↦ hgm z
-    have hWeightSet2 : CircleIntegrable (fun z ↦ p * Real.log (m z)) 0 ρ :=
-      (continuousOn_const.mul hLogM).circleIntegrable'
-    have hComplexAux2 : CircleIntegrable (fun z ↦ Real.exp a * (p * Real.log (m z))) 0 ρ :=
-      (continuousOn_const.mul (continuousOn_const.mul hLogM)).circleIntegrable'
-    have hIntegralEstimate3 : CircleIntegrable (fun z ↦ m z ^ p) 0 ρ :=
+        _ ≤ _ := circleAverage_mono hgInt hI2 fun z _ ↦ hgm z
+    have hLogInt : CircleIntegrable (fun z ↦ p * Real.log (m z)) 0 ρ :=
+      (continuousOn_const.mul hContLog).circleIntegrable'
+    have hScaledInt : CircleIntegrable (fun z ↦ Real.exp a * (p * Real.log (m z))) 0 ρ :=
+      (continuousOn_const.mul (continuousOn_const.mul hContLog)).circleIntegrable'
+    have hPowInt : CircleIntegrable (fun z ↦ m z ^ p) 0 ρ :=
       (hContinuousSphere.rpow_const fun _ _ ↦ Or.inr hp.le).circleIntegrable'
     have htan : Real.exp a ≤ circleAverage (fun z ↦ m z ^ p) 0 ρ := by
-      have hLin2 : circleAverage (fun z ↦ Real.exp a * (1 - a) + Real.exp a * (p * Real.log (m z))) 0 ρ
+      have hAvgEq : circleAverage (fun z ↦ Real.exp a * (1 - a) + Real.exp a * (p * Real.log (m z))) 0 ρ
           = Real.exp a := by
         have e : circleAverage (fun z ↦ Real.exp a * (p * Real.log (m z))) 0 ρ =
             Real.exp a * a := by
           simpa only [smul_eq_mul, ← ha] using circleAverage_fun_smul (a := Real.exp a)
             (f := fun z ↦ p * Real.log (m z)) (c := 0) (R := ρ)
-        rw [circleAverage_fun_add (circleIntegrable_const _ _ _) hComplexAux2, circleAverage_const, e]
+        rw [circleAverage_fun_add (circleIntegrable_const _ _ _) hScaledInt, circleAverage_const, e]
         ring
-      rw [← hLin2]
+      rw [← hAvgEq]
       refine circleAverage_mono (continuousOn_const.add (continuousOn_const.mul
-        (continuousOn_const.mul hLogM))).circleIntegrable' hIntegralEstimate3
+        (continuousOn_const.mul hContLog))).circleIntegrable' hPowInt
         fun z _ ↦ ?_
       have h1 := Real.add_one_le_exp (p * Real.log (m z) - a)
       have h2 : Real.exp a * Real.exp (p * Real.log (m z) - a) = m z ^ p := by
@@ -99,9 +99,9 @@ private theorem norm_pow_le_circleAverage {f : ℂ → ℂ} {ρ p : ℝ} (hρ : 
       rw [← h2]
       nlinarith [Real.exp_pos a]
     have hmax : circleAverage (fun z ↦ m z ^ p) 0 ρ ≤ circleAverage (fun z ↦ ‖f z‖ ^ p) 0 ρ + ε ^ p := by
-      rw [← circleAverage_const (ε ^ p) 0 ρ, ← circleAverage_fun_add hPowBound8.circleIntegrable'
+      rw [← circleAverage_const (ε ^ p) 0 ρ, ← circleAverage_fun_add hContPow.circleIntegrable'
         (circleIntegrable_const _ _ _)]
-      refine circleAverage_mono hIntegralEstimate3 (hPowBound8.circleIntegrable'.add (circleIntegrable_const _ _ _))
+      refine circleAverage_mono hPowInt (hContPow.circleIntegrable'.add (circleIntegrable_const _ _ _))
         fun z _ ↦ ?_
       have hn : 0 ≤ ‖f z‖ ^ p := Real.rpow_nonneg (norm_nonneg _) _
       have he : 0 ≤ ε ^ p := Real.rpow_nonneg hε.le _
@@ -161,7 +161,7 @@ private theorem mean_value_disk_lintegral {f : ℂ → ℂ} {r p : ℝ} (hr : 0 
   set C : ENNReal := ENNReal.ofReal (2 * π) * ‖f 0‖ₑ ^ p
   have hsymm : ∀ ρ θ : ℝ, Complex.polarCoord.symm (ρ, θ) = circleMap 0 ρ θ := fun ρ θ ↦ by
     simp [circleMap, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  have hBounds2 : ∀ ρ ∈ Ioo 0 r, ENNReal.ofReal ρ * C ≤
+  have hPolarBound : ∀ ρ ∈ Ioo 0 r, ENNReal.ofReal ρ * C ≤
       ∫⁻ θ in Ioo (-π) π, ENNReal.ofReal ρ * F (Complex.polarCoord.symm (ρ, θ)) := by
     intro ρ hρ
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -179,7 +179,7 @@ private theorem mean_value_disk_lintegral {f : ℂ → ℂ} {r p : ℝ} (hr : 0 
         rw [lintegral_mul_const' _ _ (by simp [C, ENNReal.mul_eq_top, ENNReal.rpow_eq_top_iff, hp.le]),
           lintegral_radius_eq hr, mul_comm]
     _ ≤ ∫⁻ ρ in Ioo 0 r, ∫⁻ θ in Ioo (-π) π, ENNReal.ofReal ρ * F (Complex.polarCoord.symm (ρ, θ)) :=
-        setLIntegral_mono' measurableSet_Ioo hBounds2
+        setLIntegral_mono' measurableSet_Ioo hPolarBound
     _ ≤ ∫⁻ q in Ioo (0 : ℝ) r ×ˢ Ioo (-π) π, ENNReal.ofReal q.1 * F (Complex.polarCoord.symm q) := by
         have hsub : Ioo (0 : ℝ) r ×ˢ Ioo (-π) π ⊆ Complex.polarCoord.target := by
           rw [Complex.polarCoord_target]
@@ -219,27 +219,27 @@ private theorem exists_injective_measurable_cover {φ : ℂ → ℂ} {U : Set �
     rintro x ⟨hxU, hx⟩
     have hd : HasStrictDerivAt φ (deriv φ x) x :=
       ((hφ.contDiffOn (n := 1) hU).contDiffAt (hU.mem_nhds hxU)).hasStrictDerivAt one_ne_zero
-    obtain ⟨W, hWRange, hOpenW, hxW⟩ := _root_.mem_nhds_iff.1
+    obtain ⟨W, hWSub, hWOpen, hxW⟩ := _root_.mem_nhds_iff.1
       ((hd.eventually_left_inverse hx).and (hU.mem_nhds hxU))
-    refine ⟨W, hOpenW, hxW, fun y hy ↦ (hWRange hy).2, fun y hy z hz hyz ↦ ?_⟩
-    rw [← (hWRange hy).1, ← (hWRange hz).1, hyz]
-  choose! W hOpenW hxW hWU hWInjective using hloc
-  obtain ⟨t, htV, htc, hV6⟩ := TopologicalSpace.countable_cover_nhdsWithin
+    refine ⟨W, hWOpen, hxW, fun y hy ↦ (hWSub hy).2, fun y hy z hz hyz ↦ ?_⟩
+    rw [← (hWSub hy).1, ← (hWSub hz).1, hyz]
+  choose! W hWOpen hxW hWU hWInjective using hloc
+  obtain ⟨t, htV, htc, htCover⟩ := TopologicalSpace.countable_cover_nhdsWithin
     (f := W) (s := {s ∈ U | deriv φ s ≠ 0})
-    fun x hx ↦ mem_nhdsWithin_of_mem_nhds ((hOpenW x hx).mem_nhds (hxW x hx))
+    fun x hx ↦ mem_nhdsWithin_of_mem_nhds ((hWOpen x hx).mem_nhds (hxW x hx))
   rcases t.eq_empty_or_nonempty with rfl | hNonzero
   · refine ⟨fun _ ↦ ∅, fun _ ↦ MeasurableSet.empty, fun _ _ _ ↦ disjoint_bot_left,
       fun _ ↦ Set.empty_subset _, fun _ ↦ Set.injOn_empty _, ?_⟩
-    simpa using hV6
+    simpa using htCover
   obtain ⟨e, rfl⟩ := htc.exists_eq_range hNonzero
   have he : ∀ n, e n ∈ {s ∈ U | deriv φ s ≠ 0} := fun n ↦ htV ⟨n, rfl⟩
   refine ⟨disjointed (fun n ↦ W (e n)),
-    MeasurableSet.disjointed fun n ↦ (hOpenW _ (he n)).measurableSet, disjoint_disjointed _,
+    MeasurableSet.disjointed fun n ↦ (hWOpen _ (he n)).measurableSet, disjoint_disjointed _,
     fun n ↦ (disjointed_subset _ n).trans (hWU _ (he n)),
     fun n ↦ (hWInjective _ (he n)).mono (disjointed_subset _ n), ?_⟩
   rw [iUnion_disjointed]
   intro x hx
-  obtain ⟨y, ⟨n, rfl⟩, hy⟩ := Set.mem_iUnion₂.1 (hV6 hx)
+  obtain ⟨y, ⟨n, rfl⟩, hy⟩ := Set.mem_iUnion₂.1 (htCover hx)
   exact Set.mem_iUnion.2 ⟨n, hy⟩
 
 private lemma det_complex_mul_eq_norm_sq2 (d : ℂ) :
@@ -265,31 +265,31 @@ private lemma tsum_lintegral_le_lintegral_tsum {α : Type*} [MeasurableSpace α]
 private theorem area_formula_lintegral_le {φ : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hφ : DifferentiableOn ℂ φ U) (G : ℂ → ENNReal) :
     ∫⁻ s in U, G s * ‖deriv φ s‖ₑ ^ 2 ≤ ∫⁻ T : ℂ, ∑' s : {s // s ∈ U ∧ φ s = T}, G s := by
-  obtain ⟨A, hBetaPos2, hAConditions, hAU, hCoeffAux4, hcov⟩ := exists_injective_measurable_cover hU hφ
+  obtain ⟨A, hAMeas, hAInj, hAU, hADisj, hcov⟩ := exists_injective_measurable_cover hU hφ
   let g : ℕ → ℂ → ENNReal := fun n T ↦ ∑' s : {s // s ∈ A n ∧ φ s = T}, G s
-  have gradedPiece : ∀ n, ∫⁻ s in A n, G s * ‖deriv φ s‖ₑ ^ 2 ≤ ∫⁻ T, g n T := by
+  have hIntegralLe : ∀ n, ∫⁻ s in A n, G s * ‖deriv φ s‖ₑ ^ 2 ≤ ∫⁻ T, g n T := by
     intro n
     have hd : ∀ x ∈ A n, HasFDerivWithinAt φ
         (((1 : ℂ →L[ℂ] ℂ).smulRight (deriv φ x)).restrictScalars ℝ) (A n) x := fun x hx ↦
       (((hφ x (hAU n hx)).differentiableAt (hU.mem_nhds (hAU n hx))).hasDerivAt.hasFDerivAt
         |>.restrictScalars ℝ).hasFDerivWithinAt
-    have key := lintegral_image_eq_lintegral_abs_det_fderiv_mul volume (hBetaPos2 n) hd (hCoeffAux4 n) (g n)
+    have key := lintegral_image_eq_lintegral_abs_det_fderiv_mul volume (hAMeas n) hd (hADisj n) (g n)
     calc ∫⁻ s in A n, G s * ‖deriv φ s‖ₑ ^ 2
         = ∫⁻ x in A n, ENNReal.ofReal
             |(((1 : ℂ →L[ℂ] ℂ).smulRight (deriv φ x)).restrictScalars ℝ).det| * g n (φ x) := by
-          refine setLIntegral_congr_fun (hBetaPos2 n) (fun x hx ↦ ?_)
+          refine setLIntegral_congr_fun (hAMeas n) (fun x hx ↦ ?_)
           have hg : g n (φ x) = G x := by
             refine (tsum_eq_single ⟨x, hx, rfl⟩ fun b hb ↦ absurd ?_ hb).trans rfl
-            exact Subtype.ext (hCoeffAux4 n b.2.1 hx b.2.2)
+            exact Subtype.ext (hADisj n b.2.1 hx b.2.2)
           rw [hg, det_complex_mul_eq_norm_sq2, abs_of_nonneg (by positivity),
             ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, mul_comm]
       _ = ∫⁻ T in φ '' A n, g n T := key.symm
       _ ≤ ∫⁻ T, g n T := setLIntegral_le_lintegral _ _
   set S := ⋃ n, A n
-  have hS3 : MeasurableSet S := MeasurableSet.iUnion hBetaPos2
+  have hSMeas : MeasurableSet S := MeasurableSet.iUnion hAMeas
   let F : ℂ → ENNReal := fun s ↦ G s * ‖deriv φ s‖ₑ ^ 2
   have zero : ∫⁻ s in U \ S, F s = 0 := by
-    rw [setLIntegral_congr_fun (hU.measurableSet.diff hS3) (g := fun _ ↦ 0) (fun x hx ↦ ?_),
+    rw [setLIntegral_congr_fun (hU.measurableSet.diff hSMeas) (g := fun _ ↦ 0) (fun x hx ↦ ?_),
       lintegral_zero]
     have : deriv φ x = 0 := by
       by_contra h
@@ -306,7 +306,7 @@ private theorem area_formula_lintegral_le {φ : ℂ → ℂ} {U : Set ℂ} (hU :
       subst hst
       have hmn : m = n := by
         by_contra hNonzero
-        exact Set.disjoint_left.mp (hAConditions hNonzero) hs.1 ht.1
+        exact Set.disjoint_left.mp (hAInj hNonzero) hs.1 ht.1
       subst hmn
       rfl
     exact ENNReal.tsum_comp_le_tsum_of_injective he (fun s ↦ G s)
@@ -320,7 +320,7 @@ private theorem area_formula_lintegral_le {φ : ℂ → ℂ} {U : Set ℂ} (hU :
     _ ≤ (∫⁻ s in U \ S, F s) + ∫⁻ s in S, F s := lintegral_union_le _ _ _
     _ ≤ ∑' n, ∫⁻ s in A n, F s := by
         rw [zero, zero_add]; exact lintegral_iUnion_le _ _
-    _ ≤ ∑' n, ∫⁻ T, g n T := ENNReal.tsum_le_tsum gradedPiece
+    _ ≤ ∑' n, ∫⁻ T, g n T := ENNReal.tsum_le_tsum hIntegralLe
     _ ≤ ∫⁻ T, ∑' n, g n T := tsum_lintegral_le_lintegral_tsum _ _
     _ ≤ _ := lintegral_mono fibre
 

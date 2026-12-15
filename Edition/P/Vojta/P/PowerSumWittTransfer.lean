@@ -19,14 +19,14 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials Polynomial
 
 private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : LossWeightPowerSumFiltrationBound G)
     (generic2 : CoordinateExistence) : PointwiseToCoordDualBound fun b => G (b + 1) + b + 1 := by
-  have additionLawsExistIff := ArithmeticCore.V.PeriodRepresentation.weighted_span_laws
+  have hDimBound := ArithmeticCore.V.PeriodRepresentation.weighted_span_laws
   have expansion := ArithmeticCore.V.PeriodRepresentation.periodRepresentation_holds
   have witt_splitting_of_separable_reduction := ArithmeticCore.V.PeriodRepresentation.witt_splitting_of_separable_reduction
   intro N M n k hn
-  obtain ⟨E, k₁, hExpPow2, hE, tr⟩ := trace N M n (k + 1) hn
+  obtain ⟨E, k₁, hBound, hE, tr⟩ := trace N M n (k + 1) hn
   refine ⟨E, max k (k₁ + 1), ?_, hE, le_max_left _ _, ?_⟩
   · have e : N + M + n + (k + 1) = N + M + n + k + 1 := by omega
-    rw [e] at hExpPow2
+    rw [e] at hBound
     have hmax : max k (k₁ + 1) ≤ k + k₁ + 1 := max_le (by omega) (by omega)
     show E + max k (k₁ + 1) ≤ G (N + M + n + k + 1) + (N + M + n + k) + 1
     omega
@@ -130,22 +130,21 @@ private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : Loss
   have hRWeight : R' ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((k + 1 : ℕ) : ℝ) := by
     push_cast
     exact mul_mem_weightAtMost (rename_some_mem_weightAtMost p _ hFibreProperty) (X_pow_mem_weightAtMost_one2 p _ hn none)
-  have hRealization : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' i) R' =
+  have hEvalEq : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' i) R' =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R * cc (Z' i none) ^ p ^ (n - 1) := fun i => by
     rw [hR', map_mul, map_pow]
     congr 1
     · exact MvPolynomial.aeval_rename _ _ _
     · exact congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)
   have hEvalQZero : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
-      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
-          (normalizedZ i) R := fun i => by
+      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R := fun i => by
     have h3 := hDMulNormalizedBeta i
     have h2 := hDMulNormalizedZ i
     have h1 := hEvalW2 i
     exact hR (Θ i) _ (normalizedZ i) h1 h2 h3
   have hy : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ * (cc β ^ p ^ (n - 1))⁻¹ =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' i) R' := fun i => by
-    rw [hRealization, hEvalQZero i, hCcScaledBetaEq i, mul_pow]
+    rw [hEvalEq, hEvalQZero i, hCcScaledBetaEq i, mul_pow]
     calc cc (Z' i none) ^ p ^ (n - 1) * cc β ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R *
           (cc β ^ p ^ (n - 1))⁻¹
         = ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R * cc (Z' i none) ^ p ^ (n - 1) *
@@ -160,18 +159,17 @@ private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : Loss
     | some w =>
       exact scaled_expansion_div_unit dUnit (ε i) _ _ _
         (hExpansionSpec M ((𝒜.z f w).map χ) i (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
-  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffData ε Z' (fun w j =>
-      .inr (.inl (w, j)))
+  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffData ε Z' (fun w j => .inr (.inl (w, j)))
     R' _ hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hProductCoeff ⟨j, hj⟩⟩) hEpsilonPowMulZ hRWeight hy
   have hTU : cc (∑ i, lossWeight ε i ^ E) * cc (coeffData (.inr (.inr ()))) = 1 := by
     rw [← map_mul, ← hτ (WittVector p Ω) ε]
     have hProductCoeffFunEq : (fun j : Fin 𝒜.W.natDegree => (∏ i, (X - C (ε i))).coeff j) = fun j => coeffData (.inl j) :=
       funext hProductCoeff
     rw [hProductCoeffFunEq, hImage, map_one]
-  obtain ⟨mono, -, hmul, hgen, -⟩ := additionLawsExistIff p (PrimeCoordinates.PrimeFieldClosure p) n (Base 𝒜.W.natDegree M ζ) Ω coeffData
+  obtain ⟨mono, -, hmul, hgen, -⟩ := hDimBound p (PrimeCoordinates.PrimeFieldClosure p) n (Base 𝒜.W.natDegree M ζ) Ω coeffData
   have hU : cc (coeffData (.inr (.inr ()))) ^ p ^ (n - 1) ∈ evalSpace p (PrimeCoordinates.PrimeFieldClosure p) n coeffData 1 := by
     have h0 := hgen (.inr (.inr ())) 0 hn
-    have := pow_mem_evaluatedFiltration_of_laws additionLawsExistIff p (PrimeCoordinates.PrimeFieldClosure p) n coeffData h0 (p ^ (n - 1))
+    have := pow_mem_evaluatedFiltration_of_laws hDimBound p (PrimeCoordinates.PrimeFieldClosure p) n coeffData h0 (p ^ (n - 1))
     rwa [one_mul, zero_add, pow_one, pow_pred_mul_div_pow p hn] at this
   refine ⟨cc (coeffData (.inr (.inr ()))) ^ p ^ (n - 1) * ((∑ i, lossWeight ε i ^ E).coeff 0 ^ p ^ (n - 1) *
     (ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ * (cc β ^ p ^ (n - 1))⁻¹)), ?_, ?_⟩
@@ -192,8 +190,8 @@ private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : Loss
 
 theorem auxiliary_witt_transfer_step_holds : auxiliaryWittTransferStep := by
   intro generic2 G G' hG trace N M n k hn
-  obtain ⟨E, k', hb, combined_hypotheses⟩ := auxiliary_transfer_of_power_sums G trace generic2 N M n k hn
-  refine ⟨E, k', hb.trans (hG.le (i := 3) ?_ (by norm_num)), combined_hypotheses⟩
+  obtain ⟨E, k', hb, hTrace⟩ := auxiliary_transfer_of_power_sums G trace generic2 N M n k hn
+  refine ⟨E, k', hb.trans (hG.le (i := 3) ?_ (by norm_num)), hTrace⟩
   set b := N + M + n + k
   have h1 : b + 1 ≤ G^[2] b := hG.1.up (i := 1) (by simpa using hG.1.lowerTail b) (by norm_num)
   have h2 : G (b + 1) ≤ G^[2] b := by simpa using hG.1.growth_le_step (i := 1) (by simpa using hG.1.lowerTail b)

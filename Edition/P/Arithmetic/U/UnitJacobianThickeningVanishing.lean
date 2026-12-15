@@ -57,13 +57,13 @@ theorem eq_zero_of_lt_and_unit_jacobian : JacobianThickeningVanishing := by
   obtain ⟨E, -, hE⟩ := hQ
   rw [square_thickening_eq_bot_of_lt p (m + 1) _ (by exact_mod_cast hkBound7), Submodule.bot_mul,
     Submodule.mem_bot] at hE
-  have hIndexJ : (evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobian5 ρ)).coeff 0 ≠ 0 := by
+  have hCoeffNe : (evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (jacobian5 ρ)).coeff 0 ≠ 0 := by
     intro h0
     have h1 := ev_witt_eval_coeff_zero2 p m x (jacobian5 ρ)
     rw [h0, map_zero] at h1
     have hu := hunit.map (WittVector.constantCoeff (p := p) (R := S))
     rw [WittVector.constantCoeff_apply, ← h1] at hu
     exact not_isUnit_zero hu
-  exact (mul_eq_zero.mp hE).resolve_left (pow_ne_zero _ hIndexJ)
+  exact (mul_eq_zero.mp hE).resolve_left (pow_ne_zero _ hCoeffNe)
 
 end ArithmeticCore.FixedDegree2

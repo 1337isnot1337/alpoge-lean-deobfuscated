@@ -89,7 +89,7 @@ private lemma le_half_add_inv_mul_add_error {e M H T E K L : ℝ} (he : 0 ≤ e)
     ring
   rw [hg, le_div_iff₀ (by positivity)]
   have h3 : 0 ≤ 3 * e + 3 := by linarith
-  have hHReal := mul_le_mul_of_nonneg_left hH h3
+  have hHMul := mul_le_mul_of_nonneg_left hH h3
   have hL' := mul_le_mul_of_nonneg_left hL h3
   nlinarith [mul_nonneg he hK]
 

@@ -55,12 +55,12 @@ theorem coeffwise_C {f : ℍ → ℂ} (hf : HasQExpansionIn N I f) :
 theorem HasCoeffQExpansionsIn.natCast_mul2 (l : ℕ) (hP : HasCoeffQExpansionsIn N S.toAddSubgroup P) :
     HasCoeffQExpansionsIn N (multipleSubgroup S l) fun τ => (l : MvPolynomial σ ℂ) * P τ := by
   intro m
-  obtain ⟨A, β, hβ, hMulLe, hsum⟩ := hP m
+  obtain ⟨A, β, hβ, hBetaProp, hsum⟩ := hP m
   have key : ∀ τ, ((l : MvPolynomial σ ℂ) * P τ).coeff m = l * (P τ).coeff m := fun τ => by
     rw [← map_natCast (MvPolynomial.C (σ := σ) (R := ℂ)) l, MvPolynomial.coeff_C_mul]
   refine ⟨A, fun n => l * β n, fun n => ⟨β n, hβ n, rfl⟩, ?_, fun τ => ?_⟩
   · simp only [key]
-    exact mdifferentiable_const.mul hMulLe
+    exact mdifferentiable_const.mul hBetaProp
   · simp only [key]
     convert (hsum τ).mul_left (l : ℂ) using 1
     · ext n; ring

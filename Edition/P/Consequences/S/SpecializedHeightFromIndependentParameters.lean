@@ -78,30 +78,30 @@ theorem exists_specialised_height_bound (P : Pair) {ρ : Fin P.n → P.K} (hρ :
   classical
   have hrel := fun b => exists_polynomial_coeff_relation ρ (is_algebraic_of_independent_family P hρ (P.x b))
   choose L Q hlead hsum using hrel
-  have hHeight := fun b => Northcott3.exists_logHeight_aeval_linear_bound (K := F) (Q b)
-  choose e C hC using hHeight
+  have hExists := fun b => Northcott3.exists_logHeight_aeval_linear_bound (K := F) (Q b)
+  choose e C hC using hExists
   refine ⟨Finset.univ.image (fun b => P.x b) ∪
       Finset.univ.image (fun b => (aeval ρ (Q b (Fin.last (L b))))⁻¹), ∑ b, (e b : ℝ),
     ∑ b, (Multiset.card (archAbsVal (K := F)) * Real.log (L b + 1) + C b),
-    Finset.sum_nonneg fun b _ => Nat.cast_nonneg _, fun z hG hq hRhoBound17 => ?_⟩
+    Finset.sum_nonneg fun b _ => Nat.cast_nonneg _, fun z hG hq hzProp => ?_⟩
   set w : Fin P.n → F := fun i => z.val (ρ i)
   have hx : ∀ b, P.x b ∈ z.A := fun b => hG _ (by simp)
-  have hQAux2 := fun b l => mem_and_val_aeval_rat z hq ρ hRhoBound17 (Q b l)
-  have hRoot5 : ∀ b, logHeight₁ (z.val (P.x b)) ≤
+  have hQBound := fun b l => mem_and_val_aeval_rat z hq ρ hzProp (Q b l)
+  have hLogHeightLe : ∀ b, logHeight₁ (z.val (P.x b)) ≤
       Multiset.card (archAbsVal (K := F)) * Real.log (L b + 1) +
         (e b * logHeight (Fin.cons 1 w : Fin (P.n + 1) → F) + C b) := fun b => by
     have hinv := hG (aeval ρ (Q b (Fin.last (L b))))⁻¹ (by simp)
     have hlv : aeval w (Q b (Fin.last (L b))) ≠ 0 := by
-      rw [← (hQAux2 b _).2]
-      exact (val_ne_zero_and_val_inv z (hQAux2 b _).1 hinv (hlead b)).1
+      rw [← (hQBound b _).2]
+      exact (val_ne_zero_and_val_inv z (hQBound b _).1 hinv (hlead b)).1
     have hrel : ∑ l, aeval w (Q b l) * z.val (P.x b) ^ (l : ℕ) = 0 := by
       have h := congrArg z.val (hsum b)
-      have hs := ArithmeticResults.GeneratedCotangent2.Vojta.EvaluationTupleBounds.sum_mem_and_val_sum3 z Finset.univ (fun l => aeval ρ (Q b l) * P.x b ^ (l : ℕ))
-        fun l => mul_mem (hQAux2 b l).1 (pow_mem (hx b) _)
+      have hs := ArithmeticResults.GeneratedCotangent2.Vojta.evalLemmas.sum_mem_and_val_sum3 z Finset.univ (fun l => aeval ρ (Q b l) * P.x b ^ (l : ℕ))
+        fun l => mul_mem (hQBound b l).1 (pow_mem (hx b) _)
       rw [z.val_zero2, hs.2] at h
       rw [← h]
       refine Finset.sum_congr rfl fun l _ => ?_
-      rw [z.mem_and_val_mul (hQAux2 b l).1 (pow_mem (hx b) _), z.val_pow_of_mem4 (hx b), (hQAux2 b l).2]
+      rw [z.mem_and_val_mul (hQBound b l).1 (pow_mem (hx b) _), z.val_pow_of_mem4 (hx b), (hQBound b l).2]
     have h1 := Northcott3.log_height_root_le_of_sum_eq_zero (fun l => aeval w (Q b l)) hlv _ hrel
     have h2 := hC b w
     linarith
@@ -109,7 +109,7 @@ theorem exists_specialised_height_bound (P : Pair) {ρ : Fin P.n → P.K} (hρ :
         Northcott3.log_height_le_sum_log_height_one3 _
     _ ≤ ∑ b, (Multiset.card (archAbsVal (K := F)) * Real.log (L b + 1) +
           (e b * logHeight (Fin.cons 1 w : Fin (P.n + 1) → F) + C b)) :=
-        Finset.sum_le_sum fun b _ => hRoot5 b
+        Finset.sum_le_sum fun b _ => hLogHeightLe b
     _ = (∑ b, (e b : ℝ)) * logHeight (Fin.cons 1 w : Fin (P.n + 1) → F) +
           ∑ b, (Multiset.card (archAbsVal (K := F)) * Real.log (L b + 1) + C b) := by
         rw [Finset.sum_mul, ← Finset.sum_add_distrib]

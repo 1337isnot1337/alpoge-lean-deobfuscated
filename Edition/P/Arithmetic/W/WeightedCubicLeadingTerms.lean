@@ -105,10 +105,10 @@ theorem cast_cusp_val_eq_eval_bivariate {g : BinaryPolynomial2} (hg : ∀ m ∈ 
     ((val (X 1 * (X 0 ^ 3 - C r * X 1 ^ 2) + g) z : ℚ) : ℝ) =
       evalBivariate3 (leadingCoeffs r + realCoeffs g) (z.1 : ℝ) (z.2 : ℝ) := by
   rw [eval_bivariate_add, evalCoeffs_leading]
-  have hVal2 : val (X 1 * (X 0 ^ 3 - C r * X 1 ^ 2) + g) z =
+  have hValEq65 : val (X 1 * (X 0 ^ 3 - C r * X 1 ^ 2) + g) z =
       (z.2 : ℚ) * ((z.1 : ℚ) ^ 3 - r * (z.2 : ℚ) ^ 2) + eval ![(z.1 : ℚ), (z.2 : ℚ)] g := by
     simp [val, ev]
-  rw [hVal2, eval_eq_double_sum_of_weight_le_eight hg]
+  rw [hValEq65, eval_eq_double_sum_of_weight_le_eight hg]
   simp only [evalBivariate3, realCoeffs]
   push_cast
   ring
@@ -136,21 +136,21 @@ theorem cubic_deviation_bound {γ : ℕ → ℕ → ℝ} (hγ : HasWeightedDegre
       |u ^ 3 - r * v ^ 2| ≤ K₁ * s ^ 30 := by
   set K : ℝ := 1 + 1 / e with hKDef
   set B : ℝ := weightedAbsCoeffSum γ * K ^ 7 with hBDef
-  refine ⟨(1 + B) / e, fun s u v hs hProduct3 hVal2 => ?_⟩
-  obtain ⟨hu, hWitness⟩ := hProduct3.abs_coords_le he hs
+  refine ⟨(1 + B) / e, fun s u v hs hBounded hValEq65 => ?_⟩
+  obtain ⟨hu, hvBound⟩ := hBounded.abs_coords_le he hs
   have hK : 1 ≤ K := by
     have : 0 < 1 / e := by positivity
     linarith
   have hP : |evalBivariate3 γ u v| ≤ B * s ^ 48 := by
-    have := abs_taylor_coeff_le hγ 0 0 hK hs hu hWitness
+    have := abs_taylor_coeff_le hγ 0 0 hK hs hu hvBound
     simpa [taylor_coeff_zero_zero, hBDef] using this
   have hsplit : evalBivariate3 (leadingCoeffs r + γ) u v = v * (u ^ 3 - r * v ^ 2) + evalBivariate3 γ u v := by
     rw [eval_bivariate_add, evalCoeffs_leading]
     ring
   have hs0 : 0 < s := by linarith
-  have exists_integer_log_deriv_relation : 0 < e * s ^ 18 := by positivity
-  have hNz2 : 0 < v := lt_of_lt_of_le exists_integer_log_deriv_relation hProduct3.2.2.1
-  have hPow27 : s ^ 27 ≤ s ^ 48 := pow_le_pow_right₀ hs (by norm_num)
+  have hEsPos : 0 < e * s ^ 18 := by positivity
+  have hVPos : 0 < v := lt_of_lt_of_le hEsPos hBounded.2.2.1
+  have hPowLePow : s ^ 27 ≤ s ^ 48 := pow_le_pow_right₀ hs (by norm_num)
   have hMainBound : v * |u ^ 3 - r * v ^ 2| ≤ (1 + B) * s ^ 48 := by
     have habs : |v * (u ^ 3 - r * v ^ 2)| ≤
         |evalBivariate3 (leadingCoeffs r + γ) u v| + |evalBivariate3 γ u v| := by
@@ -159,15 +159,15 @@ theorem cubic_deviation_bound {γ : ℕ → ℕ → ℝ} (hγ : HasWeightedDegre
         ring
       rw [this]
       exact abs_sub _ _
-    rw [abs_mul, abs_of_pos hNz2] at habs
+    rw [abs_mul, abs_of_pos hVPos] at habs
     linarith
-  have hLow4 : e * s ^ 18 * |u ^ 3 - r * v ^ 2| ≤ v * |u ^ 3 - r * v ^ 2| :=
-    mul_le_mul_of_nonneg_right hProduct3.2.2.1 (abs_nonneg _)
+  have hLowerMul : e * s ^ 18 * |u ^ 3 - r * v ^ 2| ≤ v * |u ^ 3 - r * v ^ 2| :=
+    mul_le_mul_of_nonneg_right hBounded.2.2.1 (abs_nonneg _)
   have hgoal : |u ^ 3 - r * v ^ 2| * (e * s ^ 18) ≤ (1 + B) / e * s ^ 30 * (e * s ^ 18) := by
-    have auxiliaryBlockCompatibility : (1 + B) / e * s ^ 30 * (e * s ^ 18) = (1 + B) * s ^ 48 := by
+    have hConstEq : (1 + B) / e * s ^ 30 * (e * s ^ 18) = (1 + B) * s ^ 48 := by
       field_simp
-    rw [auxiliaryBlockCompatibility]
+    rw [hConstEq]
     linarith
-  exact le_of_mul_le_mul_right hgoal exists_integer_log_deriv_relation
+  exact le_of_mul_le_mul_right hgoal hEsPos
 
 end ArithmeticCore.Deduction2.BinaryValues2.CuspThreePointExclusion

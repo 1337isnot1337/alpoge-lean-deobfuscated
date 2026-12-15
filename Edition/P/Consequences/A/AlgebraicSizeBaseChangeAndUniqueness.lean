@@ -52,11 +52,11 @@ theorem aeval_int_ne_zero_of_algIndep {E K : Type} [Field E] [CharZero E] [Field
 theorem is_algebraic_adjoin_of_alg_of_size2 {E K : Type} [Field E] [CharZero E] [Field K] [Algebra E K] {σ : Type}
     {y : σ → K} (hy : AlgebraicIndependent E y) {g : ℕ} {x : K} (hx : AlgOfSize2 g y x) :
     IsAlgebraic (IntermediateField.adjoin E (Set.range y)) x := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := hx
+  obtain ⟨H, hHMem, -, hH⟩ := hx
   refine isAlgebraic_of_aeval_option_zero _ y (fun s => IntermediateField.subset_adjoin _ _ (Set.mem_range_self s)) x H hH ?_
   refine aeval_int_ne_zero_of_algIndep hy ?_
   rw [Ne, Polynomial.leadingCoeff_eq_zero]
-  exact fun h => hHNonneg ((optionEquivLeft ℤ σ).injective (h.trans (map_zero _).symm))
+  exact fun h => hHMem ((optionEquivLeft ℤ σ).injective (h.trans (map_zero _).symm))
 
 theorem algOfSize_change_base2 {G : ℕ → ℕ} (hD : Size2.HasTranscendenceBound G) {F : Type} [Field F] [CharZero F] {σ τ : Type}
     [Fintype σ] [Fintype τ] {y : σ → F} (hy : AlgebraicIndependent ℚ y) {v : τ → F}
@@ -64,14 +64,14 @@ theorem algOfSize_change_base2 {G : ℕ → ℕ} (hD : Size2.HasTranscendenceBou
     (hvs : ∀ i, AlgOfSize2 g y (v i)) {x : F} (hx : AlgOfSize2 g y x)
     (hxa : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range v)) x) : AlgOfSize2 (G g) v x := by
   let B : IndependentParameterField := { K := F, τ := σ, y := y, indep := hy }
-  have hFrameCond : B.StructuralData g (fun o : Option τ => o.elim x v) := by
+  have hGEval : B.StructuralData g (fun o : Option τ => o.elim x v) := by
     refine ⟨hσ, by simpa [Fintype.card_option] using hτ, ?_⟩
     rintro (_ | i)
     · exact hx
     · exact hvs i
-  have hOneLe : ¬ AlgebraicIndependent ℚ (fun o : Option τ => o.elim x v) := fun h =>
+  have hNotIndep : ¬ AlgebraicIndependent ℚ (fun o : Option τ => o.elim x v) := fun h =>
     (AlgebraicIndependent.option_iff.mp h).2 (IntermediateField.isAlgebraic_adjoin_iff.mp hxa)
-  exact hD B g (Option τ) _ hFrameCond hOneLe
+  exact hD B g (Option τ) _ hGEval hNotIndep
 
 theorem exists_nat_eval_ne_zero_le_total_degree {τ : Type} [Fintype τ] {a : MvPolynomial τ ℤ} (ha : a ≠ 0) :
     ∃ c : τ → ℕ, (∀ i, c i ≤ a.totalDegree) ∧ eval (fun i => (c i : ℤ)) a ≠ 0 := by
@@ -106,16 +106,16 @@ theorem point_eq_of_compatible_reps {k : Type} [Field k] {r : ℕ} {ι : Type} {
     by_contra h
     push_neg at h
     exact hp.ne_zero_of_ne_zero (funext h)
-  have hSmulCompat : (fun l => φ (z' l)) = (φ (z' b) / φ (z b)) • fun l => φ (z l) := by
+  have hScalarEq : (fun l => φ (z' l)) = (φ (z' b) / φ (z b)) • fun l => φ (z l) := by
     funext a
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [div_mul_eq_mul_div, eq_div_iff hb, ← map_mul, ← map_mul, hrel a b]
-  have hNonzero : φ (z' b) / φ (z b) ≠ 0 := by
+  have hRatioNeZero : φ (z' b) / φ (z b) ≠ 0 := by
     intro h0
     apply hp'.ne_zero_of_ne_zero
-    rw [hSmulCompat, h0, zero_smul]
-  have hp'' := hp.smul hNonzero
-  rw [← hSmulCompat] at hp''
+    rw [hScalarEq, h0, zero_smul]
+  have hp'' := hp.smul hRatioNeZero
+  rw [← hScalarEq] at hp''
   exact hp''.ext hp'
 
 end ArithmeticResults.LogCotangent2.DifferenceEquationsReduction

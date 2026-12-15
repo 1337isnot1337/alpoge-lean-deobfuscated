@@ -11,10 +11,9 @@ public import P.Consequences.E.ExpressionComplexityAndPointHeights
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData Finset
-    ArithmeticResults.Curves2.PointExpressionBounds
+open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData Finset ArithmeticResults.Curves2.PointExpressionBounds
 
-section TranscendenceBasisAlgSize
+section GrowthSection2
 variable {G : ℕ → ℕ}
 
 private def factorialConst (g : ℕ) : ℕ := 3 * (g.factorial * (g * (g + 3) + 3) + 1)
@@ -37,12 +36,12 @@ private lemma le_pow_four_of_threshold_le (g X : ℕ) (hX : quarticThreshold g �
   have ha : 1 ≤ g + 1 := by omega
   generalize g + 1 = a at ha hX ⊢
   generalize hY' : X ^ 3 = Y at hY
-  have hXFourth : X ^ 4 = X * Y := by rw [← hY']; ring
-  rw [hXFourth]
+  have hXPowFourEq : X ^ 4 = X * Y := by rw [← hY']; ring
+  rw [hXPowFourEq]
   have e1 : S + 2 * Y + 4 ≤ (S + 6) * Y := by nlinarith
   have e2 : a * (a * (S + 2 * Y + 1) + 1 + 1) + 1 ≤ a ^ 2 * (S + 2 * Y + 4) := by nlinarith
-  have e3 : a ^ 2 * (S + 2 * Y + 4) ≤ a ^ 2 * ((S + 6) * Y) := Nat.mul_le_mul_left _ e1
-  have hEstimate12 : a ^ 2 * ((S + 6) * Y) ≤ X * Y := by
+  have hScaledSumLe : a ^ 2 * (S + 2 * Y + 4) ≤ a ^ 2 * ((S + 6) * Y) := Nat.mul_le_mul_left _ e1
+  have hScaledProductLe : a ^ 2 * ((S + 6) * Y) ≤ X * Y := by
     rw [← mul_assoc]; exact Nat.mul_le_mul_right _ hX
   omega
 
@@ -113,7 +112,7 @@ private lemma det_bound_le_iterate_ninety_nine (hG : Good G) (g D : ℕ) :
   have h3 : 3 ≤ G^[1] b := small_le_iterate_succ hG (by norm_num) 0 b
   have h4 : 4 ≤ G^[1] b := small_le_iterate_succ hG (by norm_num) 0 b
   have h5 : 5 ≤ G^[2] b := by simpa using add_le_iterate_succ2 hG h4 h1
-  have h6 : 6 ≤ G^[2] b := by simpa using add_le_iterate_succ2 hG h3 h3
+  have hSixLeIterate : 6 ≤ G^[2] b := by simpa using add_le_iterate_succ2 hG h3 h3
   have hg1 : g + 1 ≤ G^[2] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h1
   have hg3 : g + 3 ≤ G^[2] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h3
   have hgMulThree : g * (g + 3) ≤ G^[3] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) hg3
@@ -124,48 +123,48 @@ private lemma det_bound_le_iterate_ninety_nine (hG : Good G) (g D : ℕ) :
   have hC : g.factorial * (g * (g + 3) + 3) + 1 ≤ G^[6] b :=
     add_le_iterate_succ2 hG hB (le_iterate_of_le2 hG h1 (by norm_num))
   have hInv : factorialConst g ≤ G^[7] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG h3 (by norm_num)) hC
-  have hFactorialAddSix : factorialConst g + 6 ≤ G^[8] b := add_le_iterate_succ2 hG hInv (le_iterate_of_le2 hG h6 (by norm_num))
+  have hFactorialAddSix : factorialConst g + 6 ≤ G^[8] b := add_le_iterate_succ2 hG hInv (le_iterate_of_le2 hG hSixLeIterate (by norm_num))
   have hsq : (g + 1) ^ 2 ≤ G^[3] b := pow_le_iterate_succ3 hG hg1 (le_iterate_of_le2 hG h2 (by norm_num))
-  have hSAux5 : quarticThreshold g ≤ G^[9] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hsq (by norm_num)) hFactorialAddSix
-  have hgLeIterate3 : g + 5 ≤ G^[3] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h5
-  have hgMulFive : g * (g + 5) ≤ G^[4] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) hgLeIterate3
-  have hConeValue : quadraticConst g ≤ G^[5] b := add_le_iterate_succ2 hG hgMulFive (le_iterate_of_le2 hG h4 (by norm_num))
-  have hProductBound27 : quarticThreshold g * quadraticConst g ≤ G^[10] b :=
-      mul_le_iterate_succ2 hG hSAux5 (le_iterate_of_le2 hG hConeValue (by norm_num))
+  have hMonomialFactorLe : quarticThreshold g ≤ G^[9] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hsq (by norm_num)) hFactorialAddSix
+  have hGAddFiveLe : g + 5 ≤ G^[3] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h5
+  have hgMulFive : g * (g + 5) ≤ G^[4] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) hGAddFiveLe
+  have hQuadraticConstLe : quadraticConst g ≤ G^[5] b := add_le_iterate_succ2 hG hgMulFive (le_iterate_of_le2 hG h4 (by norm_num))
+  have hFactorMulConstLe : quarticThreshold g * quadraticConst g ≤ G^[10] b :=
+      mul_le_iterate_succ2 hG hMonomialFactorLe (le_iterate_of_le2 hG hQuadraticConstLe (by norm_num))
   have h2D : 2 * D ≤ G^[1] b := by rw [two_mul]; exact add_le_iterate_succ2 hG hD hD
   have hFourPow : 4 ^ (2 * D) ≤ G^[2] b := pow_le_iterate_succ3 hG h4 h2D
   have hX : (quarticThreshold g * quadraticConst g) ^ (4 ^ (2 * D)) ≤ G^[11] b :=
-    pow_le_iterate_succ3 hG hProductBound27 (le_iterate_of_le2 hG hFourPow (by norm_num))
-  have hDeg4 : (2 * D).factorial ≤ G^[2] b := factorial_le_iterate_succ3 hG h2D
-  have hFactorialSucc : (2 * D).factorial + 1 ≤ G^[3] b := add_le_iterate_succ2 hG hDeg4 (le_iterate_of_le2 hG h1 (by norm_num))
+    pow_le_iterate_succ3 hG hFactorMulConstLe (le_iterate_of_le2 hG hFourPow (by norm_num))
+  have hTwoDFactorialLe : (2 * D).factorial ≤ G^[2] b := factorial_le_iterate_succ3 hG h2D
+  have hFactorialSucc : (2 * D).factorial + 1 ≤ G^[3] b := add_le_iterate_succ2 hG hTwoDFactorialLe (le_iterate_of_le2 hG h1 (by norm_num))
   have h2f : 2 * ((2 * D).factorial + 1) ≤ G^[4] b :=
       mul_le_iterate_succ2 hG (le_iterate_of_le2 hG h2 (by norm_num)) hFactorialSucc
   have hE : hankelSizeBound g D ≤ G^[12] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG h2f (by norm_num)) hX
   have hS : (g + 1) ^ (2 * D) ≤ G^[3] b := pow_le_iterate_succ3 hG hg1 (le_iterate_of_le2 hG h2D (by norm_num))
   have hS1 : (g + 1) ^ (2 * D) + 1 ≤ G^[4] b := add_le_iterate_succ2 hG hS (le_iterate_of_le2 hG h1 (by norm_num))
-  have hEThree : hankelSizeBound g D + 3 ≤ G^[13] b := add_le_iterate_succ2 hG hE (le_iterate_of_le2 hG h3 (by norm_num))
+  have hHankelAddThreeLe : hankelSizeBound g D + 3 ≤ G^[13] b := add_le_iterate_succ2 hG hE (le_iterate_of_le2 hG h3 (by norm_num))
   have hM : ((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3) ≤ G^[14] b :=
-    mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hS1 (by norm_num)) hEThree
-  have hDEq : (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D ≤ G^[15] b :=
+    mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hS1 (by norm_num)) hHankelAddThreeLe
+  have hHankelProductPowLe : (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D ≤ G^[15] b :=
     pow_le_iterate_succ3 hG hM (le_iterate_of_le2 hG hD (by norm_num))
-  have hTwoM2 : 2 * (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D ≤ G^[16] b :=
-    mul_le_iterate_succ2 hG (le_iterate_of_le2 hG h2 (by norm_num)) hDEq
+  have hTwiceHankelProductPowLe : 2 * (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D ≤ G^[16] b :=
+    mul_le_iterate_succ2 hG (le_iterate_of_le2 hG h2 (by norm_num)) hHankelProductPowLe
   have hExprIterate : 2 * (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D + 1 ≤ G^[17] b :=
-    add_le_iterate_succ2 hG hTwoM2 (le_iterate_of_le2 hG h1 (by norm_num))
+    add_le_iterate_succ2 hG hTwiceHankelProductPowLe (le_iterate_of_le2 hG h1 (by norm_num))
   have hDf : D.factorial ≤ G^[1] b := factorial_le_iterate_succ3 hG hD
   have hH : D.factorial * (2 * (((g + 1) ^ (2 * D) + 1) * (hankelSizeBound g D + 3)) ^ D + 1) ≤
       G^[18] b := mul_le_iterate_succ2 hG (le_iterate_of_le2 hG hDf (by norm_num)) hExprIterate
-  have hHC : determinantSizeBound g D ≤ G^[19] b := add_le_iterate_succ2 hG hH (le_iterate_of_le2 hG h1 (by norm_num))
-  have hEq3 : g + 2 * D ≤ G^[2] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h2D
-  have hgGrowth : G (g + 2 * D) ≤ G^[3] b := by
-    rw [Function.iterate_succ_apply']; exact hG.1 hEq3
-  have hT1 : G (g + 2 * D) + (2 * D).factorial ≤ G^[4] b :=
-    add_le_iterate_succ2 hG hgGrowth (le_iterate_of_le2 hG hDeg4 (by norm_num))
+  have hDeterminantSizeLe : determinantSizeBound g D ≤ G^[19] b := add_le_iterate_succ2 hG hH (le_iterate_of_le2 hG h1 (by norm_num))
+  have hGAddTwoDLe : g + 2 * D ≤ G^[2] b := add_le_iterate_succ2 hG (le_iterate_of_le2 hG hg (by norm_num)) h2D
+  have hGrowthGAddTwoDLe : G (g + 2 * D) ≤ G^[3] b := by
+    rw [Function.iterate_succ_apply']; exact hG.1 hGAddTwoDLe
+  have hGrowthAddFactorialLe : G (g + 2 * D) + (2 * D).factorial ≤ G^[4] b :=
+    add_le_iterate_succ2 hG hGrowthGAddTwoDLe (le_iterate_of_le2 hG hTwoDFactorialLe (by norm_num))
   have hT : G (g + 2 * D) + (2 * D).factorial + 1 ≤ G^[5] b :=
-    add_le_iterate_succ2 hG hT1 (le_iterate_of_le2 hG h1 (by norm_num))
-  exact le_iterate_of_le2 hG (mul_le_iterate_succ2 hG hHC (le_iterate_of_le2 hG hT (by norm_num))) (by norm_num)
+    add_le_iterate_succ2 hG hGrowthAddFactorialLe (le_iterate_of_le2 hG h1 (by norm_num))
+  exact le_iterate_of_le2 hG (mul_le_iterate_succ2 hG hDeterminantSizeLe (le_iterate_of_le2 hG hT (by norm_num))) (by norm_num)
 
-end TranscendenceBasisAlgSize
+end GrowthSection2
 
 section Main
 variable {F L : Type} [Field F] [Field L]
@@ -174,8 +173,8 @@ private lemma val_det (z : RationalPoint2 L F) {ι : Type} [Fintype ι] [Decidab
     (h : ∀ i j, A i j ∈ z.A) : z.val A.det = (A.map z.val).det := by
   let A' : Matrix ι ι z.A := fun i j => ⟨A i j, h i j⟩
   have hA : A = A'.map z.A.subtype := by ext i j; rfl
-  have hDetAux4 : A.det = z.A.subtype A'.det := by rw [hA, RingHom.map_det]; rfl
-  rw [hDetAux4]
+  have hDetSubtypeEq : A.det = z.A.subtype A'.det := by rw [hA, RingHom.map_det]; rfl
+  rw [hDetSubtypeEq]
   change z.val ((A'.det : z.A) : L) = _
   rw [val_eq_hom_of_mem3 (A'.det).2, Subtype.coe_eta, RingHom.map_det]
   congr 1
@@ -193,39 +192,39 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
   have hG : Good G := hL.1
   have hcard : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
   have hH : 0 ≤ H := (ht_nonneg4 _).trans (hS.table 0 0 0 0)
-  have hDualIn : ∀ j l r, 𝓑.D^[r] (𝓑.dual l) ∈ (q j).1 := by
+  have hDualIterateMem : ∀ j l r, 𝓑.D^[r] (𝓑.dual l) ∈ (q j).1 := by
     intro j l r
     induction r with
     | zero => exact ((hq j).2.2 _ (Or.inr (Or.inr (Or.inr ⟨l, rfl⟩)))).1
     | succ r ih =>
       rw [Function.iterate_succ_apply']
       exact (hq j).1 _ ih
-  have htMemO : ∀ j, 𝓑.t ∈ (q j).1 := fun j => ((hq j).2.2 _ (Or.inl rfl)).1
-  have hsMem : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => by
+  have hTMem : ∀ j, 𝓑.t ∈ (q j).1 := fun j => ((hq j).2.2 _ (Or.inl rfl)).1
+  have hSMem : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b => by
     unfold IntegralBasisData.s
-    exact mul_mem (pow_mem (htMemO j) _) (hDualIn j b.1 0)
+    exact mul_mem (pow_mem (hTMem j) _) (hDualIterateMem j b.1 0)
   have hmem : ∀ j f, f ∈ (q j).1 →
       P.x (.inl j) f ∈ z.A ∧ z.val (P.x (.inl j) f) = residueValue (q j) f :=
     fun j f hf => hE.mem (.inl j) f hf
   let gen : ℕ → Set P.L := fun k => {a | ∃ j, a = P.x (.inl j) 𝓑.t} ∪
     {a | ∃ j l r, r ≤ k ∧ a = P.x (.inl j) (𝓑.D^[r] (𝓑.dual l))}
   let c : ℝ := G (g + 2 * D) * (1 + H) + (2 * D).factorial + 1
-  have hGOne : ∀ b, 1 ≤ G b := fun b => le_trans (Nat.one_le_pow _ _ (by omega)) (hG.2 b)
+  have hOneLeGrowth : ∀ b, 1 ≤ G b := fun b => le_trans (Nat.one_le_pow _ _ (by omega)) (hG.2 b)
   have hc : 1 ≤ c := by
     have : 0 ≤ (G (g + 2 * D) : ℝ) * (1 + H) := by positivity
     simp only [c]; linarith [(Nat.cast_nonneg (2 * D).factorial : (0 : ℝ) ≤ _)]
-  have hGenSpec5 : ∀ k ≤ 2 * D, ∀ a ∈ gen k, a ∈ z.A ∧ ht (z.val a) ≤ c := by
+  have hGenMemAndHeight : ∀ k ≤ 2 * D, ∀ a ∈ gen k, a ∈ z.A ∧ ht (z.val a) ≤ c := by
     intro k hk a ha
     rcases ha with ⟨j, rfl⟩ | ⟨j, l, r, hr, rfl⟩
-    · obtain ⟨h1, h2⟩ := hmem j _ (htMemO j)
+    · obtain ⟨h1, h2⟩ := hmem j _ (hTMem j)
       refine ⟨h1, ?_⟩
       rw [h2]
       have hWitness := ((hq j).2.2 _ (Or.inl rfl)).2
       have : H ≤ G (g + 2 * D) * (1 + H) := by
-        have : (1 : ℝ) ≤ G (g + 2 * D) := by exact_mod_cast hGOne _
+        have : (1 : ℝ) ≤ G (g + 2 * D) := by exact_mod_cast hOneLeGrowth _
         nlinarith
       simp only [c]; linarith [(Nat.cast_nonneg (2 * D).factorial : (0 : ℝ) ≤ _)]
-    · obtain ⟨h1, h2⟩ := hmem j _ (hDualIn j l r)
+    · obtain ⟨h1, h2⟩ := hmem j _ (hDualIterateMem j l r)
       refine ⟨h1, ?_⟩
       rw [h2]
       set v := residueValue (q j) (𝓑.D^[r] (𝓑.dual l))
@@ -235,21 +234,21 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
       have h3 : ht v ≤ G (g + r) * (1 + H) + r.factorial := by
         rw [hWitness]
         exact (ht_mul_le2 _ _).trans (add_le_add hT' (ht_nat_cast_le9 _))
-      have hGAux2 : (G (g + r) : ℝ) ≤ G (g + 2 * D) := by
+      have hGrowthAddRLe : (G (g + r) : ℝ) ≤ G (g + 2 * D) := by
         exact_mod_cast hG.1 (by omega)
       have hfm : (r.factorial : ℝ) ≤ (2 * D).factorial := by
         exact_mod_cast Nat.factorial_le (by omega)
       have : (G (g + r) : ℝ) * (1 + H) ≤ G (g + 2 * D) * (1 + H) :=
-        mul_le_mul_of_nonneg_right hGAux2 (by linarith)
+        mul_le_mul_of_nonneg_right hGrowthAddRLe (by linarith)
       simp only [c]; linarith
   have hd : ∀ j' k, ∀ a ∈ gen k, ExpressionBound z gen (k + 1) 2 (P.pd (.inl j') a) := by
     intro j' k a ha
     rcases ha with ⟨j, rfl⟩ | ⟨j, l, r, hr, rfl⟩
-    · rw [P.pd_apply_x]
+    · rw [P.pdOnVars]
       split_ifs
       · rw [𝓑.hTrans4, map_one]; exact expression_bound_one le_rfl
       · exact expression_bound_zero (by omega)
-    · rw [P.pd_apply_x]
+    · rw [P.pdOnVars]
       split_ifs with hj
       · have : P.x (.inl j') (𝓑.D (𝓑.D^[r] (𝓑.dual l))) ∈ gen (k + 1) := by
           refine Or.inr ⟨j', l, r + 1, by omega, ?_⟩
@@ -257,7 +256,7 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
         exact (ExpressionBound.gen this).mono le_rfl (by omega)
       · exact expression_bound_zero (by omega)
   let M : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b
-  have hMAux2 : ∀ j b, M j b = P.x (.inl j) 𝓑.t ^ (b.2 : ℕ) * P.x (.inl j) (𝓑.dual b.1) := by
+  have hEntryEq : ∀ j b, M j b = P.x (.inl j) 𝓑.t ^ (b.2 : ℕ) * P.x (.inl j) (𝓑.dual b.1) := by
     intro j b
     simp [M, mul_vec_eq_of_cm_fixed_torsion, IntegralBasisData.s, map_mul, map_pow]
   have hExprT : ∀ j, ExpressionBound z gen 0 1 (P.x (.inl j) 𝓑.t) :=
@@ -268,20 +267,20 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
     have := b.2.2
     have := hS.hSuccDegreeLePow b.1
     omega
-  have hDetProd : ∀ j b, ExpressionBound z gen 0 (g + 3) (M j b) := by
+  have hEntryExprBound : ∀ j b, ExpressionBound z gen 0 (g + 3) (M j b) := by
     intro j b
-    rw [hMAux2]
+    rw [hEntryEq]
     exact (ExpressionBound.mul (expression_bound_pow (hExprT j) (hb2 b)) (hExprDual j b.1)).mono le_rfl (by omega)
-  have hDetBounded : ExpressionBound z gen 0 (g.factorial * (g * (g + 3) + 3) + 1) M.det := expression_bound_det M hDetProd hcard
-  have hAddBound2 : ∀ j b, M j b ∈ z.A := fun j b => (hmem j _ (hsMem j b)).1
-  have hDetValNe : z.val M.det ≠ 0 := by
-    rw [val_det z M hAddBound2]
+  have hDetExprBound : ExpressionBound z gen 0 (g.factorial * (g * (g + 3) + 3) + 1) M.det := expression_bound_det M hEntryExprBound hcard
+  have hEntryMem : ∀ j b, M j b ∈ z.A := fun j b => (hmem j _ (hSMem j b)).1
+  have hDetValNeZero : z.val M.det ≠ 0 := by
+    rw [val_det z M hEntryMem]
     have : M.map z.val = Matrix.of fun j b => residueValue (q j) (𝓑.s b) := by
       ext j b
-      exact (hmem j _ (hsMem j b)).2
+      exact (hmem j _ (hSMem j b)).2
     rw [this]
     exact hN.2.2
-  have hAdjugateBounded : ∀ a j, ExpressionBound z gen 0 (g.factorial * (g * (g + 3) + 3) + 1) (M.adjugate a j) := by
+  have hAdjugateExprBound : ∀ a j, ExpressionBound z gen 0 (g.factorial * (g * (g + 3) + 3) + 1) (M.adjugate a j) := by
     intro a j
     rw [Matrix.adjugate_apply]
     refine expression_bound_det _ (fun i b => ?_) hcard
@@ -291,31 +290,31 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
       split_ifs
       · exact expression_bound_one (by omega)
       · exact expression_bound_zero (by omega)
-    · exact hDetProd i b
-  have hInvEntries : ∀ a j, ExpressionBound z gen 0 (factorialConst g) (M⁻¹ a j) := by
+    · exact hEntryExprBound i b
+  have hInverseExprBound : ∀ a j, ExpressionBound z gen 0 (factorialConst g) (M⁻¹ a j) := by
     intro a j
     rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
-    exact (ExpressionBound.mul (ExpressionBound.inv hDetBounded hDetValNe) (hAdjugateBounded a j)).mono le_rfl
+    exact (ExpressionBound.mul (ExpressionBound.inv hDetExprBound hDetValNeZero) (hAdjugateExprBound a j)).mono le_rfl
       (le_of_eq (by unfold factorialConst; ring))
-  have hRecipLe : 1 ≤ factorialConst g := by unfold factorialConst; omega
-  have hDApp : ∀ a k n x, ExpressionBound z gen k n x →
+  have hOneLeFactorialConst : 1 ≤ factorialConst g := by unfold factorialConst; omega
+  have hExprBoundStep : ∀ a k n x, ExpressionBound z gen k n x →
       ExpressionBound z gen (k + 1) ((g + 1) * (factorialConst g + 2 * n ^ 3 + 1) + 1) (coordinateDerivation P a x) := by
     intro a k n x hx
     have happ : coordinateDerivation P a x = ∑ j, M⁻¹ a j * P.pd (.inl j) x := by
       simp [coordinateDerivation, M]
     rw [happ]
     refine expression_bound_finset_sum _ _ (fun j _ => ?_) (by rw [Finset.card_univ]; omega)
-    exact ExpressionBound.mul ((hInvEntries a j).mono (by omega) le_rfl) (ExpressionBound.derivation (P.pd (.inl j)) (hd j) hx)
-  have hStep17 : ∀ k n s (p : MvPolynomial 𝓑.Index2 P.L), PolynomialExpressionBound z gen k n s p →
+    exact ExpressionBound.mul ((hInverseExprBound a j).mono (by omega) le_rfl) (ExpressionBound.derivation (P.pd (.inl j)) (hd j) hx)
+  have hPolynomialExprStep : ∀ k n s (p : MvPolynomial 𝓑.Index2 P.L), PolynomialExpressionBound z gen k n s p →
       PolynomialExpressionBound z gen (k + 1) ((g + 1) * ((g + 1) * (factorialConst g + 2 * n ^ 3 + 1) + 1 + 1) + 1)
         ((g + 1) * s) (directionalDerivation P p) := by
     intro k n s p hp
     unfold directionalDerivation
     refine poly_expression_bound_finset_sum _ _ (fun a _ => ?_) (by rw [Finset.card_univ]; omega)
-    exact (hp.map_coeffs (coordinateDerivation P a) (map_zero _) (fun x hx => hDApp a k n x hx)).X_mul a
+    exact (hp.map_coeffs (coordinateDerivation P a) (map_zero _) (fun x hx => hExprBoundStep a k n x hx)).X_mul a
   let f := shiftedParameterProduct P e / shiftedParameterProduct P 0
   have hxv : ∀ j, z.val (P.x (.inl j) 𝓑.t) ≠ 0 := fun j => by
-    rw [(hmem j _ (htMemO j)).2]
+    rw [(hmem j _ (hTMem j)).2]
     have := hN.2.1 j 0 (Nat.zero_le _)
     simpa using this
   have hfB : ExpressionBound z gen 0 (quadraticConst g) f := by
@@ -334,7 +333,7 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
     rw [div_eq_mul_inv, h1, h2]
     exact this.mono le_rfl (le_of_eq (by unfold quadraticConst; ring))
   have hΛ : 0 < quarticThreshold g * quadraticConst g := by unfold quarticThreshold quadraticConst; positivity
-  have hLambdaLower : quarticThreshold g ≤ quarticThreshold g * quadraticConst g :=
+  have hMonomialLeProduct : quarticThreshold g ≤ quarticThreshold g * quadraticConst g :=
     Nat.le_mul_of_pos_right _ (by unfold quadraticConst; omega)
   have hTm : ∀ m, PolynomialExpressionBound z gen m ((quarticThreshold g * quadraticConst g) ^ (4 ^ m)) ((g + 1) ^ m)
       ((directionalDerivation P)^[m] (MvPolynomial.C f)) := by
@@ -349,9 +348,9 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
     | succ m ih =>
       rw [Function.iterate_succ_apply']
       have hX : quarticThreshold g ≤ (quarticThreshold g * quadraticConst g) ^ (4 ^ m) :=
-        hLambdaLower.trans (Nat.le_self_pow (by positivity) _)
+        hMonomialLeProduct.trans (Nat.le_self_pow (by positivity) _)
       have hX1 := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero (4 ^ m) hΛ.ne')
-      refine (hStep17 _ _ _ _ ih).mono le_rfl ((le_pow_four_of_threshold_le g _ hX hX1).trans
+      refine (hPolynomialExprStep _ _ _ _ ih).mono le_rfl ((le_pow_four_of_threshold_le g _ hX hX1).trans
         (le_of_eq (by rw [← pow_mul, ← pow_succ]))) (le_of_eq (by ring))
   have hFactorialValNe : ∀ m : ℕ, z.val ((m.factorial : ℕ) : P.L) ≠ 0 := by
     intro m
@@ -359,7 +358,7 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
     rw [map_natCast] at h
     rw [h.2]
     exact_mod_cast m.factorial_ne_zero
-  have hEntryBound : ∀ m ≤ 2 * D, PolynomialExpressionBound z gen (2 * D) (hankelSizeBound g D) ((g + 1) ^ (2 * D))
+  have hHankelExprBound : ∀ m ≤ 2 * D, PolynomialExpressionBound z gen (2 * D) (hankelSizeBound g D) ((g + 1) ^ (2 * D))
       (taylorCoeff P f m) := by
     intro m hm
     unfold taylorCoeff
@@ -371,20 +370,20 @@ public theorem auxiliary_bound_of_pole_bound : SpecializedFormHeightReduction :=
         (quarticThreshold g * quadraticConst g) ^ (4 ^ (2 * D)) :=
       Nat.pow_le_pow_right hΛ (Nat.pow_le_pow_right (by omega) hm)
     omega
-  have hEntropyB : PolynomialExpressionBound z gen (2 * D) (determinantSizeBound g D)
+  have hDetPolynomialExprBound : PolynomialExpressionBound z gen (2 * D) (determinantSizeBound g D)
       (D.factorial * ((g + 1) ^ (2 * D) + 1) ^ D) (taylorHankelDet P e D) := by
     unfold taylorHankelDet shiftedHankelDet
-    refine poly_expression_bound_det _ (fun i j => hEntryBound _ ?_) (by unfold hankelSizeBound; omega) (by simp)
+    refine poly_expression_bound_det _ (fun i j => hHankelExprBound _ ?_) (by unfold hankelSizeBound; omega) (by simp)
     have := i.isLt
     have := j.isLt
     omega
   rw [coeff_projective_form]
-  have hc0 := (hEntropyB.2 β).height2 hGenSpec5 hE.inv hc le_rfl
+  have hc0 := (hDetPolynomialExprBound.2 β).height2 hGenMemAndHeight hE.inv hc le_rfl
   refine hc0.2.trans ?_
   have hcast : ((determinantSizeBound g D : ℕ) : ℝ) * (G (g + 2 * D) + (2 * D).factorial + 1) ≤
       G' (g + D) := by
     exact_mod_cast (det_bound_le_iterate_ninety_nine hG g D).trans (hL.2 _)
-  have hfNeZero2 : (0 : ℝ) ≤ (2 * D).factorial := Nat.cast_nonneg _
+  have hTwoDFactorialNonneg : (0 : ℝ) ≤ (2 * D).factorial := Nat.cast_nonneg _
   calc (determinantSizeBound g D : ℝ) * c
       ≤ (determinantSizeBound g D : ℝ) * ((G (g + 2 * D) + (2 * D).factorial + 1) * (1 + H)) := by
         apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)

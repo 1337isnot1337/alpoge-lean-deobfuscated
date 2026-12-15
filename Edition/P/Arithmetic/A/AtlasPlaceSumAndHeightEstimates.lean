@@ -35,7 +35,7 @@ theorem finite_support_and_sum_local_terms (hPL : ProductFormulaProperties) {ι 
   set C : IndexSet F → ℝ :=
     fun w => if hw : w ∈ T then Real.log (w.norm (h ⟨w, hw⟩)) + w.logNorm2 else 0 with hC
   set D : IndexSet F → ℝ := fun w => Real.log (w.bound R) with hD
-  have hPoint4 : ∀ w, placeJacobianDefect κ φ c T h R w = -A w + B w - C w - D w := by
+  have hDecomp : ∀ w, placeJacobianDefect κ φ c T h R w = -A w + B w - C w - D w := by
     intro w
     have hk := hpos w _ (hκ (c w))
     have hf := hpos w _ hφ
@@ -53,7 +53,7 @@ theorem finite_support_and_sum_local_terms (hPL : ProductFormulaProperties) {ι 
       rw [Real.log_mul hk.ne' (inv_pos.mpr hf).ne', Real.log_inv]
       ring
   have hCZero : ∀ w, w ∉ T → C w = 0 := fun w hw => by simp only [hC, hw, ↓reduceDIte]
-  have hAAux5 : (Function.support A).Finite := by
+  have hASupportFinite : (Function.support A).Finite := by
     refine (Set.finite_iUnion fun i => (hp (κ i) (hκ i)).1).subset fun w hw => ?_
     refine Set.mem_iUnion.mpr ⟨c w, fun h1 => hw ?_⟩
     simp only [hA, h1, Real.log_one]
@@ -64,28 +64,28 @@ theorem finite_support_and_sum_local_terms (hPL : ProductFormulaProperties) {ι 
     exact hw (hCZero w (Finset.mem_coe.not.mp hT))
   have hDf : (Function.support D).Finite := (hp _ hR).1.subset fun w hw h1 =>
     hw (by simp only [hD, IndexSet.bound, h1, inv_one, max_self, Real.log_one])
-  have hNeg2 : (Function.support fun w => -A w).Finite :=
-    hAAux5.subset fun w hw h0 => hw (show -A w = 0 by rw [h0, neg_zero])
+  have hNegSupportFinite : (Function.support fun w => -A w).Finite :=
+    hASupportFinite.subset fun w hw h0 => hw (show -A w = 0 by rw [h0, neg_zero])
   have hAB : (Function.support fun w => -A w + B w).Finite :=
-    (hNeg2.union hBf).subset (Function.support_add _ _)
-  have hProdNeZero5 : (Function.support fun w => -A w + B w - C w).Finite :=
+    (hNegSupportFinite.union hBf).subset (Function.support_add _ _)
+  have hSupportFinite : (Function.support fun w => -A w + B w - C w).Finite :=
     (hAB.union hCf).subset (Function.support_sub _ _)
-  have heq : placeJacobianDefect κ φ c T h R = fun w => -A w + B w - C w - D w := funext hPoint4
-  refine ⟨heq ▸ (hProdNeZero5.union hDf).subset (Function.support_sub _ _), ?_⟩
-  rw [heq, finsum_sub_distrib hProdNeZero5 hDf, finsum_sub_distrib hAB hCf, finsum_add_distrib hNeg2 hBf]
+  have heq : placeJacobianDefect κ φ c T h R = fun w => -A w + B w - C w - D w := funext hDecomp
+  refine ⟨heq ▸ (hSupportFinite.union hDf).subset (Function.support_sub _ _), ?_⟩
+  rw [heq, finsum_sub_distrib hSupportFinite hDf, finsum_sub_distrib hAB hCf, finsum_add_distrib hNegSupportFinite hBf]
   have hsB : ∑ᶠ w, B w = 0 := (hp φ hφ).2
-  have hD3 : ∑ᶠ w, D w = 2 * finrank ℚ F * Real.log (R : ℕ) := hN R
+  have hSumD : ∑ᶠ w, D w = 2 * finrank ℚ F * Real.log (R : ℕ) := hN R
   have hsC : ∑ᶠ w, C w = ∑ w : T, (Real.log (w.1.norm (h w)) + w.1.logNorm2) := by
     rw [finsum_eq_sum_of_support_subset C (s := T) fun w hw => by
       by_contra hT
       exact hw (hCZero w (Finset.mem_coe.not.mp hT)), ← Finset.sum_coe_sort T C]
     refine Finset.sum_congr rfl fun w _ => ?_
     simp only [hC, w.2, ↓reduceDIte]
-  have hSqrtBound : ∑ w : T, (-Real.log (w.1.norm (h w)) - w.1.logNorm2) =
+  have hSumEq : ∑ w : T, (-Real.log (w.1.norm (h w)) - w.1.logNorm2) =
       -∑ w : T, (Real.log (w.1.norm (h w)) + w.1.logNorm2) := by
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun w _ => by ring
-  rw [hsB, hD3, hsC, hSqrtBound]
+  rw [hsB, hSumD, hsC, hSumEq]
   ring
 
 theorem factorial_bound_mono (hPL : ProductFormulaProperties) (w : IndexSet F) {a b : ℕ} (h : a ≤ b) :

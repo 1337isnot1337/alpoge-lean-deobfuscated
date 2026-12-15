@@ -8,7 +8,7 @@ public import P.Arithmetic.T.ThetaComponentTransformationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open ArithmeticResults Real Matrix UpperHalfPlane
 open scoped MatrixGroups ModularForm
@@ -27,10 +27,10 @@ theorem eta_add_one (z : ℂ) :
   push_cast
   ring
 
-theorem exp_phase_eq_scaledAddChar {p n s k : ℕ} [hp : Fact p.Prime] (hp20 : 20 ≤ p) (ht : admissibleParams p n s k)
+theorem exp_phase_eq_scaledAddChar {p n s k : ℕ} [hp : Fact p.Prime] (hpGe2 : 20 ≤ p) (ht : admissibleParams p n s k)
     (N : ℤ) (hN : N ≡ 2 * n [ZMOD 48]) (x : Fin 3 → ZMod p) (hx : (N : ZMod p) = x ⬝ᵥ x) :
     Complex.exp (2 * π * Complex.I * N / (48 * p)) * Complex.exp (2 * π * Complex.I / 24) ^ s = scaledAddChar (x ⬝ᵥ x) := by
-  have hLarge2 : (48 : ZMod p) ≠ 0 := by
+  have hFortyEightNe : (48 : ZMod p) ≠ 0 := by
     intro h
     have hd : p ∣ 48 := by
       have : ((48 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
@@ -39,18 +39,18 @@ theorem exp_phase_eq_scaledAddChar {p n s k : ℕ} [hp : Fact p.Prime] (hp20 : 2
     have hpr := hp.out
     interval_cases p <;> first | omega | norm_num at hpr
   obtain ⟨w, hw⟩ : ∃ w : ℤ, (48 : ZMod p) * w = 1 :=
-    ⟨((48 : ZMod p)⁻¹).val, by simp [mul_inv_cancel₀ hLarge2]⟩
+    ⟨((48 : ZMod p)⁻¹).val, by simp [mul_inv_cancel₀ hFortyEightNe]⟩
   obtain ⟨u, hu⟩ : (p : ℤ) ∣ 48 * w - 1 := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
     rw [hw, sub_self]
   obtain ⟨j, hj⟩ : (48 : ℤ) ∣ N - 2 * n := (Int.ModEq.dvd hN.symm)
-  obtain ⟨t, hTMul⟩ : ∃ t : ℕ, n + s * p = 24 * t := by
-    obtain ⟨hn, hAuxBound, hc⟩ := ht
+  obtain ⟨t, hMultiple⟩ : ∃ t : ℕ, n + s * p = 24 * t := by
+    obtain ⟨hn, hs, hc⟩ := ht
     have h3 : (n + s * p) % 3 = 0 := by
       rcases hc with ⟨hp3, rfl, -⟩ | ⟨hp3, rfl, -⟩ <;>
         rcases hn with rfl | rfl | rfl | rfl <;> omega
-    have hInvPow8 : (n + s * p) % 8 = 0 := by
+    have hModEight : (n + s * p) % 8 = 0 := by
       rcases hc with ⟨-, rfl, -⟩ | ⟨-, rfl, -⟩ <;> omega
     exact ⟨(n + s * p) / 24, by omega⟩
   have hinv : (48 : ZMod p)⁻¹ = (w : ZMod p) := inv_eq_of_mul_eq_one_right hw
@@ -61,7 +61,7 @@ theorem exp_phase_eq_scaledAddChar {p n s k : ℕ} [hp : Fact p.Prime] (hp20 : 2
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.out.ne_zero
   have hu' : (48 * w - 1 : ℂ) = p * u := by exact_mod_cast hu
   have hj' : (N : ℂ) - 2 * n = 48 * j := by exact_mod_cast hj
-  have ht' : (n : ℂ) + s * p = 24 * t := by exact_mod_cast hTMul
+  have ht' : (n : ℂ) + s * p = 24 * t := by exact_mod_cast hMultiple
   push_cast
   field_simp
   linear_combination 24 * (-((N : ℂ) + 2 * p * s) * hu' - p * u * hj' - 2 * p * u * ht')
@@ -70,7 +70,7 @@ end ThetaEtaTTransform
 
 open ThetaEtaTTransform in
 theorem theta_eta_T_transformation : SpanCoverTTransformation := by
-  intro p n s k _ κ hp20 ht hκ τ x
+  intro p n s k _ κ hpGe2 ht hκ τ x
   have hT : ((ModularGroup.T • τ : ℍ) : ℂ) = (τ : ℂ) + 1 := by
     rw [modular_T_smul, coe_vadd]
     push_cast
@@ -85,7 +85,7 @@ theorem theta_eta_T_transformation : SpanCoverTTransformation := by
   split_ifs with hWitness
   · by_cases h0 : κ v = 0
     · simp [h0]
-    have hCongr3 : v ⬝ᵥ v ≡ 2 * n [ZMOD 48] := by
+    have hDotMod : v ⬝ᵥ v ≡ 2 * n [ZMOD 48] := by
       have hsq := hκ.1 v
       split_ifs at hsq with hc
       · exact hc.2
@@ -93,7 +93,7 @@ theorem theta_eta_T_transformation : SpanCoverTTransformation := by
     have hx : (((v ⬝ᵥ v : ℤ)) : ZMod p) = x ⬝ᵥ x := by
       subst hWitness
       simp [dotProduct]
-    rw [← exp_phase_eq_scaledAddChar hp20 ht _ hCongr3 x hx]
+    rw [← exp_phase_eq_scaledAddChar hpGe2 ht _ hDotMod x hx]
     have hsplit : Complex.exp (2 * π * Complex.I * ((τ : ℂ) + 1) * ((v ⬝ᵥ v : ℤ) : ℂ) / (48 * p)) =
         Complex.exp (2 * π * Complex.I * τ * ((v ⬝ᵥ v : ℤ) : ℂ) / (48 * p)) *
           Complex.exp (2 * π * Complex.I * ((v ⬝ᵥ v : ℤ) : ℂ) / (48 * p)) := by
@@ -104,4 +104,4 @@ theorem theta_eta_T_transformation : SpanCoverTTransformation := by
     ring
   · simp
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

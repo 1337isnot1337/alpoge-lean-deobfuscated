@@ -12,8 +12,8 @@ import Mathlib.RingTheory.Polynomial.RationalRoot
 section
 
 noncomputable section
-namespace ArithmeticCore.V.FourPointHypotheses.ResidueLifting
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction ArithmeticCore.V.FourPointHypotheses
+namespace ArithmeticCore.V.FourPointHypotheses.Unit2
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Lifts3 ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
@@ -490,4 +490,4 @@ theorem exists_glb_finite_approx {I : Ideal (MvPolynomial γ ℤ)} (hM : ModelRe
 
 end ModelLemmas
 
-end ArithmeticCore.V.FourPointHypotheses.ResidueLifting
+end ArithmeticCore.V.FourPointHypotheses.Unit2

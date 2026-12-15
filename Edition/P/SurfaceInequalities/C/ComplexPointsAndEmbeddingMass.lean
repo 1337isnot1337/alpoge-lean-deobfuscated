@@ -52,21 +52,21 @@ lemma spec_stalk_over_iff_comp_base_eq (σ : F →+* ℂ) (x : C.X)
     (φ : C.X.presheaf.stalk x ⟶ CommRingCat.of ℂ) :
     (Spec.map φ ≫ C.X.fromSpecStalk x) ≫ C.hom = Spec.map (CommRingCat.ofHom σ) ↔
       φ.hom.comp (baseToStalk2 C x) = σ := by
-  have hRatioLe5 : (Spec.map (CommRingCat.ofHom σ)).appTop =
+  have hAppTopEq : (Spec.map (CommRingCat.ofHom σ)).appTop =
       (Scheme.ΓSpecIso _).hom ≫ CommRingCat.ofHom σ ≫ (Scheme.ΓSpecIso _).inv := by
     rw [← Category.assoc, ← Scheme.ΓSpecIso_naturality, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   constructor
   · intro h
     have h2 := congrArg (fun f => f.appTop) h
-    simp only [appTop_comp_complex_point, hRatioLe5] at h2
+    simp only [appTop_comp_complex_point, hAppTopEq] at h2
     ext c
     have h3 := congrArg (fun f => ((Scheme.ΓSpecIso (.of F)).inv ≫ f ≫
       (Scheme.ΓSpecIso (.of ℂ)).hom).hom c) h2
     simpa [baseToStalk2] using h3
   · intro h
     apply ext_of_isAffine
-    rw [appTop_comp_complex_point, hRatioLe5]
+    rw [appTop_comp_complex_point, hAppTopEq]
     rw [← h]
     have e : CommRingCat.ofHom (φ.hom.comp (baseToStalk2 C x)) =
         (Scheme.ΓSpecIso (.of F)).inv ≫
@@ -86,19 +86,19 @@ lemma eq_generic_of_transcendental_value (g : CurveFoundationInputs) [NumberFiel
     apply isUnit_of_map_unit φ.hom
     rw [Polynomial.hom_eval₂, hσ, hPhiEq20]
     exact IsUnit.mk0 _ (fun h => hp (hT p h))
-  have hRealization : ∀ p : F[X], algebraMap _ C.field (p.eval₂ (baseToStalk2 C x) a) = aeval t p := by
+  have hEvalEq : ∀ p : F[X], algebraMap _ C.field (p.eval₂ (baseToStalk2 C x) a) = aeval t p := by
     intro p
     rw [Polynomial.hom_eval₂, ha, aeval_def]
     congr 1
     ext c
     exact algebraMap_constantLift C x c
-  have hStepError : Transcendental F t := by
+  have hTranscendental : Transcendental F t := by
     rintro ⟨p, hp, hStalkEq4⟩
     have h1 := (hunit p hp).map (algebraMap (C.X.presheaf.stalk x) C.field)
-    rw [hRealization, hStalkEq4] at h1
+    rw [hEvalEq, hStalkEq4] at h1
     exact not_isUnit_zero h1
-  obtain ⟨hBase4, e, he⟩ := g.baseData13 F C
-  have hfin : FiniteDimensional F⟮t⟯ C.field := (g.separable2 F C.field hBase4).1 t hStepError
+  obtain ⟨hFieldProp, e, he⟩ := g.baseData13 F C
+  have hfin : FiniteDimensional F⟮t⟯ C.field := (g.separable2 F C.field hFieldProp).1 t hTranscendental
   have hmem : ∀ y : C.field, (∃ b : C.X.presheaf.stalk x, algebraMap _ C.field b = y) →
       y ∈ (e x).1 := by
     intro y hy
@@ -112,7 +112,7 @@ lemma eq_generic_of_transcendental_value (g : CurveFoundationInputs) [NumberFiel
     · obtain ⟨u, hu⟩ := hunit s hs
       apply hmem
       refine ⟨r.eval₂ (baseToStalk2 C x) a * ↑u⁻¹, ?_⟩
-      rw [map_mul, hRealization, div_eq_mul_inv, map_units_inv, hu, hRealization]
+      rw [map_mul, hEvalEq, div_eq_mul_inv, map_units_inv, hu, hEvalEq]
   have htop : (e x).1 = ⊤ := by
     ext y
     simp only [ValuationSubring.mem_top, iff_true]
@@ -120,17 +120,17 @@ lemma eq_generic_of_transcendental_value (g : CurveFoundationInputs) [NumberFiel
     let ψ : F⟮t⟯ →+* (e x).1 :=
       (algebraMap F⟮t⟯ C.field).codRestrict (e x).1 (fun z => hsub z z.2)
     have hW : IsIntegral (e x).1 y := by
-      obtain ⟨p, hpPow, hp⟩ := hint
-      refine ⟨p.map ψ, hpPow.map ψ, ?_⟩
+      obtain ⟨p, hMonic, hp⟩ := hint
+      refine ⟨p.map ψ, hMonic.map ψ, ?_⟩
       rw [eval₂_map]
       exact hp
     obtain ⟨w, hw⟩ := IsIntegrallyClosed.isIntegral_iff.mp hW
     rw [← hw]
     exact w.2
-  have hWeightSpan : (e (genericPoint C.X)).1 = ⊤ := by
+  have hGenericTop : (e (genericPoint C.X)).1 = ⊤ := by
     by_contra h
     exact ((he _).2 h).2 rfl
-  exact e.injective (Subtype.ext (htop.trans hWeightSpan.symm))
+  exact e.injective (Subtype.ext (htop.trans hGenericTop.symm))
 
 lemma isLocalHom_of_field3 (K : Type) [Field K] (χ : K →+* ℂ) : IsLocalHom χ :=
   ⟨fun a h => isUnit_iff_ne_zero.2 (fun h0 => by simp [h0] at h)⟩
@@ -195,23 +195,23 @@ lemma point_sum_eq_embedding_sum (g : CurveFoundationInputs) [NumberField F] (σ
       have h3 : χ₁ = χ₂ := congrArg CommRingCat.Hom.hom h2
       subst h3
       rfl
-    · rintro ⟨⟨q₀, c⟩, hOver, hvt, hvs⟩
+    · rintro ⟨⟨q₀, c⟩, hqMem, hvt, hvs⟩
       obtain ⟨a, ha, hPhiEq20⟩ := hvt
       have hq := Scheme.Spec_stalkClosedPointTo_fromSpecStalk q₀
-      have hOverQ := hOver
-      rw [← hq] at hOverQ
+      have hRel := hqMem
+      rw [← hq] at hRel
       have hx := eq_generic_of_transcendental_value C g σ _ (Scheme.stalkClosedPointTo q₀)
-        ((spec_stalk_over_iff_comp_base_eq C σ _ _).1 hOverQ)
+        ((spec_stalk_over_iff_comp_base_eq C σ _ _).1 hRel)
         t T hT a ha hPhiEq20
-      obtain ⟨χ, hChiSpec7, hχ⟩ := exists_generic_factorization2 C _ (Scheme.stalkClosedPointTo q₀) hx
-      rw [hChiSpec7] at hOverQ
-      have hEmbedding := (spec_stalk_over_iff_comp_base_eq C σ _ _).1 hOverQ
-      refine ⟨⟨⟨χ.hom, hEmbedding⟩, ?_⟩, ?_⟩
+      obtain ⟨χ, hChiSpec, hχ⟩ := exists_generic_factorization2 C _ (Scheme.stalkClosedPointTo q₀) hx
+      rw [hChiSpec] at hRel
+      have hHomProp := (spec_stalk_over_iff_comp_base_eq C σ _ _).1 hRel
+      refine ⟨⟨⟨χ.hom, hHomProp⟩, ?_⟩, ?_⟩
       · change χ t = T
         rw [← ha, ← hχ, hPhiEq20]
       · apply Subtype.ext
         apply Prod.ext
-        · exact hChiSpec7.symm.trans hq
+        · exact hChiSpec.symm.trans hq
         · funext j
           obtain ⟨b, hb, hbc⟩ := hvs j
           change χ (s j) = c j

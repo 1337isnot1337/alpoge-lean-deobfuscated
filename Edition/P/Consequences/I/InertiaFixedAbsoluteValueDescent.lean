@@ -20,7 +20,7 @@ private theorem exists_base_valuation_of_inertia_fixed {K L : Type} [Field K] [F
   let G := L ≃ₐ[K] L
   let H : Subgroup G := Q.asIdeal.inertia G
   let E : IntermediateField K L := FixedPoints.intermediateField H
-  have hP3 : y ∈ E := by
+  have hyE : y ∈ E := by
     intro σ
     apply hy σ.1
     intro b
@@ -29,27 +29,27 @@ private theorem exists_base_valuation_of_inertia_fixed {K L : Type} [Field K] [F
     convert this using 2
     rfl
   have hQ : Q.asIdeal ≠ ⊥ := Q.ne_bot
-  let PolynomialNormalForm : HeightOneSpectrum (𝓞 E) :=
+  let primeE : HeightOneSpectrum (𝓞 E) :=
     ⟨Q.asIdeal.under (𝓞 E), inferInstance, Ideal.under_ne_bot (𝓞 E) hQ⟩
-  let structureProperties : HeightOneSpectrum (𝓞 K) :=
+  let primeK : HeightOneSpectrum (𝓞 K) :=
     ⟨Q.asIdeal.under (𝓞 K), inferInstance, Ideal.under_ne_bot (𝓞 K) hQ⟩
-  have hGalois : IsGaloisGroup H (𝓞 E) (𝓞 L) := IsGaloisGroup.of_isFractionRing H (𝓞 E) (𝓞 L) E L
+  have hGaloisGroup : IsGaloisGroup H (𝓞 E) (𝓞 L) := IsGaloisGroup.of_isFractionRing H (𝓞 E) (𝓞 L) E L
   have htop : Q.asIdeal.inertia H = ⊤ := by
     rw [Subgroup.eq_top_iff']
     intro h x
     exact h.2 x
-  have hCardIcc := Ideal.card_inertia_eq_ramificationIdxIn (G := G) structureProperties.asIdeal Q.asIdeal
-  have hCardE := Ideal.card_inertia_eq_ramificationIdxIn (G := H) PolynomialNormalForm.asIdeal Q.asIdeal
-  rw [htop, Subgroup.card_top] at hCardE
-  rw [Ideal.ramificationIdxIn_eq_ramificationIdx structureProperties.asIdeal Q.asIdeal G] at hCardIcc
-  rw [Ideal.ramificationIdxIn_eq_ramificationIdx PolynomialNormalForm.asIdeal Q.asIdeal H] at hCardE
-  have heBound := Ideal.ramificationIdx'_eq_ramificationIdx structureProperties.asIdeal Q.asIdeal structureProperties.ne_bot
-  have heE := Ideal.ramificationIdx'_eq_ramificationIdx PolynomialNormalForm.asIdeal Q.asIdeal PolynomialNormalForm.ne_bot
-  obtain ⟨k, hk⟩ := structureProperties.valuation_surjective K (PolynomialNormalForm.valuation E ⟨y, hP3⟩)
+  have hCardInertiaG := Ideal.card_inertia_eq_ramificationIdxIn (G := G) primeK.asIdeal Q.asIdeal
+  have hCardInertiaH := Ideal.card_inertia_eq_ramificationIdxIn (G := H) primeE.asIdeal Q.asIdeal
+  rw [htop, Subgroup.card_top] at hCardInertiaH
+  rw [Ideal.ramificationIdxIn_eq_ramificationIdx primeK.asIdeal Q.asIdeal G] at hCardInertiaG
+  rw [Ideal.ramificationIdxIn_eq_ramificationIdx primeE.asIdeal Q.asIdeal H] at hCardInertiaH
+  have hRamEq := Ideal.ramificationIdx'_eq_ramificationIdx primeK.asIdeal Q.asIdeal primeK.ne_bot
+  have heE := Ideal.ramificationIdx'_eq_ramificationIdx primeE.asIdeal Q.asIdeal primeE.ne_bot
+  obtain ⟨k, hk⟩ := primeK.valuation_surjective K (primeE.valuation E ⟨y, hyE⟩)
   refine ⟨k, ?_⟩
-  rw [← HeightOneSpectrum.valuation_liesOver L structureProperties Q k, hk, heBound, ← hCardIcc,
-    show Nat.card ↥(Ideal.inertia G Q.asIdeal) = PolynomialNormalForm.asIdeal.ramificationIdx' Q.asIdeal from
-      hCardE.trans heE.symm, HeightOneSpectrum.valuation_liesOver L PolynomialNormalForm Q]
+  rw [← HeightOneSpectrum.valuation_liesOver L primeK Q k, hk, hRamEq, ← hCardInertiaG,
+    show Nat.card ↥(Ideal.inertia G Q.asIdeal) = primeE.asIdeal.ramificationIdx' Q.asIdeal from
+      hCardInertiaH.trans heE.symm, HeightOneSpectrum.valuation_liesOver L primeE Q]
   rfl
 
 private theorem inertia_sub_lt_one_of_valuation_le_one {K L : Type} [Field K] [Field L] [NumberField L]
@@ -57,7 +57,7 @@ private theorem inertia_sub_lt_one_of_valuation_le_one {K L : Type} [Field K] [F
     (hσ : ∀ b : 𝓞 L, Q.valuation L (σ b - b) < 1) (z : L) (hz : Q.valuation L z ≤ 1) :
     Q.valuation L (σ z - z) < 1 := by
   classical
-  have hBase4 : ∀ s : 𝓞 L, s ∉ Q.asIdeal → Q.valuation L (s : L) = 1 ∧
+  have hUnitVal : ∀ s : 𝓞 L, s ∉ Q.asIdeal → Q.valuation L (s : L) = 1 ∧
       Q.valuation L (σ (s : L)) = 1 := by
     intro s hs
     have h1 : Q.valuation L (s : L) = 1 := (HeightOneSpectrum.valuation_eq_one_iff_notMem Q).2 hs
@@ -69,43 +69,43 @@ private theorem inertia_sub_lt_one_of_valuation_le_one {K L : Type} [Field K] [F
   obtain ⟨a, s, hs, rfl⟩ : ∃ a s : 𝓞 L, s ∉ Q.asIdeal ∧ z = (a : L) / s := by
     obtain ⟨n, d, h | h⟩ := Q.exists_primeCompl_mul_eq_or_mul_eq z
     · have hd : (d : 𝓞 L) ∉ Q.asIdeal := d.2
-      have hdNonneg : ((d : 𝓞 L) : L) ≠ 0 := by
+      have hdNe : ((d : 𝓞 L) : L) ≠ 0 := by
         intro h0
         exact hd (by rw [show (d : 𝓞 L) = 0 from by exact_mod_cast h0]; exact Q.asIdeal.zero_mem)
       refine ⟨n, d, hd, ?_⟩
-      rw [eq_div_iff hdNonneg]
+      rw [eq_div_iff hdNe]
       exact h
     · have hd : (d : 𝓞 L) ∉ Q.asIdeal := d.2
-      have hWeightEq : Q.valuation L (algebraMap (𝓞 L) L d) = 1 :=
+      have hdVal : Q.valuation L (algebraMap (𝓞 L) L d) = 1 :=
         (HeightOneSpectrum.valuation_eq_one_iff_notMem Q).2 hd
       have hn : n ∉ Q.asIdeal := by
         intro hn
         have hlt : Q.valuation L (algebraMap (𝓞 L) L n) < 1 :=
           (HeightOneSpectrum.valuation_lt_one_iff_mem Q n).2 hn
         have := congrArg (Q.valuation L) h
-        rw [map_mul, hWeightEq] at this
+        rw [map_mul, hdVal] at this
         have : Q.valuation L z * Q.valuation L (algebraMap (𝓞 L) L n) < 1 :=
           lt_of_le_of_lt (mul_le_of_le_one_left' hz) hlt
         simp_all
-      have hnNonneg : ((n : 𝓞 L) : L) ≠ 0 := by
+      have hNonzero71 : ((n : 𝓞 L) : L) ≠ 0 := by
         intro h0
         exact hn (by rw [show (n : 𝓞 L) = 0 from by exact_mod_cast h0]; exact Q.asIdeal.zero_mem)
       refine ⟨d, n, hn, ?_⟩
-      rw [eq_div_iff hnNonneg]
+      rw [eq_div_iff hNonzero71]
       exact h
-  obtain ⟨hs1, hSqrtLe4⟩ := hBase4 s hs
+  obtain ⟨hs1, hsVal⟩ := hUnitVal s hs
   have hs0 : ((s : 𝓞 L) : L) ≠ 0 := by
     intro h0; rw [h0, map_zero] at hs1; exact zero_ne_one hs1
   have hSigmaSNe : σ ((s : 𝓞 L) : L) ≠ 0 := by
-    intro h0; rw [h0, map_zero] at hSqrtLe4; exact zero_ne_one hSqrtLe4
+    intro h0; rw [h0, map_zero] at hsVal; exact zero_ne_one hsVal
   have ha : Q.valuation L (a : L) ≤ 1 := by
     simpa using HeightOneSpectrum.valuation_le_one (K := L) Q a
-  have hAux : σ ((a : L) / s) - (a : L) / s =
+  have hQuotDiff : σ ((a : L) / s) - (a : L) / s =
       ((σ (a : L) - a) * s - a * (σ (s : L) - s)) / (s * σ (s : L)) := by
     rw [map_div₀]
     field_simp
     ring
-  rw [hAux, map_div₀, map_mul, hs1, hSqrtLe4, mul_one, div_one]
+  rw [hQuotDiff, map_div₀, map_mul, hs1, hsVal, mul_one, div_one]
   refine lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt ?_ ?_)
   · rw [map_mul, hs1, mul_one]; exact hσ a
   · rw [map_mul]
@@ -115,25 +115,25 @@ private theorem nonarchimedean_le_one_of_integral {L : Type} [Field L] (v : Abso
     (hna : IsNonarchimedean v) {x : L} (hx : IsIntegral ℤ x) : v x ≤ 1 := by
   by_contra hlt
   push Not at hlt
-  obtain ⟨p, hpPow, hpx⟩ := hx
+  obtain ⟨p, hpMonic, hpx⟩ := hx
   have hint : ∀ c : ℤ, v (c : L) ≤ 1 := fun c =>
     IsNonarchimedean.apply_intCast_le_one (by simp) (by simp) (fun a => AbsoluteValue.map_neg v a)
       hna (n := c)
-  conv_lhs at hpx => rw [hpPow.as_sum]
+  conv_lhs at hpx => rw [hpMonic.as_sum]
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
     Polynomial.eval₂_mul, Polynomial.eval₂_C] at hpx
   simp only [algebraMap_int_eq, eq_intCast] at hpx
-  have hnNonneg : p.natDegree ≠ 0 := by
+  have hNonzero71 : p.natDegree ≠ 0 := by
     intro h0
     rw [h0] at hpx
     simp at hpx
   have hsum : x ^ p.natDegree =
       -∑ i ∈ Finset.range p.natDegree, (p.coeff i : L) * x ^ i := by
     linear_combination hpx
-  have hNonzero : (Finset.range p.natDegree).Nonempty := Finset.nonempty_range_iff.mpr hnNonneg
+  have hRangeNonempty : (Finset.range p.natDegree).Nonempty := Finset.nonempty_range_iff.mpr hNonzero71
   have hle : v (∑ i ∈ Finset.range p.natDegree, (p.coeff i : L) * x ^ i) ≤
       v x ^ (p.natDegree - 1) := by
-    refine (hna.apply_sum_le_sup hNonzero).trans (Finset.sup'_le _ _ fun i hi => ?_)
+    refine (hna.apply_sum_le_sup hRangeNonempty).trans (Finset.sup'_le _ _ fun i hi => ?_)
     rw [map_mul, map_pow]
     have hi' : i ≤ p.natDegree - 1 := by simp at hi; omega
     calc v (p.coeff i : L) * v x ^ i ≤ 1 * v x ^ (p.natDegree - 1) :=
@@ -182,27 +182,27 @@ private theorem exists_prime_matching_absolute_value {L : Type} [Field L] [Numbe
     rw [h, Ideal.mem_bot] at hmem
     exact hb₀ hmem
   let Q : HeightOneSpectrum (𝓞 L) := ⟨I, hIp, hINeBot⟩
-  have degree_blockSum_ge : ∀ x : L, (v x < 1 ∧ Q.valuation L x < 1) ∨ (v x = 1 ∧ Q.valuation L x = 1) ∨
+  have hValTrichotomy : ∀ x : L, (v x < 1 ∧ Q.valuation L x < 1) ∨ (v x = 1 ∧ Q.valuation L x = 1) ∨
       (1 < v x ∧ 1 < Q.valuation L x) := by
     intro x
     obtain ⟨n, d, h | h⟩ := Q.exists_primeCompl_mul_eq_or_mul_eq x
     all_goals
       have hd : (d : 𝓞 L) ∉ Q.asIdeal := d.2
-      have hMulAux : v (algebraMap (𝓞 L) L d) = 1 := le_antisymm (hint _) (not_lt.mp hd)
-      have hQAux : Q.valuation L (algebraMap (𝓞 L) L d) = 1 :=
+      have hvd : v (algebraMap (𝓞 L) L d) = 1 := le_antisymm (hint _) (not_lt.mp hd)
+      have hQd : Q.valuation L (algebraMap (𝓞 L) L d) = 1 :=
         (Q.valuation_eq_one_iff_notMem).2 hd
-    · have hvx : v x = v (algebraMap _ L n) := by rw [← h, map_mul, hMulAux, mul_one]
+    · have hvx : v x = v (algebraMap _ L n) := by rw [← h, map_mul, hvd, mul_one]
       have hQx : Q.valuation L x = Q.valuation L (algebraMap _ L n) := by
-        rw [← h, map_mul, hQAux, mul_one]
+        rw [← h, map_mul, hQd, mul_one]
       by_cases hn : n ∈ Q.asIdeal
       · left
         exact ⟨hvx ▸ hn, hQx ▸ (Q.valuation_lt_one_iff_mem n).2 hn⟩
       · right; left
         exact ⟨hvx ▸ le_antisymm (hint n) (not_lt.mp hn),
           hQx ▸ (Q.valuation_eq_one_iff_notMem).2 hn⟩
-    · have hvx : v x * v (algebraMap _ L n) = 1 := by rw [← map_mul, h, hMulAux]
+    · have hvx : v x * v (algebraMap _ L n) = 1 := by rw [← map_mul, h, hvd]
       have hQx : Q.valuation L x * Q.valuation L (algebraMap _ L n) = 1 := by
-        rw [← map_mul, h, hQAux]
+        rw [← map_mul, h, hQd]
       by_cases hn : n ∈ Q.asIdeal
       · right; right
         have h1 : v (algebraMap _ L n) < 1 := hn
@@ -224,11 +224,11 @@ private theorem exists_prime_matching_absolute_value {L : Type} [Field L] [Numbe
         rw [h2, mul_one] at hQx
         exact ⟨hvx, hQx⟩
   refine ⟨Q, fun z => ?_, fun z => ?_, fun a b hab => ?_⟩
-  · rcases degree_blockSum_ge z with h | h | h
+  · rcases hValTrichotomy z with h | h | h
     · exact ⟨fun _ => h.2.le, fun _ => h.1.le⟩
     · exact ⟨fun _ => h.2.le, fun _ => h.1.le⟩
     · exact ⟨fun h' => absurd h' (not_le.mpr h.1), fun h' => absurd h' (not_le.mpr h.2)⟩
-  · rcases degree_blockSum_ge z with h | h | h
+  · rcases hValTrichotomy z with h | h | h
     · exact ⟨fun _ => h.2, fun _ => h.1⟩
     · exact ⟨fun h' => absurd h.1 h'.ne, fun h' => absurd h.2 h'.ne⟩
     · exact ⟨fun h' => absurd h' (not_lt.mpr h.1.le), fun h' => absurd h' (not_lt.mpr h.2.le)⟩
@@ -239,7 +239,7 @@ private theorem exists_prime_matching_absolute_value {L : Type} [Field L] [Numbe
     · have h1 : Q.valuation L (a / b) = 1 := by
         rw [map_div₀, hab, div_self]
         exact (Valuation.ne_zero_iff _).2 hb
-      rcases degree_blockSum_ge (a / b) with h | h | h
+      rcases hValTrichotomy (a / b) with h | h | h
       · exact absurd h.2 (by rw [h1]; exact lt_irrefl 1)
       · have h' := h.1
         rw [map_div₀, div_eq_one_iff_eq (AbsoluteValue.pos v hb).ne'] at h'
@@ -261,11 +261,11 @@ public theorem exists_base_abs_of_inertia_fixed {F : Type} [Field F] [NumberFiel
   set K' : IntermediateField F N := IntermediateField.restrict hKN with hK'
   have : IsGalois K' N := IsGalois.tower_top_of_isGalois F K' N
   have : NumberField K' := NumberField.of_module_finite F K'
-  let infinitePlace_natCast2 : AbsoluteValue N ℝ := v.comp (f := algebraMap N (AlgebraicClosure F))
+  let absN : AbsoluteValue N ℝ := v.comp (f := algebraMap N (AlgebraicClosure F))
     (algebraMap N (AlgebraicClosure F)).injective
-  have hV5 : ∀ z : N, infinitePlace_natCast2 z = v (z : AlgebraicClosure F) := fun z => rfl
-  have hna : IsNonarchimedean infinitePlace_natCast2 := fun a b => by
-    simpa [hV5] using hWitness.1 (a : AlgebraicClosure F) b
+  have hAbsEq : ∀ z : N, absN z = v (z : AlgebraicClosure F) := fun z => rfl
+  have hna : IsNonarchimedean absN := fun a b => by
+    simpa [hAbsEq] using hWitness.1 (a : AlgebraicClosure F) b
   obtain ⟨π, hπ⟩ := w.intValuation_exists_uniformizer
   have hPiNeZero : π ≠ 0 := by
     rintro rfl
@@ -274,24 +274,24 @@ public theorem exists_base_abs_of_inertia_fixed {F : Type} [Field F] [NumberFiel
   let b₀ : 𝓞 N := algebraMap (𝓞 F) (𝓞 N) π
   have hb₀ : b₀ ≠ 0 := by
     simpa [b₀] using hPiNeZero
-  have hbZero : infinitePlace_natCast2 (b₀ : N) < 1 := by
+  have hbZero : absN (b₀ : N) < 1 := by
     have hcoe : ((b₀ : N) : AlgebraicClosure F) = algebraMap F (AlgebraicClosure F) (π : F) :=
       rfl
-    rw [hV5, hcoe, hWitness.2.2.1 _ (by exact_mod_cast hPiNeZero)]
-    have hValEq : projectiveVanishingOrder w (π : F) = 1 := by
+    rw [hAbsEq, hcoe, hWitness.2.2.1 _ (by exact_mod_cast hPiNeZero)]
+    have hPiOrder : projectiveVanishingOrder w (π : F) = 1 := by
       simp [projectiveVanishingOrder, HeightOneSpectrum.valuation_of_algebraMap, hπ]
-    rw [hValEq, zpow_neg_one]
+    rw [hPiOrder, zpow_neg_one]
     have h1 : (1 : ℝ) < (Ideal.absNorm w.asIdeal : ℝ) :=
       mod_cast HeightOneSpectrum.one_lt_absNorm w
     exact inv_lt_one_of_one_lt₀ h1
-  obtain ⟨Q, h1, h2, h3⟩ := exists_prime_matching_absolute_value infinitePlace_natCast2 hna b₀ hb₀ hbZero
+  obtain ⟨Q, h1, h2, h3⟩ := exists_prime_matching_absolute_value absN hna b₀ hb₀ hbZero
   have hlift : ∀ σ : N ≃ₐ[K'] N, (∀ b : 𝓞 N, Q.valuation N (σ b - b) < 1) →
       σ ⟨y, hy⟩ = ⟨y, hy⟩ := by
     intro σ hσ
     let τ := (σ.restrictScalars F).liftNormal (AlgebraicClosure F)
     have hτ : ∀ z : N, τ (z : AlgebraicClosure F) = (σ z : AlgebraicClosure F) := fun z =>
       AlgEquiv.liftNormal_commutes (σ.restrictScalars F) (AlgebraicClosure F) z
-    have hAlgIndep8 : τ ∈ K.fixingSubgroup := by
+    have hTauFix : τ ∈ K.fixingSubgroup := by
       rw [IntermediateField.mem_fixingSubgroup_iff]
       intro x hx
       have hmem : (⟨x, hKN hx⟩ : N) ∈ K' := (IntermediateField.mem_restrict hKN _).2 hx
@@ -300,26 +300,26 @@ public theorem exists_base_abs_of_inertia_fixed {F : Type} [Field F] [NumberFiel
       rw [show (algebraMap K' N ⟨⟨x, hKN hx⟩, hmem⟩) = ⟨x, hKN hx⟩ from rfl] at this
       rw [this] at h
       exact h
-    have hTauMem : ∀ z ∈ N, v z ≤ 1 → v (τ z - z) < 1 := by
-      intro z hz hzAux2
-      have hLt : Q.valuation N (⟨z, hz⟩ : N) ≤ 1 := (h1 _).1 hzAux2
-      have := (h2 _).2 (inertia_sub_lt_one_of_valuation_le_one Q σ hσ _ hLt)
-      rw [hV5] at this
+    have hTauNear : ∀ z ∈ N, v z ≤ 1 → v (τ z - z) < 1 := by
+      intro z hz hvzLe
+      have hQzLe : Q.valuation N (⟨z, hz⟩ : N) ≤ 1 := (h1 _).1 hvzLe
+      have := (h2 _).2 (inertia_sub_lt_one_of_valuation_le_one Q σ hσ _ hQzLe)
+      rw [hAbsEq] at this
       have h := hτ ⟨z, hz⟩
       simp only at h
       rw [h]
       simpa using this
-    have hFixed12 := hfix τ hAlgIndep8 hTauMem
+    have hFixed := hfix τ hTauFix hTauNear
     apply Subtype.ext
     have h := hτ ⟨y, hy⟩
     simp only at h
     rw [← h]
-    exact hFixed12
+    exact hFixed
   obtain ⟨k', hk'⟩ := exists_base_valuation_of_inertia_fixed Q ⟨y, hy⟩ hlift
   refine ⟨((k' : N) : AlgebraicClosure F), ?_, ?_⟩
   · exact (IntermediateField.mem_restrict hKN _).1 k'.2
   · have := h3 _ _ hk'.symm
-    rw [hV5, hV5] at this
+    rw [hAbsEq, hAbsEq] at this
     exact this
 
 end ArithmeticResults

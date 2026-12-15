@@ -82,14 +82,14 @@ theorem card_codeSpace_le {K s r W : ℕ} (hs : 0 < s) (hK : s + r ≤ K) (hW : 
         _ = A ^ (K + 1) := by ring
     have hFacPowLe : n.factorial ^ (s + 1) ≤ A ^ (K + 1) :=
       (Nat.pow_le_pow_left hfac _).trans (Nat.pow_le_pow_right hA1 (by omega))
-    have h6 : 6 * K ≤ A ^ (2 * K - 2) :=
+    have hSixKLePow : 6 * K ≤ A ^ (2 * K - 2) :=
       (six_mul_le_four_pow K h2).trans (Nat.pow_le_pow_left
           ((Nat.pow_le_pow_right (by norm_num) h2).trans htwo) _)
     calc 3 * (2 * ((2 * W + 1) ^ n * (n * n.factorial ^ (s + 1))))
         = 6 * n * ((2 * W + 1) ^ n * n.factorial ^ (s + 1)) := by ring
       _ ≤ 6 * K * (A ^ (K + 1) * A ^ (K + 1)) :=
           Nat.mul_le_mul (Nat.mul_le_mul_left 6 hK) (Nat.mul_le_mul hbase hFacPowLe)
-      _ ≤ A ^ (2 * K - 2) * (A ^ (K + 1) * A ^ (K + 1)) := Nat.mul_le_mul_right _ h6
+      _ ≤ A ^ (2 * K - 2) * (A ^ (K + 1) * A ^ (K + 1)) := Nat.mul_le_mul_right _ hSixKLePow
       _ = A ^ (4 * K) := by
           rw [← pow_add, ← pow_add]
           congr 1
@@ -115,7 +115,7 @@ private theorem exists_sign_vectors_with_rep_and_schedule {s r W : ℕ} (κ : Re
     omega
   refine ⟨(κ.kind, κ.real, fun l => ⟨(κ.e l + W).toNat, hlt l⟩, κ.i₀,
     fun j => (τ j).trans finSumFinEquiv), ?_, ?_⟩
-  · have hExp : RectangleOrderCodes.RectangleCode.exponent16
+  · have hEntryMem : RectangleOrderCodes.RectangleCode.exponent16
         ((κ.kind, κ.real, fun l => ⟨(κ.e l + W).toNat, hlt l⟩, κ.i₀,
           fun j => (τ j).trans finSumFinEquiv) : RectangleOrderCodes.RectangleCode s r W) = κ.e := by
       funext l
@@ -127,7 +127,7 @@ private theorem exists_sign_vectors_with_rep_and_schedule {s r W : ℕ} (κ : Re
         show (((κ.e l + W).toNat : ℕ) : ℤ) - W = κ.e l
         omega
     obtain ⟨k, b, e, i⟩ := κ
-    simp only [RectangleOrderCodes.RectangleCode.toRectangleRepresentation2, RectangleOrderCodes.RectangleCode.kind, hExp]
+    simp only [RectangleOrderCodes.RectangleCode.toRectangleRepresentation2, RectangleOrderCodes.RectangleCode.kind, hEntryMem]
     congr 1
     simp only at h1 ⊢
     split_ifs with h
@@ -193,7 +193,7 @@ private theorem hundred_mul_sq_le_importedBound (hF : GrowthIterationProperties)
     _ ≤ importedProjectiveLevelBound 0 2 g := baseGrowth_le_importedBound hF g
 
 theorem field_constant_bound_from_growth : FieldConstantBoundFromGrowth := by
-  intro hF F _ _ K W g γ _ c J hK hW hIndexJ
+  intro hF F _ _ K W g γ _ c J hK hW hGBound
   have hN : ((100 * (K + 1) * (W + 1) ^ 2 : ℕ) : ℝ) ≤ (importedProjectiveLevelBound 0 2 g : ℝ) := by
     exact_mod_cast hundred_mul_sq_le_importedBound hF hK hW
   have he := fieldHeightConstant_nonneg2 F
@@ -203,14 +203,14 @@ theorem field_constant_bound_from_growth : FieldConstantBoundFromGrowth := by
       ≤ (importedProjectiveLevelBound 0 2 g : ℝ) * fieldConstant2 F := mul_le_mul_of_nonneg_right hN he
     _ ≤ (importedProjectiveLevelBound 0 2 g : ℝ) * (parameterHeight c + fieldConstant2 F) :=
         mul_le_mul_of_nonneg_left (by linarith) hL
-    _ ≤ J := hIndexJ
+    _ ≤ J := hGBound
 
 end ArithmeticCore.FixedDegree2
 
 namespace ArithmeticCore.FixedDegree2
 
 theorem small_tangent_of_zero_codimension : SmallTangentOfZeroCodimension :=
-  fun _ _ _ _ _ _ _ hs hX hx hV => StageChainConstructionAssembly.KernelLocalData.exists_bounded_vecMul_of_identity hs hx hV hX
+  fun _ _ _ _ _ _ _ hs hX hx hV => StageChainConstructionAssembly.NumberFieldBounds7.exists_bounded_vecMul_of_identity hs hx hV hX
 
 end ArithmeticCore.FixedDegree2
 
@@ -249,23 +249,23 @@ end TorsionChartEquationsVanish
 open TorsionChartEquationsVanish in
 theorem torsion_chart_equations_vanish : TorsionChartEquationsVanish := by
   intro F _ _ s r φ _ d k θ g 𝓛 c V A S ch h _ e i
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hApprox, -, -, -, -, -, hM, -⟩ := h
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hProperty, -, -, -, -, -, hM, -⟩ := h
   obtain ⟨⟨C, -, hν⟩, -⟩ := hM
   rcases i with ⟨i, _ | a⟩
   · simp only [differenceChartEquations, Option.elim]
     rw [eval_subst_eq_eval_params_vars3]
-    exact hApprox.zero i
+    exact hProperty.zero i
   · simp only [differenceChartEquations, Option.elim]
     change ∑ l, eval d.x (pderiv l (subst c (𝓛.ρ i))) * (d.x l * d.ν l a) = 0
     have hcol : ∀ l, d.x l * d.ν l a = ∑ b, V b l * C b a := fun l => by
       rw [hν, Matrix.mul_apply, Finset.mul_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       simp only [logTangentMatrix]
-      field_simp [hApprox.ne_zero l]
+      field_simp [hProperty.ne_zero l]
     simp_rw [hcol, pderiv_subst, eval_subst_eq_eval_params_vars3, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun b _ => ?_
-    have ht := hApprox.tangent b i
+    have ht := hProperty.tangent b i
     calc ∑ l, evalParamsVars c d.x (pderiv (Sum.inr l) (𝓛.ρ i)) * (V b l * C b a)
         = (∑ l, evalParamsVars c d.x (pderiv (Sum.inr l) (𝓛.ρ i)) * V b l) * C b a := by
           rw [Finset.sum_mul]
@@ -307,7 +307,7 @@ private theorem initial_level_le_double_exp (baseBound12 : ProjectiveBoundMonoto
 
 private theorem mul_le_of_forall_lt2 {a b c A s : ℕ} (ha : a ≤ 2 ^ 2 ^ A) (hb : b ≤ 2 ^ 2 ^ A)
     (hc : c ≤ 2 ^ 2 ^ (A + s + 2)) : a * b * c ≤ 2 ^ 2 ^ (A + (s + 1) + 2) := by
-  have hSumAux : 2 ^ A + 2 ^ A ≤ 2 ^ (A + s + 2) := by
+  have hPowAdd : 2 ^ A + 2 ^ A ≤ 2 ^ (A + s + 2) := by
     rw [← two_mul, ← pow_succ']
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
   have hTop : 2 ^ (A + (s + 1) + 2) = 2 ^ (A + s + 2) + 2 ^ (A + s + 2) := by
@@ -327,15 +327,15 @@ theorem descent_level_double_exp_bound : HeightFactorBoundFromGrowth := by
     exact (initial_level_le_double_exp baseBound12 hDescentGrowth n d L).trans (double_exp_mono3 (by omega))
   | succ s ih =>
     intro L
-    have hAddStep : L + descentLevelIncrement d + (s + 1) * descentLevelIncrement d = L + (s + 1 + 1) * descentLevelIncrement d := by
+    have hLevelAdd : L + descentLevelIncrement d + (s + 1) * descentLevelIncrement d = L + (s + 1 + 1) * descentLevelIncrement d := by
       ring
-    have hIH4 := ih (L + descentLevelIncrement d)
-    rw [hAddStep] at hIH4
-    have hLAux3 : L + descentLevelIncrement d ≤ L + (s + 1 + 1) * descentLevelIncrement d := by nlinarith
-    have hAuxBound17 := lt_recursive_height_threshold d n (L + (s + 1 + 1) * descentLevelIncrement d)
+    have hIh := ih (L + descentLevelIncrement d)
+    rw [hLevelAdd] at hIh
+    have hLevelLe : L + descentLevelIncrement d ≤ L + (s + 1 + 1) * descentLevelIncrement d := by nlinarith
+    have hStepBound := lt_recursive_height_threshold d n (L + (s + 1 + 1) * descentLevelIncrement d)
     rw [recursiveHeightFactor]
     exact mul_le_of_forall_lt2 (double_exp_mono3 (recursiveHeightThreshold_mono d n (by omega)))
-      ((level_pow_le_double_exp hDescentGrowth d L).trans (double_exp_mono3 (by omega))) hIH4
+      ((level_pow_le_double_exp hDescentGrowth d L).trans (double_exp_mono3 (by omega))) hIh
 
 end ArithmeticCore.FixedDegree2
 
@@ -394,7 +394,7 @@ theorem descent_exponent_factorial_bound : DescentExponentFactorialBound := by
   have hf : 24 ≤ (d + 3).factorial := by
     have : (3 + 1).factorial ≤ (d + 3).factorial := Nat.factorial_le (by omega)
     simpa [Nat.factorial] using this
-  have hCubeLe2 : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
+  have hLeFactorial : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
   have hB : 2 ^ d * (d + 2).factorial ≤ (d + 3).factorial ^ 2 := by
     rw [sq]
     exact Nat.mul_le_mul ((two_pow_le_factorial_succ d).trans (Nat.factorial_le (by omega)))
@@ -402,7 +402,7 @@ theorem descent_exponent_factorial_bound : DescentExponentFactorialBound := by
   have hC : d + n + 2 + (d + 1) * (8 * (d + 3) + 1460 * (d + 11)) + 8 * (d + 3) + 1 ≤
       (n + 2) * (6010 * (d + 3).factorial ^ 2) :=
     (discr_degree_bound d n).trans (by gcongr)
-  exact constant_product_le_factorial_pow d n _ _ _ _ hf hCubeLe2 (cube_pow_succ_pow_seven_le _ (by omega)) hB hC
+  exact constant_product_le_factorial_pow d n _ _ _ _ hf hLeFactorial (cube_pow_succ_pow_seven_le _ (by omega)) hB hC
 
 end ArithmeticCore.FixedDegree2
 

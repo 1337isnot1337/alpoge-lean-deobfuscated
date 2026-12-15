@@ -62,20 +62,20 @@ private theorem tendsto_lipschitzSupApprox (hg : UpperSemicontinuousOn g (sphere
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhdsWithin_iff.1 hu
   obtain ⟨N, hN⟩ := exists_nat_ge ((M - g ζ) / r)
   refine ⟨N, fun n hn => ?_⟩
-  have hLow4 := le_lipschitzEnvelope hM (Nat.cast_nonneg n) hζ
-  have hInd2 : lipschitzEnvelope2 g n ζ ≤ g ζ + ε / 2 := by
+  have hApproxBound := le_lipschitzEnvelope hM (Nat.cast_nonneg n) hζ
+  have hSupLe : lipschitzEnvelope2 g n ζ ≤ g ζ + ε / 2 := by
     refine ciSup_le fun x => ?_
-    have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     by_cases hx : dist (x : ℂ) ζ < r
     · have h1 : g x < g ζ + ε / 2 := hball ⟨mem_ball.2 hx, x.2⟩
-      have h2 := mul_nonneg hnNonneg (norm_nonneg (ζ - x))
+      have h2 := mul_nonneg hNNonneg (norm_nonneg (ζ - x))
       linarith
     · push Not at hx
       have h1 : (M - g ζ) / r ≤ n := le_trans hN (by exact_mod_cast hn)
       have h2 : M - g ζ ≤ n * r := by rwa [div_le_iff₀ hr] at h1
       have h3 : ‖ζ - (x : ℂ)‖ = dist (x : ℂ) ζ := by rw [dist_eq_norm, norm_sub_rev]
       have h4 := hM x x.2
-      have h5 := mul_le_mul_of_nonneg_left hx hnNonneg
+      have h5 := mul_le_mul_of_nonneg_left hx hNNonneg
       rw [← h3] at h5
       linarith
   rw [Real.dist_eq, abs_lt]
@@ -86,8 +86,8 @@ theorem exists_continuous_majorant_circleAverage {g : ℂ → ℝ} (hg : UpperSe
     ∃ h : ℂ → ℝ, Continuous h ∧ (∀ ζ ∈ sphere (0 : ℂ) 1, g ζ ≤ h ζ) ∧
       Real.circleAverage h 0 1 ≤ Real.circleAverage g 0 1 + δ := by
   obtain ⟨b, hb⟩ := hb
-  have hNonzero : (sphere (0 : ℂ) 1).Nonempty := ⟨1, by simp⟩
-  obtain ⟨x₀, -, hmax⟩ := hg.exists_isMaxOn hNonzero (isCompact_sphere 0 1)
+  have hSphereNonempty : (sphere (0 : ℂ) 1).Nonempty := ⟨1, by simp⟩
+  obtain ⟨x₀, -, hmax⟩ := hg.exists_isMaxOn hSphereNonempty (isCompact_sphere 0 1)
   have hM : ∀ ζ ∈ sphere (0 : ℂ) 1, g ζ ≤ g x₀ := fun ζ hζ => hmax hζ
   have hmem : ∀ θ : ℝ, circleMap 0 1 θ ∈ sphere (0 : ℂ) 1 :=
     fun θ => circleMap_mem_sphere 0 zero_le_one θ
@@ -106,11 +106,11 @@ theorem exists_continuous_majorant_circleAverage {g : ℂ → ℝ} (hg : UpperSe
       exact ⟨by linarith [neg_abs_le b, le_max_left |b| |g x₀|],
         by linarith [le_abs_self (g x₀), le_max_right |b| |g x₀|]⟩
     · exact Eventually.of_forall fun θ _ => tendsto_lipschitzSupApprox hg hM (hmem θ)
-  have hCircleAverage : Tendsto (fun n : ℕ => Real.circleAverage (lipschitzEnvelope2 g n) 0 1) atTop
+  have hTendsto : Tendsto (fun n : ℕ => Real.circleAverage (lipschitzEnvelope2 g n) 0 1) atTop
       (𝓝 (Real.circleAverage g 0 1)) := by
     simp only [Real.circleAverage_def]
     exact hconv.const_smul _
-  obtain ⟨n, hn⟩ := (hCircleAverage.eventually (gt_mem_nhds (lt_add_of_pos_right _ hδ))).exists
+  obtain ⟨n, hn⟩ := (hTendsto.eventually (gt_mem_nhds (lt_add_of_pos_right _ hδ))).exists
   exact ⟨lipschitzEnvelope2 g n, continuous_lipschitzSupApprox hM (Nat.cast_nonneg n),
     fun ζ hζ => le_lipschitzEnvelope hM (Nat.cast_nonneg n) hζ, hn.le⟩
 

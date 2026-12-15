@@ -68,10 +68,10 @@ private noncomputable def sectionsIsoOfIso {A B : Scheme.{u}} (e : A ≅ B) (U :
 private theorem isCartier_comap_id {X : Scheme.{u}} {I : X.IdealSheafData}
     (hI : isEffectiveCartierIdeal I) : isEffectiveCartierIdeal (I.comap (𝟙 X)) := by
   intro x
-  obtain ⟨U, f, hxU, hf, hCells2⟩ := hI x
+  obtain ⟨U, f, hxU, hf, hIdealSpan2⟩ := hI x
   refine ⟨U, f, hxU, hf, ?_⟩
   rw [Scheme.IdealSheafData.comap_ideal_eq_map I (𝟙 X) U U le_rfl,
-    appLE_eq_id_of_eq_id (𝟙 X) rfl (U : X.Opens) le_rfl, hCells2]
+    appLE_eq_id_of_eq_id (𝟙 X) rfl (U : X.Opens) le_rfl, hIdealSpan2]
   simp
 
 theorem isCartier_top (X : Scheme.{u}) :
@@ -95,12 +95,12 @@ theorem isEffectiveCartierIdeal.comap_iso {X' X'' : Scheme.{u}} {J : X'.IdealShe
     (hIndexJ : isEffectiveCartierIdeal J) (e : X'' ≅ X') :
     isEffectiveCartierIdeal (J.comap e.hom) := by
   intro x
-  obtain ⟨U, f, hxU, hf, hJAux⟩ := hIndexJ (e.hom.base x)
+  obtain ⟨U, f, hxU, hf, hIdealSpan⟩ := hIndexJ (e.hom.base x)
   refine ⟨⟨e.hom ⁻¹ᵁ (U : X'.Opens), IsAffineOpen.preimage_of_isIso U.2 e.hom⟩,
     (e.hom.appLE (U : X'.Opens) (e.hom ⁻¹ᵁ (U : X'.Opens)) le_rfl).hom f, hxU, ?_, ?_⟩
   · exact SchemeGeometry.mem_nonZeroDivisors_of_iso (sectionsIsoOfIso e (U : X'.Opens)) hf
   · rw [Scheme.IdealSheafData.comap_ideal_eq_map J e.hom U
-      ⟨e.hom ⁻¹ᵁ (U : X'.Opens), IsAffineOpen.preimage_of_isIso U.2 e.hom⟩ le_rfl, hJAux,
+      ⟨e.hom ⁻¹ᵁ (U : X'.Opens), IsAffineOpen.preimage_of_isIso U.2 e.hom⟩ le_rfl, hIdealSpan,
       Ideal.map_span, Set.image_singleton]
 
 theorem isBlowup.isCartier_comap {X X' : Scheme.{u}} {π : X' ⟶ X}
@@ -112,7 +112,7 @@ theorem isBlowup.existsUnique_lift {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.Id
     ∃! k : W ⟶ X', k ≫ π = g :=
   h.2 W g hg
 
-theorem isBlowup.generic_point_ext {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
+theorem isBlowup.lift_unique3 {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) {W : Scheme.{u}} {g : W ⟶ X} (hg : isEffectiveCartierIdeal (I.comap g))
     {a b : W ⟶ X'} (ha : a ≫ π = g) (hb : b ≫ π = g) : a = b :=
   (h.2 W g hg).unique ha hb
@@ -121,7 +121,7 @@ theorem isBlowup.isIso_of_isCartier {X X' : Scheme.{u}} {π : X' ⟶ X} {I : X.I
     (h : isBlowup π I) (hI : isEffectiveCartierIdeal I) : IsIso π := by
   obtain ⟨s, hs, -⟩ := h.2 X (𝟙 X) (isCartier_comap_id hI)
   refine ⟨⟨s, ?_, hs⟩⟩
-  exact h.generic_point_ext h.1 (by rw [Category.assoc, hs, Category.comp_id]) (Category.id_comp π)
+  exact h.lift_unique3 h.1 (by rw [Category.assoc, hs, Category.comp_id]) (Category.id_comp π)
 
 theorem isBlowup.isIso_of_top {X X' : Scheme.{u}} {π : X' ⟶ X}
     (h : isBlowup π (⊤ : X.IdealSheafData)) : IsIso π :=
@@ -139,16 +139,16 @@ theorem isBlowup_id_of_isCartier {X : Scheme.{u}} (I : X.IdealSheafData)
 theorem isBlowup.comparison_unique {X X₁ X₂ : Scheme.{u}} {π₁ : X₁ ⟶ X} {π₂ : X₂ ⟶ X}
     {I : X.IdealSheafData} (h₁ : isBlowup π₁ I) (h₂ : isBlowup π₂ I)
     {a b : X₁ ⟶ X₂} (ha : a ≫ π₂ = π₁) (hb : b ≫ π₂ = π₁) : a = b :=
-  h₂.generic_point_ext h₁.1 ha hb
+  h₂.lift_unique3 h₁.1 ha hb
 
-theorem isBlowup.exists_bijective_of_openImmersion {X X₁ X₂ : Scheme.{u}} {π₁ : X₁ ⟶ X} {π₂ : X₂ ⟶ X}
+theorem isBlowup.exists_iso_over_base {X X₁ X₂ : Scheme.{u}} {π₁ : X₁ ⟶ X} {π₂ : X₂ ⟶ X}
     {I : X.IdealSheafData} (h₁ : isBlowup π₁ I) (h₂ : isBlowup π₂ I) :
     ∃ e : X₁ ≅ X₂, e.hom ≫ π₂ = π₁ := by
   obtain ⟨a, ha, -⟩ := h₂.2 X₁ π₁ h₁.1
   obtain ⟨b, hb, -⟩ := h₁.2 X₂ π₂ h₂.1
   refine ⟨⟨a, b, ?_, ?_⟩, ha⟩
-  · exact h₁.generic_point_ext h₁.1 (by rw [Category.assoc, hb, ha]) (Category.id_comp π₁)
-  · exact h₂.generic_point_ext h₂.1 (by rw [Category.assoc, ha, hb]) (Category.id_comp π₂)
+  · exact h₁.lift_unique3 h₁.1 (by rw [Category.assoc, hb, ha]) (Category.id_comp π₁)
+  · exact h₂.lift_unique3 h₂.1 (by rw [Category.assoc, ha, hb]) (Category.id_comp π₂)
 
 theorem isBlowup.comp_iso {X X' X'' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSheafData}
     (h : isBlowup π I) (e : X'' ≅ X') : isBlowup (e.hom ≫ π) I := by
@@ -164,7 +164,7 @@ theorem isBlowup.comp_iso {X X' X'' : Scheme.{u}} {π : X' ⟶ X} {I : X.IdealSh
       rw [Category.assoc, ← Category.assoc e.inv e.hom π, e.inv_hom_id, Category.id_comp, hk]
     · intro m hm
       have hm' : m ≫ e.hom ≫ π = g := hm
-      have hmError : m ≫ e.hom = k := hk' _ ((Category.assoc m e.hom π).trans hm')
-      rw [← hmError, Category.assoc, e.hom_inv_id, Category.comp_id]
+      have hmComp : m ≫ e.hom = k := hk' _ ((Category.assoc m e.hom π).trans hm')
+      rw [← hmComp, Category.assoc, e.hom_inv_id, Category.comp_id]
 
 end SchemeGeometry

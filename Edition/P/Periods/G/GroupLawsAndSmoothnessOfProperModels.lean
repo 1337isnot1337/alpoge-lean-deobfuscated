@@ -22,12 +22,12 @@ structure IsProperFlatModel (c : importedCharts A.X ι) (G : Over (Spec (.of O))
     Prop where
   proper : IsProper G.hom
   flat : Flat G.hom
-  generic2 : IsPullback j A.X.hom G.hom (specMap4 O.subtype)
+  isPullback2 : IsPullback j A.X.hom G.hom (specMap4 O.subtype)
   points : ∀ (F : Type) [Field F] (i : K →+* F) (R : Subring F) [IsLocalRing R]
     (P : Points4 A i), (∀ a ∈ O, i a ∈ R) →
     ((∃ Q : Spec (.of R) ⟶ G.left, specMap4 R.subtype ≫ Q = P.toSchemeHom ≫ j) ↔
       ∃ x, c.HasChartCoordinates P.toSchemeHom x ∧ IsProjectiveNormalizer R x 1)
-  toImportedCharts : ∀ y : G.left, ∃ (U : G.left.Opens) (k : ι) (φ : MvPolynomial ι O →+* Γ(G.left, U)),
+  localChart2 : ∀ y : G.left, ∃ (U : G.left.Opens) (k : ι) (φ : MvPolynomial ι O →+* Γ(G.left, U)),
     y ∈ U ∧
     IsAffineOpen U ∧ Function.Surjective φ ∧ j ⁻¹ᵁ U = c.domain k ∧
       ∀ (F : Type) [Field F] (i : K →+* F) (P : Points4 A i) x,
@@ -61,7 +61,7 @@ private theorem exists_extension_of_local_extensions {X T Y : Scheme.{0}} [IsRed
     [IsOpenImmersion t] (f : X ⟶ Y) (h : ∀ y ∉ Set.range t, ∃ (U : T.Opens) (g : U.toScheme ⟶ Y),
       y ∈ U ∧
       pullback.fst U.ι t ≫ g = pullback.snd U.ι t ≫ f) : ∃ d : T ⟶ Y, t ≫ d = f := by
-  have hLocalLift2 (y : T) : ∃ (Z : Scheme.{0}) (u : Z ⟶ T) (_ : IsOpenImmersion u) (g : Z ⟶ Y),
+  have hLocalLift (y : T) : ∃ (Z : Scheme.{0}) (u : Z ⟶ T) (_ : IsOpenImmersion u) (g : Z ⟶ Y),
     y ∈ Set.range u ∧
       ∀ {W : Scheme.{0}} (a : W ⟶ Z) (b : W ⟶ X), a ≫ u = b ≫ t → a ≫ g = b ≫ f := by
     by_cases hy : y ∈ Set.range t
@@ -69,7 +69,7 @@ private theorem exists_extension_of_local_extensions {X T Y : Scheme.{0}} [IsRed
     · obtain ⟨U, g, mem, e⟩ := h y hy
       refine ⟨U, U.ι, inferInstance, g, ⟨⟨y, mem⟩, rfl⟩, fun a b w => ?_⟩
       rw [← pullback.lift_fst a b w, Category.assoc, e, pullback.lift_snd_assoc]
-  choose Z u _ g mem agree using hLocalLift2
+  choose Z u _ g mem agree using hLocalLift
   let C : T.OpenCover := Scheme.Cover.mkOfCovers T Z u fun y => ⟨y, mem y⟩
   obtain ⟨d, glue⟩ : ∃ d : T ⟶ Y, ∀ y, u y ≫ d = g y := ⟨_, C.ι_glueMorphisms g fun (y y' : T) => by
     change pullback.fst (u y) (u y') ≫ g y = pullback.snd (u y) (u y') ≫ g y'
@@ -123,7 +123,7 @@ open MonObj in
 theorem IsProperFlatModel.exists_generic_division_of_chart_law [IsDiscreteValuationRing O] (h : IsProperFlatModel c G j)
     {π : O.toSubring}
     (law : ChartIntegralAtPrime c O.toSubring π) : ∃ d, IsGenericDivision j d := by
-  obtain ⟨t, t₁, t₂, ht⟩ := exists_product_generic_fiber_pullback h.generic2
+  obtain ⟨t, t₁, t₂, ht⟩ := exists_product_generic_fiber_pullback h.isPullback2
   have := h.proper
   have := h.flat
   have := geometricallyIntegral_prod_self2 A
@@ -136,19 +136,19 @@ theorem IsProperFlatModel.exists_generic_division_of_chart_law [IsDiscreteValuat
   obtain ⟨_, _⟩ := isIntegral_and_isDominant ht
   let f : A.X ⊗ A.X ⟶ A.X := fst A.X A.X / snd A.X A.X
   have base : (f.left ≫ j) ≫ G.hom = t ≫ (G ⊗ G).hom := by
-    rw [Category.assoc, h.generic2.w, Over.w_assoc, ht.w]
+    rw [Category.assoc, h.isPullback2.w, Over.w_assoc, ht.w]
   obtain ⟨d, hd⟩ := exists_extension_of_local_extensions t (f.left ≫ j) fun y hy => by
     obtain ⟨F, _, _, _, _, R, _, e, ξ, hR, _, hξ⟩ := exists_dominant_point_outside ht hy
     have mem (a) (ha : a ∈ O) : algebraMap K F a ∈ R := (SetLike.ext_iff.1 hR a).2 ha
     let P : Points4 A (algebraMap K F) := Additive.ofMul (ξ ≫ fst A.X A.X)
     let Q : Points4 A (algebraMap K F) := Additive.ofMul (ξ ≫ snd A.X A.X)
-    obtain ⟨x, hx, chainAction⟩ :=
+    obtain ⟨x, hx, hxFst⟩ :=
       (h.points F _ R P mem).1 ⟨Spec.map e.hom ≫ Scheme.fromSpecStalk _ y ≫ (fst G G).left, by
       rw [reassoc_of% hξ, t₁]; exact (Category.assoc ..).symm⟩
-    obtain ⟨z, hz, mappedLift⟩ :=
+    obtain ⟨z, hz, hzSnd⟩ :=
       (h.points F _ R Q mem).1 ⟨Spec.map e.hom ≫ Scheme.fromSpecStalk _ y ≫ (snd G G).left, by
       rw [reassoc_of% hξ, t₂]; exact (Category.assoc ..).symm⟩
-    obtain ⟨q, hq⟩ := (h.points F _ R (P - Q) mem).2 ((law F R hR).sub P Q x z hx hz chainAction mappedLift)
+    obtain ⟨q, hq⟩ := (h.points F _ R (P - Q) mem).2 ((law F R hR).sub P Q x z hx hz hxFst hzSnd)
     replace hq : specMap4 R.subtype ≫ q = ξ.left ≫ f.left ≫ j := hq.trans (by
       rw [← Category.assoc, ← Over.comp_left, GrpObj.comp_div]; rfl)
     have : IsDominant (specMap4 R.subtype) :=
@@ -283,7 +283,7 @@ theorem smooth_fiber_of_smooth_field_pullback {X S : Scheme} (f : X ⟶ S) {F : 
 
 theorem IsProperFlatModel.smooth_of_reduced_special_fiber [IsDiscreteValuationRing O] [PerfectField (IsLocalRing.ResidueField O)]
     [GrpObj G]
-    (h : IsProperFlatModel c G j) (importedLogarithmicSpecialBound : IsReduced
+    (h : IsProperFlatModel c G j) (hReduced28 : IsReduced
       (pullback G.hom (specMap4 (IsLocalRing.residue O)))) :
     Smooth G.hom := by
   have := h.proper
@@ -298,7 +298,7 @@ theorem IsProperFlatModel.smooth_of_reduced_special_fiber [IsDiscreteValuationRi
     have := smooth_of_grpObj A.X.hom
     rw [e]
     refine smooth_fiber_of_smooth_field_pullback G.hom _ ?_
-    rw [← h.generic2.isoPullback_inv_snd]
+    rw [← h.isPullback2.isoPullback_inv_snd]
     infer_instance
   · have e : y = specMap4 (IsLocalRing.residue O) (IsLocalRing.closedPoint
       (IsLocalRing.ResidueField O)) := by
@@ -312,7 +312,7 @@ theorem IsProperFlatModel.smooth_of_reduced_special_fiber [IsDiscreteValuationRi
       (Over.mk (pullback.snd G.hom (specMap4 (IsLocalRing.residue O)))).hom :=
       inferInstanceAs (LocallyOfFiniteType (pullback.snd _ _))
     have : IsReduced (Over.mk (pullback.snd G.hom (specMap4 (IsLocalRing.residue O)))).left :=
-      importedLogarithmicSpecialBound
+      hReduced28
     rw [e]
     exact smooth_fiber_of_smooth_field_pullback G.hom _
       (smooth_of_reduced_over_perfect_field (Over.mk (pullback.snd G.hom (specMap4 (IsLocalRing.residue O)))))
@@ -416,7 +416,7 @@ theorem IsProperFlatModel.exists_unit_section_extension (h : IsProperFlatModel c
     (UniversallyClosed.eq_valuativeCriterion ▸ (inferInstance : UniversallyClosed G.hom) :
       (ValuativeCriterion.Existence ⊓ @QuasiCompact : MorphismProperty Scheme) G.hom).1
   have w : (η[A.X].left ≫ j) ≫ G.hom = specMap4 O.subtype ≫ 𝟙 _ := by
-    rw [Category.assoc, h.generic2.w, Over.w_assoc]
+    rw [Category.assoc, h.isPullback2.w, Over.w_assoc]
     simp
   obtain ⟨⟨l, l₁, l₂⟩⟩ := (ex { R := O, K := K, i₁ := η[A.X].left ≫ j, i₂ := 𝟙 _, commSq :=
     ⟨w⟩ }).exists_lift
@@ -429,13 +429,13 @@ theorem IsProperFlatModel.exists_grpObj_of_genericDivision [IsDiscreteValuationR
   have := h.proper
   have := isSchemeTheoreticallyDominant_specMap O
   let e : A.X ≅ (Over.pullback (specMap4 O.subtype)).obj G :=
-    Over.isoMk h.generic2.isoPullback h.generic2.isoPullback_hom_snd
+    Over.isoMk h.isPullback2.isoPullback h.isPullback2.isoPullback_hom_snd
   have fac {T : Over (Spec (.of O))} (a : T ⟶ G) :
     ((Over.pullback (specMap4 O.subtype)).map a ≫ e.inv).left ≫ j =
       pullback.fst T.hom (specMap4 O.subtype) ≫ a.left := by
     simp [e, pullback.lift_fst]
   have ext {T : Over (Spec (.of K))} {P Q : T ⟶ A.X} (k : P.left ≫ j = Q.left ≫ j) : P = Q :=
-    Over.OverMorphism.ext (h.generic2.hom_ext k (P.w.trans Q.w.symm))
+    Over.OverMorphism.ext (h.isPullback2.hom_ext k (P.w.trans Q.w.symm))
   obtain ⟨u, hu⟩ := h.exists_unit_section_extension
   refine exists_group_of_unit_and_division _ e (fun T => Flat T.hom) (inferInstanceAs (Flat (𝟙 _))) h.flat
     (fun X Y _ _ => inferInstanceAs (Flat (pullback.fst X.hom Y.hom ≫ X.hom))) (fun T _ a b k => ?_)

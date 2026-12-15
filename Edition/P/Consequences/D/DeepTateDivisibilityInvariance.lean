@@ -19,8 +19,8 @@ private theorem change_parameter_orders_of_12234 (hπ : Prime π) {a₁ a₂ a�
     (h₂ : π ^ 2 ∣ a₂) (h₃ : π ^ 2 ∣ a₃) (h₄ : π ^ 3 ∣ a₄) (h₆ : π ^ 4 ∣ a₆)
     (h₁' : π ∣ a₁ + 2 * s) (h₂' : π ^ 2 ∣ a₂ - s * a₁ + 3 * r - s ^ 2)
     (h₃' : π ^ 2 ∣ a₃ + r * a₁ + 2 * t)
-    (hIterLin : π ^ 3 ∣ a₄ - s * a₃ + 2 * r * a₂ - (t + r * s) * a₁ + 3 * r ^ 2 - 2 * s * t)
-    (hSix3 : π ^ 4 ∣ a₆ + r * a₄ + r ^ 2 * a₂ + r ^ 3 - t * a₃ - t ^ 2 - r * t * a₁) :
+    (hFourCoeffDvd : π ^ 3 ∣ a₄ - s * a₃ + 2 * r * a₂ - (t + r * s) * a₁ + 3 * r ^ 2 - 2 * s * t)
+    (hSixCoeffDvd : π ^ 4 ∣ a₆ + r * a₄ + r ^ 2 * a₂ + r ^ 3 - t * a₃ - t ^ 2 - r * t * a₁) :
     π ∣ s ∧ π ^ 2 ∣ r ∧ π ^ 2 ∣ t := by
   have hπ₀ := hπ.ne_zero
   obtain ⟨α₁, rfl⟩ := h₁
@@ -31,8 +31,8 @@ private theorem change_parameter_orders_of_12234 (hπ : Prime π) {a₁ a₂ a�
   obtain ⟨β₁, e₁⟩ := h₁'
   obtain ⟨β₂, e₂⟩ := (dvd_pow_self π two_ne_zero).trans h₂'
   obtain ⟨β₃, e₃⟩ := (dvd_pow_self π two_ne_zero).trans h₃'
-  obtain ⟨hQuot4, e₄⟩ := (dvd_pow_self π three_ne_zero).trans hIterLin
-  obtain ⟨hCoeff6_2, e₆⟩ := hSix3
+  obtain ⟨hQuot4, e₄⟩ := (dvd_pow_self π three_ne_zero).trans hFourCoeffDvd
+  obtain ⟨hCoeff6_2, e₆⟩ := hSixCoeffDvd
   have hr : π ∣ r := hπ.dvd_of_dvd_pow (n := 3) ⟨4 * (π ^ 3 * hCoeff6_2 - π ^ 3 * hCoeff4_2 - r * π ^ 2 * hWitness28 -
       r ^ 2 * π * α₂ + t * π * α₃ + r * t * α₁) + π * (β₃ - π * α₃ - r * α₁) ^ 2 -
       r * (hQuot4 - π ^ 2 * hWitness28 + s * π * α₃ - 2 * r * π * α₂ + (t + r * s) * α₁) -
@@ -59,7 +59,7 @@ private theorem change_parameter_orders_of_12234 (hπ : Prime π) {a₁ a₂ a�
 private theorem cube_dvd_t_of_a6_order_five (hπ : Prime π) {a₁ a₂ a₃ a₄ a₆ r t : R}
     (h₁ : π ∣ a₁) (h₂ : π ^ 2 ∣ a₂) (h₃ : π ^ 3 ∣ a₃) (h₄ : π ^ 3 ∣ a₄) (h₆ : π ^ 5 ∣ a₆)
     (hr : π ^ 2 ∣ r) (ht : π ^ 2 ∣ t)
-    (hSix3 : π ^ 5 ∣ a₆ + r * a₄ + r ^ 2 * a₂ + r ^ 3 - t * a₃ - t ^ 2 - r * t * a₁) :
+    (hSixCoeffDvd : π ^ 5 ∣ a₆ + r * a₄ + r ^ 2 * a₂ + r ^ 3 - t * a₃ - t ^ 2 - r * t * a₁) :
     π ^ 3 ∣ t := by
   obtain ⟨α₁, rfl⟩ := h₁
   obtain ⟨α₂, rfl⟩ := h₂
@@ -68,7 +68,7 @@ private theorem cube_dvd_t_of_a6_order_five (hπ : Prime π) {a₁ a₂ a₃ a�
   obtain ⟨hCoeff4_2, rfl⟩ := h₆
   obtain ⟨ρ, rfl⟩ := hr
   obtain ⟨τ, rfl⟩ := ht
-  obtain ⟨β, e⟩ := hSix3
+  obtain ⟨β, e⟩ := hSixCoeffDvd
   have hτ : π ∣ τ := hπ.dvd_of_dvd_pow (n := 2) ⟨hCoeff4_2 + ρ * hWitness28 + π * ρ ^ 2 * α₂ + π * ρ ^ 3 -
       τ * α₃ - ρ * τ * α₁ - β,
     mul_left_cancel₀ (pow_ne_zero 4 hπ.ne_zero) (by linear_combination -e)⟩
@@ -76,9 +76,9 @@ private theorem cube_dvd_t_of_a6_order_five (hπ : Prime π) {a₁ a₂ a₃ a�
   exact ⟨τ, by ring⟩
 
 private theorem HasCoefficientOrders2.mono {p : ℕ} [Fact p.Prime] {W : WeierstrassCurve ℤ_[p]}
-    {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ hLiftBase3 : ℕ} (h : HasCoefficientOrders2 W i₁ i₂ i₃ i₄ i₆)
-    (h₁ : j₁ ≤ i₁) (h₂ : j₂ ≤ i₂) (h₃ : j₃ ≤ i₃) (h₄ : j₄ ≤ i₄) (h₆ : hLiftBase3 ≤ i₆) :
-    HasCoefficientOrders2 W j₁ j₂ j₃ j₄ hLiftBase3 :=
+    {i₁ i₂ i₃ i₄ i₆ j₁ j₂ j₃ j₄ jSix4 : ℕ} (h : HasCoefficientOrders2 W i₁ i₂ i₃ i₄ i₆)
+    (h₁ : j₁ ≤ i₁) (h₂ : j₂ ≤ i₂) (h₃ : j₃ ≤ i₃) (h₄ : j₄ ≤ i₄) (h₆ : jSix4 ≤ i₆) :
+    HasCoefficientOrders2 W j₁ j₂ j₃ j₄ jSix4 :=
   ⟨(pow_dvd_pow _ h₁).trans h.1, (pow_dvd_pow _ h₂).trans h.2.1,
     (pow_dvd_pow _ h₃).trans h.2.2.1, (pow_dvd_pow _ h₄).trans h.2.2.2.1,
     (pow_dvd_pow _ h₆).trans h.2.2.2.2⟩
@@ -101,11 +101,11 @@ theorem deep_tate_tests_preserved : LateAdditiveTestPreservation := by
     obtain ⟨α₁, ha₁⟩ := hW.1
     obtain ⟨α₂, ha₂⟩ := hW.2.1
     obtain ⟨α₃, ha₃⟩ := hW.2.2.1
-    obtain ⟨hWitness28, haFour⟩ := hW.2.2.2.1
+    obtain ⟨hWitness28, a4Quot⟩ := hW.2.2.2.1
     obtain ⟨β, hβ⟩ := hb
     simp only [variableChange_b₆, inv_one, Units.val_one, one_pow, one_mul, b₂, b₄]
     refine ⟨β + 2 * ρ * (2 * hWitness28 + α₁ * α₃) + p * ρ ^ 2 * (α₁ ^ 2 + 4 * α₂) + 4 * p * ρ ^ 3, ?_⟩
-    rw [hβ, ha₁, ha₂, ha₃, haFour]
+    rw [hβ, ha₁, ha₂, ha₃, a4Quot]
     ring
   · obtain ⟨⟨σ, rfl⟩, ⟨ρ, rfl⟩, ht⟩ := padic_change_orders_of_12234
       (hW.mono le_rfl le_rfl (by norm_num) le_rfl (by norm_num))
@@ -132,10 +132,10 @@ theorem deep_tate_tests_preserved : LateAdditiveTestPreservation := by
     obtain ⟨α₁, ha₁⟩ := hW.1
     obtain ⟨α₂, ha₂⟩ := hW.2.1
     obtain ⟨α₃, ha₃⟩ := hW.2.2.1
-    obtain ⟨hWitness28, haFour⟩ := hW.2.2.2.1
+    obtain ⟨hWitness28, a4Quot⟩ := hW.2.2.2.1
     obtain ⟨γ, hγ⟩ := ha
     refine ⟨γ + ρ * hWitness28 + ρ ^ 2 * α₂ + ρ ^ 3 - τ * α₃ - τ ^ 2 - ρ * τ * α₁, ?_⟩
-    rw [hγ, ha₁, ha₂, ha₃, haFour]
+    rw [hγ, ha₁, ha₂, ha₃, a4Quot]
     ring
 
 end ArithmeticResults.ConductorCount2

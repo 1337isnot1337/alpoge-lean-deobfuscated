@@ -14,7 +14,7 @@ open StatementData (expTower)
 
 def sevenfoldSignBound (k H : ℕ) : ℕ := (fun x : ℕ => 2 ^ x)^[7] (k.factorial + H + 490)
 
-namespace ExplicitConstantsForm2
+namespace ExponentialSums
 section
 variable {y h c c' a n d t k H D : ℕ}
 
@@ -46,9 +46,9 @@ theorem torsion_bound_below (hd : d + 1 ≤ y) : ImportedBelow 0 y 2 (torsionBou
 
 theorem height_param_below (hk : k ≤ y) (hH : H ≤ y) (hd : d + 1 ≤ y) : ImportedBelow 0 y 20 (rootHeightBound k H d) := by
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
-  have hK6 : ImportedBelow 0 y 0 k := below_of_le_base hk
+  have hBelowK : ImportedBelow 0 y 0 k := below_of_le_base hk
   have H0 : ImportedBelow 0 y 0 H := below_of_le_base hH
-  exact (hK6.mul (((((c 8).mul (hK6.pow 3)).mul (H0.add (c 1))).add ((torsion_bound_below hy hd).mul H0)).add (c 1))).mono
+  exact (hBelowK.mul (((((c 8).mul (hBelowK.pow 3)).mul (H0.add (c 1))).add ((torsion_bound_below hy hd).mul H0)).add (c 1))).mono
     (by decide)
 
 theorem det_bound_below {m : ℕ} (hd : ImportedBelow 0 y 0 d) (hn : ImportedBelow 0 y 0 n) (hm : ImportedBelow 0 y 2 m) (hD : ImportedBelow 1 y 50 D)
@@ -71,7 +71,7 @@ theorem exponent_bound_below (hn : n ≤ y) (hd : d + 1 ≤ y) (ha : ImportedBel
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
   have c1 := @tower_bound_of_le_two_pow_twenty 1 y hy
   have finiteness_branch_of_auxiliary_results := @tower_bound_of_le_two_pow_twenty 3 y hy
-  have slotLabels := @tower_bound_of_le_two_pow_twenty 4 y hy
+  have hTowerFour := @tower_bound_of_le_two_pow_twenty 4 y hy
   have n0 : ImportedBelow 0 y 0 n := below_of_le_base hn
   have d0 : ImportedBelow 0 y 0 d := below_of_le_base (by omega)
   have L := torsion_bound_below hy hd
@@ -86,10 +86,10 @@ theorem exponent_bound_below (hn : n ≤ y) (hd : d + 1 ≤ y) (ha : ImportedBel
   have δ := det_bound_below hy d0 n0 (((c 2).mul n0).mono (by decide)) par e
   have κ := (((((c 2).mul n0).up.mul ((c1 3).compare_rescaled_matrices (d0.mul e))).up.up.mul δ).add (finiteness_branch_of_auxiliary_results 1)).mono (show _ ≤ 110 by decide)
   have R := (((c 16).mul ((n0.add (c 1)).pow 2)).up.up.up.mul (κ.pow 4)).mono (show _ ≤ 120 by decide)
-  have E := ((slotLabels 3).compare_rescaled_matrices (d0.up.up.up.mul (((n0.up.up.up.mul R).mul ν.up.up.up).add (finiteness_branch_of_auxiliary_results 1)))).mono
+  have E := ((hTowerFour 3).compare_rescaled_matrices (d0.up.up.up.mul (((n0.up.up.up.mul R).mul ν.up.up.up).add (finiteness_branch_of_auxiliary_results 1)))).mono
     (show _ ≤ 135 by decide)
-  exact (((c 2).mul L).up.up.up.up.mul (((((slotLabels 4).mul E).mul
-    ((((finiteness_branch_of_auxiliary_results 2).mul R).add (finiteness_branch_of_auxiliary_results 1)).compare_rescaled_matrices n0.up.up).up).add (slotLabels 1)).add (slotLabels 2))).mono (by decide)
+  exact (((c 2).mul L).up.up.up.up.mul (((((hTowerFour 4).mul E).mul
+    ((((finiteness_branch_of_auxiliary_results 2).mul R).add (finiteness_branch_of_auxiliary_results 1)).compare_rescaled_matrices n0.up.up).up).add (hTowerFour 1)).add (hTowerFour 2))).mono (by decide)
 
 variable {S R : ℕ → ℕ → ℕ → ℕ} {K : ℕ → ℕ}
   (hS : ∀ y n d t, 20 ≤ y → n ≤ y → d ≤ y → ImportedBelow 0 y 0 t → ImportedBelow 4 y 380 (S n d t))
@@ -98,7 +98,7 @@ include hS hR hK
 
 theorem step_bound_zero_below (hn : n ≤ y) (hd : d ≤ y) (ht : ImportedBelow 1 y 40 t) : ImportedBelow 5 y 450 (exponentialSumThreshold S R K n 0 d t) := by
   have c1 := @tower_bound_of_le_two_pow_twenty 1 y hy
-  have widthFactor := @tower_bound_of_le_two_pow_twenty 5 y hy
+  have hTowerFive := @tower_bound_of_le_two_pow_twenty 5 y hy
   have n1 : ImportedBelow 1 y 0 n := below_of_le_base hn
   have d1 : ImportedBelow 1 y 0 d := below_of_le_base hd
   have K1 := hK d hd
@@ -111,9 +111,9 @@ theorem step_bound_zero_below (hn : n ≤ y) (hd : d ≤ y) (ht : ImportedBelow 
   have one := (c1 1).add (c1 0)
   have two := (c1 2).mul K1
   have first := (((c1 2).mul (p.mul one)).add ((p.mul (c1 0)).pow 2)).add (c1 1)
-  have second := (((widthFactor 2).mul ((K1.up.up.up.up.mul s).add (two.mul one).up.up.up.up)).add
-    ((two.mul (c1 0)).pow 2).up.up.up.up).add (widthFactor 1)
-  exact (((first.up.up.up.up.add second).add r.up).add (widthFactor 1)).mono (by decide)
+  have second := (((hTowerFive 2).mul ((K1.up.up.up.up.mul s).add (two.mul one).up.up.up.up)).add
+    ((two.mul (c1 0)).pow 2).up.up.up.up).add (hTowerFive 1)
+  exact (((first.up.up.up.up.add second).add r.up).add (hTowerFive 1)).mono (by decide)
 
 theorem step_sum_below (hn : n ≤ y) (hd : d ≤ y) (ha : ImportedBelow 0 y 20 a) (hD : ImportedBelow 0 y 20 D) :
     ImportedBelow 5 y 460 (recursiveLayerBound (exponentialSumThreshold S R K) n d a D) := by
@@ -172,19 +172,19 @@ theorem finite_of_le_explicit_positivity {S R : ℕ → ℕ → ℕ → ℕ}
   rw [sevenfoldSignBound, iterate_two_pow_eq_tower2, expTower, expTower, show k.factorial + H + 490 = k.factorial + H + 20 + 470 by omega]
   exact key
 
-end ExplicitConstantsForm2
+end ExponentialSums
 
 theorem sevenfold_bound_for_both_sign_tests : EventualNonnegativityCutoff sevenfoldSignBound ∧ FiniteNonnegativityTest sevenfoldSignBound := by
   obtain ⟨threshold, finite⟩ := positivity_bounds_of_inputs _ _ (step_bound_of_place_bound default_kappa39_valid
     default_rec_bound_valid height_gap_of_not_root_of_unity unit_sum_local_height_bound expPolySum_large_index_nonvanishing
     exponential_term_height_estimates exponent_height_threshold_ineq) cube_bound_valid
-  have le := ExplicitConstantsForm2.finite_of_le_explicit_positivity
+  have le := ExponentialSums.finite_of_le_explicit_positivity
     (S := importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)
     (R := exponentialZeroBoundConstant (kappa40_2 (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant)
-      integralPointScalingConstant)) heightGapDenominator) (fun _ _ _ _ => ExplicitConstantsForm2.default_kappa39_below)
-    fun _ _ _ hy hn hd => ExplicitConstantsForm2.default_rec_bound_below hy hn (Nat.zero_le _) hd
+      integralPointScalingConstant)) heightGapDenominator) (fun _ _ _ _ => ExponentialSums.default_kappa39_below)
+    fun _ _ _ hy hn hd => ExponentialSums.default_rec_bound_below hy hn (Nat.zero_le _) hd
   exact ⟨fun k H a u simple eventually m hm => threshold k H a u simple eventually m
-      (((ExplicitConstantsForm2.threshold_of_le_finite_of _ _ k H).trans (le k H)).trans hm),
+      (((ExponentialSums.threshold_of_le_finite_of _ _ k H).trans (le k H)).trans hm),
     fun k H a u simple initial => finite k H a u simple fun m hm => initial m (hm.trans (le k H))⟩
 
 end ArithmeticCore.Roth2.Subspace2

@@ -8,7 +8,7 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 
 public section
 
-namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+namespace ArithmeticCore.IntegralPointCounting2.MainBound
 
 theorem equal_norm_orthogonality_holds : equalSum_orthogonality := by
   intro d m x₁ x₂ x₃ x₄ h₁ h₂ h₃ h₄ h
@@ -18,4 +18,4 @@ theorem equal_norm_orthogonality_holds : equalSum_orthogonality := by
     dotProduct_comm x₂ x₁, dotProduct_comm x₃ x₁, dotProduct_comm x₃ x₂] at h₁ h₂ h₃ h₄ ⊢
   refine ⟨?_, ?_, ?_⟩ <;> linarith
 
-end ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
+end ArithmeticCore.IntegralPointCounting2.MainBound

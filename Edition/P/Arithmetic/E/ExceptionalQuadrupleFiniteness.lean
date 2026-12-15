@@ -39,15 +39,15 @@ theorem product_sum_sq_squared {K : Type} [Field K] (α A B C E : K) (hα : α ^
 theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u : Fin 4 → K) (hu : ∀ j, u j ≠ 0) (h : OctavicParametrization u) :
     ∃ (σ : Equiv.Perm (Fin 4)) (X Y lam : K), X ≠ 0 ∧ Y ≠ 0 ∧ lam ≠ 0 ∧ product_le_sections X Y ∧
       ∀ j, u (σ j) = lam * exceptionalTuple X Y j := by
-  obtain ⟨σ, α, A, B, C, E, hα, hEighthPower2, hRatioPowEight, hEightLeMax, hEBounds2, h1, h2⟩ := h
+  obtain ⟨σ, α, A, B, C, E, hα, hEighthPower, hRatioPowEight, hEightLeMax, hEBounds, h1, h2⟩ := h
   have hA : A ≠ 0 := by
-    rintro rfl; exact hu (σ 0) (by linear_combination -hEighthPower2)
+    rintro rfl; exact hu (σ 0) (by linear_combination -hEighthPower)
   have hB : B ≠ 0 := by
     rintro rfl; exact hu (σ 1) (by linear_combination -hRatioPowEight)
   have hC : C ≠ 0 := by
     rintro rfl; exact hu (σ 2) (by linear_combination hEightLeMax)
   have hE : E ≠ 0 := by
-    rintro rfl; exact hu (σ 3) (by linear_combination hEBounds2)
+    rintro rfl; exact hu (σ 3) (by linear_combination hEBounds)
   have h4 := sum_sq_fourth_power α A B C E hα h1
   have hg := product_sum_sq_squared α A B C E hα h1 h2
   refine ⟨σ, (A / B) ^ 2, (C / E) ^ 2, B ^ 8 / (2 * ((C / E) ^ 2) ^ 2),
@@ -60,7 +60,7 @@ theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u 
     fin_cases j
     · simp only [exceptionalTuple]
       simp
-      rw [← hEighthPower2]
+      rw [← hEighthPower]
       field_simp
     · simp only [exceptionalTuple]
       simp
@@ -73,7 +73,7 @@ theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u 
       linear_combination h4
     · simp only [exceptionalTuple]
       simp
-      rw [← neg_eq_iff_eq_neg.mpr hEBounds2]
+      rw [← neg_eq_iff_eq_neg.mpr hEBounds]
       field_simp
       linear_combination h4
 
@@ -125,17 +125,17 @@ theorem parameter_in_range_or_lw_zero {F K : Type} [Field F] [Field K] [CharZero
   obtain ⟨s0, h0⟩ := hF 0
   obtain ⟨s1, h1⟩ := hF 1
   obtain ⟨s2, h2⟩ := hF 2
-  obtain ⟨hSumEstimate3, h3⟩ := hF 3
+  obtain ⟨hFThreeLeft, h3⟩ := hF 3
   by_cases hL : Lw (2 * X / (X + 1) ^ 2) = 0
   · exact Or.inr hL
   left
   obtain ⟨r, hr⟩ : ∃ r : F, ι r = (2 * X / (X + 1) ^ 2) ^ 4 :=
-    ⟨4 * s0 * s1 / (s2 * hSumEstimate3), by
+    ⟨4 * s0 * s1 / (s2 * hFThreeLeft), by
       simp only [map_div₀, map_mul, map_ofNat, h0, h1, h2, h3]
       exact tuple_product_ratio_eq_fourth_power X Y lam hY hl hX1⟩
   obtain ⟨c, hc⟩ : ∃ c : F, ι c = 2 * (2 * X / (X + 1) ^ 2) ^ 3 - 5 * (2 * X / (X + 1) ^ 2) ^ 2 +
       4 * (2 * X / (X + 1) ^ 2) :=
-    ⟨(r + 4 - (s0 + s1) ^ 2 / (s2 * hSumEstimate3)) / 4, by
+    ⟨(r + 4 - (s0 + s1) ^ 2 / (s2 * hFThreeLeft)) / 4, by
       simp only [map_div₀, map_mul, map_add, map_sub, map_pow, map_ofNat, h0, h1, h2, h3, hr]
       exact tuple_sum_ratio_cubic_identity X Y lam hY hl hX1⟩
   refine ⟨-(5 * c ^ 2 - 4 * c * r - 16 * c - 45 * r) / (2 * c ^ 2 - 40 * c + 34 * r + 64), ?_⟩
@@ -148,11 +148,11 @@ theorem mem_range_or_pow_eight_eq_one {F K : Type} [Field F] [Field K] (ι : F �
   obtain ⟨b, hb⟩ := h4
   have h2 : Z ^ 2 = ι a * Z - 1 := by
     rw [ha]; field_simp; ring
-  have hFour2 : Z ^ 4 = (ι a ^ 3 - 2 * ι a) * Z - ι a ^ 2 + 1 := by
+  have hZFourthPow : Z ^ 4 = (ι a ^ 3 - 2 * ι a) * Z - ι a ^ 2 + 1 := by
     linear_combination (Z ^ 2 + ι a * Z + ι a ^ 2 - 1) * h2
   by_cases hc : ι a ^ 3 - 2 * ι a = 0
   · right
-    linear_combination (Z ^ 4 + (ι a ^ 3 - 2 * ι a) * Z + (1 - ι a ^ 2)) * hFour2 +
+    linear_combination (Z ^ 4 + (ι a ^ 3 - 2 * ι a) * Z + (1 - ι a ^ 2)) * hZFourthPow +
       ((ι a ^ 3 - 2 * ι a) * Z ^ 2 + 2 * (1 - ι a ^ 2) * Z + ι a) * hc
   · left
     have hc' : ι a * ι a * ι a - (ι a + ι a) ≠ 0 := by
@@ -161,7 +161,7 @@ theorem mem_range_or_pow_eight_eq_one {F K : Type} [Field F] [Field K] (ι : F �
     rw [map_div₀]
     simp only [map_sub, map_add, map_mul, map_one, hb]
     rw [div_eq_iff hc']
-    linear_combination hFour2
+    linear_combination hZFourthPow
 
 theorem parameters_descend_or_eighth_roots {F K : Type} [Field F] [Field K] [CharZero K] (ι : F →+* K) (X Y lam : K) (hX : X ≠ 0)
     (hY : Y ≠ 0) (hl : lam ≠ 0) (hG : product_le_sections X Y) (hF : ∀ j, lam * exceptionalTuple X Y j ∈ Set.range ι)
@@ -232,7 +232,7 @@ theorem finite_exceptional_parameter_pairs (K : Type) [Field K] [CharZero K] :
   have hR := finite_lw_roots K
   have hU := finite_eighth_roots_of_unity K
   have hU' : {x : K | x ^ 8 = 1 ∧ x ≠ -1}.Finite := hU.subset (fun x hx => hx.1)
-  have hRBound : ∀ w : K, w ∈ {w : K | Lw w = 0} → w ≠ 0 := by
+  have hRootsNeZero : ∀ w : K, w ∈ {w : K | Lw w = 0} → w ≠ 0 := by
     intro w hw h0
     rw [Set.mem_ofPred_eq, h0] at hw
     norm_num [Lw] at hw
@@ -243,7 +243,7 @@ theorem finite_exceptional_parameter_pairs (K : Type) [Field K] [CharZero K] :
   have hA : ((⋃ w ∈ {w : K | Lw w = 0}, {x : K | w * x ^ 2 + (2 * w - 2) * x + w = 0}) ∪
       {x : K | x ^ 8 = 1} ∪ ⋃ y ∈ {x : K | x ^ 8 = 1 ∧ x ≠ -1},
         {x : K | (y + 1) ^ 2 * x ^ 2 + (2 * (y + 1) ^ 2 - 2 * y) * x + (y + 1) ^ 2 = 0}).Finite :=
-    ((hR.biUnion fun w hw => finite_quadratic_roots _ _ _ (hRBound w hw)).union hU).union
+    ((hR.biUnion fun w hw => finite_quadratic_roots _ _ _ (hRootsNeZero w hw)).union hU).union
       (hU'.biUnion fun y hy => finite_quadratic_roots _ _ _ (hsq y hy))
   have hB : ((⋃ w ∈ {w : K | Lw w = 0}, {y : K | 1 * y ^ 2 + (2 - w) * y + 1 = 0}) ∪
       {y : K | y ^ 8 = 1} ∪ ⋃ x ∈ {x : K | x ^ 8 = 1 ∧ x ≠ -1},
@@ -329,7 +329,7 @@ theorem reparametrize_with_first_index {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
     ring
   have hk : (-(x + 1) ^ 4 / (2 * x ^ 2)) ≠ 0 :=
     div_ne_zero (neg_ne_zero.2 (pow_ne_zero _ hx1)) (mul_ne_zero h2 (pow_ne_zero _ hx))
-  have hAuxBound2 := compose_tuple_parametrizations s σ _ c _ x y y x hs (tuple_swap_coordinate_pairs x y h2 hx hx1 hG)
+  have hExcApplied := compose_tuple_parametrizations s σ _ c _ x y y x hs (tuple_swap_coordinate_pairs x y h2 hx hx1 hG)
   obtain ⟨k, rfl⟩ : ∃ k, σ k = i := ⟨σ.symm i, by simp⟩
   fin_cases k
   · exact ⟨σ, c, x, y, rfl, hc, hx, hy, hG, hs⟩
@@ -337,11 +337,11 @@ theorem reparametrize_with_first_index {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
       inv_ne_zero hx, hy, curve_inv_left x y hx hG,
       compose_tuple_parametrizations s σ _ c _ x y x⁻¹ y hs (tuple_swap_first_pair x y hx)⟩
   · exact ⟨_, _, y, x, by simp [Equiv.swap_apply_of_ne_of_ne], mul_ne_zero hc hk, hy, hx,
-      curve_swap x y hG, hAuxBound2⟩
+      curve_swap x y hG, hExcApplied⟩
   · exact ⟨_, _, y⁻¹, x, by simp [Equiv.swap_apply_of_ne_of_ne],
       mul_ne_zero (mul_ne_zero hc hk) (pow_ne_zero _ hy), inv_ne_zero hy, hx,
       curve_inv_left y x hy (curve_swap x y hG),
-      compose_tuple_parametrizations s _ _ _ _ y x y⁻¹ x hAuxBound2 (tuple_swap_first_pair y x hy)⟩
+      compose_tuple_parametrizations s _ _ _ _ y x y⁻¹ x hExcApplied (tuple_swap_first_pair y x hy)⟩
 
 theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] (ι : F →+* K) (s : Fin 4 → F)
     (σ : Equiv.Perm (Fin 4)) (x y : F) (lam : K) (hx : x ≠ 0) (hy : y ≠ 0) (hl : lam ≠ 0)
@@ -359,7 +359,7 @@ theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] 
     apply hι
     simp only [map_mul, map_pow, map_add, map_one, map_ofNat]
     exact hG
-  have hMapEq12 : ∀ j, ι (exceptionalTuple x y j) = exceptionalTuple (ι x) (ι y) j := by
+  have hIotaExcTuple : ∀ j, ι (exceptionalTuple x y j) = exceptionalTuple (ι x) (ι y) j := by
     intro j
     have hIotaTwo : ι 2 = 2 := map_ofNat ι 2
     fin_cases j <;> simp [exceptionalTuple, hIotaTwo]
@@ -371,18 +371,18 @@ theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] 
     ring
   have h3 : exceptionalTuple x y 3 ≠ 0 := by
     simp [exceptionalTuple, hx1]
-  have hLamBound : lam = ι (s (σ 3) / exceptionalTuple x y 3) := by
-    rw [map_div₀, hs 3, hMapEq12, mul_div_assoc, div_self, mul_one]
-    rw [← hMapEq12]
+  have hLamEq : lam = ι (s (σ 3) / exceptionalTuple x y 3) := by
+    rw [map_div₀, hs 3, hIotaExcTuple, mul_div_assoc, div_self, mul_one]
+    rw [← hIotaExcTuple]
     exact (map_ne_zero ι).2 h3
   have hsF : ∀ j, s (σ j) = s (σ 3) / exceptionalTuple x y 3 * exceptionalTuple x y j := by
     intro j
     apply hι
-    rw [map_mul, ← hLamBound, hMapEq12, hs j]
+    rw [map_mul, ← hLamEq, hIotaExcTuple, hs j]
   have hc : s (σ 3) / exceptionalTuple x y 3 ≠ 0 := by
     intro h
     apply hl
-    rw [hLamBound, h, map_zero]
+    rw [hLamEq, h, map_zero]
   exact reparametrize_with_first_index h2 s σ _ x y hx hy hc hG' hsF i
 
 theorem avoids_order_eight_of_scaled_perm {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
@@ -411,8 +411,8 @@ theorem neg_cubic_eq_square {F : Type} [Field F] [CharZero F] (x y : F) (hy : y 
     (hG : product_le_sections x y) :
     -x * (2 * x ^ 2 + 3 * x + 2) = ((x + 1) ^ 2 * (y ^ 2 - 1) / (2 * y)) ^ 2 := by
   unfold product_le_sections at hG
-  have hTwo2 : (2 * y) ≠ 0 := mul_ne_zero two_ne_zero hy
-  rw [div_pow, eq_div_iff (pow_ne_zero 2 hTwo2)]
+  have hTwoYNe : (2 * y) ≠ 0 := mul_ne_zero two_ne_zero hy
+  rw [div_pow, eq_div_iff (pow_ne_zero 2 hTwoYNe)]
   linear_combination (-((x + 1) ^ 2 * (y - 1) ^ 2 + 2 * x * y)) * hG
 
 theorem valuation_eq_exp_of_ne_zero {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
@@ -438,98 +438,98 @@ theorem curve_valuation_parity_and_order {F : Type} [Field F] [NumberField F] (v
     have h0 : -x * (2 * x ^ 2 + 3 * x + 2) ≠ 0 := mul_ne_zero (neg_ne_zero.2 hx) hg
     rw [hsq, h] at h0
     exact h0 (by ring)
-  obtain ⟨hRatio5, hkx⟩ := valuation_eq_exp_of_ne_zero v hx
-  obtain ⟨dot_killing_invariant, hkLeG2⟩ := valuation_eq_exp_of_ne_zero v hg
-  obtain ⟨hsCompat, hEqOn⟩ := valuation_eq_exp_of_ne_zero v hs0
-  have hsum : hRatio5 + dot_killing_invariant = 2 * hsCompat := by
+  obtain ⟨expX, hkx⟩ := valuation_eq_exp_of_ne_zero v hx
+  obtain ⟨expG, hgValExp⟩ := valuation_eq_exp_of_ne_zero v hg
+  obtain ⟨expS, hsValExp⟩ := valuation_eq_exp_of_ne_zero v hs0
+  have hsum : expX + expG = 2 * expS := by
     have h := congrArg (v.valuation F) hsq
-    rw [map_pow, Valuation.map_mul, Valuation.map_neg, hkx, hkLeG2, hEqOn, ← WithZero.exp_add,
+    rw [map_pow, Valuation.map_mul, Valuation.map_neg, hkx, hgValExp, hsValExp, ← WithZero.exp_add,
       ← WithZero.exp_nsmul, WithZero.exp_inj] at h
     simpa [nsmul_eq_mul] using h
-  have hLogBound33 : v.valuation F (3 * x) ≤ WithZero.exp hRatio5 := by
+  have hThreeXValLe : v.valuation F (3 * x) ≤ WithZero.exp expX := by
     rw [Valuation.map_mul, hkx]
     exact mul_le_of_le_one_left' hV3
-  have hx2 : v.valuation F (2 * x ^ 2) = WithZero.exp (2 * hRatio5) := by
+  have hx2 : v.valuation F (2 * x ^ 2) = WithZero.exp (2 * expX) := by
     rw [Valuation.map_mul, map_pow, h2, one_mul, hkx, ← WithZero.exp_nsmul, nsmul_eq_mul]
     norm_num
-  have hA : hRatio5 < 0 → dot_killing_invariant = 0 := by
+  have hA : expX < 0 → expG = 0 := by
     intro hk
     have hlt : v.valuation F (2 * x ^ 2 + 3 * x) < v.valuation F 2 := by
       rw [h2]
       refine Valuation.map_add_lt _ ?_ ?_
       · rw [hx2, e0, WithZero.exp_lt_exp]; omega
-      · exact lt_of_le_of_lt hLogBound33 (by rw [e0, WithZero.exp_lt_exp]; exact hk)
-    have hgSpec2 := Valuation.map_add_eq_of_lt_right _ hlt
-    rw [h2, hkLeG2, e0, WithZero.exp_inj] at hgSpec2
-    exact hgSpec2
-  have hB : 0 < hRatio5 → dot_killing_invariant = 2 * hRatio5 := by
+      · exact lt_of_le_of_lt hThreeXValLe (by rw [e0, WithZero.exp_lt_exp]; exact hk)
+    have hValAddEq := Valuation.map_add_eq_of_lt_right _ hlt
+    rw [h2, hgValExp, e0, WithZero.exp_inj] at hValAddEq
+    exact hValAddEq
+  have hB : 0 < expX → expG = 2 * expX := by
     intro hk
     have hlt : v.valuation F (3 * x + 2) < v.valuation F (2 * x ^ 2) := by
       rw [hx2]
       refine Valuation.map_add_lt _ ?_ ?_
-      · exact lt_of_le_of_lt hLogBound33 (by rw [WithZero.exp_lt_exp]; omega)
+      · exact lt_of_le_of_lt hThreeXValLe (by rw [WithZero.exp_lt_exp]; omega)
       · rw [h2, e0, WithZero.exp_lt_exp]; omega
-    have hgSpec2 := Valuation.map_add_eq_of_lt_left _ hlt
-    rw [← add_assoc, hkLeG2, hx2, WithZero.exp_inj] at hgSpec2
-    exact hgSpec2
+    have hValAddEq := Valuation.map_add_eq_of_lt_left _ hlt
+    rw [← add_assoc, hgValExp, hx2, WithZero.exp_inj] at hValAddEq
+    exact hValAddEq
   refine ⟨fun hlt => ?_, fun hlt => ?_, fun hlt => ?_⟩
-  · have hk : hRatio5 < 0 := by rw [hkx, e0, WithZero.exp_lt_exp] at hlt; exact hlt
+  · have hk : expX < 0 := by rw [hkx, e0, WithZero.exp_lt_exp] at hlt; exact hlt
     have hg0 := hA hk
-    refine ⟨(-hsCompat).toNat, by omega, ?_, ?_⟩
+    refine ⟨(-expS).toNat, by omega, ?_, ?_⟩
     · rw [hkx, WithZero.exp_inj]; omega
     have hx1 : v.valuation F     (x + 1) = 1 := by
       rw [Valuation.map_add_eq_of_lt_right _ (by rw [map_one]; exact hlt), map_one]
-    have hGAux5 := congrArg (v.valuation F) (show (x + 1) ^ 2 * (y + 1) ^ 2 = 2 * x * y from hG)
+    have hValCurveEq := congrArg (v.valuation F) (show (x + 1) ^ 2 * (y + 1) ^ 2 = 2 * x * y from hG)
     rw [Valuation.map_mul, map_pow, map_pow, hx1, one_pow, one_mul, Valuation.map_mul,
-      Valuation.map_mul, h2,     one_mul] at hGAux5
-    obtain ⟨equivC, hCancels7⟩ := valuation_eq_exp_of_ne_zero v hy
+      Valuation.map_mul, h2,     one_mul] at hValCurveEq
+    obtain ⟨expY, hyValExp⟩ := valuation_eq_exp_of_ne_zero v hy
     have hy1 : v.valuation F     y = 1 := by
-      rcases lt_trichotomy equivC 0 with h | h | h
+      rcases lt_trichotomy expY 0 with h | h | h
       · have hy' : v.valuation   F y < v.valuation F 1 := by
-          rw [hCancels7, map_one,  e0, WithZero.exp_lt_exp]; exact h
-        rw [Valuation.map_add_eq_of_lt_right _ hy', map_one, one_pow, hkx, hCancels7,
-          ← WithZero.exp_add,    e0, WithZero.exp_inj] at hGAux5
+          rw [hyValExp, map_one,  e0, WithZero.exp_lt_exp]; exact h
+        rw [Valuation.map_add_eq_of_lt_right _ hy', map_one, one_pow, hkx, hyValExp,
+          ← WithZero.exp_add,    e0, WithZero.exp_inj] at hValCurveEq
         omega
-      · rw [hCancels7, h]; rfl
+      · rw [hyValExp, h]; rfl
       · have hy' : v.valuation   F 1 < v.valuation F y := by
-          rw [hCancels7, map_one,  e0, WithZero.exp_lt_exp]; exact h
-        rw [Valuation.map_add_eq_of_lt_left _ hy', hkx, hCancels7, ← WithZero.exp_add,
-          ← WithZero.exp_nsmul,  WithZero.exp_inj, nsmul_eq_mul] at hGAux5
-        push_cast at hGAux5
+          rw [hyValExp, map_one,  e0, WithZero.exp_lt_exp]; exact h
+        rw [Valuation.map_add_eq_of_lt_left _ hy', hkx, hyValExp, ← WithZero.exp_add,
+          ← WithZero.exp_nsmul,  WithZero.exp_inj, nsmul_eq_mul] at hValCurveEq
+        push_cast at hValCurveEq
         omega
-    have hNz2 : v.valuation F (exceptionalTuple x y 0) = WithZero.exp (4 * hRatio5) := by
+    have hExcZeroVal : v.valuation F (exceptionalTuple x y 0) = WithZero.exp (4 * expX) := by
       simp only [exceptionalTuple, Matrix.cons_val_zero]
       rw [Valuation.map_mul,     Valuation.map_mul, map_pow, map_pow, h2, hy1, hkx, one_pow,
         one_mul, mul_one, ←      WithZero.exp_nsmul, nsmul_eq_mul]
       norm_num
     have hv1 : v.valuation F     (exceptionalTuple x y 1) = 1 := by
       simp [exceptionalTuple, h2, hy1]
-    have hVSpec3 : v.valuation F (exceptionalTuple x y 2) = 1 := by
+    have hExcTwoVal : v.valuation F (exceptionalTuple x y 2) = 1 := by
       simp [exceptionalTuple, hy1, hx1]
-    have hVal : v.valuation F (exceptionalTuple x y 3) = 1 := by
+    have hExcThreeVal : v.valuation F (exceptionalTuple x y 3) = 1 := by
       simp [exceptionalTuple, hx1]
     have hsup : (Finset.univ.sup fun j => v.valuation F (exceptionalTuple x y j)) = 1 := by
       refine le_antisymm (Finset.sup_le fun j _ => ?_) (hv1.symm.le.trans
         (Finset.le_sup (f :=     fun j => v.valuation F (exceptionalTuple x y j)) (Finset.mem_univ 1)))
       fin_cases j
-      · simp only [Fin.zero_eta, hNz2, e0, WithZero.exp_le_exp]; omega
+      · simp only [Fin.zero_eta, hExcZeroVal, e0, WithZero.exp_le_exp]; omega
       · exact (show v.valuation  F (exceptionalTuple x y 1) ≤ 1 from hv1.le)
-      · exact (show v.valuation  F (exceptionalTuple x y 2) ≤ 1 from hVSpec3.le)
-      · exact (show v.valuation  F (exceptionalTuple x y 3) ≤ 1 from hVal.le)
-    rw [hsup, mul_one, hNz2,  WithZero.exp_inj]
+      · exact (show v.valuation  F (exceptionalTuple x y 2) ≤ 1 from hExcTwoVal.le)
+      · exact (show v.valuation  F (exceptionalTuple x y 3) ≤ 1 from hExcThreeVal.le)
+    rw [hsup, mul_one, hExcZeroVal,  WithZero.exp_inj]
     omega
-  · have hk : 0 < hRatio5 := by rw [hkx, e0, WithZero.exp_lt_exp] at hlt; exact hlt
+  · have hk : 0 < expX := by rw [hkx, e0, WithZero.exp_lt_exp] at hlt; exact hlt
     have hg0 := hB hk
-    refine ⟨(hRatio5 / 2).toNat, by omega, ?_⟩
+    refine ⟨(expX / 2).toNat, by omega, ?_⟩
     rw [hkx, WithZero.exp_inj];  omega
-  · have hk : dot_killing_invariant < 0 := by rw [hkLeG2, e0, WithZero.exp_lt_exp] at hlt; exact hlt
-    have hx0 : hRatio5 = 0 := by
-      rcases lt_trichotomy hRatio5 0 with h | h | h
+  · have hk : expG < 0 := by rw [hgValExp, e0, WithZero.exp_lt_exp] at hlt; exact hlt
+    have hx0 : expX = 0 := by
+      rcases lt_trichotomy expX 0 with h | h | h
       · have := hA h; omega
       · exact h
       · have := hB h; omega
-    refine ⟨(-hsCompat).toNat, by omega, ?_⟩
-    rw [hkLeG2, WithZero.exp_inj]; omega
+    refine ⟨(-expS).toNat, by omega, ?_⟩
+    rw [hgValExp, WithZero.exp_inj]; omega
 
 theorem log_norm_le_pos_log_inv {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
     (x : F) (k : ℕ) (hx : x ≠ 0) (h : v.valuation F x ≤ WithZero.exp (-(k : ℤ))) :
@@ -544,18 +544,18 @@ theorem log_norm_le_pos_log_inv {F : Type} [Field F] [NumberField F] (v : Height
     exact (inv_le_inv₀ (zero_lt_iff.mpr hNonzero) (zero_lt_iff.mpr h0)).mpr h
   have hN : (1 : NNReal) < (Ideal.absNorm v.asIdeal : NNReal) :=
     NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v
-  have hAuxBound6 : FinitePlace.mk v x⁻¹ =
+  have hPlaceInvEq : FinitePlace.mk v x⁻¹ =
       (WithZeroMulInt.toNNReal hN.ne_zero (v.valuation F x⁻¹) : ℝ) := by
     rw [FinitePlace.mk_apply, FinitePlace.norm_embedding']
   have hmono := (WithZeroMulInt.toNNReal_strictMono hN).monotone hWitness
-  have hExp : WithZeroMulInt.toNNReal hN.ne_zero (WithZero.exp (k : ℤ)) =
+  have hToNNRealExp : WithZeroMulInt.toNNReal hN.ne_zero (WithZero.exp (k : ℤ)) =
       (Ideal.absNorm v.asIdeal : NNReal) ^ k := by
     rw [WithZeroMulInt.toNNReal_neg_apply hN.ne_zero (x := WithZero.exp (k : ℤ))
       (by exact WithZero.coe_ne_zero)]
     exact zpow_natCast _ k
-  rw [hExp] at hmono
+  rw [hToNNRealExp] at hmono
   have hle : ((Ideal.absNorm v.asIdeal : ℝ)) ^ k ≤ FinitePlace.mk v x⁻¹ := by
-    rw [hAuxBound6]; exact_mod_cast hmono
+    rw [hPlaceInvEq]; exact_mod_cast hmono
   have hpos : (0 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) := by
     have : (1 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) := by exact_mod_cast hN
     linarith
@@ -581,7 +581,7 @@ theorem mul_count_le_log_height {F : Type} [Field F] [NumberField F] (x : F) (k 
     · have := log_norm_le_pos_log_inv w.maximalIdeal x k hx (hP _ hp)
       rwa [FinitePlace.mk_maximalIdeal] at this
     · simp [Real.posLog_nonneg]
-  have hStrictPos2 : ∀ w, f w ≠ 0 → 0 < f w := by
+  have hfPos : ∀ w, f w ≠ 0 → 0 < f w := by
     intro w hw
     simp only [hfDef] at hw ⊢
     split_ifs at hw ⊢ with hp
@@ -596,24 +596,24 @@ theorem mul_count_le_log_height {F : Type} [Field F] [NumberField F] (x : F) (k 
     apply hw
     simp only [hgDef2]
     rw [h1, Real.posLog_one]
-  have hFrameEstimate : (Function.support fun w => (k : ℝ) * f w).Finite := by
+  have hSupportFinite : (Function.support fun w => (k : ℝ) * f w).Finite := by
     refine hgs.subset ?_
     intro w hw
     simp only [Function.mem_support] at hw ⊢
-    have h1 : 0 < f w := hStrictPos2 w (right_ne_zero_of_mul hw)
+    have h1 : 0 < f w := hfPos w (right_ne_zero_of_mul hw)
     have h2 := hfg w
     have hk' : (0 : ℝ) < k := by exact_mod_cast hk
     have h3 : 0 < (k : ℝ) * f w := mul_pos hk' h1
     intro h0
     linarith
-  have hCount : primeLogNormSum P = ∑ᶠ w, f w := by
+  have hHeightEq : primeLogNormSum P = ∑ᶠ w, f w := by
     unfold primeLogNormSum
     simp_rw [finsum_eq_if]
     exact (finsum_comp_equiv (FinitePlace.equivHeightOneSpectrum (K := F))).symm
-  have hSup4 : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v x⁻¹) :=
+  have hInfSumNonneg : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v x⁻¹) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
-  calc (k : ℝ) * primeLogNormSum P = ∑ᶠ w, (k : ℝ) * f w := by rw [hCount, mul_finsum]
-    _ ≤ ∑ᶠ w, g w := finsum_le_finsum hFrameEstimate hgs hfg
+  calc (k : ℝ) * primeLogNormSum P = ∑ᶠ w, (k : ℝ) * f w := by rw [hHeightEq, mul_finsum]
+    _ ≤ ∑ᶠ w, g w := finsum_le_finsum hSupportFinite hgs hfg
     _ ≤ logHeight₁ x⁻¹ := by
         rw [NumberField.logHeight₁_eq]
         linarith
@@ -679,10 +679,10 @@ theorem cubic_count_le_seven_fourths_height (F : Type) [Field F] [NumberField F]
     ∃ C : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → product_le_sections x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 → AvoidsOrderEight S (exceptionalTuple x y) →
       primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
           v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + C := by
-  obtain ⟨C1, hOneLe2⟩ := quadratic_log_height_bound F
+  obtain ⟨C1, hC1Bound⟩ := quadratic_log_height_bound F
   obtain ⟨A, hA⟩ : ∃ A : HeightOneSpectrum (𝓞 F) → Prop,
       ∀ v, A v ↔ (v ∈ S ∨ v.valuation F 2 ≠ 1) := ⟨_, fun v => Iff.rfl⟩
-  have hAAux5 : {v | A v}.Finite :=
+  have hAFinite : {v | A v}.Finite :=
     (hS.union (finite_nonunit_valuations2 (2 : F) two_ne_zero)).subset fun v hWitness => (hA v).1 hWitness
   refine ⟨primeLogNormSum A + C1 / 2, ?_⟩
   intro x y hx hy hG hg hMulLe33
@@ -692,68 +692,68 @@ theorem cubic_count_le_seven_fourths_height (F : Type) [Field F] [NumberField F]
       ∀ v, Z v ↔ (¬ A v ∧ v.valuation F x < 1) := ⟨_, fun v => Iff.rfl⟩
   obtain ⟨Pl, hPl⟩ : ∃ Pl : HeightOneSpectrum (𝓞 F) → Prop,
       ∀ v, Pl v ↔ (¬ A v ∧ 1 < v.valuation F x) := ⟨_, fun v => Iff.rfl⟩
-  obtain ⟨IsBoundedData, hGZero2⟩ : ∃ IsBoundedData : HeightOneSpectrum (𝓞 F) → Prop,
-      ∀ v, IsBoundedData v ↔ (¬ A v ∧ v.valuation F (2 * x ^ 2 + 3 * x + 2) < 1) := ⟨_, fun v => Iff.rfl⟩
-  have hFamilyAux : ∀ v, Z v → v.valuation F x ≤ WithZero.exp (-((4 : ℕ) : ℤ)) := by
+  obtain ⟨zeroSet, hBoundedSet⟩ : ∃ zeroSet : HeightOneSpectrum (𝓞 F) → Prop,
+      ∀ v, zeroSet v ↔ (¬ A v ∧ v.valuation F (2 * x ^ 2 + 3 * x + 2) < 1) := ⟨_, fun v => Iff.rfl⟩
+  have hZVal : ∀ v, Z v → v.valuation F x ≤ WithZero.exp (-((4 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hDataZ v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
-    obtain ⟨m, hm, hxm, hPEq11⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).1 hlt
+    obtain ⟨hPlaceLe3, hlt⟩ := (hDataZ v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
+    obtain ⟨m, hm, hxm, hValLe⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).1 hlt
     have hm1 : m ≠ 1 := by
       rintro rfl
-      simp only [Nat.cast_one, mul_one] at hPEq11
-      exact hMulLe33 v hMem hPEq11
+      simp only [Nat.cast_one, mul_one] at hValLe
+      exact hMulLe33 v hOff6 hValLe
     rw [hxm, WithZero.exp_le_exp]
     omega
   have hPb : ∀ v, Pl v → v.valuation F x⁻¹ ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hPl v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
+    obtain ⟨hPlaceLe3, hlt⟩ := (hPl v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
     obtain ⟨m, hm, hxm⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).2.1 hlt
     rw [map_inv₀, hxm, ← WithZero.exp_neg, WithZero.exp_le_exp]
     omega
-  have hCoeffBound2 : ∀ v, IsBoundedData v → v.valuation F (2 * x ^ 2 + 3 * x + 2) ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
+  have hBoundedVal : ∀ v, zeroSet v → v.valuation F (2 * x ^ 2 + 3 * x + 2) ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by
     intro v hWitness
-    obtain ⟨hvAux7, hlt⟩ := (hGZero2 v).1 hWitness
-    obtain ⟨hMem, h2⟩ := hoff v hvAux7
+    obtain ⟨hPlaceLe3, hlt⟩ := (hBoundedSet v).1 hWitness
+    obtain ⟨hOff6, h2⟩ := hoff v hPlaceLe3
     obtain ⟨m, hm, hgm⟩ := (curve_valuation_parity_and_order v x y hx hy hG h2 hg).2.2 hlt
     rw [hgm, WithZero.exp_le_exp]
     omega
-  have hCardAux8 := mul_count_le_log_height x 4 Z hx hFamilyAux
-  have hGenCond := mul_count_le_log_height x⁻¹ 2 Pl (inv_ne_zero hx) hPb
-  have hMonoEq := mul_count_le_log_height _ 2 IsBoundedData hg hCoeffBound2
-  rw [logHeight₁_inv] at hGenCond
-  have hI := hOneLe2 x
+  have hZCount := mul_count_le_log_height x 4 Z hx hZVal
+  have hPlCount := mul_count_le_log_height x⁻¹ 2 Pl (inv_ne_zero hx) hPb
+  have hBoundedCount := mul_count_le_log_height _ 2 zeroSet hg hBoundedVal
+  rw [logHeight₁_inv] at hPlCount
+  have hI := hC1Bound x
   have hxf := finite_nonunit_valuations2 x hx
-  have hPower : {v | Z v}.Finite := hxf.subset fun v hWitness => ne_of_lt ((hDataZ v).1 hWitness).2
+  have hZFinite : {v | Z v}.Finite := hxf.subset fun v hWitness => ne_of_lt ((hDataZ v).1 hWitness).2
   have hPf : {v | Pl v}.Finite := hxf.subset fun v hWitness => ne_of_gt ((hPl v).1 hWitness).2
-  have hGf : {v | IsBoundedData v}.Finite :=
-    (finite_nonunit_valuations2 _ hg).subset fun v hWitness => ne_of_lt ((hGZero2 v).1 hWitness).2
-  have hFinPlG : {v | Pl v ∨ IsBoundedData v}.Finite := (hPf.union hGf).subset fun v hWitness => hWitness
-  have hFinZPlG : {v | Z v ∨ (Pl v ∨ IsBoundedData v)}.Finite := (hPower.union hFinPlG).subset fun v hWitness => hWitness
-  have hFinAll : {v | A v ∨ (Z v ∨ (Pl v ∨ IsBoundedData v))}.Finite := (hAAux5.union hFinZPlG).subset fun v hWitness => hWitness
+  have hGf : {v | zeroSet v}.Finite :=
+    (finite_nonunit_valuations2 _ hg).subset fun v hWitness => ne_of_lt ((hBoundedSet v).1 hWitness).2
+  have hPlFinite : {v | Pl v ∨ zeroSet v}.Finite := (hPf.union hGf).subset fun v hWitness => hWitness
+  have hZPlFinite : {v | Z v ∨ (Pl v ∨ zeroSet v)}.Finite := (hZFinite.union hPlFinite).subset fun v hWitness => hWitness
+  have hAllFinite : {v | A v ∨ (Z v ∨ (Pl v ∨ zeroSet v))}.Finite := (hAFinite.union hZPlFinite).subset fun v hWitness => hWitness
   have hcov : ∀ v, (1 < v.valuation F x ∨ v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) →
-      A v ∨ (Z v ∨ (Pl v ∨ IsBoundedData v)) := by
+      A v ∨ (Z v ∨ (Pl v ∨ zeroSet v)) := by
     intro v hWitness
-    by_cases hvAux7 : A v
-    · exact Or.inl hvAux7
+    by_cases hPlaceLe3 : A v
+    · exact Or.inl hPlaceLe3
     right
     rcases hWitness with h | h
-    · exact Or.inr (Or.inl ((hPl v).2 ⟨hvAux7, h⟩))
+    · exact Or.inr (Or.inl ((hPl v).2 ⟨hPlaceLe3, h⟩))
     · rw [Valuation.map_mul] at h
       by_cases hx1 : v.valuation F x < 1
-      · exact Or.inl ((hDataZ v).2 ⟨hvAux7, hx1⟩)
-      · refine Or.inr (Or.inr ((hGZero2 v).2 ⟨hvAux7, ?_⟩))
+      · exact Or.inl ((hDataZ v).2 ⟨hPlaceLe3, hx1⟩)
+      · refine Or.inr (Or.inr ((hBoundedSet v).2 ⟨hPlaceLe3, ?_⟩))
         by_contra hg1
         push Not at hx1 hg1
         have : (1 : WithZero (Multiplicative ℤ)) ≤ _ :=
           (one_mul (1 : WithZero (Multiplicative ℤ))).symm.le.trans (mul_le_mul' hx1 hg1)
         exact absurd h (not_lt.2 this)
-  have h1 := count_mono_of_finite2 _ _ hFinAll hcov
-  have h2 := count_union_le2 A _ hAAux5 hFinZPlG
-  have h3 := count_union_le2 Z _ hPower hFinPlG
-  have h4 := count_union_le2 Pl IsBoundedData hPf hGf
-  push_cast at hCardAux8 hGenCond hMonoEq
+  have h1 := count_mono_of_finite2 _ _ hAllFinite hcov
+  have h2 := count_union_le2 A _ hAFinite hZPlFinite
+  have h3 := count_union_le2 Z _ hZFinite hPlFinite
+  have h4 := count_union_le2 Pl zeroSet hPf hGf
+  push_cast at hZCount hPlCount hBoundedCount
   linarith
 
 def curveCubic : Polynomial ℤ :=
@@ -817,15 +817,15 @@ theorem finite_curve_fiber {K : Type} [Field K] [CharZero K] (x : K) :
     {y : K | product_le_sections x y}.Finite := by
   let q : Polynomial K := Polynomial.C ((x + 1) ^ 2) * Polynomial.X ^ 2 +
     Polynomial.C (2 * (x + 1) ^ 2 - 2 * x) * Polynomial.X + Polynomial.C ((x + 1) ^ 2)
-  have hRealization : ∀ y, q.eval y = (x + 1) ^ 2 * (y + 1) ^ 2 - 2 * x * y := by
+  have hQEval13 : ∀ y, q.eval y = (x + 1) ^ 2 * (y + 1) ^ 2 - 2 * x * y := by
     intro y
     simp only [q, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
       Polynomial.eval_X]
     ring
   have hq : q ≠ 0 := by
     intro h0
-    have e0 := hRealization 0
-    have e1 := hRealization 1
+    have e0 := hQEval13 0
+    have e1 := hQEval13 1
     rw [h0, Polynomial.eval_zero] at e0 e1
     have hx2 : (x + 1) ^ 2 = 0 := by linear_combination -e0
     have hx1 : x + 1 = 0 := by simpa using hx2
@@ -836,27 +836,27 @@ theorem finite_curve_fiber {K : Type} [Field K] [CharZero K] (x : K) :
   intro y hy
   simp only [Set.mem_ofPred_eq, product_le_sections] at hy
   simp only [Finset.mem_coe, Multiset.mem_toFinset]
-  rw [Polynomial.mem_roots hq, Polynomial.IsRoot.def, hRealization]
+  rw [Polynomial.mem_roots hq, Polynomial.IsRoot.def, hQEval13]
   linear_combination hy
 
 theorem finite_quadratic_factor_roots {K : Type} [Field K] [CharZero K] :
     {x : K | 2 * x ^ 2 + 3 * x + 2 = 0}.Finite := by
   let q : Polynomial K := Polynomial.C 2 * Polynomial.X ^ 2 + Polynomial.C 3 * Polynomial.X
     + Polynomial.C 2
-  have hRealization : ∀ x, q.eval x = 2 * x ^ 2 + 3 * x + 2 := by
+  have hQEval13 : ∀ x, q.eval x = 2 * x ^ 2 + 3 * x + 2 := by
     intro x
     simp only [q, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
       Polynomial.eval_X]
   have hq : q ≠ 0 := by
     intro h0
-    have e0 := hRealization 0
+    have e0 := hQEval13 0
     rw [h0, Polynomial.eval_zero] at e0
     norm_num at e0
   refine (q.roots.toFinset.finite_toSet).subset ?_
   intro x hx
   simp only [Set.mem_ofPred_eq] at hx
   simp only [Finset.mem_coe, Multiset.mem_toFinset]
-  rw [Polynomial.mem_roots hq, Polynomial.IsRoot.def, hRealization]
+  rw [Polynomial.mem_roots hq, Polynomial.IsRoot.def, hQEval13]
   exact hx
 
 
@@ -884,9 +884,9 @@ theorem finite_normalized_tuples_over_ext {F K : Type} [Field F] [Field K] (ι :
       (exceptionalTuple q.2.1 q.2.2 (q.1.symm 0))⁻¹ * exceptionalTuple q.2.1 q.2.2 (q.1.symm k))).subset ?_) ?_
   · rintro _ ⟨s, ⟨h0, σ, X, Y, lam, hXY, hs⟩, rfl⟩
     refine ⟨(σ, (X, Y)), ⟨Set.mem_univ _, hXY⟩, ?_⟩
-    have hAtZero := hs (σ.symm 0)
-    rw [Equiv.apply_symm_apply, h0, map_one] at hAtZero
-    have hl : lam = (exceptionalTuple X Y (σ.symm 0))⁻¹ := eq_inv_of_mul_eq_one_left hAtZero.symm
+    have hPermZero := hs (σ.symm 0)
+    rw [Equiv.apply_symm_apply, h0, map_one] at hPermZero
+    have hl : lam = (exceptionalTuple X Y (σ.symm 0))⁻¹ := eq_inv_of_mul_eq_one_left hPermZero.symm
     funext k
     have hk := hs (σ.symm k)
     rw [Equiv.apply_symm_apply] at hk
@@ -903,9 +903,9 @@ theorem finite_normalized_tuples {F : Type} [Field F] (G : Set (F × F)) (hG : G
       (exceptionalTuple q.2.1 q.2.2 (q.1.symm 0))⁻¹ * exceptionalTuple q.2.1 q.2.2 (q.1.symm k))).subset ?_
   rintro s ⟨h0, π, c, p, hp, hs⟩
   refine ⟨(π, p), ⟨Set.mem_univ _, hp⟩, ?_⟩
-  have hAtZero := hs (π.symm 0)
-  rw [Equiv.apply_symm_apply, h0] at hAtZero
-  have hc : c = (exceptionalTuple p.1 p.2 (π.symm 0))⁻¹ := eq_inv_of_mul_eq_one_left hAtZero.symm
+  have hPermZero := hs (π.symm 0)
+  rw [Equiv.apply_symm_apply, h0] at hPermZero
+  have hc : c = (exceptionalTuple p.1 p.2 (π.symm 0))⁻¹ := eq_inv_of_mul_eq_one_left hPermZero.symm
   funext k
   have hk := hs (π.symm k)
   rw [Equiv.apply_symm_apply] at hk
@@ -931,21 +931,21 @@ theorem exceptional_quadruple_finiteness : ExceptionalFinitenessOfDiscriminant :
   rintro s ⟨h0, hP, hY, hloc⟩
   have hNonzero : ∀ j, algebraMap F (AlgebraicClosure F) (s j) ≠ 0 := fun j =>
     (map_ne_zero _).2 (hP.2.1 j)
-  obtain ⟨σ, X, Y, lam, hX, hYNonneg, hl, hG, hs⟩ := exceptional_quadruple_finiteness.exists_exceptional_parametrization _ _ hNonzero hY
+  obtain ⟨σ, X, Y, lam, hX, hY2, hl, hG, hs⟩ := exceptional_quadruple_finiteness.exists_exceptional_parametrization _ _ hNonzero hY
   refine ⟨h0, hP.2.1, ?_⟩
   have hF : ∀ j, lam * exceptional_quadruple_finiteness.exceptionalTuple X Y j ∈ Set.range (algebraMap F (AlgebraicClosure F)) :=
     fun j => ⟨s (σ j), hs j⟩
-  rcases exceptional_quadruple_finiteness.parameter_in_range_or_lw_zero _ X Y lam hX hYNonneg hl hG hF with hW | hL
-  · obtain ⟨hx, hy⟩ := exceptional_quadruple_finiteness.parameters_descend_or_eighth_roots _ X Y lam hX hYNonneg hl hG hF hW
+  rcases exceptional_quadruple_finiteness.parameter_in_range_or_lw_zero _ X Y lam hX hY2 hl hG hF with hW | hL
+  · obtain ⟨hx, hy⟩ := exceptional_quadruple_finiteness.parameters_descend_or_eighth_roots _ X Y lam hX hY2 hl hG hF hW
     by_cases hE : X ^ 8 = 1 ∨ Y ^ 8 = 1
-    · exact Or.inl ⟨σ, X, Y, lam, ⟨hX, hYNonneg, hG, Or.inr hE⟩, hs⟩
+    · exact Or.inl ⟨σ, X, Y, lam, ⟨hX, hY2, hG, Or.inr hE⟩, hs⟩
     · rw [not_or] at hE
       obtain ⟨x, rfl⟩ := hx.resolve_right hE.1
       obtain ⟨y, rfl⟩ := hy.resolve_right hE.2
       obtain ⟨π, c, x', y', hπ, hc, hx', hy', hg, hs'⟩ := exceptional_quadruple_finiteness.descend_and_reindex_tuple _ s σ x y lam
-        (by rintro rfl; exact hX (map_zero _)) (by rintro rfl; exact hYNonneg (map_zero _)) hl hG hs i
+        (by rintro rfl; exact hX (map_zero _)) (by rintro rfl; exact hY2 (map_zero _)) hl hG hs i
       exact Or.inr ⟨π, c, (x', y'),
         ⟨hx', hy', hg, exceptional_quadruple_finiteness.avoids_order_eight_of_scaled_perm S s π c x' y' i hπ hc hs' hloc⟩, hs'⟩
-  · exact Or.inl ⟨σ, X, Y, lam, ⟨hX, hYNonneg, hG, Or.inl hL⟩, hs⟩
+  · exact Or.inl ⟨σ, X, Y, lam, ⟨hX, hY2, hG, Or.inl hL⟩, hs⟩
 
 end ArithmeticCore.DiophantineExamples.Field

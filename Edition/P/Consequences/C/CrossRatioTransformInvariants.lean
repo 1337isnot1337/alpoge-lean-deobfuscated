@@ -59,13 +59,13 @@ private lemma cross_ratio_comp {a b c a' b' c' z : K} (hab : a ≠ b) (hac : a �
 private lemma square_differences_image [NumberField K] (σ : K ≃ₐ[ℚ] K) {S : Set K} {a b c : K} (hab : a ≠ b)
     (hS : HasRationalSquareNormDifferences3 σ S) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) :
     HasRationalSquareNormDifferences3 σ (crossRatio2 a b c '' (S \ {c})) := by
-  rintro _ ⟨z, ⟨hzLeS, hz⟩, rfl⟩ _ ⟨w, ⟨hwAux4, hw⟩, rfl⟩
+  rintro _ ⟨z, ⟨hzMem42, hz⟩, rfl⟩ _ ⟨w, ⟨hwMem, hw⟩, rfl⟩
   obtain ⟨p, hp⟩ := hS a ha c hc
   obtain ⟨q, hq⟩ := hS b hb c hc
   obtain ⟨r, hr⟩ := hS a ha b hb
-  obtain ⟨s, hs⟩ := hS z hzLeS w hwAux4
-  obtain ⟨t, ht⟩ := hS z hzLeS c hc
-  obtain ⟨u, hu⟩ := hS w hwAux4 c hc
+  obtain ⟨s, hs⟩ := hS z hzMem42 w hwMem
+  obtain ⟨t, ht⟩ := hS z hzMem42 c hc
+  obtain ⟨u, hu⟩ := hS w hwMem c hc
   refine ⟨p * q * s / (r * t * u), ?_⟩
   rw [cross_ratio_sub hab hz hw]
   simp only [map_div₀, map_mul]
@@ -95,7 +95,7 @@ private lemma coeffs_zero_of_four_eqs {α α' b c b' c' A B C D : K} (hα : α �
     (h₄ : A * α * α' * b * b' + B * α * b * c' + C * α' * c * b' + D * c * c' = 0) :
     A = 0 ∧ B = 0 ∧ C = 0 ∧ D = 0 := by
   have hcb := sub_ne_zero.2 hbc.symm
-  have hRepresentation := sub_ne_zero.2 hbc'.symm
+  have hConjDiffNeZero := sub_ne_zero.2 hbc'.symm
   have hA : A * (α * α' * (c - b) * (c' - b')) = 0 := by
     linear_combination (c * c') * h₁ - c * h₂ - c' * h₃ + h₄
   have hB : B * (α * (c - b) * (b' - c')) = 0 := by
@@ -113,7 +113,7 @@ private lemma coeffs_zero_of_four_eqs {α α' b c b' c' A B C D : K} (hα : α �
 private lemma bilinear_bound_image [NumberField K] (σ : K ≃ₐ[ℚ] K) {S : Set K} {a b c : K} {n : ℕ}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hS : BoundedBilinearIntersections σ S n) :
     BoundedBilinearIntersections σ (crossRatio2 a b c '' (S \ {c})) n := by
-  intro A B C D hNonzero
+  intro A B C D hABCD
   obtain ⟨α, hα⟩ : ∃ α, α = (a - c) / (a - b) := ⟨_, rfl⟩
   have hα₀ : α ≠ 0 := hα ▸ div_ne_zero (sub_ne_zero.2 hac) (sub_ne_zero.2 hab)
   have hφ (z : K) : crossRatio2 a b c z = α * (z - b) / (z - c) := by
@@ -125,15 +125,15 @@ private lemma bilinear_bound_image [NumberField K] (σ : K ≃ₐ[ℚ] K) {S : S
     (-(A * α * σ α * b + B * α * b + C * σ α * c + D * c))
     (A * α * σ α * b * σ b + B * α * b * σ c + C * σ α * c * σ b + D * c * σ c) ?_)
   · refine (Set.encard_le_encard ?_).trans (Set.encard_image_le (crossRatio2 a b c) _)
-    rintro _ ⟨⟨z, ⟨hzLeS, hz⟩, rfl⟩, hy⟩
-    refine ⟨z, ⟨hzLeS, ?_⟩, rfl⟩
+    rintro _ ⟨⟨z, ⟨hzMem42, hz⟩, rfl⟩, hy⟩
+    refine ⟨z, ⟨hzMem42, ?_⟩, rfl⟩
     rw [← bilinear_cross_ratio_expand (hφ z) (hMapFraction z) hz (σ.injective.ne hz), hy, mul_zero]
   · intro h₀
     simp only [Prod.mk.injEq, neg_eq_zero] at h₀
     obtain ⟨h₁, h₂, h₃, h₄⟩ := h₀
     obtain ⟨rfl, rfl, rfl, rfl⟩ := coeffs_zero_of_four_eqs hα₀ ((map_ne_zero σ).2 hα₀) hbc
       (σ.injective.ne hbc) h₁ h₂ h₃ h₄
-    exact hNonzero rfl
+    exact hABCD rfl
 
 theorem cross_ratio_transform_properties : CrossRatioMapProperties := by
   intro K _ _ σ S a b c hab hac hbc

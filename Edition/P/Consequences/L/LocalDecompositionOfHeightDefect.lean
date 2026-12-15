@@ -30,10 +30,10 @@ private theorem aeval_smul_of_isHomogeneous6 {R S σ : Type} [CommSemiring R] [C
   classical
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i, d i = e := by
+  have hDegSum : ∑ i, d i = e := by
     have := hp (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using this
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hDegSum]
   ring
 
 private theorem finite_place_iSup_pos {F ι : Type} [Field F] [NumberField F] [Finite ι] {y : ι → F} {i₀ : ι}
@@ -84,12 +84,12 @@ theorem logHeight_eq_sum_local_terms (ω : importedLogForms ρ) {F : Type} [Fiel
   classical
   have hx0 : x o ≠ 0 := by rw [hxo]; exact one_ne_zero
   obtain ⟨T1, hT1⟩ := exists_finset_finitePlace_eq_one x
-  obtain ⟨hMulLe17, hUpperBound⟩ := exists_finset_finitePlace_eq_one fun i => aeval x (σ i)
-  set T := T1 ∪ hMulLe17 with hT
+  obtain ⟨placeSet, hPlaceSet⟩ := exists_finset_finitePlace_eq_one fun i => aeval x (σ i)
+  set T := T1 ∪ placeSet with hT
   have hM1 : ∀ w ∉ T, (⨆ l, w (x l)) = 1 := fun w hw =>
     finite_place_iSup_eq_one_of_units hx0 w (hT1 w fun h => hw (Finset.mem_union_left _ h))
   have hN1 : ∀ w ∉ T, (⨆ i, w (aeval x (σ i))) = 1 := fun w hw =>
-    finite_place_iSup_eq_one_of_units (y := fun i => aeval x (σ i)) hi₀ w (hUpperBound w fun h => hw (Finset.mem_union_right _ h))
+    finite_place_iSup_eq_one_of_units (y := fun i => aeval x (σ i)) hi₀ w (hPlaceSet w fun h => hw (Finset.mem_union_right _ h))
   set P : FinitePlace F → Prop := fun w => ∀ o', ω.Λ o' = ∅ → ∃ j, w (x o') < w (x j) with hP
   set c : FinitePlace F → Fin (r + 1) := fun w =>
     if h : ∃ o', ω.Λ o' = ∅ ∧ ∀ j, w (x j) ≤ w (x o') then h.choose else o with hcEq
@@ -108,20 +108,20 @@ theorem logHeight_eq_sum_local_terms (ω : importedLogForms ρ) {F : Type} [Fiel
       Real.log ((⨆ l, w (x l)) ^ e / ⨆ i, w (aeval x (σ i))) = -Real.log (s w) := by
     intro w hw
     have hpos := hxc w hw
-    have hCNe : x (c w) ≠ 0 := FinitePlace.pos_iff.1 hpos
+    have hxcNeZero : x (c w) ≠ 0 := FinitePlace.pos_iff.1 hpos
     have hM : (⨆ l, w (x l)) = w (x (c w)) :=
       le_antisymm (ciSup_le (hc w hw).2) (le_ciSup (f := fun l => w (x l)) (Finite.bddAbove_range _) (c w))
-    have hFun : (fun l => x l / x (c w)) = (x (c w))⁻¹ • x := by
+    have hNormalize : (fun l => x l / x (c w)) = (x (c w))⁻¹ • x := by
       funext l
       simp [div_eq_inv_mul]
-    have hSwap : s w = (w (x (c w)))⁻¹ ^ e * ⨆ i, w (aeval x (σ i)) := by
+    have hsEq : s w = (w (x (c w)))⁻¹ ^ e * ⨆ i, w (aeval x (σ i)) := by
       rw [Real.mul_iSup_of_nonneg (pow_nonneg (inv_nonneg.2 hpos.le) _)]
-      simp only [hs, hFun]
+      simp only [hs, hNormalize]
       congr 1
       funext i
       rw [aeval_smul_of_isHomogeneous6 (hσ i), map_mul, map_pow, map_inv₀]
     have hN := finite_place_iSup_pos (y := fun i => aeval x (σ i)) hi₀ w
-    rw [hM, hSwap, ← Real.log_inv]
+    rw [hM, hsEq, ← Real.log_inv]
     congr 1
     rw [inv_pow, mul_inv, inv_inv, div_eq_mul_inv]
   refine ⟨T.filter P, (T.filter fun w => ¬ P w).filter fun w => s w < 1, c, fun w hw => (Finset.mem_filter.1 hw).2,

@@ -40,9 +40,9 @@ theorem sq_dist_block_update_le (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.
     dist (W.ν (.fin P) (W.K A (blockLevelWeights o fun α => k α)))
       (W.ν (.fin P) (W.K (Function.update A α X) (blockLevelWeights o fun α => k α))) ^ 2 ≤ 8 * δ * N + 4 * δ ^ 2 := by
   have hX : R.BoxLaw X (z α) := by simpa only [Function.update_self] using h'.coordinate2 α
-  have hAuxBound := (sq_dist_levelPoints_le_of_compatible W (o α) hP hg (hz α) (h.coordinate2 α) hX (k α) hc).trans hδ
+  have hBound := (sq_dist_levelPoints_le_of_compatible W (o α) hP hg (hz α) (h.coordinate2 α) hX (k α) hc).trans hδ
   refine (W.dist_proj_update_sq_le (o := o α) (withinBounds_fin_of_eventually hP) hg.1 (fun β => mem_of_tower_constants (hz β)) α h h' _ (fun _ => rfl)
-    (le_of_sq_le_sq hAuxBound hDeltaNonneg)).trans ?_
+    (le_of_sq_le_sq hBound hDeltaNonneg)).trans ?_
   gcongr
 
 theorem dist_le_card_mul_step {𝔭 : Place2} (a : σ × Fin R.n → ℝ≥0) {e : ℝ}
@@ -78,9 +78,9 @@ theorem dist_block_le_card_mul_error (hP : ∀ᶠ i in (R.U : Filter ℕ), P i �
 theorem eventually_exists_delta_sq_bounds (c c' : ℝ) {M η : ℝ} (hM : 0 ≤ M) (hη : 0 < η) :
     ∀ᶠ r : ℕ in atTop, ∃ δ, 0 ≤ δ ∧ c * r + c' ≤ δ ^ 2 ∧ 8 * δ * (M * r) + 4 * δ ^ 2 ≤ (η * r) ^ 2 := by
   set θ := min 1 (η ^ 2 / (8 * M + 4)) with hθ
-  have hPos14 : 0 < θ := by positivity
-  have hThetaProp : θ ≤ 1 := min_le_left _ _
-  have hEtaAux8 : θ * (8 * M + 4) ≤ η ^ 2 := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  have hThetaPos : 0 < θ := by positivity
+  have hThetaLe : θ ≤ 1 := min_le_left _ _
+  have hThetaMul : θ * (8 * M + 4) ≤ η ^ 2 := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
   filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (1 : ℝ),
     tendsto_natCast_atTop_atTop.eventually_ge_atTop ((|c| + |c'|) / θ ^ 2)] with r h1 hr
   rw [div_le_iff₀ (by positivity)] at hr

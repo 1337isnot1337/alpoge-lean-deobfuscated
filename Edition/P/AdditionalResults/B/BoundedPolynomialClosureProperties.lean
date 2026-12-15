@@ -135,9 +135,9 @@ private theorem aeval_monomial_bounds {b : ℕ} (Q : σ → MvPolynomial τ ℤ)
     (aeval Q (monomial m c)).totalDegree ≤ b * m.sum (fun _ e => e) ∧
       coeffAbsSum (aeval Q (monomial m c)) ≤ c.natAbs * 2 ^ (b * m.sum fun _ e => e) := by
   rw [aeval_monomial, algebraMap_eq]
-  have hProdBound : m.prod (fun i k => Q i ^ k) = ∏ i ∈ m.support, Q i ^ m i := rfl
+  have hProd21 : m.prod (fun i k => Q i ^ k) = ∏ i ∈ m.support, Q i ^ m i := rfl
   have hSumSupport : (m.sum fun _ e => e) = ∑ i ∈ m.support, m i := rfl
-  rw [hProdBound, hSumSupport]
+  rw [hProd21, hSumSupport]
   constructor
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add, Finset.mul_sum]
@@ -316,12 +316,12 @@ private theorem bounded_det [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (MvP
   have hSignedProdBound : ∀ p : Equiv.Perm τ,
       Bounded2 (Fintype.card τ * g) (Equiv.Perm.sign p • ∏ i, M (p i) i) := by
     intro p
-    have hProdBound := bounded_finset_prod Finset.univ (fun i => M (p i) i) fun i _ => hM _ _
-    rw [Finset.card_univ] at hProdBound
+    have hProd21 := bounded_finset_prod Finset.univ (fun i => M (p i) i) fun i _ => hM _ _
+    rw [Finset.card_univ] at hProd21
     rcases Int.units_eq_one_or (Equiv.Perm.sign p) with h | h <;> rw [h]
-    · simpa using hProdBound
+    · simpa using hProd21
     · rw [Units.neg_smul, one_smul]
-      exact bounded_neg2 hProdBound
+      exact bounded_neg2 hProd21
   rw [Matrix.det_apply]
   obtain ⟨h1, h2⟩ := sum_degree_and_abs_le Finset.univ _ fun p _ => hSignedProdBound p
   refine bounded_iff.mpr ⟨h1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)), h2.trans ?_⟩

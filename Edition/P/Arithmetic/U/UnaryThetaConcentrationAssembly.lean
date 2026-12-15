@@ -9,7 +9,7 @@ public import P.Consequences.H.HeightAndPrimeBoundsFromRadicalAlternative
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ArithmeticResults
 
@@ -23,4 +23,4 @@ theorem unary_theta_concentration_bounds : ConcentrationAssembly := by
   exact ⟨hN p c τ (hundred_le_of_huge_prime_threshold hp) hτ,
     fun h => hW p c τ (ConsequencesOfRadicalAlternative.two_pow_two_hundred_le_of_huge hp) hτ h⟩
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

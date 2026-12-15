@@ -13,37 +13,37 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.Lift
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scale3.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
-theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 6 * c + 27 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧
-        (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+theorem _root_.ArithmeticCore.Scale3.exists_rat_indexed_cut_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
+    [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 6 * c + 27 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧
+        (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter,
     ∀ (y : Fin 3 → A.M.F) (R D : ℝ) (I : Finset CoordSlot) (θ : ℝ≥0), (∀ v, IsRat d (y v) R D) → R ≤
         s.lam ^ c →
-    D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → θ ≤ 2 * s.lam →
-    ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
+    D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 → θ ≤ 2 * s.lam →
+    ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
       norm2 w ≤ ∑ v, norm2 (y v) + 2 * s.lam * √(H (restrictTo I)) + 8 ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
         dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
           θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 15) := by
-  obtain ⟨C₁, hApproxConst, hThreePointApprox⟩ := ArithmeticCore.Scales.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hNegConst, neg⟩ := ArithmeticCore.Scales.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₃, hBoxConst, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hApproxConst, hThreePointApprox⟩ := ArithmeticCore.Scale3.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hNegConst, neg⟩ := ArithmeticCore.Scale3.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₃, hBoxConst, box⟩ := ArithmeticCore.Scale3.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
   set m := C₁ + C₂ + C₃ + 1
   refine ⟨m + 1, by omega, ?_⟩
   filter_upwards [hThreePointApprox,
     neg,
     box,
-    ArithmeticCore.Scales.eventually_le_lambda 18 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 m (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_lambda_power_absorption 2 1 (c + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hThreePointApprox neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate
+    ArithmeticCore.Scale3.eventually_le_lambda 18 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 2 m (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scale3.eventually_le_J 2 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_lambda_power_absorption 2 1 (c + 1) (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
+    ArithmeticCore.Scale3.eventually_invPowers_pos_antitone] with s hThreePointApprox neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate
         ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
-  clear hOffNe hApproxConst hNegConst hBoxConst
+  clear hBeLe2 hApproxConst hNegConst hBoxConst
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : ∀ a, s.invLambdaPow a ≤ 1 := fun a => by simpa [Sc.invLambdaPow] using anti (Nat.zero_le a)
@@ -53,7 +53,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
   have hFourJLeCube : 4 * s.J ≤ s.J ^ 3 := by nlinarith [mul_le_mul hIndexJ hIndexJ (by norm_num) (by linarith)]
   obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := hThreePointApprox y R D hy (hR.trans (hLamPowMono (by omega))) hD
   obtain ⟨n₀, hNZeroMem, hNZeroSpec⟩ := neg I hI
-  have hIsRat : IsRat d (θ • n₀) (2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (2 * s.lam ^ m) := by
+  have hIsRat : IsRat d (θ • n₀) (2 * s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2) (2 * s.lam ^ m) := by
     refine (hNZeroMem.smul hA θ).mono (by gcongr) ?_
     calc θ * s.lam ^ C₂ ≤ 2 * s.lam * s.lam ^ C₂ := by gcongr
       _ = 2 * s.lam ^ (C₂ + 1) := by ring

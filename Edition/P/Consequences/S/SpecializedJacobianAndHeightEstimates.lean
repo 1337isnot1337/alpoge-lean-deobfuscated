@@ -215,10 +215,10 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
     (ρ : ν → MvPolynomial (Z ⊕ M ⊕ ν) ℤ)
     (c : Z → F) (W : M ⊕ ν → L) (d : M → Derivation F L L)
     (hc : ∀ j, algebraMap F L (c j) ∈ z.A ∧ z.val (algebraMap F L (c j)) = c j)
-    (hW : ∀ l, W l ∈ z.A) (hdSpec : ∀ s l, d s (W l) ∈ z.A)
-    (hVanish : ∀ s t, d s (W (.inl t)) = if s = t then 1 else 0)
+    (hW : ∀ l, W l ∈ z.A) (hDerivMem28 : ∀ s l, d s (W l) ∈ z.A)
+    (hDerivDelta4 : ∀ s t, d s (W (.inl t)) = if s = t then 1 else 0)
     (heq : ∀ i, MvPolynomial.aeval (Sum.elim (fun j => algebraMap F L (c j)) W) (ρ i) = 0)
-    (hDetAux4 : (Matrix.of fun i j => MvPolynomial.aeval (Sum.elim c fun l => z.val (W l))
+    (hDetNe59 : (Matrix.of fun i j => MvPolynomial.aeval (Sum.elim c fun l => z.val (W l))
       (MvPolynomial.pderiv (.inr (.inr j)) (ρ i))).det ≠ 0) :
     IsRegularPointWithTangentBasis ρ c (fun l => z.val (W l)) (fun s l => z.val (d s (W l))) := by
   have := Fintype.ofFinite Z
@@ -236,10 +236,10 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
       z.val (MvPolynomial.aeval w q) = MvPolynomial.aeval (Sum.elim c fun l => z.val (W l)) q := by
     intro q
     rw [(int_mv_aeval_mem_and_val z w hwMem q).2, hwv]
-  refine ⟨fun i => ?_, hDetAux4, fun s t => ?_, fun s i => ?_⟩
+  refine ⟨fun i => ?_, hDetNe59, fun s t => ?_, fun s i => ?_⟩
   · rw [← hValAeval, heq i, (val_zero_and_one z).1]
   · change z.val (d s (W (.inl t))) = _
-    rw [hVanish s t]
+    rw [hDerivDelta4 s t]
     split_ifs
     · exact (val_zero_and_one z).2
     · exact (val_zero_and_one z).1
@@ -252,7 +252,7 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
     have h1 := congrArg z.val h0
     rw [(val_zero_and_one z).1,
       val_sum_mul_of_mem z (fun l => MvPolynomial.aeval w (MvPolynomial.pderiv (Sum.inr l) (ρ i)))
-        (fun l => d s (w (Sum.inr l))) (fun l => (int_mv_aeval_mem_and_val z w hwMem _).1) (fun l => hdSpec s l)] at h1
+        (fun l => d s (w (Sum.inr l))) (fun l => (int_mv_aeval_mem_and_val z w hwMem _).1) (fun l => hDerivMem28 s l)] at h1
     rw [h1]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [hValAeval, mul_comm]
@@ -357,10 +357,10 @@ theorem coeff_ht_le_height {F : Type} [Field F] [NumberField F] (P : F[X][X]) (i
       (f := fun i => ∑ j ∈ (P.coeff i).support, ht ((P.coeff i).coeff j))
       (fun _ _ => Finset.sum_nonneg fun _ _ => ht_nonneg4 _) (Polynomial.mem_support_iff.mpr hi))
 
-theorem growth_third_and_fortieth_bounds (hB2 : GrowthClosureProperties) {G : ℕ → ℕ} (hG : Good G) (g : ℕ) :
+theorem growth_third_and_fortieth_bounds (hGrowth66 : GrowthClosureProperties) {G : ℕ → ℕ} (hG : Good G) (g : ℕ) :
     g ≤ G^[3] g ∧ G g ≤ G^[3] g ∧ 10 ^ 9 ≤ G^[3] g ∧ (G^[3] g) ^ 8 ≤ G^[40] g := by
-  obtain ⟨-, -, -, h4, h5, h6, -⟩ := hB2 G hG
-  have hT := h6 g
+  obtain ⟨-, -, -, h4, h5, hPolyMono, -⟩ := hGrowth66 G hG
+  have hT := hPolyMono g
   refine ⟨h4 0 3 g g (by norm_num) le_rfl, h4 1 3 g g (by norm_num) le_rfl, hT, ?_⟩
   set T := G^[3] g with hTDef
   have hEightLe : 8 ≤ T := le_trans (by norm_num) hT
@@ -377,40 +377,40 @@ theorem scaled_fifth_power_le_eighth (m T : ℕ) (hm : m ≤ T) (hT : 10 ^ 9 ≤
 
 theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [Fintype U] (g Gg : ℕ) (H : ℝ)
     (hM : Fintype.card M ≤ g) (hφ : Fintype.card φ ≤ g) (hU : Fintype.card U ≤ g) (hH : 0 ≤ H)
-    (intervalProjection2 evalValues : M → ℝ) (hPhiEq : M × φ → ℝ) (hDecomp7 : U → ℝ) (het : ∀ i, 0 ≤ intervalProjection2 i) (hLoc5 : ∀ i, 0 ≤ evalValues i)
-    (hΦ : ∀ p, hPhiEq p ≤ Gg * (1 + H + (intervalProjection2 p.1 + evalValues p.1)))
-    (hu : ∀ u, hDecomp7 u ≤ 2 * (g * (1 + ∑ p, hPhiEq p))) :
-    ∑ i, intervalProjection2 i + (0 + (∑ i, evalValues i + (∑ p, hPhiEq p + ∑ u, hDecomp7 u))) ≤
-      ((1 + g * g * Gg + 2 * g * g * (1 + g * g * Gg) : ℕ) : ℝ) * (1 + H + ∑ i, (intervalProjection2 i + evalValues i)) := by
-  set E := ∑ i, (intervalProjection2 i + evalValues i) with hE
-  have hENonneg : 0 ≤ E := Finset.sum_nonneg fun i _ => add_nonneg (het i) (hLoc5 i)
+    (primaryWeight evalValues : M → ℝ) (pairWeight3 : M × φ → ℝ) (uWeight2 : U → ℝ) (het : ∀ i, 0 ≤ primaryWeight i) (hSecondaryNonneg : ∀ i, 0 ≤ evalValues i)
+    (hΦ : ∀ p, pairWeight3 p ≤ Gg * (1 + H + (primaryWeight p.1 + evalValues p.1)))
+    (hu : ∀ u, uWeight2 u ≤ 2 * (g * (1 + ∑ p, pairWeight3 p))) :
+    ∑ i, primaryWeight i + (0 + (∑ i, evalValues i + (∑ p, pairWeight3 p + ∑ u, uWeight2 u))) ≤
+      ((1 + g * g * Gg + 2 * g * g * (1 + g * g * Gg) : ℕ) : ℝ) * (1 + H + ∑ i, (primaryWeight i + evalValues i)) := by
+  set E := ∑ i, (primaryWeight i + evalValues i) with hE
+  have hENonneg : 0 ≤ E := Finset.sum_nonneg fun i _ => add_nonneg (het i) (hSecondaryNonneg i)
   have hR : 1 ≤ 1 + H + E := by linarith
-  have hsplit : ∑ i, intervalProjection2 i + ∑ i, evalValues i = E := by rw [hE, Finset.sum_add_distrib]
+  have hsplit : ∑ i, primaryWeight i + ∑ i, evalValues i = E := by rw [hE, Finset.sum_add_distrib]
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hGgNonneg : (0 : ℝ) ≤ Gg := Nat.cast_nonneg Gg
   have hSumNonneg : 0 ≤ 1 + H + E := by linarith
-  have hPhiBound : ∀ p, hPhiEq p ≤ Gg * (1 + H + E) := by
+  have hPhiBound : ∀ p, pairWeight3 p ≤ Gg * (1 + H + E) := by
     intro p
-    have : intervalProjection2 p.1 + evalValues p.1 ≤ E := Finset.single_le_sum (f := fun i => intervalProjection2 i + evalValues i)
-      (fun i _ => add_nonneg (het i) (hLoc5 i)) (Finset.mem_univ p.1)
-    calc hPhiEq p ≤ Gg * (1 + H + (intervalProjection2 p.1 + evalValues p.1)) := hΦ p
+    have : primaryWeight p.1 + evalValues p.1 ≤ E := Finset.single_le_sum (f := fun i => primaryWeight i + evalValues i)
+      (fun i _ => add_nonneg (het i) (hSecondaryNonneg i)) (Finset.mem_univ p.1)
+    calc pairWeight3 p ≤ Gg * (1 + H + (primaryWeight p.1 + evalValues p.1)) := hΦ p
       _ ≤ Gg * (1 + H + E) := by gcongr
   have hCardProd5 : ((Fintype.card (M × φ) : ℕ) : ℝ) ≤ g * g := by
     rw [Fintype.card_prod]; push_cast
     exact mul_le_mul (by exact_mod_cast hM) (by exact_mod_cast hφ) (Nat.cast_nonneg _) hg
-  have hSumPhiBound : ∑ p, hPhiEq p ≤ g * g * Gg * (1 + H + E) := by
-    calc ∑ p, hPhiEq p ≤ ∑ _p : M × φ, Gg * (1 + H + E) := Finset.sum_le_sum fun p _ => hPhiBound p
+  have hSumPhiBound : ∑ p, pairWeight3 p ≤ g * g * Gg * (1 + H + E) := by
+    calc ∑ p, pairWeight3 p ≤ ∑ _p : M × φ, Gg * (1 + H + E) := Finset.sum_le_sum fun p _ => hPhiBound p
       _ = (Fintype.card (M × φ) : ℝ) * (Gg * (1 + H + E)) := by
           rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
       _ ≤ (g * g) * (Gg * (1 + H + E)) := by gcongr
       _ = g * g * Gg * (1 + H + E) := by ring
-  have hu' : ∀ u, hDecomp7 u ≤ 2 * g * (1 + g * g * Gg) * (1 + H + E) := by
+  have hu' : ∀ u, uWeight2 u ≤ 2 * g * (1 + g * g * Gg) * (1 + H + E) := by
     intro u
-    have h1 : 2 * (g * (1 + ∑ p, hPhiEq p)) ≤ 2 * (g * (1 + g * g * Gg * (1 + H + E))) := by gcongr
+    have h1 : 2 * (g * (1 + ∑ p, pairWeight3 p)) ≤ 2 * (g * (1 + g * g * Gg * (1 + H + E))) := by gcongr
     have h2 : (2 * g : ℝ) * 1 ≤ 2 * g * (1 + H + E) := mul_le_mul_of_nonneg_left hR (by positivity)
     nlinarith [hu u]
-  have hTotalBound : ∑ u, hDecomp7 u ≤ g * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
-    calc ∑ u, hDecomp7 u ≤ ∑ _u : U, 2 * g * (1 + g * g * Gg) * (1 + H + E) :=
+  have hTotalBound : ∑ u, uWeight2 u ≤ g * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
+    calc ∑ u, uWeight2 u ≤ ∑ _u : U, 2 * g * (1 + g * g * Gg) * (1 + H + E) :=
           Finset.sum_le_sum fun u _ => hu' u
       _ = (Fintype.card U : ℝ) * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
           rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
@@ -422,7 +422,7 @@ theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [
   have hELe : E ≤ 1 + H + E := by linarith
   nlinarith [hsplit, hSumPhiBound, hTotalBound, hELe]
 
-theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a + b + c + d ≤ g) (hWeightAux : g ≤ T) (hG4 : Gg ≤ T)
+theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a + b + c + d ≤ g) (hGLeT : g ≤ T) (hGgLeT : Gg ≤ T)
     (hT : 10 ^ 9 ≤ T) (hN : T ^ 8 ≤ N) :
     (g + 1) * (g + 1) + b * ((g + 1) * (g + 1)) + b * (g + 1) + d + a + (a + a * b + c + 1) ≤ N ∧
     3 * (g + 2) ^ 2 ≤ N ∧ Gg + Gg + b * (Gg + Gg) ≤ N ∧ c + c ≤ N ∧ g ≤ N ∧
@@ -441,7 +441,7 @@ theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a +
     gcongr
   have h2 : 3 * (g + 2) ^ 2 ≤ 3 * (T + 2) ^ 2 := by gcongr
   have h3 : Gg + Gg + b * (Gg + Gg) ≤ T + T + T * (T + T) := by gcongr
-  have h6 : 1 + g * g * Gg + 2 * g * g * (1 + g * g * Gg) ≤
+  have hPolyMono : 1 + g * g * Gg + 2 * g * g * (1 + g * g * Gg) ≤
       1 + T * T * T + 2 * T * T * (1 + T * T * T) := by
     gcongr
   have h7 : (g + 1) * (g + 1) + b * ((g + 1) * (g + 1)) + b * (g + 1) + d ≤
@@ -458,7 +458,7 @@ theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a +
   · refine h3.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
   · refine le_trans ?_ hQ; rw [hExpand]; linarith
   · refine le_trans ?_ hQ; rw [hExpand]; linarith
-  · refine h6.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
+  · refine hPolyMono.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
   · refine h7.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
 
 theorem total_degree_map_le6 {σ R S : Type} [CommSemiring R] [CommSemiring S] (f : R →+* S)

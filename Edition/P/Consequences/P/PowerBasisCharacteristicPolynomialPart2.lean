@@ -23,9 +23,9 @@ private theorem vandermonde_mul_shift_eq_diagonal_mul {R : Type*} [CommRing R] {
       have h2 : (i : ℕ) + 1 ≠ l := by omega
       simp [h1, h2]
     · simp
-  · have hIL : (i : ℕ) + 1 = l := by omega
+  · have hIndexEq : (i : ℕ) + 1 = l := by omega
     rw [Finset.sum_eq_single ⟨0, hl⟩]
-    · simp [hIL, hWitness, hl.ne]
+    · simp [hIndexEq, hWitness, hl.ne]
     · intro s _ hs
       have h1 : (s : ℕ) ≠ 0 := fun e =>   hs (Fin.ext e)
       have h2 : (s : ℕ) ≠ i + 1 := by     omega
@@ -55,7 +55,7 @@ theorem prod_linear_eq_power_basis_charpoly {R : Type*} [CommRing R] [Algebra �
     simp only [hy, hExpDef, ← Complex.exp_nat_mul]
     congr 2
     ring
-  have general_type_specialization_of_inputs : ∀ j, y j ^ l = x ^ l := by
+  have hPowEq : ∀ j, y j ^ l = x ^ l := by
     intro j
     rw [hYPow3, mul_pow, ← pow_mul, mul_comm (j : ℕ) l, pow_mul, hω.pow_eq_one, one_pow, one_mul]
   have hinj : Function.Injective y := by
@@ -65,11 +65,11 @@ theorem prod_linear_eq_power_basis_charpoly {R : Type*} [CommRing R] [Algebra �
   set v : Fin l → R := fun j => algebraMap ℂ R (y j) with hvDef
   have hWitness : ∀ j, v j ^ l = algebraMap ℂ R (x ^ l) := by
     intro j
-    simp only [hvDef, ← map_pow, general_type_specialization_of_inputs]
+    simp only [hvDef, ← map_pow, hPowEq]
   have hW : Matrix.vandermonde v = (algebraMap ℂ R).mapMatrix (Matrix.vandermonde y) := by
     ext i j
     simp [hvDef, Matrix.vandermonde_apply, map_pow]
-  have hDetAux4 : IsUnit (Matrix.vandermonde v).det := by
+  have hVandermondeUnit : IsUnit (Matrix.vandermonde v).det := by
     rw [hW, ← RingHom.map_det]
     exact (Ne.isUnit (Matrix.det_vandermonde_ne_zero_iff.mpr hinj)).map _
   set d : Fin l → R := fun j => ∑ r : Fin l, y j ^ (r : ℕ) • g r with hd
@@ -91,10 +91,10 @@ theorem prod_linear_eq_power_basis_charpoly {R : Type*} [CommRing R] [Algebra �
     calc twistedCirculantMatrix l (algebraMap ℂ R (x ^ l)) g
         = (Matrix.vandermonde v)⁻¹ * Matrix.vandermonde v *
             twistedCirculantMatrix l (algebraMap ℂ R (x ^ l)) g := by
-          rw [Matrix.nonsing_inv_mul _ hDetAux4, one_mul]
+          rw [Matrix.nonsing_inv_mul _ hVandermondeUnit, one_mul]
       _ = (Matrix.vandermonde v)⁻¹ * Matrix.diagonal d * Matrix.vandermonde v := by
           rw [mul_assoc, hD, ← mul_assoc]
-  have hconj := Matrix.charpoly_units_conj' ((Matrix.isUnit_iff_isUnit_det _).mpr hDetAux4).unit
+  have hconj := Matrix.charpoly_units_conj' ((Matrix.isUnit_iff_isUnit_det _).mpr hVandermondeUnit).unit
     (Matrix.diagonal d)
   rw [IsUnit.unit_spec] at hconj
   rw [hN, hconj, Matrix.charpoly_diagonal]

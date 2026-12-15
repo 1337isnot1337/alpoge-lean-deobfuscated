@@ -31,7 +31,7 @@ theorem exists_short_lattice_vector3 : shortLatticeVectorBound := by
     rw [h, abs_zero] at hAbsDetEq
     exact hpos.ne' hAbsDetEq.symm
   have hLinearIndependent : LinearIndependent ℝ v := Matrix.linearIndependent_rows_of_det_ne_zero hDetNeZero
-  obtain ⟨y, hy, hy0, hValLe⟩ := exists_lattice_vector_pow_le_det d hd v hLinearIndependent
+  obtain ⟨y, hy, hy0, hNorm22⟩ := exists_lattice_vector_pow_le_det d hd v hLinearIndependent
   obtain ⟨c, rfl⟩ := (mem_span_range_iff_exists_fun ℤ).1 hy
   set x := ∑ j, c j • b j with hxDef3
   have hInnerEqSum : ∀ i, ⟪e i, x⟫_ℝ = (∑ j, c j • v j) i := by
@@ -63,7 +63,7 @@ theorem exists_short_lattice_vector3 : shortLatticeVectorBound := by
     _ = √d ^ d * |y i₀| ^ d := mul_pow _ _ _
     _ ≤ √d ^ d * P := by
         rw [← hAbsDetEq]
-        exact mul_le_mul_of_nonneg_left (hValLe i₀) (by positivity)
+        exact mul_le_mul_of_nonneg_left (hNorm22 i₀) (by positivity)
 
 end ArithmeticCore.NumberFields
 
@@ -99,7 +99,7 @@ private theorem gram_schmidt_eq_of_mem_span_orthogonal {ι : Type} [LinearOrder 
   rwa [inner_self_eq_zero, sub_eq_zero] at h
 
 theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : LinearIndependent ℝ b)
-    (hkz : isProjectionReduced b)
+    (hReduced31 : isProjectionReduced b)
     (i j : Fin d) (hij : i ≤ j) :
     ‖gramSchmidt ℝ b i‖ ^ ((j : ℕ) - i + 1) ≤
       √((j : ℕ) - i + 1 : ℕ) ^ ((j : ℕ) - i + 1) * ∏ k ∈ Finset.Icc i j, ‖gramSchmidt ℝ b k‖ := by
@@ -116,7 +116,7 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
   set K := span ℝ (b '' Set.Iio i) with hK
   have : FiniteDimensional ℝ K := FiniteDimensional.span_of_finite ℝ ((Set.finite_Iio i).image b)
   let c : Fin m → E := fun k => Kᗮ.starProjection (b (s k))
-  have scaling_eq_pow_mul_eval : ∀ k, c k = b (s k) - K.starProjection (b (s k)) :=
+  have hCSubProjection : ∀ k, c k = b (s k) - K.starProjection (b (s k)) :=
       fun k => starProjection_orthogonal_val _
   have hP : ∀ v, ((Kᗮ.starProjection : E →ₗ[ℝ] E).restrictScalars ℤ) v = v - K.starProjection v :=
     fun v => by rw [LinearMap.restrictScalars_apply, ContinuousLinearMap.coe_coe,
@@ -158,15 +158,15 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
       have h := hle (sub_gram_schmidt_mem_span_iio2 b (s k))
       rwa [mem_comap, ContinuousLinearMap.coe_coe, map_sub, hfix] at h
     · intro l hl
-      rw [scaling_eq_pow_mul_eval, inner_sub_left, hGramSchmidtOrth (s k) _ (subset_span ⟨s l, hs hl, rfl⟩),
+      rw [hCSubProjection, inner_sub_left, hGramSchmidtOrth (s k) _ (subset_span ⟨s l, hs hl, rfl⟩),
         hGramSchmidtOrth (s k) _ (hKLeSpan k (K.starProjection_apply_mem _)), sub_zero]
   have hc : LinearIndependent ℝ c := by
     refine (hb.comp s hs.injective).map (f := (Kᗮ.starProjection : E →ₗ[ℝ] E)) ?_
     rw [Submodule.disjoint_def]
-    intro v hWitness hNz2
+    intro v hWitness hOrthogonal
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, starProjection_orthogonal_val,
-        sub_eq_zero] at hNz2
-    have hvMemK : v ∈ K := by rw [hNz2]; exact K.starProjection_apply_mem v
+        sub_eq_zero] at hOrthogonal
+    have hvMemK : v ∈ K := by rw [hOrthogonal]; exact K.starProjection_apply_mem v
     have hdis := hb.disjoint_span_image (s := Set.range s) (t := Set.Iio i) (by
       rw [Set.disjoint_left]
       rintro _ ⟨k, rfl⟩ (h : s k < i)
@@ -174,7 +174,7 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
       omega)
     rw [Set.range_comp] at hWitness
     exact Submodule.disjoint_def.1 hdis v hWitness hvMemK
-  have hProdBound : ∏ k, ‖gramSchmidt ℝ c k‖ = ∏ k ∈ Finset.Icc i j, ‖gramSchmidt ℝ b k‖ := by
+  have hProdNeZero15 : ∏ k, ‖gramSchmidt ℝ c k‖ = ∏ k ∈ Finset.Icc i j, ‖gramSchmidt ℝ b k‖ := by
     simp_rw [hgs]
     refine Finset.prod_nbij s (fun a _ => ?_) (fun a _ a' _ h => hs.injective h)
         (fun l hl => ?_) fun _ _ => rfl
@@ -184,21 +184,21 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
     · rw [Finset.mem_coe, Finset.mem_Icc, Fin.le_def, Fin.le_def] at hl
       exact ⟨⟨l - i, by omega⟩, Finset.mem_coe.2 (Finset.mem_univ _),
         Fin.ext (by rw [hsVal]; show (i : ℕ) + (l - i) = l; omega)⟩
-  obtain ⟨x, hx, hx0, hxLe⟩ := exists_short_lattice_vector3 E m c (by omega) hc
-  have hSpan : span ℤ (Set.range c) =
+  obtain ⟨x, hx, hx0, hNormLe63⟩ := exists_short_lattice_vector3 E m c (by omega) hc
+  have hSpanEq59 : span ℤ (Set.range c) =
       (span ℤ (Set.range (b ∘ s))).map ((Kᗮ.starProjection : E →ₗ[ℝ] E).restrictScalars ℤ) := by
     rw [map_span, ← Set.range_comp]
     rfl
-  rw [hSpan] at hx
+  rw [hSpanEq59] at hx
   obtain ⟨x', hx', rfl⟩ := Submodule.mem_map.1 hx
-  rw [hP] at hx0 hxLe
+  rw [hP] at hx0 hNormLe63
   have hxPrimeMemSpan : x' ∈ span ℤ (Set.range b) := span_mono (Set.range_comp_subset_range s b) hx'
   have hxPrimeNotMemK : x' ∉ K := fun h => hx0 (by rw [starProjection_eq_self_iff.2 h, sub_self])
-  have hle := hkz i x' hxPrimeMemSpan hxPrimeNotMemK (K.starProjection x') (K.starProjection_apply_mem x')
+  have hle := hReduced31 i x' hxPrimeMemSpan hxPrimeNotMemK (K.starProjection x') (K.starProjection_apply_mem x')
   calc ‖gramSchmidt ℝ b i‖ ^ m ≤ ‖x' - K.starProjection x'‖ ^ m :=
         pow_le_pow_left₀ (norm_nonneg _) hle m
-    _ ≤ √(m : ℝ) ^ m * ∏ k, ‖gramSchmidt ℝ c k‖ := hxLe
-    _ = _ := by rw [hProdBound]
+    _ ≤ √(m : ℝ) ^ m * ∏ k, ‖gramSchmidt ℝ c k‖ := hNormLe63
+    _ = _ := by rw [hProdNeZero15]
 
 end ArithmeticCore.NumberFields
 
@@ -241,7 +241,7 @@ theorem exists_short_dual_vector_tail {d : ℕ} (b : Fin d → E) (hb : LinearIn
   have hon : Orthonormal ℝ e := (gramSchmidtNormed_orthonormal hb).comp emb hEmbInj
   let P : ℝ := ∏ k, ‖gramSchmidt ℝ b (emb k)‖
   have hP : 0 < P := Finset.prod_pos fun k _ => norm_pos_iff.2 (gramSchmidt_ne_zero _ hb)
-  have hProdBound : ∏ k ∈ Finset.Ici i, ‖gramSchmidt ℝ b k‖ = P := by
+  have hProdNeZero15 : ∏ k ∈ Finset.Ici i, ‖gramSchmidt ℝ b k‖ = P := by
     have hI : Finset.Ici i = Finset.univ.image emb := by
       ext k
       simp only [Finset.mem_Ici, Finset.mem_image, Finset.mem_univ, true_and, emb, Fin.ext_iff,
@@ -269,9 +269,9 @@ theorem exists_short_dual_vector_tail {d : ℕ} (b : Fin d → E) (hb : LinearIn
     rw [h0, abs_zero] at hAbsDetInv; exact (inv_pos.2 hP).ne' hAbsDetInv.symm)
   let v : Fin m → Fin m → ℝ := fun k l => W k l
   have hWitness : LinearIndependent ℝ v := Matrix.linearIndependent_rows_of_isUnit hW
-  obtain ⟨x, hx, hx0, hxLe⟩ := exists_lattice_vector_pow_le_det m hm0 v hWitness
+  obtain ⟨x, hx, hx0, hNormLe63⟩ := exists_lattice_vector_pow_le_det m hm0 v hWitness
   have hMatrixOfV : Matrix.of v = W := rfl
-  rw [hMatrixOfV, hAbsDetInv] at hxLe
+  rw [hMatrixOfV, hAbsDetInv] at hNormLe63
   obtain ⟨n, hn⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hx
   have hxn : ∀ l, x l = ∑ k, (n k : ℝ) * W k l := fun l => by
     rw [← hn, Finset.sum_apply]; simp [v, zsmul_eq_mul]
@@ -324,11 +324,11 @@ theorem exists_short_dual_vector_tail {d : ℕ} (b : Fin d → E) (hb : LinearIn
         _ = m * |x l₀| ^ 2 := by simp
     have hle : ‖∑ l, x l • e l‖ ≤ √m * |x l₀| :=
       (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 hsq
-    rw [hProdBound]
+    rw [hProdNeZero15]
     calc ‖∑ l, x l • e l‖ ^ m * P ≤ (√m * |x l₀|) ^ m * P :=
           mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hle m) hP.le
       _ = √m ^ m * (|x l₀| ^ m * P) := by ring
-      _ ≤ √m ^ m * (P⁻¹ * P) := by gcongr; exact hxLe l₀
+      _ ≤ √m ^ m * (P⁻¹ * P) := by gcongr; exact hNormLe63 l₀
       _ = √m ^ m := by rw [inv_mul_cancel₀ hP.ne', mul_one]
 
 end ArithmeticCore.NumberFields
@@ -338,7 +338,7 @@ open scoped InnerProductSpace
 open InnerProductSpace Submodule
 
 theorem gram_schmidt_le_of_dual_minimum : gramSchmidtDualMinimumBound := by
-  intro E _ _ d b ρ hb hkz hρ i
+  intro E _ _ d b ρ hb hReduced31 hρ i
   have hi : (i : ℕ) < d := i.isLt
   obtain ⟨j, hj⟩ : ∃ j : Fin d, (j : ℕ) = d - 1 := ⟨⟨d - 1, by omega⟩, rfl⟩
   have hij : i ≤ j := by rw [Fin.le_def]; omega
@@ -348,9 +348,9 @@ theorem gram_schmidt_le_of_dual_minimum : gramSchmidtDualMinimumBound := by
     have := k.isLt
     simp only [Finset.mem_Icc, Finset.mem_Ici, Fin.le_def]
     omega
-  have hBound := gram_schmidt_pow_le_interval_prod b hb hkz i j hij
+  have hBound := gram_schmidt_pow_le_interval_prod b hb hReduced31 i j hij
   rw [hm, hIccEq] at hBound
-  obtain ⟨y, hyMem, hy0, hyNorm, hValLe⟩ := exists_short_dual_vector_tail b hb i
+  obtain ⟨y, hyMem, hy0, hyNorm, hNorm22⟩ := exists_short_dual_vector_tail b hb i
   set m := d - (i : ℕ)
   set A := ‖gramSchmidt ℝ b i‖
   set P := ∏ k ∈ Finset.Ici i, ‖gramSchmidt ℝ b k‖
@@ -418,7 +418,7 @@ theorem exists_basis_lower_unitriangular {M E ι : Type} [AddCommGroup M] [AddCo
     [Module ℝ E] {d : ℕ}
     (ψ : M →+ E) (hψ : Function.Injective ψ) (v : Module.Basis ι ℤ M) (b : Fin d → E)
     (hb : LinearIndependent ℝ b)
-    (hSpan : Submodule.span ℤ (Set.range b) = Submodule.span ℤ (Set.range (ψ ∘ v)))
+    (hSpanEq59 : Submodule.span ℤ (Set.range b) = Submodule.span ℤ (Set.range (ψ ∘ v)))
     (U : Matrix (Fin d) (Fin d) ℤ) (hU : isLowerUnitriangular U) :
     ∃ ω : Module.Basis (Fin d) ℤ M, ∀ i, ψ (ω i) = ∑ j, (U i j : ℝ) • b j := by
   set r : Fin d → E := fun i => ∑ j, (U i j : ℝ) • b j
@@ -432,7 +432,7 @@ theorem exists_basis_lower_unitriangular {M E ι : Type} [AddCommGroup M] [AddCo
   have hLinIndepInt : LinearIndependent ℤ r := hrR.restrict_scalars' ℤ
   let f : M →ₗ[ℤ] E := ψ.toIntLinearMap
   have hrange : LinearMap.range f = span ℤ (Set.range r) := by
-    rw [hsr, hSpan, LinearMap.range_eq_map, ← v.span_eq, Submodule.map_span, ← Set.range_comp]
+    rw [hsr, hSpanEq59, LinearMap.range_eq_map, ← v.span_eq, Submodule.map_span, ← Set.range_comp]
     rfl
   let e : M ≃ₗ[ℤ] span ℤ (Set.range r) :=
     (LinearEquiv.ofInjective f hψ).trans (LinearEquiv.ofEq _ _ hrange)

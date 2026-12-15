@@ -148,10 +148,10 @@ open IntegerMultipleFromCharpoly in
 theorem integer_multiple_of_charpoly_bound : VarietyHeights.IntegerMultipleFromCharpoly := by
   intro hχ g k σ _ _ θ Φ Ψ hθ hΦ hΨ
   classical
-  obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hθ
-  set φ : MvPolynomial σ ℤ →+* MvPolynomial σ k := (aeval (X : σ → MvPolynomial σ k)).toRingHom with hPhiEq4
+  obtain ⟨μ, hμ0, hMuSpec, hMuBound⟩ := hθ
+  set φ : MvPolynomial σ ℤ →+* MvPolynomial σ k := (aeval (X : σ → MvPolynomial σ k)).toRingHom with hPsiDef7
   have hφ : ∀ p, φ p = map (Int.castRingHom k) p := fun p => by
-    rw [hPhiEq4]
+    rw [hPsiDef7]
     induction p using MvPolynomial.induction_on with
     | C a => simp
     | add p q hp hq => rw [map_add, map_add, hp, hq]
@@ -160,11 +160,11 @@ theorem integer_multiple_of_charpoly_bound : VarietyHeights.IntegerMultipleFromC
     have h : (φ : MvPolynomial σ ℤ → MvPolynomial σ k) = map (Int.castRingHom k) := funext hφ
     rw [h]
     exact map_injective _ (Int.castRingHom k).injective_int
-  have hRb := bounded_rename_unit_none (σ := σ) hSpan5
+  have hRb := bounded_rename_unit_none (σ := σ) hMuSpec
   set P := optionEquivLeft ℤ σ (rename (fun _ : Unit => (none : Option σ)) μ) with hPEq
   have hP0 : P ≠ 0 := (map_ne_zero_iff _ (optionEquivLeft ℤ σ).injective).2
     ((map_ne_zero_iff _ (rename_injective _ fun a b _ => Subsingleton.elim a b)).2 hμ0)
-  have hEvalZero27 : P.eval₂ φ (C θ) = 0 := by
+  have hPEval : P.eval₂ φ (C θ) = 0 := by
     have h : ∀ q : MvPolynomial Unit ℤ, aeval (fun o : Option σ => o.elim (C θ) (X : σ → MvPolynomial σ k))
         (rename (fun _ : Unit => (none : Option σ)) q) = C (aeval (fun _ : Unit => θ) q) := by
       intro q
@@ -172,24 +172,24 @@ theorem integer_multiple_of_charpoly_bound : VarietyHeights.IntegerMultipleFromC
       | C a => simp
       | add p q hp hq => simp only [map_add, hp, hq]
       | mul_X p i hp => simp [hp]
-    rw [hPhiEq4, hPEq, eval2_optionEquivLeft2, h, hRelBound4, map_zero]
-  have hPolyBound3 : P.natDegree ≤ g := by
+    rw [hPsiDef7, hPEq, eval2_optionEquivLeft2, h, hMuBound, map_zero]
+  have hPDegLe : P.natDegree ≤ g := by
     rw [hPEq, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree _ none).trans hRb.1
   have hd : 1 ≤ P.natDegree := by
     by_contra hlt
     have h0 : P.natDegree = 0 := by omega
     have hC := Polynomial.eq_C_of_natDegree_eq_zero h0
-    rw [hC, Polynomial.eval₂_C] at hEvalZero27
+    rw [hC, Polynomial.eval₂_C] at hPEval
     refine hP0 ?_
-    rw [hC, (map_eq_zero_iff φ hPhiInj).1 hEvalZero27, map_zero]
+    rw [hC, (map_eq_zero_iff φ hPhiInj).1 hPEval, map_zero]
   set c := P.leadingCoeff
   have hc0 : φ c ≠ 0 := (map_ne_zero_iff φ hPhiInj).2 (Polynomial.leadingCoeff_ne_zero.2 hP0)
   have hcb : Bounded2 g c := bounded_coeff_optionEquivLeft hRb _
   set W := P.integralNormalization with hCast2
-  have hWAux : W.Monic := Polynomial.monic_integralNormalization hP0
-  have hTotalDegLe : W.natDegree = P.natDegree := Polynomial.natDegree_integralNormalization
-  have hFrame : ∀ j, Bounded2 (g * g) (W.coeff j) := fun j => by
+  have hWMonic : W.Monic := Polynomial.monic_integralNormalization hP0
+  have hWDeg : W.natDegree = P.natDegree := Polynomial.natDegree_integralNormalization
+  have hWCoeffBdd : ∀ j, Bounded2 (g * g) (W.coeff j) := fun j => by
     rw [hCast2, Polynomial.integralNormalization_coeff]
     split_ifs
     · exact MonicRootAddMulBound.bounded_one _
@@ -200,26 +200,26 @@ theorem integer_multiple_of_charpoly_bound : VarietyHeights.IntegerMultipleFromC
       calc g + (P.natDegree - 1 - j) * g = ((P.natDegree - 1 - j) + 1) * g := by ring
         _ ≤ g * g := Nat.mul_le_mul_right g ht
   set α : MvPolynomial σ k := φ c * C θ with hAlphaEq2
-  have hRootW : W.eval₂ φ α = 0 := by
+  have hWEval : W.eval₂ φ α = 0 := by
     have h := Polynomial.integralNormalization_eval₂_leadingCoeff_mul hd φ (C θ)
-    rw [hEvalZero27, mul_zero] at h
+    rw [hPEval, mul_zero] at h
     exact h
   set T := MonicRootAddMulBound.companionMatrix W
-  have hBoundAux4 : ∀ a b, Bounded2 (g * g) (T a b) := MonicRootAddMulBound.bounded_companion_entry W hFrame
+  have hTBdd : ∀ a b, Bounded2 (g * g) (T a b) := MonicRootAddMulBound.bounded_companion_entry W hWCoeffBdd
   set u : Fin W.natDegree → MvPolynomial σ k := fun i => α ^ (i : ℕ) with huEq
-  have hTPow : (T.map φ) *ᵥ u = α • u := by
+  have hTEigen : (T.map φ) *ᵥ u = α • u := by
     funext i
     rw [Pi.smul_apply, smul_eq_mul, ← pow_succ']
-    exact sum_companionMatrix_mul_pow φ W hWAux α hRootW i
+    exact sum_companionMatrix_mul_pow φ W hWMonic α hWEval i
   set Q := optionEquivLeft ℤ σ Φ with hQDef
-  have hDegBound2 : Q.natDegree ≤ g := by
+  have hQDeg : Q.natDegree ≤ g := by
     rw [hQDef, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree _ none).trans hΦ.1
   set M : Matrix (Fin W.natDegree) (Fin W.natDegree) (MvPolynomial σ ℤ) :=
     ∑ j ∈ Finset.range (g + 1), (c ^ (g - j) * Q.coeff j) • T ^ j with hMDef
   have he : Fintype.card (Fin W.natDegree) ≤ g := by
-    rw [Fintype.card_fin, hTotalDegLe]
-    exact hPolyBound3
+    rw [Fintype.card_fin, hWDeg]
+    exact hPDegLe
   have hMb : ∀ a b, Bounded2 ((g + 1) ^ 3) (M a b) := by
     intro a b
     rw [hMDef, Matrix.sum_apply]
@@ -230,37 +230,37 @@ theorem integer_multiple_of_charpoly_bound : VarietyHeights.IntegerMultipleFromC
       rw [Matrix.smul_apply, smul_eq_mul]
       refine MonicRootAddMulBound.bounded_mono92 ?_ (MonicRootAddMulBound.bounded_mul26
         (MonicRootAddMulBound.bounded_mul26 (bounded_pow hcb (g - j)) (bounded_coeff_optionEquivLeft hΦ j))
-        (bounded_pow_entry T hBoundAux4 j a b))
+        (bounded_pow_entry T hTBdd j a b))
       have h1 : (g - j) * g ≤ g * g := Nat.mul_le_mul_right g (Nat.sub_le g j)
       have h2 : j * (g * g + Fintype.card (Fin W.natDegree)) ≤ g * (g * g + g) :=
         Nat.mul_le_mul hj (by omega)
       omega
-  have hMapEq8 : M.map φ = ∑ j ∈ Finset.range (g + 1), φ (c ^ (g - j) * Q.coeff j) • (T.map φ) ^ j := by
+  have hMMap : M.map φ = ∑ j ∈ Finset.range (g + 1), φ (c ^ (g - j) * Q.coeff j) • (T.map φ) ^ j := by
     ext a b
     simp only [hMDef, Matrix.map_apply, Matrix.sum_apply, map_sum, Matrix.smul_apply, smul_eq_mul, map_mul,
       ← Matrix.map_pow]
   have hsum : ∑ j ∈ Finset.range (g + 1), φ (c ^ (g - j) * Q.coeff j) * α ^ j = φ c ^ g * Ψ := by
-    have hTransform2 : Ψ = Q.eval₂ φ (C θ) := by rw [hPhiEq4, hQDef, eval2_optionEquivLeft2]
-    rw [hTransform2, Polynomial.eval₂_eq_sum_range' φ (Nat.lt_succ_of_le hDegBound2), Finset.mul_sum]
+    have hPsiEq : Ψ = Q.eval₂ φ (C θ) := by rw [hPsiDef7, hQDef, eval2_optionEquivLeft2]
+    rw [hPsiEq, Polynomial.eval₂_eq_sum_range' φ (Nat.lt_succ_of_le hQDeg), Finset.mul_sum]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' : j ≤ g := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
     rw [map_mul, map_pow, hAlphaEq2, mul_pow, ← pow_sub_mul_pow (φ c) hj']
     ring
-  have hMAux3 : (M.map φ) *ᵥ u = (φ c ^ g * Ψ) • u := by
-    rw [hMapEq8, sum_smul_mulVec, ← hsum, Finset.sum_smul]
-    exact Finset.sum_congr rfl fun j _ => by rw [pow_mulVec_of_eigenvector _ u α hTPow j, smul_smul]
+  have hMEigen : (M.map φ) *ᵥ u = (φ c ^ g * Ψ) • u := by
+    rw [hMMap, sum_smul_mulVec, ← hsum, Finset.sum_smul]
+    exact Finset.sum_congr rfl fun j _ => by rw [pow_mulVec_of_eigenvector _ u α hTEigen j, smul_smul]
   have hu0 : u ≠ 0 := fun h => by
     have h1 := congrFun h ⟨0, by omega⟩
     simp [huEq] at h1
-  have hPos12 : φ c ^ g * Ψ ≠ 0 := mul_ne_zero (pow_ne_zero _ hc0) hΨ
-  have hCharpolyRoot : (M.charpoly.map φ).eval (φ c ^ g * Ψ) = 0 := by
+  have hEigenNe : φ c ^ g * Ψ ≠ 0 := mul_ne_zero (pow_ne_zero _ hc0) hΨ
+  have hCharpolyEval : (M.charpoly.map φ).eval (φ c ^ g * Ψ) = 0 := by
     rw [← Matrix.charpoly_map, Matrix.eval_charpoly]
     refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨u, hu0, ?_⟩
-    rw [Matrix.sub_mulVec, hMAux3]
+    rw [Matrix.sub_mulVec, hMEigen]
     funext x
     simp [Matrix.scalar_apply]
   have hdvd : φ c ^ g * Ψ ∣ φ M.charpoly.trailingCoeff := by
-    have h := root_dvd_coeff_of_lower_eq_zero (M.charpoly.map φ) _ hPos12 hCharpolyRoot M.charpoly.natTrailingDegree
+    have h := root_dvd_coeff_of_lower_eq_zero (M.charpoly.map φ) _ hEigenNe hCharpolyEval M.charpoly.natTrailingDegree
       fun d hd => by rw [Polynomial.coeff_map, Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd, map_zero]
     rw [Polynomial.coeff_map] at h
     exact h

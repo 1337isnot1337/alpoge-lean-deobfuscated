@@ -44,14 +44,14 @@ theorem point_bounds_of_implicit_height (hPolyBound15 : PolynomialBoundPropertie
     (hE : PointBounds2.TangentMinorHeightBound E) : TangentMinorEstimate (fun n β _ => E (powerDegreeBound G n β)) fun n β d L =>
       E (powerDegreeBound G n β) * (d * (1 + Real.log d) ^ E (powerDegreeBound G n β) + L) + d := by
   intro n β σ ν _ _ _ _ R hσ hν hR F _ _ x v htan
-  have hOneLe := fun l => logHeight_dependent_coord_le hPolyBound15 hG htan l (hR l)
+  have hBoundAtLevel := fun l => logHeight_dependent_coord_le hPolyBound15 hG htan l (hR l)
   have hg : powerDegreeBound G n β = n + 2 ^ β * (1 + 2 ^ β * G (2 ^ β)) := rfl
   have hB : 1 ≤ 2 ^ β := Nat.one_le_two_pow
   have hcast : (2 : ℝ) ^ β = ((2 ^ β : ℕ) : ℝ) := by push_cast; rfl
   beta_reduce
   rw [hcast]
   generalize powerDegreeBound G n β = g at hg ⊢
-  generalize G (2 ^ β) = K at hg hOneLe
+  generalize G (2 ^ β) = K at hg hBoundAtLevel
   generalize 2 ^ β = B at hν hR hg hB ⊢
   have hBg : n + B ≤ g := by nlinarith [Nat.zero_le (B * (B * K))]
   refine (hE g σ ν (off_lines_criterion R) (by rw [Fintype.card_sum]; omega) (fun l => ?_) F x v htan).imp_right
@@ -59,16 +59,16 @@ theorem point_bounds_of_implicit_height (hPolyBound15 : PolynomialBoundPropertie
   · have h1 : B ≤ 2 ^ 2 ^ g := le_trans (by omega) (Nat.lt_two_pow_self.le.trans (Nat.lt_two_pow_self (n := 2 ^ g)).le)
     exact (hPolyBound15 (Option σ) (σ ⊕ ν) _ 0 (R l) 0).2.2.2.2.2.2.2.2.2.1 ((hPolyBound15 (Option σ) σ _ _ (R l) 0).1 h1 (hR l)) _
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hIndexJ : 0 ≤ ∑ i, logHeight₁ (x (.inl i)) := Finset.sum_nonneg fun i _ => zero_le_logHeight₁ _
-  have hsum := Finset.sum_le_card_nsmul Finset.univ _ _ fun l _ => hOneLe l
-  have hSumLe : finrank ℚ F * NumberFields.parameterBound4 (E g) F =
+  have hLeftHeightSumNonneg : 0 ≤ ∑ i, logHeight₁ (x (.inl i)) := Finset.sum_nonneg fun i _ => zero_le_logHeight₁ _
+  have hsum := Finset.sum_le_card_nsmul Finset.univ _ _ fun l _ => hBoundAtLevel l
+  have hFinrankMulHeightRecursion : finrank ℚ F * NumberFields.parameterBound4 (E g) F =
       E g * (finrank ℚ F * (1 + Real.log (finrank ℚ F)) ^ E g + Real.log |(discr F : ℝ)|) := by
     rw [NumberFields.parameterBound4, NumberFields.logRootDiscriminant]
     field_simp
-  rw [Fintype.sum_sum_type, hSumLe]
+  rw [Fintype.sum_sum_type, hFinrankMulHeightRecursion]
   rw [nsmul_eq_mul, Finset.card_univ] at hsum
   generalize ∑ l, logHeight₁ (x (.inr l)) = J' at hsum ⊢
-  generalize ∑ i, logHeight₁ (x (.inl i)) = J at hsum hIndexJ ⊢
+  generalize ∑ i, logHeight₁ (x (.inl i)) = J at hsum hLeftHeightSumNonneg ⊢
   generalize (finrank ℚ F : ℝ) = d at hsum hd ⊢
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg _

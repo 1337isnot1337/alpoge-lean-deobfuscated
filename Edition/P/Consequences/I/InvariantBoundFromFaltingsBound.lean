@@ -26,7 +26,7 @@ private lemma abs_disc_le_max_invariants (W : WeierstrassCurve ℤ) :
   have h4 := neg_abs_le (W.c₄ ^ 3)
   have hC6Sq := sq_nonneg W.c₆
   have m1 := le_max_left (|W.c₄| ^ 3) (W.c₆ ^ 2)
-  have rho_inv_mul_rho := le_max_right (|W.c₄| ^ 3) (W.c₆ ^ 2)
+  have hLeMax := le_max_right (|W.c₄| ^ 3) (W.c₆ ^ 2)
   rw [ha] at h3 h4
   rw [abs_le]
   constructor <;> linarith
@@ -71,22 +71,22 @@ theorem invariant_bound_of_faltings_bound : InvariantBoundOfFaltingsBound := by
   set S := invariantSize complexCurve
   have hS1 : 1 ≤ S := by rw [hInvSize]; exact_mod_cast hDiscAbsGeOne.trans hM
   have hS0 : 0 < S := by linarith
-  have hDeltaNormLower : 1 ≤ ‖complexCurve.Δ‖ := by rw [hNormDisc]; exact_mod_cast hDiscAbsGeOne
-  have hDeltaNormUpper : ‖complexCurve.Δ‖ ≤ S := by rw [hNormDisc, hInvSize]; exact_mod_cast hM
-  have hComplexDelta : complexCurve.Δ ≠ 0 := by
+  have hOneLeNorm : 1 ≤ ‖complexCurve.Δ‖ := by rw [hNormDisc]; exact_mod_cast hDiscAbsGeOne
+  have hNormLeS : ‖complexCurve.Δ‖ ≤ S := by rw [hNormDisc, hInvSize]; exact_mod_cast hM
+  have hDiscNe : complexCurve.Δ ≠ 0 := by
     intro h
-    rw [h, norm_zero] at hDeltaNormLower
+    rw [h, norm_zero] at hOneLeNorm
     linarith
   set A := importedCurveArea complexCurve
   have hp : 0 < S ^ (-(1 / 6 : ℝ)) := rpow_pos_of_pos hS0 _
-  have hAPos : 0 < A := lt_of_lt_of_le hp (hLowBound complexCurve hComplexDelta)
+  have hAPos : 0 < A := lt_of_lt_of_le hp (hLowBound complexCurve hDiscNe)
   set s := log S with hs
   have hs0 : 0 ≤ s := log_nonneg hS1
-  have hqLower : 1 ≤ S / ‖complexCurve.Δ‖ := by rw [le_div_iff₀ (by linarith)]; linarith
-  have hqPos2 : 0 ≤ log (S / ‖complexCurve.Δ‖) := log_nonneg hqLower
-  have hqs : log (S / ‖complexCurve.Δ‖) ≤ s := log_le_log (by linarith) (div_le_self hS0.le hDeltaNormLower)
+  have hOneLeRatio : 1 ≤ S / ‖complexCurve.Δ‖ := by rw [le_div_iff₀ (by linarith)]; linarith
+  have hLogNonneg : 0 ≤ log (S / ‖complexCurve.Δ‖) := log_nonneg hOneLeRatio
+  have hqs : log (S / ‖complexCurve.Δ‖) ≤ s := log_le_log (by linarith) (div_le_self hS0.le hOneLeNorm)
   have hAUpper : A ≤ max C0 1 * (S ^ (-(1 / 6 : ℝ)) * (1 + s)) := by
-    calc A ≤ C0 * S ^ (-(1 / 6 : ℝ)) * (1 + log (S / ‖complexCurve.Δ‖)) := hC0Bound complexCurve hComplexDelta
+    calc A ≤ C0 * S ^ (-(1 / 6 : ℝ)) * (1 + log (S / ‖complexCurve.Δ‖)) := hC0Bound complexCurve hDiscNe
       _ = C0 * (S ^ (-(1 / 6 : ℝ)) * (1 + log (S / ‖complexCurve.Δ‖))) := by ring
       _ ≤ max C0 1 * (S ^ (-(1 / 6 : ℝ)) * (1 + s)) := by
         apply mul_le_mul (le_max_left _ _) _ (by positivity) (by positivity)

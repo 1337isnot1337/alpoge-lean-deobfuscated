@@ -22,7 +22,7 @@ theorem trace_dual_linearIndependent (𝓑 : IntegralBasisData k K) : LinearInde
   rw [Fintype.linearIndependent_iff]
   intro g hg i
   have h := congrArg (fun x => Algebra.trace k⟮𝓑.t⟯ K (𝓑.ω i * x)) hg
-  simpa [Finset.mul_sum, mul_smul_comm, 𝓑.trace_dualBasis_mul] using h
+  simpa [Finset.mul_sum, mul_smul_comm, 𝓑.deltaBound] using h
 
 def dual_bound_exists (𝓑 : IntegralBasisData k K) : Basis (Fin (𝓑.m + 1)) k⟮𝓑.t⟯ K :=
   haveI : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
@@ -34,7 +34,7 @@ theorem sum_trace_smul_dual_eq (𝓑 : IntegralBasisData k K) (s : K) :
   have h : ∀ l, Algebra.trace k⟮𝓑.t⟯ K (s * 𝓑.ω l) = (dual_bound_exists 𝓑).repr s l := by
     intro l
     conv_lhs => rw [← (dual_bound_exists 𝓑).sum_repr s]
-    simp [hb, Finset.sum_mul, mul_comm (𝓑.dual _) (𝓑.ω l), 𝓑.trace_dualBasis_mul]
+    simp [hb, Finset.sum_mul, mul_comm (𝓑.dual _) (𝓑.ω l), 𝓑.deltaBound]
   simp_rw [h, ← hb]
   exact (dual_bound_exists 𝓑).sum_repr s
 
@@ -90,7 +90,7 @@ theorem scaled_basis_isIntegral_inv (𝓑 : IntegralBasisData k K) (l : Fin (�
   have hc : aeval 𝓑.t (𝓑.table i j a) * 𝓑.t ^ 𝓑.d a / 𝓑.t ^ (𝓑.d i + 𝓑.d j) ∈ Algebra.adjoin k {𝓑.t⁻¹} := by
     by_cases h0 : 𝓑.table i j a = 0
     · simp [h0]
-    · exact aeval_mul_pow_div_mem_adjoin_inv ht (𝓑.tableBound i j a h0)
+    · exact aeval_mul_pow_div_mem_adjoin_inv ht (𝓑.tableIntegral i j a h0)
   have : (aeval 𝓑.t (𝓑.table i j a) * 𝓑.t ^ 𝓑.d a / 𝓑.t ^ (𝓑.d i + 𝓑.d j)) * (𝓑.ω a / 𝓑.t ^ 𝓑.d a) =
       (⟨_, hc⟩ : Algebra.adjoin k {𝓑.t⁻¹}) • (𝓑.ω a / 𝓑.t ^ 𝓑.d a) := rfl
   rw [this]
@@ -148,10 +148,10 @@ theorem exists_trace_polynomial_degree_bound [CharZero k] (hD : TraceDualCriteri
   have hScalarCondition : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
   have hfin : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   have heq := adjoin_inv_eq_adjoin2 (k := k) 𝓑.t
-  have hFinite : FiniteDimensional k⟮𝓑.t⁻¹⟯ K := heq ▸ hfin
-  have hGeneric : Transcendental k 𝓑.t⁻¹ := fun h => 𝓑.transcendental (by simpa using h.inv)
+  have hFinInv : FiniteDimensional k⟮𝓑.t⁻¹⟯ K := heq ▸ hfin
+  have hTransInv : Transcendental k 𝓑.t⁻¹ := fun h => 𝓑.transcendental (by simpa using h.inv)
   have h1 := (hD k K 𝓑.t s 𝓑.transcendental hfin).1 (fun O hO _ => regular_differential_mem_local_span hs O hO)
-  have h2 := (hD k K 𝓑.t⁻¹ (-(𝓑.t ^ 2 * s)) hGeneric hFinite).1
+  have h2 := (hD k K 𝓑.t⁻¹ (-(𝓑.t ^ 2 * s)) hTransInv hFinInv).1
     (fun O hO _ => by rw [neg_square_smul_d_inv hScalarCondition]; exact regular_differential_mem_local_span hs O hO)
   obtain ⟨p, hp⟩ : ∃ p : k[X], aeval 𝓑.t p = (Algebra.trace k⟮𝓑.t⟯ K (s * 𝓑.ω l) : K) := by
     have := h1 (𝓑.ω l) (omega_is_integral 𝓑 l)
@@ -182,9 +182,9 @@ theorem regular_coeff_mem_span [CharZero k] (hD : TraceDualCriterion) (𝓑 : In
     s ∈ Submodule.span k (Set.range 𝓑.s) := by
   rw [← sum_trace_smul_dual_eq 𝓑 s]
   refine Submodule.sum_mem _ fun l _ => ?_
-  obtain ⟨p, hp, hdeg⟩ := exists_trace_polynomial_degree_bound hD 𝓑 hs l
+  obtain ⟨p, hp, hReprEq⟩ := exists_trace_polynomial_degree_bound hD 𝓑 hs l
   rw [Algebra.smul_def, IntermediateField.algebraMap_apply, hp]
-  rcases hdeg with rfl | hdeg
+  rcases hReprEq with rfl | hReprEq
   · simp
   rw [aeval_eq_sum_range, Finset.sum_mul]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -232,8 +232,8 @@ theorem bijective_smul_d_parameter [CharZero k] (𝓑 : IntegralBasisData k K) :
   refine ⟨fun s s' h => ?_, fun w => ?_⟩
   · have := congrArg 𝓑.D.liftKaehlerDifferential h
     simpa [Derivation.liftKaehlerDifferential_comp_D, 𝓑.hTrans4] using this
-  · obtain ⟨b, hb⟩ := ArithmeticCore.forAllCurveFunctionFields.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
-      (ArithmeticCore.forAllCurveFunctionFields.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
+  · obtain ⟨b, hb⟩ := ArithmeticCore.hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
+      (ArithmeticCore.hData34.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
     refine ⟨b.repr w (), ?_⟩
     simp only
     rw [← hb]
@@ -253,7 +253,7 @@ theorem differential_basis_of_trace_duality : TraceToDifferentialBasis := by
     exact ⟨s, regular_coeff_mem_span hD 𝓑 hw, rfl⟩
   have : FiniteDimensional k (Submodule.span k (Set.range 𝓑.s)) :=
     FiniteDimensional.span_of_finite k (Set.finite_range _)
-  refine ⟨differential_coeffs_linearIndependent 𝓑, fun s hs => regular_coeff_mem_span hD 𝓑 hs, ?_, fun hOff2 => ?_, hbij⟩
+  refine ⟨differential_coeffs_linearIndependent 𝓑, fun s hs => regular_coeff_mem_span hD 𝓑 hs, ?_, fun element => ?_, hbij⟩
   · calc genus2 k K = finrank k (regularDifferentials k K) := rfl
       _ ≤ finrank k ((Submodule.span k (Set.range 𝓑.s)).map φ) := Submodule.finrank_mono hle
       _ ≤ finrank k (Submodule.span k (Set.range 𝓑.s)) := Submodule.finrank_map_le φ _
@@ -262,7 +262,7 @@ theorem differential_basis_of_trace_duality : TraceToDifferentialBasis := by
       refine le_antisymm hle ?_
       rw [Submodule.map_span, Submodule.span_le]
       rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact hOff2 a
+      exact element a
     rw [genus2, heq, ← (Submodule.equivMapOfInjective φ hbij.1 _).finrank_eq,
       finrank_span_eq_card (differential_coeffs_linearIndependent 𝓑)]
 end ArithmeticResults.Curves2

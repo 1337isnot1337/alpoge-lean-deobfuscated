@@ -46,29 +46,29 @@ open SubalgebraRelationTransfer in
 theorem subalgebra_relation_transfer : SubalgebraRelationTransfer := by
   intro g K τ _ _ t θ ht hθ hsize
   classical
-  obtain ⟨H, hHNonneg, hErrorBound, hHNonneg2⟩ := hsize
-  have hThetaMul2 : θ ∈ Subalgebra.algebraicClosure ℚ K := (Subalgebra.mem_algebraicClosure ℚ K).2 hθ
+  obtain ⟨H, hHNeZero, hHBounded, hHEvalZero⟩ := hsize
+  have hThetaMem : θ ∈ Subalgebra.algebraicClosure ℚ K := (Subalgebra.mem_algebraicClosure ℚ K).2 hθ
   have hS : AlgebraicIndependent (Subalgebra.algebraicClosure ℚ K) t := ht.subalgebraAlgebraicClosure
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 (Option τ) (τ ⊕ Unit) g g H H
+  obtain ⟨-, -, -, -, -, -, -, -, -, hDegBound, -⟩ := polynomial_bound_properties2 (Option τ) (τ ⊕ Unit) g g H H
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hsum, -⟩ := polynomial_bound_properties2 τ Unit g g 0 0
-  have hb2 := hRename hErrorBound (Equiv.optionEquivSumPUnit τ)
-  have hEntropyLe : sumAlgEquiv ℤ τ Unit (rename (Equiv.optionEquivSumPUnit τ) H) ≠ 0 := by
+  have hb2 := hDegBound hHBounded (Equiv.optionEquivSumPUnit τ)
+  have hSumAlgNeZero : sumAlgEquiv ℤ τ Unit (rename (Equiv.optionEquivSumPUnit τ) H) ≠ 0 := by
     intro h
-    apply hHNonneg
+    apply hHNeZero
     have h1 : rename (Equiv.optionEquivSumPUnit τ) H = 0 :=
       (sumAlgEquiv ℤ τ Unit).injective (h.trans (map_zero _).symm)
     exact rename_injective _ (Equiv.injective _) (h1.trans (map_zero _).symm)
-  obtain ⟨m, hm⟩ := ne_zero_iff.1 hEntropyLe
-  have hQ : map (aeval (R := ℤ) fun _ : Unit => (⟨θ, hThetaMul2⟩ : Subalgebra.algebraicClosure ℚ K)).toRingHom
+  obtain ⟨m, hm⟩ := ne_zero_iff.1 hSumAlgNeZero
+  have hQ : map (aeval (R := ℤ) fun _ : Unit => (⟨θ, hThetaMem⟩ : Subalgebra.algebraicClosure ℚ K)).toRingHom
       (sumAlgEquiv ℤ τ Unit (rename (Equiv.optionEquivSumPUnit τ) H)) = 0 := by
     refine (injective_iff_map_eq_zero
       (aeval t : MvPolynomial τ (Subalgebra.algebraicClosure ℚ K) →ₐ[_] K)).1 hS _ ?_
     rw [aeval_map_option_subalgebra]
-    exact hHNonneg2
+    exact hHEvalZero
   refine ⟨_, hm, hsum _ hb2 m, ?_⟩
   have h1 := congrArg (fun q : MvPolynomial τ (Subalgebra.algebraicClosure ℚ K) => q.coeff m) hQ
   simp only [MvPolynomial.coeff_map, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h1
   have h2 := congrArg Subtype.val h1
-  exact (coe_aeval_unit_subalgebra _ ⟨θ, hThetaMul2⟩ _).symm.trans h2
+  exact (coe_aeval_unit_subalgebra _ ⟨θ, hThetaMem⟩ _).symm.trans h2
 
 end ArithmeticCore.VarietyHeights

@@ -23,13 +23,13 @@ namespace IsSequencePushforward
 
 private theorem ker_comp_eq_ker_subscheme_comp {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     Scheme.Hom.ker (f ≫ g) = Scheme.Hom.ker ((Scheme.Hom.ker f).subschemeι ≫ g) :=
-  (ker_comp_eq_pushforward f g).trans (pushforwardIdeal_eq_ker g f.ker)
+  (ker_comp_eq_pushforward_ideal f g).trans (pushforwardIdeal_eq_ker g f.ker)
 
 theorem comp {Y H X : Scheme.{u}} (σ : Y ⟶ H) [IsClosedImmersion σ]
     (ρ : H ⟶ X) [IsClosedImmersion ρ]
     {s : BlowupSequence2 Y} {t : BlowupSequence2 H} {u : BlowupSequence2 X}
-    (hNoetherianT2 : ∀ i : ℕ, i ≤ t.length → AlgebraicGeometry.IsNoetherian (t.modelOver i))
-    (hNoetherianU : ∀ i : ℕ, i ≤ u.length → AlgebraicGeometry.IsNoetherian (u.modelOver i))
+    (hNoetherianT2 : ∀ i : ℕ, i ≤ t.length → AlgebraicGeometry.IsNoetherian (t.obj2 i))
+    (hNoetherianU : ∀ i : ℕ, i ≤ u.length → AlgebraicGeometry.IsNoetherian (u.obj2 i))
     (hst : IsSequencePushforward σ s t) (htu : IsSequencePushforward ρ t u) :
     IsSequencePushforward (σ ≫ ρ) s u := by
   obtain ⟨hTowerA, a, hIndexBound8, ha0, hasq, hac, hak⟩ := hst
@@ -119,7 +119,7 @@ theorem of_iso_both {S X : Scheme.{u}} (j : S ⟶ X) [IsClosedImmersion j]
     {s s' : BlowupSequence2 S} {t t' : BlowupSequence2 X}
     (hs : s.IsSequenceIso s') (ht : t.IsSequenceIso t') (h : IsSequencePushforward j s t) :
     IsSequencePushforward j s' t' :=
-  IsSequencePushforward.of_equiv3 j (of_iso_left j hs h) ht
+  IsSequencePushforward.of_sequence_iso j (of_iso_left j hs h) ht
 
 end IsSequencePushforward
 

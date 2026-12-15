@@ -35,7 +35,7 @@ private theorem exists_nonsingular_minor_spanning_columns {L D : ℕ} (A : Matri
   have h0 : ∃ (κ : Type) (a : κ → Fin D), Function.Injective a ∧
       Submodule.span ℚ (Set.range (A.col ∘ a)) = Submodule.span ℚ (Set.range A.col) ∧
       LinearIndependent ℚ (A.col ∘ a) := exists_linearIndependent' ℚ A.col
-  obtain ⟨κ, a, ha, homogeneous_eq_span_variable_pow, hli⟩ := h0
+  obtain ⟨κ, a, ha, hSpan2, hli⟩ := h0
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
@@ -54,33 +54,33 @@ private theorem exists_nonsingular_minor_spanning_columns {L D : ℕ} (A : Matri
   have h1 : ∃ (μ : Type) (b : μ → Fin L), Function.Injective b ∧
       Submodule.span ℚ (Set.range (B.row ∘ b)) = Submodule.span ℚ (Set.range B.row) ∧
       LinearIndependent ℚ (B.row ∘ b) := exists_linearIndependent' ℚ B.row
-  obtain ⟨μ, b, hb, hbSpan, hLinearIndependent3⟩ := h1
+  obtain ⟨μ, b, hb, hbSpan, hRowLi⟩ := h1
   have : Finite μ := Finite.of_injective b hb
   let _ : Fintype μ := Fintype.ofFinite μ
-  let bas := Module.Basis.mk hLinearIndependent3 (hbSpan.trans htop).ge
+  let bas := Module.Basis.mk hRowLi (hbSpan.trans htop).ge
   have hcard : Fintype.card (Fin (Fintype.card κ)) = Fintype.card μ := by
     rw [← Module.finrank_eq_card_basis bas, Module.finrank_fin_fun, Fintype.card_fin]
   let e2 : Fin (Fintype.card κ) ≃ μ := Fintype.equivOfCardEq hcard
   refine ⟨Fintype.card κ, b ∘ e2, S, hb.comp e2.injective, hSInj, ?_, ?_⟩
-  · have hAction4 : (A.submatrix (b ∘ e2) S).row = (B.row ∘ b) ∘ e2 := by ext i j; simp [B]
-    have hColIndep : LinearIndependent ℚ (A.submatrix (b ∘ e2) S).row := by
-      rw [hAction4]; exact hLinearIndependent3.comp e2 e2.injective
+  · have hRowEq : (A.submatrix (b ∘ e2) S).row = (B.row ∘ b) ∘ e2 := by ext i j; simp [B]
+    have hRowLi2 : LinearIndependent ℚ (A.submatrix (b ∘ e2) S).row := by
+      rw [hRowEq]; exact hRowLi.comp e2 e2.injective
     exact ((Matrix.isUnit_iff_isUnit_det _).mp
-      (Matrix.linearIndependent_rows_iff_isUnit.mp hColIndep)).ne_zero
+      (Matrix.linearIndependent_rows_iff_isUnit.mp hRowLi2)).ne_zero
   · intro d
-    rw [hrange, homogeneous_eq_span_variable_pow]
+    rw [hrange, hSpan2]
     exact Submodule.subset_span ⟨d, rfl⟩
 
 theorem scaled_integral_solution_bound : BoundedRationalImageDenominator := by
   intro L D H C' hC
   let A : Matrix (Fin L) (Fin D) ℚ := fun r d => (C' r d : ℚ)
-  obtain ⟨ρ, R, S, hR, hS, hDetAux4, hSpan⟩ := exists_nonsingular_minor_spanning_columns A
+  obtain ⟨ρ, R, S, hR, hS, hDet, hSpan⟩ := exists_nonsingular_minor_spanning_columns A
   have hρ : ρ ≤ L := by simpa using Fintype.card_le_of_injective R hR
   let N : Matrix (Fin ρ) (Fin ρ) ℤ := fun i j => C' (R i) (S j)
   let subMat : Matrix (Fin ρ) (Fin ρ) ℚ := A.submatrix R S
   have hMapN : (Int.castRingHom ℚ).mapMatrix N = subMat := by ext i j; rfl
-  have hNAux : ∀ i j, |N i j| ≤ (H + 1 : ℤ) := fun i j => (hC _ _).trans (by linarith)
-  have hDet4 : ((N.det : ℤ) : ℚ) = subMat.det := by
+  have hNBound : ∀ i j, |N i j| ≤ (H + 1 : ℤ) := fun i j => (hC _ _).trans (by linarith)
+  have hDetCast : ((N.det : ℤ) : ℚ) = subMat.det := by
     rw [← hMapN]; exact (Int.castRingHom ℚ).map_det N
   have hadj : ∀ i j, ((N.adjugate i j : ℤ) : ℚ) = subMat.adjugate i j := by
     intro i j
@@ -97,16 +97,16 @@ theorem scaled_integral_solution_bound : BoundedRationalImageDenominator := by
       split_ifs
       · simp
       · simp; positivity
-    · exact hNAux k l
-  refine ⟨N.det, fun h => hDetAux4 (by rw [← hDet4, h, Int.cast_zero]),
-    minor_det_abs_le_bound hρ N hNAux, ?_⟩
-  rintro v V hWitness ⟨t, ht⟩
-  have hvMem5 : (fun r => (v r : ℚ)) ∈ Submodule.span ℚ (Set.range fun i => A.col (S i)) := by
+    · exact hNBound k l
+  refine ⟨N.det, fun h => hDet (by rw [← hDetCast, h, Int.cast_zero]),
+    minor_det_abs_le_bound hρ N hNBound, ?_⟩
+  rintro v V hV ⟨t, ht⟩
+  have hVSpan : (fun r => (v r : ℚ)) ∈ Submodule.span ℚ (Set.range fun i => A.col (S i)) := by
     have : (fun r => (v r : ℚ)) = ∑ d, t d • A.col d := by
       ext r; simp [ht r, Finset.sum_apply, A, mul_comm]; rfl
     rw [this]
     exact Submodule.sum_mem _ fun d _ => Submodule.smul_mem _ _ (hSpan d)
-  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hvMem5
+  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hVSpan
   have hvu : ∀ r, (v r : ℚ) = ∑ i, A r (S i) * u i := by
     intro r
     have := congrFun hu r
@@ -114,12 +114,12 @@ theorem scaled_integral_solution_bound : BoundedRationalImageDenominator := by
     rw [← this]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   let w : Fin ρ → ℤ := fun i => ∑ j, N.adjugate i j * v (R j)
-  have hvAux3 : (fun j => (v (R j) : ℚ)) = subMat *ᵥ u := by
+  have hRestrictEq : (fun j => (v (R j) : ℚ)) = subMat *ᵥ u := by
     ext j; simp [mulVec, dotProduct, hvu, subMat]
   have hw : ∀ i, (w i : ℚ) = subMat.det * u i := by
     intro i
     have key : subMat.adjugate *ᵥ (fun j => (v (R j) : ℚ)) = subMat.det • u := by
-      rw [hvAux3, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
+      rw [hRestrictEq, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
     have := congrFun key i
     simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at this
     rw [← this]
@@ -130,7 +130,7 @@ theorem scaled_integral_solution_bound : BoundedRationalImageDenominator := by
       _ ≤ ∑ _j : Fin ρ, (minorDeterminantBound L H : ℤ) * V :=
           Finset.sum_le_sum fun j _ => by
             rw [abs_mul]
-            exact mul_le_mul (hAdjBound i j) (hWitness _) (abs_nonneg _) (by positivity)
+            exact mul_le_mul (hAdjBound i j) (hV _) (abs_nonneg _) (by positivity)
       _ = (ρ : ℤ) * minorDeterminantBound L H * V := by simp [Finset.sum_const]; ring
       _ ≤ (L : ℤ) * minorDeterminantBound L H * V := by gcongr
   let y : Fin D → ℤ := fun d => ∑ i, if S i = d then w i else 0
@@ -141,7 +141,7 @@ theorem scaled_integral_solution_bound : BoundedRationalImageDenominator := by
       simp
     rw [h1]
     have h2 : ((∑ i, C' r (S i) * w i : ℤ) : ℚ) = ((N.det * v r : ℤ) : ℚ) := by
-      rw [Int.cast_sum, Int.cast_mul, hDet4, hvu r, Finset.mul_sum]
+      rw [Int.cast_sum, Int.cast_mul, hDetCast, hvu r, Finset.mul_sum]
       simp_rw [Int.cast_mul, hw]
       exact Finset.sum_congr rfl fun i _ => by rw [show A r (S i) = (C' r (S i) : ℚ) from rfl]; ring
     exact_mod_cast h2

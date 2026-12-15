@@ -29,10 +29,9 @@ theorem tangent_eq_zero_of_vanish_off_domain (S : NonsingularRelationSystem β x
   · exact hoff l hl
 
 omit [Fintype τ] in
-theorem pderiv_eq_zero_of_fiber_var (S : NonsingularRelationSystem β x n) {i l : τ} (hi : i ∈ S.D) (hBetaAux3 : β i =
-    true) (hBetaAux4 : β l = false) :
+theorem pderiv_eq_zero_of_fiber_var (S : NonsingularRelationSystem β x n) {i l : τ} (hi : i ∈ S.D) (hTrue2 : β i = true) (hFalse2 : β l = false) :
     pderiv l (S.R i) = 0 :=
-  pderiv_eq_zero_of_notMem_vars fun h => by simpa [hBetaAux4] using S.base i hi hBetaAux3 l h
+  pderiv_eq_zero_of_notMem_vars fun h => by simpa [hFalse2] using S.base i hi hTrue2 l h
 
 theorem eq_zero_of_base_tangent_zero (S : NonsingularRelationSystem β x n) (y : τ → F) (hoff : ∀ l, ¬ (l ∈ S.D ∧ β l = true) → y l = 0)
     (htan : ∀ i ∈ S.D, β i = true → ∑ l, y l * aeval x (pderiv l (S.R i)) = 0) : ∀ l, y l = 0 := by
@@ -42,16 +41,16 @@ theorem eq_zero_of_base_tangent_zero (S : NonsingularRelationSystem β x n) (y :
   · exact hoff l hl
   set J := Matrix.of fun i j : S.D => aeval x (pderiv j.1 (S.R i.1)) with hIndexJ
   set b : S.D → Bool := fun i => β i.1 with hb
-  have hTriangle : J.BlockTriangular b := by
+  have hBlockTri : J.BlockTriangular b := by
     intro i j hij
     have hij' : β j.1 = false ∧ β i.1 = true := by
       revert hij
       simp only [hb]
       cases β j.1 <;> cases β i.1 <;> decide
     simp [hIndexJ, pderiv_eq_zero_of_fiber_var S i.2 hij'.2 hij'.1]
-  have hDetAux4 : (J.toSquareBlock b true).det ≠ 0 := by
+  have hBlockDet : (J.toSquareBlock b true).det ≠ 0 := by
     have h := S.jacobian
-    rw [hTriangle.det] at h
+    rw [hBlockTri.det] at h
     exact (Finset.prod_ne_zero_iff.mp h) true (Finset.mem_image.mpr ⟨⟨l, hl.1⟩, Finset.mem_univ _, hl.2⟩)
   have hWitness : Matrix.mulVec (J.toSquareBlock b true) (fun j => y j.1.1) = 0 := by
     funext i
@@ -68,7 +67,7 @@ theorem eq_zero_of_base_tangent_zero (S : NonsingularRelationSystem β x n) (y :
     by_cases ha : β a = true
     · simp [ha, mul_comm]
     · simp [ha, hoff a (fun h => ha h.2)]
-  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hWitness
+  have h0 := Matrix.eq_zero_of_mulVec_eq_zero hBlockDet hWitness
   exact congrFun h0 ⟨⟨l, hl.1⟩, hl.2⟩
 
 theorem fiber_homogeneity_sum_eq_zero (S : NonsingularRelationSystem β x n) {i : τ} (hi : i ∈ S.D) :
@@ -89,29 +88,29 @@ end VerticalTangentProperties
 open VerticalTangentProperties in
 theorem vertical_tangent_properties : VerticalTangentProperties := by
   intro τ F _ _ _ β x n S v hWitness
-  have saturated_subring_count_le : ∀ s ∉ S.D, β s = false → ∀ l, β l = true → v s l = 0 := by
-    intro s hs hBetaAux19
+  have hVanishOff : ∀ s ∉ S.D, β s = false → ∀ l, β l = true → v s l = 0 := by
+    intro s hs hBetaFalse
     have h := eq_zero_of_base_tangent_zero S (fun l => if β l = true then v s l else 0) ?_ ?_
     · intro l hl
       simpa [hl] using h l
     · intro l hl
       by_cases hβ : β l = true
-      · have hLD : l ∉ S.D := fun h => hl ⟨h, hβ⟩
-        have hsAux7 : s ≠ l := fun h => by simp_all
-        simp [hβ, (hWitness s hs).1 l hLD, hsAux7]
+      · have hlNotD : l ∉ S.D := fun h => hl ⟨h, hβ⟩
+        have hNeL : s ≠ l := fun h => by simp_all
+        simp [hβ, (hWitness s hs).1 l hlNotD, hNeL]
       · simp [hβ]
-    · intro i hi hBetaAux3
+    · intro i hi hTrue2
       rw [← (hWitness s hs).2 i hi]
       refine Finset.sum_congr rfl fun l _ => ?_
       by_cases hβ : β l = true
       · simp [hβ]
-      · simp [hβ, pderiv_eq_zero_of_fiber_var S hi hBetaAux3 (by simpa using hβ)]
-  refine ⟨saturated_subring_count_le, ?_⟩
+      · simp [hβ, pderiv_eq_zero_of_fiber_var S hi hTrue2 (by simpa using hβ)]
+  refine ⟨hVanishOff, ?_⟩
   set P := Finset.univ.filter (fun s => s ∉ S.D ∧ β s = false) with hP
   set y : τ → F := fun l => (if β l = false then x l else 0) - ∑ s ∈ P, x s * v s l with hy
-  have hZeroTerm := tangent_eq_zero_of_vanish_off_domain S y ?_ ?_
+  have hSolve := tangent_eq_zero_of_vanish_off_domain S y ?_ ?_
   · intro l hl
-    have := hZeroTerm l
+    have := hSolve l
     simp only [hy, hl, ite_true, sub_eq_zero] at this
     exact this
   · intro l hl
@@ -120,8 +119,8 @@ theorem vertical_tangent_properties : VerticalTangentProperties := by
     · simp only [hβ, ↓reduceIte]
       rw [Finset.sum_eq_single l]
       · simp [(hWitness l hl).1 l hl]
-      · intro s hs hsAux7
-        simp [(hWitness s (Finset.mem_filter.mp hs).2.1).1 l hl, hsAux7]
+      · intro s hs hNeL
+        simp [(hWitness s (Finset.mem_filter.mp hs).2.1).1 l hl, hNeL]
       · intro h
         exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ l, hl, hβ⟩) h
     · simp only [hβ]
@@ -129,7 +128,7 @@ theorem vertical_tangent_properties : VerticalTangentProperties := by
       · simp
       · intro s hs
         have := (Finset.mem_filter.mp hs).2
-        simp [saturated_subring_count_le s this.1 this.2 l (by simpa using hβ)]
+        simp [hVanishOff s this.1 this.2 l (by simpa using hβ)]
   · intro i hi
     simp only [hy, sub_mul, Finset.sum_sub_distrib, fiber_homogeneity_sum_eq_zero S hi, Finset.sum_mul]
     rw [Finset.sum_comm]

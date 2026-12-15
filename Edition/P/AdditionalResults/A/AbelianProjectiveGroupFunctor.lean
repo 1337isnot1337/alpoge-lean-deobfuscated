@@ -85,10 +85,10 @@ def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.chartEvalHom3 k (ρ i)
       have := hφ (C a)
       simp only [AbelianVariety2.importedCharts.chartEvalHom3, coe_eval₂Hom, eval₂_C, aeval_C] at this
       exact this
-    obtain ⟨P, hP, hVal2⟩ := c.exists_point_of_bounded φ hc
+    obtain ⟨P, hP, hPSpec⟩ := c.exists_point_of_bounded φ hc
     refine ⟨Additive.ofMul P, hP, fun i => ?_⟩
     change x i = value2 P.left _ (c.ratio j i)
-    rw [hVal2]
+    rw [hPSpec]
     have := hφ (X i)
     simp only [AbelianVariety2.importedCharts.chartEvalHom3, coe_eval₂Hom, eval₂_X, aeval_X] at this
     exact this.symm
@@ -96,11 +96,11 @@ def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.chartEvalHom3 k (ρ i)
     rintro R _ _ P Q j x ⟨hP, hx⟩ ⟨hQ, hy⟩
     exact c.ext_of_chart_ratios hP hQ fun i => (hx i).symm.trans (hy i)
   compatible3 := by
-    rintro R _ _ P i j x y ⟨hjAux2, hx⟩ ⟨hPi, hy⟩
+    rintro R _ _ P i j x y ⟨hPx, hx⟩ ⟨hPi, hy⟩
     funext l
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [hx l, hx i, hy l]
-    exact c.ratio_mul R _ i j l hPi hjAux2
+    exact c.ratio_mul R _ i j l hPi hPx
   smul := by
     rintro R _ _ P i j x u - ⟨hP, hx⟩ hu
     have hi : ⊤ ≤ P.toMul.left ⁻¹ᵁ c.domain i :=

@@ -282,7 +282,7 @@ theorem GaloisIntertwinerLifts.isomorphic_of_equivariant_period_equiv (h : Galoi
     (AnalyticUniformization2.intertwinesGalois_iff hφ hφ s).2 fun N m => by
       choose n hn using fun i => ZMod.intCast_surjective (((F.law s).map (· N) *ᵥ fun i =>
         (m i : ZMod N)) i)
-      have hs := (F.hGaloisAction s N m n).2 (funext hn).symm
+      have hs := (F.smul_torsion_iff s N m n).2 (funext hn).symm
       refine inj ?_
       rw [hs, value]
       exact action s _ _ _ _ (F.isOfFinAddOrder_torsion N m) (F.map_torsion _) (value _)
@@ -464,7 +464,7 @@ theorem chart_points_iff_theta [Fintype ι] (frames : HasGaloisTorsionLaws) (lin
       ProjectiveCoordinateCover.HasProjectiveCoords.descend4 c (algebraMap K AlgebraicClosureRat) e (P := (u z).toOverHom)
       ((hu.co z).coordinates_iff_unit_smul.2 ⟨Units.mk0 a a₀, hy⟩)
     exact ⟨Q, hQ, Points2.ext hQ'⟩
-  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, ⟨c.U, c.t, c.hSegment, c.cover, c.one, c.inf, c.mul,
+  refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, ⟨c.U, c.t, c.hAffine6, c.cover, c.one, c.inf, c.mul,
     c.gen⟩,
     linear.isomorphic_of_equivariant_period_equiv F F' (L.symm.trans T.symm.toLinearEquiv) (fun z =>
       ?_) fun γ Q Q' z w fin hQ hQ' hw => ?_,

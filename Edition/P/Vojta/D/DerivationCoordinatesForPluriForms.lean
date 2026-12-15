@@ -24,11 +24,11 @@ private theorem derivation_vanishes_on_number_field (d : Derivation ℚ K K) (a 
     d (algebraMap k K a) = 0 := by
   have hint : IsIntegral ℚ a := Algebra.IsIntegral.isIntegral a
   have hsep : (minpoly ℚ a).Separable := (minpoly.irreducible hint).separable
-  have hRoot5 : Polynomial.aeval (algebraMap k K a) (minpoly ℚ a) = 0 := by
+  have hMinpolyZero : Polynomial.aeval (algebraMap k K a) (minpoly ℚ a) = 0 := by
     rw [Polynomial.aeval_algebraMap_apply, minpoly.aeval, map_zero]
   have h := d.map_aeval (minpoly ℚ a) (algebraMap k K a)
-  rw [hRoot5, map_zero] at h
-  exact (smul_eq_zero.mp h.symm).resolve_left (hsep.aeval_derivative_ne_zero hRoot5)
+  rw [hMinpolyZero, map_zero] at h
+  exact (smul_eq_zero.mp h.symm).resolve_left (hsep.aeval_derivative_ne_zero hMinpolyZero)
 
 private noncomputable def asNumberFieldDerivation (d : Derivation ℚ K K) : Derivation k K K :=
   Derivation.mk'
@@ -109,7 +109,7 @@ private theorem differential_coordinates_bijective {n : ℕ} (shiftDerivation : 
   have : FiniteDimensional K (Ω[K⁄k]) := Module.Finite.of_injective _ hinj
   have hle : finrank K (Ω[K⁄k]) ≤ n := by
     simpa using LinearMap.finrank_le_finrank_of_injective hinj
-  have hControl4 : n ≤ finrank K (Ω[K⁄k]) := by
+  have hnLeRank : n ≤ finrank K (Ω[K⁄k]) := by
     have := (functionals_linear_independent (k := k) shiftDerivation).fintype_card_le_finrank
     rwa [Fintype.card_fin, Subspace.dual_finrank_eq] at this
   refine ⟨hinj, ?_⟩
@@ -135,7 +135,7 @@ private theorem top_exterior_evaluation_bijective {n : ℕ} (shiftDerivation : B
   have : FiniteDimensional K (Ω[K⁄k]) := Module.Finite.of_injective _ hinj
   let e := LinearEquiv.ofBijective (differentialCoordinates k shiftDerivation) ⟨hinj, hsurj⟩
   have hrank : finrank K (Ω[K⁄k]) = n := by simpa using e.finrank_eq
-  have hBase4 : topExteriorEvaluation k shiftDerivation (exteriorPower.ιMulti K n fun i => e.symm (Pi.single i 1)) = 1 := by
+  have hPairingOne : topExteriorEvaluation k shiftDerivation (exteriorPower.ιMulti K n fun i => e.symm (Pi.single i 1)) = 1 := by
     rw [topExteriorEvaluation, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti,
       AlternatingMap.compLinearMap_apply]
     have : (fun i => differentialCoordinates k shiftDerivation (e.symm (Pi.single i 1))) = (1 : Matrix (Fin n) (Fin n) K) := by
@@ -149,7 +149,7 @@ private theorem top_exterior_evaluation_bijective {n : ℕ} (shiftDerivation : B
     exact Matrix.det_one
   have hs : Function.Surjective (topExteriorEvaluation k shiftDerivation) := fun y =>
     ⟨y • exteriorPower.ιMulti K n fun i => e.symm (Pi.single i 1), by
-      rw [map_smul, hBase4, smul_eq_mul, mul_one]⟩
+      rw [map_smul, hPairingOne, smul_eq_mul, mul_one]⟩
   refine ⟨?_, hs⟩
   rwa [LinearMap.injective_iff_surjective_of_finrank_eq_finrank]
   rw [exteriorPower.finrank_eq, hrank, Nat.choose_self, finrank_self]

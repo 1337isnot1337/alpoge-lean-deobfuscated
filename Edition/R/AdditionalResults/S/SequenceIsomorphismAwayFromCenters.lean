@@ -52,7 +52,7 @@ private theorem isIso_stage_map_away_from_centers {X : Scheme.{u}} (s : BlowupSe
       intro x hx
       have h1 := hs i hi' ((s.structureMap2 i ⁻¹ᵁ U).ι.base x) hx
       have hxV : (s.structureMap2 i ⁻¹ᵁ U).ι.base x
-          ∈ ((s.structureMap2 i ⁻¹ᵁ U : (s.modelOver i).Opens) : Set (s.modelOver i)) := by
+          ∈ ((s.structureMap2 i ⁻¹ᵁ U : (s.obj2 i).Opens) : Set (s.obj2 i)) := by
         rw [← Scheme.Opens.range_ι]
         exact Set.mem_range_self x
       have h2' : (s.structureMap2 i).base ((s.structureMap2 i ⁻¹ᵁ U).ι.base x) ∈ (U : Set X) := hxV

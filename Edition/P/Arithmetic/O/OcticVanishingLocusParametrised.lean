@@ -11,8 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
-    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace core_property_holds
 
@@ -66,8 +65,8 @@ theorem exists_fourth_root_of_vanishing {K : Type} [Field K] [CharZero K] (m p t
     ∃ W : K, W ^ 4 = X ^ 4 ∧ p = (W - 2) ^ 8 := by
   subst hm ht
   rw [octic_auxiliary_poly_factorization, ← conjugate_factor_product X p i hi] at h
-  have hTwoPowEight : (256 : K) ≠ 0 := by norm_num
-  simp only [mul_eq_zero, sub_eq_zero, hTwoPowEight, false_or] at h
+  have h256Ne : (256 : K) ≠ 0 := by norm_num
+  simp only [mul_eq_zero, sub_eq_zero, h256Ne, false_or] at h
   rcases h with (h | h) | h | h
   · exact ⟨X, rfl, h⟩
   · exact ⟨-X, by ring, by rw [h]; ring⟩
@@ -92,10 +91,10 @@ theorem exists_curve_point_of_vanishing {K : Type} [Field K] [CharZero K] [IsAlg
   have hsum : (x ^ 2 + 3 - 2 * y) ^ 2 + (x ^ 2 + 3 + 2 * y) ^ 2 = 32 + 2 * X ^ 4 := by
     rw [← hW]
     linear_combination 8 * hy
-  have hProdBound : (x ^ 2 + 3 - 2 * y) ^ 2 * (x ^ 2 + 3 + 2 * y) ^ 2 = (x + 1 - 2) ^ 8 := by
+  have hQuarticId : (x ^ 2 + 3 - 2 * y) ^ 2 * (x ^ 2 + 3 + 2 * y) ^ 2 = (x + 1 - 2) ^ 8 := by
     linear_combination (-4 * ((x ^ 2 + 3) ^ 2 - 4 * y ^ 2 + (x - 1) ^ 4)) * hy
   have hq : (v 0 - (x ^ 2 + 3 - 2 * y) ^ 2) * (v 0 - (x ^ 2 + 3 + 2 * y) ^ 2) = 0 := by
-    linear_combination (-v 0) * hsum + hProdBound - hp
+    linear_combination (-v 0) * hsum + hQuarticId - hp
   rw [hWitness]
   rcases mul_eq_zero.1 hq with h | h
   · refine ⟨(x, y), hy, ?_⟩
@@ -118,29 +117,29 @@ theorem core_property_holds : IsRightInvertible := by
         fin_cases j <;> rfl
       rw [Fin.sum_univ_four, h3] at hs
       rw [hWitness, core_property_holds.octic_eq_quartic_composite] at ho
-      have hAuxBound : (u 0 - u 1) ^ 8 = 0 := by rw [← ho]; unfold octicAuxiliaryPolynomial; ring
-      have hPair2 : u 0 - u 1 = 0 := pow_eq_zero_iff (by norm_num) |>.1 hAuxBound
+      have hDiffPow8 : (u 0 - u 1) ^ 8 = 0 := by rw [← ho]; unfold octicAuxiliaryPolynomial; ring
+      have hDiffZero : u 0 - u 1 = 0 := pow_eq_zero_iff (by norm_num) |>.1 hDiffPow8
       refine ⟨u 0, Or.inl ?_⟩
       conv_lhs => rw [hWitness]
       rw [core_property_holds.smul_vec_four]
-      exact core_property_holds.vec_four_congr (by ring) (by linear_combination -hPair2)
-        (by linear_combination hs + hPair2) (by ring)
-    · obtain ⟨c, hcDef⟩ : ∃ c : K, c = -u 3 / 32 := ⟨_, rfl⟩
+      exact core_property_holds.vec_four_congr (by ring) (by linear_combination -hDiffZero)
+        (by linear_combination hs + hDiffZero) (by ring)
+    · obtain ⟨c, hCDef⟩ : ∃ c : K, c = -u 3 / 32 := ⟨_, rfl⟩
       have hc : c ≠ 0 := by
         intro h
-        rw [hcDef] at h
+        rw [hCDef] at h
         apply h3
         linear_combination -32 * h
-      have hVal : (c⁻¹ • u) 3 = -32 := by
+      have hScaled3 : (c⁻¹ • u) 3 = -32 := by
         show c⁻¹ * u 3 = -32
-        rw [inv_mul_eq_iff_eq_mul₀ hc, hcDef]
+        rw [inv_mul_eq_iff_eq_mul₀ hc, hCDef]
         ring
       have hvs : ∑ i, (c⁻¹ • u) i = 0 := by
         simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hs, mul_zero]
       have hvo : planeOcticForm (c⁻¹ • u) = 0 := by rw [core_property_holds.plane_octic_form_smul2, ho, mul_zero]
-      obtain ⟨P, hP, symplecticPoly⟩ := core_property_holds.exists_curve_point_of_vanishing _ hvs hVal hvo
+      obtain ⟨P, hP, hPEq⟩ := core_property_holds.exists_curve_point_of_vanishing _ hvs hScaled3 hvo
       refine ⟨c, Or.inr ⟨P, hP, ?_⟩⟩
-      rw [← symplecticPoly, smul_smul, mul_inv_cancel₀ hc, one_smul]
+      rw [← hPEq, smul_smul, mul_inv_cancel₀ hc, one_smul]
   · rintro ⟨c, h | ⟨⟨x, y⟩, hP, h⟩⟩ <;> subst h
     · constructor
       · rw [Fin.sum_univ_four]
@@ -155,8 +154,7 @@ theorem core_property_holds : IsRightInvertible := by
         show c * (x ^ 2 + 3 - 2 * y) ^ 2 + c * (x ^ 2 + 3 + 2 * y) ^ 2 + c * (-2 * (x + 1) ^ 4)
           + c * (-32) = 0
         linear_combination (8 * c) * hy
-      · rw [core_property_holds.plane_octic_form_smul2, core_property_holds.curvePointMap_apply,
-          core_property_holds.octic_eq_quartic_composite]
+      · rw [core_property_holds.plane_octic_form_smul2, core_property_holds.curvePointMap_apply, core_property_holds.octic_eq_quartic_composite]
         have hz : octicAuxiliaryPolynomial (4 * (((x + 1) ^ 4 - 16) ^ 2 - (x + 1 - 2) ^ 8)) ((x + 1 - 2) ^ 8)
             (64 * (x + 1) ^ 4) = 0 := by
           rw [core_property_holds.octic_auxiliary_poly_factorization]

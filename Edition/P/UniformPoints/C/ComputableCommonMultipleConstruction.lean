@@ -21,7 +21,7 @@ theorem exists_computable_common_multiple {C : ℕ → ℕ → ℕ} (hCComputabl
     ⟨_, Primrec.nat_add.comp (Primrec.nat_add.comp (Primrec.nat_mul.comp n1 (hPowPrimrec.comp (Primrec.nat_mul.comp t n1) Primrec.fst)) t) Primrec.fst, fun _ _ => rfl⟩
   have c : Computable fun p : ℕ × ℕ => (2 * C p.1 p.2 + B (S (p.1, C p.1 p.2))).factorial := branchSelector.to_comp.comp (Computable₂.comp Primrec.nat_add.to_comp
     (Computable₂.comp Primrec.nat_mul.to_comp (Computable.const 2) hCComputable) (hBComputable.comp (cS.to_comp.comp (Computable.fst.pair hCComputable))))
-  refine ⟨fun n m => (2 * C n m + B (S (n, C n m))).factorial, c, fun n m => ⟨Nat.factorial_pos _, S (n, C n m), ?_, ?_, ?_, fun l relativeMass h => Nat.dvd_factorial relativeMass (by omega)⟩⟩ <;> rw [hS] <;> omega
+  refine ⟨fun n m => (2 * C n m + B (S (n, C n m))).factorial, c, fun n m => ⟨Nat.factorial_pos _, S (n, C n m), ?_, ?_, ?_, fun l hlPos h => Nat.dvd_factorial hlPos (by omega)⟩⟩ <;> rw [hS] <;> omega
 theorem low {C n l L : ℕ} (h : L ≤ (n + 3) * l) : ∃ μ > 0, (∀ b, L * b ≤ μ * (2 * (C + 1) * (n + 3) * b)) ∧ (l ≤ C * μ → l ≤ 2 * C) := by
   have v := Nat.lt_mul_div_succ l (show 0 < 2 * (C + 1) by positivity)
   have v' := Nat.mul_div_le l (2 * (C + 1))

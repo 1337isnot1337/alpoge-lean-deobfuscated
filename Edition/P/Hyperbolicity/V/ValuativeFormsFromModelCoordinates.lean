@@ -39,8 +39,8 @@ theorem valuative_forms_of_model_local_bounds (pointExists : ModelExists) (model
   obtain ⟨Y₀⟩ := pointExists k V
   obtain ⟨Y, hY⟩ := modelExists3 k V.functionField2 ⟨Y₀⟩
   obtain ⟨C, hC⟩ := leftExtension k V.functionField2 n Y hDim15 hY
-  obtain ⟨hclosed, e, e', a, b, h, he, hb, ha, hNonzero, hInCone3⟩ := hEquivCriterion k V Y C.periodPoints2 G g hC hG hGNotMem2
-  refine hBounded10 k V.functionField2 n Y C (h * aeval a G) hn hDim15 hC hNonzero ?_
+  obtain ⟨hclosed, e, e', a, b, h, he, hb, ha, hCoeffBound, hInCone3⟩ := hEquivCriterion k V Y C.periodPoints2 G g hC hG hGNotMem2
+  refine hBounded10 k V.functionField2 n Y C (h * aeval a G) hn hDim15 hC hCoeffBound ?_
   intro y hy hy0
   rw [map_mul] at hy0
   have hh : aeval y h ≠ 0 := left_ne_zero_of_mul hy0
@@ -53,13 +53,13 @@ end ModelCoordinateComparison2
 
 open ModelCoordinateComparison2 in
 theorem open_intersection_valuative_step : ValuativeFormsOfConstantCurvesStep := by
-  intro pointExists modelExists3 leftExtension hEquivCriterion hMain35 hBounded10 k _ _ V n hn hDim15 hOpenInter
+  intro pointExists modelExists3 leftExtension hEquivCriterion hMain35 hBounded10 k _ _ V n hn hDim15 hInput
   refine valuative_forms_of_model_local_bounds pointExists modelExists3 leftExtension hEquivCriterion hBounded10 k V n 0 1 hn hDim15
     (isHomogeneous_one _ _) (Ideal.IsPrime.ne_top' ∘ (Ideal.eq_top_iff_one _).mpr) ?_
   intro Y C e _ a b h hclosed he hb _ hInCone3 y hy hh _
   refine hMain35 (Y.M + 1) n (V.M + 1) e C {y : ComplexVec (V.M + 1) | V.IsPoint2 y}
     (fun i => map (algebraMap k ℂ) (a i)) (fun l => map (algebraMap k ℂ) (b l))
-    (map (algebraMap k ℂ) h) hclosed hOpenInter he (fun i => (hb i).map _) ?_ y hy ?_
+    (map (algebraMap k ℂ) h) hclosed hInput he (fun i => (hb i).map _) ?_ y hy ?_
   · intro z hz
     simp only [eval_map_algebraMap_eq_aeval3]
     exact hInCone3 z hz

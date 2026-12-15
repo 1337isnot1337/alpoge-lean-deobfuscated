@@ -75,25 +75,25 @@ private theorem interpolation_entry_height {g : ℕ} {x y : Fin 20 → F} (hx : 
     (hy : ∀ i, ht (y i) ≤ g) (j : Fin 11 ⊕ Fin 11) (r : Option (Fin 20))
     (k : Fin 11 ⊕ Fin 11) : ht (interpolationMatrix2 x y j r k) ≤ 11 * g := by
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hPowBound8 (i : Fin 20) (k : Fin 11) : ht (y i ^ (k : ℕ)) ≤ 10 * g := by
+  have hHeightPowLe (i : Fin 20) (k : Fin 11) : ht (y i ^ (k : ℕ)) ≤ 10 * g := by
     rw [ht_pow]
     exact mul_le_mul (by exact_mod_cast Nat.lt_succ_iff.1 k.2) (hy i) (ht_nonneg _)
       (by norm_num)
   rcases r with _ | i
   · by_cases hk : k = j <;> simp [interpolationMatrix2, hk, hg]
   · rcases k with k | k
-    · exact (ht_mul_le _ _).trans (by linarith [hx i, hPowBound8 i k])
-    · exact (hPowBound8 i k).trans (by linarith)
+    · exact (ht_mul_le _ _).trans (by linarith [hx i, hHeightPowLe i k])
+    · exact (hHeightPowLe i k).trans (by linarith)
 
 private theorem iterate_bound_numeric {G : ℕ → ℕ} (h : Good G) (g : ℕ) :
     184 ^ 21 * (11 * g + 1) ≤ G^[5] g := by
   have h₃ : g + 1000 ≤ G^[3] g := h.val_add_le (h.le_growth_iterate 2 g) (h.thousand_le_iterate g)
   have h₄ : 184 ^ 21 ≤ G^[4] g := h.twice_pow_le (le_trans (by omega) h₃) (le_trans (by omega) h₃)
-  have hIterLin : 11 * g + 1 ≤ G^[4] g := le_trans (by nlinarith) (h.val_prod_le_add h₃ h₃)
-  exact h.val_prod_le_add h₄ hIterLin
+  have hIterBound : 11 * g + 1 ≤ G^[4] g := le_trans (by nlinarith) (h.val_prod_le_add h₃ h₃)
+  exact h.val_prod_le_add h₄ hIterBound
 
 theorem interpolating_curve_exists : TwentyPointInterpolationReduction := by
-  intro G G' hG hSystem4 g F _ _ x y hx hy
+  intro G G' hG hGPrime g F _ _ x y hx hy
   obtain ⟨A₀, B₀, hAB₀, hA₀, hB₀, h₀⟩ :=
     AuxiliaryLemmas.exists_linear_first_interpolation F 20 10 (fun i ↦ (x i, y i)) (by norm_num)
   set v₀ : Fin 11 ⊕ Fin 11 → F := Sum.elim (fun k ↦ A₀.coeff k) fun k ↦ B₀.coeff k
@@ -104,7 +104,7 @@ theorem interpolating_curve_exists : TwentyPointInterpolationReduction := by
       simp [polyOfCoeffs2, show ∀ k : Fin 11, A₀.coeff k = 0 from fun k ↦ hWitness (Sum.inl k)]
     · rw [← poly_of_coeffs_coeff hB₀]
       simp [polyOfCoeffs2, show ∀ k : Fin 11, B₀.coeff k = 0 from fun k ↦ hWitness (Sum.inr k)]
-  obtain ⟨v, hWitness, hvb⟩ := hSystem4 F _ _ (interpolationMatrix2 x y j) firstBasisVector
+  obtain ⟨v, hWitness, hvb⟩ := hGPrime F _ _ (interpolationMatrix2 x y j) firstBasisVector
     (11 * g) (by positivity) (interpolation_entry_height hx hy j) (fun r ↦ by
       rcases r with _ | i <;> simp [firstBasisVector])
     ⟨(v₀ j)⁻¹ • v₀, funext fun r ↦ by
@@ -115,23 +115,23 @@ theorem interpolating_curve_exists : TwentyPointInterpolationReduction := by
           poly_of_coeffs_coeff hB₀]
         simp [h₀ i, firstBasisVector]⟩
   have hN := hG.le (iterate_bound_numeric hG.1 g) (by norm_num)
-  have hScaleAux2 : 10 ≤ G' g := hG.le (le_trans (by norm_num) (hG.1.thousand_le_iterate g)) (by norm_num)
+  have hTenLe : 10 ≤ G' g := hG.le (le_trans (by norm_num) (hG.1.thousand_le_iterate g)) (by norm_num)
   have hbound (k) : ht (v k) ≤ G' g := by
     refine (hvb k).trans ?_
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_option]
     calc (8 * (((11 + 11 : ℕ) : ℝ) + 1)) ^ (20 + 1) * (11 * (g : ℝ) + 1)
         = ((184 ^ 21 * (11 * g + 1) : ℕ) : ℝ) := by push_cast; ring
       _ ≤ G' g := by exact_mod_cast hN
-  have hvAux4 : v j = 1 := by
+  have hVOne : v j = 1 := by
     simpa [interpolation_mul_vec_none, firstBasisVector] using congrFun hWitness none
   refine ⟨polyOfCoeffs2 (v ∘ Sum.inl), polyOfCoeffs2 (v ∘ Sum.inr), ?_, degree_poly_of_coeffs_le _,
-    degree_poly_of_coeffs_le _, bounded_poly_of_coeffs _ hScaleAux2 fun k ↦ hbound _,
-    bounded_poly_of_coeffs _ hScaleAux2 fun k ↦ hbound _, fun i ↦ ?_⟩
+    degree_poly_of_coeffs_le _, bounded_poly_of_coeffs _ hTenLe fun k ↦ hbound _,
+    bounded_poly_of_coeffs _ hTenLe fun k ↦ hbound _, fun i ↦ ?_⟩
   · rcases j with k | k
     · refine Or.inl fun h ↦ ?_
-      simpa [h, hvAux4] using coeff_poly_of_coeffs (v ∘ Sum.inl) k
+      simpa [h, hVOne] using coeff_poly_of_coeffs (v ∘ Sum.inl) k
     · refine Or.inr fun h ↦ ?_
-      simpa [h, hvAux4] using coeff_poly_of_coeffs (v ∘ Sum.inr) k
+      simpa [h, hVOne] using coeff_poly_of_coeffs (v ∘ Sum.inr) k
   · rw [← interpolation_mul_vec_some x y j, hWitness]
     rfl
 

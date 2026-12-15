@@ -122,19 +122,19 @@ theorem specialization_bound_with_coeffs {k K : Type} [Field k] [Field K] [Algeb
     exact ⟨β, by simpa [h, inv_div] using hβ⟩
   choose S M e hM using fun β => exists_bound_of_mem_int_adjoin h (hc β)
   refine ⟨Finset.univ.biUnion S, 1 + ∑ β, M β, ∑ β, e β, Nat.le_add_right 1 _,
-    fun F _ z hfA hInvMem19 hgA hSA w => ?_⟩
+    fun F _ z hfA hfB hgA hSA w => ?_⟩
   set E := ∑ β, e β
   set P := ∏ a ∈ Finset.univ.biUnion S, max 1 (w (z.val (algebraMap k K a)))
   have hP : 1 ≤ P ^ E := one_le_pow₀ (one_le_prod_max_one_val z w _)
-  have hPLe : 0 ≤ P ^ E := zero_le_one.trans hP
-  have hBetaAux5 : ∀ β, (∏ a ∈ S β, max 1 (w (z.val (algebraMap k K a)))) ^ e β ≤ P ^ E := fun β =>
+  have hPowNonneg : 0 ≤ P ^ E := zero_le_one.trans hP
+  have hProdLe : ∀ β, (∏ a ∈ S β, max 1 (w (z.val (algebraMap k K a)))) ^ e β ≤ P ^ E := fun β =>
     coefficient_size_pow_mono z w (Finset.subset_biUnion_of_mem S (Finset.mem_univ β))
       (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ β))
-  have hhMem : ∀ β, h β ∈ z.A := fun β => by simpa [h, div_eq_mul_inv] using mul_mem (hgA β) hInvMem19
-  have hSBound6 : ∀ β, ∀ a ∈ S β, algebraMap k K a ∈ z.A := fun β a ha =>
+  have hhMem : ∀ β, h β ∈ z.A := fun β => by simpa [h, div_eq_mul_inv] using mul_mem (hgA β) hfB
+  have hAlgMem : ∀ β, ∀ a ∈ S β, algebraMap k K a ∈ z.A := fun β a ha =>
     hSA a (Finset.mem_biUnion.mpr ⟨β, Finset.mem_univ β, ha⟩)
   set T := ⨆ β, w (z.val (g β))
-  have hWeightAux : ∀ β, w (z.val (g β)) ≤ T := fun β =>
+  have hgLe : ∀ β, w (z.val (g β)) ≤ T := fun β =>
     le_ciSup (f := fun β => w (z.val (g β))) (Finite.bddAbove_range _) β
   have hT : 0 ≤ T := Real.iSup_nonneg fun β => w.nonneg _
   have hM1 : (1 : ℝ) ≤ ((1 + ∑ β, M β : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right 1 _
@@ -143,13 +143,13 @@ theorem specialization_bound_with_coeffs {k K : Type} [Field k] [Field K] [Algeb
   · have h1 : T ≤ P ^ E * T := le_mul_of_one_le_left hT hP
     refine ⟨hle.trans (h1.trans ?_), fun _ => hle.trans h1⟩
     rw [mul_assoc]
-    exact le_mul_of_one_le_left (mul_nonneg hPLe hT) hM1
-  have ha : 0 < w (z.val f) := w.pos (FinitePlaceCertificateBound.val_ne_zero_of_inv_mem z hfA hInvMem19 hf)
+    exact le_mul_of_one_le_left (mul_nonneg hPowNonneg hT) hM1
+  have ha : 0 < w (z.val f) := w.pos (FinitePlaceCertificateBound.val_ne_zero_of_inv_mem z hfA hfB hf)
   have hw1 : ∀ β, w (z.val (h β)) ≤ 1 := by
     intro β
-    rw [show h β = g β * f⁻¹ from div_eq_mul_inv _ _, ValuativeDomination.mem_and_val_mul z (hgA β) hInvMem19,
-      FinitePlaceCertificateBound.val_inv_of_mem z hfA hInvMem19, map_mul, map_inv₀, ← div_eq_mul_inv, div_le_one ha]
-    exact (hWeightAux β).trans hlt.le
+    rw [show h β = g β * f⁻¹ from div_eq_mul_inv _ _, ValuativeDomination.mem_and_val_mul z (hgA β) hfB,
+      FinitePlaceCertificateBound.val_inv_of_mem z hfA hfB, map_mul, map_inv₀, ← div_eq_mul_inv, div_le_one ha]
+    exact (hgLe β).trans hlt.le
   have hK : f = ∑ β, c β * g β := by
     have hhf : ∀ β, h β * f = g β := fun β => div_mul_cancel₀ (g β) hf
     calc f = f * ∑ β, c β * h β := by rw [hsum, mul_one]
@@ -157,23 +157,23 @@ theorem specialization_bound_with_coeffs {k K : Type} [Field k] [Field K] [Algeb
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun β _ => by ring
       _ = _ := by simp only [hhf]
-  have hMemA : ∀ β, c β ∈ z.A := fun β => (hM β F z w hhMem (hSBound6 β) hw1).1
-  have hAux : z.val f = ∑ β, z.val (c β) * z.val (g β) := by
-    rw [hK, ValuativeDomination.val_sum_of_mem6 z _ _ fun β => mul_mem (hMemA β) (hgA β)]
-    exact Finset.sum_congr rfl fun β _ => ValuativeDomination.mem_and_val_mul z (hMemA β) (hgA β)
+  have hcMem : ∀ β, c β ∈ z.A := fun β => (hM β F z w hhMem (hAlgMem β) hw1).1
+  have hValSum : z.val f = ∑ β, z.val (c β) * z.val (g β) := by
+    rw [hK, ValuativeDomination.val_sum_of_mem6 z _ _ fun β => mul_mem (hcMem β) (hgA β)]
+    exact Finset.sum_congr rfl fun β _ => ValuativeDomination.mem_and_val_mul z (hcMem β) (hgA β)
   refine ⟨?_, fun hn => ?_⟩
-  · rw [hAux]
+  · rw [hValSum]
     calc w (∑ β, z.val (c β) * z.val (g β)) ≤ ∑ β, w (z.val (c β) * z.val (g β)) := w.sum_le _ _
       _ ≤ ∑ β, (M β : ℝ) * P ^ E * T := Finset.sum_le_sum fun β _ => by
         rw [map_mul]
-        exact mul_le_mul ((hM β F z w hhMem (hSBound6 β) hw1).2.1.trans
-          (mul_le_mul_of_nonneg_left (hBetaAux5 β) (Nat.cast_nonneg _))) (hWeightAux β) (w.nonneg _)
-          (mul_nonneg (Nat.cast_nonneg _) hPLe)
+        exact mul_le_mul ((hM β F z w hhMem (hAlgMem β) hw1).2.1.trans
+          (mul_le_mul_of_nonneg_left (hProdLe β) (Nat.cast_nonneg _))) (hgLe β) (w.nonneg _)
+          (mul_nonneg (Nat.cast_nonneg _) hPowNonneg)
       _ = ((∑ β, M β : ℕ) : ℝ) * P ^ E * T := by rw [← Finset.sum_mul, ← Finset.sum_mul]; push_cast; rfl
-      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hM' hPLe) hT
-  · rw [hAux]
-    refine nonarchimedean_sum_le_of_forall_le2 hn _ _ (mul_nonneg hPLe hT) fun β _ => ?_
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hM' hPowNonneg) hT
+  · rw [hValSum]
+    refine nonarchimedean_sum_le_of_forall_le2 hn _ _ (mul_nonneg hPowNonneg hT) fun β _ => ?_
     rw [map_mul]
-    exact mul_le_mul (((hM β F z w hhMem (hSBound6 β) hw1).2.2 hn).trans (hBetaAux5 β)) (hWeightAux β) (w.nonneg _) hPLe
+    exact mul_le_mul (((hM β F z w hhMem (hAlgMem β) hw1).2.2 hn).trans (hProdLe β)) (hgLe β) (w.nonneg _) hPowNonneg
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.JacobianHeightComparison

@@ -27,8 +27,8 @@ private theorem auxiliary_count_error_le_lift {G G' : ℕ → ℕ} (hG : Lift G 
 
 open scoped Classical in
 theorem combine_auxiliary_count_estimates : OffCurveHeightReduction := by
-  intro G G' hG hSAux hCount hVal2 g F _ _ τ T p A B hF hT hp hpT hpg hAn hB5 hA hB hAB z hz hL
-  have hAct : ∀ ρ ∈ pointsAndConjugates τ p, ht ρ ≤ g := by
+  intro G G' hG hSAux hCount hSign g F _ _ τ T p A B hF hT hp hpT hpg hAn hBn hA hB hAB z hz hL
+  have hHtLe : ∀ ρ ∈ pointsAndConjugates τ p, ht ρ ≤ g := by
     intro ρ hρ
     rcases Finset.mem_union.mp hρ with h | h <;> obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp h
     · exact hpg i
@@ -45,16 +45,16 @@ theorem combine_auxiliary_count_estimates : OffCurveHeightReduction := by
   refine le_trans ?_ hN
   push_cast
   have hG₁ : (0 : ℝ) ≤ G (g + 40) := Nat.cast_nonneg _
-  by_cases hzStep : z ∈ pointsAndConjugates τ p
-  · linarith [hAct z hzStep]
+  by_cases hMem214 : z ∈ pointsAndConjugates τ p
+  · linarith [hHtLe z hMem214]
   have hg₁ : (g : ℝ) ≤ (g + 40 : ℕ) := by exact_mod_cast (by omega : g ≤ g + 40)
-  have hLow4 := hSAux g F hF (g + 40) (pointsAndConjugates τ p) (by omega) (by omega)
-    (fun ρ hρ => (hAct ρ hρ).trans hg₁) z hzStep
-  have hInd2 := hCount (g + 40) F τ 20 p A B (by omega) (fun i => (hpg i).trans hg₁)
-    (hA.mono (by omega)) (hB.mono (by omega)) hAB z (fun i => hT z hz (p i) (hpT i)) hzStep hL
-  have hLinearAux2 := hVal2 (g + 40) 10 F A B (by omega) hAn hB5 (hA.mono (by omega))
+  have hSApplied := hSAux g F hF (g + 40) (pointsAndConjugates τ p) (by omega) (by omega)
+    (fun ρ hρ => (hHtLe ρ hρ).trans hg₁) z hMem214
+  have hCountApplied := hCount (g + 40) F τ 20 p A B (by omega) (fun i => (hpg i).trans hg₁)
+    (hA.mono (by omega)) (hB.mono (by omega)) hAB z (fun i => hT z hz (p i) (hpT i)) hMem214 hL
+  have hSignApplied := hSign (g + 40) 10 F A B (by omega) hAn hBn (hA.mono (by omega))
     (hB.mono (by omega)) z (τ z)
-  rw [height_automorphism_invariant F τ] at hInd2 hLinearAux2
+  rw [height_automorphism_invariant F τ] at hCountApplied hSignApplied
   set R := pointsAndConjugates τ p
   set E := R \ Finset.univ.image p
   have hsub : Finset.univ.image p ⊆ R := Finset.subset_union_left
@@ -68,19 +68,19 @@ theorem combine_auxiliary_count_estimates : OffCurveHeightReduction := by
   have hdiff : ∑ i, ht (z - p i) ≤ ∑ _i : Fin 20, (ht z + (g + 1)) :=
     Finset.sum_le_sum fun i _ => by
       linarith [height_sub_le2 F z (p i), hpg i, Real.log_two_lt_d9]
-  have hSumHtLe : ∑ ρ ∈ E, ht (z - ρ) ≤ ∑ idx4 ∈ E, (ht z + (g + 1)) :=
+  have hSumHtLe : ∑ ρ ∈ E, ht (z - ρ) ≤ ∑ rho12 ∈ E, (ht z + (g + 1)) :=
     Finset.sum_le_sum fun ρ hρ => by
-      linarith [height_sub_le2 F z ρ, hAct ρ (Finset.sdiff_subset hρ), Real.log_two_lt_d9]
+      linarith [height_sub_le2 F z ρ, hHtLe ρ (Finset.sdiff_subset hρ), Real.log_two_lt_d9]
   clear_value E R
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_ofNat] at hdiff hSumHtLe
-  rw [hcard] at hLow4
-  push_cast at hLow4 hLinearAux2
+  rw [hcard] at hSApplied
+  push_cast at hSApplied hSignApplied
   have hh := height_nonneg23 F z
   have hε : 1 / ((g : ℝ) + 40 + 1) * ht z ≤ 1 / 2 * ht z :=
     mul_le_mul_of_nonneg_right
       (one_div_le_one_div_of_le (by norm_num) (by linarith [(g.cast_nonneg : (0 : ℝ) ≤ g)])) hh
-  have hTowerLe : (E.card : ℝ) * ((g : ℝ) + 1) ≤ 40 * ((g : ℝ) + 1) :=
+  have hCardMul : (E.card : ℝ) * ((g : ℝ) + 1) ≤ 40 * ((g : ℝ) + 1) :=
     mul_le_mul_of_nonneg_right hE (by positivity)
   linarith
 

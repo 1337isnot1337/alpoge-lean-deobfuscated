@@ -32,14 +32,14 @@ private theorem exists_proper_blowup_spec (A : Type u) [CommRing A]
     [IsNoetherianRing A] (I : (Spec (CommRingCat.of A)).IdealSheafData) :
     ∃ (Y : Scheme.{u}) (π : Y ⟶ Spec (CommRingCat.of A)),
       isBlowup π I ∧ AlgebraicGeometry.IsProper π := by
-  obtain ⟨J, hIndexJ⟩ : ∃ J : Ideal A, SchemeGeometry.specIdealSheaf J = I := by
+  obtain ⟨J, hSpecEq⟩ : ∃ J : Ideal A, SchemeGeometry.specIdealSheaf J = I := by
     refine ⟨Ideal.map (CommRingCat.Hom.hom (Scheme.ΓSpecIso (CommRingCat.of A)).hom)
       (I.ideal ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of A))⟩), ?_⟩
     rw [SchemeGeometry.spec_ideal_sheaf_def, map_inv_map_hom_eq (Scheme.ΓSpecIso (CommRingCat.of A))]
     exact of_ideal_top_ideal_eq I
   refine ⟨SchemeGeometry.blowup J, SchemeGeometry.ReesBlowup.structureMap3 J, ?_,
     SchemeGeometry.rees_structure_map_proper J⟩
-  rw [← hIndexJ]
+  rw [← hSpecEq]
   exact SchemeGeometry.rees_blowup_is_blowup J
 
 theorem exists_proper_blowup_affine (R : CommRingCat.{u}) [IsNoetherianRing ↑R]
@@ -50,21 +50,21 @@ theorem exists_proper_blowup_affine (R : CommRingCat.{u}) [IsNoetherianRing ↑R
 theorem is_proper_of_blowup_affine {Y B : Scheme.{u}} [IsAffine Y]
     [IsNoetherianRing Γ(Y, ⊤)] (J : Y.IdealSheafData) {p : B ⟶ Y} (h : isBlowup p J) :
     AlgebraicGeometry.IsProper p := by
-  obtain ⟨Y', π, hπ, hProper⟩ :=
+  obtain ⟨Y', π, hπ, hPiProp⟩ :=
     exists_proper_blowup_affine Γ(Y, ⊤) (J.comap Y.isoSpec.inv)
   have hq : isBlowup (p ≫ Y.isoSpec.hom) (J.comap Y.isoSpec.inv) := h.comp_iso2 Y.isoSpec
-  obtain ⟨b, hb⟩ := hπ.nonempty_lift_int (p ≫ Y.isoSpec.hom) hq.1
-  obtain ⟨a, ha⟩ := hq.nonempty_lift_int π hπ.1
+  obtain ⟨b, hb⟩ := hπ.exists_lift13 (p ≫ Y.isoSpec.hom) hq.1
+  obtain ⟨a, ha⟩ := hq.exists_lift13 π hπ.1
   have hab : a ≫ b = 𝟙 Y' := by
-    refine hπ.lift_injective3 hπ.1 ?_ ?_
+    refine hπ.lift_unique4 hπ.1 ?_ ?_
     · rw [Category.assoc, hb, ha]
     · rw [Category.id_comp]
   have hba : b ≫ a = 𝟙 B := by
-    refine hq.lift_injective3 hq.1 ?_ ?_
+    refine hq.lift_unique4 hq.1 ?_ ?_
     · rw [Category.assoc, ha, hb]
     · rw [Category.id_comp]
   have : IsIso b := ⟨a, hba, hab⟩
-  have : AlgebraicGeometry.IsProper π := hProper
+  have : AlgebraicGeometry.IsProper π := hPiProp
   have hp : b ≫ π ≫ Y.isoSpec.inv = p := by
     rw [← Category.assoc, hb, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [← hp]
@@ -93,7 +93,7 @@ private theorem noetherian_sections_affine_open {X : Scheme.{u}}
     (CategoryTheory.Iso.commRingCatIsoToRingEquiv ((U : X.Opens).topIso)).symm
 
 theorem blowup_properness_holds : BlowupProperness.{u} := by
-  intro X X' hX π Z hDataZ
+  intro X X' hX π Z hZProp
   have := hX
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @AlgebraicGeometry.IsProper)
     (fun U : X.affineOpens => (U : X.Opens)) (AlgebraicGeometry.iSup_affineOpens_eq_top X) ?_
@@ -102,7 +102,7 @@ theorem blowup_properness_holds : BlowupProperness.{u} := by
   have : IsNoetherianRing Γ((U : X.Opens).toScheme, ⊤) := noetherian_sections_affine_open U
   exact is_proper_restrict_of_pullback π (U : X.Opens)
     (is_proper_of_blowup_affine (Z.comap (U : X.Opens).ι)
-      (hDataZ.pullback_openImmersion (U : X.Opens).ι))
+      (hZProp.pullback_openImmersion (U : X.Opens).ι))
 
 theorem is_proper_of_is_blowup {X X' : Scheme.{u}}
     [AlgebraicGeometry.IsLocallyNoetherian X] {π : X' ⟶ X} {I : X.IdealSheafData}

@@ -197,16 +197,16 @@ private theorem le_degree_of_mem_support_pow {m : ℕ} {κ S : Type} [CommRing S
 
 private theorem weighted_sum_le_mul_fifth_power (c k : ℕ) :
     k * c + ((c + k + 2) ^ 4 + (k * k + 1) * c) * k ≤ (c + k + 1) * (c + k + 2) ^ 5 := by
-  have hEqOn : k ≤ c + k + 2 := by omega
+  have hKLe : k ≤ c + k + 2 := by omega
   have hcs : c ≤ c + k + 2 := by omega
   have hs1 : 1 ≤ c + k + 2 := by omega
   have h1 : k * c ≤ (c + k + 2) ^ 4 :=
-    calc k * c ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul hEqOn hcs
+    calc k * c ≤ (c + k + 2) * (c + k + 2) := Nat.mul_le_mul hKLe hcs
       _ = (c + k + 2) ^ 2 := by ring
       _ ≤ (c + k + 2) ^ 4 := Nat.pow_le_pow_right hs1 (by norm_num)
   have h2 : k * k * k ≤ (c + k + 2) ^ 4 :=
     calc k * k * k ≤ (c + k + 2) * (c + k + 2) * (c + k + 2) :=
-          Nat.mul_le_mul (Nat.mul_le_mul hEqOn hEqOn) hEqOn
+          Nat.mul_le_mul (Nat.mul_le_mul hKLe hKLe) hKLe
       _ = (c + k + 2) ^ 3 := by ring
       _ ≤ (c + k + 2) ^ 4 := Nat.pow_le_pow_right hs1 (by norm_num)
   calc k * c + ((c + k + 2) ^ 4 + (k * k + 1) * c) * k
@@ -249,14 +249,14 @@ end JacobianInverseBoundReduction
 
 open JacobianInverseBoundReduction in
 theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
-  intro hSL hSub p _ m Γ c k T E K S σ ν η _ _ _ _ _ _ _ _ ρ x g w hΓ hk hT hE hρ hx hu hg
-  obtain ⟨hmono, hBase4, hmul, -⟩ := hSL p K (m + 1) η S w
-  obtain ⟨-, a', ha', hFactor11⟩ := hu
+  intro hSup hSub p _ m Γ c k T E K S σ ν η _ _ _ _ _ _ _ _ ρ x g w hΓ hk hT hE hρ hx hu hg
+  obtain ⟨hmono, hBase4, hmul, -⟩ := hSup p K (m + 1) η S w
+  obtain ⟨-, a', ha', haProp⟩ := hu
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   set e : ℝ := ((p : ℝ) ^ m)⁻¹ with he
   have he0 : 0 ≤ e := by positivity
   have hpe : (p : ℝ) ^ m * e = 1 := mul_inv_cancel₀ (pow_ne_zero _ hp0.ne')
-  have hComp2 : ∀ (r : ℕ) (b : WittVector p S), WittWeightBound p K (m + 1) w r b →
+  have hStep : ∀ (r : ℕ) (b : WittVector p S), WittWeightBound p K (m + 1) w r b →
       b.coeff 0 ∈ evalSpace p K (m + 1) w (r * e) := by
     intro r b hb
     refine hmono (le_of_eq ?_) (hb 0 (Nat.succ_pos m))
@@ -264,10 +264,10 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
     field_simp
   set z := perturbedWittFamily p m x g with hz
   set d : ℕ := (c + k + 2) ^ 4 with hd
-  set QuadrilateralValuationData := (evalWittPolynomial p K z (jacobian5 ρ)).coeff 0 with hLogSumAddOneNonneg
+  set constCoeff := (evalWittPolynomial p K z (jacobian5 ρ)).coeff 0 with hLogSumAddOneNonneg
   set y : σ ⊕ ν → CoordPolynomial S fun _ : σ ⊕ ν => m + 1 := fun l =>
     (eval₂Hom (WittVector.map C) (wittVariables p (fun _ : σ ⊕ ν => m + 1) S) (g l)).coeff 0 with hy
-  have hz4 : ∀ l, (z l).coeff 0 = C ((x l).coeff 0) + y l := by
+  have hZCoeff : ∀ l, (z l).coeff 0 = C ((x l).coeff 0) + y l := by
     intro l
     simp only [hz, hy, perturbedWittFamily, WittVector.add_coeff_zero, WittVector.map_coeff]
   have huni : ∀ i : σ ⊕ ν, (wittVariables p (fun _ : σ ⊕ ν => m + 1) S i).coeff 0 =
@@ -286,11 +286,11 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
     refine eval2_mem_degreeWeightedFiltration hmono hBase4 hmul _ _ _ (γ := d * e) (β := -(d * e)) (fun a => ?_)
       (fun i => ?_) (fun a _ => by simp)
     · rw [RingHom.comp_apply, WittVector.constantCoeff_apply, WittVector.map_coeff]
-      refine C_mem_degreeWeightedFiltration (hmono (le_of_eq ?_) (hComp2 _ _ ((hg l).2.1 a)))
+      refine C_mem_degreeWeightedFiltration (hmono (le_of_eq ?_) (hStep _ _ ((hg l).2.1 a)))
       push_cast; ring
     · rw [huni]; exact X_mem_degreeWeightedFiltration_neg hBase4 _ _
   have hce : 0 ≤ (c : ℝ) * e := mul_nonneg (Nat.cast_nonneg _) he0
-  have hP3 : ∀ l, y l = eval₂ (WittVector.constantCoeff.comp (WittVector.map C))
+  have hYEq : ∀ l, y l = eval₂ (WittVector.constantCoeff.comp (WittVector.map C))
       (fun i => (wittVariables p (fun _ : σ ⊕ ν => m + 1) S i).coeff 0) (g l) := by
     intro l
     simp only [hy, coe_eval₂Hom]
@@ -301,37 +301,37 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
     have hg0 : constantCoeff (g l) = 0 := by
       have h1 := (hg l).1
       rwa [← constantCoeff_eq] at h1
-    have hXZero : ∀ i : σ ⊕ ν,
+    have hConstZero : ∀ i : σ ⊕ ν,
         constantCoeff ((wittVariables p (fun _ : σ ⊕ ν => m + 1) S i).coeff 0) = 0 := by
       intro i
       rw [huni]
       exact MvPolynomial.constantCoeff_X (R := S) _
-    rw [hP3 l, constantCoeff_eval2_of_vanishing _ _ hXZero, hg0, map_zero, map_zero]
+    rw [hYEq l, constantCoeff_eval2_of_vanishing _ _ hConstZero, hg0, map_zero, map_zero]
   set P0 : MvPolynomial (σ ⊕ ν) K :=
     (jacobian5 ρ).map (WittVector.constantCoeff (p := p) (R := K)) with hP0
-  have hEvalConstCoeff2 : QuadrilateralValuationData = aeval (fun l => (z l).coeff 0) P0 := (aeval_coeff_zero_map_constant_coeff z _).symm
+  have hDataEq : constCoeff = aeval (fun l => (z l).coeff 0) P0 := (aeval_coeff_zero_map_constant_coeff z _).symm
   have hJx : (evalWittPolynomial p K x (jacobian5 ρ)).coeff 0 = aeval (fun l => (x l).coeff 0) P0 :=
     (aeval_coeff_zero_map_constant_coeff x _).symm
   have ha0 : aeval (fun l => (x l).coeff 0) P0 * a'.coeff 0 = 1 := by
     have h1 := congrArg (fun b : WittVector p S => b.coeff 0) ha'
     simpa only [WittVector.mul_coeff_zero, WittVector.one_coeff_zero, hJx] using h1
-  have hZc : constantCoeff QuadrilateralValuationData = aeval (fun l => (x l).coeff 0) P0 := by
-    rw [hEvalConstCoeff2, aeval_def, eval₂_comp_left, aeval_def]
+  have hZc : constantCoeff constCoeff = aeval (fun l => (x l).coeff 0) P0 := by
+    rw [hDataEq, aeval_def, eval₂_comp_left, aeval_def]
     congr 1
     · exact RingHom.ext fun r => by rw [RingHom.comp_apply]; exact constantCoeff_algebraMap_eq r
     · funext l
-      simp only [Function.comp_apply, hz4, map_add, MvPolynomial.constantCoeff_C, hyc, add_zero]
-  set u : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 := C (a'.coeff 0) * QuadrilateralValuationData - 1 with huDef
+      simp only [Function.comp_apply, hZCoeff, map_add, MvPolynomial.constantCoeff_C, hyc, add_zero]
+  set u : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 := C (a'.coeff 0) * constCoeff - 1 with huDef
   have huc : constantCoeff u = 0 := by
     rw [huDef, map_sub, map_mul, MvPolynomial.constantCoeff_C, hZc, map_one]
     linear_combination ha0
   have hWitness : ∀ l, (z l).coeff 0 ∈ degreeWeightedFiltration m (σ ⊕ ν) K w (d * e) (c * e) := by
     intro l
-    rw [hz4]
-    exact Submodule.add_mem _ (C_mem_degreeWeightedFiltration (hComp2 c (x l) (hx l)))
+    rw [hZCoeff]
+    exact Submodule.add_mem _ (C_mem_degreeWeightedFiltration (hStep c (x l) (hx l)))
       (degreeWeightedFiltration_mono hmono hce (hy0 l))
-  have hSizeBound19 : QuadrilateralValuationData ∈ degreeWeightedFiltration m (σ ⊕ ν) K w (d * e) (((k * k : ℕ) : ℝ) * (c * e)) := by
-    rw [hEvalConstCoeff2, aeval_def]
+  have hDataMem : constCoeff ∈ degreeWeightedFiltration m (σ ⊕ ν) K w (d * e) (((k * k : ℕ) : ℝ) * (c * e)) := by
+    rw [hDataEq, aeval_def]
     refine eval2_mem_degreeWeightedFiltration hmono hBase4 hmul _ _ _ (γ := 0) (β := c * e) (fun a => ?_) hWitness
       (fun a ha => ?_)
     · rw [zero_mul, MvPolynomial.algebraMap_apply]
@@ -345,33 +345,33 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
         rw [Fintype.card_sum] at h5
         omega
       have h5 : a.degree ≤ k * k := h2.trans (h3.trans (Nat.mul_le_mul_right _ h4))
-      have h6 : (a.degree : ℝ) ≤ ((k * k : ℕ) : ℝ) := by exact_mod_cast h5
+      have hDegLe : (a.degree : ℝ) ≤ ((k * k : ℕ) : ℝ) := by exact_mod_cast h5
       rw [zero_add, mul_comm]
-      exact mul_le_mul_of_nonneg_right h6 hce
+      exact mul_le_mul_of_nonneg_right hDegLe hce
   have hα : 0 ≤ (c : ℝ) * e + ((k * k : ℕ) : ℝ) * (c * e) :=
     add_nonneg hce (mul_nonneg (Nat.cast_nonneg _) hce)
   have hus : u ∈ degreeWeightedFiltration m (σ ⊕ ν) K w (d * e) (c * e + ((k * k : ℕ) : ℝ) * (c * e)) :=
-    Submodule.sub_mem _ (mul_mem_degreeWeightedFiltration hmul (C_mem_degreeWeightedFiltration (hComp2 c a' hFactor11)) hSizeBound19)
+    Submodule.sub_mem _ (mul_mem_degreeWeightedFiltration hmul (C_mem_degreeWeightedFiltration (hStep c a' haProp)) hDataMem)
       (degreeWeightedFiltration_mono hmono hα (one_mem_degreeWeightedFiltration hBase4 _))
-  have hImageBound4 := mem_shifted_of_constantCoeff_zero hmono hα hus huc
+  have hMono := mem_shifted_of_constantCoeff_zero hmono hα hus huc
   set N := E * p ^ m with hN
   set W : CoordPolynomial S fun _ : σ ⊕ ν => m + 1 :=
     C (a'.coeff 0) * ∑ n ∈ Finset.range (T + 1), (-u) ^ n with hW
   have hWs : W ∈ degreeWeightedFiltration m (σ ⊕ ν) K w (d * e + (c * e + ((k * k : ℕ) : ℝ) * (c * e)))
       (c * e + 0) := by
     rw [hW]
-    refine mul_mem_degreeWeightedFiltration hmul (C_mem_degreeWeightedFiltration (hComp2 c a' hFactor11))
+    refine mul_mem_degreeWeightedFiltration hmul (C_mem_degreeWeightedFiltration (hStep c a' haProp))
       (Submodule.sum_mem _ fun n _ => ?_)
-    have h1 := pow_mem_degreeWeightedFiltration hBase4 hmul (Submodule.neg_mem _ hImageBound4) n
+    have h1 := pow_mem_degreeWeightedFiltration hBase4 hmul (Submodule.neg_mem _ hMono) n
     rwa [mul_zero] at h1
   refine ⟨W ^ N, fun I hI => ?_, ?_⟩
   · refine hmono ?_ (pow_mem_degreeWeightedFiltration hBase4 hmul hWs N I)
-    have hdeg : I.degree ≤ k * p ^ m := by
+    have hIDeg : I.degree ≤ k * p ^ m := by
       have h1 := (two_mul_degree_le_index (p := p) hΓ I).trans (hI.trans hT)
       rw [mul_assoc] at h1
       exact Nat.le_of_mul_le_mul_left h1 (by norm_num)
-    have hDegBound : (I.degree : ℝ) * e ≤ k := by
-      have h1 : (I.degree : ℝ) ≤ k * (p : ℝ) ^ m := by exact_mod_cast hdeg
+    have hIDegE : (I.degree : ℝ) * e ≤ k := by
+      have h1 : (I.degree : ℝ) ≤ k * (p : ℝ) ^ m := by exact_mod_cast hIDeg
       calc (I.degree : ℝ) * e ≤ k * (p : ℝ) ^ m * e := mul_le_mul_of_nonneg_right h1 he0
         _ = k := by rw [mul_assoc, hpe, mul_one]
     have key : (N : ℝ) * (c * e + 0) +
@@ -382,15 +382,15 @@ theorem jacobian_inverse_bound_reduction : JacobianInverseBoundReduction := by
     have hA : (E : ℝ) * c ≤ k * c := mul_le_mul_of_nonneg_right (by exact_mod_cast hE)
       (Nat.cast_nonneg c)
     have hB : ((d : ℝ) + (k * k + 1) * c) * ((I.degree : ℝ) * e) ≤ (d + (k * k + 1) * c) * k :=
-      mul_le_mul_of_nonneg_left hDegBound (by positivity)
-    have hBounded3 : k * c + (d + (k * k + 1) * c) * k ≤ (c + k + 1) * (c + k + 2) ^ 5 := by
+      mul_le_mul_of_nonneg_left hIDegE (by positivity)
+    have hBound : k * c + (d + (k * k + 1) * c) * k ≤ (c + k + 1) * (c + k + 2) ^ 5 := by
       rw [hd]; exact weighted_sum_le_mul_fifth_power c k
     have hbd' : (k : ℝ) * c + ((d : ℝ) + (k * k + 1) * c) * k ≤
-        (((c + k + 1) * (c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hBounded3
+        (((c + k + 1) * (c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hBound
     linarith [key, hA, hB, hbd']
-  · have hExpLog3 : C (a'.coeff 0) * QuadrilateralValuationData = 1 + u := by rw [huDef]; ring
-    have hPowEq28 : W ^ N * QuadrilateralValuationData ^ N = (1 - (-u) ^ (T +  1)) ^ N := by
-      rw [← mul_pow, hW, ← one_add_mul_alternating_geom_sum, ←                      hExpLog3]; ring
+  · have hUnitEq : C (a'.coeff 0) * constCoeff = 1 + u := by rw [huDef]; ring
+    have hPowEq28 : W ^ N * constCoeff ^ N = (1 - (-u) ^ (T +  1)) ^ N := by
+      rw [← mul_pow, hW, ← one_add_mul_alternating_geom_sum, ←                      hUnitEq]; ring
     rw [hPowEq28]
     have hq : (-u) ^ (T + 1) ∈ highIndexIdeal2 p m                 Γ T (σ ⊕ ν) S := by
       show ∀ a ∈ ((-u) ^ (T + 1)).support, T < index p m Γ a

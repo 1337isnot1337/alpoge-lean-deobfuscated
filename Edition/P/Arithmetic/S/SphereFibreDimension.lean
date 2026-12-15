@@ -119,11 +119,11 @@ theorem curve_not_mem_sphere_span (m : ℕ) (H : MvPolynomial (Fin 2) ℚ) (hH :
   intro hdvd
   have h := map_dvd sphereVarEquiv hdvd
   rw [sphereVarEquiv_spherePoly, sphereVarEquiv_rename_curve] at h
-  have hNonzero : Polynomial.C (rename (Equiv.swap (0 : Fin 2) 1) H) ≠ 0 := by
+  have hCSwapNe : Polynomial.C (rename (Equiv.swap (0 : Fin 2) 1) H) ≠ 0 := by
     rw [Ne, Polynomial.C_eq_zero, map_eq_zero_iff _ (rename_injective _ (Equiv.swap (0 : Fin 2) 1).injective)]
     exact hH
-  have hdeg := Polynomial.natDegree_le_of_dvd h hNonzero
-  rw [Polynomial.natDegree_X_pow_add_C, Polynomial.natDegree_C] at hdeg
+  have hDegLe := Polynomial.natDegree_le_of_dvd h hCSwapNe
+  rw [Polynomial.natDegree_X_pow_add_C, Polynomial.natDegree_C] at hDegLe
   omega
 
 theorem spherePoly_irreducible (m : ℕ) : Irreducible (spherePoly m) := by
@@ -142,12 +142,11 @@ theorem spherePoly_irreducible (m : ℕ) : Irreducible (spherePoly m) := by
 end FibreDimLeOne
 
 open FibreDimLeOne in
-theorem fibre_dim_le_one_holds (drop : hypersurfaceSectionDimDrop) (curve_regime_input : IrreducibleHypersurfaceDimension)
-    (graph : GraphIdealPrimeAndDimension) : FibreDimLeOne := by
+theorem fibre_dim_le_one_holds (drop : hypersurfaceSectionDimDrop) (hPrimeDim : IrreducibleHypersurfaceDimension) (graph : GraphIdealPrimeAndDimension) : FibreDimLeOne := by
   intro c m x₀ H hH
-  obtain ⟨hprime, hdim⟩ := curve_regime_input 3 (spherePoly m) (spherePoly_irreducible m)
-  have hEstimate := drop 3 _ _ hprime (by rw [hdim]; norm_num) (curve_not_mem_sphere_span m H hH)
+  obtain ⟨hprime, hdim⟩ := hPrimeDim 3 (spherePoly m) (spherePoly_irreducible m)
+  have hDrop := drop 3 _ _ hprime (by rw [hdim]; norm_num) (curve_not_mem_sphere_span m H hH)
   rw [fibre_ideal_span_eq]
-  exact (graph 3 9 _ (dependent c x₀)).2.trans_le hEstimate
+  exact (graph 3 9 _ (dependent c x₀)).2.trans_le hDrop
 
 end ArithmeticCore.IntegralPointCounting2.SphereCaps

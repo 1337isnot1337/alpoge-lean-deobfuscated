@@ -23,13 +23,11 @@ theorem definable_predicate_congr2 {R S : α → (ℕ → ℂ) → Prop} (h : Is
     IsDecidableDiophantine S :=
   ⟨definability_congr2 h.1 e, definability_congr2 h.2 fun a x => not_congr (e a x)⟩
 
-theorem definable_zero_locus2 (T : AuxiliaryInputs) {φ : α → (ℕ → ℂ) → ℂ} (h : HasDefinableGraph φ) :
-    IsDecidableDiophantine fun a x => φ a x = 0 :=
+theorem definable_zero_locus2 (T : AuxiliaryInputs) {φ : α → (ℕ → ℂ) → ℂ} (h : HasDefinableGraph φ) : IsDecidableDiophantine fun a x => φ a x = 0 :=
   definable_predicate_congr2 (T.term.eq h (T.term.int (f := fun _ : α => (0 : ℤ)) (Computable.const 0)))
     fun a x => by simp
 
-theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) :
-    HasDefinableGraph fun a x => (c a).val x :=
+theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) : HasDefinableGraph fun a x => (c a).val x :=
   T.term.val (φ := fun p x => x p.2) hc (T.term.var Computable.snd)
 
 theorem interp_tree_val_tail_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) :
@@ -40,10 +38,10 @@ theorem prepend_head_tail (z : ℕ → ℂ) : prepend (z 0) (fun i => z (i + 1))
 
 theorem diophantine_exists_prepend (T : AuxiliaryInputs) {B : α → (ℕ → ℂ) → Prop} (h : IsDiophantineRel B) :
     IsDiophantineRel fun a x => ∃ t, B a (prepend t x) := by
-  have hWitness : Computable fun q : α × ℕ => if q.2 = 0 then 1 else 2 * (q.2 - 1) :=
+  have hComputableAux : Computable fun q : α × ℕ => if q.2 = 0 then 1 else 2 * (q.2 - 1) :=
     (Primrec.ite (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const 0)) (Primrec.const 1)
       (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.nat_sub.comp Primrec.snd (Primrec.const 1)))).to_comp
-  have h1 := T.exElim.comp h Computable.id hWitness
+  have h1 := T.exElim.comp h Computable.id hComputableAux
   have h2 : IsDiophantineRel fun a (z : ℕ → ℂ) => B a (prepend (z (2 * 0 + 1)) fun i => z (2 * i)) := by
     refine definability_congr2 h1 fun a z => ?_
     have e : (prepend (z (2 * 0 + 1)) fun i => z (2 * i)) = fun i => z (if i = 0 then 1 else 2 * (i - 1)) := by
@@ -62,13 +60,13 @@ theorem diophantine_exists_prepend (T : AuxiliaryInputs) {B : α → (ℕ → �
 
 theorem diophantine_separatesValues (T : AuxiliaryInputs) (hC : DefinableClosedUnderNot) :
     IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) x => separatesValues b x := by
-  have hFormula : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => HasAuxiliarySolution b.1 u :=
+  have hFirstPred : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => HasAuxiliarySolution b.1 u :=
     ⟨fun b => b.1, Computable.fst, fun _ _ => Iff.rfl⟩
-  have hNonzero : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => ¬b.2.val u = 0 :=
+  have hNeZeroPred : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => ¬b.2.val u = 0 :=
     (definable_zero_locus2 T (interp_tree_val_of_computable T Computable.snd)).2
-  have d1 := diophantine_exists_prepend T hNonzero
-  have d2 := hC _ _ (diophantine_exists_prepend T (T.exElim.and hFormula hNonzero))
-  have d3 := hC _ _ (diophantine_exists_prepend T (T.exElim.and (hC _ _ hFormula) hNonzero))
+  have d1 := diophantine_exists_prepend T hNeZeroPred
+  have d2 := hC _ _ (diophantine_exists_prepend T (T.exElim.and hFirstPred hNeZeroPred))
+  have d3 := hC _ _ (diophantine_exists_prepend T (T.exElim.and (hC _ _ hFirstPred) hNeZeroPred))
   refine definability_congr2 (T.exElim.and d1 (T.exElim.or d2 d3)) fun b x => ?_
   simp only [separatesValues, ne_eq, not_exists, not_and, not_not]
 

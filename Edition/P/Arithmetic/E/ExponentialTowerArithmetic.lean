@@ -53,7 +53,7 @@ theorem succ_le_tower_of_succ_le (ha : a ≤ expTower h y) (hyz : y + 1 ≤ z) :
   (Nat.succ_le_of_lt (lt_of_le_of_lt ha (tower_lt_tower_succ h y))).trans (tower_mono h hyz)
 
 theorem add_le_tower (ha : a ≤ expTower (h + 1) y) (hb : b ≤ expTower (h + 1) y') (hyz : y + 1 ≤ z)
-    (hDist6 : y' + 1 ≤ z) : a + b ≤ expTower (h + 1) z := by
+    (hSuccLe8 : y' + 1 ≤ z) : a + b ≤ expTower (h + 1) z := by
   obtain ⟨w, rfl⟩ : ∃ w, z = w + 1 := ⟨z - 1, by omega⟩
   have ha' := ha.trans (tower_mono (h + 1) (show y ≤ w by omega))
   have hb' := hb.trans (tower_mono (h + 1) (show y' ≤ w by omega))
@@ -61,7 +61,7 @@ theorem add_le_tower (ha : a ≤ expTower (h + 1) y) (hb : b ≤ expTower (h + 1
   omega
 
 theorem mul_le_tower (ha : a ≤ expTower (h + 2) y) (hb : b ≤ expTower (h + 2) y') (hyz : y + 1 ≤ z)
-    (hDist6 : y' + 1 ≤ z) : a * b ≤ expTower (h + 2) z := by
+    (hSuccLe8 : y' + 1 ≤ z) : a * b ≤ expTower (h + 2) z := by
   obtain ⟨w, rfl⟩ : ∃ w, z = w + 1 := ⟨z - 1, by omega⟩
   exact (Nat.mul_le_mul (ha.trans (tower_mono (h + 2) (show y ≤ w by omega)))
     (hb.trans (tower_mono (h + 2) (show y' ≤ w by omega)))).trans (tower_mul_self_le_tower_succ h w)

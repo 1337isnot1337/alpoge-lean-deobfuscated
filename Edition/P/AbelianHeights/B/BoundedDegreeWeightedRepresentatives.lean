@@ -113,13 +113,13 @@ private theorem pow_sub_modByMonic_mem_map {I : Ideal (MvPolynomial σ ℤ)} {v 
   have h := congrArg (Polynomial.eval₂ C (X v : MvPolynomial σ k))
     (Polynomial.modByMonic_add_div (Polynomial.X ^ e) ((q v).map (Int.castRingHom k)))
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at h
-  have hMapEq12 : ((q v).map (Int.castRingHom k)).eval₂ C (X v) =
+  have hEvalEq : ((q v).map (Int.castRingHom k)).eval₂ C (X v) =
       map (Int.castRingHom k) ((q v).eval₂ C (X v)) := by
     rw [Polynomial.hom_eval₂, map_X, map_comp_C, Polynomial.eval₂_map]
   rw [show X v ^ e - (Polynomial.X ^ e %ₘ (q v).map (Int.castRingHom k)).eval₂ C (X v) =
       ((q v).map (Int.castRingHom k)).eval₂ C (X v) *
         (Polynomial.X ^ e /ₘ (q v).map (Int.castRingHom k)).eval₂ C (X v) by
-    rw [← h]; ring, hMapEq12]
+    rw [← h]; ring, hEvalEq]
   exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ hI)
 
 private theorem monomial_sub_reducedMonomial_mem {I : Ideal (MvPolynomial σ ℤ)}

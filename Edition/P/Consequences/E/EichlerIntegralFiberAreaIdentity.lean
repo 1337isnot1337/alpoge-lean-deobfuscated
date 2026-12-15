@@ -40,28 +40,28 @@ theorem eichler_fiber_count_area_formula (hE : EichlerPeriodStatement) (hA : Hol
   have hsU : ((↑) : ℍ → ℂ) '' ModularGroup.fd ⊆ U := by
     rintro _ ⟨τ, -, rfl⟩
     exact τ.im_pos
-  have hDerivative : ∀ z ∈ U, HasDerivAt g ((c : ℂ) * (2 * π * Complex.I * F (ofComplex z))) z := by
+  have hDerivAt : ∀ z ∈ U, HasDerivAt g ((c : ℂ) * (2 * π * Complex.I * F (ofComplex z))) z := by
     intro z hz
     have h := (hE M f a hM hf).2.1 σ (ofComplex z)
     rw [ofComplex_apply_of_im_pos hz] at h ⊢
     exact h.const_mul (c : ℂ)
-  have hdiff : DifferentiableOn ℂ g U := fun z hz => (hDerivative z hz).differentiableAt.differentiableWithinAt
+  have hdiff : DifferentiableOn ℂ g U := fun z hz => (hDerivAt z hz).differentiableAt.differentiableWithinAt
   have hc0 : (c : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hRoot6 : {z ∈ U | deriv g z = 0}.Countable := by
+  have hZeroCount : {z ∈ U | deriv g z = 0}.Countable := by
     refine (slash_cusp_form_zeros_countable f ha hf σ).mono ?_
-    rintro z ⟨hz, hZero⟩
+    rintro z ⟨hz, hzCond⟩
     refine ⟨hz, ?_⟩
-    rw [(hDerivative z hz).deriv] at hZero
-    simpa [hc0, pi_ne_zero, Complex.I_ne_zero] using hZero
-  obtain ⟨h1, h2⟩ := hA g U _ hUo hdiff hsU measurable_coe_fundamental_domain hRoot6
+    rw [(hDerivAt z hz).deriv] at hzCond
+    simpa [hc0, pi_ne_zero, Complex.I_ne_zero] using hzCond
+  obtain ⟨h1, h2⟩ := hA g U _ hUo hdiff hsU measurable_coe_fundamental_domain hZeroCount
   refine ⟨h1, h2.trans ?_⟩
-  have hPoint4 : ∀ z ∈ ((↑) : ℍ → ℂ) '' ModularGroup.fd, ‖deriv g z‖ₑ ^ 2 =
+  have hDerivNormSq : ∀ z ∈ ((↑) : ℍ → ℂ) '' ModularGroup.fd, ‖deriv g z‖ₑ ^ 2 =
       ‖(c : ℂ) * (2 * π * Complex.I)‖ₑ ^ 2 * ‖F (ofComplex z)‖ₑ ^ 2 := by
     intro z hz
-    rw [(hDerivative z (hsU hz)).deriv, ← mul_pow, ← enorm_mul]
+    rw [(hDerivAt z (hsU hz)).deriv, ← mul_pow, ← enorm_mul]
     congr 2
     ring
-  rw [setLIntegral_congr_fun measurable_coe_fundamental_domain hPoint4,
+  rw [setLIntegral_congr_fun measurable_coe_fundamental_domain hDerivNormSq,
     lintegral_const_mul' _ _ (ENNReal.pow_ne_top enorm_ne_top), enorm_scaled_two_pi_i_sq]
   rfl
 

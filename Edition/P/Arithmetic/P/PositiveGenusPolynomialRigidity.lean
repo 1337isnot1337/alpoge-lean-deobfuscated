@@ -39,8 +39,8 @@ theorem transcendental_X2 : Transcendental ℚ (RatFunc.X : RatFunc ℚ) := by
 theorem exists_rat_func_derivation_apply_x_eq_one : ∃ δ : Derivation ℚ (RatFunc ℚ) (RatFunc ℚ), δ RatFunc.X = 1 := by
   have : FiniteDimensional ℚ⟮(RatFunc.X : RatFunc ℚ)⟯ (RatFunc ℚ) :=
     Module.finite_of_finrank_eq_succ (finrank_eq_one_iff_eq_top.mpr adjoin_X_eq_top2)
-  have hStepError := forAllCurveFunctionFields.CurveFieldIsOneVar.trdeg_eq_one_of_finite (F := ℚ) RatFunc.X transcendental_X2
-  obtain ⟨b, hb⟩ := forAllCurveFunctionFields.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError RatFunc.X transcendental_X2
+  have hAlg21 := hData34.CurveFieldIsOneVar.trdeg_eq_one_of_finite (F := ℚ) RatFunc.X transcendental_X2
+  obtain ⟨b, hb⟩ := hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 RatFunc.X transcendental_X2
   refine ⟨(b.coord ()).compDer (KaehlerDifferential.D ℚ (RatFunc ℚ)), ?_⟩
   simp [← hb]
 
@@ -55,31 +55,31 @@ theorem derivation_mem_valuation_subring (hδ : δ RatFunc.X = 1) (O : Valuation
   set N := algebraMap ℚ[X] (RatFunc ℚ) f.num
   set D := algebraMap ℚ[X] (RatFunc ℚ) f.denom
   have hD0 : D ≠ 0 := (map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr f.denom_ne_zero
-  have hND : N / D = f := RatFunc.num_div_denom f
-  have hTSq : D⁻¹ ∈ O := by
+  have hNumDiv : N / D = f := RatFunc.num_div_denom f
+  have hDenomInvMem : D⁻¹ ∈ O := by
     by_contra h
     have hlt : O.valuation D < 1 := by
       have h1 : 1 < O.valuation D⁻¹ := by rw [← not_le, O.valuation_le_one_iff]; exact h
       rwa [O.valuation.one_lt_val_iff (inv_ne_zero hD0), inv_inv] at h1
     have hN : O.valuation N < 1 := by
       have hf1 : O.valuation f ≤ 1 := (O.valuation_le_one_iff f).mpr hf
-      have : N = f * D := by rw [← hND]; field_simp
+      have : N = f * D := by rw [← hNumDiv]; field_simp
       rw [this, map_mul]
       exact lt_of_le_of_lt (mul_le_of_le_one_left' hf1) hlt
     obtain ⟨a, b, hab⟩ := RatFunc.isCoprime_num_denom f
     have h1 := congrArg (algebraMap ℚ[X] (RatFunc ℚ)) hab
     rw [map_add, map_mul, map_mul, map_one] at h1
-    have hStrict3 : O.valuation (algebraMap ℚ[X] (RatFunc ℚ) a * N + algebraMap ℚ[X] (RatFunc ℚ) b * D) < 1 := by
+    have hValLtOne : O.valuation (algebraMap ℚ[X] (RatFunc ℚ) a * N + algebraMap ℚ[X] (RatFunc ℚ) b * D) < 1 := by
       refine Valuation.map_add_lt _ ?_ ?_
       · rw [map_mul]
         exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr (hO a))) hN
       · rw [map_mul]
         exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr (hO b))) hlt
-    rw [h1, map_one] at hStrict3
-    exact lt_irrefl _ hStrict3
-  rw [← hND, Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, derivation_polynomial_eq_derivative hδ,
+    rw [h1, map_one] at hValLtOne
+    exact lt_irrefl _ hValLtOne
+  rw [← hNumDiv, Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, derivation_polynomial_eq_derivative hδ,
     derivation_polynomial_eq_derivative hδ]
-  exact O.toSubring.mul_mem (O.toSubring.pow_mem hTSq 2)
+  exact O.toSubring.mul_mem (O.toSubring.pow_mem hDenomInvMem 2)
     (O.toSubring.sub_mem (O.toSubring.mul_mem (hO _) (hO _)) (O.toSubring.mul_mem (hO _) (hO _)))
 
 theorem exists_polynomial_of_mem_valuation_subrings {F : RatFunc ℚ}
@@ -142,7 +142,7 @@ theorem valuation_deriv_lt_one (hδ : δ RatFunc.X = 1) {f : RatFunc ℚ} (hf : 
   · simp
   have hc := const_mem_infty
   have hnum : f.num ≠ 0 := RatFunc.num_ne_zero hfNeZero2
-  have hlog : RatFunc.X * δ f / f ∈ inftyValuationSubring := by
+  have hLogDerivMem : RatFunc.X * δ f / f ∈ inftyValuationSubring := by
     have hsplit : f = aeval RatFunc.X f.num / aeval RatFunc.X f.denom := by
       conv_lhs => rw [← RatFunc.num_div_denom f]
       rw [algebraMap_eq_aeval_X, algebraMap_eq_aeval_X]
@@ -157,15 +157,15 @@ theorem valuation_deriv_lt_one (hδ : δ RatFunc.X = 1) {f : RatFunc ℚ} (hf : 
       field_simp
     rw [hsplit, heq]
     exact inftyValuationSubring.toSubring.sub_mem
-      (forAllCurveFunctionFields.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X hnum)
-      (forAllCurveFunctionFields.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X f.denom_ne_zero)
-  have hXZero : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
+      (hData34.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X hnum)
+      (hData34.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X f.denom_ne_zero)
+  have hXNeZero : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
   have heq : δ f = (RatFunc.X * δ f / f) * f * RatFunc.X⁻¹ := by field_simp
-  have hInvRatio : inftyValuationSubring.valuation (RatFunc.X : RatFunc ℚ)⁻¹ < 1 :=
-    (inftyValuationSubring.valuation.one_lt_val_iff hXZero).mp one_lt_valuation_X
+  have hXInvValLt : inftyValuationSubring.valuation (RatFunc.X : RatFunc ℚ)⁻¹ < 1 :=
+    (inftyValuationSubring.valuation.one_lt_val_iff hXNeZero).mp one_lt_valuation_X
   rw [heq, map_mul, map_mul]
-  refine lt_of_le_of_lt (mul_le_of_le_one_left' ?_) hInvRatio
-  exact mul_le_one' ((inftyValuationSubring.valuation_le_one_iff _).mpr hlog) ((inftyValuationSubring.valuation_le_one_iff _).mpr hf)
+  refine lt_of_le_of_lt (mul_le_of_le_one_left' ?_) hXInvValLt
+  exact mul_le_one' ((inftyValuationSubring.valuation_le_one_iff _).mpr hLogDerivMem) ((inftyValuationSubring.valuation_le_one_iff _).mpr hf)
 
 section Embedding
 variable {k F : Type} [Field k] [Field F] [Algebra k F]
@@ -202,7 +202,7 @@ theorem exists_rat_func_hom_of_polynomial_solution (G : k[X][X]) {t y : F} (hM :
     refine Polynomial.ringHom_ext (fun c => ?_) ?_
     · simp [ψ]
     · simp [ψ]
-  have hPsiInjective : Function.Injective ψ := by
+  have hPsiInj : Function.Injective ψ := by
     intro a b hab
     have h := congrArg (algebraMap E F) hab
     rw [← RingHom.comp_apply, ← RingHom.comp_apply, hψ] at h
@@ -217,32 +217,32 @@ theorem exists_rat_func_hom_of_polynomial_solution (G : k[X][X]) {t y : F} (hM :
   have htop : E⟮y⟯ = ⊤ := by
     rw [← restrictScalars_eq_top_iff (K := k), adjoin_simple_adjoin_simple]
     exact hM.adjoin_eq
-  have hdeg : (minpoly E y).natDegree = G.natDegree := by
+  have hMinpolyDeg : (minpoly E y).natDegree = G.natDegree := by
     rw [← adjoin.finrank hyi, htop, finrank_top', hM.natDegree_eq]
-  have hGMapDegree : (G.map ψ).natDegree = G.natDegree := natDegree_map_eq_of_injective hPsiInjective G
+  have hGMapDegree : (G.map ψ).natDegree = G.natDegree := natDegree_map_eq_of_injective hPsiInj G
   have hr0 : r ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hr
     rw [hr, natDegree_zero] at hGMapDegree
     exact absurd hGMapDegree.symm hM.natDegree_pos.ne'
-  have hNatDegLe : r.natDegree = 0 := by
+  have hrDegZero : r.natDegree = 0 := by
     have h := natDegree_mul (minpoly.ne_zero hyi) hr0
-    rw [← hr, hGMapDegree, hdeg] at h
+    rw [← hr, hGMapDegree, hMinpolyDeg] at h
     omega
-  have hrc : r.coeff 0 ≠ 0 := fun h => hr0 (by rw [eq_C_of_natDegree_eq_zero hNatDegLe, h, C_0])
+  have hrc : r.coeff 0 ≠ 0 := fun h => hr0 (by rw [eq_C_of_natDegree_eq_zero hrDegZero, h, C_0])
   let _ : Algebra E (RatFunc k) := σ.toAlgebra
-  have hSigmaAux16 : σ.comp ψ = (algebraMap k[X] (RatFunc k)).comp (eval₂RingHom (algebraMap k k[X]) p) :=
+  have hCompEq : σ.comp ψ = (algebraMap k[X] (RatFunc k)).comp (eval₂RingHom (algebraMap k k[X]) p) :=
     RingHom.ext fun g => hσ g
-  have hRoot5 : aeval (algebraMap k[X] (RatFunc k) q) (minpoly E y) = 0 := by
+  have hAevalZero : aeval (algebraMap k[X] (RatFunc k) q) (minpoly E y) = 0 := by
     have h1 : aeval (algebraMap k[X] (RatFunc k) q) (G.map ψ) = 0 := by
-      rw [aeval_def, eval₂_map, RingHom.algebraMap_toAlgebra, hSigmaAux16, ← hom_eval₂, hpq, map_zero]
-    rw [hr, eq_C_of_natDegree_eq_zero hNatDegLe, map_mul, aeval_C, mul_eq_zero] at h1
+      rw [aeval_def, eval₂_map, RingHom.algebraMap_toAlgebra, hCompEq, ← hom_eval₂, hpq, map_zero]
+    rw [hr, eq_C_of_natDegree_eq_zero hrDegZero, map_mul, aeval_C, mul_eq_zero] at h1
     rcases h1 with h | h
     · exact h
     · exact absurd ((map_eq_zero_iff _ (algebraMap E (RatFunc k)).injective).mp h) hrc
   have hmem : algebraMap k[X] (RatFunc k) q ∈ (minpoly E y).aroots (RatFunc k) := by
     rw [mem_aroots]
-    exact ⟨minpoly.ne_zero hyi, hRoot5⟩
+    exact ⟨minpoly.ne_zero hyi, hAevalZero⟩
   let τ : E⟮y⟯ →ₐ[E] RatFunc k := (algHomAdjoinIntegralEquiv E hyi).symm ⟨_, hmem⟩
   let ι : F →ₐ[E] RatFunc k := τ.comp ((equivOfEq htop).symm.toAlgHom.comp topEquiv.symm.toAlgHom)
   refine ⟨ι.toRingHom, ?_⟩
@@ -334,8 +334,8 @@ theorem genus_eq_zero_of_polynomial_embedding (hK : ArithmeticResults.Curves2.Is
     ArithmeticResults.Curves2.genus2 ℚ K = 0 := by
   obtain ⟨δ, hδ⟩ := exists_rat_func_derivation_apply_x_eq_one
   obtain ⟨⟨t', ht', hfin⟩, -⟩ := hK
-  have hStepError := forAllCurveFunctionFields.CurveFieldIsOneVar.trdeg_eq_one_of_finite t' ht'
-  obtain ⟨b, hb⟩ := forAllCurveFunctionFields.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError t ht
+  have hAlg21 := hData34.CurveFieldIsOneVar.trdeg_eq_one_of_finite t' ht'
+  obtain ⟨b, hb⟩ := hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 t ht
   unfold ArithmeticResults.Curves2.genus2
   by_contra hNonzero
   have hbot : ArithmeticResults.Curves2.regularDifferentials ℚ K ≠ ⊥ := by
@@ -368,7 +368,7 @@ theorem genus_eq_zero_of_polynomial_embedding (hK : ArithmeticResults.Curves2.Is
   · have h' : derivative p = 0 := (map_eq_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mp h
     exact hp.ne' (Polynomial.derivative_eq_zero.mp h')
 
-theorem natDegree_eq_zero_of_const_root {G : ℚ[X][X]} (hG : Irreducible G) (hGNonneg : 0 < G.natDegree) {c : ℚ} {q : ℚ[X]}
+theorem natDegree_eq_zero_of_const_root {G : ℚ[X][X]} (hG : Irreducible G) (hDegPos27 : 0 < G.natDegree) {c : ℚ} {q : ℚ[X]}
     (hpq : G.eval₂ (eval₂RingHom (algebraMap ℚ ℚ[X]) (C c)) q = 0) : q.natDegree = 0 := by
   by_contra hq
   have hcomp : eval₂RingHom (algebraMap ℚ ℚ[X]) (C c) = C.comp (evalRingHom c) := by
@@ -376,7 +376,7 @@ theorem natDegree_eq_zero_of_const_root {G : ℚ[X][X]} (hG : Irreducible G) (hG
     simp only [coe_eval₂RingHom, RingHom.comp_apply, coe_evalRingHom, algebraMap_eq]
     exact eval₂_at_apply C c
   rw [hcomp, ← eval₂_map, ← comp] at hpq
-  have hMapEq12 : G.map (evalRingHom c) = 0 := by
+  have hGMapZero : G.map (evalRingHom c) = 0 := by
     rcases comp_eq_zero_iff.mp hpq with h | ⟨-, h⟩
     · exact h
     · have := congrArg natDegree h
@@ -384,7 +384,7 @@ theorem natDegree_eq_zero_of_const_root {G : ℚ[X][X]} (hG : Irreducible G) (hG
       exact absurd this hq
   have hdvd : C (X - C c) ∣ G := by
     refine (C_dvd_iff_dvd_coeff _ _).mpr fun i => dvd_iff_isRoot.mpr ?_
-    have h := congrArg (coeff · i) hMapEq12
+    have h := congrArg (coeff · i) hGMapZero
     simpa using h
   obtain ⟨H, hH⟩ := hdvd
   rcases hG.isUnit_or_isUnit hH with h | h

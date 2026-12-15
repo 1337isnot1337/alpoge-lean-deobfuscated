@@ -97,27 +97,27 @@ theorem lift_functional_change_parameter {h : K} (hh : h ∈ pluricanonicalSpace
       residueSum k (M.red u) ((h / derivativeWrt k M.base_proof (M.red u) ^ (p + 1)) • fun P => (ψ P).secondCoordinate u) := by
   have hu' : derivativeWrt k M.base_proof (M.red u) ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 hu
   have hd : derivativeWrt k M.base_proof M.base_proof = 1 := derivative_self hx
-  obtain ⟨evalHom2, hKer4⟩ := M.exists_lift_second_coord_zero hu'
+  obtain ⟨evalHom, hSecondZero⟩ := M.exists_lift_second_coord_zero hu'
   have key : ∀ P, (ψ P).secondCoordinate u =
-      derivativeWrt k M.base_proof (M.red u) ^ p * ((ψ P).secondCoordinate M.coord - evalHom2.secondCoordinate M.coord) := fun P => by
-    have := M.second_coord_sub_eq_coord_factor hd evalHom2 (ψ P) u
-    rwa [hKer4, sub_zero] at this
-  have hFinite : {P : Place2 k K | ¬P.1 ((ψ P).secondCoordinate M.coord - evalHom2.secondCoordinate M.coord) ≤ 1}.Finite := by
+      derivativeWrt k M.base_proof (M.red u) ^ p * ((ψ P).secondCoordinate M.coord - evalHom.secondCoordinate M.coord) := fun P => by
+    have := M.second_coord_sub_eq_coord_factor hd evalHom (ψ P) u
+    rwa [hSecondZero, sub_zero] at this
+  have hFiniteBad : {P : Place2 k K | ¬P.1 ((ψ P).secondCoordinate M.coord - evalHom.secondCoordinate M.coord) ≤ 1}.Finite := by
     refine hfin.subset fun P hP h0 => hP ?_
     rw [key P, mul_eq_zero] at h0
     simp [h0.resolve_left (pow_ne_zero _ hu')]
   let G : RegularLiftFamily M E := ⟨ψ, hψ, by
-    convert add_mem (adeles_mem_of_finite_bad hFinite) (constant_mem_adeles (evalHom2.secondCoordinate M.coord)) using 1
+    convert add_mem (adeles_mem_of_finite_bad hFiniteBad) (constant_mem_adeles (evalHom.secondCoordinate M.coord)) using 1
     funext P
     simp⟩
   rw [F.lift_functional_independent hx hc G hh, residueSum_change_parameter hx hu]
-  have hFun : derivativeWrt k M.base_proof (M.red u) • (h / derivativeWrt k M.base_proof (M.red u) ^ (p + 1)) •
-      (fun P => (ψ P).secondCoordinate u) = h • G.liftCoord - fun _ => h * evalHom2.secondCoordinate M.coord := by
+  have hScaledEq : derivativeWrt k M.base_proof (M.red u) • (h / derivativeWrt k M.base_proof (M.red u) ^ (p + 1)) •
+      (fun P => (ψ P).secondCoordinate u) = h • G.liftCoord - fun _ => h * evalHom.secondCoordinate M.coord := by
     funext P
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, key P, liftCoord, G]
     field_simp
     ring
-  rw [hFun, residueSum_sub hx (Submodule.smul_mem _ h G.coordinate_values_mem) (constant_mem_adeles _), residueSum_const hx, sub_zero]
+  rw [hScaledEq, residueSum_sub hx (Submodule.smul_mem _ h G.coordinate_values_mem) (constant_mem_adeles _), residueSum_const hx, sub_zero]
   rfl
 
 end RegularLiftFamily

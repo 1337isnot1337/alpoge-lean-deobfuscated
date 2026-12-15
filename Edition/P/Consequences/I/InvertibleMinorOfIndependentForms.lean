@@ -29,11 +29,11 @@ private lemma exists_independent_eval_cols (D : Basis (Fin n) K V)
     {ψ : Fin c → V →ₗ[K] K} (hψ : LinearIndependent K ψ) :
     ∃ τ : Fin c → Fin n, Function.Injective τ ∧
       LinearIndependent K ((Matrix.of fun i j => ψ i (D j)).col ∘ τ) := by
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' K (Matrix.of fun i j => ψ i (D j)).col
+  obtain ⟨κ, a, ha, hKappaInj, hli⟩ := exists_linearIndependent' K (Matrix.of fun i j => ψ i (D j)).col
   have : Finite κ := Finite.of_injective a ha
   have := Fintype.ofFinite κ
   have hκ : Fintype.card κ = c := by
-    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hSpan,
+    rw [linearIndependent_iff_card_eq_finrank_span.mp hli, Set.finrank, hKappaInj,
       span_eval_cols_eq_top D hψ, finrank_top, Module.finrank_fin_fun]
   let e := Fintype.equivFinOfCardEq hκ
   exact ⟨a ∘ e.symm, ha.comp e.symm.injective, hli.comp _ e.symm.injective⟩
@@ -55,7 +55,7 @@ theorem exists_basis_split_det_ne_zero {m : ℕ} (D : Basis (Fin n) K V) (ψ : F
     ∃ C : Fin c ⊕ Fin m ≃ Fin n, (Matrix.of fun i j => ψ i (D (C (.inl j)))).det ≠ 0 := by
   classical
   obtain ⟨τ, hτ, hli⟩ := exists_independent_eval_cols D hψ
-  have hExpFactor := card_add_finrank_kernel_eq D hψ hm
+  have hRankBound := card_add_finrank_kernel_eq D hψ hm
   have hcard : Fintype.card {j // j ∉ Set.range τ} = m := by
     rw [Fintype.card_subtype_compl, Fintype.card_fin,
       (Set.card_range_of_injective hτ).trans (Fintype.card_fin c)]

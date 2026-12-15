@@ -53,33 +53,33 @@ theorem norm_leadingCoeff_mul_root_le {p : ℤ[X]} (hp : p ≠ 0) {C : ℝ} (hC 
     (hz : aeval z p = 0) : ‖(p.leadingCoeff : ℂ) * z‖ ≤ 2 * C := by
   set q := p.map (algebraMap ℤ ℂ) with hq
   have hinj : Function.Injective (algebraMap ℤ ℂ) := (algebraMap ℤ ℂ).injective_int
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).2 hp
-  have hRoot5 : q.IsRoot z := by rw [IsRoot.def, hq, eval_map_algebraMap]; exact hz
-  have hlt := hRoot5.norm_lt_cauchyBound hqPos2
-  have hdeg : q.natDegree = p.natDegree := natDegree_map_eq_of_injective hinj p
+  have hqNe : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).2 hp
+  have hqRoot : q.IsRoot z := by rw [IsRoot.def, hq, eval_map_algebraMap]; exact hz
+  have hlt := hqRoot.norm_lt_cauchyBound hqNe
+  have hqDegree : q.natDegree = p.natDegree := natDegree_map_eq_of_injective hinj p
   have hlc : q.leadingCoeff = (p.leadingCoeff : ℂ) := by
     rw [hq, leadingCoeff_map_of_injective hinj]; rfl
-  have hcAux : ∀ i, ‖q.coeff i‖ ≤ C := fun i => by
+  have hqCoeffLe : ∀ i, ‖q.coeff i‖ ≤ C := fun i => by
     rw [hq, coeff_map]
     simpa using hC i
   have hCNonneg : 0 ≤ C := (abs_nonneg _).trans (hC 0)
-  have ha0 : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hqPos2
+  have ha0 : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hqNe
   have hsup : (((Finset.range q.natDegree).sup fun x => ‖q.coeff x‖₊ : NNReal) : ℝ) ≤ C := by
     have : (Finset.range q.natDegree).sup (‖q.coeff ·‖₊) ≤ (⟨C, hCNonneg⟩ : NNReal) :=
-      Finset.sup_le fun i _ => NNReal.coe_le_coe.1 (hcAux i)
+      Finset.sup_le fun i _ => NNReal.coe_le_coe.1 (hqCoeffLe i)
     exact NNReal.coe_le_coe.2 this
   have hb : ‖z‖ ≤ C / ‖q.leadingCoeff‖ + 1 := by
     have h1 : (‖z‖₊ : ℝ) ≤ (cauchyBound q : ℝ) := by exact_mod_cast hlt.le
     simp only [cauchyBound, NNReal.coe_add, NNReal.coe_div, NNReal.coe_one, coe_nnnorm] at h1
     refine h1.trans ?_
     gcongr
-  have haPos : 0 < ‖q.leadingCoeff‖ := norm_pos_iff.2 ha0
+  have hLeadPos : 0 < ‖q.leadingCoeff‖ := norm_pos_iff.2 ha0
   rw [← hlc, norm_mul]
   calc ‖q.leadingCoeff‖ * ‖z‖ ≤ ‖q.leadingCoeff‖ * (C / ‖q.leadingCoeff‖ + 1) := by gcongr
     _ = C + ‖q.leadingCoeff‖ := by field_simp
     _ ≤ C + C := by
       gcongr
-      rw [leadingCoeff]; exact hcAux _
+      rw [leadingCoeff]; exact hqCoeffLe _
     _ = 2 * C := by ring
 
 end ArithmeticResults.LogCotangent2.AdjoinDiscriminantStatement

@@ -49,12 +49,12 @@ private lemma hasSum_inv_sq_sub_int (w : ℂ) (hw : 0 < w.im) :
 
 private lemma hasSum_inv_int_sq :
     HasSum (fun m : ℤ => 1 / (m : ℂ) ^ 2) ((π : ℂ) ^ 2 / 3) := by
-  have h6 : HasSum (fun n : ℕ => 1 / ((n : ℤ) : ℂ) ^ 2) ((π : ℂ) ^ 2 / 6) := by
+  have hNatInvSqSum : HasSum (fun n : ℕ => 1 / ((n : ℤ) : ℂ) ^ 2) ((π : ℂ) ^ 2 / 6) := by
     have := Complex.hasSum_ofReal.mpr hasSum_zeta_two
     push_cast at this
     simpa only [Int.cast_natCast] using this
-  have hProduct2 : HasSum (fun n : ℕ => 1 / ((-((n : ℤ) + 1) : ℤ) : ℂ) ^ 2) ((π : ℂ) ^ 2 / 6) := by
-    have h := (hasSum_nat_add_iff' 1).mpr h6
+  have hNegInvSqSum : HasSum (fun n : ℕ => 1 / ((-((n : ℤ) + 1) : ℤ) : ℂ) ^ 2) ((π : ℂ) ^ 2 / 6) := by
+    have h := (hasSum_nat_add_iff' 1).mpr hNatInvSqSum
     have e : ∀ n : ℕ, 1 / ((-((n : ℤ) + 1) : ℤ) : ℂ) ^ 2 = 1 / (((n + 1 : ℕ) : ℤ) : ℂ) ^ 2 := by
       intro n
       push_cast
@@ -62,45 +62,44 @@ private lemma hasSum_inv_int_sq :
     simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, Int.cast_zero, ne_eq,
       OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, div_zero, sub_zero] at h
     simpa only [e] using h
-  have h := HasSum.of_nat_of_neg_add_one (f := fun m : ℤ => 1 / (m : ℂ) ^ 2) h6 hProduct2
+  have h := HasSum.of_nat_of_neg_add_one (f := fun m : ℤ => 1 / (m : ℂ) ^ 2) hNatInvSqSum hNegInvSqSum
   convert h using 1
   ring
 
-private lemma norm_pow_succ_le {y : ℂ} {a b : ℝ} (n k : ℕ) (ha0 : 0 ≤ a) (hA7 : a ≤ 1)
+private lemma norm_pow_succ_le {y : ℂ} {a b : ℝ} (n k : ℕ) (ha0 : 0 ≤ a) (hLeOne14 : a ≤ 1)
     (hb : 0 ≤ b) (hy : ‖y‖ ≤ b * a ^ n) : ‖y ^ (k + 1)‖ ≤ b ^ (k + 1) * a ^ n := by
   rw [norm_pow]
   calc ‖y‖ ^ (k + 1) ≤ (b * a ^ n) ^ (k + 1) := pow_le_pow_left₀ (norm_nonneg _) hy _
     _ = b ^ (k + 1) * (a ^ n) ^ (k + 1) := mul_pow _ _ _
     _ ≤ b ^ (k + 1) * a ^ n :=
-      mul_le_mul_of_nonneg_left (pow_le_of_le_one (pow_nonneg ha0 _) (pow_le_one₀ ha0 hA7)
+      mul_le_mul_of_nonneg_left (pow_le_of_le_one (pow_nonneg ha0 _) (pow_le_one₀ ha0 hLeOne14)
         (Nat.succ_ne_zero k)) (pow_nonneg hb _)
 
 private lemma summable_double_q_series {u q : ℂ} (hu : ‖u‖ < 1) (hb : ‖u⁻¹ * q‖ < 1)
     (hu0 : u ≠ 0) :
-    Summable (fun hExistsDirection : ℕ × ℕ => ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-      (u ^ (hExistsDirection.2 + 1) + u⁻¹ ^ (hExistsDirection.2 + 1) - 2) * q ^ ((hExistsDirection.1 + 1) *
-          (hExistsDirection.2 + 1))) := by
+    Summable (fun indexPair10 : ℕ × ℕ => ((indexPair10.2 + 1 : ℕ) : ℂ) *
+      (u ^ (indexPair10.2 + 1) + u⁻¹ ^ (indexPair10.2 + 1) - 2) * q ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) := by
   have ha0 : 0 ≤ ‖q‖ := norm_nonneg _
-  have hNonneg6 : 0 ≤ ‖u⁻¹ * q‖ := norm_nonneg _
+  have hInvMulNormNonneg : 0 ≤ ‖u⁻¹ * q‖ := norm_nonneg _
   have hab : ‖q‖ ≤ ‖u⁻¹ * q‖ := by
     have e : ‖q‖ = ‖u‖ * ‖u⁻¹ * q‖ := by
       rw [← norm_mul, ← mul_assoc, mul_inv_cancel₀ hu0, one_mul]
     rw [e]
-    exact mul_le_of_le_one_left hNonneg6 hu.le
-  have hA7 : ‖q‖ < 1 := hab.trans_lt hb
-  have hS : Summable (fun hExistsDirection : ℕ × ℕ =>
-      ‖q‖ ^ hExistsDirection.1 * (4 * ((hExistsDirection.2 + 1 : ℕ) : ℝ) * ‖u⁻¹ * q‖ ^ (hExistsDirection.2 + 1))) := by
+    exact mul_le_of_le_one_left hInvMulNormNonneg hu.le
+  have hLeOne14 : ‖q‖ < 1 := hab.trans_lt hb
+  have hS : Summable (fun indexPair10 : ℕ × ℕ =>
+      ‖q‖ ^ indexPair10.1 * (4 * ((indexPair10.2 + 1 : ℕ) : ℝ) * ‖u⁻¹ * q‖ ^ (indexPair10.2 + 1))) := by
     refine Summable.mul_of_nonneg (f := fun n => ‖q‖ ^ n)
       (g := fun k => 4 * ((k + 1 : ℕ) : ℝ) * ‖u⁻¹ * q‖ ^ (k + 1)) ?_ ?_ ?_ ?_
-    · exact summable_geometric_of_lt_one ha0 hA7
+    · exact summable_geometric_of_lt_one ha0 hLeOne14
     · have h := (summable_nat_add_iff 1).mpr (summable_pow_mul_geometric_of_norm_lt_one 1
-        (r := ‖u⁻¹ * q‖) (by rw [Real.norm_eq_abs, abs_of_nonneg hNonneg6]; exact hb))
+        (r := ‖u⁻¹ * q‖) (by rw [Real.norm_eq_abs, abs_of_nonneg hInvMulNormNonneg]; exact hb))
       convert h.mul_left 4 using 1
       funext k
       simp only [pow_one]
       ring
     · exact fun n => pow_nonneg ha0 n
-    · exact fun k => mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) (pow_nonneg hNonneg6 _)
+    · exact fun k => mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) (pow_nonneg hInvMulNormNonneg _)
   refine Summable.of_norm_bounded hS ?_
   rintro ⟨n, k⟩
   dsimp only
@@ -120,9 +119,9 @@ private lemma summable_double_q_series {u q : ℂ} (hu : ‖u‖ < 1) (hb : ‖u
   have h0 : ‖q ^ (n + 1)‖ ≤ ‖u⁻¹ * q‖ * ‖q‖ ^ n := by
     rw [norm_pow, pow_succ, mul_comm]
     exact mul_le_mul_of_nonneg_right hab (by positivity)
-  have t2 := norm_pow_succ_le n k ha0 hA7.le hNonneg6 h2
-  have t1 := norm_pow_succ_le n k ha0 hA7.le hNonneg6 h1
-  have t0 := norm_pow_succ_le n k ha0 hA7.le hNonneg6 h0
+  have t2 := norm_pow_succ_le n k ha0 hLeOne14.le hInvMulNormNonneg h2
+  have t1 := norm_pow_succ_le n k ha0 hLeOne14.le hInvMulNormNonneg h1
+  have t0 := norm_pow_succ_le n k ha0 hLeOne14.le hInvMulNormNonneg h0
   rw [e, norm_mul, Complex.norm_natCast]
   have tt : ‖(u * q ^ (n + 1)) ^ (k + 1) + (u⁻¹ * q ^ (n + 1)) ^ (k + 1) -
       2 * (q ^ (n + 1)) ^ (k + 1)‖ ≤ 4 * (‖u⁻¹ * q‖ ^ (k + 1) * ‖q‖ ^ n) := by
@@ -173,7 +172,7 @@ private lemma hasSum_row_pos (τ : ℍ) (z : ℂ) (h1 : z.im < τ.im) (n : ℕ) 
         ∑' k : ℕ, (k : ℂ) * (cexp (2 * π * Complex.I * τ) ^ (n + 1)) ^ k)) := by
   have hτ := τ.im_pos
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  have hTauSize2 : 0 < (((n + 1 : ℕ) : ℂ) * τ).im := by
+  have hImPos15 : 0 < (((n + 1 : ℕ) : ℂ) * τ).im := by
     simp only [Complex.mul_im, Complex.natCast_re, Complex.natCast_im, zero_mul, add_zero,
       UpperHalfPlane.coe_im]
     push_cast
@@ -184,7 +183,7 @@ private lemma hasSum_row_pos (τ : ℍ) (z : ℂ) (h1 : z.im < τ.im) (n : ℕ) 
     push_cast
     nlinarith
   have hA := hasSum_inv_sq_add_int _ hImPosSub
-  have hB := hasSum_inv_sq_add_int _ hTauSize2
+  have hB := hasSum_inv_sq_add_int _ hImPos15
   rw [mul_sub, Complex.exp_sub, exp_nat_mul_eq_pow, div_eq_inv_mul] at hA
   rw [exp_nat_mul_eq_pow] at hB
   convert hA.sub hB using 1
@@ -201,7 +200,7 @@ private lemma hasSum_row_neg (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (n : ℕ) :
         ∑' k : ℕ, (k : ℂ) * (cexp (2 * π * Complex.I * τ) ^ (n + 1)) ^ k)) := by
   have hτ := τ.im_pos
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
-  have hTauSize2 : 0 < (((n + 1 : ℕ) : ℂ) * τ).im := by
+  have hImPos15 : 0 < (((n + 1 : ℕ) : ℂ) * τ).im := by
     simp only [Complex.mul_im, Complex.natCast_re, Complex.natCast_im, zero_mul, add_zero,
       UpperHalfPlane.coe_im]
     push_cast
@@ -212,7 +211,7 @@ private lemma hasSum_row_neg (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (n : ℕ) :
     push_cast
     positivity
   have hA := hasSum_inv_sq_sub_int _ hImPosAdd
-  have hB := hasSum_inv_sq_sub_int _ hTauSize2
+  have hB := hasSum_inv_sq_sub_int _ hImPos15
   rw [mul_add, Complex.exp_add, exp_nat_mul_eq_pow] at hA
   rw [exp_nat_mul_eq_pow] at hB
   convert hA.sub hB using 1
@@ -223,27 +222,27 @@ private lemma hasSum_row_neg (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (n : ℕ) :
   · ring
 
 theorem weierstrassP_q_expansion (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (h1 : z.im < τ.im) :
-    Summable (fun hExistsDirection : ℕ × ℕ => ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-        (cexp (2 * π * Complex.I * z) ^ (hExistsDirection.2 + 1) +
-          (cexp (2 * π * Complex.I * z))⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-        cexp (2 * π * Complex.I * τ) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) ∧
+    Summable (fun indexPair10 : ℕ × ℕ => ((indexPair10.2 + 1 : ℕ) : ℂ) *
+        (cexp (2 * π * Complex.I * z) ^ (indexPair10.2 + 1) +
+          (cexp (2 * π * Complex.I * z))⁻¹ ^ (indexPair10.2 + 1) - 2) *
+        cexp (2 * π * Complex.I * τ) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) ∧
     (periodPairOf τ).weierstrassP z = -(4 * (π : ℂ) ^ 2) * (1 / 12 +
       cexp (2 * π * Complex.I * z) / (1 - cexp (2 * π * Complex.I * z)) ^ 2 +
-      ∑' hExistsDirection : ℕ × ℕ, ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-        (cexp (2 * π * Complex.I * z) ^ (hExistsDirection.2 + 1) +
-          (cexp (2 * π * Complex.I * z))⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-        cexp (2 * π * Complex.I * τ) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) := by
+      ∑' indexPair10 : ℕ × ℕ, ((indexPair10.2 + 1 : ℕ) : ℂ) *
+        (cexp (2 * π * Complex.I * z) ^ (indexPair10.2 + 1) +
+          (cexp (2 * π * Complex.I * z))⁻¹ ^ (indexPair10.2 + 1) - 2) *
+        cexp (2 * π * Complex.I * τ) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) := by
   have hu := norm_qParam_lt_one2 z h0
   have hu0 : cexp (2 * π * Complex.I * z) ≠ 0 := Complex.exp_ne_zero _
-  have hQLower2 : (cexp (2 * π * Complex.I * z))⁻¹ * cexp (2 * π * Complex.I * τ) =
+  have hExpInvMul : (cexp (2 * π * Complex.I * z))⁻¹ * cexp (2 * π * Complex.I * τ) =
       cexp (2 * π * Complex.I * ((τ : ℂ) - z)) := by
     rw [mul_sub, Complex.exp_sub, div_eq_inv_mul]
-  have hImTauSub : 0 < ((τ : ℂ) - z).im := by
+  have hSubImPos : 0 < ((τ : ℂ) - z).im := by
     simp only [Complex.sub_im, UpperHalfPlane.coe_im]
     linarith
   have hb : ‖(cexp (2 * π * Complex.I * z))⁻¹ * cexp (2 * π * Complex.I * τ)‖ < 1 := by
-    rw [hQLower2]
-    exact norm_qParam_lt_one2 _ hImTauSub
+    rw [hExpInvMul]
+    exact norm_qParam_lt_one2 _ hSubImPos
   have hF := summable_double_q_series hu hb hu0
   refine ⟨hF, ?_⟩
   have hP := (periodPairOf τ).hasSum_weierstrassP z
@@ -260,21 +259,21 @@ theorem weierstrassP_q_expansion (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (h1 : z.im
   have hR : HasSum (fun n : ℤ => ∑' m : ℤ, weierstrassTerm τ z (m, n)) ((periodPairOf τ).weierstrassP z) :=
     hg.prod_fiberwise fun n => (hg.summable.prod_factor n).hasSum
   have h3 := (hasSum_nat_add_iff' 1).mpr hR.nat_add_neg
-  have hRBound := (hasSum_row_zero τ z h0).tsum_eq
-  simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, neg_zero, hRBound] at h3
+  have hTsumEq := (hasSum_row_zero τ z h0).tsum_eq
+  simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, neg_zero, hTsumEq] at h3
   have hTsumSplit : ∀ n : ℕ, ∑' m : ℤ, weierstrassTerm τ z (m, ((n + 1 : ℕ) : ℤ)) +
       ∑' m : ℤ, weierstrassTerm τ z (m, -((n + 1 : ℕ) : ℤ)) = -(4 * (π : ℂ) ^ 2) *
         ∑' k : ℕ, ((k + 1 : ℕ) : ℂ) * (cexp (2 * π * Complex.I * z) ^ (k + 1) +
           (cexp (2 * π * Complex.I * z))⁻¹ ^ (k + 1) - 2) *
           cexp (2 * π * Complex.I * τ) ^ ((n + 1) * (k + 1)) := by
     intro n
-    have hqLower : ‖cexp (2 * π * Complex.I * τ) ^ (n + 1)‖ < 1 := by
+    have hQPowNormLtOne : ‖cexp (2 * π * Complex.I * τ) ^ (n + 1)‖ < 1 := by
       rw [norm_pow]
       exact pow_lt_one₀ (norm_nonneg _) (norm_qParam_lt_one2 _ τ.im_pos) (Nat.succ_ne_zero n)
-    have hTwoLe7 : ‖cexp (2 * π * Complex.I * z) * cexp (2 * π * Complex.I * τ) ^ (n + 1)‖ < 1 := by
+    have hProdNormLtOne : ‖cexp (2 * π * Complex.I * z) * cexp (2 * π * Complex.I * τ) ^ (n + 1)‖ < 1 := by
       rw [norm_mul]
       calc ‖cexp (2 * π * Complex.I * z)‖ * ‖cexp (2 * π * Complex.I * τ) ^ (n + 1)‖
-          ≤ ‖cexp (2 * π * Complex.I * z)‖ * 1 := mul_le_mul_of_nonneg_left hqLower.le (norm_nonneg _)
+          ≤ ‖cexp (2 * π * Complex.I * z)‖ * 1 := mul_le_mul_of_nonneg_left hQPowNormLtOne.le (norm_nonneg _)
         _ < 1 := by rw [mul_one]; exact hu
     have hq3 : ‖(cexp (2 * π * Complex.I * z))⁻¹ * cexp (2 * π * Complex.I * τ) ^ (n + 1)‖ < 1 := by
       rw [show (cexp (2 * π * Complex.I * z))⁻¹ * cexp (2 * π * Complex.I * τ) ^ (n + 1) =
@@ -287,7 +286,7 @@ theorem weierstrassP_q_expansion (τ : ℍ) (z : ℂ) (h0 : 0 < z.im) (h1 : z.im
               (pow_le_one₀ (norm_nonneg _) (norm_qParam_lt_one2 _ τ.im_pos).le) (norm_nonneg _)
         _ < 1 := by rw [mul_one]; exact hb
     rw [(hasSum_row_pos τ z h1 n).tsum_eq, (hasSum_row_neg τ z h0 n).tsum_eq,
-      (hasSum_row_q_series n hTwoLe7 hq3 hqLower).tsum_eq]
+      (hasSum_row_q_series n hProdNormLtOne hq3 hQPowNormLtOne).tsum_eq]
     ring
   simp only [hTsumSplit] at h3
   have h4 := h3.tsum_eq

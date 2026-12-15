@@ -12,12 +12,12 @@ open CategoryTheory AlgebraicGeometry MonoidalCategory CartesianMonoidalCategory
     Height Module
   Matrix IsDedekindDomain Reduction24 Presentation3 PeriodEncodingEnumeration
 
-def AbelianVarietyEnumeration.enumerationCountBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) (b n : ℕ) : ℕ :=
+def Enumeration.enumerationCountBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) (b n : ℕ) : ℕ :=
   (b + 1) * Presentation3.combinedEncodingCountBound b n (heightSupportEncodingBound b n (uniformLevelHeightBound e C b))
 
 namespace AbelianSetting2
 
-open AbelianVarietyEnumeration (enumerationCountBound)
+open Enumeration (enumerationCountBound)
 
 def MainStatement6 : Prop := StructuralFacts ∧ ∀ e C, (HeightFunctions.EliminationBound e C → ThetaHeightBound3 (pairedDimensionHeightBound e C) ∧
   TorsionCountBound2 (torsionDimBound e C) ∧ Count2 (enumerationCountBound e C) ∧ EnumerationSpecification (fun T => periodEncodings T e C) Exists ∧

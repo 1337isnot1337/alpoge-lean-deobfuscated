@@ -45,10 +45,10 @@ private theorem le_derivative_threshold (k K s y : ℕ) :
     _ = 20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (y + 12 * (K + 1))) := by ring
 
 theorem local_derivative_bounds : ParameterBoundStatement := by
-  intro F _ _ K k s r W T y g γ _ c J _ _ hK hApproximation hKW hT hNatDeg2 hIndexJ
-  refine ⟨(le_derivative_threshold k K s y).trans (hT.trans (hApproximation.trans hNatDeg2)),
-    hK.trans ((le_succ_pow_self K).trans (hKW.trans hNatDeg2)), ?_⟩
+  intro F _ _ K k s r W T y g γ _ c J _ _ hK hApproximation hKW hT hNatDeg hBound
+  refine ⟨(le_derivative_threshold k K s y).trans (hT.trans (hApproximation.trans hNatDeg)),
+    hK.trans ((le_succ_pow_self K).trans (hKW.trans hNatDeg)), ?_⟩
   exact (mul_nonneg (Nat.cast_nonneg _)
-    (add_nonneg (height_nonneg20 c) (fieldHeightConstant_nonneg F))).trans hIndexJ
+    (add_nonneg (height_nonneg20 c) (fieldHeightConstant_nonneg F))).trans hBound
 
 end ArithmeticCore.FixedDegree2

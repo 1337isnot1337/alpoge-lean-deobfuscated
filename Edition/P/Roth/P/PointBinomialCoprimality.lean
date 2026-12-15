@@ -197,8 +197,8 @@ theorem point_binomial_rel_prime : PointBinomialCoprimality := by
   have he0 : e ≠ 0 := right_ne_zero_of_mul hDENe
   rcases Nat.eq_zero_or_pos i with hI | hI
   ·
-    have hkReal : k = 0 := by rw [hi, hI, mul_zero]
-    rw [hkReal] at hk
+    have hkZero2 : k = 0 := by rw [hi, hI, mul_zero]
+    rw [hkZero2] at hk
     have hCoeffCases := eq_constant_of_weight_zero ha hb hk
     have hc : d.coeff 0 ≠ 0 := by
       intro h
@@ -208,10 +208,10 @@ theorem point_binomial_rel_prime : PointBinomialCoprimality := by
     exact IsUnit.map MvPolynomial.C (isUnit_iff_ne_zero.2 hc)
   ·
     exfalso
-    have hkReal : k' = 0 := by
+    have hkZero2 : k' = 0 := by
       have : j = 0 := by omega
       rw [hj, this, mul_zero]
-    rw [hkReal] at hk'
+    rw [hkZero2] at hk'
     have heC := eq_constant_of_weight_zero ha hb hk'
     have hc : e.coeff 0 ≠ 0 := by
       intro h

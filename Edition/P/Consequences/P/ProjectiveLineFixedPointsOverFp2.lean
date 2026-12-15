@@ -23,11 +23,11 @@ theorem card_fixed_points_noncentral_eq_two {g : GL (Fin 2) (ZMod p)}
   set M : Matrix (Fin 2) (Fin 2) (ZMod p) := (g : Matrix (Fin 2) (Fin 2) (ZMod p))
   set G := Matrix.GeneralLinearGroup.map f g
   have hG : (G : Matrix (Fin 2) (Fin 2) (GaloisField p 2)) = f.mapMatrix M := rfl
-  have hStepError : Matrix.trace (G : Matrix (Fin 2) (Fin 2) (GaloisField p 2)) = f M.trace := by
+  have hTraceEq : Matrix.trace (G : Matrix (Fin 2) (Fin 2) (GaloisField p 2)) = f M.trace := by
     rw [hG]; simp [Matrix.trace_fin_two]
-  have hDetAux4 : (G : Matrix (Fin 2) (Fin 2) (GaloisField p 2)).det = f M.det := by
+  have hDetEq : (G : Matrix (Fin 2) (Fin 2) (GaloisField p 2)).det = f M.det := by
     rw [hG, RingHom.map_det]
-  have hDiscrNeZero : M.trace ^ 2 - 4 * M.det ≠ 0 := by
+  have hDiscNe : M.trace ^ 2 - 4 * M.det ≠ 0 := by
     intro h
     apply det_twice_sub_trace_ne_zero hg hp
     rw [Matrix.det_fin_two]
@@ -36,11 +36,11 @@ theorem card_fixed_points_noncentral_eq_two {g : GL (Fin 2) (ZMod p)}
     simp
     linear_combination -h
   obtain ⟨z, hz⟩ := quadratic_has_root_in_fp2 (p := p) (-M.trace) M.det
-  have key := ncard_fixed_points_eq_two_of_split G ⟨z, by rw [hStepError, hDetAux4]; simpa [sub_eq_add_neg] using hz⟩
+  have key := ncard_fixed_points_eq_two_of_split G ⟨z, by rw [hTraceEq, hDetEq]; simpa [sub_eq_add_neg] using hz⟩
     (by
-      rw [hStepError, hDetAux4]
+      rw [hTraceEq, hDetEq]
       intro h
-      apply hDiscrNeZero
+      apply hDiscNe
       apply f.injective
       simpa [map_sub, map_mul, map_pow, map_ofNat] using h)
   exact key

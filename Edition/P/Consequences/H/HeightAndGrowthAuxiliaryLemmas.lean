@@ -56,8 +56,8 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {t y : K
 
 theorem degree_compatible_mono {g g' : ℕ} {H H' : ℝ} {f : K} (h : DegreeCompatible F t y g H f) (hg : g ≤ g') (hH : H ≤ H') :
     DegreeCompatible F t y g' H' f := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, heq⟩ := h
-  exact ⟨A, B, hB, degree_le_mono2 hA hg, hBAux.trans hg, fun i j => (hAH i j).trans hH, fun j => (hB8 j).trans hH,
+  obtain ⟨A, B, hB, hA, hDegLe99, hAHeight3, hBHeight, heq⟩ := h
+  exact ⟨A, B, hB, degree_le_mono2 hA hg, hDegLe99.trans hg, fun i j => (hAHeight3 i j).trans hH, fun j => (hBHeight j).trans hH,
     heq⟩
 
 theorem ht_coeff_X_pow_eq_zero (n j : ℕ) : ht ((X ^ n : F[X]).coeff j) = 0 := by
@@ -104,9 +104,9 @@ theorem degreeCompatible_y {g : ℕ} {H : ℝ} (hg : 1 ≤ g) (hH : 0 ≤ H) : D
 
 theorem degree_compatible_parameter_pow_mul {g : ℕ} {H : ℝ} {f : K} (hH : 0 ≤ H) (h : DegreeCompatible F t y g H f) (j : ℕ) :
     DegreeCompatible F t y (g + j) H (t ^ j * f) := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, heq⟩ := h
+  obtain ⟨A, B, hB, hA, hDegLe99, hAHeight3, hBHeight, heq⟩ := h
   refine ⟨C (X ^ j) * A, B, hB, ⟨(natDegree_C_mul_le _ _).trans (hA.1.trans (by omega)), fun i => ?_⟩,
-    hBAux.trans (by omega), fun i k => ?_, hB8, ?_⟩
+    hDegLe99.trans (by omega), fun i k => ?_, hBHeight, ?_⟩
   · rw [coeff_C_mul]
     refine (natDegree_mul_le).trans ?_
     rw [natDegree_X_pow]
@@ -114,7 +114,7 @@ theorem degree_compatible_parameter_pow_mul {g : ℕ} {H : ℝ} {f : K} (hH : 0 
     omega
   · rw [coeff_C_mul, coeff_X_pow_mul']
     split_ifs
-    · exact hAH i _
+    · exact hAHeight3 i _
     · rw [ht_zero7]
       exact hH
   · rw [eval₂_mul, eval₂_C, ← heq]
@@ -149,23 +149,23 @@ def singleCopyModel [CharZero K] (D : Derivation k K K) : IndependentCurveCopies
   L := K
   x _ := AlgHom.id k K
   independent i n f hf := by
-    have hLevelSet : (⋃ j ∈ ({i}ᶜ : Set (Empty ⊕ Unit)), Set.range (AlgHom.id k K)) = ∅ := by
+    have hUnionEmpty : (⋃ j ∈ ({i}ᶜ : Set (Empty ⊕ Unit)), Set.range (AlgHom.id k K)) = ∅ := by
       ext y
       simp only [Set.mem_iUnion, Set.mem_compl_singleton_iff, Set.mem_empty_iff_false, iff_false]
       exact fun ⟨j, hj, _⟩ => hj (empty_sum_unit_eq j i)
-    rw [hLevelSet, IntermediateField.adjoin_empty]
+    rw [hUnionEmpty, IntermediateField.adjoin_empty]
     exact linearIndependent_over_bot hf
   adjoin_eq := eq_top_iff.2 fun y _ => subset_adjoin _ _ (Set.mem_iUnion.2 ⟨.inr (), y, rfl⟩)
   pd _ := D
-  pd_apply_x i j f := by
+  pdOnVars i j f := by
     obtain rfl := empty_sum_unit_eq i j
     simp
 end Power
 
 theorem derivation_ne_zero_of_transcendental {F K : Type} [Field F] [CharZero F] [Field K] [Algebra F K] (hK : IsCurveFunctionField F K)
-    (D : Derivation F K K) {t : K} (hDNe : D t = 1) {r : K} (hr : Transcendental F r) :
+    (D : Derivation F K K) {t : K} (hDt4 : D t = 1) {r : K} (hr : Transcendental F r) :
     D r ≠ 0 := by
-  intro hDAux5
+  intro hAlg
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   let Z : IntermediateField F K :=
     { carrier := {x | D x = 0}
@@ -181,21 +181,21 @@ theorem derivation_ne_zero_of_transcendental {F K : Type} [Field F] [CharZero F]
       inv_mem' := fun a ha => by
         simp only [Set.mem_ofPred_eq] at ha ⊢
         rw [D.leibniz_inv, ha, smul_zero] }
-  have hDataZ : F⟮r⟯ ≤ Z := IntermediateField.adjoin_simple_le_iff.2 hDAux5
-  have hEvalZero : ∀ e : F⟮r⟯, D (algebraMap F⟮r⟯ K e) = 0 := fun e => hDataZ e.2
+  have hAdjLe : F⟮r⟯ ≤ Z := IntermediateField.adjoin_simple_le_iff.2 hAlg
+  have hDerivZero : ∀ e : F⟮r⟯, D (algebraMap F⟮r⟯ K e) = 0 := fun e => hAdjLe e.2
   let D' : Derivation F⟮r⟯ K K :=
     { toFun := D
       map_add' := D.map_add
       map_smul' := fun e k => by
         simp only [RingHom.id_apply]
-        rw [Algebra.smul_def, D.leibniz, hEvalZero e, smul_zero, add_zero, smul_eq_mul, Algebra.smul_def]
+        rw [Algebra.smul_def, D.leibniz, hDerivZero e, smul_zero, add_zero, smul_eq_mul, Algebra.smul_def]
       map_one_eq_zero' := D.map_one_eq_zero
       leibniz' := D.leibniz }
   have halg := PointHeightBoundReduction.algebraic_over_adjoin_of_transcendental hK hr
   have hsep : Algebra.IsSeparable F⟮r⟯ K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have h0 := D'.map_aeval (minpoly F⟮r⟯ t) t
   rw [minpoly.aeval, map_zero] at h0
-  have h1 : D' t = 1 := hDNe
+  have h1 : D' t = 1 := hDt4
   rw [h1, smul_eq_mul, mul_one] at h0
   exact (Algebra.IsSeparable.isSeparable F⟮r⟯ t).aeval_derivative_ne_zero (minpoly.aeval _ _) h0.symm
 
@@ -250,11 +250,11 @@ theorem abs_le_exp_sum_pos_log {F ι : Type} [Field F] (w : AbsoluteValue F ℝ)
 
 theorem ht_div_le_of_local_bounds {F : Type} [Field F] [NumberField F] {ι : Type} (Ξ : Finset ι) (u du : ι → F)
     {x₁ x₂ : F} (S : Finset F) (n : ℕ) (E : ℝ) (h₂ : x₂ ≠ 0) (hu : ∀ k ∈ Ξ, u k ≠ 0 ∧ du k ≠ 0)
-    (hAbsBound : ∀ (w : AbsoluteValue F ℝ) (ν : ℝ), 1 ≤ ν → (∀ c ∈ S, w c ≤ ν) → ∃ k ∈ Ξ,
+    (hArchCover : ∀ (w : AbsoluteValue F ℝ) (ν : ℝ), 1 ≤ ν → (∀ c ∈ S, w c ≤ ν) → ∃ k ∈ Ξ,
       IsLocallyBounded w n x₁ (ν ^ n * w (du k / u k)) ∧ IsLocallyBounded w n x₂ (ν ^ n * w (du k / u k)))
-    (hLogLe : ∀ w : AbsoluteValue F ℝ, IsNonarchimedean w → (∀ c ∈ S, w c ≤ 1) → ∃ k ∈ Ξ,
+    (hNonarchCover : ∀ w : AbsoluteValue F ℝ, IsNonarchimedean w → (∀ c ∈ S, w c ≤ 1) → ∃ k ∈ Ξ,
       w (u k) = 1 ∧ w x₁ ≤ w (du k) ∧ w x₂ ≤ w (du k))
-    (hUpper : ∀ (a : InfinitePlace F → ι) (b : FinitePlace F → ι), (∀ v, a v ∈ Ξ) → (∀ w, b w ∈ Ξ) →
+    (hChoiceBound3 : ∀ (a : InfinitePlace F → ι) (b : FinitePlace F → ι), (∀ v, a v ∈ Ξ) → (∀ w, b w ∈ Ξ) →
       (∀ w : FinitePlace F, (∀ c ∈ S, w c = 1) → w (u (b w)) = 1) →
         normalizedPlaceLogSum (fun v => du (a v) / u (a v)) (fun w => du (b w) / u (b w)) ≤ E) :
     ht (x₁ / x₂) ≤ Real.log (n + 1) + n * ∑ c ∈ S, ht c + E := by
@@ -262,31 +262,31 @@ theorem ht_div_le_of_local_bounds {F : Type} [Field F] [NumberField F] {ι : Typ
   set Λ : AbsoluteValue F ℝ → ℝ := fun w => ∑ c ∈ S, Real.posLog (w (id c)) with hΛ
   have hLambdaNonneg : ∀ w, 0 ≤ Λ w := fun w => Finset.sum_nonneg fun _ _ => Real.posLog_nonneg
   have hν : ∀ w : AbsoluteValue F ℝ, 1 ≤ Real.exp (Λ w) := fun w => Real.one_le_exp (hLambdaNonneg w)
-  have hSetSpec4 : ∀ w : AbsoluteValue F ℝ, ∀ c ∈ S, w c ≤ Real.exp (Λ w) := fun w c hc =>
+  have hAbsLeExp : ∀ w : AbsoluteValue F ℝ, ∀ c ∈ S, w c ≤ Real.exp (Λ w) := fun w c hc =>
     abs_le_exp_sum_pos_log w S id hc
-  have hPowBound8 : ∀ w : AbsoluteValue F ℝ, Real.exp (Λ w) ^ n = Real.exp (n * Λ w) := fun w => by
+  have hExpPow : ∀ w : AbsoluteValue F ℝ, Real.exp (Λ w) ^ n = Real.exp (n * Λ w) := fun w => by
     rw [← Real.exp_nat_mul]
   have hn1 : (n : ℝ) ≤ Real.exp (Real.log (n + 1)) := by
     rw [Real.exp_log (by positivity)]
     linarith
   have hr0 : ∀ k ∈ Ξ, ∀ w : AbsoluteValue F ℝ, 0 ≤ w (du k / u k) := fun _ _ w => w.nonneg _
-  have hSup4 : ∀ v : InfinitePlace F, ∃ k ∈ Ξ, v x₁ ≤ Real.exp (Real.log (n + 1) + n * Λ v.1) * v (du k / u k) ∧
+  have hPlaceBound : ∀ v : InfinitePlace F, ∃ k ∈ Ξ, v x₁ ≤ Real.exp (Real.log (n + 1) + n * Λ v.1) * v (du k / u k) ∧
       v x₂ ≤ Real.exp (Real.log (n + 1) + n * Λ v.1) * v (du k / u k) := by
     intro v
-    obtain ⟨k, hk, h1, h2⟩ := hAbsBound v.1 _ (hν v.1) (hSetSpec4 v.1)
+    obtain ⟨k, hk, h1, h2⟩ := hArchCover v.1 _ (hν v.1) (hAbsLeExp v.1)
     have key : ∀ x, IsLocallyBounded v.1 n x (Real.exp (Λ v.1) ^ n * v.1 (du k / u k)) →
         v x ≤ Real.exp (Real.log (n + 1) + n * Λ v.1) * v (du k / u k) := fun x hx => by
       rw [Real.exp_add, mul_assoc]
       calc v.1 x ≤ n * (Real.exp (Λ v.1) ^ n * v.1 (du k / u k)) := hx.1
         _ ≤ Real.exp (Real.log (n + 1)) * (Real.exp (n * Λ v.1) * v.1 (du k / u k)) := by
-          rw [hPowBound8]
+          rw [hExpPow]
           exact mul_le_mul_of_nonneg_right hn1 (by positivity)
     exact ⟨k, hk, key _ h1, key _ h2⟩
   have hfin : ∀ w : FinitePlace F, ∃ k ∈ Ξ, ((∀ c ∈ S, w c = 1) → w (u k) = 1) ∧
       w x₁ ≤ Real.exp (n * Λ w.1) * w (du k / u k) ∧ w x₂ ≤ Real.exp (n * Λ w.1) * w (du k / u k) := by
     intro w
     by_cases hS1 : ∀ c ∈ S, w c = 1
-    · obtain ⟨k, hk, hu1, h1, h2⟩ := hLogLe w.1 (finitePlace_isNonarchimedean w) fun c hc => (hS1 c hc).le
+    · obtain ⟨k, hk, hu1, h1, h2⟩ := hNonarchCover w.1 (finitePlace_isNonarchimedean w) fun c hc => (hS1 c hc).le
       have hq : w.1 (du k / u k) = w.1 (du k) := by rw [map_div₀, hu1, div_one]
       have he1 := Real.one_le_exp (mul_nonneg (Nat.cast_nonneg n) (hLambdaNonneg w.1))
       refine ⟨k, hk, fun _ => hu1, ?_, ?_⟩
@@ -296,26 +296,26 @@ theorem ht_div_le_of_local_bounds {F : Type} [Field F] [NumberField F] {ι : Typ
       · change w.1 x₂ ≤ _
         rw [show w (du k / u k) = w.1 (du k / u k) from rfl, hq]
         exact h2.trans (le_mul_of_one_le_left (w.1.nonneg _) he1)
-    · obtain ⟨k, hk, h1, h2⟩ := hAbsBound w.1 _ (hν w.1) (hSetSpec4 w.1)
+    · obtain ⟨k, hk, h1, h2⟩ := hArchCover w.1 _ (hν w.1) (hAbsLeExp w.1)
       refine ⟨k, hk, fun h => absurd h hS1, ?_, ?_⟩
-      · rw [← hPowBound8]
+      · rw [← hExpPow]
         exact h1.2 (finitePlace_isNonarchimedean w)
-      · rw [← hPowBound8]
+      · rw [← hExpPow]
         exact h2.2 (finitePlace_isNonarchimedean w)
-  choose a ha hArchBound2 using hSup4
+  choose a ha hArchBound2 using hPlaceBound
   choose b hb hLocalCondition9 hRelNeTop4 using hfin
   have hQ : (0 : F) ∉ Ξ.image (fun k => du k / u k) := by
     simp only [Finset.mem_image, not_exists, not_and]
     intro k hk h0
     exact div_ne_zero (hu k hk).2 (hu k hk).1 h0
-  have hMainBound := PointHeightBoundReduction.log_height_ratio_le h₂ S id (Ξ.image fun k => du k / u k) hQ
+  have hSiegel := PointHeightBoundReduction.log_height_ratio_le h₂ S id (Ξ.image fun k => du k / u k) hQ
     (fun v => du (a v) / u (a v)) (fun w => du (b w) / u (b w))
     (fun w => Finset.mem_image_of_mem _ (hb w)) (L := Real.log (n + 1)) (B := n)
     (fun v => hArchBound2 v) (fun w => hRelNeTop4 w)
-  have hOff2 := hUpper a b ha hb hLocalCondition9
+  have hBoundAB := hChoiceBound3 a b ha hb hLocalCondition9
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  simp only [normalizedPlaceLogSum] at hOff2
-  rw [div_le_iff₀ hd] at hOff2
+  simp only [normalizedPlaceLogSum] at hBoundAB
+  rw [div_le_iff₀ hd] at hBoundAB
   have hsum : ∑ c ∈ S, ht c = (∑ c ∈ S, Height.logHeight₁ (id c)) / finrank ℚ F := by
     rw [Finset.sum_div]
     rfl
@@ -351,27 +351,27 @@ theorem value_inv {φ : O.1 →+* F} (hφ : ∀ f : O.1, φ f = residueValue O f
 
 end Values
 
-theorem combined_span_mono {c M X B P : ℝ} (hc : 0 ≤ c) (hcM : c ≤ M) (hXZero : 0 ≤ X) (hX : X ≤ B) (hB : M ≤ B)
+theorem combined_span_mono {c M X B P : ℝ} (hc : 0 ≤ c) (hcM : c ≤ M) (hXNonneg29 : 0 ≤ X) (hX : X ≤ B) (hB : M ≤ B)
     (hP : 1 + M ≤ P) : c * (1 + X) ≤ P * B := by
   have hB0 : 0 ≤ B := le_trans (hc.trans hcM) hB
   nlinarith
 
-theorem false_of_height_estimates {M H e c₁ c₂ c₃ c₄ auxConst boundedAlgField D widthBound ρ τ hy h₁ h₂ L : ℝ} (hM : 0 ≤ M) (hH : 0 ≤ H) (he : 0 ≤ e)
+theorem false_of_height_estimates {M H e c₁ c₂ c₃ c₄ cFifth cSixth D sBound4 ρ τ hy h₁ h₂ L : ℝ} (hM : 0 ≤ M) (hH : 0 ≤ H) (he : 0 ≤ e)
     (hc₁ : 0 ≤ c₁ ∧ c₁ ≤ M) (hc₂ : 0 ≤ c₂ ∧ c₂ ≤ M) (hc₃ : 0 ≤ c₃ ∧ c₃ ≤ M) (hc₄ : 0 ≤ c₄ ∧ c₄ ≤ M)
-    (hAuxConstNonneg2 : 0 ≤ auxConst ∧ auxConst ≤ M) (hPreliminary : 0 ≤ boundedAlgField ∧ boundedAlgField ≤ M) (hD : 64 * (1 + M) ^ 8 ≤ D) (hL : 64 * (1 + M) ^ 8 ≤ L)
-    (hsS : widthBound ≤ c₂ * (c₂ * (1 + c₁ * (1 + H)))) (hS0 : 0 ≤ widthBound) (hRhoPos : 0 ≤ ρ) (hTauNonneg : 0 ≤ τ) (hy0 : 0 ≤ hy)
-    (hρ : ρ ≤ Real.log (c₂ + 1) + c₂ * widthBound +
-      (boundedAlgField * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H))) + (τ + hy)) / D + e))
-    (hτ : τ ≤ auxConst * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + ρ))
-    (hhy : hy ≤ auxConst * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
-    (hh₁ : h₁ ≤ auxConst * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
-    (hh₂ : h₂ ≤ auxConst * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
-    (hEstimate4 : L * (1 + H + e) < h₁ + h₂) : False := by
+    (hcFiveRange : 0 ≤ cFifth ∧ cFifth ≤ M) (hcSixRange : 0 ≤ cSixth ∧ cSixth ≤ M) (hD : 64 * (1 + M) ^ 8 ≤ D) (hL : 64 * (1 + M) ^ 8 ≤ L)
+    (hsS : sBound4 ≤ c₂ * (c₂ * (1 + c₁ * (1 + H)))) (hS0 : 0 ≤ sBound4) (hRhoNonneg19 : 0 ≤ ρ) (hTauNonneg : 0 ≤ τ) (hy0 : 0 ≤ hy)
+    (hρ : ρ ≤ Real.log (c₂ + 1) + c₂ * sBound4 +
+      (cSixth * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H))) + (τ + hy)) / D + e))
+    (hτ : τ ≤ cFifth * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + ρ))
+    (hhy : hy ≤ cFifth * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
+    (hh₁ : h₁ ≤ cFifth * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
+    (hh₂ : h₂ ≤ cFifth * (1 + c₄ * (1 + c₃ * (1 + c₂ * (1 + c₁ * (1 + H)))) + τ))
+    (hSumGt : L * (1 + H + e) < h₁ + h₂) : False := by
   obtain ⟨P, hP⟩ : ∃ P, P = 1 + M := ⟨_, rfl⟩
   rw [← hP] at hD hL
   have hP1 : 1 ≤ P := by linarith
-  have hAux8 : M ≤ P := by linarith
-  have hTwoPLe : 1 + M ≤ P := hP.ge
+  have hMLeP : M ≤ P := by linarith
+  have hOneAddMLe : 1 + M ≤ P := hP.ge
   obtain ⟨A, hA⟩ : ∃ A, A = P ^ 4 * (1 + H) := ⟨_, rfl⟩
   obtain ⟨X₁, hX₁⟩ : ∃ X, X = c₁ * (1 + H) := ⟨_, rfl⟩
   rw [← hX₁] at hsS hρ hτ hhy hh₁ hh₂
@@ -379,114 +379,114 @@ theorem false_of_height_estimates {M H e c₁ c₂ c₃ c₄ auxConst boundedAlg
   rw [← hX₂] at hsS hρ hτ hhy hh₁ hh₂
   obtain ⟨X₃, hX₃⟩ : ∃ X, X = c₃ * (1 + X₂) := ⟨_, rfl⟩
   rw [← hX₃] at hρ hτ hhy hh₁ hh₂
-  obtain ⟨X₄, hXFourth2⟩ : ∃ X, X = c₄ * (1 + X₃) := ⟨_, rfl⟩
-  rw [← hXFourth2] at hτ hhy hh₁ hh₂
+  obtain ⟨X₄, hX4Def⟩ : ∃ X, X = c₄ * (1 + X₃) := ⟨_, rfl⟩
+  rw [← hX4Def] at hτ hhy hh₁ hh₂
   have hP2 : 1 ≤ P ^ 2 := one_le_pow₀ hP1
-  have hPowLe3 : 1 ≤ P ^ 3 := one_le_pow₀ hP1
-  have hX1Pos : 0 ≤ X₁ := hX₁ ▸ mul_nonneg hc₁.1 (by linarith)
+  have hDLower6 : 1 ≤ P ^ 3 := one_le_pow₀ hP1
+  have hX1Nonneg : 0 ≤ X₁ := hX₁ ▸ mul_nonneg hc₁.1 (by linarith)
   have hXTwoNonneg : 0 ≤ X₂ := hX₂ ▸ mul_nonneg hc₂.1 (by linarith)
   have hXThreeNonneg : 0 ≤ X₃ := hX₃ ▸ mul_nonneg hc₃.1 (by linarith)
   have hle : ∀ y : ℝ, 0 ≤ y → y ≤ P * y := fun y hy => le_mul_of_one_le_left hy hP1
   have hXOneBound2 : X₁ ≤ P * (1 + H) := by
     rw [hX₁]
-    exact mul_le_mul_of_nonneg_right (hc₁.2.trans hAux8) (by linarith)
-  have hMLeSingle : M ≤ P * (1 + H) := hAux8.trans (le_mul_of_one_le_right (by linarith) (by linarith))
-  have hXTwoBound : X₂ ≤ P * (P * (1 + H)) := hX₂ ▸ combined_span_mono hc₂.1 hc₂.2 hX1Pos hXOneBound2 hMLeSingle hTwoPLe
+    exact mul_le_mul_of_nonneg_right (hc₁.2.trans hMLeP) (by linarith)
+  have hMLeSingle : M ≤ P * (1 + H) := hMLeP.trans (le_mul_of_one_le_right (by linarith) (by linarith))
+  have hXTwoBound : X₂ ≤ P * (P * (1 + H)) := hX₂ ▸ combined_span_mono hc₂.1 hc₂.2 hX1Nonneg hXOneBound2 hMLeSingle hOneAddMLe
   have hMLeDouble : M ≤ P * (P * (1 + H)) := hMLeSingle.trans (hle _ (by positivity))
-  have hXThreeBound2 : X₃ ≤ P * (P * (P * (1 + H))) := hX₃ ▸ combined_span_mono hc₃.1 hc₃.2 hXTwoNonneg hXTwoBound hMLeDouble hTwoPLe
+  have hXThreeBound2 : X₃ ≤ P * (P * (P * (1 + H))) := hX₃ ▸ combined_span_mono hc₃.1 hc₃.2 hXTwoNonneg hXTwoBound hMLeDouble hOneAddMLe
   have hMLeTriple : M ≤ P * (P * (P * (1 + H))) := hMLeDouble.trans (hle _ (by positivity))
-  have hXFourBound : X₄ ≤ P * (P * (P * (P * (1 + H)))) := hXFourth2 ▸ combined_span_mono hc₄.1 hc₄.2 hXThreeNonneg hXThreeBound2 hMLeTriple hTwoPLe
-  have hProdLe : P * (P * (P * (P * (1 + H)))) = A := by rw [hA]; ring
+  have hXFourBound : X₄ ≤ P * (P * (P * (P * (1 + H)))) := hX4Def ▸ combined_span_mono hc₄.1 hc₄.2 hXThreeNonneg hXThreeBound2 hMLeTriple hOneAddMLe
+  have hPowA : P * (P * (P * (P * (1 + H)))) = A := by rw [hA]; ring
   have hA1 : 1 + H ≤ A := hA ▸ le_mul_of_one_le_left (by linarith) (one_le_pow₀ hP1)
-  have hXThreeLeA : X₃ ≤ A := hXThreeBound2.trans (hProdLe ▸ hle _ (by positivity))
-  have hXTwoLeA : X₂ ≤ A := hXTwoBound.trans ((hle _ (by positivity)).trans (hProdLe ▸ hle _ (by positivity)))
-  have hXFourLeA : X₄ ≤ A := hXFourBound.trans hProdLe.le
-  have hAddBound2 : M ≤ A := hMLeTriple.trans (hProdLe ▸ hle _ (by positivity))
-  have hlog : Real.log (c₂ + 1) ≤ M := by
+  have hXThreeLeA : X₃ ≤ A := hXThreeBound2.trans (hPowA ▸ hle _ (by positivity))
+  have hXTwoLeA : X₂ ≤ A := hXTwoBound.trans ((hle _ (by positivity)).trans (hPowA ▸ hle _ (by positivity)))
+  have hXFourLeA : X₄ ≤ A := hXFourBound.trans hPowA.le
+  have hMLeA : M ≤ A := hMLeTriple.trans (hPowA ▸ hle _ (by positivity))
+  have hLogLeM : Real.log (c₂ + 1) ≤ M := by
     have := Real.log_le_sub_one_of_pos (show 0 < c₂ + 1 by linarith)
     linarith [hc₂.2]
-  have hScaledWidthBound : c₂ * widthBound ≤ M * (M * A) := by
-    have h1 : widthBound ≤ M * A := hsS.trans (mul_le_mul hc₂.2 hXTwoLeA hXTwoNonneg hM)
+  have hScaledWidthBound : c₂ * sBound4 ≤ M * (M * A) := by
+    have h1 : sBound4 ≤ M * A := hsS.trans (mul_le_mul hc₂.2 hXTwoLeA hXTwoNonneg hM)
     exact mul_le_mul hc₂.2 h1 hS0 hM
-  have hNonneg : 0 ≤ A := le_trans (by linarith) hA1
+  have hANonneg : 0 ≤ A := le_trans (by linarith) hA1
   have hP0 : 0 ≤ P := by linarith
-  have hXFourNonneg : 0 ≤ X₄ := hXFourth2 ▸ mul_nonneg hc₄.1 (by linarith)
-  obtain ⟨E', hEPrime⟩ : ∃ E', E' = boundedAlgField * (1 + X₃ + (τ + hy)) / D := ⟨_, rfl⟩
-  rw [← hEPrime] at hρ
+  have hXFourNonneg : 0 ≤ X₄ := hX4Def ▸ mul_nonneg hc₄.1 (by linarith)
+  obtain ⟨E', hEDef⟩ : ∃ E', E' = cSixth * (1 + X₃ + (τ + hy)) / D := ⟨_, rfl⟩
+  rw [← hEDef] at hρ
   have hD0 : 0 < D := lt_of_lt_of_le (by positivity) hD
   have hHyBound : hy ≤ M * (1 + A + τ) :=
-    hhy.trans (mul_le_mul hAuxConstNonneg2.2 (by linarith) (by linarith) hM)
-  have hnum : boundedAlgField * (1 + X₃ + (τ + hy)) ≤ M * (P * (1 + A + τ)) := by
-    refine mul_le_mul hPreliminary.2 ?_ (by linarith) hM
+    hhy.trans (mul_le_mul hcFiveRange.2 (by linarith) (by linarith) hM)
+  have hnum : cSixth * (1 + X₃ + (τ + hy)) ≤ M * (P * (1 + A + τ)) := by
+    refine mul_le_mul hcSixRange.2 ?_ (by linarith) hM
     have h1 : P * (1 + A + τ) = (1 + A + τ) + M * (1 + A + τ) := by rw [hP]; ring
     linarith
-  have hPowLe3 : 4 * (M * (M * P)) ≤ D := by
+  have hDLower6 : 4 * (M * (M * P)) ≤ D := by
     have h1 : M * (M * P) ≤ P ^ 8 := by
-      have : M * (M * P) ≤ P * (P * P) := mul_le_mul hAux8 (mul_le_mul_of_nonneg_right hAux8 hP0) (by positivity) hP0
+      have : M * (M * P) ≤ P * (P * P) := mul_le_mul hMLeP (mul_le_mul_of_nonneg_right hMLeP hP0) (by positivity) hP0
       refine this.trans ?_
       calc P * (P * P) = P ^ 3 := by ring
         _ ≤ P ^ 8 := pow_le_pow_right₀ hP1 (by norm_num)
     linarith
-  have hExtension3 : M * E' ≤ (1 + A + τ) / 4 := by
-    rw [hEPrime, ← mul_div_assoc, div_le_iff₀ hD0]
-    have h1 : M * (boundedAlgField * (1 + X₃ + (τ + hy))) ≤ M * (M * (P * (1 + A + τ))) := mul_le_mul_of_nonneg_left hnum hM
+  have hMELe : M * E' ≤ (1 + A + τ) / 4 := by
+    rw [hEDef, ← mul_div_assoc, div_le_iff₀ hD0]
+    have h1 : M * (cSixth * (1 + X₃ + (τ + hy))) ≤ M * (M * (P * (1 + A + τ))) := mul_le_mul_of_nonneg_left hnum hM
     have h2 : M * (M * (P * (1 + A + τ))) = (M * (M * P)) * (1 + A + τ) := by ring
     have h3 : (M * (M * P)) * (1 + A + τ) ≤ D / 4 * (1 + A + τ) :=
       mul_le_mul_of_nonneg_right (by linarith) (by linarith)
     have h4 : D / 4 * (1 + A + τ) = (1 + A + τ) / 4 * D := by ring
     linarith
-  have hEDef9 : 0 ≤ E' := hEPrime ▸ div_nonneg (mul_nonneg hPreliminary.1 (by linarith)) hD0.le
-  have hRhoBound2 : ρ ≤ M + M * (M * A) + E' + e := by linarith
+  have hENonneg : 0 ≤ E' := hEDef ▸ div_nonneg (mul_nonneg hcSixRange.1 (by linarith)) hD0.le
+  have hRhoLe : ρ ≤ M + M * (M * A) + E' + e := by linarith
   have hτ' : τ ≤ M * (1 + A) + M * (M + M * (M * A) + e) + (1 + A + τ) / 4 := by
-    have h1 : τ ≤ M * (1 + A + ρ) := hτ.trans (mul_le_mul hAuxConstNonneg2.2 (by linarith) (by linarith) hM)
+    have h1 : τ ≤ M * (1 + A + ρ) := hτ.trans (mul_le_mul hcFiveRange.2 (by linarith) (by linarith) hM)
     have h2 : M * ρ ≤ M * (M + M * (M * A) + e) + M * E' := by
-      have := mul_le_mul_of_nonneg_left hRhoBound2 hM
+      have := mul_le_mul_of_nonneg_left hRhoLe hM
       have h5 : M * (M + M * (M * A) + E' + e) = M * (M + M * (M * A) + e) + M * E' := by ring
       linarith
     have h3 : M * (1 + A + ρ) = M * (1 + A) + M * ρ := by ring
     linarith
   have hsum : h₁ + h₂ ≤ 2 * (M * (1 + A + τ)) := by
-    have h1 : auxConst * (1 + X₄ + τ) ≤ M * (1 + A + τ) := mul_le_mul hAuxConstNonneg2.2 (by linarith) (by linarith) hM
+    have h1 : cFifth * (1 + X₄ + τ) ≤ M * (1 + A + τ) := mul_le_mul hcFiveRange.2 (by linarith) (by linarith) hM
     linarith
-  have hPowLe : 2 * (M * (1 + A + τ)) ≤ L * (1 + H + e) := by
-    have hTauAux17 : τ ≤ 4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3 := by linarith
-    have hScaledAuxBound : M * τ ≤ M * (4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3) :=
-      mul_le_mul_of_nonneg_left hTauAux17 hM
-    have hExp : M * (4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3) =
+  have hTwoMLe : 2 * (M * (1 + A + τ)) ≤ L * (1 + H + e) := by
+    have hTauLe : τ ≤ 4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3 := by linarith
+    have hMTauLe : M * τ ≤ M * (4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3) :=
+      mul_le_mul_of_nonneg_left hTauLe hM
+    have hMTauEq : M * (4 / 3 * (M * (1 + A) + M * (M + M * (M * A) + e)) + (1 + A) / 3) =
         4 / 3 * (M * (M * (1 + A))) + 4 / 3 * (M * (M * M)) + 4 / 3 * (M * (M * (M * (M * A)))) +
           4 / 3 * (M * (M * e)) + M * (1 + A) / 3 := by ring
-    have hExpNonneg4 : 2 * (M * (1 + A + τ)) = 2 * (M * (1 + A)) + 2 * (M * τ) := by ring
-    have hkBound5 : M * (1 + A) ≤ P * (2 * A) := mul_le_mul hAux8 (by linarith) (by linarith) hP0
-    have hkBound6 : M * (M * (1 + A)) ≤ P * (P * (2 * A)) := mul_le_mul hAux8 hkBound5 (by positivity) hP0
-    have hKCube : M * (M * M) ≤ P * (P * A) := mul_le_mul hAux8 (mul_le_mul hAux8 hAddBound2 hM hP0) (by positivity) hP0
-    have hPowSplit : M * (M * (M * (M * A))) ≤ P * (P * (P * (P * A))) :=
-      mul_le_mul hAux8 (mul_le_mul hAux8 (mul_le_mul hAux8 (mul_le_mul_of_nonneg_right hAux8 hNonneg) (by positivity) hP0)
+    have hSplit : 2 * (M * (1 + A + τ)) = 2 * (M * (1 + A)) + 2 * (M * τ) := by ring
+    have hMLeP2A : M * (1 + A) ≤ P * (2 * A) := mul_le_mul hMLeP (by linarith) (by linarith) hP0
+    have hMMLe : M * (M * (1 + A)) ≤ P * (P * (2 * A)) := mul_le_mul hMLeP hMLeP2A (by positivity) hP0
+    have hMCubeLe : M * (M * M) ≤ P * (P * A) := mul_le_mul hMLeP (mul_le_mul hMLeP hMLeA hM hP0) (by positivity) hP0
+    have hM4Le : M * (M * (M * (M * A))) ≤ P * (P * (P * (P * A))) :=
+      mul_le_mul hMLeP (mul_le_mul hMLeP (mul_le_mul hMLeP (mul_le_mul_of_nonneg_right hMLeP hANonneg) (by positivity) hP0)
         (by positivity) hP0) (by positivity) hP0
-    have hKFive : M * (M * e) ≤ P * (P * e) := mul_le_mul hAux8 (mul_le_mul_of_nonneg_right hAux8 he) (by positivity) hP0
-    have hqLower : P * (2 * A) ≤ 2 * (P ^ 4 * A) := by
+    have hMMeLe : M * (M * e) ≤ P * (P * e) := mul_le_mul hMLeP (mul_le_mul_of_nonneg_right hMLeP he) (by positivity) hP0
+    have hP2ALe : P * (2 * A) ≤ 2 * (P ^ 4 * A) := by
       have : P * A ≤ P ^ 4 * A := mul_le_mul_of_nonneg_right (by
         calc P = P ^ 1 := (pow_one P).symm
-          _ ≤ P ^ 4 := pow_le_pow_right₀ hP1 (by norm_num)) hNonneg
+          _ ≤ P ^ 4 := pow_le_pow_right₀ hP1 (by norm_num)) hANonneg
       linarith
-    have hTwoLe7 : P * (P * A) ≤ P ^ 4 * A := by
+    have hPPALe : P * (P * A) ≤ P ^ 4 * A := by
       have : P * (P * A) = P ^ 2 * A := by ring
       rw [this]
-      exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hP1 (by norm_num)) hNonneg
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hP1 (by norm_num)) hANonneg
     have hq3 : P * (P * (2 * A)) = 2 * (P * (P * A)) := by ring
     have hq4 : P * (P * (P * (P * A))) = P ^ 4 * A := by ring
-    have hPowBound9 : P * (P * e) ≤ P ^ 8 * e := by
+    have hPPeLe : P * (P * e) ≤ P ^ 8 * e := by
       have : P * (P * e) = P ^ 2 * e := by ring
       rw [this]
       exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hP1 (by norm_num)) he
-    have hPowP2 : P ^ 8 * (1 + H) = P ^ 4 * A := by rw [hA]; ring
-    have hMain3 : 64 * P ^ 8 * (1 + H + e) ≤ L * (1 + H + e) := mul_le_mul_of_nonneg_right hL (by linarith)
-    have hFinalAux8 : 64 * P ^ 8 * (1 + H + e) = 64 * (P ^ 8 * (1 + H)) + 64 * (P ^ 8 * e) := by ring
-    have hTermNonneg : 0 ≤ P ^ 4 * A := by positivity
-    have hProductNonneg4 : 0 ≤ P ^ 8 * e := by positivity
+    have hP8Eq : P ^ 8 * (1 + H) = P ^ 4 * A := by rw [hA]; ring
+    have hLMulLe : 64 * P ^ 8 * (1 + H + e) ≤ L * (1 + H + e) := mul_le_mul_of_nonneg_right hL (by linarith)
+    have hExpandEq : 64 * P ^ 8 * (1 + H + e) = 64 * (P ^ 8 * (1 + H)) + 64 * (P ^ 8 * e) := by ring
+    have hP4ANonneg : 0 ≤ P ^ 4 * A := by positivity
+    have hP8eNonneg : 0 ≤ P ^ 8 * e := by positivity
     linarith
   linarith
 
-section AuxBounds
+section GrowthFunctions
 variable {G : ℕ → ℕ}
 
 theorem iterate_le_iterate_succ2 (hG : Good G) (n b : ℕ) : G^[n] b ≤ G^[n + 1] b := by
@@ -522,17 +522,17 @@ theorem twelve_cube_le_self_pow (x : ℕ) (hx : 3 ≤ x) : 12 * x ^ 3 ≤ (x + 2
     _ = (x + 2) ^ 5 := by ring
     _ ≤ (x + 2) ^ (x + 2) := Nat.pow_le_pow_right (by omega) (by omega)
 
-end AuxBounds
+end GrowthFunctions
 
 theorem basis_table_det_ne_zero {k K : Type} [Field k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K) :
     (Matrix.of fun l l' => 𝓑.table l l' 0).det ≠ 0 := by
   intro h
-  apply ArithmeticCore.forAllCurveFunctionFields.BivariateAnnihilatorDegreeBound.traceDet_ne_zero 𝓑
-  have he : ArithmeticCore.forAllCurveFunctionFields.BivariateAnnihilatorDegreeBound.traceMatrix2 𝓑 =
+  apply ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceDet_ne_zero 𝓑
+  have he : ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceMatrix2 𝓑 =
       ((𝓑.m + 1 : ℕ) : k[X]) • Matrix.of fun l l' => 𝓑.table l l' 0 := by
     ext l l'
-    simp [ArithmeticCore.forAllCurveFunctionFields.BivariateAnnihilatorDegreeBound.traceMatrix2]
-  rw [ArithmeticCore.forAllCurveFunctionFields.BivariateAnnihilatorDegreeBound.traceDet, he, Matrix.det_smul, h, mul_zero]
+    simp [ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceMatrix2]
+  rw [ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound.traceDet, he, Matrix.det_smul, h, mul_zero]
 
 end LargeHeightPlaceCountAssembly
 

@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex ex_bounds)
 
 namespace FirstStageMembership2
-open RootTaylorWeightBounds DiscountedWeightBound
+open ReducedProductProof DiscountedWeightBound
 
 section Free
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -202,7 +202,7 @@ end BoundLemmas
 
 end FirstStageMembership2
 
-open FirstStageMembership2 DiscountedWeightBound RootTaylorWeightBounds in
+open FirstStageMembership2 DiscountedWeightBound ReducedProductProof in
 theorem stage_evaluation_identity : FirstStageMembership2 := by
   intro hInv hW hRoot hRootAux hModelAux hBoundAux q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀ hn₀ hM P N₀
     hP hhom
@@ -287,7 +287,7 @@ theorem stage_evaluation_identity : FirstStageMembership2 := by
     refine (((HasCoeffWeightBound.const hW hω n₀).mul hW hω le_rfl hQNonneg hLinearProdHeight).sub2 hW hω (by positivity) (by positivity)
       (hAuxHeight.mul hW hω hS0 zero_le_one (hU Constraint.combined_hypotheses))).mono ?_
     exact max_le (by linarith) (by linarith)
-  choose w hw1 hWeightAux4 hwSpec9 using fun v => exists_bounded_truncated_inverse_factor (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
+  choose w hw1 hWeight31 hwSpec9 using fun v => exists_bounded_truncated_inverse_factor (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
   have hRootCofactorMem : ∀ v j, rootCofactor p K r m g₀ θ v ∈ variableFreeSubring p K r m (WeightBoundAfterFactorRemoval.zeroCoordIndex6 r m (Constraint.coordinateSubmodule j)) :=
     fun v j => Subring.mul_mem _ (map_C_mem_variable_free_subring _ g₀) (Subring.prod_mem _ fun u _ => Subring.sub_mem _
       (witt_variable_mem_variable_free_of_ne (by intro h; cases h)) (Subring.mul_mem _ (map_C_mem_variable_free_subring _ _) (witt_variable_mem_variable_free_of_ne (by intro h; cases h))))
@@ -306,7 +306,7 @@ theorem stage_evaluation_identity : FirstStageMembership2 := by
       exact this
     have hL := ((HasCoeffWeightBound.teichmuller2 hW hω hSuccMulQNonneg hc).mul hW hω hSuccMulQNonneg zero_le_one (hU Constraint.denominatorVar)).mono
       (show ((m : ℝ) + 1) * q + 1 ≤ auxiliaryWeightBound3 q r m by unfold auxiliaryWeightBound3; nlinarith)
-    have hwc : HasCoeffWeightBound p K r m 1 (m * q) (w v) := hWeightAux4 v q hQNonneg (hy v)
+    have hwc : HasCoeffWeightBound p K r m 1 (m * q) (w v) := hWeight31 v q hQNonneg (hy v)
     have hMulHeight := hYHeight.mul hW hω (by positivity) (by positivity) hwc
     have hX2 := (((HasCoeffWeightBound.const hW hω (θ v)).mul hW hω le_rfl hFinalBoundNonneg hL).add hW hω (by linarith) (by positivity)
       hMulHeight).mono (max_le (by linarith) (by unfold auxiliaryWeightBound3; nlinarith))

@@ -11,59 +11,52 @@ public import P.Roth.E.ExponentialZeroSetsAndPrimePowerSystems
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-theorem unit_equation_assembly (hN : BoundedFormHeightFiniteness) (hP : FinitePlaceSupportOfUnitProducts) (hU :
-    UnitSumFinitenessOfHeightBound)
+theorem unit_equation_assembly (hN : BoundedFormHeightFiniteness) (hP : FinitePlaceSupportOfUnitProducts) (hU : UnitSumFinitenessOfHeightBound)
     (hB : RatioFinitenessOfUnitSums) (hV : MinimalZeroSumDecomposition) (hC : CosetEquationAndClosureLaws)
     (hA : ExponentialZerosOfFiniteRatios) : ExponentialZerosOfSubspaceBound :=
-  fun exists_bound4 => hA hV (hB hP (hU exists_bound4 hN)) hC
+  fun hPremise6 => hA hV (hB hP (hU hPremise6 hN)) hC
 
 theorem vanishing_partition_bound (A : ℕ → ℕ → ℕ) (hV : MinimalZeroSumDecomposition)
     (hU : NormalizedHeightBoundReduction A) (hA : PartitionBoundOfNormalizedHeight A) : PartitionBoundOfUnitHeightBound A :=
-  fun exists_bound4 => hA hV (hU exists_bound4)
+  fun hPremise6 => hA hV (hU hPremise6)
 
-theorem exponential_polynomial_bound_assembly (A : ℕ → ℕ) (hMainBound2 : BoundedRationalImageDenominator) (hCF :
-    BoundedRationalImageEquations)
-    (hRpowLe : IntegerImageOfRationalImageBounds) (hTwoPLe : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
-    (hTowerMono : PrimeExponentBoundsOfHeightBound A) (hPointwise3 : BlockwiseExponentReduction) (hBounds :
-        SystemExponentBoundOfBlockReduction A)
+theorem exponential_polynomial_bound_assembly (A : ℕ → ℕ) (hDenominator3 : BoundedRationalImageDenominator) (hCF : BoundedRationalImageEquations)
+    (hIntegerImage : IntegerImageOfRationalImageBounds) (hFactorialCongr : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
+    (hPrimeExpBound : PrimeExponentBoundsOfHeightBound A) (hBlockReduction : BlockwiseExponentReduction) (hSystemBound3 : SystemExponentBoundOfBlockReduction A)
     (hAs : SolutionBoundOfExponentBound A) : ExplicitPrimePowerBoundReduction A :=
-  fun hDataZ => hAs (hBounds (hRpowLe hMainBound2 hCF) hTwoPLe hV (hTowerMono hDataZ) hPointwise3) (hRpowLe hMainBound2 hCF)
+  fun hDataZ => hAs (hSystemBound3 (hIntegerImage hDenominator3 hCF) hFactorialCongr hV (hPrimeExpBound hDataZ) hBlockReduction) (hIntegerImage hDenominator3 hCF)
 
-theorem exponential_polynomial_bound_all (hMainBound2 : BoundedRationalImageDenominator) (hCF : BoundedRationalImageEquations)
-    (hRpowLe : IntegerImageOfRationalImageBounds) (hTwoPLe : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
-    (hTowerMono : ∀ A, PrimeExponentBoundsOfHeightBound A) (hPointwise3 : BlockwiseExponentReduction) (hBounds : ∀ A,
-        SystemExponentBoundOfBlockReduction A)
+theorem exponential_polynomial_bound_all (hDenominator3 : BoundedRationalImageDenominator) (hCF : BoundedRationalImageEquations)
+    (hIntegerImage : IntegerImageOfRationalImageBounds) (hFactorialCongr : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
+    (hPrimeExpBound : ∀ A, PrimeExponentBoundsOfHeightBound A) (hBlockReduction : BlockwiseExponentReduction) (hSystemBound3 : ∀ A, SystemExponentBoundOfBlockReduction A)
     (hAs : ∀ A, SolutionBoundOfExponentBound A) : PrimePowerBoundOfHeightEstimates := by
   intro hDataZ
   choose A hA using hDataZ
-  exact ⟨mixedSystemSolutionBound A, exponential_polynomial_bound_assembly A hMainBound2 hCF hRpowLe hTwoPLe hV
-      (hTowerMono A) hPointwise3 (hBounds A)
+  exact ⟨mixedSystemSolutionBound A, exponential_polynomial_bound_assembly A hDenominator3 hCF hIntegerImage hFactorialCongr hV (hPrimeExpBound A) hBlockReduction (hSystemBound3 A)
     (hAs A) hA⟩
 
-theorem exponential_polynomial_extended (hMainBound2 : BoundedRationalImageDenominator) (hCF : BoundedRationalImageEquations)
-    (hRpowLe : IntegerImageOfRationalImageBounds) (hTwoPLe : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
-    (hTowerMono : ∀ A, PrimeExponentBoundsOfHeightBound A) (hPointwise3 : BlockwiseExponentReduction) (hBounds : ∀ A,
-        SystemExponentBoundOfBlockReduction A)
+theorem exponential_polynomial_extended (hDenominator3 : BoundedRationalImageDenominator) (hCF : BoundedRationalImageEquations)
+    (hIntegerImage : IntegerImageOfRationalImageBounds) (hFactorialCongr : FactorialPeriodPowerCongruence) (hV : MinimalZeroSumDecomposition)
+    (hPrimeExpBound : ∀ A, PrimeExponentBoundsOfHeightBound A) (hBlockReduction : BlockwiseExponentReduction) (hSystemBound3 : ∀ A, SystemExponentBoundOfBlockReduction A)
     (hAs : ∀ A, SolutionBoundOfExponentBound A) (hS : SolvabilityOfComputableSolutionBound) (hBC : PrimePowerBoundComputability) :
     PrimePowerSolvabilityReduction := by
-  rintro ⟨A, hCeilBound3, hA⟩
-  exact hS (fun x => mixedSystemSolutionBound A x.1 x.2.1 x.2.2.1 x.2.2.2) (hBC A hCeilBound3)
-    (exponential_polynomial_bound_assembly A hMainBound2 hCF hRpowLe hTwoPLe hV (hTowerMono A) hPointwise3 (hBounds A) (hAs A) hA)
+  rintro ⟨A, hAMem, hA⟩
+  exact hS (fun x => mixedSystemSolutionBound A x.1 x.2.1 x.2.2.1 x.2.2.2) (hBC A hAMem)
+    (exponential_polynomial_bound_assembly A hDenominator3 hCF hIntegerImage hFactorialCongr hV (hPrimeExpBound A) hBlockReduction (hSystemBound3 A) (hAs A) hA)
 
-theorem subspace_full_assembly (hN : BoundedFormHeightFiniteness) (hP : FinitePlaceSupportOfUnitProducts) (hU :
-    UnitSumFinitenessOfHeightBound)
+theorem subspace_full_assembly (hN : BoundedFormHeightFiniteness) (hP : FinitePlaceSupportOfUnitProducts) (hU : UnitSumFinitenessOfHeightBound)
     (hB : RatioFinitenessOfUnitSums) (hV : MinimalZeroSumDecomposition) (hC : CosetEquationAndClosureLaws)
-    (hA : ExponentialZerosOfFiniteRatios) (hA3 : ExponentialSumClosureLaws) (hW : MatrixExpansionOfClosureLaws) :
+    (hA : ExponentialZerosOfFiniteRatios) (hInput68 : ExponentialSumClosureLaws) (hW : MatrixExpansionOfClosureLaws) :
     MatrixProductZerosOfSubspaceBound := by
-  intro exists_bound4 K _ _ N k m B A G hAConditions
-  have hE := unit_equation_assembly hN hP hU hB hV hC hA exists_bound4
-  have hLevelSet : {n : Fin k → ℤ | ∀ l, MvPolynomial.eval (fun x => interleavedMatrixPowerProduct B A n x.1 x.2) (G l) = 0}
+  intro hPremise6 K _ _ N k m B A G hGZero
+  have hE := unit_equation_assembly hN hP hU hB hV hC hA hPremise6
+  have hSolSet : {n : Fin k → ℤ | ∀ l, MvPolynomial.eval (fun x => interleavedMatrixPowerProduct B A n x.1 x.2) (G l) = 0}
       = ⋂ l, {n | MvPolynomial.eval (fun x => interleavedMatrixPowerProduct B A n x.1 x.2) (G l) = 0} := by
     ext n
     simp
-  rw [hLevelSet]
+  rw [hSolSet]
   refine hC.2.2 k (Fin m) _ fun l => ?_
-  obtain ⟨r, a, β, h⟩ := hW hA3 K N k B A hAConditions (G l)
+  obtain ⟨r, a, β, h⟩ := hW hInput68 K N k B A hGZero (G l)
   have hl : {n : Fin k → ℤ | MvPolynomial.eval (fun x => interleavedMatrixPowerProduct B A n x.1 x.2) (G l) = 0}
       = {n | exponentialSum a β n = 0} := by
     ext n

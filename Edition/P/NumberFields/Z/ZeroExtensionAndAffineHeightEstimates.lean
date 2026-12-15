@@ -119,8 +119,8 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
       _ = _ := by ring
   cases b with
   | true =>
-    have hzSpec4 : budget K dep τ (base_proof K dep τ (β, true)) = K.hXAux := rfl
-    rw [hzSpec4]
+    have hBudgetTrue : budget K dep τ (base_proof K dep τ (β, true)) = K.hXAux := rfl
+    rw [hBudgetTrue]
     have hz : K.hXAux ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
       have := hK.xs2.2.2.1
       have := hK.xs2.2.1
@@ -129,10 +129,10 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
     have := mul_nonneg hEllNonneg hSumNonneg
     linarith
   | false =>
-    have hrSq := (R.top_mem (G.SignedDigitExpansion.slot β)).2
-    have hAtomCount2 : budget K dep τ (base_proof K dep τ (β, false)) = K.kernelMap + (top K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
+    have hTopMem := (R.top_mem (G.SignedDigitExpansion.slot β)).2
+    have hBudgetFalse : budget K dep τ (base_proof K dep τ (β, false)) = K.kernelMap + (top K τ (G.SignedDigitExpansion.slot β) : ℝ) * K.L :=
       R.valueAt β _ le_rfl
-    rw [hAtomCount2]
+    rw [hBudgetFalse]
     set r : ℝ := (top K τ (G.SignedDigitExpansion.slot β) : ℝ) with hr
     have hr0 : 0 ≤ r := Nat.cast_nonneg _
     have hSumLower : (((j : ℕ) : ℝ) + 1) * K.S.κ * r ≤
@@ -160,14 +160,14 @@ theorem stein_error_single {K : ValueContext A n} {dep : ι → ℕ} {τ : ι �
       linarith
     have hz : K.kernelMap + r * (K.J / (K.Q : ℝ) ^ 60) ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12) := by
       have hW := hK.xs2.2.2.2.2.1
-      have hR5 : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
-        have : (top K τ (G.SignedDigitExpansion.slot β) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hrSq.2.1
+      have hRLe : r ≤ 2 * (K.Q : ℝ) ^ 13 := by
+        have : (top K τ (G.SignedDigitExpansion.slot β) : ℝ) ≤ (K.Q : ℝ) ^ 13 + 1 := by exact_mod_cast hTopMem.2.1
         have := hK.one_le_lam_pow 13
         rw [hr]
         linarith
       have h1 : r * (K.J / (K.Q : ℝ) ^ 60) ≤ 2 * (K.J / (K.Q : ℝ) ^ 47) := by
         calc r * (K.J / (K.Q : ℝ) ^ 60) ≤ 2 * (K.Q : ℝ) ^ 13 * (K.J / (K.Q : ℝ) ^ 60) :=
-              mul_le_mul_of_nonneg_right hR5 (div_nonneg hJNonneg (hK.prime_pow_real_pos 60).le)
+              mul_le_mul_of_nonneg_right hRLe (div_nonneg hJNonneg (hK.prime_pow_real_pos 60).le)
           _ = 2 * ((K.Q : ℝ) ^ 13 * (K.J / (K.Q : ℝ) ^ 60)) := by ring
           _ = 2 * (K.J / (K.Q : ℝ) ^ 47) := by rw [hK.Q_pow_mul_div_pow K.J (a := 13) (i := 47) (j := 60) rfl]
       have h2 : 100 * (K.J / (K.Q : ℝ) ^ 47) ≤ K.J / (K.Q : ℝ) ^ 12 := hK.hundred_mul_div_pow_le hJNonneg (by norm_num)
@@ -204,7 +204,7 @@ theorem supported_weight_extension_reduction : SupportedWeightExtensionReduction
     have hc0 : 0 ≤ (K.Q : ℝ) * (2 / 5 * K.lam ^ 2) * (5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :=
       mul_nonneg (mul_nonneg hK.qpow_pos.le (by positivity)) (mul_nonneg (by norm_num)
         (div_nonneg hK.j_pos.le (hK.prime_pow_real_pos 12).le))
-    have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
     have h1 : (N : ℝ) * K.affineHeight2 (budget K dep τ ∘ base_proof K dep τ) (G.wt dep s t) =
         ∑ p : IsPlaneNorm dep × Fin n, (N : ℝ) * ((G.wt dep s t p : ℝ) * ((((p.2 : ℕ) : ℝ) + 1) * K.S.κ * budget K dep τ (base_proof K dep τ p.1))) := by
       rw [affine_height_eq_weighted_sum, Finset.mul_sum]
@@ -218,7 +218,7 @@ theorem supported_weight_extension_reduction : SupportedWeightExtensionReduction
       simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_natCast]
       ring
     have h3 := Finset.sum_le_sum fun p (_ : p ∈ Finset.univ) =>
-      mul_le_mul_of_nonneg_left (stein_error_single hK R hℓ s t p) hNBound
+      mul_le_mul_of_nonneg_left (stein_error_single hK R hℓ s t p) hNNonneg
     simp_rw [mul_add] at h3
     rw [Finset.sum_add_distrib] at h3
     have h4 : ∑ p : IsPlaneNorm dep × Fin n, (N : ℝ) * ((G.wt dep s t p : ℝ) *
@@ -230,7 +230,7 @@ theorem supported_weight_extension_reduction : SupportedWeightExtensionReduction
             refine Finset.sum_congr rfl fun p _ => ?_
             ring
         _ ≤ (N : ℝ) * ((K.Q : ℝ) * (2 / 5 * K.lam ^ 2) * (5 / 2 * (K.J / (K.Q : ℝ) ^ 12))) * (2 * K.Q) :=
-            mul_le_mul_of_nonneg_left hG.2 (mul_nonneg hNBound hc0)
+            mul_le_mul_of_nonneg_left hG.2 (mul_nonneg hNNonneg hc0)
         _ = N * (2 * K.lam ^ 2 * ((K.Q : ℝ) ^ 2 * (K.J / (K.Q : ℝ) ^ 12))) := by ring
         _ = N * (2 * K.invLogPow 10 * K.lam * K.J) := by
             rw [hK.Q_pow_mul_div_pow K.J (a := 2) (i := 10) (j := 12) rfl, ValueContext.Admissible6.invLogPow_eq]

@@ -133,14 +133,14 @@ private lemma quadratic_zsmul
     ring
 
 private lemma quadratic_eq_zero_iff_torsion (h : G → ℝ) (D : ℝ)
-    (hH : ∀ P Q, H (P + Q) + H (P - Q) = 2 * H P + 2 * H Q) (hApprox2 : ∀ P, |H P - h P| ≤ D)
+    (hH : ∀ P Q, H (P + Q) + H (P - Q) = 2 * H P + 2 * H Q) (hHeightDiffBound : ∀ P, |H P - h P| ≤ D)
     (hfin : ∀ B, {P | h P ≤ B}.Finite) (P : G) : H P = 0 ↔ IsOfFinAddOrder P := by
   constructor
   · intro hP
     have hmem : ∀ n : ℕ, n • P ∈ {Q | h Q ≤ D} := fun n ↦ by
       have h1 := (quadratic_nsmul_pair H hH P n).1
       rw [hP, mul_zero] at h1
-      have h2 := hApprox2 (n • P)
+      have h2 := hHeightDiffBound (n • P)
       rw [h1, zero_sub, abs_neg] at h2
       exact (le_abs_self _).trans h2
     obtain ⟨a, b, hab, he⟩ := Set.Finite.exists_lt_map_eq_of_forall_mem hmem (hfin D)
@@ -149,9 +149,9 @@ private lemma quadratic_eq_zero_iff_torsion (h : G → ℝ) (D : ℝ)
     rw [sub_nsmul _ hab.le, ← he]
     abel
   · intro hP
-    obtain ⟨n, hn, hLogBound⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hP
+    obtain ⟨n, hn, hNsmulZero⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hP
     have h1 := (quadratic_nsmul_pair H hH P n).1
-    rw [hLogBound, quadratic_zero H hH] at h1
+    rw [hNsmulZero, quadratic_zero H hH] at h1
     have hn' : (n : ℝ) ^ 2 ≠ 0 := by positivity
     exact (mul_eq_zero.1 h1.symm).resolve_left hn'
 

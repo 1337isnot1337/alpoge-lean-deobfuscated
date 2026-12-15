@@ -14,15 +14,15 @@ private lemma sq_mul_le_one_of_lt_inv_sq {h : ℝ} {k M : ℕ} (hk : k ≤ M) (h
     (hh : h < 1 / ((M : ℝ) ^ 2)) : (k : ℝ) ^ 2 * h ≤ 1 := by
   have hM' : (0 : ℝ) < (M : ℝ) ^ 2 := by positivity
   rcases le_or_gt 0 h with h0 | h0
-  · have hkM : (k : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 := by gcongr
-    calc (k : ℝ) ^ 2 * h ≤ (M : ℝ) ^ 2 * h := mul_le_mul_of_nonneg_right hkM h0
+  · have hkLe24 : (k : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 := by gcongr
+    calc (k : ℝ) ^ 2 * h ≤ (M : ℝ) ^ 2 * h := mul_le_mul_of_nonneg_right hkLe24 h0
       _ ≤ (M : ℝ) ^ 2 * (1 / (M : ℝ) ^ 2) := by     gcongr
       _ = 1 := by field_simp
   · have : (k : ℝ) ^ 2 * h ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) h0.le
     linarith
 
 theorem small_multiple_bound_of_heights : UniformLowerBoundStep := by
-  intro hApprox2 hQuadraticForm hCount A B hD H hH P hP
+  intro hApprox hQuadraticForm hCount A B hD H hH P hP
   set M : ℕ := sevenNinePow (1 + heightDiffConstant * H) + 1 with hMDef
   have hden : ((heightReciprocalConst H : ℕ) : ℝ) = (M : ℝ) ^ 2 := by
     simp [heightReciprocalConst, hMDef]
@@ -41,21 +41,21 @@ theorem small_multiple_bound_of_heights : UniformLowerBoundStep := by
   have hbound : ∀ Q ∈ s, Q.naiveHeight ≤ ((1 + heightDiffConstant * H : ℕ) : ℝ) := by
     intro Q hQ
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hQ
-    have hkM : k + 1 ≤ M := Finset.mem_range.mp hk
+    have hkLe24 : k + 1 ≤ M := Finset.mem_range.mp hk
     have hq := hQuadraticForm A B hD P ((k + 1 : ℕ) : ℤ)
     rw [natCast_zsmul] at hq
     have hcan : canonicalHeight4 (f k) ≤ 1 := by
       change canonicalHeight4 ((k + 1) • P) ≤ 1
       rw [hq]
       push_cast
-      exact_mod_cast sq_mul_le_one_of_lt_inv_sq (h := canonicalHeight4 P) hkM hMPos hlt
-    have hc := hApprox2 A B hD (f k)
+      exact_mod_cast sq_mul_le_one_of_lt_inv_sq (h := canonicalHeight4 P) hkLe24 hMPos hlt
+    have hc := hApprox A B hD (f k)
     have hab := (abs_le.mp hc).1
-    have hHBound : shortCurveHeight A B ≤ (H : ℝ) := hH
-    have hAuxBound : (heightDiffConstant : ℝ) = 8 := by norm_num [heightDiffConstant]
-    rw [hAuxBound] at hab
+    have hHeightLeH : shortCurveHeight A B ≤ (H : ℝ) := hH
+    have hEightEq : (heightDiffConstant : ℝ) = 8 := by norm_num [heightDiffConstant]
+    rw [hEightEq] at hab
     push_cast
-    rw [hAuxBound]
+    rw [hEightEq]
     linarith
   have := hCount A B hD (1 + heightDiffConstant * H) s hbound
   omega

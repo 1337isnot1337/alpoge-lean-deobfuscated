@@ -53,8 +53,8 @@ theorem isIntegral_iff_forall_mem {x : L} : IsIntegral R x ↔ ∀ U, LiesOver3 
 theorem exists_scalar_coeff_eq_one (R : ValuationSubring F) {p : F[X]} (hp : p ≠ 0) :
     ∃ c : F, (∀ i, (C c * p).coeff i ∈ R) ∧ ∃ i, (C c * p).coeff i = 1 := by
   obtain ⟨j, hj, hm⟩ := p.support.exists_max_image (fun i => R.valuation (p.coeff i)) (by simpa using hp)
-  have hInvJNonneg : p.coeff j ≠ 0 := mem_support_iff.1 hj
-  refine ⟨(p.coeff j)⁻¹, fun i => ?_, j, by simp [hInvJNonneg]⟩
+  have hCoeffNe22 : p.coeff j ≠ 0 := mem_support_iff.1 hj
+  refine ⟨(p.coeff j)⁻¹, fun i => ?_, j, by simp [hCoeffNe22]⟩
   by_cases hi : i ∈ p.support
   · rw [← R.valuation_le_one_iff, coeff_C_mul, map_mul, map_inv₀]
     exact inv_mul_le_one_of_le₀ (hm i hi) zero_le
@@ -159,10 +159,10 @@ theorem finite_extensions [FiniteDimensional F L] (R : ValuationSubring F) :
   have li : LinearIndependent F e := Fintype.linearIndependent_iff.2 fun g hg i => by
     obtain ⟨j, -, hj⟩ := Finset.univ.exists_max_image (fun i => R.valuation (g i)) ⟨i, Finset.mem_univ _⟩
     suffices g j = 0 by simpa [this] using hj i (Finset.mem_univ _)
-    by_contra hInvJNonneg
+    by_contra hCoeffNe22
     have h1 : ∑ k, algebraMap F L ((g j)⁻¹ * g k) * (e k - if j = k then 1 else 0) = -1 := by
       simp only [mul_sub, Finset.sum_sub_distrib, map_mul, mul_assoc, ← Finset.mul_sum, ← Algebra.smul_def _ (e _), hg]
-      simp [hInvJNonneg]
+      simp [hCoeffNe22]
     have := j.1.valuation.map_sum_lt (s := Finset.univ) (g := 1) one_ne_zero
       (f := fun k => algebraMap F L ((g j)⁻¹ * g k) * (e k - if j = k then 1 else 0)) fun k _ => by
         rw [map_mul]

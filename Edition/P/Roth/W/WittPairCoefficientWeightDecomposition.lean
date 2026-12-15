@@ -182,8 +182,7 @@ private theorem split_off_binary_monomial (h12 : j₁ ≠ j₂) (α : WittMultiI
   congr 2
   rw [C_mul_monomial, mul_one]
 
-private theorem binary_coefficient_eq_sum_support (h12 : j₁ ≠ j₂) (b : WittMultiIndex fun _ : Fin N =>
-    m + 1) (P : CoordPolynomial K fun _ : Fin N => m + 1) :
+private theorem binary_coefficient_eq_sum_support (h12 : j₁ ≠ j₂) (b : WittMultiIndex fun _ : Fin N => m + 1) (P : CoordPolynomial K fun _ : Fin N => m + 1) :
     pairSplitCoeff m j₁ j₂ K b P = ∑ α ∈ P.support,
       if outsidePart m j₁ j₂ α = b then monomial (binaryPart m j₁ j₂ α) (P.coeff α) else 0 := by
   unfold pairSplitCoeff
@@ -260,13 +259,13 @@ theorem two_slot_coefficient_weight : TwoSlotCoefficientWeightSpec := by
       linarith
     · exact zero_mem _
   · obtain ⟨d, hd⟩ := ne_zero_iff.mp hP0
-    obtain ⟨α₀, hα₀, hMin2⟩ := P.support.exists_min_image (offPairWeight m j₁ j₂ p) ⟨d, mem_support_iff.mpr hd⟩
+    obtain ⟨α₀, hα₀, hMinimal⟩ := P.support.exists_min_image (offPairWeight m j₁ j₂ p) ⟨d, mem_support_iff.mpr hd⟩
     refine ⟨outsidePart m j₁ j₂ α₀, fun v hV => ?_, fun a ha => ?_, fun h0 => ?_⟩
     · unfold outsidePart at hV
       rw [Finsupp.support_filter, Finset.mem_filter] at hV
       exact not_or.mp hV.2
     · rw [coefficient_place_weight_outside_part]
-      exact hMin2 a ha
+      exact hMinimal a ha
     · have e := congrArg (fun q : CoordPolynomial K fun _ : Fin 2 => m + 1 => q.coeff (binaryPart m j₁ j₂ α₀)) h0
       rw [binary_coefficient_eq_sum_support h12, coeff_sum, Finset.sum_eq_single α₀, if_pos rfl, coeff_monomial, if_pos rfl] at e
       · exact mem_support_iff.mp hα₀ e

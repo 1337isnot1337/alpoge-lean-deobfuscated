@@ -12,14 +12,13 @@ namespace ArithmeticCore.V.Vojta.Good
 variable {G : ℕ → ℕ} (h : Good G) {i k l n b x : ℕ}
 include h
 
-theorem le_jump_iterate_of_le_count (hx : x ≤ Vojta.jump2^[k] G b) (hCeil : k ≤ l) : x ≤ Vojta.jump2^[l] G b := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hCeil
+theorem le_jump_iterate_of_le_count (hx : x ≤ Vojta.jump2^[k] G b) (hkLeL2 : k ≤ l) : x ≤ Vojta.jump2^[l] G b := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkLeL2
   exact hx.trans (h.jump_iterate_mono k j b)
 
-theorem le_succ_iterate_of_le_jump_level (hCeil : k ≤ l) (hx : x ≤ Vojta.jump2^[k] G ((Vojta.jump2^[l] G)^[i] b)) :
-    x ≤ (Vojta.jump2^[l] G)^[i + 1] b := by
+theorem le_succ_iterate_of_le_jump_level (hkLeL2 : k ≤ l) (hx : x ≤ Vojta.jump2^[k] G ((Vojta.jump2^[l] G)^[i] b)) : x ≤ (Vojta.jump2^[l] G)^[i + 1] b := by
   rw [Function.iterate_succ_apply']
-  exact h.le_jump_iterate_of_le_count hx hCeil
+  exact h.le_jump_iterate_of_le_count hx hkLeL2
 
 theorem le_jump_of_billion_iterates (hn : n ≤ 10 ^ 9) (hx : x ≤ G^[n] b) : x ≤ Vojta.jump2 G b :=
   hx.trans (h.iterate_le_jump (hn.trans (h.up (h.billion_le_growth_iterate_three b) (by norm_num))))
@@ -36,13 +35,13 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 open ArithmeticCore.V.Vojta
 
 theorem computable_jump {G : ℕ → ℕ} (hG : Computable G) : Computable (jump2 G) := by
-  have CanMatch : ∀ {n x : ℕ → ℕ}, Computable n → Computable x → Computable fun b => G^[n b] (x b) := by
+  have hIterComputable : ∀ {n x : ℕ → ℕ}, Computable n → Computable x → Computable fun b => G^[n b] (x b) := by
     intro n x hn hx
     refine (Computable.nat_rec hn hx (hG.comp (Computable.snd.comp Computable.snd)).to₂).of_eq fun b => ?_
     induction n b with
     | zero => rfl
     | succ m ih => rw [Function.iterate_succ_apply', ← ih]
-  exact CanMatch (CanMatch (Computable.const 99) Computable.id) Computable.id
+  exact hIterComputable (hIterComputable (Computable.const 99) Computable.id) Computable.id
 
 theorem computable_iterate_jump4 {G : ℕ → ℕ} (hG : Computable G) (k : ℕ) : Computable (jump2^[k] G) := by
   induction k with

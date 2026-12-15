@@ -24,7 +24,7 @@ noncomputable def degreeOnePrimeBound (d : ℕ) (S₀ B : ℝ) : ℕ := (3 * pri
 
 theorem exists_small_prime_of_exponent_cover (θ : 𝓞 K) {B : ℝ} (hProdAux12 : house (θ : K) ≤ B)
     {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime)
-    (hExp : ∀ l, l.Prime → l ∣ RingOfIntegers.exponent θ → l ∈ S) {S₀ : ℝ} (hSZero : 1 ≤ S₀)
+    (hExpSubLe : ∀ l, l.Prime → l ∣ RingOfIntegers.exponent θ → l ∈ S) {S₀ : ℝ} (hSGeOne : 1 ≤ S₀)
     (hsum : ∑ l ∈ S, Real.log l ≤ S₀) :
     ∃ l : ℕ, l.Prime ∧ l ∉ S ∧ l ≤ degreeOnePrimeBound (finrank ℚ K) S₀ B ∧
       ∃ q : Ideal (𝓞 K), q.IsMaximal ∧ (l : 𝓞 K) ∈ q ∧ Ideal.absNorm q = l ∧
@@ -34,12 +34,12 @@ theorem exists_small_prime_of_exponent_cover (θ : 𝓞 K) {B : ℝ} (hProdAux12
   set N := primeSearchIntervalStart d S₀ B with hNSpec
   have hceil : 1000 * (d : ℝ) * S₀ ^ 2 + 2 * B ≤ N := Nat.le_ceil _
   have hB0 : 0 ≤ B := (house_nonneg _).trans hProdAux12
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast (Module.finrank_pos : 0 < finrank ℚ K)
-  have hDLe4 : (1 : ℝ) ≤ d * S₀ ^ 2 := by nlinarith
+  have hDGeOne : (1 : ℝ) ≤ d := by exact_mod_cast (Module.finrank_pos : 0 < finrank ℚ K)
+  have hOneLe : (1 : ℝ) ≤ d * S₀ ^ 2 := by nlinarith
   have h1 : 2 * B ≤ (N : ℝ) := by nlinarith
   have h2 : 1000 * (d : ℝ) * S₀ ^ 2 ≤ N := by linarith
-  have hNBound : (0 : ℝ) < N := by nlinarith
-  obtain ⟨n, hn, l, hl, hLogS, hdvd⟩ := exists_new_prime_dvd_norm θ hProdAux12 hS hSZero hsum h1 h2
+  have hNPos : (0 : ℝ) < N := by nlinarith
+  obtain ⟨n, hn, l, hl, hlNotMem, hdvd⟩ := exists_new_prime_dvd_norm θ hProdAux12 hS hSGeOne hsum h1 h2
   have hb := abs_norm_int_sub_bounds θ hProdAux12 h1 hn
   have habs : ((Algebra.norm ℤ ((n : 𝓞 K) - θ)).natAbs : ℝ) =
       |(Algebra.norm ℤ ((n : 𝓞 K) - θ) : ℝ)| := by
@@ -56,12 +56,12 @@ theorem exists_small_prime_of_exponent_cover (θ : 𝓞 K) {B : ℝ} (hProdAux12
       exact hb.2
     exact_mod_cast this
   obtain ⟨q, hq, hlq, hxq⟩ := exists_maximal_of_prime_dvd_norm hl hdvd
-  have hNotDvd3 : ¬ l ∣ RingOfIntegers.exponent θ := fun h => hLogS (hExp l hl h)
-  exact ⟨l, hl, hLogS, (Nat.le_of_dvd hpos hdvd).trans hle, q, hq, hlq,
-    absNorm_eq_prime_of_not_dvd_exponent θ hl hlq hNotDvd3 hxq, n, hxq⟩
+  have hlNotDvdExp : ¬ l ∣ RingOfIntegers.exponent θ := fun h => hlNotMem (hExpSubLe l hl h)
+  exact ⟨l, hl, hlNotMem, (Nat.le_of_dvd hpos hdvd).trans hle, q, hq, hlq,
+    absNorm_eq_prime_of_not_dvd_exponent θ hl hlq hlNotDvdExp hxq, n, hxq⟩
 
 theorem exists_small_prime_avoiding_exponent (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)⟯ = ⊤) {B : ℝ} (hB : 1 ≤ B)
-    (hProdAux12 : house (θ : K) ≤ B) {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime) {S₀ : ℝ} (hSZero : 1 ≤ S₀)
+    (hProdAux12 : house (θ : K) ≤ B) {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime) {S₀ : ℝ} (hSGeOne : 1 ≤ S₀)
     (hsum : ∑ l ∈ S, Real.log l ≤ S₀) :
     ∃ l : ℕ, l.Prime ∧ l ∉ S ∧ ¬ l ∣ RingOfIntegers.exponent θ ∧
       l ≤ degreeOnePrimeBound (finrank ℚ K) (S₀ + finrank ℚ K ^ 2 * Real.log (2 * B)) B ∧
@@ -70,22 +70,22 @@ theorem exists_small_prime_avoiding_exponent (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)
   classical
   set d := finrank ℚ K with hd
   set m := RingOfIntegers.exponent θ with hm
-  obtain ⟨hm0, hLogP4⟩ := exponent_pos_and_log_le θ hθ hB hProdAux12
+  obtain ⟨hm0, hmSpec⟩ := exponent_pos_and_log_le θ hθ hB hProdAux12
   set S' := S ∪ m.primeFactors with hSumPrimeDef
   have hS' : ∀ l ∈ S', l.Prime := by
     intro l hl
     rcases Finset.mem_union.mp hl with h | h
     · exact hS l h
     · exact Nat.prime_of_mem_primeFactors h
-  have hExp : ∀ l, l.Prime → l ∣ m → l ∈ S' := fun l hl h =>
+  have hExpSubLe : ∀ l, l.Prime → l ∣ m → l ∈ S' := fun l hl h =>
     Finset.mem_union_right _ (Nat.mem_primeFactors.mpr ⟨hl, h, hm0.ne'⟩)
   have hfac : ∑ p ∈ m.primeFactors, Real.log p ≤ Real.log m := by
-    have hProdBound : ∑ p ∈ m.primeFactors, Real.log p =
+    have hLogSumEqLogProd : ∑ p ∈ m.primeFactors, Real.log p =
         Real.log ((∏ p ∈ m.primeFactors, p : ℕ) : ℝ) := by
       rw [Nat.cast_prod, Real.log_prod]
       intro p hp
       exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero
-    rw [hProdBound]
+    rw [hLogSumEqLogProd]
     have hpp : 0 < ∏ p ∈ m.primeFactors, p :=
       Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
     exact Real.log_le_log (by exact_mod_cast hpp)
@@ -93,19 +93,19 @@ theorem exists_small_prime_avoiding_exponent (θ : 𝓞 K) (hθ : ℚ⟮(θ : K)
   have hsum' : ∑ l ∈ S', Real.log l ≤ S₀ + d ^ 2 * Real.log (2 * B) := by
     have hui := Finset.sum_union_inter (s₁ := S) (s₂ := m.primeFactors)
       (f := fun l : ℕ => Real.log l)
-    have hSumNonneg2 : 0 ≤ ∑ l ∈ S ∩ m.primeFactors, Real.log (l : ℝ) :=
+    have hLogSumNonneg : 0 ≤ ∑ l ∈ S ∩ m.primeFactors, Real.log (l : ℝ) :=
       Finset.sum_nonneg fun l _ => Real.log_natCast_nonneg l
     linarith
   have hOneLeCost2 : 1 ≤ S₀ + d ^ 2 * Real.log (2 * B) := by
     have : 0 ≤ Real.log (2 * B) := Real.log_nonneg (by linarith)
     have : (0 : ℝ) ≤ d ^ 2 * Real.log (2 * B) := by positivity
     linarith
-  obtain ⟨l, hl, hNonarchEntry, hlb, hRest⟩ :=
-    exists_small_prime_of_exponent_cover θ hProdAux12 hS' hExp hOneLeCost2 hsum'
-  refine ⟨l, hl, fun h => hNonarchEntry (Finset.mem_union_left _ h), fun h => hNonarchEntry (hExp l hl h), hlb, hRest⟩
+  obtain ⟨l, hl, hlNotInS, hlb, hlDvd⟩ :=
+    exists_small_prime_of_exponent_cover θ hProdAux12 hS' hExpSubLe hOneLeCost2 hsum'
+  refine ⟨l, hl, fun h => hlNotInS (Finset.mem_union_left _ h), fun h => hlNotInS (hExpSubLe l hl h), hlb, hlDvd⟩
 
 theorem exists_generator_and_small_prime {S : Finset ℕ} (hS : ∀ l ∈ S, l.Prime) {S₀ : ℝ}
-    (hSZero : 1 ≤ S₀) (hsum : ∑ l ∈ S, Real.log l ≤ S₀) :
+    (hSGeOne : 1 ≤ S₀) (hsum : ∑ l ∈ S, Real.log l ≤ S₀) :
     ∃ θ : 𝓞 K, ℚ⟮(θ : K)⟯ = ⊤ ∧ house (θ : K) ≤ primitiveElementHouseBound (discr K).natAbs ∧
       ∃ l : ℕ, l.Prime ∧ l ∉ S ∧ ¬ l ∣ RingOfIntegers.exponent θ ∧
         l ≤ degreeOnePrimeBound (finrank ℚ K)
@@ -117,4 +117,4 @@ theorem exists_generator_and_small_prime {S : Finset ℕ} (hS : ∀ l ∈ S, l.P
   have hB : 1 ≤ primitiveElementHouseBound (discr K).natAbs := by
     rw [primitiveElementHouseBound, Real.one_le_sqrt]
     nlinarith [sq_nonneg (NumberField.hermiteTheorem.boundOfDiscBdd (discr K).natAbs : ℝ)]
-  exact ⟨θ, hθ, hProdAux12, exists_small_prime_avoiding_exponent θ hθ hB hProdAux12 hS hSZero hsum⟩
+  exact ⟨θ, hθ, hProdAux12, exists_small_prime_avoiding_exponent θ hθ hB hProdAux12 hS hSGeOne hsum⟩

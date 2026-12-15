@@ -41,12 +41,12 @@ private theorem int_valuation_conjugate_prime (τ : L ≃ₐ[K] L) (w : HeightOn
   have hr' : τ • r ≠ 0 := (smul_eq_zero_iff_eq τ).not.mpr hr
   rw [HeightOneSpectrum.intValuation_eq_exp_neg_multiplicity _ hr,
     HeightOneSpectrum.intValuation_eq_exp_neg_multiplicity _ hr']
-  have hSpan : Ideal.span {τ • r} = τ • Ideal.span {r} := by
+  have hSpanSmul : Ideal.span {τ • r} = τ • Ideal.span {r} := by
     rw [Ideal.pointwise_smul_def, Ideal.map_span, Set.image_singleton]
     rfl
   have hmul : multiplicity (conjugatePrime τ w).asIdeal (Ideal.span {τ • r}) =
       multiplicity w.asIdeal (Ideal.span {r}) := by
-    rw [hSpan]
+    rw [hSpanSmul]
     simp only [multiplicity]
     exact congrArg _ (emultiplicity_map_eq (MulDistribMulAction.toMulEquiv (Ideal (𝓞 L)) τ))
   rw [hmul]
@@ -100,7 +100,7 @@ theorem degree_le_index_mul_frobenius_sum {K L : Type} [Field K] [NumberField K]
     [FiniteDimensional K L] [IsGalois K L] (q : HeightOneSpectrum (𝓞 K)) (l : ℕ) (hl : l.Prime)
     (hq : Ideal.absNorm q.asIdeal = l) (w₀ : HeightOneSpectrum (𝓞 L))
     (hw₀ : w₀.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal) (σ₀ : L ≃ₐ[K] L)
-    (hSigmaZero : IsFrobeniusAt2 l w₀ σ₀) (H : Subgroup (L ≃ₐ[K] L)) (c₀ : ℕ) (hH : H.index ≤ c₀)
+    (hBase85 : IsFrobeniusAt2 l w₀ σ₀) (H : Subgroup (L ≃ₐ[K] L)) (c₀ : ℕ) (hH : H.index ≤ c₀)
     (P : (L ≃ₐ[K] L) → Prop) (hP : ∀ τ ∈ H, P (τ * σ₀ * τ⁻¹)) :
     (finrank K L : ℝ) ≤ c₀ * ∑ᶠ (w) (_ : w ∈ {w : HeightOneSpectrum (𝓞 L) |
         w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal ∧ ∃ σ, IsFrobeniusAt2 l w σ ∧ P σ}),
@@ -138,25 +138,25 @@ theorem degree_le_index_mul_frobenius_sum {K L : Type} [Field K] [NumberField K]
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w.isPrime, ⟨hw.symm⟩⟩
     · rintro ⟨hI, hIq⟩
-      have hNonzero : I ≠ ⊥ := by
+      have hINeBot : I ≠ ⊥ := by
         rintro rfl
         apply q.ne_bot
         rw [hIq.over, Ideal.under_def, Ideal.comap_bot_of_injective _
           (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L))]
-      exact ⟨⟨I, hI, hNonzero⟩, hIq.over.symm, rfl⟩
-  have hPrimeDegreeFormula : T.ncard * E = finrank K L := by
+      exact ⟨⟨I, hI, hINeBot⟩, hIq.over.symm, rfl⟩
+  have hCardMul : T.ncard * E = finrank K L := by
     have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn q.asIdeal (𝓞 L) (L ≃ₐ[K] L)
     rw [Ideal.ramificationIdxIn_eq_ramificationIdx q.asIdeal w₀.asIdeal (L ≃ₐ[K] L),
       Ideal.inertiaDegIn_eq_inertiaDeg q.asIdeal w₀.asIdeal (L ≃ₐ[K] L),
       IsGalois.card_aut_eq_finrank] at h
     rw [hTcard, hE, h]
   set O := Set.range fun τ : H => conjugatePrime (τ : L ≃ₐ[K] L) w₀
-  have hValuationAux9 : O ⊆ S := by
+  have hOSubS : O ⊆ S := by
     rintro _ ⟨τ, rfl⟩
-    exact ⟨(conjugate_prime_comap_eq _ _).trans hw₀, _, is_frobenius_at_conjugate_prime hSigmaZero τ, hP τ τ.2⟩
-  have hCount : T.ncard ≤ H.index * O.ncard := by
+    exact ⟨(conjugate_prime_comap_eq _ _).trans hw₀, _, is_frobenius_at_conjugate_prime hBase85 τ, hP τ τ.2⟩
+  have hCardLe : T.ncard ≤ H.index * O.ncard := by
     let φ : ((L ≃ₐ[K] L) ⧸ H) × O → T := fun p =>
-      ⟨conjugatePrime p.1.out p.2.1, (conjugate_prime_comap_eq _ _).trans (hST (hValuationAux9 p.2.2))⟩
+      ⟨conjugatePrime p.1.out p.2.1, (conjugate_prime_comap_eq _ _).trans (hST (hOSubS p.2.2))⟩
     have hφ : Function.Surjective φ := by
       rintro ⟨w, hw⟩
       obtain ⟨τ, rfl⟩ := exists_conjugate_prime_eq hw₀ hw
@@ -165,14 +165,14 @@ theorem degree_le_index_mul_frobenius_sum {K L : Type} [Field K] [NumberField K]
       apply Subtype.ext
       change conjugatePrime (Quotient.out (τ : (L ≃ₐ[K] L) ⧸ H)) (conjugatePrime ((h⁻¹ : H) : L ≃ₐ[K] L) w₀) = _
       rw [← conjugate_prime_mul, hh, Subgroup.coe_inv, mul_inv_cancel_right]
-    have hFinite29 : O.Finite := Set.finite_range _
-    have := hFinite29.to_subtype
+    have hOFinite : O.Finite := Set.finite_range _
+    have := hOFinite.to_subtype
     have := Nat.card_le_card_of_surjective φ hφ
     rwa [Nat.card_prod, Nat.card_coe_set_eq, Nat.card_coe_set_eq, ← Subgroup.index] at this
-  have hOrbitCardLe2 : O.ncard ≤ S.ncard := Set.ncard_le_ncard hValuationAux9 hSFinite
+  have hOrbitCardLe2 : O.ncard ≤ S.ncard := Set.ncard_le_ncard hOSubS hSFinite
   have hle : T.ncard * E ≤ c₀ * S.ncard * E :=
-    Nat.mul_le_mul_right _ (hCount.trans (Nat.mul_le_mul hH hOrbitCardLe2))
-  rw [hsum, ← hPrimeDegreeFormula]
+    Nat.mul_le_mul_right _ (hCardLe.trans (Nat.mul_le_mul hH hOrbitCardLe2))
+  rw [hsum, ← hCardMul]
   calc ((T.ncard * E : ℕ) : ℝ) ≤ ((c₀ * S.ncard * E : ℕ) : ℝ) := by exact_mod_cast hle
     _ = c₀ * (S.ncard * E) := by push_cast; ring
 

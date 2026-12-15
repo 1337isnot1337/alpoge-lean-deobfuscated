@@ -20,14 +20,14 @@ private theorem eval_coeff_zero_eq_eval_constant_coeff {p : ℕ} [Fact p.Prime] 
   rfl
 
 theorem exists_witt_root_of_simple_root3 : henselLiftStatement := by
-  intro p _ K _ _ _ ν a hlead hRoot5 hSimple
+  intro p _ K _ _ _ ν a hlead hRoot hNext
   have hc : IsUnit ν.leadingCoeff := WittVector.isUnit_of_coeff_zero_ne_zero _ hlead
   set f := C (↑hc.unit⁻¹ : WittVector p K) * ν with hf
   have hmonic : f.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by simp)
   have ht : (WittVector.teichmuller p a).coeff 0 = a := WittVector.teichmuller_coeff_zero p a
   have h₁ : f.eval (WittVector.teichmuller p a) ∈ Ideal.span {(p : WittVector p K)} := by
     rw [WittVector.mem_span_p_iff_coeff_zero_eq_zero, eval_coeff_zero_eq_eval_constant_coeff, ht, hf, eval₂_mul,
-      eval₂_C, hRoot5, mul_zero]
+      eval₂_C, hRoot, mul_zero]
   have h₂ : IsUnit (Ideal.Quotient.mk (Ideal.span {(p : WittVector p K)})
       ((derivative f).eval (WittVector.teichmuller p a))) := by
     refine IsUnit.map _ ?_

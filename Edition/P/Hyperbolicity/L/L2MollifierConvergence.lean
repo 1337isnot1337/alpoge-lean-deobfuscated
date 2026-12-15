@@ -21,7 +21,7 @@ private theorem rpow_two_eq_sq (x : ℝ≥0∞) : x ^ (2 : ℝ) = x ^ 2 := by
 private theorem lintegral_jensen_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {w h : α → ℝ≥0∞} (hw : AEMeasurable w μ) (hh : AEMeasurable h μ) (h1 : ∫⁻ a, w a ∂μ = 1) :
     (∫⁻ a, w a * h a ∂μ) ^ 2 ≤ ∫⁻ a, w a * h a ^ 2 ∂μ := by
-  have hPoint4 : ∀ a, w a * h a = w a ^ (1 / 2 : ℝ) * (w a * h a ^ 2) ^ (1 / 2 : ℝ) := by
+  have hSqrtSplit : ∀ a, w a * h a = w a ^ (1 / 2 : ℝ) * (w a * h a ^ 2) ^ (1 / 2 : ℝ) := by
     intro a
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← mul_assoc,
       ← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num), ← rpow_two_eq_sq,
@@ -31,7 +31,7 @@ private theorem lintegral_jensen_sq {α : Type*} [MeasurableSpace α] {μ : Meas
     (by norm_num) (by norm_num) (by norm_num)
   rw [h1, ENNReal.one_rpow, one_mul] at key
   calc (∫⁻ a, w a * h a ∂μ) ^ 2 = (∫⁻ a, w a ^ (1 / 2 : ℝ) * (w a * h a ^ 2) ^ (1 / 2 : ℝ) ∂μ) ^ 2 := by
-        simp_rw [← hPoint4]
+        simp_rw [← hSqrtSplit]
     _ ≤ ((∫⁻ a, w a * h a ^ 2 ∂μ) ^ (1 / 2 : ℝ)) ^ 2 := by
         gcongr
         simpa only [Pi.mul_apply] using key
@@ -45,16 +45,16 @@ private theorem lintegral_sq_conv_le {ρ : ComplexVec n → ℝ} (hRhoNonneg15 :
   have hw1 : ∫⁻ t, ENNReal.ofReal (ρ t) = 1 := by
     rw [← ofReal_integral_eq_lintegral_ofReal hRhoInt (Eventually.of_forall hRhoNonneg15), hRhoIntegralOne,
       ENNReal.ofReal_one]
-  have hw2 : AEMeasurable (fun t => ENNReal.ofReal (ρ t)) volume := hRhoInt.aemeasurable.ennreal_ofReal
-  have hProdBound : AEStronglyMeasurable (fun p : ComplexVec n × ComplexVec n => (lsmul ℝ ℝ) ((fun _ => (1 : ℝ)) p.2) (f (p.1 - p.2)))
+  have hRhoMeas : AEMeasurable (fun t => ENNReal.ofReal (ρ t)) volume := hRhoInt.aemeasurable.ennreal_ofReal
+  have hProdMeas : AEStronglyMeasurable (fun p : ComplexVec n × ComplexVec n => (lsmul ℝ ℝ) ((fun _ => (1 : ℝ)) p.2) (f (p.1 - p.2)))
       (volume.prod volume) :=
     aestronglyMeasurable_const.convolution_integrand (lsmul ℝ ℝ) hf
   have hH : AEMeasurable (Function.uncurry fun y t => ENNReal.ofReal (ρ t) * ‖f (y - t)‖ₑ ^ 2)
       (volume.prod volume) := by
     have h1 : AEMeasurable (fun p : ComplexVec n × ComplexVec n => ENNReal.ofReal (ρ p.2))
-        (volume.prod volume) := hw2.comp_snd
+        (volume.prod volume) := hRhoMeas.comp_snd
     have h2 : AEMeasurable (fun p : ComplexVec n × ComplexVec n => ‖f (p.1 - p.2)‖ₑ ^ 2)
-        (volume.prod volume) := by simpa using hProdBound.enorm.pow_const 2
+        (volume.prod volume) := by simpa using hProdMeas.enorm.pow_const 2
     exact h1.mul h2
   calc ∫⁻ y, ‖(ρ ⋆[lsmul ℝ ℝ, volume] f) y‖ₑ ^ 2
       ≤ ∫⁻ y, ∫⁻ t, ENNReal.ofReal (ρ t) * ‖f (y - t)‖ₑ ^ 2 := by
@@ -65,13 +65,13 @@ private theorem lintegral_sq_conv_le {ρ : ComplexVec n → ℝ} (hRhoNonneg15 :
           rw [lsmul_apply, enorm_smul, Real.enorm_eq_ofReal (hRhoNonneg15 t)]
         have hfy : AEMeasurable (fun t => ‖f (y - t)‖ₑ) volume :=
           (hf.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_left_of_right_invariant volume y)).enorm
-        exact le_trans (pow_le_pow_left₀ (by positivity) hb 2) (lintegral_jensen_sq hw2 hfy hw1)
+        exact le_trans (pow_le_pow_left₀ (by positivity) hb 2) (lintegral_jensen_sq hRhoMeas hfy hw1)
     _ = ∫⁻ t, ∫⁻ y, ENNReal.ofReal (ρ t) * ‖f (y - t)‖ₑ ^ 2 := lintegral_lintegral_swap hH
     _ = ∫⁻ t, ENNReal.ofReal (ρ t) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
         refine lintegral_congr fun t => ?_
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
           lintegral_sub_right_eq_self (fun y => ‖f y‖ₑ ^ 2) t]
-    _ = ∫⁻ y, ‖f y‖ₑ ^ 2 := by rw [lintegral_mul_const'' _ hw2, hw1, one_mul]
+    _ = ∫⁻ y, ‖f y‖ₑ ^ 2 := by rw [lintegral_mul_const'' _ hRhoMeas, hw1, one_mul]
 
 private theorem eLpNorm_two_eq {g : ComplexVec n → ℂ} (hg : AEStronglyMeasurable g volume) :
     eLpNorm g 2 volume = (∫⁻ y, ‖g y‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
@@ -118,34 +118,34 @@ theorem tendsto_bump_conv_L2 {φ : ℕ → ContDiffBump (0 : ComplexVec n)} {K :
   have hae : ∀ᵐ y, Tendsto (fun k => a k y) atTop (𝓝 (f y)) :=
     ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable hφ (Eventually.of_forall h'φ)
       (hf.locallyIntegrable one_le_two)
-  have hFrameEstimate : AEStronglyMeasurable f volume := hf.aestronglyMeasurable
-  have has_transfer : ∀ k, AEStronglyMeasurable (a k) volume := fun k =>
+  have hFMeas : AEStronglyMeasurable f volume := hf.aestronglyMeasurable
+  have hAMeas : ∀ k, AEStronglyMeasurable (a k) volume := fun k =>
     (continuous_bump_conv (φ k) hf).aestronglyMeasurable
   set A := ∫⁻ y, ‖f y‖ₑ ^ 2 with hADef
   have hA : A ≠ ⊤ := by
     have h := hf.eLpNorm_lt_top
-    rw [eLpNorm_two_eq hFrameEstimate] at h
+    rw [eLpNorm_two_eq hFMeas] at h
     have h2 : ∀ x : ℝ≥0∞, x = (x ^ (1 / 2 : ℝ)) ^ 2 := fun x => by
       rw [← rpow_two_eq_sq, ← ENNReal.rpow_mul]; norm_num
     rw [h2 A]
     exact ENNReal.pow_ne_top h.ne
-  have hPowEstimate : ∀ k, ∫⁻ y, ‖a k y‖ₑ ^ 2 ≤ A := fun k =>
+  have hABound : ∀ k, ∫⁻ y, ‖a k y‖ₑ ^ 2 ≤ A := fun k =>
     lintegral_sq_conv_le (ρ := (φ k).normed volume) (fun t => (φ k).nonneg_normed t)
-      (φ k).integrable_normed (φ k).integral_normed hFrameEstimate
-  have growthLabelVertex : ∀ k, (∫⁻ y, ‖a k y - f y‖ₑ ^ 2) + ∫⁻ y, ‖a k y + f y‖ₑ ^ 2 ≤ 4 * A := by
+      (φ k).integrable_normed (φ k).integral_normed hFMeas
+  have hParallelogram : ∀ k, (∫⁻ y, ‖a k y - f y‖ₑ ^ 2) + ∫⁻ y, ‖a k y + f y‖ₑ ^ 2 ≤ 4 * A := by
     intro k
     have hm : AEMeasurable (fun y => ‖a k y - f y‖ₑ ^ 2) volume :=
-      ((has_transfer k).sub hFrameEstimate).enorm.pow_const 2
+      ((hAMeas k).sub hFMeas).enorm.pow_const 2
     rw [← lintegral_add_left' hm]
     calc ∫⁻ y, (‖a k y - f y‖ₑ ^ 2 + ‖a k y + f y‖ₑ ^ 2)
         = ∫⁻ y, (2 * ‖a k y‖ₑ ^ 2 + 2 * ‖f y‖ₑ ^ 2) :=
           lintegral_congr fun y => enorm_parallelogram (a k y) (f y)
       _ = 2 * (∫⁻ y, ‖a k y‖ₑ ^ 2) + 2 * A := by
-          rw [lintegral_add_left' (((has_transfer k).enorm.pow_const 2).const_mul 2),
+          rw [lintegral_add_left' (((hAMeas k).enorm.pow_const 2).const_mul 2),
             lintegral_const_mul' _ _ (by norm_num), lintegral_const_mul' _ _ (by norm_num)]
-      _ ≤ 2 * A + 2 * A := by gcongr; exact hPowEstimate k
+      _ ≤ 2 * A + 2 * A := by gcongr; exact hABound k
       _ = 4 * A := by ring
-  have hIntegralBound5 : 4 * A ≤ liminf (fun k => ∫⁻ y, ‖a k y + f y‖ₑ ^ 2) atTop := by
+  have hLiminf : 4 * A ≤ liminf (fun k => ∫⁻ y, ‖a k y + f y‖ₑ ^ 2) atTop := by
     calc 4 * A = ∫⁻ y, liminf (fun k => ‖a k y + f y‖ₑ ^ 2) atTop := by
           rw [hADef, ← lintegral_const_mul' _ _ (by norm_num)]
           refine lintegral_congr_ae ?_
@@ -156,25 +156,25 @@ theorem tendsto_bump_conv_L2 {φ : ℕ → ContDiffBump (0 : ComplexVec n)} {K :
           rw [ht.liminf_eq, ← two_mul, enorm_mul]
           have : ‖(2 : ℂ)‖ₑ = 2 := by rw [← ofReal_norm]; norm_num
           rw [this, mul_pow]; norm_num
-      _ ≤ _ := lintegral_liminf_le' fun k => ((has_transfer k).add hFrameEstimate).enorm.pow_const 2
+      _ ≤ _ := lintegral_liminf_le' fun k => ((hAMeas k).add hFMeas).enorm.pow_const 2
   have hX : Tendsto (fun k => ∫⁻ y, ‖a k y - f y‖ₑ ^ 2) atTop (𝓝 0) := by
     rw [ENNReal.tendsto_nhds_zero]
     intro ε hε
     have h4 : 4 * A ≠ ⊤ := ENNReal.mul_ne_top (by norm_num) hA
-    rcases eq_or_ne A 0 with hNonneg | hNonneg
+    rcases eq_or_ne A 0 with hAZero | hAZero
     · refine Eventually.of_forall fun k => ?_
-      have h := growthLabelVertex k
-      rw [hNonneg, mul_zero] at h
+      have h := hParallelogram k
+      rw [hAZero, mul_zero] at h
       exact (le_self_add.trans h).trans (by positivity)
     have hlt : 4 * A - ε < liminf (fun k => ∫⁻ y, ‖a k y + f y‖ₑ ^ 2) atTop :=
-      lt_of_lt_of_le (ENNReal.sub_lt_self h4 (by simp [hNonneg]) hε.ne') hIntegralBound5
+      lt_of_lt_of_le (ENNReal.sub_lt_self h4 (by simp [hAZero]) hε.ne') hLiminf
     filter_upwards [eventually_lt_of_lt_liminf hlt] with k hk
-    have hY : ∫⁻ y, ‖a k y + f y‖ₑ ^ 2 ≠ ⊤ := ne_top_of_le_ne_top h4 (le_add_self.trans (growthLabelVertex k))
+    have hY : ∫⁻ y, ‖a k y + f y‖ₑ ^ 2 ≠ ⊤ := ne_top_of_le_ne_top h4 (le_add_self.trans (hParallelogram k))
     have h1 : 4 * A ≤ ε + ∫⁻ y, ‖a k y + f y‖ₑ ^ 2 := by
       rw [add_comm]; exact tsub_le_iff_right.mp hk.le
-    exact (ENNReal.add_le_add_iff_right hY).mp ((growthLabelVertex k).trans h1)
+    exact (ENNReal.add_le_add_iff_right hY).mp ((hParallelogram k).trans h1)
   have heq : ∀ k, eLpNorm (a k - f) 2 volume = (∫⁻ y, ‖a k y - f y‖ₑ ^ 2) ^ (1 / 2 : ℝ) :=
-    fun k => eLpNorm_two_eq ((has_transfer k).sub hFrameEstimate)
+    fun k => eLpNorm_two_eq ((hAMeas k).sub hFMeas)
   refine (tendsto_congr heq).mpr ?_
   have := ((ENNReal.continuous_rpow_const (y := (1 / 2 : ℝ))).tendsto 0).comp hX
   rwa [ENNReal.zero_rpow_of_pos (by norm_num)] at this

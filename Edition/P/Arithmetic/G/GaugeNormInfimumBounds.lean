@@ -65,24 +65,24 @@ open GaugeNorm
 theorem asymptotic_restriction : AsymptoticRestrictionStatement := by
   intro Ω V V' V'' _ _ _ _ _ _ _ b A
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro ν W' f s hSubobject hA v hWitness
-    obtain ⟨r, e, rfl, hNear⟩ := hSubobject
+  · intro ν W' f s hDecomp hA v hWitness
+    obtain ⟨r, e, rfl, hRepr⟩ := hDecomp
     refine le_mul_gauge b hWitness fun n c q s' hq hc hrep => ?_
     subst hrep
     simp only [map_sum, map_smul]
     rw [mul_comm]
-    exact norm_sum_smul_le_mul b hNear c (fun i => f (q i)) (fun i => (hA _ (hq i)).1) hc fun i => (hA _ (hq i)).2
-  · intro r e hli heAux3 hCoord a
-    choose d hd hqAux using hCoord
+    exact norm_sum_smul_le_mul b hRepr c (fun i => f (q i)) (fun i => (hA _ (hq i)).1) hc fun i => (hA _ (hq i)).2
+  · intro r e hli hSpan2 hCoeffs a
+    choose d hd hCoordEq35 using hCoeffs
     apply le_antisymm
-    · exact gauge_le_of_sum_smul b a e heAux3 (fun i => Finset.le_sup (f := fun i => b (a i)) (Finset.mem_univ i)) rfl
-    · have hSpan : ∑ i, a i • e i ∈ Submodule.span Ω A :=
-        Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span (heAux3 i))
-      refine (le_mul_gauge b hSpan (a := 1) fun n c q s hq hc hrep => ?_).trans_eq (one_mul _)
+    · exact gauge_le_of_sum_smul b a e hSpan2 (fun i => Finset.le_sup (f := fun i => b (a i)) (Finset.mem_univ i)) rfl
+    · have hSumMem : ∑ i, a i • e i ∈ Submodule.span Ω A :=
+        Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span (hSpan2 i))
+      refine (le_mul_gauge b hSumMem (a := 1) fun n c q s hq hc hrep => ?_).trans_eq (one_mul _)
       rw [one_mul]
       refine Finset.sup_le fun i _ => ?_
       have hx : ∑ i, (∑ j, c j * d (q j) (hq j) i) • e i = ∑ j, c j • q j := by
-        conv_rhs => rw [Finset.sum_congr rfl fun j _ => congrArg (c j • ·) (hqAux (q j) (hq j))]
+        conv_rhs => rw [Finset.sum_congr rfl fun j _ => congrArg (c j • ·) (hCoordEq35 (q j) (hq j))]
         simp only [Finset.sum_smul, Finset.smul_sum, mul_smul]
         exact Finset.sum_comm
       have h0 := Fintype.linearIndependent_iff.mp hli (fun i => a i - ∑ j, c j * d (q j) (hq j) i)
@@ -99,8 +99,8 @@ theorem asymptotic_restriction : AsymptoticRestrictionStatement := by
     rw [mul_comm]
     refine le_mul_gauge b hWitness fun n c q s hq hc hrep => ?_
     rw [mul_comm]
-    refine le_mul_gauge b hv' fun m c' q' s' hq' hc' hExpansion3 => ?_
-    subst hrep hExpansion3
+    refine le_mul_gauge b hv' fun m c' q' s' hq' hc' hRep => ?_
+    subst hrep hRep
     have hsum : f (∑ i, c i • q i) (∑ j, c' j • q' j) =
         ∑ p : Fin n × Fin m, (c p.1 * c' p.2) • f (q p.1) (q' p.2) := by
       simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, Finset.smul_sum,

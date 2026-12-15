@@ -76,10 +76,10 @@ theorem exists_common_denominator15 {α : Type*} [Finite α] {f : α → K} (hα
   choose P Q hP hQ hNonneg60 e using hf
   have hcard : (Finset.univ : Finset α).card ≤ G^[i] b := by
     rwa [Finset.card_univ, ← Nat.card_eq_fintype_card]
-  have hCardCast : ∀ a, (Finset.univ.erase a).card ≤ G^[i] b := fun a => Finset.card_erase_le.trans hcard
+  have hEraseCard : ∀ a, (Finset.univ.erase a).card ≤ G^[i] b := fun a => Finset.card_erase_le.trans hcard
   refine ⟨fun a => P a * ∏ c ∈ Finset.univ.erase a, Q c, ∏ c, Q c, fun a => ?_, ?_, ?_, fun a => ?_⟩
   · exact (scaledHeightSize F J).importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hP a) (Nat.le_succ i))
-      ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG (hCardCast a) fun c _ => hQ c)
+      ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG (hEraseCard a) fun c _ => hQ c)
   · exact hG.up ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG hcard fun c _ => hQ c) (Nat.le_succ _)
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun c _ => hNonneg60 c

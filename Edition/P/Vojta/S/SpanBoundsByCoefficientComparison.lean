@@ -154,24 +154,24 @@ private theorem linear_relation_iff_coeff_eqs {F : Type} [Field F] [Algebra F K]
     (∑ j, b j * aeval (Sum.elim u c) (P (some j)) = aeval (Sum.elim u c) (P none)) ↔
       ∀ β, ∑ j, b j * aeval c ((sumAlgEquiv ℤ τ γ (P (some j))).coeff β) =
         aeval c ((sumAlgEquiv ℤ τ γ (P none)).coeff β) := by
-  set c1_2 : γ → L := fun i => ⟨c i, hc i⟩
-  set φ := (aeval c1_2 : MvPolynomial γ ℤ →ₐ[ℤ] L).toRingHom
+  set liftedCoords : γ → L := fun i => ⟨c i, hc i⟩
+  set φ := (aeval liftedCoords : MvPolynomial γ ℤ →ₐ[ℤ] L).toRingHom
   set Φ : MvPolynomial τ L := ∑ j, C (⟨b j, hb j⟩ : L) * map φ (sumAlgEquiv ℤ τ γ (P (some j))) -
     map φ (sumAlgEquiv ℤ τ γ (P none))
-  have hcLarge : Sum.elim u (⇑(algebraMap L K) ∘ c1_2) = Sum.elim u c := rfl
-  have hRealization : aeval u Φ = ∑ j, b j * aeval (Sum.elim u c) (P (some j)) - aeval (Sum.elim u c) (P none) := by
-    simp only [Φ, φ, map_sub, map_sum, map_mul, aeval_C, aeval_map_sum_alg_equiv, hcLarge]
+  have hElimEq : Sum.elim u (⇑(algebraMap L K) ∘ liftedCoords) = Sum.elim u c := rfl
+  have hEvalPhi : aeval u Φ = ∑ j, b j * aeval (Sum.elim u c) (P (some j)) - aeval (Sum.elim u c) (P none) := by
+    simp only [Φ, φ, map_sub, map_sum, map_mul, aeval_C, aeval_map_sum_alg_equiv, hElimEq]
     rfl
-  have hSelection : ∀ q : MvPolynomial γ ℤ, algebraMap L K (aeval c1_2 q) = aeval c q := fun q =>
-    (aeval_algebraMap_apply K c1_2 q).symm
+  have hAlgMapEval : ∀ q : MvPolynomial γ ℤ, algebraMap L K (aeval liftedCoords q) = aeval c q := fun q =>
+    (aeval_algebraMap_apply K liftedCoords q).symm
   have hbL : ∀ j, algebraMap L K ⟨b j, hb j⟩ = b j := fun j => rfl
   have hcoeff : ∀ β, algebraMap L K (Φ.coeff β) = ∑ j, b j * aeval c ((sumAlgEquiv ℤ τ γ (P (some j))).coeff β) -
       aeval c ((sumAlgEquiv ℤ τ γ (P none)).coeff β) := fun β => by
     simp only [Φ, φ, coeff_sub, coeff_sum, coeff_C_mul, coeff_map, map_sub, map_sum, map_mul,
-      AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hSelection, hbL]
+      AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hAlgMapEval, hbL]
   constructor
   · intro h β
-    have hΦ : Φ = 0 := hu (by rw [map_zero, hRealization, h, sub_self])
+    have hΦ : Φ = 0 := hu (by rw [map_zero, hEvalPhi, h, sub_self])
     have := hcoeff β
     rw [hΦ] at this
     simp only [AddMonoidAlgebra.coeff_zero] at this
@@ -181,7 +181,7 @@ private theorem linear_relation_iff_coeff_eqs {F : Type} [Field F] [Algebra F K]
       refine MvPolynomial.ext _ _ fun β => (algebraMap L K).injective ?_
       rw [hcoeff, h β, sub_self]
       simp
-    have := hRealization
+    have := hEvalPhi
     rw [hΦ, map_zero] at this
     exact (sub_eq_zero.mp this.symm)
 
@@ -195,25 +195,25 @@ private theorem exists_nested_independent_spanning_sets {τ γ : Type} (y : τ �
       AlgebraicIndependent ℚ ((↑) : J → K) ∧ (∀ i, IsAlgebraic (Algebra.adjoin ℚ B) (c i)) ∧
       ∀ a : K, IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) a → IsAlgebraic (Algebra.adjoin ℚ J) a := by
   obtain ⟨B, hB⟩ := (AlgebraicIndependent.matroid ℚ K).exists_isBasis (Set.range c) (by simp)
-  obtain ⟨J, hIndexJ, hJPrime3⟩ := hB.indep.subset_isBasis_of_subset (X := B ∪ Set.range y) Set.subset_union_left
+  obtain ⟨J, hIndexJ, hBSubset3⟩ := hB.indep.subset_isBasis_of_subset (X := B ∪ Set.range y) Set.subset_union_left
     (by simp)
   have hB' := AlgebraicIndependent.matroid_isBasis_iff.mp hB
   have hJ' := AlgebraicIndependent.matroid_isBasis_iff.mp hIndexJ
-  refine ⟨B, J, hB'.2.1, hJ'.2.1, hJPrime3, hJ'.1, fun i => hB'.2.2 _ ⟨i, rfl⟩, fun a ha => ?_⟩
+  refine ⟨B, J, hB'.2.1, hJ'.2.1, hBSubset3, hJ'.1, fun i => hB'.2.2 _ ⟨i, rfl⟩, fun a ha => ?_⟩
   exact (AlgebraicIndependent.isAlgebraic_adjoin_iff_of_matroid_isBasis hIndexJ).mpr
     (IsAlgebraic.tower_top_of_subalgebra_le (Algebra.adjoin_mono Set.subset_union_right) ha)
 
-private theorem independent_complement_over_adjoin {γ : Type} (c : γ → K) (B J : Set K) (hJPrime3 : B ⊆ J)
+private theorem independent_complement_over_adjoin {γ : Type} (c : γ → K) (B J : Set K) (hBSubset3 : B ⊆ J)
     (hIndexJ : AlgebraicIndependent ℚ ((↑) : J → K)) (hc : ∀ i, IsAlgebraic (Algebra.adjoin ℚ B) (c i)) :
     AlgebraicIndependent (IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c))
       (fun j : {j : J | (j : K) ∉ B} => ((j : J) : K)) := by
   have h1 := hIndexJ.adjoin_of_disjoint (s := {j : J | (j : K) ∈ B}) (t := {j : J | (j : K) ∉ B})
     (Set.disjoint_left.mpr fun j h1 h2 => h2 h1)
-  have hCompat : ((↑) : J → K) '' {j : J | (j : K) ∈ B} = B := by
+  have hImageEq : ((↑) : J → K) '' {j : J | (j : K) ∈ B} = B := by
     ext a; constructor
     · rintro ⟨j, hj, rfl⟩; exact hj
-    · intro ha; exact ⟨⟨a, hJPrime3 ha⟩, ha, rfl⟩
-  rw [hCompat] at h1
+    · intro ha; exact ⟨⟨a, hBSubset3 ha⟩, ha, rfl⟩
+  rw [hImageEq] at h1
   have h2 := IntermediateField.algebraicIndependent_adjoin_iff.mpr h1
   have halg : Algebra.IsAlgebraic (IntermediateField.adjoin ℚ B)
       (IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c)) := by
@@ -239,13 +239,13 @@ private theorem is_algebraic_adjoin_of_alg_of_size7 {τ K : Type} [Field K] [Cha
     IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) v := by
   by_contra hT
   have hind := (hy.option_iff_transcendental v).mpr hT
-  obtain ⟨H, hH, -, hZeroTerm⟩ := hWitness
+  obtain ⟨H, hH, -, hSpec⟩ := hWitness
   apply hH
   apply MvPolynomial.map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int
   rw [map_zero]
   apply hind
   rw [map_zero, aeval_map_algebraMap]
-  exact hZeroTerm
+  exact hSpec
 
 private theorem succ_mul_add_one_mul_le_growth {G : ℕ → ℕ} (hG : Good G) {g h : ℕ} (hgh : g ≤ h) :
     ((g + 1) * g + 1) * h ≤ G h := by
@@ -262,12 +262,12 @@ private theorem three_mul_add_one_le_growth2 {G : ℕ → ℕ} (hG : Good G) (b 
   nlinarith
 
 theorem grid_extension_of_vanishing : SpanOfLiftAndSizeBounds := by
-  intro G G' hL hMAux8 hResult2 hSize5 hCAux2 hSA hQuot E g γ ι _ _ c z x hc hz hx hSpan
+  intro G G' hL hMAux hResult hSize hCAux hSA hQuot E g γ ι _ _ c z x hc hz hx hSpan
   classical
   have hG := hL.1
   have le_growth26 : ∀ b, b ≤ G b := fun b => le_trans (by omega) (three_mul_add_one_le_growth2 hG b)
   have hg3 := three_mul_add_one_le_growth2 hG g
-  obtain ⟨B, J, hBc, hBSpec14, hJPrime3, hIndexJ, hB3, hJSpec13⟩ := exists_nested_independent_spanning_sets E.y c
+  obtain ⟨B, J, hBc, hBSpec14, hBSubset3, hIndexJ, hBSpec, hJSpec⟩ := exists_nested_independent_spanning_sets E.y c
   have hJFinite : J.Finite := ((Set.finite_range c).union (Set.finite_range E.y)).subset
     (hBSpec14.trans (Set.union_subset_union_left _ hBc))
   have : Fintype J := hJFinite.fintype
@@ -281,81 +281,81 @@ theorem grid_extension_of_vanishing : SpanOfLiftAndSizeBounds := by
     rw [Fintype.card_sum] at h2
     have := hc.1; have := hc.2.1; omega
   let E' : IndependentParameterField := { K := E.K, τ := J, y := Subtype.val, indep := hIndexJ }
-  have hYY : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hMAux8 E g x x hx hx).2.2.2.2.1
+  have hYAlg : ∀ i, AlgOfSize2 (G g) E.y (E.y i) := (hMAux E g x x hx hx).2.2.2.2.1
   have absorb_shift : ∀ v, AlgOfSize2 g E.y v → AlgOfSize2 (G (G g)) (Subtype.val : J → E.K) v := by
     intro v hWitness
-    refine hSize5 E (G g) (Option J) (fun o => o.elim v Subtype.val) ⟨hc.1.trans (le_growth26 g), ?_, ?_⟩ ?_
+    refine hSize E (G g) (Option J) (fun o => o.elim v Subtype.val) ⟨hc.1.trans (le_growth26 g), ?_, ?_⟩ ?_
     · rw [Fintype.card_option]; omega
     · rintro (_ | ⟨j, hj⟩)
       · exact alg_of_size_mono6 (le_growth26 g) hWitness
-      · rcases hBSpec14 hj with hjB | ⟨i, rfl⟩
-        · obtain ⟨i, rfl⟩ := hBc hjB
+      · rcases hBSpec14 hj with hjMem | ⟨i, rfl⟩
+        · obtain ⟨i, rfl⟩ := hBc hjMem
           exact alg_of_size_mono6 (le_growth26 g) (hc.2.2 i)
-        · exact hYY i
+        · exact hYAlg i
     · rw [hIndexJ.option_iff_transcendental, Subtype.range_coe]
-      exact fun hT => hT (hJSpec13 v (is_algebraic_adjoin_of_alg_of_size7 E.indep hWitness))
+      exact fun hT => hT (hJSpec v (is_algebraic_adjoin_of_alg_of_size7 E.indep hWitness))
   set g1 := G (G g) with hg1
-  have hGLeG1 : G g ≤ g1 := le_growth26 _
+  have hGLe : G g ≤ g1 := le_growth26 _
   set t : Set J := {j : J | (j : E.K) ∉ B}
   set u : t → E.K := fun j => ((j : J) : E.K)
   have hu : AlgebraicIndependent (IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c)) u :=
-    independent_complement_over_adjoin c B J hJPrime3 hIndexJ hB3
-  have hDNonneg2 : ∀ i, c i ∈ IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c) := fun i =>
+    independent_complement_over_adjoin c B J hBSubset3 hIndexJ hBSpec
+  have hCMem : ∀ i, c i ∈ IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c) := fun i =>
     IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
   have hGenMem12 : ∀ a ∈ gen c, a ∈ IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c) := by
     intro a ha
     have hle : gen c ≤ (IntermediateField.adjoin (IntermediateField.adjoin ℚ B) (Set.range c)).restrictScalars ℚ :=
-      IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hDNonneg2 i)
+      IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hCMem i)
     exact hle ha
   set w : t ⊕ γ → E.K := Sum.elim u c
   set T := gen w
-  have hTEstimate : ∀ i, w i ∈ T := fun i => IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
-  have hGenLe2 : gen c ≤ T := IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hTEstimate (.inr i))
+  have hWMem : ∀ i, w i ∈ T := fun i => IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩
+  have hGenLe2 : gen c ≤ T := IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hWMem (.inr i))
   have hyT : ∀ j : J, (j : E.K) ∈ T := by
     intro j
-    by_cases hjB : (j : E.K) ∈ B
-    · obtain ⟨i, hi⟩ := hBc hjB
-      rw [← hi]; exact hTEstimate (.inr i)
-    · exact hTEstimate (.inl ⟨j, hjB⟩)
+    by_cases hjMem : (j : E.K) ∈ B
+    · obtain ⟨i, hi⟩ := hBc hjMem
+      rw [← hi]; exact hWMem (.inr i)
+    · exact hWMem (.inl ⟨j, hjMem⟩)
   obtain ⟨κ, f, hf, hSpanEq24, hli⟩ := exists_linearIndependent' T z
   have : Fintype κ := Fintype.ofInjective f hf
-  have hIndexCardLe : Fintype.card κ ≤ g := (Fintype.card_le_of_injective f hf).trans hz.2.1
+  have hCardKappa : Fintype.card κ ≤ g := (Fintype.card_le_of_injective f hf).trans hz.2.1
   set e := z ∘ f
   set v : Option ι → E.K := fun o => o.elim x z
   obtain ⟨a0, ha0⟩ := (Submodule.mem_span_range_iff_exists_fun (gen c)).mp hSpan
-  have hANeZero : ∑ j, (a0 j : E.K) * z j = x := by rw [← ha0]; rfl
-  have hvMem5 : ∀ m, v m ∈ Submodule.span T (Set.range e) := by
+  have hSumEq : ∑ j, (a0 j : E.K) * z j = x := by rw [← ha0]; rfl
+  have hVSpan : ∀ m, v m ∈ Submodule.span T (Set.range e) := by
     rw [hSpanEq24]
     rintro (_ | j)
     · show x ∈ _
-      rw [← hANeZero]
+      rw [← hSumEq]
       exact Submodule.sum_mem _ fun j _ =>
         Submodule.smul_mem _ (⟨(a0 j : E.K), hGenLe2 (a0 j).2⟩ : T) (Submodule.subset_span ⟨j, rfl⟩)
     · exact Submodule.subset_span ⟨j, rfl⟩
   have hGraded11 : E'.StructuralData g1 e := ⟨by simp only [E']; omega, by omega, fun k => absorb_shift _ (hz.2.2 (f k))⟩
-  have hvAlgOfSize : ∀ m, AlgOfSize2 g1 (Subtype.val : J → E.K) (v m) := by
+  have hVAlg : ∀ m, AlgOfSize2 g1 (Subtype.val : J → E.K) (v m) := by
     rintro (_ | j)
     · exact absorb_shift x hx
     · exact absorb_shift _ (hz.2.2 j)
-  have hSBound6 : ∀ m, ∃ Z : κ → E.K, (∀ k, Z k ∈ T ∧ AlgOfSize2 (G g1) (Subtype.val : J → E.K) (Z k)) ∧
-      v m = ∑ k, Z k * e k := fun m => hSA E' g1 T κ e (v m) hyT hGraded11 (hvAlgOfSize m) (hvMem5 m)
-  choose Z hDataZ hSumZ2 using hSBound6
-  have hCardLe47 : Fintype.card t ≤ Fintype.card J := Fintype.card_subtype_le _
-  have hGradedG : E'.StructuralData (G g1) w := by
+  have hDecomp : ∀ m, ∃ Z : κ → E.K, (∀ k, Z k ∈ T ∧ AlgOfSize2 (G g1) (Subtype.val : J → E.K) (Z k)) ∧
+      v m = ∑ k, Z k * e k := fun m => hSA E' g1 T κ e (v m) hyT hGraded11 (hVAlg m) (hVSpan m)
+  choose Z hDataZ hSumZ2 using hDecomp
+  have hCardT : Fintype.card t ≤ Fintype.card J := Fintype.card_subtype_le _
+  have hGradedW : E'.StructuralData (G g1) w := by
     have := le_growth26 g1
     refine ⟨by simp only [E']; omega, ?_, ?_⟩
     · rw [Fintype.card_sum]; have := hc.2.1; have := le_growth26 g1; omega
     · rintro (j | i)
-      · exact (hMAux8 E' g1 x x (absorb_shift x hx) (absorb_shift x hx)).2.2.2.2.1 (j : J)
+      · exact (hMAux E' g1 x x (absorb_shift x hx) (absorb_shift x hx)).2.2.2.2.1 (j : J)
       · exact alg_of_size_mono6 (le_growth26 _) (absorb_shift _ (hc.2.2 i))
   have hQ' : ∀ m k, QuotOfSize2 (G (G g1)) w (Z m k) := fun m k =>
-    hQuot E' (G g1) (t ⊕ γ) w (Z m k) hGradedG (hDataZ m k).2 (hDataZ m k).1
+    hQuot E' (G g1) (t ⊕ γ) w (Z m k) hGradedW (hDataZ m k).2 (hDataZ m k).1
   choose A D hA hD hD0 hAD using hQ'
   set h := G (G g1) with hh
   set Q : MvPolynomial (t ⊕ γ) ℤ := ∏ p : Option ι × κ, D p.1 p.2
   set P : Option ι → κ → MvPolynomial (t ⊕ γ) ℤ := fun m k =>
     A m k * ∏ p ∈ Finset.univ.erase (m, k), D p.1 p.2
-  have hQNonneg : aeval w Q ≠ 0 := by
+  have hEvalNe : aeval w Q ≠ 0 := by
     rw [map_prod]; exact Finset.prod_ne_zero_iff.mpr fun p _ => hD0 p.1 p.2
   have hWitness : ∀ m, aeval w Q * v m = ∑ k, aeval w (P m k) * e k := by
     intro m
@@ -376,43 +376,43 @@ theorem grid_extension_of_vanishing : SpanOfLiftAndSizeBounds := by
     change h + (N - 1) * h ≤ (N + 1) * h
     rw [Nat.succ_mul]
     omega
-  have hgh : g ≤ h := le_trans (le_growth26 g) (hGLeG1.trans ((le_growth26 g1).trans (le_growth26 _)))
-  have hGH2 : g ≤ H := hgh.trans (Nat.le_mul_of_pos_left h (Nat.succ_pos N))
+  have hgh : g ≤ h := le_trans (le_growth26 g) (hGLe.trans ((le_growth26 g1).trans (le_growth26 _)))
+  have hGLeH : g ≤ H := hgh.trans (Nat.le_mul_of_pos_left h (Nat.succ_pos N))
   set S := sumAlgEquiv ℤ t γ
-  have hEntryBound : ∀ q : MvPolynomial γ ℤ, Bounded2 H q → aeval c q ∈ gen c ∧ AlgOfSize2 (G H) E.y (aeval c q) :=
+  have hAlgBound : ∀ q : MvPolynomial γ ℤ, Bounded2 H q → aeval c q ∈ gen c ∧ AlgOfSize2 (G H) E.y (aeval c q) :=
     fun q hq => ⟨aeval_mem_intermediate_field4 (gen c) c (fun i => IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩) q,
-      (hResult2 E H γ).1 c (aeval c q) (fun l => alg_of_size_mono6 hGH2 (hc.2.2 l))
+      (hResult E H γ).1 c (aeval c q) (fun l => alg_of_size_mono6 hGLeH (hc.2.2 l))
         ⟨q, 1, hq, bounded_one H, by simp, by simp⟩⟩
   have hRepIff : ∀ b : ι → E.K, (∀ j, b j ∈ gen c) → ((∑ j, b j * z j = x) ↔
       ∀ p : κ × (t →₀ ℕ), ∑ j, aeval c ((S (P (some j) p.1)).coeff p.2) * b j =
         aeval c ((S (P none p.1)).coeff p.2)) := by
     intro b hb
-    have e1 := linear_relation_iff_coordinate_eqs T w hTEstimate e hli Q P v hQNonneg hWitness b (fun j => hGenLe2 (hb j))
+    have e1 := linear_relation_iff_coordinate_eqs T w hWMem e hli Q P v hEvalNe hWitness b (fun j => hGenLe2 (hb j))
     refine e1.trans ⟨fun h' p => ?_, fun h' k => ?_⟩
-    · have := (linear_relation_iff_coeff_eqs _ u c hu hDNonneg2 b (fun j => hGenMem12 _ (hb j)) (fun m => P m p.1)).mp
+    · have := (linear_relation_iff_coeff_eqs _ u c hu hCMem b (fun j => hGenMem12 _ (hb j)) (fun m => P m p.1)).mp
         (h' p.1) p.2
       simpa only [mul_comm] using this
-    · refine (linear_relation_iff_coeff_eqs _ u c hu hDNonneg2 b (fun j => hGenMem12 _ (hb j)) (fun m => P m k)).mpr
+    · refine (linear_relation_iff_coeff_eqs _ u c hu hCMem b (fun j => hGenMem12 _ (hb j)) (fun m => P m k)).mpr
         fun β => ?_
       simpa only [mul_comm] using h' (k, β)
-  obtain ⟨b, hb, hBasisSpec8⟩ := hCAux2 E (G H) (gen c) (κ × (t →₀ ℕ)) ι
+  obtain ⟨b, hb, hBasisSpec8⟩ := hCAux E (G H) (gen c) (κ × (t →₀ ℕ)) ι
     (fun p j => aeval c ((S (P (some j) p.1)).coeff p.2)) (fun p => aeval c ((S (P none p.1)).coeff p.2))
-    (hz.2.1.trans (hGH2.trans (le_growth26 H)))
-    (fun p => ⟨hEntryBound _ (bounded_coeff_sum_alg_equiv4 _ (hPb none p.1) p.2),
-      fun j => hEntryBound _ (bounded_coeff_sum_alg_equiv4 _ (hPb (some j) p.1) p.2)⟩)
-    ⟨fun j => a0 j, (hRepIff (fun j => a0 j) fun j => (a0 j).2).mp hANeZero⟩
+    (hz.2.1.trans (hGLeH.trans (le_growth26 H)))
+    (fun p => ⟨hAlgBound _ (bounded_coeff_sum_alg_equiv4 _ (hPb none p.1) p.2),
+      fun j => hAlgBound _ (bounded_coeff_sum_alg_equiv4 _ (hPb (some j) p.1) p.2)⟩)
+    ⟨fun j => a0 j, (hRepIff (fun j => a0 j) fun j => (a0 j).2).mp hSumEq⟩
   have hN : N ≤ (g + 1) * g := by
     simp only [N, Fintype.card_prod, Fintype.card_option]
-    exact Nat.mul_le_mul (by have := hz.2.1; omega) hIndexCardLe
-  have hHStep : H ≤ G h := le_trans (Nat.mul_le_mul_right h (by omega)) (succ_mul_add_one_mul_le_growth hG hgh)
-  have hIterate : ∀ n, G^[n] g ≤ G^[n + 1] g := fun n => by
+    exact Nat.mul_le_mul (by have := hz.2.1; omega) hCardKappa
+  have hHLe : H ≤ G h := le_trans (Nat.mul_le_mul_right h (by omega)) (succ_mul_add_one_mul_le_growth hG hgh)
+  have hIterMono : ∀ n, G^[n] g ≤ G^[n + 1] g := fun n => by
     rw [Function.iterate_succ_apply']; exact le_growth26 _
-  have hIneq : G (G H) ≤ G' g :=
-    calc G (G H) ≤ G (G (G h)) := hG.1 (hG.1 hHStep)
+  have hGGLe : G (G H) ≤ G' g :=
+    calc G (G H) ≤ G (G (G h)) := hG.1 (hG.1 hHLe)
       _ = G^[7] g := rfl
-      _ ≤ G^[99] g := monotone_nat_of_le_succ hIterate (by norm_num)
+      _ ≤ G^[99] g := monotone_nat_of_le_succ hIterMono (by norm_num)
       _ ≤ G' g := hL.2 g
-  exact ⟨b, fun j => ⟨(hb j).1, alg_of_size_mono6 hIneq (hb j).2⟩,
+  exact ⟨b, fun j => ⟨(hb j).1, alg_of_size_mono6 hGGLe (hb j).2⟩,
     ((hRepIff b fun j => (hb j).1).mpr hBasisSpec8).symm⟩
 
 end Main

@@ -55,14 +55,14 @@ theorem exists_finite_place_of_ne_top (O : ValuationSubring E) (hO : O ≠ ⊤) 
     rw [eq_top_iff]
     intro x _
     obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 E) x
-    have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-    have hOneLe12 : f b ∉ IsLocalRing.maximalIdeal O := by
+    have hbNe : b ≠ 0 := nonZeroDivisors.ne_zero hb
+    have hfbNotMem : f b ∉ IsLocalRing.maximalIdeal O := by
       intro hm
-      have hbData : b ∈ P' := hm
-      rw [hbot] at hbData
-      exact hNonneg6 ((Submodule.mem_bot _).mp hbData)
+      have hbMem : b ∈ P' := hm
+      rw [hbot] at hbMem
+      exact hbNe ((Submodule.mem_bot _).mp hbMem)
     rw [div_eq_mul_inv]
-    exact O.mul_mem _ _ (integers_mem_valuationSubring O a) (inv_mem_of_not_mem_maximal_ideal2 O (f b) hOneLe12)
+    exact O.mul_mem _ _ (integers_mem_valuationSubring O a) (inv_mem_of_not_mem_maximal_ideal2 O (f b) hfbNotMem)
   let P : IsDedekindDomain.HeightOneSpectrum (𝓞 E) := ⟨P', inferInstance, hP'⟩
   refine ⟨FinitePlace.mk P, ?_⟩
   have hball : forall_mem_countable (FinitePlace.mk P) = (P.valuation E).valuationSubring := by
@@ -74,9 +74,9 @@ theorem exists_finite_place_of_ne_top (O : ValuationSubring E) (hO : O ≠ ⊤) 
   obtain ⟨n, d, hnd⟩ :=
     IsDedekindDomain.HeightOneSpectrum.exists_primeCompl_mul_eq_of_integer P y hy
   have hd : f d ∉ IsLocalRing.maximalIdeal O := d.2
-  have hdNonneg : (d : 𝓞 E) ≠ 0 := fun h => d.2 (h ▸ P.asIdeal.zero_mem)
+  have hdNe : (d : 𝓞 E) ≠ 0 := fun h => d.2 (h ▸ P.asIdeal.zero_mem)
   have hNonzero : algebraMap (𝓞 E) E d ≠ 0 :=
-    (map_ne_zero_iff _ (IsFractionRing.injective (𝓞 E) E)).mpr hdNonneg
+    (map_ne_zero_iff _ (IsFractionRing.injective (𝓞 E) E)).mpr hdNe
   have hy' : y = algebraMap (𝓞 E) E n * (algebraMap (𝓞 E) E d)⁻¹ := by
     rw [← hnd, mul_inv_cancel_right₀ hNonzero]
   rw [hy']

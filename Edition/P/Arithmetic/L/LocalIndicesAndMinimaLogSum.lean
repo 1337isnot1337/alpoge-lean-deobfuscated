@@ -196,14 +196,14 @@ theorem local_unimodular_block_reduction : EliminationStatement := by
   set C := σ.toPEquiv.toMatrix * B * τ.toPEquiv.toMatrix with hSum14
   have hC : ∀ i k, C i k = B (σ i) (τ k) := fun i k => by
     simp [hSum14, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, τ]
-  have hCNonneg : C 0 0 = B i₀ k₀ := by simp [hC, σ, τ]
-  have hCSpec9 : ∀ i k, w (C i k) ≤ w (C 0 0) := fun i k => by
-    rw [hC, hCNonneg]; exact hmax (σ i, τ k)
-  have hCProp2 : ∀ i k, w (C i k) ≤ 1 := fun i k => by rw [hC]; exact hB _ _
-  have hp : C 0 0 ≠ 0 := hCNonneg ▸ hz
+  have hCorner : C 0 0 = B i₀ k₀ := by simp [hC, σ, τ]
+  have hMaxCorner : ∀ i k, w (C i k) ≤ w (C 0 0) := fun i k => by
+    rw [hC, hCorner]; exact hmax (σ i, τ k)
+  have hLeOne : ∀ i k, w (C i k) ≤ 1 := fun i k => by rw [hC]; exact hB _ _
+  have hp : C 0 0 ≠ 0 := hCorner ▸ hz
   have hquot : ∀ i k, w (-(C i k / C 0 0)) ≤ 1 := fun i k => by
     rw [map_neg_eq_map, map_div₀]
-    exact div_le_one_of_le₀ (hCSpec9 i k) (apply_nonneg w _)
+    exact div_le_one_of_le₀ (hMaxCorner i k) (apply_nonneg w _)
   refine ⟨firstColumnShear (fun i => -(C i 0 / C 0 0)) * σ.toPEquiv.toMatrix,
     τ.toPEquiv.toMatrix * elementaryMatrix (fun k => -(C 0 k / C 0 0)), C 0 0,
     Matrix.of fun i k => C i.succ k.succ - C i.succ 0 * C 0 k.succ / C 0 0,
@@ -213,9 +213,9 @@ theorem local_unimodular_block_reduction : EliminationStatement := by
   · rw [← shear_mul_eq_scalar_block_diagonal C hp, hSum14]
     simp only [Matrix.mul_assoc]
   · rw [of_apply, sub_eq_add_neg]
-    refine (FinitePlace.add_le w _ _).trans (max_le (hCProp2 _ _) ?_)
+    refine (FinitePlace.add_le w _ _).trans (max_le (hLeOne _ _) ?_)
     rw [map_neg_eq_map]
-    exact mul_div_le_one_of_le_pivot w (hCProp2 _ _) (hCSpec9 _ _)
+    exact mul_div_le_one_of_le_pivot w (hLeOne _ _) (hMaxCorner _ _)
 
 end ArithmeticCore.FixedDegree2
 
@@ -249,12 +249,12 @@ end SinglePlaceReductionFromMaximalMinor
 
 open SinglePlaceReductionFromMaximalMinor in
 theorem single_place_of_maximal_minor : SinglePlaceReductionFromMaximalMinor := by
-  intro hInj hRank F ι _ _ _ _ n M Φ w hM hDetAux4 hint
+  intro hInj hRank F ι _ _ _ _ n M Φ w hM hDetProdLe hint
   have hN : Function.Injective (Φ w * M).mulVec := by
     intro a b hab
     rw [← mulVec_mulVec, ← mulVec_mulVec] at hab
     exact hM ((mulVec_injective_iff_isUnit.mpr
-      ((isUnit_iff_isUnit_det _).mpr (Ne.isUnit hDetAux4))) hab)
+      ((isUnit_iff_isUnit_det _).mpr (Ne.isUnit hDetProdLe))) hab)
   obtain ⟨τ, hτ, hmax, hrows⟩ := hRank F ι w.1 n (Φ w * M) (hInj F ι n _ hN)
   refine ⟨τ, hτ, hmax, ?_⟩
   ext a
@@ -279,14 +279,14 @@ namespace ArithmeticCore.FixedDegree2
 open NumberField Matrix
 
 theorem single_place_index_of_minor_bound : SinglePlaceBoundFromSquareMatrix := by
-  intro hRecInput hTate F ι _ _ _ _ n M Φ G w o hG hinj hDetAux4 hint hbound
-  obtain ⟨τ, hτ, -, hLevelSet⟩ := hRecInput F ι n M Φ w hinj hDetAux4 hint
-  have hIndex6 := hTate F n ((Φ w * M).submatrix τ id) w G (hG.trans hLevelSet) hτ
+  intro hRecInput hTate F ι _ _ _ _ n M Φ G w o hG hinj hDetProdLe hint hbound
+  obtain ⟨τ, hτ, -, hTauDet⟩ := hRecInput F ι n M Φ w hinj hDetProdLe hint
+  have hTateApp := hTate F n ((Φ w * M).submatrix τ id) w G (hG.trans hTauDet) hτ
     (fun i k => hint (τ i) k)
   have hpos : 0 < w ((Φ w * M).submatrix τ id).det := FinitePlace.pos_iff.mpr hτ
   calc Real.exp (-o) = (Real.exp o)⁻¹ := Real.exp_neg o
     _ ≤ (w ((Φ w * M).submatrix τ id).det)⁻¹ := inv_anti₀ hpos (hbound τ)
-    _ ≤ _ := hIndex6
+    _ ≤ _ := hTateApp
 
 end ArithmeticCore.FixedDegree2
 
@@ -404,7 +404,7 @@ theorem mulVec_entry_le_one (w : FinitePlace F) (B : Matrix (Fin n) (Fin n) F)
     _ = 1 := one_mul 1
 
 theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation := by
-  intro hA hPremise F _ _ n B w G hG hDetAux4 hB
+  intro hA hPremise F _ _ n B w G hG hDetProdLe hB
   have hMemGIff : ∀ a, a ∈ G ↔ (∀ r, w ((B *ᵥ a) r) ≤ 1) ∧ ∀ v ≠ w, ∀ k, v (a k) ≤ 1 := by
     intro a; rw [← SetLike.mem_coe, hG]; rfl
   have hI : G ⊓ localIntegralVectors n w = integralVectorSubgroup F n := by
@@ -437,7 +437,7 @@ theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation :=
       have : x = a + (x - a) := by abel
       rw [this]
       exact AddSubgroup.add_mem_sup haG hxa
-  have hcard := hPremise F n w B hDetAux4 hB
+  have hcard := hPremise F n w B hDetProdLe hB
   rw [← hcard, localPreimageIndex]
   apply le_of_eq
   change ((localIntegralVectors n w).relIndex (localIntegralPreimage w B) : ℝ) = ((integralVectorSubgroup F n).relIndex G : ℝ)

@@ -34,18 +34,18 @@ end ForwardStepReduction2
 
 open ForwardStepReduction2 in
 theorem main_result_of_auxiliary_bounds : ForwardStepReduction2 := by
-  intro hWeightStep hCut hWeightBound10 s τ _ _ a X L ℓ m J p ω U hsa hMulAux9 hEll4 hm hX hComponents hns
+  intro hWeightStep hCut hWeightBound10 s τ _ _ a X L ℓ m J p ω U hsa hMulAux hEll4 hm hX hComponents hns
   simp only [AvoidsBoundedRelations, not_forall, not_not, exists_prop] at hns
-  obtain ⟨H, hHNonneg, hHBound2, hHSpec6⟩ := hns
+  obtain ⟨H, hHNonneg, hHBound, hHSpec6⟩ := hns
   by_cases hsub : subst p H = 0
-  · obtain ⟨H', hHPrimeNonneg, hIndexWeightEq, hcoeff, hSubstSpec⟩ := hWeightStep (Fin s) U p H hHNonneg hsub
-    refine Or.inl fun hno => hno H' hHPrimeNonneg ⟨hIndexWeightEq.trans hHBound2.1, fun b => ?_⟩ hSubstSpec
+  · obtain ⟨H', hHPNonneg, hIndexWeightEq, hcoeff, hSubstSpec⟩ := hWeightStep (Fin s) U p H hHNonneg hsub
+    refine Or.inl fun hno => hno H' hHPNonneg ⟨hIndexWeightEq.trans hHBound.1, fun b => ?_⟩ hSubstSpec
     obtain ⟨e, he⟩ := hcoeff b
     rw [he]
-    exact hHBound2.2 e
+    exact hHBound.2 e
   · obtain ⟨ρ, hρ, het⟩ := hComponents
-    obtain ⟨j, hj, H'', hIndexWeightEq, hnorm, hRegular6⟩ := hCut (Fin s) τ p U ρ ω H het hsub hHSpec6
-    refine Or.inr ⟨j, hj, Function.update ρ j H'', fun i => ?_, hRegular6⟩
+    obtain ⟨j, hj, H'', hIndexWeightEq, hnorm, hBound⟩ := hCut (Fin s) τ p U ρ ω H het hsub hHSpec6
+    refine Or.inr ⟨j, hj, Function.update ρ j H'', fun i => ?_, hBound⟩
     have hXY : X ≤ max X ⌈Real.exp (J / m)⌉₊ := le_max_left _ _
     have hY : 1 ≤ max X ⌈Real.exp (J / m)⌉₊ := by omega
     by_cases hij : i = j
@@ -55,9 +55,9 @@ theorem main_result_of_auxiliary_bounds : ForwardStepReduction2 := by
         rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
         have := Finset.card_le_univ U
         omega
-      have hbound := hWeightBound10 (Fin s ⊕ U) a ℓ m X J H hcard hMulAux9 hm hX hHBound2
-      refine ⟨hIndexWeightEq.trans (hHBound2.1.trans (size_mono5 (by omega))), hnorm.trans (le_trans ?_ hbound)⟩
-      exact Nat.mul_le_mul_right _ (self_pow_le_self_pow hHBound2.1 (size_pos2 ℓ))
+      have hbound := hWeightBound10 (Fin s ⊕ U) a ℓ m X J H hcard hMulAux hm hX hHBound
+      refine ⟨hIndexWeightEq.trans (hHBound.1.trans (size_mono5 (by omega))), hnorm.trans (le_trans ?_ hbound)⟩
+      exact Nat.mul_le_mul_right _ (self_pow_le_self_pow hHBound.1 (size_pos2 ℓ))
     · rw [Function.update_of_ne hij]
       exact small_mono_size (hρ i) hXY hY hEll4
 

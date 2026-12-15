@@ -34,10 +34,10 @@ theorem BoundedKernelInclusion.transfer_independence_from_ratio (h : BoundedKern
     {L : α → BivariateCoeffIndex d → R} (hL : ∀ a q, ν.size (L a q) ≤ G^[i] b)
     (H : RectangleRepresentation.IsNumeratorRemainderDual (fun l => ρ (x l)) e fun a q => ρ (L a q)) :
     RectangleRepresentation.IsNumeratorRemainderDual (fun l => π (x l)) e fun a q => π (L a q) := by
-  have hWitness : ∀ a, ν.importedPlaneHeightTheorem.size (RectangleRepresentation.baseNumerator x (e a) %ₘ RectangleRepresentation.baseEquation x) ≤ G^[i + 18] b := fun a =>
+  have hSizeBound : ∀ a, ν.importedPlaneHeightTheorem.size (RectangleRepresentation.baseNumerator x (e a) %ₘ RectangleRepresentation.baseEquation x) ≤ G^[i + 18] b := fun a =>
     ν.doubleCoverPoly.mod_by_monic_size_le hG (hσ.size_coordinateNumerator_le hG hx _ _) (hσ.size_equation_le hG hx _)
   have H' := (h.dropUnit hG (i := i + 18 + 6) (by omega)).coefficient_pairing hG (hG.up hd (by omega))
-    (fun a q => hG.up (hL a q) (by omega)) hWitness (by simpa only [RectangleRepresentation.IsNumeratorRemainderDual, numerator_modByMonic_map] using H)
+    (fun a q => hG.up (hL a q) (by omega)) hSizeBound (by simpa only [RectangleRepresentation.IsNumeratorRemainderDual, numerator_modByMonic_map] using H)
   simpa only [RectangleRepresentation.IsNumeratorRemainderDual, numerator_modByMonic_map] using H'
 
 theorem BoundedKernelInclusion.transfer_pair_relation (h : BoundedKernelInclusion ν (G^[i + 40] b) π ρ) (hσ : σ.PolynomialSizeBound (G^[i] b)) {β : BranchSetup σ}
@@ -56,7 +56,7 @@ theorem BoundedKernelInclusion.transfer_pair_relation (h : BoundedKernelInclusio
     exact hG.up hβ.values (by omega)
   have hde : β.d ≤ G^[i + 3] b := hG.up hβ.degree (by omega)
   have hpd : σ.chartDegree2 * β.d ≤ G^[i + 4] b := hG.val_prod_le_add (hσ.plane_degree_le_iterate hG) hde
-  refine ⟨⟨?_, fun k e => ?_, fun k => ?_⟩, fun k l hCeil => ?_⟩
+  refine ⟨⟨?_, fun k e => ?_, fun k => ?_⟩, fun k l hKL => ?_⟩
   · have hE : ν.importedPlaneHeightTheorem.size ((∏ k, C (BranchSetup.branchPolynomial y - C (BranchSetup.branchValue y k))) *
         RectangleRepresentation.baseNumerator x (σ.s σ.baseChart 0) ^ β.m - RectangleRepresentation.baseNumerator x β.eta *
         (C (derivative (BranchSetup.branchPolynomial y)) * derivative (RectangleRepresentation.baseEquation x) ^ σ.chartDegree2)) ≤
@@ -112,7 +112,7 @@ theorem BoundedKernelInclusion.transfer_pair_relation (h : BoundedKernelInclusio
   · have hz : ν.size ((y (.value k) - y (.value l)) * y (.inverse k l)) ≤ G^[i + 2] b :=
       ν.val_prod_le_add hG (ν.scheme_sub_le_sum_pair hG (hy _) (hy _)) (hG.up (hy _) (by omega))
     have hk := (h.dropUnit hG (i := i + 2 + 1) (by omega)).eq hG hz (ν.one_le_bound3 hG)
-      (by rw [map_mul, map_sub, map_one]; exact h4 k l hCeil)
+      (by rw [map_mul, map_sub, map_one]; exact h4 k l hKL)
     rw [map_mul, map_sub, map_one] at hk
     exact hk
 

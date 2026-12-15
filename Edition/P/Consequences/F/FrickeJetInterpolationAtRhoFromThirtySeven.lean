@@ -25,7 +25,7 @@ private lemma sum_matrix_two_eq_fourfold_sum {α M : Type*} [Fintype α] [AddCom
     (F : Matrix (Fin 2) (Fin 2) α → M) :
     ∑ Z, F Z = ∑ a, ∑ b, ∑ c, ∑ d, F !![a, b; c, d] := by
   change ∑ r : Fin 2 → Fin 2 → α, F (Matrix.of r) = ∑ a, ∑ b, ∑ c, ∑ d, F !![a, b; c, d]
-  rw [sum_fin_two_eq_double_sum, sum_fin_two_eq_double_sum (fun hrZeroCond => ∑ r1, F (Matrix.of ![hrZeroCond, r1]))]
+  rw [sum_fin_two_eq_double_sum, sum_fin_two_eq_double_sum (fun row0 => ∑ r1, F (Matrix.of ![row0, r1]))]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
   rw [sum_fin_two_eq_double_sum]
 
@@ -213,8 +213,8 @@ private lemma exists_polynomial_fibre_indicator {σ ι : Type*} [Finite ι] [Dec
 private lemma fricke_monomial_sum_eq_gl_sum (g : MvPolynomial (Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) ℂ)
     (Y₀ Y : Matrix (Fin 2) (Fin 2) (ZMod p)) (τ : ℍ)
     (P : GL (Fin 2) (ZMod p) → Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0} → ℂ)
-    (hP : P = fun (h : GL (Fin 2) (ZMod p)) (lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
-      frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ lift2.2.1) τ) :
+    (hP : P = fun (h : GL (Fin 2) (ZMod p)) (indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) =>
+      frickeFunction indexPair9.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ indexPair9.2.1) τ) :
     ∑ m ∈ g.support, g.coeff m * twistedFrickeOrbitSum (MvPolynomial.monomial m 1) Y₀ 0 Y τ =
       ∑ h : GL (Fin 2) (ZMod p), if Y = Y₀ * (h : Matrix (Fin 2) (Fin 2) (ZMod p)) then
         MvPolynomial.eval (P h) g else 0 := by
@@ -235,13 +235,13 @@ private lemma iterated_deriv_sub_pow_mul_at_center {B : ℂ → ℂ} {c : ℂ} (
       if l = k then k.factorial * B c else 0 := by
   have h := iteratedDeriv_mul (n := l) (x := c) (f := fun z => (z - c) ^ k) (g := B)
     (by fun_prop) hB.contDiffAt
-  have hPowBound8 : ∀ i, iteratedDeriv i (fun z => (z - c) ^ k) c =
+  have hIterDeriv : ∀ i, iteratedDeriv i (fun z => (z - c) ^ k) c =
       if i = k then (k.factorial : ℂ) else 0 := fun i => by
     rw [iteratedDeriv_comp_sub_const (f := fun z : ℂ => z ^ k)]
     simp only [sub_self, iteratedDeriv_fun_pow_zero]
     split_ifs <;> simp
   refine h.trans ?_
-  simp only [hPowBound8]
+  simp only [hIterDeriv]
   split_ifs with hlk
   · subst hlk
     rw [Finset.sum_eq_single l] <;> simp +contextual
@@ -250,8 +250,8 @@ private lemma iterated_deriv_sub_pow_mul_at_center {B : ℂ → ℂ} {c : ℂ} (
     simp [this]
 
 private noncomputable def frickeCoordinates (h : GL (Fin 2) (ZMod p)) (z : ℂ)
-    (lift2 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) : ℂ :=
-  frickeFunction lift2.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ lift2.2.1) (ofComplex z)
+    (indexPair9 : Fin 3 × {v : Fin 2 → ZMod p // v ≠ 0}) : ℂ :=
+  frickeFunction indexPair9.1 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ indexPair9.2.1) (ofComplex z)
 
 private noncomputable def frickeSlopeAtRho (h : GL (Fin 2) (ZMod p)) (u : Fin 2 → ZMod p) : ℂ → ℂ :=
   dslope (fun z => frickeFunction 0 p ((h : Matrix (Fin 2) (Fin 2) (ZMod p)).adjugate *ᵥ u) (ofComplex z))
@@ -309,7 +309,7 @@ private lemma weighted_fricke_slope_sum_at_rho (hW : frickeInvariance) (hE : fri
     (hg : ∀ h : GL (Fin 2) (ZMod p), MvPolynomial.eval (frickeCoordinates h ρ) g =
       if frickeCoordinates h ρ = frickeCoordinates 1 ρ then 1 else 0) {k : ℕ}
     {w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hw : ∀ Y, w (-Y) = w Y)
-    (hMeasure : ∀ Y, w (Y * rhoStabilizerGenerator p) = (ρ : ℂ) ^ (2 * k) * w Y) {u : Fin 2 → ZMod p} (hu : u ≠ 0)
+    (hStabilizer6 : ∀ Y, w (Y * rhoStabilizerGenerator p) = (ρ : ℂ) ^ (2 * k) * w Y) {u : Fin 2 → ZMod p} (hu : u ≠ 0)
     (Y : Matrix (Fin 2) (Fin 2) (ZMod p)) :
     weightedFrickeSlopeSum g w u k Y ρ = ((Finset.univ.filter fun h : GL (Fin 2) (ZMod p) =>
       frickeCoordinates h ρ = frickeCoordinates 1 ρ).card : ℂ) * frickeDerivAtRho u ^ k * w Y := by
@@ -322,7 +322,7 @@ private lemma weighted_fricke_slope_sum_at_rho (hW : frickeInvariance) (hE : fri
   split_ifs with hh
   · obtain ⟨i, hi⟩ := fricke_two_rho_stabilizer hS hp h fun v hWitness => by
       simpa [frickeCoordinates] using congrFun hh (2, ⟨v, hWitness⟩)
-    have key := weighted_fricke_deriv_rho_transform hW hE hw hMeasure i (Y * h⁻¹.val) hu
+    have key := weighted_fricke_deriv_rho_transform hW hE hw hStabilizer6 i (Y * h⁻¹.val) hu
     rw [← hi, Units.inv_mul_cancel_right] at key
     rw [frickeSlopeAtRho, dslope_same]
     simp only [one_mul, Nat.cast_one]
@@ -347,12 +347,12 @@ theorem exists_iterated_deriv_at_cube_root (hW : frickeInvariance) (hE : frickeI
   have hu : (![1, 0] : Fin 2 → ZMod p) ≠ 0 := fun h => by simpa using congrFun h 0
   set N : ℂ := ((Finset.univ.filter fun h : GL (Fin 2) (ZMod p) =>
     frickeCoordinates h ρ = frickeCoordinates 1 ρ).card : ℂ) with hN
-  have hNBound : N ≠ 0 := Nat.cast_ne_zero.2 (Finset.card_ne_zero.2 ⟨1, by simp⟩)
+  have hNNe : N ≠ 0 := Nat.cast_ne_zero.2 (Finset.card_ne_zero.2 ⟨1, by simp⟩)
   have hs := frickeDerivAtRho_ne_zero hE hS hIndexJ hR hO (by omega) hu
-  have hkReal : (k.factorial : ℂ) ≠ 0 := by interval_cases k <;> simp
+  have hFactNe : (k.factorial : ℂ) ≠ 0 := by interval_cases k <;> simp
   set c : ℂ := (k.factorial * (N * frickeDerivAtRho (![1, 0] : Fin 2 → ZMod p) ^ k))⁻¹ with hc
   set w : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ := fun Y => c * secondColumnFourierTransform v Y with hw
-  have hVal2 : ∀ Y, weightedFrickeSlopeSum g w ![1, 0] k Y ρ = (k.factorial : ℂ)⁻¹ * secondColumnFourierTransform v Y := by
+  have hYEq : ∀ Y, weightedFrickeSlopeSum g w ![1, 0] k Y ρ = (k.factorial : ℂ)⁻¹ * secondColumnFourierTransform v Y := by
     intro Y
     rw [weighted_fricke_slope_sum_at_rho hW hE hS (by omega) (by convert hg) (fun Y => by
       simp only [hw, partial_fourier_even hWitness]) (fun Y => by
@@ -366,7 +366,7 @@ theorem exists_iterated_deriv_at_cube_root (hW : frickeInvariance) (hE : frickeI
   let e := Fintype.equivFin ι
   refine ⟨Fintype.card ι, F' ∘ e.symm, a' ∘ e.symm, fun i =>
     transformed_fricke_sum_rational_data hW hE hG _ _ _, fun X => ?_⟩
-  have hFun : (fun z => ∑ i, (a' ∘ e.symm) i * (F' ∘ e.symm) i X (ofComplex z)) = fun z =>
+  have hSumEq : (fun z => ∑ i, (a' ∘ e.symm) i * (F' ∘ e.symm) i X (ofComplex z)) = fun z =>
       (z - ρ) ^ k * secondColumnFourierTransform (fun Y => weightedFrickeSlopeSum g w ![1, 0] k Y z) X := by
     funext z
     rw [show ∑ i, (a' ∘ e.symm) i * (F' ∘ e.symm) i X (ofComplex z) =
@@ -383,10 +383,10 @@ theorem exists_iterated_deriv_at_cube_root (hW : frickeInvariance) (hE : frickeI
   have han : AnalyticAt ℂ (fun z => secondColumnFourierTransform (fun Y => weightedFrickeSlopeSum g w ![1, 0] k Y z) X)
       (ρ : ℂ) := analyticAt_const.mul (Finset.analyticAt_fun_sum _ fun u _ =>
     (weighted_fricke_slope_sum_analytic hE g w hu k _).mul analyticAt_const)
-  rw [hFun]
+  rw [hSumEq]
   refine ⟨fun l hl => ?_, ?_⟩
   · simp [iterated_deriv_sub_pow_mul_at_center han k hl.le, hl.ne]
-  · simp only [iterated_deriv_sub_pow_mul_at_center han k le_rfl, ite_true, hVal2]
-    rw [partial_fourier_const_mul, partial_fourier_involutive, mul_inv_cancel_left₀ hkReal]
+  · simp only [iterated_deriv_sub_pow_mul_at_center han k le_rfl, ite_true, hYEq]
+    rw [partial_fourier_const_mul, partial_fourier_involutive, mul_inv_cancel_left₀ hFactNe]
 
 end ArithmeticResults

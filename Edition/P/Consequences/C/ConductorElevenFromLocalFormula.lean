@@ -45,17 +45,17 @@ private lemma elevenCurve_condExp_formula (hConductorFormula : TateConductorComp
     rwa [hΔ, PadicInt.pow_p_dvd_int_iff]
   have hNotDvd2 : ¬ (p : ℤ_[p]) ^ (n + 1) ∣ (conductorElevenCurve.baseChange ℤ_[p]).Δ := by
     rwa [hΔ, PadicInt.pow_p_dvd_int_iff]
-  have hEvalEq6 : IsTateForm2 (conductorElevenCurve.baseChange ℤ_[p]) (.importedTypeI n) := by
+  have hReduction : IsTateForm2 (conductorElevenCurve.baseChange ℤ_[p]) (.importedTypeI n) := by
     refine ⟨hdvd, hNotDvd2, hc.imp_right fun h => ?_⟩
     rwa [hc₄, ← pow_one (p : ℤ_[p]), PadicInt.pow_p_dvd_int_iff, pow_one]
-  have hImported : IsModelOf2 (conductorElevenCurve.baseChange ℤ_[p])
+  have hBaseChange : IsModelOf2 (conductorElevenCurve.baseChange ℤ_[p])
       ((conductorElevenCurve.baseChange ℚ).baseChange ℚ_[p]) := by
     refine ⟨1, ?_⟩
     ext <;> simp [conductorElevenCurve] <;> norm_cast
   have hE : ((conductorElevenCurve.baseChange ℚ).baseChange ℚ_[p]).Δ ≠ 0 := by
     simp [baseChange, map_Δ, conductor_eleven_curve_discr]
   simpa [KodairaSymbol2.componentCount2, valuation_eq_of_exact_pow_dvd hdvd hNotDvd2] using
-    hConductorFormula p _ hE _ _ hImported hEvalEq6
+    hConductorFormula p _ hE _ _ hBaseChange hReduction
 
 theorem elevenCurve_conductor_of_local_formula : ExampleConductorOfLocalFormula := by
   intro hConductorFormula

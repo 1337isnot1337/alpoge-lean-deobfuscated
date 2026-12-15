@@ -67,9 +67,9 @@ theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsC
     inter_mem (interior_mem_nhds.2 (hNPos4 x)) ((hOpenAt x).mem_nhds (PlaneVector x))
   refine ⟨⋃ x ∈ T, K x, T.isCompact_biUnion fun x _ => K1 x, Set.iUnion₂_subset fun x _ w hw =>
     (first_index_card_le_two_pow_T x w (K2 x w hw).1 (K2 x w hw).2).1, fun z hz => ?_⟩
-  obtain ⟨l, l1, routing_lower_bound⟩ := h.cast_val_of_dvd z
-  obtain ⟨γ, hGammaAux5, invGamma⟩ := h.remaining_condition l l1
-  obtain ⟨x, x1, hxMem16⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
+  obtain ⟨l, l1, hlSpec⟩ := h.cast_val_of_dvd z
+  obtain ⟨γ, hGammaAux, invGamma⟩ := h.remaining_condition l l1
+  obtain ⟨x, x1, hxMem16⟩ := Set.mem_iUnion₂.1 (hT hlSpec)
   obtain ⟨K', N', hCoordEq26, n1, hRemaining2, hControl12⟩ := exists_compact_max_modulus ((isOpen_interior.inter (hOpenAt x)).inter h.hOpenA)
     ⟨hxMem16, (invGamma _).1.1 (by simpa using hz)⟩ ((hStep63 x).mono fun _ h => h.1.2) (hNormSub3 x _ hxMem16.2)
   obtain ⟨M, hM⟩ := (K1 x).exists_bound_of_continuousOn
@@ -77,17 +77,17 @@ theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsC
   obtain ⟨M', hM'⟩ := hCoordEq26.exists_bound_of_continuousOn (((hStep63 x).continuousOn.mono
     fun w hw => (hRemaining2 w hw).1.1.2).inv₀ fun w hw => (hRemaining2 w hw).2)
   have t : Tendsto (· - l) (𝓝 z) (𝓝 (z - l)) := (continuous_sub_right l).tendsto z
-  refine ⟨_, t (inter_mem n1 (hGammaAux5.norm.continuousAt.eventually (gt_mem_nhds (lt_add_one _)))),
+  refine ⟨_, t (inter_mem n1 (hGammaAux.norm.continuousAt.eventually (gt_mem_nhds (lt_add_one _)))),
     (‖γ (z - l)‖ + 1) * (M' * M) ^ r, fun d c z' hz' => ?_⟩
   have hRegular45 := h.hRegular45
   have dp := p1 x
   have hBounded30 := h.hBounded30
-  have hDistBound5 := hStep63 x
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hControl12 (H τ y d c) (DifferentiableOn.mono (by
+  have hAtX := hStep63 x
+  obtain ⟨w, hwMem, hwBound⟩ := hControl12 (H τ y d c) (DifferentiableOn.mono (by
     unfold H
     fun_prop) Set.inter_subset_right) _ hz'.1
-  obtain ⟨w', hMul7, hScaleLe4⟩ := hApprox61 x (fun z => ∑ β, c β * normExponent d β (p x z) (y z) (b x z)) (by
-    fun_prop) w (interior_subset (hRemaining2 w hWidthBound).1.1.1)
+  obtain ⟨w', hwPrimeMem, hwPrimeBound⟩ := hApprox61 x (fun z => ∑ β, c β * normExponent d β (p x z) (y z) (b x z)) (by
+    fun_prop) w (interior_subset (hRemaining2 w hwMem).1.1.1)
   have e : ∀ w ∈ V x, b x w ≠ 0 → ∑ β, c β * normExponent d β (p x w) (y w) (b x w) =
       b x w ^ (r * d) * H τ y d c w := fun w a a' => by
     rw [(first_index_card_le_two_pow_T x w a a').2, H, Finset.mul_sum]
@@ -103,16 +103,16 @@ theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsC
     rw [one_smul] at this
     rw [this]
     ring
-  refine ⟨w', Set.mem_biUnion x1 hMul7, ?_⟩
-  rw [e w (hRemaining2 w hWidthBound).1.1.2 (hRemaining2 w hWidthBound).2, e w' (K2 x w' hMul7).1 (K2 x w' hMul7).2, norm_mul, norm_mul,
-    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (hRemaining2 w hWidthBound).2) _), ← inv_pow,
-    ← norm_inv] at hScaleLe4
-  have a1 := hM w' hMul7
-  have a2 : ‖(b x w)⁻¹‖ ≤ M' := hM' w hWidthBound
+  refine ⟨w', Set.mem_biUnion x1 hwPrimeMem, ?_⟩
+  rw [e w (hRemaining2 w hwMem).1.1.2 (hRemaining2 w hwMem).2, e w' (K2 x w' hwPrimeMem).1 (K2 x w' hwPrimeMem).2, norm_mul, norm_mul,
+    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (hRemaining2 w hwMem).2) _), ← inv_pow,
+    ← norm_inv] at hwPrimeBound
+  have a1 := hM w' hwPrimeMem
+  have a2 : ‖(b x w)⁻¹‖ ≤ M' := hM' w hwMem
   have a3 : ‖γ (z' - l)‖ ≤ ‖γ (z - l)‖ + 1 := le_of_lt hz'.2
-  have hMulLeftLe := (norm_nonneg _).trans a2
+  have hNormNonneg := (norm_nonneg _).trans a2
   rw [e', norm_mul, norm_pow, mul_pow, ← pow_mul, mul_pow, mul_assoc, mul_assoc]
-  exact mul_le_mul (by gcongr) (two_mul_dist_le_of_geodesics.trans (hScaleLe4.trans (by gcongr))) (norm_nonneg _) (by positivity)
+  exact mul_le_mul (by gcongr) (hwBound.trans (hwPrimeBound.trans (by gcongr))) (norm_nonneg _) (by positivity)
 
 theorem QuasiPeriodicData.eq_zero_of_vanishing_at_finite_set (h : QuasiPeriodicData A D Λ τ y) : ∃ (S : Finset E) (L : ℕ), ↑S ⊆ A ∧ ∀ d c,
     (∀ a ∈ S, (fun w => H τ y d c (a + w)) =O[𝓝 0] fun w => ‖w‖ ^ (L * d + 1)) →
@@ -136,7 +136,7 @@ theorem QuasiPeriodicData.eq_zero_of_vanishing_at_finite_set (h : QuasiPeriodicD
   refine ⟨a2.toFinset, L, by simpa using a1.trans hRemaining2, fun d c hH u hu => ?_⟩
   obtain ⟨N, n1, C, hC⟩ := hControl12 u hu
   obtain ⟨k, hk, e⟩ := hC d c u (mem_of_mem_nhds n1)
-  have logDetDefect : DifferentiableOn ℂ (H τ y d c) A := by
+  have hHDiff : DifferentiableOn ℂ (H τ y d c) A := by
     have hRegular45 := h.hRegular45
     have hBounded30 := h.hBounded30
     unfold H
@@ -145,37 +145,37 @@ theorem QuasiPeriodicData.eq_zero_of_vanishing_at_finite_set (h : QuasiPeriodicD
   clear hC
   generalize H τ y d c = g at *
   generalize L * d = n at *
-  obtain ⟨z, hOneLeZ2, topGram⟩ := hCoordEq26.exists_isMaxOn ⟨k, hk⟩ (logDetDefect.continuousOn.mono hRemaining2).norm
-  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hOneLeZ2)
+  obtain ⟨z, hzMem, hzMax⟩ := hCoordEq26.exists_isMaxOn ⟨k, hk⟩ (hHDiff.continuousOn.mono hRemaining2).norm
+  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hzMem)
   have sub : ball a δ ⊆ cthickening δ K :=
     ball_subset_closedBall.trans (closedBall_subset_cthickening (a1 ha) δ)
   have H' : g =O[𝓝 a] fun w => ‖w - a‖ ^ (n + 1) := by
     have := (hH a (a2.mem_toFinset.2 ha)).comp_tendsto
       (k := fun w => w - a) (l' := 𝓝 a) (tendsto_sub_nhds_zero_iff.2 tendsto_id)
     simpa [Function.comp_def] using this
-  have hStepAux5 : g a = 0 := by
+  have hgZero : g a = 0 := by
     obtain ⟨C, hC⟩ := H'.bound
     simpa using hC.self_of_nhds
   have S := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (f := g)
-    (R₂ := 2 ^ n * ‖g z‖) (n := n) (logDetDefect.mono (sub.trans hδ))
+    (R₂ := 2 ^ n * ‖g z‖) (n := n) (hHDiff.mono (sub.trans hδ))
     (fun w hw => by
       obtain ⟨k, hk, e⟩ := hL w (sub hw)
-      rw [hStepAux5, mem_closedBall_zero_iff]
-      exact e.trans (mul_le_mul_of_nonneg_left (topGram hk) (by positivity)))
+      rw [hgZero, mem_closedBall_zero_iff]
+      exact e.trans (mul_le_mul_of_nonneg_left (hzMax hk) (by positivity)))
     (by
-      simp only [hStepAux5, sub_zero]
+      simp only [hgZero, sub_zero]
       exact H'.trans_isLittleO ((isLittleO_pow_pow n.lt_succ_self).comp_tendsto
         (tendsto_norm_sub_self a)))
     (ball_subset_ball (half_le_self δ0.le) hz)
   have d' : dist z a / δ ≤ 1 / 2 := by
     rw [div_le_iff₀ δ0]
     linarith [mem_ball.1 hz]
-  rw [hStepAux5, dist_zero_right] at S
+  rw [hgZero, dist_zero_right] at S
   replace S := S.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) d' _)
     (by positivity))
   rw [pow_succ, mul_right_comm, ← mul_assoc, ← mul_pow] at S
   norm_num at S
-  have : ‖g k‖ ≤ ‖g z‖ := topGram hk
+  have : ‖g k‖ ≤ ‖g z‖ := hzMax hk
   rw [norm_le_zero_iff.1 (by linarith : ‖g k‖ ≤ 0), norm_zero, mul_zero] at e
   exact norm_le_zero_iff.1 e
 
@@ -204,18 +204,18 @@ theorem QuasiPeriodicData.exists_algebraic_relation2 (h : QuasiPeriodicData A D 
             rw [pow_succ' _ r]
             exact Nat.mul_lt_mul_of_pos_right k.lt_succ_self (by positivity)))
   let e : (Option (Fin r) → Fin (k + 1)) → Option (Fin r) →₀ ℕ := fun β => Finsupp.equivFunOnFinite.symm fun j => (β j).1
-  have chartData4 : Function.Injective e := fun β β' z => funext fun j =>
+  have heInj : Function.Injective e := fun β β' z => funext fun j =>
     Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective z) j)
-  refine ⟨∑ β, monomial (e β) (c β), fun z => c0 (funext fun β => ?_), fun u hu hyPos => ?_⟩
-  · simpa [coeff_sum, coeff_monomial, chartData4.eq_iff] using congrArg (fun q : MvPolynomial _ _ => q.coeff (e β)) z
+  refine ⟨∑ β, monomial (e β) (c β), fun z => c0 (funext fun β => ?_), fun u hu hVanish => ?_⟩
+  · simpa [coeff_sum, coeff_monomial, heInj.eq_iff] using congrArg (fun q : MvPolynomial _ _ => q.coeff (e β)) z
   have := hH k c (fun a ha => hB ⟨a, ha⟩ c fun α => (Finset.sum_congr rfl fun β _ => mul_comm _ _).trans
     (congrFun (LinearMap.mem_ker.1 c1) (⟨a, ha⟩, α))) u hu
-  refine mul_left_cancel₀ (pow_ne_zero k hyPos) ?_
+  refine mul_left_cancel₀ (pow_ne_zero k hVanish) ?_
   rw [mul_zero, ← this, H, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
   simp only [eval_monomial, Finsupp.prod_fintype, e, normExponent, pow_zero, implies_true, Fintype.prod_option,
     Finsupp.equivFunOnFinite_symm_apply_apply, Option.elim, one_pow,
-    div_pow, pow_sub₀ _ hyPos (Nat.lt_succ_iff.1 (β none).2)]
+    div_pow, pow_sub₀ _ hVanish (Nat.lt_succ_iff.1 (β none).2)]
   field_simp
 
 end ThetaArithmetic.T.AlgebraicDependence

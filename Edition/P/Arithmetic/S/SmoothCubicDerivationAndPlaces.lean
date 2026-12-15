@@ -279,12 +279,12 @@ theorem ratFunc_constant_of_derivative_zero [CharZero K] (r : RatFunc K) (h : ra
   have h5 : derivative r.num = 0 := by
     rw [h4, mul_zero, sub_zero] at h1
     exact (mul_eq_zero.mp h1).resolve_right r.denom_ne_zero
-  have h6 := Polynomial.derivative_eq_zero.mp h5
+  have hNumDegreeZero2 := Polynomial.derivative_eq_zero.mp h5
   have h7 := Polynomial.derivative_eq_zero.mp h4
-  have hAuxBound : r.denom = 1 := (Polynomial.Monic.natDegree_eq_zero (RatFunc.monic_denom r)).mp h7
+  have hDenomEqOne : r.denom = 1 := (Polynomial.Monic.natDegree_eq_zero (RatFunc.monic_denom r)).mp h7
   refine ⟨r.num.coeff 0, ?_⟩
   conv_lhs => rw [← RatFunc.num_div_denom r]
-  rw [hAuxBound, eq_C_of_natDegree_eq_zero h6, map_one, div_one, RatFunc.algebraMap_C,
+  rw [hDenomEqOne, eq_C_of_natDegree_eq_zero hNumDegreeZero2, map_one, div_one, RatFunc.algebraMap_C,
     RatFunc.algebraMap_eq_C, coeff_C_zero]
 end
 
@@ -295,15 +295,15 @@ variable {D : Derivation K F F} {α : K} {x y : F}
 theorem eq_zero_of_sq_mul_cubic_eq_const_sq (P Q f : K[X]) (c : K) (hQ : Q ≠ 0) (hf : f.natDegree = 3)
     (h : P ^ 2 * f = C c * Q ^ 2) : P = 0 := by
   by_contra hP
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNeZero : f ≠ 0 := by
     intro h0
     rw [h0, natDegree_zero] at hf
     omega
   have hL : (P ^ 2 * f).natDegree = 2 * P.natDegree + 3 := by
-    rw [natDegree_mul (pow_ne_zero _ hP) hfNeZero2, natDegree_pow, hf]
+    rw [natDegree_mul (pow_ne_zero _ hP) hfNeZero, natDegree_pow, hf]
   by_cases hc : c = 0
   · rw [hc, C_0, zero_mul] at h
-    exact mul_ne_zero (pow_ne_zero _ hP) hfNeZero2 h
+    exact mul_ne_zero (pow_ne_zero _ hP) hfNeZero h
   · have hR : (C c * Q ^ 2).natDegree = 2 * Q.natDegree := by
       rw [natDegree_C_mul hc, natDegree_pow]
     rw [h, hR] at hL
@@ -325,9 +325,9 @@ theorem exists_constant_of_derivation_eq_zero [CharZero K] (hd : NormalizedWeier
     simp only [map_add, Derivation.leibniz, smul_eq_mul, derivation_lam hd.free D, hd.field, derivation_y_eq hd,
       map_mul, map_sub, map_pow, map_ofNat, lam_X, hW, AlgHom.commutes]
     linear_combination (-2 * lam hd.free (ratFuncDerivative4 b)) * hd.eq
-  obtain ⟨k1_2, k2⟩ := lam_add_lam_mul_y_eq_zero hd _ _ key
-  have K1 := congrArg (lam hd.free) k1_2
-  have K2 := congrArg (lam hd.free) k2
+  obtain ⟨hFirstEq, hSecondEq⟩ := lam_add_lam_mul_y_eq_zero hd _ _ key
+  have K1 := congrArg (lam hd.free) hFirstEq
+  have K2 := congrArg (lam hd.free) hSecondEq
   simp only [map_add, map_mul, map_sub, map_pow, map_ofNat, lam_X, hW, AlgHom.commutes,
     map_zero] at K1 K2
   have h4 : D (4 : F) = 0 := by
@@ -347,7 +347,7 @@ theorem exists_constant_of_derivation_eq_zero [CharZero K] (hd : NormalizedWeier
   obtain ⟨c, hc⟩ := ratFunc_constant_of_derivative_zero _ hr
   have hb : b = 0 := by
     have hQ' : algebraMap K[X] (RatFunc K) b.denom ≠ 0 := by simpa using b.denom_ne_zero
-    have hPolyBound4 : b.num ^ 2 * ((C α * X + 1) ^ 2 + 4 * X ^ 3) = C c * b.denom ^ 2 := by
+    have hNumSqCubicEq : b.num ^ 2 * ((C α * X + 1) ^ 2 + 4 * X ^ 3) = C c * b.denom ^ 2 := by
       apply RatFunc.algebraMap_injective K
       rw [← RatFunc.num_div_denom b] at hc
       field_simp at hc
@@ -355,13 +355,13 @@ theorem exists_constant_of_derivation_eq_zero [CharZero K] (hd : NormalizedWeier
         RatFunc.algebraMap_X]
       simp only [RatFunc.algebraMap_eq_C] at hc
       linear_combination hc
-    have := eq_zero_of_sq_mul_cubic_eq_const_sq _ _ _ c b.denom_ne_zero (by compute_degree!) hPolyBound4
+    have := eq_zero_of_sq_mul_cubic_eq_const_sq _ _ _ c b.denom_ne_zero (by compute_degree!) hNumSqCubicEq
     exact RatFunc.num_eq_zero_iff.mp this
   subst hb
   have ha : ratFuncDerivative4 a = 0 := by
     have : (2 : RatFunc K) * ratFuncDerivative4 a = 0 := by
-      simp only [ratFunc_derivative_zero, mul_zero, sub_zero] at k2
-      linear_combination k2
+      simp only [ratFunc_derivative_zero, mul_zero, sub_zero] at hSecondEq
+      linear_combination hSecondEq
     exact (mul_eq_zero.mp this).resolve_left two_ne_zero
   obtain ⟨c, rfl⟩ := ratFunc_constant_of_derivative_zero a ha
   exact ⟨c, by simp [lam_C]⟩
@@ -432,103 +432,103 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem derivation_preserves_subring_of_generators {u : Valuation F Γ} (hu : IsGeometricValuation K u) (D : Derivation K F F) {p q π : F}
-    {p0 q0 : K} (hLabelBound : u (p - algebraMap K F p0) < 1) (hQ4 : u (q - algebraMap K F q0) < 1)
-    (hPiNeZero : π ≠ 0) (hπ : u π < 1) {S1 T1 WeightedMaximum hMulLe17 : F}
-    (hS1 : S1 ∈ Algebra.adjoin K {p, q}) (hT1 : T1 ∈ Algebra.adjoin K {p, q})
-    (hS2 : WeightedMaximum ∈ Algebra.adjoin K {p, q}) (hUpperBound : hMulLe17 ∈ Algebra.adjoin K {p, q})
+    {p0 q0 : K} (hpClose : u (p - algebraMap K F p0) < 1) (hqClose : u (q - algebraMap K F q0) < 1)
+    (hPiNe31 : π ≠ 0) (hπ : u π < 1) {S1 T1 WeightedMaximum tPrime4 : F}
+    (hS1 : S1 ∈ Algebra.adjoin K {p, q}) (hTMem25 : T1 ∈ Algebra.adjoin K {p, q})
+    (hS2 : WeightedMaximum ∈ Algebra.adjoin K {p, q}) (hTPrimeMem2 : tPrime4 ∈ Algebra.adjoin K {p, q})
     (hu1 : u S1 = 1) (hu2 : u WeightedMaximum = 1)
-    (h1 : (p - algebraMap K F p0) * S1 = π * T1) (h2 : (q - algebraMap K F q0) * WeightedMaximum = π * hMulLe17)
-    (hRatioBound : ∀ g, ∃ a ∈ Algebra.adjoin K {p, q}, ∃ b ∈ Algebra.adjoin K {p, q}, g = a / b)
-    (hDCondition : D p ∈ Algebra.adjoin K {p, q}) (hDerivAux2 : D q ∈ Algebra.adjoin K {p, q}) :
+    (h1 : (p - algebraMap K F p0) * S1 = π * T1) (h2 : (q - algebraMap K F q0) * WeightedMaximum = π * tPrime4)
+    (hRatioRep : ∀ g, ∃ a ∈ Algebra.adjoin K {p, q}, ∃ b ∈ Algebra.adjoin K {p, q}, g = a / b)
+    (hDpMem : D p ∈ Algebra.adjoin K {p, q}) (hDqMem : D q ∈ Algebra.adjoin K {p, q}) :
     ∀ g, u g ≤ 1 → u (D g) ≤ 1 := by
-  have hle := valuation_le_one_of_mem_adjoin_pair hu (place_le_one_of_sub_const_le_one hu hLabelBound.le) (place_le_one_of_sub_const_le_one hu hQ4.le)
+  have hle := valuation_le_one_of_mem_adjoin_pair hu (place_le_one_of_sub_const_le_one hu hpClose.le) (place_le_one_of_sub_const_le_one hu hqClose.le)
   have hm : ∀ a ∈ Algebra.adjoin K {p, q}, u a < 1 →
       ∃ a' ∈ Algebra.adjoin K {p, q}, ∃ s ∈ Algebra.adjoin K {p, q}, u s = 1 ∧ a * s = π * a' := by
     intro a ha hlt
     obtain ⟨c, A, hA, B, hB, rfl⟩ := adjoin_pair_centered_decomposition p0 q0 a ha
     have hc : c = 0 := by
       by_contra hc
-      have hRest : u ((p - algebraMap K F p0) * A + (q - algebraMap K F q0) * B) < 1 := by
+      have hLinearComboValLtOne : u ((p - algebraMap K F p0) * A + (q - algebraMap K F q0) * B) < 1 := by
         apply lt_of_le_of_lt (u.map_add _ _)
         apply max_lt
-        · rw [map_mul]; exact mul_lt_one_of_lt_of_le2 hLabelBound (hle A hA)
-        · rw [map_mul]; exact mul_lt_one_of_lt_of_le2 hQ4 (hle B hB)
-      have hClosed4 : u (algebraMap K F c) < 1 := by
+        · rw [map_mul]; exact mul_lt_one_of_lt_of_le2 hpClose (hle A hA)
+        · rw [map_mul]; exact mul_lt_one_of_lt_of_le2 hqClose (hle B hB)
+      have hConstValLtOne : u (algebraMap K F c) < 1 := by
         have e : algebraMap K F c = (algebraMap K F c + (p - algebraMap K F p0) * A +
             (q - algebraMap K F q0) * B) - ((p - algebraMap K F p0) * A +
             (q - algebraMap K F q0) * B) := by ring
         rw [e]
-        exact lt_of_le_of_lt (u.map_sub _ _) (max_lt hlt hRest)
-      rw [place_const_eq_one5 hu hc] at hClosed4
-      exact lt_irrefl _ hClosed4
+        exact lt_of_le_of_lt (u.map_sub _ _) (max_lt hlt hLinearComboValLtOne)
+      rw [place_const_eq_one5 hu hc] at hConstValLtOne
+      exact lt_irrefl _ hConstValLtOne
     subst hc
-    refine ⟨T1 * A * WeightedMaximum + hMulLe17 * B * S1,
-      add_mem (mul_mem (mul_mem hT1 hA) hS2) (mul_mem (mul_mem hUpperBound hB) hS1),
+    refine ⟨T1 * A * WeightedMaximum + tPrime4 * B * S1,
+      add_mem (mul_mem (mul_mem hTMem25 hA) hS2) (mul_mem (mul_mem hTPrimeMem2 hB) hS1),
       S1 * WeightedMaximum, mul_mem hS1 hS2, by rw [map_mul, hu1, hu2, one_mul], ?_⟩
     rw [map_zero, zero_add]
     linear_combination (A * WeightedMaximum) * h1 + (B * S1) * h2
-  have reduction_main2 : ∀ b ∈ Algebra.adjoin K {p, q}, b ≠ 0 → 0 ≤ secondaryOrder (u b) := fun b hb hNonneg6 => by
-    have h := (valuation_le_iff_order_ge2 hu hNonneg6 one_ne_zero).mp (by rw [map_one]; exact hle b hb)
+  have hAdjoinOrderNonneg : ∀ b ∈ Algebra.adjoin K {p, q}, b ≠ 0 → 0 ≤ secondaryOrder (u b) := fun b hb hbNe31 => by
+    have h := (valuation_le_iff_order_ge2 hu hbNe31 one_ne_zero).mp (by rw [map_one]; exact hle b hb)
     rwa [map_one, valuation_order_one5] at h
-  have hOrder10 : 0 < secondaryOrder (u π) := (place_lt_one_iff_order_pos2 hu hPiNeZero).mp hπ
+  have hPiOrderPos : 0 < secondaryOrder (u π) := (place_lt_one_iff_order_pos2 hu hPiNe31).mp hπ
   have hdesc : ∀ n : ℕ, ∀ a ∈ Algebra.adjoin K {p, q}, ∀ b ∈ Algebra.adjoin K {p, q}, b ≠ 0 →
       secondaryOrder (u b) ≤ n → u (a / b) ≤ 1 →
       ∃ a' ∈ Algebra.adjoin K {p, q}, ∃ s ∈ Algebra.adjoin K {p, q}, u s = 1 ∧ a / b = a' / s := by
     intro n
     induction n with
     | zero =>
-      intro a ha b hb hNonneg6 hn _
+      intro a ha b hb hbNe31 hn _
       refine ⟨a, ha, b, hb, ?_, rfl⟩
       apply le_antisymm (hle b hb)
-      have := (valuation_le_iff_order_ge2 hu one_ne_zero hNonneg6).mpr (by rw [map_one, valuation_order_one5]; omega)
+      have := (valuation_le_iff_order_ge2 hu one_ne_zero hbNe31).mpr (by rw [map_one, valuation_order_one5]; omega)
       rwa [map_one] at this
     | succ n ih =>
-      intro a ha b hb hNonneg6 hn hab
+      intro a ha b hb hbNe31 hn hab
       by_cases hb1 : u b = 1
       · exact ⟨a, ha, b, hb, hb1, rfl⟩
-      have hubLt : u b < 1 := lt_of_le_of_ne (hle b hb) hb1
-      obtain ⟨b', hb', s, hs, hus, hbs⟩ := hm b hb hubLt
+      have hBValLtOne : u b < 1 := lt_of_le_of_ne (hle b hb) hb1
+      obtain ⟨b', hb', s, hs, hus, hbs⟩ := hm b hb hBValLtOne
       have hs0 : s ≠ 0 := by
         intro h; rw [h, map_zero] at hus; exact zero_ne_one hus
-      have hbNe : b' ≠ 0 := by
-        intro h; rw [h, mul_zero] at hbs; exact mul_ne_zero hNonneg6 hs0 hbs
+      have hBFactorNeZero : b' ≠ 0 := by
+        intro h; rw [h, mul_zero] at hbs; exact mul_ne_zero hbNe31 hs0 hbs
       by_cases ha0 : a = 0
       · exact ⟨0, zero_mem _, 1, one_mem _, by rw [map_one], by rw [ha0, zero_div, zero_div]⟩
       have halt : u a < 1 := by
-        have e : u a = u (a / b) * u b := by rw [← map_mul, div_mul_cancel₀ _ hNonneg6]
+        have e : u a = u (a / b) * u b := by rw [← map_mul, div_mul_cancel₀ _ hbNe31]
         rw [e, mul_comm]
-        exact mul_lt_one_of_lt_of_le2 hubLt hab
-      obtain ⟨a', ha', s', hs', hImageBound4, has_transfer⟩ := hm a ha halt
-      have hsNonzero : s' ≠ 0 := by
-        intro h; rw [h, map_zero] at hImageBound4; exact zero_ne_one hImageBound4
+        exact mul_lt_one_of_lt_of_le2 hBValLtOne hab
+      obtain ⟨a', ha', s', hs', hScaleValOne, hScaledAEq⟩ := hm a ha halt
+      have hScaleNeZero : s' ≠ 0 := by
+        intro h; rw [h, map_zero] at hScaleValOne; exact zero_ne_one hScaleValOne
       have heq : a / b = (a' * s) / (s' * b') := by
-        rw [div_eq_div_iff hNonneg6 (mul_ne_zero hsNonzero hbNe)]
-        apply mul_left_cancel₀ hPiNeZero
-        linear_combination (π * b') * has_transfer - (π * a') * hbs
+        rw [div_eq_div_iff hbNe31 (mul_ne_zero hScaleNeZero hBFactorNeZero)]
+        apply mul_left_cancel₀ hPiNe31
+        linear_combination (π * b') * hScaledAEq - (π * a') * hbs
       have hOrderAdd : secondaryOrder (u b) = secondaryOrder (u π) + secondaryOrder (u b') := by
         have := congrArg (fun z => secondaryOrder (u z)) hbs
-        rw [valuation_order_map_mul5 hNonneg6 hs0, valuation_order_map_mul5 hPiNeZero hbNe, hus, valuation_order_one5, add_zero] at this
+        rw [valuation_order_map_mul5 hbNe31 hs0, valuation_order_map_mul5 hPiNe31 hBFactorNeZero, hus, valuation_order_one5, add_zero] at this
         exact this
       rw [heq]
-      refine ih (a' * s) (mul_mem ha' hs) (s' * b') (mul_mem hs' hb') (mul_ne_zero hsNonzero hbNe)
+      refine ih (a' * s) (mul_mem ha' hs) (s' * b') (mul_mem hs' hb') (mul_ne_zero hScaleNeZero hBFactorNeZero)
         ?_ (heq ▸ hab)
-      rw [valuation_order_map_mul5 hsNonzero hbNe, hImageBound4, valuation_order_one5, zero_add]
+      rw [valuation_order_map_mul5 hScaleNeZero hBFactorNeZero, hScaleValOne, valuation_order_one5, zero_add]
       omega
   intro g hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := hRatioBound g
-  by_cases hNonneg6 : b = 0
-  · rw [hNonneg6, div_zero, map_zero, map_zero]
+  obtain ⟨a, ha, b, hb, rfl⟩ := hRatioRep g
+  by_cases hbNe31 : b = 0
+  · rw [hbNe31, div_zero, map_zero, map_zero]
     exact zero_le
   obtain ⟨a', ha', s, hs, hus, he⟩ :=
-    hdesc (secondaryOrder (u b)).toNat a ha b hb hNonneg6 (by have := reduction_main2 b hb hNonneg6; omega) hg
+    hdesc (secondaryOrder (u b)).toNat a ha b hb hbNe31 (by have := hAdjoinOrderNonneg b hb hbNe31; omega) hg
   have hs0 : s ≠ 0 := by
     intro h; rw [h, map_zero] at hus; exact zero_ne_one hus
   rw [he, Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, map_mul]
   have hinv : u (s⁻¹ ^ 2) = 1 := by rw [map_pow, map_inv₀, hus, inv_one, one_pow]
   rw [hinv, one_mul]
   refine (u.map_sub _ _).trans (max_le ?_ ?_)
-  · rw [map_mul]; exact mul_le_one' (hle s hs) (hle _ (derivation_mem_adjoin_pair D hDCondition hDerivAux2 a' ha'))
-  · rw [map_mul]; exact mul_le_one' (hle a' ha') (hle _ (derivation_mem_adjoin_pair D hDCondition hDerivAux2 s hs))
+  · rw [map_mul]; exact mul_le_one' (hle s hs) (hle _ (derivation_mem_adjoin_pair D hDpMem hDqMem a' ha'))
+  · rw [map_mul]; exact mul_le_one' (hle a' ha') (hle _ (derivation_mem_adjoin_pair D hDpMem hDqMem s hs))
 end
 
 section
@@ -560,11 +560,11 @@ theorem place_le_one_of_cube_le {u : Valuation F Γ} (hu : IsGeometricValuation 
 
 variable {D : Derivation K F F} {α : K} {x y : F}
 
-theorem cubic_dx_ne_zero_of_dy_zero {α x0 hyPos : K} (hα : α ^ 3 ≠ 27) (h0 : hyPos ^ 2 + α * x0 * hyPos + hyPos = x0 ^ 3)
-    (h1 : 2 * hyPos + α * x0 + 1 = 0) : 3 * x0 ^ 2 - α * hyPos ≠ 0 := by
+theorem cubic_dx_ne_zero_of_dy_zero {α x0 yZero3 : K} (hα : α ^ 3 ≠ 27) (h0 : yZero3 ^ 2 + α * x0 * yZero3 + yZero3 = x0 ^ 3)
+    (h1 : 2 * yZero3 + α * x0 + 1 = 0) : 3 * x0 ^ 2 - α * yZero3 ≠ 0 := by
   intro h2
-  have hx3 : x0 ^ 3 = -hyPos ^ 2 := by linear_combination hyPos * h1 - h0
-  have hy : hyPos * (hyPos - 1) = 0 := by linear_combination -(x0 * h2) - hyPos * h1 + 3 * hx3
+  have hx3 : x0 ^ 3 = -yZero3 ^ 2 := by linear_combination yZero3 * h1 - h0
+  have hy : yZero3 * (yZero3 - 1) = 0 := by linear_combination -(x0 * h2) - yZero3 * h1 + 3 * hx3
   rcases mul_eq_zero.mp hy with hy | hy
   · subst hy
     have : x0 = 0 := by
@@ -572,7 +572,7 @@ theorem cubic_dx_ne_zero_of_dy_zero {α x0 hyPos : K} (hα : α ^ 3 ≠ 27) (h0 
       exact pow_eq_zero_iff (by norm_num) |>.mp this
     subst this
     norm_num at h1
-  · have hy1 : hyPos = 1 := by linear_combination hy
+  · have hy1 : yZero3 = 1 := by linear_combination hy
     subst hy1
     apply hα
     have hax : α * x0 = -3 :=     by linear_combination h1
@@ -624,18 +624,18 @@ theorem inv_y_and_x_div_y_small_at_pole {u : Valuation F Γ} (hu : IsGeometricVa
   have hx0 : x ≠ 0 := by
     rintro rfl; rw [map_zero] at hx; exact absurd hx (not_lt.mpr zero_le)
   have hs0 : y⁻¹ ≠ 0 := inv_ne_zero hy0
-  have hOrderInv : 0 < secondaryOrder (u y⁻¹) := by
+  have hInvYOrderPos : 0 < secondaryOrder (u y⁻¹) := by
     have h1 := valuation_order_map_mul5 (u := u) hs0 hy0
     rw [inv_mul_cancel₀ hy0, map_one, valuation_order_one5] at h1
     have := (one_lt_place_iff_order_neg hu hy0).mp hy
     omega
-  have hs : u y⁻¹ < 1 := (place_lt_one_iff_order_pos2 hu hs0).mpr hOrderInv
+  have hs : u y⁻¹ < 1 := (place_lt_one_iff_order_pos2 hu hs0).mpr hInvYOrderPos
   refine ⟨hs, ?_⟩
-  have hPos12 : x * y⁻¹ ≠ 0 := mul_ne_zero hx0 hs0
+  have hRatioNe19 : x * y⁻¹ ≠ 0 := mul_ne_zero hx0 hs0
   by_contra ht
   push Not at ht
-  have hOrderNonpos2 : secondaryOrder (u (x * y⁻¹)) ≤ 0 := by
-    have := (valuation_le_iff_order_ge2 hu one_ne_zero hPos12).mp (by rwa [map_one])
+  have hXMulInvYOrderNonpos : secondaryOrder (u (x * y⁻¹)) ≤ 0 := by
+    have := (valuation_le_iff_order_ge2 hu one_ne_zero hRatioNe19).mp (by rwa [map_one])
     rwa [map_one, valuation_order_one5] at this
   have e : x * y⁻¹ * (x * y⁻¹) * x = 1 + algebraMap K F α * (x * y⁻¹) + y⁻¹ := by
     field_simp
@@ -646,15 +646,15 @@ theorem inv_y_and_x_div_y_small_at_pole {u : Valuation F Γ} (hu : IsGeometricVa
       (hs.le.trans ht))
     rw [map_mul]
     exact mul_le_of_le_one_left' (place_const_le_one3 hu α)
-  have h1 := (valuation_le_iff_order_ge2 hu (mul_ne_zero (mul_ne_zero hPos12 hPos12) hx0) hPos12).mp hle
-  rw [valuation_order_map_mul5 (mul_ne_zero hPos12 hPos12) hx0, valuation_order_map_mul5 hPos12 hPos12] at h1
+  have h1 := (valuation_le_iff_order_ge2 hu (mul_ne_zero (mul_ne_zero hRatioNe19 hRatioNe19) hx0) hRatioNe19).mp hle
+  rw [valuation_order_map_mul5 (mul_ne_zero hRatioNe19 hRatioNe19) hx0, valuation_order_map_mul5 hRatioNe19 hRatioNe19] at h1
   have := (one_lt_place_iff_order_neg hu hx0).mp hx
   omega
 
 theorem aeval_eq_one_of_no_residue [IsAlgClosed K] {u : Valuation F Γ} (hu : IsGeometricValuation K u) {x : F} (hx1 : u x ≤ 1)
     (hx : ∀ c : K, ¬ u (x - algebraMap K F c) < 1) :
     ∀ n : ℕ, ∀ P : K[X], P.natDegree ≤ n → P ≠ 0 → u (aeval x P) = 1 := by
-  have hLin2 : ∀ c : K, u (x - algebraMap K F c) = 1 := fun c =>
+  have hSubConstValOne : ∀ c : K, u (x - algebraMap K F c) = 1 := fun c =>
     le_antisymm ((u.map_sub _ _).trans (max_le hx1 (place_const_le_one3 hu c))) (not_lt.mp (hx c))
   intro n
   induction n with
@@ -671,62 +671,62 @@ theorem aeval_eq_one_of_no_residue [IsAlgClosed K] {u : Valuation F Γ} (hu : Is
     · exact ih P (by omega) hP0
     obtain ⟨r, hr⟩ := IsAlgClosed.exists_root P
       (by rw [degree_eq_natDegree hP0]; exact_mod_cast hd)
-    have hPm := mul_divByMonic_eq_iff_isRoot.mpr hr
-    have hQNonneg : P /ₘ (X - C r) ≠ 0 := by
-      intro h; rw [h, mul_zero] at hPm; exact hP0 hPm.symm
-    have hQAux : (P /ₘ (X - C r)).natDegree ≤ n := by
+    have hRootFactorization := mul_divByMonic_eq_iff_isRoot.mpr hr
+    have hQuotNe5 : P /ₘ (X - C r) ≠ 0 := by
+      intro h; rw [h, mul_zero] at hRootFactorization; exact hP0 hRootFactorization.symm
+    have hQuotientDegreeLe : (P /ₘ (X - C r)).natDegree ≤ n := by
       rw [natDegree_divByMonic _ (monic_X_sub_C r), natDegree_X_sub_C]; omega
-    rw [← hPm, map_mul, map_mul, ih _ hQAux hQNonneg, map_sub, aeval_X, aeval_C, hLin2, mul_one]
+    rw [← hRootFactorization, map_mul, map_mul, ih _ hQuotientDegreeLe hQuotNe5, map_sub, aeval_X, aeval_C, hSubConstValOne, mul_one]
 
 theorem place_le_one_of_no_x_residue [IsAlgClosed K] {u : Valuation F Γ} (hu : IsGeometricValuation K u) (hd : NormalizedWeierstrassModel D α x y)
     (hx1 : u x ≤ 1) (hx : ∀ c : K, ¬ u (x - algebraMap K F c) < 1) (g : F) : u g ≤ 1 := by
-  have hLamBound : ∀ r : RatFunc K, u (lam hd.free r) ≤ 1 := by
+  have hLamValLeOne : ∀ r : RatFunc K, u (lam hd.free r) ≤ 1 := by
     intro r
     by_cases hr : r = 0
     · simp [hr]
     rw [lam_eq_num_div_denom, map_div₀, aeval_eq_one_of_no_residue hu hx1 hx _ _ le_rfl (mt RatFunc.num_eq_zero_iff.mp hr),
       aeval_eq_one_of_no_residue hu hx1 hx _ _ le_rfl r.denom_ne_zero, div_one]
   obtain ⟨a, b, rfl⟩ := exists_eq_lam_add_lam_mul_y hd g
-  refine (u.map_add _ _).trans (max_le (hLamBound a) ?_)
+  refine (u.map_add _ _).trans (max_le (hLamValLeOne a) ?_)
   rw [map_mul]
-  exact mul_le_one' (hLamBound b) (valuation_y_le_one_of_x_le_one hu hd hx1)
+  exact mul_le_one' (hLamValLeOne b) (valuation_y_le_one_of_x_le_one hu hd hx1)
 
 theorem exists_y_residue_of_x_residue [IsAlgClosed K] {u : Valuation F Γ} (hu : IsGeometricValuation K u) (hd : NormalizedWeierstrassModel D α x y)
     {x0 : K} (hx0 : u (x - algebraMap K F x0) < 1) :
-    ∃ hyPos : K, hyPos ^ 2 + α * x0 * hyPos + hyPos = x0 ^ 3 ∧ u (y - algebraMap K F hyPos) < 1 := by
+    ∃ yZero3 : K, yZero3 ^ 2 + α * x0 * yZero3 + yZero3 = x0 ^ 3 ∧ u (y - algebraMap K F yZero3) < 1 := by
   have hx1 : u x ≤ 1 := place_le_one_of_sub_const_le_one hu hx0.le
   have hy1 : u y ≤ 1 := valuation_y_le_one_of_x_le_one hu hd hx1
-  have hdeg : (X ^ 2 + C (α * x0 + 1) * X - C (x0 ^ 3) : K[X]).degree = 2 := by
+  have hDegTwo2 : (X ^ 2 + C (α * x0 + 1) * X - C (x0 ^ 3) : K[X]).degree = 2 := by
     compute_degree!
-  obtain ⟨one_le_y, hRoot13⟩ := IsAlgClosed.exists_root
-    (X ^ 2 + C (α * x0 + 1) * X - C (x0 ^ 3) : K[X]) (by rw [hdeg]; norm_num)
-  have h1 : one_le_y ^ 2 + α * x0 * one_le_y + one_le_y = x0 ^ 3 := by
+  obtain ⟨yRoot, hRoot13⟩ := IsAlgClosed.exists_root
+    (X ^ 2 + C (α * x0 + 1) * X - C (x0 ^ 3) : K[X]) (by rw [hDegTwo2]; norm_num)
+  have h1 : yRoot ^ 2 + α * x0 * yRoot + yRoot = x0 ^ 3 := by
     simp only [IsRoot, eval_sub, eval_add, eval_mul, eval_pow, eval_X, eval_C] at hRoot13
     linear_combination hRoot13
-  have h2 : (-(α * x0 + 1) - one_le_y) ^ 2 + α * x0 * (-(α * x0 + 1) - one_le_y) + (-(α * x0 + 1) - one_le_y) =
+  have h2 : (-(α * x0 + 1) - yRoot) ^ 2 + α * x0 * (-(α * x0 + 1) - yRoot) + (-(α * x0 + 1) - yRoot) =
       x0 ^ 3 := by linear_combination h1
   have hxm : x ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
-  have hMean : y ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
+  have hyMem65 : y ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
   have hc : ∀ c : K, algebraMap K F c ∈ Algebra.adjoin K {x, y} :=
     fun c => Subalgebra.algebraMap_mem _ c
   have hle := valuation_le_one_of_mem_adjoin_pair hu hx1 hy1
-  have hProdBound : (y - algebraMap K F one_le_y) * (y - algebraMap K F (-(α * x0 + 1) - one_le_y)) =
+  have hYFactorization : (y - algebraMap K F yRoot) * (y - algebraMap K F (-(α * x0 + 1) - yRoot)) =
       (x - algebraMap K F x0) * (x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
         algebraMap K F α * y) := by
     have H1 := congrArg (algebraMap K F) h1
     simp only [map_add, map_mul, map_pow, map_sub, map_neg, map_one] at H1 ⊢
     linear_combination hd.eq - H1
-  have hUpper : u ((y - algebraMap K F one_le_y) * (y - algebraMap K F (-(α * x0 + 1) - one_le_y))) < 1 := by
-    rw [hProdBound, map_mul]
+  have hYProductValLtOne : u ((y - algebraMap K F yRoot) * (y - algebraMap K F (-(α * x0 + 1) - yRoot))) < 1 := by
+    rw [hYFactorization, map_mul]
     exact mul_lt_one_of_lt_of_le2 hx0 (hle _ (sub_mem (add_mem (add_mem (pow_mem hxm 2)
-      (mul_mem hxm (hc x0))) (pow_mem (hc x0) 2)) (mul_mem (hc α) hMean)))
-  by_cases hlt : u (y - algebraMap K F one_le_y) < 1
-  · exact ⟨one_le_y, h1, hlt⟩
+      (mul_mem hxm (hc x0))) (pow_mem (hc x0) 2)) (mul_mem (hc α) hyMem65)))
+  by_cases hlt : u (y - algebraMap K F yRoot) < 1
+  · exact ⟨yRoot, h1, hlt⟩
   · refine ⟨_, h2, ?_⟩
-    have heq : u (y - algebraMap K F one_le_y) = 1 :=
-      le_antisymm (hle _ (sub_mem hMean (hc one_le_y))) (not_lt.mp hlt)
-    rw [map_mul, heq, one_mul] at hUpper
-    exact hUpper
+    have heq : u (y - algebraMap K F yRoot) = 1 :=
+      le_antisymm (hle _ (sub_mem hyMem65 (hc yRoot))) (not_lt.mp hlt)
+    rw [map_mul, heq, one_mul] at hYProductValLtOne
+    exact hYProductValLtOne
 end
 
 section
@@ -738,69 +738,69 @@ theorem valuation_constant_add_small_eq_one {u : Valuation F Γ} (hu : IsGeometr
   rw [u.map_add_eq_of_lt_left (by rwa [place_const_eq_one5 hu hc]), place_const_eq_one5 hu hc]
 
 theorem derivation_regular_at_affine_point [CharZero K] (hα : α ^ 3 ≠ 27) {u : Valuation F Γ} (hu : IsGeometricValuation K u)
-    (hd : NormalizedWeierstrassModel D α x y) {x0 hyPos : K} (h0 : hyPos ^ 2 + α * x0 * hyPos + hyPos = x0 ^ 3)
-    (hx0 : u (x - algebraMap K F x0) < 1) (hy0 : u (y - algebraMap K F hyPos) < 1) :
+    (hd : NormalizedWeierstrassModel D α x y) {x0 yZero3 : K} (h0 : yZero3 ^ 2 + α * x0 * yZero3 + yZero3 = x0 ^ 3)
+    (hx0 : u (x - algebraMap K F x0) < 1) (hy0 : u (y - algebraMap K F yZero3) < 1) :
     ∀ g, u g ≤ 1 → u (D g) ≤ 1 := by
   have hxm : x ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
-  have hMean : y ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
+  have hyMem65 : y ∈ Algebra.adjoin K {x, y} := Algebra.subset_adjoin (by simp)
   have hc : ∀ c : K, algebraMap K F c ∈ Algebra.adjoin K {x, y} :=
     fun c => Subalgebra.algebraMap_mem _ c
   have H0 := congrArg (algebraMap K F) h0
   simp only [map_add, map_mul, map_pow] at H0
-  have hRatioBound : ∀ g, ∃ a ∈ Algebra.adjoin K {x, y}, ∃ b ∈ Algebra.adjoin K {x, y}, g = a / b := by
+  have hRatioRep : ∀ g, ∃ a ∈ Algebra.adjoin K {x, y}, ∃ b ∈ Algebra.adjoin K {x, y}, g = a / b := by
     intro g
     have hg : g ∈ K⟮x, y⟯ := by rw [hd.gen]; trivial
     exact mem_adjoin_iff_div.mp hg
-  have hCoeff2 : D x ∈ Algebra.adjoin K {x, y} := by
+  have hDxMemAdjoin : D x ∈ Algebra.adjoin K {x, y} := by
     rw [hd.field]
-    exact add_mem (add_mem (mul_mem (by simpa using hc 2) hMean) (mul_mem (hc α) hxm)) (one_mem _)
-  have hD2 : D y ∈ Algebra.adjoin K {x, y} := by
+    exact add_mem (add_mem (mul_mem (by simpa using hc 2) hyMem65) (mul_mem (hc α) hxm)) (one_mem _)
+  have hDyMemAdjoin : D y ∈ Algebra.adjoin K {x, y} := by
     rw [derivation_y_eq hd]
-    exact sub_mem (mul_mem (by simpa using hc 3) (pow_mem hxm 2)) (mul_mem (hc α) hMean)
-  have hxZeroEq : x - algebraMap K F x0 ≠ 0 := by
+    exact sub_mem (mul_mem (by simpa using hc 3) (pow_mem hxm 2)) (mul_mem (hc α) hyMem65)
+  have hXSubX0NeZero : x - algebraMap K F x0 ≠ 0 := by
     intro h
     apply aeval_ne_zero_of_transcendental6 hd.free (X_sub_C_ne_zero x0)
     simpa using h
-  have hValNeZero : y - algebraMap K F hyPos ≠ 0 := by
+  have hYSubConstNeZero : y - algebraMap K F yZero3 ≠ 0 := by
     intro h
-    apply lam_ne_y hd (RatFunc.C hyPos)
+    apply lam_ne_y hd (RatFunc.C yZero3)
     rw [lam_C]
     linear_combination -h
-  have hAB : (y - algebraMap K F hyPos) * (y + algebraMap K F hyPos + algebraMap K F α * x + 1) =
+  have hAB : (y - algebraMap K F yZero3) * (y + algebraMap K F yZero3 + algebraMap K F α * x + 1) =
       (x - algebraMap K F x0) * (x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
-        algebraMap K F α * algebraMap K F hyPos) := by
+        algebraMap K F α * algebraMap K F yZero3) := by
     linear_combination hd.eq - H0
-  have hBetaPos2 : y + algebraMap K F hyPos + algebraMap K F α * x + 1 ∈ Algebra.adjoin K {x, y} :=
-    add_mem (add_mem (add_mem hMean (hc hyPos)) (mul_mem (hc α) hxm)) (one_mem _)
-  have hBLe : x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
-      algebraMap K F α * algebraMap K F hyPos ∈ Algebra.adjoin K {x, y} :=
+  have hYLinearMemAdjoin : y + algebraMap K F yZero3 + algebraMap K F α * x + 1 ∈ Algebra.adjoin K {x, y} :=
+    add_mem (add_mem (add_mem hyMem65 (hc yZero3)) (mul_mem (hc α) hxm)) (one_mem _)
+  have hQuadraticExpr : x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
+      algebraMap K F α * algebraMap K F yZero3 ∈ Algebra.adjoin K {x, y} :=
     sub_mem (add_mem (add_mem (pow_mem hxm 2) (mul_mem hxm (hc x0))) (pow_mem (hc x0) 2))
-      (mul_mem (hc α) (hc hyPos))
+      (mul_mem (hc α) (hc yZero3))
   have hle := valuation_le_one_of_mem_adjoin_pair hu (place_le_one_of_sub_const_le_one hu hx0.le) (place_le_one_of_sub_const_le_one hu hy0.le)
-  by_cases he : 2 * hyPos + α * x0 + 1 = 0
+  by_cases he : 2 * yZero3 + α * x0 + 1 = 0
   · have hB1 : u (x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
-        algebraMap K F α * algebraMap K F hyPos) = 1 := by
+        algebraMap K F α * algebraMap K F yZero3) = 1 := by
       have e : x ^ 2 + x * algebraMap K F x0 + algebraMap K F x0 ^ 2 -
-          algebraMap K F α * algebraMap K F hyPos = algebraMap K F (3 * x0 ^ 2 - α * hyPos) +
+          algebraMap K F α * algebraMap K F yZero3 = algebraMap K F (3 * x0 ^ 2 - α * yZero3) +
           (x - algebraMap K F x0) * (x + 2 * algebraMap K F x0) := by
         simp only [map_sub, map_mul, map_pow, map_ofNat]; ring
       rw [e]
       refine valuation_constant_add_small_eq_one hu (cubic_dx_ne_zero_of_dy_zero hα h0 he) ?_
       rw [map_mul]
       exact mul_lt_one_of_lt_of_le2 hx0 (hle _ (add_mem hxm (mul_mem (by simpa using hc 2) (hc x0))))
-    exact derivation_preserves_subring_of_generators hu D hx0 hy0 hValNeZero hy0 hBLe hBetaPos2 (one_mem _) (one_mem _) hB1 (map_one u)
-      hAB.symm (by ring) hRatioBound hCoeff2 hD2
-  · have hA1 : u (y + algebraMap K F hyPos + algebraMap K F α * x + 1) = 1 := by
-      have e : y + algebraMap K F hyPos + algebraMap K F α * x + 1 =
-          algebraMap K F (2 * hyPos + α * x0 + 1) + ((y - algebraMap K F hyPos) +
+    exact derivation_preserves_subring_of_generators hu D hx0 hy0 hYSubConstNeZero hy0 hQuadraticExpr hYLinearMemAdjoin (one_mem _) (one_mem _) hB1 (map_one u)
+      hAB.symm (by ring) hRatioRep hDxMemAdjoin hDyMemAdjoin
+  · have hA1 : u (y + algebraMap K F yZero3 + algebraMap K F α * x + 1) = 1 := by
+      have e : y + algebraMap K F yZero3 + algebraMap K F α * x + 1 =
+          algebraMap K F (2 * yZero3 + α * x0 + 1) + ((y - algebraMap K F yZero3) +
           algebraMap K F α * (x - algebraMap K F x0)) := by
         simp only [map_add, map_mul, map_one, map_ofNat]; ring
       rw [e]
       refine valuation_constant_add_small_eq_one hu he ((u.map_add _ _).trans_lt (max_lt hy0 ?_))
       rw [map_mul, mul_comm]
       exact mul_lt_one_of_lt_of_le2 hx0 (place_const_le_one3 hu α)
-    exact derivation_preserves_subring_of_generators hu D hx0 hy0 hxZeroEq hx0 (one_mem _) (one_mem _) hBetaPos2 hBLe (map_one u) hA1
-      (by ring) hAB hRatioBound hCoeff2 hD2
+    exact derivation_preserves_subring_of_generators hu D hx0 hy0 hXSubX0NeZero hx0 (one_mem _) (one_mem _) hYLinearMemAdjoin hQuadraticExpr (map_one u) hA1
+      (by ring) hAB hRatioRep hDxMemAdjoin hDyMemAdjoin
 end
 
 section
@@ -816,12 +816,12 @@ theorem derivation_regular_at_infinity [CharZero K] {u : Valuation F Γ} (hu : I
   have hx0 : x ≠ 0 := by
     rintro rfl; rw [map_zero] at hx; exact absurd hx (not_lt.mpr zero_le)
   have hs0 : y⁻¹ ≠ 0 := inv_ne_zero hy0
-  have hPos12 : x * y⁻¹ ≠ 0 := mul_ne_zero hx0 hs0
+  have hRatioNe19 : x * y⁻¹ ≠ 0 := mul_ne_zero hx0 hs0
   have htm : x * y⁻¹ ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := Algebra.subset_adjoin (by simp)
-  have hOff2 : y⁻¹ ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := Algebra.subset_adjoin (by simp)
+  have hInvYMemAdjoin : y⁻¹ ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := Algebra.subset_adjoin (by simp)
   have hc : ∀ c : K, algebraMap K F c ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} :=
     fun c => Subalgebra.algebraMap_mem _ c
-  have scale2 : ∀ a ∈ Algebra.adjoin K {x, y}, ∃ n : ℕ,
+  have hAdjoinExistsPower : ∀ a ∈ Algebra.adjoin K {x, y}, ∃ n : ℕ,
       a * y⁻¹ ^ n ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := by
     intro a ha
     induction ha using Algebra.adjoin_induction with
@@ -836,7 +836,7 @@ theorem derivation_regular_at_infinity [CharZero K] {u : Valuation F Γ} (hu : I
       refine ⟨n + m, ?_⟩
       have e : (a + b) * y⁻¹ ^ (n + m) = a * y⁻¹ ^ n * y⁻¹ ^ m + b * y⁻¹ ^ m * y⁻¹ ^ n := by ring
       rw [e]
-      exact add_mem (mul_mem hn (pow_mem hOff2 m)) (mul_mem hm (pow_mem hOff2 n))
+      exact add_mem (mul_mem hn (pow_mem hInvYMemAdjoin m)) (mul_mem hm (pow_mem hInvYMemAdjoin n))
     | mul a b _ _ ha hb =>
       obtain ⟨n, hn⟩ := ha
       obtain ⟨m, hm⟩ := hb
@@ -844,31 +844,31 @@ theorem derivation_regular_at_infinity [CharZero K] {u : Valuation F Γ} (hu : I
       have e : a * b * y⁻¹ ^ (n + m) = a * y⁻¹ ^ n * (b * y⁻¹ ^ m) := by ring
       rw [e]
       exact mul_mem hn hm
-  have hRatioBound : ∀ g, ∃ a ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹},
+  have hRatioRep : ∀ g, ∃ a ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹},
       ∃ b ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹}, g = a / b := by
     intro g
     have hg : g ∈ K⟮x, y⟯ := by rw [hd.gen]; trivial
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_adjoin_iff_div.mp hg
-    obtain ⟨n, hn⟩ := scale2 a ha
-    obtain ⟨m, hm⟩ := scale2 b hb
-    refine ⟨a * y⁻¹ ^ n * y⁻¹ ^ m, mul_mem hn (pow_mem hOff2 m),
-      b * y⁻¹ ^ m * y⁻¹ ^ n, mul_mem hm (pow_mem hOff2 n), ?_⟩
+    obtain ⟨n, hn⟩ := hAdjoinExistsPower a ha
+    obtain ⟨m, hm⟩ := hAdjoinExistsPower b hb
+    refine ⟨a * y⁻¹ ^ n * y⁻¹ ^ m, mul_mem hn (pow_mem hInvYMemAdjoin m),
+      b * y⁻¹ ^ m * y⁻¹ ^ n, mul_mem hm (pow_mem hInvYMemAdjoin n), ?_⟩
     field_simp
   have hDs : D y⁻¹ = -3 * (x * y⁻¹) ^ 2 + algebraMap K F α * y⁻¹ := by
     rw [Derivation.leibniz_inv, derivation_y_eq hd, smul_eq_mul]
     field_simp
     ring
-  have hDNe : D (x * y⁻¹) = -1 - algebraMap K F α * (x * y⁻¹) - 2 * y⁻¹ := by
+  have hDerivXMulInvY : D (x * y⁻¹) = -1 - algebraMap K F α * (x * y⁻¹) - 2 * y⁻¹ := by
     rw [Derivation.leibniz, hDs, hd.field, smul_eq_mul, smul_eq_mul]
     field_simp
     linear_combination 3 * hd.eq
   have hDMemXY : D (x * y⁻¹) ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := by
-    rw [hDNe]
+    rw [hDerivXMulInvY]
     exact sub_mem (sub_mem (neg_mem (one_mem _)) (mul_mem (hc α) htm))
-      (mul_mem (by simpa using hc 2) hOff2)
-  have hDMemInv : D y⁻¹ ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := by
+      (mul_mem (by simpa using hc 2) hInvYMemAdjoin)
+  have hDerivInvYMemAdjoin : D y⁻¹ ∈ Algebra.adjoin K {x * y⁻¹, y⁻¹} := by
     rw [hDs]
-    exact add_mem (mul_mem (by simpa using hc (-3)) (pow_mem htm 2)) (mul_mem (hc α) hOff2)
+    exact add_mem (mul_mem (by simpa using hc (-3)) (pow_mem htm 2)) (mul_mem (hc α) hInvYMemAdjoin)
   have hS : u (1 + algebraMap K F α * (x * y⁻¹) + y⁻¹) = 1 := by
     rw [add_assoc]
     apply u.map_one_add_of_lt
@@ -880,10 +880,10 @@ theorem derivation_regular_at_infinity [CharZero K] {u : Valuation F Γ} (hu : I
     rw [map_zero, sub_zero]
     field_simp
     linear_combination hd.eq
-  exact derivation_preserves_subring_of_generators hu D (p0 := 0) (q0 := 0) (by simpa using ht) (by simpa using hs) hPos12 ht
+  exact derivation_preserves_subring_of_generators hu D (p0 := 0) (q0 := 0) (by simpa using ht) (by simpa using hs) hRatioNe19 ht
     (one_mem _) (one_mem _)
-    (add_mem (add_mem (one_mem _) (mul_mem (hc α) htm)) hOff2) (pow_mem htm 2)
-    (map_one u) hS (by simp) h2 hRatioBound hDMemXY hDMemInv
+    (add_mem (add_mem (one_mem _) (mul_mem (hc α) htm)) hInvYMemAdjoin) (pow_mem htm 2)
+    (map_one u) hS (by simp) h2 hRatioRep hDMemXY hDerivInvYMemAdjoin
 
 theorem derivation_preserves_valuation_subring [CharZero K] [IsAlgClosed K] (hα : α ^ 3 ≠ 27) (hd : NormalizedWeierstrassModel D α x y) :
     ∀ u, IsGeometricValuation K u → ∀ g, u g ≤ 1 → u (D g) ≤ 1 := by
@@ -891,7 +891,7 @@ theorem derivation_preserves_valuation_subring [CharZero K] [IsAlgClosed K] (hα
   by_cases hx : u x ≤ 1
   · by_cases hc : ∃ c : K, u (x - algebraMap K F c) < 1
     · obtain ⟨x0, hx0⟩ := hc
-      obtain ⟨hyPos, h0, hy0⟩ := exists_y_residue_of_x_residue hu hd hx0
+      obtain ⟨yZero3, h0, hy0⟩ := exists_y_residue_of_x_residue hu hd hx0
       exact derivation_regular_at_affine_point hα hu hd h0 hx0 hy0 g hg
     · exact place_le_one_of_no_x_residue hu hd hx (fun c h => hc ⟨c, h⟩) _
   · exact derivation_regular_at_infinity hu hd (not_le.mp hx) g hg
@@ -978,15 +978,15 @@ theorem exists_geometric_valuation_lt_one [CharZero K] {z y : F} (hz : Transcend
   have _ : Algebra.IsSeparable (RatFunc K) F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have := integralClosure.isDedekindDomain K[X] (RatFunc K) F
   have := integralClosure.isFractionRing_of_finite_extension (A := K[X]) (RatFunc K) F
-  have hNotMem : IsIntegral K[X] z := by
+  have hZIntegral : IsIntegral K[X] z := by
     have e : z = algebraMap K[X] F X := by
       change z = aeval z X
       rw [aeval_X]
     rw [e]
     exact isIntegral_algebraMap
-  have hZero : z ≠ 0 := fun h => hz (by rw [h]; exact isAlgebraic_zero)
-  let subspaceLiftSum : integralClosure K[X] F := ⟨z, hNotMem⟩
-  have hUnit : ¬ IsUnit subspaceLiftSum := by
+  have hZNeZero : z ≠ 0 := fun h => hz (by rw [h]; exact isAlgebraic_zero)
+  let integralZ : integralClosure K[X] F := ⟨z, hZIntegral⟩
+  have hIntegralZNotUnit : ¬ IsUnit integralZ := by
     rintro ⟨w, hw⟩
     have h1 : z * ((w⁻¹ : (integralClosure K[X] F)ˣ) : integralClosure K[X] F).1 = 1 := by
       have := congrArg Subtype.val w.mul_inv
@@ -1001,37 +1001,37 @@ theorem exists_geometric_valuation_lt_one [CharZero K] {z y : F} (hz : Transcend
       change lam hz RatFunc.X⁻¹ = z⁻¹
       rw [map_inv₀, lam_X]
     obtain ⟨P, hP⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint'
-    have hRestriction2 : P * X = 1 := by
+    have hPMulXEqOne : P * X = 1 := by
       apply RatFunc.algebraMap_injective K
       rw [map_mul, hP, RatFunc.algebraMap_X, map_one, inv_mul_cancel₀ RatFunc.X_ne_zero]
-    have := congrArg (eval 0) hRestriction2
+    have := congrArg (eval 0) hPMulXEqOne
     simp at this
-  obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal (Ideal.span {subspaceLiftSum})
-    (by rw [Ne, Ideal.span_singleton_eq_top]; exact hUnit)
+  obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal (Ideal.span {integralZ})
+    (by rw [Ne, Ideal.span_singleton_eq_top]; exact hIntegralZNotUnit)
   have hMb : M ≠ ⊥ := by
     intro h
-    have := hle (Ideal.mem_span_singleton_self subspaceLiftSum)
+    have := hle (Ideal.mem_span_singleton_self integralZ)
     rw [h, Ideal.mem_bot] at this
-    exact hZero (congrArg Subtype.val this)
+    exact hZNeZero (congrArg Subtype.val this)
   let P : IsDedekindDomain.HeightOneSpectrum (integralClosure K[X] F) := ⟨M, hM.isPrime, hMb⟩
   have hvc : ∀ c : K, c ≠ 0 → P.valuation F (algebraMap K F c) = 1 := by
-    have hLeOne2 : ∀ c : K, P.valuation F (algebraMap K F c) ≤ 1 := by
+    have hConstValLeOne : ∀ c : K, P.valuation F (algebraMap K F c) ≤ 1 := by
       intro c
-      have hB3 : IsIntegral K[X] (algebraMap K F c) := by
+      have hConstIntegral : IsIntegral K[X] (algebraMap K F c) := by
         have e : algebraMap K F c = algebraMap K[X] F (C c) := by
           change algebraMap K F c = aeval z (C c)
           rw [aeval_C]
         rw [e]
         exact isIntegral_algebraMap
-      exact P.valuation_le_one ⟨_, hB3⟩
+      exact P.valuation_le_one ⟨_, hConstIntegral⟩
     intro c hc
     have hmul : P.valuation F (algebraMap K F c) * P.valuation F (algebraMap K F c⁻¹) = 1 := by
       rw [← map_mul, ← map_mul, mul_inv_cancel₀ hc, map_one, map_one]
-    apply le_antisymm (hLeOne2 c)
+    apply le_antisymm (hConstValLeOne c)
     rw [← hmul]
-    exact mul_le_of_le_one_right' (hLeOne2 c⁻¹)
-  refine ⟨_, place_of_integer_valuation _ hvc, mapped_valuation_lt_one _ hvc hZero ?_⟩
-  exact (P.valuation_lt_one_iff_mem subspaceLiftSum).mpr (hle (Ideal.mem_span_singleton_self subspaceLiftSum))
+    exact mul_le_of_le_one_right' (hConstValLeOne c⁻¹)
+  refine ⟨_, place_of_integer_valuation _ hvc, mapped_valuation_lt_one _ hvc hZNeZero ?_⟩
+  exact (P.valuation_lt_one_iff_mem integralZ).mpr (hle (Ideal.mem_span_singleton_self integralZ))
 end
 
 section
@@ -1161,7 +1161,7 @@ theorem one_lt_aeval_of_one_lt_place {u : Valuation F Γ} (hu : IsGeometricValua
     intro P hP
     apply step
     have hQ : (divX P).natDegree = 0 := by rw [natDegree_divX_eq_natDegree_tsub_one, hP]
-    have hQNonneg : divX P ≠ 0 := by
+    have hQuotNe5 : divX P ≠ 0 := by
       intro h
       have e := X_mul_divX_add P
       rw [h, mul_zero, zero_add] at e
@@ -1169,7 +1169,7 @@ theorem one_lt_aeval_of_one_lt_place {u : Valuation F Γ} (hu : IsGeometricValua
       omega
     rw [eq_C_of_natDegree_eq_zero hQ, aeval_C, place_const_eq_one5 hu]
     intro h0
-    apply hQNonneg
+    apply hQuotNe5
     rw [eq_C_of_natDegree_eq_zero hQ, h0, C_0]
   | succ n ih =>
     intro P hP
@@ -1194,7 +1194,7 @@ theorem exists_geometric_valuation_gt_one_on_x [CharZero K] (hd : NormalizedWeie
     ∃ u : Valuation F Γ, IsGeometricValuation K u ∧ 1 < u x := by
   have hz : Transcendental K x⁻¹ := fun h => hd.free (IsAlgebraic.inv_iff.mp h)
   have hw : lam hz RatFunc.X⁻¹ = x := by rw [map_inv₀, lam_X, inv_inv]
-  obtain ⟨u, hu, huSpec⟩ : ∃ u : Valuation F Γ, IsGeometricValuation K u ∧ u x⁻¹ < 1 := by
+  obtain ⟨u, hu, hPlaceGt⟩ : ∃ u : Valuation F Γ, IsGeometricValuation K u ∧ u x⁻¹ < 1 := by
     apply exists_geometric_valuation_lt_one hz (y := y)
     intro g
     obtain ⟨r, s, rfl⟩ := exists_eq_lam_add_lam_mul_y hd g
@@ -1203,7 +1203,7 @@ theorem exists_geometric_valuation_gt_one_on_x [CharZero K] (hd : NormalizedWeie
     exact ⟨r', s', by rw [hr', hs']⟩
   refine ⟨u, hu, ?_⟩
   have hx0 : x ≠ 0 := fun h => hd.free (by rw [h]; exact isAlgebraic_zero)
-  have h1 := (place_lt_one_iff_order_pos2 hu (inv_ne_zero hx0)).mp huSpec
+  have h1 := (place_lt_one_iff_order_pos2 hu (inv_ne_zero hx0)).mp hPlaceGt
   have h2 := valuation_order_map_mul5 (u := u) (inv_ne_zero hx0) hx0
   rw [inv_mul_cancel₀ hx0, map_one, valuation_order_one5] at h2
   exact (one_lt_place_iff_order_neg hu hx0).mpr (by omega)
@@ -1213,10 +1213,10 @@ theorem ratFunc_constant_of_bounded_at_places [CharZero K] [IsAlgClosed K] (hd :
     ∃ c : K, r = algebraMap K (RatFunc K) c := by
   have hden : r.denom = 1 := by
     by_contra hNonzero
-    have hdNonneg : r.denom.natDegree ≠ 0 := fun h0 =>
+    have hDenomDegreeNeZero : r.denom.natDegree ≠ 0 := fun h0 =>
       hNonzero ((Polynomial.Monic.natDegree_eq_zero (RatFunc.monic_denom r)).mp h0)
     obtain ⟨a, ha⟩ := IsAlgClosed.exists_root r.denom
-      (by rw [degree_eq_natDegree r.denom_ne_zero]; exact_mod_cast hdNonneg)
+      (by rw [degree_eq_natDegree r.denom_ne_zero]; exact_mod_cast hDenomDegreeNeZero)
     obtain ⟨u, hu, hua⟩ := exists_place_with_x_residue hd a
     have hx1 : u x ≤ 1 := place_le_one_of_sub_const_le_one hu hua.le
     have hAevalLt : u (aeval x r.denom) < 1 := by
@@ -1229,8 +1229,8 @@ theorem ratFunc_constant_of_bounded_at_places [CharZero K] [IsAlgClosed K] (hd :
       rw [eval_add, eval_mul, eval_mul, h0, ha.eq_zero, eval_one] at this
       simp at this
     have hnum : u (aeval x r.num) = 1 := by
-      have hRoot5 : (r.num - C (r.num.eval a)).IsRoot a := by simp [IsRoot]
-      have e := mul_divByMonic_eq_iff_isRoot.mpr hRoot5
+      have hSubEvalIsRoot : (r.num - C (r.num.eval a)).IsRoot a := by simp [IsRoot]
+      have e := mul_divByMonic_eq_iff_isRoot.mpr hSubEvalIsRoot
       have e2 : aeval x r.num = algebraMap K F (r.num.eval a) + (x - algebraMap K F a) *
           aeval x ((r.num - C (r.num.eval a)) /ₘ (X - C a)) := by
         have := congrArg (aeval x) e
@@ -1239,24 +1239,24 @@ theorem ratFunc_constant_of_bounded_at_places [CharZero K] [IsAlgClosed K] (hd :
         ring
       rw [e2]
       exact valuation_constant_add_small_eq_one hu hna (by rw [map_mul]; exact mul_lt_one_of_lt_of_le2 hua (valuation_aeval_le_one14 hu hx1 _))
-    have e3 : aeval x r.num = lam hd.free r * aeval x r.denom := by
+    have hEvalNumEqLamMulDenom : aeval x r.num = lam hd.free r * aeval x r.denom := by
       rw [lam_eq_num_div_denom]
       field_simp [aeval_ne_zero_of_transcendental6 hd.free r.denom_ne_zero]
     have hlt : u (aeval x r.num) < 1 := by
-      rw [e3, map_mul, mul_comm]
+      rw [hEvalNumEqLamMulDenom, map_mul, mul_comm]
       exact mul_lt_one_of_lt_of_le2 hAevalLt (h u hu)
     rw [hnum] at hlt
     exact lt_irrefl _ hlt
-  have hNeZero9 : r.num.natDegree = 0 := by
+  have hNumDegreeZero : r.num.natDegree = 0 := by
     by_contra hNonzero
-    obtain ⟨u, hu, huSpec⟩ := exists_geometric_valuation_gt_one_on_x hd
-    have hgt := one_lt_aeval_of_one_lt_place hu huSpec (r.num.natDegree - 1) r.num (by omega)
+    obtain ⟨u, hu, hPlaceGt⟩ := exists_geometric_valuation_gt_one_on_x hd
+    have hgt := one_lt_aeval_of_one_lt_place hu hPlaceGt (r.num.natDegree - 1) r.num (by omega)
     have hl := h u hu
     rw [lam_eq_num_div_denom, hden, map_one, div_one] at hl
     exact absurd hgt (not_lt.mpr hl)
   refine ⟨r.num.coeff 0, ?_⟩
   conv_lhs => rw [← RatFunc.num_div_denom r]
-  rw [hden, eq_C_of_natDegree_eq_zero hNeZero9, map_one, div_one, RatFunc.algebraMap_C,
+  rw [hden, eq_C_of_natDegree_eq_zero hNumDegreeZero, map_one, div_one, RatFunc.algebraMap_C,
     RatFunc.algebraMap_eq_C, coeff_C_zero]
 
 theorem exists_constant_of_no_poles [CharZero K] [IsAlgClosed K] (hd : NormalizedWeierstrassModel D α x y) (g : F)
@@ -1271,13 +1271,13 @@ theorem exists_constant_of_no_poles [CharZero K] [IsAlgClosed K] (hd : Normalize
   obtain ⟨n, hn⟩ := ratFunc_constant_of_bounded_at_places hd _ (fun u hu => by
     rw [← mul_sig_eq_quadratic_norm hd, map_mul]
     exact mul_le_one' (hg u hu) (hs u hu))
-  have hStepError := add_sig_eq_trace hd a b
+  have hABAux := add_sig_eq_trace hd a b
   have hnm := mul_sig_eq_quadratic_norm hd a b
-  rw [ht, AlgHom.commutes] at hStepError
+  rw [ht, AlgHom.commutes] at hABAux
   rw [hn, AlgHom.commutes] at hnm
-  have hdeg : (X ^ 2 - C t * X + C n : K[X]).degree = 2 := by compute_degree!
+  have hDegTwo2 : (X ^ 2 - C t * X + C n : K[X]).degree = 2 := by compute_degree!
   obtain ⟨r1, hr1⟩ := IsAlgClosed.exists_root (X ^ 2 - C t * X + C n : K[X])
-    (by rw [hdeg]; norm_num)
+    (by rw [hDegTwo2]; norm_num)
   have hr : r1 ^ 2 - t * r1 + n = 0 := by
     simpa [IsRoot] using hr1
   have hR := congrArg (algebraMap K F) hr
@@ -1285,7 +1285,7 @@ theorem exists_constant_of_no_poles [CharZero K] [IsAlgClosed K] (hd : Normalize
   have hfac : (lam hd.free a + lam hd.free b * y - algebraMap K F r1) *
       (lam hd.free a + lam hd.free b * y - algebraMap K F (t - r1)) = 0 := by
     rw [map_sub]
-    linear_combination (lam hd.free a + lam hd.free b * y) * hStepError - hnm - hR
+    linear_combination (lam hd.free a + lam hd.free b * y) * hABAux - hnm - hR
   rcases mul_eq_zero.mp hfac with h | h
   · exact ⟨r1, sub_eq_zero.mp h⟩
   · exact ⟨t - r1, sub_eq_zero.mp h⟩

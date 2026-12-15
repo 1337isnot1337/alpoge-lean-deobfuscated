@@ -88,32 +88,32 @@ private theorem homogeneous_lift_in_derivative_ideal (S N : ℕ) (p : ℕ) [Fact
     simp only [pow_zero, pow_one]
     omega
   | succ S ih =>
-    have hNLeMul : N + 1 ≤ (N + 1) ^ 2 ^ (S + 1) := Nat.le_self_pow (by positivity) _
+    have hLeSelfPow : N + 1 ≤ (N + 1) ^ 2 ^ (S + 1) := Nat.le_self_pow (by positivity) _
     by_cases h1 : ∀ l, dep l = 1
     · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := homogeneous_preimage_of_depth_one h1 hQ hγ
       have : δ ≤ N := Nat.cast_le.1 (hUpper8.trans_le hN)
       exact ⟨h, δ, hh, hδ, by omega, PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
-    have hLogTwo3 : 2 ≤ dep l := by have := h0 l; omega
-    obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := reduce_depth_in_derivative_ideal hLogTwo3 hQ hγ hN (by omega)
-    obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hLogTwo3 hS
-    have hStep17 : ((N + 1) * N + 1) ^ 2 ^ S ≤ (N + 1) ^ 2 ^ (S + 1) := by
+    have hDepTwo : 2 ≤ dep l := by have := h0 l; omega
+    obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := reduce_depth_in_derivative_ideal hDepTwo hQ hγ hN (by omega)
+    obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hDepTwo hS
+    have hPowLe : ((N + 1) * N + 1) ^ 2 ^ S ≤ (N + 1) ^ 2 ^ (S + 1) := by
       rw [pow_succ', pow_mul]
       exact Nat.pow_le_pow_left (by rw [sq]; nlinarith [Nat.zero_le N]) _
-    obtain ⟨h, δ, hh, hδ, hDeltaLeKappa, hb⟩ :=
-      ih ((N + 1) * N) (hStep17.trans_lt hp) _ Q' γ' hDepthBound hS' hQ' hγ' hN'
-    refine ⟨h, δ, hh, hδ, hDeltaLeKappa.trans hStep17, ?_⟩
+    obtain ⟨h, δ, hh, hδ, hDegBound44, hb⟩ :=
+      ih ((N + 1) * N) (hPowLe.trans_lt hp) _ Q' γ' hDepthBound hS' hQ' hγ' hN'
+    refine ⟨h, δ, hh, hδ, hDegBound44.trans hPowLe, ?_⟩
     have h2 : (2 * (S + 1 : ℕ) : ℝ) = 2 + 2 * S := by push_cast; ring
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)
 
 private theorem third_iterate_le_jump {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G^[3] b ≤ jump2 G b := by
-  have auxiliaryBlockCompatibility : id ≤ G := fun x => by
+  have hIdLe : id ≤ G := fun x => by
     have h1 : x + 2 ≤ (x + 2) ^ (x + 2) := Nat.le_self_pow (by omega) _
     have h2 := hG.2 x
     change x ≤ G x
     omega
-  have hmono := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility
+  have hmono := Function.monotone_iterate_of_id_le hIdLe
   refine hmono ?_ b
   have h1 : G^[1] b ≤ G^[99] b := hmono (by norm_num) b
   have h2 : 2 ^ 2 ≤ (b + 2) ^ (b + 2) :=
@@ -134,15 +134,15 @@ private theorem elimination_cost_le_third_iterate {G : ℕ → ℕ} (hG : Good G
   have hyz : 2 ^ y ≤ z := (Nat.pow_le_pow_left (by omega) _).trans
     ((Nat.pow_le_pow_right (by omega) (by omega)).trans hz)
   have hy2 : (y + 2) ^ 2 ≤ z := (Nat.pow_le_pow_right (by omega) (by omega)).trans hz
-  have hsq : ∀ u v, u ≤ b + 2 → v ≤ b + 2 → u * v ≤ y := fun u v hu hWitness =>
-    (Nat.mul_le_mul hu hWitness).trans ((sq (b + 2)).symm.le.trans hb2)
+  have hsq : ∀ u v, u ≤ b + 2 → v ≤ b + 2 → u * v ≤ y := fun u v hu hvLe =>
+    (Nat.mul_le_mul hu hvLe).trans ((sq (b + 2)).symm.le.trans hb2)
   have hS : (s + 1) * (n - 1) ≤ y := hsq _ _ (by omega) (by omega)
   have hN : n * k ≤ y := hsq _ _ (by omega) (by omega)
   have hsn : (s + 1) * n ≤ y := hsq _ _ (by omega) (by omega)
-  have hPowBound8 : (n * k + 1) ^ 2 ^ ((s + 1) * (n - 1)) ≤ (z + 1) ^ z :=
+  have hKappaLe : (n * k + 1) ^ 2 ^ ((s + 1) * (n - 1)) ≤ (z + 1) ^ z :=
     (Nat.pow_le_pow_left (by nlinarith) _).trans (Nat.pow_le_pow_right (by omega)
       ((Nat.pow_le_pow_right (by omega) hS).trans hyz))
-  have hSizeLe14 : 2 * (s + 1) * n ≤ z := by
+  have hLinLe : 2 * (s + 1) * n ≤ z := by
     have h1 : 2 * (s + 1) * n = 2 * ((s + 1) * n) := by ring
     have h2 : 2 * y ≤ (y + 2) ^ 2 := by nlinarith
     omega
@@ -158,21 +158,21 @@ private theorem elimination_cost_le_third_iterate {G : ℕ → ℕ} (hG : Good G
 
 theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
   intro clear G G' hG s n k hn
-  have hGood : Good G := hG.1
+  have hGMono : Good G := hG.1
   set κ := (n * k + 1) ^ 2 ^ ((s + 1) * (n - 1))
-  refine ⟨κ + 2 * (s + 1) * n, (elimination_cost_le_third_iterate hGood s n k).trans
-    ((third_iterate_le_jump hGood _).trans (hG.2 _)), fun p _ hp K _ _ _ Q hQNonneg hQCondition => ?_⟩
+  refine ⟨κ + 2 * (s + 1) * n, (elimination_cost_le_third_iterate hGMono s n k).trans
+    ((third_iterate_le_jump hGMono _).trans (hG.2 _)), fun p _ hp K _ _ _ Q hQProp hQDeg => ?_⟩
   classical
-  obtain ⟨Qs, hQsDeg, hClosed4⟩ := clear p K (Fin s) n k Q hn hQCondition
+  obtain ⟨Qs, hQsDeg, hQsProp⟩ := clear p K (Fin s) n k Q hn hQDeg
   have hEvalQs : ev K _ (affineChart p K s n) Qs = Q := by
-    have h1 := hClosed4 (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
+    have h1 := hQsProp (JetCoeffIndex K n (Fin s)) 1 (wittVariables p _ K)
     simp only [mul_one, WittVector.one_coeff_zero, one_pow, one_mul, ev_witt_variables] at h1
     exact h1
-  have hQsNeZero : Qs ≠ 0 := fun h => hQNonneg (by rw [← hEvalQs, h, map_zero])
-  obtain ⟨h, δ, hhNonneg2, hhom, hDeltaLeKappa, hDFamily⟩ := homogeneous_lift_in_derivative_ideal ((s + 1) * (n - 1)) (n * k) p
+  have hQsNeZero : Qs ≠ 0 := fun h => hQProp (by rw [← hEvalQs, h, map_zero])
+  obtain ⟨h, δ, hhDeg, hhom, hDegBound44, hhBound⟩ := homogeneous_lift_in_derivative_ideal ((s + 1) * (n - 1)) (n * k) p
     (lt_of_le_of_lt (Nat.le_add_right _ _) hp) K (Option (Fin s)) (fun _ => n) Qs ((n * k : ℕ) : ℝ)
     (fun _ => hn) (by simp) hQsNeZero hQsDeg le_rfl
-  have hHomFamilyBound := mem_span_derivative_products hQsDeg (homogeneous_lift_exactWeight (fun _ => hn) hhom) hDFamily
+  have hHomFamilyBound := mem_span_derivative_products hQsDeg (homogeneous_lift_exactWeight (fun _ => hn) hhom) hhBound
   obtain ⟨T, hT⟩ : ∃ T : Set (JetCoeffIndex K n (Fin s)), T = {x | ∃ J : WittMultiIndex fun _ : Fin s => n,
       indexWeight p 1 J ≤ ((2 * (s + 1) * n : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ), x = A * D p K J Q} :=
@@ -186,17 +186,17 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
     intro I hI A hA
     have hI' : indexWeight p 1 I ≤ ((2 * ((s + 1) * (n - 1)) : ℕ) : ℝ) := by exact_mod_cast hI
     have hw := weight_le_of_indexWeight_le (p := p) hn hI'
-    obtain ⟨t, c, hExp, hc⟩ := affine_coeff_weight_bound (k := k)
-      (N := 2 * ((s + 1) * (n - 1)) * p ^ (n - 1) + 1) (Nat.succ_pos _) hClosed4 I
+    obtain ⟨t, c, htProp, hc⟩ := affine_coeff_weight_bound (k := k)
+      (N := 2 * ((s + 1) * (n - 1)) * p ^ (n - 1) + 1) (Nat.succ_pos _) hQsProp I
       (by push_cast at hw ⊢; linarith)
-    rw [map_mul, hExp, Finset.sum_mul]
+    rw [map_mul, htProp, Finset.sum_mul]
     refine Submodule.sum_mem _ fun J _ => ?_
     by_cases hCoeffZero31 : c J = 0
     · rw [hCoeffZero31, zero_mul, zero_mul]
       exact zero_mem _
     obtain ⟨hJI, hcF⟩ := hc J hCoeffZero31
     have hA' : A ∈ weightAtMost p _ K 1 (κ : ℝ) :=
-      mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hDeltaLeKappa)
+      mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hDegBound44)
     have h1 : c J ∈ weightAtMost p _ K 1 ((2 * ((s + 1) * (n - 1)) : ℕ) : ℝ) :=
       coeff_mem_weightAtMost hn hcF (hJI.trans hw)
     have h2 := mul_mem_weightAtMost h1 (ev_affineChart_mem_weightAtMost hn hA')
@@ -220,8 +220,8 @@ theorem witt_elimination_of_clearing : derivativeIdealLiftStep := by
       ∃ A ∈ weightAtMost p (fun _ : Fin s => n) K 1 ((κ + 2 * (s + 1) * n : ℕ) : ℝ),
         (g i : JetCoeffIndex K n (Fin s)) = A * D p K J Q := fun i => (g i).2
   choose J hIndexJ A hA hgA using hg
-  refine ⟨m, J, fun i => f i • A i, dehomogenize7 K s h, dehomogenize_ne_zero hhom hhNonneg2,
-    (totalDegree_dehomogenize_le hhom).trans (hDeltaLeKappa.trans (Nat.le_add_right _ _)), ?_,
+  refine ⟨m, J, fun i => f i • A i, dehomogenize7 K s h, dehomogenize_ne_zero hhom hhDeg,
+    (totalDegree_dehomogenize_le hhom).trans (hDegBound44.trans (Nat.le_add_right _ _)), ?_,
     fun i => ⟨hIndexJ i, Submodule.smul_mem _ _ (hA i)⟩⟩
   rw [← hfg]
   refine Finset.sum_congr rfl fun i _ => ?_

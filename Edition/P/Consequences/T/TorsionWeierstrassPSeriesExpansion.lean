@@ -10,7 +10,7 @@ public import P.Consequences.F.FrickeAndKroneckerPropertyStatements
 
 @[expose] public section
 
-namespace ArithmeticResults.recursiveStep
+namespace ArithmeticResults.Modular2
 
 open UpperHalfPlane Complex Real
 open scoped MatrixGroups Manifold
@@ -28,9 +28,9 @@ private lemma mul_le_of_shifted_exponent_eq {p a n k N : ℕ} (hap : a < p) (hn 
     nlinarith [Nat.zero_le (n' * p' * k)]
   omega
 
-private lemma mul_norm_pow_mul_le_inv_mul_prod (hT0 : T ≠ 0) (hT : ‖T‖ < 1) {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+private lemma mul_norm_pow_mul_le_inv_mul_prod (hTNe10 : T ≠ 0) (hT : ‖T‖ < 1) {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     (k : ℝ) * ‖T‖ ^ (n * k) ≤ ‖T‖⁻¹ * (‖T‖ ^ n * ((k : ℝ) * ‖T‖ ^ k)) := by
-  have hr : 0 < ‖T‖ := norm_pos_iff.2 hT0
+  have hr : 0 < ‖T‖ := norm_pos_iff.2 hTNe10
   have hle : ‖T‖ ^ (n * k + 1) ≤ ‖T‖ ^ (n + k) :=
     pow_le_pow_of_le_one hr.le hT.le (by nlinarith)
   rw [pow_succ, pow_add] at hle
@@ -39,11 +39,11 @@ private lemma mul_norm_pow_mul_le_inv_mul_prod (hT0 : T ≠ 0) (hT : ‖T‖ < 1
   calc (k : ℝ) * ‖T‖ ^ (n * k) ≤ k * (‖T‖⁻¹ * (‖T‖ ^ n * ‖T‖ ^ k)) := by gcongr
     _ = _ := by ring
 
-private lemma summable_weighted_pow_of_mul_le_exponent (hT0 : T ≠ 0) (hT : ‖T‖ < 1) (c : ℂ) (hc : ‖c‖ = 1)
+private lemma summable_weighted_pow_of_mul_le_exponent (hTNe10 : T ≠ 0) (hT : ‖T‖ < 1) (c : ℂ) (hc : ‖c‖ = 1)
     (e : ℕ → ℕ → ℕ) (he : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ e n k) :
-    Summable (fun hExistsDirection : ℕ × ℕ => if 1 ≤ hExistsDirection.1 ∧ 1 ≤ hExistsDirection.2 then
-      (hExistsDirection.2 : ℂ) * c ^ hExistsDirection.2 * T ^ e hExistsDirection.1 hExistsDirection.2 else 0) := by
-  have hr : 0 < ‖T‖ := norm_pos_iff.2 hT0
+    Summable (fun indexPair10 : ℕ × ℕ => if 1 ≤ indexPair10.1 ∧ 1 ≤ indexPair10.2 then
+      (indexPair10.2 : ℂ) * c ^ indexPair10.2 * T ^ e indexPair10.1 indexPair10.2 else 0) := by
+  have hr : 0 < ‖T‖ := norm_pos_iff.2 hTNe10
   have hg : Summable (fun n : ℕ => ‖T‖ ^ n) := summable_geometric_of_lt_one hr.le hT
   have hk : Summable (fun k : ℕ => (k : ℝ) * ‖T‖ ^ k) :=
     (hasSum_coe_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (by rwa [Real.norm_of_nonneg hr.le])).summable
@@ -55,17 +55,16 @@ private lemma summable_weighted_pow_of_mul_le_exponent (hT0 : T ≠ 0) (hT : ‖
     calc (k : ℝ) * ‖T‖ ^ e n k ≤ k * ‖T‖ ^ (n * k) :=
           mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (norm_nonneg _) hT.le (he n k h.1 h.2))
             (Nat.cast_nonneg k)
-      _ ≤ _ := mul_norm_pow_mul_le_inv_mul_prod hT0 hT h.1 h.2
+      _ ≤ _ := mul_norm_pow_mul_le_inv_mul_prod hTNe10 hT h.1 h.2
   · rw [norm_zero]; positivity
 
-private lemma has_sum_weighted_pow_on_exponent_graph (hT0 : T ≠ 0) (hT : ‖T‖ < 1) (c : ℂ) (hc : ‖c‖ = 1)
+private lemma has_sum_weighted_pow_on_exponent_graph (hTNe10 : T ≠ 0) (hT : ‖T‖ < 1) (c : ℂ) (hc : ‖c‖ = 1)
     (e : ℕ → ℕ → ℕ) (he : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ e n k) :
     HasSum (fun x : (ℕ × ℕ) × ℕ => if (1 ≤ x.1.1 ∧ 1 ≤ x.1.2) ∧ e x.1.1 x.1.2 = x.2 then
         (x.1.2 : ℂ) * c ^ x.1.2 * T ^ x.2 else 0)
-      (∑' hExistsDirection : ℕ × ℕ,
-        if 1 ≤ hExistsDirection.1 ∧ 1 ≤ hExistsDirection.2 then (hExistsDirection.2 : ℂ) * c ^ hExistsDirection.2 *
-            T ^ e hExistsDirection.1 hExistsDirection.2 else 0) := by
-  have hinj : Function.Injective (fun hExistsDirection : ℕ × ℕ => (hExistsDirection, e hExistsDirection.1 hExistsDirection.2)) :=
+      (∑' indexPair10 : ℕ × ℕ,
+        if 1 ≤ indexPair10.1 ∧ 1 ≤ indexPair10.2 then (indexPair10.2 : ℂ) * c ^ indexPair10.2 * T ^ e indexPair10.1 indexPair10.2 else 0) := by
+  have hinj : Function.Injective (fun indexPair10 : ℕ × ℕ => (indexPair10, e indexPair10.1 indexPair10.2)) :=
     fun x y h => congrArg Prod.fst h
   refine (hinj.hasSum_iff ?_).1 ?_
   · rintro ⟨⟨n, k⟩, N⟩ hx
@@ -73,51 +72,51 @@ private lemma has_sum_weighted_pow_on_exponent_graph (hT0 : T ≠ 0) (hT : ‖T�
     refine ite_eq_right_iff.2 fun h => ?_
     obtain ⟨-, rfl⟩ := h
     exact (hx ⟨(n, k), rfl⟩).elim
-  · convert (summable_weighted_pow_of_mul_le_exponent hT0 hT c hc e he).hasSum using 1
+  · convert (summable_weighted_pow_of_mul_le_exponent hTNe10 hT c hc e he).hasSum using 1
     funext ⟨n, k⟩
     simp only [Function.comp_apply, and_true]
 
 
-private lemma factor_shifted_wp_series_terms {p a n k : ℕ} {w : ℂ} (hT0 : T ≠ 0) (hle : k * a ≤ p * n * k) :
+private lemma factor_shifted_wp_series_terms {p a n k : ℕ} {w : ℂ} (hTNe10 : T ≠ 0) (hle : k * a ≤ p * n * k) :
     (k : ℂ) * w ^ k * T ^ (p * n * k + k * a) + (k : ℂ) * w⁻¹ ^ k * T ^ (p * n * k - k * a) -
       2 * ((k : ℂ) * 1 ^ k * T ^ (p * n * k)) =
     (k : ℂ) * ((w * T ^ a) ^ k + (w * T ^ a)⁻¹ ^ k - 2) * (T ^ p) ^ (n * k) := by
-  rw [pow_sub₀ T hT0 hle]
+  rw [pow_sub₀ T hTNe10 hle]
   simp only [mul_pow, inv_pow, mul_inv, one_pow, ← pow_mul, pow_add]
   ring
 
-private lemma has_sum_wp_double_series_by_degree {p a : ℕ} {w : ℂ} (hap : a < p) (hw : ‖w‖ = 1) (hT0 : T ≠ 0)
+private lemma has_sum_wp_double_series_by_degree {p a : ℕ} {w : ℂ} (hap : a < p) (hw : ‖w‖ = 1) (hTNe10 : T ≠ 0)
     (hT : ‖T‖ < 1) :
     HasSum (fun N : ℕ => (∑ n ∈ Finset.Icc 1 N, ∑ k ∈ Finset.Icc 1 N, (k : ℂ) *
         ((if p * n * k + k * a = N then w ^ k else 0) +
           (if p * n * k = N + k * a then w⁻¹ ^ k else 0) -
           (if p * n * k = N then 2 else 0))) * T ^ N)
-      (∑' hExistsDirection : ℕ × ℕ, ((hExistsDirection.2 + 1 : ℕ) : ℂ) *
-        ((w * T ^ a) ^ (hExistsDirection.2 + 1) + (w * T ^ a)⁻¹ ^ (hExistsDirection.2 + 1) - 2) *
-        (T ^ p) ^ ((hExistsDirection.1 + 1) * (hExistsDirection.2 + 1))) := by
+      (∑' indexPair10 : ℕ × ℕ, ((indexPair10.2 + 1 : ℕ) : ℂ) *
+        ((w * T ^ a) ^ (indexPair10.2 + 1) + (w * T ^ a)⁻¹ ^ (indexPair10.2 + 1) - 2) *
+        (T ^ p) ^ ((indexPair10.1 + 1) * (indexPair10.2 + 1))) := by
   have hw' : ‖w⁻¹‖ = 1 := by rw [norm_inv, hw, inv_one]
   have h1 : ‖(1 : ℂ)‖ = 1 := norm_one
   have hka : ∀ n k, 1 ≤ n → k * a ≤ p * n * k := fun n k hn =>
     calc k * a ≤ k * p := Nat.mul_le_mul_left k hap.le
       _ = p * 1 * k := by ring
       _ ≤ p * n * k := Nat.mul_le_mul_right k (Nat.mul_le_mul_left p hn)
-  have heThreeEq : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ p * n * k := fun n k _ _ => by
+  have hMulLe : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ p * n * k := fun n k _ _ => by
     rw [mul_assoc]; exact Nat.le_mul_of_pos_left _ (by omega)
   have he₁ : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ p * n * k + k * a := fun n k hn hk =>
-    (heThreeEq n k hn hk).trans (Nat.le_add_right _ _)
+    (hMulLe n k hn hk).trans (Nat.le_add_right _ _)
   have he₂ : ∀ n k, 1 ≤ n → 1 ≤ k → n * k ≤ p * n * k - k * a := fun n k hn hk =>
     mul_le_of_shifted_exponent_eq hap hn (by have := hka n k hn; omega)
-  have H₁ := has_sum_weighted_pow_on_exponent_graph hT0 hT w hw (fun n k => p * n * k + k * a) he₁
-  have H₂ := has_sum_weighted_pow_on_exponent_graph hT0 hT w⁻¹ hw' (fun n k => p * n * k - k * a) he₂
-  have H₃ := (has_sum_weighted_pow_on_exponent_graph hT0 hT 1 h1 (fun n k => p * n * k) heThreeEq).mul_left 2
-  have S₁ := summable_weighted_pow_of_mul_le_exponent hT0 hT w hw (fun n k => p * n * k + k * a) he₁
-  have S₂ := summable_weighted_pow_of_mul_le_exponent hT0 hT w⁻¹ hw' (fun n k => p * n * k - k * a) he₂
-  have S₃ := summable_weighted_pow_of_mul_le_exponent hT0 hT 1 h1 (fun n k => p * n * k) heThreeEq
+  have H₁ := has_sum_weighted_pow_on_exponent_graph hTNe10 hT w hw (fun n k => p * n * k + k * a) he₁
+  have H₂ := has_sum_weighted_pow_on_exponent_graph hTNe10 hT w⁻¹ hw' (fun n k => p * n * k - k * a) he₂
+  have H₃ := (has_sum_weighted_pow_on_exponent_graph hTNe10 hT 1 h1 (fun n k => p * n * k) hMulLe).mul_left 2
+  have S₁ := summable_weighted_pow_of_mul_le_exponent hTNe10 hT w hw (fun n k => p * n * k + k * a) he₁
+  have S₂ := summable_weighted_pow_of_mul_le_exponent hTNe10 hT w⁻¹ hw' (fun n k => p * n * k - k * a) he₂
+  have S₃ := summable_weighted_pow_of_mul_le_exponent hTNe10 hT 1 h1 (fun n k => p * n * k) hMulLe
   set G : (ℕ × ℕ) × ℕ → ℂ := fun x => if 1 ≤ x.1.1 ∧ 1 ≤ x.1.2 then (x.1.2 : ℂ) *
     ((if p * x.1.1 * x.1.2 + x.1.2 * a = x.2 then w ^ x.1.2 else 0) +
       (if p * x.1.1 * x.1.2 = x.2 + x.1.2 * a then w⁻¹ ^ x.1.2 else 0) -
       (if p * x.1.1 * x.1.2 = x.2 then 2 else 0)) * T ^ x.2 else 0 with hG
-  have FinitenessEstimates := ((H₁.add H₂).sub H₃).congr_fun (g := G) <| by
+  have hFunEq := ((H₁.add H₂).sub H₃).congr_fun (g := G) <| by
     rintro ⟨⟨n, k⟩, N⟩
     simp only [hG]
     by_cases h : 1 ≤ n ∧ 1 ≤ k
@@ -128,12 +127,12 @@ private lemma has_sum_wp_double_series_by_degree {p a : ℕ} {w : ℂ} (hap : a 
       split_ifs <;> first | (exfalso; omega) | ring
     · simp only [h, false_and, ite_false]
       ring
-  have hFiberSum : ∀ N, HasSum (fun hExistsDirection => G (hExistsDirection, N)) ((∑ n ∈ Finset.Icc 1 N, ∑ k ∈ Finset.Icc 1 N,
+  have hPartialSum : ∀ N, HasSum (fun indexPair10 => G (indexPair10, N)) ((∑ n ∈ Finset.Icc 1 N, ∑ k ∈ Finset.Icc 1 N,
       (k : ℂ) * ((if p * n * k + k * a = N then w ^ k else 0) +
         (if p * n * k = N + k * a then w⁻¹ ^ k else 0) -
         (if p * n * k = N then 2 else 0))) * T ^ N) := by
     intro N
-    have hs : HasSum (fun hExistsDirection => G (hExistsDirection, N))
+    have hs : HasSum (fun indexPair10 => G (indexPair10, N))
         (∑ x ∈ Finset.Icc 1 N ×ˢ Finset.Icc 1 N, G (x, N)) := hasSum_sum_of_ne_finset_zero ?_
     · convert hs using 1
       rw [Finset.sum_product, Finset.sum_mul]
@@ -151,13 +150,13 @@ private lemma has_sum_wp_double_series_by_degree {p a : ℕ} {w : ℂ} (hap : a 
             ⟨h.2, (Nat.le_mul_of_pos_left k h.1).trans hh⟩⟩
         have c₁ : ¬ p * n * k + k * a = N := fun hc => hN ((he₁ n k h.1 h.2).trans_eq hc)
         have c₂ : ¬ p * n * k = N + k * a := fun hc => hN (mul_le_of_shifted_exponent_eq hap h.1 hc)
-        have c₃ : ¬ p * n * k = N := fun hc => hN ((heThreeEq n k h.1 h.2).trans_eq hc)
+        have c₃ : ¬ p * n * k = N := fun hc => hN ((hMulLe n k h.1 h.2).trans_eq hc)
         simp [c₁, c₂, c₃]
       · simp only [h, ite_false]
-  have LocalModels := ((Equiv.prodComm ℕ (ℕ × ℕ)).hasSum_iff.2 FinitenessEstimates).prod_fiberwise fun N => hFiberSum N
-  convert LocalModels using 1
+  have hFiberSum2 := ((Equiv.prodComm ℕ (ℕ × ℕ)).hasSum_iff.2 hFunEq).prod_fiberwise fun N => hPartialSum N
+  convert hFiberSum2 using 1
   rw [← tsum_mul_left, ← S₁.tsum_add S₂, ← (S₁.add S₂).tsum_sub (S₃.mul_left 2)]
-  have hinj : Function.Injective (fun hExistsDirection : ℕ × ℕ => (hExistsDirection.1 + 1, hExistsDirection.2 + 1)) := by
+  have hinj : Function.Injective (fun indexPair10 : ℕ × ℕ => (indexPair10.1 + 1, indexPair10.2 + 1)) := by
     rintro ⟨a, b⟩ ⟨c, d⟩ h
     simp only [Prod.mk.injEq] at h
     ext <;> omega
@@ -165,7 +164,7 @@ private lemma has_sum_wp_double_series_by_degree {p a : ℕ} {w : ℂ} (hap : a 
   · congr 1
     funext ⟨n, k⟩
     simp only [le_add_iff_nonneg_left, zero_le, and_self, ite_true]
-    exact (factor_shifted_wp_series_terms hT0 (hka (n + 1) (k + 1) (by omega))).symm
+    exact (factor_shifted_wp_series_terms hTNe10 (hka (n + 1) (k + 1) (by omega))).symm
   · rintro ⟨n, k⟩ hx
     by_cases h : 1 ≤ n ∧ 1 ≤ k
     · exact ⟨(n - 1, k - 1), by simp only [Prod.mk.injEq]; omega⟩
@@ -203,13 +202,13 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
   have hp : LevelBounds2 p := level_bounds_of_one_lt p
   have : Fact (1 < p) := ⟨hp.one_lt⟩
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hpPos : (0 : ℝ) < p := by exact_mod_cast hp.pos
   unfold hasShiftedQExpansion torsionVectorSeries
   intro τ
   set a := (v 1).val with haDef
   set b := (v 0).val with hbDef2
   have hap : a < p := ZMod.val_lt _
-  have hDistSwap : b < p := ZMod.val_lt _
+  have hbLt : b < p := ZMod.val_lt _
   set w : ℂ := (rootOfUnity p ^ b)⁻¹ with hwInv
   have hζ : rootOfUnity p = cexp (2 * π * Complex.I / p) := by
     rw [rootOfUnity, ZMod.stdAddChar_apply, ZMod.toCircle_apply, ZMod.val_one]
@@ -224,14 +223,14 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
     push_cast
     ring_nf
   set T := Function.Periodic.qParam p τ with hTDef2
-  have hT0 : T ≠ 0 := Function.Periodic.qParam_ne_zero _
-  have hT1 : ‖T‖ < 1 := UpperHalfPlane.norm_qParam_lt_one p τ
+  have hTNe10 : T ≠ 0 := Function.Periodic.qParam_ne_zero _
+  have hNormLt : ‖T‖ < 1 := UpperHalfPlane.norm_qParam_lt_one p τ
   set z : ℂ := ((a : ℂ) * τ - b) / p with hzDef2
   have hX : torsionWeierstrassP p v τ = (periodPairOf τ).weierstrassP z := by
-    have hTorsion2 : torsionPoint p v τ = -z := by
+    have hTorsionNeg : torsionPoint p v τ = -z := by
       rw [torsionPoint, hzDef2]
       ring
-    rw [torsionWeierstrassP, hTorsion2, PeriodPair.weierstrassP_neg]
+    rw [torsionWeierstrassP, hTorsionNeg, PeriodPair.weierstrassP_neg]
   have hzIm : z.im = a * τ.im / p := by
     rw [hzDef2, Complex.div_natCast_im]
     simp
@@ -240,15 +239,15 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
     have := τ.im_pos
     positivity
   have h1 : z.im < τ.im := by
-    have hapAux : (a : ℝ) < p := by exact_mod_cast hap
+    have haLt : (a : ℝ) < p := by exact_mod_cast hap
     have := τ.im_pos
-    rw [hzIm, div_lt_iff₀ hpAux3]
+    rw [hzIm, div_lt_iff₀ hpPos]
     nlinarith
-  have hzBound : ∀ n : ℤ, z ≠ n := by
+  have hzNotInt : ∀ n : ℤ, z ≠ n := by
     intro n hn
     rcases Nat.eq_zero_or_pos a with ha0 | ha0
     · have hv1 : v 1 = 0 := (ZMod.val_eq_zero _).1 ha0
-      have hNonneg6 : 0 < b := by
+      have hbPos : 0 < b := by
         rcases Nat.eq_zero_or_pos b with hb | hb
         · exact (hWitness (funext fun i => by
             fin_cases i
@@ -260,13 +259,13 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
         push_cast
         linear_combination -hn
       have hint : (b : ℤ) = -(n * p) := Int.cast_injective h'
-      have hb1 : (b : ℤ) < p := by exact_mod_cast hDistSwap
-      have hb2 : (0 : ℤ) < b := by exact_mod_cast hNonneg6
-      rcases le_or_gt 0 n with hnNonneg | hnNonneg <;> nlinarith
-    · have hMapAux4 := congrArg Complex.im hn
-      rw [hzIm, Complex.intCast_im] at hMapAux4
+      have hb1 : (b : ℤ) < p := by exact_mod_cast hbLt
+      have hb2 : (0 : ℤ) < b := by exact_mod_cast hbPos
+      rcases le_or_gt 0 n with hnCase | hnCase <;> nlinarith
+    · have hIm := congrArg Complex.im hn
+      rw [hzIm, Complex.intCast_im] at hIm
       have ha' : (0 : ℝ) < a := by exact_mod_cast ha0
-      have : (0 : ℝ) < a * τ.im / p := div_pos (mul_pos ha' τ.im_pos) hpAux3
+      have : (0 : ℝ) < a * τ.im / p := div_pos (mul_pos ha' τ.im_pos) hpPos
       linarith
   have hu : cexp (2 * π * Complex.I * z) = w * T ^ a := by
     rw [hw, hTDef2, Function.Periodic.qParam, ← Complex.exp_nat_mul, ← Complex.exp_add, hzDef2]
@@ -279,7 +278,7 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
     congr 1
     push_cast
     field_simp
-  obtain ⟨-, hP⟩ := weierstrass_p_lipschitz_expansion τ z h0 h1 hzBound
+  obtain ⟨-, hP⟩ := weierstrass_p_lipschitz_expansion τ z h0 h1 hzNotInt
   rw [hu, hq] at hP
   rw [pow_zero, one_mul, hX, hP]
   simp only [PowerSeries.coeff_C_mul, torsionCoordinateSeries, PowerSeries.coeff_mk]
@@ -289,8 +288,8 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
     convert hasSum_ite_eq 0 (1 / 12 + (if a = 0 then w / (1 - w) ^ 2 else 0)) using 1
     funext N
     split_ifs with h <;> simp [h]
-  have hB := has_sum_weighted_geom_of_dvd (a := a) hwn hT1
-  have hC := has_sum_wp_double_series_by_degree hap hwn hT0 hT1
+  have hB := has_sum_weighted_geom_of_dvd (a := a) hwn hNormLt
+  have hC := has_sum_wp_double_series_by_degree hap hwn hTNe10 hNormLt
   convert (hA.add hB).add hC using 1
   · funext N
     rw [add_mul, add_mul]
@@ -300,4 +299,4 @@ theorem torsionWeierstrassP_series_expansion (p : ℕ) [Fact (1 < p)] (v : Fin 2
     · simp [h]
 
 
-end ArithmeticResults.recursiveStep
+end ArithmeticResults.Modular2

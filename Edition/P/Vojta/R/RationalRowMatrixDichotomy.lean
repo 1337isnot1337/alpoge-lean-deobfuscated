@@ -17,8 +17,8 @@ section Local
 variable {ι : Type} [Fintype ι] {r : ℕ}
 open Matrix
 
-theorem mul_le_one_of_right_mem_unit_interval {a b : ℚ} (ha : a ≤ 1) (hNonneg6 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 :=
-  (mul_le_mul ha hb hNonneg6 zero_le_one).trans_eq (one_mul 1)
+theorem mul_le_one_of_right_mem_unit_interval {a b : ℚ} (ha : a ≤ 1) (hbNonneg7 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 :=
+  (mul_le_mul ha hb hbNonneg7 zero_le_one).trans_eq (one_mul 1)
 
 
 theorem vec_mul_inv_eq_det_update_row_div (N : Matrix (Fin r) (Fin r) ℚ) (u : Fin r → ℚ) (k : Fin r) :
@@ -38,12 +38,12 @@ theorem exists_row_basis_with_bounded_coeffs (w : AbsoluteValue ℚ ℝ) (A : ι
   obtain ⟨g, hg⟩ := exists_eq_ciSup_of_finite (f := fun g : Fin r → ι => w (Matrix.of fun b a => A (g b) a).det)
   set N : Matrix (Fin r) (Fin r) ℚ := Matrix.of fun b a => A (g b) a with hN
   have hvol : w N.det = determinantValue w A := hg
-  have hDetAux4 : N.det ≠ 0 := by
+  have hDetNe55 : N.det ≠ 0 := by
     intro h
     rw [h, map_zero] at hvol
     linarith
-  refine ⟨g, hDetAux4, fun f => ⟨A f ᵥ* N⁻¹, fun k => ?_, fun a => ?_⟩⟩
-  · rw [vec_mul_inv_eq_det_update_row_div, map_div₀, div_le_one (w.pos hDetAux4), hvol]
+  refine ⟨g, hDetNe55, fun f => ⟨A f ᵥ* N⁻¹, fun k => ?_, fun a => ?_⟩⟩
+  · rw [vec_mul_inv_eq_det_update_row_div, map_div₀, div_le_one (w.pos hDetNe55), hvol]
     have e : N.updateRow k (A f) = Matrix.of fun b a => A (Function.update g k f b) a := by
       ext b a
       by_cases hb : b = k
@@ -53,7 +53,7 @@ theorem exists_row_basis_with_bounded_coeffs (w : AbsoluteValue ℚ ℝ) (A : ι
     exact le_ciSup (f := fun g : Fin r → ι => w (Matrix.of fun b a => A (g b) a).det) (Finite.bddAbove_range _)
       (Function.update g k f)
   · have e : (A f ᵥ* N⁻¹) ᵥ* N = A f := by
-      rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul N (isUnit_iff_ne_zero.mpr hDetAux4), Matrix.vecMul_one]
+      rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul N (isUnit_iff_ne_zero.mpr hDetNe55), Matrix.vecMul_one]
     conv_lhs => rw [← e]
     simp [Matrix.vecMul, dotProduct, hN]
 
@@ -78,7 +78,7 @@ def IsBoundedRowTransform (R : Option Nat.Primes → ι → Fin r → ℚ) (ρ :
     ∀ b a, ((P : ℚ) * e b a).den = 1 ∧ |(e b a : ℝ)| ≤ r * (r.factorial * (D * M) ^ r) * (D * (3 ^ r / ρ))
 
 theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFormulaProperties) (short : PadicMatrixStatement) (x : ι → Fin r → ℚ)
-    (R : Option Nat.Primes → ι → Fin r → ℚ) (hRescale : ∀ w f, R w f = x f ∨ R w f = 0)
+    (R : Option Nat.Primes → ι → Fin r → ℚ) (hZeroOr2 : ∀ w f, R w f = x f ∨ R w f = 0)
     (hR : ∀ w, 0 < determinantValue (stageFactor w) (R w)) {ρ : ℝ} (hρ : 0 < ρ) {D : ℕ} (hD0 : 0 < D)
     (hD : ∀ f a, ((D : ℚ) * x f a).den = 1) {M : ℝ} (hM1 : 1 ≤ M) (hM : ∀ f a, |(x f a : ℝ)| ≤ M) :
     (∃ θ, HasBoundedRowRepresentation R ρ D M θ) ∨ ∃ e P, IsBoundedRowTransform R ρ D M e P := by
@@ -86,7 +86,7 @@ theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFo
   choose g hg hc using fun w => exists_row_basis_with_bounded_coeffs (stageFactor w) (R w) (hR w)
   have hgx : ∀ w b, R w (g w b) = x (g w b) := by
     intro w b
-    rcases hRescale w (g w b) with h | h
+    rcases hZeroOr2 w (g w b) with h | h
     · exact h
     · exact absurd (Matrix.det_eq_zero_of_row_eq_zero b fun a => by simp [h]) (hg w)
   set N : Option Nat.Primes → Matrix (Fin r) (Fin r) ℚ := fun w => Matrix.of fun b a => R w (g w b) a with hN
@@ -105,7 +105,7 @@ theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFo
     simp only [placeNorm, Option.elim] at hz
     exact_mod_cast hz
   rcases short (Fin r) (fun q => N (some q)) (N none) ρ hfin (fun q => hg (some q)) (hg none) hρ with
-    ⟨θ, hTheta, hPadicLe, hThetaCoe⟩ | ⟨e, he0, heq, preliminary_input_proof⟩
+    ⟨θ, hTheta, hNormLe55, hThetaCoe⟩ | ⟨e, he0, heq, preliminary_input_proof⟩
   · left
     have hsum : ∀ w a, θ a = ∑ k, (θ ᵥ* (N w)⁻¹) k * R w (g w k) a := fun w a => by
       have e : (θ ᵥ* (N w)⁻¹) ᵥ* N w = θ := by
@@ -115,7 +115,7 @@ theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFo
     refine ⟨θ, hTheta, fun w => ⟨g w, θ ᵥ* (N w)⁻¹, hg w, fun k => ?_, hsum w⟩, fun a => ⟨?_, ?_⟩⟩
     · rcases w with _ | q
       · simpa [placeNorm] using hThetaCoe k
-      · have h1 : padicNorm q ((θ ᵥ* (N (some q))⁻¹) k) ≤ 1 := hPadicLe q k
+      · have h1 : padicNorm q ((θ ᵥ* (N (some q))⁻¹) k) ≤ 1 := hNormLe55 q k
         simp only [placeNorm, Option.elim]
         exact_mod_cast h1
     · apply den_eq_one_of_forall_padic_norm_le_one
@@ -124,7 +124,7 @@ theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFo
       rw [hsum (some q) a, Finset.mul_sum]
       refine padicNorm.sum_le' (fun k _ => ?_) zero_le_one
       rw [mul_left_comm, padicNorm.mul]
-      refine mul_le_one_of_right_mem_unit_interval (hPadicLe q k) (padicNorm.nonneg _) ?_
+      refine mul_le_one_of_right_mem_unit_interval (hNormLe55 q k) (padicNorm.nonneg _) ?_
       rw [hgx]
       exact hint q _ (hD _ _)
     · rw [hsum none a]
@@ -282,11 +282,11 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
   obtain ⟨levelThetaCoord, -, -, -, -, nonarch_sum_le_bound2, -, det_valuation_le_prod⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   set y : Φ → Fin r → 𝒮.𝔸.L := fun f a => logDerivFamily X v f a with hy
   set xs : ℕ → Φ → Fin r → ℚ := fun i f a => 𝒮.𝔸.val i (y f a) with hxs
-  set weightedSections : ℕ → Option Nat.Primes → Φ → Fin r → ℚ := fun i w => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w with hRStep
+  set weightedSections : ℕ → Option Nat.Primes → Φ → Fin r → ℚ := fun i w => importedIteratedJumpAckermannBound X Φ (logDerivFamily X v) i w with hDef22
   set ρ : ℕ → ℝ := fun i => Real.exp (-μ * 𝒮.J i) with hρ
   set Lower2 : ℕ → ℕ := fun i => ∏ p : Φ × Fin r, (xs i p.1 p.2).den with hSumBound7
-  set weights5 : ℕ → ℝ := fun i => 1 + ∑ p : Φ × Fin r, |(xs i p.1 p.2 : ℝ)| with hMatrixAux
-  have hMBound : ∀ i, 0 ≤ weights5 i := fun i => by simp only [hMatrixAux]; positivity
+  set weights5 : ℕ → ℝ := fun i => 1 + ∑ p : Φ × Fin r, |(xs i p.1 p.2 : ℝ)| with hMatrixDef3
+  have hMBound : ∀ i, 0 ≤ weights5 i := fun i => by simp only [hMatrixDef3]; positivity
   have hRhoPos : ∀ i, 0 < ρ i := fun i => Real.exp_pos _
   have hD0 : ∀ i, 0 < Lower2 i := fun i => Finset.prod_pos fun p _ => (xs i p.1 p.2).den_pos
   have hHeight : ∀ p : Φ × Fin r, ∃ C : ℝ, ∀ᶠ i in 𝒮.U, ht (xs i p.1 p.2) ≤ C * 𝒮.J i :=
@@ -317,10 +317,10 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
     by_cases h : X.admissibleTermAssignment i w f
     · left
       funext a
-      simp [hRStep, importedIteratedJumpAckermannBound, h, hxs, hy]
+      simp [hDef22, importedIteratedJumpAckermannBound, h, hxs, hy]
     · right
       funext a
-      simp [hRStep, importedIteratedJumpAckermannBound, h]
+      simp [hDef22, importedIteratedJumpAckermannBound, h]
   have hJac : ∀ᶠ i in 𝒮.U, ∀ g : Fin r → Φ, (Matrix.of fun b a => xs i (g b) a).det ≠ 0 →
       logJacobianDet v (fun k => (g k : X.K)) ≠ 0 := by
     refine ((Filter.eventually_all.2 fun g : Fin r → Φ => det_valuation_le_prod (Fin r) (Matrix.of fun b a => y (g b) a)).and
@@ -358,15 +358,15 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
       simpa using hzi
     · filter_upwards [hspec, hJac, Filter.eventually_all.2 hΘ] with i hi hj hThetaAux21
       intro w
-      obtain ⟨g, c, hDetAux4, hcb, hsum⟩ := hi.2.1 w
+      obtain ⟨g, c, hDetNe55, hcb, hsum⟩ := hi.2.1 w
       have imported_bound_spec : ∀ k, X.admissibleTermAssignment i w (g k) := fun k => by
         by_contra hk
-        exact hDetAux4 (Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [hRStep, importedIteratedJumpAckermannBound, hk])
-      have hAction4 : ∀ k a, weightedSections i w (g k) a = xs i (g k) a := fun k a => by simp [hRStep, importedIteratedJumpAckermannBound, imported_bound_spec k, hxs, hy]
+        exact hDetNe55 (Matrix.det_eq_zero_of_row_eq_zero k fun a => by simp [hDef22, importedIteratedJumpAckermannBound, hk])
+      have hAction4 : ∀ k a, weightedSections i w (g k) a = xs i (g k) a := fun k a => by simp [hDef22, importedIteratedJumpAckermannBound, imported_bound_spec k, hxs, hy]
       have hMapEq2 : (Matrix.of fun b a => weightedSections i w (g b) a) = Matrix.of fun b a => xs i (g b) a := by
         ext b a
         exact hAction4 b a
-      refine ⟨fun k => g k, c, fun k => ⟨(g k).2, imported_bound_spec k, hcb k⟩, hj g (hMapEq2 ▸ hDetAux4), fun a => ?_⟩
+      refine ⟨fun k => g k, c, fun k => ⟨(g k).2, imported_bound_spec k, hcb k⟩, hj g (hMapEq2 ▸ hDetNe55), fun a => ?_⟩
       rw [hThetaAux21 a, hsum a]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [hAction4]
@@ -375,11 +375,11 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
     have hB : ∀ᶠ i in 𝒮.U, ∃ e P, IsBoundedRowTransform (weightedSections i) (ρ i) (Lower2 i) (weights5 i) e P :=
       (hloc.and (Ultrafilter.eventually_not.2 hA)).mono fun i hi => hi.1.resolve_left hi.2
     set hNegS : ℕ → Matrix (Fin r) (Fin r) ℚ := fun i =>
-      if h : ∃ e P, IsBoundedRowTransform (weightedSections i) (ρ i) (Lower2 i) (weights5 i) e P then h.choose else 0 with exists_integer_log_deriv_relation
+      if h : ∃ e P, IsBoundedRowTransform (weightedSections i) (ρ i) (Lower2 i) (weights5 i) e P then h.choose else 0 with hDef21
     set Ps : ℕ → ℕ := fun i =>
       if h : ∃ e P, IsBoundedRowTransform (weightedSections i) (ρ i) (Lower2 i) (weights5 i) e P then h.choose_spec.choose else 0 with hPs
     have hspec : ∀ᶠ i in 𝒮.U, IsBoundedRowTransform (weightedSections i) (ρ i) (Lower2 i) (weights5 i) (hNegS i) (Ps i) :=
-      hB.mono fun i hi => by simp only [exists_integer_log_deriv_relation, hPs, hi, ↓reduceDIte]; exact hi.choose_spec.choose_spec
+      hB.mono fun i hi => by simp only [hDef21, hPs, hi, ↓reduceDIte]; exact hi.choose_spec.choose_spec
     have hTendstoF : ShiftChainCondition 𝒮 fun i => (r.factorial : ℝ) * (Lower2 i * weights5 i) ^ r := (growth_const _).mul ((initialExponent.mul param_M_bounded).pow r)
     have hShiftPow : ShiftChainCondition 𝒮 fun i => ((r.factorial : ℝ) * (Lower2 i * weights5 i) ^ r) ^ Fintype.card (Fin r → Φ) := hTendstoF.pow _
     have hShiftProd : ShiftChainCondition 𝒮 fun i => (r : ℝ) * ((r.factorial : ℝ) * (Lower2 i * weights5 i) ^ r) * (Lower2 i * (3 ^ r / ρ i)) :=
@@ -418,14 +418,14 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
         simp only [Matrix.mulVec, dotProduct]
         rw [(hi f).1.1]
         exact Finset.sum_congr rfl fun b _ => (hi f).2 b
-      filter_upwards [hspec, hEIndep, hPowLe, hLin2] with i hi hEAux6 hGeomLe hPolyAux6
+      filter_upwards [hspec, hEIndep, hPowLe, hLin2] with i hi hEAux6 hLe61 hPolyAux6
       intro w f hf haLe4
       rw [hPolyAux6 ⟨f, hf⟩]
       have e1 : ∑ b, 𝒮.𝔸.val i (E b a) * xs i ⟨f, hf⟩ b = ∑ b, weightedSections i w ⟨f, hf⟩ b * hNegS i b a := by
         refine Finset.sum_congr rfl fun b _ => ?_
         rw [hEAux6, mul_comm]
         congr 1
-        simp [hRStep, importedIteratedJumpAckermannBound, haLe4, hxs, hy]
+        simp [hDef22, importedIteratedJumpAckermannBound, haLe4, hxs, hy]
       rw [e1]
       refine (hi.2.1 w ⟨f, hf⟩ a).trans ?_
       rcases w with _ | q
@@ -435,7 +435,7 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
           ring_nf
         simp only [Option.elim]
         rw [e2, add_mul, Real.exp_add, mul_comm (Real.exp (μ * 𝒮.J i))]
-        exact mul_le_mul_of_nonneg_right hGeomLe (Real.exp_pos _).le
+        exact mul_le_mul_of_nonneg_right hLe61 (Real.exp_pos _).le
       · exact le_rfl
 
 end ArithmeticCore.V.AbcCriteria.stages2

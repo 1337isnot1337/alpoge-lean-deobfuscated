@@ -33,14 +33,14 @@ theorem exists_transcendence_basis_of_prime_relation {n : ℕ} {P : MvPolynomial
   have ind : AlgebraicIndependent ℂ (z ∘ i.succAbove) := algebraicIndependent_iff.2 fun f hf => by
     by_contra hContra11
     obtain ⟨g, hg⟩ := (h (rename i.succAbove f)).1 (by rw [aeval_rename, hf])
-    have hrZeroCond : rename i.succAbove f ≠ 0 := fun e => hContra11 (rename_injective _ Fin.succAbove_right_injective (e.trans (map_zero _).symm))
+    have hRenameNeZero : rename i.succAbove f ≠ 0 := fun e => hContra11 (rename_injective _ Fin.succAbove_right_injective (e.trans (map_zero _).symm))
     have : i ∈ (rename i.succAbove f).vars := by
       rw [mem_vars_iff_degreeOf_ne_zero] at hi ⊢
-      rw [hg, degreeOf_mul_eq p.ne_zero (right_ne_zero_of_mul (hg ▸ hrZeroCond))]
+      rw [hg, degreeOf_mul_eq p.ne_zero (right_ne_zero_of_mul (hg ▸ hRenameNeZero))]
       omega
     obtain ⟨j, -, e⟩ := mem_vars_rename _ _ this
     exact Fin.succAbove_ne i j e
-  have zLast : IsAlgebraic (Algebra.adjoin ℂ (range (z ∘ i.succAbove))) (z i) := by
+  have hAlgebraic : IsAlgebraic (Algebra.adjoin ℂ (range (z ∘ i.succAbove))) (z i) := by
     by_contra hn
     have h1 := ((ind.option_iff_transcendental (z i)).2 hn).comp _ (finSuccEquiv' i).injective
     have : (fun o : Option (Fin n) => o.elim (z i) (z ∘ i.succAbove)) ∘ finSuccEquiv' i = z := funext fun j => by
@@ -51,7 +51,7 @@ theorem exists_transcendence_basis_of_prime_relation {n : ℕ} {P : MvPolynomial
     IsAlgebraic.adjoin_of_forall_isAlgebraic (s := range z) (by
       rintro _ ⟨⟨j, rfl⟩, hj⟩
       revert hj
-      refine Fin.succAboveCases i (fun _ => zLast) (fun j hj => (hj ⟨j, rfl⟩).elim) j)
+      refine Fin.succAboveCases i (fun _ => hAlgebraic) (fun j hj => (hj ⟨j, rfl⟩).elim) j)
       (isAlgebraic_algebraMap (⟨aeval z f, (Algebra.adjoin_range_eq_range_aeval ℂ z).ge ⟨f, rfl⟩⟩ : Algebra.adjoin ℂ (range z)))
   refine ⟨_, ind.isTranscendenceBasis_iff_isAlgebraic.2 ⟨fun a => ?_⟩⟩
   obtain ⟨r, s, rfl⟩ := (IntermediateField.mem_adjoin_range_iff ℂ _ a).1 (t ▸ IntermediateField.mem_top)
@@ -99,35 +99,35 @@ theorem normalize_with_positions [Fintype ι] [Fintype κ] {P : MvPolynomial ι 
       ∀ w c q, eval w P = 0 → eval w (A c) ≠ 0 → (∀ i, eval w (A c) * q i = eval w (A i)) →
         (c = o → ∀ i, eval q (f i) = w i * eval q g) ∧ ∀ G, aeval (fun i => x i / x c) G = 0 → eval q G = 0 := by
   obtain ⟨a, A, a0, hA⟩ := den t x
-  obtain ⟨g, f, hStepAux5, hf⟩ := den t' z
-  have hEstimate14 : ∀ i, aeval z (A i) ≠ 0 := fun i => hA i ▸ mul_ne_zero (x0 i) a0
+  obtain ⟨g, f, hDen, hf⟩ := den t' z
+  have hEvalANeZero : ∀ i, aeval z (A i) ≠ 0 := fun i => hA i ▸ mul_ne_zero (x0 i) a0
   have r : ∀ c i, aeval z (A c) * (x i / x c) = aeval z (A i) := fun c i => by
     rw [hA, hA, mul_right_comm, mul_div_cancel₀ _ (x0 c)]
-  have isAscending : ∀ i, aeval z (A o) * x i = aeval z (A i) := fun i => by simpa only [hxOne4, div_one] using r o i
-  have down2 : ∀ w H, eval w P = 0 → aeval z H = 0 → aeval w H = 0 := fun w H e k => by
+  have hRatio : ∀ i, aeval z (A o) * x i = aeval z (A i) := fun i => by simpa only [hxOne4, div_one] using r o i
+  have hVanish : ∀ w H, eval w P = 0 → aeval z H = 0 → aeval w H = 0 := fun w H e k => by
     obtain ⟨u, rfl⟩ := (h H).1 k
     rw [aeval_eq_eval, map_mul, e, zero_mul]
   obtain ⟨N, H, hH⟩ := exists_aeval_clear_denominators (A o) A g
   refine ⟨A, g, f, ?_, fun w c q e c0 k => ⟨?_, fun G hG => ?_⟩⟩
   · obtain ⟨w, e, k⟩ := exists_eval_eq_zero_and_ne_zero_of_not_dvd (H := H * ∏ i, A i) p fun d => by
       have := (h _).2 d
-      rw [map_mul, map_prod, hH K z x isAscending] at this
-      exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hEstimate14 o)) hStepAux5) (Finset.prod_ne_zero_iff.2 fun i _ => hEstimate14 i) this
+      rw [map_mul, map_prod, hH K z x hRatio] at this
+      exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hEvalANeZero o)) hDen) (Finset.prod_ne_zero_iff.2 fun i _ => hEvalANeZero i) this
     rw [map_mul, map_prod] at k
-    have k2 := fun i => Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul k) i (Finset.mem_univ i)
-    have hLower8 : ∀ i, eval w (A o) * (eval w (A i) / eval w (A o)) = eval w (A i) := fun i => mul_div_cancel₀ _ (k2 o)
-    exact ⟨w, _, ⟨e, k2 o, hLower8⟩, fun i => div_ne_zero (k2 i) (k2 o), right_ne_zero_of_mul ((hH ℂ w _ hLower8).symm.trans_ne (left_ne_zero_of_mul k))⟩
+    have hFactorNeZero := fun i => Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul k) i (Finset.mem_univ i)
+    have hDivCancel : ∀ i, eval w (A o) * (eval w (A i) / eval w (A o)) = eval w (A i) := fun i => mul_div_cancel₀ _ (hFactorNeZero o)
+    exact ⟨w, _, ⟨e, hFactorNeZero o, hDivCancel⟩, fun i => div_ne_zero (hFactorNeZero i) (hFactorNeZero o), right_ne_zero_of_mul ((hH ℂ w _ hDivCancel).symm.trans_ne (left_ne_zero_of_mul k))⟩
   · rintro rfl i
     obtain ⟨N', H', hScaleEq28⟩ := exists_aeval_clear_denominators (A c) A (f i)
-    have := down2 w (A c ^ N * H' - X i * A c ^ N' * H) e (by
-      simp only [map_sub, map_mul, map_pow, aeval_X, hH K z x isAscending, hScaleEq28 K z x isAscending, hf]
+    have := hVanish w (A c ^ N * H' - X i * A c ^ N' * H) e (by
+      simp only [map_sub, map_mul, map_pow, aeval_X, hH K z x hRatio, hScaleEq28 K z x hRatio, hf]
       ring)
     simp only [map_sub, map_mul, map_pow, aeval_X, hH ℂ w q k, hScaleEq28 ℂ w q k] at this
     simp only [aeval_eq_eval] at this
     refine mul_left_cancel₀ (pow_ne_zero (N + N') c0) ?_
     linear_combination this
   · obtain ⟨N', H', hScaleEq28⟩ := exists_aeval_clear_denominators (A c) A G
-    have := down2 w H' e (by rw [hScaleEq28 K z _ (r c), hG, mul_zero])
+    have := hVanish w H' e (by rw [hScaleEq28 K z _ (r c), hG, mul_zero])
     rw [hScaleEq28 ℂ w q k] at this
     exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ c0)
 
@@ -141,9 +141,9 @@ theorem embed2 {x : κ → K} {o : κ} (hxOne4 : x o = 1) (t : IntermediateField
 theorem eventually_exists_bounded_ideal_generators [Finite ι] [Finite κ] (I : κ → Ideal (MvPolynomial ι ℂ)) : ∃ b₀, ∀ b ≥ b₀, ∃ F : κ → Fin b → MvPolynomial ι ℂ,
     (∀ c l, (F c l).totalDegree ≤ b) ∧ ∀ c, Ideal.span (range (F c)) = I c := by
   choose m s hs using fun c => Submodule.fg_iff_exists_fin_generating_family.1 (IsNoetherian.noetherian (I c))
-  obtain ⟨b1, h1⟩ := Finite.exists_le m
-  obtain ⟨b2, h2⟩ := Finite.exists_le fun p : Σ c, Fin (m c) => (s p.1 p.2).totalDegree
-  refine ⟨b1 + b2, fun b hb => ⟨fun c l => if h : l.1 < m c then s c ⟨l, h⟩ else 0, fun c l => ?_, fun c => (hs c) ▸ le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_mono ?_)⟩⟩
+  obtain ⟨countBound, h1⟩ := Finite.exists_le m
+  obtain ⟨degreeBound, h2⟩ := Finite.exists_le fun p : Σ c, Fin (m c) => (s p.1 p.2).totalDegree
+  refine ⟨countBound + degreeBound, fun b hb => ⟨fun c l => if h : l.1 < m c then s c ⟨l, h⟩ else 0, fun c l => ?_, fun c => (hs c) ▸ le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_mono ?_)⟩⟩
   · beta_reduce
     split_ifs with h
     · exact (h2 ⟨c, l, h⟩).trans (by omega)

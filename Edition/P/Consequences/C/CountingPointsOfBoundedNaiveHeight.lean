@@ -65,7 +65,7 @@ private theorem floor_exp_le_three_pow (H : ℕ) : ⌊exp (H : ℝ)⌋₊ ≤ 3 
 
 theorem card_le_of_naive_height_le : BoundedHeightPointCount := by
   intro A B _ H s hs
-  have hFiberSum : ∀ q ∈ (s.erase 0).image (fun P ↦ P.xRep 0),
+  have hImageBound : ∀ q ∈ (s.erase 0).image (fun P ↦ P.xRep 0),
       ((s.erase 0).filter (fun P ↦ P.xRep 0 = q)).card ≤ 2 := by
     intro q hq
     obtain ⟨P, hP, rfl⟩ := Finset.mem_image.1 hq
@@ -77,18 +77,18 @@ theorem card_le_of_naive_height_le : BoundedHeightPointCount := by
   have himage : (s.erase 0).image (fun P ↦ P.xRep 0) ⊆ boundedRationals ⌊exp (H : ℝ)⌋₊ :=
     Finset.image_subset_iff.2 fun P hP ↦ x_rep_mem_of_naive_height_le
       (Finset.ne_of_mem_erase hP) (hs P (Finset.mem_of_mem_erase hP))
-  have hCardLePrime : (s.erase 0).card ≤ 2 * ((2 * ⌊exp (H : ℝ)⌋₊ + 1) * ⌊exp (H : ℝ)⌋₊) :=
-    (Finset.card_le_mul_card_image _ 2 hFiberSum).trans
+  have hCardLe : (s.erase 0).card ≤ 2 * ((2 * ⌊exp (H : ℝ)⌋₊ + 1) * ⌊exp (H : ℝ)⌋₊) :=
+    (Finset.card_le_mul_card_image _ 2 hImageBound).trans
       (Nat.mul_le_mul_left 2 ((Finset.card_le_card himage).trans (card_bounded_rationals_le _)))
   have hpred : s.card - 1 ≤ (s.erase 0).card := Finset.pred_card_le_card_erase
   have hcard : s.card ≤ 2 * ((2 * ⌊exp (H : ℝ)⌋₊ + 1) * ⌊exp (H : ℝ)⌋₊) + 1 := by omega
   have hE := floor_exp_le_three_pow H
   have h1 : 1 ≤ 3 ^ H := Nat.one_le_pow _ _ (by norm_num)
-  have hGrowth : 9 ^ H = 3 ^ H * 3 ^ H := by rw [show (9 : ℕ) = 3 * 3 by norm_num, mul_pow]
-  have hExpMul := Nat.mul_le_mul hE hE
+  have hNinePow : 9 ^ H = 3 ^ H * 3 ^ H := by rw [show (9 : ℕ) = 3 * 3 by norm_num, mul_pow]
+  have hMulLe := Nat.mul_le_mul hE hE
   have hee := Nat.le_mul_self (3 ^ H)
   unfold sevenNinePow
-  rw [hGrowth]
+  rw [hNinePow]
   nlinarith
 
 end ArithmeticResults

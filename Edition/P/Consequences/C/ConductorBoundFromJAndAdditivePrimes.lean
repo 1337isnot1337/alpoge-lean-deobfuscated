@@ -30,7 +30,7 @@ private lemma condExp_zero_of_integral_unit_disc (v : HeightOneSpectrum (𝓞 F)
     (hΔ : W.Δ ≠ 0) (h₁ : v.valuation F W.a₁ ≤ 1) (h₂ : v.valuation F W.a₂ ≤ 1)
     (h₃ : v.valuation F W.a₃ ≤ 1) (h₄ : v.valuation F W.a₄ ≤ 1) (h₆ : v.valuation F W.a₆ ≤ 1)
     (hinv : v.valuation F W.Δ⁻¹ ≤ 1) : condExp2 v W = 0 := by
-  have hMin2 : minDiscOrd2 v W = 0 := by
+  have hMinDiscOrd : minDiscOrd2 v W = 0 := by
     refine Nat.sInf_eq_zero.2 (Or.inl ⟨W, ⟨⟨1, (one_smul _ _).symm⟩, ?_⟩, ?_⟩)
     · simp only [IntegralAt2, DivAt2, Nat.cast_zero, neg_zero, WithZero.exp_zero]
       exact ⟨h₁, h₂, h₃, h₄, h₆⟩
@@ -40,21 +40,21 @@ private lemma condExp_zero_of_integral_unit_disc (v : HeightOneSpectrum (𝓞 F)
       rw [map_inv₀, inv_le_one₀ hpos] at hinv
       simp only [DivAt2, not_le]
       exact lt_of_lt_of_le (by simp) hinv
-  simp [condExp2, hMin2]
+  simp [condExp2, hMinDiscOrd]
 
 private lemma one_lt_valuation_j_of_condExp_one (v : HeightOneSpectrum (𝓞 F)) (W : WeierstrassCurve F)
     (hΔ : W.Δ ≠ 0) (h : condExp2 v W = 1) : 1 < v.valuation F (jInv2 W) := by
-  have hMin2 : minDiscOrd2 v W ≠ 0 := by
+  have hMinDiscOrd : minDiscOrd2 v W ≠ 0 := by
     intro h0
     simp [condExp2, h0] at h
   obtain ⟨W', ⟨⟨C, rfl⟩, hint⟩, -, hc₄⟩ : ∃ W', IsModelAt2 v W W' ∧
       ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) ∧ ¬ DivAt2 v W'.c₄ 1 := by
     by_contra hNonzero
-    simp [condExp2, hMin2, hNonzero] at h
-  have hDivEq2 : DivAt2 v (C • W).Δ 1 := by
+    simp [condExp2, hMinDiscOrd, hNonzero] at h
+  have hDeltaVal : DivAt2 v (C • W).Δ 1 := by
     by_contra hnd
-    exact hMin2 (Nat.sInf_eq_zero.2 (Or.inl ⟨C • W, ⟨⟨C, rfl⟩, hint⟩, by simpa using hnd⟩))
-  have hDeltaAux : (C • W).Δ ≠ 0 := by
+    exact hMinDiscOrd (Nat.sInf_eq_zero.2 (Or.inl ⟨C • W, ⟨⟨C, rfl⟩, hint⟩, by simpa using hnd⟩))
+  have hDeltaNeZero : (C • W).Δ ≠ 0 := by
     rw [variableChange_Δ]
     exact mul_ne_zero (by simp) hΔ
   have hj : jInv2 W = (C • W).c₄ ^ 3 / (C • W).Δ := by
@@ -62,8 +62,8 @@ private lemma one_lt_valuation_j_of_condExp_one (v : HeightOneSpectrum (𝓞 F))
     field_simp
   have hc : 1 ≤ v.valuation F (C • W).c₄ :=
     one_le_of_exp_neg_one_lt (by simpa [DivAt2] using hc₄)
-  rw [hj, map_div₀, map_pow, lt_div_iff₀ ((Valuation.pos_iff _).2 hDeltaAux), one_mul]
-  calc v.valuation F (C • W).Δ ≤ WithZero.exp (-1) := by simpa [DivAt2] using hDivEq2
+  rw [hj, map_div₀, map_pow, lt_div_iff₀ ((Valuation.pos_iff _).2 hDeltaNeZero), one_mul]
+  calc v.valuation F (C • W).Δ ≤ WithZero.exp (-1) := by simpa [DivAt2] using hDeltaVal
     _ < 1 := by simp
     _ ≤ v.valuation F (C • W).c₄ ^ 3 := one_le_pow₀ hc
 
@@ -85,9 +85,9 @@ theorem conductor_le_j_plus_twice_additive : TameConductorComparison := by
   intro F _ _ W hΔ
   set L : HeightOneSpectrum (𝓞 F) → ℝ := fun v => log (Ideal.absNorm v.asIdeal)
   have hL : ∀ v, 0 ≤ L v := fun v => log_absNorm_nonneg3 v
-  have hAdd2 : 0 ≤ logConductorTwoSupport W :=
+  have hHeightNonneg : 0 ≤ logConductorTwoSupport W :=
     div_nonneg (finsum_nonneg fun v => finsum_nonneg fun _ => hL v) (Nat.cast_nonneg _)
-  refine ⟨?_, hAdd2⟩
+  refine ⟨?_, hHeightNonneg⟩
   let S : Set (HeightOneSpectrum (𝓞 F)) :=
     HeightOneSpectrum.Support (𝓞 F) W.a₁ ∪ HeightOneSpectrum.Support (𝓞 F) W.a₂ ∪
       HeightOneSpectrum.Support (𝓞 F) W.a₃ ∪ HeightOneSpectrum.Support (𝓞 F) W.a₄ ∪
@@ -97,33 +97,33 @@ theorem conductor_le_j_plus_twice_additive : TameConductorComparison := by
     simp only [S]
     repeat' apply Set.Finite.union
     all_goals exact HeightOneSpectrum.Support.finite _ _
-  have hCompare : ∀ v ∉ S, condExp2 v W = 0 := by
+  have hLocalZero : ∀ v ∉ S, condExp2 v W = 0 := by
     intro v hWitness
     simp only [S, Set.mem_union, HeightOneSpectrum.Support, Set.mem_ofPred_eq, not_or,
       not_lt] at hWitness
     obtain ⟨⟨⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₆⟩, hinv⟩, -⟩ := hWitness
     exact condExp_zero_of_integral_unit_disc v W hΔ h₁ h₂ h₃ h₄ h₆ hinv
-  have hUpperEstimate : ∀ v ∉ S, ¬ 1 < v.valuation F (jInv2 W) := fun v hWitness h =>
+  have hJIntegral : ∀ v ∉ S, ¬ 1 < v.valuation F (jInv2 W) := fun v hWitness h =>
     hWitness (Set.mem_union_right _ h)
   have e₁ : ∑ᶠ v, (condExp2 v W : ℝ) * L v = ∑ v ∈ hS.toFinset, (condExp2 v W : ℝ) * L v := by
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     rw [Set.Finite.coe_toFinset]
     by_contra h
-    simp [hCompare v h] at hWitness
+    simp [hLocalZero v h] at hWitness
   have e₂ : ∑ᶠ (v) (_ : 1 < v.valuation F (jInv2 W)), L v =
       ∑ v ∈ hS.toFinset, if 1 < v.valuation F (jInv2 W) then L v else 0 := by
     simp only [finsum_eq_if]
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     rw [Set.Finite.coe_toFinset]
     by_contra h
-    simp [hUpperEstimate v h] at hWitness
+    simp [hJIntegral v h] at hWitness
   have e₃ : ∑ᶠ (v) (_ : condExp2 v W = 2), L v =
       ∑ v ∈ hS.toFinset, if condExp2 v W = 2 then L v else 0 := by
     simp only [finsum_eq_if]
     refine finsum_eq_sum_of_support_subset _ fun v hWitness => ?_
     rw [Set.Finite.coe_toFinset]
     by_contra h
-    simp [hCompare v h] at hWitness
+    simp [hLocalZero v h] at hWitness
   simp only [logTameCond2, logDenominatorRadical, logConductorTwoSupport]
   rw [e₁, e₂, e₃, mul_div_assoc', ← add_div, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun v _ => ?_) (Nat.cast_nonneg _)

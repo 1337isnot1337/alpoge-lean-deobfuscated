@@ -58,17 +58,17 @@ theorem exists_base_multiple_of_integral {R A : Type*} [CommRing R] [CommRing A]
   have hex : ∃ n, ∃ P : Polynomial R, P.Monic ∧ P.natDegree = n ∧ Polynomial.aeval h P = 0 := by
     obtain ⟨P, hPSpec22, hP⟩ := hint
     exact ⟨_, P, hPSpec22, rfl, by rwa [Polynomial.aeval_def]⟩
-  obtain ⟨P, hPSpec22, hNatDegEq, hP⟩ := Nat.find_spec hex
+  obtain ⟨P, hPSpec22, hCoeff, hP⟩ := Nat.find_spec hex
   refine ⟨P.coeff 0, fun h0 => ?_, ?_⟩
   · obtain ⟨S, rfl⟩ := Polynomial.X_dvd_iff.2 h0
-    have hS3 : S.Monic := Polynomial.monic_X.of_mul_monic_left hPSpec22
+    have hSMonic : S.Monic := Polynomial.monic_X.of_mul_monic_left hPSpec22
     have hS : Polynomial.aeval h S = 0 := by
       rw [map_mul, Polynomial.aeval_X] at hP
       exact (mul_eq_zero.1 hP).resolve_left hh
-    have hdeg : S.natDegree < Nat.find hex := by
-      rw [← hNatDegEq, Polynomial.monic_X.natDegree_mul hS3, Polynomial.natDegree_X]
+    have hSDegLt : S.natDegree < Nat.find hex := by
+      rw [← hCoeff, Polynomial.monic_X.natDegree_mul hSMonic, Polynomial.natDegree_X]
       omega
-    exact Nat.find_min hex hdeg ⟨S, hS3, rfl, hS⟩
+    exact Nat.find_min hex hSDegLt ⟨S, hSMonic, rfl, hS⟩
   · refine ⟨-Polynomial.aeval h P.divX, ?_⟩
     have := congrArg (Polynomial.aeval h) (Polynomial.X_mul_divX_add P)
     rw [hP, map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C] at this

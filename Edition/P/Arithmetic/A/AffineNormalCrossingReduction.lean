@@ -80,8 +80,8 @@ private theorem algebraMap_mem_of_rat_mem {k K : Type} [Field k] [NumberField k]
 
 private theorem isNormalCrossing_unit_mul {A : Type} [CommRing A] [IsLocalRing A] {e h : A}
     (he : IsUnit e) (hh : IsNormalCrossing h) : IsNormalCrossing (e * h) := by
-  obtain ⟨R, _, _, _, _, hfl, hOff2, hm, r, z, hz, ha⟩ := hh
-  refine ⟨R, inferInstance, inferInstance, inferInstance, inferInstance, hfl, hOff2, hm, r, z, hz,
+  obtain ⟨R, _, _, _, _, hfl, hLocal, hm, r, z, hz, ha⟩ := hh
+  refine ⟨R, inferInstance, inferInstance, inferInstance, inferInstance, hfl, hLocal, hm, r, z, hz,
     ?_⟩
   rw [map_mul, map_mul]
   exact (associated_unit_mul_left _ _ ((he.map _).map _)).trans ha
@@ -92,9 +92,9 @@ open AffineNormalCrossingReduction
 
 theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
   unfold AffineNormalCrossingReduction AffineNormalCrossingFrame
-  intro hLocal8 hOrthogonalCore hTorsionProd hCoreAux2 hLinearSolution hExistsSigma k _ _ V U s t squareCoords D ω κ h O hU ht hT5 hκ hD hh hO
-  have hConstantsIntegral : ∀ c : k, algebraMap k V.K c ∈ O := algebraMap_mem_of_rat_mem O hO.1
-  have hTotalBound8 : ∀ f, (∀ x ∈ U.1, IsRegularAt2 x f) → f ∈ O := by
+  intro hLocal2 hOrthogonalCore hTorsionProd hCoreAux hLinearSolution hExistsSigma k _ _ V U s t squareCoords D ω κ h O hU ht hT5 hκ hD hh hO
+  have hConstMem : ∀ c : k, algebraMap k V.K c ∈ O := algebraMap_mem_of_rat_mem O hO.1
+  have hIntegralMem : ∀ f, (∀ x ∈ U.1, IsRegularAt2 x f) → f ∈ O := by
     intro f hf
     have hf' := (ht f).1 hf
     clear hf
@@ -102,20 +102,20 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
     | mem x hx =>
       obtain ⟨j, rfl⟩ := hx
       exact hO.2 j
-    | algebraMap r => exact hConstantsIntegral r
+    | algebraMap r => exact hConstMem r
     | add x y _ _ hx hy => exact add_mem hx hy
     | mul x y _ _ hx hy => exact mul_mem hx hy
-  obtain ⟨x, hxU, hxClosure, O', hOSub, hdom⟩ := hOrthogonalCore k V U O hU hTotalBound8
-  obtain ⟨I, hli, hCoord⟩ := hTorsionProd k V U s t x ht hxU
-  obtain ⟨p, hpSpec3, hpRegular⟩ := hCoreAux2 k V x hxClosure
+  obtain ⟨x, hxU, hxClosure, O', hOPrime, hdom⟩ := hOrthogonalCore k V U O hU hIntegralMem
+  obtain ⟨I, hli, hISpan⟩ := hTorsionProd k V U s t x ht hxU
+  obtain ⟨p, hpMem, hpBasis⟩ := hCoreAux k V x hxClosure
   obtain ⟨hx0, hxZero, hDThird⟩ := hD x hxClosure
   set ρ := algebraMap (V.X.presheaf.stalk x) V.K with hRhoDef
   have hρ : Function.Injective ρ := IsFractionRing.injective (V.X.presheaf.stalk x) V.K
   have hfin : Module.finrank V.K Ω[V.K⁄k] = V.dim := Module.finrank_eq_of_rank_eq (hLinearSolution k V)
   have : FiniteDimensional V.K Ω[V.K⁄k] := FiniteDimensional.of_rank_eq_nat (hLinearSolution k V)
-  have hSpan : Submodule.span V.K (Set.range fun l => KaehlerDifferential.D k V.K (t (I l))) = ⊤ :=
+  have hSpanTop : Submodule.span V.K (Set.range fun l => KaehlerDifferential.D k V.K (t (I l))) = ⊤ :=
     hli.span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, hfin])
-  let b : Basis (Fin V.dim) V.K Ω[V.K⁄k] := Basis.mk hli hSpan.ge
+  let b : Basis (Fin V.dim) V.K Ω[V.K⁄k] := Basis.mk hli hSpanTop.ge
   have hb : ∀ l, b l = KaehlerDifferential.D k V.K (t (I l)) := fun l => Basis.mk_apply _ _ _
   let d : Fin V.dim → Derivation k V.K V.K :=
     fun l => (b.coord l).compDer (KaehlerDifferential.D k V.K)
@@ -132,27 +132,27 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
     simp [← hb, Finsupp.single_apply]
   have hreg : ∀ l (a : V.X.presheaf.stalk x), ∃ a', ρ a' = d l (ρ a) := by
     intro l a
-    obtain ⟨c, hc, hca⟩ := hCoord (ρ a) ⟨a, rfl⟩
+    obtain ⟨c, hc, hca⟩ := hISpan (ρ a) ⟨a, rfl⟩
     obtain ⟨a', ha'⟩ := (hc l : ∃ a', ρ a' = c l)
     exact ⟨a', by rw [ha', hdc c _ hca l]⟩
   choose d' hd' using fun l => exists_lift_derivation ρ hρ (d l) (hreg l)
-  have htRegular : ∀ j, ∃ a, ρ a = t j := fun j => (ht (t j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) x hxU
-  choose y hy using fun i => htRegular (I i)
-  have hyStep : ∀ i l, d' l (y i) = if i = l then 1 else 0 := by
+  have hPreimage : ∀ j, ∃ a, ρ a = t j := fun j => (ht (t j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) x hxU
+  choose y hy using fun i => hPreimage (I i)
+  have hDual : ∀ i l, d' l (y i) = if i = l then 1 else 0 := by
     intro i l
     apply hρ
     rw [hd', hy, hdt]
     split_ifs <;> simp
   have hunit : IsUnit (jacobianDet4 d' p) := by
-    choose e he hed using fun i => hpRegular (t (I i)) (htRegular (I i))
+    choose e he hed using fun i => hpBasis (t (I i)) (hPreimage (I i))
     choose e' hRewrite31 using fun i l => (he i l : ∃ a, ρ a = e i l)
-    have hAction4 : ∀ i j, ∑ l, e i l * d j (ρ (p l)) = if i = j then 1 else 0 := by
+    have hInverse : ∀ i j, ∑ l, e i l * d j (ρ (p l)) = if i = j then 1 else 0 := by
       intro i j
       rw [← hdt i j]
       simp only [hd]
       rw [hed i]
       simp
-    have hMLe2 : ρ ((Matrix.of e').det * jacobianDet4 d' p) = 1 := by
+    have hDetUnit : ρ ((Matrix.of e').det * jacobianDet4 d' p) = 1 := by
       unfold jacobianDet4
       rw [← Matrix.det_mul, RingHom.map_det, ← Matrix.det_one (R := V.K) (n := Fin V.dim)]
       congr 1
@@ -160,54 +160,54 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
       simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.mul_apply, Matrix.of_apply,
         map_mul, hd']
       rw [Matrix.one_apply]
-      simp only [← hRewrite31] at hAction4
-      exact hAction4 i j
-    have h1 := hρ (hMLe2.trans (map_one ρ).symm)
+      simp only [← hRewrite31] at hInverse
+      exact hInverse i j
+    have h1 := hρ (hDetUnit.trans (map_one ρ).symm)
     exact IsUnit.of_mul_eq_one_right _ h1
-  obtain ⟨hNonzero, ⟨e, he⟩, ⟨e', hRewrite31⟩⟩ := hh x hxU
-  obtain ⟨hNonzero15, hDenNe3⟩ := div_ne_zero_iff.1 hNonzero
+  obtain ⟨hxDom, ⟨e, he⟩, ⟨e', hRewrite31⟩⟩ := hh x hxU
+  obtain ⟨heNe, hDenNe3⟩ := div_ne_zero_iff.1 hxDom
   have hUnitE : IsUnit e := by
     refine IsUnit.of_mul_eq_one e' (hρ ?_)
-    rw [map_mul, he, hRewrite31, mul_inv_cancel₀ hNonzero, map_one]
-  have hRhoHeight : ρ (e * hx0) = h := by
+    rw [map_mul, he, hRewrite31, mul_inv_cancel₀ hxDom, map_one]
+  have hRhoEq : ρ (e * hx0) = h := by
     rw [map_mul, he, hxZero, div_mul_cancel₀ _ hDenNe3]
-  obtain ⟨u, hu, hJac, hVal2⟩ := hLocal8 (V.X.presheaf.stalk x) V.K ρ O' V.dim d' y p (e * hx0)
-    hdom hyStep hpSpec3 hunit (by rw [hRhoHeight]; exact hNonzero15) (isNormalCrossing_unit_mul hUnitE hDThird)
+  obtain ⟨u, hu, huSpec, huBound⟩ := hLocal2 (V.X.presheaf.stalk x) V.K ρ O' V.dim d' y p (e * hx0)
+    hdom hDual hpMem hunit (by rw [hRhoEq]; exact heNe) (isNormalCrossing_unit_mul hUnitE hDThird)
   have hRhoBinary : ρ (jacobianDet4 d' u) = jacobianDet4 d fun i => ρ (u i) := map_binaryValuesInput ρ d' d hd' u
   refine ⟨I, d, fun i => ρ (u i), hdt, ?_, ?_, ?_⟩
   ·
     obtain ⟨_, -, hKappaX2⟩ := hκ x hxU
-    have hEvalEq6 : IsRegularFormAt2 x (κ⁻¹ • ω) :=
+    have hScaled : IsRegularFormAt2 x (κ⁻¹ • ω) :=
       (hT5.2 x κ⁻¹).2 (by rw [inv_mul_eq_div, ← inv_div]; exact hKappaX2)
-    obtain ⟨T, c, z, hc, hz, hSubBasis⟩ := hEvalEq6
+    obtain ⟨T, c, z, hc, hz, hzSpec⟩ := hScaled
     choose c' hc' using fun a => (hc a : ∃ a', ρ a' = c a)
     choose z' hz' using fun a i => (hz a i : ∃ a', ρ a' = z a i)
     have hgen : ∀ a : V.X.presheaf.stalk x, ∃ c : Fin V.dim → V.X.presheaf.stalk x,
         KaehlerDifferential.D k V.K (ρ a) =
           ∑ i, ρ (c i) • KaehlerDifferential.D k V.K (ρ (y i)) := by
       intro a
-      obtain ⟨c, hc, hca⟩ := hCoord (ρ a) ⟨a, rfl⟩
+      obtain ⟨c, hc, hca⟩ := hISpan (ρ a) ⟨a, rfl⟩
       choose c' hc' using fun l => (hc l : ∃ a', ρ a' = c l)
       simp only [← hc'] at hca
       exact ⟨c', by simp only [hy]; exact hca⟩
     obtain ⟨s0, hs0⟩ := hExistsSigma k V.K (V.X.presheaf.stalk x) V.dim y hgen T c' z'
-    refine ⟨ρ s0, hOSub (hdom.1 s0), ?_⟩
+    refine ⟨ρ s0, hOPrime (hdom.1 s0), ?_⟩
     rw [← hRhoDef] at hs0
     simp only [hy] at hs0
-    rw [hSubBasis]
-    have hZEq6 : ∀ a, z a = fun i => ρ (z' a i) := fun a => funext fun i => (hz' a i).symm
-    simp only [← hc', hZEq6, wedge2, Function.comp_apply]
+    rw [hzSpec]
+    have hzEq : ∀ a, z a = fun i => ρ (z' a i) := fun a => funext fun i => (hz' a i).symm
+    simp only [← hc', hzEq, wedge2, Function.comp_apply]
     exact hs0
   · intro i
     rcases hu i with ⟨l, hl⟩ | ⟨L, hL, hl⟩
     · exact Or.inl ⟨I l, by change ρ (u i) = _; rw [hl, hy]⟩
-    · exact Or.inr ⟨L, hL, by change ρ (u i) = _; rw [hl, map_iterDeriv ρ d' d hd', hRhoHeight]⟩
-  · apply one_le_valuation_of_le hOSub
-    rw [hRhoBinary] at hJac hVal2
-    rw [hRhoHeight] at hVal2
+    · exact Or.inr ⟨L, hL, by change ρ (u i) = _; rw [hl, map_iterDeriv ρ d' d hd', hRhoEq]⟩
+  · apply one_le_valuation_of_le hOPrime
+    rw [hRhoBinary] at huSpec huBound
+    rw [hRhoEq] at huBound
     have hu0 : ∀ i, ρ (u i) ≠ 0 := by
       intro i h0
-      apply hJac
+      apply huSpec
       unfold jacobianDet4
       exact Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0]
     have hP : ∏ i, O'.valuation (ρ (u i)) ≠ 0 :=

@@ -94,11 +94,11 @@ private lemma addition_induction_step [IsDomain R] {W : ℤ → R} (hW : Ellipti
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
       have g2 := ihOdd (m - 1) (n' - 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have hComp10 := ihOdd m (n' - 1) (by
+      have hPrev := ihOdd m (n' - 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have hComp11 := ihOdd (m - 1) n' (by
+      have hPrevM := ihOdd (m - 1) n' (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      unfold ShiftedAdditionIdentity at g1 g2 hComp10 hComp11
+      unfold ShiftedAdditionIdentity at g1 g2 hPrev hPrevM
       unfold AdditionIdentity
       apply mul_left_cancel₀ (pow_ne_zero 2 hb)
       linear_combination (norm := ring_nf) (W (2 * n') * W 2) * hW.even m +
@@ -106,27 +106,27 @@ private lemma addition_induction_step [IsDomain R] {W : ℤ → R} (hW : Ellipti
         (W 2 * (W (m + n' - 1) * W (m - n'))) * g1 -
         (W (m + 2) * W (m - 1) * (W (n' + 1) * W n') -
           W (m + 1) * W m * (W (n' + 2) * W (n' - 1))) * g2 +
-        (W 2 * (W (m + n') * W (m - n' - 1))) * hComp10 +
+        (W 2 * (W (m + n') * W (m - n' - 1))) * hPrev +
         (W (m + 2) * W (m - 1) * (W (n' - 1 + 1) * W (n' - 1)) -
-          W (m + 1) * W m * (W (n' - 1 + 2) * W (n' - 1 - 1))) * hComp11
+          W (m + 1) * W m * (W (n' - 1 + 2) * W (n' - 1 - 1))) * hPrevM
     · obtain ⟨m, n', rfl, rfl⟩ : ∃ m n' : ℤ, k = m + n' + 1 ∧ l = m - n' :=
         ⟨j, j - l, by omega, by omega⟩
       have e1 := ihEven (m + 1) (n' + 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
       have e2 := ihEven m n' (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have e3 := ihEven (m + 1) n' (by
+      have ihStep3 := ihEven (m + 1) n' (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have hEstimate12 := ihEven m (n' + 1) (by
+      have ihShift := ihEven m (n' + 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      unfold AdditionIdentity at e1 e2 e3 hEstimate12 ⊢
+      unfold AdditionIdentity at e1 e2 ihStep3 ihShift ⊢
       linear_combination (norm := ring_nf) W (2 * n' + 1) * hW.odd m +
         (W (m + 2) * W m ^ 3 - W (m - 1) * W (m + 1) ^ 3) * hW.odd n' -
         (W (m + n') * W (m - n')) * e1 -
         (W (m + 1 + 1) * W (m + 1 - 1) * W (n' + 1) ^ 2 -
           W (n' + 1 + 1) * W (n' + 1 - 1) * W (m + 1) ^ 2) * e2 +
-        (W (m + n' + 1) * W (m - n' - 1)) * e3 +
-        (W (m + 1 + 1) * W (m + 1 - 1) * W n' ^ 2 - W (n' + 1) * W (n' - 1) * W (m + 1) ^ 2) * hEstimate12
+        (W (m + n' + 1) * W (m - n' - 1)) * ihStep3 +
+        (W (m + 1 + 1) * W (m + 1 - 1) * W n' ^ 2 - W (n' + 1) * W (n' - 1) * W (m + 1) ^ 2) * ihShift
 
 private lemma shifted_addition_induction_step {W : ℤ → R} (hW : EllipticRecurrenceData W) (n : ℕ)
     (ihEven : ∀ k l : ℤ, |k| + |l| < (n : ℤ) → AdditionIdentity W k l)
@@ -149,30 +149,30 @@ private lemma shifted_addition_induction_step {W : ℤ → R} (hW : EllipticRecu
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
       have e2 := ihEven m (n' - 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have e3 := ihEven m (n' + 1) (by
+      have ihStep3 := ihEven m (n' + 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have hEstimate12 := ihEven (m + 1) (n' - 1) (by
+      have ihShift := ihEven (m + 1) (n' - 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      unfold AdditionIdentity at e1 e2 e3 hEstimate12
+      unfold AdditionIdentity at e1 e2 ihStep3 ihShift
       unfold ShiftedAdditionIdentity
       linear_combination (norm := ring_nf) (W 2 * W (2 * n')) * hW.odd m +
         (W (m + 2) * W m ^ 3 - W (m - 1) * W (m + 1) ^ 3) * hW.even n' -
         (W (m + n' - 1) * W (m - n' + 1)) * e1 -
         (W (m + 1 + 1) * W (m + 1 - 1) * W (n' + 1) ^ 2 -
           W (n' + 1 + 1) * W (n' + 1 - 1) * W (m + 1) ^ 2) * e2 +
-        (W (m + n') * W (m - n' + 2)) * e3 +
-        (W (m + 1) * W (m - 1) * W (n' + 1) ^ 2 - W (n' + 1 + 1) * W (n' + 1 - 1) * W m ^ 2) * hEstimate12
+        (W (m + n') * W (m - n' + 2)) * ihStep3 +
+        (W (m + 1) * W (m - 1) * W (n' + 1) ^ 2 - W (n' + 1 + 1) * W (n' + 1 - 1) * W m ^ 2) * ihShift
     · obtain ⟨m, n', rfl, rfl⟩ : ∃ m n' : ℤ, x = m + n' + 1 ∧ y = m - n' :=
         ⟨j, j - y, by omega, by omega⟩
       have e1 := ihEven (m + 2) (n' + 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
       have e2 := ihEven m n' (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have e3 := ihEven (m + 2) n' (by
+      have ihStep3 := ihEven (m + 2) n' (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      have hEstimate12 := ihEven m (n' + 1) (by
+      have ihShift := ihEven m (n' + 1) (by
         rw [abs_of_nonneg (by omega), abs_of_nonneg (by omega)]; omega)
-      unfold AdditionIdentity at e1 e2 e3 hEstimate12
+      unfold AdditionIdentity at e1 e2 ihStep3 ihShift
       unfold ShiftedAdditionIdentity
       linear_combination (norm := ring_nf) W (2 * n' + 1) * hW.even (m + 1) +
         (W (m + 1 - 1) ^ 2 * W (m + 1) * W (m + 1 + 2) -
@@ -180,8 +180,8 @@ private lemma shifted_addition_induction_step {W : ℤ → R} (hW : EllipticRecu
         (W (m + n') * W (m - n')) * e1 -
         (W (m + 2 + 1) * W (m + 2 - 1) * W (n' + 1) ^ 2 -
           W (n' + 1 + 1) * W (n' + 1 - 1) * W (m + 2) ^ 2) * e2 +
-        (W (m + n' + 1) * W (m - n' - 1)) * e3 +
-        (W (m + 2 + 1) * W (m + 2 - 1) * W n' ^ 2 - W (n' + 1) * W (n' - 1) * W (m + 2) ^ 2) * hEstimate12
+        (W (m + n' + 1) * W (m - n' - 1)) * ihStep3 +
+        (W (m + 2 + 1) * W (m + 2 - 1) * W n' ^ 2 - W (n' + 1) * W (n' - 1) * W (m + 2) ^ 2) * ihShift
 
 private lemma addition_of_elliptic_recurrences [IsDomain R] {W : ℤ → R} (hW : EllipticRecurrenceData W) (hb : W 2 ≠ 0)
     (k l : ℤ) : AdditionIdentity W k l := by

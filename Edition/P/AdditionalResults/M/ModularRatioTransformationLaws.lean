@@ -55,12 +55,12 @@ theorem IsAdmissibleData.modularRatio_eq_product_formula (H : IsAdmissibleData t
   have hT : qParam p τ₁ ≠ 0 := Complex.exp_ne_zero _
   have hE := zpow_ne_zero (c ψ 0 0) (div_ne_zero (ModularForm.discriminant_ne_zero τ₁) (pow_ne_zero p hT))
   have he := Complex.exp_ne_zero (singleLogTail 0 c ψ τ₁)
-  have hTwentyFour : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
+  have hExpMulEqPow : Complex.exp (24 * singleLogTail 0 c ψ τ₁) = Complex.exp (singleLogTail 0 c ψ τ₁) ^ 24 := by
     rw [← Complex.exp_nat_mul]
     norm_num
   have hA : qParam p τ₁ ^ exponentSum2 0 c ψ m₀ ≠ 0 := zpow_ne_zero _ hT
   rw [modularRatio, normalizedProduct_eq, firstCuspOrder, zpow_sub₀ hT, mul_comm (24 : ℤ), _root_.zpow_mul, zpow_ofNat,
-    _root_.zpow_neg, Complex.exp_neg, scaledDiscriminantProduct, chartProduct_add, ← (div_eq_iff hE).2 hU, hTwentyFour]
+    _root_.zpow_neg, Complex.exp_neg, scaledDiscriminantProduct, chartProduct_add, ← (div_eq_iff hE).2 hU, hExpMulEqPow]
   generalize (ModularForm.discriminant τ₁ / qParam p τ₁ ^ p) ^ c ψ 0 0 = E at hE ⊢
   generalize (modularJ τ₁ - modularJ τ₂) ^ jExponent c ψ m₀ = J
   generalize qParam p τ₁ ^ exponentSum2 0 c ψ m₀ = A at hA ⊢

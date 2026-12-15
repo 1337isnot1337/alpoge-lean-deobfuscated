@@ -26,20 +26,20 @@ theorem j_integral_of_nontrivial_multiplier {τ : ℍ} {μ : ℂ} (hμ : μ ≠ 
   have hq : q ≠ 0 := by
     rintro rfl
     exact hα p (by simpa using hAlphaEq9)
-  have hQuadraticForm : (q : ℂ) * τ ^ 2 + (p - s) * τ - r = 0 := by
+  have hQuad : (q : ℂ) * τ ^ 2 + (p - s) * τ - r = 0 := by
     rw [hAlphaEq9] at hAlphaTauEq
     linear_combination hAlphaTauEq
   have hdisc : (p + s) ^ 2 < 4 * (p * s - q * r) := by
     have hy := τ.im_pos
-    have hTailBound : (q : ℝ) * (τ.re * τ.re - τ.im * τ.im) + (p - s) * τ.re - r = 0 := by
-      simpa [pow_two] using congrArg Complex.re hQuadraticForm
-    have hMapAux4 : (q : ℝ) * (τ.re * τ.im + τ.im * τ.re) + (p - s) * τ.im = 0 := by
-      simpa [pow_two] using congrArg Complex.im hQuadraticForm
+    have hReEq : (q : ℝ) * (τ.re * τ.re - τ.im * τ.im) + (p - s) * τ.re - r = 0 := by
+      simpa [pow_two] using congrArg Complex.re hQuad
+    have hImEq : (q : ℝ) * (τ.re * τ.im + τ.im * τ.re) + (p - s) * τ.im = 0 := by
+      simpa [pow_two] using congrArg Complex.im hQuad
     have hx : 2 * (q : ℝ) * τ.re + (p - s) = 0 := by
-      have : τ.im * (2 * (q : ℝ) * τ.re + (p - s)) = 0 := by linear_combination hMapAux4
+      have : τ.im * (2 * (q : ℝ) * τ.re + (p - s)) = 0 := by linear_combination hImEq
       exact (mul_eq_zero.mp this).resolve_left hy.ne'
-    have hAux : ((p : ℝ) - s) ^ 2 + 4 * q * r + 4 * (q * τ.im) ^ 2 = 0 := by
-      linear_combination (-4 * (q : ℝ)) * hTailBound + (2 * (q : ℝ) * τ.re + (p - s)) * hx
+    have hDiscEq : ((p : ℝ) - s) ^ 2 + 4 * q * r + 4 * (q * τ.im) ^ 2 = 0 := by
+      linear_combination (-4 * (q : ℝ)) * hReEq + (2 * (q : ℝ) * τ.re + (p - s)) * hx
     have hpos : 0 < ((q : ℝ) * τ.im) ^ 2 := by
       have : (q : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hq
       positivity
@@ -52,6 +52,6 @@ theorem j_integral_of_nontrivial_multiplier {τ : ℍ} {μ : ℂ} (hμ : μ ≠ 
     ring
   · simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.empty_val', Matrix.cons_val_fin_one, Int.cast_add]
-    linear_combination -hQuadraticForm
+    linear_combination -hQuad
 
 end ArithmeticResults

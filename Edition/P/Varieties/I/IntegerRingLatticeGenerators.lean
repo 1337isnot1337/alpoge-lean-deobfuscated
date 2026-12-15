@@ -19,10 +19,10 @@ theorem exists_ringOfIntegers_localization (O : ValuationSubring K) : ∃ ψ : �
   have n' : (y : K) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.2 (nonZeroDivisors.ne_zero n)
   have n0 : ψ y ≠ 0 := fun z => n' ((h y).symm.trans (congrArg _ z))
   have q : ψ x = ψ y * a := Subtype.ext (by rw [MulMemClass.coe_mul, h, h, ← e, mul_div_cancel₀ _ n'])
-  obtain ⟨J, hIndexJ⟩ := Ideal.dvd_iff_le.2 (le_sup_right : Ideal.span {y} ≤ Ideal.span {x} ⊔ Ideal.span {y})
-  have k : ∀ j ∈ J, ∃ z, ψ j * a = ψ z := fun j m => (Ideal.mem_span_singleton.1 (hIndexJ.ge (Ideal.mul_mem_mul (Ideal.mem_sup_left
+  obtain ⟨J, hSpanEq⟩ := Ideal.dvd_iff_le.2 (le_sup_right : Ideal.span {y} ≤ Ideal.span {x} ⊔ Ideal.span {y})
+  have k : ∀ j ∈ J, ∃ z, ψ j * a = ψ z := fun j m => (Ideal.mem_span_singleton.1 (hSpanEq.ge (Ideal.mul_mem_mul (Ideal.mem_sup_left
     (Ideal.mem_span_singleton_self x)) m))).imp fun z p => mul_left_cancel₀ n0 (by rw [← map_mul, ← p, map_mul, q]; ring)
-  obtain ⟨_, b, _, c, d⟩ := Submodule.mem_sup.1 ((hIndexJ.trans (Ideal.sup_mul _ _ _)).le (Ideal.mem_span_singleton_self y))
+  obtain ⟨_, b, _, c, d⟩ := Submodule.mem_sup.1 ((hSpanEq.trans (Ideal.sup_mul _ _ _)).le (Ideal.mem_span_singleton_self y))
   obtain ⟨i, b', rfl⟩ := Ideal.mem_span_singleton_mul.1 b
   obtain ⟨j, c', rfl⟩ := Ideal.mem_span_singleton_mul.1 c
   obtain u | u := IsLocalRing.isUnit_or_isUnit_of_add_one (a := a * ψ i) (b := ψ j) (mul_left_cancel₀ n0 (by

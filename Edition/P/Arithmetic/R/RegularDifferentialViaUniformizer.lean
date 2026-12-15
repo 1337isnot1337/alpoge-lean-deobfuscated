@@ -11,7 +11,7 @@ public import P.Arithmetic.D.DifferentialsRankOneOverCurve
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.forAllCurveFunctionFields
+namespace ArithmeticCore.hData34
 namespace RegularDifferentialCriterion
 
 open Polynomial IntermediateField
@@ -52,16 +52,16 @@ open RegularDifferentialCriterion in
 theorem regular_differential_criterion : RegularDifferentialCriterion := by
   intro hderiv k K _ _ _ _ t ht hfin O π hO hπ s
   have hStepError := trdeg_eq_one_of_finite_dimensional_adjoin3 t ht hfin
-  obtain ⟨tagInput, hbt⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError t ht
+  obtain ⟨hDvdT, hbt⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError t ht
   obtain ⟨hDvdPr, hbProp⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError π (uniformizer_transcendental3 hO hπ)
-  have hdt : KaehlerDifferential.D k K t ≠ 0 := hbt ▸ tagInput.ne_zero ()
-  have hDpi : KaehlerDifferential.D k K π ≠ 0 := hbProp ▸ hDvdPr.ne_zero ()
+  have hdt : KaehlerDifferential.D k K t ≠ 0 := hbt ▸ hDvdT.ne_zero ()
+  have hDPiNe : KaehlerDifferential.D k K π ≠ 0 := hbProp ▸ hDvdPr.ne_zero ()
   have hq : KaehlerDifferential.D k K π = differentialRatio k K t π • KaehlerDifferential.D k K t :=
-    d_eq_directional_derivative_smul ⟨tagInput.repr _ (), hbt ▸ eq_repr_smul_basis tagInput _⟩
-  have hqPos2 : differentialRatio k K t π ≠ 0 := by
+    d_eq_directional_derivative_smul ⟨hDvdT.repr _ (), hbt ▸ eq_repr_smul_basis hDvdT _⟩
+  have hDetNe : differentialRatio k K t π ≠ 0 := by
     intro h
     rw [h, zero_smul] at hq
-    exact hDpi hq
+    exact hDPiNe hq
   have hu : ∀ u : K, KaehlerDifferential.D k K u = differentialRatio k K π u • KaehlerDifferential.D k K π :=
     fun u => d_eq_directional_derivative_smul ⟨hDvdPr.repr _ (), hbProp ▸ eq_repr_smul_basis hDvdPr _⟩
   have key : ∀ w ∈ Submodule.span k {r | ∃ c ∈ O, ∃ u ∈ O, r = c • KaehlerDifferential.D k K u},
@@ -84,10 +84,10 @@ theorem regular_differential_criterion : RegularDifferentialCriterion := by
   · intro hreg
     obtain ⟨r, hr, hsr⟩ := key _ hreg
     rw [hq, smul_smul] at hsr
-    rw [smul_left_injective K hdt hsr, mul_div_cancel_right₀ _ hqPos2]
+    rw [smul_left_injective K hdt hsr, mul_div_cancel_right₀ _ hDetNe]
     exact hr
   · intro h
     refine Submodule.subset_span ⟨s / differentialRatio k K t π, h, π, hπ.1, ?_⟩
-    rw [hq, smul_smul, div_mul_cancel₀ _ hqPos2]
+    rw [hq, smul_smul, div_mul_cancel₀ _ hDetNe]
 
-end ArithmeticCore.forAllCurveFunctionFields
+end ArithmeticCore.hData34

@@ -46,15 +46,15 @@ private lemma le_twice_of_le_add_mul_half {P L c : ℝ≥0∞} (hP : P ≠ ⊤) 
     _ ≤ 2 * L := by gcongr
 
 theorem integral_bound_of_error_absorption : TailContractionOfStripFormula := by
-  intro hPeriodBound4 hStripEstimate M f hM
-  have hMBound : (0 : ℝ) < M := by exact_mod_cast hM
+  intro hUnfold hStripEstimate M f hM
+  have hMPos : (0 : ℝ) < M := by exact_mod_cast hM
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hOrderFinite : ∀ (γ : SL(2, ℤ)) (Y : ℝ), 0 < Y →
       squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] γ) (truncatedVerticalStrip M Y) ≠ ⊤ := by
     intro γ Y hY
-    obtain ⟨b, hNonneg6, hb⟩ := exists_slash_q_expansion_at_level hM f γ
-    exact (hPeriodBound4 _ M Y b hMBound hY hNonneg6 hb).2
-  have hLift3 : ∀ Y : ℝ, truncatedVerticalStrip 1 Y ⊆ truncatedVerticalStrip M Y := fun Y τ hτ ↦
+    obtain ⟨b, hbBound10, hb⟩ := exists_slash_q_expansion_at_level hM f γ
+    exact (hUnfold _ M Y b hMPos hY hbBound10 hb).2
+  have hSubset : ∀ Y : ℝ, truncatedVerticalStrip 1 Y ⊆ truncatedVerticalStrip M Y := fun Y τ hτ ↦
     ⟨hτ.1, lt_of_lt_of_le hτ.2.1 hM1, hτ.2.2⟩
   have hcover : ∀ (h : ℍ → ℂ) (Y : ℝ),
       squareNormIntegral h (ModularGroup.fd ∩ {τ | Y ≤ τ.im}) ≤
@@ -74,15 +74,15 @@ theorem integral_bound_of_error_absorption : TailContractionOfStripFormula := by
     refine ne_top_of_le_ne_top ?_ ((integral_mono_set _ hsub).trans (hcover _ _))
     rw [← SlashAction.slash_mul]
     exact ENNReal.add_ne_top.mpr
-      ⟨ne_top_of_le_ne_top (hOrderFinite _ _ hY) (integral_mono_set _ (hLift3 _)),
-        ne_top_of_le_ne_top (hOrderFinite _ _ hY) (integral_mono_set _ (hLift3 _))⟩
+      ⟨ne_top_of_le_ne_top (hOrderFinite _ _ hY) (integral_mono_set _ (hSubset _)),
+        ne_top_of_le_ne_top (hOrderFinite _ _ hY) (integral_mono_set _ (hSubset _))⟩
   have hP := petersson_norm_eq_tsum_square_integrals hM f hfd
   refine ⟨hP, ?_⟩
   rw [hP]
   set P := ∑' σ : SL(2, ℤ) ⧸ Gamma0 M, squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) ModularGroup.fd
     with hPEq
-  have hNeTop6 : P ≠ ⊤ := hP ▸ ENNReal.ofReal_ne_top
-  have hInnerEq : ∀ Y : ℝ,
+  have hPNeTop : P ≠ ⊤ := hP ▸ ENNReal.ofReal_ne_top
+  have hSumEq : ∀ Y : ℝ,
       ∑' σ : SL(2, ℤ) ⧸ Gamma0 M, squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip M Y) =
         M * ∑' σ : SL(2, ℤ) ⧸ Gamma0 M, squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip 1 Y) := by
     intro Y
@@ -92,7 +92,7 @@ theorem integral_bound_of_error_absorption : TailContractionOfStripFormula := by
     rw [Summable.tsum_finsetSum (fun _ _ ↦ ENNReal.summable)]
     simp_rw [tsum_slash_inv_coset_rep_invariant f _ (fun h ↦ squareNormIntegral h (truncatedVerticalStrip 1 Y))]
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have hBase4 : ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
+  have hSumLe : ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
       squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip 1 1) ≤ 2 * P := by
     calc _ ≤ ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
           (squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) ModularGroup.fd +
@@ -103,30 +103,30 @@ theorem integral_bound_of_error_absorption : TailContractionOfStripFormula := by
       _ = 2 * P := by
           rw [ENNReal.tsum_add, tsum_slash_inv_coset_rep_invariant f _ (fun h ↦ squareNormIntegral h ModularGroup.fd)]
           exact (two_mul P).symm
-  have hSumAux18 : ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
+  have hSumLeM : ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
       squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip M (2 * M)) ≤
         ENNReal.ofReal (exp (-4 * π)) * ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
           squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip M 1) := by
     rw [← ENNReal.tsum_mul_left]
     refine ENNReal.tsum_le_tsum fun σ ↦ ?_
-    obtain ⟨b, hNonneg6, hb⟩ := exists_slash_q_expansion_at_level hM f (σ.out)⁻¹
-    rw [(hPeriodBound4 _ M (2 * M) b hMBound (by positivity) hNonneg6 hb).1, (hPeriodBound4 _ M 1 b hMBound one_pos hNonneg6 hb).1]
+    obtain ⟨b, hbBound10, hb⟩ := exists_slash_q_expansion_at_level hM f (σ.out)⁻¹
+    rw [(hUnfold _ M (2 * M) b hMPos (by positivity) hbBound10 hb).1, (hUnfold _ M 1 b hMPos one_pos hbBound10 hb).1]
     exact tsum_exp_tail_le_exp_mul_tsum M hM b
   set E := ENNReal.ofReal (exp (-4 * π)) with hE
   set X := ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
     squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip 1 (2 * M)) with hX
-  have hSizeBound2 : X ≤ 2 * E * P := by
-    have hMNonneg3 : (M : ℝ≥0∞) ≠ 0 := by exact_mod_cast (show M ≠ 0 by omega)
+  have hXLe : X ≤ 2 * E * P := by
+    have hMNeZero : (M : ℝ≥0∞) ≠ 0 := by exact_mod_cast (show M ≠ 0 by omega)
     have key : (M : ℝ≥0∞) * X ≤ M * (2 * E * P) := by
-      calc (M : ℝ≥0∞) * X = _ := (hInnerEq _).symm
+      calc (M : ℝ≥0∞) * X = _ := (hSumEq _).symm
         _ ≤ E * ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
-              squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip M 1) := hSumAux18
+              squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip M 1) := hSumLeM
         _ = E * (M * ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
               squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (truncatedVerticalStrip 1 1)) := by
-            rw [hInnerEq 1]
+            rw [hSumEq 1]
         _ ≤ E * (M * (2 * P)) := by gcongr
         _ = M * (2 * E * P) := by ring
-    exact (ENNReal.mul_le_mul_iff_right hMNonneg3 (ENNReal.natCast_ne_top M)).mp key
+    exact (ENNReal.mul_le_mul_iff_right hMNeZero (ENNReal.natCast_ne_top M)).mp key
   have htail : ∑' σ : SL(2, ℤ) ⧸ Gamma0 M,
       squareNormIntegral ((f : ℍ → ℂ) ∣[(2 : ℤ)] (σ.out)⁻¹) (ModularGroup.fd ∩ {τ | 2 * M ≤ τ.im}) ≤
         4 * E * P := by
@@ -151,6 +151,6 @@ theorem integral_bound_of_error_absorption : TailContractionOfStripFormula := by
     rcases le_total τ.im (2 * M) with h | h
     · exact Or.inl ⟨hτ, h⟩
     · exact Or.inr ⟨hτ, h⟩
-  exact le_twice_of_le_add_mul_half hNeTop6 four_exp_neg_four_pi_le_half hsplit
+  exact le_twice_of_le_add_mul_half hPNeTop four_exp_neg_four_pi_le_half hsplit
 
 end ArithmeticResults

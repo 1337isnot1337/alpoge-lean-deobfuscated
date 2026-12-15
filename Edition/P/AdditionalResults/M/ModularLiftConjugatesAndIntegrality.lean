@@ -72,18 +72,18 @@ theorem HasIntegralCuspExpansions.val (hp : 0 < p) (h : HasIntegralCuspExpansion
     rw [← pow_sub_mul_pow s (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)), Algebra.smul_def, mul_assoc,
       mul_left_comm (s ^ i), ← mul_pow]
     exact mul_mem (pow_mem s1 _) (mul_mem (P.coeff i).2 (pow_mem s2 _))
-  have normExponent := Polynomial.monic_multisetProd_X_sub_C (M.map (s ^ a • ·))
-  obtain ⟨Q, hFirstProduct, -, hSecondProduct⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap O ℂ)
+  have hMonicProd := Polynomial.monic_multisetProd_X_sub_C (M.map (s ^ a • ·))
+  obtain ⟨Q, hQLifts, -, hQMonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap O ℂ)
     ((Polynomial.lifts_iff_coeff_lifts _).2 fun n => by
       by_cases l : n ≤ (M.map (s ^ a • ·)).card
       · rw [Multiset.prod_X_sub_C_coeff _ l]
         exact ⟨⟨_, mul_mem (pow_mem (neg_mem (one_mem O)) _) (k _)⟩, rfl⟩
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by
           rw [Polynomial.natDegree_multiset_prod_X_sub_C_eq_card]; omega)]
-        exact ⟨0, rfl⟩) normExponent
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 (show IsIntegral O (s ^ a * f τ) from ⟨Q, hSecondProduct, by
-    rw [← Polynomial.eval_map, hFirstProduct]
-    exact (Polynomial.mem_roots normExponent.ne_zero).1 (by
+        exact ⟨0, rfl⟩) hMonicProd
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 (show IsIntegral O (s ^ a * f τ) from ⟨Q, hQMonic, by
+    rw [← Polynomial.eval_map, hQLifts]
+    exact (Polynomial.mem_roots hMonicProd.ne_zero).1 (by
       rw [Polynomial.roots_multiset_prod_X_sub_C]; exact Multiset.mem_map_of_mem _ mm)⟩)
   exact hy ▸ y.2
 
@@ -112,7 +112,7 @@ theorem cyclotomic_integer_mem (O : ValuationSubring ℂ) (x : cyclotomicInteger
 
 theorem exists_conjugate_family_values {κ : Type} [Finite κ] {b : κ → ℍ → ℂ} {β : κ → ℕ → cyclotomicIntegers p}
     (ex : ∀ k, HasShiftedQExpansion p A (b k) fun e => β k e)
-    (normalize_permutation_endpoints : ∀ (g : SL(2, ℤ)) k, ∃ k', ∀ τ, b k (g • τ) = b k' τ) (σ : ℂ ≃+* ℂ)
+    (hSlActionPermutes : ∀ (g : SL(2, ℤ)) k, ∃ k', ∀ τ, b k (g • τ) = b k' τ) (σ : ℂ ≃+* ℂ)
     (σ' : cyclotomicIntegers p ≃+* cyclotomicIntegers p) (hσ : ∀ x : cyclotomicIntegers p, σ x = σ' x) (u : κ → κ)
     (hu : ∀ k e, σ' (β k e) = β (u k) e) (τ : ℍ) :
     ∃ τ', modularJ τ' = σ (modularJ τ) ∧ ∀ k, σ (b k τ) = b (u k) τ' := by
@@ -121,7 +121,7 @@ theorem exists_conjugate_family_values {κ : Type} [Finite κ] {b : κ → ℍ �
   have m : ∀ a : Set.range b, ∃ i, b i = a.1 := fun a => a.2
   choose x hx using m
   let act : MulAction SL(2, ℤ) (Set.range b) :=
-    { smul := fun g a => ⟨fun τ => a.1 (g⁻¹ • τ), (normalize_permutation_endpoints g⁻¹ (x a)).imp fun i h => funext fun τ => by
+    { smul := fun g a => ⟨fun τ => a.1 (g⁻¹ • τ), (hSlActionPermutes g⁻¹ (x a)).imp fun i h => funext fun τ => by
         rw [← h, hx]⟩
       one_smul := fun a => Subtype.ext (funext fun τ => congrArg a.1 (by rw [inv_one, one_smul]))
       mul_smul := fun g h a => Subtype.ext (funext fun τ => congrArg a.1 (by
@@ -147,7 +147,7 @@ theorem exists_conjugate_family_values {κ : Type} [Finite κ] {b : κ → ℍ �
 
 theorem exists_conjugate_iterated_derivs {κ : Type} [Finite κ] {b : κ → ℍ → ℂ} {β : κ → ℕ → cyclotomicIntegers p}
     (ex : ∀ k, HasShiftedQExpansion p A (b k) fun e => β k e)
-    (normalize_permutation_endpoints : ∀ (g : SL(2, ℤ)) k, ∃ k', ∀ τ, b k (g • τ) = b k' τ) (σ : ℂ ≃+* ℂ)
+    (hSlActionPermutes : ∀ (g : SL(2, ℤ)) k, ∃ k', ∀ τ, b k (g • τ) = b k' τ) (σ : ℂ ≃+* ℂ)
     (σ' : cyclotomicIntegers p ≃+* cyclotomicIntegers p) (hσ : ∀ x : cyclotomicIntegers p, σ x = σ' x) (u : κ → κ)
     (hu : ∀ k e, σ' (β k e) = β (u k) e) (τ : ℍ) (μ : ℕ) :
     ∃ τ', modularJ τ' = σ (modularJ τ) ∧ ∀ ν ≤ μ, ∀ k, σ ((scaledDeriv p)^[ν] (b k) τ) = (scaledDeriv p)^[ν] (b (u k)) τ' := by
@@ -173,7 +173,7 @@ theorem exists_conjugate_iterated_derivs {κ : Type} [Finite κ] {b : κ → ℍ
       convert (g1 z.1 z.2).shift ((μ - z.1) * p) using 1
       · rw [add_assoc, ← add_mul, Nat.add_sub_cancel' z.1.is_le]
       · funext n; split_ifs <;> rfl)
-    (fun g z => (normalize_permutation_endpoints g z.2).elim fun k' h => ⟨(z.1, k'), fun τ =>
+    (fun g z => (hSlActionPermutes g z.2).elim fun k' h => ⟨(z.1, k'), fun τ =>
       (congrFun (iterated_modular_deriv_smul p0 (ex z.2).1 g z.1) τ).symm.trans (by rw [funext h])⟩) σ σ' hσ
     (fun z => (z.1, u z.2)) (fun z e => by split_ifs <;> simp [g2]) τ
   exact ⟨τ', e, fun ν l k => h (⟨ν, by omega⟩, k)⟩
@@ -212,7 +212,7 @@ theorem scaled_core_integral_cusp_expansions (C : Core i N A r b β n m R) (c : 
     rw [show (fun τ => γ U e (g • τ)) = γ _ e from funext fun τ => congrFun ((e2 U _ c).unique2 (by
       convert e2 _ τ c' using 1
       funext t
-      rw [← C.center_equivariant U 1 g τ t c, one_smul])) e, e1]
+      rw [← C.transport7 U 1 g τ t c, one_smul])) e, e1]
     refine ⟨_, fun e' => ?_, fourier_expansion_linear_combination _ C.expansion⟩
     obtain ⟨z, hz⟩ := C.integral _ c' e' e
     convert cyclotomic_integer_mem O z using 1
@@ -228,9 +228,9 @@ theorem scaled_core_integral_cusp_expansions (C : Core i N A r b β n m R) (c : 
   have := fourier_expansion_linear_combination (κ := Unit) (fun _ => s ^ a) fun _ => e2 _ τ c'
   simp only [Finset.univ_unique, Finset.sum_singleton] at this
   convert this using 3 with t
-  rw [← one_smul SL(2, ℤ) τ, ← C.center_equivariant U g⁻¹ 1 τ _ c, inv_smul_smul, one_smul]
+  rw [← one_smul SL(2, ℤ) τ, ← C.transport7 U g⁻¹ 1 τ _ c, inv_smul_smul, one_smul]
 
-theorem log_norm_le_of_first_nonzero_derivative (C : Lift i y N A r b β n m R) (c : IsAdmissibleSubspace i U) (hpLower : 37 ≤ p) {τ₀ : ℍ} (j : jFactor τ₀ ≠ 0) {μ : ℕ} {ξ : ℂ}
+theorem log_norm_le_of_first_nonzero_derivative (C : Lift i y N A r b β n m R) (c : IsAdmissibleSubspace i U) (hPGe2 : 37 ≤ p) {τ₀ : ℍ} (j : jFactor τ₀ ≠ 0) {μ : ℕ} {ξ : ℂ}
     (e : (scaledDeriv p)^[μ] (R U τ) τ₀ = μ.factorial * ξ) (hXi2 : ξ ≠ 0) (z : ∀ ν < μ, (scaledDeriv p)^[ν] (R U τ) τ₀ = 0)
     (σ : ℂ ≃+* ℂ) : log ‖σ ξ‖ ≤
       2 * 10 ^ 35 * (μ + N) * (log⁺ ‖σ (modularJ τ)‖ + log⁺ ‖σ (modularJ τ₀)‖ + log p ^ 3) := by
@@ -240,30 +240,30 @@ theorem log_norm_le_of_first_nonzero_derivative (C : Lift i y N A r b β n m R) 
   obtain ⟨u, hu, t⟩ := C.twist σ'
   obtain ⟨U', c', t⟩ := t U c
   obtain ⟨τ', a1, a2⟩ := exists_conjugate_family_values C.expansion C.base12 σ σ' hσ' u hu τ
-  obtain ⟨τ₁, b1, b2⟩ := exists_conjugate_iterated_derivs C.expansion C.base12 σ σ' hσ' u hu τ₀ μ
+  obtain ⟨τ₁, hTauSpec, hTauBound⟩ := exists_conjugate_iterated_derivs C.expansion C.base12 σ σ' hσ' u hu τ₀ μ
   obtain ⟨g, fd⟩ := ModularGroup.exists_smul_mem_fd τ₁
   have c'' := scheme_class_modular_action c' g 1
   have d := core_mdifferentiable C.toCore c'' τ'
   have k : ∀ ν ≤ μ, (scaledDeriv p)^[ν] (R (conjugateSubspace (reduceMod p g.1) (reduceMod p (1 : SL(2, ℤ)).1) U') τ') (g • τ₁) =
       σ ((scaledDeriv p)^[ν] (R U τ) τ₀) := fun ν l => by
-    rw [← congrFun (iterated_modular_deriv_smul hp.out.pos d g ν) τ₁, funext fun t => C.center_equivariant U' g 1 τ' t c', one_smul,
+    rw [← congrFun (iterated_modular_deriv_smul hp.out.pos d g ν) τ₁, funext fun t => C.transport7 U' g 1 τ' t c', one_smul,
       hSplit6 (f := R U' τ') C.pos.2 (t τ'), hSplit6 C.pos.2 fun t => C.tensor U τ t c,
       iterated_modular_deriv_linear_sum _ fun k => (C.expansion _).1, iterated_modular_deriv_linear_sum _ fun k => (C.expansion _).1]
-    simp only [map_sum, map_mul, map_inv₀, map_natCast, hσ', a2, b2 ν l]
+    simp only [map_sum, map_mul, map_inv₀, map_natCast, hσ', a2, hTauBound ν l]
   obtain ⟨μ', o, -⟩ := C.order _ τ' (g • τ₁) c''
   have := log_leading_coefficient_le hp.out.pos d fd o (by
-      rw [j_exceptional_product_smul, jFactor, b1, ← map_ofNat σ, ← map_sub, ← map_mul]; exact (map_ne_zero σ).2 j)
+      rw [j_exceptional_product_smul, jFactor, hTauSpec, ← map_ofNat σ, ← map_sub, ← map_mul]; exact (map_ne_zero σ).2 j)
     (ξ := σ ξ) (by rw [k μ le_rfl, e, map_mul, map_natCast]) ((map_ne_zero σ).2 hXi2)
     (fun ν l => by rw [k ν l.le, z ν l, map_zero]) (K := 10 ^ 30 * N) (l := log⁺ ‖modularJ τ'‖ + log p ^ 3)
     (by positivity) fun t => (C.size _ τ' t c'').trans (le_of_eq (by ring))
-  rw [modular_j_smul_eq, a1, b1] at this
+  rw [modular_j_smul_eq, a1, hTauSpec] at this
   have l1 : 1 ≤ log p := by
     rw [le_log_iff_exp_le (by positivity)]
-    have : (37 : ℝ) ≤ p := by exact_mod_cast hpLower
+    have : (37 : ℝ) ≤ p := by exact_mod_cast hPGe2
     linarith [exp_one_lt_d9]
-  have routing_lower_bound := le_self_pow₀ l1 three_ne_zero
+  have hLeCube := le_self_pow₀ l1 three_ne_zero
   have x1 := posLog_nonneg (x := ‖σ (modularJ τ)‖)
-  have scaled_C_zero_add_beta_le_C_zero_aux := posLog_nonneg (x := ‖σ (modularJ τ₀)‖)
+  have hPosLogNonneg := posLog_nonneg (x := ‖σ (modularJ τ₀)‖)
   rw [mul_right_comm, mul_add, mul_comm _ (μ : ℝ)]
   refine this.trans (add_le_add (mul_le_mul_of_nonneg_left (by linarith) μ.cast_nonneg) ?_)
   rw [mul_right_comm]

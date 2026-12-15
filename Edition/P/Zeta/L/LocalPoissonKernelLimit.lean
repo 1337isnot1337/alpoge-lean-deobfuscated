@@ -28,7 +28,7 @@ private theorem continuous_poisson_kernel {δ : ℝ} (hδ : 0 < δ) :
   continuous_const.div (continuous_const.add (continuous_pow 2))
     fun s => (poisson_denom_pos hδ s).ne'
 
-private theorem integral_zero_term_eq_two_pi_mellin {δ : ℝ} (hδ : 0 < δ) (r : ℝ) :
+private theorem integral_cauchy_kernel_symm {δ : ℝ} (hδ : 0 < δ) (r : ℝ) :
     ∫ s in (-r)..r, δ / (δ ^ 2 + s ^ 2) = 2 * Real.arctan (r / δ) := by
   have hderiv : ∀ x ∈ Set.uIcc (-r) r,
       HasDerivAt (fun x : ℝ => Real.arctan (x / δ)) (δ / (δ ^ 2 + x ^ 2)) x := by
@@ -111,7 +111,7 @@ private theorem tendsto_poisson_remainder_zero {h : ℝ → ℝ} (hh : Continuou
   have hContConst : Continuous fun _ : ℝ => max D 0 * δ / η ^ 2 := continuous_const
   rw [intervalIntegral.integral_add (hContMain.intervalIntegrable _ _)
     (hContConst.intervalIntegrable _ _), intervalIntegral.integral_const_mul,
-    integral_zero_term_eq_two_pi_mellin hDeltaPos r, intervalIntegral.integral_const, smul_eq_mul] at hle
+    integral_cauchy_kernel_symm hDeltaPos r, intervalIntegral.integral_const, smul_eq_mul] at hle
   have ha : ε / (2 * Real.pi) * (2 * Real.arctan (r / δ)) ≤ ε / 2 := by
     have h1 := Real.arctan_lt_pi_div_two (r / δ)
     have h2 : ε / (2 * Real.pi) * (2 * Real.arctan (r / δ)) ≤ ε / (2 * Real.pi) * Real.pi :=
@@ -133,7 +133,7 @@ theorem tendsto_local_poisson_integral {h : ℝ → ℝ} (hh : Continuous h) {r 
     have hk := continuous_poisson_kernel hδ
     have hContLeft : Continuous fun s : ℝ => h 0 * (δ / (δ ^ 2 + s ^ 2)) := continuous_const.mul hk
     have hContRight : Continuous fun s : ℝ => δ / (δ ^ 2 + s ^ 2) * (h s - h 0) := hk.mul hc
-    rw [← integral_zero_term_eq_two_pi_mellin hδ r, ← intervalIntegral.integral_const_mul,
+    rw [← integral_cauchy_kernel_symm hδ r, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_add (hContLeft.intervalIntegrable _ _) (hContRight.intervalIntegrable _ _)]
     refine intervalIntegral.integral_congr fun s _ => ?_
     ring

@@ -34,7 +34,7 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
     rw [hunit] at h
     exact lt_irrefl _ h
   set X : ℕ → S.G.RationalPoint2 S.E := fun i => p ^ i • w with hLiftEq
-  have hXG : ∀ i, X i ∈ R.G₀ := fun i => R.G₀.nsmul_mem hG _
+  have hXMem : ∀ i, X i ∈ R.G₀ := fun i => R.G₀.nsmul_mem hG _
   have hXs : ∀ i, R.Small2 (X i) := fun i => (GaussianRayAgreement.Small2.shift_nsmul _ hw _).1
   have hXSucc : ∀ i, X (i + 1) = p • X i := fun i => by
     simp only [hLiftEq, pow_succ, smul_smul, mul_comm]
@@ -53,29 +53,29 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
     rw [h1, add_nsmul, one_nsmul, mul_comm, ← smul_smul, hLiftEq]
     simp only [smul_comm (p ^ a) (p ^ i) w, hpa, smul_zero, zero_add]
   set V : ℕ → O.ValueGroup := fun i => R.importedHeightGapProof (X i) with hVDef
-  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXG i) hj
+  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj
       (hper i)
-  have hStep17 : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
-    have h := R.retract_size_double_nsmul_le (hXs i) (hXG i) p
+  have hVSucc : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
+    have h := R.retract_size_double_nsmul_le (hXs i) (hXMem i) p
     rw [← hXSucc, hn (i + 1)] at h
     exact h
-  have hStrict3 : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXG i)) (hXs i).size_lt_one2
-  have hDecomp : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
-    lt_of_le_of_lt (hStep17 i) (by
-      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hStrict3 i)) (zero_lt_iff.2 h0))
+  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
+  have hVStrictDecr : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
+    lt_of_le_of_lt (hVSucc i) (by
+      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hVLt i)) (zero_lt_iff.2 h0))
   have hz : ∀ i, V i = 0 → V (i + 1) = 0 := fun i h0 =>
-    le_antisymm (by simpa [h0] using hStep17 i) zero_le
-  have productConfig : ∀ i, a ≤ i → V i = 0 := fun i hi => by
+    le_antisymm (by simpa [h0] using hVSucc i) zero_le
+  have hVZero : ∀ i, a ≤ i → V i = 0 := fun i hi => by
     have hXZero : X i = 0 := by
       simp only [hLiftEq]
       rw [show p ^ i = p ^ (i - a) * p ^ a by rw [← pow_add, Nat.sub_add_cancel hi], ← smul_smul,
           hpa,
         smul_zero]
     simp only [hVDef, hXZero, R.retract_size_zero]
-  have hValPNeZero : O.valuation (p : S.E) ≠ 0 := by
+  have hpValNe : O.valuation (p : S.E) ≠ 0 := by
     rw [Ne, map_eq_zero]
     exact_mod_cast hp.ne_zero
-  have hLow4 : ∀ i, V i ≠ 0 → O.valuation (p : S.E) ≤ V i := by
+  have hpValLe : ∀ i, V i ≠ 0 → O.valuation (p : S.E) ≤ V i := by
     intro i h0
     by_contra hcon
     push Not at hcon
@@ -84,22 +84,22 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
       induction k with
       | zero => exact ⟨h0, hcon⟩
       | succ k ih =>
-        have hl := R.le_retract_size_double_nsmul (hXs (i + k)) (hXG (i + k)) p (hn (i + k)) ih.2
+        have hl := R.le_retract_size_double_nsmul (hXs (i + k)) (hXMem (i + k)) p (hn (i + k)) ih.2
         rw [← hXSucc, hn (i + k + 1)] at hl
-        refine ⟨fun hZero => ?_, lt_trans (hDecomp _ ih.1) ih.2⟩
-        have : O.valuation (p : S.E) * V (i + k) = 0 := le_antisymm (hZero ▸ hl) zero_le
+        refine ⟨fun hMem => ?_, lt_trans (hVStrictDecr _ ih.1) ih.2⟩
+        have : O.valuation (p : S.E) * V (i + k) = 0 := le_antisymm (hMem ▸ hl) zero_le
         rcases mul_eq_zero.1 this with h | h
-        · exact hValPNeZero h
+        · exact hpValNe h
         · exact ih.1 h
-    exact (key a).1 (productConfig (i + a) (by omega))
+    exact (key a).1 (hVZero (i + a) (by omega))
   have hmem : ∀ i, V i ≠ 0 → V i ∈ {γ | O.valuation (p : S.E) ≤ γ ∧ γ ≤ 1 ∧
       ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = γ} := fun i h0 =>
-    ⟨hLow4 i h0, (hStrict3 i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXG i) (hActionMem i)⟩
-  have hK := eq_zero_of_finite_strict_descent V _ hSegment2 hmem hDecomp hz
+    ⟨hpValLe i h0, (hVLt i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXMem i) (hActionMem i)⟩
+  have hK := eq_zero_of_finite_strict_descent V _ hSegment2 hmem hVStrictDecr hz
   set K := hSegment2.toFinset.card
-  have hps := R.retract_small_and_size_le (hXs K) (hXG K)
+  have hps := R.retract_small_and_size_le (hXs K) (hXMem K)
   have h0 : R.energy (X K) = 0 := GaussianRayAgreement.Small2.eq_zero_of_size_eq_zero _ hps.1 hK
-  have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXG K)).2
+  have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXMem K)).2
   rw [h0, zero_sub, neg_mem_iff] at h
   rw [← smul_smul]
   exact h

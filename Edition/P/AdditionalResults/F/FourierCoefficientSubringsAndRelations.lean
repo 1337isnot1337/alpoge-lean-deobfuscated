@@ -193,11 +193,11 @@ theorem System.bounded_relation_of_cyclotomic_coefficients {κ : Type} [Fintype 
     (System.exists_immersive_chart_of_dominates hValueAnalytic hy hl) (o := some l) ⟨_, ⟨p₀, hp₀, rfl⟩, h₀⟩
     (System.mem_of_closure_of_coord_ne_zero hValueAnalytic (some l) hl) (by
       rintro _ ⟨_, ⟨s, ξ, hξ, c, -, rfl⟩, rfl⟩
-      obtain ⟨s', combined, hXi, d, -, e⟩ := X.reduce s ξ hξ
+      obtain ⟨s', hSProp, hXi, d, -, e⟩ := X.reduce s ξ hξ
       rw [e, smul_smul]
-      change ‖(c * d) • X.value s' combined f‖ ≤ C * ‖(c * d) • (X.value s' combined ∘ y)‖
+      change ‖(c * d) • X.value s' hSProp f‖ ≤ C * ‖(c * d) • (X.value s' hSProp ∘ y)‖
       rw [norm_smul, norm_smul, mul_left_comm]
-      exact mul_le_mul_of_nonneg_left (bound s' combined hXi) (norm_nonneg _))
+      exact mul_le_mul_of_nonneg_left (bound s' hSProp hXi) (norm_nonneg _))
     (System.vanishes_on_cone_of_eventually hValueAnalytic) fun L => by
       obtain ⟨P, h₁, h₂, h₃⟩ := homogeneous_linear_image_relation σ ι S B X (L ∘ₗ LinearMap.funLeft ℂ ℂ fun o : Option κ => o.elim f y)
       exact ⟨P, h₁, h₂, by rintro _ ⟨p, hp, rfl⟩; exact h₃ p hp⟩

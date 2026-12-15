@@ -102,9 +102,9 @@ private theorem specialize_coefficients_ne_zero [CharZero K] {y : τ → K} (hy 
       rw [aeval_map_algebraMap, aeval_map_algebraMap]
       exact hpq
     exact map_injective _ (RingHom.injective_int (algebraMap ℤ ℚ)) (hy hp)
-  have hNonzero : optionEquivLeft ℤ τ H ≠ 0 := by
+  have hOptionNeZero : optionEquivLeft ℤ τ H ≠ 0 := by
     rwa [ne_eq, EmbeddingLike.map_eq_zero_iff]
-  obtain ⟨k, hk⟩ := Polynomial.ext_iff.not.mp hNonzero |> not_forall.mp
+  obtain ⟨k, hk⟩ := Polynomial.ext_iff.not.mp hOptionNeZero |> not_forall.mp
   intro h0
   apply hk
   have h1 := congrArg (fun p => Polynomial.coeff p k) h0
@@ -129,7 +129,7 @@ private theorem polynomial_count_mul_degree_le_two_pow (g n : ℕ) :
   obtain ⟨B, hB⟩ : ∃ B, B = (g + 2) ^ (n + 1) := ⟨_, rfl⟩
   have hA1 : 1 ≤ A := hA ▸ Nat.one_le_pow _ _ (by omega)
   have hAB : A ≤ B := hA ▸ hB ▸ Nat.pow_le_pow_left (by omega) _
-  have hExp : (g + 2) * A + g ≤ (g + 2) ^ (n + 3) := by
+  have hTowerBound : (g + 2) * A + g ≤ (g + 2) ^ (n + 3) := by
     have e : (g + 2) ^ (n + 3) = (g + 2) * (g + 2) * B := by
       rw [hB, show n + 3 = 2 + (n + 1) by omega, pow_add]; ring
     rw [e]
@@ -141,7 +141,7 @@ private theorem polynomial_count_mul_degree_le_two_pow (g n : ℕ) :
   rw [← hA]
   calc (2 ^ (g + 1) + 1) ^ A * g ≤ (2 ^ (g + 2)) ^ A * 2 ^ g := Nat.mul_le_mul (Nat.pow_le_pow_left h1 _) hg
     _ = 2 ^ ((g + 2) * A + g) := by rw [← pow_mul, ← pow_add]
-    _ ≤ 2 ^ (g + 2) ^ (n + 3) := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ (g + 2) ^ (n + 3) := Nat.pow_le_pow_right (by norm_num) hTowerBound
 
 theorem bounded_algebraic_element_count : EffectiveTranscendence.BoundedAlgebraicElementCount := by
   intro K τ _ _ _ g y hy
@@ -149,12 +149,11 @@ theorem bounded_algebraic_element_count : EffectiveTranscendence.BoundedAlgebrai
   obtain ⟨hfin, hcard⟩ := bounded_nonzero_polynomials_finite_ncard_le (τ := τ) g
   set S : Finset K := hfin.toFinset.biUnion fun H => (specializeCoefficients2 y H).roots.toFinset with hS
   have hsub : {f | AlgOfSize2 g y f} ⊆ (S : Set K) := by
-    rintro f ⟨H, hHNonneg, hErrorBound, hHeightAux17⟩
+    rintro f ⟨H, hHNonneg, hErrorBound, hHProp⟩
     rw [Finset.mem_coe, hS, Finset.mem_biUnion]
     refine ⟨H, hfin.mem_toFinset.mpr ⟨hHNonneg, hErrorBound⟩, ?_⟩
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialize_coefficients_ne_zero hy hHNonneg), Polynomial.IsRoot,
-        ← aeval_option_elim_eq_eval_specialization]
-    exact hHeightAux17
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialize_coefficients_ne_zero hy hHNonneg), Polynomial.IsRoot, ← aeval_option_elim_eq_eval_specialization]
+    exact hHProp
   refine ⟨S.finite_toSet.subset hsub, (Set.ncard_le_ncard hsub S.finite_toSet).trans ?_⟩
   rw [Set.ncard_coe_finset]
   calc S.card ≤ ∑ H ∈ hfin.toFinset, (specializeCoefficients2 y H).roots.toFinset.card := Finset.card_biUnion_le

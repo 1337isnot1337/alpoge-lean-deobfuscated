@@ -55,11 +55,11 @@ private theorem deriv_mem_span_below_succ (v : Fin r → Derivation ℚ K K) (x 
     rw [hsum]
     exact add_mem hy hz
   | smul k y hy' hy =>
-    have hProdBound : (fun l => v b ((k • y) l)) = k • (fun l => v b (y l)) + v b k • y := by
+    have hDerivSmul : (fun l => v b ((k • y) l)) = k • (fun l => v b (y l)) + v b k • y := by
       funext l
       simp only [Pi.smul_apply, smul_eq_mul, Derivation.leibniz, Pi.add_apply]
       ring
-    rw [hProdBound]
+    rw [hDerivSmul]
     exact add_mem (Submodule.smul_mem _ _ hy)
       (Submodule.smul_mem _ _ (derivative_span_below_mono v x (Nat.le_succ j) hy'))
 
@@ -136,20 +136,20 @@ private theorem derivative_span_card_eq_top [Fintype τ] (v : Fin r → Derivati
 
 theorem short_wronskian_of_wronskian : WronskianCriterionStep := by
   intro hW K _ _ r τ _ _ v x hx
-  obtain ⟨m₀, a₀, hDetAux4⟩ := hW K r τ v x hx
+  obtain ⟨m₀, a₀, hW2⟩ := hW K r τ v x hx
   have htop : Submodule.span K (Set.range (derivativeRow v x)) = ⊤ := by
     have hli : LinearIndependent K fun b => derivativeRow v x ⟨m₀ b, a₀ b⟩ :=
       Matrix.linearIndependent_rows_iff_isUnit.mpr
-        ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hDetAux4))
+        ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hW2))
     have h1 := hli.span_eq_top_of_card_eq_finrank' (Module.finrank_fintype_fun_eq_card K).symm
     refine top_le_iff.mp ?_
     rw [← h1]
     exact Submodule.span_mono (Set.range_subset_iff.mpr fun b => ⟨_, rfl⟩)
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent K (derivativeRow v x '' {p | p.1 < card τ})
-  have hWeightSpan : ⊤ ≤ Submodule.span K (Set.range ((↑) : s → τ → K)) := by
-    rw [Subtype.range_coe, hSpan]
+  obtain ⟨s, hs, hsSpan, hli⟩ := exists_linearIndependent K (derivativeRow v x '' {p | p.1 < card τ})
+  have hTopLe : ⊤ ≤ Submodule.span K (Set.range ((↑) : s → τ → K)) := by
+    rw [Subtype.range_coe, hsSpan]
     exact (derivative_span_card_eq_top v x htop).ge
-  let e : τ ≃ s := (Pi.basisFun K τ).indexEquiv (Module.Basis.mk hli hWeightSpan)
+  let e : τ ≃ s := (Pi.basisFun K τ).indexEquiv (Module.Basis.mk hli hTopLe)
   have hmem : ∀ b, ∃ p : Σ m, Fin m → Fin r, p.1 < card τ ∧ derivativeRow v x p = (e b : τ → K) :=
     fun b => hs (e b).2
   choose p hp hpe using hmem

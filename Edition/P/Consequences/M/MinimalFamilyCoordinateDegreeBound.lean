@@ -53,31 +53,31 @@ theorem MinimalIntegralFamily.coordinate_degree_add_pole_order_le
       exact isIntegral_zero
     refine integral_aeval_mul_inv_pow hTProp (hω.integral l) ?_
     rw [hdl]
-    by_cases hLogS : l ∈ S
-    · obtain ⟨hc0, hcM⟩ := hS l hLogS
+    by_cases hNotMem88 : l ∈ S
+    · obtain ⟨hc0, hcM⟩ := hS l hNotMem88
       have hRErase : r l = (c l).eraseLead := by
-        simp only [r, hLogS, ↓reduceIte]
+        simp only [r, hNotMem88, ↓reduceIte]
         rw [show M - d l = (c l).natDegree by omega]
         exact sub_eq_of_eq_add (eraseLead_add_C_mul_X_pow (c l)).symm
       rcases eraseLead_natDegree_lt_or_eraseLead_eq_zero (c l) with hlt | h0
       · rw [hRErase]
         omega
       · exact absurd (hRErase.trans h0) hr0
-    · have hrc : r l = c l := by simp [r, hLogS]
-      by_cases hClosed4 : c l = 0
-      · exact absurd (hrc.trans hClosed4) hr0
-      have hlMemT2 : l ∈ T := mem_filter.2 ⟨mem_univ l, hClosed4⟩
-      have hDegNeM : (c l).natDegree + d l ≠ M := fun he => hLogS (mem_filter.2 ⟨hlMemT2, he⟩)
+    · have hrc : r l = c l := by simp [r, hNotMem88]
+      by_cases hcZero4 : c l = 0
+      · exact absurd (hrc.trans hcZero4) hr0
+      have hlMemT2 : l ∈ T := mem_filter.2 ⟨mem_univ l, hcZero4⟩
+      have hDegNeM : (c l).natDegree + d l ≠ M := fun he => hNotMem88 (mem_filter.2 ⟨hlMemT2, he⟩)
       have := hM l hlMemT2
       rw [hrc]
       omega
   have hsplit : ∑ l, aeval t (c l) * ω l = g + ∑ l, aeval t (r l) * ω l := by
     simp only [g, ← sum_add_distrib]
     refine sum_congr rfl fun l _ => ?_
-    by_cases hLogS : l ∈ S
-    · simp only [r, hLogS, ↓reduceIte, map_sub, map_mul, aeval_C, map_pow, aeval_X]
+    by_cases hNotMem88 : l ∈ S
+    · simp only [r, hNotMem88, ↓reduceIte, map_sub, map_mul, aeval_C, map_pow, aeval_X]
       ring
-    · simp [r, hLogS]
+    · simp [r, hNotMem88]
   have hg : IsIntegral (Algebra.adjoin k {t⁻¹}) (g * t⁻¹ ^ (M - 1)) := by
     have h1 := integral_inv_pow_mono h (show D ≤ M - 1 by omega)
     have h2 : IsIntegral (Algebra.adjoin k {t⁻¹}) ((∑ l, aeval t (r l) * ω l) * t⁻¹ ^ (M - 1)) := by
@@ -105,12 +105,12 @@ theorem MinimalIntegralFamily.coordinate_degree_add_pole_order_le
     congr 1
     · ring
     · refine sum_congr rfl fun l _ => ?_
-      by_cases hLogS : l ∈ S
-      · have hle : d l ≤ d extremalIdx := hMaxD l hLogS
-        simp only [q, hLogS, ↓reduceIte, map_mul, aeval_C, map_pow, aeval_X, map_div₀]
+      by_cases hNotMem88 : l ∈ S
+      · have hle : d l ≤ d extremalIdx := hMaxD l hNotMem88
+        simp only [q, hNotMem88, ↓reduceIte, map_mul, aeval_C, map_pow, aeval_X, map_div₀]
         rw [show M - d l = (d extremalIdx - d l) + (M - d extremalIdx) by omega, pow_add]
         field_simp
-      · simp [q, hLogS]
+      · simp [q, hNotMem88]
   have hEScaled : e * t * t⁻¹ ^ d extremalIdx = algebraMap k K (lc extremalIdx)⁻¹ * (g * t⁻¹ ^ (M - 1)) := by
     rw [← he, map_inv₀]
     obtain ⟨a, ha⟩ : ∃ a, M - d extremalIdx = a := ⟨_, rfl⟩

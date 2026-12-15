@@ -17,7 +17,7 @@ noncomputable section
 
 abbrev graphJacobianMinor [Fintype τ] [DecidableEq τ] (f : τ → MvPolynomial σ R) (v : τ → σ) :
     PolynomialGraphAlgebra f :=
-  polynomialGraphEquiv f (columnMinor2 f v).det
+  polynomialGraphEquiv f (transposeJacobian f v).det
 
 abbrev GraphJacobianLocalization [Fintype τ] [DecidableEq τ] (f : τ → MvPolynomial σ R) (v : τ → σ) : Type u :=
   Localization.Away (graphJacobianMinor f v)

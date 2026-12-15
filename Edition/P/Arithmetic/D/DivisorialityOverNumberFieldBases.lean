@@ -18,8 +18,7 @@ open ArithmeticCore.V.SchemeSetting2 IsLocalRing
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem algebraMap_mem_of_ratCast_mem2 [NumberField k] [CharZero K] (O : ValuationSubring K) (hO : ∀ q : ℚ,
-    algebraMap ℚ K q ∈ O) (c : k) :
+theorem algebraMap_mem_of_ratCast_mem2 [NumberField k] [CharZero K] (O : ValuationSubring K) (hO : ∀ q : ℚ, algebraMap ℚ K q ∈ O) (c : k) :
     algebraMap k K c ∈ O := by
   let ρ : ℚ →+* O := ((algebraMap k K).comp (algebraMap ℚ k)).codRestrict O fun q => by
     simpa using hO q
@@ -48,7 +47,7 @@ open ArithmeticCore.V.SchemeSetting2 IsLocalRing DivisorialOverNumberField
 
 theorem divisorial_over_number_field : DivisorialOverNumberField := by
   intro k K _ _ _ _ _ n O hO
-  obtain ⟨hQ, htop, z, hz, hVal2⟩ := hO
+  obtain ⟨hQ, htop, z, hz, hzSpec⟩ := hO
   have hk : ∀ c : k, algebraMap k K c ∈ O := algebraMap_mem_of_ratCast_mem2 O hQ
   refine ⟨hk, htop, z, hz, fun P hP => ?_⟩
   let z' : Fin (n - 1) → O := fun i => ⟨z i, hz i⟩
@@ -58,11 +57,11 @@ theorem divisorial_over_number_field : DivisorialOverNumberField := by
   have : IsScalarTower ℚ k (ResidueField O) := IsScalarTower.of_algebraMap_eq' rfl
   have : IsScalarTower ℚ k K := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
   have hind : AlgebraicIndependent ℚ fun i => residue O (z' i) := by
-    refine algebraicIndependent_iff.2 fun Q hQNonneg => by_contra fun hNonzero => ?_
-    have h1 := hVal2 Q hNonzero
-    rw [← MvPolynomial.aeval_map_algebraMap k] at h1 hQNonneg
-    exact (residue_polynomial_evaluation O hk z' _).1 h1 hQNonneg
-  have hAlgIndep12 : AlgebraicIndependent k fun i => residue O (z' i) := hind.extendScalars k
-  exact (residue_polynomial_evaluation O hk z' P).2 fun h0 => hP (algebraicIndependent_iff.1 hAlgIndep12 P h0)
+    refine algebraicIndependent_iff.2 fun Q hQAevalZero => by_contra fun hQNonzero => ?_
+    have h1 := hzSpec Q hQNonzero
+    rw [← MvPolynomial.aeval_map_algebraMap k] at h1 hQAevalZero
+    exact (residue_polynomial_evaluation O hk z' _).1 h1 hQAevalZero
+  have hResidueIndep : AlgebraicIndependent k fun i => residue O (z' i) := hind.extendScalars k
+  exact (residue_polynomial_evaluation O hk z' P).2 fun h0 => hP (algebraicIndependent_iff.1 hResidueIndep P h0)
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds

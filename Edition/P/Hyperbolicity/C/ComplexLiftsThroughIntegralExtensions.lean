@@ -49,9 +49,9 @@ theorem exists_lift_with_root_of_minpoly {R A : Type*} [CommRing R] [IsDomain R]
   have hu : IsIntegral R u := Algebra.IsIntegral.isIntegral u
   have : Module.IsTorsionFree R A := (Module.isTorsionFree_iff_algebraMap_injective).mpr hinj
   let e := minpoly.equivAdjoin hu
-  have hRoot5 : (minpoly R u).eval₂ φ r = 0 := by
+  have hEval2 : (minpoly R u).eval₂ φ r = 0 := by
     rwa [Polynomial.IsRoot.def, Polynomial.eval_map] at hr
-  let χ : AdjoinRoot (minpoly R u) →+* ℂ := AdjoinRoot.lift φ r hRoot5
+  let χ : AdjoinRoot (minpoly R u) →+* ℂ := AdjoinRoot.lift φ r hEval2
   have : Algebra.IsIntegral (Algebra.adjoin R {u}) A := Algebra.IsIntegral.tower_top R
   obtain ⟨ψ, hψ⟩ := exists_lift_of_integral_injective (B := Algebra.adjoin R {u}) (A := A)
     Subtype.val_injective (χ.comp (e.symm : Algebra.adjoin R {u} →+* AdjoinRoot (minpoly R u)))

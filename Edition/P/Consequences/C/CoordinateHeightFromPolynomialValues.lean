@@ -45,7 +45,7 @@ private theorem aeval_algebra_map_int2 {ι R K : Type} [CommRing R] [Algebra ℤ
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (hEstimates : Size2.BoxEstimates G) {k : Type}
+theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (hBoxEst2 : Size2.BoxEstimates G) {k : Type}
     [Field k] [NumberField k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
     (ω : CotangentGenerators ρ) {F : Type} [Field F] [NumberField F] [Algebra k F] (z : Fin (r + 1) → F)
     {ι : Type} [Fintype ι] (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F)
@@ -56,11 +56,11 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
     (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (Z : NormalizedFunctionField k r)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F))
     (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (I₀ : Fin Z.n → Fin ω.g)
-    (hCardBound5 : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m) (leftKer : MvPolynomial ι ℤ)
-    (hDEstimate2 : aeval x leftKer ≠ 0) (P : (Fin Z.n → Fin ω.g) → MvPolynomial ι ℤ)
+    (hCardBound5 : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m) (denomPoly8 : MvPolynomial ι ℤ)
+    (hDenomNe20 : aeval x denomPoly8 ≠ 0) (P : (Fin Z.n → Fin ω.g) → MvPolynomial ι ℤ)
     (hP : ∀ I, Bounded2 (Vojta.shiftedPowerTower m) (P I))
     (hPe : ∀ I, e (Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) I) *
-      algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w leftKer) ^ Z.n =
+      algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w denomPoly8) ^ Z.n =
         algebraMap _ _ (aeval w (P I)))
     (hI₀ : Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) I₀ ≠ 0) (hP₀ : aeval x (P I₀) ≠ 0)
     (halg : ∀ l, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun I =>
@@ -72,30 +72,30 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
   classical
   have : CharZero (FractionRing (MvPowerSeries T F)) :=
     charZero_of_injective_algebraMap (R := F) (RingHom.injective _)
-  have hResult2 := hEstimates.independence
-  have hSize5 := hEstimates.dependent
-  have hGSize := hEstimates.norm
-  have hLimit := hEstimates.simple_root_condition
+  have hEstBase := hBoxEst2.independence
+  have hDependent := hBoxEst2.dependent
+  have hNorm := hBoxEst2.norm
+  have hEstExtra := hBoxEst2.simple_root_condition
   set M := Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) with hM
   set W : ι → FractionRing (MvPowerSeries T F) := fun i => algebraMap _ _ (w i) with hCast2
   have hWp := fun p : MvPolynomial ι ℤ =>
     aeval_algebra_map_int2 (K := FractionRing (MvPowerSeries T F)) w p
   have hinj := IsFractionRing.injective (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
-  have hD : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w leftKer) ≠ 0 := by
-    refine (map_ne_zero_iff _ hinj).2 fun h => hDEstimate2 ?_
+  have hD : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w denomPoly8) ≠ 0 := by
+    refine (map_ne_zero_iff _ hinj).2 fun h => hDenomNe20 ?_
     rw [← constant_coeff_aeval_int3 x w hw0, h, map_zero]
   have he : Function.Injective e := e.toRingHom.injective
   set a : (Fin Z.n → Fin ω.g) → FractionRing (MvPowerSeries T F) := fun I =>
     algebraMap _ _ (aeval w (P I)) / algebraMap _ _ (aeval w (P I₀)) with hA6
-  have hDenNe4 : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w (P I₀)) ≠ 0 := by
+  have hMapPEvalNeZero : algebraMap _ (FractionRing (MvPowerSeries T F)) (aeval w (P I₀)) ≠ 0 := by
     rw [← hPe I₀]
     exact mul_ne_zero ((map_ne_zero_iff _ he).2 hI₀) (pow_ne_zero _ hD)
   have haM : ∀ I, a I = e (M I / M I₀) := fun I => by
     simp only [hA6, ← hPe, map_div₀]
     exact mul_div_mul_right _ _ (pow_ne_zero _ hD)
   have ha : ∀ I, QuotOfSize2 (Vojta.shiftedPowerTower m) W (a I) := fun I =>
-    ⟨P I, P I₀, hP I, hP I₀, fun h => hDenNe4 ((hWp _).symm.trans h),
-      ((congrArg (· * a I) (hWp (P I₀))).trans (mul_div_cancel₀ _ hDenNe4)).trans (hWp (P I)).symm⟩
+    ⟨P I, P I₀, hP I, hP I₀, fun h => hMapPEvalNeZero ((hWp _).symm.trans h),
+      ((congrArg (· * a I) (hWp (P I₀))).trans (mul_div_cancel₀ _ hMapPEvalNeZero)).trans (hWp (P I)).symm⟩
   let E : IndependentParameterField :=
     { K := FractionRing (MvPowerSeries T F), τ := T, y := fun t => W t,
       indep := by
@@ -103,13 +103,13 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
         all_goals first
           | exact Subsingleton.elim _ _
           | (funext t; simp only [hCast2, hShiftX3]) }
-  have hGAuxiliary2 : ∀ l, AlgOfSize2 (G m) E.y (W l) :=
-    hLimit m ι (FractionRing (MvPowerSeries T F)) T polys5 W hcard hm (by
+  have hWProp : ∀ l, AlgOfSize2 (G m) E.y (W l) :=
+    hEstExtra m ι (FractionRing (MvPowerSeries T F)) T polys5 W hcard hm (by
       convert regular_at_formal_fraction_point T polys5 x hx w hw0 hw using 1
       exact Subsingleton.elim _ _)
-  have hAlgebraic20 : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range a)) (W (indexedWittVariables l)) := by
+  have hAlgebraic : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range a)) (W (indexedWittVariables l)) := by
     let φ := e.toRingHom.toRatAlgHom
-    have hMapEq12 : (IntermediateField.adjoin ℚ (Set.range fun I => M I / M I₀)).map φ =
+    have hMapEq : (IntermediateField.adjoin ℚ (Set.range fun I => M I / M I₀)).map φ =
         IntermediateField.adjoin ℚ (Set.range a) := by
       rw [IntermediateField.adjoin_map, ← Set.range_comp]
       congr 2
@@ -118,19 +118,19 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
     have h := (halg l).ringHom_of_comp_eq
       ((IntermediateField.adjoin ℚ (Set.range fun I => M I / M I₀)).equivMap φ) e
       (AlgEquiv.injective _) (RingHom.ext fun _ => rfl)
-    rw [hMapEq12, hEmbedXi l] at h
+    rw [hMapEq, hEmbedXi l] at h
     exact h
   have hτ : Fintype.card E.τ ≤ m :=
     (Fintype.card_le_of_injective (Subtype.val : T → ι) Subtype.val_injective).trans hcard
   obtain ⟨L, A, hL, hA, hlead, hrel⟩ :=
-    exists_bounded_polynomial_relation hGrowth9 hResult2 hSize5 E W m hτ hGAuxiliary2 hCardBound5 a ha (W (indexedWittVariables l)) (hGAuxiliary2 (indexedWittVariables l)) hAlgebraic20
+    exists_bounded_polynomial_relation hGrowth9 hEstBase hDependent E W m hτ hWProp hCardBound5 a ha (W (indexedWittVariables l)) (hWProp (indexedWittVariables l)) hAlgebraic
   have hspec := specialises_powerSeries_quotients w x hw0 P (P I₀) hP₀
   have hLastNe : aeval (fun I => aeval x (P I) / aeval x (P I₀)) (A (Fin.last L)) ≠ 0 :=
-    aeval_ne_zero_of_not_exceptional hGrowth9 hGSize E W Subtype.val rfl a m
-      (fun j => AlgOfSize2.mono (growth_le_triple_growth_bound hGrowth9 m) (hGAuxiliary2 j))
-      (fun j => alg_of_size_of_quot_of_size hGrowth9 hResult2 E W m hGAuxiliary2 a ha j)
+    aeval_ne_zero_of_not_exceptional hGrowth9 hNorm E W Subtype.val rfl a m
+      (fun j => AlgOfSize2.mono (growth_le_triple_growth_bound hGrowth9 m) (hWProp j))
+      (fun j => alg_of_size_of_quot_of_size hGrowth9 hEstBase E W m hWProp a ha j)
       (A (Fin.last L)) (hA _) hlead x _ hspec hBelowFind
-  have hExpand3 : ∑ j, aeval (fun I => aeval x (P I) / aeval x (P I₀)) (A j) * z l ^ (j : ℕ) = 0 := by
+  have hPolyZero : ∑ j, aeval (fun I => aeval x (P I) / aeval x (P I₀)) (A j) * z l ^ (j : ℕ) = 0 := by
     let R : MvPolynomial (ι ⊕ (Fin Z.n → Fin ω.g)) ℤ :=
       ∑ j, rename Sum.inr (A j) * X (Sum.inl (indexedWittVariables l)) ^ (j : ℕ)
     have h2 := hspec R (by
@@ -141,10 +141,10 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
       Sum.elim_comp_inr] at h2
     rw [← hxc]
     exact h2
-  have hRoot5 := logHeight_root_le3 A hA (fun I => aeval x (P I)) I₀ hP₀ (z l) hLastNe hExpand3
+  have hRoot := logHeight_root_le3 A hA (fun I => aeval x (P I)) I₀ hP₀ (z l) hLastNe hPolyZero
   have hh := logHeight_nonneg (fun I => aeval x (P I))
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
-  have hlog : Real.log ((L : ℝ) + 1) ≤ Vojta.tripleGrowthOfTower G m := by
+  have hLogLe : Real.log ((L : ℝ) + 1) ≤ Vojta.tripleGrowthOfTower G m := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < L + 1 by positivity)
     have hL' : (L : ℝ) ≤ Vojta.tripleGrowthOfTower G m := by exact_mod_cast hL
     linarith
@@ -153,7 +153,7 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
     linarith
   have hS : (0 : ℝ) ≤ Vojta.tripleGrowthOfTower G m := Nat.cast_nonneg _
   have h1 : (finrank ℚ F : ℝ) * Real.log (L + 1) ≤ finrank ℚ F * Vojta.tripleGrowthOfTower G m :=
-    mul_le_mul_of_nonneg_left hlog hd
+    mul_le_mul_of_nonneg_left hLogLe hd
   have h2 : (Vojta.tripleGrowthOfTower G m : ℝ) * finrank ℚ F * Real.log 2 ≤ Vojta.tripleGrowthOfTower G m * finrank ℚ F :=
     mul_le_of_le_one_right (mul_nonneg hS hd) hLogTwoLeOne
   nlinarith

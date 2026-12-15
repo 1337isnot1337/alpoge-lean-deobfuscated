@@ -201,7 +201,7 @@ private structure CommutingContraction (B : σ → V →ₗ[ℝ] V) (S : V →�
 private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u,
     B a' v⟫) {ι : M →+ V}
     (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
-    (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W)
+    (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (hInvariant31 : ∀ a, ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧ S (ι y) ∉ W ∧ ‖S (ι y)‖ ≤ r * ρ + 2 := by
   classical
@@ -219,7 +219,7 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
   let p : V →ₗ[ℝ] V := W.starProjection
   let S : V →ₗ[ℝ] V := p + ((1 / 2) ^ Nat.find ex : ℝ) • (LinearMap.id - p)
   have hS : ∀ v, S v = scaleOrthComplement2 W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
-  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => contract_toward_commutes adjoint bounded_images_form_sublattice _ a v⟩,
+  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => contract_toward_commutes adjoint hInvariant31 _ a v⟩,
     fun m hm => ?_,
     fun k => contract_toward_eq_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h =>
       hy (mem_of_contract_toward_mem hs.ne' h), hn⟩
@@ -289,20 +289,20 @@ private theorem exists_contraction_with_short_basis (adjoint : ∀ a, ∃ a', �
         push Not at h
         exact H ⟨S, r, x, h1, h2, h3, h, fun k => (h4 k).trans
           (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-      obtain ⟨S', y, k1_2, k2, hLower8, hFirstTerm, hMulLe18⟩ :=
+      obtain ⟨S', y, hAdjointPairs, hkAddTwo, hProjAnn, hWeightedLe, hDiffMem⟩ :=
         contract_to_extend_short_family (ι := S.toAddMonoidHom.comp ι) (T := T) adjoint bound
         (fun a m => (congrArg S (hT a m)).trans (h1.comm a _)) h2 (by
           omega) (Nat.one_le_pow _ _ (by omega)) h4 out
       have e : (fun k => (S' ∘ₗ S) (ι ((Fin.cons y x : Fin (r + 1) → M) k))) =
           Fin.cons (S' (S (ι y))) fun k => S (ι (x k)) := by
         funext k
-        refine Fin.cases rfl (fun k => hLower8 k) k
-      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => k1_2.ne_zero _ (h1.ne_zero v hWitness),
-        fun v => (k1_2.norm_le _).trans (h1.norm_le v), fun a v =>
-          (congrArg S' (h1.comm a v)).trans (k1_2.comm a _)⟩, k2,
-        e ▸ linearIndependent_finCons.2 ⟨h3, hFirstTerm⟩, fun k => ?_⟩
-      refine Fin.cases (hMulLe18.trans_eq (by push_cast; ring)) (fun k => ?_) k
-      exact (congrArg norm (hLower8 k)).trans_le
+        refine Fin.cases rfl (fun k => hProjAnn k) k
+      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => hAdjointPairs.ne_zero _ (h1.ne_zero v hWitness),
+        fun v => (hAdjointPairs.norm_le _).trans (h1.norm_le v), fun a v =>
+          (congrArg S' (h1.comm a v)).trans (hAdjointPairs.comm a _)⟩, hkAddTwo,
+        e ▸ linearIndependent_finCons.2 ⟨h3, hWeightedLe⟩, fun k => ?_⟩
+      refine Fin.cases (hDiffMem.trans_eq (by push_cast; ring)) (fun k => ?_) k
+      exact (congrArg norm (hProjAnn k)).trans_le
         ((h4 k).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega))))
   obtain ⟨S, x, -, -, h, -⟩ := key (t + 1) le_rfl
   have := h.fintype_card_le_finrank
@@ -444,7 +444,7 @@ theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorVa
     Finset.single_le_sum (f := fun i => value2 F ((↑) ∘ y i)) (fun _ _ =>
       value_nonneg_of_pos_def h _) (Finset.mem_univ i)
   have ρ₁ : 1 ≤ ρ := (Nat.one_le_pow _ _ (by omega)).trans hρ
-  have hPhiQBound : Φ Q ≤ t * ρ := (Finset.sum_le_card_nsmul _ _ _ fun i _ => hy i).trans (by
+  have hPhiQLe : Φ Q ≤ t * ρ := (Finset.sum_le_card_nsmul _ _ _ fun i _ => hy i).trans (by
     rw [nsmul_eq_mul, Finset.card_univ]
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 ht) (Nat.cast_nonneg _))
   have below : ∀ (c : ℕ) F, AdmissibleForm A adj t F → (∀ i, value2 Q ((↑) ∘ y i) ≤ c) → Φ F ≤ c →
@@ -462,41 +462,41 @@ theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorVa
   obtain ⟨k, hk⟩ := exists_nat_ge (Φ P / ε)
   rw [div_le_iff₀ ε₀] at hk
   replace hc := hc.symm
-  obtain ⟨cutBoxAtSix, cP2⟩ := hc
+  obtain ⟨hcLeft, hcRight⟩ := hc
   induction k generalizing P with
   | zero | succ k ih => ?_
   all_goals
-    by_cases controlled_approx_of_same_point : Φ P ≤ (2 * t * ρ : ℕ)
+    by_cases hBelow3 : Φ P ≤ (2 * t * ρ : ℕ)
     · refine ⟨1, fun i => i.casesOn P fun _ => Q, rfl, rfl, ?_, ?_⟩
       · rintro (_ | i) -
         exacts [⟨hP, p⟩, ⟨hQ, q⟩]
       · rintro (_ | i) hi
         · refine fun x =>
-            (below _ P hP (fun i => ((single Q hQ.posDef i).trans hPhiQBound).trans ?_) controlled_approx_of_same_point x).trans ?_
+            (below _ P hP (fun i => ((single Q hQ.posDef i).trans hPhiQLe).trans ?_) hBelow3 x).trans ?_
           · exact_mod_cast (by nlinarith : t * ρ ≤ 2 * t * ρ)
           · exact mul_le_mul_of_nonneg_right (by simp) (value_nonneg_of_pos_def hP.posDef x)
         · omega
-  · exact absurd (hk.trans (by simp; positivity)) controlled_approx_of_same_point
+  · exact absurd (hk.trans (by simp; positivity)) hBelow3
   obtain ⟨G, hG, g, le⟩ := (hP.convex_combination hQ ε₀ ε₁).exists_smaller_form_with_short_vectors ht
   simp only [ImportedBelow, one_mul, value_linear_combination2] at le
-  have hPhiConvex : Φ G ≤ (1 - ε) * Φ P + ε * Φ Q := by
+  have hConvexBound : Φ G ≤ (1 - ε) * Φ P + ε * Φ Q := by
     simp only [Φ, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun i _ => le _
   have one : (1 : ℝ) ≤ t * ρ := by
     rcases Nat.eq_zero_or_pos t with rfl | pos
     · have : IsEmpty κ := Fintype.card_eq_zero_iff.1 (Nat.le_zero.1 ht)
-      exact absurd (by simp [Φ]) controlled_approx_of_same_point
+      exact absurd (by simp [Φ]) hBelow3
     · exact_mod_cast Nat.mul_pos pos ρ₁
-  push_cast at controlled_approx_of_same_point hk
-  rw [not_le] at controlled_approx_of_same_point
-  have squareThickening : HasShortBasis ρ G := g.imp fun x k => ⟨k.1, fun i => (k.2 i).trans (Nat.cast_le.2 hρ)⟩
-  obtain ⟨n, F, rfl, last, all, step⟩ := ih hG squareThickening (by nlinarith) (by nlinarith)
+  push_cast at hBelow3 hk
+  rw [not_le] at hBelow3
+  have hRhoG : HasShortBasis ρ G := g.imp fun x k => ⟨k.1, fun i => (k.2 i).trans (Nat.cast_le.2 hρ)⟩
+  obtain ⟨n, F, rfl, last, all, step⟩ := ih hG hRhoG (by nlinarith) (by nlinarith)
   refine ⟨n + 1, fun i => i.casesOn P F, rfl, last, ?_, ?_⟩
   · rintro (_ | i) hi
     exacts [⟨hP, p⟩, all i (by omega)]
   · rintro (_ | i) hi
     · intro x
-      have h₁ := below c P hP (fun i => (single Q hQ.posDef i).trans cutBoxAtSix) cP2 x
+      have h₁ := below c P hP (fun i => (single Q hQ.posDef i).trans hcLeft) hcRight x
       have h₂ := value_nonneg_of_pos_def hP.posDef x
       have h₃ : (0 : ℝ) ≤ formComparisonBound t (2 * t * ρ) := Nat.cast_nonneg _
       have h₄ : ε * value2 Q x ≤ value2 P x := by nlinarith

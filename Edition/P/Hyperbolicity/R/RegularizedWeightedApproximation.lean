@@ -58,7 +58,7 @@ theorem regularized_mass_le_of_radial_bound {l A ε : ℝ} (hl : 0 < l) (hA : 0 
   set k : ℝ := (n : ℝ) + 1 / 2
   set c₀ : ℝ := 4 / l * n * Real.exp (l / 4) * A
   have hc₀ : 0 ≤ c₀ := by positivity
-  have hPoint4 : ∀ y ∈ Ω, ENNReal.ofReal (F y * Real.exp (-(v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2)))) ≤
+  have hIntegrandBound : ∀ y ∈ Ω, ENNReal.ofReal (F y * Real.exp (-(v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2)))) ≤
       (ball (0 : ComplexVec n) 1).indicator
         (fun y => ENNReal.ofReal (c₀ * normSq2 y ^ (-((n : ℝ) - 1 / 2))) + ENNReal.ofReal (c₀ * 16 ^ k)) y := by
     intro y hy
@@ -79,7 +79,7 @@ theorem regularized_mass_le_of_radial_bound {l A ε : ℝ} (hl : 0 < l) (hA : 0 
         rw [mem_ball_zero_iff]
         nlinarith [norm_sq_le_sum_norm_sq3 y, norm_nonneg y]
       rw [indicator_of_mem hy1]
-      have hExp : Real.exp (l / 4 * normSq2 y) ≤ Real.exp (l / 4) := Real.exp_le_exp.2 (by nlinarith)
+      have hExpLe : Real.exp (l / 4 * normSq2 y) ≤ Real.exp (l / 4) := Real.exp_le_exp.2 (by nlinarith)
       by_cases h2 : normSq2 y < 1 / 16
       · refine le_add_right (ENNReal.ofReal_le_ofReal (hFE.trans ?_))
         simp only [radialDbarBound, h2, ↓reduceIte]
@@ -90,7 +90,7 @@ theorem regularized_mass_le_of_radial_bound {l A ε : ℝ} (hl : 0 < l) (hA : 0 
           _ = c₀ * normSq2 y ^ (-((n : ℝ) - 1 / 2)) := by ring
       · refine le_add_left (ENNReal.ofReal_le_ofReal (hFE.trans ?_))
         simp only [radialDbarBound, h2, h1, ↓reduceIte]
-        have hSixteenLe : (normSq2 y + ε ^ 2) ^ (-k) ≤ 16 ^ k := by
+        have hPowLe : (normSq2 y + ε ^ 2) ^ (-k) ≤ 16 ^ k := by
           calc (normSq2 y + ε ^ 2) ^ (-k) ≤ (1 / 16 : ℝ) ^ (-k) :=
                 Real.rpow_le_rpow_of_nonpos (by norm_num) (by nlinarith) (neg_nonpos.2 (by positivity))
             _ = 16 ^ k := by
@@ -108,7 +108,7 @@ theorem regularized_mass_le_of_radial_bound {l A ε : ℝ} (hl : 0 < l) (hA : 0 
   calc ∫⁻ y in Ω, ENNReal.ofReal (F y * Real.exp (-(v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2))))
       ≤ ∫⁻ y in Ω, (ball (0 : ComplexVec n) 1).indicator
         (fun y => ENNReal.ofReal (c₀ * normSq2 y ^ (-((n : ℝ) - 1 / 2))) + ENNReal.ofReal (c₀ * 16 ^ k)) y :=
-        setLIntegral_mono' hOpen20 hPoint4
+        setLIntegral_mono' hOpen20 hIntegrandBound
     _ ≤ ∫⁻ y, (ball (0 : ComplexVec n) 1).indicator
         (fun y => ENNReal.ofReal (c₀ * normSq2 y ^ (-((n : ℝ) - 1 / 2))) + ENNReal.ofReal (c₀ * 16 ^ k)) y :=
         setLIntegral_le_lintegral _ _
@@ -136,35 +136,35 @@ theorem exists_holomorphic_regularized_bound (hL : leviFormCalculus) (hP : visco
   set w : ComplexVec n → ℝ := fun y => v y + (-(l / 2)) * normSq2 y + k * Real.log (normSq2 y + ε ^ 2)
   set φ : ComplexVec n → ℝ := fun y => l / 4 * normSq2 y
   set F : ComplexVec n → ℝ := fun y => 4 / l * ∑ j, ‖wirtingerDbar g y (restrictToVar j)‖ ^ 2
-  have hOmegaOpen4 : IsOpen Ω := isOpen_ball
-  have hLogCard : ContDiff ℝ ∞ (fun y : ComplexVec n => Real.log (normSq2 y + ε ^ 2)) :=
+  have hOmegaOpen : IsOpen Ω := isOpen_ball
+  have hLogSmooth : ContDiff ℝ ∞ (fun y : ComplexVec n => Real.log (normSq2 y + ε ^ 2)) :=
     cont_diff_sum_norm_sq3.add contDiff_const |>.log fun y => by have := sum_norm_sq_nonneg22 y; positivity
   have hwc : ContDiffOn ℝ ∞ w Ω :=
-    (hWitness.add (contDiffOn_const.mul cont_diff_sum_norm_sq3.contDiffOn)).add (contDiffOn_const.mul hLogCard.contDiffOn)
+    (hWitness.add (contDiffOn_const.mul cont_diff_sum_norm_sq3.contDiffOn)).add (contDiffOn_const.mul hLogSmooth.contDiffOn)
   have hw : isPlurisubharmonic Ω w := by
-    refine psh_of_smooth_levi_nonneg hP hOmegaOpen4 hwc fun y hy u => ?_
-    have hvy : ContDiffAt ℝ 2 v y := (hWitness.contDiffAt (hOmegaOpen4.mem_nhds hy)).of_le (by simp)
+    refine psh_of_smooth_levi_nonneg hP hOmegaOpen hwc fun y hy u => ?_
+    have hvy : ContDiffAt ℝ 2 v y := (hWitness.contDiffAt (hOmegaOpen.mem_nhds hy)).of_le (by simp)
     have hn2 : ContDiffAt ℝ 2 (fun y : ComplexVec n => -(l / 2) * normSq2 y) y :=
       contDiffAt_const.mul (cont_diff_sum_norm_sq3.contDiffAt.of_le (by simp))
-    have hLogTwo3 : ContDiffAt ℝ 2 (fun y : ComplexVec n => k * Real.log (normSq2 y + ε ^ 2)) y :=
-      contDiffAt_const.mul (hLogCard.contDiffAt.of_le (by simp))
-    have e1 := levi_form_add5 (f := fun y => v y + -(l / 2) * normSq2 y) (hvy.add hn2) hLogTwo3 u
+    have hLogTermAt : ContDiffAt ℝ 2 (fun y : ComplexVec n => k * Real.log (normSq2 y + ε ^ 2)) y :=
+      contDiffAt_const.mul (hLogSmooth.contDiffAt.of_le (by simp))
+    have e1 := levi_form_add5 (f := fun y => v y + -(l / 2) * normSq2 y) (hvy.add hn2) hLogTermAt u
     have e2 := levi_form_add5 (f := v) hvy hn2 u
-    have e3 := levi_form_const_mul4 ((cont_diff_sum_norm_sq3 (n := n)).contDiffAt (x := y) |>.of_le (by simp)) (-(l / 2)) u
-    have hEstimate12 := levi_form_const_mul4 (hLogCard.contDiffAt (x := y) |>.of_le (by simp)) k u
-    have hRelBound := levi_log_sq_norm_add_sq_nonneg hL hε y u
-    have hSix2 := (hL.2.2.2 n y u).1
+    have hLeviNorm := levi_form_const_mul4 ((cont_diff_sum_norm_sq3 (n := n)).contDiffAt (x := y) |>.of_le (by simp)) (-(l / 2)) u
+    have hLeviLog := levi_form_const_mul4 (hLogSmooth.contDiffAt (x := y) |>.of_le (by simp)) k u
+    have hLeviBound := levi_log_sq_norm_add_sq_nonneg hL hε y u
+    have hLeviV := (hL.2.2.2 n y u).1
     have hk : 0 ≤ k := by positivity
     simp only [w]
     rw [show (fun y => v y + -(l / 2) * normSq2 y + k * Real.log (normSq2 y + ε ^ 2)) =
       (fun y => v y + -(l / 2) * normSq2 y) + (fun y => k * Real.log (normSq2 y + ε ^ 2)) from rfl, e1,
-      show (fun y => v y + -(l / 2) * normSq2 y) = v + (fun y => -(l / 2) * normSq2 y) from rfl, e2, e3, hEstimate12, hSix2]
+      show (fun y => v y + -(l / 2) * normSq2 y) = v + (fun y => -(l / 2) * normSq2 y) from rfl, e2, hLeviNorm, hLeviLog, hLeviV]
     have := hFormNonneg2 y hy u
     have hu := sum_norm_sq_nonneg22 u
-    nlinarith [mul_nonneg hk hRelBound]
+    nlinarith [mul_nonneg hk hLeviBound]
   have hD : Dominated Ω g F φ := by
     refine ⟨hg, contDiffOn_const.mul cont_diff_sum_norm_sq3.contDiffOn, ?_, fun y hy => ⟨?_, fun u => ⟨?_, ?_⟩⟩⟩
-    · have hfd := hg.continuousOn_fderiv_of_isOpen hOmegaOpen4 (by simp)
+    · have hfd := hg.continuousOn_fderiv_of_isOpen hOmegaOpen (by simp)
       refine continuousOn_const.mul (continuousOn_finsetSum _ fun j _ => ?_)
       refine (ContinuousOn.norm ?_).pow 2
       unfold wirtingerDbar
@@ -174,21 +174,21 @@ theorem exists_holomorphic_regularized_bound (hL : leviFormCalculus) (hP : visco
     · rw [levi_form_const_mul4 ((cont_diff_sum_norm_sq3 (n := n)).contDiffAt.of_le (by simp)), (hL.2.2.2 n y u).1]
       exact mul_nonneg (by positivity) (sum_norm_sq_nonneg22 u)
     · have hdiff : DifferentiableAt ℝ g y :=
-        (hg.contDiffAt (hOmegaOpen4.mem_nhds hy)).differentiableAt (by simp)
+        (hg.contDiffAt (hOmegaOpen.mem_nhds hy)).differentiableAt (by simp)
       rw [levi_form_const_mul4 ((cont_diff_sum_norm_sq3 (n := n)).contDiffAt.of_le (by simp)), (hL.2.2.2 n y u).1]
       have := norm_dbar_sq_le_sum_basis_sq_mul hdiff u
       calc ‖wirtingerDbar g y u‖ ^ 2 ≤ (∑ j, ‖wirtingerDbar g y (restrictToVar j)‖ ^ 2) * normSq2 u := this
         _ = F y * (l / 4 * normSq2 u) := by simp only [F]; field_simp
-  obtain ⟨h, hh, hMass⟩ := hIntermediate3 n Ω g F φ w (ArithmeticCore.Hyperbolic2.Subharmonic.CombinedIntermediateConditionStep.PolydiscPseudoconvexity.is_pseudoconvex_domain_ball hL hR) hw hD
+  obtain ⟨h, hh, hEstimate⟩ := hIntermediate3 n Ω g F φ w (ArithmeticCore.Hyperbolic2.Subharmonic.CombinedIntermediateConditionStep.PolydiscPseudoconvexity.is_pseudoconvex_domain_ball hL hR) hw hD
   refine ⟨h, hh, ?_⟩
-  have hWeightEq4 : (w + φ) = fun y => v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2) := by
+  have hWeightEq : (w + φ) = fun y => v y - l / 4 * normSq2 y + k * Real.log (normSq2 y + ε ^ 2) := by
     funext y
     simp only [Pi.add_apply, w, φ]
     ring
-  rw [← hWeightEq4]
-  refine hMass.trans ?_
+  rw [← hWeightEq]
+  refine hEstimate.trans ?_
   gcongr
-  rw [hWeightEq4]
+  rw [hWeightEq]
   refine regularized_mass_le_of_radial_bound hl hA hε measurableSet_ball fun y hy => ?_
   calc F y * Real.exp (-v y) = 4 / l * ∑ j, ‖wirtingerDbar g y (restrictToVar j)‖ ^ 2 * Real.exp (-v y) := by
         simp only [F]

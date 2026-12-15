@@ -40,20 +40,20 @@ theorem sup_fin_add (f : Fin (r + s) → ℝ≥0) :
       (Finset.sup_le fun j _ => Finset.le_sup (Finset.mem_univ _))
 
 theorem orthonormal_prodBasis {b : Valuation Ω ℝ≥0} {ν : V → ℝ≥0} {ν' : V' → ℝ≥0} {e : Fin r → V}
-    {e' : Fin s → V'} (he : IsOrthonormal2 b ν e) (heBound2 : IsOrthonormal2 b ν' e') :
+    {e' : Fin s → V'} (he : IsOrthonormal2 b ν e) (hSecondOrtho : IsOrthonormal2 b ν' e') :
     IsOrthonormal2 b (fun p : V × V' => ν p.1 ⊔ ν' p.2) (prodBasis e e') := by
   intro a
   rw [sum_smul_prodBasis, sup_fin_add]
-  exact congrArg₂ (· ⊔ ·) (he _) (heBound2 _)
+  exact congrArg₂ (· ⊔ ·) (he _) (hSecondOrtho _)
 
 theorem linearIndependent_prodBasis {e : Fin r → V} {e' : Fin s → V'} (he : LinearIndependent Ω e)
-    (heBound2 : LinearIndependent Ω e') : LinearIndependent Ω (prodBasis e e') := by
-  rw [Fintype.linearIndependent_iff] at he heBound2 ⊢
+    (hSecondOrtho : LinearIndependent Ω e') : LinearIndependent Ω (prodBasis e e') := by
+  rw [Fintype.linearIndependent_iff] at he hSecondOrtho ⊢
   intro g hg k
   rw [sum_smul_prodBasis, Prod.mk_eq_zero] at hg
   induction k using Fin.addCases with
   | left i => exact he _ hg.1 i
-  | right j => exact heBound2 _ hg.2 j
+  | right j => exact hSecondOrtho _ hg.2 j
 
 theorem span_prodBasis {e : Fin r → V} {e' : Fin s → V'} {W : Submodule Ω V} {W' : Submodule Ω V'}
     (hs : Submodule.span Ω (Set.range e) = W) (hs' : Submodule.span Ω (Set.range e') = W') :
@@ -82,9 +82,9 @@ theorem exists_orthonormal_basis_change {b : Valuation Ω ℝ≥0} {ν : V → �
     {n : ℕ} {e : Fin n → V} (he : LinearIndependent Ω e) (hs : Submodule.span Ω (Set.range e) = W) :
     ∃ (f : Fin n → V) (g : Matrix (Fin n) (Fin n) Ω), IsOrthonormal2 b ν f ∧ g.det ≠ 0 ∧
       e = fun i => ∑ j, g i j • f j := by
-  obtain ⟨m, f, hf, hNear⟩ := hW
+  obtain ⟨m, f, hf, hFSpec⟩ := hW
   have hm : m = n := by
-    rw [← HasOrthogonalBasis.finrank_eq_of_span_eq hNear hf, ← hs, finrank_span_eq_card he, Fintype.card_fin]
+    rw [← HasOrthogonalBasis.finrank_eq_of_span_eq hFSpec hf, ← hs, finrank_span_eq_card he, Fintype.card_fin]
   subst hm
   have hmem : ∀ i, ∃ c : Fin m → Ω, e i = ∑ j, c j • f j := fun i => by
     have hi : e i ∈ Submodule.span Ω (Set.range f) := by
@@ -92,7 +92,7 @@ theorem exists_orthonormal_basis_change {b : Valuation Ω ℝ≥0} {ν : V → �
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun Ω).mp hi
     exact ⟨c, hc.symm⟩
   choose g hg using hmem
-  refine ⟨f, Matrix.of g, hNear, fun h0 => ?_, funext hg⟩
+  refine ⟨f, Matrix.of g, hFSpec, fun h0 => ?_, funext hg⟩
   obtain ⟨c, hc0, hc⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h0
   apply hc0
   have hsum : ∑ i, c i • e i = ∑ j, (Matrix.vecMul c (Matrix.of g)) j • f j := by
@@ -105,12 +105,12 @@ theorem exists_orthonormal_basis_change {b : Valuation Ω ℝ≥0} {ν : V → �
 
 theorem volume_prodBasis_add (hN : NormScalingInvarianceAll) {b : Valuation Ω ℝ≥0} {ν : V → ℝ≥0} {ν' : V' → ℝ≥0}
     {W : Submodule Ω V} {W' : Submodule Ω V'} (hW : HasOrthogonalBasis b ν W) (hW' : HasOrthogonalBasis b ν' W')
-    {e : Fin r → V} {e' : Fin s → V'} (he : LinearIndependent Ω e) (heBound2 : LinearIndependent Ω e')
+    {e : Fin r → V} {e' : Fin s → V'} (he : LinearIndependent Ω e) (hSecondOrtho : LinearIndependent Ω e')
     (hs : Submodule.span Ω (Set.range e) = W) (hs' : Submodule.span Ω (Set.range e') = W') :
     size2 (determinantNorm Ω (fun p : V × V' => ν p.1 ⊔ ν' p.2) (prodBasis e e')) =
       size2 (determinantNorm Ω ν e) + size2 (determinantNorm Ω ν' e') := by
   obtain ⟨f, g, hf, hg, rfl⟩ := exists_orthonormal_basis_change hW he hs
-  obtain ⟨f', g', hf', hg', rfl⟩ := exists_orthonormal_basis_change hW' heBound2 hs'
+  obtain ⟨f', g', hf', hg', rfl⟩ := exists_orthonormal_basis_change hW' hSecondOrtho hs'
   set G : Matrix (Fin (r + s)) (Fin (r + s)) Ω :=
     Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks g 0 0 g') with hGEq2
   have hG : prodBasis (fun i => ∑ j, g i j • f j) (fun i => ∑ j, g' i j • f' j) =
@@ -160,35 +160,35 @@ theorem product_degree : ProductDegreeStep := by
     obtain ⟨-, N, r, e, hs, -, -⟩ := hν'
     rw [← hs]
     exact FiniteDimensional.span_of_finite Ω (Set.finite_range e)
-  obtain ⟨hi, homogeneous_eq_span_variable_pow⟩ := linearIndependent_and_span_base W
-  obtain ⟨hi', hSpanEq3⟩ := linearIndependent_and_span_base W'
-  obtain ⟨hs1, hBasicBound, ⟨N₁, hr1⟩, hoLeOne⟩ :=
-    hB L Ω t hb V V' V'' ν _ (base_proof W) (by rw [homogeneous_eq_span_variable_pow]; exact hν) hi
-  obtain ⟨hSqrtLe4, hDistLe5, ⟨N₂, hR5⟩, hScaledBound3⟩ :=
-    hB L Ω t hb V' V' V'' ν' _ (base_proof W') (by rw [hSpanEq3]; exact hν') hi'
-  rw [homogeneous_eq_span_variable_pow] at hBasicBound
-  rw [hSpanEq3] at hDistLe5
-  have hSpan := span_prodBasis homogeneous_eq_span_variable_pow hSpanEq3
+  obtain ⟨hi, hSpanW⟩ := linearIndependent_and_span_base W
+  obtain ⟨hi', hSpanEq⟩ := linearIndependent_and_span_base W'
+  obtain ⟨hs1, hThetaCoords, ⟨N₁, hr1⟩, hScaledW⟩ :=
+    hB L Ω t hb V V' V'' ν _ (base_proof W) (by rw [hSpanW]; exact hν) hi
+  obtain ⟨hMinorEq, hDerivAt, ⟨N₂, hNormInvLe⟩, hScaledBound⟩ :=
+    hB L Ω t hb V' V' V'' ν' _ (base_proof W') (by rw [hSpanEq]; exact hν') hi'
+  rw [hSpanW] at hThetaCoords
+  rw [hSpanEq] at hDerivAt
+  have hProd := span_prodBasis hSpanW hSpanEq
   have hA : HasGaloisOrthonormalBasis (fun b (p : V × V') => ν b p.1 ⊔ ν' b p.2) (W.prod W') := by
     refine ⟨fun b => ?_, ?_⟩
     · obtain ⟨r, e, hs, he⟩ := hν.1 b
-      obtain ⟨r', e', hs', heBound2⟩ := hν'.1 b
-      exact ⟨r + r', prodBasis e e', span_prodBasis hs hs', orthonormal_prodBasis he heBound2⟩
+      obtain ⟨r', e', hs', hSecondOrtho⟩ := hν'.1 b
+      exact ⟨r + r', prodBasis e e', span_prodBasis hs hs', orthonormal_prodBasis he hSecondOrtho⟩
     · have := N₁.2
       have := N₂.2
       let N : FiniteIntermediateField L t := ⟨N₁.1 ⊔ N₂.1, inferInstance⟩
-      refine ⟨N, _, prodBasis (base_proof W) (base_proof W'), hSpan,
+      refine ⟨N, _, prodBasis (base_proof W) (base_proof W'), hProd,
         independentSections_prod (independent_sections_mono (N' := N) le_sup_left hr1)
-          (independent_sections_mono (N' := N) le_sup_right hR5), ?_⟩
-      obtain ⟨a, ha, hp⟩ := hML.both _ _ hoLeOne hScaledBound3
+          (independent_sections_mono (N' := N) le_sup_right hNormInvLe), ?_⟩
+      obtain ⟨a, ha, hp⟩ := hML.both _ _ hScaledW hScaledBound
       exact ⟨a, ha, fun b hb => orthonormal_prodBasis (hp b hb).1 (hp b hb).2⟩
   refine ⟨hA, ?_⟩
-  obtain ⟨-, hCubeLe2, -, -⟩ := hB L Ω t hb (V × V') V' V'' _ _ (prodBasis (base_proof W) (base_proof W'))
-    (by rw [hSpan]; exact hA) (linearIndependent_prodBasis hi hi')
-  rw [hSpan] at hCubeLe2
-  rw [hCubeLe2, hBasicBound, hDistLe5, ← hML.linear2.add _ _ hs1 hSqrtLe4]
+  obtain ⟨-, hProdSpec, -, -⟩ := hB L Ω t hb (V × V') V' V'' _ _ (prodBasis (base_proof W) (base_proof W'))
+    (by rw [hProd]; exact hA) (linearIndependent_prodBasis hi hi')
+  rw [hProd] at hProdSpec
+  rw [hProdSpec, hThetaCoords, hDerivAt, ← hML.linear2.add _ _ hs1 hMinorEq]
   congr 1
   funext b
-  exact volume_prodBasis_add hN (hν.1 b) (hν'.1 b) hi hi' homogeneous_eq_span_variable_pow hSpanEq3
+  exact volume_prodBasis_add hN (hν.1 b) (hν'.1 b) hi hi' hSpanW hSpanEq
 
 end ArithmeticCore.ValuedFunctionFields

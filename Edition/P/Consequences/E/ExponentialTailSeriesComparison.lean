@@ -26,7 +26,7 @@ theorem tsum_exp_tail_le_exp_mul_tsum (M : ℕ) (hM : 1 ≤ M) (b : ℕ → ℂ)
   · simp
   have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hExp : exp (-4 * π * n * (2 * (M : ℝ)) / M) ≤ exp (-4 * π) * exp (-4 * π * n * 1 / M) := by
+  have hExpBound : exp (-4 * π * n * (2 * (M : ℝ)) / M) ≤ exp (-4 * π) * exp (-4 * π * n * 1 / M) := by
     rw [← Real.exp_add, Real.exp_le_exp]
     have h1 : -4 * π * n * (2 * (M : ℝ)) / M = -8 * π * n := by
       field_simp

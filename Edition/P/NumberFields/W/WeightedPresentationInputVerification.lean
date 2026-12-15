@@ -46,7 +46,7 @@ theorem encoding_and_denominator_properties : WeightedPresentationTheory where
   infinite := exists_bounded_squarefree_remainder
   kernel := integer_kernel_approximation
   jacobianMatrix := parameter_choice_assembly2
-  dual_final_assembly := weighted_polynomial_estimates
+  shrink2 := weighted_polynomial_estimates
   extend := bounded_presentation_of_shift
   value := bounded_value_lift_of_presentation
   generators := bounded_kernel_relations
@@ -56,7 +56,7 @@ theorem encoding_and_denominator_properties : WeightedPresentationTheory where
   power := taylor_vanishing_of_generator_property
   symbol := taylor_elimination_step_assembly
   germs := trace_interpolation_polynomial_exists
-  jets := bounded_taylor_lift_assembly
+  replicateShift := bounded_taylor_lift_assembly
   construct_replicated_shift_flag := replicated_shift_flag_reduction
   presentation := bounded_presentation_reduction
   data := weighted_presentation_reduction

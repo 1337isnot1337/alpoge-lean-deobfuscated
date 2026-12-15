@@ -63,7 +63,7 @@ theorem chart_derivation_reduction {G : ℕ → ℕ} (h : GrowthRelationBound G)
     have hs : ∑ l, Height.logHeight₁ (x l) / finrank ℚ E ≤ ∑ l, Height.logHeight₁ (x l) :=
       Finset.sum_le_sum fun l _ => div_le_self (hn l) hf
     have hs0 : 0 ≤ ∑ l, Height.logHeight₁ (x l) := Finset.sum_nonneg fun l _ => hn l
-    have hkLeG2 : (k : ℝ) ≤ g := by exact_mod_cast (by omega : k ≤ g)
+    have hkLeG : (k : ℝ) ≤ g := by exact_mod_cast (by omega : k ≤ g)
     have he : 1 / ((g : ℝ) + 1) ≤ ε := (one_div_le_one_div_of_le (by positivity) (by linarith)).trans hk.le
     calc _ ≤ (∑ l, Height.logHeight₁ (x l)) / (g + 1) := by gcongr
       _ = 1 / ((g : ℝ) + 1) * ∑ l, Height.logHeight₁ (x l) := by ring

@@ -103,27 +103,27 @@ theorem regularity_of_iterated_growth (k : ArithmeticProofInputs) (p : Auxiliary
 theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (g : ℕ) : Core g (size (depth g)) := by
   have pairModel_property := reduction_of_auxiliary_estimates k p (g + 1)
   have bound := p.preCutoff g
-  have ignoreExtra := regularity_of_iterated_growth k p (g + 1)
+  have hStepBase := regularity_of_iterated_growth k p (g + 1)
   obtain ⟨c, hc⟩ : ∃ c, c = 2 * (g + 1) + 1 := ⟨_, rfl⟩
-  rw [← hc] at bound ignoreExtra
+  rw [← hc] at bound hStepBase
   have st : ∀ i j, 0 < i → 99 * i ≤ j → ForwardStep (g + 1) (card_weightLevel_sqrt_growth (g + 1))^[i] (card_weightLevel_sqrt_growth (g + 1))^[j] :=
     fun _ _ => forward_step_of_iterate_gap pairModel_property
   have re := fun j hj => p.reductionBound5 _ _ _ (st 1 j one_pos hj)
   have ge := p.monicRelation3 _ _ _ (st 1 99 one_pos le_rfl)
-  have haStep := p.integralityTransfer2 k.derivation_step k.fraction k.power_relation k.descend k.residue_step k.ramification_modulus2
+  have hFractionStep := p.integralityTransfer2 k.derivation_step k.fraction k.power_relation k.descend k.residue_step k.ramification_modulus2
     k.iterated_derivatives _ _ _ (st 99 (99 ^ 2) (by norm_num) (by norm_num)) ge
-  have hbStep := p.branchBound2 k.derivation_step k.det_criterion _ _ _ (st (99 ^ 2) (99 ^ 3) (by norm_num) (by norm_num))
-    (re _ (by norm_num)) haStep
-  have isJacobianMinor := p.valuationJacobian k.det_criterion _ _ _ (st (99 ^ 3) (99 ^ 4) (by norm_num) (by norm_num)) (re _ (by norm_num)) hbStep
-  have la := fun j hj => p.sizeLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 2 * c) j (by omega) hj) ignoreExtra
-  have hOrderAux := fun j hj => p.basisSizeBound k.slot_optional_label_card_le _ _ _ (st 1 j one_pos hj)
-  have isAscending := p.placewiseRegularity _ _ _ (st (99 ^ 4) (99 ^ 6 * c) (by norm_num) (by omega)) isJacobianMinor
-  have hZero5 := p.countLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 6 * c) (99 ^ 7 * c) (by omega) (by omega)) (la _ (by omega)) isAscending
-  have fa := p.spanLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 7 * c) (99 ^ 8 * c) (by omega) (by omega)) (hOrderAux _ (by omega))
-    (la _ (by omega)) hZero5
+  have hLiftStep := p.branchBound2 k.derivation_step k.det_criterion _ _ _ (st (99 ^ 2) (99 ^ 3) (by norm_num) (by norm_num))
+    (re _ (by norm_num)) hFractionStep
+  have hDescentStep := p.valuationJacobian k.det_criterion _ _ _ (st (99 ^ 3) (99 ^ 4) (by norm_num) (by norm_num)) (re _ (by norm_num)) hLiftStep
+  have la := fun j hj => p.sizeLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 2 * c) j (by omega) hj) hStepBase
+  have hBaseStep := fun j hj => p.basisSizeBound k.slot_optional_label_card_le _ _ _ (st 1 j one_pos hj)
+  have hMidStep := p.placewiseRegularity _ _ _ (st (99 ^ 4) (99 ^ 6 * c) (by norm_num) (by omega)) hDescentStep
+  have hFinalStep := p.countLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 6 * c) (99 ^ 7 * c) (by omega) (by omega)) (la _ (by omega)) hMidStep
+  have fa := p.spanLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 7 * c) (99 ^ 8 * c) (by omega) (by omega)) (hBaseStep _ (by omega))
+    (la _ (by omega)) hFinalStep
   have hg := p.rankLemma k.slot_optional_label_card_le k.count _ _ _ (st (99 ^ 8 * c) (99 ^ 9 * c) (by omega) (by omega))
-    (hOrderAux _ (by omega)) fa
-  exact ⟨_, pairModel_property _ (by omega), hOrderAux _ (by omega), hg, p.lowDegreeStep _ _ _ (st 1 _ one_pos (by omega)), bound⟩
+    (hBaseStep _ (by omega)) fa
+  exact ⟨_, pairModel_property _ (by omega), hBaseStep _ (by omega), hg, p.lowDegreeStep _ _ _ (st 1 _ one_pos (by omega)), bound⟩
 
 theorem explicit_bounds (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates)
     (h : GermLogJacobianPlaceSumBound (fun n β d => tangentMinorTowerBound (n + d) β) fun n β d L => L + tangentMinorTowerBound (n + d) β) :

@@ -8,7 +8,7 @@ public import P.Arithmetic.U.UnaryThetaConcentrationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.HasNormalizerImage
 
 open Real UpperHalfPlane ArithmeticResults
 
@@ -28,13 +28,13 @@ end L1L2ComparisonAssembly
 
 open L1L2ComparisonAssembly in
 theorem theta_concentration_of_estimates : L1L2ComparisonAssembly := by
-  intro hEstimate15 hSBound2 hEstimateAux18 p _ c τ hp hτ
+  intro hEstimate hEstimateInput hEstimateAux18 p _ c τ hp hτ
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
   have hy : 0 < τ.im := τ.im_pos
   set β := 2 * π * τ.im / (48 * p) with hBetaDef
   have hβ : 0 < β := by positivity
-  have h1 := hEstimate15 p c τ
-  have h2 := hSBound2 p c τ hp hτ
+  have h1 := hEstimate p c τ
+  have h2 := hEstimateInput p c τ hp hτ
   have h3 := hEstimateAux18 c β hβ
   rw [show 2 * β = 4 * π * τ.im / (48 * p) by rw [hBetaDef]; ring] at h3
   have h4 := inv_sqrt_le_five_sqrt_ratio hp0 hy
@@ -48,4 +48,4 @@ theorem theta_concentration_of_estimates : L1L2ComparisonAssembly := by
     _ ≤ 100 * (1 + √(p / τ.im)) * ∑ x : ZMod p, ‖unaryThetaComponent c τ x‖ ^ 2 := by
         nlinarith [mul_le_mul_of_nonneg_right h4 hS2]
 
-end ArithmeticCore.ExtendedVars.RationalPlaces
+end ArithmeticCore.ExtendedVars.HasNormalizerImage

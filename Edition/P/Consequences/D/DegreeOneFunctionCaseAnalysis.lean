@@ -27,26 +27,26 @@ private lemma eq_zero_of_low_degree_vanishing {P : ℚ[X][X]} {x y : K} (hm : im
     {R : ℚ[X][X]} (hR : R.natDegree < P.natDegree) (h : aevalAeval x y R = 0) : R = 0 := by
   by_contra hNonzero
   let φ : ℚ[X] →+* ℚ⟮x⟯ := (aeval (AdjoinSimple.gen ℚ x)).toRingHom
-  have hPhi3 : ∀ a, algebraMap ℚ⟮x⟯ K (φ a) = aeval x a := fun a => by
+  have hMapPhiEqAeval : ∀ a, algebraMap ℚ⟮x⟯ K (φ a) = aeval x a := fun a => by
     simp only [φ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
   have hφ : Function.Injective φ := by
     rw [injective_iff_map_eq_zero]
     intro a ha
     by_contra ha0
-    exact hm.transcendental ⟨a, ha0, by rw [← hPhi3, ha, map_zero]⟩
+    exact hm.transcendental ⟨a, ha0, by rw [← hMapPhiEqAeval, ha, map_zero]⟩
   have hR' : R.map φ ≠ 0 := by rwa [Ne, Polynomial.map_eq_zero_iff hφ]
-  have hRoot5 : aeval y (R.map φ) = 0 := by
+  have hEvalZero105 : aeval y (R.map φ) = 0 := by
     rw [aeval_def, eval₂_map, aevalAeval_eq_eval2] at *
     convert h using 2
-    exact RingHom.ext fun a => hPhi3 a
+    exact RingHom.ext fun a => hMapPhiEqAeval a
   have htop : ℚ⟮x⟯⟮y⟯ = ⊤ := by
     rw [← restrictScalars_eq_top_iff (K := ℚ), adjoin_simple_adjoin_simple]
     exact hm.adjoin_eq
-  have hint : IsIntegral ℚ⟮x⟯ y := (isAlgebraic_iff_isIntegral).mp ⟨_, hR', hRoot5⟩
+  have hint : IsIntegral ℚ⟮x⟯ y := (isAlgebraic_iff_isIntegral).mp ⟨_, hR', hEvalZero105⟩
   have h1 : finrank ℚ⟮x⟯ K = (minpoly ℚ⟮x⟯ y).natDegree := by
     rw [← IntermediateField.adjoin.finrank hint, htop, finrank_top']
-  have h2 := natDegree_le_natDegree (minpoly.degree_le_of_ne_zero ℚ⟮x⟯ y hR' hRoot5)
+  have h2 := natDegree_le_natDegree (minpoly.degree_le_of_ne_zero ℚ⟮x⟯ y hR' hEvalZero105)
   have h3 : (R.map φ).natDegree ≤ R.natDegree := natDegree_map_le
   rw [← hm.natDegree_eq] at h1
   omega
@@ -83,7 +83,7 @@ private lemma aevalAeval_homogenizedComp {Ω : Type} [Field Ω] [Algebra ℚ Ω]
 private lemma transfer {P : ℚ[X][X]} {x y : K} (hm : importedIsModel P x y) (hP : P.Monic) {g G A : ℚ[X][X]} {B : ℚ[X]}
     {D : ℕ} (hD : g.natDegree ≤ D) (hB : aeval x B ≠ 0)
     (h : aevalAeval x (aevalAeval x y A / aeval x B) g = aevalAeval x y G)
-    {Ω : Type} [Field Ω] [Algebra ℚ Ω] {u v : Ω} (hP0 : aevalAeval u v P = 0) (hBAux3 : aeval u B ≠ 0) :
+    {Ω : Type} [Field Ω] [Algebra ℚ Ω] {u v : Ω} (hP0 : aevalAeval u v P = 0) (hBEvalNe3 : aeval u B ≠ 0) :
     aevalAeval u (aevalAeval u v A / aeval u B) g = aevalAeval u v G := by
   have key : ∀ {L : Type} [Field L] [Algebra ℚ L] (u v : L), aeval u B ≠ 0 →
       aevalAeval u v (homogenizedComp g A B D - G * C (B ^ D)) =
@@ -93,8 +93,8 @@ private lemma transfer {P : ℚ[X][X]} {x y : K} (hm : importedIsModel P x y) (h
     ring
   have h1 := vanishing_transfers_to_roots hm hP (H := homogenizedComp g A B D - G * C (B ^ D))
     (by rw [key x y hB, h, sub_self, mul_zero]) hP0
-  rw [key u v hBAux3] at h1
-  exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left (pow_ne_zero _ hBAux3))
+  rw [key u v hBEvalNe3] at h1
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left (pow_ne_zero _ hBEvalNe3))
 
 private def ratFuncEquiv (t : K) (ht : Transcendental ℚ t) (htop : ℚ⟮t⟯ = ⊤) : RatFunc ℚ ≃ₐ[ℚ] K :=
   (RatFunc.algEquivOfTranscendental t ht).trans ((IntermediateField.equivOfEq htop).trans IntermediateField.topEquiv)
@@ -106,10 +106,10 @@ private lemma ratFuncEquiv_algebraMap (t : K) (ht : Transcendental ℚ t) (htop 
 private lemma finrank_eq_max_num_denom (e : RatFunc ℚ ≃ₐ[ℚ] K) (u : RatFunc ℚ) :
     finrank ℚ⟮e u⟯ K = max u.num.natDegree u.denom.natDegree := by
   rw [← RatFunc.finrank_eq_max_natDegree]
-  have hMapEq12 : ℚ⟮u⟯.map e.toAlgHom = ℚ⟮e u⟯ := by
+  have hAdjoinMapEq : ℚ⟮u⟯.map e.toAlgHom = ℚ⟮e u⟯ := by
     rw [IntermediateField.adjoin_map, Set.image_singleton]; rfl
   let i : ℚ⟮u⟯ ≃+* ℚ⟮e u⟯ :=
-    ((IntermediateField.equivMap ℚ⟮u⟯ e.toAlgHom).trans (IntermediateField.equivOfEq hMapEq12)).toRingEquiv
+    ((IntermediateField.equivMap ℚ⟮u⟯ e.toAlgHom).trans (IntermediateField.equivOfEq hAdjoinMapEq)).toRingEquiv
   exact (Algebra.finrank_eq_of_equiv_equiv i e.toRingEquiv (by ext a; rfl)).symm
 
 private lemma algebraMap_laurent_eq_single (c : ℚ) : algebraMap ℚ (LaurentSeries ℚ) c = HahnSeries.single 0 c := by
@@ -172,7 +172,7 @@ private lemma aeval_mem_valuationSubring2 {O : ValuationSubring K} (hO : ∀ c :
     exact mul_mem (hO a) (pow_mem hs _)
 
 private lemma shift_mul_pole_cases {ι : K →ₐ[ℚ] LaurentSeries ℚ} {x y s : K} {x₀ y₀ : ℚ} (hb : IsLaurentBranch ι x y x₀ y₀)
-    (hs1 : HasBoundedSinglePole ι 1 s) (hSqrtLe4 : (ι s).order = -1) (O : ValuationSubring K)
+    (hs1 : HasBoundedSinglePole ι 1 s) (hOrderNegOne3 : (ι s).order = -1) (O : ValuationSubring K)
     (hO : ∀ c : ℚ, algebraMap ℚ K c ∈ O) :
     s * (x - algebraMap ℚ K x₀) ∈ O ∨ (x ∉ O ∧ s * (x - algebraMap ℚ K x₀) / x ^ 3 ∈ O) := by
   rcases hs1.2 O hO with hsMem | hSumBound
@@ -188,8 +188,8 @@ private lemma shift_mul_pole_cases {ι : K →ₐ[ℚ] LaurentSeries ℚ} {x y s
     exact mul_mem hsMem (sub_mem (pow_mem hxi _) (mul_mem (hO x₀) (pow_mem hxi _)))
   · left
     rw [hSumBound, map_mul, hb.1]
-    have hs0 : ι s ≠ 0 := fun h0 => by rw [h0, HahnSeries.order_zero] at hSqrtLe4; exact absurd hSqrtLe4 (by norm_num)
-    rw [HahnSeries.order_mul_of_ne_zero, hSqrtLe4, HahnSeries.order_single one_ne_zero]
+    have hs0 : ι s ≠ 0 := fun h0 => by rw [h0, HahnSeries.order_zero] at hOrderNegOne3; exact absurd hOrderNegOne3 (by norm_num)
+    rw [HahnSeries.order_mul_of_ne_zero, hOrderNegOne3, HahnSeries.order_single one_ne_zero]
     · norm_num
     · refine mul_ne_zero (HahnSeries.leadingCoeff_ne_zero.mpr hs0) ?_
       rw [HahnSeries.leadingCoeff_ne_zero]; exact HahnSeries.single_ne_zero one_ne_zero
@@ -204,9 +204,9 @@ private lemma inv_shift_pole_cases {x s : K} {a : ℚ} {p : ℚ[X]} {m : ℕ} (h
   right
   set v := O.valuation
   have hw0 : w ≠ 0 := fun h0 => hwi (by rw [h0, inv_zero]; exact zero_mem O)
-  have hWMem3 : w ∈ O := (O.mem_or_inv_mem w).resolve_right hwi
+  have hWMem : w ∈ O := (O.mem_or_inv_mem w).resolve_right hwi
   have hsMem : s ∈ O := by
-    have := add_mem hWMem3 (hO a); rwa [hw, sub_add_cancel] at this
+    have := add_mem hWMem (hO a); rwa [hw, sub_add_cancel] at this
   have hvw : v w < 1 := by
     refine lt_of_not_ge fun h1 => hwi ?_
     rw [← O.valuation_le_one_iff, map_inv₀]
@@ -219,18 +219,18 @@ private lemma inv_shift_pole_cases {x s : K} {a : ℚ} {p : ℚ[X]} {m : ℕ} (h
       rw [zero_lt_iff, Valuation.ne_zero_iff, _root_.map_ne_zero]; exact hpa
     exact (inv_le_one₀ hpos).mp h2
   have hps : v (aeval s p) = 1 := by
-    have hDivEq2 := modByMonic_add_div p (X - C a)
-    rw [modByMonic_X_sub_C_eq_C_eval] at hDivEq2
+    have hDivisionIdentity := modByMonic_add_div p (X - C a)
+    rw [modByMonic_X_sub_C_eq_C_eval] at hDivisionIdentity
     have hlt : v (w * aeval s (p /ₘ (X - C a))) < v (algebraMap ℚ K (p.eval a)) := by
       rw [map_mul, hvc]
       exact mul_lt_one_of_lt_of_le hvw ((O.valuation_le_one_iff _).mpr (aeval_mem_valuationSubring2 hO hsMem _))
-    rw [← hDivEq2, map_add, map_mul, aeval_C, map_sub, aeval_X, aeval_C, ← hw,
+    rw [← hDivisionIdentity, map_add, map_mul, aeval_C, map_sub, aeval_X, aeval_C, ← hw,
       Valuation.map_add_eq_of_lt_left _ hlt, hvc]
   have hx : v x * v w ^ m = 1 := by rw [← map_pow, ← map_mul, h, hps]
-  have hValNeZero8 : v w ≠ 0 := by rw [Valuation.ne_zero_iff]; exact hw0
+  have hValWNeZero : v w ≠ 0 := by rw [Valuation.ne_zero_iff]; exact hw0
   have hxv : v x = (v w ^ m)⁻¹ := eq_inv_of_mul_eq_one_left hx
-  refine ⟨fun hXIntegral => ?_, ?_⟩
-  · have h1 : v x ≤ 1 := (O.valuation_le_one_iff _).mpr hXIntegral
+  refine ⟨fun hXMemO => ?_, ?_⟩
+  · have h1 : v x ≤ 1 := (O.valuation_le_one_iff _).mpr hXMemO
     have h2 : v w ^ m < 1 := pow_lt_one₀ zero_le hvw (by omega)
     have := lt_of_le_of_lt (mul_le_of_le_one_left zero_le h1) h2
     rw [hx] at this; exact lt_irrefl _ this
@@ -238,7 +238,7 @@ private lemma inv_shift_pole_cases {x s : K} {a : ℚ} {p : ℚ[X]} {m : ℕ} (h
     obtain ⟨k, hk⟩ : ∃ k, m * 3 = k + 1 := ⟨m * 3 - 1, by omega⟩
     rw [hk, pow_succ]
     show (v w)⁻¹ * (v w ^ k * v w) ≤ 1
-    rw [mul_comm, mul_assoc, mul_inv_cancel₀ hValNeZero8, mul_one]
+    rw [mul_comm, mul_assoc, mul_inv_cancel₀ hValWNeZero, mul_one]
     exact pow_le_one₀ zero_le hvw.le
 
 private lemma natDegree_root_le_of_monic {F : ℚ[X][X]} (hF : F.Monic) (hd : 0 < F.natDegree) {D : ℕ}
@@ -249,7 +249,7 @@ private lemma natDegree_root_le_of_monic {F : ℚ[X][X]} (hF : F.Monic) (hd : 0 
     rw [eval_eq_sum_range, Finset.sum_range_succ, hF.coeff_natDegree, one_mul]
   obtain ⟨M, hM⟩ : ∃ M, F.natDegree * q.natDegree = M := ⟨_, rfl⟩
   have hpos : 0 < M := hM ▸ Nat.mul_pos hd (by omega)
-  have hLow4 : (∑ i ∈ Finset.range F.natDegree, F.coeff i * q ^ i).natDegree < (q ^ F.natDegree).natDegree := by
+  have hLowerSumDegreeLt : (∑ i ∈ Finset.range F.natDegree, F.coeff i * q ^ i).natDegree < (q ^ F.natDegree).natDegree := by
     rw [natDegree_pow, hM]
     refine lt_of_le_of_lt (natDegree_sum_le_of_forall_le _ _ (n := M - 1) fun i hi => ?_) (by omega)
     have hi : i + 1 ≤ F.natDegree := Finset.mem_range.mp hi
@@ -260,7 +260,7 @@ private lemma natDegree_root_le_of_monic {F : ℚ[X][X]} (hF : F.Monic) (hd : 0 
     have h3 := hD i
     omega
   rw [hsum] at h
-  have h4 := natDegree_add_eq_right_of_natDegree_lt hLow4
+  have h4 := natDegree_add_eq_right_of_natDegree_lt hLowerSumDegreeLt
   rw [h, natDegree_zero, natDegree_pow, hM] at h4
   omega
 
@@ -275,16 +275,16 @@ private lemma rational_param_conclusion {P : ℚ[X][X]} {x y t : K} {n N : ℕ} 
     (hIndexWeightEq : DegreeLe2 P n) (htop : ℚ⟮t⟯ = ⊤) {A : ℚ[X][X]} {B : ℚ[X]} (hB0 : B ≠ 0) (hBN : B.natDegree ≤ N)
     (hA : aeval x B * t = aevalAeval x y A) {p : ℚ[X]} (hx : aeval t p = x) (hpn : p.natDegree ≤ n)
     (hN : n ≤ N) (hnN : n * n ≤ N) : PolynomialParametrization P N := by
-  have hStepError := transcendental_aeval_iff.mp (hx ▸ hm.transcendental)
-  set e := ratFuncEquiv t hStepError.1 htop
-  have he : ∀ q, e (algebraMap ℚ[X] (RatFunc ℚ) q) = aeval t q := ratFuncEquiv_algebraMap t hStepError.1 htop
+  have hAevalInjective := transcendental_aeval_iff.mp (hx ▸ hm.transcendental)
+  set e := ratFuncEquiv t hAevalInjective.1 htop
+  have he : ∀ q, e (algebraMap ℚ[X] (RatFunc ℚ) q) = aeval t q := ratFuncEquiv_algebraMap t hAevalInjective.1 htop
   let ψ : ℚ[X] →+* ℚ[X] := (aeval p).toRingHom
   have hψ : ((e : RatFunc ℚ →+* K).comp (algebraMap ℚ[X] (RatFunc ℚ))).comp ψ =
       (aeval x : ℚ[X] →ₐ[ℚ] K).toRingHom := by
     refine Polynomial.ringHom_ext (fun c => ?_) ?_
     · simp [ψ]
     · simp [ψ, he, hx]
-  have hRoot5 : (P.map ψ).eval₂ (algebraMap ℚ[X] (RatFunc ℚ)) (e.symm y) = 0 := by
+  have hEvalZero105 : (P.map ψ).eval₂ (algebraMap ℚ[X] (RatFunc ℚ)) (e.symm y) = 0 := by
     apply e.injective
     have := Polynomial.hom_eval₂ (P.map ψ) (algebraMap ℚ[X] (RatFunc ℚ)) (e : RatFunc ℚ →+* K) (e.symm y)
     rw [eval₂_map (g := (e : RatFunc ℚ →+* K).comp (algebraMap ℚ[X] (RatFunc ℚ))), hψ] at this
@@ -292,33 +292,33 @@ private lemma rational_param_conclusion {P : ℚ[X][X]} {x y t : K} {n N : ℕ} 
     refine this.trans ?_
     rw [show (e : RatFunc ℚ →+* K) (e.symm y) = y from e.apply_symm_apply y]
     exact hm.root
-  obtain ⟨q, hq⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨_, hP.map ψ, hRoot5⟩
+  obtain ⟨q, hq⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨_, hP.map ψ, hEvalZero105⟩
   have hy : aeval t q = y := by rw [← he, hq, AlgEquiv.apply_symm_apply]
-  have hLeFloor : (P.map ψ).eval q = 0 := by
+  have hMappedEvalZero : (P.map ψ).eval q = 0 := by
     apply IsFractionRing.injective ℚ[X] (RatFunc ℚ)
-    rw [← eval₂_at_apply, hq, hRoot5, map_zero]
-  have hBranchBound : q.natDegree ≤ n * n := by
-    refine natDegree_root_le_of_monic (hP.map ψ) (by rw [hP.natDegree_map]; exact hm.natDegree_pos) (fun i => ?_) hLeFloor
+    rw [← eval₂_at_apply, hq, hEvalZero105, map_zero]
+  have hQDegreeLe : q.natDegree ≤ n * n := by
+    refine natDegree_root_le_of_monic (hP.map ψ) (by rw [hP.natDegree_map]; exact hm.natDegree_pos) (fun i => ?_) hMappedEvalZero
     rw [coeff_map]
     show ((aeval p) (P.coeff i)).natDegree ≤ n * n
     rw [← comp_eq_aeval]
     exact natDegree_comp_le.trans (Nat.mul_le_mul (hIndexWeightEq.2 i) hpn)
-  have hBEstimate : aeval x B ≠ 0 := fun h => hm.transcendental ⟨B, hB0, h⟩
-  have ht : t = aevalAeval x y A / aeval x B := by rw [← hA, mul_div_cancel_left₀ _ hBEstimate]
+  have hBEvalNe2 : aeval x B ≠ 0 := fun h => hm.transcendental ⟨B, hB0, h⟩
+  have ht : t = aevalAeval x y A / aeval x B := by rw [← hA, mul_div_cancel_left₀ _ hBEvalNe2]
   have hp0 : 0 < p.natDegree := by
     by_contra h0
     push Not at h0
-    apply hStepError.2
+    apply hAevalInjective.2
     rw [eq_C_of_natDegree_le_zero h0, ← algebraMap_eq]
     exact isAlgebraic_algebraMap _
-  refine ⟨A, B, p, q, hB0, hBN, hp0, hpn.trans hN, hBranchBound.trans hnN, fun Ω _ _ u v hP0 hBAux3 => ⟨?_, ?_⟩⟩
+  refine ⟨A, B, p, q, hB0, hBN, hp0, hpn.trans hN, hQDegreeLe.trans hnN, fun Ω _ _ u v hP0 hBEvalNe3 => ⟨?_, ?_⟩⟩
   · let : Algebra ℚ Ω := DivisionRing.toRatAlgebra
-    have := transfer hm hP (g := p.map C) (G := C X) natDegree_map_le hBEstimate
-      (by rw [aevalAeval_map_C, ← ht, hx, aevalAeval_X]) hP0 hBAux3
+    have := transfer hm hP (g := p.map C) (G := C X) natDegree_map_le hBEvalNe2
+      (by rw [aevalAeval_map_C, ← ht, hx, aevalAeval_X]) hP0 hBEvalNe3
     rwa [aevalAeval_map_C, aevalAeval_X] at this
   · let : Algebra ℚ Ω := DivisionRing.toRatAlgebra
-    have := transfer hm hP (g := q.map C) (G := X) natDegree_map_le hBEstimate
-      (by rw [aevalAeval_map_C, ← ht, hy, aevalAeval_Y]) hP0 hBAux3
+    have := transfer hm hP (g := q.map C) (G := X) natDegree_map_le hBEvalNe2
+      (by rw [aevalAeval_map_C, ← ht, hy, aevalAeval_Y]) hP0 hBEvalNe3
     rwa [aevalAeval_map_C, aevalAeval_Y] at this
 
 private lemma eq_pow_of_single_root {r : ℚ[X]} (hr : r.Monic) (h1 : 1 ≤ r.natDegree)
@@ -330,16 +330,16 @@ private lemma eq_pow_of_single_root {r : ℚ[X]} (hr : r.Monic) (h1 : 1 ≤ r.na
   have hR : R.Monic := hr.map φ
   have hIndexWeightEq : R.natDegree = m := hr.natDegree_map φ
   obtain ⟨α, hα⟩ := IsAlgClosed.exists_root R (by rw [degree_eq_natDegree hR.ne_zero, hIndexWeightEq]; exact_mod_cast (by omega))
-  have imported_bound_spec : ∀ b ∈ R.roots, b = α := fun b hb => by
+  have hAllRootsEqAlpha : ∀ b ∈ R.roots, b = α := fun b hb => by
     by_contra hNonzero
     exact h ⟨b, α, hNonzero, (mem_roots hR.ne_zero).mp hb, hα⟩
   have hroots : R.roots = Multiset.replicate m α :=
-    Multiset.eq_replicate.mpr ⟨IsAlgClosed.card_roots_eq_natDegree.trans hIndexWeightEq, imported_bound_spec⟩
-  have hBezout2 : R = (X - C α) ^ m := by
+    Multiset.eq_replicate.mpr ⟨IsAlgClosed.card_roots_eq_natDegree.trans hIndexWeightEq, hAllRootsEqAlpha⟩
+  have hREqLinearPow : R = (X - C α) ^ m := by
     have := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hR IsAlgClosed.card_roots_eq_natDegree
     rw [hroots, Multiset.map_replicate, Multiset.prod_replicate] at this
     exact this.symm
-  have hcoeff := congrArg (fun F => F.coeff (m - 1)) hBezout2
+  have hcoeff := congrArg (fun F => F.coeff (m - 1)) hREqLinearPow
   simp only [R, coeff_map, sub_eq_add_neg, ← C_neg, coeff_X_add_C_pow] at hcoeff
   rw [show m - (m - 1) = 1 by omega, pow_one, Nat.choose_symm (by omega), Nat.choose_one_right] at hcoeff
   have hm0 : (m : AlgebraicClosure ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -348,26 +348,26 @@ private lemma eq_pow_of_single_root {r : ℚ[X]} (hr : r.Monic) (h1 : 1 ≤ r.na
     field_simp
   refine ⟨-(r.coeff (m - 1)) / m, Polynomial.map_injective φ φ.injective ?_⟩
   change R = _
-  rw [hBezout2, hα', Polynomial.map_pow, Polynomial.map_sub, map_X, map_C]
+  rw [hREqLinearPow, hα', Polynomial.map_pow, Polynomial.map_sub, map_X, map_C]
 
 private lemma distinct_poles_conclusion {P : ℚ[X][X]} {x y s : K} {N : ℕ} {J : ℝ} {T : Finset (Fin 2 → ℤ)} (hm : importedIsModel P x y)
     (hP : P.Monic) (hT : PlanePointsInBox P J T) (hs : Transcendental ℚ s) {A : ℚ[X][X]} {B : ℚ[X]}
-    (hA : A.natDegree < P.natDegree) (hCeilBound3 : ∀ i, (A.coeff i).natDegree ≤ N) (hB0 : B ≠ 0) (hBN : B.natDegree ≤ N)
+    (hA : A.natDegree < P.natDegree) (hCoeffDegLe5 : ∀ i, (A.coeff i).natDegree ≤ N) (hB0 : B ≠ 0) (hBN : B.natDegree ≤ N)
     (hAB : aeval x B * s = aevalAeval x y A) {p r : ℚ[X]} (hxr : x * aeval s r = aeval s p)
-    (hcop : IsCoprime p r) (hNotDvd : p.natDegree ≤ N) (hrN : r.natDegree ≤ N) {α β : AlgebraicClosure ℚ}
+    (hcop : IsCoprime p r) (hpDegLe2 : p.natDegree ≤ N) (hrN : r.natDegree ≤ N) {α β : AlgebraicClosure ℚ}
     (hαβ : α ≠ β) (hα : (r.map (algebraMap ℚ (AlgebraicClosure ℚ))).IsRoot α)
     (hβ : (r.map (algebraMap ℚ (AlgebraicClosure ℚ))).IsRoot β) :
     TwoPoleData (k := AlgebraicClosure ℚ) (fun _ => True) P.natDegree N T := by
   set φ := algebraMap ℚ (AlgebraicClosure ℚ)
   set R := r.map φ
   set Q := R /ₘ (X - C α)
-  have hDiscNeZero2 : R = (X - C α) * Q := (mul_divByMonic_eq_iff_isRoot.mpr hα).symm
-  have hBetaRoot2 : Q.IsRoot β := by
+  have hRFactor : R = (X - C α) * Q := (mul_divByMonic_eq_iff_isRoot.mpr hα).symm
+  have hBetaRootQ : Q.IsRoot β := by
     have := hβ
-    rw [hDiscNeZero2, IsRoot, eval_mul, eval_sub, eval_X, eval_C] at this
+    rw [hRFactor, IsRoot, eval_mul, eval_sub, eval_X, eval_C] at this
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hαβ.symm)
   set r₁ := Q /ₘ (X - C β)
-  have hQReal : Q = (X - C β) * r₁ := (mul_divByMonic_eq_iff_isRoot.mpr hBetaRoot2).symm
+  have hQFactor : Q = (X - C β) * r₁ := (mul_divByMonic_eq_iff_isRoot.mpr hBetaRootQ).symm
   have hp_ne : ∀ γ, R.IsRoot γ → (p.map φ).eval γ ≠ 0 := by
     intro γ hγ h0
     obtain ⟨u, v, huv⟩ := hcop
@@ -375,14 +375,14 @@ private lemma distinct_poles_conclusion {P : ℚ[X][X]} {x y s : K} {N : ℕ} {J
     simp only [Polynomial.map_add, Polynomial.map_mul, eval_add, eval_mul, Polynomial.map_one, eval_one] at this
     rw [h0, hγ.eq_zero, mul_zero, mul_zero, add_zero] at this
     exact zero_ne_one this
-  have hBEstimate : aeval x B ≠ 0 := fun h => hm.transcendental ⟨B, hB0, h⟩
-  have hSEqDiv : s = aevalAeval x y A / aeval x B := by rw [← hAB, mul_div_cancel_left₀ _ hBEstimate]
+  have hBEvalNe2 : aeval x B ≠ 0 := fun h => hm.transcendental ⟨B, hB0, h⟩
+  have hSEqDiv : s = aevalAeval x y A / aeval x B := by rw [← hAB, mul_div_cancel_left₀ _ hBEvalNe2]
   have hφ : Function.Injective φ := φ.injective
   refine ⟨A.map (mapRingHom φ), B.map φ, p.map φ, r₁, α, β, B.roots.toFinset.image fun q => ⌊q⌋,
     ⟨(natDegree_map_le).trans_lt hA, fun i => ?_, (Polynomial.map_ne_zero_iff hφ).mpr hB0,
       (natDegree_map_le).trans hBN, fun _ _ => trivial, fun _ => trivial⟩, fun c hc => ?_, hαβ, hp_ne α hα,
-    hp_ne β hβ, (natDegree_map_le).trans hNotDvd, ?_, trivial, trivial, fun _ => ⟨trivial, trivial⟩, ?_, ?_⟩
-  · rw [coeff_map, coe_mapRingHom]; exact natDegree_map_le.trans (hCeilBound3 i)
+    hp_ne β hβ, (natDegree_map_le).trans hpDegLe2, ?_, trivial, trivial, fun _ => ⟨trivial, trivial⟩, ?_, ?_⟩
+  · rw [coeff_map, coe_mapRingHom]; exact natDegree_map_le.trans (hCoeffDegLe5 i)
   · have hb : B.coeff B.natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hB0
     have h1 := congrArg (fun F => (F.coeff 0).coeff B.natDegree) hc
     simp only [coeff_map, coe_mapRingHom, coeff_C_zero, coeff_C_mul] at h1
@@ -396,44 +396,44 @@ private lemma distinct_poles_conclusion {P : ℚ[X][X]} {x y s : K} {N : ℕ} {J
     apply hs
     refine ⟨X - C c₀, X_sub_C_ne_zero _, ?_⟩
     rw [map_sub, aeval_X, aeval_C, sub_eq_zero]
-    apply mul_left_cancel₀ hBEstimate
+    apply mul_left_cancel₀ hBEvalNe2
     rw [hAB, hA', aevalAeval_C, map_mul, aeval_C, mul_comm]
   · have h1 : r₁.natDegree ≤ R.natDegree := by
       rw [natDegree_divByMonic _ (monic_X_sub_C β), natDegree_divByMonic _ (monic_X_sub_C α)]; omega
     exact h1.trans (natDegree_map_le.trans hrN)
   · exact (Finset.card_image_le.trans (Multiset.toFinset_card_le _)).trans ((card_roots' B).trans hBN)
-  intro z hz hNormLe6
-  have hBAux5 : B.eval (z 0 : ℚ) ≠ 0 := by
+  intro z hz hZCondition
+  have hBEvalNeZero : B.eval (z 0 : ℚ) ≠ 0 := by
     intro h0
-    apply hNormLe6
+    apply hZCondition
     rw [Finset.mem_image]
     exact ⟨(z 0 : ℚ), Multiset.mem_toFinset.mpr ((mem_roots hB0).mpr h0), Int.floor_intCast _⟩
-  have hkMul : (B.map φ).eval (z 0 : AlgebraicClosure ℚ) = φ (B.eval (z 0 : ℚ)) := by
+  have hMappedBEval : (B.map φ).eval (z 0 : AlgebraicClosure ℚ) = φ (B.eval (z 0 : ℚ)) := by
     rw [← map_intCast φ, eval_map, eval₂_at_apply]
-  have hVal2 : evalFraction (A.map (mapRingHom φ)) (B.map φ) z = φ (A.evalEval (z 0 : ℚ) (z 1 : ℚ) / B.eval (z 0 : ℚ)) := by
-    rw [evalFraction, hkMul, map_div₀, ← map_mapRingHom_evalEval, map_intCast, map_intCast]
-  refine ⟨by rw [hkMul]; exact (map_ne_zero φ).mpr hBAux5, ?_⟩
+  have hMappedFractionEq : evalFraction (A.map (mapRingHom φ)) (B.map φ) z = φ (A.evalEval (z 0 : ℚ) (z 1 : ℚ) / B.eval (z 0 : ℚ)) := by
+    rw [evalFraction, hMappedBEval, map_div₀, ← map_mapRingHom_evalEval, map_intCast, map_intCast]
+  refine ⟨by rw [hMappedBEval]; exact (map_ne_zero φ).mpr hBEvalNeZero, ?_⟩
   have hP0 : aevalAeval (z 0 : ℚ) (z 1 : ℚ) P = 0 := by
     rw [coe_aevalAeval_eq_evalEval]; exact (hT z hz).2
   have hg : (C X * r.map C - p.map C).natDegree ≤ max p.natDegree r.natDegree := by
     refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
     · exact (natDegree_C_mul_le _ _).trans (natDegree_map_le.trans (le_max_right _ _))
     · exact natDegree_map_le.trans (le_max_left _ _)
-  have key := transfer hm hP (g := C X * r.map C - p.map C) (G := 0) hg hBEstimate
+  have key := transfer hm hP (g := C X * r.map C - p.map C) (G := 0) hg hBEvalNe2
     (by rw [← hSEqDiv, map_sub, map_mul, aevalAeval_X, aevalAeval_map_C, aevalAeval_map_C, hxr, sub_self, map_zero])
-    hP0 (by rw [coe_aeval_eq_eval]; exact hBAux5)
+    hP0 (by rw [coe_aeval_eq_eval]; exact hBEvalNeZero)
   rw [map_sub, map_mul, aevalAeval_X, aevalAeval_map_C, aevalAeval_map_C, map_zero, sub_eq_zero,
     coe_aevalAeval_eq_evalEval] at key
   simp only [coe_aeval_eq_eval] at key
-  have hRatioLe5 := congrArg φ key
-  rw [map_mul, ← eval₂_at_apply, ← eval₂_at_apply, ← eval_map, ← eval_map, map_intCast] at hRatioLe5
-  have hR' : r.map φ = (X - C α) * ((X - C β) * r₁) := by rw [← hQReal]; exact hDiscNeZero2
-  rw [hVal2, ← hRatioLe5, hR']
+  have hMappedKey := congrArg φ key
+  rw [map_mul, ← eval₂_at_apply, ← eval₂_at_apply, ← eval_map, ← eval_map, map_intCast] at hMappedKey
+  have hR' : r.map φ = (X - C α) * ((X - C β) * r₁) := by rw [← hQFactor]; exact hRFactor
+  rw [hMappedFractionEq, ← hMappedKey, hR']
   simp only [eval_mul, eval_sub, eval_X, eval_C]
   ring
 
 theorem degree_one_function_case : RationalModelReduction := by
-  intro hfr K _ _ P x y x₀ y₀ ι n J T hP hm hc hIndexWeightEq hb hT ⟨s, hs1, hSqrtLe4, hAuxBound2⟩
+  intro hfr K _ _ P x y x₀ y₀ ι n J T hP hm hc hIndexWeightEq hb hT ⟨s, hs1, hOrderNegOne3, hSAux⟩
   have hd : P.natDegree ≤ n := hIndexWeightEq.1
   have h3 : 1 ≤ (n + 2) ^ 3 := Nat.one_le_pow _ _ (by omega)
   have h4 : (n + 2) ^ 4 = (n + 2) ^ 3 * (n + 2) := pow_succ _ _
@@ -441,19 +441,19 @@ theorem degree_one_function_case : RationalModelReduction := by
   have hN2 : n * n ≤ (n + 2) ^ 4 := by
     have : (n + 2) ^ 3 = (n + 2) * (n + 2) * (n + 2) := by ring
     rw [h4, this]; nlinarith
-  have hNCubeLe : n ≤ (n + 2) ^ 4 := by nlinarith
-  have hs0 : ι s ≠ 0 := fun h0 => by rw [h0, HahnSeries.order_zero] at hSqrtLe4; exact absurd hSqrtLe4 (by norm_num)
-  have hSqrtBound : (ι s).orderTop = ((-1 : ℤ) : WithTop ℤ) := by
-    rw [← HahnSeries.order_eq_orderTop_of_ne_zero hs0, hSqrtLe4]
+  have hNLeFourthPow : n ≤ (n + 2) ^ 4 := by nlinarith
+  have hs0 : ι s ≠ 0 := fun h0 => by rw [h0, HahnSeries.order_zero] at hOrderNegOne3; exact absurd hOrderNegOne3 (by norm_num)
+  have hOrderTopNegOne : (ι s).orderTop = ((-1 : ℤ) : WithTop ℤ) := by
+    rw [← HahnSeries.order_eq_orderTop_of_ne_zero hs0, hOrderNegOne3]
   have hst : Transcendental ℚ s := by
     intro halg
     apply hm.transcendental
     have h1 := IntermediateField.adjoin.finiteDimensional halg.isIntegral
-    rw [hAuxBound2] at h1
+    rw [hSAux] at h1
     have : FiniteDimensional ℚ K := (IntermediateField.topEquiv (F := ℚ) (E := K)).toLinearEquiv.finiteDimensional
     exact Algebra.IsAlgebraic.isAlgebraic x
   have hx0 : x ≠ 0 := fun h0 => hm.transcendental (h0 ▸ isAlgebraic_zero)
-  set e := ratFuncEquiv s hst hAuxBound2
+  set e := ratFuncEquiv s hst hSAux
   have hxf : e (e.symm x) = x := e.apply_symm_apply x
   set p := (e.symm x).num
   set r := (e.symm x).denom
@@ -470,8 +470,8 @@ theorem degree_one_function_case : RationalModelReduction := by
     rw [h0, map_zero] at hxr
     exact mul_ne_zero hx0 hrs hxr
   have hpr : p.natDegree ≤ r.natDegree :=
-    natDegree_le_of_order_relation (orderTop_x_nonneg hb) hSqrtBound hp0 hr0 hxr
-  obtain ⟨A, B, hRatioBound, hAB⟩ := hfr K P x y (s * (x - algebraMap ℚ K x₀)) n hP hm hc hIndexWeightEq (shift_mul_pole_cases hb hs1 hSqrtLe4)
+    natDegree_le_of_order_relation (orderTop_x_nonneg hb) hOrderTopNegOne hp0 hr0 hxr
+  obtain ⟨A, B, hFractionSpec, hAB⟩ := hfr K P x y (s * (x - algebraMap ℚ K x₀)) n hP hm hc hIndexWeightEq (shift_mul_pole_cases hb hs1 hOrderNegOne3)
   by_cases h2 : ∃ α β : AlgebraicClosure ℚ, α ≠ β ∧ (r.map (algebraMap ℚ (AlgebraicClosure ℚ))).IsRoot α ∧
       (r.map (algebraMap ℚ (AlgebraicClosure ℚ))).IsRoot β
   · obtain ⟨α, β, hαβ, hα, hβ⟩ := h2
@@ -479,10 +479,10 @@ theorem degree_one_function_case : RationalModelReduction := by
     have hBN : (B * (X - C x₀)).natDegree ≤ (n + 2) ^ 4 := by
       refine natDegree_mul_le.trans ?_
       rw [natDegree_X_sub_C]
-      have := hRatioBound.2.2.2.1
+      have := hFractionSpec.2.2.2.1
       omega
-    refine distinct_poles_conclusion hm hP hT hst hRatioBound.1 (fun i => (hRatioBound.2.1 i).trans (by omega))
-      (mul_ne_zero hRatioBound.2.2.1 (X_sub_C_ne_zero x₀)) hBN ?_ hxr (RatFunc.isCoprime_num_denom _) (by omega)
+    refine distinct_poles_conclusion hm hP hT hst hFractionSpec.1 (fun i => (hFractionSpec.2.1 i).trans (by omega))
+      (mul_ne_zero hFractionSpec.2.2.1 (X_sub_C_ne_zero x₀)) hBN ?_ hxr (RatFunc.isCoprime_num_denom _) (by omega)
       (by omega) hαβ hα hβ
     rw [← hAB, map_mul, map_sub, aeval_X, aeval_C]
     ring
@@ -505,7 +505,7 @@ theorem degree_one_function_case : RationalModelReduction := by
     obtain ⟨A₂, B₂, hATwoSpec, hBTwoSpec⟩ :=
       hfr K P x y (s - algebraMap ℚ K a)⁻¹ n hP hm hc hIndexWeightEq (inv_shift_pole_cases hm1 hpa hxa)
     have htop : ℚ⟮(s - algebraMap ℚ K a)⁻¹⟯ = ⊤ := by
-      rw [eq_top_iff, ← hAuxBound2, IntermediateField.adjoin_simple_le_iff]
+      rw [eq_top_iff, ← hSAux, IntermediateField.adjoin_simple_le_iff]
       have h1 : (s - algebraMap ℚ K a)⁻¹ ∈ ℚ⟮(s - algebraMap ℚ K a)⁻¹⟯ := mem_adjoin_simple_self ℚ _
       have h2 := add_mem (inv_mem h1) (IntermediateField.algebraMap_mem ℚ⟮(s - algebraMap ℚ K a)⁻¹⟯ a)
       rwa [inv_inv, sub_add_cancel] at h2
@@ -522,6 +522,6 @@ theorem degree_one_function_case : RationalModelReduction := by
       exact mul_right_cancel₀ (pow_ne_zero _ hw0) h1
     have hmn : m ≤ n := by omega
     refine rational_param_conclusion hm hP hIndexWeightEq htop hATwoSpec.2.2.1 (hATwoSpec.2.2.2.1.trans (by omega)) hBTwoSpec hx₂
-      (natDegree_reflect_le.trans (max_le hmn (hcomp.trans hmn))) hNCubeLe hN2
+      (natDegree_reflect_le.trans (max_le hmn (hcomp.trans hmn))) hNLeFourthPow hN2
 
 end ArithmeticResults.IntegralPointCounting

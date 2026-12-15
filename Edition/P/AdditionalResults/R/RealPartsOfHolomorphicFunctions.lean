@@ -53,7 +53,7 @@ theorem exists_compactSupport_extension_of_continuousOn {a b : ℝ} (ha : 0 < a)
 
 theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (hr : 0 < r) (k : ∀ y ∈ ball x (2 * r), IsLocallyRealPartHolomorphic f y) : mollify ρ f x = f x := by
   obtain ⟨u, u1, huMem14, hMem118⟩ := extend_local_condition le_rfl hr (by linarith : r < 2 * r) fun y hy => (k y hy).toMatrix3
-  have hHeight5 := u1.continuous
+  have hCont := u1.continuous
   have mem : ∀ t : Fin g → ℂ, ‖t‖ < r → ∀ c : ℂ, ‖c‖ ≤ 1 → x - c • t ∈ ball x r := fun t ht c hc => by
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul]
     exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt ht
@@ -66,10 +66,10 @@ theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (h
     refine Eq.trans (congrArg (integral _) (funext fun t => ?_)) this
     rw [← h.hRotInvariant c t hc]
     rfl
-  obtain ⟨C, hC⟩ := hHeight5.bounded_above_of_compact_support huMem14
+  obtain ⟨C, hC⟩ := hCont.bounded_above_of_compact_support huMem14
   have : IsFiniteMeasure ((volume : Measure ℝ).restrict (Set.uIoc 0 (2 * Real.pi))) :=
     by unfold Set.uIoc; infer_instance
-  have swapLabel := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
+  have hSwap := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
     (f := fun θ t => ρ t * u (x - circleMap 0 1 θ • t))
     (((h.int (f := fun _ => C) continuous_const).comp_snd _).mono'
       (by have := h.toMatrix3.continuous
@@ -96,8 +96,8 @@ theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (h
       inv_mul_eq_iff_eq_mul₀ Real.two_pi_pos.ne'] at this
     rw [intervalIntegral.integral_const_mul, this]
   simp only [ci, hRotInvariant _ (by simp : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,
-    integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at swapLabel
-  rw [← mul_left_cancel₀ Real.two_pi_pos.ne' swapLabel]
+    integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at hSwap
+  rw [← mul_left_cancel₀ Real.two_pi_pos.ne' hSwap]
   exact h.congr fun t ht => (hMem118 _ (by simpa using mem t ht 1 (by simp))).symm
 
 theorem secondDeriv_eq_fderiv_fderiv (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (v w) : secondDerivative f x v w = fderiv ℝ (fderiv ℝ f) x v w := by
@@ -209,11 +209,11 @@ theorem normalize_to_quadric (B : (Fin g → ℂ) →L[ℝ] (Fin g → ℂ) →L
   let H : Matrix (Fin g) (Fin g) ℂ := .of fun j k =>
     (2 * Real.pi : ℝ)⁻¹ • ((B (e k) (e j) : ℂ) + Complex.I * B (e k) (Complex.I • e j))
   have k : ∀ z, -(Real.pi / 2 * (hermitianForm H z z).re) = -(1 / 4) * B z z := fun z => by
-    have hSplit5 : z = ∑ i, ((z i).re • e i + (z i).im • Complex.I • e i) := by
+    have hDecomp : z = ∑ i, ((z i).re • e i + (z i).im • Complex.I • e i) := by
       funext j
       simp [e, Pi.single_apply, Finset.sum_add_distrib]
     have : (hermitianForm H z z).re = (2 * Real.pi)⁻¹ * B z z := by
-      conv_rhs => rw [hSplit5]
+      conv_rhs => rw [hDecomp]
       simp only [hermitianForm, dotProduct, mulVec, map_sum, _root_.sum_apply, Finset.mul_sum, re_sum,
         map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul, h₂, h₃ (e _) (e _)]
       refine Finset.sum_congr rfl fun j _ => ?_

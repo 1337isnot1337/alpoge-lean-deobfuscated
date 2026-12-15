@@ -170,10 +170,10 @@ theorem one_le_norm_rankLabel_sub {ι : Type} [Fintype ι] (f : ι → ℂ) (hf 
       rcases abs_eq_abs.mp hp.2 with h' | h'
       · exact absurd h' hIndexEq10
       · exact h'
-    have hNonzero : (f j).im ≠ 0 := fun h0 => hIndexEq10 (by rw [hneg, h0, neg_zero])
+    have hImNe : (f j).im ≠ 0 := fun h0 => hIndexEq10 (by rw [hneg, h0, neg_zero])
     refine le_trans ?_ (Complex.abs_im_le_norm _)
     rw [Complex.sub_im, conjugateRankLabel_im, conjugateRankLabel_im, imaginarySign_im, imaginarySign_im, hneg]
-    rcases lt_or_gt_of_ne hNonzero with h0 | h0
+    rcases lt_or_gt_of_ne hImNe with h0 | h0
     · have : 0 < -(f j).im := by linarith
       simp only [this, ite_true, h0, not_lt.mpr h0.le]; norm_num
     · have : ¬ (0 < -(f j).im) := by linarith
@@ -213,20 +213,20 @@ theorem logHeight₁_natCast {M : ℕ} (hM : 0 < M) : Height.logHeight₁ (M : �
 
 theorem logHeight_coeff_le_twice {a : ℚ[X]} {h : ℝ} (ha : HasHeightBound a h) (k : ℕ) :
     Height.logHeight₁ (a.coeff k) ≤ 2 * h := by
-  obtain ⟨M, hM, hRewrite4, hz⟩ := ha
-  obtain ⟨z, hSizeBound18, hEvalZero5⟩ := hz k
-  rw [hSizeBound18, div_eq_mul_inv]
+  obtain ⟨M, hM, hBound, hz⟩ := ha
+  obtain ⟨z, hSizeBound, hEvalZero⟩ := hz k
+  rw [hSizeBound, div_eq_mul_inv]
   refine (Height.logHeight₁_mul_le _ _).trans ?_
   rw [Height.logHeight₁_inv, log_height_int_cast_eq_integer_log_height2, logHeight₁_natCast hM]
   linarith
 
 theorem exists_rat_between_self_and_double (v B : ℝ) (hB : 0 ≤ B) (hWitness : Real.exp (-B) ≤ v) (hv' : v ≤ Real.exp B) :
     ∃ β : ℚ, v ≤ β ∧ (β : ℝ) ≤ 2 * v ∧ Height.logHeight₁ β ≤ B + 1 := by
-  have hNz2 : 0 < v := (Real.exp_pos _).trans_le hWitness
+  have hvPos : 0 < v := (Real.exp_pos _).trans_le hWitness
   have he := Real.exp_one_gt_d9
   by_cases h1 : 1 ≤ v
   · have hc1 : (1 : ℝ) ≤ ⌈v⌉₊ := h1.trans (Nat.le_ceil v)
-    have hcBound3 := Nat.ceil_lt_add_one hNz2.le
+    have hCeilLt := Nat.ceil_lt_add_one hvPos.le
     refine ⟨(⌈v⌉₊ : ℚ), by push_cast; exact Nat.le_ceil v, by push_cast; linarith, ?_⟩
     rw [logHeight₁_natCast (by exact_mod_cast (by linarith : (0 : ℝ) < ⌈v⌉₊)),
       Real.log_le_iff_le_exp (by linarith)]
@@ -234,24 +234,24 @@ theorem exists_rat_between_self_and_double (v B : ℝ) (hB : 0 ≤ B) (hWitness 
     have : 1 ≤ Real.exp B := Real.one_le_exp hB
     nlinarith
   · push_neg at h1
-    have hx : 1 ≤ 1 / v := by rw [le_div_iff₀ hNz2]; linarith
+    have hx : 1 ≤ 1 / v := by rw [le_div_iff₀ hvPos]; linarith
     set m := ⌊1 / v⌋₊ with hm
     have hm1 : 1 ≤ m := Nat.le_floor (by exact_mod_cast hx)
-    have hOneLeM : (1 : ℝ) ≤ m := by exact_mod_cast hm1
-    have hMaxBound2 : (m : ℝ) ≤ 1 / v := Nat.floor_le (by linarith)
+    have hmOne : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+    have hmLe : (m : ℝ) ≤ 1 / v := Nat.floor_le (by linarith)
     have hFloorLt2 : 1 / v < m + 1 := Nat.lt_floor_add_one _
-    have hvm : v * m ≤ 1 := by rw [le_div_iff₀ hNz2] at hMaxBound2; linarith
-    have hOneLe36 : 1 ≤ 2 * v * m := by
-      have hMulInv7 : v * (1 / v) = 1 := by field_simp
+    have hvm : v * m ≤ 1 := by rw [le_div_iff₀ hvPos] at hmLe; linarith
+    have hTwoVm : 1 ≤ 2 * v * m := by
+      have hVInv : v * (1 / v) = 1 := by field_simp
       by_cases h2 : 1 / v ≤ 2
       · nlinarith
       · push_neg at h2; nlinarith
     refine ⟨((m : ℚ))⁻¹, ?_, ?_, ?_⟩
-    · push_cast; rw [le_inv_comm₀ hNz2 (by linarith), ← one_div]; exact hMaxBound2
+    · push_cast; rw [le_inv_comm₀ hvPos (by linarith), ← one_div]; exact hmLe
     · push_cast; rw [inv_le_iff_one_le_mul₀ (by linarith)]; nlinarith
     · rw [Height.logHeight₁_inv, logHeight₁_natCast (by omega), Real.log_le_iff_le_exp (by linarith)]
       have h3 : 1 / v ≤ Real.exp B := by
-        rw [div_le_iff₀ hNz2]
+        rw [div_le_iff₀ hvPos]
         have := Real.exp_neg B
         calc (1 : ℝ) = Real.exp B * Real.exp (-B) := by rw [← Real.exp_add]; simp
           _ ≤ Real.exp B * v := by gcongr
@@ -262,16 +262,16 @@ def stepFiberOfSplit {L ι : Type} [Field L] [NumberField L] [Fintype ι] (p : �
     (hp : p.map (algebraMap ℚ L) = ∏ i, (X - C (r i))) (i₀ : ι) : EquivariantFamilyData L ι :=
   ⟨r, hr, fun γ i => exists_root_eq_galois_image p r hp γ i, i₀⟩
 
-theorem approximate_conjugation_equivariant (hA4 : archimedeanApproxInterpolant) {L ι : Type} [Field L] [NumberField L] [Fintype ι] (Φ : EquivariantFamilyData L ι)
+theorem approximate_conjugation_equivariant (hAux77 : archimedeanApproxInterpolant) {L ι : Type} [Field L] [NumberField L] [Fintype ι] (Φ : EquivariantFamilyData L ι)
     (τ : L →+* ℂ) (B N : ℝ) (g : ℂ → ℂ) (hB : 0 ≤ B) (hN : 0 ≤ N)
     (hg : ∀ z, g (starRingEnd ℂ z) = starRingEnd ℂ (g z))
-    (hClosed4 : ∀ i, ∃ j, τ (Φ.ρ j) = starRingEnd ℂ (τ (Φ.ρ i)))
+    (hConj20 : ∀ i, ∃ j, τ (Φ.ρ j) = starRingEnd ℂ (τ (Φ.ρ i)))
     (hb : ∀ i, ‖τ (Φ.ρ i)‖ ≤ Real.exp B ∧ ‖g (τ (Φ.ρ i))‖ ≤ 2 * Fintype.card ι)
     (hsep : ∀ i j, i ≠ j → Real.exp (-B) ≤ ‖τ (Φ.ρ i - Φ.ρ j)‖) :
     ∃ b : ℚ[X], b.degree < Fintype.card ι ∧ HasHeightBound b (N + 6 * Fintype.card ι * (B + 2)) ∧
       ∀ i, ‖τ (aeval (Φ.ρ i) b) - g (τ (Φ.ρ i))‖ ≤ Real.exp (-N) :=
-  hA4 L ι Φ τ B N (fun i => g (τ (Φ.ρ i))) hB hN
-    (fun i => by obtain ⟨j, hj⟩ := hClosed4 i; exact ⟨j, hj, by rw [hj, hg]⟩) hb hsep
+  hAux77 L ι Φ τ B N (fun i => g (τ (Φ.ρ i))) hB hN
+    (fun i => by obtain ⟨j, hj⟩ := hConj20 i; exact ⟨j, hj, by rw [hj, hg]⟩) hb hsep
 
 theorem two_pow_le_exp (n : ℕ) : (2 : ℝ) ^ n ≤ Real.exp n := by
   have h : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
@@ -294,17 +294,17 @@ theorem norm_le_inv_of_mul_eq_one {L : Type} [CommRing L] (τ : L →+* ℂ) {x 
   nlinarith [norm_nonneg (τ x)]
 
 theorem half_le_norm_power_sum_indicator {A : Type} [Fintype A] (u : A → ℂ) (P : A → Prop) [DecidablePred P] (a₀ : A)
-    (hP : P a₀) (η : ℝ) (hEtaLe : η ≤ 1) (k : ℕ) (hk : 0 < k) (h1 : ∀ a, P a → ‖u a - 1‖ ≤ η)
-    (h0 : ∀ a, ¬ P a → ‖u a‖ ≤ η) (hUpper : Fintype.card A * (k * 2 ^ k) * η ≤ 1 / 2) :
+    (hP : P a₀) (η : ℝ) (hLeOne17 : η ≤ 1) (k : ℕ) (hk : 0 < k) (h1 : ∀ a, P a → ‖u a - 1‖ ≤ η)
+    (h0 : ∀ a, ¬ P a → ‖u a‖ ≤ η) (hSmall46 : Fintype.card A * (k * 2 ^ k) * η ≤ 1 / 2) :
     1 / 2 ≤ ‖∑ a, u a ^ k‖ := by
-  have hkBound5 : (1 : ℝ) ≤ k * 2 ^ k := by
+  have hOneLe : (1 : ℝ) ≤ k * 2 ^ k := by
     have : (1 : ℝ) ≤ k := by exact_mod_cast hk
     nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := k)]
-  have hPointwise : ∀ a, ‖u a ^ k - (if P a then 1 else 0)‖ ≤ k * 2 ^ k * η := by
+  have hPowApprox : ∀ a, ‖u a ^ k - (if P a then 1 else 0)‖ ≤ k * 2 ^ k * η := by
     intro a
     by_cases ha : P a
     · rw [ite_cond_eq_true _ _ (eq_true ha)]
-      have hEta : 0 ≤ η := (norm_nonneg _).trans (h1 a ha)
+      have hEtaNonneg : 0 ≤ η := (norm_nonneg _).trans (h1 a ha)
       have hu : ‖u a‖ ≤ 2 := by
         have := norm_sub_norm_le (u a) 1
         rw [norm_one] at this
@@ -321,23 +321,23 @@ theorem half_le_norm_power_sum_indicator {A : Type} [Fintype A] (u : A → ℂ) 
       exact mul_le_mul hs (h1 a ha) (norm_nonneg _) (by positivity)
     · rw [ite_cond_eq_false _ _ (eq_false ha), sub_zero, norm_pow]
       have hu := h0 a ha
-      have hu1 : ‖u a‖ ≤ 1 := hu.trans hEtaLe
+      have hu1 : ‖u a‖ ≤ 1 := hu.trans hLeOne17
       calc ‖u a‖ ^ k ≤ ‖u a‖ := pow_le_of_le_one (norm_nonneg _) hu1 hk.ne'
         _ ≤ η := hu
-        _ ≤ k * 2 ^ k * η := le_mul_of_one_le_left ((norm_nonneg _).trans hu) hkBound5
+        _ ≤ k * 2 ^ k * η := le_mul_of_one_le_left ((norm_nonneg _).trans hu) hOneLe
   have hind : ∑ a, (if P a then (1 : ℂ) else 0) = ((Finset.univ.filter P).card : ℂ) := by
     rw [Finset.sum_boole]
   have hcard : (1 : ℝ) ≤ (Finset.univ.filter P).card := by
     exact_mod_cast Finset.card_pos.mpr ⟨a₀, by simp [hP]⟩
   have hdiff : ‖∑ a, u a ^ k - ∑ a, (if P a then (1 : ℂ) else 0)‖ ≤ Fintype.card A * (k * 2 ^ k * η) := by
     rw [← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun a _ => hPointwise a).trans ?_)
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun a _ => hPowApprox a).trans ?_)
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have := norm_sub_norm_le (∑ a, (if P a then (1 : ℂ) else 0)) (∑ a, u a ^ k)
   rw [norm_sub_rev] at this
   rw [hind, Complex.norm_natCast] at this
   rw [hind] at hdiff
-  rw [mul_assoc] at hUpper
+  rw [mul_assoc] at hSmall46
   linarith
 
 theorem nat_add_one_le_three_pow (δ : ℕ) : (δ : ℝ) + 1 ≤ 3 ^ δ := by
@@ -367,30 +367,30 @@ theorem LocalFrame.exists_coordFunction_factor {R η ζ A : Type} {E : ζ → Ty
 theorem LocalFrame.norm_forms_le_of_coord_bounds {L η ζ A : Type} {E : ζ → Type} [CommRing L] [Fintype η] [Fintype ζ] [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (T : LocalFrame L η ζ A E) (τ : L →+* ℂ) (δ c : ℕ) (G : ℝ)
     (hG : 1 ≤ G) (hA : Fintype.card A ≤ δ) (hE : ∀ i, Fintype.card (E i) ≤ δ)
-    (hc : Fintype.card η + Fintype.card ζ ≤ c) (hYY : ∀ j a, ‖τ (T.auxCoord2 j a)‖ ≤ G)
-    (hProd : ∀ i σ, ‖τ (T.exceptionRateNNReal i σ)‖ ≤ G) (hep : ∀ i σ, ‖τ (T.ep' i σ)‖ ≤ G)
-    (hGVal2 : ∀ i σ, ‖τ (T.ep' i σ * T.z i σ)‖ ≤ G) (hNormV : ‖τ T.binaryEncode‖ ≤ G) :
+    (hc : Fintype.card η + Fintype.card ζ ≤ c) (hNormLe58 : ∀ j a, ‖τ (T.auxCoord2 j a)‖ ≤ G)
+    (hNormLe57 : ∀ i σ, ‖τ (T.exceptionRateNNReal i σ)‖ ≤ G) (hep : ∀ i σ, ‖τ (T.ep' i σ)‖ ≤ G)
+    (hGVal2 : ∀ i σ, ‖τ (T.ep' i σ * T.z i σ)‖ ≤ G) (hNormLe59 : ‖τ T.binaryEncode‖ ≤ G) :
     ∀ t ∈ T.forms2, ‖τ t‖ ≤ (2 * ((δ : ℝ) + 1) * G) ^ ((3 * c + 5) * (δ + 1)) := by
   classical
   set Q := 2 * ((δ : ℝ) + 1) * G with hQ
   have hDeltaNonneg : (0 : ℝ) ≤ δ := Nat.cast_nonneg δ
-  have hInitial5 : G ≤ Q := by nlinarith
-  have hQLower : 1 ≤ Q := hG.trans hInitial5
-  have hQBound : 2 * G ≤ Q := by nlinarith
-  have hQAux : (δ : ℝ) ≤ Q := by nlinarith
+  have hInitial : G ≤ Q := by nlinarith
+  have hQLower : 1 ≤ Q := hG.trans hInitial
+  have hTwoGLe : 2 * G ≤ Q := by nlinarith
+  have hDeltaLe : (δ : ℝ) ≤ Q := by nlinarith
   set M := (3 * c + 5) * (δ + 1) with hM
-  have hPowBound8 : ∀ n, n ≤ M → Q ^ n ≤ Q ^ M := fun n hn => pow_le_pow_right₀ hQLower hn
-  have hDeltaProp : δ + 2 ≤ M := by nlinarith
-  have hProdBound : ∀ {α : Type} (s : Finset α) (r : α → L), (∀ a ∈ s, ‖τ (r a)‖ ≤ G) → s.card ≤ δ →
+  have hPowMono : ∀ n, n ≤ M → Q ^ n ≤ Q ^ M := fun n hn => pow_le_pow_right₀ hQLower hn
+  have hMLarge : δ + 2 ≤ M := by nlinarith
+  have hSymBound : ∀ {α : Type} (s : Finset α) (r : α → L), (∀ a ∈ s, ‖τ (r a)‖ ≤ G) → s.card ≤ δ →
       ∀ k, ‖τ ((∏ a ∈ s, (X - C (r a))).coeff k)‖ ≤ Q ^ δ := by
     intro α s r hr hs k
     refine (norm_map_coeff_prod_x_sub_c_le_prod τ r s k).trans ?_
     calc ∏ a ∈ s, (1 + ‖τ (r a)‖) ≤ ∏ _a ∈ s, (2 * G) :=
           Finset.prod_le_prod₀ (fun a _ => by positivity) (fun a ha => by linarith [hr a ha])
       _ = (2 * G) ^ s.card := Finset.prod_const _
-      _ ≤ Q ^ s.card := pow_le_pow_left₀ (by linarith) hQBound _
+      _ ≤ Q ^ s.card := pow_le_pow_left₀ (by linarith) hTwoGLe _
       _ ≤ Q ^ δ := pow_le_pow_right₀ hQLower hs
-  have hCoeffBound27 : ∀ i (a : E i → L), (∀ σ, ‖τ (a σ)‖ ≤ G) → ∀ k, ‖τ ((T.interpolationNumerator i a).coeff k)‖ ≤ Q ^ M := by
+  have hCoeffBound : ∀ i (a : E i → L), (∀ σ, ‖τ (a σ)‖ ≤ G) → ∀ k, ‖τ ((T.interpolationNumerator i a).coeff k)‖ ≤ Q ^ M := by
     intro i a ha k
     unfold LocalFrame.interpolationNumerator
     rw [finset_sum_coeff, map_sum]
@@ -399,49 +399,49 @@ theorem LocalFrame.norm_forms_le_of_coord_bounds {L η ζ A : Type} {E : ζ → 
         ≤ ∑ _σ : E i, G * Q ^ δ := by
           refine Finset.sum_le_sum fun σ _ => ?_
           rw [coeff_C_mul, map_mul, norm_mul]
-          exact mul_le_mul (ha σ) (hProdBound _ _ (fun σ' _ => hProd i σ')
+          exact mul_le_mul (ha σ) (hSymBound _ _ (fun σ' _ => hNormLe57 i σ')
             ((Finset.card_erase_le).trans (by rw [Finset.card_univ]; exact hE i)) k)
             (norm_nonneg _) (by linarith)
       _ = Fintype.card (E i) * (G * Q ^ δ) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ Q * (Q * Q ^ δ) := by
-          have : (Fintype.card (E i) : ℝ) ≤ Q := le_trans (by exact_mod_cast hE i) hQAux
+          have : (Fintype.card (E i) : ℝ) ≤ Q := le_trans (by exact_mod_cast hE i) hDeltaLe
           have h0 : 0 ≤ G * Q ^ δ := by positivity
           calc _ ≤ Q * (G * Q ^ δ) := mul_le_mul_of_nonneg_right this h0
             _ ≤ Q * (Q * Q ^ δ) := by gcongr
       _ = Q ^ (δ + 2) := by ring
-      _ ≤ Q ^ M := hPowBound8 _ hDeltaProp
+      _ ≤ Q ^ M := hPowMono _ hMLarge
   intro t ht
   simp only [LocalFrame.forms2, Set.mem_setOf_eq] at ht
   rcases ht with rfl | ⟨i, k, rfl | rfl | rfl⟩ | ⟨j, k, rfl⟩ | ⟨μ, hμ, rfl⟩
-  · exact hNormV.trans (hInitial5.trans (by simpa using hPowBound8 1 (by nlinarith)))
-  · exact (hProdBound _ _ (fun σ _ => hProd i σ) (by rw [Finset.card_univ]; exact hE i) k).trans (hPowBound8 _ (by omega))
-  · exact hCoeffBound27 i _ (hep i) k
-  · exact hCoeffBound27 i _ (hGVal2 i) k
-  · exact (hProdBound _ _ (fun a _ => hYY j a) (by rw [Finset.card_univ]; exact hA) k).trans (hPowBound8 _ (by omega))
+  · exact hNormLe59.trans (hInitial.trans (by simpa using hPowMono 1 (by nlinarith)))
+  · exact (hSymBound _ _ (fun σ _ => hNormLe57 i σ) (by rw [Finset.card_univ]; exact hE i) k).trans (hPowMono _ (by omega))
+  · exact hCoeffBound i _ (hep i) k
+  · exact hCoeffBound i _ (hGVal2 i) k
+  · exact (hSymBound _ _ (fun a _ => hNormLe58 j a) (by rw [Finset.card_univ]; exact hA) k).trans (hPowMono _ (by omega))
   · rw [map_sum]
     refine (norm_sum_le _ _).trans ?_
-    have hIndexJ : Fintype.card (Fin 3 ⊕ η ⊕ Fin 3 × ζ) ≤ 3 + 3 * c := by
+    have hCard : Fintype.card (Fin 3 ⊕ η ⊕ Fin 3 × ζ) ≤ 3 + 3 * c := by
       simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; omega
     have hsum : ∑ j, μ j ≤ (3 + 3 * c) * δ := by
       calc ∑ j, μ j ≤ ∑ _j : Fin 3 ⊕ η ⊕ Fin 3 × ζ, δ :=
             Finset.sum_le_sum fun j _ => ((hμ j).le.trans (by omega))
         _ = Fintype.card (Fin 3 ⊕ η ⊕ Fin 3 × ζ) * δ := by rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
-        _ ≤ (3 + 3 * c) * δ := Nat.mul_le_mul_right _ hIndexJ
+        _ ≤ (3 + 3 * c) * δ := Nat.mul_le_mul_right _ hCard
     calc ∑ a, ‖τ (∏ j, T.auxCoord2 j a ^ μ j)‖ ≤ ∑ _a : A, G ^ ((3 + 3 * c) * δ) := by
           refine Finset.sum_le_sum fun a _ => ?_
           rw [map_prod, norm_prod]
           calc ∏ j, ‖τ (T.auxCoord2 j a ^ μ j)‖ ≤ ∏ j, G ^ μ j := by
                 refine Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) fun j _ => ?_
                 rw [map_pow, norm_pow]
-                exact pow_le_pow_left₀ (norm_nonneg _) (hYY j a) _
+                exact pow_le_pow_left₀ (norm_nonneg _) (hNormLe58 j a) _
             _ = G ^ ∑ j, μ j := Finset.prod_pow_eq_pow_sum _ _ _
             _ ≤ G ^ ((3 + 3 * c) * δ) := pow_le_pow_right₀ hG hsum
       _ = Fintype.card A * G ^ ((3 + 3 * c) * δ) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ Q * Q ^ ((3 + 3 * c) * δ) := by
-          have : (Fintype.card A : ℝ) ≤ Q := le_trans (by exact_mod_cast hA) hQAux
-          exact mul_le_mul this (pow_le_pow_left₀ (by linarith) hInitial5 _) (by positivity) (by linarith)
+          have : (Fintype.card A : ℝ) ≤ Q := le_trans (by exact_mod_cast hA) hDeltaLe
+          exact mul_le_mul this (pow_le_pow_left₀ (by linarith) hInitial _) (by positivity) (by linarith)
       _ = Q ^ ((3 + 3 * c) * δ + 1) := by ring
-      _ ≤ Q ^ M := hPowBound8 _ (by nlinarith)
+      _ ≤ Q ^ M := hPowMono _ (by nlinarith)
 
 
 end ArithmeticCore.UniformSelection.Loc

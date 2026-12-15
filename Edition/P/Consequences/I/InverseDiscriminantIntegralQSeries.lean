@@ -69,10 +69,10 @@ private lemma qExpansion_mul_discriminant_eq_X :
   have hsum : ∀ τ : ℍ, HasSum (fun m ↦ (PowerSeries.X : PowerSeries ℂ).coeff m •
       Function.Periodic.qParam 1 τ ^ m) ((qOverDiscriminant * discriminant) τ) := by
     intro τ
-    have hVal2 : (qOverDiscriminant * discriminant) τ = Function.Periodic.qParam 1 τ := by
+    have hProdEqQParam : (qOverDiscriminant * discriminant) τ = Function.Periodic.qParam 1 τ := by
       simp only [Pi.mul_apply, qOverDiscriminant]
       field_simp [discriminant_ne_zero τ]
-    rw [hVal2]
+    rw [hProdEqQParam]
     convert hasSum_single (f := fun m ↦ (PowerSeries.X : PowerSeries ℂ).coeff m •
       Function.Periodic.qParam 1 τ ^ m) 1 fun m hm ↦ by simp [PowerSeries.coeff_X, hm] using 1
     simp
@@ -91,31 +91,31 @@ private lemma discriminant_coeff_zero_eq_zero : (qExpansion 1 discriminant).coef
 
 private lemma exists_integral_qSeries_qOverDisc : ∃ e : PowerSeries ℤ, PowerSeries.constantCoeff e = 1 ∧
     ∀ τ : ℍ, HasSum (fun m ↦ (e.coeff m : ℂ) * Function.Periodic.qParam 1 τ ^ m) (qOverDiscriminant τ) := by
-  choose hDist7 hzDist using discriminant_q_coeff_integral
-  set D : PowerSeries ℤ := PowerSeries.mk fun n ↦ hDist7 (n + 1) with hD
-  have hBasicBound : hDist7 1 = 1 := by
+  choose coeffSeq2 hzDist using discriminant_q_coeff_integral
+  set D : PowerSeries ℤ := PowerSeries.mk fun n ↦ coeffSeq2 (n + 1) with hD
+  have hCoeffOne : coeffSeq2 1 = 1 := by
     have h := discriminant_qExpansion_coeff_one
     rw [hzDist] at h
     exact_mod_cast h
-  have hD0 : PowerSeries.constantCoeff D = ((1 : ℤˣ) : ℤ) := by simp [hD, hBasicBound]
+  have hD0 : PowerSeries.constantCoeff D = ((1 : ℤˣ) : ℤ) := by simp [hD, hCoeffOne]
   set e : PowerSeries ℤ := PowerSeries.invOfUnit D 1 with he
   let φ := PowerSeries.map (Int.castRingHom ℂ)
-  have hDiscAux : qExpansion 1 discriminant = PowerSeries.X * φ D := by
+  have hDiscrExpansion : qExpansion 1 discriminant = PowerSeries.X * φ D := by
     ext n
     rcases n with _ | n
     · simp [discriminant_coeff_zero_eq_zero]
     · simp [PowerSeries.coeff_succ_X_mul, φ, hD, hzDist]
   have hA : qExpansion 1 qOverDiscriminant = φ e := by
     have h1 := qExpansion_mul_discriminant_eq_X
-    rw [hDiscAux] at h1
-    have hFirst : qExpansion 1 qOverDiscriminant * φ D = 1 :=
+    rw [hDiscrExpansion] at h1
+    have hExpansionMulEqOne : qExpansion 1 qOverDiscriminant * φ D = 1 :=
       mul_left_cancel₀ PowerSeries.X_ne_zero (by linear_combination h1)
     have h2 : φ e * φ D = 1 := by
       rw [← map_mul, mul_comm, he, PowerSeries.mul_invOfUnit D 1 hD0, map_one]
-    have hPhi5 : φ D ≠ 0 := fun h ↦ by
+    have hPhiDNeZero : φ D ≠ 0 := fun h ↦ by
       have := congrArg (fun p ↦ p.coeff 0) h
-      simp [φ, hD, hBasicBound] at this
-    exact mul_right_cancel₀ hPhi5 (hFirst.trans h2.symm)
+      simp [φ, hD, hCoeffOne] at this
+    exact mul_right_cancel₀ hPhiDNeZero (hExpansionMulEqOne.trans h2.symm)
   refine ⟨e, by simp [he], fun τ ↦ ?_⟩
   simpa [hA, φ] using hasSum_qExpansion_qOverDisc τ
 

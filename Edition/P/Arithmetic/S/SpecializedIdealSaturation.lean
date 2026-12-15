@@ -101,7 +101,7 @@ theorem mem_sup_of_regular_mul_simple_root {k : Type} [Field k] (A : Ideal (MvPo
   obtain ⟨r, rfl⟩ : ∃ r, (Polynomial.X - Polynomial.C ω) * r = c :=
     ⟨_, Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hRoot29⟩
   have hEvalNe7 : r.eval ω ≠ 0 := by simpa [Polynomial.derivative_mul] using hc'
-  have hRangeEq : Polynomial.aeval U ((Polynomial.X - Polynomial.C ω) * r) = (U - C ω) * Polynomial.aeval U r := by
+  have hAevalMul : Polynomial.aeval U ((Polynomial.X - Polynomial.C ω) * r) = (U - C ω) * Polynomial.aeval U r := by
     rw [map_mul, map_sub, Polynomial.aeval_X, Polynomial.aeval_C, MvPolynomial.algebraMap_eq]
   have hdiff : Polynomial.aeval U r - C (r.eval ω) ∈ Ideal.span {U - C ω} := by
     rw [Ideal.mem_span_singleton]
@@ -113,10 +113,10 @@ theorem mem_sup_of_regular_mul_simple_root {k : Type} [Field k] (A : Ideal (MvPo
     apply hA
     have e : H * (x * Polynomial.aeval U r) =
         a * Polynomial.aeval U r + y * Polynomial.aeval U ((Polynomial.X - Polynomial.C ω) * r) := by
-      linear_combination (-(Polynomial.aeval U r)) * hab - y * hRangeEq
+      linear_combination (-(Polynomial.aeval U r)) * hab - y * hAevalMul
     rw [e]
     exact A.add_mem (A.mul_mem_right _ ha) (A.mul_mem_left _ hcU)
-  have hMainBound : C (r.eval ω) * x ∈ A ⊔ Ideal.span {U - C ω} := by
+  have hMemSup : C (r.eval ω) * x ∈ A ⊔ Ideal.span {U - C ω} := by
     have e : C (r.eval ω) * x = x * Polynomial.aeval U r - x * (Polynomial.aeval U r - C (r.eval ω)) := by
       ring
     rw [e]
@@ -124,7 +124,7 @@ theorem mem_sup_of_regular_mul_simple_root {k : Type} [Field k] (A : Ideal (MvPo
   have e : x = C (r.eval ω)⁻¹ * (C (r.eval ω) * x) := by
     rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hEvalNe7, map_one, one_mul]
   rw [e]
-  exact Ideal.mul_mem_left _ _ hMainBound
+  exact Ideal.mul_mem_left _ _ hMemSup
 
 end Helpers
 
@@ -140,27 +140,27 @@ theorem specialized_regular_mem_sup (G : ℕ → ℕ) (hG : Good G) (hL : Polyno
     x ∈ stableLead w u ω ⊔ Ideal.span {castPoly2 k h₀} := by
   obtain ⟨f, hf, hgen⟩ := hR E g ι w hw
   have hgs : G g ≤ G s := hG.1 (by omega)
-  have hgGrowth : ((G g)! : k) ≠ 0 := by
+  have hFactNe : ((G g)! : k) ≠ 0 := by
     intro h0
     apply hk
     obtain ⟨m, hm⟩ := Nat.factorial_dvd_factorial hgs
     rw [hm, Nat.cast_mul, h0, zero_mul]
   have hQ : ((G g)! : ℚ) ≠ 0 := by positivity
-  have ratIntegersEquivInt : RingHom.ker (aeval w : MvPolynomial ι ℚ →ₐ[ℚ] E.K) = castIdeal ℚ f := by
+  have hKerEq : RingHom.ker (aeval w : MvPolynomial ι ℚ →ₐ[ℚ] E.K) = castIdeal ℚ f := by
     rw [ker_aeval_rat_eq_map, map_ideal_eq_span_of_saturated _ f _ (fun j => (hf j).1) hgen hQ]
-  have hRewrite7 : (differenceChartEquations w).map (castPoly2 k) = castIdeal k f :=
-    map_ideal_eq_span_of_saturated _ f _ (fun j => (hf j).1) hgen hgGrowth
+  have hMapEq : (differenceChartEquations w).map (castPoly2 k) = castIdeal k f :=
+    map_ideal_eq_span_of_saturated _ f _ (fun j => (hf j).1) hgen hFactNe
   have hcard : Fintype.card ι + Fintype.card (Fin (G g) ⊕ Unit) ≤ s := by
     rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
     have := hw.2.1
     omega
-  have hBounded3 : ∀ j, Bounded2 s (Sum.elim f (fun _ : Unit => h₀) j) := by
+  have hBounded : ∀ j, Bounded2 s (Sum.elim f (fun _ : Unit => h₀) j) := by
     rintro (j | _)
     · exact bounded_mono180 (by omega) (hf j).2
     · exact hh₀
-  have hExtendedFamily2 := hL.2.2.2.2.2.2.1 s ι (Fin (G g) ⊕ Unit) (Sum.elim f fun _ : Unit => h₀) h' hcard hBounded3 hh'
-    (by rw [span_sum_elim_unit, ← ratIntegersEquivInt]; exact hreg) k (isUnit_iff_ne_zero.mpr hk)
-  rw [span_sum_elim_unit, ← hRewrite7] at hExtendedFamily2
+  have hExtendedFamily2 := hL.2.2.2.2.2.2.1 s ι (Fin (G g) ⊕ Unit) (Sum.elim f fun _ : Unit => h₀) h' hcard hBounded hh'
+    (by rw [span_sum_elim_unit, ← hKerEq]; exact hreg) k (isUnit_iff_ne_zero.mpr hk)
+  rw [span_sum_elim_unit, ← hMapEq] at hExtendedFamily2
   rw [stableLead, sup_right_comm] at hx ⊢
   have hrel : Polynomial.aeval u c ∈ differenceChartEquations w :=
     RingHom.mem_ker.mpr (by rw [← Polynomial.aeval_algHom_apply]; exact hc)

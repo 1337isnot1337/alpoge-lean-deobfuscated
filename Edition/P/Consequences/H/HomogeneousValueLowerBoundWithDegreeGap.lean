@@ -17,9 +17,9 @@ open Real Polynomial StatementData
 
 def HomogeneousValueBoundWithDegreeGap : Prop :=
   ∀ n : ℕ, ∀ ε > (0 : ℝ), ∃ A : ℝ, ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable →
-    f.natDegree ≤ n → n ≤ f.natDegree + 1 → ∀ jetNorm : ℝ, 2 ≤ jetNorm → (∀ i, |(f.coeff i : ℝ)| ≤ jetNorm) →
+    f.natDegree ≤ n → n ≤ f.natDegree + 1 → ∀ base25 : ℝ, 2 ≤ base25 → (∀ i, |(f.coeff i : ℝ)| ≤ base25) →
       ∀ a b : ℤ, IsCoprime a b → homogeneousEval2 n f a b ≠ 0 →
-        max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - ε) ≤ jetNorm ^ A * |((homogeneousEval2 n f a b : ℤ) : ℝ)|
+        max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 2 - ε) ≤ base25 ^ A * |((homogeneousEval2 n f a b : ℤ) : ℝ)|
 
 def RadicalImpliesDegreeGapValueBound : Prop := SquarefreeValues.polynomialAbcBound → HomogeneousValueBoundWithDegreeGap
 

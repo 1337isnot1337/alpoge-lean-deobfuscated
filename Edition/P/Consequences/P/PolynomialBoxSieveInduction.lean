@@ -187,16 +187,16 @@ private theorem summands_le_sum_six {A B C D E G z : ℕ} (h : z = A + B + C + D
     A ≤ z ∧ B ≤ z ∧ C ≤ z ∧ D ≤ z ∧ E ≤ z ∧ G ≤ z := by
   omega
 
-private theorem rpow_add_one_le {X η : ℝ} (hX : 0 ≤ X) (hEta : 0 ≤ η) (hEtaLe : η ≤ 1) :
+private theorem rpow_add_one_le {X η : ℝ} (hX : 0 ≤ X) (hNonneg73 : 0 ≤ η) (hLeOne16 : η ≤ 1) :
     (X + 1) ^ η ≤ X ^ η + 1 := by
-  have h := NNReal.coe_le_coe.2 (NNReal.rpow_add_le_add_rpow (Real.toNNReal X) 1 hEta hEtaLe)
+  have h := NNReal.coe_le_coe.2 (NNReal.rpow_add_le_add_rpow (Real.toNNReal X) 1 hNonneg73 hLeOne16)
   simpa only [NNReal.coe_rpow, NNReal.coe_add, Real.coe_toNNReal _ hX, NNReal.coe_one,
     Real.one_rpow] using h
 
 theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
   classical
-  intro C hCountBound6 hTailContraction hContent hPairs n hIAux3 F hF e H hsize a b X hX lo hi hB
-  obtain ⟨c, F₁, rfl, hc, hF₁, hcF, hprim, hFourK, hsF⟩ := hContent n F e H hF hsize
+  intro C hCountBound hTailContraction hContent hPairs n hIAux F hF e H hsize a b X hX lo hi hB
+  obtain ⟨c, F₁, rfl, hc, hF₁, hcF, hprim, hFOneHeight, hsF⟩ := hContent n F e H hF hsize
   have hT : largeSquareBoxThreshold C (n + 1) e H a b =
       largeSquareBoxThreshold C n e (factorHeightBound (n + 1) e H) a (4 * b + 3) +
       commonPrimeSieveThreshold (n + 1) 2 e (factorHeightBound (n + 1) e H) a (largeSquarePrimeCutoff (n + 1) e H a b) +
@@ -214,42 +214,42 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
     rw [largeSquarePrimeCutoff]
   unfold largePrimeSquareBoxCount
   obtain ⟨z, hz⟩ : ∃ z, largeSquarePrimeCutoff (n + 1) e H a b = z := ⟨_, rfl⟩
-  obtain ⟨jetNorm, hHeightAux17⟩ : ∃ jetNorm, factorHeightBound (n + 1) e H = jetNorm := ⟨_, rfl⟩
+  obtain ⟨factorBound, hFactorBound⟩ : ∃ factorBound, factorHeightBound (n + 1) e H = factorBound := ⟨_, rfl⟩
   rw [hz] at hT hL ⊢
-  rw [hHeightAux17] at hT hL hFourK hsF
-  obtain ⟨U, V, D, -, hUV, hDF, hD3⟩ := hPairs n F₁ e jetNorm hF₁ hprim hsF
-  obtain ⟨hX₁, hX₂, hX₃, hXFourth2, hXFifth, -⟩ := summands_le_sum_six hT
-  obtain ⟨hz₁, hz₂, hThirdBound4, hzBound9⟩ := summands_le_sum_four hL
-  have hTLe2 : ∀ m : ℕ, m ≤ largeSquareBoxThreshold C (n + 1) e H a b → (m : ℝ) ≤ X :=
+  rw [hFactorBound] at hT hL hFOneHeight hsF
+  obtain ⟨U, V, D, -, hUV, hDF, hDBound⟩ := hPairs n F₁ e factorBound hF₁ hprim hsF
+  obtain ⟨hX₁, hX₂, hX₃, hXLarge, hXFifth, -⟩ := summands_le_sum_six hT
+  obtain ⟨hz₁, hz₂, hzGe, hzBound9⟩ := summands_le_sum_four hL
+  have hThresholdLeX : ∀ m : ℕ, m ≤ largeSquareBoxThreshold C (n + 1) e H a b → (m : ℝ) ≤ X :=
     fun m hm => le_trans (by exact_mod_cast hm) hX
-  have hX2 : (2 : ℝ) ≤ X := hTLe2 2 (by omega)
-  have hBAux2 : ((e : ℝ) + 1) ^ n * jetNorm ≤ X := by
-    have h : (e + 1) ^ n * jetNorm ≤ largeSquareBoxThreshold C (n + 1) e H a b :=
+  have hX2 : (2 : ℝ) ≤ X := hThresholdLeX 2 (by omega)
+  have hScaledLeX : ((e : ℝ) + 1) ^ n * factorBound ≤ X := by
+    have h : (e + 1) ^ n * factorBound ≤ largeSquareBoxThreshold C (n + 1) e H a b :=
       (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (Nat.succ_pos e) (Nat.le_succ n))).trans hXFifth
-    exact_mod_cast hTLe2 _ h
-  have hStepLe2 : 1 ≤ goodPrimeCutoff e (4 * b + 3) := by
+    exact_mod_cast hThresholdLeX _ h
+  have hOneLeCutoff : 1 ≤ goodPrimeCutoff e (4 * b + 3) := by
     unfold goodPrimeCutoff
     exact Nat.succ_le_of_lt (by positivity)
-  have hLt : 1 ≤ z := hStepLe2.trans hzBound9
-  have hzpos : (0 : ℝ) < z := by exact_mod_cast hLt
+  have hOneLeZ : 1 ≤ z := hOneLeCutoff.trans hzBound9
+  have hzpos : (0 : ℝ) < z := by exact_mod_cast hOneLeZ
   have hB0 : (0 : ℝ) ≤ #(Icc lo hi) := Nat.cast_nonneg _
-  have hProductEstimate : (((4 * b + 3 : ℕ) : ℝ) + 1) = 4 * ((b : ℝ) + 1) := by push_cast; ring
+  have hCastEq : (((4 * b + 3 : ℕ) : ℝ) + 1) = 4 * ((b : ℝ) + 1) := by push_cast; ring
   have hBc : (#(Icc lo hi) : ℝ) = #(Icc (lo 0) (hi 0)) * #(Icc (Fin.tail lo) (Fin.tail hi)) := by
     exact_mod_cast card_box_eq_head_mul_tail2 lo hi
   have hBt : IsAdmissibleBox2 X (1 / ((a : ℝ) + 1)) (Fin.tail lo) (Fin.tail hi) := fun i => hB i.succ
   have hS₁ : (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.tail x) c} : ℝ) ≤
         #(Icc lo hi) / (4 * ((b : ℝ) + 1)) := by
-    have h := hIAux3 c hc e jetNorm hFourK a (4 * b + 3) X (hTLe2 _ hX₁) _ _ hBt
-    rw [hProductEstimate] at h
+    have h := hIAux c hc e factorBound hFOneHeight a (4 * b + 3) X (hThresholdLeX _ hX₁) _ _ hBt
+    rw [hCastEq] at h
     have hmono : #{y ∈ Icc (Fin.tail lo) (Fin.tail hi) | ∃ p : ℕ, p.Prime ∧ z < p ∧
         (p : ℤ) ^ 2 ∣ MvPolynomial.eval y c} ≤
-          largePrimeSquareBoxCount c (largeSquarePrimeCutoff n e jetNorm a (4 * b + 3)) (Fin.tail lo) (Fin.tail hi) := by
+          largePrimeSquareBoxCount c (largeSquarePrimeCutoff n e factorBound a (4 * b + 3)) (Fin.tail lo) (Fin.tail hi) := by
       unfold largePrimeSquareBoxCount
       apply card_le_card
       intro y
       simp only [mem_filter]
-      rintro ⟨hy, p, hp, hFAux6, hd⟩
+      rintro ⟨hy, p, hp, hpLarge6, hd⟩
       exact ⟨hy, p, hp, by omega, hd⟩
     calc (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧
           (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.tail x) c} : ℝ)
@@ -264,29 +264,29 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
       _ = #(Icc lo hi) / (4 * ((b : ℝ) + 1)) := by rw [hBc]; ring
   have hE : ∀ E : ℕ, 4 * (b + 1) * E ≤ z →
       (E : ℝ) / z * #(Icc lo hi) ≤ #(Icc lo hi) / (4 * ((b : ℝ) + 1)) := by
-    intro E hEAux3
-    have hEPrime : (4 * ((b : ℝ) + 1)) * E ≤ z := by exact_mod_cast hEAux3
+    intro E hE2
+    have hEScaledLe : (4 * ((b : ℝ) + 1)) * E ≤ z := by exact_mod_cast hE2
     rw [div_mul_eq_mul_div, div_le_div_iff₀ hzpos (by positivity)]
     nlinarith
-  have hS₂ := hCountBound6 (n + 1) 2 ![MvPolynomial.rename Fin.succ c, F₁] e jetNorm hcF
-    (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hFourK, hsF⟩) a z hLt X
-    (hTLe2 _ hX₂) lo hi hB
-  have hApplied7 := hCountBound6 (n + 1) 2 ![MvPolynomial.rename Fin.succ
+  have hS₂ := hCountBound (n + 1) 2 ![MvPolynomial.rename Fin.succ c, F₁] e factorBound hcF
+    (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hFOneHeight, hsF⟩) a z hOneLeZ X
+    (hThresholdLeX _ hX₂) lo hi hB
+  have hFiberCount := hCountBound (n + 1) 2 ![MvPolynomial.rename Fin.succ
       ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D), F₁] (discDegree e)
-    (scaledCoefficientBound2 n e jetNorm) hDF
-    (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hD3,
-      hsF.mono5 (by unfold discDegree pairEliminationDegree; omega) (height_le_disc_height e jetNorm)⟩)
-    a z hLt X (hTLe2 _ hX₃) lo hi hB
-  have hESecond := hE _ hz₂
-  have hEcThree := hE _ hThirdBound4
-  have hSAux : ∀ y ∈ Icc (Fin.tail lo) (Fin.tail hi), (#{t ∈ Icc (lo 0) (hi 0) | ∃ p : ℕ,
+    (scaledCoefficientBound2 n e factorBound) hDF
+    (Fin.forall_fin_two.2 ⟨degree_height_bound_rename (Fin.succ_injective n) hDBound,
+      hsF.mono5 (by unfold discDegree pairEliminationDegree; omega) (height_le_disc_height e factorBound)⟩)
+    a z hOneLeZ X (hThresholdLeX _ hX₃) lo hi hB
+  have hEz := hE _ hz₂
+  have hEThird := hE _ hzGe
+  have hFiberBound : ∀ y ∈ Icc (Fin.tail lo) (Fin.tail hi), (#{t ∈ Icc (lo 0) (hi 0) | ∃ p : ℕ,
       p.Prime ∧ z < p ∧ ¬ (p : ℤ) ∣ MvPolynomial.eval y D *
         MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons t y : Fin (n + 1) → ℤ) F₁} : ℝ) ≤
         #(Icc (lo 0) (hi 0)) / (4 * ((b : ℝ) + 1)) := by
     intro y hy
     rw [mem_Icc] at hy
-    have hKey3 : ∀ i, |(y i : ℝ)| ≤ X := by
+    have hAbsLe : ∀ i, |(y i : ℝ)| ≤ X := by
       intro i
       obtain ⟨h1, h2, -⟩ := hB i.succ
       have h3 : (lo i.succ : ℝ) ≤ y i := by exact_mod_cast hy.1 i
@@ -306,14 +306,14 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
       positivity
     have hlc : MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ≠ 0 :=
       right_ne_zero_of_mul h0
-    have hLeadingCoeff9 : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).leadingCoeff =
+    have hLeadCoeff : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).leadingCoeff =
         MvPolynomial.eval y (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff :=
       leadingCoeff_map_of_leadingCoeff_ne_zero _ hlc
-    have hfNeZero2 : (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) ≠ 0 := by
+    have hMapNeZero : (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) ≠ 0 := by
       intro h
-      rw [h, leadingCoeff_zero] at hLeadingCoeff9
-      exact hlc hLeadingCoeff9.symm
-    have hdeg : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).natDegree ≤ e :=
+      rw [h, leadingCoeff_zero] at hLeadCoeff
+      exact hlc hLeadCoeff.symm
+    have hMapDegLe : ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).natDegree ≤ e :=
       natDegree_map_le.trans (by
         rw [MvPolynomial.natDegree_finSuccEquiv]
         exact (MvPolynomial.degreeOf_le_totalDegree _ _).trans hsF.1)
@@ -321,65 +321,65 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
         (MvPolynomial.eval y)).coeff i : ℝ)| ≤ (X + 1) ^ (e + 1) := by
       intro i
       rw [Polynomial.coeff_map]
-      calc _ ≤ ((e : ℝ) + 1) ^ n * jetNorm * X ^ e :=
-            abs_eval_le_of_degree_height_bound _ (degree_height_bound_fin_succ_coeff hsF i) y (by linarith) hKey3
+      calc _ ≤ ((e : ℝ) + 1) ^ n * factorBound * X ^ e :=
+            abs_eval_le_of_degree_height_bound _ (degree_height_bound_fin_succ_coeff hsF i) y (by linarith) hAbsLe
         _ ≤ X * X ^ e := by gcongr
         _ = X ^ (e + 1) := by ring
         _ ≤ (X + 1) ^ (e + 1) := by gcongr; linarith
-    have auxiliaryBlockCompatibility : U.map (MvPolynomial.eval y) *
+    have hBezoutEval : U.map (MvPolynomial.eval y) *
         (MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y) +
         V.map (MvPolynomial.eval y) *
           derivative ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)) =
         Polynomial.C (MvPolynomial.eval y D) := by
       rw [derivative_map, ← Polynomial.map_mul, ← Polynomial.map_mul, ← Polynomial.map_add, hUV,
         Polynomial.map_C]
-    have hRealization : ∀ t : ℤ, ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).eval t =
+    have hEvalEq : ∀ t : ℤ, ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y)).eval t =
         MvPolynomial.eval (Fin.cons t y : Fin (n + 1) → ℤ) F₁ :=
       fun t => (MvPolynomial.eval_eq_eval_mv_eval' y t F₁).symm
-    obtain ⟨ha0, hNonneg6, hw0⟩ := hB 0
-    have hEta : (0 : ℝ) ≤ 1 / ((a : ℝ) + 1) := by positivity
-    have hEtaLe : 1 / ((a : ℝ) + 1) ≤ 1 := by
+    obtain ⟨ha0, hBMid, hw0⟩ := hB 0
+    have hNonneg73 : (0 : ℝ) ≤ 1 / ((a : ℝ) + 1) := by positivity
+    have hLeOne16 : 1 / ((a : ℝ) + 1) ≤ 1 := by
       rw [div_le_one (by positivity)]
       linarith [(Nat.cast_nonneg a : (0 : ℝ) ≤ a)]
-    have hXPowNonneg6 : (0 : ℝ) ≤ X ^ (1 / ((a : ℝ) + 1)) := Real.rpow_nonneg (by linarith) _
+    have hRpowNonneg : (0 : ℝ) ≤ X ^ (1 / ((a : ℝ) + 1)) := Real.rpow_nonneg (by linarith) _
     have hab : lo 0 ≤ hi 0 := by
-      have : (0 : ℝ) ≤ ((hi 0 - lo 0 : ℤ) : ℝ) := hXPowNonneg6.trans hw0
+      have : (0 : ℝ) ≤ ((hi 0 - lo 0 : ℤ) : ℝ) := hRpowNonneg.trans hw0
       have : (0 : ℤ) ≤ hi 0 - lo 0 := by exact_mod_cast this
       omega
-    obtain ⟨degreeClosure2, hHDef⟩ : ∃ degreeClosure2 : ℕ, #(Icc (lo 0) (hi 0)) = degreeClosure2 := ⟨_, rfl⟩
+    obtain ⟨degreeClosure2, intervalCard⟩ : ∃ degreeClosure2 : ℕ, #(Icc (lo 0) (hi 0)) = degreeClosure2 := ⟨_, rfl⟩
     have hH : (degreeClosure2 : ℤ) = hi 0 - lo 0 + 1 := by
-      rw [← hHDef, Int.card_Icc_of_le _ _ (by omega)]
+      rw [← intervalCard, Int.card_Icc_of_le _ _ (by omega)]
       ring
-    have hHBound : (degreeClosure2 : ℝ) = (hi 0 : ℝ) - lo 0 + 1 := by
+    have hIntervalCard : (degreeClosure2 : ℝ) = (hi 0 : ℝ) - lo 0 + 1 := by
       have := congrArg (fun w : ℤ => (w : ℝ)) hH
       push_cast at this
       exact this
-    have hIcc : Icc (lo 0) (hi 0) = Ioc (lo 0 - 1) (lo 0 - 1 + degreeClosure2) := by
+    have hIccEqIoc : Icc (lo 0) (hi 0) = Ioc (lo 0 - 1) (lo 0 - 1 + degreeClosure2) := by
       ext t
       simp only [mem_Icc, mem_Ioc]
       omega
-    have hPowBound8 : (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ (degreeClosure2 : ℝ) := by
+    have hRootLeCard : (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ (degreeClosure2 : ℝ) := by
       calc (X + 1) ^ (1 / ((a : ℝ) + 1)) ≤ X ^ (1 / ((a : ℝ) + 1)) + 1 :=
-            rpow_add_one_le (by linarith) hEta hEtaLe
+            rpow_add_one_le (by linarith) hNonneg73 hLeOne16
         _ ≤ ((hi 0 - lo 0 : ℤ) : ℝ) + 1 := by linarith
-        _ = degreeClosure2 := by rw [hHBound]; push_cast; ring
+        _ = degreeClosure2 := by rw [hIntervalCard]; push_cast; ring
     have key := hTailContraction e (e + 1) a (4 * b + 3) z hzBound9 (X + 1)
-      (by have := hTLe2 _ hXFourth2; linarith)
+      (by have := hThresholdLeX _ hXLarge; linarith)
       ((MvPolynomial.finSuccEquiv ℤ n F₁).map (MvPolynomial.eval y))
       (U.map (MvPolynomial.eval y)) (V.map (MvPolynomial.eval y)) (MvPolynomial.eval y D)
-      (lo 0 - 1) degreeClosure2 hfNeZero2 hdeg hcoeff auxiliaryBlockCompatibility (by push_cast; linarith)
-      (by rw [hHBound]; push_cast; linarith) hPowBound8
-    rw [hProductEstimate] at key
-    rw [hHDef]
+      (lo 0 - 1) degreeClosure2 hMapNeZero hMapDegLe hcoeff hBezoutEval (by push_cast; linarith)
+      (by rw [hIntervalCard]; push_cast; linarith) hRootLeCard
+    rw [hCastEq] at key
+    rw [intervalCard]
     refine le_trans ?_ key
     exact_mod_cast card_le_card (by
-      rw [hIcc]
+      rw [hIccEqIoc]
       intro t
       simp only [mem_filter]
-      rintro ⟨ht, p, hp, hFAux6, hnd, hd⟩
-      refine ⟨ht, p, hp, hFAux6, by rwa [hLeadingCoeff9], ?_⟩
-      rwa [hRealization])
-  have hCardExceptional : (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧ ¬ (p : ℤ) ∣
+      rintro ⟨ht, p, hp, hpLarge6, hnd, hd⟩
+      refine ⟨ht, p, hp, hpLarge6, by rwa [hLeadCoeff], ?_⟩
+      rwa [hEvalEq])
+  have hBadCountLe : (#{x ∈ Icc lo hi | ∃ p : ℕ, p.Prime ∧ z < p ∧ ¬ (p : ℤ) ∣
       MvPolynomial.eval (Fin.tail x) D *
         MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons (x 0) (Fin.tail x) : Fin (n + 1) → ℤ) F₁} : ℝ) ≤
@@ -395,7 +395,7 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
       _ ≤ ∑ y ∈ Icc (Fin.tail lo) (Fin.tail hi),
             (#(Icc (lo 0) (hi 0)) : ℝ) / (4 * ((b : ℝ) + 1)) := by
           push_cast
-          exact sum_le_sum hSAux
+          exact sum_le_sum hFiberBound
       _ = #(Icc lo hi) / (4 * ((b : ℝ) + 1)) := by
           rw [sum_const, nsmul_eq_mul, hBc]
           ring
@@ -413,13 +413,13 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
         MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff ∧
       (p : ℤ) ^ 2 ∣ MvPolynomial.eval (Fin.cons (x 0) (Fin.tail x) : Fin (n + 1) → ℤ) F₁)
     (by
-      rintro x - ⟨p, hp, hFAux6, hdvd⟩
+      rintro x - ⟨p, hp, hpLarge6, hdvd⟩
       have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
       have hrc : MvPolynomial.eval x (MvPolynomial.rename Fin.succ c) =
           MvPolynomial.eval (Fin.tail x) c := by
         rw [MvPolynomial.eval_rename]
         rfl
-      have hrSpec : MvPolynomial.eval x (MvPolynomial.rename Fin.succ
+      have hEvalRename : MvPolynomial.eval x (MvPolynomial.rename Fin.succ
           ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D)) =
           MvPolynomial.eval (Fin.tail x) D *
             MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff := by
@@ -427,29 +427,29 @@ theorem polynomial_box_sieve_induction : SquareTailStepFromSieveBounds := by
         rfl
       rw [map_mul, hrc] at hdvd
       by_cases hpc : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) c
-      · by_cases hpAux5 : (p : ℤ) ∣ MvPolynomial.eval x F₁
-        · refine Or.inl (Or.inl (Or.inr ⟨p, hp, hFAux6, ?_⟩))
+      · by_cases hDvdF2 : (p : ℤ) ∣ MvPolynomial.eval x F₁
+        · refine Or.inl (Or.inl (Or.inr ⟨p, hp, hpLarge6, ?_⟩))
           intro i
           fin_cases i
           · simpa [hrc] using hpc
-          · simpa using hpAux5
-        · exact Or.inl (Or.inl (Or.inl ⟨p, hp, hFAux6, hp'.pow_dvd_of_dvd_mul_right 2 hpAux5 hdvd⟩))
+          · simpa using hDvdF2
+        · exact Or.inl (Or.inl (Or.inl ⟨p, hp, hpLarge6, hp'.pow_dvd_of_dvd_mul_right 2 hDvdF2 hdvd⟩))
       · have hp2 : (p : ℤ) ^ 2 ∣ MvPolynomial.eval x F₁ := hp'.pow_dvd_of_dvd_mul_left 2 hpc hdvd
-        by_cases hpAux : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) D *
+        by_cases hDvd50 : (p : ℤ) ∣ MvPolynomial.eval (Fin.tail x) D *
             MvPolynomial.eval (Fin.tail x) (MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff
-        · refine Or.inl (Or.inr ⟨p, hp, hFAux6, ?_⟩)
+        · refine Or.inl (Or.inr ⟨p, hp, hpLarge6, ?_⟩)
           intro i
           fin_cases i
           · change (p : ℤ) ∣ MvPolynomial.eval x (MvPolynomial.rename Fin.succ
               ((MvPolynomial.finSuccEquiv ℤ n F₁).leadingCoeff * D))
-            rw [hrSpec]
-            exact hpAux
+            rw [hEvalRename]
+            exact hDvd50
           · simpa using (dvd_pow_self (p : ℤ) two_ne_zero).trans hp2
-        · refine Or.inr ⟨p, hp, hFAux6, hpAux, ?_⟩
+        · refine Or.inr ⟨p, hp, hpLarge6, hDvd50, ?_⟩
           rwa [Fin.cons_self_tail])
-  unfold largeCommonPrimeCount at hS₂ hApplied7
-  have hFilterSplit := (Nat.cast_le (α := ℝ)).2 hsplit
-  push_cast at hFilterSplit
+  unfold largeCommonPrimeCount at hS₂ hFiberCount
+  have hSplitCast := (Nat.cast_le (α := ℝ)).2 hsplit
+  push_cast at hSplitCast
   have hq : (#(Icc lo hi) : ℝ) / (4 * ((b : ℝ) + 1)) = #(Icc lo hi) / ((b : ℝ) + 1) / 4 := by
     rw [div_div, mul_comm]
   linarith

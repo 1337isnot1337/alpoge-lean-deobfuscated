@@ -46,7 +46,7 @@ theorem stableLead (Γ : WeightedCopyFamily.BaseIngredients) (σ : P.Split2 E n)
   · obtain ⟨i, k⟩ := (Set.ext_iff.1 σ.divisor w).1 m
     exact ⟨i.succ, k⟩
 
-theorem values6 (Γ : WeightedCopyFamily.BaseIngredients) (curveParamPoint : WeightedCopyFamily.CurvePointEvaluationProperties) (σ : P.Split2 E n) {S} (good : P.IsGoodOutside2 S) {c : P.C.X}
+theorem values6 (Γ : WeightedCopyFamily.BaseIngredients) (copyFamilyData : WeightedCopyFamily.CurvePointEvaluationProperties) (σ : P.Split2 E n) {S} (good : P.IsGoodOutside2 S) {c : P.C.X}
     (m : c ∈ insert P.x.centre2 (P.Δ : Set P.C.X)) (ev : P.C.X.presheaf.stalk c →+* E) [IsLocalHom ev]
     (const : ∀ a s, algebraMap _ P.C.field s = algebraMap F _ a → ev s = algebraMap F E a)
     {G : MvPolynomial (Fin 2) F} {s : Fin 2 → P.C.X.presheaf.stalk c}
@@ -54,7 +54,7 @@ theorem values6 (Γ : WeightedCopyFamily.BaseIngredients) (curveParamPoint : Wei
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra F L) (a : Fin 2 → L), finrank F L ≤ (n + 1).factorial ∧
       Real.log |(discr L : ℝ)| ≤ finrank F L * (Real.log |(discr F : ℝ)| + ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) +
         finrank ℚ F * Real.log (finrank F L)) ∧ aeval a G = 0 ∧ logHeight₁ (ev (s 0)) ≤ finrank F E * logHeight₁ (a 0) := by
-  obtain ⟨j, hj, base⟩ := exists_base_to_stalk_compatible curveParamPoint c
+  obtain ⟨j, hj, base⟩ := exists_base_to_stalk_compatible copyFamilyData c
   obtain ⟨κ, _, r, τ, q, _, qc, rfl, fac, min⟩ := residue_field_reduction ev
   let := j.toAlgebra
   let := (r.comp j).toAlgebra
@@ -69,7 +69,7 @@ theorem values6 (Γ : WeightedCopyFamily.BaseIngredients) (curveParamPoint : Wei
   have d := degree3 base σ.change _ fun w e => stableLead Γ σ (Set.mem_of_eq_of_mem (e.trans qc) m)
   have : NumberField κ := .of_module_finite F κ
   refine ⟨L, i₁, i₂, i₃, fun i => χ.comp r' (s i), deg.trans (Nat.factorial_le d), small, ?_,
-    comparison_bound Γ.coneInput2 τ' χ.toRingHom (r (s 0))⟩
+    comparison_bound Γ.heightEq2 τ' χ.toRingHom (r (s 0))⟩
   let u : P.C.X.presheaf.stalk c →ₐ[F] P.C.field := ⟨algebraMap _ _, hj⟩
   exact vanishing_of_vanishing_on_generators u (IsFractionRing.injective (P.C.X.presheaf.stalk c) P.C.field) (χ.comp r') h
 
@@ -77,45 +77,45 @@ end MarkedModelsOfPlanePointHeight
 open MarkedModelsOfPlanePointHeight
 
 theorem marked_models_of_plane_point_height (Γ : WeightedCopyFamily.BaseIngredients) (St : WeightedCopyFamily.AuxiliaryParameterEstimates) : MarkedModelsOfPlanePointHeight := by
-  intro g n hg hLocalNames points d
-  have hLocalEquation := St.interpolation2 Γ
-  have hLiftResidue2 := St.point_evaluation_fiber Γ hLocalEquation
-  obtain ⟨N, A, hLocalNames⟩ := hLocalNames d
+  intro g n hg boundedTensor points d
+  have hStInput := St.interpolation2 Γ
+  have hEvalFiber := St.point_evaluation_fiber Γ hStInput
+  obtain ⟨N, A, boundedTensor⟩ := boundedTensor d
   obtain ⟨M, hM⟩ : ∃ M, (n + 1).factorial = M := ⟨_, rfl⟩
   obtain ⟨B, points⟩ := points (d * M) N
   refine ⟨N, 2 * |A| + d * N + |B| * (M * |A| + M * (1 + d * M) + 1), fun F E _ _ _ _ _ P σ S hd gen good => ?_⟩
-  obtain ⟨z, G, pl, exists_torsion_mul_eval_ne_zero, ht⟩ := hLocalNames F P.C S hd gen fun l o =>
+  obtain ⟨z, G, pl, hIrred16, ht⟩ := boundedTensor F P.C S hd gen fun l o =>
     let ⟨Y, _, t, i, _, a, b, c, _⟩ := good l o
     ⟨Y, t, i, a, b, c⟩
-  have thetaPowerProducts := (Γ.words' F P.C).1
-  obtain ⟨z, G, pl, exists_torsion_mul_eval_ne_zero, tr, e⟩ := swap pl exists_torsion_mul_eval_ne_zero ((St.counting_small Γ _ _ N z G).1 pl ⟨thetaPowerProducts.1.imp fun _ h => h.1⟩)
+  have hWordsF := (Γ.words' F P.C).1
+  obtain ⟨z, G, pl, hIrred16, tr, e⟩ := swap pl hIrred16 ((St.counting_small Γ _ _ N z G).1 pl ⟨hWordsF.1.imp fun _ h => h.1⟩)
   rw [← e] at ht
   have s0 : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) := Finset.sum_nonneg fun _ _ => Real.log_natCast_nonneg _
   have d0 (K : Type) [Field K] [NumberField K] : 0 ≤ Real.log |(discr K : ℝ)| := by
     rw [Real.log_abs]; exact Real.log_intCast_nonneg _
   obtain ⟨x, hx⟩ : ∃ x, x = ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) + Real.log |(discr F : ℝ)| + 1 := ⟨_, rfl⟩
-  have rowSchedule (a : ℝ) : bound S a a a = a * x := by rw [bound, hx]; ring
+  have hBoundDiag (a : ℝ) : bound S a a a = a * x := by rw [bound, hx]; ring
   have x1 : 1 ≤ x := by linarith [d0 F]
-  rw [rowSchedule] at ht ⊢
+  rw [hBoundDiag] at ht ⊢
   replace ht := ht.trans (mul_le_mul_of_nonneg_right (le_abs_self A) (by positivity))
   have h0 : 0 ≤ coefficientHeightSum3 G := Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
   have p1 : 0 ≤ |B| * (M * |A| + M * (1 + d * M) + 1) * x := by positivity
   have p2 : (d : ℝ) * N ≤ d * N * x := le_mul_of_one_le_right (by positivity) x1
-  have hStep16 : (0 : ℝ) ≤ d * N := by positivity
-  obtain ⟨i, hMem01, top, loc⟩ := Γ.baseChange7 F E P.C σ.C σ.p σ.change
-  obtain ⟨polynomial_bound_of_prod_unit, param_r_bounded⟩ := plane_presentation_algebraic_base_change hMem01 top pl tr
+  have hDNNonneg : (0 : ℝ) ≤ d * N := by positivity
+  obtain ⟨i, hIntClosed, top, loc⟩ := Γ.baseChange7 F E P.C σ.C σ.p σ.change
+  obtain ⟨hPlanePres, hBaseChange⟩ := plane_presentation_algebraic_base_change hIntClosed top pl tr
   obtain ⟨w, hw⟩ := (Γ.words' E σ.C).2.2.2
-  refine ⟨E, σ.C.field, _, ‹_›, _, _, _, .id _, _, _, fun _ => rfl, by simp, polynomial_bound_of_prod_unit, param_r_bounded, ?_, fun y hy => ?_⟩ <;>
+  refine ⟨E, σ.C.field, _, ‹_›, _, _, _, .id _, _, _, fun _ => rfl, by simp, hPlanePres, hBaseChange, ?_, fun y hy => ?_⟩ <;>
     rw [finrank_self, Nat.cast_one, one_mul]
-  · rw [coefficient_height_sum_map Γ.coneInput2]
+  · rw [coefficient_height_sum_map Γ.heightEq2]
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
   have mem (f) : f ∈ (w y).1 ↔ f ∈ localRing2 y.centre2 := SetLike.ext_iff.1 (hw y) f
   obtain ⟨ρ, _, rc, val⟩ := exists_residue_map_fixing_constants (w y)
   refine ⟨(w y).1, mem, or_iff_not_imp_left.2 fun a => ⟨ρ ⟨_, not_not.1 a⟩, val ⟨_, _⟩, ?_⟩⟩
   by_cases b : i (z 1) ∈ (w y).1
   swap
-  · refine (residue_height_le_of_second_coord_pole (St.coeff_height_bound Γ) polynomial_bound_of_prod_unit (w y) rc _ b).trans ?_
-    rw [coefficient_height_sum_map Γ.coneInput2, ← finrank_mul_finrank ℚ F E, Nat.cast_mul, mul_left_comm, mul_comm (finrank ℚ F : ℝ),
+  · refine (residue_height_le_of_second_coord_pole (St.coeff_height_bound Γ) hPlanePres (w y) rc _ b).trans ?_
+    rw [coefficient_height_sum_map Γ.heightEq2, ← finrank_mul_finrank ℚ F E, Nat.cast_mul, mul_left_comm, mul_comm (finrank ℚ F : ℝ),
       mul_assoc, ← mul_add]
     have := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hd) N.cast_nonneg
     exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
@@ -127,13 +127,13 @@ theorem marked_models_of_plane_point_height (Γ : WeightedCopyFamily.BaseIngredi
   have : IsLocalHom u := ⟨fun t k => by
     obtain ⟨t', k⟩ := k.exists_right_inv
     replace k : i (algebraMap _ _ t) * t' = 1 := congrArg Subtype.val k
-    obtain ⟨v, hWitness⟩ := (loc y.centre2 (algebraMap _ P.C.field t)⁻¹).1.1 ((mem _).1 (by
+    obtain ⟨v, hvSpec⟩ := (loc y.centre2 (algebraMap _ P.C.field t)⁻¹).1.1 ((mem _).1 (by
       rw [map_inv₀, ← eq_inv_of_mul_eq_one_right k]; exact t'.2))
     exact .of_mul_eq_one v (IsFractionRing.injective _ P.C.field (by
-      rw [map_mul, hWitness, map_one, mul_inv_cancel₀ fun o => left_ne_zero_of_mul_eq_one k (by rw [o, map_zero])]))⟩
-  obtain ⟨L, _, _, _, α, deg, small, on, le⟩ := values6 Γ (St.gram_det Γ hLocalEquation hLiftResidue2) σ good
+      rw [map_mul, hvSpec, map_one, mul_inv_cancel₀ fun o => left_ne_zero_of_mul_eq_one k (by rw [o, map_zero])]))⟩
+  obtain ⟨L, _, _, _, α, deg, small, on, le⟩ := values6 Γ (St.gram_det Γ hStInput hEvalFiber) σ good
     (hy.imp (fun k => k ▸ σ.point) fun ⟨j, k⟩ =>
-    σ.divisor.ge ⟨j, congrArg _ k⟩) (ρ.comp u) (fun a t k => (congrArg ρ (Subtype.ext ((congrArg i k).trans (hMem01 a)))).trans
+    σ.divisor.ge ⟨j, congrArg _ k⟩) (ρ.comp u) (fun a t k => (congrArg ρ (Subtype.ext ((congrArg i k).trans (hIntClosed a)))).trans
       (rc _)) pl.2.2.1
   refine le.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
   let τ : L →+* AlgebraicClosure ℚ := (IsAlgClosed.lift : L →ₐ[ℚ] _).toRingHom
@@ -143,19 +143,19 @@ theorem marked_models_of_plane_point_height (Γ : WeightedCopyFamily.BaseIngredi
   obtain ⟨⟨D, p, ch⟩, k⟩ := Γ.curve_base_change_properties F (AlgebraicClosure ℚ) P.C
   obtain ⟨i', hiPrime, top', -⟩ := Γ.baseChange7 F _ P.C D p ch
   obtain ⟨liftData2, hLiftSpec13⟩ := plane_presentation_algebraic_base_change hiPrime top' pl tr
-  have := Γ.hCompanion4 F _ thetaPowerProducts.1 thetaPowerProducts (AlgebraicClosure ℚ)
+  have := Γ.hCompanion4 F _ hWordsF.1 hWordsF (AlgebraicClosure ℚ)
   rw [hM] at deg
   have key := points L τ (G.map (algebraMap F L)) D _ α ((finrank_mul_finrank ℚ F L).ge.trans (Nat.mul_le_mul hd deg))
     (by rw [(k D p ch).1, gen]; exact hg) (by rw [map_map]; exact liftData2)
-    (by rw [map_map]; exact irreducible_map_of_tensor_domain _ exists_torsion_mul_eval_ne_zero pl.2.2.1 tr) hLiftSpec13 (by rw [MvPolynomial.eval_map]; exact on) 0
-  rw [coefficient_height_sum_map Γ.coneInput2] at key
+    (by rw [map_map]; exact irreducible_map_of_tensor_domain _ hIrred16 pl.2.2.1 tr) hLiftSpec13 (by rw [MvPolynomial.eval_map]; exact on) 0
+  rw [coefficient_height_sum_map Γ.heightEq2] at key
   have m1 : (finrank F L : ℝ) ≤ M := Nat.cast_le.2 deg
   have l1 : finrank ℚ F * Real.log (finrank F L) ≤ d * M * x := (mul_le_mul (Nat.cast_le.2 hd)
     ((Real.log_le_self (Nat.cast_nonneg _)).trans m1) (Real.log_natCast_nonneg _) d.cast_nonneg).trans
       (le_mul_of_one_le_right (by positivity) x1)
-  have routing_lower_bound := small.trans ((mul_le_mul_of_nonneg_left (show _ ≤ (1 + d * M) * x by linarith) (Nat.cast_nonneg _)).trans
+  have hSmallBound := small.trans ((mul_le_mul_of_nonneg_left (show _ ≤ (1 + d * M) * x by linarith) (Nat.cast_nonneg _)).trans
     (mul_le_mul_of_nonneg_right m1 (by positivity)))
-  have routing_index_count_le_two_pow_T := mul_le_mul m1 ht h0 M.cast_nonneg
+  have hMulLe := mul_le_mul m1 ht h0 M.cast_nonneg
   have := d0 L
   have := key.trans (mul_le_mul (le_abs_self B) (show _ ≤ (M * |A| + M * (1 + d * M) + 1) * x by linarith)
     (by positivity) (abs_nonneg B))

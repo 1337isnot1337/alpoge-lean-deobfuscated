@@ -54,13 +54,13 @@ theorem fundamental_domain_overlap_le_two (s : Set SL(2, ℤ))
   have hinj : Set.InjOn f P := by
     rintro ⟨⟨γ, hγ⟩, n⟩ - ⟨⟨γ', hγ'⟩, n'⟩ - h
     simp only [hf] at h
-    have hAction4 : γ 1 = γ' 1 := by
+    have hRowEq : γ 1 = γ' 1 := by
       rw [← translation_mul_bottom_row (-n) γ, h, translation_mul_bottom_row]
-    obtain rfl := hs γ hγ γ' hγ' hAction4
+    obtain rfl := hs γ hγ γ' hγ' hRowEq
     have hT : T ^ (-n) = T ^ (-n') := mul_right_cancel h
     have hn : n = n' := by
-      have hPair2 := congrArg (fun A : SL(2, ℤ) => A 0 1) hT
-      simpa [coe_T_zpow] using hPair2
+      have hEntry := congrArg (fun A : SL(2, ℤ) => A 0 1) hT
+      simpa [coe_T_zpow] using hEntry
     subst hn
     rfl
   calc P.encard = (f '' P).encard := hinj.encard_image.symm

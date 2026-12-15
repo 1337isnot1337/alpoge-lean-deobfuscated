@@ -49,10 +49,10 @@ private lemma continuous_on_triple_form_along_curve (hWeightNorm2 : FormRepresen
     (hφ : isScaleInvariantSmooth φ) {X : ℂ → ComplexVec N} (hX : AnalyticOnNhd ℂ X (closedBall 0 1))
     (hXC : ∀ z ∈ closedBall (0 : ℂ) 1, X z ∈ C.periodPoints2) :
     ContinuousOn (fun z => C.tripleForm δ φ (X z) (deriv X z)) (closedBall 0 1) := by
-  obtain ⟨H, hHEstimate, hHeightEq3⟩ := (hWeightNorm2 N n C δ φ hφ).1
-  have hcomp : ContinuousOn (fun z => H (X z)) (closedBall 0 1) := hHEstimate.comp hX.continuousOn hXC
+  obtain ⟨H, hHPos, hHBound⟩ := (hWeightNorm2 N n C δ φ hφ).1
+  have hcomp : ContinuousOn (fun z => H (X z)) (closedBall 0 1) := hHPos.comp hX.continuousOn hXC
   refine (continuous_hermitian_form2.comp_continuousOn (hcomp.prodMk hX.deriv.continuousOn)).congr fun z hz => ?_
-  exact ((hHeightEq3 (X z) (hXC z hz)).2 (deriv X z))
+  exact ((hHBound (X z) (hXC z hz)).2 (deriv X z))
 
 private lemma integrable_on_log_weighted_triple_form (hWeightNorm2 : FormRepresentationInput) (hSecondary : diskGreenFormulas) (C : MetricCone3 N n) (δ : ℝ)
     {φ : ComplexVec N → ℝ} (hφ : isScaleInvariantSmooth φ) {X : ℂ → ComplexVec N} (hX : AnalyticOnNhd ℂ X (closedBall 0 1))
@@ -71,7 +71,7 @@ theorem disc_energy_zero_le_of_nonneg (hWeightNorm2 : FormRepresentationInput) (
   unfold MetricCone3.weightedGreenEnergy
   refine setIntegral_mono_on (integrable_on_log_weighted_triple_form hWeightNorm2 hSecondary C 0 hφ hX hXC)
     (integrable_on_log_weighted_triple_form hWeightNorm2 hSecondary C δ hφ hX hXC) measurableSet_ball fun z hz => ?_
-  have hlog : Real.log ‖z‖ ≤ 0 := Real.log_nonpos (norm_nonneg _) (le_of_lt (by simpa using hz))
+  have hLogNonpos : Real.log ‖z‖ ≤ 0 := Real.log_nonpos (norm_nonneg _) (le_of_lt (by simpa using hz))
   have hw : 0 ≤ 2 / Real.pi * (-Real.log ‖z‖) := mul_nonneg (by positivity) (by linarith)
   have hy := hXC z (ball_subset_closedBall hz)
   have hq : 0 ≤ realQuadraticForm (Matrix.of (C.centeredComb (X z))) (deriv X z) :=

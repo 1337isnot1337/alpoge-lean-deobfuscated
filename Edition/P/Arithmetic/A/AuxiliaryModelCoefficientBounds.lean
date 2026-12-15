@@ -142,8 +142,8 @@ theorem built_auxiliary_scheme_bounded {𝓜 : ImportedModel γ s Φ B} {b n l c
     (hn : Fintype.card (PrimeClassIndex B s A) ≤ n) (hE : A + W + D₀ + 1 ≤ E) (hg : auxiliarySchemeSize b n l E ≤ g)
     (stage4 : PrimeClassIndex B s A) : schemeDataBounded g (buildAuxiliaryModel 𝓜 A l c W D₀ stage4) := by
   classical
-  obtain ⟨hdl, hW, heAux, hmp, -⟩ := h
-  have reindex2 : ∀ {q : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}, BoundedCoeffPoly b q →
+  obtain ⟨hdl, hW, hCoeffSpec, hmp, -⟩ := h
+  have hBoundTransfer : ∀ {q : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}, BoundedCoeffPoly b q →
       BoundedCoeffPoly (2 * b) (q.map (extendVariables2 γ B s A)) := fun hq =>
     ⟨Polynomial.natDegree_map_le.trans (hq.1.trans (by omega)), fun k => by
       rw [Polynomial.coeff_map]
@@ -151,37 +151,37 @@ theorem built_auxiliary_scheme_bounded {𝓜 : ImportedModel γ s Φ B} {b n l c
   have dl : Bounded2 (2 * b) (extendVariables2 γ B s A 𝓜.dl) := bounded_rename60 _ hdl
   have u : ∀ f : PrimeClassIndex B s A, Bounded2 1 (primeClassVariable (γ := γ) f) := fun _ => bounded_X _
   have w : ∀ f : PrimeClassIndex B s A, Bounded2 1 (scaleVar2 (γ := γ) f) := fun _ => bounded_X _
-  have torusReflectionPair : ∀ f : PrimeClassIndex B s A, Bounded2 (2 * E) ((primeClassVariable (γ := γ) f * scaleVar2 f) ^ (A + W + D₀ + 1)) := fun f =>
+  have hPowBound : ∀ f : PrimeClassIndex B s A, Bounded2 (2 * E) ((primeClassVariable (γ := γ) f * scaleVar2 f) ^ (A + W + D₀ + 1)) := fun f =>
     bounded_pow (bounded_mul68 (u f) (w f)) hE
   have den : Bounded2 (2 * b * (l + 1) + 2 * E * n) (commonDenominator5 𝓜 A l (A + W + D₀ + 1)) :=
-    bounded_mul68 (bounded_pow dl le_rfl) (bounded_prod24 _ torusReflectionPair hn)
+    bounded_mul68 (bounded_pow dl le_rfl) (bounded_prod24 _ hPowBound hn)
   have cof : ∀ f j x y, Bounded2 (2 * b * (l + 1) + 2 * E * n + 1 * E + 1 * E)
       (denominatorComplement 𝓜 A l (A + W + D₀ + 1) f j x y) := fun f j x y =>
     bounded_mul68 (bounded_mul68 (bounded_mul68 (bounded_pow dl (Nat.sub_le _ _))
-      (bounded_prod24 _ torusReflectionPair ((Finset.card_le_univ _).trans hn))) (bounded_pow (u f) ((Nat.sub_le _ _).trans hE)))
+      (bounded_prod24 _ hPowBound ((Finset.card_le_univ _).trans hn))) (bounded_pow (u f) ((Nat.sub_le _ _).trans hE)))
       (bounded_pow (w f) ((Nat.sub_le _ _).trans hE))
   have hb : 2 * b ≤ 4 ^ l * (2 * b) := Nat.le_mul_of_pos_left _ (by positivity)
   rw [auxiliarySchemeSize] at hg
   generalize 2 * b * (l + 1) + 2 * E * n = Z at den cof hg
-  refine ⟨bounded_mono den (by omega), boundedPoly_mono (reindex2 hW) (by omega),
-    fun f => boundedPoly_mono (boundedPoly_C_mul (cof _ _ _ _) (boundedPoly_pow (reindex2 (heAux _)) l)) (by omega),
+  refine ⟨bounded_mono den (by omega), boundedPoly_mono (hBoundTransfer hW) (by omega),
+    fun f => boundedPoly_mono (boundedPoly_C_mul (cof _ _ _ _) (boundedPoly_pow (hBoundTransfer (hCoeffSpec _)) l)) (by omega),
     ?_, ?_, ?_, ?_⟩
   · rintro f (a | _ | i)
-    · exact boundedPoly_mono (boundedPoly_C_mul (bounded_mul68 (cof _ _ _ _) (w f)) (reindex2 (heAux a))) (by omega)
+    · exact boundedPoly_mono (boundedPoly_C_mul (bounded_mul68 (cof _ _ _ _) (w f)) (hBoundTransfer (hCoeffSpec a))) (by omega)
     · exact boundedPoly_mono (boundedPoly_C2 (bounded_mul68 den (w f))) (by omega)
     · have he := f.exponent_bounds i
       have hε : f.firstErrorBound ≤ 1 := by
         unfold PrimeClassIndex.firstErrorBound
         split_ifs <;> omega
       have hk : (f.exponent17 i + f.firstErrorBound).toNat ≤ E := by omega
-      exact boundedPoly_mono (boundedPoly_C_mul (bounded_mul68 (cof _ _ _ _) (bounded_pow (u f) hk)) (reindex2 (heAux _)))
+      exact boundedPoly_mono (boundedPoly_C_mul (bounded_mul68 (cof _ _ _ _) (bounded_pow (u f) hk)) (hBoundTransfer (hCoeffSpec _)))
         (by omega)
   · rintro f (_ | i)
     · exact ⟨Nat.zero_le _, fun _ => bounded_zero⟩
-    · exact boundedPoly_mono (reindex2 (heAux _)) (by omega)
+    · exact boundedPoly_mono (hBoundTransfer (hCoeffSpec _)) (by omega)
   · rintro f (_ | i)
     · exact boundedPoly_mono boundedPoly_X (by omega)
-    · exact boundedPoly_mono (reindex2 (hmp _)) (by omega)
+    · exact boundedPoly_mono (hBoundTransfer (hmp _)) (by omega)
   · rintro f (_ | i)
     · exact boundedPoly_mono (boundedPoly_C2 (bounded_mul68 den (u f))) (by omega)
     · have he := f.exponent_bounds i

@@ -20,13 +20,13 @@ open scoped MatrixGroups
 variable {p : ℕ} [Fact p.Prime]
 
 private theorem rootOfUnity_isPrimitive : IsPrimitiveRoot (rootOfUnity p) p := by
-  have hPowBound8 : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
+  have hCharPow : ∀ l : ℕ, (ZMod.stdAddChar (1 : ZMod p) : ℂ) ^ l = ZMod.stdAddChar (l : ZMod p) := by
     intro l
     rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_one]
   show IsPrimitiveRoot (ZMod.stdAddChar (1 : ZMod p) : ℂ) p
   rw [IsPrimitiveRoot.iff_def]
-  refine ⟨by rw [hPowBound8, ZMod.natCast_self, AddChar.map_zero_eq_one], fun l hl => ?_⟩
-  rw [hPowBound8, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p)),
+  refine ⟨by rw [hCharPow, ZMod.natCast_self, AddChar.map_zero_eq_one], fun l hl => ?_⟩
+  rw [hCharPow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := p)),
     ZMod.injective_stdAddChar.eq_iff] at hl
   exact (ZMod.natCast_eq_zero_iff l p).1 hl
 
@@ -110,28 +110,28 @@ private noncomputable def scaleFirstCoordEquiv {c : ZMod p} (hc : c ≠ 0) : Lab
 theorem exists_galois_matrix_of_j_conj (σ : ℂ ≃+* ℂ) (τ₁ τ₂ : ℍ) (h : σ (modularJ τ₁) = modularJ τ₂) :
     ∃ S : Matrix (Fin 2) (Fin 2) (ZMod p), CyclotomicFrickeCompatible σ τ₁ τ₂ S := by
   classical
-  obtain ⟨-, -, -, -, hJEstimate5, -⟩ := j_invariant_core_facts
-  obtain ⟨-, hLocal34, hComp9, hGalois, -⟩ := modular_polynomial_facts
+  obtain ⟨-, -, -, -, hAuxFact, -⟩ := j_invariant_core_facts
+  obtain ⟨-, hLocal, hComp, hGalois, -⟩ := modular_polynomial_facts
   obtain ⟨c, hc0, hc⟩ := ringEquiv_rootOfUnity_pow (p := p) σ
   let s : (⊤ : Subfield ℂ) →+* ℂ := σ.toRingHom.comp (⊤ : Subfield ℂ).subtype
-  obtain ⟨hSigmaC, hSigma4⟩ := exists_cyclotomic_aut_of_embedding (p := p) ⊤ (fun _ _ => trivial) s
-  choose β hβ hRecovery using fun a : LabeledNonzeroVector p => hComp9 a.k p a.v a.ne
+  obtain ⟨hTopLeft, hTopRight⟩ := exists_cyclotomic_aut_of_embedding (p := p) ⊤ (fun _ _ => trivial) s
+  choose β hβ hBetaEq16 using fun a : LabeledNonzeroVector p => hComp a.k p a.v a.ne
   let β' : LabeledNonzeroVector p → ℕ → cyclotomicIntegers p := fun a n => ⟨β a n, hβ a n⟩
-  have hf : ∀ a, HasShiftedQExpansion2 p p (scaledFrickeValue a) fun n => (β' a n : ℂ) := hRecovery
+  have hf : ∀ a, HasShiftedQExpansion2 p p (scaledFrickeValue a) fun n => (β' a n : ℂ) := hBetaEq16
   have hinv : ∀ (g : SL(2, ℤ)) (a : LabeledNonzeroVector p) τ, scaledFrickeValue (g • a) (g • τ) = scaledFrickeValue a τ := by
     intro g a τ
     change (frickeScale a.k p : ℂ) *
         frickeFunction a.k p ((g.1.map ((↑) : ℤ → ZMod p)).mulVec a.v) (g • τ) = _
-    rw [hLocal34]
+    rw [hLocal]
     rfl
-  have hl : ∀ a n, hSigmaC (β' a n) = β' (scaleFirstCoordEquiv hc0 a) n := by
+  have hl : ∀ a n, hTopLeft (β' a n) = β' (scaleFirstCoordEquiv hc0 a) n := by
     intro a n
     apply Subtype.ext
-    rw [← hSigma4 _ (hβ a n)]
-    exact hGalois a.k p a.v c σ (β a) (β (scaleFirstCoordEquiv hc0 a)) a.ne hc0 hc (hRecovery a)
-      (hRecovery (scaleFirstCoordEquiv hc0 a)) n
-  obtain ⟨g, hg⟩ := exists_sl2_galois_specialization modular_function_polynomial_in_j hJEstimate5 scaledFrickeValue β' p hf hinv hSigmaC
-    (scaleFirstCoordEquiv hc0) hl ⊤ (fun _ _ => trivial) s hSigma4 τ₁ τ₂ (fun _ => trivial) trivial h.symm
+    rw [← hTopRight _ (hβ a n)]
+    exact hGalois a.k p a.v c σ (β a) (β (scaleFirstCoordEquiv hc0 a)) a.ne hc0 hc (hBetaEq16 a)
+      (hBetaEq16 (scaleFirstCoordEquiv hc0 a)) n
+  obtain ⟨g, hg⟩ := exists_sl2_galois_specialization modular_function_polynomial_in_j hAuxFact scaledFrickeValue β' p hf hinv hTopLeft
+    (scaleFirstCoordEquiv hc0) hl ⊤ (fun _ _ => trivial) s hTopRight τ₁ τ₂ (fun _ => trivial) trivial h.symm
   let gi := (g⁻¹).1.map ((↑) : ℤ → ZMod p)
   refine ⟨!![c, 0; 0, 1] * gi, ?_, fun k w => ?_⟩
   · rw [det_mul, det_sl_two_mod_eq_one2, mul_one, Matrix.det_fin_two_of, mul_one, mul_zero, sub_zero]
@@ -140,14 +140,14 @@ theorem exists_galois_matrix_of_j_conj (σ : ℂ ≃+* ℂ) (τ₁ τ₂ : ℍ) 
   · subst hw
     rw [Matrix.mulVec_zero, fricke_function_zero_vector, fricke_function_zero_vector, map_zero]
   have hWitness : gi.mulVec w ≠ 0 := mulVec_map_ne_zero g⁻¹ hw
-  have hgEq : (g.1.map ((↑) : ℤ → ZMod p)).mulVec (gi.mulVec w) = w := by
+  have hMulVecInv : (g.1.map ((↑) : ℤ → ZMod p)).mulVec (gi.mulVec w) = w := by
     rw [Matrix.mulVec_mulVec, ← sl_two_reduction_mul2, mul_inv_cancel]
     simp
   have h1 : σ ((frickeScale k p : ℂ) *
       frickeFunction k p ((g.1.map ((↑) : ℤ → ZMod p)).mulVec (gi.mulVec w)) τ₁) =
       (frickeScale k p : ℂ) * frickeFunction k p ![c * gi.mulVec w 0, gi.mulVec w 1] τ₂ :=
     hg ⟨gi.mulVec w, hWitness, k⟩
-  rw [map_mul, map_natCast, hgEq] at h1
+  rw [map_mul, map_natCast, hMulVecInv] at h1
   have hM : (frickeScale k p : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (mul_ne_zero (by norm_num) (Fact.out : p.Prime).ne_zero))
   rw [← Matrix.mulVec_mulVec, diag_mulVec]

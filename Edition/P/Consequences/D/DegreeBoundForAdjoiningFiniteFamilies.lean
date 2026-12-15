@@ -20,7 +20,7 @@ theorem exists_number_field_degree_le_prod {F E : Type} [Field F] [NumberField F
   have hint : ∀ l, IsIntegral F (e l) := fun l => by
     obtain ⟨p, hp0, -, hpe⟩ := hd l
     exact (IsAlgebraic.isIntegral ⟨p, hp0, hpe⟩)
-  have hBase4 : ∀ l, finrank F (IntermediateField.adjoin F {e l}) ≤ d l := fun l => by
+  have hFinrankLe : ∀ l, finrank F (IntermediateField.adjoin F {e l}) ≤ d l := fun l => by
     obtain ⟨p, hp0, hpd, hpe⟩ := hd l
     rw [IntermediateField.adjoin.finrank (hint l)]
     exact (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero F (e l) hp0 hpe)).trans hpd
@@ -34,7 +34,7 @@ theorem exists_number_field_degree_le_prod {F E : Type} [Field F] [NumberField F
     | insert a s ha ih =>
       rw [Finset.coe_insert, Set.image_insert_eq, Set.insert_eq, IntermediateField.adjoin_union,
         Finset.prod_insert ha]
-      exact (IntermediateField.finrank_sup_le _ _).trans (Nat.mul_le_mul (hBase4 a) ih)
+      exact (IntermediateField.finrank_sup_le _ _).trans (Nat.mul_le_mul (hFinrankLe a) ih)
   refine ⟨IntermediateField.adjoin F (Set.range e), ?_, fun l => IntermediateField.subset_adjoin F _ ⟨l, rfl⟩, ?_⟩
   · have : FiniteDimensional F (IntermediateField.adjoin F (Set.range e)) :=
       IntermediateField.finiteDimensional_adjoin (by rintro _ ⟨l, rfl⟩; exact hint l)

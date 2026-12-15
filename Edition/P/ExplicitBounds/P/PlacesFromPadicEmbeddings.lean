@@ -344,10 +344,10 @@ theorem one_le_pow_mul_discr_norm {R : ℝ} (hR : 1 ≤ R)
   have h5 : ‖A.det‖ * ‖A⁻¹.det‖ = 1 := by
     rw [← norm_mul, ← Matrix.det_mul, h2, Matrix.det_one, norm_one]
   rw [hd, ← pow_mul] at h4
-  have h6 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
+  have hNeZero82 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
     rw [← h5, mul_comm]; gcongr
   rw [h1, norm_pow, mul_comm 2, pow_mul, ← mul_pow, pow_two (finrank ℚ K)]
-  exact one_le_pow₀ h6
+  exact one_le_pow₀ hNeZero82
 
 theorem sub_norm_le_of_integer_bound {ι τ : K →+* PadicAlgCl p} {δ : ℝ} (h1 : δ < 1)
     (h : ∀ x : 𝓞 K, ‖ι x - τ x‖ ≤ δ) {z : K} (hz : ‖ι z‖ ≤ 1) : ‖ι z - τ z‖ ≤ δ := by
@@ -409,10 +409,10 @@ theorem exists_separating_integer_unramified (hu : HasIntegralPadicNormExponents
     rw [hm, zpow_lt_one_iff_right₀ torsionInput.one_lt_prime_real] at h4
     rw [hm, ← zpow_neg_one, zpow_le_zpow_iff_right₀ torsionInput.one_lt_prime_real]
     omega
-  have h6 := h2 _ h5
+  have hNeZero82 := h2 _ h5
   rw [map_div₀, map_div₀, map_natCast, map_natCast, ← sub_div, norm_div,
     torsionInput.norm_prime_eq_inv3,
-    div_le_iff₀ (by positivity), mul_comm] at h6
+    div_le_iff₀ (by positivity), mul_comm] at hNeZero82
   set S := ∑ i ∈ Finset.range (N + 1), ι x ^ i * τ x ^ (N + 1 - 1 - i) with hS
   have h7 : ‖S‖ < 1 := by
     have e : S = ((N + 1 : ℕ) : PadicAlgCl p) * ι x ^ N - ∑ i ∈ Finset.range (N + 1),
@@ -434,7 +434,7 @@ theorem exists_separating_integer_unramified (hu : HasIntegralPadicNormExponents
     simpa using h7)
   have hDiffEq : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
     rw [sub_mul, hS, geom_sum₂_mul, map_sub, map_sub, map_pow, map_pow]; ring
-  rwa [hDiffEq, norm_neg, norm_mul, hBound104, one_mul] at h6
+  rwa [hDiffEq, norm_neg, norm_mul, hBound104, one_mul] at hNeZero82
 
 theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl p)
     (hNonzero : ι ≠ τ) :
@@ -476,12 +476,12 @@ theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* Pa
       Finset.card_range, ← Finset.sum_sub_distrib]
     exact norm_sum_le3 _ h0 fun i _ => h3 i
   have hn : 0 < ‖((m * p : ℕ) : PadicAlgCl p)‖ := norm_pos_iff.2 (Nat.cast_ne_zero.2 hmp)
-  have h6 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
+  have hNeZero82 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
     rw [map_div₀, norm_div, map_natCast, div_le_one hn, map_sub, map_mul, map_natCast]
     refine h5.trans (h1.le.trans ?_)
     rw [← one_div, div_le_iff₀ (by positivity)]
     exact torsionInput.one_le_norm_natCast_mul hmp
-  have h7 := h2 _ h6
+  have h7 := h2 _ hNeZero82
   have hBound104 : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
     have : (m : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hm0
     have : (p : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero

@@ -95,7 +95,7 @@ private theorem monicTransform_monic_natDegree (P₀ : F[X][X]) :
   rw [natDegree_add_eq_left_of_degree_lt (by simpa using hlt), natDegree_X_pow]
 
 private theorem monicTransform_root {t₀ y₀ : K} {P₀ : F[X][X]} (hn : 0 < P₀.natDegree)
-    (hRoot5 : P₀.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom y₀ = 0) :
+    (hEvalZero86 : P₀.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom y₀ = 0) :
     (monicTransform P₀).eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom
       (aeval t₀ P₀.leadingCoeff * y₀) = 0 := by
   have key : (monicTransform P₀).eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom
@@ -118,7 +118,7 @@ private theorem monicTransform_root {t₀ y₀ : K} {P₀ : F[X][X]} (hn : 0 < P
         omega
       rw [map_mul, map_pow, h]
       ring
-  rw [key, hRoot5, mul_zero]
+  rw [key, hEvalZero86, mul_zero]
 
 private theorem monicTransform_coeff_natDegree_le {P₀ : F[X][X]} {g : ℕ} (hIndexWeightEq : DegreeLe2 P₀ g)
     (i : ℕ) :
@@ -156,7 +156,7 @@ private theorem adjoin_sub_const_eq (t₀ : K) (e : F) : F⟮t₀ - algebraMap F
 omit [CharZero F] in
 private theorem minpoly_eq_of_monic_model {t₀ z : K} {L : IntermediateField F K} (hL : L = F⟮t₀⟯) {Q : F[X][X]}
     (hQ : Q.Monic) (hn : 0 < Q.natDegree) (ψ : F[X] →+* L) (hψ : ∀ p, (ψ p : K) = aeval t₀ p)
-    (hRoot5 : Q.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = 0)
+    (hEvalZero86 : Q.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = 0)
     (hIndexWeightEq : Q.natDegree = finrank F⟮t₀⟯ K) (htop : F⟮t₀, z⟯ = ⊤) :
     IsIntegral L z ∧ L⟮z⟯ = ⊤ ∧ minpoly L z = Q.map ψ := by
   have hfin : finrank L K = Q.natDegree := by rw [hIndexWeightEq, hL]
@@ -165,10 +165,10 @@ private theorem minpoly_eq_of_monic_model {t₀ z : K} {L : IntermediateField F 
   have hcomp : (algebraMap L K).comp ψ = (aeval t₀ : F[X] →ₐ[F] K).toRingHom :=
     RingHom.ext fun p => hψ p
   have htZeroMem2 : t₀ ∈ L := by rw [hL]; exact mem_adjoin_simple_self F t₀
-  have hRootMem4 : aeval z (Q.map ψ) = 0 := by
+  have hAevalPsi : aeval z (Q.map ψ) = 0 := by
     rw [aeval_def, eval₂_map, hcomp]
-    exact hRoot5
-  have hWeightSpan : L⟮z⟯ = ⊤ := by
+    exact hEvalZero86
+  have hAdjoinTop30 : L⟮z⟯ = ⊤ := by
     rw [eq_top_iff]
     intro x _
     have hx : x ∈ F⟮t₀, z⟯ := by rw [htop]; trivial
@@ -181,105 +181,105 @@ private theorem minpoly_eq_of_monic_model {t₀ z : K} {L : IntermediateField F 
       · rw [Set.mem_singleton_iff.mp h]
         exact mem_adjoin_simple_self L z
     exact hle hx
-  refine ⟨hz, hWeightSpan, (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hz) (hQ.map ψ)
-    (minpoly.dvd _ z hRootMem4) ?_).symm⟩
-  rw [hQ.natDegree_map, ← adjoin.finrank hz, hWeightSpan, IntermediateField.finrank_top', hfin]
+  refine ⟨hz, hAdjoinTop30, (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hz) (hQ.map ψ)
+    (minpoly.dvd _ z hAevalPsi) ?_).symm⟩
+  rw [hQ.natDegree_map, ← adjoin.finrank hz, hAdjoinTop30, IntermediateField.finrank_top', hfin]
 
 private theorem integral_expansion_of_resultant_ne_zero {Q : F[X][X]} (hQ : Q.Monic) (hn : 0 < Q.natDegree) {t₀ z : K}
-    {e : F} (ht : Transcendental F t₀) (hRoot5 : Q.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = 0)
+    {e : F} (ht : Transcendental F t₀) (hEvalZero86 : Q.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = 0)
     (hIndexWeightEq : Q.natDegree = finrank F⟮t₀⟯ K) (htop : F⟮t₀, z⟯ = ⊤)
     (hres : (Q.resultant (derivative Q)).eval e ≠ 0) (f : K)
     (hf : IsIntegral (Algebra.adjoin F {t₀ - algebraMap F K e}) f) :
     ∃ (q : F[X]) (c : ℕ → F[X]), q.eval 0 ≠ 0 ∧ aeval (t₀ - algebraMap F K e) q * f =
       ∑ j ∈ Finset.range Q.natDegree, aeval (t₀ - algebraMap F K e) (c j) * z ^ j := by
   set s := t₀ - algebraMap F K e with hsDef2
-  have htSpec : t₀ = s + algebraMap F K e := by rw [hsDef2]; ring
-  have hs : Transcendental F s := fun h => ht (by rw [htSpec]; exact h.add (isAlgebraic_algebraMap e))
-  have htZeroAux : t₀ ∈ Algebra.adjoin F {s} := by
-    rw [htSpec]
+  have htEq : t₀ = s + algebraMap F K e := by rw [hsDef2]; ring
+  have hs : Transcendental F s := fun h => ht (by rw [htEq]; exact h.add (isAlgebraic_algebraMap e))
+  have htMem : t₀ ∈ Algebra.adjoin F {s} := by
+    rw [htEq]
     exact add_mem (Algebra.self_mem_adjoin_singleton F s) (Subalgebra.algebraMap_mem _ e)
-  let φ : F[X] →+* Algebra.adjoin F {s} := (aeval (⟨t₀, htZeroAux⟩ : Algebra.adjoin F {s})).toRingHom
+  let φ : F[X] →+* Algebra.adjoin F {s} := (aeval (⟨t₀, htMem⟩ : Algebra.adjoin F {s})).toRingHom
   have hφ : ∀ p : F[X], ((φ p : Algebra.adjoin F {s}) : K) = aeval t₀ p := fun p =>
-    (aeval_algHom_apply (Algebra.adjoin F {s}).val (⟨t₀, htZeroAux⟩ : Algebra.adjoin F {s}) p).symm
+    (aeval_algHom_apply (Algebra.adjoin F {s}).val (⟨t₀, htMem⟩ : Algebra.adjoin F {s}) p).symm
   have hcomp : (algebraMap (Algebra.adjoin F {s}) K).comp φ = (aeval t₀ : F[X] →ₐ[F] K).toRingHom :=
     RingHom.ext fun p => hφ p
   have hQR : (Q.map φ).Monic := hQ.map φ
-  have hRootHtLe : aeval z (Q.map φ) = 0 := by
+  have hAevalPhi : aeval z (Q.map φ) = 0 := by
     rw [aeval_def, eval₂_map, hcomp]
-    exact hRoot5
-  have hzStep : IsIntegral (Algebra.adjoin F {s}) z := ⟨Q.map φ, hQR, hRootHtLe⟩
+    exact hEvalZero86
+  have hzIntegral : IsIntegral (Algebra.adjoin F {s}) z := ⟨Q.map φ, hQR, hAevalPhi⟩
   have : IsIntegrallyClosed (Algebra.adjoin F {s}) :=
     IsIntegrallyClosed.of_equiv (Polynomial.algEquivOfTranscendental F s hs).toRingEquiv
   have hadj : F⟮s⟯ = F⟮t₀⟯ := adjoin_sub_const_eq t₀ e
   let ψ : F[X] →+* F⟮s⟯ := (algebraMap (Algebra.adjoin F {s}) F⟮s⟯).comp φ
   have hψ : ∀ p, (ψ p : K) = aeval t₀ p := fun p => hφ p
-  obtain ⟨hAlgebraic, hWeightSpan, hBelowFind⟩ := minpoly_eq_of_monic_model hadj hQ hn ψ hψ hRoot5 hIndexWeightEq htop
+  obtain ⟨hIntegralZ, hAdjoinTop30, hBelowFind⟩ := minpoly_eq_of_monic_model hadj hQ hn ψ hψ hEvalZero86 hIndexWeightEq htop
   have : FiniteDimensional F⟮s⟯ K := Module.finite_of_finrank_pos (by rw [hadj, ← hIndexWeightEq]; exact hn)
   have hAdjoinTop23 : Algebra.adjoin F⟮s⟯ {z} = ⊤ := by
-    rw [← adjoin_simple_toSubalgebra_of_isAlgebraic hAlgebraic.isAlgebraic, hWeightSpan,
+    rw [← adjoin_simple_toSubalgebra_of_isAlgebraic hIntegralZ.isAlgebraic, hAdjoinTop30,
       IntermediateField.top_toSubalgebra]
-  let pb := PowerBasis.ofAdjoinEqTop' hAlgebraic hAdjoinTop23
+  let pb := PowerBasis.ofAdjoinEqTop' hIntegralZ hAdjoinTop23
   have hgen : pb.gen = z := PowerBasis.ofAdjoinEqTop'_gen _ _
   have hmem := Algebra.discr_mul_isIntegral_mem_adjoin F⟮s⟯ (R := Algebra.adjoin F {s}) (B := pb)
-    (by rw [hgen]; exact hzStep) hf
+    (by rw [hgen]; exact hzIntegral) hf
   rw [hgen] at hmem
   have hD := Algebra.discr_powerBasis_eq_norm F⟮s⟯ pb
   rw [hgen, hBelowFind] at hD
   obtain ⟨k, hk⟩ : ∃ k : ℕ, Algebra.discr F⟮s⟯ pb.basis =
       (-1) ^ k * Algebra.norm F⟮s⟯ (aeval z (Q.map ψ).derivative) := ⟨_, hD⟩
-  have hFin4 : finrank F⟮s⟯ K = Q.natDegree := by rw [hadj, ← hIndexWeightEq]
+  have hFinrankEq : finrank F⟮s⟯ K = Q.natDegree := by rw [hadj, ← hIndexWeightEq]
   obtain ⟨A, B, -, -, hAB⟩ :=
     exists_mul_add_mul_eq_C_resultant Q (derivative Q) le_rfl le_rfl (Or.inl hn.ne')
   have hwB : (derivative Q).eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z *
       B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = aeval t₀ (Q.resultant (derivative Q)) := by
     have h := congrArg (eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) hAB
-    rw [eval₂_add, eval₂_mul, eval₂_mul, hRoot5, zero_mul, zero_add, eval₂_C] at h
+    rw [eval₂_add, eval₂_mul, eval₂_mul, hEvalZero86, zero_mul, zero_add, eval₂_C] at h
     exact h
   have hCompAeval : (algebraMap F⟮s⟯ K).comp ψ = (aeval t₀ : F[X] →ₐ[F] K).toRingHom :=
     RingHom.ext fun p => hψ p
   have hw : aeval z (Q.map ψ).derivative =
       (derivative Q).eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z := by
     rw [derivative_map, aeval_def, eval₂_map, hCompAeval]
-  have hWitness : IsIntegral (Algebra.adjoin F {s}) (B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) := by
+  have hEvalIntegral : IsIntegral (Algebra.adjoin F {s}) (B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) := by
     have h : B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z = aeval z (B.map φ) := by
       rw [aeval_def, eval₂_map, hcomp]
     rw [h]
-    exact adjoin_le_integralClosure hzStep (aeval_mem_adjoin_singleton _ _)
-  have hAbsNLe := Algebra.isIntegral_norm (K := F⟮s⟯) hWitness
-  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hAbsNLe
+    exact adjoin_le_integralClosure hzIntegral (aeval_mem_adjoin_singleton _ _)
+  have hNormIntegral := Algebra.isIntegral_norm (K := F⟮s⟯) hEvalIntegral
+  obtain ⟨m, hm⟩ := IsIntegrallyClosed.isIntegral_iff.mp hNormIntegral
   have hnorm : Algebra.norm F⟮s⟯ (aeval z (Q.map ψ).derivative) *
       Algebra.norm F⟮s⟯ (B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) =
         ψ (Q.resultant (derivative Q)) ^ Q.natDegree := by
     rw [← map_mul, hw, hwB, ← hψ]
     have h := Algebra.norm_algebraMap (S := K) (ψ (Q.resultant (derivative Q)))
-    rw [hFin4] at h
+    rw [hFinrankEq] at h
     exact h
-  have hAux : Algebra.norm F⟮s⟯ (B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) *
+  have hNormEq : Algebra.norm F⟮s⟯ (B.eval₂ (aeval t₀ : F[X] →ₐ[F] K).toRingHom z) *
       Algebra.discr F⟮s⟯ pb.basis = (-1) ^ k * ψ (Q.resultant (derivative Q)) ^ Q.natDegree := by
     rw [hk, ← hnorm]
     ring
   let q : F[X] := (-1) ^ k * ((Q.resultant (derivative Q)).comp (X + C e)) ^ Q.natDegree
   have hEvalResultant : aeval s ((Q.resultant (derivative Q)).comp (X + C e)) =
       aeval t₀ (Q.resultant (derivative Q)) := by
-    rw [aeval_comp, map_add, aeval_X, aeval_C, ← htSpec]
-  have hqPos2 : q.eval 0 ≠ 0 := by
+    rw [aeval_comp, map_add, aeval_X, aeval_C, ← htEq]
+  have hqEvalNe : q.eval 0 ≠ 0 := by
     have h : q.eval 0 = (-1) ^ k * ((Q.resultant (derivative Q)).eval e) ^ Q.natDegree := by
       simp [q, eval_comp]
     rw [h]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hres)
-  have hMembership2 := Subalgebra.smul_mem _ hmem m
+  have hSmulMem := Subalgebra.smul_mem _ hmem m
   have heq : m • (Algebra.discr F⟮s⟯ pb.basis • f) = aeval s q * f := by
     rw [Algebra.smul_def, Algebra.smul_def, IsScalarTower.algebraMap_apply (Algebra.adjoin F {s})
-      F⟮s⟯ K m, hm, ← mul_assoc, ← map_mul, hAux]
+      F⟮s⟯ K m, hm, ← mul_assoc, ← map_mul, hNormEq]
     have h : algebraMap F⟮s⟯ K (ψ (Q.resultant (derivative Q))) =
         aeval t₀ (Q.resultant (derivative Q)) := hψ _
     simp only [q, map_mul, map_pow, map_neg, map_one, h, hEvalResultant]
-  rw [heq] at hMembership2
-  obtain ⟨p, hp⟩ := (Algebra.adjoin_singleton_eq_range_aeval (Algebra.adjoin F {s}) z).le hMembership2
+  rw [heq] at hSmulMem
+  obtain ⟨p, hp⟩ := (Algebra.adjoin_singleton_eq_range_aeval (Algebra.adjoin F {s}) z).le hSmulMem
   have hp2 : aeval z p = aeval s q * f := hp
   have hp' : aeval z (p %ₘ Q.map φ) = aeval z p := by
-    rw [modByMonic_eq_sub_mul_div p (Q.map φ), map_sub, map_mul, hRootHtLe, zero_mul, sub_zero]
-  have hDegBound : (p %ₘ Q.map φ).natDegree < Q.natDegree := by
+    rw [modByMonic_eq_sub_mul_div p (Q.map φ), map_sub, map_mul, hAevalPhi, zero_mul, sub_zero]
+  have hModDeg : (p %ₘ Q.map φ).natDegree < Q.natDegree := by
     have h := natDegree_modByMonic_lt p hQR (by
       intro h
       have h' := congrArg natDegree h
@@ -291,8 +291,8 @@ private theorem integral_expansion_of_resultant_ne_zero {Q : F[X][X]} (hQ : Q.Mo
     obtain ⟨c, hc⟩ := (Algebra.adjoin_singleton_eq_range_aeval F s).le ((p %ₘ Q.map φ).coeff j).2
     exact ⟨c, hc⟩
   choose c hc using hc
-  refine ⟨q, c, hqPos2, ?_⟩
-  rw [← hp2, ← hp', aeval_eq_sum_range' hDegBound]
+  refine ⟨q, c, hqEvalNe, ?_⟩
+  rw [← hp2, ← hp', aeval_eq_sum_range' hModDeg]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [hc j, Algebra.smul_def]
   rfl
@@ -342,20 +342,20 @@ theorem exists_good_shift_integral_expansion (G : ℕ → ℕ) (hG : Good G) {P�
       ∃ (q : F[X]) (c : ℕ → F[X]), q.eval 0 ≠ 0 ∧ aeval (t₀ - algebraMap F K e) q * f =
         ∑ j ∈ Finset.range P₀.natDegree, aeval (t₀ - algebraMap F K e) (c j) *
           (aeval t₀ P₀.leadingCoeff * y₀) ^ j := by
-  obtain ⟨hQ, hDegBound2⟩ := monicTransform_monic_natDegree P₀
-  have hn : 0 < (monicTransform P₀).natDegree := hDegBound2 ▸ hP₀.natDegree_pos
-  have hRoot5 := monicTransform_root (t₀ := t₀) hP₀.natDegree_pos hP₀.root
-  have hDegreeRank : (monicTransform P₀).natDegree = finrank F⟮t₀⟯ K := hDegBound2.trans hP₀.natDegree_eq
+  obtain ⟨hQ, hDegEq⟩ := monicTransform_monic_natDegree P₀
+  have hn : 0 < (monicTransform P₀).natDegree := hDegEq ▸ hP₀.natDegree_pos
+  have hEvalZero86 := monicTransform_root (t₀ := t₀) hP₀.natDegree_pos hP₀.root
+  have hDegFinrank : (monicTransform P₀).natDegree = finrank F⟮t₀⟯ K := hDegEq.trans hP₀.natDegree_eq
   have htop := adjoin_scaled_generator_eq_top hP₀
   let ψ : F[X] →+* F⟮t₀⟯ := (aeval (AdjoinSimple.gen F t₀)).toRingHom
   have hψ : ∀ p, (ψ p : K) = aeval t₀ p := fun p =>
     (aeval_algHom_apply (F⟮t₀⟯).val (AdjoinSimple.gen F t₀) p).symm
-  obtain ⟨hz, -, hBelowFind⟩ := minpoly_eq_of_monic_model rfl hQ hn ψ hψ hRoot5 hDegreeRank htop
+  obtain ⟨hz, -, hBelowFind⟩ := minpoly_eq_of_monic_model rfl hQ hn ψ hψ hEvalZero86 hDegFinrank htop
   have hinj : Function.Injective ψ := fun p p' h =>
     transcendental_iff_injective.mp hP₀.transcendental (by rw [← hψ, ← hψ, h])
   have hsep : ((monicTransform P₀).map ψ).Separable := hBelowFind ▸ (minpoly.irreducible hz).separable
   have hres := resultant_derivative_ne_zero_of_separable hinj hsep
-  obtain ⟨e, he, hRealization⟩ := exists_small_nat_nonroot hres
+  obtain ⟨e, he, heGood⟩ := exists_small_nat_nonroot hres
   refine ⟨e, ?_, fun f hf => ?_⟩
   · have hc := monicTransform_coeff_natDegree_le hIndexWeightEq
     have hb := nat_degree_resultant_le3 hc (nat_degree_coeff_derivative_le2 hc)
@@ -364,8 +364,8 @@ theorem exists_good_shift_integral_expansion (G : ℕ → ℕ) (hG : Good G) {P�
       have := hIndexWeightEq.1
       omega
     exact he.trans (hb.trans ((Nat.mul_le_mul_right _ hd).trans (cubic_bound_le_double_iterate G hG g)))
-  · obtain ⟨q, c, hq, h⟩ := integral_expansion_of_resultant_ne_zero hQ hn hP₀.transcendental hRoot5 hDegreeRank htop hRealization f hf
-    exact ⟨q, c, hq, by rw [h, hDegBound2]⟩
+  · obtain ⟨q, c, hq, h⟩ := integral_expansion_of_resultant_ne_zero hQ hn hP₀.transcendental hEvalZero86 hDegFinrank htop heGood f hf
+    exact ⟨q, c, hq, by rw [h, hDegEq]⟩
 
 end Local
 

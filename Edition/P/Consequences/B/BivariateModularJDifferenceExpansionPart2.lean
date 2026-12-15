@@ -38,12 +38,12 @@ private lemma antidiagonal_sum_mul_sub (q₁ q₂ : ℂ) (m : ℕ) :
 private lemma summable_j_difference_terms {c : ℕ → ℤ} {s M : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1)
     (hM : ∀ n, |(c n : ℝ)| * s ^ n ≤ M) {q₁ q₂ : ℂ} (h₁ : ‖q₁‖ ≤ s ^ 2) (h₂ : ‖q₂‖ ≤ s ^ 2) :
     Summable fun x : ℕ × ℕ => -(c (x.1 + x.2 + 2) : ℂ) * q₁ ^ (x.1 + 1) * q₂ ^ (x.2 + 1) := by
-  have hMBound : 0 ≤ M := le_trans (by positivity) (hM 0)
+  have hMNonneg : 0 ≤ M := le_trans (by positivity) (hM 0)
   have hg : Summable fun n : ℕ => s ^ n := summable_geometric_of_lt_one hs0 hs1
-  have hProdBound : Summable fun x : ℕ × ℕ => M * s * s ^ x.1 * (s * s ^ x.2) :=
+  have hSummable : Summable fun x : ℕ × ℕ => M * s * s ^ x.1 * (s * s ^ x.2) :=
     Summable.mul_of_nonneg (f := fun a => M * s * s ^ a) (g := fun b => s * s ^ b)
       (hg.mul_left (M * s)) (hg.mul_left s) (fun a => by positivity) (fun b => by positivity)
-  refine Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun x => ?_) hProdBound)
+  refine Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun x => ?_) hSummable)
   obtain ⟨a, b⟩ := x
   simp only [norm_mul, norm_neg, norm_pow, Complex.norm_intCast]
   calc |(c (a + b + 2) : ℝ)| * ‖q₁‖ ^ (a + 1) * ‖q₂‖ ^ (b + 1)
@@ -90,15 +90,15 @@ theorem exists_j_difference_expansion :
   have hc₂ := hc τ₂
   generalize qParam 1 (τ₁ : ℂ) = q₁ at h₁ hc₁ ⊢
   generalize qParam 1 (τ₂ : ℂ) = q₂ at h₂ hc₂ ⊢
-  obtain ⟨K, hKDef⟩ : ∃ K : ℕ × ℕ → ℂ,
+  obtain ⟨K, hK2⟩ : ∃ K : ℕ × ℕ → ℂ,
       ∀ x, K x = -(c (x.1 + x.2 + 2) : ℂ) * q₁ ^ (x.1 + 1) * q₂ ^ (x.2 + 1) := ⟨_, fun _ => rfl⟩
   have hKs : Summable K := by
-    simpa only [← hKDef] using summable_j_difference_terms hs0 hs1 hMs h₁ h₂
+    simpa only [← hK2] using summable_j_difference_terms hs0 hs1 hMs h₁ h₂
   set w := ∑' x, K x with hw
   have hK : HasSum K w := hKs.hasSum
   refine ⟨1 + w, ?_, ?_⟩
   ·
-    obtain ⟨H, hHDef⟩ : ∃ H : ℕ × ℕ → ℂ, ∀ x, H x =
+    obtain ⟨H, hH2⟩ : ∃ H : ℕ × ℕ → ℂ, ∀ x, H x =
         if x.1 ≠ 0 ∧ x.2 ≠ 0 then -(c (x.1 + x.2) : ℂ) * q₁ ^ x.1 * q₂ ^ x.2 else 0 :=
       ⟨_, fun _ => rfl⟩
     have hH : HasSum H w := by
@@ -108,7 +108,7 @@ theorem exists_j_difference_expansion :
         exact Prod.ext h.1 h.2
       refine (hinj.hasSum_iff fun x hx => ?_).mp ?_
       · obtain ⟨a, b⟩ := x
-        rw [hHDef]
+        rw [hH2]
         split_ifs with hab
         · exact absurd ⟨(a - 1, b - 1), Prod.ext (by dsimp only; omega) (by dsimp only; omega)⟩ hx
         · rfl
@@ -116,15 +116,15 @@ theorem exists_j_difference_expansion :
         funext x
         obtain ⟨a, b⟩ := x
         have hab : a + 1 + (b + 1) = a + b + 2 := by omega
-        simp [hHDef, hKDef, hab]
+        simp [hH2, hK2, hab]
     refine (Equiv.hasSum_iff (finTwoArrowEquiv' ℕ).symm).mp ?_
     convert (hasSum_ite_eq ((0 : ℕ), (0 : ℕ)) (1 : ℂ)).add hH using 1
     funext x
     obtain ⟨a, b⟩ := x
     rcases a with _ | a <;> rcases b with _ | b <;>
-      simp [coeff_j_difference_series, jDifferenceCoeff, hHDef]
+      simp [coeff_j_difference_series, jDifferenceCoeff, hH2]
   ·
-    have hFiberSum : ∀ m, ∑ x ∈ Finset.HasAntidiagonal.antidiagonal m, (q₂ - q₁) * K x =
+    have hAntidiag : ∀ m, ∑ x ∈ Finset.HasAntidiagonal.antidiagonal m, (q₂ - q₁) * K x =
         q₂ * ((c (m + 2) : ℂ) * q₁ ^ (m + 2)) - q₁ * ((c (m + 2) : ℂ) * q₂ ^ (m + 2)) := by
       intro m
       have h : ∑ x ∈ Finset.HasAntidiagonal.antidiagonal m, (q₂ - q₁) * K x =
@@ -133,7 +133,7 @@ theorem exists_j_difference_expansion :
         rw [Finset.sum_mul, Finset.mul_sum]
         refine Finset.sum_congr rfl fun x hx => ?_
         rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
-        rw [hKDef, hx]
+        rw [hK2, hx]
         ring
       rw [h, antidiagonal_sum_mul_sub]
       ring
@@ -143,7 +143,7 @@ theorem exists_j_difference_expansion :
         (hK.mul_left (q₂ - q₁))
       exact h1.sigma fun m =>
         Finset.hasSum (Finset.HasAntidiagonal.antidiagonal m) (fun x => (q₂ - q₁) * K x)
-    simp only [hFiberSum] at hB
+    simp only [hAntidiag] at hB
     have hA := (hasSum_nat_add_iff' 2).mpr ((hc₁.mul_left q₂).sub (hc₂.mul_left q₁))
     have he := hA.unique hB
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, hc0, hc1] at he

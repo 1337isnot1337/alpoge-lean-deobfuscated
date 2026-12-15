@@ -14,7 +14,7 @@ Reading edition of project 11:
 - `P.M21204` (lines 14–21, 33–46, 55–66): squarefree form predicates, admissible exponents,
   binary form bounds, Roth-type bounds, and sanity checks
 - `P.M94612` (lines 8–20): coefficient norm lower bound for nonzero forms
-- `P.M10391` (lines 20–28, 79–94): parameter formulas, positive-input bounds, shear extension,
+- `P.M10391` (lines 18, 20, 24–28, 79–94): parameter formulas, positive-input bounds, shear extension,
   and the binary-form-to-Roth reduction predicate
 - `P.M45653` (lines 6–7) & `Statements.EffectiveRoth` (lines 12–25): public Roth cutoff and statement
 -/
@@ -69,7 +69,7 @@ def PositiveInputBound (d : ℕ) (κ C : ℝ) (F : MvPolynomial (Fin 2) ℤ) : P
     evalForm F x y ≠ 0 → C * (1 + Real.log (formNorm F)) ≤ Real.log (min x y : ℝ) →
     ((d : ℝ) - κ) * Real.log (min x y : ℝ) < Real.log |(evalForm F x y : ℝ)|
 
--- Project 11 · P.M10391 · lines 18, 20–28
+-- Project 11 · P.M10391 · lines 18, 20, 24–28
 def scaledCutoff (J₀ Q k : ℕ) : ℕ := (J₀ + Q + 1) * (k + 1) ^ 2
 def shearCutoff (C d : ℕ) : ℕ := (C + 1) * (d + 2) ^ 2
 def paramN (d t : ℕ) : ℕ := 12 * (Nat.log 2 d + 1) * (t + 1) ^ 2 + 2

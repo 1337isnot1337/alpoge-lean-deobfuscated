@@ -55,7 +55,7 @@ structure WittOrbitPoints where
     HasGeometricApproximation p (fun D => X.scale2 D (inverseFrobeniusWord D u)) (pt w)
   move : ∀ (g : LinearGroup p m) (w : WittCoordinates3 p), w 0 = 0 → g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 →
     X.a g • pt w = pt (liftedGeneratorAction g w)
-  torusElement : ∀ a (t : (PrimeFieldClosure p)ˣ) (w : WittCoordinates3 p), a ≠ 0 → w 0 = 0 →
+  torAction : ∀ a (t : (PrimeFieldClosure p)ˣ) (w : WittCoordinates3 p), a ≠ 0 → w 0 = 0 →
     HasGeometricApproximation p (fun D => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • pt w)
       (pt (w.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * w a)))
 
@@ -65,7 +65,7 @@ structure WittOrbitLines extends WittOrbitPoints X where
       v.CompatibleOrder (m + 1) v' →
     line v j = line v' j
   int : ∀ (a : LevelVector p m) j, a 0 = 0 → IsPrimitive2 a → j ≤ m + 1 → line (liftLevelVector a) j = X.ζ (linearCombo a j)
-  generatorCase : ∀ (g : LinearGroup p m) (v : WittCoordinates3 p) j, v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 →
+  shiftBound4 : ∀ (g : LinearGroup p m) (v : WittCoordinates3 p) j, v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 →
       g.1 (basisVector 0) = basisVector 0 →
     modularAction g (hyp 1 0) = hyp 1 0 → X.a g • line v j = line (liftedGeneratorAction g v) j
   unitScale2 : ∀ a (t : (PrimeFieldClosure p)ˣ) (v : WittCoordinates3 p) j, a ≠ 0 → v 0 = 0 → v.IsPrimitive3 → j ≤ m + 1 →
@@ -140,7 +140,7 @@ structure WittFrameBaseLaws (ζ : PrimePowerCombination W n) (ξ : WittFrameComb
       (w w' : Matrix σ A (ResidueClosureWittVectors p)) a,
     Uniform2 (fun ω α => Z α ω) → IsFrame2 w → (∀ α l, (p : ResidueClosureWittVectors p) ^ n ∣ w α l - w' α l) → ξ Z w a =
         ξ Z w' a
-  torusElement : ∀ {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n)) (l : A),
+  torAction : ∀ {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n)) (l : A),
       Uniform2 (fun ω α => Z α ω) →
     ∃ N, ColumnTorusCompatibility ζ ξ Z l N
   remove_basic_tensor : ∀ {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -239,7 +239,7 @@ def CoreAuxiliaryEstimatesExist : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p
 def ReductionToCoreAuxiliaryEstimates : Prop := CoreAuxiliaryEstimatesExist → primePowerLiftsWithLevelRealizations
 
 theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaws) (cmFieldPropertiesProof : WittMatrixGenerationModPow) (frame : WittFrameCompletion)
-    (congr : ForAllOddPrimeTorusOrbits fun X => WordCongruenceApproximation X) (hCauchy3 : ForAllOddPrimeTorusOrbits fun X => WordCauchyEstimate X)
+    (congr : ForAllOddPrimeTorusOrbits fun X => WordCongruenceApproximation X) (hUniform26 : ForAllOddPrimeTorusOrbits fun X => WordCauchyEstimate X)
     (orbit : OrbitPointsOfWordEstimates)
     (line : OrbitLinesOfOrbitPoints) (reindex2 : OrbitLineRenamingCompatibility) (rule : FrameGradingsOfOrbitLines) (transport : FrameTransportOfGenerationAndCompletion)
     (additionLawsExistIff : FrameCombinationLawsOfTransport)
@@ -250,7 +250,7 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
   have odd : p ≠ 2 := by have := S.hScaledBound8; omega
   have lines : ForAllOddPrimeTorusOrbits fun X => Nonempty (WittOrbitLines X) := fun p _ m Ω κ X h =>
     line lim cmFieldPropertiesProof frame p m Ω κ X h (orbit lim p m Ω κ X h (congr p m Ω κ X h)
-        (hCauchy3 p m Ω κ X h))
+        (hUniform26 p m Ω κ X h))
   have full : ∀ o, ∃ ξ, IsAdmissibleFrameCombination S U lam o ξ := fun o => by
     obtain ⟨ξ, hξ⟩ := rule lim reindex2 lines p c.W' D S U lam o hU hI ok
     have ex := S.exact hU hI ok (o + 1)
@@ -266,10 +266,10 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
   have tr : frameTransport fun Z w a => c.shiftIncrement (ξ Z w a) :=
       transport cmFieldPropertiesProof frame p _ _ _ _ _ m.succ_pos odd ex rule'
   have fr := additionLawsExistIff lim p _ _ _ _ _ m.succ_pos odd ex rule' tr
-  have hAdmissible4 : rowInterpolationGramBound (fun Z w a => c.shiftIncrement (ξ Z w a)) _ :=
+  have hComposedXi : rowInterpolationGramBound (fun Z w a => c.shiftIncrement (ξ Z w a)) _ :=
       saturated_of_lift_base lim p _ _ _ _ _ m.succ_pos odd ex rule' tr fr act'
   exact ⟨_, ex, fr, modulus lim p _ _ _ _ _ m.succ_pos odd ex rule' fr _ _
-      (frame_laws_pushforward c (S.scheme_tensor_admissible ok.pf ok.le)), hAdmissible4,
-    fibre p _ _ _ _ _ m.succ_pos odd ex rule' fr hAdmissible4, tr, act'⟩
+      (frame_laws_pushforward c (S.scheme_tensor_admissible ok.pf ok.le)), hComposedXi,
+    fibre p _ _ _ _ _ m.succ_pos odd ex rule' fr hComposedXi, tr, act'⟩
 
 end ArithmeticCore.NumberFields

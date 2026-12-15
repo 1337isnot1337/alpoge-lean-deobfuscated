@@ -51,65 +51,65 @@ private lemma finitePlace_three_le_one (w : FinitePlace F) : w (3 : F) ≤ 1 := 
   exact (w.add_le 2 1).trans (by simp [h2])
 
 theorem infinitePlace_weighted_bound (hloc : EllipticLocalEstimates) (v : InfinitePlace F)
-    (hReduction : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0) :
+    (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0) :
     ∃ e, ∀ i, v (![x ^ 6, a ^ 3, b ^ 2] i) ≤ v (y * auxRatios a x y e) ^ 12 := by
   obtain ⟨e, h1, h2, h3⟩ := exists_ratio_index_dominating v.1 hx hy hdy
-  obtain ⟨⟨hX, -⟩, ⟨hA, -⟩, ⟨hB, -⟩⟩ := (hloc F v.1 a b x y hReduction hx hy hdy).1 _ h1 h2 h3
+  obtain ⟨⟨hX, -⟩, ⟨hA, -⟩, ⟨hB, -⟩⟩ := (hloc F v.1 a b x y hOnCurve2 hx hy hdy).1 _ h1 h2 h3
   refine ⟨e, fun i => ?_⟩
   simp only [← InfinitePlace.coe_apply] at hX hA hB
   set μ := v (y * auxRatios a x y e)
   have hμ : 0 ≤ μ := apply_nonneg _ _
-  have hvAux11 : v (3 : F) = 3 := by simpa using v.map_natCast 3
-  have hPow27 : v (27 : F) = 27 := by simpa using v.map_natCast 27
-  rw [map_mul, hvAux11] at hX hA
-  rw [map_mul, hPow27] at hB
+  have hVThree : v (3 : F) = 3 := by simpa using v.map_natCast 3
+  have hTwentySeven2 : v (27 : F) = 27 := by simpa using v.map_natCast 27
+  rw [map_mul, hVThree] at hX hA
+  rw [map_mul, hTwentySeven2] at hB
   simp only [Nat.cast_one, one_mul, Nat.cast_ofNat] at hX hA hB
   have hx0 := apply_nonneg v x
   have ha0 := apply_nonneg v a
-  have hNonneg6 := apply_nonneg v b
+  have hVbNonneg := apply_nonneg v b
   fin_cases i
   · have h : v x ≤ μ ^ 2 := by nlinarith
     simpa [map_pow, ← pow_mul] using pow_le_pow_left₀ hx0 h 6
   · have h : v a ≤ μ ^ 4 := by nlinarith
     simpa [map_pow, ← pow_mul] using pow_le_pow_left₀ ha0 h 3
   · have h : v b ≤ μ ^ 6 := by nlinarith [pow_nonneg hμ 6]
-    simpa [map_pow, ← pow_mul] using pow_le_pow_left₀ hNonneg6 h 2
+    simpa [map_pow, ← pow_mul] using pow_le_pow_left₀ hVbNonneg h 2
 
 theorem finitePlace_weighted_bound (hloc : EllipticLocalEstimates) (w : FinitePlace F)
-    (hReduction : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0) :
+    (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b) (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0) :
     ∃ e, ∀ i, w 3 ^ 6 * w (![x ^ 6, a ^ 3, b ^ 2] i) ≤ w (y * auxRatios a x y e) ^ 12 := by
   obtain ⟨e, h1, h2, h3⟩ := exists_ratio_index_dominating w.1 hx hy hdy
   have hna : IsNonarchimedean w.1 := fun s t => w.add_le s t
-  obtain ⟨⟨-, hX⟩, ⟨-, hA⟩, ⟨-, hB⟩⟩ := (hloc F w.1 a b x y hReduction hx hy hdy).1 _ h1 h2 h3
+  obtain ⟨⟨-, hX⟩, ⟨-, hA⟩, ⟨-, hB⟩⟩ := (hloc F w.1 a b x y hOnCurve2 hx hy hdy).1 _ h1 h2 h3
   replace hX : w 3 * w x ≤ w (y * auxRatios a x y e) ^ 2 := by
     simpa [← FinitePlace.coe_apply, map_mul] using hX hna
   replace hA : w 3 * w a ≤ w (y * auxRatios a x y e) ^ 4 := by
     simpa [← FinitePlace.coe_apply, map_mul] using hA hna
   replace hB : w 3 ^ 3 * w b ≤ w (y * auxRatios a x y e) ^ 6 := by
-    have hPow27 : w (27 : F) = w 3 ^ 3 := by rw [← map_pow]; norm_num
-    simpa [← FinitePlace.coe_apply, map_mul, hPow27] using hB hna
+    have hTwentySeven2 : w (27 : F) = w 3 ^ 3 := by rw [← map_pow]; norm_num
+    simpa [← FinitePlace.coe_apply, map_mul, hTwentySeven2] using hB hna
   refine ⟨e, fun i => ?_⟩
   set μ := w (y * auxRatios a x y e)
-  have hThirtyLe := apply_nonneg w (3 : F)
+  have hW3Nonneg := apply_nonneg w (3 : F)
   have h31 := finitePlace_three_le_one w
   fin_cases i
-  · have := pow_le_pow_left₀ (mul_nonneg hThirtyLe (apply_nonneg w x)) hX 6
+  · have := pow_le_pow_left₀ (mul_nonneg hW3Nonneg (apply_nonneg w x)) hX 6
     simpa [map_pow, mul_pow, ← pow_mul] using this
-  · have := pow_le_pow_left₀ (mul_nonneg hThirtyLe (apply_nonneg w a)) hA 3
-    have hPowUpper4 : w 3 ^ 3 ≤ 1 := pow_le_one₀ hThirtyLe h31
+  · have := pow_le_pow_left₀ (mul_nonneg hW3Nonneg (apply_nonneg w a)) hA 3
+    have hW3CubeLe : w 3 ^ 3 ≤ 1 := pow_le_one₀ hW3Nonneg h31
     have key : w 3 ^ 6 * w a ^ 3 ≤ (w 3 * w a) ^ 3 := by
       rw [mul_pow, show w 3 ^ 6 = w 3 ^ 3 * w 3 ^ 3 by ring, mul_assoc]
-      exact mul_le_of_le_one_left (by positivity) hPowUpper4
+      exact mul_le_of_le_one_left (by positivity) hW3CubeLe
     simpa [map_pow, ← pow_mul] using key.trans this
-  · have := pow_le_pow_left₀ (mul_nonneg (pow_nonneg hThirtyLe 3) (apply_nonneg w b)) hB 2
+  · have := pow_le_pow_left₀ (mul_nonneg (pow_nonneg hW3Nonneg 3) (apply_nonneg w b)) hB 2
     simpa [map_pow, mul_pow, ← pow_mul] using this
 
-theorem exists_index_unit_at_good_place (hloc : EllipticLocalEstimates) (w : FinitePlace F) (h6 : w 6 = 1) (ha : w a ≤ 1)
-    (hb : w b ≤ 1) (hxw : w x ≤ 1) (hΔ : w (4 * a ^ 3 + 27 * b ^ 2) = 1) (hReduction : y ^ 2 = x ^ 3 + a * x + b)
+theorem exists_index_unit_at_good_place (hloc : EllipticLocalEstimates) (w : FinitePlace F) (hSixVal2 : w 6 = 1) (ha : w a ≤ 1)
+    (hb : w b ≤ 1) (hxw : w x ≤ 1) (hΔ : w (4 * a ^ 3 + 27 * b ^ 2) = 1) (hOnCurve2 : y ^ 2 = x ^ 3 + a * x + b)
     (hx : x ≠ 0) (hy : y ≠ 0) (hdy : 3 * x ^ 2 + a ≠ 0) :
     ∃ e, w (auxCoordinates a x y e) = 1 ∧ w (y * auxRatios a x y e) = 1 := by
   have hna : IsNonarchimedean w.1 := fun s t => w.add_le s t
-  rcases (hloc F w.1 a b x y hReduction hx hy hdy).2 hna h6 ha hb hxw hΔ with ⟨hy1, hx1 | hx1⟩ | ⟨hBasicBound, hy1⟩
+  rcases (hloc F w.1 a b x y hOnCurve2 hx hy hdy).2 hna hSixVal2 ha hb hxw hΔ with ⟨hy1, hx1 | hx1⟩ | ⟨hHalfVal, hy1⟩
   · change w y = 1 at hy1
     change w x = 1 at hx1
     refine ⟨0, by simpa [auxCoordinates] using hx1, ?_⟩
@@ -118,9 +118,9 @@ theorem exists_index_unit_at_good_place (hloc : EllipticLocalEstimates) (w : Fin
     change w (x + 1) = 1 at hx1
     refine ⟨3, by simpa [auxCoordinates] using hx1, ?_⟩
     simp [auxRatios, map_mul, hx1, hy1]
-  · change w ((3 * x ^ 2 + a) / 2) = 1 at hBasicBound
+  · change w ((3 * x ^ 2 + a) / 2) = 1 at hHalfVal
     change w (y + 1) = 1 at hy1
-    have hyAux16 : y + 1 ≠ 0 := by
+    have hYSuccNe : y + 1 ≠ 0 := by
       intro h
       rw [h, map_zero] at hy1
       exact zero_ne_one hy1
@@ -128,6 +128,6 @@ theorem exists_index_unit_at_good_place (hloc : EllipticLocalEstimates) (w : Fin
     have heq : y * auxRatios a x y 4 = (3 * x ^ 2 + a) / 2 / (y + 1) := by
       simp only [auxRatios, Matrix.cons_val]
       field_simp
-    rw [heq, map_div₀, hBasicBound, hy1, div_one]
+    rw [heq, map_div₀, hHalfVal, hy1, div_one]
 
 end ArithmeticResults.Integral

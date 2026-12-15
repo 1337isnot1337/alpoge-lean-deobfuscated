@@ -22,17 +22,17 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
   lines : Set s.LineIndex
   line : Fin (weightSpaceDimension s.σ.g 4) → s.LineIndex
   to_exp_poly : Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
-  hIntIndicator : Fin (weightSpaceDimension s.σ.g 4) → Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
+  shiftedIndex4 : Fin (weightSpaceDimension s.σ.g 4) → Fin (weightSpaceDimension s.σ.g 4) → ExtendedBasisIndex s.σ.g → Fin s.traceExponentCount
   index : Fin (weightSpaceDimension s.σ.g 4) → Fin (s.nodeErrorBound + 1)
-  line_family_mem_cone : ∀ l, line l ∈ lines
-  indicator_eq2 : ∀ l c i, (hIntIndicator l c i : ℕ) = to_exp_poly l i + if i = s.pivotBasisIndex c then 1 else 0
+  lineMem : ∀ l, line l ∈ lines
+  indicator_eq2 : ∀ l c i, (shiftedIndex4 l c i : ℕ) = to_exp_poly l i + if i = s.pivotBasisIndex c then 1 else 0
 
 namespace TraceMatrixPattern
 
 variable {s : WeightedBasisSetup}
 
 instance : Finite (TraceMatrixPattern s) :=
-  Finite.of_injective (fun t : TraceMatrixPattern s => (t.infinite, t.good, t.lines, t.line, t.to_exp_poly, t.hIntIndicator, t.index))
+  Finite.of_injective (fun t : TraceMatrixPattern s => (t.infinite, t.good, t.lines, t.line, t.to_exp_poly, t.shiftedIndex4, t.index))
     fun t t' h => by
       simp only [Prod.mk.injEq] at h
       obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := h
@@ -40,22 +40,22 @@ instance : Finite (TraceMatrixPattern s) :=
 
 def infiniteIndicator (t : TraceMatrixPattern s) : ℕ := if t.infinite then 1 else 0
 
-def scale_transfer_props {R : Type} [CommRing R] (t : TraceMatrixPattern s) (A : ℕ) (tendsto_inv_one : WeightedBasisIndex s.σ.g → R) (scale33 : R) :
+def scale_transfer_props {R : Type} [CommRing R] (t : TraceMatrixPattern s) (A : ℕ) (weights18 : WeightedBasisIndex s.σ.g → R) (scale33 : R) :
     ExtendedBasisIndex s.σ.g → R
-  | .inl i => if t.infinite then (if i.1.1 = 4 then tendsto_inv_one i else scale33 ^ A) else 1
+  | .inl i => if t.infinite then (if i.1.1 = 4 then weights18 i else scale33 ^ A) else 1
   | .inr true => 1
   | .inr false => if t.good then 1 else 0
 
 def toSelection (Λ : Set (TraceMatrixPattern s)) (A : ℕ) (pivot : Fin (weightSpaceDimension s.σ.g 4)) : LineClassSelection s Λ where
   lines f := f.1.lines
   ε f := f.1.infiniteIndicator
-  epsilon_le_one_hundredth f := by unfold infiniteIndicator; split_ifs <;> simp
+  hBoundOne6 f := by unfold infiniteIndicator; split_ifs <;> simp
   A := A
   pivot := pivot
   line f := f.1.line
-  line_family_mem_cone f := f.1.line_family_mem_cone
+  lineMem f := f.1.lineMem
   to_exp_poly f := f.1.to_exp_poly
-  hIntIndicator f := f.1.hIntIndicator
+  shiftedIndex4 f := f.1.shiftedIndex4
   indicator_eq2 f := f.1.indicator_eq2
   index f l := f.1.index l
 
@@ -68,7 +68,7 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
   (sc : ExtendedBasisIndex s.σ.g → X.F)
 
 def traceCoefficientMatrix : Matrix (Fin (weightSpaceDimension s.σ.g 4)) (Fin (weightSpaceDimension s.σ.g 4)) X.F := Matrix.of fun l a =>
-  ((C.eventual_base_mem (t.line l)).tracePoly (∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^ (t.hIntIndicator l a c : ℕ))).coeff (t.index l)
+  ((C.eventual_base_mem (t.line l)).tracePoly (∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^ (t.shiftedIndex4 l a c : ℕ))).coeff (t.index l)
 
 variable (z : X.F) (pivot : Fin (weightSpaceDimension s.σ.g 4))
 
@@ -94,12 +94,12 @@ structure LocalTraceScalingData (V : ReducedBasisFamily hT s d Ω) (pivot : Fin 
   parameterData : InfinitePlace (V.X o).F → TraceMatrixPattern s
   q_pos : 0 < q
   uCondition : 0 < U
-  single_one_ne_zero2 : ∀ i, t i ≠ 0
-  eventually_log_q_le_log_J_mul : Real.log q ≤ c * V.J o
-  log_U_le : Real.log U ≤ c * V.J o
+  base_cond : ∀ i, t i ≠ 0
+  index_bound2 : Real.log q ≤ c * V.J o
+  range_cond : Real.log U ≤ c * V.J o
   indexCondition : ∀ i, ht (t i) ≤ c * V.J o
   globalCondition : δ * V.J o / 8 ≤ Real.log q
-  archimedean_assembly_bound : ∀ (v : InfinitePlace (V.X o).F) a,
+  valuation_cond : ∀ (v : InfinitePlace (V.X o).F) a,
     v (t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩ * (q : (V.X o).F)⁻¹ ^ 8) ≤ 2
   localCondition : ∀ l, (V.C o).FinitePlaceMatrixBounds (V.f o) (initialData6 l)
     ((initialData6 l).scale_transfer_props A (fun i => (t i)⁻¹) (q : (V.X o).F)⁻¹) U pivot l

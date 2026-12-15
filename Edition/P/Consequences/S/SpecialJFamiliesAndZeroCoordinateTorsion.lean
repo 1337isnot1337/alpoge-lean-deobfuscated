@@ -38,13 +38,13 @@ theorem special_family_c6_ne_zero_at_zero [CharZero K] {j₀ : ℤ} (hj : j₀ =
     WeierstrassCurve.b₆]
 
 theorem special_family_root_of_unity_scaling {j₀ : ℤ} (hj : j₀ = 0 ∨ j₀ = 1728) (ζ : Kˣ)
-    (h4 : j₀ = 1728 → (ζ : K) ^ 4 = 1) (h6 : j₀ = 0 → (ζ : K) ^ 6 = 1) :
+    (h4 : j₀ = 1728 → (ζ : K) ^ 4 = 1) (hSixthRootOfJZero : j₀ = 0 → (ζ : K) ^ 6 = 1) :
     ({ u := ζ, r := 0, s := 0, t := 0 } : VariableChange K) • specialJFamily j₀ (0 : K) =
       specialJFamily j₀ 0 := by
   rcases hj with rfl | rfl
   · rw [variableChange_def]
     simp only [specialJFamily]
-    norm_num [h6 rfl]
+    norm_num [hSixthRootOfJZero rfl]
   · rw [variableChange_def]
     simp only [specialJFamily]
     norm_num [h4 rfl]
@@ -59,17 +59,17 @@ private theorem geometric_series_mul_one_sub_pow (k : ℕ) (hk : 0 < k) :
   · simp [Nat.not_le.mpr hk]
   · have hn' : n ≠ 0 := hn.ne'
     simp only [hn', ↓reduceIte, coeff_mk]
-    by_cases hUpper13 : k ≤ n
+    by_cases hKLeN4 : k ≤ n
     · have hiff : k ∣ n - k ↔ k ∣ n := by
         constructor
         · intro h
           have h' := Nat.dvd_add h (dvd_refl k)
-          rwa [Nat.sub_add_cancel hUpper13] at h'
+          rwa [Nat.sub_add_cancel hKLeN4] at h'
         · intro h
           exact Nat.dvd_sub h (dvd_refl k)
-      simp [hUpper13, hiff]
-    · have hd : ¬ k ∣ n := fun h => hUpper13 (Nat.le_of_dvd hn h)
-      simp [hUpper13, hd]
+      simp [hKLeN4, hiff]
+    · have hd : ¬ k ∣ n := fun h => hKLeN4 (Nat.le_of_dvd hn h)
+      simp [hKLeN4, hd]
 
 theorem jInv_familyCurve_sub_expansion [CharZero K] {j₀ : ℤ} (hj : j₀ = 0 ∨ j₀ = 1728) :
     ∃ U : K⟦X⟧, jInv2 (specialJFamily j₀ (HahnSeries.single 1 1 : LaurentSeries K)) - j₀ =
@@ -96,7 +96,7 @@ theorem jInv_familyCurve_sub_expansion [CharZero K] {j₀ : ℤ} (hj : j₀ = 0 
       hcoeff 3 (-1728)⟩
     have hA1 := key 3 (by norm_num)
     set A := HahnSeries.ofPowerSeries ℤ K (geometricPowerSeries 3)
-    have htLower : (1 - t ^ 3) ≠ 0 := right_ne_zero_of_mul (hA1.symm ▸ one_ne_zero)
+    have hOneSubPowNeZero : (1 - t ^ 3) ≠ 0 := right_ne_zero_of_mul (hA1.symm ▸ one_ne_zero)
     rw [map_mul, map_mul, map_pow, hX, HahnSeries.ofPowerSeries_C]
     have hΔ : (specialJFamily (0 : ℤ) t).Δ = -1259712 * (1 - t ^ 3) := by
       simp only [specialJFamily, h0, ↓reduceIte]
@@ -104,21 +104,21 @@ theorem jInv_familyCurve_sub_expansion [CharZero K] {j₀ : ℤ} (hj : j₀ = 0 
         WeierstrassCurve.b₆, WeierstrassCurve.b₈]
       ring
     have hDiscNeZero : (specialJFamily (0 : ℤ) t).Δ ≠ 0 := by
-      rw [hΔ]; exact mul_ne_zero (by norm_num) htLower
-    have hcFour : (specialJFamily (0 : ℤ) t).c₄ = 1296 * t := by
+      rw [hΔ]; exact mul_ne_zero (by norm_num) hOneSubPowNeZero
+    have hCFourEq2 : (specialJFamily (0 : ℤ) t).c₄ = 1296 * t := by
       simp only [specialJFamily, h0, ↓reduceIte]
       norm_num [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
       ring
     have hC : HahnSeries.C (((-1728 : ℤ) : K)) = (-1728 : LaurentSeries K) := by
       push_cast; rw [map_neg, map_ofNat]
-    rw [jInv2, hC, sub_eq_iff_eq_add, div_eq_iff hDiscNeZero, hΔ, hcFour]
+    rw [jInv2, hC, sub_eq_iff_eq_add, div_eq_iff hDiscNeZero, hΔ, hCFourEq2]
     push_cast
     linear_combination (-(1259712 * 1728) * t ^ 3) * hA1
   · simp only [↓reduceIte]
     refine ⟨PowerSeries.C ((1728 : ℤ) : K) * geometricPowerSeries 2, ?_, by simp [geometricPowerSeries], hcoeff 2 1728⟩
     have hA1 := key 2 (by norm_num)
     set A := HahnSeries.ofPowerSeries ℤ K (geometricPowerSeries 2)
-    have htLower : (1 - t ^ 2) ≠ 0 := right_ne_zero_of_mul (hA1.symm ▸ one_ne_zero)
+    have hOneSubPowNeZero : (1 - t ^ 2) ≠ 0 := right_ne_zero_of_mul (hA1.symm ▸ one_ne_zero)
     rw [map_mul, map_mul, map_pow, hX, HahnSeries.ofPowerSeries_C]
     have hΔ : (specialJFamily (1728 : ℤ) t).Δ = 1259712 * (1 - t ^ 2) := by
       simp only [specialJFamily, ↓reduceIte]
@@ -126,13 +126,13 @@ theorem jInv_familyCurve_sub_expansion [CharZero K] {j₀ : ℤ} (hj : j₀ = 0 
         WeierstrassCurve.b₆, WeierstrassCurve.b₈]
       ring
     have hDiscNeZero : (specialJFamily (1728 : ℤ) t).Δ ≠ 0 := by
-      rw [hΔ]; exact mul_ne_zero (by norm_num) htLower
-    have hcFour : (specialJFamily (1728 : ℤ) t).c₄ = 1296 := by
+      rw [hΔ]; exact mul_ne_zero (by norm_num) hOneSubPowNeZero
+    have hCFourEq2 : (specialJFamily (1728 : ℤ) t).c₄ = 1296 := by
       simp only [specialJFamily, ↓reduceIte]
       norm_num [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
     have hC : HahnSeries.C (((1728 : ℤ) : K)) = (1728 : LaurentSeries K) := by
       push_cast; rw [map_ofNat]
-    rw [jInv2, hC, sub_eq_iff_eq_add, div_eq_iff hDiscNeZero, hΔ, hcFour]
+    rw [jInv2, hC, sub_eq_iff_eq_add, div_eq_iff hDiscNeZero, hΔ, hCFourEq2]
     push_cast
     linear_combination (-(1259712 * 1728) * t ^ 2) * hA1
 

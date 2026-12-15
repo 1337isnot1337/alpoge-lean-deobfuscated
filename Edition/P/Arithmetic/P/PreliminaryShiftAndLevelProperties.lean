@@ -8,7 +8,7 @@ import P.Arithmetic.P.PreliminaryLevelConstructions
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.PreliminaryApproximation
+namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 def IndependentExtension : Prop := ∀ {Γ Δ Θ : Type} {T : SampleDomain → Γ} {Z : SampleDomain → Δ} {E : SampleDomain → Θ},
@@ -232,4 +232,4 @@ def ChainShiftAndLowerBounds : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {
   ApproxPrimeShift (restrictTo (insert (c.name n) I)) x ((l / lowerScaleNN η l) • u) (n - i) m J (4 * n * e) ∧
     Lower (restrictTo (insert (c.name n) I)) x ((l / lowerScaleNN η l) • u) (fun E => l • L.G (n - i) E) (2 * δ)
 
-end ArithmeticCore.E.PreliminaryApproximation
+end ArithmeticCore.E.Admissible9

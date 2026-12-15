@@ -55,11 +55,11 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
         (((hy l ∅).trans_eq (if_pos rfl)).trans ((le_mul_of_one_le_left (Real.exp_pos _).le
           (Real.one_le_exp (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)))).trans_eq (one_mul _).symm))
       rw [show y l I = 0 from if hI : I = ∅ then hI ▸ h₀ else side l I hI, zero_mul, zero_mul]
-  obtain ⟨gamma3, hTail⟩ := ((hMainApp K hN).2 R.Z (budget K dep τ) R.hCoordFamily hInit.card.1).2.2
+  obtain ⟨hPairLeft, hPairRight⟩ := ((hMainApp K hN).2 R.Z (budget K dep τ) R.hCoordFamily hInit.card.1).2.2
     (fun β : SignedDigitExpansion dep => (Sum.inr (β, false) : LayeredIndex K dep)) (fun β => .inr (β, true))
     (fun β => y (G.SignedDigitExpansion.slot β)) hInjPair (fun _ => le_rfl) hCoordBound
-  have hW : IsAdapted (renameFamily2 gamma3 R.Z) (map_mem2 (rightDigitShear K dep y) R.Z) (K.π / 4) := hTail
-  have hAdaptedRename : IsAdapted (renameFamily2 gamma3 (R.Z ∘ Prod.map Sum.inl id))
+  have hW : IsAdapted (renameFamily2 hPairLeft R.Z) (map_mem2 (rightDigitShear K dep y) R.Z) (K.π / 4) := hPairRight
+  have hAdaptedRename : IsAdapted (renameFamily2 hPairLeft (R.Z ∘ Prod.map Sum.inl id))
       (fun (x : DigitLayerIndex K dep × K.C) (ω : SampleDomain) => map_mem2 (rightDigitShear K dep y) R.Z (.inl x.1, x.2) ω) (K.π / 4) :=
     hEval _ _ _ hW fun (x : DigitLayerIndex K dep × K.C) v => v (.inl x.1, x.2)
   have hFunEq : (fun (x : DigitLayerIndex K dep × K.C) (ω : SampleDomain) => map_mem2 (rightDigitShear K dep y) R.Z (.inl x.1, x.2) ω) =
@@ -67,18 +67,18 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
     funext x ω
     exact hInputApp.hShearInl2 y _ x.1 x.2
   rw [hFunEq] at hAdaptedRename
-  have hDistLe : dist (gamma3 • R.point2 q m) (R.point2 q m) ≤ m * (3 * K.invLogPow 60) :=
-    hSetup gamma3 (le_trans hAdaptedRename (by linarith))
-  refine ⟨perm⁻¹ * gamma3 * perm, ?_, ?_⟩
+  have hDistLe : dist (hPairLeft • R.point2 q m) (R.point2 q m) ≤ m * (3 * K.invLogPow 60) :=
+    hSetup hPairLeft (le_trans hAdaptedRename (by linarith))
+  refine ⟨perm⁻¹ * hPairLeft * perm, ?_, ?_⟩
   ·
-    have hdist : dist ((perm⁻¹ * gamma3 * perm) • R.point2 q m) (R.point2 q m) ≤
-        2 * dist (perm • R.point2 q m) (R.point2 q m) + dist (gamma3 • R.point2 q m) (R.point2 q m) := by
-      calc dist ((perm⁻¹ * gamma3 * perm) • R.point2 q m) (R.point2 q m)
-          = dist (gamma3 • perm • R.point2 q m) (perm • R.point2 q m) := by
+    have hdist : dist ((perm⁻¹ * hPairLeft * perm) • R.point2 q m) (R.point2 q m) ≤
+        2 * dist (perm • R.point2 q m) (R.point2 q m) + dist (hPairLeft • R.point2 q m) (R.point2 q m) := by
+      calc dist ((perm⁻¹ * hPairLeft * perm) • R.point2 q m) (R.point2 q m)
+          = dist (hPairLeft • perm • R.point2 q m) (perm • R.point2 q m) := by
             rw [mul_smul, mul_smul, ← _root_.dist_smul perm, smul_inv_smul]
-        _ ≤ dist (gamma3 • perm • R.point2 q m) (gamma3 • R.point2 q m) + dist (gamma3 • R.point2 q m) (R.point2 q m) +
+        _ ≤ dist (hPairLeft • perm • R.point2 q m) (hPairLeft • R.point2 q m) + dist (hPairLeft • R.point2 q m) (R.point2 q m) +
             dist (R.point2 q m) (perm • R.point2 q m) := dist_triangle4 _ _ _ _
-        _ = 2 * dist (perm • R.point2 q m) (R.point2 q m) + dist (gamma3 • R.point2 q m) (R.point2 q m) := by
+        _ = 2 * dist (perm • R.point2 q m) (R.point2 q m) + dist (hPairLeft • R.point2 q m) (R.point2 q m) := by
             rw [_root_.dist_smul, dist_comm (R.point2 q m)]; ring
     have hLogQNonneg : 0 ≤ Real.log ((q : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
     have hMLogLe : (m : ℝ) * Real.log ((q : ℕ) : ℝ) ≤ K.L := hG.hi.trans (by linarith [hN.xs2.1])
@@ -96,7 +96,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
     have hB : 0 ≤ 4 * ((K.Q : ℝ) ^ 2 * K.lam) + 3 * K.invLogPow 60 :=
       add_nonneg (mul_nonneg (by norm_num) (mul_nonneg (pow_nonneg hN.qpow_pos.le 2) hN.eventually_lam_pos.le))
         (mul_nonneg (by norm_num) (hN.errorBound_pos 60).le)
-    calc Real.log ((q : ℕ) : ℝ) * dist ((perm⁻¹ * gamma3 * perm) • R.point2 q m) (R.point2 q m)
+    calc Real.log ((q : ℕ) : ℝ) * dist ((perm⁻¹ * hPairLeft * perm) • R.point2 q m) (R.point2 q m)
         ≤ Real.log ((q : ℕ) : ℝ) * (2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam)) + m * (3 * K.invLogPow 60)) :=
           mul_le_mul_of_nonneg_left (hdist.trans (by linarith)) hLogQNonneg
       _ = ((m : ℝ) * Real.log ((q : ℕ) : ℝ)) * (4 * ((K.Q : ℝ) ^ 2 * K.lam) + 3 * K.invLogPow 60) := by
@@ -115,8 +115,8 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
         mapEmptyColumn (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) (fun α => R.Z α ω) (base_proof K dep τ x.1, x.2)) :=
       fun x => loc_of_finite_family2 R.Z hDataZ fun v =>
         mapEmptyColumn (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) v (base_proof K dep τ x.1, x.2)
-    have E2 := hCompAux _ _ _ gamma3 hLocPerm hLocAll hAdaptedPerm
-    have hAdaptedGamma : IsAdapted (renameFamily2 gamma3 (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
+    have E2 := hCompAux _ _ _ hPairLeft hLocPerm hLocAll hAdaptedPerm
+    have hAdaptedGamma : IsAdapted (renameFamily2 hPairLeft (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
           mapEmptyColumn (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) (fun α => R.Z α ω) (base_proof K dep τ x.1, x.2)))
         (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
           mapEmptyColumn (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) (rightDigitShear K dep y fun α => R.Z α ω)
@@ -134,11 +134,11 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
     rw [hFunEqPerm] at hAdaptedGamma
     have E6 := hEval _ _ _ (hLocal2 _ _ _ hAdaptedPerm) fun (x : IsPlaneNorm dep × K.C) v =>
       pairedCoordinateShear K dep (fun l I => y l I * ((q : ℕ) : ℤ) ^ (m * slotExponent K τ l)) v x
-    have T : IsAdapted (renameFamily2 gamma3 (renameFamily2 perm R.F))
+    have T : IsAdapted (renameFamily2 hPairLeft (renameFamily2 perm R.F))
         (map_mem2 (pairedCoordinateShear K dep fun l I => y l I * ((q : ℕ) : ℤ) ^ (m * slotExponent K τ l)) (renameFamily2 perm R.F))
         (K.π / 4 + K.π / 4 + K.π / 4) :=
       hInput _ _ _ _ _ (hInput _ _ _ _ _ E2 hAdaptedGamma) E6
-    have hLocGamma : ∀ x, Loc (renameFamily2 gamma3 (renameFamily2 perm R.F) x) := fun x => ((hDataZ _).rename2 perm).rename2 gamma3
+    have hLocGamma : ∀ x, Loc (renameFamily2 hPairLeft (renameFamily2 perm R.F) x) := fun x => ((hDataZ _).rename2 perm).rename2 hPairLeft
     have hLocScaled : ∀ x, Loc (map_mem2 (pairedCoordinateShear K dep fun l I => y l I * ((q : ℕ) : ℤ) ^ (m * slotExponent K τ l))
         (renameFamily2 perm R.F) x) := fun x =>
       loc_of_finite_family2 (renameFamily2 perm R.F) hLocPerm fun v =>
@@ -147,7 +147,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
     have hInv : renameFamily2 perm⁻¹ (renameFamily2 perm R.F) = R.F := by
       rw [← hComp, inv_mul_cancel]
       rfl
-    have hH : renameFamily2 (perm⁻¹ * gamma3 * perm) R.F = renameFamily2 perm⁻¹ (renameFamily2 gamma3 (renameFamily2 perm R.F)) := by
+    have hH : renameFamily2 (perm⁻¹ * hPairLeft * perm) R.F = renameFamily2 perm⁻¹ (renameFamily2 hPairLeft (renameFamily2 perm R.F)) := by
       rw [hComp, hComp]
     rw [rename_family_map, hInv, ← hH] at E7
     exact le_trans E7 (by linarith)

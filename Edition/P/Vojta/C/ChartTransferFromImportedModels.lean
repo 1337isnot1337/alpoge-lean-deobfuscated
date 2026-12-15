@@ -95,22 +95,22 @@ private theorem one_add_log_abs_discr_nonneg (F : Type) [Field F] [NumberField F
 
 private theorem le_mul_of_one_le_mul_bound {a b x ρ J : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ a) (hρ : 1 ≤ a * ρ)
     (hab : a ≤ b) (hIndexJ : b * x ≤ J) : x ≤ ρ * J := by
-  have hRhoPos : 0 ≤ ρ := by nlinarith
-  nlinarith [mul_nonneg hx (sub_nonneg.2 hρ), mul_nonneg (mul_nonneg (sub_nonneg.2 hab) hRhoPos) hx,
-    mul_le_mul_of_nonneg_left hIndexJ hRhoPos]
+  have hRhoNonneg : 0 ≤ ρ := by nlinarith
+  nlinarith [mul_nonneg hx (sub_nonneg.2 hρ), mul_nonneg (mul_nonneg (sub_nonneg.2 hab) hRhoNonneg) hx,
+    mul_le_mul_of_nonneg_left hIndexJ hRhoNonneg]
 
 theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
-  intro G G' hGG' additionLawsExistIff model gate g X τ γ ι _ _ _ y c w hS hs B _ ξ hB hξ hInvSize
+  intro G G' hGG' hGAux model gate g X τ γ ι _ _ _ y c w hS hs B _ ξ hB hξ hXiAux
   classical
   have hG := hGG'.1
-  obtain ⟨Φ, B', _, _, 𝓜, ϑ, v, hBounded3, hComparisonStep, hWitness, fiberSumTensor, hcomplete, hdl, hW, heAux, hph, hfr⟩ :=
-    model g X τ γ ι y c w hS hs B ξ hB hξ hInvSize
+  obtain ⟨Φ, B', _, _, 𝓜, ϑ, v, hBounded, hComparisonStep, hv, hFiberSum, hcomplete, hdl, hW, heAux, hph, hfr⟩ :=
+    model g X τ γ ι y c w hS hs B ξ hB hξ hXiAux
   choose node perm hπ using hfr
   let E : IndependentParameterField := { K := X.K, τ := τ, y := y, indep := hS.indep }
   have hg0 := lt_apply2 hG g
   have hg1 := lt_apply2 hG (G g)
   have hg2 := lt_apply2 hG (G (G g))
-  have hJac : ∀ β, logJacobianDet X.D (ξ β) = (v (𝓜.twistedBlock (node β)))⁻¹ ∨
+  have hXiCases : ∀ β, logJacobianDet X.D (ξ β) = (v (𝓜.twistedBlock (node β)))⁻¹ ∨
       logJacobianDet X.D (ξ β) = -(v (𝓜.twistedBlock (node β)))⁻¹ := by
     intro β
     have h1 := hph (node β)
@@ -120,18 +120,18 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
     · exact Or.inl h2
     · exact Or.inr (by rw [← h2, neg_neg])
   have hInvSize2 : AlgOfSize2 (G (G g)) y (evaluationHom2 c X.T 𝓜.dl)⁻¹ := by
-    refine (additionLawsExistIff.2.1 E (G g) (γ ⊕ Fin X.s)).1 (Sum.elim c X.T) _ (fun l => ?_)
-      ⟨1, 𝓜.dl, bounded_one _, hBounded3.2.1, by rwa [aeval_sum_elim_eq_eval_split], ?_⟩
+    refine (hGAux.2.1 E (G g) (γ ⊕ Fin X.s)).1 (Sum.elim c X.T) _ (fun l => ?_)
+      ⟨1, 𝓜.dl, bounded_one _, hBounded.2.1, by rwa [aeval_sum_elim_eq_eval_split], ?_⟩
     · rcases l with j | i
       · exact algOfSize_mono22 hg0.le (hS.size.1 j)
       · exact algOfSize_mono22 hg0.le (hS.size.2.2 i)
     · rw [aeval_sum_elim_eq_eval_split, map_one, mul_inv_cancel₀ hdl]
-  have hEvalSize : ∀ β, AlgOfSize2 (G (G (G g))) y (logJacobianDet X.D (ξ β)) := by
+  have hAlgSize : ∀ β, AlgOfSize2 (G (G (G g))) y (logJacobianDet X.D (ξ β)) := by
     intro β
-    have hi := (additionLawsExistIff.1 E (G g) _ _ (hWitness (𝓜.twistedBlock (node β))) (hWitness (𝓜.twistedBlock (node β)))).2.2.2.1
-    rcases hJac β with h | h <;> rw [h]
+    have hi := (hGAux.1 E (G g) _ _ (hv (𝓜.twistedBlock (node β))) (hv (𝓜.twistedBlock (node β)))).2.2.2.1
+    rcases hXiCases β with h | h <;> rw [h]
     · exact algOfSize_mono22 hg2.le hi
-    · exact (additionLawsExistIff.1 E (G (G g)) _ _ hi hi).2.2.1
+    · exact (hGAux.1 E (G (G g)) _ _ hi hi).2.2.1
   let f : γ ⊕ Fin X.s ⊕ Bool ⊕ Φ ⊕ (B × Fin X.s) ⊕ B → X.K :=
     Sum.elim c <| Sum.elim X.T <| Sum.elim (fun t => bif t then ϑ else (evaluationHom2 c X.T 𝓜.dl)⁻¹) <|
       Sum.elim v <| Sum.elim (fun p => ξ p.1 p.2) fun β => logJacobianDet X.D (ξ β)
@@ -142,27 +142,27 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
       Finset.card_image_le.trans_eq (by simp [Fintype.card_sum, Fintype.card_prod])
     have hs' : card γ + X.s ≤ g := by have := hS.card_le; omega
     have hsg : X.s ≤ g := by omega
-    have hΦ : card Φ ≤ G g := by have := hBounded3.1; omega
+    have hΦ : card Φ ≤ G g := by have := hBounded.1; omega
     have hBs : card B * X.s ≤ g * g := Nat.mul_le_mul hB hsg
-    have hFirstProduct := sq_add_two_le_apply hG g
-    have hSecondProduct := sq_add_two_le_apply hG (G g)
-    have hDeltaLe4 := growth_two_iterates_le_lift3 hGG' g
+    have hGrowth := sq_add_two_le_apply hG g
+    have hGrowthG := sq_add_two_le_apply hG (G g)
+    have hMono := growth_two_iterates_le_lift3 hGG' g
     nlinarith
-  have hInd2 : ∀ {a : ℕ} {x : X.K}, a ≤ G (G (G g)) → AlgOfSize2 a y x → AlgOfSize2 (G' g) y x :=
+  have hSizeMono : ∀ {a : ℕ} {x : X.K}, a ≤ G (G (G g)) → AlgOfSize2 a y x → AlgOfSize2 (G' g) y x :=
     fun h hx => algOfSize_mono22 (h.trans (growth_three_iterates_le_lift hGG' g)) hx
   have hsize : ∀ x ∈ 𝒢, AlgOfSize2 (G' g) y x := by
     intro x hx
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hx
     rcases i with j | i | t | f | ⟨β, i⟩ | β
-    · exact hInd2 (by omega) (hS.size.1 j)
-    · exact hInd2 (by omega) (hS.size.2.2 i)
+    · exact hSizeMono (by omega) (hS.size.1 j)
+    · exact hSizeMono (by omega) (hS.size.2.2 i)
     · cases t
-      · exact hInd2 (by omega) hInvSize2
-      · exact hInd2 (by omega) hComparisonStep
-    · exact hInd2 (by omega) (hWitness f)
-    · exact hInd2 (by omega) (hξ β i)
-    · exact hInd2 le_rfl (hEvalSize β)
-  refine ⟨𝒢, ⟨hcard, hsize⟩, fun g₁ δ C hg₁ hδ hC F _ _ g₂ r hg₂ hr z J hA hdisc hCoeffBound3 hNodeMem2 a b hsum =>
+      · exact hSizeMono (by omega) hInvSize2
+      · exact hSizeMono (by omega) hComparisonStep
+    · exact hSizeMono (by omega) (hv f)
+    · exact hSizeMono (by omega) (hξ β i)
+    · exact hSizeMono le_rfl (hAlgSize β)
+  refine ⟨𝒢, ⟨hcard, hsize⟩, fun g₁ δ C hg₁ hδ hC F _ _ g₂ r hg₂ hr z J hA hdisc hBoundsAux hNodeMem2 a b hsum =>
     ?_⟩
   have hDeltaPos : 0 < δ := by
     by_contra h
@@ -170,36 +170,36 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
   have hr0 : 0 < r := by
     by_contra h
     nlinarith [(Nat.cast_nonneg g₂ : (0 : ℝ) ≤ g₂)]
-  have hgGrowth : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
-  obtain ⟨e, he, hF⟩ := gate γ Φ B' X.s 𝓜 (differenceChartEquations c) (G g + g₁) δ C hs fiberSumTensor hcomplete
-    (importedModelSize_mono (by omega) hBounded3) (by push_cast; nlinarith) (by push_cast; linarith)
+  have hGNonneg : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
+  obtain ⟨e, he, hF⟩ := gate γ Φ B' X.s 𝓜 (differenceChartEquations c) (G g + g₁) δ C hs hFiberSum hcomplete
+    (importedModelSize_mono (by omega) hBounded) (by push_cast; nlinarith) (by push_cast; linarith)
   obtain ⟨ρ, hρ, hF⟩ := hF (finrank ℚ F) (G g + g₂) r (by omega) (by push_cast; nlinarith)
-  have hRhoLe4 : ∀ {x : ℝ}, 0 ≤ x → G' g₂ * x ≤ J → x ≤ ρ * J := fun hx hIndexJ =>
+  have hRhoBound : ∀ {x : ℝ}, 0 ≤ x → G' g₂ * x ≤ J → x ≤ ρ * J := fun hx hIndexJ =>
     le_mul_of_one_le_mul_bound hx (Nat.cast_nonneg _) hρ
       (by exact_mod_cast (growth_add_le_three_iterates hG (by omega : g ≤ g₂)).trans (growth_three_iterates_le_lift hGG' g₂)) hIndexJ
   have hc : ∀ j, c j ∈ z.A := fun j => hA _ (hm (.inl j))
   have hT : ∀ i, X.T i ∈ z.A := fun i => hA _ (hm (.inr (.inl i)))
-  have hThetaMem13 : ϑ ∈ z.A := hA _ (hm (.inr (.inr (.inl true))))
+  have hThetaMem : ϑ ∈ z.A := hA _ (hm (.inr (.inr (.inl true))))
   have hinv : (evaluationHom2 c X.T 𝓜.dl)⁻¹ ∈ z.A := hA _ (hm (.inr (.inr (.inl false))))
-  have hvAux7 : ∀ f, v f ∈ z.A := fun f => hA _ (hm (.inr (.inr (.inr (.inl f)))))
+  have hvMem : ∀ f, v f ∈ z.A := fun f => hA _ (hm (.inr (.inr (.inr (.inl f)))))
   have hL : ∀ β, logJacobianDet X.D (ξ β) ∈ z.A := fun β => hA _ (hm (.inr (.inr (.inr (.inr (.inr β))))))
-  obtain ⟨hLogDerivMem, hComp16⟩ := mem_and_val_eval_params_and_vars z c X.T hc hT 𝓜.dl
-  have hlAux3 : evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl ≠ 0 := by
-    rw [← hComp16]
+  obtain ⟨hEvalMem, hEvalVal⟩ := mem_and_val_eval_params_and_vars z c X.T hc hT 𝓜.dl
+  have hEvalNe : evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl ≠ 0 := by
+    rw [← hEvalVal]
     intro h0
-    have h1 := mem_and_val_mul z hLogDerivMem hinv
+    have h1 := mem_and_val_mul z hEvalMem hinv
     rw [mul_inv_cancel₀ hdl, val_one2, h0, zero_mul] at h1
     exact one_ne_zero h1
-  have hPreserved : VanishesOnIdeal (differenceChartEquations c) (z.val ∘ c) := by
+  have hCMap : VanishesOnIdeal (differenceChartEquations c) (z.val ∘ c) := by
     intro f hf
     rw [← (aeval_mem_and_val_aeval28 z c hc f).2, (RingHom.mem_ker).1 hf, val_zero2]
   have hW' : evalCoeffPoly (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) 𝓜.W = 0 := by
-    rw [← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem13 𝓜.W).2, hW, val_zero2]
-  have hElim3 : ∀ f, evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl * (z.val ∘ v) f =
+    rw [← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem 𝓜.W).2, hW, val_zero2]
+  have hMulEq : ∀ f, evaluationHom2 (z.val ∘ c) (z.val ∘ X.T) 𝓜.dl * (z.val ∘ v) f =
       evalCoeffPoly (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (𝓜.el f) := by
     intro f
-    rw [← hComp16, ← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem13 (𝓜.el f)).2, ← heAux f, Function.comp_apply,
-      mem_and_val_mul z hLogDerivMem (hvAux7 f)]
+    rw [← hEvalVal, ← (eval_coeff_poly_mem_and_val z c X.T hc hT ϑ hThetaMem (𝓜.el f)).2, ← heAux f, Function.comp_apply,
+      mem_and_val_mul z hEvalMem (hvMem f)]
   have hj : ∀ β, (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = z.val (logJacobianDet X.D (ξ β)) ∨
       (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = -z.val (logJacobianDet X.D (ξ β)) := by
     intro β
@@ -208,20 +208,20 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
     rcases logDerivDet_perm_eq_or_neg X.D (ξ β) (perm β) with h | h <;> rw [h] at h1
     · left
       apply inv_eq_of_mul_eq_one_right
-      rw [← mem_and_val_mul z (hvAux7 _) (hL β), h1, val_one2]
+      rw [← mem_and_val_mul z (hvMem _) (hL β), h1, val_one2]
     · right
       apply inv_eq_of_mul_eq_one_right
-      rw [← val_neg2 z (hL β), ← mem_and_val_mul z (hvAux7 _) (neg_mem (hL β)), h1, val_one2]
+      rw [← val_neg2 z (hL β), ← mem_and_val_mul z (hvMem _) (neg_mem (hL β)), h1, val_one2]
   have hw : ∀ (w : AbsoluteValue F ℝ) β,
       w (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = w (z.val (logJacobianDet X.D (ξ β))) := by
     intro w β
     rcases hj β with h | h <;> rw [h]
     exact w.map_neg _
-  have hInfPlace : ∀ (p : InfinitePlace F) β,
+  have hInfPlaceEq : ∀ (p : InfinitePlace F) β,
       p (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = p (z.val (logJacobianDet X.D (ξ β))) := fun p β => hw p.1 β
-  have hFinPlace : ∀ (p : FinitePlace F) β,
+  have hFinPlaceEq : ∀ (p : FinitePlace F) β,
       p (z.val (v (𝓜.twistedBlock (node β))))⁻¹ = p (z.val (logJacobianDet X.D (ξ β))) := fun p β => hw p.1 β
-  have hCompare : ∀ (w : FinitePlace F) β,
+  have hNontrivIff : ∀ (w : FinitePlace F) β,
       (∃ i, w (z.val (v (𝓜.fr (node β) i))) ≠ 1) ↔ ∃ i, w (z.val (ξ β i)) ≠ 1 := by
     intro w β
     have h : ∀ i, v (𝓜.fr (node β) i) = ξ β (perm β i) := fun i => congrFun (hπ β) i
@@ -238,21 +238,21 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
     congr 1
     · refine Finset.sum_congr rfl fun p _ => ?_
       simp only [Function.comp_apply]
-      rw [hInfPlace]
+      rw [hInfPlaceEq]
     · refine finsum_congr fun p => ?_
       simp only [Function.comp_apply]
-      rw [hFinPlace]
+      rw [hFinPlaceEq]
       congr 1
       split_ifs with h1 h2 h2
       · rfl
-      · exact absurd ((hCompare p (b p)).1 h1) h2
-      · exact absurd ((hCompare p (b p)).2 h2) h1
+      · exact absurd ((hNontrivIff p (b p)).1 h1) h2
+      · exact absurd ((hNontrivIff p (b p)).2 h2) h1
       · rfl
   refine hasSmallAuxPolynomial_mono3 (he.trans ((growth_add_le_three_iterates hG hg₁).trans (growth_three_iterates_le_lift hGG' g₁))) ?_
   exact hF F rfl J (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (z.val ∘ v)
-    (hRhoLe4 (one_add_log_abs_discr_nonneg F) hdisc) hPreserved (fun j => hRhoLe4 (ht_nonneg _) (hCoeffBound3 j))
+    (hRhoBound (one_add_log_abs_discr_nonneg F) hdisc) hCMap (fun j => hRhoBound (ht_nonneg _) (hBoundsAux j))
     (hNodeMem2 _ (hm (.inr (.inr (.inl true)))))
-    (fun f => hNodeMem2 _ (hm (.inr (.inr (.inr (.inl f)))))) hlAux3 hW' hElim3 (node ∘ a) (node ∘ b)
+    (fun f => hNodeMem2 _ (hm (.inr (.inr (.inr (.inl f)))))) hEvalNe hW' hMulEq (node ∘ a) (node ∘ b)
     (hsum.trans_eq hsum'.symm)
 
 end ArithmeticCore.V.Vojta.Field

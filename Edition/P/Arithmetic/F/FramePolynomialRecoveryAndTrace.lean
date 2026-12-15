@@ -50,7 +50,7 @@ theorem nat_degree_le_of_has_pole_bound {D : ℕ} {Q : F[X]} (h : η.HasPoleBoun
   rcases eq_or_ne Q 0 with rfl | hNonneg60
   · simp
   have hT : Transcendental F η.T := η.transcendental
-  have ten_pow_eight_le_T : η.T ≠ 0 := fun h0 => hT (h0 ▸ isAlgebraic_zero)
+  have hTNe : η.T ≠ 0 := fun h0 => hT (h0 ▸ isAlgebraic_zero)
   have hTi : Transcendental F η.T⁻¹ := fun c => hT (IsAlgebraic.inv_iff.1 c)
   have hle : F⟮η.T⟯ ≤ F⟮η.T⁻¹⟯ :=
     adjoin_simple_le_iff.2 (inv_mem_iff.1 (mem_adjoin_simple_self F η.T⁻¹))
@@ -60,7 +60,7 @@ theorem nat_degree_le_of_has_pole_bound {D : ℕ} {Q : F[X]} (h : η.HasPoleBoun
     exact (aeval (AdjoinSimple.gen F η.T) Q).2
   have hTm : η.T ∈ F⟮η.T⁻¹⟯ := inv_mem_iff.1 (mem_adjoin_simple_self F η.T⁻¹)
   obtain ⟨R, hR⟩ := exists_aeval_eq_of_is_integral (u := ⟨_, div_mem hm (pow_mem hTm D)⟩) hTi h.2
-  let _ : Invertible η.T⁻¹ := invertibleOfNonzero (inv_ne_zero ten_pow_eight_le_T)
+  let _ : Invertible η.T⁻¹ := invertibleOfNonzero (inv_ne_zero hTNe)
   have hrefl := eval₂_reflect_mul_pow (algebraMap F K) η.T⁻¹ R.natDegree R le_rfl
   rw [invOf_eq_inv, inv_inv] at hrefl
   have key : aeval η.T (X ^ R.natDegree * Q) = aeval η.T (X ^ D * reflect R.natDegree R) := by

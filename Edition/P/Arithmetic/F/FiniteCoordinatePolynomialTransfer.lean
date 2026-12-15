@@ -84,8 +84,8 @@ lemma is_standard_of_prefix_eq (c : Certificate) {N : ℕ} {T : List ℕ} (hT : 
   have hm : c.columnMinor N T η = c.columnMinor N T η' := by funext b I; unfold Certificate.columnMinor; rw [hs, hc]
   unfold Certificate.IsValidCertificate at hWitness ⊢
   rw [h1, hc, hf, hm] at hWitness
-  obtain ⟨a1, a2, a3, hMulLeftLe, hMulRightLe, hGrowth10, a7⟩ := hWitness
-  exact ⟨a1, a2, a3, hMulLeftLe, fun i hi => by rw [← h i hi]; exact hMulRightLe i hi, hGrowth10, a7⟩
+  obtain ⟨a1, a2, a3, hFourthComp, hFifthComp, hSixthComp, a7⟩ := hWitness
+  exact ⟨a1, a2, a3, hFourthComp, fun i hi => by rw [← h i hi]; exact hFifthComp i hi, hSixthComp, a7⟩
 
 lemma is_standard_of_endomorphism (hD : DiophantineRelationClosure) (hV : CertificateDefinability) (c : Certificate) {N : ℕ} {T : List ℕ}
     (hT : ∀ i ∈ T, i < N) {η x : ℕ → ℂ} (σ : ℂ →+* ℂ) (h : ∀ i < N, σ (η i) = x i) (hWitness : c.IsValidCertificate N T η) :

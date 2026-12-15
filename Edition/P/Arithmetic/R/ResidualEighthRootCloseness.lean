@@ -44,28 +44,28 @@ theorem val_sub_one_lt_of_pow_eight {y : F} (h2 : v 2 < 1) (hy : v y ≤ 1) (hMu
   exact this
 
 theorem ratios_close_of_eighth_powers {a : Fin 4 → F} (h2 : v 2 < 1) (hNonzero : ∀ i, a i ≠ 0)
-    (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (imported_bound_spec : ∀ i, v (a i) = n746359 v a)
+    (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hAllValEq2 : ∀ i, v (a i) = n746359 v a)
     (hbe : v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8) :
     v (a 2 / a 3 - 1) < 1 ∧ v (a 0 / a 3 - a 1 / a 3) < 1 := by
   have h3 : v (a 3) ≠ 0 := (Valuation.ne_zero_iff v).2 (hNonzero 3)
   have h1 : v (a 1) ≠ 0 := (Valuation.ne_zero_iff v).2 (hNonzero 1)
-  have hn : n746359 v a ≠ 0 := imported_bound_spec 3 ▸ h3
+  have hn : n746359 v a ≠ 0 := hAllValEq2 3 ▸ h3
   have e2 : a 2 ^ 8 - a 3 ^ 8 = a 0 ^ 8 - a 1 ^ 8 := by linear_combination -e
   constructor
   · apply val_sub_one_lt_of_pow_eight v h2
-    · rw [map_div₀, imported_bound_spec 2, imported_bound_spec 3, div_self hn]
+    · rw [map_div₀, hAllValEq2 2, hAllValEq2 3, div_self hn]
     · have : (a 2 / a 3) ^ 8 - 1 = (a 0 ^ 8 - a 1 ^ 8) / a 3 ^ 8 := by
         rw [← e2]; field_simp [hNonzero 3]
-      rw [this, map_div₀, map_pow, imported_bound_spec 3]
+      rw [this, map_div₀, map_pow, hAllValEq2 3]
       exact (div_lt_one₀ (pow_pos (zero_lt_iff.2 hn) 8)).2 hbe
   · have hr : v (a 0 / a 1 - 1) < 1 := by
       apply val_sub_one_lt_of_pow_eight v h2
-      · rw [map_div₀, imported_bound_spec 0, imported_bound_spec 1, div_self hn]
+      · rw [map_div₀, hAllValEq2 0, hAllValEq2 1, div_self hn]
       · have : (a 0 / a 1) ^ 8 - 1 = (a 0 ^ 8 - a 1 ^ 8) / a 1 ^ 8 := by field_simp [hNonzero 1]
-        rw [this, map_div₀, map_pow, imported_bound_spec 1]
+        rw [this, map_div₀, map_pow, hAllValEq2 1]
         exact (div_lt_one₀ (pow_pos (zero_lt_iff.2 hn) 8)).2 hbe
     have : a 0 / a 3 - a 1 / a 3 = (a 0 / a 1 - 1) * (a 1 / a 3) := by field_simp [hNonzero 1, hNonzero 3]
-    rw [this, map_mul, map_div₀ v (a 1), imported_bound_spec 1, imported_bound_spec 3, div_self hn, mul_one]
+    rw [this, map_mul, map_div₀ v (a 1), hAllValEq2 1, hAllValEq2 3, div_self hn, mul_one]
     exact hr
 
 end

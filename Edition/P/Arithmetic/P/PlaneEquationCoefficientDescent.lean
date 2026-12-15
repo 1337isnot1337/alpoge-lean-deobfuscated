@@ -64,20 +64,20 @@ theorem IsPlaneModel.exists_coeffs_over_base_field
     (hq : q.degree < G.natDegree) {w : K}
     (hw : aevalAeval (algebraMap K L x) (algebraMap K L y) q = algebraMap K L w) :
     ∃ q₀ : F[X][Y], q₀.map (mapRingHom (algebraMap F k)) = q ∧ aevalAeval x y q₀ = w := by
-  obtain ⟨N, hqAux3⟩ := exists_rectangular_expansion q hq
+  obtain ⟨N, hNBound⟩ := exists_rectangular_expansion q hq
   let m : Fin N × Fin G.natDegree → K := fun p => x ^ (p.1 : ℕ) * y ^ (p.2 : ℕ)
   let u : Option (Fin N × Fin G.natDegree) → K := fun o => o.elim w m
   let c : Option (Fin N × Fin G.natDegree) → k :=
     fun o => o.elim (-1) fun p => (q.coeff p.2).coeff p.1
-  have hWitness : aevalAeval (algebraMap K L x) (algebraMap K L y) q =
+  have hAevalMapEq : aevalAeval (algebraMap K L x) (algebraMap K L y) q =
       ∑ p : Fin N × Fin G.natDegree, algebraMap k L ((q.coeff p.2).coeff p.1) *
         (algebraMap K L x ^ (p.1 : ℕ) * algebraMap K L y ^ (p.2 : ℕ)) := by
-    conv_lhs => rw [hqAux3]
+    conv_lhs => rw [hNBound]
     rw [eval_rectangularPolynomial]
   have hc : ∑ i, c i • algebraMap K L (u i) = 0 := by
     rw [Fintype.sum_option]
     simp only [c, u, m, Option.elim, map_mul, map_pow, Algebra.smul_def]
-    rw [← hWitness, hw, map_neg, map_one, neg_one_mul, neg_add_cancel]
+    rw [← hAevalMapEq, hw, map_neg, map_one, neg_one_mul, neg_add_cancel]
   have hmem := relation_mem_span_base_relations (F := F) (k := k) (L := L) u hc
   obtain ⟨a, ha, ha0⟩ :
       ∃ a : Option (Fin N × Fin G.natDegree) → F, ∑ i, a i • u i = 0 ∧ a none ≠ 0 := by
@@ -109,18 +109,18 @@ theorem IsPlaneModel.exists_coeffs_over_base_field
 theorem IsPlaneModel.galois_descent [Algebra.IsAlgebraic F k]
     (h : IsPlaneModel (algebraMap K L x) (algebraMap K L y) G) :
     ∃ G₀ : F[X][Y], G₀.map (mapRingHom (algebraMap F k)) = G ∧ IsPlaneModel x y G₀ := by
-  have hdeg : (G - Y ^ G.natDegree).degree < (G.natDegree : WithBot ℕ) := by
+  have hDegreeSubLeadingLt : (G - Y ^ G.natDegree).degree < (G.natDegree : WithBot ℕ) := by
     have hG := h.monic
     rw [← degree_eq_natDegree hG.ne_zero]
     exact degree_sub_lt_left (by rw [degree_X_pow, degree_eq_natDegree hG.ne_zero]) hG.ne_zero
       (by rw [hG.leadingCoeff, leadingCoeff_X_pow])
-  obtain ⟨q₀, hMapEq12, hq₀⟩ :=
-    h.exists_coeffs_over_base_field (F := F) (q := G - Y ^ G.natDegree) hdeg (w := -y ^ G.natDegree)
+  obtain ⟨q₀, hQZeroDegree, hq₀⟩ :=
+    h.exists_coeffs_over_base_field (F := F) (q := G - Y ^ G.natDegree) hDegreeSubLeadingLt (w := -y ^ G.natDegree)
     (by rw [map_sub, h.aeval_eq_zero]; simp)
   have hinj : Function.Injective (mapRingHom (algebraMap F k)) :=
     Polynomial.map_injective _ (algebraMap F k).injective
   have hG₀ : (q₀ + Y ^ G.natDegree).map (mapRingHom (algebraMap F k)) = G := by
-    simp [Polynomial.map_add, hMapEq12]
+    simp [Polynomial.map_add, hQZeroDegree]
   have hx := (transcendental_base_change_iff (F := F) k L).1 h.transcendental
   refine ⟨_, hG₀, ⟨hx, ?_, ?_, ?_, ?_⟩⟩
   · apply hinj

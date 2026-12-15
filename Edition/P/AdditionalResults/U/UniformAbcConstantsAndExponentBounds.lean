@@ -63,7 +63,7 @@ theorem polynomial_bound_of_tenth_bound {s : ℕ → ℕ → ℕ} (h : perfectPo
 
 theorem computable_bounds_of_effective_abc (h : EffectiveUniformAbc) :
     ∃ A : ℕ → ℕ → ℕ, Computable₂ A ∧ heightConductorFamily A := by
-  obtain ⟨A, hA, hApprox⟩ := h
-  exact ⟨A, hA, fun d n => by simpa using hApprox d n⟩
+  obtain ⟨A, hA, hAProp⟩ := h
+  exact ⟨A, hA, fun d n => by simpa using hAProp d n⟩
 
 end ReciprocalBoundConsequences

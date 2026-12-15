@@ -155,7 +155,7 @@ theorem inverse_mod_degree_map {S : Type} [CommRing S] (φ : R →+* S) {m : ℕ
 
 end RingSections
 
-section TranscendenceBasisAlgSize
+section Setting2
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
 theorem house_le_of_embedding_bounds2 (x : F) {B : ℝ} (hB : 0 ≤ B)
@@ -360,6 +360,6 @@ theorem weighted_norm_aeval_le_of_degree_lt (ℓ : ℝ) {r' m : ℕ} (y : Fin r'
         mul_le_mul_of_nonneg_right (card_le_pow_of_degree_lt _ hDegSum2) (by positivity)
     _ = _ := by ring
 
-end TranscendenceBasisAlgSize
+end Setting2
 
 end ArithmeticCore.NumberFields.PolynomialCongruences

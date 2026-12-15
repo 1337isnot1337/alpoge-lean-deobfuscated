@@ -16,13 +16,13 @@ namespace LiftedTranscendenceBasis
 
 theorem isAlgebraic_of_algOfSize6 {τ K : Type} [Field K] [CharZero K] {g : ℕ} {y : τ → K} {x : K}
     (hy : AlgebraicIndependent ℚ y) (hx : AlgOfSize2 g y x) : IsAlgebraic (gen y) x := by
-  obtain ⟨H, hH, -, hZeroTerm⟩ := hx
+  obtain ⟨H, hH, -, hHProp⟩ := hx
   by_contra hna
-  have hStepError : Transcendental (Algebra.adjoin ℚ (Set.range y)) x := fun halg =>
+  have hxTransc : Transcendental (Algebra.adjoin ℚ (Set.range y)) x := fun halg =>
     hna (IsAlgebraic.tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ (Set.range y)) halg)
-  have hind := (AlgebraicIndependent.option_iff_transcendental hy x).2 hStepError
+  have hind := (AlgebraicIndependent.option_iff_transcendental hy x).2 hxTransc
   have h0 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
-    hind.eq_zero_of_aeval_eq_zero _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hZeroTerm)
+    hind.eq_zero_of_aeval_eq_zero _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hHProp)
   exact hH (MvPolynomial.map_injective _ (RingHom.injective_int (algebraMap ℤ ℚ)) (by rw [h0, map_zero]))
 
 theorem isAlgebraic_map_of_maps_into {A B : Type} [Field A] [Field B] [CharZero A] [CharZero B] (φ : A →+* B)
@@ -53,7 +53,7 @@ end LiftedTranscendenceBasis
 open LiftedTranscendenceBasis
 
 theorem lifted_transcendence_basis : LiftedTranscendenceBasis := by
-  intro trans indep paramBound hBaseChange10 X g e τ _ S a K' _ _ _ x' hX hT ha heq hind htop hU imported_bound_spec
+  intro trans indep hIndepAux hTransAux X g e τ _ S a K' _ _ _ x' hX hT ha heq hind htop hU hImportedSpec
   have hY : AlgebraicIndependent ℚ (combinedLiftedCoordinates X S x') := indep X g τ S a K' x' hX hT ha heq hind
   have hu : AlgebraicIndependent ℚ (liftedFreeParameters S x') := hY.comp Sum.inl Sum.inl_injective
   have hconst : ∀ k, algebraMap X.K K' (X.c (X.j k)) = x' (.inl (a k)) := by
@@ -76,14 +76,14 @@ theorem lifted_transcendence_basis : LiftedTranscendenceBasis := by
         show algebraMap X.K K' (X.c (X.j k')) ∈ gen (liftedFreeParameters S x')
         rw [hconst]
         exact IntermediateField.subset_adjoin _ _ ⟨⟨a k', ha k'⟩, rfl⟩
-      exact isAlgebraic_map_of_maps_into (algebraMap X.K K') (fun y hy => hle hy) (paramBound X g hX k)
+      exact isAlgebraic_map_of_maps_into (algebraMap X.K K') (fun y hy => hle hy) (hIndepAux X g hX k)
     · exact isAlgebraic_of_algOfSize6 hu (hU j)
   · let φ := algebraMap X.K K'
     let ι : Fin X.m ⊕ Fin X.s → S.U ⊕ S.T := Sum.elim (fun k => .inl ⟨a k, ha k⟩) fun i => .inr ⟨.inl i, hT i⟩
     have hι : Function.Injective ι := by
       rintro (k | i) (k' | i') h <;> simp [ι] at h ⊢
       all_goals exact h
-    have hIotaY : ∀ t, combinedLiftedCoordinates X S x' (ι t) = φ (X.y t) := by
+    have hEmbedEq : ∀ t, combinedLiftedCoordinates X S x' (ι t) = φ (X.y t) := by
       rintro (k | i)
       · simp [ι, combinedLiftedCoordinates, liftedFreeParameters, GaussianRayAgreement.y, φ, hconst]
       · simp [ι, combinedLiftedCoordinates, combinedPoint2, GaussianRayAgreement.y, φ]
@@ -101,12 +101,12 @@ theorem lifted_transcendence_basis : LiftedTranscendenceBasis := by
           rcases i with k | l
           · exact hX.size.1 k
           · exact hX.size.2.1 l
-        exact hBaseChange10 g g _ _ X.K K' φ ι X.y (combinedLiftedCoordinates X S x') _ hι hIotaY le_rfl hs
+        exact hTransAux g g _ _ X.K K' φ ι X.y (combinedLiftedCoordinates X S x') _ hι hEmbedEq le_rfl hs
       exact hle (hX.top ▸ IntermediateField.mem_top)
     have hN : IntermediateField.adjoin X.K (Set.range x') ≤ M.toIntermediateField hK := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨l, rfl⟩
-      exact hmem _ (imported_bound_spec l)
+      exact hmem _ (hImportedSpec l)
     intro z
     exact mem_algebraicClosure_iff.1 (hN (htop ▸ IntermediateField.mem_top : z ∈ _))
 

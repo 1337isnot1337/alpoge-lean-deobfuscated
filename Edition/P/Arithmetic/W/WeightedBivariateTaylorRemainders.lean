@@ -72,7 +72,7 @@ theorem eval_bivariate_add_eq_taylor_sum (γ : ℕ → ℕ → ℝ) (u v a b : �
         rw [sum_mul, sum_mul]
 
 theorem taylor_coeff_eq_zero_of_weight_lt {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeBound γ W) {k l : ℕ}
-    (hCeil : W < 12 * k + 18 * l) (u v : ℝ) : bivariateTaylorCoeff γ k l u v = 0 := by
+    (hIndexLt9 : W < 12 * k + 18 * l) (u v : ℝ) : bivariateTaylorCoeff γ k l u v = 0 := by
   unfold bivariateTaylorCoeff
   refine sum_eq_zero fun i _ => sum_eq_zero fun j _ => ?_
   by_cases hγ : γ i j = 0
@@ -104,13 +104,13 @@ theorem abs_taylor_summand_le_of_weight_bound {γ : ℕ → ℕ → ℝ} {W : �
   by_cases hl : j < l
   · simpa [Nat.choose_eq_zero_of_lt hl] using hR
   have hc1 : (i.choose k : ℝ) ≤ 2 ^ i := by exact_mod_cast Nat.choose_le_two_pow i k
-  have hcBound3 : (j.choose l : ℝ) ≤ 2 ^ j := by exact_mod_cast Nat.choose_le_two_pow j l
+  have hChooseLe : (j.choose l : ℝ) ≤ 2 ^ j := by exact_mod_cast Nat.choose_le_two_pow j l
   have hu' : |u| ^ (i - k) ≤ (K * s ^ 12) ^ (i - k) := pow_le_pow_left₀ (abs_nonneg _) hu _
   have hv' : |v| ^ (j - l) ≤ (K * s ^ 18) ^ (j - l) := pow_le_pow_left₀ (abs_nonneg _) hWitness _
-  have hHeightPos3 : K ^ (i - k + (j - l)) ≤ K ^ 7 := pow_le_pow_right₀ hK (by omega)
-  have hse : s ^ (12 * (i - k) + 18 * (j - l)) ≤ s ^ (W - 12 * k - 18 * l) :=
+  have hKPowLe : K ^ (i - k + (j - l)) ≤ K ^ 7 := pow_le_pow_right₀ hK (by omega)
+  have hsPowLe : s ^ (12 * (i - k) + 18 * (j - l)) ≤ s ^ (W - 12 * k - 18 * l) :=
     pow_le_pow_right₀ hs (by omega)
-  have hProduct3 : (K * s ^ 12) ^ (i - k) * (K * s ^ 18) ^ (j - l) =
+  have hPowMul : (K * s ^ 12) ^ (i - k) * (K * s ^ 18) ^ (j - l) =
       K ^ (i - k + (j - l)) * s ^ (12 * (i - k) + 18 * (j - l)) := by
     rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, pow_add, pow_add]
     ring
@@ -121,7 +121,7 @@ theorem abs_taylor_summand_le_of_weight_bound {γ : ℕ → ℕ → ℝ} {W : �
     _ ≤ |γ i j| * 2 ^ i * 2 ^ j * ((K * s ^ 12) ^ (i - k) * (K * s ^ 18) ^ (j - l)) := by
         gcongr
     _ = |γ i j| * 2 ^ i * 2 ^ j * (K ^ (i - k + (j - l)) * s ^ (12 * (i - k) + 18 * (j - l))) := by
-        rw [hProduct3]
+        rw [hPowMul]
     _ ≤ |γ i j| * 2 ^ i * 2 ^ j * (K ^ 7 * s ^ (W - 12 * k - 18 * l)) := by
         gcongr
     _ = _ := by ring
@@ -144,16 +144,16 @@ theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ}
       weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by
   have hs0 : 0 ≤ s := by linarith
   have hK0 : 0 ≤ K := by linarith
-  have hLBound : 0 ≤ L := by linarith
+  have hLNonneg : 0 ≤ L := by linarith
   have hB := weighted_coeff_sum_nonneg γ
   have hR : 0 ≤ weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by positivity
-  by_cases hCeil : k + l < N
-  · simp only [hCeil, ↓reduceIte]
+  by_cases hIndexLt9 : k + l < N
+  · simp only [hIndexLt9, ↓reduceIte]
     have hz : bivariateTaylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
         bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) = 0 := by ring
     rw [hz, abs_zero]
     exact hR
-  simp only [hCeil, ↓reduceIte, sub_zero]
+  simp only [hIndexLt9, ↓reduceIte, sub_zero]
   by_cases hw : W < 12 * k + 18 * l
   · rw [taylor_coeff_eq_zero_of_weight_lt h hw, zero_mul, zero_mul, abs_zero]
     exact hR
@@ -164,7 +164,7 @@ theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ}
       _ ≤ L ^ 3 * s ^ (6 * l) :=
         mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by omega)) (by positivity)
   have ht' : |t| ^ (k + l - N) ≤ (s ^ 12) ^ (k + l - N) := pow_le_pow_left₀ (abs_nonneg _) ht _
-  have hExp : W - 12 * k - 18 * l + 6 * l + 12 * (k + l - N) = W - 12 * N := by omega
+  have hExpArith : W - 12 * k - 18 * l + 6 * l + 12 * (k + l - N) = W - 12 * N := by omega
   rw [abs_mul, abs_mul, abs_pow, abs_pow, abs_mul]
   calc |bivariateTaylorCoeff γ k l u v| * |t| ^ k * (|m| * |t|) ^ l
       = |bivariateTaylorCoeff γ k l u v| * |m| ^ l * (|t| ^ N * |t| ^ (k + l - N)) := by
@@ -177,7 +177,7 @@ theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ}
           s ^ (W - 12 * k - 18 * l + 6 * l + 12 * (k + l - N)) := by
         rw [← pow_mul, pow_add, pow_add]
         ring
-    _ = _ := by rw [hExp]
+    _ = _ := by rw [hExpArith]
 
 theorem abs_line_taylor_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ} (h : HasWeightedDegreeBound γ W) (hN : 12 * N ≤ W)
     {K L s u v m t : ℝ} (hK : 1 ≤ K) (hL : 1 ≤ L) (hs : 1 ≤ s) (hu : |u| ≤ K * s ^ 12)

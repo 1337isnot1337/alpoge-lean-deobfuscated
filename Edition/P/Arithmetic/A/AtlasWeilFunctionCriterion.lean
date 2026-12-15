@@ -99,7 +99,7 @@ private theorem exists_integral_equation_of_valuation {ι : Type} (T : ι → K)
       rintro ⟨O, hO⟩
       exact hg O (fun j => hO (Or.inl ⟨j, rfl⟩)) fun c => hO (Or.inr ⟨c, rfl⟩)
     exact h
-  obtain ⟨p, hp, hRealization⟩ := hint
+  obtain ⟨p, hp, hpProp⟩ := hint
   have hle : Subring.closure S ≤ (Algebra.adjoin k (Set.range T)).toSubring := by
     refine Subring.closure_le.2 ?_
     rintro _ (⟨j, rfl⟩ | ⟨c, rfl⟩)
@@ -108,13 +108,13 @@ private theorem exists_integral_equation_of_valuation {ι : Type} (T : ι → K)
   have hn : 0 < p.natDegree := by
     refine Nat.pos_of_ne_zero fun h0 => ?_
     rw [Polynomial.Monic.natDegree_eq_zero hp] at h0
-    rw [h0, eval₂_one] at hRealization
-    exact one_ne_zero hRealization
+    rw [h0, eval₂_one] at hpProp
+    exact one_ne_zero hpProp
   refine ⟨p.natDegree, fun m => -((p.coeff m : Subring.closure S) : K), hn,
     fun m => neg_mem (hle (p.coeff m).2), ?_⟩
-  rw [eval₂_eq_sum_range, sum_range_succ, hp.coeff_natDegree, map_one, one_mul] at hRealization
+  rw [eval₂_eq_sum_range, sum_range_succ, hp.coeff_natDegree, map_one, one_mul] at hpProp
   simp only [neg_mul, sum_neg_distrib]
-  exact eq_neg_of_add_eq_zero_right hRealization
+  exact eq_neg_of_add_eq_zero_right hpProp
 
 end Integral
 
@@ -207,9 +207,9 @@ private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (st
   have hmem : ∀ g, (∀ x ∈ U.1, x ∈ U'.1 → IsRegularAt2 x g) →
       ∀ O : ValuationSubring V.K, (∀ j, T j ∈ O) → (∀ c, algebraMap k V.K c ∈ O) → g ∈ O := by
     intro g hg O hO hk
-    obtain ⟨x, hx, hx', hXIntegral⟩ := exists_common_center_point hC hU ht ht' hNonzero hne' O hO hk
-    exact hXIntegral g (hg x hx hx')
-  have hBase4 : ∀ g, (∀ x ∈ U.1, x ∈ U'.1 → IsRegularAt2 x g) → ∃ M : ℕ+,
+    obtain ⟨x, hx, hx', hxProp⟩ := exists_common_center_point hC hU ht ht' hNonzero hne' O hO hk
+    exact hxProp g (hg x hx hx')
+  have hLocal : ∀ g, (∀ x ∈ U.1, x ∈ U'.1 → IsRegularAt2 x g) → ∃ M : ℕ+,
       ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F),
         (∀ j, IsRegularAt2 P.pt (T j)) → (∀ j, w.norm (P.value2 (T j)) ≤ w.bound N) → IsRegularAt2
             P.pt g →
@@ -217,13 +217,13 @@ private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (st
     intro g hg
     obtain ⟨n, d, hn, hd, heq⟩ := exists_integral_equation_of_valuation (k := k) T g (hmem g hg)
     choose stepConst hBoundSpec8 using fun m => stepBound7 k V _ T (d m) (hd m) N
-    refine ⟨2 ^ n * ∏ m ∈ range n, stepConst m, fun F _ _ _ P w hreg hNormLe51 hgAux2 => ?_⟩
-    have hValEq14 := value_integral_equation P hgAux2 (fun m => (hBoundSpec8 m F P w hreg hNormLe51).1) heq
+    refine ⟨2 ^ n * ∏ m ∈ range n, stepConst m, fun F _ _ _ P w hreg hNormLe51 hBoundHyp => ?_⟩
+    have hValEq14 := value_integral_equation P hBoundHyp (fun m => (hBoundSpec8 m F P w hreg hNormLe51).1) heq
     rw [← bound_two_pow_mul hL]
     refine norm_le_of_monic_relation hL w n hn _ _ _ ((hL F).2.1 w _ 1).1 (fun m hm => ?_) hValEq14
     exact (hBoundSpec8 m F P w hreg hNormLe51).2.trans (bound_le_bound_of_dvd4 hL w (dvd_prod_of_mem _ (mem_range.2 hm)))
-  obtain ⟨M₁, hM₁⟩ := hBase4 (f' / f) fun x hx hx' => (isUnitAt_div_of_isEquationOn hf hf' hx hx').2.1
-  obtain ⟨M₂, hM₂⟩ := hBase4 (f / f') fun x hx hx' => (isUnitAt_div_of_isEquationOn hf' hf hx' hx).2.1
+  obtain ⟨M₁, hM₁⟩ := hLocal (f' / f) fun x hx hx' => (isUnitAt_div_of_isEquationOn hf hf' hx hx').2.1
+  obtain ⟨M₂, hM₂⟩ := hLocal (f / f') fun x hx hx' => (isUnitAt_div_of_isEquationOn hf' hf hx' hx).2.1
   refine ⟨M₁ * M₂, fun F _ _ _ P w hP hP' hb hb' => ?_⟩
   have hreg : ∀ j, IsRegularAt2 P.pt (T j) := by
     rintro (j | j)
@@ -242,39 +242,39 @@ end AtlasWeilFunctionReduction
 
 open AtlasWeilFunctionReduction in
 theorem atlas_weil_function_criterion : AtlasWeilFunctionReduction := by
-  intro hL stepBound7 hC hU k _ _ V q s 𝒜 D f l hf hLocal3 x
+  intro hL stepBound7 hC hU k _ _ V q s 𝒜 D f l hf hfAux x
   obtain ⟨i₀, hx⟩ := 𝒜.covers x
   refine ⟨𝒜.U i₀, f i₀, s, 𝒜.t i₀, hx, hf i₀, 𝒜.embedCoordVars i₀, fun N => ?_⟩
   choose M hM using fun i => local_equation_ratio_bounded hL stepBound7 hC hU (𝒜.embedCoordVars i) (𝒜.embedCoordVars i₀)
       ⟨x, hx⟩
     (hf i) (hf i₀) N
   refine ⟨∏ i, M i, fun F _ _ _ P w hP hsupp hNormLe51 => ?_⟩
-  obtain ⟨i, hi, hl⟩ := hLocal3 F P w
+  obtain ⟨i, hi, hl⟩ := hfAux F P w
   have hti : ∀ j, w.norm (P.value2 (𝒜.t i j)) ≤ w.bound N :=
     hi.2 i₀ hP _ ((hL F).2.1 w N 1).1 hNormLe51
   obtain ⟨h₁, h₂⟩ := hM i F P w hi.1 hP hti hNormLe51
   have hdvd := bound_le_bound_of_dvd4 hL w (dvd_prod_of_mem M (mem_univ i))
-  have hErrLe5 : IsUnitAt2 P.pt (D.eqn P.pt) := by
+  have hPointEqn : IsUnitAt2 P.pt (D.eqn P.pt) := by
     by_contra h
     exact hsupp h
   have hui : IsUnitAt2 P.pt (f i) := by
-    have := (hf i P.pt hi.1).mul hErrLe5
+    have := (hf i P.pt hi.1).mul hPointEqn
     rwa [div_mul_cancel₀ _ (D.eqn_ne_zero _)] at this
   have hg := isUnitAt_div_of_isEquationOn (hf i) (hf i₀) hi.1 hP
   have hValEq14 : P.value2 (f i₀) = P.value2 (f i₀ / f i) * P.value2 (f i) := by
     rw [← P.value_mul7 hg.2.1 hui.2.1, div_mul_cancel₀ _ hui.1]
   have hinv : P.value2 (f i / f i₀) = (P.value2 (f i₀ / f i))⁻¹ := by
     rw [← P.value_inv2 hg, inv_div]
-  have hDistEq := (hL F).1 w
+  have hLF := (hL F).1 w
   have hpos : 0 < w.norm (P.value2 (f i₀ / f i)) :=
-    lt_of_le_of_ne (hDistEq _ 0).2.2.1 fun h => (P.value_ne_zero_iff_isUnitAt.2 hg) ((hDistEq _ 0).2.2.2.1.1
+    lt_of_le_of_ne (hLF _ 0).2.2.1 fun h => (P.value_ne_zero_iff_isUnitAt.2 hg) ((hLF _ 0).2.2.2.1.1
         h.symm)
-  have hPlaceNonzero : 0 < w.norm (P.value2 (f i)) :=
-    lt_of_le_of_ne (hDistEq _ 0).2.2.1 fun h => (P.value_ne_zero_iff_isUnitAt.2 hui) ((hDistEq _ 0).2.2.2.1.1
+  have hNormPos : 0 < w.norm (P.value2 (f i)) :=
+    lt_of_le_of_ne (hLF _ 0).2.2.1 fun h => (P.value_ne_zero_iff_isUnitAt.2 hui) ((hLF _ 0).2.2.2.1.1
         h.symm)
-  rw [hl, hValEq14, (hDistEq _ _).1, Real.log_mul hpos.ne' hPlaceNonzero.ne',
+  rw [hl, hValEq14, (hLF _ _).1, Real.log_mul hpos.ne' hNormPos.ne',
     show ∀ a b : ℝ, -a + (b + a) = b from fun a b => by ring]
-  rw [hinv, (hDistEq _ 0).2.1] at h₂
+  rw [hinv, (hLF _ 0).2.1] at h₂
   rw [abs_le]
   constructor
   · rw [neg_le, ← Real.log_inv]

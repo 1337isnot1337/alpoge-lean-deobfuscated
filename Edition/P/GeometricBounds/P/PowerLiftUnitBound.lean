@@ -61,40 +61,40 @@ end derive_power_lift_unit_bound
 theorem derive_power_lift_unit_bound : DerivePowerLiftToUnitBound := by
   intro hSP d L m j X b Δ hb hΔ hden a O hO
   by_cases hG : X.Good O
-  · have hY5 : ∀ i, O.valuation (X.y i) ≤ 1 := fun i => (O.valuation_le_one_iff _).2 (hG.1.2 i)
-    have hDeltaOne : O.valuation (aeval X.y Δ) ≤ 1 := by
-      have := derive_power_lift_unit_bound.valuation_aeval_le_pow_of_total_degree_le3 O X.y Δ 1 le_rfl hY5 L hΔ
+  · have hyIntegral : ∀ i, O.valuation (X.y i) ≤ 1 := fun i => (O.valuation_le_one_iff _).2 (hG.1.2 i)
+    have hDeltaIntegral : O.valuation (aeval X.y Δ) ≤ 1 := by
+      have := derive_power_lift_unit_bound.valuation_aeval_le_pow_of_total_degree_le3 O X.y Δ 1 le_rfl hyIntegral L hΔ
       rwa [one_pow] at this
-    obtain ⟨u, hu, hle | ⟨π, hPiNeZero, hPiValue, hEvent⟩⟩ := hb.2 O hG
+    obtain ⟨u, hu, hle | ⟨π, hPiNeZero, hPiLt3, hValProd2⟩⟩ := hb.2 O hG
     · refine ⟨u, fun _ => hu, ?_⟩
       unfold DifferentialFieldPresentation.Le at hle ⊢
       rw [map_mul, map_mul, map_pow, map_pow]
       calc O.valuation (X.y a) ^ (j * L) * (O.valuation b ^ L * O.valuation (aeval X.y Δ))
           ≤ 1 * ((O.valuation (placeVolumeSum X.D u) ^ m) ^ L * 1) :=
-            mul_le_mul' (pow_le_one' (hY5 a) _) (mul_le_mul' (pow_le_pow_left' hle L) hDeltaOne)
+            mul_le_mul' (pow_le_one' (hyIntegral a) _) (mul_le_mul' (pow_le_pow_left' hle L) hDeltaIntegral)
         _ = (O.valuation (placeVolumeSum X.D u) ^ m) ^ L := by rw [one_mul, mul_one]
         _ = O.valuation (placeVolumeSum X.D u) ^ (m * L) := (pow_mul _ _ _).symm
     · cases L with
       | zero =>
         refine ⟨u, fun _ => hu, ?_⟩
         unfold DifferentialFieldPresentation.Le
-        simpa using hDeltaOne
+        simpa using hDeltaIntegral
       | succ L' =>
-        obtain ⟨u₀, hAux4, hWitnessSpec10⟩ := hSP d X O π hO hPiNeZero hPiValue
+        obtain ⟨u₀, hu0Unit, hu0Spec⟩ := hSP d X O π hO hPiNeZero hPiLt3
         obtain ⟨u', hu'⟩ := hb.1 1 O hO
-        refine ⟨u₀, fun _ => hAux4, ?_⟩
-        unfold DifferentialFieldPresentation.Le at hu' hWitnessSpec10 ⊢
+        refine ⟨u₀, fun _ => hu0Unit, ?_⟩
+        unfold DifferentialFieldPresentation.Le at hu' hu0Spec ⊢
         rw [X.one, one_pow, one_mul] at hu'
-        have h2 := hWitnessSpec10 u
-        have h3 := hWitnessSpec10 u'
+        have h2 := hu0Spec u
+        have h3 := hu0Spec u'
         rw [pow_one, map_mul] at h2 h3
         have h5 : O.valuation (aeval X.y Δ * b) ≤ 1 :=
           (O.valuation_le_one_iff _).2 (derive_power_lift_unit_bound.mem_valuation_subring_of_mem_adjoin3 O X.y hG.1 _ hden)
-        rw [map_mul] at h5 hEvent
-        rw [map_pow] at hEvent
+        rw [map_mul] at h5 hValProd2
+        rw [map_pow] at hValProd2
         have hA : 1 ≤ O.valuation π ^ L' * O.valuation (placeVolumeSum X.D u₀) :=
           calc (1 : O.ValueGroup)
-              ≤ O.valuation π ^ (L' + 1) * O.valuation (placeVolumeSum X.D u) := hEvent
+              ≤ O.valuation π ^ (L' + 1) * O.valuation (placeVolumeSum X.D u) := hValProd2
             _ = O.valuation π ^ L' * (O.valuation π * O.valuation (placeVolumeSum X.D u)) := by
                 rw [pow_succ, mul_assoc]
             _ ≤ O.valuation π ^ L' * O.valuation (placeVolumeSum X.D u₀) := mul_le_mul_right h2 _
@@ -117,7 +117,7 @@ theorem derive_power_lift_unit_bound : DerivePowerLiftToUnitBound := by
               (O.valuation b ^ L' * (O.valuation (aeval X.y Δ) * O.valuation b)) := by
               rw [pow_succ, mul_assoc (O.valuation b ^ L'), mul_comm (O.valuation b)]
           _ ≤ 1 * (O.valuation b ^ L' * 1) :=
-              mul_le_mul' (pow_le_one' (hY5 a) _) (mul_le_mul_right h5 _)
+              mul_le_mul' (pow_le_one' (hyIntegral a) _) (mul_le_mul_right h5 _)
           _ = O.valuation b ^ L' := by rw [one_mul, mul_one]
           _ ≤ (O.valuation (placeVolumeSum X.D u') ^ m) ^ L' := pow_le_pow_left' hu' L'
           _ = (O.valuation (placeVolumeSum X.D u') ^ L') ^ m := by rw [← pow_mul, ← pow_mul, mul_comm]
@@ -130,12 +130,12 @@ theorem derive_power_lift_unit_bound : DerivePowerLiftToUnitBound := by
     obtain ⟨u, hu⟩ := hb.1 a' O hO
     refine ⟨u, fun h => absurd h hG, ?_⟩
     unfold DifferentialFieldPresentation.Le at hu ⊢
-    have hMulMem9 := derive_power_lift_unit_bound.valuation_aeval_le_pow_of_total_degree_le3 O X.y Δ _ hc ha' L hΔ
+    have hAevalLe := derive_power_lift_unit_bound.valuation_aeval_le_pow_of_total_degree_le3 O X.y Δ _ hc ha' L hΔ
     rw [map_mul, map_pow] at hu
     rw [map_mul, map_mul, map_pow, map_pow]
     calc O.valuation (X.y a) ^ (j * L) * (O.valuation b ^ L * O.valuation (aeval X.y Δ))
         ≤ O.valuation (X.y a') ^ (j * L) * (O.valuation b ^ L * O.valuation (X.y a') ^ L) :=
-          mul_le_mul' (pow_le_pow_left' (ha' a) _) (mul_le_mul_right hMulMem9 _)
+          mul_le_mul' (pow_le_pow_left' (ha' a) _) (mul_le_mul_right hAevalLe _)
       _ = (O.valuation (X.y a') ^ (j + 1) * O.valuation b) ^ L := by
           rw [mul_pow, ← pow_mul, add_one_mul, pow_add, mul_comm (O.valuation b ^ L), ← mul_assoc]
       _ ≤ (O.valuation (placeVolumeSum X.D u) ^ m) ^ L := pow_le_pow_left' hu L

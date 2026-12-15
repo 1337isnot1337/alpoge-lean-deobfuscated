@@ -27,44 +27,44 @@ private theorem exponent_mem_conductor (θ : 𝓞 K) (h : RingOfIntegers.exponen
   exact hmem.2
 
 theorem absNorm_eq_prime_of_not_dvd_exponent (θ : 𝓞 K) {q : Ideal (𝓞 K)} [q.IsMaximal] {l : ℕ} (hl : l.Prime)
-    (hlq : (l : 𝓞 K) ∈ q) (hExp : ¬ l ∣ RingOfIntegers.exponent θ) {n : ℤ}
+    (hlq : (l : 𝓞 K) ∈ q) (hExpSubLe : ¬ l ∣ RingOfIntegers.exponent θ) {n : ℤ}
     (hn : (n : 𝓞 K) - θ ∈ q) :
     Ideal.absNorm q = l := by
   classical
   have : Fact l.Prime := ⟨hl⟩
   set m := RingOfIntegers.exponent θ with hm
-  have hm0 : m ≠ 0 := fun h => hExp (h ▸ dvd_zero l)
-  have hCompare := exponent_mem_conductor θ hm0
-  have hcop : Nat.Coprime l m := (Nat.Prime.coprime_iff_not_dvd hl).mpr hExp
+  have hm0 : m ≠ 0 := fun h => hExpSubLe (h ▸ dvd_zero l)
+  have hNotDvd := exponent_mem_conductor θ hm0
+  have hcop : Nat.Coprime l m := (Nat.Prime.coprime_iff_not_dvd hl).mpr hExpSubLe
   have hBezout : (l : ℤ) * Nat.gcdA l m + (m : ℤ) * Nat.gcdB l m = 1 := by
     have h := Nat.gcd_eq_gcd_ab l m
     rw [hcop.gcd_eq_one, Nat.cast_one] at h
     exact h.symm
   let π := Ideal.Quotient.mk q
-  have hLowerBound : (l : 𝓞 K ⧸ q) = 0 := by
+  have hCastLZero : (l : 𝓞 K ⧸ q) = 0 := by
     rw [← map_natCast π l]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hlq
   have hmb : (m : 𝓞 K ⧸ q) * (Nat.gcdB l m : 𝓞 K ⧸ q) = 1 := by
     have h := congrArg (fun z : ℤ => (z : 𝓞 K ⧸ q)) hBezout
-    simpa [hLowerBound] using h
+    simpa [hCastLZero] using h
   have hθ : π θ = (n : 𝓞 K ⧸ q) := by
     rw [← map_intCast π n]
     exact (Ideal.Quotient.eq.mpr hn).symm
   have hsurj : ∀ y : 𝓞 K ⧸ q, ∃ k : ℤ, (k : 𝓞 K ⧸ q) = y := by
     intro y
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
-    have hx : (m : 𝓞 K) * x ∈ Algebra.adjoin ℤ {θ} := hCompare x
+    have hx : (m : 𝓞 K) * x ∈ Algebra.adjoin ℤ {θ} := hNotDvd x
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hx
     obtain ⟨P, hP⟩ := hx
     refine ⟨Nat.gcdB l m * P.eval n, ?_⟩
-    have hPrimePowLe : π (aeval θ P) = ((P.eval n : ℤ) : 𝓞 K ⧸ q) := by
+    have hEvalMod : π (aeval θ P) = ((P.eval n : ℤ) : 𝓞 K ⧸ q) := by
       rw [← Ideal.Quotient.mkₐ_eq_mk ℤ, ← aeval_algHom_apply, Ideal.Quotient.mkₐ_eq_mk, hθ,
         ← eq_intCast (algebraMap ℤ (𝓞 K ⧸ q)), aeval_algebraMap_apply_eq_algebraMap_eval,
         eq_intCast]
     have hPx : π (aeval θ P) = (m : 𝓞 K ⧸ q) * π x := by
       rw [show (aeval θ) P = (m : 𝓞 K) * x from hP, map_mul, map_natCast]
-    rw [Int.cast_mul, ← hPrimePowLe, hPx, ← mul_assoc, mul_comm _ (m : 𝓞 K ⧸ q), hmb, one_mul]
-  have : CharP (𝓞 K ⧸ q) l := (CharP.charP_iff_prime_eq_zero hl).mpr hLowerBound
+    rw [Int.cast_mul, ← hEvalMod, hPx, ← mul_assoc, mul_comm _ (m : 𝓞 K ⧸ q), hmb, one_mul]
+  have : CharP (𝓞 K ⧸ q) l := (CharP.charP_iff_prime_eq_zero hl).mpr hCastLZero
   let f : ZMod l →+* 𝓞 K ⧸ q := ZMod.castHom (dvd_refl l) (𝓞 K ⧸ q)
   have hbij : Function.Bijective f := by
     refine ⟨f.injective, fun y => ?_⟩

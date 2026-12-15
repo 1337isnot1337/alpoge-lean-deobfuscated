@@ -28,10 +28,10 @@ theorem radical_progression_product_lower_bound (hF : BinaryFormRadicalLowerBoun
       push_cast; rfl
     have hpos : 0 < ∏ t ∈ s, (a + t * b) :=
       Finset.prod_pos fun t _ => lt_of_lt_of_le ha (Nat.le_add_right _ _)
-    have hNonzero : homogenizedEval2 (∏ t ∈ s, (Polynomial.X + Polynomial.C (t : ℤ))) a b ≠ 0 := by
+    have hHomogNe : homogenizedEval2 (∏ t ∈ s, (Polynomial.X + Polynomial.C (t : ℤ))) a b ≠ 0 := by
       rw [homogenization_prod_X_add_C, hcast]
       exact_mod_cast hpos.ne'
-    have hb := h a b hcop hNonzero
+    have hb := h a b hcop hHomogNe
     rw [nat_degree_prod_X_add_C, homogenization_prod_X_add_C, hcast, Int.natAbs_natCast] at hb
     simpa using hb
   choose c hc h using key
@@ -44,9 +44,9 @@ theorem radical_progression_product_lower_bound (hF : BinaryFormRadicalLowerBoun
     simp [hS] at hsS
   · refine ⟨_, (Finset.lt_inf'_iff hS).2 fun s _ => hc s, fun s hs hcard a b ha hb hab => ?_⟩
     have hle : _ ≤ c s := Finset.inf'_le c (hmem s hs hcard)
-    have hPowBound8 : 0 ≤ max (a : ℝ) (b : ℝ) ^ ((N : ℝ) - 2 - ε) :=
+    have hMaxPowNonneg : 0 ≤ max (a : ℝ) (b : ℝ) ^ ((N : ℝ) - 2 - ε) :=
       Real.rpow_nonneg (le_max_of_le_left (Nat.cast_nonneg a)) _
-    calc _ ≤ c s * max (a : ℝ) (b : ℝ) ^ ((N : ℝ) - 2 - ε) := mul_le_mul_of_nonneg_right hle hPowBound8
+    calc _ ≤ c s * max (a : ℝ) (b : ℝ) ^ ((N : ℝ) - 2 - ε) := mul_le_mul_of_nonneg_right hle hMaxPowNonneg
       _ ≤ _ := by rw [← hcard]; exact h s a b ha hb hab
 
 end ArithmeticResults

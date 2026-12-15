@@ -86,7 +86,7 @@ private theorem card_le_of_linearIndependent_derivations2 (hV : DerivationBasisE
   simpa using hL.fintype_card_le_finrank
 
 private theorem alg_of_size_derivation_apply {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) {g : ℕ} (hS : X.Size2 g) {κ : Type}
-    (v : κ → Derivation ℚ X.K X.K) (hVanish : X.IndependentVerticalDerivations g v) (a : κ) (f : X.K) (hf : AlgOfSize2 g X.y f) :
+    (v : κ → Derivation ℚ X.K X.K) (hBoundedIndep : X.IndependentVerticalDerivations g v) (a : κ) (f : X.K) (hf : AlgOfSize2 g X.y f) :
     AlgOfSize2 (G g) X.y (v a f) := by
   have hS' : ArithmeticCore.V.Vojta.Field.Sized2 g X.toDerivationFrame X.y X.c X.w := hS
   have hcard := hS'.card_le
@@ -97,22 +97,22 @@ private theorem alg_of_size_derivation_apply {G : ℕ → ℕ} (hL : Size2.BoxEs
       rw [hS'.base]
       exact IntermediateField.subset_adjoin ℚ _ ⟨_, rfl⟩
     show AlgOfSize2 g X.y (v a (X.c (X.j k)))
-    rw [hVanish.1 a _ hmem]
+    rw [hBoundedIndep.1 a _ hmem]
     have : 0 < card (Fin X.m ⊕ Fin X.s) := Fintype.card_pos_iff.2 ⟨.inl k⟩
     exact algOfSize_zero6 _ (by omega)
-  · exact hVanish.2.2 a i
+  · exact hBoundedIndep.2.2 a i
 
 private theorem algOfSize_coeff_of_derivation_values {G : ℕ → ℕ} (hV : DerivationBasisExpansion) (hC : Size2.BoundedLinearSystemSolution G) {g : ℕ} (hS : X.Size2 g)
-    {κ : Type} [Fintype κ] (v : κ → Derivation ℚ X.K X.K) (hVanish : X.IndependentVerticalDerivations g v) (c : κ → X.K)
+    {κ : Type} [Fintype κ] (v : κ → Derivation ℚ X.K X.K) (hBoundedIndep : X.IndependentVerticalDerivations g v) (c : κ → X.K)
     (hc : ∀ i, AlgOfSize2 g X.y ((∑ a, c a • v a) (X.T i))) (a : κ) : AlgOfSize2 (G g) X.y (c a) := by
   have hS' : ArithmeticCore.V.Vojta.Field.Sized2 g X.toDerivationFrame X.y X.c X.w := hS
   have hsg : X.s ≤ g := by have := hS'.card_le; omega
-  have hle : card κ ≤ g := (card_le_of_linearIndependent_derivations2 X hV v hVanish.1 hVanish.2.1).trans hsg
+  have hle : card κ ≤ g := (card_le_of_linearIndependent_derivations2 X hV v hBoundedIndep.1 hBoundedIndep.2.1).trans hsg
   obtain ⟨c', hc', heq⟩ := hC (independentFieldOfSize2 X g hS) g ⊤ (Fin X.s) κ (fun i a => v a (X.T i))
     (fun i => (∑ a, c a • v a) (X.T i)) hle
-    (fun i => ⟨⟨IntermediateField.mem_top, hc i⟩, fun a => ⟨IntermediateField.mem_top, hVanish.2.2 a i⟩⟩)
+    (fun i => ⟨⟨IntermediateField.mem_top, hc i⟩, fun a => ⟨IntermediateField.mem_top, hBoundedIndep.2.2 a i⟩⟩)
     ⟨c, fun i => by rw [derivation_finset_sum_smul_apply]; simp only [mul_comm]⟩
-  have h : c - c' = 0 := eq_zero_of_values_on_basis X hV v hVanish.1 hVanish.2.1 _ (fun i => by
+  have h : c - c' = 0 := eq_zero_of_values_on_basis X hV v hBoundedIndep.1 hBoundedIndep.2.1 _ (fun i => by
     have h := heq i
     rw [derivation_finset_sum_smul_apply] at h
     simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
@@ -131,17 +131,17 @@ private theorem exists_free_coordinates_of_linear_system {K μ : Type} [Field K]
   have hP0 : P ∅ := fun t => ⟨0, fun m => by simp, by simp⟩
   obtain ⟨F, hF, hmax⟩ := Finset.exists_max_image (Finset.univ.filter P) Finset.card
     ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, hP0⟩⟩
-  have hPAux2 : P F := (Finset.mem_filter.1 hF).2
-  refine ⟨F, hPAux2, fun x hx h0 => ?_⟩
+  have hPF : P F := (Finset.mem_filter.1 hF).2
+  refine ⟨F, hPF, fun x hx h0 => ?_⟩
   by_contra hNonzero
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
     by_contra h
     push Not at h
     exact hNonzero (funext h)
-  have haiAux : i ∉ F := fun h => hi (h0 i h)
+  have hiNotMem : i ∉ F := fun h => hi (h0 i h)
   have hPi : P (insert i F) := by
     intro t
-    obtain ⟨w, hw, hStruct⟩ := hPAux2 t
+    obtain ⟨w, hw, hwSpec16⟩ := hPF t
     refine ⟨w + ((t i - w i) / x i) • x, fun m => ?_, fun f hf => ?_⟩
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib, hw m, zero_add]
       simp_rw [mul_left_comm (A m _)]
@@ -150,15 +150,15 @@ private theorem exists_free_coordinates_of_linear_system {K μ : Type} [Field K]
       · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         rw [div_mul_cancel₀ _ hi]
         ring
-      · simp [hStruct f hf, h0 f hf]
+      · simp [hwSpec16 f hf, h0 f hf]
   have := hmax (insert i F) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hPi⟩)
-  rw [Finset.card_insert_of_notMem haiAux] at this
+  rw [Finset.card_insert_of_notMem hiNotMem] at this
   omega
 
 private theorem exists_derivation_kernel_basis {G G' : ℕ → ℕ} (hV : DerivationBasisExpansion) (hG : Lift G G') (hL : Size2.BoxEstimates G)
     (hC : Size2.BoundedLinearSystemSolution G) {g : ℕ} (hS : X.Size2 g) {κ : Type} [Fintype κ] (v : κ → Derivation ℚ X.K X.K)
-    (hVanish : X.IndependentVerticalDerivations g v) (μ : Type) (A : μ → Fin X.s → X.K) (hA : ∀ m i, AlgOfSize2 g X.y (A m i))
-    (hvAux7 : ∀ m a, ∑ i, A m i * v a (X.T i) = 0) :
+    (hBoundedIndep : X.IndependentVerticalDerivations g v) (μ : Type) (A : μ → Fin X.s → X.K) (hA : ∀ m i, AlgOfSize2 g X.y (A m i))
+    (hSumZero16 : ∀ m a, ∑ i, A m i * v a (X.T i) = 0) :
     ∃ (n : ℕ) (u : Fin n → Derivation ℚ X.K X.K), X.IndependentVerticalDerivations (G' g) (Sum.elim v u) ∧
       ∀ d : Derivation ℚ X.K X.K, d ∈ Submodule.span X.K (Set.range (Sum.elim v u)) ↔
         (∀ x ∈ X.κ, d x = 0) ∧ ∀ m, ∑ i, A m i * d (X.T i) = 0 := by
@@ -166,7 +166,7 @@ private theorem exists_derivation_kernel_basis {G G' : ℕ → ℕ} (hV : Deriva
   have hS' : ArithmeticCore.V.Vojta.Field.Sized2 g X.toDerivationFrame X.y X.c X.w := hS
   have hsg : X.s ≤ g := by have := hS'.card_le; omega
   obtain ⟨hGOne, hGSq, hGCube⟩ := le_lift_bounds hG g
-  have hgLe : g ≤ G g := (hG.1.lowerTail g).le
+  have hgLeG : g ≤ G g := (hG.1.lowerTail g).le
   obtain ⟨F, hsurj, hinj⟩ := exists_free_coordinates_of_linear_system A
   have hw : ∀ f : F, ∃ w : Fin X.s → X.K, (∀ j, AlgOfSize2 (G (G g)) X.y (w j)) ∧
       (∀ m, ∑ i, A m i * w i = 0) ∧ ∀ f' : F, w f' = if f' = f then 1 else 0 := by
@@ -176,58 +176,58 @@ private theorem exists_derivation_kernel_basis {G G' : ℕ → ℕ} (hV : Deriva
     have h0 : AlgOfSize2 (G g) X.y (0 : X.K) := by simpa using hint 0 (by simp)
     have h1 : AlgOfSize2 (G g) X.y (1 : X.K) := by simpa using hint 1 (by rw [Int.natAbs_one]; exact Nat.one_le_two_pow)
     obtain ⟨x, hx, hxF⟩ := hsurj (fun i => if i = (f : Fin X.s) then 1 else 0)
-    obtain ⟨c, hc, hcEq5⟩ := hC (independentFieldOfSize2 X g hS) (G g) ⊤ (μ ⊕ F) (Fin X.s)
+    obtain ⟨c, hc, hcSpec⟩ := hC (independentFieldOfSize2 X g hS) (G g) ⊤ (μ ⊕ F) (Fin X.s)
       (Sum.elim A fun f' i => if i = (f' : Fin X.s) then 1 else 0)
       (Sum.elim 0 fun f' => if f' = f then 1 else 0)
       (by simp only [Fintype.card_fin]; omega)
       (by
         rintro (m | f')
         · exact ⟨⟨IntermediateField.mem_top, h0⟩,
-            fun j => ⟨IntermediateField.mem_top, algOfSize_mono6 hgLe (hA m j)⟩⟩
+            fun j => ⟨IntermediateField.mem_top, algOfSize_mono6 hgLeG (hA m j)⟩⟩
         · refine ⟨⟨IntermediateField.mem_top, ?_⟩, fun j => ⟨IntermediateField.mem_top, ?_⟩⟩ <;>
             dsimp only [Sum.elim_inr] <;> split_ifs <;> assumption)
       ⟨x, by
         rintro (m | f')
         · simpa using hx m
         · simp [hxF _ f'.2]⟩
-    exact ⟨c, fun j => (hc j).2, fun m => by simpa using hcEq5 (.inl m),
-      fun f' => by simpa using hcEq5 (.inr f')⟩
-  choose w hwAlg hwW hStruct using hw
+    exact ⟨c, fun j => (hc j).2, fun m => by simpa using hcSpec (.inl m),
+      fun f' => by simpa using hcSpec (.inr f')⟩
+  choose w hwAlg hRelation52 hwSpec16 using hw
   let U : F → Derivation ℚ X.K X.K := fun f => ∑ j, w f j • X.D j
   have hUVanish : ∀ f, ∀ x ∈ X.κ, U f x = 0 := fun f => dual_combination_vanish_base X (w f)
   have hUT : ∀ f i, U f (X.T i) = w f i := fun f => sum_smul_derivation_apply_T X (w f)
   let Q : Submodule X.K (Derivation ℚ X.K X.K) :=
     { carrier := {d | (∀ x ∈ X.κ, d x = 0) ∧ ∀ m, ∑ i, A m i * d (X.T i) = 0}
       add_mem' := by
-        rintro d e ⟨hBasicBound, hDistLe5⟩ ⟨he1, hESq⟩
-        refine ⟨fun x hx => by simp [hBasicBound x hx, he1 x hx], fun m => ?_⟩
-        simp only [Derivation.add_apply, mul_add, Finset.sum_add_distrib, hDistLe5 m, hESq m, add_zero]
+        rintro d e ⟨hVanish75, hRelZero3⟩ ⟨he1, heProp⟩
+        refine ⟨fun x hx => by simp [hVanish75 x hx, he1 x hx], fun m => ?_⟩
+        simp only [Derivation.add_apply, mul_add, Finset.sum_add_distrib, hRelZero3 m, heProp m, add_zero]
       zero_mem' := ⟨fun x _ => by simp, fun m => by simp⟩
       smul_mem' := by
-        rintro c d ⟨hBasicBound, hDistLe5⟩
-        refine ⟨fun x hx => by simp [hBasicBound x hx], fun m => ?_⟩
+        rintro c d ⟨hVanish75, hRelZero3⟩
+        refine ⟨fun x hx => by simp [hVanish75 x hx], fun m => ?_⟩
         simp only [Derivation.smul_apply, smul_eq_mul]
         simp_rw [mul_left_comm (A m _)]
-        rw [← Finset.mul_sum, hDistLe5 m, mul_zero] }
+        rw [← Finset.mul_sum, hRelZero3 m, mul_zero] }
   let t₀ : Set (Derivation ℚ X.K X.K) := Set.range v ∪ Set.range U
-  have hSubsetQ : t₀ ⊆ Q := by
+  have htSubsetQ : t₀ ⊆ Q := by
     rintro d (⟨a, rfl⟩ | ⟨f, rfl⟩)
-    · exact ⟨hVanish.1 a, fun m => hvAux7 m a⟩
-    · exact ⟨hUVanish f, fun m => by simp only [hUT]; exact hwW f m⟩
-  have hSizeAll4 : ∀ d ∈ t₀, ∀ i, AlgOfSize2 (G' g) X.y (d (X.T i)) := by
+    · exact ⟨hBoundedIndep.1 a, fun m => hSumZero16 m a⟩
+    · exact ⟨hUVanish f, fun m => by simp only [hUT]; exact hRelation52 f m⟩
+  have htAlgOfSize : ∀ d ∈ t₀, ∀ i, AlgOfSize2 (G' g) X.y (d (X.T i)) := by
     rintro d (⟨a, rfl⟩ | ⟨f, rfl⟩) i
-    · exact algOfSize_mono6 hGOne (hVanish.2.2 a i)
+    · exact algOfSize_mono6 hGOne (hBoundedIndep.2.2 a i)
     · rw [hUT]
       exact algOfSize_mono6 hGCube (hwAlg f i)
-  have hInjective16 : Function.Injective v := hVanish.2.1.injective
-  obtain ⟨b, hbt, hsb, htBound5, hb⟩ := exists_linearIndepOn_id_extension
-    ((linearIndepOn_id_range_iff hInjective16).2 hVanish.2.1) (Set.subset_union_left : Set.range v ⊆ t₀)
+  have hvInj : Function.Injective v := hBoundedIndep.2.1.injective
+  obtain ⟨b, hbt, hSubsetB, htSubsetSpan, hb⟩ := exists_linearIndepOn_id_extension
+    ((linearIndepOn_id_range_iff hvInj).2 hBoundedIndep.2.1) (Set.subset_union_left : Set.range v ⊆ t₀)
   have hfin : (b \ Set.range v).Finite :=
     ((Set.finite_range v).union (Set.finite_range U)).subset (Set.sdiff_subset.trans hbt)
   let e := hfin.toFinset.equivFin.symm
   let u : Fin hfin.toFinset.card → Derivation ℚ X.K X.K := fun k => (e k : Derivation ℚ X.K X.K)
   have hu : ∀ k, u k ∈ b \ Set.range v := fun k => hfin.mem_toFinset.1 (e k).2
-  have hInjU : Function.Injective u := fun k l h => e.injective (Subtype.ext h)
+  have hUInj : Function.Injective u := fun k l h => e.injective (Subtype.ext h)
   have hrange : Set.range (Sum.elim v u) = b := by
     rw [Set.Sum.elim_range]
     have : Set.range u = b \ Set.range v := by
@@ -237,41 +237,41 @@ private theorem exists_derivation_kernel_basis {G G' : ℕ → ℕ} (hV : Deriva
         exact hu k
       · intro hd
         exact ⟨e.symm ⟨d, hfin.mem_toFinset.2 hd⟩, by simp [u]⟩
-    rw [this, Set.union_sdiff_cancel hsb]
-  have hInjective : Function.Injective (Sum.elim v u) :=
-    hInjective16.sumElim hInjU (fun a k h => (hu k).2 ⟨a, h⟩)
-  have hli : LinearIndependent X.K (Sum.elim v u) := (linearIndepOn_id_range_iff hInjective).1 (by rw [hrange]; exact hb)
-  have hSpan : Submodule.span X.K (Set.range (Sum.elim v u)) = Submodule.span X.K t₀ := by
+    rw [this, Set.union_sdiff_cancel hSubsetB]
+  have hSumElimInj : Function.Injective (Sum.elim v u) :=
+    hvInj.sumElim hUInj (fun a k h => (hu k).2 ⟨a, h⟩)
+  have hli : LinearIndependent X.K (Sum.elim v u) := (linearIndepOn_id_range_iff hSumElimInj).1 (by rw [hrange]; exact hb)
+  have hSpanEq : Submodule.span X.K (Set.range (Sum.elim v u)) = Submodule.span X.K t₀ := by
     rw [hrange]
-    exact le_antisymm (Submodule.span_mono hbt) (Submodule.span_le.2 htBound5)
+    exact le_antisymm (Submodule.span_mono hbt) (Submodule.span_le.2 htSubsetSpan)
   have hmem : ∀ a, Sum.elim v u a ∈ t₀ := fun a => hbt (hrange.subset (Set.mem_range_self a))
-  refine ⟨_, u, ⟨fun a x hx => (hSubsetQ (hmem a)).1 x hx, hli, fun a i => hSizeAll4 _ (hmem a) i⟩, fun d => ?_⟩
-  rw [hSpan]
+  refine ⟨_, u, ⟨fun a x hx => (htSubsetQ (hmem a)).1 x hx, hli, fun a i => htAlgOfSize _ (hmem a) i⟩, fun d => ?_⟩
+  rw [hSpanEq]
   constructor
   · intro hd
-    exact Submodule.span_le.2 hSubsetQ hd
-  · rintro ⟨hBasicBound, hDistLe5⟩
-    have hExp : d = ∑ f : F, d (X.T f) • U f := by
+    exact Submodule.span_le.2 htSubsetQ hd
+  · rintro ⟨hVanish75, hRelZero3⟩
+    have hdEqSum : d = ∑ f : F, d (X.T f) • U f := by
       rw [← sub_eq_zero]
       have hy := hinj (fun i => (d - ∑ f : F, d (X.T f) • U f) (X.T i)) (fun m => ?_) (fun f hf => ?_)
       · refine derivation_eq_zero_of_vanishing X hV _ (fun x hx => ?_) (fun i => congrFun hy i)
-        simp [hBasicBound x hx, hUVanish _ x hx]
-      · simp only [Derivation.sub_apply, derivation_finset_sum_smul_apply, hUT, mul_sub, Finset.sum_sub_distrib, hDistLe5 m,
+        simp [hVanish75 x hx, hUVanish _ x hx]
+      · simp only [Derivation.sub_apply, derivation_finset_sum_smul_apply, hUT, mul_sub, Finset.sum_sub_distrib, hRelZero3 m,
           zero_sub, neg_eq_zero]
         simp_rw [Finset.mul_sum, mul_left_comm (A m _)]
         rw [Finset.sum_comm]
-        simp_rw [← Finset.mul_sum, hwW _ m, mul_zero, Finset.sum_const_zero]
-      · have h := fun f' : F => hStruct f' ⟨f, hf⟩
+        simp_rw [← Finset.mul_sum, hRelation52 _ m, mul_zero, Finset.sum_const_zero]
+      · have h := fun f' : F => hwSpec16 f' ⟨f, hf⟩
         simp only at h
         simp [hUT, h]
-    rw [hExp]
+    rw [hdEqSum]
     exact Submodule.sum_mem _ fun f _ => Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨f, rfl⟩))
 
 theorem bounded_derivation_facts_holds : BoundedDerivationStatement := by
-  intro hV G G' hG hL hC X g κ _ v hS hVanish
-  exact ⟨card_le_of_linearIndependent_derivations2 X hV v hVanish.1 hVanish.2.1,
-    fun a f hf => algOfSize_mono6 (le_lift_bounds hG g).2.1 (alg_of_size_derivation_apply X hL hS v hVanish a f hf),
-    fun c hc a => algOfSize_mono6 (le_lift_bounds hG g).2.1 (algOfSize_coeff_of_derivation_values X hV hC hS v hVanish c hc a),
-    fun μ A hA hvAux7 => exists_derivation_kernel_basis X hV hG hL hC hS v hVanish μ A hA hvAux7⟩
+  intro hV G G' hG hL hC X g κ _ v hS hBoundedIndep
+  exact ⟨card_le_of_linearIndependent_derivations2 X hV v hBoundedIndep.1 hBoundedIndep.2.1,
+    fun a f hf => algOfSize_mono6 (le_lift_bounds hG g).2.1 (alg_of_size_derivation_apply X hL hS v hBoundedIndep a f hf),
+    fun c hc a => algOfSize_mono6 (le_lift_bounds hG g).2.1 (algOfSize_coeff_of_derivation_values X hV hC hS v hBoundedIndep c hc a),
+    fun μ A hA hSumZero16 => exists_derivation_kernel_basis X hV hG hL hC hS v hBoundedIndep μ A hA hSumZero16⟩
 
 end ArithmeticCore.V.Main7.stages2

@@ -67,23 +67,22 @@ theorem j_inv_sub_1728 (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) :
   field_simp
   linear_combination -this
 
-theorem j_product_order_pos_of_not_dvd_disc (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0)
-    (hSixAux : W.c₆ ≠ 0) (e : ℕ) (he : e = 2 ∨ e = 3) (v : HeightOneSpectrum (𝓞 F))
+theorem j_product_order_pos_of_not_dvd_disc (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) (hCFourNeZero : W.c₄ ≠ 0)
+    (hCSixNeZero4 : W.c₆ ≠ 0) (e : ℕ) (he : e = 2 ∨ e = 3) (v : HeightOneSpectrum (𝓞 F))
     (hj : 0 ≤ projectiveVanishingOrder v (jInv2 W)) (hd : ¬ (e : ℤ) ∣ projectiveVanishingOrder v W.Δ) :
     1 ≤ projectiveVanishingOrder v (jInv2 W * (jInv2 W - 1728)) := by
-  have hj0 : jInv2 W ≠ 0 := by unfold jInv2; exact div_ne_zero (pow_ne_zero _ hcFour) hΔ
+  have hj0 : jInv2 W ≠ 0 := by unfold jInv2; exact div_ne_zero (pow_ne_zero _ hCFourNeZero) hΔ
   have hj1 : jInv2 W - 1728 ≠ 0 := by
-    rw [j_inv_sub_1728 W hΔ]; exact div_ne_zero (pow_ne_zero _ hSixAux) hΔ
+    rw [j_inv_sub_1728 W hΔ]; exact div_ne_zero (pow_ne_zero _ hCSixNeZero4) hΔ
   have hj' : 0 ≤ projectiveVanishingOrder v (jInv2 W - 1728) := by
     apply order_nonneg_of_valuation_le_one2
     refine le_trans (Valuation.map_sub _ _ _) (max_le (valuation_le_one_of_order_nonneg v hj) ?_)
     exact_mod_cast valuation_nat_cast_le_one v 1728
   rw [projective_vanishing_order_mul5 v hj0 hj1]
   have e1 : projectiveVanishingOrder v (jInv2 W) = 3 * projectiveVanishingOrder v W.c₄ - projectiveVanishingOrder v W.Δ := by
-    unfold jInv2; rw [projective_vanishing_order_div v (pow_ne_zero _ hcFour) hΔ, projective_vanishing_order_pow3]; push_cast; ring
+    unfold jInv2; rw [projective_vanishing_order_div v (pow_ne_zero _ hCFourNeZero) hΔ, projective_vanishing_order_pow3]; push_cast; ring
   have e2 : projectiveVanishingOrder v (jInv2 W - 1728) = 2 * projectiveVanishingOrder v W.c₆ - projectiveVanishingOrder v W.Δ := by
-    rw [j_inv_sub_1728 W hΔ, projective_vanishing_order_div v (pow_ne_zero _ hSixAux) hΔ,
-        projective_vanishing_order_pow3]; push_cast; ring
+    rw [j_inv_sub_1728 W hΔ, projective_vanishing_order_div v (pow_ne_zero _ hCSixNeZero4) hΔ, projective_vanishing_order_pow3]; push_cast; ring
   rcases he with rfl | rfl
   · have : projectiveVanishingOrder v (jInv2 W - 1728) ≠ 0 := by
       intro h0; apply hd; rw [e2] at h0; exact ⟨projectiveVanishingOrder v W.c₆, by push_cast; linarith⟩
@@ -139,8 +138,8 @@ theorem exists_galois_extension_with_torsion (W : WeierstrassCurve F) (p : ℕ) 
   let K := IntermediateField.normalClosure F K₀ (AlgebraicClosure F)
   have hle : K₀ ≤ K := IntermediateField.le_normalClosure K₀
   have hS : ∀ x ∈ S, x ∈ K := fun x hx => hle (IntermediateField.subset_adjoin F S hx)
-  have hMem16 : ζ ∈ K := hS ζ (by simp [S])
-  refine ⟨K, inferInstance, inferInstance, ⟨⟨ζ, hMem16⟩, ?_⟩, ?_⟩
+  have hZetaMem : ζ ∈ K := hS ζ (by simp [S])
+  refine ⟨K, inferInstance, inferInstance, ⟨⟨ζ, hZetaMem⟩, ?_⟩, ?_⟩
   · exact (IsPrimitiveRoot.map_iff_of_injective (f := K.val) K.val.injective).mp hζ
   · intro _ R hR
     obtain ⟨v, rfl⟩ := he.2 R hR
@@ -166,9 +165,9 @@ theorem exists_finite_valuation_support {L : Type} [Field L] [NumberField L] {a 
     ∃ S : Finset (HeightOneSpectrum (𝓞 L)), ∀ w, w.valuation L a ≠ 1 → w ∈ S := by
   obtain ⟨n, d, hd, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 L) a
   have hn : n ≠ 0 := by rintro rfl; simp at ha
-  have hdNonneg : d ≠ 0 := nonZeroDivisors.ne_zero hd
+  have hDNeZero : d ≠ 0 := nonZeroDivisors.ne_zero hd
   have hfin := Ideal.finite_factors (R := 𝓞 L) (I := Ideal.span {n * d})
-    (by rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact mul_ne_zero hn hdNonneg)
+    (by rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact mul_ne_zero hn hDNeZero)
   refine ⟨hfin.toFinset, fun w hw => hfin.mem_toFinset.2 ?_⟩
   rw [Set.mem_ofPred_eq, Ideal.dvd_span_singleton]
   by_contra hnot
@@ -199,13 +198,13 @@ theorem degree_log_norm_le_order_sum {L : Type} [Field L] [NumberField L] [Algeb
     (finrank F L : ℝ) * log (Ideal.absNorm v.asIdeal) ≤ ∑ w ∈ S,
       (if w.asIdeal.LiesOver v.asIdeal then (projectiveVanishingOrder w (algebraMap F L x) : ℝ) *
         log (Ideal.absNorm w.asIdeal) else 0) := by
-  have hLogCard2 : 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) := Real.log_natCast_nonneg _
-  have hPointwise : ∀ w : HeightOneSpectrum (𝓞 L), w.asIdeal.LiesOver v.asIdeal →
+  have hLogNormNonneg : 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) := Real.log_natCast_nonneg _
+  have hAboveV : ∀ w : HeightOneSpectrum (𝓞 L), w.asIdeal.LiesOver v.asIdeal →
       ((w.asIdeal.ramificationIdx (𝓞 F) * w.asIdeal.inertiaDeg (𝓞 F) : ℕ) : ℝ) *
         log (Ideal.absNorm v.asIdeal) ≤
       (projectiveVanishingOrder w (algebraMap F L x) : ℝ) * log (Ideal.absNorm w.asIdeal) := by
     intro w hw
-    have hValEq : projectiveVanishingOrder w (algebraMap F L x) =
+    have hRamifiedOrder : projectiveVanishingOrder w (algebraMap F L x) =
         (w.asIdeal.ramificationIdx (𝓞 F) : ℤ) * projectiveVanishingOrder v x := by
       unfold projectiveVanishingOrder
       rw [← HeightOneSpectrum.valuation_liesOver L v w x, WithZero.log_pow,
@@ -216,12 +215,12 @@ theorem degree_log_norm_le_order_sum {L : Type} [Field L] [NumberField L] [Algeb
       rw [← Ideal.absNorm_pow_inertiaDeg v.asIdeal w.asIdeal]
       push_cast
       rfl
-    rw [hValEq, hnorm, Real.log_pow]
+    rw [hRamifiedOrder, hnorm, Real.log_pow]
     push_cast
     have h1 : (1 : ℝ) ≤ projectiveVanishingOrder v x := by exact_mod_cast hx
     have he : (0 : ℝ) ≤ w.asIdeal.ramificationIdx (𝓞 F) := by positivity
     have hf : (0 : ℝ) ≤ w.asIdeal.inertiaDeg (𝓞 F) := by positivity
-    nlinarith [mul_nonneg (mul_nonneg (mul_nonneg he hf) hLogCard2) (sub_nonneg.2 h1)]
+    nlinarith [mul_nonneg (mul_nonneg (mul_nonneg he hf) hLogNormNonneg) (sub_nonneg.2 h1)]
   have hsum : ∑ w ∈ S.filter (fun w => w.asIdeal.LiesOver v.asIdeal),
       w.asIdeal.ramificationIdx (𝓞 F) * w.asIdeal.inertiaDeg (𝓞 F) = finrank F L := by
     rw [IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L,
@@ -232,12 +231,12 @@ theorem degree_log_norm_le_order_sum {L : Type} [Field L] [NumberField L] [Algeb
       exact HeightOneSpectrum.ext (congrArg Subtype.val h)
     · intro q _
       have hq : q.1.LiesOver v.asIdeal := q.2.2
-      have hqPos2 : q.1 ≠ ⊥ := by
+      have hPrimeNeBot : q.1 ≠ ⊥ := by
         intro h0
         apply v.ne_bot
         rw [hq.over, h0]
         exact Ideal.comap_bot_of_injective _ (FaithfulSMul.algebraMap_injective _ _)
-      let w : HeightOneSpectrum (𝓞 L) := ⟨q.1, q.2.1, hqPos2⟩
+      let w : HeightOneSpectrum (𝓞 L) := ⟨q.1, q.2.1, hPrimeNeBot⟩
       exact ⟨w, Finset.mem_filter.mpr ⟨hS w hq, hq⟩, rfl⟩
   calc (finrank F L : ℝ) * log (Ideal.absNorm v.asIdeal)
       = ∑ w ∈ S, (if w.asIdeal.LiesOver v.asIdeal then
@@ -249,7 +248,7 @@ theorem degree_log_norm_le_order_sum {L : Type} [Field L] [NumberField L] [Algeb
     _ ≤ _ := by
         refine Finset.sum_le_sum fun w _ => ?_
         split_ifs with hw
-        · exact hPointwise w hw
+        · exact hAboveV w hw
         · exact le_rfl
 
 def doubleExpTwo3 (k : ℕ) : ℕ := 2 ^ 2 ^ k
@@ -263,27 +262,27 @@ theorem huge_prime_threshold_eq_double_exp_two : hugePrimeThreshold = doubleExpT
 theorem five_le_huge_prime_threshold : 5 ≤ hugePrimeThreshold :=
   (five_le_double_exp_pow 160 (by norm_num)).trans huge_prime_threshold_eq_double_exp_two.ge
 
-theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity) (hCSpec2 : TorsionLineInertiaOrderBound)
+theorem height_or_bound_of_torsion_cover (hTorsionProduct9 : GeometricTorsionProductIdentity) (hInertiaOrderBound : TorsionLineInertiaOrderBound)
     (hIn : InertiaActionOfDiscriminantOrder) (W : WeierstrassCurve F) (p e : ℕ) (s : Finset (GeometricPoints W))
-    (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0) (hSixAux : W.c₆ ≠ 0) (hp : p.Prime)
+    (hΔ : W.Δ ≠ 0) (hCFourNeZero : W.c₄ ≠ 0) (hCSixNeZero4 : W.c₆ ≠ 0) (hp : p.Prime)
     (hpT : hugePrimeThreshold ≤ p)
     (he : e = 2 ∨ e = 3) (hs : ∀ T ∈ s, addOrderOf T = p)
-    (hSAux : ∀ τ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
+    (hExistsTorsionPoint : ∀ τ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F,
       (∀ R : GeometricPoints W, p • R = 0 → (galoisAction W (τ ^ e) R).xRep = R.xRep) →
       (∃ R : GeometricPoints W, p • R = 0 ∧ (galoisAction W τ R).xRep ≠ R.xRep) →
         ∃ T ∈ s, galoisAction W τ T ∈ AddSubgroup.zmultiples T) :
     ht (jInv2 W) ≤ log p ^ 3 ∨
       discriminantOrderLogRadical W p e ≤ s.card * (ht (jInv2 W) / 5000 + log p ^ 3) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hFifth : 5 ≤ p := le_trans five_le_huge_prime_threshold hpT
-  by_cases hUpper : ht (jInv2 W) ≤ log p ^ 3
-  · exact Or.inl hUpper
+  have hFiveLeP : 5 ≤ p := le_trans five_le_huge_prime_threshold hpT
+  by_cases hJHeightSmall : ht (jInv2 W) ≤ log p ^ 3
+  · exact Or.inl hJHeightSmall
   right
-  obtain ⟨e0, he0, -⟩ := hTB F W p hΔ (by omega)
-  obtain ⟨K, hKFinite3, hKSpec14, ⟨ξ, hξ⟩, hListSpec4⟩ := exists_galois_extension_with_torsion W p e0 he0
+  obtain ⟨e0, he0, -⟩ := hTorsionProduct9 F W p hΔ (by omega)
+  obtain ⟨K, hKFinite, hKSpec, ⟨ξ, hξ⟩, hListSpec⟩ := exists_galois_extension_with_torsion W p e0 he0
   let _ : DecidableEq K := fun a b => Classical.propDecidable (a = b)
   have hdesc : ∀ R : GeometricPoints W, p • R = 0 → ∃ R' : (W.baseChange K).toAffine.Point,
-      Affine.Point.map (W' := W) K.val R' = R := fun R hR => hListSpec4 R hR
+      Affine.Point.map (W' := W) K.val R' = R := fun R hR => hListSpec R hR
   let _ : NumberField K :=
     { to_charZero := inferInstance, to_finiteDimensional := Module.Finite.trans F K }
   have hinj : Function.Injective (Affine.Point.map (W' := W) K.val) :=
@@ -305,12 +304,12 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
     · obtain ⟨T', hT'⟩ := hdesc T h; exact ⟨T', fun _ => hT'⟩
     · exact ⟨0, fun h' => absurd h' h⟩
   choose desc hBoundaryRel using hd'
-  have homogeneous_eq_span_variable_pow : ∀ T ∈ s, p • T = 0 := fun T hT => by
+  have hKilledByP : ∀ T ∈ s, p • T = 0 := fun T hT => by
     rw [← hs T hT]; exact addOrderOf_nsmul_eq_zero T
   set x : F := jInv2 W * (jInv2 W - 1728) with hx
   set a : HeightOneSpectrum (𝓞 K) → ℝ := fun w =>
     (projectiveVanishingOrder w (algebraMap F K x) : ℝ) * log (Ideal.absNorm w.asIdeal) with ha
-  obtain ⟨placesAbove, hFinite4⟩ := exists_finite_valuation_support (L := K)
+  obtain ⟨placesAbove, hSupportSpec⟩ := exists_finite_valuation_support (L := K)
     (a := algebraMap F K W.Δ) (by simpa using hΔ)
   set S : GeometricPoints W → Finset (HeightOneSpectrum (𝓞 K)) :=
     fun T => placesAbove.filter (hasTorsionLineInertia W p (desc T)) with hS
@@ -318,12 +317,12 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
       (∑ w ∈ S T, a w) / finrank ℚ K ≤ ht (jInv2 W) / 5000 + log p ^ 3 := by
     intro T hT
     have h1 : addOrderOf (desc T) = p := by
-      rw [← addOrderOf_injective _ hinj, hBoundaryRel T (homogeneous_eq_span_variable_pow T hT), hs T hT]
-    rcases hCSpec2 F K W p (desc T) (S T) ξ hΔ hp hpT hξ h1
+      rw [← addOrderOf_injective _ hinj, hBoundaryRel T (hKilledByP T hT), hs T hT]
+    rcases hInertiaOrderBound F K W p (desc T) (S T) ξ hΔ hp hpT hξ h1
       (fun w hw => (Finset.mem_filter.1 hw).2) with h | h
-    · exact absurd h hUpper
+    · exact absurd h hJHeightSmall
     · exact h
-  have hUniformBound18 : ∀ {L : Type} [Field L] [NumberField L] [Algebra F L]
+  have hLiftExists : ∀ {L : Type} [Field L] [NumberField L] [Algebra F L]
       (w : HeightOneSpectrum (𝓞 L)),
       w.valuation L (algebraMap F L (jInv2 W)) ≤ 1 → 0 ≤ projectiveVanishingOrder w (algebraMap F L x) := by
     intro L _ _ _ w hw
@@ -335,20 +334,20 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
     exact_mod_cast valuation_nat_cast_le_one w 1728
   have ha0 : ∀ T, ∀ w ∈ S T, 0 ≤ a w := by
     intro T w hw
-    have hAlong := (Finset.mem_filter.1 hw).2
-    exact mul_nonneg (by exact_mod_cast hUniformBound18 w hAlong.2.1) (Real.log_natCast_nonneg _)
+    have hMemFilter := (Finset.mem_filter.1 hw).2
+    exact mul_nonneg (by exact_mod_cast hLiftExists w hMemFilter.2.1) (Real.log_natCast_nonneg _)
   set V : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F (6 * p : F) = 1 ∧
     0 ≤ projectiveVanishingOrder v (jInv2 W) ∧ ¬ (e : ℤ) ∣ projectiveVanishingOrder v W.Δ} with hV
-  obtain ⟨fullLiftSum, hStructure⟩ := exists_finite_valuation_support (a := W.Δ) hΔ
-  have hVFinite2 : V.Finite := by
-    refine (fullLiftSum.finite_toSet).subset fun v hWitness => hStructure v fun h1 => hWitness.2.2 ?_
+  obtain ⟨hFullLiftSum, hStructure⟩ := exists_finite_valuation_support (a := W.Δ) hΔ
+  have hVFinite : V.Finite := by
+    refine (hFullLiftSum.finite_toSet).subset fun v hWitness => hStructure v fun h1 => hWitness.2.2 ?_
     unfold projectiveVanishingOrder; rw [h1]; simp
-  have hLocal9 : ∀ v ∈ V, ∀ w : HeightOneSpectrum (𝓞 K), w.asIdeal.LiesOver v.asIdeal →
+  have hAboveBound : ∀ v ∈ V, ∀ w : HeightOneSpectrum (𝓞 K), w.asIdeal.LiesOver v.asIdeal →
       ∃ T ∈ s, hasTorsionLineInertia W p (desc T) w := by
     intro v hWitness w hw
-    obtain ⟨n, hn, hVal2⟩ := valuation_map_eq_pow_of_liesOver v w hw
-    obtain ⟨σ, hScaledAdmissible, hDist8, hPowBound8⟩ :=
-      hIn F K W p e S0 v w hΔ hp hFifth he hS0 hw hWitness.1 hWitness.2.1 hWitness.2.2
+    obtain ⟨n, hn, hValuationMap⟩ := valuation_map_eq_pow_of_liesOver v w hw
+    obtain ⟨σ, hScaledAdmissible, hComponentMem, hHeightBound⟩ :=
+      hIn F K W p e S0 v w hΔ hp hFiveLeP he hS0 hw hWitness.1 hWitness.2.1 hWitness.2.2
     set τ := σ.liftNormal (AlgebraicClosure F)
     have hA : ∀ R : GeometricPoints W, p • R = 0 → (galoisAction W (τ ^ e) R).xRep = R.xRep := by
       intro R hR
@@ -358,7 +357,7 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
       funext i
       rw [x_rep_map_apply (f := K.val)
           (P := Affine.Point.map (W' := W) ((σ ^ e : K ≃ₐ[F] K) : K →ₐ[F] K) R'),
-        x_rep_map_apply (f := K.val) (P := R'), hPowBound8 R' hRTorsion]
+        x_rep_map_apply (f := K.val) (P := R'), hHeightBound R' hRTorsion]
     have hB' : ∃ R : GeometricPoints W, p • R = 0 ∧ (galoisAction W τ R).xRep ≠ R.xRep := by
       refine ⟨Affine.Point.map (W' := W) K.val S0, ?_, ?_⟩
       · rw [← map_nsmul, ← hS0, addOrderOf_nsmul_eq_zero, map_zero]
@@ -366,55 +365,55 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
         rw [pow_one, pow_one] at h1
         rw [h1]
         intro hcontra
-        apply hDist8
+        apply hComponentMem
         funext i
         have := congr_fun hcontra i
         rw [x_rep_map_apply (f := K.val) (P := Affine.Point.map (W' := W) (σ : K →ₐ[F] K) S0),
           x_rep_map_apply (f := K.val) (P := S0)] at this
         exact K.val.injective this
-    obtain ⟨T, hT, hTauT⟩ := hSAux τ hA hB'
-    refine ⟨T, hT, ?_, ?_, σ, hScaledAdmissible, ?_, S0, ?_, hDist8⟩
-    · have := hVal2 (6 * p : F)
+    obtain ⟨T, hT, hTorsionSpec⟩ := hExistsTorsionPoint τ hA hB'
+    refine ⟨T, hT, ?_, ?_, σ, hScaledAdmissible, ?_, S0, ?_, hComponentMem⟩
+    · have := hValuationMap (6 * p : F)
       rw [hWitness.1, one_pow, map_mul, map_ofNat, map_natCast] at this
       exact this
-    · have := hVal2 (W.c₄ ^ 3 / W.Δ)
+    · have := hValuationMap (W.c₄ ^ 3 / W.Δ)
       rw [this]
       exact pow_le_one' (valuation_le_one_of_order_nonneg v hWitness.2.1) n
-    · obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 hTauT
+    · obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 hTorsionSpec
       refine AddSubgroup.mem_zmultiples_iff.2 ⟨k, hinj ?_⟩
       have h1 := galois_action_lift_pow_map W K σ 1 (desc T)
-      rw [pow_one, pow_one, hBoundaryRel T (homogeneous_eq_span_variable_pow T hT)] at h1
-      rw [map_zsmul, hBoundaryRel T (homogeneous_eq_span_variable_pow T hT), hk, h1]
+      rw [pow_one, pow_one, hBoundaryRel T (hKilledByP T hT)] at h1
+      rw [map_zsmul, hBoundaryRel T (hKilledByP T hT), hk, h1]
     · rw [← hS0]; exact addOrderOf_nsmul_eq_zero S0
-  set combinedValue := hVFinite2.toFinset with hVs
-  have hStep17 : ∀ v ∈ combinedValue, (finrank F K : ℝ) * log (Ideal.absNorm v.asIdeal) ≤
+  set vFinsetS := hVFinite.toFinset with hVs
+  have hNormLogBound : ∀ v ∈ vFinsetS, (finrank F K : ℝ) * log (Ideal.absNorm v.asIdeal) ≤
       ∑ w ∈ placesAbove, (if w.asIdeal.LiesOver v.asIdeal then
         ∑ T ∈ s, (if hasTorsionLineInertia W p (desc T) w then a w else 0) else 0) := by
     intro v hvs
-    have hWitness : v ∈ V := hVFinite2.mem_toFinset.1 hvs
+    have hWitness : v ∈ V := hVFinite.mem_toFinset.1 hvs
     have hW : ∀ w : HeightOneSpectrum (𝓞 K), w.asIdeal.LiesOver v.asIdeal → w ∈ placesAbove := by
       intro w hw
-      apply hFinite4
-      obtain ⟨n, hn, hVal2⟩ := valuation_map_eq_pow_of_liesOver v w hw
-      rw [hVal2]
+      apply hSupportSpec
+      obtain ⟨n, hn, hValuationMap⟩ := valuation_map_eq_pow_of_liesOver v w hw
+      rw [hValuationMap]
       intro h1
-      have hNonzero : v.valuation F W.Δ ≠ 1 := by
+      have hValDeltaNeOne : v.valuation F W.Δ ≠ 1 := by
         intro h; apply hWitness.2.2; unfold projectiveVanishingOrder; rw [h]; simp
-      have hNeZero : v.valuation F W.Δ ≠ 0 := by simpa using hΔ
-      apply hNonzero
+      have hValDeltaNeZero : v.valuation F W.Δ ≠ 0 := by simpa using hΔ
+      apply hValDeltaNeOne
       have := congrArg WithZero.log h1
       rw [WithZero.log_pow, WithZero.log_one, nsmul_eq_mul] at this
       have h2 : WithZero.log (v.valuation F W.Δ) = 0 := by
         rcases mul_eq_zero.1 this with h | h
         · exact absurd (by exact_mod_cast h) hn.ne'
         · exact h
-      rw [← WithZero.exp_log hNeZero, h2, WithZero.exp_zero]
+      rw [← WithZero.exp_log hValDeltaNeZero, h2, WithZero.exp_zero]
     refine le_trans (degree_log_norm_le_order_sum v x
-      (j_product_order_pos_of_not_dvd_disc W hΔ hcFour hSixAux e he v hWitness.2.1 hWitness.2.2) placesAbove hW) ?_
+      (j_product_order_pos_of_not_dvd_disc W hΔ hCFourNeZero hCSixNeZero4 e he v hWitness.2.1 hWitness.2.2) placesAbove hW) ?_
     refine Finset.sum_le_sum fun w _ => ?_
     split_ifs with hw
-    · obtain ⟨T, hT, hTPowA⟩ := hLocal9 v hWitness w hw
-      have hTEstimate : w ∈ S T := Finset.mem_filter.2 ⟨hW w hw, hTPowA⟩
+    · obtain ⟨T, hT, hFilterCond⟩ := hAboveBound v hWitness w hw
+      have hMemST : w ∈ S T := Finset.mem_filter.2 ⟨hW w hw, hFilterCond⟩
       have hle : (if hasTorsionLineInertia W p (desc T) w then a w else 0) ≤
           ∑ T' ∈ s, (if hasTorsionLineInertia W p (desc T') w then a w else 0) :=
         Finset.single_le_sum (f := fun T' => if hasTorsionLineInertia W p (desc T') w then a w else 0)
@@ -422,31 +421,31 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
             split_ifs with h'
             · exact ha0 T' w (Finset.mem_filter.2 ⟨hW w hw, h'⟩)
             · exact le_rfl) hT
-      simpa [hTPowA] using hle
+      simpa [hFilterCond] using hle
     · exact le_rfl
   set B : HeightOneSpectrum (𝓞 K) → ℝ :=
     fun w => ∑ T ∈ s, (if hasTorsionLineInertia W p (desc T) w then a w else 0) with hB
   have hB0 : ∀ w, 0 ≤ B w := fun w => Finset.sum_nonneg fun T _ => by
     split_ifs with h'
-    · exact mul_nonneg (by exact_mod_cast hUniformBound18 w h'.2.1) (Real.log_natCast_nonneg _)
+    · exact mul_nonneg (by exact_mod_cast hLiftExists w h'.2.1) (Real.log_natCast_nonneg _)
     · exact le_rfl
-  have hsum : (finrank F K : ℝ) * ∑ v ∈ combinedValue, log (Ideal.absNorm v.asIdeal) ≤
+  have hsum : (finrank F K : ℝ) * ∑ v ∈ vFinsetS, log (Ideal.absNorm v.asIdeal) ≤
       ∑ T ∈ s, ∑ w ∈ S T, a w := by
     rw [Finset.mul_sum]
-    calc ∑ v ∈ combinedValue, (finrank F K : ℝ) * log (Ideal.absNorm v.asIdeal)
-        ≤ ∑ v ∈ combinedValue, ∑ w ∈ placesAbove, (if w.asIdeal.LiesOver v.asIdeal then B w else 0) :=
-          Finset.sum_le_sum hStep17
-      _ = ∑ w ∈ placesAbove, ∑ v ∈ combinedValue, (if w.asIdeal.LiesOver v.asIdeal then B w else 0) :=
+    calc ∑ v ∈ vFinsetS, (finrank F K : ℝ) * log (Ideal.absNorm v.asIdeal)
+        ≤ ∑ v ∈ vFinsetS, ∑ w ∈ placesAbove, (if w.asIdeal.LiesOver v.asIdeal then B w else 0) :=
+          Finset.sum_le_sum hNormLogBound
+      _ = ∑ w ∈ placesAbove, ∑ v ∈ vFinsetS, (if w.asIdeal.LiesOver v.asIdeal then B w else 0) :=
           Finset.sum_comm
       _ ≤ ∑ w ∈ placesAbove, B w := by
           refine Finset.sum_le_sum fun w _ => ?_
           rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-          have hcard : (combinedValue.filter fun v => w.asIdeal.LiesOver v.asIdeal).card ≤ 1 := by
+          have hcard : (vFinsetS.filter fun v => w.asIdeal.LiesOver v.asIdeal).card ≤ 1 := by
             refine Finset.card_le_one.2 fun v1 h1 v2 h2 => ?_
             have e1 := (Finset.mem_filter.1 h1).2.over
             have e2 := (Finset.mem_filter.1 h2).2.over
             exact HeightOneSpectrum.ext (e1.trans e2.symm)
-          calc ((combinedValue.filter fun v => w.asIdeal.LiesOver v.asIdeal).card : ℝ) * B w ≤ 1 * B w :=
+          calc ((vFinsetS.filter fun v => w.asIdeal.LiesOver v.asIdeal).card : ℝ) * B w ≤ 1 * B w :=
                 mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hB0 w)
             _ = B w := one_mul _
       _ = ∑ T ∈ s, ∑ w ∈ placesAbove, (if hasTorsionLineInertia W p (desc T) w then a w else 0) :=
@@ -454,19 +453,19 @@ theorem height_or_bound_of_torsion_cover (hTB : GeometricTorsionProductIdentity)
       _ = ∑ T ∈ s, ∑ w ∈ S T, a w := by
           refine Finset.sum_congr rfl fun T _ => ?_
           rw [hS, Finset.sum_filter]
-  have hdeg : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by
+  have hRankTower : (finrank ℚ K : ℝ) = finrank ℚ F * finrank F K := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ F K).symm
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLeAux3 : (0 : ℝ) < finrank F K := by exact_mod_cast Module.finrank_pos
+  have hRankPos : (0 : ℝ) < finrank F K := by exact_mod_cast Module.finrank_pos
   have hell : discriminantOrderLogRadical W p e =
-      (∑ v ∈ combinedValue, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
+      (∑ v ∈ vFinsetS, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F := by
     unfold discriminantOrderLogRadical
     congr 1
-    exact finsum_mem_eq_finite_toFinset_sum _ hVFinite2
+    exact finsum_mem_eq_finite_toFinset_sum _ hVFinite
   rw [hell]
-  calc (∑ v ∈ combinedValue, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F
-      = ((finrank F K : ℝ) * ∑ v ∈ combinedValue, log (Ideal.absNorm v.asIdeal)) / finrank ℚ K := by
-        rw [hdeg]; field_simp
+  calc (∑ v ∈ vFinsetS, log (Ideal.absNorm v.asIdeal)) / finrank ℚ F
+      = ((finrank F K : ℝ) * ∑ v ∈ vFinsetS, log (Ideal.absNorm v.asIdeal)) / finrank ℚ K := by
+        rw [hRankTower]; field_simp
     _ ≤ (∑ T ∈ s, ∑ w ∈ S T, a w) / finrank ℚ K :=
         div_le_div_of_nonneg_right hsum (by positivity)
     _ = ∑ T ∈ s, (∑ w ∈ S T, a w) / finrank ℚ K := by rw [Finset.sum_div]

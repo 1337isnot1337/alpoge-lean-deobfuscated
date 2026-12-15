@@ -30,16 +30,16 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.selective_stack_infinit
     ∀ z ∈ D.selectiveStack (TraceMatrixPattern.toSelection Λ A pivot) ⟨_, hWitness⟩, v z ≤ Real.exp ((jump2^[5] G b : ℕ) * (V.X o).size) := by
   set K := max s.frameScalingBound 2
   have hK : 2 ≤ K := le_max_right _ _
-  have hErrorBound18 : lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
+  have hProductBound : lagrangeCoeffConstant s.nodeErrorBound * 2 ^ (s.σ.chartDegree2 * s.β.d) *
       (((s.β.r : ℝ) + 2) ^ s.β.r) ^ (s.σ.chartDegree2 * s.β.d + Fintype.card (ExtendedBasisIndex s.σ.g) * s.traceExponentCount) ≤ K :=
     (le_add_of_nonneg_right (by positivity)).trans (le_max_left _ _)
   have hM : (1 : ℝ) ≤ ((s.β.r : ℝ) + 2) ^ s.β.r := one_le_pow₀ (by linarith [(s.β.r.cast_nonneg : (0 : ℝ) ≤ s.β.r)])
   have hinf := h.finalEstimate v
   have he : (h.parameterData v).infiniteIndicator = 1 := by simp [TraceMatrixPattern.infiniteIndicator, hinf.infinite]
-  have hAtomCount2 := (V.X o).one_le_size
-  have hExpBound18 : K ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
+  have hSizeBound := (V.X o).one_le_size
+  have hKLeExp : K ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
     have h1 : max c 0 + K + 2 ≤ (max c 0 + K + 2) * (V.X o).size :=
-      le_mul_of_one_le_right (by linarith [le_max_right c 0]) hAtomCount2
+      le_mul_of_one_le_right (by linarith [le_max_right c 0]) hSizeBound
     have h2 := Real.add_one_le_exp ((max c 0 + K + 2) * (V.X o).size)
     linarith [le_max_right c 0]
   have hExpLeExp : Real.exp (c * (V.X o).size) ≤ Real.exp ((max c 0 + K + 2) * (V.X o).size) := by
@@ -63,12 +63,12 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.selective_stack_infinit
     · rw [hD.θ]
       show v (if (h.parameterData v).infinite then _ else 1) ≤ _
       simp only [hinf.infinite, ↓reduceIte]
-      linarith [h.archimedean_assembly_bound v a]
-    · obtain ⟨N, hN, hIndexBound17⟩ := hinf.inverse
+      linarith [h.valuation_cond v a]
+    · obtain ⟨N, hN, hInverseMem⟩ := hinf.inverse
       rw [hD.M ⟨_, hWitness⟩ N hN j]
       show v (h.U * (h.q : (V.X o).F) ^ (8 * (h.parameterData v).infiniteIndicator) * _ * N pivot j) ≤ _
       rw [he, mul_one]
-      exact (hIndexBound17 j).trans hExpLeExp
+      exact (hInverseMem j).trans hExpLeExp
   have hb : (max c 0 + K + 2 : ℝ) ≤ (G^[42] b : ℕ) := by
     have h0 : max c 0 ≤ (G^[40] b : ℕ) := hG.le_cast_iterate_of_le (i := 0) (max_le hc (Nat.cast_nonneg _)) (by omega)
     have h1 : K ≤ (G^[40] b : ℕ) := max_le (hs.frame_scaling_bound_le (i := 0) hG) (hG.cast_le_iterate (hG.le_iterate_add_two_of_le_thousand2 (i := 38) (by norm_num)))

@@ -103,10 +103,10 @@ theorem IndexSet.orthogonalCore.vanishes_iff_zero_or_le_order {x : ι → k} (h 
   have h3 : c ≠ 0 := by rintro rfl; simp at h2
   have h4 : y ≠ 0 := by rintro rfl; simp at h2
   have h5 := (v.minOrd_smul h4 h3).symm.trans (IndexSet.minOrd_eq_of_attained h1 h2)
-  have h6 := IndexSet.aeval_close_of_coords_close (y := c • y) hc A
+  have hMul := IndexSet.aeval_close_of_coords_close (y := c • y) hc A
   rw [IndexSet.vanishes_iff_zero_or_le_order hA, show r * v.placeOrder3 y + 1 = 1 - v.ord2 (c ^ r) by rw [IndexSet.order_pow_mul]; linear_combination r * h5,
     ← IndexSet.ordGe_mul_iff (pow_ne_zero _ h3), ← aeval_smul_of_is_homogeneous hA, ← v.ordGe_one_algebraMap_iff]
-  exact ⟨fun h => by simpa using h.sub2 h6, fun h => by simpa using h6.add h⟩
+  exact ⟨fun h => by simpa using h.sub2 hMul, fun h => by simpa using hMul.add h⟩
 theorem IndexSet.orthogonalCore.unique2 {x x' : ι → k} (h : v.orthogonalCore y x) (h' : v.orthogonalCore y x') : ∃ c : k, x' = c • x := proportional_of_linear_kernel h.1 fun _ hA h0 => (h'.vanishes_iff_zero_or_le_order hA).1 ((h.vanishes_iff_zero_or_le_order hA).2 h0)
 variable [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k Φ]
 theorem IndexSet.exists_lift_of_ne_zero (v : IndexSet k Φ) (hy : y ≠ 0) : ∃ x, v.orthogonalCore y x := by
@@ -200,7 +200,7 @@ theorem vanishesToOrder_pull_iff {A : ArithmeticCompatibleForms k N} {r : ℕ} (
   refine iff_of_eq (congrArg _ ?_)
   simp only [IndexSet.order_pow_mul, IndexSet.order_zpow2, IndexSet.ord_uniformizer, Nat.cast_mul]
   linear_combination r * h1
-theorem height_nat_point_eq_log : growthRate o.φ * ht k P.y = f.d * ht k P'.y := by
+theorem ht_eq_logHouse : growthRate o.φ * ht k P.y = f.d * ht k P'.y := by
   rw [← ht_map_eq_growth_rate_mul, o.map_coords_eq_smul, height_smul _ o.scale_ne_zero, ht, ht]
   simp only [minOrd_map_eq_degree_mul f P'.coords_ne_zero2, ← mul_neg]
   exact ((AddMonoidHom.mulLeft (f.d : ℤ)).map_finsum (support_neg_finite P'.y)).symm
@@ -304,9 +304,9 @@ theorem ht_le_total_degree_of_aeval_eq_zero {H : ArithmeticCompatibleForms k 2} 
 theorem exists_prime_equation_of_degree_ht : ∃ H : ArithmeticCompatibleForms k 2, CoordDual H ∧ Prime H ∧ (H.totalDegree : ℤ) = ht k P.y ∧
     ∀ (A : ArithmeticCompatibleForms k 2) (r : ℕ), A.IsHomogeneous r → (aeval P.y A = 0 ↔ H ∣ A) := by
   obtain ⟨e, he⟩ := Int.eq_ofNat_of_zero_le (ht_nonneg (k := k) P.y)
-  obtain ⟨b1, b2⟩ := CoordDual.of_homogeneous_ne_zero (isHomogeneous_X_pow (R := k) (0 : Fin 3) (e + 1))
+  obtain ⟨hHom, hSpec⟩ := CoordDual.of_homogeneous_ne_zero (isHomogeneous_X_pow (R := k) (0 : Fin 3) (e + 1))
     (pow_ne_zero _ (X_ne_zero _))
-  obtain ⟨A, r, a1, a2, a3⟩ := P.exists_relation_not_divisible he b1 (by omega)
+  obtain ⟨A, r, a1, a2, a3⟩ := P.exists_relation_not_divisible he hHom (by omega)
   have a0 : A ≠ 0 := fun h => a3 (h ▸ dvd_zero _)
   obtain ⟨H, h1, h2, h3⟩ := exists_prime_factor_vanishing P.y A a0 a2
   have hH := (CoordDual.of_homogeneous_ne_zero a1 a0).1.of_dvd3 h2
@@ -364,10 +364,10 @@ theorem curveEq_dvd_pull : P'.H ∣ f.pull P.H := (P'.homogeneous_aeval_eq_zero_
   ((o.homogeneous_aeval_eq_zero_iff P.curveEq_isForm.2).2 ((P.homogeneous_aeval_eq_zero_iff P.curveEq_isForm.2).2 dvd_rfl))
 theorem source_degree_le_degree_mul_target_degree : P'.e ≤ f.d * P.e := (totalDegree_le_of_dvd_of_isDomain o.curveEq_dvd_pull (f.pull_form_and_total_degree P.curveEq_isForm).1.1).trans_eq (f.pull_form_and_total_degree P.curveEq_isForm).2
 theorem growth_rate_mul_degree_eq_degree_mul_degree : growthRate o.φ * P.e = f.d * P'.e := by
-  have h := o.height_nat_point_eq_log
+  have h := o.ht_eq_logHouse
   rw [← P.evalExpand, ← P'.evalExpand] at h
   exact_mod_cast h
-theorem hRankLe3 : growthRate o.φ ≤ f.d ^ 2 := Nat.le_of_mul_le_mul_right
+theorem growthRate_le : growthRate o.φ ≤ f.d ^ 2 := Nat.le_of_mul_le_mul_right
   (o.growth_rate_mul_degree_eq_degree_mul_degree.trans_le ((Nat.mul_le_mul_left _ o.source_degree_le_degree_mul_target_degree).trans_eq (by ring))) P.degree_pos4
 end Over
 

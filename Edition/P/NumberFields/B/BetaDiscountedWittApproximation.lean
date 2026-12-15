@@ -56,7 +56,7 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (frobeniusRootMatrix)
+open ArithmeticCore.Poly3.MonicPolynomialData (frobeniusRootMatrix)
 
 namespace frobeniusRelationsMembership
 
@@ -124,12 +124,12 @@ end
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (rootConstraintSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound depthScaledWeightBound stageVanishingOrder
+open ArithmeticCore.Poly3 (rootConstraintSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound depthScaledWeightBound stageVanishingOrder
   movingDerivativeSupportSpace HomogeneousFactorDecomposition)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound wittDegreeWeight stageDegreeBound lowWeightTaylorSum frobeniusRootMatrix)
+open ArithmeticCore.Poly3.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound wittDegreeWeight stageDegreeBound lowWeightTaylorSum frobeniusRootMatrix)
 
 namespace BetaDiscountedApproximation
-open RootTaylorWeightBounds
+open Auxiliary73
 
 section Misc
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -274,7 +274,7 @@ theorem stageDegreeBound_ge_components {q r s l m κ : ℕ} (hq : 1 ≤ q) (hr :
     ring
   push_cast at hcap
   rw [hC] at hcap
-  have hqLower : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hqGe5 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hD0 : (0 : ℝ) ≤ auxiliaryDegreeAllowance s l m := Nat.cast_nonneg _
   have hK0 : (0 : ℝ) ≤ initialNumeratorDegree q s l m := Nat.cast_nonneg _
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
@@ -288,12 +288,12 @@ theorem stageDegreeBound_ge_components {q r s l m κ : ℕ} (hq : 1 ≤ q) (hr :
     have h : ((q : ℝ) - 1) * binaryWeightBound q r 1 ≤ q * (r + 1) := by nlinarith
     nlinarith
   have hMulLeMulSucc : ((m : ℝ) + 1) * q ≤ (m + 1) * q * (r + 1) := by nlinarith
-  have hEstimate12 : ((initialNumeratorDegree q s l m - (q - 1) * depthScaledWeightBound s l m : ℕ) : ℝ) * binaryWeightBound q r 1 ≤
+  have hWeightBound : ((initialNumeratorDegree q s l m - (q - 1) * depthScaledWeightBound s l m : ℕ) : ℝ) * binaryWeightBound q r 1 ≤
       initialNumeratorDegree q s l m * (r + 1) :=
     mul_le_mul hK hχ hWeightOneNonneg hK0
   constructor
   · calc _ ≤ (3 * ((m + 1) * q * (r + 1))) * (auxiliaryDegreeAllowance s l m : ℝ) + initialNumeratorDegree q s l m * (r + 1) :=
-          add_le_add (mul_le_mul_of_nonneg_right (by linarith) hD0) hEstimate12
+          add_le_add (mul_le_mul_of_nonneg_right (by linarith) hD0) hWeightBound
       _ ≤ 3 * q * (r + 1) * ((m + 1) * auxiliaryDegreeAllowance s l m + initialNumeratorDegree q s l m) := by
           nlinarith [mul_nonneg (mul_nonneg hK0 (by linarith : (0 : ℝ) ≤ r + 1))
               (by linarith : (0 : ℝ) ≤ 3 * q - 1)]
@@ -325,9 +325,9 @@ end Auxiliary10
 
 end BetaDiscountedApproximation
 
-open BetaDiscountedApproximation RootTaylorWeightBounds in
+open BetaDiscountedApproximation Auxiliary73 in
 theorem beta_discounted_approximation : BetaDiscountedApproximation := by
-  intro hInv hW hRoot hSetAux hWeightInput hWeightAux12 hPAux2 q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀
+  intro hInv hW hRoot hSetAux hWeightInput hWeightAux hPAux q s l m κ r k hq hr hl hk p _ K _ _ g₀ θ s₀ n₀ M hg₀ hθ hs₀
       hn₀ hM P N₀
     hP hhom
   classical
@@ -354,7 +354,7 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
   obtain ⟨Y, hY⟩ : ∃ Y : WittVector p (CoordPolynomial K (auxVarDepth r m)),
       Y = WittVector.map C c' * wittVariables p (auxVarDepth r m) K Constraint.beta ^ r * wittVariables p
           (auxVarDepth r m) K Constraint.middleVar := ⟨_, rfl⟩
-  have hYBound11 : ∀ τ : Constraint r → ℝ, (∀ x, 0 ≤ τ x) → CoeffWeightBounded3 p K r m τ (q * binaryWeightBound q r τ) Y :=
+  have hTauWeight : ∀ τ : Constraint r → ℝ, (∀ x, 0 ≤ τ x) → CoeffWeightBounded3 p K r m τ (q * binaryWeightBound q r τ) Y :=
       fun τ hτ => by
     rw [hY]
     exact scaled_beta_term_coeff_height_bound hW hτ hq c'
@@ -365,12 +365,12 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
       rw [← map_pow, ← map_mul, hc', map_one]
     rw [eval_split_graph_relation_zero, hY]
     linear_combination (-evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) * h1
-  choose w hw1 hWeightAux4 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv
+  choose w hw1 hWeight31 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv
       (rootCofactor p K r m g₀ θ v)
   have hVectorMem : ∀ v, rootCofactor p K r m g₀ θ v ∈ wittVectorsAvoidingBetaZero p K r m := fun v =>
     Subring.mul_mem _ (map_const_mem_avoiding_beta_zero g₀) (Subring.prod_mem _ fun u _ => Subring.sub_mem _
       (witt_var_mem_avoiding_beta_zero (by simp)) (Subring.mul_mem _ (map_const_mem_avoiding_beta_zero _) (witt_var_mem_avoiding_beta_zero (by simp))))
-  have hDivEq2 : ∀ v, ∃ R, lowWeightTaylorSum p K m P
+  have hTeichExists : ∀ v, ∃ R, lowWeightTaylorSum p K m P
       ![WittVector.teichmuller p ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) * wittVariables p
           (auxVarDepth r m) K Constraint.denominatorVar,
         WittVector.map C (θ v) * (WittVector.teichmuller p
@@ -396,8 +396,8 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
       (r := r) (m := m) (l := Constraint.middleVar) (by simp))) (hwSpec9 v (hVectorMem v))
     exact hSetAux p K r m (θ v) r _ P Constraint.beta _ _ _ (betaWeightDiscount r s l m) (hframe v) (beta_discount_le_vanishing_bound hr hl)
       fun j _ => ⟨beta_zero_not_mem_coeff_vars hL j, beta_zero_not_mem_coeff_vars hU j⟩
-  choose R hR using hDivEq2
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  choose R hR using hTeichExists
+  have hqGe5 : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   have hNonnegTauAtVertex : ∀ τ : Constraint r → ℝ, (∀ x, 0 ≤ τ x) → ∀ v,
@@ -408,17 +408,17 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
     intro τ hτ v
     have hy := root_cofactor_coeff_height_bound (m := m) hW hτ hq g₀ θ v
     have hIndexWeightEq := scaled_root_taylor_sum_weight_bound hW hWeightInput hτ hq (θ v) hy
-      (hWeightAux4 v τ _ (mul_nonneg hqLower (binary_weight_bound_nonneg hτ)) hτ hy)
-      (hYBound11 τ hτ) (scaled_relation_zero_height_bound hW hτ hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
+      (hWeight31 v τ _ (mul_nonneg hqGe5 (binary_weight_bound_nonneg hτ)) hτ hy)
+      (hTauWeight τ hτ) (scaled_relation_zero_height_bound hW hτ hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
       P N₀ (auxiliaryDegreeAllowance s l m) hHomogeneousAux hN
-    refine hWeightAux12 p K r m Constraint.beta (betaWeightDiscount r s l m) _ _ τ _ ?_ hIndexWeightEq
+    refine hWeightAux p K r m Constraint.beta (betaWeightDiscount r s l m) _ _ τ _ ?_ hIndexWeightEq
     rw [hR v]
     ring
   have hg' : frobeniusRootMatrix p K m g₀ ≠ 0 := (hg₀.map (frobeniusRootMatrix p K m)).ne_zero
-  have hInt2 : Function.Injective fun v => frobeniusRootMatrix p K m (θ v) :=
+  have hThetaMapInjective : Function.Injective fun v => frobeniusRootMatrix p K m (θ v) :=
       fun a b h => hθ (iterateFrobenius_inj K p m h)
-  obtain ⟨hh, hSummandBound, hsum⟩ := hPAux2 K q (depthScaledWeightBound s l m) (initialNumeratorDegree q s l m) (frobeniusRootMatrix p K m g₀)
-    (fun v => frobeniusRootMatrix p K m (θ v)) hq hg' hInt2 (scaled_weight_le_initial_degree hl) (X 0 ^ initialNumeratorDegree q s l m)
+  obtain ⟨hh, hSummandBound, hsum⟩ := hPAux K q (depthScaledWeightBound s l m) (initialNumeratorDegree q s l m) (frobeniusRootMatrix p K m g₀)
+    (fun v => frobeniusRootMatrix p K m (θ v)) hq hg' hThetaMapInjective (scaled_weight_le_initial_degree hl) (X 0 ^ initialNumeratorDegree q s l m)
         (isHomogeneous_X_pow _ _)
   have hNumeratorPowSum : liftedVariable p K r m Constraint.denominatorVar ^ initialNumeratorDegree q s l m = ∑ v, wittFrobeniusSubstitution p (auxVarDepth r m) K
       (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) *
@@ -454,14 +454,14 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
     refine Submodule.sum_mem _ fun v _ => ?_
     have hτ1 : ∀ l : Constraint r, (0 : ℝ) ≤ (1 : Constraint r → ℝ) l := fun _ => zero_le_one
     have hy := root_cofactor_coeff_height_bound (m := m) hW hτ1 hq g₀ θ v
-    have hw := hWeightAux4 v 1 _ (mul_nonneg hqLower (binary_weight_bound_nonneg hτ1)) hτ1 hy
-    obtain ⟨-, hL, hx1, -⟩ := root_taylor_input_weight_bounds hW hτ1 hq (θ v) hy hw (hYBound11 1 hτ1)
+    have hw := hWeight31 v 1 _ (mul_nonneg hqGe5 (binary_weight_bound_nonneg hτ1)) hτ1 hy
+    obtain ⟨-, hL, hx1, -⟩ := root_taylor_input_weight_bounds hW hτ1 hq (θ v) hy hw (hTauWeight 1 hτ1)
       (scaled_relation_zero_height_bound hW hτ1 hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
     have h1 := hRoot p K r m k q g₀ θ v (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 0 c' Y
         (w v) P N₀
       (auxiliaryDegreeAllowance s l m) _ _ (hw1 v) hsplit hhom hN (by exact_mod_cast model_degree_le_relation_bound hq hr hk)
       (mul_nonneg (by nlinarith) (binary_weight_bound_nonneg hτ1)) (mul_nonneg (Nat.cast_nonneg _)
-        (mul_nonneg hqLower (binary_weight_bound_nonneg hτ1))) hL hx1 hw
+        (mul_nonneg hqGe5 (binary_weight_bound_nonneg hτ1))) hL hx1 hw
     have h2 := mul_mem_submodule_weight_sum h1 (binary_lift_mem_weightAtMost (q := q) (τ := 1) (hSummandBound v))
     have h3 : wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) *
         (rootCofactor p K r m g₀ θ v).coeff 0 ^ (p ^ m * ((m + 1) * auxiliaryDegreeAllowance s l m)) *

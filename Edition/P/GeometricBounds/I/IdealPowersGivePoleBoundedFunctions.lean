@@ -49,10 +49,10 @@ theorem mem_pole_space_of_mem_span_pow_order (c : CellDecomposition) (h : IsGenu
     (hK : ∀ f, ∃ a b : A, b ≠ 0 ∧ f * ι b = ι a) {φ f : K} {a b z : A} (ha : a ≠ 0) (hb : b ≠ 0) (hφ : φ * ι b = ι a)
     {m : ℕ} (hz : z ∈ Ideal.span {a, b} ^ m) (ho : m * min a.1.order b.1.order ≤ z.1.order)
     (hf : ι z = f * ι b ^ m) : f ∈ polePowerSpace k φ m := by
-  have genericFiberComparison : φ ≠ 0 := fun e => ha (Subtype.ext (by rw [← hι, ← hφ, e, zero_mul, map_zero]; rfl))
+  have hPhiNe : φ ≠ 0 := fun e => ha (Subtype.ext (by rw [← hι, ← hφ, e, zero_mul, map_zero]; rfl))
   refine (mem_pole_bounded_space_iff φ m f).2 ⟨isIntegral_of_mem_span_pow_order c h hι hK ha hb hφ hz ho hf,
     isIntegral_of_mem_span_pow_order c h hι hK hb ha ?_ (Set.pair_comm a b ▸ hz) (min_comm a.1.order _ ▸ ho) ?_⟩
-  · rw [← hφ, inv_mul_cancel_left₀ genericFiberComparison]
-  · rw [hf, ← hφ, mul_pow, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero m genericFiberComparison)]
+  · rw [← hφ, inv_mul_cancel_left₀ hPhiNe]
+  · rw [hf, ← hφ, mul_pow, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero m hPhiNe)]
 
 end ArithmeticCore.MilnorWood2.Field.PoleBoundedDimension

@@ -35,11 +35,11 @@ theorem aeval_partial_left_tower {E T : Type} [Field E] [Algebra k E] [CommRing 
       aeval (Sum.elim (fun m => algebraMap E T (c m)) t) p := by
   have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
     (Sum.elim (fun m => C (c m)) X) p
-  have hFun : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
+  have hAevalEq : (fun l => ((aeval t).restrictScalars k : MvPolynomial (Fin (r + 1)) E →ₐ[k] T)
       (Sum.elim (fun m => C (c m)) X l)) = Sum.elim (fun m => algebraMap E T (c m)) t := by
     funext s
     cases s <;> simp
-  rw [hFun, AlgHom.restrictScalars_apply] at this
+  rw [hAevalEq, AlgHom.restrictScalars_apply] at this
   exact this.symm
 
 theorem exists_algHom_apply_ne_zero {E A : Type} [Field E] [IsAlgClosed E] [CommRing A] [IsDomain A]
@@ -82,63 +82,60 @@ open MvPolynomial importedLogForms
 theorem generic_point_translate_cover : GenericPointTranslateCover := by
   intro k _ _ r ι ρ hρ ω G E K _ _ _ _ _ _ _ o ξ P hξ hP hgen
   classical
-  obtain ⟨d, L, _, _, _, _, W, exponentialParameterOffset, isType_fin_arrow, hValid3, hWAt, hdSpec, hmax⟩ :=
-      GenericPointTranslateCover.exists_limit_of_approx G hρ E
+  obtain ⟨d, L, _, _, _, _, W, hOffset, typeFamily, hValid, hWAt, hdSpec, hmax⟩ := GenericPointTranslateCover.exists_limit_of_approx G hρ E
   obtain ⟨K₂, _, _, _, _, i, i', hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective k E K L
   let Z : G.RationalPoint2 K₂ := G.map hρ (i.restrictScalars k) P - G.map hρ (i'.restrictScalars k) W
-  obtain ⟨pt0, z, hz, hProductMap2⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ Z
+  obtain ⟨basePoint, z, hz, hzSpec⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ Z
   let K₀ := IntermediateField.adjoin E (Set.range z)
   let ζ : Fin (r + 1) → K₀ := fun l => ⟨z l, IntermediateField.subset_adjoin E _ ⟨l, rfl⟩⟩
-  have hPowP : ω.InChart2 pt0 ζ := ⟨hz.1, Subtype.ext hz.2.1, fun i => Subtype.val_injective
+  have hPointSpec : ω.InChart2 basePoint ζ := ⟨hz.1, Subtype.ext hz.2.1, fun i => Subtype.val_injective
     ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars k) ζ (ρ i)).symm.trans (hz.2.2 i))⟩
   have hAdjoinTop17 : IntermediateField.adjoin E (Set.range ζ) = ⊤ := by
     apply IntermediateField.lift_injective
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     rfl
-  refine ⟨K₀, inferInstance, inferInstance, inferInstance, inferInstance, pt0, ζ, hPowP, hAdjoinTop17, ?_⟩
+  refine ⟨K₀, inferInstance, inferInstance, inferInstance, inferInstance, basePoint, ζ, hPointSpec, hAdjoinTop17, ?_⟩
   intro q hq
-  obtain ⟨paired_bounds_of_height_and_growth, hSumLeHalf, hChartExt⟩ := exists_homogeneous_chart_extension q pt0 q.totalDegree le_rfl
-  set Q : MvPolynomial (Fin (r + 1)) E := X pt0 * paired_bounds_of_height_and_growth with hQDef
-  have hQ : Q.IsHomogeneous (1 + q.totalDegree) := (isHomogeneous_X E pt0).mul hSumLeHalf
-  have hQLower : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y pt0 = 1 → aeval y Q = aeval y q := by
+  obtain ⟨chartPoly, hChartDeg, hChartSpec⟩ := exists_homogeneous_chart_extension q basePoint q.totalDegree le_rfl
+  set Q : MvPolynomial (Fin (r + 1)) E := X basePoint * chartPoly with hQDef
+  have hQ : Q.IsHomogeneous (1 + q.totalDegree) := (isHomogeneous_X E basePoint).mul hChartDeg
+  have hChartOne : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y basePoint = 1 → aeval y Q = aeval y q := by
     intro R _ _ y hy
-    rw [hQDef, map_mul, aeval_X, hy, one_mul, hChartExt R y hy]
-  have hQNonneg : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y pt0 = 0 → aeval y Q = 0 := by
+    rw [hQDef, map_mul, aeval_X, hy, one_mul, hChartSpec R y hy]
+  have hChartZero : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y basePoint = 0 → aeval y Q = 0 := by
     intro R _ _ y hy
     rw [hQDef, map_mul, aeval_X, hy, zero_mul]
-  have hQs : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y pt0 ≠ 0 →
-      aeval y Q = y pt0 ^ (1 + q.totalDegree) * aeval ((y pt0)⁻¹ • y) q := by
+  have hQs : ∀ {R : Type} [Field R] [Algebra E R] (y : Fin (r + 1) → R), y basePoint ≠ 0 →
+      aeval y Q = y basePoint ^ (1 + q.totalDegree) * aeval ((y basePoint)⁻¹ • y) q := by
     intro R _ _ y hy
-    rw [← hQLower _ (by simp [hy]), SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hQ, ← mul_assoc, ← mul_pow,
+    rw [← hChartOne _ (by simp [hy]), SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hQ, ← mul_assoc, ← mul_pow,
       mul_inv_cancel₀ hy, one_pow, one_mul]
   have hQz : aeval z Q ≠ 0 := by
-    rw [hQLower z hz.2.1]
+    rw [hChartOne z hz.2.1]
     intro h0
     have h1 : K₀.val (aeval ζ q) = 0 := (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 K₀.val ζ q).symm.trans h0
     exact hq (by simpa using h1)
-  have hEqAux2 : W.Specialises2 E W := fun _ _ _ h => h
+  have hSpecialisesSelf : W.Specialises2 E W := fun _ _ _ h => h
   have pairedRowProduct : ∀ (p : G.RationalPoint2 E) (x : Fin (r + 1) → E), P.Specialises2 E p → p.Has2 x →
       ∃ (s : G.RationalPoint2 E) (c : Fin (r + 1) → E) (j : Fin G.n), W.Specialises2 E s ∧ s.Has2 c ∧
         aeval (fun l => aeval (Sum.elim x c) (G.law j l)) Q ≠ 0 := by
     intro p x hPp hpx
-    let hPlaceLPos := G.map hρ (IsScalarTower.toAlgHom k E L) p
-    have S := G.specialises_sub_map hρ i i' hi (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := L) hPp) hEqAux2
-    obtain ⟨b, δ, x', hDeltaAux11, hx', hDeltaAux7, hxc, -⟩ := S.local_model_log_estimate hρ
-    have hsub : (G.map hρ (IsScalarTower.toAlgHom k E L) p - (hPlaceLPos - W)).Has2 isType_fin_arrow := by
+    let mappedPoint := G.map hρ (IsScalarTower.toAlgHom k E L) p
+    have S := G.specialises_sub_map hρ i i' hi (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := L) hPp) hSpecialisesSelf
+    obtain ⟨b, δ, x', hxSpec, hx', hBound, hxc, -⟩ := S.local_model_log_estimate hρ
+    have hsub : (G.map hρ (IsScalarTower.toAlgHom k E L) p - (mappedPoint - W)).Has2 typeFamily := by
       rw [sub_sub_cancel]; exact hWAt
     have ht : Algebra.trdeg E (IntermediateField.adjoin E (Set.range δ)) ≤
         Algebra.trdeg E (IntermediateField.adjoin E (Set.range x')) :=
-      (hmax K₂ Z b δ hDeltaAux11 hDeltaAux7).trans (hdSpec.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized
-          G hρ hx' p hsub hValid3.2.1))
-    have S' := S.reverse_of_trdeg_le hDeltaAux11 hx' hDeltaAux7.2.1 hxc.2.1 ht
-    have hEvalQNe : aeval Z.1.rep Q ≠ 0 := GenericPointTranslateCover.homogeneous_ne_zero_of_same_point hProductMap2
-        (importedLogForms.RationalPoint2.has_rep Z) hQ hQz
-    have hpW : aeval (hPlaceLPos - W).1.rep Q ≠ 0 := fun h0 => hEvalQNe (S' Q _ hQ h0)
-    have hxL : hPlaceLPos.Has2 fun l => IsScalarTower.toAlgHom k E L (x l) := G.map_has_coords hρ _ hpx
-    obtain ⟨j, relativeMass, hjl⟩ := G.complete L hPlaceLPos W _ _ hxL hWAt
-    have hs2 := G.sound L hPlaceLPos W _ _ hxL hWAt j relativeMass hjl
-    have hT : aeval (fun l => aeval (Sum.elim (fun l => IsScalarTower.toAlgHom k E L (x l)) isType_fin_arrow) (G.law j l)) Q ≠ 0 :=
-      GenericPointTranslateCover.homogeneous_ne_zero_of_same_point (importedLogForms.RationalPoint2.has_rep _) hs2 hQ hpW
+      (hmax K₂ Z b δ hxSpec hBound).trans (hdSpec.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized G hρ hx' p hsub hValid.2.1))
+    have S' := S.reverse_of_trdeg_le hxSpec hx' hBound.2.1 hxc.2.1 ht
+    have hEvalQNe : aeval Z.1.rep Q ≠ 0 := GenericPointTranslateCover.homogeneous_ne_zero_of_same_point hzSpec (importedLogForms.RationalPoint2.has_rep Z) hQ hQz
+    have hpW : aeval (mappedPoint - W).1.rep Q ≠ 0 := fun h0 => hEvalQNe (S' Q _ hQ h0)
+    have hxL : mappedPoint.Has2 fun l => IsScalarTower.toAlgHom k E L (x l) := G.map_has_coords hρ _ hpx
+    obtain ⟨j, hjMem, hjl⟩ := G.complete L mappedPoint W _ _ hxL hWAt
+    have hSound := G.sound L mappedPoint W _ _ hxL hWAt j hjMem hjl
+    have hT : aeval (fun l => aeval (Sum.elim (fun l => IsScalarTower.toAlgHom k E L (x l)) typeFamily) (G.law j l)) Q ≠ 0 :=
+      GenericPointTranslateCover.homogeneous_ne_zero_of_same_point (importedLogForms.RationalPoint2.has_rep _) hSound hQ hpW
     let T : MvPolynomial (Fin (r + 1)) E :=
       bind₁ (fun l => (aeval (Sum.elim (fun m => C (x m)) X) (G.law j l) : MvPolynomial (Fin (r + 1)) E)) Q
     have hTowerAux4 : ∀ {R : Type} [CommRing R] [Algebra k R] [Algebra E R] [IsScalarTower k E R]
@@ -146,79 +143,73 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
         aeval t T = aeval (fun l => aeval (Sum.elim (fun m => algebraMap E R (x m)) t) (G.law j l)) Q := by
       intro R _ _ _ _ t
       simp only [T, aeval_bind₁, GenericPointTranslateCover.aeval_partial_left_tower]
-    have hT' : aeval isType_fin_arrow T ≠ 0 := by rw [hTowerAux4]; exact hT
-    let A := (aeval isType_fin_arrow : MvPolynomial (Fin (r + 1)) E →ₐ[E] L).range
-    let Y_eq_A : Fin (r + 1) → A := fun l => ⟨isType_fin_arrow l, X l, aeval_X isType_fin_arrow l⟩
-    have hAevalCoe : ∀ p : MvPolynomial (Fin (r + 1)) E, ((aeval Y_eq_A p : A) : L) = aeval isType_fin_arrow p := fun p =>
-      (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 A.val Y_eq_A p).symm
+    have hT' : aeval typeFamily T ≠ 0 := by rw [hTowerAux4]; exact hT
+    let A := (aeval typeFamily : MvPolynomial (Fin (r + 1)) E →ₐ[E] L).range
+    let familyEntry : Fin (r + 1) → A := fun l => ⟨typeFamily l, X l, aeval_X typeFamily l⟩
+    have hAevalEntry : ∀ p : MvPolynomial (Fin (r + 1)) E, ((aeval familyEntry p : A) : L) = aeval typeFamily p := fun p =>
+      (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 A.val familyEntry p).symm
     haveI : Algebra.FiniteType E A := Algebra.FiniteType.of_surjective
-      (aeval isType_fin_arrow : MvPolynomial (Fin (r + 1)) E →ₐ[E] L).rangeRestrict (AlgHom.rangeRestrict_surjective _)
-    have hT4 : aeval Y_eq_A T ≠ 0 := fun h0 => hT' (by rw [← hAevalCoe, h0]; rfl)
-    obtain ⟨φ, hφ⟩ := GenericPointTranslateCover.exists_algHom_apply_ne_zero (E := E) hT4
-    let c : Fin (r + 1) → E := fun l => φ (Y_eq_A l)
-    have hEvalCompat4 : φ (aeval Y_eq_A T) = aeval c T := (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 φ Y_eq_A T).symm
-    have hCLe5 : ∀ i, aeval c (ρ i) = 0 := fun i => by
-      have h1 : aeval Y_eq_A (ρ i) = 0 := Subtype.val_injective
-        ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (A.val.restrictScalars k) Y_eq_A (ρ i)).symm.trans (hValid3.2.2 i))
-      have h2 := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (φ.restrictScalars k) Y_eq_A (ρ i)
+      (aeval typeFamily : MvPolynomial (Fin (r + 1)) E →ₐ[E] L).rangeRestrict (AlgHom.rangeRestrict_surjective _)
+    have hAevalNe : aeval familyEntry T ≠ 0 := fun h0 => hT' (by rw [← hAevalEntry, h0]; rfl)
+    obtain ⟨φ, hφ⟩ := GenericPointTranslateCover.exists_algHom_apply_ne_zero (E := E) hAevalNe
+    let c : Fin (r + 1) → E := fun l => φ (familyEntry l)
+    have hPhiAeval : φ (aeval familyEntry T) = aeval c T := (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 φ familyEntry T).symm
+    have hRhoVanish : ∀ i, aeval c (ρ i) = 0 := fun i => by
+      have h1 : aeval familyEntry (ρ i) = 0 := Subtype.val_injective
+        ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (A.val.restrictScalars k) familyEntry (ρ i)).symm.trans (hValid.2.2 i))
+      have h2 := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (φ.restrictScalars k) familyEntry (ρ i)
       rw [h1, map_zero] at h2
       exact h2
-    have hcb : c exponentialParameterOffset = 1 := by
-      have : Y_eq_A exponentialParameterOffset = 1 := Subtype.ext hValid3.2.1
+    have hcb : c hOffset = 1 := by
+      have : familyEntry hOffset = 1 := Subtype.ext hValid.2.1
       simp [c, this]
-    obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω :=
-        ω) hρ hCLe5 ⟨exponentialParameterOffset, hValid3.1, by rw [hcb]; exact one_ne_zero⟩
+    obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hRhoVanish ⟨hOffset, hValid.1, by rw [hcb]; exact one_ne_zero⟩
     have hWs : W.Specialises2 E s :=
-      importedLogForms.RationalPoint2.specialises_of_common_coordinates (A.val) Subtype.val_injective φ Y_eq_A hWAt hs
+      importedLogForms.RationalPoint2.specialises_of_common_coordinates (A.val) Subtype.val_injective φ familyEntry hWAt hs
     refine ⟨s, c, j, hWs, hs, ?_⟩
     have h2 := hTowerAux4 (R := E) c
     simp only [Algebra.algebraMap_self, RingHom.id_apply] at h2
-    rw [← h2, ← hEvalCompat4]
+    rw [← h2, ← hPhiAeval]
     exact hφ
-  obtain ⟨BoxOutputIndex, hLAux2, hcov⟩ := GenericPointTranslateCover.exists_embedInterval_eq G hρ hP (fun s =>
-      W.Specialises2 E s) Q hQ (by omega) pairedRowProduct
-  refine ⟨BoxOutputIndex.length, fun j => (BoxOutputIndex.get j).1, fun j => ((BoxOutputIndex.get j).2 pt0)⁻¹ •
-      (BoxOutputIndex.get j).2, fun j => ?_, ?_⟩
-  · obtain ⟨hWs, hHasPt, hQLe8⟩ := hLAux2 _ (List.get_mem BoxOutputIndex j)
-    have hy0 : (BoxOutputIndex.get j).2 pt0 ≠ 0 := fun h0 => hQLe8 (hQNonneg _ h0)
-    have hx1 : (((BoxOutputIndex.get j).2 pt0)⁻¹ • (BoxOutputIndex.get j).2) pt0 = 1 := by
+  obtain ⟨coverList, hCoverSpec, hcov⟩ := GenericPointTranslateCover.exists_embedInterval_eq G hρ hP (fun s => W.Specialises2 E s) Q hQ (by omega) pairedRowProduct
+  refine ⟨coverList.length, fun j => (coverList.get j).1, fun j => ((coverList.get j).2 basePoint)⁻¹ • (coverList.get j).2, fun j => ?_, ?_⟩
+  · obtain ⟨hWs, hSpecialises, hNotVanish5⟩ := hCoverSpec _ (List.get_mem coverList j)
+    have hy0 : (coverList.get j).2 basePoint ≠ 0 := fun h0 => hNotVanish5 (hChartZero _ h0)
+    have hx1 : (((coverList.get j).2 basePoint)⁻¹ • (coverList.get j).2) basePoint = 1 := by
       rw [Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy0]
-    have hHx := hHasPt.smul (inv_ne_zero hy0)
-    refine ⟨hHx, ?_, ?_⟩
-    · have hP4 : P.Specialises2 E P := fun _ _ _ h => h
-      have WeightedMaximum := G.specialises_sub_map hρ i i' hi hP4
-          (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := K) hWs)
-      have hCongr := (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hProductMap2 hHx hz.2.1 hx1).1 WeightedMaximum
+    have hSmulSpec := hSpecialises.smul (inv_ne_zero hy0)
+    refine ⟨hSmulSpec, ?_, ?_⟩
+    · have hSelfSpec : P.Specialises2 E P := fun _ _ _ h => h
+      have hSubMap := G.specialises_sub_map hρ i i' hi hSelfSpec (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := K) hWs)
+      have hImage := (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hzSpec hSmulSpec hz.2.1 hx1).1 hSubMap
       intro q' hq'
-      apply hCongr
+      apply hImage
       have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 K₀.val ζ q'
       rw [hq', map_zero] at this
       exact this
-    · rw [hQs _ hy0] at hQLe8
-      exact right_ne_zero_of_mul hQLe8
+    · rw [hQs _ hy0] at hNotVanish5
+      exact right_ne_zero_of_mul hNotVanish5
   · intro O hE hint
-    obtain ⟨t, ht, hY5, hInv12⟩ := hcov O hE hint
+    obtain ⟨t, ht, hIntegral, hCover⟩ := hcov O hE hint
     obtain ⟨j, rfl⟩ := List.mem_iff_get.1 ht
     refine ⟨j, ?_⟩
-    obtain ⟨-, -, hQLe8⟩ := hLAux2 _ ht
-    have hy0 : (BoxOutputIndex.get j).2 pt0 ≠ 0 := fun h0 => hQLe8 (hQNonneg _ h0)
-    have hEvalQEq : aeval (BoxOutputIndex.get j).2 Q = (BoxOutputIndex.get j).2 pt0 *
-        aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth := by
+    obtain ⟨-, -, hNotVanish5⟩ := hCoverSpec _ ht
+    have hy0 : (coverList.get j).2 basePoint ≠ 0 := fun h0 => hNotVanish5 (hChartZero _ h0)
+    have hEvalQEq : aeval (coverList.get j).2 Q = (coverList.get j).2 basePoint * aeval (coverList.get j).2 chartPoly := by
       rw [hQDef, map_mul, aeval_X]
-    have ha0 : aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth ≠ 0 := fun h0 => hQLe8 (by rw [hEvalQEq, h0, mul_zero])
-    have hinv : ((BoxOutputIndex.get j).2 pt0)⁻¹ ∈ O := by
-      have : ((BoxOutputIndex.get j).2 pt0)⁻¹ = aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth *
-          (aeval (BoxOutputIndex.get j).2 Q)⁻¹ := by
+    have ha0 : aeval (coverList.get j).2 chartPoly ≠ 0 := fun h0 => hNotVanish5 (by rw [hEvalQEq, h0, mul_zero])
+    have hinv : ((coverList.get j).2 basePoint)⁻¹ ∈ O := by
+      have : ((coverList.get j).2 basePoint)⁻¹ = aeval (coverList.get j).2 chartPoly * (aeval (coverList.get j).2 Q)⁻¹ := by
         rw [hEvalQEq, mul_inv, mul_left_comm, mul_inv_cancel₀ ha0, mul_one]
       rw [this]
-      exact mul_mem (GenericPointTranslateCover.aeval_mem_valuation_subring4 O hE hY5 paired_bounds_of_height_and_growth) hInv12
+      exact mul_mem (GenericPointTranslateCover.aeval_mem_valuation_subring4 O hE hIntegral chartPoly) hCover
     refine ⟨fun l => ?_, ?_⟩
-    · simpa only [Pi.smul_apply, smul_eq_mul] using mul_mem hinv (hY5 l)
+    · simpa only [Pi.smul_apply, smul_eq_mul] using mul_mem hinv (hIntegral l)
     · have h := hQs _ hy0
-      have : (aeval (((BoxOutputIndex.get j).2 pt0)⁻¹ • (BoxOutputIndex.get j).2) q)⁻¹ =
-          (BoxOutputIndex.get j).2 pt0 ^ (1 + q.totalDegree) * (aeval (BoxOutputIndex.get j).2 Q)⁻¹ := by
+      have : (aeval (((coverList.get j).2 basePoint)⁻¹ • (coverList.get j).2) q)⁻¹ =
+          (coverList.get j).2 basePoint ^ (1 + q.totalDegree) * (aeval (coverList.get j).2 Q)⁻¹ := by
         rw [h, mul_inv, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hy0), one_mul]
       rw [this]
-      exact mul_mem (pow_mem (hY5 pt0) _) hInv12
+      exact mul_mem (pow_mem (hIntegral basePoint) _) hCover
 
 end ArithmeticResults.LogCotangent2

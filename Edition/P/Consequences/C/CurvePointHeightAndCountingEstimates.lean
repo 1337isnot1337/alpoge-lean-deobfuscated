@@ -76,7 +76,7 @@ private theorem ht_det_le_of_entry_bound {ι : Type} [Fintype ι] [DecidableEq �
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul]
 
 private theorem ht_eval_le_of_coeff_bound2 {p : F[X]} {s : ℕ} {H : ℝ} (hH : 0 ≤ H) (hp : p.natDegree ≤ s)
-    (hc : ∀ j, ht (p.coeff j) ≤ H) {c : F} (hcHAux : ht c ≤ H) :
+    (hc : ∀ j, ht (p.coeff j) ≤ H) {c : F} (hcHeight3 : ht c ≤ H) :
     ht (p.eval c) ≤ ((s + 1) * (s + 1) : ℕ) * (1 + H) := by
   rw [eval_eq_sum_range' (n := s + 1) (by omega)]
   refine (ht_sum_le_sum_add_log_two6 _ _).trans ?_
@@ -97,7 +97,7 @@ private theorem ht_eval_le_of_coeff_bound2 {p : F[X]} {s : ℕ} {H : ℝ} (hH : 
 
 end EffectiveMixedShimuraModelForm
 
-section SumProduct4
+section HeightBounds22
 
 private theorem iterate_le_iterate_succ {G : ℕ → ℕ} (hG : Good G) (i b : ℕ) : G^[i] b ≤ G^[i + 1] b := by
   rw [Function.iterate_succ_apply']
@@ -172,18 +172,15 @@ private theorem count_and_factorial_le_growth_iterate {G : ℕ → ℕ} (hG : Go
   have hg0 : g ≤ G^[0] g := le_rfl
   have c1 := le_second_iterate_of_le_46656 hG (c := 1) (by norm_num) g
   have c2 := le_second_iterate_of_le_46656 hG (c := 2) (by norm_num) g
-  have finiteness_branch_of_auxiliary_results := le_second_iterate_of_le_46656 hG (c := 3) (by norm_num) g
-  have hA := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG
-      (pow_le_iterate_max_succ2 hG hg0 finiteness_branch_of_auxiliary_results)
-    (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1)) (mul_le_iterate_max_succ3 hG hg0
-        (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) finiteness_branch_of_auxiliary_results))) c2
-  have hFactor2 := (Nat.factorial_le_pow g).trans (pow_le_iterate_max_succ2 hG hg0 hg0)
-  have hB := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hFactor2
-      (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hg0
+  have hThreeLeIterate := le_second_iterate_of_le_46656 hG (c := 3) (by norm_num) g
+  have hA := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG (pow_le_iterate_max_succ2 hG hg0 hThreeLeIterate)
+    (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1)) (mul_le_iterate_max_succ3 hG hg0 (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) hThreeLeIterate))) c2
+  have hFactorialLeIterate := (Nat.factorial_le_pow g).trans (pow_le_iterate_max_succ2 hG hg0 hg0)
+  have hB := add_le_iterate_max_succ3 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hFactorialLeIterate (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG hg0
     (pow_le_iterate_max_succ2 hG (add_le_iterate_max_succ3 hG (mul_le_iterate_max_succ3 hG c2 hg0) c1) c2)) c1)) hg0) c1
   exact ⟨le_iterate_of_le_of_le2 hG hA (by norm_num), le_iterate_of_le_of_le2 hG hB (by norm_num)⟩
 
-end SumProduct4
+end HeightBounds22
 
 section Values
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -204,7 +201,7 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
   intro hV _ G G' hL _ F K _ _ _ _ 𝓑 P₀ y g H q hS hP hN
   classical
   have hG := hL.1
-  obtain ⟨hCount2, hfac⟩ := count_and_factorial_le_growth_iterate hG g
+  obtain ⟨hGrowthBound, hfac⟩ := count_and_factorial_le_growth_iterate hG g
   have hm : 𝓑.m + 1 ≤ g := by
     have h1 := hS.degree.1
     rw [hS.model.natDegree_eq, Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin] at h1
@@ -213,16 +210,16 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
     intro l l' a
     by_cases h : 𝓑.table l l' a = 0
     · simp [h]
-    · have := 𝓑.tableBound l l' a h
+    · have := 𝓑.tableIntegral l l' a h
       have := hS.hSuccDegreeLePow l
       have := hS.hSuccDegreeLePow l'
       omega
   have hcard : Fintype.card 𝓑.Index2 ≤ g := hS.card_le
   have hH : 0 ≤ H := (ht_nonneg _).trans (hS.table 0 0 0 0)
-  have hCeilLtSize : ∀ j, 𝓑.t ∈ (q j).1 ∧ ht (residueValue (q j) 𝓑.t) ≤ H := fun j => (hP j).2.2 𝓑.t (Or.inl rfl)
-  have hOmegaSpec3 : ∀ j a, 𝓑.ω a ∈ (q j).1 ∧ ht (residueValue (q j) (𝓑.ω a)) ≤ H := fun j a =>
+  have hTMemAndHeight : ∀ j, 𝓑.t ∈ (q j).1 ∧ ht (residueValue (q j) 𝓑.t) ≤ H := fun j => (hP j).2.2 𝓑.t (Or.inl rfl)
+  have hOmegaMemAndHeight : ∀ j a, 𝓑.ω a ∈ (q j).1 ∧ ht (residueValue (q j) (𝓑.ω a)) ≤ H := fun j a =>
     (hP j).2.2 (𝓑.ω a) (Or.inr (Or.inr (Or.inl ⟨a, rfl⟩)))
-  have hqAux : ∀ j a, 𝓑.dual a ∈ (q j).1 ∧ ht (residueValue (q j) (𝓑.dual a)) ≤ H := fun j a =>
+  have hDualMemAndHeight : ∀ j a, 𝓑.dual a ∈ (q j).1 ∧ ht (residueValue (q j) (𝓑.dual a)) ≤ H := fun j a =>
     (hP j).2.2 (𝓑.dual a) (Or.inr (Or.inr (Or.inr ⟨a, rfl⟩)))
   set Δ : F → F := fun c => (traceTableDet 𝓑.m 𝓑.table).eval c with hΔ
   set V : Matrix 𝓑.Index2 𝓑.Index2 F := Matrix.of fun j b => residueValue (q j) (𝓑.s b) with hV'
@@ -233,16 +230,16 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
     ({residueValue (q j) 𝓑.t, (Δ (residueValue (q j) 𝓑.t))⁻¹} ∪ Finset.univ.image fun a => residueValue (q j) (𝓑.ω a)) ∪
       (Finset.range (Fintype.card 𝓑.Index2 + 1)).image fun e => (((e : ℕ) : F) - residueValue (q j) 𝓑.t)⁻¹
     with hS₂
-  set bigConst : ℕ := g.factorial * (g * (2 * g + 1) ^ 2 + 1) + g + 1 with hNh
+  set bigConst : ℕ := g.factorial * (g * (2 * g + 1) ^ 2 + 1) + g + 1 with hBigConstDef
   have hFactorialProdNonneg : (0 : ℝ) ≤ (g.factorial : ℝ) * (g * (2 * g + 1) ^ 2 + 1) := by positivity
-  have hgSuccLeBigConst : (g : ℝ) + 1 ≤ bigConst := by rw [hNh]; push_cast; linarith
+  have hgSuccLeBigConst : (g : ℝ) + 1 ≤ bigConst := by rw [hBigConstDef]; push_cast; linarith
   have hOneLeBigConst : (1 : ℝ) ≤ bigConst := by have : (0 : ℝ) ≤ g := by positivity
                                                  linarith
   have hfin : ∀ x : F, ht x ≤ bigConst * (1 + H) → ht x ≤ G' g * (1 + H) := fun x hx =>
     hx.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hfac.trans (hL.2 g)) (by linarith))
   refine ⟨(S₀ ∪ S₁ ∪ S₂).filter (· ≠ 0), ?_, ?_, ?_⟩
   ·
-    refine (Finset.card_filter_le _ _).trans (le_trans ?_ (hCount2.trans (hL.2 g)))
+    refine (Finset.card_filter_le _ _).trans (le_trans ?_ (hGrowthBound.trans (hL.2 g)))
     have h0 : S₀.card ≤ (𝓑.m + 1) ^ 3 * (2 * g + 1) := by
       refine Finset.card_image_le.trans ?_
       rw [Finset.card_product, Finset.card_univ, Finset.card_range]
@@ -288,34 +285,34 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
           have h2 : ((𝓑.m : ℝ) + 1) ≤ g := by exact_mod_cast hm
           nlinarith
         · rw [Finset.mem_singleton.1 hs, ht_inv]
-          have hEntryBound : ∀ j b, ht (V j b) ≤ (g + 1) * (1 + H) := by
+          have hEntryHeight2 : ∀ j b, ht (V j b) ≤ (g + 1) * (1 + H) := by
             intro j b
             have hi : (b.2 : ℕ) ≤ g := by have := hS.hSuccDegreeLePow b.1; omega
             have e : V j b = residueValue (q j) 𝓑.t ^ (b.2 : ℕ) * residueValue (q j) (𝓑.dual b.1) :=
-              value_pow_mul hV (q j) (hCeilLtSize j).1 (hqAux j b.1).1 _
+              value_pow_mul hV (q j) (hTMemAndHeight j).1 (hDualMemAndHeight j b.1).1 _
             rw [e]
             have h1 := ht_mul_le (residueValue (q j) 𝓑.t ^ (b.2 : ℕ)) (residueValue (q j) (𝓑.dual b.1))
             rw [ht_pow] at h1
             have hi' : ((b.2 : ℕ) : ℝ) ≤ g := by exact_mod_cast hi
-            have h2 := (hCeilLtSize j).2
-            have h3 := (hqAux j b.1).2
+            have h2 := (hTMemAndHeight j).2
+            have h3 := (hDualMemAndHeight j b.1).2
             have h4 := ht_nonneg (residueValue (q j) 𝓑.t)
             nlinarith
-          refine (ht_det_le_of_entry_bound V hEntryBound).trans ?_
+          refine (ht_det_le_of_entry_bound V hEntryHeight2).trans ?_
           have hc : (Fintype.card 𝓑.Index2 : ℝ) ≤ g := by exact_mod_cast hcard
           have hf : ((Fintype.card 𝓑.Index2).factorial : ℝ) ≤ g.factorial := by
             exact_mod_cast Nat.factorial_le hcard
-          have hfNeZero2 : (0 : ℝ) < (Fintype.card 𝓑.Index2).factorial := by positivity
+          have hFactPos : (0 : ℝ) < (Fintype.card 𝓑.Index2).factorial := by positivity
           have hg0 : (0 : ℝ) ≤ g := by positivity
-          rw [hNh]
+          rw [hBigConstDef]
           push_cast
           have hA : (Fintype.card 𝓑.Index2 : ℝ) * ((g + 1) * (1 + H)) + 1 ≤
               ((g * (2 * g + 1) ^ 2 + 1 : ℝ)) * (1 + H) := by
             have e1 : (Fintype.card 𝓑.Index2 : ℝ) * ((g + 1) * (1 + H)) ≤ g * ((g + 1) * (1 + H)) :=
               mul_le_mul_of_nonneg_right hc (by positivity)
-            have e3 : (g : ℝ) + 1 ≤ (2 * g + 1) ^ 2 := by nlinarith
+            have hGSuccLeSquare : (g : ℝ) + 1 ≤ (2 * g + 1) ^ 2 := by nlinarith
             have e2 : (g : ℝ) * ((g + 1) * (1 + H)) ≤ g * (2 * g + 1) ^ 2 * (1 + H) := by
-              have := mul_le_mul_of_nonneg_right e3 (by positivity : (0 : ℝ) ≤ g * (1 + H))
+              have := mul_le_mul_of_nonneg_right hGSuccLeSquare (by positivity : (0 : ℝ) ≤ g * (1 + H))
               nlinarith
             nlinarith
           have hB : (0 : ℝ) ≤ (Fintype.card 𝓑.Index2 : ℝ) * ((g + 1) * (1 + H)) + 1 := by positivity
@@ -324,20 +321,20 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
       rcases Finset.mem_union.1 hs with hs | hs
       · rcases Finset.mem_union.1 hs with hs | hs
         · rcases Finset.mem_insert.1 hs with rfl | hs
-          · exact (hCeilLtSize j).2.trans (by nlinarith)
+          · exact (hTMemAndHeight j).2.trans (by nlinarith)
           · rw [Finset.mem_singleton.1 hs, ht_inv, hΔ]
             simp only
             rw [traceTableDet, ← Polynomial.coe_evalRingHom, RingHom.map_det]
-            have hEntryBound : ∀ l l', ht (((Polynomial.evalRingHom (residueValue (q j) 𝓑.t)).mapMatrix
+            have hEntryHeight2 : ∀ l l', ht (((Polynomial.evalRingHom (residueValue (q j) 𝓑.t)).mapMatrix
                 (traceTableMatrix 𝓑.m 𝓑.table)) l l') ≤ ((2 * g + 1) * (2 * g + 1) : ℕ) * (1 + H) :=
-              fun l l' => ht_eval_le_of_coeff_bound2 hH (hd l l' 0) (hS.table l l' 0) (hCeilLtSize j).2
-            refine (ht_det_le_of_entry_bound _ hEntryBound).trans ?_
+              fun l l' => ht_eval_le_of_coeff_bound2 hH (hd l l' 0) (hS.table l l' 0) (hTMemAndHeight j).2
+            refine (ht_det_le_of_entry_bound _ hEntryHeight2).trans ?_
             rw [Fintype.card_fin]
             have hc : ((𝓑.m + 1 : ℕ) : ℝ) ≤ g := by exact_mod_cast hm
             have hf : ((𝓑.m + 1).factorial : ℝ) ≤ g.factorial := by
               exact_mod_cast Nat.factorial_le hm
-            have hfNeZero2 : (0 : ℝ) < (𝓑.m + 1).factorial := by positivity
-            rw [hNh]
+            have hFactPos : (0 : ℝ) < (𝓑.m + 1).factorial := by positivity
+            rw [hBigConstDef]
             push_cast at hc ⊢
             have hA : ((𝓑.m : ℝ) + 1) * ((2 * g + 1) * (2 * g + 1) * (1 + H)) + 1 ≤
                 ((g * (2 * g + 1) ^ 2 + 1 : ℝ)) * (1 + H) := by
@@ -349,23 +346,23 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
               positivity
             nlinarith [Nat.factorial_pos g]
         · obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hs
-          exact (hOmegaSpec3 j a).2.trans (by nlinarith)
+          exact (hOmegaMemAndHeight j a).2.trans (by nlinarith)
       · obtain ⟨e, he, rfl⟩ := Finset.mem_image.1 hs
         rw [ht_inv]
-        have heBound2 : (e : ℝ) ≤ g := by
+        have hECastLeG : (e : ℝ) ≤ g := by
           have := Finset.mem_range.1 he
           exact_mod_cast (show e ≤ g by omega)
         have h1 := ht_sub_le ((e : ℕ) : F) (residueValue (q j) 𝓑.t)
         have h2 := ht_nat_cast_le7 (F := F) e
-        have h3 := (hCeilLtSize j).2
+        have h3 := (hTMemAndHeight j).2
         have h4 := log_two_le_one2
         nlinarith
   ·
-    intro w hw hUpperEstimate3
+    intro w hw hWCondition
     have key : ∀ x ∈ S₀ ∪ S₁ ∪ S₂, w x ≤ 1 := fun x hx => by
       by_cases h0 : x = 0
       · rw [h0, map_zero]; exact zero_le_one
-      · exact hUpperEstimate3 x (Finset.mem_filter.2 ⟨hx, h0⟩)
+      · exact hWCondition x (Finset.mem_filter.2 ⟨hx, h0⟩)
     have hT : ∀ l l' a j, w ((𝓑.table l l' a).coeff j) ≤ 1 := by
       intro l l' a j
       by_cases hj : j ≤ 2 * g
@@ -376,22 +373,22 @@ theorem point_bounds_of_function_arithmetic : CurvePointBoundsReduction := by
         exact zero_le_one
     have hm' : w ((𝓑.m + 1 : F))⁻¹ ≤ 1 :=
       key _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_insert_self _ _)))
-    have growthLabelNode : ∀ j x, x ∈ ({residueValue (q j) 𝓑.t, (Δ (residueValue (q j) 𝓑.t))⁻¹} ∪
+    have hLocalSetBound : ∀ j x, x ∈ ({residueValue (q j) 𝓑.t, (Δ (residueValue (q j) 𝓑.t))⁻¹} ∪
         Finset.univ.image fun a => residueValue (q j) (𝓑.ω a)) ∪
           (Finset.range (Fintype.card 𝓑.Index2 + 1)).image
             (fun e => (((e : ℕ) : F) - residueValue (q j) 𝓑.t)⁻¹) → w x ≤ 1 := fun j x hx =>
       key x (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hx⟩))
-    have hSlotAdd : ∀ j, w (residueValue (q j) 𝓑.t) ≤ 1 := fun j =>
-      growthLabelNode j _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_insert_self _ _)))
-    have hDeltaBound21 : ∀ j, w (Δ (residueValue (q j) 𝓑.t))⁻¹ ≤ 1 := fun j =>
-      growthLabelNode j _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_insert_of_mem
+    have hWTLeOne : ∀ j, w (residueValue (q j) 𝓑.t) ≤ 1 := fun j =>
+      hLocalSetBound j _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_insert_self _ _)))
+    have hWInvDeltaLeOne : ∀ j, w (Δ (residueValue (q j) 𝓑.t))⁻¹ ≤ 1 := fun j =>
+      hLocalSetBound j _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_insert_of_mem
         (Finset.mem_singleton_self _))))
     have hOmegaWeightLeOne : ∀ j a, w (residueValue (q j) (𝓑.ω a)) ≤ 1 := fun j a =>
-      growthLabelNode j _ (Finset.mem_union_left _ (Finset.mem_union_right _
+      hLocalSetBound j _ (Finset.mem_union_left _ (Finset.mem_union_right _
         (Finset.mem_image.2 ⟨a, Finset.mem_univ _, rfl⟩)))
-    refine ⟨fun j b k => (iter_deriv_basis_mem_and_abs_le_one hV 𝓑 y H (q j) (hP j) w hw hT hm' (hSlotAdd j) (hOmegaWeightLeOne j)
-      (hDeltaBound21 j) b k).2, hSlotAdd, fun j e he => ?_, ?_⟩
-    · exact growthLabelNode j _ (Finset.mem_union_right _ (Finset.mem_image.2
+    refine ⟨fun j b k => (iter_deriv_basis_mem_and_abs_le_one hV 𝓑 y H (q j) (hP j) w hw hT hm' (hWTLeOne j) (hOmegaWeightLeOne j)
+      (hWInvDeltaLeOne j) b k).2, hWTLeOne, fun j e he => ?_, ?_⟩
+    · exact hLocalSetBound j _ (Finset.mem_union_right _ (Finset.mem_image.2
         ⟨e, Finset.mem_range.2 (by omega), rfl⟩))
     · exact key _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_insert_of_mem
         (Finset.mem_singleton_self _))))

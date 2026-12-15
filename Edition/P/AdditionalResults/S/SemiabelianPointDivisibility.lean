@@ -14,12 +14,12 @@ theorem projection_surjective {K : Ground2} (G : AbelianGroupModel K) :
     Function.Surjective (projectToBase G Algebraic2) := by
   intro P
   obtain ⟨s, hs, h⟩ := nonempty_lift_int P
-  obtain ⟨f, hFrameEstimate, hf⟩ : ∃ f ∈ s, f ≠ 0 := by
+  obtain ⟨f, hfMem, hf⟩ : ∃ f ∈ s, f ≠ 0 := by
     by_contra hNonzero
     push Not at hNonzero
     rw [Ideal.span_eq_bot.2 hNonzero] at hs
     exact bot_ne_top hs
-  obtain ⟨Q, hQ⟩ := h f hFrameEstimate
+  obtain ⟨Q, hQ⟩ := h f hfMem
   have hle : Submonoid.powers f ≤ IsUnit.submonoid Algebraic2 :=
     (Submonoid.powers_le (P := IsUnit.submonoid Algebraic2)).2 (IsUnit.mk0 f hf)
   let e : Algebraic2 ≃ₐ[Algebraic2] Localization.Away f := IsLocalization.atUnits _ _ hle
@@ -30,10 +30,10 @@ theorem projection_surjective {K : Ground2} (G : AbelianGroupModel K) :
     exact e.symm.commutes x
   refine ⟨specOverMap4 g ≫ Q, ?_⟩
   change (specOverMap4 g ≫ Q) ≫ G.proj.hom.hom = P
-  have auxiliaryBlockCompatibility := spec_over_comp (IsScalarTower.toAlgHom K Algebraic2 (Localization.Away f)) g
-  rw [hg, spec_over_id] at auxiliaryBlockCompatibility
+  have hLiftEval := spec_over_comp (IsScalarTower.toAlgHom K Algebraic2 (Localization.Away f)) g
+  rw [hg, spec_over_id] at hLiftEval
   rw [Category.assoc, hQ, ← Category.assoc]
-  exact (congrArg (· ≫ P) auxiliaryBlockCompatibility).symm.trans (Category.id_comp P)
+  exact (congrArg (· ≫ P) hLiftEval).symm.trans (Category.id_comp P)
 
 theorem exists_torus_pow_eq {t m : ℕ} (hm : m ≠ 0) (u : Fin t → Algebraic2ˣ) : ∃ v, v ^ m = u := by
   have key (a : Algebraic2ˣ) : ∃ b : Algebraic2ˣ, b ^ m = a := by
@@ -56,7 +56,7 @@ theorem exists_semiabelian_pow_eq (abelian_charts_exist : AbelianChartsExist) (p
     change projectToBase G Algebraic2 (P * (P₀ ^ m)⁻¹) = 1
     rw [map_mul, map_inv, map_pow, hx, mul_inv_cancel])
   obtain ⟨v, rfl⟩ := exists_torus_pow_eq hm u
-  refine ⟨P₀ * G.torusElement _ v, ?_⟩
+  refine ⟨P₀ * G.embed16 _ v, ?_⟩
   rw [mul_pow, ← map_pow, hu, mul_comm, inv_mul_cancel_right]
 
 end AbelianSetting2.AbelianGroupModel.SemiabelianCosetBoundTransfer

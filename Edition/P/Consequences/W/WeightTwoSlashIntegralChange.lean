@@ -21,11 +21,11 @@ theorem weight_two_slash_integral_image : SlashIntegralChangeOfVariables := by
     (Set.forall_mem_image.mpr fun z _ ↦
       (hasStrictFDerivAt_smul (γ : GL (Fin 2) ℝ) z).hasFDerivAt.hasFDerivWithinAt) hinj
     (fun w ↦ ‖g (ofComplex w)‖ₑ ^ 2)
-  have hCompat : UpperHalfPlane.coe '' ((fun τ ↦ γ • τ) '' s) =
+  have hImageCoe : UpperHalfPlane.coe '' ((fun τ ↦ γ • τ) '' s) =
       (fun z ↦ ↑((γ : GL (Fin 2) ℝ) • ofComplex z) : ℂ → ℂ) '' (UpperHalfPlane.coe '' s) := by
     simp [Set.image_image, ModularGroup.sl_moeb]
   unfold squareNormIntegral
-  rw [hCompat, main]
+  rw [hImageCoe, main]
   apply setLIntegral_congr_fun hs
   rintro _ ⟨τ, -, rfl⟩
   simp [ModularForm.SL_slash_apply, det_smulFDeriv]

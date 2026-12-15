@@ -17,12 +17,12 @@ private lemma coe_rho_eq : (UpperHalfPlane.ρ : ℂ) = ⟨-1 / 2, √3 / 2⟩ :=
 
 private lemma smul_rho_eq_iff_entries (g : SL(2, ℤ)) :
     g • UpperHalfPlane.ρ = UpperHalfPlane.ρ ↔ g 0 1 = -g 1 0 ∧ g 1 1 = g 0 0 + g 1 0 := by
-  have hDetAux4 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+  have hDet29 : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
     have := g.det_coe
     rwa [Matrix.det_fin_two] at this
   rw [← UpperHalfPlane.coe_inj, coe_specialLinearGroup_apply]
   simp only [algebraMap_int_eq, eq_intCast, Complex.ofReal_intCast]
-  generalize g 0 0 = a, g 0 1 = b, g 1 0 = c, g 1 1 = d at hDetAux4 ⊢
+  generalize g 0 0 = a, g 0 1 = b, g 1 0 = c, g 1 1 = d at hDet29 ⊢
   have hs : (0 : ℝ) < √3 := by positivity
   have hsq : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
   have hden : (c : ℂ) * (UpperHalfPlane.ρ : ℂ) + d ≠ 0 := by
@@ -35,7 +35,7 @@ private lemma smul_rho_eq_iff_entries (g : SL(2, ℤ)) :
     subst h2
     simp only [Int.cast_zero, zero_mul, zero_add, Int.cast_eq_zero] at h1
     subst h1
-    simp at hDetAux4
+    simp at hDet29
   rw [div_eq_iff hden, Complex.ext_iff]
   simp only [coe_rho_eq, add_re, mul_re, intCast_re, intCast_im, zero_mul, sub_zero, add_im, mul_im,
     add_zero]
@@ -59,10 +59,10 @@ private lemma quadratic_norm_one_iff_mem {a c : ℤ} :
       (a, c) ∈ ({(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)} : Finset (ℤ × ℤ)) := by
   constructor
   · intro h
-    have hA7 : -1 ≤ a := by nlinarith [sq_nonneg (a + 2 * c)]
-    have haAux6 : a ≤ 1 := by nlinarith [sq_nonneg (a + 2 * c)]
+    have hNegOneLe : -1 ≤ a := by nlinarith [sq_nonneg (a + 2 * c)]
+    have hALeOne : a ≤ 1 := by nlinarith [sq_nonneg (a + 2 * c)]
     have hc1 : -1 ≤ c := by nlinarith [sq_nonneg (2 * a + c)]
-    have hcBound3 : c ≤ 1 := by nlinarith [sq_nonneg (2 * a + c)]
+    have hCLeOne : c ≤ 1 := by nlinarith [sq_nonneg (2 * a + c)]
     interval_cases a <;> interval_cases c <;> simp_all
   · intro h
     simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h
@@ -74,12 +74,12 @@ theorem card_stabilizer_rho :
   let S : Finset (ℤ × ℤ) := {(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)}
   let e : {g : SL(2, ℤ) // g • UpperHalfPlane.ρ = UpperHalfPlane.ρ} ≃ {p : ℤ × ℤ // p ∈ S} :=
     { toFun := fun g => ⟨(g.1 0 0, g.1 1 0), by
-        have hDetAux4 : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
+        have hDet29 : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
           have := g.1.det_coe
           rwa [Matrix.det_fin_two] at this
         obtain ⟨hb, hd⟩ := (smul_rho_eq_iff_entries g.1).mp g.2
-        rw [hb, hd] at hDetAux4
-        exact quadratic_norm_one_iff_mem.mp (by linear_combination hDetAux4)⟩
+        rw [hb, hd] at hDet29
+        exact quadratic_norm_one_iff_mem.mp (by linear_combination hDet29)⟩
       invFun := fun p => ⟨⟨!![p.1.1, -p.1.2; p.1.2, p.1.1 + p.1.2], by
           rw [Matrix.det_fin_two_of]
           linear_combination quadratic_norm_one_iff_mem.mpr p.2⟩,

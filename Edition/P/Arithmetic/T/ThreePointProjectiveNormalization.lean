@@ -49,18 +49,18 @@ end ThreePointNormalizationReduction
 
 open ThreePointNormalizationReduction in
 theorem three_point_normalization_reduction : ThreePointNormalizationReduction := by
-  intro hGaloisCompat hProdWeight2 hMulClosure F _ δ f a b c ha hb hc hab hac hbc
-  have hDetAux4 : (normalizationMatrix2 a b c).det ≠ 0 := by
+  intro hGaloisCompat extendedSetup hMulClosure F _ δ f a b c ha hb hc hab hac hbc
+  have hDetNeZero : (normalizationMatrix2 a b c).det ≠ 0 := by
     rw [det_normalizationMatrix]
     exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero hab hbc) hac)
-  set P : GL (Fin 2) F := Matrix.GeneralLinearGroup.mkOfDetNeZero (normalizationMatrix2 a b c) hDetAux4
-  have hMatEq : (P : Matrix (Fin 2) (Fin 2) F) = normalizationMatrix2 a b c := rfl
+  set P : GL (Fin 2) F := Matrix.GeneralLinearGroup.mkOfDetNeZero (normalizationMatrix2 a b c) hDetNeZero
+  have hPEq : (P : Matrix (Fin 2) (Fin 2) F) = normalizationMatrix2 a b c := rfl
   obtain ⟨g, hg⟩ := hGaloisCompat F δ f P⁻¹
   have key : ∀ (v x : Fin 2 → F) (s : F), s ≠ 0 → normalizationMatrix2 a b c *ᵥ v = s • x → f.isPreperiodic x →
       g.isPreperiodic v := by
-    intro v x s hs hWitness hx
-    have h := (hProdWeight2 F δ f g P⁻¹ hg (s • x)).2 ((hMulClosure F δ f s x hs).2 hx)
-    rwa [← hWitness, ← hMatEq, inv_mulVec_mulVec] at h
+    intro v x s hs hSAux hx
+    have h := (extendedSetup F δ f g P⁻¹ hg (s • x)).2 ((hMulClosure F δ f s x hs).2 hx)
+    rwa [← hSAux, ← hPEq, inv_mulVec_mulVec] at h
   exact ⟨g, P⁻¹, hg, key _ a _ hbc (selectedColumnMatrix_mulVec_zero a b c) ha,
     key _ b _ hac (selectedColumnMatrix_mulVec_one a b c) hb, key _ c _ hab (selectedColumnMatrix_mulVec_infty a b c) hc⟩
 

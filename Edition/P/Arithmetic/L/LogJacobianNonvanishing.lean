@@ -36,10 +36,10 @@ theorem logJacobian_ne_zero_of_transcendence_basis (P : Pair) {w : Fin P.n → P
     simp only [key, Derivation.smul_apply, smul_eq_mul] at h
     rw [← hD i, ← h]
     simp [Matrix.mulVec, dotProduct, hA, mul_comm]
-  have hDetAux4 : A.det ≠ 0 :=
+  have hDetNe : A.det ≠ 0 :=
     (Matrix.isUnit_iff_isUnit_det A).1 (Matrix.mulVec_surjective_iff_isUnit.1 hsurj) |>.ne_zero
   unfold Pair.logJacobian2
   rw [hsplit, Matrix.det_mul, Matrix.det_diagonal]
-  exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hw0 i)) hDetAux4
+  exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hw0 i)) hDetNe
 
 end ArithmeticCore.EffectiveHeights.LogFormBoundedPresentation

@@ -66,8 +66,8 @@ theorem sum_log_absNorm_over_le_finrank_mul (v : HeightOneSpectrum (𝓞 F)) (A 
     ∑ w ∈ A with w.under (𝓞 F) = v, Real.log (Ideal.absNorm w.asIdeal) ≤
       finrank F M * Real.log (Ideal.absNorm v.asIdeal) := by
   classical
-  have hlog : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) := Real.log_natCast_nonneg _
-  have hPointwise : ∀ w ∈ A.filter (fun w => w.under (𝓞 F) = v),
+  have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm v.asIdeal) := Real.log_natCast_nonneg _
+  have hFiberProp : ∀ w ∈ A.filter (fun w => w.under (𝓞 F) = v),
       Real.log (Ideal.absNorm w.asIdeal) =
         (w.asIdeal.inertiaDeg (𝓞 F) : ℝ) * Real.log (Ideal.absNorm v.asIdeal) := by
     intro w hw
@@ -75,8 +75,8 @@ theorem sum_log_absNorm_over_le_finrank_mul (v : HeightOneSpectrum (𝓞 F)) (A 
     subst hwv
     rw [← Ideal.absNorm_pow_inertiaDeg (w.under (𝓞 F)).asIdeal w.asIdeal, Nat.cast_pow,
       Real.log_pow]
-  rw [Finset.sum_congr rfl hPointwise, ← Finset.sum_mul]
-  refine mul_le_mul_of_nonneg_right ?_ hlog
+  rw [Finset.sum_congr rfl hFiberProp, ← Finset.sum_mul]
+  refine mul_le_mul_of_nonneg_right ?_ hLogNonneg
   have key := Ideal.sum_ramification_inertia_eq_finrank v.asIdeal (𝓞 M)
   have hrank : finrank (𝓞 F) (𝓞 M) = finrank F M :=
     (IsFractionRing.finrank_eq (𝓞 F) F (𝓞 M) M).symm
@@ -129,8 +129,8 @@ theorem normalized_count_le_under_embedding : NormalizedCountUnderEmbedding := b
   have h := count_shallowRatio_le_finrank_mul (M := M) s hs
   change primeLogNormSum (ShallowRatioAt fun k => algebraMap F M (s k)) / finrank ℚ M ≤ primeLogNormSum (ShallowRatioAt s) / finrank ℚ F
   have hF : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
-  have hStep12 : (0 : ℝ) < finrank F M := Nat.cast_pos.2 Module.finrank_pos
-  rw [← Module.finrank_mul_finrank ℚ F M, Nat.cast_mul, div_le_div_iff₀ (mul_pos hF hStep12) hF]
+  have hFinrankPos : (0 : ℝ) < finrank F M := Nat.cast_pos.2 Module.finrank_pos
+  rw [← Module.finrank_mul_finrank ℚ F M, Nat.cast_mul, div_le_div_iff₀ (mul_pos hF hFinrankPos) hF]
   nlinarith [mul_le_mul_of_nonneg_right h hF.le]
 
 end ArithmeticCore.DiophantineExamples.Field

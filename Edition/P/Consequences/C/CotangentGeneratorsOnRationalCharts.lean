@@ -39,15 +39,15 @@ private theorem triple_form_eq_sum_div_coord_pow {deg : ι → ℕ} (hIndexWeigh
     Z.tripleForm ω a δ = ∑ l, aeval Z.ξ (ω.c a b l) / Z.ξ b ^ ω.M * δ (Z.ξ l / Z.ξ b) := by
   have hg := ω.glue Z.K Z.ξ _ (Z.tangent_of_derivation hρ δ) a b Z.o
   rw [Z.one, one_pow, one_mul] at hg
-  have hs := (ω.mvPolynomial_of_separately_polynomial Z.K Z.ξ Z.ξ (Z.radial_tangent_of_homogeneous hIndexWeightEq hρ)).mpr ⟨1, by simp⟩ a b
-  have hPointwise : ∀ l, aeval Z.ξ (ω.c a b l) / Z.ξ b ^ ω.M * δ (Z.ξ l / Z.ξ b) =
+  have hs := (ω.relationIff Z.K Z.ξ Z.ξ (Z.radial_tangent_of_homogeneous hIndexWeightEq hρ)).mpr ⟨1, by simp⟩ a b
+  have hDerivRatioTerm : ∀ l, aeval Z.ξ (ω.c a b l) / Z.ξ b ^ ω.M * δ (Z.ξ l / Z.ξ b) =
       aeval Z.ξ (ω.c a b l) * δ (Z.ξ l) / Z.ξ b ^ (ω.M + 1) -
         aeval Z.ξ (ω.c a b l) * Z.ξ l * (δ (Z.ξ b) / Z.ξ b ^ (ω.M + 2)) := by
     intro l
     rw [Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul]
     field_simp
     ring
-  rw [Finset.sum_congr rfl fun l _ => hPointwise l, Finset.sum_sub_distrib, ← Finset.sum_div,
+  rw [Finset.sum_congr rfl fun l _ => hDerivRatioTerm l, Finset.sum_sub_distrib, ← Finset.sum_div,
     ← Finset.sum_mul, hs, zero_mul, sub_zero, hg, mul_div_cancel_left₀ _ (pow_ne_zero _ hb)]
   rfl
 
@@ -76,7 +76,7 @@ theorem cotangent_generator_properties : CotangentGeneratorProperties := by
     exact Submodule.sum_mem _ fun l _ =>
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, hu l, rfl⟩)
   · by_contra hNonzero
-    obtain ⟨f, hfNeZero2, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr hNonzero)
+    obtain ⟨f, hFNeZero, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr hNonzero)
     set v : Fin Z.n → Z.K := fun i => f fun j => if i = j then 1 else 0
     have hf : ∀ w, f w = ∑ i, v i * w i := by
       intro w
@@ -85,7 +85,7 @@ theorem cotangent_generator_properties : CotangentGeneratorProperties := by
     have hδ : ∀ u, (∑ i, v i • Z.D i) u = ∑ i, v i * Z.D i u := by
       intro u
       simp
-    have hEvalEq6 : ∀ a, Z.tripleForm ω a (∑ i, v i • Z.D i) = 0 := by
+    have hFormSumZero : ∀ a, Z.tripleForm ω a (∑ i, v i • Z.D i) = 0 := by
       intro a
       have h : Z.tripleForm ω a (∑ i, v i • Z.D i) = f (fun i => Z.tripleForm ω a (Z.D i)) := by
         rw [hf]
@@ -95,26 +95,26 @@ theorem cotangent_generator_properties : CotangentGeneratorProperties := by
       rw [h]
       exact LinearMap.mem_ker.mp (hle (Submodule.subset_span ⟨a, rfl⟩))
     have hT := Z.tangent_of_derivation hρ (∑ i, v i • Z.D i)
-    have imported_bound_spec : ∀ a b, ∑ l, aeval Z.ξ (ω.c a b l) * (∑ i, v i • Z.D i) (Z.ξ l) = 0 := by
+    have hCoeffSumZero : ∀ a b, ∑ l, aeval Z.ξ (ω.c a b l) * (∑ i, v i • Z.D i) (Z.ξ l) = 0 := by
       intro a b
       have hg := ω.glue Z.K Z.ξ _ hT a b Z.o
       rw [Z.one, one_pow, one_mul] at hg
       rw [hg]
-      exact mul_eq_zero_of_right _ (hEvalEq6 a)
-    obtain ⟨t, ht⟩ := (ω.mvPolynomial_of_separately_polynomial Z.K Z.ξ _ hT).mp imported_bound_spec
-    have hPos12 : t = 0 := by
+      exact mul_eq_zero_of_right _ (hFormSumZero a)
+    obtain ⟨t, ht⟩ := (ω.relationIff Z.K Z.ξ _ hT).mp hCoeffSumZero
+    have hTZero : t = 0 := by
       have h := congrFun ht Z.o
       simp only [Z.one, Derivation.map_one_eq_zero, Pi.smul_apply, smul_eq_mul, mul_one] at h
       exact h.symm
-    have hDeltaNonneg : ∑ i, v i • Z.D i = 0 :=
-      Z.derivation_eq_zero_of_coords_eq_zero _ fun l => by simpa [hPos12] using congrFun ht l
-    have hNz2 : ∀ i, v i = 0 := Fintype.linearIndependent_iff.mp Z.D.linearIndependent v hDeltaNonneg
-    exact hfNeZero2 (LinearMap.ext fun w => by simp [hf, hNz2])
-  · intro hClosed4 a δ δ'
-    have hc := hClosed4 Z.K Z.ξ (fun l => δ (Z.ξ l)) (fun l => δ' (Z.ξ l)) (Z.tangent_of_derivation hρ δ)
+    have hDerivSumZero : ∑ i, v i • Z.D i = 0 :=
+      Z.derivation_eq_zero_of_coords_eq_zero _ fun l => by simpa [hTZero] using congrFun ht l
+    have hVZero : ∀ i, v i = 0 := Fintype.linearIndependent_iff.mp Z.D.linearIndependent v hDerivSumZero
+    exact hFNeZero (LinearMap.ext fun w => by simp [hf, hVZero])
+  · intro hClosed a δ δ'
+    have hc := hClosed Z.K Z.ξ (fun l => δ (Z.ξ l)) (fun l => δ' (Z.ξ l)) (Z.tangent_of_derivation hρ δ)
       (Z.tangent_of_derivation hρ δ') a Z.o Z.one (by simp [Z.one]) (by simp [Z.one])
     rw [Finset.sum_comm] at hc
-    have hExpansion23 : ∀ l, δ' (Z.ξ l) * ∑ j, δ (Z.ξ j) * aeval Z.ξ (pderiv j (ω.c a Z.o l)) -
+    have hDerivDifference : ∀ l, δ' (Z.ξ l) * ∑ j, δ (Z.ξ j) * aeval Z.ξ (pderiv j (ω.c a Z.o l)) -
         δ (Z.ξ l) * ∑ j, δ' (Z.ξ j) * aeval Z.ξ (pderiv j (ω.c a Z.o l)) =
         ∑ j, aeval Z.ξ (pderiv j (ω.c a Z.o l)) *
           (δ (Z.ξ j) * δ' (Z.ξ l) - δ (Z.ξ l) * δ' (Z.ξ j)) := by
@@ -124,6 +124,6 @@ theorem cotangent_generator_properties : CotangentGeneratorProperties := by
     rw [← sub_eq_zero, ← hc]
     simp only [NormalizedFunctionField.tripleForm, map_sum, Derivation.leibniz, smul_eq_mul, derivation_aeval_number_field,
       Derivation.commutator_apply, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun l _ => by linear_combination hExpansion23 l
+    exact Finset.sum_congr rfl fun l _ => by linear_combination hDerivDifference l
 
 end ArithmeticResults.GeneratedCotangent2

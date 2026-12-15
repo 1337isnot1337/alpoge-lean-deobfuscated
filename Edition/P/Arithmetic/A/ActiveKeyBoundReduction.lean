@@ -54,83 +54,83 @@ private theorem eval_weight_interval_le_reindex (K : Type) [Field K] (n : ℕ) {
     intro d hd
     rw [Finset.mem_coe, hsupp, Finset.mem_image] at hd
     obtain ⟨e, he, rfl⟩ := hd
-    have hOneAux3 := h1 he
-    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hOneAux3 ⊢
-    exact ha.trans hOneAux3
+    have hMemOne := h1 he
+    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hMemOne ⊢
+    exact ha.trans hMemOne
   · simp only [SetLike.mem_coe, weightAtMost, mem_restrictSupport_iff] at h2 ⊢
     intro d hd
     rw [Finset.mem_coe, hsupp, Finset.mem_image] at hd
     obtain ⟨e, he, rfl⟩ := hd
-    have hExpBound := h2 he
-    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hExpBound ⊢
-    exact hExpBound.trans hb
+    have hMemTwo := h2 he
+    simp only [Set.mem_ofPred_eq, indexWeight_mapDomain] at hMemTwo ⊢
+    exact hMemTwo.trans hb
   · simp only [AlgHom.toLinearMap_apply, ev, aeval_rename]
     exact congrArg (fun g => aeval g P) (funext fun v => by simp [mapCoordIdx, h])
 
 section HasPointExpansion
 variable {K : Type} [Field K] [CharP K p] {n : ℕ} {η S : Type} [CommRing S] [Algebra K S]
 
-private theorem evaluatedFiltration_mul_le (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (a b : ℝ) :
+private theorem evaluatedFiltration_mul_le (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (a b : ℝ) :
     evalSpace p K n w a * evalSpace p K n w b ≤ evalSpace p K n w (a + b) :=
-  Submodule.mul_le.2 fun _ hy _ hz => (hSL p K n η S w).2.2.1 a b _ _ hy hz
+  Submodule.mul_le.2 fun _ hy _ hz => (hAssume2 p K n η S w).2.2.1 a b _ _ hy hz
 
-private theorem mul_mem_mul_evaluatedFiltration (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
+private theorem mul_mem_mul_evaluatedFiltration (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
     (M : Submodule K S) {a b : ℝ} {y z : S} (hy : y ∈ M * evalSpace p K n w a)
     (hz : z ∈ evalSpace p K n w b) : z * y ∈ M * evalSpace p K n w (a + b) := by
   have h1 : z * y ∈ evalSpace p K n w b * (M * evalSpace p K n w a) := Submodule.mul_mem_mul hz hy
   rw [mul_left_comm] at h1
   have h2 : evalSpace p K n w b * evalSpace p K n w a ≤ evalSpace p K n w (a + b) := by
     rw [add_comm a b]
-    exact evaluatedFiltration_mul_le hSL w b a
+    exact evaluatedFiltration_mul_le hAssume2 w b a
   exact mul_le_mul' le_rfl h2 h1
 
-private theorem mul_evaluated_filtration_mono (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
+private theorem mul_evaluated_filtration_mono (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
     {M M' : Submodule K S} {a b : ℝ} (hM : M ≤ M') (hab : a ≤ b) :
     M * evalSpace p K n w a ≤ M' * evalSpace p K n w b :=
-  mul_le_mul' hM ((hSL p K n η S w).1 hab)
+  mul_le_mul' hM ((hAssume2 p K n η S w).1 hab)
 
-private theorem weightedSpanBound_mono5 (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c c' : ℝ}
+private theorem weightedSpanBound_mono5 (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c c' : ℝ}
     (hc : c ≤ c') {a : WittVector p S} (ha : WittWeightBound p K n w c a) : WittWeightBound p K n w c' a := by
   intro j hj
-  refine (hSL p K n η S w).1 ?_ (ha j hj)
+  refine (hAssume2 p K n η S w).1 ?_ (ha j hj)
   gcongr
 
-private theorem weightedSpanBound_map_algebraMap (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (b : WittVector p K) :
+private theorem weightedSpanBound_map_algebraMap (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (b : WittVector p K) :
     WittWeightBound p K n w 0 (WittVector.map (algebraMap K S) b) := by
   intro j _
   rw [WittVector.map_coeff, Algebra.algebraMap_eq_smul_one, zero_mul, zero_div]
-  exact Submodule.smul_mem _ _ (hSL p K n η S w).2.1
+  exact Submodule.smul_mem _ _ (hAssume2 p K n η S w).2.1
 
-private theorem weightedSpanBound_pow3 (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ}
+private theorem weightedSpanBound_pow3 (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ}
     {a : WittVector p S} (ha : WittWeightBound p K n w c a) (e : ℕ) :
     WittWeightBound p K n w (e * c : ℕ) (a ^ e) := by
-  obtain ⟨-, -, -, -, hint, -, hmul, -⟩ := hSL p K n η S w
+  obtain ⟨-, -, -, -, hint, -, hmul, -⟩ := hAssume2 p K n η S w
   induction e with
   | zero => simpa using hint 1
   | succ e ih =>
     rw [pow_succ, show (e + 1) * c = e * c + c by ring]
     exact hmul _ _ _ _ ih ha
 
-private theorem witt_span_bound_eval_polynomial (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {ι : Type}
+private theorem witt_span_bound_eval_polynomial (hAssume2 : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {ι : Type}
     {c d : ℕ} (x : ι → WittVector p S) (hx : ∀ l, WittWeightBound p K n w c (x l))
     (f : MvPolynomial ι (WittVector p K)) (hf : f.totalDegree ≤ d) :
     WittWeightBound p K n w (d * c : ℕ) (evalWittPolynomial p K x f) := by
   classical
-  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, -⟩ := hSL p K n η S w
-  have hZeroTerm : WittWeightBound p K n w (d * c : ℕ) 0 :=
-    weightedSpanBound_mono5 hSL w (by positivity) (by simpa using hint 0)
+  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, -⟩ := hAssume2 p K n η S w
+  have hBaseCase : WittWeightBound p K n w (d * c : ℕ) 0 :=
+    weightedSpanBound_mono5 hAssume2 w (by positivity) (by simpa using hint 0)
   rw [evalWittPolynomial, coe_eval₂Hom, eval₂_eq]
   refine Finset.sum_induction _ (WittWeightBound p K n w (d * c : ℕ)) (fun a b ha hb => (hAddRelation _ a b ha hb).1)
-    hZeroTerm fun s hs => ?_
+    hBaseCase fun s hs => ?_
   have key : ∀ t : Finset ι, WittWeightBound p K n w ((∑ i ∈ t, s i) * c : ℕ) (∏ i ∈ t, x i ^ s i) := by
     intro t
     induction t using Finset.induction_on with
     | empty => simpa using hint 1
     | insert a t ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha, add_mul]
-      exact hmul _ _ _ _ (weightedSpanBound_pow3 hSL w (hx a) (s a)) ih
-  have h1 := hmul 0 _ _ _ (by simpa using weightedSpanBound_map_algebraMap hSL w (f.coeff s)) (key s.support)
-  refine weightedSpanBound_mono5 hSL w ?_ h1
+      exact hmul _ _ _ _ (weightedSpanBound_pow3 hAssume2 w (hx a) (s a)) ih
+  have h1 := hmul 0 _ _ _ (by simpa using weightedSpanBound_map_algebraMap hAssume2 w (f.coeff s)) (key s.support)
+  refine weightedSpanBound_mono5 hAssume2 w ?_ h1
   have hs' : (∑ i ∈ s.support, s i) ≤ d := (le_totalDegree hs).trans hf
   have : (∑ i ∈ s.support, s i) * c ≤ d * c := Nat.mul_le_mul_right c hs'
   exact_mod_cast (by omega : 0 + (∑ i ∈ s.support, s i) * c ≤ d * c)
@@ -203,87 +203,87 @@ private theorem substitution_index_trichotomy {q θ t k a b u i s : ℕ} (hq : 0
   omega
 
 theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
-  intro hSL hB hT hS p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x g v A w 𝔅 I hΓ hk hTLeK
+  intro hAssume2 hB hT hS p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x g v A w 𝔅 I hΓ hk hTLeK
     hρ hQ hxv hg affine_height_le_projection_add_const hOrdInjective hI hA
-  have hqPos2 : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
-  have hQPos3 : (0 : ℝ) < (p : ℝ) ^ m := by exact_mod_cast hqPos2
+  have hPowPos23 : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
+  have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := by exact_mod_cast hPowPos23
   rw [hT p m Γ θ k ((c + k + 2) ^ 4) K S σ ν κ η ρ Q x g v w I hΓ hk hρ hQ hg hI,
     coeff_eval_eq_sum_support]
   refine Submodule.sum_mem _ fun I' _ => ?_
   have hsub := hS p m Γ θ c k K S σ ν κ η ρ x v A w I' I hΓ hk hρ hxv hI
-  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSubstEq⟩ := hSL p K (m + 1) η S w
+  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSpec⟩ := hAssume2 p K (m + 1) η S w
   have hτ : ∀ i, WittWeightBound p K (m + 1) w ((k * c + c : ℕ) : ℝ) (derivJacobian p ρ x v A i) := by
     intro i
     unfold derivJacobian
     refine Finset.sum_induction _ (WittWeightBound p K (m + 1) w ((k * c + c : ℕ) : ℝ))
       (fun a b ha hb => (hAddRelation _ a b ha hb).1)
-      (weightedSpanBound_mono5 hSL w (by positivity) (by simpa using hint 0)) fun l _ => ?_
-    exact hmul (k * c) c _ _ (witt_span_bound_eval_polynomial hSL w x (fun l => (hxv l).1) _
+      (weightedSpanBound_mono5 hAssume2 w (by positivity) (by simpa using hint 0)) fun l _ => ?_
+    exact hmul (k * c) c _ _ (witt_span_bound_eval_polynomial hAssume2 w x (fun l => (hxv l).1) _
       ((totalDegree_pderiv_le8 _ _).trans (hρ i.1))) ((hxv l).2 i.2)
-  have hWeightEq6 := twice_sum_slot_degree_le_index2 (p := p) hΓ I
+  have hSlotSum := twice_sum_slot_degree_le_index2 (p := p) hΓ I
   have hsplit := Finset.sum_compl_add_sum A (fun a => slotDegree p I a)
-  have hThetaNe2 : (θ + 1) * p ^ m ≤ k * p ^ m := Nat.mul_le_mul_right _ (by omega)
+  have hPowLe : (θ + 1) * p ^ m ≤ k * p ^ m := Nat.mul_le_mul_right _ (by omega)
   have e1 : (θ + 1) * p ^ m = θ * p ^ m + p ^ m := by ring
   have e2 : (θ + k + 1) * p ^ m = θ * p ^ m + k * p ^ m + p ^ m := by ring
-  have hDerivedEstimate : ((c + k + 2) ^ 6 : ℕ) + ((k * c + c) * k : ℕ) + ((c + k + 2) ^ 4 : ℕ) ≤
+  have hNatBound : ((c + k + 2) ^ 6 : ℕ) + ((k * c + c) * k : ℕ) + ((c + k + 2) ^ 4 : ℕ) ≤
       ((c + k + 2) ^ 10 : ℕ) := combined_cost_le_tenth_power c k
-  have hSumBound22 : (((c + k + 2) ^ 6 : ℕ) : ℝ) + ((k * c + c : ℕ) : ℝ) * k +
-      (((c + k + 2) ^ 4 : ℕ) : ℝ) ≤ (((c + k + 2) ^ 10 : ℕ) : ℝ) := by exact_mod_cast hDerivedEstimate
+  have hRealBound : (((c + k + 2) ^ 6 : ℕ) : ℝ) + ((k * c + c : ℕ) : ℝ) * k +
+      (((c + k + 2) ^ 4 : ℕ) : ℝ) ≤ (((c + k + 2) ^ 10 : ℕ) : ℝ) := by exact_mod_cast hNatBound
   rw [← LinearMap.mulLeft_apply (R := K) (A := S), ← Submodule.mem_comap]
   refine SetLike.le_def.mp (iSup₂_le fun U hU => ?_) hsub
   intro e he
   rw [Submodule.mem_comap, LinearMap.mulLeft_apply]
-  obtain ⟨hStepLe2, hScaledSum4⟩ := hU
-  have hNondegX2 : U ≤ k * p ^ m := by omega
-  have hRatioLe6 : (U : ℝ) / (p : ℝ) ^ m ≤ k := by
-    rw [div_le_iff₀ hQPos3]
-    exact_mod_cast hNondegX2
-  have hMemFiltration : e ∈ evalSpace p K (m + 1) w (((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) +
+  obtain ⟨hULower, hUUpper⟩ := hU
+  have hULe : U ≤ k * p ^ m := by omega
+  have hUDivLe : (U : ℝ) / (p : ℝ) ^ m ≤ k := by
+    rw [div_le_iff₀ hPowPos]
+    exact_mod_cast hULe
+  have heMem : e ∈ evalSpace p K (m + 1) w (((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) +
       (((c + k + 2) ^ 4 : ℕ) : ℝ)) := by
-    refine (mul_le_mul' ?_ le_rfl |>.trans (evaluatedFiltration_mul_le hSL w _ _)) he
-    exact (Submodule.map_mono inf_le_right).trans (hSubstEq _ _ _ _ hτ)
-  have hUProp : ((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) ≤ ((k * c + c : ℕ) : ℝ) * k :=
-    mul_le_mul_of_nonneg_left hRatioLe6 (by positivity)
-  rcases substitution_index_trichotomy hqPos2 hTLeK hStepLe2 hI hA with h1 | ⟨h2, h3⟩ | h3
+    refine (mul_le_mul' ?_ le_rfl |>.trans (evaluatedFiltration_mul_le hAssume2 w _ _)) he
+    exact (Submodule.map_mono inf_le_right).trans (hSpec _ _ _ _ hτ)
+  have hMulLe : ((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) ≤ ((k * c + c : ℕ) : ℝ) * k :=
+    mul_le_mul_of_nonneg_left hUDivLe (by positivity)
+  rcases substitution_index_trichotomy hPowPos23 hTLeK hULower hI hA with h1 | ⟨h2, h3⟩ | h3
   ·
-    have hIndexLe3 : index p m Γ I' ≤ (θ + k + 1) * p ^ m := by omega
+    have hIndexLe : index p m Γ I' ≤ (θ + k + 1) * p ^ m := by omega
     have hc := hB p m Γ θ c k ((θ + k + 1) * p ^ m) K S σ ν η ρ Q x g w I' hΓ hk hQ
-      (fun l => (hxv l).1) hg hIndexLe3
-    have heBound2 : e ∈ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
+      (fun l => (hxv l).1) hg hIndexLe
+    have heMem2 : e ∈ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
         i.2.elim (evalWittPolynomial p K x (ρ i.1)) fun a => ∑ l, evalWittPolynomial p K x (pderiv l (ρ i.1)) * v l a) *
         evalSpace p K (m + 1) w (((c + k + 2) ^ 4 : ℕ) : ℝ) := by
       have hinj : Function.Injective (fun i : ν × A => (i.1, (some i.2 : Option A))) := by
         rintro ⟨i, a⟩ ⟨j, b⟩ h
         simp only [Prod.mk.injEq, Option.some.injEq] at h
         rw [h.1, h.2]
-      have hOneBound4 : (1 : ℝ) ≤ (U : ℝ) / (p : ℝ) ^ m := by
-        rw [le_div_iff₀ hQPos3, one_mul]
+      have hOneLeDiv : (1 : ℝ) ≤ (U : ℝ) / (p : ℝ) ^ m := by
+        rw [le_div_iff₀ hPowPos, one_mul]
         exact_mod_cast h1
       have hle : directionalDerivativeExactSpan p m ρ x v A U ≤ positiveFilteredSpan p K (m + 1) k (fun i : ν × Option A =>
           i.2.elim (evalWittPolynomial p K x (ρ i.1)) fun a =>
             ∑ l, evalWittPolynomial p K x (pderiv l (ρ i.1)) * v l a) := by
         unfold directionalDerivativeExactSpan positiveFilteredSpan
         exact eval_weight_interval_le_reindex K (m + 1) _ hinj (derivJacobian p ρ x v A) _
-          (fun i => by simp [derivJacobian]) hOneBound4 hRatioLe6
-      exact mul_evaluated_filtration_mono hSL w hle le_rfl he
-    have := mul_mem_mul_evaluatedFiltration hSL w _ heBound2 hc
-    refine mul_evaluated_filtration_mono hSL w le_sup_right ?_ this
+          (fun i => by simp [derivJacobian]) hOneLeDiv hUDivLe
+      exact mul_evaluated_filtration_mono hAssume2 w hle le_rfl he
+    have := mul_mem_mul_evaluatedFiltration hAssume2 w _ heMem2 hc
+    refine mul_evaluated_filtration_mono hAssume2 w le_sup_right ?_ this
     have h0 : (0 : ℝ) ≤ ((k * c + c : ℕ) : ℝ) * k := by positivity
     linarith
   ·
     have hc := hOrdInjective I' h3 h2
-    have := mul_mem_mul_evaluatedFiltration hSL w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hAssume2 w _ hc heMem
     rw [mul_comm e] at this
-    refine mul_evaluated_filtration_mono hSL w ?_ ?_ this
+    refine mul_evaluated_filtration_mono hAssume2 w ?_ ?_ this
     · refine le_trans ?_ le_sup_right
       exact eval_weight_interval_le_reindex K (m + 1) (fun i : ν => (i, (none : Option A)))
         (fun i j h => (Prod.mk.inj h).1) _ _ (fun i => by simp) le_rfl le_rfl
     · linarith
   ·
     have hc := affine_height_le_projection_add_const I' h3
-    have := mul_mem_mul_evaluatedFiltration hSL w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hAssume2 w _ hc heMem
     rw [mul_comm e] at this
-    exact mul_evaluated_filtration_mono hSL w le_sup_left (by linarith) this
+    exact mul_evaluated_filtration_mono hAssume2 w le_sup_left (by linarith) this
 
 end ArithmeticCore.FixedDegree2
 
@@ -344,7 +344,7 @@ theorem isStageIndex_of_slot_sum_le {s r : ℕ} {φ : Type} (P : Wiring s r φ) 
   set X : ℤ := ∑ k ∈ L, ((T * q : ℕ) - (slotDegree p I k : ℤ)) with hDef8
   have hX : X = (P.j₁ : ℤ) * T * q - ∑ k ∈ L, (slotDegree p I k : ℤ) := by
     rw [hDef8, Finset.sum_sub_distrib, Finset.sum_const, hLc]; push_cast; ring
-  have hMulLeX : ((T : ℤ) - 3 - P.y P.j₁) * q ≤ X := by
+  have hSlotBound : ((T : ℤ) - 3 - P.y P.j₁) * q ≤ X := by
     have e1 : ((∑ k ∈ L, slotDegree p I k : ℕ) : ℤ) + ((∑ k ∈ U, slotDegree p I k : ℕ) : ℤ) =
         ((∑ k, slotDegree p I k : ℕ) : ℤ) := by
       exact_mod_cast hsplit
@@ -374,10 +374,10 @@ theorem isStageIndex_of_slot_sum_le {s r : ℕ} {φ : Type} (P : Wiring s r φ) 
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast ha k hk') (by push_cast; linarith)
       _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun k _ _ => hnn k
   have ha0 : (0 : ℤ) ≤ a := by positivity
-  have hqPos2 : (0 : ℤ) ≤ q := by positivity
-  have h3 : (a : ℤ) * (((T : ℤ) - 3 - P.y P.j₁) * q) ≤ a * X := mul_le_mul_of_nonneg_left hMulLeX ha0
+  have hPowPos23 : (0 : ℤ) ≤ q := by positivity
+  have h3 : (a : ℤ) * (((T : ℤ) - 3 - P.y P.j₁) * q) ≤ a * X := mul_le_mul_of_nonneg_left hSlotBound ha0
   have hG' : ((T * ∑ i, P.σ P.j₁ i + Finset.univ.sup (P.σ P.j₁) + (P.y P.j₁ + 3) * a : ℕ) : ℤ) * q ≤
-      ((P.G P.j₁ + T * a : ℕ) : ℤ) * q := mul_le_mul_of_nonneg_right (by exact_mod_cast hG) hqPos2
+      ((P.G P.j₁ + T * a : ℕ) : ℤ) * q := mul_le_mul_of_nonneg_right (by exact_mod_cast hG) hPowPos23
   zify
   push_cast at hG' hsum affine_height_le_projection_add_const ⊢
   rw [hsum]
@@ -420,7 +420,7 @@ end ActiveKeyBoundReduction
 
 open ActiveKeyBoundReduction in
 theorem active_key_bound_reduction : ActiveKeyBoundReduction := by
-  intro hSL hL4 hInO hDomainAux hFI p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 hC hΓ hθ hk
+  intro hAssume2 hL2 hInO hDomainAux hFI p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 hC hΓ hθ hk
       hVanish2 I hI
   have hjs : P.j₁ ≤ s := hC.cut_parameter_bounds.2.1
   obtain ⟨M, -, hcSpec, hMSpec⟩ := hFI p m D W T θ B e t g K S η s r φ P ρ Q z w ⟨P.j₁, by omega⟩ hC
@@ -428,7 +428,7 @@ theorem active_key_bound_reduction : ActiveKeyBoundReduction := by
   have hGammaGe : 2 * m + 1 ≤ Γ := by
     have : 2 * m ≤ 2 * m * ((s + r - 1) * (D + 1) + 3) := Nat.le_mul_of_pos_right _ (by omega)
     rw [hΓ, stageWeightParameter]; omega
-  obtain ⟨towerBound, hPowerBound, hEval⟩ := hL4 p m Γ K (Fin (s + r)) (Fin s ⊕ Fin r) (by omega)
+  obtain ⟨towerBound, hPowerBound, hEval⟩ := hL2 p m Γ K (Fin (s + r)) (Fin s ⊕ Fin r) (by omega)
   have hShiftCoeff : (shift p m z.x Q).coeff I = (segmentPoint p m z.x (P.auxiliary z P.j₁ * M) Q).coeff I := by
     rw [hStageInv, hInO]
   rw [hShiftCoeff, (hEval S M I).1 _ z.x (P.auxiliary z P.j₁) Q]
@@ -446,18 +446,18 @@ theorem active_key_bound_reduction : ActiveKeyBoundReduction := by
     nlinarith
   have hd : towerBound I' I ∈ weightAtMost p _ K 1 ((θ' + 1 : ℕ) : ℝ) := by
     refine hDomainAux p m K (Fin (s + r) × (Fin s ⊕ Fin r)) (towerBound I' I) (θ' + 1) fun b' hb' => ?_
-    obtain ⟨-, hSlotBound, -⟩ := hPowerBound I' I b' hb'
+    obtain ⟨-, hSlotBound2, -⟩ := hPowerBound I' I b' hb'
     rw [Fintype.sum_prod_type, Finset.sum_comm]
-    simpa only [hSlotBound] using hSlotSumLe
+    simpa only [hSlotBound2] using hSlotSumLe
   have hJ1 : ev K _ (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2) (towerBound I' I) ∈
       evalSpace p K (m + 1) (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2) ((θ' + 1 : ℕ) : ℝ) :=
     Submodule.mem_map_of_mem hd
-  have hJ2 := (hSL p K (m + 1) η S w).2.2.2.2.2.2.2 _
+  have hJ2 := (hAssume2 p K (m + 1) η S w).2.2.2.2.2.2.2 _
       (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2)
     ((g + 2) ^ 3) ((θ' + 1 : ℕ) : ℝ) (fun q => hMSpec q.1 q.2) hJ1
   have hle : (((g + 2) ^ 3 : ℕ) : ℝ) * ((θ' + 1 : ℕ) : ℝ) ≤ (((g + k + 2) ^ 5 : ℕ) : ℝ) := by
     rw [← Nat.cast_mul]; exact_mod_cast cube_mul_succ_le_fifth_power (by omega)
-  exact Submodule.mul_mem_mul hmem ((hSL p K (m + 1) η S w).1 hle hJ2)
+  exact Submodule.mul_mem_mul hmem ((hAssume2 p K (m + 1) η S w).1 hle hJ2)
 
 end ArithmeticCore.FixedDegree2
 

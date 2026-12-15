@@ -16,7 +16,7 @@ variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g 
   {e : AlgNumbers →+* ℂ} {A : Type} [AddCommGroup A] {K : AddSubgroup (V (Fin g))}
   {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))}
 
-structure sameValueAt (Ω : Matrix (Fin g) (Fin g) ℂ) (σ : RingAut ℂ) (Λ : AddSubgroup (Fin g → ℂ))
+structure ConjugateThetaData (Ω : Matrix (Fin g) (Fin g) ℂ) (σ : RingAut ℂ) (Λ : AddSubgroup (Fin g → ℂ))
     (K : AddSubgroup (V (Fin g))) (G : AddSubgroup ((Fin g → ℂ) × V (Fin g))) : Prop where
   sg : CellAssignment Ω
   localShiftPoint : IsFullLattice2 Λ
@@ -32,7 +32,7 @@ def degreeClosure2 (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A) (σ 
   ∀ x, ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧
     ∀ a a', φ (j a) = j a' → remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z
 
-structure interpolated (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A)
+structure GaloisUniformization (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A)
     (φ : AbelianVarietyArithmetic.Invariant2 (e '' M) →* Module.End ℤ A) : Prop where
   sg : CellAssignment Ω
   ker : j.ker ≤ standardLattice2 g ∧ ∃ m : ℕ, m ≠ 0 ∧ ∀ l ∈ standardLattice2 g, j (m • l) = 0
@@ -41,7 +41,7 @@ structure interpolated (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ A)
     (∀ z ∈ S, σ.1 (e z) = e z) → φ σ y = y
   holomorphic : ∀ σ, degreeClosure2 Ω j σ.1 (φ σ)
 
-structure paddedTensor {n : Type} [Fintype n] [DecidableEq n] (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers)
+structure ContinuousTorsionAction {n : Type} [Fintype n] [DecidableEq n] (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers)
     (Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)) : Prop where
   law : ∀ g (N : ℕ), N ≠ 0 → ∃ U, IsCompatibleTorsionAction E θ g.1 N U ∧ ∀ a : RatCharSpace n, N • a ∈ intLattice n → Φ g a = U a
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset AlgNumbers, ∀ g : absoluteGaloisGroup M, (∀ z ∈ S, g.1 z = z) →

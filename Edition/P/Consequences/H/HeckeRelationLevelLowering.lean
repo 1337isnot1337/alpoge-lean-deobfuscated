@@ -132,31 +132,31 @@ private lemma lowerUnipotent_mem_Gamma0 (N : ℕ) : lowerUnipotent3 N ∈ Gamma0
 
 private lemma shifted_form_transform {p K : ℕ} (hp : 0 < p) (f : CuspForm (Gamma0 (p * K)) 2) (τ : ℍ)
     (j r : ℕ) (δ : SL(2, ℤ)) (hδ : δ ∈ Gamma0 (p * K))
-    (hMapEq2 : !![1, (j : ℤ); 0, (p : ℤ) ^ 1] * (lowerUnipotent3 (p * K) : Matrix (Fin 2) (Fin 2) ℤ) =
+    (hMatEq5 : !![1, (j : ℤ); 0, (p : ℤ) ^ 1] * (lowerUnipotent3 (p * K) : Matrix (Fin 2) (Fin 2) ℤ) =
       (δ : Matrix (Fin 2) (Fin 2) ℤ) * !![1, (r : ℤ); 0, (p : ℤ) ^ 1]) :
     f (shiftDivTau p hp (lowerUnipotent3 (p * K) • τ) j) =
       (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * f (shiftDivTau p hp τ r) := by
-  have hTopLeft := congrFun (congrFun hMapEq2 0) 0
-  have hEntry01 := congrFun (congrFun hMapEq2 0) 1
-  have hEntry2 := congrFun (congrFun hMapEq2 1) 0
-  have hPowEq := congrFun (congrFun hMapEq2 1) 1
-  simp [lowerUnipotent3, Matrix.mul_apply, Fin.sum_univ_two] at hTopLeft hEntry01 hEntry2 hPowEq
+  have hEntry00 := congrFun (congrFun hMatEq5 0) 0
+  have hEntry01 := congrFun (congrFun hMatEq5 0) 1
+  have hEntry10 := congrFun (congrFun hMatEq5 1) 0
+  have hEntry11 := congrFun (congrFun hMatEq5 1) 1
+  simp [lowerUnipotent3, Matrix.mul_apply, Fin.sum_univ_two] at hEntry00 hEntry01 hEntry10 hEntry11
   have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
   have hc : (((p * K : ℕ) : ℂ) * τ + 1) ≠ 0 := by
     rw [← denom_lowerUnipotent]; exact denom_ne_zero _ _
   have hden : ((δ 1 0 : ℤ) : ℂ) * ((τ + r) / p) + ((δ 1 1 : ℤ) : ℂ) =
       ((p * K : ℕ) : ℂ) * τ + 1 := by
     field_simp
-    have hBottomLeft2 : ((δ 1 0 : ℤ) : ℂ) = p * (p * K) := by exact_mod_cast hEntry2.symm
-    have hDeltaBottomRight : (p : ℂ) = (δ 1 0 : ℤ) * r + (δ 1 1 : ℤ) * p := by exact_mod_cast hPowEq
+    have hDelta10 : ((δ 1 0 : ℤ) : ℂ) = p * (p * K) := by exact_mod_cast hEntry10.symm
+    have hpEq : (p : ℂ) = (δ 1 0 : ℤ) * r + (δ 1 1 : ℤ) * p := by exact_mod_cast hEntry11
     push_cast
-    linear_combination τ * hBottomLeft2 - hDeltaBottomRight
-  have hTopLeftEq4 : ((δ 0 0 : ℤ) : ℂ) = 1 + j * (p * K) := by exact_mod_cast hTopLeft.symm
-  have hTopRight2 : (j : ℂ) = (δ 0 0 : ℤ) * r + (δ 0 1 : ℤ) * p := by exact_mod_cast hEntry01
+    linear_combination τ * hDelta10 - hpEq
+  have hTopLeftEq4 : ((δ 0 0 : ℤ) : ℂ) = 1 + j * (p * K) := by exact_mod_cast hEntry00.symm
+  have hjEq : (j : ℂ) = (δ 0 0 : ℤ) * r + (δ 0 1 : ℤ) * p := by exact_mod_cast hEntry01
   have hWitness : ((lowerUnipotent3 (p * K) • τ : ℍ) : ℂ) = τ / (((p * K : ℕ) : ℂ) * τ + 1) := by
     rw [coe_specialLinearGroup_apply]
     simp [lowerUnipotent3]
-  have hPoint4 : δ • shiftDivTau p hp τ r = shiftDivTau p hp (lowerUnipotent3 (p * K) • τ) j := by
+  have hActionEq : δ • shiftDivTau p hp τ r = shiftDivTau p hp (lowerUnipotent3 (p * K) • τ) j := by
     ext
     rw [coe_specialLinearGroup_apply]
     simp only [shiftDivTau, coe_mk, hWitness]
@@ -164,10 +164,10 @@ private lemma shifted_form_transform {p K : ℕ} (hp : 0 < p) (f : CuspForm (Gam
     rw [hden]
     push_cast at hc ⊢
     field_simp
-    have hcBound3 : (τ : ℂ) * p * K + 1 ≠ 0 := by convert hc using 1; ring
-    rw [div_add' _ _ _ hcBound3, div_left_inj' hcBound3]
-    linear_combination τ * hTopLeftEq4 - hTopRight2
-  rw [← hPoint4, SlashInvariantForm.slash_action_eqn_SL'' f hδ, ModularGroup.denom_apply]
+    have hDenomNeZero : (τ : ℂ) * p * K + 1 ≠ 0 := by convert hc using 1; ring
+    rw [div_add' _ _ _ hDenomNeZero, div_left_inj' hDenomNeZero]
+    linear_combination τ * hTopLeftEq4 - hjEq
+  rw [← hActionEq, SlashInvariantForm.slash_action_eqn_SL'' f hδ, ModularGroup.denom_apply]
   simp only [shiftDivTau, coe_mk]
   rw [hden]
   norm_cast
@@ -178,12 +178,12 @@ private lemma sum_shifted_slash_invariant {p K : ℕ} (hp : p.Prime) (f : CuspFo
       (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * ∑ j ∈ Finset.range p, f (shiftDivTau p hp.pos τ j) := by
   obtain ⟨ρ, δ, hδ⟩ :=
     hU (p * K) p 1 hp (dvd_mul_right p K) (lowerUnipotent3 (p * K)) (lowerUnipotent_mem_Gamma0 _)
-  have hMem39 : ∀ i, δ i ∈ Gamma0 (p * K) := fun i ↦ by
+  have hDeltaMem : ∀ i, δ i ∈ Gamma0 (p * K) := fun i ↦ by
     simpa using mul_mem (Gamma1_in_Gamma0 _ (hδ i).1) (lowerUnipotent_mem_Gamma0 (p * K))
   have hr : Finset.range p = Finset.range (p ^ 1) := by rw [pow_one]
   rw [Finset.mul_sum, hr, Finset.sum_range, Finset.sum_range,
     ← Equiv.sum_comp ρ (fun i ↦ (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * f (shiftDivTau p hp.pos τ i))]
-  exact Finset.sum_congr rfl fun i _ ↦ shifted_form_transform hp.pos f τ i (ρ i) (δ i) (hMem39 i) (hδ i).2
+  exact Finset.sum_congr rfl fun i _ ↦ shifted_form_transform hp.pos f τ i (ρ i) (δ i) (hDeltaMem i) (hδ i).2
 
 private lemma scaled_form_slash_invariant {p K : ℕ} (hp : p.Prime) (f : CuspForm (Gamma0 (p * K)) 2)
     (a : ℕ → ℤ) (hf : hasIntegralQCoefficients f a) (e : ℤ)
@@ -191,15 +191,15 @@ private lemma scaled_form_slash_invariant {p K : ℕ} (hp : p.Prime) (f : CuspFo
     (τ : ℍ) :
     f (scaleUpperHalfPlane p hp.pos (lowerUnipotent3 (p * K) • τ)) =
       (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * f (scaleUpperHalfPlane p hp.pos τ) := by
-  have hKPow := sum_shifted_eq_hecke_relation hp.pos f a hf e hrec (lowerUnipotent3 (p * K) • τ)
+  have hRecApplied := sum_shifted_eq_hecke_relation hp.pos f a hf e hrec (lowerUnipotent3 (p * K) • τ)
   have E2 := sum_shifted_eq_hecke_relation hp.pos f a hf e hrec τ
-  have GeometricPointStabilizers := sum_shifted_slash_invariant hp f hU τ
-  have hEAux7 : f (lowerUnipotent3 (p * K) • τ) = (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * f τ := by
+  have hInvariant := sum_shifted_slash_invariant hp f hU τ
+  have hLowerAction : f (lowerUnipotent3 (p * K) • τ) = (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * f τ := by
     rw [SlashInvariantForm.slash_action_eqn_SL'' f (lowerUnipotent_mem_Gamma0 _), denom_lowerUnipotent]
     norm_cast
   have hp2 : (p : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 (by exact_mod_cast hp.ne_zero)
   apply mul_left_cancel₀ hp2
-  linear_combination hKPow - GeometricPointStabilizers - (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * E2 + (p : ℂ) * e * hEAux7
+  linear_combination hRecApplied - hInvariant - (((p * K : ℕ) : ℂ) * τ + 1) ^ 2 * E2 + (p : ℂ) * e * hLowerAction
 
 private lemma slash_lowerUnipotent_eq_self {p K : ℕ} (hp : p.Prime) (f : CuspForm (Gamma0 (p * K)) 2)
     (a : ℕ → ℤ) (hf : hasIntegralQCoefficients f a) (e : ℤ)
@@ -230,13 +230,13 @@ private lemma slash_lowerUnipotent_eq_self {p K : ℕ} (hp : p.Prime) (f : CuspF
   field_simp
 
 theorem hecke_relation_lowers_level : HeckePrimeExclusionReduction := by
-  intro hLevel4 hInput2 hU a M p e hp hL hrec hpM
-  obtain ⟨K, rfl⟩ := hpM
-  obtain ⟨hM1, ⟨f, hf⟩, hMin2⟩ := hL
+  intro hLevel hInput hU a M p e hp hL hrec hpDvdM
+  obtain ⟨K, rfl⟩ := hpDvdM
+  obtain ⟨hM1, ⟨f, hf⟩, hLevelRest⟩ := hL
   have hK : 1 ≤ K := Nat.pos_of_ne_zero (by rintro rfl; simp at hM1)
-  apply hMin2 p hp (dvd_mul_right p K)
+  apply hLevelRest p hp (dvd_mul_right p K)
   rw [Nat.mul_div_cancel_left K hp.pos]
-  refine hLevel4 (p * K) K f a hM1 hK hf ?_
+  refine hLevel (p * K) K f a hM1 hK hf ?_
   let S : Subgroup SL(2, ℤ) :=
     { carrier := {γ | (f : ℍ → ℂ) ∣[(2 : ℤ)] γ = f}
       one_mem' := SlashAction.slash_one _ _
@@ -251,7 +251,7 @@ theorem hecke_relation_lowers_level : HeckePrimeExclusionReduction := by
     exact SlashInvariantForm.slash_action_eqn f _ (Subgroup.mem_map_of_mem _ hγ)
   have hWitness : lowerUnipotent3 K ∈ S := slash_lowerUnipotent_eq_self hp f a hf e hrec hU
   have hle := sup_le h0 ((Subgroup.zpowers_le (H := S)).mpr hWitness)
-  rw [hInput2 K p hp] at hle
+  rw [hInput K p hp] at hle
   exact fun γ hγ ↦ hle hγ
 
 end ArithmeticResults

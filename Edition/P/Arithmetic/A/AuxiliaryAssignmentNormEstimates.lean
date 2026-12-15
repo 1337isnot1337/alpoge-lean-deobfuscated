@@ -120,10 +120,10 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
     linear_combination (-((R.μ : 𝓞 F) * R.ζ ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2)) * hARelation
   have hAssignProdB : auxVarValues R AuxVar2.base_specialization =
       ((R.μ * R.toRatSubalgebra ^ r * R.hInPolar * R.nb * R.hNormHeight2 : ℤ) : 𝓞 F) * ((R.c - R.a) * R.ξ ^ r) := by
-    have hIdentity5 : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.hIdentity5
+    have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = R.V * R.b₂ := R.expansionSize
     show (R.μ : 𝓞 F) * R.V * R.b₁ = _
     simp only [AuxiliaryArithmeticData.b₁]; push_cast
-    linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * hIdentity5
+    linear_combination (-((R.μ : 𝓞 F) * R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2)) * expansionSize
   have hMZeroHeightBound : integerLogHeight R.M₀ ≤ ((finrank ℚ F : ℝ) + cubicDegreeBound2 (finrank ℚ F)) * onePlusLogAbsDiscriminant F :=
     integer_log_height_le_of_log_abs_le _ hSc (by have := hB.hLogBound44; have := hB.gcd; linarith)
   have hSaHeightLe : integerLogHeight R.toRatSubalgebra ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := integer_log_height_le_of_log_abs_le _ hsa hB.aBalance.1
@@ -172,7 +172,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
   have hANorm2 : logNorm2 R.a ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1)) := by
     have := mul_le_mul_of_nonneg_left hB.hDistLe6 hD.le; linarith [hALogNormBounds.2]
   have ub : logNorm2 (R.c - R.a) ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1) := by
-    have := mul_le_mul_of_nonneg_left hB.scaleK hD.le; linarith [hBLogNormBounds.2]
+    have := mul_le_mul_of_nonneg_left hB.productPowerCoeffMatrix hD.le; linarith [hBLogNormBounds.2]
   have hCNorm2 : logNorm2 R.c ≤ finrank ℚ F * (StatementData.ht X + onePlusLogAbsDiscriminant F) := by
     have := mul_le_mul_of_nonneg_left hB.quarterMin hD.le; linarith [hCLogNormBounds.2]
   have ta := mul_le_mul_of_nonneg_left hANorm2 hInvRNonneg
@@ -185,9 +185,9 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
     exact mul_ne_zero (Int.cast_ne_zero.mpr hna) hB.ha hARelation
   have hV : (∏ j, R.ub j ^ ex r j) ≠ 0 := by
     intro h0
-    have hIdentity5 : (R.nb : 𝓞 F) * (R.c - R.a) = (∏ j, R.ub j ^ ex r j) * R.b₂ := R.hIdentity5
-    rw [h0, zero_mul] at hIdentity5
-    exact mul_ne_zero (Int.cast_ne_zero.mpr hnb) hB.hb hIdentity5
+    have expansionSize : (R.nb : 𝓞 F) * (R.c - R.a) = (∏ j, R.ub j ^ ex r j) * R.b₂ := R.expansionSize
+    rw [h0, zero_mul] at expansionSize
+    exact mul_ne_zero (Int.cast_ne_zero.mpr hnb) hB.hb expansionSize
   have hW : (∏ j, R.hCNorm2 j ^ ex r j) ≠ 0 := by
     intro h0
     have hCRelation : (R.hNormHeight2 : 𝓞 F) * R.c = (∏ j, R.hCNorm2 j ^ ex r j) * R.c₂ := R.hCRelation
@@ -265,7 +265,7 @@ theorem assignment_norm_bounds_of_closure : AssignmentNormBoundsReduction := by
     have hLE : onePlusLogAbsDiscriminant F ≤ (cubicDegreeBound2 (finrank ℚ F) : ℝ) * onePlusLogAbsDiscriminant F := le_mul_of_one_le_left hLDNonneg hOneLeBezout
     have Q : logHouse (∏ j, R.hANorm2 j ^ (ex r j - 1)) + logHouse (∏ j, R.ub j ^ (ex r j - 1)) +
         logHouse (∏ j, R.hCNorm2 j ^ (ex r j - 1)) ≤ 10 * StatementData.ht X := by
-      have := hB.hDistLe6; have := hB.scaleK; have := hB.quarterMin
+      have := hB.hDistLe6; have := hB.productPowerCoeffMatrix; have := hB.quarterMin
       linarith
     have h3 := mul_le_mul_of_nonneg_left (h2.trans Q) hD.le
     linarith

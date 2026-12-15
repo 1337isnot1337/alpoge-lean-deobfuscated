@@ -30,7 +30,7 @@ structure Data2 (a b δ : ℕ) (Φ : MvPolynomial (Fin 2) ℤ) : Prop where
   hundred_le_lam : a + b < δ
   iso : IsWeightedHomogeneous (wt a b) Φ δ
   hSquarefree2 : Squarefree (MvPolynomial.map (Int.castRingHom ℚ) Φ)
-  paired_common_condition_proof : (a = 1 ∧ b = 1) ∨ (¬ (X 0 : MvPolynomial (Fin 2) ℤ) ∣ Φ ∧ ¬ (X 1 : MvPolynomial (Fin 2) ℤ) ∣ Φ)
+  hTrivialOrCoprime : (a = 1 ∧ b = 1) ∨ (¬ (X 0 : MvPolynomial (Fin 2) ℤ) ∣ Φ ∧ ¬ (X 1 : MvPolynomial (Fin 2) ℤ) ∣ Φ)
 
 def UniformCoordinateBounds (a b δ : ℕ) (β C0 C1 : ℝ) (Φ : MvPolynomial (Fin 2) ℤ) : Prop :=
   ∀ x y : ℤ, evalBinary Φ x y ≠ 0 → C0 + C1 * Real.log (binaryCoeffNorm Φ) ≤ Real.log (weightedPairHeight a b x y) →
@@ -82,16 +82,16 @@ def FormAndDysonBoundsWithConstants (C0 C1 : ℕ → ℕ → ℕ) : Prop :=
   ∀ d n : ℕ, 3 ≤ d → 1 / ((n : ℝ) + 1) ≤ d - Real.sqrt (2 * d) →
     HomogeneousFormValueBound d (1 / ((n : ℝ) + 1)) (C0 d n) (C1 d n) ∧ DysonApproximationBound d (1 / ((n : ℝ) + 1)) (C0 d n) (C1 d n)
 
-def MordellDifferenceBound (β hNonneg7 : ℝ) : Prop :=
+def MordellDifferenceBound (β sizeFn : ℝ) : Prop :=
   ∀ x y : ℤ,
-    (x ^ 3 ≠ y ^ 2 → hNonneg7 ≤ weightedPairHeight 2 3 x y → weightedPairHeight 2 3 x y ^ (6 - Real.sqrt 30 - β) < |((x ^ 3 - y ^ 2 : ℤ) : ℝ)|) ∧
-    (4 * x ^ 3 ≠ y ^ 2 → hNonneg7 ≤ weightedPairHeight 2 3 x y →
+    (x ^ 3 ≠ y ^ 2 → sizeFn ≤ weightedPairHeight 2 3 x y → weightedPairHeight 2 3 x y ^ (6 - Real.sqrt 30 - β) < |((x ^ 3 - y ^ 2 : ℤ) : ℝ)|) ∧
+    (4 * x ^ 3 ≠ y ^ 2 → sizeFn ≤ weightedPairHeight 2 3 x y →
       weightedPairHeight 2 3 x y ^ (6 - Real.sqrt 30 - β) < |((4 * x ^ 3 - y ^ 2 : ℤ) : ℝ)|)
 
-def EffectiveMordellDifferenceBound : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ hNonneg7 : ℝ, MordellDifferenceBound β hNonneg7
+def EffectiveMordellDifferenceBound : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ sizeFn : ℝ, MordellDifferenceBound β sizeFn
 
-def MordellDifferenceBoundWithThresholds (hNonneg7 : ℕ → ℕ) : Prop :=
-  ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 6 - Real.sqrt 30 → MordellDifferenceBound (1 / ((n : ℝ) + 1)) (hNonneg7 n)
+def MordellDifferenceBoundWithThresholds (sizeFn : ℕ → ℕ) : Prop :=
+  ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 6 - Real.sqrt 30 → MordellDifferenceBound (1 / ((n : ℝ) + 1)) (sizeFn n)
 
 def binaryCubic (c : Fin 4 → ℤ) (x y : ℤ) : ℤ := c 0 * x ^ 3 + c 1 * x ^ 2 * y + c 2 * x * y ^ 2 + c 3 * y ^ 3
 
@@ -113,24 +113,24 @@ theorem binaryCubic_covariant_syzygy (c : Fin 4 → ℤ) (x y : ℤ) :
 
 def cubicApproximationExponent (β : ℝ) : ℝ := Real.sqrt (15 / 2) + β / 2
 
-def CubicSyzygyValueBound (β hNonneg7 : ℝ) : Prop :=
-  ∀ (c : Fin 4 → ℤ) (x y : ℤ), binaryCubicDiscriminant c ≠ 0 → binaryCubic c x y ≠ 0 → hNonneg7 ≤ weightedPairHeight 2 3 (binaryCubicHessian c x y) (binaryCubicCovariant c x y) →
+def CubicSyzygyValueBound (β sizeFn : ℝ) : Prop :=
+  ∀ (c : Fin 4 → ℤ) (x y : ℤ), binaryCubicDiscriminant c ≠ 0 → binaryCubic c x y ≠ 0 → sizeFn ≤ weightedPairHeight 2 3 (binaryCubicHessian c x y) (binaryCubicCovariant c x y) →
     weightedPairHeight 2 3 (binaryCubicHessian c x y) (binaryCubicCovariant c x y) ^ (6 - 2 * cubicApproximationExponent β) < 27 * |(binaryCubicDiscriminant c : ℝ)| * (binaryCubic c x y : ℝ) ^ 2
 
-def EffectiveCubicSyzygyValueBound : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ hNonneg7 : ℝ, CubicSyzygyValueBound β hNonneg7
+def EffectiveCubicSyzygyValueBound : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ sizeFn : ℝ, CubicSyzygyValueBound β sizeFn
 
 def hCube2 (c : Fin 4 → ℤ) : ℝ := max (max |(c 0 : ℝ)| |(c 1 : ℝ)|) (max |(c 2 : ℝ)| |(c 3 : ℝ)|)
 
-def CubicRootApproximationBound (β hNonneg7 : ℝ) : Prop :=
+def CubicRootApproximationBound (β sizeFn : ℝ) : Prop :=
   ∀ (c : Fin 4 → ℤ) (α : ℝ) (x y : ℤ), c 0 ≠ 0 → (∀ u v : ℤ, v ≠ 0 → binaryCubic c u v ≠ 0) →
-    (c 0 : ℝ) * α ^ 3 + c 1 * α ^ 2 + c 2 * α + c 3 = 0 → |α| ≤ 1 → 0 < y → 30 * hCube2 c * max 1 hNonneg7 ≤ y →
+    (c 0 : ℝ) * α ^ 3 + c 1 * α ^ 2 + c 2 * α + c 3 = 0 → |α| ≤ 1 → 0 < y → 30 * hCube2 c * max 1 sizeFn ≤ y →
       (2 * hCube2 c * y) ^ (-cubicApproximationExponent β) / 150 < |α - x / y|
 
-def EffectiveCubicRootApproximation : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ hNonneg7 : ℝ, CubicRootApproximationBound β hNonneg7
+def EffectiveCubicRootApproximation : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ sizeFn : ℝ, CubicRootApproximationBound β sizeFn
 
-def CubicBoundsWithThresholds (hNonneg7 : ℕ → ℕ) : Prop :=
+def CubicBoundsWithThresholds (sizeFn : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 6 - Real.sqrt 30 →
-    CubicSyzygyValueBound (1 / ((n : ℝ) + 1)) (hNonneg7 n) ∧ CubicRootApproximationBound (1 / ((n : ℝ) + 1)) (hNonneg7 n)
+    CubicSyzygyValueBound (1 / ((n : ℝ) + 1)) (sizeFn n) ∧ CubicRootApproximationBound (1 / ((n : ℝ) + 1)) (sizeFn n)
 
 def AllEffectiveValueStatements : Prop := EffectiveWeightedValueBound ∧ PerFormWeightedValueBound ∧ EffectiveHomogeneousFormValueBound ∧ EffectiveDysonApproximation ∧ EffectiveMordellDifferenceBound ∧ EffectiveCubicSyzygyValueBound ∧ EffectiveCubicRootApproximation
 def AllComputableValueStatements : Prop := ComputableWeightedValueBound ∧ ComputableFormAndDysonBounds

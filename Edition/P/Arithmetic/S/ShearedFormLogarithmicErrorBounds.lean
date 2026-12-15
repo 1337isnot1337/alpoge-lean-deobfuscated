@@ -38,25 +38,25 @@ theorem height_error_le_factorization_constant_mul (d q r : ℕ) (hd : 1 ≤ d) 
   have hn : (0 : ℝ) < d + q + 1 := by positivity
   have l1 : Real.log (2 * (d + q + 1)) ≤ 2 * (d + q + 1) := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 2 * (d + q + 1)); linarith
-  have routing_lower_bound : Real.log (d + q + 1) ≤ d + q + 1 := by
+  have hLogLe : Real.log (d + q + 1) ≤ d + q + 1 := by
     have := Real.log_le_sub_one_of_pos hn; linarith
-  have routing_index_count_le_two_pow_T : Real.log (q + 1) ≤ q := by
+  have hLogQLe : Real.log (q + 1) ≤ q := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < q + 1); linarith
   have hN : ((3 * q * (d + q + 1) + 3 * q + r * d + 1 : ℕ) : ℝ) ≤ factorizationConstant d q r := by
     exact_mod_cast error_coeff_le_heightThreshold d q r hd
   push_cast at hN
   have hq : (0 : ℝ) ≤ q := by positivity
   have hr : (0 : ℝ) ≤ r := by positivity
-  have hDegreeLe : (0 : ℝ) ≤ d := by positivity
+  have hdNonneg : (0 : ℝ) ≤ d := by positivity
   have e1 : q * Real.log (2 * (d + q + 1)) ≤ q * (2 * (d + q + 1)) := mul_le_mul_of_nonneg_left l1 hq
-  have e2 : q * Real.log (d + q + 1) ≤ q * (d + q + 1) := mul_le_mul_of_nonneg_left routing_lower_bound hq
-  have e3 : (3 * q * (d + q + 1) + 3 * q : ℝ) ≤ (3 * q * (d + q + 1) + 3 * q) * L := by
+  have e2 : q * Real.log (d + q + 1) ≤ q * (d + q + 1) := mul_le_mul_of_nonneg_left hLogLe hq
+  have hMulL : (3 * q * (d + q + 1) + 3 * q : ℝ) ≤ (3 * q * (d + q + 1) + 3 * q) * L := by
     have : (0 : ℝ) ≤ 3 * q * (d + q + 1) + 3 * q := by positivity
     nlinarith
   have hP : (0 : ℝ) ≤ 3 * q * (d + q + 1) + 3 * q + r * d := by positivity
-  have hEstimate12 : (1 : ℝ) * B ≤ factorizationConstant d q r * B := by
+  have hBLe : (1 : ℝ) * B ≤ factorizationConstant d q r * B := by
     apply mul_le_mul_of_nonneg_right _ hB; linarith
-  have hRelBound : (3 * q * (d + q + 1) + 3 * q + r * d : ℝ) * L ≤ factorizationConstant d q r * L := by
+  have hLMulLe : (3 * q * (d + q + 1) + 3 * q + r * d : ℝ) * L ≤ factorizationConstant d q r * L := by
     apply mul_le_mul_of_nonneg_right _ (by linarith); linarith
   nlinarith
 
@@ -64,41 +64,41 @@ end ValueBoundsFromEvalAndSize
 
 open ValueBoundsFromEvalAndSize in
 theorem sheared_error_bound_of_logHouse : ValueBoundsFromEvalAndSize := by
-  intro rational_function_bound hHC F _ _ q r G B a b R hq hr hB hR _
-  have hBasicBound : 1 ≤ finrank ℚ F := Module.finrank_pos
-  have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast hBasicBound
+  intro rational_function_bound hBoundLemma F _ _ q r G B a b R hq hr hB hR _
+  have hFinrankPos : 1 ≤ finrank ℚ F := Module.finrank_pos
+  have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast hFinrankPos
   have hL := one_le_lD2 F
   have hy := hR.ySpec
-  obtain ⟨hNBound, hNLeMul⟩ := (hHC F (R.value2 G) 0).2.2.2.2.2.1 hy
-  have hLogTwo : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by
+  obtain ⟨hLeft, hRight⟩ := (hBoundLemma F (R.value2 G) 0).2.2.2.2.2.1 hy
+  have hLogTwoNonneg : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by
     have : (0 : ℝ) ≤ finrank ℚ F := by positivity
     have : (0 : ℝ) ≤ q := by positivity
     linarith)
-  have hLogQBound : 0 ≤ Real.log ((q : ℝ) + 1) := Real.log_nonneg (by
+  have hLogQNonneg : 0 ≤ Real.log ((q : ℝ) + 1) := Real.log_nonneg (by
     have : (0 : ℝ) ≤ q := by positivity
     linarith)
-  have hLogN2 : 0 ≤ Real.log ((finrank ℚ F : ℝ) + q + 1) := Real.log_nonneg (by
+  have hLogNonneg : 0 ≤ Real.log ((finrank ℚ F : ℝ) + q + 1) := Real.log_nonneg (by
     have : (0 : ℝ) ≤ finrank ℚ F := by positivity
     have : (0 : ℝ) ≤ q := by positivity
     linarith)
   have hB' : 0 ≤ B + q * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) + Real.log (q + 1) := by positivity
-  have hVal2 := rational_function_bound F q (R.tripleForm G) _ R.num R.den hR.baseData20 hB' hR.coeff
+  have hRatBound := rational_function_bound F q (R.tripleForm G) _ R.num R.den hR.baseData20 hB' hR.coeff
   have hmax : max (logHouse R.num) (logHouse R.den) ≤
       StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F + Real.log ((finrank ℚ F : ℝ) + q + 1) :=
     max_le hR.numLogLe (by linarith [hR.denLogLe])
-  have hqScale : (0 : ℝ) ≤ q := by positivity
-  have hyperfilter_le_atTop2 : logHouse (R.value2 G) ≤ q * StatementData.ht ((a : F) / b) +
+  have hqNonneg : (0 : ℝ) ≤ q := by positivity
+  have hHouseBound : logHouse (R.value2 G) ≤ q * StatementData.ht ((a : F) / b) +
       (B + q * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) + 2 * Real.log (q + 1) +
         q * (onePlusLogAbsDiscriminant F + Real.log ((finrank ℚ F : ℝ) + q + 1))) := by
-    have := mul_le_mul_of_nonneg_left hmax hqScale
-    have hWitness : logHouse (R.value2 G) ≤ _ := hVal2
+    have := mul_le_mul_of_nonneg_left hmax hqNonneg
+    have hHouseLe : logHouse (R.value2 G) ≤ _ := hRatBound
     nlinarith
-  have hSumLe := height_error_le_factorization_constant_mul (finrank ℚ F) q r hBasicBound (onePlusLogAbsDiscriminant F) B hL hB
+  have hAux := height_error_le_factorization_constant_mul (finrank ℚ F) q r hFinrankPos (onePlusLogAbsDiscriminant F) B hL hB
   have hA : logNorm2 (R.value2 G) / finrank ℚ F ≤ logHouse (R.value2 G) := by
     rw [div_le_iff₀ hd]; linarith
   have hrPos : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
-  have hLDBound : (r : ℝ) * onePlusLogAbsDiscriminant F ≤ r * finrank ℚ F * onePlusLogAbsDiscriminant F := by
-    have : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast hBasicBound
+  have hrMulLe : (r : ℝ) * onePlusLogAbsDiscriminant F ≤ r * finrank ℚ F * onePlusLogAbsDiscriminant F := by
+    have : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast hFinrankPos
     have : (0 : ℝ) ≤ r * onePlusLogAbsDiscriminant F := by positivity
     nlinarith
   have hpos : 0 ≤ B + q * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) + 2 * Real.log (q + 1) +
@@ -108,7 +108,7 @@ theorem sheared_error_bound_of_logHouse : ValueBoundsFromEvalAndSize := by
   have hRankMulNonneg2 : (0 : ℝ) ≤ r * finrank ℚ F * onePlusLogAbsDiscriminant F := by
     have : 0 ≤ onePlusLogAbsDiscriminant F := by linarith
     positivity
-  refine ⟨div_nonneg hNBound hd.le, by linarith, ?_, ?_⟩
+  refine ⟨div_nonneg hLeft hd.le, by linarith, ?_, ?_⟩
   · calc logHouse R.beta
         ≤ (logHouse (R.value2 G) - logNorm2 (R.value2 G) / finrank ℚ F) / r + finrank ℚ F * onePlusLogAbsDiscriminant F := hR.betaLogLe2
       _ = (logHouse (R.value2 G) - logNorm2 (R.value2 G) / finrank ℚ F + r * (finrank ℚ F * onePlusLogAbsDiscriminant F)) / r := by

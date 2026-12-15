@@ -38,10 +38,10 @@ theorem weierstrass_p_not_eventually_const (c : ℂ) : ¬ ∀ᶠ z in 𝓝[≠] 
     simpa using ha.tendsto.mono_left nhdsWithin_le_nhds
   have h1 : Tendsto (fun z => z ^ 2 * (c - L.weierstrassPExcept 0 z)) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [h, self_mem_nhdsWithin] with z hz hZero
+    filter_upwards [h, self_mem_nhdsWithin] with z hz hzNe26
     have := L.weierstrassPExcept_def (0 : L.lattice) z
     simp only [ZeroMemClass.coe_zero, sub_zero] at this
-    have hzAux5 : z ≠ 0 := hZero
+    have hZNeZero : z ≠ 0 := hzNe26
     rw [this, hz]
     field_simp
     ring
@@ -51,8 +51,8 @@ theorem weierstrass_p_not_const (c : ℂ) : ¬ ∀ z ∉ L.lattice, L.weierstras
   intro h
   apply weierstrass_p_not_eventually_const L c
   filter_upwards [mem_nhdsWithin_of_mem_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
-    self_mem_nhdsWithin] with z hz hZero
-  exact h z (fun hl => hz ⟨hl, hZero⟩)
+    self_mem_nhdsWithin] with z hz hzNe26
+  exact h z (fun hl => hz ⟨hl, hzNe26⟩)
 
 theorem deriv_deriv_weierstrass_p (x : ℂ) (hx : x ∉ L.lattice) :
     deriv L.derivWeierstrassP x = 6 * L.weierstrassP x ^ 2 - L.g₂ / 2 := by
@@ -89,12 +89,12 @@ theorem deriv_deriv_weierstrass_p (x : ℂ) (hx : x ∉ L.lattice) :
   · exfalso
     have hdiff : DifferentiableOn ℂ L.weierstrassP (L.lattice : Set ℂ)ᶜ :=
       hP.differentiableOn
-    have hDerivative : Set.EqOn (deriv L.weierstrassP) 0 (L.lattice : Set ℂ)ᶜ := by
+    have hDerivZero19 : Set.EqOn (deriv L.weierstrassP) 0 (L.lattice : Set ℂ)ᶜ := by
       intro z hz
       simpa using h z hz
     have hw : L.ω₁ / 2 ∉ L.lattice := L.ω₁_div_two_notMem_lattice
     exact weierstrass_p_not_const L (L.weierstrassP (L.ω₁ / 2)) fun z hz =>
-      hU.is_const_of_deriv_eq_zero (is_preconnected_compl_lattice L) hdiff hDerivative hz hw
+      hU.is_const_of_deriv_eq_zero (is_preconnected_compl_lattice L) hdiff hDerivZero19 hz hw
   · exact sub_eq_zero.mp (h x hx)
 
 theorem deriv_weierstrass_p_half_period {ω : ℂ} (hω : ω ∈ L.lattice) : L.derivWeierstrassP (ω / 2) = 0 := by
@@ -105,7 +105,7 @@ theorem deriv_weierstrass_p_half_period {ω : ℂ} (hω : ω ∈ L.lattice) : L.
   rw [h2] at h1
   linear_combination h1 / 2
 
-theorem second_deriv_ne_zero_at_half_period {a : ℂ} (ha : a ∉ L.lattice) (hArith2 : 2 * a ∈ L.lattice) :
+theorem second_deriv_ne_zero_at_half_period {a : ℂ} (ha : a ∉ L.lattice) (hTwoA : 2 * a ∈ L.lattice) :
     6 * L.weierstrassP a ^ 2 - L.g₂ / 2 ≠ 0 := by
   intro hQ
   have hU : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
@@ -114,39 +114,39 @@ theorem second_deriv_ne_zero_at_half_period {a : ℂ} (ha : a ∉ L.lattice) (hA
   set g : ℂ → ℂ := fun z => L.weierstrassP z - e with hg
   have hgU : AnalyticOnNhd ℂ g (L.lattice : Set ℂ)ᶜ := hP.sub analyticOnNhd_const
   have hga : AnalyticAt ℂ g a := hgU a ha
-  have third_joint_of_generation_and_bounds : deriv g = L.derivWeierstrassP := by
+  have hDerivEq : deriv g = L.derivWeierstrassP := by
     funext z
     simp [hg]
   have hpa : L.derivWeierstrassP a = 0 := by
-    have := deriv_weierstrass_p_half_period L hArith2
+    have := deriv_weierstrass_p_half_period L hTwoA
     rwa [mul_div_cancel_left₀ a two_ne_zero] at this
-  have hDerivative : ∀ n, iteratedDeriv n g a = 0 := by
+  have hDerivZero19 : ∀ n, iteratedDeriv n g a = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       match n with
       | 0 => simp [hg, he]
-      | 1 => simp [iteratedDeriv_one, third_joint_of_generation_and_bounds, hpa]
+      | 1 => simp [iteratedDeriv_one, hDerivEq, hpa]
       | n + 2 =>
         rw [iteratedDeriv_succ', iteratedDeriv_succ']
         have heq : deriv (deriv g) =ᶠ[𝓝 a] fun z => g z * (6 * g z + 12 * e) := by
-          rw [third_joint_of_generation_and_bounds]
+          rw [hDerivEq]
           filter_upwards [hU.mem_nhds ha] with z hz
           rw [deriv_deriv_weierstrass_p L z hz]
           simp only [hg]
           linear_combination hQ
-        have hLin2 : AnalyticAt ℂ (fun z => 6 * g z + 12 * e) a :=
+        have hAnalyticAt : AnalyticAt ℂ (fun z => 6 * g z + 12 * e) a :=
           (analyticAt_const.mul hga).add analyticAt_const
         rw [heq.iteratedDeriv_eq, iteratedDeriv_fun_mul (f := g) (g := fun z => 6 * g z + 12 * e)
-          hga.contDiffAt hLin2.contDiffAt]
+          hga.contDiffAt hAnalyticAt.contDiffAt]
         refine Finset.sum_eq_zero fun i hi => ?_
         rw [ih i (by simp at hi; omega)]
         simp
   have htop : analyticOrderAt g a = ⊤ := by
     refine ENat.eq_top_iff_forall_ge.mpr fun n => ?_
-    exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hga).mpr fun i _ => hDerivative i
-  have hZeroTerm := hgU.eqOn_zero_of_preconnected_of_eventuallyEq_zero (is_preconnected_compl_lattice L) ha
+    exact (natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hga).mpr fun i _ => hDerivZero19 i
+  have hEqOnZero := hgU.eqOn_zero_of_preconnected_of_eventuallyEq_zero (is_preconnected_compl_lattice L) ha
     (analyticOrderAt_eq_top.mp htop)
-  exact weierstrass_p_not_const L e fun z hz => sub_eq_zero.mp (hZeroTerm hz)
+  exact weierstrass_p_not_const L e fun z hz => sub_eq_zero.mp (hEqOnZero hz)
 
 end ArithmeticResults.EllipticTorsionTheory.Lattice4

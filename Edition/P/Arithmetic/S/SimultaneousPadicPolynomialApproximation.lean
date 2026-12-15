@@ -55,7 +55,7 @@ theorem padicNorm_intCast_le_of_pow_dvd {e : ℕ} {z : ℤ} (h : ((q ^ e : ℕ) 
 
 theorem exists_nat_padic_approx {x : ℚ} (hx : padicNorm q x ≤ 1) (e : ℕ) :
     ∃ r : ℕ, padicNorm q (x - r) ≤ (q : ℚ) ^ (-(e : ℤ)) := by
-  have hqLower := one_lt_ratCast_prime hq.out
+  have hqProp := one_lt_ratCast_prime hq.out
   have hden : ¬ q ∣ x.den := by
     intro hd
     have hnum : padicNorm q (x.num : ℚ) < 1 := by
@@ -69,10 +69,10 @@ theorem exists_nat_padic_approx {x : ℚ} (hx : padicNorm q x ≤ 1) (e : ℕ) :
             mul_le_mul hx hdn (padicNorm.nonneg _) zero_le_one
         _ < 1 := by
             rw [one_mul, Nat.cast_one, zpow_neg, zpow_one]
-            exact inv_lt_one_of_one_lt₀ hqLower
-    have hBranchBound : (q : ℤ) ∣ x.num := (padicNorm.int_lt_one_iff _).1 hnum
+            exact inv_lt_one_of_one_lt₀ hqProp
+    have hqDvdNum : (q : ℤ) ∣ x.num := (padicNorm.int_lt_one_iff _).1 hnum
     have h1 : q ∣ Nat.gcd x.num.natAbs x.den :=
-      Nat.dvd_gcd (Int.natCast_dvd.1 hBranchBound) hd
+      Nat.dvd_gcd (Int.natCast_dvd.1 hqDvdNum) hd
     rw [x.reduced] at h1
     exact hq.out.one_lt.ne' (Nat.dvd_one.1 h1)
   have hcop : Nat.Coprime x.den (q ^ e) :=
@@ -86,9 +86,9 @@ theorem exists_nat_padic_approx {x : ℚ} (hx : padicNorm q x ≤ 1) (e : ℕ) :
     rw [hr, ZMod.natCast_zmod_val, ← mul_assoc, mul_comm (x.den : ZMod (q ^ e)), mul_assoc,
       ZMod.coe_mul_inv_eq_one x.den hcop, mul_one, sub_self]
   have hxr : x - r = ((x.num - x.den * r : ℤ) : ℚ) / (x.den : ℚ) := by
-    have hdNonneg : (x.den : ℚ) ≠ 0 := by exact_mod_cast x.den_nz
+    have hDenNe : (x.den : ℚ) ≠ 0 := by exact_mod_cast x.den_nz
     push_cast
-    rw [eq_div_iff hdNonneg, sub_mul, Rat.mul_den_eq_num]
+    rw [eq_div_iff hDenNe, sub_mul, Rat.mul_den_eq_num]
     ring
   have hDNegOne : padicNorm q (x.den : ℚ) = 1 := (padicNorm.nat_eq_one_iff _).2 hden
   rw [hxr, padicNorm.div, hDNegOne, div_one]
@@ -103,17 +103,17 @@ theorem padicNorm_sub_le_of_modEq {e z r : ℕ} (h : z ≡ r [MOD q ^ e]) :
   push_cast at this
   exact this
 
-theorem padicNorm_prod_prime_powers {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (hq2 : q ∈ S) (m : ℕ → ℕ) :
+theorem padicNorm_prod_prime_powers {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (hqMem45 : q ∈ S) (m : ℕ → ℕ) :
     padicNorm q ((∏ p ∈ S, p ^ m p : ℕ) : ℚ) = (q : ℚ) ^ (-(m q : ℤ)) := by
-  rw [← Finset.mul_prod_erase S _ hq2]
-  have hRest : ¬ q ∣ ∏ p ∈ S.erase q, p ^ m p := by
+  rw [← Finset.mul_prod_erase S _ hqMem45]
+  have hNotDvdProd : ¬ q ∣ ∏ p ∈ S.erase q, p ^ m p := by
     intro hd
-    obtain ⟨p, hp, hDeg5⟩ := (Prime.dvd_finsetProd_iff hq.out.prime _).1 hd
+    obtain ⟨p, hp, hqDvdP⟩ := (Prime.dvd_finsetProd_iff hq.out.prime _).1 hd
     have hqp : q = p :=
       (Nat.prime_dvd_prime_iff_eq hq.out (hS p (Finset.mem_of_mem_erase hp))).1
-        (hq.out.dvd_of_dvd_pow hDeg5)
+        (hq.out.dvd_of_dvd_pow hqDvdP)
     exact (Finset.ne_of_mem_erase hp) hqp.symm
-  rw [Nat.cast_mul, padicNorm.mul, (padicNorm.nat_eq_one_iff _).2 hRest, mul_one,
+  rw [Nat.cast_mul, padicNorm.mul, (padicNorm.nat_eq_one_iff _).2 hNotDvdProd, mul_one,
     padicNorm.eq_zpow_of_nonzero (by exact_mod_cast pow_ne_zero _ hq.out.ne_zero),
     padicValRat.of_nat, padicValNat.prime_pow]
 
@@ -129,58 +129,58 @@ theorem local_approximation_reduction : localApproximationReduction := by
   obtain ⟨P, hP⟩ : ∃ P : ℕ, P = ∏ p ∈ S, p ^ e p := ⟨_, rfl⟩
   have hD0 : 0 < D := hD ▸ Finset.prod_pos fun p hp => pow_pos (hS p hp).pos _
   have hP0 : 0 < P := hP ▸ Finset.prod_pos fun p hp => pow_pos (hS p hp).pos _
-  have hDNe3 : (D : ℚ) ≠ 0 := by exact_mod_cast hD0.ne'
-  have hSumBound7 : ∀ q ∈ S, padicNorm q (D : ℚ) = (q : ℚ) ^ (-((2 * n * B q : ℕ) : ℤ)) := by
-    intro q hq2
-    have : Fact q.Prime := ⟨hS q hq2⟩
+  have hDNe : (D : ℚ) ≠ 0 := by exact_mod_cast hD0.ne'
+  have hPadicD : ∀ q ∈ S, padicNorm q (D : ℚ) = (q : ℚ) ^ (-((2 * n * B q : ℕ) : ℤ)) := by
+    intro q hqMem45
+    have : Fact q.Prime := ⟨hS q hqMem45⟩
     rw [hD]
-    exact padicNorm_prod_prime_powers hS hq2 _
+    exact padicNorm_prod_prime_powers hS hqMem45 _
   have hres : ∀ q k, ∃ r : ℕ, q ∈ S →
       padicNorm q ((D : ℚ) * (a q).coeff k - r) ≤ (q : ℚ) ^ (-(e q : ℤ)) := by
     intro q k
-    by_cases hq2 : q ∈ S
-    · have : Fact q.Prime := ⟨hS q hq2⟩
-      obtain ⟨hw, hB, hIndexWeightEq, hint⟩ := h q hq2
+    by_cases hqMem45 : q ∈ S
+    · have : Fact q.Prime := ⟨hS q hqMem45⟩
+      obtain ⟨hw, hB, hIndexWeightEq, hint⟩ := h q hqMem45
       have hc : padicNorm q ((a q).coeff k) ≤ (q : ℚ) ^ (-(-(2 * n * B q : ℤ))) :=
         padicNorm_le_of_le_padicValRat fun hk => hL L ι Φ (w q) q (B q) (a q) hw hB hIndexWeightEq hint k hk
       have h1 : padicNorm q ((D : ℚ) * (a q).coeff k) ≤ 1 := by
-        rw [padicNorm.mul, hSumBound7 q hq2]
+        rw [padicNorm.mul, hPadicD q hqMem45]
         calc (q : ℚ) ^ (-((2 * n * B q : ℕ) : ℤ)) * padicNorm q ((a q).coeff k)
             ≤ (q : ℚ) ^ (-((2 * n * B q : ℕ) : ℤ)) * (q : ℚ) ^ (-(-(2 * n * B q : ℤ))) :=
               mul_le_mul_of_nonneg_left hc (zpow_nonneg (Nat.cast_nonneg q) _)
           _ = 1 := by
-              rw [← zpow_add₀ (Nat.cast_ne_zero.2 (hS q hq2).ne_zero)]
+              rw [← zpow_add₀ (Nat.cast_ne_zero.2 (hS q hqMem45).ne_zero)]
               push_cast
               simp
       obtain ⟨r, hr⟩ := exists_nat_padic_approx h1 (e q)
       exact ⟨r, fun _ => hr⟩
-    · exact ⟨0, fun h' => absurd h' hq2⟩
+    · exact ⟨0, fun h' => absurd h' hqMem45⟩
   choose r hr using hres
   have hs0 : ∀ p ∈ S, p ^ e p ≠ 0 := fun p hp => pow_ne_zero _ (hS p hp).ne_zero
   have hcop : Set.Pairwise (S : Set ℕ) (Nat.Coprime on fun p => p ^ e p) := by
-    intro p hp p' hp' hNonzero
-    exact Nat.Coprime.pow _ _ ((Nat.coprime_primes (hS p hp) (hS p' hp')).2 hNonzero)
+    intro p hp p' hp' hNe
+    exact Nat.Coprime.pow _ _ ((Nat.coprime_primes (hS p hp) (hS p' hp')).2 hNe)
   obtain ⟨z, hz⟩ : ∃ z : ℕ → ℕ, ∀ k,
       z k = (Nat.chineseRemainderOfFinset (fun p => r p k) (fun p => p ^ e p) S hs0 hcop : ℕ) :=
     ⟨_, fun _ => rfl⟩
   have hzr : ∀ k, ∀ q ∈ S, z k ≡ r q k [MOD q ^ e q] := fun k q hq =>
     (hz k) ▸ (Nat.chineseRemainderOfFinset (fun p => r p k) (fun p => p ^ e p) S hs0 hcop).2 q hq
-  have hEvalAux : ∀ k, z k < P := fun k => by
+  have hzLt : ∀ k, z k < P := fun k => by
     rw [hz k, hP]
     exact Nat.chineseRemainderOfFinset_lt_prod _ _ hs0 hcop
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : ℚ[X], b₀ = ∑ k ∈ Finset.range n, monomial k ((z k : ℚ) / D) := ⟨_, rfl⟩
-  have hCoeffEq35 : ∀ k, b₀.coeff k = if k < n then (z k : ℚ) / D else 0 := by
+  have hCoeff : ∀ k, b₀.coeff k = if k < n then (z k : ℚ) / D else 0 := by
     intro k
     simp [hb₀, coeff_monomial, Finset.mem_range]
   obtain ⟨c, hc⟩ : ∃ c : ℚ, c = (P : ℚ) / D := ⟨_, rfl⟩
-  have hc0 : c ≠ 0 := hc ▸ div_ne_zero (by exact_mod_cast hP0.ne') hDNe3
-  obtain ⟨c1_2, hcLarge⟩ : ∃ c1_2 : L, c1_2 = algebraMap ℚ L c := ⟨_, rfl⟩
-  have hDNonneg2 : c1_2 ≠ 0 := hcLarge ▸ (map_ne_zero (algebraMap ℚ L)).2 hc0
+  have hc0 : c ≠ 0 := hc ▸ div_ne_zero (by exact_mod_cast hP0.ne') hDNe
+  obtain ⟨cL, hcL⟩ : ∃ cL : L, cL = algebraMap ℚ L c := ⟨_, rfl⟩
+  have hcLNe : cL ≠ 0 := hcL ▸ (map_ne_zero (algebraMap ℚ L)).2 hc0
   obtain ⟨t₁, ht₁, hNotMemPairs2⟩ := exists_nat_le_card_not_mem
-    ((Finset.univ : Finset ι).offDiag.image fun ij : ι × ι =>
-      (aeval (Φ.ρ ij.2) b₀ - aeval (Φ.ρ ij.1) b₀) / (c1_2 * (Φ.ρ ij.1 - Φ.ρ ij.2)))
+    ((Finset.univ : Finset ι).offDiag.image fun pair : ι × ι =>
+      (aeval (Φ.ρ pair.2) b₀ - aeval (Φ.ρ pair.1) b₀) / (cL * (Φ.ρ pair.1 - Φ.ρ pair.2)))
   obtain ⟨t₀, ht₀, hNotMemShift⟩ := exists_nat_le_card_not_mem
-    ((Finset.univ : Finset ι).image fun i : ι => -aeval (Φ.ρ i) b₀ / c1_2 - (t₁ : L) * Φ.ρ i)
+    ((Finset.univ : Finset ι).image fun i : ι => -aeval (Φ.ρ i) b₀ / cL - (t₁ : L) * Φ.ρ i)
   have hT1Le3 : t₁ ≤ n * n - n := by
     refine ht₁.trans (Finset.card_image_le.trans ?_)
     rw [Finset.offDiag_card, Finset.card_univ]
@@ -188,67 +188,67 @@ theorem local_approximation_reduction : localApproximationReduction := by
     refine ht₀.trans (Finset.card_image_le.trans ?_)
     rw [Finset.card_univ]
   obtain ⟨b, hb⟩ : ∃ b : ℚ[X], b = b₀ + C c * (C (t₀ : ℚ) + C (t₁ : ℚ) * X) := ⟨_, rfl⟩
-  obtain ⟨Z, hDataZ⟩ : ∃ Z : ℕ → ℕ, ∀ k, Z k =
+  obtain ⟨Z, hZDef⟩ : ∃ Z : ℕ → ℕ, ∀ k, Z k =
       (if k < n then z k else 0) + ((if k = 0 then t₀ else 0) + (if k = 1 then t₁ else 0)) * P :=
     ⟨_, fun _ => rfl⟩
   have hbc : ∀ k, b.coeff k = (Z k : ℚ) / D := by
     intro k
-    rw [hb, coeff_add, hCoeffEq35, coeff_C_mul, coeff_add, coeff_C, coeff_C_mul, coeff_X, hDataZ, hc]
+    rw [hb, coeff_add, hCoeff, coeff_C_mul, coeff_add, coeff_C, coeff_C_mul, coeff_X, hZDef, hc]
     split_ifs <;> first | omega | (push_cast; field_simp; done) | (push_cast; field_simp; ring)
-  have hZCoeff : ∀ k, n ≤ k → Z k = 0 := by
+  have hZZero : ∀ k, n ≤ k → Z k = 0 := by
     intro k hk
-    rw [hDataZ, ite_eq_right (by omega)]
+    rw [hZDef, ite_eq_right (by omega)]
     rcases (show k = 0 ∨ k = 1 ∨ 2 ≤ k by omega) with rfl | rfl | hkBound6
     · simp [show t₀ = 0 by omega]
     · have := Nat.mul_le_mul_right n (show n ≤ 1 by omega)
       simp [show t₁ = 0 by omega]
     · simp [show k ≠ 0 by omega, show k ≠ 1 by omega]
-  have hbDegreeBound : b.degree < n := by
+  have hDegLt : b.degree < n := by
     rw [degree_lt_iff_coeff_zero]
     intro k hk
-    rw [hbc, hZCoeff k hk]
+    rw [hbc, hZZero k hk]
     simp
-  have hLogP3 : ∀ p ∈ S, 0 ≤ Real.log p := fun p _ => Real.log_natCast_nonneg p
+  have hLogNonneg : ∀ p ∈ S, 0 ≤ Real.log p := fun p _ => Real.log_natCast_nonneg p
   have hLogProd : ∀ m : ℕ → ℕ, Real.log ((∏ p ∈ S, p ^ m p : ℕ) : ℝ) = ∑ p ∈ S, (m p : ℝ) * Real.log p := by
     intro m
     push_cast
     rw [Real.log_prod fun p hp => pow_ne_zero _ (Nat.cast_ne_zero.2 (hS p hp).ne_zero)]
     exact Finset.sum_congr rfl fun p _ => Real.log_pow _ _
-  have hLogNonneg5 : Real.log D ≤ ∑ q ∈ S, ((N q : ℝ) + 4 * n * B q) * Real.log q + 2 * n + 2 := by
+  have hLogD : Real.log D ≤ ∑ q ∈ S, ((N q : ℝ) + 4 * n * B q) * Real.log q + 2 * n + 2 := by
     rw [hD, hLogProd]
     have : ∑ p ∈ S, ((2 * n * B p : ℕ) : ℝ) * Real.log p ≤ ∑ q ∈ S, ((N q : ℝ) + 4 * n * B q) * Real.log q :=
       Finset.sum_le_sum fun p hp => mul_le_mul_of_nonneg_right (by
         push_cast
         nlinarith [(Nat.cast_nonneg (N p) : (0 : ℝ) ≤ N p),
-          mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) (Nat.cast_nonneg (B p) : (0 : ℝ) ≤ B p)]) (hLogP3 p hp)
+          mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) (Nat.cast_nonneg (B p) : (0 : ℝ) ≤ B p)]) (hLogNonneg p hp)
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  have hZLePow : ∀ k, Z k ≤ (n * n + 1) * P := by
+  have hZBound : ∀ k, Z k ≤ (n * n + 1) * P := by
     intro k
     have hsum : (if k = 0 then t₀ else 0) + (if k = 1 then t₁ else 0) ≤ n * n := by
       have := Nat.le_mul_self n
       split_ifs <;> omega
     have hA : (if k < n then z k else 0) ≤ P := by
       split_ifs
-      · exact (hEvalAux k).le
+      · exact (hzLt k).le
       · exact Nat.zero_le _
-    rw [hDataZ]
+    rw [hZDef]
     calc _ ≤ P + n * n * P := Nat.add_le_add hA (Nat.mul_le_mul_right P hsum)
       _ = (n * n + 1) * P := by ring
-  have hLogN2 : Real.log ((n : ℝ) * n + 1) ≤ 2 * n := by
+  have hLogSq : Real.log ((n : ℝ) * n + 1) ≤ 2 * n := by
     have h1 : (n : ℝ) * n + 1 ≤ ((n : ℝ) + 1) ^ 2 := by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     have h2 := Real.log_le_log (by positivity) h1
     rw [Real.log_pow] at h2
     have h3 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < n + 1 by positivity)
     push_cast at h2
     linarith
-  have hLogHeight2 : ∀ k, ArithmeticCore.integerLogHeight (Z k : ℤ) ≤ ∑ q ∈ S, ((N q : ℝ) + 4 * n * B q) * Real.log q + 2 * n + 2 := by
+  have hHeightZ : ∀ k, ArithmeticCore.integerLogHeight (Z k : ℤ) ≤ ∑ q ∈ S, ((N q : ℝ) + 4 * n * B q) * Real.log q + 2 * n + 2 := by
     intro k
     unfold ArithmeticCore.integerLogHeight
     have hP1 : (1 : ℝ) ≤ P := by exact_mod_cast hP0
     have hm : max 1 |((Z k : ℤ) : ℝ)| ≤ ((n : ℝ) * n + 1) * P := by
       rw [Int.cast_natCast, Nat.abs_cast]
-      refine max_le ?_ (by exact_mod_cast hZLePow k)
+      refine max_le ?_ (by exact_mod_cast hZBound k)
       nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     refine (Real.log_le_log (by positivity) hm).trans ?_
     rw [Real.log_mul (by positivity) (by positivity), hP, hLogProd]
@@ -257,39 +257,39 @@ theorem local_approximation_reduction : localApproximationReduction := by
         rw [he]
         push_cast
         nlinarith [mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) (Nat.cast_nonneg (B p) : (0 : ℝ) ≤ B p)])
-        (hLogP3 p hp)
+        (hLogNonneg p hp)
     linarith
-  have hDominates3 : ∀ q ∈ S, ∀ i, ValuationAtMostPow (w q) q (N q) (aeval (Φ.ρ i) (b - a q)) := by
-    intro q hq2 i
-    have : Fact q.Prime := ⟨hS q hq2⟩
-    obtain ⟨hw, hB, hIndexWeightEq, hint⟩ := h q hq2
-    have hDegBound : (b - a q).degree < n := lt_of_le_of_lt (degree_sub_le _ _) (max_lt hbDegreeBound hIndexWeightEq)
-    refine hU L ι Φ (w q) q (B q) (N q) (b - a q) hw hB hDegBound ?_ i
+  have hLocal : ∀ q ∈ S, ∀ i, ValuationAtMostPow (w q) q (N q) (aeval (Φ.ρ i) (b - a q)) := by
+    intro q hqMem45 i
+    have : Fact q.Prime := ⟨hS q hqMem45⟩
+    obtain ⟨hw, hB, hIndexWeightEq, hint⟩ := h q hqMem45
+    have hDegSub : (b - a q).degree < n := lt_of_le_of_lt (degree_sub_le _ _) (max_lt hDegLt hIndexWeightEq)
+    refine hU L ι Φ (w q) q (B q) (N q) (b - a q) hw hB hDegSub ?_ i
     intro k hk
     apply le_padicValRat_of_norm_le hk
-    by_cases hUpper13 : n ≤ k
+    by_cases hnLe7 : n ≤ k
     · exfalso
       apply hk
-      rw [coeff_sub, hbc, hZCoeff k hUpper13, (degree_lt_iff_coeff_zero _ _).1 hIndexWeightEq k hUpper13]
+      rw [coeff_sub, hbc, hZZero k hnLe7, (degree_lt_iff_coeff_zero _ _).1 hIndexWeightEq k hnLe7]
       simp
-    push Not at hUpper13
-    have hqPos2 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (hS q hq2).ne_zero
-    obtain ⟨s, hs⟩ : ∃ s : ℕ, Z k = z k + s * P := ⟨_, by rw [hDataZ, ite_eq_left hUpper13]⟩
+    push Not at hnLe7
+    have hqNe : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (hS q hqMem45).ne_zero
+    obtain ⟨s, hs⟩ : ∃ s : ℕ, Z k = z k + s * P := ⟨_, by rw [hZDef, ite_eq_left hnLe7]⟩
     have hsplit : (b - a q).coeff k =
         (((z k : ℚ) - r q k) + (r q k - D * (a q).coeff k) + (s : ℚ) * P) / D := by
       rw [coeff_sub, hbc, hs]
       push_cast
       field_simp
       ring
-    have h1 := padicNorm_sub_le_of_modEq (hzr k q hq2)
+    have h1 := padicNorm_sub_le_of_modEq (hzr k q hqMem45)
     have h2 : padicNorm q ((r q k : ℚ) - D * (a q).coeff k) ≤ (q : ℚ) ^ (-(e q : ℤ)) := by
       rw [← padicNorm.neg, neg_sub]
-      exact hr q k hq2
+      exact hr q k hqMem45
     have h3 : padicNorm q ((s : ℚ) * P) ≤ (q : ℚ) ^ (-(e q : ℤ)) := by
       rw [padicNorm.mul]
-      have hNatDegEq : ((q ^ e q : ℕ) : ℤ) ∣ (P : ℤ) :=
-        Int.natCast_dvd_natCast.2 (hP ▸ Finset.dvd_prod_of_mem (fun p => p ^ e p) hq2)
-      have h4 := padicNorm_intCast_le_of_pow_dvd hNatDegEq
+      have hqPowDvd : ((q ^ e q : ℕ) : ℤ) ∣ (P : ℤ) :=
+        Int.natCast_dvd_natCast.2 (hP ▸ Finset.dvd_prod_of_mem (fun p => p ^ e p) hqMem45)
+      have h4 := padicNorm_intCast_le_of_pow_dvd hqPowDvd
       push_cast at h4
       calc padicNorm q (s : ℚ) * padicNorm q (P : ℚ) ≤ 1 * (q : ℚ) ^ (-(e q : ℤ)) :=
             mul_le_mul (padicNorm.of_nat s) h4 (padicNorm.nonneg _) zero_le_one
@@ -297,34 +297,34 @@ theorem local_approximation_reduction : localApproximationReduction := by
     have hnum : padicNorm q (((z k : ℚ) - r q k) + (r q k - D * (a q).coeff k) + (s : ℚ) * P)
         ≤ (q : ℚ) ^ (-(e q : ℤ)) :=
       padicNorm.nonarchimedean.trans (max_le (padicNorm.nonarchimedean.trans (max_le h1 h2)) h3)
-    rw [hsplit, padicNorm.div, hSumBound7 q hq2, div_le_iff₀ (zpow_pos (by exact_mod_cast (hS q hq2).pos) _)]
+    rw [hsplit, padicNorm.div, hPadicD q hqMem45, div_le_iff₀ (zpow_pos (by exact_mod_cast (hS q hqMem45).pos) _)]
     refine hnum.trans (le_of_eq ?_)
-    rw [← zpow_add₀ hqPos2, he]
+    rw [← zpow_add₀ hqNe, he]
     congr 1
     push_cast
     ring
-  have heval : ∀ i, aeval (Φ.ρ i) b = aeval (Φ.ρ i) b₀ + c1_2 * ((t₀ : L) + (t₁ : L) * Φ.ρ i) := by
+  have heval : ∀ i, aeval (Φ.ρ i) b = aeval (Φ.ρ i) b₀ + cL * ((t₀ : L) + (t₁ : L) * Φ.ρ i) := by
     intro i
-    rw [hb, hcLarge]
+    rw [hb, hcL]
     simp only [map_add, map_mul, aeval_C, aeval_X, map_natCast]
-  have hNeZero : ∀ i, aeval (Φ.ρ i) b ≠ 0 := by
+  have hEvalNe : ∀ i, aeval (Φ.ρ i) b ≠ 0 := by
     intro i h0
     apply hNotMemShift
     refine Finset.mem_image.2 ⟨i, Finset.mem_univ _, ?_⟩
     rw [heval] at h0
-    rw [sub_eq_iff_eq_add, div_eq_iff hDNonneg2]
+    rw [sub_eq_iff_eq_add, div_eq_iff hcLNe]
     linear_combination -h0
   have hinj : Function.Injective fun i => aeval (Φ.ρ i) b := by
     intro i j hij
-    by_contra hNonzero
+    by_contra hNe
     apply hNotMemPairs2
-    refine Finset.mem_image.2 ⟨(i, j), Finset.mem_offDiag.2 ⟨Finset.mem_univ _, Finset.mem_univ _, hNonzero⟩, ?_⟩
+    refine Finset.mem_image.2 ⟨(i, j), Finset.mem_offDiag.2 ⟨Finset.mem_univ _, Finset.mem_univ _, hNe⟩, ?_⟩
     have hij' : aeval (Φ.ρ i) b = aeval (Φ.ρ j) b := hij
     rw [heval, heval] at hij'
-    have hd : Φ.ρ i - Φ.ρ j ≠ 0 := sub_ne_zero.2 fun h' => hNonzero (Φ.inj h')
-    rw [div_eq_iff (mul_ne_zero hDNonneg2 hd)]
+    have hd : Φ.ρ i - Φ.ρ j ≠ 0 := sub_ne_zero.2 fun h' => hNe (Φ.inj h')
+    rw [div_eq_iff (mul_ne_zero hcLNe hd)]
     linear_combination -hij'
-  refine ⟨b, hbDegreeBound, ⟨D, hD0, hLogNonneg5, fun k => ⟨Z k, ?_, hLogHeight2 k⟩⟩, hDominates3, hNeZero, hinj⟩
+  refine ⟨b, hDegLt, ⟨D, hD0, hLogD, fun k => ⟨Z k, ?_, hHeightZ k⟩⟩, hLocal, hEvalNe, hinj⟩
   rw [hbc k]
   push_cast
   rfl

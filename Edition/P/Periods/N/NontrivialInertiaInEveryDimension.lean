@@ -235,7 +235,7 @@ theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension :=
   let e : RationalAlgebraicClosure →+* ℂ := (IsAlgClosed.lift : RationalAlgebraicClosure →ₐ[ℚ] ℂ)
   obtain ⟨K, _, A, F, cover⟩ := exists_period_data_of_even_levels (isPeriodMatrix_scalar_diagonal h) key e
   obtain ⟨L, _, _, z, hz⟩ := key 8 (by decide) (by decide)
-  obtain ⟨κ, kappa, hκ⟩ := z.hMatches
+  obtain ⟨κ, hKappaSpec, hκ⟩ := z.hMatches
   choose y hy using fun b => Embedding6.exists_preimage_of_is_algebraic e
     ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (z.y b)).algHom z.i.toRatAlgHom)
   rw [hz, show z.i ∘ z.y = e ∘ y from funext fun b => (hy b).symm] at hκ
@@ -243,7 +243,7 @@ theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension :=
     ⟨3, j.comp e, fun _ => Iff.rfl⟩
   refine ⟨K, ‹_›, A, IndexSet.primeOfPadicEmbedding ((j.comp e).comp (algebraMap K _)), F.dim_eq,
     fun good => ?_⟩
-  obtain ⟨b, t, hb, b₀, le⟩ := ((F.inertiaFixesTorsion_iff one_ne_zero cover ⟨κ, kappa, hκ⟩
+  obtain ⟨b, t, hb, b₀, le⟩ := ((F.inertiaFixesTorsion_iff one_ne_zero cover ⟨κ, hKappaSpec, hκ⟩
     (mt (dividesInteger_iff_dvd E 2).1 (show ¬ 3 ∣ 2 by decide))).1 good E).1 0 (1, 0)
   obtain ⟨c, c₀, hc⟩ := theta_diagonal_eq_prod (ν := Fin g) h
   have value : ∀ b : BoundedCoordinatePair (Fin g) 8, ‖j κ‖ * ‖E.e (y b)‖ =
@@ -254,7 +254,7 @@ theorem exists_nontrivial_inertia_every_dim : NontrivialInertiaEveryDimension :=
       ((hc _).trans ?_))))
     norm_num [ellipticDivisionTheta, boundedToRealPair, integerRepresentatives]
   replace le := mul_le_mul_of_nonneg_left le (norm_nonneg (j κ))
-  have ne := mul_ne_zero (norm_ne_zero_iff.2 ((map_ne_zero j).2 kappa)) (norm_ne_zero_iff.2
+  have ne := mul_ne_zero (norm_ne_zero_iff.2 ((map_ne_zero j).2 hKappaSpec)) (norm_ne_zero_iff.2
     ((map_ne_zero E.e).2 b₀))
   rw [value] at ne
   rw [value, value, mul_le_mul_iff_right₀ (norm_pos_iff.2 ((map_ne_zero j).2 c₀))] at le

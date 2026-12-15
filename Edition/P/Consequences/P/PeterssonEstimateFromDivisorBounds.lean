@@ -61,11 +61,11 @@ private lemma scaled_height_rpow_le_inv_succ_sq (k : ℕ) {M δ : ℝ} (hM : 0 <
   rwa [show (-1 - δ) = -(1 + δ) by ring] at h2
 
 theorem petersson_bound_of_divisor_estimates : PeterssonBoundOfStripAndTail := by
-  intro S C hRelation24 hTailContraction hUnfoldBound hDiv n M f a hM hf ha
+  intro S C hRelation hTailContraction hUnfoldBound hDiv n M f a hM hf ha
   set δ : ℝ := 1 / ((n : ℝ) + 1) with hδ
   set e : ℝ := 1 / (((4 * n + 3 : ℕ) : ℝ) + 1) with he
   have he0 : 0 < e := by positivity
-  have heDelta : e = δ / 4 := by
+  have heEq : e = δ / 4 := by
     rw [he, hδ, div_div]
     congr 1
     push_cast
@@ -73,10 +73,10 @@ theorem petersson_bound_of_divisor_estimates : PeterssonBoundOfStripAndTail := b
   have hδ1 : δ ≤ 1 := by
     rw [hδ]
     exact (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
-  have hEpsilonFour : e ≤ 1 / 4 := by rw [heDelta]; linarith
+  have heLeQuarter : e ≤ 1 / 4 := by rw [heEq]; linarith
   have hC₁ : (0 : ℝ) ≤ (S (4 * n + 3) : ℝ) := Nat.cast_nonneg _
   set Z : ℝ := ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ 2 with hDataZ
-  have hZPos : 0 ≤ Z := tsum_nonneg fun k => by positivity
+  have hZNonneg : 0 ≤ Z := tsum_nonneg fun k => by positivity
   have hZ2 : Z ≤ 2 := tsum_inv_succ_sq_le_two
   set K : ℝ := 4 * (S (4 * n + 3) : ℝ) * 8 ^ (1 + e) * Z with hK
   have hK0 : 0 ≤ K := by positivity
@@ -85,18 +85,18 @@ theorem petersson_bound_of_divisor_estimates : PeterssonBoundOfStripAndTail := b
   rcases le_or_gt p 0 with hp0 | hp0
   · exact hp0.trans (by positivity)
   set T := ∑' k : ℕ, squareNormIntegral f (truncatedVerticalStrip 1 (((k : ℝ) + 1) ^ 2 / (8 * (M : ℝ) ^ 3))) with hT
-  have hTLe3 : T ≤ ENNReal.ofReal
+  have hTBound : T ≤ ENNReal.ofReal
       ((S (4 * n + 3) : ℝ) * 8 ^ (1 + e) * (M : ℝ) ^ (3 + 3 * e) * Z) := by
     rw [hDataZ, ← tsum_mul_left, ENNReal.ofReal_tsum_of_nonneg
       (fun k => by positivity) (summable_inv_succ_sq.mul_left _)]
     refine ENNReal.tsum_le_tsum fun k => ?_
-    refine (hRelation24 (4 * n + 3) M f a hM hf ha _ (by positivity)).trans
+    refine (hRelation (4 * n + 3) M f a hM hf ha _ (by positivity)).trans
       (ENNReal.ofReal_le_ofReal ?_)
     calc (S (4 * n + 3) : ℝ) * (((k : ℝ) + 1) ^ 2 / (8 * (M : ℝ) ^ 3)) ^ (-1 - e)
         ≤ (S (4 * n + 3) : ℝ) * (8 ^ (1 + e) * (M : ℝ) ^ (3 + 3 * e) * (1 / ((k : ℝ) + 1) ^ 2)) :=
           mul_le_mul_of_nonneg_left (scaled_height_rpow_le_inv_succ_sq k hMr he0) hC₁
       _ = _ := by ring
-  have hMainBound : (M.totient : ℝ) * (2 * M) * p ≤ K * (M : ℝ) ^ (3 + 3 * e) := by
+  have hTotientBound : (M.totient : ℝ) * (2 * M) * p ≤ K * (M : ℝ) ^ (3 + 3 * e) := by
     have h1 := (hTailContraction M f hM).2
     have h2 := hUnfoldBound M f hM
     have h3 : ((M.totient * (2 * M) : ℕ) : ℝ≥0∞) * ENNReal.ofReal p ≤
@@ -126,8 +126,8 @@ theorem petersson_bound_of_divisor_estimates : PeterssonBoundOfStripAndTail := b
     calc (M : ℝ) ≤ (M.totient : ℝ) * M.divisors.card := by exact_mod_cast h
       _ ≤ M.totient * ((C (4 * n + 3) : ℝ) * (M : ℝ) ^ e) :=
           mul_le_mul_of_nonneg_left (hDiv (4 * n + 3) M hM) (Nat.cast_nonneg _)
-  have hPowBound8 : (M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e = (M : ℝ) ^ 2 * (M : ℝ) ^ (1 + δ) := by
-    rw [← Real.rpow_add hMr, ← Real.rpow_natCast, ← Real.rpow_add hMr, heDelta]
+  have hPowEq : (M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e = (M : ℝ) ^ 2 * (M : ℝ) ^ (1 + δ) := by
+    rw [← Real.rpow_add hMr, ← Real.rpow_natCast, ← Real.rpow_add hMr, heEq]
     congr 1
     push_cast
     ring
@@ -138,14 +138,14 @@ theorem petersson_bound_of_divisor_estimates : PeterssonBoundOfStripAndTail := b
           mul_le_mul_of_nonneg_left hφ (by positivity)
       _ = (C (4 * n + 3) : ℝ) * (M : ℝ) ^ e * ((M.totient : ℝ) * (2 * M) * p) := by ring
       _ ≤ (C (4 * n + 3) : ℝ) * (M : ℝ) ^ e * (K * (M : ℝ) ^ (3 + 3 * e)) :=
-          mul_le_mul_of_nonneg_left hMainBound (by positivity)
+          mul_le_mul_of_nonneg_left hTotientBound (by positivity)
       _ = (C (4 * n + 3) : ℝ) * K * ((M : ℝ) ^ (3 + 3 * e) * (M : ℝ) ^ e) := by ring
       _ = 2 * (M : ℝ) ^ 2 * ((C (4 * n + 3) : ℝ) * K / 2 * (M : ℝ) ^ (1 + δ)) := by
-          rw [hPowBound8]; ring
+          rw [hPowEq]; ring
   have hp1 : p ≤ (C (4 * n + 3) : ℝ) * K / 2 * (M : ℝ) ^ (1 + δ) :=
     le_of_mul_le_mul_left key (by positivity)
   have hProdLe13 : 2 * ((8 : ℝ) ^ (1 + e) * Z) ≤ 64 := by
-    nlinarith [mul_le_mul (eight_rpow_one_add_le_sixteen hEpsilonFour) hZ2 hZPos (by norm_num : (0 : ℝ) ≤ 16)]
+    nlinarith [mul_le_mul (eight_rpow_one_add_le_sixteen heLeQuarter) hZ2 hZNonneg (by norm_num : (0 : ℝ) ≤ 16)]
   have hconst : (C (4 * n + 3) : ℝ) * K / 2 ≤ (peterssonBoundConstant S C n : ℝ) := by
     rw [peterssonBoundConstant, hK]
     push_cast

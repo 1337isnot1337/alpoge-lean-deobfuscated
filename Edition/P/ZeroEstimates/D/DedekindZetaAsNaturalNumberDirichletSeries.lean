@@ -111,14 +111,14 @@ theorem normPowHom_prime (w : ℂ) {p : ℕ} (hp : p.Prime) :
     normPowHom K w p = primeNormPow K w p := by
   simp [normPowHom, hp.ne_zero, hp.factorization]
 
-noncomputable def truncated_witt_normalization (w : ℂ) : Ideal (𝓞 K) →* ℂ where
+noncomputable def absNormNegCpowHom (w : ℂ) : Ideal (𝓞 K) →* ℂ where
   toFun I := (absNorm I : ℂ) ^ (-w)
   map_one' := by simp
   map_mul' I J := by simp [map_mul, Complex.natCast_mul_natCast_cpow]
 
 theorem normPowHom_idealNat (w : ℂ) {I : Ideal (𝓞 K)} (hI : I ≠ ⊥) :
     normPowHom K w (idealNat K I) = (absNorm I : ℂ) ^ (-w) := by
-  have h1 : (absNorm I : ℂ) ^ (-w) = truncated_witt_normalization K w I := rfl
+  have h1 : (absNorm I : ℂ) ^ (-w) = absNormNegCpowHom K w I := rfl
   conv_rhs => rw [h1, ← associated_iff_eq.mp (prod_normalizedFactors (ne_zero_of_ne_bot K hI))]
   rw [idealNat, map_multiset_prod, map_multiset_prod, Multiset.map_map]
   congr 1
@@ -160,9 +160,9 @@ theorem summable_norm_normPowHom {w : ℂ} (hw : 1 < w.re) :
     Summable fun n ↦ ‖normPowHom K w n‖ := by
   rw [← (idealNat_injective K).summable_iff fun n hn ↦ by
     rw [normPowHom_eq_zero_of_not_mem_range K w n hn, norm_zero]]
-  refine (summable_ideal_absNorm_neg_rpow K hw).congr fun I ↦ ?_
+  refine (summable_abs_norm_neg_rpow K hw).congr fun I ↦ ?_
   simp only [Function.comp_apply, normPowHom_idealNat K w I.2]
-  rw [Complex.norm_natCast_cpow_of_pos (fractional_ideal_abs_norm_pos K I), Complex.neg_re]
+  rw [Complex.norm_natCast_cpow_of_pos (abs_norm_pos_of_ne_bot K I), Complex.neg_re]
 
 theorem tsum_normPowHom_eq (w : ℂ) :
     ∑' n, normPowHom K w n = ∑' I : {I : Ideal (𝓞 K) // I ≠ ⊥}, (absNorm I.1 : ℂ) ^ (-w) := by

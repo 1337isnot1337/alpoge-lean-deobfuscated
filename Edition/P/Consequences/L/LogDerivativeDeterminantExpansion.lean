@@ -20,11 +20,11 @@ theorem det_log_derivative_expansion {K : Type} [Field K] [CharZero K] {d p m : 
     (Matrix.of fun i t => h (J i) (shiftDerivation t)).det = c ^ d * ∑ τ : Fin d → Fin m,
       (∏ i, A (J i) (τ i)) * (Matrix.of fun i t => shiftDerivation t (ℓ (τ i)) / ℓ (τ i)).det := by
   classical
-  have hAction4 : (fun i t => h (J i) (shiftDerivation t)) = fun i => c • ∑ l, A (J i) l • fun t => shiftDerivation t (ℓ l) / ℓ l := by
+  have hFunEq : (fun i t => h (J i) (shiftDerivation t)) = fun i => c • ∑ l, A (J i) l • fun t => shiftDerivation t (ℓ l) / ℓ l := by
     funext i t
     simp [hh, Finset.sum_apply]
   change (Matrix.detRowAlternating (n := Fin d) (R := K)).toMultilinearMap (fun i t => h (J i) (shiftDerivation t)) = _
-  rw [hAction4, MultilinearMap.map_smul_univ, MultilinearMap.map_sum, smul_eq_mul, Finset.prod_const,
+  rw [hFunEq, MultilinearMap.map_smul_univ, MultilinearMap.map_sum, smul_eq_mul, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin]
   congr 1
   refine Finset.sum_congr rfl fun τ _ => ?_

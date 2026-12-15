@@ -146,32 +146,32 @@ theorem retract_quadratic_error_bound {X : S.G.RationalPoint2 S.E} (hX : R.Small
   have hNonzero := R.denominator_ne_zero hX
   have hvo := R.valuation_denominator_eq_one hX
   set γ := R.size X
-  set rational_phase_finite_order := eval (R.normalizedRep2 X) (R.f R.o)
-  set TriBits := eval (R.normalizedRep2 X) (R.f l)
+  set evalBase := eval (R.normalizedRep2 X) (R.f R.o)
+  set evalLine := eval (R.normalizedRep2 X) (R.f l)
   set al := ∑ i, R.integralRetractionCoeffs l i * (R.normalizedRep2 X i - R.e i)
-  set sign2 := ∑ i, R.integralRetractionCoeffs R.o i * (R.normalizedRep2 X i - R.e i)
+  set linearBase := ∑ i, R.integralRetractionCoeffs R.o i * (R.normalizedRep2 X i - R.e i)
   have hγ : γ ≤ 1 := hX.size_lt_one2.le
-  have hGammaMul : γ * γ ≤ γ := mul_le_of_le_one_left' hγ
-  have hrAux : O.valuation (TriBits - R.e l - al) ≤ γ * γ := R.approx hX l
-  have hro : O.valuation (rational_phase_finite_order - 1 - sign2) ≤ γ * γ := by simpa [R.inChart.2.1] using R.approx hX R.o
-  have haLe4 : O.valuation al ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem l) ((R.size_le_iff3 X _).1 le_rfl)
-  have hao : O.valuation sign2 ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem R.o) ((R.size_le_iff3 X _).1 le_rfl)
-  have hControl8 : O.valuation (rational_phase_finite_order - 1) ≤ γ := R.valuation_denominator_sub_one_le hX
-  have hsum : ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 X i - R.e i) = al - R.e l * sign2 := by
+  have hGammaSq : γ * γ ≤ γ := mul_le_of_le_one_left' hγ
+  have hApprox : O.valuation (evalLine - R.e l - al) ≤ γ * γ := R.approx hX l
+  have hro : O.valuation (evalBase - 1 - linearBase) ≤ γ * γ := by simpa [R.inChart.2.1] using R.approx hX R.o
+  have hAlVal : O.valuation al ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem l) ((R.size_le_iff3 X _).1 le_rfl)
+  have hao : O.valuation linearBase ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem R.o) ((R.size_le_iff3 X _).1 le_rfl)
+  have hValSub : O.valuation (evalBase - 1) ≤ γ := R.valuation_denominator_sub_one_le hX
+  have hsum : ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 X i - R.e i) = al - R.e l * linearBase := by
     show ∑ i, (R.integralRetractionCoeffs l i - R.e l * R.integralRetractionCoeffs R.o i) * (R.normalizedRep2 X i - R.e i) =
       ∑ i, R.integralRetractionCoeffs l i * (R.normalizedRep2 X i - R.e i) - R.e l * ∑ i, R.integralRetractionCoeffs R.o i * (R.normalizedRep2 X i - R.e i)
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   have key : R.normalizedRep2 (R.energy X) l - R.e l - ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 X i - R.e i) =
-      rational_phase_finite_order⁻¹ * ((TriBits - R.e l - al) - R.e l * (rational_phase_finite_order - 1 - sign2) - (al - R.e l * sign2) * (rational_phase_finite_order - 1)) := by
+      evalBase⁻¹ * ((evalLine - R.e l - al) - R.e l * (evalBase - 1 - linearBase) - (al - R.e l * linearBase) * (evalBase - 1)) := by
     rw [hsum, (R.retract_normalized_coordinates hX hG).2.2]
-    have hinv : rational_phase_finite_order⁻¹ * rational_phase_finite_order = 1 := inv_mul_cancel₀ hNonzero
+    have hinv : evalBase⁻¹ * evalBase = 1 := inv_mul_cancel₀ hNonzero
     dsimp only
-    linear_combination (R.e l + al - R.e l * sign2) * hinv
+    linear_combination (R.e l + al - R.e l * linearBase) * hinv
   rw [key, map_mul, map_inv₀, hvo, inv_one, one_mul]
-  refine O.valuation.map_sub_le (O.valuation.map_sub_le hrAux (valuation_mul_le_of_mem O (R.integral l) hro)) ?_
+  refine O.valuation.map_sub_le (O.valuation.map_sub_le hApprox (valuation_mul_le_of_mem O (R.integral l) hro)) ?_
   rw [map_mul]
-  exact mul_le_mul' (O.valuation.map_sub_le haLe4 (valuation_mul_le_of_mem O (R.integral l) hao)) hControl8
+  exact mul_le_mul' (O.valuation.map_sub_le hAlVal (valuation_mul_le_of_mem O (R.integral l) hao)) hValSub
 
 theorem retract_small_and_size_le {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) (hG : X ∈ R.G₀) :
     R.Small2 (R.energy X) ∧ R.size (R.energy X) ≤ R.size X := by
@@ -204,15 +204,15 @@ theorem coordinates_arithmetic_action (τ : S.E ≃ₐ[S.k] S.E) {Y : S.G.Ration
 theorem arithmetic_action_retract_eq (τ : S.E ≃ₐ[S.k] S.E) (hτ : ∀ l m, τ ((R.f l).coeff m) = (R.f l).coeff m) {X : S.G.RationalPoint2 S.E}
     (hX : R.Small2 X) (hG : X ∈ R.G₀) (hs : S.act2 τ X - X ∈ R.S₀) : S.act2 τ (R.energy X) = R.energy X := by
   obtain ⟨p', hp', -, hinv⟩ := R.retract X hG _ hX.has_transfer.1 hX.has_transfer.2 (R.denominator_ne_zero hX)
-  have hTauNonneg : (S.act2 τ X).Has2 fun l => τ (R.normalizedRep2 X l) :=
+  have hHasAction : (S.act2 τ X).Has2 fun l => τ (R.normalizedRep2 X l) :=
     S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) hX.has_transfer.1
-  have hMapEval3 : (X + (S.act2 τ X - X)).Has2 fun l => τ (R.normalizedRep2 X l) := by
-    simpa using hTauNonneg
+  have hHasShift : (X + (S.act2 τ X - X)).Has2 fun l => τ (R.normalizedRep2 X l) := by
+    simpa using hHasAction
   have ho : (fun l => τ (R.normalizedRep2 X l)) R.o = 1 := by simp [hX.has_transfer.2]
   have hfo : eval (fun l => τ (R.normalizedRep2 X l)) (R.f R.o) ≠ 0 := by
     rw [eval_alg_equiv_of_coeff_fixed τ _ (hτ R.o)]
     exact (map_ne_zero τ).2 (R.denominator_ne_zero hX)
-  have h := hinv _ hs _ hMapEval3 ho hfo
+  have h := hinv _ hs _ hHasShift ho hfo
   simp only [eval_alg_equiv_of_coeff_fixed τ _ (hτ _)] at h
   rw [R.retract_eq_of_has hp']
   exact importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) hp') h
@@ -245,9 +245,9 @@ theorem retract_size_nsmul_eq_of_periodic {X : S.G.RationalPoint2 S.E} (hX : R.S
     induction k with
     | zero => intro Y _ _; simp
     | succ k ih =>
-      intro Y hY hGEvalZero
+      intro Y hY hYStep
       rw [pow_succ, ← smul_smul]
-      exact le_trans (ih _ (GaussianRayAgreement.Small2.shift_nsmul _ hY R.n).1 (R.G₀.nsmul_mem hGEvalZero _)) (R.retract_size_nsmul_le hY hGEvalZero)
+      exact le_trans (ih _ (GaussianRayAgreement.Small2.shift_nsmul _ hY R.n).1 (R.G₀.nsmul_mem hYStep _)) (R.retract_size_nsmul_le hY hYStep)
   refine le_antisymm (R.retract_size_nsmul_le hX hG) ?_
   obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
   have h := hk i _ (GaussianRayAgreement.Small2.shift_nsmul _ hX R.n).1 (R.G₀.nsmul_mem hG _)
@@ -274,34 +274,34 @@ theorem le_retract_size_double_nsmul {X : S.G.RationalPoint2 S.E} (hX : R.Small2
   · rw [h0, mul_zero]; exact zero_le'
   set Q := R.energy X
   have hQ := (R.retract_small_and_size_le hX hG).1
-  have hInitial5 := R.retract_mem hX hG
+  have hEnergy := R.retract_mem hX hG
   have hpQ := (GaussianRayAgreement.Small2.shift_nsmul _ hQ p).1
-  have hpSmulMem := R.G₀.nsmul_mem hInitial5 p
-  have hGamma2 : γ ≤ 1 := hQ.size_lt_one2.le
-  have hAtomCount2 : R.size (p • Q) ≤ γ := le_trans (GaussianRayAgreement.Small2.size_nsmul_le _ hQ p)
-    (mul_le_of_le_one_left' (max_le (valuation_nat_cast_le_one3 O p) hGamma2))
-  have hEvalEq15 : R.size (R.energy Q) = γ := by rw [← hn, importedHeightGapProof, R.retract_nsmul_eq_retract_retract hX hG]
+  have hpSmulMem := R.G₀.nsmul_mem hEnergy p
+  have hGammaLe : γ ≤ 1 := hQ.size_lt_one2.le
+  have hSizeLe : R.size (p • Q) ≤ γ := le_trans (GaussianRayAgreement.Small2.size_nsmul_le _ hQ p)
+    (mul_le_of_le_one_left' (max_le (valuation_nat_cast_le_one3 O p) hGammaLe))
+  have hSizeEq : R.size (R.energy Q) = γ := by rw [← hn, importedHeightGapProof, R.retract_nsmul_eq_retract_retract hX hG]
   obtain ⟨l, hl⟩ := R.exists_coordinate_attaining_size (R.energy Q)
   have h1 := (GaussianRayAgreement.Small2.shift_nsmul _ hQ p).2
-  have h2 := le_trans (R.retract_quadratic_error_bound hpQ hpSmulMem l) (mul_le_mul' hAtomCount2 hAtomCount2)
-  have h3 := R.retract_quadratic_error_bound hQ hInitial5 l
+  have h2 := le_trans (R.retract_quadratic_error_bound hpQ hpSmulMem l) (mul_le_mul' hSizeLe hSizeLe)
+  have h3 := R.retract_quadratic_error_bound hQ hEnergy l
   have hmid : O.valuation (∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 (p • Q) i - R.e i - p * (R.normalizedRep2 Q i - R.e i))) ≤ γ * γ :=
     valuation_sum_mul_le O (R.point_mem_cone l) h1
-  have auxiliaryBlockCompatibility : R.normalizedRep2 (R.energy (p • Q)) l - R.e l - p * (R.normalizedRep2 (R.energy Q) l - R.e l) =
+  have hCoordEq : R.normalizedRep2 (R.energy (p • Q)) l - R.e l - p * (R.normalizedRep2 (R.energy Q) l - R.e l) =
       (R.normalizedRep2 (R.energy (p • Q)) l - R.e l - ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 (p • Q) i - R.e i)) +
       ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 (p • Q) i - R.e i - p * (R.normalizedRep2 Q i - R.e i)) -
       p * (R.normalizedRep2 (R.energy Q) l - R.e l - ∑ i, R.ratio_scalar_descends l i * (R.normalizedRep2 Q i - R.e i)) := by
     simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
     ring
-  have hUpper : O.valuation (R.normalizedRep2 (R.energy (p • Q)) l - R.e l - p * (R.normalizedRep2 (R.energy Q) l - R.e l)) ≤ γ * γ := by
-    rw [auxiliaryBlockCompatibility]
+  have hCoordVal : O.valuation (R.normalizedRep2 (R.energy (p • Q)) l - R.e l - p * (R.normalizedRep2 (R.energy Q) l - R.e l)) ≤ γ * γ := by
+    rw [hCoordEq]
     exact O.valuation.map_sub_le (O.valuation.map_add_le h2 hmid)
       (valuation_mul_le_of_mem O (natCast_mem O p) h3)
-  have hPowLe : O.valuation ((p : S.E) * (R.normalizedRep2 (R.energy Q) l - R.e l)) = O.valuation (p : S.E) * γ := by
-    rw [map_mul, ← hl, hEvalEq15]
+  have hValMul : O.valuation ((p : S.E) * (R.normalizedRep2 (R.energy Q) l - R.e l)) = O.valuation (p : S.E) * γ := by
+    rw [map_mul, ← hl, hSizeEq]
   have hlt : γ * γ < O.valuation (p : S.E) * γ := mul_lt_mul_of_pos_right hp (zero_lt_iff.2 h0)
-  have heq := Valuation.map_eq_of_sub_lt _ (lt_of_le_of_lt hUpper (hPowLe ▸ hlt))
-  rw [importedHeightGapProof, R.retract_nsmul_nsmul_eq hX hG p, ← hPowLe, ← heq]
+  have heq := Valuation.map_eq_of_sub_lt _ (lt_of_le_of_lt hCoordVal (hValMul ▸ hlt))
+  rw [importedHeightGapProof, R.retract_nsmul_nsmul_eq hX hG p, ← hValMul, ← heq]
   exact Finset.le_sup' (fun l => O.valuation (R.normalizedRep2 (R.energy (p • Q)) l - R.e l)) (Finset.mem_univ l)
 
 end PolynomialRetraction
@@ -358,7 +358,7 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
     rw [hunit] at h
     exact lt_irrefl _ h
   set X : ℕ → S.G.RationalPoint2 S.E := fun i => p ^ i • w with hLiftEq
-  have hXG : ∀ i, X i ∈ R.G₀ := fun i => R.G₀.nsmul_mem hG _
+  have hXMem : ∀ i, X i ∈ R.G₀ := fun i => R.G₀.nsmul_mem hG _
   have hXs : ∀ i, R.Small2 (X i) := fun i => (GaussianRayAgreement.Small2.shift_nsmul _ hw _).1
   have hXSucc : ∀ i, X (i + 1) = p • X i := fun i => by
     simp only [hLiftEq, pow_succ, smul_smul, mul_comm]
@@ -377,27 +377,27 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
     rw [h1, add_nsmul, one_nsmul, mul_comm, ← smul_smul, hLiftEq]
     simp only [smul_comm (p ^ a) (p ^ i) w, hpa, smul_zero, zero_add]
   set V : ℕ → O.ValueGroup := fun i => R.importedHeightGapProof (X i) with hVDef
-  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXG i) hj (hper i)
-  have hStep17 : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
-    have h := R.retract_size_double_nsmul_le (hXs i) (hXG i) p
+  have hn : ∀ i, R.importedHeightGapProof (R.n • X i) = R.importedHeightGapProof (X i) := fun i => R.retract_size_nsmul_eq_of_periodic (hXs i) (hXMem i) hj (hper i)
+  have hVSucc : ∀ i, V (i + 1) ≤ max (O.valuation (p : S.E)) (V i) * V i := fun i => by
+    have h := R.retract_size_double_nsmul_le (hXs i) (hXMem i) p
     rw [← hXSucc, hn (i + 1)] at h
     exact h
-  have hStrict3 : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXG i)) (hXs i).size_lt_one2
+  have hVLt : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXMem i)) (hXs i).size_lt_one2
   have hDecrease2 : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
-    lt_of_le_of_lt (hStep17 i) (by
-      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hStrict3 i)) (zero_lt_iff.2 h0))
+    lt_of_le_of_lt (hVSucc i) (by
+      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hVLt i)) (zero_lt_iff.2 h0))
   have hz : ∀ i, V i = 0 → V (i + 1) = 0 := fun i h0 =>
-    le_antisymm (by simpa [h0] using hStep17 i) zero_le'
-  have productConfig : ∀ i, a ≤ i → V i = 0 := fun i hi => by
+    le_antisymm (by simpa [h0] using hVSucc i) zero_le'
+  have hVZero : ∀ i, a ≤ i → V i = 0 := fun i hi => by
     have hXZero : X i = 0 := by
       simp only [hLiftEq]
       rw [show p ^ i = p ^ (i - a) * p ^ a by rw [← pow_add, Nat.sub_add_cancel hi], ← smul_smul, hpa,
         smul_zero]
     simp only [hVDef, hXZero, R.retract_size_zero]
-  have hValPNeZero : O.valuation (p : S.E) ≠ 0 := by
+  have hpValNe : O.valuation (p : S.E) ≠ 0 := by
     rw [Ne, map_eq_zero]
     exact_mod_cast hp.ne_zero
-  have hLow4 : ∀ i, V i ≠ 0 → O.valuation (p : S.E) ≤ V i := by
+  have hpValLe : ∀ i, V i ≠ 0 → O.valuation (p : S.E) ≤ V i := by
     intro i h0
     by_contra hcon
     push_neg at hcon
@@ -406,22 +406,22 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
       induction k with
       | zero => exact ⟨h0, hcon⟩
       | succ k ih =>
-        have hl := R.le_retract_size_double_nsmul (hXs (i + k)) (hXG (i + k)) p (hn (i + k)) ih.2
+        have hl := R.le_retract_size_double_nsmul (hXs (i + k)) (hXMem (i + k)) p (hn (i + k)) ih.2
         rw [← hXSucc, hn (i + k + 1)] at hl
-        refine ⟨fun hZero => ?_, lt_trans (hDecrease2 _ ih.1) ih.2⟩
-        have : O.valuation (p : S.E) * V (i + k) = 0 := le_antisymm (hZero ▸ hl) zero_le'
+        refine ⟨fun hMem => ?_, lt_trans (hDecrease2 _ ih.1) ih.2⟩
+        have : O.valuation (p : S.E) * V (i + k) = 0 := le_antisymm (hMem ▸ hl) zero_le'
         rcases mul_eq_zero.1 this with h | h
-        · exact hValPNeZero h
+        · exact hpValNe h
         · exact ih.1 h
-    exact (key a).1 (productConfig (i + a) (by omega))
+    exact (key a).1 (hVZero (i + a) (by omega))
   have hmem : ∀ i, V i ≠ 0 → V i ∈ {γ | O.valuation (p : S.E) ≤ γ ∧ γ ≤ 1 ∧
       ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = γ} := fun i h0 =>
-    ⟨hLow4 i h0, (hStrict3 i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXG i) (hActionMem i)⟩
+    ⟨hpValLe i h0, (hVLt i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXMem i) (hActionMem i)⟩
   have hK := eq_zero_of_finite_strict_descent V _ hSegment2 hmem hDecrease2 hz
   set K := hSegment2.toFinset.card
-  have hps := R.retract_small_and_size_le (hXs K) (hXG K)
+  have hps := R.retract_small_and_size_le (hXs K) (hXMem K)
   have h0 : R.energy (X K) = 0 := GaussianRayAgreement.Small2.eq_zero_of_size_eq_zero _ hps.1 hK
-  have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXG K)).2
+  have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXMem K)).2
   rw [h0, zero_sub, neg_mem_iff] at h
   rw [← smul_smul]
   exact h
@@ -430,18 +430,18 @@ end ReductionTorsionBoundReduction
 
 open ReductionTorsionBoundReduction in
 theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
-  intro hComp hSubdatum exists_retract hReduced hLoc S K _ _ _ _ P hP
+  intro hComp hSubdatum exists_retract hStabInput hSpecInput S K _ _ _ _ P hP
   classical
-  obtain ⟨S₀, hSZero⟩ := hComp S (S.specialisationStabilizer P) (hSubdatum S K P hP).1
+  obtain ⟨S₀, hS0⟩ := hComp S (S.specialisationStabilizer P) (hSubdatum S K P hP).1
   obtain ⟨G₀, hG₀⟩ := hComp S ⊤ fun _ _ => trivial
-  obtain ⟨o, e, he, hMulNeZero⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (0 : S.G.RationalPoint2 S.E)
-  obtain ⟨n, f, hn, hfe, hf⟩ := exists_retract S K P hP S₀ G₀ hSZero hG₀ o e he hMulNeZero
+  obtain ⟨o, e, he, heSpec⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (0 : S.G.RationalPoint2 S.E)
+  obtain ⟨n, f, hn, hfe, hf⟩ := exists_retract S K P hP S₀ G₀ hS0 hG₀ o e he heSpec
   let B : Finset S.E := (Finset.univ.biUnion fun l => (f l).support.image (f l).coeff) ∪ Finset.univ.image e
   refine ⟨IntermediateField.adjoin S.k (B : Set S.E), insert ((n : S.E)⁻¹) B, ?_, ?_⟩
   · exact IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
-  intro O hGood hT p hp hValLt17 I hI hSegment2
+  intro O hO hT p hp hValLt17 I hI hSegment2
   have hB : ∀ b ∈ B, b ∈ O := fun b hb => hT b (Finset.mem_insert_of_mem hb)
-  have hMemWitt : ∀ l, e l ∈ O := fun l =>
+  have heMem : ∀ l, e l ∈ O := fun l =>
     hB _ (Finset.mem_union_right _ (Finset.mem_image_of_mem e (Finset.mem_univ l)))
   have hcoeff : ∀ l m, (f l).coeff m ∈ O := by
     intro l m
@@ -451,30 +451,30 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
     · rw [MvPolynomial.notMem_support_iff.1 hm]
       exact zero_mem O
   haveI := hG₀.2.1
-  haveI := hSZero.2.1
-  set hGBound := (G₀.addSubgroupOf ⊤).index
+  haveI := hS0.2.1
+  set indexG := (G₀.addSubgroupOf ⊤).index
   set n₀ := (S₀.addSubgroupOf (S.specialisationStabilizer P)).index
-  have hUpperBound11 : hGBound ≠ 0 := AddSubgroup.FiniteIndex.index_ne_zero
+  have hIndexNe : indexG ≠ 0 := AddSubgroup.FiniteIndex.index_ne_zero
   have hn₀ : n₀ ≠ 0 := AddSubgroup.FiniteIndex.index_ne_zero
-  have hGAux2 : ∀ x, hGBound • x ∈ G₀ := fun x => by
+  have hNsmulMem : ∀ x, indexG • x ∈ G₀ := fun x => by
     have h := AddSubgroup.nsmul_index_mem (G₀.addSubgroupOf ⊤) ⟨x, trivial⟩
     rwa [AddSubgroup.mem_addSubgroupOf] at h
-  have hS3 : ∀ x ∈ S.specialisationStabilizer P, n₀ • x ∈ S₀ := fun x hx => by
+  have hNsmulS0 : ∀ x ∈ S.specialisationStabilizer P, n₀ • x ∈ S₀ := fun x hx => by
     have h := AddSubgroup.nsmul_index_mem (S₀.addSubgroupOf (S.specialisationStabilizer P)) ⟨x, hx⟩
     rwa [AddSubgroup.mem_addSubgroupOf] at h
   have hle : S₀ ≤ G₀ := fun s hs => by
-    obtain ⟨s', -, rfl⟩ := hSZero.2.2.1 hGBound hUpperBound11 s hs
-    exact hGAux2 s'
+    obtain ⟨s', -, rfl⟩ := hS0.2.2.1 indexG hIndexNe s hs
+    exact hNsmulMem s'
   have hunit : O.valuation (n : S.E) = 1 := by
     haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
-    have hnNonneg : O.valuation (n : S.E) ≠ 0 := by
+    have hnValNe : O.valuation (n : S.E) ≠ 0 := by
       rw [Ne, map_eq_zero]
       exact_mod_cast hn
     have hinv : O.valuation ((n : S.E)⁻¹) ≤ 1 := (O.valuation_le_one_iff _).2 (hT _ (Finset.mem_insert_self _ _))
     rw [map_inv₀] at hinv
-    exact le_antisymm (valuation_nat_cast_le_one3 O n) ((inv_le_one₀ (zero_lt_iff.2 hnNonneg)).1 hinv)
+    exact le_antisymm (valuation_nat_cast_le_one3 O n) ((inv_le_one₀ (zero_lt_iff.2 hnValNe)).1 hinv)
   let C : GaussianRayAgreement S O :=
-    { o, e, inChart := he, zeroEval := hMulNeZero, integral := hMemWitt, add := (hLoc S O hGood).1 o e he hMulNeZero hMemWitt }
+    { o, e, inChart := he, zeroEval := heSpec, integral := heMem, add := (hSpecInput S O hO).1 o e he heSpec heMem }
   let R : PolynomialRetraction S O :=
     { C with n, f, S₀, G₀, n_ne_zero := hn, evalEq := hfe, coeff_mem := hcoeff, le := hle, retract := hf }
   have hfix : ∀ τ ∈ I, ∀ b ∈ B, τ b = b := fun τ hτ b hb =>
@@ -487,32 +487,32 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
         (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, Finset.mem_image_of_mem _ hm⟩))
     · change τ ((f l).coeff m) = (f l).coeff m
       rw [MvPolynomial.notMem_support_iff.1 hm, map_zero]
-  obtain ⟨PrimeFieldClosure, hK⟩ := R.finite_bddAbove hunit p hp hValLt17 I hI' hSegment2
-  obtain ⟨H, H₁, -, hH₁, -⟩ := hReduced S O hGood
-  refine ⟨n * p ^ PrimeFieldClosure * (n₀ * hGBound), mul_ne_zero (mul_ne_zero hn (pow_ne_zero _ hp.ne_zero)) (mul_ne_zero hn₀ hUpperBound11), ?_⟩
-  intro u hu hcong hTau
-  set w := (n₀ * hGBound) • u with hw
+  obtain ⟨hReduce, hK⟩ := R.finite_bddAbove hunit p hp hValLt17 I hI' hSegment2
+  obtain ⟨H, H₁, -, hH₁, -⟩ := hStabInput S O hO
+  refine ⟨n * p ^ hReduce * (n₀ * indexG), mul_ne_zero (mul_ne_zero hn (pow_ne_zero _ hp.ne_zero)) (mul_ne_zero hn₀ hIndexNe), ?_⟩
+  intro u hu hcong hNotMem
+  set w := (n₀ * indexG) • u with hw
   have hwG : w ∈ G₀ := by
-    rw [hw, show (n₀ * hGBound) • u = hGBound • n₀ • u by rw [smul_smul, Nat.mul_comm hGBound n₀]]
-    exact hGAux2 _
+    rw [hw, show (n₀ * indexG) • u = indexG • n₀ • u by rw [smul_smul, Nat.mul_comm indexG n₀]]
+    exact hNsmulMem _
   have hus : R.Small2 u := GaussianRayAgreement.small_of_reduces_to_zero C hcong
   have hws : R.Small2 w := (GaussianRayAgreement.Small2.shift_nsmul _ hus _).1
   have hm0 : addOrderOf u ≠ 0 := hu.addOrderOf_pos.ne'
-  obtain ⟨a, m', hNotDvd2, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm0 p hp.ne_one
+  obtain ⟨a, m', hNotDvd, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm0 p hp.ne_one
   have hpa : p ^ a • w = 0 := by
     have hy : p ^ a • w ∈ H₁ := H₁.nsmul_mem (H₁.nsmul_mem ((hH₁ u).2 hcong) _) _
     have hSmulPowZero : m' • p ^ a • w = 0 := by
       have h0 := addOrderOf_nsmul_eq_zero u
       rw [hm] at h0
-      rw [hw, smul_smul, smul_smul, show m' * p ^ a * (n₀ * hGBound) = (n₀ * hGBound) * (p ^ a * m') by ring, ← smul_smul,
+      rw [hw, smul_smul, smul_smul, show m' * p ^ a * (n₀ * indexG) = (n₀ * indexG) * (p ^ a * m') by ring, ← smul_smul,
         h0, smul_zero]
-    exact (hLoc S O hGood).2 _ m' ((hH₁ _).1 hy) (valuation_natCast_eq_one_of_not_dvd O hp hValLt17 hNotDvd2) hSmulPowZero
-  have hTauEq3 : ∀ τ ∈ I, S.act2 τ w - w ∈ S₀ := fun τ hτ => by
-    rw [hw, show (n₀ * hGBound) • u = hGBound • n₀ • u by rw [smul_smul, Nat.mul_comm hGBound n₀], map_nsmul, map_nsmul,
+    exact (hSpecInput S O hO).2 _ m' ((hH₁ _).1 hy) (valuation_natCast_eq_one_of_not_dvd O hp hValLt17 hNotDvd) hSmulPowZero
+  have hActionW : ∀ τ ∈ I, S.act2 τ w - w ∈ S₀ := fun τ hτ => by
+    rw [hw, show (n₀ * indexG) • u = indexG • n₀ • u by rw [smul_smul, Nat.mul_comm indexG n₀], map_nsmul, map_nsmul,
       ← nsmul_sub, ← nsmul_sub]
-    exact S₀.nsmul_mem (hS3 _ (hTau τ hτ)) _
-  have h := hK w a hwG hws hpa hTauEq3
-  rw [show n * p ^ PrimeFieldClosure * (n₀ * hGBound) = (n * p ^ PrimeFieldClosure) * (n₀ * hGBound) from rfl, ← smul_smul]
-  exact hSZero.1 h
+    exact S₀.nsmul_mem (hNsmulS0 _ (hNotMem τ hτ)) _
+  have h := hK w a hwG hws hpa hActionW
+  rw [show n * p ^ hReduce * (n₀ * indexG) = (n * p ^ hReduce) * (n₀ * indexG) from rfl, ← smul_smul]
+  exact hS0.1 h
 
 end ArithmeticResults.LogCotangent2

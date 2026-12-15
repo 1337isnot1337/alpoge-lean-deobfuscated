@@ -95,7 +95,7 @@ theorem frobenius_height_reduction : houseReduction := by
           rw [← sq]; exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT (by norm_num)) hLamNonneg
       _ ≤ v ^ 2 := hlt
   have hRLeU : (Ω.r : ℝ) ≤ U := by exact_mod_cast hInnerSpec
-  have hBase4 : logHouse (1 : 𝓞 A.F) ≤ 0 := by
+  have hOneLeZero : logHouse (1 : 𝓞 A.F) ≤ 0 := by
     simpa using (hf (0 : 𝓞 A.F) 0).2.2.2.2.2.2.1 1 0 le_rfl (by simp)
   refine
     { Q_lower_bound := hQLowerBound
@@ -334,7 +334,7 @@ theorem frobenius_height_reduction : houseReduction := by
     change degreeErrorConstant A.F ≤ J ∧ (Ω.r : ℝ) ≤ J / (Q : ℝ) ∧ ∀ I, logHouse (Ω.mon I) ≤ if I = ∅ then 0 else Ω.x
     refine ⟨hP.par.size.2.2.1, ?_, fun I => by
       split_ifs with hI
-      exacts [by rw [hI, Ω.one]; exact hBase4, Ω.le.1 I]⟩
+      exacts [by rw [hI, Ω.one]; exact hOneLeZero, Ω.le.1 I]⟩
     rw [le_div_iff₀ hQPos]
     calc (Ω.r : ℝ) * Q ≤ U * U := by
           gcongr; exact_mod_cast (le_self_pow₀ hOneLeQ (by norm_num)).trans hQPowHundredLeU

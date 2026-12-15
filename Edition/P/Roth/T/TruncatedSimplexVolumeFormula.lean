@@ -61,7 +61,7 @@ private lemma volume_eq_lintegral_insertNth {m : ℕ} (i : Fin (m + 1)) {S : Set
 
 private lemma lintegral_eq_intervalIntegral_of_support {F : ℝ → ℝ≥0∞} {g : ℝ → ℝ} {c : ℝ}
     (hc : 0 ≤ c) (hg : Continuous g) (hg0 : ∀ t ∈ Icc 0 c, 0 ≤ g t)
-    (hBounds2 : ∀ t ∈ Ioo 0 c, F t = ENNReal.ofReal (g t)) (hout : ∀ t ∉ Icc 0 c, F t = 0) :
+    (hEqOnIoo : ∀ t ∈ Ioo 0 c, F t = ENNReal.ofReal (g t)) (hout : ∀ t ∉ Icc 0 c, F t = 0) :
     ∫⁻ t, F t = ENNReal.ofReal (∫ t in (0)..c, g t) := by
   have h1 : ∫⁻ t, F t = ∫⁻ t in Icc 0 c, F t := by
     rw [← lintegral_indicator measurableSet_Icc]
@@ -71,7 +71,7 @@ private lemma lintegral_eq_intervalIntegral_of_support {F : ℝ → ℝ≥0∞} 
     · simp [ht]
     · simp [ht, hout t ht]
   rw [h1, setLIntegral_congr (Ioo_ae_eq_Icc (a := (0 : ℝ)) (b := c)).symm,
-    setLIntegral_congr_fun measurableSet_Ioo hBounds2, setLIntegral_congr Ioo_ae_eq_Ioc,
+    setLIntegral_congr_fun measurableSet_Ioo hEqOnIoo, setLIntegral_congr Ioo_ae_eq_Ioc,
     intervalIntegral.integral_of_le hc, ofReal_integral_eq_lintegral_ofReal]
   · exact hg.integrableOn_Icc.mono_set Ioc_subset_Icc_self
   · exact (ae_restrict_iff' measurableSet_Ioc).2
@@ -173,27 +173,27 @@ private lemma integral_splitSimplexVolume (a b : ℕ) (E V : ℝ) :
   field_simp
   ring
 
-private lemma splitSimplexVolume_nonneg (a b : ℕ) {E V : ℝ} (hV : 0 ≤ V) (hComp12 : V ≤ E) :
+private lemma splitSimplexVolume_nonneg (a b : ℕ) {E V : ℝ} (hV : 0 ≤ V) (hVLeE : V ≤ E) :
     0 ≤ splitSimplexVolume a b E V :=
   Finset.sum_nonneg fun k _ => div_nonneg
-    (mul_nonneg (pow_nonneg hV _) (pow_nonneg (sub_nonneg.2 hComp12) _)) (by positivity)
+    (mul_nonneg (pow_nonneg hV _) (pow_nonneg (sub_nonneg.2 hVLeE) _)) (by positivity)
 
 private lemma volume_truncatedSimplex : ∀ (a m : ℕ) (X : Finset (Fin m)) (E V : ℝ), X.card = a →
     0 < V → V ≤ E → volume (truncatedSimplex m X E V) = ENNReal.ofReal (splitSimplexVolume a (m - a) E V)
-  | 0, m, X, E, V, hX, hV, hComp12 => by
+  | 0, m, X, E, V, hX, hV, hVLeE => by
     rw [Finset.card_eq_zero] at hX
     subst hX
     have h : truncatedSimplex m ∅ E V = scaledSimplex m E := by
       ext v
       simp [truncatedSimplex, scaledSimplex, hV]
-    rw [h, volume_scaledSimplex m E (hV.le.trans hComp12), Nat.sub_zero, splitSimplexVolume_zero]
-  | a + 1, 0, X, E, V, hX, hV, hComp12 => by
+    rw [h, volume_scaledSimplex m E (hV.le.trans hVLeE), Nat.sub_zero, splitSimplexVolume_zero]
+  | a + 1, 0, X, E, V, hX, hV, hVLeE => by
     have : X.card = 0 := by
       rw [Finset.card_eq_zero]
       ext x
       exact x.elim0
     omega
-  | a + 1, m + 1, X, E, V, hX, hV, hComp12 => by
+  | a + 1, m + 1, X, E, V, hX, hV, hVLeE => by
     obtain ⟨i, hi⟩ : X.Nonempty := Finset.card_pos.1 (by omega)
     have hX' : (Finset.univ.filter (fun k => i.succAbove k ∈ X)).card = a := by
       have h := sum_eq_add_sum_succAbove X hi (fun _ => (1 : ℕ))
@@ -233,38 +233,38 @@ private lemma splitSimplexVolume_eq_binomialUpperTail (n : ℕ) (hn : 1 ≤ n) (
   have h3 : 2 * n - 1 = (n + k) + (n - 1 - k) := by omega
   have f1 : ((n + k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)
   have f2 : ((n - 1 - k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)
-  have hCombined3 : (((n + k) + (n - 1 - k)).factorial : ℝ) ≠ 0 :=
+  have hFactNe : (((n + k) + (n - 1 - k)).factorial : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _)
   rw [Nat.cast_choose ℝ h1, h2, h3, pow_add, one_sub_div hE.ne', div_pow, div_pow]
   field_simp
   ring
 
 theorem weighted_truncated_simplex_volume : WeightedSimplexVolumeFormula := by
-  intro n w X E V hn hw hX hE hV hComp12
-  have hProdBound : 0 < ∏ j, w j := Finset.prod_pos fun j _ => hw j
+  intro n w X E V hn hw hX hE hV hVLeE
+  have hProdPos : 0 < ∏ j, w j := Finset.prod_pos fun j _ => hw j
   have hL : ∀ u, Matrix.toLin' (Matrix.diagonal w) u = fun j => w j * u j := fun u => by
     ext j
     simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
-  have hDetAux4 : LinearMap.det (Matrix.toLin' (Matrix.diagonal w)) = ∏ j, w j := by
+  have hDetEq : LinearMap.det (Matrix.toLin' (Matrix.diagonal w)) = ∏ j, w j := by
     rw [LinearMap.det_toLin', Matrix.det_diagonal]
   have hpre : ∀ S, volume (Matrix.toLin' (Matrix.diagonal w) ⁻¹' S) =
       ENNReal.ofReal (∏ j, w j)⁻¹ * volume S := by
     intro S
-    rw [Measure.addHaar_preimage_linearMap _ (by rw [hDetAux4]; exact hProdBound.ne'), hDetAux4,
-      abs_of_pos (inv_pos.2 hProdBound)]
+    rw [Measure.addHaar_preimage_linearMap _ (by rw [hDetEq]; exact hProdPos.ne'), hDetEq,
+      abs_of_pos (inv_pos.2 hProdPos)]
   have hnn : ∀ j (x : ℝ), 0 ≤ w j * x ↔ 0 ≤ x := fun j x => mul_nonneg_iff_of_pos_left (hw j)
-  have hEstimate : {u : Fin (2 * n - 1) → ℝ | (∀ j, 0 ≤ u j) ∧ ∑ j, w j * u j ≤ E ∧
+  have hSetEq : {u : Fin (2 * n - 1) → ℝ | (∀ j, 0 ≤ u j) ∧ ∑ j, w j * u j ≤ E ∧
       ∑ j ∈ X, w j * u j < V} =
       Matrix.toLin' (Matrix.diagonal w) ⁻¹' truncatedSimplex (2 * n - 1) X E V := by
     ext u
     simp only [mem_ofPred_eq, mem_preimage, hL, truncatedSimplex, hnn]
-  have hRegion2 : {u : Fin (2 * n - 1) → ℝ | (∀ j, 0 ≤ u j) ∧ ∑ j, w j * u j ≤ E} =
+  have hSimplexEq : {u : Fin (2 * n - 1) → ℝ | (∀ j, 0 ≤ u j) ∧ ∑ j, w j * u j ≤ E} =
       Matrix.toLin' (Matrix.diagonal w) ⁻¹' scaledSimplex (2 * n - 1) E := by
     ext u
     simp only [mem_ofPred_eq, mem_preimage, hL, scaledSimplex, hnn]
   have hfac : (0 : ℝ) < (2 * n - 1).factorial := Nat.cast_pos.2 (Nat.factorial_pos _)
   refine ⟨?_, ?_⟩
-  · rw [hEstimate, hpre]
+  · rw [hSetEq, hpre]
     rcases hV.eq_or_lt with h0 | h0
     · subst h0
       have h : truncatedSimplex (2 * n - 1) X E 0 = ∅ := by
@@ -276,14 +276,14 @@ theorem weighted_truncated_simplex_volume : WeightedSimplexVolumeFormula := by
         exact Finset.sum_eq_zero fun i _ => by rw [zero_pow (by omega)]; ring
       rw [h, measure_empty, mul_zero, hb]
       simp
-    · rw [volume_truncatedSimplex n _ X E V hX h0 hComp12, ENNReal.toReal_mul,
-        ENNReal.toReal_ofReal (inv_nonneg.2 hProdBound.le),
-        ENNReal.toReal_ofReal (splitSimplexVolume_nonneg _ _ h0.le hComp12),
+    · rw [volume_truncatedSimplex n _ X E V hX h0 hVLeE, ENNReal.toReal_mul,
+        ENNReal.toReal_ofReal (inv_nonneg.2 hProdPos.le),
+        ENNReal.toReal_ofReal (splitSimplexVolume_nonneg _ _ h0.le hVLeE),
         show 2 * n - 1 - n = n - 1 by omega,
         splitSimplexVolume_eq_binomialUpperTail n hn E V hE]
       field_simp
-  · rw [hRegion2, hpre, volume_scaledSimplex _ E hE.le, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (inv_nonneg.2 hProdBound.le), ENNReal.toReal_ofReal (by positivity)]
+  · rw [hSimplexEq, hpre, volume_scaledSimplex _ E hE.le, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal (inv_nonneg.2 hProdPos.le), ENNReal.toReal_ofReal (by positivity)]
     field_simp
 
 end ArithmeticCore.Roth2

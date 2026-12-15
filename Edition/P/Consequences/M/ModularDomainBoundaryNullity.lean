@@ -45,13 +45,13 @@ private lemma fundamental_domain_boundary_null : volume.comap UpperHalfPlane.coe
     (t := Metric.sphere 0 1 ∪ ({z : ℂ | z.re = 1 / 2} ∪ {z : ℂ | z.re = -(1 / 2)}))
     ?_ (measure_union_null (Measure.addHaar_sphere _ _ _)
       (measure_union_null (volume_vertical_line_eq_zero _) (volume_vertical_line_eq_zero _)))
-  rintro z ⟨⟨hMapAux4, h1, hTailBound⟩, hnot⟩
+  rintro z ⟨⟨hzLower, h1, hzUpper⟩, hnot⟩
   simp only [Set.mem_ofPred_eq, not_and, not_lt] at hnot
-  have hz := hnot hMapAux4
+  have hz := hnot hzLower
   simp only [Set.mem_union, Metric.mem_sphere, dist_zero_right, Set.mem_ofPred_eq]
   rcases h1.lt_or_eq with h1 | h1
-  · have hContRestrict := (hz h1).antisymm hTailBound
-    rcases abs_eq (by norm_num : (0 : ℝ) ≤ 1 / 2) |>.mp hContRestrict.symm with h | h
+  · have hAbsEq := (hz h1).antisymm hzUpper
+    rcases abs_eq (by norm_num : (0 : ℝ) ≤ 1 / 2) |>.mp hAbsEq.symm with h | h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
   · exact Or.inl h1.symm

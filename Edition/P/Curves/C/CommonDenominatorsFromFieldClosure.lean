@@ -41,24 +41,24 @@ theorem polynomial_relation_of_algebraic : CommonDenominatorStep := by
   obtain ⟨p, hp0, hpα⟩ := hα
   set S := Subring.closure (Set.range w) with hS4
   let q : Polynomial K := p.map (algebraMap (Subfield.closure (Set.range w)) K)
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff
+  have hqNe : q ≠ 0 := (Polynomial.map_ne_zero_iff
     (algebraMap (Subfield.closure (Set.range w)) K).injective).2 hp0
-  have hqAux15 : q.eval α = 0 := by
+  have hqRoot : q.eval α = 0 := by
     rw [Polynomial.eval_map, ← Polynomial.aeval_def]
     exact hpα
-  have hCoeffBound : ∀ n, q.coeff n ∈ Subfield.closure (Set.range w) := fun n => by
+  have hCoeffMem : ∀ n, q.coeff n ∈ Subfield.closure (Set.range w) := fun n => by
     simp only [q, Polynomial.coeff_map]
     exact (p.coeff n).2
-  choose d hDLe4 hdNonneg hdx using fun n => polynomial_relation_of_algebraic.exists_clear_denominator_of_mem_closure w (hCoeffBound n)
+  choose d hdMem10 hdNeZero6 hdx using fun n => polynomial_relation_of_algebraic.exists_clear_denominator_of_mem_closure w (hCoeffMem n)
   let D : K := ∏ n ∈ q.support, d n
-  have hD0 : D ≠ 0 := Finset.prod_ne_zero_iff.2 fun n _ => hdNonneg n
+  have hD0 : D ≠ 0 := Finset.prod_ne_zero_iff.2 fun n _ => hdNeZero6 n
   let r : Polynomial K := Polynomial.C D * q
   have hr : ∀ n, r.coeff n ∈ S := by
     intro n
     simp only [r, D, Polynomial.coeff_C_mul]
     by_cases hn : n ∈ q.support
     · rw [← Finset.prod_erase_mul _ _ hn, mul_assoc]
-      exact S.mul_mem (S.prod_mem fun m _ => hDLe4 m) (hdx n)
+      exact S.mul_mem (S.prod_mem fun m _ => hdMem10 m) (hdx n)
     · rw [Polynomial.notMem_support_iff.1 hn, mul_zero]
       exact S.zero_mem
   have hlift : r ∈ Polynomial.lifts (MvPolynomial.eval₂Hom (Int.castRingHom K) w) := by
@@ -68,8 +68,8 @@ theorem polynomial_relation_of_algebraic : CommonDenominatorStep := by
   obtain ⟨P, hP⟩ := (Polynomial.mem_lifts r).1 hlift
   refine ⟨P, ?_, ?_⟩
   · rw [hP]
-    exact mul_ne_zero (Polynomial.C_ne_zero.2 hD0) hqPos2
+    exact mul_ne_zero (Polynomial.C_ne_zero.2 hD0) hqNe
   · rw [hP]
-    simp [Polynomial.IsRoot, r, hqAux15]
+    simp [Polynomial.IsRoot, r, hqRoot]
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

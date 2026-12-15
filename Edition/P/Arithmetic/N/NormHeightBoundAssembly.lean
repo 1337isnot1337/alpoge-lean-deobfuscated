@@ -81,7 +81,7 @@ structure AuxiliaryParameterEstimates : Prop where
   components : wittEvalProperties
   simple : nullstellensatzSimpleRoots
   reduced : reducedRemainderZero
-  polynomial_action : descentBoundsFromLift
+  order_zero_constant_coeff : descentBoundsFromLift
   retraction : operatorFromEval
   one : derivativeReductionStep
   zero : remainderReductionStep
@@ -108,17 +108,17 @@ theorem place_sum_bound_iterate (s : AuxiliaryParameterEstimates) {G : ℕ → �
   have L := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).2
   have J := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).1
   have det := s.determinant s.power _ _ (L 0 0)
-  have left_combined_of_linear_input := s.transfer18 _ _ (L 0 0)
+  have hBasic := s.transfer18 _ _ (L 0 0)
   have unmatched_card_bound_of_mixing := s.unmatched_card_bound_of_mixing _ _ (L 0 0)
-  have tensorEval := fun j => s.polynomial_action _ _ (L 0 j)
-  have form := s.normal s.components s.root s.simple s.reduced _ _ (L 2 0) (tensorEval 1)
-    (s.one s.components _ _ (L 1 0) (tensorEval 0)) (s.zero s.components s.power _ _ (L 1 0) (tensorEval 0))
-  have kill := s.kill s.components (s.retraction s.components) _ _ (L 3 0) (tensorEval 2) form
+  have hSimple := fun j => s.order_zero_constant_coeff _ _ (L 0 j)
+  have form := s.normal s.components s.root s.simple s.reduced _ _ (L 2 0) (hSimple 1)
+    (s.one s.components _ _ (L 1 0) (hSimple 0)) (s.zero s.components s.power _ _ (L 1 0) (hSimple 0))
+  have kill := s.kill s.components (s.retraction s.components) _ _ (L 3 0) (hSimple 2) form
   have diag := s.diagonal s.house s.jump_iterate_property s.components _ _ (L 4 0) (s.wide _ _ (L 0 3) hBase47)
-    (s.specialize _ _ (L 0 3)) (tensorEval 3) kill (s.algebra s.jump_iterate_property s.components _ _ (L 0 3))
-  have chart2 := s.chart2 s.extract _ _ (J 2 2) (s.transfer _ _ (L 1 0) det left_combined_of_linear_input) (s.step _ _ (L 1 0) det left_combined_of_linear_input unmatched_card_bound_of_mixing)
+    (s.specialize _ _ (L 0 3)) (hSimple 3) kill (s.algebra s.jump_iterate_property s.components _ _ (L 0 3))
+  have chart2 := s.chart2 s.extract _ _ (J 2 2) (s.transfer _ _ (L 1 0) det hBasic) (s.step _ _ (L 1 0) det hBasic unmatched_card_bound_of_mixing)
   have proj := s.projection _ _ (J 2 2)
-    (s.reduction11 s.root _ _ (L 1 0) (s.matrix3 s.power _ _ (L 0 0)) det left_combined_of_linear_input unmatched_card_bound_of_mixing)
+    (s.reduction11 s.root _ _ (L 1 0) (s.matrix3 s.power _ _ (L 0 0)) det hBasic unmatched_card_bound_of_mixing)
   exact s.point s.house s.jump_iterate_property _ _ (L 6 0)
     (s.merge s.hIndependent2 s.denominator _ _ (L 1 4) (s.transferCert s.dual _ _ (L 0 0)).1)
     (s.integral s.house _ _ (L 5 0) proj chart2 diag)

@@ -20,10 +20,10 @@ theorem aeval_mul_of_homogeneous10 {φ : MvPolynomial σ k} {n : ℕ} (hφ : φ.
     (v : σ → F) : aeval (fun i => c * v i) φ = c ^ n * aeval v φ := by
   simp only [aeval_eq_eval₂Hom, coe_eval₂Hom, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : ∑ i ∈ d.support, d i = n := by
+  have hDegreeSum : ∑ i ∈ d.support, d i = n := by
     have := hφ (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum] using this
-  rw [← hdeg, ← Finset.prod_pow_eq_pow_sum]
+  rw [← hDegreeSum, ← Finset.prod_pow_eq_pow_sum]
   simp only [mul_pow, Finset.prod_mul_distrib]
   ring
 
@@ -175,7 +175,7 @@ theorem exists_specialization_points : ModelPointSpecializationLift := by
   · intro F _ _ y hy hG
     simp only [map_mul, map_prod, aeval_X] at hG
     have h0 : y 0 ≠ 0 := left_ne_zero_of_mul hG
-    have hT0 := Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul hG)
+    have hFactorsNeZero := Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul hG)
     have hWitness : RespectsLevels k Y.x fun i => (y 0)⁻¹ * y i := by
       intro P hP
       rw [aeval_normalized_eq_homogenize y h0, hy.2 _ _ (homogenizeAtZero_isHomogeneous P)
@@ -183,7 +183,7 @@ theorem exists_specialization_points : ModelPointSpecializationLift := by
     refine ⟨specializationPoint2 hWitness, fun t ht => mem_representableSubring_iff.mpr ⟨PQ t, And.intro ?_ (hPQ t).2⟩, fun c => ?_,
       fun i => ⟨mem_representableSubring_iff.mpr ⟨_, fraction_rep_X i⟩, ?_⟩⟩
     · rw [aeval_normalized_eq_homogenize y h0]
-      exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero h0)) (hT0 t ht)
+      exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero h0)) (hFactorsNeZero t ht)
     · rw [specializationPoint_val hWitness (fraction_rep_algebraMap c)]
       simp
     · rw [specializationPoint_val hWitness (fraction_rep_X i)]

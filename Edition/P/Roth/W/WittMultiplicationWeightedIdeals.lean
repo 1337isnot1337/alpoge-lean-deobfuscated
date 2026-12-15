@@ -141,9 +141,9 @@ theorem wittMul_support_weight {j : ℕ} {a : Fin 2 × ℕ →₀ ℕ} (ha : a �
     split_ifs with h
     · subst h; omega
     · omega
-  have hMon : monomial a c = X ((0 : Fin 2), j) * monomial (a - Finsupp.single (0, j) 1) c := by
+  have hMonomialEq : monomial a c = X ((0 : Fin 2), j) * monomial (a - Finsupp.single (0, j) 1) c := by
     rw [X, monomial_mul, one_mul, ← hsplit]
-  rw [evalWittMulMonomial, evalWittMulMonomial, hMon, map_mul, aeval_X, aeval_monomial, aeval_monomial]
+  rw [evalWittMulMonomial, evalWittMulMonomial, hMonomialEq, map_mul, aeval_X, aeval_monomial, aeval_monomial]
   congr 1
   refine congrArg _ (Finsupp.prod_congr fun x hx => ?_)
   obtain ⟨b, i⟩ := x
@@ -313,13 +313,12 @@ theorem indexWeight_mul_pow_eq_tupleExpWeight (hn : 1 ≤ n) (a : WittMultiIndex
   field_simp
   ring
 
-theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K] {dep : ι →
-    ℕ} (hn : 1 ≤ n) (f : WittVector p (CoordPolynomial K dep))
+theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K] {dep : ι → ℕ} (hn : 1 ≤ n) (f : WittVector p (CoordPolynomial K dep))
     (t : ℕ) : weightIdeal2 p K dep n f t = weightIdeal3 n f (t * p ^ (n - 1)) := by
   classical
   have hpos : (0 : ℝ) < (p : ℝ) ^ (n - 1) :=
     pow_pos (Nat.cast_pos.mpr (Fact.out : p.Prime).pos) _
-  have hdeg : ∀ a : WittMultiIndex (fun _ : Unit => n), (t : ℝ) ≤ indexWeight p 1 a ↔ t * p ^ (n - 1) ≤ wittWeight p n a := by
+  have hWeightLeIff : ∀ a : WittMultiIndex (fun _ : Unit => n), (t : ℝ) ≤ indexWeight p 1 a ↔ t * p ^ (n - 1) ≤ wittWeight p n a := by
     intro a
     have h := indexWeight_mul_pow_eq_tupleExpWeight (p := p) hn a
     constructor
@@ -335,8 +334,7 @@ theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K
       have hw' : ((t * p ^ (n - 1) : ℕ) : ℝ) ≤ wittWeight p n a := by exact_mod_cast hw
       push_cast at hw'
       linarith
-  have hRealization : ∀ a : WittMultiIndex (fun _ : Unit => n), ev K (fun _ : Unit => n) (fun _ =>
-      f) (monomial a 1) = coeffMonomial n f a := by
+  have hEvalMonomial : ∀ a : WittMultiIndex (fun _ : Unit => n), ev K (fun _ : Unit => n) (fun _ => f) (monomial a 1) = coeffMonomial n f a := by
     intro a
     rw [ev, aeval_monomial, map_one, one_mul]
     rfl
@@ -350,8 +348,8 @@ theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K
     refine Submodule.span_induction (p := fun P _ => ev K (fun _ : Unit => n) (fun _ => f) P ∈ weightIdeal3 n f
       (t * p ^ (n - 1))) ?_ ?_ ?_ ?_ hP'
     · rintro _ ⟨a, ha, rfl⟩
-      rw [hRealization]
-      exact Submodule.subset_span ⟨a, (hdeg a).mp ha, rfl⟩
+      rw [hEvalMonomial]
+      exact Submodule.subset_span ⟨a, (hWeightLeIff a).mp ha, rfl⟩
     · simp
     · intro x y _ _ h1 h2; rw [map_add]; exact add_mem h1 h2
     · intro c x _ h; rw [map_smul]; exact Submodule.smul_of_tower_mem _ c h
@@ -360,8 +358,8 @@ theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K
     refine Ideal.subset_span (Submodule.mem_map.mpr ⟨monomial a 1, ?_, ?_⟩)
     · show monomial a 1 ∈ restrictSupport K {a | (t : ℝ) ≤ indexWeight p 1 a}
       rw [restrictSupport_eq_span]
-      exact Submodule.subset_span ⟨a, (hdeg a).mpr ha, rfl⟩
-    · rw [AlgHom.toLinearMap_apply, hRealization]
+      exact Submodule.subset_span ⟨a, (hWeightLeIff a).mpr ha, rfl⟩
+    · rw [AlgHom.toLinearMap_apply, hEvalMonomial]
 
 end Ideal
 
@@ -401,11 +399,11 @@ theorem coeff_zero_pow_mul_coeff_mem_product_ideal (l U : WittVector p S) {j : �
         simpa using Nat.mul_le_mul_right (p ^ i) (Nat.one_le_iff_ne_zero.mpr hai)
       have hij : i ≤ j := le_of_prime_pow_le_pow2 p (le_trans hpi (wittMul_index_le p ha.1 hai))
       have hij' : i < j := lt_of_le_of_ne hij (fun h => hai (h ▸ ha.2))
-      have hTailBound : U.coeff 0 ^ (j * factorWeight p 0 (0, i)) * Function.uncurry ![l.coeff, U.coeff] (0, i) =
+      have hCoeffProductEq : U.coeff 0 ^ (j * factorWeight p 0 (0, i)) * Function.uncurry ![l.coeff, U.coeff] (0, i) =
           U.coeff 0 ^ ((j - (i + 1)) * p ^ i) * (U.coeff 0 ^ ((i + 1) * p ^ i) * l.coeff i) := by
         rw [← mul_assoc, ← pow_add, ← add_mul, Nat.sub_add_cancel hij']
         simp [factorWeight]
-      rw [hTailBound, show factorWeight p 0 (0, i) = p ^ i by simp [factorWeight]]
+      rw [hCoeffProductEq, show factorWeight p 0 (0, i) = p ^ i by simp [factorWeight]]
       exact Ideal.mul_mem_left _ _ (ih i hij' (lt_trans hij' hj))
     · exact mem_weight_ideal_zero _ _
   have heq : U.coeff 0 ^ ((j + 1) * p ^ j) * l.coeff j = U.coeff 0 ^ (j * p ^ j) * (l * U).coeff j -
@@ -452,7 +450,7 @@ theorem coeff_zero_pow_mul_mem_weight_ideal_mul (hn : 1 ≤ n) (l U : WittVector
       rw [← mul_assoc, ← pow_add, ← add_mul, Nat.sub_add_cancel (by omega : i + 1 ≤ n)]
     rw [this]
     exact Ideal.mul_mem_left _ _ h
-  have hMon : ∀ b : WittMultiIndex (fun _ : Unit => n),
+  have hMonomialEq : ∀ b : WittMultiIndex (fun _ : Unit => n),
       U.coeff 0 ^ (n * wittWeight p n b) * coeffMonomial n l b ∈ weightIdeal3 n (l * U) (wittWeight p n b) := by
     intro b
     have hw : wittWeight p n b = ∑ v ∈ b.support, b v * p ^ v.1.2 := by
@@ -489,7 +487,7 @@ theorem coeff_zero_pow_mul_mem_weight_ideal_mul (hn : 1 ≤ n) (l U : WittVector
             (coeffMonomial n l b * coeffMonomial n l (a - b)) := by rw [Nat.sub_add_cancel hNTupleWeightLe]
         _ = _ := by rw [pow_add]; ring
     rw [this]
-    exact Ideal.mul_mem_left _ _ (weightedCoeffIdeal_antitone _ hb1 (hMon b))
+    exact Ideal.mul_mem_left _ _ (weightedCoeffIdeal_antitone _ hb1 (hMonomialEq b))
   · simp
   · intro x y _ _ h1 h2; rw [mul_add]; exact add_mem h1 h2
   · intro r x _ h; rw [smul_eq_mul, mul_left_comm]; exact Ideal.mul_mem_left _ r h

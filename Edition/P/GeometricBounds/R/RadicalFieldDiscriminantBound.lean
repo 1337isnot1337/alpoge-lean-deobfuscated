@@ -60,13 +60,13 @@ theorem log_abs_discr_le_of_gen_pow_eq_nat {F : Type} [Field F] [NumberField F] 
     Real.log |(NumberField.discr F : ℝ)| ≤ finrank ℚ F * ((d - 1) * (Real.log 2 + Real.log m / d)) := by
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   set ρ : ℝ := (m : ℝ) ^ (d : ℝ)⁻¹ with hρ
-  have hRhoIneq : 1 ≤ ρ := Real.one_le_rpow hm1 (by positivity)
-  have hRhoDiff : ρ ^ d = m := Real.rpow_inv_natCast_pow (by positivity) hd.ne'
+  have hOneLeRho : 1 ≤ ρ := Real.one_le_rpow hm1 (by positivity)
+  have hRhoPow : ρ ^ d = m := Real.rpow_inv_natCast_pow (by positivity) hd.ne'
   have hgen : IsIntegral ℤ pb.gen := IsIntegral.of_pow hd (h ▸ isIntegral_natCast m)
   have h1 := abs_discr_le_abs_discr_of_integral_basis pb.basis fun i => by simpa using hgen.pow i
   have h2 := abs_discr_power_basis_le_of_embedding_bound pb (ρ := ρ) fun σ => by
     refine le_of_eq ((pow_left_inj₀ (norm_nonneg _) (by positivity) hd.ne').1 ?_)
-    rw [← norm_pow, ← map_pow, h, hRhoDiff, map_natCast, Complex.norm_natCast]
+    rw [← norm_pow, ← map_pow, h, hRhoPow, map_natCast, Complex.norm_natCast]
   have h3 : |(NumberField.discr F : ℝ)| ≤ (2 * ρ) ^ ((d - 1) * pb.dim) := by
     refine le_trans (by exact_mod_cast h1) (h2.trans ?_)
     exact pow_le_pow_right₀ (by linarith) (Nat.mul_le_mul_right _ (Nat.sub_le_sub_right hdim 1))

@@ -42,10 +42,10 @@ private lemma aeval_mem_and_val_aeval21 {ι K F : Type} [Field K] [Field F] (z :
   have h1 : (aeval wSub P : K) = aeval w P := comp_aeval_apply wSub z.A.subtype.toIntAlgHom P
   have h2 : z.φ (aeval wSub P) = aeval (fun l ↦ z.φ (wSub l)) P :=
     comp_aeval_apply wSub z.φ.toIntAlgHom P
-  have hWitness : ∀ x : z.A, z.val x = z.φ x := fun x ↦ by simp [RationalPoint2.val]
+  have hValEqPhi : ∀ x : z.A, z.val x = z.φ x := fun x ↦ by simp [RationalPoint2.val]
   refine ⟨h1 ▸ (aeval wSub P).2, ?_⟩
-  rw [← h1, hWitness, h2]
-  exact congrArg (aeval · P) (funext fun l ↦ (hWitness (wSub l)).symm)
+  rw [← h1, hValEqPhi, h2]
+  exact congrArg (aeval · P) (funext fun l ↦ (hValEqPhi (wSub l)).symm)
 
 private lemma val_mul27 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {x y : K} (hx : x ∈ z.A)
     (hy : y ∈ z.A) : z.val (x * y) = z.val x * z.val y := by
@@ -58,9 +58,9 @@ private lemma val_one2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)
 
 theorem independence_of_quotient_bounds : SpecialisedHeightBoundOfLift := by
   classical
-  intro G G' hL hS hQ E g ι _ w S hw hFinite5 hUpperEstimate3
+  intro G G' hL hS hQ E g ι _ w S hw hFinite hSProp
   have hq : ∀ f ∈ S, QuotOfSize2 (G g) w f := fun f hf ↦
-    hS.2.2.2.2.1 E g ι w f hw (hFinite5.2 f hf) (hUpperEstimate3 f hf)
+    hS.2.2.2.2.1 E g ι w f hw (hFinite.2 f hf) (hSProp f hf)
   choose a b ha hb hNonneg6 hab using hq
   let d : S → E.K := fun f ↦ (aeval w (b f.1 f.2))⁻¹
   refine ⟨Finset.univ.image w ∪ S.attach.image d, ⟨?_, ?_⟩, ?_⟩
@@ -74,9 +74,9 @@ theorem independence_of_quotient_bounds : SpecialisedHeightBoundOfLift := by
         _ ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h4 := hL.1.2 g
     have h5 := self_le_apply3 hL.1 (G g)
-    have h6 := growth_two_iterates_le_lift hL g
+    have hLAt := growth_two_iterates_le_lift hL g
     have h7 := hw.2.1
-    have hAuxBound := hFinite5.1
+    have hFiniteFst := hFinite.1
     omega
   · have hg : g ≤ G' g := (self_le_apply3 hL.1 g).trans ((self_le_apply3 hL.1 _).trans (growth_two_iterates_le_lift hL g))
     simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_attach]
@@ -87,22 +87,22 @@ theorem independence_of_quotient_bounds : SpecialisedHeightBoundOfLift := by
           hb f.1 f.2, hNonneg6 f.1 f.2, ?_⟩)
       rw [mul_inv_cancel₀ (hNonneg6 f.1 f.2), map_one]
   · intro F _ _ z hz f hf
-    have hwAux5 : ∀ l, w l ∈ z.A := fun l ↦
+    have hwMem : ∀ l, w l ∈ z.A := fun l ↦
       hz _ (Finset.mem_union_left _ (Finset.mem_image_of_mem w (Finset.mem_univ l)))
-    have hdBound : d ⟨f, hf⟩ ∈ z.A :=
+    have hdMem : d ⟨f, hf⟩ ∈ z.A :=
       hz _ (Finset.mem_union_right _ (Finset.mem_image_of_mem d (Finset.mem_attach S ⟨f, hf⟩)))
-    obtain ⟨hAbsLe, hav⟩ := aeval_mem_and_val_aeval21 z w hwAux5 (a f hf)
-    obtain ⟨hScaleEq, hbv⟩ := aeval_mem_and_val_aeval21 z w hwAux5 (b f hf)
+    obtain ⟨haMem, hav⟩ := aeval_mem_and_val_aeval21 z w hwMem (a f hf)
+    obtain ⟨hbMem, hbv⟩ := aeval_mem_and_val_aeval21 z w hwMem (b f hf)
     have hfeq : f = aeval w (a f hf) * d ⟨f, hf⟩ :=
       (eq_mul_inv_iff_mul_eq₀ (hNonneg6 f hf)).2 (by rw [mul_comm]; exact hab f hf)
-    have hfA : f ∈ z.A := hfeq ▸ mul_mem hAbsLe hdBound
-    have hNonzero : aeval (fun l ↦ z.val (w l)) (b f hf) ≠ 0 := by
+    have hfA : f ∈ z.A := hfeq ▸ mul_mem haMem hdMem
+    have hbEvalNe : aeval (fun l ↦ z.val (w l)) (b f hf) ≠ 0 := by
       intro h0
-      have h := val_mul27 z hScaleEq hdBound
+      have h := val_mul27 z hbMem hdMem
       rw [mul_inv_cancel₀ (hNonneg6 f hf), val_one2, hbv, h0, zero_mul] at h
       exact one_ne_zero h
     have hquot : QuotOfSize2 (G g) (fun l ↦ z.val (w l)) (z.val f) :=
-      ⟨a f hf, b f hf, ha f hf, hb f hf, hNonzero, by rw [← hbv, ← hav, ← val_mul27 z hScaleEq hfA, hab f hf]⟩
+      ⟨a f hf, b f hf, ha f hf, hb f hf, hbEvalNe, by rw [← hbv, ← hav, ← val_mul27 z hbMem hfA, hab f hf]⟩
     refine (hQ (G g) F ι _ _ hquot).trans (mul_le_mul_of_nonneg_right ?_ ?_)
     · exact_mod_cast growth_two_iterates_le_lift hL g
     · exact add_nonneg zero_le_one (Finset.sum_nonneg fun l _ ↦ ht_nonneg _)

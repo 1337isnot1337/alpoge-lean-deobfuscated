@@ -30,12 +30,12 @@ private theorem radical_le_four_pow_largestPrime (m : ℕ) : abcRadical m ≤ 4 
   · exact (primorial_lt_four_pow _ h.ne').le
 
 private theorem natAbs_root_le_height {f : ℤ[X]} (hf : f ≠ 0) {H : ℕ} (hH : ∀ i, |f.coeff i| ≤ (H : ℤ))
-    {n : ℤ} (hn : n ≠ 0) (hRoot5 : f.eval n = 0) : n.natAbs ≤ H := by
-  obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hRoot5
-  have hLin2 : trailingCoeff (X - C n) = -n := by
+    {n : ℤ} (hn : n ≠ 0) (hEvalZero98 : f.eval n = 0) : n.natAbs ≤ H := by
+  obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hEvalZero98
+  have hTrailing : trailingCoeff (X - C n) = -n := by
     rw [trailingCoeff_eq_coeff_zero] <;> simp [hn]
   have hdvd : n ∣ f.trailingCoeff := by
-    rw [hq, trailingCoeff_mul, hLin2]
+    rw [hq, trailingCoeff_mul, hTrailing]
     exact (dvd_neg.mpr (dvd_refl n)).mul_right _
   have h1 := Int.natAbs_le_of_dvd_ne_zero hdvd (trailingCoeff_nonzero_iff_nonzero.mpr hf)
   have h2 := hH f.natTrailingDegree
@@ -51,10 +51,10 @@ def largePrimeThreshold (K : ℕ → ℕ → ℕ → ℕ) (e H : ℕ) : ℕ := H
 
 theorem logLargestPrime_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : IntegerEvaluationRadicalBound K) :
     LogLargestPrimeFactorBound (largePrimeThreshold K) := by
-  intro f hsep hdeg H hH n hn
+  intro f hsep hDegreeCondition2 H hH n hn
   have hf : f ≠ 0 := by
     rintro rfl
-    simp at hdeg
+    simp at hDegreeCondition2
   set P := largestPrimeFactor (f.eval n).natAbs with hPEq
   set k : ℕ := K f.natDegree H 1 with hkDef2
   have hn' : H + 2 + k ^ 4 ≤ n.natAbs := by
@@ -64,10 +64,10 @@ theorem logLargestPrime_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : 
   have hnNeZero : n ≠ 0 := by
     rintro rfl
     simp at hn'
-  have hRoot5 : f.eval n ≠ 0 := fun h0 => by
+  have hEvalZero98 : f.eval n ≠ 0 := fun h0 => by
     have := natAbs_root_le_height hf hH hnNeZero h0
     omega
-  have hb := h f hsep H 1 hH n hnNeZero hRoot5
+  have hb := h f hsep H 1 hH n hnNeZero hEvalZero98
   have hx : (n.natAbs : ℝ) = |(n : ℝ)| := by
     rw [Nat.cast_natAbs, Int.cast_abs]
   have hxpos : 0 < |(n : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hnNeZero)
@@ -75,12 +75,12 @@ theorem logLargestPrime_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : 
     rw [← hx]
     exact_mod_cast (show 1 ≤ n.natAbs by omega)
   have he : (1 / 2 : ℝ) ≤ (f.natDegree : ℝ) - 1 - 1 / (((1 : ℕ) : ℝ) + 1) := by
-    have : (2 : ℝ) ≤ f.natDegree := by exact_mod_cast hdeg
+    have : (2 : ℝ) ≤ f.natDegree := by exact_mod_cast hDegreeCondition2
     norm_num
     linarith
   have hR : (abcRadical (f.eval n).natAbs : ℝ) ≤ (4 : ℝ) ^ P := by
     exact_mod_cast radical_le_four_pow_largestPrime _
-  have hHalf2 : |(n : ℝ)| ^ (1 / 2 : ℝ) ≤ (k : ℝ) * 4 ^ P :=
+  have hSqrtLe : |(n : ℝ)| ^ (1 / 2 : ℝ) ≤ (k : ℝ) * 4 ^ P :=
     calc |(n : ℝ)| ^ (1 / 2 : ℝ) ≤ |(n : ℝ)| ^ ((f.natDegree : ℝ) - 1 - 1 / (((1 : ℕ) : ℝ) + 1)) :=
           Real.rpow_le_rpow_of_exponent_le hx1 he
       _ ≤ (k : ℝ) * (abcRadical (f.eval n).natAbs : ℝ) := hb
@@ -88,21 +88,21 @@ theorem logLargestPrime_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : 
   have hk : 0 < (k : ℝ) := by
     rcases Nat.eq_zero_or_pos k with h0 | h0
     · have : 0 < |(n : ℝ)| ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hxpos _
-      rw [h0] at hHalf2
-      simp at hHalf2
+      rw [h0] at hSqrtLe
+      simp at hSqrtLe
       linarith
     · exact_mod_cast h0
-  have hPowSplit : (k : ℝ) ^ 4 ≤ |(n : ℝ)| := by
+  have hkPowLe : (k : ℝ) ^ 4 ≤ |(n : ℝ)| := by
     rw [← hx]
     exact_mod_cast (show k ^ 4 ≤ n.natAbs by omega)
-  have hLogKNonneg : 4 * log (k : ℝ) ≤ log |(n : ℝ)| := by
-    have := Real.log_le_log (by positivity) hPowSplit
+  have hLogK : 4 * log (k : ℝ) ≤ log |(n : ℝ)| := by
+    have := Real.log_le_log (by positivity) hkPowLe
     rw [Real.log_pow] at this
     exact_mod_cast this
-  have hlog : 1 / 2 * log |(n : ℝ)| ≤ log (k : ℝ) + P * log 4 := by
-    have := Real.log_le_log (by positivity) hHalf2
+  have hHalfLog : 1 / 2 * log |(n : ℝ)| ≤ log (k : ℝ) + P * log 4 := by
+    have := Real.log_le_log (by positivity) hSqrtLe
     rwa [Real.log_rpow hxpos, Real.log_mul hk.ne' (by positivity), Real.log_pow] at this
-  have hFourLe2 : 4 * log (4 : ℝ) ≤ 6 := by
+  have hLog4Le : 4 * log (4 : ℝ) ≤ 6 := by
     have h4 : log (4 : ℝ) = 2 * log 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
       norm_num
@@ -110,12 +110,12 @@ theorem logLargestPrime_bound_of_radical {K : ℕ → ℕ → ℕ → ℕ} (h : 
     norm_num at this
     linarith
   have hP : (0 : ℝ) ≤ P := Nat.cast_nonneg _
-  have hMainBound : log |(n : ℝ)| ≤ 4 * log 4 * P := by linarith
-  nlinarith [mul_nonneg (sub_nonneg.mpr hFourLe2) hP]
+  have hLogNLe : log |(n : ℝ)| ≤ 4 * log 4 * P := by linarith
+  nlinarith [mul_nonneg (sub_nonneg.mpr hLog4Le) hP]
 
 theorem largestPrimeFactor_lower_bound {N : ℕ → ℕ → ℕ} (h : LogLargestPrimeFactorBound N) :
     LargestPrimeFactorLowerBound := by
-  intro f hsep hdeg
+  intro f hsep hDegreeCondition2
   set H := f.support.sup fun i => (f.coeff i).natAbs
   have hH : ∀ i, |f.coeff i| ≤ (H : ℤ) := by
     intro i
@@ -125,7 +125,7 @@ theorem largestPrimeFactor_lower_bound {N : ℕ → ℕ → ℕ} (h : LogLargest
       rw [Int.abs_eq_natAbs]
       exact_mod_cast this
   refine ⟨1 / 6, by norm_num, N f.natDegree H, fun n hn => ?_⟩
-  have := h f hsep hdeg H hH n hn
+  have := h f hsep hDegreeCondition2 H hH n hn
   linarith
 
 theorem computable_largePrimeThreshold {K : ℕ → ℕ → ℕ → ℕ}
@@ -134,10 +134,10 @@ theorem computable_largePrimeThreshold {K : ℕ → ℕ → ℕ → ℕ}
   have hk : Computable fun p : ℕ × ℕ => K p.1 p.2 1 :=
     hK.comp (Computable.fst.pair (Computable.snd.pair (Computable.const 1)))
   have hmul := Primrec.nat_mul.to_comp
-  have hAdd2 := Primrec.nat_add.to_comp
+  have hAddComp := Primrec.nat_add.to_comp
   have h4 : Computable fun p : ℕ × ℕ => K p.1 p.2 1 ^ 4 := by
     refine (hmul.comp (hmul.comp (hmul.comp hk hk) hk) hk).of_eq fun p => ?_
     ring
-  exact hAdd2.comp (hAdd2.comp Computable.snd (Computable.const 2)) h4
+  exact hAddComp.comp (hAddComp.comp Computable.snd (Computable.const 2)) h4
 
 end ArithmeticResults

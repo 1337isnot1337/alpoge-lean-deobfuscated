@@ -19,12 +19,12 @@ variable {α β : Type} [Primcodable α] [Primcodable β]
 
 theorem definable_comp_reindex {R : β → (ℕ → ℂ) → Prop} {f : α → β} {v : α × ℕ → ℕ} (hR : IsDiophantineRel R)
     (hf : Computable f) (hWitness : Computable v) : IsDiophantineRel fun a x => R (f a) fun i => x (v (a, i)) := by
-  obtain ⟨E, hE, hBounds⟩ := hR
+  obtain ⟨E, hE, hRep18⟩ := hR
   refine ⟨fun a => (E (f a)).map (renameVars2 (reindexEven fun i => v (a, i))),
     computable_map_reindex (ρ := fun p : α × ℕ => reindexEven (fun i => v (p.1, i)) p.2) (computable_reindexEven hWitness)
       (hE.comp hf), fun a x => ?_⟩
   dsimp only
-  rw [hBounds]
+  rw [hRep18]
   refine exists_congr fun y => ?_
   show VanishesOn2 _ _ ↔ VanishesOn2 _ _
   rw [is_saturated_reindex_iff, mixRows_comp_reindexEven]
@@ -68,20 +68,20 @@ theorem bidefinable_mvpoly_zero {p : α → MvPolynomial ℕ ℤ} (hp : IsComput
 
 theorem definable_ringHom_invariant {R : α → (ℕ → ℂ) → Prop} (hR : IsDiophantineRel R) :
     ∀ a x (σ : ℂ →+* ℂ), R a x → R a (σ ∘ x) := by
-  obtain ⟨E, -, hBounds⟩ := hR
+  obtain ⟨E, -, hRep18⟩ := hR
   intro a x σ h
-  obtain ⟨y, hy⟩ := (hBounds a x).1 h
-  refine (hBounds a _).2 ⟨σ ∘ y, fun c hc => ?_⟩
+  obtain ⟨y, hy⟩ := (hRep18 a x).1 h
+  refine (hRep18 a _).2 ⟨σ ∘ y, fun c hc => ?_⟩
   rw [mixRows_comp_ring_hom, ← ringHom_map_val2, hy c hc, map_zero]
 
 theorem definable_exists_seq {R : α → (ℕ → ℂ) → (ℕ → ℂ) → Prop}
     (hR : IsDiophantineRel fun a z => R a (fun i => z (2 * i)) fun i => z (2 * i + 1)) :
     IsDiophantineRel fun a x => ∃ y, R a x y := by
-  obtain ⟨E, hE, hBounds⟩ := hR
+  obtain ⟨E, hE, hRep18⟩ := hR
   refine ⟨fun a => (E a).map (renameVars2 reassocIndex), computable_map_reindex (ρ := fun p : α × ℕ => reassocIndex p.2) computable_reassocIndex hE,
     fun a x => ⟨?_, ?_⟩⟩
   · rintro ⟨y, hy⟩
-    obtain ⟨w, hw⟩ := (hBounds a (interleave6 x y)).1 (by simpa only [mixRows_even, mixRows_odd] using hy)
+    obtain ⟨w, hw⟩ := (hRep18 a (interleave6 x y)).1 (by simpa only [mixRows_even, mixRows_odd] using hy)
     refine ⟨interleave6 y w, ?_⟩
     show VanishesOn2 _ _
     rw [is_saturated_reindex_iff, mixRows_reassoc]
@@ -91,18 +91,18 @@ theorem definable_exists_seq {R : α → (ℕ → ℂ) → (ℕ → ℂ) → Pro
     have hu' : VanishesOn2 (E a) (interleave6 (interleave6 x fun i => u (2 * i)) fun i => u (2 * i + 1)) := by
       rw [← mixRows_reassoc, mixRows_even_odd]
       exact (is_saturated_reindex_iff _ _ _).1 hu
-    simpa only [mixRows_even, mixRows_odd] using (hBounds a _).2 ⟨_, hu'⟩
+    simpa only [mixRows_even, mixRows_odd] using (hRep18 a _).2 ⟨_, hu'⟩
 
 theorem definable_ball_list {R : α × β → (ℕ → ℂ) → Prop} {l : α → List β} (hR : IsDiophantineRel R) (hl : Computable l) :
     IsDiophantineRel fun a x => ∀ b ∈ l a, R (a, b) x := by
   classical
-  obtain ⟨E, hE, hBounds⟩ := hR
+  obtain ⟨E, hE, hRep18⟩ := hR
   refine ⟨fun a => (l a).flatMap fun b => (E (a, b)).map (renameVars2 (pairOddIndex (encode b))),
     Computable2.tailComplementSum.list_flat_map hl (h := fun a b => (E (a, b)).map (renameVars2 (pairOddIndex (encode b))))
       (computable_map_reindex (ρ := fun p : (α × β) × ℕ => pairOddIndex (encode p.1.2) p.2)
         (computable_pairOddIndex (k := fun p : α × β => encode p.2) (Computable.encode.comp Computable.snd)) hE),
     fun a x => ?_⟩
-  simp only [hBounds]
+  simp only [hRep18]
   show (∀ b ∈ l a, ∃ y, VanishesOn2 (E (a, b)) (interleave6 x y)) ↔ ∃ y, VanishesOn2 _ (interleave6 x y)
   simp only [is_saturated_flatMap_iff, is_saturated_reindex_iff, mixRows_comp_pairOddIndex]
   constructor
@@ -146,19 +146,19 @@ theorem computable_branch_selector {l : α → List β} (hl : Computable l) :
 theorem definable_bex_list {R : α × β → (ℕ → ℂ) → Prop} {l : α → List β} (hR : IsDiophantineRel R) (hl : Computable l) :
     IsDiophantineRel fun a x => ∃ b ∈ l a, R (a, b) x := by
   classical
-  obtain ⟨E, hE, hBounds⟩ := hR
+  obtain ⟨E, hE, hRep18⟩ := hR
   refine ⟨fun a => inverseSumPoly ((l a).map encode) :: (l a).flatMap fun b => guardedSystem (E (a, b)) (encode b),
     Computable2.tailComplementSum.prepend (Computable2.tailComplementSum.list_flat_map hl (h := fun a b => guardedSystem (E (a, b)) (encode b)) (computable_tagged_system hE))
       (computable_branch_selector hl), fun a x => ?_⟩
-  simp only [hBounds]
+  simp only [hRep18]
   show (∃ b ∈ l a, ∃ y, VanishesOn2 (E (a, b)) (interleave6 x y)) ↔ ∃ y, VanishesOn2 _ (interleave6 x y)
   simp only [is_saturated_cons_iff, inverseSumPoly_val, is_saturated_flatMap_iff, guardedSystem_saturated_iff, mixRows_one, mixRows_guardIndex, mixRows_comp_shiftedPairOddIndex]
   simp only [List.map_map, Function.comp_def]
   constructor
-  · rintro ⟨b, hb, hyPos, hy0⟩
+  · rintro ⟨b, hb, hbSpec, hy0⟩
     let Y : ℕ → ℂ := fun i => if i = 0 then (((l a).filter fun b' => decide (b' = b)).length : ℂ)⁻¹ else
-      if (i - 1).unpair.1 = encode b then (if (i - 1).unpair.2 = 0 then 1 else hyPos ((i - 1).unpair.2 - 1)) else 0
-    have hY : ∀ e j, Y (1 + Nat.pair e j) = if e = encode b then (if j = 0 then 1 else hyPos (j - 1)) else 0 := by
+      if (i - 1).unpair.1 = encode b then (if (i - 1).unpair.2 = 0 then 1 else hbSpec ((i - 1).unpair.2 - 1)) else 0
+    have hY : ∀ e j, Y (1 + Nat.pair e j) = if e = encode b then (if j = 0 then 1 else hbSpec (j - 1)) else 0 := by
       intro e j
       simp [Y, Nat.unpair_pair]
     have hlen : (((l a).filter fun b' => decide (b' = b)).length : ℂ) ≠ 0 :=
@@ -169,7 +169,7 @@ theorem definable_bex_list {R : α × β → (ℕ → ℂ) → Prop} {l : α →
       simp [Y, hlen]
     · by_cases h : b' = b
       · subst h
-        have hy : (fun j => Y (1 + Nat.pair (encode b') (j + 1))) = hyPos := by
+        have hy : (fun j => Y (1 + Nat.pair (encode b') (j + 1))) = hbSpec := by
           funext j
           simp [hY]
         rw [hy, hy0 c hc, mul_zero]
@@ -179,19 +179,19 @@ theorem definable_bex_list {R : α × β → (ℕ → ℂ) → Prop} {l : α →
       intro h
       rw [h, mul_zero, zero_sub] at h1
       exact neg_ne_zero.2 one_ne_zero h1
-    obtain ⟨b, hb, hNonzero⟩ : ∃ b ∈ l a, y (1 + Nat.pair (encode b) 0) ≠ 0 := by
+    obtain ⟨b, hb, hyNe⟩ : ∃ b ∈ l a, y (1 + Nat.pair (encode b) 0) ≠ 0 := by
       by_contra hc
       simp only [not_exists, not_and, ne_eq, not_not] at hc
       exact hS (List.sum_eq_zero (by simpa using hc))
-    exact ⟨b, hb, fun j => y (1 + Nat.pair (encode b) (j + 1)), fun c hc => (mul_eq_zero.1 (h2 b hb c hc)).resolve_left hNonzero⟩
+    exact ⟨b, hb, fun j => y (1 + Nat.pair (encode b) (j + 1)), fun c hc => (mul_eq_zero.1 (h2 b hb c hc)).resolve_left hyNe⟩
 
 theorem definable_bool_cond {R S : α → (ℕ → ℂ) → Prop} (hR : IsDiophantineRel R) (hS : IsDiophantineRel S) :
     IsDiophantineRel fun (p : α × Bool) x => bif p.2 then R p.1 x else S p.1 x := by
-  obtain ⟨E, hE, hBounds⟩ := hR
-  obtain ⟨F, hF, hFAux⟩ := hS
+  obtain ⟨E, hE, hRep18⟩ := hR
+  obtain ⟨F, hF, hFSpec⟩ := hS
   refine ⟨fun p => bif p.2 then E p.1 else F p.1,
     Computable.cond Computable.snd (hE.comp Computable.fst) (hF.comp Computable.fst), fun p x => ?_⟩
-  obtain ⟨a, _ | _⟩ := p <;> simp [hBounds, hFAux]
+  obtain ⟨a, _ | _⟩ := p <;> simp [hRep18, hFSpec]
 
 theorem definable_and3 {R S : α → (ℕ → ℂ) → Prop} (hR : IsDiophantineRel R) (hS : IsDiophantineRel S) :
     IsDiophantineRel fun a x => R a x ∧ S a x :=

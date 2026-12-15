@@ -43,11 +43,11 @@ private theorem cutoff_lt_height_of_count_ne_zero {s : ℕ}
     (hsize : ∀ i, DegreeHeightBound e H (G i)) {z : ℕ} {lo hi : Fin 0 → ℤ}
     (hc : largeCommonPrimeCount G z lo hi ≠ 0) : z < H := by
   classical
-  obtain ⟨i, hiBound3⟩ := exists_ne_zero_of_no_common_factor hG
+  obtain ⟨i, hiSpec⟩ := exists_ne_zero_of_no_common_factor hG
   unfold largeCommonPrimeCount at hc
   obtain ⟨x, hx⟩ := Finset.card_ne_zero.mp hc
-  obtain ⟨-, p, hp, hFAux6, hdvd⟩ := Finset.mem_filter.mp hx
-  have hc0 : (G i).coeff 0 ≠ 0 := fun h => hiBound3 (eq_zero_of_fin_zero_coeff_zero _ h)
+  obtain ⟨-, p, hp, hpBound, hdvd⟩ := Finset.mem_filter.mp hx
+  have hc0 : (G i).coeff 0 ≠ 0 := fun h => hiSpec (eq_zero_of_fin_zero_coeff_zero _ h)
   have hpc : (p : ℤ) ∣ (G i).coeff 0 := by simpa [eval_fin_zero_eq_coeff_zero] using hdvd i
   have hle : p ≤ ((G i).coeff 0).natAbs :=
     Nat.le_of_dvd (Int.natAbs_pos.mpr hc0) (Int.natCast_dvd.mp hpc)
@@ -73,11 +73,11 @@ theorem zero_variable_sieve_base_case : CommonPrimeSieveBase := by
   · rw [h0]
     simp only [Nat.cast_zero, Nat.cast_one, mul_one]
     positivity
-  · have hHEval2 : z < H := cutoff_lt_height_of_count_ne_zero hG hsize hpos.ne'
+  · have hzLtH : z < H := cutoff_lt_height_of_count_ne_zero hG hsize hpos.ne'
     have h1 : (largeCommonPrimeCount G z lo hi : ℝ) ≤ 1 := by exact_mod_cast hle
     have h2 : (1 : ℝ) ≤ (H : ℝ) / z := by
       rw [le_div_iff₀ hzpos, one_mul]
-      exact_mod_cast hHEval2.le
+      exact_mod_cast hzLtH.le
     simpa using h1.trans h2
 
 end ArithmeticResults.PolynomialSieveBounds

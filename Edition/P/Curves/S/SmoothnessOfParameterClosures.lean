@@ -22,7 +22,7 @@ theorem formallySmooth_tensor_of_ringHom {R S k k' A : Type} [CommRing R] [CommR
     (T : Submonoid R) (hT : ∀ x : k, ∃ a, ∃ s ∈ T, x * algebraMap R k s = algebraMap R k a)
     (hNonzero : ∀ s ∈ T, algebraMap R k s ≠ 0)
     (hsurj : ∀ y : A, ∃ b, ∃ s ∈ T, y * β (algebraMap R S s) = β b)
-    (hKer : ∀ b, β b = 0 → (1 : k) ⊗ₜ[R] b = 0) :
+    (hKerLe9 : ∀ b, β b = 0 → (1 : k) ⊗ₜ[R] b = 0) :
     Algebra.FormallySmooth k (k ⊗[R] S) := by
   let : Algebra k k' := e.toRingHom.toAlgebra
   let : Algebra k A := ((algebraMap k' A).comp e.toRingHom).toAlgebra
@@ -32,13 +32,13 @@ theorem formallySmooth_tensor_of_ringHom {R S k k' A : Type} [CommRing R] [CommR
   have : Algebra.FormallySmooth k k' :=
     .of_equiv (AlgEquiv.ofRingEquiv (f := e) fun _ => rfl : k ≃ₐ[k] k')
   have : Algebra.FormallySmooth k A := .comp k k' A
-  let betaMap : S →ₐ[R] A := { β with commutes' := fun r => hc r }
-  let HasCompatibleGaloisLift : k ⊗[R] S →ₐ[k] A :=
-    Algebra.TensorProduct.lift (Algebra.ofId k A) betaMap fun _ _ => Commute.all _ _
-  have hL : ∀ x b, HasCompatibleGaloisLift (x ⊗ₜ b) = algebraMap k A x * β b := fun x b => by
+  let liftHom : S →ₐ[R] A := { β with commutes' := fun r => hc r }
+  let tensorLift : k ⊗[R] S →ₐ[k] A :=
+    Algebra.TensorProduct.lift (Algebra.ofId k A) liftHom fun _ _ => Commute.all _ _
+  have hL : ∀ x b, tensorLift (x ⊗ₜ b) = algebraMap k A x * β b := fun x b => by
     rw [Algebra.TensorProduct.lift_tmul]; rfl
-  have hBetaAux19 : ∀ s, β (algebraMap R S s) = algebraMap k A (algebraMap R k s) := fun s => hc s
-  have rescaleUnit : ∀ z : k ⊗[R] S, ∃ b, ∃ s ∈ T, z = (algebraMap R k s)⁻¹ ⊗ₜ b := by
+  have hBetaAlg : ∀ s, β (algebraMap R S s) = algebraMap k A (algebraMap R k s) := fun s => hc s
+  have hTensorForm : ∀ z : k ⊗[R] S, ∃ b, ∃ s ∈ T, z = (algebraMap R k s)⁻¹ ⊗ₜ b := by
     intro z
     induction z using TensorProduct.inductionOn with
     | tmul x b =>
@@ -58,21 +58,21 @@ theorem formallySmooth_tensor_of_ringHom {R S k k' A : Type} [CommRing R] [CommR
       rw [TensorProduct.tmul_add, TensorProduct.tmul_smul, TensorProduct.tmul_smul,
         TensorProduct.smul_tmul', TensorProduct.smul_tmul', Algebra.smul_def, Algebra.smul_def,
         ← h1, ← h2]
-  have bij : Function.Bijective HasCompatibleGaloisLift := by
-    refine ⟨(injective_iff_map_eq_zero HasCompatibleGaloisLift).2 fun z hz => ?_, fun y => ?_⟩
-    · obtain ⟨b, s, hs, rfl⟩ := rescaleUnit z
+  have bij : Function.Bijective tensorLift := by
+    refine ⟨(injective_iff_map_eq_zero tensorLift).2 fun z hz => ?_, fun y => ?_⟩
+    · obtain ⟨b, s, hs, rfl⟩ := hTensorForm z
       rw [hL] at hz
       have hb : β b = 0 := by
         have h2 := congrArg (algebraMap k A (algebraMap R k s) * ·) hz
         simpa [← mul_assoc, ← map_mul, mul_inv_cancel₀ (hNonzero s hs)] using h2
-      have h1 := hKer b hb
+      have h1 := hKerLe9 b hb
       rw [show (algebraMap R k s)⁻¹ ⊗ₜ[R] b = (algebraMap R k s)⁻¹ • ((1 : k) ⊗ₜ[R] b) by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], h1, smul_zero]
     · obtain ⟨b, s, hs, h⟩ := hsurj y
       refine ⟨(algebraMap R k s)⁻¹ ⊗ₜ b, ?_⟩
-      rw [hL, ← h, hBetaAux19, mul_comm y, ← mul_assoc, ← map_mul, inv_mul_cancel₀ (hNonzero s hs), map_one,
+      rw [hL, ← h, hBetaAlg, mul_comm y, ← mul_assoc, ← map_mul, inv_mul_cancel₀ (hNonzero s hs), map_one,
         one_mul]
-  exact .of_equiv (AlgEquiv.ofBijective HasCompatibleGaloisLift bij).symm
+  exact .of_equiv (AlgEquiv.ofBijective tensorLift bij).symm
 
 end SmoothClosuresOfGoodReduction
 
@@ -123,7 +123,7 @@ namespace SmoothClosuresOfGoodReduction
 
 open NumberField Module IntermediateField TensorProduct
 
-section IndexSet
+section Places2
 variable {F : Type} [Field F] [NumberField F] {w : FinitePlace F} {O : Subring F}
 
 theorem eq_finitePlace_valuation_integer (h : ∀ a, a ∈ O ↔ w a ≤ 1) : O = (w.maximalIdeal.valuation F).integer := by
@@ -146,7 +146,7 @@ theorem prime_eq_bot_or_maximalIdeal {R : Type} [CommRing R] [IsDomain R] [IsDis
   · exact Or.inl hI
   · exact Or.inr (IsLocalRing.eq_maximalIdeal (Ideal.IsPrime.isMaximal inferInstance hI))
 
-end IndexSet
+end Places2
 
 section Red
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {g : ℕ}
@@ -286,11 +286,11 @@ theorem clear_generic_closure_denominator (E : FieldArithmeticInputs) (D : Field
     (β : integralClosureAdjoin D.O D.φ.1 →+* integralClosureAdjoin F D.φ.1) (h : ∀ x, (β x : K) = x)
     (y : integralClosureAdjoin F D.φ.1) : ∃ b, ∃ s ∈ nonZeroDivisors D.O,
       y * β (algebraMap D.O _ s) = β b := by
-  obtain ⟨-, -, hVal2, hClosed4⟩ := E.regular F K g D
-  obtain ⟨-, hClosed4⟩ := hClosed4 D.φ.1 (Set.mem_insert _ _)
-  obtain ⟨a, ha⟩ := hVal2 y.1
+  obtain ⟨-, -, hSurj32, hRegular58⟩ := E.regular F K g D
+  obtain ⟨-, hRegular58⟩ := hRegular58 D.φ.1 (Set.mem_insert _ _)
+  obtain ⟨a, ha⟩ := hSurj32 y.1
   by_cases hy : y.1 ∈ D.V
-  · refine ⟨⟨y.1, (hClosed4 y.1).2 ⟨hy, y.2⟩⟩, 1, one_mem _, Subtype.ext ?_⟩
+  · refine ⟨⟨y.1, (hRegular58 y.1).2 ⟨hy, y.2⟩⟩, 1, one_mem _, Subtype.ext ?_⟩
     rw [map_one, map_one, mul_one, h]
   · have hy' : 1 < D.V.valuation y.1 := not_le.1 fun h => hy ((D.V.valuation_le_one_iff _).1 h)
     have ha0 : a ≠ 0 := fun h => by simp [h] at ha; simp [ha] at hy'
@@ -301,7 +301,7 @@ theorem clear_generic_closure_denominator (E : FieldArithmeticInputs) (D : Field
     have hb : algebraMap F K a⁻¹ * y.1 ∈ D.V := by
       rw [← D.V.valuation_le_one_iff, map_mul, ha, ← map_mul D.V.valuation,
         ← map_mul (algebraMap F K), inv_mul_cancel₀ ha0, map_one, map_one]
-    refine ⟨⟨_, (hClosed4 _).2 ⟨hb, (integralClosureAdjoin F D.φ.1).mul_mem (Subalgebra.algebraMap_mem _ a⁻¹) y.2⟩⟩,
+    refine ⟨⟨_, (hRegular58 _).2 ⟨hb, (integralClosureAdjoin F D.φ.1).mul_mem (Subalgebra.algebraMap_mem _ a⁻¹) y.2⟩⟩,
       ⟨a⁻¹, hs⟩, mem_nonZeroDivisors_of_ne_zero fun h' => ?_, Subtype.ext ?_⟩
     · exact inv_ne_zero ha0 ((Subtype.ext_iff.1 h').trans (ZeroMemClass.coe_zero _))
     · rw [MulMemClass.coe_mul, h, h, Subalgebra.coe_algebraMap,
@@ -319,8 +319,8 @@ theorem generic2 (E : FieldArithmeticInputs) (hs : AffineDedekindModelSmoothness
       ((⊥ : Ideal D.O).Fiber (integralClosureAdjoin D.O D.φ.1)) := by
   obtain ⟨β, h⟩ := exists_inclusion_of_subset (integralClosureAdjoin D.O D.φ.1) (integralClosureAdjoin F D.φ.1)
     fun f hf => (((E.regular F K g D).2.2.2 D.φ.1 (Set.mem_insert _ _)).2 f |>.1 hf).2
-  obtain ⟨hStepError, hfin⟩ := parameter_transcendental_and_finite D
-  have := contDiff_mollify E.closure hs D.φ.1 hStepError hfin
+  obtain ⟨hSmooth45, hfin⟩ := parameter_transcendental_and_finite D
+  have := contDiff_mollify E.closure hs D.φ.1 hSmooth45 hfin
   refine transcendental_image (k := F) β (fun r => Subtype.ext ?_) (clear_generic_closure_denominator E D β h) (closure_inclusion_eq_zero D β h)
   rw [h, Subalgebra.coe_algebraMap, Subalgebra.coe_algebraMap, ← IsScalarTower.algebraMap_apply]
 
@@ -328,21 +328,21 @@ theorem formally_smooth_special_fiber (E : FieldArithmeticInputs) (hs : AffineDe
     [IsLocalRing D.O] :
     Algebra.FormallySmooth (IsLocalRing.maximalIdeal D.O).ResidueField
       ((IsLocalRing.maximalIdeal D.O).Fiber (integralClosureAdjoin D.O D.φ.1)) := by
-  obtain ⟨hκ, -, hVal2, hClosed4⟩ := E.regular F K g D
-  obtain ⟨-, hClosed4⟩ := hClosed4 D.φ.1 (Set.mem_insert _ _)
-  have hSmallDist := E.surjective_to_field F K g D
-  obtain ⟨hStepError, hfin⟩ := reduced_parameter_trans_and_finite D
-  have := contDiff_mollify E.closure hs (D.ρ D.φ) hStepError hfin
-  obtain ⟨τ, hτ, hTauRho⟩ := exists_surjective_constant_reduction D
+  obtain ⟨hκ, -, hSurj32, hRegular58⟩ := E.regular F K g D
+  obtain ⟨-, hRegular58⟩ := hRegular58 D.φ.1 (Set.mem_insert _ _)
+  have hDataE := E.surjective_to_field F K g D
+  obtain ⟨hSmooth45, hfin⟩ := reduced_parameter_trans_and_finite D
+  have := contDiff_mollify E.closure hs (D.ρ D.φ) hSmooth45 hfin
+  obtain ⟨τ, hτ, hTauSpec⟩ := exists_surjective_constant_reduction D
   let m := IsLocalRing.maximalIdeal D.O
   let k := m.ResidueField
-  have hKer : m ≤ RingHom.ker τ := (IsLocalRing.ker_eq_maximalIdeal τ hτ).ge
+  have hKerLe9 : m ≤ RingHom.ker τ := (IsLocalRing.ker_eq_maximalIdeal τ hτ).ge
   have hunit : m.primeCompl ≤ (IsUnit.submonoid D.κ).comap τ := fun x hx => by
     have hu : IsUnit x := by
       by_contra h
       exact hx ((IsLocalRing.mem_maximalIdeal x).2 h)
     exact (IsUnit.mem_submonoid_iff _).2 (hu.map τ)
-  let ℓ := Ideal.ResidueField.lift m τ hKer hunit
+  let ℓ := Ideal.ResidueField.lift m τ hKerLe9 hunit
   have hℓ : ∀ r, ℓ (algebraMap D.O k r) = τ r := Ideal.ResidueField.lift_algebraMap _ _ _ hunit
   let e : k ≃+* D.κ := RingEquiv.ofBijective ℓ ⟨ℓ.injective, fun y => by
     obtain ⟨r, hr⟩ := hτ y
@@ -357,7 +357,7 @@ theorem formally_smooth_special_fiber (E : FieldArithmeticInputs) (hs : AffineDe
       ((algebraMap D.κ (integralClosureAdjoin D.κ (D.ρ D.φ)) (ℓ (algebraMap D.O k r)) :
         integralClosureAdjoin D.κ (D.ρ D.φ)) : D.L)
     rw [Subalgebra.coe_algebraMap, hℓ]
-    refine hTauRho r _ ?_
+    refine hTauSpec r _ ?_
     show ((algebraMap D.O (integralClosureAdjoin D.O D.φ.1) r : integralClosureAdjoin D.O D.φ.1) : K) = _
     rw [Subalgebra.coe_algebraMap, IsScalarTower.algebraMap_apply D.O F K]
     rfl
@@ -365,38 +365,38 @@ theorem formally_smooth_special_fiber (E : FieldArithmeticInputs) (hs : AffineDe
     exact ⟨a, 1, one_mem _, by rw [map_one, mul_one, ha]⟩
   · rw [Submonoid.mem_bot.1 hs, map_one]
     exact one_ne_zero
-  · obtain ⟨f, hf, hfy⟩ := (hSmallDist y.1).1 y.2
+  · obtain ⟨f, hf, hfy⟩ := (hDataE y.1).1 y.2
     refine ⟨⟨f.1, hf⟩, 1, one_mem _, ?_⟩
     rw [map_one, map_one, mul_one]
     exact Subtype.ext hfy.symm
-  · have hNonneg6 : D.ρ (ι b) = 0 := by
+  · have hRhoZero : D.ρ (ι b) = 0 := by
       have := congrArg Subtype.val hb
       rwa [ZeroMemClass.coe_zero] at this
-    have hWitness : D.V.valuation b.1 < 1 := (rho_eq_zero_iff_valuation_lt_one D _).1 hNonneg6
+    have hValLt : D.V.valuation b.1 < 1 := (rho_eq_zero_iff_valuation_lt_one D _).1 hRhoZero
     by_cases hz : b.1 = 0
     · rw [show b = 0 from Subtype.ext hz, TensorProduct.tmul_zero]
-    obtain ⟨a, ha⟩ := hVal2 b.1
+    obtain ⟨a, ha⟩ := hSurj32 b.1
     have hvb : D.V.valuation b.1 ≠ 0 := by simpa using hz
     have ha0 : a ≠ 0 := fun h => hvb (by rw [ha, h, map_zero, map_zero])
-    have haMemV : algebraMap F K a ∈ D.V := by
-      rw [← D.V.valuation_le_one_iff, ← ha]; exact hWitness.le
-    let a' : D.O := ⟨a, (algebra_map_mem_iff D a).1 haMemV⟩
+    have hAlgMem : algebraMap F K a ∈ D.V := by
+      rw [← D.V.valuation_le_one_iff, ← ha]; exact hValLt.le
+    let a' : D.O := ⟨a, (algebra_map_mem_iff D a).1 hAlgMem⟩
     have ham : a' ∈ m := by
       change a' ∈ IsLocalRing.maximalIdeal D.O
       rw [← IsLocalRing.ker_eq_maximalIdeal τ hτ, RingHom.mem_ker]
-      have h1 := hTauRho a' ⟨_, haMemV⟩ rfl
-      rw [(rho_eq_zero_iff_valuation_lt_one D _).2 (by rw [← ha]; exact hWitness)] at h1
+      have h1 := hTauSpec a' ⟨_, hAlgMem⟩ rfl
+      rw [(rho_eq_zero_iff_valuation_lt_one D _).2 (by rw [← ha]; exact hValLt)] at h1
       exact (algebraMap D.κ D.L).injective (h1.symm.trans (map_zero _).symm)
     have hV' : algebraMap F K a⁻¹ * b.1 ∈ D.V := by
       rw [← D.V.valuation_le_one_iff, map_mul, ha, ← map_mul D.V.valuation,
         ← map_mul (algebraMap F K), inv_mul_cancel₀ ha0, map_one, map_one]
-    let b' : integralClosureAdjoin D.O D.φ.1 := ⟨_, (hClosed4 _).2 ⟨hV', (integralClosureAdjoin F D.φ.1).mul_mem
-      (Subalgebra.algebraMap_mem _ a⁻¹) ((hClosed4 b.1).1 b.2).2⟩⟩
-    have hbSq : b = a' • b' := Subtype.ext (by
+    let b' : integralClosureAdjoin D.O D.φ.1 := ⟨_, (hRegular58 _).2 ⟨hV', (integralClosureAdjoin F D.φ.1).mul_mem
+      (Subalgebra.algebraMap_mem _ a⁻¹) ((hRegular58 b.1).1 b.2).2⟩⟩
+    have hBSmul : b = a' • b' := Subtype.ext (by
       rw [SetLike.val_smul, Algebra.smul_def, IsScalarTower.algebraMap_apply D.O F K]
       show b.1 = algebraMap F K a * (algebraMap F K a⁻¹ * b.1)
       rw [← mul_assoc, ← map_mul, mul_inv_cancel₀ ha0, map_one, one_mul])
-    rw [hbSq, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one,
+    rw [hBSmul, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one,
       (Ideal.algebraMap_residueField_eq_zero).2 ham, TensorProduct.zero_tmul]
 
 theorem smooth_and_finite_closure (E : FieldArithmeticInputs) (hs : AffineDedekindModelSmoothness) (D : Field.FrobeniusPointReduction F K g) :
@@ -406,11 +406,11 @@ theorem smooth_and_finite_closure (E : FieldArithmeticInputs) (hs : AffineDedeki
   have hmem : ∀ a, a ∈ D.O ↔ D.w a ≤ 1 := fun a => (D.mem a).1
   have := is_discrete_valuation_ring_of_finite_place2 hmem
   have := is_fraction_ring_of_finite_place hmem
-  obtain ⟨-, -, -, hClosed4⟩ := E.regular F K g D
-  obtain ⟨hCongr3, -⟩ := hClosed4 D.φ.1 (Set.mem_insert _ _)
-  refine ⟨?_, hCongr3⟩
+  obtain ⟨-, -, -, hRegular58⟩ := E.regular F K g D
+  obtain ⟨hPhiFirst, -⟩ := hRegular58 D.φ.1 (Set.mem_insert _ _)
+  refine ⟨?_, hPhiFirst⟩
   have : Algebra.FinitePresentation D.O (integralClosureAdjoin D.O D.φ.1) :=
-    Algebra.FinitePresentation.of_finiteType.1 (finiteType_closure_of_finite _ hCongr3)
+    Algebra.FinitePresentation.of_finiteType.1 (finiteType_closure_of_finite _ hPhiFirst)
   have : Module.Flat D.O (integralClosureAdjoin D.O D.φ.1) := by
     rw [Module.Flat.flat_iff_torsion_eq_bot_of_isBezout, eq_bot_iff]
     rintro b ⟨⟨r, hr⟩, h⟩
@@ -433,12 +433,12 @@ end SmoothClosuresOfGoodReduction
 
 
 theorem smooth_finite_parameter_closures : SmoothClosuresOfChartSmoothness := by
-  intro E _ _ hs F K _ _ _ _ w O g hO hF hReductionBound
-  obtain ⟨V, κ, L, _, _, _, ρ, φ, hV, hρ, hconst, hgen, hφ, hdeg⟩ := hReductionBound
+  intro E _ _ hs F K _ _ _ _ w O g hO hF hDataExists
+  obtain ⟨V, κ, L, _, _, _, ρ, φ, hV, hρ, hconst, hgen, hφ, hExtra⟩ := hDataExists
   let D : Field.FrobeniusPointReduction F K g :=
     { w := w, O := O.toSubring, V := V, κ := κ, L := L, ρ := ρ, φ := φ
       mem := fun a => ⟨hO a, hV a⟩, surjective_to_field := hρ, constants := hconst, genus2 := ⟨hF, hgen⟩
-      regular := ⟨hφ, hdeg⟩ }
+      regular := ⟨hφ, hExtra⟩ }
   refine ⟨φ.1, (SmoothClosuresOfGoodReduction.parameter_transcendental_and_finite D).1, ?_⟩
   rintro ψ (rfl | rfl)
   · exact SmoothClosuresOfGoodReduction.smooth_and_finite_closure E hs D

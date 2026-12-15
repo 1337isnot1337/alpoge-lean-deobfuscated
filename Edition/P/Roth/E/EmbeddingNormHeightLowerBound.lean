@@ -44,25 +44,25 @@ theorem exp_neg_degree_mul_height_le_norm : EmbeddingNormLowerBound := by
   set x : Fin (1 + 1) → F := Fin.cons 1 ![β]
   set w₀ : InfinitePlace F := InfinitePlace.mk σ
   have ha : w₀ β = ‖σ β‖ := InfinitePlace.apply σ β
-  have supportFiberLimit : ∀ w : InfinitePlace F, infiniteNorm2 w x = max 1 (w β) := fun w => by
+  have hInfEq : ∀ w : InfinitePlace F, infiniteNorm2 w x = max 1 (w β) := fun w => by
     have h := iSup_cons_one_singleton2 (fun y => w y) β
     rw [show w 1 = 1 by simp] at h
     exact h
-  have truncatedSupportFiber : ∀ v : FinitePlace F, finiteNorm2 v x = max 1 (v β) := fun v => by
+  have hFinEq : ∀ v : FinitePlace F, finiteNorm2 v x = max 1 (v β) := fun v => by
     have h := iSup_cons_one_singleton2 (fun y => v y) β
     rw [show v 1 = 1 by simp] at h
     exact h
   have hfin : ∏ᶠ v : FinitePlace F, v β ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v x := by
-    simp_rw [truncatedSupportFiber]
+    simp_rw [hFinEq]
     refine finprod_le_finprod₀ (FinitePlace.hasFiniteMulSupport hβ) (fun v => by positivity) ?_
       (fun v => le_max_right _ _)
-    refine Set.Finite.subset (FinitePlace.hasFiniteMulSupport hβ) fun v hWitness => ?_
-    simp only [Function.mem_mulSupport] at hWitness ⊢
+    refine Set.Finite.subset (FinitePlace.hasFiniteMulSupport hβ) fun v hVMem => ?_
+    simp only [Function.mem_mulSupport] at hVMem ⊢
     intro h
-    exact hWitness (by rw [h, max_self])
+    exact hVMem (by rw [h, max_self])
   have hinf : ∏ w : InfinitePlace F, w β ^ w.mult ≤
       (∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult) * ‖σ β‖ := by
-    simp_rw [supportFiberLimit]
+    simp_rw [hInfEq]
     rw [← Finset.mul_prod_erase Finset.univ (fun w : InfinitePlace F => w β ^ w.mult)
         (Finset.mem_univ w₀),
       ← Finset.mul_prod_erase Finset.univ (fun w : InfinitePlace F => max 1 (w β) ^ w.mult)
@@ -83,7 +83,7 @@ theorem exp_neg_degree_mul_height_le_norm : EmbeddingNormLowerBound := by
     rw [← prod_abs_eq_one hβ]
     have hB : 0 ≤ ∏ᶠ v : FinitePlace F, v β := finprod_nonneg fun v => by positivity
     have hA' : 0 ≤ (∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult) * ‖σ β‖ := by
-      simp_rw [supportFiberLimit]; positivity
+      simp_rw [hInfEq]; positivity
     calc (∏ w : InfinitePlace F, w β ^ w.mult) * ∏ᶠ v : FinitePlace F, v β
         ≤ ((∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult) * ‖σ β‖) * ∏ᶠ v : FinitePlace F, finiteNorm2 v x :=
           mul_le_mul hinf hfin hB hA'

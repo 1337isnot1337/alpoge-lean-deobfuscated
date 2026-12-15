@@ -25,12 +25,12 @@ private lemma logHeight_one_add_le {F : Type} [Field F] [NumberField F] (a : F) 
   linarith
 
 private lemma sum_logHeight_coords_le {ι F : Type} [Fintype ι] [Field F] [NumberField F]
-    {r : ℕ} (x : ι → F) (z : Fin (r + 1) → F) (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι)
-    (hxc : ∀ l, x (indexedWittVariables l) = z l) (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l) :
-    ∑ i, logHeight₁ (x i) ≤ logHeight₁ (x thetaParam) + ∑ l, logHeight₁ (z l) := by
+    {r : ℕ} (x : ι → F) (z : Fin (r + 1) → F) (indexedWittVariables : Fin (r + 1) → ι) (thetaIdx : ι)
+    (hxc : ∀ l, x (indexedWittVariables l) = z l) (hcov : ∀ i, i = thetaIdx ∨ ∃ l, i = indexedWittVariables l) :
+    ∑ i, logHeight₁ (x i) ≤ logHeight₁ (x thetaIdx) + ∑ l, logHeight₁ (z l) := by
   classical
   have hu : (Finset.univ : Finset ι) =
-      Finset.univ.image (fun o : Option (Fin (r + 1)) => o.elim thetaParam indexedWittVariables) := by
+      Finset.univ.image (fun o : Option (Fin (r + 1)) => o.elim thetaIdx indexedWittVariables) := by
     ext i
     simp only [Finset.mem_univ, Finset.mem_image, true_iff]
     rcases hcov i with rfl | ⟨l, rfl⟩
@@ -42,11 +42,11 @@ private lemma sum_logHeight_coords_le {ι F : Type} [Fintype ι] [Field F] [Numb
 
 theorem sum_logHeight_chartCoords_le {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [NumberField F] {r m : ℕ} (T : Finset ι) (x : ι → F) (z : Fin (r + 1) → F)
-    (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l)
-    (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l) (hr : r + 1 ≤ m) :
+    (indexedWittVariables : Fin (r + 1) → ι) (thetaIdx : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l)
+    (hcov : ∀ i, i = thetaIdx ∨ ∃ l, i = indexedWittVariables l) (hr : r + 1 ≤ m) :
     ∑ j, logHeight₁ (ratioExtensionPoint T x z j) ≤
-      5 * m * ∑ l, logHeight₁ (z l) + logHeight₁ (x thetaParam) + m ^ 2 * finrank ℚ F := by
-  have hx := sum_logHeight_coords_le x z indexedWittVariables thetaParam hxc hcov
+      5 * m * ∑ l, logHeight₁ (z l) + logHeight₁ (x thetaIdx) + m ^ 2 * finrank ℚ F := by
+  have hx := sum_logHeight_coords_le x z indexedWittVariables thetaIdx hxc hcov
   set S := ∑ l, logHeight₁ (z l) with hS
   set d : ℝ := (finrank ℚ F : ℝ)
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
@@ -57,15 +57,15 @@ theorem sum_logHeight_chartCoords_le {ι F : Type} [Fintype ι] [DecidableEq ι]
     rw [← Fintype.sum_subtype_add_sum_subtype (fun i => i ∈ T) (fun i => logHeight₁ (x i)),
       add_assoc]
     convert rfl
-  have hNondeg : ∀ b l, logHeight₁ (1 + z l / z b) + logHeight₁ (z l / z b) ≤
+  have hPairBound : ∀ b l, logHeight₁ (1 + z l / z b) + logHeight₁ (z l / z b) ≤
       2 * logHeight₁ (z l) + 2 * logHeight₁ (z b) + d * Real.log 2 := by
     intro b l
     have h1 := logHeight_one_add_le (z l / z b)
     have h2 := logHeight_div_le2 (z l) (z b)
     linarith
-  have hBlockEstimate2 : ∑ b, ∑ l, (logHeight₁ (1 + z l / z b) + logHeight₁ (z l / z b)) ≤
+  have hSumPairBound : ∑ b, ∑ l, (logHeight₁ (1 + z l / z b) + logHeight₁ (z l / z b)) ≤
       4 * (r + 1) * S + (r + 1) ^ 2 * d * Real.log 2 := by
-    refine (Finset.sum_le_sum fun b _ => Finset.sum_le_sum fun l _ => hNondeg b l).trans_eq ?_
+    refine (Finset.sum_le_sum fun b _ => Finset.sum_le_sum fun l _ => hPairBound b l).trans_eq ?_
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, ← hS]
     push_cast

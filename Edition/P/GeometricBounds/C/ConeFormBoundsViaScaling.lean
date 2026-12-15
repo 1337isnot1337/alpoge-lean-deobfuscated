@@ -50,7 +50,7 @@ theorem dual_bound_exists {K : Type} [Field K] [CharZero K] {m : ℕ} (hDE : Log
     simp only [sum_smul_derivation_apply8, hD, Derivation.coe_zero, Pi.zero_apply] at h1
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h1
     exact (mul_eq_zero.mp h1).resolve_right (hc i)
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := by
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := by
     intro d _
     have hd : d = ∑ i, (d (T i) / c i) • D i := by
       have h := hDE K ⊥ K (Fin m) T hT (d - ∑ i, (d (T i) / c i) • D i) (fun z hz => by
@@ -62,56 +62,56 @@ theorem dual_bound_exists {K : Type} [Field K] [CharZero K] {m : ℕ} (hDE : Log
       exact sub_eq_zero.mp h
     rw [hd]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨Basis.mk hli homogeneous_eq_span_variable_pow, Basis.coe_mk hli homogeneous_eq_span_variable_pow⟩
+  exact ⟨Basis.mk hli hSpanTop, Basis.coe_mk hli hSpanTop⟩
 
 end cone_form_bound_from_scaling
 
 theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
   intro hDLe hDE hSL Q n c j k X R x hL hF hS
-  obtain ⟨hPoint4, hSplit7, hc, ⟨p₀, hpZeroSpec, hx₀⟩, hτ⟩ := hS
+  obtain ⟨hEigen, hSplit, hc, ⟨p₀, hpZeroSpec, hx₀⟩, hτ⟩ := hS
   have hu0 : R.u ≠ 0 := R.free.ne_zero
   have hW : 0 < Q.W := hL.weights.1
-  obtain ⟨hConePoint, hPowLeYSizeReal, hSplitSpec⟩ := hSL Q X.K R.Ω (algebraMap X.K R.Ω) x R.u hL hPoint4 hu0
-  obtain ⟨hSplitLeft, hSplitRight, -⟩ := hSplitSpec hSplit7
-  obtain ⟨y, hyStep⟩ : ∃ y, Q.cone2 R x = y := ⟨_, rfl⟩
-  have e : Q.scale_transfer_props R.u (algebraMap X.K R.Ω ∘ x) = y := hyStep
-  rw [e] at hConePoint hPowLeYSizeReal hSplitLeft hSplitRight
-  rw [hyStep]
+  obtain ⟨hConePoint, hSpec, hSplitSpec⟩ := hSL Q X.K R.Ω (algebraMap X.K R.Ω) x R.u hL hEigen hu0
+  obtain ⟨hSplitLeft, hSplitRight, -⟩ := hSplitSpec hSplit
+  obtain ⟨y, hy⟩ : ∃ y, Q.cone2 R x = y := ⟨_, rfl⟩
+  have e : Q.scale_transfer_props R.u (algebraMap X.K R.Ω ∘ x) = y := hy
+  rw [e] at hConePoint hSpec hSplitLeft hSplitRight
+  rw [hy]
   set K : IntermediateField ℚ R.Ω := gen y with hK
   have hmem : ∀ p, y p ∈ K := fun p => IntermediateField.subset_adjoin ℚ _ ⟨p, rfl⟩
-  have hPowMem14 : ∀ p, Q.pow y p ∈ K := by
+  have hPowMem : ∀ p, Q.pow y p ∈ K := by
     intro p
     unfold System.pow
     split_ifs
     · exact pow_mem (hmem p) _
     · exact zero_mem _
-  have hCoordEq16 : Q.pow x p₀ = 1 := by
+  have hPowOne : Q.pow x p₀ = 1 := by
     simp [System.pow, hpZeroSpec, hx₀]
-  have hT0 : Q.pow y p₀ = R.u ^ Q.W := by rw [hPowLeYSizeReal p₀, hCoordEq16, map_one, mul_one]
-  have hMemW3 : R.u ^ Q.W ∈ K := hT0 ▸ hPowMem14 p₀
-  have hDominant2 : ∀ q : X.K, (∃ p, Q.pow x p = q) → algebraMap X.K R.Ω q ∈ K := by
+  have hPowY : Q.pow y p₀ = R.u ^ Q.W := by rw [hSpec p₀, hPowOne, map_one, mul_one]
+  have hUPowMem : R.u ^ Q.W ∈ K := hPowY ▸ hPowMem p₀
+  have hAlgMem : ∀ q : X.K, (∃ p, Q.pow x p = q) → algebraMap X.K R.Ω q ∈ K := by
     rintro q ⟨p, rfl⟩
     have h : algebraMap X.K R.Ω (Q.pow x p) = Q.pow y p / R.u ^ Q.W := by
-      rw [hPowLeYSizeReal p]
+      rw [hSpec p]
       field_simp
     rw [h]
-    exact div_mem (hPowMem14 p) hMemW3
+    exact div_mem (hPowMem p) hUPowMem
   obtain ⟨x', hx'⟩ : ∃ x' : Fin Q.N → K, ∀ p, (x' p : R.Ω) = y p :=
     ⟨fun p => ⟨y p, hmem p⟩, fun _ => rfl⟩
-  have hxPrimeEq : (algebraMap K R.Ω ∘ x') = y := funext hx'
+  have hComp : (algebraMap K R.Ω ∘ x') = y := funext hx'
   obtain ⟨T, hTZero2, hTs⟩ : ∃ T : Fin (n + 1) → K, (T 0 : R.Ω) = R.u ^ Q.W ∧
       ∀ l, (T l.succ : R.Ω) = algebraMap X.K R.Ω (X.τ l) :=
-    ⟨Fin.cons ⟨_, hMemW3⟩ (fun l => ⟨_, hDominant2 _ (hτ l)⟩), rfl, fun _ => rfl⟩
+    ⟨Fin.cons ⟨_, hUPowMem⟩ (fun l => ⟨_, hAlgMem _ (hτ l)⟩), rfl, fun _ => rfl⟩
   have hi1 : AlgebraicIndependent X.K (fun _ : Unit => R.u ^ Q.W) :=
     algebraicIndependent_unique_type_iff.mpr (R.free.pow hW)
-  have hDivUpper := X.basis.1.sumElim_comp hi1
+  have hBasisComp := X.basis.1.sumElim_comp hi1
   let ε : Fin (n + 1) → Unit ⊕ Fin n := Fin.cons (Sum.inl ()) Sum.inr
   have hε : Function.Injective ε := by
     intro a b hab
     cases a using Fin.cases <;> cases b using Fin.cases <;> simp_all [ε]
-  have hTIndep2 : AlgebraicIndependent ℚ T := by
+  have hTIndep : AlgebraicIndependent ℚ T := by
     apply AlgebraicIndependent.of_comp (IntermediateField.val K)
-    have h3 := hDivUpper.comp ε hε
+    have h3 := hBasisComp.comp ε hε
     convert h3 using 1
     funext a
     cases a using Fin.cases
@@ -119,29 +119,29 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
     · simp [ε, hTs]
   have halg : ∀ (z : K) (q : X.K), (z : R.Ω) = algebraMap X.K R.Ω q →
       IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) z := by
-    intro z q hzEq2
+    intro z q hq2
     by_contra hStepError
-    have h1 := (hTIndep2.option_iff_transcendental z).mpr hStepError
+    have h1 := (hTIndep.option_iff_transcendental z).mpr hStepError
     have h2 := h1.comp (Option.map Fin.succ) (Option.map_injective (Fin.succ_injective _))
     have h3 := h2.map' (f := IntermediateField.val K) Subtype.val_injective
     have h4 : AlgebraicIndependent ℚ (fun o : Option (Fin n) => o.elim q X.τ) := by
       apply AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom ℚ X.K R.Ω)
       convert h3 using 1
       funext o
-      cases o <;> simp [hzEq2, hTs]
+      cases o <;> simp [hq2, hTs]
     exact ((X.basis.1.option_iff_transcendental q).mp h4) (X.basis.isAlgebraic.isAlgebraic q)
-  have hAlgebraic15 : ∀ p, IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) (x' p) := by
+  have hAlgAdjoin : ∀ p, IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) (x' p) := by
     intro p
-    obtain ⟨-, hneg, -, -⟩ := hL.point X.K x hPoint4
+    obtain ⟨-, hneg, -, -⟩ := hL.point X.K x hEigen
     by_cases hwp : 0 < Q.wt p
     · have hdvd := hL.weights.2.1 p hwp.ne'
       have hle : Q.wt p ≤ (Q.W : ℤ) := Int.le_of_dvd (by exact_mod_cast hW) hdvd
       have hm : 0 < Q.W / (Q.wt p).toNat := Nat.div_pos (by omega) (by omega)
       apply IsAlgebraic.of_pow hm
-      have hq := hDominant2 (Q.pow x p) ⟨p, rfl⟩
+      have hq := hAlgMem (Q.pow x p) ⟨p, rfl⟩
       have hsplit : x' p ^ (Q.W / (Q.wt p).toNat) = T 0 * ⟨_, hq⟩ := by
         apply Subtype.ext
-        have h := hPowLeYSizeReal p
+        have h := hSpec p
         simp only [System.pow, hwp, ite_true] at h
         simp only [SubmonoidClass.coe_pow, MulMemClass.coe_mul, hx', hTZero2]
         rw [h]
@@ -152,52 +152,52 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
         Algebra.adjoin ℚ (Set.range T))
     · rcases hneg p (not_lt.mp hwp) with h0 | ⟨hw0, h1⟩
       · refine halg _ 0 ?_
-        rw [hx', ← hyStep]
+        rw [hx', ← hy]
         simp [System.cone2, System.scale_transfer_props, h0]
       · refine halg _ 1 ?_
-        rw [hx', ← hyStep]
+        rw [hx', ← hy]
         simp [System.cone2, System.scale_transfer_props, h1, hw0]
   have hgen : gen x' = ⊤ := by
     apply IntermediateField.lift_injective K
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     congr 2
-  have hKAlgebraic : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) K := by
+  have hIsAlgebraic : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range T)) K := by
     rw [← IntermediateField.isAlgebraic_adjoin_iff_top]
     have hle : gen x' ≤
         (algebraicClosure (IntermediateField.adjoin ℚ (Set.range T)) K).restrictScalars ℚ := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨p, rfl⟩
       rw [SetLike.mem_coe, IntermediateField.mem_restrictScalars, mem_algebraicClosure_iff]
-      exact IntermediateField.isAlgebraic_adjoin_iff.mpr (hAlgebraic15 p)
+      exact IntermediateField.isAlgebraic_adjoin_iff.mpr (hAlgAdjoin p)
     rw [hgen] at hle
     exact ⟨fun z => mem_algebraicClosure_iff.mp
       ((IntermediateField.mem_restrictScalars ℚ).mp (hle (IntermediateField.mem_top)))⟩
-  have hT : IsTranscendenceBasis ℚ T := hTIndep2.isTranscendenceBasis_iff_isAlgebraic.mpr hKAlgebraic
+  have hT : IsTranscendenceBasis ℚ T := hTIndep.isTranscendenceBasis_iff_isAlgebraic.mpr hIsAlgebraic
   have : Algebra.IsIntegral ℚ (⊥ : IntermediateField ℚ K) :=
     Algebra.IsIntegral.of_finite ℚ _
   have hT' : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) T :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ _).mp hT
-  obtain ⟨D, -, hDual⟩ := hDLe K ⊥ (Fin (n + 1)) T hT'
-  have hEvalBound4 : ((Q.W : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr hW.ne'
-  have hEntryNe2 : T 0 ≠ 0 := by
+  obtain ⟨D, -, hDSpec⟩ := hDLe K ⊥ (Fin (n + 1)) T hT'
+  have hWNe : ((Q.W : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr hW.ne'
+  have hT0Ne : T 0 ≠ 0 := by
     intro h
     apply pow_ne_zero Q.W hu0
     rw [← hTZero2, h, ZeroMemClass.coe_zero]
   let D' : Fin (n + 1) → Derivation ℚ K K :=
     Fin.cons (((Q.W : K) * T 0) • D 0) (fun i => D i.succ)
-  let hCompatR2 : Fin (n + 1) → K := Fin.cons ((Q.W : K) * T 0) (fun _ => 1)
-  have hDAux3 : ∀ i, hCompatR2 i ≠ 0 := by
+  let scaleVec : Fin (n + 1) → K := Fin.cons ((Q.W : K) * T 0) (fun _ => 1)
+  have hScaleNe : ∀ i, scaleVec i ≠ 0 := by
     intro i
     cases i using Fin.cases
-    · exact mul_ne_zero hEvalBound4 hEntryNe2
+    · exact mul_ne_zero hWNe hT0Ne
     · exact one_ne_zero
-  have hD' : ∀ i l, D' i (T l) = if i = l then hCompatR2 i else 0 := by
+  have hD' : ∀ i l, D' i (T l) = if i = l then scaleVec i else 0 := by
     intro i l
     cases i using Fin.cases
-    · simp only [D', hCompatR2, Fin.cons_zero, Derivation.smul_apply, hDual, smul_eq_mul]
+    · simp only [D', scaleVec, Fin.cons_zero, Derivation.smul_apply, hDSpec, smul_eq_mul]
       split_ifs <;> simp
-    · simp only [D', hCompatR2, Fin.cons_succ, hDual]
-  obtain ⟨b, hb⟩ := cone_form_bound_from_scaling.dual_bound_exists hDE T hT' D' hCompatR2 hDAux3 hD'
+    · simp only [D', scaleVec, Fin.cons_succ, hDSpec]
+  obtain ⟨b, hb⟩ := cone_form_bound_from_scaling.dual_bound_exists hDE T hT' D' scaleVec hScaleNe hD'
   have hrel : ∀ a (z : K), R.D a (z : R.Ω) = ((D' a z : K) : R.Ω) := by
     intro a
     have hbot : ∀ z ∈ (⊥ : IntermediateField ℚ K),
@@ -205,7 +205,7 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
       intro z hz
       obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.mp hz
       exact Derivation.map_algebraMap _ q
-    have hStepAux3 : ∀ i,
+    have hDerivZero : ∀ i,
         ((R.D a).compAlgebraMap K - (Algebra.linearMap K R.Ω).compDer (D' a)) (T i) = 0 := by
       intro i
       rw [Derivation.coe_sub, Pi.sub_apply, sub_eq_zero, Derivation.compAlgebraMap_apply]
@@ -217,11 +217,11 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
         cases i using Fin.cases with
         | zero =>
           rw [hTZero2, Derivation.leibniz_pow, R.euler.1]
-          simp [hCompatR2, hTZero2, nsmul_eq_mul, smul_eq_mul, pow_sub_one_mul hW.ne']
+          simp [scaleVec, hTZero2, nsmul_eq_mul, smul_eq_mul, pow_sub_one_mul hW.ne']
         | succ l1 =>
-          have hNonzero : (0 : Fin (n + 1)) ≠ l1.succ := (Fin.succ_ne_zero l1).symm
+          have hZeroNe : (0 : Fin (n + 1)) ≠ l1.succ := (Fin.succ_ne_zero l1).symm
           rw [hTs, R.euler.2]
-          simp [hNonzero]
+          simp [hZeroNe]
       | succ hJBound8 =>
         cases i using Fin.cases with
         | zero =>
@@ -229,8 +229,8 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
           simp
         | succ l1 =>
           rw [hTs, (R.extend _).2, X.dual]
-          by_cases hjl : hJBound8 = l1 <;> simp [hCompatR2, hjl]
-    have h := hDE K ⊥ R.Ω (Fin (n + 1)) T hT' _ hbot hStepAux3
+          by_cases hjl : hJBound8 = l1 <;> simp [scaleVec, hjl]
+    have h := hDE K ⊥ R.Ω (Fin (n + 1)) T hT' _ hbot hDerivZero
     intro z
     have h2 := congrArg (fun d : Derivation ℚ K R.Ω => d z) h
     simpa [sub_eq_zero] using h2
@@ -247,16 +247,16 @@ theorem cone_form_bound_from_scaling : ConeFormBoundFromScaling := by
     unfold System.pow
     split_ifs <;> simp [hx']
   have hxPrimePoint : Q.IsPoint2 x' :=
-    cone_form_bound_from_scaling.is_point_of_map Q (algebraMap K R.Ω) x' (by rw [hxPrimeEq]; exact hConePoint)
-  obtain ⟨f, hfNeZero2, hfLocal⟩ := hF K R.Ω (n + 1) c j k x' b (Nat.succ_pos n) hxPrimePoint hgen
-    (by rw [hxPrimeEq]; exact hSplitLeft)
-    (by rw [hxPrimeEq, hSplitRight]; exact (Set.encard_image_le _ _).trans hc)
-  refine ⟨(f : R.Ω), f.2, (map_ne_zero (algebraMap K R.Ω)).mpr hfNeZero2, fun O hO => ?_⟩
-  obtain ⟨v, hunit, hineq⟩ := hfLocal O hO
-  refine ⟨fun i => (v i : R.Ω), fun i => (v i).2, fun hG => ?_, fun a ha B hB hBMax p => ?_⟩
-  · rw [← hxPrimeEq] at hG
+    cone_form_bound_from_scaling.is_point_of_map Q (algebraMap K R.Ω) x' (by rw [hComp]; exact hConePoint)
+  obtain ⟨f, hfSpec, hfEq⟩ := hF K R.Ω (n + 1) c j k x' b (Nat.succ_pos n) hxPrimePoint hgen
+    (by rw [hComp]; exact hSplitLeft)
+    (by rw [hComp, hSplitRight]; exact (Set.encard_image_le _ _).trans hc)
+  refine ⟨(f : R.Ω), f.2, (map_ne_zero (algebraMap K R.Ω)).mpr hfSpec, fun O hO => ?_⟩
+  obtain ⟨v, hunit, hineq⟩ := hfEq O hO
+  refine ⟨fun i => (v i : R.Ω), fun i => (v i).2, fun hG => ?_, fun a ha B hB hBSpec p => ?_⟩
+  · rw [← hComp] at hG
     exact hunit hG
-  · have h := hineq a (by rw [hxPrimeEq]; exact ha) B hB (fun p => by rw [hMapPow4 p]; exact hBMax p) p
+  · have h := hineq a (by rw [hComp]; exact ha) B hB (fun p => by rw [hMapPow4 p]; exact hBSpec p) p
     have e1 : algebraMap K R.Ω (Q.pow x' p ^ k * f) = Q.pow y p ^ k * (f : R.Ω) := by
       rw [map_mul, map_pow, hMapPow4]
       rfl

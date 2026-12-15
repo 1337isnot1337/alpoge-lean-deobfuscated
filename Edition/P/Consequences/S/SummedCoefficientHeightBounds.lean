@@ -25,8 +25,8 @@ theorem bounded_mono18 {g g' : ℕ} {τ : Type} {q : MvPolynomial τ ℤ} (h : A
 theorem system_of_size_mono {g g' : ℕ} {k : Type} [Field k] [NumberField k] {θ : k} {r : ℕ} {ι : Type} [Fintype ι]
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} {ω : importedLogForms ρ} (h : DataOfSize2 g θ ρ ω) (hg : g ≤ g') :
     DataOfSize2 g' θ ρ ω := by
-  obtain ⟨h1, ⟨μ, hμ, hBounded32, hRelBound4⟩, h3, h4, h5, h6, h7, hAuxBound⟩ := h
-  refine ⟨h1, ⟨μ, hμ, bounded_mono18 hBounded32 hg, hRelBound4⟩, h3.trans hg, h4.trans hg, h5.trans hg, h6.trans hg,
+  obtain ⟨h1, ⟨μ, hμ, hBounded32, hRelBound4⟩, h3, h4, h5, hSixth, h7, hAuxBound⟩ := h
+  refine ⟨h1, ⟨μ, hμ, bounded_mono18 hBounded32 hg, hRelBound4⟩, h3.trans hg, h4.trans hg, h5.trans hg, hSixth.trans hg,
     fun i => ?_, fun a b l => ?_⟩
   · obtain ⟨q, hq, e⟩ := h7 i
     exact ⟨q, bounded_mono18 hq hg, e⟩
@@ -96,74 +96,74 @@ theorem sum_coeff_logHeight_le [NumberField F] {g : ℕ} (hr : r + 1 ≤ g) {s :
   obtain ⟨hK1, hK2⟩ := height_factors_le_scale_powers hr
   have hN : ∀ d : Fin (g ^ 2 + 1), Fintype.card (DegreeExponent r d) ≤ (g ^ 2 + 1) ^ (r + 1) := fun d =>
     (card_degree_exponent_le r d).trans (Nat.pow_le_pow_left (by omega) _)
-  have hCardBound7 : Fintype.card (Σ d : Fin (g ^ 2 + 1), Fin (s d)) ≤ (g ^ 2 + 1) * (g ^ 2 + 1) ^ (r + 1) := by
+  have hCardLe : Fintype.card (Σ d : Fin (g ^ 2 + 1), Fin (s d)) ≤ (g ^ 2 + 1) * (g ^ 2 + 1) ^ (r + 1) := by
     rw [Fintype.card_sigma]
     calc ∑ d, Fintype.card (Fin (s d)) ≤ ∑ _d : Fin (g ^ 2 + 1), (g ^ 2 + 1) ^ (r + 1) :=
           Finset.sum_le_sum fun d _ => by simpa using (hs d).trans (hN d)
       _ = _ := by simp
-  obtain ⟨N, hNSpec⟩ : ∃ N : ℕ, N = (g ^ 2 + 1) ^ (r + 1) := ⟨_, rfl⟩
-  rw [← hNSpec] at hN hCardBound7 hK1 hK2
-  obtain ⟨hSplitBound, hDegDef⟩ : ∃ hSplitBound : ℝ, hSplitBound = (finrank ℚ F : ℝ) := ⟨_, rfl⟩
+  obtain ⟨N, hNDef⟩ : ∃ N : ℕ, N = (g ^ 2 + 1) ^ (r + 1) := ⟨_, rfl⟩
+  rw [← hNDef] at hN hCardLe hK1 hK2
+  obtain ⟨errorTerm24, hDegDef⟩ : ∃ errorTerm24 : ℝ, errorTerm24 = (finrank ℚ F : ℝ) := ⟨_, rfl⟩
   rw [← hDegDef] at hw ⊢
-  have hDetNe6 : 0 ≤ hSplitBound := by
+  have hNonneg69 : 0 ≤ errorTerm24 := by
     rw [hDegDef]
     exact Nat.cast_nonneg _
-  obtain ⟨Y, hYDef⟩ : ∃ Y : ℝ, Y = (g ^ 2 + g) * t + (g ^ 2 + g) * (g + 1) * hSplitBound := ⟨_, rfl⟩
+  obtain ⟨Y, hYDef⟩ : ∃ Y : ℝ, Y = (g ^ 2 + g) * t + (g ^ 2 + g) * (g + 1) * errorTerm24 := ⟨_, rfl⟩
   rw [← hYDef] at hw
   have hY : 0 ≤ Y := by
     rw [hYDef]
     have hg : (0 : ℝ) ≤ g ^ 2 + g := add_nonneg (pow_nonneg (Nat.cast_nonneg g) 2) (Nat.cast_nonneg g)
     exact add_nonneg (mul_nonneg hg ht)
-      (mul_nonneg (mul_nonneg hg (add_nonneg (Nat.cast_nonneg g) zero_le_one)) hDetNe6)
+      (mul_nonneg (mul_nonneg hg (add_nonneg (Nat.cast_nonneg g) zero_le_one)) hNonneg69)
   have hper : ∀ p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)),
       ∑ α ∈ (homogeneousOfCoeffs (w p.1 p.2)).support, logHeight₁ ((homogeneousOfCoeffs (w p.1 p.2)).coeff α) ≤
-        N * (N * Y + N ^ 2 * hSplitBound) := by
+        N * (N * Y + N ^ 2 * errorTerm24) := by
     rintro ⟨d, i⟩
     have hsN : (s d : ℝ) ≤ N := by exact_mod_cast (hs d).trans (hN d)
-    have hLeading : (Fintype.card (DegreeExponent r d) : ℝ) ≤ N := by exact_mod_cast hN d
-    have hX : (s d : ℝ) * Y + (s d : ℝ) ^ 2 * hSplitBound ≤ N * Y + N ^ 2 * hSplitBound :=
+    have hCardBound : (Fintype.card (DegreeExponent r d) : ℝ) ≤ N := by exact_mod_cast hN d
+    have hX : (s d : ℝ) * Y + (s d : ℝ) ^ 2 * errorTerm24 ≤ N * Y + N ^ 2 * errorTerm24 :=
       add_le_add (mul_le_mul_of_nonneg_right hsN hY)
-        (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hsN 2) hDetNe6)
+        (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hsN 2) hNonneg69)
     calc ∑ α ∈ (homogeneousOfCoeffs (w d i)).support, logHeight₁ ((homogeneousOfCoeffs (w d i)).coeff α)
         ≤ ∑ e, logHeight₁ (w d i e) := coeff_height_of_coeffs_le _
-      _ ≤ ∑ _e : DegreeExponent r d, ((s d : ℝ) * Y + (s d : ℝ) ^ 2 * hSplitBound) :=
+      _ ≤ ∑ _e : DegreeExponent r d, ((s d : ℝ) * Y + (s d : ℝ) ^ 2 * errorTerm24) :=
           Finset.sum_le_sum fun e _ => hw d i e
-      _ = (Fintype.card (DegreeExponent r d) : ℝ) * ((s d : ℝ) * Y + (s d : ℝ) ^ 2 * hSplitBound) := by
+      _ = (Fintype.card (DegreeExponent r d) : ℝ) * ((s d : ℝ) * Y + (s d : ℝ) ^ 2 * errorTerm24) := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      _ ≤ N * (N * Y + N ^ 2 * hSplitBound) := mul_le_mul hLeading hX
-          (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hY) (mul_nonneg (sq_nonneg _) hDetNe6)) (Nat.cast_nonneg _)
+      _ ≤ N * (N * Y + N ^ 2 * errorTerm24) := mul_le_mul hCardBound hX
+          (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hY) (mul_nonneg (sq_nonneg _) hNonneg69)) (Nat.cast_nonneg _)
   have hcR : (Fintype.card (Σ d : Fin (g ^ 2 + 1), Fin (s d)) : ℝ) ≤ (g ^ 2 + 1) * N := by
-    exact_mod_cast hCardBound7
-  calc _ ≤ ∑ _p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)), (N : ℝ) * (N * Y + N ^ 2 * hSplitBound) :=
+    exact_mod_cast hCardLe
+  calc _ ≤ ∑ _p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)), (N : ℝ) * (N * Y + N ^ 2 * errorTerm24) :=
         Finset.sum_le_sum fun p _ => hper p
-    _ = (Fintype.card (Σ d : Fin (g ^ 2 + 1), Fin (s d)) : ℝ) * (N * (N * Y + N ^ 2 * hSplitBound)) := by
+    _ = (Fintype.card (Σ d : Fin (g ^ 2 + 1), Fin (s d)) : ℝ) * (N * (N * Y + N ^ 2 * errorTerm24)) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    _ ≤ ((g ^ 2 + 1) * N : ℝ) * (N * (N * Y + N ^ 2 * hSplitBound)) :=
+    _ ≤ ((g ^ 2 + 1) * N : ℝ) * (N * (N * Y + N ^ 2 * errorTerm24)) :=
         mul_le_mul_of_nonneg_right hcR (mul_nonneg (Nat.cast_nonneg _)
-          (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hY) (mul_nonneg (sq_nonneg _) hDetNe6)))
+          (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hY) (mul_nonneg (sq_nonneg _) hNonneg69)))
     _ = ((g ^ 2 + 1) * N ^ 3 * (g ^ 2 + g) : ℝ) * t +
-          ((g ^ 2 + 1) * N ^ 2 * (N * ((g ^ 2 + g) * (g + 1)) + N ^ 2) : ℝ) * hSplitBound := by
+          ((g ^ 2 + 1) * N ^ 2 * (N * ((g ^ 2 + g) * (g + 1)) + N ^ 2) : ℝ) * errorTerm24 := by
         rw [hYDef]
         ring
-    _ ≤ (eliminationGrowthBound g : ℝ) ^ 4 * t + (eliminationGrowthBound g : ℝ) ^ 5 * hSplitBound :=
+    _ ≤ (eliminationGrowthBound g : ℝ) ^ 4 * t + (eliminationGrowthBound g : ℝ) ^ 5 * errorTerm24 :=
         add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast hK1) ht)
-          (mul_le_mul_of_nonneg_right (by exact_mod_cast hK2) hDetNe6)
+          (mul_le_mul_of_nonneg_right (by exact_mod_cast hK2) hNonneg69)
 
-theorem absorb_coeff_height_bound {a c S t δ hSplitBound q hBox4 Control : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hDetNe6 : 0 ≤ hSplitBound) (hq : 1 ≤ q)
+theorem absorb_coeff_height_bound {a c S t δ errorTerm24 q totalBound4 Control : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hNonneg69 : 0 ≤ errorTerm24) (hq : 1 ≤ q)
     (hδ : 1 ≤ δ)
-    (hS : S ≤ q ^ 4 * t + q ^ 5 * hSplitBound) (h : hBox4 ≤ a * (c + S) + Control * δ) :
-    hBox4 ≤ a * q ^ 4 * (c + t) + (Control + a * q ^ 5 * hSplitBound) * δ := by
+    (hS : S ≤ q ^ 4 * t + q ^ 5 * errorTerm24) (h : totalBound4 ≤ a * (c + S) + Control * δ) :
+    totalBound4 ≤ a * q ^ 4 * (c + t) + (Control + a * q ^ 5 * errorTerm24) * δ := by
   have hq4 : 1 ≤ q ^ 4 := one_le_pow₀ hq
   have e1 : c ≤ q ^ 4 * c := le_mul_of_one_le_left hc hq4
-  have e2 : q ^ 5 * hSplitBound ≤ q ^ 5 * hSplitBound * δ := le_mul_of_one_le_right (mul_nonneg (pow_nonneg (by linarith) 5) hDetNe6) hδ
-  have key : c + S ≤ q ^ 4 * (c + t) + q ^ 5 * hSplitBound * δ := by nlinarith
+  have e2 : q ^ 5 * errorTerm24 ≤ q ^ 5 * errorTerm24 * δ := le_mul_of_one_le_right (mul_nonneg (pow_nonneg (by linarith) 5) hNonneg69) hδ
+  have key : c + S ≤ q ^ 4 * (c + t) + q ^ 5 * errorTerm24 * δ := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_left key ha]
 
 end CoefficientHeightReduction
 
 open CoefficientHeightReduction importedLogForms in
 theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
-  intro A B hMain17 g k _ _ θ r ι ι' _ _ ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 hD hDistEq σ hSigmaHalf hσ F F' E _ _ _ _ _ _ _ _ _ _ _ _ _
+  intro A B hMain g k _ _ θ r ι ι' _ _ ρ hρ ω G hHomog hScheme hD hDistEq σ hSigmaHalf hσ F F' E _ _ _ _ _ _ _ _ _ _ _ _ _
     z y P Q hP hQ hPQ
   classical
   obtain ⟨b, hb⟩ : ∃ b, y b ≠ 0 := by
@@ -171,7 +171,7 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     push_neg at h
     exact hQ.ne_zero_of_ne_zero (funext fun l => by simp [h l])
   obtain ⟨y', hy'⟩ : ∃ y' : Fin (r + 1) → F', y' = (y b)⁻¹ • y := ⟨_, rfl⟩
-  have hyOne : y' b = 1 := by simp [hy', hb]
+  have hYB : y' b = 1 := by simp [hy', hb]
   have hQ' : Q.Has2 fun l => algebraMap F' E (y' l) := by
     have := hQ.smul (u := algebraMap F' E (y b)⁻¹) ((map_ne_zero _).2 (inv_ne_zero hb))
     convert this using 1
@@ -181,8 +181,8 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
   have hy0 : 0 ≤ logHeight y := logHeight_nonneg y
   obtain ⟨μ, hμ, hBounded32, hRelBound4⟩ := hD.2.1
   have hr : r + 1 ≤ g := hD.2.2.2.1
-  choose s w hs hZeroTerm hHeight using fun d : Fin (g ^ 2 + 1) =>
-    exists_relations_with_coeff_height_bound hμ hBounded32 hRelBound4 hσ hDistEq F F' E y' b hyOne (d : ℕ)
+  choose s w hs hSpec92 hBound126 using fun d : Fin (g ^ 2 + 1) =>
+    exists_relations_with_coeff_height_bound hμ hBounded32 hRelBound4 hσ hDistEq F F' E y' b hYB (d : ℕ)
   have hFamily18 : Homogeneous2 fun p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)) => homogeneousOfCoeffs (w p.1 p.2) :=
     fun p => ⟨_, is_homogeneous_of_coeffs _⟩
   have hN : ∀ d : Fin (g ^ 2 + 1), Fintype.card (DegreeExponent r d) ≤ (g ^ 2 + 1) ^ (r + 1) := fun d =>
@@ -193,20 +193,20 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     calc ∑ d, Fintype.card (Fin (s d)) ≤ ∑ _d : Fin (g ^ 2 + 1), (g ^ 2 + 1) ^ (r + 1) :=
           Finset.sum_le_sum fun d _ => by simpa using (hs d).trans (hN d)
       _ = _ := by simp
-  have hdeg : ∀ p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)), (homogeneousOfCoeffs (w p.1 p.2)).totalDegree ≤ eliminationGrowthBound g :=
+  have hDegLe : ∀ p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)), (homogeneousOfCoeffs (w p.1 p.2)).totalDegree ≤ eliminationGrowthBound g :=
     fun p => (is_homogeneous_of_coeffs _).totalDegree_le.trans (by
       have := p.1.2
       have h2 : g ^ 2 ≤ eliminationGrowthBound g := (Nat.le_succ _).trans ((Nat.le_mul_of_pos_right _
         (Nat.pos_of_ne_zero (pow_ne_zero _ (Nat.succ_ne_zero _)))).trans (monomial_count_le_height_scale hr))
       omega)
-  have supportFiberLimit : Infinite E := by
+  have hInfinite : Infinite E := by
     haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap F E).injective
     exact Infinite.of_injective (fun n : ℕ => (n : E)) Nat.cast_injective
-  have hOn : P.On2 fun p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)) => homogeneousOfCoeffs (w p.1 p.2) := by
+  have hFamily : P.On2 fun p : (Σ d : Fin (g ^ 2 + 1), Fin (s d)) => homogeneousOfCoeffs (w p.1 p.2) := by
     rw [RationalPoint2.Has2.isOn_iff_of_chart_coordinates hFamily18 hP]
     rintro ⟨d, i⟩
     rw [aeval_homogeneous_of_coeffs]
-    refine (hZeroTerm d _).2 (fun f i' j => ?_) i
+    refine (hSpec92 d _).2 (fun f i' j => ?_) i
     obtain ⟨Q', hQMem11, hPQ'⟩ := exists_sub_on_of_map_fixing_left hρ G hSigmaHalf ((f.liftNormal E).restrictScalars k) hP
       (fun l => by simp) hQ' hPQ
     have h := aeval_homogeneous_component_eq_zero_of_sub_on hρ G hSigmaHalf hP hQMem11 hPQ' i' j d
@@ -214,8 +214,8 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
       funext l
       simp [AlgHom.liftNormal_commutes]
     rwa [hf] at h
-  rcases hMain17 (eliminationGrowthBound g) k θ r ι _ ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 (system_of_size_mono hD (le_height_scale g)) F E _ hFamily18 hcard
-    hdeg z P hP hOn with ⟨H, hH, hOn5⟩ | hbound
+  rcases hMain (eliminationGrowthBound g) k θ r ι _ ρ hρ ω G hHomog hScheme (system_of_size_mono hD (le_height_scale g)) F E _ hFamily18 hcard
+    hDegLe z P hP hFamily with ⟨H, hH, hOn5⟩ | hbound
   ·
     refine Or.inl ⟨H, hH, fun c hc => ?_⟩
     have hon := hOn5 c hc
@@ -226,7 +226,7 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     have hcomp : ∀ d ≤ g ^ 2, aeval (P + c).1.rep
         (homogeneousComponent d (translatePoly (σ i) (G.law j) fun l => algebraMap F' E (y' l))) = 0 := by
       intro d hd
-      have := (hZeroTerm ⟨d, by omega⟩ (P + c).1.rep).1 (fun i' => by
+      have := (hSpec92 ⟨d, by omega⟩ (P + c).1.rep).1 (fun i' => by
         rw [← aeval_homogeneous_of_coeffs]; exact hon ⟨⟨d, by omega⟩, i'⟩) (IsScalarTower.toAlgHom F F' E) i j
       simpa using this
     rw [← sum_homogeneousComponent (translatePoly (σ i) (G.law j) fun l => algebraMap F' E (y' l)), map_sum]
@@ -238,7 +238,7 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
     right
     have hsum := sum_coeff_logHeight_le hr w hs (t := logHeight y / finrank F F')
       (div_nonneg hy0 (Nat.cast_nonneg _)) fun d i e => by
-        have := hHeight d i e
+        have := hBound126 d i e
         rw [hhy, mul_div_assoc] at this
         exact this
     have hδ : 1 ≤ 1 + Real.log |(discr F : ℝ)| := by
@@ -246,9 +246,9 @@ theorem coefficient_height_reduction_holds : CoefficientHeightReduction := by
         rw [← Int.cast_abs]
         exact_mod_cast Int.one_le_abs (discr_ne_zero F)
       linarith [Real.log_nonneg this]
-    have hqLower : (1 : ℝ) ≤ eliminationGrowthBound g := by
+    have hOneLe : (1 : ℝ) ≤ eliminationGrowthBound g := by
       exact_mod_cast Nat.one_le_iff_ne_zero.2 (by unfold eliminationGrowthBound; positivity)
-    have := absorb_coeff_height_bound (Nat.cast_nonneg _) (ω.boundaryCount_nonneg z) (Nat.cast_nonneg _) hqLower hδ hsum hbound
+    have := absorb_coeff_height_bound (Nat.cast_nonneg _) (ω.boundaryCount_nonneg z) (Nat.cast_nonneg _) hOneLe hδ hsum hbound
     beta_reduce
     push_cast
     exact this

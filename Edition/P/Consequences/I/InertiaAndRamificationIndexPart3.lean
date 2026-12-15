@@ -22,24 +22,24 @@ private theorem is_inertia_at_of_mem_inertia {w : HeightOneSpectrum (𝓞 L)} {�
   obtain ⟨n, ⟨d, hd⟩, hnd⟩ := w.exists_primeCompl_mul_eq_of_integer y hy
   have hmem : ∀ a : 𝓞 L, σ • a - a ∈ w.asIdeal := fun a => hσ a
   have hd' : d ∉ w.asIdeal := hd
-  have hSigmaEq : σ • d ∉ w.asIdeal := fun h => hd' (by simpa using sub_mem h (hmem d))
-  have hSigmaMap3 : ∀ a : 𝓞 L, σ (algebraMap (𝓞 L) L a) = algebraMap (𝓞 L) L (σ • a) := fun a => rfl
+  have hSigmaDNotMem : σ • d ∉ w.asIdeal := fun h => hd' (by simpa using sub_mem h (hmem d))
+  have hSigmaAlg : ∀ a : 𝓞 L, σ (algebraMap (𝓞 L) L a) = algebraMap (𝓞 L) L (σ • a) := fun a => rfl
   have hN : (σ y - y) * algebraMap (𝓞 L) L (σ • d * d) =
       algebraMap (𝓞 L) L (σ • n * d - n * σ • d) := by
-    rw [map_mul, map_sub, map_mul, map_mul, ← hSigmaMap3, ← hSigmaMap3, ← hnd, map_mul σ]
+    rw [map_mul, map_sub, map_mul, map_mul, ← hSigmaAlg, ← hSigmaAlg, ← hnd, map_mul σ]
     ring
-  have hIdealMem8 : σ • n * d - n * σ • d ∈ w.asIdeal := by
+  have hDiffMem : σ • n * d - n * σ • d ∈ w.asIdeal := by
     have : σ • n * d - n * σ • d = (σ • n - n) * d - n * (σ • d - d) := by ring
     rw [this]
     exact sub_mem (Ideal.mul_mem_right _ _ (hmem n)) (Ideal.mul_mem_left _ _ (hmem d))
   have hD : w.intValuation (σ • d * d) = 1 :=
     (w.intValuation_eq_one_iff_mem_primeCompl _).2
-      (w.asIdeal.primeCompl.mul_mem hSigmaEq hd')
-  have hWitness := congrArg (w.valuation L) hN
+      (w.asIdeal.primeCompl.mul_mem hSigmaDNotMem hd')
+  have hValEq := congrArg (w.valuation L) hN
   rw [map_mul, HeightOneSpectrum.valuation_of_algebraMap, HeightOneSpectrum.valuation_of_algebraMap,
-    hD, mul_one] at hWitness
-  rw [hWitness]
-  exact (w.intValuation_lt_one_iff_mem _).2 hIdealMem8
+    hD, mul_one] at hValEq
+  rw [hValEq]
+  exact (w.intValuation_lt_one_iff_mem _).2 hDiffMem
 
 theorem inertia_of_ramification_nondivisibility [FiniteDimensional F L] [IsGalois F L] {w : HeightOneSpectrum (𝓞 L)}
     {v : HeightOneSpectrum (𝓞 F)} (hwv : LiesAbovePrime2 w v) (x : L)
@@ -55,8 +55,8 @@ theorem inertia_of_ramification_nondivisibility [FiniteDimensional F L] [IsGaloi
   let q : HeightOneSpectrum (𝓞 E) :=
     ⟨P.under (𝓞 E), inferInstance, Ideal.IsIntegral.under_ne_bot (𝓞 E) w.ne_bot⟩
   have : w.asIdeal.LiesOver q.asIdeal := ⟨rfl⟩
-  have hVal2 := HeightOneSpectrum.valuation_liesOver L q w x'
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx q.asIdeal w.asIdeal q.ne_bot] at hVal2
+  have hLiesOver := HeightOneSpectrum.valuation_liesOver L q w x'
+  rw [Ideal.ramificationIdx'_eq_ramificationIdx q.asIdeal w.asIdeal q.ne_bot] at hLiesOver
   have : w.asIdeal.LiesOver v.asIdeal := ⟨hwv.symm⟩
   have hF : Nat.card I = P.ramificationIdx (𝓞 F) := by
     rw [Ideal.card_inertia_eq_ramificationIdxIn v.asIdeal P,
@@ -75,7 +75,7 @@ theorem inertia_of_ramification_nondivisibility [FiniteDimensional F L] [IsGaloi
     rw [← hE, htop, Subgroup.card_top, hF]
     rfl
   unfold projectiveVanishingOrder
-  rw [← hVal2, WithZero.log_pow, he]
+  rw [← hLiesOver, WithZero.log_pow, he]
   exact dvd_neg.2 (dvd_mul_right _ _)
 
 end ArithmeticResults

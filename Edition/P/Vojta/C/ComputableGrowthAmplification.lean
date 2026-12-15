@@ -24,8 +24,8 @@ private theorem computable_iterate5 {G : ℕ → ℕ} (hG : Computable G) :
 
 theorem computable_amplify_growth : GrowthAmplificationComputable := fun G hG => by
   have hI := computable_iterate5 hG
-  have hIterate2 : Computable fun b : ℕ => G^[99] b :=
+  have hComputable : Computable fun b : ℕ => G^[99] b :=
     hI.comp ((Computable.const 99).pair Computable.id)
-  exact (hI.comp (hIterate2.pair Computable.id)).of_eq fun b => rfl
+  exact (hI.comp (hComputable.pair Computable.id)).of_eq fun b => rfl
 
 end ArithmeticCore.V.Vojta

@@ -51,7 +51,7 @@ structure IsHermiteReduced (Y : Matrix (Fin g) (Fin g) ℝ) : Prop where
 structure IsSiegelReduced3 (Ω : Matrix (Fin g) (Fin g) ℂ) : Prop where
   symm : Ω.IsSymm
   reBound : ∀ i j, |(Ω i j).re| ≤ 1 / 2
-  half_sum_le : ∀ i, 1 / 2 ≤ (Ω i i).im
+  diagImLowerBound : ∀ i, 1 / 2 ≤ (Ω i i).im
   hermite : IsHermiteReduced (Ω.map im)
 
 end Reduction24
@@ -189,10 +189,10 @@ theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (le
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   refine ⟨fun i j => ?_, fun x => ?_⟩
   · have hj := least j
-    have hGMul : 0 ≤ g * Y j j := mul_nonneg hg (h0.le.trans hj)
+    have hProdNonneg30 : 0 ≤ g * Y j j := mul_nonneg hg (h0.le.trans hj)
     push_cast
-    refine Fin.cases ?_ (fun j => ?_) j hj hGMul <;> refine Fin.cases ?_ (fun i =>
-      ?_) i <;> intro hj hGMul
+    refine Fin.cases ?_ (fun j => ?_) j hj hProdNonneg30 <;> refine Fin.cases ?_ (fun i =>
+      ?_) i <;> intro hj hProdNonneg30
     · rw [abs_of_pos h0]
       linarith
     · rw [h.apply 0 i.succ]

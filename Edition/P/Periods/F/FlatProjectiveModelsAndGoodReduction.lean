@@ -111,7 +111,7 @@ end
 theorem IsProperFlatModel.toSchemeHom_comp_hom (h : IsProperFlatModel c G j) {F : Type} [Field F] {i : K →+* F}
     (P : Points4 A i) :
     (P.toSchemeHom ≫ j) ≫ G.hom = specMap4 (i.comp O.subtype) := by
-  rw [Category.assoc, h.generic2.w, ← Category.assoc,
+  rw [Category.assoc, h.isPullback2.w, ← Category.assoc,
     show P.toSchemeHom ≫ A.X.hom = specMap4 i from Over.w P.toOverHom,
     ← Spec.map_comp]
   rfl
@@ -156,7 +156,7 @@ theorem IsProperFlatModel.is_reduced_special_fiber [IsDiscreteValuationRing O] (
     (hπ : Irreducible π) (law : ChartIntegralAtPrime c O.toSubring π) :
     IsReduced (pullback G.hom (specMap4 (IsLocalRing.residue O))) := by
   refine is_reduced_pullback_of_local_radical G.hom (IsLocalRing.maximalIdeal O) fun y₀ => ?_
-  obtain ⟨U, k, φ, hy₀, hU, hφ, hk, hChart⟩ := h.toImportedCharts y₀
+  obtain ⟨U, k, φ, hy₀, hU, hφ, hk, hChart⟩ := h.localChart2 y₀
   refine ⟨U, hy₀, hU, ?_⟩
   have hπ' : Irreducible (M := O) π := hπ
   rw [hπ'.maximalIdeal_eq, Ideal.map_span, Set.image_singleton]
@@ -172,12 +172,12 @@ theorem IsProperFlatModel.is_reduced_special_fiber [IsDiscreteValuationRing O] (
   by_cases hj : y ∈ Set.range j
   · obtain ⟨x, rfl⟩ := hj
     refine (is_unit_germ_of_constant G.hom hy ?_).dvd
-    rw [← Scheme.Hom.comp_apply, h.generic2.w, Scheme.Hom.comp_apply]
+    rw [← Scheme.Hom.comp_apply, h.isPullback2.w, Scheme.Hom.comp_apply]
     exact fun hx => (A.X.hom x).isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hx
       (IsUnit.mk0 (π : K) fun h₀ => hπ.ne_zero (Subtype.ext h₀)))
   have := h.flat
   have := h.proper
-  obtain ⟨F, _, _, _, _, R, _, e, η, hR, -, hη⟩ := exists_dominant_point_outside h.generic2 hj
+  obtain ⟨F, _, _, _, _, R, _, e, η, hR, -, hη⟩ := exists_dominant_point_outside h.isPullback2 hj
   let P : Points4 A (algebraMap K F) := Additive.ofMul η
   let ψ : Γ(G.left, U) →+* R := (G.left.presheaf.germ U y hy ≫ e.hom).hom
   have hP : P.toSchemeHom ≫ j = specMap4 (R.subtype.comp ψ) ≫ hU.fromSpec := by
@@ -287,14 +287,14 @@ private theorem importedCharts.chart_ratios_of_spec_eq {k l : ι} {a : Γ(Y.left
     (H : specMap4 a ≫ (c.affine k).fromSpec = specMap4 b ≫ (c.affine l).fromSpec) :
     IsUnit (a (c.ratio k l)) ∧ a.comp (c.const k) = b.comp (c.const l) ∧
       ∀ i, a (c.ratio k i) = a (c.ratio k l) * b (c.ratio l i) := by
-  obtain ⟨hk, hFactorEq2⟩ := eval_section_from_spec (c.affine k) a
-  obtain ⟨hl, hIdentity5⟩ := eval_section_from_spec (c.affine l) b
+  obtain ⟨hk, hkVal⟩ := eval_section_from_spec (c.affine k) a
+  obtain ⟨hl, hSpecMap⟩ := eval_section_from_spec (c.affine l) b
   refine ⟨?_, c.ringHom_comp_const_eq ?_, fun i => ?_⟩
-  · rw [← hFactorEq2, ← maps_into_basicOpen_iff_isUnit hk, ← c.inf_eq, Scheme.Hom.preimage_inf]
+  · rw [← hkVal, ← maps_into_basicOpen_iff_isUnit hk, ← c.inf_eq, Scheme.Hom.preimage_inf]
     exact le_inf hk (hl.trans_eq (congrArg (· ⁻¹ᵁ _) H.symm))
   · rw [H, specMap_comp, c.specMap_const, Category.assoc]
   · have := c.ratio_mul R _ l k i (hl.trans_eq (congrArg (· ⁻¹ᵁ _) H.symm)) hk
-    rw [← hFactorEq2, ← hFactorEq2, ← hIdentity5]
+    rw [← hkVal, ← hkVal, ← hSpecMap]
     exact this.trans (congrArg (fun P => _ * evalSection P _ _) H)
 
 private theorem importedCharts.chartEvalHom_comp_apply {k : ι} (a : Γ(Y.left, c.domain k) →+* R) (p : MvPolynomial ι O) :
@@ -305,10 +305,10 @@ private theorem importedCharts.exists_pow_mul_eval_eq_zero {k : ι} {p : MvPolyn
     (hp : p.IsHomogeneous n)
     (h : c.value2 O k p = 0) (l : ι) : ∃ N, c.ratio l k ^ N * c.value2 O l p = 0 := by
   let b := algebraMap Γ(Y.left, c.domain l) (Localization.Away (c.ratio l k))
-  obtain ⟨hl, hIdentity5⟩ := eval_section_from_spec (c.affine l) b
+  obtain ⟨hl, hSpecMap⟩ := eval_section_from_spec (c.affine l) b
   have hk : ⊤ ≤ (specMap4 b ≫ (c.affine l).fromSpec) ⁻¹ᵁ c.domain k := by
     have := (maps_into_basicOpen_iff_isUnit hl (c.ratio l k)).2
-      ((hIdentity5 _).symm ▸ IsLocalization.Away.algebraMap_isUnit _)
+      ((hSpecMap _).symm ▸ IsLocalization.Away.algebraMap_isUnit _)
     rw [← c.inf_eq, Scheme.Hom.preimage_inf] at this
     exact this.trans inf_le_right
   obtain ⟨-, h1, h2⟩ := c.chart_ratios_of_spec_eq (spec_sectionValueHom_fromSpec (c.affine k) hk).symm
@@ -378,7 +378,7 @@ private theorem chart_ring_hom_injective [Fintype ι] (k : ι) : Function.Inject
   refine (injective_iff_map_eq_zero _).2 fun s hs => ?_
   obtain ⟨n, p, hp, rfl⟩ := M.hSurj28 k s
   choose N hN using c.exists_pow_mul_eval_eq_zero O hp ((modelEval_eq_chartEval M hα k p).symm.trans hs)
-  have := M.pull_zero_eq_one k (X k ^ (∑ l, N l) * p) (Ideal.subset_span ⟨⟨_,
+  have := M.vanishes3 k (X k ^ (∑ l, N l) * p) (Ideal.subset_span ⟨⟨_,
     ((isHomogeneous_X O k).pow _).mul hp⟩, fun l => by
     obtain ⟨d, hd⟩ :=
       Nat.exists_eq_add_of_le' (Finset.single_le_sum (fun _ _ =>
@@ -389,7 +389,7 @@ private theorem chart_ring_hom_injective [Fintype ι] (k : ι) : Function.Inject
   rwa [map_mul, map_pow, M.evalSelf, one_pow, one_mul] at this
 
 private theorem chart_flat_over_base [Fintype ι] (k : ι) : Flat (M.chart_iff_is_unit_and_coords_eq k ≫ M.space.hom) := by
-  rw [M.chartComp, Flat.SpecMap_iff]
+  rw [M.chart_comp, Flat.SpecMap_iff]
   let := ((M.chartEval8 k).comp C).toAlgebra
   refine Module.Flat.flat_iff_torsion_eq_bot_of_isBezout.2 (eq_bot_iff.2 fun s ⟨o, ho⟩ => ?_)
   have h1 : c.const k (o : O) * α k s = 0 := by
@@ -402,7 +402,7 @@ private theorem chart_flat_over_base [Fintype ι] (k : ι) : Flat (M.chart_iff_i
 private theorem isPullback_chart [Fintype ι] (k : ι) :
     IsPullback (specMap4 (α k)) ((c.affine k).fromSpec ≫ Y.hom)
     (M.chart_iff_is_unit_and_coords_eq k ≫ M.space.hom) (specMap4 O.subtype) := by
-  rw [M.chartComp, ← c.specMap_const]
+  rw [M.chart_comp, ← c.specMap_const]
   let := (α k).toAlgebra
   have : IsLocalization ((nonZeroDivisors O).map ((M.chartEval8 k).comp C)) Γ(Y.left, c.domain k) :=
     { map_units := by
@@ -468,7 +468,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
   choose α hα using fun k => M.lift k _ (c.value2 O k) ((eval₂Hom_X' _ _ _).trans (c.ratio_self2 k))
     (c.value_eq_zero_of_mem_ideal O k)
   obtain ⟨j, hj⟩ := exists_chart_lift M hα
-  have hDomainTop : ∀ {F : Type} [Field F] {i : K →+* F} (P : Points4 A i) {k},
+  have hSpecAll : ∀ {F : Type} [Field F] {i : K →+* F} (P : Points4 A i) {k},
     ⊤ ≤ P.toSchemeHom ⁻¹ᵁ c.domain k →
       ∃ a : Γ(A.X.left, c.domain k) →+* F, (∀ s, evalSection P.toSchemeHom _ s = a s) ∧
         specMap4 (a.comp (α k)) ≫ M.chart_iff_is_unit_and_coords_eq k = P.toSchemeHom ≫ j ∧
@@ -500,7 +500,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
       rw [← preimage_chart_range_eq M hα hj, ← Scheme.Hom.comp_preimage, ← hQ,
         ← Scheme.Hom.image_top_eq_opensRange]
       exact fun x _ => hU (Set.mem_univ (specMap4 R.subtype x))
-    obtain ⟨a, ha, h1, -⟩ := hDomainTop P hk
+    obtain ⟨a, ha, h1, -⟩ := hSpecAll P hk
     rw [← hQ, ← Category.assoc, cancel_mono, ← specMap_comp] at h1
     have one : a (c.ratio k k) = 1 := by rw [c.ratio_self2, map_one]
     refine ⟨fun l => a (c.ratio k l), ⟨k, hk, by simp [one], fun l => by simp [one, ha]⟩,
@@ -510,7 +510,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
     exact (RingHom.congr_fun (specMap_injective h1) _).symm ▸ (φ (M.chartEval8 k (X l))).2
   · rintro ⟨x, hx, -, h1, k, hk, h2⟩
     obtain ⟨hk', hx'⟩ := chart_iff_is_unit_and_coords_eq hx k hk
-    obtain ⟨a, ha, h3, h4⟩ := hDomainTop P hk'
+    obtain ⟨a, ha, h3, h4⟩ := hSpecAll P hk'
     have mem : ∀ s, a.comp (α k) s ∈ R := fun s => by
       obtain ⟨n, p, -, rfl⟩ := M.hSurj28 k s
       rw [RingHom.comp_apply, h4]
@@ -529,7 +529,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
       exact ⟨p, e⟩
     · rw [Scheme.Hom.image_top_eq_opensRange, preimage_chart_range_eq M hα hj]
     · obtain ⟨hk', hx'⟩ := chart_iff_is_unit_and_coords_eq hx k (hk ▸ one_ne_zero)
-      obtain ⟨a, ha, h3, h4⟩ := hDomainTop P hk'
+      obtain ⟨a, ha, h3, h4⟩ := hSpecAll P hk'
       rw [← h3]
       refine ((section_value_affine_chart _ _).2 _).trans ((h4 p).trans ?_)
       exact congrArg (eval₂ _ · p) (funext fun l => by rw [hx' l, hk, one_mul, ha])

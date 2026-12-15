@@ -70,8 +70,7 @@ private theorem card_firstSlotIndices (n : ℕ) (hn : 1 ≤ n) : (firstSlotIndic
   omega
 
 private theorem free_coordWeight_eq_pow_mul (p n : ℕ) (hn : 1 ≤ n) (k : Fin (2 * n - 1)) :
-    coordWeight p (wittCoordOptionEquiv n hn (some k)) = (p : ℝ) ^ freeCoordLevel n k * coordWeight p
-        (wittCoordOptionEquiv n hn none) := by
+    coordWeight p (wittCoordOptionEquiv n hn (some k)) = (p : ℝ) ^ freeCoordLevel n k * coordWeight p (wittCoordOptionEquiv n hn none) := by
   simp only [coordWeight, wittCoordOptionEquiv, Equiv.coe_fn_mk, binaryDepth]
   ring
 
@@ -188,14 +187,14 @@ private theorem compare_witt_and_lattice_counts (p : ℕ) [Fact p.Prime] (n e ν
   have hw : ∀ k, 0 ≤ coordWeight p (wittCoordOptionEquiv n hn (some k)) := fun k => by
     rw [free_coordWeight_eq_pow_mul]
     positivity
-  have hFAux : ∀ a ∈ exactWeightIndices p n e,
+  have hCoordSum : ∀ a ∈ exactWeightIndices p n e,
       ∑ j, coordWeight p (wittCoordOptionEquiv n hn (some j)) * (a (wittCoordOptionEquiv n hn (some j)) : ℝ) ≤ (e : ℝ) := by
     intro a ha
     have ha' : indexWeight p 1 a = e := ha
     rw [index_weight_one_eq_none_add_sum p n hn a] at ha'
     have : 0 ≤ coordWeight p (wittCoordOptionEquiv n hn none) * (a (wittCoordOptionEquiv n hn none) : ℝ) := by positivity
     linarith
-  have hInjective9 : Set.InjOn (fun a : WittMultiIndex (binaryDepth n) => fun k => a (wittCoordOptionEquiv n hn (some k)))
+  have hInjOn : Set.InjOn (fun a : WittMultiIndex (binaryDepth n) => fun k => a (wittCoordOptionEquiv n hn (some k)))
       (exactWeightIndices p n e) := by
     intro a ha b hb hab
     have hk : ∀ k, a (wittCoordOptionEquiv n hn (some k)) = b (wittCoordOptionEquiv n hn (some k)) :=
@@ -232,18 +231,18 @@ private theorem compare_witt_and_lattice_counts (p : ℕ) [Fact p.Prime] (n e ν
     rw [free_weight_sum_eq_base_mul, Nat.cast_sub hle, hT]
     ring
   have hmono : (exactWeightIndices p n e).Finite := by
-    refine Set.Finite.of_finite_image (hfin.subset ?_) hInjective9
+    refine Set.Finite.of_finite_image (hfin.subset ?_) hInjOn
     rintro _ ⟨a, ha, rfl⟩
-    exact hFAux a ha
+    exact hCoordSum a ha
   refine ⟨Set.ncard_le_ncard_of_injOn (completeFreeExponents p n hn e) hG ?_ hmono,
     Set.ncard_le_ncard_of_injOn (fun a : WittMultiIndex (binaryDepth n) => fun k => a (wittCoordOptionEquiv n hn (some k)))
-      ?_ (hInjective9.mono fun a ha => ha.1) (hfin.subset fun m hm => hm.1)⟩
+      ?_ (hInjOn.mono fun a ha => ha.1) (hfin.subset fun m hm => hm.1)⟩
   · intro m _ m' _ h
     funext k
     have := congrArg (fun a : WittMultiIndex (binaryDepth n) => a (wittCoordOptionEquiv n hn (some k))) h
     simpa [completeFreeExponents_some] using this
   · intro a ha
-    refine ⟨hFAux a ha.1, ?_⟩
+    refine ⟨hCoordSum a ha.1, ?_⟩
     have := ha.2
     rw [firstSlot_indexWeight_eq_sum p n hn] at this
     exact this
@@ -252,21 +251,21 @@ private theorem lattice_count_lt_of_binomial_bound (h1 : WeightedSimplexLatticeB
     (w : Fin (2 * n - 1) → ℝ) (X : Finset (Fin (2 * n - 1))) (hn : 1 ≤ n) (hw : ∀ j, 0 < w j)
     (hX : X.card = n) (hsum : ∑ j, w j ≤ 4) (hSumX : ∑ j ∈ X, w j ≤ 2) (he : 0 < e)
     (hν : 2 * (ν + 2) ≤ e + 4)
-    (hMainBound : (d : ℝ) * (1 + 4 / (e : ℝ)) ^ (2 * n - 1) *
+    (hSmall45 : (d : ℝ) * (1 + 4 / (e : ℝ)) ^ (2 * n - 1) *
       binomialUpperTail n (((ν : ℝ) + 2) / ((e : ℝ) + 4)) < 1) :
     {m : Fin (2 * n - 1) → ℕ | ∑ j, w j * (m j : ℝ) ≤ (e : ℝ)}.Finite ∧
     (d : ℝ) * ({m : Fin (2 * n - 1) → ℕ |
         ∑ j, w j * (m j : ℝ) ≤ (e : ℝ) ∧ ∑ j ∈ X, w j * (m j : ℝ) < (ν : ℝ)}.ncard : ℝ) <
       ({m : Fin (2 * n - 1) → ℕ | ∑ j, w j * (m j : ℝ) ≤ (e : ℝ)}.ncard : ℝ) := by
   obtain ⟨hS, hL⟩ := h1 (2 * n - 1) w X e ν hw
-  have heBound2 : (0 : ℝ) < e := by exact_mod_cast he
+  have hEPos : (0 : ℝ) < e := by exact_mod_cast he
   have hNuReal : (ν : ℝ) + 2 ≤ (e : ℝ) + 4 := by
     have : (2 * (ν + 2) : ℝ) ≤ e + 4 := by exact_mod_cast hν
     have : (0 : ℝ) ≤ ν := Nat.cast_nonneg ν
     linarith
   obtain ⟨hB, hC⟩ := h2 n w X ((e : ℝ) + 4) ((ν : ℝ) + 2) hn hw hX (by positivity)
     (by positivity) hNuReal
-  obtain ⟨-, hA⟩ := h2 n w X (e : ℝ) 0 hn hw hX heBound2 le_rfl heBound2.le
+  obtain ⟨-, hA⟩ := h2 n w X (e : ℝ) 0 hn hw hX hEPos le_rfl hEPos.le
   have hc : 0 < ((2 * n - 1).factorial : ℝ) * ∏ j, w j := by
     have := Finset.prod_pos fun j (_ : j ∈ Finset.univ) => hw j
     positivity
@@ -306,22 +305,21 @@ private theorem lattice_count_lt_of_binomial_bound (h1 : WeightedSimplexLatticeB
         rw [key]
         ring
     _ < 1 * ((e : ℝ) ^ (2 * n - 1) / (((2 * n - 1).factorial : ℝ) * ∏ j, w j)) :=
-        mul_lt_mul_of_pos_right hMainBound hpos
+        mul_lt_mul_of_pos_right hSmall45 hpos
     _ ≤ _ := by
         rw [one_mul, ← hA]
         exact hS
 
-theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (h2 : WeightedSimplexVolumeFormula) :
-    binomialWittCountComparison := by
-  intro p _ n d e ν hn he hν hMainBound
+theorem witt_count_lt_of_lattice_estimates (h1 : WeightedSimplexLatticeBounds) (h2 : WeightedSimplexVolumeFormula) : binomialWittCountComparison := by
+  intro p _ n d e ν hn he hν hSmall45
   have hp : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
-  have hwPos : ∀ k, 0 < coordWeight p (wittCoordOptionEquiv n hn (some k)) := fun k => by
+  have hWeightPos : ∀ k, 0 < coordWeight p (wittCoordOptionEquiv n hn (some k)) := fun k => by
     rw [free_coordWeight_eq_inv_pow p n hn (by linarith)]
     have : (0 : ℝ) < p := by linarith
     positivity
   obtain ⟨hfin, hlt⟩ := lattice_count_lt_of_binomial_bound h1 h2 n d e ν (fun k => coordWeight p (wittCoordOptionEquiv n hn (some k)))
-    (firstSlotIndices n) hn hwPos (card_firstSlotIndices n hn) (sum_coord_weight_some_le_four p n hn hp)
-    (sum_firstSlot_weights_le_two p n hn hp) he hν hMainBound
+    (firstSlotIndices n) hn hWeightPos (card_firstSlotIndices n hn) (sum_coord_weight_some_le_four p n hn hp)
+    (sum_firstSlot_weights_le_two p n hn hp) he hν hSmall45
   obtain ⟨hA, hB⟩ := compare_witt_and_lattice_counts p n e ν hn hfin
   have : (d : ℝ) * ((restrictedWeightIndices p n e ν).ncard : ℝ) < ((exactWeightIndices p n e).ncard : ℝ) := by
     calc (d : ℝ) * ((restrictedWeightIndices p n e ν).ncard : ℝ)

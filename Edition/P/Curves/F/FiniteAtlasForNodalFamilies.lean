@@ -44,11 +44,11 @@ lemma exists_atlas_piece_with_same_open (hS : JacobianIdealSelfGenerated) (hC : 
   have hft : Algebra.FiniteType χ.A χ.B := by
     obtain ⟨n, P, -⟩ := χ.dualising
     exact P.toGenerators.finiteType
-  obtain ⟨n, u, hu, hIndexJ⟩ := hS _ _ χ.δ hft χ.nodal
+  obtain ⟨n, u, hu, hRel⟩ := hS _ _ χ.δ hft χ.nodal
   have hmem : ∀ b ∈ Ideal.span (Set.range χ.δ),
       ∃ c : Fin n → χ.B, ∑ l, c l * χ.δ (u l) = b := by
     intro b hb
-    rw [← hIndexJ] at hb
+    rw [← hRel] at hb
     exact Ideal.mem_span_range_iff_exists_fun.mp hb
   choose γ hγ using fun l => hmem _ (hu l)
   let S : Set Φ.T := {τ | Φ.HasSmoothFiberAt τ}
@@ -56,35 +56,35 @@ lemma exists_atlas_piece_with_same_open (hS : JacobianIdealSelfGenerated) (hC : 
   let G : Set χ.A := {a | (Φ.T.basicOpen (U := χ.V) a : Set Φ.T) ⊆ S ∧
     algebraMap χ.A χ.B a ∈ Ideal.span (Set.range χ.δ)}
   have hcov : S ∩ χ.V ⊆ ⋃ a ∈ G, (Φ.T.basicOpen (U := χ.V) a : Set Φ.T) := by
-    rintro τ ⟨hScaledLe2, hResidue6⟩
+    rintro τ ⟨hTauMem, hExistsF⟩
     obtain ⟨f, hf, hτ⟩ :=
-      χ.affineV.exists_basicOpen_le (V := χ.V ⊓ ⟨S, hSo⟩) ⟨τ, hResidue6, hScaledLe2⟩ hResidue6
-    have hMapLe2 : (Φ.T.basicOpen f : Set Φ.T) ⊆ S := fun t ht => (hf ht).2
-    have hMemRadical : algebraMap χ.A χ.B f ∈ (Ideal.span (Set.range χ.δ)).radical := by
+      χ.affineV.exists_basicOpen_le (V := χ.V ⊓ ⟨S, hSo⟩) ⟨τ, hExistsF, hTauMem⟩ hExistsF
+    have hBasicOpenSub : (Φ.T.basicOpen f : Set Φ.T) ⊆ S := fun t ht => (hf ht).2
+    have hFInRadical : algebraMap χ.A χ.B f ∈ (Ideal.span (Set.range χ.δ)).radical := by
       apply mem_radical_span_of_basic_open_cover χ.affine
       intro z hz
       change z ∈ Φ.X.basicOpen (Φ.π.appLE χ.V χ.U χ.le f) at hz
       rw [Scheme.basicOpen_appLE] at hz
       obtain ⟨hzMem, hzf⟩ := hz
-      have hOff2 : Φ.IsSmoothAt2 z := hMapLe2 hzf z rfl
-      obtain ⟨b, hb⟩ := ((hC Φ).2.2 χ z hzMem).mp hOff2
+      have hSmoothAtZ : Φ.IsSmoothAt2 z := hBasicOpenSub hzf z rfl
+      obtain ⟨b, hb⟩ := ((hC Φ).2.2 χ z hzMem).mp hSmoothAtZ
       exact ⟨_, ⟨b, rfl⟩, hb⟩
-    obtain ⟨k, hk⟩ := hMemRadical
+    obtain ⟨k, hk⟩ := hFInRadical
     refine Set.mem_biUnion (x := f ^ (k + 1)) ⟨?_, ?_⟩ ?_
-    · rw [Scheme.basicOpen_pow _ _ k.succ_pos]; exact hMapLe2
+    · rw [Scheme.basicOpen_pow _ _ k.succ_pos]; exact hBasicOpenSub
     · convert Ideal.mul_mem_right (algebraMap χ.A χ.B f) _ hk using 1
       exact (map_pow (algebraMap χ.A χ.B) f (k + 1)).trans (pow_succ _ _)
     · rw [Scheme.basicOpen_pow _ _ k.succ_pos]; exact hτ
-  obtain ⟨g, hgLe, hgf, hSign5⟩ := (NoetherianSpace.isCompact (S ∩ χ.V)).elim_finite_subcover_image
+  obtain ⟨g, hgSubset, hgf, hCover⟩ := (NoetherianSpace.isCompact (S ∩ χ.V)).elim_finite_subcover_image
     (fun a _ => (Φ.T.basicOpen (U := χ.V) a).isOpen) hcov
-  have hMem7 : ∀ a : χ.A, ∃ c : Fin n → χ.B,
+  have hExistsCoeffs : ∀ a : χ.A, ∃ c : Fin n → χ.B,
       a ∈ G → ∑ l, c l * χ.δ (u l) = algebraMap χ.A χ.B a := by
     intro a
     by_cases ha : a ∈ G
     · obtain ⟨c, hc⟩ := hmem _ ha.2
       exact ⟨c, fun _ => hc⟩
     · exact ⟨0, fun h => (ha h).elim⟩
-  choose h hh using hMem7
+  choose h hh using hExistsCoeffs
   refine ⟨{
     toGaussianRayAgreement := χ
     n := n
@@ -94,15 +94,15 @@ lemma exists_atlas_piece_with_same_open (hS : JacobianIdealSelfGenerated) (hC : 
     h := h
     finite := hgf
     eq := fun l => (hγ l).symm
-    eq' := fun a ha => (hh a (hgLe ha)).symm
+    eq' := fun a ha => (hh a (hgSubset ha)).symm
     smooth := ?_ }, rfl⟩
   intro τ hτ
   constructor
   · intro hs
-    obtain ⟨a, ha, hTauZero⟩ := Set.mem_iUnion₂.mp (hSign5 ⟨hs, hτ⟩)
-    exact ⟨a, ha, hTauZero⟩
-  · rintro ⟨a, ha, hTauZero⟩
-    exact (hgLe ha).1 hTauZero
+    obtain ⟨a, ha, hMemSet4⟩ := Set.mem_iUnion₂.mp (hCover ⟨hs, hτ⟩)
+    exact ⟨a, ha, hMemSet4⟩
+  · rintro ⟨a, ha, hMemSet4⟩
+    exact (hgSubset ha).1 hMemSet4
 
 end FiniteChartCover
 

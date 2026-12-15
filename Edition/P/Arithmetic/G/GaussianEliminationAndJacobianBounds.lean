@@ -331,7 +331,7 @@ theorem jacobian_kernel_trivial (hHeightBound53 : FieldInequalityAt 𝓛 c x V A
   set J : Matrix (Fin r) (Fin r) F :=
     Matrix.of fun i m => evalParamsVars c x (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetOne5 : J.det ≠ 0 := by
-    have h := hHeightBound53.hRoots
+    have h := hHeightBound53.hJacobianNe2
     rw [jacobianDet9, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m

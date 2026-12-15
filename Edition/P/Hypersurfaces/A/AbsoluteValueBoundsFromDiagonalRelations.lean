@@ -104,7 +104,7 @@ theorem exists_row_factorial_lower_bound [CharZero L] (hc : RestrictsWithDiagona
     by_contra h2
     exact hn ⟨j, fun k hk => not_lt.1 fun h3 => h2 ⟨k, hk, h3⟩⟩
   choose k hkBound5 hCoeffBound51 using hn'
-  obtain ⟨N, hNAux, hN, Q, hQ, hsum⟩ := hc k
+  obtain ⟨N, hNBound, hN, Q, hQ, hsum⟩ := hc k
   have hpos : 0 < w (b.factorial : L) := w.pos (Nat.cast_ne_zero.2 b.factorial_ne_zero)
   have hz := abs_combined_entries_le_one hy (s := fun j => h j (k j)) (s' := fun j => h' j (k j))
     (fun j => (hCoeffBound51 j).le.trans (nonarch_abs_nat_cast_le_one hw _)) hkBound5
@@ -113,7 +113,7 @@ theorem exists_row_factorial_lower_bound [CharZero L] (hc : RestrictsWithDiagona
     refine nonarch_abs_sum_lt hw _ _ hpos fun j => ?_
     rw [map_mul]
     exact (mul_le_of_le_one_right (w.nonneg _) (nonarch_abs_val_le_one hw hz (hQ j))).trans_lt (hCoeffBound51 j)
-  obtain ⟨m, hm⟩ := Nat.dvd_factorial hN hNAux
+  obtain ⟨m, hm⟩ := Nat.dvd_factorial hN hNBound
   have h2 : w (b.factorial : L) ≤ w (N : L) := by
     rw [hm, Nat.cast_mul, map_mul]
     exact mul_le_of_le_one_right (w.nonneg _) (nonarch_abs_nat_cast_le_one hw _)
@@ -140,7 +140,7 @@ theorem exists_row_scaled_lower_bound (hc : RestrictsWithDiagonal b y h h') (hy 
       have h4 := mul_nonneg hc0 (w.nonneg (h j (k j)))
       show w (h j (k j)) ≤ 1
       nlinarith) hkBound5
-  have hQRelation : ∀ j, w (Q j) ≤ B := fun j => by
+  have hQBound : ∀ j, w (Q j) ≤ B := fun j => by
     refine (abs_value_le_of_val_of_le_one w hz (hQ j)).trans (le_of_eq ?_)
     rw [hB, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin]
     push_cast
@@ -152,7 +152,7 @@ theorem exists_row_scaled_lower_bound (hc : RestrictsWithDiagonal b y h h') (hy 
     have h5 : ∀ j ∈ (Finset.univ : Finset (Fin c)), (c * B + 1) * w (h j (k j) * Q j) ≤ B := by
       intro j _
       rw [map_mul, ← mul_assoc]
-      exact (mul_le_of_le_one_left (w.nonneg _) (hCoeffBound51 j).le).trans (hQRelation j)
+      exact (mul_le_of_le_one_left (w.nonneg _) (hCoeffBound51 j).le).trans (hQBound j)
     refine (Finset.sum_le_card_nsmul _ _ _ h5).trans (le_of_eq ?_)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have h2 := hw N hN

@@ -28,7 +28,7 @@ private lemma det_mul_sum_eq_sum_minors {K ι n : Type} [Field K] [Fintype ι] [
 
 theorem det_div_max_minor_mem {K ι n : Type} [Field K] [Fintype ι] [Fintype n]
     [DecidableEq n] (O : ValuationSubring K) (Y : ι → n → K) (σ₀ : n → ι)
-    (hSigmaZero : ∀ σ : n → ι, O.valuation (Matrix.of fun i j => Y (σ i) j).det ≤
+    (hMaxDet : ∀ σ : n → ι, O.valuation (Matrix.of fun i j => Y (σ i) j).det ≤
       O.valuation (Matrix.of fun i j => Y (σ₀ i) j).det)
     (h₀ : (Matrix.of fun i j => Y (σ₀ i) j).det ≠ 0) (C : n → ι → K)
     (hC : ∀ i l, C i l ∈ O) :
@@ -40,6 +40,6 @@ theorem det_div_max_minor_mem {K ι n : Type} [Field K] [Fintype ι] [Fintype n]
   refine mul_mem (O.prod_mem fun i _ => hC i (σ i)) ?_
   refine (O.valuation_le_one_iff _).1 ?_
   rw [map_div₀, div_le_one₀ (by simpa [pos_iff_ne_zero] using h₀)]
-  exact hSigmaZero σ
+  exact hMaxDet σ
 
 end ArithmeticCore.EffectiveHeights.RegularGaussianRankBound

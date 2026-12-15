@@ -75,26 +75,26 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
   let e : ι ≃ Fin N := Fintype.equivFinOfCardEq hcard
   let V : Matrix ι ι K := fun k p => ((e k : ℕ) : K) ^ (p.2 : ℕ) * α p.1 ^ (e k : ℕ)
   let poly : (ι → K) → Fin n → K[X] := fun v i => ∑ j : Fin (m i), C (v ⟨i, j⟩) * X ^ (j : ℕ)
-  have hdeg : ∀ v i, (poly v i).degree < m i := fun v i => degree_sum_fin_lt _
-  have hRealization : ∀ v k, exponentialPolynomialValue α (poly v) (e k) = V.mulVec v k := by
+  have hPolyDegreeLt : ∀ v i, (poly v i).degree < m i := fun v i => degree_sum_fin_lt _
+  have hEvalEqMulVec : ∀ v k, exponentialPolynomialValue α (poly v) (e k) = V.mulVec v k := by
     intro v k
     simp only [exponentialPolynomialValue, poly, Matrix.mulVec, dotProduct, V, eval_finsetSum, Finset.sum_mul]
     rw [Fintype.sum_sigma]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     simp; ring
-  have hSelection : ∀ v i (j : Fin (m i)), (poly v i).coeff j = v ⟨i, j⟩ := by
+  have hPolyCoeffEq : ∀ v i (j : Fin (m i)), (poly v i).coeff j = v ⟨i, j⟩ := by
     intro v i j
     simp only [poly, finsetSum_coeff, coeff_C_mul_X_pow]
     rw [Finset.sum_eq_single j (fun l _ hl => if_neg fun h => hl (Fin.ext h.symm)) (by simp)]
     simp
   have hD : V.det ≠ 0 := by
     intro h
-    obtain ⟨v, hvNe, hNz2⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
-    have := exp_poly_zero_of_degree_bounds hV N n α m (poly v) hinj hNonzero hm (hdeg v) (fun k hk => by
-      have := hRealization v (e.symm ⟨k, hk⟩)
-      rw [hNz2] at this
+    obtain ⟨v, hvNe, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h
+    have := exp_poly_zero_of_degree_bounds hV N n α m (poly v) hinj hNonzero hm (hPolyDegreeLt v) (fun k hk => by
+      have := hEvalEqMulVec v (e.symm ⟨k, hk⟩)
+      rw [hMulVecZero] at this
       simpa using this)
-    exact hvNe (funext fun p => by rw [← hSelection v p.1 p.2, this]; simp)
+    exact hvNe (funext fun p => by rw [← hPolyCoeffEq v p.1 p.2, this]; simp)
   have hM : (1 : ℝ) ≤ M + 1 := le_add_of_nonneg_left (Nat.cast_nonneg M)
   have hVIntegral : ∀ k p, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) (V k p) := by
     intro k p
@@ -115,18 +115,18 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
   have hcast : (polyCoeffBound N M : ℝ) =
       (Fintype.card ι).factorial * ((N : ℝ) ^ N * (M + 1) ^ N) ^ Fintype.card ι := by
     rw [hcard]; unfold polyCoeffBound; push_cast; ring
-  refine ⟨V.det, poly (V.cramer fun k => (b (e k) : K)), hD, hcast ▸ integral_embedding_bound_det hVIntegral, hdeg _, ?_, ?_⟩
+  refine ⟨V.det, poly (V.cramer fun k => (b (e k) : K)), hD, hcast ▸ integral_embedding_bound_det hVIntegral, hPolyDegreeLt _, ?_, ?_⟩
   · intro i j
     by_cases hj : j < m i
-    · rw [hSelection _ i ⟨j, hj⟩, Matrix.cramer_apply, hcast]
+    · rw [hPolyCoeffEq _ i ⟨j, hj⟩, Matrix.cramer_apply, hcast]
       refine integral_embedding_bound_det fun k p => ?_
       rw [Matrix.updateCol_apply]
       split_ifs
       exacts [hbIntegral _, hVIntegral _ _]
-    · rw [coeff_eq_zero_of_degree_lt ((hdeg _ i).trans_le (by exact_mod_cast not_lt.1 hj))]
+    · rw [coeff_eq_zero_of_degree_lt ((hPolyDegreeLt _ i).trans_le (by exact_mod_cast not_lt.1 hj))]
       exact ⟨isIntegral_zero, fun σ => by simp⟩
   · intro k
-    have := hRealization (V.cramer fun k => (b (e k) : K)) (e.symm k)
+    have := hEvalEqMulVec (V.cramer fun k => (b (e k) : K)) (e.symm k)
     rw [Matrix.mulVec_cramer] at this
     simpa using this.symm
 

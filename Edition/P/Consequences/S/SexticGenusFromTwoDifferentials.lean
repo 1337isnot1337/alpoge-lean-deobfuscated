@@ -28,20 +28,20 @@ private theorem linear_independent_mul_transcendental {k K : Type} [Field k] [Fi
   exact ⟨by simpa using congr_arg (coeff · 0) h0, by simpa using congr_arg (coeff · 1) h0⟩
 
 theorem sextic_genus_of_regular_differentials : SexticGenusReduction := by
-  intro hReductionBound hSpan hconst hForms k K _ _ _ _ f t y hf hdeg hCongr3
-  have hReduction : IsCurveFunctionField k K := hconst k K f t y hf (by omega) hCongr3
+  intro hReductionBound hSpan hconst hForms k K _ _ _ _ f t y hf hHomogMonic minConjHeight
+  have hConst : IsCurveFunctionField k K := hconst k K f t y hf (by omega) minConjHeight
   have hy2 : y ^ 2 = aeval t f := by
-    have := hCongr3.root
+    have := minConjHeight.root
     simp only [eval₂_sub, eval₂_X_pow, eval₂_C] at this
     exact sub_eq_zero.1 this
   have hy : y ≠ 0 := by
     rintro rfl
     have hfNe : f ≠ 0 := by
       rintro rfl
-      simp at hdeg
-    exact hCongr3.transcendental ⟨f, hfNe, by rw [← hy2]; ring⟩
-  obtain ⟨hr₁, hr₂⟩ := hForms k K f t y hf hdeg hy2 hy
-  obtain ⟨𝓑, rfl, -⟩ := hReductionBound k K hReduction t hCongr3.transcendental
+      simp at hHomogMonic
+    exact minConjHeight.transcendental ⟨f, hfNe, by rw [← hy2]; ring⟩
+  obtain ⟨hr₁, hr₂⟩ := hForms k K f t y hf hHomogMonic hy2 hy
+  obtain ⟨𝓑, rfl, -⟩ := hReductionBound k K hConst t minConjHeight.transcendental
   obtain ⟨-, hsub, -, -, hbij⟩ := hSpan k K 𝓑
   let L : K →ₗ[k] Ω[K⁄k] :=
     (LinearMap.toSpanSingleton K _ (KaehlerDifferential.D k K 𝓑.t)).restrictScalars k
@@ -52,12 +52,12 @@ theorem sextic_genus_of_regular_differentials : SexticGenusReduction := by
   have := FiniteDimensional.span_of_finite k (Set.finite_range 𝓑.s)
   have : FiniteDimensional k (regularDifferentials k K) := Submodule.finiteDimensional_of_le hle
   let v : Fin 2 → regularDifferentials k K := ![⟨_, hr₁⟩, ⟨_, hr₂⟩]
-  have hWitness : LinearIndependent k v := by
+  have hLinIndep : LinearIndependent k v := by
     refine LinearIndependent.of_comp (regularDifferentials k K).subtype ?_
-    convert (linear_independent_mul_transcendental hCongr3.transcendental (inv_ne_zero hy)).map' L
+    convert (linear_independent_mul_transcendental minConjHeight.transcendental (inv_ne_zero hy)).map' L
       (LinearMap.ker_eq_bot.2 hbij.1) using 1
     ext i
     fin_cases i <;> rfl
-  exact ⟨hReduction, by simpa [genus2] using hWitness.fintype_card_le_finrank⟩
+  exact ⟨hConst, by simpa [genus2] using hLinIndep.fintype_card_le_finrank⟩
 
 end ArithmeticResults.HyperellipticHeights

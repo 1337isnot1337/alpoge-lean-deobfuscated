@@ -13,7 +13,7 @@ noncomputable section
 open Metric Set Filter Topology
 
 namespace ArithmeticCore.Hyperbolic2
-open PolyGrowthLipschitz
+open eqn_spec
 
 variable {n : ℕ}
 
@@ -43,9 +43,9 @@ private theorem norm_pair_sub_eq_max (x y : ComplexVec n) (s t : ℂ) : ‖(x, s
   rw [Prod.mk_sub_mk, Prod.norm_def]
 
 private theorem uniform_eval_and_lipschitz_bounds2 {ι : Type} [Fintype ι] (Q : ι → Polynomial (MvPolynomial (Fin n) ℂ)) :
-    ∃ (lipConst : ℝ) (Db : ℕ), 1 ≤ lipConst ∧ ∀ i (p₀ q q' : ComplexVec n × ℂ), ‖q - p₀‖ ≤ 1 → ‖q' - p₀‖ ≤ 1 →
-      ‖evalAt4 (Q i) p₀‖ ≤ lipConst * (1 + ‖p₀‖) ^ Db ∧
-      ‖evalAt4 (Q i) q - evalAt4 (Q i) q'‖ ≤ lipConst * (1 + ‖p₀‖) ^ Db * ‖q - q'‖ := by
+    ∃ (lipConst : ℝ) (expBound6 : ℕ), 1 ≤ lipConst ∧ ∀ i (p₀ q q' : ComplexVec n × ℂ), ‖q - p₀‖ ≤ 1 → ‖q' - p₀‖ ≤ 1 →
+      ‖evalAt4 (Q i) p₀‖ ≤ lipConst * (1 + ‖p₀‖) ^ expBound6 ∧
+      ‖evalAt4 (Q i) q - evalAt4 (Q i) q'‖ ≤ lipConst * (1 + ‖p₀‖) ^ expBound6 * ‖q - q'‖ := by
   choose C D hC hLipBound using fun i => polyLipschitz_eval2 (Q i)
   choose C' D' hC' hloc using fun i => (polyLipschitz_eval2 (Q i)).exists_polynomial_lipschitz_bound_unit_ball
   have hsum : 0 ≤ ∑ i, (C i + C' i) := Finset.sum_nonneg fun i _ => add_nonneg (hC i) (hC' i)
@@ -297,11 +297,11 @@ private theorem exists_uniform_branch_radius_bound (Z : PeriodRepresentation n) 
           ‖Z.ratio_const_of_sq_eq S e (ξ, t ξ) - Z.ratio_const_of_sq_eq S e p‖ ≤ 1 / 2) ∧
         ∀ ξ ∈ ball p.1 r, ∀ s : ℂ, ‖s - p.2‖ ≤ ρ → evalAt4 Z.eqn (ξ, s) = 0 → s = t ξ := by
   obtain ⟨A, B, hAB⟩ := Z.hBezout4
-  obtain ⟨lipConst, Db, hCBound2, hLipBound⟩ := uniform_eval_and_lipschitz_bounds2
+  obtain ⟨lipConst, expBound6, hSelect, hLipBound⟩ := uniform_eval_and_lipschitz_bounds2
     (Sum.elim S ![Z.eqn, Z.eqn.derivative, Polynomial.C Z.additional_joint_input_proof, Polynomial.C (Z.additional_joint_input_proof ^ e), B])
   obtain ⟨rootConst, rootExp, hCAux, hRoot⟩ := exists_root_bound_of_monic Z.eqn Z.monic
   have hCPos : 0 < lipConst := by linarith
-  refine ⟨2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ Db) ^ (2 * e + 4), (rootExp + 1) * Db * (2 * e + 4), 2 * e + 2,
+  refine ⟨2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ expBound6) ^ (2 * e + 4), (rootExp + 1) * expBound6 * (2 * e + 4), 2 * e + 2,
     mul_pos (by positivity) (pow_pos (mul_pos hCPos (pow_pos (by linarith) _)) _), by omega, ?_⟩
   rintro ⟨basePoint25, s₀⟩ hp r hr hW
   dsimp only at hW ⊢
@@ -323,15 +323,15 @@ private theorem exists_uniform_branch_radius_bound (Z : PeriodRepresentation n) 
       mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) (by omega)) hCAux
     have hAux63 : 0 ≤ u ^ (rootExp + 1) := by positivity
     nlinarith
-  set M := lipConst * W ^ Db with hMDef4
-  have hM1 : 1 ≤ M := one_le_mul_of_one_le_of_one_le hCBound2 (one_le_pow₀ hWOne)
+  set M := lipConst * W ^ expBound6 with hMDef4
+  have hM1 : 1 ≤ M := one_le_mul_of_one_le_of_one_le hSelect (one_le_pow₀ hWOne)
   have hMPos15 : 0 < M := by linarith
   have hPowBound : 2 ^ (e + 4) * M ^ (2 * e + 4) ≤
-      2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ Db) ^ (2 * e + 4) * u ^ ((rootExp + 1) * Db * (2 * e + 4)) := by
-    have : M ≤ lipConst * (2 + rootConst) ^ Db * u ^ ((rootExp + 1) * Db) := by
+      2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ expBound6) ^ (2 * e + 4) * u ^ ((rootExp + 1) * expBound6 * (2 * e + 4)) := by
+    have : M ≤ lipConst * (2 + rootConst) ^ expBound6 * u ^ ((rootExp + 1) * expBound6) := by
       rw [hMDef4, mul_assoc, pow_mul, ← mul_pow]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) hWBound Db) hCPos.le
-    rw [mul_assoc, pow_mul _ ((rootExp + 1) * Db), ← mul_pow]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) hWBound expBound6) hCPos.le
+    rw [mul_assoc, pow_mul _ ((rootExp + 1) * expBound6), ← mul_pow]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hMPos15.le this _) (by positivity)
   set δ := ‖MvPolynomial.eval basePoint25 Z.additional_joint_input_proof‖ with hDelta2
   have hDeltaPos17 : 0 < δ := norm_pos_iff.mpr hp.2
@@ -378,7 +378,7 @@ private theorem exists_uniform_branch_radius_bound (Z : PeriodRepresentation n) 
   have hEpsLeLam : ε ≤ ‖lam‖ := (div_le_iff₀ hMPos15).2 (by linarith [hDeltaLeMul])
   have hDeltaEq17 : δ = ε * M := by rw [hEpsDef6]; field_simp
   have hRadiusSmall : 2 ^ (e + 4) * M ^ 2 * r ≤ ε ^ (2 * e + 2) := by
-    have hConstPos : 0 < 2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ Db) ^ (2 * e + 4) * u ^ ((rootExp + 1) * Db * (2 * e + 4)) :=
+    have hConstPos : 0 < 2 ^ (e + 4) * (lipConst * (2 + rootConst) ^ expBound6) ^ (2 * e + 4) * u ^ ((rootExp + 1) * expBound6 * (2 * e + 4)) :=
       mul_pos (mul_pos (by positivity) (pow_pos (mul_pos hCPos (pow_pos (by linarith) _)) _))
         (pow_pos (by linarith) _)
     have h1 : r * (2 ^ (e + 4) * M ^ (2 * e + 4)) ≤ δ ^ (2 * e + 2) :=
@@ -394,7 +394,7 @@ private theorem exists_uniform_branch_radius_bound (Z : PeriodRepresentation n) 
 theorem common_pointwise_input : RootMonodromy := by
   intro n N e Z S
   obtain ⟨C, D, K, hC, hK, hloc⟩ := exists_uniform_branch_radius_bound Z N e S
-  obtain ⟨C₀, D₀, hLinearGrowth⟩ := aux_poly_and_root_growth Z
+  obtain ⟨C₀, D₀, hCD⟩ := aux_poly_and_root_growth Z
   refine ⟨period_points_nonempty Z, ?_, ?_⟩
   · intro p hp U t ht hpU htp
     have hδ : 0 < ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ := norm_pos_iff.mpr hp.2
@@ -424,8 +424,8 @@ theorem common_pointwise_input : RootMonodromy := by
   · filter_upwards [EventualExponentChoice.eventually_exponent_bounds C₀ C D₀ D K hK hC] with a ha p hp
     have hδ : 0 < ‖MvPolynomial.eval p.1 Z.additional_joint_input_proof‖ := norm_pos_iff.mpr hp.2
     have hu := two_le_two_add_sq_norm p.1
-    obtain ⟨h1, h2, h3⟩ := ha _ _ hu hδ (hLinearGrowth p hp).1
-    refine ⟨h2, (hLinearGrowth p hp).2.trans h1, ?_⟩
+    obtain ⟨h1, h2, h3⟩ := ha _ _ hu hδ (hCD p hp).1
+    refine ⟨h2, (hCD p hp).2.trans h1, ?_⟩
     have hGapPos : 0 < Z.importedHeightGapProof a p.1 := by
       have : 0 < 2 + normSq2 p.1 := by linarith
       unfold PeriodRepresentation.importedHeightGapProof; positivity

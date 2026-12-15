@@ -124,7 +124,7 @@ structure ImportedModel (γ : Type) (s : ℕ) (Φ B : Type) where
   u' : B → Φ
   twistedBlock : B → Φ
   monic : W.Monic ∧ ∀ f, (mp f).Monic
-  hRankLe3 : ∀ β, rk β ≤ s
+  growthRate_le : ∀ β, rk β ≤ s
   base_eq : rk root = 0
   step : ∀ β ≠ root, rk (par β) < rk β ∧ ∀ i ≠ pos β, fr (par β) i = fr β i
 namespace ImportedModel

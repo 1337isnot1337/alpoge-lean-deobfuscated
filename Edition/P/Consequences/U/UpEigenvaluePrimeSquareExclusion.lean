@@ -56,9 +56,9 @@ private lemma sum_q_param_up_translate_pow (p : ℕ) (hp : 0 < p) (τ : ℍ) (n 
     field_simp
     push_cast
     ring
-  · have hNonzero : exp (2 * Real.pi * Complex.I / p) ^ n ≠ 1 :=
+  · have hRootNe : exp (2 * Real.pi * Complex.I / p) ^ n ≠ 1 :=
       fun h ↦ hn (hζ.pow_eq_one_iff_dvd n |>.mp h)
-    rw [geom_sum_eq hNonzero, ← pow_mul, mul_comm n p, pow_mul, hζ.pow_eq_one, one_pow, sub_self,
+    rw [geom_sum_eq hRootNe, ← pow_mul, mul_comm n p, pow_mul, hζ.pow_eq_one, one_pow, sub_self,
       zero_div, mul_zero]
 
 private lemma sum_up_translate_of_coeff_relation {M : ℕ} {f : CuspForm (Gamma0 M) 2} {a : ℕ → ℤ} (hf : hasIntegralQCoefficients f a)
@@ -81,12 +81,12 @@ private lemma sum_up_translate_of_coeff_relation {M : ℕ} {f : CuspForm (Gamma0
 
 private lemma pm_mul_tau_add_one_ne_zero (p m : ℕ) (τ : ℍ) : (p : ℂ) * m * τ + 1 ≠ 0 := by
   intro h
-  have hMapAux4 := congrArg Complex.im h
+  have hIm := congrArg Complex.im h
   simp only [Complex.add_im, Complex.mul_im, Complex.natCast_re, Complex.natCast_im,
-    Complex.one_im, mul_zero, zero_mul, add_zero] at hMapAux4
-  have hTailBound := congrArg Complex.re h
-  rcases mul_eq_zero.mp hMapAux4 with hpPow | hImAux
-  · simp [hpPow] at hTailBound
+    Complex.one_im, mul_zero, zero_mul, add_zero] at hIm
+  have hRe := congrArg Complex.re h
+  rcases mul_eq_zero.mp hIm with hReAux | hImAux
+  · simp [hReAux] at hRe
   · exact τ.im_pos.ne' hImAux
 
 private def upConjugateMatrix (p m i : ℕ) : SL(2, ℤ) :=
@@ -131,14 +131,14 @@ private lemma up_conjugate_denom_eq (p m i : ℕ) (hp : 0 < p) (τ : ℍ) :
 private lemma lower_unipotent_transform_of_up {p m : ℕ} (hp : 0 < p) {f : CuspForm (Gamma0 (p ^ 2 * m)) 2}
     {a : ℕ → ℤ} (hf : hasIntegralQCoefficients f a) {e : ℤ} (he0 : e ≠ 0) (he : ∀ n, a (p * n) = e * a n)
     (τ : ℍ) : f (lowerUnipotent3 (p * m) • τ) = denom (lowerUnipotent3 (p * m)) τ ^ (2 : ℤ) * f τ := by
-  have hPointwise : ∀ i, f (perturbedDirection p hp i (lowerUnipotent3 (p * m) • τ)) =
+  have hTerm : ∀ i, f (perturbedDirection p hp i (lowerUnipotent3 (p * m) • τ)) =
       denom (lowerUnipotent3 (p * m)) τ ^ (2 : ℤ) * f (perturbedDirection p hp i τ) := by
     intro i
     rw [← up_conjugate_smul_translate p m i hp τ,
       SlashInvariantForm.slash_action_eqn_SL'' f (up_conjugate_matrix_mem_gamma_zero p m i),
       up_conjugate_denom_eq]
   have h := sum_up_translate_of_coeff_relation hf p hp e he (lowerUnipotent3 (p * m) • τ)
-  simp_rw [hPointwise, ← Finset.mul_sum, sum_up_translate_of_coeff_relation hf p hp e he τ] at h
+  simp_rw [hTerm, ← Finset.mul_sum, sum_up_translate_of_coeff_relation hf p hp e he τ] at h
   have hpe : (p : ℂ) * e ≠ 0 :=
     mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne') (Int.cast_ne_zero.mpr he0)
   apply mul_left_cancel₀ hpe
@@ -175,20 +175,20 @@ private lemma lower_unipotent_mem_stabilizer_of_up {p m : ℕ} (hp : 0 < p)
   simp
 
 public theorem up_prime_square_exclusion_reduction : UpPrimeSquareExclusionReduction := by
-  intro hLevel4 hInput2 a M p e hp hFResult he0 he hsq
+  intro hLevel hInput a M p e hp hFResult he0 he hsq
   obtain ⟨m, rfl⟩ := hsq
-  obtain ⟨hM, ⟨f, hf⟩, hMin2⟩ := hFResult
+  obtain ⟨hM, ⟨f, hf⟩, hRestCond⟩ := hFResult
   have hp0 := hp.pos
   have hm : m ≠ 0 := by
     rintro rfl
     simp at hM
-  have hDivEq2 : p ^ 2 * m / p = p * m := by
+  have hPowDiv : p ^ 2 * m / p = p * m := by
     rw [pow_two, mul_assoc, Nat.mul_div_cancel_left _ hp0]
-  refine hMin2 p hp (Dvd.intro (p * m) (by ring)) ?_
-  rw [hDivEq2]
-  refine hLevel4 (p ^ 2 * m) (p * m) f a hM (Nat.one_le_iff_ne_zero.mpr (mul_ne_zero hp.ne_zero hm))
+  refine hRestCond p hp (Dvd.intro (p * m) (by ring)) ?_
+  rw [hPowDiv]
+  refine hLevel (p ^ 2 * m) (p * m) f a hM (Nat.one_le_iff_ne_zero.mpr (mul_ne_zero hp.ne_zero hm))
     hf fun γ hγ ↦ ?_
-  rw [← hInput2 (p * m) p hp, show p * (p * m) = p ^ 2 * m by ring] at hγ
+  rw [← hInput (p * m) p hp, show p * (p * m) = p ^ 2 * m by ring] at hγ
   exact sup_le (gamma_zero_le_slash_stabilizer f)
     (Subgroup.zpowers_le.mpr (lower_unipotent_mem_stabilizer_of_up hp0 hf he0 he)) hγ
 
